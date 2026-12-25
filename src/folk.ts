@@ -284,6 +284,6 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
   };
   /** Nobody is drawn until the next step; where they are is kept. */
   const rest = (): void => { draw.begin(); goods?.begin(); pack?.begin(); };
-  return { step, rest, people, parts, dogs: pets, child, spared, alight, learn: draw.learn, rule: (to: Rule | null): void => { rule = to; } };
+  return { step, rest, people, parts, dogs: pets, child, spared, nameOf: (p: Person): string => all[p.kind].id, alight, learn: draw.learn, rule: (to: Rule | null): void => { rule = to; } };
 };
 export type Folk = Awaited<ReturnType<typeof folk>>;

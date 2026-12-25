@@ -1,12 +1,12 @@
 {
   "zombies": {
     "says": "Zombies",
-    "numbers": { "zombies": 5, "away": 60, "least": 60, "sight": 9, "hears": 7, "calms": 6, "freezes": 0.4, "runs": 2.6, "walks": 1.2, "sprints": 2.3, "sprinters": 0.35, "smells": 45, "reach": 1.15, "turns": 3, "longer": 2, "lies": 14, "hearts": 3, "rounds": 12, "every": 0.16, "reloads": 1.4, "holds": 2, "helps": 0.7, "reaches": 90, "loud": 30, "hides": 0.5, "shelter": 14 },
+    "numbers": { "zombies": 5, "away": 60, "least": 60, "sight": 9, "hears": 7, "calms": 6, "freezes": 0.4, "runs": 2.6, "walks": 1.2, "sprints": 2.3, "sprinters": 0.35, "smells": 45, "reach": 1.15, "turns": 3, "longer": 2, "lies": 14, "hearts": 3, "rounds": 12, "every": 0.16, "reloads": 1.4, "holds": 2, "helps": 0.7, "reaches": 90, "loud": 30, "panics": 45, "hides": 0.5, "shelter": 14 },
     "grows": [[0, 5], [60, 9], [120, 19], [180, 32]],
     "kinds": {
-      "adults": { "bitten": true, "hit": "falls", "pace": 1, "reach": 1 },
-      "children": { "bitten": true, "hit": "cured", "pace": 1.35, "reach": 0.75 },
-      "dogs": { "bitten": true, "hit": "cured", "pace": 2.4, "reach": 0.9 }
+      "adults": { "bitten": true, "hit": "falls", "shot": "hurt", "pace": 1, "reach": 1 },
+      "children": { "bitten": true, "hit": "cured", "shot": "spared", "pace": 1.35, "reach": 0.75 },
+      "dogs": { "bitten": true, "hit": "cured", "shot": "spared", "pace": 2.4, "reach": 0.9 }
     }
   },
   "wanted": { "says": "Wanted", "numbers": {} }
