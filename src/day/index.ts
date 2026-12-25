@@ -4,8 +4,8 @@ import type { Sign } from "../signs";
 import flows from "../flow.json";
 import { uLit, uShut } from "../season";
 import { past } from "../past";
-import { drawsAt, kindAt, type When } from "../people/kinds.ts";
-import { type Nook, nooksOf } from "../people/nooks.ts";
+import { drawsAt, eveningOf, kindAt, type When } from "../people/kinds.ts";
+import { type Nook, nooksOf, type Sort } from "../people/nooks.ts";
 import { versionOf } from "../versions";
 import { world } from "../world";
 import { crowd, HOMES, type Mix, wheels } from "./busy";
@@ -61,7 +61,7 @@ const campus = (who: Who, x: number, y: number): number => (drawn && who !== "ca
 /** How much is going on here just now, 0 to 1: 1 is the best hour of an ordinary working day at this very place, with the season in it. It takes the place of flow() for people, cars and bikes and never asks for more than their limits. */
 export const much = (who: Who, x: number, y: number): number => Math.min(1, Math.max(usual(who, x, y), campus(who, x, y)));
 /** The hour in the words of kinds.json; one object for all who ask. */
-const asks: When = { month: 1, hour: 12, kind: "work", past: false }, moment = (): When => { const { month, hour } = world.get(); asks.month = month; asks.hour = hour; asks.kind = day().kind; asks.past = past(); return asks; };
+const asks: When = { month: 1, hour: 12, kind: "work", past: false }, moment = (): When => { const { month, hour, style } = world.get(); asks.style = style; asks.evening = eveningOf(day().weekday, hour); asks.month = month; asks.hour = hour; asks.kind = day().kind; asks.past = past(); return asks; };
 /** The same for people on foot, without the limit: on a campus between two lectures more than 1. */
 export const throng = (x: number, y: number): number => Math.max(usual("people", x, y), campus("people", x, y), drawsAt(x, y, moment()));
 /** Which kind of people the next party at this spot is, by the name in habits.json; nothing means anybody. */
@@ -84,18 +84,20 @@ export const lure = (tiles: () => Iterable<{ signs?: Sign[] }>, chill: () => num
     return near.find((one) => (left -= close(one)) < 0) ?? null;
   };
 };
-/** Places at house walls near a spot, the nearest first. `shut`: before the doors of shops that are closed. */
+/** Places of one sort at house fronts near a spot, the nearest first. */
 export const nooks = (tiles: () => Iterable<{ signs?: Sign[] }>) => {
-  const known = new WeakMap<Sign[], [Nook[], Nook[]]>();
-  return (x: number, y: number, far: number, shut: boolean): Nook[] => [...tiles()].flatMap(({ signs }) => {
+  const known = new WeakMap<Sign[], Partial<Record<Sort, Nook[]>>>();
+  return (x: number, y: number, far: number, sort: Sort): Nook[] => [...tiles()].flatMap(({ signs }) => {
     if (!signs?.length) return [];
     let all = known.get(signs);
-    if (!all) { all = [nooksOf(signs, false), nooksOf(signs, true)]; known.set(signs, all); }
-    return all[shut ? 1 : 0].filter((n) => Math.hypot(n.x - x, n.y - y) < far);
+    if (!all) { all = {}; known.set(signs, all); }
+    return (all[sort] ??= nooksOf(signs, sort)).filter((n) => Math.hypot(n.x - x, n.y - y) < far);
   }).sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y));
 };
 /** The weight of school buses among the cars at this moment. */
 export const buses = (): number => schoolbus(day(), world.get().hour);
+/** How many times the usual share cabs are among the cars: many come for those who go home from the bars. */
+export const cabs = (): number => { const w = moment(); return w.style === "today" && [4, 5, 6].includes(w.evening ?? 3) && (w.hour >= 22 || w.hour < 3.6) ? 9 : 1; };
 /** Changes whenever `much` may answer differently: every five minutes of the city's clock and with the date. */
 export const tick = (): string => { refresh(); return stamp; };
 export const schoolsNear = (x: number, y: number, reach: number): Grid["schools"] => schools.filter((s) => Math.hypot(s[1] - x, s[2] - y) < reach);
