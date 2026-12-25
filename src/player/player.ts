@@ -36,6 +36,7 @@ import { raised } from "../raised";
 import { tall } from "../solids";
 import { inner, lidAt } from "../through";
 import { meant } from "../controls/latch.ts";
+import { geared, type Steers } from "./gear.ts";
 import { down, held, roofAt } from "../under";
 import { endsOf, railsOf } from "./rails.ts";
 import { dash, type Rush, wake } from "./dash";
@@ -68,7 +69,6 @@ interface Ways { blocks: Map<string, Block>; land: Terrain; camera: THREE.Perspe
 interface Left { x: number; y: number; eye: number; lift: number; face: number; look: number; tilt: number }
 const calm = matchMedia("(prefers-reduced-motion: reduce)"), steady = (): boolean => calm.matches, LEVEL = { up: 0, left: 0 }, SURE: readonly [number, number] = [0, 0];
 /** A trigger pulled this far is full throttle, without the run button. */
-const FULL = 0.85;
 const GIVEN = 90, SAYS = 4200, /** Closer than this the camera is in the cockpit. */ CABIN = 1.5, NOSE = 0.35, STEP_DOGS = 0.4, STEP_UP = 0.35, FOLD = 14, HARD = 2, BRANCHES = 7, BESIDE = 45, SIGHT = 260, SAME = 80, STAYS = 2, LOFTY = 14, JUST = 12, LEAP = Math.sqrt(2 * PULL * 1.2), EYES = 1.7, HIGH = 260, STUCK = 0.6, STAND = 0.3, STROLL = 3.4, LOW = 2.5, ABOVE = 1.2, PATIENCE = 0.7, DROP = 0.35, EDGE = 1.2, SINK = 45, HARSH = 8, HOVERS = 4.2, LIFTS = 1.8, AGAIN = 1.5, RECOIL = 0.25, CLEARS = 9, KNOCKS = 3, SWUNG = 0.75, FALLING = 4, DOWN = 0.75, BOARDS = 1.5, JOGS = 2.6, WAITS = 0.66, STEPS_UP = 0.75, TURNS = 9, SEATED = 0.78, GETS = 0.35, GLIDE = { ...rows.walk, gain: 3, ease: 4 }, SKY = { back: 5.5, up: 0.8, feels: 0.9 }, HANGS = { back: 13, up: 3, feels: 0.2 }, /** The red of the small plane from the wheel, see coats.ts. */ RED = 0.2, /** How fast he pushes off, and how far under the wing he starts. */ PUSHED = 6, BELOW = 2, LENS = { ...rows.walk, gain: 2.2, ease: 3 };
 export type Player = ReturnType<typeof player>;
 export const player = ({ blocks, land, camera, mall, rides, named, yields, decks, people, walks, far, ready, fade, ice, paved }: Ways) => {
@@ -737,9 +737,9 @@ export const player = ({ blocks, land, camera, mall, rides, named, yields, decks
     stood(dt);
     const room = indoors(), ride = riding(), driven = input.read(still || hold.down);
     whip = ride && own(ride).whip ? whipped(whip, driven.walk[1], dt) : idle;
-    const { walk: [side, ahead], look: [lookX, lookY], hurry: runs } = driven, means = ride || jet.now || rests?.seat.on ? "drives" : "flies";
+    const { walk: [side, pushed], look: [lookX, lookY], hurry: runs } = driven, pad = input.device() === "pad", steers: Steers = jet.now && !left ? "plane" : ride ? "ride" : flying && !drop && !left && !flyers[world.get().fly].buoy ? "air" : "feet", means = ride || jet.now || rests?.seat.on ? "drives" : "flies";
     trigger = meant(trigger, Math.abs(driven.up) > 0.05, means);
-    const up = trigger === null || trigger === means ? driven.up : 0, helpless = fling !== null || bound || emotes.stands(), hurry = runs || whip.on || ride !== null && up > FULL && input.device() === "pad", going = Math.min(1, Math.hypot(ahead, side)), calm = left ? 0.35 + 0.5 * zoom / 68 : hold.now?.calm?.() ?? 1, x0 = me.x, y0 = me.y, z0 = (eye ?? 0) + me.lift;
+    const held2 = trigger === null || trigger === means ? driven.up : 0, { ahead, up, hurry: gas } = pad ? geared(steers, pushed, held2, me.lift) : { ahead: pushed, up: held2, hurry: false }, helpless = fling !== null || bound || emotes.stands(), hurry = runs || whip.on || gas, going = Math.min(1, Math.hypot(ahead, side)), calm = left ? 0.35 + 0.5 * zoom / 68 : hold.now?.calm?.() ?? 1, x0 = me.x, y0 = me.y, z0 = (eye ?? 0) + me.lift;
     const [strays, nods] = hold.now && !steady() ? aims(glass.had(), uni.uT.value) : SURE, soon = 1 - Math.exp(-4 * dt), drags = (strays - wavers.side) * soon, bobs = (nods - wavers.up) * soon;
     wavers.side += drags;
     wavers.up += bobs;
@@ -749,7 +749,7 @@ export const player = ({ blocks, land, camera, mall, rides, named, yields, decks
     quiet = lookX || (ride && hold.now?.aims()) || Math.abs(wrap(me.look - wrote)) > 1e-4 ? 0 : quiet + dt;
     boost = hurry && going > 0.8 && me.lift > 6 ? boost + dt : 0;
     gathered(dt, room);
-    const drives = ride !== null && (own(ride).engine !== undefined || own(ride).motor === true), pad = input.device() === "pad";
+    const drives = ride !== null && (own(ride).engine !== undefined || own(ride).motor === true);
     const wish: Wish = helpless ? { hand: false, ahead: 0, side: 0, go: 0, brake: 0, hurry: false, look: me.look } : { hand: drives && input.hold("jump") > 0.5, ahead, side: ride ? steered(glass.steers(side)) : jet.now ? glass.steers(side) : me.lift > LOW || left ? side : THREE.MathUtils.clamp(side + drifts(glass.had(), uni.uT.value) * going, -1, 1), go: Math.min(1, Math.max(0, ahead, drives && !pad ? 0 : up)), brake: Math.min(1, Math.max(0, -ahead, -up)), hurry, look: me.look }, speed = Math.hypot(m.vx, m.vy) + Math.abs(slide) * 9, most = ride ? Math.min(hurry ? Infinity : crowdPace(own(ride), m, me.x, me.y, folk), pulled(ride, wish, dt)) : Infinity, n = dt ? steps(dt, speed, me.lift > LOW ? 1 : 0.3) : 0;
     touches = [];
     stage = later(stage, going > 0.2, dt);

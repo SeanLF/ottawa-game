@@ -254,13 +254,9 @@
     {"kind":"desk","level":1,"at":[37.9,30.4],"turn":0,"step":[0,1.6],"count":8},
     {"kind":"desk","level":1,"at":[36.15,30.4],"turn":0,"step":[0,1.6],"count":8},
     {"kind":"desk","level":1,"at":[34.4,30.4],"turn":0,"step":[0,1.6],"count":8},
-    {"kind":"loft","level":1,"at":[35.3,38.6],"turn":0,"size":[24.0,5.1,2.3]},
-    {"kind":"drape","level":1,"at":[33,28.4],"turn":0,"step":[0,3.5],"count":7,"size":[1.5,4.6]},
     {"kind":"desk","level":1,"at":[44.1,30.4],"turn":180,"step":[0,1.6],"count":8},
     {"kind":"desk","level":1,"at":[45.85,30.4],"turn":180,"step":[0,1.6],"count":8},
     {"kind":"desk","level":1,"at":[47.6,30.4],"turn":180,"step":[0,1.6],"count":8},
-    {"kind":"loft","level":1,"at":[46.7,38.6],"turn":180,"size":[24.0,5.1,2.3]},
-    {"kind":"drape","level":1,"at":[49,28.4],"turn":180,"step":[0,3.5],"count":7,"size":[1.5,4.6]},
     {"kind":"loft","level":1,"at":[41,28.9],"turn":90,"size":[11.2,5.1,2.3]},
     {"kind":"clock","level":1,"at":[41,28.95],"turn":90,"size":[0.9,5.5]},
     {"kind":"throne","level":1,"at":[41,50.3],"turn":-90,"size":[5.4,5.2]},
@@ -269,7 +265,14 @@
     {"kind":"table","level":1,"at":[41,42],"turn":-90,"size":[1.6]},
     {"kind":"flag","level":1,"at":[37.7,49.4],"turn":-90,"step":[6.6,0],"count":2},
     {"kind":"bar","level":1,"at":[41,29.6],"turn":90,"size":[1.6]},
-    {"kind":"crown","level":1,"at":[41,34.4],"step":[0,8.4],"count":2,"up":6.6,"size":[3.2,6.2]}
+    {"kind":"crown","level":1,"at":[41,34.4],"step":[0,8.4],"count":2,"up":6.6,"size":[3.2,6.2]},
+    {"kind":"painting","level":1,"at":[33,29.6],"turn":0,"up":3,"size":[4.28,3.2],"picture":"arras"},
+    {"kind":"painting","level":1,"at":[33,35.6],"turn":0,"up":3,"size":[5.34,3.2],"picture":"landing"},
+    {"kind":"painting","level":1,"at":[33,41.6],"turn":0,"up":3,"size":[4.09,3.2],"picture":"veterinary"},
+    {"kind":"painting","level":1,"at":[33,47.6],"turn":0,"up":3,"size":[4.27,3.2],"picture":"reconquered"},
+    {"kind":"painting","level":1,"at":[49,30.6],"turn":180,"up":3,"size":[4.16,3.2],"picture":"cloth-hall"},
+    {"kind":"painting","level":1,"at":[49,38.6],"turn":180,"up":3,"size":[4.79,3.2],"picture":"railway"},
+    {"kind":"painting","level":1,"at":[49,46.6],"turn":180,"up":3,"size":[3.78,3.2],"picture":"rhine"}
   ],
   "people": [
     {"level":1,"at":[-3.6,5],"turn":0,"act":"stand","body":"Male_Adult_08"},
@@ -343,7 +346,8 @@
     {"says":"The Hall of Honour, looked at for its form only. elPadawan, CC BY-SA 2.0.","from":"https://commons.wikimedia.org/wiki/File:Hallway_leading_to_the_library_(2289587288).jpg"},
     {"says":"Confederation Hall from above, looked at for its form only. shankar s., CC BY 2.0.","from":"https://commons.wikimedia.org/wiki/File:Another_look_at_the_central_lobby_from_above_(20128739064).jpg"},
     {"says":"The door of the Library, looked at for its form only. Jiaqian AirplaneFan, CC BY 3.0.","from":"https://commons.wikimedia.org/wiki/File:Library%27s_door_in_the_Canadian_Parliament_-_panoramio.jpg"},
-    {"says":"The House of Commons chamber lies in the west wing, 21 m long and 16 m wide, with a canvas ceiling 14.7 m above a green carpet, galleries and twelve stained glass windows. The foyer lies south of it. The Senate lies in the east wing, red, under a gilt ceiling of deep coffers with windows below it; its foyer has two storeys with a gallery round it.","from":"https://en.wikipedia.org/wiki/Centre_Block"}
+    {"says":"The House of Commons chamber lies in the west wing, 21 m long and 16 m wide, with a canvas ceiling 14.7 m above a green carpet, galleries and twelve stained glass windows. The foyer lies south of it. The Senate lies in the east wing, red, under a gilt ceiling of deep coffers with windows below it; its foyer has two storeys with a gallery round it.","from":"https://en.wikipedia.org/wiki/Centre_Block"},
+    {"says":"Eight large paintings of the First World War, from the collection of Lord Beaverbrook, hang on the two long walls of the Senate.","from":"https://en.wikipedia.org/wiki/Centre_Block"}
   ],
   "guesses": [
     "guess: all lengths and heights. The door and the middle of the Library are measured from the city's own models; the halls between them are fitted in.",
@@ -353,6 +357,7 @@
     "guess: it is open as it was before 2019.",
     "guess: how wide and how long the Senate chamber, both foyers and the corridors are, and that they lie alike on both sides.",
     "guess: the two chambers have fewer places than the real ones; the galleries are of wood here.",
-    "guess: the paintings in the Senate, the painted canvas over the Commons and the pictures in the windows are left out."
+    "guess: one of the eight paintings in the Senate, for which no free picture was found, the painted canvas over the Commons and the pictures in the windows are left out.",
+    "guess: in which order the paintings hang."
   ]
 }

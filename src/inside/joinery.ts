@@ -164,6 +164,14 @@ export const JOINERY: Record<string, (k: Tools) => void> = {
     }
     for (const up of [0.6, 1.1, 1.6]) if (up < drop - 0.2) kit.metal.turned(t.at, z + up, [[0.12, 0], [0.18, 0.02], [0.18, 0.08], [0.12, 0.1]], GREY(1), 8);
   },
+  /** A gilt frame with its empty canvas; what is painted on it comes from a file. A small plate of brass hangs under it. */
+  painting: ({ put, half, t }) => {
+    const high = t.size[1] ?? 3, rim = Math.min(0.2, t.wide * 0.05);
+    put("paint", [0, 0.05], [-half, half], [0, high], [0.2, 0.18, 0.15]);
+    for (const s of [-1, 1]) { put("metal", [0, 0.11], [s * (half + rim / 2) - rim / 2, s * (half + rim / 2) + rim / 2], [-rim, high + rim], GREY(1.05)); put("wood", [0, 0.08], [s * (half + rim) - 0.03, s * (half + rim) + 0.03], [-rim - 0.03, high + rim + 0.03], GREY(0.4)); }
+    for (const [a, b] of [[-rim, 0], [high, high + rim]]) put("metal", [0, 0.11], [-half, half], [a, b], GREY(1.05));
+    put("metal", [0, 0.03], [-0.22, 0.22], [-rim - 0.2, -rim - 0.08], GREY(1.3));
+  },
   /** A gallery of wood over the end of a room: it looks to its front, its floor lies behind, with two rows of benches. */
   loft: ({ put, half, t }) => {
     const up = t.size[1] ?? 3.4, deep = t.size[2] ?? 3, n = Math.round(t.wide / 1.3), each = t.wide / n, [near, far] = LOFT;

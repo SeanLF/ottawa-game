@@ -1,0 +1,12 @@
+{
+  "why": "The pictures on the walls of the halls: what each is called, who painted it, how wide it is for its height, where it is from. Its file is /models/art/<id>.webp. All are in the public domain, from the Beaverbrook Collection of War Art, Canadian War Museum.",
+  "pictures": {
+    "landing": {"title": "The Landing of the First Canadian Division at Saint-Nazaire, 1915", "by": "Edgar Bundy", "year": 1918, "wide": 1.67, "from": "https://commons.wikimedia.org/wiki/File:Edgar_Bundy-Landing_of_the_First_Canadian_Division_at_Saint-Nazaire,_1915_(CWM_19710261-0110).jpg"},
+    "reconquered": {"title": "Returning to the Reconquered Land", "by": "George Clausen", "year": 1918, "wide": 1.333, "from": "https://commons.wikimedia.org/wiki/File:George_Clausen-Returning_to_the_Reconquered_Land_(CWM_19710261-0121).jpeg"},
+    "veterinary": {"title": "A Mobile Veterinary Unit in France", "by": "Algernon Talmage", "year": 1919, "wide": 1.277, "from": "https://commons.wikimedia.org/wiki/File:Algernon_Talmage-A_Mobile_Veterinary_Unit_in_France_(CWM_19710261-0596).jpeg"},
+    "arras": {"title": "Arras, the Dead City", "by": "James Kerr-Lawson", "year": 1919, "wide": 1.337, "from": "https://commons.wikimedia.org/wiki/File:James_Kerr-Lawson-Arras,_the_Dead_City_(CWM_19710261-0335).jpeg"},
+    "cloth-hall": {"title": "The Cloth Hall, Ypres", "by": "James Kerr-Lawson", "year": 1919, "wide": 1.301, "from": "https://commons.wikimedia.org/wiki/File:James_Kerr-Lawson-The_Cloth_Hall,_Ypres_(CWM_19710261-0334).jpeg"},
+    "rhine": {"title": "The Watch on the Rhine", "by": "William Rothenstein", "year": 1919, "wide": 1.182, "from": "https://commons.wikimedia.org/wiki/File:William_Rothenstein-The_Watch_on_the_Rhine_(CWM_19710261-0601).jpeg"},
+    "railway": {"title": "Canadian Railway Construction in France", "by": "Leonard Richmond", "year": 1918, "wide": 1.497, "from": "https://commons.wikimedia.org/wiki/File:Leonard_Richmond-Canadian_Railway_Construction_in_France_(CWM_19710261-0582).jpeg"}
+  }
+}
