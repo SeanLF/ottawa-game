@@ -20,6 +20,8 @@ export const dyed = (hex: string, made: Face["wall"]["made"] | "cloth"): Tone =>
   return [linear((n >> 16) / 255), linear(((n >> 8) & 255) / 255), linear((n & 255) / 255), look(made === "cloth" ? ["cloth"] : NAMES[made])];
 };
 export const dim = ([r, g, b, l]: Tone, by: number): Tone => [r * by, g * by, b * by, l];
+/** Says that the windows upstairs belong to offices: their room code goes from -1 to -2. */
+export const worked = (s: Sink): Sink => { const { room } = s.glass; for (let k = 2; k < room.length; k += 4) if (room[k] < 0) room[k] = -2; return s; };
 export const sink = (): Sink => ({ solid: { at: [], up: [], tone: [], wall: [], index: [] }, glass: { at: [], up: [], room: [], index: [] }, boards: [] });
 
 const place = (f: Frame, [u, v, d]: Spot) => [f.ax + f.dx * u + f.dy * d, f.base + v, -(f.ay + f.dy * u - f.dx * d)] as const;

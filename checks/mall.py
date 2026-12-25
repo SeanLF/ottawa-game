@@ -37,7 +37,7 @@ COLD = """const make = WebGL2RenderingContext.prototype.shaderSource; WebGL2Rend
 TURN = 90
 @contextlib.contextmanager
 def slot():
-    with open(BANK + "browser-3.lock", "w") as f:
+    with open(BANK + "browser.lock", "w") as f:
         fcntl.flock(f, fcntl.LOCK_EX)
         signal.alarm(TURN)
         try: yield

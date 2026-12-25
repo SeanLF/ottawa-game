@@ -23,7 +23,11 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-destructive: var(--destructive);
   --color-border: var(--border);
-  --color-input: var(--border);
+  --color-input: var(--input);
+  --color-raised: var(--raised);
+  --color-hover: var(--hover);
+  --color-pressed: var(--pressed);
+  --color-tint: var(--tint);
   --color-ring: var(--ring);
   --radius-sm: 5px;
   --radius-md: 7px;
@@ -37,22 +41,40 @@
   --text-sm--line-height: 1.35;
   --breakpoint-wide: 1190px;
   --ease-sheet: cubic-bezier(.32, .72, 0, 1);
-  --shadow-lift: 0 0 0 .5px #0000001f, 0 2px 10px #0000002e;
-  --shadow-raise: 0 0 0 .5px #0000002e, 0 3px 14px #00000047;
+  --animate-hurt: hurt .9s ease-out;
+  --animate-mark: mark .16s ease-out;
+  @keyframes hurt { 0% { opacity: 0; } 8% { opacity: 1; } 100% { opacity: 0; } }
+  @keyframes mark { 0% { opacity: 1; scale: .8; } 60% { opacity: 1; } 100% { opacity: 0; scale: 1.1; } }
+  --shadow-lift: 0 0 0 .5px var(--edge), 0 2px 10px #0000002e;
+  --shadow-raise: 0 0 0 .5px var(--edge), 0 3px 14px #00000047;
   --shadow-aim: 0 0 0 2px #fff, 0 0 0 4.5px var(--ring), 0 4px 14px #0000004d;
   --shadow-aim-inside: 0 0 0 2px var(--ring), 0 0 0 4px #fff;
-  --shadow-sheet: 0 0 0 .5px #0000001f, 0 18px 60px #0005;
+  --shadow-sheet: 0 0 0 .5px var(--edge), 0 18px 60px #0005;
 }
 :root {
+  color-scheme: light dark;
   --background: #fff;
   --foreground: #1d1d1f;
   --card: #fffffff0;
   --popover: #fffffffa;
   --muted: #0000000f;
-  --muted-foreground: #6b6b70;
+  --muted-foreground: #636368;
   --destructive: #d70015;
   --border: #0000001f;
-  --ring: #1a7bf2;
+  --input: #0000001f;
+  --edge: #0000001f;
+  --raised: #fff;
+  --hover: #fff;
+  --pressed: #e9e9ee;
+  --ring: #1673e6;
+  --tint: #1673e6;
+  --knob: #fff;
+  --snowflake: #4d82bb;
+  --blossom: #648f2a;
+  --sunny: #c27803;
+  --leaf: #c2660f;
+  --moon: #59627a;
+  --compass: #e5402f;
   --radius: 9px;
   --wide: calc(100vw - 28px - env(safe-area-inset-left) - env(safe-area-inset-right));
   --tall: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
@@ -60,6 +82,25 @@
   --under: 0px;
   @variant max-wide { --foot: 44px; --under: 48px; }
   @variant max-sm { --foot: 54px; }
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #1c1c1e;
+    --foreground: #f5f5f7;
+    --card: #2a2a2cf0;
+    --popover: #242426fa;
+    --muted: #ffffff1a;
+    --muted-foreground: #c0c0c6;
+    --destructive: #ff7b72;
+    --border: #ffffff24;
+    --input: #ffffff3d;
+    --edge: #ffffff24;
+    --raised: #636366;
+    --hover: #3a3a3c;
+    --pressed: #4a4a4d;
+    --tint: #5aa9ff;
+    --compass: #ff6a5a;
+  }
 }
 @layer base {
   html, body { height: 100%; overflow: hidden; background: #d9e4ea; }
@@ -77,7 +118,7 @@
 @utility sf {
   display: inline-block;
   flex: none;
-  background: currentColor;
+  fill: currentColor;
   mask: var(--symbol) center / contain no-repeat;
 }
 @utility inset-safe {

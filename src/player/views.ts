@@ -1,8 +1,10 @@
 import { input } from "../controls";
+import { offer, show as tell } from "../chrome/view";
 import { type State, world } from "../world";
+import { rows } from "./move.ts";
 import type { Player } from "./player";
 
-const ORDER: State["camera"][] = ["eyes", "shoulder", "photo"], FADE = "opacity 0.25s";
+const ORDER: State["camera"][] = ["eyes", "shoulder", "photo"], FADE = "opacity 0.25s", LOOK = 300;
 export const views = (player: Player): void => {
   const panels = document.querySelector<HTMLElement>("#ui");
   let before: State["camera"] = "eyes", lent = false, last: State["ride"] = "bike";
@@ -16,9 +18,18 @@ export const views = (player: Player): void => {
   input.on("unphoto", back);
   input.on("longer", () => player.zoom(0.8));
   input.on("wide", () => player.zoom(1.25));
+  let iced = false, usual: State["ride"] | null = null;
+  setInterval(() => {
+    const now = player.onIce(), { ride, camera } = world.get();
+    if (now === iced) return;
+    iced = now;
+    if (now && ride === "walk") { usual = last; last = "skates"; if (camera !== "photo") offer("board", rows.skates.label); }
+    else if (!now && usual && ride === "walk") { last = usual; usual = null; }
+  }, LOOK);
   world.on((now, old) => {
     if (now.camera !== old.camera) { before = old.camera; const on = now.camera === "photo"; input.layer("photo", on); show(!on); }
     if (now.ride === old.ride) return;
+    tell("told", false);
     if (now.ride !== "walk") { last = now.ride; if (now.camera === "eyes") { lent = true; world.set({ camera: "shoulder" }); } }
     else if (lent) { lent = false; if (now.camera === "shoulder") world.set({ camera: "eyes" }); }
   });

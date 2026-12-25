@@ -5,7 +5,7 @@ import type { Work } from "./ready";
 import { lookOf, type Style } from "./style";
 import type { Tint } from "./shell";
 
-const SIDE = 768, FULL = 2.4, GRID = 3, SHOP = 0.46;
+const SIDE = 768, FULL = 2.4, GRID = 3, SHOP = 0.46, UNDER = 0.24;
 const css = (t: Tint, a: number) => `rgba(${t.map((v) => Math.round(v * 255)).join(",")},${a})`;
 const read = `
 uniform highp sampler2DArray uGlow; uniform vec4 uGlowBox; uniform vec2 uGlowRise; uniform vec3 uGlowDay;
@@ -13,7 +13,7 @@ vec3 glowAt(vec3 at, vec3 n) {
   float layer = step(uGlowRise.x, at.y) + step(uGlowRise.y, at.y);
   vec4 g = textureLod(uGlow, vec3((vec2(at.x, -at.z) + vec2(n.x, -n.z) * 0.35 - uGlowBox.xy) / uGlowBox.zw, layer), n.y < -0.4 ? 4.0 : 0.0);
   vec3 light = (g.rgb + g.a * uGlowDay) * ${FULL.toFixed(1)};
-  return n.y < -0.4 ? mix(vec3(1.62, 1.55, 1.44), light, 0.25) : light;
+  return n.y < -0.4 ? mix(vec3(1.62, 1.55, 1.44), light, 0.25) : mix(vec3(1.2, 1.12, 1.0), light, 0.62 + 0.38 * smoothstep(0.3, 0.8, n.y));
 }`;
 /** The light of the halls, painted once per floor: pools under the lamps, light from the shop windows, daylight under the skylights, darker edges. */
 export const glow = (plan: Plan) => {
@@ -53,6 +53,9 @@ export const glow = (plan: Plan) => {
       }
       for (const d of plan.doors) if (d.level === s.level) pool(sun, d.at, 13, white, 0.55);
       const above = plan.stories.find((o) => o.level === Math.min(top, s.level + 1));
+      shape(lit, above?.holes ?? []);
+      lit.fillStyle = css(style.hall.lamp, UNDER);
+      lit.fill("evenodd");
       shape(sun, above?.holes ?? []);
       sun.fillStyle = css(white, style.hall.sun - 0.05 * (top - s.level));
       sun.fill("evenodd");

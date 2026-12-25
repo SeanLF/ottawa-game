@@ -1,6 +1,7 @@
 import { Color } from "three";
+import { iced } from "../rinks/clear.ts";
 import { ALWAYS, type Part, POOL, type Stand } from "./parts.ts";
-import type { Kind, Row } from "./stock.ts";
+import type { Kind, Level, Row } from "./stock.ts";
 
 const LOTS = 9973, HALF = Math.PI / 2;
 const lot = (seed: number, turn: number): number => ((seed * 0.6180339887 + turn * 0.7548776662) % 1 + 1) % 1;
@@ -15,10 +16,13 @@ const linear = (code: string): [number, number, number] => { hue.set(code); retu
 export const standing = (kinds: readonly Kind[], rows: readonly Row[]): { parts: Part[]; stands: Stand[] } => {
   const parts: Part[] = [], stands: Stand[] = [];
   for (const [which, x, y, face, seed, high = null, scale = 1, ...words] of rows) {
-    const kind = kinds[which], ox = Math.cos(face), oy = Math.sin(face), months = kind.months && lot(seed, 4) >= (kind.rest ?? 0) ? monthsOf(kind.months) : ALWAYS, size = between(kind.size ?? [1, 1], seed / LOTS) * scale, spot = (out: number, side: number) => ({ x: x + (ox * out - oy * side) * size, y: y + (oy * out + ox * side) * size }), tint = kind.tints?.[Math.floor(lot(seed, 2) * kind.tints.length)] ?? "#ffffff", wear = between(kind.wear ?? [0.15, 0.35], lot(seed, 3)), base = { size, city: kind.city, months, foot: [x, y] as [number, number], ...(high !== null && { high }) };
+    const kind = kinds[which], ox = Math.cos(face), oy = Math.sin(face), months = (kind.months && lot(seed, 4) >= (kind.rest ?? 0) ? monthsOf(kind.months) : ALWAYS) & ~iced(x, y), size = between(kind.size ?? [1, 1], seed / LOTS) * scale, spot = (out: number, side: number) => ({ x: x + (ox * out - oy * side) * size, y: y + (oy * out + ox * side) * size }), tint = kind.tints?.[Math.floor(lot(seed, 2) * kind.tints.length)] ?? "#ffffff", wear = between(kind.wear ?? [0.15, 0.35], lot(seed, 3)), base = { size, city: kind.city, months, foot: [x, y] as [number, number], ...(high !== null && { high }) };
     for (const [shape, out = 0, side = 0, up = 0, turn = 0, paint = 0] of pick(kind.looks, lot(seed, 1)).parts) parts.push({ ...base, shape, ...spot(out, side), up: up * size, turn: face + HALF + turn, long: 1, tone: [...linear(typeof tint === "string" ? tint : tint[paint] ?? tint[0]), wear], reach: kind.see, near: kind.near, ...(words.length && { words }) });
     if (kind.glow) { const [out, reach, power, colour] = kind.glow; parts.push({ ...base, shape: POOL, ...spot(out, 0), up: 0.09, turn: 0, long: 1, size: size * reach * 2, tone: [...linear(colour), power], reach: 420, near: 0 }); }
     for (const [out, side, r] of kind.solid) stands.push({ ...spot(out, side), r: r * size, city: kind.city, months });
   }
   return { parts, stands };
 };
+export const FLAT = 0.35, TALL = 2, CLOSE = 25, SPECK = 110;
+export const castTo = (high: number): number => (high < FLAT ? 0 : high < TALL ? CLOSE : Infinity);
+export const levelAt = (far: number, near: number, simple: boolean): Level => (far < near ? "near" : simple && far > SPECK ? "speck" : "far");

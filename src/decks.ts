@@ -2,11 +2,13 @@ import * as THREE from "three";
 import { abutments, hidden } from "./abutment";
 import ends from "./abutment.json";
 import { patch } from "./core";
+import { fromEdge, type Overhead } from "./city/shelter";
+import { type Apron, ramps } from "./apron";
 import { block, face, heap, raise, sheet } from "./masonry";
 import { slush } from "./slush";
 
 interface Road { line: [number, number, number][]; wide: number; lanes: number; way: string }
-export interface Deck { name: string; dry: number; closed?: number; rings: [number, number, number, number][][]; v: number[]; t: number[]; grid: { x: number; y: number; n: number; z: number[] }; roads: Road[]; truss: [ax: number, ay: number, bx: number, by: number, low: number, high: number][]; piers?: [x: number, y: number, ex: number, ey: number, wide: number, high: number, low: number, stone?: number][] }
+export interface Deck { name: string; dry: number; closed?: number; rings: [number, number, number, number][][]; v: number[]; t: number[]; grid: { x: number; y: number; n: number; z: number[] }; roads: Road[]; truss: [ax: number, ay: number, bx: number, by: number, low: number, high: number][]; piers?: [x: number, y: number, ex: number, ey: number, wide: number, high: number, low: number, stone?: number][]; aprons?: Apron[]; when?: () => boolean }
 const THICK = 1.15, CAP = 0.9, top = patch(new THREE.MeshStandardMaterial({ roughness: 0.95 }), "deck", "attribute float rim; varying float vRim; varying vec2 vAt; varying float vDream;", "vRim = rim; vAt = vec2(position.x, -position.z); vDream = dreamAt(vAt);", `varying float vRim; varying vec2 vAt; varying float vDream; float glaze = 0.95;${slush}`, {
   color_fragment: `float grit = noise2(vAt * 34.0) * 0.5 + noise2(vAt * 90.0) * 0.5; vec3 tar = vec3(0.235, 0.23, 0.225) * (0.86 + 0.26 * grit) * (0.9 + 0.2 * noise2(vAt * 0.4));
 vec2 p = vAt / 1.5, f = fract(p); float w = fwidth(p.x) + 0.006, joint = 1.0 - box1(0.012, 0.988, f.x, w) * box1(0.012, 0.988, f.y, w); vec3 pave = vec3(0.43, 0.42, 0.39) * (0.9 + 0.14 * hash2(floor(p)) + 0.1 * (grit - 0.5)); pave = mix(pave, vec3(0.17), joint * 0.6);
@@ -16,11 +18,11 @@ vec2 b = vAt * mat2(0.86, 0.51, -0.51, 0.86) * vec2(5.5, 0.45); b.y += hash2(vec
 if (uSeason.x > 0.1) { Ice ice = iceOn(vAt, tar, vRim - 2.5); float icy = (1.0 - walk) * (1.0 - vDream) * smoothstep(0.1, 0.7, uSeason.x); now = mix(now, ice.rgb, icy); glaze = mix(glaze, ice.rough, icy); ploughed = icy; } float bed = smoothstep(0.35, 0.45, vRim) * (1.0 - smoothstep(2.2, 2.5, vRim + 1.2 * noise2(vAt * 0.35))); diffuseColor.rgb = mix(now, mix(board, lawn, bed), smoothstep(0.2, 0.8, vDream));`,
   roughnessmap_fragment: "roughnessFactor = glaze;",
 }), line = patch(new THREE.MeshStandardMaterial({ roughness: 0.8, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 }), "line", "varying float vDream;", "vDream = dreamAt(vec2(position.x, -position.z));", "varying float vDream;", { color_fragment: "if (vDream > 0.4) discard; diffuseColor.rgb = vec3(0.76);" });
-const all: { box: [number, number, number, number]; rings: Deck["rings"]; grid: Deck["grid"] }[] = [];
+const all: { box: [number, number, number, number]; rings: Deck["rings"]; grid: Deck["grid"]; when?: () => boolean }[] = [];
 export const lay = (d: Deck) => {
   if (d.closed) return;
   const xs = d.rings[0].map((p) => p[0]), ys = d.rings[0].map((p) => p[1]);
-  all.push({ box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)], rings: d.rings, grid: d.grid });
+  all.push({ box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)], rings: d.rings, grid: d.grid, when: d.when });
 };
 export const holds = (rings: Deck["rings"], x: number, y: number) => {
   let inside = false;
@@ -31,14 +33,20 @@ const level = ({ x: x0, y: y0, n, z }: Deck["grid"], x: number, y: number) => {
   const u = Math.max(0, (x - x0 - 0.5) / 2), v = Math.max(0, (y - y0 - 0.5) / 2), a = Math.min(n - 2, Math.floor(u)), b = Math.min(z.length / n - 2, Math.floor(v)), p = Math.min(1, u - a), q = Math.min(1, v - b), o = b * n + a;
   return (z[o] * (1 - p) + z[o + 1] * p) * (1 - q) + (z[o + n] * (1 - p) + z[o + n + 1] * p) * q;
 };
-export const deckAt = (x: number, y: number): number | null => {
+const highest = (some: typeof all, x: number, y: number): number | null => {
   let best: number | null = null;
-  for (const d of all) {
+  for (const d of some) {
+    if (d.when && !d.when()) continue;
     if (x < d.box[0] || y < d.box[1] || x > d.box[2] || y > d.box[3] || !holds(d.rings, x, y)) continue;
     const h = level(d.grid, x, y);
     best = best === null ? h : Math.max(best, h);
   }
   return best;
+};
+export const deckAt = (x: number, y: number): number | null => highest(all, x, y);
+export const overhead = (x0: number, y0: number, size: number): Overhead | null => {
+  const some = all.filter(({ box: [ax, ay, bx, by] }) => ax < x0 + size && bx > x0 && ay < y0 + size && by > y0).filter((d) => !d.when);
+  return some.length ? (x, y) => { const z = highest(some, x, y); return z === null ? null : { z, edge: Math.min(...some.filter((d) => holds(d.rings, x, y)).flatMap((d) => d.rings.map((r) => fromEdge(r, x, y)))) }; } : null;
 };
 const iron = new THREE.MeshStandardMaterial({ color: 0x6f7672, roughness: 0.75, metalness: 0.15 }), unit = new THREE.BoxGeometry(1, 1, 1);
 const steel = (panels: Deck["truss"]) => {
@@ -80,6 +88,7 @@ export const deck = (scene: THREE.Object3D, d: Deck) => {
   if (d.closed) { hall(scene, d); return; }
   const group = new THREE.Group(), walls = heap(), marks: number[] = [], order: number[] = [], kind = d.dry ? 1 : 0, road = d.roads.some((r) => r.lanes > 0);
   group.add(sheet(d.v, d.t, 4, "rim", top));
+  if (d.aprons?.length) { const ramp = ramps(d.aprons); group.add(sheet(ramp.at, ramp.index, 4, "rim", top)); }
   const under = [...d.v];
   for (let k = 2; k < under.length; k += 4) under[k] -= THICK;
   const belly = sheet(under, [...d.t].reverse(), 4, "rim", top), dark = heap();

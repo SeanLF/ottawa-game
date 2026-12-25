@@ -13,5 +13,5 @@
     { "name": "rowing", "today": 2, "dream": 3, "pace": 0.7, "seats": [-0.9, 0.7], "deep": 0.12 },
     { "name": "tour", "today": 1, "dream": 1, "pace": 1.8, "seats": [], "deep": 0.42 }
   ],
-  "winter": { "stairs": { "every": 30, "at": 6 }, "huts": { "every": 48, "at": [9, 11], "back": 7.2, "clear": 10.5 }, "benches": { "every": 12, "at": 3, "back": 6.4, "clear": 8 }, "narrowest": 24, "hut": [3.6, 2.4, 2.35] }
+  "winter": { "stairs": { "every": 30, "at": 6 }, "huts": { "every": 48, "at": [9, 11], "back": 7.2, "clear": 10.5 }, "benches": { "every": 12, "at": 3, "back": 6.4, "clear": 8 }, "narrowest": 20, "alone": 90, "downtown": [[901.5, 10.5, -1], [642.5, 171.6, -1], [504.9, 253.0, -1], [339.4, 335.7, -1]], "hut": [3.6, 2.4, 2.35], "fire": { "at": 10, "back": 6.6, "round": 0.62, "seat": 2.1 }, "flag": { "along": 3.3, "high": 5.4, "size": [1.25, 0.8] }, "signs": ["Hot drinks", "Fried dough"], "stay": 120, "fires": 3, "count": 24 }
 }

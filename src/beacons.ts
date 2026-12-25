@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { uni } from "./core";
 
 const MOST = 48;
-export const TURN = "float turnAt(float own) { return uT * 7.0 + own * 2.4; }";
+export const TURN = "float turnAt(float own) { return uT * 4.2 + own * 2.4; }";
 const flare = () => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uNight: uni.uNight, uT: uni.uT },
   vertexShader: `uniform float uT; uniform float uNight; varying vec2 p; varying float glow; ${TURN}
 void main() { p = position.xy * 2.0; vec4 at = instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0); vec3 eye = cameraPosition - at.xyz; float a = turnAt(float(gl_InstanceID)), face = max(0.0, dot(normalize(eye.xz), vec2(cos(a), sin(a)))); glow = 0.12 + pow(face, 5.0) * 1.5; vec4 v = viewMatrix * at; v.xy += position.xy * (0.7 + 1.5 * uNight + 0.012 * length(eye)); v.z += 0.25; gl_Position = projectionMatrix * v; }`,
