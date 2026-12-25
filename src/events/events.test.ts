@@ -29,6 +29,10 @@ test("ribs are on Sparks Street until eight in June, and the band plays in the p
   assert.deepEqual(on(6, 18, "solarpunk").map((e) => [e.id, e.until]), [["sparks-ribs", 20], ["park-jazz", 24]]);
   assert.deepEqual(on(6, 22, "today").map((e) => e.id), ["park-jazz"]);
 });
+test("something is on in every month that has a festival", () => {
+  const evenings: [month: number, id: string][] = [[2, "park-ice"], [5, "lake-tulips"], [5, "sparks-ribs"], [6, "park-jazz"], [7, "lebreton-blues"], [11, "sparks-lights"], [12, "sparks-lights"]];
+  for (const [month, id] of evenings) for (const style of ["today", "solarpunk"] as const) assert.ok(on(month, 18, style).some((e) => e.id === id), `${id} in month ${month}, ${style}`);
+});
 test("whoever follows the pin stands in front of the event and looks at it", () => {
   for (const e of all) {
     const [x, y, look] = e.see, plan = plans.find(([id]) => id === e.id), ahead = plan?.[1].pieces.filter(([model]) => !hangs(model)).map(([, a, b]) => ({ far: Math.hypot(a - x, b - y), off: Math.abs(Math.atan2(Math.sin(Math.atan2(b - y, a - x) - look), Math.cos(Math.atan2(b - y, a - x) - look))) })) ?? [];

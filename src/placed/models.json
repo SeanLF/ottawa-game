@@ -86,5 +86,14 @@
   "ribs_gold": { "made": true, "sizes": { "close": 1700, "near": 700, "far": 160 }, "long": [4.8, 3.2], "hearth": [["smoke", 0.9, 1.0, -0.2, 0.8], ["smoke", -0.64, 2.8, -0.7, 0.6]] },
   "table_feast": { "parts": [["things/table_trestle"], ["things/bench_plank", 0, 0, 0.7], ["things/bench_plank", 0, 0, -0.7]], "sizes": { "close": 3600, "near": 900, "far": 150 }, "long": [2.0, 1.8] },
   "stage_blue": { "made": true, "sizes": { "close": 3000, "near": 1500, "far": 200 }, "long": [12.2, 7.6] },
-  "stage_red": { "made": true, "sizes": { "close": 3000, "near": 1500, "far": 200 }, "long": [12.2, 7.6] }
+  "stage_red": { "made": true, "sizes": { "close": 3000, "near": 1500, "far": 200 }, "long": [12.2, 7.6] },
+  "tulips_red": { "made": true, "sizes": { "close": 4000, "near": 1500, "far": 200 }, "long": [6, 2.2] },
+  "tulips_pink": { "made": true, "sizes": { "close": 4000, "near": 1500, "far": 200 }, "long": [6, 2.2] },
+  "tulips_gold": { "made": true, "sizes": { "close": 4000, "near": 1500, "far": 200 }, "long": [6, 2.2] },
+  "tulips_white": { "made": true, "sizes": { "close": 4000, "near": 1500, "far": 200 }, "long": [6, 2.2] },
+  "tulips_dark": { "made": true, "sizes": { "close": 4000, "near": 1500, "far": 200 }, "long": [6, 2.2] },
+  "ice_gate": { "made": true, "sizes": { "close": 1500, "near": 800, "far": 200 } },
+  "ice_leaf": { "made": true, "sizes": { "close": 1500, "near": 800, "far": 200 } },
+  "ice_bear": { "made": true, "sizes": { "close": 1500, "near": 800, "far": 200 } },
+  "ice_tower": { "made": true, "sizes": { "close": 1500, "near": 800, "far": 200 } }
 }

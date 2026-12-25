@@ -7,17 +7,21 @@ kit, city = pathlib.Path(sys.argv[1]), sys.argv[2]
 models = json.loads((HOME.parent / "placed/models.json").read_text())
 stock = json.loads((kit / "furniture-5.json").read_text())
 floats = lambda s: np.frombuffer(base64.b64decode(s), np.float32)
-ROOM = {"stall": 2.3, "ribs": 3.0, "table_feast": 1.35, "stage": 7.4, "chair_cedar": 0.6, "table_fire": 1.9, "lit_gate": 0, "lit_star": 1.6, "lit_balls": 2.3, "lit_tree": 2.2}
+ROOM = {"stall": 2.3, "ribs": 3.0, "table_feast": 1.35, "stage": 7.4, "tulips": 2.9, "ice_gate": 2.7, "ice_leaf": 1.5, "ice_bear": 1.9, "ice_tower": 2.0, "stall_blooms": 2.3, "chair_cedar": 0.6, "table_fire": 1.9, "lit_gate": 0, "lit_star": 1.6, "lit_balls": 2.3, "lit_tree": 2.2}
 WIDE = {"bench": 0.9, "bench_low": 0.9, "seat_back": 0.9, "picnic": 1.2, "patio": 1.5, "patio_shade": 1.8, "planter": 0.8, "planter_fir": 0.8, "fountain": 2.5, "table_long": 1.6, "table_shade": 1.6, "muskoka": 0.9, "hammock": 1.8, "shelter": 2.2}
-LIGHT = {"stall": (7, 0.55), "lit_gate": (11, 0.6), "lit_star": (12, 0.8), "lit_balls": (11, 0.7), "lit_tree": (15, 0.75)}
+LIGHT = {"ice_gate": (8, 0.4), "ice_leaf": (7, 0.45), "ice_bear": (8, 0.45), "ice_tower": (9, 0.5), "stall": (7, 0.55), "lit_gate": (11, 0.6), "lit_star": (12, 0.8), "lit_balls": (11, 0.7), "lit_tree": (15, 0.75)}
 LENGTHS = {n: sorted(int(k.rsplit("_", 1)[1]) for k in models if k.startswith(n + "_")) for n in ("lights", "bunting")}
-sort = lambda model: model.split("_")[0] if model.startswith(("stall", "ribs", "stage")) else model
+sort = lambda model: model.split("_")[0] if model.startswith(("stall", "ribs", "stage", "tulips")) else model
 
 
 def crowd(model, rng):
     """People around a piece: out in front, to its left, which way they face from it in degrees, what they do; on a stage also how high they stand and how much they sway."""
     if model.startswith("stage"):
         return [(-2.05, 0.2, 0, "sit", 0.9, 0.12), (-0.95, -2.45, 0, "stand", 0.9, 0.16), (-0.9, 1.87, 90, "sit", 0.9, 0.08), (1.3, 0, 0, "talk", 0.9, 0.22), (0.95, -1.45, 0, "stand", 0.9, 0.2), (0.95, 1.55, 0, "stand", 0.9, 0.18)]
+    if model.startswith("tulips"):
+        return [(side * rng.uniform(1.7, 2.3), rng.uniform(-2.6, 2.6), 180 if side > 0 else 0, str(rng.choice(["phone", "stand", "hear", "talk"]))) for side in (1, -1) if rng.random() < 0.45]
+    if model == "ice_gate":
+        return [(4.6, 0.7, 180, "phone")]
     if model == "chair_cedar":
         return [(0, 0, 0, "sit")] if rng.random() < 0.8 else []
     if model.startswith("ribs"):
