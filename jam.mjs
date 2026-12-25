@@ -24,28 +24,22 @@ THREE.ImageBitmapLoader.prototype.load = function load(_, done) { done({ width: 
 const rules = await server.ssrLoadModule("/src/traffic.json");
 for (const [k, v] of Object.entries(JSON.parse(process.env.RULES ?? "{}"))) Object.assign(rules.default[k], v);
 const { me } = await server.ssrLoadModule("/src/core.ts"), { traffic } = await server.ssrLoadModule("/src/traffic.ts");
-const dips = ({ ways }) => {
-  const parts = ways.flatMap(([a, b, , , , , rank, up, , ...at]) => (rank < 0 ? [] : Array.from({ length: at.length / 2 - 1 }, (_, k) => ({ a, b, up, p: at.slice(k * 2, k * 2 + 4) })))), out = [];
-  for (const over of parts) if (over.up) for (const under of parts) {
-    if (under.up || [under.a, under.b].some((n) => n === over.a || n === over.b)) continue;
-    const [x, y, u, v] = over.p, [q, r, s, t] = under.p, cross = (u - x) * (t - r) - (v - y) * (s - q);
-    if (!cross) continue;
-    const f = ((q - x) * (t - r) - (r - y) * (s - q)) / cross, g = ((q - x) * (v - y) - (r - y) * (u - x)) / cross;
-    if (f < 0 || f > 1 || g < 0 || g > 1) continue;
-    const at = [x + (u - x) * f, y + (v - y) * f];
-    out.push(at);
+const { deckAt, lay } = await server.ssrLoadModule("/src/decks.ts"), { footing } = await server.ssrLoadModule("/src/footing.ts"), { terrain } = await server.ssrLoadModule("/src/city/terrain.ts"), { CELL, floats, name } = await server.ssrLoadModule("/src/core.ts");
+const read = async (path) => (await fetch(path)).json(), blocks = new Map(), land = terrain(blocks, { posts: () => [], gone: () => false, far: () => null });
+for (const d of (await read("/bridges")).decks) lay(d);
+const pave = async (x, y, far = 360) => {
+  for (let i = Math.floor((x - far) / CELL); i * CELL < x + far; i += 1) for (let j = Math.floor((y - far) / CELL); j * CELL < y + far; j += 1) {
+    if (blocks.has(name(i, j))) continue;
+    const { n, ground, levels } = await read(`/tile/${i}/${j}`);
+    blocks.set(name(i, j), { i, j, n, ground: floats(ground), levels: levels ? floats(levels) : null });
   }
-  return out;
 };
-const net = await (await fetch("/drives")).json(), holes = dips(net), tops = new Set(net.ways.filter((w) => w[7]).flatMap((w) => [w[0], w[1]]));
-const ramps = net.ways.filter((w) => w[6] >= 0 && !w[7] && (tops.has(w[0]) || tops.has(w[1]))).flatMap((w) => { const at = w.slice(9), half = (w[2] + w[3]) * w[4] / 2 + 1; return Array.from({ length: at.length / 2 - 1 }, (_, k) => [...at.slice(k * 2, k * 2 + 4), half]); });
-const onRamp = (x, y) => ramps.some(([a, b, c, d, half]) => { const u = c - a, v = d - b, t = Math.max(0, Math.min(1, ((x - a) * u + (y - b) * v) / (u * u + v * v || 1))); return Math.hypot(a + u * t - x, b + v * t - y) < half; });
-const ground = (x, y) => { let low = 0; for (const [a, b] of holes) { const d = Math.hypot(x - a, y - b); if (d < 75) low = Math.min(low, -5 * Math.min(1, (75 - d) / 60)); } return low && onRamp(x, y) ? 0 : low; };
 export const run = async (place, minutes = MINUTES, seed = Number(process.env.SEED ?? 1), people = () => []) => {
   let toss = seed;
   Math.random = () => { toss = (toss * 1664525 + 1013904223) % 4294967296; return toss / 4294967296; };
   [me.x, me.y, me.lift] = [...PLACES[place], 3];
-  const world = await traffic(new THREE.Scene(), { solid: () => false, posts: () => [], height: ground, deck: () => 0, people });
+  await pave(...PLACES[place]);
+  const world = await traffic(new THREE.Scene(), { solid: () => false, posts: () => [], height: (x, y) => footing(land.height(x, y), deckAt(x, y)), deck: deckAt, people });
   for (let k = 0; k < minutes * 60 / DT; k += 1) world.step(DT);
   return world;
 };
