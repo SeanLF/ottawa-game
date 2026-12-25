@@ -311,9 +311,9 @@ export const taking = (site: Site) => {
       gun?.rest(game !== "none");
       if (game === "none") { gun?.step(dt, ready && here !== null && (pose.ride === null || rows[pose.ride as Vehicle].arms === true) && !law.held()); shows(); } else told = "";
       const was = near, eye = { x: me.x, y: me.y, look: me.look }, riders = law.riders(), known = (all: Prize[]): Prize[] => all.map((p) => (was && same(was, p) ? Object.assign(was, { x: p.x, y: p.y }) : p));
-      near = ready && here && !jet.now && !pose.sits && !law.held() && pose.speed < rules.swift ? meant(eye, known(offers()), rides.reach, was) ?? meant(eye, known(riders.map((rider): Prize => ({ x: rider.x, y: rider.y, rider }))), rides.leaps, was) : null;
+      near = ready && here && !offered.carried && !jet.now && !pose.sits && !law.held() && pose.speed < rules.swift ? meant(eye, known(offers()), rides.reach, was) ?? meant(eye, known(riders.map((rider): Prize => ({ x: rider.x, y: rider.y, rider }))), rides.leaps, was) : null;
       taken.near = near ? mountOf(near) : riders.length || crowd?.herd.length ? { ride: "horse", model: "horse", paint: "" } : null;
-      const plane = ready && here && !near && !pose.ride && !pose.sits && !law.held() ? jets.hint() : null;
+      const plane = ready && here && !near && !offered.carried && !pose.ride && !pose.sits && !law.held() ? jets.hint() : null;
       if (offered.ride) { said = 0; return; }
       if (plane) { if (uni.uT.value - said > TELLS) { said = uni.uT.value; note({ symbol: "", says: plane, action: by() }, SHOW); } return; }
       if (!near) { if (was) hush(); said = 0; return; }
