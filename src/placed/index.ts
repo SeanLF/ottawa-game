@@ -79,6 +79,8 @@ export const placed = (scene: THREE.Scene, land: Land) => {
     return roofHeight(row.x, row.y, row.world === "solarpunk");
   };
   const at = new THREE.Object3D();
+  /** Outside the loop over the rows, because a closure in there makes a scope for each of them. */
+  const loaded = (keys: Standing["keys"]): Level | null => LEVELS.find((l) => shapes.get(keys[l])) ?? null;
   const show = (x: number, y: number) => {
     const wave = uni.uWave.value.z, moving = wave > 0 && wave < 900, { thing: moved } = live.get();
     let changed = 0;
@@ -90,7 +92,7 @@ export const placed = (scene: THREE.Scene, land: Land) => {
       let now: Level | null = null;
       if (level && s.z !== null) {
         want(keys[level]);
-        now = shapes.get(keys[level]) ? level : LEVELS.find((l) => shapes.get(keys[l])) ?? null;
+        now = shapes.get(keys[level]) ? level : loaded(keys);
       }
       const mark = now ? keys[now] : "";
       if (mark !== s.shown) {
@@ -122,9 +124,9 @@ export const placed = (scene: THREE.Scene, land: Land) => {
   };
   Promise.all([import("./rows.json"), import("./roofs.json")]).then(([street, roofs]) => { for (const row of [...(street.default as Row[]), ...unfold(roofs.default)]) put(row); }, (e) => { console.warn("no placed things", String(e)); });
   const posts = (x: number, y: number, wide: number): Post[] => {
-    const out = new Set<Post>();
-    for (let a = Math.floor((x - wide) / CELLS); a <= Math.floor((x + wide) / CELLS); a += 1) for (let b = Math.floor((y - wide) / CELLS); b <= Math.floor((y + wide) / CELLS); b += 1) { const cell = grid.get(cellOf(a, b)); if (cell) for (const p of cell) { const row = worlds.get(p); if (row && here(row, !!me.dream) && !Object.hasOwn(live.get().thing, row.id)) out.add(p); } }
-    return [...out];
+    const out: Post[] = [], { thing } = live.get();
+    for (let a = Math.floor((x - wide) / CELLS); a <= Math.floor((x + wide) / CELLS); a += 1) for (let b = Math.floor((y - wide) / CELLS); b <= Math.floor((y + wide) / CELLS); b += 1) { const cell = grid.get(cellOf(a, b)); if (cell) for (const p of cell) { const row = worlds.get(p); if (row && here(row, !!me.dream) && !Object.hasOwn(thing, row.id) && !out.includes(p)) out.push(p); } }
+    return out;
   };
   return { put, drop, show, posts, changed: () => shown };
 };
