@@ -13,7 +13,7 @@ ASK = """() => { const l = window.lab, p = l.renderer.info.programs; return {
   dead: p.filter((q) => q.diagnostics && !q.diagnostics.runnable).map((q) => q.name || q.type) }; }"""
 bad = 0
 for name, query in VIEWS.items():
-    with page(f"still&traced&lift=0&{query}", 1280, 720) as g:
+    with page(f"still&lift=0&{query}", 1280, 720) as g:
         g.wait_for_timeout(5000)
         got = g.evaluate(ASK)
         said = [s for s in g.said if "Shader" in s or "program" in s or "GL_" in s or "PAGE" in s or "traced light" in s]

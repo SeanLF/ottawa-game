@@ -108,6 +108,23 @@ export const vault = (s, { at: [x, y], face: way, wide, deep, from, rise, thick 
     for (const e of [1, -1]) s.put("solid", [at(u, (e * deep) / 2, z - thick), at(v, (e * deep) / 2, w - thick), at(v, (e * deep) / 2, w), at(u, (e * deep) / 2, z)], n.map((q) => q * e), flat, "steel", tone);
   }
 };
+/** A porch along the walls of a house: a floor of boards, thin posts and a striped cloth roof that slopes away from the wall. path runs along the wall with the open side to its right. */
+export const porch = (s, { path, deep, high, tones }, detail) => {
+  const none = [0, 0, 0, 0], ways = path.slice(1).map((b, k) => { const a = path[k], l = Math.hypot(b[0] - a[0], b[1] - a[1]); return { l, d: [(b[0] - a[0]) / l, (b[1] - a[1]) / l], n: [(b[1] - a[1]) / l, (a[0] - b[0]) / l] }; });
+  const rim = path.map((p, k) => { const [u, v] = [ways[Math.max(0, k - 1)], ways[Math.min(ways.length - 1, k)]], m = [u.n[0] + v.n[0], u.n[1] + v.n[1]], w = (2 * deep) / (m[0] ** 2 + m[1] ** 2); return [p[0] + m[0] * w, p[1] + m[1] * w]; });
+  ways.forEach(({ l, n }, k) => {
+    const [a, b, c, e] = [path[k], path[k + 1], rim[k + 1], rim[k]], mix = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t], count = Math.max(1, Math.round(l / (detail ? 0.45 : 1.8))), out = Math.hypot(1, 0.32 * high / deep), up = [(n[0] * 0.32 * high) / deep / out, (n[1] * 0.32 * high) / deep / out, 1 / out];
+    s.put("solid", [[...e, 0.35], [...c, 0.35], [...b, 0.35], [...a, 0.35]], [0, 0, 1], [e, c, b, a].map((p) => [...p, 0, 0]), "boards", [0.36, 0.33, 0.27]);
+    s.put("solid", [[...e, -1], [...c, -1], [...c, 0.35], [...e, 0.35]], [...n, 0], [[0, 0, 1e6, 0], [l, 0, 1e6, 0], [l, 1.35, 1e6, 0], [0, 1.35, 1e6, 0]], "boards", tones[0]);
+    for (let q = 0; q < count; q += 1) {
+      const [t0, t1] = [q / count, (q + 1) / count], [p0, p1, r0, r1] = [mix(a, b, t0), mix(a, b, t1), mix(e, c, t0), mix(e, c, t1)], tone = tones[detail ? 1 + (q % 2) : 1];
+      s.put("solid", [[...r0, high * 0.68], [...r1, high * 0.68], [...p1, high], [...p0, high]], up, [none, none, none, none], "cloth", tone);
+      s.put("solid", [[...r0, high * 0.68 - 0.32], [...r1, high * 0.68 - 0.32], [...r1, high * 0.68], [...r0, high * 0.68]], [...n, 0], [none, none, none, none], "cloth", tone);
+    }
+    const posts = Math.max(1, Math.round(l / 2.6));
+    if (detail) for (let q = k ? 1 : 0; q <= posts; q += 1) { const p = mix(mix(e, c, q / posts), mix(a, b, q / posts), 0.06); s.bar([...p, 0.3], [...p, high * 0.7], 0.14, "boards", [...n, 0], 0.14, tones[0]); }
+  });
+};
 /** A slanting plane from its two lower and its two upper corners, for a glass roof or a cap that leans. */
 export const slope = (s, points, { look, tone }) => {
   const [a, b, c, d] = points, less = (p, q) => p.map((v, k) => v - q[k]), u = less(b, a), v = less(c, a), n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], big = Math.hypot(...n), long = Math.hypot(...u), high = Math.hypot(...less(d, a));
