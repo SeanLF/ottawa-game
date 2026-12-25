@@ -16,6 +16,7 @@ import type { Rack } from "../games/zombies/rack";
 import type { Site } from ".";
 import { waits } from "./custody.ts";
 import { type Fright, PEACE, plight } from "./shots.ts";
+import { armOf } from "../wheel/slots.ts";
 import { world } from "../world";
 
 /** A person, or a part of a horse: its rider's, or one that stands alone. */
@@ -30,7 +31,7 @@ export const armed = (crowd: Folk, view: Site["view"], law: { is: (p: Person) =>
   let last: ArmId = "pistol";
   /** Whom a hard blow threw, and how fast he still slides. */
   const flung = new Map<Person, { vx: number; vy: number; up: number; since: number }>(), highOf = (p: Person): number => { const f = flung.get(p), t = f ? uni.uT.value - f.since : 0; return f ? Math.max(0, f.up * t - 4.9 * t * t) : 0; };
-  const out = (): boolean => { const id = see("hand"); if (isArm(id)) last = id; return isArm(id); }, hand = (on: boolean): void => { if (on !== out()) show("hand", on ? last : "empty"); };
+  const out = (): boolean => { const id = see("hand"); if (isArm(id)) last = id; return isArm(id); }, /** What he had last, or what this city has instead of it. */ mine = (): ArmId => (out() ? last : armOf(last, world.get().style)), hand = (on: boolean): void => { if (on !== out()) show("hand", on ? mine() : "empty"); };
   let taught: boolean | null = null, lowers = -9, asked = false, rests = false, bang: Fright["bang"] = null, gun: Rack<Target> | null = null;
   const heard = (p: Person): { left: number; far: number } => ({ left: Math.sin(Math.atan2(p.y - me.y, p.x - me.x) - me.look), far: Math.hypot(p.x - me.x, p.y - me.y) });
   /** Three bodies along its back stand for a horse. */
@@ -85,7 +86,7 @@ export const armed = (crowd: Folk, view: Site["view"], law: { is: (p: Person) =>
       const drawn = ready && (out() || t < lowers);
       input.layer("armed", drawn);
       for (const [p, v] of flung) { const x = p.x + v.vx * dt, y = p.y + v.vy * dt, less = highOf(p) > 0 ? 1 : Math.exp(-SLOWS * dt); if (free(x, y)) Object.assign(p, { x, y }); v.vx *= less; v.vy *= less; if (Math.hypot(v.vx, v.vy) < 0.15 && !highOf(p)) flung.delete(p); }
-      if (!gun?.step(dt, drawn, [], last).bang) return;
+      if (!gun?.step(dt, drawn, [], mine()).bang) return;
       if (bang?.t !== t) bang = { x: me.x, y: me.y, t, far: STARTLES };
       did(grave() ? "memorial" : "bang");
       alarm.raise({ kind: "shot", x: me.x, y: me.y, by: "player", t });
