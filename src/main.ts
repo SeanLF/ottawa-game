@@ -108,7 +108,7 @@ laid.then(async () => {
   const all = new THREE.Group();
   await outskirts.catch(() => null);
   for (const d of decks) deck(all, d);
-  for (const g of [...all.children]) { gather(scene, g, SHARED); if (g.children.length) scene.add(g); }
+  for (const g of [...all.children]) { doors.stands(gather(scene, g, SHARED)); if (g.children.length) scene.add(g); }
 });
 let roads: Named[] = [];
 json<Named[]>("/names").then((l) => { roads = l; });
@@ -288,6 +288,9 @@ beat.start(renderer, (now) => {
   if (out) beyond.now?.step(dt, shown(), walker.trip(), doors.ready, doors.open());
   log.part("city");
   mall.now?.step(calm, walker.eye() ?? 0, walker.speed(), crowd.now?.people ?? []);
+  const eye = walker.indoors() ? null : camera;
+  doors.look(eye, cast);
+  props.look(eye, cast);
   if (out) { drawn.now?.step(calm); painted.now?.step(calm); groomed.now?.step(calm); canal.now?.(calm, uni.uT.value); rink.now?.(calm, uni.uT.value); } play.step(calm, out); if (out) { crowd.now?.step(calm); wheels.now?.step(calm); buses.now?.step(calm); flights.now?.step(calm); }
   log.part("people");
   const rush = walker.rush(), longer = 1 + (rush?.much ?? 0) * uni.uNight.value * 1.4;

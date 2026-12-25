@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { appear, type Held } from "../batch";
 import { CELL, me, name, sentAt, upload } from "../core";
 import { eager, edge, opens, order, paced, ring, stuck } from "./arrival";
+import { type Circle, sightOf } from "./sight";
 
 const HIDDEN = 30, WARM = 31, SLICE = 4, FULL = 12;
 type Shown = (THREE.Mesh | THREE.Points | THREE.Line | THREE.Sprite) & { count?: number; customDepthMaterial?: THREE.Material };
@@ -83,9 +84,10 @@ export const gate = (renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: 
     shadowMap.needsUpdate = due;
     for (const back of undo.reverse()) back();
   };
+  const seen = sightOf<Block>(), fixed = sightOf(), always: { held: Held[] }[] = [];
   const show = (a: Arrival): void => {
     for (const o of a.list) o.layers.set(0);
-    if (a.block) { hide(a.block); for (const h of a.block.held) appear(h, true); up.set(name(a.block.i, a.block.j), a.block); }
+    if (a.block) { hide(a.block); seen.forget(a.block); for (const h of a.block.held) appear(h, true); up.set(name(a.block.i, a.block.j), a.block); }
     tide += 1;
     waiting.splice(waiting.indexOf(a), 1);
   };
@@ -123,8 +125,8 @@ export const gate = (renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: 
     for (const [id, what] of fresh) late.push({ what, on: [...seen.get(id) ?? []].slice(0, 4).join(", "), at: Math.round(from), ms });
     console.warn("compiled in a visible frame", ms, "ms", late.slice(-fresh.size).map((l) => `${l.what} (${l.on})`).join("; "));
   };
-  const fallen = (b: Block, key: string): void => { if (b.gone) up.delete(key); };
-  const step = (frame: number, coming: Iterable<string> = []): boolean => {
+  const fallen = (b: Block, key: string): void => { if (b.gone) { up.delete(key); seen.forget(b); } };
+  const step = (frame: number, coming: Iterable<string> = [], rests = true): boolean => {
     const from = performance.now(), spent = () => performance.now() - from;
     if (opened !== null && !hurry) pace = paced(pace, frame);
     for (const a of [...waiting]) {
@@ -153,6 +155,10 @@ export const gate = (renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: 
     open: () => opened !== null,
     room: () => (pace.rest ? 0 : pace.room * 1e6),
     tide: () => tide,
+    /** Hides the blocks behind the player; without an eye all stand. */
+    look: (eye: THREE.PerspectiveCamera | null, cast: Circle): void => { seen.step(up.values(), eye, cast, tide); fixed.step(always, eye, cast, always.length); },
+    /** Pieces that belong to no block, such as bridges, hide behind the player too. */
+    stands: (held: Held[]): void => { for (const h of held) always.push({ held: [h] }); },
     together: <T extends THREE.Object3D>(group: T): T => { whole.add(group); return group; },
     ready: (i: number, j: number): number => { const b = up.get(name(i, j)); return b && !b.gone ? 1 : 0; },
     waits: () => waiting.length,
