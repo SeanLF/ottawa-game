@@ -77,7 +77,7 @@ const Things = ({ inside, take }: { inside: Inside; take: (s: Slot) => void }) =
   useEffect(() => { wheel.over(at.id); return () => wheel.over(null); }, [at]);
   return (
     <Page inside={inside} aside={<Detail s={at} take={take} />}>
-      {pages.map(({ says, slots }) => (
+      {pages.filter(({ slots }) => !slots.some((s) => s.set?.style)).map(({ says, slots }) => (
         <section key={says} aria-label={says} className="mb-7">
           <h3 className="mb-2.5 text-sm font-semibold text-muted-foreground">{says}</h3>
           <div className="grid grid-cols-[repeat(auto-fill,minmax(7rem,1fr))] gap-2.5">{slots.map((s) => <Tile key={s.id} s={s} at={s === at} number={mouse ? quick.indexOf(s.id) : -1} look={look} take={take} />)}</div>

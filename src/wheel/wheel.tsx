@@ -5,6 +5,7 @@ import { Keys, Sf } from "../chrome/glyphs";
 import { Kbd } from "../chrome/ui/kbd";
 import { useView } from "../chrome/view";
 import { barred, lit, pushed, wheel } from ".";
+import { sceneOf } from "../chrome/parts.tsx";
 import { pictureOf } from "./pictures.ts";
 import { pages, type Slot } from "./slots.ts";
 import { shortest } from "./swing.ts";
@@ -47,11 +48,11 @@ export const Wheel = () => {
           {swung.current?.page === now.page && s && <path d={wedge(0, slots.length, OUTWARD)} strokeWidth="6" strokeLinejoin="round" style={{ rotate: `${swung.current.angle}deg` }} className="swings fill-white stroke-white" />}
         </svg>
         {slots.map((one, n) => {
-          const way = n / slots.length * 2 * Math.PI, number = quick.indexOf(one.id), at = n === now.at, picture = pictureOf(one.id), far = OUT + (at ? OUTWARD / 2 : 0), wants = barred(one) !== null;
+          const way = n / slots.length * 2 * Math.PI, number = quick.indexOf(one.id), at = n === now.at, scene = one.set?.style && sceneOf(one.id), picture = pictureOf(one.id), far = OUT + (at ? OUTWARD / 2 : 0), wants = barred(one) !== null;
           return (
             <span key={one.id} role="menuitem" aria-label={one.says} aria-current={lit(one) || undefined} style={{ left: rem(ACROSS / 2 + far * Math.sin(way)), top: rem(ACROSS / 2 - far * Math.cos(way)) }}
               className={cn("absolute grid -translate-1/2 place-items-center transition-[scale,left,top] duration-180 ease-sheet", big ? "size-22" : slots.length <= FULL * 1.5 ? "size-19" : "size-16", at && "scale-114 text-[#1d1d1f]")}>
-              {picture ? <img src={picture} alt="" draggable={false} className={cn("size-full object-contain", wants && "[filter:grayscale(1)_opacity(.38)]")} /> : <Sf name={one.symbol} className="size-9" />}
+              {scene ? <img src={scene} alt="" draggable={false} className={cn("size-full rounded-2xl object-cover ring-2", at ? "ring-white" : "ring-white/25")} /> : picture ? <img src={picture} alt="" draggable={false} className={cn("size-full object-contain", wants && "[filter:grayscale(1)_opacity(.38)]")} /> : <Sf name={one.symbol} className="size-9" />}
               {lit(one) && <i className="absolute top-0 left-0 grid size-4.5 place-items-center rounded-full bg-[#34c759] text-white"><Sf name="checkmark" className="size-3" /></i>}
               {number >= 0 && !pad && <small className={cn("absolute right-0 bottom-0 text-xs font-medium tabular-nums", at ? "text-[#56565b]" : "text-muted-foreground")}>{number + 1}</small>}
             </span>
