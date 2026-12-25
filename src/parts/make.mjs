@@ -11,6 +11,7 @@ import { marquee } from "./marquee.mjs";
 import { battlements, bays, doors, dormers, eaves, framed, letters, lined, mast, panel, porch, recess, slope, traced, vault } from "./extras.mjs";
 import { buttresses, coping, dressed, finish, greatWindow, stands } from "./old.mjs";
 import { terminal } from "./terminal.mjs";
+import { mill, sulphite, SULPHITE_SMOKE, SULPHITE_WALLS, VAPOUR } from "./mill.mjs";
 import { THROUGH, wing } from "./wing.mjs";
 import { word } from "./word.mjs";
 import { cauldron } from "./cauldron.mjs";
@@ -207,6 +208,8 @@ const THINGS = [
   { ...work("Nature Will Reclaim You", "Nicholas Galanin (Tlingit and Unangax̂)", "reclaim", 2.6, reclaim), walls: undefined },
   { ...work("Majestic", "Michel de Broin", "majestic", 4, majestic), walls: [[-1.65, -0.6], [-0.4, 1.8], [2.15, -1.5]].map(([a, b]) => round(PLACES.majestic[0] + a, PLACES.majestic[1] + b, 0.4)) },
   { name: "National Gallery of Canada, curatorial wing", file: "gallery-wing", x: -232, y: 1056, z: 0, r: 50, own: [68588666, 264164470], through: THROUGH, draw: wing },
+  { name: "Kruger Products, once the paper mill of E. B. Eddy", file: "hull-mill", x: -975, y: 749, z: 0, r: 100, own: [68588683], vapour: VAPOUR, draw: mill },
+  { name: "E. B. Eddy works, sulphite department", file: "hull-sulphite", x: -873, y: 841, z: 0, r: 26, own: [], walls: SULPHITE_WALLS, only: ["solarpunk"], vapour: SULPHITE_SMOKE, draw: sulphite },
   ...SHELTERS,
   ...STATIONS,
 ];

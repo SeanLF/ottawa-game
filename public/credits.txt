@@ -43,6 +43,12 @@ The National Gallery of Canada and its curatorial wing
 Architect: Moshe Safdie, 1988. Our own models from OpenStreetMap parts (ODbL)
 Shapes after photos: La montée vers la pointe Nepean 1 and 2, Musée des beaux-arts du Canada 001, 004, 008 and 010 by Jeangagnon (CC BY-SA 4.0), Hayden Soloviev (CC BY 4.0), joanne clifford and Brent Eades (CC BY 2.0), Pierre André (CC BY-SA 4.0) and Flibirigit (public domain), all Wikimedia Commons; one photo of the entrance on Fotoshi
 
+The paper mill in Hull and the works of E. B. Eddy
+Outlines: OpenStreetMap contributors (ODbL). Heights: High Resolution Digital Elevation Model, Natural Resources Canada (Open Government Licence, Canada)
+The mill of today after Kruger mill Gatineau by Oaktree b (CC BY-SA 4.0) and Gatineau, view from the Peace Tower by Andrijko Z. (CC BY-SA 3.0), Wikimedia Commons
+The sulphite department after The E.B.Eddy Co. - 1910, Archives Le Droit (public domain), and Hull, Quebec, from Nepean Point, c. 1923 to 1924, by W. J. Bolton (public domain), Wikimedia Commons
+Lettering: Carlito, https://github.com/google/fonts (SIL Open Font License)
+
 Shelters and station doors
 Outlines and places: OpenStreetMap contributors (ODbL), https://www.openstreetmap.org/copyright
 Drawn by hand after photos by zzptichka and rps333, Fotoshi, https://fotoshi.com (CC BY 4.0)
