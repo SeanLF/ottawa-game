@@ -9,7 +9,7 @@ import { type DogAct, type Dogs, dogs } from "./people/dogs";
 import { bolt, type Loose } from "./people/bolt.ts";
 import { type Fear, frighten, type Nerves, posture } from "./people/fright";
 import { gaze, sight } from "./people/gaze";
-import { type Air, COLOURS, doing, kindFor, type Member, party, WET } from "./people/habits";
+import { type Air, COLOURS, doing, kindFor, type Member, type Party, party, WET } from "./people/habits";
 import { type Prop, type Props, props } from "./people/props";
 import { headingTo } from "./people/steer";
 import { closed, passing, type Track, track, veer } from "./people/veer";
@@ -19,7 +19,7 @@ import { drives, roadway, walks } from "./roads";
 import { skies } from "./skies";
 import { runaway } from "./street/runaway";
 import { witness } from "./street/witness";
-import { much, tick } from "./day";
+import { crew, throng, tick } from "./day";
 import { flow, layers, world as town } from "./world";
 
 interface Way { kind: number; ends: [number, number]; at: Float32Array; far: Float32Array; long: number; crowd: number; now?: number; open?: boolean }
@@ -31,7 +31,7 @@ export interface Rule { least: number; begin: (people: Person[], dt: number) => 
 export interface PetOrder { act: DogAct; since?: number; back?: boolean; pace?: number; to?: [dx: number, dy: number]; ill?: number; gone?: boolean }
 export interface Dog { x: number; y: number; z: number; face: number; breed: number; own: number; size: number; act: "walk" | "run" | "stand" | "sniff"; from?: { x: number; y: number } }
 interface World extends Shore { height: (x: number, y: number) => number | null; solid: (x: number, y: number) => unknown; track?: (x: number, y: number, room: number) => boolean; posts?: (x: number, y: number) => Iterable<{ x: number; y: number; r: number; moving?: boolean }>; rush?: () => Rush | null; lure?: (chance: () => number, x: number, y: number, stand: (far: number) => number, fit: (x: number, y: number) => boolean) => { x: number; y: number } | null }
-const LEAN = new THREE.Euler(-0.16, 0, 0.06), LONG = 0.65, REACH = 150, GRID = 64, KERB = 2.2, BOLT = 5, EACH = 4, NONE: readonly Near[] = [];
+const LEAN = new THREE.Euler(-0.16, 0, 0.06), LONG = 0.65, REACH = 150, GRID = 64, KERB = 2.2, BOLT = 5, EACH = 4, FIRST = 8, NONE: readonly Near[] = [];
 const outside = (): Air => { const { hour, month } = town.get(), { snow, rain } = skies(); return { hour, chill: chillOf(month, snow), rain }; }, inside = (): Air => ({ hour: town.get().hour, chill: 0, rain: 0, inside: true });
 /** A horse and its rider are modelled along the x axis, people along the other one. */
 const ALONG = Math.PI / 2;
@@ -67,7 +67,7 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
   const stroll = (p: Person, rain: number): void => { const part = parts.get(p); p.pace = 1.15 * p.size; if (part) { part.does = { ...part.does, act: part.does.act === "leash-stand" ? "leash" : "walk" }; part.shown = part.plays = doing(part.does, part.does.carry, rain).act; } p.act = act(p.kind, part?.shown ?? "walk", 1.15); };
   const cast = (members: Member[], x: number, y: number): number[] => { const taken = new Set<number>(), ids = all.slice(0, draw.born).map((k) => k.id); for (const p of people) if (Math.hypot(p.x - x, p.y - y) < 22) taken.add(p.kind); return members.map((m) => { const kind = kindFor(m.as, ids, draw.grown, taken, chance()); taken.add(kind); return kind; }); };
   let most = 1, total = 0, looked = [1e9, 1e9];
-  const busy = (w: Way): number => { if (roofed) return flow("people"); const k = Math.floor(w.at.length / 4) * 2; return much("people", w.at[k], w.at[k + 1]); };
+  const busy = (w: Way): number => { if (roofed) return flow("people"); const k = Math.floor(w.at.length / 4) * 2; return throng(w.at[k], w.at[k + 1]); };
   let share = 0, when = "";
   const count = () => {
     if (Math.hypot(looked[0] - me.x, looked[1] - me.y) < 25 && when === tick()) return;
@@ -79,7 +79,7 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
     total = 0;
     let now = 0;
     for (const k of here) { const w = ways[k]; if (w.kind === 2 || (w.kind === 3 && !me.dream)) continue; w.now = busy(w); const all = Math.min(w.long, REACH) * w.crowd / 100; most = Math.max(most, w.crowd * w.now); total += all; now += all * w.now; }
-    share = total ? Math.max(now / total, roofed ? 0 : much("people", me.x, me.y)) : 0;
+    share = total ? Math.max(now / total, roofed ? 0 : throng(me.x, me.y)) : 0;
   };
   const find = (close: boolean): Way | null => {
     for (let k = 0; k < 24; k += 1) {
@@ -105,8 +105,8 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
   const pushed = (p: Person): boolean => { for (const q of about(p)) if (q.moving && Math.hypot(q.x - p.x, q.y - p.y) < q.r + 1.1) return true; return false; };
   const open = (x: number, y: number): boolean => !world.solid(x, y) && dry(world, x, y);
   /** A few people who stand and talk around one spot; `way` and `s` say where they walk on when somebody needs the room. */
-  const linger = (cx: number, cy: number, z: number, way: number, s: number, side: number, door = false): void => {
-    const now = air(), { id, members } = party(true, now, chance), many = members.length, kinds = cast(members, cx, cy), turn = chance() * 6.28;
+  const linger = (cx: number, cy: number, z: number, way: number, s: number, side: number, { id, members }: Party, door = false): void => {
+    const now = air(), many = members.length, kinds = cast(members, cx, cy), turn = chance() * 6.28;
     if (world.track?.(cx, cy, 1.1) || (!me.dream && road?.(cx, cy, door ? 1 : KERB))) return;
     for (let k = 0; k < many; k += 1) {
       const a = turn + k * 6.28 / many, r = many === 1 ? 0 : 0.42 + many * 0.09, px = cx + Math.cos(a) * r, py = cy + Math.sin(a) * r;
@@ -128,17 +128,17 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
     const door = rule ? null : world.lure?.(chance, me.x, me.y, standing, (x, y) => { const dx = x - me.x, dy = y - me.y, far = Math.hypot(dx, dy); return far > (close ? 5 : dx * Math.cos(me.look) + dy * Math.sin(me.look) < 0 ? 25 : 60); });
     if (door) {
       const by = wayBy(door.x, door.y), z = world.height(door.x, door.y);
-      if (by && z !== null && !world.solid(door.x, door.y) && !planted(door.x, door.y) && !people.some((p) => Math.hypot(p.x - door.x, p.y - door.y) < 1.7)) linger(door.x, door.y, z, by[0], by[1], 0, true);
+      if (by && z !== null && !world.solid(door.x, door.y) && !planted(door.x, door.y) && !people.some((p) => Math.hypot(p.x - door.x, p.y - door.y) < 1.7)) linger(door.x, door.y, z, by[0], by[1], 0, party(true, air(), chance), true);
       return;
     }
     const w = find(close);
     if (!w) return;
     const s = chance() * w.long, [x, y, dx, dy] = spot(w, s), z = world.deck(x, y) ?? world.height(x, y), far = Math.hypot(x - me.x, y - me.y);
     if (z === null || far > REACH || far < 5 || world.solid(x, y) || planted(x, y)) return;
-    const now = air(), way = ways.indexOf(w), wide = w.kind === 3 ? 3.2 : w.kind === 1 ? 2 : 0.55;
+    const now: Air = { ...air(), of: roofed ? undefined : crew(x, y, chance) }, way = ways.indexOf(w), wide = w.kind === 3 ? 3.2 : w.kind === 1 ? 2 : 0.55;
     if (chance() < (me.dream ? 0.34 : 0.16) && w.long > 5) {
-      const off = (chance() < 0.5 ? -1 : 1) * (wide + 0.5);
-      linger(x - dy * off, y + dx * off, z, way, s, -Math.sign(off) * wide);
+      const group = party(true, now, chance), off = (chance() < 0.5 ? -1 : 1) * (wide + group.off);
+      linger(x - dy * off, y + dx * off, z, way, s, -Math.sign(off) * wide, group);
       return;
     }
     const { id, pace, members } = party(false, now, chance), kinds = cast(members, x, y), forth = chance() < 0.5, along = forth ? s : w.long - s, face = Math.atan2(dy, dx) + (forth ? 0 : Math.PI), lead = enter(members[0], id, pace, now.rain, kinds[0], { x, y, z, face, way, forth, s: along, side: aside(w, along, forth, wide) });
@@ -249,19 +249,24 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
     pack.put(d.breed, root, { act: order?.act ?? "run", pace, phase: d.own / 4096, since: order?.since, back: order?.back, ill: order?.ill }, tint[pack.breeds[d.breed].id][d.own % tint[pack.breeds[d.breed].id].length]);
   };
   const pets = (): Dog[] => [...people.flatMap((p) => parts.get(p)?.dog ?? []), ...strays];
-  let filled = 0, dream = me.dream, gx = 0, gy = 0;
+  /** People may come up close to him only when a place is filled for the first time: at the start, after a jump to another place, hour or season, and when a game begins. Later they come from afar. */
+  let filled = 0, since = uni.uT.value, was = { x: me.x, y: me.y, hour: town.get().hour, month: town.get().month }, dream = me.dream, gx = 0, gy = 0;
+  const afresh = (): void => { filled = 0; since = uni.uT.value; };
+  const jumped = (): boolean => { const { hour, month } = town.get(), far = Math.hypot(me.x - was.x, me.y - was.y) > 40, late = Math.abs(hour - was.hour); was = { x: me.x, y: me.y, hour, month }; return far || (late > 0.1 && late < 23.9) || month !== was.month; };
   const goalAt: [number, number, number, number] = [0, 0, 0, 0];
   /** Turns the wish (gx, gy) of someone at (a, b) from the thing away from it. */
   const push = (a: number, b: number, room: number, force: number): void => { const d = Math.hypot(a, b); if (d > 0.01 && d < room) { const f = (room - d) / room * force; gx += (a / d) * f - (b / d) * f * 0.5; gy += (b / d) * f + (a / d) * f * 0.5; } };
+  const unseen = (p: Person, far: number): boolean => far > 110 || (p.x - me.x) * Math.cos(me.look) + (p.y - me.y) * Math.sin(me.look) < 0.2 * far;
   const step = (dt: number) => {
     count();
-    if (dream !== me.dream) { dream = me.dream; filled = 0; looked = [1e9, 1e9]; }
-    const usual = Math.round(Math.min(me.dream ? 210 : 130, total * (me.dream ? 1.8 : 1)) * share), want = me.lift > 90 || !layers().people ? 0 : Math.max(usual, rule?.least ?? 0);
+    if (dream !== me.dream) { dream = me.dream; afresh(); looked = [1e9, 1e9]; }
+    if (jumped()) afresh();
+    const usual = Math.round(Math.min((me.dream ? 210 : 130) * Math.min(1, share), total * (me.dream ? 1.8 : 1) * share)), want = me.lift > 90 || !layers().people ? 0 : Math.max(usual, rule?.least ?? 0);
     let left = people.length;
     const gone = new Set<Person>();
-    for (let k = people.length - 1; k >= 0; k -= 1) { const p = people[k], far = Math.hypot(p.x - me.x, p.y - me.y), told = parts.get(p)?.told; if (told?.gone && (told.into || far > 6)) { gone.add(p); left -= 1; continue; } if (told?.keep && far < REACH * 1.12) continue; if (!parts.get(p)?.lead && (far > REACH * 1.12 || (far > 115 && guests.has(p) && !rule) || (left > want * 1.15 && (far > 45 || !want)) || (!me.dream && ways[p.way].kind === 3))) { gone.add(p); left -= 1; } }
+    for (let k = people.length - 1; k >= 0; k -= 1) { const p = people[k], far = Math.hypot(p.x - me.x, p.y - me.y), told = parts.get(p)?.told; if (told?.gone && (told.into || far > 6)) { gone.add(p); left -= 1; continue; } if (told?.keep && far < REACH * 1.12) continue; if (!parts.get(p)?.lead && (far > REACH * 1.12 || (far > 115 && guests.has(p) && !rule) || (left > want * 1.15 && (!want || (far > 45 && unseen(p, far)))) || (!me.dream && ways[p.way].kind === 3))) { gone.add(p); left -= 1; } }
     if (gone.size) for (let k = people.length - 1; k >= 0; k -= 1) { const p = people[k], lead = parts.get(p)?.lead; if (gone.has(p) || (lead && gone.has(lead))) people.splice(k, 1); }
-    for (let k = 0; k < 6 && people.length < want; k += 1) arrive(filled < want * 1.5);
+    for (let k = 0; k < 6 && people.length < want; k += 1) arrive(filled < want * 1.5 && (rule !== null || uni.uT.value - since < FIRST));
     if (filled < want * 1.5) filled += 6;
     const { rain } = air();
     frame += 1;
@@ -328,6 +333,6 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
   /** Animals nobody sits on: they stand where they were left. */
   const herd: Loose[] = [];
   const rest = (): void => { draw.begin(); goods?.begin(); pack?.begin(); };
-  return { step, rest, people, parts, dogs: pets, child, spared, spare, herd, nameOf: (p: Person): string => all[p.kind].id, alight, learn: draw.learn, hire: draw.hire, beast: draw.beast, rule: (to: Rule | null): void => { rule = to; }, minds: (to: Rule): void => { street = to; } };
+  return { step, rest, people, parts, dogs: pets, child, spared, spare, herd, nameOf: (p: Person): string => all[p.kind].id, alight, learn: draw.learn, hire: draw.hire, beast: draw.beast, rule: (to: Rule | null): void => { rule = to; afresh(); }, minds: (to: Rule): void => { street = to; } };
 };
 export type Folk = Awaited<ReturnType<typeof folk>>;
