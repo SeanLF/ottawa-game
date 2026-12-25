@@ -10,6 +10,7 @@ import { gait, type Name, pace, shown as steps, STEPS } from "./gait.ts";
 import { rows, type Vehicle } from "./move.ts";
 import { me as body } from "../core";
 import { spring } from "../fly/limbs.ts";
+import { eyes, sways } from "./eyes.ts";
 import { hold } from "./hold";
 import { leant } from "./lean.ts";
 import { jet } from "../planes/jet";
@@ -70,6 +71,7 @@ export const self = async (scene: THREE.Scene, player: Player) => {
     const goes = steps(g, acts), a = acts[goes.a], b = acts[goes.b];
     if (high && !p.air && leaps && a[3]) { g.phase = leaps.lands(a) / a[1]; goes.x = g.phase * a[1]; if (b[3]) goes.y = g.phase * b[1]; }
     high = p.air !== null;
+    eyes.sway = sways(g);
     soles.now?.(dt, p.ride || p.fly || p.sits || p.flat ? "stand" : goes.a, goes.x / a[1], p);
     const turned = feet.to - faces;
     faces += Math.atan2(Math.sin(turned), Math.cos(turned)) * (held ? 1 - Math.exp(-14 * dt) : 1);
