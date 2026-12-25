@@ -50,8 +50,10 @@ export interface Block {
   ground: Float32Array; levels: Float32Array | null; solid: Uint8Array; tops: Uint8Array; edges: Float32Array; posts: (Post & { dream: boolean; live?: () => boolean })[]; tracks?: Float32Array; wet?: Wet;
   things: Float32Array; feet: Float32Array;
   air: { value: THREE.Texture }; haveAir: { value: number }; fine: number; whole: Float32Array; look: string; roof?: Roof | null; fronts: NonNullable<Fronted["fronts"]>;
-  /** The houses that src/houses draws in Today. */ lots: Lot[]; /** For each house: does it make room for older ones in the 1890s? */ modern: readonly boolean[]; signs: Sign[]; sign: THREE.Mesh | null; low: THREE.Mesh | null; cap: THREE.Mesh | null; maps: THREE.Texture[]; pictures: Pick<Tile, "mask" | "drive">; gone?: boolean; dug?: THREE.BufferAttribute | null; /** It was shown before its air photo came, so that one fades in. */ plain?: boolean;
+  /** The houses that src/houses draws in Today. */ lots: Lot[]; /** For each house: does it make room for older ones in the 1890s? */ modern: readonly boolean[]; signs: Sign[]; sign: THREE.Mesh | null; low: THREE.Mesh | null; cap: THREE.Mesh | null; maps: THREE.Texture[]; pictures: Pick<Tile, "mask" | "drive">; gone?: boolean; dug?: THREE.BufferAttribute | null; /** It was shown before its air photo came, so that one fades in. */ plain?: boolean; /** The same block in the 1890s, while he is there. */ older: Older | null;
 }
+/** A block as it was in the 1890s. Its posts are only those that are not there today. */
+export type Older = Block & { /** Is a tree of today not there? */ felled: (x: number, y: number) => boolean };
 export const SHARED: ReadonlySet<string> = new Set(["wall", "roof", "beam", "masonry", "water", "shore", "lane", "deck", "line", "mark"]);
 const LEVELS = [1, 2, 4].map((k) => { const n = CELL / 2 + 1, list: number[] = []; for (let y = 0; y < n - 1; y += k) for (let x = 0; x < n - 1; x += k) { const o = y * n + x; list.push(o, o + k, o + n * k, o + k, o + n * k + k, o + n * k); } return new THREE.BufferAttribute(new Uint16Array(list), 1); });
 const TRIES = 3, PAUSE = 800, FAINT = 0.05, STEP = 0.1, SHARP = 170, UNDER = 0.3;
@@ -158,7 +160,8 @@ export const raise = async (i: number, j: number, { scene, marks, kinds, books, 
   let dreamt: Float32Array | null = null;
   const tile: Block = {
     ...plot, n, own: mine, group, grove, low, land, dug: own, cap, held: [], posts, tracks, wet: (x, y) => pond(x, y) ?? pondAt(x, y), things, ground: G, levels: d.levels ? floats(d.levels) : null, solid: bytes(d.solid), tops: bytes(d.tops), feet: F,
-    get edges() { return me.dream && tile.roof ? (dreamt ??= keep(tile.roof.edges, 8, 7)) : today; },
+    older: null,
+    get edges() { return tile.older ? tile.older.edges : me.dream && tile.roof ? (dreamt ??= keep(tile.roof.edges, 8, 7)) : today; },
     lots: known.filter((_, b) => told[b]), modern, signs: signed, sign: null, maps: paveMap ? [maskMap, driveMap, paveMap] : [maskMap, driveMap], pictures: { mask: d.mask, drive: d.drive }, fine: 512, whole: W, look, fronts: { group: null, walls },
   };
   lanes(tile, tracks, { ground: G, n, x0, y0, under: beneath });

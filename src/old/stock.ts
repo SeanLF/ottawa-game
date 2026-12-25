@@ -4,7 +4,7 @@ import { type Row, rows, type Unit } from "../houses/shape.ts";
 import stock from "./stock.json" with { type: "json" };
 import dated from "./years.json" with { type: "json" };
 
-export type Use = "shop" | "home" | "back";
+export type Use = "shop" | "home" | "barn" | "back";
 /** A piece of ground for one house: its front from a to b with the street on the right, and how far it reaches back. */
 export interface Plot { a: Spot; b: Spot; deep: number; use: Use; seed: number; /** Which kind of house, 0 to 1: neighbours lie far apart. */ like: number }
 /** Where chimneys stand on a house: metres along its front, metres behind it, and how high over its base they reach. */
@@ -18,7 +18,7 @@ export const missing = ({ own, file }: { own: readonly number[]; file: string })
 export const on = ({ a, b, deep }: Plot, x: number, y: number, less = 0): boolean => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / l, uy = (b[1] - a[1]) / l, u = (x - a[0]) * ux + (y - a[1]) * uy, v = (y - a[1]) * ux - (x - a[0]) * uy; return u > less && u < l - less && v > less && v < deep - less; };
 
 interface Model { many: number; stack: number; floors: number[]; each: number; tones: string[]; row: Row }
-const modelled = (use: Use): Model[] => stock.kinds[use].map(({ many, stack, floors, each, tones, face, roof }) => ({ many, stack, floors, each, tones, row: rows.parse([{ own: 0, sure: 1, faces: [{ on: 0, ...face }], roof, pictures: [{ on: 0, file: "", credit: "", line: [0, 0, 1, 0] }] }])[0] })), models: Record<Use, Model[]> = { shop: modelled("shop"), home: modelled("home"), back: modelled("back") };
+const modelled = (use: Use): Model[] => stock.kinds[use].map(({ many, stack, floors, each, tones, face, roof }) => ({ many, stack, floors, each, tones, row: rows.parse([{ own: 0, sure: 1, faces: [{ on: 0, ...face }], roof, pictures: [{ on: 0, file: "", credit: "", line: [0, 0, 1, 0] }] }])[0] })), models: Record<Use, Model[]> = { shop: modelled("shop"), home: modelled("home"), barn: modelled("barn"), back: modelled("back") };
 const one = <T,>(list: readonly T[], dice: number): T => list[Math.min(list.length - 1, Math.floor(dice * list.length))];
 const byMany = <T extends { many: number }>(list: readonly T[], dice: number): T => { let left = dice * list.reduce((s, m) => s + m.many, 0); return list.find((m) => (left -= m.many) < 0) ?? list[0]; };
 const fronts = (wide: number, tone: string, dice: number): Unit[] => {

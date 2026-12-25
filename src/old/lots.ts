@@ -56,7 +56,7 @@ export const laidOut = (names: readonly Named[], near: Kerbs) => {
   };
 };
 const SLIDES = [0, -1.4, 1.4, -2.8, 2.8];
-const clear = (p: Plot, { kept, wet, trunks }: Ground): boolean => corners(p).every(([x, y]) => !kept(x, y) && !wet(x, y)) && !trunks.some(({ x, y, r }) => on(p, x, y, -r - 0.7));
+export const clear = (p: Plot, { kept, wet, trunks }: Ground): boolean => corners(p).every(([x, y]) => !kept(x, y) && !wet(x, y)) && !trunks.some(({ x, y, r }) => on(p, x, y, -r - 0.7));
 /** What stands on a lot: a shop from side to side, or a house in its yard with a shed behind it, or nothing. */
 export const settled = (lot: Lot, ground: Ground): Plot[] => {
   const { a, b, seed, use, like } = lot, l = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / l, uy = (b[1] - a[1]) / l, at = (u: number, v: number): Spot => [a[0] + ux * u - uy * v, a[1] + uy * u + ux * v];
