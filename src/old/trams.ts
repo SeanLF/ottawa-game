@@ -15,6 +15,7 @@ import { type Moment, spot, type Spot, type Trip } from "../transit/timetable";
 import { garage, packed, type Vehicle } from "../wheels";
 import { type Berth, placed } from "../seats/aboard.ts";
 import { besides, HEARD, OFFERS } from "../transit/along.ts";
+import { eases, hailed, hails } from "../seats/hail.ts";
 import { type Aboard, banks, offered, type Seat } from "../seats/places.ts";
 import { world } from "../world";
 import { type Drawn, footed } from "./drawn.ts";
@@ -32,7 +33,7 @@ export type Coach = Box & { team?: Team };
 interface Tram extends Car { by: "electric" | "horse"; rule: Rule; nose: number; pair: Pair | null; trip: Trip | null; now: Moment; pace: Pace; gap: number; held: number; bold: number; load: number; full: number; roll: number; slot: number; paint: number; crew: number; boxes: Coach[]; rung: number; /** How it climbs, and -1 while its front end goes last: the people stay where they are when it goes back. */ rise: number; flip: 1 | -1; /** When it was last offered to him, and for how long while it stood. */ called: number; told: number; /** It has moved already in this frame. */ moved: boolean }
 /** How far beside the rails somebody is still in its way, and how far one hears that it means him. */
 const BODY = 1.6, HEARS = 1.9, NOWHERE: readonly Post[] = [];
-const NEAR = 60, SHADE = 170, HALF = 1, DOORS = 1.3, AGAIN = 0.61803, { floor, pitch, benches, motorman, places } = rules.electric.car, stall = rules.horse.car, MUZZLE = 1.25, REAR = 2.66, LEADS = 2.85, STANDS = 0.3, PLATFORM = 3.42, ACROSS = 14, LEFT = 2;
+const NEAR = 60, SHADE = 170, HALF = 1, DOORS = 1.3, AGAIN = 0.61803, { floor, pitch, benches, motorman, places } = rules.electric.car, stall = rules.horse.car, MUZZLE = 1.25, REAR = 2.66, LEADS = 2.85, STANDS = 0.3, PLATFORM = 3.42, ACROSS = 14, NIGH = 6.5, HOPS = 5.7, FORGETS = 32;
 const HORSES = [stall.apart, -stall.apart].map((aside): Drawn => ({ horse: 0, pin: null, floor: 0, seat: 0, at: [], pace: 1, aside }));
 const part = (v: number): number => v - Math.floor(v);
 /** The trams of 1893. The electric ones are open cars in summer and closed ones with a stove in the snow; the horse trams are small closed cars behind two horses, and stand on runners in the snow. They follow the rails and a timetable, ring for whoever is in their way, and take up the people at their stops. */
@@ -130,8 +131,10 @@ export const trams = async (scene: THREE.Scene, land: Land, soon: (dt: number) =
     spot(t.path, t.now.s, mid);
     spot(t.path, Math.min(t.path.long, t.now.s + HALF), fore);
     spot(t.path, Math.max(0, t.now.s - HALF), aft);
-    const [b] = t.boxes, ex = fore.x - aft.x, ey = fore.y - aft.y, l = Math.hypot(ex, ey), straight = l > HALF * 1.3, dx = straight ? ex / l : mid.dx, dy = straight ? ey / l : mid.dy, za = floorAt(mid.x - dx * 2, mid.y - dy * 2, mid.kind), zb = floorAt(mid.x + dx * 2, mid.y + dy * 2, mid.kind);
-    if (za === null || zb === null || Math.hypot(mid.x - me.x, mid.y - me.y) > rules.see) { b.x = 1e9; return false; }
+    const [b] = t.boxes;
+    if (Math.hypot(mid.x - me.x, mid.y - me.y) > rules.see) { b.x = 1e9; return false; }
+    const ex = fore.x - aft.x, ey = fore.y - aft.y, l = Math.hypot(ex, ey), straight = l > HALF * 1.3, dx = straight ? ex / l : mid.dx, dy = straight ? ey / l : mid.dy, za = floorAt(mid.x - dx * 2, mid.y - dy * 2, mid.kind), zb = floorAt(mid.x + dx * 2, mid.y + dy * 2, mid.kind);
+    if (za === null || zb === null) { b.x = 1e9; return false; }
     if (dx * b.dx + dy * b.dy < -0.5) t.flip = t.flip > 0 ? -1 : 1;
     b.x = mid.x; b.y = mid.y; b.z = (za + zb) / 2; b.dx = dx; b.dy = dy; b.v = t.now.v * t.pace.rate; t.rise = (zb - za) / 4;
     return true;
@@ -159,10 +162,10 @@ export const trams = async (scene: THREE.Scene, land: Land, soon: (dt: number) =
     if (!trip) { rests(t); return false; }
     const was = t.now, here = Math.hypot(t.boxes[0].x - me.x, t.boxes[0].y - me.y) < rules.watch;
     if (here) mind(t, dt); else t.gap = Infinity;
-    /** It waits while it is offered to him, and until he is on it. */
-    const calls = uni.uT.value - t.called < HEARD, waits = his?.t === t ? !offered.within && t.boxes[0].v <= STANDS : calls && t.told < OFFERS;
-    t.told = calls ? t.told + dt : t.boxes[0].v > LEFT ? 0 : t.told;
-    t.pace = waits ? { late: t.pace.late + dt, rate: 0 } : keep(t.pace, was.v, dt, { gap: t.gap, goal: 0 });
+    /** It stops for him when he looks at it from the side of the street, waits while it is offered to him, and until he is on it. */
+    const [b] = t.boxes, over = t.told >= OFFERS, left = !here || his || over ? null : hailed(hails.him, b, t.pair ? -REAR : 0, ACROSS), stops = his?.t === t ? offered.boards : left !== null || (!over && b.v <= STANDS && uni.uT.value - t.called < HEARD), waits = stops && b.v <= STANDS;
+    t.told = Math.hypot(b.x - me.x, b.y - me.y) > FORGETS ? 0 : waits && !his ? t.told + dt : t.told;
+    t.pace = waits ? { late: t.pace.late + dt, rate: 0 } : keep(t.pace, was.v, dt, { gap: stops ? Math.min(t.gap, eases(b.v, left ?? 0)) : t.gap, goal: 0 });
     t.now = whereAt(t, trip, now - t.pace.late);
     if (t.now.stop >= 0) { if (was.stop < 0 && t.pair) t.pair.since = 0; if (was.stop < 0) t.full = t.now.stop === 0 || t.now.stop === trip.stops.length - 1 ? 0.15 : 0.15 + 0.7 * part((trip.id + t.now.stop * 31) * AGAIN); if (t.now.door > 0.5) t.load += Math.max(-0.12 * dt, Math.min(0.12 * dt, t.full - t.load)); }
     else if (was.stop >= 0 && here) gong(t, Math.hypot(t.boxes[0].x - me.x, t.boxes[0].y - me.y));
@@ -196,12 +199,14 @@ export const trams = async (scene: THREE.Scene, land: Land, soon: (dt: number) =
     puts(Infinity);
     return seat;
   };
-  /** Any tram that stands takes him: on an open one a free place at the side, in a horse tram the last place by the door, on a closed one the platform at the back. */
+  /** Any tram that stands or goes slowly takes him: on an open one a free place at the side, in a horse tram the last place by the door, on a closed one the platform at the back. */
   const free = function* (x: number, y: number): Generator<Seat> {
     if (!past()) return;
     for (const t of all) {
       const [b] = t.boxes, { flip } = t, ex = x - b.x, ey = y - b.y;
-      if (t.slot < 0 || b.v > STANDS || !(besides(b, 1, x, y, ACROSS) || besides(b, -1, x, y, ACROSS))) continue;
+      if (t.slot < 0 || b.v > HOPS) continue;
+      const away = b.v > STANDS ? NIGH : ACROSS;
+      if (!besides(b, 1, x, y, away) && !besides(b, -1, x, y, away)) continue;
       const s = (ey * b.dx - ex * b.dy) * flip < 0 ? -1 : 1;
       if (t.pair) { const back = ((t.pair.x - b.x) * b.dx + (t.pair.y - b.y) * b.dy >= 0 ? -1 : 1) * flip; yield seatOn(t, -1, s * stall.side, (back * (stall.rows - 1) * stall.pitch) / 2, s * 0.2, back * LEADS, stall.floor, -s, false); }
       else if (footed(first.electric, uni.uSeason.value.x) !== first.electric) yield seatOn(t, -1, s * 0.5, -flip * PLATFORM, s, -flip * PLATFORM, floor, s, true);

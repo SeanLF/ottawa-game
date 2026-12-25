@@ -1,0 +1,18 @@
+import pace from "../transit/rules.json" with { type: "json" };
+import type { Spot } from "./places.ts";
+
+/** He stands still at the side of the street with free hands, and may mean what comes there: where he is and which way he looks. Null while he walks fast, rides or does something else. */
+type Him = Spot & { z: number; look: number };
+export const hails: { him: Him | null } = { him: null };
+interface Body extends Spot { z: number; dx: number; dy: number; front: number; rear: number }
+const FAR = 45, BESIDE = 0.9, SEES = 0.6, LEVEL = 2, FIRM = 1.25;
+/** How many metres it still has to go until its point `at` is beside him, or null when he does not hail it: he looks at it, it comes towards him or is beside him, and is no more than `away` metres to the side. With `side` only somebody on that side counts, 1 for its left. */
+export const hailed = (him: Him | null, { x, y, z, dx, dy, front, rear }: Body, at: number, away: number, side?: 1 | -1): number | null => {
+  if (!him || Math.abs(him.z - z) > LEVEL) return null;
+  const ex = him.x - x, ey = him.y - y, along = ex * dx + ey * dy, off = ey * dx - ex * dy;
+  if (Math.abs(off) < BESIDE || Math.abs(off) > away || (side && off * side < 0) || along > FAR || along < rear) return null;
+  const near = Math.max(rear, Math.min(front, along)), tx = dx * near - ex, ty = dy * near - ey;
+  return (tx * Math.cos(him.look) + ty * Math.sin(him.look)) / (Math.hypot(tx, ty) || 1) > SEES ? along - at : null;
+};
+/** The free road that makes the pace stop it there, or as soon as it can when he is already beside it: a little less than it needs at this speed, for else it would never slow down. */
+export const eases = (v: number, left: number): number => Math.max(left, (v * v) / (2 * FIRM * pace.ride.brake)) + pace.ride.gap;

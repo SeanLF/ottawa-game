@@ -4,10 +4,11 @@ import { input } from "../controls";
 import { me } from "../core";
 import type { Player } from "../player/player";
 import { world } from "../world";
+import { hails } from "./hail.ts";
 import { type Aboard, banks, offered, type Seat } from "./places.ts";
 import { AGAIN as WAITS, meant, twice } from "./rest.ts";
 
-const LATELY = 0.7, RUNS = 7, TELLS = 5, LOOKS = 0.25, SLOW = 0.25, SHOW = 1600, AGAIN = 1, SAYS = "Sit down", OUT = "Get off", JUMPS = "Get off while it drives", STAYS = 30000, ROOMS = new Set(["thumb"]);
+const LATELY = 0.7, RUNS = 7, STROLLS = 0.6, REMINDS = 6000, TELLS = 5, LOOKS = 0.25, SLOW = 0.25, SHOW = 1600, AGAIN = 1, SAYS = "Sit down", OUT = "Get off", JUMPS = "Get off while it drives", STAYS = 30000, ROOMS = new Set(["thumb"]);
 /** Offers him the seat that he stands at, and lets him up again. */
 export const resting = (walker: Player): { step: (dt: number) => void } => {
   let since = 0, said = 0, rested = 0, says: Aboard["says"] = SAYS;
@@ -21,6 +22,7 @@ export const resting = (walker: Player): { step: (dt: number) => void } => {
   };
   /** The bus that was offered a moment ago: its doors may just begin to close. */
   let lately: { seat: Seat; t: number } | null = null;
+  const him = { x: 0, y: 0, z: 0, look: 0 };
   let asked = -Infinity, next = "", open = false;
   const now = (): number => performance.now() / 1000;
   /** While the doors are shut he is asked once more, or told where he can get off. */
@@ -31,7 +33,7 @@ export const resting = (walker: Player): { step: (dt: number) => void } => {
   };
   const off = (): boolean => {
     const on = walker.aboard();
-    if (on?.open === false && !twice(asked, now())) { asks(on); return true; }
+    if (on?.open === false && offered.within && !twice(asked, now())) { asks(on); return true; }
     asked = -Infinity;
     if (see("notice").action) hush();
     if (!walker.sit(null) && on) asks(on);
@@ -39,7 +41,8 @@ export const resting = (walker: Player): { step: (dt: number) => void } => {
   };
   /** On a bus or a train he hears the next stop, and at a stop which key lets him out. */
   const along = (on: Aboard): void => {
-    if (on.open === undefined) return;
+    /** From one without doors he steps off when he likes. */
+    if (on.open === undefined) { if (!open && offered.within) { open = true; note({ symbol: "", says: OUT, action: "arms" }, REMINDS); } return; }
     if (on.next !== undefined && on.next !== next) { next = on.next; if (next) note({ symbol: "", says: next }, SHOW * 2); }
     if (on.open !== open) { open = on.open; if (open) note({ symbol: "", says: OUT, action: "arms" }, STAYS); else if (see("notice").says === OUT) hush(); }
     if (on.tries && !twice(asked, now())) asks(on);
@@ -57,6 +60,8 @@ export const resting = (walker: Player): { step: (dt: number) => void } => {
   });
   return { step: (dt) => {
     offered.seated = walker.seated();
+    hails.him = !walker.seated() && walker.eye() !== null && walker.speed() < STROLLS && !walker.trip() && free() ? him : null;
+    if (hails.him) Object.assign(him, { x: me.x, y: me.y, z: walker.eye(), look: me.look });
     const on = walker.aboard();
     if (on) along(on); else { next = ""; open = false; }
     if (walker.seated()) { offered.ride = false; if (on?.open !== false && (see("hand") !== "empty" || world.get().game !== "none")) walker.sit(null); offered.now = false; if ((rested += dt) >= TELLS) { if (!walker.stands()) happen("sat", "", rested); rested = 0; } return; }

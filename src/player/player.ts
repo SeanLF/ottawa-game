@@ -59,7 +59,7 @@ interface Left { x: number; y: number; eye: number; lift: number; face: number; 
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 /** A trigger pulled this far is full throttle, without the run button. */
 const FULL = 0.85;
-const GIVEN = 90, SAYS = 4200, /** Closer than this the camera is in the cockpit. */ CABIN = 1.5, NOSE = 0.35, STEP_DOGS = 0.4, STEP_UP = 0.35, FOLD = 14, HARD = 2, BRANCHES = 7, BESIDE = 45, SIGHT = 260, SAME = 80, STAYS = 2, LOFTY = 14, JUST = 12, PULL = 14, LEAP = Math.sqrt(2 * PULL * 1.2), EYES = 1.7, HIGH = 260, STUCK = 0.6, STAND = 0.3, STROLL = 3.4, LOW = 2.5, ABOVE = 1.2, PATIENCE = 0.7, DROP = 0.35, EDGE = 1.2, SINK = 45, HARSH = 8, HOVERS = 4.2, LIFTS = 1.8, AGAIN = 1.5, RECOIL = 0.25, CLEARS = 9, KNOCKS = 3, SWUNG = 0.75, FALLING = 4, DOWN = 0.75, BOARDS = 1.5, JOGS = 2.6, STEPS_UP = 0.75, TURNS = 9, SEATED = 0.78, GETS = 0.35, GLIDE = { ...rows.walk, gain: 3, ease: 4 }, LENS = { ...rows.walk, gain: 2.2, ease: 3 };
+const GIVEN = 90, SAYS = 4200, /** Closer than this the camera is in the cockpit. */ CABIN = 1.5, NOSE = 0.35, STEP_DOGS = 0.4, STEP_UP = 0.35, FOLD = 14, HARD = 2, BRANCHES = 7, BESIDE = 45, SIGHT = 260, SAME = 80, STAYS = 2, LOFTY = 14, JUST = 12, PULL = 14, LEAP = Math.sqrt(2 * PULL * 1.2), EYES = 1.7, HIGH = 260, STUCK = 0.6, STAND = 0.3, STROLL = 3.4, LOW = 2.5, ABOVE = 1.2, PATIENCE = 0.7, DROP = 0.35, EDGE = 1.2, SINK = 45, HARSH = 8, HOVERS = 4.2, LIFTS = 1.8, AGAIN = 1.5, RECOIL = 0.25, CLEARS = 9, KNOCKS = 3, SWUNG = 0.75, FALLING = 4, DOWN = 0.75, BOARDS = 1.5, JOGS = 2.6, WAITS = 0.66, STEPS_UP = 0.75, TURNS = 9, SEATED = 0.78, GETS = 0.35, GLIDE = { ...rows.walk, gain: 3, ease: 4 }, LENS = { ...rows.walk, gain: 2.2, ease: 3 };
 export type Player = ReturnType<typeof player>;
 export const player = ({ blocks, land, camera, mall, rides, yields, decks, people, walks, far, ready, fade, ice, paved }: Ways) => {
   const { at, coming, height, low: beneath, solid, roof, above, posts, clearSpot } = land;
@@ -196,7 +196,7 @@ export const player = ({ blocks, land, camera, mall, rides, yields, decks, peopl
   };
   /** Down on a seat, or up from it. Says whether he does it. */
   const sit = (to: Seat | null): boolean => {
-    if (!to) { if (!rests || rests.up || !getsOff()) return false; gets(); return true; }
+    if (!to) { if (!rests || rests.up || (offered.within && !getsOff())) return false; gets(); return true; }
     if (rests || left || trip || fling || riding() || eye === null || me.lift > 0.5) return false;
     rests = { seat: to, x: me.x, y: me.y, ground: eye, low: eye, t: 0, long: calm.matches ? 0.01 : to.on ? Math.max(BOARDS, Math.hypot(to.on.step.x - me.x, to.on.step.y - me.y) / JOGS / WALKS) : DOWN, up: false, turned: wrap(to.face - me.look), way: { x: me.x, y: me.y, foot: 0, there: 0 }, free: !to.on };
     Object.assign(m, parked(m.face));
@@ -236,9 +236,10 @@ export const player = ({ blocks, land, camera, mall, rides, yields, decks, peopl
     on?.goes(dt);
     if (on?.gone) { risen(); return; }
     rests.free ||= !asks;
-    if (asks && rests.free && !rests.up && rests.t > GETS) { if (on?.open === false) { on.tries = true; rests.free = false; } else gets(); }
-    const before = rests.t;
-    rests.t = Math.min(1, Math.max(0, before + (rests.up ? -1 : 1) * dt / (on && !calm.matches && (rests.up || before > WALKS) ? BOARDS : rests.long)));
+    if (asks && rests.free && !rests.up && rests.t > GETS) { if (on?.open === false && way.foot === 1) { on.tries = true; rests.free = false; } else gets(); }
+    /** Before shut doors he waits until they open. */
+    const before = on?.open === false && !rests.up && rests.t < WALKS ? Math.min(rests.t, WALKS * WAITS) : rests.t;
+    rests.t = Math.min(1, Math.max(0, before + (rests.up ? -1 : on?.open === false && before === WALKS * WAITS ? 0 : 1) * dt / (on && !calm.matches && (rests.up || before > WALKS) ? BOARDS : rests.long)));
     if (on && rests.up && before > WALKS && rests.t <= WALKS) alight(rests, on);
     ({ x: me.x, y: me.y } = onWay(rests.t, rests, s, way));
     me.look += wrap(s.face - faced) * was;
@@ -255,7 +256,7 @@ export const player = ({ blocks, land, camera, mall, rides, yields, decks, peopl
   const jump = () => {
     const ride = riding();
     if (left || jet.now) return false;
-    if (rests) { if (rests.seat.on?.open === false) rests.seat.on.tries = true; else sit(null); return true; }
+    if (rests) { if (rests.seat.on?.open === false && offered.within) rests.seat.on.tries = true; else sit(null); return true; }
     if (ride && (own(ride).engine || own(ride).motor)) return true;
     if (ride) { if (me.lift <= rest() + 0.02 && !m.down) { fall = Math.sqrt(2 * G * own(ride).hop); me.lift += 0.01; rumble("jump", 0.1, 0.25, 60); } return true; }
     if (me.lift > 0.5 && Math.abs(me.lift - roof(me.x, me.y) - STAND) > 0.3) return false;
@@ -669,6 +670,7 @@ export const player = ({ blocks, land, camera, mall, rides, yields, decks, peopl
     if (rests) resting(dt, going > GETS || up > 0.1 || Math.abs(slide) > 0.01);
     else for (let k = 0; k < n; k += 1) { wish.look = me.look; once(dt / n, wish, helpless ? 0 : up, most); }
     offered.within = rests !== null && rests.seat.on !== undefined && rests.way.foot === 1;
+    offered.boards = rests !== null && rests.seat.on !== undefined && !rests.up && !offered.within;
     if (!n && !rests) settle(1, room, ride);
     const { held, felt } = bumped(against, touches, me, performance.now() / 1000);
     against = held;

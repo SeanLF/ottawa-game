@@ -2,7 +2,7 @@
   "see": 620,
   "watch": 320,
   "people": 85,
-  "most": 44,
+  "most": 60,
   "bell": 45,
   "wait": {
     "each": 2,
@@ -10,7 +10,7 @@
     "people": 14
   },
   "electric": {
-    "every": 260,
+    "every": 80,
     "hours": [5.5, 24],
     "ends": 9,
     "cross": 15,
@@ -22,7 +22,7 @@
     "how": {"bend": 5, "grain": 1000, "stand": {"most": 40, "least": 10, "share": 0.5, "cruise": 5.4, "early": 0, "after": 0}, "door": {"open": 0.6, "slow": 0.6, "shut": 1.4, "need": 5}, "ride": {"ramp": 0.7, "side": 0.8, "slowest": 0.35, "top": 7}}
   },
   "horse": {
-    "every": 300,
+    "every": 80,
     "hours": [6, 23],
     "ends": 10,
     "cross": 18,
