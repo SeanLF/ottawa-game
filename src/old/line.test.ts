@@ -1,0 +1,31 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { spot } from "../transit/timetable.ts";
+import { haltsOf, linesOf, loopOf, raised, roundOf, whereAt } from "./line.ts";
+import { lines } from "./street.ts";
+
+const { cars, book } = linesOf(lines);
+test("every way comes back to where it began, and turns on the track it came on", () => {
+  for (const { line } of lines) { const { at, turns, far } = loopOf(line), last = at.length - 1; assert.ok(Math.hypot(at[0][0] - at[last][0], at[0][1] - at[last][1]) < 0.01); assert.ok(far[turns + 1] - far[turns] < 3); assert.deepEqual([haltsOf({ far, turns }).at(0), haltsOf({ far, turns }).at(-1), haltsOf({ far, turns }).includes(turns)], [0, last, true]); }
+});
+test("a car never jumps, not even from one round to the next, and never flies", () => {
+  for (const car of cars) {
+    let was: { x: number; y: number } | null = null;
+    for (let t = car.first; t < car.first + car.lap * 2.2; t += 0.5) {
+      const trip = roundOf(car, t);
+      assert.ok(trip);
+      const { x, y } = spot(car.path, whereAt(car, trip, t).s);
+      if (was) assert.ok(Math.hypot(x - was.x, y - was.y) < 0.5 * 9, `line ${car.line} at ${t}`);
+      was = { x, y };
+    }
+  }
+});
+test("by night no car is out, and by day each line has at least two", () => {
+  for (const car of cars) assert.equal(roundOf(car, 3 * 3600), null);
+  for (const l of lines.keys()) assert.ok(cars.filter((c) => c.line === l && roundOf(c, 12 * 3600)).length >= 2);
+  assert.ok(book.trips.length < 4000);
+});
+test("a street on a bridge is up there, a street under a bridge is not", () => {
+  const way = (up: number, ...at: number[]): number[] => [0, 1, 1, 1, 9, 50, 2, up, 0, ...at], over = raised([way(0, -200, 0, -50, 0), way(1, -50, 0, 50, 0), way(0, 50, 0, 200, 0), way(1, 120, -90, 120, 90)]);
+  assert.deepEqual([over(0, 1.7, 1, 0), over(0, -1.7, -1, 0), over(-120, 1.7, 1, 0), over(120, 1.7, 1, 0)], [true, true, false, false]);
+});

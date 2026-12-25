@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { alarm } from "../alarm.ts";
 import { me, still, uni } from "../core";
 import { apart } from "../junction";
+import { past } from "../past";
 import { flow, layers, world } from "../world";
 import { blinds, lines } from "./blinds";
 import { type Coach, coach, type Look, type Section } from "./coach";
@@ -110,6 +111,9 @@ export const transit = async (scene: THREE.Scene, land: Ground) => {
     });
     return away;
   };
+  let bygone: Awaited<ReturnType<typeof import("../old/trams")["trams"]>> | null = null, laying = false;
+  /** The trams of the 1890s are fetched when that city is first there. */
+  const lay = (): void => { laying = true; import("../old/trams").then(({ trams }) => trams(scene, land)).then((t) => { bygone = t; }).catch((e) => { console.warn("no trams", String(e)); setTimeout(() => { laying = false; }, 10000); }); };
   const step = (dt: number): void => {
     const on = layers().transit && !me.dream, state = `${me.dream} ${live()} ${live() ? "" : world.get().hour}`;
     frame += 1;
@@ -142,10 +146,14 @@ export const transit = async (scene: THREE.Scene, land: Ground) => {
     line1?.step(clock, dt, layers().transit);
     if (line1) rides.push(...line1.rides);
     line.step(clock, dt);
+    if (past() && !laying) lay();
+    if (bygone) { bygone.step(clock, dt); rides.push(...bygone.rides); }
     for (const c of all) c.end();
     beam.visible = beam.count > 0;
     if (beam.count) beam.instanceMatrix.needsUpdate = true;
   };
-  return { step, rides, fleet, book, trains: line1, waiting: line.here, clock: () => clock };
+  /** The trams of the 1890s, as what walkers go round. */
+  const posts = (x: number, y: number) => bygone?.posts(x, y) ?? [];
+  return { step, rides, posts, fleet, book, trains: line1, waiting: line.here, clock: () => clock };
 };
 export type Transit = Awaited<ReturnType<typeof transit>>;
