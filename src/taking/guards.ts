@@ -20,8 +20,8 @@ export const guards = (site: Site, fallen: (p: Person) => boolean) => {
   const clothe = (of: Folk, name: string): void => {
     if (asked.has(name)) return;
     asked.add(name);
-    const { bodies, suit, coat, boots, legs = 0 } = dress[name];
-    Promise.all(bodies.map((b) => of.hire(b, suit, coat ? { cut: "parka", wear: [hex(coat), hex(coat), hex(boots), WORN.hat + WORN.boots + 16 * legs] } : undefined))).then((all) => { ids.set(name, all); }, (e) => { asked.delete(name); console.warn("no guards", name, String(e)); });
+    const { bodies, suit, cut = "parka", coat, boots, legs = 0, gloves } = dress[name];
+    Promise.all(bodies.map((b) => of.hire(b, suit, coat ? { cut, wear: [hex(coat), hex(coat), hex(boots), WORN.hat + WORN.boots + (gloves ? WORN.gloves : 0) + 16 * legs] } : undefined))).then((all) => { ids.set(name, all); }, (e) => { asked.delete(name); console.warn("no guards", name, String(e)); });
   };
   const sentry = (p: Person): boolean => { const g = by.get(p); return g !== undefined && !!dress[g.post.dress]?.sentry; };
   const drop = (key: string): void => { const g = on.get(key); if (g) by.delete(g.p); on.delete(key); };
