@@ -9,7 +9,7 @@ const uStone = { value: blank() }, uStoneForm = { value: blank() }, uStoneParts 
 const f = (v: number) => v.toFixed(4), list = (v: number[]) => `float[${v.length}](${v.map(f).join(", ")})`, vec = (v: number[]) => `vec3(${v.map(f).join(", ")})`;
 let asked = false;
 /** Loads the paving once. Until it is here the streets show each pattern's plain colour. */
-export const paving = async () => {
+export const stonework = async () => {
   if (asked) return;
   asked = true;
   const pages = (file: string, size: number) => ({ size, pages: kinds.map((_, k) => ({ file: `/stone/${file}.webp`, top: k * size })) }), again = { wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping };
@@ -30,19 +30,19 @@ varying vec4 vSide; uniform vec4 uOver; uniform float uStoneHere; uniform highp 
 const float stoneWide[${kinds.length}] = ${list(kinds.map((k) => k.wide))}; const float stoneSize[${kinds.length}] = ${list(kinds.map((k) => (k.wide * k.stone) / SIDE))}; const float stoneMoss[${kinds.length}] = ${list(kinds.map((k) => k.moss))};
 const vec3 stoneTone[${kinds.length}] = vec3[${kinds.length}](${kinds.map((k) => vec(k.tone)).join(", ")});
 struct Stone { vec3 rgb; float high; vec2 lean; float rough; float near; };
-Stone stoneOn(vec2 at, float edge, float slabs, float shore, float trod) {
+Stone stoneOn(vec2 at, float edge, float slabs, float shore) {
   float kind = ${f(base)}, line = 9.0;
   for (int k = 0; k < ${MOST}; k++) if (uOver[k] >= 0.0) { line = min(line, abs(vSide[k])); if (vSide[k] > 0.0) kind = uOver[k]; }
   if (shore > -${f(rules.deck)}) kind = ${f(kindOf("deck"))};
   if (slabs > 0.5) kind = ${f(kindOf("flags"))}; else if (line < ${f(rules.band)}) kind = kind == ${f(kindOf("flags"))} ? ${f(base)} : ${f(kindOf("flags"))};
   int k1 = int(kind + 0.5); float wide = stoneWide[k1], size = stoneSize[k1]; const mat2 lie = mat2(${f(Math.cos(turn))}, ${f(-Math.sin(turn))}, ${f(Math.sin(turn))}, ${f(Math.cos(turn))});
   vec2 q = lie * at, dx = dFdx(q) / wide, dy = dFdy(q) / wide, p = q / wide; float foot = max(length(dx), length(dy)) * wide, near = 1.0 - smoothstep(0.35, 1.0, foot / size);
-  vec3 rgb = textureGrad(uStone, vec3(p, kind), dx, dy).rgb, form = textureGrad(uStoneForm, vec3(p, kind), dx, dy).xyz; vec4 part = texelFetch(uStoneParts, ivec3(ivec2(fract(p) * ${SMALL}.0), k1), 0) * 255.0;
+  float away = length(vViewPosition), close1 = 1.0 - smoothstep(${f(rules.near[0])}, ${f(rules.near[1])}, away); vec3 rgb = textureGrad(uStone, vec3(p, kind), dx, dy).rgb, form = vec3(0.5, 0.5, 0.8); vec4 part = vec4(0.0); if (close1 > 0.0) { form = mix(form, textureGrad(uStoneForm, vec3(p, kind), dx, dy).xyz, close1); if (near > 0.0) part = texelFetch(uStoneParts, ivec3(ivec2(fract(p) * ${SMALL}.0), k1), 0) * 255.0; }
   rgb = mix(stoneTone[k1], rgb, uStoneHere); form = mix(vec3(0.5, 0.5, 0.8), form, uStoneHere);
-  vec2 cross = vec2(mod(floor(part.g / 64.0 + 0.1), 2.0), floor(part.g / 128.0 + 0.1)), cell = floor(p + 0.5 * cross); float one = hash2(cell * 5.7 + part.r * vec2(1.7, 0.9)), two = hash2(cell * 3.1 + part.r * vec2(0.7, 2.3) + 19.0), here = near * uStoneHere;
-  float big = noise2(at * 0.11) * 0.6 + noise2(at * 0.47 + 3.0) * 0.4, mid = noise2(at * 2.3 + 11.0), fine = noise2(at * 31.0);
+  vec2 cross = vec2(mod(floor(part.g / 64.0 + 0.1), 2.0), floor(part.g / 128.0 + 0.1)), cell = floor(p + 0.5 * cross); float one = hash2(cell * 5.7 + part.r * vec2(1.7, 0.9)), two = hash2(cell * 3.1 + part.r * vec2(0.7, 2.3) + 19.0), here = near * close1 * uStoneHere;
+  float big = noise2(at * 0.21), mid = 0.5, fine = 0.5; if (close1 > 0.0) { mid = mix(0.5, noise2(at * 2.3 + 11.0), close1); if (near > 0.0) fine = mix(0.5, noise2(at * 31.0), near); }
   rgb *= mix(1.0, 0.78 + 0.44 * one, here) * (0.80 + 0.40 * big) * (0.93 + 0.14 * mid); rgb *= mix(vec3(1.0), mix(vec3(1.07, 0.99, 0.90), vec3(0.93, 1.0, 1.08), two), here);
-  float side1 = 1.0 - smoothstep(0.15, 1.5, edge + (mid - 0.5) * 0.9), moss = stoneMoss[k1] * clamp(0.16 + 0.75 * side1 + 0.9 * (big - 0.55) - 0.5 * trod, 0.0, 1.0), high = form.z, joint = 1.0 - smoothstep(0.30, 0.66, high);
+  float side1 = 1.0 - smoothstep(0.10, 1.15, edge + (mid - 0.5) * 0.9), moss = stoneMoss[k1] * clamp(0.02 + 0.80 * side1 + 0.8 * (big - 0.58), 0.0, 1.0), high = form.z, joint = 1.0 - smoothstep(0.30, 0.66, high);
   rgb = mix(rgb, ${vec(rules.sand)} * (0.75 + 0.5 * fine), joint * 0.55 * near);
   float grown = smoothstep(high - 0.16, high + 0.10, moss * (0.62 + 0.55 * mix(0.5, fine, near)) + 0.10 * (mid - 0.5)) * step(0.02, moss); vec3 green = mix(${vec(rules.moss)}, ${vec(rules.grass)}, smoothstep(0.35, 0.8, fine * 0.6 + mid * 0.4)); rgb = mix(rgb, green, grown * 0.85); rgb = mix(rgb, green, moss * 0.22 * (1.0 - near));
   if (uSeason.x > 0.05) { float lies = smoothstep(0.05, 0.6, uSeason.x) * (1.0 - smoothstep(0.35, 0.6, warmAt(at))); rgb = mix(rgb, vec3(0.74, 0.79, 0.86) * (0.92 + 0.12 * fine), lies * mix(0.35, smoothstep(high - 0.12, high + 0.12, 0.52 + 0.22 * (mid - 0.5) + 0.25 * side1), near)); }

@@ -47,6 +47,11 @@ test("a pad button that steers in a layer is taken from the base", () => {
 test("two own keys that collide are an error", () => {
   assert.throws(() => resolve(sets, "base", [], { swap: { keyboard: ["KeyP"] }, map: { keyboard: ["KeyP"] } }), /swap and map on KeyP/);
 });
+test("in the zombie game the triggers aim and fire and no longer lift you", () => {
+  const game = resolve(sets, "base", ["zombies"]);
+  assert.deepEqual([on(game, "Gamepad_LeftTriggerAxis"), on(game, "Gamepad_RightTriggerAxis"), on(game, "KeyQ"), on(game, "KeyR")], [["aim"], ["fire"], ["reload"], ["board"]]);
+  assert.deepEqual(on(resolve(sets, "base", ["zombies", "map"]), "Gamepad_RightTriggerAxis:+y"), ["zoom"]);
+});
 test("a room extends the base and keeps the map layer on top", () => {
   const more = controlSets.parse({ ...raw, arena: { extends: "base", controls: [press("fire", "KeyT")] } });
   assert.deepEqual(on(resolve(more, "arena"), "KeyT"), ["fire"]);

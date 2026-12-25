@@ -1,7 +1,7 @@
 [
-  {"name": "setts", "from": "cobblestone_color", "wide": 1.55, "stone": 150, "tone": [0.44, 0.375, 0.305], "even": 0.45, "relief": 0.7, "joint": "rough", "round": 0.2, "deep": 11, "lean": 0.05, "join": 0.93, "moss": 0.75},
-  {"name": "cobbles", "from": "cobblestone_floor_08", "wide": 1.7, "stone": 84, "tone": [0.4, 0.355, 0.3], "even": 0.45, "relief": 0.6, "round": 0.42, "deep": 17, "lean": 0.07, "joint": "disp", "join": 0.9, "moss": 0.9},
-  {"name": "fans", "from": "floor_pattern_02", "wide": 1.7, "stone": 58, "tone": [0.42, 0.37, 0.315], "even": 0.3, "relief": 0.6, "round": 0.24, "deep": 6, "lean": 0.06, "joint": "disp", "join": 0.95, "moss": 0.6},
+  {"name": "setts", "from": "cobblestone_color", "wide": 1.0, "stone": 150, "tone": [0.44, 0.375, 0.305], "even": 0.45, "relief": 0.7, "joint": "rough", "round": 0.2, "deep": 11, "lean": 0.05, "join": 0.99, "moss": 0.75},
+  {"name": "cobbles", "from": "cobblestone_floor_08", "wide": 1.15, "stone": 84, "tone": [0.4, 0.355, 0.3], "even": 0.45, "relief": 0.6, "round": 0.42, "deep": 17, "lean": 0.07, "joint": "disp", "join": 0.9, "moss": 0.9},
+  {"name": "fans", "from": "floor_pattern_02", "wide": 1.45, "stone": 58, "tone": [0.42, 0.37, 0.315], "even": 0.3, "relief": 0.6, "round": 0.24, "deep": 6, "lean": 0.06, "joint": "disp", "join": 0.97, "moss": 0.6},
   {"name": "herringbone", "from": "herringbone_brick_03", "wide": 1.98, "stone": 60, "tone": [0.42, 0.235, 0.16], "even": 0.4, "relief": 0.7, "round": 0.1, "deep": 3.5, "lean": 0.02, "joint": "disp", "join": 0.97, "moss": 0.6},
   {"name": "basket", "from": "double_brick_floor", "wide": 2.16, "stone": 60, "tone": [0.43, 0.235, 0.15], "even": 0.45, "relief": 0.7, "round": 0.12, "deep": 4, "lean": 0.03, "joint": "disp", "join": 0.95, "moss": 0.7},
   {"name": "flags", "from": "rock_tile_floor", "wide": 2.5, "stone": 190, "tone": [0.5, 0.455, 0.38], "even": 0.55, "relief": 0.6, "round": 0.07, "deep": 7, "lean": 0.02, "joint": "disp", "join": 0.72, "moss": 0.5},

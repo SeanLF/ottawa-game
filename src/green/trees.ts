@@ -24,6 +24,7 @@ const pick = (x: number, y: number, high: number, wide: number, shore: number, r
   return one < 0.36 ? "maple" : one < 0.52 ? "oak" : one < 0.7 ? "linden" : one < 0.8 ? "locust" : one < 0.88 ? "birch" : one < 0.95 ? "elm" : "spruce";
 };
 const board = document.createElement("canvas").getContext("2d", { willReadFrequently: true })!;
+export const pixels = (of: ImageBitmap) => { const w = board.canvas.width = of.width, h = board.canvas.height = of.height; board.drawImage(of, 0, 0); return board.getImageData(0, 0, w, h).data; };
 export const edgesOf = (mask: HTMLImageElement | ImageBitmap) => {
   const w = board.canvas.width = mask.width, h = board.canvas.height = mask.height;
   board.drawImage(mask, 0, 0);

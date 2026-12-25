@@ -96,14 +96,19 @@ def stones(kind, top):
     gap = np.zeros_like(whole)
     for axis in (0, 1):
         gap |= same != np.roll(same, 1, axis)
-    return number[same], sides[same], len(names), whole & ~nd.binary_dilation(gap, iterations=2)
+    whole &= ~nd.binary_dilation(gap, iterations=2)
+    inner = [n for n in names if n not in over[0] and n not in over[1]]
+    rects = [cv2.minAreaRect(np.argwhere(whole & (same == n)).astype(np.float32))[1] for n in inner if (whole & (same == n)).sum() > 60]
+    long = np.sort([max(r) for r in rects] or [SIZE]) * kind["wide"] / SIZE
+    return number[same], sides[same], len(names), whole, [round(float(np.quantile(long, q)), 3) for q in (0.5, 0.95)]
 
 
-colour, form, parts = [], [], []
+colour, form, parts, lengths = [], [], [], {}
 for kind in kinds:
     base, up, high, dark = linear(read(kind, "diff")), read(kind, "nor_gl"), read(kind, "disp"), read(kind, "ao")
     top = raised(kind, high, dark)
-    number, sides, many, whole = stones(kind, top)
+    number, sides, many, whole, long = stones(kind, top)
+    lengths[kind["name"]] = long
     high_, lean = domed(kind, whole, number)
     grey = base.mean(-1, keepdims=True)
     base = base * (soft(grey, 400) / soft(grey, SIZE / 9)) ** 0.7
@@ -117,12 +122,13 @@ for kind in kinds:
     form.append(np.clip(np.dstack([n[..., :2] / 2 + 0.5, high_ * 0.8 + top * 0.2]), 0, 1))
     step = SIZE // SMALL
     parts.append(np.dstack([number, sides, np.zeros_like(number)])[step // 2 :: step, step // 2 :: step])
-    print(kind["name"], many, "stones, joints", round(float((top < 0.35).mean()), 2))
+    print(kind["name"], many, "stones, joints", round(float((top < 0.35).mean()), 2), "median and long stones in metres", long)
 out.mkdir(parents=True, exist_ok=True)
 strip = lambda pages: Image.fromarray((np.concatenate(pages) * 255 + 0.5).astype(np.uint8))
 strip(colour).save(out / "color.webp", quality=74, method=6)
 strip(form).save(out / "form.webp", quality=74, method=6)
 Image.fromarray(np.concatenate(parts)).save(out / "parts.webp", lossless=True, method=6)
+(pathlib.Path(__file__).parent / "lengths.json").write_text(json.dumps(lengths) + "\n")
 rng = np.random.default_rng(1).integers(60, 255, (256, 3))
 rows = [np.concatenate([(np.array(c) * 255).astype(np.uint8)[::2, ::2], (np.repeat(np.clip((f[..., :1] - 0.5) * 1.1 - (f[..., 1:2] - 0.5) * 1.1 + 0.5, 0, 1), 3, 2) * 255).astype(np.uint8)[::2, ::2], (rng[p[..., 0]] * (0.25 + 0.75 * f[::2, ::2, 2:])).astype(np.uint8)], 1) for c, f, p in zip(colour, form, parts)]
 Image.fromarray(np.concatenate([np.concatenate(rows[:4]), np.concatenate(rows[4:] + [np.zeros_like(rows[0])])], 1)).resize((1536, 1024), Image.LANCZOS).save(out / "look.png")

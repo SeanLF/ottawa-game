@@ -1,7 +1,9 @@
 import { z } from "zod";
 import table from "./games.json" with { type: "json" };
 
-const row = z.strictObject({ says: z.string().min(1), numbers: z.record(z.string(), z.number()) });
+const kind = z.strictObject({ bitten: z.boolean(), hit: z.enum(["falls", "cured"]), pace: z.number().positive(), reach: z.number().positive() });
+const row = z.strictObject({ says: z.string().min(1), numbers: z.record(z.string(), z.number()), kinds: z.record(z.string(), kind).optional() });
+export type Kind = z.infer<typeof kind>;
 export type Game = keyof typeof table;
 export type Row = z.infer<typeof row>;
 export const register = z.record(z.string(), row).parse(table) as Record<Game, Row>;

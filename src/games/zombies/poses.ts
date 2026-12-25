@@ -11,6 +11,7 @@ export const ACTS = {
   jolt: { frames: 10, fps: 16, speed: 0, once: true },
   drop: { frames: 20, fps: 16, speed: 0, once: true },
   lie: { frames: 2, fps: 1, speed: 0, once: false },
+  wake: { frames: 30, fps: 15, speed: 0, once: true },
 } as const;
 export type Act = keyof typeof ACTS;
 export const STANCE = 0.62;
@@ -86,6 +87,7 @@ export const undead = (body: Body) => {
     if (name === "lunge") return show(between(lurch, grab, ease(0, 0.4, u) - ease(0.62, 1, u)));
     if (name === "jolt") return show(between(lurch, hit, ease(0, 0.25, u) - ease(0.4, 1, u)));
     if (name === "drop") { const s = between(lurch, back, ease(0.12, 0.92, u) ** 1.5), jerk = ease(0, 0.12, u) - ease(0.12, 0.5, u); s.head.multiply(facing([0, -18 * jerk, 0])); return show(s); }
+    if (name === "wake") return show(u < 0.5 ? between(back, knees, ease(0, 0.5, u)) : between(knees, still, ease(0.5, 1, u)));
     return show(back);
   };
   return { pose, of };

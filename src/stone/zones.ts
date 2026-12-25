@@ -20,11 +20,13 @@ export const within = (ring: readonly (readonly [number, number])[], x: number, 
   return inside ? best : -best;
 };
 export const base = kindOf(book.base), turn = (book.turn * Math.PI) / 180;
+const near = (x0: number, y0: number, wide: number) => book.zones.filter((q) => { const [a, b, c, d] = boxes.get(q)!; return a < x0 + wide + FAR && c > x0 - FAR && b < y0 + wide + FAR && d > y0 - FAR; });
+/** All patterns that lie over the base in a square. */
+export const patternsIn = (x0: number, y0: number, wide: number): number[] => [...new Set(near(x0, y0, wide).map((q) => kindOf(q.pattern)))];
 /** The patterns over the base in a block, later ones on top, and for each point of its grid the metres inside each of them. */
 export const zonesIn = (x0: number, y0: number, n: number, step: number): { over: number[]; side: Float32Array } => {
-  const side = new Float32Array(n * n * MOST).fill(-FAR), wide = (n - 1) * step, near = book.zones.filter((q) => { const [a, b, c, d] = boxes.get(q)!; return a < x0 + wide + FAR && c > x0 - FAR && b < y0 + wide + FAR && d > y0 - FAR; });
-  const over = [...new Set(near.map((q) => kindOf(q.pattern)))].slice(0, MOST);
-  for (const q of near) {
+  const side = new Float32Array(n * n * MOST).fill(-FAR), wide = (n - 1) * step, over = patternsIn(x0, y0, wide).slice(0, MOST);
+  for (const q of near(x0, y0, wide)) {
     const slot = over.indexOf(kindOf(q.pattern));
     if (slot < 0) continue;
     for (let k = 0; k < n * n; k += 1) side[k * MOST + slot] = Math.max(side[k * MOST + slot], Math.min(FAR, within(q.ring, x0 + (k % n) * step, y0 + Math.floor(k / n) * step)));

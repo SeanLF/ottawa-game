@@ -6,5 +6,6 @@
   "window": 4,
   "bed": 1.7,
   "seam": 0.44,
+  "shelter": { "room": 1.6, "slant": 0.18, "soft": 1.8 },
   "snow": { "full": 33, "none": 52 }
 }
