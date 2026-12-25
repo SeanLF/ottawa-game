@@ -296,7 +296,7 @@ export const taking = (site: Site) => {
   const shows = (): void => {
     const now = gun?.state(), up = now?.up ?? false, t = uni.uT.value;
     if (!up) drawn = t;
-    const leaves = law.board(), hurt = Math.round(worn.now), board = leaves || up || hurt ? { ...(leaves ?? EMPTY), ...(now && up && { counts: now.rounds === null ? [] : [{ says: now.loads ? "Loading" : now.says, value: now.rounds }], ...(t - drawn < GUIDES && { keys: [now.rounds === null ? { action: "fire", says: "Swing" } : { action: input.device() === "pad" ? "arms" : "board", says: "Load" }, { action: "wheel", says: "Put away" }] }) }), ...(hurt && { counts: [{ says: last.ride ? rows[last.ride as Vehicle].label : "", value: WRECK - hurt, tone: hurt > ram.smokes ? "#e5484d" : hurt > 25 ? "#e2a336" : "#46a758" }] }), sight: !now || !up ? "off" as const : now.scope && now.aim > 0.85 ? "scope" as const : now.aim > 0.5 ? "aim" as const : "hip" as const, hits: now?.hits ?? 0 } : null, next = JSON.stringify(board);
+    const leaves = law.board(), hurt = Math.round(worn.now), board = leaves || up || hurt ? { ...(leaves ?? EMPTY), ...(now && up && { counts: now.rounds === null ? [] : [{ says: now.loads ? "Loading" : now.says, value: now.rounds }], ...(t - drawn < GUIDES && { keys: [now.rounds === null ? { action: "fire", says: "Swing" } : { action: input.device() === "pad" ? "arms" : "board", says: "Load" }, { action: "wheel", says: "Put away" }] }) }), ...(hurt && { counts: [{ says: last.ride ? rows[last.ride as Vehicle].label : "", value: WRECK - hurt, tone: hurt > ram.smokes ? "#e5484d" : hurt > 25 ? "#e2a336" : "#46a758" }] }), sight: !now || !up || !now.free ? "off" as const : now.scope && now.aim > 0.85 ? "scope" as const : now.aim > 0.5 ? "aim" as const : "hip" as const, hits: now?.hits ?? 0 } : null, next = JSON.stringify(board);
     if (next !== told) { told = next; show("game", board); }
   };
   const beat = (at: Spot, lasts: number): void => sound.hooves(heard(at), lasts);
@@ -343,7 +343,7 @@ export const taking = (site: Site) => {
       if (minded()) law.step(dt, { here: here !== null, speed: pose.speed, riding: pose.ride !== null, carried: offered.carried || !!pose.sits, inside: jet.now !== null || (own !== null && rows[own.ride].engine !== undefined), robbed: [...robbed.keys()] }); else law.drop(dt);
       const { game } = world.get(), ready = out && input.layers.every((l) => ROOMS.has(l));
       gun?.rest(game !== "none");
-      if (game === "none") { gun?.step(dt, ready && here !== null && (pose.ride === null || rows[pose.ride as Vehicle].arms === true) && !law.held()); shows(); } else told = "";
+      if (game === "none") { gun?.step(dt, ready && here !== null && !law.held()); shows(); } else told = "";
       const was = near, eye = { x: me.x, y: me.y, look: me.look }, riders = law.riders(), known = (all: Prize[]): Prize[] => all.map((p) => (was && same(was, p) ? Object.assign(was, { x: p.x, y: p.y }) : p));
       near = ready && here && !offered.carried && !wagon && !jet.now && !pose.sits && !law.held() && pose.speed < rules.swift ? meant(eye, known(offers()), rides.reach, was) ?? meant(eye, known(riders.map((rider): Prize => ({ x: rider.x, y: rider.y, rider }))), rides.leaps, was) : null;
       taken.near = near ? mountOf(near) : riders.length || crowd?.herd.length ? { ride: "horse", model: "horse", paint: "" } : null;

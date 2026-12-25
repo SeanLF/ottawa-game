@@ -693,6 +693,7 @@ export const player = ({ blocks, land, camera, mall, rides, named, yields, decks
     against = held;
     const { ride: rides } = world.get(), under = rides === "walk" ? null : rides, model = under && own(under).engine && (taken.now?.ride === under ? taken.now.model : own(under).model);
     wears(under);
+    hold.mount = ride ? { ride, face: m.face, speed: Math.hypot(m.vx, m.vy) } : null;
     if (felt && model) batter(model, m.face, felt);
     if (felt?.what) happen("bumped", felt.what, felt.into);
     if (felt) { rumble(felt.cause, felt.into / 12, felt.into / 6, 110); if (felt.into > KNOCKS) happen("hurt", "crash", felt.into); }

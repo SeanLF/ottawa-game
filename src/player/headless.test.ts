@@ -19,6 +19,7 @@ test("from behind he has his head again, and each shape is cut once", () => {
   cuts(mesh, "headless");
   assert.equal(mesh.geometry, own);
 });
+test("out of a window only his right arm is seen", () => { const mesh = new Mesh(shape()); headless(["pelvis", "spine_05", "upperarm_r", "hand_r", "hand_l"])(mesh, "arm"); assert.deepEqual(Array.from(mesh.geometry.index?.array ?? []).filter((_, k) => k % 3 === 0).map((v) => v / 3), [2, 3, 5]); });
 test("with something in his hands his arms are left out as well, whatever was seen before", () => {
   const cuts = headless(NAMES), full = shape(), mesh = new Mesh(full), left = (): number[] => Array.from(mesh.geometry.index?.array ?? []).filter((_, k) => k % 3 === 0).map((v) => v / 3);
   cuts(mesh, "headless");

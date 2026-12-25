@@ -1,23 +1,25 @@
 import * as THREE from "three";
-import { uni } from "../core";
+import { me, uni } from "../core";
 import { MINE } from "../people/mine.ts";
 import { type Act, figure } from "../player/figure";
 import { MOVES } from "../player/gait.ts";
-import type { Hold } from "../player/hold";
+import { type Hold, hold as hands } from "../player/hold";
 import type { Jumped } from "../player/jumper.ts";
+import { astride, type Frame } from "./astride.ts";
 import type { Swing } from "./blades.ts";
 import { endsOf, gleams } from "./edge.ts";
 
 interface Table { bones: string[]; /** The rows of the bones that the swing moves; the rest walks. */ upper: number[]; hips: [number, number, number]; eye: [number, number, number]; hands: [number, number, number][]; acts: Record<`${"ready" | Swing}${"" | "-one"}`, [first: number, count: number, fps: number]>; meets: Record<Swing, number>; mounts: [number, number, number, number, number, number, number][] }
-const NAME = "me-swings-2", ONLY: Act = [0, 1, 0, 0], ARMS = /^(lowerarm|hand)/, SOFT = 0.1, /** For his own eyes the hands come up into the picture, and a little forward. */ LIFTS = new THREE.Vector3(0, 0.2, 0.06), DAY = new THREE.Color(1, 1, 1), NIGHT = new THREE.Color(0.34, 0.5, 0.78);
+const NAME = "me-swings-2", ONLY: Act = [0, 1, 0, 0], ARMS = /^(lowerarm|hand)/, SOFT = 0.1, /** For his own eyes the hands come up into the picture, and a little forward. */ LIFTS = new THREE.Vector3(0, 0.2, 0.06), none = new THREE.Vector3(), DAY = new THREE.Color(1, 1, 1), NIGHT = new THREE.Color(0.34, 0.5, 0.78);
 const get = async (file: string): Promise<Response> => { const r = await fetch(`/models/folk/${file}`); if (!r.ok) throw new Error(`${file} ${r.status}`); return r; };
 const floats = (half: ArrayBuffer): Float32Array => Float32Array.from(new Uint16Array(half), (v) => THREE.DataUtils.fromHalfFloat(v));
 /** His body with something in his hands: his legs walk, and above the hips he holds it ready or swings it. `row` is the picture of the recorded swing, and may lie between two. */
 export const body = async (scene: THREE.Scene, shape: THREE.BufferGeometry, look: THREE.Material, fists: readonly [left: number, right: number]) => {
-  const [table, own, walks] = await Promise.all([get(`${NAME}.json`).then((r) => r.json() as Promise<Table>), get(`${NAME}.bones`).then((r) => r.arrayBuffer()).then(floats), get(`${MOVES}.bones`).then((r) => r.arrayBuffer()).then(floats)]);
+  const [frame, table, own, walks] = await Promise.all([get("me-jumps-1.json").then((r) => r.json() as Promise<Frame>), get(`${NAME}.json`).then((r) => r.json() as Promise<Table>), get(`${NAME}.bones`).then((r) => r.arrayBuffer()).then(floats), get(`${MOVES}.bones`).then((r) => r.arrayBuffer()).then(floats)]);
   const wide = table.bones.length * 12, many = table.upper.length * 12, hips = new THREE.Vector3(...table.hips), at = new THREE.Vector3(), other = new THREE.Vector3(), turn = new THREE.Quaternion(), next = new THREE.Quaternion(), one = new THREE.Vector3(1, 1, 1), mount = new THREE.Matrix4(), about = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI);
-  let row = 0, was = 0, mixed = 1;
-  const make = async () => { const cells = new Uint16Array(wide), floor = { value: 0 }, one = await figure(MINE.body, table.bones.length, 1, floor, cells); one.feel.uHands.value = table.hands.map((p) => new THREE.Vector3(...p)); one.feel.uFists.value.set(fists[0], fists[1]); one.whole.visible = false; scene.add(one.whole); return { cells, floor, figure: one, hips: hips.clone() }; };
+  const rides = astride(frame), sees = new THREE.Vector3(), back = new THREE.Matrix4(), moved = new THREE.Matrix4(), palms = table.hands.map((p) => new THREE.Vector3(...p)), where = new Map(table.upper.map((bone, k) => [bone, k]));
+  let row = 0, was = 0, mixed = 1, busy = false;
+  const make = async () => { const cells = new Uint16Array(wide), floor = { value: 0 }, one = await figure(MINE.body, table.bones.length, 1, floor, cells); one.feel.uHands.value = palms; one.feel.uFists.value.set(fists[0], fists[1]); one.whole.visible = false; scene.add(one.whole); return { cells, floor, figure: one, hips: hips.clone() }; };
   const [far, near] = await Promise.all([make(), make()]), mesh = (name: string) => { const m = new THREE.Mesh(shape, look); Object.assign(m, { name, visible: false, frustumCulled: false, matrixAutoUpdate: false }); scene.add(m); return m; }, held = { far: mesh("held far"), near: mesh("held near") };
   const [skin, shade] = near.figure.whole.children as [THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>, THREE.Mesh];
   shade.visible = false;
@@ -35,20 +37,23 @@ export const body = async (scene: THREE.Scene, shape: THREE.BufferGeometry, look
     cut.add(out);
     return out;
   };
+  const pick = (r: number, k: number): number => { const low = Math.floor(r), f = r - low, high = Math.min(table.mounts.length - 1, low + 1); return own[low * many + k] * (1 - f) + own[high * many + k] * f; }, now = (k: number): number => (mixed < 1 ? pick(was, k) * (1 - mixed) + pick(row, k) * mixed : pick(row, k));
   const upper = (into: Uint16Array, from: THREE.Vector3): void => {
-    const pick = (r: number, k: number): number => { const low = Math.floor(r), f = r - low, high = Math.min(table.mounts.length - 1, low + 1); return own[low * many + k] * (1 - f) + own[high * many + k] * f; };
     for (let b = 0; b < table.upper.length; b += 1) for (let q = 0; q < 12; q += 1) {
-      const k = b * 12 + q, v = mixed < 1 ? pick(was, k) * (1 - mixed) + pick(row, k) * mixed : pick(row, k);
+      const v = now(b * 12 + q);
       into[table.upper[b] * 12 + q] = THREE.DataUtils.toHalfFloat(q % 4 === 3 ? v + from.getComponent((q - 3) / 4) : v);
     }
   };
   const mounted = (r: number, p: THREE.Vector3, q: THREE.Quaternion): void => { const low = Math.floor(r), a = table.mounts[low], b = table.mounts[Math.min(table.mounts.length - 1, low + 1)]; p.set(a[0], a[1], a[2]).lerp(at.set(b[0], b[1], b[2]), r - low); q.set(a[3], a[4], a[5], a[6]).slerp(next.set(b[3], b[4], b[5], b[6]), r - low); };
   const point = new THREE.Vector3(), before = new THREE.Vector3(), swing = new THREE.Quaternion();
-  const holds = (whole: THREE.Object3D, from: THREE.Vector3, into: THREE.Mesh): void => {
+  const mounts = (from: THREE.Vector3): THREE.Matrix4 => {
     mounted(row, point, turn);
     if (mixed < 1) { mounted(was, before, swing); point.lerpVectors(before, point, mixed); turn.slerpQuaternions(swing, turn, mixed); }
+    return mount.compose(point.add(from), turn, one);
+  };
+  const holds = (whole: THREE.Object3D, from: THREE.Vector3, into: THREE.Mesh): void => {
     whole.updateMatrixWorld();
-    into.matrix.multiplyMatrices(whole.matrixWorld, mount.compose(point.add(from), turn, one));
+    into.matrix.multiplyMatrices(whole.matrixWorld, mounts(from));
   };
   const lower = table.bones.flatMap((_, k) => (table.upper.includes(k) ? [] : [k]));
   /** The legs of a row of his walk, between two of them, and a second one that it goes over into. */
@@ -61,13 +66,23 @@ export const body = async (scene: THREE.Scene, shape: THREE.BufferGeometry, look
   /** In a jump his legs and hips are those of the jump, and his arms stay on what he holds. */
   const leaps = ({ cells, hips: at }: Jumped): void => { for (const bone of lower) for (let q = 0; q < 12; q += 1) far.cells[bone * 12 + q] = THREE.DataUtils.toHalfFloat(cells[bone * 12 + q]); far.hips.copy(at); };
   const hold: Hold = {
-    figure: { ...far.figure, play: (a, x, b = a, y = x, k = 0, jump = null) => { if (jump) leaps(jump); else legs(a, x, b, y, k); upper(far.cells, far.hips); far.figure.fresh(); far.figure.play(ONLY, 0); } }, floor: far.floor, aims: () => true,
+    figure: { ...far.figure, play: (a, x, b = a, y = x, k = 0, jump = null) => { if (jump) leaps(jump); else legs(a, x, b, y, k); upper(far.cells, far.hips); far.figure.fresh(); far.figure.play(ONLY, 0); } }, floor: far.floor, /** On a ride his eyes go back to the road between two blows. */ aims: () => hands.mount === null || busy,
+    rides: (whole, cells, feel) => {
+      whole.updateWorldMatrix(true, false);
+      sees.set(Math.cos(me.look), 0, -Math.sin(me.look)).transformDirection(back.copy(whole.matrixWorld).invert());
+      rides(cells, (bone, into) => { const k = (where.get(bone) ?? 0) * 12, c = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((q) => now(k + q)); return into.set(c[0], c[1], c[2], c[3], c[4], c[5], c[6], c[7], c[8], c[9], c[10], c[11], 0, 0, 0, 1); }, sees, moved);
+      feel.uHands.value = palms;
+      feel.uFists.value.y = fists[1];
+      held.far.visible = true;
+      held.far.matrix.multiplyMatrices(whole.matrixWorld, moved).multiply(mounts(none));
+      return true;
+    },
     carry: () => { held.far.visible = far.figure.whole.visible; if (held.far.visible) holds(far.figure.whole, far.hips, held.far); },
   };
   return {
     hold, table, all: [far.figure.whole, near.figure.whole, held.far, held.near],
     /** The picture he stands in now. Where the swing begins somewhere else, both are mixed for a moment. */
-    pose: (now: number, dt: number, jumps: boolean): void => { if (jumps) { was = mixed < 1 ? was : row; mixed = 0; } mixed = Math.min(1, mixed + dt / SOFT); row = now; },
+    pose: (now: number, dt: number, jumps: boolean, swings: boolean): void => { busy = swings; if (jumps) { was = mixed < 1 ? was : row; mixed = 0; } mixed = Math.min(1, mixed + dt / SOFT); row = now; },
     /** What he sees of it himself: his arms from the place of his eyes. */
     first: (camera: THREE.Camera, on: boolean, step: number, go: number): void => {
       near.figure.whole.visible = held.near.visible = on;

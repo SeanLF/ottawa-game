@@ -20,6 +20,7 @@ import type { Ride } from "../traffic";
 import { waits } from "./custody.ts";
 import { type Fright, PEACE, plight } from "./shots.ts";
 import { again, rests as sitting } from "../people/showered.ts";
+import { barOn } from "../player/arms.ts";
 import { armOf } from "../wheel/slots.ts";
 import { world } from "../world";
 
@@ -84,8 +85,8 @@ export const armed = (crowd: Folk, view: Site["view"], law: { is: (p: Person) =>
   input.on("draw", () => { if (rests || (!out() && waits(uni.uT.value))) return false; hand(!out()); lowers = -9; return true; });
   return {
     state: () => gun?.state() ?? null,
-    step: (dt: number, ready: boolean): void => {
-      const t = uni.uT.value;
+    step: (dt: number, on: boolean): void => {
+      const t = uni.uT.value, ready = on && barOn(world.get().ride, mine()) === null;
       bleed(t);
       const sinks = input.hold("sink") > 0.3;
       came = carried(came, sinks, me.lift >= LOW);

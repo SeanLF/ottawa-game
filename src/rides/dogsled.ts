@@ -71,12 +71,12 @@ export const dogsled = async (scene: THREE.Scene, row: Wheels): Promise<Drawer> 
     mix = Math.max(0, mix - dt / FADE);
     at += dt;
     const spot = (a: Act) => (a === "curve" ? 1 + THREE.MathUtils.clamp(-p.lean / row.lean, -1, 1) : at * acts[a][2] % acts[a][1]), k = mix * mix * (3 - 2 * mix);
-    me.play(acts[now], spot(now), acts[old], spot(old), k);
     const rise = (p.under(p.x + c * 1.9, p.y + s * 1.9) - p.under(p.x - c * 0.3, p.y - s * 0.3)) / 2.2, { tip, lift } = nodded(row.knock, p.nod);
     pitch += (Math.atan(THREE.MathUtils.clamp(rise, -0.5, 0.5)) - pitch) * (dt ? ease(9) : 1);
     floor.value = p.z;
     body.position.set(p.x, p.z + lift + (speed > 0.5 ? Math.sin(at * 13) * 0.004 * Math.min(1, speed / 6) : 0), -p.y);
     body.quaternion.setFromAxisAngle(up, p.face).multiply(dive.setFromAxisAngle(side, pitch - tip)).multiply(lean.setFromAxisAngle(ahead, p.lean * 0.22));
+    me.play(acts[now], spot(now), acts[old], spot(old), k);
     press += (p.stop - press) * ease(12);
     claw.position.y = 0.135 - 0.085 * press;
     for (let d = 0; d < many; d += 1) {

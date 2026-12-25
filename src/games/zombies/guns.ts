@@ -9,7 +9,7 @@ const row = z.strictObject({
   turns: z.strictObject({ from: z.number().min(0), to: amount, far: amount, pin: z.tuple([z.number(), z.number()]) }).optional(), drum: amount.optional(), one: z.boolean().default(false), shells: z.boolean().default(true),
   /** Before his own eyes one hand has it, turned round the grip by `hand`; his forearm is let down at the wrist by `bend` and in by `turn`, all in radians; and he holds it so many metres further out when he aims. */
   single: z.strictObject({ hand: spot, bend: z.number(), turn: z.number(), out: z.number().min(0) }).optional(),
-  soft: z.enum(["stone", "seeds"]).optional(), draws: z.strictObject({ far: amount, high: amount, snap: amount, takes: amount, until: amount }).optional(),
+  soft: z.enum(["stone", "seeds"]).optional(), /** One hand is enough for it on a ride. */ rides: z.boolean().default(false), draws: z.strictObject({ far: amount, high: amount, snap: amount, takes: amount, until: amount }).optional(),
 });
 export type Piece = z.infer<typeof row>;
 export const guns = z.strictObject({ pistol: row, sawn: row, shotgun: row, fast: row, rifle: row, revolver: row, lever: row, sling: row, seeder: row, edge: row, pulse: row }).parse(raw);
