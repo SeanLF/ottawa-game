@@ -41,12 +41,15 @@ export const noise = () => {
   };
   return {
     /** Asks for the recordings of a weapon before its first shot. */
-    fetch: (name: string) => play((c) => { kept.load(c, name).catch((e: unknown) => { console.warn("no recording", String(e)); }); }),
+    fetch: (name: string) => play((c) => { if (name === "snap") { real.wants("sling"); return; } if (name === "pistol-1") real.wants("round in", "cylinder"); kept.load(c, name).catch((e: unknown) => { console.warn("no recording", String(e)); }); }),
     /** The recorded shot, a push in the low notes that a speaker can still show, and the walls that answer. Until the recording is there a made one stands in. */
-    shot: (name: string, walls: ReturnType<typeof echoes>) => play((c) => { if (quiet[name]) { quiet[name](c, own); return; } tone(c, 0.7, 0.18, 150, 44, "sine"); if (!kept.say(c, name, "shot", 1, { walls })) { rush(c, 1, 0.09, 9000, 1800); rush(c, 0.7, 0.32, 2600, 260); } }),
+    shot: (name: string, walls: ReturnType<typeof echoes>) => play((c) => { if (name === "snap") { real.say("sling", undefined, { made: (c) => { quiet.snap(c, own); } }); return; } if (quiet[name]) { quiet[name](c, own); return; } tone(c, 0.7, 0.18, 150, 44, "sine"); if (!kept.say(c, name, "shot", 1, { walls })) { rush(c, 1, 0.09, 9000, 1800); rush(c, 0.7, 0.32, 2600, 260); } }),
     empty: (name: string) => play((c) => { if (!kept.say(c, name, "empty", 0.7)) tone(c, 0.12, 0.03, 2100, 1500, "square"); }),
     /** One step of loading: the magazine out, the next one in, the slide. */
     load: (name: string, is: Spoken) => play((c) => { if (!kept.say(c, name, is, 0.75)) rush(c, 0.3, 0.06, 2600, 1300, undefined, 0, "bandpass"); }),
+    /** A revolver: the drum swings out or shut, and one round goes in. */
+    drum: () => real.say("cylinder"),
+    round: () => real.say("round in", undefined, { made: (c) => { rush(c, 0.3, 0.06, 2600, 1300, undefined, 0, "bandpass"); } }),
     /** A shell that hops on the ground. */
     /** He picked something up: two soft notes, the second one higher. */
     gains: () => play((c) => { for (const [after, hz] of [[0, 660], [0.09, 990]]) tone(c, 0.07, 0.22, hz, hz, "sine", undefined, after); }),
