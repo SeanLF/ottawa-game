@@ -1,8 +1,5 @@
 name	artist	kind	height	height from	x	y	street	metres off	parts	source
 		statue	28.0	map	15.9	1002.7	Sussex Drive	20.0	1	openstreetmap.org/node/9607986204
-The Three Watchmen	James Hart	sculpture	14.0	map	-36.9	911.7	Mackenzie Avenue	15.0	1	openstreetmap.org/node/4177235738
-Peacekeeping Monument		memorial	12.4	scan	18.2	910.5	Sussex Drive	24.0	1	openstreetmap.org/way/198325534
-Memorial to the victioms of communism. Canada, a land of refuge		monument	10.1	scan	-966.4	-250.5	Wellington Street	43.0	4	openstreetmap.org/way/1311033472
 Northshore	Noel Harding	sculpture	7.2	scan	-412.5	-263.6	Slater Street	14.0	1	openstreetmap.org/node/7303908728
 National Aboriginal Veterans Monument		sculpture	5.1	scan	293.4	110.9	Elgin Street	27.0	1	openstreetmap.org/node/1449007333
 		sculpture	5.1	scan	-883.3	-193.8	Wellington Street	28.0	1	openstreetmap.org/node/4863090846
@@ -47,7 +44,6 @@ Joy	Bruce Garner	sculpture	?	doubt	18.8	288.4	Sparks Street	3.0	1	openstreetmap.
 Monument to Canadian Fallen		monument	?	doubt	330.5	207.7	Slater Street	25.0	1	openstreetmap.org/node/6980573996
 Yousuf Karsh		bust	?	doubt	191.0	515.0	Mackenzie Avenue	14.0	1	openstreetmap.org/node/4907758721
 In Context	Nigro, Richard	artwork	?	doubt	1045.6	500.4	Laurier Avenue East	12.0	1	openstreetmap.org/node/5772056760
-Reconciliation		monument	?	doubt	0.8	903.4	Mackenzie Avenue	23.0	1	openstreetmap.org/node/5991684085
 José de San Martín		bust	?	doubt	633.6	-456.1	Elgin Street	49.0	1	openstreetmap.org/node/6080485478
 Ottawa Fire Fighters		memorial	?	doubt	496.3	127.4	Laurier Avenue West	25.0	1	openstreetmap.org/node/2384611189
 Ludic Fields		artwork	?	doubt	520.8	620.8	Nicholas Street	27.0	1	openstreetmap.org/node/6100576579
@@ -86,7 +82,6 @@ V.I.P.	Bussiere, Michael	artwork	?	doubt	440.8	41.5	Laurier Avenue West	75.0	1	o
 Louis St. Laurent		statue	?	doubt	-666.8	60.0	Kent Street	70.0	1	openstreetmap.org/node/2615881443
 Mammoth		sculpture	?	doubt	519.5	-894.8	O'Connor Street	86.0	1	openstreetmap.org/node/7762882488
 Firefighters Memorial		statue	1.9	scan	-1275.3	-374.3	Wellington Street	76.0	1	openstreetmap.org/node/6938297819
-Thunderhead		monument	11.0	map	-1032.1	-85.2	Wellington Street	105.0	1	openstreetmap.org/node/14044530875
 Canadian Building Trades Monument		sculpture	?	doubt	-117.8	800.1	Murray Street	96.0	1	openstreetmap.org/node/5629071461
 The Living Room	URBAN KEIOS	artwork	?	doubt	458.3	-47.3	Elgin Street	97.0	1	openstreetmap.org/node/5775277780
 The Gather-Ring	Manuel A. Baez;Charlynne Lafontaine	artwork	?	doubt	-1177.6	-77.5	Wellington Street	98.0	1	openstreetmap.org/node/6977471421
