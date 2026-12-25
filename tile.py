@@ -2,7 +2,7 @@ import base64,json,math,os,time,numpy as np,cv2,shapely
 import soil
 from scipy.ndimage import gaussian_filter,median_filter,maximum_filter
 from land import *
-import bridges,water,shops,things,bushes,clear
+import bridges,water,shops,things,bushes,clear,roads,trains
 f4=lambda a: base64.b64encode(np.asarray(a,"<f4").tobytes()).decode()
 from scipy.ndimage import distance_transform_edt
 def raster(polys,x0,y0,n,s,lines=()):
@@ -11,13 +11,13 @@ def raster(polys,x0,y0,n,s,lines=()):
     for l in lines: cv2.polylines(m,[q(l)],False,1,1,shift=4)
     return m>0
 def build(i,j):
-    f=HERE/f"cache/t30_{i}_{j}.json"
+    f=HERE/f"cache/t32_{i}_{j}.json"
     if f.exists(): return f.read_bytes()
     t0=time.time(); a,b=i//4,j//4; g,s,lev=soil.chunk(a,b); ox,oy=(i-a*4)*CELL+PAD,(j-b*4)*CELL+PAD; M=PAD-2; g2=g[oy-M:oy+CELL+M,ox-M:ox+CELL+M]; H=median_filter(s[oy-M:oy+CELL+M,ox-M:ox+CELL+M]-g2,3); n=CELL+2*M; x0,y0=i*CELL-M,j*CELL-M
     at=lambda x,y: float(g3[int(np.clip(y-y0,0,n-1)),int(np.clip(x-x0,0,n-1))])
     P,T,L,Lt,W,Wt=world(); box=shapely.box(x0,y0,x0+n,y0+n); near=[P[k] for k in T.query(box,predicate="intersects")]; cell=shapely.box(i*CELL,j*CELL,(i+1)*CELL,(j+1)*CELL); pond=water.inside(x0,y0,n); away=lambda m: cv2.distanceTransform((~m).astype(np.uint8),cv2.DIST_L2,5) if m.any() else np.full((n,n),99.,np.float32)
     g3=g2.copy(); lev2=lev[oy-M:oy+CELL+M,ox-M:ox+CELL+M]
-    mine=[(o,p,t) for o,p,t in near if i*CELL<=p.centroid.x<(i+1)*CELL and j*CELL<=p.centroid.y<(j+1)*CELL]; walls,roofs,own,feet=[],[],[],[]
+    mine=[(o,p,t) for o,p,t in near if i*CELL<=p.centroid.x<(i+1)*CELL and j*CELL<=p.centroid.y<(j+1)*CELL]; walls,roofs,own,feet,low=[],[],[],[],[]
     for o,p,t in mine:
         x1,y1,x2,y2=p.bounds; u0,v0=int(x1-a*CHUNK+PAD)-2,int(y1-b*CHUNK+PAD)-2; w,h=int(x2-x1)+6,int(y2-y1)+6; big=shapely.box(x1,y1,x2,y2); ok=u0>=0 and v0>=0 and u0+w<=g.shape[1] and v0+h<=g.shape[0]
         if ok: GG=g[v0:v0+h,u0:u0+w]; HH=median_filter(s[v0:v0+h,u0:u0+w]-GG,3); bx,by=a*CHUNK-PAD+u0,b*CHUNK-PAD+v0; m=raster([p],bx,by,max(w,h),1)[:h,:w]; core=cv2.erode(m.astype(np.uint8),np.ones((3,3)))>0; core=core if core.sum()>12 else m; hs=HH[core&(HH>2.4)]
@@ -38,8 +38,8 @@ def build(i,j):
             for c in (np.array(r.coords) for r in (q.exterior,*q.interiors)):
                 for k in range(len(c)-1):
                     if np.hypot(*(c[k+1]-c[k]))<=.25: continue
-                    if z0: walls.append([*c[k],*c[k+1],z0,z1,base,bi]); feet.append([-99,0]); continue
-                    for q0,(a0,a1,foot,steep) in enumerate(soil.floors(c[k],c[k+1])): walls.append([*a0,*a1,z0,z1,base,bi]); feet.append([foot-base,-1-q0 if steep else q0])
+                    if z0: walls.append([*c[k],*c[k+1],z0,z1,base,bi]); feet.append([-99,0]); low.append(z0); continue
+                    for q0,(a0,a1,foot,steep,least) in enumerate(soil.floors(c[k],c[k+1])): walls.append([*a0,*a1,z0,z1,base,bi]); feet.append([foot-base,-1-q0 if steep else q0]); low.append(least-base)
             for tr in shapely.constrained_delaunay_triangles(q).geoms: roofs.append([*np.array(shapely.geometry.polygon.orient(tr,1.).exterior.coords)[:3].ravel(),z1,base,bi])
         put(p,0,lv[0])
         for lo,hi in zip(lv[:-1],lv[1:]):
@@ -99,23 +99,14 @@ def build(i,j):
         X,Y=x0+u+rng.random(),y0+v+rng.random()
         if not wild[v,u] or clump[v,u]<.35 or (len(have) and np.hypot(*(have-[X,Y]).T).min()<4.6): continue
         h=rng.uniform(5,15); trees.append([X,Y,g3[v,u],h,h*rng.uniform(.26,.36),1]); have=np.vstack([have,[X,Y]])
-    bush=[]; soft=(db>1.6)&(dc>3.1)&(df>1.5)&~wet&~under&((db>4.2)|(dc<6.5))
+    rail=trains.clear(x0,y0,n); bush=[]; soft=(db>1.6)&(dc>3.1)&(df>1.5)&~wet&~under&~rail&((db>4.2)|(dc<6.5))
     for v,u in rng.integers(M,M+CELL,(2600,2)):
         if soft[v,u] and (clump[v,u]>-.7): bush.append([x0+u+rng.random(),y0+v+rng.random(),g3[v,u],rng.uniform(.5,1.25)*(1.35 if clump[v,u]>.8 else 1)])
     big=lambda m: cv2.resize(m.astype(np.float32),None,fx=2,fy=2,interpolation=cv2.INTER_LINEAR)>.5
     def sdf(m): m=big(m); a=cv2.distanceTransform(m.astype(np.uint8),cv2.DIST_L2,5)-cv2.distanceTransform((~m).astype(np.uint8),cv2.DIST_L2,5); return cv2.GaussianBlur(np.clip(128+a*.5*16,0,255).astype(np.float32),(0,0),1.1)
     road=np.minimum((dc-2.7),(df-1.35)); fineway=cv2.resize(road.astype(np.float32),None,fx=2,fy=2,interpolation=cv2.INTER_LINEAR); way=np.clip(128-fineway*16,0,255); c2=slice(2*M,2*(M+CELL)); c=slice(M,M+CELL); apron=np.clip(128+cv2.resize((np.where(tight,8,3.4-db)).astype(np.float32),None,fx=2,fy=2)*16,0,255)
     mask=np.dstack([way[c2,c2],apron[c2,c2],np.minimum(water.mask(cell),255-sdf(tight)[c2,c2])]).astype(np.uint8); ok,png=cv2.imencode(".png",mask[...,::-1]); gz=g3[M:M+CELL+1:2,M:M+CELL+1:2]
-    halves={}
-    for l,t in ways:
-        hw=t["highway"]
-        if hw in("footway","path","cycleway","steps","pedestrian","corridor","elevator"): continue
-        try: lanes=float(str(t.get("lanes","")).split(";")[0])
-        except ValueError: lanes={"motorway":3,"trunk":3,"primary":3,"secondary":3,"tertiary":2,"service":1.4}.get(hw.replace("_link",""),2.2)
-        halves.setdefault(round(min(14,lanes*3.2/2+(0 if hw=="service" else 1.3))*2)/2,[]).append(l)
-    edge=np.full((n,n),-60.,np.float32)
-    for hw,ls in halves.items(): edge=np.maximum(edge,hw-dist(ls))
-    edge=np.minimum(edge,db-1.4); drive=np.clip(128+cv2.GaussianBlur(cv2.resize(edge,None,fx=2,fy=2,interpolation=cv2.INTER_LINEAR),(0,0),1.2)*16,0,255)[c2,c2].astype(np.uint8); G1,GT=lawns(); photo=air(i,j); turf=(raster([G1[k] for k in GT.query(box,predicate="intersects")],x0,y0,n,1)|bushes.turf(H,tight,photo))&~tight&(df>1.5)&(edge<-.6)
+    edge=np.minimum(roads.edge(i,j,x0,y0,n),db-.6); drive=roads.coded(roads.sheet(i,j,1)); G1,GT=lawns(); photo=air(i,j); steps=[l for l,t in ways if t["highway"]=="steps"]; bank=soil.bank(g3)&~tight&(df>1.5)&(edge<-.6)&(dist(steps)>2); turf=(raster([G1[k] for k in GT.query(box,predicate="intersects")],x0,y0,n,1)|bushes.turf(H,tight,photo))&~tight&(df>1.5)&(edge<-.6)|bank
     tracks=[l for l,w,k,_ in things.lanes(box) if k==1]; busy=(edge>-.9)|(dist(tracks)<1.9 if tracks else False)|tight|wet; gone,(gv,gu)=distance_transform_edt(busy,return_indices=True)
     def aside(x,y,far):
         v,u=int(np.clip(y-y0,0,n-1)),int(np.clip(x-x0,0,n-1)); return (x,y) if not busy[v,u] else (x0+gu[v,u]+.5,y0+gv[v,u]+.5) if gone[v,u]<=far else None
@@ -125,9 +116,9 @@ def build(i,j):
             if q: t[0],t[1]=q; t[2]=g3[int(np.clip(q[1]-y0,0,n-1)),int(np.clip(q[0]-x0,0,n-1))]
             else: t[5]=1
     MARKS=[(m["mx"],m["my"],m["r"]+5) for m in json.loads((HERE/"page/models/index.json").read_text())]; trees=[t for t in trees if t[5]==0 or not any((t[0]-x)**2+(t[1]-y)**2<r*r for x,y,r in MARKS)]; bush=[b for b in bush if not any((b[0]-x)**2+(b[1]-y)**2<r*r for x,y,r in MARKS)]
-    trees=water.standing(trees,i,j)
+    trees=[t for t in water.standing(trees,i,j) if not rail[int(np.clip(t[1]-y0,0,n-1)),int(np.clip(t[0]-x0,0,n-1))]]
     if trees: BT=bridges.cover()[2]; far=BT.query(shapely.points(np.array([t[:2] for t in trees])),predicate="dwithin",distance=1.5)[0]; bad=set(far.tolist()); trees=[t for k,t in enumerate(trees) if k not in bad]
-    walks=clear.paved(i,j,way,x0,y0); trees=clear.trees(trees,walks,i,j,tight|wet,edge>-.9,x0,y0,g3); bush=clear.scatter(bush,walks,i*CELL,j*CELL)
+    walks=clear.paved(i,j,way,x0,y0); trees=roads.free(clear.trees(trees,walks,i,j,tight|wet,edge>-.9,x0,y0,g3),i,j); trees,pits=roads.footed(trees,i,j,roads.grain(i,j)); ok,png3=cv2.imencode(".png",roads.coded(roads.sheet(i,j,2,holes=shapely.unary_union(pits) if pits else None),64)); bush=clear.scatter(bush,shapely.union(walks,roads.paving(i,j,0)[1]),i*CELL,j*CELL)
     if trees:
         for t,z in zip(trees,soil.drawn([t[:2] for t in trees])): t[2]=float(z)
     sort=np.zeros(len(trees))
@@ -141,23 +132,7 @@ def build(i,j):
             if up is None and kind in(0,1,2,3,7,11): x,y=aside(x,y,4.) or (x,y)
             if up is None: stuff.append([x,y,float(soil.drawn([x,y])[0]),kind,turn,cap,sd])
             elif not up[1]: stuff.append([x,y,up[0]+.06,kind,turn,cap,sd])
-    paths=[]
-    roads=[(l,min(9.,wide)) for l,t in ways if t["highway"] not in("footway","path","cycleway","steps","service","pedestrian","corridor","elevator") and t.get("bridge") in(None,"no") for wide in[bridges.LANES.get(t["highway"],2)*1.7+1.2]]; RT=shapely.STRtree([l for l,_ in roads]) if roads else None
-    def crossed(p,q):
-        m=shapely.Point((p+q)/2); d=q-p
-        for r in RT.query(m,predicate="dwithin",distance=9) if RT is not None else ():
-            l,h=roads[r]
-            if l.distance(m)>h: continue
-            s=l.project(m); a,b=np.array(l.interpolate(max(0,s-2)).coords[0]),np.array(l.interpolate(min(l.length,s+2)).coords[0]); e=b-a
-            if abs(d[0]*e[1]-d[1]*e[0])>.6*(np.hypot(*d)*np.hypot(*e)+1e-9): return True
-        return False
-    for l,w,kind,high in things.lanes(box):
-        q=l.intersection(cell)
-        for q in getattr(q,"geoms",[q]):
-            if q.geom_type!="LineString" or q.length<1: continue
-            pl=np.array(q.segmentize(2.5).coords); d=np.r_[0,np.cumsum(np.hypot(*np.diff(pl,axis=0).T))]
-            tops=[(bridges.top(*p) or (float("nan"),))[0] if high else float("nan") for p in pl]
-            for u in range(len(pl)-1): paths.append([*pl[u],*pl[u+1],w,kind+(0 if high else 2*crossed(pl[u],pl[u+1])),d[u],d[u+1],tops[u],tops[u+1]])
+    paths=roads.lanes(i,j,bridges.top)+roads.tracks(i,j,things.lanes(box),edge,x0,y0,bridges.top)
     pool,poolat=water.pool(cell); shore=water.shore(cell); doors=water.gates(cell); lv3=lev2[M:M+CELL+1:2,M:M+CELL+1:2] if pond[c,c].any() else None
     signs=[]; base0=[r for r in walls if r[4]==0]
     if base0:
@@ -168,8 +143,8 @@ def build(i,j):
             near3=[k for k in RT0.query(m0,predicate="dwithin",distance=.6)]
             if near3:
                 r=R0[max(near3,key=lambda k:abs((R0[k][2]-R0[k][0])*(bx-ax)+(R0[k][3]-R0[k][1])*(by-ay)))]; signs.append([ax,ay,bx,by,round(float(r[6]),2),round(float(r[5]-r[7]),2),name,sort1])
-    shrubs,bed,loose=bushes.sown(i,j,x0,y0,H,tight,wet,edge,df,soft,trees,near,photo,walks,g3,M); ok,png2=cv2.imencode(".png",np.dstack([bushes.rim(sdf(loose))[c2,c2],bushes.rim(sdf(turf|bed))[c2,c2],drive]))
-    out=json.dumps({"pond":f4(pool),"pondIndex":f4(poolat),"shore":f4(shore),"locks":doors,"lane":f4(water.lane(cell)),"levels":f4(lv3) if lv3 is not None else "","signs":signs,"i":i,"j":j,"walls":f4(walls),"feet":f4(feet),"roofs":f4(roofs),"own":own,"trees":f4(trees),"sort":f4(sort),"links":f4(links),"scatter":bushes.scatter(bush,i*CELL,j*CELL),"shrubs":water.gaps(shrubs,i,j),"things":f4(stuff),"paths":f4(paths),"ground":f4(gz),"n":gz.shape[0],"mask":"data:image/png;base64,"+base64.b64encode(png).decode(),"drive":"data:image/png;base64,"+base64.b64encode(png2).decode(),"solid":base64.b64encode(np.packbits(tight[c,c])).decode(),"tops":base64.b64encode(np.where(tight,np.clip(maximum_filter(H,3),3,250),0)[c,c].astype(np.uint8)).decode(),"ms":round((time.time()-t0)*1000)}).encode(); k=HERE/f"cache/tmp_{os.getpid()}_{i}_{j}"; k.write_bytes(out); os.replace(k,f); return out
+    shrubs,bed,loose=bushes.sown(i,j,x0,y0,H,tight,wet,edge,df,soft,trees,near,photo,walks,g3,M,rail,roads.paving(i,j)); bed=bed|raster(pits,x0,y0,n,1) if pits else bed; ok,png2=cv2.imencode(".png",np.dstack([bushes.rim(sdf(loose|bank))[c2,c2],bushes.rim(sdf(turf|bed))[c2,c2],drive]))
+    out=json.dumps({"pond":f4(pool),"pondIndex":f4(poolat),"shore":f4(shore),"locks":doors,"lane":f4(water.lane(cell)),"levels":f4(lv3) if lv3 is not None else "","signs":signs,"grain":roads.grain(i,j),"pave":"data:image/png;base64,"+base64.b64encode(png3).decode(),"marks":base64.b64encode(roads.marks(i,j)).decode(),"i":i,"j":j,"walls":f4(walls),"feet":f4(feet),"low":f4(low),"roofs":f4(roofs),"own":own,"trees":f4(trees),"sort":f4(sort),"links":f4(links),"scatter":bushes.scatter(bush,i*CELL,j*CELL),"shrubs":water.gaps(shrubs,i,j),"things":f4(stuff),"paths":f4(paths),"ground":f4(gz),"n":gz.shape[0],"mask":"data:image/png;base64,"+base64.b64encode(png).decode(),"drive":"data:image/png;base64,"+base64.b64encode(png2).decode(),"solid":base64.b64encode(np.packbits(tight[c,c])).decode(),"tops":base64.b64encode(np.where(tight,np.clip(maximum_filter(H,3),3,250),0)[c,c].astype(np.uint8)).decode(),"ms":round((time.time()-t0)*1000)}).encode(); k=HERE/f"cache/tmp_{os.getpid()}_{i}_{j}"; k.write_bytes(out); os.replace(k,f); return out
 def air(i,j):
     f=HERE/f"cache/a_{i}_{j}.jpg"
     if not f.exists():

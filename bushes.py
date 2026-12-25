@@ -31,7 +31,7 @@ def scatter(bush,x0,y0):
 def turf(H,tight,photo):
     n=H.shape[0]; m=((gaussian_filter(greens(photo,n,(n-CELL)//2),.7)>.66)&(H<2.6)&~tight).astype(np.uint8); m=cv2.morphologyEx(cv2.morphologyEx(m,cv2.MORPH_OPEN,np.ones((3,3))),cv2.MORPH_CLOSE,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(7,7))); parts,info=cv2.connectedComponentsWithStats(m)[1:3]; return (m>0)&(info[:,4][parts]>18)
 def plant(i,j,x0,y0,H,tight,wet,edge,df,soft,trees,near,photo): return sown(i,j,x0,y0,H,tight,wet,edge,df,soft,trees,near,photo,shapely.Polygon(),np.zeros_like(H),(H.shape[0]-CELL)//2)[0]
-def sown(i,j,x0,y0,H,tight,wet,edge,df,soft,trees,near,photo,paths,ground,pad):
+def sown(i,j,x0,y0,H,tight,wet,edge,df,soft,trees,near,photo,paths,ground,pad,rail=None,paving=None):
     n=H.shape[0]; rng=np.random.default_rng((i+700)*2003+j+700); rows=[]; full=np.zeros((n,n),np.uint8)
     away=lambda m: cv2.distanceTransform((~m).astype(np.uint8),cv2.DIST_L2,5) if m.any() else np.full((n,n),99.,np.float32)
     db,dw=away(tight),away(wet); likely=gaussian_filter(greens(photo,n,pad),.7); leaf=likely>.6; lawn=likely>.66; road=edge>-.5; path=df<1.5; slope=clear.slope(ground,pad); steep=cv2.dilate((slope>clear.STEEP).astype(np.uint8),np.ones((3,3)))>0; free=~tight&~wet&~road&~path&~steep
@@ -170,6 +170,8 @@ def sown(i,j,x0,y0,H,tight,wet,edge,df,soft,trees,near,photo,paths,ground,pad):
     raw=np.array([r[:7] for r in rows],float); at=np.array([r[7:] for r in rows]); kind=raw[:,6].astype(int)&31; wide,deep=raw[:,3]/24,raw[:,4]/24; turn=raw[:,5]/256*2*np.pi; long=np.isin(kind,(CEDAR,BOX,CLIMBER,PLANTER)); stemmed=np.isin(kind,(SAPLING,WILLOW)); keep=np.ones(len(rows),bool)
     if long.any(): keep[long]=np.min([clear.gap(paths,at[long]+np.c_[np.cos(turn[long]),np.sin(turn[long])]*(wide[long]*e/2)[:,None]) for e in(-1,-.5,0,.5,1)],0)>=deep[long]/2+clear.GAP
     at[~long],keep[~long]=clear.aside(paths,at[~long],np.where(stemmed,np.minimum(.4,.1+raw[:,2]/28*.02),wide*.5)[~long]); uv=np.clip(np.floor(at-[x0,y0]).astype(int),0,n-1); inside=(at[:,0]>=i*CELL)&(at[:,0]<(i+1)*CELL)&(at[:,1]>=j*CELL)&(at[:,1]<(j+1)*CELL)
+    if rail is not None: keep&=~rail[uv[:,1],uv[:,0]]
+    if paving is not None: keep&=~trodden(at,kind,wide,turn,raw[:,6].astype(int)&96==DREAM,*paving)
     keep&=inside&(long|~(tight|wet|road|steep)[uv[:,1],uv[:,0]]); raw[:,0]=np.minimum(65535,(at[:,0]-i*CELL)*512); raw[:,1]=np.minimum(65535,(at[:,1]-j*CELL)*512); bed=np.zeros((n,n),np.uint8); soil=bed.copy()
     for (x,y),w,k,t,when in zip(at[keep],wide[keep],kind[keep],turn[keep],raw[keep,6].astype(int)&96):
         if k in(CLIMBER,SAPLING,WILLOW,PLANTER): continue
@@ -178,4 +180,7 @@ def sown(i,j,x0,y0,H,tight,wet,edge,df,soft,trees,near,photo,paths,ground,pad):
             if k in(CEDAR,BOX): cv2.line(m,(int(u-np.cos(t)*w/2),int(v-np.sin(t)*w/2)),(int(u+np.cos(t)*w/2),int(v+np.sin(t)*w/2)),1,1)
             else: cv2.circle(m,(int(u*16-8),int(v*16-8)),int(max(1.,w*.5+.35)*16),1,-1,cv2.LINE_8,4)
     return base64.b64encode(np.array([tuple(r) for r in raw[keep]],ROW).tobytes()).decode(),(bed>0)&~tight&~wet&(df>1.5)&(edge<-.6),(soil>0)&~wet&(df>1.5)
+def trodden(at,kind,wide,turn,dream,walk,path):
+    way=np.c_[np.cos(turn),np.sin(turn)]*np.where(np.isin(kind,(CEDAR,BOX)),wide*.4,0)[:,None]; on=lambda shape: np.any([shapely.contains_xy(shape,*(at+way*e).T) for e in(-1,0,1)],0)
+    return ~np.isin(kind,(CLIMBER,PLANTER))&np.where(dream,on(path),on(walk))
 def read(s): return np.frombuffer(base64.b64decode(s),ROW)

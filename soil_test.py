@@ -14,6 +14,12 @@ class Fill(unittest.TestCase):
     def test_known_ground_is_never_moved(self):
         gone=house(); np.testing.assert_array_equal(soil.fill(SLOPE,~gone)[~gone],SLOPE[~gone])
 
+class Level(unittest.TestCase):
+    def test_a_house_on_a_step_does_not_lift_the_low_side(self):
+        built=house(slice(20,76),slice(30,60)); G=np.where(U<45,46.,55.).astype(np.float32); ok=soil.away(built)>soil.WALL; got=soil.level(G,ok,built)[25:70]; self.assertGreater(soil.fill(G,ok)[25:70,29].max(),46.5); self.assertLess(got[:,28:30].max(),46.4); self.assertGreater(got[:,60:62].min(),54.6)
+    def test_a_plain_slope_beside_a_house_stays(self):
+        built=house(); ok=soil.away(built)>soil.WALL; self.assertLess(abs(soil.level(SLOPE,ok,built)-SLOPE)[~built].max(),.12)
+
 class Trusted(unittest.TestCase):
     def ground(self,cover,built):
         G=SLOPE.copy(); G[cover]-=2.5; S=SLOPE.copy(); S[cover]=71; return G,soil.fill(G,soil.trusted(G,S,built))
@@ -22,10 +28,21 @@ class Trusted(unittest.TestCase):
         self.assertGreater(abs(G-SLOPE).max(),2.4); self.assertLess(abs(g-SLOPE).max(),.2)
     def test_a_pit_under_a_narrow_porch_beside_a_house_is_filled(self):
         cover=house(slice(38,52),slice(58,62)); mapped=house(slice(30,60),slice(30,58)); G=SLOPE.copy(); G[cover]-=2.5; S=SLOPE.copy(); S[cover]=70+RNG.normal(0,.5,cover.sum()); S[mapped]=76; self.assertFalse((soil.roofs(G,S)&cover&~soil.cv2.dilate(mapped.astype(np.uint8),np.ones((9,9))).astype(bool)).any()); g=soil.fill(G,soil.trusted(G,S,mapped)); self.assertLess(abs(g-SLOPE).max(),.25)
+    def test_the_rim_of_a_covered_pit_goes_with_it(self):
+        v,u=np.indices((N,N)); out=np.maximum(0,np.maximum(abs(v-45),abs(u-45))-10); G=SLOPE-np.clip(3-out*.5,0,3).astype(np.float32); cover=out==0; S=G.copy(); S[cover]=80; g=soil.fill(G,soil.trusted(G,S,house(slice(38,53),slice(38,53)))); self.assertGreater((SLOPE-G)[out==3].max(),1.4); self.assertLess((SLOPE-g).max(),.35)
+    def test_covered_ground_beside_a_wall_must_fit_the_open_ground(self):
+        built=house(); strip=house(slice(30,60),slice(60,66)); edge=house(slice(30,60),slice(62,64))
+        for dip in(-.6,.6):
+            G=SLOPE.copy(); G[edge]+=dip; S=SLOPE.copy(); S[strip]=76+RNG.normal(0,1.,strip.sum()); self.assertFalse((soil.trusted(G,S,built)&house(slice(34,56),slice(62,64))).any()); self.assertTrue(soil.trusted(G,SLOPE*0+G,built)[34:56,63].all())
     def test_a_pit_open_to_the_sky_stays(self):
         pit=house(); G=SLOPE.copy(); G[pit]-=2.5; g=soil.fill(G,soil.trusted(G,G,np.zeros((N,N),bool))); np.testing.assert_array_equal(g,G)
     def test_ground_under_trees_is_kept(self):
         S=SLOPE+8+RNG.normal(0,1.2,(N,N)).astype(np.float32); self.assertTrue(soil.trusted(SLOPE,S,np.zeros((N,N),bool)).all())
+
+class Bank(unittest.TestCase):
+    def test_only_a_steep_and_tall_slope_is_a_bank(self):
+        ramp=lambda tilt,long: 60+np.clip(U-30,0,long)*tilt; at=(48,34)
+        for tilt,long,bank in((.5,8,True),(.3,8,True),(.15,20,False),(.5,1.5,False)): self.assertEqual(bool(soil.bank(ramp(tilt,long))[at]),bank,(tilt,long))
 
 class Floors(unittest.TestCase):
     def setUp(self): self.kept=soil.drawn
@@ -35,8 +52,8 @@ class Floors(unittest.TestCase):
             soil.drawn=lambda p: 60+np.asarray(p)[:,0]*rise
             for a,b in(((0,0),(40,0)),((40,0),(0,0)),((0,0),(9,0)),((0,0),(1.2,0))):
                 parts=soil.floors(a,b); np.testing.assert_allclose(parts[0][0],a); np.testing.assert_allclose(parts[-1][1],b)
-                for p,q,foot,steep in parts:
-                    ground=60+np.linspace(p[0],q[0],50)*rise; self.assertGreaterEqual(foot+.05,ground.max())
+                for p,q,foot,steep,low in parts:
+                    ground=60+np.linspace(p[0],q[0],50)*rise; self.assertLessEqual(low,ground.min()+.03); self.assertGreaterEqual(foot+.05,ground.max())
                     if np.hypot(*(np.array(q)-p))>=6: self.assertFalse(steep)
                     if not steep: self.assertLessEqual(foot+.05-ground.min(),.3+1e-6)
     def test_a_level_wall_stays_in_one_piece(self):

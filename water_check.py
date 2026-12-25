@@ -2,7 +2,7 @@ import base64,json,sys,numpy as np,shapely
 import land,water
 CELL=land.CELL; floats=lambda s,n: np.frombuffer(base64.b64decode(s),"<f4").reshape(-1,n)
 def block(i,j):
-    f=land.HERE/f"cache/t30_{i}_{j}.json"
+    f=land.HERE/f"cache/t32_{i}_{j}.json"
     if not f.exists(): return None
     d=json.loads(f.read_bytes()); return d if "shore" in d else None
 def ground(d,x,y):
