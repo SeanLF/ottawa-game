@@ -1,7 +1,7 @@
 import json,sys,time,urllib.parse
 from land import HERE,MX,MY,get
 REACH=3000; ROOT="https://maps.ottawa.ca/arcgis/rest/services/"
-LAYERS={"sidewalks":("TopographicMapping/MapServer/5","OBJECTID"),"pathways":("TopographicMapping/MapServer/6","OBJECTID"),"lights":("Road_Information/MapServer/7","OBJECTID,BRACKET_LEN,POLE_HEIGHT,POLE_TYPE,LIGHTS_NUM,HEAD_STYLE,STREET_NAM")}
+LAYERS={"sidewalks":("TopographicMapping/MapServer/5","OBJECTID"),"pathways":("TopographicMapping/MapServer/6","OBJECTID"),"fences":("TopographicMapping/MapServer/4","OBJECTID,FEAT_NAME,YEAR"),"lights":("Road_Information/MapServer/7","OBJECTID,BRACKET_LEN,POLE_HEIGHT,POLE_TYPE,LIGHTS_NUM,HEAD_STYLE,STREET_NAM")}
 def pages(layer,fields):
     out=[]
     while True:
