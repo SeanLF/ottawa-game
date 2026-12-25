@@ -17,6 +17,7 @@ import { skid } from "../rides/skid";
 import type { Parked, Ride } from "../traffic";
 import { world } from "../world";
 import { armed } from "./armed.ts";
+import { keeps } from "./custody.ts";
 import { guards } from "./guards.ts";
 import { rules } from "./law.ts";
 import { type Body, type Build, leapt, ram, under, wears, WRECK } from "./ram.ts";
@@ -26,7 +27,7 @@ import { beside, headway, landing, meant, rides, type Spot, upset } from "./taki
 import { wanted } from "./wanted.ts";
 import { whistle } from "./whistle.ts";
 
-export type Site = Pick<Stage, "crowd" | "player" | "free" | "street" | "pose" | "turn" | "stands" | "ground" | "view" | "rolling" | "throws" | "rises">;
+export type Site = Pick<Stage, "crowd" | "player" | "free" | "street" | "pose" | "turn" | "stands" | "ground" | "view" | "rolling" | "throws" | "rises" | "brings">;
 type Loose = Folk["herd"][number];
 /** The cargo bikes that stand about in Solarpunk are there to be taken. */
 const cargo = (): Stand[] => loan.map(({ x, y, turn }, seed) => ({ kind: "cargo", x, y, face: turn, seed }));
@@ -140,7 +141,7 @@ export const taking = (site: Site) => {
     const { ride } = last, street = site.street();
     if (what !== "hurt" || !ride) return;
     if (kind === "shot") { suffers(ram.bullet); return; }
-    if (kind === "crash" && rows[ride as Vehicle].engine && street) {
+    if (kind === "crash" && (rows[ride as Vehicle].engine || rows[ride as Vehicle].motor) && street) {
       const body = bodyOf(ride as Vehicle), c = Math.cos(last.face) * last.speed * ram.shove, s = Math.sin(last.face) * last.speed * ram.shove, met = street.rides.find((r) => !r.rider && under({ ...me, face: last.face }, { ...body, front: body.front + r.front }, 0, r, r.wide / 2 + 0.6));
       if (met) { street.shove(met, c, s, ram.stands); did("crash", true); }
     }
@@ -151,13 +152,14 @@ export const taking = (site: Site) => {
   const pushed = (at: Spot & { face: number }, p: Spot, speed: number): [number, number] => { const c = Math.cos(at.face), s = Math.sin(at.face), l = Math.sign((p.y - at.y) * c - (p.x - at.x) * s) || 1, out = Math.min(speed, 9) * 0.22 * l, on = speed * 0.78; return [c * on - s * out, s * on + c * out]; };
   /** Whoever is in the way: grown people go down, children jump clear, and nobody falls who is spared. */
   const rams = (crowd: Folk, ride: Vehicle, speed: number, dt: number): void => {
-    const { face } = last, at = { x: me.x, y: me.y, face }, body = bodyOf(ride), motor = rows[ride].engine !== undefined, street = site.street(), riders = law.riders();
+    const { face } = last, at = { x: me.x, y: me.y, face }, body = bodyOf(ride), motor = rows[ride].engine !== undefined || rows[ride].motor === true, street = site.street(), riders = law.riders();
     if (speed < ram.swift || !gun?.taught()) return;
     for (const p of crowd.people) {
       if (gun.fallen(p) || Math.abs(p.x - me.x) + Math.abs(p.y - me.y) > 12 || !under(at, body, speed * dt * 2, p)) continue;
       const safe = crowd.child(p) || crowd.spared(p) || crowd.parts.get(p)?.shown === "pram";
       if (safe) { const to = leapt(at, body, p); if (site.free(to.x, to.y)) Object.assign(p, to); continue; }
       if (riders.includes(p)) law.bolts(p, face);
+      happen("ran", law.is(p) ? "officer" : "person", speed);
       gun.knock(p, ...pushed(at, p, speed));
       sound.thud();
       did("ran", true);
@@ -169,7 +171,7 @@ export const taking = (site: Site) => {
       if (!r.rider || r.rider.child || rowOf(street.who(r)).spared || Math.abs(r.x - me.x) + Math.abs(r.y - me.y) > 12 || !under(at, body, speed * dt * 2, r, 0.8)) continue;
       const got = street.take(r), to = got && leapt(at, body, got), who = got && to && crowd.alight(got.rider, { ...to, z: got.z, face: got.face });
       if (got && to) { const lies = street.park({ model: got.model, paint: got.paint, x: to.x + Math.cos(face), y: to.y + Math.sin(face), z: got.z, face: got.face + 0.7 }); if (lies) left.push(lies); }
-      if (who) gun.knock(who, ...pushed(at, who, speed));
+      if (who) { happen("ran", "person", speed); gun.knock(who, ...pushed(at, who, speed)); }
       sound.thud();
       did("ran", true);
       suffers(ram.body);
@@ -226,7 +228,13 @@ export const taking = (site: Site) => {
     law,
     step: (dt: number, out: boolean): void => {
       const crowd = site.crowd(), pose = site.pose(), own = taken.now, here = site.player();
-      if (crowd && ruled !== crowd) { ruled = crowd; crowd.minds({ least: 0, begin: () => {}, of, placed: () => law.placed() }); gun = armed(crowd, site.view, law, (what) => { if (what !== "bang" || !law.leaves()) did(what, true); }, site.free); }
+      if (crowd && ruled !== crowd) { ruled = crowd; crowd.minds({ least: 0, begin: () => {}, of, placed: () => law.placed() }); gun = armed(crowd, site.view, law, (what) => {
+        if (what === "bang" && law.leaves()) law.notes(what); else did(what, true);
+        if (what !== "memorial" || !minded()) return;
+        gun?.calm();
+        keeps(rules.most, uni.uT.value);
+        note({ symbol: "", says: "Not here. A soldier is buried here." }, SHOW * 4);
+      }, site.free); }
       if (own && world.get().ride !== own.ride) leave();
       last = pose;
       if (pose.ride !== rode) { rode = pose.ride; worn.now = 0; }
@@ -234,7 +242,7 @@ export const taking = (site: Site) => {
       for (const [one] of wrecks) if (!site.street()?.parked.includes(one)) wrecks.delete(one);
       smokes();
       if (out && here && roams()) runsOver(pose);
-      const kind = pose.ride && rows[pose.ride as Vehicle].engine ? build(pose.ride as Vehicle) : null;
+      const row = pose.ride ? rows[pose.ride as Vehicle] : null, kind = row?.motor ? "bike" : row?.engine ? build(pose.ride as Vehicle) : null;
       engine.step(dt, kind && kind !== "light" ? VOICES[kind] : null, pose.speed, Math.max(input.hold("rise"), input.stick("walk")[1]), kind ? pose.drift : 0);
       if (kind && site.view) tyres ??= skid(site.view.scene);
       if (tyres) { const body = kind ? bodyOf(pose.ride as Vehicle) : null; tyres(body && pose, body?.rear ?? 0, body?.wide ?? 0); }

@@ -7,8 +7,8 @@ test("a short touch does not catch him, a hand that stays does, and then he is s
   assert.equal(run(null, [{ t: 1, held: 0.8 }]), null);
   assert.equal(run(null, [{ t: 1.2, held: 0.8 }])?.kind, "caught");
   assert.equal(run(null, [{ t: 1.2, held: 0.8 }, { t: 2, held: 0.8 }])?.kind, "caught");
-  assert.equal(run(null, [{ t: 1.2, held: 0.8 }, { t: 6 }])?.kind, "free");
-  assert.equal(run(null, [{ t: 1.2, held: 0.8 }, { t: 6 }, { t: 11 }]), null);
+  assert.equal(run(null, [{ t: 1.2, held: 0.8 }, { t: 9 }])?.kind, "free");
+  assert.equal(run(null, [{ t: 1.2, held: 0.8 }, { t: 9 }, { t: 14 }]), null);
 });
 test("the picture is dark at the moment he is moved, and only then", () => {
   const kinds: string[] = [];
