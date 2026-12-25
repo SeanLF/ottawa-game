@@ -1,7 +1,7 @@
 import functools,hashlib,json,os,queue,re,sys,threading,time,traceback
 from concurrent.futures import ProcessPoolExecutor
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
-import tile,land,bridges,names,faces
+import tile,land,bridges,names,faces,campus
 import walks,drives,inside,weather,buses
 PAGE=land.HERE/"page"; RIDES=land.HERE/"rides"; ears=set(); lock=threading.Lock(); jobs={}
 def tell(kind,data):
@@ -29,6 +29,7 @@ def kinds():
         c=q.get("class") or q.get("subtype") or ""
         k=1 if c in HOMES else 5 if c in CIVIC else 6 if c in("apartments","residential","dormitory") else 0
         if k: out[own]=k
+    out.update(campus.kinds(land.world()[0],HOMES))
     return json.dumps(out,separators=(",",":")).encode()
 def footpaths(): return walks.walks()[0]
 def decks(): return json.dumps(bridges.served(),separators=(",",":")).encode()
