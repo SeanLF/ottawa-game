@@ -224,12 +224,12 @@ renderer.domElement.addEventListener("webglcontextrestored", () => location.relo
 
 const calmly = rests();
 let rest = true, street = "", ahead = 0, lifted = Infinity, nearby = 0, placed = false, awake = 0, told = 0, before = 0, clock = 0, count = 0, slow = 0;
-const stands = (x: number, y: number) => cellsWithin(x, y, NEAR, CELL).every(([i, j]) => !sourced(i, j) || city.failed(i, j) || doors.ready(i, j) > 0);
+const townAt = (x: number, y: number) => cellsWithin(x, y, NEAR, CELL).every(([i, j]) => !sourced(i, j) || city.failed(i, j) || doors.ready(i, j) > 0);
 /** Metres from which a jump to a place that does not stand yet goes behind the loading screen. */
 const LONG = 500;
 const leave: typeof walker.leave = (x, y, down = true, more = {}) => {
   const open = curtain.phase === "open";
-  if (open && (Math.hypot(x - me.x, y - me.y) < LONG || stands(x, y))) { walker.leave(x, y, down, more); return; }
+  if (open && (Math.hypot(x - me.x, y - me.y) < LONG || townAt(x, y))) { walker.leave(x, y, down, more); return; }
   if (open) { curtain = closed(performance.now()); lifted = Infinity; }
   me.indoors = null;
   walker.put(x, y, { ...more, lift: more.lift ?? (down ? 0 : me.lift) });
