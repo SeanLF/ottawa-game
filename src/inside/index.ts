@@ -4,6 +4,7 @@ import { cursor, type Hit } from "../cursor";
 import { folk } from "../folk";
 import { uLook } from "../look/install";
 import { uSeason } from "../season";
+import { banks, type Seat } from "../seats/places.ts";
 import { layers, world } from "../world";
 import { build, type Built } from "./build";
 import { december } from "./december";
@@ -16,6 +17,7 @@ import { type Ceiling, ceiling } from "./lamps";
 import { type Lane, lanes, outOf, sights, spotOf } from "./lanes";
 import { opened, type Plan, type Point, type Room, rules, type Segment } from "./plan";
 import { type Opening, portal } from "./portal";
+import { seatsOf } from "./guests.ts";
 import { type Public, visitors } from "./public";
 import { ready, type Work } from "./ready";
 import { type City, styleOf } from "./style";
@@ -122,6 +124,11 @@ export const inside = async (outdoors: THREE.Scene, renderer: THREE.WebGLRendere
     renderer.toneMappingExposure = light;
   };
   prep.add(surroundings(renderer, scene), (function* (): Work { renderer.compile(view.scene, view.lens); yield "frame"; })());
+  let seats: { of: Goods | null; all: Seat[] } = { of: null, all: [] };
+  banks.set("mall", {
+    near: () => { const { goods } = now(); if (!within() || !goods) return []; if (seats.of !== goods) seats = { of: goods, all: seatsOf(goods.puts) }; return seats.all; },
+    sat: () => (within() && layers().people ? (now().standers?.here() ?? []).filter((g) => g.act === "sit") : []),
+  });
   if (within()) begin();
   return {
     scene, get plan() { return sets[city()].plan; }, walk, pin, outer: { edges: gates.outer }, edges: walk.edges,

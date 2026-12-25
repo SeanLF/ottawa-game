@@ -7,6 +7,7 @@ import { sky } from "../fly/sky.ts";
 import { tempo } from "../games/tempo";
 import { rows } from "../player/move.ts";
 import { waiting } from "../rides/needs.ts";
+import { offered, taps } from "../seats/places.ts";
 import { skies } from "../skies";
 import { world } from "../world";
 import { aimed, all, assigned, inUse, isOn, pages, type Press, pressed, quicks, type Slot } from "./slots.ts";
@@ -40,7 +41,7 @@ const loads = (): boolean => see("hand") !== "empty" && input.run("reload") === 
 const buttons: Button[] = [
   { action: "wheel", thumb: false, press: { since: null, open: false }, page: () => (see("hand") !== "empty" ? 0 : world.get().ride !== "walk" ? RIDES : sky.up ? SKY : page), tap: () => { const now = inUse(world.get(), see("hand")); if (now) away(now); else if (world.get().ride !== "walk") world.set({ ride: "walk" }); else if (last) use(last); } },
   { action: "board", thumb: true, press: { since: null, open: false }, page: () => RIDES, tap: () => { if (input.device() === "mouse" && loads()) return; if (world.get().ride !== "walk" || learning.on || input.run("take") !== true) input.run("board"); } },
-  { action: "arms", thumb: true, press: { since: null, open: false }, page: () => 0, tap: () => { if (input.device() === "pad" && loads()) return; for (const what of ["take", "use", "lace", "reload"]) if (input.run(what) === true) return; } },
+  { action: "arms", thumb: true, press: { since: null, open: false }, page: () => 0, tap: () => { if (input.device() === "pad" && loads()) return; for (const what of taps(offered)) if (input.run(what) === true) return; } },
 ];
 export const wheel = {
   turn,
