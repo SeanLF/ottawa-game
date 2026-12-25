@@ -94,7 +94,7 @@ export const chalk = async (scene: THREE.Scene, blocks: ReadonlyMap<string, Bloc
     all.count = shown.length;
     all.instanceMatrix.needsUpdate = cells.needsUpdate = lifts.needsUpdate = fresh.needsUpdate = true;
   };
-  const out = (): boolean => me.dream > 0 && world.get().hour > DAY[0] && world.get().hour < DAY[1] && state.washed < 0.2 && skies().rain < 0.05 && uni.uSeason.value.x < 0.12;
+  const out = (): boolean => me.dream > 0 && world.get().game === "none" && world.get().hour > DAY[0] && world.get().hour < DAY[1] && state.washed < 0.2 && skies().rain < 0.05 && uni.uSeason.value.x < 0.12;
   return {
     marks: () => shown, drawings, crews: () => crews,
     posts: (x: number, y: number, room: number): { x: number; y: number; r: number }[] => (learning || !me.dream ? [] : [...(out() ? crews.flat().map((h) => ({ x: h.x, y: h.y, r: 0.3 })) : []), ...resting.flatMap(({ x: a, y: b, face }) => [-0.55, 0, 0.55].map((d) => ({ x: a - Math.sin(face) * d, y: b + Math.cos(face) * d, r: 0.32 })))].filter((p) => Math.hypot(p.x - x, p.y - y) < room + 0.4)),
