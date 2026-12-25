@@ -8,7 +8,7 @@ import { me, uni } from "../../core";
 import type { Order, Person } from "../../folk";
 import { rumble } from "../../player/feel";
 import { type Body, struck, type Triple } from "../zombies/gun.ts";
-import { puffs } from "../zombies/puffs";
+import { puffs } from "./puffs";
 import { shooter } from "../zombies/shooter";
 import { noise as gunNoise } from "../zombies/noise";
 import { balls } from "./balls";
