@@ -4,7 +4,7 @@ import ends from "./abutment.json";
 import { patch } from "./core";
 import { fromEdge, type Overhead } from "./city/shelter";
 import { type Apron, ramps } from "./apron";
-import { block, face, heap, raise, sheet } from "./masonry";
+import { BELLY, block, face, heap, raise, sheet } from "./masonry";
 import { WET, WETTED } from "./neon/shader";
 import { slush } from "./slush";
 
@@ -99,7 +99,7 @@ export const deck = (scene: THREE.Object3D, d: Deck) => {
   const under = [...d.v];
   for (let k = 2; k < under.length; k += 4) under[k] -= THICK;
   const belly = sheet(under, [...d.t].reverse(), 4, "rim", top), dark = heap();
-  for (let k = 0; k < d.t.length; k += 3) { const p = [2, 1, 0].map((q) => { const o = d.t[k + q] * 4; return [under[o], under[o + 1], under[o + 2]] as [number, number, number]; }); face(dark, p, p.map(([x, y]) => [x, y]), 1, -99); }
+  for (let k = 0; k < d.t.length; k += 3) { const p = [2, 1, 0].map((q) => { const o = d.t[k + q] * 4; return [under[o], under[o + 1], under[o + 2]] as [number, number, number]; }); face(dark, p, p.map(([x, y]) => [x, y]), BELLY, -99); }
   belly.geometry.dispose();
   const low = raise(dark);
   group.add(low);
