@@ -60,6 +60,7 @@ export const chart = (world: World, element: HTMLElement, pin: HTMLElement, hand
   };
   map.on("style.load", async () => {
     [marks] = await Promise.all([landmarks, lay()]);
+    if (map.getSource("landmarks")) return;
     map.addSource("landmarks", { type: "geojson", data: { type: "FeatureCollection", features: marks.map((m) => ({ type: "Feature", properties: { name: m.name }, geometry: { type: "Point", coordinates: toLngLat(m.mx, m.my) } })) } });
     map.addLayer({ id: "landmarks", type: "symbol", source: "landmarks", minzoom: 14.2, layout: { "text-field": ["get", "name"], "text-font": ["Noto Sans Bold"], "text-size": 11, "text-max-width": 8, "text-padding": 6 }, paint: { "text-halo-width": 1.4 } });
     ready = true;

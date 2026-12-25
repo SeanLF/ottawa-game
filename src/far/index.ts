@@ -5,7 +5,8 @@ import { farFrom, type Spot } from "../reach";
 import { uSeason } from "../season";
 import { covering, type Node, WORLD } from "./cover";
 import { files } from "./files";
-import { homes } from "./homes";
+import { past } from "../past";
+import { homes, stayed } from "./homes";
 import { looks, ROW, uCells, uSprout, uThin } from "./look";
 import { GROUND, type Index, type Piece, pieces, standing } from "./pieces";
 import { plan } from "./plan";
@@ -55,7 +56,7 @@ const homeOf = (): THREE.BufferGeometry => {
 };
 export const far = async (scene: THREE.Scene, camera: THREE.PerspectiveCamera, renderer: THREE.WebGLRenderer) => {
   const early: Piece[] = [];
-  let take = (p: Piece): void => { early.push(p); }, leave = (_: Piece): void => {}, thinned = false;
+  let take = (p: Piece): void => { early.push(p); }, leave = (_: Piece): void => {}, thinned = false, old = past();
   /** The ground under him is asked for together with everything else, so that the page does not open later because of it. */
   const index = fetch("/models/far/pieces-3.json").then((r) => r.json() as Promise<Index>), near = pieces("near", index.then((i) => i.near), CLOSE, (p) => take(p), (p) => leave(p)), wide = pieces("wide", index.then((i) => i.wide), REACH, (p) => take(p), (p) => leave(p)), there = (x: number, y: number): boolean => near.there(x, y) && wide.there(x, y);
   const his = Promise.all([near.known, wide.known]).then(async () => { for (let k = 0; k < 600 && !there(me.x, me.y); k += 1) { if (!near.there(me.x, me.y)) near.step(me.x, me.y); if (!wide.there(me.x, me.y)) wide.step(me.x, me.y); await new Promise((go) => { setTimeout(go, 8); }); } });
@@ -123,8 +124,9 @@ export const far = async (scene: THREE.Scene, camera: THREE.PerspectiveCamera, r
   const thin = (moved: boolean): void => {
     uThin.value = PIXEL * (2 - Math.min(1, me.lift / STREET));
     camera.getWorldDirection(gaze);
-    if (!moved && thinned && gaze.distanceTo(held) < TURN) return;
-    town.list(all(), me.x, me.y, uThin.value, camera);
+    if (!moved && thinned && old === past() && gaze.distanceTo(held) < TURN) return;
+    old = past();
+    town.list(all(), me.x, me.y, uThin.value, camera, old);
     held.copy(gaze);
     thinned = true;
   };
@@ -156,6 +158,6 @@ export const far = async (scene: THREE.Scene, camera: THREE.PerspectiveCamera, r
     const { data, width: n } = c.map.image as { data: Uint16Array; width: number }, u = Math.max(0, Math.min(n - 1.001, (x / (2 * c.half) + 0.5) * n - 0.5)), v = Math.max(0, Math.min(n - 1.001, (y / (2 * c.half) + 0.5) * n - 0.5)), a = Math.floor(u), b = Math.floor(v), p = u - a, q = v - b, z = (i: number, j: number) => THREE.DataUtils.fromHalfFloat(data[j * n + i]);
     return (z(a, b) * (1 - p) + z(a + 1, b) * p) * (1 - q) + (z(a, b + 1) * (1 - p) + z(a + 1, b + 1) * p) * q;
   };
-  const small = standing(near.at), large = standing(wide.at);
+  const gone = (p: Piece, k: number): boolean => past() && !stayed(p, k), small = standing(near.at, gone), large = standing(wide.at, gone);
   return { step, group, cover, height, hide, near: near.at, roof: (x: number, y: number) => Math.max(small(x, y), large(x, y)), there: (x: number, y: number) => there(x, y) && drawn.settled() };
 };
