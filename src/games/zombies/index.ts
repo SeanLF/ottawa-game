@@ -1,5 +1,6 @@
 import { see } from "../../chrome/view";
 import { alarm } from "../../alarm.ts";
+import { dread } from "../../street/dread.ts";
 import { aside } from "../../taking/chase.ts";
 import { z } from "zod";
 import type { Board, End } from "../board";
@@ -293,6 +294,7 @@ export const start: Module["start"] = async (stage, row) => {
       if (up && undead.length && gun && gun.state()?.rounds === 0 && gun.takes() && kit.rounds()) { gun.gives(); sounds.gains(); Object.assign(found, { t, says: "You opened your box of rounds." }); }
       picks(t, you);
       lights.now = [...undead, ...gifts.map(({ x, y }) => ({ x, y, tone: GIFT }))];
+      if (undead.length && !over) dread(undead, t);
       if (undead.length && ready && (groans -= dt) < 0) { groans = 1.4 + Math.random() * 2.6; const [near, way] = undead.map((b) => [b, heard(b)] as const).sort((a, b) => a[1].far - b[1].far)[0]; if (way.far < 30) (isDog(near) ? sounds.bark : sounds.groan)(way); }
       if (!over && bitten > 0 && t > mends) { bitten -= 1; mends = t + MENDS / 2; }
       if (!over && bitten >= hearts()) finish(t);
