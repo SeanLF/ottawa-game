@@ -46,7 +46,7 @@ export const start: Module["start"] = async (stage, row) => {
       if (cross) sounds.hey(heard(p.x, p.y), high); else if (!small) sounds.laugh(heard(p.x, p.y), high);
     }
   };
-  const point = (team: Team): void => { if (won !== null) return; score[team] += 1; const end = ends(score, n.goal); if (!end) return; won = team; if (end === "won") happen("over", "paintball won", Math.floor(uni.uT.value - begun)); over = `${TEAMS[team]} wins ${score[team]} to ${score[1 - team]}.`; sounds.cheers({ left: 0, far: 4 }); };
+  const point = (team: Team): void => { if (won !== null) return; score[team] += 1; const end = ends(score, n.goal); if (!end) return; won = team; if (end === "won" && got.hits) happen("over", "paintball won", Math.floor(uni.uT.value - begun)); over = `${TEAMS[team]} wins ${score[team]} to ${score[1 - team]}.`; sounds.cheers({ left: 0, far: 4 }); };
   const mine = (): boolean => uni.uT.value - out < n.out;
   const gun = await shooter<Mark>(view, { ...guns.pistol, id: "pistol", rounds: n.rounds, every: n.every, reloads: n.reloads, helps: n.helps, reaches: n.reaches }, { ...gunNoise(), shot: () => sounds.pop(), empty: sounds.empty, load: sounds.load }, () => {}, () => [], (from, way, reach) => {
     gun.own.muzzle(muzzle);
@@ -58,7 +58,7 @@ export const start: Module["start"] = async (stage, row) => {
     const foes = all.marks(shot.team ? 0 : 1), you = shot.team === 1 && !mine() && uni.uT.value - out > n.out + n.safe ? stage.player() : null, t = uni.uT.value;
     let reach = far, met: Met | null = null, does: (() => void) | null = null;
     const body = struck(from, way, foes, reach), wide = shot.team ? 0.4 : 0.55;
-    if (body) { reach = body.far; does = () => { const b = body.body.who; all.hit(b, way); point(shot.team); if (shot.who === -1) { got.hits += 1; rumble("shot", 0.4, 0.3, 60); } }; }
+    if (body) { reach = body.far; does = () => { const b = body.body.who; all.hit(b, way); if (shot.who === -1) { got.hits += 1; rumble("shot", 0.4, 0.3, 60); } point(shot.team); }; }
     const self = you && !over && struck(from, way, [{ x: you.x, y: you.y, z: stage.ground(you.x, you.y), face: me.look, size: 1.08, lean: 0 }], reach);
     if (self) { reach = self.far; does = () => { out = t; got.hurts += 1; glass.hit(TONES[1]); sounds.ouch(); rumble("bite", 0.8, 0.6, 180); point(1); }; }
     const passers: Passer[] = crowd.people.filter((p) => Math.abs(p.x - from[0]) < 4 && Math.abs(p.y - from[1]) < 4 && !all.is(p) && !crowd.child(p) && !crowd.spared(p) && crowd.parts.get(p)?.shown !== "pram").map((p) => ({ x: p.x, y: p.y, z: p.z, face: p.face, size: p.size, lean: 0.03, p })), passer = struck(from, way, passers, reach);

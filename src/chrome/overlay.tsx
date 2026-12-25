@@ -19,6 +19,7 @@ import { Toaster } from "./toaster";
 import { Card } from "./ui/card";
 import { Skeleton } from "./ui/skeleton";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./ui/tooltip";
+import { Till } from "../shops/till";
 import { Wheel } from "../wheel/wheel";
 import { bind, see, type SheetName, store, TABS, useView } from "./view";
 
@@ -64,7 +65,7 @@ const MapCard = ({ chart, north }: { chart: MiniMap; north: () => void }) => {
   );
 };
 export const Overlay = ({ world, chart, deeds }: { world: World; chart: MiniMap; deeds: Deeds }) => {
-  const sun = useRef<HTMLButtonElement>(null), sheet = useView("sheet"), away = TABS.some((one) => one === sheet), off = [useView("finding"), useView("map") === "large"].some(Boolean);
+  const sun = useRef<HTMLButtonElement>(null), sheet = useView("sheet"), away = sheet === "shop" || TABS.some((one) => one === sheet), off = [useView("finding"), useView("map") === "large"].some(Boolean);
   return (
     <JSONUIProvider registry={registry} store={store}>
       <TooltipProvider delay={500}>
@@ -91,6 +92,7 @@ export const Overlay = ({ world, chart, deeds }: { world: World; chart: MiniMap;
           <Wheel />
           <Toaster />
           <Menu deeds={deeds} />
+          <Till />
         </div>
       </TooltipProvider>
     </JSONUIProvider>

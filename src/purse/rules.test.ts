@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import feats from "../feats/feats.json" with { type: "json" };
-import { balance, type Book, closed, fined, folded, joined, opened, paid, saysFined, saysPaid, table } from "./rules.ts";
+import { balance, type Book, closed, fined, folded, joined, money, opened, paid, saysFined, saysPaid, table } from "./rules.ts";
 
 const at = (book: Book, k: number, sum: number, id = `e-${k}`): Book => joined(book, [{ id, at: k, sum, says: "x" }]), begins = opened(null);
 test("he starts with 200 dollars, also when what was saved cannot be read", () => {
@@ -46,4 +46,14 @@ test("a lost round or point pays nothing, and a paintball round is not a zombie 
   for (const [what, kind] of [["over", "zombies lost"], ["point", "tennis lost"], ["cured", "adult"], ["fined", ""], ["took", "bus"]] as const) assert.equal(paid({ what, kind, much: 1 }), null, kind);
   assert.notEqual(paid({ what: "over", kind: "zombies won", much: 1 })?.says, paid({ what: "over", kind: "paintball won", much: 1 })?.says);
   for (const { id, when } of feats) if (when.event === "over") assert.ok("kinds" in when && !when.kinds?.includes("paintball won"), id);
+});
+test("a sum shown in one time and in the other is the same money", () => {
+  const worth = (s: string): number => (s.endsWith("¢") ? Number(s.slice(0, -1)) / 100 : Number(s.replace(/[$,]/g, "")));
+  for (let sum = 1; sum < 260000; sum += 1 + Math.floor(sum / 40)) {
+    const old = worth(money(sum, true)), step = old < 1 ? 0.01 : old < 10 ? 0.05 : 1;
+    assert.equal(worth(money(sum)), sum);
+    assert.ok(Math.abs(old - sum / table.old) <= step / 2 + 1e-9, `${sum}: ${money(sum)} and ${money(sum, true)}`);
+  }
+  assert.deepEqual([0, 10, 29.9, 200, 299.9, 500, 12000].map((n) => money(n, true)), ["$0", "33¢", "$1", "$6.65", "$10", "$17", "$400"]);
+  assert.equal(money(-600, true), "−$20");
 });
