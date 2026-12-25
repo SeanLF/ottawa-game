@@ -505,7 +505,7 @@ beat.start(renderer, (now) => {
   log.part("pointer");
   if (now > awake) { awake = now + 60; survey(); }
   if (doors.open() && out) safe("forest", () => { forest(camera, joined(shown().map((t) => (t.older ?? t).grove), gardens.now?.groves()), cast); }, undefined);
-  const eye = walker.indoors() ? null : camera;
+  const eye = walker.indoors() || lab.whole ? null : camera; // a check asks for the whole city, also what lies behind him
   doors.look(eye, cast);
   props.look(eye, cast);
   if (out) safe("beyond", () => { beyond.now?.step(curtain.phase === "open" ? dt : AT_ONCE, shown(), walker.trip(), doors.ready, doors.open()); }, undefined);

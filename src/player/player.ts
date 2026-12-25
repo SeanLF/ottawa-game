@@ -30,7 +30,7 @@ import { raised } from "../raised";
 import { tall } from "../neon/solid";
 import { inner, lidAt } from "../through";
 import { down, held, roofAt } from "../under";
-import { railsOf } from "./rails.ts";
+import { endsOf, railsOf } from "./rails.ts";
 import { dash, type Rush, wake } from "./dash";
 import { type Buoy, warmed, windAt } from "../fly/buoy.ts";
 import { CRASH, type Fly, flown, flyers, glides, hurts, paceAt } from "../fly/flight.ts";
@@ -604,7 +604,7 @@ export const player = ({ blocks, land, camera, mall, rides, yields, decks, peopl
     floating(dt, up);
   };
   const gathered = (dt: number, room: Inside | null): void => {
-    const walled = [...held(), ...inner(), ...raised()]; const now = (decks.length + walled.length) * (past() ? -1 : 1); if (counted !== now) { counted = now; sides.edges = Float32Array.from([...railsOf(past() ? decks.filter((d) => !younger(d)) : decks), ...walled]); }
+    const walled = [...held(), ...inner(), ...raised()]; const now = (decks.length + walled.length) * (past() ? -1 : 1); if (counted !== now) { counted = now; const there = past() ? decks.filter((d) => !younger(d)) : decks; sides.edges = Float32Array.from([...railsOf(there), ...endsOf(there), ...walled]); }
     walls = room ? [room] : [...(down(me.x, me.y, (eye ?? 0) + me.lift) ? [] : around(blocks, CELL, me.x, me.y)), sides, tall.now?.near(me.x, me.y), mall()?.outer];
     stems = room || me.lift > 3.5 ? [] : posts(me.x, me.y, BRANCHES + Math.hypot(m.vx, m.vy) * dt);
     boxes = room || me.lift > 1.6 ? [] : [...rides(), ...jets.solid()];

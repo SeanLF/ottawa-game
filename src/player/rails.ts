@@ -1,14 +1,20 @@
+import { abutments } from "../abutment.ts";
 import type { Deck } from "../decks";
 
 type Part = Pick<Deck, "rings" | "truss" | "roads">;
 type Spot = readonly [x: number, y: number, z: number, ...rest: number[]];
-const SEEN = 1.6, TALL = 2.4, THIN = 0.24, LEVEL = 1.8;
+const UNDER = 1.15, SEEN = 1.6, TALL = 2.4, THIN = 0.24, LEVEL = 1.8;
 const crosses = (a: Spot, b: Spot, c: Spot, d: Spot): boolean => {
   const dx = b[0] - a[0], dy = b[1] - a[1], ex = d[0] - c[0], ey = d[1] - c[1], k = dx * ey - dy * ex;
   if (Math.abs(k) < 1e-9) return false;
   const t = ((c[0] - a[0]) * ey - (c[1] - a[1]) * ex) / k, u = ((c[0] - a[0]) * dy - (c[1] - a[1]) * dx) / k;
   return t >= -0.02 && t <= 1.02 && u >= 0 && u <= 1 && Math.abs(a[2] + (b[2] - a[2]) * t - c[2] - (d[2] - c[2]) * u) < LEVEL;
 };
+/** The walls under the ends of a bridge, from the ground up to the road: they stop whoever walks below it, and nobody on it. */
+export const endsOf = (decks: readonly Pick<Deck, "rings">[]): number[] => decks.flatMap(({ rings }) => rings.flatMap(abutments)).flatMap(({ front, piers }) => (front ? [front, ...piers] : piers)).flatMap(([a, b]) => {
+  const low = Math.min(a[3], b[3]), high = Math.min(a[2], b[2]) - UNDER - low;
+  return high > SEEN ? [a[0], a[1], b[0], b[1], 0.01, high, low, -1] : [];
+});
 export const railsOf = (decks: readonly Part[]): Float32Array => {
   const list: number[] = [], roads = decks.flatMap((d) => d.roads.flatMap(({ line }) => line.slice(1).map((b, k): [Spot, Spot] => [line[k], b])));
   const wide = 40, near = new Map<string, [Spot, Spot][]>(), key = (x: number, y: number) => `${Math.floor(x / wide)},${Math.floor(y / wide)}`;
