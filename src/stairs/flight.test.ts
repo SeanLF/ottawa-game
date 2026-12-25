@@ -1,0 +1,49 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { flight, standing, type Stair, treadAt } from "./flight.ts";
+
+const plain: Stair = { id: 1, wide: 2, sort: 0, n: 10, at: [0, 0, 10, 9.8, 5, 0, 11.6, 9.8] }, landing: Stair = { id: 2, wide: 2, sort: 0, n: 10, at: [0, 0, 10, 10, 3, 0, 10.8, 10, 8, 0, 10.8, 10, 11, 0, 11.6, 10] };
+
+test("a stair has the steps the map counts, all of one height, and ends level with the top", () => {
+  const f = flight(plain);
+  assert.equal(f.risers.length, 10);
+  assert.ok(Math.abs(treadAt(f, f.long) - 11.6) < 1e-6);
+  assert.ok(f.risers.every((s, k) => !k || s > f.risers[k - 1]));
+});
+test("a stair drawn from the top down is the same stair", () => {
+  const turned = flight({ ...plain, at: [5, 0, 11.6, 9.8, 0, 0, 10, 9.8] });
+  assert.deepEqual(turned.risers, flight(plain).risers);
+});
+test("a tread is never lower than the ground line, so no grass comes through", () => {
+  for (const f of [flight(plain), flight(landing)]) for (const c of f.cuts) assert.ok(treadAt(f, c.s) >= c.line - 1e-3);
+});
+test("where the ground is flat halfway up, the stair has a landing", () => {
+  const f = flight(landing), gaps = f.risers.slice(1).map((s, k) => s - f.risers[k]);
+  assert.ok(Math.max(...gaps) > 4.9);
+  assert.equal(treadAt(f, 4), treadAt(f, 7));
+});
+test("people stand on a tread, and nobody stands on air beside, before or behind the stair", () => {
+  const f = flight(plain);
+  assert.ok(Math.abs(standing(f, 0.1, 0)! - 10.16) < 1e-6);
+  assert.deepEqual([standing(f, 2, 1.4), standing(f, -0.2, 0), standing(f, 5.2, 0)], [null, null, null]);
+});
+test("walking up is a climb without a jump of more than a step", () => {
+  const f = flight(plain);
+  for (let x = 0.02; x < 4.98; x += 0.02) assert.ok(Math.abs(standing(f, x + 0.02, 0)! - standing(f, x, 0)!) < f.rise / 2);
+});
+test("a stair that bends keeps its width through the bend", () => {
+  const f = flight({ ...plain, at: [0, 0, 10, 9, 3, 0, 10.8, 9, 3, 3, 11.6, 9] }), corner = f.cuts.find((c) => c.x === 3 && c.y === 0)!;
+  assert.ok(Math.abs(Math.hypot(corner.nx, corner.ny) - Math.SQRT2) < 1e-6);
+});
+test("no step stands in a sharp corner: there the stair has a landing, and it still ends at the top", () => {
+  const f = flight({ ...plain, wide: 2, at: [0, 0, 10, 9, 5, 0, 11.5, 9, 5, 5, 13, 9] }), reach = 1 + 0.32;
+  assert.ok(f.risers.every((s) => s <= 5 - reach + 1e-6 || s >= 5 + reach - 1e-6));
+  assert.equal(f.risers.length, 10);
+  assert.ok(Math.abs(treadAt(f, f.long) - 13) < 1e-6);
+  for (const c of f.cuts.slice(1)) assert.ok(treadAt(f, c.s) >= c.line - 1e-3);
+});
+test("two corners close together share the room between them", () => {
+  const f = flight({ ...plain, at: [0, 0, 10, 9, 5, 0, 11, 9, 5, 1.5, 11.3, 9, 0, 1.5, 12.3, 9] });
+  assert.ok(f.risers.every((s, k) => !k || s >= f.risers[k - 1]));
+  assert.ok(f.risers.every((s) => s < 5 - 0.7 || s > 6.5 + 0.7));
+});
