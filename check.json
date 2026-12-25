@@ -27,6 +27,7 @@
   "bridge.wall": { "limit": 0, "says": "bridge ends with a side wall standing across the road" },
   "bridge.span": { "limit": 0, "says": "bridges with a point over 4 m up and no pier or bank within 30 m (95 m in a truss)" },
   "bridge.pierced": { "limit": 0, "says": "trees, lamps and other things under a bridge that stick through it" },
+  "through.wall": { "limit": 0, "says": "streets and paths that run into the wall of a house they should pass through; those that stay shut have a reason in through.json" },
   "road.step": { "limit": 0, "says": "metres of road steeper than 0.15 m per metre" },
   "road.bump": { "limit": 0, "says": "roads with a bump of over 0.3 m" },
   "cross.walk": { "limit": 0, "says": "walks over or under a bridge with a step over 0.2 m or a fall" },

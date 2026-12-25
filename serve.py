@@ -2,7 +2,7 @@ import functools,hashlib,json,os,queue,re,sys,threading,time,traceback
 from concurrent.futures import ProcessPoolExecutor
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 import tile,land,bridges,names,faces
-import walks,drives,inside,weather,buses,stairs,under
+import walks,drives,inside,weather,buses,stairs,under,through
 PAGE=land.HERE/"page"; RIDES=land.HERE/"rides"; ears=set(); lock=threading.Lock(); jobs={}
 def tell(kind,data):
     for q in list(ears): q.put(f"event: {kind}\ndata: {json.dumps(data)}\n\n".encode())
@@ -32,7 +32,7 @@ def kinds():
     return json.dumps(out,separators=(",",":")).encode()
 def footpaths(): return walks.walks()[0]
 def decks(): return json.dumps(bridges.served(),separators=(",",":")).encode()
-SLOW={"/walks":footpaths,"/bridges":decks,"/stairs":stairs.served,"/under":under.served,"/kinds":kinds,"/drives":drives.drives,"/indoor":inside.inside,"/names":names.names}
+SLOW={"/walks":footpaths,"/bridges":decks,"/stairs":stairs.served,"/under":under.served,"/through":through.served,"/kinds":kinds,"/drives":drives.drives,"/indoor":inside.inside,"/names":names.names}
 def same():
     h=hashlib.sha1()
     for f in sorted(land.HERE.glob("*.py"))+sorted(land.HERE.glob("*.json")): h.update(f.name.encode()+f.read_bytes())

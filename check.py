@@ -87,6 +87,9 @@ def pond(c):
     cut=(c.wet>130).astype(np.uint8); edge=(cv2.dilate(cut,np.ones((3,3),np.uint8))>0)&(cut==0); v,u=np.nonzero(edge); p=np.c_[u,v]/2+c.origin+.25; p=p[(c.pick(c.covered,p,1)==0)&(c.pick(c.solid,p,1)==0)&(c.pick(c.has,p,1)>0)]
     if len(c.quay) and len(p): p=p[cKDTree(c.quay).query(p,distance_upper_bound=4.)[0]>4]
     far,at=distance_transform_edt(~known,return_indices=True); q=tuple(np.clip(np.round((p-c.origin)/2).astype(int),0,np.array(known.shape[::-1])-1).T[::-1]); rise=c.land(p)-c.level[at[0][q],at[1][q]]; bad=(far[q]<4)&(rise>.05); out["water.gap"]=rows(p[bad],rise[bad]); c.counts["water.gap"]=len(p); return out
+def passes(c):
+    import through
+    W,hits,why,_=through.crossed(); c.counts["through.wall"]=len(hits); return {"through.wall":through.struck(lambda p: np.where(c.pick(c.has,p,1)>0,c.land(p),np.nan))}
 def stand(c):
     out={}; marks={int(o) for m in json.loads((HERE/"page/models/index.json").read_text()) for o in m["own"]}; w=c.walls; l=np.hypot(w[:,2]-w[:,0],w[:,3]-w[:,1]); mid=(w[:,:2]+w[:,2:4])/2; front=mid+np.c_[w[:,3]-w[:,1],w[:,0]-w[:,2]]/np.maximum(l,1e-6)[:,None]*1.6; g=c.land(front); mine=~np.isin(w[:,10].astype(np.int64),list(marks))&(l>2)&(c.pick(c.solid,front,1)==0)&(c.pick(c.has,front,1)>0)
     t=np.linspace(0,1,9)[:,None]; line=(w[:,None,:2]*(1-t)+w[:,None,2:4]*t).reshape(-1,2); under=w[:,6]+w[:,12]-c.land(line).reshape(-1,9).min(1); bad=(l>1)&(under>.02)&(c.pick(c.has,mid,1)>0)&~np.isin(w[:,10].astype(np.int64),list(marks)); out["stand.open"]=rows(mid[bad],under[bad],[f"house {int(o)}" for o in w[bad,10]])
@@ -240,7 +243,7 @@ def part(name): t=time.time(); CITY.counts={}; out=globals()[name](CITY); return
 def look(home=HERE,hands=2,only=None):
     city=City(home,only); city.counts={}; city.covered; found={}
     with tempfile.TemporaryDirectory(dir=HERE/"cache",prefix="tmp_check_") as room,ProcessPoolExecutor(hands,initializer=take,initargs=(lend(city,room),)) as p:
-        for name,took,out,counts in p.map(part,("cross","ground","spans","streets","stand","place","pond")): found.update(out); city.counts.update(counts); print(name,took,"s",file=sys.stderr)
+        for name,took,out,counts in p.map(part,("cross","ground","spans","streets","stand","place","pond","passes")): found.update(out); city.counts.update(counts); print(name,took,"s",file=sys.stderr)
     return city,found
 if __name__=="__main__":
     t=time.time(); given=lambda k: pathlib.Path(sys.argv[sys.argv.index(k)+1]) if k in sys.argv else None; home=given("--city") or HERE; c,found=look(home,only=given("--only")); limits=json.loads((HERE/"check.json").read_text()); fail=0
