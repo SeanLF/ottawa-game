@@ -444,7 +444,7 @@ beat.start(renderer, (now) => {
   const clear = doors.step(raw, city.busy.keys(), grown, homes.state, rest);
   log.part("gate");
   if (clear) log.draw(() => { doors.watch(() => { paint(now, longer); }); });
-  streaks(rush?.much ?? 0, 0.5 + Math.max(-0.35, Math.min(0.35, -Math.tan(rush?.aside ?? 0) * 0.5 / (camera.aspect * Math.tan(camera.fov * Math.PI / 360)))));
+  streaks(rush?.much ?? walker.gusts(), 0.5 + Math.max(-0.35, Math.min(0.35, -Math.tan(rush?.aside ?? 0) * 0.5 / (camera.aspect * Math.tan(camera.fov * Math.PI / 360)))));
   cutting.drawn(now);
   tell.drawn();
   if (!still && now > shoot && curtain.phase === "open" && walker.speed() < 0.2 && !walker.trip()) { shoot = now + KEPT; cover.remember(shot()); }
