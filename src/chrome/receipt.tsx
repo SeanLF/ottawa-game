@@ -8,7 +8,7 @@ export const Receipt = ({ rows, mailed = false, className }: { rows: Rows["rows"
   const old = past(), lines = rows.filter((r) => !r.aside);
   return (
     <div className={cn("w-88 max-w-full bg-[#fbfaf6] px-5 pt-5 pb-7 text-left text-[0.8125rem] leading-tight text-[#26241f] transition-[clip-path,translate] duration-900 ease-out [clip-path:inset(0_0_0_0)] starting:-translate-y-3 starting:[clip-path:inset(0_0_100%_0)] motion-reduce:transition-none", old ? "font-serif text-[0.9375rem]" : "font-mono", className)} style={{ mask: EDGE }}>
-      <div className="grid gap-0.5 text-center"><b className="text-[1.0625rem]">City of Ottawa · Ville d’Ottawa</b><span>{mailed ? "Sent by mail · Envoyé par la poste" : "Receipt · Reçu"}</span></div>
+      <div className="grid gap-0.5 text-center"><b className="text-[0.9375rem] whitespace-nowrap">City of Ottawa · Ville d’Ottawa</b><span>{mailed ? "Sent by mail · Envoyé par la poste" : "Receipt · Reçu"}</span></div>
       <dl className="mt-3 grid gap-2 border-t border-dashed border-[#26241f66] pt-3">
         {lines.map(({ says, dit, value }, k) => (
           <div key={says} className={cn("flex justify-between gap-4", k === lines.length - 1 && "mt-0.5 border-t border-dashed border-[#26241f66] pt-3 text-[1.0625rem] font-bold")}>
