@@ -1,3 +1,4 @@
+import type { BladeId } from "../../melee/blades.ts";
 import { recorded } from "../../sound/recorded.ts";
 import { sounds, type Way } from "../sounds.ts";
 import { bank, type echoes } from "./bank.ts";
@@ -5,7 +6,9 @@ import type { Spoken } from "./clips.ts";
 import type { Part } from "./gun.ts";
 import type { Stuff } from "./strikes.ts";
 
-const MEN = 0.4;
+/** How fast the air of a swing goes: a sword cuts high, an axe and a pole push slowly. */
+const MEN = 0.4, PEAKS = 0.1, AIR: Record<BladeId, number> = { bat: 0.86, sword: 1.22, axe: 0.95, pike: 0.84 };
+const steel = (blade: BladeId): boolean => blade === "sword";
 export const noise = () => {
   const own = sounds(), { play, into, dull, rush, tone, voice, stop } = own, kept = bank(into), real = recorded(own);
   real.wants("shell stone", "cry woman", "cry man", "scream woman", "scream man");
@@ -41,7 +44,7 @@ export const noise = () => {
     tink: () => real.say("shell stone", undefined, { after: 0.4, made: (c) => { for (const [after, loud, hz] of [[0.42, 0.05, 5200], [0.56, 0.035, 5700], [0.66, 0.02, 6100]]) { tone(c, loud, 0.07, hz + Math.random() * 500, hz * 0.96, "sine", undefined, after); tone(c, loud * 0.5, 0.04, hz * 1.52, hz * 1.5, "sine", undefined, after); } } }),
     /** What he hears when a shot lands, by what it hit. */
     lands: (stuff: Stuff, way: Way) => play((c) => {
-      if (stuff === "metal") { tone(c, 0.4, 0.22, 2300 + Math.random() * 900, 1500, "triangle", way, 0.02); tone(c, 0.22, 0.34, 3900 + Math.random() * 800, 3300, "sine", way, 0.02); rush(c, 0.5, 0.05, 6000, 2400, way, 0.01, "bandpass"); }
+      if (stuff === "metal") real.say("shot metal", way, { after: 0.02, made: (c) => { tone(c, 0.4, 0.22, 2300 + Math.random() * 900, 1500, "triangle", way, 0.02); tone(c, 0.22, 0.34, 3900 + Math.random() * 800, 3300, "sine", way, 0.02); rush(c, 0.5, 0.05, 6000, 2400, way, 0.01, "bandpass"); } });
       else if (stuff === "snow") rush(c, 0.5, 0.12, 1700, 420, way, 0.02);
       else { rush(c, 0.7, 0.06, 5200, 1500, way, 0.02, "bandpass"); rush(c, 0.3, 0.3, 2600, 700, way, 0.06, "bandpass"); if (Math.random() < 0.3) tone(c, 0.12, 0.4, 2600, 900, "sine", way, 0.03); }
     }),
@@ -51,15 +54,19 @@ export const noise = () => {
       if (part === "head") { rush(c, 1, 0.035, 7600, 2600, near, 0, "bandpass"); tone(c, 0.55, 0.07, 1250, 520, "triangle", near); tone(c, 0.3, 0.16, 2350, 2200, "sine", near, 0.012); }
       else { tone(c, 1, 0.12, 190, 62, "sine", near); rush(c, 0.8, 0.07, 1500, 380, near); }
     }),
-    /** The air round something that is swung. */
-    swish: (is: "wood" | "steel") => play((c) => { if (is === "wood") { rush(c, 0.42, 0.24, 260, 900, undefined, 0, "bandpass"); rush(c, 0.18, 0.12, 900, 380, undefined, 0.16, "bandpass"); } else { rush(c, 0.4, 0.17, 1300, 4200, undefined, 0, "bandpass"); tone(c, 0.05, 0.3, 3100, 2900, "sine", undefined, 0.05); } }),
+    /** The air round something that is swung, loudest `after` seconds from now, when it meets. */
+    swish: (blade: BladeId, after: number) => real.say(`swing ${blade}`, undefined, { after: Math.max(0, after - PEAKS), rate: AIR[blade], made: (c) => { if (!steel(blade)) { rush(c, 0.42, 0.24, 260, 900, undefined, 0, "bandpass"); rush(c, 0.18, 0.12, 900, 380, undefined, 0.16, "bandpass"); } else { rush(c, 0.4, 0.17, 1300, 4200, undefined, 0, "bandpass"); tone(c, 0.05, 0.3, 3100, 2900, "sine", undefined, 0.05); } } }),
     /** A bat on a body is a hollow knock, a blade a short wet one; on a wall the wood cracks and the steel rings. */
-    strikes: (is: "wood" | "steel", on: "body" | "wall", way: Way) => play((c) => {
+    strikes: (blade: BladeId, on: "body" | "wall", way: Way) => real.say(`${blade} ${on}`, way, { made: (c) => {
       const near = { ...way, reach: 40 };
-      if (is === "wood") { tone(c, 1, 0.11, 240, 74, "sine", near); tone(c, on === "wall" ? 0.7 : 0.4, 0.06, 760, 470, "triangle", near); rush(c, 0.7, 0.05, 2400, 700, near); }
+      if (!steel(blade)) { tone(c, 1, 0.11, 240, 74, "sine", near); tone(c, on === "wall" ? 0.7 : 0.4, 0.06, 760, 470, "triangle", near); rush(c, 0.7, 0.05, 2400, 700, near); }
       else if (on === "body") { rush(c, 0.8, 0.09, 3600, 700, near, 0, "bandpass"); tone(c, 0.6, 0.1, 170, 66, "sine", near); }
       else { for (const [hz, loud] of [[2350, 0.3], [3720, 0.2], [5480, 0.12]]) tone(c, loud, 0.7, hz, hz * 0.99, "sine", near); rush(c, 0.4, 0.04, 6000, 2500, near, 0, "bandpass"); }
-    }),
+    } }),
+    /** Asks for the recordings of a blade before the first swing. */
+    draws: (blade: BladeId) => real.wants(`swing ${blade}`, `${blade} body`, `${blade} wall`, "blow metal"),
+    /** Whatever he swings meets the side of a car. */
+    clanks: (way: Way) => real.say("blow metal", way),
     groan: (way: Way) => play((c) => groan(c, 0.32, way, 82)),
     bark: (way: Way) => play((c) => { for (const after of [0, 0.24 + Math.random() * 0.1]) { tone(c, 0.3, 0.13, 210 + Math.random() * 40, 92, "sawtooth", way, after); rush(c, 0.3, 0.14, 1500, 420, way, after, "bandpass"); } }),
     bitten: () => play((c) => { tone(c, 0.7, 0.3, 95, 42, "sine"); rush(c, 0.35, 0.18, 700, 200); }),
