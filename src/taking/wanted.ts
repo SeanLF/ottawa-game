@@ -37,7 +37,7 @@ export const wanted = (site: Site, sound: ReturnType<typeof whistle>, caught: ()
     site.turn(to.face);
   };
   let shield = 1;
-  const hit = (blow: number): void => { if (end?.kind === "caught" || blow <= 0) return; life = struck(life, blow * shield, uni.uT.value); hurts += 1; sound.hurt(); rumble("bite", 0.7, 0.5, 170); };
+  const hit = (blow: number): void => { if (end?.kind === "caught" || blow * shield < 3) return; life = struck(life, blow * shield, uni.uT.value); hurts += 1; sound.hurt(); rumble("bite", 0.7, 0.5, 170); };
   onHappen(({ what, kind, much }) => { if (what === "hurt" && (kind === "landing" || kind === "crash")) hit(harm(kind, much)); });
   return {
     leaves: (): number => law.leaves,
@@ -71,7 +71,7 @@ export const wanted = (site: Site, sound: ReturnType<typeof whistle>, caught: ()
       const { seen, held, arrows, hits } = chase?.step(dt, end?.kind === "caught" && end.hurt ? 0 : law.leaves, here, speed) ?? { seen: false, held: null, arrows: [], hits: [] };
       life = healed(life, t, dt);
       shield = inside ? health.shield : 1;
-      for (const part of hits) hit(health.him[part]);
+      for (const part of hits) { hit(health.him[part]); if (riding) happen("hurt", "shot"); }
       if (!law.leaves && !end && life.left >= health.full) { known = hurts = 0; board = null; return; }
       const hidden = !seen && !robbed.some((p) => off(p) < rules.far);
       law = pass(law, !hidden, t, rules);

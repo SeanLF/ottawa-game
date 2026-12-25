@@ -1,3 +1,4 @@
+import * as THREE from "three";
 import { hush, note, show } from "../chrome/view";
 import { input } from "../controls";
 import { me, uni } from "../core";
@@ -5,14 +6,16 @@ import type { Folk, Order, Person } from "../folk";
 import type { Stage } from "../games";
 import type { Board } from "../games/board";
 import { register } from "../games/register.ts";
-import { happen } from "../happens.ts";
+import { happen, onHappen } from "../happens.ts";
 import { rowOf } from "../people/clothes";
 import { rows, type Vehicle } from "../player/move.ts";
-import { type Mount, taken } from "../player/taken.ts";
+import { type Mount, taken, worn } from "../player/taken.ts";
+import { plume } from "../plume";
 import type { Parked, Ride } from "../traffic";
 import { world } from "../world";
 import { armed } from "./armed.ts";
 import { rules } from "./law.ts";
+import { type Body, type Build, leapt, ram, under, wears, WRECK } from "./ram.ts";
 import { changes, KINDS, waiting } from "./stands.ts";
 import { beside, headway, landing, meant, rides, type Spot, upset } from "./taking.ts";
 import { wanted } from "./wanted.ts";
@@ -27,7 +30,10 @@ const ROOMS = new Set(["armed", "wheel", "thumb", ...Object.keys(register)]);
 export const taking = (site: Site) => {
   const robbed = new Map<Person, number>(), locked = new Map<string, Parked>(), gone = new Set<string>(), left: Parked[] = [], sound = whistle();
   let stocked = -99, near: Prize | null = null, said = 0, last = site.pose(), ruled: Folk | null = null, gun: ReturnType<typeof armed> | null = null, told = "null", pressed = 0;
+  const suffered = new WeakMap<Parked, number>(), wrecks = new Map<Parked, number>(), place = new THREE.Matrix4(), turned = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), whole = new THREE.Vector3(1, 1, 1), spot3 = new THREE.Vector3();
+  let smoke: ReturnType<typeof plume> | null = null, rode = site.pose().ride;
   const law = wanted(site, sound, () => { const own = taken.now; gun?.calm(); if (!own) return ""; leave(); world.set({ ride: "walk" }); return rides.takes[own.model].says; }, (p) => gun?.fallen(p) ?? false);
+  const roams = (): boolean => world.get().game === "none";
   const minded = (): boolean => { const { mounties, game } = world.get(); return mounties && game === "none"; };
   const did = (...deed: Parameters<typeof law.did>): void => { if (minded()) law.did(...deed); };
   const heard = (p: Spot) => { const dx = p.x - me.x, dy = p.y - me.y; return { left: Math.sin(Math.atan2(dy, dx) - me.look), far: Math.hypot(dx, dy) }; };
@@ -40,7 +46,7 @@ export const taking = (site: Site) => {
   const side = (at: Spot, dx: number, dy: number, body: { front: number; rear: number; wide: number } | null): Spot => (body ? beside(at, dx, dy, body, me) : { x: at.x, y: at.y });
   const offers = (): Prize[] => {
     const street = site.street(), open = (model: string): boolean => model in rides.takes;
-    return [...(street ? [...street.rides.filter((r) => open(r.model) && (r.rider ? !r.rider.child && !rowOf(street.who(r)).spared : r.yard !== null)).map((ride) => ({ ...side(ride, ride.dx, ride.dy, ride.rider ? null : ride), ride })), ...street.parked.filter((s) => open(s.model)).map((stands) => ({ ...side(stands, Math.cos(stands.face), Math.sin(stands.face), motorOf(stands.model)), stands }))] : []), ...(site.crowd()?.herd ?? []).map((loose) => ({ x: loose.x, y: loose.y, loose }))];
+    return [...(street ? [...street.rides.filter((r) => open(r.model) && (r.rider ? !r.rider.child && !rowOf(street.who(r)).spared : r.yard !== null)).map((ride) => ({ ...side(ride, ride.dx, ride.dy, ride.rider ? null : ride), ride })), ...street.parked.filter((s) => open(s.model) && !wrecks.has(s)).map((stands) => ({ ...side(stands, Math.cos(stands.face), Math.sin(stands.face), motorOf(stands.model)), stands }))] : []), ...(site.crowd()?.herd ?? []).map((loose) => ({ x: loose.x, y: loose.y, loose }))];
   };
   const far = (p: Spot): boolean => Math.hypot(p.x - me.x, p.y - me.y) > GONE;
   /** Bikes stand at the bike stands around him; the ones he took do not come back, and what he left behind long ago is cleared away. */
@@ -64,14 +70,15 @@ export const taking = (site: Site) => {
     if (own.ride === "horse") { if (horse !== null) crowd?.herd.push({ kind: horse, ...side, z, face }); return; }
     const motor = motorOf(own.model), one = street?.park({ model: own.model, paint: own.paint, ...(motor ? { x, y } : side), z, face });
     if (motor) { const out = landing({ x, y, face }, { x: x - Math.sin(face), y: y + Math.cos(face) }, motor.wide / 2 + BESIDE, site.free); me.x = out.x; me.y = out.y; }
-    if (one) left.push(one);
+    if (one) { left.push(one); if (worn.now >= WRECK) wrecks.set(one, uni.uT.value); else suffered.set(one, worn.now); }
+    worn.now = 0;
   };
   const driver = (crowd: Folk): string => { const all = crowd.people.filter((p) => !crowd.child(p) && !crowd.spared(p) && !law.is(p)); return all.length ? crowd.nameOf(all[Math.floor(Math.random() * all.length)]).replace(/-.*$/, "") : "Male_Adult_01"; };
   const take = (): boolean => {
     const street = site.street(), crowd = site.crowd(), prize = near;
     if (!prize || !street || !crowd) return false;
     const mount = mountOf(prize), from = { x: me.x, y: me.y }, own = me.dream > 0 || !!prize.loose || (!!prize.stands && left.includes(prize.stands));
-    let at: { x: number; y: number; z: number; face: number };
+    let at: { x: number; y: number; z: number; face: number }, had = 0;
     if (prize.ride) {
       const got = street.take(prize.ride);
       if (!got) return false;
@@ -85,6 +92,7 @@ export const taking = (site: Site) => {
       if (k >= 0) left.splice(k, 1);
       if (key) { locked.delete(key); gone.add(key); if (me.dream <= 0) did("ride", false, rides.takes[prize.stands.model].says); }
       street.unpark(prize.stands);
+      had = suffered.get(prize.stands) ?? 0;
     } else if (prize.rider) {
       const { x, y, z, face } = prize.rider;
       at = { x, y, z, face };
@@ -98,6 +106,8 @@ export const taking = (site: Site) => {
     near = null;
     hush();
     taken.now = mount;
+    worn.now = had;
+    rode = mount.ride;
     me.x = at.x;
     me.y = at.y;
     const face = headway(at, site.free);
@@ -107,6 +117,60 @@ export const taking = (site: Site) => {
     return true;
   };
   input.on("take", take);
+  const build = (ride: Vehicle): Build => (ride === "truck" || ride === "bus" ? "heavy" : rows[ride].engine ? "motor" : "light");
+  const bodyOf = (ride: Vehicle): Body => { const own = taken.now && motorOf(taken.now.model), { long, wide } = rows[ride]; return own || { front: long + 0.2, rear: -0.6, wide: Math.min(wide * 2, 0.9) }; };
+  /** It has had enough: he stands beside it, and it stays where it is. */
+  const breaks = (ride: Vehicle): void => {
+    const own = taken.now, says = own ? rides.takes[own.model].says : rows[ride].label.toLowerCase();
+    if (own) leave(); else worn.now = 0;
+    world.set({ ride: "walk" });
+    note({ symbol: "", says: own ? `The ${says} is a wreck` : `The ${says} is broken. There is a new one on the wheel` }, SHOW * 2);
+  };
+  const suffers = (much: number): void => { const { ride } = site.pose(); if (ride && much > 0) { worn.now = Math.min(WRECK, worn.now + much); if (worn.now >= WRECK) breaks(ride as Vehicle); } };
+  onHappen(({ what, kind, much }) => {
+    const { ride } = last, street = site.street();
+    if (what !== "hurt" || !ride) return;
+    if (kind === "shot") { suffers(ram.bullet); return; }
+    if (kind === "crash" && rows[ride as Vehicle].engine && street) {
+      const body = bodyOf(ride as Vehicle), c = Math.cos(last.face) * last.speed * ram.shove, s = Math.sin(last.face) * last.speed * ram.shove, met = street.rides.find((r) => !r.rider && under({ ...me, face: last.face }, { ...body, front: body.front + r.front }, 0, r, r.wide / 2 + 0.6));
+      if (met) { street.shove(met, c, s, ram.stands); did("crash", true); }
+    }
+    sound.crash(Math.min(1, much / 16));
+    suffers(wears(build(ride as Vehicle), much));
+  });
+  /** Whoever is in the way: grown people go down, children jump clear, and nobody falls who is spared. */
+  const rams = (crowd: Folk, ride: Vehicle, speed: number, dt: number): void => {
+    const { face } = last, at = { x: me.x, y: me.y, face }, body = bodyOf(ride), motor = rows[ride].engine !== undefined, street = site.street(), riders = law.riders();
+    if (speed < ram.swift || !gun?.taught()) return;
+    for (const p of crowd.people) {
+      if (gun.fallen(p) || Math.abs(p.x - me.x) + Math.abs(p.y - me.y) > 12 || !under(at, body, speed * dt * 2, p)) continue;
+      const safe = crowd.child(p) || crowd.spared(p) || crowd.parts.get(p)?.shown === "pram" || riders.includes(p);
+      if (safe) { const to = leapt(at, body, p); if (site.free(to.x, to.y)) Object.assign(p, to); continue; }
+      gun.knock(p);
+      sound.thud();
+      did("ran", true);
+      suffers(ram.body);
+    }
+    if (!motor || !street) return;
+    for (const r of [...street.rides]) {
+      if (!r.rider || r.rider.child || rowOf(street.who(r)).spared || Math.abs(r.x - me.x) + Math.abs(r.y - me.y) > 12 || !under(at, body, speed * dt * 2, r, 0.8)) continue;
+      const got = street.take(r), to = got && leapt(at, body, got), who = got && to && crowd.alight(got.rider, { ...to, z: got.z, face: got.face });
+      if (got && to) { const lies = street.park({ model: got.model, paint: got.paint, x: to.x + Math.cos(face), y: to.y + Math.sin(face), z: got.z, face: got.face + 0.7 }); if (lies) left.push(lies); }
+      if (who) gun.knock(who);
+      sound.thud();
+      did("ran", true);
+      suffers(ram.body);
+    }
+  };
+  /** Smoke over what has suffered much, and over the wrecks. */
+  const smokes = (): void => {
+    const all = [...wrecks].map(([one]) => ({ ...one, much: 1 })), own = taken.now;
+    if (own && rows[own.ride].engine && worn.now > ram.smokes) all.push({ ...last, model: own.model, paint: "", kind: 0, draw: 0, much: (worn.now - ram.smokes) / (WRECK - ram.smokes) });
+    if (!smoke) { if (!all.length || !site.view) return; smoke = plume(site.view.scene, 6); }
+    smoke.begin();
+    for (const { x, y, z, face, model, much } of all) { const body = motorOf(model); if (body) smoke.put(place.compose(spot3.set(x, z, -y), turned.setFromAxisAngle(up, face + Math.PI / 2), whole), { at: [0, 0.95, body.front * 0.62], to: [0, 1, 0], fume: true }, 0.35 + 0.65 * much, z, 0, 0); }
+    smoke.end();
+  };
   const of = (p: Person): Order | null => {
     const beat = (gun?.fallen(p) ? null : law.order(p)) ?? gun?.order(p) ?? null;
     if (beat || !robbed.size) return beat;
@@ -120,7 +184,7 @@ export const taking = (site: Site) => {
   const hint = (p: Prize, swaps: boolean): string => { const what = `${swaps ? "swap for" : "take"} the ${rides.takes[modelOf(p)].says}`; return holds() ? `Hold to ${what}` : what[0].toUpperCase() + what.slice(1); };
   /** One display for the leaves and the pistol; a game has its own. */
   const shows = (): void => {
-    const now = gun?.state(), up = now?.up ?? false, leaves = law.board(), board = leaves || up ? { ...(leaves ?? EMPTY), sight: !now || !up ? "off" as const : now.aim > 0.5 ? "aim" as const : "hip" as const, hits: now?.hits ?? 0 } : null, next = JSON.stringify(board);
+    const now = gun?.state(), up = now?.up ?? false, leaves = law.board(), hurt = Math.round(worn.now), board = leaves || up || hurt ? { ...(leaves ?? EMPTY), ...(hurt && { counts: [{ says: last.ride ? rows[last.ride as Vehicle].label : "", value: WRECK - hurt, tone: hurt > ram.smokes ? "#e5484d" : hurt > 25 ? "#e2a336" : "#46a758" }] }), sight: !now || !up ? "off" as const : now.aim > 0.5 ? "aim" as const : "hip" as const, hits: now?.hits ?? 0 } : null, next = JSON.stringify(board);
     if (next !== told) { told = next; show("game", board); }
   };
   return {
@@ -130,6 +194,10 @@ export const taking = (site: Site) => {
       if (crowd && ruled !== crowd) { ruled = crowd; crowd.minds({ least: 0, begin: () => {}, of, placed: () => law.placed() }); gun = armed(crowd, site.view, law, (what) => { if (what !== "bang" || !law.leaves()) did(what, true); }); }
       if (own && world.get().ride !== own.ride) leave();
       last = pose;
+      if (pose.ride !== rode) { rode = pose.ride; worn.now = 0; }
+      if (pose.ride && roams() && crowd) { gun?.teach(); rams(crowd, pose.ride as Vehicle, pose.speed, dt); }
+      for (const [one] of wrecks) if (!site.street()?.parked.includes(one)) wrecks.delete(one);
+      smokes();
       if (out) stock();
       if (minded()) law.step(dt, { here: here !== null, speed: pose.speed, riding: pose.ride !== null, inside: own !== null && rows[own.ride].found === true, robbed: [...robbed.keys()] }); else law.drop(dt);
       const { game } = world.get(), ready = out && input.layers.every((l) => ROOMS.has(l));

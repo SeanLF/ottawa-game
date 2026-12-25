@@ -20,6 +20,10 @@ export const whistle = () => {
     call: (way: Way): void => { blow(way, 0.22); blow(way, 0.6, 0.3); },
     /** Somebody else's pistol: a crack, a low push, and the street that answers. */
     shot: (way: Way): void => play((c) => { const near = { ...way, reach: 38 }; rush(c, 1, 0.07, 7600, 1500, near); tone(c, 0.8, 0.16, 170, 48, "sine", near); rush(c, 0.4, 0.5, 1700, 240, near, 0.05); }),
+    /** Metal on something hard. */
+    crash: (much: number): void => play((c) => { rush(c, 0.5 + much * 0.7, 0.22, 3200, 300); tone(c, 0.7 + much * 0.4, 0.25, 95, 38, "sine"); if (much > 0.35) for (const [k, hz] of [2350, 3170, 4120].entries()) { rush(c, 0.35 * much, 0.3, hz, hz * 0.7, undefined, 0.05 + k * 0.045); } }),
+    /** Something heavy meets somebody. */
+    thud: (): void => play((c) => { tone(c, 0.9, 0.16, 105, 42, "sine"); rush(c, 0.5, 0.09, 700, 160); }),
     /** It hits him. */
     hurt: (): void => play((c) => { tone(c, 0.9, 0.2, 120, 40, "sine"); rush(c, 0.6, 0.12, 900, 180); }),
     hooves: (way: Way, step: number): void => play((c) => { for (const [k, hz] of [[0, 620], [0.5, 540]]) { const from = hz * (0.94 + Math.random() * 0.12); tone(c, 0.64, 0.075, from, from * 0.35, "triangle", { ...way, reach: 14 }, k * step); } }),

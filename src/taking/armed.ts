@@ -18,18 +18,21 @@ const { rounds, every, reloads, holds, helps, reaches } = z.record(z.string(), z
 export const armed = (crowd: Folk, view: Site["view"], law: { is: (p: Person) => boolean; riders: () => Person[]; down: (p: Person) => void; hurt: (p: Person, part: Part) => boolean }, did: (what: "bang" | "shot" | "mountie") => void) => {
   const sounds = noise(), hit = new Map<Person, number>(), ducked = new Map<Person, number>();
   const out = (): boolean => see("hand") === "pistol", hand = (on: boolean): void => { if (on !== out()) show("hand", on ? "pistol" : "empty"); };
-  let lowers = -9, asked = false, rests = false, bang: Fright["bang"] = null, gun: Awaited<ReturnType<typeof import("../games/zombies/shooter").shooter<Target>>> | null = null;
+  let taught: boolean | null = null, lowers = -9, asked = false, rests = false, bang: Fright["bang"] = null, gun: Awaited<ReturnType<typeof import("../games/zombies/shooter").shooter<Target>>> | null = null;
   const heard = (p: Person): { left: number; far: number } => ({ left: Math.sin(Math.atan2(p.y - me.y, p.x - me.x) - me.look), far: Math.hypot(p.x - me.x, p.y - me.y) });
   const others = (): Target[] => { const high = new Set(law.riders()); return crowd.people.filter((p) => !hit.has(p) && mayHit((crowd.child(p) ? kinds?.children : kinds?.adults) ?? { shot: "spared" }, "calm", { safe: crowd.spared(p), pram: crowd.parts.get(p)?.shown === "pram" })).map((p) => ({ x: p.x, y: p.y, z: p.z + (high.has(p) ? SADDLE : 0), face: p.face, size: p.size * (crowd.child(p) ? SMALL : 1), p })); };
-  const strike = ({ p }: Target, part: Part): void => {
+  const falls = (p: Person, far: number): void => {
     const t = uni.uT.value;
-    if (law.is(p) && !law.hurt(p, part)) { sounds.cry(heard(p), crowd.nameOf(p).startsWith("Female")); did("bang"); return; }
     hit.set(p, t);
-    bang = { x: me.x, y: me.y, t, far: PANICS };
+    bang = { x: me.x, y: me.y, t, far };
     sounds.cry(heard(p), crowd.nameOf(p).startsWith("Female"));
-    crowd.people.filter((q) => !hit.has(q) && !crowd.child(q) && !law.is(q)).map(heard).filter(({ far }) => far < PANICS).sort((a, b) => a.far - b.far).slice(0, SCREAMS).forEach((way, k) => sounds.scream(way, 0.35 + k * 0.4));
+    crowd.people.filter((q) => !hit.has(q) && !crowd.child(q) && !law.is(q)).map(heard).filter((q) => q.far < far).sort((a, b) => a.far - b.far).slice(0, SCREAMS).forEach((way, k) => sounds.scream(way, 0.35 + k * 0.4));
+    if (law.is(p)) law.down(p);
+  };
+  const strike = ({ p }: Target, part: Part): void => {
     const mountie = law.is(p);
-    if (mountie) law.down(p);
+    if (mountie && !law.hurt(p, part)) { sounds.cry(heard(p), crowd.nameOf(p).startsWith("Female")); did("bang"); return; }
+    falls(p, PANICS);
     did(mountie ? "mountie" : "shot");
   };
   const load = async (): Promise<void> => {
@@ -54,6 +57,11 @@ export const armed = (crowd: Folk, view: Site["view"], law: { is: (p: Person) =>
       did("bang");
     },
     fallen: (p: Person): boolean => hit.has(p),
+    /** Something heavy ran into them. */
+    knock: (p: Person): void => { if (taught && !hit.has(p)) falls(p, STARTLES / 2); },
+    /** They must know how to fall before that. */
+    teach: (): void => { if (taught !== null) return; taught = false; crowd.learn("undead-4").then(() => { taught = true; }).catch((e: unknown) => { taught = null; console.warn("nobody can fall", String(e)); }); },
+    taught: (): boolean => taught === true,
     order: (p: Person): Order | null => {
       const now = plight(p, p, p.own * 0.3247, { hit, ducked, bang }, uni.uT.value, { struck: long("struck"), duck: long("duck") });
       return now?.act === "jog" ? { ...now, pace: FLEES } : now;

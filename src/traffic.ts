@@ -25,7 +25,7 @@ type Fleet = "cars" | "bikes" | "buses" | "ploughs";
 interface Rule { accelerate: number; brake: number; gap: number; headway: number; pace?: number; turn?: number }
 interface Crew { route: [way: number, forth: boolean][]; gang: Ride[] }
 interface Path { at: number[]; up: number[]; far: number[]; pace: number[] }
-export interface Ride { fleet: Fleet; kind: number; path: Path; s: number; v: number; way: number; forth: boolean; lane: number; paint: THREE.Color; front: number; rear: number; wide: number; tall: number; model: string; gap: number; lead: number; wait: number; x: number; y: number; z: number; dx: number; dy: number; move: Motion; rider: Rider | null; draw: number; look: number; yard: Yard | null; crew: Crew | null; gear?: Gear; leg: number; file: number; off: number; slide: number; goal: number; calm: number; peek: number; turned: number; rang: number; gates: Gate[]; seen: number; by: unknown; legs: { key: number; lane: number; end: number }[] }
+export interface Ride { fleet: Fleet; kind: number; path: Path; s: number; v: number; way: number; forth: boolean; lane: number; paint: THREE.Color; front: number; rear: number; wide: number; tall: number; model: string; gap: number; lead: number; wait: number; x: number; y: number; z: number; dx: number; dy: number; move: Motion; rider: Rider | null; draw: number; look: number; yard: Yard | null; crew: Crew | null; gear?: Gear; leg: number; file: number; off: number; slide: number; goal: number; calm: number; peek: number; turned: number; rang: number; gates: Gate[]; seen: number; by: unknown; legs: { key: number; lane: number; end: number }[]; /** Somebody drove into it: it slides aside and stands for a while. */ hit?: { until: number; x: number; y: number; vx: number; vy: number } }
 interface Post { x: number; y: number; r: number }
 const NOWHERE: readonly Post[] = [];
 export interface Taken { model: string; paint: string; x: number; y: number; z: number; face: number; rider: string }
@@ -305,12 +305,15 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
       if (r.gap < rule.gap * 0.8 && r.lead < 0.3) r.v = Math.min(r.v, r.gap * 0.5);
       r.gap -= Math.max(0, r.v - r.lead) * dt;
       r.wait = r.v < 0.25 ? r.wait + dt : 0;
+      const { hit } = r;
+      if (hit) { const stops = Math.exp(-3.2 * dt); hit.x += hit.vx * dt; hit.y += hit.vy * dt; hit.vx *= stops; hit.vy *= stops; if (clock < hit.until) { r.v = 0; r.wait = 0; } else { const eases = Math.exp(-0.9 * dt); hit.x *= eases; hit.y *= eases; if (Math.hypot(hit.x, hit.y) < 0.03) r.hit = undefined; } }
       r.s += r.v * dt;
       const a = spot(p, Math.max(0, r.s + r.rear * 0.62), 1, tail), b = spot(p, r.s + r.front * 0.62, 1, head);
       if (bike) { const looking = clock - r.turned < (r.peek > 0 ? 0.55 : 0.25); Object.assign(r, steer.swerve(r, looking ? r.off : steer.LINES[r.goal], r.v, dt)); for (const q of [a, b]) { q.x -= q.dy * r.off; q.y += q.dx * r.off; } }
       const lx = b.x - a.x, ly = b.y - a.y, l = Math.hypot(lx, ly) || 1, za = height(a.x, a.y, a.up), zb = height(b.x, b.y, b.up), t = -r.rear / (r.front - r.rear);
       if (za === null || zb === null) { gone(k); continue; }
       r.dx = lx / l; r.dy = ly / l; r.x = a.x + lx * t; r.y = a.y + ly * t; r.z = za + (zb - za) * t;
+      if (hit) { r.x += hit.x; r.y += hit.y; }
       if (r.crew) { const works = r.wait < 1.5; r.gear = geared(r.gear ?? { ...still(), lift: 0 }, { ahead: r.v * dt, turn: 0, gauge: 0, works, dt }); if (works) clear2(r, r.x, r.y, r.dx, r.dy, 0); }
       if (!r.yard) continue;
       const make = r.yard.list[r.kind], face = Math.atan2(r.dy, r.dx) + (bike ? Math.atan2(r.slide, Math.max(1.2, r.v)) : 0);
@@ -345,6 +348,8 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
   const stood = new THREE.Vector3(), upright = new THREE.Quaternion(), whole = new THREE.Vector3(1, 1, 1), axis = new THREE.Vector3(0, 1, 0);
   /** Takes a ride out of the traffic: whoever sat on it is left over. */
   const take = (r: Ride): Taken | null => { const k = rides.indexOf(r); if (k < 0 || !r.yard) return null; const { model, x, y, z, dx, dy } = r, out = { model, paint: `#${r.paint.getHexString()}`, x, y, z, face: Math.atan2(dy, dx), rider: r.rider ? riders.nameOf(r.rider) : "" }; gone(k); return out; };
+  /** Somebody drove into it, at this velocity. */
+  const shove = (r: Ride, vx: number, vy: number, stands: number): void => { r.hit = { x: r.hit?.x ?? 0, y: r.hit?.y ?? 0, vx, vy, until: clock + stands }; };
   /** Leaves a ride standing on its stand, drawn with the street. */
   const park = (at: Omit<Parked, "kind" | "draw">): Parked | null => {
     const kind = street.list.findIndex((v) => v.id === at.model), draw = kind < 0 ? undefined : street.slots.pop();
@@ -364,6 +369,6 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
   const posts = (x: number, y: number): readonly Post[] => (parked.length ? parked.filter((p) => Math.hypot(p.x - x, p.y - y) < 9).flatMap((p) => roundsOf(p.x, p.y, p.face, street.list[p.kind])) : NOWHERE);
   const who = (r: Ride): string => (r.rider ? riders.nameOf(r.rider) : "");
   const make = (model: string): Vehicle | undefined => list.find((v) => v.id === model);
-  return { step, rides, make, net, lights, may, who, take, parked, posts, park, unpark, drawn: street.cars };
+  return { step, rides, make, net, lights, may, who, take, shove, parked, posts, park, unpark, drawn: street.cars };
 };
 export type Traffic = Awaited<ReturnType<typeof traffic>>;

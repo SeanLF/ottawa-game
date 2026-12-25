@@ -30,7 +30,7 @@ export const Announced = () => {
   }, [shown]);
   if (!shown) return null;
   return (
-    <Card key={shown.id} role="status" aria-label="Achievement" className={cn("pointer-events-none! absolute bottom-3.5 left-3.5 z-10 gap-0 rounded-2xl shadow-lift ring-0 transition-[opacity,translate] duration-300 ease-sheet starting:-translate-x-6 starting:opacity-0 motion-reduce:transition-opacity max-sm:bottom-28", game?.hearts && "bottom-24", small ? "w-max max-w-[calc(100%-28px)] px-3.5 py-2" : "w-80 max-w-[calc(100%-28px)] px-4 py-3", leaves && "-translate-x-6 opacity-0")}>
+    <Card key={shown.id} role="status" aria-label="Achievement" className={cn("pointer-events-none! absolute bottom-3.5 left-3.5 z-10 gap-0 rounded-2xl shadow-lift ring-0 transition-[opacity,translate] duration-300 ease-sheet starting:-translate-x-6 starting:opacity-0 motion-reduce:transition-opacity max-sm:bottom-28", (game?.hearts || game?.counts.length) && "bottom-24", small ? "w-max max-w-[calc(100%-28px)] px-3.5 py-2" : "w-80 max-w-[calc(100%-28px)] px-4 py-3", leaves && "-translate-x-6 opacity-0")}>
       {small ? <p className="text-[15px] font-semibold">{shown.title}</p> : <><p className="mb-0.5 text-xs text-muted-foreground">The Registrar announces</p><Words feat={shown} /></>}
     </Card>
   );
