@@ -30,12 +30,12 @@ export const barrier = () => {
         for (const c of seen) { const had = cells.get(c); if (had) had.push([ax, ay, bx, by]); else cells.set(c, [[ax, ay, bx, by]]); }
       }
     },
-    posts: (x: number, y: number, room: number): { x: number; y: number; r: number }[] => {
-      const seen = new Set<number[]>(), out: { x: number; y: number; r: number }[] = [];
+    posts: (x: number, y: number, room: number): { x: number; y: number; r: number; fence: true }[] => {
+      const seen = new Set<number[]>(), out: { x: number; y: number; r: number; fence: true }[] = [];
       for (const dx of [-room, room]) for (const dy of [-room, room]) for (const s of cells.get(key(x + dx, y + dy)) ?? []) seen.add(s);
       for (const [ax, ay, bx, by] of seen) {
         const ux = bx - ax, uy = by - ay, t = Math.max(0, Math.min(1, ((x - ax) * ux + (y - ay) * uy) / (ux * ux + uy * uy || 1))), px = ax + ux * t, py = ay + uy * t;
-        if (Math.hypot(px - x, py - y) < room) out.push({ x: px, y: py, r: THIN });
+        if (Math.hypot(px - x, py - y) < room) out.push({ x: px, y: py, r: THIN, fence: true });
       }
       return out;
     },

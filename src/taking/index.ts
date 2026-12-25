@@ -16,12 +16,12 @@ import { world } from "../world";
 import { armed } from "./armed.ts";
 import { rules } from "./law.ts";
 import { type Body, type Build, leapt, ram, under, wears, WRECK } from "./ram.ts";
-import { changes, KINDS, waiting } from "./stands.ts";
+import { changes, fits, KINDS, waiting } from "./stands.ts";
 import { beside, headway, landing, meant, rides, type Spot, upset } from "./taking.ts";
 import { wanted } from "./wanted.ts";
 import { whistle } from "./whistle.ts";
 
-export type Site = Pick<Stage, "crowd" | "player" | "free" | "street" | "pose" | "turn" | "stands" | "ground" | "view">;
+export type Site = Pick<Stage, "crowd" | "player" | "free" | "street" | "pose" | "turn" | "stands" | "ground" | "posts" | "view">;
 type Loose = Folk["herd"][number];
 type Prize = Spot & { ride?: Ride; stands?: Parked; rider?: Person; loose?: Loose };
 const TELLS = 1.2, STOCKS = 2, BESIDE = 0.6, SHOW = 1600, AWAY = 1.4, KEEPS = 12, GONE = 120, GUIDES = 7, EMPTY: Board = { counts: [], sight: "off", hits: 0, hurts: 0, line: "", again: false };
@@ -56,7 +56,7 @@ export const taking = (site: Site) => {
     stocked = t;
     const { room } = rides.stands, { put, away } = changes(locked, waiting(site.stands(KINDS, me.x, me.y, room * 1.3), me, me.dream > 0), gone);
     for (const key of away) { const one = locked.get(key); locked.delete(key); if (one) street.unpark(one); }
-    for (const { key, ...w } of put) { const one = site.free(w.x, w.y) && street.park({ ...w, z: site.ground(w.x, w.y) }); if (one) locked.set(key, one); }
+    for (const { key, ...w } of put) { const one = fits(w, site.free, site.posts) && street.park({ ...w, z: site.ground(w.x, w.y) }); if (one) locked.set(key, one); }
     if (left.length > KEEPS) { const k = left.findIndex(far); if (k >= 0) street.unpark(left.splice(k, 1)[0]); }
     const k = herd.findIndex(far);
     if (k >= 0) herd.splice(k, 1);
