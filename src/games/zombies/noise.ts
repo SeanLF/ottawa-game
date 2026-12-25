@@ -1,7 +1,11 @@
 import { sounds, type Way } from "../sounds.ts";
+import { bank, type echoes } from "./bank.ts";
+import type { Spoken } from "./clips.ts";
+import type { Part } from "./gun.ts";
+import type { Stuff } from "./strikes.ts";
 
 export const noise = () => {
-  const { play, rush, tone, voice, stop } = sounds();
+  const { play, rush, tone, voice, stop, into } = sounds(), kept = bank(into);
   const groan = (c: AudioContext, loud: number, way: Way, deep: number): void => {
     const o = c.createOscillator(), wobble = c.createOscillator(), depth = c.createGain(), a = c.createBiquadFilter(), b = c.createBiquadFilter(), g = c.createGain(), t = c.currentTime, lasts = 1.1 + Math.random() * 0.8, base = deep * (0.9 + Math.random() * 0.25);
     o.type = "sawtooth";
@@ -16,17 +20,34 @@ export const noise = () => {
     g.gain.linearRampToValueAtTime(loud * near, t + lasts * 0.3);
     g.gain.linearRampToValueAtTime(0, t + lasts);
     pan.pan.value = Math.max(-0.9, Math.min(0.9, -way.left));
-    g.connect(pan).connect(c.destination);
+    g.connect(pan).connect(into(c));
     o.start(t);
     wobble.start(t);
     o.stop(t + lasts);
     wobble.stop(t + lasts);
   };
   return {
-    shot: () => play((c) => { rush(c, 1, 0.09, 9000, 1800); rush(c, 0.7, 0.32, 2600, 260); tone(c, 0.9, 0.16, 170, 48, "sine"); rush(c, 0.14, 0.9, 900, 180, undefined, 0.05); }),
-    empty: () => play((c) => { tone(c, 0.12, 0.03, 2100, 1500, "square"); }),
-    load: () => play((c) => { rush(c, 0.25, 0.05, 3000, 1600, undefined, 0.15, "bandpass"); rush(c, 0.3, 0.06, 2200, 1200, undefined, 0.75, "bandpass"); rush(c, 0.35, 0.05, 4200, 2200, undefined, 1.1, "bandpass"); }),
-    thud: (way: Way) => play((c) => { tone(c, 0.5, 0.14, 130, 60, "sine", way); rush(c, 0.22, 0.09, 900, 300, way); }),
+    /** Asks for the recordings of a weapon before its first shot. */
+    fetch: (name: string) => play((c) => { kept.load(c, name).catch((e: unknown) => { console.warn("no recording", String(e)); }); }),
+    /** The recorded shot, a push in the low notes that a speaker can still show, and the walls that answer. Until the recording is there a made one stands in. */
+    shot: (name: string, walls: ReturnType<typeof echoes>) => play((c) => { tone(c, 0.7, 0.18, 150, 44, "sine"); if (!kept.say(c, name, "shot", 1, { walls })) { rush(c, 1, 0.09, 9000, 1800); rush(c, 0.7, 0.32, 2600, 260); } }),
+    empty: (name: string) => play((c) => { if (!kept.say(c, name, "empty", 0.7)) tone(c, 0.12, 0.03, 2100, 1500, "square"); }),
+    /** One step of loading: the magazine out, the next one in, the slide. */
+    load: (name: string, is: Spoken) => play((c) => { if (!kept.say(c, name, is, 0.75)) rush(c, 0.3, 0.06, 2600, 1300, undefined, 0, "bandpass"); }),
+    /** A shell that hops on the ground. */
+    tink: () => play((c) => { for (const [after, loud, hz] of [[0.42, 0.05, 5200], [0.56, 0.035, 5700], [0.66, 0.02, 6100]]) { tone(c, loud, 0.07, hz + Math.random() * 500, hz * 0.96, "sine", undefined, after); tone(c, loud * 0.5, 0.04, hz * 1.52, hz * 1.5, "sine", undefined, after); } }),
+    /** What he hears when a shot lands, by what it hit. */
+    lands: (stuff: Stuff, way: Way) => play((c) => {
+      if (stuff === "metal") { tone(c, 0.4, 0.22, 2300 + Math.random() * 900, 1500, "triangle", way, 0.02); tone(c, 0.22, 0.34, 3900 + Math.random() * 800, 3300, "sine", way, 0.02); rush(c, 0.5, 0.05, 6000, 2400, way, 0.01, "bandpass"); }
+      else if (stuff === "snow") rush(c, 0.5, 0.12, 1700, 420, way, 0.02);
+      else { rush(c, 0.7, 0.06, 5200, 1500, way, 0.02, "bandpass"); rush(c, 0.3, 0.3, 2600, 700, way, 0.06, "bandpass"); if (Math.random() < 0.3) tone(c, 0.12, 0.4, 2600, 900, "sine", way, 0.03); }
+    }),
+    /** A hit must be heard as one at once: a dull blow for the body, a hard short crack with a high edge for the head. */
+    meets: (part: Part, way: Way) => play((c) => {
+      const near = { ...way, reach: 40 };
+      if (part === "head") { rush(c, 1, 0.035, 7600, 2600, near, 0, "bandpass"); tone(c, 0.55, 0.07, 1250, 520, "triangle", near); tone(c, 0.3, 0.16, 2350, 2200, "sine", near, 0.012); }
+      else { tone(c, 1, 0.12, 190, 62, "sine", near); rush(c, 0.8, 0.07, 1500, 380, near); }
+    }),
     groan: (way: Way) => play((c) => groan(c, 0.32, way, 82)),
     bark: (way: Way) => play((c) => { for (const after of [0, 0.24 + Math.random() * 0.1]) { tone(c, 0.3, 0.13, 210 + Math.random() * 40, 92, "sawtooth", way, after); rush(c, 0.3, 0.14, 1500, 420, way, after, "bandpass"); } }),
     bitten: () => play((c) => { tone(c, 0.7, 0.3, 95, 42, "sine"); rush(c, 0.35, 0.18, 700, 200); }),

@@ -1,0 +1,35 @@
+{
+  "pistol-1": [
+    { "is": "shot", "from": "A_42P", "at": 0.93, "long": 1.5, "loud": 1 },
+    { "is": "shot", "from": "A_42P", "at": 4.99, "long": 1.5, "loud": 1 },
+    { "is": "shot", "from": "X_39P", "at": 10.65, "long": 1.5, "loud": 1 },
+    { "is": "out", "from": "X_3", "at": 0.78, "long": 0.4, "loud": 0.7 },
+    { "is": "in", "from": "X_4", "at": 0.86, "long": 0.4, "loud": 0.8 },
+    { "is": "slide", "from": "X_21", "at": 2.6, "long": 0.55, "loud": 0.8 },
+    { "is": "empty", "from": "X_18", "at": 0.57, "long": 0.25, "loud": 0.7 }
+  ],
+  "shotgun-1": [
+    { "is": "shot", "from": "K_17P", "at": 0.89, "long": 1.9, "loud": 1 },
+    { "is": "shot", "from": "K_22P", "at": 0.83, "long": 1.9, "loud": 1 },
+    { "is": "slide", "from": "O_2", "at": 3.86, "long": 0.75, "loud": 0.9 },
+    { "is": "in", "from": "K_13", "at": 3.03, "long": 0.45, "loud": 0.8 },
+    { "is": "empty", "from": "K_7", "at": 3.44, "long": 0.3, "loud": 0.7 }
+  ],
+  "fast-1": [
+    { "is": "shot", "from": "G_20P", "at": 0.33, "long": 1.1, "loud": 1 },
+    { "is": "shot", "from": "G_31P", "at": 3.49, "long": 1.1, "loud": 1 },
+    { "is": "shot", "from": "G_31P", "at": 6.71, "long": 1.1, "loud": 1 },
+    { "is": "out", "from": "G_9", "at": 1.18, "long": 0.4, "loud": 0.7 },
+    { "is": "in", "from": "G_8", "at": 0.35, "long": 0.5, "loud": 0.8 },
+    { "is": "slide", "from": "G_10", "at": 0.21, "long": 0.5, "loud": 0.8 },
+    { "is": "empty", "from": "G_3", "at": 0.69, "long": 0.3, "loud": 0.7 }
+  ],
+  "rifle-1": [
+    { "is": "shot", "from": "W_24P", "at": 5.36, "long": 2.2, "loud": 1 },
+    { "is": "shot", "from": "W_24P", "at": 0.74, "long": 2.2, "loud": 1 },
+    { "is": "slide", "from": "W_16", "at": 0.4, "long": 1, "loud": 0.8 },
+    { "is": "out", "from": "W_5", "at": 1.05, "long": 0.4, "loud": 0.7 },
+    { "is": "in", "from": "W_4", "at": 0.98, "long": 0.45, "loud": 0.8 },
+    { "is": "empty", "from": "W_13", "at": 0.39, "long": 0.3, "loud": 0.7 }
+  ]
+}

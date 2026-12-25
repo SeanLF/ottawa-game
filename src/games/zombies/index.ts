@@ -7,7 +7,7 @@ import type { Dog, Order, Person, PetOrder } from "../../folk";
 import { rumble } from "../../player/feel";
 import type { Kind } from "../register";
 import { type Door, doorNear, type Nearing, nearing, SHUT } from "../shelter";
-import type { Body, Part } from "./gun";
+import type { Blow, Body, Part } from "./gun";
 import { noise } from "./noise";
 import { shooter } from "./shooter";
 import { CALM, long, next, pallor, petted, posed, type Soul } from "./soul";
@@ -51,7 +51,7 @@ export const start: Module["start"] = async (stage, row) => {
     sounds.bitten();
     rumble("bite", 1, 1, 260);
   };
-  const strike = ({ b }: Target, part: Part): void => {
+  const strike = ({ b }: Target, part: Part, _blow: Blow): void => {
     const m = mindOf(b);
     if (m.soul.state !== "zombie") {
       wrong = uni.uT.value;
@@ -63,11 +63,10 @@ export const start: Module["start"] = async (stage, row) => {
     m.hits += part === "head" || m.kind.hit === "cured" ? rules.holds : 1;
     if (m.hits >= rules.holds) m.shot = true; else m.hurt = uni.uT.value;
     m.lunge = -9;
-    sounds.thud(heard(b));
   };
   const gun = stage.view && await shooter<Target>(stage.view, rules, sounds, strike, () => crowd.people.filter((p) => { const m = mindOf(p); return m.inside === Infinity && mayHit(m.kind, m.soul.state, { safe: m.safe, pram: crowd.parts.get(p)?.shown === "pram" }); }).map((p) => ({ ...target(p), lean: 0 })), (from, way, reach) => {
     for (const b of [...crowd.people, ...crowd.dogs()]) if (isWell(b) && grazed(from, way, b, reach + 2)) mindOf(b).duck = uni.uT.value;
-  });
+  }, { ground: stage.ground, street: stage.street });
   const hunt = (b: Being, m: Mind, prey: Being[], t: number, dt: number): void => {
     if (t - m.hurt < long("jolt")) return;
     if (t - m.lunge < long("lunge")) {
