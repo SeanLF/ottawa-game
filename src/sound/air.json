@@ -1,0 +1,35 @@
+{
+  "falls": [{ "name": "Chaudière Falls", "at": [-1847, -24] }, { "name": "Rideau Falls", "at": [43, 2270] }, { "name": "Hog's Back Falls", "at": [-173, -5505] }],
+  "locks": [{ "name": "Ottawa Locks", "at": [-60, 590] }, { "name": "Hartwells Locks", "at": [-620, -3746] }],
+  "market": { "name": "ByWard Market", "at": [360, 760], "wide": 45, "hours": [8, 19] },
+  "mills": { "at": [[-1693, -135], [-1477, -81], [-1759, 333], [-1915, 345], [-1429, -291], [-1609, -345]], "months": [5, 11], "hours": [6, 18], "whistles": [6, 12, 13, 18] },
+  "tower": { "name": "Peace Tower, before 1916 the Victoria Tower", "at": [-224, 459], "rate": 0.5, "every": 3.4 },
+  "churches": [
+    { "name": "Notre-Dame", "at": [13, 1000], "rate": 0.72 },
+    { "name": "St. Patrick's", "at": [-309, -443], "rate": 0.8 },
+    { "name": "Christ Church", "at": [-880, -331], "rate": 0.9 },
+    { "name": "St. Andrew's", "at": [-563, -6], "rate": 0.95 },
+    { "name": "St. Alban's", "at": [912, 743], "rate": 1.05 },
+    { "name": "St. Joseph's", "at": [918, 490], "rate": 0.85 },
+    { "name": "First Baptist", "at": [287, 9], "rate": 1 },
+    { "name": "St. Paul's-Eastern", "at": [824, 650], "rate": 1.1 },
+    { "name": "St. Brigid's", "at": [498, 1162], "rate": 0.88, "past": true },
+    { "name": "St. Anne's", "at": [1059, 1548], "rate": 0.78 },
+    { "name": "St. Bartholomew's", "at": [720, 2367], "rate": 1 },
+    { "name": "MacKay", "at": [1096, 2213], "rate": 1.07 },
+    { "name": "McPhail", "at": [-758, -849], "rate": 0.98 }
+  ],
+  "ringing": { "hours": [7, 21], "every": 2.7, "late": 1.9, "far": 1600 },
+  "birds": [
+    { "bird": "robin", "months": [4, 5, 6, 7, 8], "hours": [4, 21], "every": 14, "lives": "green", "far": [8, 34] },
+    { "bird": "cardinal", "months": [2, 3, 4, 5, 6, 7, 8], "hours": [5, 20], "every": 50, "lives": "green", "far": [10, 36] },
+    { "bird": "jay", "months": [1, 2, 3, 4, 5, 8, 9, 10, 11, 12], "hours": [7, 18], "every": 45, "lives": "green", "far": [10, 40] },
+    { "bird": "crow", "months": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "hours": [6, 19], "every": 60, "lives": "sky", "far": [30, 90] },
+    { "bird": "geese", "months": [3, 4, 9, 10, 11], "hours": [6, 21], "every": 150, "lives": "sky", "far": [50, 120] },
+    { "bird": "redwing", "months": [4, 5, 6, 7], "hours": [5, 20], "every": 20, "lives": "water", "far": [6, 26] },
+    { "bird": "gull", "months": [4, 5, 6, 7, 8, 9, 10, 11], "hours": [5, 21], "every": 20, "lives": "water", "far": [20, 70] },
+    { "bird": "sparrow", "months": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "hours": [6, 20], "every": 16, "lives": "street", "far": [5, 22] }
+  ],
+  "crickets": { "hours": [20, 5], "months": { "7": 0.6, "8": 1, "9": 0.8, "10": 0.2 } },
+  "frogs": { "hours": [19.5, 5], "months": { "4": 0.8, "5": 1, "6": 0.4 } }
+}

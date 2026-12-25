@@ -14,7 +14,10 @@ const CALLED = { saeho90: "SAE HO OH" }, HEAD = "Recorded sounds";
 const kind = (url) => { const [, by, v] = /licenses\/(by(?:-nc)?)\/([\d.]+)/.exec(url) ?? []; if (by) return `CC ${by.toUpperCase()} ${v}`; if (url.includes("publicdomain/zero")) return "CC0 1.0"; throw new Error(`a licence nobody has looked at: ${url}`); };
 const FIREARM = { file: (t) => `${raw}/firearm/${t}.wav`, from: "https://archive.org/details/the-free-firearm-sound-effects-library-by-still-north-media", licence: "CC0 1.0", author: "Still North Media", title: "The Free Firearm Sound Library" };
 const VSCO = { from: "https://github.com/sgossner/VSCO-2-CE", licence: "CC0 1.0", author: "Versilian Studios", title: "VSCO 2 Community Edition" };
-const source = (take) => { if (/^\d+$/.test(take)) { const { license, uploader, title } = info[take]; return { file: `${raw}/raw/${take}.wav`, from: `${WEB}${take}/`, licence: kind(license), author: CALLED[uploader] ?? uploader, title }; } return take.includes("/") ? { ...VSCO, file: `${raw}/${take}.wav` } : { ...FIREARM, file: FIREARM.file(take) }; };
+const source = (take) => { if (/^\d+$/.test(take)) { const { license, uploader, title } = info[take]; return { file: `${raw}/raw/${take}.wav`, from: `${WEB}${take}/`, licence: kind(license), author: CALLED[uploader] ?? uploader, title }; } if (take.startsWith("nps/")) return park(take.slice(4)); return take.includes("/") ? { ...VSCO, file: `${raw}/${take}.wav` } : { ...FIREARM, file: FIREARM.file(take) }; };
+/** The sound library of Yellowstone, which is in the public domain. */
+const PARK = { americanrobins: "American robins", redwingedblackbird: "Red-winged blackbird", chorusfrogs: "Boreal chorus frogs" };
+const park = (name) => { if (!PARK[name]) throw new Error(`${name} has no title`); return { file: `${raw}/nps/${name}.wav`, from: `https://www.nps.gov/yell/learn/photosmultimedia/sounds-${name}.htm`, licence: "public domain", author: "National Park Service and MSU Acoustic Atlas, Jennifer Jerrett", title: PARK[name] }; };
 /** How far after `long` seconds the clip is most like its beginning. */
 const fits = (w, a, long) => { const n = Math.round(0.08 * RATE), mid = Math.round(long * RATE), reach = Math.round(SEEK * RATE); let best = mid, top = -2; for (let lag = mid - reach; lag <= mid + reach; lag += 1) { if (a + lag + n > w.length) break; let ab = 0, aa = 0, bb = 0; for (let k = 0; k < n; k += 2) { const p = w[a + k], q = w[a + lag + k]; ab += p * q; aa += p * p; bb += q * q; } const like = ab / Math.sqrt(aa * bb || 1); if (like > top) { top = like; best = lag; } } return { lag: best, like: top }; };
 const ring = (w, { at, long, loop }) => {
@@ -23,8 +26,8 @@ const ring = (w, { at, long, loop }) => {
   const all = new Float32Array(lag + 2 * pad); all.set(one.subarray(lag - pad)); all.set(one, pad); all.set(one.subarray(0, pad), pad + lag);
   return { wave: all, loop: [PAD, +(PAD + lag / RATE).toFixed(5)], like };
 };
-const shot = (w, { at, long, ends }) => {
-  const a = Math.round(at * RATE), piece = w.slice(a, a + Math.round((long + 0.1) * RATE)), top = piece.reduce((m, v) => Math.max(m, Math.abs(v)), 0), first = Math.max(0, piece.findIndex((v) => Math.abs(v) > top * OPENS) - Math.round(0.004 * RATE)), one = piece.slice(first, first + Math.round(long * RATE)), fade = Math.round((ends ?? Math.min(0.3, long * 0.3)) * RATE), up = Math.round(0.003 * RATE);
+const shot = (w, { at, long, ends, starts }) => {
+  const a = Math.round(at * RATE), piece = w.slice(a, a + Math.round((long + 0.1) * RATE)), top = piece.reduce((m, v) => Math.max(m, Math.abs(v)), 0), first = Math.max(0, piece.findIndex((v) => Math.abs(v) > top * OPENS) - Math.round(0.004 * RATE)), one = piece.slice(first, first + Math.round(long * RATE)), fade = Math.round((ends ?? Math.min(0.3, long * 0.3)) * RATE), up = Math.round((starts ?? 0.003) * RATE);
   if (top < 0.005) throw new Error("silent");
   for (let k = 0; k < one.length; k += 1) one[k] *= Math.min(1, k / up) * Math.min(1, (one.length - k) / fade) ** 1.5;
   return { wave: one, loop: false };

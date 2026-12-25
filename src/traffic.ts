@@ -194,6 +194,8 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
       return;
     }
   };
+  /** Solarpunk needs no traffic lights, and the 1890s had none. */
+  const lit = (): boolean => !me.dream && !past();
   const green = (k: number, dx: number, dy: number, t: number) => lamp(k, side(net.lights[k][3], dx, dy), t) === "green";
   const notices = (r: Ride): boolean => {
     const e = (r.eyes ??= { since: clock, last: clock, slow: heeds(Boolean(r.team), chance(), chance()), honks: false }), was = clock - e.since > e.slow;
@@ -243,7 +245,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     return false;
   };
   const may = {
-    green: (m: Mover, g: Gate) => { if (g.light < 0 || me.dream || (m as Ride).nerve.does === "flees") return true; const [x, y] = spotOn(m.path, g.a - 1), [u, v] = spotOn(m.path, g.a); return green(g.light, u - x, v - y, clock); },
+    green: (m: Mover, g: Gate) => { if (g.light < 0 || !lit() || (m as Ride).nerve.does === "flees") return true; const [x, y] = spotOn(m.path, g.a - 1), [u, v] = spotOn(m.path, g.a); return green(g.light, u - x, v - y, clock); },
     room: (m: Mover, g: Gate) => {
       const own = m.front - m.rear + SPARE, next = m.gates[m.gates.indexOf(g) + 1], end = next && !next.held ? next.a : Infinity;
       let need = own;
@@ -272,7 +274,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     let halt = line < 14 ? Math.max(0.1, line) : 99;
     for (let d = 0.6, k = nose.k; d <= Math.min(12, 6 + r.v * 1.6); d += 1.2) {
       k = spot(p, from + d, k, at).k;
-      if (halt === 99 && !me.dream) for (const l of signs.get(cellOf(Math.floor(at.x / GRID), Math.floor(at.y / GRID))) ?? []) { const [x, y, q] = net.lights[l]; if (!r.gates.some((g) => g.light === l) && Math.hypot(nose.x - x, nose.y - y) >= q && Math.hypot(at.x - x, at.y - y) < q && !green(l, nose.dx, nose.dy, t) && d > r.v * r.v / 9) halt = Math.max(0.1, d - 0.8); }
+      if (halt === 99 && lit()) for (const l of signs.get(cellOf(Math.floor(at.x / GRID), Math.floor(at.y / GRID))) ?? []) { const [x, y, q] = net.lights[l]; if (!r.gates.some((g) => g.light === l) && Math.hypot(nose.x - x, nose.y - y) >= q && Math.hypot(at.x - x, at.y - y) < q && !green(l, nose.dx, nose.dy, t) && d > r.v * r.v / 9) halt = Math.max(0.1, d - 0.8); }
       for (const off of steer.LINES) if (off && world.solid(at.x - at.dy * off, at.y + at.dx * off)) seen.push({ lateral: off, need: 0.3, gap: d, lead: 0, who: null });
       for (const q of world.posts(at.x, at.y, 3)) meet(d, q, q.x, q.y, q.r + 0.5);
       for (let i = -1; i < 2; i += 1) for (let j = -1; j < 2; j += 1) for (let q = discs.first(Math.floor(at.x / CELL) + i, Math.floor(at.y / CELL) + j); q >= 0; q = discs.next(q)) {
@@ -523,7 +525,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     return one;
   };
   const unpark = (one: Parked): void => { const k = parked.indexOf(one); if (k < 0) return; parked.splice(k, 1); street.harm.clean(one.draw); for (const all of [street.cars, street.shade]) all.setVisibleAt(one.draw, false); street.slots.push(one.draw); stand(); };
-  const lights = { at: (x: number, y: number) => (signs.get(cellOf(Math.floor(x / GRID), Math.floor(y / GRID))) ?? []).filter((k) => Math.hypot(x - net.lights[k][0], y - net.lights[k][1]) < net.lights[k][2]), green: (k: number, dx: number, dy: number) => green(k, dx, dy, clock) };
+  const lights = { at: (x: number, y: number) => (past() ? [] : signs.get(cellOf(Math.floor(x / GRID), Math.floor(y / GRID))) ?? []).filter((k) => Math.hypot(x - net.lights[k][0], y - net.lights[k][1]) < net.lights[k][2]), green: (k: number, dx: number, dy: number) => green(k, dx, dy, clock) };
   const posts = (x: number, y: number): readonly Post[] => (parked.length ? parked.filter((p) => Math.hypot(p.x - x, p.y - y) < 9).flatMap((p) => roundsOf(p.x, p.y, p.face, street.list[p.kind])) : NOWHERE);
   /** The horse of this one breaks loose and runs that way; the driver gets down and walks off, the carriage is left in the street. */
   const unhitch = (r: Ride, way: number): Loose | null => {

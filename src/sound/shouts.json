@@ -1,0 +1,9 @@
+{
+  "why": "Somebody who is far too excited about it calls out the achievements that few people get. Four invented voices, one for each city. Never the small ones, and not twice within `rests` seconds, or nobody could stand it. A very rare one is always called out.",
+  "loud": 0.5, "after": 0.45, "rests": 90,
+  "today": { "large": ["shout-a1", "shout-a3", "shout-a4", "shout-a5"], "rare": ["shout-a2", "shout-a6", "shout-a7"], "level": ["shout-a8"] },
+  "old": { "large": ["shout-b2", "shout-b3"], "rare": ["shout-b1"], "level": ["shout-b4"] },
+  "solarpunk": { "large": ["shout-c2", "shout-c3"], "rare": ["shout-c1"], "level": ["shout-c4"] },
+  "cyberpunk": { "large": ["shout-d1", "shout-d2"], "rare": ["shout-d3"], "level": ["shout-d4"] },
+  "clips": {"shout-a1": -18.7, "shout-a2": -18.5, "shout-a3": -18.8, "shout-a4": -19.3, "shout-a5": -19.8, "shout-a6": -19.6, "shout-a7": -19.3, "shout-a8": -18.8, "shout-b1": -21.5, "shout-b2": -21.2, "shout-b3": -22.6, "shout-b4": -21.8, "shout-c1": -29.0, "shout-c2": -29.3, "shout-c3": -29.3, "shout-c4": -29.3, "shout-d1": -19.7, "shout-d2": -19.7, "shout-d3": -19.6, "shout-d4": -20.1}
+}

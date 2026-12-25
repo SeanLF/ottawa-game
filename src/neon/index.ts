@@ -158,6 +158,8 @@ if (vHere < 0.98) discard; diffuseColor.rgb = neonAir(diffuseColor.rgb, vAir) * 
     /** Draws the reflection for the wet streets, just before the picture itself. */
     reflect: (eye: THREE.PerspectiveCamera): void => { if (uNeon.value.y > 0.01) under.draw(eye, height(me.x, me.y) ?? 60); else under.off(); },
     lamps: () => [...built.values()].reduce((n, b) => n + b.lamps.length, 0),
+    /** Metres to the nearest light, for its hum. */
+    close: (x: number, y: number): number => { let far = Infinity; for (const { lamps } of built.values()) for (const l of lamps) far = Math.min(far, Math.hypot(l.x - x, l.y - y)); return far; },
     step: (now: number): void => {
       const on = uNeon.value.x > 0.004;
       group.visible = on;

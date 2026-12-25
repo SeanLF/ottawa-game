@@ -102,5 +102,7 @@ const rack = async (names: string[]) => {
   }
   return told.join("\n");
 };
-Object.assign(window, { shoot: { ride, flyer, body, thing, blade, made, rack } });
+/** Whose clothes and machines the next pictures show. */
+const era = (style: ReturnType<typeof world.get>["style"]): void => { world.set({ style }); };
+Object.assign(window, { shoot: { era, ride, flyer, body, thing, blade, made, rack } });
 document.body.dataset.ready = "";
