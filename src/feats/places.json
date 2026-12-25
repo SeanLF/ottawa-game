@@ -1,0 +1,12 @@
+[
+  { "name": "Rideau Canal Locks", "x": -60, "y": 590, "far": 75 },
+  { "name": "Tabaret Hall", "x": 872, "y": 390, "far": 90 },
+  { "name": "Parliament Hill", "x": -200, "y": 370, "far": 130 },
+  { "name": "ByWard Market", "x": 360, "y": 760, "far": 90 },
+  { "name": "National Gallery", "x": -158, "y": 988, "far": 110 },
+  { "name": "Rideau Centre", "x": 440, "y": 500, "far": 90 },
+  { "name": "Lansdowne", "x": 1060, "y": -2380, "far": 170 },
+  { "name": "Dow's Lake", "x": -690, "y": -2600, "far": 170 },
+  { "name": "City Hall", "x": 423, "y": 52, "far": 80 },
+  { "name": "Rideau Hall", "x": 850, "y": 2590, "far": 140 }
+]

@@ -1,7 +1,7 @@
 import { sounds, type Way } from "../sounds.ts";
 
 export const noise = () => {
-  const { play, rush, tone, voice, stop } = sounds();
+  const { play, into, dull, rush, tone, voice, stop } = sounds();
   const groan = (c: AudioContext, loud: number, way: Way, deep: number): void => {
     const o = c.createOscillator(), wobble = c.createOscillator(), depth = c.createGain(), a = c.createBiquadFilter(), b = c.createBiquadFilter(), g = c.createGain(), t = c.currentTime, lasts = 1.1 + Math.random() * 0.8, base = deep * (0.9 + Math.random() * 0.25);
     o.type = "sawtooth";
@@ -16,7 +16,7 @@ export const noise = () => {
     g.gain.linearRampToValueAtTime(loud * near, t + lasts * 0.3);
     g.gain.linearRampToValueAtTime(0, t + lasts);
     pan.pan.value = Math.max(-0.9, Math.min(0.9, -way.left));
-    g.connect(pan).connect(c.destination);
+    g.connect(pan).connect(into(c));
     o.start(t);
     wobble.start(t);
     o.stop(t + lasts);
@@ -32,6 +32,7 @@ export const noise = () => {
     bitten: () => play((c) => { tone(c, 0.7, 0.3, 95, 42, "sine"); rush(c, 0.35, 0.18, 700, 200); }),
     cry: (way: Way, high: boolean) => play((c) => voice(c, 0.9, 0.55, way, high ? 300 : 170, high ? 420 : 250, high ? 210 : 120)),
     scream: (way: Way, after: number) => play((c) => voice(c, 0.6, 0.7 + Math.random() * 0.3, way, 480, 760 + Math.random() * 160, 420, after)),
+    fall: () => { play((c) => { tone(c, 0.8, 1.6, 74, 30, "sine"); rush(c, 0.5, 0.22, 420, 90, undefined, 0.5); rush(c, 0.8, 0.3, 340, 60, undefined, 1.05); }); dull(340, 1.2); },
     stop,
   };
 };

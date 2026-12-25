@@ -25,6 +25,7 @@ import { faces } from "./faces";
 import { far } from "./far";
 import { folk } from "./folk";
 import { games, type Stage } from "./games";
+import { tempo } from "./games/tempo";
 import { dry } from "./people/afoot";
 import { bushes } from "./people/bushes";
 import { furniture } from "./furniture";
@@ -56,6 +57,8 @@ import { chalk } from "./drawn/chalk";
 import { murals } from "./drawn/murals";
 import { drives, kerbs, walks } from "./roads";
 import { report } from "./report";
+import { honours } from "./feats";
+import { happen } from "./happens.ts";
 import { arrived } from "./shell/link.ts";
 import { moveOn } from "./shell/move";
 import { newer, touches, unseen } from "./shell/newer.ts";
@@ -274,7 +277,7 @@ const ui = chrome({ me, still, tiles: blocks, busy: city.busy, decks, go: leave,
 known.catch(() => ui.broken());
 const nerd = stats(renderer, () => ({ blocks: blocks.size, growing: city.busy.size, built: city.took(), fronts: [...blocks.values()].filter((t) => t.fronts?.group).length, x: me.x, y: me.y, height: (walker.eye() ?? 0) + me.lift, speed: walker.speed(), scale: sharp, finished: beat.finished() })), log = report(renderer, still, buildOf(mine)), start = performance.now();
 input.on("stats", nerd.cycle);
-if (still) Object.assign(window, { lab: Object.assign(lab, { renderer, scene, homes, tiles: blocks, camera, THREE, hit, pointer, beat, me, land, solid: land.solid, wallAt, trip: walker.trip, walker, turn: walker.turn, drowned: walker.drowned, world, cast: shadows.drawn, sunWay, frost, seen }) });
+if (still) Object.assign(window, { lab: Object.assign(lab, { happen, renderer, scene, homes, tiles: blocks, camera, THREE, hit, pointer, beat, me, land, solid: land.solid, wallAt, trip: walker.trip, walker, turn: walker.turn, drowned: walker.drowned, world, cast: shadows.drawn, sunWay, frost, seen }) });
 
 /** What has to stand around him before the city is shown. Everything else may still arrive, but farther away. */
 /** Parts whose absence would look broken near him. Everything else comes when it is ready. */
@@ -367,8 +370,9 @@ const prepare = (raw: number, dt: number, now: number): void => {
 beat.start(renderer, (now) => {
   nerd.begin();
   log.begin();
-  const raw = now - before, dt = Math.min(0.05, raw / 1000), calm = Math.min(dt, 0.1);
+  const raw = now - before, runs = tempo.at(now / 1000), dt = Math.min(0.05, raw / 1000) * runs, calm = Math.min(dt, 0.1);
   before = now;
+  ahead -= (raw / 1000) * (1 - runs);
   uni.uT.value = (now - start) / 1000 + ahead;
   if (curtain.phase === "work") { prepare(raw, dt, now); return; }
   rest = calmly(now, me.look);
@@ -382,6 +386,8 @@ beat.start(renderer, (now) => {
   if (open) frost.step(snow, calm);
   pointer.glide(dt);
   walker.step(dt);
+  play.eyes(camera);
+  honours.step(now / 1000, { out: !walker.indoors(), snowing });
   touched.felt([...input.down, ...input.stick("look").map((v) => v.toFixed(1))].join(), walker.speed() > 0.2);
   person.now?.(dt, !walker.indoors());
   log.part("move");

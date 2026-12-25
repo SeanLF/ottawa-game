@@ -14,6 +14,7 @@ import { Tell } from "../shell/tell.tsx";
 import { Settings } from "./settings";
 import { makeSpec } from "./spec";
 import { Button } from "./ui/button";
+import { Announced, Roll } from "../feats/card";
 import { Card } from "./ui/card";
 import { Dialog, DialogContent, DialogTitle } from "./ui/dialog";
 import { Skeleton } from "./ui/skeleton";
@@ -84,7 +85,7 @@ const Sheet = ({ deeds }: { deeds: Deeds }) => {
       <DialogContent ref={popup} initialFocus={popup} className="block max-h-[calc(100dvh-28px)] max-w-[calc(100%-28px)] overflow-auto rounded-2xl px-4.5 pt-3.5 pb-3 sm:max-w-[680px]">
         <DialogTitle className="sr-only">Controls</DialogTitle>
         <Renderer spec={spec} registry={registry} />
-        <div className="mt-2.5 flex justify-center gap-2 border-t border-border pt-2"><Onward action="guide" onClick={deeds.lesson.start} />{device === "pad" && <><Onward action="world" onClick={() => deeds.sheet("world")} /><Onward action="tell" onClick={deeds.tell} /></>}{device !== "mouse" && <Onward action="link" onClick={deeds.link} />}</div>
+        <div className="mt-2.5 flex flex-wrap justify-center gap-x-2 border-t border-border pt-2"><Onward action="guide" onClick={deeds.lesson.start} /><Onward action="feats" onClick={() => deeds.sheet("feats")} />{device === "pad" && <><Onward action="world" onClick={() => deeds.sheet("world")} /><Onward action="tell" onClick={deeds.tell} /></>}{device !== "mouse" && <Onward action="link" onClick={deeds.link} />}</div>
       </DialogContent>
     </Dialog>
   );
@@ -113,6 +114,8 @@ export const Overlay = ({ world, chart, deeds }: { world: World; chart: MiniMap;
           </div>
           <Settings button={sun} close={() => deeds.sheet("none")} />
           <Sheet deeds={deeds} />
+          <Announced />
+          <Roll close={() => deeds.sheet("none")} />
         </div>
       </TooltipProvider>
     </JSONUIProvider>

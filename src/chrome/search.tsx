@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "reac
 import type { World } from "../chrome";
 import { input } from "../controls";
 import { toLngLat, toLocal } from "../frame";
+import { happen } from "../happens.ts";
 import { Board } from "./board";
 import { Cue, Sf, Shown } from "./glyphs";
 import type { Found, Kind } from "./finder.ts";
@@ -31,7 +32,7 @@ export const Search = ({ world, visit, clear }: { world: World; visit: (plan: Pl
   const at = found.some((f) => id(f) === marked) ? marked : found[0] ? id(found[0]) : "";
   const leave = () => { due.current = false; show("finding", false); if (see("device") === "pad") setText(""); };
   const load = () => { if (see("sheet") === "world") clear(); show("finding", true); };
-  const go = (f: Found) => { setText(""); field.current?.blur(); void landmarks.catch(() => []).then((marks) => visit(point ? spotOn(world, f) : planOf(world, marks, f), true)); };
+  const go = (f: Found) => { happen("searched"); setText(""); field.current?.blur(); void landmarks.catch(() => []).then((marks) => visit(point ? spotOn(world, f) : planOf(world, marks, f), true)); };
   const write = (change: (t: string) => string) => { due.current = false; setText(change); setMarked(""); };
   const enter = () => { const f = found.find((one) => id(one) === at); due.current = !ready; if (ready && f) go(f); };
   useEffect(() => { if (ready && due.current) enter(); });

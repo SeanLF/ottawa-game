@@ -1,3 +1,4 @@
+import { happen } from "../happens.ts";
 import { hush, note, show } from "../chrome/view";
 import { input } from "../controls";
 import { me, uni } from "../core";
@@ -91,6 +92,7 @@ export const taking = (site: Site) => {
     near = null;
     hush();
     taken.now = mount;
+    happen("took", mount.model);
     me.x = at.x;
     me.y = at.y;
     const face = headway(at, site.free);

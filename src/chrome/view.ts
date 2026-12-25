@@ -7,7 +7,7 @@ import { tell } from "./guide.ts";
 
 export type MapSize = "small" | "near" | "large";
 export type StatsSize = "off" | "small" | "large";
-export type SheetName = "none" | "help" | "world";
+export type SheetName = "none" | "help" | "world" | "feats";
 export interface Notice { symbol: string; says: string; action?: string }
 export interface View { game: Board | null; dream: number; device: Device; family: Family; touchpad: boolean; keys: readonly Control[]; map: MapSize; held: boolean; floor: number | null; floors: number[]; sheet: SheetName; row: string; tab: "desk" | "pad"; stats: StatsSize; place: string; step: string; dots: string; notice: Notice; told: boolean; finding: boolean; telling: boolean; ready: boolean; named: boolean; night: boolean; broken: boolean; drawn: boolean }
 const start: View = { game: null, dream: 0, device: input.device(), family: input.family(), touchpad: false, keys: input.active, map: "small", held: false, floor: null, floors: [], sheet: "none", row: "", tab: "desk", stats: "off", place: "", step: "", dots: "", notice: { symbol: "", says: "" }, told: false, finding: false, telling: false, ready: false, named: false, night: false, broken: false, drawn: false };
