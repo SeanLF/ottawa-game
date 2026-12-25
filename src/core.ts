@@ -102,6 +102,8 @@ export const stands = <T extends THREE.Object3D>(root: T): T => {
   const settle = (o: THREE.Object3D): void => { o.traverse((p) => { p.updateMatrix(); p.matrixAutoUpdate = false; if (!("isMesh" in p)) p.addEventListener("childadded", ({ child }) => { settle(child); child.updateMatrixWorld(true); }); }); };
   settle(root);
   root.updateMatrixWorld(true);
+  const works = root.updateMatrixWorld;
+  root.updateMatrixWorld = function (this: T) { if (this.matrixWorldNeedsUpdate) works.call(this, true); }; // the scene counts as moved in every picture and would work all of it out again
   return root;
 };
 export const mesh = (at: number[], index: number[] | null, extra: Record<string, [list: number[] | Float32Array, width: number]>, material: THREE.Material, depth: THREE.Material | null, shadow: boolean): THREE.Mesh => {

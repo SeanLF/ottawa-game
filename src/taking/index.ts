@@ -42,7 +42,7 @@ type Loose = Folk["herd"][number];
 /** The cargo bikes that stand about in Solarpunk are there to be taken. */
 const cargo = (): Stand[] => loan.map(({ x, y, turn }, seed) => ({ kind: "cargo", x, y, face: turn, seed }));
 type Prize = Spot & { ride?: Ride; stands?: Parked; rider?: Person; loose?: Loose; small?: Small };
-const LATELY = 0.7, REMINDS = 7, STANDS = 0.4, TELLS = 1.2, STOCKS = 2, BESIDE = 0.6, SHOW = 1600, AWAY = 1.4, KEEPS = 12, GONE = 120, GUIDES = 7, HORNS = 45, STOREY = 2.2, EMPTY: Board = { counts: [], sight: "off", hits: 0, hurts: 0, line: "", again: false };
+const LATELY = 0.7, CURB = 3.4, REMINDS = 7, STANDS = 0.4, TELLS = 1.2, STOCKS = 2, BESIDE = 0.6, SHOW = 1600, AWAY = 1.4, KEEPS = 12, GONE = 120, GUIDES = 7, HORNS = 45, STOREY = 2.2, EMPTY: Board = { counts: [], sight: "off", hits: 0, hurts: 0, line: "", again: false };
 const ACCIDENTS = new Set(["ran", "crash", "bump", "crowd"]), ROOMS = new Set(["armed", "wheel", "thumb", ...Object.keys(register)]);
 /** Whatever somebody rides or has left standing near him, he can take, and leave anywhere again. */
 export const taking = (site: Site) => {
@@ -52,7 +52,7 @@ export const taking = (site: Site) => {
   const engine = hum();
   let tyres: ReturnType<typeof skid> | null = null, smoke: ReturnType<typeof plume> | null = null, rode = site.pose().ride;
   const posts = guards(site, (p) => gun?.fallen(p) ?? false);
-  const law = wanted(site, sound, () => { const own = taken.now; gun?.calm(); if (jet.now) { const thing = jets.says(); jets.drops(site.free); return thing; } if (!own) return ""; leave(); world.set({ ride: "walk" }); return rides.takes[own.model].says; }, (p) => gun?.fallen(p) ?? false, posts);
+  const law = wanted(site, sound, () => { const own = taken.now; gun?.calm(); if (jet.now) { const thing = jets.says(); jets.drops(site.free); return thing; } if (offered.carried) { offered.off = true; return "tram"; } if (!own) return ""; leave(); world.set({ ride: "walk" }); return rides.takes[own.model].says; }, (p) => gun?.fallen(p) ?? false, posts);
   const roams = (): boolean => world.get().game === "none";
   const minded = (): boolean => { const { mounties, game } = world.get(); return mounties && game === "none"; };
   const did = (...deed: Parameters<typeof law.did>): void => { if (minded() && !(learning.on && ACCIDENTS.has(deed[0]))) law.did(...deed); };
@@ -187,6 +187,12 @@ export const taking = (site: Site) => {
   const suffers = (much: number): void => { const { ride } = site.pose(); if (ride && much > 0) { worn.now = Math.min(WRECK, worn.now + much); if (worn.now >= WRECK) breaks(ride as Vehicle); } };
   onHappen(({ what, kind, much }) => {
     const { ride } = last, street = site.street();
+    if (what === "took" && offered.carried) {
+      const crowd = site.crowd(), z = site.ground(me.x, me.y), way = me.look - Math.PI / 2, to = { x: me.x + Math.cos(way) * CURB, y: me.y + Math.sin(way) * CURB }, who = crowd?.alight(driver(crowd), { ...to, z, face: way + Math.PI });
+      if (who) { robbed.set(who, uni.uT.value); sound.shout(heard(who), crowd?.nameOf(who).startsWith("Female") ?? false); }
+      did("ride", who !== undefined, kind);
+      return;
+    }
     if (what !== "hurt" || !ride) return;
     if (kind === "shot") { suffers(ram.bullet); return; }
     if (kind === "crash" && (rows[ride as Vehicle].engine || rows[ride as Vehicle].motor) && street) {

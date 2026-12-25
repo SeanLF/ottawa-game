@@ -56,7 +56,7 @@ export const weapon = async (scene: THREE.Scene, id: GunId) => {
     raised.setFromAxisAngle(ACROSS, shows * RAISES[row.holds]);
     place.sub(SHOULDERS).applyQuaternion(raised).add(SHOULDERS);
     stands.compose(place.applyMatrix4(camera.matrixWorld), facing.copy(camera.quaternion).multiply(raised).multiply(turn.setFromEuler(tip)).multiply(about180), full);
-    who.eyes(stands, gun.matrix, aim, one);
+    who.eyes(stands, gun.matrix, aim, one, row.single);
     shines(gun.matrix);
   };
   const on = (spot: THREE.Vector3, into: THREE.Vector3): THREE.Vector3 => { const from = gun.visible ? gun : far; from.updateMatrixWorld(true); return into.copy(spot).applyMatrix4(from.matrixWorld); }, muzzle = (into: THREE.Vector3): THREE.Vector3 => on(MUZZLE, into);

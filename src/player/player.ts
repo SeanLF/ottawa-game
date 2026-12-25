@@ -256,6 +256,7 @@ export const player = ({ blocks, land, camera, mall, rides, yields, decks, peopl
   const jump = () => {
     const ride = riding();
     if (left || jet.now) return false;
+    if (rests?.seat.on?.rings && offered.within) { rests.seat.on.rings(); return true; }
     if (rests) { if (rests.seat.on?.open === false && offered.within) rests.seat.on.tries = true; else sit(null); return true; }
     if (ride && (own(ride).engine || own(ride).motor)) return true;
     if (ride) { if (me.lift <= rest() + 0.02 && !m.down) { fall = Math.sqrt(2 * G * own(ride).hop); me.lift += 0.01; rumble("jump", 0.1, 0.25, 60); } return true; }
@@ -667,7 +668,10 @@ export const player = ({ blocks, land, camera, mall, rides, yields, decks, peopl
     const wish: Wish = helpless ? { hand: false, ahead: 0, side: 0, go: 0, brake: 0, hurry: false, look: me.look } : { hand: drives && input.hold("jump") > 0.5, ahead, side: ride ? steered(side) : side, go: Math.min(1, Math.max(0, ahead, drives && !pad ? 0 : up)), brake: Math.min(1, Math.max(0, -ahead, -up)), hurry, look: me.look }, speed = Math.hypot(m.vx, m.vy) + Math.abs(slide) * 9, most = ride ? Math.min(hurry ? Infinity : crowdPace(own(ride), m, me.x, me.y, folk), pulled(ride, wish, dt)) : Infinity, n = dt ? steps(dt, speed, me.lift > LOW ? 1 : 0.3) : 0;
     touches = [];
     stage = later(stage, going > 0.2, dt);
-    if (rests) resting(dt, going > GETS || up > 0.1 || Math.abs(slide) > 0.01);
+    const drove = rests?.seat.on;
+    /** What he drives from a seat takes the same stick and triggers as a car, so walking does not let him down there. */
+    if (drove?.wish !== undefined) drove.wish = THREE.MathUtils.clamp(ahead + (pad ? up : 0), -1, 1);
+    if (rests) resting(dt, drove?.wish === undefined && (going > GETS || up > 0.1 || Math.abs(slide) > 0.01));
     else for (let k = 0; k < n; k += 1) { wish.look = me.look; once(dt / n, wish, helpless ? 0 : up, most); }
     offered.within = rests !== null && rests.seat.on !== undefined && rests.way.foot === 1;
     offered.boards = rests !== null && rests.seat.on !== undefined && !rests.up && !offered.within;
