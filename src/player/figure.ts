@@ -11,6 +11,7 @@ import { past } from "../past";
 import { skies } from "../skies";
 import { world } from "../world";
 import { hold } from "./hold";
+import type { Jumped } from "./jumper.ts";
 
 export type Act = readonly [first: number, count: number, fps: number, speed: number];
 export { MINE };
@@ -59,7 +60,7 @@ const posed = (table: Uint16Array, bones: number, bone: number, { x: first, y: c
   const low = Math.floor(at), k = at - low;
   for (const [frame, part] of [[first + low % count, 1 - k], [first + (low + 1) % count, k]] as const) if (part) for (let q = 0, o = (frame * bones + bone) * 12; q < 12; q += 1) into[q] += THREE.DataUtils.fromHalfFloat(table[o + q]) * part * share;
 };
-/** The player's own body. `poses` is a file, or rows that somebody writes himself. After the rows of a file there is one more, for what he does with a gun on a ride. With `helmeted` he leaves his hat at home. */
+/** The player's own body. `poses` is a file, or rows that somebody writes himself. After the rows of a file there is one more, for a jump and for what he does with a gun on a ride. With `helmeted` he leaves his hat at home. */
 export const figure = async (id: string, bones: number, frames: number, floor: THREE.IUniform<number>, poses: string | Uint16Array = id, helmeted = false) => {
   const [map, summer, skull, table] = await Promise.all([sheet(wardrobe(id)), shape(wardrobe(id)), once("my skull", skullOf), typeof poses === "string" ? fetch(`/models/folk/${poses.includes(".") ? poses : `${poses}.bones`}`).then((r) => { if (!r.ok) throw new Error(`${poses}.bones ${r.status}`); return r.arrayBuffer(); }) : poses]);
   const live = table instanceof Uint16Array, wide = bones * 12, own = (): Uint16Array => { const all = new Uint16Array((frames + 1) * wide); all.set(new Uint16Array(table as ArrayBuffer).subarray(0, frames * wide)); return all; }, cells = live ? table : own(), mixed = new Float32Array(wide), before = new THREE.Vector2(), feel = { uFists: { value: new THREE.Vector2() }, uGust: { value: new THREE.Vector2() }, uHands: { value: Array.from({ length: 6 }, () => new THREE.Vector3()) } }, twelve = new Float64Array(12), rows = new THREE.DataTexture(cells, bones * 3, live ? frames : frames + 1, THREE.RGBAFormat, THREE.HalfFloatType), one = { value: new THREE.Vector3(0, 1, 0) }, two = { value: new THREE.Vector3(0, 1, 0) }, mix = { value: 0 }, more = { ...feel, uBones: { value: rows }, uOne: one, uTwo: two, uMix: mix, uFloor: floor, wear: { value: new THREE.Vector4() }, uSkull: { value: skull }, uCut: { value: CUTS.indexOf(row.cut as (typeof CUTS)[number]) } }, cutOf = (name: string): number => CUTS.indexOf(name as (typeof CUTS)[number]);
@@ -86,24 +87,24 @@ export const figure = async (id: string, bones: number, frames: number, floor: T
     if (mix.value) posed(cells, bones, bone, two.value, mix.value, e);
     return m.set(e[0], e[1], e[2], e[3], e[4], e[5], e[6], e[7], e[8], e[9], e[10], e[11], 0, 0, 0, 1);
   };
+  /** Draws him from the row after those of his file. */
+  const spare = (from: Float32Array): void => {
+    for (let q = 0; q < wide; q += 1) cells[frames * wide + q] = THREE.DataUtils.toHalfFloat(from[q]);
+    rows.needsUpdate = true;
+    one.value.set(frames, 1, 0);
+    two.value.copy(one.value);
+    mix.value = 0;
+  };
   /** On a ride with something in his hand: the mixed pose goes through whatever he holds, and is drawn from the spare row. */
   const holding = (): void => {
     const rides = live || id !== MINE.body ? undefined : hold.astride?.rides;
     if (rides) {
       for (let n = 0; n < bones; n += 1) { const e = twelve.fill(0); posed(cells, bones, n, one.value, 1 - mix.value, e); if (mix.value) posed(cells, bones, n, two.value, mix.value, e); mixed.set(e, n * 12); }
       if (!armed) before.copy(feel.uFists.value);
-      if (rides(whole, mixed, feel)) {
-        armed = true;
-        for (let q = 0; q < wide; q += 1) cells[frames * wide + q] = THREE.DataUtils.toHalfFloat(mixed[q]);
-        rows.needsUpdate = true;
-        one.value.set(frames, 1, 0);
-        two.value.copy(one.value);
-        mix.value = 0;
-        return;
-      }
+      if (rides(whole, mixed, feel)) { armed = true; spare(mixed); return; }
     }
     if (armed) { armed = false; feel.uFists.value.copy(before); }
   };
-  return { whole, skull, joint, /** How far each hand is closed, and how the wind pulls at his clothes. */ feel, /** After the rows that he was given have changed. */ fresh: () => { rows.needsUpdate = true; }, play: (a: Act, at: number, b: Act = a, bt = at, k = 0) => { if (id === MINE.body) weather(); one.value.set(a[0], a[1], at); two.value.set(b[0], b[1], bt); mix.value = k; holding(); } };
+  return { whole, skull, joint, /** How far each hand is closed, and how the wind pulls at his clothes. */ feel, /** After the rows that he was given have changed. */ fresh: () => { rows.needsUpdate = true; }, /** Two acts, or in a jump the body that somebody mixed for this moment. */ play: (a: Act, at: number, b: Act = a, bt = at, k = 0, jump: Jumped | null = null) => { if (id === MINE.body) weather(); one.value.set(a[0], a[1], at); two.value.set(b[0], b[1], bt); mix.value = k; holding(); if (jump && !live) spare(jump.cells); } };
 };
 export type Figure = Awaited<ReturnType<typeof figure>>;
