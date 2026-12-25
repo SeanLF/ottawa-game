@@ -5,6 +5,7 @@ import { input } from "./controls";
 import { me, still } from "./core";
 import type { Deck } from "./decks";
 import type { Inside } from "./inside";
+import type { Sign } from "./signs";
 import { northOffset } from "./frame";
 import { light } from "./light";
 import { skies } from "./skies";
@@ -21,12 +22,12 @@ import { live, say, see, show, store } from "./chrome/view";
 export interface Me { x: number; y: number; look: number; tilt: number; lift: number; dream: number; indoors: number | null }
 export interface World {
   me: Me; still: boolean;
-  tiles: Map<string, { i: number; j: number }>; busy: Map<string, unknown>; decks: Deck[];
+  tiles: Map<string, { i: number; j: number; signs: readonly Sign[] }>; busy: Map<string, unknown>; decks: Deck[];
   go(x: number, y: number, land?: boolean, more?: { face?: number; tilt?: number }): void; clearSpot(x: number, y: number): [number, number]; solid(x: number, y: number): unknown; turn(): void;
   tour(): { x: number; y: number; rush?: unknown } | null; speed(): number; street(): string; roads(): Road[]; shown(): boolean;
-  mall(): Pick<Inside, "plan" | "nearest" | "outside"> | null; enter(x: number, y: number, level: number): void;
+  there(x: number, y: number): boolean; mall(): Pick<Inside, "plan" | "nearest" | "outside"> | null; enter(x: number, y: number, level: number): void;
 }
-const world: World = { me, still, tiles: new Map(), busy: new Map(), decks: [], go: (x, y) => { Object.assign(me, { x, y }); }, clearSpot: (x, y) => [x, y], solid: () => false, turn: () => { me.dream = me.dream ? 0 : 1; }, tour: () => null, speed: () => 0, street: () => "", roads: () => [], shown: () => false, mall: () => null, enter: () => {} };
+const world: World = { me, still, tiles: new Map(), busy: new Map(), decks: [], go: (x, y) => { Object.assign(me, { x, y }); }, clearSpot: (x, y) => [x, y], solid: () => false, turn: () => { me.dream = me.dream ? 0 : 1; }, tour: () => null, speed: () => 0, street: () => "", there: () => false, roads: () => [], shown: () => false, mall: () => null, enter: () => {} };
 let marks: Landmark[] = [], attached = false, ready = Infinity;
 landmarks.then((l) => { marks = l; });
 const place = () => {

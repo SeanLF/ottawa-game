@@ -1,9 +1,10 @@
 import { type Deck, holds } from "../decks";
 import type { World } from "../chrome";
 import { CELL, name, sunWay } from "../core";
-import { beside } from "./beside";
-import { roomy } from "../landing";
-import type { Found } from "./finder.ts";
+import { away, beside, type Room, roomAt } from "./beside";
+import { front, roomy, shut } from "../landing";
+import type { Sign } from "../signs";
+import { type Found, plain } from "./finder.ts";
 import known from "./known.json";
 
 export interface Spot { x: number; y: number }
@@ -15,7 +16,7 @@ export const nearestOn = (ax: number, ay: number, bx: number, by: number, x: num
 
 export type Road = [string, number[]];
 export interface Landmark { name: string; mx: number; my: number; r: number }
-export interface Plan { spot(): Spot; towards?(from: Spot): Spot; tilt?: number; needs: Spot[] }
+export interface Plan { spot(): Spot; towards?(from: Spot): Spot; tilt?: number; needs: Spot[]; room?(): Room | null; inside?: boolean }
 
 export const landmarks: Promise<Landmark[]> = fetch("/models/index.json").then((r) => r.json()).then((l: Landmark[]) => {
   const largest = new Map<string, Landmark>();
@@ -27,24 +28,34 @@ export const deckName = (decks: Deck[], { x, y }: Spot) => {
   const d = decks.find((k) => k.name && holds(k.rings, x, y));
   return d ? english(d.name) : "";
 };
-export const away = (a: Spot, b: Spot) => Math.hypot(a.x - b.x, a.y - b.y);
-export const loaded = (world: World, p: Spot) => world.tiles.has(name(Math.floor(p.x / CELL), Math.floor(p.y / CELL)));
+export { away };
+export const loaded = (world: World, p: Spot) => world.there(p.x, p.y);
 const clear = (world: World, p: Spot): Spot => { const inn = world.mall(), from = beside(inn, p), [x, y] = world.clearSpot(from.x, from.y); return beside(inn, { x, y }); };
 const along = (world: World, p: Way) => {
   const long = Math.hypot(p.dx, p.dy) || 1, dx = p.dx / long, dy = p.dy / long, way = dx * Math.cos(world.me.look) + dy * Math.sin(world.me.look) < 0 ? -1 : 1;
   const view = ({ x, y }: Spot, w: number) => { let d = 0; while (d < 90 && !(loaded(world, { x: x + dx * w * d, y: y + dy * w * d }) && world.solid(x + dx * w * d, y + dy * w * d))) d += 3; return d; };
   return (from: Spot): Spot => { const w = view(from, way) < 60 && view(from, -way) > view(from, way) ? -way : way; return { x: from.x + dx * w, y: from.y + dy * w }; };
 };
-export const spotOn = (world: World, p: Spot): Plan => {
-  const road = nearest(world.roads().map(([, line]) => line), p), onRoad = road.far < 8, plan: Plan = { spot: () => clear(world, p), needs: [p] };
+export const spotOn = (world: World, p: Spot, level = 0): Plan => {
+  const road = nearest(world.roads().map(([, line]) => line), p), onRoad = road.far < 8, plan: Plan = { spot: () => clear(world, p), needs: [p], room: () => roomAt(world.mall()?.plan, p, level) };
   if (onRoad) return { ...plan, spot: () => clear(world, road), towards: along(world, road) };
   return { ...plan, spot: () => world.solid(p.x, p.y) && loaded(world, p) && road.far < 90 ? clear(world, road) : clear(world, p), towards: (from) => away(from, road) < 8 ? along(world, road)(from) : { x: from.x + Math.cos(world.me.look), y: from.y + Math.sin(world.me.look) } };
 };
 
 const sunny = Math.atan2(-sunWay.z, sunWay.x);
-const facing = (world: World, { x, y }: Spot): Plan => {
-  const road = nearest(world.roads().map(([, line]) => line), { x, y }), near = road.far < 60;
-  return { spot: () => clear(world, near ? road : { x, y }), towards: () => ({ x, y }), tilt: 0.12, needs: near ? [{ x, y }, road] : [{ x, y }] };
+const SHOP = 60, STAND = 9;
+const signOf = (world: World, { name: called, x, y }: Spot & { name: string }): Sign | undefined => {
+  const i = Math.floor(x / CELL), j = Math.floor(y / CELL), far = ([ax, ay, bx, by]: Sign) => Math.hypot((ax + bx) / 2 - x, (ay + by) / 2 - y);
+  return [-1, 0, 1].flatMap((a) => [-1, 0, 1].flatMap((b) => (world.tiles.get(name(i + a, j + b))?.signs ?? []).filter((s) => plain(s[6]) === plain(called) && far(s) < SHOP))).sort((a, b) => far(a) - far(b))[0];
+};
+const facing = (world: World, { name: called, x, y, ways = [] }: Found): Plan => {
+  const p = { x, y }, look = () => {
+    const sign = signOf(world, { name: called, x, y });
+    if (!sign) return { at: p, from: front(world.solid, [...world.roads().map(([, line]) => line), ...ways], p) ?? p };
+    const [ax, ay, bx, by] = sign, at = { x: (ax + bx) / 2, y: (ay + by) / 2 }, long = Math.hypot(bx - ax, by - ay) || 1, out = (by - ay) / long, side = (ax - bx) / long, way = world.solid(at.x + out * 3, at.y + side * 3) ? -STAND : STAND;
+    return { at, from: { x: at.x + out * way, y: at.y + side * way } };
+  };
+  return { spot: () => clear(world, look().from), towards: () => look().at, tilt: 0.12, needs: [p] };
 };
 export const viewOf = (world: World, { mx, my, r }: Landmark): Plan => {
   const hard = (x: number, y: number) => loaded(world, { x, y }) && world.solid(x, y);
@@ -53,7 +64,7 @@ export const viewOf = (world: World, { mx, my, r }: Landmark): Plan => {
     let best: Spot = { x: mx + Math.cos(sunny) * (r + 60), y: my + Math.sin(sunny) * (r + 60) }, most = -Infinity;
     for (const back of [60, 35, 95]) for (let k = 0; k < 16; k += 1) {
       const a = sunny + k * Math.PI / 8, c = Math.cos(a), s = Math.sin(a), at = (d: number): [number, number] => [mx + c * (r + d), my + s * (r + d)];
-      if (!roomy(hard, ...at(back))) continue;
+      if (!roomy(hard, ...at(back)) || shut(hard, ...at(back))) continue;
       let open = 1;
       for (let d = back - 4; d > 6 && open; d -= 4) if (hard(...at(d))) open = 0;
       const road = nearest(roads, { x: at(back)[0], y: at(back)[1] }).far < 14 ? 0.8 : 0, score = open * 3 + Math.cos(a - sunny) + road - Math.abs(back - 60) / 120;
@@ -86,9 +97,13 @@ const onStreet = (world: World, lines: number[][]): Plan => {
   return { spot: () => clear(world, p), towards: along(world, p), needs: [p] };
 };
 export const rough = ({ x, y }: Spot): boolean => Math.abs(x) > BUILT.x || Math.abs(y) > BUILT.y;
-export const planOf = (world: World, marks: Landmark[], { name, kind, x, y, lines }: Found): Plan => {
-  const view = known.find((k) => k.name === name), mark = marks.find((m) => m.name === name);
+export const planOf = (world: World, marks: Landmark[], found: Found): Plan => {
+  const { level, kind, lines } = found, plan = outside(world, marks, found);
+  return lines || kind === "area" || kind === "station" ? plan : { ...plan, room: () => roomAt(world.mall()?.plan, found, level), inside: level !== undefined };
+};
+const outside = (world: World, marks: Landmark[], found: Found): Plan => {
+  const { name, kind, x, y, lines } = found, view = known.find((k) => k.name === name), mark = marks.find((m) => m.name === name);
   if (kind === "landmark" && view) return { spot: () => clear(world, { x, y }), towards: () => ({ x: view.see[0], y: view.see[1] }), tilt: 0.1, needs: [{ x, y }] };
   if (kind === "landmark" && mark) return viewOf(world, mark);
-  return lines ? onStreet(world, lines) : facing(world, { x, y });
+  return lines ? onStreet(world, lines) : facing(world, found);
 };

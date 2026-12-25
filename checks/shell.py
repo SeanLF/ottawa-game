@@ -142,7 +142,10 @@ def searching(g):
     g.keyboard.press("Enter"); g.wait_for_timeout(300); check("Enter waits for the names", at() == start, at())
     for r in late: r.continue_()
     g.unroute("**/models/finds-names-*.json"); g.wait_for_function("() => Math.hypot(lab.me.x - 13109, lab.me.y - 2340) < 60", timeout=20000); check("and then it goes to Chapel Hill South", True)
-    g.keyboard.press("/"); find.fill("rideau centre"); g.wait_for_timeout(500); g.keyboard.press("Enter"); g.wait_for_timeout(5000); check("Rideau Centre is where the shops are", math.dist(at(), (352, 587)) < 80, at())
+    g.keyboard.press("/"); find.fill("rideau centre"); g.wait_for_timeout(500); g.keyboard.press("Enter"); g.wait_for_function("() => lab.me.indoors === 0 && !lab.walker.trip()", timeout=60000); g.wait_for_timeout(1500); check("Rideau Centre ends inside it", math.dist(at(), (383, 577)) < 40 and g.evaluate("lab.me.indoors") == 0, [at(), g.evaluate("lab.me.indoors")])
+    g.keyboard.press("/"); find.fill("apple"); g.wait_for_timeout(700); check("inside, its own shops come first", g.locator("[cmdk-item]").first.inner_text().startswith("Apple Store"), g.locator("[cmdk-item]").first.inner_text())
+    g.keyboard.press("Enter"); g.wait_for_timeout(6000); check("and the way there ends on their floor", math.dist(at(), (489, 516)) < 12 and g.evaluate("lab.me.indoors") == 1, [at(), g.evaluate("lab.me.indoors")])
+    g.keyboard.press("/"); find.fill("national gallery"); g.wait_for_timeout(700); g.keyboard.press("Enter"); g.wait_for_timeout(8000); check("the National Gallery is seen from the street before it", math.dist(at(), (-177, 910)) < 15 and g.evaluate("lab.me.indoors ?? null") is None, at()); print(picture(g, "search-gallery"))
     g.keyboard.press("/"); find.fill("zzqq"); g.wait_for_timeout(500); check("a word that is nowhere is said so", empty.is_visible())
     first = lambda q: (find.fill(q), g.wait_for_timeout(900), g.locator("[cmdk-item]").first.inner_text().split("\n")[0])[2]
     for q, want in (("287 maclaren st", "287 MacLaren Street"), ("25 rue laurier", "25 Rue Laurier"), ("99999 orleans blvd", "Orléans Boulevard")): check(f"{q} is found", first(q) == want, first(q))

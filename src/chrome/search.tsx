@@ -24,7 +24,8 @@ export const Search = ({ world, visit, clear }: { world: World; visit: (plan: Pl
   const [text, setText] = useState(""), [marked, setMarked] = useState(""), answer = useSyncExternalStore(finding.on, finding.get);
   const point = useMemo(() => pointOf(text, { toLngLat, toLocal }), [text]), ready = !!point || answer?.text === text;
   const groups = !open || point?.outside ? [] : point ? [[{ ...point, area: "", kind: "place" as const, far: away(point, world.me) }]] : answer?.groups ?? [], found: Found[] = groups.flat();
-  useEffect(() => { if (open && !point) finding.ask({ text, x: world.me.x, y: world.me.y }); }, [open, text, world, point]);
+  useEffect(finding.warm, []);
+  useEffect(() => { if (open && !point) finding.ask({ text, x: world.me.x, y: world.me.y, indoors: world.me.indoors !== null }); }, [open, text, world, point]);
   const far = found.some(rough);
   const at = found.some((f) => id(f) === marked) ? marked : found[0] ? id(found[0]) : "";
   const leave = () => { due.current = false; show("finding", false); if (see("device") === "pad") setText(""); };
