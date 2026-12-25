@@ -8,6 +8,8 @@ import type { Stage } from "../games";
 import type { Board } from "../games/board";
 import { register } from "../games/register.ts";
 import { happen, onHappen } from "../happens.ts";
+import { clops } from "../old/clops";
+import { past } from "../past";
 import { rowOf } from "../people/clothes";
 import { rows, type Vehicle } from "../player/move.ts";
 import { type Mount, taken, worn } from "../player/taken.ts";
@@ -69,7 +71,7 @@ export const taking = (site: Site) => {
     const street = site.street(), herd = site.crowd()?.herd ?? [], t = uni.uT.value;
     if (!street || t - stocked < STOCKS) return;
     stocked = t;
-    const { room } = rides.stands, { put, away } = changes(locked, waiting([...site.stands(KINDS, me.x, me.y, room * 1.3), ...cargo()], me, me.dream > 0), gone);
+    const { room } = rides.stands, { put, away } = changes(locked, waiting(past() ? [] : [...site.stands(KINDS, me.x, me.y, room * 1.3), ...cargo()], me, me.dream > 0), gone);
     for (const key of away) { const one = locked.get(key); locked.delete(key); if (one) street.unpark(one); }
     for (const { key, ...w } of put) { const one = fits(w, site.free, site.posts) && street.park({ ...w, z: site.ground(w.x, w.y) }); if (one) locked.set(key, one); }
     if (left.length > KEEPS) { const k = left.findIndex(far); if (k >= 0) street.unpark(left.splice(k, 1)[0]); }
@@ -243,11 +245,22 @@ export const taking = (site: Site) => {
     const leaves = law.board(), hurt = Math.round(worn.now), board = leaves || up || hurt ? { ...(leaves ?? EMPTY), ...(now && up && { counts: now.rounds === null ? [] : [{ says: now.loads ? "Loading" : now.says, value: now.rounds }], ...(t - drawn < GUIDES && { keys: [now.rounds === null ? { action: "fire", says: "Swing" } : { action: input.device() === "pad" ? "arms" : "board", says: "Load" }, { action: "wheel", says: "Put away" }] }) }), ...(hurt && { counts: [{ says: last.ride ? rows[last.ride as Vehicle].label : "", value: WRECK - hurt, tone: hurt > ram.smokes ? "#e5484d" : hurt > 25 ? "#e2a336" : "#46a758" }] }), sight: !now || !up ? "off" as const : now.scope && now.aim > 0.85 ? "scope" as const : now.aim > 0.5 ? "aim" as const : "hip" as const, hits: now?.hits ?? 0 } : null, next = JSON.stringify(board);
     if (next !== told) { told = next; show("game", board); }
   };
+  const beat = (at: Spot, lasts: number): void => sound.hooves(heard(at), lasts);
+  /** The horses before carts and carriages, and one that breaks out of its shafts. */
+  const pulled = (): Loose[] => (site.street()?.rides ?? []).flatMap(({ team }) => (team && !team.gone ? [team] : []));
+  const frees = (horse: object, way: number): boolean => {
+    const street = site.street(), r = street?.rides.find(({ team }) => team === horse), b = r ? street?.unhitch(r, way) : null;
+    if (!b) return false;
+    site.crowd()?.herd.push(b);
+    sound.whinny(heard(b));
+    for (let k = 0; k < 6; k += 1) sound.hooves(heard({ x: b.x + Math.cos(way) * k * 5, y: b.y + Math.sin(way) * k * 5 }), 0.4 + k * 0.4);
+    return true;
+  };
   return {
     law,
     step: (dt: number, out: boolean): void => {
       const crowd = site.crowd(), pose = site.pose(), own = taken.now, here = site.player();
-      if (crowd && ruled !== crowd) { ruled = crowd; crowd.minds({ least: 0, begin: () => {}, of, placed: () => law.placed() }); gun = armed(crowd, site.view, law, (what) => {
+      if (crowd && ruled !== crowd) { ruled = crowd; crowd.minds({ least: 0, begin: () => {}, of, placed: () => law.placed() }); gun = armed(crowd, site.view, { ...law, drawn: pulled, frees }, (what) => {
         if (what === "bang" && law.leaves()) law.notes(what); else did(what, true);
         if (what !== "memorial" || !minded()) return;
         gun?.calm();
@@ -265,7 +278,7 @@ export const taking = (site: Site) => {
       engine.step(dt, kind && kind !== "light" ? VOICES[kind] : null, pose.speed, Math.max(input.hold("rise"), input.stick("walk")[1]), kind ? pose.drift : 0);
       if (kind && site.view) tyres ??= skid(site.view.scene);
       if (tyres) { const body = kind ? bodyOf(pose.ride as Vehicle) : null; tyres(body && pose, body?.rear ?? 0, body?.wide ?? 0); }
-      if (out) { stock(); posts.step(did); }
+      if (out) { stock(); posts.step(did); if (past()) clops(site.street()?.rides ?? [], beat); }
       if (minded()) law.step(dt, { here: here !== null, speed: pose.speed, riding: pose.ride !== null, inside: own !== null && rows[own.ride].found === true, robbed: [...robbed.keys()] }); else law.drop(dt);
       const { game } = world.get(), ready = out && input.layers.every((l) => ROOMS.has(l));
       gun?.rest(game !== "none");

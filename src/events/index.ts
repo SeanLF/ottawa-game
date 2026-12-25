@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { company } from "../bodies";
 import { lots, me, uni } from "../core";
 import type { Row } from "../placed/rows";
+import { past } from "../old/shader";
 import { layers, world } from "../world";
 import { all, type Event, open, type Style, stands } from "./on";
 
@@ -43,7 +44,7 @@ export const events = async (scene: THREE.Scene, { put, drop }: Placed, height: 
   };
   const clear = ({ event, ids, light }: Up): void => { ids.forEach(drop); if (light) { scene.remove(light); light.geometry.dispose(); } up.delete(event.id); };
   const look = (): void => {
-    const { month } = world.get(), near = (e: Event) => Math.hypot((e.line[0][0] + e.line[1][0]) / 2 - me.x, (e.line[0][1] + e.line[1][1]) / 2 - me.y) < REACH, due = all.filter((e) => stands(e, month, style()) && near(e));
+    const { month } = world.get(), near = (e: Event) => Math.hypot((e.line[0][0] + e.line[1][0]) / 2 - me.x, (e.line[0][1] + e.line[1][1]) / 2 - me.y) < REACH, due = past() ? [] : all.filter((e) => stands(e, month, style()) && near(e));
     for (const u of [...up.values()]) if (!due.includes(u.event)) clear(u);
     if (due.length && !plans && !asked) { asked = true; import("./laid.json").then((got) => { plans = got.default as unknown as Record<string, Laid>; }, (e) => { asked = false; console.warn("no events", String(e)); }); }
     if (plans) for (const e of due) if (!up.has(e.id)) raise(e, plans[e.id]);

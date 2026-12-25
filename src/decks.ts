@@ -6,19 +6,21 @@ import { fromEdge, type Overhead } from "./city/shelter";
 import { type Apron, ramps } from "./apron";
 import { BELLY, block, face, heap, raise, sheet } from "./masonry";
 import { WET, WETTED } from "./neon/shader";
+import { EARTH, RELIEF } from "./old/shader";
 import { slush } from "./slush";
 
 interface Road { line: [number, number, number][]; wide: number; lanes: number; way: string }
 export interface Deck { name: string; dry: number; closed?: number; rings: [number, number, number, number][][]; v: number[]; t: number[]; grid: { x: number; y: number; n: number; z: number[] }; roads: Road[]; truss: [ax: number, ay: number, bx: number, by: number, low: number, high: number][]; piers?: [x: number, y: number, ex: number, ey: number, wide: number, high: number, low: number, stone?: number][]; aprons?: Apron[]; when?: () => boolean }
-const THICK = 1.15, CAP = 0.9, top = patch(Object.assign(new THREE.MeshStandardMaterial({ roughness: 0.95 }), { defines: { ...WET } }), "deck", "attribute float rim; varying float vRim; varying vec2 vAt; varying float vDream;", "vRim = rim; vAt = vec2(position.x, -position.z); vDream = dreamAt(vAt);", `varying float vRim; varying vec2 vAt; varying float vDream; float glaze = 0.95;${slush}`, {
+const THICK = 1.15, CAP = 0.9, top = patch(Object.assign(new THREE.MeshStandardMaterial({ roughness: 0.95 }), { defines: { ...WET } }), "deck", "attribute float rim; varying float vRim; varying vec2 vAt; varying float vDream;", "vRim = rim; vAt = vec2(position.x, -position.z); vDream = dreamAt(vAt);", `varying float vRim; varying vec2 vAt; varying float vDream; float glaze = 0.95;${EARTH}${slush}`, {
   color_fragment: `float grit = noise2(vAt * 34.0) * 0.5 + noise2(vAt * 90.0) * 0.5; vec3 tar = vec3(0.235, 0.23, 0.225) * (0.86 + 0.26 * grit) * (0.9 + 0.2 * noise2(vAt * 0.4));
 vec2 p = vAt / 1.5, f = fract(p); float w = fwidth(p.x) + 0.006, joint = 1.0 - box1(0.012, 0.988, f.x, w) * box1(0.012, 0.988, f.y, w); vec3 pave = vec3(0.43, 0.42, 0.39) * (0.9 + 0.14 * hash2(floor(p)) + 0.1 * (grit - 0.5)); pave = mix(pave, vec3(0.17), joint * 0.6);
-float soft = fwidth(vRim) + 0.02, walk = 1.0 - smoothstep(2.5 - soft, 2.5 + soft, vRim), kerb = walk * smoothstep(2.3 - soft, 2.3 + soft, vRim); vec3 now = mix(mix(tar, pave, walk), vec3(0.52, 0.51, 0.48), kerb);
+float soft = fwidth(vRim) + 0.02, walk = 1.0 - smoothstep(2.5 - soft, 2.5 + soft, vRim), kerb = walk * smoothstep(2.3 - soft, 2.3 + soft, vRim); vec3 now = mix(mix(tar, pave, walk), vec3(0.52, 0.51, 0.48), kerb); if (uOld.x > 0.004) { float pxO = max(length(dFdx(vAt)), length(dFdy(vAt))); now = mix(now, mix(oldRoad(vAt, vRim - 2.5, vec2(0.0), pxO), oldPlanks(vAt, vRim - 2.5, vec2(0.0), vec2(0.86, 0.51), pxO), walk), uOld.x); }
 float g1 = fbm(vAt * 0.9), g2 = noise2(vAt * 7.0), g3 = noise2(vAt * 19.0); vec3 lawn = mix(vec3(0.075, 0.135, 0.03), vec3(0.24, 0.31, 0.085), g1 * 0.55 + g2 * 0.25 + g3 * 0.25); lawn = mix(lawn, mix(vec3(0.60, 0.46, 0.14), vec3(0.48, 0.24, 0.40), step(0.5, noise2(vAt * 0.4))), step(0.88, g3) * step(0.45, g1) * 0.8);
 vec2 b = vAt * mat2(0.86, 0.51, -0.51, 0.86) * vec2(5.5, 0.45); b.y += hash2(vec2(floor(b.x), 1.0)); float seam = 1.0 - box1(0.05, 0.95, fract(b.x), fwidth(b.x) + 0.03); vec3 board = mix(vec3(0.34, 0.22, 0.12), vec3(0.52, 0.36, 0.21), hash2(floor(b))) * (0.85 + 0.25 * noise2(vAt * vec2(3.0, 30.0))); board = mix(board, vec3(0.08), seam * 0.6 * (1.0 - smoothstep(0.3, 0.9, fwidth(b.x))));
 if (uSeason.x > 0.1) { Ice ice = iceOn(vAt, tar, vRim - 2.5); float icy = (1.0 - walk) * (1.0 - vDream) * smoothstep(0.1, 0.7, uSeason.x); now = mix(now, ice.rgb, icy); glaze = mix(glaze, ice.rough, icy); ploughed = icy; } float bed = smoothstep(0.35, 0.45, vRim) * (1.0 - smoothstep(2.2, 2.5, vRim + 1.2 * noise2(vAt * 0.35))); diffuseColor.rgb = mix(now, mix(board, lawn, bed), smoothstep(0.2, 0.8, vDream));`,
   roughnessmap_fragment: "roughnessFactor = glaze;",
-}, { ...WETTED }), line = patch(new THREE.MeshStandardMaterial({ roughness: 0.8, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 }), "line", "varying float vDream;", "vDream = dreamAt(vec2(position.x, -position.z));", "varying float vDream;", { color_fragment: "if (vDream > 0.4) discard; diffuseColor.rgb = vec3(0.76);" });
+  normal_fragment_maps: RELIEF,
+}, { ...WETTED }), line = patch(new THREE.MeshStandardMaterial({ roughness: 0.8, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 }), "line", "varying float vDream;", "vDream = dreamAt(vec2(position.x, -position.z));", "varying float vDream;", { color_fragment: "if (vDream > 0.4 || uOld.x > 0.5) discard; diffuseColor.rgb = vec3(0.76);" });
 const all: { box: [number, number, number, number]; rings: Deck["rings"]; grid: Deck["grid"]; when?: () => boolean }[] = [];
 export const lay = (d: Deck) => {
   if (d.closed) return;

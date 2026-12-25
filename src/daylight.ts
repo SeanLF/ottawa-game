@@ -2,6 +2,7 @@ import { type Light, light, veil } from "./light";
 import { uGarden, uNight, uSeason, uWet } from "./season";
 import { dressed } from "./neon/rules";
 import { uNeon } from "./neon/shader";
+import { uOld } from "./old/shader";
 import { edition } from "./shell/tables";
 import { skies } from "./skies";
 import { versionOf } from "./versions";
@@ -13,27 +14,29 @@ const NAMES = ["snow", "autumn", "spring", "bare", "lawn", "beds", "boxes", "vin
 interface Sky { apply: (l: Light, milky: number, cloud: number) => void; reflect: () => void }
 type Loose = Record<string, number | number[]>;
 export const daylight = ({ apply, reflect }: Sky, still: boolean) => {
-  const aimed = () => { const { month, hour, style } = world.get(), air = skies(), own = versionOf(style), plain = light(month, hour, air.snow); return { air, own, sun: own ? dressed(plain, own.light, own.day) : plain, key: `${style} ${edition.now} ${month} ${hour} ${NAMES.map((n) => air[n]).join(" ")}` }; };
-  let { air: goal, sun: glow, own: first } = aimed(), neon = first ? 1 : 0, air: Weather = { ...goal }, mirrored = -1e9, settled = false, lit = "", drawn = glow;
+  const aimed = () => { const { month, hour, style } = world.get(), air = skies(), own = versionOf(style), plain = light(month, hour, air.snow); return { air, own, style, sun: own ? dressed(plain, own.light, own.day) : plain, key: `${style} ${edition.now} ${month} ${hour} ${NAMES.map((n) => air[n]).join(" ")}` }; };
+  let { air: goal, sun: glow, own: first, style: was } = aimed(), neon = was === "cyberpunk" ? 1 : 0, old = was === "old" ? 1 : 0, air: Weather = { ...goal }, mirrored = -1e9, settled = false, lit = "", drawn = glow;
   return {
     air: (): Weather => air,
     light: () => drawn,
     shift: (dt: number, now: number): void => {
-      const { air: next, sun: aim, own, key } = aimed(), k = still ? 1 : 1 - Math.exp(-dt * QUICK);
+      const { air: next, sun: aim, own, style, key } = aimed(), k = still ? 1 : 1 - Math.exp(-dt * QUICK);
       if (settled && lit === key) return;
       let gap = 0;
-      const ease = (a: number, b: number) => { gap = Math.max(gap, Math.abs(b - a)); return a + (b - a) * k; }, old = glow as unknown as Loose;
+      const ease = (a: number, b: number) => { gap = Math.max(gap, Math.abs(b - a)); return a + (b - a) * k; }, before = glow as unknown as Loose;
       goal = next;
       air = Object.fromEntries(NAMES.map((n) => [n, ease(air[n], goal[n])])) as unknown as Weather;
-      glow = Object.fromEntries(Object.entries(aim).map(([n, v]) => { const was = old[n]; return [n, Array.isArray(v) && Array.isArray(was) ? v.map((q: number, i: number) => ease(was[i], q)) : ease(was as number, v as number)]; })) as unknown as Light;
+      glow = Object.fromEntries(Object.entries(aim).map(([n, v]) => { const from = before[n]; return [n, Array.isArray(v) && Array.isArray(from) ? v.map((q: number, i: number) => ease(from[i], q)) : ease(from as number, v as number)]; })) as unknown as Light;
       const l = Math.hypot(...glow.way) || 1;
       glow.way = glow.way.map((v) => v / l) as Light["way"];
       Object.assign(uSeason.value, { x: air.snow, y: air.autumn, z: air.spring, w: air.bare });
       Object.assign(uGarden.value, { x: air.lawn, y: air.beds, z: air.boxes, w: air.vines });
       uWet.value = Math.min(1, air.rain * 2 + air.snow * (1 - air.snow) * THIN);
       uNight.value = glow.night;
-      neon = ease(neon, own ? 1 : 0);
-      if (own) first = own;
+      neon = ease(neon, style === "cyberpunk" ? 1 : 0);
+      old = ease(old, style === "old" ? 1 : 0);
+      uOld.value.x = old;
+      if (style === "cyberpunk") first = own;
       const much = neon * (first ? first.day + (1 - first.day) * glow.night : 0);
       Object.assign(uNeon.value, { x: much, y: much * (first?.wet ?? 0), z: much * (first?.haze ?? 0), w: neon });
       const milky = Math.max(air.snowing, air.mist, air.rain * 0.7);

@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { me, uni } from "../core";
 import { hash } from "../design/compose";
+import { past } from "../old/shader";
 import { world } from "../world";
 import { field } from "./field";
 import { hear, lost, type Report, report, type Row, type Track, where } from "./flight";
@@ -49,6 +50,7 @@ export const planes = async (scene: THREE.Scene, camera: THREE.PerspectiveCamera
   });
   const invented = (now: number, dream: boolean): Seen[] => pattern(port, now, dream ? SOLARPUNK : TODAY).map((p) => { const z = ground(p.x, p.y) ?? home, up = p.up ?? 0, k = soft(0, 60, up); return { ...p, z: p.kind === 2 ? Math.max(z, home - 45) + up : z * (1 - k) + home * k + up, flies: p.up !== null }; });
   const step = (dt: number): void => {
+    if (past()) { for (const mesh of all) mesh.visible = false; marks?.show(Infinity, 0); sound(Infinity, false); return; }
     const now = clock(), dream = me.dream > 0.5, { now: minute, month } = world.get(), real = minute && live && !dream, eye = camera.position, near = Math.hypot(me.x - FIELD[0], me.y - FIELD[1]);
     ask(now);
     const moving = real ? heard(now, dt) : invented(now, dream), still = standing(dream).filter((s) => !moving.some((m) => !m.flies && Math.hypot(m.x - s.x, m.y - s.y) < STAND)), cold = month < 4 || month > 10 ? HIGH : HIGH + 700;

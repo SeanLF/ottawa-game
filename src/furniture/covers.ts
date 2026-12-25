@@ -18,7 +18,7 @@ if (dreamt < 0.5 || drain) { metal = mix(metal, metal * vec3(1.12, 0.94, 0.78), 
 float patchy = drain ? 0.0 : step(vMark.w, 0.45) * (1.0 - dreamt), edge = 1.55 + 0.1 * noise2(vec2(atan(on.y, on.x) * 3.0, vMark.w * 40.0)), mend = patchy * (1.0 - smoothstep(edge - 0.08, edge, from)) * 0.5, grime = (1.0 - smoothstep(1.0, 1.14, from)) * 0.45;
 float cold = smoothstep(0.1, 0.6, uSeason.x), warm = cold * (1.0 - smoothstep(1.15, 2.1 + 0.5 * rough, from)) * (drain ? 0.35 : 0.85);
 float cover = max(max(mend, grime), warm); vec3 ground = mix(vec3(0.045, 0.044, 0.043), vec3(0.03, 0.031, 0.033), warm);
-diffuseColor = vec4(mix(ground, metal, inside), mix(cover, 1.0, inside) * reach * (1.0 - dreamt * step(1.5, vMark.z))); if (diffuseColor.a < 0.01) discard; worn = mix(mix(0.95, 0.35, warm), worn, inside); ploughed = 1.0;`,
+diffuseColor = vec4(mix(ground, metal, inside), mix(cover, 1.0, inside) * reach * (1.0 - uOld.x) * (1.0 - dreamt * step(1.5, vMark.z))); if (diffuseColor.a < 0.01) discard; worn = mix(mix(0.95, 0.35, warm), worn, inside); ploughed = 1.0;`,
     roughnessmap_fragment: "roughnessFactor = worn;",
     metalnessmap_fragment: "metalnessFactor = iron * (1.0 - step(0.5, dreamAt(vAt))) * 0.35;",
   }, { uCovers: { value: page } });
