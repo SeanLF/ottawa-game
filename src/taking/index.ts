@@ -11,7 +11,7 @@ import type { Parked, Ride } from "../traffic";
 import { world } from "../world";
 import { rules } from "./law.ts";
 import { changes, KINDS, waiting } from "./stands.ts";
-import { landing, meant, rides, type Spot, upset } from "./taking.ts";
+import { headway, landing, meant, rides, type Spot, upset } from "./taking.ts";
 import { wanted } from "./wanted.ts";
 import { whistle } from "./whistle.ts";
 
@@ -89,9 +89,10 @@ export const taking = (site: Site) => {
     taken.now = mount;
     me.x = at.x;
     me.y = at.y;
-    site.turn(at.face);
+    const face = headway(at, site.free);
+    site.turn(face);
     world.set({ ride: mount.ride });
-    last = { ...at, speed: 0, ride: mount.ride };
+    last = { ...at, face, speed: 0, ride: mount.ride };
     return true;
   };
   input.on("take", take);

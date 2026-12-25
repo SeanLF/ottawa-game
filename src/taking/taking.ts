@@ -29,3 +29,11 @@ export const landing = ({ x, y, face }: Spot & { face: number }, by: Spot, far: 
   const left = (by.x - x) * -Math.sin(face) + (by.y - y) * Math.cos(face) >= 0 ? 1 : -1, spots = [[left, 0], [-left, 0], [left, -1], [-left, -1], [0, -1.6]].map(([side, back]) => ({ x: x + far * (-Math.sin(face) * side + Math.cos(face) * back), y: y + far * (Math.cos(face) * side + Math.sin(face) * back) }));
   return spots.find((s) => free(s.x, s.y)) ?? { x, y };
 };
+const ROAD = 9;
+/** Which way he sets off: as the ride stands, unless a wall or a window is close before it. */
+export const headway = ({ x, y, face }: Spot & { face: number }, free: (x: number, y: number) => boolean): number => {
+  const run = (turn: number): number => { for (let d = 1; d <= ROAD; d += 0.5) if (!free(x + Math.cos(turn) * d, y + Math.sin(turn) * d)) return d; return ROAD; };
+  let best = face, far = run(face);
+  for (const turn of [Math.PI, Math.PI / 2, -Math.PI / 2]) { const open = run(face + turn); if (far < ROAD && open > far) { far = open; best = face + turn; } }
+  return best;
+};
