@@ -47,6 +47,15 @@ test("both her hands are on the gun, at her side, half way up and raised, whethe
     }
   }
 });
+test("her hands are on a bat or a sword through every swing, seen from outside and with her own eyes", { skip: !here }, () => {
+  const { upper, hips, acts } = json<{ upper: number[]; hips: number[]; acts: Record<string, [number, number, number]> }>("me-swings-2.json"), swings = floats(halves("me-swings-2.bones")), walk = floats(halves(`${MOVES}.bones`)), rests = Float32Array.from({ length: WIDE }, (_, k) => (k % 4 === 3 ? hips[(k % 12 - 3) / 4] - frame.his.rest[0][(k % 12 - 3) / 4] : Number(k % 4 === Math.floor(k % 12 / 4))));
+  for (const [name, [first, count]] of Object.entries(acts)) for (const legs of [walk, rests]) for (let r = first; r < first + count; r += 1) {
+    const row = legs.slice(0, WIDE);
+    upper.forEach((bone, b) => { for (let q = 0; q < 12; q += 1) row[bone * 12 + q] = swings[(r * upper.length + b) * 12 + q] + (q % 4 === 3 ? hips[(q - 3) / 4] : 0); });
+    const { feet, hands } = worst(row, true);
+    assert.ok(feet < FEET && hands < HANDS, `${name} ${r}: foot ${feet}, hand ${hands}`);
+  }
+});
 test("a boot, a helmet and her eyes sit on her when they are given for his resting body", () => {
   for (const n of ["foot_l", "hand_r", "head"]) assert.ok(point(frame.his.rest[at(n)]).applyMatrix4(shiftOf(at(n))).distanceTo(point(frame.hers.rest[at(n)])) < 1e-6, n);
   assert.ok(point(frame.his.eye).applyMatrix4(shiftOf(at("head"))).distanceTo(point(frame.hers.eye)) < 0.015);

@@ -8,7 +8,7 @@ export const frame = raw as unknown as Frame;
 /** Every table of poses was made for the men, who all share one skeleton. The women share another, with shorter arms and a shorter back. */
 export const isHers = (person: string): boolean => person.startsWith("Female");
 /** How far she leans so that her hands arrive, how far a shoulder comes forward for it, and what is left of an arm that is quite straight. */
-const LEANS = 0.42, SHRUGS = 0.3, STRAIGHT = 0.995, ROUNDS = 10, PIVOT = 1;
+const LEANS = 0.46, SHRUGS = 0.3, STRAIGHT = 0.995, ROUNDS = 10, PIVOT = 1;
 const point = (p: readonly number[]): Vector3 => new Vector3(p[0], p[1], p[2]), smooth = (a: number, b: number, v: number): number => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 /** Puts one row of his poses on her: every bone is turned as his is, her feet stand where his stand, and with `holds` her hands are where his are. Both rows are twelve numbers a bone, as in the tables. */
 export const fitting = ({ bones, above, turn, his, hers }: Frame) => {

@@ -21,7 +21,11 @@ export const body = async (scene: THREE.Scene, shape: THREE.BufferGeometry, look
   const rides = astride(frame), sees = new THREE.Vector3(), back = new THREE.Matrix4(), moved = new THREE.Matrix4(), palms = table.hands.map((p) => new THREE.Vector3(...p)), where = new Map(table.upper.map((bone, k) => [bone, k]));
   let row = 0, was = 0, mixed = 1, busy = false;
   const make = async () => { const cells = new Uint16Array(wide), floor = { value: 0 }, one = await figure(MINE.body, table.bones.length, 1, floor, cells); one.feel.uHands.value = palms; one.feel.uFists.value.set(fists[0], fists[1]); one.whole.visible = false; scene.add(one.whole); return { cells, floor, figure: one, hips: hips.clone() }; };
+  const lower = table.bones.flatMap((_, k) => (table.upper.includes(k) ? [] : [k]));
+  /** Before his own eyes his legs are not drawn, but they stand at rest: the arms of another body are found from the hips. */
+  const stands = (cells: Uint16Array): void => { const set = new THREE.Matrix4().makeTranslation(hips.clone().sub(at.fromArray(frame.rest))).elements; for (const bone of lower) for (let q = 0; q < 12; q += 1) cells[bone * 12 + q] = THREE.DataUtils.toHalfFloat(set[(q % 4) * 4 + Math.floor(q / 4)]); };
   const [far, near] = await Promise.all([make(), make()]), mesh = (name: string) => { const m = new THREE.Mesh(shape, look); Object.assign(m, { name, visible: false, frustumCulled: false, matrixAutoUpdate: false }); scene.add(m); return m; }, held = { far: mesh("held far"), near: mesh("held near") };
+  stands(near.cells);
   const [skin, shade] = near.figure.whole.children as [THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>, THREE.Mesh];
   shade.visible = false;
   const shines = gleams(skin.material, endsOf(shape, 1));
@@ -69,7 +73,6 @@ export const body = async (scene: THREE.Scene, shape: THREE.BufferGeometry, look
     into.matrix.multiplyMatrices(whole.matrixWorld, mounts(from));
     levels(into.matrix);
   };
-  const lower = table.bones.flatMap((_, k) => (table.upper.includes(k) ? [] : [k]));
   /** The legs of a row of his walk, between two of them, and a second one that it goes over into. */
   const legs = (a: Act, x: number, b: Act, y: number, k: number): void => {
     const parts = ([[a, x, 1 - k], [b, y, k]] as const).flatMap(([act, t, share]) => { const low = Math.floor(t), f = t - low; return [[act[0] + low % act[1], (1 - f) * share], [act[0] + (low + 1) % act[1], f * share]] as const; }).filter(([, share]) => share > 0);
