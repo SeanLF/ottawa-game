@@ -84,5 +84,5 @@ export const chart = (world: World, element: HTMLElement, pin: HTMLElement, hand
     const c = map.getCenter(), p = map.project(at), q = map.project(c);
     if (Math.hypot(p.x - q.x, p.y - q.y) > 0.4) map.jumpTo({ center: at });
   };
-  return { step, home, back, follow };
+  return { step, home, back, follow, end: () => map.remove() };
 };
