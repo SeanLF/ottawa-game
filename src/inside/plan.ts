@@ -10,11 +10,22 @@ export interface Door { at: Point; out: Point; level: number; street: number; to
 export interface Plan { name: string; half: number; doors: Door[]; ramps: Ramp[]; stories: Story[]; outline: Point[][]; look: { floor: string; floorTile: number; ceiling: string; bulkhead: string } }
 export interface Met { t: number; kind: "ground" | "wall"; normal: Point; z: number }
 
+interface Box { west: number; south: number; east: number; north: number }
+const boxes = new WeakMap<Point[], Box>(), boxOf = (ring: Point[]): Box => {
+  const had = boxes.get(ring);
+  if (had) return had;
+  const xs = ring.map((p) => p[0]), ys = ring.map((p) => p[1]), box = { west: Math.min(...xs), south: Math.min(...ys), east: Math.max(...xs), north: Math.max(...ys) };
+  boxes.set(ring, box);
+  return box;
+};
+/** Everybody in the halls asks this several times a frame, so it makes nothing new and looks at the box of the ring first. */
 const crosses = (ring: Point[], x: number, y: number) => {
+  const box = boxOf(ring);
+  if (x < box.west || x > box.east || y < box.south || y > box.north) return false;
   let odd = false;
   for (let k = 0, j = ring.length - 1; k < ring.length; j = k, k += 1) {
-    const [ax, ay] = ring[k], [bx, by] = ring[j];
-    if (ay > y !== by > y && x < ((bx - ax) * (y - ay)) / (by - ay) + ax) odd = !odd;
+    const a = ring[k], b = ring[j];
+    if (a[1] > y !== b[1] > y && x < ((b[0] - a[0]) * (y - a[1])) / (b[1] - a[1]) + a[0]) odd = !odd;
   }
   return odd;
 };
