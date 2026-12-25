@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { wallMaterial } from "../buildings";
-import { rowsOf } from "../batch";
+import { isOf, rowsOf } from "../batch";
 import type { Block } from "../city/block";
 import { blank, me, uni } from "../core";
 import type { Light } from "../light";
@@ -63,7 +63,7 @@ export const probes = (renderer: THREE.WebGLRenderer) => {
     renderer.copyTextureToTexture(t, to, box, spot.set(a * size, b * size));
   };
   const soak = (s: Slot) => {
-    const { block } = s, [a, b] = slotOf(block.i, block.j), x = block.i * BLOCK, y = block.j * BLOCK, wall = block.held.find((h) => h.bed.material === wallMaterial);
+    const { block } = s, [a, b] = slotOf(block.i, block.j), x = block.i * BLOCK, y = block.j * BLOCK, wall = block.held.find((h) => isOf(h, wallMaterial));
     send(pieces.tall, tallOf(block.tops, x, y, block.grove), BLOCK, tall.texture, a, b);
     send(pieces.land, Uint16Array.from(landOf(block.ground, block.n), THREE.DataUtils.toHalfFloat), BLOCK / 2, land.texture, a, b);
     who.image.data!.set(paintOf(x, y, wall ? { at: rowsOf(wall, "position"), who: rowsOf(wall, "who") } : null, block.pools ?? null));

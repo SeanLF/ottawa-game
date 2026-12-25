@@ -6,13 +6,16 @@ import { clear, glass, glow, panes } from "./design/glass";
 import { named } from "./design/panes";
 import names from "./design/parts.json";
 import { runs } from "./design/pieces";
+import { oneCopy } from "./onecopy";
 import looks from "./parts/looks.json" with { type: "json" };
+import { flock } from "./parts/flock";
 import { glassy, solid } from "./parts/skin";
+import { fire } from "./placed/fire";
 import halls from "./transit/halls.json" with { type: "json" };
 
 type Level = "close" | "near" | "far";
 type City = "today" | "solarpunk";
-export interface Mark { name: string; file: string; x: number; y: number; z: number; turn: number; own: number[]; r: number; mx: number; my: number; levels?: Level[]; clear?: number; cities?: City[] }
+export interface Mark { name: string; file: string; x: number; y: number; z: number; turn: number; own: number[]; r: number; mx: number; my: number; levels?: Level[]; clear?: number; cities?: City[]; /** Shops have their boards and awnings on its walls. */ shops?: boolean; flock?: string; fire?: [number, number]; clears?: [number, number, number][] }
 interface Placed extends Mark { made: Partial<Record<Level, THREE.Object3D>>; asked: Set<Level> }
 type Part = THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>;
 const MOST = 90_000;
@@ -36,7 +39,7 @@ const pieces = ({ geometry: g, matrixWorld }: Part, material: THREE.Material): T
   list.forEach((at, k) => { mine[k] = at - low; });
   own.setIndex(new THREE.BufferAttribute(mine, 1));
   own.computeBoundingSphere();
-  const m = new THREE.Mesh(own, material);
+  const m = new THREE.Mesh(oneCopy(own), material);
   m.applyMatrix4(matrixWorld);
   m.castShadow = m.receiveShadow = !material.transparent;
   return m;
@@ -45,6 +48,8 @@ const pieces = ({ geometry: g, matrixWorld }: Part, material: THREE.Material): T
 const dreamAt = (x: number, y: number) => { const { x: a, y: b, z: r, w: on } = uni.uWave.value, w = THREE.MathUtils.smoothstep(r - Math.hypot(x - a, y - b), 0, 45); return on > 0.5 ? w : 1 - w; };
 /** The block keeps the walls of a building whose model stands in only one city: it shows them in the other one. */
 const both = ({ cities }: Pick<Mark, "cities">) => !cities || cities.length === 2;
+/** An old landmark is one of many: its fine model shows only close by, its far one is part of the flock. */
+const reach = (mark: Mark, to: number) => (mark.flock ? Math.min(to, 190) : to);
 const through = (thing: THREE.Object3D) => thing.children.every((o) => o.layers.isEnabled(0));
 export const landmarks = async (scene: THREE.Scene) => {
   const list: Placed[] = (await Promise.all(["index.json", `kit/parts-${looks.version}.json`].map((f) => fetch(`/models/${f}`).then((r) => (r.ok ? r.json() : []))))).flat().map((m: Mark) => ({ ...m, made: {}, asked: new Set() })), loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), made = new Map<string, THREE.Material>();
@@ -79,10 +84,26 @@ export const landmarks = async (scene: THREE.Scene) => {
     thing.add(...ready);
     mark.made[tag] = thing;
   };
+  let herd: ReturnType<typeof flock> | null = null;
+  const gather = async (marks: Placed[]) => {
+    const { scene: whole } = await loader.loadAsync(`/models/kit/parts${looks.version}-flock.glb`), m = solid();
+    m.flatShading = true;
+    herd = flock(whole, m);
+    scene.add(herd.mesh);
+    for (const mark of marks) { const stand = new THREE.Group(); stand.visible = false; mark.made.far = stand; }
+  };
+  const fires = list.flatMap((mark) => {
+    if (!mark.fire) return [];
+    const [up, size] = mark.fire, f = fire({ size, foot: 0, ground: 0.12 - up, steams: false });
+    f.all.position.set(mark.x, mark.z + up, -mark.y);
+    f.all.visible = false;
+    scene.add(f.all);
+    return [{ mark, ...f }];
+  });
   const show = (hidden: (own: number) => boolean) => {
     for (const mark of list) {
       const far = Math.hypot(mark.mx - me.x, mark.my - me.y) - mark.r, levels = LEVELS.filter(([tag]) => mark.levels?.includes(tag) ?? true);
-      const dream = both(mark) ? 0 : dreamAt(mark.mx, mark.my), now = mark.own.some(hidden) || dream > 0.98 ? -1 : levels.findIndex(([, to]) => far < to);
+      const dream = both(mark) ? 0 : dreamAt(mark.mx, mark.my), now = mark.own.some(hidden) || dream > 0.98 ? -1 : levels.findIndex(([, to]) => far < reach(mark, to));
       if (now >= 0) {
         const [tag] = levels[now];
         if (!mark.asked.has(tag)) { mark.asked.add(tag); load(mark, tag).catch((e) => { console.warn("no model", mark.file, tag, String(e)); }); }
@@ -90,11 +111,19 @@ export const landmarks = async (scene: THREE.Scene) => {
       const has = ([tag]: [Level, number]) => { const thing = mark.made[tag]; return thing !== undefined && through(thing); }, best = now < 0 ? undefined : levels.slice(now).find(has) ?? levels.slice(0, now).findLast(has);
       for (const [tag] of LEVELS) { const thing = mark.made[tag]; if (!thing) continue; thing.visible = tag === best?.[0]; if (thing.visible && thing.scale.y !== 1 - dream) { thing.scale.y = 1 - dream; thing.updateMatrixWorld(true); } }
     }
+    for (const { mark, all, tend } of fires) { all.visible = Math.hypot(mark.mx - me.x, mark.my - me.y) < 1500 && LEVELS.some(([tag]) => mark.made[tag]?.visible); if (all.visible) tend(); }
+    herd?.show(list.flatMap((m) => (m.flock && m.made.far?.visible ? [m.flock] : [])));
   };
-  for (const mark of list) { mark.asked.add("far"); load(mark, "far").catch((e) => { console.warn("no model", mark.file, String(e)); }); }
+  const many = list.filter((m) => m.flock);
+  for (const mark of many) mark.asked.add("far");
+  if (many.length) gather(many).catch((e) => { console.warn("no far landmarks", String(e)); });
+  for (const mark of list) {
+    if (mark.flock) continue;
+    mark.asked.add("far"); load(mark, "far").catch((e) => { console.warn("no model", mark.file, String(e)); }); }
   const bare = list.filter((m) => m.clear), thin = (trees: Float32Array, sort: Float32Array): [Float32Array, Float32Array] => {
     const free = sort.map((_, k) => Number(bare.every((m) => Math.hypot(m.x - trees[k * 6], m.y - trees[k * 6 + 1]) > (m.clear ?? 0))));
     return free.every(Boolean) ? [trees, sort] : [trees.filter((_, k) => free[Math.floor(k / 6)]), sort.filter((_, k) => free[k])];
   };
-  return { thin, own: new Set([...list.filter(both).flatMap((m) => m.own), ...halls]), today: new Set(list.filter((m) => !both(m)).flatMap((m) => m.own)), list, show };
+  const holds = (x: number, y: number) => list.some((m) => (m.clear && Math.hypot(m.x - x, m.y - y) < m.clear) || m.clears?.some(([a, b, r]) => Math.hypot(a - x, b - y) < r));
+  return { thin, holds, bare: new Set(list.filter((m) => !m.shops).flatMap((m) => m.own)), own: new Set([...list.filter(both).flatMap((m) => m.own), ...halls]), today: new Set(list.filter((m) => !both(m)).flatMap((m) => m.own)), list, show };
 };

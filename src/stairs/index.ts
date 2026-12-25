@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { cellOf } from "../cells";
 import { hash } from "../green/common";
 import { guests, plotOf, type Spot as Plant } from "../green/shrubs";
 import { ASHLAR, BOARD, MOSSY, OAK, SLAB } from "../water/kinds";
@@ -8,14 +9,15 @@ import { beds } from "./beds";
 import { type Cut, type Flight, flight, type Stair, standing, treadAt } from "./flight";
 import rules from "./stairs.json";
 
-const all = new Map<string, Flight[]>(), CELL = 64, PLOT = 128;
+const all = new Map<number, Flight[]>(), CELL = 64, PLOT = 128;
 export const settle = (stairs: Stair[]): Flight[] => stairs.map((stair) => {
   const f = flight(stair);
-  for (let a = Math.floor(f.box[0] / CELL); a <= Math.floor(f.box[2] / CELL); a += 1) for (let b = Math.floor(f.box[1] / CELL); b <= Math.floor(f.box[3] / CELL); b += 1) all.set(`${a}_${b}`, [...(all.get(`${a}_${b}`) ?? []), f]);
+  for (let a = Math.floor(f.box[0] / CELL); a <= Math.floor(f.box[2] / CELL); a += 1) for (let b = Math.floor(f.box[1] / CELL); b <= Math.floor(f.box[3] / CELL); b += 1) all.set(cellOf(a, b), [...(all.get(cellOf(a, b)) ?? []), f]);
   return f;
 });
 export const stairAt = (x: number, y: number): number | null => {
-  for (const f of all.get(`${Math.floor(x / CELL)}_${Math.floor(y / CELL)}`) ?? []) { const z = standing(f, x, y); if (z !== null) return z; }
+  const near = all.get(cellOf(Math.floor(x / CELL), Math.floor(y / CELL)));
+  if (near) for (const f of near) { const z = standing(f, x, y); if (z !== null) return z; }
   return null;
 };
 const beside = (c: Cut, off: number, z: number): Spot => [c.x + c.nx * off, c.y + c.ny * off, z];
