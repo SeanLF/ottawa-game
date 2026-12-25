@@ -28,4 +28,10 @@ class Clear(unittest.TestCase):
         import bushes
         deck=shapely.STRtree([shapely.box(0,0,20,4)]); at=np.array([[10,2.],[10,4.6],[10,5.4],[23.,2],[23.,2],[10,2.]]); kind=np.array([bushes.SHRUB,bushes.SHRUB,bushes.SHRUB,bushes.BOX,bushes.BOX,bushes.PLANTER]); wide=np.array([1.6,1.6,1.6,8.,8.,1.5]); turn=np.array([0,0,0,0,np.pi/2,0])
         self.assertEqual(bushes.decked(at,kind,wide,np.full(6,.7),turn,deck).tolist(),[True,True,False,True,False,True])
+    def test_a_tree_without_a_kind_takes_the_kind_of_its_known_neighbours(self):
+        listed=np.array([[0,0],[100,0],[5,0]],float); kind=np.array([4,7,0]); at=[[10,0],[95,0],[50,45],[1,0],[99,0]]
+        self.assertEqual(clear.kin(at,[0,0,0,3,0],[True,True,True,True,False],listed,kind).tolist(),[4,7,0,3,0])
+    def test_a_listed_tree_without_a_girth_is_young_unless_the_scan_saw_it_taller(self):
+        young=[clear.grown(x,2.,clear.UNKNOWN,0.) for x in range(40)]; self.assertGreaterEqual(min(young),4.4); self.assertLessEqual(max(young),5.8); self.assertGreater(len({round(h,1) for h in young}),5)
+        self.assertEqual(clear.grown(0,0,clear.UNKNOWN,9.),9.); self.assertGreater(clear.grown(0,0,1.5,0.),13)
 if __name__=="__main__": unittest.main()

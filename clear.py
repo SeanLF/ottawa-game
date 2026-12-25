@@ -1,4 +1,5 @@
 import functools,cv2,numpy as np,shapely
+from scipy.spatial import cKDTree
 GAP,FOOT,SHIFT,KERB,SPREAD=.6,1.35,1.8,.25,1.08
 STEEP=float(np.tan(np.radians(35)))
 WALK=("footway","path","cycleway","pedestrian","steps")
@@ -47,3 +48,10 @@ def settled(p,x0,y0): return np.c_[x0+(p[:,0]+noise(p[:,0],p[:,1]*1.7))/2,y0+(p[
 def scatter(rows,shape,x0,y0):
     if not rows: return rows
     b=np.asarray(rows,float).reshape(-1,4); g=gap(shape,settled(packed(b,x0,y0),x0,y0))-GAP-.7*tall(b[:,3]); b[:,3]*=np.where(g<SPREAD,-1,1); return b[g>=0].tolist()
+UNKNOWN,FAMILY=.55,40.
+def grown(x,y,girth,seen):
+    return float(np.clip(3.2+8.2*girth**.62,4,21)) if girth!=UNKNOWN else float(np.clip(seen,4.4+1.4*((x*7.31+y*3.17)%1),12))
+def kin(at,sort,ours,listed,kind):
+    known=np.flatnonzero(kind>0); open1=np.flatnonzero((np.asarray(sort)==0)&np.asarray(ours,bool)); out=np.array(sort)
+    if not len(known) or not len(open1): return out
+    d,n=cKDTree(np.asarray(listed)[known]).query(np.asarray(at)[open1],distance_upper_bound=FAMILY); hit=np.isfinite(d); out[open1[hit]]=kind[known[n[hit]]]; return out

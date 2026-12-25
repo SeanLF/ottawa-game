@@ -63,7 +63,7 @@ def build(i,j):
     for k in SP.query_ball_point([(i+.5)*CELL,(j+.5)*CELL],CELL*.75):
         X,Y=SP.data[k]; c,r=int(X-x0),int(Y-y0)
         if not(i*CELL<=X<(i+1)*CELL and j*CELL<=Y<(j+1)*CELL) or tight[r,c] or wet[r,c] or len(seen1) and np.hypot(*(seen1-[X,Y]).T).min()<4.2: continue
-        h=float(np.clip(3.2+8.2*SG[k]**.62,4,21)); trees.append([X,Y,g3[r,c],h,h*.31,0])
+        h=clear.grown(X,Y,SG[k],float(hv[max(0,r-1):r+2,max(0,c-1):c+2].max())); trees.append([X,Y,g3[r,c],h,h*.31,0])
     rng=np.random.default_rng((i+500)*1000+j+500); have=np.array([t[:2] for t in trees]) if trees else np.zeros((0,2))
     for l in car:
         for d in np.arange(4,l.length-3,8.5):
@@ -124,7 +124,7 @@ def build(i,j):
         for t,z in zip(trees,soil.drawn([t[:2] for t in trees])): t[2]=float(z)
     sort=np.zeros(len(trees))
     if trees:
-        d1,k1=SP.query(np.array([t[:2] for t in trees]),distance_upper_bound=5.5); hit1=np.isfinite(d1)&(np.array([t[5] for t in trees])==0); sort[hit1]=SK[k1[hit1]]
+        d1,k1=SP.query(np.array([t[:2] for t in trees]),distance_upper_bound=5.5); hit1=np.isfinite(d1)&(np.array([t[5] for t in trees])==0); sort[hit1]=SK[k1[hit1]]; sort=clear.kin([t[:2] for t in trees],sort,[t[5]==0 for t in trees],SP.data,SK)
     A,AT=things.spots(); stuff=[]
     for k in AT.query(cell):
         x,y,kind,turn,cap,sd=A[k]
