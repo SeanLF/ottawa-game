@@ -15,9 +15,15 @@ const CIVIC = 5, built = new Map(Object.entries(dated.built).map(([own, year]) =
 export const stood = (own: number): boolean => kept.has(own) || (built.get(own) ?? Infinity) <= stock.until;
 /** A landmark that is not there in the 1890s. Those without a footprint of their own, such as a statue or a station door, go unless they are named. */
 export const missing = ({ own, file }: { own: readonly number[]; file: string }): boolean => (own.length ? !own.some(stood) : !stock.stands.some((s) => file.endsWith(s)));
+const { town } = stock, wave = (a: number): number => Math.sin(a * 3 + 1) * 0.5 + Math.sin(a * 7 + 4) * 0.3 + Math.sin(a * 13) * 0.2;
+/** Is a place inside the town of that time? Its edge is ragged. */
+export const inTown = (x: number, y: number): boolean => { const dx = x - town.at[0], dy = y - town.at[1]; return Math.hypot(dx, dy) < town.reach + town.ragged * wave(Math.atan2(dy, dx)); };
+/** Do people keep shops here? */
+export const trades = (x: number, y: number): boolean => Math.hypot(x - town.core[0], y - town.core[1]) < town.trade;
 /** Does a building of today make room for houses of the 1890s? */
-export const goes = ({ own, kind, top, area }: Pick<Lot, "own" | "kind" | "top" | "area">): boolean => {
+export const goes = ({ own, kind, top, area, at }: Pick<Lot, "own" | "kind" | "top" | "area" | "at">): boolean => {
   if (stood(own)) return false;
+  if (!inTown(...at)) return true;
   const year = built.get(own), { block } = stock;
   if (year !== undefined && year > stock.fits) return true;
   return top > stock.tall || area > (kind === CIVIC ? stock.hall : stock.wide) || (year === undefined && kind !== CIVIC && top > block.tall && area > block.wide);
@@ -49,7 +55,7 @@ export const plotsOf = (rings: readonly Ring[], { street, taken, trade, seed }: 
         let thick = 0;
         while (thick < 26 && within(low, ...at(m, thick + 0.5))) thick += 0.5;
         const most = thick < lots.thin ? thick : thick / 2 + 0.5, deep = [thick < lots.thin ? thick : 0, ...(use === "back" ? lots.yard : lots.deep)].find((d) => d > 4 && d <= most && [u0 + 0.3, m, u1 - 0.3].every((q) => [d / 2, d - 0.3].every((v) => free(...at(q, v)) && !taken(...at(q, v)))));
-        if (deep) out.push({ a: at(u0, 0), b: at(u1, 0), deep, use, seed: own + k, like: (roll(seed, n + 0.5) + k * 0.618) % 1 });
+        if (deep && (use === "shop" || roll(own, 9) > town.empty)) out.push({ a: at(u0, 0), b: at(u1, 0), deep, use, seed: own + k, like: (roll(seed, n + 0.5) + k * 0.618) % 1 });
       });
     }
   });
