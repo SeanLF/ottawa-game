@@ -56,5 +56,17 @@ export const stage = (scene: THREE.Scene, shapes: Map<string, Shape>) => {
     }
     return shown;
   };
-  return { show, beds };
+  /** One part on its own, for as long as it moves. */
+  const loose = (shape: string, tone: Float32Array): THREE.InstancedMesh | null => {
+    const from = isLight(shape) ? undefined : shapes.get(shape)?.near;
+    if (!from) return null;
+    const g = new THREE.BufferGeometry(), mesh = new THREE.InstancedMesh(g, material, 1);
+    for (const [name, a] of Object.entries(from.attributes)) g.setAttribute(name, a);
+    g.setIndex(from.index);
+    g.setAttribute("tone", new THREE.InstancedBufferAttribute(tone.slice(), 4));
+    Object.assign(mesh, { frustumCulled: false, receiveShadow: true, castShadow: true, name: `${shape}-loose` });
+    scene.add(mesh);
+    return mesh;
+  };
+  return { show, beds, loose, lights: isLight };
 };
