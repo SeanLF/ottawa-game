@@ -22,12 +22,20 @@ export const leaves = (seat: Seat, from: Spot, open: (x: number, y: number) => b
 };
 /** The part of the way that he goes on foot to a seat on a car, before he sits down. */
 export const WALKS = 0.55;
-/** Where he comes to the ground beside a car: on the side of its step, else on the other, a little farther on while it drives. */
-export const alights = ({ mid, step, side, dx, dy, v }: Aboard, open: (x: number, y: number) => boolean): [number, number] => {
+/** Beside a car: on the side of its step, else on the other, a little farther on while it drives. Null where there is no ground to stand on, as in a tunnel or on a bridge. */
+export const landing = ({ mid, step, side, dx, dy, v }: Aboard, open: (x: number, y: number) => boolean): [number, number] | null => {
   const lies = -(step.x - mid.x) * dy + (step.y - mid.y) * dx, own = Math.abs(lies) > 0.5 ? Math.sign(lies) : side, at = (s: number, far: number, along: number): [number, number] => [mid.x + dx * (along + v * LEAPS) - dy * s * far, mid.y + dy * (along + v * LEAPS) + dx * s * far];
   for (const s of [own, -own]) for (const far of OFF) for (const along of ALONG) { const to = at(s, far, along); if (open(...to)) return to; }
-  return at(own, OFF[0], 0);
+  return null;
 };
+/** Where he comes to the ground when he must, even if nothing is free there. */
+export const alights = (on: Aboard, open: (x: number, y: number) => boolean): [number, number] => {
+  const { mid, step, side, dx, dy, v } = on, lies = -(step.x - mid.x) * dy + (step.y - mid.y) * dx, own = Math.abs(lies) > 0.5 ? Math.sign(lies) : side;
+  return landing(on, open) ?? [mid.x + dx * v * LEAPS - dy * own * OFF[0], mid.y + dy * v * LEAPS + dx * own * OFF[0]];
+};
+/** While it drives he gets off only when he presses twice within a few seconds. */
+export const AGAIN = 4;
+export const twice = (asked: number, now: number): boolean => now - asked < AGAIN;
 const rowsAt = (high: number): number => 1 + 4 * HEIGHTS.reduce((best, h, k) => (Math.abs(h - high) < Math.abs(HEIGHTS[best] - high) ? k : best), 0);
 /** The two rows between which he is after so many seconds, and how far. He is never quite still. */
 export const idles = (high: number, t: number): [from: number, to: number, share: number] => {

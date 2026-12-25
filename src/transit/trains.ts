@@ -1,8 +1,12 @@
 import * as THREE from "three";
 import { me } from "../core";
+import type { Car } from "../seats/aboard.ts";
+import { banks } from "../seats/places.ts";
 import { flow } from "../world";
 import { type Coach, coach, leaf, type Look, type Section } from "./coach";
+import { type Carrier, his, said, seatOn } from "./along.ts";
 import type { blinds } from "./blinds";
+import type { Cabins } from "./cabin";
 import { long, parts, type Place, places, wide } from "./cars";
 import kinds from "./kinds.json" with { type: "json" };
 import rules from "./rules.json" with { type: "json" };
@@ -10,52 +14,104 @@ import { type Plan, queue } from "./queue";
 import type { Box } from "./sight";
 import { at, type Moment, open, type Path, type Raw, running, spot, TRAIN, type Trip, TUNNEL } from "./timetable";
 import { type Station, track } from "./track";
+import { tubes } from "./tube.ts";
 
 export interface Rails extends Pick<Raw, "routes" | "signs" | "stops" | "paths" | "runs" | "trips"> { edges: number[]; stations: Station[] }
-interface Train { trip: Trip; path: Path; now: Moment; roll: number; brake: number; seen: number; seed: number; load: number; boxes: Box[] }
+/** What the buses have for the trains: the clock of the next step, and the cabin he sits in. */
+interface Shared { clockIn: (dt: number) => number; cabin: Cabins }
+interface Train { trip: Trip; path: Path; now: Moment; roll: number; brake: number; seen: number; seed: number; load: number; boxes: Box[]; /** It has moved already in this frame. */ moved: boolean }
 const { train: how } = rules, { tyre } = kinds.train;
+/** How high a platform is over the rails. */
+const STAGE = 0.35;
 const PLACES: Place[] = [], SPREAD = 0.61803, platform = (raw: Rails, doors: Map<string, number[]>): Plan => ({
   each: how.each, line: 40, people: how.people, inside: true, dream: true,
   place: (path, s, k, stop) => { if (spot(path, s).kind === TUNNEL) return null; const p = spot(path, s + (((k * SPREAD + stop * 0.37) % 1) - 0.5) * 56), edge = raw.edges[stop], off = edge + Math.sign(edge) * (0.95 + ((k * 0.7548) % 1) * 1.1), face = Math.atan2(p.dx * Math.sign(edge), -p.dy * Math.sign(edge)); return { x: p.x + p.dy * off, y: p.y - p.dx * off, face }; },
   door: ({ boxes }, x, y, stop) => { const side = Math.sign(raw.edges[stop]) * 0.95; let best: [number, number] = [x, y], far = Infinity; for (const b of boxes) for (const d of doors.get(b.id ?? "") ?? []) { const at: [number, number] = [b.x + b.dx * d + b.dy * side, b.y + b.dy * d - b.dx * side], l = Math.hypot(at[0] - x, at[1] - y); if (l < far) { far = l; best = at; } } return best; },
 });
-export const trains = async (scene: THREE.Scene, raw: Rails, sections: Section[], blind: ReturnType<typeof blinds>, cells: Map<string, number[]>, land: Parameters<typeof queue>[2]) => {
+export const trains = async (scene: THREE.Scene, raw: Rails, sections: Section[], blind: ReturnType<typeof blinds>, cells: Map<string, number[]>, land: Parameters<typeof queue>[2], { clockIn, cabin }: Shared) => {
   const book = open(raw, TRAIN), way = track(scene, book, raw.stations, raw.edges), models = new Map<string, Coach>(), fleet = new Map<Trip, Train>(), rides: Box[] = [];
   await Promise.all([...new Set(parts.map(([id]) => id))].map(async (id) => { const section = sections.find((s) => s.id === id); if (!section) throw new Error(`no model ${id}`); models.set(id, await coach(scene, section, blind, [id === "rail-front" ? section.front : 20, long], how.most * (id === "rail-mid" ? 2 : 1))); }));
   const waiting = await queue(book, fleet, land, platform(raw, new Map(sections.map((s) => [s.id, s.doors]))));
   const place = new THREE.Matrix4(), ahead = new THREE.Vector3(), up = new THREE.Vector3(), left = new THREE.Vector3();
-  let listed = -1e9;
-  const step = (clock: number, dt: number, on: boolean): void => {
+  let listed = -1e9, clock = -1e9, runs = false;
+  const tunnels = tubes(scene), names = raw.stops.map(([, , name]) => said(name)), shut = raw.stops.map(([, , name]) => raw.stations.some((s) => s.name === name && s.under));
+  /** The stop where it stands, unless it is underground: there is no platform to go to yet, so its doors stay shut. */
+  const doorOf = ({ trip, now }: Train): number => (now.stop < 0 || shut[trip.stops[now.stop]] ? 0 : now.door * (Math.sign(raw.edges[trip.stops[now.stop]]) || 1));
+  const moves = (t: Train, now: number, dt: number): void => {
+    const was = t.now;
+    t.now = at(t.trip, t.path, now);
+    t.roll = (t.roll + Math.max(0, t.now.s - was.s) / tyre) % (Math.PI * 2);
+    t.brake = t.now.v < 0.15 || (was.v - t.now.v) / Math.max(dt, 1e-3) > 0.4 ? Math.min(1, t.brake + dt * 9) : Math.max(0, t.brake - dt * 5);
+  };
+  const HIS: Place[] = [];
+  /** A train as he rides along on it. */
+  const carrier = (t: Train): Carrier => {
+    const { trip, path, seed, load } = t, stops = trip.stops, last = stops.length - 1, car: Car = { x: 0, y: 0, z: 0, dx: 1, dy: 0, rise: 0, v: 0 };
+    const sideOf = (): 1 | -1 => (raw.edges[stops[t.now.stop]] < 0 ? 1 : -1);
+    const one: Carrier = {
+      id: t, seed, load, side: sideOf(), road: STAGE, parts: places(path, t.now.s).flatMap(({ id }) => models.get(id) ?? []),
+      goes: (dt) => { const now = clockIn(dt); if (!runs || fleet.get(trip) !== t || Math.abs(now - clock) > 5 || now > trip.to - 1) return false; if (!t.moved) { moves(t, now, dt); t.moved = true; } if (t.now.stop >= 0) one.side = sideOf(); places(path, t.now.s, HIS); return true; },
+      part: (k) => { const f = (HIS.length ? HIS : places(path, t.now.s, HIS))[k]; car.x = f.x; car.y = f.y; car.z = f.z; car.dx = f.dx; car.dy = f.dy; car.rise = f.rise; car.v = t.now.v; return car; },
+      tells: (on) => {
+        const { stop, s } = t.now;
+        on.open = Math.abs(doorOf(t)) > 0.6;
+        if (stop >= 0 && on.next !== undefined) return;
+        const next = stop >= 0 ? stop + 1 : trip.dist.findIndex((d) => d > s + 0.6), out = next < 0 ? -1 : stops.findIndex((k, q) => q >= next && !shut[k]);
+        on.out = names[stops[out]];
+        on.next = next < 0 || next > last ? "" : `${next === last ? "Last" : "Next"} stop: ${names[stops[next]]}${shut[stops[next]] ? ". The way out is not built yet" : ""}`;
+      },
+    };
+    return one;
+  };
+  banks.set("trains", { near: function* (x, y) {
+    if (!runs) return;
+    for (const t of fleet.values()) {
+      if (t.now.stop < 0 || t.now.stop === t.trip.stops.length - 1 || t.seen < 0.9 || Math.abs(doorOf(t)) < 0.6 || !t.boxes.some((b) => Math.hypot(b.x - x, b.y - y) < 14)) continue;
+      HIS.length = 0;
+      const seat = seatOn(carrier(t), x, y);
+      if (seat) yield seat;
+    }
+  } });
+  const step = (now: number, dt: number, on: boolean): void => {
+    clock = now;
+    runs = on;
     rides.length = 0;
     way.step();
     leaf.value = me.dream;
     if (!on) fleet.clear();
     else {
-      if (Math.abs(clock - listed) > 1) { for (const trip of running(book.trips, clock)) if (!fleet.has(trip)) { const seed = ((trip.id * 0.61803) % 1 + 1) % 1; fleet.set(trip, { trip, path: book.path(trip.path), now: at(trip, book.path(trip.path), clock), roll: seed, brake: 0, seen: listed < 0 || Math.abs(clock - listed) > 5 ? 1 : 0, seed, load: Math.min(0.9, 0.1 + 0.6 * flow("people") * (0.5 + seed)), boxes: [] }); } listed = clock; }
+      if (Math.abs(clock - listed) > 1) { for (const trip of running(book.trips, clock)) if (!fleet.has(trip)) { const seed = ((trip.id * 0.61803) % 1 + 1) % 1; fleet.set(trip, { moved: false, trip, path: book.path(trip.path), now: at(trip, book.path(trip.path), clock), roll: seed, brake: 0, seen: listed < 0 || Math.abs(clock - listed) > 5 ? 1 : 0, seed, load: Math.min(0.9, 0.1 + 0.6 * flow("people") * (0.5 + seed)), boxes: [] }); } listed = clock; }
       for (const [trip, t] of fleet) {
         const was = t.now, gone = clock > trip.to || clock < trip.from;
-        t.now = at(trip, t.path, clock);
+        if (!t.moved) moves(t, clock, dt);
+        t.moved = false;
         t.seen = Math.max(0, Math.min(1, t.seen + (gone ? -dt : dt) / 0.8));
         if (gone && !t.seen || Math.abs(t.now.s - was.s) > 400 && gone) { fleet.delete(trip); continue; }
-        t.roll = (t.roll + Math.max(0, t.now.s - was.s) / tyre) % (Math.PI * 2);
-        t.brake = t.now.v < 0.15 || (was.v - t.now.v) / Math.max(dt, 1e-3) > 0.4 ? Math.min(1, t.brake + dt * 9) : Math.max(0, t.brake - dt * 5);
         t.boxes.length = 0;
         const p = spot(t.path, t.now.s), away = Math.hypot(p.x - me.x, p.y - me.y);
         if (away > how.see + long) continue;
-        const side = Math.sign(raw.edges[t.now.stop] ?? 1) || 1, cell = cells.get(`${raw.routes[trip.route]} ${raw.signs[trip.sign]}`)?.[0] ?? 0, look: Look = { roll: t.roll, steer: 0, door: t.now.stop < 0 ? 0 : t.now.door * (Math.sign(raw.edges[trip.stops[t.now.stop]]) || side), bend: 0, brake: t.brake, sign: cell, turn: 0, seen: t.seen, seed: t.seed, load: t.load };
-        for (const f of places(t.path, t.now.s, PLACES)) {
+        const cell = cells.get(`${raw.routes[trip.route]} ${raw.signs[trip.sign]}`)?.[0] ?? 0, look: Look = { roll: t.roll, steer: 0, door: doorOf(t), bend: 0, brake: t.brake, sign: cell, turn: 0, seen: t.seen, seed: t.seed, load: t.load };
+        const mine = his.id === t;
+        if (mine) tunnels.show(t.path);
+        places(t.path, t.now.s, PLACES);
+        for (let k = 0; k < PLACES.length; k += 1) {
+          const f = PLACES[k];
           const m = models.get(f.id);
-          if (!m || f.hidden) continue;
+          if (!m || (f.hidden && !mine)) continue;
           const far = Math.hypot(f.x - me.x, f.y - me.y);
           t.boxes.push({ id: f.id, x: f.x, y: f.y, z: f.z, dx: f.dx, dy: f.dy, front: m.section.front, rear: m.section.rear, wide, v: t.now.v });
           ahead.set(f.dx, f.rise, -f.dy).normalize();
           left.set(-f.dy, 0, -f.dx);
           up.crossVectors(ahead, left).normalize();
-          m.put(place.makeBasis(left, up, ahead).setPosition(f.x, f.z, -f.y), look, far + me.lift * 0.6);
+          place.makeBasis(left, up, ahead).setPosition(f.x, f.z, -f.y);
+          look.kept = mine && his.part === k ? his.kept : -1;
+          if (mine && his.part === k) cabin.show(m.section, { nose: m.nose, last: f.id === "rail-rear", both: true, wheels: 0.66 }, place, look.door, f.under);
+          m.put(place, look, far + me.lift * 0.6);
         }
         if (away < rules.watch) rides.push(...t.boxes);
       }
     }
+    if (!his.live) tunnels.show(null);
     waiting.step(clock, dt);
   };
   return { step, models: [...models.values()], rides, fleet, book, stations: raw.stations, edges: raw.edges, pieces: way.pieces, waiting: waiting.here };

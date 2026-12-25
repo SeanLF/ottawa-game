@@ -16,6 +16,7 @@ import { type Mount, nameOf, taken } from "./taken.ts";
 import type { Player } from "./player";
 import { sits } from "./sits";
 import { offered } from "../seats/places.ts";
+import { feet as soles } from "../sound/steps.ts";
 
 const WARMS = 3, DEEP = 400, SOON = 4, NEAR = 1.0, NOD = 16, FLAT = 1.5, THICK = 0.16;
 const get = async (file: string): Promise<Response> => { const r = await fetch(`/models/folk/${file}`); if (!r.ok) throw new Error(`${file} ${r.status}`); return r; };
@@ -66,6 +67,7 @@ export const self = async (scene: THREE.Scene, player: Player) => {
     if (!p.air) pace(g, acts, p.speed, p.high || p.ride !== null, dt, feet.back);
     if (high && !p.air && leaps && acts[g.now][3]) g.at[g.now] = leaps.lands(acts[g.now]);
     high = p.air !== null;
+    soles.now?.(dt, p.ride || p.fly || p.sits || p.flat ? "stand" : g.now, g.at[g.now] / acts[g.now][1], p);
     const turned = feet.to - faces;
     faces += Math.atan2(Math.sin(turned), Math.cos(turned)) * (held ? 1 - Math.exp(-14 * dt) : 1);
     const aside = body.look - faces;
