@@ -5,8 +5,8 @@ import { io } from "../../people/source.mjs";
 import { writer } from "../../../glb.mjs";
 import { armed } from "./grip.ts";
 
-const [folk, pistol, out = folk] = process.argv.slice(2), WHO = "Male_Adult_08", LONG = 0.205, GRIP = [-0.02, -0.02, 0], body = bodyOf(WHO), { of, eye, held, size, moved, bones } = armed(body);
-for (const name of ["arms-1.glb", "armed-1.bones", "armed-1.json"]) if (existsSync(`${out}/${name}`)) throw new Error(`${name} is there already and the page may read it: choose a new name here and in the game`);
+const [folk, pistol, out = folk] = process.argv.slice(2), WHO = "Male_Adult_08", TAKE = 2, LONG = 0.205, GRIP = [-0.02, -0.02, 0], body = bodyOf(WHO), { of, eye, held, size, moved, bones } = armed(body);
+for (const name of [`arms-${TAKE}.glb`, `armed-${TAKE}.bones`, `armed-${TAKE}.json`]) if (existsSync(`${out}/${name}`)) throw new Error(`${name} is there already and the page may read it: choose a new name here and in the game`);
 const write = writer(io, true), number = (v) => +v.toFixed(4), at = [], up = [], uv = [], index = [], garb = [];
 const { parts } = JSON.parse(readFileSync(`${PEOPLE}/bound/${WHO}.json`, "utf8")), skin = parts.find((p) => p.slot.endsWith("_body")), ARM = /^(upperarm|lowerarm|hand|thumb|index|middle|ring|pinky)/, spots = new Map();
 const share = (k) => skin.bones[k].reduce((a, b, q) => a + (ARM.test(body.names[b]) ? skin.weights[k][q] : 0), 0);
@@ -25,7 +25,7 @@ for (const t of skin.t) {
     index.push(spots.get(k));
   }
 }
-console.log(`arms ${await write(`${out}/arms-1.glb`, at, up, { TEXCOORD_0: ["VEC2", 2, Float32Array, uv, false] }, index)} triangles`, new Box3().setFromArray(at));
+console.log(`arms ${await write(`${out}/arms-${TAKE}.glb`, at, up, { TEXCOORD_0: ["VEC2", 2, Float32Array, uv, false] }, index)} triangles`, new Box3().setFromArray(at));
 
 const gun = { at: [], up: [], tone: [], index: [] }, turn = new Matrix4().makeRotationY(-Math.PI / 2), low = new Vector3(Infinity, Infinity, Infinity), high = low.clone().negate();
 for (const node of (await io.read(pistol)).getRoot().listNodes()) for (const p of node.getMesh()?.listPrimitives() ?? []) {
@@ -35,7 +35,7 @@ for (const node of (await io.read(pistol)).getRoot().listNodes()) for (const p o
 }
 const by = LONG / (high.x - low.x), v = new Vector3();
 for (let k = 0; k < gun.at.length; k += 3) { v.fromArray(gun.at, k).sub(new Vector3(...GRIP)).multiplyScalar(by).applyMatrix4(turn); v.toArray(gun.at, k); }
-console.log(`gun ${await write(`${out}/pistol-1.glb`, gun.at, gun.up, { COLOR_0: ["VEC4", 4, Float32Array, gun.tone, false] }, gun.index)} triangles, ${by.toFixed(3)} m a unit`, new Box3().setFromArray(gun.at));
+if (!existsSync(`${out}/pistol-1.glb`)) console.log(`gun ${await write(`${out}/pistol-1.glb`, gun.at, gun.up, { COLOR_0: ["VEC4", 4, Float32Array, gun.tone, false] }, gun.index)} triangles, ${by.toFixed(3)} m a unit`, new Box3().setFromArray(gun.at));
 
 const me = JSON.parse(readFileSync(`${folk}/me.json`, "utf8")), raw = readFileSync(`${folk}/me.bones`), rows = new Uint16Array(raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.length)), kept = keptOf(body.names).map((n) => body.names.indexOf(n)), wide = kept.length * 12, spine = kept.indexOf(of("spine_05")), last = me.acts.look[0] + me.acts.look[1], poses = rows.slice(0, last * wide), mounts = [];
 if (kept.length !== me.bones) throw new Error(`${kept.length} bones here, ${me.bones} in me.json`);
@@ -45,6 +45,6 @@ for (let f = 0; f < last; f += 1) {
   for (const b of bones) poses.set(flat(chest.clone().multiply(moved[b])).map(half), (f * kept.length + kept.indexOf(b)) * 12);
   mounts.push(...flat(chest.multiply(new Matrix4().makeTranslation(held))).map(number));
 }
-writeFileSync(`${out}/armed-1.bones`, poses);
-writeFileSync(`${out}/armed-1.json`, JSON.stringify({ frames: last, eye: eye.clone().sub(held).toArray().map(number), size: number(size), mounts }));
+writeFileSync(`${out}/armed-${TAKE}.bones`, poses);
+writeFileSync(`${out}/armed-${TAKE}.json`, JSON.stringify({ frames: last, eye: eye.clone().sub(held).toArray().map(number), size: number(size), mounts }));
 console.log(`${last} rows, eye ${eye.toArray().map(number)}, grip ${held.toArray().map(number)}`);
