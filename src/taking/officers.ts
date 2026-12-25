@@ -12,7 +12,7 @@ import type { whistle } from "./whistle.ts";
 
 interface Beat { does: Duty; since: number; heading: number; sees: boolean; looks: number; rides: boolean; far: number; fell: number; struck: number; shoots: number; fired: number }
 const SUIT = "serge-2", LOOKS = 0.2, NEXT = 1.4, HALF = 0.7, THERE = 2.5, CALLS = 9, ROOM = 3.4, HOOVES = 1.5, BESIDE = 1.1, DAZED = 1.8, JOLTS = 0.55;
-export const officers = async (stage: Pick<Site, "free" | "view"> & { crowd: () => Folk; fallen: (p: Person) => boolean }, rules: Chase, comes: readonly Force[], sound: ReturnType<typeof whistle>) => {
+export const officers = async (stage: Pick<Site, "free" | "view"> & { crowd: () => Folk; fallen: (p: Person) => boolean; serves: (p: Person) => boolean }, rules: Chase, comes: readonly Force[], sound: ReturnType<typeof whistle>) => {
   const crowd = stage.crowd(), who = await Promise.all(table.officers.map((body) => crowd.hire(body, SUIT))), horse = await crowd.beast("horse");
   await crowd.learn("officer-1");
   await crowd.learn("rider-1");
@@ -43,7 +43,7 @@ export const officers = async (stage: Pick<Site, "free" | "view"> & { crowd: () 
       for (const p of home.keys()) if (!there.has(p)) home.delete(p);
       if (!leaves || !here) { if (on.size) part(); return { seen: false, held: null, arrows: [], hits: [] }; }
       if (!on.size) last = { x: me.x, y: me.y };
-      for (const p of crowd.people) if (!on.has(p) && !home.has(p) && !fallen(p) && crowd.nameOf(p).endsWith(SUIT) && Math.hypot(p.x - me.x, p.y - me.y) < rules.eyes) on.set(p, { does: "walks", since: t, heading: p.face, sees: false, looks: 0, rides: false, far: Infinity, fell: -Infinity, struck: -Infinity, shoots: 0, fired: -Infinity });
+      for (const p of crowd.people) if (!on.has(p) && !home.has(p) && !fallen(p) && (stage.serves(p) || crowd.nameOf(p).endsWith(SUIT)) && Math.hypot(p.x - me.x, p.y - me.y) < rules.eyes) on.set(p, { does: "walks", since: t, heading: p.face, sees: false, looks: 0, rides: false, far: Infinity, fell: -Infinity, struck: -Infinity, shoots: 0, fired: -Infinity });
       const horses = [...on.values()].filter((b) => b.rides).length, next = (waits -= dt) < 0 ? missing(comes, leaves, { foot: on.size - horses, horse: horses }) : null;
       if (next) { waits = NEXT; send(next === "horse"); }
       let seen = false, near = false;
@@ -100,7 +100,7 @@ export const officers = async (stage: Pick<Site, "free" | "view"> & { crowd: () 
     placed: (): void => armed?.([...on].map(([p, { fired }]) => ({ p, fired }))),
     /** Shot: he stays where he falls, his horse is left standing, and somebody else is sent. */
     down: (p: Person): void => { if (on.get(p)?.rides || home.has(p)) crowd.herd.push({ kind: horse, x: p.x - Math.sin(p.face) * BESIDE, y: p.y + Math.cos(p.face) * BESIDE, z: p.z, face: p.face }); on.delete(p); home.delete(p); wounds.delete(p); hand = null; },
-    is: (p: Person): boolean => on.has(p) || home.has(p) || crowd.nameOf(p).endsWith(SUIT),
+    is: (p: Person): boolean => on.has(p) || home.has(p) || stage.serves(p) || crowd.nameOf(p).endsWith(SUIT),
     /** They let him go. */
     leave: part,
   };

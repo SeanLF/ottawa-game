@@ -16,14 +16,14 @@ import type { whistle } from "./whistle.ts";
 
 const FRESH = 7, FAR = 140, SETTLED = 0.6;
 /** The maple leaves he has, and the Mounties who come for them. They are loaded with the first leaf. */
-export const wanted = (site: Site, sound: ReturnType<typeof whistle>, caught: () => string, fallen: (p: Person) => boolean) => {
+export const wanted = (site: Site, sound: ReturnType<typeof whistle>, caught: () => string, fallen: (p: Person) => boolean, posts: { serves: (p: Person) => boolean; watched: () => { seen: boolean; more: number } }) => {
   let law = CLEAN, touched: ReadonlyMap<Person, number> = new Map(), passed: ReadonlyMap<Person, number> = new Map(), board: Board | null = null, end: End = null, life = WHOLE, hurts = 0, rose = -99, known = 0, top = 0, chase: Awaited<ReturnType<typeof officers>> | null = null, asked = false;
   const grown = (): Person[] => { const crowd = site.crowd(); return crowd ? crowd.people.filter((p) => !crowd.child(p)) : []; };
   const call = (): void => {
     const crowd = site.crowd();
     if (asked || !crowd) return;
     asked = true;
-    import("./officers.ts").then((m) => m.officers({ ...site, fallen, crowd: () => crowd }, rules, comes, sound)).then((now) => { chase = now; }).catch((e) => { asked = false; console.warn("no officers", String(e)); });
+    import("./officers.ts").then((m) => m.officers({ ...site, fallen, serves: posts.serves, crowd: () => crowd }, rules, comes, sound)).then((now) => { chase = now; }).catch((e) => { asked = false; console.warn("no officers", String(e)); });
   };
   const freed = (): void => {
     const to = release(grown(), me, FAR, (p) => outlook(p, site.free));
@@ -44,7 +44,8 @@ export const wanted = (site: Site, sound: ReturnType<typeof whistle>, caught: ()
     /** What stands on the screen about it. */
     board: (): Board | null => board,
     did: (what: keyof typeof gives, sure: boolean, ride = ""): void => {
-      law = did(law, gives[what], sure || witnessed(grown(), me, rules), uni.uT.value, rules, ride);
+      const { seen, more } = posts.watched();
+      law = did(law, { ...gives[what], leaves: gives[what].leaves + more }, sure || seen || witnessed(grown(), me, rules), uni.uT.value, rules, ride);
       if (law.leaves) call();
     },
     /** A game has begun or he does not want them: they go their way, and nothing is left of it. */
@@ -100,7 +101,7 @@ export const wanted = (site: Site, sound: ReturnType<typeof whistle>, caught: ()
     down: (p: Person): void => chase?.down(p),
     hurt: (p: Person, part: Part, much?: number): boolean => chase?.hurt(p, part, much) ?? true,
     placed: (): void => chase?.placed(),
-    is: (p: Person): boolean => chase?.is(p) ?? false,
+    is: (p: Person): boolean => chase?.is(p) ?? posts.serves(p),
     horse: (): number | null => chase?.horse ?? null,
   };
 };
