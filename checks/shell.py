@@ -136,7 +136,7 @@ def values(g):
     check("fewer cars drive", g.evaluate(cars) <= 12, g.evaluate(cars)); print("cars", g.evaluate(cars)); put("tune", "traffic.cars.most", "gone")
 def searching(g):
     find, empty = g.get_by_placeholder("Search"), g.get_by_text("Nothing found")
-    late = []; g.route("**/models/finds-names-*.json", lambda r: late.append(r)); at = lambda: g.evaluate("[lab.me.x, lab.me.y].map(Math.round)"); start = at()
+    late = []; g.route("**/models/finds-names-*.json", lambda r: late.append(r)); g.reload(); g.wait_for_function("() => window.lab && document.querySelector('[cmdk-input]')", timeout=60000); g.wait_for_timeout(3000); g.evaluate("window.mine = 1"); at = lambda: g.evaluate("[lab.me.x, lab.me.y].map(Math.round)"); start = at()
     g.keyboard.press("/"); find.press_sequentially("chapel hill south", delay=10); g.wait_for_timeout(700)
     check("while the names load, it never says Nothing found", empty.count() == 0 and g.locator("[cmdk-list] [data-slot=skeleton]").count() > 5); print(picture(g, "search-loading"))
     g.keyboard.press("Enter"); g.wait_for_timeout(300); check("Enter waits for the names", at() == start, at())
@@ -145,7 +145,9 @@ def searching(g):
     g.keyboard.press("/"); find.fill("rideau centre"); g.wait_for_timeout(500); g.keyboard.press("Enter"); g.wait_for_function("() => lab.me.indoors === 0 && !lab.walker.trip()", timeout=60000); g.wait_for_timeout(1500); check("Rideau Centre ends inside it", math.dist(at(), (383, 577)) < 40 and g.evaluate("lab.me.indoors") == 0, [at(), g.evaluate("lab.me.indoors")])
     g.keyboard.press("/"); find.fill("apple"); g.wait_for_timeout(700); check("inside, its own shops come first", g.locator("[cmdk-item]").first.inner_text().startswith("Apple Store"), g.locator("[cmdk-item]").first.inner_text())
     g.keyboard.press("Enter"); g.wait_for_timeout(6000); check("and the way there ends on their floor", math.dist(at(), (489, 516)) < 12 and g.evaluate("lab.me.indoors") == 1, [at(), g.evaluate("lab.me.indoors")])
-    g.keyboard.press("/"); find.fill("national gallery"); g.wait_for_timeout(700); g.keyboard.press("Enter"); g.wait_for_timeout(8000); check("the National Gallery is seen from the street before it", math.dist(at(), (-177, 910)) < 15 and g.evaluate("lab.me.indoors ?? null") is None, at()); print(picture(g, "search-gallery"))
+    g.keyboard.press("/"); find.fill("national gallery"); g.wait_for_timeout(700); inn = at(); g.keyboard.press("Enter"); way = []
+    for _ in range(80): g.wait_for_timeout(250); way.append(at())
+    check("the National Gallery is seen from the street before it", math.dist(way[-1], (-177, 910)) < 15 and g.evaluate("lab.me.indoors ?? null") is None, way[-1]); check("and nowhere else on the way there", not [p for p in way if math.dist(p, inn) > 5 and math.dist(p, (-177, 910)) > 90], way); print(picture(g, "search-gallery"))
     g.keyboard.press("/"); find.fill("zzqq"); g.wait_for_timeout(500); check("a word that is nowhere is said so", empty.is_visible())
     first = lambda q: (find.fill(q), g.wait_for_timeout(900), g.locator("[cmdk-item]").first.inner_text().split("\n")[0])[2]
     for q, want in (("287 maclaren st", "287 MacLaren Street"), ("25 rue laurier", "25 Rue Laurier"), ("99999 orleans blvd", "Orléans Boulevard")): check(f"{q} is found", first(q) == want, first(q))

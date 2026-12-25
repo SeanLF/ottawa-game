@@ -31,7 +31,7 @@ export const travel = (world: World) => {
   const approach = (room: Room) => {
     const door = doorTo(room);
     if (door && me.indoors === null && away(me, door) > WALK) world.go(door.x, door.y, true, { face: door.face });
-    else world.enter(room.x, room.y, room.level);
+    else if (me.indoors !== null || world.mall()?.ready() || (leg && leg.left < 0)) world.enter(room.x, room.y, room.level);
   };
   const into = (room: Room) => {
     face = waits = null;
@@ -55,7 +55,7 @@ export const travel = (world: World) => {
     if (trip) { leg.gone = true; if (astray(trip)) leg = null; return; }
     if (me.indoors === null && leg.gone && astray(me)) { leg = null; return; }
     if (me.indoors !== null) { leg = null; world.enter(room.x, room.y, room.level); }
-    else if (world.speed() > 0.5 || (leg.left -= dt) < 0) leg = null;
+    else if (world.speed() > 0.5 || (leg.left -= dt) < -PATIENCE) leg = null;
     else if ((leg.next -= dt) < 0) { leg.next = AGAIN; approach(room); }
   };
   const step = (dt: number) => {

@@ -8,16 +8,16 @@ const { travel } = await import("./travel.ts");
 const ROOM = { x: 50, y: 20, level: 1 }, DOOR = { x: 50, y: -6 };
 const scene = () => {
   const me = { x: 500, y: -300, look: 0, tilt: 0, lift: 0, dream: 0, indoors: null as number | null }, said: string[] = [];
-  let trip: { x: number; y: number } | null = null, busy = false, built = true;
+  let trip: { x: number; y: number } | null = null, busy = false, built = true, ready = true;
   const world = {
     me, there: () => built, speed: () => 0, tour: () => trip,
-    mall: () => (built ? { plan: null, nearest: () => ({ door: { out: [0, -1] } }), outside: () => [DOOR.x, DOOR.y] } : null),
+    mall: () => (built ? { plan: null, ready: () => ready, nearest: () => ({ door: { out: [0, -1] } }), outside: () => [DOOR.x, DOOR.y] } : null),
     go: (x: number, y: number) => { said.push(`go ${x},${y}`); if (!busy) trip = { x, y }; },
     enter: (x: number, y: number, level: number) => { said.push(`enter ${x},${y},${level}`); if (!busy) trip = { x, y }; },
   } as unknown as World;
   const plan: Plan = { spot: () => ({ x: 48, y: 5 }), needs: [ROOM], inside: true, room: () => (built ? ROOM : null) }, hands = travel(world);
   const wait = (seconds: number) => { for (let t = 0; t < seconds; t += 0.1) hands.step(0.1); };
-  return { me, said, plan, hands, wait, arrive: (indoors: number | null = null) => { if (trip) Object.assign(me, trip, { indoors }); trip = null; }, stop: (x: number, y: number) => { Object.assign(me, { x, y }); trip = null; }, turn: (x: number, y: number) => { trip = { x, y }; }, set: (now: { busy?: boolean; built?: boolean }) => { busy = now.busy ?? busy; built = now.built ?? built; } };
+  return { me, said, plan, hands, wait, arrive: (indoors: number | null = null) => { if (trip) Object.assign(me, trip, { indoors }); trip = null; }, stop: (x: number, y: number) => { Object.assign(me, { x, y }); trip = null; }, turn: (x: number, y: number) => { trip = { x, y }; }, set: (now: { busy?: boolean; built?: boolean; ready?: boolean }) => { ready = now.ready ?? ready; busy = now.busy ?? busy; built = now.built ?? built; } };
 };
 test("from far away he goes to the open ground before the door, then through it, then to the room", () => {
   const s = scene();
@@ -42,6 +42,13 @@ test("a trip that the page could not begin at once is begun a little later", () 
   assert.deepEqual([s.said[0], s.said.length > 1, s.said.at(-1)], ["go 50,-6", true, "go 50,-6"]);
   s.arrive(); s.wait(1);
   assert.equal(s.said.at(-1), "enter 50,20,1");
+});
+test("he waits before the door until the halls can be shown, but not for ever", () => {
+  const s = scene(), slow = scene();
+  for (const one of [s, slow]) { one.set({ ready: false }); one.hands.to(one.plan); one.wait(0.2); one.arrive(); one.wait(3); }
+  assert.deepEqual(s.said, ["go 50,-6"]);
+  s.set({ ready: true }); s.wait(1); slow.wait(5);
+  assert.deepEqual([s.said.at(-1), slow.said.at(-1)], ["enter 50,20,1", "enter 50,20,1"]);
 });
 test("before the building is there he lands outside, and goes in when it has come, even if he was moved out of a wall", () => {
   const s = scene();

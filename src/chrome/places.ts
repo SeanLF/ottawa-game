@@ -30,7 +30,7 @@ export const deckName = (decks: Deck[], { x, y }: Spot) => {
 };
 export { away };
 export const loaded = (world: World, p: Spot) => world.there(p.x, p.y);
-const clear = (world: World, p: Spot): Spot => { const inn = world.mall(), from = beside(inn, p), [x, y] = world.clearSpot(from.x, from.y); return beside(inn, { x, y }); };
+const clear = (world: World, p: Spot): Spot => { const inn = world.mall(), from = beside(inn, p); if (!loaded(world, from)) return from; const [x, y] = world.clearSpot(from.x, from.y); return beside(inn, { x, y }); };
 const along = (world: World, p: Way) => {
   const long = Math.hypot(p.dx, p.dy) || 1, dx = p.dx / long, dy = p.dy / long, way = dx * Math.cos(world.me.look) + dy * Math.sin(world.me.look) < 0 ? -1 : 1;
   const view = ({ x, y }: Spot, w: number) => { let d = 0; while (d < 90 && !(loaded(world, { x: x + dx * w * d, y: y + dy * w * d }) && world.solid(x + dx * w * d, y + dy * w * d))) d += 3; return d; };
