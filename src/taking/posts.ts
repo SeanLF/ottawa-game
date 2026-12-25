@@ -1,11 +1,12 @@
 import { z } from "zod";
+import { CUTS } from "../people/clothes.ts";
 import raw from "./guards.json" with { type: "json" };
 
 const colour = z.string().regex(/^#[0-9a-f]{6}$/), span = z.tuple([z.number(), z.number()]), at = z.array(z.tuple([z.number(), z.number(), z.number()])).min(1), when = { months: span.optional(), hours: span.optional(), dream: z.boolean().optional() };
 /** Who stands guard where, in which dress and when. `more` is how many leaves more a deed costs before their eyes. */
 export const table = z.strictObject({
   numbers: z.strictObject({ room: z.number(), eyes: z.number(), close: z.number(), walks: z.number(), back: z.number() }),
-  dress: z.record(z.string(), z.strictObject({ bodies: z.array(z.string()).min(1), suit: z.string(), coat: colour.optional(), boots: colour.optional(), legs: z.number().int().optional(), sentry: z.boolean().optional() })),
+  dress: z.record(z.string(), z.strictObject({ bodies: z.array(z.string()).min(1), suit: z.string(), cut: z.enum(CUTS).optional(), coat: colour.optional(), boots: colour.optional(), legs: z.number().int().optional(), gloves: z.boolean().optional(), sentry: z.boolean().optional() })),
   car: z.strictObject({ model: z.string(), paint: colour, says: z.string() }),
   places: z.record(z.string(), z.strictObject({ more: z.number().int().nonnegative(), posts: z.array(z.discriminatedUnion("kind", [z.strictObject({ kind: z.literal("stands"), dress: z.string(), at, ...when }), z.strictObject({ kind: z.literal("walks"), dress: z.string(), at: at.length(2), ...when }), z.strictObject({ kind: z.literal("car"), at, ...when })])) })),
 }).parse(raw);
