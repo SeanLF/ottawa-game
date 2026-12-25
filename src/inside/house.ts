@@ -11,7 +11,7 @@ import type { Opening, Portal } from "./portal";
 
 export type World = (eye: THREE.PerspectiveCamera) => void;
 /** What moves in the doorways: the leaves, and a bright sheet for the street while the city is not drawn. */
-export interface Leaves { day: THREE.MeshBasicMaterial; street: THREE.Object3D; own: THREE.Object3D; step: (dt: number, who: Iterable<{ x: number; y: number }>[], x: number, y: number, pace: number) => void }
+export interface Leaves { day: THREE.MeshBasicMaterial; street: THREE.Object3D; own: THREE.Object3D; /** Whether one cannot look through this door now: the city behind it is not drawn. */ closed?: (l: Lane) => boolean; step: (dt: number, who: Iterable<{ x: number; y: number }>[], x: number, y: number, pace: number) => void }
 interface Walls { outdoors: THREE.Scene; scene: THREE.Scene; renderer: THREE.WebGLRenderer; camera: THREE.PerspectiveCamera; plan: Plan; view: Portal; leaves: (gates: ReturnType<typeof lanes>) => Leaves; /** Whether his eye may look in already. */ shown: () => boolean; /** Whether he is in this house, not in another one. */ holds: () => boolean }
 const TRICKLE = 45, HOLD = 4, SETTLE = 900, WARM = new THREE.Color(0.72, 0.64, 0.52);
 
@@ -74,7 +74,7 @@ export const house = ({ outdoors, scene, renderer, camera, plan, view, leaves, s
       seen = [];
       for (const [l, o] of openings) {
         const far = Math.hypot(me.x - l.door.at[0], me.y - l.door.at[1]), out = outOf(l.door, me.x, me.y) - sizes.front;
-        if (far > (inn ? sizes.seen : sizes.live) || (inn ? out >= 0 || Math.abs(z - l.door.street) > HOLD || !sight(l, me.x, me.y) : out < 0 || !shown())) continue;
+        if (far > (inn ? sizes.seen : sizes.live) || (inn ? out >= 0 || Math.abs(z - l.door.street) > HOLD || doors.closed?.(l) || !sight(l, me.x, me.y) : out < 0 || !shown())) continue;
         const box = view.boxOf(camera, o);
         if (box) seen.push({ o, box });
       }

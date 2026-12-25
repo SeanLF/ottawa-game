@@ -10,6 +10,7 @@ export const WHAT = {
   ran: "he runs somebody over; kind: person, officer; much: metres a second",
   fired: "he shoots in the city; kind: street, memorial",
   down: "he has no hearts left",
+  flashed: "a camera caught him at a red light; much: dollars",
   fined: "he is arrested and gets a bill; much: dollars",
   head: "his shot hits a head; kind: zombie, officer, person",
   cured: "somebody bitten is well again because of him; kind: adult, dog",

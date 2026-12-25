@@ -11,11 +11,11 @@ const leaf = (): THREE.BufferGeometry => mergeGeometries([tinted(slab(0.07, WAIS
 export const signals = (scene: THREE.Scene) => {
   const glow = (rim: string, core: string): THREE.ShaderMaterial => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uNight: uni.uNight },
     vertexShader: "uniform float uNight; varying vec2 p; void main() { p = position.xy * 2.0; vec4 v = viewMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0); v.xy += position.xy * (0.42 + 0.5 * uNight + 0.006 * length(v.xyz)); v.z += 0.12; gl_Position = projectionMatrix * v; }",
-    fragmentShader: `varying vec2 p; void main() { float r = max(0.0, 1.0 - length(p)); gl_FragColor = vec4(vec3(${rim}) * r * r * 1.6 + vec3(${core}) * pow(r, 7.0), 1.0); }` }), lamp = glow("1.0, 0.45, 0.03", "1.0, 0.75, 0.35"), white = glow("0.95, 0.97, 1.0", "2.0, 2.0, 2.0");
+    fragmentShader: `varying vec2 p; void main() { float r = max(0.0, 1.0 - length(p)); gl_FragColor = vec4(vec3(${rim}) * r * r * 1.6 + vec3(${core}) * pow(r, 7.0), 1.0); }` }), lamp = glow("1.0, 0.45, 0.03", "1.0, 0.75, 0.35"), white = glow("0.95, 0.97, 1.0", "2.0, 2.0, 2.0"), red = glow("1.0, 0.05, 0.04", "1.0, 0.5, 0.45"), blue = glow("0.05, 0.16, 1.0", "0.5, 0.65, 1.0");
   const paint = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.45, metalness: 0.1 });
   paint.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nattribute float own;").replace("#include <color_vertex>", THREE.ShaderChunk.color_vertex.replace("vColor.rgb *= instanceColor.rgb;", "vColor.rgb *= mix(vec3(1.0), instanceColor.rgb, own);")); };
   const add = (g: THREE.BufferGeometry, m: THREE.Material, most: number, order = 0): THREE.InstancedMesh => { const mesh = new THREE.InstancedMesh(g, m, most); mesh.frustumCulled = false; mesh.renderOrder = order; mesh.count = 0; mesh.visible = false; scene.add(mesh); return mesh; };
-  const lamps = add(new THREE.PlaneGeometry(1, 1), lamp, MOST * 4, 13), doors = add(leaf(), paint, MOST), holes = add(new THREE.PlaneGeometry(LONG, WAIST + WINDOW).rotateY(Math.PI / 2).translate(0, (WAIST + WINDOW) / 2, -LONG / 2), new THREE.MeshBasicMaterial({ color: 0x0b0c0e }), MOST), beams = add(new THREE.PlaneGeometry(1.7, 1.7), white, MOST * 2, 13), all = [lamps, beams, doors, holes];
+  const lamps = add(new THREE.PlaneGeometry(1, 1), lamp, MOST * 4, 13), doors = add(leaf(), paint, MOST), holes = add(new THREE.PlaneGeometry(LONG, WAIST + WINDOW).rotateY(Math.PI / 2).translate(0, (WAIST + WINDOW) / 2, -LONG / 2), new THREE.MeshBasicMaterial({ color: 0x0b0c0e }), MOST), beams = add(new THREE.PlaneGeometry(1.7, 1.7), white, MOST * 2, 13), reds = add(new THREE.PlaneGeometry(1.8, 1.8), red, MOST, 13), blues = add(new THREE.PlaneGeometry(1.8, 1.8), blue, MOST, 13), all = [lamps, beams, reds, blues, doors, holes];
   doors.setColorAt(0, new THREE.Color(1, 1, 1));
   const at = new THREE.Vector3(), own = new THREE.Matrix4(), turn = new THREE.Matrix4(), size = new THREE.Vector3();
   const put = (mesh: THREE.InstancedMesh, m: THREE.Matrix4): void => { mesh.setMatrixAt(mesh.count, m); mesh.count += 1; };
@@ -29,6 +29,10 @@ export const signals = (scene: THREE.Scene) => {
     flash: (place: THREE.Matrix4, { front, wide, tall }: { front: number; wide: number; tall: number }, since: number): void => {
       if ((since * 3.4) % 1 > 0.55 || beams.count > MOST * 2 - 2) return;
       for (const side of [-1, 1]) put(beams, own.makeTranslation(at.set(side * wide * 0.4, Math.min(0.72, tall * 0.42), front + 0.04).applyMatrix4(place)));
+    },
+    /** The bar on the roof of a patrol car: red and blue in turn, each with a short double blink. */
+    siren: (place: THREE.Matrix4, at2: readonly [number, number, number][]): void => {
+      at2.forEach((l, k) => { const t = (uni.uT.value * 1.5 + k * 0.5) % 1, mesh = k % 2 ? blues : reds; if ((t < 0.16 || (t > 0.24 && t < 0.4)) && mesh.count < MOST) put(mesh, own.makeTranslation(at.set(...l).applyMatrix4(place))); });
     },
     /** `open` goes from 0 to 1. The driver sits on the left. */
     door: (place: THREE.Matrix4, open: number, tone: THREE.Color, { wide, tall }: { wide: number; tall: number }): void => {

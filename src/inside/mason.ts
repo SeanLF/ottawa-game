@@ -15,9 +15,9 @@ const cross = (a: Point, b: Point): Point => { const l = Math.hypot(b[0] - a[0],
 /** Walls, mouldings and round things, put into one shape for each material. */
 export class Mason extends Shell {
   /** A curved sheet through rows of points; neighbours share their corners, so that it looks smooth. */
-  sheet(rows: readonly (readonly Spot[])[], tint: Tint, uv?: (row: number, column: number) => [number, number], closed = false) {
+  sheet(rows: readonly (readonly Spot[])[], tint: Tint | ((row: number, column: number) => Tint), uv?: (row: number, column: number) => [number, number], closed = false) {
     const o = this.at.length / 3, wide = rows[0].length;
-    rows.forEach((row, j) => { row.forEach(([x, y, z], k) => { this.at.push(x, z, -y); this.uv.push(...(uv?.(j, k) ?? [k, j])); this.ink.push(...tint); }); });
+    rows.forEach((row, j) => { row.forEach(([x, y, z], k) => { this.at.push(x, z, -y); this.uv.push(...(uv?.(j, k) ?? [k, j])); this.ink.push(...(typeof tint === "function" ? tint(j, k) : tint)); }); });
     for (let j = 1; j < rows.length; j += 1) for (let k = closed ? 0 : 1; k < wide; k += 1) { const l = (k + wide - 1) % wide, a = o + (j - 1) * wide + l, b = o + (j - 1) * wide + k, c = o + j * wide + k, d = o + j * wide + l; this.index.push(a, b, c, a, c, d); }
   }
   /** A flat outline on a wall, with openings, in metres along the wall and over its foot. */

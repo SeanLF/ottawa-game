@@ -1,9 +1,9 @@
 import { CELL, me, name } from "../core";
 import { roofHeight } from "../design/roofs";
 import { landing } from "../landing";
-import { tall } from "../neon/solid";
 import type { Post } from "../room";
 import { past } from "../past";
+import { tall } from "../solids";
 import { stairAt } from "../stairs";
 import { overAt, passes } from "../through";
 import { below } from "../through/open";
@@ -49,10 +49,10 @@ export const terrain = (blocks: Map<string, Block>, put: Put) => {
     const h = now ? (older ?? now).tops[cell(now, x, y)] : waits(x, y) ? 0 : put.house(x, y);
     return me.dream && h > 13.2 ? 13.2 + (h - 13.2) * 0.2 + 1 : h;
   };
-  /** The same with the towers of the neon city, which begin over the houses: whoever is under their foot has none over him. */
+  /** The same with the towers of the neon city, which begin over the houses, and the models that no house of the map knows: whoever is under their foot has none over him. */
   const roof = (x: number, y: number, up = me.lift): number => {
-    const own = house(x, y, up), foot = tall.now && height(x, y);
-    return tall.now && foot !== null ? Math.max(own, tall.now.top(x, y, foot + up) - foot) : own;
+    const own = house(x, y, up), foot = tall.here(x, y) ? height(x, y) : null;
+    return foot === null ? own : Math.max(own, tall.top(x, y, foot + up, own > 0) - foot);
   };
   const above = (x0: number, y0: number, x1: number, y1: number): number => {
     const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 4) + 1;
