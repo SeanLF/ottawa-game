@@ -47,6 +47,7 @@ import { murals } from "./drawn/murals";
 import { drives, kerbs, walks } from "./roads";
 import { report } from "./report";
 import { moveOn } from "./shell/move";
+import { sweep } from "./shell/sweep";
 import { faultOf } from "./shell/faults";
 import { live } from "./shell/live";
 import { shell } from "./shell/shell";
@@ -240,6 +241,8 @@ const measure = (raw: number, now: number): void => {
   Object.assign(document.body.dataset, { tiles: shown().length, calls: renderer.info.render.calls, tris: renderer.info.render.triangles });
 };
 MeshoptDecoder.useWorkers(2);
+const rounds = new URLSearchParams(location.search).get("sweep"), broom = rounds === "off" ? null : sweep(Number(rounds) * 1000 || undefined);
+if (broom) Object.assign(window, { broom });
 city.grow();
 lifts(renderer);
 beat.start(renderer, (now) => {
@@ -281,6 +284,7 @@ beat.start(renderer, (now) => {
   tell.drawn();
   log.part("draw");
   nerd.end();
+  if (doors.open()) broom?.step(now);
   clock += dt;
   measure(raw, now);
 });

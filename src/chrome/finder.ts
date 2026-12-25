@@ -60,5 +60,5 @@ export const finder = (all: Row[]) => {
     const twins = Map.groupBy(lists.flat().map((h) => ({ called: h.called, area: h.kind === "area" ? h.name : where(h) })), (h) => h.called);
     return lists.map((g) => g.map(({ rank: _, weight: __, called, ...h }) => { const area = new Set(twins.get(called)?.map((t) => t.area)).size > 1 && h.kind !== "area" ? where(h) : ""; return { ...h, ...(area && plain(area) !== called && { area }) }; }));
   };
-  return { search };
+  return { search, where };
 };

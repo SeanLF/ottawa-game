@@ -31,11 +31,11 @@ ${sky}vec3 based(vec3 col, vec2 q) {
 }
 Skin today(vec2 q, float len, float top, float seed, float kind, vec3 ray) {
   float h1 = hash1(seed + 3.0), h2 = hash1(seed + 5.0), h3 = hash1(seed + 8.0), px = fwidth(q.x) + 0.004, py = fwidth(q.y) + 0.004, wide1 = max(px, py), fine = 1.0 - smoothstep(0.012, 0.05, wide1), mid1 = 1.0 - smoothstep(0.35, 1.3, wide1);
-  bool home = kind > 0.5 && kind < 1.5, glassy = kind > 1.5 && kind < 2.5, slab = kind > 2.5 && kind < 3.5, row = kind > 3.5 && kind < 4.5, civic = kind > 4.5;
+  bool home = kind > 0.5 && kind < 1.5, campus = kind > 6.5, glassy = kind > 1.5 && kind < 2.5 || kind > 8.5, slab = kind > 2.5 && kind < 3.5 || campus && kind < 7.5, row = kind > 3.5 && kind < 4.5, civic = kind > 4.5 && !glassy && !slab;
   float first = min(home ? 3.0 : civic ? 4.6 : 4.2, max(2.5, top - 0.5)), storey = home ? 2.9 : glassy ? 3.8 : slab ? 3.0 + 0.5 * h2 : civic ? 4.2 : 3.5, rest = top - first - 0.7, count = max(1.0, floor(rest / storey + 0.5));
   if (rest > 2.0) storey = rest / count;
   float most = home ? 3.0 : civic ? 4.6 : 4.2, own1 = min(most, max(2.5, top - vFoot.x - 0.5)), line = vFoot.x + own1;
-  bool low1 = q.y < line, crown = q.y > top - 0.7, shop = low1 && !home && !civic;
+  bool low1 = q.y < line, crown = q.y > top - 0.7, shop = low1 && !home && !civic && !campus;
   float aim = shop ? 4.2 + fract(seed) : home ? 2.8 : glassy ? 1.5 : slab ? 3.0 + h1 : civic ? 3.3 : 2.6 + 0.7 * h3, n = max(1.0, floor(len / aim + 0.5)), wide = len / n, bay = floor(q.x / wide), a = q.x - bay * wide, level = low1 ? 0.0 : floor((q.y - first) / storey) + 1.0, b = low1 ? q.y - vFoot.x : q.y - first - (level - 1.0) * storey, tall = low1 ? own1 : storey; bay += partOf(vFoot.y) * 13.0;
   vec4 w = vec4(0.23 * wide, 0.77 * wide, 0.9, tall - 0.55); float deep = 0.16;
   if (home) w = vec4(0.5 * wide - 0.55, 0.5 * wide + 0.55, 0.95, tall - 0.5);
@@ -48,7 +48,7 @@ Skin today(vec2 q, float len, float top, float seed, float kind, vec3 ray) {
   vec2 slip = ray.xy / max(-ray.z, 0.14), g = vec2(a, b) + slip * deep;
   float hole = box1(w.x, w.y, a, px) * box1(w.z, w.w, b, py) * use, pane = hole * box1(w.x, w.y, g.x, px) * box1(w.z, w.w, g.y, py);
   vec3 wall; float rough = 0.92, spread = noise2(q * 0.45 + seed);
-  if (home || row || kind < 0.5) {
+  if (home || row || kind < 0.5 || civic && campus && h2 < 0.6) {
     vec3 clay = h1 < 0.45 ? vec3(0.30, 0.105, 0.065) : h1 < 0.7 ? vec3(0.36, 0.19, 0.11) : h1 < 0.85 ? vec3(0.42, 0.33, 0.23) : vec3(0.17, 0.10, 0.08);
     vec2 br = q / vec2(0.215, 0.075); br.x += 0.5 * mod(floor(br.y), 2.0); vec2 bf = fract(br); float mortar = 1.0 - box1(0.05, 0.95, bf.x, px / 0.215) * box1(0.13, 0.87, bf.y, py / 0.075);
     wall = clay * (0.82 + 0.36 * mix(0.5, hash2(floor(br)), fine)); wall = mix(wall, vec3(0.42, 0.39, 0.35), mortar * 0.6 * fine + 0.10 * (1.0 - fine));
