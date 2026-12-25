@@ -1,3 +1,4 @@
+import { ram } from "./taking/ram.ts";
 import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
@@ -314,7 +315,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
       if ((frame + r.look) % (bike ? 6 : 3) === 0) { if (bike) weave(r, clock); else see(r); }
       const wish = Math.max(0.01, Math.min(Math.max(2, Math.min(mid.pace, spot(p, r.s + r.front + r.v * 1.1, 1, soon).pace)) * (r.crew ? pack(r) : uni.uSeason.value.x > 0.5 ? 0.8 : 1), bike ? r.calm : Infinity)), dv = r.v - r.lead, brake = rule.gap + Math.max(0, r.v * rule.headway + r.v * dv / (2 * Math.sqrt(rule.accelerate * rule.brake))), pull = Math.max(-7, rule.accelerate * (1 - (r.v / wish) ** 4 - (brake / Math.max(r.gap, 0.3)) ** 2));
       r.v = Math.max(0, r.v + pull * dt);
-      if (r.gap < rule.gap * 0.8 && r.lead < 0.3 && !r.him) r.v = Math.min(r.v, r.gap * 0.5);
+      if (r.gap < rule.gap * 0.8 && r.lead < 0.3 && (!r.him || r.v < ram.struck.least)) r.v = Math.min(r.v, r.gap * 0.5);
       r.gap -= Math.max(0, r.v - r.lead) * dt;
       r.wait = r.v < 0.25 ? r.wait + dt : 0;
       const { hit } = r;
