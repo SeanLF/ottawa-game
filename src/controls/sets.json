@@ -62,6 +62,11 @@
       { "action": "point", "is": "stick", "says": "Choose", "keyboard": [], "gamepad": ["Gamepad_Left2D"] }
     ]
   },
+  "riding": {
+    "controls": [
+      { "action": "signal", "is": "hold", "says": "Honk, ring or shout, hold for a long one or the siren", "keyboard": ["KeyG"], "gamepad": ["Gamepad_LeftThumbstick"], "part": "Hands and rides" }
+    ]
+  },
   "map": {
     "controls": [
       { "action": "pan", "is": "stick", "says": "Move", "keyboard": [], "gamepad": ["Gamepad_Left2D"] },
@@ -160,6 +165,7 @@
     "only": [],
     "controls": [
       { "action": "sizes", "is": "stick", "says": "Smaller or larger", "keyboard": ["ArrowLeft:-x", "ArrowRight:+x"], "gamepad": ["Gamepad_Left2D", "Gamepad_DPad_Left:-x", "Gamepad_DPad_Right:+x"] },
+      { "action": "tongue", "is": "press", "says": "Other language", "keyboard": ["KeyF"], "gamepad": ["Gamepad_FaceButton_Top"] },
       { "action": "onward", "is": "press", "says": "Go on", "keyboard": ["Enter", "Escape", "Space", "KeyW", "KeyA", "KeyS", "KeyD"], "gamepad": ["Gamepad_FaceButton_Bottom", "Gamepad_FaceButton_Right"] }
     ]
   },

@@ -3,7 +3,7 @@ import type { State } from "../world.ts";
 import raw from "./lines.json" with { type: "json" };
 
 const all = z.array(z.string().min(1).max(84)).min(1), moment = z.strictObject({ any: all, today: all.optional(), old: all.optional(), solarpunk: all.optional(), cyberpunk: all.optional() });
-const { solemn, ...moments } = z.strictObject({ arrest: moment, court: moment, down: moment, sorry: moment, jail: moment, up: moment, solemn: z.strictObject({ arrest: z.string(), court: z.string(), down: z.string(), sorry: z.string(), jail: z.string(), up: z.string() }) }).parse(raw);
+const { solemn, ...moments } = z.strictObject({ arrest: moment, broke: moment, court: moment, down: moment, sorry: moment, jail: moment, up: moment, solemn: z.strictObject({ arrest: z.string(), broke: z.string(), court: z.string(), down: z.string(), sorry: z.string(), jail: z.string(), up: z.string() }) }).parse(raw);
 export type Moment = keyof typeof moments;
 /** What stands on the screen at a moment of an arrest. `roll` is from 0 to 1. After the War Memorial nobody jokes. */
 export const lineOf = (what: Moment, style: State["style"], grave: boolean, roll: number): string => {

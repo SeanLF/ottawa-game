@@ -1,3 +1,4 @@
+import { local } from "../shell/words.ts";
 import { z } from "zod";
 import { type Event, WHAT, type What } from "../happens.ts";
 import { restoredAs } from "../state.ts";
@@ -43,10 +44,10 @@ export const paid = ({ what, kind }: Event): Line | null => { const row = table.
 /** A fine takes what he has and never more than down to the floor. */
 export const fined = (has: number, fine: number): Line => ({ sum: Math.min(0, Math.max(-Math.round(fine), table.floor - has)), says: "Fine" });
 
-const dollars = new Intl.NumberFormat("en-CA", { style: "currency", currency: "CAD", currencyDisplay: "narrowSymbol", trailingZeroDisplay: "stripIfInteger" });
+const dollars = local((locale) => new Intl.NumberFormat(locale, { style: "currency", currency: "CAD", currencyDisplay: "narrowSymbol", trailingZeroDisplay: "stripIfInteger" }));
 /** The purse holds dollars of today. In the 1890s the same money is said in the dollars of 1893, in sums that read well: cents, then steps of five cents, then whole dollars. */
 const priced = (sum: number, old: boolean): number => { const all = old ? sum / table.old : sum, step = !old || all >= 10 ? 1 : all < 1 ? 100 : 20; return Math.round(all * step) / step; };
-export const money = (sum: number, old = false): string => { const all = priced(Math.abs(sum), old); return `${sum < 0 ? "−" : ""}${all > 0 && all < 1 ? `${Math.round(all * 100)}¢` : dollars.format(all)}`; };
+export const money = (sum: number, old = false): string => { const all = priced(Math.abs(sum), old); return `${sum < 0 ? "−" : ""}${all > 0 && all < 1 ? `${Math.round(all * 100)}¢` : dollars().format(all)}`; };
 export const stands = (has: number, old = false): string => (has < 0 ? `You owe ${money(-has, old)}.` : `You have ${money(has, old)}.`);
 export const saysPaid = (has: number, { sum, says }: Line, old = false): { title: string; line: string } => ({ title: `${says}: ${money(sum, old)}`, line: stands(has + sum, old) });
 export const saysFined = (has: number, fine: number, old = false): { title: string; line: string } => {

@@ -1,6 +1,7 @@
+import { words } from "../shell/words.ts";
 import { JSONUIProvider, Renderer } from "@json-render/react";
 import { cn } from "cn";
-import { type ReactElement, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { type ReactElement, useRef, useState, useSyncExternalStore } from "react";
 import type { World } from "../chrome";
 import { ease } from "./ease.ts";
 import { Cues, Keys, Sf, Sign } from "./glyphs";
@@ -21,7 +22,6 @@ import { Menu } from "./menu";
 import { Toaster } from "./toaster";
 import { leads } from "./toasts.ts";
 import { Card } from "./ui/card";
-import { Popover, PopoverContent } from "./ui/popover";
 import { Skeleton } from "./ui/skeleton";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./ui/tooltip";
 import { Till } from "../shops/till";
@@ -74,20 +74,8 @@ const MapCard = ({ chart, north }: { chart: MiniMap; north: () => void }) => {
 };
 /** With a controller nobody clicks these. They keep their places, so nothing jumps when he takes the mouse again. */
 const kept = (on: boolean): string => cn("relative flex transition-opacity duration-150 motion-reduce:transition-none", !on && "pointer-events-none! opacity-0");
-const SPEAKS = 6000;
-/** Only while the browser keeps the page silent: a click on it turns the sound on, and so does any key. */
-const Mute = () => {
-  const mute = useView("mute"), pad = useView("device") === "pad", [says, setSays] = useState(false), at = useRef<HTMLButtonElement>(null);
-  useEffect(() => { setSays(mute); if (!mute) return; const t = setTimeout(() => setSays(false), SPEAKS); return () => clearTimeout(t); }, [mute]);
-  if (!mute) return null;
-  return (
-    <Popover open={says} onOpenChange={setSays}>
-      <Button ref={at} variant="pill" size="round" aria-label="Turn the sound on"><Sf name="speaker.slash.fill" /></Button>
-      <PopoverContent anchor={at} align="end" sideOffset={8} initialFocus={false} className="w-max rounded-xl px-3 py-2 font-medium">{pad ? "Press any key on the keyboard for sound" : "Press any key for sound"}</PopoverContent>
-    </Popover>
-  );
-};
 export const Overlay = ({ world, chart, deeds }: { world: World; chart: MiniMap; deeds: Deeds }) => {
+  useSyncExternalStore(words.on, words.get);
   const sun = useRef<HTMLButtonElement>(null), pad = useView("device") === "pad", sheet = useView("sheet"), away = sheet === "shop" || TABS.some((one) => one === sheet), finds = useView("finding"), large = useView("map") === "large", off = finds || large;
   return (
     <JSONUIProvider registry={registry} store={store}>
@@ -109,7 +97,6 @@ export const Overlay = ({ world, chart, deeds }: { world: World; chart: MiniMap;
             <div aria-hidden={pad && !finds} className={kept(!pad || finds)}><Search world={world} visit={chart.visit} clear={() => deeds.sheet("none")} /><Sign action="search" off={off} className="info left-4.5 *:size-6" /></div>
             <div inert={pad} className={kept(!pad)}><Tell /></div>
             <div inert={pad && sheet !== "world"} className={kept(!pad || sheet === "world")}><Tip says="World" action="world" side="bottom"><Button ref={sun} variant="pill" size="round" aria-label="World" aria-expanded={useView("sheet") === "world"} onClick={() => deeds.sheet(see("sheet") === "world" ? "none" : "world")}><Sf name="sun.max" /></Button></Tip></div>
-            <div className={cn("absolute top-0", pad ? "right-12" : "right-full mr-2")}><Mute /></div>
             <div className="relative flex"><Tip says="Menu" action="menu" side="bottom"><Button variant="pill" size="round" aria-label="Menu" onClick={() => deeds.open(leads() ?? { tab: "game" })}><Sf name="line.3.horizontal" /></Button></Tip><Sign action="menu" off={off} className="info *:size-6" /></div>
           </div>
           <Settings button={sun} close={() => deeds.sheet("none")} />

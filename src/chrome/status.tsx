@@ -31,7 +31,7 @@ export const Health = () => {
   return <Bar className={cn("absolute inset-x-0 bottom-0 transition-opacity duration-300", !shown && "opacity-0")} />;
 };
 /** His money, under the menu: what he has, and what just came or went. While the wheel is open his health stands with it, for the wheel covers the map. */
-export const Cash = () => {
+const Purse = () => {
   const has = useSyncExternalStore(purse.on, purse.get).money, was = useRef(has), [step, setStep] = useState(0), peek = useView("wheel") !== null, shown = useShown("status", has, STAYS.money, true), old = past();
   useEffect(() => { if (has === was.current) return; setStep(has - was.current); was.current = has; }, [has]);
   useEffect(() => { if (!shown) setStep(0); }, [shown]);
@@ -42,6 +42,17 @@ export const Cash = () => {
       {shown && peek && <Bar className="mt-2 ml-auto w-40 rounded-full" />}
     </div>
   );
+};
+export const Cash = () => <><Purse /><Tally /></>;
+/** What he owes for so far: it grows while they are after him, and names what came last. */
+const Tally = () => {
+  const bill = useView("game")?.bill, sum = bill?.sum ?? 0, way = useWay("status"), fresh = useShown("status", sum, STAYS.money, true), old = past();
+  return sum > 0 && way !== "never" ? (
+    <div role="status" className="info pointer-events-none! absolute top-34 right-4 z-10 text-right leading-5 font-semibold tabular-nums">
+      <p className="text-base text-[#ffb4ab]">{`Bill ${money(sum, old)}`}</p>
+      <p className={cn("text-sm font-medium transition-opacity duration-300", !fresh && "opacity-0")}>{bill?.last}</p>
+    </div>
+  ) : null;
 };
 /** What he holds and what a round counts. */
 export const Held = () => {

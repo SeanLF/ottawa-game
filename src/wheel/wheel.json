@@ -71,7 +71,7 @@
       { "id": "dance", "about": "Until you walk on. Ask again for other steps.", "says": "Dance", "symbol": "figure.dance", "move": "dance" },
       { "id": "cartwheel", "about": "Needs about three metres and no neighbours.", "says": "Cartwheel", "symbol": "figure.gymnastics", "move": "cartwheel" },
       { "id": "finger", "about": "A right of every Canadian, says a judge. Not a very nice one.", "says": "Middle finger", "symbol": "hand.raised.fill", "move": "finger", "told": {"old": "Older than this town. They know what it means."} },
-      { "id": "fingers", "about": "The same, for people who are hard of hearing.", "says": "Both middle fingers", "symbol": "hand.raised.fill", "move": "fingers" }
+      { "id": "fingers", "about": "The same, in stereo.", "says": "Both middle fingers", "symbol": "hand.raised.fill", "move": "fingers" }
     ] }
   ],
   "quick": ["hands", "pistol", "shotgun", "fast", "rifle", "bike", "board", "horse"]

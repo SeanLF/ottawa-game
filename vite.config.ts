@@ -10,11 +10,12 @@ const headers = { "Cross-Origin-Opener-Policy": "same-origin", "Cross-Origin-Emb
 /** The preview server's own `headers` are left out of a "not modified" answer, and Safari then blocks every worker that comes from its cache. hop.html goes without them: a step from an isolated page to one that is not, and back, is what gives the tab a new process under one name. Only under the https name: over plain http Safari asks him before each of these steps. */
 const always: Plugin = { name: "headers-always", configurePreviewServer: (server) => { server.middlewares.use((req, res, next) => { if (req.url?.startsWith("/assets/") && !existsSync(`${server.config.build.outDir}${req.url.split("?")[0]}`)) { res.statusCode = 404; res.end(); return; } if (also && req.headers.host?.split(":")[0] === also && !req.url?.startsWith("/hop.html")) for (const [name, value] of Object.entries(headers)) res.setHeader(name, value); next(); }); } };
 export default defineConfig({
-  plugins: [react(), tailwindcss(), always],
+  plugins: [react({ jsxImportSource: "@/jsx" }), tailwindcss(), always],
   resolve: { tsconfigPaths: true },
   cacheDir: ".vite",
   server: { host: "127.0.0.1", port, strictPort: true, headers, fs: { allow: [".", realpathSync("node_modules")] }, proxy },
   preview: { host: "127.0.0.1", port, strictPort: true, allowedHosts: also ? [also] : [], headers: {}, proxy },
   build: { target: "esnext", sourcemap: "hidden", emptyOutDir: false },
-  optimizeDeps: { exclude: ["maplibre-gl"] },
+  /** The jsx runtime is ours: bundled as a dependency it would get its own copy of the words, always in English. */
+  optimizeDeps: { exclude: ["maplibre-gl", "@/jsx/jsx-runtime", "@/jsx/jsx-dev-runtime"], include: ["react/jsx-runtime", "react/jsx-dev-runtime"] },
 });

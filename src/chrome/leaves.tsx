@@ -11,16 +11,18 @@ const Leaf = ({ tone, right, className, onEnd }: { tone: string; right: number; 
 let count = 0;
 /** How much the Mounties want him, one leaf over the other. A lost one turns green again and falls. */
 export const Leaves = ({ className }: { className: string }) => {
-  const leaves = useView("game")?.leaves, now = leaves?.now ?? 0, was = useRef(0), [fallen, drop] = useState<{ id: number; n: number }[]>([]);
+  const leaves = useView("game")?.leaves, now = leaves?.now ?? 0, was = useRef(0), last = useRef(""), [fallen, drop] = useState<{ id: number; n: number }[]>([]);
   useEffect(() => {
     const before = was.current;
     was.current = now;
     if (now < before) drop((all) => [...all, ...Array.from({ length: before - now }, (_, k) => ({ id: (count += 1), n: now + k }))]);
   }, [now]);
+  if (leaves?.why) last.current = leaves.why;
   if (!now && !fallen.length) return null;
   return (
     <div role="region" aria-label="Wanted" className={cn("info pointer-events-none! flex items-center justify-end gap-2", className)}>
-      {leaves?.why && <span role="status" className="font-semibold whitespace-nowrap transition-opacity duration-200 starting:opacity-0">{leaves.why}</span>}
+      {/* The words fade on a layer of their own: taken off the page, Safari left their last letter standing. */}
+      <span role="status" aria-hidden={!leaves?.why} className={cn("font-semibold whitespace-nowrap transition-opacity duration-200 will-change-[opacity] starting:opacity-0", !leaves?.why && "opacity-0")}>{last.current}</span>
       <span role="img" aria-label={`${now} of ${leaves?.of ?? TONES.length} maple leaves`} className="relative shrink-0" style={{ height: WIDE, width: WIDE + Math.max(0, now - 1) * STEP }}>
         {Array.from({ length: now }, (_, n) => <Leaf key={n} right={(now - 1 - n) * STEP} tone={n === now - 1 && leaves ? `color-mix(in oklab, ${GREEN} ${Math.round(leaves.fades * 100)}%, ${TONES[n]})` : TONES[n]} className="transition-[right,scale,opacity] duration-350 ease-out starting:scale-180 starting:opacity-0 motion-reduce:transition-none" />)}
         {fallen.map(({ id, n }) => <Leaf key={id} right={0} tone={TONES[n]} className="animate-leaf motion-reduce:hidden" onEnd={() => drop((all) => all.filter((l) => l.id !== id))} />)}
