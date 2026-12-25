@@ -71,6 +71,8 @@ const crown = (d, detail) => {
   }
   s.bar(place([...mid, 60.6]), place([...mid, 72.6]), 0.17, "plaster", [1, 0, 0], 0.17, [0.55, 0.53, 0.48]);
 };
+/** The dials: height of their middle over the foot, metres before the middle of the tower, radius, and the way of the first one. */
+export const DIAL = { up: 37.4, out: HALF - 0.24, r: 1, turn: ((90 - 30.457) * Math.PI) / 180 }, TOWER = FRAME.place([0, DEEP / 2]).slice(0, 2);
 export const victoria = (s, x, y, detail) => {
   const d = { ...pen(s, FRAME), s }, ring = square(HALF, 0, DEEP), sides = sidesOf(ring), L = HALF * 2;
   sides.forEach((w, k) => {

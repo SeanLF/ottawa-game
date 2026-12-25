@@ -1,12 +1,12 @@
 {
-  "why": "Which buildings of today stand in the 1890s, and what stands in place of the others. A year decides where it is known. Without one, whatever is higher or wider than the town built then goes, and so does a `block`, which is both higher and wider than a row of shops: today that is a house of flats or offices. `stays` are buildings that stood already but carry no year in our data, and four later ones in place of those that stood there and burned.",
+  "why": "Which buildings of today stand in the 1890s, and what stands in place of the others. A year decides where it is known. Without one, whatever is higher or wider than the town built then goes, and so does a `block`, which is both higher and wider than a row of shops: today that is a house of flats or offices. `stays` are buildings that stood already but carry no year in our data, and two later ones in place of those that stood there and burned.",
   "until": 1900, "fits": 1900, "tall": 11.5, "wide": 420, "hall": 1200, "block": { "tall": 9, "wide": 260 },
   "town": { "why": "A lumber town of about 1893 is small: beyond its edge there are fields. Shops stand only in the core.", "at": [0, 350], "reach": 1700, "ragged": 260, "core": [120, 380], "trade": 640, "empty": 0.45, "barns": 0.04 },
   "stays": {
     "stood already": [46016942, 68588404, 313341879, 68588667, 477371947, 68588589, 68588704, 68588412, 139581491, 39613022, 1077048],
-    "stand-ins for the ones that burned": [68588665, 128147952, 68665449]
+    "stand-ins for the ones that burned": [128147952, 68665449]
   },
-  "clear": [128127767],
+  "clear": [128127767, 68588665],
   "stands": ["registry"],
   "lots": { "least": 4.4, "shop": 9, "home": 15, "back": 24, "deep": [12.5, 10.5, 8.5, 6.5, 4.6], "yard": [7, 5.5, 4.2], "thin": 13, "gap": 6.5, "near": 14, "walk": 7, "tram": 24 },
   "boards": ["#1c2620", "#4a1a17", "#1d2536", "#e2d6b8", "#c9a24b", "#2b1d14", "#6b2f1c", "#dcdccf"],

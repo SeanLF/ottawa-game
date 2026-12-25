@@ -12,6 +12,7 @@ import { pidaban } from "./pidaban.mjs";
 import { SHELTERS } from "./shelters.mjs";
 import { victoria } from "./centre.mjs";
 import { mill, sulphite } from "./mill.mjs";
+import { wings } from "./wings.mjs";
 import { wing } from "./wing.mjs";
 import { STATIONS } from "./stations.mjs";
 import { beast } from "./tenasco.mjs";
@@ -31,6 +32,7 @@ const THINGS = { court: (f: boolean) => drawn(628, 522, (s, fine) => court(s, 62
   kiweki: (f: boolean) => drawn(-375.9, 993.3, (s, fine) => kiweki(s, 0, 0, fine), f), pidaban: (f: boolean) => drawn(-225, 888, (s, fine) => pidaban(s, 0, 0, fine), f),
   mill: (f: boolean) => drawn(-975, 749, (s, fine) => mill(s, 0, 0, fine), f),
   victoria: (f: boolean) => drawn(-228, 465, (s, fine) => victoria(s, 0, 0, fine), f),
+  wings: (f: boolean) => drawn(-242, 491, (s, fine) => wings(s, 0, 0, fine), f),
   sulphite: (f: boolean) => drawn(-873, 841, (s, fine) => sulphite(s, 0, 0, fine), f),
   wing: (f: boolean) => drawn(-232, 1056, (s, fine) => wing(s, 0, 0, fine), f),
   ...Object.fromEntries([...SHELTERS, ...STATIONS].map(({ file, x, y, draw }) => [file, (f: boolean) => drawn(x, y, (s, fine) => draw(s, 0, 0, fine), f)])),
