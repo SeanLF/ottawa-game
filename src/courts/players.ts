@@ -95,7 +95,7 @@ export const players = async (scene: THREE.Scene, rain: () => number, stage: Sta
   const follow = (): void => {
     const was = here;
     here = where();
-    if (!on) { if (here && !see("game") && (was?.yard !== here.yard || was.k !== here.k)) offer("use", `Play ${here.yard.courts[here.k].sport}`); return; }
+    if (!on) { if (here && !see("game") && (was?.yard !== here.yard || was.k !== here.k)) offer("arms", `Play ${here.yard.courts[here.k].sport}`); return; }
     const g = gameOn(), you = g?.m.players.find((p) => p.you);
     if (!g || !you || !here || here.yard !== on.yard || here.k !== on.k || (here.u < 0) !== (on.side < 0)) { leave(); return; }
     you.home = [here.u, here.v];

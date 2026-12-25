@@ -24,12 +24,12 @@ import { whistle } from "./whistle.ts";
 export type Site = Pick<Stage, "crowd" | "player" | "free" | "street" | "pose" | "turn" | "stands" | "ground" | "view">;
 type Loose = Folk["herd"][number];
 type Prize = Spot & { ride?: Ride; stands?: Parked; rider?: Person; loose?: Loose };
-const TELLS = 1.2, STOCKS = 2, BESIDE = 0.6, SHOW = 1600, AWAY = 1.4, KEEPS = 12, GONE = 120, LONG = 0.35, EMPTY: Board = { counts: [], sight: "off", hits: 0, hurts: 0, line: "", again: false };
+const TELLS = 1.2, STOCKS = 2, BESIDE = 0.6, SHOW = 1600, AWAY = 1.4, KEEPS = 12, GONE = 120, GUIDES = 7, EMPTY: Board = { counts: [], sight: "off", hits: 0, hurts: 0, line: "", again: false };
 const ROOMS = new Set(["armed", "wheel", "thumb", ...Object.keys(register)]);
 /** Whatever somebody rides or has left standing near him, he can take, and leave anywhere again. */
 export const taking = (site: Site) => {
   const robbed = new Map<Person, number>(), locked = new Map<string, Parked>(), gone = new Set<string>(), left: Parked[] = [], sound = whistle();
-  let stocked = -99, near: Prize | null = null, said = 0, last = site.pose(), ruled: Folk | null = null, gun: ReturnType<typeof armed> | null = null, told = "null", pressed = 0;
+  let stocked = -99, near: Prize | null = null, said = 0, last = site.pose(), ruled: Folk | null = null, gun: ReturnType<typeof armed> | null = null, told = "null", drawn = -99;
   const suffered = new WeakMap<Parked, number>(), wrecks = new Map<Parked, number>(), place = new THREE.Matrix4(), turned = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), whole = new THREE.Vector3(1, 1, 1), spot3 = new THREE.Vector3();
   let smoke: ReturnType<typeof plume> | null = null, rode = site.pose().ride;
   const law = wanted(site, sound, () => { const own = taken.now; gun?.calm(); if (!own) return ""; leave(); world.set({ ride: "walk" }); return rides.takes[own.model].says; }, (p) => gun?.fallen(p) ?? false);
@@ -179,12 +179,14 @@ export const taking = (site: Site) => {
     const dx = me.x - p.x, dy = me.y - p.y;
     return now.act === "jog" ? (Math.hypot(dx, dy) < AWAY ? { act: "fist", since: now.since } : { act: "jog", pace: now.pace ?? rows.walk.cruise / 2, to: [dx, dy] }) : { act: now.act, since: now.since };
   };
-  /** With a gun in his hand the button loads it, so there he holds it down for a ride. */
-  const holds = (): boolean => input.device() === "pad" && !input.active.some((c) => c.action === "take" && c.gamepad.length);
-  const hint = (p: Prize, swaps: boolean): string => { const what = `${swaps ? "swap for" : "take"} the ${rides.takes[modelOf(p)].says}`; return holds() ? `Hold to ${what}` : what[0].toUpperCase() + what.slice(1); };
+  /** With a gun in his hand Square loads it, so there Triangle takes the ride. */
+  const by = (): string => (input.device() === "pad" && (gun?.state()?.up || !input.active.some((c) => c.action === "arms" && c.gamepad.length)) ? "board" : "arms");
+  const hint = (p: Prize, swaps: boolean): string => `${swaps ? "Swap for" : "Take"} the ${rides.takes[modelOf(p)].says}`;
   /** One display for the leaves and the pistol; a game has its own. */
   const shows = (): void => {
-    const now = gun?.state(), up = now?.up ?? false, leaves = law.board(), hurt = Math.round(worn.now), board = leaves || up || hurt ? { ...(leaves ?? EMPTY), ...(hurt && { counts: [{ says: last.ride ? rows[last.ride as Vehicle].label : "", value: WRECK - hurt, tone: hurt > ram.smokes ? "#e5484d" : hurt > 25 ? "#e2a336" : "#46a758" }] }), sight: !now || !up ? "off" as const : now.aim > 0.5 ? "aim" as const : "hip" as const, hits: now?.hits ?? 0 } : null, next = JSON.stringify(board);
+    const now = gun?.state(), up = now?.up ?? false, t = uni.uT.value;
+    if (!up) drawn = t;
+    const leaves = law.board(), hurt = Math.round(worn.now), board = leaves || up || hurt ? { ...(leaves ?? EMPTY), ...(now && up && { counts: [{ says: now.loads ? "Loading" : "Rounds", value: now.rounds }], ...(t - drawn < GUIDES && { keys: [{ action: input.device() === "pad" ? "arms" : "board", says: "Load" }, { action: "wheel", says: "Put away" }] }) }), ...(hurt && { counts: [{ says: last.ride ? rows[last.ride as Vehicle].label : "", value: WRECK - hurt, tone: hurt > ram.smokes ? "#e5484d" : hurt > 25 ? "#e2a336" : "#46a758" }] }), sight: !now || !up ? "off" as const : now.aim > 0.5 ? "aim" as const : "hip" as const, hits: now?.hits ?? 0 } : null, next = JSON.stringify(board);
     if (next !== told) { told = next; show("game", board); }
   };
   return {
@@ -206,10 +208,8 @@ export const taking = (site: Site) => {
       const was = near, eye = { x: me.x, y: me.y, look: me.look }, riders = law.riders(), known = (all: Prize[]): Prize[] => all.map((p) => (was && same(was, p) ? Object.assign(was, { x: p.x, y: p.y }) : p));
       near = ready && here && !law.held() && pose.speed < rules.swift ? meant(eye, known(offers()), rides.reach, was) ?? meant(eye, known(riders.map((rider): Prize => ({ x: rider.x, y: rider.y, rider }))), rides.leaps, was) : null;
       taken.near = near ? mountOf(near) : riders.length || crowd?.herd.length ? { ride: "horse", model: "horse", paint: "" } : null;
-      pressed = input.hold("seize") > 0.3 ? pressed + dt : 0;
-      if (near && pressed > LONG) { pressed = -Infinity; take(); return; }
       if (!near) { if (was) hush(); said = 0; return; }
-      if (near !== was || uni.uT.value - said > TELLS) { said = uni.uT.value; note({ symbol: "", says: hint(near, pose.ride !== null), action: holds() ? "seize" : "take" }, SHOW); }
+      if (near !== was || uni.uT.value - said > TELLS) { said = uni.uT.value; note({ symbol: "", says: hint(near, pose.ride !== null), action: by() }, SHOW); }
     },
   };
 };

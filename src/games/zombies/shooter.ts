@@ -31,7 +31,7 @@ export const shooter = async <T extends Body>(view: View, { sound = "pistol-1", 
   const calm = (): number => 1 - CALM * aim;
   const grab = { press: (button: number): void => { if (button === 0) pulls = uni.uT.value; if (button === 2) aims = true; }, release: (button: number): void => { if (button === 2) aims = false; }, calm };
   own.hold.calm = () => calm() * dragged(near?.near ?? 0);
-  input.on("reload", () => { if (!up || gun.filled !== null || gun.rounds === make.rounds) return; gun = reload(gun, make, uni.uT.value); load = 0; });
+  input.on("reload", () => { if (!up || gun.filled !== null || gun.rounds === make.rounds) return false; gun = reload(gun, make, uni.uT.value); load = 0; return true; });
   const raise = (on: boolean): void => {
     if (on === up) return;
     up = on;
