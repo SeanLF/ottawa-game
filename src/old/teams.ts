@@ -19,12 +19,12 @@ export const teams = async (scene: THREE.Scene) => {
     return { kind, x: 0, y: 0, z: 0, face: 0, hide: [hex(coat), hex(mane), hex(rules.tack), SHOWN], points, gait: { ...still(), stride: chance() }, sits: drawn.at.slice(0, full ? undefined : 1).map((_, k) => ({ who: k ? Math.floor(chance() * list.length) : men[Math.floor(chance() * men.length)], own: Math.floor(chance() * 4096) })), turn: 0, fell: 0, gone: false, beat: 0 };
   };
   /** `place` is the carriage as it stands on the road, `x` and `y` lead from the front axle to where the horse wants to be, `z` is the road under it. */
-  const show = (t: Team, { horse, pin, floor, seat: far, at }: Drawn, place: THREE.Matrix4, v: number, face: number, x: number, y: number, z: number, dt: number): void => {
+  const show = (t: Team, { horse, pin, floor, seat: far, at, aside = 0 }: Drawn, place: THREE.Matrix4, v: number, face: number, x: number, y: number, z: number, dt: number): void => {
     if (!t.gone) {
       const from = pin ?? 0;
       t.turn = pin === null ? 0 : hitch(t.turn, face, x, y, dt);
       pace(t.gait, v, dt, long, rules.blend);
-      stands.copy(place).multiply(move.makeRotationY(t.turn).setPosition(0, 0, from)).multiply(move.makeRotationY(ALONG).setPosition(0, 0, horse - from));
+      stands.copy(place).multiply(move.makeRotationY(t.turn).setPosition(0, 0, from)).multiply(move.makeRotationY(ALONG).setPosition(aside, 0, horse - from));
       t.x = stands.elements[12]; t.y = -stands.elements[14]; t.z = z; t.face = face + t.turn;
       stands.elements[13] = z;
       const { now, was, mix, stride } = t.gait, next = acts[now], last = acts[was], rests = t.points * 7;

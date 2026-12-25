@@ -292,7 +292,7 @@ export const taking = (site: Site) => {
       engine.step(dt, kind && kind !== "light" ? VOICES[kind] : null, pose.speed, Math.max(input.hold("rise"), input.stick("walk")[1]), kind ? pose.drift : 0);
       if (kind && site.view) tyres ??= skid(site.view.scene);
       if (tyres) { const body = kind ? bodyOf(pose.ride as Vehicle) : null; tyres(body && pose, body?.rear ?? 0, body?.wide ?? 0); }
-      if (out) { stock(); posts.step(did); if (past()) clops(site.street()?.rides ?? [], beat); }
+      if (out) { stock(); posts.step(did); if (past()) clops(site.rolling(), beat); }
       if (pose.ride === "carriage" && !past()) { wagon = null; taken.now = null; worn.now = 0; world.set({ ride: "walk" }); }
       if (wagon) { wagon.v = Math.abs(pose.ahead); hoofs[0] = wagon; clops(hoofs, beat); }
       if (minded()) law.step(dt, { here: here !== null, speed: pose.speed, riding: pose.ride !== null, inside: own !== null && rows[own.ride].engine !== undefined, robbed: [...robbed.keys()] }); else law.drop(dt);

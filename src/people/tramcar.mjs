@@ -8,7 +8,7 @@ import { SEAT } from "./sitting.ts";
 import { io } from "./source.mjs";
 
 /** The electric tram of the 1890s: an open car with benches across it, and a closed, heated one for the snow: `node src/people/tramcar.mjs <models>`. Both ends are alike, so that it can go back the way it came. The middle of the car is the origin; it runs towards +z with its pole behind it. */
-const [to] = process.argv.slice(2), write = writer(io, true), NAME = "tram-1", { floor: FLOOR, pitch: PITCH, benches: BENCHES, motorman: STAND } = rules.car;
+const [to] = process.argv.slice(2), write = writer(io, true), NAME = "tram-1", { floor: FLOOR, pitch: PITCH, benches: BENCHES, motorman: STAND } = rules.electric.car;
 const IRON = "#26272a", OAK = "#8a6238", CREAM = "#dccfa9", ROOF = "#4b4a47", BRASS = "#a9823a", BULB = "#ffe2a8", PANE = "#1c2a30", PAINT = { kind: KIND.paint }, WHEEL = 0.38, BASE = 0.95, HALF = 4.15, WIDE = 1.06, EAVE = 2.98;
 if (existsSync(`${to}/rides/${NAME}.json`)) throw new Error(`${NAME} is there already and the page may read it: choose a new name here and in trams.ts`);
 const rounded = (b, half, y0, y1, r, z, thick, colour, o = {}) => { const s = new Shape([new Vector2(-half, y0), new Vector2(half, y0), new Vector2(half, y1 - r), new Vector2(half - r * 0.3, y1 - r * 0.3), new Vector2(half - r, y1), new Vector2(-half + r, y1), new Vector2(-half + r * 0.3, y1 - r * 0.3), new Vector2(-half, y1 - r)]); b.add(new ExtrudeGeometry(s, { depth: thick, bevelEnabled: false }), colour, { ...o, m: new Matrix4().makeTranslation(0, 0, z - thick / 2) }); };
