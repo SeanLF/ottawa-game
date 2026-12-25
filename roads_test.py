@@ -27,7 +27,9 @@ class Footed(unittest.TestCase):
 class Trails(unittest.TestCase):
     import shapely
     road=shapely.box(0,0,100,8); line=[shapely.LineString([(50,8),(50,60)])]; across=shapely.LineString([(30,40),(70,40)])
-    def test_a_wide_sidewalk_is_no_path(self): self.assertLess(roads.trails(self.shapely.box(0,8,30,20),self.road,[]).area,.1)
+    def test_a_sidewalk_up_to_eight_metres_wide_is_no_path(self): self.assertLess(roads.trails(self.shapely.box(0,8,100,15.8),self.road,[]).area,.1)
+    def test_park_paths_that_hang_on_a_sidewalk_stay_without_a_line_in_the_map(self):
+        walk=self.shapely.union_all([self.shapely.box(0,8,100,11),self.shapely.box(48,8,52,60),self.shapely.box(20,56,80,60)]); got=roads.trails(walk,self.road,[]); self.assertGreater(got.area,4*(56-11.5)+60*4-2); self.assertFalse(got.intersects(self.shapely.box(0,8,100,11.3)))
     def test_a_park_path_that_starts_at_the_sidewalk_keeps_its_paved_width(self):
         walk=self.shapely.union(self.shapely.box(0,8,100,10),self.shapely.box(48,8,52,60)); got=roads.trails(walk,self.road,self.line); self.assertAlmostEqual(got.intersection(self.across).length,4.,1); self.assertFalse(got.intersects(self.shapely.Point(20,9)))
     def test_a_paved_path_without_a_line_stays_whole(self): self.assertGreater(roads.trails(self.shapely.box(10,30,60,33),self.road,[]).area,145)

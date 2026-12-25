@@ -23,7 +23,7 @@ def look(d):
     for key,read in PLANTS.items():
         if not d.get(key): continue
         for kind,at,when in read(d,x,y):
-            if kind=="real tree": out["pit without a trunk"]=pits(d,i,j,at)
+            if kind=="real tree" and "pave" in d: out["pit without a trunk"]=pits(d,i,j,at)
             today,dream=when!=bushes.DREAM,when!=bushes.TODAY; uv=np.clip(((at-[x,y])/CELL*w).astype(int),0,w-1); way=(red[uv[:,1],uv[:,0]]-128)/16>WAY
             for place,hit in(("sidewalk",today&shapely.contains_xy(walk,*at.T)),("road",today&shapely.contains_xy(road,*at.T)),("path",dream&(way|shapely.contains_xy(path,*at.T)))):
                 if hit.any(): out[kind,place]+=at[hit].round(1).tolist()
