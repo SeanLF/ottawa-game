@@ -8,8 +8,8 @@ import { patience } from "./chase.ts";
 import { dims, type End, ended, hint, outlook, release, says, titled } from "./end.ts";
 import { ahead, CLEAN, did, fades, pass, reason, tally, witnessed } from "./leaves.ts";
 import { said } from "../chrome/said.ts";
-import { again, comes, gives, rules } from "./law.ts";
-import { bill, BLANK, charged, owed, type Sheet } from "./charges.ts";
+import { again, comes, gives, insurance, rules } from "./law.ts";
+import { bill, BLANK, charged, due, type Sheet } from "./charges.ts";
 import { keeps } from "./custody.ts";
 import type { officers } from "./officers.ts";
 import { rumble } from "../player/feel";
@@ -108,9 +108,9 @@ export const wanted = (site: Site, sound: ReturnType<typeof whistle>, caught: ()
       if (end?.kind === "caught" && !end.hurt && was !== "caught") {
         if (!sheet.has("memorial")) happen("caught", "", top);
         end = { kind: "caught", since: t, ride: caught() };
-        owes = bill(sheet, gives, again);
-        if (!sheet.has("memorial")) said.add("Arrested", owes.map((r) => `${r.says} ${r.value}`).join(", "));
-        if (!sheet.has("memorial")) happen("fined", "", [...sheet].reduce((n, [what, many]) => n + owed(gives[what].fine, many, again), 1));
+        owes = bill(sheet, gives, again, insurance);
+        if (!sheet.has("memorial")) said.add("Arrested", owes.map((r) => `${r.says} ${r.value}`.trim()).join(", "));
+        if (!sheet.has("memorial")) happen("fined", "", Math.max(1, due(sheet, gives, again)));
         keeps(top, t);
         lies(1);
       }

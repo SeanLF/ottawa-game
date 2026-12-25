@@ -16,6 +16,7 @@ import type { Rack } from "../games/zombies/rack";
 import type { Site } from ".";
 import { waits } from "./custody.ts";
 import { type Fright, PEACE, plight } from "./shots.ts";
+import { world } from "../world";
 
 /** A person, or a part of a horse: its rider's, or one that stands alone. */
 type Horse = Person | Loose;
@@ -78,7 +79,7 @@ export const armed = (crowd: Folk, view: Site["view"], law: { is: (p: Person) =>
     step: (dt: number, ready: boolean): void => {
       const t = uni.uT.value;
       bleed(t);
-      const aims = input.hold("aim") > 0.3 || (input.device() === "pad" && me.lift < LOW && input.hold("sink") > 0.3);
+      const aims = input.hold("aim") > 0.3 || (input.device() === "pad" && me.lift < LOW && world.get().ride === "walk" && input.hold("sink") > 0.3);
       if (ready && aims && !waits(t)) { lowers = t + LOWERS; fetch(); }
       if (ready && out()) fetch();
       const drawn = ready && (out() || t < lowers);
