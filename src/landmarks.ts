@@ -21,6 +21,7 @@ import { surface as planks } from "./decks";
 import { firm } from "./firm";
 import { type Shape, shapeOf } from "./modelled";
 import { raise, type Raised } from "./raised";
+import { climb } from "./steps";
 import { pierceMore } from "./through";
 import type { Through } from "./through/open";
 import halls from "./transit/halls.json" with { type: "json" };
@@ -171,7 +172,9 @@ export const landmarks = async (scene: THREE.Scene, fine: () => boolean) => {
     mark.asked.add("far"); load(mark, "far").catch((e) => { console.warn("no model", mark.file, String(e)); }); }
   for (const m of list) { // what is not to be seen holds nobody off
     const later = !m.only && missing(m), stands = m.only ? () => goneAt(m) < 0.5 : later ? () => !past() : () => true;
-    keepOut(m.walls ?? [], stands);
+    const { walls, through } = climb(m.file, m.walls ?? [], stands);
+    keepOut(walls, stands);
+    pierceMore(through);
     if (m.name) works.push({ name: m.name, by: m.by, x: m.mx, y: m.my, r: m.r, stands });
     raise(m.decks ?? [], m.edges ?? [], { later, stands, alone: m.only !== undefined });
   }
