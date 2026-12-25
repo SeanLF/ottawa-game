@@ -63,7 +63,8 @@ const paintwork = (own: boolean, lit: boolean) => {
   return m;
 };
 const partsOf = (v: Vehicle): (Part | null)[] => v.parts ?? (v.wheels ?? []).map(([x, y, z]) => [z > 0 ? 2 : 1, x, y, z]);
-const flat = (scene: THREE.Group, parts: (Part | null)[]): THREE.BufferGeometry => {
+/** The one mesh of a vehicle or helmet file as plain numbers. */
+export const flat = (scene: THREE.Group, parts: (Part | null)[]): THREE.BufferGeometry => {
   let g = new THREE.BufferGeometry(), at = new THREE.Matrix4();
   scene.updateMatrixWorld(true);
   scene.traverse((o) => { if (o instanceof THREE.Mesh) { g = o.geometry; at = o.matrixWorld; } });
