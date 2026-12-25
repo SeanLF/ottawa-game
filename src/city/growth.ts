@@ -1,10 +1,10 @@
-import { CELL, FORGET, HALF, me, name, REACH } from "../core";
-import { type Eye, farFrom, MOST, rim, type Spot, surplus, worth } from "../reach";
+import { CELL, FORGET, HALF, lean, me, name, REACH } from "../core";
+import { type Eye, farFrom, MOST as WHOLE, rim, type Spot, surplus, worth } from "../reach";
 import type { Block } from "./block";
 import { nearest, sourced } from "./sourced";
 import { cellsWithin, NEAR, withNeighbours } from "../curtain";
 
-const ROUND = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]], NEXT = [[1, 0], [-1, 0], [0, 1], [0, -1]], AGAIN = 6000, FULL = 24, CLOSE = 420, STROLL = 3;
+const MOST = lean ? 44 : WHOLE, ROUND = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]], NEXT = [[1, 0], [-1, 0], [0, 1], [0, -1]], AGAIN = 6000, FULL = 24, CLOSE = 420, STROLL = 3;
 interface Ways { raise: (i: number, j: number, was?: Block) => Promise<Block>; raze: (b: Block) => void; goal: () => Spot | null; speed: () => [vx: number, vy: number]; covered: () => boolean }
 export const growth = (blocks: Map<string, Block>, { raise, raze, goal, speed, covered }: Ways) => {
   const busy = new Map<string, number>(), sour = new Map<string, number>();
