@@ -5,8 +5,8 @@ import { modelled, type Shape } from "./modelled";
 import { tall } from "./solids";
 
 interface Model { file: string; mx: number; my: number; r: number; walls?: Outline[]; decks?: Raised[] }
-/** Models within so many metres become solid, before anybody flies there; a frame gives them so many milliseconds. */
-const LOOKS = 400, SPENDS = 2;
+/** Models within so many metres become solid, before anybody flies there; a frame gives them so many milliseconds, and more when he is in the air right beside one. */
+const LOOKS = 400, SPENDS = 2, BESIDE = 60, HASTE = 5;
 /** Gives each model that he comes near its roof and its walls in the air, once and one at a time. */
 export const firm = <M extends Model>(models: readonly M[], shape: (model: M) => Promise<Shape | null>, drawn: (model: M) => boolean) => {
   const waiting = new Set(models);
@@ -18,9 +18,9 @@ export const firm = <M extends Model>(models: readonly M[], shape: (model: M) =>
   };
   return (ground: (x: number, y: number) => number | null): void => {
     if (work) {
-      const { model, run } = work, since = performance.now();
+      const { model, run } = work, since = performance.now(), most = me.lift > 3 && Math.hypot(model.mx - me.x, model.my - me.y) - model.r < BESIDE ? HASTE : SPENDS;
       let step = run.next();
-      while (!step.done && performance.now() - since < SPENDS) step = run.next();
+      while (!step.done && performance.now() - since < most) step = run.next();
       if (!step.done) return;
       work = null;
       if (step.value) tall.add(step.value.solid, () => drawn(model), step.value.box);

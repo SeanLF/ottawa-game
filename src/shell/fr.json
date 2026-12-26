@@ -2537,5 +2537,13 @@
  "Thank you for stopping. Sorry about the cars.": "Merci de t'être arrêté. Désolé pour les voitures.",
  "There we go. Hands on the wheel, please.": "Et voilà. Les mains sur le volant, s'il te plaît.",
  "He was right here, sorry.": "Il était juste ici, désolé.",
- "Did anybody see a car, please?": "Quelqu'un a vu une voiture, s'il vous plaît?"
+ "Did anybody see a car, please?": "Quelqu'un a vu une voiture, s'il vous plaît?",
+ "Police: pull over": "Police : range-toi",
+ "Wrong side of the road": "Mauvais côté de la route",
+ "You did not stop at the stop sign": "Tu n'as pas fait ton arrêt",
+ "That lane is for bicycles": "Cette voie est pour les vélos",
+ "That was a sidewalk": "C'était un trottoir",
+ "Ticket: {0}. Drive safely, eh.": "Contravention : {0}. Sois prudent, là.",
+ "Drove away from a traffic stop": "S'est enfui d'un contrôle routier",
+ "Did not stop for police": "Refus de s'arrêter pour la police"
 }

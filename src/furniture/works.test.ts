@@ -1,0 +1,28 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { forms } from "./forms.ts";
+import { standing } from "./pieces.ts";
+import type { Kind, Row } from "./stock.ts";
+import { withWorks } from "./works.ts";
+import works from "./works.json" with { type: "json" };
+
+const generic: Kind = { name: "art", city: 0, see: 260, near: 45, looks: [{ parts: [["art_loop"]] }], solid: [[0, 0, 0.62]] }, bench: Kind = { ...generic, name: "bench", looks: [{ parts: [["bench_back"]] }] };
+const rows: Record<string, Row[]> = { "1,5": [[0, 178.53, 756.95, 0.526, 3253, null, 1, "Ottawa Sign"], [1, 178, 757, 0, 1], [0, 163.18, 820.24, 0, 1]] }, made = withWorks({ kinds: [generic, bench], rows }), sign = works.findIndex((w) => w.name === "Ottawa Sign");
+const { parts, stands } = standing(made.kinds ?? [], (made.rows?.["1,5"] ?? []).filter(([kind]) => kind === 2 + sign));
+test("no made-up ring stands anywhere in the city, and what is no artwork stays", () => {
+  assert.deepEqual((made.rows?.["1,5"] ?? []).filter(([kind]) => kind < 2), [rows["1,5"][1]]);
+  assert.equal(rows["1,5"].length, 3);
+});
+test("seen from the market they spell OTTAWA from left to right", () => {
+  const right = [-Math.sin(0.566), Math.cos(0.566)], along = (p: { x: number; y: number }) => p.x * right[0] + p.y * right[1];
+  assert.equal([...parts].sort((a, b) => along(a) - along(b)).map((p) => p.shape.at(-1)).join(""), "ottawa");
+});
+test("they stand on the ground, 2.4 m high, and no two touch", () => {
+  const shapes = forms(), ends = works[sign].parts.map(([name, , side]) => { const g = shapes.get(String(name))?.near; g?.computeBoundingBox(); const b = g?.boundingBox; assert.ok(b && Math.abs(b.min.y) < 1e-6 && Math.abs(b.max.y - 2.4) < 1e-6, String(name)); return [Number(side) + b.min.x, Number(side) + b.max.x]; });
+  ends.slice(1).forEach(([from], k) => { assert.ok(from - ends[k][1] > 0.1, `${k}: ${from - ends[k][1]}`); });
+});
+test("somebody fits between the two Ts and beside each of them", () => {
+  const sides = works[sign].solid.map(([, side, r]) => [side - r, side + r]).sort((a, b) => a[0] - b[0]), gaps = sides.slice(1).map(([from], k) => from - sides[k][1]).filter((g) => g > 0.6);
+  assert.ok(gaps.length >= 3, gaps.join());
+  assert.equal(stands.length, works[sign].solid.length);
+});
