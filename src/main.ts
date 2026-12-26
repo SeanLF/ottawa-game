@@ -120,8 +120,9 @@ import { shell } from "./shell/shell";
 import { bodiesOf } from "./shell/named";
 import { tell } from "./shell/tell.ts";
 import { shade } from "./shade";
-import { begin, judge } from "./sharp";
-import { constrained, detailChoice, detailLevel, quality, tablet, watching } from "./detail/settings";
+import { begin, held, judge } from "./sharp";
+import { constrained, detailChoice, detailLevel, fell, handheld, phone, quality, spare, tablet, watching } from "./detail/settings";
+import { small as shrinks } from "./detail/fell.ts";
 import { type Frames, history as frameHistory, needsOffer, spikeAt } from "./detail/rules";
 import { quietWork } from "./visit/idle";
 import limits from "./visit/limits.json";
@@ -197,7 +198,7 @@ import { PUBLIC, way } from "./ways.ts";
 
 const canvas = document.querySelector<HTMLCanvasElement>("#view");
 if (!canvas) throw new Error("no #view");
-const beat = pace(canvas, Number(ask.get("hz") ?? 60)), renderer = new THREE.WebGLRenderer({ canvas: beat.surface, antialias: true, stencil: true, powerPreference: "high-performance" }), most = Math.min(devicePixelRatio, 2);
+const beat = pace(canvas, Number(ask.get("hz") ?? 60)), renderer = new THREE.WebGLRenderer({ canvas: beat.surface, antialias: true, stencil: true, powerPreference: "high-performance" }), { most, low: least } = !phone ? { most: Math.min(devicePixelRatio, 2), low: 1 } : fell ? { most: 1, low: 1 } : held(innerWidth, innerHeight, devicePixelRatio);
 renderer.shadowMap.enabled = true;
 renderer.debug.checkShaderErrors = still; // asking for the errors of a shader makes Safari wait for it, up to 0.6 s at a time
 renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -205,8 +206,9 @@ renderer.shadowMap.autoUpdate = false;
 const flats = renderer.getContext().getExtension("WEBGL_provoking_vertex");
 flats?.provokingVertexWEBGL(flats.FIRST_VERTEX_CONVENTION_WEBGL);
 renderer.toneMapping = THREE.NeutralToneMapping;
-const pixels = () => Math.min(detailChoice() === "automatic" ? eyes.now : most, quality().pixels);
-let eyes = begin(most), sharp = pixels(), curtain = closed(performance.now());
+/** On a phone the level says how much of the city stands, and not how sharp it is: its chip draws well, its memory is small. */
+const pixels = () => (detailChoice() === "automatic" ? phone ? eyes.now : Math.min(eyes.now, quality().pixels) : Math.min(most, quality().pixels));
+let eyes = begin(most, least), sharp = pixels(), curtain = closed(performance.now());
 const camera = new THREE.PerspectiveCamera(68, 1, 0.12, 2600), scene = new THREE.Scene(), json = <T>(path: string): Promise<T> => fetch(path).then((r) => r.json()), doors = gate(renderer, scene, camera, still, () => curtain.phase), life = doors.together(new THREE.Scene());
 lifts(renderer);
 scene.add(life);
@@ -443,7 +445,9 @@ addEventListener("pagehide", () => {
   beat.surface.width = beat.surface.height = 1;
 }, { once: true });
 addEventListener("pageshow", ({ persisted }) => { if (persisted) location.reload(); });
-renderer.domElement.addEventListener("webglcontextrestored", () => location.reload());
+/** When the browser takes the graphics back, the pictures are gone for good: they were let go once they lay on the chip, and all would stand there as dark shapes. So the page opens again where he was, and if he was looking at it, with a smaller city. */
+const LOST = 700, again = (): void => { if (document.hidden) document.addEventListener("visibilitychange", () => location.reload(), { once: true }); else location.reload(); };
+renderer.domElement.addEventListener("webglcontextlost", () => { if (handheld && !document.hidden) shrinks(); window.setTimeout(again, LOST); });
 
 const paint = (now: number, longer = 1): void => {
   if (!me.indoors) neon?.now?.reflect(camera);
@@ -519,7 +523,7 @@ const optional = (ahead: { x: number; y: number }, look: (x: number, y: number) 
   if (!past() && (jet.now || nearbyAir || me.lift > limits.cabinHeight || flying)) void flights.ask();
   if (game === "goose") void animals.ask();
   if (ride === "skis" || ride === "inline" || skating) void groomed.ask();
-  if (inDoors() || curtain.phase !== "open" || (lean && !tablet.eagerOptional)) return;
+  if (inDoors() || curtain.phase !== "open" || (spare && !tablet.eagerOptional)) return;
   const byWater = [me, ahead].some(({ x, y }) => [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => land.wet(x + a * limits.wildNear, y + b * limits.wildNear) !== null));
   if (!animals.asked && (byWater || animalsAt.homes.some(({ at: [x, y], r }) => look(x, y) < r + limits.wildNear))) void animals.ask();
   if (!coast.asked) void coast.ask();
@@ -579,7 +583,7 @@ const survey = (): void => {
     background(() => { treesAsked = true; return fineTrees(scene); });
   } else if (!pavedAsked) {
     background(() => { pavedAsked = true; return stonework(); });
-  } else if (!physicsAsked && (!lean || tablet.warmPhysics)) {
+  } else if (!physicsAsked && (!spare || tablet.warmPhysics)) {
     background(() => { physicsAsked = true; tumbling.warm(); });
   } else {
     background(() => { city.grow(rest, true); });
@@ -607,7 +611,7 @@ const measure = (raw: number): void => {
       const fps = 45000 / slow, rate = fair(fps, beat.rate());
       if (!still && choice === "automatic") {
         watching(rate, slow / 1000);
-        eyes = judge(eyes, rate, slow / 1000, most);
+        eyes = judge(eyes, rate, slow / 1000, most, least);
       } else if (!still && !offered && (choice === "medium" || choice === "high")) {
         recent = frameHistory(recent, { fps: rate, seconds: slow / 1000, spikes });
         if (needsOffer(recent)) {
@@ -623,12 +627,15 @@ const measure = (raw: number): void => {
   if (next !== sharp) { sharp = next; renderer.setPixelRatio(halved ? sharp / 2 : sharp); }
   Object.assign(document.body.dataset, { detail: detailLevel(), tiles: shown().length, calls: renderer.info.render.calls, tris: renderer.info.render.triangles });
 };
-MeshoptDecoder.useWorkers(lean ? tablet.workers : 2);
+MeshoptDecoder.useWorkers(spare ? tablet.workers : 2);
 const rounds = new URLSearchParams(location.search).get("sweep"), broom = rounds === "off" ? null : sweep(Number(rounds) * 1000 || undefined);
 if (broom) Object.assign(window, { broom });
 city.grow();
 /** Seconds that pass at once behind the curtain, so that nothing is still rising or fading when it opens. */
 const SETTLED = 4, AT_ONCE = 10, UPLOAD = 18;
+/** Safari allows sound only after a finger, a click or a key, and never after a button of a controller. On a tablet the one tap may come while the city loads, so it counts from the start. */
+const hears = (): void => wakes((yes) => { if (yes) show("mute", false); });
+if (handheld) hears();
 const reveal = (raw: number, now: number): void => {
   const { phase } = curtain;
   if (phase === "open") return;
@@ -639,7 +646,7 @@ const reveal = (raw: number, now: number): void => {
   resetFrames();
   performance.mark("open");
   pictureAt = now;
-  wakes((yes) => { if (yes) show("mute", false); });
+  if (!handheld) hears();
   window.setTimeout(() => { show("mute", deaf()); }, 2500);
   shoot = now + KEPT / 2;
   if (!curtain.missing.length) return;

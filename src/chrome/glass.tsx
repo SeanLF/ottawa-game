@@ -13,7 +13,7 @@ import { Sf } from "./glyphs";
 import { Button } from "./ui/button";
 import { useFrame, useView } from "./view";
 
-const REACH = 52, EDGE = 1.35;
+const REACH = 46, EDGE = 1.35;
 const taken = (e: PointerEvent<HTMLElement>) => { e.currentTarget.setPointerCapture(e.pointerId); };
 /** The stick stands where his thumb comes down. Pushed over its edge he runs, or whatever he rides goes faster. */
 const Stick = () => {
@@ -36,20 +36,20 @@ const Stick = () => {
       base.current.style.translate = `${e.clientX - r.left - r.width / 2}px ${e.clientY - r.top - r.height / 2}px`;
       moves(e);
     }} onPointerMove={moves} onPointerUp={lets} onPointerCancel={lets}>
-      <div ref={base} className="group absolute bottom-9 left-9 grid size-32 place-items-center rounded-full border-2 border-white/45 bg-black/22 transition-colors duration-100 data-far:border-white data-on:border-white/80 data-on:bg-black/40">
-        <i ref={knob} className="size-14 rounded-full bg-white/90 shadow-lift" />
+      <div ref={base} className="group absolute bottom-6 left-6 grid size-28 place-items-center rounded-full border-2 border-white/45 bg-black/22 transition-colors duration-100 data-far:border-white data-on:border-white/80 data-on:bg-black/40">
+        <i ref={knob} className="size-12 rounded-full bg-white/90 shadow-lift" />
       </div>
     </div>
   );
 };
 /** From the thumb outward: what he needs most lies under it, the rest in a ring around it. */
-const PLACES = ["right-0 bottom-0 size-22!", "right-25 bottom-0 size-17!", "right-20 bottom-20 size-17!", "right-1 bottom-27 size-17!", "right-45 bottom-0 size-17!"] as const;
+const PLACES = ["right-0 bottom-0 size-18!", "right-20.5 bottom-0 size-14!", "right-16.5 bottom-16.5 size-14!", "right-1 bottom-22 size-14!", "right-37 bottom-0 size-14!"] as const;
 interface Key { action: string; says: string; symbol: string; /** One press, however long the finger stays: what holding the key would open has its own button here. */ once?: boolean; /** There is something for it right now. */ calls?: boolean }
 const Push = ({ action, says, symbol, once = false, calls = false, place }: Key & { place: string }) => {
   const lets = () => { input.finger(action, false); };
   return (
     <Button variant="pill" size="round" aria-label={says} className={cn("absolute touch-none flex-col gap-0.5 opacity-90 transition-[scale,background-color,color,box-shadow] [--down:#0000] data-down:bg-tint! data-down:text-white! data-down:opacity-100 data-down:ring-10 data-down:ring-white/45", calls && "bg-tint! text-white! opacity-100", place)} onContextMenu={(e) => e.preventDefault()} onPointerDown={(e) => { taken(e); input.finger(action, true); if (once) lets(); }} onPointerUp={lets} onPointerCancel={lets}>
-      <Sf name={symbol} className="size-6" /><span className="text-xs leading-none font-semibold">{says}</span>
+      <Sf name={symbol} className="size-5.5" /><span className="text-[0.6875rem] leading-none font-semibold">{says}</span>
     </Button>
   );
 };
@@ -75,7 +75,7 @@ export const Glass = () => {
       <Stick />
       <div className="pointer-events-none! absolute right-5 bottom-5 size-52 *:pointer-events-auto touch-none">
         {all.map((key, n) => key && <Push key={key.says} {...key} place={PLACES[n]} />)}
-        <Button variant="pill" size="round" aria-label="Quick wheel" className={cn("absolute flex-col gap-0 opacity-90 transition-[scale,background-color,color,box-shadow] [--down:#0000] data-down:bg-tint! data-down:text-white! data-down:opacity-100 data-down:ring-10 data-down:ring-white/45", PLACES[3])} onClick={wheel.open}><img src={held} alt="" draggable={false} className="h-8 w-11 object-contain" /><span className="text-xs leading-none font-semibold">Items</span></Button>
+        <Button variant="pill" size="round" aria-label="Quick wheel" className={cn("absolute flex-col gap-0 opacity-90 transition-[scale,background-color,color,box-shadow] [--down:#0000] data-down:bg-tint! data-down:text-white! data-down:opacity-100 data-down:ring-10 data-down:ring-white/45", PLACES[3])} onClick={wheel.open}><img src={held} alt="" draggable={false} className="h-6.5 w-9 object-contain" /><span className="text-[0.6875rem] leading-none font-semibold">Items</span></Button>
       </div>
     </>
   );

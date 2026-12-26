@@ -6,7 +6,7 @@ import { bendy, frontShift, hinge } from "./transit/joint";
 import type { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { TURN } from "./beacons";
 import { sunWay, uni } from "./core";
-import { lean, tablet } from "./detail/settings";
+import { spare, tablet } from "./detail/settings";
 import { battered, HARMED, harmUniform } from "./harm/battered";
 import { cracks, glazed, models, nearest } from "./harm/harm.ts";
 import type { Drawn } from "./old/drawn.ts";
@@ -138,7 +138,7 @@ const shadeOf = (g: THREE.BufferGeometry): THREE.BufferGeometry => new THREE.Buf
 /** Stands outside the garage, or it would keep every shape of it a second time. */
 const nearOf = (shapeAt: readonly number[]) => (kind: number): number => shapeAt[kind * 2];
 export const garage = async (scene: THREE.Scene, loader: GLTFLoader, all: Vehicle[], most: number, lit: boolean): Promise<Yard> => {
-  const farOnly = lean && tablet.farVehiclesOnly, levels = farOnly ? ["far"] : ["near", "far"];
+  const farOnly = spare && tablet.farVehiclesOnly, levels = farOnly ? ["far"] : ["near", "far"];
   const load = async (name: string, level: string) => (await modelOf(loader, `/models/rides/${name}-${level}.glb?4`)).scene;
   const plain = await Promise.all(all.flatMap((c) => levels.map(async (level) => {
     if (c.id === bendy.id) {

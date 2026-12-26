@@ -12,7 +12,7 @@ import { doable, type Trick } from "./rules.ts";
 const jump = layered().find((c) => c.action === "jump"), look = layered().find((c) => c.action === "look");
 const arrowOf = ({ way }: Trick): { side: string; sign: string } | null => (!way ? null : way[0] ? { side: way[0] < 0 ? "-x" : "+x", sign: way[0] < 0 ? "←" : "→" } : { side: way[1] < 0 ? "-y" : "+y", sign: way[1] < 0 ? "↓" : "↑" });
 const Press = ({ row }: { row: Trick }) => {
-  const pad = useView("device") === "pad" || useView("tab") === "pad", family = useView("family"), to = arrowOf(row), hop = keyOn(family, jump?.gamepad), stick = pad ? keyOn(family, look?.gamepad) : null, arrow = look?.keyboard.find((k) => to && k.endsWith(to.side));
+  const device = useView("device"), tab = useView("tab"), pad = device === "pad" || tab === "pad", family = useView("family"), to = arrowOf(row), hop = keyOn(family, jump?.gamepad), stick = pad ? keyOn(family, look?.gamepad) : null, arrow = look?.keyboard.find((k) => to && k.endsWith(to.side));
   return (
     <span className="flex shrink-0 items-center gap-1.5">
       {pad ? hop && <PadGlyph k={hop} className="size-6" /> : <Kbd>{cap(jump?.keyboard[0] ?? "")}</Kbd>}

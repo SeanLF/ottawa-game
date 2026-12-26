@@ -13,7 +13,7 @@ const Honour = ({ news }: { news: News }) => (
     <div className="px-3.5 pt-3 pb-3.5">
       <div className="flex items-center gap-3">
         <span className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-[#f1591d] text-white"><Sf name={news.level ? news.symbol ?? "chart.bar.fill" : "trophy.fill"} className="size-5" /></span>
-        <div className="min-w-0 flex-1"><p className="text-xs leading-4 font-medium text-muted-foreground">{news.level ? `Level ${news.level}` : "New achievement"}</p><ToastTitle className="text-base text-balance" /></div>
+        <div className="min-w-0 flex-1"><p className="text-xs leading-4 font-medium text-muted-foreground">{news.level ? `Level ${news.level}` : "New achievement"}</p><ToastTitle className="text-base text-balance" />{news.did && <p className="text-sm leading-4.5 text-muted-foreground">{news.did}</p>}</div>
         {news.to && <Keys action="menu" className="size-6 shrink-0 self-start" />}
       </div>
       {news.line && <ToastDescription className="mt-2.5 text-[.9375rem] leading-5.5" />}
@@ -36,13 +36,13 @@ const Pile = ({ open }: { open: (to: Link) => void }) => ToastPrimitive.useToast
 ));
 /** What the city tells him, bottom left, over his hearts and his gun. */
 export const Toaster = ({ open }: { open: (to: Link) => void }) => {
-  const game = useView("game"), busy = [useView("finding"), useView("telling"), useView("sheet") !== "none", useView("map") === "large", useView("step") !== "", !useView("ready"), useView("wheel") !== null, !!game?.title].some(Boolean);
-  const hot = (game?.leaves?.now ?? 0) > 0 || useView("duel") !== null;
+  const game = useView("game"), busy = [useView("finding"), useView("telling"), useView("sheet") !== "none", useView("map") === "large", useView("step") !== "", !useView("ready"), useView("wheel") !== null, useView("radio").dial !== null, !!game?.title].some(Boolean);
+  const duel = useView("duel"), hot = (game?.leaves?.now ?? 0) > 0 || duel !== null;
   useEffect(() => { hold(busy); }, [busy]);
   useEffect(() => { fights(hot); }, [hot]);
   return (
     <ToastProvider toastManager={toasts} limit={MOST}>
-      <ToastViewport className={cn("pointer-events-none! relative mb-2 transition-opacity duration-200 *:pointer-events-auto", busy && "opacity-0 *:pointer-events-none")}><Pile open={open} /></ToastViewport>
+      <ToastViewport className={cn("pointer-events-none! relative mb-2 thumbs:order-last thumbs:mb-0 transition-opacity duration-200 *:pointer-events-auto", busy && "opacity-0 *:pointer-events-none")}><Pile open={open} /></ToastViewport>
     </ToastProvider>
   );
 };

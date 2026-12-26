@@ -3,17 +3,17 @@ import { KTX2Loader } from "three/addons/loaders/KTX2Loader.js";
 import code from "three/examples/jsm/libs/basis/basis_transcoder.js?url";
 import wasm from "three/examples/jsm/libs/basis/basis_transcoder.wasm?url";
 import { onChip, upload } from "../core";
-import { lean, tablet } from "../detail/settings";
+import { spare, tablet } from "../detail/settings";
 import { free } from "../onecopy";
 import { once } from "../people/once";
 import { HOME } from "./home";
 
-const REST = lean ? tablet.workerRestMs : 4000;
+const REST = spare ? tablet.workerRestMs : 4000;
 let loader: KTX2Loader | null = null, busy = 0, rest = 0;
 const make = (): KTX2Loader => {
   const chip = onChip();
   if (!chip) throw new Error("a packed picture asked for before there is a renderer");
-  return new KTX2Loader(new THREE.LoadingManager().setURLModifier((url) => (url.endsWith("basis_transcoder.js") ? code : url.endsWith("basis_transcoder.wasm") ? wasm : url))).setWorkerLimit(lean ? tablet.workers : 4).detectSupport(chip);
+  return new KTX2Loader(new THREE.LoadingManager().setURLModifier((url) => (url.endsWith("basis_transcoder.js") ? code : url.endsWith("basis_transcoder.wasm") ? wasm : url))).setWorkerLimit(spare ? tablet.workers : 4).detectSupport(chip);
 };
 const halve = (t: THREE.CompressedTexture): void => {
   const [first, next] = t.mipmaps ?? [];
@@ -21,7 +21,7 @@ const halve = (t: THREE.CompressedTexture): void => {
   if (first.data instanceof Uint8Array && first.data.buffer instanceof ArrayBuffer && first.data.byteLength === first.data.buffer.byteLength) free(first.data as Uint8Array<ArrayBuffer>);
   t.mipmaps.shift();
   const depth = (t.image as { depth?: number }).depth;
-  t.image = depth !== undefined ? { width: next.width, height: next.height, depth } : { width: next.width, height: next.height };
+  t.image = Object.assign({ width: next.width, height: next.height }, depth !== undefined && { depth });
 };
 /** The unpackers hold 17 MB each and more after a large sheet, so they go when nobody has asked for a while. */
 const leave = (): void => { if (!busy) { loader?.dispose(); loader = null; } };
@@ -32,9 +32,9 @@ export const unpack = async (url: string, look: Partial<THREE.Texture> = {}): Pr
   busy += 1;
   try {
     const t = await loader.loadAsync(url) as THREE.CompressedTexture;
-    if (lean && tablet.dropTopMip) halve(t);
-    Object.assign(t, { anisotropy: lean ? tablet.anisotropy : 8, ...look });
-    if (lean) t.anisotropy = Math.min(t.anisotropy, tablet.anisotropy);
+    if (spare && tablet.dropTopMip) halve(t);
+    Object.assign(t, { anisotropy: spare ? tablet.anisotropy : 8, ...look });
+    if (spare) t.anisotropy = Math.min(t.anisotropy, tablet.anisotropy);
     t.onUpdate = () => { t.mipmaps = []; t.onUpdate = null; };
     await upload(t);
     return t;

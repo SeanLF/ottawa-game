@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { type Held, hold } from "../batch";
 import { CELL, me, name, patch, uni } from "../core";
-import { lean, tablet } from "../detail/settings";
+import { spare, tablet } from "../detail/settings";
 import { type Field, heightIn } from "./field";
 import { inLine } from "./line";
 import { links } from "./links";
@@ -36,7 +36,7 @@ const cast = patch(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPa
 const plans = new Map<string, Roof>();
 let count = 0;
 const ask = inLine<Ask, Plan>({
-  silent: 10_000, tries: 2, rest: lean ? tablet.workerRestMs : 8000, tell: (key, why) => console.warn("no roofs in block", key, why),
+  silent: 10_000, tries: 2, rest: spare ? tablet.workerRestMs : 8000, tell: (key, why) => console.warn("no roofs in block", key, why),
   hire: (says, breaks) => {
     const worker = new Worker(new URL("./roof.worker.ts", import.meta.url), { type: "module" });
     worker.addEventListener("message", ({ data }: MessageEvent<Plan | Broken>) => { if ("broke" in data) breaks(data.broke); else says(data); });

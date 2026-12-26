@@ -120,7 +120,7 @@ export const taking = (site: Site, buses: (x: number, y: number) => Iterable<Bus
   const minded = (): boolean => { const { mounties, crime, game } = world.get(); return mounties && crime && game === "none"; };
   const did = (...deed: Parameters<typeof law.did>): void => { if (minded() && !(learning.on && ACCIDENTS.has(deed[0])) && (deed[0] === "memorial" || !oath())) law.did(...deed); };
   /** Whoever keeps the peace takes nothing that is not his. */
-  const refuses = (): boolean => { note({ symbol: "", says: refusal(nothingStolen(me) ? "theft" : "outfit") }, SHOW); return true; };
+  const refuses = (): boolean => { note({ symbol: "", says: refusal(nothingStolen(me) ? "theft" : "outfit", world.get().who.costume) }, 3600); return true; };
   /** What he breaks goes on the bill each time, and brings a leaf once in a while. */
   const broken = (deed: "sign" | "lamp" | "signal" | "fence" | "thing" | "mailbox" | "window" | "vehicle"): void => { const t = uni.uT.value; if (oath()) return; if (t - broke > BROKE) { broke = t; law.did(deed, true); } else law.notes(deed); };
   const dented = damage(site, { robbed, bills: (car, cost, meant) => { if (minded() && !oath() && (meant || !learning.on) && !left.some((s) => s.thing === car && s.sort === "own") && law.harms(car, cost, meant)) broken("vehicle"); }, says: (p, line) => { sound.shout(heard(p), site.crowd()?.nameOf(p).startsWith("Female") ?? false); note({ symbol: "", says: line }, SHOW * 2); } });
@@ -243,7 +243,7 @@ export const taking = (site: Site, buses: (x: number, y: number) => Iterable<Bus
     me.y = at.y;
     site.turn(at.face);
     world.set({ ride: mount.ride });
-    last = { ...at, speed: 0, ahead: 0, drift: 0, ride: mount.ride };
+    last = { ...at, speed: 0, ahead: 0, stands: true, drift: 0, ride: mount.ride };
   };
   /** A car, a horse or a plane is not for a child. It gets told so, and whoever is on duty and sees it brings it home. */
   /** What a toddler can lift. One it puts down in the road is seen to like any car that somebody left there. */
@@ -711,12 +711,12 @@ export const taking = (site: Site, buses: (x: number, y: number) => Iterable<Bus
       const spots = [...over.spots, ...above.spots, ...wing.spots, ...sails.spots, ...road.spots];
       if (spots.length || flown.length) { lights.now = [...lights.now.filter((l) => !flown.includes(l)), ...spots]; flown = spots; }
       /** On a roof he can defend himself against what flies. */
-      const roofed = out && !jet.now && !pose.ride && site.above !== undefined && me.lift > 1 && Math.abs(pose.z - site.above.top(me.x, me.y)) < PERCHES;
+      const roofed = out && !jet.now && !pose.ride && site.above !== undefined && me.lift > 1 && pose.stands;
       const { game } = world.get(), ready = out && input.layers.every((l) => ROOMS.has(l));
       gun?.rest(game !== "none", wasGoose);
       wasGoose = game === "goose";
       const house = game === "none" ? site.house?.() ?? null : null;
-      if (game === "none") { gun?.step(dt, ready && (here !== null || roofed) && !law.held(), { house, may: house !== null && input.layers.every((l) => ROOMS.has(l)) && !law.held() && !pose.sits }); shows(); } else told = "";
+      if (game === "none") { gun?.step(dt, ready && (here !== null || roofed) && !law.held(), { house, may: house !== null && input.layers.every((l) => ROOMS.has(l)) && !law.held() && !pose.sits, stands: pose.stands }); shows(); } else told = "";
       const was = near, eye = { x: me.x, y: me.y, look: me.look }, riders = law.riders(), known = (all: Prize[]): Prize[] => all.map((p) => (was && same(was, p) ? Object.assign(was, { x: p.x, y: p.y }) : p));
       near = ready && here && !offered.carried && !wagon && !jet.now && !pose.sits && !law.held() && pose.speed < rules.swift ? meant(eye, known(offers()), rides.reach, was) ?? meant(eye, known(riders.map((rider): Prize => ({ x: rider.x, y: rider.y, rider }))), rides.leaps, was) : null;
       taken.near = near ? mountOf(near) : riders.length || crowd?.herd.length ? { ride: "horse", model: "horse", paint: "" } : null;

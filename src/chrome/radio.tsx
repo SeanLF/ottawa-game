@@ -36,8 +36,8 @@ const Choose = ({ anchor }: { anchor: React.RefObject<HTMLElement | null> }) => 
 /** What plays, bottom left, and whether there is any sound at all. It comes with each song and each press and then makes itself small, so the city stays in view. */
 export const Player = ({ open: browse, close }: { open: () => void; close: () => void }) => {
   const at = useRef<HTMLElement>(null), choosing = useView("sheet") === "player";
-  const { song, station, on, since, dial, dials } = useView("radio"), mute = useView("mute"), way = useSyncExternalStore(ease.on, () => ease.get().radio), fresh = useShown("radio", `${since} ${mute}`, STAYS.song, true), [over, setOver] = useState(false), pad = useView("device") === "pad";
-  const busy = [choosing, dial !== null, useView("finding"), useView("telling"), useView("sizing"), useView("map") === "large", useView("wheel") !== null].some(Boolean), shown = !busy && way !== "never" && (fresh || (over && !pad)), small = choosing || (dial === null && !shown && !busy && (mute || (!pad && way !== "never")));
+  const { song, station, on, since, dial, dials } = useView("radio"), mute = useView("mute"), way = useSyncExternalStore(ease.on, () => ease.get().radio), fresh = useShown("radio", `${since} ${mute}`, STAYS.song, true), [over, setOver] = useState(false), pad = useView("device") === "pad", /** On a touch screen the note alone says it, for the card would lie over the city. */ glassy = useView("device") === "touch";
+  const busy = [choosing, dial !== null, useView("finding"), useView("telling"), useView("sizing"), useView("map") === "large", useView("wheel") !== null].some(Boolean), shown = !busy && (mute || (way !== "never" && !glassy && (fresh || (over && !pad)))), small = choosing || (dial === null && !shown && !busy && (mute || (!pad && way !== "never")));
   const live = station === "live";
   const city = station === "fits" || station === "favourites" ? song && cityOf(song.list) : live ? null : station, scene = city && !mute ? sceneOf(city) : undefined;
   const glass = useView("device") === "touch" || !input.mice(), title = mute ? "No sound yet" : !on ? "Music off" : song?.title ?? "Tuning in", line = mute ? (glass ? "Tap the screen" : pad ? "Press any key on the keyboard" : "Press any key") : [on ? song?.author : null, NAMES[station]].filter(Boolean).map((one) => say(one as string)).join(" · ");
@@ -46,11 +46,11 @@ export const Player = ({ open: browse, close }: { open: () => void; close: () =>
       <Button variant="pill" size="round" aria-label="Show the music" onClick={browse} className={cn("absolute bottom-0 left-0 transition-opacity duration-150", !small && "pointer-events-none opacity-0")}><Sf name={mute ? "speaker.slash.fill" : on ? "music.note" : "pause.fill"} /></Button>
       <div inert={!shown} className={cn("absolute bottom-0 left-0 flex h-11 touch:h-13 w-max origin-bottom-left items-center gap-2 rounded-xl bg-card pr-1.5 pl-1.5 shadow-lift transition-[opacity,scale] duration-200 ease-sheet motion-reduce:transition-opacity", !shown && "pointer-events-none scale-96 opacity-0")}>
         {live && !mute && song ? <Frequency name={song.title} className="size-8 text-[.6875rem]" /> : scene ? <img src={scene} alt="" draggable={false} className={cn("size-8 rounded-md object-cover", !on && "grayscale")} /> : <span className="grid size-8 place-items-center rounded-md bg-muted"><Sf name={mute ? "speaker.slash.fill" : live ? "antenna.radiowaves.left.and.right" : "music.note"} className="size-4" /></span>}
-        <div role="status" className="max-w-52 pr-1">
+        <div role="status" className="max-w-52 pr-1 thumbs:low:max-w-28">
           <p className="truncate text-[0.8125rem] leading-4 font-semibold">{live ? called(title) : title}</p>
           <p className="truncate text-xs leading-3.75 text-muted-foreground">{line}</p>
         </div>
-        {!mute && <div className="flex">
+        {!mute && <div className="flex thumbs:low:[&>*:not(:first-child)]:hidden">
           <Press says={on ? "Music off" : "Music on"} symbol={on ? "pause.fill" : "play.fill"} action="quiet" run={() => radio.quiet()} />
           <Press says={live ? "Next station" : "Next song"} symbol={live ? undefined : "forward.fill"} action="song" run={() => radio.next()} />
           {dials < 2 && !glass && !live && <span className="flex items-center gap-1 px-1 text-xs whitespace-nowrap text-muted-foreground"><Keys action="song" />Hold for radio</span>}

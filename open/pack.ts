@@ -3,6 +3,7 @@ import { privacyPage } from "./privacy.ts";
 import { constants, copyFileSync, existsSync, linkSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { basename, dirname, extname, join, relative } from "node:path";
 import { gzipSync } from "node:zlib";
+import own from "../src/you/parts.json" with { type: "json" };
 import looks from "../src/parts/looks.json" with { type: "json" };
 import songs from "../src/sound/music.json" with { type: "json" };
 import rows from "../src/houses/rows.json" with { type: "json" };
@@ -53,6 +54,8 @@ for (let more = true; more;) {
   more = false;
   for (const f of left) if (wanted(f)) { left.delete(f); more = true; link(join(models, f), `models/${f}`); if (f.endsWith(".json")) learn(read(join(models, f))); }
 }
+const unmade = [...left].filter((f) => f.startsWith(`folk/${own.files}-`));
+if (unmade.length) throw new Error(`he could not be put together without ${unmade.slice(0, 3).join(", ")} and ${unmade.length} in all`);
 const silent: string[] = [];
 for (const f of files(join(here, "public"))) if (f.startsWith("sounds/") && !spoken(f)) { silent.push(f); rmSync(join(out, f), { force: true }); } else link(join(here, "public", f), f);
 write("credits.txt", creditsOf(read(join(here, "public/credits.txt")), faces, open((rows as { pictures: Photo[] }[]).flatMap((r) => r.pictures))));

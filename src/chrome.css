@@ -87,6 +87,8 @@
   --wide: calc(100vw - 28px - env(safe-area-inset-left) - env(safe-area-inset-right));
   --tall: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
   --foot: 2rem;
+  /* The room under the small map while his health stands there. */
+  --bars: 0rem;
   --key: min(3.75rem, calc((100vw - 5rem) / 10.5), 7.2dvh);
   --under: 0px;
   @variant max-wide { --foot: 2.75rem; --under: 3rem; }
@@ -193,7 +195,7 @@
 }
 @utility inset-safe {
   /* `--far-*`: the edges of another screen that shows this page as a picture. */
-  inset: max(env(safe-area-inset-top), var(--far-top, 0px)) env(safe-area-inset-right) max(env(safe-area-inset-bottom), var(--far-foot, 0px)) env(safe-area-inset-left);
+  inset: max(env(safe-area-inset-top), var(--far-top, 0px)) env(safe-area-inset-right) max(env(safe-area-inset-bottom) - .875rem, var(--far-foot, 0px), 0px) env(safe-area-inset-left);
 }
 @keyframes teach-up { 0%, 15%, 100% { transform: none; } 40%, 80% { transform: translateY(calc(-1 * var(--far))); } }
 @keyframes teach-down { 0%, 15%, 100% { transform: none; } 40%, 80% { transform: translateY(var(--far)); } }

@@ -34,12 +34,20 @@ const there = ({ city, months, old }: Pick<Group, "city" | "months" | "old">, x:
   return (city === 2) === (w.w > 0.5 ? inside : !inside);
 };
 const cell = (x: number, y: number) => name(Math.floor(x / CELL), Math.floor(y / CELL));
+/** Milliseconds of work before the page may answer. */
+const BITE = 8;
 export const furniture = async (scene: THREE.Scene, blocks: Map<string, Block>, height: (x: number, y: number) => number | null, holds: (x: number, y: number, what: string) => boolean = () => false) => {
   const [{ data, shapes }, fences] = await Promise.all([stock(), lines().catch(() => null), drives(), skateway.catch(() => null)]), wall = barrier(), drawn = fences?.names.every((n) => shapes.has(n)) ?? false, { kinds = [], rows = {} } = data, set = stage(scene, shapes), lids = covers(scene, data.covers ?? {}, height), here = new Map<string, { parts: Part[]; stands: Stand[] }>(), up = new Map<Block, Group[]>();
   const tops = new Map([...shapes].map(([name, { near }]) => { near.computeBoundingBox(); return [name, near.boundingBox?.max.y ?? Infinity]; }));
   for (const kind of kinds) { kind.low = under(kind, (shape) => tops.get(shape) ?? Infinity); kind.old = keeps.includes(kind.name); }
   const left = (key: string): Row[] => (rows[key] ?? []).filter(([kind, x, y]) => !holds(x, y, kinds[kind].name));
   const at = (key: string) => { const had = here.get(key); if (had) return had; const made = standing(kinds, left(key)), [i, j] = key.split(",").map(Number); here.set(key, made); for (const l of drawn && fences ? fenced(key, fences.rows[key] ?? [], fences.names).flatMap((l) => without(l, i, j, (x, y) => atWater(x, y) || BARE.some((b) => Math.hypot(x - b.x, y - b.y) < b.far && (!b.only || b.only.includes(fences.names[l[0]]))))) : []) { made.parts.push(...panels(l, i, j, fences?.names ?? [])); wall.add(run(l, i, j)); } return made; };
+  /** The blocks are made a few at a time, so that a finger on the welcome card is answered in between. */
+  let since = performance.now();
+  for (const key of new Set(signalParts(data.signals).map((p) => cell(...(p.foot ?? [p.x, p.y]))))) {
+    at(key);
+    if (performance.now() - since > BITE) { await new Promise((go) => { setTimeout(go); }); since = performance.now(); }
+  }
   for (const p of signalParts(data.signals)) at(cell(...(p.foot ?? [p.x, p.y]))).parts.push(p);
   for (const s of signalStands(data.signals)) at(cell(s.x, s.y)).stands.push(s);
   const guests = new Map<string, { groups: Group[]; stands: Stand[]; wall: ReturnType<typeof barrier>; things: Thing[]; parts: Part[] }>();

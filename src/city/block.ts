@@ -4,8 +4,8 @@ import { corrected, huts } from "./shops.ts";
 import * as THREE from "three";
 import { gather, release } from "../batch";
 import { type Beside, roofOf, wallDepth, wallMaterial } from "../buildings";
-import { blank, CELL, floats, lean, me, mesh, opaque, stands, uni } from "../core";
-import { tablet } from "../detail/settings";
+import { blank, CELL, floats, me, mesh, opaque, stands, uni } from "../core";
+import { spare, tablet } from "../detail/settings";
 import { overhead, spanned, unbuilt } from "../decks";
 import { type Taken, taken, without } from "../rinks/clear";
 import { trodden } from "./trodden";
@@ -231,7 +231,7 @@ export const raze = (tile: Block, scene: THREE.Scene) => {
 };
 type At = (x: number, y: number) => boolean;
 export const tend = (tile: Block, far: number, me: { x: number; y: number; lift: number }, { solid, covers, fronts, budget, airAhead }: { solid: At; covers: At; fronts: Fronts; budget: { left: number }; airAhead: boolean }) => {
-  const best = lean ? tablet.airMax : 1024;
+  const best = spare ? tablet.airMax : 1024;
   if (far < SHARP && tile.fine < best) aerial(tile, best);
   else if (!tile.fine && (far < limits.airNear || airAhead)) aerial(tile, Math.min(512, best));
   if (tile.haveAir.value) tile.haveAir.value = Math.min(1, tile.haveAir.value + STEP);

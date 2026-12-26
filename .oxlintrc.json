@@ -1,0 +1,1 @@
+{ "plugins": ["react"], "categories": { "correctness": "off" }, "rules": { "react/rules-of-hooks": "error" } }

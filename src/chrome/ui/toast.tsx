@@ -12,10 +12,10 @@ function Toast({ className, ...props }: ToastPrimitive.Root.Props) {
   return (
     <ToastPrimitive.Root
       data-slot="toast"
-      swipeDirection={["left", "down"]}
+      swipeDirection={["left", "down", "up"]}
       className={cn(
-        "absolute bottom-0 left-0 z-[calc(100-var(--toast-index))] w-full rounded-xl bg-card text-sm text-card-foreground shadow-lift select-none [transition:translate_.35s_var(--ease-sheet),opacity_.25s] [translate:var(--toast-swipe-movement-x)_calc(var(--toast-offset-y)*-1-var(--toast-index)*.5rem+var(--toast-swipe-movement-y))]",
-        "data-starting-style:opacity-0 data-starting-style:[translate:-1.5rem_0] data-ending-style:opacity-0 data-ending-style:[translate:-1.5rem_calc(var(--toast-offset-y)*-1-var(--toast-index)*.5rem)] data-limited:pointer-events-none data-limited:opacity-0 data-swiping:[transition:none] motion-reduce:[transition:opacity_.25s]",
+        "absolute bottom-0 left-0 thumbs:top-0 thumbs:bottom-auto [--way:-1] thumbs:[--way:1] z-[calc(100-var(--toast-index))] w-full rounded-xl bg-card text-sm text-card-foreground shadow-lift select-none [transition:translate_.35s_var(--ease-sheet),opacity_.25s] [translate:var(--toast-swipe-movement-x)_calc((var(--toast-offset-y)+var(--toast-index)*.5rem)*var(--way)+var(--toast-swipe-movement-y))]",
+        "data-starting-style:opacity-0 data-starting-style:[translate:-1.5rem_0] data-ending-style:opacity-0 data-ending-style:[translate:-1.5rem_calc((var(--toast-offset-y)+var(--toast-index)*.5rem)*var(--way))] data-limited:pointer-events-none data-limited:opacity-0 data-swiping:[transition:none] motion-reduce:[transition:opacity_.25s]",
         className
       )}
       {...props}

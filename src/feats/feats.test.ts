@@ -11,7 +11,7 @@ import places from "./places.json" with { type: "json" };
 import { both, far, type Feat, type Going, type Now, raise, row, shape } from "./rules.ts";
 
 const feats = table.map((r) => row.parse(r)), none: Going = { kept: { won: {}, had: {}, told: [] }, times: {} }, noon: Now = { t: 0, month: 7, hour: 12, city: "today" };
-const make = (when: object): Feat => row.parse({ id: "one", group: "Games", symbol: "scope", title: "t", line: "l", reward: "r", rare: "common", when });
+const make = (when: object): Feat => row.parse({ id: "one", group: "Games", symbol: "scope", title: "t", did: "d", line: "l", reward: "r", rare: "common", when });
 const run = (f: Feat, all: [what: Parameters<typeof raise>[2]["what"], kind?: string, much?: number, t?: number][], now = noon): number[] => {
   let going = none;
   return all.flatMap(([what, kind = "", much = 1, t = 0], k) => { const next = raise([f], going, { what, kind, much }, { ...now, t }, 1); going = next.going; return next.won.length ? [k] : []; });

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { type Course, curve, iceIn, stopsOf, sweptBy } from "./course.ts";
+import { banks, beside, type Course, curve, iceIn, stopsOf, sweptBy } from "./course.ts";
 import { facing } from "./ice.ts";
 import { onward, placed, type Stop, whereOn, wide } from "./lane.ts";
 import rules from "./life.json" with { type: "json" };
@@ -59,4 +59,14 @@ test("the sheet of ice covers its outline once, and every face looks up", () => 
   }
   const whole = course.ice.reduce((s, ring) => s + area(ring), 0);
   assert.ok(Math.abs(all - whole) < whole * 0.001, `${all} of ${whole}`);
+});
+test("asking only the shore round a spot says the same as asking all of it", () => {
+  const { shore } = file as unknown as Course, near = beside(shore, 8);
+  let yes = 0;
+  for (const line of shore) for (let k = 0; k < line.length; k += 7) for (const off of [-40, -9, -7.9, 0, 5, 7.9, 8.1, 33]) {
+    const [x, y] = [line[k][0] + off, line[k][1] - off / 3], full = banks(shore, x, y) < 8;
+    yes += Number(full);
+    assert.equal(near(x, y), full, `${x} ${y}`);
+  }
+  assert.ok(yes > 100);
 });

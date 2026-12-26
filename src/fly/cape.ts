@@ -8,7 +8,7 @@ const drawn = (): THREE.CanvasTexture => {
   const c = document.createElement("canvas"), g = c.getContext("2d") as CanvasRenderingContext2D;
   c.width = c.height = 512;
   g.fillStyle = `#${RED.toString(16)}`; g.fillRect(0, 0, 512, 512);
-  g.fillStyle = "#efeae0"; g.fillRect(0, 482, 512, 30);
+  g.fillStyle = "#e6e0d4";
   g.beginPath();
   for (const [k, [x, y]] of [...LEAF, ...LEAF.map(([x, y]) => [-x, y]).reverse()].entries()) g[k ? "lineTo" : "moveTo"](256 + x * 17, 60 + y * 13.4);
   g.fill();
@@ -19,7 +19,7 @@ const drawn = (): THREE.CanvasTexture => {
 };
 /** The cape of whoever flies on 1 July. It hangs from both shoulders, streams away from where he flies to, and never comes over his head. */
 export const cape = (scene: THREE.Scene) => {
-  const shape = new THREE.PlaneGeometry(1, 1, ACROSS, DOWN), at = shape.getAttribute("position") as THREE.BufferAttribute, mesh = new THREE.Mesh(shape, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.75, side: THREE.DoubleSide }));
+  const shape = new THREE.PlaneGeometry(1, 1, ACROSS, DOWN), at = shape.getAttribute("position") as THREE.BufferAttribute, mesh = new THREE.Mesh(shape, new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 1, specularIntensity: 0.15, side: THREE.DoubleSide }));
   mesh.name = "cape"; mesh.frustumCulled = false; mesh.visible = false;
   scene.add(mesh);
   const flow = new THREE.Vector3(), to = new THREE.Vector3(), mid = new THREE.Vector3(), side = new THREE.Vector3(), up = new THREE.Vector3(), p = new THREE.Vector3(), out = new THREE.Vector3();

@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { lean, tablet } from "../detail/settings";
+import { spare, tablet } from "../detail/settings";
 import { packed } from "../packed/packed";
 
 export interface Index { ground: [half: number, n: number][]; photo: [half: number, name: string][]; canopy: [half: number, name: string]; }
@@ -26,11 +26,11 @@ const heightsOf = (raw: ArrayBuffer, grids: Index["ground"]): Chart[] => {
   });
 };
 const picture = async (name: string): Promise<THREE.Texture> => {
-  const resize = lean ? { resizeWidth: tablet.farCanopySize, resizeHeight: tablet.farCanopySize, resizeQuality: "medium" as const } : {};
+  const resize = spare ? { resizeWidth: tablet.farCanopySize, resizeHeight: tablet.farCanopySize, resizeQuality: "medium" as const } : {};
   const bitmap = await createImageBitmap(new Blob([await (await read(`${name}.webp`)).arrayBuffer()], { type: "image/webp" }), { premultiplyAlpha: "none", colorSpaceConversion: "none", ...resize }), map = new THREE.Texture(bitmap);
   map.format = THREE.RedFormat;
   map.flipY = false;
-  map.anisotropy = lean ? tablet.anisotropy : 8;
+  map.anisotropy = spare ? tablet.anisotropy : 8;
   map.needsUpdate = true;
   map.onUpdate = () => { bitmap.close(); map.onUpdate = null; };
   return map;

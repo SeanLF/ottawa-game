@@ -1,6 +1,6 @@
 import * as THREE from "three";
-import { FORGET, lean, me } from "../core";
-import { tablet } from "../detail/settings";
+import { FORGET, me } from "../core";
+import { spare, tablet } from "../detail/settings";
 import { begins } from "../fly/stage.ts";
 import { EVERYWHERE, uNear } from "../nearby";
 import { farFrom, type Spot } from "../reach";
@@ -18,7 +18,7 @@ import { surface, watered, wild } from "./wet";
 
 interface Drawn { i: number; j: number }
 type Ready = (i: number, j: number) => boolean | number;
-const GRID = 8, CELLS = 128, MOST = 6000, STRIDE = 12, OPENING = 2.5, SOWN = 0.25, CLEAR = 27000, SNOWY = 11000, PIXEL = 0.0011, STREET = 12, WOODS = 12288, REACH = lean ? tablet.farReach : 11000, CLOSE = lean ? tablet.farClose : 4300, TURN = 0.1, ORIGIN = 1024, CROWN = [[-0.36, -0.12], [0.36, -0.12], [0.5, 0.42], [0.32, 0.84], [0, 1], [-0.32, 0.86], [-0.5, 0.4]];
+const GRID = 8, CELLS = 128, MOST = 6000, STRIDE = 12, OPENING = 2.5, SOWN = 0.25, CLEAR = 27000, SNOWY = 11000, PIXEL = 0.0011, STREET = 12, WOODS = 12288, REACH = spare ? tablet.farReach : 11000, CLOSE = spare ? tablet.farClose : 4300, TURN = 0.1, ORIGIN = 1024, CROWN = [[-0.36, -0.12], [0.36, -0.12], [0.5, 0.42], [0.32, 0.84], [0, 1], [-0.32, 0.86], [-0.5, 0.4]];
 const patchOf = (): THREE.InstancedBufferGeometry => {
   const at: number[] = [], index: number[] = [], n = GRID + 1, rim: number[] = [];
   for (let y = 0; y < n; y += 1) for (let x = 0; x < n; x += 1) at.push(x / GRID, y / GRID, 0);

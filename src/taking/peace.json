@@ -5,5 +5,6 @@
   "event": 20,
   "hill": [[-340, 179], [-400, 310], [-410, 590], [-240, 720], [60, 600], [125, 450]],
   "sworn": ["shirt", "captain", "mountie", "parliament", "firefighter", "guard"],
+  "outfits": {"shirt": "The maple leaf on your shirt whispers: not while you wear me.", "captain": "The maple leaf whispers in your ear: not in the cape.", "mountie": "Mounties bring things back. Change your outfit first.", "parliament": "You keep the peace in this. Change your outfit first.", "firefighter": "Firefighters save people. Change your outfit first.", "guard": "The guard isn't even allowed to blink. Change your outfit first."},
   "says": { "memorial": "Not here. A soldier is buried here.", "hill": "No weapons on the Hill", "outfit": "Not in this outfit", "crowd": "Not on Canada Day", "event": "No weapons at events", "theft": "No stealing on Canada Day", "inside": "Weapons stay away in here" }
 }

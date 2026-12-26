@@ -79,7 +79,7 @@ const hold = (all: Element | null, again = false): void => {
   here.scrollIntoView({ block: "nearest" });
 };
 /** The ring stands in its new place at once, and is only drawn on its way there: nothing on the page is laid out again while it moves. */
-const glides = (ring: RefObject<HTMLElement | null>, row: unknown): void => {
+const useGlides = (ring: RefObject<HTMLElement | null>, row: unknown): void => {
   const was = useRef<{ x: number; y: number } | null>(null);
   useLayoutEffect(() => {
     const e = ring.current;
@@ -103,7 +103,7 @@ const Rows = ({ page: { rows, spec }, store, wide = false }: { page: Page; store
     input.on("pick", () => { const f = rows.flat().find((one) => one.path === see("row")); if (f?.kind === "toggle") store.set(f.path, !store.get(f.path)); if (f?.kind === "one") store.set(f.of, f.value); });
   }, [rows, store]);
   useEffect(() => { if (row && byKeys()) hold(box.current); }, [row]);
-  glides(ring, row);
+  useGlides(ring, row);
   useFrame((dt) => { const [next, way] = push(held.current, input.stick("adjust"), dt); held.current = next; if (way) go(way); });
   return (
     <div ref={box} data-wide={wide || undefined} className="group/rows aims" onKeyDownCapture={(e) => { const way = wayOf(e.nativeEvent, wide); if (!way || !e.currentTarget.contains(e.target as Node)) return; e.preventDefault(); e.stopPropagation(); go(way); }}>
@@ -123,7 +123,7 @@ export const settings = (): Entry[] => {
 export const aboutRow = (path: string): { says: string; line: string; last: string } => { const last = path.slice(path.lastIndexOf("/")), all: Record<string, string> = about; const here = `/${record.get().style}${last}`; return { says: said[record.get().style]?.[path] ?? names.get(path) ?? "", line: all[path] ?? all[here] ?? all[last] ?? "", last: last.slice(1) }; };
 export const Settings = ({ button, close }: { button: RefObject<HTMLButtonElement | null>; close: () => void }) => (
   <Popover modal open={useView("sheet") === "world"} onOpenChange={(open) => { if (!open) close(); }}>
-    <PopoverContent anchor={button} align="end" sideOffset={8} initialFocus={false} aria-label="World" className="max-h-(--available-height) w-86 max-w-[calc(100vw-1.75rem)] overflow-y-auto px-4.5 py-2">
+    <PopoverContent anchor={button} align="end" sideOffset={8} initialFocus={false} aria-label="World" className="max-h-[calc(var(--available-height)-env(safe-area-inset-bottom))] w-86 max-w-[calc(100vw-1.75rem)] overflow-y-auto px-4.5 py-2">
       <WorldRows />
     </PopoverContent>
   </Popover>

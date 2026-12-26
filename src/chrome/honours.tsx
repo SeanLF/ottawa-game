@@ -22,6 +22,7 @@ const About = ({ f, at }: { f: Feat; at?: number }) => {
     <Panel title={f.title} line={at === undefined ? "Not earned yet." : f.line} art={<Medal f={f} got={at !== undefined} className="mx-auto my-5 size-32" symbol="size-16" />}>
       {way && <div className="mt-5"><p className="mb-1.5 flex justify-between text-sm"><span className="font-medium">Progress</span><span className="text-muted-foreground tabular-nums">{much(way.have)} of {much(way.of)}{way.metres && " m"}</span></p><Progress value={Math.round(way.have / way.of * 100)} aria-label="Progress" /></div>}
       <dl className="mt-5 grid gap-2 text-sm [&_dd]:text-right [&_dt]:text-muted-foreground [&>div]:flex [&>div]:justify-between [&>div]:gap-6">
+        <div><dt>For</dt><dd className="text-balance">{f.did}</dd></div>
         <div><dt>Rarity</dt><dd>{cap(f.rare)}</dd></div>
         {at !== undefined && <><div><dt>Reward</dt><dd className="text-balance">{f.reward}</dd></div><div><dt>Earned</dt><dd>{since(at, Date.now())}</dd></div></>}
       </dl>

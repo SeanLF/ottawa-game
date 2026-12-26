@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import type { Block } from "../city/block";
-import { CELL, lean, me, name, stands } from "../core";
-import { tablet } from "../detail/settings";
+import { CELL, me, name, stands } from "../core";
+import { spare, tablet } from "../detail/settings";
 import { stood } from "../old/stock";
 import { type Field, heightIn } from "../design/field.ts";
 import { oneCopy } from "../onecopy";
@@ -93,7 +93,7 @@ export const houses = (scene: THREE.Scene, { block: blockAt, together }: { block
     let next: [string, Stood, Form] | null = null, best = Infinity;
     for (const [key, s] of up) {
       if (s.next?.children.every((m) => m.layers.mask & 1)) { drop(s.now); s.now = s.next; s.next = null; }
-      const d = Math.hypot(Math.max(0, away(s.over, x, y)), lift), form = fits(d, s.form, lean ? tablet.housesMax as Form : "deep");
+      const d = Math.hypot(Math.max(0, away(s.over, x, y)), lift), form = fits(d, s.form, spare ? tablet.housesMax as Form : "deep");
       if (!s.asked && !s.next && s.form !== form && d < best) { best = d; next = [key, s, form]; }
     }
     if (next) { const [key, s, form] = next; s.asked = true; tell({ key, turn: s.turn, form }); }
@@ -106,7 +106,7 @@ export const houses = (scene: THREE.Scene, { block: blockAt, together }: { block
   const boards = (i: number, j: number) => { const b = blockAt(i, j), s = up.get(`${i},${j}`); return b?.lots.length ? (s?.block === b ? s.boards : null) : []; };
   const state = (i: number, j: number): State => {
     const key = `${i},${j}`, block = blockAt(i, j), s = up.get(key);
-    return stateOf(block?.lots.length ?? 0, s && s.block === block && !late(s) ? { far: Math.hypot(Math.max(0, away(s.over, me.x, me.y)), me.lift), form: s.form } : null, broken, lean ? tablet.housesMax as Form : "deep");
+    return stateOf(block?.lots.length ?? 0, s && s.block === block && !late(s) ? { far: Math.hypot(Math.max(0, away(s.over, me.x, me.y)), me.lift), form: s.form } : null, broken, spare ? tablet.housesMax as Form : "deep");
   };
   /** The height of the roof that is drawn at a place, over the sea, or null where none of these houses is. */
   const top = (x: number, y: number): number | null => {

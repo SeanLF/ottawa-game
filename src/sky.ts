@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { sunWay } from "./core";
-import { lean, quality, tablet } from "./detail/settings";
+import { quality, spare, tablet } from "./detail/settings";
 import type { Light } from "./light";
 
 const uniforms = { sun: { value: sunWay }, top: { value: new THREE.Color() }, haze: { value: new THREE.Color() }, tint: { value: new THREE.Color() }, night: { value: 0 }, cover: { value: 0 }, uT: { value: 0 }, plain: { value: 0 } };
@@ -33,7 +33,7 @@ export const sky = (renderer: THREE.WebGLRenderer, scene: THREE.Scene) => {
   room.add(new THREE.Mesh(ball, make(1)));
   scene.fog = fog;
   sun.castShadow = true;
-  const { shadows: levelShadows } = quality(), shadowSize = lean ? Math.min(levelShadows, tablet.shadows) : levelShadows;
+  const { shadows: levelShadows } = quality(), shadowSize = spare ? Math.min(levelShadows, tablet.shadows) : levelShadows;
   sun.shadow.mapSize.set(shadowSize, shadowSize);
   Object.assign(sun.shadow.camera, { left: -120, right: 120, top: 120, bottom: -120, near: 1, far: 520 });
   sun.shadow.bias = -0.0004;

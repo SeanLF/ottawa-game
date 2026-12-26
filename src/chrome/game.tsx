@@ -117,7 +117,7 @@ const Data = () => <>
   ]} />
   <Stored />
 </>;
-interface Row { id: string; says: string; symbol: string; line: string; off?: boolean; run: () => void }
+interface Row { id: string; says: string; symbol: string; line: string; off?: boolean; /** Only where the menu has no foot, which has the same. */ low?: boolean; run: () => void }
 /** What can be done with the game itself, in the city and on the first page. */
 export const useRows = (on: () => void, inside: boolean): Row[] => {
   const { waits, asked } = useSyncExternalStore(newer.on, newer.get), all = useSaves(), [saved, tell] = useState(false), timer = useRef(0), full = saves.full(), many = all.length;
@@ -136,7 +136,7 @@ export const useRows = (on: () => void, inside: boolean): Row[] => {
 };
 export const Rows = ({ rows, className }: { rows: Row[]; className?: string }) => (
   <ul className="grid gap-1">{rows.map((r) => (
-    <li key={r.id}><button type="button" aria-current={r.id === stood.get("") || undefined} aria-disabled={r.off || undefined} onClick={() => { if (!r.off) r.run(); }} className={cn("flex min-h-14 w-full items-center gap-4 rounded-2xl px-4 py-2.5 text-left hover:bg-pressed in-data-[by=keys]:focus:bg-pressed", FOCUS, r.off && "opacity-45", className)}>
+    <li key={r.id} className={cn(r.low && "hidden max-lg:block low:block")}><button type="button" aria-current={r.id === stood.get("") || undefined} aria-disabled={r.off || undefined} onClick={() => { if (!r.off) r.run(); }} className={cn("flex min-h-14 w-full items-center gap-4 rounded-2xl px-4 py-2.5 low:min-h-12 low:py-1.5 text-left hover:bg-pressed in-data-[by=keys]:focus:bg-pressed", FOCUS, r.off && "opacity-45", className)}>
       <Sf name={r.symbol} className="size-6 shrink-0" />
       <span className="min-w-0"><b className="block text-lg leading-6 font-semibold">{r.says}</b>{r.line && <span className="block text-sm leading-4.5 text-pretty opacity-65">{r.line}</span>}</span>
     </button></li>))}</ul>
@@ -146,15 +146,15 @@ const Pill = ({ says, run, className }: { says: string; run: () => void; classNa
 /** How many have the game open now. Nothing while nobody knows. */
 export const Here = ({ className }: { className?: string }) => { const n = useSyncExternalStore(crowd.on, crowd.get); return n ? <p className={cn("flex items-center gap-2 px-4 text-sm", className)}><span className="size-2 rounded-full bg-[#30a852]" />{n > 1 ? `${n} people playing now` : "Only you right now"}</p> : null; };
 /** Who he is, in every detail. */
-export const You = ({ inside }: { inside: Inside }) => <Maker inside={inside} head={null} turns first={<div className="mb-7"><Faces className="grid-cols-8 max-sm:grid-cols-4" /><Pill says={names.says.page.surprise} run={roll} className="mt-3" /></div>} />;
+export const You = ({ inside }: { inside: Inside }) => <Maker inside={inside} head={null} turns first={<section aria-label="Ready-made people" className="mb-7"><h3 className="text-sm font-semibold text-muted-foreground">Ready-made people</h3><p className="mb-2.5 text-sm text-muted-foreground">Changes your face, hair and clothes</p><Faces className="grid-cols-8 max-sm:grid-cols-4" /><Pill says={names.says.page.surprise} run={roll} className="mt-3" /></section>} />;
 /** The first page of the menu. */
-export const Game = ({ go }: { go: () => void }) => {
-  const page = useView("page"), place = useView("place"), rows = useRows(go, true), [picture, look] = useState("");
+export const Game = ({ go, around, link }: { go: () => void; around: () => void; link: () => void }) => {
+  const page = useView("page"), place = useView("place"), all = useRows(go, true), rows = [...all.slice(0, -1), { id: "guide", says: "Show me around", symbol: "figure.walk", line: "", low: true, run: around }, { id: "link", says: "Copy a link", symbol: "location.fill", line: "To where you stand", low: true, run: link }, ...all.slice(-1)], [picture, look] = useState("");
   useEffect(() => { look(saves.picture()); return () => { if (!see("page")) stood.clear(); }; }, []);
   if (page) return <Behind />;
   return (
     <div className="grid gap-x-12 gap-y-6 lg:grid-cols-[21rem_minmax(0,1fr)]">
-      <div><Rows rows={rows} /><Here className="mt-4 text-muted-foreground" /></div>
+      <div className="low:[&>ul]:grid-cols-2 low:[&>ul]:gap-x-4"><Rows rows={rows} /><Here className="mt-4 text-muted-foreground" /></div>
       <div className="min-w-0">
         <figure className="relative aspect-[1.9] overflow-hidden rounded-3xl bg-muted max-lg:hidden">
           {picture && <img src={picture} alt="" draggable={false} className="size-full object-cover" />}

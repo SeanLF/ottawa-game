@@ -3,6 +3,7 @@ import { out, tunes } from "./out.ts";
 /** What plays the songs: made once, because Safari lets only those play later that began inside a key press. */
 export interface Player { own: HTMLAudioElement; gain: GainNode; free: boolean }
 const WAKES = ["keydown", "pointerdown", "pointerup", "touchend"], BOTH = 2;
+const waiting = new Set<{ own: HTMLAudioElement; ready: () => void }>();
 let c: AudioContext | null = null, players: Player[] = [], air: HTMLAudioElement | null = null, band: (Player & { side: StereoPannerNode }) | null = null;
 /** With `?still` in the address nothing sounds. */
 export const silent = (): boolean => new URLSearchParams(location.search).has("still");
@@ -24,28 +25,34 @@ const nothing = (): string => {
   new Uint8Array(b, 44).fill(128);
   return URL.createObjectURL(new Blob([b], { type: "audio/wav" }));
 };
+/** Without the type "playback" an iPhone keeps the whole page silent while it stands on silent, as it does with a ringtone. */
+const nav: Navigator & { audioSession?: { type: string } } = navigator;
+/** A finger that comes down allows no sound yet, only one that is lifted. So each element is asked again at every press until it has played once. */
+const asked = (): void => { for (const one of waiting) one.own.play().then(() => { if (waiting.delete(one)) one.ready(); }).catch(() => {}); };
 const make = (into: AudioContext): void => {
-  if (players.length) return;
+  if (players.length) return asked();
+
   const silence = nothing();
-  air = new Audio(silence);
-  air.play().catch(() => {});
+  const live = new Audio(silence);
+  waiting.add({ own: live, ready: () => { air = live; } });
   players = Array.from({ length: BOTH }, () => {
     const own = new Audio(silence), gain = into.createGain();
     gain.gain.value = 0;
     into.createMediaElementSource(own).connect(gain).connect(tunes(into));
-    own.play().catch(() => {});
-    return { own, gain, free: true };
+    const one = { own, gain, free: false };
+    waiting.add({ own, ready: () => { one.free = true; } });
+    return one;
   });
   const own = new Audio(silence), gain = into.createGain(), side = into.createStereoPanner();
   gain.gain.value = 0;
   into.createMediaElementSource(own).connect(gain).connect(side).connect(out(into));
-  own.play().catch(() => {});
-  band = { own, gain, side, free: false };
+  waiting.add({ own, ready: () => { band = { own, gain, side, free: false }; } });
+  asked();
 };
 /** A browser lets a page sound only from inside a key press, a click or a tap. The loop of the game is too late for it, and a button of a controller does not count. Called when the city is open: while it loads, the part of the browser that sounds is busy with the shaders. */
 export const wakes = (heard: (yes: boolean) => void): void => {
   if (silent()) return;
-  const wake = (): void => { const own = (c ??= new AudioContext()); own.onstatechange = () => { heard(own.state === "running"); }; if (own.state !== "running") own.resume().catch(() => {}); make(own); };
+  const wake = (): void => { if (nav.audioSession && !c) nav.audioSession.type = "playback"; const own = (c ??= new AudioContext()); own.onstatechange = () => { heard(own.state === "running"); }; if (own.state !== "running") own.resume().catch(() => {}); make(own); };
   for (const kind of WAKES) addEventListener(kind, wake, { capture: true, passive: true });
 };
 /** Whether the browser still keeps the page silent. */

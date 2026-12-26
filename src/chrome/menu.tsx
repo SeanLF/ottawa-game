@@ -141,11 +141,11 @@ const Helps = () => {
 const coded = (way: readonly [number, number]): void => { if (cheat.push(way)) post(cheat.on ? { title: "Everything, everywhere", line: "Every weapon and ride in every city. The same code takes it back.", symbol: "lock.open.fill" } : { title: "Back in its own time", line: "Each city shows only what it has.", symbol: "lock.fill" }); };
 const Foot = ({ tab, inside, deeds }: { tab: Tab; inside: Inside; deeds: Deeds }) => {
   const page = useView("page"), pad = useView("device") === "pad", leads = leadsOf(tab, page), moves = promised(leads, useCan(`${tab} ${page}`, inside));
-  const own = (action: string, says: string, symbol: string, run: () => void) => <Button variant="ghost" onClick={run} className="h-9 gap-2 rounded-full px-3 text-sm font-normal max-sm:px-2"><span className="contents max-sm:hidden"><Hint action={action} or={symbol} /></span>{says}</Button>;
+  const own = (action: string, says: string, symbol: string, run: () => void) => <Button variant="ghost" onClick={run} className="h-9 gap-2 rounded-full px-3 text-sm font-normal"><Hint action={action} or={symbol} />{says}</Button>;
   const tip = (says: string, keys: readonly string[], buttons: readonly PadKey[]) => <li className="flex items-center gap-2"><Cap keys={keys} buttons={buttons} />{says}</li>;
   return (
-    <footer className="flex h-16 shrink-0 items-center justify-between gap-6 border-t border-border low:h-12">
-      <div className="-ml-3 flex max-sm:-mx-2 max-sm:flex-1 max-sm:justify-between">{own("guide", "Show me around", "figure.walk", deeds.lesson.start)}{own("tell", "Send feedback", "square.and.pencil", deeds.tell)}{own("link", "Copy a link", "location.fill", deeds.link)}</div>
+    <footer className="flex h-16 shrink-0 items-center justify-between gap-6 border-t border-border max-lg:hidden low:hidden">
+      <div className="-ml-3 flex">{own("guide", "Show me around", "figure.walk", deeds.lesson.start)}{own("tell", "Send feedback", "square.and.pencil", deeds.tell)}{own("link", "Copy a link", "location.fill", deeds.link)}</div>
       <ul className="flex gap-5 text-sm text-muted-foreground thumbs:hidden max-lg:hidden">
         {moves.map((m) => { const { says, keys, buttons } = MOVES[m], arrows = m === "scroll" && leads === "scroll" ? ["ArrowUp", "ArrowDown"] : keys; return (pad ? buttons : arrows).length > 0 && <Fragment key={m}>{tip(says, arrows, buttons)}</Fragment>; })}
         {tip("Close", ["Escape"], ["Gamepad_FaceButton_Right"])}
@@ -182,7 +182,7 @@ const Inside = ({ tab, inside, deeds }: { tab: Tab; inside: Inside; deeds: Deeds
         <Button variant="ghost" aria-label="Close" onClick={() => deeds.sheet("none")} className="size-10 rounded-full bg-muted"><Sf name="xmark" className="size-5" /></Button>
       </header>
       <TabsContent value={tab} className="flex min-h-0 min-w-0 flex-1 flex-col">
-        {tab === "game" && <Page inside={inside}><Game go={() => deeds.sheet("none")} /></Page>}
+        {tab === "game" && <Page inside={inside}><Game go={() => deeds.sheet("none")} around={deeds.lesson.start} link={deeds.link} /></Page>}
         {tab === "you" && <You inside={inside} />}
         {tab === "things" && <Things inside={inside} take={take} visit={deeds.visit} />}
         {tab === "skills" && <Page inside={inside}><Skills /></Page>}
@@ -214,7 +214,7 @@ export const Menu = ({ deeds }: { deeds: Deeds }) => {
   };
   return (
     <Dialog open={tab !== null} onOpenChange={(open) => { if (open) return; if (page) show("page", up(page)); else deeds.sheet("none"); }} onOpenChangeComplete={(open) => { if (!open) show("row", ""); }}>
-      <DialogContent ref={popup} showCloseButton={false} onKeyDown={keys} initialFocus={() => popup.current?.contains(document.activeElement) ? false : popup.current} className="menu inset-0 top-0! left-0! block h-dvh max-w-none! translate-0! rounded-none bg-[#0c0f12] p-0 shadow-none data-ending-style:scale-100 data-starting-style:scale-102">
+      <DialogContent ref={popup} showCloseButton={false} onKeyDown={keys} initialFocus={() => popup.current?.contains(document.activeElement) ? false : popup.current} className="menu inset-0 top-0! left-0! block h-dvh max-w-none! translate-0! rounded-none bg-[#0c0f12] pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] shadow-none data-ending-style:scale-100 data-starting-style:scale-102">
         <canvas ref={DUSK} aria-hidden className="pointer-events-none absolute inset-0 -z-10 size-full" /><i aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-(--well)" />
         <Inside tab={tab ?? last.current} inside={inside} deeds={deeds} />
       </DialogContent>

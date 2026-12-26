@@ -1,11 +1,11 @@
 import * as THREE from "three";
-import { lean, tablet } from "../detail/settings";
+import { spare, tablet } from "../detail/settings";
 import type { Afar } from "../old/afar";
 import { GROUND, MARGIN, type Piece, UNIT } from "./pieces";
 
 /** Half the width of each map window in metres, and how far he may walk before it is drawn anew. */
 export const HALVES = [1024, 4096, 16384];
-const SIZE = lean ? tablet.farPlanSize : 2048, COARSE = lean ? tablet.farPlanCoarse : 1024, STEP = lean ? tablet.farHighStep : 16, STRIDES = [128, 512, 2048], RESTS = [0.1, 0.6, 2.5], WORDS = 2;
+const SIZE = spare ? tablet.farPlanSize : 2048, COARSE = spare ? tablet.farPlanCoarse : 1024, STEP = spare ? tablet.farHighStep : 16, STRIDES = [128, 512, 2048], RESTS = [0.1, 0.6, 2.5], WORDS = 2;
 const uThen = { value: 0 }, plain = (vertexShader: string, fragmentShader: string, most: boolean): THREE.RawShaderMaterial => new THREE.RawShaderMaterial({
   glslVersion: THREE.GLSL3, vertexShader: `precision highp float; uniform mat4 modelMatrix; uniform mat4 viewMatrix; uniform mat4 projectionMatrix; uniform float range;\n${vertexShader}`, fragmentShader: `precision highp float; uniform float range; uniform float then; out vec4 paint;\n${fragmentShader}`, uniforms: { range: { value: 1 }, then: uThen }, depthTest: false, depthWrite: false, side: THREE.DoubleSide,
   ...(most ? { transparent: true, blending: THREE.CustomBlending, blendEquation: THREE.MaxEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor } : { blending: THREE.NoBlending }),
@@ -52,7 +52,7 @@ interface Drawn { piece: Piece; middle: THREE.Vector2; meshes: Partial<Record<"m
 /** The chip draws streets, paths, water and land around him into three maps of growing width. Streets and water are kept as the distance to their edge, so that an edge stays sharp under his feet. */
 export const plan = (renderer: THREE.WebGLRenderer, wide: { half: number; map: THREE.Texture }) => {
   const target = (size: number): THREE.WebGLArrayRenderTarget => {
-    const t = new THREE.WebGLArrayRenderTarget(size, size, HALVES.length, { depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, anisotropy: lean ? tablet.anisotropy : 8 });
+    const t = new THREE.WebGLArrayRenderTarget(size, size, HALVES.length, { depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, anisotropy: spare ? tablet.anisotropy : 8 });
     renderer.initRenderTarget(t);
     return t;
   };

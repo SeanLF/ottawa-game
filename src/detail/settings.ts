@@ -7,6 +7,12 @@ const query = new URLSearchParams(location.search);
 const device = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean; effectiveType?: string } };
 export const handheld = navigator.maxTouchPoints > 1 && (/Mac|iPhone|iPad|Android/.test(navigator.userAgent) || matchMedia("(hover: none)").matches);
 export const lean = query.has("lean") || (!query.has("whole") && handheld);
+/** A phone has a strong chip and few points to draw; a tablet has many points and, when it is older, little memory. */
+export const phone = handheld && Math.min(screen.width, screen.height) < 500;
+/** Whether the last visit ended by itself. */
+export const fell = watched(handheld);
+/** Memory comes before looks: on every tablet, and on a phone whose last visit ended by itself. */
+export const spare = lean && (!phone || fell);
 export const tablet = levels.tablet;
 export const constrained = (): boolean => {
   const connection = device.connection;
@@ -23,8 +29,6 @@ ease.on(() => {
 });
 export const detailChoice = () => choice;
 export const detailLevel = () => detail.level;
-/** Whether the last visit ended by itself. */
-export const fell = watched(handheld);
 export const quality = () => levels[fell && detail.level === "low" ? "least" : detail.level];
 export const watching = (fps: number, seconds: number): void => {
   if (choice === "automatic" && !query.has("still")) detail = sample(detail, fps, seconds, handheld ? "low" : "high");
