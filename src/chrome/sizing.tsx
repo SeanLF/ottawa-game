@@ -8,7 +8,9 @@ import { Card } from "./ui/card";
 import { Slider } from "./ui/slider";
 import { Faces } from "../you/faces";
 import { rove, wayOf } from "./rove.ts";
-import { useThumbs } from "./thumbs";
+import { Cap, useThumbs } from "./thumbs";
+import { Sf } from "./glyphs";
+import { logos } from "../controls/family.ts";
 import { show, useFrame, useView } from "./view";
 import { PUBLIC } from "../ways.ts";
 import words from "./welcome.json" with { type: "json" };
@@ -38,15 +40,17 @@ export const welcomed = (): boolean => localStorage.getItem(KEY) !== null;
 /** What this place is, once, before anything else. A key he still held from loading does not send it away. */
 const Welcome = ({ done }: { done: () => void }) => {
   const since = useRef(performance.now()), on = () => { if (performance.now() - since.current < GUARD) return; localStorage.setItem(KEY, "1"); done(); };
-  const other = useSyncExternalStore(ease.on, () => ease.get().tongue) === "en" ? "fr" : "en", swap = () => ease.wear({ tongue: other }), pad = useView("device");
-  useEffect(() => { input.on("onward", on); }, []);
+  const other = useSyncExternalStore(ease.on, () => ease.get().tongue) === "en" ? "fr" : "en", swap = () => ease.wear({ tongue: other }), device = useView("device"), family = useView("family");
+  /** The first press on a controller only says that it is there, or the card would be gone before he read it. */
+  useEffect(() => { input.on("onward", () => { if (input.device() === device) on(); }); });
   useEffect(() => { input.on("tongue", swap); });
   return (
     <Card role="dialog" aria-label={words.title} className={cn(card, "relative w-104 max-w-[92vw] px-6 pt-5.5 pb-5")}>
       <h2 className="text-xl leading-7 font-semibold">{words.title}</h2>
       <Act action="tongue" variant="ghost" size="sm" onClick={swap} className="absolute top-4.5 right-4 gap-1.5 text-sm text-muted-foreground">{other === "fr" ? "Français" : "English"}</Act>
       {words.says.map((says) => <p key={says} className="mt-2.5 text-[0.9375rem] leading-5.5 text-pretty">{says}</p>)}
-      {pad === "mouse" && <p className="mt-4 text-sm leading-5 text-pretty text-muted-foreground">{words.pad}</p>}
+      {device === "mouse" && <p className="mt-4 text-sm leading-5 text-pretty text-muted-foreground">{words.pad}</p>}
+      {device === "pad" && <p role="status" className="mt-4 flex items-center gap-2 text-sm leading-5 text-muted-foreground"><Sf name={logos[family]} className="size-5" />{words.found.replace("{0}", input.pad())}</p>}
       <Act action="onward" size="lg" onClick={on} className="mt-5 h-11 w-full text-base">{words.button}</Act>
       {PUBLIC && <p className="mt-3 text-center text-xs text-muted-foreground">{words.ages}</p>}
     </Card>
@@ -62,6 +66,7 @@ const Who = ({ done }: { done: () => void }) => {
     <Card ref={inside} role="dialog" aria-label={words.who} onKeyDown={(e) => { const way = wayOf(e.nativeEvent); if (e.key === "Escape") done(); if (way && inside.current) { e.preventDefault(); rove(inside.current, way); } }} className={cn(card, "w-136 max-w-[92vw] px-6 pt-5.5 pb-6")}>
       <h2 className="mb-4 text-xl leading-7 font-semibold">{words.who}</h2>
       <Faces className="grid-cols-4" chosen={() => { if (performance.now() - since.current > GUARD) done(); }} />
+      <p className="mt-5 flex justify-center gap-6 text-[.9375rem] text-muted-foreground touch:hidden"><span className="flex items-center gap-2"><Cap keys={["ArrowLeft", "ArrowUp", "ArrowDown", "ArrowRight"]} buttons={["Gamepad_Left2D"]} />Choose</span><span className="flex items-center gap-2"><Cap keys={["Enter"]} buttons={["Gamepad_FaceButton_Bottom"]} />Take</span></p>
     </Card>
   );
 };

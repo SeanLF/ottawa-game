@@ -4,6 +4,7 @@ import { type Spot, stirred, taken } from "./controls/hand.ts";
 import { holderOf } from "./controls/holder.ts";
 import { latch, loose } from "./controls/latch.ts";
 import raw from "./controls/sets.json" with { type: "json" };
+import glass from "./controls/touch.json" with { type: "json" };
 import games from "./games/games.json" with { type: "json" };
 
 export type { Control, PadKey };
@@ -12,13 +13,7 @@ export const mouse = [
   { symbol: "cursorarrow.motionlines", says: "Look around", how: "Drag" },
   { symbol: "arrow.up.and.down", says: "Go forward or back", how: "Scroll" },
 ];
-export const touch: typeof mouse = [
-  { symbol: "figure.walk", says: "Walk, over the edge to run", how: "Left thumb" },
-  { symbol: "hand.draw", says: "Look around", how: "Drag" },
-  { symbol: "hand.tap", says: "Go there", how: "Tap" },
-  { symbol: "arrow.up.and.down", says: "Go forward or back", how: "Pinch" },
-  { symbol: "arrow.up.left.and.down.right.magnifyingglass", says: "Zoom the map", how: "Pinch on the map" },
-];
+export const touch = glass.hands;
 
 const LONG = 250, ROOM = "base", LAYERS = ["riding", "photo", "map", "find", "tell", "world", "sheet", "menu", "newer", "tennis", "armed", ...Object.keys(games), "wheel", "thumb", "over", "verdict", "sizing", "who", "cover"], FIELDS = ["search", "tell"];
 const sets = controlSets.parse(raw), known = new Set(Object.values(sets).flatMap((s) => s.controls.map((c) => c.action)));
