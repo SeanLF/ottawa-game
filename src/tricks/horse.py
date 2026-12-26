@@ -1,4 +1,4 @@
-"""The horse's tricks, keyed on the rig that its gaits were made with, and its rider with it. Writes the old takes and the new ones together: horse-tricks-1.* in the folder that is given."""
+"""The horse's tricks, keyed on the rig that its gaits were made with, and its rider with it. Writes the old takes and the new ones together: horse-tricks-2.* in the folder that is given."""
 import json, sys
 from pathlib import Path
 import numpy as np
@@ -10,7 +10,7 @@ from horse import SEAT, Horse, rider, smooth, tailed, wave
 from horse_rig import AT, NAMES, rig
 from monowheel import Body, skeleton
 
-NAME, FPS = "horse-tricks-1", 24
+NAME, FPS = "horse-tricks-2", 24
 LEGS = {"hoof_r": 0.72, "hoof_l": 0.67, "heel_r": -0.84, "heel_l": -0.70}
 
 
@@ -51,7 +51,31 @@ def rears(h, t):
     return h.cells(R, P), max(miss), {"lean": -1.0 + tip * 0.36 + 3, "head": -tip * 0.12 + 2}
 
 
-TAKES = {"rear": (2.5, rears)}
+# seconds: how far the rump is up, how far the chest sinks, how much the hind legs are folded under it, how much they kick out behind, neck
+BUCK = [(0, 0, 0, 0, 0, 9), (0.2, -4, 0.04, 0, 0, 14), (0.42, 21, 0.05, 1, 0, -20), (0.58, 29, 0.05, 0.1, 1, -26), (0.7, 24, 0.05, 0.3, 0.8, -22), (0.92, 3, 0.05, 0, 0, -4), (1.08, 17, 0.05, 1, 0, -16), (1.2, 21, 0.04, 0.1, 0.8, -20), (1.44, 0, 0.03, 0, 0, 6), (1.7, 0, 0, 0, 0, 9)]
+UNDER, BEHIND = np.array([0.02, -0.86]), np.array([-1.34, -0.3])
+
+
+def bucks(h, t):
+    tip, sinks, _, _, neck = keys(t, BUCK); still, stands = stood(h); turn, glide = {}, {}
+    turn["spine"], turn["pelvis"] = -1.0 - tip * 0.92, -1.0 - tip * 1.08
+    R, P = h.chain({**{n: 0 for n in NAMES}, **turn}, np.zeros(3)); chest = (stands["arm_l"] + stands["arm_r"]) / 2 + [-0.05 * np.clip(tip / 29, 0, 1), -sinks, 0]
+    root = chest - (P["arm_l"] + P["arm_r"]) / 2; root[2] = 0
+    h.carriage(turn, neck, (40 + 30 * np.clip(tip / 29, 0, 1), 80, 92), 9 * wave(t * 1.1))
+    for n in ("neck", "crest", "head"): turn[n] = turn[n] - tip * {"neck": 0.35, "crest": 0.2, "head": 0.1}[n]
+    R, P = h.chain({**{n: 0 for n in NAMES}, **turn}, root); miss = []
+    for foot, x in LEGS.items():
+        side = h.sole[foot][2]
+        if foot.startswith("hoof"): miss.append(h.leg(turn, root, foot, np.array([x, 0, side]), 0, 1 - tip * 0.3, glide)); continue
+        _, _, folds, kicks, _ = keys(max(0, t - (0.035 if foot.endswith("l") else 0)), BUCK); hip = P[f"thigh_{foot[-1]}"]; free = min(1, folds + kicks); air = hip[:2] + (UNDER * folds + BEHIND * kicks) / max(1e-6, folds + kicks)
+        sole = np.array([x, 0]) * (1 - free) + air * free
+        far = h.leg(turn, root, foot, np.array([sole[0], max(0, sole[1]), side]), -78 * kicks + 26 * folds, 12 - 58 * kicks + 14 * folds, glide)
+        if free == 0: miss.append(far)
+    R, P = h.chain(turn, root, glide)
+    return h.cells(R, P), max(miss), {"lean": -1.0 - tip * 0.22, "head": 2 + tip * 0.2}
+
+
+TAKES = {"rear": (2.5, rears), "buck": (1.7, bucks)}
 
 
 def main(to):

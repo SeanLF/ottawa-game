@@ -1,9 +1,9 @@
 import { z } from "zod";
 import raw from "./guide.json" with { type: "json" };
 
-export const counted = ["turned", "walked", "jumped", "ran", "mounted", "ridden", "climbed", "sunk", "trips", "finds", "swaps", "accepted"] as const;
+export const counted = ["turned", "walked", "jumped", "ran", "mounted", "ridden", "climbed", "sunk", "trips", "finds", "swaps", "accepted", "tricked"] as const;
 export type Counts = Record<(typeof counted)[number], number>;
-export const situations = ["foot", "riding", "one hand", "sky", "ground", "wall", "stuck", "hunted", "air", "offer", "far", "rests"] as const;
+export const situations = ["foot", "riding", "one hand", "sky", "ground", "wall", "stuck", "hunted", "air", "offer", "far", "rests", "tricks"] as const;
 export type Situation = (typeof situations)[number];
 const devices = z.enum(["mouse", "touch", "pad"]), line = z.string().min(1), seconds = z.number().positive(), count = z.enum(counted), when = z.enum(situations), times = z.int().positive();
 export type Who = z.infer<typeof devices>;

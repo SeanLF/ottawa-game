@@ -1,9 +1,21 @@
 {
-  "way": 0.6, "late": 0.4, "caught": 0.14, "tells": 0.3,
+  "way": 0.6, "late": 0.4, "caught": 0.14, "tells": 0.3, "bill": 11, "stops": 5, "throws": [0.85, 2.2],
   "rows": [
-    { "id": "rear", "says": "Rear", "rides": ["horse"], "starts": "ground", "way": null, "speed": [0, 0.6], "seconds": 2.5, "take": "rear", "points": 20 },
-    { "id": "kickflip", "says": "Kickflip", "rides": ["board"], "starts": "air", "way": [-1, 0], "speed": [0, 40], "seconds": 0.56, "deck": { "roll": 360, "drops": 0.16 }, "tucks": 0.24, "points": 30 },
-    { "id": "wheelie", "says": "Wheelie", "rides": ["bike", "ebike", "cargo", "scooter", "motorcycle"], "starts": "ground", "way": [0, -1], "speed": [2, 45], "seconds": 6, "holds": { "pitch": 34, "rises": 0.4, "sinks": 0.35, "over": 62 }, "points": 15 }
+    { "id": "rear", "says": "Rear", "how": "He stops first", "rides": ["horse"], "starts": "ground", "way": [0, -1], "alone": 0.6, "speed": [0, 6], "seconds": 2.5, "take": "rear", "points": 20 },
+    { "id": "buck", "says": "Buck", "rides": ["horse"], "starts": "ground", "way": [0, 1], "speed": [0, 6], "seconds": 1.7, "take": "buck", "points": 20 },
+    { "id": "kickflip", "says": "Kickflip", "rides": ["board"], "starts": "air", "way": [-1, 0], "speed": [0, 40], "seconds": 0.56, "deck": { "roll": 360, "drops": -0.1 }, "tucks": 0.42, "points": 30 },
+    { "id": "heelflip", "says": "Heelflip", "rides": ["board"], "starts": "air", "way": [1, 0], "speed": [0, 40], "seconds": 0.56, "deck": { "roll": -360, "drops": -0.1 }, "tucks": 0.42, "points": 30 },
+    { "id": "shove-it", "says": "Pop shove-it", "rides": ["board"], "starts": "air", "way": [0, 1], "speed": [0, 40], "seconds": 0.5, "deck": { "yaw": 180, "drops": -0.12 }, "tucks": 0.36, "points": 25 },
+    { "id": "grab", "says": "Grab", "how": "Hold, and let go before you land", "rides": ["board"], "starts": "air", "way": [0, -1], "speed": [0, 40], "seconds": 3, "up": 1.25, "deck": { "drops": -0.46 }, "grabs": { "takes": 0.18, "lets": 0.14 }, "tucks": 0.46, "points": 25 },
+    { "id": "manual", "says": "Manual", "how": "Hold, but not too long", "rides": ["board"], "starts": "ground", "way": [0, -1], "speed": [2, 40], "seconds": 6, "holds": { "pitch": 15, "rises": 0.25, "sinks": 0.2, "over": 30 }, "points": 15, "throws": [0.6, 1.4] },
+    { "id": "wheelie", "says": "Wheelie", "how": "Hold, but not too long", "rides": ["bike", "ebike", "cargo", "scooter", "motorcycle"], "starts": "ground", "way": [0, -1], "speed": [2, 45], "seconds": 6, "holds": { "pitch": 34, "rises": 0.4, "sinks": 0.35, "over": 62 }, "points": 15, "throws": [0.5, 1.8] },
+    { "id": "stoppie", "says": "Stoppie", "how": "Hold. It brakes hard", "rides": ["bike", "ebike", "scooter", "motorcycle"], "starts": "ground", "way": [0, 1], "speed": [3, 45], "seconds": 2, "holds": { "pitch": 26, "rises": 0.3, "sinks": 0.3, "over": 55, "front": true, "brakes": 0.55 }, "points": 20, "throws": [1, 3.2] },
+    { "id": "tailwhip", "says": "Tailwhip", "how": "Either side", "rides": ["scooter"], "starts": "air", "way": [1, 0], "both": true, "speed": [0, 40], "seconds": 0.55, "up": 0.75, "deck": { "yaw": 360 }, "tucks": 0.34, "points": 35 },
+    { "id": "spin", "says": "360", "how": "Either side", "rides": ["bike", "ebike", "skates", "inline", "skis", "snowmobile"], "starts": "air", "way": [1, 0], "both": true, "speed": [1, 45], "seconds": 0.62, "up": 0.8, "spins": 360, "points": 30 },
+    { "id": "hop", "says": "Bunny hop", "rides": ["bike", "ebike", "scooter", "motorcycle"], "starts": "air", "way": null, "speed": [1, 45], "seconds": 0.46, "up": 0.42, "rocks": 17, "quiet": true, "points": 4 }
   ],
-  "axle": { "bike": [0.52, 0.35], "ebike": [0.54, 0.35], "cargo": [0.8, 0.3], "scooter": [0.45, 0.1], "motorcycle": [0.7, 0.32] }
+  "axle": { "bike": [0.52, 0.35, 0.52], "ebike": [0.54, 0.35, 0.54], "cargo": [0.8, 0.3, 0.95], "scooter": [0.42, 0.1, 0.5], "motorcycle": [0.66, 0.325, 0.76], "board": [0.42, 0, 0.42] },
+  "lies": { "bike": 1.3, "ebike": 1.3, "cargo": 1.2, "scooter": 1.35, "motorcycle": 1.2, "board": 3.14159 },
+  "watchers": { "far": 17, "looks": 0.6, "claps": 0.45, "crowd": 5 },
+  "combo": { "within": 5, "again": 0.4, "most": 4, "praise": { "3": "Now they are looking.", "5": "Show-off." } }
 }
