@@ -12,7 +12,9 @@ export const SERGE: Wear = [0x9e1218, 0x8a6b45, 0x4a2a18, WORN.hat + WORN.gloves
 const { chill, deep, needs, pieces, coats, accents, leather, legs } = table, people: Record<string, Row> = table.people;
 export const toss = (seed: number, k: number): number => { const v = Math.sin(seed * 12.9898 + k * 78.233) * 43758.5453; return v - Math.floor(v); };
 const one = (of: Record<string, number>, at: number): number => { const all = Object.entries(of); let left = at * all.reduce((a, [, n]) => a + n, 0); return Number.parseInt((all.find(([, n]) => (left -= n) <= 0) ?? all[0])[0].slice(1), 16); };
-export const rowOf = (id: string): Row => people[id] ?? { cut: "parka" };
+/** Whoever is hired for his dress is called after his body and that. */
+const attire: Readonly<Record<string, Row | undefined>> = table.attire;
+export const rowOf = (id: string): Row => people[id] ?? attire[id.split("-")[1]] ?? { cut: "parka" };
 export const chillOf = (month: number, snow: number): number => (snow > deep ? 1 : chill[Math.min(11, Math.max(0, Math.round(month) - 1))]);
 export const coated = (row: Row, cold: number): boolean => cold >= (row.light ? needs.light : needs.warm);
 export const wearOf = (row: Row, cold: number, seed: number): Wear => {

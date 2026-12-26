@@ -1,0 +1,11 @@
+{
+  "why": "Passers-by in everyday dress that no library has: `share` of those who only walk or stand there, never two of one near him. `who` are choices of the maker, see src/you/recipe.ts, and src/you/bake-attire.mjs makes a body and a sheet of them; `model` names both, with `-coat` behind it the body in a coat, worn from the chill `coat` on. Their rows in wardrobe.json, under `attire`, spare them. Not in the 1890s.",
+  "share": 0.07,
+  "coat": 0.4,
+  "boots": "#1c1a19",
+  "people": [
+    { "body": "Female_Adult_09", "model": "sari-1", "coat": "#4b3a44", "scarf": "#8f7142", "cold": "scarf", "who": { "body": "woman", "face": "Female_Adult_09", "skin": "6", "hair": "Female_Adult_09", "hairColour": "black", "eyes": "brown", "top": "Female_Sari", "topColour": "own", "trousers": "Female_Sari", "trousersColour": "own" } },
+    { "body": "Male_Adult_02", "model": "kurta-1", "coat": "#33392f", "scarf": "#6f7a80", "cold": "scarf", "who": { "body": "man", "face": "Male_Adult_02", "skin": "6", "hair": "Male_Adult_02", "hairColour": "black", "eyes": "brown", "top": "Male_Kurta", "topColour": "own", "trousers": "Male_Kurta", "trousersColour": "own" } },
+    { "body": "Male_Adult_05", "model": "turban-1", "coat": "#2a3550", "scarf": "#2a3550", "cold": "none", "who": { "body": "man", "face": "Male_Adult_05", "skin": "6", "hair": "Male_Turban_05", "hairColour": "black", "eyes": "brown", "beard": "own", "wrapColour": "navy", "top": "Male_Adult_14", "topColour": "own", "trousers": "Male_Adult_14", "trousersColour": "own" } }
+  ]
+}

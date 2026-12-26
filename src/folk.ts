@@ -13,6 +13,7 @@ import { staysOf } from "./people/kinds.ts";
 import { aftermath } from "./people/aftermath.ts";
 import { thinks } from "./people/thinks.ts";
 import { edgeOf, type Nook, type Sort } from "./people/nooks.ts";
+import { attired, passes, table as attire } from "./people/attire.ts";
 import { suits } from "./people/suits.ts";
 import { HELD_AT, heeds, isBedded, isHeld, isLow, upright } from "./people/unhoused.ts";
 import { bumps, canters, picks, slips, type Gait, gait, gives, halts, sideOf, skirts, walks as paces } from "./people/gait.ts";
@@ -116,7 +117,9 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
     else if (Math.abs(p.act[2] - fps) > 0.01 * Math.abs(fps)) { const f = beat(p.act) - uni.uT.value * fps; p.act[2] = fps; p.act[3] = ((f % slow[1]) + slow[1]) % slow[1]; }
   };
   const stroll = (p: Person, rain: number): void => { const part = parts.get(p); p.pace = 1.15 * p.size; if (part) { part.does = { ...part.does, act: Object.keys(STILL).find((k) => STILL[k] === part.does.act && !backwards(k)) ?? "walk" }; part.shown = part.plays = doing(part.does, part.does.carry, rain).act; } shift(p, act(p.kind, part?.shown ?? "walk", 1.15)); };
-  const cast = (members: Member[], x: number, y: number): number[] => { const taken = new Set<number>(), ids = all.slice(0, draw.born).map((k) => k.id); for (const p of people) if (Math.hypot(p.x - x, p.y - y) < 22) taken.add(p.kind); const mine = new Set<number>(), smart = members.some((m) => m.as === "suit") ? (wardrobe.of(air().chill) ?? []).map((id) => all.findIndex((k) => k.id === id)) : []; return members.map((m) => { const kind = m.as === "suit" ? freeOf(smart, taken, chance(), mine) : kindFor(m.as, ids, draw.grown, taken, chance(), mine); taken.add(kind); mine.add(kind); return kind; }); };
+  /** Now and then a passer-by is somebody in a sari, a kurta or a turban, whom nobody near has seen already. */
+  const everyday = (m: Member, taken: ReadonlySet<number>): number | null => { if (roofed || past() || !passes(m) || chance() >= attire.share) return null; const free = (dress.of(air().chill) ?? []).map((id) => all.findIndex((k) => k.id === id)).filter((k) => k >= 0 && !taken.has(k)); return free[Math.floor(chance() * free.length)] ?? null; };
+  const cast = (members: Member[], x: number, y: number): number[] => { const taken = new Set<number>(), ids = all.slice(0, draw.born).map((k) => k.id); for (const p of people) if (Math.hypot(p.x - x, p.y - y) < 22) taken.add(p.kind); const mine = new Set<number>(), smart = members.some((m) => m.as === "suit") ? (wardrobe.of(air().chill) ?? []).map((id) => all.findIndex((k) => k.id === id)) : []; return members.map((m) => { const kind = m.as === "suit" ? freeOf(smart, taken, chance(), mine) : everyday(m, taken) ?? kindFor(m.as, ids, draw.grown, taken, chance(), mine); taken.add(kind); mine.add(kind); return kind; }); };
   let most = 1, total = 0, looked = [1e9, 1e9];
   const middle = (w: Way): [x: number, y: number] => { const k = Math.floor(w.at.length / 4) * 2; return [w.at[k], w.at[k + 1]]; };
   const busy = (w: Way): number => { if (roofed) return flow("people"); const [x, y] = middle(w); return thronged(x, y) ? 0 : throng(x, y); };
@@ -159,7 +162,7 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
   const pushed = (p: Person): boolean => { for (const q of about(p)) if (q.moving && Math.hypot(q.x - p.x, q.y - p.y) < q.r + 1.1) return true; return false; };
   const open = (x: number, y: number): boolean => !world.solid(x, y) && (self ? may(world, x, y, self.z, self) : dry(world, x, y));
   /** A few people who stand and talk around one spot; `way` and `s` say where they walk on when somebody needs the room. */
-  const lessons = new Map<string, boolean>(), wardrobe = suits(draw.hire);
+  const lessons = new Map<string, boolean>(), wardrobe = suits(draw.hire), dress = suits(draw.hire, attired), wears = new Set([0, 1].flatMap(attired).map((d) => `${d.body}-${d.model}`));
   /** How many lessons are on their way. Until they are here not every place is given away, or whoever needs them never finds one where few people are. */
   let learning = 0, dressing = false;
   /** Whether somebody of this party would do what not everybody has learnt yet. Then it is learnt, and they come another time. */
@@ -175,8 +178,8 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
     dressing ||= bare;
     return any || bare;
   };
-  /** Somebody in a suit of the other season, or who stands with him: they go, and others come dressed for the weather. */
-  const outworn = (p: Person, chill: number): boolean => { const part = parts.get(p), late = (o: Person): boolean => parts.get(o)?.does.as === "suit" && !wardrobe.fits(all[o.kind].id, chill); return part !== undefined && (late(p) || (part.mate !== undefined && late(part.mate))); };
+  /** Somebody in a suit or a dress of the other season, or who stands with him: they go, and others come dressed for the weather. */
+  const outworn = (p: Person, chill: number): boolean => { const part = parts.get(p), late = (o: Person): boolean => { const { id } = all[o.kind]; return (parts.get(o)?.does.as === "suit" && !wardrobe.fits(id, chill)) || (wears.has(id) && (past() || !dress.fits(id, chill))); }; return part !== undefined && (late(p) || (part.mate !== undefined && late(part.mate))); };
   /** There is one such party about him already. */
   const twice = (id: string): boolean => ONCE.has(id) && people.some((p) => parts.get(p)?.habit === id);
   const had = new Set<string>(), single = (): ReadonlySet<string> => { had.clear(); for (const p of people) { const id = parts.get(p)?.habit; if (id && ONCE.has(id)) had.add(id); } return had; };

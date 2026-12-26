@@ -3,6 +3,7 @@ import sharp from "sharp";
 import * as drapes from "./drapes.mjs";
 import { packs } from "./packed.mjs";
 import rules from "./parts.json" with { type: "json" };
+import { fileOf } from "./recipe.ts";
 
 /** Sews what no library has: shapes, pictures and measures of the clothes in `sewn.json`, each on somebody of the library. The raw shapes of those come from bake-parts.py. Run: node src/you/bake-sewn.mjs <folder of the raw shapes> <folder of the models> <new folder> [clothes ...] */
 import rows from "./sewn.json" with { type: "json" };
@@ -33,10 +34,10 @@ const painted = (p, [x0, size], paints, inks, mark) => {
 const out = { ...table };
 for (const [id, row] of Object.entries(rows.clothes)) {
   if (only.length && !only.includes(id)) continue;
-  const file = `${to}/${rules.files}-${id}`;
-  if (existsSync(`${file}.glb`)) throw new Error(`${file}.glb is there already and the page may read it: choose a new name`);
+  const file = `${to}/${rules.files}-${id}`, solid = `${to}/${fileOf(id)}`;
+  if (existsSync(solid)) throw new Error(`${solid} is there already and the page may read it: choose a new name`);
   const { shapes, off, way } = body(row.on), hands = body(row.hands ?? row.on), made = drapes[row.cut](shapes, body(row.shoes ?? row.hands ?? row.on).shapes, table[row.on]), inks = row.inks.map(bytes), measured = structuredClone(table[row.on]);
-  await packs({ shapes: { hair: shapes.hair, loose: shapes.loose, neck: shapes.neck, ...made.shapes }, off, way }, `${file}.glb`);
+  await packs({ shapes: { hair: shapes.hair, loose: shapes.loose, neck: shapes.neck, ...made.shapes }, off, way }, solid);
   if (made.shapes.strands) {
     const from = await picture(row.on, "hair"), p = { wide: 2 * FINE + 512, high: FINE, data: Buffer.alloc((2 * FINE + 512) * FINE * 3) };
     for (let y = 0; y < FINE; y += 1) from.data.copy(p.data, y * p.wide * 3, y * from.wide * 3, (y * from.wide + FINE + 512) * 3);
@@ -49,7 +50,7 @@ for (const [id, row] of Object.entries(rows.clothes)) {
     Object.assign(measured, { strands: +tone.reduce((n, v, k) => n + linear(v / 255) * LIGHT[k], 0).toFixed(4), cloth: hexed(tone) });
     out[id] = measured;
     await kept(p, `${file}-hair.webp`);
-    console.log(id, statSync(`${file}.glb`).size, statSync(`${file}-hair.webp`).size, Object.entries(made.shapes).map(([k, m]) => `${k} ${m.t.length}`).join(", "));
+    console.log(id, statSync(solid).size, statSync(`${file}-hair.webp`).size, Object.entries(made.shapes).map(([k, m]) => `${k} ${m.t.length}`).join(", "));
     continue;
   }
   const p = await picture(row.hands, "body"), strip = await picture(row.on, "body");
@@ -63,6 +64,6 @@ for (const [id, row] of Object.entries(rows.clothes)) {
   Object.assign(measured, { hand: table[row.hands].hand, top: hexed(tone), low: row.low ?? hexed(tone), refs: [+light.toFixed(4), row.low ? null : +light.toFixed(4)] });
   out[id] = measured;
   await kept(p, `${file}-body.webp`);
-  console.log(id, statSync(`${file}.glb`).size, statSync(`${file}-body.webp`).size, Object.entries(made.shapes).map(([k, m]) => `${k} ${m.t.length}`).join(", "));
+  console.log(id, statSync(solid).size, statSync(`${file}-body.webp`).size, Object.entries(made.shapes).map(([k, m]) => `${k} ${m.t.length}`).join(", "));
 }
 if (!only.length) { const name = `${to}/${rules.table}.json`; if (existsSync(name)) throw new Error(`${name} is there already`); writeFileSync(name, JSON.stringify(out)); } else writeFileSync(`${to}/some.json`, JSON.stringify(out));
