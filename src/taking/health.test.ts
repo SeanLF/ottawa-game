@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { harm, health, healed, hearts, odds, struck, WHOLE, where } from "./health.ts";
+import { ate, harm, health, healed, hearts, odds, struck, WHOLE, where } from "./health.ts";
 
 const { him, mountie, full, rests, heals } = health, hits = (blow: number) => { let life = WHOLE, n = 0; while (life.left > 0) { life = struck(life, blow, 0); n += 1; } return n; };
 test("he stands about five shots and two to the head, a Mountie three and one to the head", () => {
@@ -22,4 +22,15 @@ test("a hop off a wall costs nothing, a roof of three floors hurts, and ten floo
   assert.equal(from(3), 0);
   assert.ok(from(10) > 25 && from(10) < full && from(30) >= full, String([from(10), from(30)]));
   assert.ok(harm("crash", 7) === 0 && harm("crash", 16) > 20 && harm("crash", 32) * health.shield < full);
+});
+test("a meal helps at once with what he lacks, and the rest waits until he is hurt", () => {
+  const hurt = struck(WHOLE, 30, 0), well = ate(hurt, 50);
+  assert.deepEqual([well.left, well.fed], [full, 20]);
+  const again = struck(well, 40, 1), soon = healed(again, 1.1, 0.1);
+  assert.ok(soon.left > again.left, "it does not wait like his own healing");
+  let life = again;
+  for (let t = 1; t < 3; t += 0.1) life = healed(life, t, 0.1);
+  assert.deepEqual([Math.round(life.left), Math.round(life.fed)], [full - 20, 0]);
+  assert.equal(ate(WHOLE, 1000).fed, full);
+  assert.equal(healed(struck(ate(WHOLE, 50), full, 1), 1.1, 0.1).left, 0, "nobody eats his way back from the ground");
 });

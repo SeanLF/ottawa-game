@@ -4,31 +4,47 @@ import { input } from "../controls";
 import { past } from "../past";
 import { sounds } from "../games/sounds.ts";
 import { clears } from "../drink/clears.ts";
+import { happen } from "../happens.ts";
 import { purse } from "../purse";
 import { recorded } from "../sound/recorded.ts";
 import { type Line } from "../purse/rules.ts";
+import { world } from "../world";
 import { kit } from "./kit.ts";
+import { ate, bill, type Dish, heals, type Menu, pays, table } from "./menus.ts";
 import { bars, buys, receipt, sells, type Trade, type Ware } from "./rules.ts";
 
-export interface Shop { name: string; trade: Trade; /** Begins a ride for some minutes, once it is paid. */ rents?: (what: NonNullable<Ware["gives"]["rents"]>) => void }
+/** What the bar pours, for how much, and the glass itself: false when he cannot pay. */
+export interface Pour { says: string; price: number; take: () => boolean }
+export interface Shop { name: string; trade: Trade | null; /** Where one eats: this instead of the wares. */ menu?: Menu | null; pours?: () => Pour; /** Begins a ride for some minutes, once it is paid. */ rents?: (what: NonNullable<Ware["gives"]["rents"]>) => void }
 const ears = new Set<() => void>();
-let shop: Shop | null = null, done: Line[] = [];
+let shop: Shop | null = null, done: Line[] = [], had: Dish[] = [];
 const till = recorded(sounds());
-const deal = (line: Line): boolean => { if (!purse.trade(line)) return false; till.say("till"); done = [...done, line]; return true; };
-/** The shop he stands in, with its panel. Any place with a trade can open it. */
+const deal = (line: Line, floor?: number): boolean => { if (!purse.trade(line, floor)) return false; till.say("till"); return true; };
+const trades = (line: Line): boolean => { if (!deal(line)) return false; done = [...done, line]; return true; };
+/** The shop he stands in, with its panel. Any place with a trade or a kitchen can open it. */
 export const counter = {
   get: () => shop,
   on: (f: () => void) => { ears.add(f); return () => { ears.delete(f); }; },
-  open: (at: Shop): void => { shop = at; done = []; till.wants("till"); ears.forEach((f) => { f(); }); show("sheet", "shop"); input.layer("sheet", true); },
+  open: (at: Shop): void => { shop = at; done = []; had = []; till.wants("till"); ears.forEach((f) => { f(); }); show("sheet", "shop"); input.layer("sheet", true); },
   buy: (w: Ware): void => {
     const { money, goods } = purse.get();
-    if (bars(w, money, goods) || !deal(buys(w))) return;
+    if (bars(w, money, goods) || !trades(buys(w))) return;
     if (w.gives.wears) kit.dress(w);
     if (w.gives.sobers || w.gives.hearts) clears();
     if (w.gives.rents) { counter.shut(); shop?.rents?.(w.gives.rents); }
   },
-  sell: (w: Ware): void => { deal(sells(w)); },
+  sell: (w: Ware): void => { trades(sells(w)); },
+  /** He eats or drinks it at once. False when neither he nor the tab can pay for it. */
+  order: (d: Dish): boolean => {
+    if (d.price === null) return shop?.pours?.().take() ?? false;
+    const way = pays(d.price, purse.get().money);
+    if (!way || (d.price && !deal(ate(d), way === "tab" ? table.tab : 0))) return false;
+    had = [...had, d];
+    clears();
+    happen("ate", d.id, heals(d, world.get().month));
+    return true;
+  },
   shut: (): void => { if (see("sheet") !== "shop") return; show("sheet", "none"); input.layer("sheet", false); },
   /** He has left the counter: one note for all of it. */
-  left: (): void => { const note = receipt(done, purse.get().money, past()); done = []; if (note) post({ ...note, ...purse.news }); },
+  left: (): void => { const has = purse.get().money, notes = [receipt(done, has, past()), bill(had, has, past())]; done = []; had = []; for (const note of notes) if (note) post({ ...note, ...purse.news }); },
 };

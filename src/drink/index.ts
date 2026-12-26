@@ -32,7 +32,7 @@ interface City {
   leaves: () => number;
 }
 /** Offers him a drink at the door of an open bar, and does with him what it does. */
-export const drinking = ({ walker, counter, signs, ground, free, fade, leaves }: City): { step: (dt: number) => void } => {
+export const drinking = ({ walker, counter, signs, ground, free, fade, leaves }: City): { step: (dt: number) => void; pours: () => { says: string; price: number; take: () => boolean } } => {
   let since = 0, said = 0, offers = "", trips = Infinity, carried = false, coat = Infinity;
   /** On his way into sleep: when the next thing happens, and the seat he will wake up on. */
   let sleep: { at: number; does: "sinks" | "lies" | "wakes"; seat: Seat | null } | null = null;
@@ -47,18 +47,19 @@ export const drinking = ({ walker, counter, signs, ground, free, fade, leaves }:
     for (const { signs: all } of signs()) for (const s of all ?? []) if (before(s, me) < Infinity && (past() ? oldBar(s[6], s[7]) : useOf(s[7]) === "night")) return true;
     return false;
   };
-  input.on("drink", () => {
-    if (!here()) return false;
+  /** He pays, and it shows. */
+  const served = (): boolean => {
     const { price, says: line } = pour(), has = purse.get().money;
     hush();
-    if (!purse.trade({ sum: -price, says: line.split(",")[0].replace(/^Buy/, "Bought") })) { note({ symbol: "dollarsign", says: filled(says.short, { money: money(price - Math.max(0, has), past()) }) }); return true; }
+    if (!purse.trade({ sum: -price, says: line.split(",")[0].replace(/^Buy/, "Bought") })) { note({ symbol: "dollarsign", says: filled(says.short, { money: money(price - Math.max(0, has), past()) }) }); return false; }
     const next = drinks(glass.get(), uni.uT.value);
     glass.set(next);
     note({ symbol: "mug.fill", says: says.felt[next.had - 1] });
     said = -2;
     if (next.had === table.most) { sleep = { at: uni.uT.value + sleeps.after, does: "sinks", seat: null }; walker.binds(true); }
     return true;
-  });
+  };
+  input.on("drink", () => { if (!here()) return false; served(); return true; });
   /** The nearest bench where nobody sits and his feet have room. */
   const bench = (): Seat | null => {
     const all = [...banks.values()], taken = all.flatMap((b) => [...(b.sat?.() ?? [])]), far = (s: Seat): number => Math.hypot(s.x - me.x, s.y - me.y);
@@ -100,7 +101,7 @@ export const drinking = ({ walker, counter, signs, ground, free, fade, leaves }:
     walker.throws(Math.cos(way) * flies, Math.sin(way) * flies, up);
     trips = stumbles(had, t, Math.random());
   };
-  return { step: (dt) => {
+  return { pours: () => { const { says: drink, price } = table.pours[world.get().style]; return { says: drink[0].toUpperCase() + drink.slice(1), price, take: served }; }, step: (dt) => {
     const t = uni.uT.value, { ride, game } = world.get();
     glass.off = game !== "none";
     dozes(t);

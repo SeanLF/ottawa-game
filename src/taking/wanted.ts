@@ -8,7 +8,7 @@ import { patience } from "./chase.ts";
 import { type Answer, asks, dims, type End, ended, hint, leaves as dark, outlook, release, says, titled } from "./end.ts";
 import { input } from "../controls.ts";
 import { lineOf, type Moment } from "./lines.ts";
-import { note, see } from "../chrome/view";
+import { note, see, show } from "../chrome/view";
 import { ahead, CLEAN, did, fades, pass, reason, tally, witnessed } from "./leaves.ts";
 import { said } from "../chrome/said.ts";
 import { again, comes, gives, insurance, rules } from "./law.ts";
@@ -18,7 +18,7 @@ import type { officers } from "./officers.ts";
 import { rumble } from "../player/feel";
 import type { Part } from "../games/zombies/gun.ts";
 import type { Over } from "./drones.ts";
-import { harm, health, healed, hearts, struck, WHOLE } from "./health.ts";
+import { ate, harm, health, healed, hearts, struck, WHOLE } from "./health.ts";
 import type { Site } from ".";
 import type { whistle } from "./whistle.ts";
 import { past } from "../past";
@@ -88,7 +88,8 @@ export const wanted = (site: Site, sound: ReturnType<typeof whistle>, caught: ()
   };
   let /** His plane blew up: nobody jokes about that. */ blown = false, /** Since when he lies beside his wreck, and whether he does yet. */ smashed = -Infinity, thrown = false, shield = 1, mail: { rows: Row[]; until: number } = { rows: [], until: 0 };
   const hit = (blow: number): void => { const less = shield * kit.armour() / trained("toughness", "tough"); if (end?.kind === "caught" || blow * less < 3) return; life = struck(life, blow * less, uni.uT.value); hurts += 1; if (life.left <= health.full / health.parts) { const one = kit.mends(); if (one) { life = { ...life, left: Math.min(health.full, life.left + (one.gives.mends ?? 0) * health.full / health.parts) }; note({ symbol: one.symbol, says: `You opened your ${one.says.toLowerCase()}` }); } } sound.hurt(); rumble("bite", 0.7, 0.5, 170); };
-  onHappen(({ what, kind, much }) => { if (what === "blown" && end?.kind !== "caught") { life = struck(life, health.full, uni.uT.value); blown = true; hurts += 1; } if (what === "singed") hit(much); if (what === "hurt" && (kind === "landing" || kind === "crash" || kind === "struck")) { const had = life.left; hit(harm(kind, much)); if (kind === "crash" && had && !life.left) { smashed = uni.uT.value; thrown = false; } else if (kind === "crash" && much > health.smash.from) lies(-1); } });
+  const keepsMeal = (): void => { const fed = Math.round(life.fed); if (see("fed") !== fed) show("fed", fed); };
+  onHappen(({ what, kind, much }) => { if (what === "ate") { life = ate(life, much); keepsMeal(); } if (what === "blown" && end?.kind !== "caught") { life = struck(life, health.full, uni.uT.value); blown = true; hurts += 1; } if (what === "singed") hit(much); if (what === "hurt" && (kind === "landing" || kind === "crash" || kind === "struck")) { const had = life.left; hit(harm(kind, much)); if (kind === "crash" && had && !life.left) { smashed = uni.uT.value; thrown = false; } else if (kind === "crash" && much > health.smash.from) lies(-1); } });
   return {
     leaves: (): number => law.leaves,
     /** It goes on the bill and brings no new leaf. */
@@ -117,7 +118,7 @@ export const wanted = (site: Site, sound: ReturnType<typeof whistle>, caught: ()
     },
     /** A game has begun or he does not want them: they go their way, and nothing is left of it. */
     drop: (dt: number): void => {
-      life = WHOLE;
+      if (life.left < health.full) life = { ...WHOLE, fed: life.fed };
       chase?.step(dt, 0, true, 0);
       if (felled && end?.kind !== "caught") site.rises();
       felled = false;
@@ -144,6 +145,7 @@ export const wanted = (site: Site, sound: ReturnType<typeof whistle>, caught: ()
       }
       const { seen: near, held, floored, arrows: beside, hits: shots } = chase?.step(dt, end?.kind === "caught" && end.hurt ? 0 : law.leaves, here, speed, { may: known > 0 && t >= began + HEAD_START && end?.kind !== "caught", rolls: riding || carried }) ?? { seen: false, held: null, floored: false, arrows: [], hits: [] }, seen = near || above.seen, arrows = [...beside, ...above.arrows], hits = [...shots, ...above.hits];
       life = healed(life, t, dt * trained("toughness", "heals"));
+      keepsMeal();
       shield = inside ? health.shield : 1;
       for (const part of hits) { hit(health.him[part]); if (riding) happen("hurt", "shot"); }
       if (!law.leaves && !end && life.left >= health.full && t > mail.until) { known = hurts = 0; board = null; return; }
