@@ -32,16 +32,13 @@ import { Kbd } from "./ui/kbd";
 import { Progress } from "./ui/progress";
 import { Glide } from "./ui/glide";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs";
+import { NAMES } from "./tabs.ts";
 import { bind, show, type Tab, TABS, useView } from "./view";
 import { asks } from "../shell/issue.ts";
 import { Tricks } from "../tricks/list";
 
-const NAMES: Record<Tab, { says: string; symbol: string }> = {
-  game: { says: "Game", symbol: "play.fill" }, things: { says: "Inventory", symbol: "bag.fill" }, skills: { says: "Skills", symbol: "chart.bar.fill" }, words: { says: "Messages", symbol: "bubble.left.fill" }, feats: { says: "Achievements", symbol: "trophy.fill" }, music: { says: "Music", symbol: "music.note" },
-  city: { says: "World", symbol: "sun.max.fill" }, ease: { says: "Comfort", symbol: "textformat.size" }, help: { says: "Controls", symbol: "gamecontroller.fill" },
-};
 /** The two with settings choose by rows and change a value to the side, so they steer themselves. */
-const LEADS: Record<Tab, Leads> = { game: "tiles", things: "tiles", skills: "scroll", words: "tiles", feats: "tiles", music: "tiles", city: "rows", ease: "rows", help: "scroll" }, leadsOf = (tab: Tab, page: string): Leads => (page === "credits" ? "scroll" : LEADS[tab]);
+const LEADS: Record<Tab, Leads> = { game: "tiles", you: "tiles", things: "tiles", skills: "scroll", words: "tiles", feats: "tiles", music: "tiles", city: "rows", ease: "rows", help: "scroll" }, leadsOf = (tab: Tab, page: string): Leads => (page === "credits" ? "scroll" : LEADS[tab]);
 const MOVES: Record<Move, { says: string; keys: readonly string[]; buttons: readonly PadKey[] }> = {
   choose: { says: "Choose", keys: ["ArrowLeft", "ArrowUp", "ArrowDown", "ArrowRight"], buttons: ["Gamepad_Left2D"] },
   steer: { says: "Choose", keys: ["ArrowUp", "ArrowDown"], buttons: ["Gamepad_DPad_Up", "Gamepad_DPad_Down"] },
@@ -175,7 +172,8 @@ const Inside = ({ tab, inside, deeds }: { tab: Tab; inside: Inside; deeds: Deeds
         <Button variant="ghost" aria-label="Close" onClick={() => deeds.sheet("none")} className="size-10 rounded-full bg-muted"><Sf name="xmark" className="size-5" /></Button>
       </header>
       <TabsContent value={tab} className="flex min-h-0 min-w-0 flex-1 flex-col">
-        {tab === "game" && (page === "you" ? <You inside={inside} /> : <Page inside={inside}><Game go={() => deeds.sheet("none")} /></Page>)}
+        {tab === "game" && <Page inside={inside}><Game go={() => deeds.sheet("none")} /></Page>}
+        {tab === "you" && <You inside={inside} />}
         {tab === "things" && <Things inside={inside} take={take} visit={deeds.visit} />}
         {tab === "skills" && <Page inside={inside}><Skills /></Page>}
         {tab === "words" && <Page inside={inside}><div className="mx-auto max-w-176"><Words open={deeds.open} /></div></Page>}

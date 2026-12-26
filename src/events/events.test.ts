@@ -2,12 +2,13 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { z } from "zod";
 import models from "../placed/models.json" with { type: "json" };
+import { carvings } from "./ice/carvings.mjs";
 import rows from "./events.json" with { type: "json" };
 import kitchens from "./ribs/crews.json" with { type: "json" };
 import { cloths, FACE, type Plan } from "./ribs/face.ts";
 import laid from "./laid.json" with { type: "json" };
 import sky from "./shows.json" with { type: "json" };
-import { all, attends, covers, named, on, soon, when } from "./on.ts";
+import { all, attends, awaits, covers, named, on, soon, when } from "./on.ts";
 
 const { crews } = kitchens;
 const metres = z.number(), spot = z.tuple([metres, metres]), city = z.enum(["today", "solarpunk", "both"]);
@@ -49,7 +50,7 @@ test("pieces are known models, keep clear of works of art and stay away from the
     const event = rows.find((e) => e.id === id);
     assert.ok(event, `${id} is laid out but not in the table`);
     for (const [model, x, y] of pieces) {
-      assert.ok(model in models, model);
+      assert.ok(model in models || Object.hasOwn(carvings, model.replace("carved_", "")), model);
       if (!hangs(model)) for (const [a, b, r] of event.free) assert.ok(Math.hypot(a - x, b - y) >= r, `${id}: ${model} at ${x}, ${y} stands on a work of art`);
       for (const [a, b, r] of QUIET) assert.ok(Math.hypot(a - x, b - y) >= r, `${id}: ${model} at the War Memorial`);
     }
@@ -106,4 +107,12 @@ test("he is at Canada Day on the Hill at noon on 1 July, and nowhere on the 2nd;
   assert.ok(!attends(-180, 330, 7, 13, "today", 2).includes("canada-day-hill"));
   const ice = named.find((e) => e.id === "park-ice"); assert.ok(ice);
   const [[x, y]] = ice.line; assert.ok(attends(x, y, 2, 15, "today").includes("park-ice")); assert.ok(!attends(x + 900, y, 2, 15, "today").includes("park-ice")); assert.ok(!attends(x, y, 7, 15, "today").includes("park-ice"));
+});
+test("on the lawn he is told what begins there later that day, and nothing once it is on or over", () => {
+  const lawn = (month: number, hour: number, day = 14) => awaits(-160, 350, month, hour, "today", day)?.name ?? null;
+  assert.equal(lawn(7, 19), "Parliament Light Show");
+  assert.equal(lawn(12, 12), "Winter Lights on Parliament");
+  assert.equal(lawn(7, 22.5), null);
+  assert.equal(lawn(10, 19), null);
+  assert.equal(awaits(2000, -2000, 7, 19, "today", 14), null);
 });

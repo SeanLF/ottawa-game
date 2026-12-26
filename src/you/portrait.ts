@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { onChip, uni } from "../core";
+import { caped } from "../fly/caped.ts";
 import { wrap } from "../people/gaze.ts";
 import { MINE } from "../people/mine.ts";
 import type { Met } from "../people/mood.ts";
@@ -10,7 +11,7 @@ import { MOVES } from "../player/gait.ts";
 /** How much of him is seen: the height of the picture in metres, and its middle, from the floor or from the middle of his head. */
 export const views = { all: { tall: 2.02, floor: 0.93 }, bust: { tall: 0.94, head: -0.27 }, head: { tall: 0.54, head: -0.06 } } as const;
 export type Sight = keyof typeof views;
-const LENS = 20, SHARP = 2, MOST = 1400, EASE = 9, SPOT = 0.44, TURNED = 0.42, NONE = new THREE.Color(0);
+const LENS = 20, SHARP = 2, MOST = 1400, EASE = 9, SPOT = 0.44, TURNED = 0.42, NONE = new THREE.Color(0), AT_REST = { x: 0, y: 0 };
 /** Whoever looks at his picture stands before it, and his eyes may meet theirs however he is turned. */
 const viewer = (turned: number): Met => ({ far: 2, aside: -wrap(turned), up: 0 });
 const spot = (): THREE.Mesh => {
@@ -30,7 +31,7 @@ const build = async (chip: THREE.WebGLRenderer) => {
   lamp.position.set(3, 8, 6);
   him.whole.children[1].visible = false;
   scene.add(him.whole, lamp, spot());
-  return { scene, him, stand: acts.stand };
+  return { scene, him, stand: acts.stand, cloak: caped(scene, him) };
 };
 let made: ReturnType<typeof build> | null = null;
 /**
@@ -42,7 +43,7 @@ export const portrait = async (canvas: HTMLCanvasElement) => {
   if (!chip || !paper) throw new Error("nothing to draw him with");
   made ??= build(chip);
   made.catch(() => { made = null; });
-  const { scene, him, stand } = await made, eye = new THREE.PerspectiveCamera(LENS, 1, 0.1, 30), to = new THREE.WebGLRenderTarget(1, 1, { samples: 4, colorSpace: THREE.SRGBColorSpace }), was = new THREE.Color(), stood = new THREE.Vector3(), head = new THREE.Vector3(), place = new THREE.Matrix4();
+  const { scene, him, stand, cloak } = await made, eye = new THREE.PerspectiveCamera(LENS, 1, 0.1, 30), to = new THREE.WebGLRenderTarget(1, 1, { samples: 4, colorSpace: THREE.SRGBColorSpace }), was = new THREE.Color(), stood = new THREE.Vector3(), head = new THREE.Vector3(), place = new THREE.Matrix4();
   let picture = new ImageData(1, 1), t = 0, angle = TURNED - 0.9, aim = TURNED, tall: number | null = null, high = 0, busy = false, gone = false;
   const shown = (): void => {
     const all = picture.data, dots = new Uint32Array(all.buffer);
@@ -64,6 +65,7 @@ export const portrait = async (canvas: HTMLCanvasElement) => {
       if (canvas.width !== w || canvas.height !== h || picture.width !== w) { canvas.width = w; canvas.height = h; to.setSize(w, h); picture = new ImageData(w, h); }
       him.whole.rotation.y = angle;
       him.sees(viewer(angle));
+      if (him.caped()) cloak.step(dt, AT_REST); else cloak.gone();
       eye.aspect = w / h;
       eye.position.set(0, high + 0.12, tall / 2 / Math.tan((LENS * Math.PI) / 360));
       eye.lookAt(0, high, 0);

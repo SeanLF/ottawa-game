@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { today } from "../events/mass/areas.ts";
 import { GRAVE } from "./grave.ts";
-import { atPeace, nothingStolen, peaceAt } from "./peace.ts";
+import { atPeace, nothingStolen, peaceAt, sworn } from "./peace.ts";
 import { quiet } from "./quiet.ts";
 
 test("nobody draws a weapon on the whole square of the War Memorial, nor from its edge", () => {
@@ -33,4 +33,9 @@ test("on 1 July nothing is stolen in the crowd on the Hill, and the day after it
   assert.ok(nothingStolen({ x: -160, y: 348 }) && nothingStolen({ x: -285, y: 200 }) && !nothingStolen({ x: 900, y: 900 }));
   Object.assign(today, { month: 7, day: 2 });
   assert.ok(!nothingStolen({ x: -160, y: 348 }));
+});
+test("nobody commits a crime dressed as somebody who protects people, in other clothes he is free again", () => {
+  for (const one of ["captain", "shirt", "mountie", "parliament", "firefighter", "guard"]) assert.ok(sworn(one, false), one);
+  assert.ok(sworn("none", true));
+  assert.ok(!sworn("none", false) && !sworn("hockey", false));
 });

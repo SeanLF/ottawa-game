@@ -9,5 +9,7 @@ export const peaceAt = (at: { x: number; y: number }): "memorial" | "hill" | "cr
 export const atPeace = (at: { x: number; y: number }): boolean => peaceAt(at) !== null;
 /** On 1 July nobody can steal anything in the crowd or beside it. */
 export const nothingStolen = (at: { x: number; y: number }): boolean => inCrowd(at.x, at.y, table.crowd);
+/** Whoever is dressed to protect people does nothing wrong in it, wherever he is, and neither does he in what 1 July dresses him in. */
+export const sworn = (costume: string, festive: boolean): boolean => festive || table.sworn.includes(costume);
 /** What he is told when he reaches for a weapon there. */
-export const refusal = (place: "memorial" | "hill" | "crowd" | "inside" | "theft"): string => table.says[place];
+export const refusal = (place: "memorial" | "hill" | "crowd" | "inside" | "theft" | "outfit"): string => table.says[place];

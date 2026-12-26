@@ -102,8 +102,5 @@
   "tulips_gold": { "made": true, "sizes": { "close": 4000, "near": 1500, "far": 200 }, "long": [6, 2.2] },
   "tulips_white": { "made": true, "sizes": { "close": 4000, "near": 1500, "far": 200 }, "long": [6, 2.2] },
   "tulips_dark": { "made": true, "sizes": { "close": 4000, "near": 1500, "far": 200 }, "long": [6, 2.2] },
-  "ice_gate": { "made": true, "sizes": { "close": 1500, "near": 800, "far": 200 } },
-  "ice_leaf": { "made": true, "sizes": { "close": 1500, "near": 800, "far": 200 } },
-  "ice_bear": { "made": true, "sizes": { "close": 1500, "near": 800, "far": 200 } },
-  "ice_tower": { "made": true, "sizes": { "close": 1500, "near": 800, "far": 200 } }
+  "snow_block": { "made": true, "sizes": { "close": 1200, "near": 500, "far": 120 }, "long": [1.1, 1.1] }
 }

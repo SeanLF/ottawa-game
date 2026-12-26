@@ -24,6 +24,7 @@ import type { Ride } from "../traffic";
 import { waits } from "./custody.ts";
 import { CHILD, scold } from "./scold.ts";
 import { byGrave } from "./grave.ts";
+import { fair } from "./oath";
 import { atPeace, peaceAt, refusal } from "./peace.ts";
 import { type Guard, indoors } from "./indoors.ts";
 import type { Siege } from "./siege.ts";
@@ -57,7 +58,7 @@ export const armed = (crowd: Folk, view: Site["view"], law: { /** The same for t
   const heard = (p: Person): { left: number; far: number } => ({ left: Math.sin(Math.atan2(p.y - me.y, p.x - me.x) - me.look), far: Math.hypot(p.x - me.x, p.y - me.y) });
   /** Three bodies along its back stand for a horse. */
   const horses = (): Target[] => [...law.riders(), ...crowd.herd, ...law.drawn()].flatMap((b) => ALONG.map((d) => ({ x: b.x + Math.cos(b.face) * d, y: b.y + Math.sin(b.face) * d, z: b.z + 0.3, face: b.face, size: 1, wide: 1.35, lean: 0, p: b as Person, horse: b })));
-  const others = (): Target[] => { const high = new Set(law.riders()); const mid = town.ground(me.x, me.y) + me.lift, reaches = isBlade(mine()) ? REACHES : Infinity; return [...horses(), ...law.flyers().filter((f) => Math.abs(f.z - mid) < reaches).map((f) => ({ ...f, p: f as unknown as Person })), ...law.cyclists().map((ride) => ({ ...onSaddle(ride), p: ride as unknown as Person, ride })), ...crowd.people.filter((p) => !hit.has(p) && !atPeace(p) && mayHit((crowd.child(p) ? kinds?.children : kinds?.adults) ?? { shot: "spared" }, "calm", { safe: crowd.spared(p), pram: crowd.parts.get(p)?.shown === "pram" })).map((p) => ({ x: p.x, y: p.y, z: p.z + (high.has(p) ? SADDLE : 0), face: p.face, size: p.size * (crowd.child(p) ? SMALL : 1), p }))]; };
+  const others = (): Target[] => { const high = new Set(law.riders()); const mid = town.ground(me.x, me.y) + me.lift, reaches = isBlade(mine()) ? REACHES : Infinity; return [...horses(), ...law.flyers().filter((f) => Math.abs(f.z - mid) < reaches).map((f) => ({ ...f, p: f as unknown as Person })), ...law.cyclists().map((ride) => ({ ...onSaddle(ride), p: ride as unknown as Person, ride })), ...crowd.people.filter((p) => !hit.has(p) && !atPeace(p) && mayHit((crowd.child(p) ? kinds?.children : kinds?.adults) ?? { shot: "spared" }, "calm", { safe: crowd.spared(p), pram: crowd.parts.get(p)?.shown === "pram" })).map((p) => ({ x: p.x, y: p.y, z: p.z + (high.has(p) ? SADDLE : 0), face: p.face, size: p.size * (crowd.child(p) ? SMALL : 1), p }))].filter(({ p }) => fair(p)); };
   let pools: ReturnType<typeof marks> | null = null;
   const wounds: { p: Person; at: number }[] = [];
   /** Grown people only, once they lie still. */

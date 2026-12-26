@@ -178,6 +178,8 @@
       { "action": "pick", "is": "press", "says": "Take it", "keyboard": [], "gamepad": ["Gamepad_FaceButton_Bottom"] },
       { "action": "nexttab", "is": "press", "says": "Next page", "keyboard": ["KeyE"], "gamepad": ["Gamepad_RightShoulder"] },
       { "action": "lasttab", "is": "press", "says": "Page before", "keyboard": ["KeyQ"], "gamepad": ["Gamepad_LeftShoulder"] },
+      { "action": "nextpart", "is": "press", "says": "Next part", "keyboard": ["KeyC"], "gamepad": ["Gamepad_RightTriggerAxis"] },
+      { "action": "lastpart", "is": "press", "says": "Part before", "keyboard": ["KeyZ"], "gamepad": ["Gamepad_LeftTriggerAxis"] },
       { "action": "guide", "is": "press", "says": "Show me around", "keyboard": ["KeyG"], "gamepad": ["Gamepad_FaceButton_Top"] },
       { "action": "tell", "is": "press", "says": "Ask for a change", "keyboard": ["KeyF"], "gamepad": ["Gamepad_FaceButton_Left"] },
       { "action": "link", "is": "press", "says": "Copy a link to this spot", "keyboard": ["KeyL"], "gamepad": [] }

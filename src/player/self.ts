@@ -69,7 +69,7 @@ export const self = async (scene: THREE.Scene, player: Player) => {
   };
   let nod = 0, faces = 0, went = { x: 0, y: 0 }, soon = SOON, leaps: Jumper | null = null, mixes: Mixer | null = null, bends: Croucher | null = null, elder: Aged | null = null, ages = false, little: SmallBody | null = null, toddler: TinyBody | null = null, grows = false, totters = false, posed = false, high = false, flung: Thrown | null = null, /** The ice skates with covers on the blades, from the first time he leaves the ice in them. */ boots: Shoes | null = null, asked = false;
   const cloak = caped(scene, me);
-  jumps().then(({ made, bones }) => { leaps = made; cuts = headless(bones); head = bones.indexOf("head"); cloak.chest = bones.indexOf("spine_05"); }).catch((e) => { console.warn("he cannot jump", String(e)); });
+  jumps().then(({ made, bones }) => { leaps = made; cuts = headless(bones); head = bones.indexOf("head"); }).catch((e) => { console.warn("he cannot jump", String(e)); });
   manners(me.feel).then((m) => { mixes = m; }).catch((e) => { console.warn("he cannot wave", String(e)); });
   bent().then((b) => { bends = b; }).catch((e) => { console.warn("he cannot crouch", String(e)); });
   const keep = (name: string) => (d: Drawer): void => { made.set(name, d); cold.set(d, WARMS); };
@@ -197,7 +197,7 @@ export const self = async (scene: THREE.Scene, player: Player) => {
     elder?.leans(me, tall, bent !== null && !bears && squat.much < 0.5 && chosen().cane && !p.flung);
     bears?.carry(a[0] + (Math.floor(goes.x) % a[1]));
     if (booted) { whole.updateWorldMatrix(false, false); boots?.step(); }
-    if (!own && !bears && !p.flat && me.caped() && cloak.chest >= 0) cloak.step(dt, p.goes);
+    if (!own && !p.flat && me.caped()) cloak.step(dt, p.goes, bears?.figure);
     if (!own) return;
     /** He stands on the ground, and his eyes are over where the camera is. */
     whole.updateWorldMatrix(false, false);

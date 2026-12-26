@@ -12,6 +12,7 @@ import "../season";
 import { company } from "../bodies";
 import { drain, lifts, me, uni } from "../core";
 import { drawers as flights } from "../fly";
+import { caped } from "../fly/caped.ts";
 import { type Fly, flyers } from "../fly/flight.ts";
 import type { Drawer, Riding } from "../player/cycle";
 import { mixer, type Sheet } from "../emotes/mixer.ts";
@@ -182,6 +183,7 @@ const strip = async (kind: keyof typeof choices | "costumes" | "outfits", body: 
   const one = await figure(MINE.body, bones, frames, { value: 0 }, MOVES, false, true, true), scene = stage(), skin = one.whole.children[0] as THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>, head = new THREE.Vector3();
   one.whole.rotation.y = turn + turned;
   scene.add(one.whole);
+  const cloak = caped(scene, one);
   renderer.setSize(w * all.length, h);
   renderer.setScissorTest(true);
   for (const [k, id] of all.entries()) {
@@ -192,6 +194,7 @@ const strip = async (kind: keyof typeof choices | "costumes" | "outfits", body: 
     one.play(acts.stand, 0);
     await wait(kind === "costumes" || kind === "outfits" ? 500 : 200);
     one.play(acts.stand, 0);
+    if (one.caped()) cloak.step(0.016, { x: 0, y: 0 }); else cloak.gone();
     const middle = kind === "faces" || kind === "hairs" ? head.copy(one.skull).applyMatrix4(one.joint(HEAD, new THREE.Matrix4())).y + high : high * by;
     renderer.setViewport(k * w, 0, w, h);
     renderer.setScissor(k * w, 0, w, h);
