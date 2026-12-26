@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { pavedAt } from "./approach.ts";
-import { doorsOf } from "./blueprint.ts";
+import { doorsOf, placed } from "./blueprint.ts";
 import { HALLS } from "./halls.ts";
 
-const NEAR = 1e-6, STEP = 0.02, STEEP = 0.45, BODY = 0.35;
+const NEAR = 1e-6, STEP = 0.02, STEEP = 0.45, BODY = 0.35, KERB = 4;
 for (const h of HALLS) {
   const court = h.forecourt;
   if (!court) continue;
@@ -18,6 +18,11 @@ for (const h of HALLS) {
     }
     assert.equal(pavedAt(court, (x0 + x1) / 2, y1 + 1), null);
     assert.equal(pavedAt(court, x0 - 1, (y0 + y1) / 2), null);
+  });
+  test(`${h.name}: the valet offers to take a car under the porch and in the lane before it, never at the lights on the street`, () => {
+    for (const [a, b, c, d] of court.arrives) assert.ok(a < c && b < d && b > y0 && b - to > KERB, `${[a, b, c, d]} is too near to the street`);
+    const [x, y] = placed(h).own(court.back[0], court.back[1]);
+    assert.ok(court.arrives.some(([a, b, c, d]) => x > a && x < c && y > b && y < d), "where he brings it back to is no place to hand it over");
   });
   test(`${h.name}: the carpet runs from the door to the kerb, as wide as the door at most, and between the pillars`, () => {
     assert.ok(half <= h.door.open && from > -0.1 && to < y0);
