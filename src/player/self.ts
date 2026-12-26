@@ -197,7 +197,7 @@ export const self = async (scene: THREE.Scene, player: Player) => {
     elder?.leans(me, tall, bent !== null && !bears && squat.much < 0.5 && chosen().cane && !p.flung);
     bears?.carry(a[0] + (Math.floor(goes.x) % a[1]));
     if (booted) { whole.updateWorldMatrix(false, false); boots?.step(); }
-    if (!own && !bears && !p.flat && me.caped()) cloak.step(dt, p.goes);
+    if (!own && !p.flat && me.caped()) cloak.step(dt, p.goes, bears?.figure);
     if (!own) return;
     /** He stands on the ground, and his eyes are over where the camera is. */
     whole.updateWorldMatrix(false, false);
