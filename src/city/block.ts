@@ -32,6 +32,7 @@ import { blobOf } from "../pixels";
 import { forgetRoofs, roofs } from "../design/roofs";
 import type { Buildings } from "../shell/buildings";
 import { ownerAt } from "../shell/owner";
+import { boardsOf } from "../shops/doors";
 import { street as lanes } from "../street";
 import { airy, columns, hollow, pierced } from "../through";
 import { stairAt } from "../stairs";
@@ -60,7 +61,7 @@ export interface Block {
   unlaid?: Float32Array; ground: Float32Array; levels: Float32Array | null; solid: Uint8Array; tops: Uint8Array; edges: Float32Array; posts: (Post & { dream: boolean; live?: () => boolean })[]; tracks?: Float32Array; wet?: Wet;
   things: Float32Array; feet: Float32Array;
   air: { value: THREE.Texture }; haveAir: { value: number }; fine: number; whole: Float32Array; look: string; roof?: Roof | null; fronts: NonNullable<Fronted["fronts"]>;
-  /** The houses that src/houses draws in Today. */ lots: Lot[]; /** For each house: does it make room for older ones in the 1890s? */ modern: readonly boolean[]; signs: Sign[]; /** Names over doors that are no shops. */ titles: Sign[]; sign: THREE.Mesh | null; low: THREE.Mesh | null; cap: THREE.Mesh | null; maps: THREE.Texture[]; /** Files, which the browser keeps outside the page. */ pictures: { mask: Blob; drive: Blob; pave: Blob | null }; gone?: boolean; dug?: THREE.BufferAttribute | null; /** It was shown before its air photo came, so that one fades in. */ plain?: boolean; /** The same block in the 1890s, while he is there. */ older: Older | null;
+  /** The houses that src/houses draws in Today. */ lots: Lot[]; /** For each house: does it make room for older ones in the 1890s? */ modern: readonly boolean[]; signs: Sign[]; /** Shops in a house whose model has no room for their boards: nothing of them is drawn. */ silent: Sign[]; /** Names over doors that are no shops. */ titles: Sign[]; sign: THREE.Mesh | null; low: THREE.Mesh | null; cap: THREE.Mesh | null; maps: THREE.Texture[]; /** Files, which the browser keeps outside the page. */ pictures: { mask: Blob; drive: Blob; pave: Blob | null }; gone?: boolean; dug?: THREE.BufferAttribute | null; /** It was shown before its air photo came, so that one fades in. */ plain?: boolean; /** The same block in the 1890s, while he is there. */ older: Older | null;
 }
 /** A block as it was in the 1890s. Its posts are only those that are not there today. */
 export type Older = Block & { /** Is a tree of today not there? */ felled: (x: number, y: number) => boolean; /** The nearest spots of its fences and piles. */ fenced: (x: number, y: number, room: number) => Post[] };
@@ -121,7 +122,7 @@ export const raise = async (i: number, j: number, { scene, marks, kinds, books, 
   const tops = mine.map(() => 0);
   for (let k = 0; k < W.length; k += 8) tops[W[k + 7]] = Math.max(tops[W[k + 7]], W[k + 5]);
   const known = lotsOf(mine, W, kinds).map((plain) => { const lot: Lot = { ...plain, used: used(plain.own) }, station = stationOf(lot.own); return station ? { ...lot, row: rowOf(station) } : lot; }), nameless = (own: number): boolean => marks.bare.has(own) || stationOf(own) !== null, told = known.map((lot) => !skip(lot.own) && !pierced(lot.own) && read(lot)), late = known.map((lot, b) => told[b] || marks.today.has(lot.own)), modern = known.map(({ own }) => !books.hidden(own) && !stood(own));
-  const today = keep(W, 8, 7), given = corrected(d.signs), signed = gone.size || mine.some(nameless) ? given.filter(([ax, ay, bx, by]) => { const own = ownerAt([{ own: mine, edges: today }], (ax + bx) / 2, (ay + by) / 2); return own === null ? !gone.size : !nameless(own); }) : given, titles = known.flatMap((lot, b): Sign[] => { const station = told[b] ? stationOf(lot.own) : null, k = station ? W.findIndex((v, q) => q % 8 === 7 && v === b) : -1; return station && k >= 0 ? [titleOf(station, W[k - 1])] : []; });
+  const today = keep(W, 8, 7), given = corrected(d.signs), { signed, silent } = gone.size || mine.some(nameless) ? boardsOf(given, (x, y) => ownerAt([{ own: mine, edges: today }], x, y), { gone: gone.size > 0, nameless, bare: marks.bare }) : { signed: given, silent: [] }, titles = known.flatMap((lot, b): Sign[] => { const station = told[b] ? stationOf(lot.own) : null, k = station ? W.findIndex((v, q) => q % 8 === 7 && v === b) : -1; return station && k >= 0 ? [titleOf(station, W[k - 1])] : []; });
   const drawn = (b: number) => books.style(mine[b]) ?? airy(mine[b]), kindOf = (b: number) => { const set = drawn(b); if (set !== null) return set; const c = kinds[mine[b]] ?? 0, h = tops[b]; return c > 6 ? c : c === 1 && h < 16 ? 1 : c === 5 && h < 45 ? 5 : h > 27 ? (c !== 6 && Math.abs(mine[b]) % 5 < 2 ? 2 : 3) : h < 13 && c !== 6 ? 4 : 0; };
   const at: number[] = [], how: number[] = [], who: number[] = [], mid: number[] = [], foot: number[] = [], normal: number[] = [], index: number[] = [];
   const ground = Array.from({ length: W.length / 8 }, (_, k) => k * 8).filter((k) => !W[k + 4] && !skip(mine[W[k + 7]])), rooms = fitted(ground.map((k) => ({ line: W.subarray(k, k + 4), seed: Math.fround(seed(W[k + 7])) })), signed), fronts = new Map(ground.map((k, n) => [k, rooms[n]]));
@@ -194,7 +195,7 @@ export const raise = async (i: number, j: number, { scene, marks, kinds, books, 
     ...plot, n, own: mine, group, grove, low, land, dug: own, cap, held: [], posts, tracks, wet: wetIn(pond), things, unlaid, ground: G, levels: d.levels ? floats(d.levels) : null, solid: bytes(d.solid), tops: bytes(d.tops), feet: F,
     older: null,
     edges: today,
-    lots: known.filter((_, b) => told[b]), modern, signs: signed, titles, sign: null, maps: paveMap ? [maskMap, driveMap, paveMap] : [maskMap, driveMap], pictures, fine: 512, whole: W, look, fronts: { group: null, walls: wallsIn(W, F, mine, seed, skip) },
+    lots: known.filter((_, b) => told[b]), modern, signs: signed, silent, titles, sign: null, maps: paveMap ? [maskMap, driveMap, paveMap] : [maskMap, driveMap], pictures, fine: 512, whole: W, look, fronts: { group: null, walls: wallsIn(W, F, mine, seed, skip) },
   };
   edged(tile, today, keep);
   lanes(tile, tracks, { ground: G, n, x0, y0, under: beneath, later: unbuilt });

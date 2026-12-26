@@ -269,7 +269,7 @@ mall = late("mall", (inDoors() ? Promise.resolve() : opened().then(() => wait(25
 indoor = buildings({ outdoors: scene, renderer, camera, mall: () => mall.now, centred: () => centred.now, past, stand: walker.stand, blocks: stand, height: land.height, frees: (at, out) => stuff.now?.frees(at, out) ?? (() => {}) });
 const person = late("person", started().then(() => self(scene, walker)));
 views(walker);
-const sitting = resting(walker), shops = shopping({ mall: halls, room: () => indoor?.at() ?? null, pours: () => bars.pours(), eye: walker.eye, free: (x, y) => !land.solid(x, y) && dry(floor, x, y), brings: (w) => takes.his(w) });
+const sitting = resting(walker), shops = shopping({ mall: halls, room: () => indoor?.at() ?? null, silent: () => [...blocks.values()].flatMap((b) => b.silent), pours: () => bars.pours(), eye: walker.eye, free: (x, y) => !land.solid(x, y) && dry(floor, x, y), brings: (w) => takes.his(w) });
 const wall = (x: number, y: number): boolean => land.roof(x, y) > me.lift || !dry(floor, x, y);
 let gameWalks: number[][] = [];
 void walks().then((all) => { gameWalks = all; }, () => {});

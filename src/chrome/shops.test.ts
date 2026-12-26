@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { finder, type Row } from "./finder.ts";
-import { withShops } from "./shops.ts";
+import { STALLED } from "./rooms.ts";
+import { atStalls, withShops } from "./shops.ts";
 
 const room = (name: string, group: string, x: number, y: number) => ({ name, group, at: [x, y] });
 const plan = { outline: [[[0, 0], [200, 0], [200, 100], [0, 100]]], stories: [{ level: 0, rooms: [room("", "toilets", 20, 20), room("Old Unit", "empty", 30, 30)] }, { level: 1, rooms: [room("Apple Store", "tech", 150, 50), room("Tim Hortons", "food", 40, 60)] }] } as unknown as Parameters<typeof withShops>[1];
@@ -30,4 +31,11 @@ test("a landmark goes before a small place next to him that begins with the same
 test("an area keeps its place before small shops that begin with its name", () => {
   const near = finder([["Hull", "", "area", 3000, 0, 4], ["Hull Pizza", "", "food", 20, 0, 0]]);
   assert.equal(near.search("hull", { x: 0, y: 0 }).flat()[0].name, "Hull");
+});
+test("a shop of the market building is found at its stall, and its namesake elsewhere stays there", () => {
+  const [stall] = STALLED, [name, , , x, y, , , , room] = stall, list: Row[] = [[name, "", "food", x + 50, y, 0], [name, "", "food", x + 900, y, 0], [name, "", "area", x, y, 3], ["Another", "", "food", x, y, 0]], [here, ...others] = atStalls(list, STALLED);
+  assert.deepEqual([here[2], here[3], here[4], here[8]], ["food", x, y, room]);
+  assert.deepEqual(others, list.slice(1));
+  assert.equal(finder([here]).search(name, { x, y, style: "today" }).flat()[0].room, room?.id);
+  assert.deepEqual(finder([here]).search(name, { x, y, style: "old" }).flat(), []);
 });

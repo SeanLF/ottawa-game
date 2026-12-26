@@ -1,5 +1,6 @@
 import { type Blueprint, heightOf, placed, type Style } from "./blueprint.ts";
 import { HALLS } from "./halls.ts";
+import { customerAt } from "./stalls.ts";
 
 export interface Stand { /** Its hall, and the name that the plan of that hall has. */ hall: string; house: string; level: number; x: number; y: number; /** The height of the floor. */ z: number; /** Which way he looks, or nothing when he keeps his own way. */ look: number | null; tilt: number }
 /** A room of a hall with a name of its own: he comes to it from the map and from the search. */
@@ -13,6 +14,11 @@ export const ROOMS: readonly Named[] = HALLS.flatMap((h) => {
     const [x, y] = page(r.stand.at), [x0, y0, x1, y1] = r.box, high = h.levels.find((l) => l.level === r.level)?.clear !== undefined;
     return [{ id: `${h.id} ${r.id}`, name: r.name, also: high && h.lift ? [h.lift.sign.en, h.lift.sign.fr] : [], hall: h.id, house: h.name, level: r.level, x, y, z: h.street + heightOf(h, r.level), look: turn(r.stand.turn), tilt: r.stand.tilt, at: page([(x0 + x1) / 2, (y0 + y1) / 2]), cities: h.cities }];
   });
+});
+/** The stalls that stand for shops of the city data: the search leads him to their counter. */
+export const STALLS: readonly Named[] = HALLS.flatMap((h) => {
+  const { page, turn } = placed(h);
+  return h.stalls.filter((s) => s.also.length).map((s): Named => { const [x, y] = page(customerAt(s)); return { id: `${h.id} stall ${s.en}`, name: s.en, also: s.also, hall: h.id, house: h.name, level: s.level, x, y, z: h.street + heightOf(h, s.level), look: turn(s.turn + 180), tilt: 0, at: page(s.at), cities: h.cities }; });
 });
 /** Whether one walks from one floor of a house to the other. A floor high over the city is reached in another way. */
 export const together = (house: string, from: number | null, to: number): boolean => {
