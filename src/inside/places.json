@@ -38,6 +38,7 @@
     {"id":"wash_bars","file":"made:wash_bars","size":[0.84,0.85,0.07],"against":"wall","for":[]},
     {"id":"wash_change","file":"made:wash_change","size":[0.92,1.44,0.55],"against":"wall","for":[]},
     {"id":"wash_leaf","file":"made:wash_leaf","size":[1.2,2.2,0.1],"against":"wall","for":[]},
+    {"id":"reception","file":"made:reception","size":[2.48,1.48,0.86],"against":"middle","for":[]},
     { "id": "stage", "file": "/models/kit/placed-stage-near.glb", "size": [4.07, 2.75, 2.52], "against": "middle", "for": [] },
     { "id": "stall_orchard", "file": "/models/kit/placed-stall_orchard-near.glb", "size": [3.44, 2.88, 3.1], "against": "middle", "for": [] },
     { "id": "stall_flowers", "file": "/models/kit/placed-stall_flowers-near.glb", "size": [3.44, 2.88, 3.1], "against": "middle", "for": [] },

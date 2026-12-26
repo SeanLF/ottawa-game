@@ -5,7 +5,7 @@ import type { Fitted } from "./washrooms.ts";
 export type Point = [x: number, y: number];
 export type Segment = [ax: number, ay: number, bx: number, by: number];
 export interface Plate { outer: Point[]; holes: Point[][] }
-export interface Room { name: string; kind: string; group: string; area: number; at: Point; floor: Plate[]; solid: Segment[]; glass: Segment[]; front: Segment[]; door: Segment | null; shut: boolean; goods?: string[]; once?: string[]; /** What stands in it, when a rule of its own has decided that. */ puts?: readonly Put[]; /** The most people in line at its till. */ line?: number; /** The tiles, doorways and mirrors of a washroom. */ fitted?: Fitted }
+export interface Room { name: string; kind: string; group: string; area: number; at: Point; floor: Plate[]; solid: Segment[]; glass: Segment[]; front: Segment[]; door: Segment | null; shut: boolean; goods?: string[]; once?: string[]; /** What stands in it, when a rule of its own has decided that. */ puts?: readonly Put[]; /** The most people in line at its till. */ line?: number; /** The tiles, doorways and mirrors of a washroom. */ fitted?: Fitted; /** It was shut before: in the winter garden the others keep the uses they had, and it takes one that is left. */ late?: boolean }
 /** Words on a board: where it hangs, the side they are read from, and its lower and upper edge over the floor. */
 export interface Label { seg: Segment; out: Point; low: number; high: number; name: string; size: number }
 export interface Story { court?: Court; level: number; floor: number; ceiling: number; plates: Plate[]; over: Plate[]; holes: Plate[]; walls: Segment[]; rails: Segment[]; rooms: Room[]; ways: number[][]; labels?: Label[] }

@@ -5,7 +5,6 @@ import { banks, type Seat } from "../seats/places.ts";
 import { layers, world } from "../world";
 import { build, type Built } from "./build";
 import { december } from "./december";
-import { courted } from "./court";
 import sizes from "./doors.json";
 import { entrances } from "./entrances";
 import { glow } from "./glow";
@@ -13,7 +12,8 @@ import { eats, full } from "./hours";
 import { house } from "./house";
 import { type Ceiling, ceiling } from "./lamps";
 import { spotOf } from "./lanes";
-import { opened, type Plan, type Room } from "./plan";
+import { whole } from "./mall";
+import type { Plan, Room } from "./plan";
 import { portal } from "./portal";
 import { seatsOf } from "./guests.ts";
 import { type Public, visitors } from "./public";
@@ -27,7 +27,6 @@ import places from "./places.json";
 import { garden, type Goods, things } from "./things";
 import { tillAt } from "./till.ts";
 import { walkersNear } from "./walkers";
-import { washed } from "./washrooms";
 import { way } from "../ways.ts";
 
 const BITE = 3, FIRST = 22, SOON = 7, PATIENCE = 600, DENSE = 9;
@@ -38,7 +37,7 @@ interface Dress { plan: Plan; all: THREE.Group; map: THREE.DataArrayTexture | nu
 const nameOf = (r: Room | null): string => r?.name || (r?.fitted ? WASHROOMS : "");
 /** The Rideau Centre. `holds` says whether he is in it when he is indoors, and not in another house. */
 export const inside = async (outdoors: THREE.Scene, renderer: THREE.WebGLRenderer, camera: THREE.PerspectiveCamera, holds: () => boolean = () => true) => {
-  const plan = courted(opened(washed((await fetch(way("/indoor"), { cache: "no-cache" }).then((r) => r.json())) as Plan))), scene = new THREE.Scene(), view = portal(renderer), shine = glow(plan), prep = ready(renderer, scene, shine.dress);
+  const plan = whole((await fetch(way("/indoor"), { cache: "no-cache" }).then((r) => r.json())) as Plan), scene = new THREE.Scene(), view = portal(renderer), shine = glow(plan), prep = ready(renderer, scene, shine.dress);
   plan.doors.forEach((d, k) => uni.uDoors.value[k]?.set(...spotOf(d, 0, 1.5), d.street, d.half));
   const dress = (own: Plan): Dress => ({ plan: own, all: new THREE.Group(), map: null, made: { roll: () => {}, day: () => {} }, goods: null, standers: null, feast: null, shown: false }), sets: Record<City, Dress> = { today: dress(plan), dream: dress(dreamed(plan)) }, crowds: Crowd[] = [];
   let afterHours = false, begun = false, stirred = false, clock = 0;
