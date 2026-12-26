@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { z } from "zod";
 import models from "../placed/models.json" with { type: "json" };
+import { carvings } from "./ice/carvings.mjs";
 import rows from "./events.json" with { type: "json" };
 import kitchens from "./ribs/crews.json" with { type: "json" };
 import { cloths, FACE, type Plan } from "./ribs/face.ts";
@@ -49,7 +50,7 @@ test("pieces are known models, keep clear of works of art and stay away from the
     const event = rows.find((e) => e.id === id);
     assert.ok(event, `${id} is laid out but not in the table`);
     for (const [model, x, y] of pieces) {
-      assert.ok(model in models, model);
+      assert.ok(model in models || Object.hasOwn(carvings, model.replace("carved_", "")), model);
       if (!hangs(model)) for (const [a, b, r] of event.free) assert.ok(Math.hypot(a - x, b - y) >= r, `${id}: ${model} at ${x}, ${y} stands on a work of art`);
       for (const [a, b, r] of QUIET) assert.ok(Math.hypot(a - x, b - y) >= r, `${id}: ${model} at the War Memorial`);
     }

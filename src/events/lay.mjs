@@ -2,14 +2,15 @@ import { readFileSync, writeFileSync } from "node:fs";
 import models from "../placed/models.json" with { type: "json" };
 import { CELL, cityAt } from "./city.mjs";
 import events from "./events.json" with { type: "json" };
+import plinths from "./ice/plinths.json" with { type: "json" };
 
 /** Writes laid.json: where the pieces and people of the named events stand on the real street; the others stay as they are. node src/events/lay.mjs <folder of the models' kit> <address of the city's data> <event ...>. Pieces move along the street until they are clear of walls, fences, trees, furniture and works of art; one that finds no room is named and left out. */
 const [kit, address, ...asked] = process.argv.slice(2), HOME = new URL("./laid.json", import.meta.url), city = cityAt(kit, address);
 /** The clear ground round a piece in metres, and the light it gives: how wide, and how much. */
-const ROOM = { stall: 2.3, stand: 2.9, table_feast: 1.35, stage: 7.4, tulips: 2.9, ice_gate: 2.7, ice_leaf: 1.5, ice_bear: 1.9, ice_tower: 2.0, stall_blooms: 2.3, chair_cedar: 0.6, table_fire: 1.9, lit_gate: 0, lit_star: 1.6, lit_balls: 2.3, lit_tree: 2.2 };
+const ROOM = { stall: 2.3, stand: 2.9, table_feast: 1.35, stage: 7.4, tulips: 2.9, ...Object.fromEntries(Object.entries(plinths).map(([n, size]) => [`carved_${n}`, Math.hypot(...size) / 2 + 0.25])), carved_gate: 2.9, stall_blooms: 2.3, chair_cedar: 0.6, table_fire: 1.9, lit_gate: 0, lit_star: 1.6, lit_balls: 2.3, lit_tree: 2.2 };
 /** A rib stand is 12 m long, so its ground is many circles. */
 const RIBS = [-5.2, -3.9, -2.6, -1.3, 0, 1.3, 2.6, 3.9, 5.2].flatMap((a) => [-1.5, 0, 1.5].map((b) => [a, b]));
-const LIGHT = { ribs: [15, 0.7], ice_gate: [8, 0.4], ice_leaf: [7, 0.45], ice_bear: [8, 0.45], ice_tower: [9, 0.5], stall: [7, 0.55], stand: [8, 0.55], lit_gate: [11, 0.6], lit_star: [12, 0.8], lit_balls: [11, 0.7], lit_tree: [15, 0.75] };
+const LIGHT = { ribs: [15, 0.7],  stall: [7, 0.55], stand: [8, 0.55], lit_gate: [11, 0.6], lit_star: [12, 0.8], lit_balls: [11, 0.7], lit_tree: [15, 0.75] };
 const SORTS = ["stall", "stand", "ribs", "stage", "tulips"], sort = (model) => SORTS.find((s) => model.startsWith(s)) ?? model, HUNG = ["lights", "bunting", "bunting_red"], RAD = Math.PI / 180;
 const LENGTHS = Object.fromEntries(HUNG.map((n) => [n, Object.keys(models).filter((k) => new RegExp(`^${n}_\\d+$`).test(k)).map((k) => Number(k.split("_").at(-1))).sort((a, b) => a - b)]));
 const round = (v, n = 2) => Number(v.toFixed(n)), span = (from, to, by) => Array.from({ length: Math.max(0, Math.ceil((to - from) / by - 1e-9)) }, (_, k) => from + k * by);
@@ -19,7 +20,8 @@ const crowd = (model, own) => {
   const from = (a, b) => a + (b - a) * own(), pick = (list) => list[Math.floor(own() * list.length)], many = (a, b) => a + Math.floor(own() * (b - a));
   if (model.startsWith("stage")) return [[-2.05, 0.2, 0, "sit", 0.9, 0.12], [-0.95, -2.45, 0, "stand", 0.9, 0.16], [-0.9, 1.87, 90, "sit", 0.9, 0.08], [1.3, 0, 0, "talk", 0.9, 0.22], [0.95, -1.45, 0, "stand", 0.9, 0.2], [0.95, 1.55, 0, "stand", 0.9, 0.18]];
   if (model.startsWith("tulips")) return [1, -1].flatMap((s) => (own() < 0.45 ? [[s * from(1.7, 2.3), from(-2.6, 2.6), s > 0 ? 180 : 0, pick(["phone", "stand", "hear", "talk"])]] : []));
-  if (model === "ice_gate") return [[4.6, 0.7, 180, "phone"]];
+  if (model === "carved_gate") return [[4.6, 0.7, 180, "phone"]];
+  if (model === "carved_begun") return [[1.02, -0.32, 180, "carves"], [2.9, 0.7, 190, "hear"], [3.1, -0.9, 170, "phone"], [2.7, 1.6, 205, "stand"]];
   if (model === "chair_cedar") return own() < 0.8 ? [[0, 0, 0, "sit"]] : [];
   if (model.startsWith("ribs")) return [[1.05, -1.3, 0, "talk", 0.2, 0.03], [1.0, 0.5, 0, "stand", 0.2, 0.05], [0.95, 3.6, 0, "stand", 0.2, 0.05], ...(own() < 0.6 ? [[0.95, -3.7, 0, "stand", 0.2, 0.04]] : []),
     ...[-0.9, 0.9].flatMap((side) => Array.from({ length: many(3, 7) }, (_, k) => [3.4 + 0.8 * k, side + from(-0.18, 0.18), 180 + from(-14, 14), k === 0 ? "talk" : pick(["hear", "stand", "phone", "talk"])])),
@@ -82,6 +84,8 @@ const laid = async (event) => {
       near.push(...(ribs ? feet.map(([a, b]) => [s + a, t + b, 0.9]) : gate ? feet.map(([a, b]) => [s + a, t + b, 0.3]) : [[s, t, room]]));
       pieces.push([model, round(x), round(y), round(face, 4), 1]);
       if (kind in LIGHT) { const [size, power] = LIGHT[kind]; lights.push([round(x), round(y), round(face, 4), size, size, power]); }
+      const ice = plinths[model.replace("carved_", "")];
+      if (ice) lights.push([round(x), round(y), round(face, 4), ice[0] + 6, ice[1] + 6, 0.7, 1]);
       for (const [ahead, left, turn, does, ...more] of crowd(model, own)) { const px = x + Math.cos(face) * ahead - Math.sin(face) * left, py = y + Math.sin(face) * ahead + Math.cos(face) * left, [ps, pt] = back(px, py); if (more.length || does === "sit" || ahead < 0 || near.every(([a, b, q], k) => k >= mine || Math.hypot(ps - a, pt - b) > q + 0.25)) people.push([round(px), round(py), round(face + turn * RAD, 3), does, ...more]); }
     }
   }
