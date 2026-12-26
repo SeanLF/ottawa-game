@@ -22,6 +22,11 @@ import { type GunId, isGun } from "../games/zombies/guns.ts";
 import { made as guns, metal as steel } from "../games/zombies/made.ts";
 import { moving } from "../games/zombies/weapon";
 import { shapes, stuff } from "../melee/shapes";
+import { jet } from "../planes/jet";
+import { firstOf } from "../taking/garage.ts";
+import { rides } from "../taking/taking.ts";
+import { garage, packed, type Vehicle as Make } from "../wheels";
+import { lever } from "../crawler.ts";
 import { world } from "../world";
 
 /** Makes the wheel's pictures out of the city's own models: run src/wheel/shoot.py. */
@@ -60,6 +65,20 @@ const shown = async (making: (scene: THREE.Scene) => Promise<Drawer>, fast: numb
 };
 const ride = (id: Vehicle, ...how: Parameters<typeof shown> extends [unknown, unknown, ...infer R] ? R : never) => shown((scene) => drawers[rows[id].draw](scene, rows[id]), rows[id].cruise * 0.6, ...how);
 const flyer = (id: Fly, fast: number, ...how: Parameters<typeof shown> extends [unknown, unknown, ...infer R] ? R : never) => shown((scene) => flights[id](scene, flyers[id]), fast, ...how);
+/** Something from the street in its own colour, as a slot of the garage gives it to him: a cart with its horse, everything else with nobody in it. */
+const own = async (id: string, eye: [number, number, number], high: number, tall: number, along = 0): Promise<void> => {
+  const { model, paint } = firstOf(id) ?? { model: "", paint: "" }, row = rows[rides.takes[model]?.ride as Vehicle];
+  if (!row) { const { now } = jet; jet.now = { id: -1, kind: 3, coat: 0.3, x: 0, y: 0, z: 0, way: 0 }; await flyer("jet", 0, eye, high, tall, 7, along); jet.now = now; return; }
+  if (row.draw === "carriage") { await shown((scene) => drawers.carriage(scene, { ...row, model, paint }), row.cruise * 0.6, eye, high, tall, 7, along); return; }
+  const lists = await Promise.all(["index", "school-1", "police-1", "rescue-1", "machines-4", "small-4"].map(async (name) => (await (await fetch(`/models/rides/${name}.json`)).json()) as Make[])), one = lists.flat().find((v) => v.id === model);
+  if (!one) throw new Error(`no ${model}`);
+  const scene = stage(), { cars, shapeAt } = await garage(scene, new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), [one], 1, false);
+  cars.setGeometryIdAt(0, shapeAt[0]);
+  cars.setVisibleAt(0, true);
+  cars.setMatrixAt(0, new THREE.Matrix4().makeRotationY(Math.PI / 2));
+  cars.setColorAt(0, new THREE.Vector4(packed(new THREE.Color(paint)), 0, 0, row.draw === "none" ? lever(false, 0.4) : 0) as unknown as THREE.Color);
+  taken(scene, eye, high, tall, along);
+};
 /** Somebody of the city in the middle of something. */
 const body = async (who: string, act: string, lesson: string, row: number, face: number, ill: number, eye: [number, number, number], high: number, tall: number, along = 0) => {
   world.set({ month: 7, now: false });
@@ -152,5 +171,5 @@ const rack = async (names: string[]) => {
 };
 /** Whose clothes and machines the next pictures show. */
 const era = (style: ReturnType<typeof world.get>["style"]): void => { world.set({ style }); };
-Object.assign(window, { shoot: { era, ride, flyer, body, thing, blade, made, rack, him, you } });
+Object.assign(window, { shoot: { era, own, ride, flyer, body, thing, blade, made, rack, him, you } });
 document.body.dataset.ready = "";

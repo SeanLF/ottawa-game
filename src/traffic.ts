@@ -25,6 +25,7 @@ import { fault, follows, hurry, late, manners } from "./street/manners.ts";
 import { frets, queued as behind, tired } from "./street/temper.ts";
 import { calm as unshaken, type Can, drives as shaken, type Fleet as Scared, halts, type Nerve, next as feels } from "./street/nerve.ts";
 import { paceAt, type Pose, round } from "./street/round.ts";
+import { kerbs } from "./street/kerb.ts";
 import { HELD, housed, stood as standsOn } from "./street/parking";
 import { signals } from "./street/signals";
 import { type Rider, riders as crowd } from "./riders";
@@ -93,7 +94,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
   const crossings = boxes(ways, net.trim, net.lights, await spread(seek(ways, net.trim)));
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const street = await garage(scene, loader, list, MOST, false), warns = signals(scene), noise = horns(), flashes = beacons(scene), throws = plume(scene, 24);
-  let bumped = -99, jammed = -99, depot: Yard | null = null, asked = false, fresh = 160, stable: { yard: Yard; drives: Awaited<ReturnType<typeof teams>> } | null = null, harnessed = false;
+  let bumped = -99, jammed = -99, depot: Yard | null = null, asked = false, wished = false, fresh = 160, stable: { yard: Yard; drives: Awaited<ReturnType<typeof teams>> } | null = null, harnessed = false;
   const beam = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -12, uniforms: { uNight: uni.uNight }, vertexShader: "varying vec2 p; void main() { p = position.xz; gl_Position = projectionMatrix * viewMatrix * instanceMatrix * vec4(position, 1.0); }", fragmentShader: "uniform float uNight; varying vec2 p; void main() { float along = p.y + 0.5, side = abs(p.x) * 2.0; float a = smoothstep(0.0, 0.12, along) * pow(1.0 - along, 1.6) * smoothstep(1.0, 0.1, side / (0.45 + 0.55 * along)); gl_FragColor = vec4(vec3(1.0, 0.88, 0.70) * a * 0.42 * uNight, 1.0); }" }), MOST);
   beam.frustumCulled = false;
   beam.renderOrder = 12;
@@ -483,7 +484,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     if (dream !== me.dream) { dream = me.dream; eager = fresh = 160; }
     if (era !== past()) { era = past(); eager = 160; for (let k = rides.length - 1; k >= 0; k -= 1) if (rides[k].fleet === "bikes") gone(k); }
     const on = layers(), high = me.lift > 150, full = on.cars && !high, want = { carts: era && stable && full ? Math.round(Math.min(rules.carts.most, lanesHere() / rules.carts.room * (0.3 + rushed(much("cars", me.x, me.y))))) : 0, cars: full && !era ? Math.round(Math.min(rules.cars.most, lanesHere() / rules.cars.room * rushed(much("cars", me.x, me.y)))) : 0, bikes: on.bikes && me.lift < 90 ? Math.round(rules.bikes.most * much("bikes", me.x, me.y) * (me.dream ? 1.6 : era ? rules.bikes.old.share : 1)) : 0, buses: 0, ploughs: due(rules.ploughs, uni.uSeason.value.x, full && !era && !me.dream) }, have = { carts: 0, cars: 0, bikes: 0, buses: 0, ploughs: 0 };
-    if (want.ploughs && !asked) { asked = true; json<Vehicle[]>("/models/rides/machines-4.json").then((l) => garage(scene, loader, l, rules.ploughs.gangs * 6 + HELD, true)).then((y) => { depot = y; }).catch((e) => { console.warn("no ploughs", String(e)); }); }
+    if ((want.ploughs || wished) && !asked) { asked = true; json<Vehicle[]>("/models/rides/machines-4.json").then((l) => garage(scene, loader, l, rules.ploughs.gangs * 6 + HELD, true)).then((y) => { depot = y; }).catch((e) => { console.warn("no ploughs", String(e)); }); }
     if (era && !harnessed) { harnessed = true; Promise.all([json<Vehicle[]>("/models/rides/drawn-1.json").then((l) => garage(scene, loader, l, rules.carts.most + 4 + HELD, false)), teams(scene)]).then(([yard, drives]) => { stable = { yard, drives }; eager = 160; }).catch((e) => { harnessed = false; console.warn("no horses in the street", String(e)); }); }
     if (stable) stable.yard.cars.visible = stable.yard.shade.visible = era;
     discs.clear();
@@ -649,6 +650,10 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
   const lights = { at: (x: number, y: number) => (past() ? [] : signs.get(cellOf(Math.floor(x / GRID), Math.floor(y / GRID))) ?? []).filter((k) => Math.hypot(x - net.lights[k][0], y - net.lights[k][1]) < net.lights[k][2]), green: (k: number, dx: number, dy: number) => green(k, dx, dy, clock), red: (k: number, dx: number, dy: number) => lit() && !dark.has(k) && lamp(k, side(net.lights[k][3], dx, dy), clock) === "red" };
   /** What the street here allows, in metres a second: null away from every street. */
   const limit = (x: number, y: number): number | null => { let best = 12, pace: number | null = null; for (const k of near.get(`${Math.floor(x / GRID)},${Math.floor(y / GRID)}`) ?? []) { const w = ways[k]; if (w.rank < 0) continue; for (let q = 2; q < w.at.length; q += 2) { const ax = w.at[q - 2], ay = w.at[q - 1], dx = w.at[q] - ax, dy = w.at[q + 1] - ay, t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1))), d = Math.hypot(x - ax - dx * t, y - ay - dy * t); if (d < best) { best = d; pace = w.pace; } } } return pace; };
+  /** Where something of his can stand at the side of the road nearest to him. */
+  const kerb = (x: number, y: number, within: number, wide: number): ReturnType<typeof kerbs> => { const i = Math.floor(x / GRID), j = Math.floor(y / GRID); return kerbs(ways, new Set([-1, 0, 1].flatMap((a) => [-1, 0, 1].flatMap((b) => [...near.get(`${i + a},${j + b}`) ?? []]))), { x, y }, within, wide); };
+  /** Whether this make can stand in the street. The ploughs are fetched for whoever asks for one. */
+  const ready = (model: string): boolean => { const home = housed([street, depot, stable?.yard], model); if (!home && !past()) wished = true; return Boolean(home); };
   /** The nearest patrol car that has him in view. It turns its lights on. */
   const patrol = (at: { x: number; y: number }, reach: number): Ride | null => { const one = rides.filter((r) => r.model === manners.patrol.model && Math.hypot(r.x - at.x, r.y - at.y) < reach && views(r, at)).sort((a, b) => Math.hypot(a.x - at.x, a.y - at.y) - Math.hypot(b.x - at.x, b.y - at.y))[0] ?? null; if (one) one.wails = clock + 9; return one; };
   /** Everything on wheels near a place, as circles, with the horse before it: nobody walks through a wagon, whether it is parked, waits or rolls. Who rides a bicycle looks out for himself. */
@@ -673,6 +678,6 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
   const named = (box: object): string | null => { const r = rides.find((one) => one === box); return !r ? null : r.rider?.child ? "" : r.fleet === "bikes" && !r.model.startsWith("motorcycle") ? "bike" : r.fleet === "carts" ? "cart" : r.fleet === "buses" ? "bus" : "car"; };
   const who = (r: Ride): string => (r.rider ? riders.nameOf(r.rider) : "");
   const make = (model: string): Vehicle | undefined => { const home = housed([street, depot, stable?.yard], model); return home?.yard.list[home.kind]; };
-  return { step, rides, send, released, yields, unhitch, make, net, dims: (spots: readonly { x: number; y: number }[]): void => { dark = new Set(spots.flatMap(({ x, y }) => lights.at(x, y))); }, lights, limit, patrol, may, who, take, returns, clears, shove, nudge, named, parked, posts, park, unpark, drawn: street.cars };
+  return { step, rides, send, released, yields, unhitch, make, net, dims: (spots: readonly { x: number; y: number }[]): void => { dark = new Set(spots.flatMap(({ x, y }) => lights.at(x, y))); }, lights, limit, kerb, ready, patrol, may, who, take, returns, clears, shove, nudge, named, parked, posts, park, unpark, drawn: street.cars };
 };
 export type Traffic = Awaited<ReturnType<typeof traffic>>;
