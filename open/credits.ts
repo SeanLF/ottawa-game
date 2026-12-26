@@ -21,6 +21,7 @@ Houses drawn after photos
 ${lines(read)}
 
 Signs and symbols
+SF Symbols, Copyright (c) Apple Inc., https://developer.apple.com/sf-symbols/
 Framework7 Icons 5.0.5, Copyright (c) 2016 Vladimir Kharlampidi (MIT), https://framework7.io/icons/
 Fluent System Icons, Copyright (c) 2020 Microsoft Corporation (MIT), https://github.com/microsoft/fluentui-system-icons
 Tabler Icons, Copyright (c) 2020-2026 Paweł Kuna (MIT), https://tabler.io/icons

@@ -11,5 +11,5 @@ export const isDrawn = (name: string): boolean => drawing(name) !== null;
 const kept = new Map<string, string>();
 const framed = (key: string, body: string): string => { const had = kept.get(key), made = had ?? `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">${body}</svg>`)}`; if (had === undefined) kept.set(key, made); return made; };
 export const pictureOf = (name: string): string => framed(name, drawing(name) ?? "");
-/** A button of the controller, on the public page. */
+/** A button of the controller, where Apple has none. */
 export const buttonPicture = (name: string): string => framed(`button ${name}`, buttonOf(name) ?? drawing(name) ?? "");

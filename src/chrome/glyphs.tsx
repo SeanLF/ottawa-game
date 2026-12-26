@@ -7,14 +7,13 @@ import { keyName } from "../controls/resolve.ts";
 import type { Side } from "./guide.ts";
 import { Kbd } from "./ui/kbd";
 import { useView } from "./view";
-import { PUBLIC } from "../ways.ts";
 import { buttonPicture, pictureOf } from "./open.ts";
 
-/** Apple's symbols may not be passed on, so the public page draws free ones. */
-const symbols: Record<string, string> = PUBLIC ? {} : import.meta.glob<string>("./symbols/*.png", { query: "?inline", import: "default", eager: true });
-const buttons: Record<string, string> = PUBLIC ? {} : import.meta.glob<string>("./symbols/pad/*.png", { query: "?inline", import: "default", eager: true });
-const buttonOn = (name: string): string => (PUBLIC ? buttonPicture(name) : buttons[`./symbols/pad/${name}.png`] ?? symbolOf(name));
-const symbolOf = (name: string): string => (PUBLIC ? pictureOf(name) : symbols[`./symbols/${name}.png`] ?? pictureOf(name));
+/** Apple's symbols. They never go into the public code, and there the free drawings stand in for them. */
+const symbols: Record<string, string> = import.meta.glob<string>("./symbols/*.webp", { query: "?inline", import: "default", eager: true });
+const buttons: Record<string, string> = import.meta.glob<string>("./symbols/pad/*.webp", { query: "?inline", import: "default", eager: true });
+const buttonOn = (name: string): string => buttons[`./symbols/pad/${name}.webp`] ?? symbols[`./symbols/${name}.webp`] ?? buttonPicture(name);
+const symbolOf = (name: string): string => symbols[`./symbols/${name}.webp`] ?? pictureOf(name);
 interface Picture { label?: string; className?: string; ref?: (e: SVGSVGElement | null) => void }
 const Shape = ({ url, label, className, ref }: Picture & { url: string }) => (
   <svg viewBox="0 0 1 1" ref={ref} className={cn("sf size-5", className)} style={{ "--symbol": `url("${url}")` } as CSSProperties} {...(label ? { role: "img", "aria-label": label } : { "aria-hidden": true })}><rect width="1" height="1" /></svg>

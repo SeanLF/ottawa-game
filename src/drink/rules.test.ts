@@ -66,5 +66,5 @@ test("every city has its drink, every step its line, and no gap stays open", () 
   assert.equal(Object.keys(table.pours).length, 4);
   assert.equal(table.says.felt.length, table.most);
   assert.equal(filled(table.says.buy, { drink: "beer", price: "$9" }), "Buy a beer, $9");
-  for (const s of ["mug.fill", "drop.fill", "jacket.fill", "steeringwheel", "tram.fill"]) assert.ok(existsSync(new URL(`../chrome/symbols/${s}.png`, import.meta.url)), s);
+  for (const s of ["mug.fill", "drop.fill", "jacket.fill", "steeringwheel", "tram.fill"]) assert.ok(existsSync(new URL(`../chrome/symbols/${s}.webp`, import.meta.url)), s);
 });
