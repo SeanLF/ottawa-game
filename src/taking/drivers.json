@@ -45,7 +45,7 @@
   "hits": {"why": "What a driver says who gets out because he hit the vehicle, not because he took it.", "anyone": ["Look at my {ride}!", "Are you out of your mind?", "You're paying for that!", "My insurance will never believe this!"], "officer": ["That is a police vehicle. Stay where you are!"]},
   "drives": {
     "motorcycle": "rider", "bike-city": "rider", "bike-hybrid": "rider", "bike-road": "rider", "bike-safety": "rider", "bike-loop": "rider", "bike-carrier": "rider", "bike-electric": "rider", "bike-cargo": "rider",
-    "sedan": "anyone", "suv": "anyone", "hatch": "anyone", "van": "courier", "truck": "trucker", "taxi": "cabbie", "schoolbus": "busdriver", "citybus": "busdriver",
+    "sedan": "anyone", "suv": "anyone", "hatch": "anyone", "van": "courier", "truck": "trucker", "taxi": "cabbie", "schoolbus": "busdriver", "citybus": "busdriver", "bendy": "busdriver",
     "police-suv": "police", "guard-suv": "hill", "ambulance": "medic", "firetruck": "firefighter",
     "garbage-truck": "collection",
     "dump-truck": "tipper",

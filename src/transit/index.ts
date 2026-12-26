@@ -20,7 +20,8 @@ import type { Ends } from "./lining.ts";
 import { type Box, clash, type Lights, sight } from "./sight";
 import { at, type Moment, open, type Path, type Raw, running, type Spot, spot, type Trip, TUNNEL } from "./timetable";
 import { type Rails, trains } from "./trains";
-import { busCentre, busTake, cabSide, type BusOffer } from "./take";
+import { jointLimit } from "./joint";
+import { busCentre, cabSide, type BusOffer } from "./take";
 import { timetable } from "./day.ts";
 
 interface Kind { sections: string[]; pivots: number[][]; front: number; long: number; wide: number; seats: number }
@@ -161,8 +162,8 @@ export const transit = async (scene: THREE.Scene, land: Ground) => {
     }
   } });
   const offer = (b: Bus, x: number, y: number) => {
-    const box = b.boxes[0], c = coaches.get(busTake.coach.id);
-    if (!runs() || past() || fleet.get(b.trip) !== b || his.id === b || !box || !c || b.kind !== fleetKinds.bus) return null;
+    const box = b.boxes[0], c = coaches.get(b.kind.sections[0]);
+    if (!runs() || past() || fleet.get(b.trip) !== b || his.id === b || !box || !c || b.boxes.length !== b.kind.sections.length) return null;
     const side = cabSide({ ...box, v: b.now.v * b.pace.rate }, c.section.doors[0], { x, y }, b.seen);
     return side ? { box, c, side } : null;
   };
@@ -170,7 +171,7 @@ export const transit = async (scene: THREE.Scene, land: Ground) => {
     for (const b of fleet.values()) {
       const at = offer(b, x, y);
       if (!at) continue;
-      yield { ...at.side, key: b, take: () => {
+      yield { ...at.side, key: b, model: b.kind === fleetKinds.bendy ? "bendy" : "citybus", take: () => {
         const ready = offer(b, me.x, me.y);
         if (!ready) return null;
         const { box, c } = ready, centre = busCentre(box);
@@ -181,7 +182,8 @@ export const transit = async (scene: THREE.Scene, land: Ground) => {
           const k = rides.indexOf(part);
           if (k >= 0) rides.splice(k, 1);
         }
-        return { ...centre, door, own: Math.floor(b.seed * 4096), passengers: c.passengers(b) };
+        const tail = b.boxes[1], joint = tail ? jointLimit(Math.atan2(tail.dy, tail.dx) - centre.face) : undefined;
+        return { ...centre, door, own: Math.floor(b.seed * 4096), joint, passengers: b.kind.sections.flatMap((id) => coaches.get(id)?.passengers(b) ?? []) };
       } };
     }
   };
