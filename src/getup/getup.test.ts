@@ -46,14 +46,14 @@ test("his hips stay where they are until he lies as in the take, and he neither 
 });
 test("the old get up in their own way, slower when they have to do it like the others, and nobody else does it like them", () => {
   const back = lies(BACK, 0, 1), front = lies(FRONT, 0, 1);
-  assert.equal(getup(sort, takes, back, LAY, { old: true })?.take, "old-back");
-  assert.equal(getup(sort, takes, front, LAY, { old: true })?.take, "front");
-  assert.ok(getup(sort, takes, front, LAY, { old: true })!.lasts > getup(sort, takes, front, LAY)!.lasts);
+  assert.equal(getup(sort, takes, back, LAY, { manner: "old" })?.take, "old-back");
+  assert.equal(getup(sort, takes, front, LAY, { manner: "old" })?.take, "front");
+  assert.ok(getup(sort, takes, front, LAY, { manner: "old" })!.lasts > getup(sort, takes, front, LAY)!.lasts);
   assert.ok(getup(sort, takes, back, LAY, { rate: 0.8 })!.lasts > getup(sort, takes, back, LAY)!.lasts);
 });
 test("he does not stand up into a wall when another way is nearly as good", () => {
-  const on = laid(BACK, Math.PI / 2, 0, 0.12), first = chosen(on, 1, takes.starts, false)!, wall = Math.sign(first.root.z - on[HIPS].at.z), free = (_: number, z: number): boolean => Math.sign(z - on[HIPS].at.z) !== wall, other = chosen(on, 1, takes.starts, false, free)!;
+  const on = laid(BACK, Math.PI / 2, 0, 0.12), first = chosen(on, 1, takes.starts)!, wall = Math.sign(first.root.z - on[HIPS].at.z), free = (_: number, z: number): boolean => Math.sign(z - on[HIPS].at.z) !== wall, other = chosen(on, 1, takes.starts, undefined, free)!;
   assert.notEqual(other.start.take, first.start.take);
   assert.ok(free(other.root.x, other.root.z));
-  assert.ok(chosen(on, 1, takes.starts, false, () => false), "he gets up all the same when there is no room anywhere");
+  assert.ok(chosen(on, 1, takes.starts, undefined, () => false), "he gets up all the same when there is no room anywhere");
 });

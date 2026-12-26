@@ -23,7 +23,7 @@ export const fallen = <P extends Body>(world: Physics, lent: Lent<P>, rises: Ris
   const rootOf = (p: P): Root => ({ x: p.x, y: p.z, z: -p.y, turn: p.face + Math.PI / 2, size: p.size });
   /** From now on he stands, for the city, where his feet will be in the end; his bones are drawn from there, so nobody sees him move. */
   const starts = (p: P, d: Down, rate = 1): boolean => {
-    const sort = lent.sort(p), takes = sort && rises.takes(sort), how = takes && getup(sort, takes, d.cells, rootOf(p), { old: rises.old(p), rate, free: (x, z) => rises.free(x, -z) });
+    const sort = lent.sort(p), takes = sort && rises.takes(sort), how = takes && getup(sort, takes, d.cells, rootOf(p), { manner: rises.old(p) ? "old" : undefined, rate, free: (x, z) => rises.free(x, -z) });
     if (!how) return false;
     const { x, z, turn } = how.root;
     Object.assign(p, { x, y: -z, z: rises.level(x, -z, p.z), face: turn - Math.PI / 2 });

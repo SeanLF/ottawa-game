@@ -2,9 +2,9 @@ import { BufferGeometry, type Mesh, Vector3 } from "three";
 
 /** Where his eyes are in his resting body, measured in Male_Adult_08. */
 export const EYE = new Vector3(0, 1.686, 0.094);
-/** What is seen of him: all, all but his head, neither head nor arms, for what he holds brings arms of its own, or only his right arm. */
-export type Seen = "whole" | "headless" | "armless" | "arm";
-const GONE = { headless: /^(neck|head|lid)/, armless: /^(neck|head|lid|upperarm|lowerarm|hand)/, arm: /^(?!(upperarm|lowerarm|hand)_r)/ };
+/** What is seen of him: all, all but his head, neither head nor arms, for what he holds brings arms of its own, only his right arm, or, while he lies there and would look into his own collar, his arms and legs. */
+export type Seen = "whole" | "headless" | "armless" | "arm" | "limbs";
+const GONE = { headless: /^(neck|head|lid)/, armless: /^(neck|head|lid|upperarm|lowerarm|hand)/, arm: /^(?!(upperarm|lowerarm|hand)_r)/, limbs: /^(neck|head|lid|spine|clavicle)/ };
 /** The corners of all triangles that do not hang on these bones. */
 export const without = (shape: BufferGeometry, bones: ReadonlySet<number>): number[] => {
   const joints = shape.getAttribute("joints"), shares = shape.getAttribute("shares"), index = shape.index, keep: number[] = [];

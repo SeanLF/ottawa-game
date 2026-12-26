@@ -1,7 +1,7 @@
 import { me, uni } from "../core";
 import type { Folk, Person } from "../folk";
 import { heft } from "../weight.ts";
-import { learns, takesOf } from "../getup/takes.ts";
+import { his as takesOfHis, learns, takesOf } from "../getup/takes.ts";
 import { fallen, type Fallen, scene, type Thrown } from "./fallen.ts";
 import { himself } from "./himself.ts";
 import type { Kick, Skid } from "./skids.ts";
@@ -24,7 +24,7 @@ export const isShaped = (r: Pick<Wheeled, "fleet" | "team" | "model">): boolean 
 export const tumbling = (() => {
   let world: Physics | null = null, people: Fallen<Person> | null = null, folk: Folk | null = null;
   const speedOf = (p: Person): Thrown["speed"] => { const g = folk?.parts.get(p)?.gait; return scene(g?.vx ?? 0, g?.vy ?? 0); };
-  const his = himself(() => world), sliding = new Set<object>();
+  const his = himself(() => world, takesOfHis), sliding = new Set<object>();
   let ground: Pick<City, "height" | "free"> | null = null;
   return {
     begins: ({ height, walls, posts, wheeled, free, his: own }: City): void => {

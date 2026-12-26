@@ -1,9 +1,9 @@
 // Puts the recordings of recorded.json on the bodies of the grown people.
-// node src/getup/bake.mjs <folder with the bvh files> <folk folder> <out folder>
+// node src/getup/bake.mjs <folder with cmu/*.bvh and m2m/*.glb> <folk folder> <out folder>
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { AnimationMixer, Quaternion, Vector3 } from "three";
 import { BVHLoader } from "three/examples/jsm/loaders/BVHLoader.js";
-import { facing, yaw } from "../games/zombies/recorded.mjs";
+import { facing, library, yaw } from "../games/zombies/recorded.mjs";
 import { onto } from "../games/zombies/onto.mjs";
 import { bodyOf, half, keptOf } from "../people/body.mjs";
 import { cell, rig } from "../people/pose.ts";
@@ -11,7 +11,7 @@ import { ease, STILL, stances } from "../people/stance.ts";
 import { lowest } from "./ground.ts";
 import table from "./recorded.json" with { type: "json" };
 
-const NAME = "getup-1", METRES = 0.056444, ENDS = 0.7, HAND = 0.06, UP = new Vector3(0, 1, 0), SIDES = [["l", "Left"], ["r", "Right"]];
+const NAMES = { takes: "getup-1", quick: "me-getup-1" }, METRES = 0.056444, ENDS = 0.7, HAND = 0.06, UP = new Vector3(0, 1, 0), SIDES = [["l", "Left"], ["r", "Right"]];
 const BONES = { pelvis: "Hips", low: "LowerBack", mid: "Spine", chest: "Spine1", neck: "Neck", head: "Head", ...Object.fromEntries(SIDES.flatMap(([s, side]) => [["clavicle", "Shoulder"], ["upperarm", "Arm"], ["lowerarm", "ForeArm"], ["hand", "Hand"], ["thigh", "UpLeg"], ["calf", "Leg"], ["foot", "Foot"], ["ball", "ToeBase"]].map(([n, theirs]) => [`${n}_${s}`, side + theirs]))) };
 /** One recording: every bone as it is turned from the body that stands with its arms out, which is the first picture of each file. */
 const recording = (file) => {
@@ -45,26 +45,32 @@ const settles = (body) => {
 const raised = (pose, by) => ({ ...pose, at: pose.at.map((p) => p.clone().addScaledVector(UP, by)) });
 /** The highest of the neighbours, then their middle: he is lifted out of the ground and never jumps. */
 const evened = (list, wide) => { const near = (k) => list.slice(Math.max(0, k - wide), k + wide + 1), most = list.map((_, k) => Math.max(...near(k))); return most.map((_, k) => { const n = most.slice(Math.max(0, k - wide), k + wide + 1); return n.reduce((a, b) => a + b) / n.length; }); };
-const [, , raw, folk, out] = process.argv, sorts = {}, acts = {};
-if (existsSync(`${out}/${NAME}.json`)) throw new Error(`${NAME} is there already and the page may read it: choose a new name here and in takes.ts`);
-const takes = Object.entries(table.takes).map(([name, row]) => {
-  const { at, like } = recording(`${raw}/${row.take}.bvh`), last = at(row.to), middle = last.foot_l.p.clone().add(last.foot_r.p).multiplyScalar(0.5).setY(0), turn = yaw(-facing(last)), n = Math.round((row.to - row.from) * table.fps) + 1;
-  return { name, row, like: like(last), pictures: Array.from({ length: n }, (_, k) => seen(at(row.from + k / table.fps), middle, turn)) };
-});
-for (const { id } of JSON.parse(readFileSync(`${folk}/index.json`, "utf8"))) {
-  const sort = id.replace(/_\d+$/, "");
-  if (sorts[sort] || !sort.endsWith("_Adult")) continue;
-  const body = bodyOf(id), kept = keptOf(body.names).map((n) => body.names.indexOf(n)), put = onto(body), eases = settles(body), rows = [], cells = (pose) => kept.flatMap((q) => cell(body, pose, q));
-  for (const { name, row, like, pictures } of takes) {
-    const poses = pictures.map((p) => put(p, like).pose), sunk = poses.map((p) => -lowest(sort, cells(p))), ground = evened(sunk, 2), first = rows.length, steps = Math.round(ENDS * table.fps);
-    poses.forEach((p, k) => { rows.push(cells(raised(p, ground[k]))); });
-    const end = raised(poses[poses.length - 1], ground[poses.length - 1]);
-    for (let k = 1; k <= steps; k += 1) rows.push(cells(eases(end, k / steps)));
-    acts[name] = { first, count: rows.length - first, lies: Math.round((row.lies - row.from) * table.fps), ...(row.old && { old: true }) };
-    if (sort === "Male_Adult") console.log(name, rows.length - first, "pictures, sunk", Math.min(...sunk).toFixed(3), "to", Math.max(...sunk).toFixed(3));
+const [, , raw, folk, out] = process.argv, m2m = library(raw);
+/** Its pictures come at 30 a second, turned already as `recording` does it. */
+const drawn = async (take) => { const { at, hangs, tall, sole } = await m2m(take); return { at: (t) => at(t * 30), like: () => ({ hangs, tall, sole }) }; };
+const bake = async (rows, name, only) => {
+  if (existsSync(`${out}/${name}.json`)) { console.log(`${name} is there already and the page may read it: a changed one needs a new name here and in takes.ts`); return; }
+  const sorts = {}, acts = {}, takes = await Promise.all(Object.entries(rows).map(async ([take, row]) => {
+    const file = `${raw}/cmu/${row.take}.bvh`, { at, like } = existsSync(file) ? recording(file) : await drawn(row.take), last = at(row.to), middle = last.foot_l.p.clone().add(last.foot_r.p).multiplyScalar(0.5).setY(0), turn = yaw(-facing(last)), n = Math.round((row.to - row.from) * table.fps) + 1;
+    return { take, row, like: like(last), pictures: Array.from({ length: n }, (_, k) => seen(at(row.from + k / table.fps), middle, turn)) };
+  }));
+  for (const { id } of JSON.parse(readFileSync(`${folk}/index.json`, "utf8"))) {
+    const sort = id.replace(/_\d+$/, "");
+    if (sorts[sort] || !only.includes(sort)) continue;
+    const body = bodyOf(id), kept = keptOf(body.names).map((n) => body.names.indexOf(n)), put = onto(body), eases = settles(body), all = [], cells = (pose) => kept.flatMap((q) => cell(body, pose, q));
+    for (const { take, row, like, pictures } of takes) {
+      const poses = pictures.map((p) => put(p, like).pose), sunk = poses.map((p) => -lowest(sort, cells(p))), ground = evened(sunk, 2), first = all.length, steps = Math.round(ENDS * table.fps);
+      poses.forEach((p, k) => { all.push(cells(raised(p, ground[k]))); });
+      const end = raised(poses[poses.length - 1], ground[poses.length - 1]);
+      for (let k = 1; k <= steps; k += 1) all.push(cells(eases(end, k / steps)));
+      acts[take] = { first, count: all.length - first, lies: Math.round((row.lies - row.from) * table.fps), ...(row.old && { old: true }), ...(rows === table.quick && { quick: true }) };
+      if (sort === "Male_Adult") console.log(take, all.length - first, "pictures, sunk", Math.min(...sunk).toFixed(3), "to", Math.max(...sunk).toFixed(3));
+    }
+    sorts[sort] = all.length;
+    writeFileSync(`${out}/${name}-${sort}.pose`, new Uint16Array(all.flat().map(half)));
   }
-  sorts[sort] = rows.length;
-  writeFileSync(`${out}/${NAME}-${sort}.pose`, new Uint16Array(rows.flat().map(half)));
-}
-writeFileSync(`${out}/${NAME}.json`, JSON.stringify({ fps: table.fps, takes: acts }));
-console.log(sorts);
+  writeFileSync(`${out}/${name}.json`, JSON.stringify({ fps: table.fps, takes: acts }));
+  console.log(name, sorts);
+};
+await bake(table.takes, NAMES.takes, ["Male_Adult", "Female_Adult"]);
+await bake(table.quick, NAMES.quick, ["Male_Adult"]);

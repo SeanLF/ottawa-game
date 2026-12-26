@@ -28,7 +28,6 @@ import { hold } from "./hold";
 import { leant } from "./lean.ts";
 import { tumbling } from "../physics/city.ts";
 import type { Thrown } from "../physics/fallen.ts";
-import { BONES } from "../physics/wire.ts";
 import { jet } from "../planes/jet";
 import { type Jumper, jumper, type Jumps } from "./jumper.ts";
 import { type Mount, nameOf, taken } from "./taken.ts";
@@ -38,7 +37,7 @@ import { type Curves, type Feet, FIRM, LOOSE, planted } from "./turns.ts";
 import { offered } from "../seats/places.ts";
 import { feet as soles } from "../sound/steps.ts";
 
-const EMOTES = "me-emotes-1", CROUCH = "me-crouch-3", AGED = "me-elder-1", WARMS = 3, DEEP = 400, SOON = 4, NEAR = 1.0, OWN = 0.15, NOD = 16, FLAT = 1.5, THICK = 0.16, /** Further than this in one picture he was put somewhere. */ PUT = 3, /** From this part of the way down he lies, and holds a gun as he does on a ride. */ PRONE = 0.3, /** How far that body is tipped over forward for his arm: with the gun at his side, and with it pointing ahead. */ TIPPED = [Math.PI / 2, 0.6] as const;
+const EMOTES = "me-emotes-1", CROUCH = "me-crouch-3", AGED = "me-elder-1", WARMS = 3, DEEP = 400, SOON = 4, NEAR = 1.0, OWN = 0.15, /** Flatter than this he lies, or is on his hands and knees. */ DOWN = 0.2, NOD = 16, FLAT = 1.5, THICK = 0.16, /** Further than this in one picture he was put somewhere. */ PUT = 3, /** From this part of the way down he lies, and holds a gun as he does on a ride. */ PRONE = 0.3, /** How far that body is tipped over forward for his arm: with the gun at his side, and with it pointing ahead. */ TIPPED = [Math.PI / 2, 0.6] as const;
 const get = async (file: string): Promise<Response> => { const r = await fetch(`/models/folk/${file}`); if (!r.ok) throw new Error(`${file} ${r.status}`); return r; };
 const half = (file: string): Promise<Uint16Array> => get(file).then((r) => r.arrayBuffer()).then((b) => new Uint16Array(b));
 const jumps = async (): Promise<{ made: Jumper; bones: string[] }> => { const [about, own, walks] = await Promise.all([get("me-jumps-1.json").then((r) => r.json() as Promise<Jumps>), half("me-jumps-1.bones"), half(`${MOVES}.bones`)]); return { made: jumper(about, own, walks), bones: about.bones }; };
@@ -65,7 +64,6 @@ export const self = async (scene: THREE.Scene, player: Player) => {
       for (let row = 0; row < 3; row += 1) for (let c = 0; c < 4; c += 1) cells[o + row * 4 + c] = e[c * 4 + row];
     }
   };
-  const risen = new Float32Array(BONES * 12);
   let nod = 0, faces = 0, went = { x: 0, y: 0 }, soon = SOON, leaps: Jumper | null = null, mixes: Mixer | null = null, bends: Croucher | null = null, elder: Aged | null = null, ages = false, little: SmallBody | null = null, toddler: TinyBody | null = null, grows = false, totters = false, posed = false, high = false, flung: Thrown | null = null, /** The ice skates with covers on the blades, from the first time he leaves the ice in them. */ boots: Shoes | null = null, asked = false;
   jumps().then(({ made, bones }) => { leaps = made; cuts = headless(bones); head = bones.indexOf("head"); }).catch((e) => { console.warn("he cannot jump", String(e)); });
   manners(me.feel).then((m) => { mixes = m; }).catch((e) => { console.warn("he cannot wave", String(e)); });
@@ -108,10 +106,10 @@ export const self = async (scene: THREE.Scene, player: Player) => {
     }
     const held = p.ride ? null : hold.now, shown = seen && !drawn, afoot = !p.ride && !p.fly && !p.sits && !p.flat, squat = crouched(), lower = squat.much > 0 && afoot && bends && leaps ? bends : null, prone = lower !== null && squat.lies > PRONE, /** What he has in his hands on his belly. */ grips = prone && held && !held.swings ? held : null;
     /** On foot he sees himself when he looks down: the same body without its head, and without its arms when what he holds has some of its own. */
-    const own = !seen && outside && p.known && p.far < OWN && !hold.down && !p.ride && !p.fly && !p.sits && !p.flat && cuts ? p.eyes : null, /** Whoever is drawn in his place because he holds something; for his own eyes it is always himself. */ bears = own || prone ? null : held, whole = bears?.figure.whole ?? all;
+    const own = !seen && outside && p.known && p.far < OWN && !hold.down && !p.ride && !p.fly && !p.sits && (!p.flat || (p.flung && tumbling.his.now()?.falls === false)) && cuts ? p.eyes : null, /** Whoever is drawn in his place because he holds something; for his own eyes it is always himself. */ bears = own || prone ? null : held, whole = bears?.figure.whole ?? all;
     all.visible = (shown && (!held || prone)) || own !== null;
     shade.visible = !own;
-    cuts?.(skin, own ? (held && !(prone && !grips) ? "armless" : "headless") : "whole");
+    cuts?.(skin, own ? (p.flat > DOWN ? "limbs" : held && !(prone && !grips) ? "armless" : "headless") : "whole");
     if (hold.now) { hold.now.figure.whole.visible = shown && held !== null && !prone; if ((!shown || !held || prone) && !p.ride) hold.now.carry(0); }
     const crawls = own || grips ? body.look : p.face, feet = prone ? { to: crawls, back: p.speed > 0.1 && Math.cos(Math.atan2(p.goes.y, p.goes.x) - crawls) < -0.2 } : bears?.feet?.({ look: body.look, way: p.face, speed: p.speed }) ?? (own ? footing({ look: body.look, way: Math.atan2(p.goes.y, p.goes.x), speed: p.speed }, true, behind) : { to: bears?.aims() ? body.look : p.face, back: false });
     behind = feet.back;
@@ -180,12 +178,10 @@ export const self = async (scene: THREE.Scene, player: Player) => {
     }
     const fallen = p.flung && leaps ? tumbling.his.now() : null;
     if (fallen && leaps) {
-      const { x, y } = p.gets ? fallen.hips : fallen;
-      whole.position.set(x, fallen.z, -y);
+      whole.position.set(fallen.x, fallen.z, -fallen.y);
       whole.quaternion.setFromAxisAngle(up, fallen.face + Math.PI / 2);
-      const stands = leaps.stands(walk);
-      if (p.gets) { faces = fallen.face; tumbling.his.rises(p.gets, stands.cells, risen); }
-      (bears?.figure ?? me).play(a, goes.x, b, goes.y, goes.k, { ...stands, cells: p.gets ? risen : fallen.cells });
+      if (p.gets) faces = fallen.face;
+      (bears?.figure ?? me).play(a, goes.x, b, goes.y, goes.k, { ...leaps.stands(walk), cells: fallen.cells });
     } else if (p.flat) {
       /** His head goes where he flies, so he turns over about the line across that way. */
       whole.quaternion.premultiply(over.setFromAxisAngle(across.set(Math.sin(p.way), 0, Math.cos(p.way)), -p.flat * FLAT));
