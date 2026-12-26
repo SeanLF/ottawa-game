@@ -7,7 +7,7 @@ const METAL = [0.43, 0.45, 0.46], PALE = [0.47, 0.44, 0.385], EDGE = [0.60, 0.61
   { u: [-118, 57.7], section: [[66, 14.6], [60, 16.6], [52, 18.3], [44, 19.6], [36, 20.5], [26, 21.1], [14, 21.4], [4.5, 21.4]], base: [0, 0], over: [0, 1.4] },
   { u: [34, 57.7], section: [[4.5, 21.3], [-8, 20.7], [-22, 19.4], [-38.5, 17.8]], base: [0, 4.6], over: [0, 1.2] },
   { u: [-176, 34], section: [[7, 17.2], [-6, 16.9], [-20.5, 15.9]], base: [0, 0], over: [0, 1.6], open: [-118, 34] },
-  { u: [-66, 34], section: [[-20.5, 15.9], [-34.4, 14.7]], base: [0, 4.6], over: [0, 1.6] },
+  { u: [-66, 34], section: [[-20.5, 15.9], [-34.4, 14.7]], base: [0, 0], over: [0, 1.6] },
   { u: [-176, -66], section: [[-20.5, 11.3], [-29.6, 10.8]], base: [0, 4.6], over: [0, 1.2] },
   { u: [57.7, 97.5], section: [[6.4, 17.3], [-8, 16.8], [-20, 16.0], [-34.6, 15.1]], base: [4.6, 4.6], over: [0.8, 1.4] },
   { u: [97.5, 144], section: [[3, 16.8], [-10, 16.6], [-22, 16.1]], base: [4.6, 0], over: [0.8, 0.8] },
@@ -20,9 +20,14 @@ export const terminal = (s, fine) => {
   const side = (u0, u1, v, low, high, base, out) => {
     const long = u1 - u0, up = at(0, out, 0).map((q, k) => q - at(0, 0, 0)[k]), foot = Math.max(low, base);
     if (base > low) quad([at(u0, v, low), at(u1, v, low), at(u1, v, base), at(u0, v, base)], up, [[0, 0, long, base - low], [long, 0, long, base - low], [long, base - low, long, base - low], [0, base - low, long, base - low]], "plaster", PALE);
-    quad([at(u0, v, foot), at(u1, v, foot), at(u1, v, high), at(u0, v, high)], up, [[0, 0, long, high - foot], [long, 0, long, high - foot], [long, high - foot, long, high - foot], [0, high - foot, long, high - foot]], "curtain:7");
+    const open = place.doors.filter((d) => d.side === v && d.at > u0 && d.at < u1).sort((a, b) => a.at - b.at), walls = [u0, ...open.flatMap((d) => [d.at - d.half, d.at + d.half]), u1], pane = (a, b, z0, z1) => quad([at(a, v, z0), at(b, v, z0), at(b, v, z1), at(a, v, z1)], up, [[a - u0, z0 - foot, long, high - foot], [b - u0, z0 - foot, long, high - foot], [b - u0, z1 - foot, long, high - foot], [a - u0, z1 - foot, long, high - foot]], "curtain:7");
+    for (let k = 0; k < walls.length; k += 2) { pane(walls[k], walls[k + 1], foot, high); if (fine) s.bar(at(walls[k], v + out * 0.05, foot), at(walls[k + 1], v + out * 0.05, foot), 0.3, "steel", [0, 0, 1], 0.4, EDGE); }
+    for (const d of open) {
+      pane(d.at - d.half, d.at + d.half, d.high, high);
+      for (const e of [-1, 1]) s.bar(at(d.at + e * (d.half + 0.09), v + out * 0.16, -0.3), at(d.at + e * (d.half + 0.09), v + out * 0.16, d.high + 0.18), 0.36, "steel", [ax, ay, 0], 0.18, EDGE);
+      s.bar(at(d.at - d.half, v + out * 0.16, d.high + 0.09), at(d.at + d.half, v + out * 0.16, d.high + 0.09), 0.36, "steel", [0, 0, 1], 0.18, EDGE);
+    }
     if (!fine) return;
-    s.bar(at(u0, v + out * 0.05, foot), at(u1, v + out * 0.05, foot), 0.3, "steel", [0, 0, 1], 0.4, EDGE);
     for (let k = 1, m = Math.floor(long / 7.9); k < m; k += 1) s.bar(at(u0 + (long * k) / m, v + out * 0.22, foot), at(u0 + (long * k) / m, v + out * 0.22, high - 0.15), 0.18, "steel", [ax, ay, 0], 0.44, EDGE);
   };
   for (const { u: [u0, u1], section, base, over, open } of BODIES) {
@@ -55,3 +60,9 @@ export const terminal = (s, fine) => {
     for (const t of [long * 0.12, long * 0.72]) { s.bar(p(t, -0.5), p(t, top - 2.8 - (0.9 * t) / long), 0.5, "steel", d, 0.5, METAL); s.bar(p(t, top - 3.1 - (0.9 * t) / long).map((v, k) => v - (k < 2 ? [-d[1], d[0]][k] * 1.9 : 0)), p(t, top - 3.1 - (0.9 * t) / long).map((v, k) => v + (k < 2 ? [-d[1], d[0]][k] * 1.9 : 0)), 0.4, "steel", [0, 0, 1], 0.5, METAL); }
   }
 };
+/** What holds a walker off at the back, where the house on the map ends three metres before its real wall: that strip, open at its doors. */
+export const TERMINAL_WALLS = (() => {
+  const v = -34.4, [u0, u1] = [-66, 34], back = place.doors.filter((d) => d.side === v).sort((a, b) => a.at - b.at), ends = [u0, ...back.flatMap((d) => [d.at - d.half, d.at + d.half]), u1], strips = [];
+  for (let k = 0; k < ends.length; k += 2) strips.push([[ends[k], v], [ends[k + 1], v], [ends[k + 1], -30], [ends[k], -30]].map(([u, w]) => at(u, w, 0).slice(0, 2).map((q) => +q.toFixed(2))));
+  return strips;
+})();

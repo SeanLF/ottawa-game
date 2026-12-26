@@ -10,7 +10,7 @@ import table from "./looks.json" with { type: "json" };
 import { marquee } from "./marquee.mjs";
 import { battlements, bays, doors, dormers, eaves, framed, letters, lined, mast, panel, porch, recess, slope, traced, vault } from "./extras.mjs";
 import { buttresses, coping, dressed, finish, greatWindow, stands } from "./old.mjs";
-import { terminal } from "./terminal.mjs";
+import { terminal, TERMINAL_WALLS } from "./terminal.mjs";
 import { mill, sulphite, SULPHITE_SMOKE, SULPHITE_WALLS, VAPOUR } from "./mill.mjs";
 import { THROUGH, wing } from "./wing.mjs";
 import { word } from "./word.mjs";
@@ -195,7 +195,7 @@ const THINGS = [
   { name: "Maman", by: "Louise Bourgeois", file: "maman", x: -34.93, y: 965.15, z: 65.1, r: 5, clear: 6, draw: (s, x, y, fine) => { for (const part of maman(fine)) s.mesh(part, x, y); } },
   { name: "Maple leaf cauldron", file: "cauldron", x: 411.6, y: 80.5, z: 68.55, r: 2.5, clear: 3, walls: [round(411.6, 80.5, 2.1)], fire: [3.45, 2.1], draw: cauldron },
   { name: "City Hall car park", file: "garage", x: 402, y: 64, z: BASE, r: 16, clear: 0, draw: (s, x, y, fine) => garage(s, fine) },
-  { name: "Ottawa airport terminal", file: "airport", x: 2198, y: -10951, z: 114.1, r: 270, own: [9545084], draw: (s, x, y, fine) => terminal(s, fine) },
+  { name: "Ottawa airport terminal", file: "airport", x: 2198, y: -10951, z: 114.1, r: 270, own: [9545084], walls: TERMINAL_WALLS, draw: (s, x, y, fine) => terminal(s, fine) },
   { name: "Ottawa station", by: "John B. Parkin Associates", file: "railway", x: 3516.9, y: -495.3, z: 65.45, r: 80, walls: RAILWAY_WALLS, only: ["today", "solarpunk", "cyberpunk"], draw: railway },
   { name: "Tabaret Hall", file: "tabaret", x: 808.95, y: 421.93, z: 69.78, r: 58, own: [68665449], felled: [[864.88, 387.76], [846.43, 416.32], [841.61, 418.31]], draw: tabaret },
   { name: "1 Stewart Street, University of Ottawa", file: "stewart", x: 736, y: 565, z: 68.6, r: 24, own: [211354756], draw: stewart },

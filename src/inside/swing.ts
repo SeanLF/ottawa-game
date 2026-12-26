@@ -4,13 +4,14 @@ import { type Blueprint, placed } from "./blueprint";
 import type { Leaves } from "./house";
 import { type Lanes, openOf, outOf, spotOf } from "./lanes";
 import type { Segment } from "./plan";
+import type { Opening } from "./portal";
 import { Shell, type Tint } from "./shell";
 import { plates } from "./signs";
 
 const WOOD: Tint = [0.2, 0.09, 0.033], BRASS: Tint = [0.75, 0.52, 0.2], BRONZE: Tint = [0.15, 0.085, 0.034], OUT = 0.05, WIDE = 1.9, SQUARE = 1.45, PEOPLE = 1.8, MORE = 3, PROUD = 0.16;
-interface Doorway extends Pick<Blueprint, "approach" | "at" | "facing" | "street"> { /** Its other doors, when their leaves are of another kind. */ gates?: readonly Pick<Blueprint["gates"][number], "leaves">[]; door: Pick<Blueprint["door"], "case" | "leaves">; /** How high the leaves are, where there is glass over them. */ tall?: number; tint?: Tint; /** Half the width of the bright sheet that stands for the street. */ sheet?: number; /** How near he comes before they open. */ wake?: number }
+interface Doorway extends Pick<Blueprint, "approach" | "at" | "facing" | "street"> { /** Its other doors, when their leaves are of another kind. */ gates?: readonly Pick<Blueprint["gates"][number], "leaves">[]; door: Pick<Blueprint["door"], "case" | "leaves">; /** How high the leaves are, where there is glass over them. */ tall?: number; tint?: Tint; /** Half the width of the bright sheet that stands for the street. */ sheet?: number; /** How near he comes before they open. */ wake?: number; /** Walls of glass to the city: a bright sheet stands behind each while it is not drawn. */ glass?: readonly Opening[] }
 /** The old doors of a house: two leaves of wood and glass, or heavy ones of bronze or wood, that open to the street before whoever comes. Where a door turns, leaves of glass stand for it as long as one does not look in; the door itself is drawn in revolving.ts. */
-export const swings = (outdoors: THREE.Scene, hall: THREE.Object3D, { door: { case: frame, leaves: first }, gates: others = [], approach, tall, tint: own1 = WOOD, sheet, wake = sizes.wake, ...site }: Doorway) => (gates: Lanes): Leaves => {
+export const swings = (outdoors: THREE.Scene, hall: THREE.Object3D, { door: { case: frame, leaves: first }, gates: others = [], approach, tall, tint: own1 = WOOD, sheet, wake = sizes.wake, glass: panes = [], ...site }: Doorway) => (gates: Lanes): Leaves => {
   const own = new THREE.Group(), day = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }), bright = new Shell(), wood = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.45 }), glass = new THREE.MeshStandardMaterial({ color: 0xdfeaea, transparent: true, opacity: 0.16, roughness: 0.05, side: THREE.DoubleSide, depthWrite: false });
   const kinds = [first, ...others.map((g) => g.leaves ?? first)], back = new Map<object, THREE.Object3D>(), street = new THREE.Group(), steady = new Shell();
   const all = gates.all.map((l, nth) => {
@@ -49,6 +50,7 @@ export const swings = (outdoors: THREE.Scene, hall: THREE.Object3D, { door: { ca
     }
     return { lane: l, leaves, solid, round, shut: Math.atan2(-door.out[0], door.out[1]), wide: -1 };
   });
+  for (const { at: [x, y], out: [u, v], half, low, high } of panes) steady.wall([x + v * half + u * 0.02, y - u * half + v * 0.02, x - v * half + u * 0.02, y + u * half + v * 0.02], low, high, [1, 1, 1], false);
   if (approach?.steps.length) {
     const { page } = placed(site), s = new Shell(), c = new THREE.Color(approach.tone), tint: Tint = [c.r, c.g, c.b];
     for (const { box: [x0, y0, x1, y1], from, high } of approach.steps) s.box([...page([(x0 + x1) / 2, y0]), ...page([(x0 + x1) / 2, y1])], site.street + from, site.street + from + high, x1 - x0, tint);

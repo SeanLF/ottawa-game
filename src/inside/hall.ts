@@ -19,6 +19,7 @@ import type { Guest } from "./guests";
 import { full } from "./hours";
 import { forecourt, type Street } from "./forecourt";
 import { house } from "./house";
+import { viewsOf } from "./views";
 import { refusal } from "./knock";
 import { Mason } from "./mason";
 import type { Segment } from "./plan";
@@ -50,7 +51,8 @@ export const hall = (h: Stage, { outdoors, renderer, camera, view, holds, stand,
   const things = laidOf(h), { page, own, turn } = placed(h), bare = planOf(h), counters = countersOf(h), scene = new THREE.Scene(), all = new THREE.Group(), high = new THREE.Group(), green = new THREE.Group(), m = paints(h.clad), prep = ready(renderer, scene, () => {});
   const plan = { ...bare, stories: bare.stories.map((s) => ({ ...s, walls: [...s.walls, ...wallsOf(things, s.level).map(([ax, ay, bx, by]): Segment => [...page([ax, ay]), ...page([bx, by])])] })) };
   let entered = "", shown = false, gone = false, stirred = false, clock = 0, standers: Public | null = null, /** Those in the shops of its outside. */ fronts: Public | null = null, stands: Standing | null = null, front: Standing | null = null;
-  const { doors, within, base, peeked, open: opens } = house({ outdoors, scene, renderer, camera, plan, view, holds, shown: () => shown, welcome: () => refusal(h) === null, leaves: swings(outdoors, scene, h), over: new Map(h.levels.flatMap((l) => (l.clear === undefined ? [] : [[l.level, l.clear] as const]))) }), { walk } = base, crowds: Crowd[] = [], came: Crowd[] = [];
+  const views = viewsOf(h);
+  const { doors, within, base, peeked, open: opens } = house({ outdoors, scene, renderer, camera, plan, view, holds, shown: () => shown, welcome: () => refusal(h) === null, leaves: swings(outdoors, scene, { ...h, glass: views.map((v) => v.o) }), views, over: new Map(h.levels.flatMap((l) => (l.clear === undefined ? [] : [[l.level, l.clear] as const]))) }), { walk } = base, crowds: Crowd[] = [], came: Crowd[] = [];
   const rounds = [...roundsOf(things), ...h.columns.flatMap((c) => c.at.map((at) => ({ level: c.level, at, turn: 0, r: c.thick * 0.68 })))].map((p) => { const [x, y] = page(p.at as [number, number]); return { x, y, z: h.street + heightOf(h, p.level), r: p.r }; }), pots = h.plants.map((p) => { const [x, y] = page(p.at); return { x, y, z: h.street + heightOf(h, p.level), r: p.r }; });
   const kept = (x: number, y: number, z: number): { x: number; y: number; z: number; r: number }[] => [...rounds, ...pots].filter((p) => Math.abs(p.z - z) < 1.5 && Math.abs(p.x - x) < 4 && Math.abs(p.y - y) < 4);
   const places = seatsIn(things), seat = (s: (typeof places)[number]): Seat => { const [x, y] = page(s.at); return { x, y, z: h.street + heightOf(h, s.level) + SITS, face: turn(s.turn * 180 / Math.PI) }; }, seats = places.map(seat);
