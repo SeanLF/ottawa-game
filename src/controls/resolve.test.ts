@@ -39,7 +39,7 @@ test("B brings the map back only with the map layer on", () => {
 });
 test("nothing in the street answers while the menu is open, also over the map", () => {
   const menu = resolve(sets, "base", ["map", "sheet"]).filter((c) => !c.hidden && c.action !== "first").map((c) => c.action);
-  assert.deepEqual(menu, ["world", "feats", "menu", "help", "close", "adjust", "leaf", "pick", "nexttab", "lasttab", "guide", "tell", "link"]);
+  assert.deepEqual(menu, ["world", "feats", "menu", "help", "close", "adjust", "leaf", "pick", "nexttab", "lasttab", "nextpart", "lastpart", "guide", "tell", "link"]);
 });
 test("riding never opens a note, and what is typed goes out only with the menu button", () => {
   const keys = (layers: string[], action: string) => resolve(sets, "base", layers).find((c) => c.action === action)?.gamepad;

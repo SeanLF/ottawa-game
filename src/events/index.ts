@@ -51,13 +51,7 @@ const spread = (lights: Laid["lights"], height: (x: number, y: number) => number
 };
 export const events = async (scene: THREE.Scene, { put, drop }: Placed, height: (x: number, y: number) => number | null, camera: THREE.PerspectiveCamera) => {
   const guests = party(scene, await company(scene), height), sky = shows(scene), shine = glow(), up = new Map<string, Up>();
-<<<<<<< HEAD
-  let there: string[] = [], spot = "", stood = 0, told = "", plans: Record<string, Laid> | null = null, looked = -WAIT, asked = false, sea: Awaited<ReturnType<typeof mass>> | null = null, called = false, red = false, fronts: Awaited<ReturnType<typeof cloths>> | null = null, asks = false, ribbed: typeof import("./ribs/cloths") | null = null, hung = "", tops: [x: number, y: number, z: number][] = [];
-||||||| 7800593c
-  let there: string[] = [], plans: Record<string, Laid> | null = null, looked = -WAIT, asked = false, sea: Awaited<ReturnType<typeof mass>> | null = null, called = false, red = false, fronts: Awaited<ReturnType<typeof cloths>> | null = null, asks = false, ribbed: typeof import("./ribs/cloths") | null = null, hung = "", tops: [x: number, y: number, z: number][] = [];
-=======
-  let there: string[] = [], plans: Record<string, Laid> | null = null, looked = -WAIT, asked = false, sea: Awaited<ReturnType<typeof mass>> | null = null, called = false, red = false, fronts: Awaited<ReturnType<typeof cloths>> | null = null, asks = false, ribbed: typeof import("./ribs/cloths") | null = null, hung = "", ice: Awaited<ReturnType<typeof carvings>> | null = null, cut = false, froze = "", tops: [x: number, y: number, z: number][] = [];
->>>>>>> feasts
+  let there: string[] = [], spot = "", stood = 0, told = "", plans: Record<string, Laid> | null = null, looked = -WAIT, asked = false, sea: Awaited<ReturnType<typeof mass>> | null = null, called = false, red = false, fronts: Awaited<ReturnType<typeof cloths>> | null = null, asks = false, ribbed: typeof import("./ribs/cloths") | null = null, hung = "", ice: Awaited<ReturnType<typeof carvings>> | null = null, cut = false, froze = "", tops: [x: number, y: number, z: number][] = [];
   const raise = (event: Event, laid: Laid): void => {
     const ids = laid.pieces.map(([model, x, y, turn, size], k) => { const id = `event-${event.id}-${k + 1}`; const block = plinthOf(model); if (!isCarved(model)) put({ id, model, x, y, turn, size, world: event.city }); else if (block) put({ id, model: "snow_block", x, y, turn, size: [block[0] + 0.5, 1, block[1] + 0.5], world: event.city }); return id; }), [[ax, ay], [bx, by]] = event.line;
     up.set(event.id, { event, ids, laid, people: laid.people.map((p) => guests.person(p, event.red === true)), light: null, mid: [(ax + bx) / 2, (ay + by) / 2] });
@@ -81,7 +75,6 @@ export const events = async (scene: THREE.Scene, { put, drop }: Placed, height: 
     fronts.show(all);
     tops = all.flatMap(({ x, y, z, turn }) => POLES.along.map((a): [number, number, number] => [x + Math.cos(turn) * POLES.ahead - Math.sin(turn) * a, y + Math.sin(turn) * POLES.ahead + Math.cos(turn) * a, z + POLES.up]));
   };
-<<<<<<< HEAD
   /** Told once, when he has stood there for a while, and again after he has been away or has changed the hour. */
   const offers = (month: number, date: number): void => {
     const { hour } = world.get(), x = me.x, y = me.y, here = `${x.toFixed()} ${y.toFixed()}`, next = past() || me.lift > 2 || me.indoors !== null ? null : awaits(x, y, month, hour, style(), date);
@@ -91,8 +84,7 @@ export const events = async (scene: THREE.Scene, { put, drop }: Placed, height: 
     if (stood < STANDS || told === what) return;
     told = what;
     awaited(next.name, next.from, next.at, () => Math.hypot(me.x - x, me.y - y) < 12);
-||||||| 7800593c
-=======
+  };
   /** The carvings stand on blocks of snow, which are placed like any other thing. */
   const freezes = (): void => {
     const own = [...up.values()].flatMap(({ laid }) => laid.pieces.filter(([model]) => isCarved(model)));
@@ -100,7 +92,6 @@ export const events = async (scene: THREE.Scene, { put, drop }: Placed, height: 
     if (!ice) return;
     const all = own.flatMap(([model, x, y, turn]) => { const z = height(x, y); return z === null ? [] : [{ name: model.slice(7), x, y, z: z + (plinthOf(model) ? SNOW : 0), turn }]; }), key = JSON.stringify(all);
     if (key !== froze) { froze = key; ice.show(all); }
->>>>>>> feasts
   };
   const look = (): void => {
     const { month } = world.get(), { day: date } = day(), near = (e: Event) => Math.hypot((e.line[0][0] + e.line[1][0]) / 2 - me.x, (e.line[0][1] + e.line[1][1]) / 2 - me.y) < REACH, due = past() ? [] : all.filter((e) => stands(e, month, style(), date) && near(e));

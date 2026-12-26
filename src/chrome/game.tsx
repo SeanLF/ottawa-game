@@ -77,7 +77,7 @@ export const Rows = ({ rows, className }: { rows: Row[]; className?: string }) =
 export const Behind = () => { const page = useView("page"); return page === "load" ? <Loads /> : page === "credits" ? <Credits /> : null; };
 const Pill = ({ says, run, className }: { says: string; run: () => void; className?: string }) => <Button variant="ghost" onClick={run} className={cn("h-10 rounded-full bg-muted px-5 text-[.9375rem] font-semibold", FOCUS, className)}>{says}</Button>;
 /** Who he is, in every detail. */
-export const You = ({ inside }: { inside: Inside }) => <Maker inside={inside} head={null} first={<div className="mb-7"><Faces className="grid-cols-8 max-sm:grid-cols-4" /><Pill says={names.says.page.surprise} run={roll} className="mt-3" /></div>} />;
+export const You = ({ inside }: { inside: Inside }) => <Maker inside={inside} head={null} turns first={<div className="mb-7"><Faces className="grid-cols-8 max-sm:grid-cols-4" /><Pill says={names.says.page.surprise} run={roll} className="mt-3" /></div>} />;
 /** The first page of the menu. */
 export const Game = ({ go }: { go: () => void }) => {
   const page = useView("page"), place = useView("place"), rows = useRows(go, true), [picture, look] = useState("");
