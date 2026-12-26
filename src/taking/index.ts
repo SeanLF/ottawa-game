@@ -16,6 +16,7 @@ import { happen, onHappen } from "../happens.ts";
 import { clops } from "../old/clops";
 import { past } from "../past";
 import { rowOf } from "../people/clothes";
+import { crouched } from "../player/crouch.ts";
 import { rows, type Vehicle } from "../player/move.ts";
 import { type Mount, taken, worn } from "../player/taken.ts";
 import { hundred, lineOf as tellsOf, made, makeOf } from "./makes.ts";
@@ -61,6 +62,7 @@ import { firstOf } from "./garage.ts";
 import { changes, fits, KINDS, type Stand, waiting } from "./stands.ts";
 import { lineOf, whoOf } from "./drivers.ts";
 import { damage } from "./damage.ts";
+import { cruisers } from "./cruisers.ts";
 import { drones, type Over } from "./drones.ts";
 import { type Fire, medics } from "./medics.ts";
 import { owners } from "./owners.ts";
@@ -68,7 +70,7 @@ import { beside, headway, landing, meant, rides, type Spot } from "./taking.ts";
 import { wanted } from "./wanted.ts";
 import { whistle } from "./whistle.ts";
 
-export type Site = Pick<Stage, "built" | "crowd" | "player" | "free" | "street" | "pose" | "turn" | "stands" | "ground" | "posts" | "view" | "rolling" | "throws" | "rises" | "brings" | "docks" | "machines" | "lends" | "above">;
+export type Site = Pick<Stage, "built" | "crowd" | "player" | "free" | "street" | "pose" | "turn" | "stands" | "ground" | "posts" | "view" | "rolling" | "throws" | "pushes" | "rises" | "brings" | "docks" | "machines" | "lends" | "above">;
 type Loose = Folk["herd"][number];
 /** The cargo bikes that stand about in Solarpunk are there to be taken. */
 const cargo = (): Stand[] => loan.map(({ x, y, turn }, seed) => ({ kind: "cargo", x, y, face: turn, seed }));
@@ -350,6 +352,9 @@ export const taking = (site: Site) => {
     sound.crash(Math.min(1, much / 16));
     suffers(wears(build(ride as Vehicle), much), much);
   });
+  /** A police car that pushes him costs his own car less than a wall does. */
+  const SHOVED = 0.6;
+  const cops = cruisers(site, { driver: robbed.driver, enlist: robbed.enlist, dents: (ride, into) => { dents(ride, me, into); }, hurts: (into) => { const { ride } = last; if (ride) suffers(wears(build(ride as Vehicle), into) * SHOVED, into); } });
   /** Off the front of it and a little to the side they stand on. */
   const pushed = (at: Spot & { face: number }, p: Spot, speed: number): [number, number] => { const c = Math.cos(at.face), s = Math.sin(at.face), l = Math.sign((p.y - at.y) * c - (p.x - at.x) * s) || 1, out = Math.min(speed, 9) * 0.22 * l, on = speed * 0.78; return [c * on - s * out, s * on + c * out]; };
   /** A car pushes people by its own shape; what is lighter gives them a share of its speed. */
@@ -396,7 +401,7 @@ export const taking = (site: Site) => {
       suffers(ram.body);
     }
   };
-  let lit: readonly number[] = [], flown: Over["spots"] = [], noticed = -99, singed = -99, flashed = -99, radar = -99, broke = -99, checks = -99;
+  let lit: readonly number[] = [], flown: readonly Spot[] = [], noticed = -99, singed = -99, flashed = -99, radar = -99, broke = -99, checks = -99;
   /** Red lights and speed limits hold for him too, in anything with an engine: a camera at the light, a patrol car that sees him. */
   const minds = (pose: ReturnType<typeof site.pose>): void => {
     const row = pose.ride ? rows[pose.ride as Vehicle] : null, street = site.street(), t = uni.uT.value;
@@ -433,7 +438,7 @@ export const taking = (site: Site) => {
     if (offered.carried || jet.now || (ride && rows[ride].found)) return;
     const him = { x: me.x, y: me.y, vx: Math.cos(pose.face) * pose.speed, vy: Math.sin(pose.face) * pose.speed };
     for (const b of site.rolling()) {
-      if (b.v < ram.struck.least || Math.abs(b.x - me.x) + Math.abs(b.y - me.y) > 30 || Math.abs(b.z - pose.z) > STOREY) continue;
+      if ((b as Ride).free || b.v < ram.struck.least || Math.abs(b.x - me.x) + Math.abs(b.y - me.y) > 30 || Math.abs(b.z - pose.z) > STOREY) continue;
       const blow = struck(b, him);
       if (!blow) continue;
       if (ride) { if (taken.now) leave(); world.set({ ride: "walk" }); }
@@ -490,6 +495,8 @@ export const taking = (site: Site) => {
     drives: (r: Ride): string | null => (r.rider || r.team ? null : robbed.driver(r.model, r.own)),
     enlist: robbed.enlist,
     help,
+    /** The police cars that are after him. */
+    cars: cops.cars,
     /** How big he is on a ride: the car he took, or the ride with him on it. */
     body: (ride: string | null): Body & { steel: boolean } => { const kind = (ride ?? "walk") as Vehicle, own = bodyOf(kind); return { ...own, front: Math.max(NOSED, own.front), steel: Boolean(rows[kind].engine) }; },
     /** Puts a car there that is his own; the one that he left somewhere comes along. */
@@ -536,8 +543,12 @@ export const taking = (site: Site) => {
       if (wagon) { wagon.v = Math.abs(pose.ahead); hoofs[0] = wagon; clops(hoofs, beat); }
       /** Up there no officer sees him, so they send what flies. Never in the 1890s, and never near the War Memorial. */
       const over = air.step(dt, { z: pose.z, leaves: minded() && !past() && !law.held() && !byGrave(me, GRAVE.far + fleet.shy) ? law.leaves() : 0, covered: !out || (site.above?.covered() ?? false) });
-      if (minded()) law.step(dt, { above: over, here: here !== null, speed: pose.speed, riding: pose.ride !== null, carried: offered.carried || !!pose.sits, inside: jet.now !== null || (own !== null && rows[own.ride].engine !== undefined), robbed: robbed.angry() }); else law.drop(dt);
-      if (over.spots.length || flown.length) { lights.now = [...lights.now.filter((l) => !flown.includes(l)), ...over.spots]; flown = over.spots; }
+      const motor = pose.ride !== null && rows[pose.ride as Vehicle].engine !== undefined, hides = !out || me.lift > 6 || offered.carried || jet.now !== null;
+      /** By car they come where there are cars, for whoever is on the street. */
+      const road = cops.step(dt, { leaves: minded() && !past() && world.get().style !== "solarpunk" && !law.held() ? law.leaves() : 0, also: over.seen || law.sees(), z: pose.z, sits: motor ? "car" : pose.ride ? "light" : "foot", heavy: weightOf(pose.ride), body: bodyOf((pose.ride ?? "walk") as Vehicle), face: pose.face, vx: pose.goes?.x ?? 0, vy: pose.goes?.y ?? 0, gone: hides, seen: crouched().seen }), all = { seen: over.seen || road.seen || road.told, hits: over.hits, arrows: [...over.arrows, ...road.arrows], held: road.held };
+      if (minded()) law.step(dt, { above: all, here: here !== null, speed: pose.speed, riding: pose.ride !== null, carried: offered.carried || !!pose.sits, inside: jet.now !== null || (own !== null && rows[own.ride].engine !== undefined), robbed: robbed.angry() }); else law.drop(dt);
+      const spots = [...over.spots, ...road.spots];
+      if (spots.length || flown.length) { lights.now = [...lights.now.filter((l) => !flown.includes(l)), ...spots]; flown = spots; }
       /** On a roof he can defend himself against what flies. */
       const roofed = out && !jet.now && !pose.ride && site.above !== undefined && me.lift > 1 && Math.abs(pose.z - site.above.top(me.x, me.y)) < PERCHES;
       const { game } = world.get(), ready = out && input.layers.every((l) => ROOMS.has(l));

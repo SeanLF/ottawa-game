@@ -1,10 +1,10 @@
 import TinyQueue from "tinyqueue";
 
-export interface Spot { x: number; y: number }
+export interface Spot { x: number; y: number; /** Which way it looks: turning round costs it. */ face?: number | null }
 interface Edge { a: number; b: number; at: number[]; long: number; cost: number; into: [number, number]; out: [number, number] }
 interface Hold { edge: number; at: Spot; far: number; from: number }
 interface Step { state: number; sum: number; guess: number }
-export interface Net { edges: Edge[]; meets: number[][]; near: Map<string, number[]> }
+export interface Net { edges: Edge[]; meets: number[][]; near: Map<string, number[]>; /** Lanes: each is only driven from its first point to its last. */ lanes?: boolean }
 const GRID = 64, STREET = 3, PATH = 2, TURN = 100, JOIN = 140, OFF = 6, ROUND = 9, EVERY = 2;
 const wayOf = (ax: number, ay: number, bx: number, by: number): [number, number] => { const l = Math.hypot(bx - ax, by - ay) || 1; return [(bx - ax) / l, (by - ay) / l]; };
 const cell = (x: number, y: number) => `${Math.floor(x / GRID)},${Math.floor(y / GRID)}`;
@@ -21,7 +21,7 @@ export const net = (walks: readonly number[][], into = empty()): Net => {
     }
     edges.push({ a, b, at, long, cost: long * (kind === STREET || kind === 1 ? 1 : PATH), into: wayOf(at[0], at[1], at[2], at[3]), out: wayOf(at[n - 4], at[n - 3], at[n - 2], at[n - 1]) });
     (meets[a] ??= []).push(me * 2);
-    (meets[b] ??= []).push(me * 2 + 1);
+    if (!into.lanes) (meets[b] ??= []).push(me * 2 + 1);
     for (const c of cells) { const had = near.get(c); if (had) had.push(me); else near.set(c, [me]); }
   }
   return into;
@@ -57,10 +57,11 @@ const part = ({ at, long }: Edge, from: number, to: number): number[] => {
 };
 /** The way through the streets from one place to another, as x, y, x, y, or null when no path comes near one of them. */
 export const route = (streets: Net, from: Spot, to: Spot, may: (at: readonly number[]) => boolean = () => true, reach: (a: Spot, b: Spot) => boolean = () => true): number[] | null => {
-  const { edges, meets } = streets, good = new Map<number, boolean>(), open = (e: number) => { let g = good.get(e); if (g === undefined) good.set(e, g = may(edges[e].at)); return g; };
+  const { edges, meets, lanes } = streets, good = new Map<number, boolean>(), open = (e: number) => { let g = good.get(e); if (g === undefined) good.set(e, g = may(edges[e].at)); return g; };
   const join = (p: Spot) => { const all = holds(streets, p, JOIN).filter((h) => open(h.edge)), seen = all.filter((h) => reach(p, h.at)); return seen.length ? seen : all.slice(0, 3); };
   const starts = join(from), ends = join(to);
   if (!starts.length || !ends.length) return null;
+  const { face } = from, about = (h: Hold): number => (face == null ? 0 : (1 - (Math.cos(face) * edges[h.edge].into[0] + Math.sin(face) * edges[h.edge].into[1])) * TURN);
   const best = new Map<number, number>(), came = new Map<number, number>(), first = new Map<number, Hold>(), last = new Map<number, Hold[]>(), line = new TinyQueue<Step>([], (a, b) => a.guess - b.guess);
   for (const h of ends) last.set(h.edge, [...last.get(h.edge) ?? [], h]);
   const tip = (s: number): [number, number] => { const { at } = edges[s >> 1]; return s & 1 ? [at[0], at[1]] : [at[at.length - 2], at[at.length - 1]]; };
@@ -75,14 +76,14 @@ export const route = (streets: Net, from: Spot, to: Spot, may: (at: readonly num
   const finish = (sum: number, state: number | null, start: Hold, end: Hold) => { if (!done || sum < done.sum) done = { sum, state, start, end }; };
   for (const h of starts) {
     const { cost, long } = edges[h.edge], k = cost / long;
-    for (const e of last.get(h.edge) ?? []) finish((h.far + e.far) * OFF + Math.abs(e.from - h.from) * k, null, h, e);
-    for (const [state, left] of [[h.edge * 2, long - h.from], [h.edge * 2 + 1, h.from]]) { const sum = h.far * OFF + left * k; if (sum < (best.get(state) ?? Infinity)) { first.set(state, h); push(state, sum, null); } }
+    for (const e of last.get(h.edge) ?? []) if (!lanes || e.from >= h.from) finish((h.far + e.far) * OFF + Math.abs(e.from - h.from) * k + (lanes ? about(h) : 0), null, h, e);
+    for (const [state, left] of [[h.edge * 2, long - h.from], [h.edge * 2 + 1, h.from]].slice(0, lanes ? 1 : 2)) { const sum = h.far * OFF + left * k + (lanes ? about(h) : 0); if (sum < (best.get(state) ?? Infinity)) { first.set(state, h); push(state, sum, null); } }
   }
   for (let now = line.pop(); now; now = line.pop()) {
     if (done && now.guess >= (done as { sum: number }).sum) break;
     if (now.sum > (best.get(now.state) ?? Infinity)) continue;
     const e = edges[now.state >> 1], back = now.state & 1, node = back ? e.a : e.b, [ux, uy] = back ? [-e.into[0], -e.into[1]] : e.out;
-    for (const next of meets[node]) {
+    for (const next of meets[node] ?? []) {
       const id = next >> 1, f = edges[id], turned = next & 1;
       if (id === now.state >> 1 || !open(id)) continue;
       const [vx, vy] = turned ? [-f.out[0], -f.out[1]] : f.into, turn = (1 - (ux * vx + uy * vy)) * TURN, k = f.cost / f.long;
@@ -96,7 +97,7 @@ export const route = (streets: Net, from: Spot, to: Spot, may: (at: readonly num
   const out = [from.x, from.y], add = (xy: number[]) => { for (let k = 0; k < xy.length; k += 2) if (Math.hypot(xy[k] - out[out.length - 2], xy[k + 1] - out[out.length - 1]) > 0.05) out.push(xy[k], xy[k + 1]); };
   if (!chain.length) add(part(edges[end.edge], start.from, end.from));
   chain.forEach((s, k) => { const e = edges[s >> 1], begin = k ? null : first.get(s) as Hold; add(part(e, begin ? begin.from : s & 1 ? e.long : 0, s & 1 ? 0 : e.long)); });
-  if (chain.length) { const e = edges[end.edge], [x, y] = tip(chain[chain.length - 1]); add(part(e, Math.hypot(e.at[0] - x, e.at[1] - y) < 0.2 ? 0 : e.long, end.from)); }
+  if (chain.length) { const e = edges[end.edge], [x, y] = tip(chain[chain.length - 1]); add(part(e, lanes || Math.hypot(e.at[0] - x, e.at[1] - y) < 0.2 ? 0 : e.long, end.from)); }
   add([to.x, to.y]);
   return out;
 };
