@@ -47,6 +47,8 @@ const Tip = ({ says, action = "", side, off = false, children }: { says: string;
   <Tooltip disabled={off}><TooltipTrigger render={children} /><TooltipContent side={side}>{says}<Keys action={action} /></TooltipContent></Tooltip>
 );
 
+/** On a small map under a finger, or in a narrow window, the only button is the one that makes it large. */
+const BARE = "thumbs:hidden touch:hidden max-sm:hidden";
 /** The small map can be switched off in Comfort; the large one always opens. */
 const useBare = (): boolean => { const kept = useSyncExternalStore(ease.on, () => ease.get().chart), large = useView("map") === "large"; return kept === "never" && !large; };
 const NEWS = 4;
@@ -94,7 +96,7 @@ const MapCard = ({ chart, north }: { chart: MiniMap; north: () => void }) => {
         {large && pad && !finds && <Cues actions={["pan", "zoom", "upper lower", "choose", "search", "close"]} className="pointer-events-none! absolute right-1.75 bottom-1.75 flex w-max max-w-[calc(100%-9rem)] flex-wrap justify-end gap-x-4 gap-y-1 rounded-full bg-card px-3.5 py-1.5 text-xs font-medium shadow-lift" />}
         <Levels className={cn("absolute right-1.75 bottom-1.75 max-h-[calc(100%-6rem)] overflow-y-auto", large && pad && "bottom-13")} />
         <div className="absolute bottom-1.75 left-1.75 flex gap-1.25">
-          {!pad && <div className={cn("flex rounded-[7px] shadow-lift", large ? "compact:rounded-full" : "thumbs:hidden")}>
+          {!pad && <div className={cn("flex rounded-[7px] shadow-lift", large ? "compact:rounded-full" : BARE)}>
             <Tip says="Zoom the map out" action="wider" side="top"><Button variant="pill" size="corner" aria-label="Zoom the map out" onClick={() => input.run("wider")} className={cn(large && "compact:size-10! compact:rounded-l-full!", "rounded-r-none! shadow-none hover:shadow-none")}><Sf name="minus" className="size-3.75" /></Button></Tip>
             <Tip says="Zoom the map in" action="closer" side="top"><Button variant="pill" size="corner" aria-label="Zoom the map in" onClick={() => input.run("closer")} className={cn(large && "compact:size-10! compact:rounded-r-full!", "rounded-l-none! border-l! border-border! shadow-none hover:shadow-none")}><Sf name="plus" className="size-3.75" /></Button></Tip>
           </div>}
@@ -104,8 +106,8 @@ const MapCard = ({ chart, north }: { chart: MiniMap; north: () => void }) => {
           </div>}
           {large && <small className="pointer-events-none self-end compact:self-center rounded bg-card/85 px-1 text-[0.625rem] text-foreground/80">© OpenStreetMap</small>}
         </div>
-        <Tip says="Look north" side="left"><Button variant="pill" size="corner" aria-label="Look north" onClick={north} className={cn("absolute top-1.75 left-1.75", large ? [knob, "compact:right-1.75 compact:left-auto", pad ? "compact:top-21" : "compact:top-25.75"] : pad ? "hidden" : "thumbs:hidden")}><Sf ref={bind("needle")} name="location.north.fill" className="size-3.75 text-(--compass)" /></Button></Tip>
-        {!pad && <Tip says="Street View here" side="left"><Button variant="pill" size="corner" aria-label="Street View here" onClick={() => window.open(streetView(me.x, me.y, me.look), "_blank", "noopener,noreferrer")} className={cn("absolute top-10 right-1.75 touch:top-12", large ? [knob, "compact:top-13.75!"] : "thumbs:hidden")}><Sf name="figure.stand" className="size-4" /></Button></Tip>}
+        <Tip says="Look north" side="left"><Button variant="pill" size="corner" aria-label="Look north" onClick={north} className={cn("absolute top-1.75 left-1.75", large ? [knob, "compact:right-1.75 compact:left-auto", pad ? "compact:top-21" : "compact:top-25.75"] : pad ? "hidden" : BARE)}><Sf ref={bind("needle")} name="location.north.fill" className="size-3.75 text-(--compass)" /></Button></Tip>
+        {!pad && <Tip says="Street View here" side="left"><Button variant="pill" size="corner" aria-label="Street View here" onClick={() => window.open(streetView(me.x, me.y, me.look), "_blank", "noopener,noreferrer")} className={cn("absolute top-10 right-1.75 touch:top-12", large ? [knob, "compact:top-13.75!"] : BARE)}><Sf name="figure.stand" className="size-4" /></Button></Tip>}
         <div className={cn("absolute top-1.75 right-1.75 flex", !large && "thumbs:hidden")}>{(large || !pad) && <Tip says={large ? "Make the map small" : "Make the map large"} action="map" side="left"><Button variant="pill" size="corner" className={cn(knob)} aria-label={large ? "Make the map small" : "Make the map large"} aria-expanded={large} onClick={chart.toggle}><Sf name={large ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right"} className="size-4.25" /></Button></Tip>}<Sign action="map" className={cn(!large && pad && "static mt-0 translate-x-0")} /></div>
       </div>
     </Card>

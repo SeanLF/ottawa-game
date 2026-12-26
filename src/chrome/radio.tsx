@@ -46,11 +46,11 @@ export const Player = ({ open: browse, close }: { open: () => void; close: () =>
       <Button variant="pill" size="round" aria-label="Show the music" onClick={browse} className={cn("absolute bottom-0 left-0 transition-opacity duration-150", !small && "pointer-events-none opacity-0")}><Sf name={mute ? "speaker.slash.fill" : on ? "music.note" : "pause.fill"} /></Button>
       <div inert={!shown} className={cn("absolute bottom-0 left-0 flex h-11 touch:h-13 w-max origin-bottom-left items-center gap-2 rounded-xl bg-card pr-1.5 pl-1.5 shadow-lift transition-[opacity,scale] duration-200 ease-sheet motion-reduce:transition-opacity", !shown && "pointer-events-none scale-96 opacity-0")}>
         {live && !mute && song ? <Frequency name={song.title} className="size-8 text-[.6875rem]" /> : scene ? <img src={scene} alt="" draggable={false} className={cn("size-8 rounded-md object-cover", !on && "grayscale")} /> : <span className="grid size-8 place-items-center rounded-md bg-muted"><Sf name={mute ? "speaker.slash.fill" : live ? "antenna.radiowaves.left.and.right" : "music.note"} className="size-4" /></span>}
-        <div role="status" className="max-w-52 pr-1 thumbs:low:max-w-28">
+        <div role="status" className="max-w-52 pr-1 max-sm:max-w-28 thumbs:low:max-w-28">
           <p className="truncate text-[0.8125rem] leading-4 font-semibold">{live ? called(title) : title}</p>
           <p className="truncate text-xs leading-3.75 text-muted-foreground">{line}</p>
         </div>
-        {!mute && <div className="flex thumbs:low:[&>*:not(:first-child)]:hidden">
+        {!mute && <div className="flex max-sm:[&>*:not(:first-child)]:hidden thumbs:low:[&>*:not(:first-child)]:hidden">
           <Press says={on ? "Music off" : "Music on"} symbol={on ? "pause.fill" : "play.fill"} action="quiet" run={() => radio.quiet()} />
           <Press says={live ? "Next station" : "Next song"} symbol={live ? undefined : "forward.fill"} action="song" run={() => radio.next()} />
           {dials < 2 && !glass && !live && <span className="flex items-center gap-1 px-1 text-xs whitespace-nowrap text-muted-foreground"><Keys action="song" />Hold for radio</span>}

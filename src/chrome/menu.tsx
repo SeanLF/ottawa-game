@@ -172,7 +172,7 @@ const Inside = ({ tab, inside, deeds }: { tab: Tab; inside: Inside; deeds: Deeds
       <header className="flex shrink-0 items-center gap-3 pt-6 pb-3 max-lg:flex-wrap max-lg:gap-y-2 max-lg:pt-4 low:flex-nowrap low:pt-3 low:pb-1.5">
         <DialogTitle className="sr-only">{NAMES[tab].says}</DialogTitle>
         <span className="contents max-lg:hidden low:hidden"><Hint action="lasttab" /></span>
-        <TabsList variant="line" className="chooses -mx-3 h-10! min-w-0 justify-start gap-1 overflow-x-auto px-3 py-0 wide:overflow-visible [scrollbar-width:none] max-lg:order-last max-lg:w-full low:order-none low:w-auto low:flex-1">
+        <TabsList variant="line" className="chooses h-10! min-w-0 justify-start gap-1 overflow-x-auto px-0 py-0 [scrollbar-width:none] max-lg:order-last max-lg:w-full low:order-none low:w-auto low:flex-1">
           <Glide on="[data-active]" className="thumb rounded-full! bg-pressed! shadow-none!" />
           {TABS.map((one) => <TabsTrigger key={one} value={one} aria-label={NAMES[one].says} className="h-10! flex-none scroll-mx-10 gap-2 rounded-full px-4 text-[.9375rem] font-semibold relative z-1 bg-transparent! after:hidden data-active:text-foreground! max-wide:px-3"><Sf name={one === "help" && device === "pad" ? logos[family] : NAMES[one].symbol} className={"size-4.5 wide:hidden"} /><span className={cn(one !== tab && "max-wide:hidden")}>{NAMES[one].says}</span></TabsTrigger>)}
         </TabsList>
