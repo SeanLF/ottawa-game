@@ -26,8 +26,10 @@ export const pack = ({ ac }: z.infer<typeof answer>, salt: number, place: Placed
   return [[id, k, to(x, 1), to(y, 1), up === null ? null : to(up, 1), to((p - x) / far * v, 2), to((q - y) / far * v, 2), to((a.geom_rate ?? a.baro_rate ?? 0) * FOOT / 60, 2), to(turn, 4), to(seen, 1)]];
 });
 export class Away extends Error { again: number; constructor(code: number, again = 0) { super(`answer ${code}`); this.again = again; } }
-export const planes = (ask: () => Promise<unknown>, place: Placed, clock = () => Date.now() / 1000) => {
-  let asked = -Infinity, rest = 0, day = -1, used = 0, at = 0, rows: Row[] = [], going: Promise<void> | null = null;
+/** What it has to remember when it is put away between two questions, so that a day stays a day. */
+export interface Kept { asked: number; rest: number; day: number; used: number; at: number; rows: Row[] }
+export const planes = (ask: () => Promise<unknown>, place: Placed, clock = () => Date.now() / 1000, was?: Kept, keeps: (k: Kept) => void = () => {}) => {
+  let { asked, rest, day, used, at, rows }: Kept = was ?? { asked: -1e12, rest: 0, day: -1, used: 0, at: 0, rows: [] }, going: Promise<void> | null = null;
   const fetchOnce = async (now: number) => {
     asked = now; used += 1;
     try { rows = pack(answer.parse(await ask()), day, place); at = now; } catch (e) { rest = now + (e instanceof Away ? Math.max(rules.rest, e.again) : 60); console.log("no planes", String(e).slice(0, 160)); }
@@ -36,7 +38,7 @@ export const planes = (ask: () => Promise<unknown>, place: Placed, clock = () =>
     const now = clock(), today = Math.floor(now / DAY);
     if (today !== day) { day = today; used = 0; }
     const wait = pace(used);
-    if (wait !== null && now >= rest && now - asked >= wait) going = fetchOnce(now).finally(() => { going = null; });
+    if (wait !== null && now >= rest && now - asked >= wait) going ??= fetchOnce(now).finally(() => { going = null; keeps({ asked, rest, day, used, at, rows }); });
     await going;
     const live = wait !== null && now - at < HELD;
     return { now: to(now, 1), at: to(at, 1), live, next: wait ?? rules.rest, planes: live ? rows : [] };

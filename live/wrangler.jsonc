@@ -1,0 +1,13 @@
+{
+  // The room that all open pages share. It is a Worker beside the page, because a Pages project cannot hold a Durable Object of its own; the page reaches it through functions/here.ts and functions/planes.ts, and it has no address.
+  "name": "ottawa-live",
+  "main": "index.ts",
+  "compatibility_date": "2026-12-25",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "preview_urls": false,
+  "durable_objects": { "bindings": [{ "name": "ROOM", "class_name": "Room" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }],
+  "triggers": { "crons": ["17 8 * * *"] },
+  "d1_databases": [{ "binding": "NOTES", "database_name": "bytown-notes", "database_id": "98fb7f1e-4abc-4be7-89dd-ce1ac9e3cb2b" }]
+}

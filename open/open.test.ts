@@ -33,7 +33,7 @@ test("the public credits drop what the page drops and name every photo", () => {
   assert.deepEqual(open([street, commons]), [commons]);
   const text = creditsOf("The city\nMap: OpenStreetMap\nStreet photos: Mapillary contributors\nPlanes: adsb.lol (ODbL)\n", [commons], [commons]);
   assert.ok(text.includes("Map: OpenStreetMap") && text.includes(commons.credit) && text.includes("Tabler Icons"));
-  assert.ok(!text.includes("Mapillary") && !text.includes("adsb"));
+  assert.ok(!text.includes("Mapillary") && text.includes("adsb"));
 });
 test("a file that the page gets from the site has a place in the copy, and what the copy makes itself is not asked for", () => {
   for (const dir of PICTURES) assert.equal(placeOf(`source/${dir}/a.webp`), `${dir}/a.webp`);

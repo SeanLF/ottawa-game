@@ -36,8 +36,8 @@ export const isHeld = (): boolean => waits(uni.uT.value) !== null;
 export const wants = (s: Slot): string | null => { if (tooSmall(s)) return TOO_SMALL; const held = s.hand && s.hand !== "empty" ? waits(uni.uT.value) : null, word = barred(s); return held ? `Held, ${held}` : word && `Needs ${word.toLowerCase()}`; };
 const season = (s: Slot): string | null => (s.set?.ride ? waiting(rows, skies().snow)[s.set.ride] ?? null : null);
 /** What he has to take once is there from then on; before that there is nothing of it to see. */
-/** In gentle mode nothing that could hurt somebody; a game that he chose himself has its own rules. */
-const peaceful = (hand: string): boolean => { const { gentle, game } = world.get(); return !gentle || game !== "none" || harmless(hand); };
+/** Without crime mode nothing that could hurt somebody; a game that he chose himself has its own rules. */
+const peaceful = (hand: string): boolean => { const { crime, game } = world.get(); return crime || game !== "none" || harmless(hand); };
 const here = (s: Slot): boolean => s.hand && !peaceful(s.hand) ? false : isYoung(chosen().age) && s.hand ? mayHold(chosen().age, s.hand) && world.get().game !== "goose" : !(world.get().game === "goose" && s.hand && s.hand !== "empty") && (cheat.on || (known(s, world.get().style, world.get().game) && (!s.found || shelf.has(s.id) || (s.set?.fly === "jet" && jet.now !== null && lit(s)))));
 /** The make under him now, if it is one of those he had to take. */
 const make = (): string | null => (jet.now ? KINDS[jet.now.kind].says : taken.now?.model ?? null);
@@ -68,7 +68,7 @@ const another = (): void => {
   show("wheel", { ...now });
 };
 /** The pages that have something for him here. */
-export const open = (page: number): boolean => pages[page].slots.some((s) => shows(s) && !(world.get().gentle && s.hand === "empty"));
+export const open = (page: number): boolean => pages[page].slots.some((s) => shows(s) && !(!world.get().crime && s.hand === "empty"));
 export const lit = (s: Slot): boolean => s.own ? s.own.model === make() && (jet.now !== null || (taken.now !== null && same(s.own, taken.now))) : s.found ? s.found.includes(make() ?? "") : isOn(s, { ...world.get(), fly: sky.up ? world.get().fly : null, ride: sky.up ? null : world.get().ride }, see("hand"));
 
 let last = all.get("pistol"), push: [number, number] = [0, 0], page = 0, over: string | null = null;

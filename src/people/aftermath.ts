@@ -101,7 +101,7 @@ export const aftermath = {
   ran: (p: Person, ride: string, speed: number): Harm => {
     const crowd = site?.crowd(), t = uni.uT.value;
     if (!crowd) return "falls";
-    const harm = mild(harmOf(ride, speed, crowd.parts.get(p)?.does.as === "old", (p.own * 0.8191) % 1), world.get().gentle), known = victims.get(p);
+    const harm = mild(harmOf(ride, speed, crowd.parts.get(p)?.does.as === "old", (p.own * 0.8191) % 1), !world.get().crime), known = victims.get(p);
     while (ran.length && t - ran[0] > AGAIN) ran.shift();
     ran.push(t);
     if (harm !== "stumbles") teach(crowd);

@@ -14,8 +14,8 @@ const [grow = "", out = "dist-public"] = process.argv.slice(2), here = join(impo
 if (!grow || basename(out) !== "dist-public" || !existsSync(join(out, "index.html"))) throw new Error("usage: PUBLIC=1 npx vite build && node open/pack.ts <folder of the data> [dist-public]");
 const cache = join(grow, "cache"), city = join(cache, "city"), models = join(grow, "page/models"), MIB = 1048576, LARGEST = 25 * MIB, MOST = 20000, TEXT = new Set([".js", ".css", ".html", ".json", ".txt"]);
 const LISTS = ["bridges", "drives", "frame", "indoor", "kinds", "names", "stairs", "through", "under", "walks"];
-/** Never public, whoever names it: backups, the walk through photos, house numbers and tennis strokes under a licence that does not let them be passed on, and songs whose rights are not sure everywhere. */
-const HOME = new Set(Object.values(songs as Record<string, { id: string; home?: true }[]>).flat().filter((s) => s.home).map((s) => `${s.id}.m4a`)), NEVER = { test: (name: string): boolean => /\.before-|^photo-walk|^addresses\.json$|^finds-homes-|^tennis-1[-.]/.test(name) || HOME.has(name) };
+/** Never public, whoever names it: backups, the walk through photos, house numbers under a licence that does not let them be passed on, and songs whose rights are not sure everywhere. */
+const HOME = new Set(Object.values(songs as Record<string, { id: string; home?: true }[]>).flat().filter((s) => s.home).map((s) => `${s.id}.m4a`)), NEVER = { test: (name: string): boolean => /\.before-|^photo-walk|^addresses\.json$|^finds-homes-/.test(name) || HOME.has(name) };
 /** Shops of the map are called after people, and one of them may share a name with whoever builds the page. */
 const SHOPS = /^(?:models\/finds-names-|tile\/|data\/names\.)/;
 const read = (file: string): string => readFileSync(file, "utf8"), json = <T>(file: string): T => JSON.parse(read(file)) as T;

@@ -22,7 +22,6 @@ import { engined } from "../drink/state.ts";
 import { hold } from "../player/hold.ts";
 import { plume } from "../plume";
 import { kinds, shared } from "./shapes";
-import { PUBLIC } from "../ways.ts";
 
 /** What the data server says: the clock of the answer, whether it is live, and how long to wait before asking again. */
 export interface Heard { now: number; at: number; live: boolean; next: number; planes: Row[] }
@@ -48,7 +47,7 @@ export const planes = async (scene: THREE.Scene, camera: THREE.PerspectiveCamera
   const frame = cockpit(scene, camera), over = new THREE.Vector3(0, 1, 0);
   const clock = (): number => Date.now() / 1000 + shift;
   const ask = (now: number): void => {
-    if (PUBLIC || busy || document.hidden || !world.get().now || me.dream || now - asked < every) return;
+    if (busy || document.hidden || !world.get().now || me.dream || now - asked < every) return;
     asked = now;
     busy = true;
     fetch("/planes").then((r) => { if (!r.ok) throw new Error(`/planes ${r.status}`); return r.json() as Promise<Heard>; }).then((h) => {

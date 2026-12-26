@@ -3,7 +3,7 @@ import "./chrome.css";
 import "./chrome/ease.ts";
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { createRoot } from "react-dom/client";
-import { Behind, Rows, useRows } from "./chrome/game";
+import { Here, Behind, Rows, useRows } from "./chrome/game";
 import { rove, wayOf } from "./chrome/rove.ts";
 import { useThumbs } from "./chrome/thumbs";
 import { see, show, useFrame, useView } from "./chrome/view";
@@ -31,10 +31,10 @@ const Title = () => {
   if (page) return <main ref={inside} tabIndex={-1} className="menu fixed inset-0 z-50 overflow-y-auto bg-(--well) px-12 pt-10 pb-16 text-foreground outline-none backdrop-blur-2xl max-sm:px-5"><div className="mx-auto max-w-[75rem]"><Behind /></div></main>;
   return (
     <main className="menu fixed inset-0 z-50 flex flex-col justify-end bg-linear-to-r from-black/70 via-black/25 to-transparent p-12 text-white max-sm:p-5">
-      <h1 className="text-7xl leading-none font-bold tracking-tighter">Bytown</h1>
-      <p className="mt-2 text-lg">A game set in Ottawa</p>
+      <h1 className="text-7xl leading-none font-bold tracking-tighter">Ottawa</h1>
+      <p className="mt-2 text-lg">A free game</p>
       <p className="mb-7 min-h-6 text-lg opacity-80">{all[0]?.place}</p>
-      <div ref={inside} tabIndex={-1} className="-ml-4 w-84 max-w-full outline-none"><Rows rows={rows} className="hover:bg-white/15 in-data-[by=keys]:focus:bg-white/20" /></div>
+      <div ref={inside} tabIndex={-1} className="-ml-4 w-84 max-w-full outline-none"><Rows rows={rows} className="hover:bg-white/15 in-data-[by=keys]:focus:bg-white/20" /><Here className="mt-4 opacity-80" /></div>
     </main>
   );
 };

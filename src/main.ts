@@ -634,7 +634,8 @@ gifts();
 world.on(() => { backdrop.stirs(performance.now()); });
 beat.start(renderer, (now) => {
   const paged = curtain.phase === "open" && !PAGES.includes(see("sheet"));
-  behindDoor(paged);
+  /** Behind the wheel the world nearly stands still, and a band that plays at that speed is no music. */
+  behindDoor(paged || see("wheel") !== null);
   /** His hands are read in every picture, also while the city stands still: else a short press on a controller is lost. */
   if (!(paged && dusk.wants()) && backdrop.rests(now, paged, dusk.pictured())) { before = now; input.read(still); return; }
   const began = performance.now();

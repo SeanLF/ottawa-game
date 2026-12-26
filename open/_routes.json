@@ -1,1 +1,1 @@
-{ "version": 1, "include": ["/tell"], "exclude": [] }
+{ "version": 1, "include": ["/tell", "/here", "/planes"], "exclude": [] }

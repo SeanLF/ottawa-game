@@ -1,6 +1,6 @@
-# Bytown
+# Ottawa
 
-Ottawa, to walk through in the browser. Bytown was its name until 1855. It is built from open data: the streets, the houses and the city's street trees stand where they stand in Ottawa. What the data leaves open, such as the inside of most buildings, is made up.
+Ottawa, to walk through in the browser. It is built from open data: the streets, the houses and the city's street trees stand where they stand in Ottawa. What the data leaves open, such as the inside of most buildings, is made up.
 
 You can walk, cycle, skate, drive, fly and take the bus. The month and the hour change the light, the snow and the people. There are four cities on the same ground: today, a green one, a neon one, and the town of the 1890s.
 
@@ -24,7 +24,7 @@ You need Node 26 and a browser with WebGL 2.
 
 ```sh
 npm install
-npm run assets -- https://bytown.seanfloyd.dev
+npm run assets -- https://ottawa.seanfloyd.dev
 npm run dev
 ```
 

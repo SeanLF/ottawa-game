@@ -12,6 +12,7 @@ import { since } from "./said.ts";
 import { Hint } from "./thumbs";
 import { Button } from "./ui/button";
 import { see, show, useView } from "./view";
+import { crowd } from "../shell/here.ts";
 
 const FOCUS = "outline-none in-data-[by=keys]:focus:ringing", SAID = 2500, URL_IN = /(https?:\/\/[^\s,)]+[^\s,).])/;
 /** The page he comes back from, so that he stands on its row again. */
@@ -83,6 +84,8 @@ export const Rows = ({ rows, className }: { rows: Row[]; className?: string }) =
 );
 export const Behind = () => { const page = useView("page"); return page === "load" ? <Loads /> : page === "credits" ? <Credits /> : page === "about" ? <About /> : null; };
 const Pill = ({ says, run, className }: { says: string; run: () => void; className?: string }) => <Button variant="ghost" onClick={run} className={cn("h-10 rounded-full bg-muted px-5 text-[.9375rem] font-semibold", FOCUS, className)}>{says}</Button>;
+/** How many have the game open now. Nothing while nobody knows. */
+export const Here = ({ className }: { className?: string }) => { const n = useSyncExternalStore(crowd.on, crowd.get); return n ? <p className={cn("flex items-center gap-2 px-4 text-sm", className)}><span className="size-2 rounded-full bg-[#30a852]" />{n > 1 ? `${n} people playing now` : "Only you right now"}</p> : null; };
 /** Who he is, in every detail. */
 export const You = ({ inside }: { inside: Inside }) => <Maker inside={inside} head={null} turns first={<div className="mb-7"><Faces className="grid-cols-8 max-sm:grid-cols-4" /><Pill says={names.says.page.surprise} run={roll} className="mt-3" /></div>} />;
 /** The first page of the menu. */
@@ -92,7 +95,7 @@ export const Game = ({ go }: { go: () => void }) => {
   if (page) return <Behind />;
   return (
     <div className="grid gap-x-12 gap-y-6 lg:grid-cols-[21rem_minmax(0,1fr)]">
-      <Rows rows={rows} />
+      <div><Rows rows={rows} /><Here className="mt-4 text-muted-foreground" /></div>
       <div className="min-w-0">
         <figure className="relative aspect-[1.9] overflow-hidden rounded-3xl bg-muted max-lg:hidden">
           {picture && <img src={picture} alt="" draggable={false} className="size-full object-cover" />}

@@ -1,14 +1,14 @@
 {
-  "title": "Bytown",
+  "title": "Ottawa",
   "says": [
-    "A free game set in Ottawa. Walk, skate, drive or fly around the city today, in the 1890s and in two futures.",
+    "A free game set in the real city. Walk, skate, drive or fly around the city today, in the 1890s and in two futures.",
     "It's still being built, so expect rough edges."
   ],
   "menu": "Menu: your character, settings and controls",
   "pad": "Xbox, PlayStation and Nintendo controllers work too",
   "found": "{0} connected",
-  "gentle": "Gentle mode",
-  "mild": "No weapons, no police, nobody gets hurt",
-  "ages": "Without it: cartoon violence, blood and alcohol. 16 and up.",
+  "crime": "Crime mode",
+  "adds": "Weapons, police and blood. 16 and up.",
+  "ages": "The city has bars, and the zombie game has blood.",
   "button": "OK, bud"
 }

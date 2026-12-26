@@ -38,7 +38,7 @@ import { bind, show, type Tab, TABS, useView } from "./view";
 import { Tricks } from "../tricks/list";
 
 /** The two with settings choose by rows and change a value to the side, so they steer themselves. */
-const LEADS: Record<Tab, Leads> = { game: "tiles", you: "tiles", things: "tiles", skills: "scroll", words: "tiles", feats: "tiles", music: "tiles", city: "rows", ease: "rows", help: "scroll" }, leadsOf = (tab: Tab, page: string): Leads => (page === "credits" ? "scroll" : LEADS[tab]);
+const LEADS: Record<Tab, Leads> = { game: "tiles", you: "tiles", things: "tiles", skills: "scroll", words: "tiles", feats: "tiles", music: "tiles", city: "rows", ease: "rows", help: "scroll" }, leadsOf = (tab: Tab, page: string): Leads => (page === "credits" || page === "about" ? "scroll" : LEADS[tab]);
 const MOVES: Record<Move, { says: string; keys: readonly string[]; buttons: readonly PadKey[] }> = {
   choose: { says: "Choose", keys: ["ArrowLeft", "ArrowUp", "ArrowDown", "ArrowRight"], buttons: ["Gamepad_Left2D"] },
   steer: { says: "Choose", keys: ["ArrowUp", "ArrowDown"], buttons: ["Gamepad_DPad_Up", "Gamepad_DPad_Down"] },
@@ -101,7 +101,7 @@ const Things = ({ inside, take, visit }: { inside: Inside; take: (s: Slot) => vo
     </Page>
   );
 };
-const SIGNS: Record<string, string> = { now: "clock.fill", month: "calendar", hour: "moon.fill", transit: "tram.fill", cars: "car.fill", bikes: "bicycle", people: "figure.walk", camera: "eye.fill", game: "gamecontroller.fill", mounties: "shield.fill", gentle: "heart.fill", vibration: "iphone.radiowaves.left.and.right", size: "textformat.size", loud: "speaker.wave.2.fill", music: "music.note.list", contrast: "circle.lefthalf.filled", colours: "eyedropper.halffull", status: "heart.fill", chart: "location.fill", radio: "music.note", tongue: "bubble.left.fill" };
+const SIGNS: Record<string, string> = { now: "clock.fill", month: "calendar", hour: "moon.fill", transit: "tram.fill", cars: "car.fill", bikes: "bicycle", people: "figure.walk", camera: "eye.fill", game: "gamecontroller.fill", mounties: "shield.fill", crime: "theatermasks.fill", vibration: "iphone.radiowaves.left.and.right", size: "textformat.size", loud: "speaker.wave.2.fill", music: "music.note.list", contrast: "circle.lefthalf.filled", colours: "eyedropper.halffull", status: "heart.fill", chart: "location.fill", radio: "music.note", tongue: "bubble.left.fill" };
 /** Beside the settings: what the row he is on does. */
 const AboutRow = () => {
   const { says, line, last } = aboutRow(useView("row")), scene = sceneOf(last);
