@@ -46,7 +46,7 @@ export const waterside = async (scene: THREE.Scene, world: Ground & { /** A boat
   folk.learn(LESSON).then(() => { taught = true; }).catch((e: unknown) => { console.warn("nobody paddles", String(e)); });
   /** The ring where a blade goes in, for whoever sits at x, y and looks along `face`. */
   const rings = (kind: Paddled, side: Side, x: number, y: number, z: number, face: number): void => { const [left, , on] = tipOf(kind, held, side), c = Math.cos(face), s = Math.sin(face); world.ring?.({ x: x + c * on - s * left, y: y + s * on + c * left, z, speed: 0.9, size: 0.12 }); };
-  let active: Aboard | null = null, tended = 0;
+  let active: Aboard | null = null, tended = 0, his: { model: BoatKind; now: () => Helm; shoves: (x: number, y: number, spin: number) => void } | null = null;
   const water = (x: number, y: number): number | null => narrows(x, y) || world.solid(x, y) || (pier.stands() && dockAt(x, y)) ? null : world.wet(x, y);
   const share = (k: (typeof rules.kinds)[number]) => past() ? k.then : me.dream ? k.dream : k.today;
   const openWater = (): boolean => navigable(world.month(), world.snow());
@@ -94,6 +94,7 @@ export const waterside = async (scene: THREE.Scene, world: Ground & { /** A boat
     set(Infinity);
     if (!board(seat)) return false;
     active = on;
+    his = { model, now: () => now, shoves: (x, y, spin) => { const to = { ...now, x: now.x + x, y: now.y + y, face: now.face + spin }; if (fits(to, model, water)) now = to; } };
     tended = uni.uT.value;
     kept.set(model, now);
     return true;
@@ -248,5 +249,5 @@ export const waterside = async (scene: THREE.Scene, world: Ground & { /** A boat
     float(dt, now, shown && navigable(month, snow));
     stay(shown && Boolean(me.dream) && snow < 0.05, month, now);
   };
-  return Object.assign(step, { offers, borrow, openWater, afloat });
+  return Object.assign(step, { offers, borrow, openWater, afloat, water, folk, sizes: boatRow, wake: world.wake, /** The boat that he sits in. */ his: () => (active ? his : null) });
 };

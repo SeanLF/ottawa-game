@@ -8,18 +8,22 @@ export const boatRules = z.strictObject({ reach: n, shore: n, land: n, level: n,
 export const navigable = (month: number, snow: number): boolean => snow < 0.05 && month >= rows.boats.months[0] && month <= rows.boats.months[1];
 export const isBoat = (model: string): model is BoatKind => Object.hasOwn(boatRow, model);
 
+/** What `fits` and `paddle` have to know of a boat. The police boat brings its own. */
+export type Craft = Pick<(typeof boatRow)[BoatKind], "long" | "wide" | "pace" | "push" | "turn" | "drag">;
+const craftOf = (kind: BoatKind | Craft): Craft => (typeof kind === "string" ? boatRow[kind] : kind);
+
 export interface Helm { x: number; y: number; z: number; face: number; v: number }
-type Water = (x: number, y: number) => number | null;
-export const fits = ({ x, y, z, face }: Helm, kind: BoatKind, water: Water): boolean => {
-  const { long, wide } = boatRow[kind], c = Math.cos(face), s = Math.sin(face);
+export type Water = (x: number, y: number) => number | null;
+export const fits = ({ x, y, z, face }: Helm, kind: BoatKind | Craft, water: Water): boolean => {
+  const { long, wide } = craftOf(kind), c = Math.cos(face), s = Math.sin(face);
   return [[0, 0], [0, wide / 2], [0, -wide / 2], [long / 2, 0], [-long / 2, 0], [long / 4, wide / 2], [-long / 4, -wide / 2], [long / 4, -wide / 2], [-long / 4, wide / 2]].every(([ahead, side]) => {
     const h = water(x + c * ahead - s * side, y + s * ahead + c * side);
     return h !== null && Math.abs(h - z) <= boatRules.level;
   });
 };
 
-export const paddle = (was: Helm, kind: BoatKind, go: number, side: number, dt: number, water: Water): Helm => {
-  const { pace, push, turn, drag } = boatRow[kind];
+export const paddle = (was: Helm, kind: BoatKind | Craft, go: number, side: number, dt: number, water: Water): Helm => {
+  const { pace, push, turn, drag } = craftOf(kind);
   const n = Math.max(1, Math.ceil(dt / boatRules.slice)), h = dt / n;
   let at = was;
   for (let k = 0; k < n; k += 1) {
