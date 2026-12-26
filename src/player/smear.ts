@@ -27,10 +27,9 @@ void main() {
     much.value = k;
     heart.value.set(x, y);
     wide.value = size.x / size.y;
-    const { autoClear, info } = renderer, reset = info.autoReset;
-    renderer.autoClear = info.autoReset = false;
+    const { autoClear } = renderer;
+    renderer.autoClear = false;
     renderer.render(scene, eye);
     renderer.autoClear = autoClear;
-    info.autoReset = reset;
   };
 };

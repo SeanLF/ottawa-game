@@ -119,9 +119,6 @@ export const house = ({ outdoors, scene, renderer, camera, plan, view, leaves, s
     rest: (): void => { seen = []; high = null; doors.sees?.(NONE); },
     /** `more` are the rooms of other houses that one sees from the street: they go into the picture with its own, in one go. */
     draw: (city: World, more: readonly Look[] = []): void => {
-      const { info } = renderer;
-      info.autoReset = false;
-      info.reset();
       doors.street.visible = within();
       if (!within()) {
         city(camera);
