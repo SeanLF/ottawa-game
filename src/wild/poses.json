@@ -1,0 +1,26 @@
+{
+  "goose": {
+    "up": { "turns": [52, -16, -90], "pitch": 4 },
+    "stand": { "turns": [66, -44, -76], "pitch": 2 },
+    "walk": { "turns": [52, -26, -80], "pitch": 0 },
+    "graze": { "turns": [-88, -58, 8], "pitch": -13 },
+    "rest": { "turns": [92, -92, -56], "pitch": 3 },
+    "swim": { "turns": [62, -36, -80], "pitch": 4 },
+    "hiss": { "turns": [-54, 16, -16], "pitch": -9 },
+    "fly": { "turns": [-48, 2, -6], "pitch": 0 },
+    "climb": { "turns": [-30, -10, -20], "pitch": 16 },
+    "brake": { "turns": [6, -10, -50], "pitch": 30 }
+  },
+  "gosling": {
+    "up": { "turns": [36, -8, -86], "pitch": 4 },
+    "stand": { "turns": [36, -20, -76], "pitch": 2 },
+    "walk": { "turns": [28, -14, -72], "pitch": 0 },
+    "graze": { "turns": [-70, -52, 10], "pitch": -16 },
+    "rest": { "turns": [70, -76, -52], "pitch": 2 },
+    "swim": { "turns": [32, -18, -72], "pitch": 4 },
+    "hiss": { "turns": [28, -14, -72], "pitch": 0 },
+    "fly": { "turns": [28, -14, -72], "pitch": 0 },
+    "climb": { "turns": [28, -14, -72], "pitch": 0 },
+    "brake": { "turns": [28, -14, -72], "pitch": 0 }
+  }
+}
