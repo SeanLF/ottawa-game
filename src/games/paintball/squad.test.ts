@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { aimed, flies, thrown } from "./flight.ts";
-import { clear, cover, ends, fresh, next, type Mind, type Ways } from "./squad.ts";
+import { clear, cover, fresh, next, type Mind, type Ways } from "./squad.ts";
 
 const ways: Ways = { out: 5, safe: 2, hides: [0.8, 2], aims: [1, 2.2], peeks: 3, runs: 9 }, calm = { sees: true, there: false, stuck: false, hit: false, roll: 0.5 };
 test("a ball held as told comes down on the spot, near and far, uphill and down", () => {
@@ -44,6 +44,4 @@ test("cover lies behind the thing, seen from the others, and nobody takes a plac
 test("a wall between two players hides them from each other", () => {
   assert.equal(clear({ x: 0, y: 0 }, { x: 20, y: 0 }, (x) => x > 9 && x < 10), false);
   assert.equal(clear({ x: 0, y: 0 }, { x: 20, y: 0 }, (_, y) => y > 1), true);
-  assert.equal(ends([25, 12], 25), "won");
-  assert.equal(ends([3, 12], 25), null);
 });

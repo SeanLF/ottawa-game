@@ -45,6 +45,8 @@ export const late = (line: readonly Turn[], t: number, side: number, by: number)
 /** When he stumbles next; `luck` is 0 to 1. */
 export const stumbles = (had: number, t: number, luck: number): number => { const [a, b] = table.stumbles.every; return had >= table.stumbles.from ? t + a + (b - a) * luck : Infinity; };
 
+/** The hour at which bars begin to pour. */
+export const taps = table.hours[0];
 /** A bar pours from late in the morning until two at night. */
 export const pours = (hour: number): boolean => { const [a, b] = table.hours; return (hour >= a && hour < b) || hour + 24 < b; };
 type Front = readonly [ax: number, ay: number, bx: number, by: number, ...rest: unknown[]];

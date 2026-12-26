@@ -1,5 +1,5 @@
 import type { Spec } from "@json-render/core";
-import { type Control, layered, mouse, touch } from "../controls";
+import { type Control, input, layered, mouse, touch } from "../controls";
 import { conflicts, PARTS } from "../controls/resolve.ts";
 import { readings } from "../stats";
 import { catalog, type How } from "./catalog";
@@ -36,7 +36,7 @@ export const makeSpec = (finger: boolean, family: Family, touchpad: boolean) => 
   const fingers = touch.map(({ side, says, how, symbol, at: [x, y, r] }) => ({ side: side as "left" | "right", id: put(`label ${says}`, "Label", { side, points: partAt(Array.from({ length: 24 }, (_, n) => [x + r * Math.cos(n / 12 * Math.PI), y + r * Math.sin(n / 12 * Math.PI)]).flat()).points, via: [], keys: [] }, [put(`touch ${says}`, "Row", { says, also: how, how: [{ kind: "symbol", name: symbol }] })]) }));
 
   put("lists", "Grid", { columns: columns.length, gap: "xl", className: null }, columns);
-  put("sheet", "Tabs", { tabs: [{ label: finger ? "Touch" : "Keyboard and mouse", value: "desk" }, { label: "Controller", value: "pad" }], defaultValue: null, value: { $bindState: "/tab" } }, [
+  put("sheet", "Tabs", { tabs: [{ label: finger ? "Touch" : input.mice() ? "Keyboard and mouse" : "Keyboard", value: "desk" }, { label: "Controller", value: "pad" }], defaultValue: null, value: { $bindState: "/tab" } }, [
     finger ? put("desk", "Stage", { of: "touch" }, sidesOf("touch", fingers), { $state: "/tab", eq: "desk" }) : put("desk", "Either", {}, [put("keyboard", "Keyboard", {}), "lists"], { $state: "/tab", eq: "desk" }),
     put("stage", "Stage", { of: "pad" }, sidesOf("pad", buttons), { $state: "/tab", eq: "pad" }),
   ]);

@@ -4,8 +4,9 @@ import { me, uni } from "../core";
 import { draws } from "../day/busy.ts";
 import { day } from "../day/index";
 import { table as hours } from "../day/shape.ts";
-import { margin } from "../day/shut.ts";
-import { pours } from "../drink/rules.ts";
+import { margin, next as opensNext } from "../day/shut.ts";
+import { note } from "../chrome/view";
+import { pours, taps } from "../drink/rules.ts";
 import { outlines } from "../houses/outline.ts";
 import { standing } from "../houses/lot.ts";
 import { banks } from "../seats/places.ts";
@@ -32,7 +33,7 @@ import { type Goods, things } from "./things";
 import { greets, tillAt } from "./till";
 
 /** Metres to a door within which its shop is built, beyond which it goes again, and within which one looks in through the glass. */
-const NEAR = 32, FAR = 46, SHOWS = 15, MOST = 3, CLOSER = 5, REACH = 3, SCAN = 0.4, BITE = 2.5, /** The same while he already stands before a front whose room is not there. */ HASTE = 7, WAKE = 2.4, CELL = 128, PATIENCE = 600, SKY = 2, SUN = 0.95, QUIET = 0.2, PEOPLE = 9973;
+const NEAR = 32, FAR = 46, SHOWS = 15, MOST = 3, CLOSER = 5, REACH = 3, SCAN = 0.4, BITE = 2.5, /** The same while he already stands before a front whose room is not there. */ HASTE = 7, WAKE = 2.4, CELL = 128, PATIENCE = 600, SKY = 2, SUN = 0.95, QUIET = 0.2, PEOPLE = 9973, /** Metres to a shut door at which it says when it opens, and for how long. */ DOOR = 2.2, SAYS = 3500, /** From where on it would say so again. */ LEAVES = 9;
 interface City {
   outdoors: THREE.Scene; renderer: THREE.WebGLRenderer; camera: THREE.PerspectiveCamera; view: () => Portal;
   /** The blocks with the houses of the city he is in. */ blocks: () => ReadonlyMap<string, Block>;
@@ -47,11 +48,17 @@ export const opens = ({ kind }: Pick<Premise, "kind">): boolean => {
   const { hour, style } = world.get(), row = hours.rooms.find((r) => r.room === kind.hours);
   return versionOf(style)?.open === true || (kind.hours ? !row || margin(row, day(), hour) > 0 : pours(hour));
 };
+const clock = (hour: number): string => { const m = Math.round(hour * 60) % 1440; return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`; };
+/** What stands on the door of a shop that is shut now. */
+export const doorSays = ({ kind }: Pick<Premise, "kind">): string => {
+  const row = hours.rooms.find((r) => r.room === kind.hours), when = kind.hours ? row && opensNext(row, day(), world.get().hour) : { days: 0, hour: taps };
+  return !when ? "Closed today" : when.days === 0 ? `Opens at ${clock(when.hour)}` : when.days === 1 ? `Opens tomorrow at ${clock(when.hour)}` : "Closed today";
+};
 /** The shops along the streets. Nothing about one is written down: its room follows from its front and its house, and only the nearest few exist at a time. They share one scene with one set of lights and people. */
 export const street = ({ outdoors, renderer, camera, view, blocks, height, taken, frees, now }: City) => {
   const scene = new THREE.Scene(), prep = ready(renderer, scene, () => {}), found = new WeakMap<Block, Premise[]>(), known = new WeakMap<Block, { houses: House[]; on: ReturnType<typeof standing> }>(), live: Shop[] = [], skins = new Map<THREE.Material, THREE.Material>(), pieces: Piece[] = [];
   const sun = new THREE.DirectionalLight(0xfff1dc, SUN), sky = new THREE.HemisphereLight(0xfffaf0, 0xf1e4d0, SKY), skin = (m: THREE.Material): THREE.Material => { const had = skins.get(m) ?? m.clone(); skins.set(m, had); return had; };
-  let begun = false, broken = false, stands: Awaited<ReturnType<typeof visitors>> | null = null, standers: Public | null = null, since = 0, reads = false, room: World | null = null;
+  let begun = false, broken = false, stands: Awaited<ReturnType<typeof visitors>> | null = null, standers: Public | null = null, since = 0, reads = false, room: World | null = null, told: Premise | null = null;
   sun.position.set(0.35, 1, 0.25);
   const wait = function* (all: Promise<unknown>): Work { let left = true; all.finally(() => { left = false; }); for (let k = 0; k < PATIENCE && left; k += 1) yield "wait"; };
   const begin = function* (): Work {
@@ -151,13 +158,15 @@ export const street = ({ outdoors, renderer, camera, view, blocks, height, taken
     reads = false;
     if (!others) { for (const s of [...live]) drop(s); return; }
     for (const s of live.filter((one) => one.far() > FAR || (one.far() > SHOWS + CLOSER && !opens(one.premise)))) drop(s);
-    let read = false;
+    let read = false, shut: Premise | null = null;
     for (let p = -1; p <= 1; p += 1) for (let q = -1; q <= 1; q += 1) {
       const b = all.get(`${i + p},${j + q}`), x = Math.max(b ? b.i * CELL - me.x : 0, b ? me.x - (b.i + 1) * CELL : 0), y = Math.max(b ? b.j * CELL - me.y : 0, b ? me.y - (b.j + 1) * CELL : 0);
       if (!b || Math.hypot(Math.max(0, x), Math.max(0, y)) > NEAR || (read && !found.has(b))) continue;
       read ||= !found.has(b);
-      near.push(...(shopsOf(b, others) ?? []).filter((one) => away(one) < NEAR && opens(one)));
+      for (const one of shopsOf(b, others) ?? []) { const far = away(one); if (far >= NEAR) continue; if (opens(one)) near.push(one); else if (far < DOOR && (!shut || far < away(shut))) shut = one; }
     }
+    if (told && away(told) > LEAVES) told = null;
+    if (shut && shut !== told && me.lift < 1) { told = shut; note({ symbol: "", says: doorSays(shut) }, SAYS); }
     const next = near.filter((p) => !live.some((s) => s.premise.id === p.id)).sort((a, b) => away(a) - away(b))[0];
     if (!next || prep.busy()) return;
     if (!begun) { begun = true; prep.add(begin()); return; }

@@ -24,7 +24,7 @@ export const see = <K extends keyof View>(k: K) => store.get(`/${k}`) as View[K]
 export const show = <K extends keyof View>(k: K, v: View[K]) => store.set(`/${k}`, v);
 export const useView = <K extends keyof View>(k: K) => useSyncExternalStore(store.subscribe, () => see(k));
 const HOLD = 2500;
-const inHand = (): Notice => ({ mouse: { symbol: "keyboard", says: "Keyboard and mouse" }, touch: { symbol: "hand.tap", says: "Touch" }, pad: { symbol: logos[input.family()], says: input.pad() } })[input.device()];
+const inHand = (): Notice => ({ mouse: { symbol: "keyboard", says: input.mice() ? "Keyboard and mouse" : "Keyboard" }, touch: { symbol: "hand.tap", says: "Touch" }, pad: { symbol: logos[input.family()], says: input.pad() } })[input.device()];
 let told = { last: inHand().says, when: {} }, hide = 0;
 const notify = () => {
   const notice = inHand(), [next, speak] = tell(told, notice.says, performance.now(), see("finding"));

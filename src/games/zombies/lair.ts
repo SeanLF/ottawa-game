@@ -18,8 +18,8 @@ export const sees = (map: Pick<Field, "open">, eye: Eye, px: number, py: number)
 };
 const apart = (a: number, b: number): number => { const d = Math.abs(a - b) % TURN; return Math.min(d, TURN - d) / Math.PI; };
 /** Where the next one comes from: a shop door, round a corner or behind his back, never before his eyes, and from another side than the last few did. `lot` gives numbers from 0 to 1. */
-export const lair = (map: Field, eye: Eye, fronts: Iterable<Front>, [least, most]: readonly [number, number], lately: readonly number[], lot: () => number): Lair | null => {
-  const ring = map.ring(least, most), fits = (x: number, y: number): boolean => Math.hypot(x - eye.x, y - eye.y) >= CLOSE && !sees(map, eye, x, y), found: Lair[] = [];
+export const lair = (map: Field, eye: Eye, fronts: Iterable<Front>, [least, most]: readonly [number, number], lately: readonly number[], lot: () => number, allowed: (x: number, y: number) => boolean = () => true): Lair | null => {
+  const ring = map.ring(least, most), fits = (x: number, y: number): boolean => Math.hypot(x - eye.x, y - eye.y) >= CLOSE && allowed(x, y) && !sees(map, eye, x, y), found: Lair[] = [];
   for (const [ax, ay, bx, by] of fronts) {
     const long = Math.hypot(bx - ax, by - ay), mx = (ax + bx) / 2, my = (ay + by) / 2;
     if (long < 1 || Math.hypot(mx - eye.x, my - eye.y) > most) continue;
