@@ -5,6 +5,8 @@ import { along, ARCHES, cliff, CLIFF_DECKS, CLIFF_EDGES, PARK, YARD } from "./cl
 import { sheet } from "./sheet.mjs";
 
 const drawn = (fine: boolean): { at: number[]; index: number[] } => { const s = sheet(0, 0); cliff(s, 0, 0, fine); return s.heap.solid; };
+/** The corners of a model as places on the map: east, north, height. */
+const corners = (at: number[]): number[][] => Array.from({ length: at.length / 3 }, (_, k) => [at[k * 3], -at[k * 3 + 2], at[k * 3 + 1]]);
 test("both models are whole and light enough", () => {
   for (const [fine, most] of [[true, 25000], [false, 5000]] as const) { const { at, index } = drawn(fine); assert.ok(at.every(Number.isFinite)); assert.ok(index.length / 3 < most, `${index.length / 3}`); }
 });
@@ -20,5 +22,5 @@ test("nobody walks off the terrace towards the river", () => {
 });
 test("the service road finds its arches open", () => {
   const { at } = drawn(true);
-  for (const [u, , high] of ARCHES) { const [x, y] = along(u, 0), low = Array.from({ length: at.length / 3 }, (_, k) => at.slice(k * 3, k * 3 + 3)).filter((p) => { const [e, n] = [p[0], p[1]]; return Math.abs((e - x) * 0.8988 + (n - y) * 0.4384) < 1 && Math.abs((e - x) * -0.4384 + (n - y) * 0.8988) < 2.3; }).map((p) => p[2]); assert.ok(Math.min(...low.filter((z) => z > YARD + 0.2)) > YARD + high - 0.8); }
+  for (const [u, , high] of ARCHES) { const [x, y] = along(u, 0), low = corners(at).filter((p) => { const [e, n] = [p[0], p[1]]; return Math.abs((e - x) * 0.8988 + (n - y) * 0.4384) < 1 && Math.abs((e - x) * -0.4384 + (n - y) * 0.8988) < 2.3; }).map((p) => p[2]).filter((z) => z > YARD + 0.2); assert.ok(low.length > 4); assert.ok(Math.min(...low) > YARD + high - 0.8, `${u}: ${Math.min(...low)}`); }
 });
