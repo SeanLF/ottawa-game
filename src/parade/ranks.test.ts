@@ -1,13 +1,15 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import bank from "../sound/bank.json" with { type: "json" };
+import posts from "../taking/guards.json" with { type: "json" };
 import { DRUMS, handAt, STICKS, STRIKES } from "./hold.ts";
-import { beatAt, marchOf, nowOf, pieces, placeAt, stand, table, wayOf } from "./ranks.ts";
+import { beatAt, nowOf, pieces, placeAt, stand, table, wayOf } from "./ranks.ts";
+import { drill, GUARD, type One, onMap, placeOf, showOf, type Unit } from "./shows.ts";
 import { dueOf, idle, turned } from "./when.ts";
 import { minds } from "./watching.ts";
 
 const MEMORIAL = { x: 87.407, y: 342.872 }, near = (a: number, b: number, by: number, says?: string): void => { assert.ok(Math.abs(a - b) <= by, `${says ?? ""} ${a} is not ${b}`); };
-const marches = Object.entries(table.ways).map(([name, way]) => [name, marchOf(way)] as const);
+const marches = Object.keys(table.ways).map((name) => [name, showOf(name).units[0].march] as const), guard = showOf(GUARD), everybody = guard.units.flatMap((unit) => unit.people.map((one) => [unit, one] as const)), where = (unit: Unit, one: One, t: number) => placeOf(unit, nowOf(unit.march, t), one);
 
 test("nobody of the band comes within 80 metres of the War Memorial, on any way", () => {
   for (const [name, march] of marches) for (let t = 0; t < march.over; t += 1) for (const p of table.people) { const at = stand(march, nowOf(march, t), p); assert.ok(Math.hypot(at.x - MEMORIAL.x, at.y - MEMORIAL.y) >= 80, `${name} after ${t} s`); }
@@ -53,8 +55,40 @@ test("no two of them stand in one place, and everybody has a neighbour at arm's 
 test("they come in summer at eleven and four when it is dry, and to LeBreton on Canada Day", () => {
   const at = (month: number, hour: number, day = 12, wet = 0) => dueOf({ month, hour, day, wet });
   assert.deepEqual([at(7, 11), at(6, 16.5), at(8, 11.9)], ["hill", "hill", "hill"]);
-  assert.deepEqual([at(5, 11), at(9, 16), at(7, 12), at(7, 10.9), at(7, 11, 12, 0.6)], [null, null, null, null, null]);
+  assert.deepEqual([at(5, 11), at(9, 16), at(7, 12), at(7, 9.9), at(7, 11, 12, 0.6)], [null, null, null, null, null]);
   assert.equal(at(7, 11, 1), "lebreton");
+});
+test("the guard changes at ten from 22 June to 31 August when it is dry", () => {
+  const at = (month: number, day: number, hour = 10, wet = 0) => dueOf({ month, hour, day, wet });
+  assert.deepEqual([at(6, 22), at(7, 15), at(8, 31), at(7, 1)], [GUARD, GUARD, GUARD, GUARD]);
+  assert.deepEqual([at(6, 21), at(9, 1), at(7, 15, 9.9), at(7, 15, 11.5), at(7, 15, 10, 0.6)], [null, null, null, "hill", null]);
+});
+test("the guard has 24 people in two ranks that face each other on the lawn while the band is quiet", () => {
+  const [, old, fresh] = guard.units, t = guard.list[0].lasts + guard.list[1].lasts + guard.list[2].lasts + 5;
+  assert.equal(old.people.length + fresh.people.length, 24);
+  assert.equal(nowOf(old.march, t).plays, false);
+  const a = where(old, old.people[4], t), b = where(fresh, fresh.people[4], t);
+  near(Math.cos(a.face - b.face), -1, 1e-3, "they face each other:");
+  const [ox, oy] = [b.x - a.x, b.y - a.y];
+  assert.ok(ox * Math.cos(a.face) + oy * Math.sin(a.face) > 5, "with room in between");
+});
+test("in the guard's parade nobody walks into anybody, and nobody comes near the War Memorial", () => {
+  for (let t = 0; t < guard.over; t += 0.5) {
+    const all = everybody.map(([unit, one]) => where(unit, one, t));
+    for (const [k, a] of all.entries()) { assert.ok(Math.hypot(a.x - MEMORIAL.x, a.y - MEMORIAL.y) >= 80); for (let j = k + 1; j < all.length; j += 1) { const b = all[j]; assert.ok(Math.hypot(a.x - b.x, a.y - b.y) > 0.55, `${k} and ${j} after ${t} s: ${Math.hypot(a.x - b.x, a.y - b.y).toFixed(2)} m`); } }
+  }
+});
+test("nobody of a parade walks through an officer who stands on the Hill, or through the Centennial Flame", () => {
+  const stands = posts.places["Parliament Hill"].posts.filter((p) => p.kind !== "walks" && !("dream" in p)).flatMap((p) => p.at.map(([x, y]) => [x, y, p.kind === "car" ? 3.5 : 0.9])), all = [...stands, [-153.54, 341.33, 3.2]];
+  for (const name of [GUARD, ...Object.keys(table.ways)]) { const { units, over } = showOf(name); for (const unit of units) for (const one of unit.people) for (let t = 0; t < over; t += 0.5) { const p = where(unit, one, t); for (const [x, y, room] of all) assert.ok(Math.hypot(p.x - x, p.y - y) > room, `${name} ${one.does} at ${p.x.toFixed(1)}, ${p.y.toFixed(1)} after ${t} s`); } }
+});
+test("nobody of the guard jumps, and whoever steps out alone comes back to his own place", () => {
+  for (const [unit, one] of everybody) for (let t = 0.1, was = where(unit, one, 0); t < guard.over; t += 0.1) { const now = where(unit, one, t), far = Math.hypot(now.x - was.x, now.y - was.y); assert.ok(far < 0.32, `${one.rank} ${one.file} goes ${far.toFixed(2)} m in a tenth of a second at ${t.toFixed(1)} s`); was = { ...now }; }
+  for (const { who, rank, file } of drill.steps) { const unit = guard.units[who === "old" ? 1 : 2], one = unit.people.find((p) => p.rank === rank && p.file === file)!, t = unit.march.halts, now = nowOf(unit.march, t), home = stand(unit.march, now, one), at = where(unit, one, t); if (who === "old") near(Math.hypot(home.x - at.x, home.y - at.y), 0, 1e-6, "the relieved sentry is back:"); }
+});
+test("the new sentries stand where the old ones stood", () => {
+  const sentries = (who: "old" | "new") => drill.steps.filter((q) => q.who === who).map((q) => q.goes.filter((g) => g.to).at(-1)!.to!);
+  for (const [k, spot] of sentries("old").entries()) near(Math.hypot(...onMap(spot).map((q, j) => q - onMap(sentries("new")[k])[j]) as [number, number]), 0, 1e-6);
 });
 test("they fall in and out only where he does not see it, and rest in between", () => {
   const go = { due: "hill", over: 100, wet: false };

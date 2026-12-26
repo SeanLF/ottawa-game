@@ -3,7 +3,7 @@ import { clipOf, waveOf, want } from "../sound/clips.ts";
 import { carried } from "../sound/mix.ts";
 import { type From, level } from "../sound/recorded.ts";
 import { enter, leave, type Voice } from "../sound/voices.ts";
-import { pieces } from "./ranks.ts";
+import { pieces, type Piece } from "./ranks.ts";
 
 /** Plays the recordings of the band from the place where the band is in them, so that a foot comes down with the beat however late he arrives. */
 const LOUD = { loud: 0.55, reach: 30 }, AIR = 90, CLEAR = 20000, SIDE = 0.9, SLIDES = 0.2, FORGETS = 1.2, APART = 0.35, FAINT = 0.0015;
@@ -22,10 +22,10 @@ export const tunes = () => {
     on = { piece, zero: c.currentTime - at, s, air, gain, pan, voice };
   };
   /** Says how many seconds the music is ahead of the band, or null when nothing sounds: the band goes by the music. */
-  return (now: { piece: number; into: number; plays: boolean }, { left, far }: From): number | null => {
+  return (list: readonly Piece[], now: { piece: number; into: number; plays: boolean }, { left, far }: From): number | null => {
     if (!asked) { asked = true; want(pieces.map((p) => p.clip)); }
     heard = null;
-    const { clip: id } = pieces[now.piece], clip = clipOf(id), file = waveOf(id), loud = clip ? level(LOUD, clip.loudness, 1, far) * carried(far).loud : 0;
+    const { clip: id } = list[now.piece], clip = clipOf(id), file = waveOf(id), loud = clip ? level(LOUD, clip.loudness, 1, far) * carried(far).loud : 0;
     play((c) => {
       if (!now.plays || !clip || !file || loud < FAINT) { end(c); return; }
       const t = c.currentTime;

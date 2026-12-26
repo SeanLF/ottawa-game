@@ -6,7 +6,7 @@ import table from "./wardrobe.json" with { type: "json" };
 export interface Row { cut: string; light?: boolean; trousers?: boolean; hat?: boolean; scarf?: boolean; boots?: boolean; bare?: boolean; spared?: boolean }
 export type Wear = readonly [coat: number, accent: number, leather: number, pieces: number];
 export const WORN = { hat: 1, scarf: 2, gloves: 4, boots: 8 } as const;
-export const CUTS = ["parka", "puffer", "wool", "serge", "guard", "dress", "duty", "hill", "hide", "sack", "work", "frock", "ulster", "reefer", "bodice", "mantle", "suit", "bright", "vest", "hockey", "turnout", "tactical", "band"] as const;
+export const CUTS = ["parka", "puffer", "wool", "serge", "guard", "dress", "duty", "hill", "hide", "sack", "work", "frock", "ulster", "reefer", "bodice", "mantle", "suit", "bright", "vest", "hockey", "turnout", "tactical", "band", "field"] as const;
 /** Red serge, felt hat, brown leather, dark blue breeches. */
 export const SERGE: Wear = [0x9e1218, 0x8a6b45, 0x4a2a18, WORN.hat + WORN.gloves + WORN.boots + 16];
 const { chill, deep, needs, pieces, coats, accents, leather, legs } = table, people: Record<string, Row> = table.people;
@@ -125,6 +125,16 @@ vec3 guardAt(vec2 at) {
   else if (vGarb > 8.5 && vGarb < 9.5) { c *= 0.55 + 0.45 * smoothstep(0.0, 0.015, at.y); weave = 1.0; }
   else if (vGarb > 9.5 && vGarb < 10.5) { float w = max(fwidth(at.x), 0.002); c = mix(vec3(0.50, 0.010, 0.014), NIGHT, smoothstep(0.016 - w, 0.016 + w, abs(at.x - 0.25))); }
   return c * weave;
+}
+/** What soldiers work in: plain olive with flat pockets, a dark beret and black boots, and nothing on it that says whose they are. */
+vec3 fieldAt(vec2 at) {
+  vec3 c = vDye; float x = (at.x - 0.5) * 1.05, y = at.y * 2.0, weave = 0.93 + 0.07 * sin(at.x * 900.0) * sin(at.y * 1700.0), blot = 0.90 + 0.10 * sin(at.x * 37.0 + 4.0 * sin(at.y * 21.0)) * sin(at.y * 43.0 + 3.0 * sin(at.x * 19.0));
+  if (vGarb < 1.5) { c *= 1.0 - 0.5 * seamAt(x - 0.016, 0.0018); for (float side = -1.0; side < 1.5; side += 2.0) { vec2 q = abs(vec2(x - side * 0.10, y - 1.27)) - vec2(0.062, 0.070); c *= 1.0 - 0.35 * seamAt(max(q.x, q.y), 0.0016); if (max(q.x, q.y) < 0.0) c *= 1.0 - 0.4 * seamAt(y - 1.30, 0.0018); } }
+  else if (vGarb < 2.5) c *= 1.0 - 0.35 * seamAt(y - 0.90, 0.003);
+  else if (vGarb > 5.5 && vGarb < 6.5) return vec3(0.010, 0.022, 0.014);
+  else if (vGarb > 8.5 && vGarb < 9.5) return vec3(0.007);
+  else if (vGarb > 9.5 && vGarb < 10.5) c = vDye * 0.92 * (1.0 - 0.35 * seamAt(abs(y - 0.72) - 0.08, 0.002));
+  return c * weave * blot;
 }
 /** Our own check: lines round and down, which go over into their mean where they are finer than a pixel. */
 vec3 checkAt(vec2 p, float back) {
@@ -369,6 +379,7 @@ vec3 turnoutAt(vec2 at) {
   return c * weave;
 }
 vec3 clothAt(vec2 at) {
+  if (uCut > 22.5) return fieldAt(at);
   if (uCut > 21.5) return bandAt(at);
   if (uCut > 20.5) return tacticalAt(at);
   if (uCut > 19.5) return turnoutAt(at);
