@@ -1,3 +1,4 @@
+import { HOLDS } from "../src/games/zombies/grip.ts";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
@@ -74,4 +75,8 @@ test("the public code follows every way in which a file names another, and holds
 });
 test("the pictures of a face, of hair and of clothes go with the edition that the page names", () => {
   for (const part of ["-face.webp", "-hair.webp", "-body.webp", ".glb"]) assert.ok(callsOf(`folk/you-2-Male_Adult_08${part}`).includes("you-2"), part);
+});
+test("his arms go out for every way to hold something, whoever he is", () => {
+  const known = new Set(namesIn(readFileSync(new URL("../src/games/zombies/bearer.ts", import.meta.url), "utf8")));
+  for (const holds of Object.keys(HOLDS)) for (const name of [`arms-5-${holds}.glb`, `arms-6-${holds}-Female_Adult_01.glb`]) assert.ok(callsOf(name).some((n) => known.has(n)), name);
 });
