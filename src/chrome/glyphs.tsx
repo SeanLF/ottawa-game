@@ -2,7 +2,7 @@ import { cn } from "cn";
 import type { CSSProperties, ReactNode } from "react";
 import { layered, type PadKey } from "../controls";
 import { fitted } from "../controls/console.ts";
-import { type Family, glyphs, keyOn, tones } from "../controls/family.ts";
+import { type Family, glyphs, keyOn } from "../controls/family.ts";
 import { keyName } from "../controls/resolve.ts";
 import type { Side } from "./guide.ts";
 import { Kbd } from "./ui/kbd";
@@ -13,13 +13,13 @@ import { pictureOf } from "./open.ts";
 /** Apple's symbols may not be passed on, so the public page draws free ones. */
 const symbols: Record<string, string> = PUBLIC ? {} : import.meta.glob<string>("./symbols/*.png", { query: "?inline", import: "default", eager: true });
 const symbolOf = (name: string): string => (PUBLIC ? pictureOf(name) : symbols[`./symbols/${name}.png`]);
-export const Sf = ({ name, label, tone, className, ref }: { name: string; label?: string; tone?: string; className?: string; ref?: (e: SVGSVGElement | null) => void }) => (
-  <svg viewBox="0 0 1 1" ref={ref} className={cn("sf size-5", className)} style={{ "--symbol": `url("${symbolOf(name)}")`, ...(tone && { color: tone }) } as CSSProperties} {...(label ? { role: "img", "aria-label": label } : { "aria-hidden": true })}><rect width="1" height="1" /></svg>
+export const Sf = ({ name, label, className, ref }: { name: string; label?: string; className?: string; ref?: (e: SVGSVGElement | null) => void }) => (
+  <svg viewBox="0 0 1 1" ref={ref} className={cn("sf size-5", className)} style={{ "--symbol": `url("${symbolOf(name)}")` } as CSSProperties} {...(label ? { role: "img", "aria-label": label } : { "aria-hidden": true })}><rect width="1" height="1" /></svg>
 );
 /** The buttons of which the public page can draw a filled one. */
 const CUT = /\.(?:circle|horizontal)\.fill$/;
 /** `solid`: the filled one, for buttons, where a thin ring gets lost. */
-export const PadGlyph = ({ k, solid = false, className }: { k: PadKey; solid?: boolean; className?: string }) => { const family = useView("family"), glyph = glyphs[family][k], full = glyph && `${glyph[0]}.fill`; return glyph ? <Sf name={solid && full && (PUBLIC ? CUT.test(full) : `./symbols/${full}.png` in symbols) ? full : glyph[0]} label={glyph[1]} tone={tones[family][k]} className={className} /> : null; };
+export const PadGlyph = ({ k, solid = false, className }: { k: PadKey; solid?: boolean; className?: string }) => { const glyph = glyphs[useView("family")][k], full = glyph && `${glyph[0]}.fill`; return glyph ? <Sf name={solid && full && (PUBLIC ? CUT.test(full) : `./symbols/${full}.png` in symbols) ? full : glyph[0]} label={glyph[1]} className={className} /> : null; };
 const caps: Record<string, string> = { ArrowLeft: "←", ArrowUp: "↑", ArrowDown: "↓", ArrowRight: "→", ShiftLeft: "Shift", ShiftRight: "Shift", Escape: "Esc" };
 export const cap = (k: string) => caps[keyName(k)] ?? keyName(k).replace(/^(Key|Digit)/, "");
 export const Cue = ({ action, className }: { action: string; className?: string }) => {
