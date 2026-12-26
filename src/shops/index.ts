@@ -11,7 +11,7 @@ import { menuOf, never } from "./menus.ts";
 import { type Place, porch, type Spot } from "./porch.ts";
 import { owned, tradeOf } from "./rules.ts";
 
-const LOOKS = 0.25, SHOW = 1600, AGAIN = 1, SHOP = "Shop", MENU = "Menu", WAITS = 20;
+const LOOKS = 0.25, SHOW = 1600, AGAIN = 1, SHOP = "Shop", MENU = "Menu", WAITS = 20, /** So long after he came in he is offered the menu wherever he stands: the counter is up to 14 m from the door, often behind tables. */ WELCOME = 8;
 interface City {
   mall: () => Inside | null;
   /** The house he is in or next to: the Rideau Centre, or a shop on the street. */
@@ -25,16 +25,16 @@ interface City {
 }
 /** A bar shows its menu only where it pours beer; in the other cities it has its own drink, and offers that. */
 export const serves = ({ kind, name }: { kind: string; name: string }): boolean => (kind !== "bar" || world.get().style === "today") && menuOf(name) !== null;
-/** Offers him the shop at whose till he stands, and brings the cars he bought to the door through which he leaves. */
+/** Offers him the shop at whose counter he stands, and a menu as soon as he comes in, and brings the cars he bought to the door through which he leaves. */
 export const shopping = ({ mall, room, pours, eye, free, brings }: City): { step: (dt: number) => void } => {
-  let since = 0, said = 0, here: Shop | null = null, was = false, left = Infinity;
+  let since = 0, said = 0, here: Shop | null = null, was = false, left = Infinity, /** For how long he has been in this house, and -1 outside. */ inn = -1;
   const mine = (): boolean => see("told") && (see("notice").says === SHOP || see("notice").says === MENU);
   const may = (): boolean => { const { game, camera, ride } = world.get(); return see("ready") && game === "none" && camera !== "photo" && ride === "walk" && see("hand") === "empty" && !offered.seated && !offered.now && input.layers.every((l) => l === "thumb"); };
   const look = (): Shop | null => {
-    const z = eye(), at = z === null || !may() ? null : room()?.till(z) ?? null;
+    const z = eye(), house = z === null || !may() ? null : room(), near = house?.till(z ?? 0) ?? null, at = near ?? (inn < WELCOME ? house?.till(z ?? 0, true) ?? null : null);
     if (!at || never(at.name)) return null;
     const menu = serves(at) ? menuOf(at.name) : null, trade = tradeOf(at.kind);
-    return menu || trade ? { name: at.name, trade, menu, pours } : null;
+    return menu || (near && trade) ? { name: at.name, trade, menu, pours } : null;
   };
   input.on("shop", () => { const at = look(); if (!at) return false; hush(); counter.open(at); return true; });
   const cars = (): boolean => {
@@ -52,8 +52,10 @@ export const shopping = ({ mall, room, pours, eye, free, brings }: City): { step
     if ((since += dt) < LOOKS) return;
     said += since;
     if (left < WAITS) left = cars() ? Infinity : left + since;
+    const holds = room()?.holds() ?? false;
+    inn = !holds ? -1 : inn < 0 ? 0 : inn + since;
     since = 0;
-    here = room()?.holds() ? look() : null;
+    here = holds ? look() : null;
     if (!here) { if (mine() && !offered.now) hush(); return; }
     if (mine() && said < AGAIN) return;
     said = 0;

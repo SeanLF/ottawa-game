@@ -47,6 +47,7 @@ test("the line over the menu speaks of the tab only when he needs it", () => {
   assert.equal(credit(menu, table.tab), "Your tab is as long as the menu. The water is still free.");
 });
 test("the map calls some places food that are none, and they have no menu", () => { assert.ok(never("Hopewell Eating Disorders")); assert.equal(menuOf("Hopewell Eating Disorders"), null); assert.equal(menuOf("Nowhere"), null); });
+test("a place whose name says another trade than the map gets no menu that would be wrong", () => { for (const name of ["India Grocery", "Pie Central Bakery", "Sweet Art", "Mad Radish"]) assert.equal(menuOf(name), null, name); });
 test("the note after a meal names what he had and leaves the water out", () => {
   assert.deepEqual(bill([dishOf("falafel"), dishOf("tap-water"), dishOf("mint-tea")], 188), { title: "A meal for $12", line: "Falafel, Mint tea. You have $188." });
   assert.equal(bill([dishOf("falafel"), dishOf("mint-tea"), dishOf("falafel")], -20)?.line, "Falafel (2), Mint tea. You owe $20.");
