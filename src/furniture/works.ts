@@ -8,7 +8,7 @@ import raw from "./works.json" with { type: "json" };
 const n = z.number(), away = n.positive(), piece = z.tuple([z.string()]).rest(n), says = z.string().min(1).max(40);
 const work = z.strictObject({
   name: z.string().min(1), at: z.tuple([n, n]), face: n, city: z.union([z.literal(0), z.literal(1), z.literal(2)]).default(0), see: away, near: away, parts: z.array(piece).min(1), solid: z.array(z.tuple([n, n, away])).default([]),
-  walls: z.tuple([away, away]).optional(), credit: z.strictObject({ at: z.tuple([n, n]), lines: z.array(says).min(1).max(3) }).optional(), names: z.array(z.strictObject({ part: piece, says })).default([]), instead: z.array(z.tuple([n, n, away])).default([]), from: z.string().min(1),
+  /** Where the laser scan has a tree that is the work itself or hides it, and that is in no list of the City. */ clears: z.array(z.tuple([n, n, away])).default([]), walls: z.tuple([away, away]).optional(), credit: z.strictObject({ at: z.tuple([n, n]), lines: z.array(says).min(1).max(3) }).optional(), names: z.array(z.strictObject({ part: piece, says })).default([]), instead: z.array(z.tuple([n, n, away])).default([]), from: z.string().min(1),
 });
 export const works = z.array(work).parse(raw);
 type Work = (typeof works)[number];
@@ -17,7 +17,9 @@ const cellOf = (x: number, y: number): string => `${Math.floor(x / CELL)},${Math
 const beside = ({ at: [x, y], face }: Pick<Work, "at" | "face">, out: number, side: number): [number, number] => [x + Math.cos(face) * out - Math.sin(face) * side, y + Math.sin(face) * out + Math.cos(face) * side];
 const spaced = (from: number, to: number): number[] => { const many = Math.max(1, Math.ceil((to - from) / (POST * 1.8))); return Array.from({ length: many + 1 }, (_, k) => from + ((to - from) * k) / many); };
 export const round = ([wide, deep]: readonly [number, number]): Kind["solid"] => { const half = wide / 2 - POST, back = Math.min(-POST, POST - deep); return [...spaced(-half, half).flatMap((side): Kind["solid"] => [[-POST, side, POST], [back, side, POST]]), ...spaced(back, -POST).flatMap((out): Kind["solid"] => [[out, -half, POST], [out, half, POST]])]; };
-export const onWork = (x: number, y: number): boolean => works.some(({ at, face, walls }) => {
+/** Where no plant of the city data can be: in the walls of a work, or a tree that is the work itself or hides it. */
+export const onWork = (x: number, y: number): boolean => works.some(({ at, face, walls, clears }) => {
+  if (clears.some(([cx, cy, r]) => Math.hypot(x - cx, y - cy) < r)) return true;
   if (!walls) return false;
   const dx = x - at[0], dy = y - at[1], out = dx * Math.cos(face) + dy * Math.sin(face), side = dy * Math.cos(face) - dx * Math.sin(face);
   return Math.abs(side) < walls[0] / 2 && out < 0 && out > -walls[1];
