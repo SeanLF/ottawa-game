@@ -20,6 +20,8 @@ export interface Empty extends Alone { id: number; kind: number; coat: number; m
 export interface Guest { id: number; kind: number; x: number; y: number; z: number; way: number; pitch: number; bank: number; speed: number; flies: boolean; smokes?: boolean }
 /** Where one went into the water, and since when. */
 export interface Fumes { x: number; y: number; z: number; t: number }
+/** The middle of the airport. */
+export const FIELD = [2060, -10924] as const;
 const KEEPS = 4, SHOW = 2600, LEARNS = 6000, NEW: Parked = { id: -1, kind: 0, coat: 0.3, x: 0, y: 0, z: 0, way: 0, mine: true };
 /** The one he has, those he could take, those he left behind and the stands that are empty since. `inside` while the camera is in the cockpit. */
 export const jet: { now: Parked | null; run: Run; near: readonly Parked[]; left: Parked[]; gone: Set<number>; inside: boolean; empty: Empty[]; fumes: Fumes[]; blasts: Blast[]; soots: Soot[]; /** The rides that burn. */ flames: Flames[]; /** Who follows him in the air. */ guests: Guest[]; /** How hard the engines work, 0 to 1. */ works: number } = { now: null, run: parked(0), near: [], left: [], gone: new Set(), inside: false, empty: [], fumes: [], blasts: [], soots: [], flames: [], guests: [], works: 0 };
@@ -61,6 +63,8 @@ export const jets = {
     if (harm < 1) note({ symbol: "", says: `A dent in the ${p.kind >= HELI && part.endsWith("wing") ? "rotor" : part}` }, SHOW);
     return harm >= 1;
   },
+  /** Shots have met it in the air. With 1 its engine is dead: it still glides, and he can land it or jump. */
+  worn: (much: number): void => { const p = jet.now; if (!p) return; const harm = Math.min(1, (p.harm ?? 0) + much); jet.now = { ...p, harm, marks: (p.marks ?? 0) | (1 << (Math.floor(harm * 7) % PARTS.length)) }; knock(0.9); note({ symbol: "", says: harm < 1 ? "You are hit" : "The engine is dead. Jump out, or glide down" }, harm < 1 ? SHOW : LEARNS); },
   /** Up in the air at once, for whoever has the code that gives everything, and for a plane that is his. */
   given: (face: number, lift: number, kind = 0): void => gets({ ...NEW, kind }, kind >= HELI && lift < STOREY ? parked(face, KINDS[kind].craft) : aloft(face, lift, KINDS[kind].craft)),
   hint: (): string | null => { if (jet.now) return stands(jet.run) && performance.now() > tells ? `Leave the ${says()}` : null; const p = meant(); return p && `Take the ${KINDS[p.kind].says}`; },

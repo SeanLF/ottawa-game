@@ -74,7 +74,7 @@ export const wanted = (site: Site, sound: ReturnType<typeof whistle>, caught: ()
   /** While it is dark he is brought to the station, so in the morning he only opens his eyes. */
   const there = (): boolean => Math.hypot(me.x - STATION.x, me.y - STATION.y) < 4;
   for (const one of ["sorry", "jail"] as const) input.on(one, () => { answer = one; });
-  const tells = (what: Moment): string => lineOf(what === "arrest" && BROKEN.some((deed) => sheet.has(deed)) && Math.random() < 0.6 ? "broke" : what, world.get().style, sheet.has("memorial") || (what !== "hurt" && harmed(sheet)), Math.random());
+  const tells = (what: Moment): string => lineOf(what === "arrest" && BROKEN.some((deed) => sheet.has(deed)) && Math.random() < 0.6 ? "broke" : what, world.get().style, sheet.has("memorial") || sheet.has("jet") || (what !== "hurt" && harmed(sheet)), Math.random());
   /** He goes where his answer brings him: on from here, out of the station in the morning, or away from the doctor. */
   const freed = (chose: Answer): void => {
     const steps = trial?.stands ? stepsOf(trial.id) : null;
@@ -206,7 +206,7 @@ export const wanted = (site: Site, sound: ReturnType<typeof whistle>, caught: ()
       if (!life.left && !fresh && end?.kind !== "caught" && was !== "caught") { end = { kind: "caught", since: t, ride: "", hurt: true }; words = blown ? "" : tells("down"); caught(); if (!thrown) lies(-1, Infinity); thrown = false; owes = []; if (!blown) happen("down"); else if (!sheet.has("memorial")) { if (!wreck(sheet)) sheet = charged(sheet, wreckOf(jet.blasts.at(-1)?.kind)); owes = bill(sheet, prices(), again, insurance, { old: past() }).filter((r) => !r.aside); purse.fined(due(sheet, prices(), again, past())); } blown = false; }
       if (end?.kind === "lost" && was !== "lost") { if (!sheet.has("memorial")) { if (!tooMuch(sheet)) { happen("lost", "", top); if (life.left < health.full * SCRAPES) happen("close", "health"); } mail = { rows: bill(sheet, prices(), again, insurance, { old: past(), sent: past() ? 1 : 5 }).filter((r) => !r.aside), until: t + MAILS }; } blank(); }
       if (end?.kind === "caught" && !end.hurt && was !== "caught") {
-        if (!sheet.has("memorial")) happen("caught", "", top);
+        if (!sheet.has("memorial") && !sheet.has("jet")) happen("caught", "", top);
         if (!sheet.has("memorial")) summons();
         end = { kind: "caught", since: t, ride: caught(), ...(trial && { court: "comes" as const }) };
         words = [tells("arrest"), end.ride && `The ${end.ride} goes back.`].filter(Boolean).join(" ");

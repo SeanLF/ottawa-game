@@ -1,1 +1,10 @@
-{"delay":75,"warning":15,"burst":3,"damageEvery":2,"wear":0.04,"low":120,"loses":30,"side":65,"behind":30,"hill":[-52,387],"quiet":3000,"downtown":[-2200,-1800,2400,2200],"radio":"Follow us and land."}
+{
+  "why": "Two fighters of the Air Force that come after him when he flies something he took, in metres, seconds and radians. `kinds`: the planes of hull.ts for which they come, and whether they may shoot at it. `begins` seconds after he is in the air they are `from` metres behind him, so they are beside him 60 to 90 s after. `warns`: between the two warnings and the burst past his nose, which lasts `burst`; then one goes behind him and shoots every `again` seconds, and each time it takes `wear` of his plane; at 1 the engine is dead. Who turns as hard as `dodges` (share of what he can) is missed. `obeys`: with his nose this near to the airport and coming closer he is not shot at. No shot nearer than `quiet` to the Hill or over `downtown` (west, south, east, north). Lower than `low` for `loses` seconds he is lost to them. `port`: so near to the airport the police wait for him.",
+  "kinds": [{ "kind": 0, "shoots": false }, { "kind": 1, "shoots": false }, { "kind": 3, "shoots": true }],
+  "begins": 58, "from": 2600, "leaves": 3,
+  "warns": 16, "repeats": 40, "burst": 2.4, "again": 5, "wear": 0.17, "dodges": 0.75, "obeys": 0.5,
+  "low": 120, "loses": 30,
+  "side": 36, "ahead": 62, "tail": 170, "over": 6, "floor": 70, "gone": 5000,
+  "closes": 210, "pulls": 100, "rocks": 5,
+  "hill": [-52, 387], "quiet": 3000, "downtown": [-2200, -1800, 2400, 2200], "port": 2600
+}
