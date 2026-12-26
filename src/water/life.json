@@ -10,7 +10,7 @@
   "kinds": [
     { "name": "canoe", "long": 5, "today": 3, "dream": 6, "then": 4, "pace": 1.1, "seats": [-1.35, 1.25], "deep": 0.10 },
     { "name": "kayak", "long": 4.2, "today": 4, "dream": 3, "then": 0, "pace": 1.5, "seats": [0], "deep": 0.10 },
-    { "name": "rowing", "long": 4, "today": 2, "dream": 3, "then": 5, "pace": 0.7, "seats": [-0.9, 0.7], "deep": 0.12 },
+    { "name": "rowing", "long": 4, "today": 2, "dream": 3, "then": 5, "pace": 0.7, "seats": [0.1, -1.5], "deep": 0.12 },
     { "name": "tour", "long": 24, "today": 1, "dream": 1, "then": 0, "pace": 1.8, "seats": [4.5], "deep": 0.42 },
     { "name": "police-boat", "long": 5.6, "today": 1, "dream": 1, "then": 0, "pace": 2, "seats": [], "deep": 0.2 }
   ],

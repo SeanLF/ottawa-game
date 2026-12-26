@@ -3,8 +3,8 @@ import { z } from "zod";
 import raw from "./strokes.json" with { type: "json" };
 
 const n = z.number(), amount = n.positive(), whole = z.number().int().positive(), key = z.array(n).length(13), keys = z.array(key).min(1);
-const boat = z.strictObject({ tool: z.enum(["single", "double"]), sits: z.enum(["kneels", "legs"]), seat: z.tuple([n, amount]), floor: amount, beat: amount, out: amount.max(1), stays: whole, long: z.strictObject({ takes: amount, lays: amount, over: n.nonnegative() }), rest: keys, pulls: keys, over: keys.optional() });
-const table = z.strictObject({ why: z.string(), frames: z.strictObject({ pulls: whole, takes: whole, lays: whole, over: whole }), bends: amount, /** How large a paddle is for each sort of people. */ sizes: z.record(z.string(), amount), /** How fast the crew of a boat that hardly moves paddles against his own beat, and how far away their paddles are still drawn. */ crew: z.strictObject({ least: amount.max(1), seen: amount }), boats: z.record(z.enum(["canoe", "kayak"]), boat), tools: z.record(z.enum(["single", "double"]), z.strictObject({ long: amount, blade: z.tuple([amount, amount]), thick: amount, ends: z.union([z.literal(1), z.literal(2)]) })) }).parse(raw);
+const boat = z.strictObject({ tool: z.enum(["single", "double", "oars"]), sits: z.enum(["kneels", "legs", "rows"]), seat: z.tuple([n, amount]), floor: amount, beat: amount, out: amount.max(1), stays: whole, back: z.literal(true).optional(), long: z.strictObject({ takes: amount, lays: amount, over: n.nonnegative() }), rest: keys, pulls: keys, over: keys.optional() });
+const table = z.strictObject({ why: z.string(), frames: z.strictObject({ pulls: whole, takes: whole, lays: whole, over: whole }), bends: amount, /** How large a paddle is for each sort of people. */ sizes: z.record(z.string(), amount), /** How fast the crew of a boat that hardly moves paddles against his own beat, and how far away their paddles are still drawn. */ crew: z.strictObject({ least: amount.max(1), seen: amount }), boats: z.record(z.enum(["canoe", "kayak", "rowing"]), boat), tools: z.record(z.enum(["single", "double", "oars"]), z.strictObject({ long: amount, inner: amount.optional(), blade: z.tuple([amount, amount]), thick: amount, ends: z.union([z.literal(1), z.literal(2)]) })) }).parse(raw);
 export const { frames, boats, tools, bends, sizes, crew } = table;
 export type Paddled = keyof typeof boats;
 export type Tool = keyof typeof tools;
@@ -16,7 +16,7 @@ export const isPaddled = (model: string): model is Paddled => Object.hasOwn(boat
 export interface Held { at: [number, number, number]; way: [number, number, number]; flat: [number, number, number]; left: number; right: number; lift: number; lean: number; twist: number }
 export const holds = (): Held => ({ at: [0, 0, 0], way: [1, 0, 0], flat: [0, 1, 0], left: 0, right: 0, lift: 0, lean: 0, twist: 0 });
 
-const STRIDE = 12, RAD = Math.PI / 180;
+const STRIDE = 12, RAD = Math.PI / 180, PAIR: readonly Side[] = [1, -1], LEFT: readonly Side[] = [1], RIGHT: readonly Side[] = [-1];
 /** The same key on his other side: what was left is right, and the hands have changed. */
 const mirrored = ([x, y, z1, px, py, pz, turn, left, right, lift, lean, twist]: readonly number[]): number[] => [-x, y, z1, -px, py, pz, turn, right, left, lift, lean, -twist];
 /** The hands of a double blade are on both sides of its middle, and its shaft points to the left in every key. */
@@ -39,8 +39,9 @@ export const heldAt = (kind: Paddled, act: Act, side: Side, u: number, out: Held
   const got = made[kind].acts[act === "stows" ? "takes" : act].evaluate(Math.max(0, Math.min(1, act === "stows" ? 1 - u : u))) as ArrayLike<number>, two = tools[boats[kind].tool].ends === 2, turn = got[6];
   const x = got[0] * side, y = got[1], z1 = got[2], px = side > 0 ? got[3] : two ? got[3] - 2 * got[0] : -got[3], py = side < 0 && two ? 2 * y - got[4] : got[4], pz = side < 0 && two ? 2 * z1 - got[5] : got[5], left = side > 0 ? got[7] : two ? -got[8] : got[8], right = side > 0 ? got[8] : two ? -got[7] : got[7];
   const dx = px - x, dy = py - y, dz = pz - z1, long = Math.hypot(dx, dy, dz) || 1, { at, way, flat } = out, up = Math.sin(turn * RAD), ahead = Math.cos(turn * RAD);
-  at[0] = x; at[1] = y; at[2] = z1;
   way[0] = dx / long; way[1] = dy / long; way[2] = dz / long;
+  const { inner } = tools[boats[kind].tool];
+  at[0] = inner ? px - way[0] * inner : x; at[1] = inner ? py - way[1] * inner : y; at[2] = inner ? pz - way[2] * inner : z1;
   const along = way[1] * up + way[2] * ahead, fx = -way[0] * along, fy = up - way[1] * along, fz = ahead - way[2] * along, f = Math.hypot(fx, fy, fz) || 1;
   flat[0] = fx / f; flat[1] = fy / f; flat[2] = fz / f;
   out.left = left; out.right = right; out.lift = got[9]; out.lean = got[10]; out.twist = got[11] * side;
@@ -59,6 +60,7 @@ const EASES = 0.1;
 export const sideFor = (kind: Paddled, { side, made: count }: Pick<Stroke, "side" | "made">, go: number, turn: number): Side => {
   const { tool, stays } = boats[kind];
   if (tool === "double") return -side as Side;
+  if (tool === "oars") return side;
   if (Math.abs(turn) > bends) return (Math.sign(turn) * (go < 0 ? -1 : 1)) as Side;
   return count >= stays ? (-side as Side) : side;
 };
@@ -104,8 +106,10 @@ export const stroked = (was: Stroke, kind: Paddled, go: number, turn: number, dt
   return dips;
 };
 
-/** The rows of a sheet that somebody of the crew goes through again and again. In a canoe the one behind works on the left and the one before him on the right. */
-export const lessonOf = (kind: Paddled, n: number): string => (tools[boats[kind].tool].ends === 2 ? kind : `${kind}-${n % 2 ? "right" : "left"}`);
+/** The tools somebody has in his hands: one, or an oar on each side. */
+export const inHands = (kind: Paddled, side: Side): readonly Side[] => (boats[kind].tool === "oars" ? PAIR : side > 0 ? LEFT : RIGHT);
+/** The rows of a sheet that somebody of the crew goes through again and again. In a rowboat only one rows. In a canoe the one behind works on the left and the one before him on the right. */
+export const lessonOf = (kind: Paddled, n: number): string => (boats[kind].tool !== "single" ? kind : `${kind}-${n % 2 ? "right" : "left"}`);
 /** Where somebody of the crew is in the stroke, when `round` of his rows are done: from 0 to 1. */
 export const strokeAt = (kind: Paddled, n: number, round: number, out: { side: Side; u: number }): { side: Side; u: number } => {
   const r = round - Math.floor(round);
