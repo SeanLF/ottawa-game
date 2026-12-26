@@ -12,15 +12,20 @@ import { worn } from "./worn";
 export type Place = [x: number, y: number, face: number, does: string, lift?: number, sway?: number];
 /** `now` is what somebody does at the moment, `was` what he goes over from: first picture, how many, how many a second, where in it he is. */
 export interface Person { x: number; y: number; z: number | null; face: number; turn: number; kind: number; does: string; now: string; act: number[]; since: number; size: number; seed: number; lift: number; sway: number; look: Look | null }
-const PEOPLE = 95, BEAT = 5.2, LESSON = "feasts-1", OVER = 0.35, POLE = { high: 4.6, long: 1.9, thick: 0.045, far: 420 }, HAND = { long: 0.3, stick: 0.2, thick: 0.006 }, WIND = 0.5, HANDS = ["stand", "stand", "hear", "talk", "phone"];
+const PEOPLE = 95, BEAT = 5.2, LESSON = "feasts-1", OVER = 0.35, TOP = { long: 1.3, stick: 0.8, thick: 0.025 }, POLE = { high: 4.6, long: 1.9, thick: 0.045, far: 420 }, HAND = { long: 0.3, stick: 0.2, thick: 0.006 }, WIND = 0.5, HANDS = ["stand", "stand", "hear", "talk", "phone"];
 /** The guests of a festival: each stands where he was laid down, looks at what is in the sky, and waves the flag he has in his hand. */
 export const party = (scene: THREE.Scene, folk: Company, height: (x: number, y: number) => number | null) => {
   const chance = lots(1620), place = new THREE.Matrix4(), at = new THREE.Vector3(), quaternion = new THREE.Quaternion(), size = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), hand = new THREE.Vector3(), floors = new Map<string, number>();
-  let cloth: Awaited<ReturnType<typeof flags>> | null = null, over: Awaited<ReturnType<typeof worn>> | null = null, asked = false, learned = false, now = 0, passed = 0, above: (Spot & { t: number }) | null = null;
+  let cloth: Awaited<ReturnType<typeof flags>> | null = null, over: Awaited<ReturnType<typeof worn>> | null = null, sewn = false, asked = false, learned = false, now = 0, passed = 0, above: (Spot & { t: number }) | null = null;
+  const flies = (): void => {
+    if (sewn) return;
+    sewn = true;
+    flags(scene).then((made) => { cloth = made; }, (e: unknown) => { console.warn("no flags", String(e)); });
+  };
   const asks = (): void => {
     if (asked) return;
     asked = true;
-    flags(scene).then((made) => { cloth = made; }, (e: unknown) => { console.warn("no flags", String(e)); });
+    flies();
     worn(scene, folk).then((made) => { over = made; }, (e: unknown) => { console.warn("no hats", String(e)); });
     folk.learn(LESSON).then(() => { learned = true; }, (e: unknown) => { console.warn("nobody waves", String(e)); });
   };
@@ -59,6 +64,11 @@ export const party = (scene: THREE.Scene, folk: Company, height: (x: number, y: 
     },
     /** Somebody of the great crowd who has come close. */
     close(p: Close): void { this.put(Object.assign(of(p), { x: p.x, y: p.y })); },
+    /** A small flag on top of a stand; z is where its cloth begins. */
+    top: ([x, y, z]: [number, number, number]): void => {
+      flies();
+      if (cloth && Math.hypot(x - me.x, y - me.y) < POLE.far) cloth.put(x, y, z, TOP.long, TOP.stick, WIND + 0.2 * Math.sin(now * 0.5 + x), 0, x * 1.3 + y, 0.1 + 0.03 * Math.sin(now * 0.8 + y), TOP.thick);
+    },
     pole: ([x, y]: [number, number]): void => {
       if (!cloth || Math.hypot(x - me.x, y - me.y) > POLE.far) return;
       const key = `${x},${y}`, z = floors.get(key) ?? height(x, y);

@@ -3,10 +3,13 @@ import { test } from "node:test";
 import { z } from "zod";
 import models from "../placed/models.json" with { type: "json" };
 import rows from "./events.json" with { type: "json" };
+import kitchens from "./ribs/crews.json" with { type: "json" };
+import { cloths, FACE, type Plan } from "./ribs/face.ts";
 import laid from "./laid.json" with { type: "json" };
 import sky from "./shows.json" with { type: "json" };
 import { all, covers, named, on, soon, when } from "./on.ts";
 
+const { crews } = kitchens;
 const metres = z.number(), spot = z.tuple([metres, metres]), city = z.enum(["today", "solarpunk", "both"]);
 const piece = z.union([z.strictObject({ model: z.enum(["lights", "bunting", "bunting_red"]), from: metres, to: metres, every: z.number().min(3), tilt: z.number() }), z.strictObject({ model: z.string(), at: spot, face: z.number() }), z.strictObject({ model: z.string(), rows: z.array(metres).min(1), seats: z.int().min(1), every: z.number().min(0.7), face: z.number() }), z.strictObject({ crowd: z.int().min(1).max(80), between: spot, half: metres, mingles: z.boolean().optional(), leaves: metres.optional(), paved: z.boolean().optional() }), z.strictObject({ flags: z.tuple([spot, spot]), every: z.number().min(5) })]);
 const shape = z.array(z.strictObject({
@@ -58,6 +61,17 @@ test("on 1 July Canada Day has the ground of the Bluesfest, and on 2 July it is 
   const ids = (day: number): string[] => on(7, 18, "today", day).map((e) => e.id);
   assert.deepEqual(ids(1), ["canada-day", "hill-canada", "sparks-canada"]);
   assert.deepEqual(ids(2), ["lebreton-blues"]);
+});
+test("a rib stand leaves four metres to walk, covers no work of art and has cloths of its own", () => {
+  const walls = Object.entries(laid).flatMap(([id, { pieces }]) => pieces.filter(([m]) => String(m).startsWith("ribs_")).map((p) => ({ id, p, crew: String(p[0]).slice(5) })));
+  assert.equal(walls.filter((w) => w.id === "sparks-ribs").length, crews.length);
+  for (const { id, p: [, x, y, turn], crew } of walls) {
+    const of = (a: number, b: number): [number, number] => [(a - Number(x)) * Math.cos(Number(turn)) + (b - Number(y)) * Math.sin(Number(turn)), (b - Number(y)) * Math.cos(Number(turn)) - (a - Number(x)) * Math.sin(Number(turn))], far = ([ahead, along]: [number, number]): number => Math.hypot(Math.max(0, Math.abs(ahead) - 2.3), Math.max(0, Math.abs(along) - 6));
+    assert.ok(crews.some((c) => c.id === crew), crew);
+    for (const [a, b, r] of rows.find((e) => e.id === id)!.free) assert.ok(far(of(a, b)) > r / 2, `${crew} stands before a work of art`);
+    for (const [m, a, b] of laid[id as keyof typeof laid].pieces) if (String(m).startsWith("table_")) { const [ahead, along] = of(Number(a), Number(b)); assert.ok(ahead < 0 || Math.abs(along) > 7 || ahead > 2.4 + 4 * 0.9, `${crew}: a table ${ahead.toFixed(1)} m ahead`); }
+  }
+  for (const { plan } of crews) { const all = cloths(plan as Plan); for (const { at: [x, y, w, h], sort } of all) { assert.ok(x >= 0 && y >= 0 && x + w <= FACE.wide + 0.001 && y + h <= FACE.tall + 0.001, `${plan} ${sort}`); for (const { at: [a, b, p, q] } of all) assert.ok((a === x && b === y) || a >= x + w - 0.001 || a + p <= x + 0.001 || b >= y + h - 0.001 || b + q <= y + 0.001, `${plan}: two cloths over each other`); } }
 });
 test("the ground of an event is taken in its months only", () => {
   assert.equal(covers(-145, 189, 12, "today")?.id, "sparks-lights");
