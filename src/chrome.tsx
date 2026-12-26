@@ -30,7 +30,7 @@ import { live, say, see, type SheetName, show, store } from "./chrome/view";
 export interface Me { x: number; y: number; look: number; tilt: number; lift: number; dream: number; indoors: number | null }
 export interface World {
   me: Me; still: boolean;
-  tiles: Map<string, { i: number; j: number; signs: readonly Sign[] }>; busy: Map<string, unknown>; decks: Deck[];
+  tiles: Map<string, { i: number; j: number; signs: readonly Sign[]; silent: readonly Sign[] }>; busy: Map<string, unknown>; decks: Deck[];
   go(x: number, y: number, land?: boolean, more?: { face?: number; tilt?: number }): void; clearSpot(x: number, y: number): [number, number]; solid(x: number, y: number): unknown; turn(): void;
   tour(): { x: number; y: number; rush?: unknown } | null; speed(): number; street(): string; roads(): Road[]; shown(): boolean; share(): number;
   there(x: number, y: number): boolean; mall(): Pick<Inside, "plan" | "nearest" | "outside" | "ready"> | null; /** The house he is in, the shopping centre or another one. */ house(): Pick<Inside, "plan"> | null; enter(x: number, y: number, level: number): void; /** Into a hall, however far away. */ arrive(to: Stand): void;
