@@ -33,6 +33,8 @@ export const received = (id: string, [coat, wrap, lower, on]: Wear): Wear => [co
 export const indoors = ([coat, accent, trousers, on]: Wear, seed: number): Wear => [coat, accent, trousers, on & ~(WORN.gloves | (toss(seed, 9) < 0.55 ? WORN.hat : 0) | (toss(seed, 10) < 0.5 ? WORN.scarf : 0))];
 /** Swimwear is told by a coat below zero: its colour is that of the trunks, and the accent says whether it reaches the chest. The whole body below the head is painted, so no other model is needed. */
 export const swimsuit = (colour: number, whole: boolean): Wear => [-1 - colour, whole ? 1 : 0, 0, 0];
+/** A T-shirt over what somebody wears anyway, told like swimwear: its colour, whether it has a maple leaf in the other colour, and whether a leaf is painted on both cheeks too. */
+export const tee = (colour: number, leafed: boolean, painted: boolean): Wear => [-1 - colour, 2 + (leafed ? 1 : 0) + (painted ? 2 : 0), 0, 0];
 const inks = (list: readonly string[]): string => list.map((c) => `vec3(${[1, 3, 5].map((k) => ((Number.parseInt(c.slice(k, k + 2), 16) / 255) ** 2.2).toFixed(4)).join()})`).join(), LEGS = inks(legs);
 /** Added to the pieces somebody wears: 128 for each of the seven steps of an illness, and grey hair. */
 export const ILL = 128, GREY = 1024, /** And one more when the fine face is drawn, so that the old skin under it is not. */ BARE = 2048, /** And one more for whoever sits in a bus or a train, where it is dull. */ ABOARD = 4096;
@@ -73,6 +75,9 @@ vec3 fitted(vec3 p) {
   return hat ? p : uSkull + (p - uSkull) * (1.0 + (g > 3.5 && g < 4.5 ? 0.0 : puff) * 1.5);
 }`;
 export const HIDDEN = "if (gone) gl_Position = vec4(0.0, 0.0, 2.0, 1.0);";
+/** A plain maple leaf, 19 high with its tip at 2 and the end of its stem at 21. */
+export const LEAFED = `const vec2 LEAF[14] = vec2[14](vec2(0.00, 2.00), vec2(2.00, 5.00), vec2(4.00, 5.00), vec2(2.37, 9.90), vec2(5.79, 6.00), vec2(6.79, 7.73), vec2(10.39, 7.96), vec2(8.79, 11.19), vec2(9.79, 13.00), vec2(4.00, 16.00), vec2(5.00, 18.00), vec2(1.00, 17.25), vec2(1.00, 21.00), vec2(0.00, 21.00));
+bool leafAt(vec2 p) { p.x = abs(p.x); if (p.x > 10.4 || p.y < 2.0 || p.y > 21.0) return false; bool odd = false; for (int k = 0; k < 14; k++) { vec2 a = LEAF[k], b = LEAF[k == 13 ? 0 : k + 1]; if ((a.y > p.y) != (b.y > p.y) && p.x < (b.x - a.x) * (p.y - a.y) / (b.y - a.y) + a.x) odd = !odd; } return odd; }`;
 /** The colours of all clothes, by piece and cut. The cuts "duty" (Mounted Police) and "hill" (Parliamentary Protective Service) use the fur piece as a vest: metres from its middle and its lower edge, the back in the lower half. A letter is a set of strokes: top, upper left, upper right, middle, lower left, lower right, bottom, and one down the middle for I. */
 export const CLOTH = `
 flat varying float vGarb; flat varying float vIll; flat varying vec3 vDye; flat varying vec4 vTwo; flat varying float vSwim; varying vec2 vRest; uniform float uCut;
@@ -85,8 +90,7 @@ vec3 hideOf(vec3 c) {
   return mix(coat, vec3(0.010, 0.008, 0.007), vIll * smoothstep(0.25, 0.8, vRest.y));
 }
 float quiltAt(vec2 at) { return vGarb < 2.5 && uCut > 0.5 && uCut < 1.5 ? abs(fract(at.y * 2.0 / 0.068) - 0.5) * 2.0 : -1.0; }
-const vec2 LEAF[14] = vec2[14](vec2(0.00, 2.00), vec2(2.00, 5.00), vec2(4.00, 5.00), vec2(2.37, 9.90), vec2(5.79, 6.00), vec2(6.79, 7.73), vec2(10.39, 7.96), vec2(8.79, 11.19), vec2(9.79, 13.00), vec2(4.00, 16.00), vec2(5.00, 18.00), vec2(1.00, 17.25), vec2(1.00, 21.00), vec2(0.00, 21.00));
-bool leafAt(vec2 p) { p.x = abs(p.x); if (p.x > 10.4 || p.y < 2.0 || p.y > 21.0) return false; bool odd = false; for (int k = 0; k < 14; k++) { vec2 a = LEAF[k], b = LEAF[k == 13 ? 0 : k + 1]; if ((a.y > p.y) != (b.y > p.y) && p.x < (b.x - a.x) * (p.y - a.y) / (b.y - a.y) + a.x) odd = !odd; } return odd; }
+${LEAFED}
 float pocketsAt(float x, float y) {
   vec2 up = vec2(abs(x) - 0.098, y - 1.262), low = vec2(abs(x) - 0.105, y - 0.915); float box = max(abs(up.x) - 0.052, abs(up.y) - 0.062), wide = max(abs(low.x) - 0.066, abs(low.y) - 0.075);
   return 1.0 - 0.45 * max(seamAt(box, 0.0016), seamAt(wide, 0.0016)) - 0.4 * (box < 0.0 ? max(seamAt(up.y - 0.028 + 0.10 * abs(up.x), 0.0016), up.y < 0.02 ? seamAt(up.x, 0.0014) : 0.0) : 0.0) - 0.4 * (wide < 0.0 ? seamAt(low.y - 0.045, 0.0016) : 0.0);
@@ -366,7 +370,14 @@ vec3 clothAt(vec2 at) {
 const PALE = `vec3 paler(vec3 c) { float wide = c.r - c.b, hue = (c.g - c.b) / max(wide, 0.0001), much = ${heads.paler.toFixed(3)} * smoothstep(0.02, 0.14, hue) * (1.0 - smoothstep(0.45, 0.7, hue)) * smoothstep(0.25, 0.5, wide / max(c.r, 0.001)); vec3 to = c * exp2(much * vec3(0.0, 0.35, 1.0)); const vec3 L = vec3(0.2126, 0.7152, 0.0722); return to * dot(c, L) / max(dot(to, L), 0.0001); }`;
 const PALER = "bool sees = false;\n#ifdef FINE\nsees = vKind > 1.5;\n#endif\nif (vGarb < 0.5 && !sees) diffuseColor.rgb = paler(diffuseColor.rgb);";
 /** The head keeps the right third of the picture, the body the rest. Skin takes the tone of the cheek and the folds of the cloth that was there. */
-const SWIM = `if (vSwim > 0.5 && vGarb < 0.1 && vMapUv.x < 0.6667) {
+const SWIM = `if (vSwim > 2.5 && vGarb < 0.1) {
+  if (vMapUv.x < 0.6667) {
+    float x = vRest.x, y = vRest.y * 1.65, soft1 = fwidth(y) + 0.003, sleeve = (x - 0.21) * 0.72 - (y - 1.43) * 0.69, on1 = smoothstep(0.90 - soft1, 0.90 + soft1, y) * (x < 0.26 ? 1.0 : 1.0 - smoothstep(0.23 - soft1, 0.23 + soft1, sleeve)) * (1.0 - (1.0 - smoothstep(0.080, 0.088, x)) * smoothstep(1.455 - soft1, 1.455 + soft1, y + 0.35 * x));
+    vec3 around1 = textureLod(map, vMapUv, 5.0).rgb, dye = vDye; float fold = clamp(dot(diffuseColor.rgb, vec3(0.33)) / max(dot(around1, vec3(0.33)), 0.01), 0.72, 1.2);
+    if (mod(vSwim, 2.0) < 0.5 && x < 0.13 && leafAt(vec2(x * 78.0, 11.5 - (y - 1.24) * 78.0))) dye = vDye.g > 0.4 ? vec3(0.50, 0.010, 0.016) : vec3(0.80, 0.79, 0.76);
+    diffuseColor.rgb = mix(diffuseColor.rgb, dye * (0.55 + 0.45 * fold), on1);
+  } else if (vSwim > 4.5) { vec2 cheek1 = (vMapUv - vec2(0.66667, 0.0)) * vec2(3.0, 2.0); if (cheek1.y < 0.6 && leafAt(vec2((abs(cheek1.x - 0.5) - 0.095) * 330.0, 11.5 + (cheek1.y - 0.40) * 300.0))) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.50, 0.012, 0.018), 0.85); }
+} else if (vSwim > 0.5 && vGarb < 0.1 && vMapUv.x < 0.6667) {
   vec3 cheek = paler(textureLod(map, vec2(0.835, 0.235), 5.0).rgb), around1 = textureLod(map, vMapUv, 5.0).rgb; float fold = clamp(dot(diffuseColor.rgb, vec3(0.33)) / max(dot(around1, vec3(0.33)), 0.01), 0.80, 1.15), soft1 = fwidth(vRest.y) + 0.003, wide1 = fwidth(vRest.x) + 0.004;
   float trunks = smoothstep(0.375 - soft1, 0.375 + soft1, vRest.y) * (1.0 - smoothstep(0.605 - soft1, 0.605 + soft1, vRest.y)), whole = smoothstep(0.505 - soft1, 0.505 + soft1, vRest.y + vRest.x * -0.25) * (1.0 - smoothstep(0.80 - soft1, 0.80 + soft1, vRest.y)) * (1.0 - smoothstep(0.185 - wide1, 0.185 + wide1, vRest.x)), on1 = vSwim > 1.5 ? whole : trunks * (1.0 - smoothstep(0.29, 0.30, vRest.x));
   diffuseColor = vec4(mix(cheek * fold, vDye * (0.7 + 0.3 * fold), on1), 1.0);

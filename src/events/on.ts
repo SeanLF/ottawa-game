@@ -2,20 +2,21 @@ import rows from "./events.json" with { type: "json" };
 import sky from "./shows.json" with { type: "json" };
 
 export type Style = "today" | "solarpunk";
-export interface Event { id: string; name: string; also: string; city: Style | "both"; months: number[]; hours: number[]; line: number[][]; half: number; see: number[]; /** Month and day, for what is on for single days. */ days?: number[][] }
+export interface Event { id: string; name: string; also: string; city: Style | "both"; months: number[]; hours: number[]; line: number[][]; half: number; see: number[]; /** Month and day, for what is on for single days. */ days?: number[][]; /** The guests come in red and white, with flags. */ red?: true }
 /** What the search and the map show: `until` in hours on the 24 h clock, above 24 after midnight; x, y is open ground, with `look` towards the event. */
 export interface Found { id: string; name: string; also: string; until: number; x: number; y: number; look: number }
 export const all = rows as readonly Event[];
-/** With those that take no ground: a show in the sky for one day. */
-export const named: readonly Event[] = [...all, ...(sky.found as readonly Event[])];
-/** The pieces of an event stand all month, day and night. */
-export const stands = (e: Event, month: number, style: Style): boolean => e.months.includes(month) && (e.city === "both" || e.city === style);
+/** With those that take no ground: a show in the sky for one day. What happens in two places has one name and is found once, at the first. */
+export const named: readonly Event[] = [...all, ...(sky.found as readonly Event[])].filter((e, k, list) => list.findIndex((o) => o.name === e.name) === k);
+const comes = (e: Event, month: number, style: Style, day: number | null): boolean => e.months.includes(month) && (e.city === "both" || e.city === style) && (!e.days || e.days.some(([m, d]) => m === month && d === day));
+/** The pieces of an event stand all month, day and night. One for a single day takes the place of whatever has the same ground that month. */
+export const stands = (e: Event, month: number, style: Style, day: number | null = null): boolean => comes(e, month, style, day) && (Boolean(e.days) || !all.some((o) => o.days && comes(o, month, style, day) && Math.hypot(o.line[0][0] - e.line[0][0], o.line[0][1] - e.line[0][1]) < o.half));
 /** People come only while it is open. */
 export const open = ({ hours: [from, to] }: Event, hour: number): boolean => (hour >= from && hour < to) || hour + 24 < to;
-export const on = (month: number, hour: number, style: Style): Found[] => all.filter((e) => stands(e, month, style) && open(e, hour)).map(({ id, name, also, hours: [, until], see: [x, y, look] }) => ({ id, name, also, until, x, y, look }));
+export const on = (month: number, hour: number, style: Style, day: number | null = null): Found[] => all.filter((e) => stands(e, month, style, day) && open(e, hour)).map(({ id, name, also, hours: [, until], see: [x, y, look] }) => ({ id, name, also, until, x, y, look }));
 const beside = ([[ax, ay], [bx, by]]: number[][], x: number, y: number): number => { const dx = bx - ax, dy = by - ay, u = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(x - ax - dx * u, y - ay - dy * u); };
 /** The event whose ground this is, so that nothing else is put there; null when the place is free this month. */
-export const covers = (x: number, y: number, month: number, style: Style): Event | null => all.find((e) => stands(e, month, style) && beside(e.line, x, y) <= e.half) ?? null;
+export const covers = (x: number, y: number, month: number, style: Style, day: number | null = null): Event | null => all.find((e) => stands(e, month, style, day) && beside(e.line, x, y) <= e.half) ?? null;
 /** When to go there: at once if it is on, else in the next month that has it, and a while after it opens. The day matters only where it lasts single days. */
 export const when = (e: Event, month: number, hour: number): { month: number; day?: number; hour: number } | null => {
   if (e.months.includes(month) && open(e, hour) && !e.days) return null;
