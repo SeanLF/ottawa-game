@@ -24,7 +24,7 @@ export const WHAT = {
   fined: "he is arrested and gets a bill; much: dollars",
   head: "his shot hits a head; kind: zombie, officer, person",
   cured: "somebody bitten is well again because of him; kind: adult, dog",
-  over: "a round ends; kind: zombies won, zombies lost, paintball won; much: seconds it lasted",
+  over: "a round ends; kind: zombies won, zombies lost, paintball won, dogfight won; much: seconds it lasted",
   took: "he takes a ride that is not his; kind: its model",
   wanted: "the Mounties want him more; much: the leaves he has now",
   lost: "the Mounties lose him; much: the most leaves he had",

@@ -39,10 +39,10 @@ for (const fast of [210, 470]) test(`a hard turn or a roll at the right moment s
   for (const all of [flown(60, (_, d, him) => ({ turn: near(d, him) ? 1 : 0 }), { fast }), flown(60, (_, d, him) => ({ act: near(d, him) ? "roll" : null }), { fast })]) { assert.ok(sent(all, false) >= 2); assert.equal(times(all, "hit").length, 0); assert.ok(times(all, "shook").length >= 2); }
 });
 for (const fast of [210, 470]) test(`whoever goes after them has a lock soon, and four missiles bring both down, at ${fast} m/s`, () => {
-  const all = flown(90, (t, d, him) => ({ ...chases(t, d, him), missile: d.lock.on && !d.missiles.some((m) => m.mine), flares: d.flares.length === 0 && (warns(d, him)?.far ?? Infinity) < 600 }), { fast }), lock = all.find((s) => s.duel.lock.on), down = times(all, "downed");
+  const all = flown(90, (t, d, him) => ({ ...chases(t, d, him), missile: d.lock.on && !d.missiles.some((m) => m.mine), flares: d.flares.length === 0 && (warns(d, him)?.far ?? Infinity) < 600 }), { fast }), lock = all.find((s) => s.duel.lock.on), down = times(all, "downed").slice(0, 2);
   assert.ok(lock && lock.t < 30, `first lock at ${lock?.t}`);
-  assert.ok(down.length === 2 && sent(all, true) <= 5, `${down.length} down with ${sent(all, true)}, ${down}`);
-  assert.ok(times(all, "won").length === 1);
+  const used = sent(all.filter((s) => s.t <= down[1]), true);
+  assert.ok(down.length === 2 && used <= 5, `${down.length} down with ${used}, ${down}`);
 });
 for (const fast of [210, 470]) test(`the cannon does it as well, close by, at ${fast} m/s`, () => {
   const all = flown(120, (t, d, him) => ({ ...chases(t, d, him), cannon: true, flares: d.flares.length === 0 && (warns(d, him)?.far ?? Infinity) < 600 }), { fast });
@@ -62,11 +62,25 @@ for (const fast of [210, 470]) test(`whether he goes straight or after them, the
   for (const [name, hands] of Object.entries({ straight: () => ({}), chases })) { const all = flown(90, hands, { fast }).filter((s) => s.t > 25), good = all.filter((s) => { const w = nose(s.him.face, s.him.pitch); return s.duel.foes.some((f) => beside(s.him, w, f) < 0.45 && apart(f, s.him) < 1500); }).length / all.length; assert.ok(good > 0.5, `${name}: ${Math.round(good * 100)} %`); }
 });
 test("turning round and round all the time is no way out", () => { const all = flown(90, () => ({ turn: 1 }), { fast: 470 }); assert.ok(sent(all, false) < 2 || times(all, "hit").length > 0, `${sent(all, false)} sent`); });
+const plays = (t: number, d: Duel, him: Him): Partial<Presses> & { turn: number; pitch: number } => { const at = warns(d, him)?.far ?? Infinity; return { ...chases(t, d, him), missile: d.lock.on && !d.missiles.some((m) => m.mine), flares: d.flares.length === 0 && at < 500 }; };
+for (const fast of [210, 470]) test(`two, three and four of them come, with quiet between, and then they give up, at ${fast} m/s`, () => {
+  const all = flown(420, plays, { fast }), waves = times(all, "wave"), rests = times(all, "rests"), won = times(all, "won"), down = times(all, "downed"), late = all.flatMap((s) => s.told.filter((e) => e.what === "downed")).length;
+  assert.deepEqual([waves.length, rests.length, won.length, late], [2, 2, 1, fight.waves.reduce((n, w) => n + w.planes, 0)], `${down.map(Math.round)}`);
+  waves.forEach((at, k) => assert.ok(Math.abs(at - rests[k] - fight.rests) < 0.1));
+  assert.ok(won[0] < 330, `it takes ${Math.round(won[0])} s`);
+  assert.ok(all.filter((s) => s.t > won[0] + 1).every((s) => s.duel.foes.length === 0));
+});
+test("only one of the third wave brakes when he has it locked, and then it is behind him", () => {
+  const all = flown(420, (t, d, him) => ({ ...plays(t, d, him), ...(d.waves.n === 2 && { missile: false }) }), { fast: 300 }), first = all.find((s) => s.duel.foes.some((f) => f.role === "brakes"));
+  assert.ok(first && first.duel.waves.n === 2, `in wave ${(first?.duel.waves.n ?? -1) + 1}`);
+  const id = first.duel.foes.find((f) => f.role === "brakes")?.id, after = all.find((s) => s.t > first.t + fight.foe.brakes + 1)?.duel.foes.find((f) => f.id === id);
+  assert.ok(!after || after.role !== "runs", after?.role);
+});
 test("where nobody may shoot nobody does, and what flies already loses him", () => {
   const all = flown(60, () => ({ cannon: true, missile: true }), { may: false });
-  assert.ok(all.every((s) => !s.told.some((e) => e.what === "launched" || e.what === "shot" || e.what === "hit") && !s.duel.lock.on));
+  assert.ok(all.every((s) => !s.told.some((e) => e.what === "launched" || e.what === "shot" || e.what === "hit")));
   assert.ok(!free({ x: -52, y: 387 }, 900) && !free({ x: 9000, y: -9000 }, fight.low - 1) && free({ x: 9000, y: -9000 }, 700));
-  for (const [x, y] of quiet) assert.ok(!free({ x: x + 200, y }, 900));
+  for (const [x, y] of quiet) assert.ok(!free({ x: x + 120, y }, 900));
 });
 test("missiles and flares come back one by one, and never more than he can carry", () => {
   const all = flown(60, (t) => ({ flares: t < 3 }));

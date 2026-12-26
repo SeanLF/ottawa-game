@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { live, say } from "../chrome/view";
 import type { Point } from "./fight.ts";
 
-const RING = 0.25, SPAN = 15, LEAST = 30, MOST = 150, WIDE = 2.4, BOX = 64, EDGE = 24, at = new THREE.Vector3();
+const RING = 0.2, SPAN = 15, LEAST = 30, MOST = 150, WIDE = 2.4, BOX = 64, EDGE = 24, at = new THREE.Vector3();
 const puts = (name: string, x: number, y: number, more = ""): void => { const e = live.get(name); if (!e) return; e.style.translate = `${x.toFixed(1)}px ${y.toFixed(1)}px`; e.style.scale = more; e.style.opacity = "1"; };
 const hides = (name: string): void => { const e = live.get(name); if (e && e.style.opacity !== "0") e.style.opacity = "0"; };
 /** Puts the marks of the fight where they belong on the screen, straight on their elements. */

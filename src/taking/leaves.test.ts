@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { gives, rules as limits } from "./law.ts";
-import { ahead, CLEAN, did, fades, type Law, pass, reason, tally, witnessed } from "./leaves.ts";
+import { ahead, CLEAN, did, eased, fades, type Law, pass, reason, tally, witnessed } from "./leaves.ts";
 
 const wait = (law: Law, from: number, to: number, seen: (t: number) => boolean): Law => { for (let t = from; t <= to; t += 0.1) law = pass(law, seen(t), t, limits); return law; };
 test("a ride taken in front of somebody gives a leaf, one that nobody saw gives none", () => {
@@ -45,3 +45,8 @@ test("the same person twice is one person; three of them in time are enough", ()
   assert.ok(!tally(now, ["c"], 30, rule).full);
 });
 test("a Mountie's horse is worth more than anybody else's ride", () => assert.ok(gives.horse.leaves > gives.ride.leaves));
+test("when they give up two leaves go, never below none, and the time until the next one starts again", () => {
+  const law: Law = { ...CLEAN, leaves: 3, since: 5, hidden: 10 };
+  assert.deepEqual([eased(law, 2, 40).leaves, eased(law, 2, 40).hidden], [1, 40]);
+  assert.equal(eased({ ...law, leaves: 1 }, 2, 40).leaves, 0);
+});
