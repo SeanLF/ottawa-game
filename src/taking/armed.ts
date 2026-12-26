@@ -23,7 +23,8 @@ import { onSaddle } from "../street/unseated.ts";
 import type { Ride } from "../traffic";
 import { waits } from "./custody.ts";
 import { CHILD, scold } from "./scold.ts";
-import { atPeace, byGrave } from "./grave.ts";
+import { byGrave } from "./grave.ts";
+import { atPeace, peaceAt, refusal } from "./peace.ts";
 import { type Guard, indoors } from "./indoors.ts";
 import type { Siege } from "./siege.ts";
 import { type Fright, PEACE, plight } from "./shots.ts";
@@ -44,10 +45,10 @@ export const armed = (crowd: Folk, view: Site["view"], law: { /** The same for t
   const sounds = noise(), hit = new Map<Person, number>(), ducked = new Map<Person, number>(), /** Who got a stone or a load of seeds, and sits. */ wet = new Map<Person, number>();
   const inner = view ? indoors(view, sounds, () => (room && me.indoors !== null && me.indoors !== undefined ? room.walk.story(me.indoors).floor : 0), law.inner, did) : null;
   let last: ArmId = "pistol", /** The house he is in. */ room: Inside | null = null;
-  /** Indoors a weapon stays away in a quiet place, and always for a child. Outside it does at the War Memorial. */
+  /** Indoors a weapon stays away in a quiet place, and always for a child. Outside it does where peace.json says so. */
   const hushed = (): boolean => (room !== null ? young() || !inner || inner.quiet(room) : atPeace(me));
   /** Whatever he holds goes back into his belt, and he is told why. */
-  const refuses = (): void => { hand(false); lowers = -9; note({ symbol: "", says: room ? "Weapons stay away in here" : "Not here. A soldier is buried here." }, REFUSES); };
+  const refuses = (): void => { hand(false); lowers = -9; note({ symbol: "", says: refusal(room ? "inside" : peaceAt(me) ?? "inside") }, REFUSES); };
   /** Whom a hard blow threw, and how fast he still slides. */
   const flung = new Map<Person, { vx: number; vy: number; up: number; since: number }>(), highOf = (p: Person): number => { const f = flung.get(p), t = f ? uni.uT.value - f.since : 0; return f ? Math.max(0, f.up * t - 4.9 * t * t) : 0; };
   const out = (): boolean => { const id = see("hand"); if (isArm(id)) last = id; return isArm(id); }, /** What he had last, or what this city has instead of it. */ mine = (): ArmId => (out() ? last : armOf(last, world.get().style, "none", chosen().age)), hand = (on: boolean): void => { if (on !== out()) show("hand", on ? mine() : "empty"); };
