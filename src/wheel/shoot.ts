@@ -35,6 +35,7 @@ import { garage, packed, type Vehicle as Make } from "../wheels";
 import { lever } from "../crawler.ts";
 import { world } from "../world";
 import { lookOf } from "../you/look.ts";
+import { ages, facesAt } from "../you/ages.ts";
 import { type Body, choices, ready, settled } from "../you/recipe.ts";
 
 /** Makes the wheel's pictures out of the city's own models: run src/wheel/shoot.py. */
@@ -151,18 +152,19 @@ const him = async (id: Move, at: number, face: number, eye: [number, number, num
 };
 /** One of those he can be, from the waist up, all in the same light and frame. */
 const you = async (id: string) => {
-  world.set({ month: 7, now: false, who: ready(id) });
+  const small = id.includes("_Child_"), by = small ? ages.child.size : 1;
+  world.set({ month: 7, now: false, who: { ...ready(id), age: small ? "child" : "adult" } });
   const { bones, frames, acts } = (await (await fetch(`/models/folk/${MOVES}.json`)).json()) as { bones: number; frames: number; acts: { stand: Act } }, one = await figure(MINE.body, bones, frames, { value: 0 }, MOVES, false, true), scene = stage();
   one.play(acts.stand, 0);
   one.whole.rotation.y = 0.32;
   scene.add(one.whole);
   await wait(500);
-  taken(scene, [0, 0.03, 1], 1.45, 0.86);
+  taken(scene, [0, 0.03, 1], 1.45 * by, 0.86 * by);
 };
 /** What can be chosen for a body, side by side on one strip: every face as it is, everything else on the same person. */
-const strip = async (kind: keyof typeof choices | "costumes", body: Body, w = 192, turned = 0, near = false) => {
-  const { high, tall, turn, wide } = { faces: { high: 0, tall: 0.34, turn: 0.3, wide: 1 }, hairs: { high: -0.06, tall: 0.5, turn: 1.05, wide: 1 }, tops: { high: 1.2, tall: 0.8, turn: 0.3, wide: 0.86 }, trousers: { high: 0.5, tall: 1.16, turn: 0.3, wide: 0.86 }, costumes: near ? { high: 1.56, tall: 0.62, turn: 0.3, wide: 0.86 } : { high: 0.97, tall: 2.08, turn: 0.3, wide: 0.86 } }[kind];
-  const all: readonly string[] = kind === "costumes" ? ["none", ...COSTUMES] : choices[kind][body], h = Math.round(w / wide), { bones, frames, acts } = (await (await fetch(`/models/folk/${MOVES}.json`)).json()) as { bones: number; frames: number; acts: { stand: Act } }, first = ready(choices.faces[body][0]);
+const strip = async (kind: keyof typeof choices | "costumes", body: Body, w = 192, turned = 0, near = false, small = false) => {
+  const by = small ? ages.child.size : 1, { high, tall, turn, wide } = { faces: { high: 0, tall: 0.34, turn: 0.3, wide: 1 }, hairs: { high: -0.06, tall: 0.5, turn: 1.05, wide: 1 }, tops: { high: 1.2, tall: 0.8, turn: 0.3, wide: 0.86 }, trousers: { high: 0.5, tall: 1.16, turn: 0.3, wide: 0.86 }, costumes: near ? { high: 1.56, tall: 0.62, turn: 0.3, wide: 0.86 } : { high: 0.97, tall: 2.08, turn: 0.3, wide: 0.86 } }[kind];
+  const all: readonly string[] = kind === "costumes" ? ["none", ...COSTUMES] : small ? facesAt("child", body) : choices[kind][body], h = Math.round(w / wide), { bones, frames, acts } = (await (await fetch(`/models/folk/${MOVES}.json`)).json()) as { bones: number; frames: number; acts: { stand: Act } }, first = small ? { ...ready(facesAt("child", body)[0]), age: "child" as const } : ready(choices.faces[body][0]);
   world.set({ month: 7, now: false, style: "today", who: first });
   const one = await figure(MINE.body, bones, frames, { value: 0 }, MOVES, false, true, true), scene = stage(), skin = one.whole.children[0] as THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>, head = new THREE.Vector3();
   one.whole.rotation.y = turn + turned;
@@ -170,16 +172,16 @@ const strip = async (kind: keyof typeof choices | "costumes", body: Body, w = 19
   renderer.setSize(w * all.length, h);
   renderer.setScissorTest(true);
   for (const [k, id] of all.entries()) {
-    const who = kind === "faces" ? settled(ready(id)) : { ...first, [{ hairs: "hair", tops: "top", trousers: "trousers", costumes: "costume" }[kind]]: id, ...(kind === "tops" && { trousers: id }) };
+    const who = kind === "faces" ? settled({ ...ready(id), age: first.age }) : { ...first, [{ hairs: "hair", tops: "top", trousers: "trousers", costumes: "costume" }[kind]]: id, ...(kind === "tops" && { trousers: id }) };
     world.set({ who });
     const look = await lookOf(who), shape = look.costume ? await look.in(look.costume.model) : look.summer;
     while (skin.geometry !== shape || skin.material.map !== look.map) { one.play(acts.stand, 0); await wait(16); }
     await wait(200);
     one.play(acts.stand, 0);
-    const middle = kind === "faces" || kind === "hairs" ? head.copy(one.skull).applyMatrix4(one.joint(HEAD, new THREE.Matrix4())).y + high : high;
+    const middle = kind === "faces" || kind === "hairs" ? head.copy(one.skull).applyMatrix4(one.joint(HEAD, new THREE.Matrix4())).y + high : high * by;
     renderer.setViewport(k * w, 0, w, h);
     renderer.setScissor(k * w, 0, w, h);
-    taken(scene, [0, 0.03, 1], middle, tall, 0, wide);
+    taken(scene, [0, 0.03, 1], middle, kind === "faces" ? tall : tall * by, 0, wide);
   }
   renderer.setScissorTest(false);
 };

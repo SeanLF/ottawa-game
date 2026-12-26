@@ -17,7 +17,7 @@ test("a recipe saved before there were ages is a grown person without a cane", (
   assert.equal(recipe.parse({ ...old, age: "ancient" }).age, "adult");
 });
 test("at every age there is a face for both bodies, and the choice of another age comes back to it", () => {
-  for (const age of AGES) for (const body of ["man", "woman"] as const) for (const face of facesAt(age, body)) assert.ok(choices.faces[body].includes(face), `${age} ${face}`);
+  for (const age of AGES.filter((one) => !ages[one].young)) for (const body of ["man", "woman"] as const) for (const face of facesAt(age, body)) assert.ok(choices.faces[body].includes(face), `${age} ${face}`);
   const was = ready("Female_Adult_08"), old = grown(was, "older");
   assert.ok(facesAt("older", "woman").includes(old.face));
   assert.equal(old.hairColour, "grey");

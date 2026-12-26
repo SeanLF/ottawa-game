@@ -1,3 +1,4 @@
+import { young } from "./you/who";
 import { ram } from "./taking/ram.ts";
 import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
@@ -338,7 +339,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
         if (o.who === r || (mate && r.crew && mate.crew === r.crew && r.crew.gang.indexOf(mate) > r.crew.gang.indexOf(r))) continue;
         const ex = o.x - at.x, ey = o.y - at.y, side = Math.abs(ex * at.dy - ey * at.dx), along = ex * at.dx + ey * at.dy;
         if (Math.abs(along) > 1.7 || apart(o.z - r.z, d) || side > o.r + r.wide / 2 + (o.who ? 0.15 : 0.5)) continue;
-        if (o.him && !notices(r)) continue;
+        if (o.him && !notices(r) && !young()) continue;
         const same = o.who ? o.who.dx * at.dx + o.who.dy * at.dy : 0;
         const past = o.who ? (o.who.x - r.x) * (r.dx + o.who.dx) + (o.who.y - r.y) * (r.dy + o.who.dy) : 1;
         if (o.who && ((same < -0.3 && side > 0.9) || (same > 0.5 && (past < 0 || (past === 0 && mate && rides.indexOf(mate) > rides.indexOf(r)))))) continue;
@@ -610,7 +611,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
       if (!r.turn) {
         r.v = Math.max(0, r.v + (stops ? Math.min(pull, r.v > eased ? -EASY * 1.25 : pull) : pull) * dt);
         if (stops && eased < 1 && r.v < 0.3) r.v = 0;
-        if (r.gap < rule.gap * 0.8 && r.lead < 0.3 && !((r.blind ?? 0) > clock) && (!r.him || r.v < ram.struck.least)) r.v = Math.min(r.v, r.gap * 0.5);
+        if (r.gap < rule.gap * 0.8 && r.lead < 0.3 && !((r.blind ?? 0) > clock) && (!r.him || young() || r.v < ram.struck.least)) r.v = Math.min(r.v, r.gap * 0.5);
         r.gap -= Math.max(0, r.v - r.lead) * dt;
         r.wait = r.v < 0.25 && !stops ? r.wait + dt : 0;
         if (hit) { const stops = Math.exp(-3.2 * dt); hit.x += hit.vx * dt; hit.y += hit.vy * dt; hit.vx *= stops; hit.vy *= stops; if (clock < hit.until) { r.v = 0; r.wait = 0; } else { const eases = Math.exp(-0.9 * dt); hit.x *= eases; hit.y *= eases; if (Math.hypot(hit.x, hit.y) < 0.03) r.hit = undefined; } }

@@ -1,3 +1,4 @@
+import { keptFrom } from "../you/young.ts";
 import { z } from "zod";
 import { CUTS, type Wear, WORN } from "../people/clothes.ts";
 import { type Line, money, stands } from "../purse/rules.ts";
@@ -66,7 +67,7 @@ export const buys = (w: Ware): Line => ({ sum: -w.price, says: `Bought: ${w.says
 export const sells = (w: Ware): Line => ({ sum: w.back ?? Math.floor(w.price * table.back), says: `Sold: ${w.says}`, goods: { [w.id]: -1 } });
 export const used = (w: Ware): Line => ({ sum: 0, says: `Used: ${w.says}`, goods: { [w.id]: -1 } });
 /** Why he cannot buy it, or null. */
-export const bars = (w: Ware, cash: number, has: Goods, old = false, who?: Recipe): string | null => (lasts(w) && many(has, w) ? "It is yours already." : w.gives.looks && who && keyOf(looked(who, w.gives.looks)) === keyOf(who) ? "You have that already." : cash < w.price ? `You need ${money(w.price - cash, old)} more.` : null);
+export const bars = (w: Ware, cash: number, has: Goods, old = false, who?: Recipe): string | null => (who && keptFrom(who.age, w)) ?? (lasts(w) && many(has, w) ? "It is yours already." : w.gives.looks && who && keyOf(looked(who, w.gives.looks)) === keyOf(who) ? "You have that already." : cash < w.price ? `You need ${money(w.price - cash, old)} more.` : null);
 /** The thing he uses up for this now: the smallest that does it. */
 export const nextOf = (what: Uses, has: Goods): Ware | null => owned(has).filter((w) => w.gives[what]).sort((a, b) => a.price - b.price)[0] ?? null;
 export const armourOf = (has: Goods): number => Math.min(1, ...owned(has).map((w) => w.gives.armour ?? 1));
