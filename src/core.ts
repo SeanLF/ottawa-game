@@ -69,19 +69,19 @@ export const drain = (most: number, room: number, ms = Infinity): boolean => {
   for (let k = 0, sent = 0; k < most && sent < room && performance.now() - from < ms; k += 1) {
     const next = queue.shift();
     if (!next) return false;
-    const [t, layers, ok] = next, { width, height } = t.image as { width: number; height: number };
+    const [t, layers, ok] = next, { width, height, depth = 1 } = t.image as { width: number; height: number; depth?: number }, small = (t as THREE.CompressedTexture).isCompressedTexture;
     if (!width) { ok(); continue; }
     for (const layer of layers) (t as THREE.DataArrayTexture).addLayerUpdate(layer);
     t.needsUpdate = true;
     chip?.initTexture(t);
-    sent += width * height * 4 * Math.max(1, layers.length);
+    sent += width * height * (small ? depth : 4 * Math.max(1, layers.length));
     moved = performance.now();
     ok();
   }
   return queue.length > 0;
 };
 export const upload = (t: THREE.Texture, layers: number[] = [], first = false) => new Promise<void>((ok) => { if (first) queue.unshift([t, layers, ok]); else queue.push([t, layers, ok]); });
-export const opaque = async (src: string, colour: boolean, { size = 0, flip = true, red = false } = {}): Promise<THREE.DataTexture & { image: Pixels }> => {
+export const opaque = async (src: string | Blob, colour: boolean, { size = 0, flip = true, red = false } = {}): Promise<THREE.DataTexture & { image: Pixels }> => {
   const { data, width, height } = await pixels(src, { size, flip, red }), t = new THREE.DataTexture(data, width, height, red ? THREE.RedFormat : THREE.RGBAFormat);
   Object.assign(t, { colorSpace: colour ? THREE.SRGBColorSpace : THREE.NoColorSpace, anisotropy: colour ? 8 : 1, magFilter: THREE.LinearFilter, minFilter: colour ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter, generateMipmaps: colour, needsUpdate: true });
   t.onUpdate = () => { (t.image as { data: unknown }).data = null; t.onUpdate = null; };

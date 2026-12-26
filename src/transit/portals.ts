@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { oneDrawing } from "../onecopy";
 import { OAK, WHITE } from "../water/kinds";
 import { built } from "../water/stone";
 import { beam, DREAM, heap, TODAY } from "../water/sweep";
@@ -9,7 +10,7 @@ const drawn = (wide: number, high: number, draw: (pen: OffscreenCanvasRenderingC
   const canvas = new OffscreenCanvas(wide, high), pen = canvas.getContext("2d");
   if (!pen) throw new Error("no canvas for the station signs");
   draw(pen);
-  const map = new THREE.CanvasTexture(canvas);
+  const map = oneDrawing(new THREE.CanvasTexture(canvas));
   Object.assign(map, { colorSpace: THREE.SRGBColorSpace, anisotropy: 8 });
   return new THREE.MeshStandardMaterial({ map, roughness: 0.6, emissiveMap: map, emissive: 0xffffff, emissiveIntensity: 0.3 });
 };

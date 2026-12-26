@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { CELL, patch } from "./core";
+import { oneDrawing } from "./onecopy";
 import { type Board, hung, inkOn, lettered, type Tint, usual } from "./signboard";
 import { roomOf } from "./design/shops";
 import { bright as mayShine } from "./neon/quiet";
@@ -43,7 +44,7 @@ export const draw = (list: Sign[]) => {
     g.fillText(text, x, y + up, LONG - 12);
     ink.push({ from: x, low: y, wide, tall: up + down });
   });
-  const t = new THREE.CanvasTexture(canvas);
+  const t = oneDrawing(new THREE.CanvasTexture(canvas));
   t.format = THREE.RedFormat;
   t.anisotropy = 8;
   t.flipY = false;

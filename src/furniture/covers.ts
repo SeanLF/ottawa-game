@@ -1,12 +1,13 @@
 import * as THREE from "three";
 import { CELL, me, name, patch, uni } from "../core";
+import { oneDrawing } from "../onecopy";
 import { ACROSS, art, DOWN, FIRST, GRATE, IRONS, MOTIFS } from "./covers-art";
 import { steam } from "./steam";
 
 export type Cover = [x: number, y: number, turn: number, sort: number, seed: number];
 const SPREAD = 2.6, ROUND = 0.66, DRAIN = 0.62, SEEN = 46, MOVED = 4, MOST = 600, STEP = 0.8;
 const material = () => {
-  const board = art(document.createElement("canvas")), page = new THREE.CanvasTexture(board);
+  const board = art(document.createElement("canvas")), page = oneDrawing(new THREE.CanvasTexture(board));
   page.colorSpace = THREE.SRGBColorSpace; page.anisotropy = 8;
   return patch(new THREE.MeshStandardMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 }), "covers", "attribute vec4 mark; varying vec4 vMark; varying vec2 vOn; varying vec2 vAt;", "vMark = mark; vOn = position.xz * 2.0; vAt = (instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xz * vec2(1.0, -1.0);", `varying vec4 vMark; varying vec2 vOn; varying vec2 vAt; uniform sampler2D uCovers; float worn = 0.9, iron = 0.0;
 vec4 plate(float slot, vec2 p) { vec2 cell = vec2(${ACROSS}.0, ${DOWN}.0), at = clamp(p * 0.5 + 0.5, 0.004, 0.996); at = (vec2(mod(slot, cell.x), floor(slot / cell.x)) + vec2(at.x, 1.0 - at.y)) / cell; at.y = 1.0 - at.y; return textureGrad(uCovers, at, dFdx(p) * 0.5 / cell, dFdy(p) * 0.5 / cell); }`, {

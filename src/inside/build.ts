@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { oneDrawing } from "../onecopy";
 import { draw, type Sign as Drawn, styleOf } from "../signs";
 import { greens, stall } from "./court";
 import { doorway } from "./doorway";
@@ -23,7 +24,7 @@ const paint = (size: number, metres: number, how: (g: CanvasRenderingContext2D) 
   const c = document.createElement("canvas");
   c.width = c.height = size;
   how(c.getContext("2d") as CanvasRenderingContext2D);
-  const t = new THREE.CanvasTexture(c);
+  const t = oneDrawing(new THREE.CanvasTexture(c));
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   t.repeat.setScalar(1 / metres);
   t.anisotropy = 8;

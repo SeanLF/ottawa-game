@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { twin } from "./twin.ts";
 
 export interface Held { bed: THREE.BatchedMesh; geometry: number; instance: number; ball: THREE.Sphere }
-const beds = new Map<THREE.Material, THREE.BatchedMesh>(), still = new THREE.Matrix4(), START = { vertices: 60000, indices: 120000, pieces: 256 };
+const beds = new Map<THREE.Material, THREE.BatchedMesh>(), still = new THREE.Matrix4(), START = { vertices: 12000, indices: 24000, pieces: 256 };
 const make = (scene: THREE.Scene, m: THREE.Mesh) => {
   const bed = new THREE.BatchedMesh(START.pieces, START.vertices, START.indices, twin(m.material as THREE.Material));
   Object.assign(bed, { castShadow: m.castShadow, receiveShadow: m.receiveShadow, customDepthMaterial: m.customDepthMaterial, renderOrder: m.renderOrder, frustumCulled: false });

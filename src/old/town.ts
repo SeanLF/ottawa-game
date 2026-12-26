@@ -14,7 +14,7 @@ import { inTown, townly } from "./limits";
 import look from "./look.json";
 import { clear, type Ground, knownIn, laidOut, type Lot, settled, taken } from "./lots";
 import { deckAt } from "../decks";
-import { altered, bend, earlier, groundOf, sampled } from "./relief";
+import { altered, bend, bends, earlier, groundOf, sampled } from "./relief";
 import { basin } from "./basin";
 import { basined, holds, yardAt } from "./dock.ts";
 import { beds } from "./ground";
@@ -150,7 +150,7 @@ export const town = (scene: THREE.Scene, blocks: ReadonlyMap<string, Known>, hei
       const key = name(next.i, next.j), around = round(next);
       drop(key);
       const old = aged(next, height, lots(next.i, next.j), around);
-      if (altered(next.i, next.j) || next.unlaid) bend(next, old.ground, (x, y) => deckAt(x, y) === null);
+      if (bends(next)) bend(next, old.ground, (x, y) => deckAt(x, y) === null);
       if (around.length < 9) alone.add(key);
       next.older = old; streets.lay(next); dock.lay(next, around); rails.lay(next, groundOf([old, ...around.map((b) => b.older ?? b)] as Block[]), (x, y) => around.find((b) => b.i === Math.floor(x / CELL) && b.j === Math.floor(y / CELL))?.wet?.(x, y) ?? null); of.set(key, next); up.set(key, old); all.set(key, old);
     },

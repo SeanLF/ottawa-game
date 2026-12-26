@@ -21,9 +21,13 @@ import { type Fronts, type Sign, signs } from "../signs";
 import { dropFronts, type Fronted, showFronts } from "../design/fronts";
 import type { Roof } from "../design/roofplan";
 import { type Lot, lotsOf } from "../houses/lot";
+import { bends } from "../old/relief";
 import { rowOf, stationOf, titleOf } from "../stations/stations.ts";
 import { stood } from "../old/stock";
+import { oneCopy } from "../onecopy";
+import { photo } from "../packed/photo";
 import { past } from "../past";
+import { blobOf } from "../pixels";
 import { forgetRoofs, roofs } from "../design/roofs";
 import type { Buildings } from "../shell/buildings";
 import { ownerAt } from "../shell/owner";
@@ -55,7 +59,7 @@ export interface Block {
   unlaid?: Float32Array; ground: Float32Array; levels: Float32Array | null; solid: Uint8Array; tops: Uint8Array; edges: Float32Array; posts: (Post & { dream: boolean; live?: () => boolean })[]; tracks?: Float32Array; wet?: Wet;
   things: Float32Array; feet: Float32Array;
   air: { value: THREE.Texture }; haveAir: { value: number }; fine: number; whole: Float32Array; look: string; roof?: Roof | null; fronts: NonNullable<Fronted["fronts"]>;
-  /** The houses that src/houses draws in Today. */ lots: Lot[]; /** For each house: does it make room for older ones in the 1890s? */ modern: readonly boolean[]; signs: Sign[]; /** Names over doors that are no shops. */ titles: Sign[]; sign: THREE.Mesh | null; low: THREE.Mesh | null; cap: THREE.Mesh | null; maps: THREE.Texture[]; pictures: Pick<Tile, "mask" | "drive" | "pave">; gone?: boolean; dug?: THREE.BufferAttribute | null; /** It was shown before its air photo came, so that one fades in. */ plain?: boolean; /** The same block in the 1890s, while he is there. */ older: Older | null;
+  /** The houses that src/houses draws in Today. */ lots: Lot[]; /** For each house: does it make room for older ones in the 1890s? */ modern: readonly boolean[]; signs: Sign[]; /** Names over doors that are no shops. */ titles: Sign[]; sign: THREE.Mesh | null; low: THREE.Mesh | null; cap: THREE.Mesh | null; maps: THREE.Texture[]; /** Files, which the browser keeps outside the page. */ pictures: { mask: Blob; drive: Blob; pave: Blob | null }; gone?: boolean; dug?: THREE.BufferAttribute | null; /** It was shown before its air photo came, so that one fades in. */ plain?: boolean; /** The same block in the 1890s, while he is there. */ older: Older | null;
 }
 /** A block as it was in the 1890s. Its posts are only those that are not there today. */
 export type Older = Block & { /** Is a tree of today not there? */ felled: (x: number, y: number) => boolean; /** The nearest spots of its fences and piles. */ fenced: (x: number, y: number, room: number) => Post[] };
@@ -71,7 +75,7 @@ const tried = async <T>(job: () => Promise<T>, left = TRIES): Promise<T> => {
 };
 export const aerial = (tile: Pick<Block, "i" | "j" | "air" | "haveAir" | "fine" | "gone" | "plain">, size: number) => {
   tile.fine = size;
-  tried(() => opaque(way(`/air/${tile.i}/${tile.j}`), true, { size: size === 1024 ? 0 : size })).then((t) => { const old = tile.air.value; if (tile.gone || (tile.fine > size && tile.haveAir.value)) { t.dispose(); return; } tile.air.value = t; tile.haveAir.value ||= tile.plain ? FAINT : 1; if (old !== blank) old.dispose(); }, (e) => { console.warn("no air photo", tile.i, tile.j, size, String(e)); });
+  tried(() => photo(way(`/air/${tile.i}/${tile.j}`), size === 1024 ? 0 : size)).then((t) => { const old = tile.air.value; if (tile.gone || (tile.fine > size && tile.haveAir.value)) { t.dispose(); return; } tile.air.value = t; tile.haveAir.value ||= tile.plain ? FAINT : 1; if (old !== blank) old.dispose(); }, (e) => { console.warn("no air photo", tile.i, tile.j, size, String(e)); });
 };
 const FINE = 255 / 32, COARSE = 255 / 16;
 /** Added to the kind of a house that src/houses or a model from src/parts draws in Today: its plain walls stand in Solarpunk only. core.ts knows the same number. */
@@ -82,16 +86,37 @@ interface Ways { scene: THREE.Scene; read: (lot: Lot) => boolean; marks: { own: 
 let mainWays: Lane[] | null = null;
 const mainRoads = async (): Promise<Lane[]> => { const all = mainWays ?? mains((await drives()).ways); mainWays = all; return all; };
 const bytes = (code: string) => Uint8Array.fromBase64(code);
-export const maskOf = async ({ pictures }: Pick<Block, "pictures">, which: "mask" | "drive"): Promise<Blob> => (await fetch(pictures[which])).blob();
+export const maskOf = async ({ pictures }: Pick<Block, "pictures">, which: "mask" | "drive"): Promise<Blob> => pictures[which];
+/* What a block keeps for later is made out here: a function made inside `raise` would keep everything else that `raise` ever held, 0.2 MB a block. */
+type Whose = (own: number) => boolean;
+type Kept = (rows: Float32Array, by: number, whose: number) => Float32Array;
+const skipIn = (own: ReadonlySet<number>, books: Buildings): Whose => (id) => own.has(id) || books.hidden(id);
+const keepIn = (gone: ReadonlySet<number>): Kept => (rows, by, whose) => (gone.size ? rows.filter((_, k) => !gone.has(rows[Math.floor(k / by) * by + whose])) : rows);
+const seedIn = (mine: readonly number[]) => (b: number): number => Math.abs(mine[b] * 0.61803) % 1 * 97;
+const wetIn = (pond: Wet): Wet => (x, y) => pond(x, y) ?? pondAt(x, y);
+const seesBeside = (round: Beside, i: number, j: number, at: Ways["at"]) => (): void => { for (let k = 1; k < SIDES.length; k += 1) { const t = at(i + SIDES[k][0], j + SIDES[k][1]); round.photos.value[k - 1] = t?.air.value ?? blank; round.have.value[k - 1] = t?.haveAir.value ?? 0; } };
+const wallsIn = (W: Float32Array, F: Float32Array, mine: readonly number[], seed: (b: number) => number, skip: Whose): Block["fronts"]["walls"] => () => {
+  const list: ReturnType<Block["fronts"]["walls"]> = [];
+  for (let k = 0; k < W.length; k += 8) {
+    const [ax, ay, bx, by, from, to, base, b] = W.subarray(k, k + 8);
+    if (skip(mine[b])) continue;
+    list.push({ at: k / 8, ax, ay, bx, by, from, to, base, ground: from ? base : base + F[k / 4], seed: seed(b) });
+  }
+  return list;
+};
+const edged = (tile: Block, today: Float32Array, keep: Kept): void => {
+  let dreamt: Float32Array | null = null;
+  Object.defineProperty(tile, "edges", { enumerable: true, get: () => (tile.older ? tile.older.edges : me.dream && tile.roof ? (dreamt ??= keep(tile.roof.edges, 8, 7)) : today) });
+};
 export const raise = async (i: number, j: number, { scene, marks, kinds, books, read, at: beside }: Ways, was?: Block): Promise<Block> => {
   const [d] = await Promise.all([fetch(way(`/tile/${i}/${j}`)).then((r): Promise<Tile> => r.json()), skateway.catch(() => null)]), mine = d.own;
   const group = new THREE.Group(), plot = { i, j, grain: d.grain ?? 0, kerb: d.pave ? FINE : COARSE, air: { value: blank as THREE.Texture }, haveAir: { value: 0 } }, things = floats(d.things ?? ""), tracks = floats(d.paths ?? "");
-  const look = books.look(mine), skip = (own: number) => marks.own.has(own) || books.hidden(own), gone = new Set(mine.flatMap((own, b) => (books.hidden(own) || isEmpty(own) ? [b] : []))), keep = (rows: Float32Array, by: number, whose: number) => (gone.size ? rows.filter((_, k) => !gone.has(rows[Math.floor(k / by) * by + whose])) : rows);
+  const look = books.look(mine), skip = skipIn(marks.own, books), gone = new Set(mine.flatMap((own, b) => (books.hidden(own) || isEmpty(own) ? [b] : []))), keep = keepIn(gone);
   const born = was ? -99 : uni.uT.value + 0.05, { walls: W, feet: F, low: least } = hollow({ walls: floats(d.walls), feet: floats(d.feet), low: d.low ? floats(d.low) : null }, mine), R = floats(d.roofs), [T0, S0] = marks.thin(floats(d.trees), floats(d.sort ?? "")), n = d.n, x0 = i * CELL, y0 = j * CELL, G0 = floats(d.ground), G = layGrid(G0, n, x0, y0, world.get().style), played = taken(x0, y0, CELL), bridged = spanned(x0, y0, CELL), rink: Taken = (x, y) => !!laidAt(x,y,world.get().style) || bridged(x, y) || trodden(x, y) || pondAt(x, y) !== null || (played?.(x, y) ?? false), T = without(T0, 6, rink), S = without(S0, 1, rink, T0, 6);
   recall(mine, W);
   const mids = mine.map(() => [0, 0, 0]);
   for (let k = 0; k < W.length; k += 8) { const o = mids[W[k + 7]]; o[0] += W[k]; o[1] += W[k + 1]; o[2] += 1; }
-  const seed = (b: number) => Math.abs(mine[b] * 0.61803) % 1 * 97;
+  const seed = seedIn(mine);
   const tops = mine.map(() => 0);
   for (let k = 0; k < W.length; k += 8) tops[W[k + 7]] = Math.max(tops[W[k + 7]], W[k + 5]);
   const known = lotsOf(mine, W, kinds).map((lot) => { const station = stationOf(lot.own); return station ? { ...lot, row: rowOf(station) } : lot; }), nameless = (own: number): boolean => marks.bare.has(own) || stationOf(own) !== null, told = known.map((lot) => !skip(lot.own) && !pierced(lot.own) && read(lot)), late = known.map((lot, b) => told[b] || marks.today.has(lot.own)), modern = known.map(({ own }) => !books.hidden(own) && !stood(own));
@@ -130,12 +155,13 @@ export const raise = async (i: number, j: number, { scene, marks, kinds, books, 
   }
   const round: Beside = { photos: { value: SIDES.slice(1).map(() => blank) }, have: { value: SIDES.slice(1).map(() => 0) } };
   const cap = ra.length ? mesh(ra, null, { how: [rh, 4], who: [rw, 4], mid: [rm, 2], normal: [rn, 3] }, roofOf(plot, round), wallDepth, true) : null;
-  if (cap) cap.onBeforeRender = () => { for (let k = 1; k < SIDES.length; k += 1) { const t = beside(i + SIDES[k][0], j + SIDES[k][1]); round.photos.value[k - 1] = t?.air.value ?? blank; round.have.value[k - 1] = t?.haveAir.value ?? 0; } };
+  if (cap) cap.onBeforeRender = seesBeside(round, i, j, beside);
   if (cap) group.add(cap);
   const ga: number[] = [], gi: number[] = [], tall = drops(G, n), shade = shelter(G, n, x0, y0, overhead(x0, y0, CELL));
   for (let y = 0; y < n; y += 1) for (let x = 0; x < n; x += 1) ga.push(x0 + x * 2, G[y * n + x], -(y0 + y * 2));
   for (let y = 0; y < n - 1; y += 1) for (let x = 0; x < n - 1; x += 1) { const o = y * n + x; gi.push(o, o + 1, o + n, o + 1, o + n + 1, o + n); }
-  const [maskMap, driveMap, paveMap] = await Promise.all([opaque(d.mask, false, { flip: false }), opaque(d.drive, false, { flip: false }), d.pave ? opaque(d.pave, false, { flip: false, red: true }) : null]), edge = { ...maskMap.image }, stone = paveMap && { pave: paveMap.image.data, drive: driveMap.image.data, kerb: plot.kerb }, laid = pavingOf(x0, y0, n, 2), hard = sideOf(await mainRoads().catch(() => []), x0, y0, n, 2), curb = Array.from(hard);
+  const [maskFile, driveFile, paveFile] = await Promise.all([blobOf(d.mask), blobOf(d.drive), d.pave ? blobOf(d.pave) : null]), pictures = { mask: maskFile, drive: driveFile, pave: paveFile };
+  const [maskMap, driveMap, paveMap] = await Promise.all([opaque(maskFile, false, { flip: false }), opaque(driveFile, false, { flip: false }), paveFile && opaque(paveFile, false, { flip: false, red: true })]), edge = { ...maskMap.image }, stone = paveMap && { pave: paveMap.image.data, drive: driveMap.image.data, kerb: plot.kerb }, laid = pavingOf(x0, y0, n, 2), hard = sideOf(await mainRoads().catch(() => []), x0, y0, n, 2), curb = Array.from(hard);
   const hole = opening(i, j), fall = Array.from(tall), dark = Array.from(shade), whole = LEVELS[0], own = hole ? new THREE.BufferAttribute(new Uint16Array(cut(whole.array, n * n, hole)), 1) : null;
   const sides = Array.from(laid.side.side[0]), lanes4 = laid.side.side[1], zone = Array.from({ length: hole ? lanes4 : 0 }, (_, c) => Float32Array.from({ length: n * n }, (_, k) => sides[k * lanes4 + c]));
   for (let k = 0; hole && k < hole.left.length; k += 2) { const x = hole.left[k], y = hole.left[k + 1]; ga.push(x0 + x, facet(G, n, x, y), -(y0 + y)); fall.push(facet(tall, n, x, y)); dark.push(facet(shade, n, x, y)); curb.push(facet(hard, n, x, y)); sides.push(...zone.map((z) => facet(z, n, x, y))); }
@@ -152,28 +178,22 @@ export const raise = async (i: number, j: number, { scene, marks, kinds, books, 
   for(let k=0;k<gi.length;k+=3)if(gi.slice(k,k+3).every(v=>laidAt(ga[v*3],-ga[v*3+2],world.get().style)))plaza.push(...gi.slice(k,k+3));
   if(plaza.length){const paving=mesh(ga.map((v,k)=>k%3===1?v+.015:v),plaza,{},new THREE.MeshStandardMaterial({color:0xb8b6ae,roughness:.95}),null,false);paving.onBeforeRender=()=>paving.geometry.setDrawRange(0,world.get().style==="today"?Infinity:0);group.add(paving);}
   land.renderOrder = 2;
+  land.geometry.setIndex(null);
+  const unlaid = G !== G0 ? G0 : undefined;
+  if (!bends({ i, j, unlaid })) oneCopy(land.geometry);
   land.geometry.setIndex(own ?? whole);
   group.add(land);
   const { grove, low } = plants({ i, j, n, ground: G, group, shade, tall }, T, floats(d.bush ?? ""), born, G[0], edge, S, stone, d.shrubs, d.scatter, ground.filter((k) => !late[W[k + 7]] && [1, 5].includes(kindOf(W[k + 7]))).map((k) => ({ line: W.subarray(k, k + 4), top: W[k + 5], civic: kindOf(W[k + 7]) === 5 })), rink);
   const posts: Block["posts"] = [], pond = pool(floats(d.pond ?? ""), floats(d.pondIndex ?? ""));
   for (let k = 0; k < T.length; k += 6) posts.push({ x: T[k], y: T[k + 1], z: T[k + 2], r: Math.min(0.45, 0.1 + T[k + 3] * 0.02), dream: T[k + 5] > 0.5, skirt: skirtOf(grove.type[k / 6], T[k + 3], T[k + 4]) });
   posts.push(...columns(x0, y0, CELL));
-  const walls = () => {
-    const list: ReturnType<Block["fronts"]["walls"]> = [];
-    for (let k = 0; k < W.length; k += 8) {
-      const [ax, ay, bx, by, from, to, base, b] = W.subarray(k, k + 8);
-      if (skip(mine[b])) continue;
-      list.push({ at: k / 8, ax, ay, bx, by, from, to, base, ground: from ? base : base + F[k / 4], seed: seed(b) });
-    }
-    return list;
-  };
-  let dreamt: Float32Array | null = null;
   const tile: Block = {
-    ...plot, n, own: mine, group, grove, low, land, dug: own, cap, held: [], posts, tracks, wet: (x, y) => pond(x, y) ?? pondAt(x, y), things, unlaid: G !== G0 ? G0 : undefined, ground: G, levels: d.levels ? floats(d.levels) : null, solid: bytes(d.solid), tops: bytes(d.tops), feet: F,
+    ...plot, n, own: mine, group, grove, low, land, dug: own, cap, held: [], posts, tracks, wet: wetIn(pond), things, unlaid, ground: G, levels: d.levels ? floats(d.levels) : null, solid: bytes(d.solid), tops: bytes(d.tops), feet: F,
     older: null,
-    get edges() { return tile.older ? tile.older.edges : me.dream && tile.roof ? (dreamt ??= keep(tile.roof.edges, 8, 7)) : today; },
-    lots: known.filter((_, b) => told[b]), modern, signs: signed, titles, sign: null, maps: paveMap ? [maskMap, driveMap, paveMap] : [maskMap, driveMap], pictures: { mask: d.mask, drive: d.drive, pave: d.pave }, fine: 512, whole: W, look, fronts: { group: null, walls },
+    edges: today,
+    lots: known.filter((_, b) => told[b]), modern, signs: signed, titles, sign: null, maps: paveMap ? [maskMap, driveMap, paveMap] : [maskMap, driveMap], pictures, fine: 512, whole: W, look, fronts: { group: null, walls: wallsIn(W, F, mine, seed, skip) },
   };
+  edged(tile, today, keep);
   lanes(tile, tracks, { ground: G, n, x0, y0, under: beneath, later: unbuilt });
   const lines = paint(unpack(d.marks ?? ""), x0, y0, (x, y) => facet(G, n, x - x0, y - y0));
   if (lines) group.add(lines);

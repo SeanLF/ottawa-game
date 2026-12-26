@@ -1,14 +1,15 @@
 interface Keyed { key: string }
 export interface Hand<A> { give: (what: A) => void; end: () => void }
-interface Rules<A, P> { hire: (says: (p: P) => void, breaks: (why: string) => void) => Hand<A>; silent: number; tries: number; tell: (key: string, why: string) => void; later?: (f: () => void, ms: number) => () => void }
+interface Rules<A, P> { hire: (says: (p: P) => void, breaks: (why: string) => void) => Hand<A>; silent: number; tries: number; /** So many ms after the last answer the worker is let go. */ rest?: number; tell: (key: string, why: string) => void; later?: (f: () => void, ms: number) => () => void }
 const wait = (f: () => void, ms: number) => { const id = setTimeout(f, ms); return () => clearTimeout(id); };
 /** One worker takes the requests one after the other. If it breaks, or says nothing for `silent` ms, the request it is on goes to the end of the line and a new worker takes over. After `tries` such ends the answer is null. */
-export const inLine = <A extends Keyed, P extends Keyed>({ hire, silent, tries, tell, later = wait }: Rules<A, P>) => {
+export const inLine = <A extends Keyed, P extends Keyed>({ hire, silent, tries, tell, rest, later = wait }: Rules<A, P>) => {
   const waiting = new Map<string, { what: A; done: (p: P | null) => void; ends: number }>();
   let hand: Hand<A> | null = null, stop = () => {};
   const watch = () => {
     stop();
     if (waiting.size) stop = later(() => lose(`no answer in ${silent} ms`), silent);
+    else if (rest !== undefined) stop = later(() => { hand?.end(); hand = null; }, rest);
   };
   const lose = (why: string) => {
     const [[key, first] = []] = waiting;
