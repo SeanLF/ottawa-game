@@ -18,10 +18,10 @@ const guns = (far: number): void => play((c) => { for (let k = 0; k < 18; k += 1
 export interface Air { seen: boolean; arrows: number[]; spots: { x: number; y: number }[]; /** He came down at the airport with them beside him: the police wait there. */ waits: boolean }
 const QUIET: Air = { seen: false, arrows: [], spots: [], waits: false };
 /** The two fighters that come after a stolen plane. The planes draw them and give them their sound. */
-export const escorting = (site: Site) => {
+export const escorting = (site: Site, won: (leaves: number) => void) => {
   const { scene } = site.view ?? {}, top = site.above?.top ?? site.ground, was = { x: me.x, y: me.y, z: 0 };
   let state: Escort = NONE, wings: Wing[] = [], shots: ReturnType<typeof tracers> | null = null, stolen: number | null = null, burst: { until: number; kind: "past" | "miss" | "hit" } | null = null, waits = false;
-  const duel = fighting(site, () => (scene ? shots ??= tracers(scene) : null));
+  const duel = fighting(site, () => (scene ? shots ??= tracers(scene) : null), won);
   return {
     /** He has just taken the plane that he sits in, and it is not his. */
     steals: (): void => { stolen = jet.now?.id ?? null; },

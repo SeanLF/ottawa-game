@@ -24,7 +24,7 @@ export interface Fumes { x: number; y: number; z: number; t: number }
 export const FIELD = [2060, -10924] as const;
 /** From here on it smokes. */
 export const SMOKY = 0.5;
-const KEEPS = 4, SHOW = 2600, LEARNS = 6000, NEW: Parked = { id: -1, kind: 0, coat: 0.3, x: 0, y: 0, z: 0, way: 0, mine: true };
+const KEEPS = 4, /** So many fly on without anybody. */ EMPTIES = 10, SHOW = 2600, LEARNS = 6000, NEW: Parked = { id: -1, kind: 0, coat: 0.3, x: 0, y: 0, z: 0, way: 0, mine: true };
 /** The one he has, those he could take, those he left behind and the stands that are empty since. `inside` while the camera is in the cockpit. */
 export const jet: { now: Parked | null; run: Run; near: readonly Parked[]; left: Parked[]; gone: Set<number>; inside: boolean; empty: Empty[]; fumes: Fumes[]; blasts: Blast[]; soots: Soot[]; /** The rides that burn. */ flames: Flames[]; /** Who follows him in the air. */ guests: Guest[]; /** How hard the engines work, 0 to 1. */ works: number } = { now: null, run: parked(0), near: [], left: [], gone: new Set(), inside: false, empty: [], fumes: [], blasts: [], soots: [], flames: [], guests: [], works: 0 };
 let had: Fly = "arms", last = -1, tells = 0;
@@ -94,9 +94,9 @@ export const jets = {
     lets();
   },
   /** He is out of it in the air, and it flies on without him. */
-  flees: (as: Pick<Alone, "x" | "y" | "z" | "v" | "face" | "pitch" | "bank">, { kind, coat, marks, harm = 0 }: Pick<Parked, "kind" | "coat" | "marks" | "harm"> = NEW, tops: Empty["tops"] = () => null): void => { const back = Math.cos(as.pitch) < 0, from = { ...as, face: back ? as.face + Math.PI : as.face, pitch: Math.asin(Math.sin(as.pitch)) }; jet.empty = [...jet.empty, { ...alone(from), id: last -= 1, kind, coat, marks, smokes: harm >= SMOKY, tops }].slice(-KEEPS); if (jet.now) lets(); },
+  flees: (as: Pick<Alone, "x" | "y" | "z" | "v" | "face" | "pitch" | "bank">, { kind, coat, marks, harm = 0 }: Pick<Parked, "kind" | "coat" | "marks" | "harm"> = NEW, tops: Empty["tops"] = () => null): void => { const back = Math.cos(as.pitch) < 0, from = { ...as, face: back ? as.face + Math.PI : as.face, pitch: Math.asin(Math.sin(as.pitch)) }; jet.empty = [...jet.empty, { ...alone(from), id: last -= 1, kind, coat, marks, smokes: harm >= SMOKY, tops }].slice(-EMPTIES); if (jet.now) lets(); },
   /** Somebody else is out of his, and it goes down by itself, smoking. */
-  falls: (as: Pick<Alone, "x" | "y" | "z" | "v" | "face" | "pitch" | "bank">, kind: number, tops: Empty["tops"]): void => { jet.empty = [...jet.empty, { ...alone(as), id: last -= 1, kind, coat: 0, smokes: true, others: true, tops }].slice(-KEEPS); },
+  falls: (as: Pick<Alone, "x" | "y" | "z" | "v" | "face" | "pitch" | "bank">, kind: number, tops: Empty["tops"]): void => { jet.empty = [...jet.empty, { ...alone(as), id: last -= 1, kind, coat: 0, smokes: true, others: true, tops }].slice(-EMPTIES); },
   /** It has come down where nobody is: pieces and smoke in the field, or nothing but smoke over the water. */
   ends: (e: Empty, t: number): void => { const { kind, coat, x, y, z, face: way } = e; jet.empty = jet.empty.filter((o) => o !== e); jets.bursts({ x, y, z: z + 1, floor: z, t, face: way, v: e.v, into: e.goal[3] === "water" ? "water" : "ground" }, { kind, coat }, !e.others); if (e.goal[3] === "water") jet.fumes = [...jet.fumes, { x, y, z, t }].slice(-KEEPS); },
   /** It blows up with him in it, or without him. Nothing stays but pieces, and its stand gets another one later. */

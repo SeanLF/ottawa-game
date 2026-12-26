@@ -6,7 +6,7 @@ import { solid } from "../fly/parts";
 import { tinted } from "../rides/parts";
 import type { Foe, Missile, Point } from "./fight.ts";
 
-const MOST = 8, LIGHTS = 64, LONG = 3, THICK = 0.11, OPENS = 1.3, OPENING = 1.1, SINKS = 6, FALLS = 26, PILOTS = 4, LIES = 16, GREY = 0xdfe2e4, SUIT = 0x59614a, HELMET = 0xe9e9e6, BOOT = 0x26272a;
+const MOST = 8, LIGHTS = 64, LONG = 3, THICK = 0.11, OPENS = 1.3, OPENING = 1.1, SINKS = 6, FALLS = 26, PILOTS = 6, LIES = 16, GREY = 0xdfe2e4, SUIT = 0x59614a, HELMET = 0xe9e9e6, BOOT = 0x26272a;
 const missile = (): THREE.BufferGeometry => mergeGeometries([
   tinted(new THREE.CylinderGeometry(THICK, THICK, LONG * 0.82, 10).rotateZ(-Math.PI / 2), GREY), tinted(new THREE.ConeGeometry(THICK, LONG * 0.18, 10).rotateZ(-Math.PI / 2).translate(LONG * 0.5, 0, 0), BOOT),
   ...[0, 1].flatMap((k) => [-LONG * 0.36, LONG * 0.12].map((x) => tinted(new THREE.BoxGeometry(0.34, 0.02, 0.86).rotateX((k * Math.PI) / 2 + Math.PI / 4).translate(x, 0, 0), GREY))),
@@ -40,9 +40,8 @@ export const flying = (scene: THREE.Scene, ground: (x: number, y: number) => num
       bodies.visible = bodies.count > 0; lights.visible = lights.count > 0;
     },
     leaves: (f: Foe): void => {
-      const free = pilots.find((p) => !p.drop && p.landed > LIES), c = Math.cos(f.face), s = Math.sin(f.face), start = { at: { x: f.x, y: f.y, z: f.z + 4, vx: c * f.v * 0.6, vy: s * f.v * 0.6, vz: 14 }, face: f.face, drop: dropped(c * f.v, s * f.v, 0, f.face), age: 0, landed: 0 };
+      const off = (p: Hangs): number => Math.hypot(p.at.x - f.x, p.at.y - f.y), free = pilots.find((p) => !p.drop && p.landed > LIES) ?? (pilots.length >= PILOTS ? pilots.reduce((a, b) => (off(a) > off(b) ? a : b)) : null), c = Math.cos(f.face), s = Math.sin(f.face), start = { at: { x: f.x, y: f.y, z: f.z + 4, vx: c * f.v * 0.6, vy: s * f.v * 0.6, vz: 14 }, face: f.face, drop: dropped(c * f.v, s * f.v, 0, f.face), age: 0, landed: 0 };
       if (free) { Object.assign(free, start); free.body.visible = true; return; }
-      if (pilots.length >= PILOTS) return;
       const floor = { value: 0 }, body = solid(person ??= pilot(), floor);
       body.name = "pilot"; scene.add(body);
       pilots.push({ ...start, draws: canopy(scene), body, floor });
