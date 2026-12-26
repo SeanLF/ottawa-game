@@ -73,14 +73,17 @@ const Mine = () => {
     </details>
   );
 };
-/** What a visitor of the public page may add. He reads the details before they go anywhere. */
+/** What a visitor of the public page may add. He can read the details before they go anywhere, in a box of their own, so that the form keeps its size. */
 const Extras = ({ send }: { send: () => void }) => {
-  const { name, adds } = useSyncExternalStore(tell.on, tell.get), words = useMemo(() => (adds ? details() : ""), [adds]);
+  const { name, adds } = useSyncExternalStore(tell.on, tell.get), [words, tellWords] = useState("");
   return (
     <div className="grid gap-2.5 border-t px-3.5 pt-2.5 pb-3 text-xs">
       <input value={name} onChange={(e) => tell.named(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.nativeEvent.isComposing) { e.preventDefault(); send(); } }} maxLength={60} autoComplete="nickname" placeholder="Name for the credits (optional)" aria-label="Name for the credits (optional)" className="h-8 rounded-lg bg-muted px-2.5 text-sm outline-none select-text placeholder:text-muted-foreground focus-visible:shadow-aim touch:text-[1rem]" />
-      <label className="flex cursor-pointer items-center justify-between gap-3"><span>Include technical details</span><Switch size="sm" checked={adds} onCheckedChange={(on) => tell.adds(on)} /></label>
-      {adds && <pre className="max-h-28 overflow-auto rounded-lg bg-muted p-2.5 font-mono text-[0.6875rem] break-words whitespace-pre-wrap select-text">{words}</pre>}
+      <div className="flex items-center gap-3"><label className="flex flex-1 cursor-pointer items-center justify-between gap-3"><span>Include technical details</span><Switch size="sm" checked={adds} onCheckedChange={(on) => tell.adds(on)} /></label>
+        <Popover onOpenChange={(open) => { if (open) tellWords(details()); }}>
+          <PopoverTrigger className="cursor-pointer rounded-md font-medium underline decoration-foreground/30 underline-offset-2 outline-none hover:decoration-current focus-visible:shadow-aim">What is sent?</PopoverTrigger>
+          <PopoverContent side="top" className="w-80 max-w-[calc(100vw-1.75rem)]"><pre className="max-h-60 overflow-auto font-mono text-[0.6875rem] break-words whitespace-pre-wrap select-text">{words}</pre></PopoverContent>
+        </Popover></div>
       <p className="text-muted-foreground">No account needed. Only the game's creator can read your note, its location and the time in the game. Notes are deleted after a year.</p>
       <Mine />
     </div>
