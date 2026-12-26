@@ -1,18 +1,22 @@
 import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { me, sunWay, uni } from "./core";
+import { me, onChip, sunWay, uni } from "./core";
 import { sheet } from "./people/closet";
 import { once } from "./people/once";
 import { BONE, LAID } from "./people/bones.glsl";
-import { chillOf, clad, coated, CUTS, FITTED, GREY, ILL, indoors, olden, oldWear, received, rowOf, SERGE, swimsuit, type Wear, wearOf, WORN } from "./people/clothes";
-import { MOST, packedLook } from "./people/gaze";
+import { BARE, chillOf, clad, coated, CUTS, FITTED, GREY, ILL, indoors, olden, oldWear, received, rimOf, rowOf, SERGE, swimsuit, type Wear, wearOf, WORN } from "./people/clothes";
+import { MOST, packedLook, wrap } from "./people/gaze";
 import type { Rows } from "./people/motion";
 import { shadow } from "./people/shadow";
 import { LAMPS, lamps, LIT } from "./placed/lamps";
 import { past } from "./past";
 import { sendRows } from "./rows";
+import { fineOf, puts } from "./people/fine";
+import { moved } from "./people/fine.glsl";
+import heads from "./people/heads.json";
 import { faced, type Head, headOf, lends, REACH } from "./people/heads";
+import { type Met, type Mood, moodOf } from "./people/mood";
 import { skies } from "./skies";
 import { world } from "./world";
 
@@ -22,12 +26,13 @@ export interface Perched { head: [x: number, y: number, z: number, tilt: number]
 interface Moves { tables: Kind["acts"][]; people: Record<string, number>; palms: Record<string, [left: Palm, right: Palm]>; necks: Record<string, [number, number, number]>; perched: Record<string, Perched> }
 type Palm = [bone: number, x: number, y: number, z: number];
 type Coats = Record<string, { skull: [number, number, number] }>;
-interface Look { shines: () => THREE.InstancedMesh; glow: THREE.InstancedMesh | null; near: THREE.InstancedMesh; far: THREE.InstancedMesh; shade: THREE.InstancedMesh; /** Which clothes it has on. */ worn: string | null; cut: { value: number }; /** What its face shows from close by. */ head: Head | null }
+interface Look { shines: () => THREE.InstancedMesh; glow: THREE.InstancedMesh | null; near: THREE.InstancedMesh; /** The fine face, for whoever stands close. */ fine: THREE.InstancedMesh | null; far: THREE.InstancedMesh; shade: THREE.InstancedMesh; /** Which clothes it has on. */ worn: string | null; cut: { value: number }; /** What its face shows from close by. */ head: Head | null; skull: THREE.Vector3; neck: THREE.Vector3 }
 export interface Kind { id: string; bones: number; frames: number; acts: Record<string, [first: number, count: number, fps: number, speed: number]>; tall: number; body?: string; suit?: string; beast?: true; /** It has a plainer shape for far away. */ far?: boolean }
 /** Empty pose rows on loan, for bodies that no recording moves. `now` gives the bones of an act at a time, `after` those of a movement so long after its start: twelve numbers for each bone. */
 export interface Loan { sort: (kind: number) => string | null; take: (kind: number) => number | null; give: (kind: number, row: number) => void; now: (kind: number, act: ArrayLike<number>, t: number) => Float32Array | null; after: (kind: number, act: string, age: number) => Float32Array | null; write: (kind: number, row: number, cells: Float32Array) => void }
+const { crowd: rows1 } = heads;
 const own = (kind: Kind): string => kind.body ?? kind.id;
-const ADULT = /_Adult_/, NEAR = 26, ROOM = 40, MOVES = "strides-4";
+const ADULT = /_Adult_/, EYES = 1.66, NEAR = 26, ROOM = 40, MOVES = "strides-4";
 const skin = `
 attribute vec4 act; attribute vec4 joints; attribute vec4 shares; uniform sampler2D uBones; uniform float uT; uniform vec3 uNeck; uniform float uCut; attribute vec4 wear; float look;
 ${BONE}
@@ -49,13 +54,14 @@ mat4 draped(mat4 had) {
   float back = 0.6 * smoothstep(0.2, 0.75, puff) * smoothstep(-0.02, 0.2, -position.z) * (1.0 - laps);
   return had * (1.0 - laps - back) + (puff > 0.5 ? low : left * side + right * (1.0 - side)) * laps + low * back;
 }`;
-const dress = <M extends THREE.Material>(material: M, bones: { value: THREE.DataTexture }, flat: boolean, skull: THREE.Vector3, neck: THREE.Vector3, cut: { value: number }, beast = false, head: Head | null = null): M => {
-  material.customProgramCacheKey = () => `folk${flat}${beast}${head !== null}`;
+const dress = <M extends THREE.Material>(material: M, bones: { value: THREE.DataTexture }, flat: boolean, skull: THREE.Vector3, neck: THREE.Vector3, cut: { value: number }, beast = false, head: Head | null = null, fine = false): M => {
+  if (fine) material.defines = { ...material.defines, FINE: "" };
+  material.customProgramCacheKey = () => `folk${flat}${beast}${head !== null}${fine}`;
   material.onBeforeCompile = (s) => {
     s.fragmentShader = s.fragmentShader.replace("#include <color_fragment>", "#include <color_fragment>\nploughed = 1.0;");
     Object.assign(s.uniforms, { uSeason: uni.uSeason, uNight: uni.uNight, uT: uni.uT, uBones: bones, uSun: { value: sunWay }, uSkull: { value: skull }, uNeck: { value: neck }, uCut: cut, uLamps: lamps });
-    s.vertexShader = s.vertexShader.replace("#include <common>", `#include <common>\n${skin}\n${GAITED}\n${FITTED.replace("attribute vec4 wear; ", "")}\n${SKIRT}\nuniform vec3 uSun;`).replace("#include <beginnormal_vertex>", `mat4 pose = ${beast ? "gaited(posed())" : "draped(gaited(posed()))"}; vec3 objectNormal = mat3(pose) * normal;`)
-      .replace("#include <begin_vertex>", `vec3 transformed = (pose * vec4(fitted(position) * vec3(1.0, 1.0, 1.0 - 0.5 * laps), 1.0)).xyz; if (uCut > 7.5 && uCut < 8.5) vRest = vec2(position.x, puff);${flat ? `float floorAt = instanceMatrix[3].y; ${LAID}` : ""}`);
+    s.vertexShader = s.vertexShader.replace("#include <common>", `#include <common>\n${skin}\n${GAITED}\n${moved("attribute")}\n${FITTED.replace("attribute vec4 wear; ", "")}\n${SKIRT}\nuniform vec3 uSun;`).replace("#include <beginnormal_vertex>", `mat4 pose = ${beast ? "gaited(posed())" : "draped(gaited(posed()))"}; vec3 atRest = position, lies = normal; goes(atRest, lies); vec3 objectNormal = mat3(pose) * lies;`)
+      .replace("#include <begin_vertex>", `vec3 transformed = (pose * vec4(fitted(atRest) * vec3(1.0, 1.0, 1.0 - 0.5 * laps), 1.0)).xyz; if (uCut > 7.5 && uCut < 8.5) vRest = vec2(position.x, puff);${flat ? `float floorAt = instanceMatrix[3].y; ${LAID}` : ""}`);
     clad(s, flat);
     if (head) faced(s, head);
     if (!flat) s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>\n${LAMPS}`).replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>\n${LIT}`);
@@ -141,6 +147,7 @@ const bodies = (scene: THREE.Scene, grown: Kind[], young: Kind[], seats: Seats, 
     if (worn !== clothes(k)) return;
     look.worn = worn;
     look.cut.value = cutOf(k);
+    look.head?.fine.uBrow.value.setW(rimOf(own(all[k]), all[k].suit ?? worn));
     for (const [m, g] of [[look.near, close], [look.far, away], [look.shade, away]] as const) share(m.geometry, g);
   };
   const weather = () => {
@@ -168,23 +175,45 @@ const bodies = (scene: THREE.Scene, grown: Kind[], young: Kind[], seats: Seats, 
     };
     /** The same body once more, bright and through every wall, for whoever may see that. It is made when somebody first asks. */
     const shines = () => { const glows = many(away, dress(new THREE.MeshStandardMaterial({ map, alphaTest: 0.45, side: THREE.DoubleSide, emissive: 0xff7a1a, emissiveIntensity: 1.1, transparent: true, opacity: 0.8, depthTest: false, depthWrite: false, fog: false }), table, false, skull, neck, cut, kind.beast)); glows.renderOrder = 8; glows.receiveShadow = false; return glows; };
-    looks[k] = { near: many(close, body), far: many(away, body), shade: many(away, dark), shines, glow: null, worn, cut, head };
+    looks[k] = { fine: null, near: many(close, body), far: many(away, body), shade: many(away, dark), shines, glow: null, worn, cut, head, skull, neck };
     await change(k);
+  };
+  /** The fine face of somebody, the first time that he is close: one more mesh with the same bodies in it. */
+  const ahead = new THREE.PerspectiveCamera(), whole = (o: THREE.Object3D): THREE.Scene | null => (o instanceof THREE.Scene ? o : o.parent ? whole(o.parent) : null), faces = new Set<number>(), faced1 = (k: number, look: Look, head: Head): void => {
+    if (faces.has(k)) return;
+    faces.add(k);
+    Promise.all([fineOf(own(all[k])), sheet(own(all[k])), motions(all[k])]).then(([f, map, table]) => {
+      puts(head.fine, f);
+      const { size: round1 } = seats.people[own(all[k])]?.skull ?? { size: [0.08, 0.1, 0.1] }, m = dress(new THREE.MeshStandardMaterial({ map, roughness: 0.86, side: THREE.DoubleSide }), table, false, look.skull, look.neck, look.cut, false, head, true), geometry = share(new THREE.BufferGeometry(), f.geometry), mesh = new THREE.InstancedMesh(geometry, m, rows1.most);
+      head.fine.uBrow.value.set(round1[0], round1[1], round1[2], rimOf(own(all[k]), all[k].suit ?? look.worn ?? ""));
+      for (const name of ["act", "wear", "prior", "mood", "mien"]) geometry.setAttribute(name, new THREE.InstancedBufferAttribute(new Float32Array(rows1.most * 4), 4).setUsage(THREE.DynamicDrawUsage));
+      mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      mesh.frustumCulled = false;
+      mesh.receiveShadow = true;
+      mesh.count = 0;
+      scene.add(mesh);
+      // made ready beside the game, or the first face that comes close stops it for a moment
+      return Promise.resolve(onChip()?.compileAsync(mesh, ahead, whole(scene))).then(() => { look.fine = mesh; });
+    }).catch((e: unknown) => { console.warn("a face stays coarse", all[k].id, String(e)); });
   };
   weather();
   all.forEach((kind, k) => { setTimeout(() => { dressed(kind, k).catch((e) => { console.warn("no person", kind.id, String(e)); }); }, k * 60); });
   const place = new THREE.Matrix4(), turn = new THREE.Quaternion(), at = new THREE.Vector3(), size = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
-  let drawn = -1;
+  /** So many fine faces at once, those nearest to him: how far the last of them was in the frame before. */
+  const close: number[] = [], mood: Mood = { lids: 0, mouth: 0, jaw: 0, round: 0, brow: 0, aside: 0, up: 0 }, met: Met = { far: 0, aside: 0, up: 0 };
+  let drawn = -1, within1 = REACH;
   const begin = () => {
     if (drawn === uni.uT.value) return;
     drawn = uni.uT.value;
     weather();
-    for (const l of looks) if (l) for (const m of [l.near, l.far, l.shade, l.glow]) if (m) { m.count = 0; m.visible = false; }
+    within1 = close.length > rows1.most ? close.sort((a, b) => a - b)[rows1.most - 1] + 0.01 : REACH;
+    close.length = 0;
+    for (const l of looks) if (l) for (const m of [l.near, l.far, l.shade, l.glow, l.fine]) if (m) { m.count = 0; m.visible = false; }
   };
   const suits = new Map<string, Wear>(), wear = (kind: number, seed: number): Wear => { if (all[kind].suit) return suits.get(all[kind].id) ?? SERGE; if (all[kind].beast) return [0, 0, 0, 0]; const key = kind * 4096 + (seed & 4095), known = worn.get(key) ?? (then ? (roofed ? received(all[kind].id, oldWear(all[kind].id, rows[kind], cold, seed & 4095)) : oldWear(all[kind].id, rows[kind], cold, seed & 4095)) : roofed ? indoors(wearOf(rows[kind], cold, seed & 4095), seed & 4095) : wearOf(rows[kind], cold, seed & 4095)); worn.set(key, known); return known; };
   /** An act is its first frame, its length, its frames a second and where it begins. It may add the act it comes from: first frame, length, the frame it is at, and the share that is left of it. */
   const add = (m: THREE.InstancedMesh, at4: THREE.Matrix4, act: ArrayLike<number>, coat: number, accent: number, leather: number, extra: number): void => {
-    if (m.count >= ROOM) return;
+    if (m.count >= m.instanceMatrix.count) return;
     const now = m.geometry.attributes.act as THREE.BufferAttribute, own = m.geometry.attributes.wear as THREE.BufferAttribute, prior = m.geometry.attributes.prior as THREE.BufferAttribute;
     m.setMatrixAt(m.count, at4);
     now.setXYZW(m.count, act[0], act[1], act[2], act[3]);
@@ -202,8 +231,23 @@ const bodies = (scene: THREE.Scene, grown: Kind[], young: Kind[], seats: Seats, 
     if (!look || (far > 6 && (ex * Math.cos(me.look) + ey * Math.sin(me.look)) / far < 0.25)) return;
     const [coat, accent, leather, pieces] = swims ?? wear(kind, seed), on = helmet ? pieces & ~WORN.hat : pieces;
     const extra = packedLook(on, gazing) + ILL * Math.round(ill * 7) + (grey ? GREY : 0);
-    if (look.head && far + me.lift < REACH) lends(own(all[kind]), look.head);
-    add(far + me.lift < NEAR ? look.near : look.far, at4, act, coat, accent, leather, extra);
+    const away = far + me.lift;
+    if (look.head && away < REACH) { lends(own(all[kind]), look.head); faced1(kind, look, look.head); close.push(away); }
+    const { fine } = look, fined = fine && away < within1 && fine.count < rows1.most;
+    add(away < NEAR ? look.near : look.far, at4, act, coat, accent, leather, fined ? extra + BARE : extra);
+    if (fined) {
+      const e = at4.elements, face = Math.atan2(-e[10], e[8]), high = look.neck.y * Math.hypot(e[4], e[5], e[6]) + 0.1;
+      met.far = far;
+      met.aside = wrap(Math.atan2(-ey, -ex) - face - gazing);
+      met.up = Math.atan2(me.lift + EYES - high, Math.max(0.6, far));
+      moodOf(uni.uT.value, seed, me.lift < 3 ? met : null, 0, mood);
+      const { mood: a, mien: b } = fine.geometry.attributes as Record<string, THREE.BufferAttribute>;
+      a.setXYZW(fine.count, mood.lids, mood.mouth, mood.jaw, mood.round);
+      b.setXYZW(fine.count, mood.brow, mood.aside, mood.up, 0);
+      add(fine, at4, act, coat, accent, leather, extra);
+      sendRows(a, fine.count);
+      sendRows(b, fine.count);
+    }
     if (shaded && far < 70) add(look.shade, at4, act, coat, accent, leather, extra);
   };
   /** Shown through the walls, however far. */
