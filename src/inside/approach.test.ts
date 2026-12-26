@@ -27,16 +27,20 @@ for (const h of HALLS.filter((one) => one.approach && !one.approach.within)) {
     }
   });
 }
-/** From the foot of a flight beside the door, round the corner of the landing, up to the door and in. */
-const WAYS: Record<string, [number, number][]> = { west: [[-4.2, -2.9], [-1.4, -3.4], [0, -3.4], [0, 0.6]] };
-for (const h of HALLS.filter((one) => one.approach?.within)) test(`${h.name}: he comes up the steps beside the door and in, and the balustrade holds him`, () => {
+/** The way to the door and in: from the foot of a flight beside it round the corner of the landing, or from the street between the pillars of the porch. */
+const WAYS: Record<string, [number, number][]> = { west: [[-4.2, -2.9], [-1.4, -3.4], [0, -3.4], [0, 0.6]], chateau: [[1.2, -14.4], [1.2, -12], [0, -6], [0, 0.6]] };
+/** Where stone holds him: from a place towards another one, of which he stays so many metres away. */
+const HELD: Record<string, [from: [number, number], to: [number, number], least: number]> = { west: [[-3, -2.9], [-3, -6], 2.2], chateau: [[-1.6, -14.3], [-1.6, -10], 3.7] };
+for (const h of HALLS.filter((one) => one.approach?.within)) test(`${h.name}: he comes over what stands before the door and in, and its stone holds him`, () => {
   const { page, own } = placed(h), door = lanes(planOf(h)), [first, ...rest] = WAYS[h.id];
   let [x, y] = page(first), z = h.street + (h.door.porch?.foot ?? 0) - h.street;
   const go = (tx: number, ty: number, most = 200): number => { let n = 0; for (; n < most && Math.hypot(tx - x, ty - y) > STEP; n += 1) { const far = Math.hypot(tx - x, ty - y), lane = door.lane(x, y, z); assert.ok(lane, `no way at ${own(x, y).map((v) => v.toFixed(1))}`); [x, y] = lane.hold(x + (tx - x) / far * STEP, y + (ty - y) / far * STEP); const next = lane.floor(x, y); assert.ok(Math.abs(next - z) < HOP * 2, `a hop of ${(next - z).toFixed(2)} at ${own(x, y).map((v) => v.toFixed(1))}`); z = next; } return n; };
   for (const p of rest) assert.ok(go(...page(p)) < 200, `he never comes to ${p}`);
   assert.equal(door.within(x, y, z), h.door.level);
-  [x, y] = page([-3, -2.9]);
-  z = door.lane(x, y, h.street - 1.9)?.floor(x, y) ?? 0;
-  go(...page([-3, -6]), 60);
-  assert.ok(own(x, y)[1] > -3.8, "he walks through the balustrade");
+  const [from, to, least] = HELD[h.id], low = Math.min(0, ...(h.approach?.floors ?? []).flatMap((f) => f.up));
+  [x, y] = page(from);
+  z = door.lane(x, y, h.street + low / 2)?.floor(x, y) ?? 0;
+  go(...page(to), 60);
+  const [a, b] = own(x, y);
+  assert.ok(Math.hypot(a - to[0], b - to[1]) > least, "he walks through the stone");
 });

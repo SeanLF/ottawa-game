@@ -3,13 +3,15 @@ import { tunes } from "./out.ts";
 /** What plays the songs: made once, because Safari lets only those play later that began inside a key press. */
 export interface Player { own: HTMLAudioElement; gain: GainNode; free: boolean }
 const WAKES = ["keydown", "pointerdown", "pointerup", "touchend"], BOTH = 2;
-let c: AudioContext | null = null, players: Player[] = [];
+let c: AudioContext | null = null, players: Player[] = [], air: HTMLAudioElement | null = null;
 /** With `?still` in the address nothing sounds. */
 export const silent = (): boolean => new URLSearchParams(location.search).has("still");
 /** The one context of the page (each one costs a thread of its own), or `null` while the browser keeps it silent. What is asked for until then is dropped, or all of it would sound at once later. */
 export const ear = (): AudioContext | null => (c?.state === "running" ? c : null);
 /** A player that no song needs. */
 export const player = (): Player | null => (ear() && players.find(({ free }) => free)) || null;
+/** The element for the live radio, which cannot go through the context; see aerial.ts. */
+export const aerial = (): HTMLAudioElement | null => (ear() ? air : null);
 /** A second of nothing. As a `data:` address of a few samples it stops the whole page in Safari 27, so it is a file of its own. */
 const nothing = (): string => {
   const rate = 8000, b = new ArrayBuffer(44 + rate), v = new DataView(b), text = (at: number, s: string): void => { [...s].forEach((l, k) => { v.setUint8(at + k, l.charCodeAt(0)); }); };
@@ -21,6 +23,8 @@ const nothing = (): string => {
 const make = (into: AudioContext): void => {
   if (players.length) return;
   const silence = nothing();
+  air = new Audio(silence);
+  air.play().catch(() => {});
   players = Array.from({ length: BOTH }, () => {
     const own = new Audio(silence), gain = into.createGain();
     gain.gain.value = 0;

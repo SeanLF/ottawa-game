@@ -22,6 +22,7 @@ import { waits } from "./custody.ts";
 import { byGrave } from "./grave.ts";
 import { type Fright, PEACE, plight } from "./shots.ts";
 import { aftermath } from "../people/aftermath.ts";
+import { tumbling } from "../physics/city.ts";
 import { again, rests as sitting } from "../people/showered.ts";
 import { barOn } from "../player/arms.ts";
 import { armOf } from "../wheel/slots.ts";
@@ -49,7 +50,7 @@ export const armed = (crowd: Folk, view: Site["view"], law: { is: (p: Person) =>
   const wounds: { p: Person; at: number }[] = [];
   /** Grown people only, once they lie still. */
   const bleed = (t: number): void => {
-    while (wounds.length && wounds[0].at < t) { const { p } = wounds.shift()!; if (view) (pools ??= marks(view.scene)).put([p.x - Math.cos(p.face) * LIES, p.y - Math.sin(p.face) * LIES, p.z], [0, 0, 1], 0.9 + Math.random() * 0.5, RED, null, SPREADS); }
+    while (wounds.length && wounds[0].at < t) { const { p } = wounds.shift()!; if (tumbling.falls(p)) { wounds.push({ p, at: t + STILL }); continue; } if (view) (pools ??= marks(view.scene)).put([p.x - Math.cos(p.face) * LIES, p.y - Math.sin(p.face) * LIES, p.z], [0, 0, 1], 0.9 + Math.random() * 0.5, RED, null, SPREADS); }
     pools?.spread(t);
   };
   const falls = (p: Person, far: number, bleeds = true): void => {
@@ -110,7 +111,7 @@ export const armed = (crowd: Folk, view: Site["view"], law: { is: (p: Person) =>
     /** Everybody who lies there, and since when. */
     lying: (): ReadonlyMap<Person, number> => hit,
     /** Something heavy ran into them, and throws them that way. */
-    knock: (p: Person, vx = 0, vy = 0, /** It was an accident: nobody runs from it, and only the dead bleed. */ bleeds?: boolean): void => { if (!taught || hit.has(p)) return; const fast = Math.hypot(vx, vy); if (fast > 1) flung.set(p, { vx, vy, up: Math.min(5.5, 0.8 + fast * 0.28), since: uni.uT.value }); falls(p, bleeds === undefined ? STARTLES / 2 : 0, bleeds ?? true); },
+    knock: (p: Person, vx = 0, vy = 0, /** It was an accident: nobody runs from it, and only the dead bleed. */ bleeds?: boolean, /** The physics throws him, and says whether it could. */ thrown = (): boolean => false): void => { if (!taught || hit.has(p)) return; const fast = Math.hypot(vx, vy); if (!thrown() && fast > 1) flung.set(p, { vx, vy, up: Math.min(5.5, 0.8 + fast * 0.28), since: uni.uT.value }); falls(p, bleeds === undefined ? STARTLES / 2 : 0, bleeds ?? true); },
     /** He stands again. */
     rises: (p: Person): void => { hit.delete(p); },
     /** How high he is thrown just now. */

@@ -47,6 +47,8 @@
       { "action": "shop", "is": "press", "says": "Buy and sell", "keyboard": [], "gamepad": [], "hidden": true },
       { "action": "bail", "is": "press", "says": "Jump out", "keyboard": [], "gamepad": [], "hidden": true },
       { "action": "drink", "is": "press", "says": "Buy a drink", "keyboard": [], "gamepad": [], "hidden": true },
+      { "action": "leave", "is": "press", "says": "Get out", "keyboard": [], "gamepad": [], "hidden": true },
+      { "action": "wait", "is": "press", "says": "Wait until it opens", "keyboard": [], "gamepad": [], "hidden": true },
       { "action": "board", "is": "hold", "says": "Get on or off, hold to choose a ride", "keyboard": ["KeyR"], "gamepad": ["Gamepad_FaceButton_Top"], "part": "Hands and rides" },
       { "action": "view", "is": "press", "says": "Change the view", "keyboard": ["KeyV"], "gamepad": ["Gamepad_RightThumbstick"], "part": "Map and camera" }
     ]

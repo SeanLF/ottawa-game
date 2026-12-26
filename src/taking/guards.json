@@ -4,7 +4,7 @@
     "patrol": { "bodies": ["Male_Adult_05", "Female_Adult_09", "Male_Adult_12"], "suit": "duty-3", "cut": "duty", "coat": "#a9aeb3", "boots": "#15161a" },
     "hill": { "bodies": ["Male_Adult_05", "Female_Adult_09", "Male_Adult_12"], "suit": "hill-3", "cut": "hill", "coat": "#20263a", "boots": "#15161a" },
     "green": { "bodies": ["Male_Adult_08", "Female_Adult_12"], "suit": "dress-2", "cut": "dress", "coat": "#1f2c24", "boots": "#0f0f12", "gloves": true, "sentry": true },
-    "scarlet": { "bodies": ["Male_Adult_08", "Female_Adult_12"], "suit": "guard-2", "cut": "guard", "coat": "#b8141c", "boots": "#0f0f12", "sentry": true },
+    "scarlet": { "bodies": ["Male_Adult_08", "Female_Adult_12"], "suit": "guard-3", "cut": "guard", "coat": "#b8141c", "boots": "#0f0f12", "sentry": true },
     "serge": { "bodies": ["Male_Adult_12", "Female_Adult_09"], "suit": "serge-3" }
   },
   "cars": {

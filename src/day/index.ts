@@ -10,7 +10,7 @@ import { versionOf } from "../versions";
 import { world } from "../world";
 import { crowd, HOMES, type Mix, wheels } from "./busy";
 import { onCampus, pull, students } from "./campus";
-import { about, type Date3, type Day, ordinary, schoolbus } from "./date";
+import { about, move, type Date3, type Day, ordinary, schoolbus } from "./date";
 import { type Door, doorsOf, lingers } from "./doors";
 import type { Grid } from "./shape";
 import { lit, margins } from "./shut";
@@ -30,6 +30,8 @@ const chosen = (month: number, now: boolean): Date3 => {
 };
 /** The day the city is in: weekday, public holiday, school or not. */
 export const day = (): Day => { const { month, now } = world.get(); if (seen?.month !== month || seen.now !== now) { seen = { month, now }; today = about(chosen(month, now)); } return today; };
+/** He waited for so many days. The city goes on from there until he picks another month or the clock. */
+export const goesOn = (days: number): void => { today = about(move(day(), days)); };
 const mixAt = (i: number, j: number): Mix => {
   const key = `${i},${j}`, had = mixes.get(key);
   if (had) return had;

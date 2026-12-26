@@ -8,6 +8,7 @@ import type { Live } from "../calendar";
 import type { Frame } from "../frame";
 import { afar } from "./afar.ts";
 import { buses, FEED as BUSES } from "./buses.ts";
+import { onair } from "./onair.ts";
 import { dayFor } from "./days.ts";
 import { placed } from "./place.ts";
 import { Away, FEED as PLANES, planes } from "./planes.ts";
@@ -33,6 +34,7 @@ const sky = async (): Promise<Live | null> => {
   return held.sky;
 };
 const feeds: Record<string, () => Promise<unknown>> = { "/weather": sky, "/live": buses(() => get(BUSES), place), "/planes": planes(() => get(PLANES), place) };
+const air = onair();
 const ears = new Set<ServerResponse>(), told = () => `event: build\ndata: ${Math.floor(statSync(page, { throwIfNoEntry: false })?.mtimeMs ?? 0)}\n\n`;
 watchFile(page, { interval: 1000 }, (now, old) => { if (now.mtimeMs !== old.mtimeMs) setTimeout(() => { for (const ear of ears) ear.write(told()); }, 500); });
 setInterval(() => { for (const ear of ears) ear.write(": here\n\n"); }, HERE);
@@ -58,6 +60,7 @@ const server = createServer(async (from, to) => {
       return;
     }
     if (method !== "GET") { lost(); return; }
+    if (path.startsWith("/live/")) { await air(path.slice(6), to); return; }
     if (path === "/news") { to.writeHead(200, { "content-type": "text/event-stream", "cache-control": "no-store" }).write(`retry: 700\n${told()}`); ears.add(to); from.on("close", () => ears.delete(to)); return; }
     if (path === "/rides") { say(to, readdirSync(join(grow, "rides")).filter((f) => f.endsWith(".json")).map((f) => f.slice(0, -5))); return; }
     if (feeds[path]) { say(to, await feeds[path]()); return; }

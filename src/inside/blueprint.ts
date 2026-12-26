@@ -22,6 +22,8 @@ const ceiling = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("dome"), floors: z.array(metre), front: metre, sill: metre, spring: metre, side: metre, ring: metre, rim: metre }),
   /** A striped cloth that climbs from `low` at the walls to a ridge. */
   z.strictObject({ kind: z.literal("tent"), low: metre }),
+  /** A roof of glass on ribs, `bay` metres apart, that climbs from `low` at the walls to a ridge. */
+  z.strictObject({ kind: z.literal("glass"), low: metre, bay: metre }),
   /** Nothing: one looks up into the yard round it. */
   z.strictObject({ kind: z.literal("open") }),
   /** A shallow vault along x between two low walls. */
@@ -39,6 +41,7 @@ const yard = z.strictObject({
   /** Trees of steel that carry the glass, where they fork and how far their arms reach. */ trees: z.array(pair), fork: metre, reach: metre,
 });
 const thing = z.strictObject({ kind: z.string(), level: z.int(), at: pair, turn: metre.default(0), step: pair.default([0, 0]), count: z.int().default(1), /** Over the floor. */ up: metre.default(0), size: z.array(metre).default([]), /** Which picture of `art.json` hangs in it. */ picture: z.string().optional(), in: only });
+const words = { en: z.string().min(1), fr: z.string().min(1) };
 /** What its display shows on a floor, in metres over the street, and what is said to him there. */
 const stop = z.strictObject({ level: z.int(), at: pair, shows: z.int(), says: z.string() });
 /** An elevator between two floors. Its cars are square rooms of the hall, alike, `half` as wide as this round `at`, with the door on their right side. */
@@ -65,6 +68,8 @@ export const blueprint = z.strictObject({
   /** Where somebody stands who has to answer to the judge. */ dock: z.strictObject({ level: z.int(), at: pair, turn: metre }).optional(),
   /** The colours of each city; one that is not told has those of today. */ looks: z.strictObject({ today: look, solarpunk: look.optional(), cyberpunk: look.optional(), old: look.optional() }),
   /** Which piece of the shop's models, and how large. */ plants: z.array(z.strictObject({ level: z.int(), piece: z.string(), at: pair, size: metre.default(1), r: metre.default(0.5), in: only.default(["solarpunk"]) })),
+  /** Signs that hang across a doorway, from jamb to jamb: where the way leads, and on its back where one comes from. `turn`: the way its front looks. */ boards: z.array(z.strictObject({ level: z.int(), at: pair, turn: metre, up: metre, wide: metre, ...words, back: z.strictObject(words) })).default([]),
+  /** Signposts on the floor, one line for each place, with an arrow for who stands before it. `turn`: the way it looks. Each stands on a thing of the kind "guidepost". */ guides: z.array(z.strictObject({ level: z.int(), at: pair, turn: metre, lines: z.array(z.strictObject({ ...words, /** `aside`: ahead and to the left. */ to: z.enum(["left", "aside", "ahead", "right"]) })).min(1).max(4) })).default([]),
   facts: z.array(z.strictObject({ says: z.string(), from: z.url() })), guesses: z.array(z.string()),
 });
 export type Blueprint = z.infer<typeof blueprint>;

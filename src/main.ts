@@ -2,6 +2,7 @@ import { embassies } from "./embassies";
 import * as THREE from "three";
 import { days, lure, nooks } from "./day";
 import { aftermath } from "./people/aftermath.ts";
+import { tumbling } from "./physics/city.ts";
 import { terrace } from "./day/terrace";
 import { benches as sitters } from "./people/benches";
 import { bulk } from "./people/bolt.ts";
@@ -153,6 +154,7 @@ import { past } from "./past";
 import { next } from "./neon/rules";
 import { lamplight } from "./neon/street";
 import { STYLES } from "./state";
+import { wallsNear } from "./room";
 import { heft, share, weightOf } from "./weight";
 import { flow, world } from "./world";
 import { yards } from "./yards";
@@ -502,13 +504,21 @@ const prepare = (raw: number, dt: number, now: number): void => {
 };
 emotes.begin({ pose: walker.pose, turn: walker.turn, push: (dx, dy) => { site.view?.push(dx, dy); }, crowd: () => crowd.now, rides: () => wheels.now?.rides ?? [] });
 witness.begin({ crowd: () => crowd.now ?? null, solid: land.solid, serves: takes.law.is });
-aftermath.begin({ crowd: () => crowd.now ?? null, serves: takes.law.is, push: (dx, dy) => { site.view?.push(dx, dy); }, covers: () => [...(wheels.now?.parked ?? []).filter((p) => p.car), ...(wheels.now?.rides ?? []).filter((r) => r.fleet === "cars" && r.v < 0.3)], up: takes.rises, high: takes.high });
+aftermath.begin({ crowd: () => crowd.now ?? null, serves: takes.law.is, push: (dx, dy) => { site.view?.push(dx, dy); }, covers: () => [...(wheels.now?.parked ?? []).filter((p) => p.car), ...(wheels.now?.rides ?? []).filter((r) => r.fleet === "cars" && r.v < 0.3)], up: takes.rises, high: takes.high, falls: tumbling.falls });
 listens();
 const talk = murmur(), band = music(), din = rumbles(), hisOwn = own(), breath = airs({ wet: (x, y) => land.wet(x, y) !== null, green: (x, y) => soil.under(x, y) === "bare", lamp: () => neon?.now?.close(me.x, me.y) ?? Infinity }), CYCLES = new Set<string>(["bike", "ebike", "cargo"]);
 /** What gives way to him in the streets, and the signal of his ride. */
 const knocks = crashes({ things: () => stuff.now, pose: walker.pose, body: takes.body, level: (x, y) => levelAt(floor, x, y), out: () => !inDoors() && me.lift < 1.6 && !walker.trip() && !walker.pose().fly && !walker.seated(), rams: walker.rams, dims: (spots) => { wheels.now?.dims(spots); }, scene, warm: (things) => site.view!.warm(things), blocks: stand, homes: () => homes.up, fronts: () => indoor?.glass() ?? [], ray });
 shelter.now = () => { const him = walker.pose(); return him.ride || inDoors() ? null : { him, between: { walls: walker.walls(), cars: boxesOf([...(wheels.now?.rides ?? []).filter((r) => r.fleet !== "bikes"), ...halted(), ...(buses.now?.rides ?? [])], him), struck: (from, way, reach) => knocks.struck(from, way, reach) } }; };
 const calls = calling({ scene, pose: walker.pose, gong: () => walker.aboard()?.rings ?? null, crowd: () => crowd.now, street: () => wheels.now });
+/** What falls is reckoned by the physics, which is fetched when the city stands. */
+tumbling.begins({
+  height: (x, y) => levelAt(floor, x, y) ?? 0,
+  walls: (x, y) => wallsNear(walker.walls(), x, y, (levelAt(floor, x, y) ?? 0) + 0.5),
+  wheeled: () => [wheels.now?.rides ?? [], buses.now?.rides ?? [], frost.small(), halted()],
+  his: () => { const { ride, x, y, z, face, goes } = walker.pose(), body = ride ? takes.body(ride) : null; return ride && body?.steel ? { of: walker, model: ride, x, y, z, face, vx: goes.x, vy: goes.y, front: body.front, rear: body.rear, wide: body.wide, heavy: weightOf(ride) } : null; },
+});
+void started().then(() => pause(5000)).then(tumbling.warm);
 /** Everything that lives, in the order it moves. What is `out` of doors rests while he is inside. */
 const LIFE: readonly { name: string; out: boolean; part: (dt: number, out: boolean) => void }[] = [
   { name: "mall", out: false, part: (dt) => { indoor?.step(dt, walker.eye() ?? 0, walker.speed(), crowd.now?.people ?? []); } },
@@ -529,6 +539,7 @@ const LIFE: readonly { name: string; out: boolean; part: (dt: number, out: boole
   { name: "bars", out: false, part: (dt) => { bars.step(dt); } },
   { name: "emotes", out: false, part: (dt) => { emotes.step(dt); } },
   { name: "witness", out: true, part: () => { witness.step(); } },
+  { name: "falls", out: true, part: (dt) => { if (crowd.now) tumbling.joins(crowd.now); tumbling.step(dt); } },
   { name: "crowd", out: true, part: (dt) => { crowd.now?.step(dt); } },
   { name: "music", out: false, part: (dt) => { band(dt, { style: world.get().style, leaves: takes.law.leaves() }); } },
   { name: "talk", out: true, part: (dt) => { talk(dt, indoor?.aloft() ? [] : crowd.now?.people ?? []); } },

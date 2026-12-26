@@ -7,6 +7,7 @@ import { hush, note, show } from "../chrome/view";
 import { lights } from "../chrome/lights";
 import { input } from "../controls";
 import { me, uni } from "../core";
+import { alarm } from "../alarm.ts";
 import type { Folk, Order, Person } from "../folk";
 import type { Stage } from "../games";
 import type { Board } from "../games/board";
@@ -17,6 +18,7 @@ import { past } from "../past";
 import { rowOf } from "../people/clothes";
 import { rows, type Vehicle } from "../player/move.ts";
 import { type Mount, taken, worn } from "../player/taken.ts";
+import { hundred, lineOf as tellsOf, made, makeOf } from "./makes.ts";
 import { keeps as notes, kept, read as readUnder, write as writeUnder } from "./under.ts";
 import { plume } from "../plume";
 import { filled, table } from "../drink/rules.ts";
@@ -51,6 +53,8 @@ import { workModel } from "../street/works";
 import { heft, share, weightOf } from "../weight.ts";
 import { behindIt, mayGo, type Sort, type Stay, table as stays } from "./left.ts";
 import { type Body, type Build, leapt, ram, under, wears, WRECK } from "./ram.ts";
+import { blowOf, isLight, isShaped, tumbling } from "../physics/city.ts";
+import { hurls, mayBeHit } from "../physics/hit.ts";
 import { loan } from "../placed/loan";
 import { shelf } from "./shelf.ts";
 import { firstOf } from "./garage.ts";
@@ -171,7 +175,12 @@ export const taking = (site: Site) => {
     return { who: first, says };
   };
   /** What he took once is his from then on. */
-  const keepsIt = (one: { model: string; paint: string }): void => { if (shelf.gains(one)) note({ symbol: "", says: "Yours now, it's on the wheel" }, SHOW * 3); };
+  const keepsIt = (one: { model: string; paint: string }): void => {
+    const first = shelf.gains(one), make = past() ? undefined : makeOf(one.model, one.paint);
+    /** Which car it is, each time he gets in. */
+    if (make) post({ title: make.name, line: tellsOf(make, hundred(made(rows.car, one.model, one.paint))), least: SHOW * 2 });
+    if (first) note({ symbol: "", says: "Yours now, it's on the wheel" }, SHOW * 3);
+  };
   /** The airliners at the airport, on foot only. */
   const boards = (): boolean => {
     const no = glass.no();
@@ -342,18 +351,32 @@ export const taking = (site: Site) => {
   });
   /** Off the front of it and a little to the side they stand on. */
   const pushed = (at: Spot & { face: number }, p: Spot, speed: number): [number, number] => { const c = Math.cos(at.face), s = Math.sin(at.face), l = Math.sign((p.y - at.y) * c - (p.x - at.x) * s) || 1, out = Math.min(speed, 9) * 0.22 * l, on = speed * 0.78; return [c * on - s * out, s * on + c * out]; };
+  /** A car pushes people by its own shape; what is lighter gives them a share of its speed. */
+  const blows = (ride: Vehicle, speed: number): ReturnType<typeof blowOf> => (isLight(weightOf(ride)) || !rows[ride].engine ? blowOf(weightOf(ride), Math.cos(last.face) * speed, Math.sin(last.face) * speed) : undefined);
+  const hittable = (crowd: Folk, p: Person, grave = false): boolean => mayBeHit({ child: crowd.child(p), spared: crowd.spared(p), pram: crowd.parts.get(p)?.shown === "pram", grave });
+  /** Something bursts: it throws the grown people near it, and does to them what a car of that speed would. */
+  alarm.on(({ kind, x, y }) => {
+    const crowd = site.crowd(), size = jet.blasts.at(-1)?.size ?? 1, z = site.ground(x, y) ?? me.lift;
+    if (kind !== "blast" || !crowd || !gun?.taught()) return;
+    const riders = law.riders();
+    for (const p of crowd.people) {
+      const push = hurls(Math.hypot(p.x - x, p.y - y), size);
+      if (!push || !onHis(z, p.z) || gun.fallen(p) || aftermath.suffers(p) || riders.includes(p) || !hittable(crowd, p, byGrave(p))) continue;
+      const harm = law.is(p) ? "hurt" : aftermath.ran(p, "car", push), far = Math.hypot(p.x - x, p.y - y) || 1;
+      if (harm !== "stumbles") gun.knock(p, ((p.x - x) / far) * push, ((p.y - y) / far) * push, harm === "dead", () => tumbling.burst(p, { x, y, z }, push));
+    }
+  });
   /** Whoever is in the way: grown people go down, children jump clear, and nobody falls who is spared. */
   const rams = (crowd: Folk, ride: Vehicle, speed: number, dt: number): void => {
     const { face } = last, at = { x: me.x, y: me.y, face }, body = bodyOf(ride), street = site.street(), riders = law.riders();
     if (speed < ram.swift || !gun?.taught()) return;
     for (const p of crowd.people) {
       if (!onHis(last.z, p.z) || gun.fallen(p) || aftermath.suffers(p) || Math.abs(p.x - me.x) + Math.abs(p.y - me.y) > 12 || !under(at, body, speed * dt * 2, p)) continue;
-      const safe = crowd.child(p) || crowd.spared(p) || crowd.parts.get(p)?.shown === "pram";
-      if (safe) { const to = leapt(at, body, p); if (site.free(to.x, to.y)) Object.assign(p, to); continue; }
+      if (!hittable(crowd, p)) { const to = leapt(at, body, p); if (site.free(to.x, to.y)) Object.assign(p, to); continue; }
       if (riders.includes(p)) law.bolts(p, face);
       const harm = law.is(p) ? null : aftermath.ran(p, ride, speed);
       if (harm !== "dead" && !crowd.quiet(p)) happen("ran", law.is(p) ? "officer" : "person", speed);
-      if (harm === "stumbles") { const to = leapt(at, body, p); if (site.free(to.x, to.y)) Object.assign(p, to); } else gun.knock(p, ...pushed(at, p, speed), harm ? harm === "dead" : undefined);
+      if (harm === "stumbles") { const to = leapt(at, body, p); if (site.free(to.x, to.y)) Object.assign(p, to); } else gun.knock(p, ...pushed(at, p, speed), harm ? harm === "dead" : undefined, () => tumbling.met(p, blows(ride, speed)));
       sound.thud();
       did(harm ? deeds[harm] : "ran", true);
       suffers(ram.body);
@@ -366,7 +389,7 @@ export const taking = (site: Site) => {
       if (got && to) { parks({ model: got.model, paint: got.paint, x: to.x + Math.cos(face), y: to.y + Math.sin(face), z: got.z, face: got.face + 0.7 }, "lies"); }
       const harm = who && aftermath.ran(who, ride, speed);
       if (who && harm !== "dead") happen("ran", "person", speed);
-      if (who && harm !== "stumbles") gun.knock(who, ...pushed(at, who, speed), harm === "dead");
+      if (who && harm !== "stumbles") gun.knock(who, ...pushed(at, who, speed), harm === "dead", () => tumbling.met(who, blows(ride, speed)));
       sound.thud();
       did(harm ? deeds[harm] : "ran", true);
       suffers(ram.body);
@@ -413,7 +436,7 @@ export const taking = (site: Site) => {
       const blow = struck(b, him);
       if (!blow) continue;
       if (ride) { if (taken.now) leave(); world.set({ ride: "walk" }); }
-      if (!site.throws(blow.vx, blow.vy, blow.up)) return;
+      if (!site.throws(blow.vx, blow.vy, blow.up, undefined, isShaped(b))) return;
       const driver = street?.rides.find((r) => r === b);
       if (driver) driver.eyes = { since: 0, last: 0, slow: 0, honks: false };
       sound.thud();
@@ -492,6 +515,7 @@ export const taking = (site: Site) => {
       if (pulls && taken.now) { const { says } = rides.takes[taken.now.model]; leave(); world.set({ ride: "walk" }); note({ symbol: "", says: `They pulled you out of the ${says}` }, SHOW * 2); }
       if (pose.ride !== rode) { rode = pose.ride; worn.now = 0; }
       if (pose.ride && roams() && crowd) { gun?.teach(); rams(crowd, pose.ride as Vehicle, pose.speed, dt); }
+      if (jet.now) gun?.teach();
       for (const [one] of wrecks) if (!site.street()?.parked.includes(one)) wrecks.delete(one);
       help.step(roams() && !learning.on);
       if (jet.flames.length) { jet.flames = jet.flames.filter((f) => wrecks.has(f.of as Parked) && help.burns(f.of) > PUT_OUT); for (const f of jet.flames) f.left = help.burns(f.of); }
@@ -502,7 +526,7 @@ export const taking = (site: Site) => {
       if (out && here && roams() && !learning.on) runsOver(pose);
       if (out && here && minded() && !learning.on) { minds(pose); tested(pose); spotted(); }
       const row = pose.ride ? rows[pose.ride as Vehicle] : null, kind = row?.motor ? "bike" : row?.engine ? build(pose.ride as Vehicle) : null;
-      engine.step(dt, kind && kind !== "light" ? VOICES[kind] : null, pose.speed, Math.max(input.hold("rise"), input.stick("walk")[1]), kind ? pose.drift : 0);
+      engine.step(dt, kind && kind !== "light" ? (kind === "motor" && own && makeOf(own.model, own.paint)?.runs === "electric" ? VOICES.electric : VOICES[kind]) : null, pose.speed, Math.max(input.hold("rise"), input.stick("walk")[1]), kind ? pose.drift : 0);
       if (kind && site.view) tyres ??= skid(site.view.scene);
       if (tyres) { const body = kind ? bodyOf(pose.ride as Vehicle) : null; tyres(body && pose, body?.rear ?? 0, body?.wide ?? 0); }
       if (out) { stock(); posts.step(did); if (past()) clops(site.rolling(), beat); }

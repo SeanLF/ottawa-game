@@ -16,13 +16,13 @@ test("the deck is found under its own name, as the second one under that of the 
   assert.equal(names("belvedere")[0], "Observation Deck, Centre Block");
 });
 test("every other room is found the same way, beside a landmark of the same name", () => {
-  for (const [text, first] of [["house of commons", "House of Commons, West Block"], ["chambre des communes", "House of Commons, West Block"], ["senate", "Senate Chamber, Senate of Canada Building"], ["ballroom", "Ballroom, Rideau Hall"], ["salle de bal", "Ballroom, Rideau Hall"], ["main courtroom", "Main courtroom, Supreme Court of Canada"]]) assert.equal(names(text)[0], first, text);
+  for (const [text, first] of [["house of commons", "House of Commons, West Block"], ["chambre des communes", "House of Commons, West Block"], ["senate", "Senate Chamber, Senate of Canada Building"], ["ballroom", "Ballroom, Château Laurier"], ["salle de bal", "Ballroom, Château Laurier"], ["ballroom rideau", "Ballroom, Rideau Hall"], ["reading lounge", "Reading Lounge, Château Laurier"], ["main courtroom", "Main courtroom, Supreme Court of Canada"]]) assert.equal(names(text)[0], first, text);
   assert.deepEqual(names("library of parliament").slice(0, 2), ["Library of Parliament", "Library of Parliament, Centre Block"]);
   assert.ok(names("supreme court").includes("Main courtroom, Supreme Court of Canada"));
 });
 test("only what stands in his city is found, and nothing crowds the list of places near him", () => {
   assert.deepEqual(names("courtroom", "old"), ["Courtroom, Carleton County Court House"]);
   assert.deepEqual(names("observation deck", "old"), []);
-  assert.deepEqual(names("ballroom", "solarpunk"), []);
+  assert.deepEqual(names("ballroom", "solarpunk"), ["Ballroom, Château Laurier"]);
   assert.ok(found("").every((f) => !f.room));
 });

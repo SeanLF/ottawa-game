@@ -1,0 +1,57 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { fallen, type Lent } from "./fallen.ts";
+import { hurls, mayBeHit } from "./hit.ts";
+import type { Physics, Pose } from "./index.ts";
+
+const upright = (): Float32Array => { const c = new Float32Array(300); for (let b = 0; b < 25; b += 1) for (const k of [0, 5, 10]) c[b * 12 + k] = 1; return c; };
+const somebody = () => ({ x: 0, y: 0, z: 5, face: 0, size: 1 });
+type Body = ReturnType<typeof somebody>;
+interface Says { act: string; since?: number; lies?: boolean; high?: number; pace?: number; row?: number }
+const street = (rows = 2) => {
+  const free = Array.from({ length: rows }, (_, k) => 100 + k), dropped: number[] = [], written: Float32Array[] = [];
+  let tells: ((p: Pose) => void) | null = null, t = 0;
+  const lent: Lent<Body> = { sort: () => "Male_Adult", take: () => free.shift() ?? null, give: (_, row) => { free.push(row); }, now: upright, after: upright, write: (_, __, cells) => { written.push(cells.slice()); } };
+  const world = { begin: (_: object, __: object, then: (p: Pose) => void) => { tells = then; return 0; }, drop: (slot: number) => { dropped.push(slot); } } as unknown as Physics;
+  const all = fallen<Body>(world, lent, () => t);
+  return { all, says: (p: Body, order: Says): Says | null => all.order(p, order), free, dropped, written, at: (now: number): void => { t = now; }, lands: (falls: boolean, x = 4): void => { tells?.({ falls, x, y: 1, z: 5, face: 2, size: 1, chest: 5.2, age: 1, cells: upright() }); } };
+};
+test("he is where the physics leaves him, and is drawn from his own row as long as the city says that he lies", () => {
+  const s = street(), p = somebody(), lies = { act: "struck", lies: true, high: 1 };
+  assert.ok(s.all.begin(p, { speed: [0, 0, 0] }));
+  assert.equal(s.all.rested(p), null);
+  s.at(3);
+  s.lands(false);
+  assert.deepEqual([p.x, p.y, p.face, s.all.rested(p)], [4, 1, 2, 3]);
+  assert.deepEqual(s.says(p, lies), { ...lies, high: 0, row: 100 });
+  for (const act of ["holds", "lie"]) assert.equal(s.says(p, { act, lies: true })?.row, 100, act);
+});
+test("he goes over into getting up and then belongs to the crowd again, and his row is free", () => {
+  const s = street(), p = somebody();
+  s.all.begin(p, { speed: [0, 0, 0] });
+  s.lands(false);
+  s.at(10);
+  assert.equal(s.says(p, { act: "wake", since: 10 })?.row, 100);
+  s.at(10.2);
+  assert.equal(s.says(p, { act: "wake", since: 10 })?.pace, 0);
+  s.at(10.5);
+  const last = s.says(p, { act: "wake", since: 10 });
+  assert.deepEqual(last, { act: "wake", since: 10 });
+  assert.ok(!s.all.has(p) && s.free.length === 2);
+});
+test("without a free row he falls as recorded, and whoever is gone gives his back", () => {
+  const s = street(1), p = somebody(), q = somebody();
+  assert.ok(s.all.begin(p, { speed: [0, 0, 0] }));
+  assert.equal(s.all.begin(q, { speed: [0, 0, 0] }), false);
+  assert.deepEqual(s.says(q, { act: "struck", lies: true }), { act: "struck", lies: true });
+  s.all.step([q]);
+  assert.deepEqual([s.free, s.dropped], [[100], [0]]);
+});
+test("children, prams, whoever is spared and everybody at the War Memorial are never thrown", () => {
+  const no = { child: false, spared: false, pram: false, grave: false };
+  assert.ok(mayBeHit(no));
+  for (const one of ["child", "spared", "pram", "grave"] as const) assert.equal(mayBeHit({ ...no, [one]: true }), false, one);
+});
+test("a blast throws those near it most, and nobody far away", () => {
+  assert.ok(hurls(2, 1) > hurls(6, 1) && hurls(6, 1) > 0 && hurls(12, 1) === 0 && hurls(12, 3) > 0);
+});

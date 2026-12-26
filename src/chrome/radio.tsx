@@ -13,8 +13,8 @@ import { useShown } from "./status";
 import { Button } from "./ui/button";
 import { useView } from "./view";
 
-const NAMES: Record<Station, string> = { fits: "Fits the city", today: "Today", solarpunk: "Solarpunk", cyberpunk: "Cyberpunk", old: "1890s" };
-const cityOf = (list: List): Station => (list === "chase" ? "today" : list === "oldchase" ? "old" : list);
+const NAMES: Record<Station, string> = { fits: "Fits the city", live: "Live", today: "Today", solarpunk: "Solarpunk", cyberpunk: "Cyberpunk", old: "1890s" };
+const cityOf = (list: List): Station => (list === "chase" || list === "live" ? "today" : list === "oldchase" ? "old" : list);
 const Press = ({ says, symbol, action, run }: { says: string; symbol: string; action?: string; run: () => void }) => (
   <Button variant="ghost" aria-label={says} title={says} onClick={run} className="h-9 gap-0.5 rounded-lg px-1.5 touch:h-11 touch:min-w-11 touch:px-3">{action && <Mark action={action} className="size-5 *:*:size-5 *:*:min-w-5" />}<Sf name={symbol} className="size-4.5" /></Button>
 );
@@ -23,7 +23,7 @@ export const Player = () => {
   const { song, station, on, since } = useView("radio"), mute = useView("mute"), way = useSyncExternalStore(ease.on, () => ease.get().radio), fresh = useShown("radio", `${since} ${mute}`, STAYS.song, true), [open, setOpen] = useState(false), [over, setOver] = useState(false), pad = useView("device") === "pad";
   const busy = [useView("finding"), useView("telling"), useView("sizing"), useView("map") === "large", useView("wheel") !== null].some(Boolean), shown = !busy && way !== "never" && (fresh || open || (over && !pad)), small = !shown && !busy && (mute || (!pad && way !== "never"));
   useEffect(() => { if (!open) return; const t = setTimeout(() => setOpen(false), STAYS.song * 1000); return () => clearTimeout(t); }, [open]);
-  const city = station === "fits" ? song && cityOf(song.list) : station, scene = city && !mute ? sceneOf(city) : undefined;
+  const city = station === "fits" ? song && cityOf(song.list) : station === "live" ? "today" : station, scene = city && !mute ? sceneOf(city) : undefined;
   const glass = useView("device") === "touch" || !input.mice(), title = mute ? "No sound yet" : !on ? "Music off" : song?.title ?? "Tuning in", line = mute ? (glass ? "Tap the screen" : pad ? "Press any key on the keyboard" : "Press any key") : [on ? song?.author : null, NAMES[station]].filter(Boolean).map((one) => say(one as string)).join(" · ");
   return (
     <section aria-label="Music" onPointerEnter={(e) => setOver(e.pointerType === "mouse")} onPointerLeave={() => setOver(false)} className={cn("relative w-10 transition-[height] duration-200 ease-sheet motion-reduce:transition-none", shown ? "h-11 touch:h-13" : small ? "h-10" : "h-0")}>

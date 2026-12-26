@@ -23,6 +23,9 @@ import { footing, wrap } from "../games/zombies/stance.ts";
 import { EYE, headless } from "./headless.ts";
 import { hold } from "./hold";
 import { leant } from "./lean.ts";
+import { tumbling } from "../physics/city.ts";
+import type { Thrown } from "../physics/fallen.ts";
+import { BONES } from "../physics/wire.ts";
 import { jet } from "../planes/jet";
 import { type Jumper, jumper, type Jumps } from "./jumper.ts";
 import { type Mount, nameOf, taken } from "./taken.ts";
@@ -58,7 +61,8 @@ export const self = async (scene: THREE.Scene, player: Player) => {
       for (let row = 0; row < 3; row += 1) for (let c = 0; c < 4; c += 1) cells[o + row * 4 + c] = e[c * 4 + row];
     }
   };
-  let nod = 0, faces = 0, went = { x: 0, y: 0 }, soon = SOON, leaps: Jumper | null = null, mixes: Mixer | null = null, bends: Croucher | null = null, posed = false, high = false, /** The ice skates with covers on the blades, from the first time he leaves the ice in them. */ boots: Shoes | null = null, asked = false;
+  const risen = new Float32Array(BONES * 12);
+  let nod = 0, faces = 0, went = { x: 0, y: 0 }, soon = SOON, leaps: Jumper | null = null, mixes: Mixer | null = null, bends: Croucher | null = null, posed = false, high = false, flung: Thrown | null = null, /** The ice skates with covers on the blades, from the first time he leaves the ice in them. */ boots: Shoes | null = null, asked = false;
   jumps().then(({ made, bones }) => { leaps = made; cuts = headless(bones); head = bones.indexOf("head"); }).catch((e) => { console.warn("he cannot jump", String(e)); });
   manners(me.feel).then((m) => { mixes = m; }).catch((e) => { console.warn("he cannot wave", String(e)); });
   bent().then((b) => { bends = b; }).catch((e) => { console.warn("he cannot crouch", String(e)); });
@@ -129,9 +133,11 @@ export const self = async (scene: THREE.Scene, player: Player) => {
     bears?.turns?.(Math.atan2(Math.sin(aside), Math.cos(aside)), body.tilt);
     const tip = bears?.aims() ? { x: 0, y: 0 } : leant(went, p.goes, dt);
     went = p.goes;
+    const walk = { a, x: goes.x, b, y: goes.y, k: goes.k };
+    if (p.flung !== flung && leaps) { flung = p.flung; if (flung) tumbling.his.begin({ x: p.x, y: p.y, z: p.z, face: faces }, leaps.stands(walk).cells, flung); }
     if (!shown && !own) { leaps?.still(); lean.still(); return; }
     lean.step(tips.set(tip.x, tip.y, 0), dt);
-    const walk = { a, x: goes.x, b, y: goes.y, k: goes.k }, leapt = p.flat ? null : leaps?.step(dt, p.air, p.speed, walk) ?? null, does = afoot && !bears ? emotes.now() : null, share = does ? much(does) : 0;
+    const leapt = p.flat ? null : leaps?.step(dt, p.air, p.speed, walk) ?? null, does = afoot && !bears ? emotes.now() : null, share = does ? much(does) : 0;
     const low = lower && leaps ? lower.step(dt, leapt ?? leaps.walks(walk), { much: squat.much, lies: squat.lies, slides: squat.slides, since: p.squat.slide?.t ?? crouch.slide.lasts, speed: p.speed, back: feet.back }) : leapt;
     const jump = does && share && mixes && leaps ? mixes(low ?? leaps.walks(walk), does, { aside: Math.atan2(Math.sin(aside), Math.cos(aside)), tilt: body.tilt, own: own !== null }) : low;
     if (does || posed) {
@@ -162,7 +168,15 @@ export const self = async (scene: THREE.Scene, player: Player) => {
       whole.quaternion.multiply(turned.setFromAxisAngle(LEFT, by));
       tipsOver(jump.cells, by);
     }
-    if (p.flat) {
+    const fallen = p.flung && leaps ? tumbling.his.now() : null;
+    if (fallen && leaps) {
+      const { x, y } = p.gets ? fallen.hips : fallen;
+      whole.position.set(x, fallen.z, -y);
+      whole.quaternion.setFromAxisAngle(up, fallen.face + Math.PI / 2);
+      const stands = leaps.stands(walk);
+      if (p.gets) { faces = fallen.face; tumbling.his.rises(p.gets, stands.cells, risen); }
+      (bears?.figure ?? me).play(a, goes.x, b, goes.y, goes.k, { ...stands, cells: p.gets ? risen : fallen.cells });
+    } else if (p.flat) {
       /** His head goes where he flies, so he turns over about the line across that way. */
       whole.quaternion.premultiply(over.setFromAxisAngle(across.set(Math.sin(p.way), 0, Math.cos(p.way)), -p.flat * FLAT));
       whole.position.y += p.flat * THICK;

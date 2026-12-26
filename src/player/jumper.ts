@@ -8,6 +8,8 @@ export interface Jumps { wide: number; acts: Record<Take, [first: number, count:
 export interface Steps { a: Act; x: number; b: Act; y: number; k: number }
 interface Pose { turns: Quaternion[]; hips: Vector3 }
 export type Jumped = Drawn<Quaternion, Vector3>;
+/** How he moves, before it is written out for the picture. */
+export type Moved = Omit<Jumped, "cells">;
 const FEET = ["foot_l", "foot_r"] as const;
 const floats = (half: Uint16Array): Float32Array => Float32Array.from(half, (v) => DataUtils.fromHalfFloat(v));
 /** Mixes his recorded jumps with his walk, bone by bone, so that no limb gets shorter on the way from one to the other. */
@@ -52,6 +54,7 @@ export const jumper = ({ wide, acts, bones, above, rest: places }: Jumps, jumps:
     }
   };
   let leap: Leap | null = null, left = true;
+  const strides = (walk: Steps): Moved => { clear(sum); walking(sum, walk, 1); now.turns.forEach((t, b) => t.copy(sum.turns[b]).normalize()); now.hips.copy(sum.hips); out.share = out.sinks = 0; return out; };
   return {
     /** Which foot is ahead when he comes down running, as the picture of the act to go on with. */
     lands: (act: Act): number => leads(act, left ? 1 : -1),
@@ -76,7 +79,9 @@ export const jumper = ({ wide, acts, bones, above, rest: places }: Jumps, jumps:
       return out;
     },
     /** The same for a moment of his walk alone, for whoever lays something over it. */
-    walks: (walk: Steps): Jumped => { clear(sum); walking(sum, walk, 1); now.turns.forEach((t, b) => t.copy(sum.turns[b]).normalize()); now.hips.copy(sum.hips); out.share = out.sinks = 0; return out; },
+    walks: strides,
+    /** And written out, for whoever needs his whole body: the physics that throws him and gets him up again. */
+    stands: (walk: Steps): Jumped => { strides(walk); chained(0, 0); written(); return out; },
     still: (): void => { leap = null; },
   };
 };

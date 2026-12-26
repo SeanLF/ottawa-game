@@ -4,6 +4,7 @@ import { costOf, wronged } from "../harm/harm.ts";
 import type { Ride } from "../traffic";
 import type { Site } from "./index.ts";
 import type { owners } from "./owners.ts";
+import { dear } from "./makes.ts";
 import { landing, rides } from "./taking.ts";
 
 interface Out { p: Person; /** Where his door is, from the middle of the car. */ door: { x: number; y: number }; back: number | null }
@@ -25,7 +26,8 @@ export const damage = (site: Site, of: { robbed: ReturnType<typeof owners>; bill
       for (const { car, by } of wronged.splice(0)) {
         if (!on) continue;
         if (by === "shot") holes.set(car, (holes.get(car) ?? 0) + 1);
-        of.bills(car, costOf(car.harm, holes.get(car) ?? 0), by !== "crash");
+        const { model = "", paint = "" } = car as { model?: string; paint?: string | { getHexString: () => string } };
+        of.bills(car, Math.round(costOf(car.harm, holes.get(car) ?? 0) * dear(model, typeof paint === "string" ? paint : `#${paint.getHexString()}`) / 50) * 50, by !== "crash");
         const ride = by === "shot" ? undefined : street?.rides.find((r) => r === car);
         if (!ride || out.has(ride) || waits.has(ride) || !drives(ride)) continue;
         ride.halt = { until: Infinity, as: "bumped" };

@@ -1,8 +1,8 @@
 import type { State } from "../world.ts";
 
-export type List = State["style"] | "chase" | "oldchase";
-/** What he listens to: what fits the city, or one city's songs wherever he is. */
-export const STATIONS = ["fits", "today", "solarpunk", "cyberpunk", "old"] as const;
+export type List = State["style"] | "chase" | "oldchase" | "live";
+/** What he listens to: what fits the city, the radio of Ottawa as it is on the air, or one city's songs wherever he is. */
+export const STATIONS = ["fits", "live", "today", "solarpunk", "cyberpunk", "old"] as const;
 export type Station = (typeof STATIONS)[number];
 export const after = (now: Station): Station => STATIONS[(STATIONS.indexOf(now) + 1) % STATIONS.length];
 /** A station he chose himself plays on while they chase him. */

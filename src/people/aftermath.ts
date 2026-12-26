@@ -10,7 +10,7 @@ import { type Harm, harmOf, rises, suffers } from "./harm.ts";
 import { isHeld, isLow } from "./unhoused.ts";
 
 interface Spot { x: number; y: number }
-interface Site { crowd: () => Folk | null; /** Mounties, guards and sentries do their own work. */ serves: (p: Person) => boolean; /** Moves him a little. */ push: (dx: number, dy: number) => void; /** What is big enough to hide behind. */ covers: () => Iterable<Spot>; /** He stands again and may fall again. */ up: (p: Person) => void; /** How high he is thrown just now. */ high: (p: Person) => number }
+interface Site { crowd: () => Folk | null; /** Mounties, guards and sentries do their own work. */ serves: (p: Person) => boolean; /** Moves him a little. */ push: (dx: number, dy: number) => void; /** What is big enough to hide behind. */ covers: () => Iterable<Spot>; /** He stands again and may fall again. */ up: (p: Person) => void; /** How high he is thrown just now. */ high: (p: Person) => number; /** He is thrown and has not come to rest: what he does afterwards begins then. */ falls: (p: Person) => boolean }
 interface Victim { p: Person; case: Case; harm: Harm; since: number; helped: number | null; up: number | null; /** He lies by the rules of src/taking, not by these. */ theirs: boolean; /** An ambulance is on its way to him, or it has been there for somebody who died. */ medics?: "come" | "came" }
 interface Case extends Spot { deed: Deed; danger: Danger; t: number; salt: number; had: Partial<Record<Does, number>>; first: Person }
 interface Role { does: Does; case: Case; since: number; ends: number; /** The side of the hurt one he kneels at. */ slot: 1 | -1; there: number | null; hide: Spot | null }
@@ -43,6 +43,7 @@ const done = (p: Person): void => { victims.delete(p); site?.up(p); };
 const lying = (v: Victim, crowd: Folk): Order | null => {
   const { p, harm } = v, t = uni.uT.value;
   if (v.theirs) return null;
+  if (site?.falls(p)) v.since = t;
   if (harm === "hurt" && v.up === null && !v.medics && rises(v.since, v.helped, t)) v.up = t;
   const now = suffers(harm, v.since, p.own * 0.3247, v.up, t, { struck: long("struck"), wake: long("wake") });
   if (now) return { act: now.act, since: now.since, ...(now.lies ? { lies: true, high: site?.high(p) ?? 0 } : {}), ...(now.angry && far(p, me) < SAFE ? { pace: FACES, to: to(p, me) } : {}), gone: harm === "dead" && (v.medics === "came" ? (p.x - me.x) * Math.cos(me.look) + (p.y - me.y) * Math.sin(me.look) < 0 || far(p, me) > TOO_FAR : v.medics === undefined && t - v.since > GOES && far(p, me) > TOO_FAR) };

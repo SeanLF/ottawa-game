@@ -8,7 +8,7 @@ import { type State, world } from "../world";
 import { owned, rows } from "./move.ts";
 import type { Player } from "./player";
 
-const FADE = "opacity 0.25s", LOOK = 300, TIMES = 5;
+const FADE = "opacity 0.25s", LOOK = 300, TIMES = 5, /** Metres a second at which one can step out. */ STILL = 1.5;
 export const views = (player: Player): void => {
   const panels = document.querySelector<HTMLElement>("#ui");
   let before: State["camera"] = "eyes", lent = false, wasOut = false, last: State["ride"] = "bike";
@@ -28,6 +28,8 @@ export const views = (player: Player): void => {
   /** The photo camera lies on the wheel, so this only steps in and out of his eyes. */
   input.on("view", () => { const { camera } = world.get(); if (camera === "photo") back(); else world.set({ camera: camera === "eyes" ? "shoulder" : "eyes" }); });
   input.on("board", () => { if (world.get().camera !== "photo") world.set({ ride: world.get().ride === "walk" ? last : "walk" }); });
+  /** Out of anything with a motor once it stands, with the button that also took it. */
+  input.on("leave", () => { const { ride, camera } = world.get(); if (ride === "walk" || camera === "photo" || rows[ride].draw !== "motor" || player.pose().speed > STILL) return false; world.set({ ride: "walk" }); return true; });
   input.on("photo", () => { if (world.get().camera === "photo") back(); else world.set({ camera: "photo" }); });
   input.on("panels", () => show(panels?.inert ?? false));
   input.on("unphoto", back);

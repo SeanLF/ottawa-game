@@ -18,7 +18,7 @@ const HOME = 1, ROW = 4, ROAD = 0, WATER = 3, CLEAR = 1.1, LENGTH = 5, STEP = 2.
 export const lotsOf = ({ x: ox, y: oy, table: t, houses, lines, streets }: Rows, i: number, j: number, road = ROAD): Lots => {
   const homes: Home[] = [], drives: Drive[] = [], ways: Way[] = [], x0 = i * CELL, y0 = j * CELL, here = (x: number, y: number, more: number): boolean => x >= x0 - more && y >= y0 - more && x < x0 + CELL + more && y < y0 + CELL + more;
   for (let k = 0; k < houses; k += 1) {
-    const o = k * WORDS, x = ox + t[o] / UNIT, y = oy + t[o + 1] / UNIT, kind = t[o + 8] >> 8;
+    const o = k * WORDS, x = ox + t[o] / UNIT, y = oy + t[o + 1] / UNIT, kind = (t[o + 8] >> 8) & 15;
     if ((kind === HOME || kind === ROW) && t[o + 4] < 100 && here(x, y, 0)) homes.push({ x, y, long: t[o + 2] / 100, wide: t[o + 3] / 100, turn: ((t[o + 8] & 255) * Math.PI) / 256, seed: hash(x, y) });
   }
   for (let k = streets; k < lines.length / 6; k += 1) {

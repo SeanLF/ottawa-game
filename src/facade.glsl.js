@@ -21,7 +21,7 @@ vec3 skyIn(vec3 r, float seed) {
 }
 `;
 export const facade = `
-struct Skin { vec3 col; float rough; vec3 glow; };
+struct Skin { vec3 col; float rough; vec3 glow; }; bool shut1 = false;
 ${shatters}
 ${rooms}
 ${sky}vec3 based(vec3 col, vec2 q) {
@@ -31,21 +31,24 @@ ${sky}vec3 based(vec3 col, vec2 q) {
   vec3 stone = mix(vec3(0.30, 0.275, 0.24), vec3(0.43, 0.395, 0.335), mix(0.5, one, fine)) * (0.84 + 0.3 * noise2(q * 1.1)); stone = mix(stone, vec3(0.17, 0.155, 0.135), joint * 0.6 * fine);
   return mix(col, stone, smoothstep(0.0, py, down));
 }
+/* The part of kind behind the point says that nobody sells anything here: 0.15 with a low ground floor, 0.35 with one as high as the shops beside it. */
 Skin today(vec2 q, float len, float top, float seed, float kind, vec3 ray) {
   float h1 = hash1(seed + 3.0), h2 = hash1(seed + 5.0), h3 = hash1(seed + 8.0), px = fwidth(q.x) + 0.004, py = fwidth(q.y) + 0.004, wide1 = max(px, py), fine = 1.0 - smoothstep(0.012, 0.05, wide1), mid1 = 1.0 - smoothstep(0.35, 1.3, wide1);
-  bool home = kind > 0.5 && kind < 1.5, campus = kind > 6.5, glassy = kind > 1.5 && kind < 2.5 || kind > 8.5, slab = kind > 2.5 && kind < 3.5 || campus && kind < 7.5, row = kind > 3.5 && kind < 4.5, civic = kind > 4.5 && !glassy && !slab;
-  float first = min(home ? 3.0 : civic ? 4.6 : 4.2, max(2.5, top - 0.5)), storey = home ? 2.9 : glassy ? 3.8 : slab ? 3.0 + 0.5 * h2 : civic ? 4.2 : 3.5, rest = top - first - 0.7, count = max(1.0, floor(rest / storey + 0.5));
+  bool home = kind > 0.5 && kind < 1.5, campus = kind > 6.5, glassy = kind > 1.5 && kind < 2.5 || kind > 8.5, slab = kind > 2.5 && kind < 3.5 || campus && kind < 7.5, row = kind > 3.5 && kind < 4.5, civic = kind > 4.5 && !glassy && !slab, lived = fract(kind) > 0.1 && fract(kind) < 0.4;
+  float under1 = home ? 3.0 : civic ? 4.6 : lived && fract(kind) < 0.25 ? 3.3 : 4.2;
+  float first = min(under1, max(2.5, top - 0.5)), storey = home ? 2.9 : glassy ? 3.8 : slab ? 3.0 + 0.5 * h2 : civic ? 4.2 : 3.5, rest = top - first - 0.7, count = max(1.0, floor(rest / storey + 0.5));
   if (rest > 2.0) storey = rest / count;
-  float most = home ? 3.0 : civic ? 4.6 : 4.2, own1 = min(most, max(2.5, top - vFoot.x - 0.5)), line = vFoot.x + own1;
-  bool low1 = q.y < line, crown = q.y > top - 0.7, shop = low1 && !home && !civic && !campus;
-  float aim = shop ? 4.2 + fract(seed) : home ? 2.8 : glassy ? 1.5 : slab ? 3.0 + h1 : civic ? 3.3 : 2.6 + 0.7 * h3, n = max(1.0, floor(len / aim + 0.5)), wide = len / n, bay = floor(q.x / wide), a = q.x - bay * wide, level = low1 ? 0.0 : floor((q.y - first) / storey) + 1.0, b = low1 ? q.y - vFoot.x : q.y - first - (level - 1.0) * storey, tall = low1 ? own1 : storey; bay += partOf(vFoot.y) * 13.0;
+  float own1 = min(under1, max(2.5, top - vFoot.x - 0.5)), line = vFoot.x + own1;
+  bool low1 = q.y < line, crown = q.y > top - 0.7, shop = low1 && !home && !civic && !campus && !lived && !shut1;
+  float aim = shop ? 4.2 + fract(seed) : home ? 2.8 : glassy ? 1.5 : slab ? 3.0 + h1 : civic ? 3.3 : 2.6 + 0.7 * h3, n = max(1.0, floor(len / aim + 0.5)), wide = len / n, bay = floor(q.x / wide), a = q.x - bay * wide, level = low1 ? 0.0 : floor((q.y - first) / storey) + 1.0, b = low1 ? q.y - vFoot.x : q.y - first - (level - 1.0) * storey, tall = low1 ? own1 : storey, each1 = row ? 4.0 : 9.0, last1 = min(n, each1); bool entry = lived && low1 && mod(bay, each1) == floor(last1 * 0.5) && wide > 1.3; bay += partOf(vFoot.y) * 13.0;
   vec4 w = vec4(0.23 * wide, 0.77 * wide, 0.9, tall - 0.55); float deep = 0.16;
   if (home) w = vec4(0.5 * wide - 0.55, 0.5 * wide + 0.55, 0.95, tall - 0.5);
   if (glassy) { w = vec4(0.03, wide - 0.03, 0.0, tall - 0.9); deep = 0.05; }
   if (slab) { w = h1 < 0.5 ? vec4(0.06, wide - 0.06, 1.0, tall - 0.55) : vec4(0.35, wide - 0.35, 0.8, tall - 0.5); deep = h1 < 0.5 ? 0.12 : 0.38; }
   if (civic) { w = vec4(0.5 * wide - 0.65, 0.5 * wide + 0.65, 0.8, tall - 0.7); deep = 0.34; }
-  bool door = (shop || home && low1) && partOf(vFoot.y) > -0.5 && hash2(vec2(bay, 3.0) + seed) < (home ? 0.4 : 0.3);
-  if (shop) { w = vec4(0.22, wide - 0.22, 0.45, min(tall - 1.05, 3.0)); deep = 0.22; } if (door) w = home ? vec4(0.5 * wide - 0.48, 0.5 * wide + 0.48, 0.1, 2.25) : vec4(0.22, wide - 0.22, 0.05, min(tall - 1.05, 3.0));
+  if (lived && low1) { w.w = min(w.w, 2.55); w.z = max(w.z, 0.7); }
+  bool door = partOf(vFoot.y) > -0.5 && (entry || (shop || home && low1) && hash2(vec2(bay, 3.0) + seed) < (home ? 0.4 : 0.3)), leafy1 = door && (home || lived && row);
+  if (shop) { w = vec4(0.22, wide - 0.22, 0.45, min(tall - 1.05, 3.0)); deep = 0.22; } if (door) w = leafy1 ? vec4(0.5 * wide - 0.48, 0.5 * wide + 0.48, 0.1, 2.25) : lived ? vec4(max(0.12, 0.5 * wide - 1.0), min(wide - 0.12, 0.5 * wide + 1.0), 0.04, 2.45) : vec4(0.22, wide - 0.22, 0.05, min(tall - 1.05, 3.0));
   float use = step(1.7, len) * step(w.x + 0.3, w.y) * (crown || rest < 1.6 && !low1 || !low1 && first + (level - 1.0) * storey < line - 0.8 || vFoot.x < -50.0 && q.y < first ? 0.0 : 1.0) * mid1;
   vec2 slip = ray.xy / max(-ray.z, 0.14), g = vec2(a, b) + slip * deep;
   float hole = box1(w.x, w.y, a, px) * box1(w.z, w.w, b, py) * use, pane = hole * box1(w.x, w.y, g.x, px) * box1(w.z, w.w, g.y, py);
@@ -77,15 +80,15 @@ Skin today(vec2 q, float len, float top, float seed, float kind, vec3 ray) {
   if (shop && pane > 0.0) room = shopRoom(kept, vec2(q.x + g.x - a + partOf(vFoot.y) * 37.0, g.y), d, tall - 0.15, floor(seed * 7.0) + kept, wide1);
   else if (far1 == t3.y) room = d.y > 0.0 ? room * 0.8 + lamp * vec3(1.0, 0.92, 0.78) * box1(0.35, 0.65, fract(e.x / 1.4), 0.06) * box1(0.2, 0.8, fract(e.z / 1.6), 0.06) : room * 0.45;
   else if (hash2(floor(vec2((far1 == t3.x ? e.z : e.x) * 1.8, e.y * 1.6)) + seed + bay) > 0.55 && e.y < 2.2) room *= mix(vec3(0.45, 0.30, 0.22), vec3(0.9, 0.85, 0.7), hash2(floor(vec2((far1 == t3.x ? e.z : e.x) * 1.8, e.y * 1.6)) + 5.0));
-  room *= mix(0.35 + 0.65 * lamp, lamp * 1.7 + 0.015, uNight); room = mix(room, room * vec3(1.25, 0.95, 0.62), uNight); if (!shop && one > 0.42 && !glassy) room = mix(room, vec3(0.44, 0.42, 0.37) * mix(vec3(1.0), vec3(1.0, 0.78, 0.5) * (lamp * 0.85 + 0.015), uNight), smoothstep(0.0, 0.02, g.y - (w.w - (w.w - w.z) * (0.2 + 0.6 * fract(one * 7.0)))));
+  room *= mix(0.35 + 0.65 * lamp, lamp * 1.7 + 0.015, uNight); room = mix(room, room * vec3(1.25, 0.95, 0.62), uNight); if (!shop && !(door && !leafy1) && (one > 0.42 || lived && low1) && !glassy) room = mix(room, vec3(0.44, 0.42, 0.37) * mix(vec3(1.0), vec3(1.0, 0.78, 0.5) * (lamp * 0.85 + 0.015), uNight), smoothstep(0.0, 0.02, g.y - (w.w - (w.w - w.z) * (0.2 + 0.6 * fract(one * 7.0)))));
   vec3 mirror = reflect(ray, vec3(0.0, 0.0, 1.0)); mirror.xy += (hash2(vec2(bay, level) + seed + 2.0) - 0.5) * 0.035; float fres = (glassy ? 0.42 : 0.16) + 0.6 * pow(1.0 - clamp(-ray.z, 0.0, 1.0), 4.0); vec3 seen = skyIn(normalize(mirror), seed);
   vec3 dark = mix(vec3(0.045, 0.055, 0.06), vec3(0.16, 0.18, 0.19), one), burst = vec3(0.0);
-  if (uBroken > 0.5 && pane > 0.0 && !(door && home)) { burst = shatter(g - vec2(a, b)); if (abs(burst.z) > 0.0) seen = skyIn(normalize(mirror + vec3(burst.z, burst.z * 0.7, 0.0) * 0.5), seed); fres *= 1.0 - burst.x; room *= 1.0 - 0.55 * burst.x; }
+  if (uBroken > 0.5 && pane > 0.0 && !leafy1) { burst = shatter(g - vec2(a, b)); if (abs(burst.z) > 0.0) seen = skyIn(normalize(mirror + vec3(burst.z, burst.z * 0.7, 0.0) * 0.5), seed); fres *= 1.0 - burst.x; room *= 1.0 - 0.55 * burst.x; }
   col = mix(col, dark * 0.25, pane); k.glow = pane * (1.0 - bar) * (room * (glassy ? 0.35 : 0.55) * (1.0 - fres) + seen * fres * 0.85);
   if (glassy && !low1 && !crown) { float sp = 1.0 - box1(w.z, w.w, b, py); k.glow += sp * mid1 * seen * 0.16; }
   if (mid1 < 1.0 && !crown) { float share1 = clamp((w.y - w.x) * (w.w - w.z) / (wide * tall), 0.0, 0.9) * step(1.7, len); col = mix(col, wall * (1.0 - share1) + share1 * dark * 0.4, 1.0 - mid1); k.glow += (1.0 - mid1) * share1 * seen * (glassy ? 0.45 : 0.22);
     if (uNight > 0.0) { float l1 = max(0.0, log2(wide1 * 2.2 / min(wide, tall))), l0 = exp2(floor(l1)), least = shop ? mix(1.01, 0.1, open1) : dark1; vec2 at1 = vec2(bay, level); k.glow += (1.0 - mid1) * uNight * share1 * mix(step(least, hash2(floor(at1 / l0) + seed)), step(least, hash2(floor(at1 / l0 / 2.0) + seed)), fract(l1)) * (glassy ? vec3(0.11, 0.078, 0.045) : vec3(0.205, 0.165, 0.12)); } }
-  if (!shop) k.glow = neonPane(k.glow, fract(one * 13.7)); k.glow = flameLit(k.glow); col = mix(col, trim, bar); if (door && home) { float leaf1 = box1(w.x + 0.05, w.y - 0.05, g.x, px) * box1(0.1, 2.1, g.y, py) * pane; col = mix(col, h3 < 0.5 ? vec3(0.22, 0.05, 0.04) : vec3(0.05, 0.11, 0.10), leaf1); k.glow *= 1.0 - leaf1; }
+  if (!shop) k.glow = neonPane(k.glow, fract(one * 13.7)); k.glow = flameLit(k.glow); col = mix(col, trim, bar); if (leafy1) { float leaf1 = box1(w.x + 0.05, w.y - 0.05, g.x, px) * box1(0.1, 2.1, g.y, py) * pane; col = mix(col, h3 < 0.5 ? vec3(0.22, 0.05, 0.04) : vec3(0.05, 0.11, 0.10), leaf1); k.glow *= 1.0 - leaf1; }
   k.glow += burst.y * pane * (1.0 - bar) * vec3(0.50, 0.56, 0.57) * mix(1.0, 0.12, uNight); k.col = based(col, q); k.rough = mix(rough, mix(0.2, 0.95, burst.x), pane * (1.0 - bar)); return k;
 }
 Skin timber(vec2 q, float len, float top, float seed, vec3 ray) {
