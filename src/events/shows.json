@@ -2,6 +2,7 @@
   "snowbirds": { "days": [[7, 1]], "from": 13, "lasts": 346 },
   "fireworks": { "days": [[7, 1]], "from": 22, "lasts": 360 },
   "found": [
+    { "id": "ice-cross", "name": "Crashed Ice", "also": "Red Bull; ice cross; downhill skating; race; ice track; Rideau Canal locks; Major's Hill Park; patin de descente; écluses", "city": "both", "months": [2], "hours": [8, 23], "line": [[-56.5, 681.3], [-56.5, 681.3]], "half": 0, "see": [-56.5, 681.3, -0.969] },
     { "id": "canada-day-hill", "name": "Canada Day", "also": "July 1; Dominion Day; Canada birthday; Parliament Hill; Wellington Street; LeBreton Flats; crowd; flags; concert; Fête du Canada; 1er juillet", "city": "both", "months": [7], "days": [[7, 1]], "hours": [12, 24], "at": 12.97, "line": [[-160, 348], [-160, 348]], "half": 0, "see": [-160, 348, 2.09] },
     { "id": "snowbirds", "name": "Snowbirds", "also": "Canada Day; July 1; Dominion Day; air show; jets; fly past; aerobatics; smoke; Fête du Canada", "city": "both", "months": [7], "days": [[7, 1]], "hours": [13, 13.1], "line": [[-175.4, 328], [-175.4, 328]], "half": 0, "see": [-175.4, 328, 1.926] },
     { "id": "fireworks-point", "name": "Fireworks, Major's Hill Park", "also": "Canada Day; July 1; Dominion Day; firework display; Nepean Point; feux d'artifice; parc Major; Fête du Canada", "city": "both", "months": [7], "days": [[7, 1]], "hours": [22, 22.1], "line": [[-92, 722], [-92, 722]], "half": 0, "see": [-88, 722, 2.75] },
