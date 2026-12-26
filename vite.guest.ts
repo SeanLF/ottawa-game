@@ -8,6 +8,8 @@ const at = process.env.HOME_AT, back = process.env.BACK ?? "http://127.0.0.1:831
 if (!at) throw new Error("HOME_AT says on which address the others find this Mac");
 /** Safari runs a plain http page without its fast compilers. KEYS is a folder with home.crt and home.key for the name NAME_AT, which the router of the home has to know. */
 const keys = process.env.KEYS, named = process.env.NAME_AT;
+/** SCREEN is the address of mirror/mirror.ts. Then another screen that opens the page gets the picture from there; this Mac's own hidden browser still gets the page. */
+const screen = process.env.SCREEN;
 const READS = ["/tile", "/air", "/ride", "/bridges", "/stairs", "/under", "/through", "/names", "/kinds", "/walks", "/indoor", "/drives", "/buses", "/live", "/planes", "/weather", "/faces", "/face", "/news", "/models", "/frame"];
 /** How fast the page runs on their machine. Only numbers and fixed words are kept, in a file of their own that ends at a size: whoever is in this Wi-Fi can send something. */
 const number = z.number().finite(), spread = z.object({ mid: number, slow5: number, slow1: number.optional() }), speed = z.object({ still: z.boolean(), browser: z.enum(["safari", "chromium"]), touch: z.boolean(), lean: z.boolean(), open: z.boolean(), programs: number, geometries: number, textures: number, script: z.record(z.string().regex(/^[a-z]{1,12}$/), z.tuple([number, number])), size: z.string().regex(/^\d{1,5}x\d{1,5}$/), sharp: number, x: number, y: number, fps: number, frame: spread, chip: spread.nullable(), calls: number, triangles: number, probe: z.record(z.string().regex(/^[a-z]{1,12}$/), z.tuple([number, number])).optional(), net: z.object({ files: number, mb: number, last: number, opened: number }).optional() }), LOG = "../grow/cache/perf_guests.jsonl", FULL = 5e6, MOST = 20000, EVERY = 2000, last = new Map<string, number>();
@@ -24,7 +26,8 @@ const notes = async (req: IncomingMessage): Promise<number> => {
 };
 const reads: Plugin = { name: "only-reads", configurePreviewServer: (server) => { server.middlewares.use((req, res, next) => {
   const path = (req.url ?? "").split("?")[0], refuse = (code: number): void => { res.statusCode = code; res.end(); };
-  if (req.method === "POST" && path === "/perf") notes(req).then(refuse, () => { refuse(400); });
+  if (screen && req.method === "GET" && (path === "/" || path === "/index.html") && !(req.socket.remoteAddress ?? "").endsWith(at)) { res.setHeader("location", screen); res.setHeader("cache-control", "no-store"); refuse(302); }
+  else if (req.method === "POST" && path === "/perf") notes(req).then(refuse, () => { refuse(400); });
   else if (req.method !== "GET" && req.method !== "HEAD") refuse(405);
   else if (path.endsWith(".map") || /^\/(city|perf)(\/|$)/.test(path) || (path.startsWith("/assets/") && !existsSync(`${server.config.build.outDir}${path}`))) refuse(404);
   else next();

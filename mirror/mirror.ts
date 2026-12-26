@@ -3,10 +3,10 @@ import { spawn } from "node:child_process";
 import { openSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { createSecureServer } from "node:http2";
-const { HOME_AT = "", NAME_AT = "", KEYS = "", PORT = "8322", GAME = "" } = process.env, BUG = 9444, page = GAME || `https://${NAME_AT}:8321/?whole`, here = import.meta.dirname;
-const chrome = spawn(process.env.BROWSER ?? `${homedir()}/Library/Caches/ms-playwright/chromium-1260/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing`, ["--headless=new", `--remote-debugging-port=${BUG}`, "--remote-debugging-address=127.0.0.1", `--user-data-dir=${here}/profile-161`, "--no-first-run", "--no-default-browser-check", "--mute-audio", "--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist", "--auto-accept-this-tab-capture", "--block-new-web-contents", "--autoplay-policy=no-user-gesture-required", "--disable-background-timer-throttling", "--disable-renderer-backgrounding", "--disable-backgrounding-occluded-windows", "--enable-logging=stderr", "--log-level=1", "--disable-features=WebRtcHideLocalIpsWithMdns,Translate", `--host-resolver-rules=MAP ${NAME_AT} ${HOME_AT}`, "--window-size=1180,907", `--force-device-scale-factor=${process.env.SHARP ?? 2}`, "about:blank"], { stdio: ["ignore", "ignore", openSync(`${here}/chrome.txt`, "w")] });
+const { HOME_AT = "", NAME_AT = "", KEYS = "", PORT = "8322", GAME = "" } = process.env, BUG = 9444, page = GAME || `https://${NAME_AT}:8321/?whole`, here = import.meta.dirname, store = process.env.STORE ?? here, own = [`https://${NAME_AT}:${PORT}`, `https://${HOME_AT}:${PORT}`];
+const chrome = spawn(process.env.BROWSER ?? `${homedir()}/Library/Caches/ms-playwright/chromium-1260/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing`, ["--headless=new", `--remote-debugging-port=${BUG}`, "--remote-debugging-address=127.0.0.1", `--user-data-dir=${store}/profile-161`, "--no-first-run", "--no-default-browser-check", "--mute-audio", "--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist", "--auto-accept-this-tab-capture", "--block-new-web-contents", "--autoplay-policy=no-user-gesture-required", "--disable-background-timer-throttling", "--disable-renderer-backgrounding", "--disable-backgrounding-occluded-windows", "--enable-logging=stderr", "--log-level=1", "--disable-features=WebRtcHideLocalIpsWithMdns,Translate", `--host-resolver-rules=MAP ${NAME_AT} ${HOME_AT}`, "--window-size=1180,907", `--force-device-scale-factor=${process.env.SHARP ?? 2}`, "about:blank"], { stdio: ["ignore", "ignore", openSync(`${store}/chrome.txt`, "w")] });
 const end = (): void => { chrome.kill(); process.exit(); };
-process.on("SIGINT", end); process.on("SIGTERM", end); chrome.on("exit", (code, by) => { console.log("browser ended", code, by); process.exit(1); });
+process.on("exit", () => chrome.kill()); process.on("SIGINT", end); process.on("SIGTERM", end); chrome.on("exit", (code, by) => { console.log("browser ended", code, by); process.exit(1); });
 const until = async <T>(get: () => Promise<T>): Promise<T> => { for (let k = 0; ; k += 1) try { return await get(); } catch (e) { if (k > 60) throw e; await new Promise((d) => setTimeout(d, 250)); } };
 const tab = await until(async () => { const all = await (await fetch(`http://127.0.0.1:${BUG}/json`)).json() as { type: string; webSocketDebuggerUrl: string }[]; const one = all.find((t) => t.type === "page"); if (!one) throw new Error("no page"); return one; });
 const ws = new WebSocket(tab.webSocketDebuggerUrl), waits = new Map<number, (v: any) => void>();
@@ -23,10 +23,13 @@ const hand = (text: string): void => {
   else if (m.n) { seen = Object.fromEntries(["fps", "w", "h", "wait", "rtt", "dropped", "decoded", "mbit"].map((k) => [k, num(m.n[k], 1e9)])); console.log(new Date().toISOString().slice(11, 19), JSON.stringify(seen), /^video\/\w+$/.test(m.n.codec) ? m.n.codec : ""); }
   else if (m.k && /^[A-Za-z0-9]{1,16}$/.test(m.k)) void cdp("Input.dispatchKeyEvent", { type: m.d ? (m.x ? "keyDown" : "rawKeyDown") : "keyUp", code: m.k, key: String(m.y).slice(0, 12), windowsVirtualKeyCode: num(m.v, 255), autoRepeat: Boolean(m.r), ...(m.d && m.x ? { text: String(m.x).slice(0, 2) } : {}) });
 };
-ws.onmessage = ({ data }) => { const m = JSON.parse(String(data)); if (m.id) { waits.get(m.id)?.(m.result ?? m.error); waits.delete(m.id); } else if (m.method === "Runtime.bindingCalled" && m.params.name === "fromTheScreen") hand(m.params.payload); };
+ws.onmessage = ({ data }) => { const m = JSON.parse(String(data)); if (m.id) { waits.get(m.id)?.(m.result ?? m.error); waits.delete(m.id); } else if (m.method === "Runtime.bindingCalled" && m.params.name === "fromTheScreen") try { hand(m.params.payload); } catch { /* not one of our messages: dropped */ } };
 await cdp("Page.enable"); await cdp("Runtime.enable"); await cdp("Runtime.addBinding", { name: "fromTheScreen" });
 const fits = async (w: number, h: number, dpr: number): Promise<void> => { size = { w, h }; const { windowId } = await cdp("Browser.getWindowForTarget"); let more = [0, 0]; for (let k = 0; k < 3; k += 1) { await cdp("Browser.setWindowBounds", { windowId, bounds: { width: w + more[0], height: h + more[1] } }); await new Promise((d) => setTimeout(d, 120)); const v = await cdp("Runtime.evaluate", { expression: "JSON.stringify([innerWidth, innerHeight])", returnByValue: true }), [iw, ih] = JSON.parse(v.result.value) as number[]; if (iw === w && ih === h) break; more = [more[0] + w - iw, more[1] + h - ih]; } void dpr; await cdp("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 }); };
-await cdp("Page.addScriptToEvaluateOnNewDocument", { source: `(() => { let pad = null; globalThis.farPad = (p) => { const was = pad; pad = p && { id: p.id, index: 0, connected: true, mapping: "standard", timestamp: performance.now(), axes: p.a, buttons: p.b.map((value) => ({ value, pressed: value > 0.1, touched: value > 0 })), vibrationActuator: null }; if (Boolean(was) !== Boolean(pad)) { const e = new Event(pad ? "gamepadconnected" : "gamepaddisconnected"); e.gamepad = pad ?? was; dispatchEvent(e); } }; Navigator.prototype.getGamepads = () => [pad]; })()` });
+await cdp("Page.addScriptToEvaluateOnNewDocument", { source: `(() => { let pad = null; globalThis.farPad = (p) => { const was = pad; pad = p && { id: p.id, index: 0, connected: true, mapping: "standard", timestamp: performance.now(), axes: p.a, buttons: p.b.map((value) => ({ value, pressed: value > 0.1, touched: value > 0 })), vibrationActuator: null }; if (Boolean(was) !== Boolean(pad)) { const e = new Event(pad ? "gamepadconnected" : "gamepaddisconnected"); e.gamepad = pad ?? was; dispatchEvent(e); } }; Navigator.prototype.getGamepads = () => [pad];
+  /* What would go to the speakers of this Mac goes into the picture instead. */
+  const joins = AudioNode.prototype.connect;
+  AudioNode.prototype.connect = function (to, ...more) { if (!(to instanceof AudioDestinationNode)) return joins.call(this, to, ...more); const c = this.context, far = (c.far ??= c.createMediaStreamDestination()); globalThis.farSound = far.stream; globalThis.hears?.(); joins.call(this, far); return to; }; })()` });
 await fits(1180, 820, 2);
 let awake = false, alone = 0, seen: object | null = null;
 const wakes = async (): Promise<void> => { alone = 0; if (awake) return; awake = true; await cdp("Page.navigate", { url: page }); await new Promise((d) => setTimeout(d, 1500)); };
@@ -34,11 +37,13 @@ const wakes = async (): Promise<void> => { alone = 0; if (awake) return; awake =
 setInterval(async () => { if (!awake) return; const v = await cdp("Runtime.evaluate", { expression: "globalThis.wire?.connectionState", returnByValue: true }); alone = v?.result?.value === "connected" ? 0 : alone + 1; if (alone >= 6) { awake = false; seen = null; await cdp("Page.navigate", { url: "about:blank" }); console.log("asleep"); } }, 10_000);
 const answer = `async (sdp) => {
   globalThis.wire?.close();
-  if (!globalThis.film?.active) globalThis.film = await navigator.mediaDevices.getDisplayMedia({ preferCurrentTab: true, video: { frameRate: { ideal: 60 }, width: { ideal: 2360 }, height: { ideal: 1640 } }, audio: { suppressLocalAudioPlayback: true } });
+  if (!globalThis.film?.active) globalThis.film = await navigator.mediaDevices.getDisplayMedia({ preferCurrentTab: true, video: { frameRate: { ideal: 60 }, width: { ideal: 2360 }, height: { ideal: 1640 } } });
   const pc = globalThis.wire = new RTCPeerConnection();
   pc.ondatachannel = (e) => { e.channel.onmessage = (m) => fromTheScreen(m.data); };
   await pc.setRemoteDescription({ type: "offer", sdp: sdp.replace(/(a=fmtp:\\d+ (?!apt)[^\\r\\n]*(?:profile-level-id|level-id|profile-id|x-google)[^\\r\\n]*)/g, "$1;x-google-start-bitrate=20000;x-google-min-bitrate=6000;x-google-max-bitrate=40000") });
-  for (const t of film.getTracks()) { if (t.kind === "video") t.contentHint = "motion"; pc.addTrack(t, film); }
+  for (const t of film.getTracks()) { t.contentHint = "motion"; pc.addTrack(t, film); }
+  const ears = pc.getTransceivers().find((t) => t.receiver.track.kind === "audio");
+  if (ears) { ears.direction = "sendonly"; (globalThis.hears = () => { const t = globalThis.farSound?.getAudioTracks()[0]; if (t) ears.sender.replaceTrack(t); })(); }
   for (const t of pc.getTransceivers()) if (t.sender.track?.kind === "video") { const all = RTCRtpReceiver.getCapabilities("video").codecs, first = all.filter((c) => /h264/i.test(c.mimeType)); globalThis.kinds = [...new Set(RTCRtpSender.getCapabilities("video").codecs.map((c) => c.mimeType + (c.sdpFmtpLine ?? "")))].filter((k) => /26[45]/.test(k)); try { t.setCodecPreferences([...first, ...all.filter((c) => !first.includes(c))]); } catch {} }
   await pc.setLocalDescription(await pc.createAnswer());
   for (const s of pc.getSenders()) if (s.track?.kind === "video") { const p = s.getParameters(); p.degradationPreference = "maintain-resolution"; for (const e of p.encodings) { e.maxBitrate = 30e6; e.maxFramerate = 60; } await s.setParameters(p).catch(() => {}); }
@@ -46,13 +51,15 @@ const answer = `async (sdp) => {
   return pc.localDescription.sdp;
 }`;
 const server = createSecureServer({ allowHTTP1: true, cert: readFileSync(`${KEYS}/home.crt`), key: readFileSync(`${KEYS}/home.key`) }, async (req, res) => {
-  const say = (code: number, type: string, body: string): void => { res.writeHead(code, { "content-type": type, "cache-control": "no-store" }); res.end(body); };
+  const say = (code: number, type: string, body: string): void => { if (res.headersSent || res.destroyed) return; res.writeHead(code, { "content-type": type, "cache-control": "no-store" }); res.end(body); };
   if (req.method === "GET" && req.url?.split("?")[0] === "/") { say(200, "text/html; charset=utf-8", readFileSync(`${here}/screen.html`, "utf8")); return; }
+  if (req.method === "GET" && req.url === "/icon.png") { res.writeHead(200, { "content-type": "image/png" }); res.end(readFileSync(`${here}/icon.png`)); return; }
   if (process.env.LOOKS && req.url === "/how") { const v = await cdp("Runtime.evaluate", { awaitPromise: true, returnByValue: true, expression: `(async()=>{const all=globalThis.wire?[...(await wire.getStats()).values()]:[],o=all.find((s)=>s.type==="outbound-rtp"&&s.kind==="video"),m=all.find((s)=>s.type==="media-source"&&s.kind==="video");return JSON.stringify({kinds:globalThis.kinds,open:document.documentElement.dataset.open,inner:[innerWidth,innerHeight,devicePixelRatio],track:globalThis.film?.getVideoTracks()[0]?.getSettings(),source:m&&[m.width,m.height,m.framesPerSecond],out:o&&[o.frameWidth,o.frameHeight,o.framesPerSecond,o.encoderImplementation,o.qualityLimitationReason,o.targetBitrate/1e6,o.totalEncodeTime/o.framesEncoded*1000]})})()` }); say(200, "application/json", String(v?.result?.value ?? JSON.stringify(v))); return; }
   if (req.method !== "POST" || req.url !== "/offer") { say(404, "text/plain", ""); return; }
-  let text = "";
-  for await (const part of req) { text += String(part); if (text.length > 60_000) { say(413, "text/plain", ""); return; } }
+  if (!own.includes(String(req.headers.origin))) { say(403, "text/plain", ""); return; } // no other page may start a picture
   try {
+    let text = "";
+    for await (const part of req) { text += String(part); if (text.length > 60_000) { say(413, "text/plain", ""); return; } }
     const { sdp, w, h, dpr } = JSON.parse(text);
     await wakes();
     await fits(Math.max(320, num(w, 1920)), Math.max(320, num(h, 1200)), Math.max(1, num(dpr, 2)));
