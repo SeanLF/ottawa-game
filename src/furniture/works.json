@@ -56,6 +56,17 @@
     "from": "Artist: OpenStreetMap node 6977484647 and its plaque, quoted with a photo on Wikimedia Commons (14 August 2019, CC BY 2.0): two shepherds face to face on two sheep, joined by a long stick between their noses. Place moved 2.7 m from the node to where the 2020 laser scan has them. Form after photos on Wikimedia Commons that were only looked at. Heights are estimates."
   },
   {
+    "name": "Samothrace",
+    "at": [206.12, 608.35],
+    "face": 0.511,
+    "see": 220,
+    "near": 45,
+    "parts": [["samothrace"]],
+    "solid": [[0, 0, 0.8]],
+    "credit": {"at": [0.8, 1.35], "lines": ["Samothrace", "Armand Vaillancourt", "Cast iron, 1966"]},
+    "from": "Artist, 1966, cast iron, Sussex Drive between the York Steps and the Connaught Building: https://www.canada.ca/en/canadian-heritage/services/art-monuments/public-art/samothrace.html. Place: OpenStreetMap node 14404501503, which has no name there; that it is this work is our reading of the place and of a photo from Sussex and George on Wikimedia Commons (1 August 2011, CC BY 3.0). Form after photos on Wikimedia Commons that were only looked at."
+  },
+  {
     "name": "Kindness Cascade",
     "at": [132.06, 730.22],
     "face": 0.538,
