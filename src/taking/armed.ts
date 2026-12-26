@@ -130,6 +130,6 @@ export const armed = (crowd: Folk, view: Site["view"], law: { is: (p: Person) =>
     /** He was caught: it goes away and nobody runs any more. */
     calm: (): void => { hand(false); lowers = -9; bang = PEACE.bang; ducked.clear(); },
 /** A game brings its own weapon, and the keys of this one with it. */
-    rest: (on: boolean): void => { if (on === rests) return; rests = on; hand(false); lowers = -9; if (on) { input.layer("armed", false); gun?.stow(); gun = null; asked = false; } },
+    rest: (on: boolean, keepsHand = false): void => { if (on === rests) return; rests = on; if (!keepsHand) hand(false); lowers = -9; if (on) { input.layer("armed", false); gun?.stow(); gun = null; asked = false; } },
   };
 };

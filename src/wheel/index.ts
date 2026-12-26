@@ -30,7 +30,7 @@ export const isHeld = (): boolean => waits(uni.uT.value) !== null;
 export const wants = (s: Slot): string | null => { const held = s.hand && s.hand !== "empty" ? waits(uni.uT.value) : null, word = barred(s); return held ? `Held, ${held}` : word && `Needs ${word.toLowerCase()}`; };
 const season = (s: Slot): string | null => (s.set?.ride ? waiting(rows, skies().snow)[s.set.ride] ?? null : null);
 /** What he has to take once is there from then on; before that there is nothing of it to see. */
-const here = (s: Slot): boolean => cheat.on || (known(s, world.get().style, world.get().game) && (!s.found || shelf.has(s.id) || (s.set?.fly === "jet" && jet.now !== null && lit(s))));
+const here = (s: Slot): boolean => !(world.get().game === "goose" && s.hand && s.hand !== "empty") && (cheat.on || (known(s, world.get().style, world.get().game) && (!s.found || shelf.has(s.id) || (s.set?.fly === "jet" && jet.now !== null && lit(s)))));
 /** The make under him now, if it is one of those he had to take. */
 const make = (): string | null => (jet.now ? KINDS[jet.now.kind].says : taken.now?.model ?? null);
 const wheeled = (s: Slot): boolean => (s.set?.ride !== undefined && s.set.ride !== "walk") || (s.found !== undefined && !s.set);

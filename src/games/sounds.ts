@@ -56,5 +56,10 @@ export const sounds = () => {
     o.stop(t + lasts + 0.05);
   };
   const play = (job: (c: AudioContext) => void): void => { const c = ready(); if (c) job(c); };
-  return { play, into, dull, out, rush, tone, voice, stop: (): void => { last?.disconnect(); last = null; } };
+  const honk = (way: Way): void => play((c) => {
+    voice(c, 0.46, 0.31, way, 245, 310, 152);
+    rush(c, 0.19, 0.18, 1400, 360, way, 0.035, "bandpass");
+    voice(c, 0.26, 0.19, way, 210, 250, 130, 0.25);
+  });
+  return { honk, play, into, dull, out, rush, tone, voice, stop: (): void => { last?.disconnect(); last = null; } };
 };

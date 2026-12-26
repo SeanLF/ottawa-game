@@ -25,6 +25,7 @@
       "dogs": { "bitten": true, "hit": "cured", "shot": "spared", "pace": 2.4, "reach": 0.9 }
     }
   },
+  "goose": { "says": "Goose on the Loose", "numbers": {} },
   "paintball": {
     "says": "Paintball",
     "numbers": { "each": 5, "places": 3, "firstRange": 70, "placeNear": 120, "placeFar": 220, "radius": 12, "capture": 20, "keep": 550, "routeAttempts": 6, "least": 26, "starts": 30, "near": 11, "far": 30, "pace": 3.4, "runs": 7, "out": 4, "safe": 2, "hidesLeast": 0.7, "hidesMost": 2, "aimsLeast": 1.4, "aimsMost": 3, "peeks": 3, "settles": 0.55, "everyLeast": 0.35, "everyMost": 0.9, "miss": 0.034, "speed": 62, "rounds": 60, "every": 0.11, "reloads": 1.3, "helps": 0.8, "reaches": 70, "waits": 3 }
