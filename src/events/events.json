@@ -249,9 +249,7 @@
       { "flags": [[152, 5.2], [296, 5.2]], "every": 24 },
       { "flags": [[164, -5.2], [296, -5.2]], "every": 24 },
       { "flags": [[332, 5.2], [476, 5.2]], "every": 24 },
-      { "flags": [[344, -5.2], [476, -5.2]], "every": 24 },
-      { "crowd": 80, "between": [330, 476], "half": 4.4, "mingles": true, "leaves": 1.4 },
-      { "crowd": 76, "between": [150, 298], "half": 4.4, "mingles": true, "leaves": 1.4 }
+      { "flags": [[344, -5.2], [476, -5.2]], "every": 24 }
     ],
     "sources": [
       "https://www.canada.ca/en/canadian-heritage/news/2026/05/in-the-mood-to-celebrateunveiling-the-program-for-canada-day-2026.html says ceremony at noon and show from 20:00 to 22:00 at LeBreton Flats Park, family activities there, Snowbirds over Parliament Hill; the opening hour is not given, 10:00 is our choice",

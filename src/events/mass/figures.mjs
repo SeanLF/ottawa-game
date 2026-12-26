@@ -6,9 +6,10 @@ import sharp from "sharp";
 import { bodyOf, keptOf } from "../../people/body.mjs";
 import heads from "../../people/heads.json" with { type: "json" };
 import { BODIES } from "./look.ts";
+import { BACK, cap, cape, foam, HEAD, headOf, sizeOf, tent } from "./shapes.ts";
 
-/** Cuts the plain figures of a great crowd from our people: each in six poses at once and with five numbers of triangles, and their pictures on one sheet; the finest takes the sheet of its own person. node src/events/mass/figures.mjs <models/folk> <folder with the lesson feasts-1> <out folder> */
-const [folk, lessons, out] = process.argv.slice(2), NAME = "figures-1", WIDE = 768, TALL = 512, ACROSS = 2, LEVELS = [1600, 360, 160, 64, 22], FINE = 3, STAND = 40, CLEAR = 200;
+/** Cuts the plain figures of a great crowd from our people: each in six poses at once and with five numbers of triangles, with a flag in the hand, a cap, a foam hat and a flag over the shoulders that the page shows or not, and their pictures on one sheet; the finest takes the sheet of its own person. node src/events/mass/figures.mjs <models/folk> <folder with the lesson feasts-1> <out folder> */
+const [folk, lessons, out] = process.argv.slice(2), NAME = "figures-2", WIDE = 768, TALL = 512, ACROSS = 2, LEVELS = [1600, 360, 160, 64, 22], FINE = 3, STAND = 40, CLEAR = 200;
 const json = (file) => JSON.parse(readFileSync(file, "utf8")), io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ "meshopt.decoder": MeshoptDecoder });
 await MeshoptDecoder.ready;
 await MeshoptSimplifier.ready;
@@ -32,6 +33,7 @@ const bodies = new Document(), scene = bodies.createScene(), buffer = bodies.cre
 const cut = (id, place) => (async () => {
   const kind = list.find((k) => k.id === id), sort = sortOf(id), first = list.find((k) => sortOf(k.id) === sort).id, body = bodyOf(id), names = keptOf(body.names), bones = kind.bones;
   if (names.length !== bones) throw new Error(`${id} has ${bones} bones and ${names.length} names`);
+  if (names[HEAD] !== "head" || names[BACK] !== "spine_05") throw new Error(`${id} has other joints`);
   const base = table(`${folk}/${first}.bones`), feast = table(`${lessons}/feasts-1-${sort}.pose`), cheers = table(`${folk}/cheers-1-${sort}.pose`), waves = json(`${lessons}/feasts-1.json`)[sort].waves[0], row = (t, k) => t.subarray(k * bones * 12, (k + 1) * bones * 12);
   const at = (pose, bone, [x, y, z]) => { const m = pose.subarray(bone * 12, bone * 12 + 12); return [0, 1, 2].map((r) => m[r * 4] * x + m[r * 4 + 1] * y + m[r * 4 + 2] * z + m[r * 4 + 3]); };
   const palms = strides.palms[id], gap = (k) => Math.hypot(...[0, 1, 2].map((q) => at(row(cheers, k), palms[0][0], palms[0].slice(1))[q] - at(row(cheers, k), palms[1][0], palms[1].slice(1))[q])), meets = Array.from({ length: 20 }, (_, k) => k).sort((a, b) => gap(a) - gap(b))[0];
@@ -44,7 +46,7 @@ const cut = (id, place) => (async () => {
   const moved = (v, w) => { for (let k = 0; k < count; k += 1) { const [x, y, z] = v.subarray(k * 3, k * 3 + 3); for (let r = 0; r < 3; r += 1) v[k * 3 + r] = world[r] * x + world[4 + r] * y + world[8 + r] * z + world[12 + r] * w; } return v; };
   const p = moved(read("POSITION", 3), 1), n = moved(read("NORMAL", 3), 0), uv = read("TEXCOORD_0", 2), joints = read("JOINTS_0", 4), shares = read("WEIGHTS_0", 4), index = Uint32Array.from(prim.getIndices().getArray()), sheet = sheets[place];
   const posed = poses.map((pose) => { const to = new Float32Array(count * 3); for (let k = 0; k < count; k += 1) { const all = shares[k * 4] + shares[k * 4 + 1] + shares[k * 4 + 2]; for (let j = 0; j < 3; j += 1) { const share = shares[k * 4 + j] / all; if (share) at(pose, joints[k * 4 + j], p.subarray(k * 3, k * 3 + 3)).forEach((v, q) => { to[k * 3 + q] += v * share; }); } } return to; });
-  const neck = strides.necks[id]?.[1] ?? 1.5, tall = coats[id]?.skull[1] ?? kind.tall * 0.9, head = names.indexOf("head");
+  const neck = strides.necks[id][1], skull = coats[id].skull, tall = coats[id]?.skull[1] ?? kind.tall * 0.9, head = names.indexOf("head");
   const dyes = new Uint8Array(count * 4), near = 7;
   for (let k = 0; k < count; k += 1) {
     const u = Math.round((uv[k * 2] % 1) * (WIDE - 1)), v = Math.round((uv[k * 2 + 1] % 1) * (TALL - 1)), sum = [0, 0, 0]; let many = 0;
@@ -69,6 +71,11 @@ const cut = (id, place) => (async () => {
     for (let k = 0; k <= cloth; k += 1) hung.push(push((k / cloth) * LONG, STICK - HIGH, 2, k / cloth, 0), push((k / cloth) * LONG, STICK, 2, k / cloth, 1));
     for (let k = 0; k < cloth; k += 1) { const o = hung[k * 2]; faces.push(o, o + 1, o + 2, o + 2, o + 1, o + 3); }
     if (level < FINE) { const a = push(-0.006, -0.05, 1, 0, 0), b = push(0.006, -0.05, 1, 0, 0), c = push(0, STICK + 0.02, 1, 0, 0); faces.push(a, b, c); }
+    const wears = ({ at: spots, up, rest, index: own }, part, bone, from, size, high) => { const first = all.dye.length / 4; spots.forEach((s, k) => { const spot = s.map((v, q) => from[q] + v * size); poses.forEach((pose, i) => { all.at[i].push(...at(pose, bone, spot)); }); all.normal.push(...up[k], part); all.uv.push(0, 0); all.rest.push(...rest[k]); all.dye.push(255, 255, 255, Math.round(Math.max(0, Math.min(0.5, high ? spot[1] - neck : 0)) * 510)); }); faces.push(...own.map((k) => first + k)); };
+    const [round, rows] = [[12, 5], [7, 3], [5, 2], [4, 1], [3, 1]][level];
+    wears(level < FINE ? cap(round) : tent(round), 3, HEAD, skull, headOf(skull[1]), true);
+    if (level < FINE) wears(foam(Math.max(5, round - 2)), 4, HEAD, skull, headOf(skull[1]), true);
+    wears(cape(level < 2 ? 4 : level < 3 ? 2 : 1, rows), 5, BACK, [0, neck, 0], sizeOf(neck), false);
     const accessor = (type, array) => bodies.createAccessor().setType(type).setArray(array).setBuffer(buffer), mm = (v) => Int16Array.from(v, (q) => Math.round(q * 1000)), made = bodies.createPrimitive().setIndices(accessor("SCALAR", Uint16Array.from(faces))).setAttribute("POSITION", accessor("VEC3", Float32Array.from(all.at[0])));
     ["_ONE", "_TWO", "_CLAPS", "_BOTH", "_FILMS"].forEach((name, i) => made.setAttribute(name, accessor("VEC3", mm(all.at[i + 1]))));
     made.setAttribute("_FLAT", accessor("VEC4", Int8Array.from(all.normal, (v, k) => (k % 4 === 3 ? v : Math.round(v * 127))))).setAttribute("_SPOT", accessor("VEC2", Float32Array.from(all.uv, (v, k) => (!packs ? v : k % 2 ? ((v % 1) + Math.floor(place / ACROSS)) / Math.ceil(BODIES.length / ACROSS) : ((v % 1) + (place % ACROSS)) / ACROSS)))).setAttribute("_REST", accessor("VEC2", Float32Array.from(all.rest))).setAttribute("_DYE", accessor("VEC4", Uint8Array.from(all.dye)).setNormalized(true));

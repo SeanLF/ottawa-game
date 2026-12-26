@@ -5,14 +5,15 @@ import { me, onChip, patch, uni } from "../../core";
 import { sheet as sheetOf } from "../../people/closet";
 import { sendRows } from "../../rows";
 import plan from "./areas.json";
+import { type Bar, barriers } from "./bars";
 import { aside, BODIES, type Guest, LOW, muchAt, STEP, unpacked } from "./look.ts";
 import { BODY, COLOUR, HEAD, PAINT, PLACE } from "./people.glsl.ts";
 
-const HOME = "/models/feasts", FIGURES = "figures-1", PLACES = "places-1", STRIDE = 4;
+const HOME = "/models/feasts", FIGURES = "figures-2", PLACES = "places-2", STRIDE = 4;
 /** From these distances on, in metres, a square is drawn with the next plainer figures; and how far it is drawn at all. */
 const PLAINER = [5, 24, 66], FARTHEST = 1500, ROUND = 14, STEADY = 1.5;
-/** Within `RING` metres each has the finest figure and the whole picture of its person. So many of the nearest that he sees, not farther off than `BESIDE`, are our real people: one of them costs more than a thousand figures. Who is near is looked up now and then. */
-const RING = 6, REAL = 3, BESIDE = 2.2, AHEAD = 1.2, MOST = 80, LOOKS = 0.2, /** What he sees at his sides: from so far behind the lens, the cosine of half the angle. */ BACK = 1, SIDE = 0.45, /** Between two amounts of people nobody notices the step. */ FINER = 48;
+/** Within `RING` metres each has the finest figure and the whole picture of its person. So many of the nearest that he sees, not farther off than `BESIDE`, are our real people. Who is near is looked up now and then. */
+const RING = 9, REAL = 80, BESIDE = 7, AHEAD = 1.2, MOST = 90, LOOKS = 0.2, /** What he sees at his sides: from so far behind the lens, the cosine of half the angle. */ BACK = 1, SIDE = 0.45, /** Between two amounts of people nobody notices the step. */ FINER = 48;
 /** Somebody of the crowd near enough to be one of our people: where he stands now, and what he looks like. */
 export interface Close extends Guest { seed: number; body: string; x: number; y: number; z: number }
 interface Square { x: number; y: number; z: number; area: number; at: number; many: number[]; level: number; far: number }
@@ -26,7 +27,7 @@ export const mass = async (scene: THREE.Object3D, camera: THREE.PerspectiveCamer
     new THREE.TextureLoader().loadAsync(`${HOME}/${FIGURES}.webp`),
   ]);
   Object.assign(sheet, { colorSpace: THREE.SRGBColorSpace, flipY: false, anisotropy: 4 });
-  const long = new DataView(table).getUint32(0, true), { from, cells } = JSON.parse(new TextDecoder().decode(new Uint8Array(table, 4, long))) as { from: [number, number]; cells: number[][] }, rows = new Uint16Array(table, 4 + long), total = rows.length / STRIDE;
+  const long = new DataView(table).getUint32(0, true), { from, cells, bars } = JSON.parse(new TextDecoder().decode(new Uint8Array(table, 4, long))) as { from: [number, number]; cells: number[][]; bars: Bar[] }, rows = new Uint16Array(table, 4 + long), total = rows.length / STRIDE;
   const squares: Square[] = cells.map(([x, y, z, area, at, ...many]) => ({ x, y, z, area, at, many, level: -1, far: 0 })), whole = BODIES.map((_, b) => squares.reduce((n, s) => n + s.many[b], 0));
   const own = { uFrom: { value: new THREE.Vector2(...from) }, uHim: { value: new THREE.Vector4() }, uShow: { value: new THREE.Vector3() }, uCheer: { value: 0 }, };
   const paint = (map: THREE.Texture, ...how: string[]): THREE.Material => { const m = patch(new THREE.MeshStandardMaterial({ roughness: 0.86, side: THREE.DoubleSide }), `crowd ${how.join(" ")}`, HEAD, BODY, PAINT, { map_fragment: COLOUR }, { ...own, uSheet: { value: map } }); m.defines = { ...m.defines, ...Object.fromEntries(how.map((d) => [d, ""])) }; return m; }, fine = paint(sheet, "FINE"), plain = paint(sheet), finest = (await Promise.all(BODIES.map((id) => sheetOf(id)))).map((own) => paint(own, "FINE", "CLOSE"));
@@ -46,10 +47,12 @@ export const mass = async (scene: THREE.Object3D, camera: THREE.PerspectiveCamer
   }));
   const flat = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), spots = add(new THREE.InstancedBufferGeometry().setAttribute("position", flat.getAttribute("position")).setIndex(flat.getIndex()), new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6, defines: { SHADE: "" }, uniforms: { ...own, uNight: uni.uNight },
-    vertexShader: `varying vec2 p; ${PLACE}\nvoid main() { float ground; bool real; vec2 at = placeOf(ground, real); p = position.xz * 2.0; gl_Position = real ? vec4(0.0, 0.0, 2.0, 1.0) : projectionMatrix * viewMatrix * vec4(at.x + position.x * 1.15 - 0.12, ground + 0.03, -at.y + position.z * 1.15 - 0.14, 1.0); }`,
-    fragmentShader: "uniform float uNight; varying vec2 p; void main() { gl_FragColor = vec4(0.0, 0.0, 0.0, 0.5 * (1.0 - 0.5 * uNight) * (1.0 - smoothstep(0.25, 1.0, length(p)))); }",
+    vertexShader: `varying vec2 p; varying float far2; ${PLACE}\nvoid main() { float ground; bool real; vec2 at = placeOf(ground, real); p = position.xz * 2.0; far2 = smoothstep(18.0, 70.0, distance(cameraPosition, vec3(at.x, ground, -at.y))); float wide = 1.15 + 0.75 * far2; gl_Position = real ? vec4(0.0, 0.0, 2.0, 1.0) : projectionMatrix * viewMatrix * vec4(at.x + position.x * wide - 0.12, ground + 0.03, -at.y + position.z * wide - 0.14, 1.0); }`,
+    /** From far off nobody sees the ground between people who stand close, only the dark between them and the red that shines on it. */
+    fragmentShader: "uniform float uNight; varying vec2 p; varying float far2; void main() { gl_FragColor = vec4(vec3(0.045, 0.008, 0.007) * far2 * (1.0 - uNight), (0.5 + 0.35 * far2) * (1.0 - 0.5 * uNight) * (1.0 - smoothstep(0.25, 1.0, length(p)))); }",
   }), total, "crowd shade");
   spots.mesh.renderOrder = 3;
+  group.add(barriers(bars));
   group.visible = false;
   await onChip()?.compileAsync(group, camera, scene as THREE.Scene).catch(() => null);
   scene.add(group);
@@ -100,7 +103,7 @@ export const mass = async (scene: THREE.Object3D, camera: THREE.PerspectiveCamer
     close.sort((a, b) => a.far - b.far);
     if (people.size > MOST * BODIES.length) { const kept = new Set(close.map(({ k }) => k)); for (const k of people.keys()) if (!kept.has(k)) people.delete(k); }
     const counts = nearest.map(() => 0);
-    for (const { k } of close) { const b = BODIES.indexOf(people.get(k)!.body as (typeof BODIES)[number]); if (counts[b] < MOST) { nearest[b].who.array.set(rows.subarray(k * STRIDE, (k + 1) * STRIDE), counts[b] * STRIDE); counts[b] += 1; } }
+    for (const { k, far } of close) { if (far < ring - AHEAD) continue; const b = BODIES.indexOf(people.get(k)!.body as (typeof BODIES)[number]); if (counts[b] < MOST) { nearest[b].who.array.set(rows.subarray(k * STRIDE, (k + 1) * STRIDE), counts[b] * STRIDE); counts[b] += 1; } }
     nearest.forEach((shape, b) => { send(shape, counts[b]); });
     return Math.min(BESIDE, close.filter(({ x, y }) => ahead(x, y))[REAL]?.far ?? BESIDE);
   };
@@ -108,6 +111,9 @@ export const mass = async (scene: THREE.Object3D, camera: THREE.PerspectiveCamer
   const ahead = (x: number, y: number): boolean => { const c = Math.cos(me.look), s = Math.sin(me.look), dx = x - camera.position.x + c * BACK, dy = y + camera.position.z + s * BACK; return dx * c + dy * s > SIDE * Math.hypot(dx, dy); };
   const none: readonly Close[] = [], real: Close[] = [];
   return {
+    bars,
+    /** Whether anybody of it is there now. */
+    stands: (): boolean => group.visible,
     /** Once a frame. `above`: over which place there is something to see, and for how many seconds. It gives those who are to be drawn as our people, without `folk` nobody. */
     step: (now: number, hour: number, due: boolean, above: { x: number; y: number; t: number } | null, folk: boolean): readonly Close[] => {
       let fresh = false;

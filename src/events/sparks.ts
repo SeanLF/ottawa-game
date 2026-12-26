@@ -8,7 +8,9 @@ import { SLOTS, STARS } from "./slots.ts";
 import type { Spot } from "./shows";
 import { whole } from "./whole";
 
-const OVER: Spot = (([x, y]) => ({ x, y }))(table.sites.lebreton[2]), SPEED = 343, SWARM = SLOTS * STARS, LEAF = [[0, -0.5], [0.015, -0.21], [0.29, -0.25], [0.25, -0.14], [0.46, 0.04], [0.4, 0.07], [0.45, 0.24], [0.29, 0.2], [0.26, 0.27], [0.13, 0.12], [0.19, 0.4], [0.1, 0.35], [0, 0.5]];
+/** Everybody looks at the site nearer to the visitor. */
+const SITES: readonly Spot[] = Object.values(table.sites).map((site) => (([x, y]) => ({ x, y }))(site[2])), over = (): Spot => SITES.reduce((a, b) => (Math.hypot(a.x - me.x, a.y - me.y) < Math.hypot(b.x - me.x, b.y - me.y) ? a : b));
+const SPEED = 343, SWARM = SLOTS * STARS, LEAF = [[0, -0.5], [0.015, -0.21], [0.29, -0.25], [0.25, -0.14], [0.46, 0.04], [0.4, 0.07], [0.45, 0.24], [0.29, 0.2], [0.26, 0.27], [0.13, 0.12], [0.19, 0.4], [0.1, 0.35], [0, 0.5]];
 const f = (v: number): string => v.toFixed(4), kinds = Object.values(table.kinds), index = (name: string): string => `(kind > ${f(KINDS.indexOf(name as Shell["kind"]) - 0.5)} && kind < ${f(KINDS.indexOf(name as Shell["kind"]) + 0.5)})`;
 /** Every star is one quad along the way it has just flown. The last star of a shell is its flash. Mirrored, the same stars lie in the river: they are drawn at the depth of the water in which they are seen, so only water shows them. */
 const stars = (mirrored: boolean, shared: Record<string, THREE.IUniform>): THREE.ShaderMaterial => new THREE.ShaderMaterial({
@@ -118,11 +120,11 @@ export const fireworks = async (scene: THREE.Object3D) => {
     });
     if (t !== null || on) lit(flash.multiplyScalar(1 / (1 + 0.5 * Math.max(flash.r, flash.g, flash.b))));
     on = t !== null;
-    if (!all.length) return t === null ? null : OVER;
+    if (!all.length) return t === null ? null : over();
     shared.uShow.value = t!;
     shared.uDot.value = 1.349 / innerHeight;
     g.instanceCount = all.length * STARS;
     for (const a of [spot, look, from, to]) a.needsUpdate = true;
-    return OVER;
+    return over();
   };
 };
