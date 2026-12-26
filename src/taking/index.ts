@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { met as onHis } from "../player/storey.ts";
 import { signal } from "../rides/call";
 import { learning } from "../chrome/learning.ts";
 import { post } from "../chrome/toasts.ts";
@@ -321,9 +322,9 @@ export const taking = (site: Site) => {
     if (what !== "hurt" || !ride) return;
     if (kind === "shot") { suffers(ram.bullet); return; }
     if (kind === "crash" && (rows[ride as Vehicle].engine || rows[ride as Vehicle].motor) && street) {
-      const body = bodyOf(ride as Vehicle), c = Math.cos(last.face) * last.speed * ram.shove, s = Math.sin(last.face) * last.speed * ram.shove, met = street.rides.find((r) => !r.rider && under({ ...me, face: last.face }, { ...body, front: body.front + r.front }, 0, r, r.wide / 2 + 0.6));
+      const body = bodyOf(ride as Vehicle), c = Math.cos(last.face) * last.speed * ram.shove, s = Math.sin(last.face) * last.speed * ram.shove, met = street.rides.find((r) => !r.rider && onHis(last.z, r.z) && under({ ...me, face: last.face }, { ...body, front: body.front + r.front }, 0, r, r.wide / 2 + 0.6));
       if (met) { street.shove(met, c, s, ram.stands); dents(met, me, much); wronged.push({ car: met, by: "crash" }); }
-      const still = met ? null : standing().find((r) => under({ ...me, face: last.face }, { ...body, front: body.front + r.front }, 0, r, r.wide / 2 + 0.6));
+      const still = met ? null : standing().find((r) => onHis(last.z, r.z) && under({ ...me, face: last.face }, { ...body, front: body.front + r.front }, 0, r, r.wide / 2 + 0.6));
       if (still) { dents(still, me, much); wronged.push({ car: still, by: "crash" }); jolted(still, uni.uT.value); }
     }
     sound.crash(Math.min(1, much / 16));
@@ -336,7 +337,7 @@ export const taking = (site: Site) => {
     const { face } = last, at = { x: me.x, y: me.y, face }, body = bodyOf(ride), street = site.street(), riders = law.riders();
     if (speed < ram.swift || !gun?.taught()) return;
     for (const p of crowd.people) {
-      if (gun.fallen(p) || aftermath.suffers(p) || Math.abs(p.x - me.x) + Math.abs(p.y - me.y) > 12 || !under(at, body, speed * dt * 2, p)) continue;
+      if (!onHis(last.z, p.z) || gun.fallen(p) || aftermath.suffers(p) || Math.abs(p.x - me.x) + Math.abs(p.y - me.y) > 12 || !under(at, body, speed * dt * 2, p)) continue;
       const safe = crowd.child(p) || crowd.spared(p) || crowd.parts.get(p)?.shown === "pram";
       if (safe) { const to = leapt(at, body, p); if (site.free(to.x, to.y)) Object.assign(p, to); continue; }
       if (riders.includes(p)) law.bolts(p, face);
@@ -347,10 +348,10 @@ export const taking = (site: Site) => {
       did(harm ? deeds[harm] : "ran", true);
       suffers(ram.body);
     }
-    for (const b of crowd.herd) if (!b.bolts && Math.abs(b.x - me.x) + Math.abs(b.y - me.y) < 12 && under(at, body, speed * dt * 2, b, 1)) { b.bolts = { since: uni.uT.value, way: face }; sound.thud(); suffers(ram.body); }
+    for (const b of crowd.herd) if (!b.bolts && onHis(last.z, b.z) && Math.abs(b.x - me.x) + Math.abs(b.y - me.y) < 12 && under(at, body, speed * dt * 2, b, 1)) { b.bolts = { since: uni.uT.value, way: face }; sound.thud(); suffers(ram.body); }
     if (!street) return;
     for (const r of [...street.rides]) {
-      if (share(weightOf(ride), heft(r)) > 0 || !r.rider || r.rider.child || rowOf(street.who(r)).spared || Math.abs(r.x - me.x) + Math.abs(r.y - me.y) > 12 || !under(at, body, speed * dt * 2, r, 0.8)) continue;
+      if (!onHis(last.z, r.z) || share(weightOf(ride), heft(r)) > 0 || !r.rider || r.rider.child || rowOf(street.who(r)).spared || Math.abs(r.x - me.x) + Math.abs(r.y - me.y) > 12 || !under(at, body, speed * dt * 2, r, 0.8)) continue;
       const got = street.take(r), to = got && leapt(at, body, got), who = got && to && crowd.alight(got.rider, { ...to, z: got.z, face: got.face });
       if (got && to) { parks({ model: got.model, paint: got.paint, x: to.x + Math.cos(face), y: to.y + Math.sin(face), z: got.z, face: got.face + 0.7 }, "lies"); }
       const harm = who && aftermath.ran(who, ride, speed);

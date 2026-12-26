@@ -39,6 +39,7 @@ import { meant } from "../controls/latch.ts";
 import { geared, type Steers } from "./gear.ts";
 import { down, held, roofAt } from "../under";
 import { endsOf, railsOf } from "./rails.ts";
+import { met as onHis, over } from "./storey.ts";
 import { dash, type Rush, wake } from "./dash";
 import { type Drop, dropped, glide, jumps, next as fallen, opened, opens, packed, softly, spot, warns } from "../fly/chute.ts";
 import { type Buoy, warmed, windAt } from "../fly/buoy.ts";
@@ -70,7 +71,7 @@ interface Trip { x0: number; y0: number; l0: number; x: number; y: number; l1: n
 /** He sits, or is on his way down or up between where he stood and the seat; `t` runs from 0 to 1 and back. */
 interface Rest { seat: Seat; x: number; y: number; /** The ground where he stood or will stand, and the floor under his feet now. */ ground: number; low: number; t: number; long: number; up: boolean; turned: number; way: Way; /** He has let go of the stick since he got on a car. */ free: boolean }
 interface More { lift?: number; face?: number; tilt?: number; seen?: boolean; then?: () => void }
-interface Ways { blocks: Map<string, Block>; land: Terrain; camera: THREE.PerspectiveCamera; /** The house at a place, or the nearest one to it. */ mall: (x?: number, y?: number) => Inside | null; rides: () => Iterable<Box>; /** What one of them is. */ named: (box: Box) => string; /** He pushes against one of them, this far. It goes its part of the way, and the answer is his, 0 to 1. */ yields: (box: Box, dx: number, dy: number) => number; decks: readonly Deck[]; people: () => Iterable<{ x: number; y: number }>; walks: Promise<number[][]>; far: (x: number, y: number) => number | null; ready: (x: number, y: number) => boolean; fade: Fade; ice: (x: number, y: number) => number | null; paved: (x: number, y: number) => Footing | null | undefined }
+interface Ways { blocks: Map<string, Block>; land: Terrain; /** The height at which a thing at a place stands, of which nobody knows more. */ foots: (x: number, y: number) => number | null; camera: THREE.PerspectiveCamera; /** The house at a place, or the nearest one to it. */ mall: (x?: number, y?: number) => Inside | null; rides: () => Iterable<Box>; /** What one of them is. */ named: (box: Box) => string; /** He pushes against one of them, this far. It goes its part of the way, and the answer is his, 0 to 1. */ yields: (box: Box, dx: number, dy: number) => number; decks: readonly Deck[]; people: () => Iterable<{ x: number; y: number; z?: number }>; walks: Promise<number[][]>; far: (x: number, y: number) => number | null; ready: (x: number, y: number) => boolean; fade: Fade; ice: (x: number, y: number) => number | null; paved: (x: number, y: number) => Footing | null | undefined }
 interface Left { x: number; y: number; eye: number; lift: number; face: number; look: number; tilt: number }
 const calm = matchMedia("(prefers-reduced-motion: reduce)"), steady = (): boolean => calm.matches, LEVEL = { up: 0, left: 0 }, SURE: readonly [number, number] = [0, 0];
 /** A trigger pulled this far is full throttle, without the run button. */
@@ -78,7 +79,7 @@ const GIVEN = 90, SAYS = 4200, /** So near the Hill or the War Memorial nothing 
 /** The small red plane from the wheel, which stands on no apron. */
 const SMALL = { kind: 2, coat: RED };
 export type Player = ReturnType<typeof player>;
-export const player = ({ blocks, land, camera, mall, rides, named, yields, decks, people, walks, far, ready, fade, ice, paved }: Ways) => {
+export const player = ({ blocks, land, camera, mall, rides, named, yields, decks, people, walks, far, ready, fade, ice, paved, foots }: Ways) => {
   const { at, coming, height, wet, low: beneath, solid, roof, above, posts, clearSpot } = land;
   const m: Motion = parked(me.look), view = rig(camera), near: number[] = [], sides: Edges = {};
   const springs = knees();
@@ -86,7 +87,7 @@ export const player = ({ blocks, land, camera, mall, rides, named, yields, decks
   let drop: Drop | null = null, fell = 0, told = -Infinity, /** He has been told in this flight that he can jump. */ knows = false;
   let trip: Trip | null = null, eye: number | null = null, boost = 0, pace = rows.walk.cruise, vx = 0, vy = 0, slide = 0, hop = 0, leap = 0, within = 0, afloat = 0, fall = 0, wrote = me.look, quiet = 0, counted = 0, low = 0, zoom = 50, wanted = 50, left: Left | null = null, planted: [number, number] | null = [me.x, me.y];
   let trigger: "drives" | "flies" | null = null;
-  let walls: (Edges | undefined)[] = [], stems: Post[] = [], boxes: Box[] = [], folk: { x: number; y: number }[] = [];
+  let walls: (Edges | undefined)[] = [], stems: Post[] = [], boxes: Box[] = [], folk: { x: number; y: number; z?: number }[] = [];
   let touches: Contact[] = [], against: Held[] = [];
   /** He holds himself up in the air. Else what is over the ground falls. */
   let aloft = me.lift > 0;
@@ -397,7 +398,7 @@ export const player = ({ blocks, land, camera, mall, rides, named, yields, decks
       Object.assign(me, { x: past.x, y: past.y });
       if (!trunk) Object.assign(m, { vx: past.vx, vy: past.vy });
     }
-    within = !room && me.lift < 3 && !trip && !left && solid(me.x, me.y) && roof(me.x, me.y) > me.lift ? within + dt : 0;
+    within = !room && me.lift < 3 && !trip && !left && solid(me.x, me.y) && roof(me.x, me.y) > over(height(me.x, me.y), deckAt(me.x, me.y), (eye ?? 0) + me.lift, me.lift) ? within + dt : 0;
     if (within > STUCK) { within = 0; go(...clearSpot(me.x, me.y), true, { seen: true }); }
   };
   const floats = (): boolean => { const ride = riding(); return ride !== null && own(ride).floats; };
@@ -450,7 +451,7 @@ export const player = ({ blocks, land, camera, mall, rides, named, yields, decks
     const ride = riding();
     if (me.lift < (ride ? own(ride).leap : 1) && barred() && drowned(a, b) && !drowned(me.x, me.y)) return false;
     const top = (eye ?? 0) + me.lift;
-    return passes((x, y) => roof(x, y) > me.lift + climb && !down(x, y, top), me.x, me.y, a, b);
+    return passes((x, y) => roof(x, y) > over(height(x, y), deckAt(x, y), top, me.lift) + climb && !down(x, y, top), me.x, me.y, a, b);
   };
   /** A team of dogs never runs into a wall: how fast it may go with the room that its line has ahead. */
   const pulled = (ride: Vehicle, wish: Wish, dt: number): number => {
@@ -720,9 +721,10 @@ export const player = ({ blocks, land, camera, mall, rides, named, yields, decks
   const gathered = (dt: number, room: Inside | null): void => {
     const walled = [...held(), ...inner(), ...raised()]; const now = (decks.length + walled.length) * (past() ? -1 : 1); if (counted !== now) { counted = now; const there = past() ? decks.filter((d) => !younger(d)) : decks; sides.edges = Float32Array.from([...railsOf(there), ...endsOf(there), ...walled]); }
     walls = room ? [room] : [...(down(me.x, me.y, (eye ?? 0) + me.lift) ? [] : around(blocks, CELL, me.x, me.y)), sides, ...cheeks(me.x, me.y), ...tall.near(me.x, me.y), mall()?.outer];
-    stems = room || me.lift > 3.5 ? [] : posts(me.x, me.y, BRANCHES + Math.hypot(m.vx, m.vy) * dt);
-    boxes = room || me.lift > 1.6 ? [] : [...rides(), ...jets.solid()];
-    folk = riding() ? [...people()] : [];
+    const his = eye === null ? null : eye + me.lift, here = (p: { z?: number }): boolean => onHis(his, p.z);
+    stems = room || me.lift > 3.5 ? [] : posts(me.x, me.y, BRANCHES + Math.hypot(m.vx, m.vy) * dt).filter((p) => onHis(his, p.z ?? foots(p.x, p.y)));
+    boxes = room || me.lift > 1.6 ? [] : [...rides(), ...jets.solid()].filter(here);
+    folk = riding() ? [...people()].filter(here) : [];
   };
   const lensed = (): void => {
     const on = world.get().camera === "photo";
