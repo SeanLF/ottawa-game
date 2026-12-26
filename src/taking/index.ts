@@ -70,7 +70,7 @@ import { boatRow, boatRules, isBoat } from "../water/helm";
 import type { BoatOffer, waterside } from "../water/life";
 import type { Seat } from "../seats/places";
 import { rearOf } from "../transit/joint";
-import { busTake, type BusOffer } from "../transit/take";
+import { busTake, type BusOffer, helmed } from "../transit/take";
 import { runaway } from "../street/runaway";
 import { shelf } from "./shelf.ts";
 import { firstOf } from "./garage.ts";
@@ -403,7 +403,7 @@ export const taking = (site: Site, buses: (x: number, y: number) => Iterable<Bus
     const { ride } = last, street = site.street();
     if (what === "took" && isBoat(kind)) return;
     if (what === "took" && kind === "train") { did("ride", true, kind); return; }
-    if (what === "took" && offered.carried) {
+    if (what === "took" && offered.carried && !(kind in rides.takes)) {
       const crowd = site.crowd(), z = site.ground(me.x, me.y), way = me.look - Math.PI / 2, to = { x: me.x + Math.cos(way) * CURB, y: me.y + Math.sin(way) * CURB }, [id] = robbed.crew(kind, Math.floor(uni.uT.value)), who = crowd?.alight(id, { ...to, z, face: way + Math.PI }) ?? null;
       if (who) { robbed.lost(who, kind, who.own, kind); sound.shout(heard(who), id.startsWith("Female")); }
       did("ride", who !== null, kind);
@@ -624,6 +624,8 @@ export const taking = (site: Site, buses: (x: number, y: number) => Iterable<Bus
       if (own && world.get().ride !== own.ride) leave();
       last = pose;
       if (shelf.asks !== null) brings(out);
+      if (offered.carried) site.street()?.ready(busTake.coach.id);
+      if (helmed.asks && !pose.sits && site.street()?.ready(busTake.coach.id)) { const bus = helmed.asks; helmed.asks = null; near = { x: me.x, y: me.y, bus }; take(); }
       const { pulls, calls } = robbed.step(dt, own && pose.ride ? { x: me.x, y: me.y, wide: bodyOf(pose.ride as Vehicle).wide, speed: Math.abs(pose.speed) } : null);
       if (calls) did("cruiser", true);
       if (pulls && taken.now) { const { says } = rides.takes[taken.now.model]; leave(); world.set({ ride: "walk" }); note({ symbol: "", says: `They pulled you out of the ${says}` }, SHOW * 2); }
