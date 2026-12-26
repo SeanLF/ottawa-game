@@ -69,8 +69,9 @@ export const tug = (scene: THREE.Object3D, [x0, y0, turn]: readonly [number, num
       if (on && (last += dt) > 0.3) { on = 0; hauls.now = null; }
       next(m, on, Math.min(dt, 0.1), chance);
       tells();
-      if (on) { const act = m.phase === "pulls" ? "pull" : "hold", { frames, fps } = PULLS.acts[`tug-${act}-l`]; hauls.now = { act, u: (m.t * fps) / frames }; }
       const lies = m.phase === "won" ? Math.min(1, m.t / 0.5) : m.phase === "ready" ? Math.max(0, 1 - m.t / 1.5) : 0;
+      if (on && lies > 0.4) hauls.now = null;
+      else if (on) { const act = m.phase === "pulls" ? "pull" : "hold", { frames, fps } = PULLS.acts[`tug-${act}-l`]; hauls.now = { act, u: (m.t * fps) / frames }; }
       line.position.set(m.at, (THICK - TUG.high) * lies * lies, 0);
       for (const q of seats) q.moves();
       for (const { side, k, p } of teams) {
