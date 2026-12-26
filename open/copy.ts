@@ -28,13 +28,15 @@ write("src/houses/street.json", "[]\n");
 for (const f of ["index.html", "components.json", "wrangler.jsonc"]) write(f, read(f));
 write("public/hop.html", read("public/hop.html"));
 write("public/_headers", read("open/_headers"));
+write("public/_routes.json", read("open/_routes.json"));
+for (const f of ["tell.ts", "schema.sql"]) write(`functions/${f}`, read(`functions/${f}`));
 const rows = JSON.parse(read("src/houses/rows.json")) as { pictures: Photo[] }[], shown = existsSync(join(root, "dist-public/data/faces.json")) ? (JSON.parse(read("dist-public/data/faces.json")) as Photo[]) : [];
 if (!shown.length) throw new Error("run open/pack.ts first: the credits name the photos that it kept");
 write("public/credits.txt", creditsOf(read("public/credits.txt"), shown, open(rows.flatMap((r) => r.pictures))));
-write("vite.config.ts", read("vite.open.ts").replace("as in open/_headers", "as in public/_headers").replace(/^.*It comes from REPO.*$/m, '/** The one setting: where the public code lives. It is "repository" in package.json, and REPO goes before it. */'));
-write("tsconfig.json", `${JSON.stringify({ ...tsconfig, include: ["src", "tools", "vite.config.ts"] }, null, 2)}\n`);
+write("vite.config.ts", read("vite.open.ts").replace("as in open/_headers", "as in public/_headers"));
+write("tsconfig.json", `${JSON.stringify({ ...tsconfig, include: ["src", "tools", "functions", "vite.config.ts"] }, null, 2)}\n`);
 cpSync(join(root, "open/repo"), out, { recursive: true });
-write(".gitignore", `node_modules\n.vite\ndist-public\n.wrangler\n/public/*\n!/public/credits.txt\n!/public/hop.html\n!/public/_headers\n/src/chrome/scenes/\n/src/wheel/pictures/\n/src/wheel/scenes/\n`);
+write(".gitignore", `node_modules\n.vite\ndist-public\n.wrangler\n/public/*\n!/public/credits.txt\n!/public/hop.html\n!/public/_headers\n!/public/_routes.json\n/src/chrome/scenes/\n/src/wheel/pictures/\n/src/wheel/scenes/\n`);
 
 const site = join(root, "dist-public"), assets = readdirSync(site, { recursive: true, withFileTypes: true }).filter((f) => f.isFile()).map((f) => relative(site, join(f.parentPath, f.name))).filter((f) => !MADE.test(f)).sort();
 write("assets.sha256", assets.map((f) => `${createHash("sha256").update(readFileSync(join(site, f))).digest("hex")}  ${f}\n`).join(""));

@@ -1,0 +1,36 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { DatabaseSync } from "node:sqlite";
+import { test } from "node:test";
+import { written } from "../src/shell/details.ts";
+import { MOST, onRequestPost } from "./tell.ts";
+
+const HOME = "https://bytown.example", good = { id: "0b8f4f0e-6a52-4f0e-9a44-0d5c7b1f3a10", text: "The bench is in the road", name: "Zoé", place: "Sparks Street", city: "Today", month: 7, hour: 13.5, x: 10, y: 8, link: `${HOME}/?x=10`, details: "" };
+const box = () => {
+  const db = new DatabaseSync(":memory:");
+  db.exec(readFileSync(new URL("schema.sql", import.meta.url), "utf8"));
+  const prepare = (sql: string) => { const s = db.prepare(sql); let args: (string | number)[] = []; const row = { bind: (...a: (string | number)[]) => { args = a; return row; }, run: async () => s.run(...args), first: async <T,>() => (s.get(...args) ?? null) as T | null }; return row; };
+  const ask = (body: unknown, origin: string | null = HOME) => { const text = typeof body === "string" ? body : JSON.stringify(body); return onRequestPost({ request: new Request(`${HOME}/tell`, { method: "POST", headers: { "content-length": String(Buffer.byteLength(text)), ...(origin && { origin }) }, body: text }), env: { NOTES: { prepare } } }).then((r) => r.status); };
+  return { db, ask, all: () => db.prepare("select * from notes").all() };
+};
+test("a note is kept once, however often the page sends it", async () => {
+  const { ask, all } = box();
+  assert.deepEqual([await ask(good), await ask(good)], [201, 201]);
+  assert.equal(all().length, 1);
+  assert.deepEqual([all()[0].text, all()[0].name, all()[0].state], [good.text, "Zoé", "new"]);
+});
+test("nothing is kept from another page, or when it is no note", async () => {
+  const { ask, all } = box();
+  assert.deepEqual([await ask(good, "https://elsewhere.example"), await ask(good, null), await ask({ ...good, text: "??" }), await ask({ ...good, more: 1 }), await ask("{"), await ask({ ...good, details: "x".repeat(20000) })], [403, 403, 422, 422, 422, 413]);
+  assert.equal(all().length, 0);
+});
+test("the day has an end, and a year too", async () => {
+  const { db, ask, all } = box(), put = db.prepare("insert into notes (id, at, text, name, place, city, month, hour, x, y, link, details) values (?, ?, '', '', '', '', 1, 1, 1, 1, '', '')");
+  put.run("old", Date.now() - 366 * 86400e3);
+  for (let k = 0; k < MOST; k += 1) put.run(`n${k}`, Date.now() - 1000);
+  assert.equal(await ask(good), 429);
+  assert.equal(all().some((r) => r.id === "old"), false);
+});
+test("the details say what he reads in the form", () => {
+  assert.equal(written({ build: "abc", browser: "Chrome", chip: "M4", screen: "10 × 10", pad: "" }, [16, 16, 50], ["TypeError: no (main.js:1:2)"]), "Version: abc\nBrowser: Chrome\nGraphics: M4\nPicture: 10 × 10\nFrames: 63 per second, slowest 20\nError: TypeError: no (main.js:1:2)");
+});

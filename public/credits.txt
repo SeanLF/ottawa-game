@@ -1,4 +1,5 @@
 Thank you
+Bytown is a free game set in Ottawa, by https://seanfloyd.dev
 This city was built with AI. It leans on the work of a great many people who share their maps, models, sounds, songs and code for free. Without them it would have been far harder to make. They are all listed below.
 It also leans on ideas from people we admire. The cheeky achievements owe their spirit to Dungeon Crawler Carl by Matt Dinniman: go and read it. The words and voices in here are our own, and Dinniman has nothing to do with this game.
 
@@ -110,7 +111,7 @@ How the undead walk, run, crawl, scream, grab and fall: Mesh2Motion, https://git
 Smoke, sparks and chips move with three.quarks, https://github.com/Alchemist0823/three.quarks (MIT)
 
 Voices that call out achievements
-Four invented voices, made with OpenAI Codex for this city. Nobody real speaks there
+Fourteen invented voices, made with ElevenLabs, https://elevenlabs.io, for this city. Nobody real speaks there
 
 Dishes on the menus
 -2019-07-30 Streaky bacon, fried egg on toast, Cromer (1): Kolforn, https://commons.wikimedia.org/wiki/File:-2019-07-30_Streaky_bacon,_fried_egg_on_toast,_Cromer_(1).JPG (CC BY-SA 4.0)

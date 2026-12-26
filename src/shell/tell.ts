@@ -8,27 +8,26 @@ import type { Sign } from "../signs";
 import { live } from "./live";
 import { type Body, bodyAt, nameOf } from "./named.ts";
 import { type Walled, ownerAt } from "./owner";
-import { type Note, outbox } from "./outbox.ts";
+import { type Fate, type Note, outbox } from "./outbox.ts";
 import { type Asked, change, enough, type Wish } from "./records";
 import type { Things } from "./things";
 import { english } from "../chrome/places";
-import { post } from "../chrome/toasts.ts";
-import { months } from "../calendar";
 import { all as slots } from "../wheel/slots.ts";
 import { PUBLIC } from "../ways.ts";
-import { issueOf, REPO } from "./issue.ts";
+import { frame, machine, written as listed } from "./details.ts";
+import type { Told } from "./told.ts";
 import { addressOf } from "./link.ts";
 
-type Told = Extract<Asked, { kind: "wish" }>["value"] & object;
-type Spot = Pick<Told, "x" | "y" | "z" | "on" | "building" | "thing"> & { what: string };
-interface State { open: boolean; /** With a controller he first puts the pin where it belongs, and writes then: both sticks belong to the keyboard. */ aims: boolean; pin: Spot | null; busy: boolean; wrong: string; draft: string; again: boolean; sent: Spot | null }
-type Draft = Pick<State, "draft" | "pin" | "again">;
+type Wished = Extract<Asked, { kind: "wish" }>["value"] & object;
+type Spot = Pick<Wished, "x" | "y" | "z" | "on" | "building" | "thing"> & { what: string };
+interface State { open: boolean; /** With a controller he first puts the pin where it belongs, and writes then: both sticks belong to the keyboard. */ aims: boolean; pin: Spot | null; busy: boolean; wrong: string; draft: string; again: boolean; sent: Spot | null; /** Only on the public page: the name for the credits, whether the technical details go along, and the number of a note that did not arrive, so that it is never kept twice. */ name: string; adds: boolean; id: string }
+type Draft = Pick<State, "draft" | "pin" | "again" | "name">;
 interface Ways { canvas: HTMLCanvasElement; camera: THREE.PerspectiveCamera; things: Things; hit: (x: number, y: number) => Hit | null; pointer: () => [number, number] | null; around: () => Iterable<Walled & { signs: Sign[] }>; street: (x: number, y: number) => string; called: (own: number) => string; bodies: () => Body[]; room: (x: number, y: number, z: number) => string | null }
-const SKY = 40, WIDE = 1600, GOOD = 0.85, SLACK = 1.5, FAR = 700, CROWD = 300, BEHIND = 0.4, PACE = 560, TURN = 1.9, THANKS = 3000, LATER = "note for later", STILL = 20000, ears = new Set<() => void>(), marks = new Map<string, HTMLElement>(), hidden = new Set<string>();
+const SKY = 40, WIDE = 1600, GOOD = 0.85, SLACK = 1.5, FAR = 700, CROWD = 300, BEHIND = 0.4, PACE = 560, TURN = 1.9, THANKS = 3000, LATER = "note for later", STILL = 20000, PATIENT = 10_000, FULL = 429, ears = new Set<() => void>(), marks = new Map<string, HTMLElement>(), hidden = new Set<string>();
 const later = (): Partial<Draft> => { try { return JSON.parse(localStorage.getItem(LATER) ?? "{}") as Partial<Draft>; } catch { return {}; } };
-let state: State = { open: false, aims: false, pin: null, busy: false, wrong: "", draft: "", again: false, sent: null, ...later() }, due = false, touched = -Infinity, ways: Ways | null = null, waiting: ((jpeg: Blob | null) => void) | null = null, turn = 0;
+let state: State = { open: false, aims: false, pin: null, busy: false, wrong: "", draft: "", again: false, sent: null, name: "", adds: false, id: "", ...later() }, due = false, touched = -Infinity, ways: Ways | null = null, waiting: ((jpeg: Blob | null) => void) | null = null, turn = 0;
 const set = (more: Partial<State>): void => { state = { ...state, ...more }; ears.forEach((f) => { f(); }); };
-const keep = (): void => { const { draft, pin, again } = state; try { if (draft.trim()) localStorage.setItem(LATER, JSON.stringify({ draft, pin, again })); else localStorage.removeItem(LATER); } catch (e) { console.warn("no room for the unfinished note", String(e)); } };
+const keep = (): void => { const { draft, pin, again, name } = state; try { if (draft.trim() || name) localStorage.setItem(LATER, JSON.stringify({ draft, pin, again, name })); else localStorage.removeItem(LATER); } catch (e) { console.warn("no room for the unfinished note", String(e)); } };
 const round = (v: number, by = 100): number => Math.round(v * by) / by;
 
 const readable = (id: string): string => { const model = live.get().thing[id]?.model.split("/").pop()?.replaceAll(/[-_]/g, " ") ?? id; return model.charAt(0).toUpperCase() + model.slice(1); };
@@ -52,11 +51,16 @@ const onScreen = ({ x, y, z }: Pick<Spot, "x" | "y" | "z">): { x: number; y: num
   const at = new THREE.Vector3(x, z, -y), far = at.distanceTo(ways.camera.position), { x: u, y: v, z: deep } = at.project(ways.camera);
   return deep > 1 || Math.abs(u) > 1.1 || Math.abs(v) > 1.1 ? null : { x: ((u + 1) / 2) * innerWidth, y: ((1 - v) / 2) * innerHeight, far };
 };
-/** On the public page a change is asked for on GitHub, in a tab of its own. */
-const report = (at: Spot | null): void => {
-  const { month, hour, style } = world.get(), { x, y } = at ?? me, street = ways?.street(x, y) ?? "", what = english(at?.what ?? ""), eye = { ...me, indoors: me.indoors ?? null };
-  const url = issueOf(REPO, { place: [...new Set([what, english(street)])].filter(Boolean).join(", "), city: slots.get(me.dream ? "solarpunk" : style)?.says ?? style, month: months[month - 1].name, hour, x, y, link: `${location.origin}/?${addressOf(eye, { dream: me.dream > 0.5, month, hour })}` });
-  if (!window.open(url, "_blank")) post({ title: "Your browser kept GitHub closed", line: "Allow this page to open a new tab, then ask again.", symbol: "exclamationmark.triangle.fill" });
+/** What the box in the form would add, as it reads now. */
+export const details = (): string => (ways ? listed(machine(ways.canvas)) : "");
+/** On the public page a note goes to a list that only the maker reads, because GitHub takes none from people without an account. */
+const mail = async (at: Spot, text: string): Promise<Fate> => {
+  const { month, hour, style } = world.get(), street = ways?.street(at.x, at.y) ?? "", eye = { ...me, indoors: me.indoors ?? null };
+  const note: Told = { id: state.id || crypto.randomUUID(), text, name: state.name, place: [...new Set([english(at.what), english(street)])].filter(Boolean).join(", ").slice(0, 240), city: slots.get(me.dream ? "solarpunk" : style)?.says ?? style, month, hour: round(hour), x: at.x, y: at.y, link: `${location.origin}/?${addressOf(eye, { dream: me.dream > 0.5, month, hour })}`.slice(0, 600), details: state.adds ? details() : "" };
+  set({ id: note.id });
+  const r = await fetch("/tell", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(note), signal: AbortSignal.timeout(PATIENT) }).catch(() => null);
+  if (r?.status === FULL) return "refused";
+  return r?.status === 201 ? "sent" : "away";
 };
 const picture = (): Promise<Blob | null> => new Promise((done) => { waiting = done; });
 const copy = (canvas: HTMLCanvasElement, at: { x: number; y: number } | null, done: (jpeg: Blob | null) => void): void => {
@@ -94,6 +98,11 @@ const look = (): void => {
   if (at && h && h.far < at.far - SLACK - at.far * 0.03) hidden.add(name); else hidden.delete(name);
 };
 
+const thanks = (pin: Spot): void => {
+  set({ sent: pin });
+  setTimeout(() => { if (state.sent === pin) set({ sent: null }); }, THANKS);
+  tell.close();
+};
 export const PIN = "pin", SENT = "sent";
 export const tell = {
   get: (): State => state,
@@ -104,7 +113,6 @@ export const tell = {
   open: (): void => {
     touched = performance.now();
     const [x, y] = (input.device() === "mouse" ? ways?.pointer() : null) ?? [innerWidth / 2, innerHeight / 2];
-    if (PUBLIC) { if (REPO) report(pick(x, y)); return; }
     set({ open: true, pin: (state.draft && state.pin) || pick(x, y), wrong: "" });
     input.layer("tell", true);
     tell.aim(input.device() === "pad" && !state.draft.trim());
@@ -127,8 +135,14 @@ export const tell = {
     if (!pin || busy) return;
     if (!enough(text)) { set({ wrong: "Write at least three letters." }); return; }
     set({ busy: true, wrong: "" });
+    if (PUBLIC) {
+      const fate = await mail(pin, text.trim());
+      set({ busy: false, ...(fate === "sent" ? { draft: "", id: "", adds: false } : { wrong: fate === "refused" ? "There were too many notes today. Your text stays here, so please try again tomorrow." : "It did not arrive. Your text stays here, so please try again." }) });
+      if (fate === "sent") { happen("asked"); thanks(pin); }
+      return;
+    }
     const id = `w-${Date.now().toString(36)}`, { month, hour, style } = world.get(), { x, y, look: facing, tilt, lift, indoors } = me;
-    const value: Told = { ...pin, text, street: ways?.street(pin.x, pin.y) ?? "", eye: { x: round(x), y: round(y), look: round(facing, 1000), tilt: round(tilt, 1000), lift: round(lift), indoors }, world: me.dream ? "solarpunk" : "today", style: me.dream ? "solarpunk" : style, month, hour: round(hour) };
+    const value: Wished = { ...pin, text, street: ways?.street(pin.x, pin.y) ?? "", eye: { x: round(x), y: round(y), look: round(facing, 1000), tilt: round(tilt, 1000), lift: round(lift), indoors }, world: me.dream ? "solarpunk" : "today", style: me.dream ? "solarpunk" : style, month, hour: round(hour) };
     const fits = change.safeParse({ kind: "wish", id, value });
     if (!fits.success) { set({ busy: false, wrong: `This cannot be stored: ${fits.error.issues[0].message}` }); return; }
     const jpeg = await picture(), fate = await unsent.post({ id, value, jpeg: jpeg && await written(jpeg).catch(() => null) });
@@ -136,20 +150,21 @@ export const tell = {
     keep();
     if (fate !== "refused") happen("asked");
     if (fate !== "sent") return;
-    set({ sent: pin });
-    setTimeout(() => { if (state.sent === pin) set({ sent: null }); }, THANKS);
-    tell.close();
+    thanks(pin);
   },
   seen: (id: string): void => { const w = live.get().wish[id]; if (w?.state === "done") void live.send({ kind: "wish", id, value: { ...w, state: "seen" } }); },
   start: (all: Ways): void => {
     ways = all;
-    if (PUBLIC) return;
     live.on((now, _, whole) => { due ||= whole; if (whole || unsent.get().fate === "sent") void unsent.flush((id) => Object.hasOwn(now.wish, id)); });
     input.on("untell", tell.close);
     addEventListener("pagehide", keep);
   },
   look,
+  /** The words that go along with a note on the public page. */
+  named: (name: string): void => { set({ name }); keep(); },
+  adds: (adds: boolean): void => set({ adds }),
   drawn: (): void => {
+    if (PUBLIC && !state.open) frame();
     if (state.open && state.pin) lay(PIN, state.pin);
     if (state.sent) lay(SENT, state.sent);
     for (const [id, w] of Object.entries(live.get().wish)) if (alive(w)) lay(id, w); else marks.get(id)?.style.setProperty("visibility", "hidden");

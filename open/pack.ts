@@ -52,7 +52,7 @@ for (let more = true; more;) {
 const silent: string[] = [];
 for (const f of files(join(here, "public"))) if (f.startsWith("sounds/") && !spoken(f)) { silent.push(f); rmSync(join(out, f), { force: true }); } else link(join(here, "public", f), f);
 write("credits.txt", creditsOf(read(join(here, "public/credits.txt")), faces, open((rows as { pictures: Photo[] }[]).flatMap((r) => r.pictures))));
-for (const f of ["_headers", "404.html"]) link(join(here, "open", f), f);
+for (const f of ["_headers", "_routes.json", "404.html"]) link(join(here, "open", f), f);
 for (const dir of PICTURES) for (const f of files(join(here, dir))) link(join(here, dir, f), `source/${dir}/${f}`);
 
 const all = files(out).map((f) => ({ f, size: statSync(join(out, f)).size })).sort((a, b) => b.size - a.size), sum = all.reduce((n, a) => n + a.size, 0), mib = (n: number): string => `${(n / MIB).toFixed(1)} MiB`, by = new Map<string, [number, number]>();

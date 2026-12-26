@@ -19,7 +19,7 @@ import { Leaves } from "./leaves";
 import { registry } from "./parts";
 import type { Lesson } from "./lesson";
 import { Search } from "./search";
-import { Ask, Tell } from "../shell/tell.tsx";
+import { Tell } from "../shell/tell.tsx";
 import { PUBLIC } from "../ways.ts";
 import { Player } from "./radio";
 import { Cash, Corner, Held, Life } from "./status";
@@ -127,7 +127,7 @@ export const Overlay = ({ world, chart, deeds }: { world: World; chart: MiniMap;
           <MapCard chart={chart} north={deeds.north} />
           <div className="pointer-events-none! absolute top-3.5 right-3.5 z-20 flex items-start gap-2 *:pointer-events-auto">
             <div aria-hidden={pad && !finds} className={kept(!pad || finds)}><Search world={world} visit={chart.visit} clear={() => deeds.sheet("none")} page={(to) => stands(deeds, to)} /><Sign action="search" off={off} className="info left-4.5 *:size-6" /></div>
-            <div inert={pad} className={kept(!pad)}>{PUBLIC ? <Ask /> : <Tell />}</div>
+            <div inert={pad} className={kept(!pad)}><Tell /></div>
             <div inert={pad && sheet !== "world"} className={kept(!pad || sheet === "world")}><Tip says="World" action="world" side="bottom"><Button ref={sun} variant="pill" size="round" aria-label="World" aria-expanded={useView("sheet") === "world"} onClick={() => deeds.sheet(see("sheet") === "world" ? "none" : "world")}><Sf name="sun.max" /></Button></Tip></div>
             <div className="relative flex"><Tip says="Menu" action="menu" side="bottom"><Button variant="pill" size="round" aria-label="Menu" onClick={() => deeds.open(leads() ?? { tab: "game" })}><Sf name="line.3.horizontal" /></Button></Tip><Sign action="menu" off={off} className="info *:size-6" /></div>
           </div>

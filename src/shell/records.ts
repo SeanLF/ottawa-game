@@ -3,7 +3,7 @@ import { STYLES } from "../state.ts";
 import { apart, find, idle, isTable, shapes, type Tables, tuned } from "./tables.ts";
 
 const metre = z.number().min(-32768).max(32768), id = z.string().regex(/^[\w-]{1,60}$/), model = z.string().regex(/^[\w./-]{1,80}$/), worlds = ["today", "solarpunk"] as const;
-const oneLine = (s: string): string => s.replace(/[\u0000-\u001f\u007f-\u009f]+/g, " "), wordsOnly = (s: string): string => s.replace(/[\u0000-\u0008\u000b-\u001f\u007f-\u009f]+/g, " ");
+export const oneLine = (s: string): string => s.replace(/[\u0000-\u001f\u007f-\u009f]+/g, " "), wordsOnly = (s: string): string => s.replace(/[\u0000-\u0008\u000b-\u001f\u007f-\u009f]+/g, " ");
 export const styles = ["brick", "house", "glass", "concrete", "row", "stone"] as const;
 export const thing = z.strictObject({ model, x: metre, y: metre, turn: z.number().min(-7).max(7).default(0), size: z.number().min(0.05).max(20).default(1), world: z.enum([...worlds, "both"]).default("both") });
 export const wish = z.strictObject({

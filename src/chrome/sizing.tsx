@@ -56,7 +56,7 @@ const Welcome = ({ done }: { done: () => void }) => {
       {device === "mouse" && <p className="mt-4 text-sm leading-5 text-pretty text-muted-foreground">{words.pad}</p>}
       {device === "pad" && <p role="status" className="mt-4 flex items-center gap-2 text-sm leading-5 text-muted-foreground"><Sf name={logos[family]} className="size-5" />{words.found.replace("{0}", input.pad())}</p>}
       <Act action="onward" size="lg" onClick={on} className="mt-5 h-11 w-full text-base">{words.button}</Act>
-      {PUBLIC && <p className="mt-3 text-center text-xs text-muted-foreground">{words.ages}</p>}
+      {PUBLIC && <p className="mt-3 text-center text-xs text-muted-foreground">{words.ages}<br />A game by <a href="https://seanfloyd.dev" target="_blank" rel="noopener" className="font-medium text-foreground underline decoration-foreground/30 underline-offset-2 outline-none hover:decoration-current focus-visible:shadow-aim">seanfloyd.dev</a></p>}
     </Card>
   );
 };

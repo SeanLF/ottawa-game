@@ -32,7 +32,8 @@ const Title = () => {
   return (
     <main className="menu fixed inset-0 z-50 flex flex-col justify-end bg-linear-to-r from-black/70 via-black/25 to-transparent p-12 text-white max-sm:p-5">
       <h1 className="text-7xl leading-none font-bold tracking-tighter">Bytown</h1>
-      <p className="mt-2 mb-7 min-h-6 text-lg opacity-80">{all[0]?.place}</p>
+      <p className="mt-2 text-lg">A game set in Ottawa</p>
+      <p className="mb-7 min-h-6 text-lg opacity-80">{all[0]?.place}</p>
       <div ref={inside} tabIndex={-1} className="-ml-4 w-84 max-w-full outline-none"><Rows rows={rows} className="hover:bg-white/15 in-data-[by=keys]:focus:bg-white/20" /></div>
     </main>
   );
