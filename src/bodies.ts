@@ -6,7 +6,7 @@ import { sheet } from "./people/closet";
 import { once } from "./people/once";
 import { BONE, LAID } from "./people/bones.glsl";
 import { DULL } from "./people/cabin.glsl";
-import { ABOARD, BARE, chillOf, clad, coated, CUTS, FITTED, GREY, ILL, indoors, olden, oldWear, received, rimOf, rowOf, SERGE, swimsuit, type Wear, wearOf, WORN } from "./people/clothes";
+import { ABOARD, BARE, chillOf, clad, coated, CUTS, FITTED, GREY, ILL, indoors, olden, oldWear, plagued, received, rimOf, rowOf, SERGE, sewn, swimsuit, tailored, type Wear, wearOf, WORN } from "./people/clothes";
 import { MOST, packedLook, wrap } from "./people/gaze";
 import { talking, uttered } from "./people/tongue.ts";
 import type { Rows } from "./people/motion";
@@ -67,7 +67,7 @@ const ROOFED = `if (dot(vAboard, vAboard) > 0.5) {
 }`;
 const dress = <M extends THREE.Material>(material: M, bones: { value: THREE.DataTexture }, flat: boolean, skull: THREE.Vector3, neck: THREE.Vector3, cut: { value: number }, beast = false, head: Head | null = null, fine = false): M => {
   if (fine) material.defines = { ...material.defines, FINE: "" };
-  material.customProgramCacheKey = () => `folk${flat}${beast}${head !== null}${fine}`;
+  material.customProgramCacheKey = () => `folk${flat}${beast}${head !== null}${fine}${flat ? "" : sewn(cut.value)}`;
   material.onBeforeCompile = (s) => {
     s.fragmentShader = s.fragmentShader.replace("#include <color_fragment>", "#include <color_fragment>\nploughed = 1.0;");
     Object.assign(s.uniforms, { uSeason: uni.uSeason, uNight: uni.uNight, uT: uni.uT, uBones: bones, uSun: { value: sunWay }, uSkull: { value: skull }, uNeck: { value: neck }, uCut: cut, uLamps: lamps });
@@ -77,6 +77,7 @@ const dress = <M extends THREE.Material>(material: M, bones: { value: THREE.Data
     if (head) faced(s, head);
     if (!flat) s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>\n${LAMPS}\n${DULL}\nflat varying vec3 vAboard;`).replace("#include <opaque_fragment>", `${ROOFED}\n#include <opaque_fragment>`).replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>\n${LIT}`);
     if (flat) s.fragmentShader = s.fragmentShader.replace("1.0 - getShadowMask()", "getShadowMask()");
+    else tailored(s, cut.value, material);
   };
   return material;
 };
@@ -156,6 +157,7 @@ const bodies = (scene: THREE.Scene, grown: Kind[], young: Kind[], seats: Seats, 
     const [close, away] = await Promise.all(["near", "far"].map((level) => shape(all[k], worn, level)));
     if (worn !== clothes(k)) return;
     look.worn = worn;
+    if (look.cut.value !== cutOf(k)) for (const m of [look.near, look.glow, look.fine]) if (m) (m.material as THREE.Material).needsUpdate = true;
     look.cut.value = cutOf(k);
     look.head?.fine.uBrow.value.setW(rimOf(own(all[k]), all[k].suit ?? worn));
     for (const [m, g] of [[look.near, close], [look.far, away], [look.shade, away]] as const) share(m.geometry, g);
@@ -169,6 +171,7 @@ const bodies = (scene: THREE.Scene, grown: Kind[], young: Kind[], seats: Seats, 
     worn.clear();
     all.forEach((kind, k) => { change(k).catch((e) => { console.warn("no clothes", kind.id, String(e)); }); });
   };
+  const ahead = new THREE.PerspectiveCamera(), whole = (o: THREE.Object3D): THREE.Scene | null => (o instanceof THREE.Scene ? o : o.parent ? whole(o.parent) : null);
   const dressed = async (kind: Kind, k: number) => {
     const worn = clothes(k), [map, table, close, away] = await Promise.all([sheet(own(kind)), motions(kind), shape(kind, worn, "near"), shape(kind, worn, "far")]);
     const skull = new THREE.Vector3(...(coats[own(kind)]?.skull ?? [0, 1.65, 0])), neck = new THREE.Vector3(...(moves.necks[own(kind)] ?? [0, 0, 0])), cut = { value: cutOf(k) }, head = kind.beast || !ADULT.test(own(kind)) ? null : headOf();
@@ -185,11 +188,14 @@ const bodies = (scene: THREE.Scene, grown: Kind[], young: Kind[], seats: Seats, 
     };
     /** The same body once more, bright and through every wall, for whoever may see that. It is made when somebody first asks. */
     const shines = () => { const glows = many(away, dress(new THREE.MeshStandardMaterial({ map, alphaTest: 0.45, side: THREE.DoubleSide, emissive: 0xff7a1a, emissiveIntensity: 1.1, transparent: true, opacity: 0.8, depthTest: false, depthWrite: false, fog: false }), table, false, skull, neck, cut, kind.beast)); glows.renderOrder = 8; glows.receiveShadow = false; return glows; };
-    looks[k] = { fine: null, near: many(close, body), far: many(away, body), shade: many(away, dark), shines, glow: null, worn, cut, head, skull, neck };
+    const near = many(close, body), far = many(away, body), shade = many(away, dark), all = whole(scene);
+    // made ready beside the game: every cut has a program of its own, and the first of its wearers would stop it for a moment
+    if (all) await onChip()?.compileAsync(near, ahead, all);
+    looks[k] = { fine: null, near, far, shade, shines, glow: null, worn, cut, head, skull, neck };
     await change(k);
   };
   /** The fine face of somebody, the first time that he is close: one more mesh with the same bodies in it. */
-  const ahead = new THREE.PerspectiveCamera(), whole = (o: THREE.Object3D): THREE.Scene | null => (o instanceof THREE.Scene ? o : o.parent ? whole(o.parent) : null), faces = new Set<number>(), faced1 = (k: number, look: Look, head: Head): void => {
+  const faces = new Set<number>(), faced1 = (k: number, look: Look, head: Head): void => {
     if (faces.has(k)) return;
     faces.add(k);
     Promise.all([fineOf(own(all[k])), sheet(own(all[k])), motions(all[k])]).then(([f, map, table]) => {
@@ -239,6 +245,7 @@ const bodies = (scene: THREE.Scene, grown: Kind[], young: Kind[], seats: Seats, 
   const set = (kind: number, x: number, y: number, at4: THREE.Matrix4, act: ArrayLike<number>, seed = 0, helmet = false, gazing = 0, ill = 0, swims: Wear | null = null, shaded = true, grey = false, /** How far the pose itself turns the head to the left. */ turned = 0, /** From close by too he is drawn as across the street, for there are finer ones before him. */ plain = false) => {
     const look = looks[kind], ex = x - me.x, ey = y - me.y, far = Math.hypot(ex, ey);
     if (!look || (far > 6 && (ex * Math.cos(me.look) + ey * Math.sin(me.look)) / far < 0.25)) return;
+    if (ill) plagued();
     const [coat, accent, leather, pieces] = swims ?? wear(kind, seed), on = helmet ? pieces & ~WORN.hat : pieces;
     const extra = packedLook(on, gazing) + ILL * Math.round(ill * 7) + (grey ? GREY : 0);
     const away = far + me.lift;

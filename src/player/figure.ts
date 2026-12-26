@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { sunWay, uni } from "../core";
 import { MINE } from "../people/mine";
-import { BARE, chillOf, clad, coated, CUTS, FITTED, olden, oldWear, rimOf, wearOf, WORN } from "../people/clothes";
+import { BARE, chillOf, clad, coated, CUTS, FITTED, olden, oldWear, rimOf, sewn, tailored, wearOf, WORN } from "../people/clothes";
 import { puts } from "../people/fine.ts";
 import { moved } from "../people/fine.glsl.ts";
 import { type Met, type Mood, moodOf } from "../people/mood.ts";
@@ -53,7 +53,8 @@ const clean = "#include <color_fragment>\nploughed = 1.0;";
 export const laid = "vec4 there = modelMatrix * vec4(transformed, 1.0); float up = max(0.0, there.y - uFloor); there.xz -= uSun.xz / uSun.y * up; there.y = uFloor + 0.035; transformed = (inverse(modelMatrix) * there).xyz;";
 export const dress = <M extends THREE.Material>(material: M, flat: boolean, more: Record<string, THREE.IUniform>, posed: boolean, head: Head | null = null, fine = false): M => {
   if (fine) material.defines = { ...material.defines, FINE: "" };
-  material.customProgramCacheKey = () => `self${flat}${posed}${head !== null}${fine}`;
+  const cut = more.uCut as THREE.IUniform<number> | undefined;
+  material.customProgramCacheKey = () => `self${flat}${posed}${head !== null}${fine}${cut && !flat ? sewn(cut.value) : ""}`;
   material.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, { uSeason: uni.uSeason, uNight: uni.uNight, uSun: { value: sunWay } }, more);
     s.fragmentShader = s.fragmentShader.replace("#include <color_fragment>", clean);
@@ -61,6 +62,7 @@ export const dress = <M extends THREE.Material>(material: M, flat: boolean, more
     if (posed) s.vertexShader = s.vertexShader.replace("#include <beginnormal_vertex>", "vec3 atRest = position, plain = normal; goes(atRest, plain); vec3 shut = closed(atRest, plain); mat4 pose = posed(); vec3 objectNormal = mat3(pose) * normal;");
     if (posed) { clad(s, flat); s.vertexShader = s.vertexShader.replace("combed(normal)", "combed(plain)"); if (head) faced(s, head); }
     if (flat) s.fragmentShader = s.fragmentShader.replace("1.0 - getShadowMask()", "getShadowMask()");
+    else if (cut) tailored(s, cut.value, material);
   };
   return material;
 };
@@ -123,7 +125,7 @@ export const figure = async (id: string, bones: number, frames: number, floor: T
     era = then;
     const his = body, { person, row, summer } = his, old = era ? olden(person, row, now) : null, was = era;
     const own = bought ? null : costume;
-    const put = (g: THREE.BufferGeometry): void => { if (now !== cold || was !== era || bought !== suit || his !== body) return; const [coat, accent, leather, on] = own ? own.wear : old ? oldWear(person, row, now, MINE.own) : bought ? suited(wearOf(row, now, MINE.own), bought) : wearOf(row, now, MINE.own); more.uCut.value = cutOf(own?.cut ?? old?.cut ?? bought?.cut ?? row.cut); more.wear.value.set(coat, accent, leather, 0); dons(helmeted ? on & ~WORN.hat : on); head.fine.uBrow.value.set(his.size[0], his.size[1], his.size[2], own?.hat === "helmet" ? 3 : own?.hat === "bonnet" ? 2 : rimOf(person, own?.model ?? old?.model ?? "")); skinned.geometry = shade.geometry = g; };
+    const put = (g: THREE.BufferGeometry): void => { if (now !== cold || was !== era || bought !== suit || his !== body) return; const [coat, accent, leather, on] = own ? own.wear : old ? oldWear(person, row, now, MINE.own) : bought ? suited(wearOf(row, now, MINE.own), bought) : wearOf(row, now, MINE.own); const cut = cutOf(own?.cut ?? old?.cut ?? bought?.cut ?? row.cut); if (cut !== more.uCut.value) for (const m of [skinned, fine]) m.material.needsUpdate = true; more.uCut.value = cut; more.wear.value.set(coat, accent, leather, 0); dons(helmeted ? on & ~WORN.hat : on); head.fine.uBrow.value.set(his.size[0], his.size[1], his.size[2], own?.hat === "helmet" ? 3 : own?.hat === "bonnet" ? 2 : rimOf(person, own?.model ?? old?.model ?? "")); skinned.geometry = shade.geometry = g; };
     if (own || old || bought || coated(row, now)) his.in(own?.model ?? old?.model ?? "coat-3").then(put, (e: unknown) => { console.warn("no coat", String(e)); });
     else put(summer);
   };
