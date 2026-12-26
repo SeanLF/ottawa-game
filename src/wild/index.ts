@@ -21,7 +21,7 @@ import { shapes } from "./loft.ts";
 
 interface Post extends Tree { skirt?: number }
 /** What the animals ask the city. `people` are those of the crowd, who may walk into a flock or be chased by a goose. */
-export interface City { height: (x: number, y: number) => number | null; wet: (x: number, y: number) => number | null; solid: (x: number, y: number) => boolean; posts: (x: number, y: number, room: number) => Post[]; above: (ax: number, ay: number, bx: number, by: number) => number; deck: (x: number, y: number) => number | null; under: (x: number, y: number) => Under["on"]; /** What he rides, by its name in rides.json; true when only that much is known. */ riding: () => string | boolean | null; people?: () => readonly Person[]; child?: (p: Person) => boolean; /** The trees of the block there, as they are drawn. */ grove?: (x: number, y: number) => { rows: Float32Array; type: Uint8Array } | undefined; /** What a goose can do to him: a step to the side, a wobble, off his ride. */ his?: { push: (dx: number, dy: number) => void; wobbles: (side: number) => void; spills: (vx: number, vy: number, up: number) => void; lies: () => boolean } }
+export interface City { height: (x: number, y: number) => number | null; wet: (x: number, y: number) => number | null; solid: (x: number, y: number) => boolean; posts: (x: number, y: number, room: number) => Post[]; above: (ax: number, ay: number, bx: number, by: number) => number; deck: (x: number, y: number) => number | null; under: (x: number, y: number) => Under["on"]; /** What he rides, by its name in rides.json; true when only that much is known. */ riding: () => string | boolean | null; people?: () => readonly Person[]; child?: (p: Person) => boolean; /** The trees of the block there, as they are drawn. */ grove?: (x: number, y: number) => { rows: Float32Array; type: Uint8Array } | undefined; /** What a goose can do to him: a step to the side, a wobble, off his ride. */ his?: { push: (dx: number, dy: number) => void; wobbles: (side: number) => void; spills: (vx: number, vy: number, up: number) => void; lies?: () => boolean } }
 interface Point { x: number; y: number; z: number }
 interface Skein { birds: Shown[]; from: readonly [number, number]; way: number; at: number; high: number; long: number; calls: number }
 interface Drey { home: Home; all: Squirrel[]; folk: readonly Passer[] }
@@ -110,7 +110,7 @@ export const wild = async (scene: THREE.Group | THREE.Scene, camera: THREE.Camer
       if (shoves.left > 0) { const k = Math.min(dt, shoves.left) / STAGGERS; shoves.left -= dt; city.his?.push(shoves.x * k, shoves.y * k); }
       if (now !== season) { season = now; flocks.length = 0; dreys.length = 0; tried.clear(); skein = null; }
       if (t > looked + LOOKS) { looked = t; wakes(month, hour, style); }
-      const him: Him = { x: me.x, y: me.y, far: 0, speed, vx: speeds.x, vy: speeds.y, rides: mountOf(city.riding(), table.rides), lift: me.lift, calm: me.indoors !== null || byGrave(me, HUSH), lies: city.his?.lies() ?? false }, night = uni.uNight.value > DARK;
+      const him: Him = { x: me.x, y: me.y, far: 0, speed, vx: speeds.x, vy: speeds.y, rides: mountOf(city.riding(), table.rides), lift: me.lift, calm: me.indoors !== null || byGrave(me, HUSH), lies: city.his?.lies?.() ?? false }, night = uni.uNight.value > DARK;
       draws.from(camera);
       for (const f of flocks) {
         const g = birds[f.home.of], ground = grounds.get(f.home.of), [{ x, y }] = f.birds, tell = tells.get(f.home.of);
