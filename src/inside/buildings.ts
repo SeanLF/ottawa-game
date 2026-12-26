@@ -5,6 +5,7 @@ import { raise } from "../raised";
 import { porched } from "../through";
 import { cheeksOf, floorsOf } from "./approach";
 import { apart, type Blueprint, planOf, type Style, staged } from "./blueprint";
+import { canopyOf } from "./canopies";
 import { hall } from "./hall";
 import { HALLS } from "./halls";
 import type { World } from "./house";
@@ -14,7 +15,7 @@ import { calls } from "./justice";
 import { LEVEL } from "./layout";
 import type { Point } from "./plan";
 import type { Stand } from "./rooms";
-import { cities } from "./premises";
+import { claimed } from "./premises";
 import { porchOf } from "./porches";
 import { portal } from "./portal";
 import { street } from "./street";
@@ -24,12 +25,12 @@ import type { Block } from "../city/block";
 const NEAR = 120, FAR = 190, WITHIN = 3;
 type Hall = Inside & { drop: () => void; style: Style };
 interface Site { h: Blueprint; outline: Point[][]; now: Hall | null; /** The same house in the city he turned to, until it can be shown. */ next: Hall | null }
-interface City { outdoors: THREE.Scene; renderer: THREE.WebGLRenderer; camera: THREE.PerspectiveCamera; mall: () => Inside | null; /** In the 1890s the Rideau Centre has no doors yet. */ past: () => boolean; /** Puts his eye on a floor. */ stand: (floor: number) => void; /** The blocks with the houses of the city he is in. */ blocks: () => ReadonlyMap<string, Block>; height: (x: number, y: number) => number | null; frees: (at: Point, out: Point) => () => void }
+interface City { outdoors: THREE.Scene; renderer: THREE.WebGLRenderer; camera: THREE.PerspectiveCamera; mall: () => Inside | null; /** The outline of the Rideau Centre, known long before it is built. */ centred: () => Point[][] | null; /** In the 1890s the Rideau Centre has no doors yet. */ past: () => boolean; /** Puts his eye on a floor. */ stand: (floor: number) => void; /** The blocks with the houses of the city he is in. */ blocks: () => ReadonlyMap<string, Block>; height: (x: number, y: number) => number | null; frees: (at: Point, out: Point) => () => void }
 /** All houses that he can walk into. Where he stands says which one is meant: there is nothing else to remember, so it can never be wrong. */
-export const buildings = ({ outdoors, renderer, camera, mall, past, stand, blocks, height, frees }: City) => {
+export const buildings = ({ outdoors, renderer, camera, mall, centred, past, stand, blocks, height, frees }: City) => {
   const sites: Site[] = HALLS.map((h) => ({ h, outline: planOf(h).outline, now: null, next: null })), style = (): Style => world.get().style, stood = ({ h }: Site): boolean => h.cities.includes(style()), centre = (): Inside | null => (past() ? null : mall());
   for (const { h } of sites) if (h.approach) raise(floorsOf(h), cheeksOf(h), { alone: true, stands: () => h.cities.includes(style()) });
-  for (const porch of HALLS.map(porchOf)) if (porch) porched(porch);
+  for (const porch of [...HALLS.map(porchOf), ...HALLS.map(canopyOf)]) if (porch) porched(porch);
   const knocks = HALLS.filter((h) => h.visits).map(knock);
   let view: ReturnType<typeof portal> | null = null;
   const lens = (): ReturnType<typeof portal> => (view ??= portal(renderer));
@@ -43,7 +44,7 @@ export const buildings = ({ outdoors, renderer, camera, mall, past, stand, block
   const great = (x = me.x, y = me.y): Inside | null => { const { site } = nearest(x, y); return site ? site.now : centre(); };
   /** The house at a place, or the nearest one to it; nothing while that one is not there. A shop on the street counts only right before its door. */
   const at = (x = me.x, y = me.y): Inside | null => { const shop = row.at(x, y); return shop && shop.far < nearest(x, y).far ? shop.house : great(x, y); };
-  const row = street({ outdoors, renderer, camera, view: lens, blocks, height, frees, now: () => at(), taken: () => { const shops = centre(); return shops && cities.includes(style()) ? [shops.outline, ...sites.filter(stood).map((s) => s.outline)] : null; } });
+  const row = street({ outdoors, renderer, camera, view: lens, blocks, height, frees, now: () => at(), taken: () => claimed(style(), past() ? null : centred(), sites.filter(stood).map((s) => s.outline)) });
   const build = ({ h }: Site): Hall => { const view = lens(); const own: Hall = Object.assign(hall(staged(h, style()), { outdoors, renderer, camera, view, holds: () => at() === own, stand }), { style: style() }); return own; };
   const inn = (): boolean => me.indoors !== null && me.indoors !== undefined, all = (): (Inside | null)[] => [mall(), ...sites.map((s) => s.now)];
   if (me.indoors === LEVEL) me.indoors = null;

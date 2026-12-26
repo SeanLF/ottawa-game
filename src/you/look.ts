@@ -19,7 +19,7 @@ import { keyOf, pure, type Recipe, tailor } from "./recipe.ts";
 
 /** Everything that he is drawn from. */
 export interface Look {
-  /** Whose coats and sleeves he has, from the library. */ person: string; row: Row; hers: boolean; map: THREE.Texture;
+  /** Whose coats and sleeves he has, from the library. */ person: string; /** Whose face he has, and whether the hair around it is that person's too. */ face: string; whole: boolean; row: Row; hers: boolean; map: THREE.Texture;
   /** Whose bare arms he has. */ arms: string; /** How much of the width of his sheet the picture of a body has. */ narrow: number;
   /** In his own clothes. */ summer: THREE.BufferGeometry;
   /** In a coat, or in the clothes of the 1890s. */ in: (model: string) => Promise<THREE.BufferGeometry>;
@@ -36,7 +36,7 @@ export const measured = (): Promise<Table> => once("what was measured", () => js
 /** Somebody of the library as the crowd draws him. */
 export const library = async (id: string): Promise<Look> => {
   const [map, summer, middles, { people }] = await Promise.all([sheet(id), shape(id), skulls(), rounds()]), { known, skull, size } = headOf(id, { middles, rounds: people });
-  return { person: id, arms: id, narrow: 1, row: rowOf(known), hers: isHers(id), map, summer, in: (model) => shape(`${id}-${model}`), skull, size };
+  return { person: id, face: id, whole: true, arms: id, narrow: 1, row: rowOf(known), hers: isHers(id), map, summer, in: (model) => shape(`${id}-${model}`), skull, size };
 };
 
 const numbers = (g: THREE.BufferGeometry, name: string, size: number, by = 1): Float32Array => { const a = g.getAttribute(name), out = new Float32Array(a.count * size); for (let k = 0; k < a.count; k += 1) for (let d = 0; d < size; d += 1) out[k * size + d] = a.getComponent(k, d) * by; return out; };
@@ -78,7 +78,7 @@ const mixed = async (r: Recipe): Promise<Look> => {
   drops(MOST);
   rests = window.setTimeout(() => { drops(0); }, AWHILE);
   return {
-    person: donor, arms: r.top, narrow: rows.cells.top[1] * 1.5, row: rowOf(donor), hers, map: hand.texture, summer, skull: skull.at, size: skull.size,
+    person: donor, face: r.face, whole: false, arms: r.top, narrow: rows.cells.top[1] * 1.5, row: rowOf(donor), hers, map: hand.texture, summer, skull: skull.at, size: skull.size,
     in: (model) => {
       const made = coats.get(model) ?? Promise.all([shape(`${donor}-${model}`), rows.bare.includes(r.trousers) && r.trousers in people ? shape(`${r.trousers}-${model}`) : null]).then(([g, legs]) => {
         const old = model !== "coat-3", hat = (table.olden.people as Record<string, { hat: string | false } | undefined>)[donor]?.hat, was: Skull = { at: middles[donor].skull, size: people[donor].skull.size };

@@ -6,7 +6,7 @@ import { AGAIN, packed } from "../packed/packed";
 
 interface Grown { from: "tree" | "fern"; high: number; foot: number }
 const GROWN: Record<string, Grown> = { tree: { from: "tree", high: 3.1, foot: 0.45 }, tree_big: { from: "tree", high: 9.2, foot: 0.36 }, tree_bed: { from: "tree", high: 3.7, foot: 0.36 }, fern: { from: "fern", high: 1.75, foot: 0.4 }, planter: { from: "tree", high: 2.3, foot: 0.45 } };
-const CANVAS: Record<string, [number, number, number]> = { stall_orchard: [0.62, 0.27, 0.13], stall_bakery: [0.72, 0.47, 0.17], stall_flowers: [0.16, 0.38, 0.36], stall_corn: [0.36, 0.42, 0.16], stage: [0.5, 0.17, 0.12] };
+const CANVAS: Record<string, [number, number, number]> = { stall_orchard: [0.62, 0.27, 0.13], stall_bakery: [0.72, 0.47, 0.17], stall_flowers: [0.16, 0.38, 0.36], stall_corn: [0.36, 0.42, 0.16], stall_blooms: [0.5, 0.17, 0.3], stall_maple: [0.6, 0.12, 0.08], stage: [0.5, 0.17, 0.12] };
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), kept = new Map<string, Promise<THREE.Mesh[]>>();
 const leafy = (map: THREE.Texture, tone: number): THREE.MeshStandardMaterial => {
   const m = new THREE.MeshStandardMaterial({ map, color: tone, side: THREE.DoubleSide, alphaTest: 0.42, alphaToCoverage: true, roughness: 0.8, envMapIntensity: 0.6 }), { width, height } = map.source.data as { width: number; height: number }, size = `vec2(${(width || 1024).toFixed(1)}, ${(height || 512).toFixed(1)})`;

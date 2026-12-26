@@ -217,7 +217,7 @@ export const { registry } = defineRegistry(catalog, {
       return (
         <ToggleGroup spacing={0} value={value ? [value] : []} onValueChange={([v]) => { if (v) set(v); }} className="chooses flex w-full rounded-lg bg-muted p-0.5 group-data-wide/rows:w-84">
           <Glide on="[aria-pressed=true]" className="thumb" />
-          {props.items.map((o) => <ToggleGroupItem key={o.value} value={o.value} className="h-7 min-w-0 flex-1 rounded-[7px]! bg-transparent! px-1.5! text-xs font-semibold text-muted-foreground relative z-1 hover:text-foreground active:scale-96 aria-pressed:text-foreground touch:h-9">{o.label}</ToggleGroupItem>)}
+          {props.items.map((o) => <ToggleGroupItem key={o.value} value={o.value} className="h-7 min-w-0 flex-auto rounded-[7px]! bg-transparent! px-1.5! text-xs font-semibold text-muted-foreground relative z-1 hover:text-foreground active:scale-96 aria-pressed:text-foreground touch:h-9">{o.label}</ToggleGroupItem>)}
         </ToggleGroup>
       );
     },
