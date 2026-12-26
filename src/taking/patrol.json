@@ -1,11 +1,11 @@
 {
-  "why": "The police boat, in metres, seconds and radians. It comes with `leaves` or more, `begins` seconds after he is afloat, from a place that he does not see, `from` metres away along the water. `boat`: how it goes, by the rules of water/helm.ts; a canoe makes 3 m/s and the tour boat 4. `corners`: so slow it is while it has to turn hard. It sees him up to `eyes` metres and knows for `keeps` seconds more where he is. When it lies within `near` metres of him for `holds` seconds, he is caught. `hits` shots stop its motor; it drifts for `stays`, and another one comes after `again`. When he is ashore it waits at the bank for `waits`, if he is no farther than `ashore`. `gone`: so far away it leaves. `grave`: it never comes nearer to the War Memorial. `heavy` and `weighs`: who pushes whom.",
+  "why": "The police boat, in metres, seconds and radians. It comes with `leaves` or more, `begins` seconds after he is afloat, from a place that he does not see, `from` metres away along the water. `boat`: how it goes, by the rules of water/helm.ts; a canoe makes 3 m/s and the tour boat 4. In a faster boat it comes `after` him with this share of his speed. `corners`: so slow it is while it has to turn hard. It sees him up to `eyes` metres and knows for `keeps` seconds more where he is. When it lies within `near` metres of him for `holds` seconds, he is caught. `hits` shots stop its motor; it drifts for `stays`, and another one comes after `again`. When he is ashore it waits at the bank for `waits`, if he is no farther than `ashore`. `gone`: so far away it leaves. `grave`: it never comes nearer to the War Memorial. `heavy` and `weighs`: who pushes whom.",
   "leaves": 1, "begins": 4, "from": [80, 150], "again": 60,
   "boat": { "long": 5.6, "wide": 2.2, "pace": 6.2, "push": 4.4, "turn": 1, "drag": 0.42 },
-  "corners": 2.6, "brakes": 1.5, "eyes": 150, "keeps": 2.5,
+  "after": 0.95, "corners": 2.6, "brakes": 1.5, "eyes": 150, "keeps": 2.5,
   "near": 4, "holds": 2.5, "beside": 0.45,
   "hits": 4, "stays": 60, "waits": 25, "ashore": 60, "gone": 170, "grave": 75,
   "stuck": 0.4, "backs": 1.3, "shoves": 0.35,
-  "heavy": 900, "weighs": { "canoe": 190, "kayak": 110, "rowing": 260, "tour": 9000 },
+  "heavy": 900, "weighs": { "canoe": 190, "kayak": 110, "rowing": 260, "tour": 9000, "police-boat": 900 },
   "flood": { "cell": 2.5, "reach": 175, "each": 90, "again": 1.2 }
 }

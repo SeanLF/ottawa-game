@@ -560,7 +560,7 @@ const loads = loading({
   scene, pose: walker.pose, out: () => !inDoors(), world: tumbling, ready: () => tumbling.now().ready, level: (x, y) => levelAt(floor, x, y), crashed, body: takes.body, rams: walker.rams, spills: takes.spills, meets: takes.rolled, tips: takes.tipped, peace: atPeace, warm: (things) => { void site.view!.warm(things); },
   others: () => [...(wheels.now?.rides ?? []), ...(wheels.now?.stands() ?? []), ...(buses.now?.rides ?? [])] as Other[], people: () => crowd.now?.people ?? [],
 });
-const calls = calling({ scene, pose: walker.pose, gong: () => walker.aboard()?.rings ?? null, crowd: () => crowd.now, street: () => wheels.now, load: loads.load });
+const calls = calling({ scene, pose: walker.pose, gong: () => walker.aboard()?.rings ?? null, boat: () => { const his = canal.now?.his(); return his?.model === "police-boat" ? { model: his.model, ...his.now() } : null; }, crowd: () => crowd.now, street: () => wheels.now, load: loads.load });
 /** What falls is reckoned by the physics, which is fetched when the city stands. */
 tumbling.begins({
   height: (x, y) => levelAt(floor, x, y) ?? 0,
