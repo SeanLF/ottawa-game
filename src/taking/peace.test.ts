@@ -17,5 +17,5 @@ test("nobody draws a weapon on Parliament Hill: the lawn, the flame, round every
 test("a weapon stays in the belt in every house of Parliament, the courts and Rideau Hall, and in a hall that nobody has judged yet", () => {
   for (const hall of ["centre", "west", "senate", "supreme", "court", "county", "rideau", "a new one"]) assert.ok(quiet({ hall }), hall);
   const table = JSON.parse(readFileSync(new URL("./quiet.json", import.meta.url), "utf8")) as { halls: Record<string, boolean> };
-  assert.deepEqual(Object.keys(table.halls).filter((hall) => !table.halls[hall]).sort(), ["aberdeen", "airport", "byward", "chateau", "elgin", "mall", "station"]);
+  assert.deepEqual(Object.keys(table.halls).filter((hall) => !table.halls[hall]).sort(), ["aberdeen", "airport", "byward", "chateau", "elgin", "mall", "nature", "station"]);
 });

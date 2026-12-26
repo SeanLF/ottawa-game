@@ -20,9 +20,9 @@
     {"level":0,"at":[0,101.05],"turn":90,"half":44,"low":0,"high":16,"from":[-34,40,34,101]}
   ],
   "rooms": [
-    {"id":"checkin","name":"Check-in hall","level":0,"box":[-34,1.7,34,36],"high":12.6,"walls":"plaster","panel":2.5,"floor":"marble","ceiling":{"kind":"arc","spring":9.4,"ribs":12},"foot":0.15,"stand":{"at":[0,4.6],"turn":90,"tilt":4}},
+    {"id":"checkin","name":"Check-in hall","level":0,"box":[-34,1.7,34,36],"high":12.6,"walls":"plaster","panel":2.5,"floor":"marble","ceiling":{"kind":"arc","spring":9.4,"ribs":12},"foot":0.15,"stand":{"at":[0,4.6],"turn":90,"tilt":0.07}},
     {"id":"security","name":"Security","level":0,"box":[-16,37,16,54],"high":4,"walls":"plaster","panel":1.1,"floor":"marble","ceiling":{"kind":"beams","across":6,"along":3,"deep":0.18},"foot":0.15},
-    {"id":"gates","name":"Gates","level":0,"box":[-34,55,34,100.14999999999999],"high":10.8,"walls":"plaster","panel":2.5,"floor":"carpet","ceiling":{"kind":"arc","spring":7.4,"ribs":12},"foot":0.15,"stand":{"at":[0,64],"turn":90,"tilt":3}},
+    {"id":"gates","name":"Gates","level":0,"box":[-34,55,34,100.14999999999999],"high":10.8,"walls":"plaster","panel":2.5,"floor":"carpet","ceiling":{"kind":"arc","spring":7.4,"ribs":12},"foot":0.15,"stand":{"at":[0,64],"turn":90,"tilt":0.05}},
     {"id":"claim","name":"Baggage claim","level":0,"box":[-60,6,-35,30],"high":4.6,"walls":"plaster","panel":1.1,"floor":"marble","ceiling":{"kind":"beams","across":5,"along":5,"deep":0.18},"foot":0.15,"stand":{"at":[-37,18],"turn":180}},
     {"id":"lounge","name":"Airport lounge","level":0,"box":[35,62,50,80],"high":3.6,"walls":"plaster","panel":1.1,"floor":"carpet","ceiling":{"kind":"beams","across":3,"along":4,"deep":0.16},"foot":0.15,"stand":{"at":[36.4,69.7],"turn":0}}
   ],

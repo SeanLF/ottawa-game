@@ -1,6 +1,6 @@
 {
   "halls": {
-    "mall": false, "byward": false, "aberdeen": false, "station": false, "airport": false, "chateau": false, "elgin": false,
+    "mall": false, "byward": false, "aberdeen": false, "nature": false, "station": false, "airport": false, "chateau": false, "elgin": false,
     "senate": true, "west": true, "centre": true, "court": true, "supreme": true, "county": true, "rideau": true
   },
   "rooms": ["Washrooms"],
