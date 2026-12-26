@@ -5,6 +5,7 @@ import { input } from "./controls";
 import { me, still } from "./core";
 import type { Deck } from "./decks";
 import type { Inside } from "./inside";
+import type { Stand } from "./inside/rooms";
 import type { Sign } from "./signs";
 import { northOffset } from "./frame";
 import { light } from "./light";
@@ -32,9 +33,9 @@ export interface World {
   tiles: Map<string, { i: number; j: number; signs: readonly Sign[] }>; busy: Map<string, unknown>; decks: Deck[];
   go(x: number, y: number, land?: boolean, more?: { face?: number; tilt?: number }): void; clearSpot(x: number, y: number): [number, number]; solid(x: number, y: number): unknown; turn(): void;
   tour(): { x: number; y: number; rush?: unknown } | null; speed(): number; street(): string; roads(): Road[]; shown(): boolean; share(): number;
-  there(x: number, y: number): boolean; mall(): Pick<Inside, "plan" | "nearest" | "outside" | "ready"> | null; /** The house he is in, the shopping centre or another one. */ house(): Pick<Inside, "plan"> | null; enter(x: number, y: number, level: number): void;
+  there(x: number, y: number): boolean; mall(): Pick<Inside, "plan" | "nearest" | "outside" | "ready"> | null; /** The house he is in, the shopping centre or another one. */ house(): Pick<Inside, "plan"> | null; enter(x: number, y: number, level: number): void; /** Into a hall, however far away. */ arrive(to: Stand): void;
 }
-const world: World = { me, still, tiles: new Map(), busy: new Map(), decks: [], go: (x, y) => { Object.assign(me, { x, y }); }, clearSpot: (x, y) => [x, y], solid: () => false, turn: () => { me.dream = me.dream ? 0 : 1; }, tour: () => null, speed: () => 0, street: () => "", there: () => false, roads: () => [], shown: () => false, share: () => 0, mall: () => null, house: () => null, enter: () => {} };
+const world: World = { me, still, tiles: new Map(), busy: new Map(), decks: [], go: (x, y) => { Object.assign(me, { x, y }); }, clearSpot: (x, y) => [x, y], solid: () => false, turn: () => { me.dream = me.dream ? 0 : 1; }, tour: () => null, speed: () => 0, street: () => "", there: () => false, roads: () => [], shown: () => false, share: () => 0, mall: () => null, house: () => null, enter: () => {}, arrive: () => {} };
 let marks: Landmark[] = [], attached = false;
 landmarks.then((l) => { marks = l; });
 const gone = (m: Landmark): boolean => past() && missing(m);

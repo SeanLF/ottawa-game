@@ -4,6 +4,11 @@ import type { World } from "../chrome";
 import { CELL, name, sunWay } from "../core";
 import { away, beside, type Room, roomAt } from "./beside";
 import { front, roomy, shut } from "../landing";
+import { HALLS } from "../inside/halls.ts";
+import { stepsOf } from "../inside/justice.ts";
+import { refusal } from "../inside/knock.ts";
+import { type Named, pointed, ROOMS, type Stand } from "../inside/rooms.ts";
+import { world as city } from "../world";
 import type { Sign } from "../signs";
 import { type Found, plain } from "./finder.ts";
 import known from "./known.json";
@@ -17,7 +22,7 @@ export const nearestOn = (ax: number, ay: number, bx: number, by: number, x: num
 
 export type Road = [string, number[]];
 export interface Landmark { name: string; mx: number; my: number; r: number; own: number[]; file: string }
-export interface Plan { spot(): Spot; towards?(from: Spot): Spot; tilt?: number; needs: Spot[]; room?(): Room | null; inside?: boolean }
+export interface Plan { spot(): Spot; towards?(from: Spot): Spot; tilt?: number; needs: Spot[]; room?(): Room | null; inside?: boolean; /** A place in a hall. */ stand?: Stand; /** What he is told when he is there. */ says?: string }
 
 export const landmarks: Promise<Landmark[]> = fetch("/models/index.json").then((r) => r.json()).then((l: Landmark[]) => {
   const largest = new Map<string, Landmark>();
@@ -97,9 +102,22 @@ const onStreet = (world: World, lines: number[][]): Plan => {
   }
   return { spot: () => clear(world, p), towards: along(world, p), needs: [p] };
 };
+/** Into a room of a hall, or before the house while its door is shut for visitors, and why. */
+export const inRoom = (world: World, room: Named): Plan => {
+  const h = HALLS.find((one) => one.id === room.hall), steps = stepsOf(room.hall), shut = h && world.house()?.plan.name !== h.name ? refusal(h) : null;
+  if (steps && shut !== null) return { says: shut, spot: () => steps, towards: () => ({ x: steps.x - Math.cos(steps.face), y: steps.y - Math.sin(steps.face) }), needs: [steps] };
+  return { spot: () => room, needs: [], stand: room };
+};
+/** Where he comes to when he points at the plan of a hall on the map; nothing for the shopping centre. */
+export const onPlan = (world: World, plan: { name?: string }, p: Spot, level: number): Plan | null => {
+  const from = world.house()?.plan.name === plan.name ? world.me.indoors : null, to = plan.name ? pointed(plan.name, city.get().style, p, level, from) : null, room = ROOMS.find((r) => r === to);
+  return room ? inRoom(world, room) : to && { spot: () => to, needs: [], stand: to };
+};
 export const rough = ({ x, y }: Spot): boolean => Math.abs(x) > BUILT.x || Math.abs(y) > BUILT.y;
 export const planOf = (world: World, marks: Landmark[], found: Found): Plan => {
-  const { level, kind, lines } = found, plan = outside(world, marks, found);
+  const { level, kind, lines } = found, room = ROOMS.find((r) => r.id === found.room);
+  if (room) return inRoom(world, room);
+  const plan = outside(world, marks, found);
   return lines || kind === "area" || kind === "station" ? plan : { ...plan, room: () => roomAt(world.mall()?.plan, found, level), inside: level !== undefined };
 };
 const outside = (world: World, marks: Landmark[], found: Found): Plan => {

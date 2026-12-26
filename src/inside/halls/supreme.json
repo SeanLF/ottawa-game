@@ -10,7 +10,7 @@
   "rooms": [
     {"id":"hall","name":"Grand entrance hall","level":1,"box":[-16,0.9,16,17.9],"high":12,"walls":"stone","floor":"marble","ceiling":{"kind":"beams","across":8,"along":4,"deep":0.9},"courses":[],"foot":0.45},
     {"id":"lobby","name":"Lobby","level":2,"box":[-8.4,26.5,8.4,30.3],"high":4.2,"walls":"stone","floor":"marble","ceiling":{"kind":"flat"},"courses":[],"foot":0.3},
-    {"id":"court","name":"Main courtroom","level":2,"box":[-6,30.9,6,47.1],"high":8.8,"walls":"wood","panel":8.8,"floor":"carpet","ceiling":{"kind":"tray","border":1.9,"deep":0.45},"courses":[],"foot":0.3}
+    {"id":"court","name":"Main courtroom","level":2,"box":[-6,30.9,6,47.1],"high":8.8,"walls":"wood","panel":8.8,"floor":"carpet","ceiling":{"kind":"tray","border":1.9,"deep":0.45},"courses":[],"foot":0.3,"stand":{"at":[0,33.8],"turn":90}}
   ],
   "ways": [{"box":[-7.5,17.9,-4.3,18.5],"level":1,"high":4.4},{"box":[4.3,17.9,7.5,18.5],"level":1,"high":4.4},{"box":[-1.05,30.3,1.05,30.9],"level":2,"high":2.7}],
   "stairs": [{"box":[-7.5,18.5,-4.3,26.5],"levels":[1,2],"up":"back","steps":26,"high":4.2},{"box":[4.3,18.5,7.5,26.5],"levels":[1,2],"up":"back","steps":26,"high":4.2}],

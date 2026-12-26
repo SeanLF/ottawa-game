@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { World } from "../chrome";
+import { ROOMS } from "../inside/rooms.ts";
 import type { Plan } from "./places";
 
 Object.assign(globalThis, { matchMedia: () => ({ matches: false }) });
@@ -14,6 +15,7 @@ const scene = () => {
     mall: () => (built ? { plan: null, ready: () => ready, nearest: () => ({ door: { out: [0, -1] } }), outside: () => [DOOR.x, DOOR.y] } : null),
     house: () => (me.indoors === null ? null : { plan: other ? {} : null }),
     go: (x: number, y: number) => { said.push(`go ${x},${y}`); if (!busy) trip = { x, y }; },
+    arrive: ({ hall, level }: { hall: string; level: number }) => { said.push(`arrive ${hall} ${level}`); },
     enter: (x: number, y: number, level: number) => { said.push(`enter ${x},${y},${level}`); if (!busy) trip = { x, y }; },
   } as unknown as World;
   const plan: Plan = { spot: () => ({ x: 48, y: 5 }), needs: [ROOM], inside: true, room: () => (built ? ROOM : null) }, hands = travel(world);
@@ -62,4 +64,13 @@ test("before the building is there he lands outside, and goes in when it has com
   const s = scene();
   s.set({ built: false }); s.hands.to(s.plan); s.arrive(); s.wait(1); s.stop(50, -8); s.set({ built: true }); s.wait(0.2);
   assert.deepEqual(s.said, ["go 48,5", "enter 50,20,1"]);
+});
+test("into a hall he is brought from anywhere, and walks only where he could walk himself", () => {
+  const s = scene(), named = (name: string) => { const stand = ROOMS.find((r) => r.name === name); assert.ok(stand); return { spot: () => stand, needs: [], stand }; }, deck = named("Observation Deck"), honour = named("Hall of Honour");
+  const inside = (indoors: number | null, name: string) => { const said: string[] = [], hands = travel({ me: { x: 0, y: 0, look: 0, tilt: 0, lift: 0, dream: 0, indoors }, house: () => (indoors === null ? null : { plan: { name } }), enter: (_x: number, _y: number, level: number) => { said.push(`enter ${level}`); }, arrive: ({ level }: { level: number }) => { said.push(`arrive ${level}`); } } as unknown as World); return { said, hands }; };
+  s.hands.to(deck);
+  assert.deepEqual(s.said, ["arrive centre 2"]);
+  const lobby = inside(1, "Centre Block"), up = inside(2, "Centre Block"), away = inside(1, "West Block");
+  for (const { hands } of [lobby, up, away]) { hands.to(honour); hands.to(deck); }
+  assert.deepEqual([lobby.said, up.said, away.said], [["enter 1", "arrive 2"], ["arrive 1", "enter 2"], ["arrive 1", "arrive 2"]]);
 });

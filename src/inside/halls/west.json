@@ -16,7 +16,7 @@
   "rooms": [
     {"id":"hall","name":"East hall","level":1,"box":[-3.2,0.9,3.2,13.5],"high":4.3,"walls":"stone","floor":"marble","ceiling":{"kind":"beams","across":1,"along":4,"deep":0.28},"courses":[],"foot":0.3},
     {"id":"foyer","name":"Foyer","level":1,"box":[-10,14.5,10,24.4],"high":3.9,"walls":"wood","floor":"marble","ceiling":{"kind":"flat"},"courses":[],"foot":0.15},
-    {"id":"chamber","name":"House of Commons","level":1,"box":[-13.6,25,13.6,67],"high":4.4,"walls":"wood","floor":"carpet","ceiling":{"kind":"open"},"courses":[],"foot":0.15}
+    {"id":"chamber","name":"House of Commons","level":1,"box":[-13.6,25,13.6,67],"high":4.4,"walls":"wood","floor":"carpet","ceiling":{"kind":"open"},"courses":[],"foot":0.15,"stand":{"at":[0,28.6],"turn":90}}
   ],
   "ways": [{"box":[-1.5,13.5,1.5,14.5],"level":1,"high":3.2,"round":true},{"box":[-1.7,24.4,1.7,25],"level":1,"high":2.9}],
   "stairs": [],

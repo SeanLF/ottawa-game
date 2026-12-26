@@ -1,5 +1,6 @@
 import type { World } from "../chrome";
 import { away, type Room } from "./beside.ts";
+import { type Stand, together } from "../inside/rooms.ts";
 import type { Plan, Spot } from "./places";
 
 const PATIENCE = 6, AGAIN = 0.5, FRONT = 6, WALK = 30, NEAR = 20, calm = matchMedia("(prefers-reduced-motion: reduce)");
@@ -42,7 +43,17 @@ export const travel = (world: World) => {
     approach(room);
     return goal;
   };
+  /** Into a hall. On the floors that he can walk to he goes there himself, to any other room he is brought. */
+  const stands = (to: Stand) => {
+    face = waits = leg = null;
+    goal = to;
+    if (world.house()?.plan.name !== to.house || !together(to.house, me.indoors, to.level)) { world.arrive(to); return goal; }
+    world.enter(to.x, to.y, to.level);
+    if (to.look !== null) turnTo(to.look);
+    return goal;
+  };
   const to = (plan: Plan, land = me.lift < 14) => {
+    if (plan.stand) return stands(plan.stand);
     const room = plan.room?.();
     if (room) return into(room);
     leg = null;

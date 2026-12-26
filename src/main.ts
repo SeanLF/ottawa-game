@@ -44,6 +44,7 @@ import { houses } from "./houses";
 import { type Inside, inside } from "./inside";
 import { type Buildings, buildings } from "./inside/buildings";
 import * as justice from "./inside/justice";
+import type { Stand } from "./inside/rooms";
 import { roomy } from "./landing";
 import { around } from "./around";
 import { landmarks } from "./landmarks";
@@ -370,14 +371,22 @@ let rest = true, street = "", ahead = 0, lifted = Infinity, nearby = 0, placed =
 const townAt = (x: number, y: number) => cellsWithin(x, y, NEAR, CELL).every(([i, j]) => !sourced(i, j) || city.failed(i, j) || doors.ready(i, j) > 0);
 /** Metres from which a jump to a place that does not stand yet goes behind the loading screen. */
 const LONG = 500;
+const hide = (to: { x: number; y: number }): void => { if (curtain.phase !== "open") return; paint(performance.now()); cover.close(shot(), to); curtain = closed(performance.now()); lifted = shoot = Infinity; };
 const leave: typeof walker.leave = (x, y, down = true, more = {}) => {
   const open = curtain.phase === "open";
   if (open && (Math.hypot(x - me.x, y - me.y) < LONG || townAt(x, y))) { walker.leave(x, y, down, more); return; }
-  if (open) { paint(performance.now()); cover.close(shot(), { x, y }); curtain = closed(performance.now()); lifted = shoot = Infinity; }
+  hide({ x, y });
   me.indoors = null;
   walker.put(x, y, { ...more, lift: more.lift ?? (down ? 0 : me.lift) });
 };
-const ui = chrome({ me, still, tiles: blocks, busy: city.busy, decks, go: leave, enter: walker.enter, there: (x, y) => (land.at(x, y) !== undefined ? true : !land.coming(x, y) && (beyond.now?.there(x, y) ?? false)), mall: halls, house: () => (inDoors() ? indoor?.at() ?? null : null), clearSpot: land.clearSpot, solid: land.solid, turn, tour: walker.trip, speed: walker.speed, street: () => walker.indoors()?.label(walker.eye() ?? 0) ?? put.books.named(me.x, me.y) ?? street, roads: ways, shown: () => curtain.phase === "open", share: () => curtain.share });
+/** Into a room of a hall, however far away: behind the loading screen he comes to its front door, and from there into the room. */
+const arrive = (to: Stand): void => {
+  const { x, y } = justice.stepsOf(to.hall) ?? to;
+  hide({ x, y });
+  me.indoors = null;
+  walker.put(x, y, { then: () => { indoor?.admit(to); if (to.look !== null) walker.turn(to.look); } });
+};
+const ui = chrome({ me, still, tiles: blocks, busy: city.busy, decks, go: leave, enter: walker.enter, arrive, there: (x, y) => (land.at(x, y) !== undefined ? true : !land.coming(x, y) && (beyond.now?.there(x, y) ?? false)), mall: halls, house: () => (inDoors() ? indoor?.at() ?? null : null), clearSpot: land.clearSpot, solid: land.solid, turn, tour: walker.trip, speed: walker.speed, street: () => walker.indoors()?.label(walker.eye() ?? 0) ?? put.books.named(me.x, me.y) ?? street, roads: ways, shown: () => curtain.phase === "open", share: () => curtain.share });
 known.catch(() => ui.broken());
 const probe = probing({ asked: ask.has("probe"), minds: lean && !still });
 const nerd = stats(renderer, () => ({ blocks: blocks.size, growing: city.busy.size, built: city.took(), fronts: [...blocks.values()].filter((t) => t.fronts?.group).length, x: me.x, y: me.y, height: (walker.eye() ?? 0) + me.lift, speed: walker.speed(), scale: sharp, finished: beat.finished() })), log = report(renderer, still, buildOf(mine), probe.told), start = performance.now();
@@ -392,7 +401,7 @@ const needed = (): Part[] => {
   const count = (name: string, good: (b: Block) => boolean): Part => ({ name, all, done: standing.filter(good).length });
   return [
     { name: "blocks", all, done: standing.length }, count("shown", (b) => doors.ready(b.i, b.j) > 0), count("houses", (b) => homes.state(b.i, b.j) !== "making"), count("shop fronts", (b) => !lacksFronts(b, me.x, me.y)),
-    ...[...systems].filter(([name]) => HOLD.has(name) || (name === "mall" && inDoors())).map(([name, done]) => ({ name, all: 1, done: Number(done) })), { name: "plants", all: 1, done: Number(grown) }, { name: "last pieces", all: 1, done: Number(doors.coming(NEAR) === 0) },
+    ...[...systems].filter(([name]) => HOLD.has(name) || (name === "mall" && inDoors() && !indoor?.elsewhere())).map(([name, done]) => ({ name, all: 1, done: Number(done) })), ...(indoor?.elsewhere() ? [{ name: "hall", all: 1, done: Number(indoor.at()?.ready() ?? false) }] : []), { name: "plants", all: 1, done: Number(grown) }, { name: "last pieces", all: 1, done: Number(doors.coming(NEAR) === 0) },
   ];
 };
 const survey = (): void => {
@@ -475,6 +484,7 @@ const prepare = (raw: number, dt: number, now: number): void => {
   find(now);
   survey();
   log.part("city");
+  if (inDoors()) safe("mall", () => { indoor?.step(dt, walker.eye() ?? 0, 0, []); }, undefined);
   beyond.now?.step(AT_ONCE, shown(), null, doors.ready, true);
   log.part("beyond");
   doors.step(raw, city.busy.keys(), grown, homes.state);

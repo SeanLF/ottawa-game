@@ -13,21 +13,21 @@
   "rooms": [
     {"id":"lift","name":"Elevator","level":1,"box":[-13.1,21.2,-10.9,23.4],"high":2.6,"walls":"wood","floor":"wood","ceiling":{"kind":"flat"},"foot":0.12},
     {"id":"deck_lift","name":"Elevator","level":2,"box":[-1.1,-4.5,1.1,-2.3],"high":2.6,"walls":"wood","floor":"wood","ceiling":{"kind":"flat"},"foot":0.12},
-    {"id":"deck","name":"Observation Deck","level":2,"box":[-4.75,-8.15,4.75,1.35],"high":3.05,"walls":"stone","floor":"wood","ceiling":{"kind":"beams","across":3,"along":3,"deep":0.22},"foot":0.3},
+    {"id":"deck","name":"Observation Deck","level":2,"box":[-4.75,-8.15,4.75,1.35],"high":3.05,"walls":"stone","floor":"wood","ceiling":{"kind":"beams","across":3,"along":3,"deep":0.22},"foot":0.3,"stand":{"at":[3.7,-3.4],"turn":0,"tilt":-0.06}},
     {"id":"lobby","name":"Entrance","level":1,"box":[-4,0.9,4,8.4],"high":5.2,"walls":"stone","floor":"marble","ceiling":{"kind":"beams","across":1,"along":2,"deep":0.3},"foot":0.45},
-    {"id":"rotunda","name":"Confederation Hall","level":1,"box":[-10,9.3,10,29.3],"sides":8,"high":10.4,"walls":"stone","floor":"marble","ceiling":{"kind":"fan","inner":7.8,"low":5,"spring":4.6,"core":0.55,"reach":4.2},"foot":0.45},
-    {"id":"honour","name":"Hall of Honour","level":1,"box":[-5.2,30.1,5.2,67.5],"high":11.2,"walls":"stone","floor":"marble","ceiling":{"kind":"nave","half":4.3,"low":5.3,"spring":5.9,"side":10.4,"bays":5},"foot":0.45},
+    {"id":"rotunda","name":"Confederation Hall","level":1,"box":[-10,9.3,10,29.3],"sides":8,"high":10.4,"walls":"stone","floor":"marble","ceiling":{"kind":"fan","inner":7.8,"low":5,"spring":4.6,"core":0.55,"reach":4.2},"foot":0.45,"stand":{"at":[0.6,10.9],"turn":90,"tilt":0.12}},
+    {"id":"honour","name":"Hall of Honour","level":1,"box":[-5.2,30.1,5.2,67.5],"high":11.2,"walls":"stone","floor":"marble","ceiling":{"kind":"nave","half":4.3,"low":5.3,"spring":5.9,"side":10.4,"bays":5},"foot":0.45,"stand":{"at":[0,32],"turn":90,"tilt":0.06}},
     {"id":"corridor","name":"North corridor","level":1,"box":[-9,68.3,9,71.3],"high":4.8,"walls":"stone","floor":"marble","ceiling":{"kind":"beams","across":5,"along":1,"deep":0.3},"foot":0.45},
     {"id":"vestibule","name":"Library entrance","level":1,"box":[-2.4,72.2,2.4,74.9],"high":4.6,"walls":"wood","floor":"marble","ceiling":{"kind":"flat"},"foot":0.3},
-    {"id":"library","name":"Library of Parliament","level":1,"box":[-13.7,75.7,13.7,103.10000000000001],"sides":16,"high":17.2,"walls":"plaster","floor":"carpet","ceiling":{"kind":"dome","floors":[0,3.15,6.3],"front":10.2,"sill":11.2,"spring":13,"side":17.6,"ring":4.2,"rim":22.6},"foot":0.25},
+    {"id":"library","name":"Library of Parliament","level":1,"box":[-13.7,75.7,13.7,103.10000000000001],"sides":16,"high":17.2,"walls":"plaster","floor":"carpet","ceiling":{"kind":"dome","floors":[0,3.15,6.3],"front":10.2,"sill":11.2,"spring":13,"side":17.6,"ring":4.2,"rim":22.6},"foot":0.25,"stand":{"at":[0.3,78.6],"turn":90,"tilt":0.14}},
     {"id":"cross_west","name":"Centre corridor","level":1,"box":[-15.4,47.1,-6.1,50.5],"high":4.4,"walls":"stone","floor":"marble","ceiling":{"kind":"beams","across":2,"along":1,"deep":0.3},"foot":0.45},
     {"id":"cross_east","name":"Centre corridor","level":1,"box":[6.1,47.1,15.4,50.5],"high":4.4,"walls":"stone","floor":"marble","ceiling":{"kind":"beams","across":2,"along":1,"deep":0.3},"foot":0.45},
     {"id":"commons_way","name":"West corridor","level":1,"box":[-32.1,17.6,-10.9,21],"high":4.8,"walls":"stone","floor":"marble","ceiling":{"kind":"beams","across":1,"along":7,"deep":0.3},"foot":0.45},
     {"id":"commons_foyer","name":"Commons Foyer","level":1,"box":[-49,12.5,-33,25.5],"high":9.6,"walls":"stone","floor":"marble","ceiling":{"kind":"beams","across":4,"along":4,"deep":0.45},"foot":0.45,"courses":[9.1]},
-    {"id":"commons","name":"Old House of Commons","level":1,"box":[-49,26.6,-33,47.6],"high":14.7,"walls":"stone","floor":"carpet","ceiling":{"kind":"tray","border":1.3,"deep":0.5},"foot":0.45,"dress":"moss","courses":[8.3]},
+    {"id":"commons","name":"Old House of Commons","level":1,"box":[-49,26.6,-33,47.6],"high":14.7,"walls":"stone","floor":"carpet","ceiling":{"kind":"tray","border":1.3,"deep":0.5},"foot":0.45,"dress":"moss","courses":[8.3],"stand":{"at":[-41,30.6],"turn":90}},
     {"id":"senate_way","name":"East corridor","level":1,"box":[10.9,17.6,32.1,21],"high":4.8,"walls":"stone","floor":"marble","ceiling":{"kind":"beams","across":1,"along":7,"deep":0.3},"foot":0.45},
     {"id":"senate_foyer","name":"Senate Foyer","level":1,"box":[33,12.5,49,25.5],"high":9.6,"walls":"stone","floor":"marble","ceiling":{"kind":"beams","across":4,"along":4,"deep":0.45},"foot":0.45,"courses":[9.1]},
-    {"id":"senate","name":"Old Senate Chamber","level":1,"box":[33,26.6,49,50.6],"high":13.8,"walls":"stone","floor":"carpet","ceiling":{"kind":"beams","across":4,"along":6,"deep":0.9,"gilt":true},"foot":0.45,"dress":"ruby","courses":[7.9]}
+    {"id":"senate","name":"Old Senate Chamber","level":1,"box":[33,26.6,49,50.6],"high":13.8,"walls":"stone","floor":"carpet","ceiling":{"kind":"beams","across":4,"along":6,"deep":0.9,"gilt":true},"foot":0.45,"dress":"ruby","courses":[7.9],"stand":{"at":[41,31.4],"turn":90}}
   ],
   "ways": [
     {"box":[-1.4,8.4,1.4,9.3],"level":1,"high":4.4,"pointed":true},

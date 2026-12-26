@@ -1,4 +1,5 @@
 import { local } from "../shell/words.ts";
+import { world as city } from "../world";
 import { cn } from "cn";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { World } from "../chrome";
@@ -18,7 +19,7 @@ import { see, show, useView } from "./view";
 
 const metres = local((locale) => new Intl.NumberFormat(locale, { style: "unit", unit: "meter" })), kilometres = local((locale) => new Intl.NumberFormat(locale, { style: "unit", unit: "kilometer", maximumFractionDigits: 1 }));
 const distance = (far: number) => far < 995 ? metres().format(Math.round(far / 10) * 10) : kilometres().format(far / 1000);
-const ICON: Record<Kind, string> = { area: "building.2.fill", landmark: "building.columns.fill", mall: "storefront.fill", station: "tram.fill", sight: "building.columns.fill", park: "tree.fill", school: "graduationcap.fill", place: "mappin.circle.fill", shop: "bag.fill", food: "fork.knife", hotel: "bed.double.fill", street: "road.lanes", address: "mappin.and.ellipse" };
+const ICON: Record<Kind, string> = { area: "building.2.fill", landmark: "building.columns.fill", mall: "storefront.fill", station: "tram.fill", sight: "building.columns.fill", park: "tree.fill", school: "graduationcap.fill", place: "mappin.circle.fill", shop: "bag.fill", food: "fork.knife", hotel: "bed.double.fill", room: "building.columns.fill", street: "road.lanes", address: "mappin.and.ellipse" };
 const HEAD: Partial<Record<Kind, string>> = { area: "Areas", street: "Streets", address: "Addresses" };
 const WIDE = [112, 168, 144, 88, 128, 104, 152];
 const id = ({ kind, name, x, y }: Found) => `${kind} ${name} ${x} ${y}`;
@@ -28,7 +29,7 @@ export const Search = ({ world, visit, clear }: { world: World; visit: (plan: Pl
   const point = useMemo(() => pointOf(text, { toLngLat, toLocal }), [text]), ready = !!point || answer?.text === text;
   const groups = !open || point?.outside ? [] : point ? [[{ ...point, area: "", kind: "place" as const, far: away(point, world.me) }]] : answer?.groups ?? [], found: Found[] = groups.flat();
   useEffect(finding.warm, []);
-  useEffect(() => { if (open && !point) finding.ask({ text, x: world.me.x, y: world.me.y, indoors: world.me.indoors !== null }); }, [open, text, world, point]);
+  useEffect(() => { if (open && !point) finding.ask({ text, x: world.me.x, y: world.me.y, indoors: world.me.indoors !== null, style: city.get().style }); }, [open, text, world, point]);
   const far = found.some(rough);
   const at = found.some((f) => id(f) === marked) ? marked : found[0] ? id(found[0]) : "";
   const leave = () => { due.current = false; show("finding", false); if (see("device") === "pad") setText(""); };
