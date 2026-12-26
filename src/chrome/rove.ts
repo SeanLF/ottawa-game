@@ -28,6 +28,6 @@ export const rove = (all: HTMLElement, way: Way): boolean => {
   const at = now instanceof HTMLElement && all.contains(now) && list.includes(now) ? now : null;
   if (!at) { (list.find((e) => e.ariaCurrent) ?? list[0]).focus(); return true; }
   const others = list.filter((e) => e !== at), to = nearest(others.map((e) => e.getBoundingClientRect()), at.getBoundingClientRect(), way);
-  if (to !== null) { others[to].focus({ preventScroll: true }); others[to].scrollIntoView({ block: "nearest", behavior: "smooth" }); }
+  if (to !== null) { others[to].focus({ preventScroll: true }); others[to].scrollIntoView({ block: "nearest" }); }
   return true;
 };

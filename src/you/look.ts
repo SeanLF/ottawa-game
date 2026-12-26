@@ -92,7 +92,7 @@ const mixed = async (r: Recipe): Promise<Look> => {
     in: (model) => {
       const made = coats.get(model) ?? Promise.all([shape(`${donor}-${model}`), rows.bare.includes(r.trousers) && r.trousers in people ? shape(`${r.trousers}-${model}`) : null]).then(([g, legs]) => {
         const old = model !== "coat-3", own = costume?.model === model ? costume : null, hat = own?.hat ?? (table.olden.people as Record<string, { hat: string | false } | undefined>)[donor]?.hat, was: Skull = { at: middles[donor].skull, size: people[donor].skull.size };
-        return drawn(wrapped(parts, { shape: cut(g), old, was, now: skull, rim: RIMS[!old ? "knit" : hat === "bonnet" || hat === "helmet" ? hat : "brim"], gloved: own !== null && (own.wear[3] & WORN.gloves) > 0, tucks: !old || (own !== null && THICK.has(own.cut)), legs: legs && !old ? cut(legs) : undefined }, more, hers));
+        return drawn(wrapped(parts, { shape: cut(g), old, was, now: skull, rim: RIMS[!old ? "knit" : hat === "bonnet" || hat === "helmet" ? hat : "brim"], gloved: own !== null && (own.wear[3] & WORN.gloves) > 0, tucks: !old || (own !== null && own.cut !== null && THICK.has(own.cut)), legs: legs && !old ? cut(legs) : undefined }, more, hers));
       });
       coats.set(model, made);
       return made;

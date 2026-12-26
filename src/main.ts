@@ -69,6 +69,8 @@ import { around as shelter, boxesOf } from "./player/cover.ts";
 import { jolted, standing as halted } from "./harm/standing";
 import { pace } from "./player/pace";
 import { behind } from "./behind";
+import { gifts } from "./you/gifts.ts";
+import * as dusk from "./chrome/dusk";
 import { taken } from "./player/taken";
 import { sirens } from "./player/calls";
 import { behindDoor } from "./sound/out";
@@ -119,6 +121,7 @@ import { listens } from "./sound/listens";
 import { music } from "./sound/music";
 import { stagehand } from "./sound/stage";
 import { heard } from "./events/mass/areas";
+import { counters } from "./events/ribs/counter";
 import { lies } from "./sound/mix";
 import { feet, steps as treads } from "./sound/steps";
 import { own } from "./sound/own";
@@ -292,7 +295,7 @@ mall = late("mall", (inDoors() ? Promise.resolve() : opened().then(() => wait(25
 indoor = buildings({ outdoors: scene, renderer, camera, mall: () => mall.now, centred: () => centred.now, past, stand: walker.stand, blocks: stand, height: land.height, frees: (at, out) => stuff.now?.frees(at, out) ?? (() => {}), cars: () => wheels.now ?? null, puts: (car) => takes.his(car) });
 const person = late("person", started().then(() => self(scene, walker)));
 views(walker);
-const sitting = resting(walker), shops = shopping({ mall: halls, room: () => indoor?.at() ?? null, blocks: () => blocks.values(), crowd: () => crowd.now ?? null, officer: (p) => takes.law.is(p), pours: () => bars.pours(), eye: walker.eye, free: (x, y) => !land.solid(x, y) && dry(floor, x, y), brings: (w) => takes.his(w) });
+const sitting = resting(walker), shops = shopping({ mall: halls, room: () => indoor?.at() ?? null, blocks: () => [...blocks.values(), counters], crowd: () => crowd.now ?? null, officer: (p) => takes.law.is(p), pours: () => bars.pours(), eye: walker.eye, free: (x, y) => !land.solid(x, y) && dry(floor, x, y), brings: (w) => takes.his(w) });
 const wall = (x: number, y: number): boolean => land.roof(x, y) > me.lift || !dry(floor, x, y);
 let gameWalks: number[][] = [];
 void walks().then((all) => { gameWalks = all; }, () => {});
@@ -624,10 +627,13 @@ const LIFE: readonly { name: string; out: boolean; part: (dt: number, out: boole
 const safe = fuses(reportError), FLAT = new THREE.MeshBasicMaterial({ color: 0x8899aa });
 const backdrop = behind(), PAGES = ["none", "world", "player"];
 let halved = false;
+gifts();
+world.on(() => { backdrop.stirs(performance.now()); });
 beat.start(renderer, (now) => {
   const paged = curtain.phase === "open" && !PAGES.includes(see("sheet"));
   behindDoor(paged);
-  if (backdrop.rests(now, paged)) { before = now; return; }
+  /** His hands are read in every picture, also while the city stands still: else a short press on a controller is lost. */
+  if (!(paged && dusk.wants()) && backdrop.rests(now, paged, dusk.pictured())) { before = now; input.read(still); return; }
   const began = performance.now();
   nerd.begin();
   log.begin();
@@ -687,6 +693,7 @@ beat.start(renderer, (now) => {
   log.part("gate");
   if (clear && !probe.lacks("paint")) log.draw(() => { doors.watch(() => { paint(now, longer); }); });
   streaks(rush?.much ?? walker.gusts(), 0.5 + Math.max(-0.35, Math.min(0.35, -Math.tan(rush?.aside ?? 0) * 0.5 / (camera.aspect * Math.tan(camera.fov * Math.PI / 360)))));
+  if (paged && dusk.wants()) dusk.takes(renderer.domElement);
   cutting.drawn(now);
   tell.drawn();
   if (!still && now > shoot && curtain.phase === "open" && walker.speed() < 0.2 && !walker.trip() && Math.hypot(me.x - stood.x, me.y - stood.y) > ELSEWHERE) { shoot = now + KEPT; stood = { x: me.x, y: me.y }; cover.remember(shot()); }

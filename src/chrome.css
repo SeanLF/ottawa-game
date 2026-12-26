@@ -234,7 +234,7 @@
   .glide { position: absolute; z-index: 0; pointer-events: none; top: anchor(top); left: anchor(left); width: anchor-size(width); height: anchor-size(height); transition: top var(--spring), left var(--spring), width var(--spring), height var(--spring), scale var(--spring); }
   .halo { display: none; position-anchor: --aim; border-radius: var(--radius-lg); background: var(--hover); box-shadow: var(--shadow-aim); }
   /** Where he is, for keys and a controller. He moves it hundreds of times, so it is quick and never bounces, lies over pictures and buttons alike, and changes no colour under it. */
-  .halo { transition: top .13s var(--ease-aim), left .13s var(--ease-aim), width .13s var(--ease-aim), height .13s var(--ease-aim); }
+  .halo { transition: none; }
   .halo.ringed { z-index: 4; border-radius: 13px; background: #ffffff0f; outline: 3px solid var(--foreground); outline-offset: 1px; box-shadow: 0 0 0 5.5px #00000059, 0 6px 26px #00000059; }
   .aims:has([data-plain][data-here]) .halo.ringed { background: transparent; }
   .chooses { position: relative; isolation: isolate; anchor-scope: --chosen; }

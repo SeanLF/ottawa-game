@@ -33,6 +33,7 @@ import { type Jumper, jumper, type Jumps } from "./jumper.ts";
 import { type Mount, nameOf, taken } from "./taken.ts";
 import type { Player } from "./player";
 import { sits } from "./sits";
+import { caped } from "../fly/caped.ts";
 import { paddler } from "../water/paddler";
 import { rowed } from "../water/rowed.ts";
 import { type Curves, type Feet, FIRM, LOOSE, planted } from "./turns.ts";
@@ -67,7 +68,8 @@ export const self = async (scene: THREE.Scene, player: Player) => {
     }
   };
   let nod = 0, faces = 0, went = { x: 0, y: 0 }, soon = SOON, leaps: Jumper | null = null, mixes: Mixer | null = null, bends: Croucher | null = null, elder: Aged | null = null, ages = false, little: SmallBody | null = null, toddler: TinyBody | null = null, grows = false, totters = false, posed = false, high = false, flung: Thrown | null = null, /** The ice skates with covers on the blades, from the first time he leaves the ice in them. */ boots: Shoes | null = null, asked = false;
-  jumps().then(({ made, bones }) => { leaps = made; cuts = headless(bones); head = bones.indexOf("head"); }).catch((e) => { console.warn("he cannot jump", String(e)); });
+  const cloak = caped(scene, me);
+  jumps().then(({ made, bones }) => { leaps = made; cuts = headless(bones); head = bones.indexOf("head"); cloak.chest = bones.indexOf("spine_05"); }).catch((e) => { console.warn("he cannot jump", String(e)); });
   manners(me.feel).then((m) => { mixes = m; }).catch((e) => { console.warn("he cannot wave", String(e)); });
   bent().then((b) => { bends = b; }).catch((e) => { console.warn("he cannot crouch", String(e)); });
   const keep = (name: string) => (d: Drawer): void => { made.set(name, d); cold.set(d, WARMS); };
@@ -90,6 +92,7 @@ export const self = async (scene: THREE.Scene, player: Player) => {
   scene.add(all);
   return (dt: number, outside: boolean): void => {
     const now = player.pose();
+    cloak.gone();
     nod += (now.jolt - nod) * (1 - Math.exp(-NOD * dt));
     const p = { ...now, nod }, seen = outside && p.known && p.far > NEAR, /** The basket is round him when he looks with his own eyes, and in flight he sees himself. */ within = !seen && outside && p.known && (p.fly === "balloon" || p.fly === "arms" || (rowed.now !== null && offered.within)), sees = within && p.far < OWN ? p.eyes : null, other = taken.now?.ride === p.ride ? taken.now : null, comes = p.ride ? fetched(p.ride, other) : p.fly ? flew(p.fly) : p.sits ? (rowed.now && offered.within ? paddles() : seated()) : null, drawn = comes && cold.has(comes) ? null : comes, fell = p.lost && taken.now?.ride === p.lost.ride ? taken.now : null, slid = p.lost && outside ? fetched(p.lost.ride as Vehicle, fell) : null;
     if (soon > 0 && outside && (soon -= dt) <= 0) flew("arms");
@@ -194,6 +197,7 @@ export const self = async (scene: THREE.Scene, player: Player) => {
     elder?.leans(me, tall, bent !== null && !bears && squat.much < 0.5 && chosen().cane && !p.flung);
     bears?.carry(a[0] + (Math.floor(goes.x) % a[1]));
     if (booted) { whole.updateWorldMatrix(false, false); boots?.step(); }
+    if (!own && !bears && !p.flat && me.caped() && cloak.chest >= 0) cloak.step(dt, p.goes);
     if (!own) return;
     /** He stands on the ground, and his eyes are over where the camera is. */
     whole.updateWorldMatrix(false, false);
