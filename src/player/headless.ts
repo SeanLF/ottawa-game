@@ -22,6 +22,7 @@ export const headless = (names: readonly string[]) => {
     for (const [name, a] of Object.entries(shape.attributes)) out.setAttribute(name, a);
     out.setIndex(without(shape, bones));
     made.set(shape, out);
+    shape.addEventListener("dispose", () => { out.dispose(); });
     whole.set(out, shape);
     return out;
   };

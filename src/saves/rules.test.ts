@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { restored } from "../state.ts";
+import { ready, settled } from "../you/recipe.ts";
 import { added, AUTO, begun, full, listed, MOST, packed, type Save, unpacked } from "./rules.ts";
 
 const cupboard = (has: Record<string, string>) => { const all = new Map(Object.entries(has)); return { all, getItem: (k: string) => all.get(k) ?? null, setItem: (k: string, v: string) => { all.set(k, v); }, removeItem: (k: string) => { all.delete(k); } }; };
@@ -15,6 +17,10 @@ test("a new game takes money, clothes and skills, and leaves achievements, the s
   const store = cupboard({ purse: "rich", worn: "coat", skills: "some", garage: "a taxi", feats: "one", world: JSON.stringify({ vibration: false, ride: "horse", who: "Female_Adult_08" }) });
   begun(store);
   assert.deepEqual(Object.fromEntries(store.all), { feats: "one", world: "{\"vibration\":false,\"who\":\"Female_Adult_08\"}" });
+  const made = settled({ ...ready("Male_Adult_08"), skin: "7", top: "Male_Adult_20", topColour: "green" });
+  store.setItem("world", JSON.stringify({ ride: "horse", who: made }));
+  begun(store);
+  assert.deepEqual(restored(JSON.parse(store.getItem("world") ?? ""), {}).who, made);
 });
 test("a full shelf throws no game away, but still keeps the automatic one", () => {
   let all: readonly Save[] = [];
