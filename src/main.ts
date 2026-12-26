@@ -78,6 +78,7 @@ import { rows } from "./player/move";
 import { player } from "./player/player";
 import { passes } from "./player/room";
 import { pistes } from "./pistes";
+import { icecross } from "./icecross";
 import { self } from "./player/self";
 import { planes } from "./planes";
 import { calling, signal } from "./rides/call";
@@ -280,6 +281,7 @@ const rink = late("rinks", started().then(() => rinks(life, land.height)));
 const sport = late("courts", started().then(() => import("./courts")).then(({ courts }) => courts(life, land.height, () => day.air().rain, { camera, seize: (to) => pointer.seize(to), speed: () => walker.speed() })));
 const wheels = late("wheels", started().then(() => pause(500)).then(() => traffic(life, { ...floor, people: () => { const now = crowd.now; const birds = animals.now?.crossing() ?? []; return now ? (now.herd.length || birds.length ? [...now.people, ...now.herd.flatMap(bulk), ...birds] : now.people) : []; }, drives: (r) => takes.drives(r), loose: () => { const marching = pipers.now?.rounds() ?? [], logs = loads.rounds(); return logs.length ? [...logs, ...marching] : marching; }, his: () => { const { ride, face } = walker.pose(); return ride && taken.now ? { ...takes.body(ride), joint: taken.now.joint, face, serves: taken.now.model in sirens || signal.halts > 0, halts: signal.halts } : null; }, alight: (id, at, from, model) => { const p = crowd.now?.alight(id, at); if (p && !takes.enlist(p, model)) runaway.from(p, from); }, swept: frost.swept, buses: () => [...(buses.now?.rides ?? []), ...frost.small(), ...walker.train()] })));
 const buses: { now: Transit | null } = late("buses", started().then(() => transit(scene, { ...floor, crowd: () => crowd.now?.people ?? null, cars: () => wheels.now?.rides ?? [], lights: () => wheels.now?.lights ?? null })));
+const crossed = late("icecross", started().then(() => icecross(scene)));
 const groomed = late("pistes", started().then(() => pause(3000)).then(() => pistes(scene, land.height)));
 const flights = late("planes", started().then(() => pause(1500)).then(() => planes(scene, camera, land.height, (x, y) => beyond.now?.there(x, y) ?? false)));
 /** Beaches and volleyball nets, also only after the page is open. */
@@ -590,6 +592,7 @@ const LIFE: readonly { name: string; out: boolean; part: (dt: number, out: boole
   { name: "painted", out: true, part: (dt) => { painted.now?.step(dt); } },
   { name: "groomed", out: true, part: (dt) => { groomed.now?.step(dt); } },
   { name: "canal", out: true, part: (dt) => { canal.now?.(dt, uni.uT.value); } },
+  { name: "crossed", out: true, part: (dt) => { crossed.now?.step(dt); } },
   { name: "events", out: true, part: () => { if (curtain.phase === "open") feasts.now?.(uni.uT.value); } },
   { name: "lights", out: true, part: () => { if (curtain.phase === "open") beams.now?.(uni.uT.value); } },
   { name: "band", out: true, part: () => { if (curtain.phase === "open") pipers.now?.step(uni.uT.value); } },
