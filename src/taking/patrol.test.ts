@@ -15,7 +15,7 @@ const runs = (raw: Water, start: Helm, { go = 1, side = () => 0, until = 90, him
   let at = start, now = from, caught: number | null = null, began: Helm | null = null;
   for (let t = t0; t < t0 + until && caught === null; t += DT) {
     at = paddle(at, "canoe", go, side(at, t), DT, raw);
-    const him: Him = { ...at, long: row.long, wide: row.wide, heavy: patrol.weighs.canoe, afloat: true, leaves: 1, ...more(t) };
+    const him: Him = { ...at, long: row.long, wide: row.wide, heavy: patrol.weighs.canoe, pace: row.pace, afloat: true, leaves: 1, ...more(t) };
     flood.step(him, t);
     const out = patrols(now, him, { water, flood: flood.field, clear: () => true, inView: view }, t, DT, () => 0.4);
     now = out.patrol;
@@ -81,4 +81,8 @@ test("wherever it lies between the piers, it finds a way out and comes to him", 
     if (runs(pier, { x: 3000, y: 3090, z: LEVEL, face: 0, v: 0 }, { go: 0, until: 80, from }).caught === null) left.push(`${at.x.toFixed(1)} ${at.y.toFixed(1)} ${at.face.toFixed(2)}`);
   }
   assert.deepEqual(left, []);
+});
+test("in a boat of their own he is faster, but only a little", () => {
+  const { each } = runs(lake, { x: 2860, y: 3000, z: LEVEL, face: 0, v: 0 }, { until: 40, him: () => ({ pace: 12.5 }) }), most = Math.max(...each.map((e) => e.out.patrol.launch?.at.v ?? 0));
+  assert.ok(most > patrol.boat.pace * 1.3 && most < 12.5, `${most}`);
 });

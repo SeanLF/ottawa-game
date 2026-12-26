@@ -45,6 +45,7 @@
     "kayak": {"ride": "boat", "says": "kayak"},
     "rowing": {"ride": "boat", "says": "rowboat"},
     "tour": {"ride": "boat", "says": "tour boat"},
+    "police-boat": {"ride": "boat", "says": "police boat"},
     "schoolbus": { "ride": "bus", "says": "school bus" },
     "plough": { "ride": "truck", "says": "snow plough" }
   }

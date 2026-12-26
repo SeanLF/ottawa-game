@@ -11,7 +11,8 @@
     { "name": "canoe", "long": 5, "today": 3, "dream": 6, "then": 4, "pace": 1.1, "seats": [-1.35, 1.25], "deep": 0.10 },
     { "name": "kayak", "long": 4.2, "today": 4, "dream": 3, "then": 0, "pace": 1.5, "seats": [0], "deep": 0.10 },
     { "name": "rowing", "long": 4, "today": 2, "dream": 3, "then": 5, "pace": 0.7, "seats": [-0.9, 0.7], "deep": 0.12 },
-    { "name": "tour", "long": 24, "today": 1, "dream": 1, "then": 0, "pace": 1.8, "seats": [4.5], "deep": 0.42 }
+    { "name": "tour", "long": 24, "today": 1, "dream": 1, "then": 0, "pace": 1.8, "seats": [4.5], "deep": 0.42 },
+    { "name": "police-boat", "long": 5.6, "today": 1, "dream": 1, "then": 0, "pace": 2, "seats": [], "deep": 0.2 }
   ],
   "helm": {
     "rules": {"reach": 7.5, "shore": 96, "land": 2.8, "level": 0.38, "slice": 0.04, "stroke": 0.82},
@@ -19,7 +20,8 @@
       "canoe": {"says": "canoe", "long": 5, "wide": 0.92, "pace": 3, "push": 2.1, "turn": 0.72, "drag": 0.45, "floor": 0.035, "shot": "boat"},
       "kayak": {"says": "kayak", "long": 4.4, "wide": 0.64, "pace": 3.7, "push": 2.7, "turn": 0.82, "drag": 0.46, "floor": 0.02, "shot": "boat"},
       "rowing": {"says": "rowboat", "long": 3.9, "wide": 1.4, "pace": 2.6, "push": 1.9, "turn": 0.65, "drag": 0.47, "floor": 0.2, "shot": "boat"},
-      "tour": {"says": "tour boat", "long": 17, "wide": 4, "pace": 4, "push": 1.15, "turn": 0.28, "drag": 0.24, "floor": 0.68, "shot": "launch"}
+      "tour": {"says": "tour boat", "long": 17, "wide": 4, "pace": 4, "push": 1.15, "turn": 0.28, "drag": 0.24, "floor": 0.68, "shot": "launch"},
+      "police-boat": {"says": "police boat", "long": 5.6, "wide": 2.2, "pace": 12.5, "push": 6, "turn": 0.9, "drag": 0.42, "floor": 0.05, "shot": "cutter", "sits": -0.78, "narrow": {"wide": 45, "pace": 6.9}}
     }
   },
   "winter": {

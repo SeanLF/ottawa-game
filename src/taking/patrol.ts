@@ -9,8 +9,8 @@ const much = z.number().positive();
 export const patrol = z.strictObject({
   why: z.string(), leaves: much.int(), begins: much, from: z.tuple([much, much]), again: much,
   boat: z.strictObject({ long: much, wide: much, pace: much, push: much, turn: much, drag: much }),
-  corners: much, brakes: much, eyes: much, keeps: much, near: much, holds: much, beside: much, hits: much.int(), stays: much, waits: much, ashore: much, gone: much, grave: much.min(70), stuck: much, backs: much, shoves: much, heavy: much,
-  weighs: z.strictObject({ canoe: much, kayak: much, rowing: much, tour: much }), flood: z.strictObject({ cell: much, reach: much, each: much.int(), again: much }),
+  after: much.max(1), corners: much, brakes: much, eyes: much, keeps: much, near: much, holds: much, beside: much, hits: much.int(), stays: much, waits: much, ashore: much, gone: much, grave: much.min(70), stuck: much, backs: much, shoves: much, heavy: much,
+  weighs: z.strictObject({ canoe: much, kayak: much, rowing: much, tour: much, "police-boat": much }), flood: z.strictObject({ cell: much, reach: much, each: much.int(), again: much }),
 }).refine((p) => p.from[0] < p.from[1] && p.from[1] < p.flood.reach && p.gone < p.flood.reach, "it starts and leaves on the water that is known").parse(raw);
 interface Spot { x: number; y: number }
 /** `comes` until he is caught, `waits` at the bank while he is ashore, `home` when nobody needs it, `drifts` with a dead motor. */
@@ -19,7 +19,7 @@ export interface Launch { at: Helm; does: Does; since: number; hits: number; /**
 export interface Patrol { /** Since when he is wanted on the water. */ since: number | null; /** Before that no other one comes. */ next: number; launch: Launch | null }
 export const NONE: Patrol = { since: null, next: -Infinity, launch: null };
 /** `heavy`: what he and his boat weigh; `long` and `wide` are 0 for a swimmer. */
-export interface Him extends Spot { z: number; face: number; v: number; long: number; wide: number; heavy: number; afloat: boolean; leaves: number }
+export interface Him extends Spot { z: number; face: number; v: number; long: number; wide: number; heavy: number; /** So fast his boat can go here. */ pace: number; afloat: boolean; leaves: number }
 export interface River { water: Water; flood: Flooded; /** Nothing stands between the two. */ clear: (from: Spot & { z: number }, to: Spot & { z: number }) => boolean; /** He would see it appear there. */ inView: (p: Spot) => boolean }
 export interface Out { patrol: Patrol; sees: boolean; /** It has had him beside it for long enough. */ has: boolean; came: boolean; /** What a blow does to his boat: metres, and a turn to the left. */ push: { x: number; y: number; spin: number } | null }
 const SIZE: Size = { front: patrol.boat.long / 2, rear: -patrol.boat.long / 2, wide: patrol.boat.wide }, wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a)), clamp = (v: number, a: number, b: number): number => Math.min(b, Math.max(a, v)), off = (a: Spot, b: Spot): number => Math.hypot(a.x - b.x, a.y - b.y);
@@ -43,12 +43,12 @@ const freed = (at: Helm, how: number, way: number, dt: number, water: Water): He
   return fits(to, patrol.boat, water) ? to : null;
 };
 /** One step at the helm toward a place, at most so fast. */
-const steers = (l: Launch, to: Spot | null, want: number, t: number, dt: number, water: Water): Launch => {
-  const { at } = l;
-  if (!to) return { ...l, at: paddle(at, patrol.boat, -clamp(at.v, -1, 1), 0, dt, water) };
+const steers = (l: Launch, to: Spot | null, want: number, t: number, dt: number, water: Water, pace1 = patrol.boat.pace): Launch => {
+  const { at } = l, boat = { ...patrol.boat, pace: pace1 };
+  if (!to) return { ...l, at: paddle(at, boat, -clamp(at.v, -1, 1), 0, dt, water) };
   const turn = wrap(Math.atan2(to.y - at.y, to.x - at.x) - at.face), pace = Math.abs(turn) > 0.7 ? Math.min(want, patrol.corners) : want, way = Math.sign(turn) || 1;
   if (t < l.backs) { const moved = freed(at, l.how, l.way, dt, water); return moved ? { ...l, at: moved } : { ...l, at: { ...at, v: 0 }, backs: t }; }
-  const next = paddle(at, patrol.boat, clamp((pace - at.v) * 1.2, -1, 1), clamp(-turn * 2.4, -1, 1), dt, water), still = pace > 1 && off(next, at) < 0.2 * dt ? l.stuck + dt : 0;
+  const next = paddle(at, boat, clamp((pace - at.v) * 1.2, -1, 1), clamp(-turn * 2.4, -1, 1), dt, water), still = pace > 1 && off(next, at) < 0.2 * dt ? l.stuck + dt : 0;
   if (still <= patrol.stuck) return { ...l, at: next, stuck: still };
   const how = FREES.findIndex((_, k) => k > l.how && freed(at, k, way, TRY, water));
   return { ...l, at: next, stuck: 0, how, way, backs: how < 0 ? -Infinity : t + patrol.backs };
@@ -65,10 +65,10 @@ export const patrols = (was: Patrol, him: Him, river: River, t: number, dt: numb
   const eyes = wanted && far < patrol.eyes && river.clear({ ...l.at, z: l.at.z + 1 }, him), saw = eyes ? t : l.saw, knows = t - saw < patrol.keeps, last = eyes || knows ? { x: him.x, y: him.y } : l.last;
   const does: Does = !wanted ? "home" : him.afloat ? "comes" : l.does === "home" || far > patrol.ashore || (l.does === "waits" && t - l.since > patrol.waits) ? "home" : "waits", now: Launch = { ...l, saw, last, does, since: does === l.does ? l.since : t };
   if (does === "home") return leaves ? quiet({ since, next: t + patrol.again / 4, launch: null }) : { ...quiet({ ...was, since, launch: { ...steers(now, river.flood.toward(l.at, true), patrol.boat.pace * 0.6, t, dt, river.water), near: null } }), sees: knows && wanted };
-  const c = Math.cos(him.face), s = Math.sin(him.face), side = (l.at.x - him.x) * -s + (l.at.y - him.y) * c >= 0 ? 1 : -1, room = (him.wide + patrol.boat.wide) / 2 + patrol.beside, lead = Math.min(2, far / patrol.boat.pace);
+  const c = Math.cos(him.face), s = Math.sin(him.face), side = (l.at.x - him.x) * -s + (l.at.y - him.y) * c >= 0 ? 1 : -1, room = (him.wide + patrol.boat.wide) / 2 + patrol.beside, top = Math.max(patrol.boat.pace, him.pace * patrol.after), lead = Math.min(2, far / top);
   /** Beside him, bow to bow, when it has him before it; else along the water. */
   const beside = { x: him.x + c * him.v * lead - s * side * room, y: him.y + s * him.v * lead + c * side * room }, direct = eyes && far < 30 && river.water(beside.x, beside.y) !== null, to = direct ? beside : river.flood.toward(l.at) ?? (eyes ? him : null), left = direct ? off(l.at, beside) : Infinity;
-  let next = steers(now, does === "waits" && far < 14 ? null : to, Math.min(patrol.boat.pace, Math.sqrt(2 * patrol.brakes * Math.max(0, left - 0.4)) + (direct ? Math.max(0, him.v) : 0)), t, dt, river.water), push: Out["push"] = null;
+  let next = steers(now, does === "waits" && far < 14 ? null : to, Math.min(top, Math.sqrt(2 * patrol.brakes * Math.max(0, left - 0.4)) + (direct ? Math.max(0, him.v) : 0)), t, dt, river.water, top), push: Out["push"] = null;
   if (him.afloat && him.long) {
     const hull: Hull = { x: him.x, y: him.y, z: him.z, dx: c, dy: s, front: him.long / 2, rear: -him.long / 2, wide: him.wide, v: him.v }, met = meets(next.at, next.at.face, SIZE, hull);
     if (met) {

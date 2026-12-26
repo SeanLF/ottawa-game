@@ -8,12 +8,13 @@ import { boat, coat } from "./boats";
 import { comfort } from "./comfort";
 import { dockAt } from "./dock.ts";
 import { docked } from "./docked";
+import { letters } from "./police.ts";
 import { type Guest, guestsAt, seatsAt } from "./guests";
 import { banks, offered, SITS, type Aboard, type Seat } from "../seats/places.ts";
 import { placed } from "../seats/aboard";
 import { shore } from "../player/shore";
 import { narrows } from "./gates";
-import { boatRow, boatRules, fits, isBoat as isBoatKind, navigable, paddle, type BoatKind, type Helm } from "./helm";
+import { boatRow, boatRules, fits, isBoat as isBoatKind, navigable, paceAt, paddle, type BoatKind, type Helm } from "./helm";
 import { recorded } from "../sound/recorded";
 import { sounds } from "../games/sounds";
 import rules from "./life.json" with { type: "json" };
@@ -39,6 +40,12 @@ export const wanted = (metres: number, every: number, most: number) => Math.min(
 export const waterside = async (scene: THREE.Scene, world: Ground & { /** A boat drives there. */ wake?: (x: number, y: number, z: number, face: number, pace: number, long: number) => void; /** A blade goes into the water there. */ ring?: (s: Splash) => void }) => {
   const course = await laid(scene), folk = await company(scene), boots = await shod(scene, folk, false, rules.skaters.most), { list } = folk, fleet = rules.kinds.map((k) => boat(k.name, rules.room)), skaters: Skater[] = [], afloat: Afloat[] = [];
   for (const m of fleet) scene.add(m);
+  /** The letters of the police boats lie where the boats lie. */
+  const cutters = fleet[rules.kinds.findIndex((k) => k.name === "police-boat")], word = letters(), words = new THREE.InstancedMesh(word.geometry, word.material, rules.room);
+  words.instanceMatrix = cutters.instanceMatrix;
+  words.frustumCulled = false;
+  words.count = 0;
+  scene.add(words);
   const kept = new Map<BoatKind, Helm>(), sound = recorded(sounds());
   sound.wants("lapping");
   const held = holds(), when: { side: Side; u: number } = { side: 1, u: 0 }, inHand = new THREE.Matrix4(), seated = new THREE.Matrix4(), blades = forTools((name) => { const m = new THREE.InstancedMesh(toolOf(name), coat, rules.room * 2); m.count = 0; m.frustumCulled = false; m.castShadow = m.receiveShadow = true; m.name = `paddles ${name}`; scene.add(m); return m; });
@@ -46,9 +53,11 @@ export const waterside = async (scene: THREE.Scene, world: Ground & { /** A boat
   folk.learn(LESSON).then(() => { taught = true; }).catch((e: unknown) => { console.warn("nobody paddles", String(e)); });
   /** The ring where a blade goes in, for whoever sits at x, y and looks along `face`. */
   const rings = (kind: Paddled, side: Side, x: number, y: number, z: number, face: number): void => { const [left, , on] = tipOf(kind, held, side), c = Math.cos(face), s = Math.sin(face); world.ring?.({ x: x + c * on - s * left, y: y + s * on + c * left, z, speed: 0.9, size: 0.12 }); };
-  let active: Aboard | null = null, tended = 0, his: { model: BoatKind; now: () => Helm; shoves: (x: number, y: number, spin: number) => void } | null = null;
+  let active: Aboard | null = null, tended = 0, his: { model: BoatKind; now: () => Helm; /** So fast it can go here. */ pace: () => number; shoves: (x: number, y: number, spin: number) => void } | null = null;
   const water = (x: number, y: number): number | null => narrows(x, y) || world.solid(x, y) || (pier.stands() && dockAt(x, y)) ? null : world.wet(x, y);
   const share = (k: (typeof rules.kinds)[number]) => past() ? k.then : me.dream ? k.dream : k.today;
+  /** A boat without seats for others only lies at its dock. */
+  const drifts = (k: (typeof rules.kinds)[number]): number => (k.seats.length ? share(k) : 0);
   const openWater = (): boolean => navigable(world.month(), world.snow());
   const pier = docked(scene, openWater);
   const afloatHere = (model: BoatKind): boolean => openWater() && rules.kinds.some((k) => k.name === model && share(k) > 0);
@@ -62,8 +71,8 @@ export const waterside = async (scene: THREE.Scene, world: Ground & { /** A boat
   };
   const into = (model: BoatKind, start: Helm, board: (seat: Seat) => boolean): boolean => {
     if (active || !afloatHere(model)) return false;
-    const row = boatRow[model], startAt = { ...start, v: 0 }, seat: Seat = { ...startAt }, its = isPaddled(model) ? model : null, berth = { x: 0, z: its ? paddled[its].seat[0] : 0, road: 0, stepX: 0, stepZ: 0, floor: row.floor, turn: 0, ...(its && { sits: paddled[its].seat[1] - paddled[its].floor }) }, stroke = idle();
-    let now = startAt, spoke = 0, leaving = false;
+    const row = boatRow[model], startAt = { ...start, v: 0 }, seat: Seat = { ...startAt }, its = isPaddled(model) ? model : null, berth = { x: 0, z: its ? paddled[its].seat[0] : row.sits ?? 0, road: 0, stepX: 0, stepZ: 0, floor: row.floor, turn: 0, ...(its && { sits: paddled[its].seat[1] - paddled[its].floor }) }, stroke = idle();
+    let now = startAt, spoke = 0, leaving = false, pace = row.narrow?.pace ?? row.pace, looked2 = 0;
     const on: Aboard = {
       says: "Get off", gone: false, open: true, wish: 0, steer: 0, camera: row.shot, stands: false, side: -1,
       step: { x: now.x, y: now.y }, mid: { x: now.x, y: now.y }, floor: now.z, road: now.z, dx: 1, dy: 0, v: 0,
@@ -71,11 +80,12 @@ export const waterside = async (scene: THREE.Scene, world: Ground & { /** A boat
         tended = uni.uT.value;
         if (!afloatHere(model)) { active = rowed.now = null; on.gone = true; return; }
         if (!leaving && offered.within && !offered.boards) {
-          now = paddle(now, model, on.wish ?? 0, on.steer ?? 0, dt, water);
+          if (row.narrow && uni.uT.value > looked2) { looked2 = uni.uT.value + 0.3; const may = paceAt(now, row, water); pace += Math.sign(may - pace) * Math.min(1, Math.abs(may - pace)); }
+          now = paddle(now, { ...row, pace }, on.wish ?? 0, on.steer ?? 0, dt, water);
           if (its) {
             rowed.now = { kind: its, stroke };
             if (stroked(stroke, its, on.wish ?? 0, on.steer ?? 0, dt)) { sound.say("lapping", undefined, { much: 0.7 }); heldAt(its, "pulls", stroke.side, stroke.u, held); rings(its, stroke.side, seat.x, seat.y, now.z, now.face); }
-          } else if (Math.abs(now.v) > 0.4 && Math.abs(on.wish ?? 0) > 0.1 && (spoke -= dt) <= 0) {
+          } else if (!row.narrow && Math.abs(now.v) > 0.4 && Math.abs(on.wish ?? 0) > 0.1 && (spoke -= dt) <= 0) {
             sound.say("lapping", undefined, { much: 0.7 });
             spoke = boatRules.stroke;
           }
@@ -94,7 +104,7 @@ export const waterside = async (scene: THREE.Scene, world: Ground & { /** A boat
     set(Infinity);
     if (!board(seat)) return false;
     active = on;
-    his = { model, now: () => now, shoves: (x, y, spin) => { const to = { ...now, x: now.x + x, y: now.y + y, face: now.face + spin }; if (fits(to, model, water)) now = to; } };
+    his = { model, now: () => now, pace: () => pace, shoves: (x, y, spin) => { const to = { ...now, x: now.x + x, y: now.y + y, face: now.face + spin }; if (fits(to, model, water)) now = to; } };
     tended = uni.uT.value;
     kept.set(model, now);
     return true;
@@ -167,9 +177,9 @@ export const waterside = async (scene: THREE.Scene, world: Ground & { /** A boat
     const { every, most, edge, dream } = rules.boats, clear: Edges = me.dream ? [dream, dream] : [edge, edge], want = open ? wanted(near.length * STEP, every, most) : 0;
     while (afloat.length > want) afloat.pop();
     if (afloat.length < want) {
-      const ride = start(), all = rules.kinds.reduce((a, k) => a + share(k), 0);
+      const ride = start(), all = rules.kinds.reduce((a, k) => a + drifts(k), 0);
       let pick = chance() * all, what = 0;
-      while (what < rules.kinds.length - 1 && (pick -= share(rules.kinds[what])) > 0) what += 1;
+      while (what < rules.kinds.length - 1 && (pick -= drifts(rules.kinds[what])) > 0) what += 1;
       if (ride && !(what === 3 && afloat.some((b) => b.what === 3))) afloat.push({ ride: { ...ride, side: what === 3 ? 0.25 : 0.2 + chance() * 0.75 }, what, pace: rules.kinds[what].pace * (0.8 + chance() * 0.4), crew: rules.kinds[what].seats.map((_, n) => { /** Whoever sits behind is grown: somebody has to paddle. */ const kind = Math.floor(chance() * (n ? list.length : folk.grown)); return { kind, act: pose(kind, "sit"), seed: anyone() }; }) });
     }
     for (const m of fleet) m.count = 0;
@@ -203,6 +213,7 @@ export const waterside = async (scene: THREE.Scene, world: Ground & { /** A boat
         folk.put(b.crew[n].kind, at.x + Math.cos(at.face) * s, at.y + Math.sin(at.face) * s, at.z - deep - 0.16 + bob, at.face, 1, b.crew[n].act, b.crew[n].seed);
       });
     }
+    if (active && his) { const at = his.now(); world.wake?.(at.x, at.y, at.z, at.face, at.v, boatRow[his.model].long); }
     pier.step();
     if (open) for (const [model, p] of [...kept, ...[...pier.boats(rules.reach)].map((b): [BoatKind, Helm] => [b.kind, b.at])]) {
       if (!afloatHere(model) || gone(p)) continue;
@@ -211,6 +222,7 @@ export const waterside = async (scene: THREE.Scene, world: Ground & { /** A boat
       m.setMatrixAt(m.count++, place.compose(at3.set(p.x, p.z - rules.kinds[k].deep, -p.y), turn.setFromAxisAngle(up, p.face), one));
       m.instanceMatrix.needsUpdate = true;
     }
+    words.count = cutters.count;
   };
   const stay = (open: boolean, month: number, now: number) => {
     if (!open) return;

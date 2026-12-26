@@ -257,7 +257,7 @@ export const taking = (site: Site, buses: (x: number, y: number) => Iterable<Bus
       }
       if (got.first) {
         if (pays) purse.trade({ sum: -pays, says: `Rented a ${boatRow[model].says}` });
-        else { did(model === "tour" ? "tourboat" : "boat", true, boatRow[model].says); happen("took", model); }
+        else { did(model === "tour" ? "tourboat" : model === "police-boat" ? "policeboat" : "boat", true, boatRow[model].says); happen("took", model); }
         keepsIt({ model, paint: "" });
         if (got.people.length && shore) note({ symbol: "", says: "I was using that." }, SHOW);
       }
@@ -728,7 +728,7 @@ export const taking = (site: Site, buses: (x: number, y: number) => Iterable<Bus
       if (nearBoat) {
         if (nearBoat.key !== wasBoat?.key || uni.uT.value - said > TELLS) {
           said = uni.uT.value;
-          note({ symbol: "", says: ((pays) => (pays ? `Rent the ${boatRow[nearBoat.model].says}, ${money(pays, past())}` : `Take the ${boatRow[nearBoat.model].says}`))(costs({ rent: nearBoat.rent ?? null }, purse.get().money)), action: by() }, SHOW);
+          note({ symbol: "", says: nearBoat.model === "police-boat" ? "Steal the police boat" : ((pays) => (pays ? `Rent the ${boatRow[nearBoat.model].says}, ${money(pays, past())}` : `Take the ${boatRow[nearBoat.model].says}`))(costs({ rent: nearBoat.rent ?? null }, purse.get().money)), action: by() }, SHOW);
         }
         return;
       }

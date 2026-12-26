@@ -2,7 +2,7 @@ import { z } from "zod";
 import raw from "./docks.json" with { type: "json" };
 import { type BoatKind, boatRow, type Helm } from "./helm.ts";
 
-const n = z.number().positive(), kind = z.enum(["canoe", "kayak", "rowing", "tour"]), side = z.union([z.literal(1), z.literal(-1)]);
+const n = z.number().positive(), kind = z.enum(["canoe", "kayak", "rowing", "tour", "police-boat"]), side = z.union([z.literal(1), z.literal(-1)]);
 const table = z.strictObject({
   why: z.string(), high: n, gap: n, returns: n, rent: z.partialRecord(kind, n),
   docks: z.array(z.strictObject({ name: z.string().min(1), at: z.tuple([z.number(), z.number()]), face: z.number(), long: n, wide: n, level: n, boats: z.array(z.strictObject({ kind, along: n, side, beside: z.literal(true).optional() })).min(1) })).min(1),

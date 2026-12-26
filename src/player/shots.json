@@ -8,6 +8,7 @@
   "bike": { "back": 4.4, "side": 0, "up": 0.75, "wide": 62, "rush": 0.7, "roll": 0.12 },
   "board": { "back": 4.8, "side": 0, "up": 0.8, "wide": 64, "rush": 0.75, "roll": 0.18 },
   "boat": { "back": 5.7, "side": 0, "up": 1.7, "wide": 62, "rush": 0.6, "roll": 0.04 },
+  "cutter": { "back": 7.6, "side": 0, "up": 2.3, "wide": 62, "rush": 0.6, "roll": 0.03 },
   "launch": { "back": 20, "side": 0, "up": 3.8, "wide": 62, "rush": 0.6, "roll": 0.02 },
   "car": { "back": 7.4, "side": 0, "up": 1.0, "wide": 62, "rush": 0.8, "roll": 0.02 },
   "articulated": { "back": 22.0, "least": 9, "side": 0, "up": 4.1, "wide": 63, "rush": 0.7, "roll": 0.01 },

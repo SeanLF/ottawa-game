@@ -1,9 +1,9 @@
 import { z } from "zod";
 import rows from "./life.json" with { type: "json" };
 
-const n = z.number().positive(), name = z.enum(["canoe", "kayak", "rowing", "tour"]);
+const n = z.number().positive(), name = z.enum(["canoe", "kayak", "rowing", "tour", "police-boat"]);
 export type BoatKind = z.infer<typeof name>;
-export const boatRow = z.record(name, z.strictObject({ says: z.string(), long: n, wide: n, pace: n, push: n, turn: n, drag: n, floor: n, shot: z.enum(["boat", "launch"]) })).parse(rows.helm.kinds);
+export const boatRow = z.record(name, z.strictObject({ says: z.string(), long: n, wide: n, pace: n, push: n, turn: n, drag: n, floor: n, shot: z.enum(["boat", "launch", "cutter"]), /** How far ahead of its middle he sits. */ sits: z.number().optional(), /** With no more than so many metres of water across it goes slower. */ narrow: z.strictObject({ wide: n, pace: n }).optional() })).parse(rows.helm.kinds);
 export const boatRules = z.strictObject({ reach: n, shore: n, land: n, level: n, slice: n, stroke: n }).parse(rows.helm.rules);
 export const navigable = (month: number, snow: number): boolean => snow < 0.05 && month >= rows.boats.months[0] && month <= rows.boats.months[1];
 export const isBoat = (model: string): model is BoatKind => Object.hasOwn(boatRow, model);
@@ -22,6 +22,14 @@ export const fits = ({ x, y, z, face }: Helm, kind: BoatKind | Craft, water: Wat
   });
 };
 
+const CAST = 2.5;
+/** So fast it may go here. A fast boat slows down where both banks are near, as on the canal. */
+export const paceAt = ({ x, y, face }: Pick<Helm, "x" | "y" | "face">, { pace, narrow }: Pick<(typeof boatRow)[BoatKind], "pace" | "narrow">, water: Water): number => {
+  if (!narrow) return pace;
+  let across = 0;
+  for (const side of [1, -1]) for (let k = 1; k * CAST <= narrow.wide && water(x - Math.sin(face) * side * k * CAST, y + Math.cos(face) * side * k * CAST) !== null; k += 1) across += CAST;
+  return across < narrow.wide ? narrow.pace : pace;
+};
 export const paddle = (was: Helm, kind: BoatKind | Craft, go: number, side: number, dt: number, water: Water): Helm => {
   const { pace, push, turn, drag } = craftOf(kind);
   const n = Math.max(1, Math.ceil(dt / boatRules.slice)), h = dt / n;
