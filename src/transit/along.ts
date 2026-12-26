@@ -6,6 +6,7 @@ import { FLOOR, seatsOf, windowSeat } from "./seats.ts";
 /** A bus or a train, as somebody who rides along needs it. */
 export interface Carrier {
   id: object;
+  helm?: { allows: () => boolean; takes: () => boolean; says: string; rings: () => void; berth: Pick<Berth, "x" | "z" | "floor" | "turn"> };
   what: "bus" | "train";
   /** Brings it to where it is in this frame. It says no when it runs no more. */ goes: (dt: number) => boolean;
   /** One of its parts, as it stands now. */ part: (k: number) => Car;
@@ -50,10 +51,19 @@ export const seatOn = (c: Carrier, x: number, y: number): Seat | null => {
   const on: Aboard = { goes: (dt) => {
     if (on.gone || !c.goes(dt)) { on.gone = true; return; }
     berth.stepX = c.side * STEP; on.side = c.side;
-    his.id = c.id; his.part = by.k; his.kept = kept; his.live = true;
-    placed(seat, on, c.part(by.k), berth, dt);
+    his.id = c.id; his.part = by.k; his.kept = on.wish === undefined ? kept : -1; his.live = true;
+    placed(seat, on, c.part(by.k), on.wish === undefined || !c.helm ? berth : { ...berth, ...c.helm.berth }, on.align ? Infinity : dt);
     c.tells(on);
   }, gone: false, says: "Ride along", what: c.what, stands: kept < 0, step: { x: 0, y: 0 }, mid: { x: 0, y: 0 }, side: c.side, floor: 0, road: 0, dx: 1, dy: 0, v: 0, open: true, holds: c.holds };
+  const helm = by.k === 0 && c.helm;
+  if (helm && helm.allows()) on.takes = { direct: true, says: helm.says, go: () => {
+    if (!helm.takes()) return;
+    on.takes = undefined;
+    on.wish = 0;
+    on.align = true;
+    on.rings = helm.rings;
+    on.stands = true;
+  } };
   placed(seat, on, c.part(by.k), berth, Infinity);
   c.tells(on);
   return seat;

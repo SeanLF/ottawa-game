@@ -13,15 +13,17 @@ vec3 moved(vec3 p, float solid) {
   return p;
 }`;
 export const varyings = "varying vec3 vAt; varying vec3 vEye; varying vec4 vSign; varying vec4 vLamp; varying vec2 vSelf;";
+export const livery = `vec3 livery(vec3 p, vec2 span) {
+  float q = span.x - p.z, edge = max(1.0 - 0.44 * smoothstep(0.7, 3.6, q), 0.56 + 2.7 * pow(smoothstep(span.y - 6.2, span.y + 0.4, q), 1.5)), w = fwidth(p.y - edge) + 0.004, red = 1.0 - smoothstep(-w, w, p.y - edge), line = smoothstep(-w, w, p.y - edge - 0.07) * (1.0 - smoothstep(-w, w, p.y - edge - 0.115));
+  return mix(vec3(0.80, 0.81, 0.80), vec3(0.56, 0.018, 0.014), max(red, line));
+}
+`;
 export const paint = `
 uniform vec2 uRoom; uniform vec2 uDoors; uniform vec2 uLong; uniform mat4 projectionMatrix; uniform sampler2D uBlind; uniform vec2 uCells; uniform vec2 uDots; uniform float uT; uniform float uLeaf;
 float toss(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 float is(float kind, float what) { return step(abs(kind - what), 0.03); }
 vec3 coat(float who) { return (0.03 + 0.20 * pow(toss(vec2(who, 1.0)), 2.0)) * mix(vec3(0.62, 0.74, 1.0), vec3(1.0, 0.74, 0.52), toss(vec2(who, 2.0))) + vec3(0.20, 0.0, 0.01) * step(0.9, toss(vec2(who, 4.0))); }
-vec3 livery(vec3 p) {
-  float q = uLong.x - p.z, edge = max(1.0 - 0.44 * smoothstep(0.7, 3.6, q), 0.56 + 2.7 * pow(smoothstep(uLong.y - 6.2, uLong.y + 0.4, q), 1.5)), w = fwidth(p.y - edge) + 0.004, red = 1.0 - smoothstep(-w, w, p.y - edge), line = smoothstep(-w, w, p.y - edge - 0.07) * (1.0 - smoothstep(-w, w, p.y - edge - 0.115));
-  return mix(vec3(0.80, 0.81, 0.80), vec3(0.56, 0.018, 0.014), max(red, line));
-}
+${livery}
 vec3 leafy(vec3 c, vec3 p) {
   if (c.r > 0.3 && c.g < 0.1) return mix(vec3(0.010, 0.085, 0.055), vec3(0.62, 0.27, 0.035), step(1.317, abs(p.x)));
   if (min(c.r, min(c.g, c.b)) < 0.55) return c;
@@ -73,7 +75,7 @@ vec3 blind(vec4 s) {
 export const colour = `
 float kind = vColor.a; if (vLamp.w < 0.99 && vLamp.w < toss(floor(gl_FragCoord.xy))) discard;
 bool glass = is(kind, 0.251) > 0.5, inner = is(kind, 0.314) > 0.5, sign = is(kind, 0.125) > 0.5, body = is(kind, 0.502) > 0.5; vec3 glow = vec3(0.0); gl_FragDepth = gl_FragCoord.z;
-diffuseColor.rgb = body ? livery(vAt) : uLeaf > 0.5 && is(kind, 0.0) > 0.5 ? leafy(vColor.rgb, vAt) : vColor.rgb; ploughed = glass || sign || inner ? 1.0 : 0.45;
+diffuseColor.rgb = body ? livery(vAt, uLong) : uLeaf > 0.5 && is(kind, 0.0) > 0.5 ? leafy(vColor.rgb, vAt) : vColor.rgb; ploughed = glass || sign || inner ? 1.0 : 0.45;
 float lit = clamp(uNight * 1.6, 0.0, 1.0); vec3 ray = normalize(vAt - vEye);
 if ((glass || inner) && abs(vAt.x) < 1.32) { vec4 room = cabin(vAt, ray, max(lit, inner ? 0.35 : 0.12)); float eye = distance(vAt, vEye), deep = -vViewPosition.z * (eye + room.w) / eye; glow = room.rgb * (inner ? 1.0 : 0.62); diffuseColor.rgb = vec3(0.012); gl_FragDepth = clamp((projectionMatrix[2][2] * deep + projectionMatrix[3][2]) / -deep * 0.5 + 0.5, 0.0, 1.0); }
 if (sign) { glow = blind(vSign); diffuseColor.rgb = vec3(0.006); }

@@ -1,7 +1,15 @@
 import * as THREE from "three";
-import { me } from "../core";
+import { me, uni } from "../core";
+import { TOO_SMALL } from "../you/young";
+import { young } from "../you/who";
+import { note } from "../chrome/view";
+import { past } from "../past";
+import { sounds } from "../games/sounds";
+import { recorded } from "../sound/recorded";
+import { happen } from "../happens";
+import { railRoom, railSpeed, rule } from "./drive";
 import type { Car } from "../seats/aboard.ts";
-import { banks } from "../seats/places.ts";
+import { banks, offered } from "../seats/places.ts";
 import { flow } from "../world";
 import { type Coach, coach, leaf, type Look, type Section } from "./coach";
 import { type Carrier, his, said, seatOn } from "./along.ts";
@@ -11,7 +19,7 @@ import { long, parts, type Place, places, wide } from "./cars";
 import kinds from "./kinds.json" with { type: "json" };
 import rules from "./rules.json" with { type: "json" };
 import { type Plan, queue } from "./queue";
-import type { Box } from "./sight";
+import { clash, type Box } from "./sight";
 import { at, type Moment, open, type Path, type Raw, running, spot, TRAIN, type Trip, TUNNEL } from "./timetable";
 import { type Station, track } from "./track";
 import { tubes } from "./tube.ts";
@@ -19,7 +27,7 @@ import { tubes } from "./tube.ts";
 export interface Rails extends Pick<Raw, "routes" | "signs" | "stops" | "paths" | "runs" | "trips"> { edges: number[]; stations: Station[] }
 /** What the buses have for the trains: the clock of the next step, and the cabin he sits in. */
 interface Shared { clockIn: (dt: number) => number; cabin: Cabins }
-interface Train { trip: Trip; path: Path; now: Moment; roll: number; brake: number; seen: number; seed: number; load: number; boxes: Box[]; /** It has moved already in this frame. */ moved: boolean }
+interface Train { own?: { wish: number; horn: number }; delay?: number; trip: Trip; path: Path; now: Moment; roll: number; brake: number; seen: number; seed: number; load: number; boxes: Box[]; /** It has moved already in this frame. */ moved: boolean }
 const { train: how } = rules, { tyre } = kinds.train;
 /** How high a platform is over the rails, and how long he may need to get in. */
 const STAGE = 0.35, BOARDS = 3.5;
@@ -34,12 +42,40 @@ export const trains = async (scene: THREE.Scene, raw: Rails, sections: Section[]
   const waiting = await queue(book, fleet, land, platform(raw, new Map(sections.map((s) => [s.id, s.doors]))));
   const place = new THREE.Matrix4(), ahead = new THREE.Vector3(), up = new THREE.Vector3(), left = new THREE.Vector3();
   let listed = -1e9, clock = -1e9, runs = false;
+  let owned: Train[] = [];
+  const sound = recorded(sounds());
+  sound.wants("horn long");
+  const horn = (t: Train): void => {
+    if (!t.own || uni.uT.value - t.own.horn < rule.hornAgain) return;
+    t.own.horn = uni.uT.value;
+    sound.say("horn long", undefined, { rate: 0.65 });
+  };
+  const boxesAt = (t: Pick<Train, "path" | "now">): Box[] => places(t.path, t.now.s).map((f) => {
+    const section = models.get(f.id)!.section;
+    return { ...f, front: section.front, rear: section.rear, wide, v: t.now.v };
+  });
   const tunnels = tubes(scene), names = raw.stops.map(([, , name]) => said(name)), shut = raw.stops.map(([, , name]) => raw.stations.some((s) => s.name === name && s.under));
   /** The stop where it stands, unless it is underground: there is no platform to go to yet, so its doors stay shut. */
   const doorOf = ({ trip, now }: Train): number => (now.stop < 0 || shut[trip.stops[now.stop]] ? 0 : now.door * (Math.sign(raw.edges[trip.stops[now.stop]]) || 1));
   const moves = (t: Train, now: number, dt: number): void => {
     const was = t.now;
-    t.now = at(t.trip, t.path, now);
+    if (t.own) {
+      const m = his.id === t ? t.own.wish : -1, nose = was.s + long / 2;
+      const track = [...fleet.values()].filter((o) => o !== t).flatMap((o) => boxesAt(o));
+      const { room, person } = railRoom(t.path, nose, track, land.crowd() ?? []);
+      if (person) horn(t);
+      const end = Math.min(t.path.long - long / 2, t.trip.dist.at(-1) ?? t.path.long);
+      const v = railSpeed(t.path, nose, was.v, m, Math.max(0, Math.min(room, end - was.s)), dt), s = was.s + v * dt;
+      const stop = v < rule.halt ? t.trip.dist.findIndex((d) => Math.abs(d - s) < rule.platform) : -1;
+      t.now = { s, v, stop, door: stop >= 0 ? 1 : 0 };
+    } else {
+      const next = at(t.trip, t.path, now - (t.delay ?? 0)), d = next.s - was.s;
+      const { room } = owned.length ? railRoom(t.path, was.s + long / 2, owned.flatMap(boxesAt), []) : { room: Infinity };
+      if (d > room) {
+        t.delay = (t.delay ?? 0) + dt;
+        t.now = { s: was.s, v: 0, stop: -1, door: 0 };
+      } else t.now = next;
+    }
     t.roll = (t.roll + Math.max(0, t.now.s - was.s) / tyre) % (Math.PI * 2);
     t.brake = t.now.v < 0.15 || (was.v - t.now.v) / Math.max(dt, 1e-3) > 0.4 ? Math.min(1, t.brake + dt * 9) : Math.max(0, t.brake - dt * 5);
   };
@@ -50,11 +86,22 @@ export const trains = async (scene: THREE.Scene, raw: Rails, sections: Section[]
     const sideOf = (): 1 | -1 => (raw.edges[stops[t.now.stop]] < 0 ? 1 : -1);
     const one: Carrier = {
       id: t, what: "train", seed, load, side: sideOf(), road: STAGE, parts: places(path, t.now.s).flatMap(({ id }) => models.get(id) ?? []),
-      goes: (dt) => { const now = clockIn(dt); if (!runs || fleet.get(trip) !== t || Math.abs(now - clock) > 5 || now > trip.to - 1) return false; if (!t.moved) { moves(t, now, dt); t.moved = true; } if (t.now.stop >= 0) one.side = sideOf(); places(path, t.now.s, HIS); return true; },
+      helm: {
+        says: rule.says, allows: () => !past() && Math.abs(doorOf(t)) > 0.6,
+        takes: () => {
+          if (young()) { note({ symbol: "", says: TOO_SMALL }, 1600); return false; }
+          if (past() || !runs || fleet.get(trip) !== t || Math.abs(doorOf(t)) <= 0.6) return false;
+          if (!t.own) { t.own = { wish: 0, horn: -Infinity }; owned.push(t); happen("took", "train"); }
+          return true;
+        },
+        rings: () => horn(t), berth: { x: rule.cab.side, z: rule.cab.front, floor: rule.cab.sill, turn: 0 },
+      },
+      goes: (dt) => { const now = clockIn(dt); if (!runs || fleet.get(trip) !== t || (!t.own && (Math.abs(now - clock) > 5 || now - (t.delay ?? 0) > trip.to - 1))) return false; if (!t.moved) { moves(t, now, dt); t.moved = true; } if (t.now.stop >= 0) one.side = sideOf(); places(path, t.now.s, HIS); return true; },
       part: (k) => { const f = (HIS.length ? HIS : places(path, t.now.s, HIS))[k]; car.x = f.x; car.y = f.y; car.z = f.z; car.dx = f.dx; car.dy = f.dy; car.rise = f.rise; car.v = t.now.v; return car; },
       tells: (on) => {
         const { stop, s } = t.now;
         on.open = Math.abs(doorOf(t)) > 0.6;
+        if (on.wish !== undefined && t.own) { t.own.wish = offered.within ? on.wish : 0; on.next = ""; return; }
         if (stop >= 0 && on.next !== undefined) return;
         const next = stop >= 0 ? stop + 1 : trip.dist.findIndex((d) => d > s + 0.6), out = next < 0 ? -1 : stops.findIndex((k, q) => q >= next && !shut[k]);
         on.out = names[stops[out]];
@@ -66,7 +113,7 @@ export const trains = async (scene: THREE.Scene, raw: Rails, sections: Section[]
   banks.set("trains", { near: function* (x, y) {
     if (!runs) return;
     for (const t of fleet.values()) {
-      if (t.now.stop < 0 || t.now.stop === t.trip.stops.length - 1 || t.seen < 0.9 || Math.abs(doorOf(t)) < 0.6 || at(t.trip, t.path, clock + BOARDS).stop < 0 || !t.boxes.some((b) => Math.hypot(b.x - x, b.y - y) < 20)) continue;
+      if (t.now.stop < 0 || t.now.stop === t.trip.stops.length - 1 || t.seen < 0.9 || Math.abs(doorOf(t)) < 0.6 || (!t.own && at(t.trip, t.path, clock + BOARDS - (t.delay ?? 0)).stop < 0) || !t.boxes.some((b) => Math.hypot(b.x - x, b.y - y) < 20)) continue;
       HIS.length = 0;
       const seat = seatOn(carrier(t), x, y);
       if (seat) yield seat;
@@ -78,11 +125,17 @@ export const trains = async (scene: THREE.Scene, raw: Rails, sections: Section[]
     rides.length = 0;
     way.step();
     leaf.value = me.dream;
-    if (!on) fleet.clear();
+    if (!on) { fleet.clear(); owned = []; }
     else {
-      if (Math.abs(clock - listed) > 1) { for (const trip of running(book.trips, clock)) if (!fleet.has(trip)) { const seed = ((trip.id * 0.61803) % 1 + 1) % 1; fleet.set(trip, { moved: false, trip, path: book.path(trip.path), now: at(trip, book.path(trip.path), clock), roll: seed, brake: 0, seen: listed < 0 || Math.abs(clock - listed) > 5 ? 1 : 0, seed, load: Math.min(0.9, 0.1 + 0.6 * flow("people") * (0.5 + seed)), boxes: [] }); } listed = clock; }
+      if (Math.abs(clock - listed) > 1) { for (const trip of running(book.trips, clock)) if (!fleet.has(trip)) {
+        const path = book.path(trip.path), now = at(trip, path, clock);
+        if (owned.length) {
+          const entering = boxesAt({ path, now });
+          if (owned.some((t) => boxesAt(t).some((a) => entering.some((b) => clash(a, b))))) continue;
+        }
+        const seed = ((trip.id * 0.61803) % 1 + 1) % 1; fleet.set(trip, { moved: false, trip, path: book.path(trip.path), now: at(trip, book.path(trip.path), clock), roll: seed, brake: 0, seen: listed < 0 || Math.abs(clock - listed) > 5 ? 1 : 0, seed, load: Math.min(0.9, 0.1 + 0.6 * flow("people") * (0.5 + seed)), boxes: [] }); } listed = clock; }
       for (const [trip, t] of fleet) {
-        const was = t.now, gone = clock > trip.to || clock < trip.from;
+        const was = t.now, schedule = clock - (t.delay ?? 0), gone = !t.own && (schedule > trip.to || schedule < trip.from);
         if (!t.moved) moves(t, clock, dt);
         t.moved = false;
         t.seen = Math.max(0, Math.min(1, t.seen + (gone ? -dt : dt) / 0.8));

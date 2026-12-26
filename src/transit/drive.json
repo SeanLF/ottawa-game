@@ -1,0 +1,7 @@
+{
+  "says": "Drive the train",
+  "cab": { "side": 0, "front": 2.3, "sill": 0.5 },
+  "push": 1.05, "brake": 2.8, "drag": 0.12, "top": 22,
+  "clearance": 4, "scan": 118, "sample": 1.2, "person": 1.75, "level": 1.7,
+  "curve": 18, "halt": 0.35, "platform": 1.2, "hornAgain": 4
+}

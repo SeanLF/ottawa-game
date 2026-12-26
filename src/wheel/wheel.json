@@ -55,6 +55,7 @@
       { "id": "pickup", "about": "Heavy. Most things in its way give in.", "says": "Truck", "symbol": "car.fill", "found": ["truck"], "not": ["old", "solarpunk"] },
       { "id": "firetruck", "about": "Very long and very red. Being seen in it still costs.", "says": "Fire truck", "symbol": "car.fill", "found": ["firetruck"], "not": ["old", "solarpunk"] },
       { "id": "plough", "about": "A blade as wide as the lane, in any month.", "says": "Snow plough", "symbol": "car.fill", "found": ["plough"], "not": ["old", "solarpunk"] },
+      { "id": "citybus", "about": "A city bus with the route sign off.", "says": "City bus", "symbol": "car.fill", "found": ["citybus"], "not": ["old", "solarpunk"] },
       { "id": "schoolbus", "about": "Slow to start, slow to turn, hard to miss.", "says": "School bus", "symbol": "car.fill", "found": ["schoolbus"], "not": ["old", "solarpunk"] },
       { "id": "blower", "about": "For the sidewalks. In no hurry at all.", "says": "Snow tractor", "symbol": "snowflake", "found": ["blower", "sweeper", "tractor"], "not": ["old", "solarpunk"] },
       { "id": "cart", "about": "One horse and two wheels. Hold on.", "says": "Cart", "symbol": "figure.equestrian.sports", "found": ["cart", "cart-snow"], "not": ["today", "solarpunk", "cyberpunk"] },
