@@ -27,7 +27,8 @@ import { ground as circles } from "./rounds.ts";
 import { greets, tillAt } from "./till.ts";
 
 const CITY = process.env.CITY ?? "http://127.0.0.1:8318", up = await fetch(`${CITY}/frame`).then((r) => r.ok, () => false), skip = up ? false : "the data server is away";
-const ask = async <T>(path: string): Promise<T> => (await fetch(CITY + path)).json() as Promise<T>, floats = (s: string): Float32Array => { const b = Buffer.from(s, "base64"); return new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + (b.byteLength & ~3))); };
+/** The long tests before a question outlast the server's patience with an idle connection: the second try opens a new one. */
+const ask = async <T>(path: string): Promise<T> => (await fetch(CITY + path).catch(() => fetch(CITY + path))).json() as Promise<T>, floats = (s: string): Float32Array => { const b = Buffer.from(s, "base64"); return new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + (b.byteLength & ~3))); };
 const SIZE = 128, WEST = -12, EAST = 11, SOUTH = -13, NORTH = 11, FREE = 0.45, CELL = 0.1;
 interface Raw { i: number; j: number; n: number; own: number[]; signs: Sign[]; walls: string; feet: string; ground: string; tops: string }
 const read = (t: Raw) => { const walls = floats(t.walls), feet = floats(t.feet), stands = standing(walls); return { ...t, signs: corrected(t.signs), walls, roofs: Uint8Array.from(Buffer.from(t.tops, "base64")), soil: floats(t.ground), stands, houses: t.own.map((own, k): House => ({ own, sides: outlines(walls, feet, k).filter((r) => r.from === 0).flatMap((r) => r.sides) })).filter((h) => h.sides.length) }; };
