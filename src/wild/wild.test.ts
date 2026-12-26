@@ -41,6 +41,8 @@ test("antlers of an elk and a buck are slim beams with tines, near and from far 
     const all = [...rows].sort(([a], [b]) => a - b).map(([, at]) => ({ mid: at[g.chord], wide: Math.max(...at.map((p) => Math.hypot(p[0] - at[g.chord][0], p[1] - at[g.chord][1], p[2] - at[g.chord][2]))) }));
     let area = 0, long = 0;
     all.slice(1).forEach((r, k) => { const d = Math.hypot(...r.mid.map((v, n) => v - all[k].mid[n])); long += d; area += d * (r.wide + all[k].wide) / 2; });
+    const rims = (under: boolean): number[][] => { const at: number[][] = []; for (let k = 0; k < cells.length; k += 20) if (Math.abs(cells[k + 9] - 0.992) < 1e-4 && cells[k + 10] > 0) at.push([...cells.subarray(k, k + 3)]); const half = at.length / 2, wide = g.chord + 1; return at.slice(under ? half : 0, under ? at.length : half).filter((_, k) => k % wide === 0 || k % wide === g.chord); }, under = rims(true);
+    rims(false).forEach((p, k) => assert.ok(Math.hypot(p[0] - under[k][0], p[1] - under[k][1], p[2] - under[k][2]) < 1e-5, `${kind} is open at its edge`));
     assert.ok(area / long < 0.11 && all.some((r) => r.wide > 0.12), `${kind}: ${(area / long).toFixed(3)} m wide over ${long.toFixed(2)} m`);
   }
 });
