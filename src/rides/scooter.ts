@@ -7,6 +7,7 @@ import { tipped } from "../tricks/rules.ts";
 import { bent } from "../tricks/tuck.ts";
 import { nodded } from "./knock.ts";
 import { soft, tinted } from "./parts";
+import { years } from "../you/who";
 
 interface About { id: string; poses: string; bones: number; frames: number; leans: number; kick: Act }
 const R = 0.1, REAR = -0.42, FRONT = 0.5, TOP = 0.11, METAL = 0xaab2b4, DARK = 0x26292b, DECK = 0x3f7f74, BRIGHT = 0xe0a13c, GLIDE = 2.4;
@@ -25,7 +26,7 @@ const steer = () => mergeGeometries([
 const wheel = () => mergeGeometries([tinted(new THREE.TorusGeometry(R - 0.013, 0.013, 10, 32), DARK), tinted(new THREE.CylinderGeometry(R - 0.014, R - 0.014, 0.012, 28).rotateX(Math.PI / 2), 0xe9e2d2), ...[0, 1, 2].map((k) => tinted(new THREE.BoxGeometry(0.024, (R - 0.02) * 2, 0.018).rotateZ(k * Math.PI / 3), METAL))]);
 export const scooter = async (scene: THREE.Scene, row: Wheels): Promise<Drawer> => {
   const { id, poses, bones, frames, leans, kick }: About = await fetch("/models/folk/me-scooter.json").then((r) => { if (!r.ok) throw new Error(`me-scooter.json ${r.status}`); return r.json(); });
-  const floor = { value: 0 }, me = await figure(id, bones, frames, floor, poses, false, true), knees = bent(poses, bones), all = new THREE.Group(), under = new THREE.Group(), front = new THREE.Group(), tail = new THREE.Group(), plank = new THREE.Group(), wheels = [new THREE.Group(), new THREE.Group()], stance: Act = [0, leans, 0, 0], tip = new THREE.Quaternion(), ahead = new THREE.Vector3(1, 0, 0), side = new THREE.Vector3(0, 0, 1), dive = new THREE.Quaternion();
+  const floor = { value: 0 }, me = await figure(id, bones, frames, floor, poses, false, true, false, "ride"), knees = bent(poses, bones), all = new THREE.Group(), under = new THREE.Group(), front = new THREE.Group(), tail = new THREE.Group(), plank = new THREE.Group(), wheels = [new THREE.Group(), new THREE.Group()], stance: Act = [0, leans, 0, 0], tip = new THREE.Quaternion(), ahead = new THREE.Vector3(1, 0, 0), side = new THREE.Vector3(0, 0, 1), dive = new THREE.Quaternion();
   const put = (g: THREE.BufferGeometry, into: THREE.Group) => { const solid = new THREE.Mesh(g, dress(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, metalness: 0.15, side: THREE.DoubleSide }), false, { uFloor: floor }, false)), shade = new THREE.Mesh(g, dress(dark(), true, { uFloor: floor }, false)); solid.receiveShadow = shade.receiveShadow = true; into.add(solid, shade); }, round = wheel();
   put(deck(), plank);
   put(steer(), front);
@@ -59,6 +60,7 @@ export const scooter = async (scene: THREE.Scene, row: Wheels): Promise<Drawer> 
     floor.value = p.z;
     const { tip: dip, lift } = nodded(row.knock, p.nod);
     const { trick } = p, rears = trick?.pitch ?? 0, on = tipped("scooter", rears);
+    all.scale.setScalar(years().size);
     all.position.set(p.x + Math.cos(p.face) * on.ahead, p.z + lift + on.up, -p.y - Math.sin(p.face) * on.ahead);
     all.quaternion.setFromAxisAngle(up, p.face + (trick?.spin ?? 0)).multiply(dive.setFromAxisAngle(side, rears + (trick?.rocks ?? 0) - dip)).multiply(tip.setFromAxisAngle(ahead, p.empty ? p.empty.roll : p.lean * 0.55));
     tail.rotation.y = trick?.yaw ?? 0;

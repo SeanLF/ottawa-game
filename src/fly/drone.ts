@@ -7,6 +7,7 @@ import { about } from "../rides/board";
 import { tinted } from "../rides/parts";
 import type { Flyer } from "./flight.ts";
 import { aloft, eased, solid } from "./parts";
+import { years } from "../you/who";
 
 const R = 0.6, PLANK = 0.1, THICK = 0.045, OUT = 0.98, DUCT = 0.36, TALL = 0.13, FEET = 0.24, WOOD = [0xb07a45, 0xa36d3a, 0xbb8650, 0x9c6735], BRASS = 0xb98a35, CANVAS = 0xd9c9a3, DARK = 0x2b2622, CORNERS = [1, 3, 5, 7].map((k) => k * Math.PI / 4);
 const rod = (a: THREE.Vector3, b: THREE.Vector3, r: number, tone: number) => { const way = b.clone().sub(a); return tinted(new THREE.CylinderGeometry(r, r, way.length(), 10).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), way.clone().normalize())).translate(...a.clone().add(b).multiplyScalar(0.5).toArray()), tone); };
@@ -25,7 +26,7 @@ const rotor = (floor: THREE.IUniform<number>) => {
 };
 /** A round wooden deck that four rotors in canvas rings carry. He stands on it as on the board. */
 export const drone = async (scene: THREE.Scene, row: Flyer): Promise<Drawer> => {
-  const floor = { value: 0 }, { id, bones, frames, board: { first, leans, rushes } } = await about(), me = await figure(id, bones, frames, floor, id, false, true), all = new THREE.Group(), rotors = CORNERS.map(() => rotor(floor));
+  const floor = { value: 0 }, { id, bones, frames, board: { first, leans, rushes } } = await about(), me = await figure(id, bones, frames, floor, id, false, true, false, "ride"), all = new THREE.Group(), rotors = CORNERS.map(() => rotor(floor));
   all.add(me.whole, solid(mergeGeometries([...planks(), ...ducts()]), floor, { roughness: 0.75 }), solid(mergeGeometries(metal()), floor, { roughness: 0.35, metalness: 0.6 }));
   rotors.forEach(({ whole }, k) => { whole.position.set(Math.cos(CORNERS[k]) * OUT, 0, Math.sin(CORNERS[k]) * OUT); all.add(whole); });
   all.name = "drone";
