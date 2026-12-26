@@ -34,7 +34,8 @@ test("on 1 July nothing is stolen in the crowd on the Hill, and the day after it
   Object.assign(today, { month: 7, day: 2 });
   assert.ok(!nothingStolen({ x: -160, y: 348 }));
 });
-test("nobody commits a crime as Captain Canada or in the Canada Day shirt, in other clothes he is free again", () => {
-  assert.ok(sworn("captain", false) && sworn("shirt", false) && sworn("none", true));
+test("nobody commits a crime dressed as somebody who protects people, in other clothes he is free again", () => {
+  for (const one of ["captain", "shirt", "mountie", "parliament", "firefighter", "guard"]) assert.ok(sworn(one, false), one);
+  assert.ok(sworn("none", true));
   assert.ok(!sworn("none", false) && !sworn("hockey", false));
 });

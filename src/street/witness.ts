@@ -1,3 +1,4 @@
+import { oath } from "../taking/oath";
 import { alarm } from "../alarm.ts";
 import { see } from "../chrome/view";
 import { input } from "../controls";
@@ -40,7 +41,7 @@ export const witness = {
   begin: (to: Site): void => { site = to; },
   step: (): void => {
     const t = uni.uT.value, crowd = site?.crowd();
-    held = input.layers.includes("armed") && world.get().game === "none" && me.lift < 3 ? (isBlade(see("hand")) ? "blade" : "gun") : null;
+    held = input.layers.includes("armed") && world.get().game === "none" && me.lift < 3 && !oath() ? (isBlade(see("hand")) ? "blade" : "gun") : null;
     if (!held) { watched.now = false; return; }
     if (knows === null && crowd) { knows = false; crowd.learn(POSES).then(() => { knows = true; }).catch((e: unknown) => { console.warn("nobody puts the hands up", String(e)); }); }
     if (t - told < TELLS) return;

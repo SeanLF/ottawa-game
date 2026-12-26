@@ -1,3 +1,4 @@
+import { oath } from "./oath";
 import { alarm } from "../alarm.ts";
 import { me, uni } from "../core";
 import { grazed, through } from "../games/zombies/bystander.ts";
@@ -26,7 +27,7 @@ export const indoors = (view: NonNullable<Site["view"]>, sounds: ReturnType<type
   let range: Range | null = null, house: Inside | null = null, fired: Inside | null = null, last = -Infinity, began = 0, screams = 0, next = Infinity;
   const heard = (p: { x: number; y: number }): { left: number; far: number } => ({ left: Math.sin(Math.atan2(p.y - me.y, p.x - me.x) - me.look), far: Math.hypot(p.x - me.x, p.y - me.y) });
   const targets = (): Target[] => {
-    if (!house) return [];
+    if (!house || oath()) return [];
     const { folk, standers } = house.souls(height());
     return [
       ...(folk?.people ?? []).filter((p) => folk && !folk.child(p) && !folk.spared(p) && folk.parts.get(p)?.shown !== "pram" && panic.of(p)?.does !== "hit").map((p): Target => ({ x: p.x, y: p.y, z: p.z, face: p.face, size: p.size, p, who: p, own: p.own, walks: true, high: folk?.nameOf(p).startsWith("Female") ?? false })),
