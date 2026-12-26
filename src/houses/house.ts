@@ -1,7 +1,7 @@
 import { ShapeUtils, Vector2 } from "three";
 import { afar } from "./afar.ts";
 import { front } from "./front.ts";
-import type { Room } from "./lot.ts";
+import { type Room, TOWER } from "./lot.ts";
 import { filled, inset, type Ring, type Side, sideOf } from "./outline.ts";
 import { type Bones, bonesOf, gabled, ridged } from "./ridge.ts";
 import { pierced, window } from "./opening.ts";
@@ -16,7 +16,6 @@ export const plain = (face: Face): Face => ({
   ...face, on: undefined, span: [0, 1], each: face.each * 1.5, ground: { tall: face.ground.tall, units: [] }, piers: undefined, quoins: undefined, swags: undefined, porch: undefined, bays: undefined, escape: undefined, cornice: face.cornice && { ...face.cornice, deep: 0.12, on: "none" },
   floors: face.floors.map((r) => ({ ...r, each: undefined, lights: Math.min(r.lights, 2), w: Math.min(r.w, 0.4), hood: "none", key: false, out: 0, shutters: undefined, balcony: undefined, awning: undefined })),
 });
-const TALL = 18;
 /** A tower looks the same from all sides. Only its shops stay at the street. */
 const around = (face: Face): Face => ({ ...face, on: undefined, span: [0, 1], ground: { ...face.ground, units: [], sign: undefined }, porch: undefined, bays: undefined, escape: undefined });
 /** The upper part of a tower has no ground floor. */
@@ -104,7 +103,7 @@ const ends = (bones: Bones, sides: readonly Side[], role: ReturnType<typeof role
 export const house = (ask: Ask): Sink => {
   const { row, ring: { sides, base, from, top }, seed, fine } = ask, s = sink(), role = roles(ask), roof = row.roof, on = Math.max(0, role.findIndex((r) => typeof r !== "string")), crown = ask.crown !== false, ridge = crown && (roof.form === "gable" || roof.form === "hip"), boxed = ridge && filled(sides, sides[on]) > BOXED, bones = ridge && !boxed ? bonesOf(sides) : null;
   const steep = bones ? Math.min(row.faces[0].aged ? SPIRE : STEEP, roof.tall / bones.most) : 0, sloped = bones ? bones.most * steep : boxed || (roof.form === "mansard" && crown) ? roof.tall : 0, eave = top - sloped;
-  const first = row.faces[0], faces = role.map((r) => (r === "blank" ? null : from > 0 ? [lifted(typeof r === "string" ? first : r[0])] : r === "plain" ? [top > TALL ? around(first) : plain(first)] : r)), wall = dyed(first.wall.tone, first.wall.made);
+  const first = row.faces[0], faces = role.map((r) => (r === "blank" ? null : from > 0 ? [lifted(typeof r === "string" ? first : r[0])] : r === "plain" ? [top > TOWER ? around(first) : plain(first)] : r)), wall = dyed(first.wall.tone, first.wall.made);
   sides.forEach((side, k) => {
     const f = frameOf(side, base, eave), own = faces[k], next = (d: number) => { const j = (k + d + sides.length) % sides.length, [p, q] = d > 0 ? [side, sides[j]] : [sides[j], side]; return role[j] !== "blank" && (p.b[0] - p.a[0]) * (q.b[1] - q.a[1]) - (p.b[1] - p.a[1]) * (q.b[0] - q.a[0]) > 0; };
     if (!own) { rect(s, f, 0, f.long, from || side.foot - 2.5, eave, 0, wall); return; }

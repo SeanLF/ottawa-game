@@ -20,7 +20,8 @@ import { fitted, packed } from "../design/shops";
 import { type Fronts, type Sign, signs } from "../signs";
 import { dropFronts, type Fronted, showFronts } from "../design/fronts";
 import type { Roof } from "../design/roofplan";
-import { type Lot, lotsOf } from "../houses/lot";
+import { type Lot, lotsOf, wallKind } from "../houses/lot";
+import { shopAt, used } from "../houses/uses";
 import { bends } from "../old/relief";
 import { rowOf, stationOf, titleOf } from "../stations/stations.ts";
 import { stood } from "../old/stock";
@@ -119,20 +120,22 @@ export const raise = async (i: number, j: number, { scene, marks, kinds, books, 
   const seed = seedIn(mine);
   const tops = mine.map(() => 0);
   for (let k = 0; k < W.length; k += 8) tops[W[k + 7]] = Math.max(tops[W[k + 7]], W[k + 5]);
-  const known = lotsOf(mine, W, kinds).map((lot) => { const station = stationOf(lot.own); return station ? { ...lot, row: rowOf(station) } : lot; }), nameless = (own: number): boolean => marks.bare.has(own) || stationOf(own) !== null, told = known.map((lot) => !skip(lot.own) && !pierced(lot.own) && read(lot)), late = known.map((lot, b) => told[b] || marks.today.has(lot.own)), modern = known.map(({ own }) => !books.hidden(own) && !stood(own));
+  const known = lotsOf(mine, W, kinds).map((plain) => { const lot: Lot = { ...plain, used: used(plain.own) }, station = stationOf(lot.own); return station ? { ...lot, row: rowOf(station) } : lot; }), nameless = (own: number): boolean => marks.bare.has(own) || stationOf(own) !== null, told = known.map((lot) => !skip(lot.own) && !pierced(lot.own) && read(lot)), late = known.map((lot, b) => told[b] || marks.today.has(lot.own)), modern = known.map(({ own }) => !books.hidden(own) && !stood(own));
   const today = keep(W, 8, 7), given = corrected(d.signs), signed = gone.size || mine.some(nameless) ? given.filter(([ax, ay, bx, by]) => { const own = ownerAt([{ own: mine, edges: today }], (ax + bx) / 2, (ay + by) / 2); return own === null ? !gone.size : !nameless(own); }) : given, titles = known.flatMap((lot, b): Sign[] => { const station = told[b] ? stationOf(lot.own) : null, k = station ? W.findIndex((v, q) => q % 8 === 7 && v === b) : -1; return station && k >= 0 ? [titleOf(station, W[k - 1])] : []; });
-  const kindOf = (b: number) => { const set = books.style(mine[b]) ?? airy(mine[b]); if (set !== null) return set; const c = kinds[mine[b]] ?? 0, h = tops[b]; return c > 6 ? c : c === 1 && h < 16 ? 1 : c === 5 && h < 45 ? 5 : h > 27 ? (c !== 6 && Math.abs(mine[b]) % 5 < 2 ? 2 : 3) : h < 13 && c !== 6 ? 4 : 0; };
+  const drawn = (b: number) => books.style(mine[b]) ?? airy(mine[b]), kindOf = (b: number) => { const set = drawn(b); if (set !== null) return set; const c = kinds[mine[b]] ?? 0, h = tops[b]; return c > 6 ? c : c === 1 && h < 16 ? 1 : c === 5 && h < 45 ? 5 : h > 27 ? (c !== 6 && Math.abs(mine[b]) % 5 < 2 ? 2 : 3) : h < 13 && c !== 6 ? 4 : 0; };
   const at: number[] = [], how: number[] = [], who: number[] = [], mid: number[] = [], foot: number[] = [], normal: number[] = [], index: number[] = [];
   const ground = Array.from({ length: W.length / 8 }, (_, k) => k * 8).filter((k) => !W[k + 4] && !skip(mine[W[k + 7]])), rooms = fitted(ground.map((k) => ({ line: W.subarray(k, k + 4), seed: Math.fround(seed(W[k + 7])) })), signed), fronts = new Map(ground.map((k, n) => [k, rooms[n]]));
+  const sold = new Map(ground.map((k) => { const b = W[k + 7], line = W.subarray(k, k + 4); return [k, (fronts.get(k) ?? []).map((r) => r.signed || (known[b].kind === 6 && shopAt(mine[b], line, r.from, r.to)))]; })), visited = new Set(ground.filter((k) => sold.get(k)?.includes(true)).map((k) => W[k + 7]));
+  const faceOf = (b: number, here: boolean): number => (drawn(b) === null ? wallKind(kindOf(b), known[b], here, visited.has(b)) : kindOf(b));
   for (let k = 0; k < W.length; k += 8) {
     if (skip(mine[W[k + 7]])) continue;
     const [ax, ay, bx, by, z0, z1, base, b] = W.subarray(k, k + 8), long = Math.hypot(bx - ax, by - ay), mm = mids[b], deep = Math.min(-3, F[k / 4] - 2, (least?.[k / 8] ?? 0) - 0.5);
-    for (const { from, to, room, plan } of fronts.get(k) ?? [{ from: 0, to: long, room: 0, plan: 0 }]) {
-      const o = at.length / 3;
+    for (const [n, { from, to, room, plan }] of (fronts.get(k) ?? [{ from: 0, to: long, room: 0, plan: 0 }]).entries()) {
+      const o = at.length / 3, face = faceOf(b, sold.get(k)?.[n] ?? false);
       for (const [s, z] of [[from, z0 || deep], [to, z0 || deep], [to, z1], [from, z1]]) {
         at.push(ax + ((bx - ax) * s) / long, base, -(ay + ((by - ay) * s) / long));
         how.push(s, long, z1, z);
-        who.push(seed(b), kindOf(b) / 10 + (late[b] ? DREAMT : 0) + (modern[b] ? LATER : 0), born, books.paint(mine[b]));
+        who.push(seed(b), face / 10 + (late[b] ? DREAMT : 0) + (modern[b] ? LATER : 0), born, books.paint(mine[b]));
         mid.push(mm[0] / mm[2], mm[1] / mm[2]);
         foot.push(z0 ? -99 : F[k / 4], packed(F[k / 4 + 1], room, plan));
         normal.push((by - ay) / long, 0, (bx - ax) / long);
