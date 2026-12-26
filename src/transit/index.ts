@@ -162,11 +162,13 @@ export const transit = async (scene: THREE.Scene, land: Ground) => {
   const show = (b: Bus, dt: number): number => {
     const parts = frames(b, b.now.s), away = Math.hypot(parts[0].x - me.x, parts[0].y - me.y) + me.lift * 0.6, names = cells.get(`${b.trip.route} ${b.trip.sign}`) ?? [0], cell = names[Math.floor(uni.uT.value / ALTER + b.seed) % names.length], hidden = his.id !== b && spot(b.path, b.now.s, under).kind === TUNNEL;
     b.seen = Math.max(0, Math.min(1, b.seen + (hidden || b.swap ? -dt : dt) / 0.8));
-    b.boxes.length = 0;
+    let many = 0;
     parts.forEach((f, k) => {
       const c = coaches.get(b.kind.sections[k]);
       if (!c || f.z === null) return;
-      b.boxes.push({ x: f.x, y: f.y, z: f.z, dx: f.dx, dy: f.dy, front: c.section.front, rear: c.section.rear, wide: b.kind.wide, v: b.now.v * b.pace.rate, door: k ? -1 : Math.max(Math.abs(b.now.door), b.open) });
+      /** The same box again, so that a mark on it stays and the bill knows it. */
+      b.boxes[many] = Object.assign(b.boxes[many] ?? { model: "bus", tall: 3.2, flush: true }, { x: f.x, y: f.y, z: f.z, dx: f.dx, dy: f.dy, front: c.section.front, rear: c.section.rear, wide: b.kind.wide, v: b.now.v * b.pace.rate, door: k ? -1 : Math.max(Math.abs(b.now.door), b.open) });
+      many += 1;
       ahead.set(f.dx, f.rise, -f.dy).normalize();
       left.set(-f.dy, 0, -f.dx);
       up.crossVectors(ahead, left).normalize();
@@ -176,6 +178,7 @@ export const transit = async (scene: THREE.Scene, land: Ground) => {
       if (b.seen > 0.01) c.put(place, l, away);
       if (!k && beam.count < rules.most && uni.uNight.value > 0.05 && away < 260 && b.seen > 0.5) { beam.setMatrixAt(beam.count, ray.makeBasis(left.multiplyScalar(6.5), up, ahead.multiplyScalar(20)).setPosition(f.x + f.dx * 12.4, f.z + f.rise * 12.4 + 0.12, -(f.y + f.dy * 12.4))); beam.count += 1; }
     });
+    b.boxes.length = many;
     return away;
   };
   let bygone: Awaited<ReturnType<typeof import("../old/trams")["trams"]>> | null = null, laying = false;

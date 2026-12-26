@@ -17,6 +17,7 @@ import { custody, keeps } from "./custody.ts";
 import type { officers } from "./officers.ts";
 import { rumble } from "../player/feel";
 import type { Part } from "../games/zombies/gun.ts";
+import type { Over } from "./drones.ts";
 import { harm, health, healed, hearts, struck, WHOLE } from "./health.ts";
 import type { Site } from ".";
 import type { whistle } from "./whistle.ts";
@@ -131,7 +132,7 @@ export const wanted = (site: Site, sound: ReturnType<typeof whistle>, caught: ()
       lights.ring = 0;
       board = null;
     },
-    step: (dt: number, { here, speed, riding, carried, inside, robbed }: { here: boolean; speed: number; riding: boolean; /** On a seat or aboard of something. */ carried: boolean; /** In a car: most of a shot stays in the door. */ inside: boolean; robbed: readonly Person[] }): void => {
+    step: (dt: number, { here, speed, riding, carried, inside, robbed, above }: { here: boolean; /** What the police in the air see and hit. */ above: Pick<Over, "seen" | "hits" | "arrows">; speed: number; riding: boolean; /** On a seat or aboard of something. */ carried: boolean; /** In a car: most of a shot stays in the door. */ inside: boolean; robbed: readonly Person[] }): void => {
       const t = uni.uT.value, before = law.leaves, was = end?.kind, off = (p: Person): number => Math.hypot(p.x - me.x, p.y - me.y);
       if (before || end) {
         const close = before && speed > rules.brisk ? grown().filter((p) => off(p) < rules.passes && !robbed.includes(p)) : [];
@@ -141,7 +142,7 @@ export const wanted = (site: Site, sound: ReturnType<typeof whistle>, caught: ()
         if (bumps.full) law = did(law, gives.bump, true, t, rules);
         if (passes.full) law = did(law, gives.crowd, true, t, rules);
       }
-      const { seen, held, floored, arrows, hits } = chase?.step(dt, end?.kind === "caught" && end.hurt ? 0 : law.leaves, here, speed, { may: known > 0 && t >= began + HEAD_START && end?.kind !== "caught", rolls: riding || carried }) ?? { seen: false, held: null, floored: false, arrows: [], hits: [] };
+      const { seen: near, held, floored, arrows: beside, hits: shots } = chase?.step(dt, end?.kind === "caught" && end.hurt ? 0 : law.leaves, here, speed, { may: known > 0 && t >= began + HEAD_START && end?.kind !== "caught", rolls: riding || carried }) ?? { seen: false, held: null, floored: false, arrows: [], hits: [] }, seen = near || above.seen, arrows = [...beside, ...above.arrows], hits = [...shots, ...above.hits];
       life = healed(life, t, dt * trained("toughness", "heals"));
       shield = inside ? health.shield : 1;
       for (const part of hits) { hit(health.him[part]); if (riding) happen("hurt", "shot"); }

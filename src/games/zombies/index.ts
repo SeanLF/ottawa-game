@@ -129,7 +129,7 @@ export const start: Module["start"] = async (stage, row) => {
   };
   const gun = stage.view && rack<Target>({ view: stage.view, sounds, hit: strike, others: () => crowd.people.filter((p) => { const m = mindOf(p); return m.inside === Infinity && mayHit(m.kind, m.soul.state, { safe: m.safe, pram: crowd.parts.get(p)?.shown === "pram" }); }).map((p) => ({ ...target(p), lean: 0 })), past: (from, way, reach) => {
     for (const b of [...crowd.people, ...crowd.dogs()]) if (isWell(b) && grazed(from, way, b, reach + 2)) mindOf(b).duck = uni.uT.value;
-  }, town: { ground: stage.ground, street: stage.street } });
+  }, town: { ground: stage.ground, street: stage.street, buses: stage.above?.buses } });
   /** What he chose on the wheel; with empty hands he would be lost here. */
   const weapon = (): ArmId => { const id = see("hand"); return isArm(id) ? id : armOf("pistol", world.get().style, "zombies"); };
   gun?.fetch(weapon());

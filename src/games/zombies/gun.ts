@@ -72,9 +72,9 @@ export const struck = <T extends Body>(from: Triple, way: Triple, bodies: Iterab
 };
 /** A box that stands along its own way: a car or a bus, in metres from its middle. */
 export interface Box { x: number; y: number; z: number; dx: number; dy: number; front: number; rear: number; half: number; low: number; high: number }
-interface Car { x: number; y: number; z: number; dx: number; dy: number; front: number; rear: number; wide: number; tall: number }
+interface Car { x: number; y: number; z: number; dx: number; dy: number; front: number; rear: number; wide: number; tall: number; /** It is as wide as its walls, so a mark lies on them. */ flush?: boolean }
 /** The box round a car, a little larger than it is, because its rides know their width without the mirrors. */
-export const boxOf = <T extends Car>(car: T): Box & { car: T } => { const { x, y, z, dx, dy, front, rear, wide, tall } = car; return { x, y, z, dx, dy, front: front + 0.05, rear: rear - 0.05, half: wide / 2 + 0.2, low: 0.1, high: tall + 0.05, car }; };
+export const boxOf = <T extends Car>(car: T): Box & { car: T } => { const { x, y, z, dx, dy, front, rear, wide, tall, flush = false } = car; return { x, y, z, dx, dy, front: front + 0.05, rear: rear - 0.05, half: wide / 2 + (flush ? 0 : 0.2), low: 0.1, high: tall + 0.05, car }; };
 /** Where a shot meets the nearest of these boxes, and the side of it that it hits. */
 export const boxed = <T extends Box>(from: Triple, way: Triple, boxes: Iterable<T>, reach: number): { box: T; far: number; normal: Triple } | null => {
   let best: { box: T; far: number; normal: Triple } | null = null;

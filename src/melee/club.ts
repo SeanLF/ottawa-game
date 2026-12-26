@@ -5,7 +5,7 @@ import * as THREE from "three";
 import type { View } from "../games";
 import { type Blow, type Body, boxed, boxOf, type Part, struck, type Triple } from "../games/zombies/gun.ts";
 import type { noise } from "../games/zombies/noise.ts";
-import type { Town } from "../games/zombies/shooter";
+import type { Coach, Town } from "../games/zombies/shooter";
 import { sparks } from "../games/zombies/sparks";
 import { strikes } from "../games/zombies/strikes";
 import { tempo } from "../games/tempo";
@@ -56,7 +56,7 @@ export const club = async <T extends Body>(view: View, make: Blade & { id: Blade
       hit(b, part, { way: { x: push.x / long, y: push.y / long, z: 0.1 }, high, side: Math.abs(off) < 0.2 ? "middle" : off > 0 ? "left" : "right", push: now.push * pushes(hold.mount?.speed ?? 0), by: make.id });
     }
     if (met.length) { if (!pierced) tempo.halt(now.halts); rumble("shot", now.shakes, 0.5, 110); return; }
-    const low: Triple = [me.x, me.y, camera.position.y - 0.45], flat: Triple = [Math.cos(me.look), Math.sin(me.look), 0], car = boxed(low, flat, [...(town.street()?.rides ?? []).filter((r: Ride) => r.fleet !== "bikes"), ...standing()].filter((r) => Math.hypot(r.x - me.x, r.y - me.y) < 8).map(boxOf<Ride | Standing>), now.reaches), wall = view.hit(innerWidth / 2, innerHeight / 2), far = wall ? Math.hypot(wall.x - me.x, wall.y - me.y) : Infinity;
+    const low: Triple = [me.x, me.y, camera.position.y - 0.45], flat: Triple = [Math.cos(me.look), Math.sin(me.look), 0], car = boxed(low, flat, [...(town.street()?.rides ?? []).filter((r: Ride) => r.fleet !== "bikes"), ...standing(), ...(town.buses?.() ?? [])].filter((r) => Math.hypot(r.x - me.x, r.y - me.y) < 8).map(boxOf<Ride | Standing | Coach>), now.reaches), wall = view.hit(innerWidth / 2, innerHeight / 2), far = wall ? Math.hypot(wall.x - me.x, wall.y - me.y) : Infinity;
     const first = car ? null : ([[from, to], [low, flat], [[me.x, me.y, low[2] - LOWER], flat]] as const).map(([a, b]) => ({ a, b, thing: view.breaks?.struck(a, b, Math.min(now.reaches, far)) })).find(({ thing }) => thing), thing = first?.thing;
     if (!car && !thing && (!wall || far > now.reaches)) return;
     const pane = !car && !thing && wall!.kind === "wall" ? view.breaks?.pane([wall!.x, wall!.y, wall!.z], to, now.breaks) : null;
