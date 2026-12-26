@@ -5,6 +5,7 @@ import { type Act, figure } from "../player/figure";
 import { MINE } from "../people/mine";
 import { EYE, headless } from "../player/headless.ts";
 import type { Flyer } from "./flight.ts";
+import { cape } from "./cape.ts";
 import { type Held, type Limbs, limbs, spring } from "./limbs.ts";
 import { CROUCH, leans, nearer, OFF, shares, type Stance, STANCES } from "./stage.ts";
 
@@ -21,12 +22,14 @@ export const arms = async (scene: THREE.Scene, row: Flyer): Promise<Drawer> => {
   all.name = "flying";
   all.visible = false;
   scene.add(all);
+  const cloth = cape(scene), chest = about.bones.indexOf("spine_05"), left = new THREE.Vector3(), right = new THREE.Vector3();
   const lean = spring(8, 0.78), leg = spring(8.5, 0.42), shin = spring(6.5, 0.4), arm = spring(7, 0.45), turned = new THREE.Vector3(), pushed = new THREE.Vector3(), goal = new THREE.Vector3(), v = new THREE.Vector3(), was = new THREE.Vector3(), before = new THREE.Quaternion(), now = new THREE.Quaternion(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), ahead = new THREE.Vector3(1, 0, 0), across = new THREE.Vector3(0, 0, 1), own = new THREE.Quaternion().setFromAxisAngle(up, -Math.PI / 2);
   const add = (bone: string, x: number, y: number, z: number): void => { held.nudge(bone).set(x, y, z); };
   const [skin, shade] = me.whole.children as [THREE.Mesh, THREE.Mesh], cuts = headless(about.bones), head = about.bones.indexOf("head"), joint = new THREE.Matrix4(), eye = new THREE.Vector3();
   let clock = 0, bows = 0, slows = 0, fresh = true, beat = 0, hangs = 1;
   return (dt, p) => {
     all.visible = p !== null && (!p.within || Boolean(p.sees));
+    cloth.mesh.visible = false;
     if (!p) { fresh = true; return; }
     const { rise = 0, falls = false, stage = null, drop = null } = p, sky = drop?.act === "falls" ? 1 - 0.7 * Math.max(0, drop.pitch) : 0, ease = (rate: number) => (fresh ? 1 : 1 - Math.exp(-rate * dt)), c = Math.cos(p.face), s = Math.sin(p.face);
     clock += dt;
@@ -87,6 +90,11 @@ export const arms = async (scene: THREE.Scene, row: Flyer): Promise<Drawer> => {
       all.position.x -= eye.x;
       all.position.y -= eye.y * hangs;
       all.position.z -= eye.z;
+    }
+    if (!p.sees && me.hero()) {
+      all.updateWorldMatrix(false, true);
+      joint.copy(me.joint(chest, joint)).premultiply(me.whole.matrixWorld);
+      cloth.hangs(left.set(0.17, 1.485, -0.085).applyMatrix4(joint), right.set(-0.17, 1.485, -0.085).applyMatrix4(joint), goal.set(0, 0, -1).transformDirection(joint), v, dt, fresh);
     }
     fresh = false;
   };

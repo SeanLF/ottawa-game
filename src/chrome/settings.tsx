@@ -1,7 +1,7 @@
 import type { Spec, StateStore } from "@json-render/core";
 import { createStoreAdapter } from "@json-render/core/store-utils";
 import { JSONUIProvider, Renderer } from "@json-render/react";
-import { type RefObject, useCallback, useEffect, useRef, useSyncExternalStore } from "react";
+import { type RefObject, useCallback, useEffect, useLayoutEffect, useRef, useSyncExternalStore } from "react";
 import { z } from "zod";
 import { input } from "../controls";
 import { sunAt } from "../light";
@@ -74,10 +74,21 @@ const hold = (all: Element | null, again = false): void => {
   const here = all?.querySelector("[data-here]");
   if (!here || (!again && here.contains(document.activeElement))) return;
   (here.querySelector<HTMLElement>("[aria-pressed=true]") ?? here.querySelector<HTMLElement>("button, input, [role=switch], [role=combobox]"))?.focus({ preventScroll: true });
-  here.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  here.scrollIntoView({ block: "nearest" });
+};
+/** The ring stands in its new place at once, and is only drawn on its way there: nothing on the page is laid out again while it moves. */
+const glides = (ring: RefObject<HTMLElement | null>, row: unknown): void => {
+  const was = useRef<{ x: number; y: number } | null>(null);
+  useLayoutEffect(() => {
+    const e = ring.current;
+    if (!e?.offsetParent) { was.current = null; return; }
+    const to = { x: e.offsetLeft, y: e.offsetTop }, from = was.current, late = new DOMMatrix(getComputedStyle(e).transform);
+    was.current = to;
+    if (from && (from.x !== to.x || from.y !== to.y) && !matchMedia("(prefers-reduced-motion: reduce)").matches) { for (const a of e.getAnimations()) a.cancel(); e.animate([{ transform: `translate(${from.x + late.e - to.x}px, ${from.y + late.f - to.y}px)` }, { transform: "none" }], { duration: 110, easing: "cubic-bezier(0.23, 1, 0.32, 1)" }); }
+  }, [ring, row]);
 };
 const Rows = ({ page: { rows, spec }, store, wide = false }: { page: Page; store: StateStore; wide?: boolean }) => {
-  const held = useRef(rest), box = useRef<HTMLDivElement>(null), row = useView("row");
+  const held = useRef(rest), box = useRef<HTMLDivElement>(null), ring = useRef<HTMLElement>(null), row = useView("row");
   const go = useCallback((way: Way) => {
     const at = rows.find((r) => r.some((f) => f.path === see("row"))) ?? rows[0];
     if (way[1] || at.length > 1) { show("row", aim(rows, see("row"), way)); return; }
@@ -90,10 +101,11 @@ const Rows = ({ page: { rows, spec }, store, wide = false }: { page: Page; store
     input.on("pick", () => { const f = rows.flat().find((one) => one.path === see("row")); if (f?.kind === "toggle") store.set(f.path, !store.get(f.path)); if (f?.kind === "one") store.set(f.of, f.value); });
   }, [rows, store]);
   useEffect(() => { if (row && byKeys()) hold(box.current); }, [row]);
+  glides(ring, row);
   useFrame((dt) => { const [next, way] = push(held.current, input.stick("adjust"), dt); held.current = next; if (way) go(way); });
   return (
     <div ref={box} data-wide={wide || undefined} className="group/rows aims" onKeyDownCapture={(e) => { const way = wayOf(e.nativeEvent, wide); if (!way || !e.currentTarget.contains(e.target as Node)) return; e.preventDefault(); e.stopPropagation(); go(way); }}>
-      <i aria-hidden className="glide halo ringed" /><JSONUIProvider registry={registry} store={store} functions={functions}><Renderer spec={spec} registry={registry} /></JSONUIProvider>
+      <i ref={ring} aria-hidden className="glide halo ringed" /><JSONUIProvider registry={registry} store={store} functions={functions}><Renderer spec={spec} registry={registry} /></JSONUIProvider>
     </div>
   );
 };

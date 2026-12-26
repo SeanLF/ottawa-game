@@ -2,6 +2,7 @@ import { note, show } from "../chrome/view";
 import type { Duelling } from "../chrome/duel";
 import { input } from "../controls";
 import { me, uni } from "../core";
+import { happen } from "../happens.ts";
 import { sounds } from "../games/sounds";
 import { FIGHTER } from "../planes/hull.ts";
 import { type Guest, jet, jets, SMOKY } from "../planes/jet";
@@ -16,7 +17,7 @@ import { type Puff, smoke } from "./smoke.ts";
 import type { tracers } from "./tracers.ts";
 
 /** Layers over the flight in which the buttons of the fight stay his. */
-const BESIDE = new Set(["riding", "fighter", "newer", "dogfight"]), FIRST = -7200, MANY = 80, SAYS = 9000, HALF = 0.5, AIM = 900, GONE = 7000, NEAR = 1500, HINTS = 12, LOWS = 100, /** A puff every so many metres of a missile's way, and no more at once. */ EVERY = 13, MOST = 6, FLARED = 0.045, DARK = 0.07, REACH = 350;
+const BESIDE = new Set(["riding", "fighter", "newer", "dogfight"]), FIRST = -7200, MANY = 80, SAYS = 9000, HALF = 0.5, AIM = 900, GONE = 7000, NEAR = 1500, /** So far up goes the nose of one that brakes. */ REARS = 0.7, HINTS = 12, LOWS = 100, /** A puff every so many metres of a missile's way, and no more at once. */ EVERY = 13, MOST = 6, FLARED = 0.045, DARK = 0.07, REACH = 350;
 const PUFFS = { trail: { size: 5, grows: 9, lasts: 3.2, tone: 0 }, flare: { size: 0.8, grows: 4, lasts: 2.2, tone: 0 }, hurt: { size: 3, grows: 10, lasts: 3, tone: 1 }, falls: { size: 13, grows: 14, lasts: 6, tone: 1 }, spark: { size: 2.5, grows: 4, lasts: 0.35, tone: 2 }, bang: { size: 7, grows: 26, lasts: 0.9, tone: 2 }, cloud: { size: 9, grows: 34, lasts: 6, tone: 1 }, pop: { size: 3, grows: 14, lasts: 2, tone: 1 } } satisfies Record<string, Puff>;
 const { play, rush, tone } = sounds();
 const radio = (): void => play((c) => { rush(c, 0.16, 0.12, 2600, 2200, undefined, 0, "bandpass"); tone(c, 0.1, 0.1, 1150, 1150, "square", undefined, 0.1); rush(c, 0.12, 0.5, 2100, 1700, undefined, 0.2, "bandpass"); });
@@ -35,7 +36,7 @@ const pressed = { missile: false, flares: false };
 input.on("missile", () => { pressed.missile = true; return true; });
 input.on("flares", () => { pressed.flares = true; return true; });
 /** The fight that begins by itself when the Air Force comes after a stolen fighter. */
-export const fighting = (site: Site, shots: () => ReturnType<typeof tracers> | null) => {
+export const fighting = (site: Site, shots: () => ReturnType<typeof tracers> | null, /** All waves are down: so many leaves fewer. */ won: (leaves: number) => void) => {
   const { scene, camera } = site.view ?? {}, top = site.above?.top ?? site.ground, low = (x: number, y: number): number => site.ground(x, y) ?? 0, floor = (x: number, y: number): number => (top(x, y) ?? 0) + fight.foe.floor;
   let duel: Duel | null = null, since: number | null = null, warned = 0, begins: number | null = null, over = false, home: Foe[] = [], drawn: { smoke: ReturnType<typeof smoke>; air: ReturnType<typeof flying>; marks: ReturnType<typeof marks> } | null = null, told = "", beeps = 0, alarms = 0, bangs = 0, puffed = 0, dark = 0, faced = 0, yaw = 0;
   const trails = new Map<string, Point>(), shows = (now: Duelling | null): void => { const next = JSON.stringify(now); if (next !== told) { told = next; show("duel", now); } };
@@ -56,7 +57,9 @@ export const fighting = (site: Site, shots: () => ReturnType<typeof tracers> | n
       else if (e.what === "ends") drawn?.smoke.puff(e.missile, PUFFS.pop);
       else if (e.what === "hit") { drawn?.smoke.puff(e.missile, PUFFS.bang); heard.bang(5); jets.worn(fight.worn); if ((jet.now?.harm ?? 0) >= 1) input.run("bail"); }
       else if (e.what === "downed") falls(e.foe);
-      else if (e.what === "won") { over = true; note({ symbol: "airplane", says: "They give up." }, SAYS); }
+      else if (e.what === "won") { over = true; note({ symbol: "airplane", says: "They give up." }, SAYS); won(fight.eases); happen("over", "dogfight won", Math.round(t - (begins ?? t))); }
+      else if (e.what === "rests") note({ symbol: "airplane", says: "All down. More are on their way." }, SAYS);
+      else if (e.what === "wave") { note({ symbol: "airplane", says: "Here they come." }, SAYS); radio(); }
     }
   };
   return {
@@ -80,7 +83,7 @@ export const fighting = (site: Site, shots: () => ReturnType<typeof tracers> | n
       pressed.missile = pressed.flares = false;
       home = home.map((f) => goes(f, floor(f.x, f.y), dt)).filter((f) => apart(f, him) < GONE);
       const foes = duel ? [...duel.foes, ...home] : home, comes = duel && warns(duel, him);
-      jet.guests = [...jet.guests.filter((g) => g.id > FIRST || g.id < FIRST - MANY), ...foes.map((f): Guest => ({ id: FIRST - (f.id % MANY), kind: FIGHTER, x: f.x, y: f.y, z: f.z, way: f.face, pitch: f.pitch, bank: f.bank, speed: f.v, flies: true }))];
+      jet.guests = [...jet.guests.filter((g) => g.id > FIRST || g.id < FIRST - MANY), ...foes.map((f): Guest => ({ id: FIRST - (f.id % MANY), kind: FIGHTER, x: f.x, y: f.y, z: f.z, way: f.face, pitch: f.pitch + (f.role === "brakes" ? REARS * Math.min(1, (t - f.since) * 2) : 0), bank: f.bank, speed: f.v, flies: true }))];
       if (drawn) {
         const { smoke: puffs, air } = drawn, missiles = duel?.missiles ?? [], flares = duel?.flares ?? [];
         const lays = (id: string, to: Point, puff: Puff, every: number): string => { const from = trails.get(id) ?? to, many = Math.min(MOST, Math.floor(apart(from, to) / every)); for (let k = 1; k <= many; k += 1) { const s = k / many; puffs.puff({ x: from.x + (to.x - from.x) * s, y: from.y + (to.y - from.y) * s, z: from.z + (to.z - from.z) * s }, puff); } if (many || from === to) trails.set(id, { x: to.x, y: to.y, z: to.z }); return id; };
@@ -95,9 +98,9 @@ export const fighting = (site: Site, shots: () => ReturnType<typeof tracers> | n
       }
       if (!duel) return { seen: false, arrows: [], spots: home.map(({ x, y }) => ({ x, y })), waits: false };
       const { lock, waves } = duel, target = duel.foes.find((f) => f.id === lock.id) ?? null;
-      if (target && t > beeps) { beeps = t + (lock.on ? 0.13 : 0.3); if (lock.on) heard.locked(); else heard.looks(); }
+      if (target && t > beeps) { beeps = t + (lock.on ? 0.13 : 0.3); if (lock.on && may) heard.locked(); else heard.looks(); }
       if (comes && t > alarms) { alarms = t + Math.max(0.2, Math.min(0.6, comes.far / 1400)); heard.warned(); }
-      shows(begins === null || (!duel.foes.length && waves.phase === "won") ? null : { lock: !target ? "none" : lock.on ? "on" : "takes", missiles: [duel.missile.now, fight.missile.many], flares: [duel.flare.now, fight.flares.many], wave: fight.waves.length > 1 ? [waves.n + 1, fight.waves.length] : null, warned: comes?.now ?? false, quiet: !may });
+      shows(begins === null || (!duel.foes.length && waves.phase === "won") ? null : { lock: !target ? "none" : lock.on && may ? "on" : "takes", missiles: [duel.missile.now, fight.missile.many], flares: [duel.flare.now, fight.flares.many], wave: fight.waves.length > 1 ? [waves.n + 1, fight.waves.length] : null, warned: comes?.now ?? false, quiet: !may });
       const w = nose(him.face, him.pitch), aim: Point = { x: him.x + w.x * AIM, y: him.y + w.y * AIM, z: him.z + w.z * AIM };
       drawn?.marks.step({ aim, target, share: lock.held / fight.lock.takes, missile: comes?.missile ?? null, far: comes?.far ?? 0 });
       return { seen: duel.foes.length > 0, arrows: duel.foes.map((f) => aside(me, me.look, f, HALF)).filter((a) => a !== null), spots: duel.foes.map(({ x, y }) => ({ x, y })), waits: false };

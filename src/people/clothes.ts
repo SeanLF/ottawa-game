@@ -6,7 +6,7 @@ import table from "./wardrobe.json" with { type: "json" };
 export interface Row { cut: string; light?: boolean; trousers?: boolean; hat?: boolean; scarf?: boolean; boots?: boolean; bare?: boolean; spared?: boolean }
 export type Wear = readonly [coat: number, accent: number, leather: number, pieces: number];
 export const WORN = { hat: 1, scarf: 2, gloves: 4, boots: 8 } as const;
-export const CUTS = ["parka", "puffer", "wool", "serge", "guard", "dress", "duty", "hill", "hide", "sack", "work", "frock", "ulster", "reefer", "bodice", "mantle", "suit", "bright", "vest", "hockey", "turnout", "tactical", "band", "field"] as const;
+export const CUTS = ["parka", "puffer", "wool", "serge", "guard", "dress", "duty", "hill", "hide", "sack", "work", "frock", "ulster", "reefer", "bodice", "mantle", "suit", "bright", "vest", "hockey", "turnout", "tactical", "band", "field", "stripes"] as const;
 /** Red serge, felt hat, brown leather, dark blue breeches. */
 export const SERGE: Wear = [0x9e1218, 0x8a6b45, 0x4a2a18, WORN.hat + WORN.gloves + WORN.boots + 16];
 const { chill, deep, needs, pieces, coats, accents, leather, legs } = table, people: Record<string, Row> = table.people;
@@ -35,6 +35,8 @@ export const indoors = ([coat, accent, trousers, on]: Wear, seed: number): Wear 
 export const swimsuit = (colour: number, whole: boolean): Wear => [-1 - colour, whole ? 1 : 0, 0, 0];
 /** A T-shirt over what somebody wears anyway, told like swimwear: its colour, whether it has a maple leaf in the other colour, and whether a leaf is painted on both cheeks too. */
 export const tee = (colour: number, leafed: boolean, painted: boolean): Wear => [-1 - colour, 2 + (leafed ? 1 : 0) + (painted ? 2 : 0), 0, 0];
+/** The suit that he flies in on 1 July, painted over what he wears: white boots, gloves and belt, and a leaf on the chest. */
+export const captain = (colour: number): Wear => [-1 - colour, 7, 0, 0];
 const inks = (list: readonly string[]): string => list.map((c) => `vec3(${[1, 3, 5].map((k) => ((Number.parseInt(c.slice(k, k + 2), 16) / 255) ** 2.2).toFixed(4)).join()})`).join(), LEGS = inks(legs);
 /** Added to the pieces somebody wears: 128 for each of the seven steps of an illness, and grey hair. */
 export const ILL = 128, GREY = 1024, /** And one more when the fine face is drawn, so that the old skin under it is not. */ BARE = 2048, /** And one more for whoever sits in a bus or a train, where it is dull. */ ABOARD = 4096;
@@ -333,17 +335,20 @@ vec3 brightAt(vec2 at) {
 }
 /** A jersey with two bands at the hem and on the sleeves, a plain leaf in front and a number behind, padded breeches, and socks with the same bands. The number has three digits, which nobody's has. */
 float bandsAt(float d) { float e = max(fwidth(d), 0.0008); return max(1.0 - smoothstep(0.020 - e, 0.020 + e, abs(d - 0.034)), 1.0 - smoothstep(0.009 - e, 0.009 + e, abs(d + 0.012))); }
+/** Stripes all the way round, in three colours: the accent, black, and white between them. */
+vec3 stripesAt(float y) { float k = fract(y / 0.27), e = max(fwidth(y) / 0.27, 0.002); vec3 dark = vec3(0.010, 0.010, 0.012), c = mix(vTwo.rgb, vDye, smoothstep(0.30 - e, 0.30 + e, k)); c = mix(c, dark, smoothstep(0.40 - e, 0.40 + e, k)); c = mix(c, vDye, smoothstep(0.90 - e, 0.90 + e, k)); return mix(c, vTwo.rgb, smoothstep(1.0 - e, 1.0, k)); }
 vec3 hockeyAt(vec2 at) {
   const vec3 PADS = vec3(0.011, 0.013, 0.014); vec3 c = vDye, pale = vTwo.rgb; float x = (at.x - 0.5) * 1.05, back = (fract(at.x + 0.5) - 0.5) * 1.05, y = at.y * 2.0, soft = max(fwidth(y), fwidth(x)), weave = 0.93 + 0.07 * sin(at.x * 760.0) * sin(at.y * 1500.0);
   if (vGarb < 1.5) {
-    c = mix(c, pale, bandsAt(y - 0.86));
-    if (leafAt(vec2(x * 92.0, 11.5 - (y - 1.225) * 92.0))) c = pale;
+    bool ringed = uCut > 23.5; if (ringed) { c = stripesAt(y); pale = vDye; } else c = mix(c, pale, bandsAt(y - 0.86));
+    if (ringed && abs(at.x - 0.5) < 0.25) { float disc = length(vec2(x, y - 1.225)); c = mix(vDye, c, smoothstep(0.118 - soft, 0.118 + soft, disc)); if (leafAt(vec2(x * 108.0, 11.5 - (y - 1.225) * 108.0))) c = vTwo.rgb; }
+    else if (leafAt(vec2(x * 92.0, 11.5 - (y - 1.225) * 92.0))) c = pale;
     vec2 p = vec2(back, y - 1.13) / 0.21 + vec2(0.92, 0.0); float d = letterAt(p, 123); d = min(d, letterAt(p - vec2(0.50, 0.0), 128)); d = min(d, letterAt(p - vec2(1.02, 0.0), 109)); float w = max(soft / 0.21, 0.01);
     if (abs(at.x - 0.5) > 0.25) c = mix(c, pale, 1.0 - smoothstep(0.085 - w, 0.085 + w, d));
     if (y > 1.50) c = pale; else c *= 1.0 - 0.35 * seamAt(y - 1.50, 0.002);
     return c * weave;
   }
-  if (vGarb < 2.5) return mix(c, pale, bandsAt(y * 0.5 - 0.30)) * weave;
+  if (vGarb < 2.5) return (uCut > 23.5 ? stripesAt(y) : mix(c, pale, bandsAt(y * 0.5 - 0.30))) * weave;
   if (vGarb > 5.5 && vGarb < 6.5) return pale * (at.y < 0.05 ? 0.25 : 1.0) * (1.0 - 0.75 * smoothstep(0.62, 0.8, abs(fract(at.x * 12.0) - 0.5) * 2.0) * step(0.34, at.y) * step(at.y, 0.62));
   if (vGarb > 7.5 && vGarb < 8.5) return mix(c, pale, 1.0 - smoothstep(0.10, 0.12, abs(at.y - 0.40))) * (0.75 + 0.25 * smoothstep(0.1, 0.25, abs(fract(at.y * 26.0) - 0.5)));
   if (vGarb > 8.5 && vGarb < 9.5) return y < 0.026 ? vec3(0.62) : PADS * 1.6;
@@ -384,6 +389,7 @@ vec3 turnoutAt(vec2 at) {
   return c * weave;
 }
 vec3 clothAt(vec2 at) {
+  if (uCut > 23.5) return hockeyAt(at);
   if (uCut > 22.5) return fieldAt(at);
   if (uCut > 21.5) return bandAt(at);
   if (uCut > 20.5) return tacticalAt(at);
@@ -415,7 +421,11 @@ vec3 clothAt(vec2 at) {
 export const PALE = `vec3 paler(vec3 c) { float wide = c.r - c.b, hue = (c.g - c.b) / max(wide, 0.0001), much = ${heads.paler.toFixed(3)} * smoothstep(0.02, 0.14, hue) * (1.0 - smoothstep(0.45, 0.7, hue)) * smoothstep(0.25, 0.5, wide / max(c.r, 0.001)); vec3 to = c * exp2(much * vec3(0.0, 0.35, 1.0)); const vec3 L = vec3(0.2126, 0.7152, 0.0722); return to * dot(c, L) / max(dot(to, L), 0.0001); }`;
 const PALER = "bool sees = false;\n#ifdef FINE\nsees = vKind > 1.5;\n#endif\nif (vGarb < 0.5 && !sees) diffuseColor.rgb = paler(diffuseColor.rgb);";
 /** The head keeps the right third of the picture, the body the rest. Skin takes the tone of the cheek and the folds of the cloth that was there. */
-const SWIM = `if (vSwim > 2.5 && vGarb < 0.1) {
+const SWIM = `if (vSwim > 7.5 && vGarb < 0.1 && vMapUv.x < 0.6667) {
+  float x = vRest.x, y = vRest.y * 1.65, soft1 = fwidth(y) + 0.003, sleeve = (x - 0.21) * 0.72 - (y - 1.43) * 0.69; bool arm1 = x > 0.24 && y > 0.70; vec3 around1 = textureLod(map, vMapUv, 5.0).rgb, dye = vDye; float fold = clamp(dot(diffuseColor.rgb, vec3(0.33)) / max(dot(around1, vec3(0.33)), 0.01), 0.72, 1.2);
+  const vec3 PALE1 = vec3(0.80, 0.79, 0.76); if (arm1) dye = mix(dye, PALE1, smoothstep(0.30 - soft1, 0.30 + soft1, sleeve)); else { dye = mix(dye, PALE1, 1.0 - smoothstep(0.40 - soft1, 0.40 + soft1, y + 0.10 * x)); float belt1 = abs(y - 0.985); dye = mix(dye, PALE1, 1.0 - smoothstep(0.026 - soft1, 0.026 + soft1, belt1)); if (x < 0.17 && leafAt(vec2(x * 62.0, 11.5 - (y - 1.255) * 62.0))) dye = PALE1; }
+  float neck1 = (1.0 - smoothstep(0.075, 0.083, x)) * smoothstep(1.495 - soft1, 1.495 + soft1, y + 0.35 * x); diffuseColor.rgb = mix(dye * (0.55 + 0.45 * fold), diffuseColor.rgb, neck1);
+} else if (vSwim > 2.5 && vGarb < 0.1) {
   if (vMapUv.x < 0.6667) {
     float x = vRest.x, y = vRest.y * 1.65, soft1 = fwidth(y) + 0.003, sleeve = (x - 0.21) * 0.72 - (y - 1.43) * 0.69, on1 = smoothstep(0.90 - soft1, 0.90 + soft1, y) * (x < 0.26 ? 1.0 : 1.0 - smoothstep(0.23 - soft1, 0.23 + soft1, sleeve)) * (1.0 - (1.0 - smoothstep(0.080, 0.088, x)) * smoothstep(1.455 - soft1, 1.455 + soft1, y + 0.35 * x));
     vec3 around1 = textureLod(map, vMapUv, 5.0).rgb, dye = vDye; float fold = clamp(dot(diffuseColor.rgb, vec3(0.33)) / max(dot(around1, vec3(0.33)), 0.01), 0.72, 1.2);

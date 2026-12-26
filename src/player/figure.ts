@@ -1,7 +1,10 @@
+import { dressed as feasted } from "../you/feast.ts";
 import * as THREE from "three";
 import { sunWay, uni } from "../core";
 import { MINE } from "../people/mine";
-import { BARE, chillOf, clad, coated, CUTS, FITTED, olden, oldWear, rimOf, sewn, tailored, wearOf, WORN } from "../people/clothes";
+import { crowdDay } from "../events/mass/areas";
+import { RED } from "../events/guests";
+import { BARE, captain, chillOf, clad, coated, CUTS, FITTED, olden, oldWear, rimOf, sewn, tailored, tee, wearOf, WORN } from "../people/clothes";
 import { puts } from "../people/fine.ts";
 import { moved } from "../people/fine.glsl.ts";
 import { type Met, type Mood, moodOf } from "../people/mood.ts";
@@ -116,17 +119,20 @@ export const figure = async (id: string, bones: number, frames: number, floor: T
     his.fine?.().then((f) => { if (his !== body) return; puts(head.fine, f); fine.geometry = f.geometry; skinned.add(fine); dons(pieces); }, (e: unknown) => { console.warn("his face stays coarse", String(e)); });
   };
   masks();
-  let cold = -1, era = false, armed = false, suit: Suit | null = null;
+  let cold = -1, era = false, armed = false, suit: Suit | null = null, /** 1 July, when he has chosen no costume. */ feast = false, heroic = false;
   const weather = (): void => {
     const { month } = world.get(), now = indoors ? 0 : chillOf(month, skies().snow), { costume } = body, then = past() && !indoors && !costume, bought = then || indoors ? null : costume ? kit.lent() : kit.suit();
-    if (now === cold && era === then && bought === suit) return;
+    const party = mine && feasted(crowdDay(), world.get().who.costume);
+    if (now === cold && era === then && bought === suit && party === feast) return;
+    feast = party;
     cold = now;
     suit = bought;
     era = then;
     const his = body, { person, row, summer } = his, old = era ? olden(person, row, now) : null, was = era;
     const own = bought ? null : costume;
-    const put = (g: THREE.BufferGeometry): void => { if (now !== cold || was !== era || bought !== suit || his !== body) return; const [coat, accent, leather, on] = own ? own.wear : old ? oldWear(person, row, now, MINE.own) : bought ? suited(wearOf(row, now, MINE.own), bought) : wearOf(row, now, MINE.own); const cut = cutOf(own?.cut ?? old?.cut ?? bought?.cut ?? row.cut); if (cut !== more.uCut.value) for (const m of [skinned, fine]) m.material.needsUpdate = true; more.uCut.value = cut; more.wear.value.set(coat, accent, leather, 0); dons(helmeted ? on & ~WORN.hat : on); head.fine.uBrow.value.set(his.size[0], his.size[1], his.size[2], own?.hat === "helmet" ? 3 : own?.hat === "bonnet" ? 2 : rimOf(person, own?.model ?? old?.model ?? "")); skinned.geometry = shade.geometry = g; };
-    if (own || old || bought || coated(row, now)) his.in(own?.model ?? old?.model ?? "coat-3").then(put, (e: unknown) => { console.warn("no coat", String(e)); });
+    const put = (g: THREE.BufferGeometry): void => { if (now !== cold || was !== era || bought !== suit || his !== body) return; const [coat, accent, leather, on] = party ? (heroic ? captain(RED) : tee(RED, true, true)) : own ? own.wear : old ? oldWear(person, row, now, MINE.own) : bought ? suited(wearOf(row, now, MINE.own), bought) : wearOf(row, now, MINE.own); const cut = cutOf(party || (own && !own.model) ? row.cut : own?.cut ?? old?.cut ?? bought?.cut ?? row.cut); if (cut !== more.uCut.value) for (const m of [skinned, fine]) m.material.needsUpdate = true; more.uCut.value = cut; more.wear.value.set(coat, accent, leather, 0); dons(helmeted ? on & ~WORN.hat : on); head.fine.uBrow.value.set(his.size[0], his.size[1], his.size[2], own?.hat === "helmet" ? 3 : own?.hat === "bonnet" ? 2 : rimOf(person, own?.model ?? old?.model ?? "")); skinned.geometry = shade.geometry = g; };
+    if (party || (own && !own.model)) put(summer);
+    else if (own || old || bought || coated(row, now)) his.in(own?.model ?? old?.model ?? "coat-3").then(put, (e: unknown) => { console.warn("no coat", String(e)); });
     else put(summer);
   };
   /** What he wears in this season and time: the name of its model, or null for his own clothes alone. */
@@ -177,6 +183,6 @@ export const figure = async (id: string, bones: number, frames: number, floor: T
     if (armed) { armed = false; feel.uFists.value.copy(before); }
     return false;
   };
-  return { whole, /** Whom his eyes may meet: seen from his head. */ sees: (who: Met | null): void => { met = who; }, /** Whatever he rides with him is drawn so large, when he was made with `ride`. */ scaled: (): number => body.tall, /** The middle of the head, on his resting body as `joint` takes it. */ skull: crown, /** Half the width, height and depth of his head. */ size, joint, /** How far each hand is closed, and how the wind pulls at his clothes. */ feel, /** After the rows that he was given have changed. */ fresh: () => { tell(0, frames, !free); }, /** Two acts, or in a jump the body that somebody mixed for this moment. */ play: (a: Act, at: number, b: Act = a, bt = at, k = 0, jump: Jumped | null = null) => { if (mine) { changes(); weather(); } closes(); if (fine.parent) { moodOf(uni.uT.value, MINE.own, met, 0, mood); mien.mood.value.set(mood.lids, mood.mouth, mood.jaw, mood.round); mien.mien.value.set(mood.brow, mood.aside, mood.up, 0); } one.value.set(a[0], a[1], at); two.value.set(b[0], b[1], bt); mix.value = k; const given = live ? null : jump; if (!holding(given) && given) spare(given.cells, false); } };
+  return { /** Whether he flies as the captain today, who has a cape. Asked once, he does so whenever it is 1 July. */ hero: (): boolean => { if (!heroic) { heroic = true; cold = -1; weather(); } return feast || body.costume?.id === "captain"; }, /** Whether he has a cape on the ground too. */ caped: (): boolean => body.costume?.id === "captain", whole, /** Whom his eyes may meet: seen from his head. */ sees: (who: Met | null): void => { met = who; }, /** Whatever he rides with him is drawn so large, when he was made with `ride`. */ scaled: (): number => body.tall, /** The middle of the head, on his resting body as `joint` takes it. */ skull: crown, /** Half the width, height and depth of his head. */ size, joint, /** How far each hand is closed, and how the wind pulls at his clothes. */ feel, /** After the rows that he was given have changed. */ fresh: () => { tell(0, frames, !free); }, /** Two acts, or in a jump the body that somebody mixed for this moment. */ play: (a: Act, at: number, b: Act = a, bt = at, k = 0, jump: Jumped | null = null) => { if (mine) { changes(); weather(); } closes(); if (fine.parent) { moodOf(uni.uT.value, MINE.own, met, 0, mood); mien.mood.value.set(mood.lids, mood.mouth, mood.jaw, mood.round); mien.mien.value.set(mood.brow, mood.aside, mood.up, 0); } one.value.set(a[0], a[1], at); two.value.set(b[0], b[1], bt); mix.value = k; const given = live ? null : jump; if (!holding(given) && given) spare(given.cells, false); } };
 };
 export type Figure = Awaited<ReturnType<typeof figure>>;

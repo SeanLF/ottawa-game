@@ -77,7 +77,7 @@ const RIMS: Record<string, Coat["rim"]> = { knit: (z) => 0.02 - 0.92 * (0.5 - z 
 const THICK = new Set(["hockey", "turnout"]);
 const mixed = async (r: Recipe): Promise<Look> => {
   hand ??= brush();
-  const beard = beardOf(r), files: Record<(typeof FILES)[number], string> = { face: `${r.face}-face`, hair: `${r.hair}-hair`, top: `${r.top}-body`, trousers: `${r.trousers}-body`, iris: `${irisOf(r)}-face`, beard: `${beard ?? r.face}-face` }, donor = tailor(r), costume = worn(r), hers = r.body === "woman", covered = coverOf(r.hair), stays = rows.robes.includes(r.top) && !costume, own = rowOf(donor), row: Row = covered ? { ...own, hat: false, scarf: false } : own;
+  const beard = beardOf(r), files: Record<(typeof FILES)[number], string> = { face: `${r.face}-face`, hair: `${r.hair}-hair`, top: `${r.top}-body`, trousers: `${r.trousers}-body`, iris: `${irisOf(r)}-face`, beard: `${beard ?? r.face}-face` }, donor = tailor(r), costume = worn(r), hers = r.body === "woman", covered = coverOf(r.hair), stays = rows.robes.includes(r.top) && !costume?.model, own = rowOf(donor), row: Row = covered ? { ...own, hat: false, scarf: false } : own;
   const [known, middles, { people }, face, hair, top, trousers, ...pictures] = await Promise.all([measured(), skulls(), rounds(), ...[r.face, r.hair, r.top, r.trousers].map(person) as [Promise<Person>, Promise<Person>, Promise<Person>, Promise<Person>], ...FILES.map((k) => picture(files[k])), hand.ready]);
   const started = performance.now(), key = keyOf(r), parts: Parts = { face, hair, top, trousers }, more = r.glasses ? [glasses(hers, bridgeOf(face))] : [], { skull } = known[r.hair], brushes = hand, paints = (): void => { if (painted === key || last?.key !== key) return; painted = key; brushes.paint(Object.fromEntries(FILES.map((k, n) => [k, pictures[n]])) as Pictures, inksOf(r, known)); };
   const summer = drawn(joined(parts, more, covered === "all")), fine = Promise.all([fineOf(r.face), fineOf(r.hair)]).then(([one, other]) => blended(one, other, faced)), coats = new Map<string, Promise<THREE.BufferGeometry>>();
@@ -93,7 +93,7 @@ const mixed = async (r: Recipe): Promise<Look> => {
       if (stays && model !== "coat-3") return Promise.resolve(summer); // a robe is worn in every century
       const made = coats.get(model) ?? Promise.all([shape(`${donor}-${model}`), (rows.bare.includes(r.trousers) || (rows.robes.includes(r.trousers) && model === "coat-3")) && r.trousers in people ? shape(`${r.trousers}-${model}`) : null]).then(([g, legs]) => {
         const old = model !== "coat-3", own = costume?.model === model ? costume : null, hat = own?.hat ?? (table.olden.people as Record<string, { hat: string | false } | undefined>)[donor]?.hat, was: Skull = { at: middles[donor].skull, size: people[donor].skull.size };
-        return drawn(wrapped(parts, { shape: cut(g), old, was, now: skull, rim: RIMS[!old ? "knit" : hat === "bonnet" || hat === "helmet" ? hat : "brim"], gloved: own !== null && (own.wear[3] & WORN.gloves) > 0, covered, tucks: !old || (own !== null && THICK.has(own.cut)), legs: legs && !old ? cut(legs) : undefined }, more, hers));
+        return drawn(wrapped(parts, { shape: cut(g), old, was, now: skull, rim: RIMS[!old ? "knit" : hat === "bonnet" || hat === "helmet" ? hat : "brim"], gloved: own !== null && (own.wear[3] & WORN.gloves) > 0, covered, tucks: !old || (own !== null && own.cut !== null && THICK.has(own.cut)), legs: legs && !old ? cut(legs) : undefined }, more, hers));
       });
       coats.set(model, made);
       return made;

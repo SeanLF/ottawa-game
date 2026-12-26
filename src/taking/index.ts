@@ -56,6 +56,7 @@ import { offered } from "../seats/places.ts";
 import { fare } from "../old/fare.ts";
 import { world } from "../world";
 import { armed } from "./armed.ts";
+import { nothingStolen, refusal } from "./peace.ts";
 import { kit } from "../shops/kit.ts";
 import { keeps } from "./custody.ts";
 import { GRAVE, byGrave } from "./grave.ts";
@@ -108,7 +109,7 @@ export const taking = (site: Site, buses: (x: number, y: number) => Iterable<Bus
   const engine = hum();
   let tyres: ReturnType<typeof skid> | null = null, smoke: ReturnType<typeof plume> | null = null, rode = site.pose().ride;
   const posts = guards(site, (p) => gun?.fallen(p) ?? false);
-  const air = drones(site.view, site.above?.top ?? (() => 0), sound), chopper = hunting(site), force = escorting(site), river = launches(site, () => boats?.canal() ?? null);
+  const air = drones(site.view, site.above?.top ?? (() => 0), sound), chopper = hunting(site), force = escorting(site, (leaves) => { law.eases(leaves); }), river = launches(site, () => boats?.canal() ?? null);
   const law = wanted(site, sound, () => { const own = taken.now; if (glass.drove()) glass.bars(); gun?.calm(); if (jet.now) { const thing = jets.says(); jets.drops(site.free); return thing; } if (offered.carried) { offered.off = true; return boats?.canal()?.his() ? "boat" : "tram"; } if (!own) return ""; leave(); world.set({ ride: "walk" }); return rides.takes[own.model].says; }, (p) => gun?.fallen(p) ?? false, { ...posts, serves: (p) => posts.serves(p) || robbed.police.get(p) === true, wears: (p) => robbed.police.has(p) });
   /** The wrecks and the airliners that he crashed: all that burns. */
   const fires = (): Fire[] => [...[...wrecks.keys()].map((one) => { const front = (motorOf(one.model)?.front ?? 2) * 0.62; return { of: one, x: one.x + Math.cos(one.face) * front, y: one.y + Math.sin(one.face) * front, z: one.z, room: ROOM }; }), ...jet.left.filter((p) => p.wreck).map((p) => ({ of: p, x: p.x, y: p.y, z: p.z, room: ROOM * 2 })), ...jet.blasts.filter((b) => b.into !== "water").map((b) => ({ of: b, x: b.x, y: b.y, z: b.floor, room: ROOM * 2 }))];
@@ -132,6 +133,8 @@ export const taking = (site: Site, buses: (x: number, y: number) => Iterable<Bus
     const street = site.street(), open = (model: string): boolean => model in rides.takes && (!workModel(model) || world.get().style === "today");
     return [...(street?.ready(busTake.coach.id) ? Array.from(buses(me.x, me.y), (bus) => ({ x: bus.x, y: bus.y, bus })) : []), ...(street ? [...street.rides.filter((r) => open(r.model) && (r.rider ? !r.rider.child && !rowOf(street.who(r)).spared : r.yard !== null && !r.team?.gone)).map((ride) => ({ ...side(ride, ride.dx, ride.dy, ride.rider ? null : ride), ride, ...(ride.team && { reach: rides.kerb }) })), ...street.parked.filter((s) => open(s.model) && !wrecks.has(s)).map((stands) => ({ ...side(stands, Math.cos(stands.face), Math.sin(stands.face), motorOf(stands.model)), stands }))] : []), ...site.machines().filter((m) => typeof m.his !== "function" && open(m.fleet)).map((small) => ({ ...side(small, small.dx, small.dy, small), small })), ...(site.crowd()?.herd ?? []).map((loose) => ({ x: loose.x, y: loose.y, loose }))];
   };
+  /** Whether taking it here and today would be a theft that is out of the question. */
+  const robs = (p: Prize): boolean => me.dream <= 0 && !empty(p) && !p.loose && known(thing(p)) === undefined && nothingStolen(me);
   const far = (p: Spot): boolean => Math.hypot(p.x - me.x, p.y - me.y) > GONE;
   let era = past(), /** The horse he sits on, and of which sort the ride is that he took. */ steed: number | null = null, sort: Sort = "took", /** What was written down last of what he drives; undefined until he has it back after a reload. */ noted: string | null | undefined;
   const STILL = new URLSearchParams(location.search).has("still");
@@ -273,6 +276,7 @@ export const taking = (site: Site, buses: (x: number, y: number) => Iterable<Bus
     const no = glass.no();
     if (no && engined(mountOf(prize).ride)) { note({ symbol: "steeringwheel", says: no }); return true; }
     const mount = mountOf(prize), from = { x: me.x, y: me.y }, bare = empty(prize), again = known(thing(prize)), own = me.dream > 0 || bare || !!prize.loose || again !== undefined, mine = prize.loose?.kind ?? null;
+    if (!own && nothingStolen(me)) { note({ symbol: "", says: refusal("theft") }, SHOW); return true; }
     let at: { x: number; y: number; z: number; face: number }, had = 0, got2: Small | null = null, got3: Ride | null = null, shouts: string | null = null;
     if (prize.bus) {
       if (young()) return tooSmall();
@@ -733,7 +737,7 @@ export const taking = (site: Site, buses: (x: number, y: number) => Iterable<Bus
         }
         return;
       }
-      if (!near) { if (was || wasBoat) hush(); said = 0; return; }
+      if (!near || robs(near)) { if (was || wasBoat) hush(); said = 0; return; }
       const more = offered.second ?? (offered.fare ? "Ride along" : null);
       if (near !== was || more !== added || uni.uT.value - said > TELLS) {
         added = more;

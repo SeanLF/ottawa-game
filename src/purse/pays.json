@@ -3,6 +3,7 @@
   "pays": [
     { "event": "over", "kinds": ["zombies won"], "sum": 500, "job": 1, "says": "Zombies cleared" },
     { "event": "over", "kinds": ["paintball won"], "sum": 300, "job": 1, "says": "Paintball won" },
+    { "event": "over", "kinds": ["dogfight won"], "sum": 900, "job": 1, "says": "Air fight won" },
     { "event": "point", "kinds": ["tennis won", "pickleball won"], "sum": 70, "job": 3, "says": "Point won" },
     { "event": "cured", "kinds": ["dog"], "sum": 200, "job": 1, "says": "Dog cured" }
   ]

@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { today } from "../events/mass/areas.ts";
 import { GRAVE } from "./grave.ts";
-import { atPeace, peaceAt } from "./peace.ts";
+import { atPeace, nothingStolen, peaceAt } from "./peace.ts";
 import { quiet } from "./quiet.ts";
 
 test("nobody draws a weapon on the whole square of the War Memorial, nor from its edge", () => {
@@ -27,4 +27,10 @@ test("a weapon stays in the belt in every house of Parliament, the courts and Ri
   for (const hall of ["centre", "west", "senate", "supreme", "court", "county", "rideau", "a new one"]) assert.ok(quiet({ hall }), hall);
   const table = JSON.parse(readFileSync(new URL("./quiet.json", import.meta.url), "utf8")) as { halls: Record<string, boolean> };
   assert.deepEqual(Object.keys(table.halls).filter((hall) => !table.halls[hall]).sort(), ["aberdeen", "airport", "byward", "chateau", "elgin", "mall", "nature", "station"]);
+});
+test("on 1 July nothing is stolen in the crowd on the Hill, and the day after it can be again", () => {
+  Object.assign(today, { month: 7, day: 1 });
+  assert.ok(nothingStolen({ x: -160, y: 348 }) && nothingStolen({ x: -285, y: 200 }) && !nothingStolen({ x: 900, y: 900 }));
+  Object.assign(today, { month: 7, day: 2 });
+  assert.ok(!nothingStolen({ x: -160, y: 348 }));
 });

@@ -9,7 +9,7 @@ import { type Answer, asks, dims, type End, ended, hint, leaves as dark, outlook
 import { input } from "../controls.ts";
 import { lineOf, type Moment } from "./lines.ts";
 import { note, see, show } from "../chrome/view";
-import { ahead, CLEAN, did, fades, pass, reason, tally, waits, witnessed } from "./leaves.ts";
+import { ahead, CLEAN, did, eased, fades, pass, reason, tally, waits, witnessed } from "./leaves.ts";
 import { wide } from "./pursuit.ts";
 import { changed, follows, inside as within, type Looks, NONE, notices, pace, type Search } from "./search.ts";
 import { said } from "../chrome/said.ts";
@@ -125,6 +125,8 @@ export const wanted = (site: Site, sound: ReturnType<typeof whistle>, caught: ()
   };
   return {
     leaves: (): number => law.leaves,
+    /** They give up on part of it. */
+    eases: (by: number): void => { law = eased(law, by, uni.uT.value); },
     /** A child did something lately that a grown person would answer for. */
     tried: (): boolean => uni.uT.value - tried < LATELY,
     /** It goes on the bill and brings no new leaf. */

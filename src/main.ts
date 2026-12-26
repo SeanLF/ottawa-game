@@ -1,7 +1,7 @@
 import { engined } from "./drink/state.ts";
 import { embassies } from "./embassies";
 import * as THREE from "three";
-import { days, lure, nooks } from "./day";
+import { day as date, days, lure, nooks } from "./day";
 import { aftermath } from "./people/aftermath.ts";
 import { tumbling } from "./physics/city.ts";
 import { bangs } from "./crash/bangs";
@@ -53,6 +53,7 @@ import type { Stand } from "./inside/rooms";
 import { roomy } from "./landing";
 import { around } from "./around";
 import { landmarks } from "./landmarks";
+import { lights as projections } from "./lights";
 import { empty } from "./leave";
 import { look } from "./look/look";
 import { aside, buildOf, upToDate } from "./news";
@@ -68,6 +69,8 @@ import { around as shelter, boxesOf } from "./player/cover.ts";
 import { jolted, standing as halted } from "./harm/standing";
 import { pace } from "./player/pace";
 import { behind } from "./behind";
+import { gifts } from "./you/gifts.ts";
+import * as dusk from "./chrome/dusk";
 import { taken } from "./player/taken";
 import { sirens } from "./player/calls";
 import { behindDoor } from "./sound/out";
@@ -117,6 +120,8 @@ import { deaf, wakes } from "./sound/ear";
 import { listens } from "./sound/listens";
 import { music } from "./sound/music";
 import { stagehand } from "./sound/stage";
+import { heard } from "./events/mass/areas";
+import { counters } from "./events/ribs/counter";
 import { lies } from "./sound/mix";
 import { feet, steps as treads } from "./sound/steps";
 import { own } from "./sound/own";
@@ -268,6 +273,7 @@ const ripples = onWater(scene);
 const openWater = (x: number, y: number): number | null => { if (uni.uSeason.value.x >= 0.5) return null; const at = land.wet(x, y); return at !== null && (levelAt(floor, x, y) ?? at) < at + 1 ? at : null; };
 const canal = late("canal", started().then(() => waterside(life, { wet: land.wet, solid: land.solid, height: land.height, deck: deckAt, wake: ripples.wake, ring: ripples.splash, snow: () => day.air().snow, month: () => world.get().month })));
 const pipers = late("band", started().then(() => parade(life, land.height, () => crowd.now ?? null)));
+const beams = late("lights", marked.then((m) => projections(scene, renderer, m.shown)));
 const feasts = late("events", started().then(() => events(life, props, land.height, camera)));
 frozen.canal = land.wet;
 const rink = late("rinks", started().then(() => rinks(life, land.height)));
@@ -289,7 +295,7 @@ mall = late("mall", (inDoors() ? Promise.resolve() : opened().then(() => wait(25
 indoor = buildings({ outdoors: scene, renderer, camera, mall: () => mall.now, centred: () => centred.now, past, stand: walker.stand, blocks: stand, height: land.height, frees: (at, out) => stuff.now?.frees(at, out) ?? (() => {}), cars: () => wheels.now ?? null, puts: (car) => takes.his(car) });
 const person = late("person", started().then(() => self(scene, walker)));
 views(walker);
-const sitting = resting(walker), shops = shopping({ mall: halls, room: () => indoor?.at() ?? null, blocks: () => blocks.values(), crowd: () => crowd.now ?? null, officer: (p) => takes.law.is(p), pours: () => bars.pours(), eye: walker.eye, free: (x, y) => !land.solid(x, y) && dry(floor, x, y), brings: (w) => takes.his(w) });
+const sitting = resting(walker), shops = shopping({ mall: halls, room: () => indoor?.at() ?? null, blocks: () => [...blocks.values(), counters], crowd: () => crowd.now ?? null, officer: (p) => takes.law.is(p), pours: () => bars.pours(), eye: walker.eye, free: (x, y) => !land.solid(x, y) && dry(floor, x, y), brings: (w) => takes.his(w) });
 const wall = (x: number, y: number): boolean => land.roof(x, y) > me.lift || !dry(floor, x, y);
 let gameWalks: number[][] = [];
 void walks().then((all) => { gameWalks = all; }, () => {});
@@ -585,6 +591,7 @@ const LIFE: readonly { name: string; out: boolean; part: (dt: number, out: boole
   { name: "groomed", out: true, part: (dt) => { groomed.now?.step(dt); } },
   { name: "canal", out: true, part: (dt) => { canal.now?.(dt, uni.uT.value); } },
   { name: "events", out: true, part: () => { if (curtain.phase === "open") feasts.now?.(uni.uT.value); } },
+  { name: "lights", out: true, part: () => { if (curtain.phase === "open") beams.now?.(uni.uT.value); } },
   { name: "band", out: true, part: () => { if (curtain.phase === "open") pipers.now?.step(uni.uT.value); } },
   { name: "rinks", out: true, part: (dt) => { rink.now?.(dt, uni.uT.value); } },
   { name: "courts", out: true, part: (dt) => { sport.now?.(dt, uni.uT.value); } },
@@ -600,8 +607,8 @@ const LIFE: readonly { name: string; out: boolean; part: (dt: number, out: boole
   { name: "falls", out: true, part: (dt) => { if (crowd.now) tumbling.joins(crowd.now); crashed.step(); tumbling.step(dt); loads.step(dt); ripples.step(me); } },
   { name: "wild", out: true, part: (dt) => { animals.now?.step(dt); } },
   { name: "crowd", out: true, part: (dt) => { crowd.now?.step(dt); } },
-  { name: "music", out: false, part: (_, out) => { const { style, hour, month } = world.get(); stage({ x: me.x, y: me.y, look: me.look, month: Math.round(month), hour, style: past() || style === "cyberpunk" ? null : me.dream > 0.5 ? "solarpunk" : "today", out: out && !walker.indoors() }); band({ style, leaves: takes.law.leaves() }); } },
-  { name: "talk", out: true, part: (dt) => { talk(dt, indoor?.aloft() ? [] : crowd.now?.people ?? []); } },
+  { name: "music", out: false, part: (_, out) => { const { style, hour, month } = world.get(); stage({ x: me.x, y: me.y, look: me.look, month: Math.round(month), day: date().day, hour, style: past() || style === "cyberpunk" ? null : me.dream > 0.5 ? "solarpunk" : "today", out: out && !walker.indoors() }); band({ style, leaves: takes.law.leaves() }); } },
+  { name: "talk", out: true, part: (dt) => { talk(dt, indoor?.aloft() ? [] : crowd.now?.people ?? [], heard(me.x, me.y)); } },
   { name: "wheels", out: true, part: (dt) => { wheels.now?.step(dt); } },
   { name: "alarms", out: true, part: () => { rung(uni.uT.value); } },
   { name: "buses", out: true, part: (dt) => { buses.now?.step(dt); } },
@@ -620,10 +627,13 @@ const LIFE: readonly { name: string; out: boolean; part: (dt: number, out: boole
 const safe = fuses(reportError), FLAT = new THREE.MeshBasicMaterial({ color: 0x8899aa });
 const backdrop = behind(), PAGES = ["none", "world", "player"];
 let halved = false;
+gifts();
+world.on(() => { backdrop.stirs(performance.now()); });
 beat.start(renderer, (now) => {
   const paged = curtain.phase === "open" && !PAGES.includes(see("sheet"));
   behindDoor(paged);
-  if (backdrop.rests(now, paged)) { before = now; return; }
+  /** His hands are read in every picture, also while the city stands still: else a short press on a controller is lost. */
+  if (!(paged && dusk.wants()) && backdrop.rests(now, paged, dusk.pictured())) { before = now; input.read(still); return; }
   const began = performance.now();
   nerd.begin();
   log.begin();
@@ -683,6 +693,7 @@ beat.start(renderer, (now) => {
   log.part("gate");
   if (clear && !probe.lacks("paint")) log.draw(() => { doors.watch(() => { paint(now, longer); }); });
   streaks(rush?.much ?? walker.gusts(), 0.5 + Math.max(-0.35, Math.min(0.35, -Math.tan(rush?.aside ?? 0) * 0.5 / (camera.aspect * Math.tan(camera.fov * Math.PI / 360)))));
+  if (paged && dusk.wants()) dusk.takes(renderer.domElement);
   cutting.drawn(now);
   tell.drawn();
   if (!still && now > shoot && curtain.phase === "open" && walker.speed() < 0.2 && !walker.trip() && Math.hypot(me.x - stood.x, me.y - stood.y) > ELSEWHERE) { shoot = now + KEPT; stood = { x: me.x, y: me.y }; cover.remember(shot()); }

@@ -7,19 +7,26 @@ import { doing, type Look, lookOf, turned } from "./guests.ts";
 import { DYES } from "./mass/look.ts";
 import type { Close } from "./mass";
 import type { Spot } from "./shows";
+import { worn } from "./worn";
 
 export type Place = [x: number, y: number, face: number, does: string, lift?: number, sway?: number];
 /** `now` is what somebody does at the moment, `was` what he goes over from: first picture, how many, how many a second, where in it he is. */
 export interface Person { x: number; y: number; z: number | null; face: number; turn: number; kind: number; does: string; now: string; act: number[]; since: number; size: number; seed: number; lift: number; sway: number; look: Look | null }
-const PEOPLE = 95, BEAT = 5.2, LESSON = "feasts-1", OVER = 0.35, POLE = { high: 4.6, long: 1.9, thick: 0.045, far: 420 }, HAND = { long: 0.3, stick: 0.2, thick: 0.006 }, WIND = 0.5, HANDS = ["stand", "stand", "hear", "talk", "phone"];
+const PEOPLE = 95, BEAT = 5.2, LESSON = "feasts-1", OVER = 0.35, TOP = { long: 1.3, stick: 0.8, thick: 0.025 }, POLE = { high: 4.6, long: 1.9, thick: 0.045, far: 420 }, HAND = { long: 0.3, stick: 0.2, thick: 0.006 }, WIND = 0.5, HANDS = ["stand", "stand", "hear", "talk", "phone"];
 /** The guests of a festival: each stands where he was laid down, looks at what is in the sky, and waves the flag he has in his hand. */
 export const party = (scene: THREE.Scene, folk: Company, height: (x: number, y: number) => number | null) => {
   const chance = lots(1620), place = new THREE.Matrix4(), at = new THREE.Vector3(), quaternion = new THREE.Quaternion(), size = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), hand = new THREE.Vector3(), floors = new Map<string, number>();
-  let cloth: Awaited<ReturnType<typeof flags>> | null = null, asked = false, learned = false, now = 0, passed = 0, above: (Spot & { t: number }) | null = null;
+  let cloth: Awaited<ReturnType<typeof flags>> | null = null, over: Awaited<ReturnType<typeof worn>> | null = null, sewn = false, asked = false, learned = false, now = 0, passed = 0, above: (Spot & { t: number }) | null = null;
+  const flies = (): void => {
+    if (sewn) return;
+    sewn = true;
+    flags(scene).then((made) => { cloth = made; }, (e: unknown) => { console.warn("no flags", String(e)); });
+  };
   const asks = (): void => {
     if (asked) return;
     asked = true;
-    flags(scene).then((made) => { cloth = made; }, (e: unknown) => { console.warn("no flags", String(e)); });
+    flies();
+    worn(scene, folk).then((made) => { over = made; }, (e: unknown) => { console.warn("no hats", String(e)); });
     folk.learn(LESSON).then(() => { learned = true; }, (e: unknown) => { console.warn("nobody waves", String(e)); });
   };
   const actOf = (kind: number, does: string): number[] => { const [first, count, fps] = folk.all[kind].acts[does] ?? folk.all[kind].acts.stand; return [first, count, fps, chance() * count, first, count, 0, 0]; };
@@ -28,15 +35,15 @@ export const party = (scene: THREE.Scene, folk: Company, height: (x: number, y: 
   const known = new WeakMap<Close, Person>(), of = (p: Close): Person => {
     const had = known.get(p);
     if (had) return had;
-    const { seed, face, dye, leafed, painted, flag } = p, made = { ...person([p.x, p.y, face, HANDS[seed % HANDS.length], 0, 0.05], true), kind: folk.all.findIndex((k) => k.id === p.body), seed, size: 0.98, z: p.z - 0.02, look: { wear: tee(DYES[dye], leafed, painted), flag } };
+    const { seed, face, dye, leafed, painted, flag, worn: on } = p, made = { ...person([p.x, p.y, face, HANDS[seed % HANDS.length], 0, 0.05], true), kind: folk.all.findIndex((k) => k.id === p.body), seed, size: 0.98, z: p.z - 0.02, look: { wear: tee(DYES[dye], leafed, painted), flag, worn: on } };
     made.act = actOf(made.kind, made.does);
     known.set(p, made);
     return made;
   };
   return {
     person,
-    none: (): void => { cloth?.begin(); },
-    begin: (t: number, over: (Spot & { t: number }) | null): void => { passed = Math.min(0.1, Math.max(0, t - now)); now = t; above = over; if (over) asks(); folk.begin(); cloth?.begin(); },
+    none: (): void => { cloth?.begin(); over?.begin(); },
+    begin: (t: number, sky: (Spot & { t: number }) | null): void => { passed = Math.min(0.1, Math.max(0, t - now)); now = t; above = sky; if (sky) asks(); folk.begin(); cloth?.begin(); over?.begin(); },
     put: (p: Person): void => {
       const { x, y, kind, seed, sway, look, lift } = p;
       if (Math.hypot(x - me.x, y - me.y) > PEOPLE) return;
@@ -49,6 +56,7 @@ export const party = (scene: THREE.Scene, folk: Company, height: (x: number, y: 
       const calm = does === p.does ? 1 : 0.3, swing = sway * calm * Math.sin((now * BEAT) / 2 + (seed % 7) * 0.2), aside = sway * calm * 0.3 * Math.sin((now * BEAT) / 2 + (seed % 5) * 0.3), px = x - Math.sin(p.turn) * aside, py = y + Math.cos(p.turn) * aside;
       place.compose(at.set(px, p.z + 0.02 + lift, -py), quaternion.setFromAxisAngle(up, p.turn + swing + Math.PI / 2), size.setScalar(p.size));
       folk.set(kind, px, py, place, p.act, seed, false, 0, 0, look?.wear ?? null);
+      if (look?.worn && learned) over?.put(look.worn, kind, p.act, place);
       if (!look?.flag || !cloth || does === "phone" || does === "sit" || !folk.palm(kind, true, p.act, hand)) return;
       hand.applyMatrix4(place);
       const waves = does === "waves", beat = seed * 0.7;
@@ -56,6 +64,11 @@ export const party = (scene: THREE.Scene, folk: Company, height: (x: number, y: 
     },
     /** Somebody of the great crowd who has come close. */
     close(p: Close): void { this.put(Object.assign(of(p), { x: p.x, y: p.y })); },
+    /** A small flag on top of a stand; z is where its cloth begins. */
+    top: ([x, y, z]: [number, number, number]): void => {
+      flies();
+      if (cloth && Math.hypot(x - me.x, y - me.y) < POLE.far) cloth.put(x, y, z, TOP.long, TOP.stick, WIND + 0.2 * Math.sin(now * 0.5 + x), 0, x * 1.3 + y, 0.1 + 0.03 * Math.sin(now * 0.8 + y), TOP.thick);
+    },
     pole: ([x, y]: [number, number]): void => {
       if (!cloth || Math.hypot(x - me.x, y - me.y) > POLE.far) return;
       const key = `${x},${y}`, z = floors.get(key) ?? height(x, y);

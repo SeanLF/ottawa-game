@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { isDrawn } from "../chrome/open.ts";
+import events from "../events/events.json" with { type: "json" };
+import shows from "../events/shows.json" with { type: "json" };
 import { HALLS } from "../inside/halls.ts";
 import rides from "../player/rides.json" with { type: "json" };
 import { restoredAs } from "../state.ts";
@@ -34,6 +36,7 @@ test("nothing rewards aiming at a child", () => {
 test("the table names only places and rides that exist, and no two rows share a name", () => {
   const all = Object.entries(rides).filter(([id, row]) => id !== "walk" && !("found" in row)).length;
   for (const { id, when } of feats) {
+    if (when.event === "attended") for (const k of when.kinds ?? []) assert.ok([...shows.found, ...events].some((e) => e.id === k), `${id}: ${k}`);
     if (when.event === "place") for (const k of when.kinds ?? []) assert.ok(places.some((p) => p.name === k), `${id}: ${k}`);
     if (when.event === "room") for (const k of when.kinds ?? []) assert.ok(HALLS.some((h) => h.rooms.some((r) => `${r.name}, ${h.name}` === k)), `${id}: ${k}`);
     if (when.event === "rode") for (const k of when.kinds ?? []) assert.ok(k in rides || k === "air", `${id}: ${k}`);

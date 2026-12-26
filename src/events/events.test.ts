@@ -3,10 +3,13 @@ import { test } from "node:test";
 import { z } from "zod";
 import models from "../placed/models.json" with { type: "json" };
 import rows from "./events.json" with { type: "json" };
+import kitchens from "./ribs/crews.json" with { type: "json" };
+import { cloths, FACE, type Plan } from "./ribs/face.ts";
 import laid from "./laid.json" with { type: "json" };
 import sky from "./shows.json" with { type: "json" };
-import { all, covers, named, on, soon, when } from "./on.ts";
+import { all, attends, covers, named, on, soon, when } from "./on.ts";
 
+const { crews } = kitchens;
 const metres = z.number(), spot = z.tuple([metres, metres]), city = z.enum(["today", "solarpunk", "both"]);
 const piece = z.union([z.strictObject({ model: z.enum(["lights", "bunting", "bunting_red"]), from: metres, to: metres, every: z.number().min(3), tilt: z.number() }), z.strictObject({ model: z.string(), at: spot, face: z.number() }), z.strictObject({ model: z.string(), rows: z.array(metres).min(1), seats: z.int().min(1), every: z.number().min(0.7), face: z.number() }), z.strictObject({ crowd: z.int().min(1).max(80), between: spot, half: metres, mingles: z.boolean().optional(), leaves: metres.optional(), paved: z.boolean().optional() }), z.strictObject({ flags: z.tuple([spot, spot]), every: z.number().min(5) })]);
 const shape = z.array(z.strictObject({
@@ -59,6 +62,17 @@ test("on 1 July Canada Day has the ground of the Bluesfest, and on 2 July it is 
   assert.deepEqual(ids(1), ["canada-day", "hill-canada", "sparks-canada"]);
   assert.deepEqual(ids(2), ["lebreton-blues"]);
 });
+test("a rib stand leaves four metres to walk, covers no work of art and has cloths of its own", () => {
+  const walls = Object.entries(laid).flatMap(([id, { pieces }]) => pieces.filter(([m]) => String(m).startsWith("ribs_")).map((p) => ({ id, p, crew: String(p[0]).slice(5) })));
+  assert.equal(walls.filter((w) => w.id === "sparks-ribs").length, crews.length);
+  for (const { id, p: [, x, y, turn], crew } of walls) {
+    const of = (a: number, b: number): [number, number] => [(a - Number(x)) * Math.cos(Number(turn)) + (b - Number(y)) * Math.sin(Number(turn)), (b - Number(y)) * Math.cos(Number(turn)) - (a - Number(x)) * Math.sin(Number(turn))], far = ([ahead, along]: [number, number]): number => Math.hypot(Math.max(0, Math.abs(ahead) - 2.3), Math.max(0, Math.abs(along) - 6));
+    assert.ok(crews.some((c) => c.id === crew), crew);
+    for (const [a, b, r] of rows.find((e) => e.id === id)!.free) assert.ok(far(of(a, b)) > r / 2, `${crew} stands before a work of art`);
+    for (const [m, a, b] of laid[id as keyof typeof laid].pieces) if (String(m).startsWith("table_")) { const [ahead, along] = of(Number(a), Number(b)); assert.ok(ahead < 0 || Math.abs(along) > 7 || ahead > 2.4 + 4 * 0.9, `${crew}: a table ${ahead.toFixed(1)} m ahead`); }
+  }
+  for (const { plan } of crews) { const all = cloths(plan as Plan); for (const { at: [x, y, w, h], sort } of all) { assert.ok(x >= 0 && y >= 0 && x + w <= FACE.wide + 0.001 && y + h <= FACE.tall + 0.001, `${plan} ${sort}`); for (const { at: [a, b, p, q] } of all) assert.ok((a === x && b === y) || a >= x + w - 0.001 || a + p <= x + 0.001 || b >= y + h - 0.001 || b + q <= y + 0.001, `${plan}: two cloths over each other`); } }
+});
 test("the ground of an event is taken in its months only", () => {
   assert.equal(covers(-145, 189, 12, "today")?.id, "sparks-lights");
   assert.equal(covers(-145, 189, 8, "today"), null);
@@ -69,8 +83,8 @@ test("whoever picks a festival comes in its month while it is open", () => {
   for (const e of all) for (const month of [1, 4, 7, 10]) for (const hour of [3, 13, 22]) { const to = when(e, month, hour) ?? { month, hour }; assert.ok(e.months.includes(to.month), `${e.name}: month ${to.month}`); assert.ok(on(to.month, to.hour, "today", "day" in to ? to.day : null).some((o) => o.id === e.id), `${e.name} is shut at ${to.hour}`); }
 });
 test("in every month the search names a festival, this month's first", () => {
-  assert.deepEqual(soon(7).map((e) => e.name), ["Canada Day", "Snowbirds", "Fireworks, Major's Hill Park", "Fireworks, LeBreton Flats", "Pipe Band", "Changing of the Guard", "Bluesfest"]);
-  assert.deepEqual(soon(8).map((e) => e.name), ["Pipe Band", "Changing of the Guard"]);
+  assert.deepEqual(soon(7).map((e) => e.name), ["Canada Day", "Snowbirds", "Fireworks, Major's Hill Park", "Fireworks, LeBreton Flats", "Pipe Band", "Parliament Light Show", "Changing of the Guard", "Bluesfest"]);
+  assert.deepEqual(soon(8).map((e) => e.name), ["Pipe Band", "Parliament Light Show", "Changing of the Guard"]);
   assert.deepEqual(soon(9).map((e) => e.name), ["Winter Lights"]);
 });
 test("whoever picks the Snowbirds in December stands on the Hill on 1 July, a moment after they take off", () => {
@@ -86,4 +100,10 @@ test("whoever picks Canada Day stands on the Hill's lawn when it is fullest, jus
 });
 test("the search takes him to a show in the sky at the moment it begins", () => {
   for (const e of named.filter((f) => f.half === 0 && f.at === undefined && f.days)) { const show = Object.entries(sky).find(([id]) => id === e.id.split("-")[0])?.[1] as { days: number[][]; from: number } | undefined; assert.ok(show, `${e.id} has no show`); assert.deepEqual([show.days, show.from], [e.days, e.hours[0]]); }
+});
+test("he is at Canada Day on the Hill at noon on 1 July, and nowhere on the 2nd; at Winterlude only on its ground", () => {
+  assert.ok(attends(-180, 330, 7, 13, "today", 1).includes("canada-day-hill"));
+  assert.ok(!attends(-180, 330, 7, 13, "today", 2).includes("canada-day-hill"));
+  const ice = named.find((e) => e.id === "park-ice"); assert.ok(ice);
+  const [[x, y]] = ice.line; assert.ok(attends(x, y, 2, 15, "today").includes("park-ice")); assert.ok(!attends(x + 900, y, 2, 15, "today").includes("park-ice")); assert.ok(!attends(x, y, 7, 15, "today").includes("park-ice"));
 });

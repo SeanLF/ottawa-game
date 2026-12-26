@@ -9,7 +9,8 @@ import { skies } from "../skies";
 import { world } from "../world";
 import { AGES, ages, type Age, facesAt } from "./ages.ts";
 import { isYoung } from "./young.ts";
-import { COSTUMES, nameOf, OUTFITS, outfits } from "./costumes.ts";
+import { honours } from "../feats";
+import { COSTUMES, earns, nameOf, OUTFITS, outfits } from "./costumes.ts";
 import { beardOf, type Table } from "./inks.ts";
 import { measured } from "./look.ts";
 import names from "./names.json";
@@ -61,20 +62,22 @@ const Bodies = ({ now, age, pick }: { now: Body; age: Age; pick: (body: Body) =>
     <li key={body}><button type="button" aria-current={body === now || undefined} onClick={() => pick(body)} className={cn("relative block w-40 overflow-hidden rounded-2xl bg-muted pb-3 text-[.9375rem] font-semibold transition-[scale] duration-120 ease-sheet hover:bg-pressed active:scale-97 motion-reduce:transition-none", FOCUS, body === now && "bg-pressed")}><img src={files[`./pictures/${isYoung(age) ? facesAt(age, body)[0] : choices.faces[body][0]}.webp`]} alt="" width={320} height={400} draggable={false} className="mb-3 aspect-4/5 w-full object-cover" />{name}{body === now && <Check />}</button></li>))}</ul>
 );
 const DRESSED = ["none", ...COSTUMES] as const;
-const Dressed = ({ name, on, picture, pick }: { name: string; on: boolean; picture: string; pick: () => void }) => (
-  <li><button type="button" aria-current={on || undefined} onClick={pick} className={cn("relative flex h-full w-full flex-col overflow-hidden rounded-2xl bg-muted pb-2 text-[.8125rem] leading-4 font-semibold transition-[scale] duration-120 ease-sheet hover:bg-pressed active:scale-97 motion-reduce:transition-none", FOCUS, on && "bg-pressed")}>
-    <span aria-hidden className="block aspect-192/223 w-full" style={{ background: picture }} />
-    <span className="flex flex-1 items-center justify-center px-1.5 pt-1.5 text-center text-balance">{name}</span>
+/** One that he has to earn shows where, until he has been there. */
+const Dressed = ({ name, on, picture, pick, where = null }: { name: string; on: boolean; picture: string; pick: () => void; where?: string | null }) => (
+  <li><button type="button" aria-current={on || undefined} aria-disabled={where !== null || undefined} onClick={() => { if (where === null) pick(); }} className={cn("relative flex h-full w-full flex-col overflow-hidden rounded-2xl bg-muted pb-2 text-[.8125rem] leading-4 font-semibold transition-[scale] duration-120 ease-sheet hover:bg-pressed active:scale-97 motion-reduce:transition-none", FOCUS, on && "bg-pressed")}>
+    <span aria-hidden className={cn("block aspect-192/223 w-full", where !== null && "opacity-35 grayscale")} style={{ background: picture }} />
+    {where !== null && <Sf name="lock.fill" className="absolute top-2 left-2 size-4 text-muted-foreground" />}
+    <span className="flex flex-1 flex-col items-center justify-center px-1.5 pt-1.5 text-center text-balance">{name}{where !== null && <span className="text-xs leading-4 font-normal text-muted-foreground">{where}</span>}</span>
     {on && <Check />}
   </button></li>
 );
 /** Everything at once from head to foot; the first tile is his own clothes. */
 const Costumes = ({ r }: { r: Recipe }) => {
-  const outfit = outfitOf(r), small = isYoung(r.age);
+  const outfit = outfitOf(r), small = isYoung(r.age), { won } = useSyncExternalStore(honours.on, honours.get), shut = (id: Parameters<typeof earns>[0] | "none"): string | null => { const by = id === "none" ? null : earns(id); return by && !(by.feat in won) ? by.where : null; };
   return (
     <ul className="grid grid-cols-[repeat(auto-fill,minmax(5.75rem,1fr))] gap-2.5">
-      {DRESSED.map((id, k) => <Dressed key={id} name={id === "none" ? says.page.own : nameOf(id, r.body)} on={id === r.costume && !outfit} picture={`url(${files[`./pictures/costumes-${small ? SMALL[r.body] : r.body}.webp`]}) ${(k / (DRESSED.length - 1)) * 100}% 0 / ${DRESSED.length * 100}% 100%`} pick={() => change({ costume: id })} />)}
-      {!small && OUTFITS.map((id, k) => <Dressed key={id} name={outfits[id].says} on={id === outfit} picture={`url(${files[`./pictures/outfits-${r.body}.webp`]}) ${OUTFITS.length > 1 ? (k / (OUTFITS.length - 1)) * 100 : 0}% 0 / ${OUTFITS.length * 100}% 100%`} pick={() => { world.set({ who: outfitted(r, id) }); }} />)}
+      {DRESSED.map((id, k) => <Dressed key={id} name={id === "none" ? says.page.own : nameOf(id, r.body)} on={id === r.costume && !outfit} where={shut(id)} picture={`url(${files[`./pictures/costumes-${small ? SMALL[r.body] : r.body}.webp`]}) ${(k / (DRESSED.length - 1)) * 100}% 0 / ${DRESSED.length * 100}% 100%`} pick={() => change({ costume: id })} />)}
+      {!small && OUTFITS.map((id, k) => <Dressed key={id} name={outfits[id].says} on={id === outfit} where={shut(id)} picture={`url(${files[`./pictures/outfits-${r.body}.webp`]}) ${OUTFITS.length > 1 ? (k / (OUTFITS.length - 1)) * 100 : 0}% 0 / ${OUTFITS.length * 100}% 100%`} pick={() => { world.set({ who: outfitted(r, id) }); }} />)}
     </ul>
   );
 };

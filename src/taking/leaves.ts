@@ -11,6 +11,8 @@ export const pass = (law: Law, seen: boolean, t: number, { falls }: Limits): Law
   if (seen) return { ...law, hidden: t };
   return t - law.hidden < falls ? law : { ...law, leaves: law.leaves - 1, hidden: law.hidden + falls };
 };
+/** They let some of it go. */
+export const eased = (law: Law, by: number, t: number): Law => ({ ...law, leaves: Math.max(0, law.leaves - by), hidden: t });
 /** While nobody sees him the time goes faster or slower for him, by how well he hides. */
 export const waits = (law: Law, dt: number, pace: number): Law => (law.leaves ? { ...law, hidden: law.hidden + dt * (1 - pace) } : law);
 /** How far the outermost leaf is on its way down, 0 to 1. */

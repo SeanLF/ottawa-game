@@ -24,7 +24,7 @@ varying vec2 vSpot; varying vec2 vRest; varying vec3 vDye; flat varying vec4 vSa
 ${PLACE}
 float tossed(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }`;
 export const BODY = `
-float ground, look1 = floor(who.w / ${f(WAYS)}), own = tossed(who.xy * 0.013), flagged = mod(floor(look1 / 32.0), 2.0), part = bent.w;
+float ground, look1 = floor(who.w / ${f(WAYS)}), own = tossed(who.xy * 0.013), flagged = mod(floor(look1 / 32.0), 2.0), worn1 = floor(look1 / 128.0), caped = step(3.5, worn1), hat1 = worn1 - 4.0 * caped, part = bent.w;
 bool real; vec2 stands = placeOf(ground, real);
 float slot = uT / 6.0 + own * 9.0, luck = tossed(vec2(own, floor(slot))), over = smoothstep(0.0, 0.08, fract(slot)) * (1.0 - smoothstep(0.90, 1.0, fract(slot)));
 float lively = uCheer * (0.75 + 0.5 * sin(stands.x * 0.11 + uT * 0.31) * sin(stands.y * 0.13 - uT * 0.23)), beat = uT * (5.6 + own) + own * 40.0, hop = 0.0;
@@ -32,24 +32,42 @@ if (flagged > 0.5 && luck < lively * 0.62) transformed = mix(transformed, mix(on
 else if (luck < lively * 0.74) transformed = mix(transformed, mix(transformed, claps * 0.001, 0.86 + 0.14 * sin(beat * 2.6)), over);
 else if (uShow.z > 0.0 && luck > 0.86) transformed = mix(transformed, films * 0.001, over);
 else if (luck < lively) { transformed = mix(transformed, both * 0.001, over); hop = over * 0.09 * abs(sin(beat * 0.9)) * uCheer; }
-if (part > 1.5) { transformed.z += 0.05 * rest.x * sin(9.0 * rest.x - uT * 9.0 + own * 40.0); transformed.y -= 0.03 * rest.x; }
+if (part > 4.5) transformed.z -= 0.06 * (1.0 - rest.y) * (0.5 + 0.5 * sin(uT * (1.3 + own) + rest.x * 4.0 + own * 40.0));
+else if (part > 1.5 && part < 2.5) { transformed.z += 0.05 * rest.x * sin(9.0 * rest.x - uT * 9.0 + own * 40.0); transformed.y -= 0.03 * rest.x; }
 bool sees = uShow.z > own * 4.0;
 float way1 = mod(who.w, ${f(WAYS)}) * ${f((Math.PI * 2) / WAYS)};
 if (sees) { transformed.z -= dye.a * 0.5 * 0.55; way1 = atan(uShow.y - stands.y, uShow.x - stands.x) + (own - 0.5) * 0.7; }
 transformed.x += 0.018 * position.y * sin(uT * (0.7 + own * 0.5) + own * 60.0);
 way1 += 1.5708 + 0.12 * sin(uT * 0.23 + own * 80.0);
+bool bare1 = part > 0.5 && (part < 2.5 ? flagged < 0.5 : part > 4.5 ? caped < 0.5 : part > 3.5 ? hat1 < 2.5 : hat1 < 0.5);
+#ifdef FINE
+  if (part > 2.5 && part < 3.5 && hat1 > 2.5) bare1 = true;
+#else
+  if (part > 2.5 && part < 3.5 && hat1 > 2.5) transformed.y += 0.24 * rest.x;
+  transformed.xz *= 1.0 + 0.35 * smoothstep(40.0, 110.0, distance(cameraPosition, vec3(stands.x, ground, -stands.y)));
+#endif
 float c1 = cos(way1), s1 = sin(way1), size1 = 0.93 + 0.11 * own;
 transformed = vec3(stands.x + (transformed.x * c1 + transformed.z * s1) * size1, ground + transformed.y * size1 + hop, -stands.y + (transformed.z * c1 - transformed.x * s1) * size1);
 vNormal = normalize(normalMatrix * vec3(bent.x * c1 + bent.z * s1, bent.y, bent.z * c1 - bent.x * s1));
-if (real || (part > 0.5 && flagged < 0.5)) transformed = vec3(0.0, -9999.0, 0.0);
-vSpot = spot; vRest = rest; vDye = pow(dye.rgb, vec3(2.2)); vSay = vec4(mod(look1, 16.0), mod(floor(look1 / 16.0), 2.0), mod(floor(look1 / 64.0), 2.0), part);`;
+if (real || bare1) transformed = vec3(0.0, -9999.0, 0.0);
+vSpot = spot; vRest = rest; vDye = pow(dye.rgb, vec3(2.2)); vSay = vec4(part > 2.5 ? hat1 : mod(look1, 16.0), mod(floor(look1 / 16.0), 2.0), mod(floor(look1 / 64.0), 2.0), part);`;
 export const PAINT = `uniform sampler2D uSheet;
 ${PALE} varying vec2 vSpot; varying vec2 vRest; varying vec3 vDye; flat varying vec4 vSay;
 const vec3 DYES[${DYES.length}] = vec3[${DYES.length}](${DYES.map(rgb).join(", ")});
 ${LEAFED}`;
 /** The shirts are cut as in SWIM of src/people/clothes.ts, so that somebody looks the same when he comes close and is drawn as one of our people. */
 export const COLOUR = `
-if (vSay.w > 1.5) { bool red1 = abs(vRest.x - 0.5) > 0.25 || leafAt(vec2((vRest.x - 0.5) * 47.5, 11.5 - (vRest.y - 0.5) * 23.7)); diffuseColor.rgb = red1 ? vec3(0.56, 0.008, 0.014) : vec3(0.84, 0.83, 0.80); }
+const vec3 RED1 = vec3(0.56, 0.008, 0.014), WHITE1 = vec3(0.84, 0.83, 0.80);
+if (vSay.w > 4.5) diffuseColor.rgb = abs(vRest.x - 0.5) > 0.36 || leafAt(vec2((vRest.x - 0.5) * 27.0, 11.5 - (vRest.y - 0.5) * 37.0)) ? RED1 : WHITE1;
+else if (vSay.w > 3.5) diffuseColor.rgb = vRest.y > 0.0 && fract(vRest.y * 2.5) > 0.5 ? WHITE1 : RED1;
+else if (vSay.w > 2.5) {
+  bool white1 = vSay.x > 1.5 && vSay.x < 2.5;
+  #ifdef FINE
+    if (leafAt(vec2(vRest.x * 330.0, 11.5 - (vRest.y - 0.052) * 330.0))) white1 = !white1;
+  #endif
+  diffuseColor.rgb = white1 ? WHITE1 : vec3(0.50, 0.010, 0.016);
+}
+else if (vSay.w > 1.5) { bool red1 = abs(vRest.x - 0.5) > 0.25 || leafAt(vec2((vRest.x - 0.5) * 47.5, 11.5 - (vRest.y - 0.5) * 23.7)); diffuseColor.rgb = red1 ? RED1 : WHITE1; }
 else if (vSay.w > 0.5) diffuseColor.rgb = vec3(0.36, 0.21, 0.10);
 else {
   float x = abs(vRest.x), y = vRest.y, fold = 1.0; bool head1 = y > 1.5;

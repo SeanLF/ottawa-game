@@ -25,3 +25,7 @@ export const when = (e: Event, month: number, hour: number): { month: number; da
 };
 /** What is on this month, else what comes next: nobody looks for a festival he does not know of. */
 export const soon = (month: number): readonly Event[] => { const wait = (e: Event): number => Math.min(...e.months.map((m) => (m - month + 12) % 12)), next = Math.min(...named.map(wait)); return named.filter((e) => wait(e) === next); };
+/** Metres from the pin that still count as being there, for what has no ground of its own. */
+const NEAR = 160;
+/** What is on where he stands. */
+export const attends = (x: number, y: number, month: number, hour: number, style: Style, day: number | null = null): string[] => [...(sky.found as readonly Event[]), ...all].filter((e) => comes(e, month, style, day) && open(e, hour) && (e.half ? beside(e.line, x, y) <= e.half : Math.hypot(e.see[0] - x, e.see[1] - y) < NEAR)).map((e) => e.id);
