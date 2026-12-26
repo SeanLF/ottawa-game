@@ -370,6 +370,7 @@ export const taking = (site: Site, buses: (x: number, y: number) => Iterable<Bus
   const suffers = (much: number, into = 0): void => { const { ride } = site.pose(); if (ride && much > 0) { worn.now = Math.min(WRECK, worn.now + much); if (worn.now >= WRECK) breaks(ride as Vehicle, into); } };
   onHappen(({ what, kind, much }) => {
     const { ride } = last, street = site.street();
+    if (what === "took" && kind === "train") { did("ride", true, kind); return; }
     if (what === "took" && offered.carried) {
       const crowd = site.crowd(), z = site.ground(me.x, me.y), way = me.look - Math.PI / 2, to = { x: me.x + Math.cos(way) * CURB, y: me.y + Math.sin(way) * CURB }, [id] = robbed.crew(kind, Math.floor(uni.uT.value)), who = crowd?.alight(id, { ...to, z, face: way + Math.PI }) ?? null;
       if (who) { robbed.lost(who, kind, who.own, kind); sound.shout(heard(who), id.startsWith("Female")); }

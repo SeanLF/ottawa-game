@@ -278,6 +278,7 @@ export const player = ({ blocks, land, camera, mall, rides, named, yields, clash
     if (!rests) return;
     const { seat: s, seat: { on }, way } = rests, faced = s.face, was = way.there, x0 = me.x, y0 = me.y;
     on?.goes(dt);
+    if (on?.align) { rests.turned = wrap(s.face - me.look); on.align = undefined; }
     if (on?.gone) { risen(); return; }
     rests.free ||= !asks;
     if (asks && rests.free && !rests.up && rests.t > GETS) { if (on?.open === false && way.foot === 1) { on.tries = true; rests.free = false; } else gets(); }
