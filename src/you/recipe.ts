@@ -51,7 +51,7 @@ export const outfitted = (r: Recipe, id: Outfit): Recipe => asked.parse({ ...r, 
 export const outfitOf = (r: Recipe): Outfit | null => (r.costume === "none" ? OUTFITS.find((id) => Object.entries(outfits[id][r.body]).every(([k, v]) => r[k as keyof Recipe] === v)) ?? null : null);
 /** What he wears once he has earned something new, or null when nothing among it can be worn. */
 export const given = (r: Recipe, had: Readonly<Record<string, unknown>>, won: Readonly<Record<string, unknown>>): Recipe | null => {
-  const fresh = (id: Parameters<typeof earns>[0]): boolean => { const by = earns(id); return by !== null && by.feat in won && !(by.feat in had); }, costume = COSTUMES.find(fresh), outfit = isYoung(r.age) ? undefined : OUTFITS.find(fresh);
+  const fresh = (id: Parameters<typeof earns>[0]): boolean => { const by = earns(id); return by !== null && "feat" in by && by.feat in won && !(by.feat in had); }, costume = COSTUMES.find(fresh), outfit = isYoung(r.age) ? undefined : OUTFITS.find(fresh);
   return costume ? { ...r, costume } : outfit ? outfitted(r, outfit) : null;
 };
 /** The other body with the same skin, colours, eyes and glasses, in what that body had on before. */

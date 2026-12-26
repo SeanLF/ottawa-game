@@ -45,7 +45,7 @@ import { thronged } from "./events/mass/areas";
 import { flow, layers, world as town } from "./world";
 
 interface Way { kind: number; ends: [number, number]; at: Float32Array; far: Float32Array; long: number; crowd: number; now?: number; open?: boolean }
-export interface Person { kind: number; x: number; y: number; z: number; face: number; size: number; pace: number; way: number; forth: boolean; s: number; side: number; act: number[]; own: number; shy?: Shy; /** What stands near, asked again every few frames. */ about?: Iterable<Near> }
+export interface Person { drawn?: string; kind: number; x: number; y: number; z: number; face: number; size: number; pace: number; way: number; forth: boolean; s: number; side: number; act: number[]; own: number; shy?: Shy; /** What stands near, asked again every few frames. */ about?: Iterable<Near> }
 interface Near { x: number; y: number; r: number; moving?: boolean; vx?: number; vy?: number }
 interface Part { /** Seconds he has not thought about yet, while he is far away. */ owes?: number; habit: string; does: Member; shown: string; lead?: Person; mate?: Person; rolled: number; look: number; dog?: Dog; kid: boolean; nerves: Nerves; seen?: Alarm; plays: string; told?: Order; /** What somebody pushed and let go of. */ stood?: { at: Person; what: string }; track?: Track; gait: Gait; /** How far away the last of those is who belong to him. */ lag: number; /** Of the one he goes beside. */ keeps?: Keeps; /** Of the one he goes before with a microphone. */ asks?: Asks; /** Of the horse he sits on: its gait, the one before, and how fast it turns. */ hoofs?: { now: Hooves; was: Hooves; turns: number }; /** The frame it was last here in. */ here: number }
 export interface Order { act: string; since?: number; pace?: number; to?: [dx: number, dy: number]; from?: { x: number; y: number }; /** He goes backwards and keeps his face to it. */ backs?: boolean; ill?: number; keep?: boolean | number; gone?: boolean; /** Whom he goes to: he keeps no distance from that one. */ by?: Person; into?: boolean; lies?: boolean; /** How fast he gets up: 1 is as recorded. */ rate?: number; /** The one pose that he is drawn in, whatever the act says. */ row?: number; /** Metres above the ground: something threw them. */ high?: number; /** On a horse of this kind: `pace` and `to` are for the horse, and its gait comes from how fast it goes. */ mount?: { kind: number } }
@@ -544,13 +544,14 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
     const going = dt > 0 ? Math.min(1, 8 / Math.max(8, Math.hypot(me.x - him.x, me.y - him.y) / dt)) / dt : 0;
     him.vx = (me.x - him.x) * going; him.vy = (me.y - him.y) * going; him.x = me.x; him.y = me.y;
     for (const p of people) {
+      p.drawn = undefined;
       if ((p.act[7] ?? 0) > 0) p.act[7] = Math.max(0, p.act[7] - whole * FADES);
       if (p.shy && (p.shy.left -= whole) < 0) p.shy = undefined;
       const wasX = p.x, wasY = p.y, part = parts.get(p);
       if (part && !rule && !thinks(Math.hypot(p.x - me.x, p.y - me.y), frame, (part.lead ?? p).own, part.told !== undefined || part.asks !== undefined || part.does.act === "high" || part.dog !== undefined)) {
         part.owes = (part.owes ?? 0) + whole;
         carry(p, part);
-        draw.put(p.kind, p.x, p.y, p.z, p.face, p.size, p.act, p.own, part.look, undefined, part.does.as === "old");
+        p.drawn = draw.put(p.kind, p.x, p.y, p.z, p.face, p.size, p.act, p.own, part.look, undefined, part.does.as === "old");
         if (part.does.pack) hangs(p, 0, p.face);
         continue;
       }
@@ -641,7 +642,7 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
       }
       if (part) { part.rolled += Math.hypot(p.x - wasX, p.y - wasY); part.look += ((part.shown === "phone" || part.shown === "sleeps" ? 0 : gaze(uni.uT.value, p.own, me.lift < 3 ? sight(p, me) : null, part.mate ? sight(p, part.mate) : null, part.seen ? sight(p, part.seen) : p.shy ? sight(p, p.shy) : null)) - part.look) * Math.min(1, dt * 5); if (part.stood) carry(part.stood.at, { ...part, shown: part.stood.what }); if (!order || part.shown === "pram" || isLow(part.shown) || SLOWED[part.shown] || order.act === "films") carry(p, part); if ((order && (order.ill !== undefined || !order.pace)) || (part.dog && rule?.pet?.(part.dog))) loose(part, p); else heel(p, part, dt); }
       const face = order?.mount ? p.face - ALONG : p.face;
-      draw.put(p.kind, p.x, p.y, p.z + (order?.high ?? 0), face, p.size, p.act, p.own, order && !order.from ? 0 : part?.look, order?.ill, part?.does.as === "old");
+      p.drawn = draw.put(p.kind, p.x, p.y, p.z + (order?.high ?? 0), face, p.size, p.act, p.own, order && !order.from ? 0 : part?.look, order?.ill, part?.does.as === "old");
       if (part?.does.pack) hangs(p, order?.high ?? 0, face);
       if (part?.does.ears && !order?.ill) hears(p, order?.high ?? 0, face, order && !order.from ? 0 : part.look);
       if (order?.mount && part?.hoofs) { const { acts } = all[order.mount.kind], { now, was } = part.hoofs; trod[0] = acts[now][0]; trod[4] = acts[was][0]; for (const k of SHARED) trod[k] = p.act[k] ?? (k === 5 ? 1 : 0); draw.put(order.mount.kind, p.x, p.y, p.z, face, p.size, trod); }
