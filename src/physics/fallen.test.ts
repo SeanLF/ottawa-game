@@ -11,12 +11,12 @@ type Body = ReturnType<typeof somebody>;
 interface Says { act: string; since?: number; lies?: boolean; high?: number; pace?: number; row?: number }
 /** One take: he lies for a picture and stands in the second, a second later. */
 const takes = takesFrom("Male_Adult", { fps: 1, takes: { back: { first: 0, count: 2, lies: 0 } } }, Float32Array.from([...upright(), ...upright()]));
-const street = (rows = 2, knows = true) => {
+const street = (rows = 2, knows = true, treads: (() => number | null) | undefined = undefined) => {
   const free = Array.from({ length: rows }, (_, k) => 100 + k), dropped: number[] = [], written: Float32Array[] = [];
   let tells: ((p: Pose) => void) | null = null, t = 0;
   const lent: Lent<Body> = { sort: () => "Male_Adult", take: () => free.shift() ?? null, give: (_, row) => { free.push(row); }, now: upright, write: (_, __, cells) => { written.push(cells.slice()); } };
   const world = { begin: (_: object, __: object, then: (p: Pose) => void) => { tells = then; return 0; }, drop: (slot: number) => { dropped.push(slot); } } as unknown as Physics;
-  const all = fallen<Body>(world, lent, { takes: () => (knows ? takes : null), old: () => false, level: (_, __, z) => z, free: () => true }, () => t);
+  const all = fallen<Body>(world, lent, { takes: () => (knows ? takes : null), old: () => false, level: (_, __, z) => z, free: () => true, treads }, () => t);
   return { all, says: (p: Body, order: Says): Says | null => all.order(p, order), free, dropped, written, at: (now: number): void => { t = now; }, lands: (falls: boolean, x = 4): void => { tells?.({ falls, x, y: 1, z: 5, face: 2, size: 1, chest: 5.2, age: 1, cells: upright() }); } };
 };
 test("he is where the physics leaves him, and is drawn from his own row as long as the city says that he lies", () => {
@@ -69,4 +69,18 @@ test("children, prams, whoever is spared and everybody at the War Memorial are n
 });
 test("a blast throws those near it most, and nobody far away", () => {
   assert.ok(hurls(2, 1) > hurls(6, 1) && hurls(6, 1) > 0 && hurls(12, 1) === 0 && hurls(12, 3) > 0);
+});
+test("in the water he does not get up but turns upright, whatever he was told, and whoever was shot floats on", () => {
+  const s = street(2, true, () => -1.45), p = somebody(), lies = { act: "struck", lies: true };
+  s.all.begin(p, { speed: [0, 0, 0] });
+  s.lands(false);
+  s.at(4);
+  assert.deepEqual([s.says(p, { act: "holds", lies: true })?.high, s.all.wakes(p)], [0, null]);
+  const o = s.says(p, lies);
+  assert.deepEqual([o?.act, o?.high, o?.row], ["stand", -1.45, 100]);
+  s.at(4.5);
+  assert.equal(s.says(p, lies)?.high, -1.45);
+  s.at(6);
+  assert.equal(s.says(p, lies), lies);
+  assert.ok(!s.all.has(p) && s.free.length === 2 && s.all.wakes(p) === null);
 });

@@ -24,9 +24,9 @@ float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * 
 void main() {
   float a;
   if (big.x > 0.5) {
-    float back = (1.0 - on.x) * 0.5, side = abs(on.y), arm = back * 0.92 + 0.03, thin = 0.05 + 0.10 * back, ripples = 0.55 + 0.45 * sin(back * big.y * 3.2 - side * 9.0);
+    float back = (1.0 - on.x) * 0.5, side = abs(on.y), arm = back * 0.92 + 0.03, thin = 0.025 + 0.05 * back, ripples = 0.25 + 1.1 * noise(vec2(back * big.y * 2.6 + side * 6.0, side * big.y * 1.4 - uT * 0.7));
     float crest = exp(-pow((side - arm) / thin, 2.0)) * ripples, churn = exp(-pow(side / (0.10 + 0.10 * back), 2.0)) * noise(vec2(back * big.y * 1.6 + uT * 0.8, on.y * 7.0)) * (1.0 - back);
-    a = (crest * 0.5 + churn * 0.75) * smoothstep(0.0, 0.05, back) * pow(1.0 - back, 1.3);
+    a = (crest * 0.6 + churn * 0.35) * smoothstep(0.0, 0.05, back) * pow(1.0 - back, 1.3);
   } else {
     float far = length(on), width = clamp(0.32 / big.y, 0.05, 0.34), crest = exp(-pow((far - 0.8) / width, 2.0)), inner = 0.45 * exp(-pow((far - 0.8 + width * 2.6) / width, 2.0));
     a = (crest + inner) * (0.75 + 0.25 * noise(on * big.y * 1.4)) * step(far, 1.0) * 0.55;
@@ -48,7 +48,7 @@ void main() {
       if (riseOf(s) > 0.8) { up.push({ ...s, from: now }); if (up.length > SPRAYS) up.shift(); }
     },
     /** A boat drives there, `long` metres from bow to stern. To be told in every frame, before `step`. */
-    wake: (x: number, y: number, z: number, face: number, pace: number, long: number): void => { const w = wakeOf(Math.abs(pace), long); if (!w) return; const way = pace < 0 ? face + Math.PI : face; lay(x + Math.cos(way) * long * 0.35, y + Math.sin(way) * long * 0.35, z, way, w.long, -w.wide, Math.min(1, 0.45 + Math.abs(pace) * 0.12)); },
+    wake: (x: number, y: number, z: number, face: number, pace: number, long: number): void => { const w = wakeOf(Math.abs(pace), long); if (!w) return; const way = pace < 0 ? face + Math.PI : face; lay(x + Math.cos(way) * long * 0.5, y + Math.sin(way) * long * 0.5, z, way, w.long, -w.wide, Math.min(1, 0.14 + Math.abs(pace) * 0.16)); },
     step: (eye: { x: number; y: number }): void => {
       const now = uni.uT.value;
       for (let k = rings.length - 1; k >= 0; k -= 1) {

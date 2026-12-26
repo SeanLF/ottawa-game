@@ -21,12 +21,14 @@ test("a boat that hardly moves leaves no wake, and a fast one the longest", () =
 });
 test("whoever is in the water swims to the nearest bank whatever he was told, rises out of it there and is let go on dry ground", () => {
   let t = 0;
-  const p = { x: 6, y: 0, z: 0, face: 0, size: 1 }, walks = { ...p }, all = swims<typeof p>({ level: (x) => (x > 0 && x < 40 ? 3 : null), dry: (x) => x <= 0 || x >= 40, tall: () => 1.75, now: () => t }), lies = { act: "struck", lies: true };
+  const p = { x: 6, y: 0, z: 0, face: 0, size: 1 }, walks = { ...p }, all = swims<typeof p>({ level: (x) => (x > 0 && x < 40 ? 3 : null), dry: (x) => x <= 0 || x >= 40, bank: () => 4.2, tall: () => 1.75, now: () => t }), lies = { act: "struck", lies: true };
   assert.equal(all.order(walks, lies), lies, "who only wades or stands on a dock is left alone");
   all.soaks(p);
-  let deep = 0, n = 0;
-  for (; n < 1200 && all.in(p); n += 1) { t += 1 / 60; const o = all.order(p, lies)!; if (all.in(p)) { assert.ok(!o.lies && p.z === 3); deep = Math.min(deep, o.high!); } }
-  assert.ok(p.x <= 0 && p.x > -4 && n > 240 && n < 700, `${p.x} ${n}`);
+  let deep = 0, n = 0, was = -Infinity, up = -Infinity;
+  for (; n < 1200 && all.in(p); n += 1) { t += 1 / 60; const o = all.order(p, lies)!; if (all.in(p)) { assert.ok(!o.lies && p.z === 3); assert.ok(was === -Infinity || Math.abs(o.high! - was) < 0.06, `jumps ${o.high! - was}`); was = up = o.high!; deep = Math.min(deep, o.high!); } }
+  assert.ok(p.x <= 0 && p.x > -1 && n > 240 && n < 700, `${p.x} ${n}`);
+
   assert.ok(deep < -1.3 && deepAt(1.75, 0.2) > -0.3);
   assert.equal(all.order(p, lies), lies);
+  assert.ok(p.z === 4.2 && Math.abs(up - 1.2) < 0.06, `he comes out at the height of the bank: ${p.z} ${up}`);
 });
