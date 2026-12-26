@@ -10,7 +10,7 @@ import { hear, lost, type Report, report, type Row, type Track, where } from "./
 import { chop } from "./chop";
 import { hum } from "./hum";
 import { down, onward } from "./alone.ts";
-import { jet, jets, type Parked } from "./jet";
+import { FIELD, jet, jets, type Parked } from "./jet";
 import { burnt, over as done, row } from "./blast.ts";
 import { bangs, burst } from "./burst";
 import fighters from "./fighters.json" with { type: "json" };
@@ -26,8 +26,8 @@ import { PUBLIC } from "../ways.ts";
 
 /** What the data server says: the clock of the answer, whether it is live, and how long to wait before asking again. */
 export interface Heard { now: number; at: number; live: boolean; next: number; planes: Row[] }
-interface Seen { id: number; kind: number; coat: number; x: number; y: number; z: number; way: number; pitch: number; bank: number; speed: number; flies: boolean; wreck?: boolean; burns?: number; marks?: number }
-const MOST = 64, FIELD = [2060, -10924] as const, HIGH = 7800, LINE = 13000, NEAR = 4000, DOWN = 2200, GUEST = 2e10, PADS = 3e10, STAND = 45, SHOWN = 2500, G = 9.81;
+interface Seen { id: number; kind: number; coat: number; x: number; y: number; z: number; way: number; pitch: number; bank: number; speed: number; flies: boolean; /** Its wheels are in, however low it flies. */ clean?: boolean; wreck?: boolean; burns?: number; marks?: number }
+const MOST = 64, HIGH = 7800, LINE = 13000, NEAR = 4000, DOWN = 2200, GUEST = 2e10, PADS = 3e10, STAND = 45, SHOWN = 2500, G = 9.81, SMOKY = 0.5, STREAK = 900;
 /** A broken one lies on its belly, a little on one wing: how far down, and how far over. Smoke comes from the engine on that side. */
 const BELLY = 1.15, TIPPED = 0.07, /** The same for a helicopter, which stands on skids. */ SKIDS = 0.35, ASKEW = 0.2, /** Up to this speed on the ground, in metres per second, he can still get into it: it taxies at 9. */ CATCH = 12, SMOKES = { at: [-5.7, 1.8, 3], to: [0, 1, 0], fume: true }, ENGINE = { at: [0, 2.3, 0.4], to: [0, 1, 0], fume: true }, /** How long it smokes over the water, how far over the roofs an empty one stays, and how fast it can climb for that. */ FUMES = 90, OVER = 18, LEAPS = 45, /** How near his own engines sound, idle and at full power, in metres. */ IDLE = 900, FULL = 60, /** The same for a rotor, from the seat and from behind it. */ ABOARD = 70, BESIDE = 45;
 const soft = (a: number, b: number, v: number): number => { const k = Math.min(1, Math.max(0, (v - a) / (b - a))); return k * k * (3 - 2 * k); };
@@ -104,8 +104,8 @@ export const planes = async (scene: THREE.Scene, camera: THREE.PerspectiveCamera
     for (const mesh of all) mesh.count = 0;
     const chops = jet.now !== null && jet.now.kind >= HELI;
     let nearest = jet.now && !chops ? IDLE + (FULL - IDLE) * jet.works : Infinity, rotors = chops ? (jet.inside ? ABOARD : BESIDE) : Infinity;
-    for (const s of [...moving, ...jet.guests.map((g): Seen => ({ ...g, coat: 0 })), ...empty, ...(near < SHOWN * 4 ? still : []), ...parks, ...own]) {
-      const body = bodies[s.kind], n = body.count, far = Math.hypot(s.x - eye.x, s.z - eye.y, -s.y - eye.z), up = s.z - (ground(s.x, s.y) ?? home), runs = s.speed > 0 || s.flies, wheels = !s.wreck && (!s.flies || up < DOWN && s.pitch < 0.1 || s.kind === 2);
+    for (const s of [...moving, ...jet.guests.map((g): Seen => ({ ...g, coat: 0, clean: true })), ...empty, ...(near < SHOWN * 4 ? still : []), ...parks, ...own]) {
+      const body = bodies[s.kind], n = body.count, far = Math.hypot(s.x - eye.x, s.z - eye.y, -s.y - eye.z), up = s.z - (ground(s.x, s.y) ?? home), runs = s.speed > 0 || s.flies, wheels = !s.wreck && !s.clean && (!s.flies || up < DOWN && s.pitch < 0.1 || s.kind === 2);
       if (n >= MOST || lights.count >= MOST) continue;
       /** A dot in the sky catches the eye better than it does on a screen: beyond 2.5 km a flying plane is drawn larger, three times at 10 km. */
       const big = 1 + (Math.max(1, far / SHOWN) ** 0.8 - 1) * soft(60, 400, up);
@@ -125,6 +125,8 @@ export const planes = async (scene: THREE.Scene, camera: THREE.PerspectiveCamera
       if (!s.flies && far < NEAR) { dark.setMatrixAt(dark.count, place.compose(at.set(s.x, s.z + 0.06, -s.y), spin.setFromEuler(lean.set(0, s.way, 0)), size.set(shapes[s.kind].long, 1, shapes[s.kind].span))); dark.count += 1; }
       if (s.z > cold && !dream) { const c = Math.cos(s.pitch); tips.setXYZW(lines.count, s.x, s.z, -s.y, LINE * (0.6 + 0.8 * s.coat)); backs.setXYZ(lines.count, -Math.cos(s.way) * c, 0, Math.sin(s.way) * c); lines.count += 1; }
     }
+    /** Shot at, his own leaves a trail of smoke behind it. */
+    if (jet.now && !jet.run.down && (jet.now.harm ?? 0) >= SMOKY && lines.count < MOST) { const { face, pitch } = jet.run, c = Math.cos(pitch); tips.setXYZW(lines.count, me.x - Math.cos(face) * 9, (ground(me.x, me.y) ?? home) + me.lift + 1.5, -(me.y - Math.sin(face) * 9), STREAK); backs.setXYZ(lines.count, -Math.cos(face) * c, -Math.sin(pitch), Math.sin(face) * c); lines.count += 1; }
     for (const mesh of all) { mesh.visible = mesh.count > 0; if (mesh.count) mesh.instanceMatrix.needsUpdate = true; }
     for (const a of [...coats, who, tips, backs]) a.needsUpdate = true;
     if (!marks && near < 1600 && port.runways.every(([x, y]) => ready(x, y))) marks = field(scene, port, ground);
