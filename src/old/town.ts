@@ -55,7 +55,7 @@ const wooded = (g: Grove, trees: readonly { x: number; y: number; z: number; hig
 
 /** `around` is this block and its neighbours, as far as they are there. */
 export const aged = (block: Known, stands: Height, lots: readonly Lot[], around: readonly Known[]): Aged => {
-  const ground0 = groundOf(around), flat = altered(block.i, block.j) ? earlier(ground0) : null, height: Height = flat ? (x, y) => { const z = flat(x, y), own = ground0(x, y); return z !== null && own !== null && Math.abs(z - own) > 0.05 ? z : stands(x, y); } : stands;
+  const ground0 = groundOf(around.map(b=>b.unlaid ? {...b,ground:b.unlaid} : b)), flat = altered(block.i, block.j) ? earlier(ground0) : null, height: Height = flat ? (x, y) => { const z = flat(x, y), own = ground0(x, y); return z !== null && own !== null && Math.abs(z - own) > 0.05 ? z : stands(x, y); } : stands;
   const { whole: W, feet: F, own, modern, i, j } = block, x0 = i * CELL, y0 = j * CELL, homes: Home[] = [], signs: Sign[] = [], olds = around.map(standingIn), at = (x: number, y: number): Known | undefined => around.find((b) => b.i === Math.floor(x / CELL) && b.j === Math.floor(y / CELL));
   const owner = (x: number, y: number): number => { let best = -1, least = 1.5; for (let k = 0; k < W.length; k += 8) { const ex = W[k + 2] - W[k], ey = W[k + 3] - W[k + 1], t = Math.max(0, Math.min(1, ((x - W[k]) * ex + (y - W[k + 1]) * ey) / (ex * ex + ey * ey || 1))), d = Math.hypot(W[k] + ex * t - x, W[k + 1] + ey * t - y); if (d < least) { least = d; best = W[k + 7]; } } return best; };
   for (const s of block.signs) { const [ax, ay, bx, by, base, top] = s, x = (ax + bx) / 2, y = (ay + by) / 2; if (modern[owner(x, y)] === false) { const { name: called, sort } = shopOf(x * 1.7 + y); signs.push([ax, ay, bx, by, base, top, called, sort]); } }
@@ -102,7 +102,7 @@ export const aged = (block: Known, stands: Height, lots: readonly Lot[], around:
   const moved = (x: number, y: number): boolean => flat !== null && Math.abs((flat(x, y) ?? 0) - (ground0(x, y) ?? 0)) > 0.3, felled = (x: number, y: number): boolean => !keeps(x, y) || holds(x, y) || (basined(i, j) && yardAt(x, y) > -1) || moved(x, y) || inside.some((h) => on(h, x, y, -1)), trees = [...(country ? wild(i, j) : []), ...held.flatMap(shade)].flatMap((t) => { const z = height(t.x, t.y); return z === null || ground.kept(t.x, t.y) || ground.wet(t.x, t.y) || onRailway(t.x, t.y) || inside.some((h) => on(h, t.x, t.y, -3)) ? [] : [{ ...t, z }]; });
   const posts = trees.map(({ x, y, high }) => ({ x, y, r: 0.12 + high * 0.013, dream: false }));
   const lay = (): Yard => raised(yardsOf(held, farms, country, i, j, (x, y) => !ground.kept(x, y) && !ground.wet(x, y) && !onRailway(x, y) && !inside.some((h) => on(h, x, y, 0.1))), height), fenced = (x: number, y: number, room: number): Post[] => mine.yard?.fenced(x, y, room) ?? [];
-  const mine = { ...(flat && { ground: sampled(block, flat), levels: null }), edges: Float32Array.from(walls), posts, felled, grove: wooded(block.grove, trees, felled), own: all, whole: Float32Array.from(walls), feet: Float32Array.from(feet), lots: [...block.lots.filter((l) => !modern[own.indexOf(l.own)]), ...news], signs, sign: null, tops, homes, yard: null as Yard | null, lay, fenced };
+  const mine = { ...(block.unlaid && {ground:block.unlaid,levels:null}), ...(flat && { ground: sampled(block.unlaid ? {...block,ground:block.unlaid}:block, flat), levels: null }), edges: Float32Array.from(walls), posts, felled, grove: wooded(block.grove, trees, felled), own: all, whole: Float32Array.from(walls), feet: Float32Array.from(feet), lots: [...block.lots.filter((l) => !modern[own.indexOf(l.own)]), ...news], signs, sign: null, tops, homes, yard: null as Yard | null, lay, fenced };
   return Object.create(block, Object.fromEntries(Object.entries(mine).map(([key, value]) => [key, { value, writable: true, enumerable: true }]))) as Aged;
 };
 
@@ -111,7 +111,7 @@ export const town = (scene: THREE.Scene, blocks: ReadonlyMap<string, Known>, hei
   const up = new Map<string, Aged>(), of = new Map<string, Known>(), all = new Map<string, Block>(), alone = new Set<string>(), fumes = smoke(scene, up), stuff = heaps(scene, up), net = netOf(ways), lots = laidOut(net), streets = beds(net), dock = basin(scene), rails = tracks(scene, net);
   bygone.afar ??= afar(net);
   let best: Known | null = null, least = Infinity, calls = 0;
-  const drop = (key: string): void => { const had = up.get(key); if (had?.sign) { const sign: THREE.Mesh = had.sign; sign.removeFromParent(); sign.userData.done(); had.sign = null; } const b = of.get(key); if (b) { b.older = null; streets.lift(b); dock.lift(b); rails.lift(b); if (altered(b.i, b.j)) bend(b, null); } up.delete(key); of.delete(key); alone.delete(key); };
+  const drop = (key: string): void => { const had = up.get(key); if (had?.sign) { const sign: THREE.Mesh = had.sign; sign.removeFromParent(); sign.userData.done(); had.sign = null; } const b = of.get(key); if (b) { b.older = null; streets.lift(b); dock.lift(b); rails.lift(b); if (altered(b.i, b.j) || b.unlaid) bend(b, null); } up.delete(key); of.delete(key); alone.delete(key); };
   const left = (b: Known, key: string): void => { if (blocks.get(key) !== b) drop(key); }, over = (_: Block, key: string): void => { if (!blocks.has(key)) all.delete(key); };
   const round = ({ i, j }: Known): Known[] => { const out: Known[] = []; for (let v = j - 1; v <= j + 1; v += 1) for (let u = i - 1; u <= i + 1; u += 1) { const b = blocks.get(name(u, v)); if (b) out.push(b); } return out; };
   const waiting = (b: Known, key: string): void => {
@@ -150,7 +150,7 @@ export const town = (scene: THREE.Scene, blocks: ReadonlyMap<string, Known>, hei
       const key = name(next.i, next.j), around = round(next);
       drop(key);
       const old = aged(next, height, lots(next.i, next.j), around);
-      if (altered(next.i, next.j)) bend(next, old.ground, (x, y) => deckAt(x, y) === null);
+      if (altered(next.i, next.j) || next.unlaid) bend(next, old.ground, (x, y) => deckAt(x, y) === null);
       if (around.length < 9) alone.add(key);
       next.older = old; streets.lay(next); dock.lay(next, around); rails.lay(next, groundOf([old, ...around.map((b) => b.older ?? b)] as Block[]), (x, y) => around.find((b) => b.i === Math.floor(x / CELL) && b.j === Math.floor(y / CELL))?.wet?.(x, y) ?? null); of.set(key, next); up.set(key, old); all.set(key, old);
     },
