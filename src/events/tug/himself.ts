@@ -5,7 +5,7 @@ import { EYE, headless } from "../../player/headless.ts";
 import { HIS, hauls } from "./hauls.ts";
 
 interface About { bones: string[]; frames: number; acts: Record<"hold" | "pull", Act>; hands: [number, number, number][] }
-const SHUT = 0.9;
+const SHUT = 0.9, /** He leans back so far that his eyes would be over his own collar, so they look from so many metres farther ahead and higher. */ PAST = [0.2, 0.06];
 /** He at the rope, seen from behind or down along his own arms. */
 export const hauler = async (scene: THREE.Scene): Promise<Drawer> => {
   const { bones, frames, acts, hands }: About = await fetch(`/models/folk/${HIS}.json`).then((r) => { if (!r.ok) throw new Error(`${HIS}.json ${r.status}`); return r.json(); }), floor = { value: 0 }, me = await figure("me", bones.length, frames, floor, HIS, false, false, false, "real");
@@ -29,5 +29,8 @@ export const hauler = async (scene: THREE.Scene): Promise<Drawer> => {
     whole.updateWorldMatrix(false, true);
     eye.copy(EYE).applyMatrix4(me.joint(head, joint)).applyMatrix4(whole.matrixWorld).sub(p.sees);
     whole.position.sub(eye);
+    whole.position.x -= Math.cos(p.face) * PAST[0];
+    whole.position.y -= PAST[1];
+    whole.position.z += Math.sin(p.face) * PAST[0];
   };
 };
