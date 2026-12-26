@@ -1,5 +1,5 @@
 import type * as Rapier from "@dimforge/rapier3d-compat";
-import { type Engine, FLOOR } from "./groups.ts";
+import { type Engine, FLOOR, WALL } from "./groups.ts";
 import numbers from "./numbers.json" with { type: "json" };
 
 /** A square of ground: the heights at its corners and inside, column after column from west to east, and the walls that stand there as x, z, x, z. Scene metres. */
@@ -37,7 +37,7 @@ export const floors = (R: Engine, world: Rapier.World) => {
       world.createCollider(dressed(R.ColliderDesc.heightfield(cells, cells, heights, { x: side, y: 1, z: side })), body);
       for (let k = 0; k < walls.length; k += 4) {
         const dx = walls[k + 2] - walls[k], dz = walls[k + 3] - walls[k + 1], long = Math.hypot(dx, dz), half = Math.atan2(-dz, dx) / 2;
-        if (long > 0.05) world.createCollider(dressed(R.ColliderDesc.cuboid(long / 2, high / 2, wall / 2)).setTranslation((walls[k] + walls[k + 2]) / 2 - (i + 0.5) * side, mid + high / 2 - 1, (walls[k + 1] + walls[k + 3]) / 2 - (j + 0.5) * side).setRotation({ x: 0, y: Math.sin(half), z: 0, w: Math.cos(half) }), body);
+        if (long > 0.05) world.createCollider(dressed(R.ColliderDesc.cuboid(long / 2, high / 2, wall / 2)).setCollisionGroups(WALL).setTranslation((walls[k] + walls[k + 2]) / 2 - (i + 0.5) * side, mid + high / 2 - 1, (walls[k + 1] + walls[k + 3]) / 2 - (j + 0.5) * side).setRotation({ x: 0, y: Math.sin(half), z: 0, w: Math.cos(half) }), body);
       }
       known.set(key, { ...tile, body });
     },

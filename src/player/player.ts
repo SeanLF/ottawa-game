@@ -85,7 +85,7 @@ interface Trip { x0: number; y0: number; l0: number; x: number; y: number; l1: n
 /** He sits, or is on his way down or up between where he stood and the seat; `t` runs from 0 to 1 and back. */
 interface Rest { seat: Seat; x: number; y: number; /** The ground where he stood or will stand, and the floor under his feet now. */ ground: number; low: number; t: number; long: number; up: boolean; turned: number; way: Way; /** He has let go of the stick since he got on a car. */ free: boolean }
 interface More { lift?: number; face?: number; tilt?: number; seen?: boolean; then?: () => void }
-interface Ways { blocks: Map<string, Block>; land: Terrain; /** The height at which a thing at a place stands, of which nobody knows more. */ foots: (x: number, y: number) => number | null; camera: THREE.PerspectiveCamera; /** The house at a place, or the nearest one to it. */ mall: (x?: number, y?: number) => Inside | null; rides: () => Iterable<Box>; /** What one of them is. */ named: (box: Box) => string; /** He pushes against one of them, this far. It goes its part of the way, and the answer is his, 0 to 1. */ yields: (box: Box, dx: number, dy: number) => number; decks: readonly Deck[]; people: () => Iterable<{ x: number; y: number; z?: number }>; walks: Promise<number[][]>; far: (x: number, y: number) => number | null; ready: (x: number, y: number) => boolean; fade: Fade; ice: (x: number, y: number) => number | null; paved: (x: number, y: number) => Footing | null | undefined }
+interface Ways { blocks: Map<string, Block>; land: Terrain; /** The height at which a thing at a place stands, of which nobody knows more. */ foots: (x: number, y: number) => number | null; camera: THREE.PerspectiveCamera; /** The house at a place, or the nearest one to it. */ mall: (x?: number, y?: number) => Inside | null; rides: () => Iterable<Box>; /** What one of them is. */ named: (box: Box) => string; /** He pushes against one of them, this far. It goes its part of the way, and the answer is his, 0 to 1. */ yields: (box: Box, dx: number, dy: number) => number; /** His car crashes into something at this spot, `n` being the way from it to him: what the blow does to him. Null when they only lean on each other. */ clashes?: (box: Box, him: { vx: number; vy: number; face: number; spin: number }, at: { x: number; y: number }, n: { x: number; y: number }) => { vx: number; vy: number; spin: number } | null; decks: readonly Deck[]; people: () => Iterable<{ x: number; y: number; z?: number }>; walks: Promise<number[][]>; far: (x: number, y: number) => number | null; ready: (x: number, y: number) => boolean; fade: Fade; ice: (x: number, y: number) => number | null; paved: (x: number, y: number) => Footing | null | undefined }
 interface Left { x: number; y: number; eye: number; lift: number; face: number; look: number; tilt: number }
 const calm = matchMedia("(prefers-reduced-motion: reduce)"), steady = (): boolean => calm.matches, LEVEL = { up: 0, left: 0 }, SURE: readonly [number, number] = [0, 0];
 /** A trigger pulled this far is full throttle, without the run button. */
@@ -95,7 +95,7 @@ const brow = (): number => EYES * years().size;
 /** The small red plane from the wheel, which stands on no apron. */
 const SMALL = { kind: 2, coat: RED };
 export type Player = ReturnType<typeof player>;
-export const player = ({ blocks, land, camera, mall, rides, named, yields, decks, people, walks, far, ready, fade, ice, paved, foots }: Ways) => {
+export const player = ({ blocks, land, camera, mall, rides, named, yields, clashes, decks, people, walks, far, ready, fade, ice, paved, foots }: Ways) => {
   const { at, coming, height, wet, low: beneath, solid, roof, above, posts, clearSpot } = land;
   const m: Motion = parked(me.look), view = rig(camera), near: number[] = [], sides: Edges = {};
   const springs = knees();
@@ -437,14 +437,16 @@ export const player = ({ blocks, land, camera, mall, rides, named, yields, decks
     if (ride) { const nose = Math.max(0, own(ride).long - NOSE), nx = me.x + Math.cos(m.face) * nose, ny = me.y + Math.sin(m.face) * nose, [cx, cy] = clearOf(walls, nx, ny, tall, NOSE); me.x += cx - nx; me.y += cy - ny; }
     if (me.x !== x || me.y !== y) meetsWall();
     const wx = me.x, wy = me.y;
-    let met: Box | null = null;
+    const was = { vx: m.vx, vy: m.vy };
+    let met: Box | null = null, touch: { at: { x: number; y: number }; n: { x: number; y: number }; deep: number } | null = null;
     if (room) [me.x, me.y] = offPosts(room.posts(me.x, me.y, eye), me.x, me.y, 0.25);
     else if (me.lift < 1.6) {
       for (const box of boxes) for (const [nose, wide] of ride ? hullOf(own(ride)) : ON_FOOT) {
         const nx = me.x + Math.cos(m.face) * nose, ny = me.y + Math.sin(m.face) * nose, [cx, cy] = offBoxes([box], nx, ny, wide);
         if (cx === nx && cy === ny) continue;
-        const mine = yields(box, nx - cx, ny - cy);
+        const mine = yields(box, nx - cx, ny - cy), deep = Math.hypot(cx - nx, cy - ny), n = { x: (cx - nx) / deep, y: (cy - ny) / deep };
         met = box;
+        if (deep > (touch?.deep ?? 0)) touch = { at: { x: nx - n.x * wide, y: ny - n.y * wide }, n, deep };
         me.x += (cx - nx) * mine;
         me.y += (cy - ny) * mine;
       }
@@ -453,6 +455,9 @@ export const player = ({ blocks, land, camera, mall, rides, named, yields, decks
       if (me.x !== wx || me.y !== wy) meets((at) => atCar(me.x - wx, me.y - wy, at, met ? named(met) : undefined));
       meets((at) => atPost(stems, at));
       yielding(x, y);
+      /** Two cars that crash share the blow by their weight and by where they meet. */
+      const got = met && touch && ride && own(ride).draw === "motor" ? clashes?.(met, { ...was, face: m.face, spin: twist.spin }, touch.at, touch.n) : null;
+      if (got) { Object.assign(m, was); shoved(m, twist, got); }
       const past = brush(stems, { x: me.x, y: me.y, vx: m.vx, vy: m.vy, face: m.face }, dt);
       const ex = past.vx - m.vx, ey = past.vy - m.vy, lost = Math.hypot(ex, ey), trunk = lost >= HARD && struck(ex / lost, ey / lost);
       if (ride) { me.look += past.face - m.face; m.face = past.face; }
