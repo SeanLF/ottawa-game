@@ -319,7 +319,7 @@ export const start: Module["start"] = async (stage, row) => {
       }
       if (supply && !over) {
         const { x, y } = supply, z = stage.ground(x, y), since = Math.max(stockedAt, t - rules.stays / 2);
-        lies?.show([...gifts, { x, y, z, since, gift: "rounds", turn: 0 }, { x: x + 0.45, y, z, since, gift: "heart", turn: 0 }], t);
+        lies?.show([...gifts, { x, y, z, since, gift: "supplies", turn: 0 }], t);
       }
       const place = !over ? coming.destination() : null;
       mark?.show(place, stage.ground);
