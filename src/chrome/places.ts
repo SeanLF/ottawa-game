@@ -8,6 +8,7 @@ import { HALLS } from "../inside/halls.ts";
 import { stepsOf } from "../inside/justice.ts";
 import { refusal } from "../inside/knock.ts";
 import { type Named, pointed, ROOMS, type Stand, STALLS } from "../inside/rooms.ts";
+import { all as feasts } from "../events/on.ts";
 import { world as city } from "../world";
 import type { Sign } from "../signs";
 import { type Found, plain } from "./finder.ts";
@@ -123,7 +124,9 @@ export const planOf = (world: World, marks: Landmark[], found: Found): Plan => {
   return lines || kind === "area" || kind === "station" ? plan : { ...plan, room: () => roomAt(world.mall()?.plan, found, level), inside: level !== undefined };
 };
 const outside = (world: World, marks: Landmark[], found: Found): Plan => {
-  const { name, kind, x, y, lines } = found, view = known.find((k) => k.name === name), mark = marks.find((m) => m.name === name);
+  const { name, kind, x, y, lines } = found, feast = kind === "feast" ? feasts.find((e) => e.name === name) : undefined;
+  if (feast) { const look = feast.see[2]; return { spot: () => clear(world, { x, y }), towards: (from) => ({ x: from.x + Math.cos(look), y: from.y + Math.sin(look) }), needs: [{ x, y }] }; }
+  const view = known.find((k) => k.name === name), mark = marks.find((m) => m.name === name);
   if (kind === "landmark" && view) return { spot: () => clear(world, { x, y }), towards: () => ({ x: view.see[0], y: view.see[1] }), tilt: 0.1, needs: [{ x, y }] };
   if (kind === "landmark" && mark) return viewOf(world, mark);
   return lines ? onStreet(world, lines) : facing(world, found);

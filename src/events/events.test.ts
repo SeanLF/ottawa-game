@@ -4,7 +4,7 @@ import { z } from "zod";
 import models from "../placed/models.json" with { type: "json" };
 import rows from "./events.json" with { type: "json" };
 import laid from "./laid.json" with { type: "json" };
-import { all, covers, on } from "./on.ts";
+import { all, covers, on, soon, when } from "./on.ts";
 
 const metres = z.number(), spot = z.tuple([metres, metres]), city = z.enum(["today", "solarpunk", "both"]);
 const piece = z.union([z.strictObject({ model: z.enum(["lights", "bunting"]), from: metres, to: metres, every: z.number().min(3), tilt: z.number() }), z.strictObject({ model: z.string(), at: spot, face: z.number() }), z.strictObject({ model: z.string(), rows: z.array(metres).min(1), seats: z.int().min(1), every: z.number().min(0.7), face: z.number() }), z.strictObject({ crowd: z.int().min(1).max(80), between: spot, half: metres })]);
@@ -57,4 +57,12 @@ test("the ground of an event is taken in its months only", () => {
   assert.equal(covers(-145, 189, 12, "today")?.id, "sparks-lights");
   assert.equal(covers(-145, 189, 8, "today"), null);
   assert.equal(covers(-145, 260, 12, "today"), null);
+});
+
+test("whoever picks a festival comes in its month while it is open", () => {
+  for (const e of all) for (const month of [1, 4, 7, 10]) for (const hour of [3, 13, 22]) { const to = when(e, month, hour) ?? { month, hour }; assert.ok(e.months.includes(to.month), `${e.name}: month ${to.month}`); assert.ok(on(to.month, to.hour, "today").some((o) => o.id === e.id), `${e.name} is shut at ${to.hour}`); }
+});
+test("in every month the search names a festival, this month's first", () => {
+  assert.deepEqual(soon(7).map((e) => e.name), ["Bluesfest"]);
+  assert.deepEqual(soon(8).map((e) => e.name), ["Winter Lights"]);
 });

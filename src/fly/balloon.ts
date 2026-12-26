@@ -20,7 +20,7 @@ const lights = (): THREE.DataTexture => {
 };
 /** A balloon of canvas over a basket of willow. He stands in it, turns to where he looks, and reaches for the handle of the burner while it burns. */
 export const balloon = async (scene: THREE.Scene, row: Flyer): Promise<Drawer> => {
-  const about: Limbs & { hands: [number, number, number][]; stances: Record<Stance, Held> } = await fetch("/models/folk/me-stances-1.json").then((r) => { if (!r.ok) throw new Error(`me-stances-1.json ${r.status}`); return r.json(); });
+  const about: Limbs & { hands: [number, number, number][]; stances: Record<Stance, Held> } = await fetch("/models/folk/me-stances-2.json").then((r) => { if (!r.ok) throw new Error(`me-stances-2.json ${r.status}`); return r.json(); });
   const held = limbs(about), stands = Object.fromEntries(STANCES.map((n) => [n, Number(n === "stands")])) as Record<Stance, number>, floor = { value: 0 }, me = await figure(MINE.body, about.bones.length, 1, floor, held.cells, false, false, false, "real"), all = new THREE.Group(), high = new THREE.Group(), roars = burner();
   const canvas = solid(cloth(), floor, { roughness: 0.92, emissive: 0xff9a45, emissiveMap: lights(), emissiveIntensity: 0 }), fire = new THREE.Mesh(flame(), new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })), lit = canvas.children.flatMap((o) => (o instanceof THREE.Mesh && o.material instanceof THREE.MeshStandardMaterial ? [o.material] : []));
   me.feel.uHands.value = about.hands.map((p) => new THREE.Vector3(...p));

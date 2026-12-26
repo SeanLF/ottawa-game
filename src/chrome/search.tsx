@@ -9,6 +9,8 @@ import { happen } from "../happens.ts";
 import { Board } from "./board";
 import { Cue, Sf, Shown } from "./glyphs";
 import type { Found, Kind } from "./finder.ts";
+import { all as feasts, soon, when } from "../events/on.ts";
+import { visits } from "../day/wait.ts";
 import { finding } from "./finding.ts";
 import { away, english, landmarks, type Plan, planOf, rough, spotOn } from "./places";
 import { pointOf } from "./point.ts";
@@ -19,22 +21,25 @@ import { see, show, useView } from "./view";
 
 const metres = local((locale) => new Intl.NumberFormat(locale, { style: "unit", unit: "meter" })), kilometres = local((locale) => new Intl.NumberFormat(locale, { style: "unit", unit: "kilometer", maximumFractionDigits: 1 }));
 const distance = (far: number) => far < 995 ? metres().format(Math.round(far / 10) * 10) : kilometres().format(far / 1000);
-const ICON: Record<Kind, string> = { area: "building.2.fill", landmark: "building.columns.fill", mall: "storefront.fill", station: "tram.fill", sight: "building.columns.fill", park: "tree.fill", school: "graduationcap.fill", place: "mappin.circle.fill", shop: "bag.fill", food: "fork.knife", hotel: "bed.double.fill", room: "building.columns.fill", street: "road.lanes", address: "mappin.and.ellipse" };
-const HEAD: Partial<Record<Kind, string>> = { area: "Areas", street: "Streets", address: "Addresses" };
+const ICON: Record<Kind, string> = { area: "building.2.fill", landmark: "building.columns.fill", mall: "storefront.fill", station: "tram.fill", sight: "building.columns.fill", park: "tree.fill", school: "graduationcap.fill", place: "mappin.circle.fill", shop: "bag.fill", food: "fork.knife", hotel: "bed.double.fill", room: "building.columns.fill", street: "road.lanes", address: "mappin.and.ellipse", feast: "calendar" };
+const HEAD: Partial<Record<Kind, string>> = { area: "Areas", street: "Streets", address: "Addresses", feast: "Festivals" };
+/** The months of a festival, or its day. */
+const monthly = local((locale) => { const long = new Intl.DateTimeFormat(locale, { timeZone: "UTC", month: "long" }), exact = new Intl.DateTimeFormat(locale, { timeZone: "UTC", month: "long", day: "numeric" }), list = new Intl.ListFormat(locale); return (name: string): string => { const e = feasts.find((one) => one.name === name); return e ? list.format(e.days ? e.days.map(([m, d]) => exact.format(Date.UTC(2026, m - 1, d))) : e.months.map((m) => long.format(Date.UTC(2026, m - 1, 1)))) : ""; }; });
 const WIDE = [112, 168, 144, 88, 128, 104, 152];
 const id = ({ kind, name, x, y }: Found) => `${kind} ${name} ${x} ${y}`;
+const comes = (world: World): Found[][] => { const { style, month } = city.get(); return style === "today" || style === "solarpunk" ? [soon(month).map(({ name, see: [x, y] }): Found => ({ name, kind: "feast", x, y, far: away(world.me, { x, y }) }))] : []; };
 export const Search = ({ world, visit, clear }: { world: World; visit: (plan: Plan, land?: boolean) => void; clear: () => void }) => {
   const field = useRef<HTMLInputElement>(null), due = useRef(false), open = useView("finding"), pad = useView("device") === "pad", typing = open && pad;
   const [text, setText] = useState(""), [marked, setMarked] = useState(""), answer = useSyncExternalStore(finding.on, finding.get);
-  const point = useMemo(() => pointOf(text, { toLngLat, toLocal }), [text]), ready = !!point || answer?.text === text;
-  const groups = !open || point?.outside ? [] : point ? [[{ ...point, area: "", kind: "place" as const, far: away(point, world.me) }]] : answer?.groups ?? [], found: Found[] = groups.flat();
+  const point = useMemo(() => pointOf(text, { toLngLat, toLocal }), [text]), ready = !!point || answer?.text === text, near = open && !text.trim() ? comes(world) : [];
+  const groups = !open || point?.outside ? [] : point ? [[{ ...point, area: "", kind: "place" as const, far: away(point, world.me) }]] : [...near, ...(answer?.groups ?? []).filter((g) => !near.length || g[0].kind !== "feast")], found: Found[] = groups.flat();
   useEffect(finding.warm, []);
   useEffect(() => { if (open && !point) finding.ask({ text, x: world.me.x, y: world.me.y, indoors: world.me.indoors !== null, style: city.get().style }); }, [open, text, world, point]);
   const far = found.some(rough);
   const at = found.some((f) => id(f) === marked) ? marked : found[0] ? id(found[0]) : "";
   const leave = () => { due.current = false; show("finding", false); if (see("device") === "pad") setText(""); };
   const load = () => { if (see("sheet") === "world") clear(); show("finding", true); };
-  const go = (f: Found) => { happen("searched"); setText(""); field.current?.blur(); void landmarks.catch(() => []).then((marks) => visit(point ? spotOn(world, f) : planOf(world, marks, f), true)); };
+  const go = (f: Found) => { happen("searched"); const feast = f.kind === "feast" && feasts.find((e) => e.name === f.name), then = feast && when(feast, city.get().month, city.get().hour); if (then) visits(then); setText(""); field.current?.blur(); void landmarks.catch(() => []).then((marks) => visit(point ? spotOn(world, f) : planOf(world, marks, f), true)); };
   const write = (change: (t: string) => string) => { due.current = false; setText(change); setMarked(""); };
   const enter = () => { const f = found.find((one) => id(one) === at); due.current = !ready; if (ready && f) go(f); };
   useEffect(() => { if (ready && due.current) enter(); });
@@ -61,7 +66,7 @@ export const Search = ({ world, visit, clear }: { world: World; visit: (plan: Pl
               {list.map((f) => (
                 <CommandItem key={id(f)} value={id(f)} onSelect={() => go(f)}>
                   <Sf name={ICON[f.kind]} className="size-4.5 shrink-0 text-muted-foreground" />
-                  <span className="truncate">{english(f.name)}{f.area && <span className="text-xs text-muted-foreground"> {f.area}</span>}</span>
+                  <span className="truncate">{english(f.name)}{(f.area || f.kind === "feast") && <span className="text-xs text-muted-foreground"> {f.kind === "feast" ? monthly()(f.name) : f.area}</span>}</span>
                   <CommandShortcut className="flex shrink-0 items-center gap-1.5">{distance(f.far)}{typing && id(f) === at && <Cue action="enter" className="size-4.5" />}</CommandShortcut>
                 </CommandItem>
               ))}

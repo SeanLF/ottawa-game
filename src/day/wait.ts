@@ -1,7 +1,7 @@
 import { hush, note } from "../chrome/view";
 import { input } from "../controls";
 import { world } from "../world";
-import { day, goesOn } from "./index";
+import { dated, day, goesOn } from "./index";
 import { type Opens, waitSays } from "./shut.ts";
 
 const HOLD = 6000;
@@ -13,6 +13,8 @@ export const waits = (says: string, opens: Opens | null, near: () => boolean): v
 };
 /** It is that hour now. */
 export const skips = ({ days, hour }: Opens): void => { world.set({ hour, now: false }); day(); if (days) goesOn(days); };
+/** To what is on at another time of the year. */
+export const visits = (to: { month: number; day?: number; hour: number }): void => { world.set({ month: to.month, hour: to.hour, now: false }); day(); if (to.day) dated(to.month, to.day); };
 input.on("wait", () => {
   if (!until?.near()) return false;
   const to = until;

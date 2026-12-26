@@ -1,8 +1,8 @@
 [
   {
     "id": "sparks-lights",
-    "name": "Winter lights on Sparks Street",
-    "also": "Christmas lights; holiday lights; Christmas tree; winter market; light art",
+    "name": "Winter Lights",
+    "also": "Winter lights on Sparks Street; Christmas lights; holiday lights; Christmas tree; winter market; light art",
     "city": "both",
     "months": [11, 12],
     "hours": [11, 23],
@@ -45,8 +45,8 @@
   },
   {
     "id": "sparks-ribs",
-    "name": "Ribs on Sparks Street",
-    "also": "Ribfest; barbecue; BBQ; food festival; grill",
+    "name": "Ribfest",
+    "also": "Ribs on Sparks Street; barbecue; BBQ; food festival; grill",
     "city": "both",
     "months": [5, 6],
     "hours": [11, 20],
@@ -104,8 +104,8 @@
   },
   {
     "id": "park-jazz",
-    "name": "Jazz in Confederation Park",
-    "also": "Jazz festival; concert; music; band; live music; stage",
+    "name": "Jazz Festival",
+    "also": "Jazz in Confederation Park; concert; music; band; live music; stage",
     "city": "both",
     "months": [6],
     "hours": [17, 24],
@@ -130,8 +130,8 @@
   },
   {
     "id": "lebreton-blues",
-    "name": "Blues at LeBreton Flats",
-    "also": "Bluesfest; blues festival; concert; music; band; live music; stage",
+    "name": "Bluesfest",
+    "also": "Blues at LeBreton Flats; blues festival; concert; music; band; live music; stage",
     "city": "both",
     "months": [7],
     "hours": [17, 23],
@@ -158,8 +158,8 @@
   },
   {
     "id": "lake-tulips",
-    "name": "Tulips at Dow's Lake",
-    "also": "Tulip Festival; flowers; garden; Commissioners Park",
+    "name": "Tulip Festival",
+    "also": "Tulips at Dow's Lake; flowers; garden; Commissioners Park",
     "city": "both",
     "months": [5],
     "hours": [10, 20],
@@ -216,8 +216,8 @@
   },
   {
     "id": "park-ice",
-    "name": "Ice sculptures in Confederation Park",
-    "also": "Winterlude; Crystal Garden; ice carving; snow; winter festival",
+    "name": "Winterlude",
+    "also": "Ice sculptures in Confederation Park; Crystal Garden; ice carving; snow; winter festival",
     "city": "both",
     "months": [2],
     "hours": [10, 21],
