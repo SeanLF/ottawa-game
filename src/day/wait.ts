@@ -16,6 +16,11 @@ export const awaited = (name: string, from: number, at: number, near: () => bool
   until = { days: 0, hour: at, near };
   note({ symbol: "", says: `${name} starts at ${clock(from)}. Wait until then`, action: "arms" }, HOLD);
 };
+/** He looks for an animal at an hour at which it sleeps. */
+export const comesOut = (name: string, from: number, near: () => boolean): void => {
+  until = { days: 0, hour: from, near };
+  note({ symbol: "", says: `${name} come out at ${clock(from)}. Wait until then`, action: "arms" }, HOLD);
+};
 /** It is that hour now. */
 export const skips = ({ days, hour }: Opens): void => { world.set({ hour, now: false }); day(); if (days) goesOn(days); };
 /** To what is on at another time of the year. */

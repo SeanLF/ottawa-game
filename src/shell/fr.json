@@ -3035,9 +3035,14 @@
  "Are you off to the Pole?": "Partez-vous pour le pôle?",
  "Character": "Personnage",
  "{0} starts at {1}. Wait until then": "{0} commence à {1}. Attendre jusque-là",
+ "Deer come out at {0}. Wait until then": "Les cerfs sortent à {0}. Attendre jusque-là",
+ "Elk come out at {0}. Wait until then": "Les wapitis sortent à {0}. Attendre jusque-là",
+ "Moose come out at {0}. Wait until then": "Les orignaux sortent à {0}. Attendre jusque-là",
+ "Black Bears come out at {0}. Wait until then": "Les ours noirs sortent à {0}. Attendre jusque-là",
  "Next part": "Partie suivante",
  "Part before": "Partie précédente",
  "Not in this outfit": "Pas dans cette tenue",
  "Elk (Dusk to Dawn)": "Wapitis (du crépuscule à l'aube)",
- "Deer (Dusk to Dawn)": "Cerfs (du crépuscule à l'aube)"
+ "Deer (Dusk to Dawn)": "Cerfs (du crépuscule à l'aube)",
+ "Search the menu": "Chercher dans le menu"
 }
