@@ -53,7 +53,7 @@ export const around = <T>(tiles: Map<string, T>, cell: number, x: number, y: num
   return out;
 };
 
-export interface Post { x: number; y: number; r: number; /** Not as high as his head when he sits, such as a bench: the camera looks over it. */ low?: boolean; skirt?: number; /** The nearest spot of a fence, and not a thing that stands alone. */ fence?: boolean; /** What on wheels it is, if it is. */ what?: string }
+export interface Post { x: number; y: number; r: number; /** The height of its foot, when that is known. */ z?: number; /** Not as high as his head when he sits, such as a bench: the camera looks over it. */ low?: boolean; skirt?: number; /** The nearest spot of a fence, and not a thing that stands alone. */ fence?: boolean; /** What on wheels it is, if it is. */ what?: string }
 export const offPosts = (posts: Iterable<Post>, x: number, y: number, me = 0.32): [number, number] => {
   for (const p of posts) {
     const dx = x - p.x, dy = y - p.y, far = Math.hypot(dx, dy), room = p.r + me;
@@ -64,7 +64,7 @@ export const offPosts = (posts: Iterable<Post>, x: number, y: number, me = 0.32)
   }
   return [x, y];
 };
-export interface Box { x: number; y: number; dx: number; dy: number; front: number; rear: number; wide: number }
+export interface Box { x: number; y: number; /** The height of the road under it, when that is known. */ z?: number; dx: number; dy: number; front: number; rear: number; wide: number }
 export const offBoxes = (boxes: Iterable<Box>, x: number, y: number, me = 0.35): [number, number] => {
   for (const b of boxes) {
     const ox = x - b.x, oy = y - b.y;

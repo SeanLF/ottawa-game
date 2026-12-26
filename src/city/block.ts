@@ -149,7 +149,7 @@ export const raise = async (i: number, j: number, { scene, marks, kinds, books, 
   group.add(land);
   const { grove, low } = plants({ i, j, n, ground: G, group, shade, tall }, T, floats(d.bush ?? ""), born, G[0], edge, S, stone, d.shrubs, d.scatter, ground.filter((k) => !late[W[k + 7]] && [1, 5].includes(kindOf(W[k + 7]))).map((k) => ({ line: W.subarray(k, k + 4), top: W[k + 5], civic: kindOf(W[k + 7]) === 5 })), rink);
   const posts: Block["posts"] = [], pond = pool(floats(d.pond ?? ""), floats(d.pondIndex ?? ""));
-  for (let k = 0; k < T.length; k += 6) posts.push({ x: T[k], y: T[k + 1], r: Math.min(0.45, 0.1 + T[k + 3] * 0.02), dream: T[k + 5] > 0.5, skirt: skirtOf(grove.type[k / 6], T[k + 3], T[k + 4]) });
+  for (let k = 0; k < T.length; k += 6) posts.push({ x: T[k], y: T[k + 1], z: T[k + 2], r: Math.min(0.45, 0.1 + T[k + 3] * 0.02), dream: T[k + 5] > 0.5, skirt: skirtOf(grove.type[k / 6], T[k + 3], T[k + 4]) });
   posts.push(...columns(x0, y0, CELL));
   const walls = () => {
     const list: ReturnType<Block["fronts"]["walls"]> = [];
