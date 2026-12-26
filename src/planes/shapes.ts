@@ -22,7 +22,7 @@ export interface Kind {
   /** A helicopter: its two paints. */
   heli?: { hull: string; coat: string };
 }
-const parted = (g: THREE.BufferGeometry, part: number, hub: readonly [number, number] = [0, 0]): THREE.BufferGeometry => {
+export const parted = (g: THREE.BufferGeometry, part: number, hub: readonly [number, number] = [0, 0]): THREE.BufferGeometry => {
   const flat = g.index ? g.toNonIndexed() : g, n = flat.attributes.position.count;
   for (const name of Object.keys(flat.attributes)) if (name !== "position" && name !== "normal") flat.deleteAttribute(name);
   flat.setAttribute("part", new THREE.Float32BufferAttribute(new Float32Array(n).fill(part), 1));
@@ -30,7 +30,7 @@ const parted = (g: THREE.BufferGeometry, part: number, hub: readonly [number, nu
   return flat;
 };
 const SIDES = 14;
-const tube = (rings: readonly Ring[], part: number): THREE.BufferGeometry => {
+export const tube = (rings: readonly Ring[], part: number): THREE.BufferGeometry => {
   const at: number[] = [], index: number[] = [];
   for (const [x, y, tall, wide, z = 0] of rings) for (let k = 0; k < SIDES; k += 1) { const a = k / SIDES * Math.PI * 2; at.push(x, y + Math.cos(a) * tall, z + Math.sin(a) * wide); }
   for (let r = 0; r < rings.length - 1; r += 1) for (let k = 0; k < SIDES; k += 1) { const a = r * SIDES + k, b = r * SIDES + (k + 1) % SIDES; index.push(a, a + SIDES, b, b, a + SIDES, b + SIDES); }
@@ -39,7 +39,7 @@ const tube = (rings: readonly Ring[], part: number): THREE.BufferGeometry => {
   return parted(g, part);
 };
 /** A wing from its root to its tip, both given by the front edge and the depth; `up` says that it stands like a fin. */
-const wing = (root: Spot, deep: number, tip: Spot, tail: number, thick: number, part: number, up = false): THREE.BufferGeometry => {
+export const wing = (root: Spot, deep: number, tip: Spot, tail: number, thick: number, part: number, up = false): THREE.BufferGeometry => {
   const cut = ([x, y, z]: Spot, c: number, t: number): number[][] => [[0, 0], [0.12, 0.7], [0.4, 1], [1, 0], [0.4, -0.6], [0.12, -0.5]].map(([a, b]) => (up ? [x - a * c, y, z + b * t] : [x - a * c, y + b * t, z]));
   const a = cut(root, deep, thick), b = cut(tip, tail, thick * tail / deep * 0.8), n = a.length, index: number[] = [];
   for (let k = 0; k < n; k += 1) { const m = (k + 1) % n; index.push(k, m, n + k, m, n + m, n + k); }
@@ -47,12 +47,12 @@ const wing = (root: Spot, deep: number, tip: Spot, tail: number, thick: number, 
   const g = new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute([...a, ...b].flat(), 3)).setIndex(index);
   return parted(toCreasedNormals(g, 0.7), part);
 };
-const both = (make: (side: 1 | -1) => THREE.BufferGeometry): THREE.BufferGeometry[] => [make(1), make(-1)];
+export const both = (make: (side: 1 | -1) => THREE.BufferGeometry): THREE.BufferGeometry[] => [make(1), make(-1)];
 const box = (x: number, y: number, z: number, [a, b, c]: Spot, part: number): THREE.BufferGeometry => parted(new THREE.BoxGeometry(a, b, c).translate(x, y, z), part);
 const wheel = (x: number, z: number, r: number, wide: number, high: number): THREE.BufferGeometry[] => [parted(new THREE.CylinderGeometry(r, r, wide, 10).rotateX(Math.PI / 2).translate(x, r, z), PART.gear), box(x, (r + high) / 2, z, [0.18, high - r, 0.18], PART.gear)];
 const airscrew = (x: number, y: number, z: number, r: number, blades: number): THREE.BufferGeometry[] => Array.from({ length: blades }, (_, k) => parted(new THREE.BoxGeometry(0.06, r, r * 0.16).translate(0, r / 2, 0).rotateX(k / blades * Math.PI * 2).translate(x, y, z), PART.blade, [y, z]));
 /** The wings come out mirrored on one side, so both sides are drawn. */
-const joined = (all: THREE.BufferGeometry[]): THREE.BufferGeometry => { const g = mergeGeometries(all); for (const one of all) one.dispose(); g.computeBoundingSphere(); return g; };
+export const joined = (all: THREE.BufferGeometry[]): THREE.BufferGeometry => { const g = mergeGeometries(all); for (const one of all) one.dispose(); g.computeBoundingSphere(); return g; };
 
 const turboprop = (): Kind => ({
   long: 31, span: 28.4, row: [3.05, 0.17, -8.5, 11.2], pitch: 0.79, nose: [12.9, 3.05], tail: -9,
@@ -66,7 +66,7 @@ const turboprop = (): Kind => ({
 });
 /** A plain maple leaf, half of its outline from the stem to the top, one unit high. */
 const LEAF: readonly (readonly [number, number])[] = [[0.02, -0.5], [0.015, -0.21], [0.29, -0.25], [0.25, -0.14], [0.46, 0.04], [0.4, 0.07], [0.45, 0.24], [0.29, 0.2], [0.26, 0.27], [0.13, 0.12], [0.19, 0.4], [0.1, 0.35], [0, 0.5]];
-const leaf = (x: number, y: number, z: number, size: number, flat: boolean, turn = 0): THREE.BufferGeometry => {
+export const leaf = (x: number, y: number, z: number, size: number, flat: boolean, turn = 0): THREE.BufferGeometry => {
   const line = [...LEAF, ...LEAF.slice(0, -1).reverse().map(([a, b]) => [-a, b] as const)].map(([a, b]) => new THREE.Vector2(a * size, b * size)), g = new THREE.ShapeGeometry(new THREE.Shape(line));
   return parted((flat ? g.rotateX(-Math.PI / 2).rotateY(turn) : g).translate(x, y, z), PART.leaf);
 };

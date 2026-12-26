@@ -4,10 +4,19 @@ import type { Kind } from "./shapes";
 
 /** Farther than this a thing is drawn nearer and smaller by the same share: it covers the same dots, and stays inside the camera's reach. */
 const REACH = 24000;
-const pulled = `vec3 pulled(vec3 seen) { return seen * min(1.0, ${REACH.toFixed(1)} / length(seen)); }
+export const pulled = `vec3 pulled(vec3 seen) { return seen * min(1.0, ${REACH.toFixed(1)} / length(seen)); }
 float hazed(vec3 at) { vec3 to = at - cameraPosition; float far = length(to); return far * (1.0 - 0.82 * smoothstep(0.015, 0.22, to.y / far)); }`;
 const vec = (...v: number[]): string => `vec${v.length}(${v.map((x) => x.toFixed(3)).join(", ")})`;
 const rgb = (hex: string): string => vec(...new THREE.Color(hex).toArray());
+/** Draws what flies far away inside the camera's reach, and with less haze the higher it is. */
+export const aloft = <M extends THREE.Material>(m: M): M => {
+  const first = m.onBeforeCompile;
+  m.onBeforeCompile = (s, r) => {
+    first.call(m, s, r);
+    s.vertexShader = s.vertexShader.replace("#include <project_vertex>", "#include <project_vertex>\nmvPosition.xyz = pulled(mvPosition.xyz); gl_Position = projectionMatrix * mvPosition;").replace("#include <fog_vertex>", "#ifdef USE_FOG\nvFogDepth = hazed((modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz);\n#endif");
+  };
+  return m;
+};
 /** White hulls with a painted tail, or the picture a downloaded plane came with. `coat` is the paint, its fourth number says whether the wheels are out (1) and the engines run (2), and then, four times over, which parts have dents, see `PARTS` in taxi.ts. */
 export const paint = ({ row, pitch, nose, tail, long, span, skin, fin = 100, heli }: Kind, name: string): THREE.MeshStandardMaterial => {
   const m = patch(new THREE.MeshStandardMaterial({ map: skin ?? null, roughness: 0.38, metalness: 0.05, side: THREE.DoubleSide }), `plane-${name}`, `
@@ -36,12 +45,8 @@ if (hull > 0.5) {
 if (vDent > 0.02) { float scrape = 0.5 + 0.5 * sin(vIn.x * 1.3 + sin(vIn.z * 0.9) * 1.6) * sin(vIn.z * 1.1 + vIn.y * 1.7); c = mix(c, vec3(0.20, 0.20, 0.21), smoothstep(0.35, 0.9, vDent * (0.45 + 0.75 * scrape)) * 0.8); }
 diffuseColor.rgb = c;`,
     emissivemap_fragment: "totalEmissiveRadiance += vec3(1.0, 0.78, 0.48) * lit1 * uNight * 0.9;",
-  }), first = m.onBeforeCompile;
-  m.onBeforeCompile = (s, r) => {
-    first.call(m, s, r);
-    s.vertexShader = s.vertexShader.replace("#include <project_vertex>", "#include <project_vertex>\nmvPosition.xyz = pulled(mvPosition.xyz); gl_Position = projectionMatrix * mvPosition;").replace("#include <fog_vertex>", "#ifdef USE_FOG\nvFogDepth = hazed((modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz);\n#endif");
-  };
-  return m;
+  });
+  return aloft(m);
 };
 /** What a canopy is made of. */
 export const clear = (): THREE.MeshStandardMaterial => new THREE.MeshStandardMaterial({ color: 0x8fa6b4, roughness: 0.06, metalness: 0.1, transparent: true, opacity: 0.32, depthWrite: false, side: THREE.DoubleSide });
