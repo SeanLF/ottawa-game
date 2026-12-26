@@ -31,7 +31,7 @@ vec3 bodyAt(sampler2D t, vec2 at, vec3 palm, vec3 ink, float was, float side) {
 vec3 woven(vec3 c) { return uCloth.w > 0.0 ? dyed(c, uCloth.w, uCloth.rgb) : c; }
 vec3 headAt(vec2 at) {
   vec3 c = textureLod(uHair, clamp(at, 0.0005, 0.9995) * vec2(${f(FINE)} / uStrands.y, 1.0), 0.5).rgb; float locks = grey(textureLod(uHair, vec2(${f(FINE + 1)} + clamp(at.x, 0.0, 1.0) * 510.0, 0.0) / vec2(uStrands.y, 1.0) + vec2(0.0, clamp(at.y, 0.001, 0.998) * 0.5), 0.0).rgb), round1 = length((at - ${v2(IRIS[0], IRIS[1])}));
-  float wound = uCovers < 0.5 ? 0.0 : uCovers < 1.5 ? locks : grey(textureLod(uHair, vec2(${f(FINE + 1)} + clamp(at.x, 0.0, 1.0) * 510.0, 0.0) / vec2(uStrands.y, 1.0) + vec2(0.0, 0.5 + clamp(at.y, 0.002, 0.999) * 0.5), 0.0).rgb);
+  float wound = uCovers < 0.5 || uCovers > 2.5 ? 0.0 : uCovers < 1.5 ? locks : grey(textureLod(uHair, vec2(${f(FINE + 1)} + clamp(at.x, 0.0, 1.0) * 510.0, 0.0) / vec2(uStrands.y, 1.0) + vec2(0.0, 0.5 + clamp(at.y, 0.002, 0.999) * 0.5), 0.0).rgb);
   if (wound > 0.0) { vec3 cloth = woven(c); if (wound > 0.99) return cloth; c = mix(c, cloth, wound); if (uCovers < 1.5) locks = 0.0; }
   if ((at.x < 0.17 && at.y > 0.62) || round1 < 0.066) {
     vec3 iris = read(uIris, ${pane(FACES, fy, 2 * fx, 0, eye, eye)}, (at - ${v2(IRIS[0] - IRIS[2], IRIS[1] - IRIS[2])}) / ${f(2 * IRIS[2])});

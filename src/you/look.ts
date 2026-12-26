@@ -20,7 +20,7 @@ import { ages } from "./ages.ts";
 import type { Costume } from "./costumes.ts";
 import type { Bones, Limbs } from "./fitted.ts";
 import { childOf } from "./young.ts";
-import { coverOf, keyOf, pure, type Recipe, tailor, worn } from "./recipe.ts";
+import { beneath, coverOf, keyOf, pure, type Recipe, tailor, worn } from "./recipe.ts";
 
 /** Everything that he is drawn from. */
 export interface Look {
@@ -80,7 +80,7 @@ const mixed = async (r: Recipe): Promise<Look> => {
   const beard = beardOf(r), files: Record<(typeof FILES)[number], string> = { face: `${r.face}-face`, hair: `${r.hair}-hair`, top: `${r.top}-body`, trousers: `${r.trousers}-body`, iris: `${irisOf(r)}-face`, beard: `${beard ?? r.face}-face` }, donor = tailor(r), costume = worn(r), hers = r.body === "woman", covered = coverOf(r.hair), stays = rows.robes.includes(r.top) && !costume?.model, own = rowOf(donor), row: Row = covered ? { ...own, hat: false, scarf: false } : own;
   const [known, middles, { people }, face, hair, top, trousers, ...pictures] = await Promise.all([measured(), skulls(), rounds(), ...[r.face, r.hair, r.top, r.trousers].map(person) as [Promise<Person>, Promise<Person>, Promise<Person>, Promise<Person>], ...FILES.map((k) => picture(files[k])), hand.ready]);
   const started = performance.now(), key = keyOf(r), parts: Parts = { face, hair, top, trousers }, more = r.glasses ? [glasses(hers, bridgeOf(face))] : [], { skull } = known[r.hair], brushes = hand, paints = (): void => { if (painted === key || last?.key !== key) return; painted = key; brushes.paint(Object.fromEntries(FILES.map((k, n) => [k, pictures[n]])) as Pictures, inksOf(r, known)); };
-  const summer = drawn(joined(parts, more, covered === "all")), fine = Promise.all([fineOf(r.face), fineOf(r.hair)]).then(([one, other]) => blended(one, other, faced)), coats = new Map<string, Promise<THREE.BufferGeometry>>();
+  const summer = drawn(joined(parts, more, covered)), fine = Promise.all([fineOf(r.face), fineOf(beneath(r.hair))]).then(([one, other]) => blended(one, other, faced)), coats = new Map<string, Promise<THREE.BufferGeometry>>();
   fine.catch(() => undefined);
   paints();
   performance.measure("he is put together", { start: started });
