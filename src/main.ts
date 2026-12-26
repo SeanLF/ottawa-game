@@ -113,6 +113,7 @@ import { bodiesOf } from "./shell/named";
 import { tell } from "./shell/tell.ts";
 import { shade } from "./shade";
 import { begin, judge } from "./sharp";
+import { detailLevel, quality, watching } from "./detail/settings";
 import { sky } from "./sky";
 import { clockwork } from "./skies";
 import { rainfall, snowfall } from "./snowfall";
@@ -193,7 +194,7 @@ renderer.shadowMap.autoUpdate = false;
 const flats = renderer.getContext().getExtension("WEBGL_provoking_vertex");
 flats?.provokingVertexWEBGL(flats.FIRST_VERTEX_CONVENTION_WEBGL);
 renderer.toneMapping = THREE.NeutralToneMapping;
-let eyes = begin(most), sharp = eyes.now, curtain = closed(performance.now());
+let eyes = begin(most), sharp = Math.min(eyes.now, quality().pixels), curtain = closed(performance.now());
 const camera = new THREE.PerspectiveCamera(68, 1, 0.12, 2600), scene = new THREE.Scene(), json = <T>(path: string): Promise<T> => fetch(path).then((r) => r.json()), doors = gate(renderer, scene, camera, still, () => curtain.phase), life = doors.together(new THREE.Scene());
 scene.add(life);
 renderer.setPixelRatio(sharp);
@@ -506,11 +507,17 @@ const measure = (raw: number): void => {
   slow += raw;
   if (count === 45) {
     const fps = 45000 / slow;
-    if (clock - lifted > 6 && !still) { eyes = judge(eyes, fair(fps, beat.rate()), slow / 1000, most, lean ? 0.75 : undefined); if (eyes.now !== sharp) { sharp = eyes.now; renderer.setPixelRatio(sharp); } }
+    if (clock - lifted > 6 && !still) {
+      const rate = fair(fps, beat.rate());
+      watching(rate, slow / 1000);
+      eyes = judge(eyes, rate, slow / 1000, most);
+    }
     document.body.dataset.fps = fps.toFixed(0);
     count = slow = 0;
   }
-  Object.assign(document.body.dataset, { tiles: shown().length, calls: renderer.info.render.calls, tris: renderer.info.render.triangles });
+  const next = Math.min(eyes.now, quality().pixels);
+  if (next !== sharp) { sharp = next; renderer.setPixelRatio(halved ? sharp / 2 : sharp); }
+  Object.assign(document.body.dataset, { detail: detailLevel(), tiles: shown().length, calls: renderer.info.render.calls, tris: renderer.info.render.triangles });
 };
 MeshoptDecoder.useWorkers(2);
 const rounds = new URLSearchParams(location.search).get("sweep"), broom = rounds === "off" ? null : sweep(Number(rounds) * 1000 || undefined);

@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { quality } from "../detail/settings";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { CELL, HALF, patch, uni } from "../core";
@@ -177,6 +178,6 @@ export const underfoot = (view: THREE.Frustum, drifts: Iterable<Drift | null>) =
       if (view.intersectsSphere(ball)) beds[d.rows[s + 6] === DAISY && year.value.z > MAY ? TULIP : d.rows[s + 6]].add(d.rows, k, d.rows[s + 4]);
     }
   }
-  if (uni.uWave.value.z > 1 && year.value.x < 0.6) { mow(here); spread(beds[LOW.length], beds[LOW.length + 1], view); }
+  if (quality().grass && uni.uWave.value.z > 1 && year.value.x < 0.6) { mow(here); spread(beds[LOW.length], beds[LOW.length + 1], view); }
   for (const b of beds) b.close();
 };

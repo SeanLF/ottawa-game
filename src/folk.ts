@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { company } from "./bodies";
+import { quality } from "./detail/settings";
 import { lots, me, uni } from "./core";
 import { berth, WIDEST } from "./people/berth";
 import { dry, feet, footfall, type Shore } from "./people/afoot";
@@ -490,7 +491,7 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
     }
     turned = false;
     if (jumped()) afresh();
-    const usual = Math.round(Math.min((me.dream ? 210 : 130) * Math.min(1, share), total * (me.dream ? 1.8 : 1) * share)), want = me.lift > 90 || !layers().people ? 0 : Math.max(usual, rule?.least ?? 0);
+    const usual = Math.round(Math.min((me.dream ? 210 : 130) * Math.min(1, share), total * (me.dream ? 1.8 : 1) * share) * quality().people), want = me.lift > 90 || !layers().people ? 0 : Math.max(usual, rule?.least ?? 0);
     const { rain, chill } = air();
     if (dressing && wardrobe.of(chill)) dressing = false;
     let left = people.length;

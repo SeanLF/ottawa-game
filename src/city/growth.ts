@@ -1,10 +1,11 @@
-import { CELL, FORGET, HALF, lean, me, name, REACH } from "../core";
-import { type Eye, farFrom, flight, MOST as WHOLE, rim, type Spot, surplus, worth } from "../reach";
+import { CELL, HALF, me, name } from "../core";
+import { quality } from "../detail/settings";
+import { type Eye, farFrom, flight, rim, type Spot, surplus, worth } from "../reach";
 import type { Block } from "./block";
 import { nearest, sourced } from "./sourced";
 import { cellsWithin, NEAR, withNeighbours } from "../curtain";
 
-const MOST = lean ? 44 : WHOLE, ROUND = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]], NEXT = [[1, 0], [-1, 0], [0, 1], [0, -1]], AGAIN = 6000, FULL = 24, CLOSE = 420, STROLL = 3;
+const ROUND = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]], NEXT = [[1, 0], [-1, 0], [0, 1], [0, -1]], AGAIN = 6000, FULL = 24, CLOSE = 420, STROLL = 3;
 interface Ways { raise: (i: number, j: number, was?: Block) => Promise<Block>; raze: (b: Block) => void; goal: () => Spot | null; speed: () => [vx: number, vy: number]; covered: () => boolean }
 export const growth = (blocks: Map<string, Block>, { raise, raze, goal, speed, covered }: Ways) => {
   const busy = new Map<string, number>(), sour = new Map<string, number>();
@@ -12,6 +13,7 @@ export const growth = (blocks: Map<string, Block>, { raise, raze, goal, speed, c
   let took = 0;
   /** While the view turns, only blocks close by are fetched. */
   const grow = (rests = true): void => {
+    const { reach, forget, blocks: most } = quality();
     if (busy.size >= (covered() ? FULL : 5)) return;
     const to = goal() ?? me, here = [Math.floor(to.x / CELL), Math.floor(to.y / CELL)], edge = new Map<string, [number, number]>(), [vx, vy] = speed(), eye: Eye = { x: me.x, y: me.y, vx, vy, look: me.look }, idle = rests && busy.size === 0 && Math.hypot(vx, vy) < STROLL;
     if (!covered() && flight.swift) return;
@@ -20,11 +22,11 @@ export const growth = (blocks: Map<string, Block>, { raise, raze, goal, speed, c
     if (covered()) for (const [i, j] of withNeighbours(cellsWithin(to.x, to.y, NEAR, CELL))) edge.set(name(i, j), [i, j]);
     for (const [a, b] of ROUND) edge.set(name(here[0] + a, here[1] + b), [here[0] + a, here[1] + b]);
     for (const t of blocks.values()) for (const [a, b] of NEXT) edge.set(name(t.i + a, t.j + b), [t.i + a, t.j + b]);
-    let best: [string, [number, number]] | null = null, least = covered() ? REACH : Infinity;
-    const last = Math.min(rests || covered() ? Infinity : CLOSE, rim([...blocks.values()].map(away), busy.size, MOST, CELL));
+    let best: [string, [number, number]] | null = null, least = covered() ? reach : Infinity;
+    const last = Math.min(rests || covered() ? Infinity : CLOSE, rim([...blocks.values()].map(away), busy.size, most, CELL));
     for (const [key, [i, j]] of edge) {
       if (!sourced(i, j) || blocks.has(key) || busy.has(key) || (sour.get(key) ?? 0) > performance.now() || away({ i, j }) > last) continue;
-      const v = covered() ? away({ i, j }) : worth(i * CELL + HALF, j * CELL + HALF, eye, goal(), REACH, FORGET, idle);
+      const v = covered() ? away({ i, j }) : worth(i * CELL + HALF, j * CELL + HALF, eye, goal(), reach, forget, idle);
       if (v < least) [best, least] = [[key, [i, j]], v];
     }
     if (!best) return;
@@ -41,6 +43,9 @@ export const growth = (blocks: Map<string, Block>, { raise, raze, goal, speed, c
   };
   return {
     busy, grow, again, took: () => took, failed: (i: number, j: number) => sour.has(name(i, j)),
-    forget: () => { for (const t of new Set([...[...blocks.values()].filter((b) => away(b) > FORGET), ...surplus(blocks.values(), away, MOST)])) { raze(t); blocks.delete(name(t.i, t.j)); } },
+    forget: () => {
+      const { forget, blocks: most } = quality();
+      for (const t of new Set([...[...blocks.values()].filter((b) => away(b) > forget), ...surplus(blocks.values(), away, most)])) { raze(t); blocks.delete(name(t.i, t.j)); }
+    },
   };
 };

@@ -2,6 +2,7 @@ import { emptied } from "./loads/bed.ts";
 import { young } from "./you/who";
 import { ram } from "./taking/ram.ts";
 import * as THREE from "three";
+import { quality } from "./detail/settings";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { alarm } from "./alarm.ts";
@@ -573,6 +574,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
       worksAgain = clock + works.garbage.retry;
       if (arrive("cars", true, "garbage-truck")) have.cars += 1;
     }
+    for (const f of ["cars", "bikes", "carts"] as const) want[f] = Math.round(want[f] * quality().traffic);
     for (const f of ["cars", "bikes", "carts"] as const) for (let k = 0; k < (eager > 0 ? 5 : 1) && have[f] + k < want[f]; k += 1) arrive(f, eager > 0);
     if (eager > 0) eager -= 1;
     if (depot) { depot.cars.visible = depot.shade.visible = have.ploughs > 0 || parked.some((p) => p.yard === depot); if (have.ploughs < want.ploughs) arrive("ploughs", fresh > 0 && !have.ploughs); if (fresh > 0) fresh -= 1; }

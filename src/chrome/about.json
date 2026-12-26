@@ -15,6 +15,7 @@
   "/mounties": "Police respond when you break the law. Turn off to disable them.",
   "/crime": "Weapons, police and people who get hurt. Without it you can still take any car, and people you knock over get up again.",
   "/vibration": "The controller shakes with engines, shots and hits.",
+  "/detail": "Choose how much detail you see. Automatic adjusts as you play.",
   "/size": "Text, buttons and the map grow together.",
   "/loud": "Set the game volume.",
   "/music": "Music changes with the city and during chases. Press K to skip a song; hold it to open the radio.",

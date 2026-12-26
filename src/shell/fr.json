@@ -1,4 +1,10 @@
 {
+ "Detail": "Niveau de détail",
+ "Automatic": "Automatique",
+ "Low": "Faible",
+ "Medium": "Moyen",
+ "High": "Élevé",
+ "Choose how much detail you see. Automatic adjusts as you play.": "Choisis le niveau de détail. Le mode automatique s’ajuste pendant que tu joues.",
  "Took an articulated bus": "A pris un autobus articulé",
  "Took an 18-metre articulated bus": "A pris un autobus articulé de 18 mètres",
  "Articulated bus": "Autobus articulé",
