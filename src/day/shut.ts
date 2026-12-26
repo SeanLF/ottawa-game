@@ -19,3 +19,7 @@ export const margins = (day: Day, hour: number): number[] => Array.from({ length
 const curve = (row: readonly number[], hour: number): number => { const k = Math.floor(hour) % 24; return (row[k] + (row[(k + 1) % 24] - row[k]) * (hour - Math.floor(hour))) / 100; };
 /** The share of offices and of homes with a light on. */
 export const lit = (day: Day, hour: number): [offices: number, homes: number] => { const kind = day.kind === "work" ? "work" : "rest"; return [curve(table.lit.offices[kind], hour), curve(table.lit.homes[kind], hour)]; };
+export interface Opens { days: number; hour: number }
+export const clock = (hour: number): string => { const m = Math.round(hour * 60) % 1440; return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`; };
+/** What a shut door says: what time it is now, and when it opens. */
+export const waitSays = ({ days, hour }: Opens, now: number): string => `It's ${clock(now)}. ${days === 0 ? "Wait until it opens at" : days === 1 ? "Wait until it opens tomorrow at" : `Wait ${days} days until it opens at`} ${clock(hour)}`;
