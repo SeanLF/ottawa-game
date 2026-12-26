@@ -11,7 +11,7 @@ import { type Held, poseOf } from "./pose.ts";
 export type Coat = keyof typeof list;
 const COATS = Object.keys(list) as Coat[];
 const STILL = [0, 0, 0] as const, FIRST = Object.fromEntries(KINDS.map((kind) => [kind, COATS.findIndex((coat) => list[coat] === kind)])) as Record<Kind, number>;
-const PICTURE = "/wild/coats-2.webp", SIZE = 512, ROOM = { near: 60, far: 300, shade: 120 }, CLOSE = 20, SHADES = 70, BEHIND = 25, NAMES = ["at", "neck", "gait", "wing", "who"] as const;
+const PICTURE = "/wild/coats-3.webp", SIZE = 512, ROOM = { near: 60, far: 300, shade: 120 }, CLOSE = 20, SHADES = 70, BEHIND = 25, NAMES = ["at", "neck", "gait", "wing", "who"] as const;
 /** What one animal does now. Everything else about it is in the net and in the shader. */
 export interface Shown extends Omit<Held, "tail"> { kind: Kind; /** Its first coat, if none is named. */ coat?: Coat; tail?: Held["tail"]; x: number; y: number; z: number; face: number; size: number; tint: number; phase: number; stride: number; flap: number; beat: number; roll: number; /** Up a trunk: 1.57 with its head to the sky. */ lean?: number; /** It throws no shadow on what is under it: it flies or swims. */ aloft: boolean }
 
@@ -31,9 +31,9 @@ vec3 moved() {
     vec4 d = cellAt(id, 3.0), e = cellAt(id, 4.0); p = mix(p, d.xyz, open); n = mix(n, e.xyz, open);
     float swing = c.z * open * (0.1 + wing.z * sin(wing.y - c.w * 0.9) * (0.4 + 0.6 * c.w)); vec2 q = vec2(p.z - c.z * joint.z, p.y - joint.y), m = n.zy; turnBy(q, swing); turnBy(m, swing); p.z = q.x + c.z * joint.z; p.y = q.y + joint.y; n.zy = m;
   } else if (b.w > 1.5) {
-    vec4 d = cellAt(id, 3.0), e = cellAt(id, 4.0); float beat = gait.x + d.w, step = gait.y * 0.3 * max(0.0, cos(beat)), g = gait.y * 0.5 * sin(beat) - open * open * 1.45, tucked = beast ? max(e.w > 0.5 ? 0.0 : sit * o.w / hip.y, step) : max(sit, step);
+    vec4 d = cellAt(id, 3.0), e = cellAt(id, 4.0); float beat = gait.x + d.w, step = gait.y * 0.3 * max(0.0, cos(beat)), g = gait.y * 0.5 * sin(beat) - open * open * 1.45, lift = e.w > 0.5 ? sin(tips) * (e.x - hip.x) * (1.0 - sit) : 0.0, tucked = beast ? (e.w > 0.5 ? step - lift / e.y : max(sit * o.w / hip.y, step)) : max(sit, step);
     if (beast && e.w > 0.5) g += sit * 0.9;
-    vec2 q = (d.xy - e.xy) * vec2(1.0, 1.0 - tucked), f = a.xy - d.xy; turnBy(q, g); turnBy(f, g * max(open, beast ? 0.4 : 0.0)); p.xy = e.xy + q + f; if (!beast) p.x = e.x + (p.x - e.x) * (1.0 - sit); turnBy(n.xy, g);
+    vec2 q = (d.xy - e.xy) * vec2(1.0, 1.0 - tucked), f = a.xy - d.xy; turnBy(q, g); turnBy(f, g * max(open, beast ? 0.4 : 0.0)); p.xy = e.xy + q + f; if (!beast) p.x = e.x + (p.x - e.x) * (1.0 - sit); turnBy(n.xy, g); p.y += lift;
     tips *= e.w * sit;
   } else if (b.w > 0.5) {
     vec3 m = curled(o.xy, o.z, longs.xyz, neck.xyz, a.w); turnBy(p.xy, m.z); p.xy += m.xy; turnBy(n.xy, m.z);
