@@ -18,6 +18,7 @@ import { type Guest, placing, seatsOf } from "./guests";
 import { house, type Seen, WARM, type World } from "./house";
 import type { Inside } from "./index";
 import { layout, LEVEL, planOf } from "./layout";
+import { panic } from "./panic.ts";
 import type { Point } from "./plan";
 import places from "./places.json";
 import type { Look, Portal } from "./portal";
@@ -106,7 +107,7 @@ export const street = ({ outdoors, renderer, camera, view, blocks, height, taken
       document.body.dataset.shops = `${Number(document.body.dataset.shops ?? 0) + 1}`;
     };
     const own: Shop = {
-      ...base, plan, premise, far, all, room: inner, sights, front: doors.own, glass: glassOf(premise), drawn: false,
+      ...base, plan, shop: premise.kind.id, souls: () => ({ folk: null, standers }), premise, far, all, room: inner, sights, front: doors.own, glass: glassOf(premise), drawn: false,
       built: () => built,
       people: () => (built ? guests : []),
       draw: (city) => { for (const s of live) s.all.visible = s === own; base.draw(city); },
@@ -118,7 +119,7 @@ export const street = ({ outdoors, renderer, camera, view, blocks, height, taken
       label: () => premise.name,
       step: (dt, z, pace) => {
         if (!built) return;
-        doors.step(dt, [], me.x, me.y, pace, true);
+        doors.step(dt, [panic.runs({ scene })], me.x, me.y, pace, true);
         if (within()) me.indoors = LEVEL;
         if (within() || peeked()) goods?.step(me.x, me.y, story.floor);
       },

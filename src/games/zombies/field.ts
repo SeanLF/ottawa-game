@@ -41,7 +41,7 @@ export const field = (free: (x: number, y: number) => boolean, x: number, y: num
       k = best;
     }
     const i = k % WIDE, j = (k - i) / WIDE, dx = (i0 + i + 0.5) * cell - px, dy = (j0 + j + 0.5) * cell - py;
-    return Math.hypot(dx, dy) < 0.7 ? null : Math.atan2(dy, dx);
+    return Math.hypot(dx, dy) < 0.7 * Math.min(1, cell) ? null : Math.atan2(dy, dx);
   };
   const ring = (least: number, most: number): { x: number; y: number; far: number }[] => { const out: { x: number; y: number; far: number }[] = []; for (let k = 0; k < cost.length; k += 1) if (cost[k] >= least * METRE / cell && cost[k] <= most * METRE / cell) out.push({ x: (i0 + (k % WIDE) + 0.5) * cell, y: (j0 + Math.floor(k / WIDE) + 0.5) * cell, far: cost[k] * cell / METRE }); return out; };
   return { x, y, far, way, ring, open: (px, py) => { const k = cellOf(px, py); return k < 0 || clear[k] === 1; } };
