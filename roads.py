@@ -13,8 +13,16 @@ def spines():
     return out,shapely.STRtree([shapely.linestrings(p["at"]) for p in out])
 def mapped(i,j,k):
     got=ground()[0].get((i,j)); return shapely.from_wkb(got[k]) if got else shapely.Polygon()
+@functools.lru_cache(1)
+def bored():
+    """Streets that the map calls tunnels although they run on the ground, through a house: the line, the asphalt and the kerbs beside it."""
+    import through
+    lines=[l for i,_,l in through.ways() if i in through.RULES["bored"]]; road=shapely.union_all([through.longer(l,4.).buffer(3.2,cap_style="flat",join_style="mitre") for l in lines]); return lines,road,shapely.union_all([l.buffer(5.2,cap_style="flat",join_style="mitre") for l in lines]).difference(road)
 @functools.lru_cache(256)
-def area(i,j,k): return yards.add(i,j,k,mapped(i,j,k))
+def area(i,j,k):
+    got=yards.add(i,j,k,mapped(i,j,k)); _,road,walk=bored(); box=shapely.box(i*CELL-16,j*CELL-16,(i+1)*CELL+16,(j+1)*CELL+16)
+    if not road.intersects(box): return got
+    return shapely.union_all([got,road.intersection(box)]) if k<2 else shapely.union_all([got.difference(road),walk.intersection(box).difference(shapely.union_all([yards.add(i,j,1,mapped(i,j,1)),road]))])
 def wide(i,j,k,area=area): return shapely.unary_union([area(i+a,j+b,k).intersection(shapely.box((i+a)*CELL,(j+b)*CELL,(i+a+1)*CELL,(j+b+1)*CELL)) for a in(-1,0,1) for b in(-1,0,1)])
 def surface(shape,service=True):
     x0,y0,x1,y1=(int(np.floor(v/CELL)) for v in shape.bounds); return shapely.unary_union([area(i,j,1 if service else 0).intersection(shapely.box(i*CELL,j*CELL,(i+1)*CELL,(j+1)*CELL)) for i in range(x0,x1+1) for j in range(y0,y1+1)]).intersection(shape)
@@ -92,7 +100,7 @@ def marks(i,j):
     return np.array(out,"<i2").tobytes()
 @functools.lru_cache(1)
 def paints():
-    M=[m for m in pickle.loads((HERE/"cache/st1_marks.pkl").read_bytes()) if m[5]==0]; return M,shapely.STRtree([shapely.LineString(m[2]) for m in M])
+    M=[m for m in pickle.loads((HERE/"cache/st1_marks.pkl").read_bytes()) if m[5]==0]+[[3,.12,np.array(l.coords),0.,0,0] for l in bored()[0]]; return M,shapely.STRtree([shapely.LineString(m[2]) for m in M])
 def grain(i,j):
     P,T=spines(); a=[]; w=[]
     for k in T.query(shapely.box(i*CELL-10,j*CELL-10,(i+1)*CELL+10,(j+1)*CELL+10),predicate="intersects"):

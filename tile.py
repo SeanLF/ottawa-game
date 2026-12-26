@@ -140,7 +140,7 @@ def build(i,j):
         R0=np.array([r[:6]+[r[6]+f[0],f[0]] for r,f in zip(walls,feet) if r[4]==0]); RT0=shapely.STRtree(shapely.linestrings(R0[:,:4].reshape(-1,2,2)))
         for ax,ay,bx,by,name,sort1 in shops.shops():
             m0=shapely.Point((ax+bx)/2,(ay+by)/2)
-            if not box.contains(m0): continue
+            if not box.contains(m0) or roads.bored()[1].distance(m0)<1.5: continue
             near3=[k for k in RT0.query(m0,predicate="dwithin",distance=.6)]
             if near3:
                 r=R0[max(near3,key=lambda k:abs((R0[k][2]-R0[k][0])*(bx-ax)+(R0[k][3]-R0[k][1])*(by-ay)))]; signs.append([ax,ay,bx,by,round(float(r[6]),2),round(float(r[5]-r[7]),2),name,sort1])

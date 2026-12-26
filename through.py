@@ -58,7 +58,7 @@ def sides(room,house):
 def ways():
     out=[]
     for x in json.loads((HERE/"cache/osm_inner.json").read_bytes())["elements"]:
-        if x["type"]=="way" and len(x.get("geometry",[]))>1 and (passing(x.get("tags",{})) or plain(x.get("tags",{}))): out.append((x["id"],x["tags"],shapely.LineString(np.array(local([[g["lon"],g["lat"]] for g in x["geometry"]])))))
+        if x["type"]=="way" and len(x.get("geometry",[]))>1 and (passing(x.get("tags",{})) or plain(x.get("tags",{})) or x["id"] in RULES["bored"]): out.append((x["id"],x["tags"] if x["id"] not in RULES["bored"] else {**x["tags"],"tunnel":"building_passage"},shapely.LineString(np.array(local([[g["lon"],g["lat"]] for g in x["geometry"]])))))
     return out
 @functools.lru_cache(64)
 def block(i,j): d=json.loads((HERE/f"cache/t34_{i}_{j}.json").read_bytes()); return d["own"],np.frombuffer(base64.b64decode(d["walls"]),"<f4").reshape(-1,8)
