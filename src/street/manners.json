@@ -12,5 +12,13 @@
     } },
   "bump": { "again": 70, "sees": 100, "from": 9, "speed": 2.6, "lasts": [34, 55], "push": 1.1 },
   "camera": { "least": 2.6, "again": 20, "fine": 325 },
-  "radar": { "times": 1.35, "more": 2.5, "sees": 75, "again": 25 }
+  "radar": { "times": 1.35, "more": 2.5, "sees": 75, "again": 25 },
+  "tickets": { "least": 2.5, "over": 0.9, "beside": 0.4, "sign": 7, "still": 1.2, "sees": 60, "stands": 0.6, "writes": 1.6, "waits": 10, "again": 20,
+    "kinds": {
+      "speed": { "says": "Speeding", "fine": 490, "for": 0 },
+      "wrong": { "says": "Wrong side of the road", "fine": 85, "for": 1.6 },
+      "stop": { "says": "You did not stop at the stop sign", "fine": 85, "for": 0 },
+      "track": { "says": "That lane is for bicycles", "fine": 65, "for": 1.2 },
+      "walk": { "says": "That was a sidewalk", "fine": 60, "for": 1.2 }
+    } }
 }
