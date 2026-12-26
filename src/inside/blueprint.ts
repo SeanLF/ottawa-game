@@ -22,6 +22,8 @@ const ceiling = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("dome"), floors: z.array(metre), front: metre, sill: metre, spring: metre, side: metre, ring: metre, rim: metre }),
   /** A striped cloth that climbs from `low` at the walls to a ridge. */
   z.strictObject({ kind: z.literal("tent"), low: metre }),
+  /** A roof of glass on ribs, `bay` metres apart, that climbs from `low` at the walls to a ridge. */
+  z.strictObject({ kind: z.literal("glass"), low: metre, bay: metre }),
   /** Nothing: one looks up into the yard round it. */
   z.strictObject({ kind: z.literal("open") }),
   /** A shallow vault along x between two low walls. */

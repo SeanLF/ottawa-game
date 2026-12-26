@@ -2,7 +2,9 @@ import type { Blueprint } from "./blueprint.ts";
 import { CHAPTER } from "./chapter.ts";
 import kinds from "./fittings.json" with { type: "json" };
 import { COMMONS } from "./commons.ts";
+import { HOTEL } from "./hotel.ts";
 import { JOINERY } from "./joinery.ts";
+import { MADE, pieceOf } from "./made.ts";
 import { PARLOUR } from "./parlour.ts";
 import type { Mason, Side } from "./mason.ts";
 import type { Point, Segment } from "./plan.ts";
@@ -48,9 +50,18 @@ const GREY = (v: number): Tint => [v, v, v], RED: Tint = [0.5, 0.012, 0.02], WHI
 const LEAF: Point[] = [[0.03, -0.5], [0.03, -0.2], [0.3, -0.25], [0.27, -0.14], [0.5, 0.06], [0.42, 0.1], [0.46, 0.28], [0.31, 0.24], [0.27, 0.31], [0.13, 0.16], [0.18, 0.42], [0.1, 0.37], [0, 0.55]];
 const leafAt = (x: number, y: number, size: number): Point[] => [...LEAF, ...LEAF.slice(0, -1).reverse().map(([a, b]): Point => [-a, b])].map(([a, b]) => [x + a * size, y + b * size]);
 const ball = (r: number, n = 7): Side[] => Array.from({ length: n }, (_, k) => { const a = Math.PI * k / (n - 1); return [Math.max(0.001, r * Math.sin(a)), r - r * Math.cos(a)] as const; });
+/** A piece that the shops have too, put into the hall with all the others. */
+const cast = (into: Mason, id: string, [x, y]: Point, turn: number, z: number): void => {
+  const { at, uv, ink, index } = pieceOf(id), a = turn + Math.PI / 2, c = Math.cos(a), s = Math.sin(a), o = into.at.length / 3;
+  for (let k = 0; k < at.length; k += 3) into.at.push(x + c * at[k] + s * at[k + 2], z + at[k + 1], -(y + s * at[k] - c * at[k + 2]));
+  for (const v of uv) into.uv.push(v);
+  for (const v of ink) into.ink.push(v);
+  for (const k of index) into.index.push(o + k);
+};
 
 /** Draws one thing with its foot at a height. */
 export const fit = (kit: Kit, t: Laid, z: number): void => {
+  if (t.kind.startsWith(MADE)) { cast(kit.paint, t.kind.slice(MADE.length), t.at, t.turn, z); return; }
   const { at, turn, wide, size } = t, put = (stuff: Stuff, ahead: Point, left: Point, up: Point, tint: Tint = GREY(1)): void => { kit[stuff].block(at, turn, ahead, left, [z + up[0], z + up[1]], tint); }, line = (ahead: number, half: number): Segment => [...from(t, -half, ahead), ...from(t, half, ahead)], half = wide / 2;
   const chair = (ahead: number, scale = 1, left = 0): void => {
     const put = (stuff: Stuff, a: Point, b: Point, up: Point, tint: Tint = GREY(1)): void => { kit[stuff].block(at, turn, a, [b[0] + left, b[1] + left], [z + up[0], z + up[1]], tint); };
@@ -120,6 +131,6 @@ export const fit = (kit: Kit, t: Laid, z: number): void => {
     },
     bar: () => { put("wood", [-0.05, 0.05], [-half, half], [0.86, 0.94]); put("wood", [-0.04, 0.04], [-half, half], [0, 0.12], GREY(0.8)); for (let s = -half + 0.06; s <= half; s += 0.24) put("wood", [-0.025, 0.025], [s - 0.03, s + 0.03], [0.12, 0.86], GREY(0.85)); },
   };
-  const made = JOINERY[t.kind] ?? COMMONS[t.kind] ?? CHAPTER[t.kind] ?? PARLOUR[t.kind];
+  const made = JOINERY[t.kind] ?? COMMONS[t.kind] ?? CHAPTER[t.kind] ?? PARLOUR[t.kind] ?? HOTEL[t.kind];
   if (made) made({ kit, t, z, half, put, line, spot: (left, ahead) => from(t, left, ahead), chair, leaf: leafAt }); else draw[t.kind]();
 };
