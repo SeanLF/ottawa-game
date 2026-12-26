@@ -1,0 +1,17 @@
+{
+  "why": "The pipe band of the summer. `step` is one pace in metres; `stands` the beats of the drum rolls before the first pace; `files` how far apart they walk side by side and `ranks` one behind the other. `start` lies more than 80 m from the War Memorial, and no way goes nearer. `round`: how wide they wheel. `rests`: seconds between two marches while the hour lasts. `falls`: how long they stand when the music is over. `sees`: metres within which nobody appears or goes while he looks.",
+  "step": 0.76, "stands": 8, "files": 1.3, "ranks": 1.9, "round": 9, "rests": 45, "falls": 25, "sees": 160, "reach": 420,
+  "months": [6, 7, 8], "hours": [11, 16], "lasts": 1, "wet": 0.05,
+  "ways": {
+    "hill": [[6, 377.6], [-19.8, 362.6], [-81.2, 325.7], [-105, 311.3], [-126.9, 297.9], [-144, 326]],
+    "lebreton": [[6, 377.6], [-19.8, 362.6], [-81.2, 325.7], [-105, 311.3], [-146.4, 286], [-250.1, 223.9], [-296, 197], [-367.3, 154.1], [-406.3, 132.2], [-532.4, 56.5], [-566, 36.2], [-633.9, -4.1], [-654.6, -15.4], [-718.4, -53], [-756, -74.8], [-829.9, -118.3], [-886, -151.1], [-952.6, -187.5], [-981.4, -195.9], [-1010, -197], [-1040.6, -191]]
+  },
+  "feast": { "month": 7, "day": 1, "way": "lebreton" },
+  "people": [
+    { "rank": -1.6, "file": 0, "does": "mace", "body": "Male_Adult_12", "size": 1.02 },
+    { "rank": 0, "file": 1.5, "does": "pipes", "body": "Male_Adult_05", "size": 1 }, { "rank": 0, "file": 0.5, "does": "pipes", "body": "Female_Adult_09", "size": 1.01 }, { "rank": 0, "file": -0.5, "does": "pipes", "body": "Male_Adult_02", "size": 0.99 }, { "rank": 0, "file": -1.5, "does": "pipes", "body": "Male_Adult_08", "size": 1 },
+    { "rank": 1, "file": 1.5, "does": "pipes", "body": "Male_Adult_08", "size": 0.98 }, { "rank": 1, "file": 0.5, "does": "pipes", "body": "Male_Adult_12", "size": 0.99 }, { "rank": 1, "file": -0.5, "does": "pipes", "body": "Female_Adult_12", "size": 1 }, { "rank": 1, "file": -1.5, "does": "pipes", "body": "Male_Adult_05", "size": 1.01 },
+    { "rank": 2, "file": 1.5, "does": "side", "body": "Female_Adult_12", "size": 0.99 }, { "rank": 2, "file": 0.5, "does": "side", "body": "Male_Adult_02", "size": 1 }, { "rank": 2, "file": -0.5, "does": "side", "body": "Male_Adult_08", "size": 0.99 }, { "rank": 2, "file": -1.5, "does": "side", "body": "Female_Adult_09", "size": 0.99 },
+    { "rank": 3, "file": 0.55, "does": "bass", "body": "Male_Adult_05", "size": 1.02 }, { "rank": 3, "file": -0.75, "does": "tenor", "body": "Male_Adult_02", "size": 1.01 }
+  ]
+}

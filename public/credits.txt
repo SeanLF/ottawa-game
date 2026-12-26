@@ -349,6 +349,8 @@ Distent gunshot: CosmicEmbers, https://freesound.org/s/387477/ (CC BY 3.0)
 door slide: OpenAI Sound, https://openai.com (made for this game)
 dump truck engine work loud close pull away.wav: kyles, https://freesound.org/s/406194/ (CC0 1.0)
 escalator: OpenAI Sound, https://openai.com (made for this game)
+Drum Cadence A: United States Navy Band, https://commons.wikimedia.org/wiki/File:Drum_-_Cadence_A.ogg (public domain). Changed: cut, slowed to the pace of the pipes
+Scotland the Brave: United States Air Force Reserve Pipe Band, https://commons.wikimedia.org/wiki/File:Scotland_the_Brave_-_Pipe_Band_-_United_States_Air_Force_Reserve_Band.mp3 (public domain). Changed: cut
 F8_wind leaves.mp3: Iamgiorgio, https://freesound.org/s/371719/ (CC0 1.0)
 Female Scream.wav: irenearandapares, https://freesound.org/s/219653/ (CC BY 3.0)
 Fist Hitting Hand: Timmeh515, https://freesound.org/s/413292/ (CC0 1.0)
