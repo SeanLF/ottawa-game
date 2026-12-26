@@ -173,10 +173,10 @@ export const music = () => {
   /** One press of the cross: along the stations, or between songs, radio and off. */
   const flick = ([x, y]: readonly [number, number]): void => {
     if (!dialling) return;
-    if (y) { turn(around(modes(!PUBLIC), dialling, -y)); return; }
+    if (x) { turn(around(modes(!PUBLIC), dialling, x)); return; }
     idle = 0;
-    if (dialling === "radio") { radio.tune(around(AIR, AIR[at], x).id); settles = performance.now() / 1000 + SETTLES; }
-    if (dialling === "songs") radio.play(around(shelf(loved), station === "live" ? "fits" : station, x));
+    if (dialling === "radio") { radio.tune(around(AIR, AIR[at], -y).id); settles = performance.now() / 1000 + SETTLES; }
+    if (dialling === "songs") radio.play(around(shelf(loved), station === "live" ? "fits" : station, -y));
   };
   const open = (): void => {
     dials += 1;
