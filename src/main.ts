@@ -174,6 +174,8 @@ const lab: Record<string, unknown> = {}, systems = new Map<string, boolean>(), l
   return it;
 };
 const wait = (ms: number) => new Promise((done) => { setTimeout(done, ms); }), pause = (ms: number) => (curtain.phase === "work" ? Promise.resolve() : wait(ms)), opened = async () => { while (curtain.phase !== "open") await wait(200); };
+/** The middle of the shopping centre, at least 270 m from every door: nothing behind its glass is seen from there, and the 50 MB of its halls come before he does. */
+const HALLS = { x: 410, y: 505, near: 430 }, comes = async ({ x, y, near }: typeof HALLS) => { while (Math.hypot(me.x - x, me.y - y) > near) await wait(500); };
 /** Comes only when the page is open. The curtain waits for everything that is `late`, so these must not be: each would wait for the other. */
 const afterwards = <T,>(name: string, make: () => Promise<T>): { now: T | null } => {
   const it: { now: T | null } = { now: null };
@@ -247,7 +249,7 @@ const cutting = fade(canvas, beat.surface), streaks = smear(renderer);
 const soil = paving(land);
 const walker = player({ blocks, land: { ...land, height: (x, y) => { const z = land.height(x, y); return z === null ? null : z + (groomed.now?.over(x, y) ?? 0); } }, camera, mall: (x, y) => indoor?.at(x, y) ?? null, rides: () => [...(wheels.now?.rides ?? []), ...(buses.now?.rides ?? []), ...frost.small()], named: (box) => wheels.now?.named(box) ?? "bus", yields: (box, dx, dy) => { const street = wheels.now, one = street?.rides.find((r) => r === box); if (!street || !one) return 1; const mine = share(weightOf(walker.pose().ride), heft(one)); if (mine < 1) street.nudge(one, dx * (1 - mine), dy * (1 - mine)); return mine; }, decks, people: () => crowd.now?.people ?? [], walks: started().then(() => pause(1500)).then(walks), far: (x, y) => beyond.now?.height(x, y) ?? null, ready: (x, y) => { const i = Math.floor(x / CELL), j = Math.floor(y / CELL); return sourced(i, j) ? doors.ready(i, j) === 1 : beyond.now?.there(x, y) ?? false; }, fade: cutting, ice: iceAt, paved: soil.paved, foots: (x, y) => levelAt(floor, x, y) });
 feet.now = treads(() => { const deck = deckAt(me.x, me.y); return { room: inDoors(), ice: walker.onIce(), deck: deck !== null && Math.abs((walker.eye() ?? 0) - deck) < 1, roof: me.lift > 1.5, on: soil.under(me.x, me.y), snow: uni.uSeason.value.x, dream: me.dream > 0.5, past: past() }; });
-mall = late("mall", (inDoors() ? Promise.resolve() : opened().then(() => wait(2500))).then(() => inside(scene, renderer, camera, () => (indoor?.at() ?? null) === mall.now)).then((m) => { if (me.indoors !== null && !indoor?.elsewhere()) walker.stand(m.walk.story(me.indoors).floor); return m; }).catch((e) => { if (!indoor?.elsewhere()) me.indoors = null; throw e; }));
+mall = late("mall", (inDoors() ? Promise.resolve() : opened().then(() => wait(2500)).then(() => comes(HALLS))).then(() => inside(scene, renderer, camera, () => (indoor?.at() ?? null) === mall.now)).then((m) => { if (me.indoors !== null && !indoor?.elsewhere()) walker.stand(m.walk.story(me.indoors).floor); return m; }).catch((e) => { if (!indoor?.elsewhere()) me.indoors = null; throw e; }));
 indoor = buildings({ outdoors: scene, renderer, camera, mall: () => mall.now, past, stand: walker.stand, blocks: stand, height: land.height, frees: (at, out) => stuff.now?.frees(at, out) ?? (() => {}) });
 const person = late("person", started().then(() => self(scene, walker)));
 views(walker);
