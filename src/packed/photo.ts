@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { onChip, opaque, upload } from "../core";
+import { lean, tablet } from "../detail/settings";
 import { free } from "../onecopy";
 import { packedLevels } from "../pixels";
 
@@ -7,7 +8,7 @@ import { packedLevels } from "../pixels";
 export const photo = async (src: string, size = 0): Promise<THREE.Texture> => {
   if (!onChip()?.extensions.has("WEBGL_compressed_texture_astc")) return opaque(src, true, { size });
   const levels = await packedLevels(src, { size, flip: true }), t = new THREE.CompressedTexture(levels, levels[0].width, levels[0].height, THREE.RGBA_ASTC_4x4_Format);
-  Object.assign(t, { colorSpace: THREE.SRGBColorSpace, anisotropy: 8, magFilter: THREE.LinearFilter, minFilter: THREE.LinearMipmapLinearFilter });
+  Object.assign(t, { colorSpace: THREE.SRGBColorSpace, anisotropy: lean ? tablet.anisotropy : 8, magFilter: THREE.LinearFilter, minFilter: THREE.LinearMipmapLinearFilter });
   t.onUpdate = () => { levels.forEach(({ data }) => free(data)); t.mipmaps = []; t.onUpdate = null; };
   await upload(t);
   return t;

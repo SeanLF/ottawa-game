@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { lean, tablet } from "../detail/settings";
 import { GAP, OVAL } from "./join.ts";
 import rows from "./parts.json" with { type: "json" };
 import type { Inks } from "./inks.ts";
@@ -70,7 +71,7 @@ export type Pictures = Record<(typeof FILES)[number], THREE.Texture>;
 export const painter = (renderer: THREE.WebGLRenderer) => {
   const one = <T,>(value: T): { value: T } => ({ value }), vec = (): THREE.Vector3 => new THREE.Vector3(), none = new THREE.Texture();
   const uniforms = { uFace: one(none), uHair: one(none), uTop: one(none), uTrousers: one(none), uIris: one(none), uBeard: one(none), uSkin: one(vec()), uCheeks: one([vec(), vec(), vec()]), uPalms: one([vec(), vec()]), uHairInk: one(vec()), uLocks: one(vec()), uTopInk: one(vec()), uTrousersInk: one(vec()), uRefs: one(new THREE.Vector4()), uDyes: one(vec()), uStrands: one(new THREE.Vector2()), uBrown: one(new THREE.Vector2()), uBeardRef: one(0), uCovers: one(0), uCloth: one(new THREE.Vector4()), uMeets: one(Array.from({ length: columns }, vec)) };
-  const sheet = new THREE.WebGLRenderTarget(WIDE, TALL, { colorSpace: THREE.SRGBColorSpace, depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, anisotropy: 8 }), eyes = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  const scale = lean ? tablet.paintScale : 1, sheet = new THREE.WebGLRenderTarget(Math.round(WIDE * scale), Math.round(TALL * scale), { colorSpace: THREE.SRGBColorSpace, depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, anisotropy: lean ? tablet.anisotropy : 8 }), eyes = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms, fragmentShader: fragment, vertexShader: "varying vec2 vAt; void main() { vAt = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }", depthTest: false, depthWrite: false, toneMapped: false }));
   quad.frustumCulled = false;
   const onto = <T,>(work: () => T): T => { const was = renderer.getRenderTarget(), clears = renderer.autoClear; renderer.setRenderTarget(sheet); renderer.autoClear = false; try { return work(); } finally { renderer.setRenderTarget(was); renderer.autoClear = clears; } };

@@ -1,5 +1,7 @@
 import * as THREE from "three";
 import { sunWay, uni } from "../core";
+import { lean, tablet } from "../detail/settings";
+import { free } from "../onecopy";
 import list from "./coats.json" with { type: "json" };
 import table from "./found.json" with { type: "json" };
 import { shadow } from "../people/shadow";
@@ -54,8 +56,25 @@ type Net = THREE.InstancedBufferGeometry;
 
 export const fauna = async (scene: THREE.Scene | THREE.Group) => {
   const layers = async (file: string, size: number, many: number): Promise<THREE.DataArrayTexture> => {
-    const { data } = await pixels(file, { size: 0, flip: false, red: false }), all = new THREE.DataArrayTexture(new Uint8Array(data.buffer, data.byteOffset, size * size * 4 * many), size, size, many);
-    return Object.assign(all, { colorSpace: THREE.SRGBColorSpace, magFilter: THREE.LinearFilter, minFilter: THREE.LinearMipmapLinearFilter, generateMipmaps: true, anisotropy: 4, needsUpdate: true });
+    const { data } = await pixels(file, { size: 0, flip: false, red: false });
+    const step = lean ? Math.max(1, Math.round(1 / tablet.wildCoatScale)) : 1, side = size / step;
+    const raw = step === 1 ? new Uint8Array(data.buffer, data.byteOffset, side * side * 4 * many) : (() => {
+      const out = new Uint8Array(side * side * 4 * many);
+      for (let z = 0; z < many; z += 1) for (let y = 0; y < side; y += 1) for (let x = 0; x < side; x += 1) {
+        const o = (z * side * side + y * side + x) * 4;
+        for (let c = 0; c < 4; c += 1) {
+          let sum = 0;
+          for (let dy = 0; dy < step; dy += 1) for (let dx = 0; dx < step; dx += 1) sum += data[((z * size + y * step + dy) * size + x * step + dx) * 4 + c];
+          out[o + c] = sum / (step * step);
+        }
+      }
+      free(data);
+      return out;
+    })();
+    const all = new THREE.DataArrayTexture(raw, side, side, many);
+    Object.assign(all, { colorSpace: THREE.SRGBColorSpace, magFilter: THREE.LinearFilter, minFilter: THREE.LinearMipmapLinearFilter, generateMipmaps: true, anisotropy: lean ? tablet.anisotropy : 4, needsUpdate: true });
+    all.onUpdate = () => { (all.image as { data: unknown }).data = null; all.onUpdate = null; };
+    return all;
   };
   const coats = await layers(PICTURE, SIZE, COATS.length);
   /** Draws kinds whose nets have the same corners in the same order. */

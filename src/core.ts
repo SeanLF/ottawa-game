@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { lean } from "./detail/settings";
+import { lean, tablet } from "./detail/settings";
 import { type Pixels, pixels } from "./pixels";
 import { windows } from "./crash/rule.ts";
 import { shared } from "./facade.glsl.js";
@@ -83,7 +83,7 @@ export const drain = (most: number, room: number, ms = Infinity): boolean => {
 export const upload = (t: THREE.Texture, layers: number[] = [], first = false) => new Promise<void>((ok) => { if (first) queue.unshift([t, layers, ok]); else queue.push([t, layers, ok]); });
 export const opaque = async (src: string | Blob, colour: boolean, { size = 0, flip = true, red = false } = {}): Promise<THREE.DataTexture & { image: Pixels }> => {
   const { data, width, height } = await pixels(src, { size, flip, red }), t = new THREE.DataTexture(data, width, height, red ? THREE.RedFormat : THREE.RGBAFormat);
-  Object.assign(t, { colorSpace: colour ? THREE.SRGBColorSpace : THREE.NoColorSpace, anisotropy: colour ? 8 : 1, magFilter: THREE.LinearFilter, minFilter: colour ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter, generateMipmaps: colour, needsUpdate: true });
+  Object.assign(t, { colorSpace: colour ? THREE.SRGBColorSpace : THREE.NoColorSpace, anisotropy: colour ? (lean ? tablet.anisotropy : 8) : 1, magFilter: THREE.LinearFilter, minFilter: colour ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter, generateMipmaps: colour, needsUpdate: true });
   t.onUpdate = () => { (t.image as { data: unknown }).data = null; t.onUpdate = null; };
   if (colour && chip) await upload(t);
   return t as THREE.DataTexture & { image: Pixels };
@@ -93,7 +93,7 @@ export const image = async (src: string, colour: boolean, size = 0, flip = true)
   if (!r.ok) throw new Error(`${src} ${r.status}`);
   const bitmap = await createImageBitmap(await r.blob(), { imageOrientation: flip ? "flipY" : "from-image", premultiplyAlpha: "none", ...(size && { resizeWidth: size, resizeHeight: size, resizeQuality: "medium" }) }), t = new THREE.Texture(bitmap);
   t.colorSpace = colour ? THREE.SRGBColorSpace : THREE.NoColorSpace;
-  t.anisotropy = colour ? 8 : 1;
+  t.anisotropy = colour ? (lean ? tablet.anisotropy : 8) : 1;
   t.flipY = false;
   if (!colour) t.generateMipmaps = false, t.minFilter = THREE.LinearFilter;
   t.needsUpdate = true;

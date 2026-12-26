@@ -1,10 +1,11 @@
 import * as THREE from "three";
+import { lean, tablet } from "../detail/settings";
 import type { Afar } from "../old/afar";
 import { GROUND, MARGIN, type Piece, UNIT } from "./pieces";
 
 /** Half the width of each map window in metres, and how far he may walk before it is drawn anew. */
 export const HALVES = [1024, 4096, 16384];
-const SIZE = 2048, COARSE = 1024, STRIDES = [128, 512, 2048], RESTS = [0.1, 0.6, 2.5], WORDS = 2;
+const SIZE = lean ? tablet.farPlanSize : 2048, COARSE = lean ? tablet.farPlanCoarse : 1024, STEP = lean ? tablet.farHighStep : 16, STRIDES = [128, 512, 2048], RESTS = [0.1, 0.6, 2.5], WORDS = 2;
 const uThen = { value: 0 }, plain = (vertexShader: string, fragmentShader: string, most: boolean): THREE.RawShaderMaterial => new THREE.RawShaderMaterial({
   glslVersion: THREE.GLSL3, vertexShader: `precision highp float; uniform mat4 modelMatrix; uniform mat4 viewMatrix; uniform mat4 projectionMatrix; uniform float range;\n${vertexShader}`, fragmentShader: `precision highp float; uniform float range; uniform float then; out vec4 paint;\n${fragmentShader}`, uniforms: { range: { value: 1 }, then: uThen }, depthTest: false, depthWrite: false, side: THREE.DoubleSide,
   ...(most ? { transparent: true, blending: THREE.CustomBlending, blendEquation: THREE.MaxEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor } : { blending: THREE.NoBlending }),
@@ -51,12 +52,12 @@ interface Drawn { piece: Piece; middle: THREE.Vector2; meshes: Partial<Record<"m
 /** The chip draws streets, paths, water and land around him into three maps of growing width. Streets and water are kept as the distance to their edge, so that an edge stays sharp under his feet. */
 export const plan = (renderer: THREE.WebGLRenderer, wide: { half: number; map: THREE.Texture }) => {
   const target = (size: number): THREE.WebGLArrayRenderTarget => {
-    const t = new THREE.WebGLArrayRenderTarget(size, size, HALVES.length, { depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, anisotropy: 8 });
+    const t = new THREE.WebGLArrayRenderTarget(size, size, HALVES.length, { depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, anisotropy: lean ? tablet.anisotropy : 8 });
     renderer.initRenderTarget(t);
     return t;
   };
   const edges = target(SIZE), land = target(COARSE), eye = new THREE.OrthographicCamera(), hardly = new THREE.Scene(), softly = new THREE.Scene(), drawn = new Map<Piece, Drawn>(), clear = new THREE.Color();
-  const high = new THREE.WebGLRenderTarget(REGION.w / 16, REGION.h / 16, { type: THREE.HalfFloatType, format: THREE.RedFormat, depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter }), sheet = new THREE.Mesh(new THREE.BufferGeometry().setAttribute("position", quad).setIndex(corners), ground), flat = new THREE.Scene().add(sheet);
+  const high = new THREE.WebGLRenderTarget(REGION.w / STEP, REGION.h / STEP, { type: THREE.HalfFloatType, format: THREE.RedFormat, depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter }), sheet = new THREE.Mesh(new THREE.BufferGeometry().setAttribute("position", quad).setIndex(corners), ground), flat = new THREE.Scene().add(sheet);
   sheet.frustumCulled = false;
   sheet.geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e6);
   /** Pastes heights into the map from the south-west corner on; what has not come yet keeps the coarse heights. */
