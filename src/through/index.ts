@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { me } from "../core";
 import { past } from "../past";
 import { barriers, lay, nodesOf } from "../under/lay";
 import { ASHLAR, BOARD, OAK, WHITE } from "../water/kinds";
@@ -8,19 +9,20 @@ import { finder, opened, type Through, type Walls } from "./open";
 import rules from "./through.json";
 
 const GLASS = 2, none = () => null;
-let given: Through[] = [], more: Through[] = [], all: Through[] = [], sides: number[] = [], free: (x: number, y: number) => Through | null = none, rooms: (x: number, y: number) => Through | null = none;
+const bare = (t: Through): boolean => rules.bare.includes(t.house);
+let given: Through[] = [], more: Through[] = [], all: Through[] = [], sides: number[] = [], walled: number[] = [], free: (x: number, y: number) => Through | null = none, rooms: (x: number, y: number) => Through | null = none;
 /** Takes the list of houses that streets and paths pass through. */
 export const pierce = (list: Through[]): Through[] => { given = list; gather(); return list; };
 /** Takes ways through houses whose own model draws the ceiling and the walls of the way. */
 export const pierceMore = (list: Through[]): void => { more = [...more, ...list]; gather(); };
-const gather = (): void => { all = [...given, ...more]; sides = all.flatMap((t) => barriers(t.walls)); free = finder(all, (t) => t.open); rooms = finder(all, (t) => t.room); };
+const gather = (): void => { all = [...given, ...more]; sides = all.flatMap((t) => barriers(t.walls)); walled = all.filter((t) => !bare(t)).flatMap((t) => barriers(t.walls)); free = finder(all, (t) => t.open); rooms = finder(all, (t) => t.room); };
 /** Whether a street or path passes here through or under a house, so that its wall is no wall. */
 export const passes = (x: number, y: number): boolean => free(x, y) !== null;
 /** The ceiling over somebody who stands or drives under a house, or null under the open sky and on the roof. */
 export const lidAt = (x: number, y: number, z: number): number | null => { const t = rooms(x, y); return t && z < t.z ? t.z : null; };
 /** The underside of the house over a way through it, also on the strip beside the way where nobody meets a wall. */
 export const overAt = (x: number, y: number): number | null => free(x, y)?.z ?? null;
-export const inner = (): number[] => (past() ? [] : sides);
+export const inner = (): number[] => (past() ? [] : me.dream ? sides : walled);
 export const hollow = (given: Walls, own: readonly number[]): Walls => opened(given, own, all);
 /** A house that is only a bridge between two others is glass; houses that a street passes are drawn with plain walls. */
 export const airy = (own: number): number | null => (all.some((t) => t.house === own && t.kind === "link") ? GLASS : null);
@@ -34,7 +36,7 @@ export const rooming = (scene: THREE.Object3D, list: Through[]): THREE.Group => 
   for (const t of list) {
     lay(h, t.roof, WHITE, TODAY);
     lay(h, t.roof, BOARD, DREAM);
-    for (const n of t.walls) sweep(h, nodesOf(n), [{ a: [0, "level", 0], b: [0, "top", 0], kind: ASHLAR }], BOTH, 0);
+    for (const n of t.walls) sweep(h, nodesOf(n), [{ a: [0, "level", 0], b: [0, "top", 0], kind: ASHLAR }], bare(t) ? DREAM : BOTH, 0);
     for (const [x, y, foot, top] of t.posts) for (const [kind, show] of [[WHITE, TODAY], [OAK, DREAM]] as const) beam(h, [x - rules.post / 2, y, foot], [x + rules.post / 2, y, foot], rules.post, top - foot, kind, foot, show);
   }
   if (h.index.length) group.add(built(h));
