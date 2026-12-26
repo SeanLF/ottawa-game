@@ -12,6 +12,8 @@ import type { Part } from "../games/zombies/gun.ts";
 import { health, odds, where } from "./health.ts";
 import { AIMS, sidearms } from "./sidearms.ts";
 import { tackle } from "./law.ts";
+import { armoured, shielded, tactical } from "./squad.ts";
+import { shields } from "./shields.ts";
 import { centre, type Middle, type Place, places, roundTo, settled } from "./round.ts";
 import { type Dive, grabs, jumps, lying, meets, rein, type Riding, rider, SADDLE, tasks } from "./tackle.ts";
 import type { Site } from ".";
@@ -26,7 +28,7 @@ export const officers = async (stage: Pick<Site, "free" | "view" | "throws"> & {
   await crowd.learn("officer-1");
   await crowd.learn("rider-1");
   await crowd.learn("tackle-1");
-  const armed = stage.view ? await sidearms(stage.view.scene, crowd) : null, wounds = new Map<Person, number>();
+  const armed = stage.view ? await sidearms(stage.view.scene, crowd) : null, held = stage.view ? shields(stage.view.scene) : null, wounds = new Map<Person, number>();
   const { fallen } = stage, all = comes.map(({ foot, horse: rides }) => ({ foot: 0, horse: foot + rides })), on = new Map<Person, Beat>(), home = new Map<Person, number>(), wall = (x: number, y: number): boolean => !stage.free(x, y);
   let flees = false, waits = 0, turn = 0, hand: number | null = null, last: Spot = { x: me.x, y: me.y }, called = -99, beat = 0;
   const mounted: Pick<Order, "act" | "mount" | "keep"> = { act: "horse", mount: { kind: horse }, keep: true };
@@ -122,7 +124,7 @@ export const officers = async (stage: Pick<Site, "free" | "view" | "throws"> & {
           const way = jumps(p, me, his.vx, his.vy, b.rides ? { ...tackle, from: SADDLE.from, least: SADDLE.least } : tackle);
           if (way !== null) { const from = b.rides ? SADDLE.high : 0; if (b.rides) getsOff(p, b, true); b.dive = { since: t, way, got: null, high: from, falls: way }; b.heading = way; jumped = t; call(p); continue; }
         }
-        const now = duty({ leaves, far, since: b.since, t, sees: b.sees, rides: b.rides }, rules, armed && (rolls || far > RUSHES) ? health.aim : null);
+        const now = duty({ leaves, far, since: b.since, t, sees: b.sees, rides: b.rides }, rules, armed && !shielded(p) && (rolls || far > RUSHES) ? health.aim : null);
         if (now.does === "aims" && b.does !== "aims") b.shoots = t + health.aim.settles * (0.7 + Math.random() * 0.6);
         /** A rider shoots at a gallop too, from farther away and not as well. */
         const rides = b.rides && armed !== null && b.sees && leaves >= health.aim.leaves && far < health.aim.range * FARTHER;
@@ -212,12 +214,12 @@ export const officers = async (stage: Pick<Site, "free" | "view" | "throws"> & {
       for (let k = 0; k < 6; k += 1) sound.hooves(heard({ x: x + Math.cos(way) * k * 5, y: y + Math.sin(way) * k * 5 }), 0.4 + k * 0.4);
     },
     /** A shot meets him: whether it is one too many. */
-    hurt: (p: Person, part: Part, much = 1): boolean => { const left = (wounds.get(p) ?? health.full) - health.mountie[part] * much, b = on.get(p); wounds.set(p, left); if (b) b.struck = uni.uT.value; return left <= 0; },
+    hurt: (p: Person, part: Part, much = 1): boolean => { const left = (wounds.get(p) ?? health.full) - health.mountie[part] * much * armoured(p, crowd.nameOf(p), part, me), b = on.get(p); wounds.set(p, left); if (b) b.struck = uni.uT.value; return left <= 0; },
     /** After the crowd has moved: what they hold in their hands. */
-    placed: (): void => armed?.([...on].map(([p, { fired }]) => ({ p, fired }))),
+    placed: (): void => { armed?.([...on].map(([p, { fired }]) => ({ p, fired }))); held?.([...on.keys()].filter(shielded)); },
     /** Shot: he stays where he falls, his horse is left standing, and somebody else is sent. */
     down: (p: Person): void => { if (on.get(p)?.rides || home.has(p)) crowd.herd.push({ kind: horse, x: p.x - Math.sin(p.face) * BESIDE, y: p.y + Math.cos(p.face) * BESIDE, z: p.z, face: p.face }); on.delete(p); home.delete(p); wounds.delete(p); hand = null; },
-    is: (p: Person): boolean => on.has(p) || home.has(p) || stage.serves(p) || crowd.nameOf(p).endsWith(SUIT),
+    is: (p: Person): boolean => on.has(p) || home.has(p) || stage.serves(p) || crowd.nameOf(p).endsWith(SUIT) || tactical(crowd.nameOf(p)),
     /** They let him go. */
     leave: part,
   };
