@@ -189,7 +189,8 @@
   mask: var(--symbol) center / contain no-repeat;
 }
 @utility inset-safe {
-  inset: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  /* `--far-*`: the edges of another screen that shows this page as a picture. */
+  inset: max(env(safe-area-inset-top), var(--far-top, 0px)) env(safe-area-inset-right) max(env(safe-area-inset-bottom), var(--far-foot, 0px)) env(safe-area-inset-left);
 }
 @keyframes teach-up { 0%, 15%, 100% { transform: none; } 40%, 80% { transform: translateY(calc(-1 * var(--far))); } }
 @keyframes teach-down { 0%, 15%, 100% { transform: none; } 40%, 80% { transform: translateY(var(--far)); } }

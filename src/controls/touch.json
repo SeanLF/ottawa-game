@@ -7,8 +7,9 @@
     { "symbol": "line.3.horizontal", "says": "Menu", "how": "Tap", "side": "right", "at": [1115, 62, 34] },
     { "symbol": "arrow.up.and.down", "says": "Go forward or back", "how": "Pinch", "side": "right", "at": [790, 250, 46] },
     { "symbol": "hand.tap", "says": "Go there", "how": "Tap", "side": "right", "at": [690, 430, 40] },
-    { "symbol": "bag.fill", "says": "Quick wheel", "how": "Tap", "side": "right", "at": [1090, 590, 42] },
-    { "symbol": "hand.tap", "says": "Take, or get off", "how": "Tap", "side": "right", "at": [960, 720, 42] },
-    { "symbol": "arrow.up.to.line", "says": "Go up", "how": "Hold", "side": "right", "at": [1090, 720, 56] }
+    { "symbol": "bag.fill", "says": "Quick wheel", "how": "Tap", "side": "right", "at": [1116, 642, 40] },
+    { "symbol": "bird.fill", "says": "Fly", "how": "Hold", "side": "right", "at": [1030, 673, 40] },
+    { "symbol": "hand.tap", "says": "Take, or get off", "how": "Tap", "side": "right", "at": [1008, 761, 40] },
+    { "symbol": "arrowshape.up.fill", "says": "Jump", "how": "Tap", "side": "right", "at": [1110, 750, 52] }
   ]
 }

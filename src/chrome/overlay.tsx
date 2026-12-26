@@ -41,7 +41,7 @@ const useBare = (): boolean => { const kept = useSyncExternalStore(ease.on, () =
 const Where = () => {
   const bare = useBare(), place = useView("place"), size = useView("map"), named = useView("named");
   return (
-    <div data-map={size} className={cn(sized, named && "info", "pointer-events-none! absolute right-3.5 bottom-3.5 mb-2 h-auto! px-1 transition-[width,translate] duration-220 ease-sheet motion-reduce:transition-none max-sm:bottom-(--foot) touch:top-[calc(var(--h)+1.9rem)] touch:right-auto! touch:bottom-auto! touch:left-3.5 touch:translate-y-0!", !bare && "translate-y-[calc(-1*var(--h))]", size === "large" && "hidden")}>
+    <div data-map={size} className={cn(sized, named && "info", "[anchor-name:--where] pointer-events-none! absolute right-3.5 bottom-3.5 mb-2 h-auto! px-1 transition-[width,translate] duration-220 ease-sheet motion-reduce:transition-none max-sm:bottom-(--foot) touch:top-[calc(var(--h)+1.9rem)] touch:right-auto! touch:bottom-auto! touch:left-3.5 touch:translate-y-0!", !bare && "translate-y-[calc(-1*var(--h))]", size === "large" && "hidden")}>
       <p ref={bind("work")} className="mb-0.5 text-right touch:text-left text-[0.8125rem] leading-tight text-balance empty:hidden" />
       <div className="flex justify-end gap-2 touch:justify-start">
       {named ? <b className="shrink-0 font-semibold whitespace-nowrap">{place}</b> : <Skeleton className="my-0.75 h-3 w-24 bg-white/70 motion-reduce:animate-none" />}

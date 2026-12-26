@@ -14,13 +14,21 @@ let turn = 0;
 await new Promise((d) => { ws.onopen = d; });
 const cdp = (method: string, params: object = {}): Promise<any> => new Promise((d) => { turn += 1; waits.set(turn, d); ws.send(JSON.stringify({ id: turn, method, params })); });
 const num = (v: unknown, most: number): number => Math.max(0, Math.min(most, Number(v) || 0));
-let size = { w: 1180, h: 820 };
+let size = { w: 1180, h: 820 }, edges: number[] = [0, 0];
+/** What the other screen lays over its edges, a clock above and a bar below, stays free of buttons. */
+const clears = (): Promise<unknown> => cdp("Runtime.evaluate", { expression: `document.documentElement?.style.setProperty("--far-top", "${edges[0] ?? 0}px"); document.documentElement?.style.setProperty("--far-foot", "${edges[1] ?? 0}px")` });
 const hand = (text: string): void => {
   if (text.length > 2000) return;
   const m = JSON.parse(text);
   if (m.t) void cdp("Input.dispatchTouchEvent", { type: ({ s: "touchStart", m: "touchMove", e: "touchEnd", c: "touchCancel" } as Record<string, string>)[m.t] ?? "touchCancel", touchPoints: (m.p as number[][]).slice(0, 5).map(([id, x, y]) => ({ id: num(id, 9), x: num(x, 1) * size.w, y: num(y, 1) * size.h })) });
   else if (m.g !== undefined) { const p = m.g && { id: String(m.g.id).slice(0, 80), a: (m.g.a as number[]).slice(0, 4).map((x) => Math.max(-1, Math.min(1, Number(x) || 0))), b: (m.g.b as number[]).slice(0, 18).map((x) => num(x, 1)) }; void cdp("Runtime.evaluate", { expression: `farPad(${JSON.stringify(p)})` }); }
-  else if (m.z) void fits(Math.max(320, num(m.z[0], 1920)), Math.max(320, num(m.z[1], 1200)), 2);
+  else if (m.b) {
+    const at = { x: num(m.x, 1) * size.w, y: num(m.y, 1) * size.h }, buttons = num(m.h, 7), span = (v: unknown) => Math.max(-400, Math.min(400, Number(v) || 0));
+    if (m.b === "w") void cdp("Input.dispatchMouseEvent", { type: "mouseWheel", ...at, deltaX: span(m.dx), deltaY: span(m.dy) });
+    else if (m.b === "v") void cdp("Input.dispatchMouseEvent", { type: "mouseMoved", ...at, buttons, button: buttons & 1 ? "left" : buttons & 2 ? "right" : "none" });
+    else if (m.b === "p" || m.b === "r") void cdp("Input.dispatchMouseEvent", { type: m.b === "p" ? "mousePressed" : "mouseReleased", ...at, buttons, button: (["left", "middle", "right"] as const)[num(m.o, 2)] ?? "left", clickCount: Math.max(1, num(m.c, 3)) });
+  }
+  else if (m.z) { edges = m.z.slice(2, 4).map((v: unknown) => num(v, 80)); void fits(Math.max(320, num(m.z[0], 1920)), Math.max(320, num(m.z[1], 1200)), 2).then(clears); }
   else if (m.n) { seen = Object.fromEntries(["fps", "w", "h", "wait", "rtt", "dropped", "decoded", "mbit"].map((k) => [k, num(m.n[k], 1e9)])); console.log(new Date().toISOString().slice(11, 19), JSON.stringify(seen), /^video\/\w+$/.test(m.n.codec) ? m.n.codec : ""); }
   else if (m.k && /^[A-Za-z0-9]{1,16}$/.test(m.k)) void cdp("Input.dispatchKeyEvent", { type: m.d ? (m.x ? "keyDown" : "rawKeyDown") : "keyUp", code: m.k, key: String(m.y).slice(0, 12), windowsVirtualKeyCode: num(m.v, 255), autoRepeat: Boolean(m.r), ...(m.d && m.x ? { text: String(m.x).slice(0, 2) } : {}) });
 };
@@ -64,13 +72,17 @@ const server = createSecureServer({ allowHTTP1: true, cert: readFileSync(`${KEYS
   try {
     let text = "";
     for await (const part of req) { text += String(part); if (text.length > 60_000) { say(413, "text/plain", ""); return; } }
-    const { sdp, w, h, dpr, first } = JSON.parse(text);
+    const { sdp, w, h, dpr, first, edges: free } = JSON.parse(text);
+    /** A page that was just opened may as well wait for a newer sender: the loop around this one starts it. */
+    if (first && statSync(import.meta.filename).mtimeMs > began) { say(503, "text/plain", ""); console.log("newer"); setTimeout(() => process.exit(), 200); return; }
+    edges = Array.isArray(free) ? free.slice(0, 2).map((v: unknown) => num(v, 80)) : [0, 0];
     await wakes(Boolean(first));
     await fits(Math.max(320, num(w, 1920)), Math.max(320, num(h, 1200)), Math.max(1, num(dpr, 2)));
     const got = await cdp("Runtime.evaluate", { expression: `(${answer})(${JSON.stringify(String(sdp))})`, awaitPromise: true, returnByValue: true, userGesture: true });
     if (typeof got?.result?.value !== "string") { console.log("no answer", JSON.stringify(got).slice(0, 600)); say(500, "text/plain", ""); return; }
     await fits(size.w, size.h, 2); // the browser's own "sharing this tab" bar has just taken its strip
-    say(200, "application/json", JSON.stringify({ sdp: got.result.value }));
+    await clears();
+    say(200, "application/json", JSON.stringify({ sdp: got.result.value, page: statSync(`${here}/screen.html`).mtimeMs }));
   } catch (e) { console.log("offer", String(e)); say(400, "text/plain", ""); }
 });
 server.listen(Number(PORT), HOME_AT, () => { console.log(`mirror on ${PORT}`); });
