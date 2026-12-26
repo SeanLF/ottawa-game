@@ -17,15 +17,18 @@ test("every make with an engine or a horse before it and every plane has one slo
   assert.equal(new Set(makes).size, makes.length);
   for (const make of makes) assert.ok(make in rides.takes || KINDS.some((k) => k.says === make), make);
 });
-test("the first time is news, the second is not, and he gets the one he took last", () => {
+test("he keeps every one he took, the first time is news, the second is not, and he gets the one he took last", () => {
   const one = gained({}, { model: "sedan", paint: "#ff0000" }), two = gained(one.has, { model: "suv", paint: "#000000" });
-  assert.deepEqual([one.first, two.first, two.has], [true, false, { sedan: { model: "suv", paint: "#000000" } }]);
+  assert.deepEqual([one.first, two.first, two.has], [true, true, { sedan: [{ model: "sedan", paint: "#ff0000" }, { model: "suv", paint: "#000000" }] }]);
+  const back = gained(two.has, { model: "sedan", paint: "#FF0000" });
+  assert.deepEqual([back.first, back.has.sedan.map((o) => o.model)], [false, ["suv", "sedan"]]);
   assert.deepEqual(gained(two.has, { model: "bike-road", paint: "" }), { has: two.has, first: false });
 });
 test("what was kept comes back, and what fits no slot any more is left out", () => {
   const has = gained(gained({}, { model: "taxi", paint: "#e0b020" }).has, { model: "fighter", paint: "" }).has;
   assert.deepEqual(opened(JSON.stringify(has)), has);
-  assert.deepEqual(opened(JSON.stringify({ ...has, van: { model: "taxi", paint: "" }, gone: { model: "x", paint: "" }, cab: 3 })), has);
+  assert.deepEqual(opened(JSON.stringify({ ...has, van: { model: "taxi", paint: "" }, gone: { model: "x", paint: "" }, cab: 3, buggy: [] })), has);
+  assert.deepEqual(opened(JSON.stringify({ taxi: { model: "taxi", paint: "#e0b020" } })), { taxi: [{ model: "taxi", paint: "#e0b020" }] });
   for (const bad of [null, "", "nonsense", "[1]", "3"]) assert.deepEqual(opened(bad), {});
 });
 test("his rides go with a saved game", () => {
