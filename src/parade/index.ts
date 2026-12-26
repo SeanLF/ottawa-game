@@ -6,6 +6,7 @@ import type { Folk } from "../folk";
 import type { Wear } from "../people/clothes";
 import { past } from "../past";
 import { skies } from "../skies";
+import { plays, share } from "../sound/stage.ts";
 import { sendRows } from "../rows";
 import { inView } from "../taking/left.ts";
 import { layers, world } from "../world";
@@ -18,7 +19,7 @@ import { tunes } from "./tune.ts";
 import { dueOf, idle, turned } from "./when.ts";
 import { watching } from "./watching.ts";
 
-const LESSONS = ["march-1", "march-guard-1"], ROUND = 24, FINE = 96, SHOWN = 170, TOOLS = 85, STEER = 1.5, WIDE = 1.1, HIGH = 40, CLOSE = 30, LEAPS = 40, FRESH = 15;
+const LESSONS = ["march-1", "march-guard-1"], ROUND = 24, FINE = 96, SHOWN = 170, TOOLS = 85, STEER = 1.5, WIDE = 1.1, HIGH = 40, CLOSE = 30, LEAPS = 40, FRESH = 15, HEARD = { full: 20, reach: 130 };
 /** Tunic, sash or facings, boots; 2 is the sash of the one who leads. */
 const WEARS = { pipes: { cut: "band", as: undefined, wear: [0xb0161c, 0x10131f, 0x0f0f12, 1 + 8] as Wear }, mace: { cut: "band", as: "band-leader-1", wear: [0xb0161c, 0x10131f, 0x0f0f12, 1 + 2 + 8] as Wear }, guard: { cut: "guard", as: undefined, wear: [0xb8141c, 0xb8141c, 0x0f0f12, 1 + 8] as Wear } };
 interface Man { of: One; kind: number; act: number[]; prior: number[]; place: Place; z: number | null; fit: (typeof fits)["Male_Adult"]; acts: { stands: number; marks: number; walks: number }; hands: Matrix4[][]; ring: { x: number; y: number; z: number; r: number; stuck: boolean } }
@@ -73,6 +74,7 @@ export const parade = async (scene: Scene, height: (x: number, y: number) => num
     step: (t: number): void => {
       const dt = was < 0 ? 0 : Math.min(0.25, Math.max(0, t - was)), { month, hour } = world.get(), { rain, snowing } = skies(), wet = Math.max(rain, snowing), old = past() || me.dream > 0, due = old ? null : dueOf({ month, hour, day: day().day, wet }), name = turn.way ?? due;
       was = t;
+      plays("parade", 0);
       if (Math.hypot(me.x - here.x, me.y - here.y) > LEAPS) here.since = t;
       here.x = me.x; here.y = me.y;
       if (!name) { if (rounds.length) clears(); turn = turned(turn, dt, { due, over: 0, wet: false, sees: false }); return; }
@@ -84,6 +86,7 @@ export const parade = async (scene: Scene, height: (x: number, y: number) => num
       clears();
       if (!turn.way || !cast || !layers().people) return;
       for (const { unit, now } of cast) nowOf(unit.march, turn.since, now);
+      plays("parade", turn.way ? share(Math.hypot(far, me.lift), HEARD) : 0);
       const [{ now: lead }] = cast, ahead = tune(show.list, lead, { far: Math.hypot(far, me.lift), left: far < 1 ? 0 : (-(mid.x - me.x) * Math.sin(me.look) + (mid.y - me.y) * Math.cos(me.look)) / far });
       if (ahead !== null) turn.since += Math.max(-0.5 * dt, Math.min(0.5 * dt, ahead * STEER * dt));
       if (far > SHOWN) return;
