@@ -1,3 +1,5 @@
+import { layGrid, laidAt } from "./laid";
+import { world } from "../world";
 import { corrected } from "./shops.ts";
 import * as THREE from "three";
 import { gather, release } from "../batch";
@@ -50,7 +52,7 @@ import { way } from "../ways.ts";
 
 export interface Block {
   i: number; j: number; n: number; grain: number; kerb: number; own: number[]; group: THREE.Group; grove: Grove; land: THREE.Mesh; held: Held[];
-  ground: Float32Array; levels: Float32Array | null; solid: Uint8Array; tops: Uint8Array; edges: Float32Array; posts: (Post & { dream: boolean; live?: () => boolean })[]; tracks?: Float32Array; wet?: Wet;
+  unlaid?: Float32Array; ground: Float32Array; levels: Float32Array | null; solid: Uint8Array; tops: Uint8Array; edges: Float32Array; posts: (Post & { dream: boolean; live?: () => boolean })[]; tracks?: Float32Array; wet?: Wet;
   things: Float32Array; feet: Float32Array;
   air: { value: THREE.Texture }; haveAir: { value: number }; fine: number; whole: Float32Array; look: string; roof?: Roof | null; fronts: NonNullable<Fronted["fronts"]>;
   /** The houses that src/houses draws in Today. */ lots: Lot[]; /** For each house: does it make room for older ones in the 1890s? */ modern: readonly boolean[]; signs: Sign[]; /** Names over doors that are no shops. */ titles: Sign[]; sign: THREE.Mesh | null; low: THREE.Mesh | null; cap: THREE.Mesh | null; maps: THREE.Texture[]; pictures: Pick<Tile, "mask" | "drive" | "pave">; gone?: boolean; dug?: THREE.BufferAttribute | null; /** It was shown before its air photo came, so that one fades in. */ plain?: boolean; /** The same block in the 1890s, while he is there. */ older: Older | null;
@@ -85,7 +87,7 @@ export const raise = async (i: number, j: number, { scene, marks, kinds, books, 
   const [d] = await Promise.all([fetch(way(`/tile/${i}/${j}`)).then((r): Promise<Tile> => r.json()), skateway.catch(() => null)]), mine = d.own;
   const group = new THREE.Group(), plot = { i, j, grain: d.grain ?? 0, kerb: d.pave ? FINE : COARSE, air: { value: blank as THREE.Texture }, haveAir: { value: 0 } }, things = floats(d.things ?? ""), tracks = floats(d.paths ?? "");
   const look = books.look(mine), skip = (own: number) => marks.own.has(own) || books.hidden(own), gone = new Set(mine.flatMap((own, b) => (books.hidden(own) || isEmpty(own) ? [b] : []))), keep = (rows: Float32Array, by: number, whose: number) => (gone.size ? rows.filter((_, k) => !gone.has(rows[Math.floor(k / by) * by + whose])) : rows);
-  const born = was ? -99 : uni.uT.value + 0.05, { walls: W, feet: F, low: least } = hollow({ walls: floats(d.walls), feet: floats(d.feet), low: d.low ? floats(d.low) : null }, mine), R = floats(d.roofs), [T0, S0] = marks.thin(floats(d.trees), floats(d.sort ?? "")), G = floats(d.ground), n = d.n, x0 = i * CELL, y0 = j * CELL, played = taken(x0, y0, CELL), bridged = spanned(x0, y0, CELL), rink: Taken = (x, y) => bridged(x, y) || trodden(x, y) || pondAt(x, y) !== null || (played?.(x, y) ?? false), T = without(T0, 6, rink), S = without(S0, 1, rink, T0, 6);
+  const born = was ? -99 : uni.uT.value + 0.05, { walls: W, feet: F, low: least } = hollow({ walls: floats(d.walls), feet: floats(d.feet), low: d.low ? floats(d.low) : null }, mine), R = floats(d.roofs), [T0, S0] = marks.thin(floats(d.trees), floats(d.sort ?? "")), n = d.n, x0 = i * CELL, y0 = j * CELL, G0 = floats(d.ground), G = layGrid(G0, n, x0, y0, world.get().style), played = taken(x0, y0, CELL), bridged = spanned(x0, y0, CELL), rink: Taken = (x, y) => !!laidAt(x,y,world.get().style) || bridged(x, y) || trodden(x, y) || pondAt(x, y) !== null || (played?.(x, y) ?? false), T = without(T0, 6, rink), S = without(S0, 1, rink, T0, 6);
   recall(mine, W);
   const mids = mine.map(() => [0, 0, 0]);
   for (let k = 0; k < W.length; k += 8) { const o = mids[W[k + 7]]; o[0] += W[k]; o[1] += W[k + 1]; o[2] += 1; }
@@ -145,6 +147,10 @@ export const raise = async (i: number, j: number, { scene, marks, kinds, books, 
     for (const { a, b, top, foot } of sidesOf) { const long = Math.hypot(b[0] - a[0], b[1] - a[1]), deep = [foot[0] - UNDER, foot[1] - UNDER]; face(h, [[...a, deep[0]], [...b, deep[1]], [...b, top[1]], [...a, top[0]]], [[0, deep[0]], [long, deep[1]], [long, top[1]], [0, top[0]]], ASHLAR, deep[0], BOTH); }
     group.add(built(h));
   }
+  // Slabs use the very same corrected vertices as the earth and walking grid.
+  const plaza:number[]=[];
+  for(let k=0;k<gi.length;k+=3)if(gi.slice(k,k+3).every(v=>laidAt(ga[v*3],-ga[v*3+2],world.get().style)))plaza.push(...gi.slice(k,k+3));
+  if(plaza.length){const paving=mesh(ga.map((v,k)=>k%3===1?v+.015:v),plaza,{},new THREE.MeshStandardMaterial({color:0xb8b6ae,roughness:.95}),null,false);paving.onBeforeRender=()=>paving.geometry.setDrawRange(0,world.get().style==="today"?Infinity:0);group.add(paving);}
   land.renderOrder = 2;
   land.geometry.setIndex(own ?? whole);
   group.add(land);
@@ -163,7 +169,7 @@ export const raise = async (i: number, j: number, { scene, marks, kinds, books, 
   };
   let dreamt: Float32Array | null = null;
   const tile: Block = {
-    ...plot, n, own: mine, group, grove, low, land, dug: own, cap, held: [], posts, tracks, wet: (x, y) => pond(x, y) ?? pondAt(x, y), things, ground: G, levels: d.levels ? floats(d.levels) : null, solid: bytes(d.solid), tops: bytes(d.tops), feet: F,
+    ...plot, n, own: mine, group, grove, low, land, dug: own, cap, held: [], posts, tracks, wet: (x, y) => pond(x, y) ?? pondAt(x, y), things, unlaid: G !== G0 ? G0 : undefined, ground: G, levels: d.levels ? floats(d.levels) : null, solid: bytes(d.solid), tops: bytes(d.tops), feet: F,
     older: null,
     get edges() { return tile.older ? tile.older.edges : me.dream && tile.roof ? (dreamt ??= keep(tile.roof.edges, 8, 7)) : today; },
     lots: known.filter((_, b) => told[b]), modern, signs: signed, titles, sign: null, maps: paveMap ? [maskMap, driveMap, paveMap] : [maskMap, driveMap], pictures: { mask: d.mask, drive: d.drive, pave: d.pave }, fine: 512, whole: W, look, fronts: { group: null, walls },

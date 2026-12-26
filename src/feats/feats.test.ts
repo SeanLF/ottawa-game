@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { isDrawn } from "../chrome/open.ts";
+import { HALLS } from "../inside/halls.ts";
 import rides from "../player/rides.json" with { type: "json" };
 import { restoredAs } from "../state.ts";
 import table from "./feats.json" with { type: "json" };
@@ -34,6 +35,7 @@ test("the table names only places and rides that exist, and no two rows share a 
   const all = Object.entries(rides).filter(([id, row]) => id !== "walk" && !("found" in row)).length;
   for (const { id, when } of feats) {
     if (when.event === "place") for (const k of when.kinds ?? []) assert.ok(places.some((p) => p.name === k), `${id}: ${k}`);
+    if (when.event === "room") for (const k of when.kinds ?? []) assert.ok(HALLS.some((h) => h.rooms.some((r) => `${r.name}, ${h.name}` === k)), `${id}: ${k}`);
     if (when.event === "rode") for (const k of when.kinds ?? []) assert.ok(k in rides || k === "air", `${id}: ${k}`);
     if (when.event === "mounted") { assert.ok((when.different ?? 0) <= all, id); for (const k of when.kinds ?? []) assert.ok(k in rides, `${id}: ${k}`); }
   }

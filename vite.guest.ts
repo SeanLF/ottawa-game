@@ -1,4 +1,4 @@
-import { appendFileSync, existsSync, statSync } from "node:fs";
+import { appendFileSync, existsSync, readFileSync, statSync } from "node:fs";
 import type { IncomingMessage } from "node:http";
 import { defineConfig, type Plugin } from "vite";
 import { z } from "zod";
@@ -6,6 +6,8 @@ import { z } from "zod";
 /** The built page for others in the same home: HOME_AT=$(ipconfig getifaddr en0) npx vite preview --config vite.guest.ts. They play and read. Their page may say how fast it runs, nothing else. Notes, live changes and the log of this Mac stay out of reach, because the door trusts whoever calls it under this Mac's own name. */
 const at = process.env.HOME_AT, back = process.env.BACK ?? "http://127.0.0.1:8318";
 if (!at) throw new Error("HOME_AT says on which address the others find this Mac");
+/** Safari runs a plain http page without its fast compilers. KEYS is a folder with home.crt and home.key for the name NAME_AT, which the router of the home has to know. */
+const keys = process.env.KEYS, named = process.env.NAME_AT;
 const READS = ["/tile", "/air", "/ride", "/bridges", "/stairs", "/under", "/through", "/names", "/kinds", "/walks", "/indoor", "/drives", "/buses", "/live", "/planes", "/weather", "/faces", "/face", "/news", "/models", "/frame"];
 /** How fast the page runs on their machine. Only numbers and fixed words are kept, in a file of their own that ends at a size: whoever is in this Wi-Fi can send something. */
 const number = z.number().finite(), spread = z.object({ mid: number, slow5: number, slow1: number.optional() }), speed = z.object({ still: z.boolean(), browser: z.enum(["safari", "chromium"]), touch: z.boolean(), lean: z.boolean(), open: z.boolean(), programs: number, geometries: number, textures: number, script: z.record(z.string().regex(/^[a-z]{1,12}$/), z.tuple([number, number])), size: z.string().regex(/^\d{1,5}x\d{1,5}$/), sharp: number, x: number, y: number, fps: number, frame: spread, chip: spread.nullable(), calls: number, triangles: number, probe: z.record(z.string().regex(/^[a-z]{1,12}$/), z.tuple([number, number])).optional(), net: z.object({ files: number, mb: number, last: number, opened: number }).optional() }), LOG = "../grow/cache/perf_guests.jsonl", FULL = 5e6, MOST = 20000, EVERY = 2000, last = new Map<string, number>();
@@ -29,5 +31,5 @@ const reads: Plugin = { name: "only-reads", configurePreviewServer: (server) => 
 }); } };
 export default defineConfig({
   plugins: [reads], cacheDir: ".vite-guest",
-  preview: { host: at, port: Number(process.env.PORT ?? 8320), strictPort: true, allowedHosts: [".local"], proxy: Object.fromEntries(READS.map((p) => [p, { target: back, changeOrigin: true, xfwd: true }])) },
+  preview: { host: at, port: Number(process.env.PORT ?? 8320), strictPort: true, allowedHosts: [".local", ...(named ? [named] : [])], ...(keys ? { https: { cert: readFileSync(`${keys}/home.crt`), key: readFileSync(`${keys}/home.key`) } } : {}), proxy: Object.fromEntries(READS.map((p) => [p, { target: back, changeOrigin: true, xfwd: true }])) },
 });

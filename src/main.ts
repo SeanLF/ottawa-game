@@ -58,6 +58,7 @@ import { fair } from "./player/beat.ts";
 import { fade } from "./player/fade";
 import { smear } from "./player/smear";
 import { pace } from "./player/pace";
+import { behind } from "./behind";
 import { rows } from "./player/move";
 import { player } from "./player/player";
 import { passes } from "./player/room";
@@ -526,8 +527,11 @@ const LIFE: readonly { name: string; out: boolean; part: (dt: number, out: boole
   { name: "flights", out: true, part: (dt) => { flights.now?.step(dt); } },
 ];
 const safe = fuses(reportError), FLAT = new THREE.MeshBasicMaterial({ color: 0x8899aa });
+const backdrop = behind(), PAGES = ["none", "world"];
 let halved = false;
 beat.start(renderer, (now) => {
+  if (backdrop.rests(now, curtain.phase === "open" && !PAGES.includes(see("sheet")))) { before = now; return; }
+  const began = performance.now();
   nerd.begin();
   log.begin();
   const raw = now - before, runs = tempo.at(now / 1000), dt = Math.min(0.05, raw / 1000) * runs, calm = Math.min(dt, 0.1);
@@ -591,4 +595,5 @@ beat.start(renderer, (now) => {
   reveal(raw, now);
   if (curtain.phase === "open") measure(raw);
   find(now);
+  backdrop.took(now, performance.now() - began);
 });
