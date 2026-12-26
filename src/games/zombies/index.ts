@@ -142,7 +142,7 @@ export const start: Module["start"] = async (stage, row) => {
   };
   const gun = stage.view && rack<Target>({ view: stage.view, sounds, hit: strike, others: () => crowd.people.filter((p) => { const m = mindOf(p); return !shielded(p) && m.inside === Infinity && mayHit(m.kind, m.soul.state, { safe: m.safe, pram: crowd.parts.get(p)?.shown === "pram" }); }).map((p) => ({ ...target(p), lean: 0 })), past: (from, way, reach) => {
     for (const b of [...crowd.people, ...crowd.dogs()]) if (isWell(b) && grazed(from, way, b, reach + 2)) mindOf(b).duck = uni.uT.value;
-  }, town: { ground: stage.ground, street: stage.street, buses: stage.above?.buses }, spare: SPARE });
+  }, town: { ground: stage.ground, street: stage.street, buses: stage.above?.buses }, spare: SPARE, wild: true });
   /** No rounds left but these many magazines. */
   const dryNow = (magazines = 0): boolean => { const s = gun?.state(); return !!s && gun?.takes() === true && "spare" in s && s.spare !== undefined && (magazines ? s.spare <= s.rounds * magazines : s.spare + s.rounds === 0); };
   /** What he chose on the wheel; with empty hands he would be lost here. */

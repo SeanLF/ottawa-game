@@ -87,17 +87,17 @@ export const shooter = async <T extends Body>(view: View, make: Piece & { id: Gu
     if (first) sounds.lands(stuff, bearing(at[0], at[1]));
   };
   /** One bullet or pellet: where it ends, and whom it hits. */
-  const flies = (from: Triple, to: Triple, wall: ReturnType<View["hit"]>, solid: number, bodies: readonly T[], boxes: ReturnType<typeof boxOf<Ride | Standing | Coach>>[], blows: Map<T, { part: Part; blow: Blow }>, first: boolean): Triple => {
-    const box = boxed(from, to, boxes, Math.min(make.reaches, solid)), car = box && ("yard" in box.box.car ? onCar(from, to, box.box.car, make.reaches) : box), clear = Math.min(make.reaches, solid + 0.3, car?.far ?? Infinity), thing = strong ? view.breaks?.struck(from, to, clear) : null, reach = thing?.far ?? clear, met = struck(from, to, bodies, reach), at = (far: number): Triple => [from[0] + to[0] * far, from[1] + to[1] * far, from[2] + to[2] * far];
+  const flies = (from: Triple, to: Triple, wall: ReturnType<View["hit"]>, solid: number, bodies: readonly T[], boxes: ReturnType<typeof boxOf<Ride | Standing | Coach>>[], blows: Map<T, { part: Part; blow: Blow }>, first: boolean, /** Whom it may meet once it went through somebody. */ foes: readonly T[], been: readonly T[] = []): Triple => {
+    const box = boxed(from, to, boxes, Math.min(make.reaches, solid)), car = box && ("yard" in box.box.car ? onCar(from, to, box.box.car, make.reaches) : box), clear = Math.min(make.reaches, solid + 0.3, car?.far ?? Infinity), thing = strong ? view.breaks?.struck(from, to, clear) : null, reach = thing?.far ?? clear, met = struck(from, to, been.length ? foes.filter((b) => !been.includes(b)) : bodies, reach), at = (far: number): Triple => [from[0] + to[0] * far, from[1] + to[1] * far, from[2] + to[2] * far];
     if (!make.soft) past(from, to, met?.far ?? reach);
     if (met) {
-      const { tone, chips, dust } = garden ? PETALS : !make.soft && bleeds(met.body) ? strikes.flesh : strikes.cloth, ends = at(met.far), had = blows.get(met.body), push = (had?.blow.push ?? 0) + make.blow;
+      const { tone, chips, dust } = garden ? PETALS : !make.soft && bleeds(met.body) ? strikes.flesh : strikes.cloth, ends = at(met.far), had = blows.get(met.body), push = (had?.blow.push ?? 0) + make.blow * 0.5 ** been.length;
       fly.over(ends[0], ends[1]);
       fly.dust(ends, [-to[0], -to[1], 0.25 - to[2]], tone, had ? 1 : dust);
       if (!had) fly.chips(ends, [-to[0], -to[1], 0.4 - to[2]], tone, chips);
       if (!had) garden?.rings(met.body, uni.uT.value);
       blows.set(met.body, { part: had?.part === "head" ? "head" : met.part, blow: { way: { x: to[0], y: to[1], z: to[2] }, high: met.high, side: met.side, push, soft: make.soft } });
-      return ends;
+      return been.length + 1 < make.through ? flies(from, to, wall, solid, bodies, boxes, blows, first, foes, [...been, met.body]) : ends;
     }
     if (thing) { const ends = at(thing.far); lands(thing.stuff, ends, to, thing.normal, thing.on, first); thing.strikes(strong); return ends; }
     if (car && box) { const ends = at(car.far); lands("metal", ends, to, car.normal, box.box.car, first); if (strong) { breaks(box.box.car, ends); wronged.push({ car: box.box.car, by: "shot" }); jolted(box.box.car, uni.uT.value); } return ends; }
@@ -113,7 +113,7 @@ export const shooter = async <T extends Body>(view: View, make: Piece & { id: Gu
     const back = Math.hypot(camera.position.x - me.x, camera.position.z + me.y), from: Triple = [camera.position.x + way.x * back, -(camera.position.z + way.z * back), camera.position.y + way.y * back], wall = view.hit(innerWidth / 2, innerHeight / 2), solid = wall ? wall.far - back : Infinity;
     const aimed = helped(from, [way.x, -way.z, way.y], targets, (make.helps * (input.device() === "mouse" ? 1 : 2.6) * Math.PI) / 180, Math.min(make.reaches, solid + 0.3)), wide = loose(), bodies = [...targets, ...others()], boxes = [...(town.street()?.rides ?? []).filter((r) => r.fleet !== "bikes"), ...standing(), ...(town.buses?.() ?? [])].filter((r) => Math.hypot(r.x - me.x, r.y - me.y) < make.reaches).map(boxOf<Ride | Standing | Coach>), blows = new Map<T, { part: Part; blow: Blow }>(), middle = strayed(aimed, wide, Math.random);
     let ends: Triple = from;
-    for (let k = 0; k < make.pellets; k += 1) { const one = flies(from, k ? strayed(middle, make.wide * RAD, Math.random) : middle, wall, solid, bodies, boxes, blows, !k); if (!k) ends = one; }
+    for (let k = 0; k < make.pellets; k += 1) { const one = flies(from, k ? strayed(middle, make.wide * RAD, Math.random) : middle, wall, solid, /** Against a horde only the shot he aimed can meet a passer-by. */ k && make.wild ? targets : bodies, boxes, blows, !k, targets); if (!k) ends = one; }
     for (const [body, { part, blow }] of blows) { shots += 1; if (!garden) sounds.meets(part, bearing(body.x, body.y)); hit(body, part, blow); }
     if (blows.size) tempo.halt(STOP * Math.min(1.6, make.kick));
     const tip = plain(own.muzzle(spot)), line = ends.map((v, k) => v - tip[k]) as [number, number, number], far = Math.hypot(...line);
