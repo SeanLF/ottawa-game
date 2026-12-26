@@ -3,6 +3,7 @@ import { me, uni } from "../core";
 import { TOO_SMALL } from "../you/young";
 import { young } from "../you/who";
 import { note } from "../chrome/view";
+import { balks } from "../taking/oath";
 import { past } from "../past";
 import { sounds } from "../games/sounds";
 import { recorded } from "../sound/recorded";
@@ -91,6 +92,7 @@ export const trains = async (scene: THREE.Scene, raw: Rails, sections: Section[]
         takes: () => {
           if (young()) { note({ symbol: "", says: TOO_SMALL }, 1600); return false; }
           if (past() || !runs || fleet.get(trip) !== t || Math.abs(doorOf(t)) <= 0.6) return false;
+          if (!t.own && balks()) return false;
           if (!t.own) { t.own = { wish: 0, horn: -Infinity }; owned.push(t); happen("took", "train"); }
           return true;
         },

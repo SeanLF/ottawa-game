@@ -25,5 +25,7 @@
   { "name": "Rideau Canal Boat Dock", "also": "canoe; kayak; rowboat; tour boat; boat rental; canot; croisière sur le canal", "at": [349, 350], "see": [372, 336] },
   { "name": "Police Boat Dock", "also": "police boat; bateau de police; quai de la police", "at": [408, 322], "see": [414, 314] },
   { "name": "Moose (Dusk to Dawn)", "also": "Mer Bleue; moose and calf; bog; wildlife; animals; orignal; élan; tourbière; animaux", "wild": "moose", "at": [15018, -1590], "see": [15072, -1556] },
+  { "name": "Elk (Dusk to Dawn)", "also": "Gatineau Park; wapiti; herd; wildlife; animals; parc de la Gatineau; animaux", "wild": "elk", "at": [-5476, 3772], "see": [-5513, 3797] },
+  { "name": "Deer (Dusk to Dawn)", "also": "Experimental Farm; white-tailed deer; buck; doe; wildlife; animals; cerf de Virginie; chevreuil; Ferme expérimentale; animaux", "wild": "deer", "at": [-1112, -2966], "see": [-1150, -2990] },
   { "name": "Black Bears (April to November)", "also": "Leamy Lake; bear; wildlife; animals; ours noir; lac Leamy; animaux", "wild": "bear", "at": [-1300, 3270], "see": [-1352, 3314] }
 ]

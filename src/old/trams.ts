@@ -1,3 +1,4 @@
+import { balks } from "../taking/oath";
 import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
@@ -220,6 +221,7 @@ export const trams = async (scene: THREE.Scene, land: Land, soon: (dt: number) =
     let atX = x, atZ = z, flipped: 1 | -1 = 1;
     /** Its driver gets down, and he goes to the front, where the handle or the reins are. */
     on.takes = { says: t.rule.drive.says, go: () => {
+      if (!t.own && balks()) return;
       const first = !t.own;
       t.own ??= { v: b.v };
       if (t.trip) fleetOf(t).delete(t.trip);
