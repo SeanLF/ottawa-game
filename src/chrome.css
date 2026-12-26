@@ -40,7 +40,7 @@
   --font-sans: -apple-system, system-ui, sans-serif;
   --text-sm: .8125rem;
   --text-sm--line-height: 1.35;
-  --breakpoint-wide: 1350px;
+  --breakpoint-wide: 1450px;
   --ease-sheet: cubic-bezier(.32, .72, 0, 1);
   --animate-hurt: hurt .9s ease-out;
   --animate-mark: mark .16s ease-out;

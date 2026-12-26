@@ -8,6 +8,7 @@ import { honours } from "../feats";
 import { skills } from "../skills";
 
 const BUTTON = "h-auto min-h-11 rounded-full px-5 py-2 whitespace-normal outline-none in-data-[by=keys]:focus:ringing", BOX = "block w-full rounded-2xl bg-muted p-4 text-base outline-none focus:ringing";
+const SMALL = "h-9 rounded-full px-4 outline-none touch:h-11 in-data-[by=keys]:focus:ringing";
 const PICTURES = "The saved games travel without pictures to keep the copy small.";
 const FAILED = "The game could not be copied. Try downloading a file.";
 const current = () => { honours.keep(); skills.keep(); return saves.current(me); };
@@ -90,20 +91,24 @@ export const Import = () => {
       {omitted.length > 0 && <div><h4 className="font-semibold">What stays behind</h4><ul className="mt-2 space-y-2">{omitted.map((s) => <li key={s}>{s}</li>)}</ul></div>}
       <p>You go on in this game. The game you are in now is saved, and your other saves stay.</p>
       <p>Settings, controls and music are taken over. You keep the best skills, achievements and rounds of both.</p>
-      <Button className={BUTTON} onClick={() => { try { saves.bring(game, current()); } catch { setError("There is not enough room in this browser. Delete something under Saved in this browser, then try again."); } }}>Import and play</Button>
+      <Button className={BUTTON} onClick={() => { try { saves.bring(game, current()); } catch { setError("There is not enough room in this browser. Delete something under Your data, then try again."); } }}>Import and play</Button>
     </section>}
   </div>;
 };
 
+/** What lies in this browser, one line for each kind. What is empty is not worth a line. */
 export const Stored = () => {
   const [chosen, choose] = useState(""), was = useRef("");
-  const all = storedGroups(localStorage);
-  return <div className="max-w-2xl space-y-4 text-[.9375rem]">
-    <p className="text-muted-foreground">This browser keeps these on this computer. Deleting a group restarts the game.</p>
-    {all.map((g) => <section key={g.id} className="space-y-2 rounded-2xl bg-muted p-4">
-      <div className="flex flex-wrap items-baseline justify-between gap-2"><h3 className="text-lg font-semibold">{g.says}</h3><span className="text-muted-foreground tabular-nums">{sizeText(g.bytes)}</span></div>
-      <p className="text-muted-foreground">{g.what}</p>
-      {chosen === g.id ? <div className="space-y-2"><p>Delete this group from this browser?</p><div className="flex flex-wrap gap-2"><Button className={BUTTON} onClick={() => saves.forget(g.keys)}>Delete and restart</Button><Button autoFocus variant="secondary" className={BUTTON} onClick={() => { was.current = g.id; choose(""); }}>Cancel</Button></div></div> : <Button autoFocus={was.current === g.id} variant="secondary" className={BUTTON} disabled={!g.bytes} onClick={() => choose(g.id)}>Delete</Button>}
-    </section>)}
-  </div>;
+  const all = storedGroups(localStorage).filter((g) => g.bytes);
+  if (!all.length) return null;
+  return <section className="mt-8 max-w-5xl">
+    <h3 className="text-lg font-semibold">Saved in this browser</h3>
+    <p className="mt-0.5 mb-3 text-sm text-muted-foreground">Only on this computer. Deleting something restarts the game.</p>
+    <ul className="divide-y divide-border rounded-2xl bg-muted px-4">{all.map((g) => <li key={g.id} className="flex min-h-16 flex-wrap items-center gap-x-4 gap-y-2 py-2.5">
+      <div className="min-w-0 flex-1 basis-40"><h4 className="text-[.9375rem] leading-5.5 font-semibold">{g.says}</h4><p className="text-sm leading-4.5 text-pretty text-muted-foreground">{chosen === g.id ? "Delete this from this browser?" : <>{g.what} <span className="whitespace-nowrap tabular-nums">{sizeText(g.bytes)}</span></>}</p></div>
+      {chosen === g.id
+        ? <div className="flex flex-wrap gap-2"><Button autoFocus variant="secondary" className={SMALL} onClick={() => { was.current = g.id; choose(""); }}>Cancel</Button><Button className={SMALL} onClick={() => saves.forget(g.keys)}>Delete and restart</Button></div>
+        : <Button autoFocus={was.current === g.id} variant="secondary" className={SMALL} onClick={() => choose(g.id)}>Delete</Button>}
+    </li>)}</ul>
+  </section>;
 };

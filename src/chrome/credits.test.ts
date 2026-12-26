@@ -37,6 +37,6 @@ test("every work in the lists has a licence of its own, so the list of licences 
   for (const { title, lines } of partsIn(open)) for (const l of lines) { const w = workOf(l); if (w?.licence.startsWith("CC")) assert.ok(licenceOf(w.licence).href, `${title}: ${w.licence}`); }
 });
 test("back goes one step, and only text scrolls", () => {
-  assert.deepEqual(["credits food", "credits", "about"].map(up), ["credits", "", ""]);
-  assert.deepEqual(["credits food", "credits", "about", "load"].map(reads), [true, false, true, false]);
+  assert.deepEqual(["credits food", "credits", "privacy", "about", "import", "data"].map(up), ["credits", "about", "about", "", "data", ""]);
+  assert.deepEqual(["credits food", "credits", "privacy", "about", "data"].map(reads), [true, false, true, false, false]);
 });

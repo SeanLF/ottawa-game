@@ -38,7 +38,8 @@ export const piecesOf = (line: string): Piece[] => {
 /** What is said about a whole list, without the list of licences: each work in it has its own. */
 export const shorter = (line: string): string => line.replace(/\s*Licences: .*$/, "");
 export const licenceOf = (text: string): Piece => ({ kind: "licence", text, href: deedOf(text) });
+const ABOVE: Record<string, "data" | "about"> = { export: "data", import: "data", privacy: "about", credits: "about" };
 /** One step back from a page behind the first tab. */
-export const up = (page: string): "" | "credits" => (page.startsWith("credits ") ? "credits" : "");
+export const up = (page: string): "" | "credits" | "data" | "about" => (page.startsWith("credits ") ? "credits" : ABOVE[page] ?? "");
 /** Pages of text: there is nothing to choose, so the arrows scroll. */
-export const reads = (page: string): boolean => page === "about" || page.startsWith("credits ");
+export const reads = (page: string): boolean => page === "privacy" || page.startsWith("credits ");

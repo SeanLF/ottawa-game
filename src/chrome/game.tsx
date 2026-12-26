@@ -13,15 +13,17 @@ import { Sf } from "./glyphs";
 import { since } from "./said.ts";
 import { Hint } from "./thumbs";
 import { Button } from "./ui/button";
-import { see, show, useView } from "./view";
+import { type Leaf, see, show, useView } from "./view";
+import { input } from "../controls";
 import { crowd } from "../shell/here.ts";
 import { Export, Import, Stored } from "./transfer";
 import { running } from "../news.ts";
 import { newer } from "../shell/newer.ts";
 
 const FOCUS = "outline-none in-data-[by=keys]:focus:ringing", SAID = 2500, URL_IN = /(https?:\/\/[^\s,)]+[^\s,).])/;
-/** The page he comes back from, so that he stands on its row again. */
-let from = "";
+/** The choice he made last on each page, so that he stands on it again when he comes back. */
+const stood = new Map<string, string>();
+const go = (to: Leaf): void => { stood.set(see("page"), to); stood.delete(to); show("page", to); };
 const useSaves = () => useSyncExternalStore(saves.on, saves.get);
 const Back = ({ says }: { says: string }) => (
   <div className="mb-5 flex items-center gap-3">
@@ -67,8 +69,16 @@ const Section = ({ title, lines, alone }: Part & { alone: boolean }) => {
     </section>
   );
 };
-/** The group he comes back from. */
-let left = "";
+interface Way { id: string; says: string; line: string; symbol: string; run: () => void }
+/** Where a page leads on to. */
+const Ways = ({ ways, className }: { ways: Way[]; className?: string }) => {
+  const last = stood.get(see("page"));
+  return <ul className={cn("grid max-w-5xl grid-cols-[repeat(auto-fill,minmax(19rem,1fr))] gap-2.5 max-sm:grid-cols-1", className)}>{ways.map((w, k) => (
+    <li key={w.id}><button type="button" aria-current={(last ? w.id === last : !k) || undefined} onClick={w.run} className={cn("flex h-full min-h-18 w-full items-center gap-4 rounded-2xl bg-muted px-4 py-3 text-left hover:bg-pressed in-data-[by=keys]:focus:bg-pressed", FOCUS)}>
+      <Sf name={w.symbol} className="size-6 shrink-0" />
+      <span className="min-w-0"><b className="block text-[.9375rem] leading-5.5 font-semibold">{w.says}</b><span className="block text-sm leading-4.5 text-pretty text-muted-foreground">{w.line}</span></span>
+    </button></li>))}</ul>;
+};
 /** Whoever made something that is in here, with the licence: first the groups, then one of them. The text is the file that lies beside the page. */
 const Credits = ({ at }: { at: string }) => {
   const [text, read] = useState("");
@@ -78,46 +88,60 @@ const Credits = ({ at }: { at: string }) => {
   return <>
     <Back says="Credits" />
     <div className="-mt-1 mb-5 max-w-2xl">{all.find((p) => p.title === OPENING)?.lines.map((l) => <p key={l} className="mb-1 text-[.9375rem] leading-5.5 text-pretty text-muted-foreground">{linked(l)}</p>)}</div>
-    <ul className="grid max-w-5xl grid-cols-[repeat(auto-fill,minmax(19rem,1fr))] gap-2.5">{groups.map((g, k) => (
-      <li key={g.id}><button type="button" aria-current={g.id === left || (!left && !k) || undefined} onClick={() => { left = g.id; show("page", `credits ${g.id}`); }} className={cn("flex h-full min-h-18 w-full items-center gap-4 rounded-2xl bg-muted px-4 py-3 text-left hover:bg-pressed in-data-[by=keys]:focus:bg-pressed", FOCUS)}>
-        <Sf name={g.symbol} className="size-6 shrink-0" />
-        <span className="min-w-0"><b className="block text-[.9375rem] leading-5.5 font-semibold">{g.says}</b><span className="block text-sm leading-4.5 text-pretty text-muted-foreground">{g.line}</span></span>
-      </button></li>))}</ul>
+    <Ways ways={groups.map((g) => ({ ...g, id: `credits ${g.id}`, run: () => go(`credits ${g.id}`) }))} />
   </>;
 };
 /** For whoever never reads a README. */
-const About = () => <>
-  <Back says="About" />
-  <div className="max-w-2xl">{intro.map(({ title, says }) => <section key={title} className="mb-7"><h3 className="mb-1.5 text-lg font-semibold">{title}</h3>{says.map((l) => <p key={l} className="mb-1 text-base leading-6 text-pretty text-muted-foreground">{linked(l)}</p>)}</section>)}<p className="text-sm text-muted-foreground select-text">{`Version ${running()}`}</p></div>
+const About = () => {
+  const city = useView("sheet") !== "none";
+  return <>
+    <Back says="About" />
+    <div className="max-w-2xl space-y-2 text-pretty"><p className="text-lg leading-7">{intro.what}</p><p className="text-[.9375rem] leading-6 text-muted-foreground">{intro.state}</p></div>
+    <Ways className="my-7" ways={[
+      ...(city ? [{ id: "tell", says: "Send feedback", symbol: "exclamationmark.bubble.fill", line: "A problem, an idea, or something unfair to anyone. You don't need an account.", run: () => input.run("tell") }] : []),
+      { id: "privacy", says: "Privacy", symbol: "hand.raised.fill", line: "No ads, cookies or trackers. See what is kept, and for how long.", run: () => go("privacy") },
+      { id: "credits", says: "Credits", symbol: "text.book.closed.fill", line: "Who made the maps, models, music and sounds.", run: () => go("credits") },
+    ]} />
+    <div className="max-w-2xl space-y-1 text-sm leading-5.5 text-muted-foreground"><p>{linked(intro.maker)}</p><p className="select-text">{`Version ${running()}`}</p></div>
+  </>;
+};
+const Privacy = () => <>
+  <Back says="Privacy" />
+  <div className="max-w-5xl columns-[24rem] gap-3">{intro.privacy.map(({ title, says }) => <section key={title} className="mb-3 break-inside-avoid rounded-2xl bg-muted px-5 py-4"><h3 className="mb-2 text-[.9375rem] leading-5 font-semibold">{title}</h3>{says.map((l) => <p key={l} className="mb-2 text-sm leading-5.5 text-pretty text-muted-foreground last:mb-0">{linked(l)}</p>)}</section>)}</div>
+</>;
+const Data = () => <>
+  <Back says="Your data" />
+  <Ways ways={[
+    { id: "export", says: "Export my game", symbol: "arrow.up.to.line", line: "Take your game to another browser or computer.", run: () => go("export") },
+    { id: "import", says: "Import a game", symbol: "arrow.down.to.line", line: "Go on with a game that you exported. Your saves here stay.", run: () => go("import") },
+  ]} />
+  <Stored />
 </>;
 interface Row { id: string; says: string; symbol: string; line: string; off?: boolean; run: () => void }
 /** What can be done with the game itself, in the city and on the first page. */
-export const useRows = (go: () => void, inside: boolean): Row[] => {
+export const useRows = (on: () => void, inside: boolean): Row[] => {
   const { waits, asked } = useSyncExternalStore(newer.on, newer.get), all = useSaves(), [saved, tell] = useState(false), timer = useRef(0), full = saves.full(), many = all.length;
   useEffect(() => () => clearTimeout(timer.current), []);
   const save = (): void => { if (!saves.save()) return; tell(true); clearTimeout(timer.current); timer.current = window.setTimeout(() => tell(false), SAID); };
   return [
-    { id: "on", says: "Continue", symbol: "play.fill", line: "", run: go },
+    { id: "on", says: "Continue", symbol: "play.fill", line: "", run: on },
     ...(inside && waits ? [{ id: "renew", says: asked ? "Loading" : "Update the game", symbol: "arrow.counterclockwise", line: "A new version is ready. Your game goes on where you are.", off: asked, run: newer.ask }] : []),
-    ...(inside ? [{ id: "save", says: saved ? "Saved" : "Save", symbol: saved ? "checkmark" : "square.and.arrow.down.fill", line: full ? `All ${MOST} places are taken. Delete one under Load.` : "Save your location, money, clothes and skills.", off: full, run: save }] : []),
-    { id: "load", says: "Load", symbol: "tray.full.fill", line: many ? `${many} saved` : "Nothing saved yet", off: !many, run: () => { from = "load"; show("page", "load"); } },
-    { id: "fresh", says: "New game", symbol: "arrow.counterclockwise", line: "Start at Parliament Hill with no skills. Your current game is saved.", run: saves.fresh },
-    { id: "export", says: "Export my game", symbol: "arrow.up.to.line", line: "Take your game to another browser or computer.", run: () => { from = "export"; show("page", "export"); } },
-    { id: "import", says: "Import a game", symbol: "arrow.down.to.line", line: "Go on with a game that you exported. Your saves here stay.", run: () => { from = "import"; show("page", "import"); } },
-    { id: "stored", says: "Saved in this browser", symbol: "shippingbox.fill", line: "See what is kept and how much room it takes. Delete what you no longer want.", run: () => { from = "stored"; show("page", "stored"); } },
-    { id: "about", says: "About", symbol: "questionmark", line: "", run: () => { from = "about"; show("page", "about"); } },
-    { id: "credits", says: "Credits", symbol: "text.book.closed.fill", line: "", run: () => { from = "credits"; left = ""; show("page", "credits"); } },
+    ...(inside ? [{ id: "save", says: saved ? "Saved" : "Save", symbol: saved ? "checkmark" : "square.and.arrow.down.fill", line: full ? `All ${MOST} places are taken. Delete one under Load.` : "", off: full, run: save }] : []),
+    { id: "load", says: "Load", symbol: "tray.full.fill", line: many ? `${many} saved` : "Nothing saved yet", off: !many, run: () => go("load") },
+    { id: "fresh", says: "New game", symbol: "arrow.counterclockwise", line: "Your current game is saved.", run: saves.fresh },
+    { id: "data", says: "Your data", symbol: "shippingbox.fill", line: "Export, import or delete", run: () => go("data") },
+    { id: "about", says: "About", symbol: "questionmark", line: "Feedback, privacy and credits", run: () => go("about") },
     ...(inside ? [{ id: "quit", says: "Quit", symbol: "power", line: "Your game is saved.", run: saves.quit }] : []),
   ];
 };
 export const Rows = ({ rows, className }: { rows: Row[]; className?: string }) => (
-  <ul className="grid gap-1.5">{rows.map((r) => (
-    <li key={r.id}><button type="button" aria-current={r.id === from || undefined} aria-disabled={r.off || undefined} onClick={() => { if (!r.off) r.run(); }} className={cn("flex min-h-15 w-full items-center gap-4 rounded-2xl px-4 py-2.5 text-left hover:bg-pressed in-data-[by=keys]:focus:bg-pressed", FOCUS, r.off && "opacity-45", className)}>
+  <ul className="grid gap-1">{rows.map((r) => (
+    <li key={r.id}><button type="button" aria-current={r.id === stood.get("") || undefined} aria-disabled={r.off || undefined} onClick={() => { if (!r.off) r.run(); }} className={cn("flex min-h-14 w-full items-center gap-4 rounded-2xl px-4 py-2.5 text-left hover:bg-pressed in-data-[by=keys]:focus:bg-pressed", FOCUS, r.off && "opacity-45", className)}>
       <Sf name={r.symbol} className="size-6 shrink-0" />
       <span className="min-w-0"><b className="block text-lg leading-6 font-semibold">{r.says}</b>{r.line && <span className="block text-sm leading-4.5 text-pretty opacity-65">{r.line}</span>}</span>
     </button></li>))}</ul>
 );
-export const Behind = () => { const page = useView("page"); return page === "export" ? <><Back says="Export my game" /><Export /></> : page === "import" ? <><Back says="Import a game" /><Import /></> : page === "stored" ? <><Back says="Saved in this browser" /><Stored /></> : page === "load" ? <Loads /> : page.startsWith("credits") ? <Credits key={page} at={page.slice(8)} /> : page === "about" ? <About /> : null; };
+export const Behind = () => { const page = useView("page"); return page === "export" ? <><Back says="Export my game" /><Export /></> : page === "import" ? <><Back says="Import a game" /><Import /></> : page === "data" ? <Data /> : page === "privacy" ? <Privacy /> : page === "load" ? <Loads /> : page.startsWith("credits") ? <Credits key={page} at={page.slice(8)} /> : page === "about" ? <About /> : null; };
 const Pill = ({ says, run, className }: { says: string; run: () => void; className?: string }) => <Button variant="ghost" onClick={run} className={cn("h-10 rounded-full bg-muted px-5 text-[.9375rem] font-semibold", FOCUS, className)}>{says}</Button>;
 /** How many have the game open now. Nothing while nobody knows. */
 export const Here = ({ className }: { className?: string }) => { const n = useSyncExternalStore(crowd.on, crowd.get); return n ? <p className={cn("flex items-center gap-2 px-4 text-sm", className)}><span className="size-2 rounded-full bg-[#30a852]" />{n > 1 ? `${n} people playing now` : "Only you right now"}</p> : null; };
@@ -126,7 +150,7 @@ export const You = ({ inside }: { inside: Inside }) => <Maker inside={inside} he
 /** The first page of the menu. */
 export const Game = ({ go }: { go: () => void }) => {
   const page = useView("page"), place = useView("place"), rows = useRows(go, true), [picture, look] = useState("");
-  useEffect(() => { look(saves.picture()); return () => { if (!see("page")) from = ""; }; }, []);
+  useEffect(() => { look(saves.picture()); return () => { if (!see("page")) stood.clear(); }; }, []);
   if (page) return <Behind />;
   return (
     <div className="grid gap-x-12 gap-y-6 lg:grid-cols-[21rem_minmax(0,1fr)]">

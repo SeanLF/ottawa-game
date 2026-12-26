@@ -16,7 +16,7 @@ function Command({ className, ...props }: React.ComponentProps<typeof CommandPri
 
 function CommandInput({ className, children, ...props }: React.ComponentProps<typeof CommandPrimitive.Input>) {
   return (
-    <label data-slot="command-input-wrapper" className="flex h-8 shrink-0 cursor-text items-center gap-1.5 pr-1.5 pl-2.25 touch:h-10">
+    <label data-slot="command-input-wrapper" className="flex h-9 shrink-0 cursor-text items-center gap-1.5 pr-1.5 pl-2.25 touch:h-10">
       <Sf name="magnifyingglass" className="size-4.5 text-muted-foreground" />
       <CommandPrimitive.Input
         data-slot="command-input"
