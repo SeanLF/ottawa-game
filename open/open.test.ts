@@ -9,6 +9,7 @@ import { OWN, PICTURES } from "./own.ts";
 import { leaks } from "./private.ts";
 import { placeOf } from "./repo/tools/assets.ts";
 import { callsOf, namesIn, piecesOf, shapesIn } from "./wanted.ts";
+import icons from "../src/chrome/icons.json" with { type: "json" };
 
 const asks = (code: string, file: string): boolean => { const known = new Set(namesIn(code)); return callsOf(file).some((n) => known.has(n)) || shapesIn(code).some((s) => s.test(`/${file}`)); };
 test("a file is wanted when the page speaks its name, whole or without its level and its body", () => {
@@ -35,6 +36,18 @@ test("the public credits drop what the page drops and name every photo", () => {
   const text = creditsOf("The city\nMap: OpenStreetMap\nStreet photos: Mapillary contributors\nPlanes: adsb.lol (ODbL)\n", [commons], [commons]);
   assert.ok(text.includes("Map: OpenStreetMap") && text.includes(commons.credit) && text.includes("Tabler Icons"));
   assert.ok(!text.includes("Mapillary") && text.includes("adsb"));
+  const used = new Set(Object.values(icons).map((icon) => icon.set));
+  const repo = readFileSync(new URL("repo/CREDITS.md", import.meta.url), "utf8");
+  for (const [set, title, copyright] of [
+    ["framework7", "Framework7 Icons 5.0.5", "Copyright (c) 2016 Vladimir Kharlampidi"],
+    ["fluent", "Fluent System Icons", "Copyright (c) 2020 Microsoft Corporation"],
+    ["tabler", "Tabler Icons", "Copyright (c) 2020-2026 Paweł Kuna"],
+  ]) {
+    assert.ok(used.has(set), set);
+    assert.ok(text.includes(`${title}, ${copyright} (MIT)`), set);
+    assert.ok(repo.includes(`${title} (MIT)`) && repo.includes(copyright), set);
+  }
+  assert.ok(text.includes("copies or substantial portions of the Software"));
 });
 test("a file that the page gets from the site has a place in the copy, and what the copy makes itself is not asked for", () => {
   for (const dir of PICTURES) assert.equal(placeOf(`source/${dir}/a.webp`), `${dir}/a.webp`);
