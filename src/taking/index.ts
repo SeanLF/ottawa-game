@@ -52,6 +52,7 @@ import { offered } from "../seats/places.ts";
 import { fare } from "../old/fare.ts";
 import { world } from "../world";
 import { armed } from "./armed.ts";
+import { kit } from "../shops/kit.ts";
 import { keeps } from "./custody.ts";
 import { GRAVE, byGrave } from "./grave.ts";
 import { guards } from "./guards.ts";
@@ -583,11 +584,12 @@ export const taking = (site: Site) => {
       if (pose.ride === "carriage" && !past()) { wagon = null; taken.now = null; worn.now = 0; world.set({ ride: "walk" }); }
       if (wagon) { wagon.v = Math.abs(pose.ahead); hoofs[0] = wagon; clops(hoofs, beat); }
       /** Up there no officer sees him, so they send what flies. Never in the 1890s, and never near the War Memorial. */
-      const over = air.step(dt, { z: pose.z, leaves: minded() && !past() && !law.held() && !byGrave(me, GRAVE.far + fleet.shy) ? law.leaves() : 0, covered: !out || (site.above?.covered() ?? false) });
-      const motor = pose.ride !== null && rows[pose.ride as Vehicle].engine !== undefined, hides = !out || me.lift > 6 || offered.carried || jet.now !== null;
+      const steel = pose.ride !== null && rows[pose.ride as Vehicle].engine !== undefined, looks = { ride: own ? `${own.model} ${own.paint}` : pose.ride ?? "", suit: steel || jet.now ? null : kit.lent() ? "lent" : kit.worn() ?? "own" }, noticed = crouched().seen * law.known(looks);
+      const over = air.step(dt, { seen: noticed, z: pose.z, leaves: minded() && !past() && !law.held() && !byGrave(me, GRAVE.far + fleet.shy) ? law.leaves() : 0, covered: !out || (site.above?.covered() ?? false) });
+      const motor = steel, hides = !out || me.lift > 6 || offered.carried || jet.now !== null;
       /** By car they come where there are cars, for whoever is on the street. */
-      const road = cops.step(dt, { leaves: minded() && !past() && world.get().style !== "solarpunk" && !law.held() ? law.leaves() : 0, also: over.seen || law.sees(), z: pose.z, sits: motor ? "car" : pose.ride ? "light" : "foot", heavy: weightOf(pose.ride), body: bodyOf((pose.ride ?? "walk") as Vehicle), face: pose.face, vx: pose.goes?.x ?? 0, vy: pose.goes?.y ?? 0, gone: hides, seen: crouched().seen }), all = { seen: over.seen || road.seen || road.told, hits: over.hits, arrows: [...over.arrows, ...road.arrows], held: road.held };
-      if (minded()) law.step(dt, { above: all, here: here !== null, speed: pose.speed, riding: pose.ride !== null, carried: offered.carried || !!pose.sits, inside: jet.now !== null || (own !== null && rows[own.ride].engine !== undefined), robbed: robbed.angry() }); else law.drop(dt);
+      const road = cops.step(dt, { leaves: minded() && !past() && world.get().style !== "solarpunk" && !law.held() ? law.leaves() : 0, also: over.seen || law.sees(), z: pose.z, sits: motor ? "car" : pose.ride ? "light" : "foot", heavy: weightOf(pose.ride), body: bodyOf((pose.ride ?? "walk") as Vehicle), face: pose.face, vx: pose.goes?.x ?? 0, vy: pose.goes?.y ?? 0, gone: hides, seen: noticed }), all = { seen: over.seen || road.seen || road.told, knows: road.knows, hits: over.hits, arrows: [...over.arrows, ...road.arrows], held: road.held };
+      if (minded()) law.step(dt, { looks, above: all, here: here !== null, speed: pose.speed, riding: pose.ride !== null, carried: offered.carried || !!pose.sits, inside: jet.now !== null || (own !== null && rows[own.ride].engine !== undefined), robbed: robbed.angry() }); else law.drop(dt);
       const spots = [...over.spots, ...road.spots];
       if (spots.length || flown.length) { lights.now = [...lights.now.filter((l) => !flown.includes(l)), ...spots]; flown = spots; }
       /** On a roof he can defend himself against what flies. */

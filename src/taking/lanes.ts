@@ -28,6 +28,14 @@ export const wayTo = (lanes: Net, from: Spot & { face: number }, to: Spot, open?
   while (k < way.length - 2 && Math.hypot(way[k] - from.x, way[k + 1] - from.y) < joins) k += 2;
   return smoothed([from.x, from.y, ...way.slice(k)], ROUND, EVERY);
 };
+/** Whether a lane runs so near to a place. */
+export const byLane = ({ edges, near }: Net, { x, y }: Spot, within: number): boolean => {
+  for (const id of new Set([-1, 1].flatMap((i) => [-1, 1].flatMap((j) => near.get(`${Math.floor((x + i * within) / 64)},${Math.floor((y + j * within) / 64)}`) ?? [])))) {
+    const { at } = edges[id];
+    for (let k = 2; k < at.length; k += 2) { const dx = at[k] - at[k - 2], dy = at[k + 1] - at[k - 1], t = Math.max(0, Math.min(1, ((x - at[k - 2]) * dx + (y - at[k - 1]) * dy) / (dx * dx + dy * dy || 1e-9))); if (Math.hypot(x - at[k - 2] - dx * t, y - at[k - 1] - dy * t) < within) return true; }
+  }
+  return false;
+};
 /** Where the lane that he is in leads, if he goes straight on: a place this many metres ahead of him, and the direction of the lane there. Null where he is in no lane. */
 export const onward = ({ edges, meets, near }: Net, from: Spot & { face: number }, far: number, within = 12): (Spot & { face: number }) | null => {
   const c = Math.cos(from.face), s = Math.sin(from.face);
