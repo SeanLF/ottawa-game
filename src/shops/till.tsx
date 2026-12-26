@@ -43,7 +43,7 @@ const Counter = ({ name, trade, inside }: { name: string; trade: Trade; inside: 
       <TabsContent value={side} className="flex min-h-0 min-w-0 flex-1 flex-col">
         <Page inside={inside} aside={at && (side === "buy" ? <About w={at} says={trade.verbs ? `${verbs.buy} ${price(at)}` : `Buy for ${price(at)}`} act={() => counter.buy(at)} why={why(at)} /> : <About w={at} says={trade.verbs ? `${verbs.sell} ${price(at)}` : `Sell for ${price(at)}`} act={() => counter.sell(at)} />)}>
           {list.length ? <Tiles>{list.map((w) => <WareTile key={w.id} w={w} at={w === at} on={side === "buy" && lasts(w) && many(goods, w) > 0} muted={side === "buy" && cash < w.price && !(lasts(w) && many(goods, w))} count={lasts(w) || atOnce(w) ? 0 : many(goods, w)} tag={side === "buy" && lasts(w) && many(goods, w) ? "Yours" : price(w)} look={look} take={side === "buy" ? counter.buy : counter.sell} />)}</Tiles>
-            : <p className="grid min-h-[55dvh] place-content-center text-center text-lg font-semibold text-balance">You have nothing that this shop buys.</p>}
+            : <p className="grid min-h-[55dvh] place-content-center text-center text-lg font-semibold text-balance">Nothing to sell here.</p>}
         </Page>
       </TabsContent>
       <footer className={cn("flex h-16 shrink-0 items-center justify-end gap-5 border-t border-border text-sm text-muted-foreground thumbs:hidden")}>

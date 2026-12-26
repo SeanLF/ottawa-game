@@ -84,7 +84,7 @@ export const Wheel = () => {
       {!finger && <ul className="absolute bottom-[max(1rem,calc(50%-19rem))] flex gap-5 rounded-full bg-[#0c0f12]/60 px-4 py-2 text-sm text-muted-foreground *:flex *:items-center *:gap-2">
         {pad && <li><Keys action="point" />Choose</li>}
         <li className={cn(s && "text-foreground")}><Keys action={now.by} />{s ? "Let go to take it" : "Let go to close"}</li>
-        {!pad && s && <li><Kbd>1–8</Kbd>Give it a number</li>}
+        {!pad && s && <li><Kbd>1–8</Kbd>Assign shortcut</li>}
       </ul>}
     </div>
   );

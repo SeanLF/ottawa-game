@@ -1,6 +1,6 @@
-Thank you
-This game is built on maps, models, sounds, songs and code that people share for free. They are all listed here.
-The achievements owe their cheek to Dungeon Crawler Carl by Matt Dinniman. Go read it. He has nothing to do with this game.
+Acknowledgements
+This game uses freely shared maps, models, sounds, songs and code, credited below.
+The achievement humour is inspired by Dungeon Crawler Carl by Matt Dinniman, who is not involved with this game.
 
 The city
 Map: OpenStreetMap contributors (ODbL), https://www.openstreetmap.org/copyright, with OpenMapTiles, https://openmaptiles.org, OpenFreeMap, https://openfreemap.org, and Overture Maps, https://docs.overturemaps.org/attribution
@@ -18,7 +18,7 @@ Oak bark: Poly Haven, https://polyhaven.com/a/bark_brown_02 (CC0)
 Willow bark: Poly Haven, https://polyhaven.com/a/bark_willow_02 (CC0)
 Leaves of maple, linden, elm, birch and willow: ambientCG LeafSet010, LeafSet004, LeafSet005, LeafSet014, LeafSet013, https://ambientcg.com (CC0)
 
-Low plants
+Ground plants
 Fern, grasses, gazania and periwinkle: Poly Haven models fern_02, grass_medium_01, grass_medium_02, flower_gazania, periwinkle_plant, https://polyhaven.com (CC0)
 Tulips: made for this map with three.js
 Lawn and clover grain: ambientCG, Grass005 and Grass006, https://ambientcg.com (CC0)
@@ -26,7 +26,7 @@ Lawn and clover grain: ambientCG, Grass005 and Grass006, https://ambientcg.com (
 Paving
 Setts, cobbles, fans, herringbone, basket weave, flagstones and planks: Poly Haven materials cobblestone_color, cobblestone_floor_08, floor_pattern_02, herringbone_brick_03, double_brick_floor, rock_tile_floor, brown_planks_09, https://polyhaven.com (CC0). Changed: colours evened out, tops rounded
 
-Words on the keyboard
+Keyboard suggestions
 What it suggests: SUBTLEXus word counts, Brysbaert and New, Ghent University, through subtlex-word-frequencies (ISC), https://github.com/words/subtlex-word-frequencies, without the words cuss (MIT) lists, in Canadian spelling
 
 Planes
