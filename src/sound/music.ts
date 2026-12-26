@@ -47,7 +47,7 @@ export const music = () => {
     const { id, name, says, loud: much } = AIR[air];
     let one: Playing | null = null;
     try {
-      const end = await aired(own, `/radio/${id}`, () => loud() * much, () => { if (one && now === one) { stop(one); now = null; rests = LOST; } });
+      const end = await aired(own, `/live/${id}`, () => loud() * much, () => { if (one && now === one) { stop(one); now = null; rests = LOST; } });
       one = { list: "live", id, by: null, url: "", ends: false, end };
     } catch (e) {
       silentOnes += 1;

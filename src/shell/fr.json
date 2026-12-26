@@ -1919,5 +1919,9 @@
  "The seventies to the nineties": "Des années 70 aux années 90",
  "Algonquin College radio": "La radio du collège Algonquin",
  "Grandpa's Sunday Car": "Le char du dimanche de grand-papa",
- "Patrol car": "Voiture de patrouille"
+ "Patrol car": "Voiture de patrouille",
+ "It's {0}. Wait until it opens at {1}": "Il est {0}. Attends que ça ouvre, à {1}",
+ "It's {0}. Wait until it opens tomorrow at {1}": "Il est {0}. Attends que ça ouvre, demain à {1}",
+ "It's {0}. Wait {1} days until it opens at {2}": "Il est {0}. Attends {1} jours que ça ouvre, à {2}",
+ "Wait until it opens": "Attendre que ça ouvre"
 }

@@ -60,7 +60,7 @@ const server = createServer(async (from, to) => {
       return;
     }
     if (method !== "GET") { lost(); return; }
-    if (path.startsWith("/radio/")) { await air(path.slice(7), to); return; }
+    if (path.startsWith("/live/")) { await air(path.slice(6), to); return; }
     if (path === "/news") { to.writeHead(200, { "content-type": "text/event-stream", "cache-control": "no-store" }).write(`retry: 700\n${told()}`); ears.add(to); from.on("close", () => ears.delete(to)); return; }
     if (path === "/rides") { say(to, readdirSync(join(grow, "rides")).filter((f) => f.endsWith(".json")).map((f) => f.slice(0, -5))); return; }
     if (feeds[path]) { say(to, await feeds[path]()); return; }
