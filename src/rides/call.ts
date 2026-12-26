@@ -20,8 +20,8 @@ interface Site { scene: THREE.Scene; pose: () => { x: number; y: number; z: numb
 export const signal = { says: "", siren: false, since: 0 };
 /** The signal of whatever he rides: people on the way step aside, a driver ahead goes on, horses shy, and too much of it is a noise complaint. */
 export const calling = (site: Site) => {
-  const { say, wants } = recorded(sounds()), place = new THREE.Matrix4(), turn = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), whole = new THREE.Vector3(1, 1, 1), spot = new THREE.Vector3();
-  let press: Press = null, had: number[] = [], wails = false, wailed = -99, yielded = -99, lights: Signals | null = null, said = 0, lit = false;
+  const { say, wants, runs } = recorded(sounds()), sings = { "siren wail": runs("siren wail"), "siren yelp": runs("siren yelp") }, place = new THREE.Matrix4(), turn = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), whole = new THREE.Vector3(1, 1, 1), spot = new THREE.Vector3();
+  let press: Press = null, had: number[] = [], wails = false, wailed = -99, yielded = -99, lights: Signals | null = null, said = 0, lit = false, stood = 0, before = 0;
   const model = (): string | null => taken.now?.model ?? null;
   const reaches = (carries: number, urges = true): void => {
     const from = site.pose(), t = uni.uT.value, far = carries + from.speed * numbers.steps, street = site.street(), dx = Math.cos(from.face), dy = Math.sin(from.face);
@@ -69,8 +69,13 @@ export const calling = (site: Site) => {
       else if (does === "long" && police) wails = !wails;
       else if (does && on) calls2(ride, does === "long");
       if (!police) wails = false;
-      if (wails && t - wailed > own.each) { wailed = t; say(own.sound); reaches(calls.car.carries, false); }
-      if (wails && t - yielded > YIELDS) { yielded = t; const { x, y, face } = site.pose(); site.street()?.yields({ x, y, dx: Math.cos(face), dy: Math.sin(face) }); }
+      /** The siren goes round for as long as it is on, and ends with it. */
+      for (const [name, sing] of Object.entries(sings)) sing(wails && own?.sound === name ? 1 : 0);
+      if (wails && t - wailed > own.each) { wailed = t; reaches(calls.car.carries, false); }
+      const { x, y, face, speed } = site.pose();
+      stood = wails && Math.abs(speed) < 1 ? stood + Math.max(0, t - before) : 0;
+      before = t;
+      if (wails && t - yielded > YIELDS) { yielded = t; site.street()?.yields({ x, y, dx: Math.cos(face), dy: Math.sin(face), all: true }, stood); }
       if (!wails) wailed = -99;
       flashes(wails);
     },

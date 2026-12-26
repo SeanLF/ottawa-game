@@ -377,6 +377,14 @@
     {"level":1,"piece":"fern","at":[-8.68,85.8],"r":0.45},
     {"level":1,"piece":"fern","at":[-3.6,80.72],"r":0.45}
   ],
+  "boards": [
+    {"level":1,"at":[0,29.7],"turn":-90,"up":3.15,"wide":2.8,"en":"Library of Parliament","fr":"Bibliothèque du Parlement","back":{"en":"Confederation Hall","fr":"Salle de la Confédération"}},
+    {"level":1,"at":[-10.45,19.3],"turn":0,"up":2.7,"wide":2.2,"en":"House of Commons","fr":"Chambre des communes","back":{"en":"Confederation Hall","fr":"Salle de la Confédération"}},
+    {"level":1,"at":[10.45,19.3],"turn":180,"up":2.7,"wide":2.2,"en":"Senate","fr":"Sénat","back":{"en":"Confederation Hall","fr":"Salle de la Confédération"}},
+    {"level":1,"at":[-41,26.05],"turn":-90,"up":3,"wide":2.8,"en":"House of Commons","fr":"Chambre des communes","back":{"en":"Commons Foyer","fr":"Foyer de la Chambre des communes"}},
+    {"level":1,"at":[41,26.05],"turn":-90,"up":3,"wide":2.8,"en":"Senate","fr":"Sénat","back":{"en":"Senate Foyer","fr":"Foyer du Sénat"}},
+    {"level":1,"at":[0,67.9],"turn":-90,"up":3.1,"wide":2.6,"en":"Library of Parliament","fr":"Bibliothèque du Parlement","back":{"en":"Hall of Honour","fr":"Salle d'honneur"}}
+  ],
   "facts": [
     {"says":"The observation deck of the Peace Tower is 60 m up, one floor under the clock, closed and with windows. It runs round the shaft of the tower, which is 92.2 m high.","from":"https://en.wikipedia.org/wiki/Peace_Tower"},
     {"says":"A plan of the main floor: the foyers stand south of the two chambers, a corridor leads from Confederation Hall to each of them, and another one crosses the Hall of Honour halfway. Looked at for where the rooms are.","from":"https://www.ourcommons.ca/procedure/procedure-and-practice-3/ch_06_2-e.html"},

@@ -1,4 +1,4 @@
-import { out } from "./out.ts";
+import { tunes } from "./out.ts";
 
 /** What plays the songs: made once, because Safari lets only those play later that began inside a key press. */
 export interface Player { own: HTMLAudioElement; gain: GainNode; free: boolean }
@@ -24,7 +24,7 @@ const make = (into: AudioContext): void => {
   players = Array.from({ length: BOTH }, () => {
     const own = new Audio(silence), gain = into.createGain();
     gain.gain.value = 0;
-    into.createMediaElementSource(own).connect(gain).connect(out(into));
+    into.createMediaElementSource(own).connect(gain).connect(tunes(into));
     own.play().catch(() => {});
     return { own, gain, free: true };
   });

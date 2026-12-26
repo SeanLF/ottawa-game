@@ -27,7 +27,7 @@ export const trod = (act: string, was: number, now: number): number | null => {
   return at < 0 ? null : at;
 };
 /** The ear gets used to an even walk: after so many steps they are only this loud. A stand, a jump or another ground wakes it again. */
-const USED = { after: 12, to: 0.55, rests: 1.5 } as const;
+const USED = { after: 6, to: 0.4, rests: 5 } as const;
 const SOON = 0.17, SIDE = 0.14, SLOW = 0.45, RUNS = 5, HARD = 9, SOFT = 1.6, BOTH = 0.035;
 /** How loud a step is at that speed in m/s, 1 at a run. */
 export const weight = (speed: number): number => SLOW + (1 - SLOW) * Math.min(1, speed / RUNS) ** 1.5;

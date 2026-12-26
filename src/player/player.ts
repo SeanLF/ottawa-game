@@ -62,6 +62,8 @@ import { idle, whipped } from "../rides/whip.ts";
 import { landing as landingBy, alights, leaves, onWay, WALKS, type Way } from "../seats/rest.ts";
 import type { Fade } from "./fade";
 import { flanks } from "./reach";
+import { hullOf, ON_FOOT } from "./hull";
+import { made } from "../taking/makes";
 import { health } from "../taking/health.ts";
 import { lens, rig, type Shot } from "./rig";
 import shots from "./shots.json" with { type: "json" };
@@ -106,7 +108,7 @@ export const player = ({ blocks, land, camera, mall, rides, named, yields, decks
   const seat = { back: 4.8, up: 0.5, wide: shots.fly.wide };
   let narrow = false, footing: Footing | null = null, turned = 0, line = 1;
   const indoors = () => (me.indoors === null || me.indoors === undefined ? null : mall());
-  const own = (ride: Vehicle): Wheels => ridden(ride, rowOn(ride, footing, taken.now?.ride === ride ? taken.now.model : undefined));
+  const own = (ride: Vehicle): Wheels => { const on = taken.now?.ride === ride ? taken.now : null, row = rowOn(ride, footing, on?.model); return ridden(ride, on ? made(row, on.model, on.paint) : row); };
   /** The ride he is on now: none indoors, and none where the ground, the season or the time does not have it. Then he goes on foot until it does. */
   const riding = (): Vehicle | null => { const { ride } = world.get(); return ride === "walk" || left || narrow || indoors() || (rows[ride].later && past() && !cheat.on) || (rows[ride].needs && (waits(rows[ride].needs, uni.uSeason.value.x) !== null || (rows[ride].ground && footing === null))) ? null : ride; };
   const run = dash(walks, { height, far, deck: deckAt, solid, known: (x, y) => at(x, y) !== undefined, above, ready, clearSpot }), touched = wake();
@@ -407,8 +409,8 @@ export const player = ({ blocks, land, camera, mall, rides, named, yields, decks
     let met: Box | null = null;
     if (room) [me.x, me.y] = offPosts(room.posts(me.x, me.y, eye), me.x, me.y, 0.25);
     else if (me.lift < 1.6) {
-      for (const box of boxes) for (const nose of ride ? [0, Math.max(0, own(ride).long - NOSE)] : [0]) {
-        const nx = me.x + Math.cos(m.face) * nose, ny = me.y + Math.sin(m.face) * nose, [cx, cy] = offBoxes([box], nx, ny);
+      for (const box of boxes) for (const [nose, wide] of ride ? hullOf(own(ride)) : ON_FOOT) {
+        const nx = me.x + Math.cos(m.face) * nose, ny = me.y + Math.sin(m.face) * nose, [cx, cy] = offBoxes([box], nx, ny, wide);
         if (cx === nx && cy === ny) continue;
         const mine = yields(box, nx - cx, ny - cy);
         met = box;

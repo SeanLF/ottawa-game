@@ -3,7 +3,7 @@ import told from "./rooms.json" with { type: "json" };
 type Shop = readonly [ax: number, ay: number, bx: number, by: number, base: number, top: number, name: string, kind: string];
 export interface Stretch { from: number; to: number; room: number }
 export interface Wall { line: readonly number[] | Float32Array; seed: number }
-export interface Fitted extends Stretch { plan: number }
+export interface Fitted extends Stretch { plan: number; /** Does the city data have a shop here? */ signed: boolean }
 export const PLANS = 4;
 const OFF = 0.7, LEAST = 0.6, ROOMS = 16, MOST = 3, APART = 30, OFFICE = 1;
 export const roomOf = (kind: string, name = ""): number => { const last = kind.split("/").pop() ?? "", called = name.toLowerCase(); return (told.rooms.find((r) => r.called?.some((w) => called.includes(w))) ?? told.rooms.find((r) => r.for.some((w) => w && last.includes(w))))?.room ?? OFFICE; };
@@ -40,7 +40,7 @@ export const fitted = (walls: readonly Wall[], shops: readonly Shop[]): Fitted[]
       if (gap > far) { far = gap; best = { room, plan }; }
     }
     for (const key of keys(best.room, best.plan)) seen.set(key, [...(seen.get(key) ?? []), [x, y]]);
-    return { ...s, ...best };
+    return { ...s, ...best, signed: s.room > 0 };
   }));
 };
 /** The number of the wall part, the room behind its shop window and the arrangement in one number, as rooms.glsl.js reads it. */

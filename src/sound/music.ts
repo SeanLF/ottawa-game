@@ -4,6 +4,7 @@ import { note, type Radio, see, show } from "../chrome/view.ts";
 import { input } from "../controls.ts";
 import type { State } from "../world.ts";
 import { ear, type Player, player, silent } from "./ear.ts";
+import onair from "./live.json" with { type: "json" };
 import raw from "./music.json" with { type: "json" };
 import { first, rest, under } from "./mix.ts";
 import { strength } from "./out.ts";
@@ -11,10 +12,11 @@ import { pressed } from "../wheel/slots.ts";
 import { after, away, type List, liked, next, type Skips, skipped, type Station, STATIONS, wanted } from "./songs.ts";
 
 const song = z.strictObject({ id: z.string().regex(/^[a-z0-9-]+$/), title: z.string().min(1), author: z.string().min(1) }), songs = z.array(song).min(1);
-const lists: Record<List, z.infer<typeof songs>> = z.strictObject({ today: songs, solarpunk: songs, cyberpunk: songs, old: songs, chase: songs, oldchase: songs }).parse(raw);
+const { stations: AIR } = z.object({ stations: z.array(z.object({ id: z.string().regex(/^[a-z0-9]+$/), name: z.string(), says: z.string(), from: z.url(), loud: z.number().positive() })).min(1) }).parse(onair);
+const lists: Record<Exclude<List, "live">, z.infer<typeof songs>> = z.strictObject({ today: songs, solarpunk: songs, cyberpunk: songs, old: songs, chase: songs, oldchase: songs }).parse(raw);
 /** Seconds: how long a song takes to come and to go, how long the street is alone between two, and how long a chase is remembered after it. */
-const KEY = "skipped", DIAL = "station", COMES = 1.5, GOES = 1.2, CALMS = 5;
-interface Playing { list: List; id: string; by: Player; url: string; ends: boolean }
+const KEY = "skipped", DIAL = "station", AT = "on air", LOST = 3, WAITS = 20, COMES = 1.5, GOES = 1.2, CALMS = 5;
+interface Playing { list: List; id: string; by: Player; url: string; ends: boolean; /** A station that sends louder than the others is turned down. */ loud: number }
 const kept = (): Skips => z.record(z.string(), z.number()).catch({}).parse(((): unknown => { try { return JSON.parse(localStorage.getItem(KEY) ?? "{}"); } catch { return {}; } })());
 const dialled = (): Station => z.enum(STATIONS).catch("fits").parse(localStorage.getItem(DIAL));
 const tells = (more: Partial<Radio>): void => { const was = see("radio"); show("radio", { ...was, ...more, since: was.since + 1 }); };
@@ -28,14 +30,27 @@ const desk = (jobs: { next: () => void; quiet: () => void }): void => {
 export const radio = { next: (): void => undefined, quiet: (): void => undefined, dial: (): void => undefined };
 /** One song at a time, from the list that fits the city or the chase. The slider Music is its own, and Volume counts too. */
 export const music = () => {
-  let now: Playing | null = null, rests = first, chased = -Infinity, clock = 0, busy = false, skips = false, press: ReturnType<typeof pressed>[0] = { since: null, open: false }, station = dialled(), sent = kept(), full = ease.get().music || 0.5;
+  let now: Playing | null = null, rests = first, chased = -Infinity, clock = 0, busy = false, skips = false, press: ReturnType<typeof pressed>[0] = { since: null, open: false }, station = dialled(), sent = kept(), air = Math.max(0, AIR.findIndex(({ id }) => id === localStorage.getItem(AT))), silentOnes = 0, full = ease.get().music || 0.5;
   const last = new Map<List, string>(), loud = (): number => strength(ease.get().music) * under;
   const stop = (one: Playing): void => {
     one.ends = true;
     one.by.gain.gain.setTargetAtTime(0, one.by.gain.context.currentTime, GOES / 3);
-    window.setTimeout(() => { one.by.own.pause(); URL.revokeObjectURL(one.url); one.by.free = true; }, GOES * 1500);
+    window.setTimeout(() => { one.by.own.pause(); if (one.url) URL.revokeObjectURL(one.url); else { one.by.own.removeAttribute("src"); one.by.own.load(); } one.by.free = true; }, GOES * 1500);
   };
-  const begin = async (list: List, by: Player): Promise<void> => {
+  /** The next one that answers. When none does, the net is gone, and he hears the city for a while. */
+  const other = (): void => { air = (air + 1) % AIR.length; localStorage.setItem(AT, AIR[air].id); };
+  const tunes = async (by: Player): Promise<void> => {
+    const { id, name, says, loud: much } = AIR[air], { own, gain } = by, lost = (): void => { if (now?.by === by && !now.ends) { stop(now); now = null; rests = LOST; } };
+    own.src = `/radio/${id}`;
+    try { await own.play(); } catch (e) { silentOnes += 1; own.removeAttribute("src"); other(); if (silentOnes % AIR.length === 0) { note({ symbol: "", says: "No radio right now" }); throw e; } by.free = true; rests = 0; return; }
+    silentOnes = 0;
+    gain.gain.setTargetAtTime(loud() * much, gain.context.currentTime, COMES / 3);
+    now = { list: "live", id, by, url: "", ends: false, loud: much };
+    own.onended = own.onerror = lost;
+    tells({ song: { title: name, author: says, list: "live" }, on: true });
+    if ("mediaSession" in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: name, artist: says });
+  };
+  const begin = async (list: Exclude<List, "live">, by: Player): Promise<void> => {
     const { id, title, author } = next(liked(lists[list], sent), last.get(list), Math.random()), r = await fetch(`/models/music/${id}.m4a`);
     if (!r.ok) throw new Error(`${id} ${r.status}`);
     const url = URL.createObjectURL(await r.blob()), { own, gain } = by;
@@ -43,15 +58,17 @@ export const music = () => {
     own.src = url;
     await own.play();
     gain.gain.setTargetAtTime(loud(), gain.context.currentTime, COMES / 3);
-    now = { list, id, by, url, ends: false };
+    now = { list, id, by, url, ends: false, loud: 1 };
+    own.onerror = null;
     own.onended = () => { if (now?.by === by) { stop(now); now = null; rests = rest(Math.random()); } };
     tells({ song: { title, author, list }, on: true });
     if ("mediaSession" in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title, artist: author });
   };
-  ease.on(() => { if (now && !now.ends) now.by.gain.gain.setTargetAtTime(loud(), now.by.gain.context.currentTime, 0.1); });
+  ease.on(() => { if (now && !now.ends) now.by.gain.gain.setTargetAtTime(loud() * now.loud, now.by.gain.context.currentTime, 0.1); });
   const onward = (): void => {
     if (!ease.get().music) { quiet(); return; }
     skips = true;
+    if (station === "live") { other(); return; }
     if (!now) return;
     sent = skipped(sent, now.id);
     localStorage.setItem(KEY, JSON.stringify(sent));
@@ -65,7 +82,7 @@ export const music = () => {
   radio.dial = dial;
   show("radio", { ...see("radio"), station, on: ease.get().music > 0 });
   desk(radio);
-  document.addEventListener("visibilitychange", () => { if (!now) return; if (document.hidden) now.by.own.pause(); else now.by.own.play().catch(() => {}); });
+  document.addEventListener("visibilitychange", () => { if (!now) return; /** What was on the air meanwhile is over. */ if (now.list === "live") { stop(now); now = null; rests = 0; } else if (document.hidden) now.by.own.pause(); else now.by.own.play().catch(() => {}); });
   return (dt: number, { style, leaves }: { style: State["style"]; leaves: number }): void => {
     const [held, did] = pressed(press, input.hold("song") > 0.3, performance.now() / 1000);
     press = held;
@@ -85,6 +102,6 @@ export const music = () => {
     if (!by) return;
     busy = true;
     by.free = false;
-    begin(list, by).catch((e: unknown) => { by.free = true; rests = rest(0); console.warn("no song", String(e)); }).finally(() => { busy = false; });
+    (list === "live" ? tunes(by) : begin(list, by)).catch((e: unknown) => { by.free = true; rests = list === "live" ? WAITS : rest(0); console.warn("no song", String(e)); }).finally(() => { busy = false; });
   };
 };
