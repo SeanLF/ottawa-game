@@ -12,15 +12,17 @@ import { buttonPicture, pictureOf } from "./open.ts";
 
 /** Apple's symbols may not be passed on, so the public page draws free ones. */
 const symbols: Record<string, string> = PUBLIC ? {} : import.meta.glob<string>("./symbols/*.png", { query: "?inline", import: "default", eager: true });
+const buttons: Record<string, string> = PUBLIC ? {} : import.meta.glob<string>("./symbols/pad/*.png", { query: "?inline", import: "default", eager: true });
+const buttonOn = (name: string): string => (PUBLIC ? buttonPicture(name) : buttons[`./symbols/pad/${name}.png`] ?? symbolOf(name));
 const symbolOf = (name: string): string => (PUBLIC ? pictureOf(name) : symbols[`./symbols/${name}.png`]);
 interface Picture { label?: string; className?: string; ref?: (e: SVGSVGElement | null) => void }
 const Shape = ({ url, label, className, ref }: Picture & { url: string }) => (
   <svg viewBox="0 0 1 1" ref={ref} className={cn("sf size-5", className)} style={{ "--symbol": `url("${url}")` } as CSSProperties} {...(label ? { role: "img", "aria-label": label } : { "aria-hidden": true })}><rect width="1" height="1" /></svg>
 );
 export const Sf = ({ name, ...more }: Picture & { name: string }) => <Shape url={symbolOf(name)} {...more} />;
-export const PadGlyph = ({ k, className }: { k: PadKey; className?: string }) => { const glyph = glyphs[useView("family")][k]; return glyph ? <Shape url={buttonPicture(glyph[0])} label={glyph[1]} className={className} /> : null; };
+export const PadGlyph = ({ k, className }: { k: PadKey; className?: string }) => { const glyph = glyphs[useView("family")][k]; return glyph ? <Shape url={buttonOn(glyph[0])} label={glyph[1]} className={className} /> : null; };
 /** The whole cross, for what works in every direction. */
-const Cross = ({ label, className }: Picture) => <Shape url={buttonPicture("dpad")} label={label} className={className} />;
+const Cross = ({ label, className }: Picture) => <Shape url={buttonOn("dpad")} label={label} className={className} />;
 const caps: Record<string, string> = { ArrowLeft: "←", ArrowUp: "↑", ArrowDown: "↓", ArrowRight: "→", ShiftLeft: "Shift", ShiftRight: "Shift", Escape: "Esc" };
 export const cap = (k: string) => caps[keyName(k)] ?? keyName(k).replace(/^(Key|Digit)/, "");
 export const Cue = ({ action, className }: { action: string; className?: string }) => {
