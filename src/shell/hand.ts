@@ -3,7 +3,7 @@ import { closed, joined, opened } from "../purse/rules.ts";
 
 export const MOST = 4e6, HERE = "last here";
 const LIFE = 60000, HELD = 8, NOTES = "unsent notes", DRAFT = "note for later", PURSE = "purse", WORN = "worn", number = z.number(), words = z.string().optional();
-const kept = z.strictObject({ world: words, controls: words, guide: words, stats: words, veil: words, [NOTES]: words, [DRAFT]: words, [PURSE]: words, [WORN]: words });
+const kept = z.strictObject({ world: words, controls: words, guide: words, stats: words, veil: words, [NOTES]: words, [DRAFT]: words, [PURSE]: words, [WORN]: words, "under him": words });
 export const spot = z.strictObject({ x: number, y: number, look: number, tilt: number, lift: number, dream: number, indoors: number.nullable() });
 const bundle = z.strictObject({ v: z.literal(1), here: number, me: spot, kept });
 const notes = z.array(z.looseObject({ id: z.string() }));

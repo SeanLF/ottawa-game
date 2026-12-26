@@ -17,6 +17,7 @@ import { past } from "../past";
 import { rowOf } from "../people/clothes";
 import { rows, type Vehicle } from "../player/move.ts";
 import { type Mount, taken, worn } from "../player/taken.ts";
+import { keeps as notes, kept, read as readUnder, write as writeUnder } from "./under.ts";
 import { plume } from "../plume";
 import { filled, table } from "../drink/rules.ts";
 import { engined, glass } from "../drink/state.ts";
@@ -103,7 +104,8 @@ export const taking = (site: Site) => {
     return [...(street ? [...street.rides.filter((r) => open(r.model) && (r.rider ? !r.rider.child && !rowOf(street.who(r)).spared : r.yard !== null && !r.team?.gone)).map((ride) => ({ ...side(ride, ride.dx, ride.dy, ride.rider ? null : ride), ride, ...(ride.team && { reach: rides.kerb }) })), ...street.parked.filter((s) => open(s.model) && !wrecks.has(s)).map((stands) => ({ ...side(stands, Math.cos(stands.face), Math.sin(stands.face), motorOf(stands.model)), stands }))] : []), ...site.machines().filter((m) => typeof m.his !== "function" && open(m.fleet)).map((small) => ({ ...side(small, small.dx, small.dy, small), small })), ...(site.crowd()?.herd ?? []).map((loose) => ({ x: loose.x, y: loose.y, loose }))];
   };
   const far = (p: Spot): boolean => Math.hypot(p.x - me.x, p.y - me.y) > GONE;
-  let era = past(), /** The horse he sits on, and of which sort the ride is that he took. */ steed: number | null = null, sort: Sort = "took";
+  let era = past(), /** The horse he sits on, and of which sort the ride is that he took. */ steed: number | null = null, sort: Sort = "took", /** What was written down last of what he drives; undefined until he has it back after a reload. */ noted: string | null | undefined;
+  const STILL = new URLSearchParams(location.search).has("still");
   const stay = (thing: Spot, says: string, there: () => boolean, clear: () => void, as: Sort): void => { left.push({ sort: as, since: uni.uT.value, thing, says, there, clear, held: 0, told: false }); };
   const parks = (at: Omit<Parked, "kind" | "draw" | "yard">, as: Sort): Parked | null => { const street = site.street(), one = street?.park(at, as !== "lies") ?? null; if (street && one) stay(one, as === "lies" ? "" : rides.takes[one.model]?.says ?? "car", () => street.parked.includes(one), () => { street.unpark(one); }, as); return one; };
   const clears = (s: Left): void => { left.splice(left.indexOf(s), 1); s.clear(); };
@@ -468,6 +470,11 @@ export const taking = (site: Site) => {
     /** Puts a car there that is his own; the one that he left somewhere comes along. */
     his: (w: Omit<Parked, "kind" | "draw" | "yard" | "z">): boolean => { const z = site.ground(w.x, w.y), was = parkedOwn(w); if (!site.street() || z === null) return false; if (was) clears(was); return parks({ ...w, z }, "own") !== null; },
     step: (dt: number, out: boolean): void => {
+      if (!STILL && site.street()) {
+        if (noted === undefined) { noted = kept(); const was = taken.now ? null : readUnder(noted, world.get().ride, (model) => rides.takes[model]?.ride); if (was) { taken.now = was.mount; sort = was.own ? "own" : "took"; } }
+        const text = writeUnder(taken.now, sort === "own");
+        if (text !== noted) { noted = text; notes(text); }
+      }
       const crowd = site.crowd(), pose = site.pose(), own = taken.now, here = site.player();
       if (crowd && ruled !== crowd) { ruled = crowd; crowd.minds({ least: 0, begin: () => {}, of, placed: () => law.placed() }); gun = armed(crowd, site.view, { ...law, flyers: air.bodies, grounds: (id, way, push) => { air.down(id, way, push); if (minded()) law.notes("drone"); }, drawn: pulled, frees, cyclists: () => (site.street()?.rides ?? []).filter((r) => r.fleet === "bikes" && mayFall(r, r.rider !== null && !!rowOf(site.street()?.who(r) ?? "").spared)), unseats: (r, way) => { const street = site.street(), off = street && unseat(street, crowd, r, way); if (street && off?.bike) { const one = off.bike; stay(one, "", () => street.parked.includes(one), () => { street.unpark(one); }, "lies"); } return off?.who ?? null; } }, (what) => {
         if (what === "bang" && law.leaves()) law.notes(what); else did(what, true);

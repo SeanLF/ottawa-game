@@ -13,6 +13,10 @@ export const frets = (wait: number, rang: number, own: number, behind: boolean):
 };
 /** When he has had enough and goes round him, if there is room. */
 export const tired = (wait: number, own: number): boolean => wait > TIRED * patience(own);
+/** With a free lane beside him nobody waits this long: a moment to see that he stands. */
+export const hurries = (own: number): number => 2.4 * patience(own);
+/** How far to the left the lanes beside this one lie, his own way only: the one at the kerb first, because he is passed there without going faster. Lane 0 is at the middle of the road. */
+export const besides = (lanes: number, n: number, wide: number): number[] => { const at = Math.min(n, lanes - 1); return [...(at < lanes - 1 ? [-wide] : []), ...(at > 0 ? [wide] : [])]; };
 interface Link { him?: boolean; /** Something stands there and nobody sits in it. */ stuck?: boolean; by: unknown }
 const LONGEST = 14;
 /** Whether the queue he stands in begins at him, or at what he left there: 0 when not, 1 for the first car, 2 for the one behind it. */

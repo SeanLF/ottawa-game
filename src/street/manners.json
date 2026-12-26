@@ -5,7 +5,7 @@
   "others": { "from": 0.94, "to": 1.07 },
   "late": 1.8,
   "patrol": { "model": "police-suv", "share": 0.08, "behind": 15, "sees": 130, "near": 32, "free": 42, "aside": 0.55, "lasts": [26, 44], "lamps": [[-0.4, 1.93, 0.1], [0.4, 1.93, 0.1]] },
-  "rescue": { "most": 2, "near": 40, "sees": 120, "from": 110, "to": 200, "home": 420, "yard": 45, "round": 14, "again": 25, "late": 80, "close": 60, "pace": 1.25, "red": 4, "gate": 14, "ahead": 48, "corridor": 2.4, "stands": 2.5, "stuck": 6,
+  "rescue": { "most": 2, "near": 40, "sees": 120, "from": 110, "to": 200, "home": 420, "yard": 45, "round": 14, "again": 25, "late": 80, "close": 60, "pace": 1.25, "red": 4, "gate": 14, "ahead": 48, "corridor": 2.4, "road": 11, "stands": 2.5, "stuck": 6,
     "kinds": {
       "ambulance": { "for": "hurt", "after": 7, "waits": [6, 14], "stops": 6, "works": 9, "lamps": [[-0.41, 2.2, 1.12], [0.41, 2.2, 1.12], [-0.5, 2.33, -2.28], [0.5, 2.33, -2.28]] },
       "firetruck": { "for": "fire", "after": 3, "waits": [4, 9], "stops": 11, "works": 11, "lamps": [[-0.56, 2.93, 2.9], [0.56, 2.93, 2.9], [-1.08, 2.5, -3.18], [1.08, 2.5, -3.18]] }

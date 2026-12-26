@@ -62,6 +62,7 @@ import { idle, whipped } from "../rides/whip.ts";
 import { landing as landingBy, alights, leaves, onWay, WALKS, type Way } from "../seats/rest.ts";
 import type { Fade } from "./fade";
 import { flanks } from "./reach";
+import { hullOf, ON_FOOT } from "./hull";
 import { health } from "../taking/health.ts";
 import { lens, rig, type Shot } from "./rig";
 import shots from "./shots.json" with { type: "json" };
@@ -407,8 +408,8 @@ export const player = ({ blocks, land, camera, mall, rides, named, yields, decks
     let met: Box | null = null;
     if (room) [me.x, me.y] = offPosts(room.posts(me.x, me.y, eye), me.x, me.y, 0.25);
     else if (me.lift < 1.6) {
-      for (const box of boxes) for (const nose of ride ? [0, Math.max(0, own(ride).long - NOSE)] : [0]) {
-        const nx = me.x + Math.cos(m.face) * nose, ny = me.y + Math.sin(m.face) * nose, [cx, cy] = offBoxes([box], nx, ny);
+      for (const box of boxes) for (const [nose, wide] of ride ? hullOf(own(ride)) : ON_FOOT) {
+        const nx = me.x + Math.cos(m.face) * nose, ny = me.y + Math.sin(m.face) * nose, [cx, cy] = offBoxes([box], nx, ny, wide);
         if (cx === nx && cy === ny) continue;
         const mine = yields(box, nx - cx, ny - cy);
         met = box;
