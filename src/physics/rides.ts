@@ -49,6 +49,19 @@ export const rides = (R: Engine, world: Rapier.World) => {
       }
       for (const [id, r] of all) if (r.seen !== round) { world.removeRigidBody(r.body); all.delete(id); hulls.delete(id); }
     },
+    /** How far somebody has to go to be clear of what is already in him: before the nose of what drives, as when a hit is noticed one picture late, and out on the nearest side of what stands. Two bodies in one place fly apart like shot. */
+    frees: (points: readonly { at: { x: number; y: number; z: number } }[]): { x: number; z: number } => {
+      const by = { x: 0, z: 0 };
+      for (const [id, { from, to, speed }] of all) {
+        const { front, rear, wide } = hulls.get(id)!, x = Math.cos(from[3]), z = -Math.sin(from[3]), back = (to[0] - from[0]) * x + (to[2] - from[2]) * z < 0;
+        const inside = points.map(({ at }) => { const e = at.x - from[0], n = at.z - from[2]; return [e * x + n * z, e * -z + n * x]; }).filter(([l, w]) => l < front + own.gap && l > rear - own.gap && Math.abs(w) < wide / 2 + own.gap);
+        if (!inside.length) continue;
+        const nose = { x, z, need: Math.max(...inside.map(([l]) => front + own.gap - l)) }, tail = { x: -x, z: -z, need: Math.max(...inside.map(([l]) => own.gap - rear + l)) };
+        const ways = speed > 1 ? [back ? tail : nose] : [nose, tail, ...[1, -1].map((s) => ({ x: -z * s, z: x * s, need: Math.max(...inside.map(([, w]) => wide / 2 + own.gap - w * s)) }))], out = ways.reduce((one, two) => (two.need < one.need ? two : one));
+        if (out.need < own.deep) { by.x += out.x * out.need; by.z += out.z * out.need; }
+      }
+      return by;
+    },
     /** Nobody fell for a while, so nothing is known of where they were. */
     clears: (): void => { for (const r of all.values()) world.removeRigidBody(r.body); all.clear(); },
     part: (k: number): void => { for (const r of all.values()) places(r, k, false); },

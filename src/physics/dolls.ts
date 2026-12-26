@@ -9,7 +9,7 @@ export const STATES = ["falls", "lies"] as const;
 export type State = (typeof STATES)[number];
 export interface Start { sort: Sort; root: Root; /** His bones now, twelve numbers each. */ cells: ArrayLike<number>; /** His own speed, in scene metres a second. */ speed: readonly [number, number, number]; /** What threw him without touching him: from where, and how fast that makes him. */ burst?: { from: readonly [number, number, number]; push: number }; /** Something light that met him: how fast that makes him as a whole, and how high over his feet it met him. */ blow?: { way: readonly [number, number, number]; high: number } }
 interface Cone { of: number; on: number; room: number; heavy: number; first: Quaternion }
-export interface Doll { sort: Sort; size: number; root: Root; state: State; age: number; still: number; pieces: Placed[]; bodies: Rapier.RigidBody[]; cones: Cone[] }
+export interface Doll { sort: Sort; size: number; root: Root; state: State; age: number; still: number; /** How fast he was at first. */ first: number; pieces: Placed[]; bodies: Rapier.RigidBody[]; cones: Cone[] }
 const own = numbers.dolls, AHEAD = new Vector3(0, 0, 1), UP = new Vector3(0, 1, 0), ROUND = 0.04, /** How far behind the feet of somebody on his back his chest is, as the rules of the city count. */ CHEST = 0.9, LIFTS = 0.3, LEAST = 0.3, NARROW = 0.4;
 const v = new Vector3(), q = new Quaternion(), a = new Quaternion(), b = new Quaternion(), rel = new Quaternion(), axis = new Vector3(), spin = new Vector3();
 /** How much of a blow each piece takes: most where it met him, and the whole man takes all of it. */
@@ -32,11 +32,13 @@ export const dolls = (R: Engine, world: Rapier.World, floor: (x: number, z: numb
   const begin = (slot: number, { sort, root, cells, speed, burst, blow }: Start): void => {
     drop(slot);
     const f = frame(sort), { size } = root, pieces = placed(), bodies: Rapier.RigidBody[] = [], cones: Cone[] = [];
+    let first = 0;
     piecesOf(sort, cells, root, pieces);
     const shares = blow ? struckAt(pieces.map((p) => p.at.y - root.y), blow.high) : null;
     pieces.forEach(({ at, turn }, i) => {
       const push = burst ? v.set(at.x - burst.from[0], Math.max(0.35, at.y - burst.from[1]), at.z - burst.from[2]).normalize().multiplyScalar(burst.push * (0.75 + 0.5 * ((i * 0.618 + slot * 0.33) % 1))) : v.set(0, 0, 0);
       if (blow && shares) v.set(push.x + blow.way[0] * shares[i], push.y + blow.way[1] * shares[i], push.z + blow.way[2] * shares[i]);
+      first = Math.max(first, Math.hypot(speed[0] + push.x, speed[1] + push.y, speed[2] + push.z));
       const body = world.createRigidBody(R.RigidBodyDesc.dynamic().setTranslation(at.x, at.y, at.z).setRotation(turn).setLinvel(speed[0] + push.x, speed[1] + push.y, speed[2] + push.z).setAngularDamping(own.turns).setLinearDamping(0.04).setCcdEnabled(true));
       for (const shape of shapes(f, i, size, slot)) world.createCollider(shape, body);
       bodies.push(body);
@@ -50,7 +52,7 @@ export const dolls = (R: Engine, world: Rapier.World, floor: (x: number, z: numb
       if (hinge) (made as Rapier.RevoluteImpulseJoint).setLimits(hinge[0], hinge[1]);
       if (cone) cones.push({ of: i, on: k, room: cone, heavy: heavy * size ** 5, first: pieces[k].turn.clone().invert().multiply(pieces[i].turn) });
     });
-    all.set(slot, { sort, size, root: { ...root }, state: "falls", age: 0, still: 0, pieces, bodies, cones });
+    all.set(slot, { sort, size, root: { ...root }, state: "falls", age: 0, still: 0, first, pieces, bodies, cones });
   };
   /** What muscles and joints allow: at first he keeps his pose, then only the end of what a joint can do pushes back. */
   const holds = ({ bodies, cones, age }: Doll, dt: number): void => {
@@ -92,13 +94,21 @@ export const dolls = (R: Engine, world: Rapier.World, floor: (x: number, z: numb
     all, begin, drop,
     alive: (): number => { let n = 0; for (const d of all.values()) if (d.state === "falls") n += 1; return n; },
     before: (dt: number): void => { for (const d of all.values()) if (d.state === "falls") holds(d, dt); },
-    after: (dt: number): void => {
+    shift: (d: Doll, { x, z }: { x: number; z: number }): void => {
+      if (!x && !z) return;
+      d.root.x += x;
+      d.root.z += z;
+      d.bodies.forEach((body, i) => { const { at } = d.pieces[i]; at.set(at.x + x, at.y, at.z + z); body.setTranslation(at, true); });
+    },
+    /** `hits` is how fast the fastest ride near him drives: no arm or leg gets much faster than what threw him, but for what the fall adds. */
+    after: (dt: number, hits = 0): void => {
       for (const d of all.values()) {
         d.age += dt;
         if (d.state !== "falls") continue;
         lifts(d);
+        const most = Math.max(d.first, hits) * own.whips + (d.age + 0.2) * numbers.world.gravity;
         let fast = 0;
-        d.bodies.forEach((body, i) => { const p = body.translation(), r = body.rotation(), s = body.linvel(); d.pieces[i].at.set(p.x, p.y, p.z); d.pieces[i].turn.set(r.x, r.y, r.z, r.w); fast = Math.max(fast, Math.hypot(s.x, s.y, s.z)); });
+        d.bodies.forEach((body, i) => { const p = body.translation(), r = body.rotation(), s = body.linvel(), v = Math.hypot(s.x, s.y, s.z); if (v > most) body.setLinvel({ x: (s.x * most) / v, y: (s.y * most) / v, z: (s.z * most) / v }, true); d.pieces[i].at.set(p.x, p.y, p.z); d.pieces[i].turn.set(r.x, r.y, r.z, r.w); fast = Math.max(fast, Math.min(v, most)); });
         d.root.x = d.pieces[0].at.x;
         d.root.z = d.pieces[0].at.z;
         d.root.y = floor(d.root.x, d.root.z) ?? d.root.y;

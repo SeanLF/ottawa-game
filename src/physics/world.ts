@@ -24,11 +24,12 @@ export const stage = (R: Engine) => {
       const all = Math.min(dt, own.longest);
       if (all <= 0) return;
       traffic.moves(list, all);
+      for (const d of people.all.values()) if (d.age === 0) people.shift(d, traffic.frees(d.pieces));
       asks();
       if (people.alive()) {
         const fast = Math.max(traffic.fastest(), people.fastest()), n = Math.min(own.most, Math.max(Math.ceil(all / own.step - 0.05), Math.ceil((fast * all) / own.moves))), each = all / n;
         world.timestep = each;
-        for (let k = 1; k <= n; k += 1) { traffic.part(k / n); people.before(each); world.step(); people.after(each); }
+        for (let k = 1; k <= n; k += 1) { traffic.part(k / n); people.before(each); world.step(); people.after(each, traffic.fastest()); }
       }
       floor.clears([...people.all.values()].map((d) => d.pieces[0].at));
     },

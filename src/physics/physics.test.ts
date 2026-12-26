@@ -20,10 +20,10 @@ const upright = (): Float32Array => { const c = new Float32Array(300); for (let 
 const man = (x = 0, z = 0, turn = 0, more: Partial<Start> = {}, sort: Sort = "Male_Adult"): Start => ({ sort, root: { x, y: 0, z, turn, size: 1 }, cells: upright(), speed: [0, 0, 0], ...more });
 interface Seen { x: number; y: number; z: number; nose: number; low: number; /** How high the lowest of him is at the end. */ lies: number; high: number; rests: number | null; most: number }
 /** One person and what drives into him, until he lies still or ten seconds are over. */
-const falls = (start: Start, { hull, speed = 0, brakes = 0, height = FLAT, walls = [] }: { hull?: Hull; speed?: number; brakes?: number; height?: Height; walls?: number[] } = {}): Seen => {
+const falls = (start: Start, { hull, speed = 0, brakes = 0, inside = -0.35, height = FLAT, walls = [] }: { hull?: Hull; /** How deep its nose is in him already. */ inside?: number; speed?: number; brakes?: number; height?: Height; walls?: number[] } = {}): Seen => {
   const s = stage(E), seen: Seen = { x: 0, y: 0, z: 0, nose: 0, low: Infinity, lies: 0, high: -Infinity, rests: null, most: 0 };
   const tells = (): void => { for (const [i, j] of [...s.floor.wants.values()]) s.tile(tileOf(i, j, height, walls)); };
-  let x = hull ? -hull.front - 0.35 : 0, v = speed;
+  let x = hull ? inside - hull.front : 0, v = speed;
   if (hull) s.hull(hull);
   for (let i = -1; i < 1; i += 1) for (let j = -1; j < 1; j += 1) s.tile(tileOf(i, j, height, walls));
   s.begin(0, start);
@@ -50,6 +50,18 @@ test("whoever a car hits at 50 km/h rolls over its hood, lands ahead of it when 
     assert.ok(seen.rests !== null && seen.rests < 6, `rests after ${seen.rests}`);
     assert.ok(seen.most < 13.9 * 1.35, `not much faster than the car: ${seen.most}`);
   }
+});
+test("a hit that is noticed late, with the nose of the car already in him, throws him no higher or faster than one that is noticed in time", () => {
+  for (const hull of [CAR, TRUCK]) for (const speed of [8, 12.5, 18]) {
+    const hit = (inside: number): Seen[] => [0, 1.6, 3.1].map((turn) => falls(man(0, 0, turn), { hull, speed, brakes: 7, inside })), most = (all: Seen[], of: "high" | "most" | "x"): number => Math.max(...all.map((s) => s[of])), clean = hit(-0.35);
+    for (const inside of [0.1, 0.35, 0.6]) {
+      const late = hit(inside), says = (["high", "most", "x"] as const).map((of) => `${of} ${most(late, of).toFixed(1)} for ${most(clean, of).toFixed(1)}`).join(", ");
+      assert.ok(most(late, "high") < most(clean, "high") + 1 && most(late, "most") < most(clean, "most") * 1.2 && most(late, "x") < most(clean, "x") * 1.3 + 2, `${hull.form} at ${speed}, ${inside} in him: ${says}`);
+    }
+  }
+});
+test("whoever stands half in a parked car when he falls is not shot out of it", () => {
+  for (const inside of [0.2, 0.5, 1]) { const seen = falls(man(0, 0, 1), { hull: CAR, inside }); assert.ok(Math.hypot(seen.x, seen.z) < 4 && seen.high < 2.4, `${seen.x} ${seen.z} ${seen.high}`); }
 });
 test("the flat front of a truck pushes him ahead of it and never lifts him", () => {
   const seen = falls(man(0, 0, 1), { hull: TRUCK, speed: 11, brakes: 7 });
