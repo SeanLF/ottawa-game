@@ -8,14 +8,15 @@ import kitchens from "./ribs/crews.json" with { type: "json" };
 import { cloths, FACE, type Plan } from "./ribs/face.ts";
 import laid from "./laid.json" with { type: "json" };
 import sky from "./shows.json" with { type: "json" };
+import { TEAMS } from "./teams.ts";
 import { isHill } from "./slides/hill.ts";
 import { all, attends, awaits, covers, named, on, soon, when } from "./on.ts";
 
 const { crews } = kitchens;
 const metres = z.number(), spot = z.tuple([metres, metres]), city = z.enum(["today", "solarpunk", "both"]);
-const piece = z.union([z.strictObject({ model: z.enum(["lights", "bunting", "bunting_red"]), from: metres, to: metres, every: z.number().min(3), tilt: z.number() }), z.strictObject({ model: z.string(), at: spot, face: z.number() }), z.strictObject({ model: z.string(), rows: z.array(metres).min(1), seats: z.int().min(1), every: z.number().min(0.7), face: z.number() }), z.strictObject({ crowd: z.int().min(1).max(80), between: spot, half: metres, mingles: z.boolean().optional(), leaves: metres.optional(), paved: z.boolean().optional() }), z.strictObject({ flags: z.tuple([spot, spot]), every: z.number().min(5) })]);
+const piece = z.union([z.strictObject({ model: z.enum(["lights", "bunting", "bunting_red"]), from: metres, to: metres, every: z.number().min(3), tilt: z.number() }), z.strictObject({ model: z.string(), at: spot, face: z.number() }), z.strictObject({ model: z.string(), rows: z.array(metres).min(1), seats: z.int().min(1), every: z.number().min(0.7), face: z.number() }), z.strictObject({ crowd: z.int().min(1).max(80), between: spot, half: metres, mingles: z.boolean().optional(), leaves: metres.optional(), paved: z.boolean().optional(), aside: metres.optional(), lively: z.boolean().optional() }), z.strictObject({ band: spot }), z.strictObject({ group: z.int().min(3).max(14), at: spot, team: z.int().min(0).max(TEAMS.length - 1) }), z.strictObject({ flags: z.tuple([spot, spot]), every: z.number().min(5) })]);
 const shape = z.array(z.strictObject({
-  id: z.string().regex(/^[a-z-]+$/), name: z.string().max(48), also: z.string(), city, months: z.array(z.int().min(1).max(12)).min(1), days: z.array(z.tuple([z.int().min(1).max(12), z.int().min(1).max(31)])).min(1).optional(), red: z.boolean().optional(), grass: z.boolean().optional(),
+  id: z.string().regex(/^[a-z-]+$/), name: z.string().max(48), also: z.string(), city, months: z.array(z.int().min(1).max(12)).min(1), days: z.array(z.tuple([z.int().min(1).max(12), z.int().min(1).max(31)])).min(1).optional(), red: z.boolean().optional(), grass: z.boolean().optional(), at: z.number().min(0).max(26).optional(), shirts: z.int().min(2).max(TEAMS.length).optional(),
   hours: z.tuple([z.number().min(0).max(24), z.number().max(30)]).refine(([a, b]) => b > a, "closes before it opens"),
   line: z.tuple([spot, spot]), half: z.number().min(2), see: z.tuple([metres, metres, z.number().min(-Math.PI).max(2 * Math.PI)]), free: z.array(z.tuple([metres, metres, z.number()])), carpets: z.array(z.tuple([metres, metres, z.number().min(0).max(1)])), pieces: z.array(piece).min(1), sources: z.array(z.string().includes("https://")).min(1),
 }));
@@ -41,7 +42,7 @@ test("something is on in every month that has a festival", () => {
 });
 test("whoever follows the pin stands in front of the event and looks at it", () => {
   for (const e of all) {
-    const [x, y, look] = e.see, plan = plans.find(([id]) => id === e.id), ahead = [...plan?.[1].pieces.filter(([model]) => !hangs(model)).map(([, a, b]) => [a, b]) ?? [], ...plan?.[1].flags ?? []].map(([a, b]) => ({ far: Math.hypot(a - x, b - y), off: Math.abs(Math.atan2(Math.sin(Math.atan2(b - y, a - x) - look), Math.cos(Math.atan2(b - y, a - x) - look))) }));
+    const [x, y, look] = e.see, /** A concert on the ground of a festival has its stage from there. */ here = plans.filter(([id]) => id === e.id || all.some((o) => o.id === id && String(o.line) === String(e.line) && String(e.days) !== String(o.days))), ahead = here.flatMap(([, plan]) => [...plan.pieces.filter(([model]) => !hangs(model)).map(([, a, b]) => [a, b]), ...plan.flags ?? []]).map(([a, b]) => ({ far: Math.hypot(a - x, b - y), off: Math.abs(Math.atan2(Math.sin(Math.atan2(b - y, a - x) - look), Math.cos(Math.atan2(b - y, a - x) - look))) }));
     assert.ok(ahead.every((p) => p.far >= 4), `${e.id}: a piece stands on the visitor`);
     assert.ok(ahead.some((p) => p.far >= 9 && p.far < 40 && p.off < 0.35), `${e.id}: nothing to see from the pin`);
   }
@@ -87,7 +88,8 @@ test("whoever picks a festival comes in its month while it is open", () => {
 test("in every month the search names a festival, this month's first", () => {
   assert.deepEqual(soon(7).map((e) => e.name), ["Canada Day", "Snowbirds", "Fireworks, Major's Hill Park", "Fireworks, LeBreton Flats", "Pipe Band", "Parliament Light Show", "Changing of the Guard", "Bluesfest"]);
   assert.deepEqual(soon(8).map((e) => e.name), ["Pipe Band", "Parliament Light Show", "Changing of the Guard"]);
-  assert.deepEqual(soon(9).map((e) => e.name), ["Winter Lights"]);
+  assert.deepEqual(soon(9).map((e) => e.name), ["101 Week", "101 Week Concert"]);
+  assert.deepEqual(soon(10).map((e) => e.name), ["Winter Lights"]);
 });
 test("whoever picks the Snowbirds in December stands on the Hill on 1 July, a moment after they take off", () => {
   const show = named.find((e) => e.id === "snowbirds"), then = show && when(show, 12, 10);

@@ -56,6 +56,8 @@ const laid = async (event) => {
   /** Inside a house every wall may be far enough away. */
   const housed = (s, t) => { const [x, y] = out(s, t); return ground[[x, y].map((v) => Math.floor(v / CELL)).join()]?.house(x, y) ?? true; };
   const clear = (s, t, r, paved = false) => !housed(s, t) && near.every(([a, b, q]) => Math.hypot(s - a, t - b) > r + q) && walled(s, t) > r + 0.9 && lies(s, t, r, paved);
+  /** Three of four of the students wear the shirt of their group. */
+  const wears = (team) => { const one = team ?? (event.shirts && own() < 0.75 ? Math.floor(own() * event.shirts) : null); return one === null ? [] : [one]; }, dressed = (row, team) => { const shirt = wears(team); return shirt.length ? [...row, ...[0, 0].slice(row.length - 4), ...shirt] : row; };
   const pieces = [], people = [], lights = event.carpets.map(([a, b, power]) => { const [x, y] = out((a + b) / 2, 0); return [round(x), round(y), round(way, 4), round(b - a, 1), event.half * 2 + 1, power]; }), flags = [];
   for (const piece of event.pieces) {
     const { model } = piece;
@@ -70,7 +72,20 @@ const laid = async (event) => {
       const [[s0, t0], [s1, t1]] = piece.flags, far = Math.hypot(s1 - s0, t1 - t0);
       for (const u of span(0, far + 0.01, piece.every)) { const s = s0 + ((s1 - s0) * u) / far, t = t0 + ((t1 - t0) * u) / far, at = [0, 0.7, -0.7, 1.4, -1.4, 2.1, -2.1].map((d) => [s + (d * (s1 - s0)) / far, t + (d * (t1 - t0)) / far]).find(([a, b]) => clear(a, b, 0.45)); if (!at) { console.log(event.id, "no room for a flag at", round(s), round(t)); continue; } near.push([...at, 0.2]); flags.push(out(...at).map((v) => round(v))); }
     } else if ("crowd" in piece) {
-      for (let k = 0; k < piece.crowd; k += 1) { const s = from(...piece.between), t = from(-piece.half, piece.half), turn = piece.mingles ? own() * Math.PI * 2 : way + Math.PI + from(-0.25, 0.25), does = ["stand", "stand", "hear", "talk", "phone"][Math.floor(own() * 5)], sway = round(from(0.03, 0.12)); if (clear(s, t, 0.35, piece.paved) && (!piece.leaves || Math.abs(t) > piece.leaves)) { near.push([s, t, 0.35]); people.push([...out(s, t).map((v) => round(v)), round(turn, 3), does, 0, piece.mingles ? 0 : sway]); } }
+      for (let k = 0; k < piece.crowd; k += 1) { const s = from(...piece.between), t = (piece.aside ?? 0) + from(-piece.half, piece.half), turn = piece.mingles ? own() * Math.PI * 2 : way + Math.PI + from(-0.25, 0.25), does = (piece.lively ? ["dances", "grooves", "sways", "dances", "stand", "phone"] : ["stand", "stand", "hear", "talk", "phone", "stand"])[Math.floor(own() * (piece.lively ? 6 : 5))], sway = round(from(0.03, 0.12)); if (clear(s, t, 0.35, piece.paved) && (!piece.leaves || Math.abs(t) > piece.leaves)) { near.push([s, t, 0.35]); people.push(dressed([...out(s, t).map((v) => round(v)), round(turn, 3), does, 0, piece.mingles || piece.lively ? 0 : sway])); } }
+    } else if ("band" in piece) {
+      /** Its stage stands there already, for the days. */
+      const [x, y] = out(...piece.band);
+      for (const [ahead, left, turn, ...more] of crowd("stage", own)) people.push([round(x + ux * ahead - uy * left), round(y + uy * ahead + ux * left), round(way + turn * RAD, 3), ...more]);
+    } else if ("group" in piece) {
+      /** One with the flag of the group, and the others round him in two rings with a gap behind his back. */
+      const [s0, t0] = piece.at, room = (s, t) => clear(s, t, 0.4);
+      const mid = span(-6, 6.1, 1).flatMap((a) => span(-4, 4.1, 1).map((b) => [s0 + a, t0 + b])).sort((a, b) => Math.hypot(a[0] - s0, a[1] - t0) - Math.hypot(b[0] - s0, b[1] - t0)).find(([s, t]) => clear(s, t, 2.6));
+      if (!mid) { console.log(event.id, "no room for a group at", piece.at); continue; }
+      const looks = own() * Math.PI * 2, at = (a, r) => [mid[0] + Math.cos(a) * r, mid[1] + Math.sin(a) * r];
+      people.push([...out(...mid).map((v) => round(v)), round(looks + way, 3), "waves", 0, 0, piece.team, 1]);
+      for (let k = 0; k < piece.group; k += 1) { const a = looks + (k / (piece.group - 1) - 0.5) * 4.6 + from(-0.12, 0.12), [s, t] = at(a, k % 2 ? 2.5 + from(0, 0.3) : 1.6 + from(0, 0.2)); if (room(s, t)) people.push([...out(s, t).map((v) => round(v)), round(a + Math.PI + way + from(-0.3, 0.3), 3), ["hear", "stand", "talk", "hear", "phone", "stand"][k % 6], 0, 0, piece.team]); }
+      near.push([...mid, 3.0]);
     } else if ("rows" in piece) {
       for (const s of piece.rows) for (let k = 0; k < piece.seats; k += 1) {
         const flat = (k - (piece.seats - 1) / 2) * piece.every, t = flat + (flat > 0 ? 0.6 : -0.6), at = s - Math.abs(t) * 0.12;
@@ -89,7 +104,7 @@ const laid = async (event) => {
       if (kind in LIGHT) { const [size, power] = LIGHT[kind]; lights.push([round(x), round(y), round(face, 4), size, size, power]); }
       const ice = plinths[model.replace("carved_", "")];
       if (ice) lights.push([round(x), round(y), round(face, 4), ice[0] + 6, ice[1] + 6, 0.7, 1]);
-      for (const [ahead, left, turn, does, ...more] of crowd(model, own)) { const px = x + Math.cos(face) * ahead - Math.sin(face) * left, py = y + Math.sin(face) * ahead + Math.cos(face) * left, [ps, pt] = back(px, py); if (more.length || does === "sit" || ahead < 0 || near.every(([a, b, q], k) => k >= mine || Math.hypot(ps - a, pt - b) > q + 0.25)) people.push([round(px), round(py), round(face + turn * RAD, 3), does, ...more]); }
+      for (const [ahead, left, turn, does, ...more] of crowd(model, own)) { const px = x + Math.cos(face) * ahead - Math.sin(face) * left, py = y + Math.sin(face) * ahead + Math.cos(face) * left, [ps, pt] = back(px, py); if (more.length || does === "sit" || ahead < 0 || near.every(([a, b, q], k) => k >= mine || Math.hypot(ps - a, pt - b) > q + 0.25)) people.push(more.length ? [round(px), round(py), round(face + turn * RAD, 3), does, ...more] : dressed([round(px), round(py), round(face + turn * RAD, 3), does])); }
     }
   }
   return { pieces, people, lights, ...(flags.length && { flags }) };
