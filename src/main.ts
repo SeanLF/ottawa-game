@@ -1,3 +1,4 @@
+import { engined } from "./drink/state.ts";
 import { embassies } from "./embassies";
 import * as THREE from "three";
 import { days, lure, nooks } from "./day";
@@ -405,8 +406,8 @@ const paint = (now: number, longer = 1): void => {
   const town = (eye: THREE.PerspectiveCamera) => { seen.render(scene, eye, now, longer); };
   if (indoor) indoor.draw(town); else town(camera);
 };
-const small = document.createElement("canvas"), pen = small.getContext("2d"), WIDE = 1600, KEPT = 20_000;
-let shoot = Infinity;
+const small = document.createElement("canvas"), pen = small.getContext("2d"), WIDE = 1600, KEPT = 20_000, /** Metres from where the last picture was taken: reading it back holds Safari up for 100 ms, so standing still needs no second one. */ ELSEWHERE = 60;
+let shoot = Infinity, stood = { x: Infinity, y: 0 };
 /** The frame that has just been drawn, as a small picture for the loading screen. */
 const shot = (): HTMLCanvasElement => {
   const { width, height } = beat.surface;
@@ -435,7 +436,7 @@ const arrive = (to: Stand): void => {
   me.indoors = null;
   walker.put(x, y, { then: () => { indoor?.admit(to); if (to.look !== null) walker.turn(to.look); } });
 };
-const ui = chrome({ me, still, tiles: blocks, busy: city.busy, decks, go: leave, enter: walker.enter, arrive, there: (x, y) => (land.at(x, y) !== undefined ? true : !land.coming(x, y) && (beyond.now?.there(x, y) ?? false)), mall: halls, house: () => (inDoors() ? indoor?.at() ?? null : null), clearSpot: land.clearSpot, solid: land.solid, turn, tour: walker.trip, speed: walker.speed, street: () => walker.indoors()?.label(walker.eye() ?? 0) ?? put.books.named(me.x, me.y) ?? street, roads: ways, shown: () => curtain.phase === "open", share: () => curtain.share });
+const ui = chrome({ me, still, tiles: blocks, busy: city.busy, decks, go: leave, enter: walker.enter, arrive, there: (x, y) => (land.at(x, y) !== undefined ? true : !land.coming(x, y) && (beyond.now?.there(x, y) ?? false)), mall: halls, house: () => (inDoors() ? indoor?.at() ?? null : null), clearSpot: land.clearSpot, solid: land.solid, turn, tour: walker.trip, speed: walker.speed, limit: () => (engined(world.get().ride) && me.lift < 1 && me.indoors === null && me.dream < 0.5 && !past() ? wheels.now?.limit(me.x, me.y) ?? null : null), street: () => walker.indoors()?.label(walker.eye() ?? 0) ?? put.books.named(me.x, me.y) ?? street, roads: ways, shown: () => curtain.phase === "open", share: () => curtain.share });
 known.catch(() => ui.broken());
 const probe = probing({ asked: ask.has("probe"), minds: lean && !still });
 const nerd = stats(renderer, () => ({ blocks: blocks.size, growing: city.busy.size, built: city.took(), fronts: [...blocks.values()].filter((t) => t.fronts?.group).length, x: me.x, y: me.y, height: (walker.eye() ?? 0) + me.lift, speed: walker.speed(), scale: sharp, finished: beat.finished() })), log = report(renderer, still, buildOf(mine), probe.told), start = performance.now();
@@ -673,7 +674,7 @@ beat.start(renderer, (now) => {
   streaks(rush?.much ?? walker.gusts(), 0.5 + Math.max(-0.35, Math.min(0.35, -Math.tan(rush?.aside ?? 0) * 0.5 / (camera.aspect * Math.tan(camera.fov * Math.PI / 360)))));
   cutting.drawn(now);
   tell.drawn();
-  if (!still && now > shoot && curtain.phase === "open" && walker.speed() < 0.2 && !walker.trip()) { shoot = now + KEPT; cover.remember(shot()); }
+  if (!still && now > shoot && curtain.phase === "open" && walker.speed() < 0.2 && !walker.trip() && Math.hypot(me.x - stood.x, me.y - stood.y) > ELSEWHERE) { shoot = now + KEPT; stood = { x: me.x, y: me.y }; cover.remember(shot()); }
   log.part("draw");
   nerd.end();
   if (doors.open()) broom?.step(now);

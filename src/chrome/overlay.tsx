@@ -44,6 +44,23 @@ const Tip = ({ says, action = "", side, children }: { says: string; action?: str
 
 /** The small map can be switched off in Comfort; the large one always opens. */
 const useBare = (): boolean => { const kept = useSyncExternalStore(ease.on, () => ease.get().chart), large = useView("map") === "large"; return kept === "never" && !large; };
+/** How fast he is, and in anything with an engine the limit of the street beside it, on the white sign of an Ontario road. Too fast, both are red. */
+const Dial = () => {
+  const limit = useView("limit"), over = useView("over"), size = useView("map"), named = useView("named");
+  return (
+    <div data-map={size} className={cn(sized, named && "info", "pointer-events-none! absolute right-3.5 bottom-3.5 h-auto! max-sm:bottom-(--foot) thumbs:top-3.5 thumbs:right-auto! thumbs:bottom-auto! thumbs:left-3.5", size === "large" && "hidden")}>
+    <div className="absolute right-[calc(100%+0.75rem)] bottom-0 flex w-max flex-row-reverse items-end gap-2 thumbs:top-14 thumbs:right-auto thumbs:bottom-auto thumbs:left-[calc(100%+1rem)] thumbs:flex-row">
+      {limit > 0 && (
+        <div role="img" aria-label={`Maximum ${limit} km/h`} className={cn("grid h-12 w-10.5 content-center justify-items-center rounded-[0.3rem] border-2 border-[#151515] bg-white text-[#151515] outline-1 outline-white [text-shadow:none]", over && "border-white bg-[#c8102e] text-white outline-[#c8102e]")}>
+          <span className="text-[0.4375rem] leading-none font-bold tracking-tight">MAXIMUM</span>
+          <b className="mt-0.5 text-[1.375rem] leading-none font-bold tabular-nums">{limit}</b>
+        </div>
+      )}
+      <p className={cn("leading-none", over && "text-[#ff9c90]")}><b ref={bind("pace")} className="peer text-2xl leading-none font-semibold tabular-nums empty:hidden" /><span className="ml-1 text-[0.8125rem] peer-empty:hidden">km/h</span></p>
+    </div>
+    </div>
+  );
+};
 const now = (): string => whenOf(day(), city.get().hour, past());
 const Where = () => {
   const when = useSyncExternalStore(city.on, now);
@@ -54,7 +71,6 @@ const Where = () => {
       <p className="mb-0.5 text-right text-[0.8125rem] leading-tight tabular-nums thumbs:text-left">{when}</p>
       <div className="flex justify-end gap-2 thumbs:justify-start">
       {named ? <b className="shrink-0 font-semibold whitespace-nowrap">{place}</b> : <Skeleton className="my-0.75 h-3 w-24 bg-white/70 motion-reduce:animate-none" />}
-      <span ref={bind("pace")} className="shrink-0 tabular-nums" />
       </div>
     </div>
   );
@@ -102,6 +118,7 @@ export const Overlay = ({ world, chart, deeds }: { world: World; chart: MiniMap;
           <Guide lesson={deeds.lesson} />
           <Glass />
           <Where />
+          <Dial />
           <Hunted />
           <Life bare={bare} />
           <Cash />
