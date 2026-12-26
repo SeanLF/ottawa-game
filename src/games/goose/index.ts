@@ -35,7 +35,10 @@ export const start: Module["start"] = async (site, _row, signal) => {
   const spawn = at(x, y, level), dining = plan.stories.find((s) => s.court?.settings.some(({ id }) => id === "duo"));
   const food = dining?.court?.settings.find(({ id }) => id === "duo");
   if (!doors.length || !food || !dining) throw new Error("The goose needs a food court and a Rideau Street door");
-  const fries = at(food.x, food.y, dining.level), door = doors.reduce((a, b) => Math.hypot(a.at[0] - x, a.at[1] - y) < Math.hypot(b.at[0] - x, b.at[1] - y) ? a : b);
+  const fries = at(food.x, food.y, dining.level), player = site.pose();
+  const distance = (door: (typeof doors)[number], point: { x: number; y: number }) => Math.hypot(door.at[0] - point.x, door.at[1] - point.y);
+  const streetDoor = doors.find((d) => distance(d, player) < trial.offer);
+  const door = streetDoor ?? doors.reduce((a, b) => distance(a, spawn) < distance(b, spawn) ? a : b);
   const atDoor = (out: number): Place => {
     const [x, y] = spotOf(door, 0, out);
     return out > doorSize.front ? { x, y, z: door.street, level: null } : at(x, y, door.level);

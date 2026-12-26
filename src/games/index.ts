@@ -4,6 +4,8 @@ import type * as THREE from "three";
 import { hush, note, see, show } from "../chrome/view";
 import { ask, still } from "../core";
 import { trial } from "./goose/rules.ts";
+import { outOf } from "../inside/lanes.ts";
+import doorSize from "../inside/doors.json";
 import { input } from "../controls";
 import type { Hit } from "../cursor";
 import type { Struck } from "../crash";
@@ -33,7 +35,7 @@ export const games = (stage: Stage) => {
   const poster = "Goose on the Loose: help?";
   const fits = (): boolean => {
     const hall = stage.mall?.(), { x, y } = stage.pose();
-    return world.get().style === "today" && !!hall && hall.plan.doors.some((d) => d.to === "Rideau Street" && Math.hypot(x - d.at[0], y - d.at[1]) < trial.offer);
+    return world.get().style === "today" && !!hall && hall.plan.doors.some((d) => d.to === "Rideau Street" && outOf(d, x, y) >= doorSize.front && Math.hypot(x - d.at[0], y - d.at[1]) < trial.offer);
   };
   input.on("gooseoffer", () => {
     if (!near || world.get().game !== "none" || !fits()) return false;

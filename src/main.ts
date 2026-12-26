@@ -181,7 +181,7 @@ const lab: Record<string, unknown> = {}, systems = new Map<string, boolean>(), l
 };
 const wait = (ms: number) => new Promise((done) => { setTimeout(done, ms); }), pause = (ms: number) => (curtain.phase === "work" ? Promise.resolve() : wait(ms)), opened = async () => { while (curtain.phase !== "open") await wait(200); };
 /** The middle of the shopping centre, at least 270 m from every door: nothing behind its glass is seen from there, and the 50 MB of its halls come before he does. */
-const HALLS = { x: 410, y: 505, near: 430 }, comes = async ({ x, y, near }: typeof HALLS) => { while (Math.hypot(me.x - x, me.y - y) > near) await wait(500); };
+const HALLS = { x: 410, y: 505, near: 430 }, comes = async ({ x, y, near }: typeof HALLS) => { while (world.get().game !== "goose" && Math.hypot(me.x - x, me.y - y) > near) await wait(500); };
 /** Comes only when the page is open. The curtain waits for everything that is `late`, so these must not be: each would wait for the other. */
 const afterwards = <T,>(name: string, make: () => Promise<T>): { now: T | null } => {
   const it: { now: T | null } = { now: null };
