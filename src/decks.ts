@@ -5,6 +5,7 @@ import { patch } from "./core";
 import { fromEdge, type Overhead } from "./city/shelter";
 import { type Apron, ramps } from "./apron";
 import { holds, level, plates } from "./deckfloor";
+import { DASH, GAP, painted } from "./dashes";
 import { BELLY, block, face, heap, raise, sheet } from "./masonry";
 import { WET, WETTED } from "./neon/shader";
 import { EARTH, RELIEF } from "./old/shader";
@@ -17,14 +18,14 @@ import { slush } from "./slush";
 import type { Spiral } from "./stairs/spiral";
 
 interface Road { line: [number, number, number][]; wide: number; lanes: number; way: string }
-export interface Deck { name: string; dry: number; closed?: number; rings: [number, number, number, number][][]; /** Where its first ring has no wall, because a road goes on there. */ open?: Open; /** Stairs that wind up to it. */ spirals?: Spiral[]; v: number[]; t: number[]; grid: { x: number; y: number; n: number; z: number[] }; roads: Road[]; truss: [ax: number, ay: number, bx: number, by: number, low: number, high: number][]; /** Its floor, when it is made of treads and not of a grid. */ top?: (x: number, y: number) => number | null; piers?: [x: number, y: number, ex: number, ey: number, wide: number, high: number, low: number, stone?: number][]; aprons?: Apron[]; when?: () => boolean }
-const THICK = 1.15, CAP = 0.9, /** So far from the edge that it is asphalt and no sidewalk. */ LANES = 9, top = patch(Object.assign(new THREE.MeshStandardMaterial({ roughness: 0.95 }), { defines: { ...WET } }), "deck", "attribute float rim; varying float vRim; varying vec2 vAt; varying float vDream;", "vRim = rim; vAt = vec2(position.x, -position.z); vDream = dreamAt(vAt);", `varying float vRim; varying vec2 vAt; varying float vDream; float glaze = 0.95;${EARTH}${slush}`, {
-  color_fragment: `float grit = noise2(vAt * 34.0) * 0.5 + noise2(vAt * 90.0) * 0.5; vec3 tar = vec3(0.235, 0.23, 0.225) * (0.86 + 0.26 * grit) * (0.9 + 0.2 * noise2(vAt * 0.4));
-vec2 p = vAt / 1.5, f = fract(p); float w = fwidth(p.x) + 0.006, joint = 1.0 - box1(0.012, 0.988, f.x, w) * box1(0.012, 0.988, f.y, w); vec3 pave = vec3(0.43, 0.42, 0.39) * (0.9 + 0.14 * hash2(floor(p)) + 0.1 * (grit - 0.5)); pave = mix(pave, vec3(0.17), joint * 0.6);
-float soft = fwidth(vRim) + 0.02, walk = 1.0 - smoothstep(2.5 - soft, 2.5 + soft, vRim), kerb = walk * smoothstep(2.3 - soft, 2.3 + soft, vRim); vec3 now = mix(mix(tar, pave, walk), vec3(0.52, 0.51, 0.48), kerb); if (uOld.x > 0.004) { float pxO = max(length(dFdx(vAt)), length(dFdy(vAt))); now = mix(now, mix(oldRoad(vAt, vRim - 2.5, vec2(0.0), pxO), oldPlanks(vAt, vRim - 2.5, vec2(0.0), vec2(0.86, 0.51), pxO), walk), uOld.x); }
+export interface Deck { name: string; dry: number; closed?: number; rings: [number, number, number, number][][]; /** Where its first ring has no wall, because a road goes on there. */ open?: Open; /** Stairs that wind up to it. */ spirals?: Spiral[]; v: number[]; t: number[]; /** For each corner the distance from the edge of the deck, where a square on it makes the distance from the kerb another one. Solarpunk and the 1890s have no square there. */ edge?: number[]; grid: { x: number; y: number; n: number; z: number[] }; roads: Road[]; truss: [ax: number, ay: number, bx: number, by: number, low: number, high: number][]; /** Its floor, when it is made of treads and not of a grid. */ top?: (x: number, y: number) => number | null; piers?: [x: number, y: number, ex: number, ey: number, wide: number, high: number, low: number, stone?: number][]; aprons?: Apron[]; when?: () => boolean }
+const THICK = 1.15, CAP = 0.9, /** So far from the edge that it is asphalt and no sidewalk. */ LANES = 9, /** Asphalt, paving and kerb are as dark as those of src/city/look.ts under the usual air photo at the end of a bridge. */ top = patch(Object.assign(new THREE.MeshStandardMaterial({ roughness: 0.95 }), { defines: { ...WET } }), "deck", "attribute float rim, edge; varying float vRim; varying float vEdge; varying vec2 vAt; varying float vDream;", "vRim = rim; vEdge = edge; vAt = vec2(position.x, -position.z); vDream = dreamAt(vAt);", `varying float vRim; varying float vEdge; varying vec2 vAt; varying float vDream; float glaze = 0.95;${EARTH}${slush}`, {
+  color_fragment: `float grit = noise2(vAt * 34.0) * 0.5 + noise2(vAt * 90.0) * 0.5; vec3 tar = vec3(0.204, 0.196, 0.183) * (0.86 + 0.26 * grit) * (0.9 + 0.2 * noise2(vAt * 0.4));
+vec2 p = vAt / 1.5, f = fract(p); float w = fwidth(p.x) + 0.006, joint = 1.0 - box1(0.012, 0.988, f.x, w) * box1(0.012, 0.988, f.y, w); vec3 pave = vec3(0.326, 0.316, 0.297) * (0.9 + 0.14 * hash2(floor(p)) + 0.1 * (grit - 0.5)); pave = mix(pave, vec3(0.14), joint * 0.6);
+float soft = fwidth(vRim) + 0.02, walk = 1.0 - smoothstep(2.5 - soft, 2.5 + soft, vRim), kerb = walk * smoothstep(2.3 - soft, 2.3 + soft, vRim); vec3 now = mix(mix(tar, pave, walk), vec3(0.40, 0.39, 0.37), kerb); if (uOld.x > 0.004) { float pxO = max(length(dFdx(vAt)), length(dFdy(vAt))); now = mix(now, mix(oldRoad(vAt, vEdge - 2.5, vec2(0.0), pxO), oldPlanks(vAt, vEdge - 2.5, vec2(0.0), vec2(0.86, 0.51), pxO), 1.0 - smoothstep(2.5 - soft, 2.5 + soft, vEdge)), uOld.x); }
 float g1 = fbm(vAt * 0.9), g2 = noise2(vAt * 7.0), g3 = noise2(vAt * 19.0); vec3 lawn = mix(vec3(0.075, 0.135, 0.03), vec3(0.24, 0.31, 0.085), g1 * 0.55 + g2 * 0.25 + g3 * 0.25); lawn = mix(lawn, mix(vec3(0.60, 0.46, 0.14), vec3(0.48, 0.24, 0.40), step(0.5, noise2(vAt * 0.4))), step(0.88, g3) * step(0.45, g1) * 0.8);
 vec2 b = vAt * mat2(0.86, 0.51, -0.51, 0.86) * vec2(5.5, 0.45); b.y += hash2(vec2(floor(b.x), 1.0)); float seam = 1.0 - box1(0.05, 0.95, fract(b.x), fwidth(b.x) + 0.03); vec3 board = mix(vec3(0.34, 0.22, 0.12), vec3(0.52, 0.36, 0.21), hash2(floor(b))) * (0.85 + 0.25 * noise2(vAt * vec2(3.0, 30.0))); board = mix(board, vec3(0.08), seam * 0.6 * (1.0 - smoothstep(0.3, 0.9, fwidth(b.x))));
-if (uSeason.x > 0.1) { Ice ice = iceOn(vAt, tar, vRim - 2.5); float icy = (1.0 - walk) * (1.0 - vDream) * smoothstep(0.1, 0.7, uSeason.x); now = mix(now, ice.rgb, icy); glaze = mix(glaze, ice.rough, icy); ploughed = icy; } float bed = smoothstep(0.35, 0.45, vRim) * (1.0 - smoothstep(2.2, 2.5, vRim + 1.2 * noise2(vAt * 0.35))); diffuseColor.rgb = mix(now, mix(board, lawn, bed), smoothstep(0.2, 0.8, vDream));`,
+if (uSeason.x > 0.1) { Ice ice = iceOn(vAt, tar, vRim - 2.5); float icy = (1.0 - walk) * (1.0 - vDream) * smoothstep(0.1, 0.7, uSeason.x); now = mix(now, ice.rgb, icy); glaze = mix(glaze, ice.rough, icy); ploughed = icy; } float bed = smoothstep(0.35, 0.45, vEdge) * (1.0 - smoothstep(2.2, 2.5, vEdge + 1.2 * noise2(vAt * 0.35))); diffuseColor.rgb = mix(now, mix(board, lawn, bed), smoothstep(0.2, 0.8, vDream));`,
   roughnessmap_fragment: "roughnessFactor = glaze;",
   normal_fragment_maps: RELIEF,
 }, { ...WETTED }), line = patch(new THREE.MeshStandardMaterial({ roughness: 0.8, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 }), "line", "varying float vDream;", "vDream = dreamAt(vec2(position.x, -position.z));", "varying float vDream;", { color_fragment: "if (vDream > 0.4 || uOld.x > 0.5) discard; diffuseColor.rgb = vec3(0.76);" });
@@ -53,8 +54,10 @@ const highest = (some: typeof all, x: number, y: number, old = false): number | 
   return best;
 };
 export const deckAt = (x: number, y: number): number | null => highest(all, x, y, past());
+/** A floor with its distance from the kerb, and from the edge where that is another one. */
+const paved = (v: number[], t: number[], edge?: number[]): THREE.Mesh => { const m = sheet(v, t, 4, "rim", top); m.geometry.setAttribute("edge", edge ? new THREE.Float32BufferAttribute(edge, 1) : m.geometry.getAttribute("rim").clone()); return m; };
 /** The earth and planks of a floor that lies on a model of its own. */
-export const surface = (v: number[], t: number[]): THREE.Mesh => sheet(v, t, 4, "rim", top);
+export const surface = (v: number[], t: number[]): THREE.Mesh => paved(v, t);
 /** Does the way over this place lead over a bridge that was not there in the 1890s, and over none that stood in its place? */
 export const unbuilt = (x: number, y: number): boolean => !onBridge(x, y) && all.some((d) => d.later && x >= d.box[0] && y >= d.box[1] && x <= d.box[2] && y <= d.box[3] && holds(d.rings, x, y));
 const standing = (x0: number, y0: number, size: number) => all.filter(({ box: [ax, ay, bx, by], when }) => !when && ax < x0 + size && bx > x0 && ay < y0 + size && by > y0);
@@ -109,9 +112,9 @@ const hall = (scene: THREE.Object3D, d: Deck) => {
 export const deck = (scene: THREE.Object3D, d: Deck) => {
   if (d.closed) { hall(scene, d); return; }
   const group = new THREE.Group(), walls = heap(), marks: number[] = [], order: number[] = [], kind = d.dry ? 1 : 0, road = d.roads.some((r) => r.lanes > 0);
-  group.add(sheet(d.v, d.t, 4, "rim", top));
-  if (d.aprons?.length) { const ramp = ramps(d.aprons); group.add(sheet(ramp.at, ramp.index, 4, "rim", top)); }
-  for (const { rings: [[a, b, c, e]] } of plates(d)) group.add(sheet([a, b, c, e].flatMap(([x, y, z]) => [x, y, z, LANES]), (b[0] - a[0]) * (c[1] - b[1]) > (b[1] - a[1]) * (c[0] - b[0]) ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2], 4, "rim", top));
+  group.add(paved(d.v, d.t, d.edge));
+  if (d.aprons?.length) { const ramp = ramps(d.aprons); group.add(paved(ramp.at, ramp.index)); }
+  for (const { rings: [[a, b, c, e]] } of plates(d)) group.add(paved([a, b, c, e].flatMap(([x, y, z]) => [x, y, z, LANES]), (b[0] - a[0]) * (c[1] - b[1]) > (b[1] - a[1]) * (c[0] - b[0]) ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2]));
   const under = [...d.v];
   for (let k = 2; k < under.length; k += 4) under[k] -= THICK;
   const belly = sheet(under, [...d.t].reverse(), 4, "rim", top), dark = heap();
@@ -139,14 +142,14 @@ export const deck = (scene: THREE.Object3D, d: Deck) => {
     }
   }
   for (const r of d.roads) {
-    if (!r.lanes) continue;
+    if (!r.lanes || !painted(r.line)) continue;
     const edge = r.lanes * 3.6 / 2;
     for (let q = 1; q < r.lanes; q += 1) {
       const side = q * 3.6 - edge;
       let far = 0;
       for (let k = 1; k < r.line.length; k += 1) {
         const [ax, ay, az] = r.line[k - 1], [bx, by, bz] = r.line[k], l = Math.hypot(bx - ax, by - ay) || 1, nx = -(by - ay) / l, ny = (bx - ax) / l, o = marks.length / 3;
-        if (Math.floor(far / 3) % 3 === 0) { for (const [x, y, z, s] of [[ax, ay, az, -1], [bx, by, bz, -1], [bx, by, bz, 1], [ax, ay, az, 1]]) marks.push(x + nx * (side + s * 0.07), z + 0.03, -(y + ny * (side + s * 0.07))); order.push(o, o + 1, o + 2, o, o + 2, o + 3); }
+        if (Math.floor(far / DASH) % (1 + GAP) === 0) { for (const [x, y, z, s] of [[ax, ay, az, -1], [bx, by, bz, -1], [bx, by, bz, 1], [ax, ay, az, 1]]) marks.push(x + nx * (side + s * 0.07), z + 0.03, -(y + ny * (side + s * 0.07))); order.push(o, o + 1, o + 2, o, o + 2, o + 3); }
         far += l;
       }
     }
