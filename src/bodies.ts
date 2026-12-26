@@ -23,6 +23,8 @@ type Palm = [bone: number, x: number, y: number, z: number];
 type Coats = Record<string, { skull: [number, number, number] }>;
 interface Look { near: THREE.InstancedMesh; far: THREE.InstancedMesh; shade: THREE.InstancedMesh; /** Which clothes it has on. */ worn: string | null; cut: { value: number } }
 export interface Kind { id: string; bones: number; frames: number; acts: Record<string, [first: number, count: number, fps: number, speed: number]>; tall: number; body?: string; suit?: string; beast?: true; /** It has a plainer shape for far away. */ far?: boolean }
+/** Empty pose rows on loan, for bodies that no recording moves. `now` gives the bones of an act at a time, `after` those of a movement so long after its start: twelve numbers for each bone. */
+export interface Loan { sort: (kind: number) => string | null; take: (kind: number) => number | null; give: (kind: number, row: number) => void; now: (kind: number, act: ArrayLike<number>, t: number) => Float32Array | null; after: (kind: number, act: string, age: number) => Float32Array | null; write: (kind: number, row: number, cells: Float32Array) => void }
 const own = (kind: Kind): string => kind.body ?? kind.id;
 const NEAR = 26, ROOM = 40, MOVES = "strides-4";
 const skin = `
@@ -84,6 +86,7 @@ const bodies = (scene: THREE.Scene, grown: Kind[], young: Kind[], seats: Seats, 
   const tableOf = (kind: Kind, poses: Uint16Array): THREE.DataTexture => {
     const table = new THREE.DataTexture(poses, kind.bones * 3, poses.length / (kind.bones * 12), THREE.RGBAFormat, THREE.HalfFloatType);
     table.needsUpdate = true;
+    table.onUpdate = () => { table.userData.sent = true; };
     still.set(sort(own(kind)), poses);
     return table;
   };
@@ -92,8 +95,8 @@ const bodies = (scene: THREE.Scene, grown: Kind[], young: Kind[], seats: Seats, 
       parts.forEach((p, q) => { poses.set(new Uint16Array(p), [0, kind.frames, kind.frames + riding][q] * wide); });
       return { value: tableOf(kind, poses) };
     }));
-  const longer = (name: string, pupil: Kind): Promise<number> => once(`lesson ${name} ${sort(own(pupil))}`, async () => {
-    const [uniform, more] = await Promise.all([motions(pupil), raw(`/models/folk/${name}-${sort(own(pupil))}.pose`)]), old = uniform.value, was = still.get(sort(own(pupil))) as Uint16Array, poses = new Uint16Array(was.length + more.byteLength / 2);
+  const longer = (name: string, pupil: Kind, rows = (): Promise<ArrayBuffer> => raw(`/models/folk/${name}-${sort(own(pupil))}.pose`)): Promise<number> => once(`lesson ${name} ${sort(own(pupil))}`, async () => {
+    const [uniform, more] = await Promise.all([motions(pupil), rows()]), old = uniform.value, was = still.get(sort(own(pupil))) as Uint16Array, poses = new Uint16Array(was.length + more.byteLength / 2);
     poses.set(was);
     poses.set(new Uint16Array(more), was.length);
     uniform.value = tableOf(pupil, poses);
@@ -103,6 +106,27 @@ const bodies = (scene: THREE.Scene, grown: Kind[], young: Kind[], seats: Seats, 
   const learn = async (name: string): Promise<void> => {
     const sorts = await json<Record<string, Kind["acts"]>>(`/models/folk/${name}.json`);
     await Promise.all(all.map(async (k) => { const acts = sorts[sort(own(k))]; if (!acts) return; const from = await longer(name, k); for (const [act, [first, ...rest]] of Object.entries(acts)) k.acts[act] = [from + first, ...rest]; }));
+  };
+  /** So many rows for each grown skeleton. One that nobody writes any more stays as it is and costs nothing. */
+  const lend = async (count: number): Promise<Loan> => {
+    const lots = new Map<string, { table: { value: THREE.DataTexture }; free: number[]; wide: number }>();
+    for (const k of all) { const name = sort(own(k)); if (k.beast || !name.endsWith("_Adult") || lots.has(name)) continue; const wide = k.bones * 12, first = await longer("lent", k, () => Promise.resolve(new ArrayBuffer(count * wide * 2))); lots.set(name, { table: await motions(k), free: Array.from({ length: count }, (_, n) => first + n), wide }); }
+    const name = (kind: number): string => sort(own(all[kind])), cells = (kind: number, row: number): Float32Array | null => { const lot = lots.get(name(kind)), poses = still.get(name(kind)); return lot && poses ? Float32Array.from(poses.subarray(row * lot.wide, (row + 1) * lot.wide), THREE.DataUtils.fromHalfFloat) : null; }, frame = (first: number, count: number, f: number): number => first + ((Math.floor(f) % count) + count) % count;
+    return {
+      sort: (kind) => (lots.has(name(kind)) ? name(kind) : null),
+      take: (kind) => lots.get(name(kind))?.free.shift() ?? null,
+      give: (kind, row) => { lots.get(name(kind))?.free.push(row); },
+      now: (kind, act, t) => cells(kind, (act[7] ?? 0) > 0.5 ? frame(act[4], act[5], act[6]) : frame(act[0], act[1], t * act[2] + act[3])),
+      after: (kind, act, age) => { const row = all[kind].acts[act]; return row ? cells(kind, frame(row[0], row[1], age * row[2])) : null; },
+      write: (kind, row, from) => {
+        const lot = lots.get(name(kind)), poses = still.get(name(kind));
+        if (!lot || !poses) return;
+        for (let k = 0; k < lot.wide; k += 1) poses[row * lot.wide + k] = THREE.DataUtils.toHalfFloat(from[k]);
+        const { value } = lot.table;
+        if (value.userData.sent) value.addUpdateRange(row * lot.wide, lot.wide);
+        value.needsUpdate = true;
+      },
+    };
   };
   let cold = 0, asked = "", then = past();
   const lives = (k: number): boolean => then && !all[k].suit && !all[k].beast;
@@ -210,7 +234,7 @@ const bodies = (scene: THREE.Scene, grown: Kind[], young: Kind[], seats: Seats, 
     await dressed(all[k], k);
     return k;
   };
-  return { all, swimsuit, born, hire, beast, list: all.slice(0, grown.length), grown: grown.length, seats, perched: moves.perched, /** The joint of the head, and how the skull lies on it. */ neck: (kind: number): readonly [number, number, number] | undefined => moves.necks[own(all[kind])], skull: (kind: number): Seat["skull"] | undefined => seats.people[own(all[kind])]?.skull, learn, begin, set, palm, bone, coated: (kind: number): boolean => Boolean(looks[kind]?.worn), put: (kind: number, x: number, y: number, z: number, face: number, tall: number, act: ArrayLike<number>, seed = 0, look = 0, ill = 0, grey = false) => { set(kind, x, y, place.compose(at.set(x, z, -y), turn.setFromAxisAngle(up, face + Math.PI / 2), size.setScalar(tall)), act, seed, false, look, ill, null, true, grey); } };
+  return { all, swimsuit, born, hire, beast, list: all.slice(0, grown.length), grown: grown.length, seats, perched: moves.perched, /** The joint of the head, and how the skull lies on it. */ neck: (kind: number): readonly [number, number, number] | undefined => moves.necks[own(all[kind])], skull: (kind: number): Seat["skull"] | undefined => seats.people[own(all[kind])]?.skull, learn, lend, begin, set, palm, bone, coated: (kind: number): boolean => Boolean(looks[kind]?.worn), put: (kind: number, x: number, y: number, z: number, face: number, tall: number, act: ArrayLike<number>, seed = 0, look = 0, ill = 0, grey = false) => { set(kind, x, y, place.compose(at.set(x, z, -y), turn.setFromAxisAngle(up, face + Math.PI / 2), size.setScalar(tall)), act, seed, false, look, ill, null, true, grey); } };
 };
 export type Company = ReturnType<typeof bodies>;
 const known = new WeakMap<THREE.Scene, Promise<Company>>(), json = <T,>(url: string): Promise<T> => fetch(url).then((r) => { if (!r.ok) throw new Error(`${url} ${r.status}`); return r.json() as Promise<T>; });

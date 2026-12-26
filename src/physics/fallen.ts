@@ -3,15 +3,15 @@ import type { Start } from "./dolls.ts";
 import type { Physics, Pose } from "./index.ts";
 import { rising } from "./rising.ts";
 
-/** Pose rows on loan from the crowd, which draws them like any other. `now` gives the bones somebody has at this instant, `then` those of a movement so many seconds after its start: twelve numbers for each bone. */
-export interface Lent<P> { sort: (p: P) => Sort | null; take: (p: P) => number | null; give: (p: P, row: number) => void; now: (p: P) => Float32Array | null; then: (p: P, act: string, age: number) => Float32Array | null; write: (p: P, row: number, cells: Float32Array) => void }
+/** Pose rows on loan from the crowd, which draws them like any other. `now` gives the bones somebody has at this instant, `after` those of a movement so many seconds after its start: twelve numbers for each bone. */
+export interface Lent<P> { sort: (p: P) => Sort | null; take: (p: P) => number | null; give: (p: P, row: number) => void; now: (p: P) => Float32Array | null; after: (p: P, act: string, age: number) => Float32Array | null; write: (p: P, row: number, cells: Float32Array) => void }
 interface Body { x: number; y: number; z: number; face: number; size: number }
-interface Told { act: string; since?: number; lies?: boolean; high?: number; row?: number }
+interface Told { act: string; since?: number; lies?: boolean; high?: number; pace?: number; row?: number }
 /** `slot` while the physics moves him, `rested` since when he lies still, `up` while he goes over into the movement that gets him up. */
 interface Down { row: number; slot: number | null; cells: Float32Array; rested: number | null; up: { since: number; blend: ReturnType<typeof rising> } | null }
 /** What throws him, as `scene` turns it round. */
 export type Thrown = Pick<Start, "burst" | "blow"> & { speed: Start["speed"] };
-const LIES: ReadonlySet<string> = new Set(["struck", "holds"]), /** Seconds in which he goes over from how he lies into the first moment of getting up. */ OVER = 0.45;
+const LIES: ReadonlySet<string> = new Set(["struck", "holds", "lie"]), /** Seconds in which he goes over from how he lies into the first moment of getting up. */ OVER = 0.45;
 /** From map metres to those of the picture. */
 export const scene = (x: number, y: number, up = 0): [number, number, number] => [x, up, -y];
 /** People of the crowd who were thrown. How long they lie, who comes and when they stand up is not decided here: this only draws what the rules of the city order, in the pose that he really has. */
@@ -50,7 +50,7 @@ export const fallen = <P extends Body>(world: Physics, lent: Lent<P>, clock: () 
       if (order.lies && LIES.has(order.act) && !d.up) return { ...order, high: 0, row: d.row };
       if (d.slot !== null) { world.drop(d.slot); d.slot = null; }
       if (!d.up) {
-        const sort = lent.sort(p), to = lent.then(p, order.act, order.since === undefined ? 0 : t - order.since + OVER), root = rootOf(p);
+        const sort = lent.sort(p), to = lent.after(p, order.act, order.since === undefined ? 0 : t - order.since + OVER), root = rootOf(p);
         if (!sort || !to) { leave(p, d); return order; }
         d.up = { since: t, blend: rising(sort, d.cells.slice(), root, to, root) };
       }
@@ -58,10 +58,10 @@ export const fallen = <P extends Body>(world: Physics, lent: Lent<P>, clock: () 
       if (share >= 1) { leave(p, d); return order; }
       d.up.blend(share, d.cells);
       lent.write(p, d.row, d.cells);
-      return { ...order, high: 0, row: d.row };
+      return { ...order, high: 0, pace: 0, row: d.row };
     },
     /** Forgets who is not in the street any more. */
-    step: (people: ReadonlySet<P>): void => { for (const [p, d] of down) if (!people.has(p)) leave(p, d); },
+    step: (people: readonly P[]): void => { for (const [p, d] of down) if (!people.includes(p)) leave(p, d); },
     clear: (): void => { for (const [p, d] of down) leave(p, d); },
   };
 };

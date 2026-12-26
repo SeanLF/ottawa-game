@@ -122,6 +122,13 @@ test("the page hears of him every frame, for the last time when he lies, and pay
   frame();
   assert.equal(worker.told.length, sent);
 });
+test("each square of ground is told once, however often it is asked for", () => {
+  const { p, worker, frame } = city();
+  for (const x of [1, 2, 3]) p.begin({ x, y: -SIDE / 2, z: 5, face: 0 }, { sort: "Male_Adult", root: { size: 1 }, cells: upright(), speed: [0, 0, 0] }, () => undefined);
+  for (let n = 0; n < 50; n += 1) frame();
+  const keys = worker.told.flatMap((m) => (m.do === "tile" ? [`${m.tile.i},${m.tile.j}`] : []));
+  assert.ok(keys.length > 0 && new Set(keys).size === keys.length, keys.join(" "));
+});
 test("a step that is late is not asked for twice", () => {
   const { p, worker } = city();
   p.begin({ x: 0, y: 0, z: 5, face: 0 }, { sort: "Male_Adult", root: { size: 1 }, cells: upright(), speed: [0, 0, 0] }, () => undefined);
@@ -132,7 +139,15 @@ test("twelve fall at most, and the walls stand in the frame of the picture", () 
   const { p, worker } = city();
   const all = Array.from({ length: 13 }, (_, k) => p.begin({ x: k, y: -SIDE / 2, z: 5, face: 0 }, { sort: "Male_Adult", root: { size: 1 }, cells: upright(), speed: [0, 0, 0] }, () => undefined));
   assert.deepEqual(all, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, null]);
+  for (let n = 0; n < 40; n += 1) p.step(1 / 60);
   const tile = worker.told.find((m) => m.do === "tile");
   assert.ok(tile?.do === "tile");
   assert.deepEqual([...tile.tile.walls], [1, -2, 3, -4]);
+});
+test("a car seems as fast as it is, however uneven the frames are", () => {
+  const car: Rolling = { of: {}, model: "sedan", x: 0, y: 0, z: 5, face: 0, vx: 12, vy: 0, front: 2.3, rear: -2.3, wide: 1.85, heavy: 1600 }, { p, worker } = city([car]);
+  p.begin({ x: 6, y: 0, z: 5, face: 0 }, { sort: "Male_Adult", root: { size: 1 }, cells: upright(), speed: [0, 0, 0] }, () => undefined);
+  for (const dt of [0.016, 0.03, 0.008, 0.033, 0.016]) { car.x += car.vx * dt; p.step(dt); worker.late?.(); }
+  const ticks = worker.told.flatMap((m) => (m.do === "tick" ? [m] : []));
+  ticks.slice(1).forEach((m, k) => { assert.ok(Math.abs((m.rides[1] - ticks[k].rides[1]) / m.dt - 12) < 0.01); });
 });

@@ -33,6 +33,8 @@ import { past } from "./past";
 import { drives, roadway, walks } from "./roads";
 import { skies } from "./skies";
 import { runaway } from "./street/runaway";
+import type { Sort as Skeleton } from "./physics/body.ts";
+import type { Lent } from "./physics/fallen.ts";
 import { inHand, trail } from "./street/clasp.ts";
 import { witness } from "./street/witness";
 import { crew, throng, tick } from "./day";
@@ -42,7 +44,7 @@ interface Way { kind: number; ends: [number, number]; at: Float32Array; far: Flo
 export interface Person { kind: number; x: number; y: number; z: number; face: number; size: number; pace: number; way: number; forth: boolean; s: number; side: number; act: number[]; own: number; shy?: Shy; /** What stands near, asked again every few frames. */ about?: Iterable<Near> }
 interface Near { x: number; y: number; r: number; moving?: boolean; vx?: number; vy?: number }
 interface Part { /** Seconds he has not thought about yet, while he is far away. */ owes?: number; habit: string; does: Member; shown: string; lead?: Person; mate?: Person; rolled: number; look: number; dog?: Dog; kid: boolean; nerves: Nerves; seen?: Alarm; plays: string; told?: Order; /** What somebody pushed and let go of. */ stood?: { at: Person; what: string }; track?: Track; gait: Gait; /** How far away the last of those is who belong to him. */ lag: number; /** Of the one he goes beside. */ keeps?: Keeps; /** Of the one he goes before with a microphone. */ asks?: Asks; /** Of the horse he sits on: its gait, the one before, and how fast it turns. */ hoofs?: { now: Hooves; was: Hooves; turns: number }; /** The frame it was last here in. */ here: number }
-export interface Order { act: string; since?: number; pace?: number; to?: [dx: number, dy: number]; from?: { x: number; y: number }; /** He goes backwards and keeps his face to it. */ backs?: boolean; ill?: number; keep?: boolean | number; gone?: boolean; /** Whom he goes to: he keeps no distance from that one. */ by?: Person; into?: boolean; lies?: boolean; /** Metres above the ground: something threw them. */ high?: number; /** On a horse of this kind: `pace` and `to` are for the horse, and its gait comes from how fast it goes. */ mount?: { kind: number } }
+export interface Order { act: string; since?: number; pace?: number; to?: [dx: number, dy: number]; from?: { x: number; y: number }; /** He goes backwards and keeps his face to it. */ backs?: boolean; ill?: number; keep?: boolean | number; gone?: boolean; /** Whom he goes to: he keeps no distance from that one. */ by?: Person; into?: boolean; lies?: boolean; /** The one pose that he is drawn in, whatever the act says. */ row?: number; /** Metres above the ground: something threw them. */ high?: number; /** On a horse of this kind: `pace` and `to` are for the horse, and its gait comes from how fast it goes. */ mount?: { kind: number } }
 export interface Rule { least: number; begin: (people: Person[], dt: number) => void; of: (p: Person) => Order | null; pet?: (d: Dog) => PetOrder | null; placed?: () => void }
 export interface PetOrder { act: DogAct; since?: number; back?: boolean; pace?: number; to?: [dx: number, dy: number]; ill?: number; gone?: boolean }
 export interface Dog { x: number; y: number; z: number; face: number; breed: number; own: number; size: number; act: "walk" | "run" | "stand" | "sniff"; from?: { x: number; y: number } }
@@ -82,7 +84,7 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
     return (w.open = bad / n < 0.15);
   };
   const { all } = draw;
-  let rule: Rule | null = null, street: Rule | null = null, frame = 0;
+  let rule: Rule | null = null, street: Rule | null = null, lays = (_: Person, order: Order | null): Order | null => order, frame = 0;
   const people: Person[] = [], act = (kind: number, name: string, pace = 0): number[] => { const [first, count, fps, speed] = all[kind].acts[name]; return [first, count, speed ? fps * pace / speed : fps * (0.9 + chance() * 0.2), chance() * count]; };
   const parts = new WeakMap<Person, Part>();
   const enter = (does: Member, habit: string, pace: number, rain: number, kind: number, rest: Omit<Person, "kind" | "act" | "own" | "size" | "pace">, lead?: Person): Person => { const shown = doing(does, does.carry, rain).act, one: Person = { ...rest, kind, size: does.size, pace, act: act(kind, shown, pace / does.size), own: Math.floor(chance() * 4096) }; people.push(one); parts.set(one, { habit, does, shown, lead, rolled: 0, look: 0, kid: false, nerves: { scare: null, calm: {} }, plays: shown, gait: gait(), lag: 0, here: frame }); return one; };
@@ -358,6 +360,7 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
     if ((old?.to || (old?.ill !== undefined && order.ill === undefined)) && !order.to && pace) join(p);
     if (from && !order.to && !passing(part.track, t)) { const w = ways[p.way], [, , dx, dy] = spot(w, p.forth ? p.s : w.long - p.s); if (((from.x - p.x) * dx + (from.y - p.y) * dy) * (p.forth ? 1 : -1) > 0.3 * Math.hypot(from.x - p.x, from.y - p.y)) back(p); }
     if (order.mount) { part.told = order; return; }
+    if (order.row !== undefined) { p.act = [order.row, 1, 0, 0, 0, 1, 0, 0]; part.plays = ""; part.told = order; return; }
     const [first, count, fps, speed] = acts[plays] ?? acts.stand, beats = speed ? (fps * pace) / p.size / speed : fps, strides = speed > 0 && since === undefined;
     if (part.plays !== plays || old?.since !== since) { if (!strides) shift(p, [first, count, beats, since === undefined ? chance() * count : ((-since * beats) % count + count) % count]); }
     else if (!strides && Math.abs(p.act[2] - beats) > 1e-6) { const f = t * p.act[2] + p.act[3] - t * beats; p.act[2] = beats; p.act[3] = ((f % count) + count) % count; }
@@ -516,7 +519,7 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
       if (part) part.owes = 0;
       if (part?.does.act === "high") { if (part.lead) { perches(p, part, part.lead, dt); continue; } part.does = { ...part.does, act: "led" }; part.shown = "led"; part.plays = ""; }
       if (part && !part.lead && (backwards(part.does.act) || isHeld(part.does.act))) { part.does = { ...part.does, act: "walk" }; part.asks = undefined; part.shown = doing(part.does, part.does.carry, rain).act; if (!part.told) part.plays = ""; }
-      const told = part ? rule?.of(p) ?? (rule ? null : aftermath.of(p)) ?? street?.of(p) ?? runaway.of(p) ?? witness.of(p, { child: child(p), spared: spared(p), minds: part.kid || part.shown === "pram", lead: part.lead && child(p) ? parts.get(part.lead)?.told ?? null : null }) : null, order = part ? heeds(part.shown === "shoulders" ? "shoulders" : part.does.act, part.lead !== undefined, told) : told, low = part !== undefined && isLow(part.does.act), tied = part !== undefined && (part.does.act === "led" || isHeld(part.does.act));
+      const told = part ? rule?.of(p) ?? (rule ? null : aftermath.of(p)) ?? street?.of(p) ?? runaway.of(p) ?? witness.of(p, { child: child(p), spared: spared(p), minds: part.kid || part.shown === "pram", lead: part.lead && child(p) ? parts.get(part.lead)?.told ?? null : null }) : null, order = lays(p, part ? heeds(part.shown === "shoulders" ? "shoulders" : part.does.act, part.lead !== undefined, told) : told), low = part !== undefined && isLow(part.does.act), tied = part !== undefined && (part.does.act === "led" || isHeld(part.does.act));
       if (part && !order && !p.pace && !part.lead && (frame + p.own) % 40 === 0 && over(part.habit, town.get().hour)) { part.habit = "going home"; part.mate = undefined; stroll(p, rain); }
       if (part && order) obey(p, part, order, rain);
       else if (part?.told) { part.told = undefined; part.plays = ""; }
@@ -612,6 +615,6 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
   /** Animals nobody sits on: they stand where they were left. */
   const herd: Loose[] = [], trod = [0, 1, 0, 0, 0, 1, 0, 0] as Person["act"];
   const rest = (): void => { draw.begin(); goods?.begin(); pack?.begin(); };
-  return { step, rest, people, parts, joins, limps, dogs: pets, child, spared, spare, herd, nameOf: (p: Person): string => all[p.kind].id, /** What happens to him is no joke, see habits.json. */ quiet: (p: Person): boolean => QUIET.has(parts.get(p)?.habit ?? ""), alight, learn: draw.learn, hire: draw.hire, beast: draw.beast, rule: (to: Rule | null): void => { rule = to; if (to) putDown(); afresh(); }, minds: (to: Rule): void => { street = to; } };
+  return { step, rest, people, parts, joins, limps, dogs: pets, child, spared, spare, herd, nameOf: (p: Person): string => all[p.kind].id, /** What happens to him is no joke, see habits.json. */ quiet: (p: Person): boolean => QUIET.has(parts.get(p)?.habit ?? ""), alight, learn: draw.learn, /** Rows for bodies that the physics moves, by person. */ lend: async (count: number): Promise<Lent<Person>> => { const l = await draw.lend(count); return { sort: (p) => l.sort(p.kind) as Skeleton | null, take: (p) => l.take(p.kind), give: (p, row) => { l.give(p.kind, row); }, now: (p) => l.now(p.kind, p.act, uni.uT.value), after: (p, act, age) => l.after(p.kind, act, age), write: (p, row, cells) => { l.write(p.kind, row, cells); } }; }, /** Whoever was thrown is drawn as he fell. */ lays: (to: (p: Person, order: Order | null) => Order | null): void => { lays = to; }, hire: draw.hire, beast: draw.beast, rule: (to: Rule | null): void => { rule = to; if (to) putDown(); afresh(); }, minds: (to: Rule): void => { street = to; } };
 };
 export type Folk = Awaited<ReturnType<typeof folk>>;

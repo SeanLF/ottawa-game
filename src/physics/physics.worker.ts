@@ -1,10 +1,11 @@
 import * as R from "@dimforge/rapier3d-compat";
 import type { Tells, Told } from "./wire.ts";
-import { stage } from "./world.ts";
+import { stage, warmed } from "./world.ts";
 
 const scope = self as unknown as { onmessage: ((e: MessageEvent<Told>) => void) | null; postMessage: (m: Tells, move?: Transferable[]) => void };
 void R.init().then(() => {
   const all = stage(R);
+  warmed(R);
   scope.onmessage = ({ data }) => {
     switch (data.do) {
       case "tile": all.tile(data.tile); return;

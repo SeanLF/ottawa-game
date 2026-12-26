@@ -1,8 +1,9 @@
+import type { Ride } from "../traffic";
 import { ram } from "./ram.ts";
 
 interface Spot { x: number; y: number }
 /** Something with wheels that comes along the street or the rails. */
-export interface Rolling extends Spot { z: number; dx: number; dy: number; front: number; rear: number; wide: number; v: number }
+export interface Rolling extends Spot { z: number; dx: number; dy: number; front: number; rear: number; wide: number; v: number; fleet?: string; model?: string; team?: Ride["team"] }
 export interface Blow { speed: number; vx: number; vy: number; up: number }
 const { least, nose, body, graze, carries, aside, up } = ram.struck;
 /** What a vehicle does to him on foot: full on with its front, a graze and a push with its flank, nothing when it only creeps. */

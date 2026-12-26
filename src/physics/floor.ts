@@ -6,17 +6,23 @@ import numbers from "./numbers.json" with { type: "json" };
 export interface Tile { i: number; j: number; heights: Float32Array; walls: Float32Array }
 const { side, cells, grip, wall, high, near, keeps } = numbers.floor, ROW = cells + 1;
 export const SIDE = side, tileKey = (i: number, j: number): string => `${i},${j}`;
-/** Fills in a square from whoever knows the ground. */
-export const tileOf = (i: number, j: number, height: (x: number, z: number) => number, walls: ArrayLike<number>): Tile => {
+/** Fills in a square from whoever knows the ground, one column of heights at a time, so that nobody has to wait for all of it. */
+export const filling = (i: number, j: number, height: (x: number, z: number) => number, walls: ArrayLike<number>): (() => Tile | null) => {
   const heights = new Float32Array(ROW * ROW);
-  for (let c = 0; c < ROW; c += 1) for (let r = 0; r < ROW; r += 1) heights[c * ROW + r] = height((i + c / cells) * side, (j + r / cells) * side);
-  return { i, j, heights, walls: Float32Array.from(walls) };
+  let c = 0;
+  return () => {
+    for (let r = 0; r < ROW; r += 1) heights[c * ROW + r] = height((i + c / cells) * side, (j + r / cells) * side);
+    c += 1;
+    return c < ROW ? null : { i, j, heights, walls: Float32Array.from(walls) };
+  };
 };
-/** The squares that somebody can touch soon who is there and moves so. */
+export const tileOf = (...from: Parameters<typeof filling>): Tile => { const next = filling(...from); let tile = next(); while (!tile) tile = next(); return tile; };
+/** The squares that somebody can touch soon who is there and moves so, the one under him first. */
 export const reached = (x: number, z: number, vx = 0, vz = 0): [number, number][] => {
   const out: [number, number][] = [], x1 = Math.max(x, x + vx) + near, z1 = Math.max(z, z + vz) + near;
   for (let i = Math.floor((Math.min(x, x + vx) - near) / side); i * side < x1; i += 1) for (let j = Math.floor((Math.min(z, z + vz) - near) / side); j * side < z1; j += 1) out.push([i, j]);
-  return out;
+  const off = ([i, j]: [number, number]): number => Math.hypot((i + 0.5) * side - x, (j + 0.5) * side - z);
+  return out.sort((a, b) => off(a) - off(b));
 };
 /** The ground and its walls, as far as somebody has told of them. */
 export const floors = (R: Engine, world: Rapier.World) => {

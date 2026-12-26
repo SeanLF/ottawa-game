@@ -1,5 +1,5 @@
 import { DataUtils, Matrix4, Quaternion, Vector3 } from "three";
-import type { Jumped } from "../player/jumper.ts";
+import type { Jumped, Moved } from "../player/jumper.ts";
 import { type Move, much, pictureAt, type Playing, rows } from "./rows.ts";
 
 /** What bake.mjs wrote: a row holds the turns of all bones as seen from the ground, and where his hips are. */
@@ -14,7 +14,7 @@ export const mixer = ({ fps, wide, acts, bones, above, rest: places }: Sheet, mo
   const n = bones.length, own = Float32Array.from(moves, (v) => DataUtils.fromHalfFloat(v)), rest = bones.map((_, k) => new Vector3().fromArray(places, k * 3)), gaps = rest.map((p, k) => (above[k] < 0 ? p.clone() : p.clone().sub(rest[above[k]]))), arm = bones.map((b) => new RegExp(`^${ARM}`).test(b));
   const takes = Object.fromEntries(Object.entries(rows).map(([id, { body }]) => [id, bones.map((b) => OF[body].test(b))])) as Record<Move, boolean[]>, at = bones.map(() => new Vector3()), q = new Quaternion(), goal = new Quaternion(), p = new Vector3(), aim = new Quaternion(), turn = new Quaternion(), m = new Matrix4();
   const out: Jumped = { cells: new Float32Array(n * 12), turns: bones.map(() => new Quaternion()), hips: new Vector3(), share: 0, sinks: 0 };
-  return (base: Jumped, now: Playing, { aside, tilt, own: sees }: Seen): Jumped => {
+  return (base: Moved, now: Playing, { aside, tilt, own: sees }: Seen): Jumped => {
     const row = rows[now.id], [first, count] = acts[sees && `${now.id}-own` in acts ? `${now.id}-own` : now.id], x = pictureAt(now, count, fps), low = Math.floor(x), f = x - low, high = row.loops ? (low + 1) % count : Math.min(count - 1, low + 1), share = much(now), a = (first + low) * wide, b = (first + high) * wide, whole = row.body === "whole";
     aim.setFromAxisAngle(UP, whole ? 0 : followed(aside)).multiply(turn.setFromAxisAngle(LEFT, whole ? 0 : -(sees ? tilt + row.lifts * RAD : tilt * HALF)));
     for (let k = 0; k < n; k += 1) {

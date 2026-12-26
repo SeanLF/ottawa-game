@@ -1,5 +1,5 @@
 import { DataUtils, Matrix4, Quaternion, Vector3 } from "three";
-import type { Jumped } from "./jumper.ts";
+import type { Jumped, Moved } from "./jumper.ts";
 
 /** What crouch.mjs wrote: a row holds the turns of all bones as seen from the ground, and where his hips are. An act has its first row, how many, pictures a second and metres a second. */
 export interface Sheet { wide: number; acts: Record<"wait" | "go" | "slide" | "lies" | "creeps", [first: number, count: number, fps: number, speed: number]>; bones: string[]; above: number[]; rest: number[]; /** What of him can touch the ground: a bone, from its joint to there, and how thick he is there. First the balls of his feet. */ touches: [bone: number, x: number, y: number, z: number, thick: number][] }
@@ -24,7 +24,7 @@ export const croucher = ({ wide, acts, bones, above, rest: places, touches }: Sh
   return {
     /** Which part of a round of two steps is done, for the sound of his feet, or of two pushes when he crawls. */
     phase: (crawls: boolean): number => (crawls ? creep : phase),
-    step: (dt: number, base: Jumped, { much, lies, slides, since, speed, back }: Low): Jumped => {
+    step: (dt: number, base: Moved, { much, lies, slides, since, speed, back }: Low): Jumped => {
       const [, all, , pace] = acts.go, metres = (pace * all) / acts.go[2], round = (acts.creeps[3] * acts.creeps[1]) / acts.creeps[2], still = 1 - Math.min(1, base.share);
       goes = Math.min(1, Math.max(0, goes + (speed > STARTS && !slides ? dt : -dt) / MIXES));
       phase = (((phase + ((back ? -dt : dt) * Math.min(speed, MOST)) / metres) % 1) + 1) % 1;
