@@ -25,6 +25,7 @@ import { bends } from "../old/relief";
 import { rowOf, stationOf, titleOf } from "../stations/stations.ts";
 import { stood } from "../old/stock";
 import { oneCopy } from "../onecopy";
+import { photo } from "../packed/photo";
 import { past } from "../past";
 import { blobOf } from "../pixels";
 import { forgetRoofs, roofs } from "../design/roofs";
@@ -74,7 +75,7 @@ const tried = async <T>(job: () => Promise<T>, left = TRIES): Promise<T> => {
 };
 export const aerial = (tile: Pick<Block, "i" | "j" | "air" | "haveAir" | "fine" | "gone" | "plain">, size: number) => {
   tile.fine = size;
-  tried(() => opaque(way(`/air/${tile.i}/${tile.j}`), true, { size: size === 1024 ? 0 : size })).then((t) => { const old = tile.air.value; if (tile.gone || (tile.fine > size && tile.haveAir.value)) { t.dispose(); return; } tile.air.value = t; tile.haveAir.value ||= tile.plain ? FAINT : 1; if (old !== blank) old.dispose(); }, (e) => { console.warn("no air photo", tile.i, tile.j, size, String(e)); });
+  tried(() => photo(way(`/air/${tile.i}/${tile.j}`), size === 1024 ? 0 : size)).then((t) => { const old = tile.air.value; if (tile.gone || (tile.fine > size && tile.haveAir.value)) { t.dispose(); return; } tile.air.value = t; tile.haveAir.value ||= tile.plain ? FAINT : 1; if (old !== blank) old.dispose(); }, (e) => { console.warn("no air photo", tile.i, tile.j, size, String(e)); });
 };
 const FINE = 255 / 32, COARSE = 255 / 16;
 /** Added to the kind of a house that src/houses or a model from src/parts draws in Today: its plain walls stand in Solarpunk only. core.ts knows the same number. */

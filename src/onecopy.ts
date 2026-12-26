@@ -1,5 +1,7 @@
 import type { BufferAttribute, BufferGeometry, CanvasTexture, InterleavedBuffer } from "three";
 
+/** Gives the memory of a buffer back at once. Without it a worker keeps every picture it ever read until its own collection, which nobody can ask for from outside. */
+export const free = ({ buffer }: { buffer: ArrayBuffer }): void => { if (!buffer.detached) buffer.transfer(0); };
 type Kept = BufferAttribute | InterleavedBuffer;
 function empty(this: Kept): void { this.array = this.array.slice(0, 0); }
 /** Lets go of the numbers of a shape as soon as they lie in graphics memory. Only for shapes nobody reads, changes or brings back after dispose(): three.js sends them once and then needs no more than their count. */
