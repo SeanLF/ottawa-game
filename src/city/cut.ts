@@ -2,7 +2,8 @@ type Spot = [x: number, y: number];
 /** The block a piece lies over, seen from its owner: itself, east, north, west, south, or none of these. */
 export const SIDES = [[0, 0], [1, 0], [0, 1], [-1, 0], [0, -1]] as const, BEYOND = SIDES.length;
 
-const keep = (ring: Spot[], axis: 0 | 1, line: number, sign: 1 | -1): Spot[] => ring.flatMap((a, k) => {
+/** What of a ring lies on one side of a line. A ring that is cut in two keeps edges along the line that run forth and back. */
+export const keep = (ring: Spot[], axis: 0 | 1, line: number, sign: 1 | -1): Spot[] => ring.flatMap((a, k) => {
   const b = ring[(k + 1) % ring.length], da = (a[axis] - line) * sign, db = (b[axis] - line) * sign, out: Spot[] = da >= 0 ? [a] : [];
   if (da * db < 0) { const t = da / (da - db); out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); }
   return out;

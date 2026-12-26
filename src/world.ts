@@ -1,6 +1,7 @@
 import { me } from "./core";
 import flows from "./flow.json";
 import { restored, shape, type State } from "./state";
+import { versionOf } from "./versions";
 import { climate, monthOf, type Season } from "./calendar";
 
 export { shape, type State };
@@ -8,22 +9,30 @@ const KEY = "world", ears = new Set<(now: State, old: State) => void>(), url = n
 const saved = (): unknown => { try { const was = JSON.parse(localStorage.getItem(KEY) ?? "{}"); return "season" in was && !("month" in was) ? { ...was, month: monthOf[was.season as Season] } : was; } catch { return {}; } };
 const first = () => restored(url.has("still") ? {} : { ...saved() as object, game: sessionStorage.getItem("game") }, {
   ...(url.has("hour") && { hour: Number(url.get("hour")) }), ...(url.has("season") && { month: monthOf[url.get("season") as Season] }), ...(url.has("month") && { month: Number(url.get("month")) }),
-  ...((url.has("hour") || url.has("month")) && { now: false }), ...(url.has("now") && { now: true }), ...(url.has("dream") && { style: url.get("dream") === "1" ? "solarpunk" : "today" }),
-  ...(url.has("game") && { game: url.get("game") }), ...(url.has("ride") && { ride: url.get("ride") }), ...(url.has("camera") && { camera: url.get("camera") }),
+  ...((url.has("hour") || url.has("month")) && { now: false }), ...(url.has("now") && { now: true }), ...(url.has("dream") && { style: url.get("dream") === "1" ? "solarpunk" : "today" }), ...(url.has("style") && { style: url.get("style") }), ...(!url.has("hour") && versionOf(url.get("style") as State["style"])?.hour !== undefined && { hour: versionOf(url.get("style") as State["style"])?.hour, now: false }),
+  ...(url.has("game") && { game: url.get("game") }), ...(url.has("ride") && { ride: url.get("ride") }), ...(url.has("fly") && { fly: url.get("fly") }), ...(url.has("camera") && { camera: url.get("camera") }),
 });
-let state: State = first();
+let state: State = first(), gooseClock: Pick<State, "hour" | "now"> | null = null;
 export const world = {
   get: () => state,
   set: (more: Partial<State>) => {
     const old = state, next = shape.safeParse({ ...old, ...(("hour" in more || "month" in more) && { now: false }), ...more });
     if (!next.success) return;
     state = next.data;
-    if (!url.has("still")) { localStorage.setItem(KEY, JSON.stringify({ ...state, game: undefined })); sessionStorage.setItem("game", state.game); }
+    if (state.game === "goose" && !gooseClock) gooseClock = { hour: old.hour, now: old.now };
+    if (!url.has("still")) {
+      localStorage.setItem(KEY, JSON.stringify({ ...state, ...gooseClock, game: undefined }));
+      sessionStorage.setItem("game", state.game === "goose" ? "none" : state.game);
+    }
+    if (state.game !== "goose") gooseClock = null;
     ears.forEach((f) => { f(state, old); });
   },
   on: (f: (now: State, old: State) => void) => { ears.add(f); return () => ears.delete(f); },
 };
-export const layers = () => state.layers[me.dream ? "solarpunk" : "today"];
+let whole: State["layers"]["today"] | null = null, bare = state.layers.today;
+/** In the 1890s neither buses nor trains run in the streets. */
+const railless = (today: State["layers"]["today"]): State["layers"]["today"] => { if (today !== whole) { whole = today; bare = { ...today, transit: false }; } return bare; };
+export const layers = () => (me.dream ? state.layers.solarpunk : (state.style as string) === "old" ? railless(state.layers.today) : state.layers.today);
 export const flow = (who: keyof typeof flows.hours): number => {
   const row = flows.hours[who], h = state.hour % 24, k = Math.floor(h);
   return (row[k] + (row[(k + 1) % 24] - row[k]) * (h - k)) / 100 * flows.seasons[who][climate(state.month).season];

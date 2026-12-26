@@ -8,7 +8,7 @@ const LIKE: Record<string, string[]> = { food: ["kitchen", "cafe"], market: ["ma
 export const dreamed = (plan: Plan): Plan => {
   const left = [...places], given = new Map<Room, Room>();
   let last = "";
-  const all = plan.stories.flatMap((s) => s.rooms).filter((r) => !r.shut).sort((a, b) => b.area - a.area || a.at[0] - b.at[0]);
+  const all = plan.stories.flatMap((s) => s.rooms).filter((r) => !r.shut && r.door && !r.fitted).sort((a, b) => Number(a.late ?? false) - Number(b.late ?? false) || b.area - a.area || a.at[0] - b.at[0]);
   for (const r of all) {
     if (!left.length) left.push(...places.filter(([, , least]) => least === 0));
     const fits = left.filter(([, kit, least]) => (r.area > WIDE ? least <= r.area : least === 0) && kit !== last), like = fits.filter(([, kit]) => LIKE[r.group]?.includes(kit)), some = r.area > WIDE && fits.some(([, , least]) => least > 0) ? fits.filter(([, , least]) => least > 0) : like.length ? like : fits, one = some[0] ?? fits[0] ?? left[0];

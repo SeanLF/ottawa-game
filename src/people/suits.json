@@ -1,0 +1,12 @@
+{
+  "coat": 0.5,
+  "suit": { "model": "suit-1", "cut": "suit" },
+  "winter": { "model": "coat-3", "cut": "wool" },
+  "people": [
+    { "body": "Male_Adult_03", "suit": "#1b1e25", "tie": "#565a63", "coat": "#17181b", "scarf": "#4b4f57" },
+    { "body": "Male_Adult_08", "suit": "#1a2130", "tie": "#5b5468", "coat": "#1c212b", "scarf": "#8b8577" },
+    { "body": "Female_Adult_05", "suit": "#1c1c1f", "tie": "#ffffff", "coat": "#1b1b1e", "scarf": "#6d6a72" },
+    { "body": "Female_Adult_09", "suit": "#23262d", "tie": "#ffffff", "coat": "#23262d", "scarf": "#7a5f6c" },
+    { "body": "Male_Adult_02", "suit": "#2a2c31", "tie": "#6a5a48", "coat": "#202227", "scarf": "#5a6068", "cut": "parka" }
+  ]
+}

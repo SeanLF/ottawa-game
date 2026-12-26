@@ -24,8 +24,8 @@ export const afar = (s: Sink, f: Frame, face: Face, at: Stand) => {
   if (tall > 0) for (const { unit, wide } of along(face.ground.units, u1 - u0, face.each)) {
     const a = u, b = (u += wide), shop = unit.kind === "shop", high = g + Math.min(SHOP, tall - 0.6);
     if (unit.kind === "wall") continue;
-    const w = shop ? wide * 0.88 : wide * 0.6, m = (a + b) / 2, room = at.rooms.find((r) => m >= r.from && m <= r.to)?.code ?? at.room, low = shop ? g + 0.48 : unit.kind === "window" ? g + tall * 0.24 : g + 0.05;
-    if (unit.kind === "gate") rect(s, f, m - w / 2, m + w / 2, g, high, PROUD, dyed(unit.tone ?? face.frame, "boards"));
+    const w = shop ? wide * 0.88 : wide * 0.6, m = (a + b) / 2, room = at.rooms.find((r) => m >= r.from && m <= r.to)?.code ?? at.room, low = shop ? g + (face.aged ? 0.67 : 0.48) : unit.kind === "window" ? g + tall * 0.24 : g + 0.05;
+    if (unit.kind === "gate") rect(s, f, m - w / 2, m + w / 2, g, unit.tall ? g + unit.tall : high, PROUD, dyed(unit.tone ?? face.frame, "boards"));
     else pane(s, f, [[m - w / 2, low], [m + w / 2, low], [m + w / 2, high], [m - w / 2, high]], PROUD, room, seed, g);
     const sign = unit.sign ?? face.ground.sign, over = g + Math.min(tall - 0.05, SHOP + 0.86), board = sign ? dyed(sign, "boards") : null;
     if (board) rect(s, f, a, b, high + 0.02, over, 0.1, board);

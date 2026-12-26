@@ -198,6 +198,47 @@ def hands(g):
             press(p, 9); p.wait_for_timeout(900); check("the drawing has no line for the touchpad with 17 buttons", p.get_by_role("img", name="Touchpad").count() == 0 and p.get_by_role("img", name="Options").count() > 0, [p.get_by_role("img", name=n).count() for n in ("Touchpad", "Options")]); print(picture(p, "hands-sheet")); press(p, 1); p.wait_for_timeout(500)
             press(p, 13); p.wait_for_timeout(1200); large = p.evaluate(BOXES); print(picture(p, "hands-map-pad")); p.mouse.move(200, 200); p.mouse.move(420, 260, steps=4); p.wait_for_timeout(500); after = p.evaluate(BOXES); print(picture(p, "hands-map-mouse")); moved = {k: [large.get(k), after.get(k)] for k in large.keys() | after.keys() if large.get(k) != after.get(k)}; check("large map: nothing moves or grows", not moved, moved)
         c.close()
+def feats(g):
+    card = g.get_by_role("status", name="Achievement"); happen = lambda *a: g.evaluate("(a) => lab.happen(...a)", list(a)); boxes = lambda: g.evaluate("() => [...document.querySelectorAll('[role=search], [data-map]')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height]; })")
+    g.keyboard.press("Escape"); g.wait_for_timeout(400); was = boxes(); happen("caught"); happen("asked"); g.wait_for_timeout(700); print(picture(g, "feats-card")); check("one card at a time, the first one first", card.count() == 1 and "Apprehended, Politely" in card.inner_text(), card.all_inner_texts()); b = card.bounding_box(); size = g.viewport_size
+    check("it stays above the middle and leaves the search alone", b["y"] + b["height"] < size["height"] / 2 - 40 and b["x"] + b["width"] <= was[0][0] and boxes() == was, [b, was]); g.wait_for_timeout(5000); check("then the next", "Strongly Worded" in card.inner_text(), card.all_inner_texts()); g.wait_for_timeout(5400); check("then none", card.count() == 0)
+    happen("caught"); g.wait_for_timeout(500); check("nothing is won twice", card.count() == 0); g.keyboard.press("h"); g.wait_for_timeout(500); print(picture(g, "feats-sheet")); g.get_by_role("button", name="Achievements").click(); g.wait_for_timeout(600); roll = g.get_by_role("dialog"); words = roll.inner_text(); print(picture(g, "feats-list"))
+    check("the list shows what he has, and hides the rest", "Apprehended, Politely" in words and "They Do Not Always" not in words and words.count("???") >= 8, words[:300]); g.keyboard.press("Escape"); g.wait_for_timeout(400); check("Escape closes it", g.get_by_role("dialog").count() == 0)
+    c = g.context.browser.new_context(viewport={"width": 390, "height": 844}, color_scheme="dark"); p = c.new_page(); p.add_init_script("navigator.getGamepads = () => [];"); p.goto(g.url, wait_until="domcontentloaded"); p.wait_for_function("() => Number(document.body.dataset.tiles) >= 9", timeout=90000); p.wait_for_timeout(2500); p.keyboard.press("Escape"); p.evaluate("lab.happen('high', '', 400)"); p.wait_for_timeout(700); print(picture(p, "feats-card-390")); b = p.get_by_role("status", name="Achievement").bounding_box(); check("on 390 px it fits below the bar", b["x"] >= 0 and b["x"] + b["width"] <= 390 and b["y"] >= 46, b)
+    p.wait_for_timeout(5500); p.reload(); p.wait_for_function("() => Number(document.body.dataset.tiles) >= 9", timeout=90000); p.wait_for_timeout(2000); p.keyboard.press("h"); p.wait_for_timeout(500); p.get_by_role("button", name="Achievements").click(); p.wait_for_timeout(500); check("a reload keeps it", "Refusal of the Ground" in p.get_by_role("dialog").inner_text()); print(picture(p, "feats-list-390")); c.close()
+def noticed(g):
+    def tap(k): g.evaluate("k => { window.pad.buttons[k] = { pressed: true, value: 1 }; }", k); g.wait_for_timeout(140); g.evaluate("k => { window.pad.buttons[k] = { pressed: false, value: 0 }; }", k); g.wait_for_timeout(400)
+    g.context.grant_permissions(["clipboard-read", "clipboard-write"]); g.set_viewport_size({"width": 1000, "height": 720}); g.keyboard.press("Escape"); g.wait_for_timeout(6500); card, note = g.get_by_role("status", name="Achievement"), g.get_by_role("status").filter(has_text="Link copied")
+    g.keyboard.press("l"); card.wait_for(timeout=4000); g.wait_for_timeout(400); a, b = card.bounding_box(), note.bounding_box(); print(picture(g, "feats-notice")); check("a key he pressed is announced", "Come and Look at This" in card.inner_text(), card.all_inner_texts()); check("below the notice, not on it", a["y"] >= b["y"] + b["height"], [a, b])
+    g.wait_for_timeout(5500); tap(9); tap(12); g.wait_for_timeout(500); roll = g.get_by_role("dialog"); words = roll.inner_text(); check("the controller opens the list", "Achievements" in words and "Come and Look at This" in words, words[:200]); check("the place he stands at was noticed by itself", "Higher Education, Exterior" in words, words[:400])
+    top = lambda: roll.evaluate("e => Math.max(...[...e.querySelectorAll('div')].map((d) => d.scrollTop))"); g.evaluate("window.pad.axes[1] = 1"); g.wait_for_timeout(700); g.evaluate("window.pad.axes[1] = 0"); check("the left stick scrolls it", top() > 150, top()); print(picture(g, "feats-list-pad")); tap(1); check("the round button closes it", g.get_by_role("dialog").count() == 0)
+def chased(g):
+    g.keyboard.press("Escape"); g.evaluate("""() => { window.heard = []; window.cards = []; lab.onHappen((e) => heard.push([e.what, e.kind, e.much])); let on = ''; setInterval(() => { const t = document.querySelector('[aria-label=Achievement] .font-semibold')?.textContent ?? ''; if (t && t !== on) cards.push(t); on = t; }, 80); }""")
+    heard = lambda what: [e for e in g.evaluate("heard") if e[0] == what]; cards = lambda: g.evaluate("cards"); ride = lambda: g.evaluate("lab.world.get().ride")
+    leaves = lambda: g.get_by_role("img", name=re.compile("^[1-9] of . maple leaves")).count() > 0
+    def until(done, seconds):
+        for _ in range(int(seconds * 4)):
+            if done(): return True
+            g.wait_for_timeout(250)
+        return False
+    def steal():
+        until(lambda: g.evaluate("(lab.traffic()?.parked.length ?? 0) > 0"), 60)
+        for k in range(12):
+            if not g.evaluate("""k => { const { me } = lab, all = [...(lab.traffic()?.parked ?? [])].sort((a, b) => Math.hypot(a.x - me.x, a.y - me.y) - Math.hypot(b.x - me.x, b.y - me.y)), one = all[k]; if (!one) return false; for (let t = 0; t < 6.28; t += 0.4) { const x = one.x + Math.cos(t) * 1.7, y = one.y + Math.sin(t) * 1.7; if (lab.solid(x, y)) continue; Object.assign(me, { x, y, lift: 0, look: Math.atan2(one.y - y, one.x - x), tilt: -0.2 }); return true; } return false; }""", k): continue
+            if not until(lambda: g.get_by_role("status").filter(has_text=re.compile("the .*bike", re.I)).count() > 0, 4): continue
+            was = len(heard("took")); g.keyboard.press("e")
+            if until(lambda: ride() != "walk" and len(heard("took")) > was, 3): return True
+        return False
+    def wanted():
+        for _ in range(5):
+            if steal() and until(leaves, 2): return True
+            if ride() != "walk": g.keyboard.press("r"); until(lambda: ride() == "walk", 3)
+        return False
+    check("he takes a bike that stands there", steal(), g.evaluate("[lab.traffic()?.parked.length, lab.me.x, lab.me.y]")); g.wait_for_timeout(1200); print(picture(g, "feats-stolen")); check("one stolen bike is told once", len(heard("took")) == 1, heard("took"))
+    check("somebody sees him do it", leaves() or wanted(), heard("took")); check("the leaf is told", len(heard("wanted")) >= 1, heard("wanted")); check("they catch him when he stands still", until(lambda: heard("caught"), 180), g.evaluate("heard").__len__()); g.wait_for_timeout(700); print(picture(g, "feats-caught")); until(lambda: not leaves(), 20); g.wait_for_timeout(9000)
+    check("an arrest is told once and is no lost chase", len(heard("caught")) == 1 and not heard("lost"), [heard("caught"), heard("lost")])
+    check("wanted again", wanted(), heard("took")); g.evaluate("() => { lab.me.x -= 420; lab.me.y -= 380; }"); check("far away they lose him", until(lambda: heard("lost"), 150), heard("caught")); g.wait_for_timeout(900); print(picture(g, "feats-lost")); g.wait_for_timeout(6500)
+    check("a lost chase is told once", len(heard("lost")) == 1 and len(heard("caught")) == 1, [heard("lost"), heard("caught")]); check("theft, arrest and lost chase have one card each", all(cards().count(t) == 1 for t in ("Temporary Ownership", "Apprehended, Politely", "They Do Not Always Get Their Man")), cards()); print("took", heard("took"), "cards", cards())
 def panel(g):
     kept = lambda: g.evaluate("JSON.parse(localStorage.getItem('world') ?? '{}')"); sheet, menu = g.get_by_role("dialog", name="World"), g.locator("[data-slot=select-content]"); travel = g.get_by_role("combobox", name="Travel")
     def tap(k):
@@ -217,11 +258,11 @@ def panel(g):
     tap(9); tap(2); g.wait_for_timeout(400); [tap(12) for _ in range(8)]; [tap(13) for _ in range(4)]; first = here(); tap(15); check("the controller stops at each pill", [first, here()] == ["Transit", "Cars"], [first, here()])
     tap(0); check("its button turns the pill on", kept()["layers"]["today"]["cars"] is True); print(picture(g, "panel-pad")); tap(13); tap(13); tap(14); check("left goes one ride back", here() == "Travel" and kept()["ride"] == "monowheel", [here(), kept()["ride"]])
 if __name__ == "__main__":
-    QUERY = {"putting": "still&" + LAWN, "naming": "still&" + SHOPS, "guided": "guide=1&" + SHOPS, "panel": SHOPS}
-    want = sys.argv[1:] or ["asking", "keeping", "putting", "building", "values", "naming", "guided", "searching", "pointing", "sharing", "hands", "panel"]
+    QUERY = {"putting": "still&" + LAWN, "naming": "still&" + SHOPS, "guided": "guide=1&" + SHOPS, "panel": SHOPS, "chased": "still&x=396&y=700&look=1.2&month=7&hour=13", "noticed": "x=872&y=372&look=1.57&month=7&hour=12"}
+    want = sys.argv[1:] or ["asking", "keeping", "putting", "building", "values", "naming", "guided", "searching", "pointing", "sharing", "hands", "feats", "noticed", "chased", "panel"]
     clear()
     for name in want:
-        with page(QUERY.get(name, "still&" + PLACE), pad=name in ("guided", "panel")) as g:
+        with page(QUERY.get(name, "still&" + PLACE), pad=name in ("guided", "panel", "noticed")) as g:
             g.wait_for_timeout(1500)
             g.evaluate("window.mine = 1")
             globals()[name](g)

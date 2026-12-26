@@ -1,0 +1,27 @@
+{
+  "why": "The land beyond the town of about 1893, by rule and not surveyed: long lots cut into fields of two to five hectares, as the farms of Carleton County were, with split rails between them, a road every third pair of rows, and bush in large pieces where nobody had cleared yet, with stumps at its edge. The lines run with the streets of the town, as the lots of the first survey did.",
+  "along": 0.5358, "pair": 300, "split": [0.36, 0.28], "wide": [130, 170], "every": 3, "half": 2.6,
+  "bush": { "why": "How much of a slow noise has to be there for a field to be bush, or stumps. Near the town more is cleared: the axes began there.", "wood": 0.545, "stumps": 0.5, "loose": 0.16, "cleared": { "at": [0, 200], "reach": 6000, "much": 0.13 } },
+  "kinds": { "why": "Up to which share of the cleared fields.", "pasture": 0.46, "hay": 0.74, "oats": 0.88, "earth": 1 },
+  "farms": 0.2,
+  "yard": { "why": "Metres. The house faces the road and the barn stands behind it, as on most farms of the county; `set` is from the edge of the road.", "at": 0.3, "set": 15, "house": [10.5, 7.8], "gap": 15, "barn": [17, 10], "shed": [5.5, 4] },
+  "fence": { "why": "Split rails laid in zigzag, without posts or wire, as they were laid all over Ontario. `road` is from the edge of a road, `gate` the opening each field has.", "panel": 3.1, "zig": 0.45, "road": 2.1, "gate": 6 },
+  "hay": { "why": "Hay stands in cocks on a mown field in these months.", "apart": 13, "share": 0.8, "months": [6, 9] },
+  "stumps": { "apart": 9.5, "share": 0.7 },
+  "trees": {
+    "why": "The bush stands close and tall. Of the trees of today only those stay that a farmer would have left: on the edge of a field, at the water, and a lone one in a pasture. `kinds` are shares, white pine is shown by the spruce.",
+    "apart": 5.6, "share": 0.86, "high": [10, 19], "rim": 3.5, "lone": 0.14, "row": 0.16,
+    "kinds": [["maple", 0.3], ["elm", 0.16], ["birch", 0.14], ["oak", 0.1], ["linden", 0.08], ["spruce", 0.22]]
+  },
+  "roads": {
+    "why": "The country roads on the maps of the time, on the line of the streets that follow them today: the streets are from OpenStreetMap, the ends go straight on.",
+    "Bank Street": [[385, -1300], [402, -1375], [1030, -2980], [1900, -5200], [3300, -8500]],
+    "the road to Billings Bridge": [[1169, -635], [1204, -689], [1460, -1310], [1824, -2241], [2010, -2860]],
+    "Richmond Road": [[-1500, -1420], [-1573, -1432], [-2012, -1615], [-2237, -1906], [-2456, -2133], [-2685, -2253], [-6200, -4300]],
+    "Montreal Road": [[1880, 1420], [1985, 1470], [2123, 1352], [2528, 1564], [2666, 1639], [7000, 4000]],
+    "River Road": [[1985, 1470], [2106, 1329], [2292, 750], [2543, 6], [2620, -900], [2588, -1199], [2470, -1350], [2462, -1657], [2312, -2100], [2010, -2860]],
+    "Beechwood Avenue": [[1499, 1955], [1612, 2119], [1840, 2279], [1963, 2348], [2071, 2532], [2238, 2963], [3600, 4700]],
+    "the road to Rockcliffe": [[272, 2504], [329, 2632], [494, 2688], [603, 2797], [804, 2860], [1067, 2851]],
+    "Aylmer Road": [[-1980, 455], [-2668, 354], [-7500, -350]]
+  }
+}

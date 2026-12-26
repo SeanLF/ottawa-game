@@ -1,8 +1,10 @@
-import { type Control, controlSets, type PadButton, padButtons, type PadKey, type PadStick, padSticks, type Remapping, remapping, resolve } from "./controls/resolve.ts";
+import { type Control, controlSets, type PadButton, padButtons, type PadKey, type PadStick, padSticks, pressOf, type Remapping, remapping, resolve } from "./controls/resolve.ts";
 import { padOf } from "./controls/family.ts";
 import { type Spot, stirred, taken } from "./controls/hand.ts";
 import { holderOf } from "./controls/holder.ts";
+import { latch, loose } from "./controls/latch.ts";
 import raw from "./controls/sets.json" with { type: "json" };
+import glass from "./controls/touch.json" with { type: "json" };
 import games from "./games/games.json" with { type: "json" };
 
 export type { Control, PadKey };
@@ -11,14 +13,9 @@ export const mouse = [
   { symbol: "cursorarrow.motionlines", says: "Look around", how: "Drag" },
   { symbol: "arrow.up.and.down", says: "Go forward or back", how: "Scroll" },
 ];
-export const touch: typeof mouse = [
-  { symbol: "hand.tap", says: "Go there", how: "Tap" },
-  { symbol: "hand.draw", says: "Look around", how: "Drag, one or two fingers" },
-  { symbol: "arrow.up.and.down", says: "Go forward or back", how: "Pinch" },
-  { symbol: "arrow.up.left.and.down.right.magnifyingglass", says: "Zoom the map", how: "Pinch on the map" },
-];
+export const touch = glass.hands;
 
-const LONG = 250, ROOM = "base", LAYERS = ["photo", "map", "find", "tell", "world", "sheet", "menu", "newer", "tennis", ...Object.keys(games), "over", "cover"], FIELDS = ["search", "tell"];
+const LONG = 250, ROOM = "base", LAYERS = ["riding", "photo", "map", "find", "tell", "world", "sheet", "menu", "newer", "tennis", "armed", ...Object.keys(games), "dial", "wheel", "thumb", "over", "verdict", "sizing", "who", "cover"], FIELDS = ["search", "tell"];
 const sets = controlSets.parse(raw), known = new Set(Object.values(sets).flatMap((s) => s.controls.map((c) => c.action)));
 const own = (): Remapping => {
   try {
@@ -37,33 +34,46 @@ let held: Gamepad | null = null, pad = padOf("DualSense"), device: Device = matc
 const tell = () => heard.forEach((f) => f());
 const use = (d: Device) => { trail = []; if (d !== device) { device = d; tell(); } };
 const press = (key: string, fits: (c: Control) => boolean) => {
-  const c = active.find((one) => one.is === "press" && fits(one)), job = c && jobs.get(c.action);
+  const found = pressOf(active, fits), c = found?.does, job = found && !found.waits ? jobs.get(found.does.action) : undefined;
   counts.set(key, performance.now() + (job && job() !== false ? LONG : 0));
   return c;
 };
 const counting = (key: string) => (counts.get(key) ?? Infinity) <= performance.now();
-addEventListener("keydown", () => use("mouse"), true);
+/** A shortcut of the Mac, a screenshot above all, is not a hand on the keyboard. */
+addEventListener("keydown", (e) => { if (!e.metaKey && !e.ctrlKey && !e.altKey && e.key !== "Shift") use("mouse"); }, true);
 addEventListener("keydown", (e) => {
   if (e.code === "Space") e.preventDefault();
+  if (e.code === "Tab") { if (document.activeElement !== document.body) return; e.preventDefault(); }
   if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+  ended.delete(e.code);
   const c = press(e.code, (one) => one.keyboard.some((k) => k.length === 1 ? e.key === k : e.code === k));
   if (c && (FIELDS.includes(c.action) || /^F\d/.test(e.code))) e.preventDefault();
 });
-addEventListener("keyup", (e) => counts.delete(e.code));
-addEventListener("blur", () => counts.clear());
-addEventListener("pointerdown", (e) => use(e.pointerType === "mouse" ? "mouse" : "touch"), true);
+/** A key let go stays down for one whole frame, so the shortest tap is seen even when a frame takes long. */
+const ended = new Map<string, number>();
+let frames = 0;
+addEventListener("keyup", (e) => { if (counts.has(e.code)) ended.set(e.code, frames + 1); });
+addEventListener("blur", () => { counts.clear(); ended.clear(); thumb.on.clear(); thumb.at = [0, 0]; thumb.far = false; });
+/** Who has a keyboard or a controller at a tablet still looks around and taps with a finger. That alone does not bring the buttons for the thumbs back: only a finger where the stick lies does, or one after a while without a key. */
+const KEYS = 20_000;
+let keyed = -Infinity, mice = matchMedia("(hover: hover)").matches;
+const thumbs = (e: PointerEvent): boolean => device === "touch" || performance.now() - keyed > KEYS || (e.target instanceof HTMLCanvasElement && e.clientX < innerWidth * 0.3 && e.clientY > innerHeight * 0.6);
+addEventListener("keydown", () => { keyed = performance.now(); }, true);
+addEventListener("pointerdown", (e) => { if (e.pointerType === "mouse") { mice = true; use("mouse"); } else if (thumbs(e)) use("touch"); }, true);
 addEventListener("pointermove", (e) => {
   if (e.pointerType !== "mouse" || device === "mouse") return;
   const next = stirred(trail, { x: e.clientX, y: e.clientY, at: e.timeStamp }, Object.keys(padSticks).some((k) => down.has(k as PadStick)));
   trail = next.trail;
-  if (next.real) use("mouse");
+  if (next.real) { mice = true; use("mouse"); }
 }, true);
 
 const level = (k: string) => k in padButtons ? held?.buttons[padButtons[k as PadButton]]?.value ?? 0 : 1;
 const LET_GO = 0.05;
 const soft = (v: number) => Math.abs(v) > 0.15 ? v : 0, clip = (v: number) => Math.max(-1, Math.min(1, v));
+/** On a screen without keys: the stick under his left thumb, whether he pushes it over its edge, and the buttons he holds, each with the key it stands for. */
+const thumb = { at: [0, 0] as Pair, far: false, on: new Map<string, string | null>() };
 const stick = (action: string): Pair => {
-  const c = active.find((one) => one.action === action), sum = { x: 0, y: 0 };
+  const c = active.find((one) => one.action === action), sum = action === "walk" && c ? { x: thumb.at[0], y: thumb.at[1] } : { x: 0, y: 0 };
   for (const k of [...c?.keyboard ?? [], ...c?.gamepad ?? []]) {
     const [code, way] = k.split(":");
     if (code in padSticks) { const [x, y] = sticks[code as PadStick]; sum.x += x; sum.y += y; }
@@ -71,9 +81,16 @@ const stick = (action: string): Pair => {
   }
   return [clip(sum.x), clip(sum.y)];
 };
-const hold = (action: string) => { const c = active.find((one) => one.action === action); return Math.max(0, ...(c?.keyboard ?? []).map((k) => Number(counting(k))), ...(c?.gamepad ?? []).map((k) => counting(k) ? level(k as PadKey) : 0)); };
+const hold = (action: string) => { const c = active.find((one) => one.action === action); return Math.max(Number(!!c && (thumb.on.get(action) === null || (action === "hurry" && thumb.far))), ...(c?.keyboard ?? []).map((k) => Number(counting(k))), ...(c?.gamepad ?? []).map((k) => counting(k) ? level(k as PadKey) : 0)); };
+let running = loose;
 export const input = {
   device: () => device,
+  /** Whether there is a mouse or a trackpad. A tablet with only a keyboard turns him by finger. */
+  mice: () => mice,
+  /** Whether he runs: a tap of the key keeps him running until he stops. */
+  hurries: () => running.on,
+  /** He runs no more, until he presses the key again. */
+  walks: (): void => { running = loose; },
   family: () => pad.family,
   pad: () => pad.says,
   touchpad: () => (held?.buttons.length ?? 0) > padButtons.Touchpad,
@@ -84,8 +101,19 @@ export const input = {
   get down(): ReadonlySet<PadKey> { return down; },
   stick,
   hold,
+  /** Whether its key or button is down at this moment, however short that is: `hold` waits until it is no tap any more. */
+  pushed: (action: string): boolean => { const c = active.find((one) => one.action === action); return thumb.on.has(action) || (c !== undefined && [...c.keyboard, ...c.gamepad].some((k) => counts.has(k))); },
+  /** The stick on the glass. */
+  thumb: (at: Pair, far: boolean): void => { thumb.at = at; thumb.far = far; },
+  /** A button on the glass is the key of its action, so everything behind it is the same. An action without a key is held as it is. */
+  finger: (action: string, on: boolean): void => {
+    const was = thumb.on.get(action), key = active.find((one) => one.action === action)?.keyboard[0] ?? null;
+    if (!on) { thumb.on.delete(action); if (was && counts.has(was)) ended.set(was, frames + 1); return; }
+    thumb.on.set(action, key);
+    if (key) { ended.delete(key); press(key, (one) => one.keyboard.includes(key)); }
+  },
   on: (action: string, job: () => unknown) => { if (!known.has(action)) throw new Error(`no control ${action}`); jobs.set(action, job); },
-  run: (action: string) => { jobs.get(action)?.(); },
+  run: (action: string): unknown => jobs.get(action)?.(),
   heard: (f: () => void) => { heard.add(f); },
   layer: (name: string, on: boolean) => {
     if (layers.includes(name) === on) return;
@@ -97,6 +125,8 @@ export const input = {
   read: (still: boolean) => {
     const all = still ? [] : navigator.getGamepads().filter((p) => p !== null), was = new Set(down);
     held = holderOf(all, held);
+    frames += 1;
+    for (const [code, last] of ended) if (frames > last) { ended.delete(code); counts.delete(code); }
     down.clear();
     for (const [k, at] of Object.entries(padSticks) as [PadStick, number][]) {
       sticks[k] = [soft(held?.axes[at] ?? 0), -soft(held?.axes[at + 1] ?? 0)];
@@ -107,11 +137,14 @@ export const input = {
       const now = padOf(held.id), other = now.says !== pad.says;
       pad = now;
       if (other && device === "pad") tell();
+      keyed = performance.now();
       if (taken(was, down)) use("pad");
     }
     for (const k of was) if (!down.has(k)) counts.delete(k);
     for (const k of stale) if (level(k) <= LET_GO) stale.delete(k);
     for (const k of down) if (!was.has(k) && !stale.has(k as PadButton)) press(k, (c) => c.gamepad.includes(k));
-    return { walk: stick("walk"), look: stick("look"), up: hold("rise") - hold("sink"), hurry: hold("hurry") > 0.3 };
+    const walk = stick("walk"), up = hold("rise") - hold("sink");
+    running = latch(running, hold("hurry") > 0.3, Math.max(Math.hypot(...walk), Math.abs(up)) > 0.3, performance.now() / 1000);
+    return { walk, look: stick("look"), up, hurry: running.on };
   },
 };

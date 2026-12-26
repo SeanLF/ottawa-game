@@ -1,0 +1,39 @@
+import { type ArmId, blades, isBlade } from "../../melee/blades.ts";
+import { club } from "../../melee/club";
+import { guns } from "./guns.ts";
+import type { Body, Part, Blow, Triple } from "./gun.ts";
+import type { noise } from "./noise.ts";
+import type { View } from "..";
+import { barOn } from "../../player/arms.ts";
+import { world } from "../../world";
+import { shooter, type Town } from "./shooter";
+
+interface Range<T> { view: View; sounds: ReturnType<typeof noise>; hit: (body: T, part: Part, blow: Blow) => void; others?: () => readonly T[]; past?: (from: Triple, way: Triple, reach: number) => void; town?: Town; /** Whoever loses blood when a shot meets them; nobody in a game. */ bleeds?: (body: T) => boolean }
+/** Every weapon he can hold. One is loaded when he first takes it, keeps its rounds when he puts it away, and only one is up at a time. */
+export const rack = <T extends Body>({ view, sounds, hit, others, past, town, bleeds }: Range<T>) => {
+  const all = new Map<ArmId, Awaited<ReturnType<typeof shooter<T>>> | Awaited<ReturnType<typeof club<T>>> | null>();
+  let id: ArmId = "pistol", stowed = false;
+  const fetch = (which: ArmId): void => {
+    if (all.has(which)) return;
+    all.set(which, null);
+    (isBlade(which) ? club<T>(view, { ...blades[which], id: which }, sounds, hit, others, town, bleeds) : shooter<T>(view, { ...guns[which], id: which }, sounds, hit, others, past, town, bleeds)).then((made) => { if (stowed) made.stow(); else all.set(which, made); }, (e: unknown) => { all.delete(which); console.warn(`no ${which}`, String(e)); });
+  };
+  return {
+    fetch,
+    calm: (): number => all.get(id)?.calm() ?? 1,
+    state: () => { const s = all.get(id)?.state(); return s ? { ...s, id, says: isBlade(id) ? blades[id].says : guns[id].says, scope: !isBlade(id) && guns[id].scope } : null; },
+    step: (dt: number, on: boolean, targets: readonly T[], which: ArmId): { bang: boolean } => {
+      if (on) fetch(which);
+      id = which;
+      const may = on && barOn(world.get().ride, which) === null;
+      let busy = false;
+      for (const [k, s] of all) if (k !== id && s) { s.step(dt, false, []); busy ||= "out" in s && s.out() > 0; }
+      return all.get(id)?.step(dt, may && !busy, targets) ?? { bang: false };
+    },
+    /** Whether what he holds can be filled, and filling it: twice its rounds, without a pause. */
+    takes: (): boolean => { const s = all.get(id); return !!s && "gives" in s; },
+    gives: (): void => { const s = all.get(id); if (s && "gives" in s && typeof s.gives === "function") s.gives(); },
+    stow: (): void => { stowed = true; for (const s of all.values()) s?.stow(); all.clear(); },
+  };
+};
+export type Rack<T extends Body> = ReturnType<typeof rack<T>>;

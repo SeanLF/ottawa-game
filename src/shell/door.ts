@@ -2,13 +2,12 @@ import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, write
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { join, resolve } from "node:path";
 import { admit, type Kind, replay, type Verdict } from "./records.ts";
-import { type Shelf, shelve } from "./shelf.ts";
+import { type About, shelve } from "./shelf.ts";
 import { usual } from "./tables.ts";
 
-export interface About { shots: string; shelf: Shelf }
 const [home = "", models = "", port = "8319"] = process.argv.slice(2);
 if (!home || !models) throw new Error("usage: node --watch door.ts <folder of the log> <folder of the models> [port]");
-const LOG = join(home, "log.jsonl"), SHOTS = resolve(home, "shots"), MOST = 3e6, HERE = 15000, OURS = /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/, SHOT = /^\/city\/shot\/([\w-]{1,60})$/;
+const LOG = join(home, "log.jsonl"), SHOTS = resolve(home, "shots"), MOST = 3e6, HERE = 15000, ALSO = process.env.ALSO, OWNER = process.env.OWNER, SHOT = /^\/city\/shot\/([\w-]{1,60})$/;
 mkdirSync(SHOTS, { recursive: true });
 const about = (): About => ({ shots: SHOTS, shelf: shelve(readdirSync(models, { recursive: true, encoding: "utf8" })) });
 const past = existsSync(LOG) ? readFileSync(LOG, "utf8") : "";
@@ -24,7 +23,9 @@ const put = (asked: unknown): Verdict => {
   return verdict;
 };
 const answer = (to: ServerResponse, code: number, body: unknown) => { to.writeHead(code, { "content-type": "application/json", "cache-control": "no-store" }).end(JSON.stringify(body)); };
-const ours = ({ headers: { host = "", origin } }: IncomingMessage) => OURS.test(`http://${host}`) && (origin === undefined || OURS.test(origin));
+/** This Mac under its own names, and under the one https name it was started with. There Tailscale says who is asking, and only the owner gets in. */
+const known = (address: string, near = false) => { const { protocol, hostname } = new URL(address); return !near && hostname === ALSO || protocol === "http:" && (hostname === "127.0.0.1" || hostname === "localhost"); };
+const ours = ({ headers: { host = "", origin, "tailscale-user-login": who, "x-forwarded-for": via } }: IncomingMessage) => known(`http://${host}`) && (origin === undefined || known(origin)) && (via === undefined && known(`http://${host}`, true) || OWNER !== undefined && who === OWNER);
 const take = async (from: IncomingMessage, most = MOST): Promise<Buffer | null> => {
   const parts: Buffer[] = [];
   let size = 0;

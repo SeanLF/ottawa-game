@@ -22,6 +22,7 @@ export const winter = (renderer: THREE.WebGLRenderer, scene: THREE.Scene, land: 
     swept: (...one: Parameters<Streets["sweep"]>) => roads?.sweep(...one),
     heaps: () => heaps,
     small: () => small?.boxes() ?? [],
+    lends: (fleet: string, at: { x: number; y: number; face: number }) => small?.lends(fleet, at) ?? null,
     /** Lends a snow machine ("blower", "tractor", "sweeper") to another area; it appears once snow has lain. */
     invite: (...one: [id: string, paint: string, pose: () => Visit | null]): void => { asks.push(one); small?.invite(...one); },
     posts: (x: number, y: number) => small?.posts(x, y) ?? [],

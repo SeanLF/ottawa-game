@@ -1,22 +1,30 @@
+import { presses } from "./pressed.ts";
+import type { Hand } from "../wheel/slots.ts";
 import { createStateStore } from "@json-render/core";
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { type Control, type Device, input } from "../controls";
 import { type Family, logos } from "../controls/family.ts";
 import type { Board } from "../games/board";
-import { tell } from "./guide.ts";
+import { type Hint, tell } from "./guide.ts";
+import type { List, Station, Mode } from "../sound/songs.ts";
+import type { Tab } from "./tabs.ts";
+import { post } from "./toasts.ts";
 
 export type MapSize = "small" | "near" | "large";
 export type StatsSize = "off" | "small" | "large";
-export type SheetName = "none" | "help" | "world";
-export interface Notice { symbol: string; says: string; action?: string }
-export interface View { share: number; game: Board | null; dream: number; device: Device; family: Family; touchpad: boolean; keys: readonly Control[]; map: MapSize; held: boolean; floor: number | null; floors: number[]; sheet: SheetName; row: string; tab: "desk" | "pad"; stats: StatsSize; place: string; step: string; dots: string; notice: Notice; told: boolean; finding: boolean; telling: boolean; ready: boolean; named: boolean; night: boolean; broken: boolean; drawn: boolean }
-const start: View = { share: 0, game: null, dream: 0, device: input.device(), family: input.family(), touchpad: false, keys: input.active, map: "small", held: false, floor: null, floors: [], sheet: "none", row: "", tab: "desk", stats: "off", place: "", step: "", dots: "", notice: { symbol: "", says: "" }, told: false, finding: false, telling: false, ready: false, named: false, night: false, broken: false, drawn: false };
+export { type Link, type Tab, TABS } from "./tabs.ts";
+/** The tabs of the menu, and `world`, the small panel at the sun with the city in view beside it. */
+export type SheetName = "none" | "world" | /** The small panel of the music. */ "player" | "shop" | Tab;
+export interface Notice { symbol: string; says: string; action?: string; /** What another key would do here. */ other?: { says: string; action: string } }
+export interface Radio { song: { id: string; title: string; author: string; list: List } | null; station: Station; on: boolean; since: number; loved: readonly string[]; never: readonly string[]; /** The live station that he is tuning in, and those that did not answer. */ tuning: string | null; dead: readonly string[]; /** The quick player while it is open, the live station it stands on, and how often he has opened it. */ dial: Mode | null; aimed: string; dials: number }
+export interface View { game: Board | null; dream: number; device: Device; family: Family; touchpad: boolean; keys: readonly Control[]; map: MapSize; held: boolean; floor: number | null; floors: number[]; sheet: SheetName; /** What to stand on in the tab. */ about: string; /** The page behind the first tab. */ page: "" | "load" | "credits" | "you"; row: string; tab: "desk" | "pad"; stats: StatsSize; place: string; /** Which hint the guide shows now. */ step: string; hint: Hint | null; sizing: boolean; notice: Notice; told: boolean; /** The health of his meals that he has not needed yet. */ fed: number; finding: boolean; telling: boolean; /** The browser still keeps the page silent. */ mute: boolean; /** What plays, and which station he listens to. `since` counts every change, so the player shows itself again. */ radio: Radio; ready: boolean; named: boolean; night: boolean; broken: boolean; drawn: boolean; hand: Hand; wheel: { /** The button that holds it open. */ by: string; page: number; at: number | null } | null; quick: readonly string[] }
+const start: View = { game: null, dream: 0, device: input.device(), family: input.family(), touchpad: false, keys: input.active, map: "small", held: false, floor: null, floors: [], sheet: "none", about: "", page: "", row: "", tab: "desk", stats: "off", place: "", step: "", hint: null, sizing: false, notice: { symbol: "", says: "" }, told: false, fed: 0, finding: false, telling: false, mute: false, radio: { song: null, station: "fits", on: true, since: 0, loved: [], never: [], tuning: null, dead: [], dial: null, aimed: "", dials: 0 }, ready: false, named: false, night: false, broken: false, drawn: false, hand: "empty", wheel: null, quick: [] };
 export const store = createStateStore({ ...start });
 export const see = <K extends keyof View>(k: K) => store.get(`/${k}`) as View[K];
 export const show = <K extends keyof View>(k: K, v: View[K]) => store.set(`/${k}`, v);
 export const useView = <K extends keyof View>(k: K) => useSyncExternalStore(store.subscribe, () => see(k));
 const HOLD = 2500;
-const inHand = (): Notice => ({ mouse: { symbol: "keyboard", says: "Keyboard and mouse" }, touch: { symbol: "hand.tap", says: "Touch" }, pad: { symbol: logos[input.family()], says: input.pad() } })[input.device()];
+const inHand = (): Notice => ({ mouse: { symbol: "keyboard", says: input.mice() ? "Keyboard and mouse" : "Keyboard" }, touch: { symbol: "hand.tap", says: "Touch" }, pad: { symbol: logos[input.family()], says: input.pad() } })[input.device()];
 let told = { last: inHand().says, when: {} }, hide = 0;
 const notify = () => {
   const notice = inHand(), [next, speak] = tell(told, notice.says, performance.now(), see("finding"));
@@ -27,7 +35,9 @@ const notify = () => {
   store.update({ "/notice": notice, "/told": true });
   hide = window.setTimeout(() => show("told", false), HOLD);
 };
+/** What a key would do stands in the middle and goes when he goes. News joins the pile on the left. */
 export const note = (notice: Notice, hold = HOLD): void => {
+  if (!notice.action) return post({ title: notice.says, symbol: notice.symbol || undefined, least: hold });
   clearTimeout(hide);
   store.update({ "/notice": notice, "/told": true });
   hide = window.setTimeout(() => show("told", false), hold);
@@ -36,6 +46,7 @@ export const hush = (): void => { clearTimeout(hide); if (see("told")) show("tol
 /** A short notice of what a key would do here, such as the skates on the ice. */
 export const offer = (action: string, says: string): void => note({ symbol: "", says, action }, HOLD * 2);
 document.documentElement.dataset.device = input.device();
+presses();
 const by = (hand: "keys" | "hand") => { document.documentElement.dataset.by = hand; };
 addEventListener("keydown", () => by("keys"), true);
 addEventListener("pointerdown", () => by("hand"), true);
@@ -46,7 +57,7 @@ input.heard(() => {
   show("family", input.family());
   show("touchpad", input.touchpad());
   notify();
-  if (see("sheet") !== "help") show("keys", input.active);
+  if (see("sheet") === "none" || see("sheet") === "world") show("keys", input.active);
   document.documentElement.dataset.device = device;
   if (device === "pad") by("keys");
 });

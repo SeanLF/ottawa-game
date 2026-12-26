@@ -1,33 +1,59 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { register } from "../register.ts";
-import { arrive, gait, type Grows, keen, lasts, wanted } from "./tide.ts";
+import { begins, countOf, due, flows, sent, type Tide, waveAt, waveCenter, whichOf } from "./tide.ts";
 
-const grows: Grows = [[0, 5], [60, 8], [180, 32]];
-test("the number that should have turned rises from row to row and stays at the last", () => {
-  assert.deepEqual([0, 30, 60, 120, 180, 900].map((t) => wanted(grows, t)), [5, 6.5, 8, 20, 32, 32]);
-  assert.equal(lasts(grows), 180);
+const waves = register.zombies.waves ?? assert.fail(), sorts = register.zombies.sorts ?? assert.fail(), rest = register.zombies.numbers.rest;
+/** A round of so many waves in which every one of them lives for `lives` seconds. */
+const round = (lives: number, many: number) => {
+  const came: { t: number; wave: number }[] = [], log: { t: number; left: number; now: Tide }[] = [];
+  let now = begins(0), all: number[] = [];
+  for (let t = 0; t < 4000 && now.wave < many; t += 0.1) {
+    all = all.filter((at) => t - at < lives);
+    now = flows(now, waves, { t, left: all.length, rest });
+    if (due(now, waves, { t, left: all.length, rest })) { all.push(t); came.push({ t, wave: now.wave }); now = sent(now, t); }
+    log.push({ t, left: all.length, now });
+  }
+  return { came, log, now };
+};
+test("the first one sets out at once, and never all at once", () => {
+  const { came } = round(12, 1);
+  assert.ok(came[0].t < 0.2);
+  assert.ok(came.filter(({ t }) => t < 2).length === 1);
 });
-test("they slow down when too many have turned and hurry when too few have", () => {
-  assert.equal(keen(8, 8), 1);
-  assert.ok(keen(12, 8) < keen(9, 8) && keen(9, 8) < 1 && keen(6, 8) > 1);
-  assert.ok(keen(500, 8) > 0.3 && keen(0, 8) < 1.5);
+test("each wave brings what the table says, one after the other, and it goes on after the last", () => {
+  const { came } = round(12, waves.length + 3);
+  for (let k = 0; k < waves.length + 3; k += 1) assert.equal(came.filter(({ wave }) => wave === k).length, countOf(waveAt(waves, k)), `wave ${k + 1}`);
 });
-test("more walk in only when the round lags behind, but the street is never empty", () => {
-  assert.equal(arrive(8, 8, 3), 0);
-  assert.equal(arrive(4, 20, 3), 11);
-  assert.equal(arrive(9, 8, 0), 1);
-  assert.equal(arrive(5, 9, 0), 4);
+test("waves stay under the cap and no zombies arrive during the full pause", () => {
+  const { log, came } = round(30, waves.length + 3);
+  for (const { left, now } of log) {
+    assert.ok(left <= Math.min(28, waveAt(waves, now.wave).together));
+    if (now.phase !== "rests") continue;
+    assert.equal(left, 0);
+    assert.equal(now.sent, 0);
+    const next = came.find(({ wave }) => wave === now.wave);
+    if (next) assert.ok(next.t >= now.since + rest - 0.001);
+  }
 });
-test("they come at different speeds, in the shares of the table", () => {
-  const own = register.zombies.gaits ?? assert.fail(), all = Array.from({ length: 1000 }, (_, k) => gait(own, k / 1000));
-  own.forEach(({ share, pace }) => assert.ok(Math.abs(all.filter((p) => p === pace).length / 1000 - share) < 0.01, `${pace}`));
-  assert.equal(gait(own, 1), own[own.length - 1].pace);
-  assert.ok(Math.max(...all) > Math.min(...all) * 3);
+test("every wave is larger than the one before, also after the last", () => { for (let k = 1; k < waves.length + 5; k += 1) assert.ok(countOf(waveAt(waves, k)) > countOf(waveAt(waves, k - 1)), `wave ${k + 1}`); });
+test("the first wave is easy, and every sort is in the table and comes for the first time in a wave of its own", () => {
+  assert.deepEqual(Object.keys(waves[0].sorts), ["shuffler"]);
+  const seen = new Set<string>();
+  for (const { sorts: own } of waves) { const fresh = Object.keys(own).filter((id) => !seen.has(id)); assert.ok(fresh.length <= 1, fresh.join(" ")); for (const id of fresh) { assert.ok(sorts[id], id); seen.add(id); } }
+  assert.deepEqual([...seen].sort(), Object.keys(sorts).sort());
 });
-test("the table of the game starts with a handful, is busy within half a minute, and always rises", () => {
-  const own = register.zombies.grows;
-  assert.ok(own && own[0][0] === 0 && own[0][1] === register.zombies.numbers.zombies);
-  own.slice(1).forEach(([at, total], k) => { assert.ok(at > own[k][0] && total > own[k][1]); });
-  assert.ok(own[0][1] <= 10 && wanted(own, 30) >= own[0][1] * 2);
+test("the sorts of a wave come mixed, in the numbers of the table", () => {
+  for (const wave of waves) {
+    const all = Array.from({ length: countOf(wave) }, (_, k) => whichOf(wave, k));
+    for (const [id, n] of Object.entries(wave.sorts)) assert.equal(all.filter((o) => o === id).length, n, id);
+  }
+  assert.ok(Array.from({ length: 5 }, (_, k) => whichOf(waves[1], k)).includes("runner"));
+});
+
+test("a player who skipped the destination still gets the next wave where they are", () => {
+  const site = { x: 220, y: 0 }, waiting = { x: 0, y: 0 }, close = { x: 190, y: 0 };
+  assert.equal(waveCenter(waiting, site, 40), waiting);
+  assert.equal(waveCenter(waiting, null, 40), waiting);
+  assert.equal(waveCenter(close, site, 40), site);
 });

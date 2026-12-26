@@ -1,0 +1,109 @@
+import type { Start } from "./dolls.ts";
+import { STATES } from "./dolls.ts";
+import { filling, reached, SIDE, type Tile, tileKey } from "./floor.ts";
+import { PEOPLE } from "./groups.ts";
+import numbers from "./numbers.json" with { type: "json" };
+import { formOf, RIDE_ROW } from "./rides.ts";
+import { FLOATS, HEAD, ROW, type Tells, type Told } from "./wire.ts";
+
+interface Spot { x: number; y: number; z: number }
+/** Something with wheels as the city knows it: map metres, its nose and tail from its middle, and its speed. */
+export interface Rolling extends Spot { of: object; model: string; front: number; rear: number; wide: number; face: number; vx: number; vy: number; heavy: number }
+export interface Site { /** The ground or the floor under a spot, in map metres. */ height: (x: number, y: number) => number; /** The walls near a spot, as x, y, x, y. */ walls: (x: number, y: number) => ArrayLike<number>; /** What drives or stands where `near` says yes. */ rides: (near: (at: { x: number; y: number }) => boolean) => Iterable<Rolling>; worker?: () => Pick<Worker, "postMessage" | "terminate"> & { onmessage: ((e: MessageEvent<Tells>) => void) | null } }
+/** Somebody as the last step left him. The spot is in map metres and `cells` are his bones, to be copied at once. */
+export interface Pose extends Spot { falls: boolean; face: number; size: number; chest: number; age: number; cells: Float32Array }
+type Then = (pose: Pose) => void;
+const NEAR = 14, LONGEST = 0.1, /** So many milliseconds of a frame go into telling the ground. */ SHARE = 0.3, AGAIN = 60, /** What is drawn next is one frame later than now. */ LEAD = 1 / 60, AHEAD = 0.3, QUARTER = Math.PI / 2;
+/** The page's end of the physics: it says who is hit and what drives near by, and hears where everybody is now. The world itself lives in a worker, so a hard step never holds up a frame. */
+export const physics = (site: Site) => {
+  const slots: ({ x: number; y: number; then: Then } | null)[] = Array.from({ length: PEOPLE }, () => null), /** The ground that the worker is or was told of, and at which step. What it still misses long after that it has forgotten. */ told = new Map<string, number>(), ids = new WeakMap<object, number>(), known = new Set<number>(), queue: [number, number][] = [];
+  let worker: ReturnType<NonNullable<Site["worker"]>> | null = null, ready = false, home: Float32Array | null = null, fresh = false, fills: (() => Tile | null) | null = null, owed = 0, count = 0, steps = 0, ms = 0;
+  const tell = (m: Told, move: Transferable[] = []): void => { worker?.postMessage(m, move); };
+  const hears = ({ data }: MessageEvent<Tells>): void => {
+    if (data.did === "ready") { ready = true; home = new Float32Array(FLOATS); return; }
+    ({ ms } = data);
+    home = data.out;
+    fresh = true;
+    for (const w of data.wants) asks(...w);
+  };
+  /** The ground is told in small shares, however much of it is asked for. Until it is known nobody sinks below the height that he fell from. */
+  const tiles = (): void => {
+    const until = performance.now() + SHARE;
+    while (performance.now() < until) {
+      const next = fills ? null : queue.shift();
+      if (next) { const [i, j] = next, walls = site.walls((i + 0.5) * SIDE, -(j + 0.5) * SIDE); fills = filling(i, j, (x, z) => site.height(x, -z), Array.from(walls, (n, k) => (k % 2 ? -n : n))); }
+      if (!fills) return;
+      const t = fills();
+      if (!t) continue;
+      fills = null;
+      told.set(tileKey(t.i, t.j), steps);
+      tell({ do: "tile", tile: t }, [t.heights.buffer as ArrayBuffer, t.walls.buffer as ArrayBuffer]);
+    }
+  };
+  const asks = (i: number, j: number): void => { const key = tileKey(i, j); if (steps - (told.get(key) ?? -AGAIN) < AGAIN) return; told.set(key, steps); queue.push([i, j]); };
+  const near = (r: { x: number; y: number }): boolean => slots.some((s) => s !== null && Math.abs(s.x - r.x) < NEAR && Math.abs(s.y - r.y) < NEAR);
+  /** Always the same way ahead, however long this frame was: else they would seem to drive faster after every slow one. */
+  const traffic = (): Float32Array => {
+    const list: number[] = [], now = new Set<number>();
+    for (const r of site.rides(near)) {
+      if (r.heavy < numbers.rides.light || !near(r)) continue;
+      let id = ids.get(r.of);
+      if (id === undefined) ids.set(r.of, (id = count += 1));
+      if (!known.has(id)) tell({ do: "hull", hull: { id, form: formOf(r.model), front: r.front, rear: r.rear, wide: r.wide } });
+      now.add(id);
+      list.push(id, r.x + r.vx * LEAD, r.z, -(r.y + r.vy * LEAD), r.face, r.vx, -r.vy);
+    }
+    known.clear();
+    for (const id of now) known.add(id);
+    return Float32Array.from(list);
+  };
+  const reads = (out: Float32Array): void => {
+    slots.forEach((slot, k) => {
+      const o = k * ROW, state = STATES[out[o] - 1];
+      if (!slot || !state) return;
+      const falls = state === "falls";
+      slot.x = out[o + 1];
+      slot.y = -out[o + 3];
+      if (!falls) slots[k] = null;
+      slot.then({ falls, x: slot.x, y: slot.y, z: out[o + 2], face: out[o + 4] - QUARTER, size: out[o + 5], chest: out[o + 6], age: out[o + 7], cells: out.subarray(o + HEAD, o + ROW) });
+    });
+  };
+  return {
+    /** Fetches the engine. Not on the way to the first picture. */
+    warm: (): void => {
+      if (worker) return;
+      worker = site.worker?.() ?? new Worker(new URL("./physics.worker.ts", import.meta.url), { type: "module" });
+      worker.onmessage = hears;
+    },
+    ready: (): boolean => ready,
+    /** Somebody is hit. `then` hears how he lies after every step, for the last time when he has come to rest. Null when too many fall already, or the engine is not there yet: then he falls as before. */
+    begin: (at: Spot & { face: number }, { root, ...start }: Omit<Start, "root"> & { root: { size: number } }, then: Then): number | null => {
+      const slot = ready ? slots.indexOf(null) : -1;
+      if (slot < 0) return null;
+      const { speed } = start, z = -at.y;
+      for (const [i, j] of reached(at.x, z, speed[0] * AHEAD, speed[2] * AHEAD)) asks(i, j);
+      slots[slot] = { x: at.x, y: at.y, then };
+      tell({ do: "begin", slot, start: { ...start, root: { x: at.x, y: at.z, z, turn: at.face + QUARTER, size: root.size } } });
+      return slot;
+    },
+    drop: (slot: number): void => { if (slots[slot]) { slots[slot] = null; tell({ do: "drop", slot }); } },
+    /** Once a frame. What was reckoned meanwhile is handed out first, then the worker gets the next step, reckoned for the frame after this one. */
+    step: (dt: number): void => {
+      if (fresh && home) { fresh = false; reads(home); }
+      if (!slots.some(Boolean)) { owed = 0; queue.length = 0; fills = null; told.clear(); return; }
+      steps += 1;
+      tiles();
+      owed = Math.min(LONGEST, owed + dt);
+      const out = home;
+      if (!out || owed <= 0) return;
+      home = null;
+      const list = traffic();
+      tell({ do: "tick", dt: owed, rides: list, out }, [out.buffer as ArrayBuffer, list.buffer as ArrayBuffer]);
+      owed = 0;
+    },
+    /** How many fall just now, and how long the worker took for its last step. */
+    now: (): { falls: number; ms: number } => ({ falls: slots.filter(Boolean).length, ms }),
+    end: (): void => { worker?.terminate(); worker = null; ready = false; slots.fill(null); },
+  };
+};
+export type Physics = ReturnType<typeof physics>;

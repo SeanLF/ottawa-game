@@ -1,0 +1,24 @@
+{
+  "short": {
+    "level": { "take": "pistol-aim-neutral" },
+    "acts": {
+      "aim": { "take": "pistol-idle-aim", "level": { "take": "pistol-idle-aim" }, "both": true, "stands": true, "sways": 0.5, "lifts": 16, "near": 0.9, "loops": 10 },
+      "steps": { "take": "pistol-walk", "level": { "take": "pistol-walk" }, "both": true, "sways": 0.5, "lifts": 16, "near": 0.9, "cycle": true, "loops": 6 },
+      "low": { "take": "pistol-walk", "over": { "take": "pistol-idle-aim", "first": 0, "last": 0, "bobs": 1 }, "level": { "take": "pistol-idle-aim" }, "both": true, "lifts": -36, "near": 0.78, "dips": 48, "cycle": true, "loops": 6 },
+      "draw": { "take": "pistol-idle-aim", "first": 0, "last": 0, "level": { "take": "pistol-idle-aim" }, "both": true, "lifts": -36, "near": 0.78, "dips": 48, "belt": 25 },
+      "shoot": { "take": "pistol-shoot", "adds": true },
+      "reload": { "take": "pistol-reload" }
+    }
+  },
+  "long": {
+    "level": { "take": "rifle-fire" },
+    "acts": {
+      "aim": { "take": "rifle-idle", "over": { "take": "rifle-fire", "first": 0, "last": 0, "bobs": 1 }, "level": { "take": "rifle-fire", "first": 0, "last": 0 }, "both": true, "stands": true, "sways": 0.3, "loops": 10 },
+      "steps": { "take": "rifle-walk", "over": { "take": "rifle-fire", "first": 0, "last": 0, "bobs": 0.4 }, "level": { "take": "rifle-fire", "first": 0, "last": 0 }, "both": true, "sways": 0.25, "cycle": true, "loops": 6 },
+      "low": { "take": "rifle-walk", "over": { "take": "rifle-walk", "first": 10, "last": 10, "bobs": 1 }, "both": true, "lifts": -18, "dips": 34, "cycle": true, "loops": 6 },
+      "draw": { "take": "weapon-draw", "first": 5, "last": 26 },
+      "shoot": { "take": "rifle-fire", "first": 0, "last": 10, "adds": true },
+      "reload": { "take": "rifle-reload", "level": { "take": "rifle-reload", "first": 0, "last": 1 } }
+    }
+  }
+}

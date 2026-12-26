@@ -1,14 +1,20 @@
 import { z } from "zod";
 import table from "./games/games.json" with { type: "json" };
+import flyers from "./fly/flyers.json" with { type: "json" };
 import rides from "./player/rides.json" with { type: "json" };
+import { recipe } from "./you/recipe.ts";
 
 const shown = z.object({ transit: z.boolean().default(true), cars: z.boolean(), bikes: z.boolean(), people: z.boolean() });
+export const STYLES = ["today", "solarpunk", "cyberpunk", "old"] as const;
 export const shape = z.object({
-  style: z.enum(["today", "solarpunk"]).default("today"), now: z.boolean().default(false), month: z.number().min(1).max(12).multipleOf(1).default(7), hour: z.number().min(0).max(24).default(9.6),
+  style: z.enum(STYLES).default("today"), now: z.boolean().default(false), month: z.number().min(1).max(12).multipleOf(1).default(7), hour: z.number().min(0).max(24).default(9.6),
   layers: z.object({ today: shown, solarpunk: shown }).default({ today: { transit: true, cars: true, bikes: true, people: true }, solarpunk: { transit: true, cars: false, bikes: true, people: true } }),
   camera: z.enum(["eyes", "shoulder", "photo"]).default("eyes"), ride: z.enum(Object.keys(rides) as (keyof typeof rides)[]).default("walk"),
-  game: z.enum(["none", ...(Object.keys(table) as (keyof typeof table)[])]).default("none"), vibration: z.boolean().default(true),
+  fly: z.enum(Object.keys(flyers) as (keyof typeof flyers)[]).default("arms"),
+  game: z.enum(["none", ...(Object.keys(table) as (keyof typeof table)[])]).default("none"), mounties: z.boolean().default(true), who: recipe, vibration: z.boolean().default(true),
 });
 export type State = z.infer<typeof shape>;
-const known = (all: object): object => Object.fromEntries(Object.entries(all).filter(([k, v]) => k in shape.shape && shape.shape[k as keyof State].safeParse(v).success));
-export const restored = (was: object, asked: object): State => shape.parse({ ...known(was), ...known(asked) });
+const known = (of: z.ZodObject, all: object): object => Object.fromEntries(Object.entries(all).filter(([k, v]) => k in of.shape && z.safeParse(of.shape[k], v).success));
+/** What was saved, without the parts that do not fit any more. */
+export const restoredAs = <S extends z.ZodObject>(of: S, was: object, asked: object = {}): z.infer<S> => of.parse({ ...known(of, was), ...known(of, asked) });
+export const restored = (was: object, asked: object): State => restoredAs(shape, was, asked);

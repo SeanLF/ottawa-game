@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { covers, drawing } from "./drawing.ts";
+import { aside, covers, drawing } from "./drawing.ts";
 import type { Plan, Room, Story } from "./plan.ts";
 
 const room = (more: Partial<Room>): Room => ({ name: "Shoe shop", kind: "shoes", group: "clothes", area: 40, at: [2, 2], floor: [{ outer: [[0, 0], [4, 0], [4, 4], [0, 4]], holes: [] }], solid: [], glass: [], front: [], door: null, shut: false, ...more });
@@ -23,4 +23,9 @@ test("every outline is closed, or the map leaves it out", () => {
 test("a spot is in the building or not", () => {
   assert.equal(covers(plan, 15, 10), true);
   assert.equal(covers(plan, 31, 10), false);
+});
+test("whoever asks for a floor that is not where he looks is shown the nearest room of it", () => {
+  assert.equal(aside(plan, 0, 15, 10), null);
+  assert.deepEqual(aside(plan, 0, 60, 10), [2, 2]);
+  assert.equal(aside(plan, 7, 60, 10), null);
 });

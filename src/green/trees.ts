@@ -2,17 +2,16 @@ import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { CELL, HALF, patch, uni } from "../core";
+import { AGAIN, packed } from "../packed/packed";
 import type { Pixels } from "../pixels";
 import { Bed, hash, plain, range, parted, parting, ROW, season, shine, smooth, thinned, world, year } from "./common";
-import { FRAMES, KINDS, type Kind, type Shape } from "./kinds";
+import { BARK, FRAMES, KINDS, type Kind, type Shape } from "./kinds";
 import { lows, underfoot, type Drift } from "./low";
-import { picture, sheets } from "./sheets";
 import { bushes, tend, type Plot } from "./shrubs";
 
 const NEAR = [30, 32, 34], FAR = [96, 100, 104], CAST = 60, CLEAR = 2.7, SPRUCE = KINDS.indexOf("spruce");
-const BARK: Record<Kind, string> = { maple: "oak", oak: "oak", linden: "willow", locust: "willow", elm: "oak", birch: "birch", spruce: "pine", willow: "willow", bloom: "willow" };
 const shapes = new Map<Kind, Shape>();
-export interface Grove { rows: Float32Array; type: Uint8Array; count: number; x: number; y: number; z: number; low: Drift | null; plot: Plot | null }
+export interface Grove { rows: Float32Array; type: Uint8Array; count: number; x: number; y: number; z: number; low: Drift | null; plot: Plot | null; /** What grows by itself on its steep slopes. */ bank?: Plot }
 
 const pick = (x: number, y: number, high: number, wide: number, shore: number, road: number): Kind => {
   const one = hash(x * 1.7, y * 1.3), grove = smooth(x / 46 + 9, y / 46), other = smooth(x / 60, y / 60 + 31), lean = high / wide / 2, row = smooth(x / 90 + 50, y / 90);
@@ -125,12 +124,12 @@ vec3 twig() { return (vType > 4.5 && vType < 5.5 ? vec3(0.17, 0.12, 0.10) : vec3
 uniform sampler2D twigs;
 #endif`;
 const fade = "diffuseColor.a *= kept(); if (diffuseColor.a <= 0.0) discard;", haze = "if (haze >= 0.0) { if (haze < 0.09) discard; diffuseColor.a = min(1.0, haze); }";
-const stack = (tail: string, colour: boolean, mask?: string) => sheets({ size: 1024, pages: KINDS.map((k) => ({ file: `/trees/${k}-${tail}.webp`, mask: mask && `/trees/${k}-${mask}.webp` })) }, { colorSpace: colour ? THREE.SRGBColorSpace : THREE.NoColorSpace });
+const stack = (tail: string, colour: boolean) => packed<THREE.CompressedArrayTexture>(`trees-${tail}`, colour, { anisotropy: 4 }), picture = (name: string, colour: boolean) => packed(`trees-${name}`, colour, AGAIN);
 interface Beds { near: Bed[]; middle: Bed[]; shade: Bed[]; flat: { seen: Bed; shade: Bed } | null }
 const build = async (scene: THREE.Scene, ready: (b: Beds) => void): Promise<void> => {
   const sizes = await (await fetch("/trees/shapes.json")).json() as Record<Kind, Shape>, gltf = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-  const barks = new Map<string, Promise<THREE.Texture>>(), bark = (name: string, colour: boolean) => barks.get(name) ?? barks.set(name, picture(`/trees/bark-${name}.webp`, colour).then((t) => { t.repeat.set(2, 1); return t; })).get(name)!;
-  const pictures = Promise.all([picture("/trees/twigs.webp", false), ...KINDS.map((kind) => Promise.all([gltf.loadAsync(`/trees/${kind}.glb`), picture(`/trees/${kind}-leaf.webp`, true), picture(`/trees/${kind}-clump.webp`, true), bark(`${BARK[kind]}-color`, true), bark(`${BARK[kind]}-normal`, false)]))]), sheeted = Promise.all([stack("page", true), stack("way", false, "winter")]);
+  const barks = new Map<string, Promise<THREE.Texture>>(), bark = (name: string, colour: boolean) => barks.get(name) ?? barks.set(name, picture(`bark-${name}`, colour).then((t) => { t.repeat.set(2, 1); return t; })).get(name)!;
+  const pictures = Promise.all([picture("twigs", false), ...KINDS.map((kind) => Promise.all([gltf.loadAsync(`/trees/${kind}.glb`), picture(`${kind}-leaf`, true), picture(`${kind}-clump`, true), bark(`${BARK[kind]}-color`, true), bark(`${BARK[kind]}-normal`, false)]))]), sheeted = Promise.all([stack("page", true), stack("way", false)]);
   sheeted.catch(() => undefined);
   const [twigs, ...models] = await pictures;
   const near: Bed[] = [], middle: Bed[] = [], shade: Bed[] = [], hidden = (map: THREE.Texture | null, alphaTest: number) => new THREE.MeshBasicMaterial({ map, alphaTest, side: THREE.DoubleSide, colorWrite: false, depthWrite: false });
@@ -176,7 +175,7 @@ export const forest = (camera: THREE.PerspectiveCamera, groves: Iterable<Grove>,
   view.setFromProjectionMatrix(both.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
   const all = [...groves];
   underfoot(view, all.map((g) => g.low));
-  tend(all.map((g) => g.plot), shadow);
+  tend(all.flatMap((g) => [g.plot, g.bank ?? null]), shadow);
   if (!beds) return;
   const { near, middle, shade, flat } = beds, every = [...near, ...middle, ...shade, ...(flat ? [flat.seen, flat.shade] : [])], eye = uni.uMe.value, sizes = KINDS.map((k) => shapes.get(k)!), low = eye.z;
   for (const b of every) b.count = 0;

@@ -5,7 +5,7 @@ import { FLARE, POOL } from "./parts";
 import { castTo, levelAt } from "./pieces";
 import type { Level, Shape } from "./stock";
 
-export interface Group { shape: string; reach: number; near: number; places: Float32Array; tones: Float32Array; count: number; city: 0 | 1 | 2; months: number; words?: string[] }
+export interface Group { shape: string; reach: number; near: number; places: Float32Array; tones: Float32Array; count: number; city: 0 | 1 | 2; months: number; old?: boolean; words?: string[] }
 interface Bed { mesh: THREE.InstancedMesh; tone: THREE.InstancedBufferAttribute; room: number; cast: number; high: number }
 const START = 32, LIGHT = { [FLARE]: { look: flare, order: 13 }, [POOL]: { look: pool, order: 12 } } as const, isLight = (shape: string): shape is keyof typeof LIGHT => shape in LIGHT;
 export const stage = (scene: THREE.Scene, shapes: Map<string, Shape>) => {
@@ -28,7 +28,7 @@ export const stage = (scene: THREE.Scene, shapes: Map<string, Shape>) => {
     beds.set(key, made);
     return made;
   };
-  const show = (groups: Iterable<Group>, x: number, y: number, lift: number, night: boolean, stands: (of: Pick<Group, "city" | "months">, x: number, y: number) => boolean): number => {
+  const show = (groups: Iterable<Group>, x: number, y: number, lift: number, night: boolean, stands: (of: Pick<Group, "city" | "months" | "old">, x: number, y: number) => boolean): number => {
     const picks = new Map<string, { shape: string; level: Level; list: [Group, number, number][] }>();
     let shown = 0;
     names.next();
@@ -56,5 +56,17 @@ export const stage = (scene: THREE.Scene, shapes: Map<string, Shape>) => {
     }
     return shown;
   };
-  return { show, beds };
+  /** One part on its own, for as long as it moves. */
+  const loose = (shape: string, tone: Float32Array): THREE.InstancedMesh | null => {
+    const from = isLight(shape) ? undefined : shapes.get(shape)?.near;
+    if (!from) return null;
+    const g = new THREE.BufferGeometry(), mesh = new THREE.InstancedMesh(g, material, 1);
+    for (const [name, a] of Object.entries(from.attributes)) g.setAttribute(name, a);
+    g.setIndex(from.index);
+    g.setAttribute("tone", new THREE.InstancedBufferAttribute(tone.slice(), 4));
+    Object.assign(mesh, { frustumCulled: false, receiveShadow: true, castShadow: true, name: `${shape}-loose` });
+    scene.add(mesh);
+    return mesh;
+  };
+  return { show, beds, loose, lights: isLight };
 };

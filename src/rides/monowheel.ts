@@ -8,6 +8,7 @@ import type { About } from "./board";
 import { nodded } from "./knock.ts";
 import { soft, tinted } from "./parts";
 import { away, type Loose, loose } from "./runaway.ts";
+import { years } from "../you/who";
 
 const R = 0.148, TYRE = 0.168, PAD = 0.18, WOOD = 0xb07a42, RUBBER = 0x1d1f20, METAL = 0x3c4a46, GRIP = 0x23302b, CORAL = 0xe0703f, BLEND = 0.1, REBOUND = 6.5;
 const wheel = (): THREE.BufferGeometry => {
@@ -31,7 +32,7 @@ export const monowheel = async (scene: THREE.Scene, row: Wheels): Promise<Drawer
   const { limit } = row;
   if (!limit) throw new Error(`${row.label} has no limit`);
   const get = (): Promise<About & { poses: string; fall: readonly [number, number, number, number] }> => fetch("/models/folk/me-monowheel.json").then((r) => { if (!r.ok) throw new Error(`me-monowheel.json ${r.status}`); return r.json(); });
-  const { id, poses, bones, frames, board: { first, leans, rushes }, fall } = await get(), floor = { value: 0 }, me = await figure(id, bones, frames, floor, poses), more = { uFloor: floor }, all = new THREE.Group(), body = new THREE.Group(), spun = new THREE.Group(), under = new THREE.Group();
+  const { id, poses, bones, frames, board: { first, leans, rushes }, fall } = await get(), floor = { value: 0 }, me = await figure(id, bones, frames, floor, poses, false, true, false, "ride"), more = { uFloor: floor }, all = new THREE.Group(), body = new THREE.Group(), spun = new THREE.Group(), under = new THREE.Group();
   const lit = () => dress(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.62, side: THREE.DoubleSide }), false, more, false), round = wheel(), base = frame();
   for (const [g, into] of [[round, spun], [base, body]] as const) { const solid = new THREE.Mesh(g, lit()), shade = new THREE.Mesh(g, dress(dark(), true, more, false)); solid.receiveShadow = shade.receiveShadow = true; into.add(solid, shade); }
   const front = new THREE.MeshBasicMaterial({ color: 0xffedc4 }), back = new THREE.MeshBasicMaterial({ color: 0xff3a22 });
@@ -54,6 +55,7 @@ export const monowheel = async (scene: THREE.Scene, row: Wheels): Promise<Drawer
     if (!p.down) own = null; else if (!own) { const v = p.jolt ? -REBOUND : limit.throw; own = loose(p.x, p.y, c * v, s * v); }
     if (own && dt) away(own, since, p, dt);
     floor.value = p.z;
+    all.scale.setScalar(years().size);
     all.position.set(p.x, p.z, -p.y);
     all.quaternion.setFromAxisAngle(up, p.face);
     const ox = own ? own.x - p.x : 0, oy = own ? own.y - p.y : 0, moved = own ? Math.hypot(own.x - x, own.y - y) * (since > 1.5 ? 1 : 0.4) : p.ahead * dt;

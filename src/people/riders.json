@@ -1,8 +1,9 @@
 {
   "apart": 40,
   "child": { "share": { "carrier": 0.5 }, "hours": [7, 20.5], "seat": [0, 0.815, -0.5], "size": [0.62, 0.74], "people": ["Female_Child_02", "Male_Child_01", "Male_Child_02"] },
+  "seats": { "safety": "Male", "loop": "Female" },
   "covered": ["Female_Adult_06"],
-  "bare": { "city": 0.45, "carrier": 0.1, "electric": 0.35, "cargo": 0.25, "hybrid": 0.15, "road": 0 },
-  "helmets": { "city": { "town": 3, "bowl": 2, "vent": 1 }, "carrier": { "town": 2, "bowl": 1, "vent": 1 }, "electric": { "town": 3, "vent": 1 }, "cargo": { "bowl": 2, "town": 1, "vent": 1 }, "hybrid": { "vent": 3, "town": 2, "bowl": 1 }, "road": { "vent": 1 } },
+  "bare": { "city": 0.45, "carrier": 0.1, "electric": 0.35, "cargo": 0.25, "hybrid": 0.15, "road": 0, "safety": 1, "loop": 1 },
+  "helmets": { "city": { "town": 3, "bowl": 2, "vent": 1 }, "carrier": { "town": 2, "bowl": 1, "vent": 1 }, "electric": { "town": 3, "vent": 1 }, "cargo": { "bowl": 2, "town": 1, "vent": 1 }, "hybrid": { "vent": 3, "town": 2, "bowl": 1 }, "road": { "vent": 1 }, "safety": { "town": 1 }, "loop": { "town": 1 } },
   "shells": { "#f2f2ee": 5, "#1b1d20": 5, "#c8372d": 2, "#2b5fa8": 2, "#e0a526": 1, "#3f7f5c": 1, "#d8dfe3": 2, "#e4693b": 1, "#7fb6c9": 1, "#8d3b63": 1 }
 }

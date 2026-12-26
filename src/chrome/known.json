@@ -7,5 +7,15 @@
   { "name": "Confederation Square", "also": "", "at": [130, 330], "see": [95, 374] },
   { "name": "Major's Hill Park", "also": "", "at": [-60, 760], "see": [-160, 860] },
   { "name": "Bank of Canada Museum", "also": "Musée de la Banque du Canada; Currency Museum; Bank of Canada Plaza", "at": [-404, 91], "see": [-420, 80] },
-  { "name": "Thunderhead", "also": "2SLGBTQI+ National Monument; LGBT monument; Public City Architecture; Albert McLeod; Shawna Dempsey; Lorri Millan", "at": [-1041, -99], "see": [-1032.1, -85.2] }
+  { "name": "City Registry Office", "also": "70 Nicholas Street; Ottawa registry office of 1874", "at": [592, 498], "see": [581, 492] },
+  { "name": "Rideau Registry", "also": "74 Nicholas Street; Cadillac Fairview tower; Zeidler", "at": [606, 474], "see": [585, 474] },
+  { "name": "Carleton County Court House", "also": "Arts Court; Cour des arts; 2 Daly Avenue; 67 Nicholas Street; Robert Surtees", "at": [581, 514], "see": [612, 512] },
+  { "name": "Carleton County Gaol", "also": "Ottawa Jail Hostel; Saintlo; 75 Nicholas Street; old jail; Henry Horsey", "at": [612, 466], "see": [628, 478] },
+  { "name": "1 Stewart Street", "also": "University of Ottawa building 240; 1, rue Stewart", "at": [723, 533], "see": [736, 556] },
+  { "name": "Thunderhead", "also": "2SLGBTQI+ National Monument; LGBT monument; Public City Architecture; Albert McLeod; Shawna Dempsey; Lorri Millan", "at": [-1041, -99], "see": [-1032.1, -85.2] },
+  { "name": "The Three Watchmen", "also": "James Hart; 7idansuu; Haida sculpture; Three Watchmen sculpture", "at": [-46, 896], "see": [-36.9, 911.3] },
+  { "name": "Peacekeeping Monument", "also": "Reconciliation; Monument au maintien de la paix; Jack Harman; Richard Henriquez; Cornelia Hahn Oberlander", "at": [14, 914], "see": [2, 900] },
+  { "name": "Memorial to the Victims of Communism", "also": "Canada, a Land of Refuge; Monument aux victimes du communisme; Arc of Memory; Paul Raff", "at": [-974, -238], "see": [-968, -253] },
+  { "name": "Royal Canadian Navy Monument", "also": "Monument de la Marine royale canadienne; Richmond Landing; Al McWilliams; Joost Bakker; Bruce Haden", "at": [-1078, 27], "see": [-1064.8, 36.3] },
+  { "name": "National Holocaust Monument", "also": "Monument national de l'Holocauste; Daniel Libeskind; Claude Cormier; Edward Burtynsky; Gail Lord; Doris Bergen", "at": [-1428, -386], "see": [-1385, -396] }
 ]

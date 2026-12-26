@@ -1,15 +1,17 @@
-// node src/parts/slim.mjs FROM TO CENTIMETRES [far] : the same model with as few triangles as its shape needs within so many centimetres.
+// node src/parts/slim.mjs FROM TO CENTIMETRES [far | MATERIAL,MATERIAL] : the same model with as few triangles as its shape needs within so many centimetres.
 // "far" may also join faces of different shade and leave out what is smaller than that, for a form that is only seen from far away.
+// With names, only those materials change: seen close by, plain stone gets smears of shade on its larger faces, cast figures do not.
 import { NodeIO } from "@gltf-transform/core";
 import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
 import { compactPrimitive, meshopt, prune } from "@gltf-transform/functions";
 import { MeshoptDecoder, MeshoptEncoder, MeshoptSimplifier } from "meshoptimizer";
 
-const [from, to, off, far] = process.argv.slice(2), HOW = far ? ["ErrorAbsolute", "Permissive", "Prune"] : ["ErrorAbsolute"], ERROR = Number(off) / 100, SHADE = 0.02, PAINT = 0.05;
+const [from, to, off, how = ""] = process.argv.slice(2), far = how === "far", only = far || !how ? null : how.split(","), HOW = far ? ["ErrorAbsolute", "Permissive", "Prune"] : ["ErrorAbsolute"], ERROR = Number(off) / 100, SHADE = 0.02, PAINT = 0.05;
 await Promise.all([MeshoptDecoder.ready, MeshoptEncoder.ready, MeshoptSimplifier.ready]);
 MeshoptSimplifier.useExperimentalFeatures = true;
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ "meshopt.decoder": MeshoptDecoder, "meshopt.encoder": MeshoptEncoder }), doc = await io.read(from), told = [];
 for (const node of doc.getRoot().listNodes()) for (const part of node.getMesh()?.listPrimitives() ?? []) {
+  if (only && !only.includes(part.getMaterial()?.getName())) continue;
   const scale = node.getWorldScale(), at = part.getAttribute("POSITION"), up = part.getAttribute("NORMAL"), tone = part.getAttribute("COLOR_0"), n = at.getCount(), index = Uint32Array.from(part.getIndices().getArray()), corner = new Float32Array(n * 3), look = new Float32Array(n * 6), v = [];
   for (let k = 0; k < n; k += 1) {
     at.getElement(k, v).slice(0, 3).forEach((o, q) => { corner[k * 3 + q] = o * scale[q]; });

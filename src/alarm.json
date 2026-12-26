@@ -1,0 +1,9 @@
+{
+  "shot": { "reach": 90 },
+  "glass": { "reach": 22 },
+  "blast": { "reach": 260 },
+  "scream": { "reach": 35 },
+  "zombie": { "reach": 22 },
+  "weapon": { "reach": 25 },
+  "blade": { "reach": 6 }
+}

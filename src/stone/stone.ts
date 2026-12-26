@@ -1,10 +1,11 @@
 import * as THREE from "three";
 import { sheets } from "../green/sheets";
+import { AGAIN, packed } from "../packed/packed";
 import kinds from "./kinds.json";
 import rules from "./stone.json";
 import { base, kindOf, MOST, turn, zonesIn } from "./zones";
 
-const SIDE = 1024, SMALL = 512, blank = () => { const t = new THREE.DataArrayTexture(new Uint8Array(4 * kinds.length).fill(128), 1, 1, kinds.length); t.needsUpdate = true; return t; };
+const SIDE = 1024, SMALL = 512, blank = (): THREE.Texture => { const t = new THREE.DataArrayTexture(new Uint8Array(4 * kinds.length).fill(128), 1, 1, kinds.length); t.needsUpdate = true; return t; };
 const uStone = { value: blank() }, uStoneForm = { value: blank() }, uStoneParts = { value: blank() }, uStoneHere = { value: 0 };
 const f = (v: number) => v.toFixed(4), list = (v: number[]) => `float[${v.length}](${v.map(f).join(", ")})`, vec = (v: number[]) => `vec3(${v.map(f).join(", ")})`;
 let asked = false;
@@ -12,8 +13,7 @@ let asked = false;
 export const stonework = async () => {
   if (asked) return;
   asked = true;
-  const pages = (file: string, size: number) => ({ size, pages: kinds.map((_, k) => ({ file: `/stone/${file}.webp`, top: k * size })) }), again = { wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping };
-  const [color, form, parts] = await Promise.all([sheets(pages("color", SIDE), { ...again, colorSpace: THREE.SRGBColorSpace, anisotropy: 8 }), sheets(pages("form", SIDE), { ...again, anisotropy: 8 }), sheets(pages("parts", SMALL), { ...again, generateMipmaps: false, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, anisotropy: 1 })]);
+  const [color, form, parts] = await Promise.all([packed<THREE.CompressedArrayTexture>("stone-color", true, AGAIN), packed<THREE.CompressedArrayTexture>("stone-form", false, AGAIN), sheets({ size: SMALL, pages: kinds.map((_, k) => ({ file: "/stone/parts.webp", top: k * SMALL })) }, { ...AGAIN, generateMipmaps: false, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, anisotropy: 1 })]);
   [uStone.value, uStoneForm.value, uStoneParts.value] = [color, form, parts];
   uStoneHere.value = 1;
 };

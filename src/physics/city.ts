@@ -1,0 +1,52 @@
+import { me, uni } from "../core";
+import type { Folk, Person } from "../folk";
+import { heft } from "../weight.ts";
+import { fallen, type Fallen, scene, type Thrown } from "./fallen.ts";
+import { himself } from "./himself.ts";
+import { type Physics, physics, type Rolling, type Site } from "./index.ts";
+import numbers from "./numbers.json" with { type: "json" };
+
+/** Anything on wheels as the streets, the rails and the parking places know it. */
+interface Wheeled { x: number; y: number; z: number; dx: number; dy: number; front: number; rear: number; wide: number; v?: number; model?: string; fleet?: string; team?: unknown }
+export interface City extends Pick<Site, "height" | "walls"> { wheeled: () => Iterable<readonly Wheeled[]>; /** What he drives, when it is made of steel. */ his: () => Rolling | null }
+const ROWS = 40, BUS = "bus", PERSON = 75, HANDS = 0.85, LIFTS = 0.06;
+const isWheeled = (r: Pick<Wheeled, "fleet" | "team">): boolean => r.fleet !== "bikes" && !r.team, heavyOf = (r: Pick<Wheeled, "fleet" | "model">): number => heft({ fleet: r.fleet ?? "", model: r.model ?? r.fleet ?? BUS });
+/** Something light that meets a person: it gives him the share of its speed that its weight allows, and it meets him at the height of its handlebar. */
+export const blowOf = (heavy: number, vx: number, vy: number): Thrown["blow"] => { const share = heavy / (heavy + PERSON); return { way: scene(vx * share, vy * share, Math.hypot(vx, vy) * LIFTS), high: HANDS }; };
+/** Too light to be a body of its own in the physics. */
+export const isLight = (heavy: number): boolean => heavy < numbers.rides.light;
+/** It has a body of its own in the physics and needs no blow. */
+export const isShaped = (r: Pick<Wheeled, "fleet" | "team" | "model">): boolean => isWheeled(r) && !isLight(heavyOf(r));
+/** The one physics of the page. Without it, before it is loaded or when too many fall, everybody falls as recorded. */
+export const tumbling = (() => {
+  let world: Physics | null = null, people: Fallen<Person> | null = null, folk: Folk | null = null;
+  const speedOf = (p: Person): Thrown["speed"] => { const g = folk?.parts.get(p)?.gait; return scene(g?.vx ?? 0, g?.vy ?? 0); };
+  const his = himself(() => world);
+  return {
+    begins: ({ height, walls, wheeled, his: own }: City): void => {
+      world = physics({ height, walls, rides: function* (near): Iterable<Rolling> {
+        const mine = own();
+        if (mine) yield mine;
+        for (const list of wheeled()) for (const r of list) if (isWheeled(r) && near(r)) { const model = r.model ?? r.fleet ?? BUS, v = r.v ?? 0; yield { of: r, model, x: r.x, y: r.y, z: r.z, front: r.front, rear: r.rear, wide: r.wide, face: Math.atan2(r.dy, r.dx), vx: r.dx * v, vy: r.dy * v, heavy: heavyOf(r) }; }
+      } });
+    },
+    warm: (): void => { world?.warm(); },
+    /** The crowd that is in the street now. */
+    joins: (crowd: Folk): void => {
+      if (folk === crowd || !world?.ready()) return;
+      people?.clear();
+      folk = crowd;
+      people = null;
+      crowd.lend(ROWS).then((lent) => { if (folk !== crowd || !world) return; const now = fallen<Person>(world, lent, () => uni.uT.value); people = now; crowd.lays((p, order) => now.order(p, order)); }).catch((e: unknown) => { console.warn("nobody can be thrown", String(e)); });
+    },
+    /** A ride meets him. Something heavy pushes him by itself; `blow` is for what is too light for that. */
+    met: (p: Person, blow?: Thrown["blow"]): boolean => people?.begin(p, { speed: speedOf(p), blow }) ?? false,
+    /** Something bursts there and makes him so fast. */
+    burst: (p: Person, from: { x: number; y: number; z: number }, push: number): boolean => people?.begin(p, { speed: speedOf(p), burst: { from: scene(from.x, from.y, from.z), push } }) ?? false,
+    /** He has not come to rest yet. */
+    falls: (p: Person): boolean => people !== null && people.has(p) && people.rested(p) === null,
+    his,
+    step: (dt: number): void => { if (folk && people) people.step(folk.people); world?.step(dt); },
+    now: () => ({ ...(world?.now() ?? { falls: 0, ms: 0 }), ready: world?.ready() ?? false, crowd: people !== null, at: { x: me.x, y: me.y } }),
+  };
+})();

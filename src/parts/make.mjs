@@ -4,32 +4,69 @@ import { Document, Logger, NodeIO } from "@gltf-transform/core";
 import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
 import { meshopt, weld } from "@gltf-transform/functions";
 import { MeshoptEncoder } from "meshoptimizer";
-import seen from "../houses/rows.json" with { type: "json" };
+import { told as seen } from "../houses/known.ts";
 import buildings from "./buildings.json" with { type: "json" };
 import table from "./looks.json" with { type: "json" };
 import { marquee } from "./marquee.mjs";
 import { battlements, bays, doors, dormers, eaves, framed, letters, lined, mast, panel, porch, recess, slope, traced, vault } from "./extras.mjs";
 import { buttresses, coping, dressed, finish, greatWindow, stands } from "./old.mjs";
 import { terminal } from "./terminal.mjs";
+import { mill, sulphite, SULPHITE_SMOKE, SULPHITE_WALLS, VAPOUR } from "./mill.mjs";
+import { THROUGH, wing } from "./wing.mjs";
 import { word } from "./word.mjs";
+import { DIAL, FOOT as HILL, TOWER, TOWER_WALLS, victoria } from "./centre.mjs";
+import { wings, WINGS_WALLS } from "./wings.mjs";
+import { CORNERS, dufferin, LOWER, LOWER_EDGES, sappers, TERRACE, TERRACE_EDGES, UPPER, UPPER_EDGES } from "./bridges.mjs";
+import { CLOCK, office, PLACE, POST_WALLS } from "./postoffice.mjs";
+import { COLLEGE, COLLEGE_EDGES, COLLEGE_WALLS, college } from "./college.mjs";
+import { LOCK_OFFICE, LOCK_OFFICE_WALLS, lockoffice } from "./lockoffice.mjs";
+import { SAWMILLS } from "./sawmill.mjs";
 import { cauldron } from "./cauldron.mjs";
+import { COUNTY, court, gaol, LEVEL, PORCH, RAMPART, STEPS } from "./county.mjs";
+import { holocaust, WALLS as STAR } from "./holocaust.mjs";
+import { CLEARS, DECKS, EDGES, kiweki, PLACES } from "./kiweki.mjs";
+import { champlain, innini } from "./maccarthy.mjs";
+import { line, majestic, nest, planet, reclaim } from "./outside.mjs";
+import { CLEARS as BESIDE, DECKS as SPAN, pidaban, WALLS as LEGS } from "./pidaban.mjs";
+import { SHELTERS } from "./shelters.mjs";
+import { STATIONS } from "./stations.mjs";
+import { beast } from "./tenasco.mjs";
+import { navy, WALLS as SAIL } from "./navy.mjs";
+import { peace, WALLS as PEACE } from "./peace.mjs";
 import { FORMS, plaza } from "./plaza.mjs";
+import { railway, RAILWAY_WALLS } from "./railway.mjs";
+import { refuge, WALLS as REFUGE } from "./refuge.mjs";
 import { BASE, garage } from "./garage.mjs";
+import { folly, PLACE as FOLLY_PLACE, WALLS as FOLLY_WALLS } from "./folly.mjs";
+import { welcome, WALLS as WELCOME_WALLS, DECKS as WELCOME_DECKS, FREE as WELCOME_FREE } from "./welcome.mjs";
 import { maman } from "./maman.mjs";
+import { FOOT, FRAME, registry, RING as OFFICE } from "./registry.mjs";
+import { rideau, RINGS as WINGS } from "./rideau.mjs";
 import { roofsOf } from "./roofs.mjs";
+import { stewart } from "./stewart.mjs";
 import { tabaret } from "./tabaret.mjs";
 import { thunderhead } from "./thunderhead.mjs";
+import { watchmen } from "./watchmen.mjs";
 import { covers, edges, wallsOf } from "./shape.mjs";
 import { sheet, unit } from "./sheet.mjs";
 
-const [grow, pattern] = process.argv.slice(2), only = pattern && new RegExp(pattern), SKIP = new Set([68588664, 68665449]), DORMER = { every: 4.4, wide: 1.5, high: 1.7, above: 8 }, CROWN = { every: 1.9, wide: 1.0, high: 0.75 }
+/** The page of the lead reads the files of its own version, so those are never written again: a new model needs a new number in looks.json. */
+const live = `${process.argv[2]}/../web/src/parts/looks.json`;
+if (existsSync(live) && JSON.parse(readFileSync(live)).version === table.version) throw new Error(`version ${table.version} is on the live page; raise it in looks.json first`);
+const [grow, pattern] = process.argv.slice(2), only = pattern && new RegExp(pattern), SKIP = new Set([68588664, 68665449, 68588388, 46016942]), DORMER = { every: 4.4, wide: 1.5, high: 1.7, above: 8 }, CROWN = { every: 1.9, wide: 1.0, high: 0.75 }
 await MeshoptEncoder.ready;
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ "meshopt.encoder": MeshoptEncoder });
 const all = JSON.parse(readFileSync(`${grow}/cache/parts/parts.json`));
 const sizeOf = (ring) => Math.abs(ring.reduce((s, p, k) => { const q = ring[(k + 1) % ring.length]; return s + p[0] * q[1] - p[1] * q[0]; }, 0)) / 2;
 const middle = (ring) => ring.reduce((s, p) => [s[0] + p[0] / ring.length, s[1] + p[1] / ring.length], [0, 0]);
-const colonnade = (s, part, row, DEEP) => {
-  const { side: want, every, gap, out, wide, high, beams, floor, banners } = row, sides = part.ring.map((a, k) => { const b = part.ring[(k + 1) % part.ring.length], long = Math.hypot(b[0] - a[0], b[1] - a[1]); return { a, b, long, n: [(b[1] - a[1]) / long, (a[0] - b[0]) / long] }; }).filter(({ n }) => n[0] * want[0] + n[1] * want[1] > 0.95).sort((p, q) => q.long - p.long), { a, b, long, n } = sides[0], way = [(b[0] - a[0]) / long, (b[1] - a[1]) / long], count = Math.round(long / every), step = long / count, at = (u, d, z) => [a[0] + way[0] * u + n[0] * d, a[1] + way[1] * u + n[1] * d, z];
+/** Dark perforated sun shades of the glass fronts. */
+const SHADE = [0.16, 0.165, 0.17];
+const shaded = (s, part, { levels, out = 1.1, least = 3.6 }) => part.ring.forEach((a, k) => {
+  const b = part.ring[(k + 1) % part.ring.length], long = Math.hypot(b[0] - a[0], b[1] - a[1]), n = [(b[1] - a[1]) / long, (a[0] - b[0]) / long];
+  if (long > least) for (const z of levels) s.bar([a[0] + (n[0] * out) / 2, a[1] + (n[1] * out) / 2, z], [b[0] + (n[0] * out) / 2, b[1] + (n[1] * out) / 2, z], out, "post", [0, 0, 1], 0.16, SHADE);
+});
+const colonnade = (s, part, row, DEEP, detail) => {
+  const { side: want, every, gap, out, wide, high, beams, floor, banners, shades = [] } = row, sides = part.ring.map((a, k) => { const b = part.ring[(k + 1) % part.ring.length], long = Math.hypot(b[0] - a[0], b[1] - a[1]); return { a, b, long, n: [(b[1] - a[1]) / long, (a[0] - b[0]) / long] }; }).filter(({ n }) => n[0] * want[0] + n[1] * want[1] > 0.95).sort((p, q) => q.long - p.long), { a, b, long, n } = sides[0], way = [(b[0] - a[0]) / long, (b[1] - a[1]) / long], count = Math.round(long / every), step = long / count, at = (u, d, z) => [a[0] + way[0] * u + n[0] * d, a[1] + way[1] * u + n[1] * d, z];
   for (let k = 0; k <= count; k += 1) for (const e of [-gap / 2, gap / 2]) {
     const u = Math.min(long, Math.max(0, k * step + e));
     s.bar(at(u, out, DEEP), at(u, out, high), wide, "post", [...n, 0]);
@@ -37,7 +74,13 @@ const colonnade = (s, part, row, DEEP) => {
     for (const z of [...beams, high - wide / 2]) s.bar(at(u, 0, z), at(u, out, z), wide * 0.7, "post", [0, 0, 1], wide);
   }
   for (let k = 0; k <= count; k += 1) s.bar(at(Math.max(0, k * step - gap / 2), out, high - wide / 2), at(Math.min(long, k * step + gap / 2), out, high - wide / 2), wide * 0.8, "post", [0, 0, 1], wide);
-  banners.forEach((c, k) => { const u = (Math.floor(((k + 1) * count) / (banners.length + 1)) + 0.5) * step, w = 0.8, p = [at(u - w, out * 0.55, 7), at(u + w, out * 0.55, 7), at(u + w, out * 0.55, 13.2), at(u - w, out * 0.55, 13.2)]; s.put("solid", p, [...n, 0], [[0, 0, 2, 0], [2, 0, 2, 0], [2, 6, 2, 0], [0, 6, 2, 0]], "cloth", c); });
+  const face = (Math.atan2(n[1], n[0]) * 180) / Math.PI, entrance = a[0] < b[0] ? count - 2 : 1, on = a[0] < b[0] ? -1 : 1, half = (step - gap - wide) / 2;
+  for (let k = 0; k < count; k += 1) for (const z of shades) s.bar(at(k * step + gap / 2 + 0.3, 0.55, z), at((k + 1) * step - gap / 2 - 0.3, 0.55, z), 1.0, "post", [0, 0, 1], 0.12, SHADE);
+  banners.forEach(({ tone: c, foot, lines = [] }, k) => {
+    const u = (entrance + on * k + 0.5) * step, d = out + 0.12, [z0, z1] = [6.6, 15.4], hang = (from, to, t) => s.put("solid", [at(u - half, d, from), at(u + half, d, from), at(u + half, d, to), at(u - half, d, to)], [...n, 0], [[0, 0, 2, 0], [2, 0, 2, 0], [2, 6, 2, 0], [0, 6, 2, 0]], "cloth", t);
+    hang(z0, z0 + 2.2, foot); hang(z0 + 2.2, z1, c);
+    if (detail) for (const [text, z] of lines) letters(s, { at: at(u, d, 0).slice(0, 2), face, from: z, tone: [0.10, 0.12, 0.12], look: "cloth", out: 0.03 }, word(text, 0.34), false);
+  });
   const [f0, f1] = floor, deep = Math.min(...part.ring.map(([x, y]) => (x - a[0]) * n[0] + (y - a[1]) * n[1])), west = a[0] < b[0], z = (u) => (west ? f0 + (f1 - f0) * (u / long) : f1 + (f0 - f1) * (u / long)), p = [at(0, 0, z(0)), at(long, 0, z(long)), at(long, deep, z(long)), at(0, deep, z(0))];
   s.put("solid", p, [0, 0, 1], [[0, 0, 0, 0], [long, 0, 0, 0], [long, -deep, 0, 0], [0, -deep, 0, 0]], "floor");
 };
@@ -101,7 +144,8 @@ const build = async (row, detail) => {
   for (const { a, b, wide, tall, look = "steel", tone: c } of row.bars ?? []) { const [p, q] = [a, b].map(([u, v, z]) => [...framed(row.frame ?? 0, { uv: [u, v] }).at, z]); s.bar(p, q, wide, look, [0, 0, 1], tall ?? wide, c); }
   for (const p of row.slopes ?? []) slope(s, p.points.map(([u, v, z]) => [...framed(row.frame ?? 0, { uv: [u, v] }).at, z]), p);
   if (row.mast) mast(s, framed(row.frame ?? 0, row.mast));
-  if (row.ramp) colonnade(s, parts.find((p) => near(p, row.ramp)), row.ramp, DEEP);
+  if (row.ramp) colonnade(s, parts.find((p) => near(p, row.ramp)), row.ramp, DEEP, detail);
+  for (const p of row.shades ?? []) shaded(s, parts.find((q) => near(q, p) && q.glass), p);
   return { heap: s.heap, mark: { name: row.name, file: `kit/parts${table.version}-${row.file}`, x: +ox.toFixed(2), y: +oy.toFixed(2), z: +(from.base + (row.lift ?? 0)).toFixed(2), turn: 0, own: [row.own], r: +(Math.max(box[2] - box[0], box[3] - box[1]) / 2).toFixed(1), mx: +ox.toFixed(1), my: +oy.toFixed(1), levels: ["near", "far"], cities: row.cities, clears: row.clears, shops: row.shops ?? (row.old && row.old.style === "victorian-commercial" ? true : undefined) } };
 };
 /** How many rows of windows the table gives this body; none where the storeys would come out too low or too high. */
@@ -141,22 +185,63 @@ const frontOf = ({ name, turn, parts: [{ ring, eaves }] }) => {
   return { at, wide, face, high: eaves, name: name.split(" ")[0] };
 };
 const round = (x, y, r) => Array.from({ length: 12 }, (_, k) => [x + Math.cos((k / 6) * Math.PI) * r, y + Math.sin((k / 6) * Math.PI) * r].map((v) => +v.toFixed(2)));
+const fine = (rings) => rings.map((r) => r.map((p) => p.map((v) => +v.toFixed(2))));
+const onMap = (ring, frame = FRAME) => ring.map((p) => frame.place(p).slice(0, 2).map((v) => +v.toFixed(2)));
+/** A work of art at its place on Kiweki Point or round the Gallery, with free ground of so many metres round it. */
+const work = (name, by, file, r, draw) => ({ name, by, file, x: PLACES[file][0], y: PLACES[file][1], z: 0, r, clear: r + 0.6, walls: [round(PLACES[file][0], PLACES[file][1], r)], draw });
 const THINGS = [
+  { name: "Visitor Welcome Centre, 2019", by: "IBI Group / Moriyama & Teshima", file: "welcome", x: -305, y: 380, z: 0, r: 39, only: ["today"], walls: WELCOME_WALLS, decks: WELCOME_DECKS, draw: welcome },
+  { name: "Strathcona's Folly", by: "Stephen Brathwaite", file: "folly", x: FOLLY_PLACE[0], y: FOLLY_PLACE[1], z: 56.51, r: 10, clear: 0, walls: FOLLY_WALLS, felled: [], draw: folly },
   { name: "Maman", by: "Louise Bourgeois", file: "maman", x: -34.93, y: 965.15, z: 65.1, r: 5, clear: 6, draw: (s, x, y, fine) => { for (const part of maman(fine)) s.mesh(part, x, y); } },
   { name: "Maple leaf cauldron", file: "cauldron", x: 411.6, y: 80.5, z: 68.55, r: 2.5, clear: 3, walls: [round(411.6, 80.5, 2.1)], fire: [3.45, 2.1], draw: cauldron },
   { name: "City Hall car park", file: "garage", x: 402, y: 64, z: BASE, r: 16, clear: 0, draw: (s, x, y, fine) => garage(s, fine) },
   { name: "Ottawa airport terminal", file: "airport", x: 2198, y: -10951, z: 114.1, r: 270, own: [9545084], draw: (s, x, y, fine) => terminal(s, fine) },
+  { name: "Ottawa station", by: "John B. Parkin Associates", file: "railway", x: 3516.9, y: -495.3, z: 65.45, r: 80, walls: RAILWAY_WALLS, only: ["today", "solarpunk", "cyberpunk"], draw: railway },
   { name: "Tabaret Hall", file: "tabaret", x: 808.95, y: 421.93, z: 69.78, r: 58, own: [68665449], felled: [[864.88, 387.76], [846.43, 416.32], [841.61, 418.31]], draw: tabaret },
+  { name: "1 Stewart Street, University of Ottawa", file: "stewart", x: 736, y: 565, z: 68.6, r: 24, own: [211354756], draw: stewart },
+  { name: "City Registry Office", file: "registry", x: 574.9, y: 488.1, z: FOOT, r: 10, walls: [onMap(OFFICE)], draw: registry },
+  { name: "Rideau Registry", by: "Zeidler Architecture and NEUF", file: "rideau", x: 583, y: 474, z: FOOT, r: 46, own: [1426131178, 1426131179], cities: ["today"], walls: WINGS.map((ring) => onMap(ring)), draw: rideau },
+  { name: "Arts Court", file: "court", x: 628, y: 522, z: LEVEL, r: 44, own: [68588388], walls: STEPS.map((ring) => onMap(ring, COUNTY)), draw: court },
+  { name: "Carleton County Gaol", file: "gaol", x: 653, y: 478, z: LEVEL, r: 42, own: [46016942], walls: [...fine(RAMPART), onMap(PORCH, COUNTY)], draw: gaol },
   { name: "Thunderhead", by: "Public City Architecture with Albert McLeod, Shawna Dempsey and Lorri Millan", file: "thunderhead", x: -1032.1, y: -85.2, z: 47.3, r: 7.4, clear: 4.2, walls: [round(-1032.1, -85.2, 3.6)], draw: thunderhead },
   { name: "Bank of Canada Museum", by: "Perkins+Will", file: "museum", x: -418, y: 78, z: 72, r: 34, walls: [[[-450.6, 88.6], [-448.4, 86], [-424, 81], [-404.5, 77.9], [-418.4, 103.6], [-417.1, 106.9]], FORMS.south, FORMS.east].map((r) => r.map(([a, b]) => [a, b])), draw: plaza },
+  { name: "The Three Watchmen", by: "James Hart (7idansuu)", file: "watchmen", x: -36.9, y: 911.3, z: 66.4, r: 1.2, clear: 1.2, walls: [round(-36.9, 911.3, 0.85)], draw: watchmen },
+  { name: "Reconciliation, the Peacekeeping Monument", by: "Jack Harman, Richard Henriquez and Cornelia Hahn Oberlander", file: "peacekeeping", x: 12, y: 897, z: 66, r: 26, walls: fine(Object.values(PEACE)), draw: peace },
+  { name: "Memorial to the Victims of Communism", by: "Paul Raff Studio", file: "refuge", x: -968, y: -251, z: 60, r: 14, walls: fine(REFUGE), draw: refuge },
+  { name: "Royal Canadian Navy Monument", by: "Al McWilliams, Joost Bakker and Bruce Haden", file: "navy", x: -1064.8, y: 36.3, z: 45.1, r: 8, walls: fine(SAIL), draw: navy },
+  { name: "National Holocaust Monument", by: "Daniel Libeskind, Gail Lord, Claude Cormier, Edward Burtynsky and Doris Bergen", file: "holocaust", x: -1380, y: -400, z: 60, r: 48, walls: fine(STAR), draw: holocaust },
+  { name: "Kìwekì Point", by: "Patkau Architects and Janet Rosenberg & Studio", file: "kiweki", x: -375.9, y: 993.3, z: 0, r: 18, clears: CLEARS, decks: DECKS, edges: EDGES, draw: kiweki },
+  { name: "Pìdàban Footbridge", by: "Patkau Architects", file: "pidaban", x: -225, y: 888, z: 0, r: 25, clears: BESIDE, decks: SPAN, walls: LEGS, draw: pidaban },
+  ...[["Moose", "moose", 0.9], ["Bear", "bear", 0.8], ["Thunder Bird", "thunderbird", 1], ["Grey Jay, Wisakedjak", "jay", 1], ["Otter", "otter", 1.1], ["Walleye", "walleye", 1.2], ["Beaver", "beaver", 1]].map(([name, file, r]) => work(name, "John Tenasco (Algonquin)", file, r, beast(file))),
+  work("Samuel de Champlain", "Hamilton MacCarthy", "champlain", 0.95, champlain),
+  work("Kichi Zìbì Innini", "Hamilton MacCarthy", "innini", 1.2, innini),
+  work("One Hundred Foot Line", "Roxy Paine", "line", 0.6, line),
+  work("Black Nest", "Bill Vazan", "nest", 1.2, nest),
+  work("Water Planet", "Bill Vazan", "planet", 1.4, planet),
+  { ...work("Nature Will Reclaim You", "Nicholas Galanin (Tlingit and Unangax̂)", "reclaim", 2.6, reclaim), walls: undefined },
+  { ...work("Majestic", "Michel de Broin", "majestic", 4, majestic), walls: [[-1.65, -0.6], [-0.4, 1.8], [2.15, -1.5]].map(([a, b]) => round(PLACES.majestic[0] + a, PLACES.majestic[1] + b, 0.4)) },
+  { name: "National Gallery of Canada, curatorial wing", file: "gallery-wing", x: -232, y: 1056, z: 0, r: 50, own: [68588666, 264164470], through: THROUGH, draw: wing },
+  { name: "Kruger Products, once the paper mill of E. B. Eddy", file: "hull-mill", x: -975, y: 749, z: 0, r: 100, own: [68588683], vapour: VAPOUR, draw: mill },
+  { name: "E. B. Eddy works, sulphite department", file: "hull-sulphite", x: -873, y: 841, z: 0, r: 26, own: [], walls: SULPHITE_WALLS, only: ["solarpunk"], vapour: SULPHITE_SMOKE, draw: sulphite },
+  { name: "Victoria Tower", by: "Thomas Fuller and Chilion Jones", file: "victoria-tower", x: TOWER[0], y: TOWER[1], z: HILL, r: 8, walls: TOWER_WALLS, only: ["old"], dial: DIAL, draw: victoria },
+  { name: "Centre Block of 1866", by: "Thomas Fuller and Chilion Jones", file: "centre-1866", x: -242.5, y: 491, z: HILL, r: 76, walls: WINGS_WALLS, only: ["old"], draw: wings },
+  { name: "Sappers' Bridge", file: "sappers-bridge", x: 153.7, y: 423.5, z: 0, r: 32, walls: [], only: ["old"], decks: [LOWER], edges: LOWER_EDGES, draw: sappers },
+  { name: "Dufferin Bridge", file: "dufferin-bridge", x: 115, y: 443, z: 0, r: 38, walls: [], only: ["old"], decks: [UPPER, CORNERS], edges: UPPER_EDGES, draw: dufferin },
+  { name: "Post Office of 1876", file: "post-office", x: PLACE[0], y: PLACE[1], z: 0, r: 24, walls: POST_WALLS, only: ["old"], decks: [TERRACE], edges: TERRACE_EDGES, dial: CLOCK, draw: office },
+  { name: "College of Ottawa", file: "college", x: COLLEGE[0], y: COLLEGE[1], z: 0, r: 62, walls: COLLEGE_WALLS, only: ["old"], edges: COLLEGE_EDGES, draw: college },
+  { name: "Lock Office", by: "Thomas Fuller", file: "lock-office", x: LOCK_OFFICE[0], y: LOCK_OFFICE[1], z: 0, r: 9, own: [264165569], walls: LOCK_OFFICE_WALLS, draw: lockoffice },
+  ...SAWMILLS,
+  ...SHELTERS,
+  ...STATIONS,
 ];
-for (const { draw, ...thing } of THINGS) {
+const flock = [];
+for (const { draw, many, ...thing } of THINGS) {
   const { name, file, x, y } = thing;
-  for (const tag of ["near", "far"]) { const s = sheet(x, y); draw(s, x, y, tag === "near"); console.error(name, tag, await save(`${grow}/page/models/kit/parts${table.version}-${file}-${tag}.glb`, [[null, s.heap]])); }
-  rows.push({ own: [], ...thing, file: `kit/parts${table.version}-${file}`, turn: 0, mx: x, my: y, levels: ["near", "far"] });
+  for (const tag of ["near", "far"]) { const s = sheet(x, y); draw(s, x, y, tag === "near"); if (many && tag === "far") { flock.push([file, { solid: s.heap.solid }, [x, thing.z, -y]]); continue; } console.error(name, tag, await save(`${grow}/page/models/kit/parts${table.version}-${file}-${tag}.glb`, [[null, s.heap]])); }
+  rows.push({ own: [], ...thing, file: `kit/parts${table.version}-${file}`, turn: 0, mx: x, my: y, levels: ["near", "far"], ...(many && { flock: file }) });
 }
 const mine = buildings.filter((b) => b.cities.length), held = new Set(mine.map((b) => b.own)), old = JSON.parse(readFileSync(`${grow}/cache/parts/landmarks.json`)).rows.filter((r) => !held.has(r.own) && !SKIP.has(r.own)).map((r) => dressed(r, seen.find((q) => q.own === r.own)?.faces[0]?.wall.tone));
-const count = {}, flock = [], left = JSON.parse(only && existsSync(`${grow}/page/models/kit/parts-${table.version}.json`) ? readFileSync(`${grow}/page/models/kit/parts-${table.version}.json`) : "[]");
+const count = {}, left = JSON.parse(only && existsSync(`${grow}/page/models/kit/parts-${table.version}.json`) ? readFileSync(`${grow}/page/models/kit/parts-${table.version}.json`) : "[]");
 for (const row of [...mine, ...old]) {
   const skip = only && !only.test(row.file), was = left.find((m) => m.own[0] === row.own);
   if (skip && !row.old) { if (was) rows.push(was); continue; }

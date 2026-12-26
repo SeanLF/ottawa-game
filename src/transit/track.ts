@@ -1,12 +1,16 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { me, patch, uni } from "../core";
+import { me, patch, stands, uni } from "../core";
+import { holds } from "../deckfloor";
 import { lay } from "../decks";
 import { block, face, type Heap, heap, raise } from "../masonry";
+import { oneDrawing } from "../onecopy";
+import { past } from "../past";
+import { halls, wellsOf } from "./concourse";
+import { shown, type When } from "./shown";
 import { BRIDGE, nearest, type Path, rail, spot, type Timetable, TUNNEL } from "./timetable";
 
 export interface Station { name: string; at: [number, number]; under: boolean; platforms: { at: number[]; z: number }[]; own: number[] }
-type When = "both" | "today" | "dream";
 interface Side { s: number; off: number; path: Path }
 const STEP = 6, CHUNK = 192, MAST = 44, WIRE = 5, GAUGE = 0.7175, STONE = 0, OAK = 2, EARTH = 4, GREEN = 5, SPAN = 2.4, PLATFORM = 3.1, DEEP = 21, OUT = 2.5, DRY = -99, SEEN = 1700, FINE = 260;
 const PART = { ballast: 0, rail: 1, dark: 2, edge: 3, lamp: 4, mouth: 5, slab: 6 };
@@ -82,13 +86,14 @@ const mouth = (w: Way, h: Heap, path: Path, other: Path, s: number, into: 1 | -1
   for (const side of [-1, 1]) { const out = frame(-8); block(h, wide(out, side, 0.9, -1.4), wide(a, side, 0.4, -1.4), 0.6, 4.4, STONE, DRY); }
   sheet(w, [wide(b, -1, 0.1, -1.2), wide(b, 1, 0.1, -1.2), wide(b, 1, 0.1, HIGH), wide(b, -1, 0.1, HIGH)], [[-1, -0.55], [1, -0.55], [1, 0.72], [-1, 0.72]], PART.mouth);
 };
-const platform = (w: Way, h: Heap, { at: steps, z }: Station["platforms"][number], foot: number): void => {
+const platform = (w: Way, h: Heap, { at: steps, z }: Station["platforms"][number], foot: number, wells: THREE.Vector2[][]): void => {
   const ring: THREE.Vector2[] = [];
   for (let k = 0, x = 0, y = 0; k < steps.length; k += 2) { x += steps[k] / 10; y += steps[k + 1] / 10; ring.push(new THREE.Vector2(x, y)); }
   if (ring[0].distanceTo(ring[ring.length - 1]) < 0.2) ring.pop();
   const xs = ring.map((p) => p.x), ys = ring.map((p) => p.y), x0 = Math.min(...xs) - 1, y0 = Math.min(...ys) - 1, n = Math.ceil((Math.max(...xs) - x0) / 2) + 2, rows = Math.ceil((Math.max(...ys) - y0) / 2) + 2;
-  lay({ name: "", dry: 1, rings: [[...ring, ring[0]].map((p) => [p.x, p.y, z, foot] as [number, number, number, number])], v: [], t: [], grid: { x: x0, y: y0, n, z: new Array(n * rows).fill(z) }, roads: [], truss: [] });
-  for (const [a, b, c] of THREE.ShapeUtils.triangulateShape(ring, [])) { const p = [a, b, c].map((k) => [ring[k].x, ring[k].y, z]), area = (p[1][0] - p[0][0]) * (p[2][1] - p[0][1]) - (p[1][1] - p[0][1]) * (p[2][0] - p[0][0]); if (area < 0) p.reverse(); sheet(w, p, p.map(([x, y]) => [x, y]), PART.slab); }
+  const closed = (r: THREE.Vector2[]) => [...r, r[0]].map((p) => [p.x, p.y, z, foot] as [number, number, number, number]), mine = wells.filter(([p]) => holds([closed(ring)], p.x, p.y)), points = [ring, ...mine].flat();
+  lay({ name: "", dry: 1, rings: [ring, ...mine].map(closed), v: [], t: [], grid: { x: x0, y: y0, n, z: new Array(n * rows).fill(z) }, roads: [], truss: [], when: () => !past() });
+  for (const [a, b, c] of THREE.ShapeUtils.triangulateShape(ring, mine)) { const p = [a, b, c].map((k) => [points[k].x, points[k].y, z]), area = (p[1][0] - p[0][0]) * (p[2][1] - p[0][1]) - (p[1][1] - p[0][1]) * (p[2][0] - p[0][0]); if (area < 0) p.reverse(); sheet(w, p, p.map(([x, y]) => [x, y]), PART.slab); }
   ring.forEach((a, k) => { const b = ring[(k + 1) % ring.length], l = a.distanceTo(b); face(h, [[a.x, a.y, foot], [b.x, b.y, foot], [b.x, b.y, z], [a.x, a.y, z]], [[0, 0], [l, 0], [l, z - foot], [0, z - foot]], STONE, DRY); });
 };
 const plate = mergeGeometries([new THREE.PlaneGeometry(3.2, 0.5).translate(0, 0, 0.03), new THREE.PlaneGeometry(3.2, 0.5).rotateY(Math.PI).translate(0, 0, -0.03)]);
@@ -135,7 +140,7 @@ const boardOf = (name: string): THREE.Material => {
   if (!pen) throw new Error("no canvas for the station signs");
   pen.fillStyle = "#23262a"; pen.fillRect(0, 0, 512, 80);
   pen.fillStyle = "#f3efe6"; pen.font = "600 50px 'Helvetica Neue', Arial, sans-serif"; pen.textAlign = "center"; pen.textBaseline = "middle"; pen.fillText(name, 256, 43, 480);
-  const map = new THREE.CanvasTexture(canvas);
+  const map = oneDrawing(new THREE.CanvasTexture(canvas));
   Object.assign(map, { colorSpace: THREE.SRGBColorSpace, anisotropy: 8 });
   return new THREE.MeshStandardMaterial({ map, roughness: 0.7, emissiveMap: map, emissive: 0xffffff, emissiveIntensity: 0.12 });
 };
@@ -156,7 +161,7 @@ export const track = (scene: THREE.Scene, book: Timetable, stations: Station[], 
     if (threads.length) { const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(threads, 3)); fine.push(new THREE.LineSegments(g, thread)); }
     for (const f of fine) group.add(f);
     group.visible = false;
-    scene.add(group);
+    scene.add(stands(group));
     pieces.push({ group, fine, when, x, y });
   };
   lines.forEach((path, k) => {
@@ -183,7 +188,7 @@ export const track = (scene: THREE.Scene, book: Timetable, stations: Station[], 
   for (const st of stations) {
     if (st.under) continue;
     const w = fresh(), h = heap(), old = { w: fresh(), h: heap() }, hallway = { w: fresh(), h: heap() }, signs: THREE.Object3D[] = [], board = boardOf(st.name), done = new Set<number>(), reach: [number, number] = [SPAN, SPAN];
-    for (const p of st.platforms) { const s = nearest(a, st.at[0], st.at[1]).s, foot = Math.min(p.z - 0.8, spot(a, s).kind === BRIDGE ? p.z - 1.6 : lowAt(a, s) - 0.6); platform(w, h, p, foot); }
+    for (const p of st.platforms) { const s = nearest(a, st.at[0], st.at[1]).s, foot = Math.min(p.z - 0.8, spot(a, s).kind === BRIDGE ? p.z - 1.6 : lowAt(a, s) - 0.6); platform(w, h, p, foot, halls.filter((o) => o.name === st.name).flatMap(wellsOf).map((r) => r.map(([x, y]) => new THREE.Vector2(x, y)))); }
     for (const trip of book.trips.slice(0, 40)) trip.stops.forEach((stop, k) => { if (done.has(stop) || book.stops[stop][2] !== st.name || !edges[stop]) return; done.add(stop); if (edges[stop] > 0) reach[trip.path] = edges[stop] + PLATFORM; const side = { path: book.path(trip.path), s: trip.dist[k], off: edges[stop] }, way = Math.sign(side.off); for (const along of [-1.3, 1.3]) post(hallway.h, point(side.path, side.s + along, side.off + way * 0.28, 3.4) as [number, number, number], 0.06, 2.3); signs.push(roof(w, old.w, old.h, { path: book.path(trip.path), s: trip.dist[k], off: edges[stop] }, board)); });
     hall(hallway.h, hallway.w, a, lines[1], nearest(a, st.at[0], st.at[1]).s, reach);
     keep(w, h, [], signs, st.at[0], st.at[1]);
@@ -195,7 +200,7 @@ export const track = (scene: THREE.Scene, book: Timetable, stations: Station[], 
     thread.opacity = me.dream ? 0 : 0.4 - 0.2 * uni.uNight.value;
     for (const { group, fine, when, x, y } of pieces) {
       const away = Math.hypot(x - me.x, y - me.y) - CHUNK / 2, dream = Math.hypot(x - x0, y - y0) < wide - 22 === into > 0.5;
-      group.visible = away < SEEN && (when === "both" || dream === (when === "dream"));
+      group.visible = away < SEEN && shown(when, dream, past());
       for (const f of fine) f.visible = away < FINE;
     }
   };

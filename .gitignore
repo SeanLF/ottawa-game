@@ -1,4 +1,10 @@
 node_modules
 dist
+dist-public
+dist-code
 .scratch
 .vite
+.vite-guest
+mirror/profile*
+mirror/chrome.txt
+mirror/trial.txt

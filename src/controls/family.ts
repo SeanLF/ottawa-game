@@ -17,7 +17,7 @@ export const padOf = (id: string): Pad => {
 const playstation: Record<PadKey, Glyph> = {
   Gamepad_FaceButton_Bottom: ["xmark.circle", "Cross"], Gamepad_FaceButton_Right: ["circle.circle", "Circle"],
   Gamepad_FaceButton_Left: ["square.circle", "Square"], Gamepad_FaceButton_Top: ["triangle.circle", "Triangle"],
-  Gamepad_RightShoulder: ["r1.button.roundedbottom.horizontal", "R1"], Gamepad_LeftTriggerAxis: ["l2.button.roundedtop.horizontal", "L2"], Gamepad_RightTriggerAxis: ["r2.button.roundedtop.horizontal", "R2"],
+  Gamepad_LeftShoulder: ["l1.button.roundedbottom.horizontal", "L1"], Gamepad_RightShoulder: ["r1.button.roundedbottom.horizontal", "R1"], Gamepad_LeftTriggerAxis: ["l2.button.roundedtop.horizontal", "L2"], Gamepad_RightTriggerAxis: ["r2.button.roundedtop.horizontal", "R2"],
   Gamepad_Special_Left: ["rectangle.on.rectangle.button.angledtop.vertical.left", "Create"], Gamepad_Special_Right: ["line.3.horizontal.button.angledtop.vertical.right", "Options"],
   Gamepad_LeftThumbstick: ["l.joystick.press.down", "Press the left stick"], Gamepad_Left2D: ["l.joystick", "Left stick"], Gamepad_Right2D: ["r.joystick", "Right stick"], Gamepad_RightThumbstick: ["r.joystick.press.down", "Press the right stick"],
   Gamepad_DPad_Up: ["dpad.up.filled", "Up"], Gamepad_DPad_Down: ["dpad.down.filled", "Down"], Gamepad_DPad_Left: ["dpad.left.filled", "Left"], Gamepad_DPad_Right: ["dpad.right.filled", "Right"], Touchpad: ["hand.tap", "Touchpad"],
@@ -26,13 +26,13 @@ const { Touchpad: _, ...common } = playstation;
 const xbox: typeof common = {
   ...common,
   Gamepad_FaceButton_Bottom: ["a.circle", "A"], Gamepad_FaceButton_Right: ["b.circle", "B"], Gamepad_FaceButton_Left: ["x.circle", "X"], Gamepad_FaceButton_Top: ["y.circle", "Y"],
-  Gamepad_RightShoulder: ["rb.button.roundedbottom.horizontal", "RB"], Gamepad_LeftTriggerAxis: ["lt.button.roundedtop.horizontal", "LT"], Gamepad_RightTriggerAxis: ["rt.button.roundedtop.horizontal", "RT"],
+  Gamepad_LeftShoulder: ["lb.button.roundedbottom.horizontal", "LB"], Gamepad_RightShoulder: ["rb.button.roundedbottom.horizontal", "RB"], Gamepad_LeftTriggerAxis: ["lt.button.roundedtop.horizontal", "LT"], Gamepad_RightTriggerAxis: ["rt.button.roundedtop.horizontal", "RT"],
   Gamepad_Special_Left: ["rectangle.on.rectangle.circle", "View"], Gamepad_Special_Right: ["line.3.horizontal.circle", "Menu"],
 };
 const nintendo: typeof common = {
   ...common,
   Gamepad_FaceButton_Bottom: ["b.circle", "B"], Gamepad_FaceButton_Right: ["a.circle", "A"], Gamepad_FaceButton_Left: ["y.circle", "Y"], Gamepad_FaceButton_Top: ["x.circle", "X"],
-  Gamepad_RightShoulder: ["r.button.roundedbottom.horizontal", "R"], Gamepad_LeftTriggerAxis: ["zl.button.roundedtop.horizontal", "ZL"], Gamepad_RightTriggerAxis: ["zr.button.roundedtop.horizontal", "ZR"],
+  Gamepad_LeftShoulder: ["l.button.roundedbottom.horizontal", "L"], Gamepad_RightShoulder: ["r.button.roundedbottom.horizontal", "R"], Gamepad_LeftTriggerAxis: ["zl.button.roundedtop.horizontal", "ZL"], Gamepad_RightTriggerAxis: ["zr.button.roundedtop.horizontal", "ZR"],
   Gamepad_Special_Left: ["minus.circle", "Minus"], Gamepad_Special_Right: ["plus.circle", "Plus"],
 };
 export const glyphs: Record<Family, Partial<typeof playstation>> = { playstation, xbox, nintendo, plain: xbox };

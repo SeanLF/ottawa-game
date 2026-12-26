@@ -1,0 +1,14 @@
+{
+  "wide": 1180, "high": 820,
+  "hands": [
+    { "symbol": "arrow.up.left.and.down.right.magnifyingglass", "says": "Zoom the map", "how": "Pinch on the map", "side": "left", "at": [120, 120, 92] },
+    { "symbol": "hand.draw", "says": "Look around", "how": "Drag", "side": "left", "at": [430, 330, 46] },
+    { "symbol": "figure.walk", "says": "Walk, over the edge to run", "how": "Left thumb", "side": "left", "at": [150, 660, 92] },
+    { "symbol": "line.3.horizontal", "says": "Menu", "how": "Tap", "side": "right", "at": [1115, 62, 34] },
+    { "symbol": "arrow.up.and.down", "says": "Go forward or back", "how": "Pinch", "side": "right", "at": [790, 250, 46] },
+    { "symbol": "hand.tap", "says": "Go there", "how": "Tap", "side": "right", "at": [690, 430, 40] },
+    { "symbol": "bag.fill", "says": "Quick wheel", "how": "Tap", "side": "right", "at": [1116, 642, 40] },
+    { "symbol": "bird.fill", "says": "Fly, or tap to jump", "how": "Hold", "side": "right", "at": [1008, 761, 40] },
+    { "symbol": "hand.tap", "says": "Use what is next to you", "how": "Tap", "side": "right", "at": [1110, 750, 52] }
+  ]
+}

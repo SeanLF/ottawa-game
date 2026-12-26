@@ -4,21 +4,33 @@ export const styleUrl = "https://tiles.openfreemap.org/styles/liberty";
 const today = {
   land: "#f4f2ed", park: "#d3e8c5", wood: "#c6e0b8", water: "#a9d4ec", building: "#e8e4dc", rim: "#dcd7cd",
   edge: "#ddd8ce", lane: "#ffffff", main: "#ffffff", fast: "#fbe7b2", path: "#e4ddd0", rail: "#d6d1c8",
-  text: "#5c5a55", halo: "#ffffff", wet: "#3f7fa3", place: "#33322f", photo: "#1a7bf2",
+  text: "#5c5a55", halo: "#ffffff", wet: "#3f7fa3", place: "#33322f", photo: "#1a7bf2", room: "#1566cf",
 };
 const dream: typeof today = {
   land: "#e3edd3", park: "#b7d99c", wood: "#a3cd88", water: "#8ccfd3", building: "#d6d8b4", rim: "#c5caa0",
   edge: "#cfd8b4", lane: "#fbf5e4", main: "#fbf5e4", fast: "#f3dfae", path: "#f0e6c9", rail: "#c9cfae",
-  text: "#4b5a3a", halo: "#f7faee", wet: "#2f7f85", place: "#2f3b22", photo: "#1a7bf2",
+  text: "#4b5a3a", halo: "#f7faee", wet: "#2f7f85", place: "#2f3b22", photo: "#1a7bf2", room: "#1566cf",
 };
 const night: typeof today = {
-  land: "#23262a", park: "#26352b", wood: "#22302a", water: "#17324a", building: "#2e3238", rim: "#3a3f46",
-  edge: "#1a1c1f", lane: "#3d4249", main: "#4a5058", fast: "#6a5933", path: "#34383d", rail: "#3f444a",
-  text: "#c3c7cc", halo: "#23262a", wet: "#8fc0e2", place: "#eceef0", photo: "#5aa9ff",
+  land: "#1c1f23", park: "#1d3a29", wood: "#193223", water: "#1c4d78", building: "#4b525c", rim: "#727b87",
+  edge: "#121416", lane: "#79828d", main: "#98a2ae", fast: "#c09a45", path: "#87919c", rail: "#6d757e",
+  text: "#eceff2", halo: "#14171a", wet: "#b4dcf8", place: "#ffffff", photo: "#5aa9ff", room: "#8cc4ff",
 };
-export type Look = "today" | "dream" | "night";
-const looks: Record<Look, typeof today> = { today, dream, night };
-export const lookOf = (dreaming: boolean, dark: boolean): Look => (dark ? "night" : dreaming ? "dream" : "today");
+/** The town of 1893 as a printer of the time cut it in stone: brown ink on yellowed paper, washes of colour by hand. */
+const old: typeof today = {
+  land: "#efe2c4", park: "#d9d8a8", wood: "#cdcf9a", water: "#b9cdc4", building: "#c4745a", rim: "#5b3a2a",
+  edge: "#6a5338", lane: "#f8efd8", main: "#f8efd8", fast: "#f8efd8", path: "#e8dfca", rail: "#2f2318",
+  text: "#3f2f1f", halo: "#f3e8cd", wet: "#2f5a5c", place: "#2a1d12", photo: "#1a7bf2", room: "#8a2f1c",
+};
+/** The same sheet by the light of a lamp. */
+const lamp: typeof today = {
+  land: "#2b2116", park: "#33321b", wood: "#2c2f1a", water: "#1f3a3c", building: "#7a4531", rim: "#d09a72",
+  edge: "#96794f", lane: "#453723", main: "#453723", fast: "#453723", path: "#453723", rail: "#d8bd8d",
+  text: "#f0dfbb", halo: "#20170e", wet: "#b9dbd6", place: "#fbeccb", photo: "#1a7bf2", room: "#f2b48f",
+};
+export type Look = "today" | "dream" | "night" | "old" | "old night";
+export const looks: Record<Look, typeof today> = { today, dream, night, old, "old night": lamp };
+export const lookOf = (dreaming: boolean, dark: boolean, then = false): Look => (then ? (dark ? "old night" : "old") : dark ? "night" : dreaming ? "dream" : "today");
 type Tone = keyof typeof today;
 const wear: [RegExp, Tone, Tone?][] = [
   [/^background$/, "land"],
@@ -32,9 +44,17 @@ const wear: [RegExp, Tone, Tone?][] = [
   [/^(road|bridge)_(secondary_tertiary|trunk_primary)$/, "main"],
   [/^(road|bridge)_motorway(_link)?$/, "fast"],
   [/^(road|bridge)_major_rail$/, "rail"],
-  [/^highway-name-(minor|major)$/, "text", "halo"],
-  [/^water_name_(line|point)_label$/, "wet", "halo"],
+  [/^then-casing$/, "edge"],
+  [/^then-street$/, "lane"],
+  [/^then-(rail|sleepers)$/, "rail"],
+  [/^then-shore/, "wet"],
+  [/^then-house$/, "building", "rim"],
+  [/^then-rim$/, "rim"],
+  [/^then-water$/, "water"],
+  [/^(highway-name-(minor|major)|then-name)$/, "text", "halo"],
+  [/^(water_name_(line|point)_label|then-wet)$/, "wet", "halo"],
   [/^(label_(city|city_capital|town)|landmarks)$/, "place", "halo"],
+  [/^rooms$/, "room", "halo"],
 ];
 const colours = (layer: { id: string; type: string }, tones: typeof today): Record<string, string> => {
   const found = wear.find(([name]) => name.test(layer.id));
@@ -71,7 +91,29 @@ export const stages = (layers: LayerSpecification[]): Laid[][] => {
     return before ? { layer, before } : { layer };
   }));
 };
+/** A house on the plate: a wash of red under fine slanted strokes. */
+export const hatched = (wash: string, ink: string): { width: number; height: number; data: Uint8ClampedArray } => {
+  const n = 12, data = new Uint8ClampedArray(n * n * 4), rgb = (code: string): number[] => [1, 3, 5].map((k) => Number.parseInt(code.slice(k, k + 2), 16)), a = rgb(wash), b = rgb(ink);
+  for (let y = 0; y < n; y += 1) for (let x = 0; x < n; x += 1) { const k = (x + y) % 6, share = k === 0 ? 0.75 : k === 1 ? 0.3 : 0; data.set([...a.map((v, c) => v + (b[c] - v) * share), 255], (y * n + x) * 4); }
+  return { width: n, height: n, data };
+};
+/** What of the map of today was not there in 1893. */
+const younger = /^(park|landcover_.*|landuse_.*|building|highway-name-.*|(road|bridge)_.*)$/;
+/** The names are set in the type of the time, drawn from the fonts of his own machine. */
+const FACES = { "then-name": ["Baskerville", "Georgia", "serif"], landmarks: ["Copperplate", "Georgia", "serif"], water: ["Baskerville", "Georgia", "serif"] }, SANS = { landmarks: ["Noto Sans Bold"], water: ["Noto Sans Italic"] };
+/** Names of places, set alike. */
+const NAMES = ["landmarks", "rooms"];
+let glyphs: string | null = null;
 export const dress = (map: Chart, look: Look) => {
+  const then = look.startsWith("old"), from = map.getGlyphs();
+  glyphs ??= from;
+  if ((from === null) !== then) {
+    map.setGlyphs(then ? null : glyphs);
+    for (const { id, type } of map.getStyle().layers) if (type === "symbol") { const kind = id.startsWith("water") ? "water" : NAMES.includes(id) ? "landmarks" : null; if (kind) map.setLayoutProperty(id, "text-font", (then ? FACES : SANS)[kind]); }
+    for (const id of NAMES) if (map.getLayer(id)) map.setLayoutProperty(id, "text-transform", then ? "uppercase" : "none");
+  }
+  if (then && map.hasImage("hatch")) map.updateImage("hatch", hatched(looks[look].building, looks[look].rim));
+  for (const { id } of map.getStyle().layers) if (younger.test(id) || id.startsWith("then-")) map.setLayoutProperty(id, "visibility", id.startsWith("then-") === then ? "visible" : "none");
   for (const layer of map.getStyle().layers) for (const [key, value] of Object.entries(colours(layer, looks[look]))) map.setPaintProperty(layer.id, key as never, value as never);
 };
 export const photoColour = today.photo;

@@ -1,18 +1,20 @@
 import * as THREE from "three";
 import type { Drawer } from "../player/cycle";
 import { type Act as Clip, dark, dress, figure } from "../player/figure";
+import { hold } from "../player/hold";
 import type { Wheels } from "../player/move.ts";
 import { dust } from "./dust";
 import { nodded } from "./knock.ts";
 import { DECK, pole, ski } from "./planks";
 import { type Act, act, between, type Gear } from "./skiing.ts";
 import { trail } from "./trail";
+import { years } from "../you/who";
 
 interface About { id: string; poses: string; bones: number; frames: number; acts: Record<Act, Clip>; gear: [Gear, Gear][] }
 const FADE = 0.24;
 export const skis = async (scene: THREE.Scene, row: Wheels): Promise<Drawer> => {
   const { id, poses, bones, frames, acts, gear }: About = await fetch("/models/folk/me-ski.json").then((r) => { if (!r.ok) throw new Error(`me-ski.json ${r.status}`); return r.json(); });
-  const floor = { value: 0 }, me = await figure(id, bones, frames, floor, poses), all = new THREE.Group(), more = { uFloor: floor }, lit = dress(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6 }), false, more, false), cast = dress(dark(), true, more, false), [, , , , , gs, ga, gu, ts, ta, tu] = gear[0][0], long = Math.hypot(gs - ts, ga - ta, gu - tu);
+  const floor = { value: 0 }, me = await figure(id, bones, frames, floor, poses, false, false, false, "ride"), all = new THREE.Group(), more = { uFloor: floor }, lit = dress(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6 }), false, more, false), cast = dress(dark(), true, more, false), [, , , , , gs, ga, gu, ts, ta, tu] = gear[0][0], long = Math.hypot(gs - ts, ga - ta, gu - tu);
   const pair = (g: THREE.BufferGeometry): THREE.Group => { const both = new THREE.Group(); for (const m of [lit, cast]) { const mesh = new THREE.Mesh(g, m); mesh.receiveShadow = true; mesh.frustumCulled = false; both.add(mesh); } return both; };
   const board = ski(), stick = pole(long), sides = ([0, 1] as const).map((hand) => ({ hand, sign: hand ? 1 : -1, ski: pair(board), pole: pair(stick), now: [] as number[], spot: new THREE.Vector3() })), tracks = trail(scene, 2, 0.055, 0.35, "ski"), snow = dust(scene);
   me.whole.position.y = DECK;
@@ -36,12 +38,15 @@ export const skis = async (scene: THREE.Scene, row: Wheels): Promise<Drawer> => 
     if (next !== now) { old = now; now = next; mix = 1 - mix * 0.5; }
     mix = Math.max(0, mix - dt / FADE);
     const spot = (a: Act): number => (a === "stride" || a === "climb" ? beat * acts[a][1] : a === "glide" || a === "down" ? 1 + THREE.MathUtils.clamp(-p.lean / row.lean, -1, 1) : at * acts[a][2] % acts[a][1]), k = mix * mix * (3 - 2 * mix), { tip, lift } = nodded(row.knock, p.nod);
-    me.play(acts[now], spot(now), acts[old], spot(old), k);
     floor.value = p.z;
+    all.scale.setScalar(years().size);
     all.position.set(p.x, p.z + lift, -p.y);
-    all.quaternion.setFromAxisAngle(up, p.face).multiply(dive.setFromAxisAngle(across, Math.atan(slope) * 0.9 - tip)).multiply(lean.setFromAxisAngle(ahead, p.lean * 0.55));
+    all.quaternion.setFromAxisAngle(up, p.face + (p.trick?.spin ?? 0)).multiply(dive.setFromAxisAngle(across, Math.atan(slope) * 0.9 - tip)).multiply(lean.setFromAxisAngle(ahead, p.lean * 0.55));
+    me.play(acts[now], spot(now), acts[old], spot(old), k);
     for (const side of sides) {
       const { hand, sign } = side, g = side.now;
+      /** His right hand has something else. */
+      side.pole.visible = hand === 0 || hold.astride === null;
       g.splice(0, g.length, ...Array.from({ length: 11 }, () => 0));
       between(gear, acts[now], spot(now), hand, g, 1 - k);
       if (k) between(gear, acts[old], spot(old), hand, g, k);

@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { elders, frontsOf, learn, sameStreet, stacked, teachersOf } from "./learn.ts";
 import { learns, type Lot, lotsOf, type Room, type Site, standing } from "./lot.ts";
 import type { Side, Spot } from "./outline.ts";
-import told from "./rows.json" with { type: "json" };
+import { told } from "./known.ts";
 import { row, rows } from "./shape.ts";
 
 const list = rows.parse(told), teachers = teachersOf(list), corners = (x: number, y: number, w: number, d: number): Spot[] => [[x, y], [x + w, y], [x + w, y + d], [x, y + d]];
@@ -50,7 +50,7 @@ test("a taught house is a valid row, with storeys a person can stand in and only
     const top = 5 + (k % 40) * 0.55, s = site({ own: 1000 + k, seed: (k * 7.31) % 97, kind: k % 3 ? 1 : 6, area: k % 5 ? 80 : 900 }, top), r = row.parse(learn(s, teachers, [[], [], [], []])), [face] = r.faces, free = top - face.ground.tall - face.top - r.roof.tall;
     assert.equal(r.own, s.own);
     if (face.floors.length) assert.ok(free / face.floors.length > 2 && free / face.floors.length < 5, `${top} m has ${face.floors.length} storeys of ${free / face.floors.length} m`);
-    assert.deepEqual(r.pictures.map((p) => p.on), [0]);
+    assert.deepEqual(r.pictures.map((p) => p.on), s.kind === 6 && top > 18 ? [0, 2] : [0]);
     assert.ok(!face.ground.units.some((u) => u.kind === "shop"), "a shop nobody mapped");
   }
 });

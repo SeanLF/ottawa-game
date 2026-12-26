@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { settling, shore } from "./shore.ts";
+import { sinks, settling, shore } from "./shore.ts";
 
 const river = (x: number) => Math.abs(x) < 100;
 test("you come out on the bank you are closest to, a step in from the edge", () => {
@@ -20,4 +20,9 @@ for (const fps of [30, 60, 120]) test(`coming down on water slows to nothing jus
   assert.ok(low >= 1.2 && lift < 1.25, `${low} ${lift}`);
   assert.ok(near < 3.8, `${near.toFixed(1)} m/s in the last metre`);
   assert.ok(settling(0, 1.2, 0, 1) > 1.1);
+});
+test("whoever lets go a metre up comes down to the street, and higher up he stays in the air", () => {
+  let lift = 1; for (let k = 0; k < 60; k += 1) lift = sinks(lift, 0, false, 1 / 60);
+  assert.equal(lift, 0);
+  assert.deepEqual([sinks(40, 0, false, 0.1), sinks(1, 0, true, 0.1), sinks(6.5, 6.3, false, 1)], [40, 1, 6.3]);
 });

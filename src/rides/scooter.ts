@@ -3,8 +3,11 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import type { Drawer } from "../player/cycle";
 import { type Act, dark, dress, figure } from "../player/figure";
 import type { Wheels } from "../player/move.ts";
+import { tipped } from "../tricks/rules.ts";
+import { bent } from "../tricks/tuck.ts";
 import { nodded } from "./knock.ts";
 import { soft, tinted } from "./parts";
+import { years } from "../you/who";
 
 interface About { id: string; poses: string; bones: number; frames: number; leans: number; kick: Act }
 const R = 0.1, REAR = -0.42, FRONT = 0.5, TOP = 0.11, METAL = 0xaab2b4, DARK = 0x26292b, DECK = 0x3f7f74, BRIGHT = 0xe0a13c, GLIDE = 2.4;
@@ -23,9 +26,9 @@ const steer = () => mergeGeometries([
 const wheel = () => mergeGeometries([tinted(new THREE.TorusGeometry(R - 0.013, 0.013, 10, 32), DARK), tinted(new THREE.CylinderGeometry(R - 0.014, R - 0.014, 0.012, 28).rotateX(Math.PI / 2), 0xe9e2d2), ...[0, 1, 2].map((k) => tinted(new THREE.BoxGeometry(0.024, (R - 0.02) * 2, 0.018).rotateZ(k * Math.PI / 3), METAL))]);
 export const scooter = async (scene: THREE.Scene, row: Wheels): Promise<Drawer> => {
   const { id, poses, bones, frames, leans, kick }: About = await fetch("/models/folk/me-scooter.json").then((r) => { if (!r.ok) throw new Error(`me-scooter.json ${r.status}`); return r.json(); });
-  const floor = { value: 0 }, me = await figure(id, bones, frames, floor, poses), all = new THREE.Group(), under = new THREE.Group(), front = new THREE.Group(), wheels = [new THREE.Group(), new THREE.Group()], stance: Act = [0, leans, 0, 0], tip = new THREE.Quaternion(), ahead = new THREE.Vector3(1, 0, 0), side = new THREE.Vector3(0, 0, 1), dive = new THREE.Quaternion();
+  const floor = { value: 0 }, me = await figure(id, bones, frames, floor, poses, false, true, false, "ride"), knees = bent(poses, bones), all = new THREE.Group(), under = new THREE.Group(), front = new THREE.Group(), tail = new THREE.Group(), plank = new THREE.Group(), wheels = [new THREE.Group(), new THREE.Group()], stance: Act = [0, leans, 0, 0], tip = new THREE.Quaternion(), ahead = new THREE.Vector3(1, 0, 0), side = new THREE.Vector3(0, 0, 1), dive = new THREE.Quaternion();
   const put = (g: THREE.BufferGeometry, into: THREE.Group) => { const solid = new THREE.Mesh(g, dress(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, metalness: 0.15, side: THREE.DoubleSide }), false, { uFloor: floor }, false)), shade = new THREE.Mesh(g, dress(dark(), true, { uFloor: floor }, false)); solid.receiveShadow = shade.receiveShadow = true; into.add(solid, shade); }, round = wheel();
-  put(deck(), under);
+  put(deck(), plank);
   put(steer(), front);
   for (const w of wheels) put(round, w);
   const lamp = new THREE.Mesh(new THREE.CircleGeometry(0.014, 16).rotateY(Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xfff0cc }));
@@ -33,7 +36,11 @@ export const scooter = async (scene: THREE.Scene, row: Wheels): Promise<Drawer> 
   wheels[0].position.set(FRONT, R, 0);
   wheels[1].position.set(REAR, R, 0);
   front.add(lamp, wheels[0]);
-  under.add(front, wheels[1]);
+  tail.position.x = HEAD.x;
+  plank.position.x = -HEAD.x;
+  plank.add(wheels[1]);
+  tail.add(plank);
+  under.add(front, tail);
   all.name = "scooter";
   all.visible = false;
   all.add(me.whole, under);
@@ -52,10 +59,15 @@ export const scooter = async (scene: THREE.Scene, row: Wheels): Promise<Drawer> 
     mix = Math.max(0, Math.min(1, mix + dt / 0.22 * (kicks ? 1 : ending || !going ? -1 : 0)));
     floor.value = p.z;
     const { tip: dip, lift } = nodded(row.knock, p.nod);
-    all.position.set(p.x, p.z + lift, -p.y);
-    all.quaternion.setFromAxisAngle(up, p.face).multiply(dive.setFromAxisAngle(side, -dip)).multiply(tip.setFromAxisAngle(ahead, p.lean * 0.55));
+    const { trick } = p, rears = trick?.pitch ?? 0, on = tipped("scooter", rears);
+    all.scale.setScalar(years().size);
+    all.position.set(p.x + Math.cos(p.face) * on.ahead, p.z + lift + on.up, -p.y - Math.sin(p.face) * on.ahead);
+    all.quaternion.setFromAxisAngle(up, p.face + (trick?.spin ?? 0)).multiply(dive.setFromAxisAngle(side, rears + (trick?.rocks ?? 0) - dip)).multiply(tip.setFromAxisAngle(ahead, p.empty ? p.empty.roll : p.lean * 0.55));
+    tail.rotation.y = trick?.yaw ?? 0;
+    me.whole.visible = !p.empty;
     for (const w of wheels) w.rotation.z -= p.ahead * dt / R;
     front.rotation.y = -p.lean * 0.5 / Math.max(1, Math.abs(p.ahead) * 0.5);
-    me.play(stance, Math.max(0, Math.min(leans - 1.001, (p.lean / row.lean + 1) / 2 * (leans - 1))), kick, beat * kick[1], mix * mix * (3 - 2 * mix));
+    const stands = Math.max(0, Math.min(leans - 1.001, (p.lean / row.lean + 1) / 2 * (leans - 1)));
+    me.play(stance, stands, kick, beat * kick[1], mix * mix * (3 - 2 * mix), knees(Math.round(stands), trick));
   };
 };

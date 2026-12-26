@@ -1,9 +1,10 @@
 import type { Berth } from "../rides/aside.ts";
+import type { Arms } from "./arms.ts";
 import type { Team } from "../rides/gangline.ts";
 import type { Knock } from "../rides/knock.ts";
-import type { Footing, Need } from "../rides/needs.ts";
-import type { Verge } from "../rides/rein.ts";
+import type { Footing, Ground, Need } from "../rides/needs.ts";
 import { rate, shaky, shove, type Stroke } from "../rides/stroke.ts";
+import { drive, type Engine } from "./drive.ts";
 import table from "./rides.json" with { type: "json" };
 
 export type Feet = typeof table.walk;
@@ -13,24 +14,27 @@ export interface Assist { push: number; until: number; fade: number }
 export interface Tight { cruise: number; hurry: number }
 /** What brake and stick together do: the grip that is left, and how fast the back comes round, in rad/s. */
 export interface Drift { grip: number; spin: number }
-export interface Wheels { label: string; draw: string; shot: string; model?: string; paint?: string; cruise: number; hurry: number; push: number; brake: number; roll: number; drag: number; lean: number; settle: number; tight: number; pivot: number; grip: number; keep: number; slope: number; hop: number; wide: number; long: number; crowd: number; hover: number; follow: number; floats: boolean; leap: number; back: number; carve: number; limit?: Limit; assist?: Assist; streets?: number; knock: Knock; dread: number; berth?: Berth; verge?: Verge; needs?: Need[]; stroke?: Stroke; team?: Team; quiet?: number; bend?: Tight; drift?: Drift; paved?: Partial<Wheels>; rough?: Partial<Wheels> }
+export interface Wheels { label: string; /** Not built yet in the 1890s. */ later?: true; /** What it is in the 1890s. */ then?: { model: string; paint: string }; /** Nobody owns one: he takes it from the street. */ found?: boolean; /** It drives as a car does and not as a bike. */ engine?: Engine; /** However steep it is, he still gathers way up to this speed, with at least this push. */ climbs?: { at: number; push: number }; /** Forward twice whips it up, as the run button does. */ whip?: true; /** How the ones he can take differ from each other: a loaded wagon pulls away more slowly than a buggy. */ models?: Record<string, Partial<Wheels>>; /** An engine turns it, but it rides as a bike does. */ motor?: true; /** What he can hold on it: something for one hand while the other stays on the bar or the reins, or a gun out of the window on his side. */ arms?: Arms; draw: string; shot: string; model?: string; paint?: string; cruise: number; hurry: number; push: number; brake: number; roll: number; drag: number; lean: number; settle: number; tight: number; pivot: number; grip: number; keep: number; slope: number; hop: number; wide: number; long: number; crowd: number; hover: number; follow: number; floats: boolean; leap: number; back: number; carve: number; limit?: Limit; assist?: Assist; knock: Knock; dread: number; berth?: Berth; needs?: Need[]; /** The only ground it runs on. Off it he is on foot. */ ground?: Ground; /** How fast he walks in them beside the ice, with covers on the blades. */ guards?: Pick<Feet, "cruise" | "hurry">; stroke?: Stroke; team?: Team; quiet?: number; bend?: Tight; drift?: Drift; /** What changes on setts. */ rough?: Partial<Wheels> }
 export type Ride = keyof typeof table;
 export type Vehicle = Exclude<Ride, "walk">;
 export const rows: { walk: Feet } & Record<Vehicle, Wheels> = table as { walk: Feet } & Record<Vehicle, Wheels>;
-/** A ride that wants a certain ground has one row for each: blades on ice, wheels on paving, slower on setts. */
-const grounds = new Map<Vehicle, Record<Footing, Wheels>>((Object.entries(rows) as [Vehicle, Wheels][]).flatMap(([id, row]) => (row.paved ? [[id, { ice: row, smooth: { ...row, ...row.paved }, rough: { ...row, ...row.rough } }]] : [])));
-export const rowOn = (ride: Vehicle, on: Footing | null): Wheels => (on && grounds.get(ride)?.[on]) || rows[ride];
+const setts = new Map<Vehicle, Wheels>((Object.entries(rows) as [Vehicle, Wheels][]).flatMap(([id, row]) => (row.rough ? [[id, { ...row, ...row.rough }]] : [])));
+const kinds = new Map((Object.values(rows) as Wheels[]).flatMap(({ models, ...row }) => Object.entries(models ?? {}).map(([id, own]): [string, Wheels] => [id, { ...row, ...own }])));
+/** Wheels are slower on setts. A sleigh pulls as the wagon does that it was before the snow. */
+export const rowOn = (ride: Vehicle, on: Footing | null, model?: string): Wheels => (on === "rough" && setts.get(ride)) || (model !== undefined && rows[ride].models && kinds.get(model.replace(/-snow$/, ""))) || rows[ride];
 export const vehicles = (Object.keys(table) as Ride[]).filter((r): r is Vehicle => r !== "walk");
+/** What stands in the menus and on the wheel: everything he need not take from somebody. */
+export const owned = (id: string): boolean => !(id in rows) || !("found" in rows[id as Ride]);
 export const STEP = 1 / 120, G = 9.81, DAZED = 0.9;
-export interface Motion { vx: number; vy: number; face: number; lean: number; down: number; sway: number; jolt: number; /** Where in a stride a skater is, 0 to 1. */ beat: number; /** How hard skates or a sled brake, 0 to 1. */ stop: number; /** How the line of a team bends, in 1/m to the left. */ bend: number; /** How far the back has come round, 0 to 1. */ drift: number; /** The speed a bend took, in m/s, which comes back when it opens. */ due: number }
-export interface Wish { ahead: number; side: number; go: number; brake: number; hurry: boolean; look: number }
+export interface Motion { vx: number; vy: number; face: number; lean: number; down: number; sway: number; jolt: number; /** Where in a stride a skater is, 0 to 1. */ beat: number; /** How hard skates or a sled brake, 0 to 1. */ stop: number; /** How the line of a team bends, in 1/m to the left. */ bend: number; /** How far the back has come round, 0 to 1. */ drift: number; /** The speed a bend took, in m/s, which comes back when it opens. */ due: number; /** Where the front wheels of a car point, in radians to the right. */ wheel: number }
+export interface Wish { /** The hand brake. */ hand?: boolean; ahead: number; side: number; go: number; brake: number; hurry: boolean; look: number }
 export interface Lie { slope: number; most: number }
-export const parked = (face = 0): Motion => ({ vx: 0, vy: 0, face, lean: 0, down: 0, sway: 0, jolt: 0, beat: 0, stop: 0, bend: 0, drift: 0, due: 0 });
+export const parked = (face = 0): Motion => ({ vx: 0, vy: 0, face, lean: 0, down: 0, sway: 0, jolt: 0, beat: 0, stop: 0, bend: 0, drift: 0, due: 0, wheel: 0 });
 export const strain = (limit: Limit | undefined, speed: number): number => limit ? Math.max(0, Math.min(1, (speed - limit.wobble) / (limit.throw - limit.wobble))) : 0;
 export const helped = (assist: Assist | undefined, go: number, speed: number): number => assist ? assist.push * go * Math.max(0, Math.min(1, (assist.until - speed) / assist.fade)) : 0;
 export const wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
 const share = (rate: number, dt: number): number => 1 - Math.exp(-rate * dt);
-const FULL = 0.7, SOFTLY = 1.6, BENDS = 0.6, OWED = 8, GIVES = 6, FADES = 0.35, SLIDES = 3, SLIP_BRAKE = 0.55;
+const FULL = 0.7, SOFTLY = 1.6, BENDS = 0.6, OWED = 8, GIVES = 6, FADES = 0.35, SLIDES = 3, SLIP_BRAKE = 0.55, HAND = 0.6;
 /** A stick that is pushed forward and over at once reaches 0.7 to the side, so that is a full turn already. Half a stick stays gentle. */
 export const steered = (side: number): number => Math.sign(side) * Math.min(1, Math.abs(side) / FULL) ** SOFTLY;
 /** The pace at which this much stick bends as tightly as the row says. A rider brakes for a bend by himself; up to about half a stick there is no limit. */
@@ -60,15 +64,17 @@ const tumble = ({ skid }: Limit, m: Motion, dt: number): void => {
   m.lean *= 1 - share(6, dt);
 };
 export const roll = (row: Wheels, m: Motion, w: Wish, lie: Lie, dt: number): void => {
+  if (row.engine) { drive(row.engine, m, w, lie, dt); return; }
   const { limit, stroke, team } = row;
   if (limit && m.down > 0) { tumble(limit, m, dt); return; }
   if (m.jolt > 0) { m.jolt = Math.max(0, m.jolt - dt / DAZED); m.due = 0; w = { ...w, go: 0, brake: 0, side: 0 }; }
   const c = Math.cos(m.face), s = Math.sin(m.face), pace = bendPace(row, w.side, w.hurry), top = Math.min(pace, w.hurry ? row.hurry : row.cruise), was = m.vx * c + m.vy * s, side = -m.vx * s + m.vy * c;
   let v = was, a = -lie.slope * G * row.slope;
-  if (w.go > 0 && v < top * w.go) a += (stroke ? shove(m.beat) : 1) * row.push * (w.go - Math.max(0, v) / top) + (Math.max(0, v) / top) * row.roll + helped(row.assist, w.go, v);
+  if (w.go > 0 && v < Math.min(top * w.go, lie.most)) a += (stroke ? shove(m.beat) : 1) * row.push * (w.go - (Math.max(0, v) / top) ** 3) + (Math.max(0, v) / top) * row.roll + helped(row.assist, w.go, v);
   else if (Math.abs(v) > 0.01) a -= Math.sign(v) * (row.roll + row.drag * v * v);
+  if (row.climbs && w.go > 0 && v < Math.min(row.climbs.at * w.go, lie.most)) a = Math.max(a, row.climbs.push * w.go);
   v += a * dt;
-  const drifts = row.drift !== undefined && w.brake > 0.3 && Math.abs(w.side) > 0.5 && Math.hypot(v, side) > SLIDES, eased = v > pace ? Math.min(1, (v - pace) / 2) : 0, halted = Math.max(w.brake * (drifts ? SLIP_BRAKE : 1), v > lie.most ? Math.min(1, (v - lie.most) / 2) : 0), slow = Math.max(eased, halted) * row.brake * dt;
+  const hand = row.motor && w.hand ? HAND : 0, brake = Math.max(w.brake, hand), drifts = row.drift !== undefined && brake > 0.3 && Math.abs(w.side) > 0.5 && Math.hypot(v, side) > SLIDES, eased = v > pace ? Math.min(1, (v - pace) / 2) : 0, halted = Math.max(brake * (drifts ? SLIP_BRAKE : 1), v > lie.most ? Math.min(1, (v - lie.most) / 2) : 0), slow = Math.max(eased, halted) * row.brake * dt;
   m.drift += (Number(drifts) - m.drift) * share(drifts ? 7 : 5, dt);
   m.due = drifts || eased > halted ? Math.min(OWED, m.due + slow * 0.8) : w.brake > 0 ? 0 : m.due * Math.exp(-FADES * dt);
   if (m.due > 0 && w.go > 0 && w.brake <= 0 && pace === Infinity && v < Math.min(top * w.go, lie.most)) { const back = Math.min(m.due * 4, GIVES) * dt; v += back; m.due = Math.max(0, m.due - back); }

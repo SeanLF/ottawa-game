@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { farFrom, MOST, rim, surplus, worth } from "./reach.ts";
+import { farFrom, MOST, rim, surplus, worth, passing, borrows } from "./reach.ts";
 
 const REACH = 760, FORGET = 1150, CELL = 128;
 test("a block is never fetched only to be dropped again, standing, running or on a long jump", () => {
@@ -61,3 +61,5 @@ test("a walk round corners keeps to the lid, builds little again and leaves no h
   assert.ok(ahead / steps > 950, `full blocks end ${Math.round(ahead / steps)} m ahead`);
   assert.ok(built / walked * 1000 < 150, `${Math.round(built / walked * 1000)} blocks built a kilometre`);
 });
+test("a fast plane flies over the far city; low or slow it gets the real blocks", () => { assert.ok(passing(470, 1000)); assert.ok(passing(305, 130)); assert.ok(!passing(305, 8)); assert.ok(!passing(120, 1000)); });
+test("a plane never hangs in the air for a missing block, unless it comes in slowly to land", () => { assert.ok(borrows(305, 5)); assert.ok(borrows(80, 60)); assert.ok(!borrows(78, 5)); });

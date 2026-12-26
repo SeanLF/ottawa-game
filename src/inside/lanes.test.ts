@@ -46,6 +46,11 @@ test("a look through a doorway finds the door, one beside it does not", () => {
   assert.equal(through([...spotOf(d, 5, -8), 65.7], [d.out[0], d.out[1], 0]), null);
   assert.equal(through(from, [d.out[0], d.out[1], 0.8]), null);
 });
+test("steps before a door go down from bend to bend, without a jump", () => {
+  const d = door({ at: [0, 0], out: [0, 1], street: 69, porch: { deep: 7, half: 2.5, foot: 66.5, bends: [[2, 0], [5.5, -2]] } }), [l] = lanes(plan([d], [story(0, 69)])).all, at = (out: number): number => l.floor(0, sizes.front + out);
+  assert.deepEqual([0, 2, 5.5, 7, 9].map(at), [69, 69, 67, 66.5, 66.5]);
+  for (let out = 0; out < 8; out += 0.1) assert.ok(at(out) - at(out + 0.1) >= 0 && at(out) - at(out + 0.1) < 0.07);
+});
 test("a door shows only where no wall stands between, and shop windows are no walls", () => {
   const d = door({ at: [0, 0], out: [0, 1] }), room = (more: Partial<Room>): Room => ({ name: "Shop", kind: "", group: "", area: 9, at: [0, 0], floor: [], solid: [], glass: [], front: [], door: null, shut: false, ...more });
   const seen = (s: Partial<Story>) => { const p = plan([d], [story(0, 64, s)]); return sights(p)(lanes(p).all[0], 0, -20); };

@@ -1,9 +1,11 @@
 import * as THREE from "three";
 import { CELL, HALF, lots, me, patch, uni } from "../core";
 import { paintingOn } from "../drawn/gables";
+import { banks, type Seat } from "../seats/places.ts";
 import { low, type Placed, street, type Wall } from "./compose";
 import { H, shape, W } from "./parts";
 import type { Roof } from "./roofplan";
+import { sills } from "./sills.ts";
 import { styles } from "./styles";
 import { WOOD } from "./wood.glsl";
 
@@ -71,6 +73,8 @@ else { vec2 g2 = vIn.xz * 9.0; float id2 = hash2(floor(g2) + floor(seedF)); vec3
 const shade = patch(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide }), "frontDepth", head, body, `varying float vSlot; varying vec4 vKind; varying vec2 vUvB; ${leafy}`, { map_fragment: "if (vSlot > 2.5 && vSlot < 3.5 && leafF(vUvB, vKind.z).a < 0.45) discard;" }, { leafs: { value: leaf } });
 
 export interface Fronted { i: number; j: number; group: THREE.Group; roof?: Roof | null; fronts?: { walls: () => Wall[]; group: THREE.Group | null } }
+const sat = new Map<THREE.Group, Seat[]>();
+banks.set("fronts", { near: function* (x, y) { if (me.dream > 0) for (const [group, seats] of sat) if (group.visible) for (const s of seats) if (Math.abs(s.x - x) < 4 && Math.abs(s.y - y) < 4) yield s; } });
 const raise = (tile: Fronted, walls: Wall[], blocked: (x: number, y: number) => boolean) => {
   const heap = new Map<string, Placed[]>(), group = new THREE.Group();
   const add = (p: Placed) => {
@@ -104,6 +108,7 @@ const raise = (tile: Fronted, walls: Wall[], blocked: (x: number, y: number) => 
     m.computeBoundingSphere();
     group.add(m);
   }
+  sat.set(group, (heap.get("Seat|0") ?? []).concat(heap.get("Seat|1") ?? []).flatMap((p) => sills(p, p.wide / W, p.tall / H)));
   tile.group.add(group);
   return group;
 };
@@ -115,6 +120,7 @@ export const dropFronts = (tile: Pick<Fronted, "fronts" | "group">): void => {
     m.geometry.setIndex(null).dispose();
     m.dispose();
   }
+  sat.delete(group);
   tile.group.remove(group);
   tile.fronts.group = null;
 };

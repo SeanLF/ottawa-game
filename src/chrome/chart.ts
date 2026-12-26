@@ -4,11 +4,16 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import type { World } from "../chrome";
 import { input } from "../controls";
 import { northOffset, toLngLat, toLocal } from "../frame";
+import { covers } from "../inside/drawing";
+import { missing } from "../old/stock";
+import { past } from "../past";
 import { beacons } from "./beacons";
 import { floors } from "./floors";
 import { dress, type Laid, type Look, lookOf, quiet, stages, styleUrl } from "./look";
 import { reach } from "./reach";
-import { type Landmark, landmarks, type Plan, type Spot, spotOn, viewOf } from "./places";
+import { inRoom, type Landmark, landmarks, onPlan, type Plan, type Spot, spotOn, viewOf } from "./places";
+import { roomNames } from "./roomnames";
+import { then } from "./then";
 import { see, show } from "./view";
 
 setWorkerUrl(workerUrl);
@@ -23,8 +28,12 @@ export const chart = (world: World, element: HTMLElement, pin: HTMLElement, hand
   map.once("load", () => { element.dataset.drawn = ""; });
   for (const end of ["load", "error"] as const) map.once(end, () => show("drawn", true));
 
-  const rooms = floors(map, world, mark);
-  let mode: "follow" | "hold" | "arrive" = "follow";
+  const dot = document.createElement("span");
+  dot.className = "size-2.5 rounded-full bg-amber-400 ring-2 ring-white pointer-events-none";
+  dot.hidden = true;
+  const goose = new Marker({ element: dot }).setLngLat(toLngLat(me.x, me.y)).addTo(map);
+  const rooms = floors(map, world, mark, (x, y) => { map.easeTo({ center: toLngLat(x, y), duration: 350 }); watch("hold"); });
+  let mode: "follow" | "hold" | "arrive" = "follow", names: ReturnType<typeof roomNames> | null = null;
   const watch = (next: typeof mode) => {
     mode = next;
     show("held", mode === "hold");
@@ -35,9 +44,10 @@ export const chart = (world: World, element: HTMLElement, pin: HTMLElement, hand
   const back = () => { if (mode === "hold") home(); };
   const follow = (p: Spot) => { map.easeTo({ center: toLngLat(p.x, p.y), duration: 700 }); watch("arrive"); };
   const choose = (at: LngLat): void => {
-    const [x, y] = toLocal(at.lng, at.lat), named = !rooms.open() && map.getLayer("landmarks") && map.queryRenderedFeatures(map.project(at), { layers: ["landmarks"] })[0], one = named && marks.find((m) => m.name === named.properties.name);
-    if (one) hands.visit(viewOf(world, one));
-    else hands.visit(spotOn(world, { x, y }, rooms.level()));
+    const [x, y] = toLocal(at.lng, at.lat), named = !rooms.open() && map.getLayer("landmarks") && map.queryRenderedFeatures(map.project(at), { layers: ["landmarks"] })[0], one = named && marks.find((m) => m.name === named.properties.name), room = one ? names?.called(one.name) : names?.at(map.project(at)), plan = rooms.plan();
+    if (room) hands.visit(inRoom(world, room));
+    else if (one) hands.visit(viewOf(world, one));
+    else hands.visit((plan && covers(plan, x, y) && onPlan(world, plan, { x, y }, rooms.level())) || spotOn(world, { x, y }, rooms.level()));
   };
   map.on("dragstart", () => { hands.drag(true); watch("hold"); });
   map.on("movestart", (e: MapLibreEvent) => { if (e.originalEvent instanceof KeyboardEvent && e.originalEvent.key.startsWith("Arrow")) watch("hold"); });
@@ -49,7 +59,7 @@ export const chart = (world: World, element: HTMLElement, pin: HTMLElement, hand
 
   let ready = false, worn: Look | null = null, px = me.x, py = me.y, pl = NaN;
   const dark = matchMedia("(prefers-color-scheme: dark)");
-  const shade = () => lookOf(!!me.dream, dark.matches && see("night")), colour = () => { const next = shade(); if (ready && worn !== next) { dress(map, worn = next); rooms.dress(next); } };
+  const shade = () => lookOf(!!me.dream, dark.matches && see("night"), past()), colour = () => { const next = shade(); if (!ready || worn === next) return; if (past() && !map.getSource("then-street")) { void then(map).then(() => { worn = null; }); worn = next; return; } dress(map, worn = next); element.dataset.look = next; rooms.dress(next); if (map.getLayer("landmarks")) map.setFilter("landmarks", past() ? ["==", ["get", "then"], true] : null); };
   let marks: Landmark[] = [];
   const lay = async () => {
     for (const stage of later.splice(0)) {
@@ -60,8 +70,10 @@ export const chart = (world: World, element: HTMLElement, pin: HTMLElement, hand
   };
   map.on("style.load", async () => {
     [marks] = await Promise.all([landmarks, lay()]);
-    map.addSource("landmarks", { type: "geojson", data: { type: "FeatureCollection", features: marks.map((m) => ({ type: "Feature", properties: { name: m.name }, geometry: { type: "Point", coordinates: toLngLat(m.mx, m.my) } })) } });
+    if (map.getSource("landmarks")) return;
+    map.addSource("landmarks", { type: "geojson", data: { type: "FeatureCollection", features: marks.map((m) => ({ type: "Feature", properties: { name: m.name, then: !missing(m) }, geometry: { type: "Point", coordinates: toLngLat(m.mx, m.my) } })) } });
     map.addLayer({ id: "landmarks", type: "symbol", source: "landmarks", minzoom: 14.2, layout: { "text-field": ["get", "name"], "text-font": ["Noto Sans Bold"], "text-size": 11, "text-max-width": 8, "text-padding": 6 }, paint: { "text-halo-width": 1.4 } });
+    names = roomNames(map, new Set(marks.map((m) => m.name)));
     ready = true;
     colour();
   });
@@ -71,10 +83,14 @@ export const chart = (world: World, element: HTMLElement, pin: HTMLElement, hand
   input.on("choose", () => {
     choose(map.getCenter());
   });
+  if (world.still) Object.assign(element, { map });
   const step = (dt: number) => {
     colour();
     shine();
-    if (ready) rooms.step(dt, mode === "follow");
+    if (ready) { rooms.step(dt, mode === "follow"); names?.step(rooms.plan()?.name ?? null, rooms.level()); }
+    const bird = see("game")?.dot;
+    dot.hidden = !bird || (rooms.open() && rooms.level() !== bird.level);
+    if (bird && !dot.hidden) goose.setLngLat(toLngLat(bird.x, bird.y));
     const [ax, ay] = input.stick("pan");
     const [, near] = input.stick("zoom");
     if (near) map.jumpTo({ zoom: map.getZoom() + near * 2.4 * dt });

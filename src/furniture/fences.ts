@@ -9,6 +9,21 @@ export const run = (line: Line, i: number, j: number): Point[] => {
   for (let k = 3, x = i * CELL * 100, y = j * CELL * 100; k + 1 < line.length; k += 2) { x += line[k]; y += line[k + 1]; out.push([x / 100, y / 100]); }
   return out;
 };
+/** The parts of a fence that stay where `gone` holds for some others. A piece goes when both its ends and its middle do. */
+export const without = (line: Line, i: number, j: number, gone: (x: number, y: number) => boolean): Line[] => {
+  const [shape, tall, seed] = line, at: Point[] = [], out: Line[] = [], x0 = i * CELL * 100, y0 = j * CELL * 100;
+  for (let k = 3, x = x0, y = y0; k + 1 < line.length; k += 2) { x += line[k]; y += line[k + 1]; at.push([x, y]); }
+  let now: Point[] = [];
+  const end = (): void => { if (now.length > 1) out.push([shape, tall, seed, ...now.flatMap(([x, y], k) => (k ? [x - now[k - 1][0], y - now[k - 1][1]] : [x - x0, y - y0]))]); now = []; };
+  for (let k = 1; k < at.length; k += 1) {
+    const [a, b] = [at[k - 1], at[k]];
+    if ([0.1, 0.5, 0.9].every((t) => gone((a[0] + (b[0] - a[0]) * t) / 100, (a[1] + (b[1] - a[1]) * t) / 100))) { end(); continue; }
+    if (!now.length) now.push(a);
+    now.push(b);
+  }
+  end();
+  return out;
+};
 const within = (v: number, c: number): number => Math.min(Math.max(v, c * CELL), (c + 1) * CELL - 0.01);
 export const panels = (line: Line, i: number, j: number, names: readonly string[]): Part[] => {
   const [which, tall, seed] = line, at = run(line, i, j), wear = 0.12 + 0.5 * (seed / LOTS), shade = 0.86 + 0.2 * ((seed * 0.618) % 1);
@@ -32,12 +47,12 @@ export const barrier = () => {
         for (const c of seen) { const had = cells.get(c); if (had) had.push([ax, ay, bx, by]); else cells.set(c, [[ax, ay, bx, by]]); }
       }
     },
-    posts: (x: number, y: number, room: number): { x: number; y: number; r: number }[] => {
-      const seen = new Set<number[]>(), out: { x: number; y: number; r: number }[] = [];
+    posts: (x: number, y: number, room: number): { x: number; y: number; r: number; fence: true }[] => {
+      const seen = new Set<number[]>(), out: { x: number; y: number; r: number; fence: true }[] = [];
       for (const dx of [-room, room]) for (const dy of [-room, room]) for (const s of cells.get(key(x + dx, y + dy)) ?? []) seen.add(s);
       for (const [ax, ay, bx, by] of seen) {
         const ux = bx - ax, uy = by - ay, t = Math.max(0, Math.min(1, ((x - ax) * ux + (y - ay) * uy) / (ux * ux + uy * uy || 1))), px = ax + ux * t, py = ay + uy * t;
-        if (Math.hypot(px - x, py - y) < room) out.push({ x: px, y: py, r: THIN });
+        if (Math.hypot(px - x, py - y) < room) out.push({ x: px, y: py, r: THIN, fence: true });
       }
       return out;
     },

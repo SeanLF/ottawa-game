@@ -1,53 +1,97 @@
 import type { World } from "../chrome";
 import { input } from "../controls";
+import { sky } from "../fly/sky.ts";
+import { onHappen } from "../happens.ts";
+import { doable } from "../tricks/rules.ts";
 import { world as record } from "../world";
-import { learn, none, stand, steps } from "./guide.ts";
+import { calm, type Counts, type Facts, fresh, hintOf, next, type Offer, restored, saved, type Situation, skipped } from "./guide.ts";
+import { ease } from "./ease.ts";
+import { learning } from "./learning.ts";
 import { away } from "./places";
-import { see, show, store } from "./view";
+import { see, show } from "./view";
 
-const KEY = "guide", LAST = 6000, PACE = 3;
-const saved = (): string[] => { try { const all: unknown = JSON.parse(localStorage.getItem(KEY) ?? "[]"); return Array.isArray(all) ? all.filter((s) => typeof s === "string") : []; } catch { return []; } };
-export const lesson = (world: World) => {
-  const { me, still } = world;
-  const asked = new URLSearchParams(location.search).get("guide") === "1";
-  let known: readonly string[] = asked ? [] : saved(), counts = none(), on = asked || !still, ended = 0, was = { ...me, trip: false, open: false };
+const KEY = "guide", TRIP = 5, SKY = 0.75, GROUND = -0.85, STARES = 2.5, STUCK = 1.4, SLOW = 0.35, FREE = 0.8, ALONE = 8, AIR = 3, FAR = 220, RESTS = 14, ROLLS = 30, WILD = new Set(["took", "fired"]);
+/** Looks at what he does and where he stands, and lets the rules in `guide.ts` say what he sees. */
+export const lesson = (world: World, /** After the last lesson. */ ended: () => void) => {
+  const { me, still } = world, begins = new URLSearchParams(location.search).get("guide") === "1";
+  let m = begins ? fresh() : restored(localStorage.getItem(KEY)), on = begins || !still, kept = saved(m), drawn = "", trouble = false, offer: Offer | null = null, was = { ...me, trip: false, open: false, ride: record.get().ride, style: record.get().style };
+  let up = 0, down = 0, against = 0, rests = 0, far = 0, alone = 0, hops = 0, stunts = 0, rolls = 0, freed = 0;
   const draw = () => {
-    const { at, dots } = stand(known, input.device());
-    show("dots", dots);
-    show("step", on ? at ?? (ended ? "end" : "") : "");
+    const hint = on ? hintOf(m, input.device(), offer, !input.mice()) : null, step = see("sizing") ? "size" : hint?.id ?? "", text = step + JSON.stringify(hint);
+    if (text === drawn) return;
+    drawn = text;
+    show("hint", hint);
+    show("step", step);
   };
-  const take = (next: readonly string[]) => {
-    if (next === known) return;
-    known = next;
-    if (!still) localStorage.setItem(KEY, JSON.stringify(known));
-    if (on && !stand(known, input.device()).at) { ended = performance.now(); if (!still) localStorage.setItem(KEY, JSON.stringify(steps.map((s) => s.id))); }
-    draw();
+  const keep = () => { const text = saved(m); if (text !== kept && !still) localStorage.setItem(KEY, text); kept = text; };
+  const facts = (dt: number): Facts => {
+    const { ride, style, game } = record.get(), trip = !!world.tour(), open = see("finding") || see("map") === "large", foot = ride === "walk", stick = Math.hypot(...input.stick("walk")), went = away(me, was), did: Partial<Counts> = {}, when: Situation[] = [];
+    const turned = trip || was.trip ? 0 : Math.abs(me.look - was.look) + Math.abs(me.tilt - was.tilt), notice = see("notice"), low = me.lift < 1;
+    if (!trip && !was.trip) {
+      /** A bike turns him too, so there only his thumb or his mouse counts. */
+      did.turned = foot || Math.abs(input.stick("look")[0]) > 0.3 ? turned : 0;
+      /** A car may push him along, and that is not walking. */
+      if (foot && low && stick > 0.1) did.walked = Math.min(went, dt * 12);
+      if (!foot) did.ridden = Math.min(went, dt * 40);
+      if (foot && input.hurries()) did.ran = dt;
+      if (foot) { did.climbed = Math.max(0, me.lift - was.lift); did.sunk = input.hold("sink") > 0.3 ? Math.max(0, was.lift - me.lift) : 0; }
+    }
+    if (trip && !was.trip) { did.trips = 1; did.walked = TRIP; }
+    if (open && !was.open) did.finds = 1;
+    if (!foot && ride !== was.ride) did.mounted = 1;
+    if (style !== was.style) did.swaps = 1;
+    did.jumped = hops;
+    did.tricked = stunts;
+    hops = stunts = 0;
+    rolls = foot || trip || ride !== was.ride ? 0 : rolls + went;
+    up = me.tilt > SKY && low ? up + dt : 0;
+    down = me.tilt < GROUND && low ? down + dt : 0;
+    if (low && !trip && stick > 0.5 && went < SLOW * dt) { against += dt; freed = 0; } else if ((freed += went) > FREE || trip) against = freed = 0;
+    alone = turned > 0.002 ? 0 : alone + (did.walked ?? 0);
+    far = foot && !trip ? far + (did.walked ?? 0) : 0;
+    const active = trip || stick > 0 || turned > 0.002 || input.down.size > 0 || input.hold("rise") > 0 || input.hold("sink") > 0 || !!did.mounted;
+    rests = active || !foot || !low ? 0 : rests + dt;
+    offer = see("told") && notice.action ? { action: notice.action, says: notice.says } : null;
+    if (offer && input.hold(offer.action) > 0.3) did.accepted = 1;
+    if (foot && low && me.indoors == null && !trip) when.push("foot");
+    if (!foot) when.push("riding");
+    if (rolls > ROLLS && doable(ride).length) when.push("tricks");
+    if (alone > ALONE && !trip) when.push("one hand");
+    if (up > STARES) when.push("sky");
+    if (down > STARES) when.push("ground");
+    if (against > STUCK) when.push(foot ? "wall" : "stuck");
+    if (foot && low && (see("game")?.leaves?.now ?? 0) > 0) when.push("hunted");
+    if (foot && me.lift > AIR && !trip && !sky.other) when.push("air");
+    if (offer && foot) when.push("offer");
+    if (far > FAR) when.push("far");
+    if (rests > RESTS && game === "none") when.push("rests");
+    const seen: Facts = { dt, who: input.device(), did, active, when, trouble };
+    trouble = false;
+    return seen;
   };
+  let asks = (begins || !still) && (!ease.chosen() || localStorage.getItem("welcomed") === null);
   const step = (dt: number) => {
     if (!on) return;
-    const trip = !!world.tour(), open = see("finding") || see("map") === "large";
-    if (!trip && !was.trip) {
-      counts.turned += Math.abs(me.look - was.look) + Math.abs(me.tilt - was.tilt);
-      counts.walked += Math.max(away(me, was), Math.hypot(...input.stick("walk")) * dt * PACE);
-      counts.climbed += Math.abs(me.lift - was.lift);
+    if (asks && world.shown()) { asks = false; show("sizing", true); }
+    const { ride, style, game, camera } = record.get(), { sheet, telling, wheel } = { sheet: see("sheet"), telling: see("telling"), wheel: see("wheel") };
+    /** While he reads, plays or chooses something, nobody teaches him. */
+    if (world.shown() && !see("sizing") && sheet === "none" && !telling && !wheel && game === "none" && camera !== "photo") {
+      const now = facts(dt), open = see("finding") || see("map") === "large";
+      const before = m.now?.id;
+      m = next(m, open ? { ...now, dt: 0 } : now);
+      if (m.now?.id === "all" && before !== "all" && !m.quick) ended();
+      was = { ...me, trip: !!world.tour(), open, ride, style };
+      keep();
     }
-    if (trip && !was.trip) counts.trips += 1;
-    if (me.dream !== was.dream) counts.swaps += 1;
-    if (open && !was.open) counts.finds += 1;
-    was = { ...me, trip, open };
-    take(learn(known, counts));
-    if (ended && performance.now() - ended > LAST) { on = false; ended = 0; draw(); }
+    learning.on = calm(m, input.device());
+    draw();
   };
-  record.on((next, old) => { if (next.now !== old.now || (!next.now && (next.month !== old.month || next.hour !== old.hour))) counts.changes += 1; });
-  store.subscribe(() => { if (see("device") !== seen) { seen = see("device"); draw(); } });
-  let seen = see("device");
-  if (on && !stand(known, input.device()).at) on = false;
-  draw();
+  onHappen(({ what }) => { if (what === "jumped") hops += 1; if (what === "trick") stunts += 1; if (WILD.has(what)) trouble = true; });
   return {
     step,
-    skip: () => { const { at } = stand(known, input.device()); if (!on || !at) return false; take([...known, at]); return true; },
-    stop: () => { known = steps.map((s) => s.id); on = false; ended = 0; if (!still) localStorage.setItem(KEY, JSON.stringify(known)); draw(); },
-    start: () => { known = []; counts = none(); on = true; ended = 0; was = { ...me, trip: !!world.tour(), open: false }; if (!still) localStorage.removeItem(KEY); draw(); },
+    /** One press ends the lessons; what the city needs him to know still comes when he needs it. */
+    skip: () => { const { now } = m; if (!on || !now || now.id === "all") return false; m = skipped(m); keep(); draw(); return true; },
+    start: () => { m = fresh({ asked: true }); on = true; keep(); draw(); },
   };
 };
 export type Lesson = ReturnType<typeof lesson>;

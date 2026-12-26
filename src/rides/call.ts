@@ -1,0 +1,83 @@
+import * as THREE from "three";
+import { note } from "../chrome/view";
+import { input } from "../controls";
+import { me, uni } from "../core";
+import type { Folk } from "../folk";
+import { sounds } from "../games/sounds";
+import { happen } from "../happens";
+import { ahead, calls, complains, guided, numbers, type Press, pressed, sirens } from "../player/calls";
+import { taken } from "../player/taken";
+import { recorded } from "../sound/recorded";
+import { lampsOf } from "../street/rescue";
+import { type Signals, signals } from "../street/signals";
+import type { Traffic } from "../traffic";
+import { world } from "../world";
+import { workModel, works } from "../street/works";
+
+const YIELDS = 0.3;
+interface Site { scene: THREE.Scene; pose: () => { x: number; y: number; z: number; face: number; speed: number; ride: string | null }; /** What he drives from its seat and what has a gong of its own. */ gong: () => (() => void) | null; crowd: () => Folk | null; street: () => Traffic | null }
+/** What his signal is called now, nothing without one, and since when, so that the screen can say which button it is. */
+export const signal = { says: "", siren: false, since: 0 };
+/** The signal of whatever he rides: people on the way step aside, a driver ahead goes on, horses shy, and too much of it is a noise complaint. */
+export const calling = (site: Site) => {
+  const { say, wants, runs } = recorded(sounds()), sings = { "siren wail": runs("siren wail"), "siren yelp": runs("siren yelp") }, place = new THREE.Matrix4(), turn = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), whole = new THREE.Vector3(1, 1, 1), spot = new THREE.Vector3();
+  let press: Press = null, had: number[] = [], wails = false, wailed = -99, yielded = -99, lights: Signals | null = null, said = 0, lit = false, stood = 0, before = 0;
+  const model = (): string | null => taken.now?.model ?? null;
+  const reaches = (carries: number, urges = true): void => {
+    const from = site.pose(), t = uni.uT.value, far = carries + from.speed * numbers.steps, street = site.street(), dx = Math.cos(from.face), dy = Math.sin(from.face);
+    for (const p of site.crowd()?.people ?? []) if (ahead(from, p, far)) p.shy = { x: from.x, y: from.y, dx, dy, left: 2.2 };
+    for (const r of street?.rides ?? []) {
+      if (r.team && Math.hypot(r.x - from.x, r.y - from.y) < numbers.shies && r.nerve.does === "rides") { r.nerve = { ...r.nerve, does: "starts", since: t, heard: t, x: from.x, y: from.y, mild: true }; say("whinny", { left: 0, far: Math.hypot(r.x - from.x, r.y - from.y) }, { after: 0.35 }); }
+      if (urges && r.fleet === "cars" && !r.team && r.dx * dx + r.dy * dy > 0.5 && ahead(from, r, far, numbers.aside)) r.urged = t + numbers.urges;
+    }
+  };
+  const hornOf = (ride: string): (typeof calls)[string] | undefined => workModel(ride) ? { ...calls.truck, rate: works.models[ride].horn } : calls[ride];
+  const calls2 = (ride: string, long: boolean): void => {
+    const row = hornOf(ride), t = uni.uT.value;
+    if (!row) return;
+    const clip = long ? row.long ?? row.sound : row.sound;
+    if (clip) say(clip, undefined, { rate: row.rate });
+    if (row.says) { note({ symbol: "", says: row.says[said % row.says.length] }, numbers.shows); said += 1; }
+    reaches(row.carries);
+    const { had: kept, now } = complains(had, t);
+    had = kept;
+    happen("honked", ride, row.carries);
+    if (now) happen("honked", "too much", row.carries);
+  };
+  const flashes = (on: boolean): void => {
+    if (!on && !lit) return;
+    lights ??= signals(site.scene);
+    lights.begin();
+    const { x, y, z, face } = site.pose();
+    if (on) lights.siren(place.compose(spot.set(x, z, -y), turn.setFromAxisAngle(up, face + Math.PI / 2), whole), lampsOf(model() ?? ""));
+    lights.end();
+    lit = on;
+  };
+  return {
+    siren: (): boolean => wails,
+    step: (out: boolean): void => {
+      const { ride } = world.get(), gong = site.gong(), t = uni.uT.value, on = out && (ride !== "walk" || gong !== null) && me.lift < 2;
+      input.layer("riding", on);
+      const { now, does } = pressed(press, on && input.hold("signal") > 0.3, t);
+      press = now;
+      const horn = hornOf(ride);
+      if (on && ride !== "walk" && horn?.sound) wants(horn.sound);
+      const own = sirens[model() ?? ""], police = on && own !== undefined, says = !on ? "" : guided(ride === "walk" ? "Bell" : horn?.act ?? "", police, wails);
+      if (!says !== !signal.says) signal.since = t;
+      Object.assign(signal, { says, siren: police });
+      if (does && gong && ride === "walk") gong();
+      else if (does === "long" && police) wails = !wails;
+      else if (does && on) calls2(ride, does === "long");
+      if (!police) wails = false;
+      /** The siren goes round for as long as it is on, and ends with it. */
+      for (const [name, sing] of Object.entries(sings)) sing(wails && own?.sound === name ? 1 : 0);
+      if (wails && t - wailed > own.each) { wailed = t; reaches(calls.car.carries, false); }
+      const { x, y, face, speed } = site.pose();
+      stood = wails && Math.abs(speed) < 1 ? stood + Math.max(0, t - before) : 0;
+      before = t;
+      if (wails && t - yielded > YIELDS) { yielded = t; site.street()?.yields({ x, y, dx: Math.cos(face), dy: Math.sin(face), all: true }, stood); }
+      if (!wails) wailed = -99;
+      flashes(wails);
+    },
+  };
+};

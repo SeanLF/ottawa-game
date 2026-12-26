@@ -2,10 +2,11 @@ import * as THREE from "three";
 import { me, uni } from "../core";
 import type { Post } from "../room";
 import { fuse, loader, paint } from "../street";
-import type { About } from "./door";
+import type { About } from "./shelf.ts";
 import { live } from "./live";
 import type { Thing } from "./records";
 import { type Foot, footing, spin, stance } from "./stance";
+import { PUBLIC } from "../ways.ts";
 
 interface Part { shape: THREE.BufferGeometry; look: THREE.Material | THREE.Material[]; own: THREE.Matrix4 }
 interface Model { near: Part[]; far: Part[]; foot: Foot; tall: number }
@@ -35,7 +36,7 @@ export const things = (scene: THREE.Scene) => {
   let shelf: Promise<About["shelf"]> | null = null, version = 0;
   group.name = "things";
   scene.add(group);
-  const ask = () => (shelf = fetch("/city/about").then((r) => r.json() as Promise<About>).then((a) => a.shelf));
+  const ask = () => (shelf = PUBLIC ? Promise.resolve<About["shelf"]>({}) : fetch("/city/about").then((r) => r.json() as Promise<About>).then((a) => a.shelf));
   const load = async (name: string): Promise<Model> => {
     const levels = (await (shelf ?? ask()))[name] ?? (await ask())[name];
     if (!levels?.near || !levels.far) throw new Error(`no model ${name}`);

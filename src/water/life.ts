@@ -1,14 +1,17 @@
 import * as THREE from "three";
 import { company } from "../bodies";
 import { lots, me } from "../core";
+import { past } from "../past";
 import { layers } from "../world";
 import { shod } from "../pistes/shod";
 import { boat } from "./boats";
 import { comfort } from "./comfort";
-import { type Guest, guestsAt } from "./guests";
+import { type Guest, guestsAt, seatsAt } from "./guests";
+import { banks, SITS } from "../seats/places.ts";
 import rules from "./life.json" with { type: "json" };
 import type { Place } from "./garden";
 import { settled } from "./settle";
+import { laid } from "./skateway";
 import { type Act, aside, strideOf, swayAt } from "./stride";
 import { type Edges, lane, onward, type Ride, roundThings, STEP, type Stop, whereOn } from "./lane";
 
@@ -19,7 +22,7 @@ const anyone = () => Math.floor(chance() * 4096);
 export const openIce = (snow: number) => snow >= rules.skating;
 export const wanted = (metres: number, every: number, most: number) => Math.min(most, Math.round(metres / every));
 export const waterside = async (scene: THREE.Scene, world: { snow: () => number; month: () => number}) => {
-  const folk = await company(scene), boots = await shod(scene, folk, false, rules.skaters.most), { list } = folk, fleet = rules.kinds.map((k) => boat(k.name, rules.room)), skaters: Skater[] = [], afloat: Afloat[] = [];
+  const course = await laid(scene), folk = await company(scene), boots = await shod(scene, folk, false, rules.skaters.most), { list } = folk, fleet = rules.kinds.map((k) => boat(k.name, rules.room)), skaters: Skater[] = [], afloat: Afloat[] = [];
   for (const m of fleet) scene.add(m);
   const pose = (kind: number, name: string, fast = 1) => { const [first, count, fps] = list[kind].acts[name] ?? list[kind].acts.stand; return [first, count, fps * fast, chance() * count]; };
   const warm = comfort(scene), poses = new WeakMap<Place | Guest, { kind: number; act: number[]; size: number; seed: number }>();
@@ -49,7 +52,7 @@ export const waterside = async (scene: THREE.Scene, world: { snow: () => number;
     }
   };
   const float = (dt: number, now: number, open: boolean) => {
-    const { every, most, edge, dream } = rules.boats, clear: Edges = me.dream ? [dream, dream] : [edge, edge], want = open ? wanted(near.length * STEP, every, most) : 0, share = (k: (typeof rules.kinds)[number]) => (me.dream ? k.dream : k.today);
+    const { every, most, edge, dream } = rules.boats, clear: Edges = me.dream ? [dream, dream] : [edge, edge], want = open ? wanted(near.length * STEP, every, most) : 0, share = (k: (typeof rules.kinds)[number]) => (past() ? k.then : me.dream ? k.dream : k.today);
     while (afloat.length > want) afloat.pop();
     if (afloat.length < want) {
       const ride = start(), all = rules.kinds.reduce((a, k) => a + share(k), 0);
@@ -62,7 +65,7 @@ export const waterside = async (scene: THREE.Scene, world: { snow: () => number;
       const b = afloat[k], { seats, deep } = rules.kinds[b.what];
       b.ride = onward(lane, b.ride, b.pace * dt);
       const at = whereOn(lane, b.ride, () => clear);
-      if (!at || gone(at)) { afloat.splice(k, 1); continue; }
+      if (!at || gone(at) || !share(rules.kinds[b.what])) { afloat.splice(k, 1); continue; }
       const m = fleet[b.what], bob = Math.sin(now * 1.3 + k) * 0.012;
       m.setMatrixAt(m.count, place.compose(at3.set(at.x, at.z - deep + bob, -at.y), turn.setFromAxisAngle(up, at.face), one));
       m.count += 1;
@@ -91,11 +94,16 @@ export const waterside = async (scene: THREE.Scene, world: { snow: () => number;
       folk.put(who.kind, g.x, g.y, g.z, g.face, who.size, who.act, who.seed);
     }
   };
+  let frozen = false, busy = false;
+  banks.set("ice", { near: () => (frozen ? near.flatMap(seatsAt).map((s) => ({ ...s, z: s.z + SITS })) : []), sat: () => (busy ? guests.filter((g) => g.does === "sit") : []) });
   return (dt: number, now: number) => {
     look();
     boots.begin();
     const shown = me.lift < 90 && layers().people, snow = world.snow(), month = world.month(), [from, to] = rules.boats.months;
-    warm.tend(openIce(snow), snow >= 0.6);
+    frozen = openIce(snow);
+    busy = frozen && shown;
+    course(snow);
+    warm.tend(frozen, snow >= 0.6);
     skate(dt, now, shown && openIce(snow));
     rest(shown && openIce(snow));
     float(dt, now, shown && snow < 0.05 && month >= from && month <= to);

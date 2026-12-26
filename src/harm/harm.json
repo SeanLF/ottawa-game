@@ -1,0 +1,15 @@
+{
+  "least": 2,
+  "most": 6,
+  "joins": 0.35,
+  "high": 0.52,
+  "rim": 0.16,
+  "deep": { "each": 0.02, "most": 0.34 },
+  "wide": { "from": 0.3, "each": 0.035, "most": 0.9 },
+  "thin": { "deep": 1.4, "wide": 0.6 },
+  "hood": { "from": 8, "back": 0.55, "high": 0.56, "tall": 2, "each": 0.011, "most": 0.17 },
+  "glass": { "from": 9, "reach": 0.55, "each": 0.1, "high": 0.8 },
+  "shot": 0.06,
+  "bumper": { "at": 11, "third": 6, "times": 3 },
+  "costs": { "least": 800, "most": 9000, "dent": 400, "deep": 6000, "pane": 450, "bumper": 900, "hole": 350 }
+}

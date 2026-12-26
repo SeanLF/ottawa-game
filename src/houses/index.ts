@@ -1,18 +1,20 @@
 import * as THREE from "three";
 import type { Block } from "../city/block";
-import { CELL, me, name } from "../core";
+import { CELL, me, name, stands } from "../core";
+import { stood } from "../old/stock";
 import { oneCopy } from "../onecopy";
 import { drives, type Kerb, kerbs } from "../roads";
+import { stationOf } from "../stations/stations.ts";
 import type { Board } from "../signboard";
 import { shutBy } from "./house";
 import type { Made, Told } from "./houses.worker";
 import { learns, type Lot, placeOf, type Site, standing } from "./lot";
 import { away, type Box, covered, outlines, type Side } from "./outline";
 import type { Packed } from "./pack";
-import told from "./rows.json";
+import { told } from "./known.ts";
 import { rows, SURE } from "./shape";
 import { skins } from "./skin";
-import { fits, type Form, type State, stateOf } from "./state.ts";
+import { emptied, fits, type Form, type State, stateOf } from "./state.ts";
 
 const list = rows.parse(told).filter((r) => r.sure >= SURE), byOwn = new Map(list.map((r) => [r.own, r])), taught = list.map(placeOf);
 interface Stood { block: Block; turn: number; sites: Site[]; form: Form | null; asked: boolean; boards: Board[] | null; /** What its houses cover: large ones reach into the next block. */ over: Box; now: THREE.Group | null; next: THREE.Group | null; /** Neighbour blocks that were not there yet when its houses were read: a side towards them counted as free. */ lacks: Map<string, [i: number, j: number]> }
@@ -51,8 +53,8 @@ export const houses = (scene: THREE.Scene, { block: blockAt, together }: { block
     s.form = form;
     s.boards = boards;
     s.asked = false;
-    scene.add(s.next);
-    for (const { solid: walls, glass } of packs) { if (walls) s.next.add(meshed(walls, skins.walls, true)); if (glass) s.next.add(meshed(glass, skins.glass, false)); }
+    scene.add(stands(s.next));
+    for (const { solid: walls, glass, panes } of packs) { if (walls) s.next.add(meshed(walls, skins.walls, true)); if (glass) { const m = meshed(glass, skins.glass, false); m.userData.panes = panes; s.next.add(m); } }
   });
   worker.addEventListener("error", (e) => { broken = true; console.warn("no photo houses", e.message); });
   const crowds = new WeakMap<Block, ReturnType<typeof standing>>(), crowd = (b: Block) => { const had = crowds.get(b) ?? standing(b.whole); crowds.set(b, had); return had; };
@@ -65,7 +67,7 @@ export const houses = (scene: THREE.Scene, { block: blockAt, together }: { block
     const s: Stood = { block, turn: (turn += 1), sites, over: covered(sites.flatMap((q) => q.rings)), form: null, asked: false, boards: null, now: was?.now ?? null, next: null, lacks };
     drop(was?.next ?? null);
     up.set(key, s);
-    tell({ key, turn: s.turn, sites: s.sites, shops: block.signs });
+    tell({ key, turn: s.turn, sites: s.sites, shops: block.signs, aged: "homes" in block });
   };
   /** A neighbour has come: the houses beside it are read once more, and built again only when a side of them is no longer free. */
   const late = ({ lacks }: Stood): boolean => { for (const [i, j] of lacks.values()) if (blockAt(i, j)) return true; return false; };
@@ -78,7 +80,7 @@ export const houses = (scene: THREE.Scene, { block: blockAt, together }: { block
   };
   /** Every frame: at most one new block is read and at most one is ordered from the worker, the nearest first. */
   const show = (blocks: ReadonlyMap<string, Block>, x: number, y: number, lift = 0) => {
-    for (const [key, s] of up) if (!blocks.has(key)) { drop(s.now); drop(s.next); up.delete(key); tell({ key, turn: s.turn, gone: true }); }
+    for (const [key, s] of up) if (emptied(s.block, blocks.get(key))) { drop(s.now); drop(s.next); up.delete(key); tell({ key, turn: s.turn, gone: true }); }
     if (!near) return;
     const gap = (b: Block) => Math.hypot(Math.max(b.i * CELL - x, 0, x - (b.i + 1) * CELL), Math.max(b.j * CELL - y, 0, y - (b.j + 1) * CELL));
     let fresh: [string, Block] | null = null, far = Infinity;
@@ -97,10 +99,10 @@ export const houses = (scene: THREE.Scene, { block: blockAt, together }: { block
     return [...up.values()].some(({ over, sites }) => away(over, x, y) < 1 && sites.some((q) => q.rings[0].sides.some(({ a, b: e }) => { const dx = e[0] - a[0], dy = e[1] - a[1], l = dx * dx + dy * dy, t = ((x - a[0]) * dx + (y - a[1]) * dy) / l; return t > 0 && t < 1 && Math.abs((x - a[0]) * dy - (y - a[1]) * dx) / Math.sqrt(l) < 1; })));
   };
   /** Where the names of a block can stand on its houses, or null while that is not known yet. */
-  const boards = (i: number, j: number) => (blockAt(i, j)?.lots.length ? (up.get(`${i},${j}`)?.boards ?? null) : []);
+  const boards = (i: number, j: number) => { const b = blockAt(i, j), s = up.get(`${i},${j}`); return b?.lots.length ? (s?.block === b ? s.boards : null) : []; };
   const state = (i: number, j: number): State => {
     const key = `${i},${j}`, block = blockAt(i, j), s = up.get(key);
     return stateOf(block?.lots.length ?? 0, s && s.block === block && !late(s) ? { far: Math.hypot(Math.max(0, away(s.over, me.x, me.y)), me.lift), form: s.form } : null, broken);
   };
-  return { show, at, boards, /** Are the houses of this block in the scene in the version for the player's distance, shown or not? Not while they still have to be read again beside a neighbour that has come. */ state, /** Was this house read off a photograph? */ has: (own: number) => byOwn.has(own), /** Is this house drawn here, from its own photograph or from those of its neighbours? */ draws: (lot: Lot) => byOwn.has(lot.own) || learns(lot, taught), up, list };
+  return { show, at, boards, /** Are the houses of this block in the scene in the version for the player's distance, shown or not? Not while they still have to be read again beside a neighbour that has come. */ state, /** Was this house read off a photograph? */ has: (own: number) => byOwn.has(own) || stationOf(own) !== null, /** Is this house drawn here, from its own photograph or from those of its neighbours? */ draws: (lot: Lot) => lot.row !== undefined || byOwn.has(lot.own) || learns(lot, taught, stood(lot.own)), up, list };
 };

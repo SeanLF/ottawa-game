@@ -1,0 +1,15 @@
+{
+  "from": 20,
+  "watches": 2.8,
+  "fire": 2.4,
+  "smokes": 20,
+  "burns": 80,
+  "fades": 6,
+  "lies": 90,
+  "rests": 180,
+  "pieces": 27,
+  "soot": { "wide": 13, "high": 10, "fades": 240, "reach": 26 },
+  "quake": { "lasts": 1.6, "near": 70, "much": 1.1, "tilts": 0.022 },
+  "rides": { "kilo": 600, "size": 1 },
+  "sound": 343
+}

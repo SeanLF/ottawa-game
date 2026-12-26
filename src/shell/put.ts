@@ -3,7 +3,7 @@ import { SourceMap } from "node:module";
 import { parseArgs } from "node:util";
 import { z } from "zod";
 import { addressOf } from "./link.ts";
-import type { About } from "./door.ts";
+import type { About } from "./shelf.ts";
 import { type Change, type City, evolve, type Kind, kinds, type Wish } from "./records.ts";
 import { addresses, idle, usual } from "./tables.ts";
 

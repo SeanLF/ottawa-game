@@ -1,0 +1,145 @@
+{
+  "arrest": {
+    "any": [
+      "You have the right to remain polite.",
+      "They read you your rights twice, once in each official language.",
+      "The Mountie held the door for you.",
+      "They asked whether you were hurt, and said sorry for asking.",
+      "Four witnesses came forward. Each of them said sorry first."
+    ],
+    "today": [
+      "The paperwork will take longer than the chase. This is Ottawa.",
+      "Your file has gone to a committee."
+    ],
+    "old": [
+      "The constable came on foot. You still lost.",
+      "Hold still for the photograph. It takes eight seconds.",
+      "This will be on page one. Nothing else happened in town."
+    ],
+    "solarpunk": [
+      "You are asked to sit in a circle and talk about it.",
+      "The whole street is coming to the meeting. There is soup."
+    ],
+    "cyberpunk": [
+      "You accepted the terms of your arrest without reading them.",
+      "Your arrest will continue after this message."
+    ]
+  },
+  "broke": {
+    "any": [
+      "The city would like it back in one piece. You have several.",
+      "It stood there for thirty years. It never once hit you.",
+      "Somebody now stands where it stood, so that nobody trips. Very kind."
+    ]
+  },
+  "court": {
+    "any": [
+      "The judge has read your file. Twice. The second time out loud.",
+      "How do you plead? Take your time. The judge skipped lunch for this.",
+      "The judge asks who raised you. Somebody in the back row looks at the floor."
+    ],
+    "today": [
+      "All rise. You too, buddy.",
+      "The interpreter has put your screaming into French. It sounds better.",
+      "No hats, no snacks, and no doing that again, eh?"
+    ],
+    "old": [
+      "The judge has a cold and no patience, and the stove is out.",
+      "Half the town came to watch. There is nothing else on."
+    ],
+    "solarpunk": [
+      "Everybody gets a turn to speak. There are forty of them.",
+      "Somebody baked for this. That makes it worse."
+    ],
+    "cyberpunk": [
+      "Your trial took four milliseconds. This is the replay.",
+      "Your lawyer was a free trial. It has just ended."
+    ]
+  },
+  "down": {
+    "any": [
+      "That was one too many.",
+      "Somebody put a coat over you. It is not your size.",
+      "A crowd has formed. Everybody is being very nice about it."
+    ],
+    "old": [
+      "Somebody has gone for the doctor. On foot.",
+      "A lady offers smelling salts. A man offers whisky."
+    ],
+    "cyberpunk": [
+      "Your health plan would like a word."
+    ]
+  },
+  "sorry": {
+    "any": [
+      "They said sorry back. It went on for a while.",
+      "You both said sorry at the same time. Case closed.",
+      "You meant it, mostly. That was enough.",
+      "You thought about what you did. It took four seconds."
+    ],
+    "old": [
+      "You lifted your hat. The constable lifted his."
+    ],
+    "solarpunk": [
+      "Everybody hugged. It was a lot."
+    ],
+    "cyberpunk": [
+      "Your apology was received. Please rate your experience."
+    ]
+  },
+  "jail": {
+    "any": [
+      "The cell had one channel, and it was curling.",
+      "Your cellmate was a goose. You know what you did.",
+      "They asked if the pillow was all right. Twice.",
+      "Breakfast was good. You did not say so."
+    ],
+    "today": [
+      "You slept in the old jail on Nicholas Street. Tourists pay for that."
+    ],
+    "old": [
+      "You slept in the gaol on Nicholas Street. There were more rats than rules."
+    ],
+    "solarpunk": [
+      "There is no jail here, so you weeded a garden until morning."
+    ],
+    "cyberpunk": [
+      "The walls showed adverts all night. You now want a mattress."
+    ]
+  },
+  "plane": {
+    "any": [
+      "You will be fine. The plane is on your bill."
+    ],
+    "old": [
+      "You will be fine. The machine is on your bill."
+    ]
+  },
+  "up": {
+    "any": [
+      "You will be fine. It cost nothing. Parking was $14.",
+      "You waited nine hours to hear: rest, and drink water.",
+      "The nurse said sorry before the needle, and after it."
+    ],
+    "old": [
+      "The doctor prescribed whisky and fresh air.",
+      "The doctor reached for the saw. You felt better at once."
+    ],
+    "solarpunk": [
+      "Tea, moss and a nap. You will be fine."
+    ],
+    "cyberpunk": [
+      "You are fine. Your warranty is not."
+    ]
+  },
+  "solemn": {
+    "arrest": "",
+    "broke": "",
+    "court": "",
+    "down": "",
+    "sorry": "Thank you for saying so.",
+    "jail": "One night.",
+    "up": "You will be fine.",
+    "plane": "You will be fine."
+  }
+}

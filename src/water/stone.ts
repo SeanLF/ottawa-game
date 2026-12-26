@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { patch } from "../core";
+import { oneCopy } from "../onecopy";
 import type { Heap } from "./sweep";
 
 export const HIDE = `float seen = tell.y < 0.5 ? 1.0 : tell.y < 1.5 ? dreamAt(vec2(position.x, -position.z)) : tell.y < 2.5 ? 1.0 - dreamAt(vec2(position.x, -position.z)) : tell.y > 6.5 ? step(uSeason.x, 0.3) : tell.y > 5.5 ? step(uSeason.x, 0.3) * dreamAt(vec2(position.x, -position.z)) : tell.y > 4.5 ? step(0.6, uSeason.x) : step(0.9, uSeason.x) * (tell.y > 3.5 ? 1.0 - dreamAt(vec2(position.x, -position.z)) : 1.0); if (tell.y > 0.5) transformed.y = seen < 0.02 ? -900.0 : position.y - (1.0 - seen) * 2.4;`;
@@ -29,7 +30,7 @@ else if (kind > 11.5) c = vec3(0.72, 0.52, 0.27);
 else if (kind > 10.5) c = mix(vec3(0.74, 0.70, 0.62), vec3(0.62, 0.25, 0.36), at.x) * (0.85 + 0.2 * at.y);
 else if (kind > 9.5) c = mix(vec3(0.045, 0.115, 0.030), vec3(0.13, 0.215, 0.055), at.x * 0.7 + 0.3 * noise2(vAt * 5.0)) * (0.82 + 0.25 * at.y);
 else if (kind > 8.5) { float band = fract(at.x / 0.44), w = fwidth(at.x / 0.44); c = mix(vec3(0.66, 0.60, 0.49), vec3(0.50, 0.20, 0.09), box1(0.0, 0.5, band, w)) * (0.9 + 0.12 * fine); }
-else if (kind > 7.5) { float board = at.x / 0.16, w = fwidth(board), gap = (1.0 - box1(0.05, 0.95, fract(board), w + 0.02)) * (1.0 - smoothstep(0.3, 0.9, w)); c = vec3(0.34, 0.085, 0.05) * (0.85 + 0.2 * noise2(at * vec2(18.0, 1.3))) * (1.0 - 0.6 * gap); }
+else if (kind > 7.5) { float board = at.x / 0.16, w = fwidth(board), gap = (1.0 - box1(0.05, 0.95, fract(board), w + 0.02)) * (1.0 - smoothstep(0.3, 0.9, w)); float tone = kind - 8.0; c = (tone < 0.15 ? vec3(0.42, 0.075, 0.045) : tone < 0.25 ? vec3(0.045, 0.165, 0.235) : tone < 0.35 ? vec3(0.55, 0.33, 0.055) : vec3(0.075, 0.20, 0.12)) * (0.85 + 0.2 * noise2(at * vec2(18.0, 1.3))) * (1.0 - 0.6 * gap); }
 else c = mix(mix(vec3(0.085, 0.13, 0.035), vec3(0.18, 0.235, 0.07), fbm(vAt * 0.7)), vec3(0.105, 0.085, 0.055), smoothstep(0.52, 0.8, fbm(vAt * 1.6 + 5.0)) * 0.7) * (0.6 + 0.7 * fine);
 if (kind < 1.5) { c = mix(c, c * vec3(0.80, 0.74, 0.62), vDream); float moss = smoothstep(0.50, 0.75, fbm(at * vec2(0.5, 0.8) + 7.0) + vDream * 0.20 - 0.06); c = mix(c, vec3(0.105, 0.16, 0.05) * (0.65 + 0.7 * fine), moss * (0.12 + 0.68 * vDream)); }
 float high = vLook.w + 0.10 * (noise2(vec2(at.x * 1.3, 1.0)) - 0.5); if (kind < 0.5 || (kind > 1.5 && kind < 2.5) || (kind > 5.5 && kind < 7.5) || kind > 13.5 && kind < 14.5) { c *= mix(0.40, 1.0, smoothstep(0.02, 0.32, high)); c = mix(c, vec3(0.055, 0.075, 0.035), 0.55 * (1.0 - smoothstep(-0.05, 0.22, high))); }
@@ -42,7 +43,7 @@ export const built = (h: Heap) => {
   const g = new THREE.BufferGeometry();
   for (const [name, list, n] of [["position", h.at, 3], ["normal", h.up, 3], ["look", h.look, 4], ["tell", h.tell, 2]] as const) g.setAttribute(name, new THREE.Float32BufferAttribute(list, n));
   g.setIndex(h.index);
-  const m = new THREE.Mesh(g, material);
+  const m = new THREE.Mesh(oneCopy(g), material);
   m.customDepthMaterial = depth;
   m.castShadow = m.receiveShadow = true;
   return m;

@@ -1,0 +1,17 @@
+{
+  "source": "Plan: OpenStreetMap contributors, ODbL 1.0. Heights: the laser scan of the region (HRDEM, Natural Resources Canada). Form of the trusses, the pillars and the band with the name after pictures by Vtweb01 (CC BY 4.0) and others on Wikimedia Commons, for the form only.",
+  "why": "Metres from the middle of the station: east along the building, north across it, up from its floor. turn: degrees from east. roof: the great roof; hall: the glass room under it; low and top: the underside of its trusses and its upper face.",
+  "middle": [3516.9, -495.3], "floor": 65.45, "turn": 5.6,
+  "roof": { "half": 25, "north": 53, "south": -53, "low": 7.1, "deck": 10.4, "top": 11 },
+  "hall": { "half": 25, "north": 22, "south": -25 },
+  "wings": { "from": 25, "to": 61, "north": 25, "south": -25, "high": 5 },
+  "pillars": [[-14, 39], [14, 39], [-14, -39], [14, -39]],
+  "doors": { "north": [-9, 0, 9], "south": [-9, 9], "half": 1.6, "deep": 2.6 },
+  "canopies": [
+    { "from": -133, "to": -25, "at": -43.5, "wide": 7.2, "high": 4.5 },
+    { "from": 25, "to": 134.6, "at": -42.7, "wide": 7.3, "high": 7 },
+    { "from": -207, "to": 209, "at": -61.6, "wide": 8.1, "high": 4.5 },
+    { "from": -251, "to": 253, "at": -79.4, "wide": 7.8, "high": 4.5 }
+  ],
+  "train": { "at": -57.2, "from": -58, "cars": 5, "long": 25.6, "gap": 0.7 }
+}

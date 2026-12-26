@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { dry } from "./dry";
 import { stage, type Work } from "./stage";
 
 export type { Work };
@@ -17,11 +18,13 @@ export const ready = (renderer: THREE.WebGLRenderer, scene: THREE.Scene, dress: 
   const warm = function* (): Work { const list = meshes(scene); yield* prove(list); for (const m of list) { show(m); yield "frame"; } };
   const run = (ms: number, hurry = false): void => {
     const end = performance.now() + ms;
-    while (jobs.length && performance.now() < end) {
-      const { done, value } = jobs[0].next();
-      if (done) jobs.shift();
-      else if (value === "wait" || (value === "frame" && !hurry)) break;
-    }
+    dry(() => {
+      while (jobs.length && performance.now() < end) {
+        const { done, value } = jobs[0].next();
+        if (done) jobs.shift();
+        else if (value === "wait" || (value === "frame" && !hurry)) break;
+      }
+    });
   };
   return { add: (...w: Work[]) => { jobs.push(...w); }, light: (l: THREE.Light) => { light(l); scene.add(l); }, into, warm, run, busy: () => jobs.length > 0 };
 };

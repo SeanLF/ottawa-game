@@ -2,16 +2,22 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { z } from "zod";
 import rides from "../player/rides.json" with { type: "json" };
-import { iced, needs, pavedAt, waiting, waits } from "./needs.ts";
+import { fits, footingOn, iced, needs, pavedAt, waiting, waits } from "./needs.ts";
 
-const rows = z.record(z.string(), z.object({ label: z.string(), needs: needs.optional() })).parse(rides), IN = 140, OUT = 10;
+const rows = z.record(z.string(), z.object({ label: z.string(), needs: needs.optional(), later: z.literal(true).optional() })).parse(rides), IN = 140, OUT = 10;
 const SNOW = { dogsled: "Snow", skis: "Snow", snowmobile: "Snow" };
-test("sled, skis and snowmobile wait for snow, skates for ice or dry ground, everything else is always there", () => {
-  assert.deepEqual(waiting(rows, 0), SNOW);
-  assert.deepEqual(waiting(rows, 0.2), { skates: "Ice", ...SNOW });
-  assert.deepEqual(waiting(rows, 0.5), { skates: "Ice" });
-  assert.deepEqual(waiting(rows, 1), {});
+test("sled, skis and snowmobile wait for snow, ice skates for ice, inline skates for dry ground, everything else is always there", () => {
+  assert.deepEqual(waiting(rows, 0), { skates: "Ice", ...SNOW });
+  assert.deepEqual(waiting(rows, 0.2), { skates: "Ice", inline: "Dry", ...SNOW });
+  assert.deepEqual(waiting(rows, 0.5), { skates: "Ice", inline: "Dry" });
+  assert.deepEqual(waiting(rows, 1), { inline: "Dry" });
 });
+test("blades run on ice only and wheels on dry paving only", () => {
+  const on = (ground: "ice" | "paved", more: Partial<Parameters<typeof footingOn>[1]>) => footingOn(ground, { ice: false, dry: true, deck: false, paved: () => "rough", ...more });
+  assert.deepEqual([on("ice", { ice: true }), on("ice", {}), on("ice", { deck: true })], ["ice", null, null]);
+  assert.deepEqual([on("paved", {}), on("paved", { deck: true }), on("paved", { ice: true }), on("paved", { dry: false }), on("paved", { paved: () => null })], ["rough", "smooth", null, null, null]);
+});
+test("skates saved before there were two kinds open as the kind that fits the month, and no other ride changes", () => assert.deepEqual([fits("skates", 0), fits("skates", 1), fits("skates", 0.3), fits("bike", 0)], ["inline", "skates", "skates", "bike"]));
 test("the first rinks open with the snow of December and March, not in April", () => assert.deepEqual([0.85, 0.62, 0.08].map((snow) => waits(["ice"], snow)), [null, null, "Ice"]));
 test("a rink is ice although it is a floor, a bridge over the canal is not, and under the bridge is ice again", () => {
   assert.equal(iced(70, 70.02, 70), true);

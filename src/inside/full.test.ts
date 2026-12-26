@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { courted, serves } from "./court.ts";
+import { serves } from "./court.ts";
 import { dreamed } from "./dreamed.ts";
 import { fill, type Piece } from "./furnish.ts";
-import { on, opened, type Plan, type Segment } from "./plan.ts";
+import { whole } from "./mall.ts";
+import { on, type Plan, type Segment } from "./plan.ts";
 import { beside, panels } from "./sides.ts";
 
 const CITY = process.env.CITY ?? "http://127.0.0.1:8318", up = await fetch(`${CITY}/frame`).then((r) => r.ok, () => false), skip = up ? false : "the data server is away";
@@ -41,11 +42,12 @@ test("no bare wall beside a hall is longer than 3 m", { skip }, async () => {
   assert.deepEqual(long, []);
 });
 test("in both cities every room behind a front has goods, and at most one shop in twenty is closed", { skip }, async () => {
-  const plan = courted(opened(await ask<Plan>("/indoor"))), pieces = (await Promise.all(["index", "winter", "court"].map((f) => ask<Piece[]>(`/models/shop/${f}.json`)))).flat(), kit = (await import("./places.json", { with: { type: "json" } })).default.kit as unknown as Piece[], thin: string[] = [];
+  const plan = whole(await ask<Plan>("/indoor")), pieces = (await Promise.all(["index", "winter", "court"].map((f) => ask<Piece[]>(`/models/shop/${f}.json`)))).flat(), kit = (await import("./places.json", { with: { type: "json" } })).default.kit as unknown as Piece[], thin: string[] = [];
   for (const [city, own] of [["today", plan], ["solarpunk", dreamed(plan)]] as const) {
     const named = own.stories.flatMap((s) => s.rooms.filter((r) => r.name)), closed = named.filter((r) => r.shut || !r.door);
+    assert.deepEqual(named.filter((r) => r.shut).map((r) => r.name), [], "a name over a wall");
     assert.ok(closed.length <= named.length / 20, `${city}: ${closed.length} of ${named.length} are closed: ${closed.map((r) => r.name).join(", ")}`);
-    for (const s of own.stories) s.rooms.forEach((r, k) => { if (r.shut || !r.door || r.area < 12) return; const n = fill(r, s.floor, [...pieces, ...kit], k + 1 + s.level * 400).length; if (n < Math.max(2, Math.min(40, r.area * 0.03))) thin.push(`${city}, level ${s.level}, ${r.name || r.kind} at ${r.at.map(Math.round)}: ${n} things on ${Math.round(r.area)} m2`); });
+    for (const s of own.stories) s.rooms.forEach((r, k) => { if (r.shut || !r.door || r.fitted || r.area < 12) return; const n = fill(r, s.floor, [...pieces, ...kit], k + 1 + s.level * 400).length; if (n < Math.max(2, Math.min(40, r.area * 0.03))) thin.push(`${city}, level ${s.level}, ${r.name || r.kind} at ${r.at.map(Math.round)}: ${n} things on ${Math.round(r.area)} m2`); });
   }
   assert.deepEqual(thin, []);
 });

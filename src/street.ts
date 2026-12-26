@@ -4,7 +4,8 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { CELL, HALF, patch, uni } from "./core";
 import { along, facet, ribbons, type Spot } from "./drape";
-import { loose } from "./loose";
+import { laidAs, LATER } from "./lane";
+import { EARTH } from "./old/shader";
 import { slush } from "./slush";
 
 interface Tile { group: THREE.Group }
@@ -32,29 +33,30 @@ export const fuse = (scene: THREE.Object3D) => {
   return mergeGeometries(parts);
 };
 export const paint = patch(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, side: THREE.DoubleSide }), "piece", "", "", "", { emissivemap_fragment: "totalEmissiveRadiance += vColor.rgb * step(0.55, min(vColor.r, min(vColor.g, vColor.b))) * vec3(2.6, 1.7, 0.85) * uNight;" });
-const laneMaterial = patch(new THREE.MeshStandardMaterial({ roughness: 0.9, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 }), "lane", "attribute vec4 way; varying vec4 vWay; varying vec2 vAt; varying float vDream;", "vWay = way; vAt = vec2(position.x, -position.z); vDream = dreamAt(vAt);", `varying vec4 vWay; varying vec2 vAt; varying float vDream; float glaze = 0.9;${slush}`, {
-  color_fragment: `float side = abs(vWay.x) * vWay.y, lat = vWay.x * vWay.y, soft = fwidth(side) + 0.004, rim = vWay.y - side, along = vWay.z, own = mod(vWay.w + 0.01, 2.0) > 0.9 ? 1.0 : 0.0, cross = smoothstep(1.6, 2.4, vWay.w + 0.5 - own);
-float edge = 1.0 - smoothstep(0.10, 0.10 + soft, rim), kerb = own * (1.0 - cross) * (1.0 - smoothstep(0.20, 0.20 + soft, rim)), dash = own * step(fract(along / 3.0), 0.36) * step(1.9, abs(mod(along, 36.0) - 18.0)) * (1.0 - smoothstep(0.05, 0.05 + soft, side)), blocks = cross * step(fract(along / 0.9), 0.5) * (1.0 - smoothstep(0.22, 0.22 + soft, rim));
-vec2 sign = vec2(own > 0.5 ? abs(lat) - vWay.y * 0.5 : lat, mod(along, 36.0) - 18.0) * (own > 0.5 && lat < 0.0 ? vec2(1.0, -1.0) : vec2(1.0)); vec2 wheel = vec2(abs(sign.x) - 0.27, sign.y * 0.55); float w1 = abs(length(wheel) - 0.17), frameA = abs(sign.y * 0.55 - 0.02 - (0.24 - abs(sign.x) * 1.0) * 0.8), bike = max(1.0 - smoothstep(0.03, 0.03 + soft, w1), step(abs(sign.x), 0.27) * (1.0 - smoothstep(0.03, 0.03 + soft, frameA)));
+const laneMaterial = patch(new THREE.MeshStandardMaterial({ roughness: 0.9, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 }), "lane", "attribute vec4 way; varying vec4 vWay; varying vec2 vAt; varying float vDream;", "vWay = way; vAt = vec2(position.x, -position.z); vDream = dreamAt(vAt);", `varying vec4 vWay; varying vec2 vAt; varying float vDream; float glaze = 0.9;${EARTH}${slush}`, {
+  color_fragment: `float side = abs(vWay.x) * vWay.y, lat = vWay.x * vWay.y, soft = fwidth(side) + 0.004, rim = vWay.y - side, along = vWay.z, code = mod(vWay.w + 0.01, 4.0), own = mod(code, 2.0) > 0.9 ? 1.0 : 0.0, cross = smoothstep(1.6, 2.4, code + 0.49 - own), young = step(${LATER}.0 - 0.5, vWay.w), both = own * step(vWay.w - young * ${LATER}.0, 7.5);
+float edge = 1.0 - smoothstep(0.10, 0.10 + soft, rim), kerb = own * (1.0 - cross) * (1.0 - smoothstep(0.20, 0.20 + soft, rim)), dash = both * step(fract(along / 3.0), 0.36) * step(1.9, abs(mod(along, 36.0) - 18.0)) * (1.0 - smoothstep(0.05, 0.05 + soft, side)), blocks = cross * step(fract(along / 0.9), 0.5) * (1.0 - smoothstep(0.22, 0.22 + soft, rim));
+vec2 sign = vec2(both > 0.5 ? abs(lat) - vWay.y * 0.5 : lat, mod(along, 36.0) - 18.0) * (both > 0.5 && lat < 0.0 ? vec2(1.0, -1.0) : vec2(1.0)); vec2 wheel = vec2(abs(sign.x) - 0.27, sign.y * 0.55); float w1 = abs(length(wheel) - 0.17), frameA = abs(sign.y * 0.55 - 0.02 - (0.24 - abs(sign.x) * 1.0) * 0.8), bike = max(1.0 - smoothstep(0.03, 0.03 + soft, w1), step(abs(sign.x), 0.27) * (1.0 - smoothstep(0.03, 0.03 + soft, frameA)));
 vec2 tip = vec2(abs(sign.x), sign.y - 1.5); float arrow = step(abs(tip.y + tip.x * 0.8), 0.13) * step(tip.x, 0.42); float marks = max(bike * step(abs(sign.y), 0.9), arrow) * (1.0 - cross);
 vec3 tarry = vec3(0.215, 0.21, 0.205) * (0.86 + 0.26 * noise2(vec2(lat * 5.0, along * 5.0))), now = mix(tarry, vec3(0.20, 0.45, 0.27) * (0.88 + 0.24 * noise2(vec2(lat * 7.0, along * 7.0))), cross);
 now = mix(now, vec3(0.74, 0.52, 0.10), dash); now = mix(now, vec3(0.78), max(max(marks, blocks), (1.0 - own) * edge * (1.0 - cross))); now = mix(now, vec3(0.50, 0.49, 0.46), kerb);
 vec2 b = vec2(vWay.x * vWay.y, along) * vec2(8.0, 4.0); b.y += 0.5 * mod(floor(b.x), 2.0); vec2 bf = fract(b); float fine = 1.0 - smoothstep(0.2, 0.7, fwidth(b.x)), joint = 1.0 - step(0.06, bf.x) * step(0.05, bf.y);
 vec3 later = mix(vec3(0.44, 0.19, 0.11), vec3(0.56, 0.27, 0.16), hash2(floor(b))) * (1.0 - 0.45 * joint * fine); later = mix(later, vec3(0.74, 0.66, 0.52), max(edge, max(dash, marks)) * 0.8);
-diffuseColor.rgb = mix(now, later, smoothstep(0.2, 0.8, vDream)); if (uSeason.x > 0.1) { Ice ice = iceOn(vAt, tarry, own > 0.5 ? rim + 0.9 : 3.0); float icy = (1.0 - vDream) * smoothstep(0.1, 0.7, uSeason.x); diffuseColor.rgb = mix(diffuseColor.rgb, mix(ice.rgb, now, 0.22), icy); glaze = mix(glaze, ice.rough, icy); ploughed = max(icy, vDream * (0.8 - 0.3 * noise2(vec2(lat * 1.5, along * 0.4)))); }`,
+if (uOld.x > 0.5 && (own < 0.5 || young > 0.5) && vDream < 0.5) discard; if (uOld.x > 0.004) now = mix(now, oldEarth(vAt, max(length(dFdx(vAt)), length(dFdy(vAt)))) * 1.12, uOld.x); diffuseColor.rgb = mix(now, later, smoothstep(0.2, 0.8, vDream)); if (uSeason.x > 0.1) { Ice ice = iceOn(vAt, tarry, own > 0.5 ? rim + 0.9 : 3.0); float icy = (1.0 - vDream) * smoothstep(0.1, 0.7, uSeason.x); diffuseColor.rgb = mix(diffuseColor.rgb, mix(ice.rgb, now, 0.22), icy); glaze = mix(glaze, ice.rough, icy); ploughed = max(icy, vDream * (0.8 - 0.3 * noise2(vec2(lat * 1.5, along * 0.4)))); }`,
   roughnessmap_fragment: "roughnessFactor = glaze;",
 });
-interface Land { ground: ArrayLike<number>; n: number; x0: number; y0: number }
-export const pave = (paths: Float32Array, { ground, n, x0, y0 }: Land) => {
-  const at: number[] = [], way: number[] = [], index: number[] = [], rows = Array.from({ length: paths.length / 10 }, (_, k) => paths.subarray(k * 10, k * 10 + 10)).filter((row) => !loose(row));
+interface Land { ground: ArrayLike<number>; n: number; x0: number; y0: number; /** Whether the bridge over this place came later than the 1890s. */ later?: (x: number, y: number) => boolean; under?: (a: Spot, b: Spot) => ((x: number, y: number) => number | null) | null }
+export const pave = (paths: Float32Array, { ground, n, x0, y0, under, later }: Land) => {
+  const at: number[] = [], way: number[] = [], index: number[] = [], rows = Array.from({ length: paths.length / 10 }, (_, k) => paths.subarray(k * 10, k * 10 + 10));
   ribbons(rows.map(([ax, ay, bx, by, wide]) => ({ a: [ax, ay], b: [bx, by], wide }))).forEach(({ a, b, left, right }, k) => {
     const [, , , , w, kind, s0, s1, z0, z1] = rows[k], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ex = (b[0] - a[0]) / l, ey = (b[1] - a[1]) / l, free = Number.isNaN(z0) && Number.isNaN(z1), whole: Spot[] = [right[0], right[1], left[1], left[0]];
+    const low = free ? under?.(a, b) : null, is = laidAs(kind, !free, later?.((a[0] + b[0]) / 2, (a[1] + b[1]) / 2) ?? false);
     for (const part of free ? along(whole) : [whole]) {
       const o = at.length / 3;
       part.forEach(([x, y], c) => {
         const u = (x - a[0]) * ex + (y - a[1]) * ey, z = free ? NaN : [z0, z1, z1, z0][c];
-        at.push(x, (Number.isNaN(z) ? facet(ground, n, x - x0, y - y0) : z + 0.06) + 0.008, -y);
-        way.push(((y - a[1]) * ex - (x - a[0]) * ey) / (w / 2), w / 2, s0 + (s1 - s0) * u / l, kind);
+        at.push(x, (Number.isNaN(z) ? low?.(x, y) ?? facet(ground, n, x - x0, y - y0) : z + 0.06) + 0.008, -y);
+        way.push(((y - a[1]) * ex - (x - a[0]) * ey) / (w / 2), w / 2, s0 + (s1 - s0) * u / l, is);
       });
       for (let c = 2; c < part.length; c += 1) index.push(o, o + c - 1, o + c);
     }

@@ -11,3 +11,5 @@ export const stateOf = (lots: number, read: { far: number; form: Form | null } |
   if (read && read.form !== null && (broken || read.form === fits(read.far, read.form))) return "made";
   return broken ? "none" : "making";
 };
+/** Do the houses of a block have to go: the block itself is gone, or another version of the city stands there and has none? One that has some replaces them when they are ready. */
+export const emptied = <B extends { lots: readonly unknown[] }>(had: B, now: B | undefined): boolean => !now || (now !== had && !now.lots.length);

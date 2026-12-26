@@ -6,6 +6,8 @@ import table from "./people/riders.json";
 import { chosen } from "./people/chosen";
 import { drive, packed, type Vehicle, type Yard } from "./wheels";
 import { toss } from "./people/clothes";
+import { past } from "./past";
+import { HELD } from "./street/parking.ts";
 import { world as town } from "./world";
 
 interface Child { who: number; own: number; size: number; slot: number; shell: number }
@@ -20,11 +22,11 @@ export const riders = async (scene: THREE.Scene) => {
   const seatOf = (who: number, bike: Vehicle) => { const seat = seats.people[list[who].id], fit = bike.fit ?? "upright"; return { seat, fit, raise: seat.raise[fit] - RAISED }; };
   const mount = (r: Cyclist, others: Iterable<Cyclist>, chance: () => number): void => {
     if (!r.yard) return;
-    const taken = new Set<number>(), style = r.yard.list[r.kind].id.slice(5) as Style, who = (() => { for (const o of others) if (o.rider && Math.hypot(o.x - r.x, o.y - r.y) < table.apart) taken.add(o.rider.who); return pickOther(list.length, taken, chance()); })();
-    const shape = r.yard.list.findIndex((v) => v.id === `helmet-${chosen(table.helmets[style], chance())}`), slot = chance() < table.bare[style] || shape < 0 || table.covered.includes(list[who].id) ? -1 : r.yard.slots.pop() ?? -1;
+    const taken = new Set<number>(), style = r.yard.list[r.kind].id.slice(5) as Style, who = (() => { for (const o of others) if (o.rider && Math.hypot(o.x - r.x, o.y - r.y) < table.apart) taken.add(o.rider.who); const sort = (table.seats as Record<string, string>)[style]; if (sort) list.forEach(({ id }, k) => { if (!id.startsWith(sort)) taken.add(k); }); return pickOther(list.length, taken, chance()); })();
+    const shape = r.yard.list.findIndex((v) => v.id === `helmet-${chosen(table.helmets[style], chance())}`), slot = past() || chance() < table.bare[style] || shape < 0 || table.covered.includes(list[who].id) || r.yard.slots.length <= HELD ? -1 : r.yard.slots.pop() ?? -1;
     r.rider = { who, own: Math.floor(chance() * 4096), slot, shape, shell: packed(new THREE.Color(chosen(table.shells, chance()))) };
     const { share, hours, size: [least, big] } = table.child, { own } = r.rider, luck = (k: number) => toss(own, 20 + k);
-    if (luck(0) < ((share as Record<string, number>)[style] ?? 0) && town.get().hour > hours[0] && town.get().hour < hours[1]) r.rider.child = { who: small[Math.floor(luck(1) * small.length)], own: Math.floor(luck(2) * 4096), size: least + (big - least) * luck(3), slot: r.yard.slots.pop() ?? -1, shell: packed(new THREE.Color(chosen(table.shells, luck(4)))) };
+    if (!past() && luck(0) < ((share as Record<string, number>)[style] ?? 0) && town.get().hour > hours[0] && town.get().hour < hours[1]) r.rider.child = { who: small[Math.floor(luck(1) * small.length)], own: Math.floor(luck(2) * 4096), size: least + (big - least) * luck(3), slot: r.yard.slots.length > HELD ? r.yard.slots.pop() ?? -1 : -1, shell: packed(new THREE.Color(chosen(table.shells, luck(4)))) };
   };
   const part = (r: Cyclist): void => {
     for (const w of [r.rider, r.rider?.child]) {

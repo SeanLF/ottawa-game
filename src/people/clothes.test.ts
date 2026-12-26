@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { chillOf, coated, indoors, rowOf, wearOf, WORN } from "./clothes.ts";
+import { chillOf, coated, indoors, oldWear, received, rowOf, wearOf, WORN } from "./clothes.ts";
 import table from "./wardrobe.json" with { type: "json" };
 
 const everyone = Object.keys(table.people).map(rowOf), share = (cold: number, piece: number) => { let n = 0; for (let k = 0; k < 2000; k += 1) if (wearOf(everyone[0], cold, k)[3] & piece) n += 1; return n / 2000; };
@@ -27,5 +27,8 @@ test("under a roof the gloves are off and about half of the hats", () => {
   const all = Array.from({ length: 400 }, (_, k) => [k, wearOf(rowOf("nobody"), 1, k)] as const), hats = all.filter(([, w]) => w[3] & WORN.hat), left = hats.filter(([k, w]) => indoors(w, k)[3] & WORN.hat);
   assert.ok(left.length / hats.length > 0.35 && left.length / hats.length < 0.55, `${left.length} of ${hats.length}`);
   for (const [k, w] of all) { assert.equal(indoors(w, k)[3] & WORN.gloves, 0); assert.equal(indoors(w, k)[3] & WORN.boots, w[3] & WORN.boots); }
+});
+test("in a house of the 1890s no man has a hat on, and every woman with a hat keeps it", () => {
+  for (let seed = 0; seed < 50; seed += 1) for (const [id, hat] of [["Male_Adult_15", 0], ["Male_Child_01", 0], ["Female_Adult_01", WORN.hat], ["Female_Adult_06", 0]] as const) assert.equal(received(id, oldWear(id, rowOf(id), 0, seed))[3] & WORN.hat, hat, id);
 });
 test("whoever goes in sandals or open shoes puts on boots with the coat", () => { for (const id of ["Male_Adult_15", "Female_Adult_03", "Male_Child_02"]) for (let seed = 0; seed < 200; seed += 1) for (const cold of [0.8, 1]) { const row = rowOf(id); if (coated(row, cold)) assert.ok(wearOf(row, cold, seed)[3] & WORN.boots, `${id} ${seed} ${cold}`); } });

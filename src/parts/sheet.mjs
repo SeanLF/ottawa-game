@@ -26,9 +26,9 @@ export const sheet = (ox, oy) => {
     ring.forEach((r, k) => { const s = ring[(k + 1) % 4], n = unit(r.map((v, q) => v + s[q])), at = (p, q) => p.map((v, e) => v + q[e]), points = [at(a, r), at(b, r), at(b, s), at(a, s)], [p, q, e] = points; const fine = dot(cross(q.map((v, i) => v - p[i]), e.map((v, i) => v - q[i])), n) > 0; const flat = [[0, 0, w, long], [0, long, w, long], [w, long, w, long], [w, 0, w, long]]; put("solid", fine ? points : points.reverse(), n, fine ? flat : flat.reverse(), look, tone); });
     for (const [p, s] of [[a, -1], [b, 1]]) { const q = ring.map((r) => p.map((v, k) => v + r[k])), n = way.map((v) => v * s); put("solid", dot(cross(q[1].map((v, k) => v - q[0][k]), q[2].map((v, k) => v - q[1][k])), n) > 0 ? q : q.reverse(), n, [[0, 0, w, 0.5], [w, 0, w, 0.5], [w, tall, w, 0.5], [0, tall, w, 0.5]], look, tone); }
   };
-  const mesh = ({ at, up, index, look }, x, y) => {
+  const mesh = ({ at, up, index, look, tone }, x, y) => {
     const h = heap.solid, o = h.at.length / 3, id = table.looks.indexOf(look);
-    at.forEach((p, k) => { h.at.push(p[0] + x - ox, p[2], oy - p[1] - y); h.up.push(up[k][0], up[k][2], -up[k][1]); h.wall.push(0, 0, 0, 0); h.tone.push(...table.tones[look], id / table.steps); });
+    at.forEach((p, k) => { h.at.push(p[0] + x - ox, p[2], oy - p[1] - y); h.up.push(up[k][0], up[k][2], -up[k][1]); h.wall.push(0, 0, 0, 0); h.tone.push(...(tone ?? table.tones[look]), id / table.steps); });
     for (const k of index) h.index.push(o + k);
   };
   return { heap, put, wall, roof, bar, mesh };

@@ -7,8 +7,9 @@ import { house, roles, shutBy, signed } from "./house.ts";
 import { crown, outline } from "./opening.ts";
 import { away, covered, filled, inset, outlines, type Ring, sideOf } from "./outline.ts";
 import { bonesOf } from "./ridge.ts";
-import told from "./rows.json" with { type: "json" };
+import { told } from "./known.ts";
 import { offices } from "./lot.ts";
+import { glazing, SIZE } from "./pack.ts";
 import { face, type Row, rows } from "./shape.ts";
 import { worked } from "./sink.ts";
 
@@ -67,6 +68,14 @@ test("a roof moves in only on the sides that lean", () => {
 });
 test("the photographed side gets its faces, the side at the neighbour nothing", () => {
   assert.deepEqual(roles({ row: row(), ring: box(12, 10), shut: box(12, 10).sides.map((side) => shutBy(side, (x) => x > 12)) }).map((r) => (typeof r === "string" ? r : r.length)), [1, "blank", "plain", "plain"]);
+});
+test("every corner of the glass lies in one of the windows on the list, in the plane of its wall", () => {
+  const { glass } = ask(row()), list = glazing(glass), all = Array.from({ length: list.length / SIZE }, (_, k) => list.slice(k * SIZE, k * SIZE + SIZE));
+  assert.ok(all.length > 2);
+  for (let k = 0; k < glass.at.length; k += 3) {
+    const x = glass.at[k], y = -glass.at[k + 2], z = glass.at[k + 1];
+    assert.ok(all.some(([mx, my, mz, ax, ay, wide, high]) => Math.abs((x - mx) * ax + (y - my) * ay) <= wide + 1e-6 && Math.abs(z - mz) <= high + 1e-6 && Math.abs((x - mx) * ay - (y - my) * ax) < 1e-6), `${x} ${y} ${z}`);
+  }
 });
 test("a house is made of whole triangles with a length-one normal, and stays near its outline", () => {
   const roof = { ridge: "across" as const, tone: "#883333", tall: 3 }, [one] = row().faces;

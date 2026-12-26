@@ -9,26 +9,14 @@ import type { Wheels } from "../player/move.ts";
 import { loop } from "./belt.ts";
 import { dust } from "./dust";
 import { nodded } from "./knock.ts";
-import { soft, tinted } from "./parts";
+import { hull, rod, soft, tinted } from "./parts";
 import { trail } from "./trail";
 
 type Act = "stand" | "curve" | "up";
 interface About { id: string; poses: string; bones: number; frames: number; acts: Record<Act, Clip>; head: number }
 interface Paint { body: number; line: number; side: number; seat: number; helmet: number }
-type Ring = readonly [x: number, low: number, high: number, half: number, square?: number];
 const TODAY: Paint = { body: 0x7d2a24, line: 0xe6dcc4, side: 0x2b2f31, seat: 0x1d1f20, helmet: 0xe6dcc4 }, DREAM: Paint = { body: 0x6f8d6b, line: 0xc89a5e, side: 0xb98a56, seat: 0x7a5236, helmet: 0xd9c9a3 };
 const RUBBER = 0x17191a, STEEL = 0x6d757a, BLACK = 0x202325, STANCE = 0.47, PIVOT = 1.12, LUGS = 46, BELT = loop([[-1.16, 0.2, 0.17], [0.32, 0.33, 0.1], [0.12, 0.1, 0.075], [-0.92, 0.1, 0.075]]), WIDE = 0.38, FADE = 0.25, STEER = 0.5;
-/** A smooth body through rings along x: each has its lowest and highest point, its half width and how square it is. */
-const hull = (rings: readonly Ring[], tone: number): THREE.BufferGeometry => {
-  const round = 28, at: number[] = [], index: number[] = [];
-  for (const [x, low, high, half, square = 0.6] of rings) for (let k = 0; k < round; k += 1) { const a = k / round * Math.PI * 2, c = Math.cos(a), s = Math.sin(a); at.push(x, (low + high) / 2 + (high - low) / 2 * Math.sign(s) * Math.abs(s) ** square, half * Math.sign(c) * Math.abs(c) ** square); }
-  for (let r = 0; r < rings.length - 1; r += 1) for (let k = 0; k < round; k += 1) { const a = r * round + k, b = r * round + (k + 1) % round; index.push(a, a + round, b, b, a + round, b + round); }
-  for (const [r, flip] of [[0, false], [rings.length - 1, true]] as const) { const o = at.length / 3, [x, low, high] = rings[r]; at.push(x, (low + high) / 2, 0); for (let k = 0; k < round; k += 1) { const a = r * round + k, b = r * round + (k + 1) % round; index.push(o, flip ? b : a, flip ? a : b); } }
-  const g = new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(at, 3)).setIndex(index);
-  g.computeVertexNormals();
-  return tinted(g, tone);
-};
-const rod = (a: readonly [number, number, number], b: readonly [number, number, number], r: number, tone: number) => { const from = new THREE.Vector3(...a), way = new THREE.Vector3(...b).sub(from), long = way.length(); return tinted(new THREE.CylinderGeometry(r, r, long, 9).translate(0, long / 2, 0).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), way.divideScalar(long))).translate(...a), tone); };
 const chassis = (paint: Paint, electric: boolean): THREE.BufferGeometry => {
   const parts = [
     hull([[1.56, 0.36, 0.42, 0.1], [1.5, 0.29, 0.54, 0.25], [1.34, 0.25, 0.66, 0.35], [1.08, 0.24, 0.78, 0.4], [0.8, 0.25, 0.88, 0.4], [0.56, 0.28, 0.93, 0.34], [0.36, 0.34, 0.86, 0.24], [0.26, 0.4, 0.76, 0.17]], paint.body),
@@ -65,7 +53,7 @@ const band = (): THREE.BufferGeometry => {
 };
 export const snowmobile = async (scene: THREE.Scene, row: Wheels): Promise<Drawer> => {
   const { id, poses, bones, frames, acts, head }: About = await fetch("/models/folk/me-snowmobile.json").then((r) => { if (!r.ok) throw new Error(`me-snowmobile.json ${r.status}`); return r.json(); });
-  const floor = { value: 0 }, me = await figure(id, bones, frames, floor, poses, true), all = new THREE.Group(), body = new THREE.Group(), more = { uFloor: floor }, lit = dress(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.42, side: THREE.DoubleSide }), false, more, false), cast = dress(dark(), true, more, false);
+  const floor = { value: 0 }, me = await figure(id, bones, frames, floor, poses, true, false, false, "real"), all = new THREE.Group(), body = new THREE.Group(), more = { uFloor: floor }, lit = dress(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.42, side: THREE.DoubleSide }), false, more, false), cast = dress(dark(), true, more, false);
   const cap = await helmet(me, head, "bowl", [TODAY.helmet, DREAM.helmet], [lit, cast]);
   const pair = (g: THREE.BufferGeometry): THREE.Group => { const both = new THREE.Group(); for (const m of [lit, cast]) { const mesh = new THREE.Mesh(g, m); mesh.receiveShadow = true; mesh.frustumCulled = false; both.add(mesh); } return both; };
   const kinds = [[TODAY, false], [DREAM, true]].map(([paint, electric]) => { const hold = new THREE.Group(), p = paint as Paint, runners = [-1, 1].map((s) => { const one = pair(runner(p)); one.position.set(PIVOT, 0.012, s * STANCE); return one; }); hold.add(pair(chassis(p, Boolean(electric))), ...runners); return { hold, runners }; });
@@ -101,13 +89,14 @@ export const snowmobile = async (scene: THREE.Scene, row: Wheels): Promise<Drawe
     if (next !== now) { old = now; now = next; mix = 1 - mix * 0.5; }
     mix = Math.max(0, mix - dt / FADE);
     const spot = (a: Act) => (a === "stand" ? t * acts.stand[2] % acts.stand[1] : 1 - bent), k = mix * mix * (3 - 2 * mix), { tip, lift } = nodded(row.knock, p.nod), [rx, ry, rz] = dream ? [0, 0, 0] : tremble(t, load);
-    me.play(acts[now], spot(now), acts[old], spot(old), k);
-    cap.sit(dream ? 1 : 0);
     rear.color.setHex(p.stop > 0.4 ? 0xff3a22 : 0x7a1c14);
     floor.value = p.z;
     all.position.set(p.x, p.z + lift + (speed > 1 ? Math.sin(t * 17) * 0.006 * Math.min(1, speed / 12) : 0), -p.y);
-    all.quaternion.setFromAxisAngle(up, p.face).multiply(dive.setFromAxisAngle(across, Math.atan(slope) - tip + load * 0.03)).multiply(lean.setFromAxisAngle(ahead, p.lean * 0.3));
+    me.whole.visible = !p.empty;
+    all.quaternion.setFromAxisAngle(up, p.face + (p.trick?.spin ?? 0)).multiply(dive.setFromAxisAngle(across, Math.atan(slope) - tip + load * 0.03)).multiply(lean.setFromAxisAngle(ahead, p.lean * 0.3));
     body.rotation.set(rx, ry, rz);
+    me.play(acts[now], spot(now), acts[old], spot(old), k);
+    cap.sit(dream ? 1 : 0);
     const bx = p.x - c * 1.05, by = p.y - s * 1.05, r = Math.random;
     tread.draw(0, bx, by, p.under(bx, by), speed > 0.2);
     [-1, 1].forEach((e, n) => { const x = p.x + c * 0.7 - s * e * STANCE, y = p.y + s * 0.7 + c * e * STANCE; tracks.draw(n, x, y, p.under(x, y), speed > 0.2); });

@@ -1,10 +1,10 @@
 import { ShapeUtils, Vector2 } from "three";
 import { afar } from "./afar.ts";
 import { front } from "./front.ts";
-import type { Room } from "./lot.ts";
+import { type Room, TOWER } from "./lot.ts";
 import { filled, inset, type Ring, type Side, sideOf } from "./outline.ts";
 import { type Bones, bonesOf, gabled, ridged } from "./ridge.ts";
-import { window } from "./opening.ts";
+import { pierced, window } from "./opening.ts";
 import type { Face, Row } from "./shape.ts";
 import { box, dim, dyed, flat, type Frame, pane, rect, type Sink, sink, type Tone } from "./sink.ts";
 
@@ -16,7 +16,6 @@ export const plain = (face: Face): Face => ({
   ...face, on: undefined, span: [0, 1], each: face.each * 1.5, ground: { tall: face.ground.tall, units: [] }, piers: undefined, quoins: undefined, swags: undefined, porch: undefined, bays: undefined, escape: undefined, cornice: face.cornice && { ...face.cornice, deep: 0.12, on: "none" },
   floors: face.floors.map((r) => ({ ...r, each: undefined, lights: Math.min(r.lights, 2), w: Math.min(r.w, 0.4), hood: "none", key: false, out: 0, shutters: undefined, balcony: undefined, awning: undefined })),
 });
-const TALL = 18;
 /** A tower looks the same from all sides. Only its shops stay at the street. */
 const around = (face: Face): Face => ({ ...face, on: undefined, span: [0, 1], ground: { ...face.ground, units: [], sign: undefined }, porch: undefined, bays: undefined, escape: undefined });
 /** The upper part of a tower has no ground floor. */
@@ -94,7 +93,7 @@ const pitched = (s: Sink, f: Frame, [u0, u1, d0, d1]: readonly [number, number, 
   }
 };
 
-const BOXED = 0.93, STEEP = 1.15;
+const BOXED = 0.93, STEEP = 1.15, SPIRE = 4;
 /** Which short ends of a roof stand up as gables: the ones at a neighbour, and either the front or everything but the front. */
 const ends = (bones: Bones, sides: readonly Side[], role: ReturnType<typeof roles>, ridge: Row["roof"]["ridge"]): Bones => gabled(bones, (ax, ay, bx, by) => {
   const x = (ax + bx) / 2, y = (ay + by) / 2, k = sides.findIndex(({ a, b }) => Math.hypot((a[0] + b[0]) / 2 - x, (a[1] + b[1]) / 2 - y) < 0.05), r = role[k];
@@ -103,8 +102,8 @@ const ends = (bones: Bones, sides: readonly Side[], role: ReturnType<typeof role
 /** A whole house from its row and its outline. */
 export const house = (ask: Ask): Sink => {
   const { row, ring: { sides, base, from, top }, seed, fine } = ask, s = sink(), role = roles(ask), roof = row.roof, on = Math.max(0, role.findIndex((r) => typeof r !== "string")), crown = ask.crown !== false, ridge = crown && (roof.form === "gable" || roof.form === "hip"), boxed = ridge && filled(sides, sides[on]) > BOXED, bones = ridge && !boxed ? bonesOf(sides) : null;
-  const steep = bones ? Math.min(STEEP, roof.tall / bones.most) : 0, sloped = bones ? bones.most * steep : boxed || (roof.form === "mansard" && crown) ? roof.tall : 0, eave = top - sloped;
-  const first = row.faces[0], faces = role.map((r) => (r === "blank" ? null : from > 0 ? [lifted(typeof r === "string" ? first : r[0])] : r === "plain" ? [top > TALL ? around(first) : plain(first)] : r)), wall = dyed(first.wall.tone, first.wall.made);
+  const steep = bones ? Math.min(row.faces[0].aged ? SPIRE : STEEP, roof.tall / bones.most) : 0, sloped = bones ? bones.most * steep : boxed || (roof.form === "mansard" && crown) ? roof.tall : 0, eave = top - sloped;
+  const first = row.faces[0], faces = role.map((r) => (r === "blank" ? null : from > 0 ? [lifted(typeof r === "string" ? first : r[0])] : r === "plain" ? [top > TOWER ? around(first) : plain(first)] : r)), wall = dyed(first.wall.tone, first.wall.made);
   sides.forEach((side, k) => {
     const f = frameOf(side, base, eave), own = faces[k], next = (d: number) => { const j = (k + d + sides.length) % sides.length, [p, q] = d > 0 ? [side, sides[j]] : [sides[j], side]; return role[j] !== "blank" && (p.b[0] - p.a[0]) * (q.b[1] - q.a[1]) - (p.b[1] - p.a[1]) * (q.b[0] - q.a[0]) > 0; };
     if (!own) { rect(s, f, 0, f.long, from || side.foot - 2.5, eave, 0, wall); return; }
@@ -113,7 +112,8 @@ export const house = (ask: Ask): Sink => {
       const [a, b] = face.span;
       (ask.far ? afar : front)(s, f, face, { u0: a * f.long, u1: b * f.long, ground: from || Math.max(0, side.foot), top: eave, seed: seed + k * 11.3 + a * 5, room: ask.room + k, corners: [a === 0 && next(-1), b === 1 && next(1)], fine, rooms: ask.rooms[k] ?? [] });
     }
-    if (fine) flat(s, f, [[0, from || side.foot, -0.34], [f.long, from || side.foot, -0.34], [f.long, eave, -0.34], [0, eave, -0.34]], dim(wall, 0.3));
+    if (fine) pierced(s, f, [0, f.long, from || side.foot, eave], s.cuts.sort((a, b) => a.u0 - b.u0), dim(wall, 0.3), -0.34);
+    s.cuts = [];
   });
   const tone = dyed(roof.tone, "metal"), f = frameOf(sides[0], base, top);
   if (!sloped) {

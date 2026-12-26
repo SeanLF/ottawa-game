@@ -4,9 +4,10 @@ import { northOffset } from "../frame";
 import type { chart } from "./chart";
 import type { Plan } from "./places";
 import type { Travel } from "./travel";
-import { type MapSize, see, show } from "./view";
+import { type MapSize, note, see, show } from "./view";
+import { world as playing } from "../world.ts";
 
-export const sized = "w-(--w) h-(--h) data-[map=small]:[--w:196px] data-[map=small]:[--h:132px] data-[map=near]:[--w:312px] data-[map=near]:[--h:220px] data-[map=large]:[--w:min(880px,var(--wide))] data-[map=large]:[--h:min(620px,calc(var(--tall)-60px-var(--foot)-var(--under)))] max-sm:data-[map=small]:[--w:124px] max-sm:data-[map=small]:[--h:104px] max-sm:data-[map=near]:[--w:200px] max-sm:data-[map=near]:[--h:160px]";
+export const sized = "w-(--w) h-(--h) data-[map=small]:[--w:12.25rem] data-[map=small]:[--h:8.25rem] data-[map=near]:[--w:19.5rem] data-[map=near]:[--h:13.75rem] data-[map=large]:[--w:min(55rem,var(--wide))] data-[map=large]:[--h:min(38.75rem,calc(var(--tall)-3.75rem-var(--foot)-var(--under)))] max-sm:data-[map=small]:[--w:7.75rem] max-sm:data-[map=small]:[--h:6.5rem] max-sm:data-[map=near]:[--w:12.5rem] max-sm:data-[map=near]:[--h:10rem]";
 const rank: Record<MapSize, number> = { small: 0, near: 1, large: 2 }, SHRINK = 240, WAITING = ["absolute", "top-1/2", "left-1/2", "-translate-1/2"];
 const cone = () => {
   const half = Math.atan(Math.tan(34 * Math.PI / 180) * innerWidth / innerHeight), x = Math.sin(half) * 44, y = -Math.cos(half) * 44;
@@ -41,8 +42,13 @@ export const miniMap = (world: World, travel: Travel) => {
   const leave = (e: { pointerType: string }) => { if (e.pointerType === "mouse") { inside = false; settle(); } };
   input.heard(() => { if (input.device() === "pad" && see("map") === "near") { inside = false; resize("small"); } });
   const toggle = () => large(see("map") !== "large");
+  let news = "";
+  /** He is told about a place when he can see it. */
+  const tells = () => { if (!news || !world.shown() || world.tour()) return; note({ symbol: "door.left.hand.closed", says: news }); news = ""; };
   const visit = (plan: Plan, land?: boolean) => {
+    if (playing.get().game !== "none") { if (see("map") === "large") large(false); note({ symbol: "", says: "No shortcuts during a game" }, 2600); return; }
     const goal = travel.to(plan, land);
+    news = plan.says ?? "";
     drawn?.follow(goal);
     if (see("map") === "large") { inside = false; resize("small"); }
   };
@@ -57,6 +63,6 @@ export const miniMap = (world: World, travel: Travel) => {
     drawn = made.chart(world, element, pin, { drag: (on) => { dragging = on; if (!on) settle(); }, visit, grow: () => resize("large") });
   };
   const begin = () => { load().catch((e: unknown) => console.warn("no map", e)); };
-  return { element, begin, step: (dt: number) => drawn?.step(dt), visit, home: () => drawn?.home(), end: () => { drawn?.end(); drawn = null; }, toggle, enter, leave, close: () => { if (see("map") === "large") large(false); } };
+  return { element, begin, step: (dt: number) => { tells(); drawn?.step(dt); }, visit, home: () => drawn?.home(), end: () => { drawn?.end(); drawn = null; }, toggle, enter, leave, close: () => { if (see("map") === "large") large(false); } };
 };
 export type MiniMap = ReturnType<typeof miniMap>;

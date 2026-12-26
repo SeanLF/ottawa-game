@@ -1,0 +1,42 @@
+{
+  "numbers": { "room": 140, "eyes": 60, "close": 14, "walks": 1.25, "back": 1.7 },
+  "dress": {
+    "patrol": { "bodies": ["Male_Adult_05", "Female_Adult_09", "Male_Adult_12"], "suit": "duty-3", "cut": "duty", "coat": "#a9aeb3", "boots": "#15161a" },
+    "hill": { "bodies": ["Male_Adult_05", "Female_Adult_09", "Male_Adult_12"], "suit": "hill-3", "cut": "hill", "coat": "#20263a", "boots": "#15161a" },
+    "green": { "bodies": ["Male_Adult_08", "Female_Adult_12"], "suit": "dress-2", "cut": "dress", "coat": "#1f2c24", "boots": "#0f0f12", "gloves": true, "sentry": true },
+    "scarlet": { "bodies": ["Male_Adult_08", "Female_Adult_12"], "suit": "guard-3", "cut": "guard", "coat": "#b8141c", "boots": "#0f0f12", "sentry": true },
+    "serge": { "bodies": ["Male_Adult_12", "Female_Adult_09"], "suit": "serge-3" }
+  },
+  "cars": {
+    "pps": { "model": "guard-suv", "paint": "#12172f", "says": "patrol car" },
+    "rcmp": { "model": "police-suv", "paint": "#f3f5f7", "says": "police car" },
+    "ops": { "model": "police-suv", "paint": "#101214", "says": "police car" }
+  },
+  "places": {
+    "Parliament Hill": { "more": 1, "posts": [
+      { "kind": "stands", "dress": "hill", "at": [[-136, 304.7, -1.05], [-126.5, 308.5, -1.05]] },
+      { "kind": "stands", "dress": "hill", "at": [[-35, 379, -1.05], [-25, 373, -1.05]] },
+      { "kind": "stands", "dress": "hill", "at": [[-268, 233, -1.05]] },
+      { "kind": "stands", "dress": "hill", "at": [[-410, 176.4, -2.62], [-405.4, 167, -2.62]] },
+      { "kind": "walks", "dress": "hill", "at": [[-161, 357.4, 2.05], [-181, 396.4, -1.09]] },
+      { "kind": "walks", "dress": "hill", "at": [[-186.4, 393.6, -1.09], [-166.4, 354.6, 2.05]] },
+      { "kind": "stands", "dress": "hill", "at": [[-226, 448, -1.05], [-213, 455, -1.05]] },
+      { "kind": "stands", "dress": "hill", "at": [[-91, 424, -2.62]] },
+      { "kind": "stands", "dress": "hill", "at": [[-251.5, 311, 0.52]] },
+      { "kind": "stands", "dress": "serge", "months": [5, 9], "hours": [9, 19], "at": [[-150, 331, -1.05], [-142.5, 335, -1.05]] },
+      { "kind": "car", "car": "pps", "at": [[-172, 310, 0.5], [-210, 425, 0.5]] },
+      { "kind": "car", "car": "rcmp", "at": [[-181.5, 304.8, 0.5]] },
+      { "kind": "stands", "dress": "serge", "dream": true, "at": [[-136, 304.7, -1.05], [-126.5, 308.5, -1.05]] }
+    ] },
+    "Office of the Prime Minister": { "more": 0, "posts": [{ "kind": "stands", "dress": "patrol", "at": [[-57, 337, 2.09], [-47, 342.5, 2.09]] }] },
+    "Supreme Court of Canada": { "more": 0, "posts": [{ "kind": "stands", "dress": "patrol", "at": [[-672, 104.4, -1.05], [-653.8, 114.9, -1.05]] }] },
+    "Embassy of the United States": { "more": 0, "posts": [{ "kind": "stands", "dress": "patrol", "at": [[97.5, 809, 0.52], [93.5, 816, 0.52]] }] },
+    "Rideau Hall": { "more": 0, "posts": [{ "kind": "stands", "dress": "patrol", "at": [[407.2, 2643.5, 2.95], [408.3, 2632.3, 2.95]] }, { "kind": "car", "car": "rcmp", "at": [[408.8, 2624.5, 1.38]] }] },
+    "National War Memorial": { "more": 0, "posts": [
+      { "kind": "stands", "dress": "green", "months": [4, 5], "hours": [9, 17], "at": [[106.4, 364.7, -1.05], [98.8, 360.3, -1.05]] },
+      { "kind": "stands", "dress": "scarlet", "months": [6, 8], "hours": [9, 17], "at": [[106.4, 364.7, -1.05], [98.8, 360.3, -1.05]] },
+      { "kind": "stands", "dress": "green", "months": [9, 10], "hours": [9, 17], "at": [[106.4, 364.7, -1.05], [98.8, 360.3, -1.05]] },
+      { "kind": "stands", "dress": "patrol", "at": [[133, 361.2, 2.9]] }
+    ] }
+  }
+}
