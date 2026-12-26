@@ -69,10 +69,8 @@ export const lesson = (world: World, /** After the last lesson. */ ended: () => 
     trouble = false;
     return seen;
   };
-  let asks = (begins || !still) && localStorage.getItem("welcomed") === null;
   const step = (dt: number) => {
     if (!on) return;
-    if (asks && world.shown()) { asks = false; show("sizing", true); }
     const { ride, style, game, camera } = record.get(), { sheet, telling, wheel } = { sheet: see("sheet"), telling: see("telling"), wheel: see("wheel") };
     /** While he reads, plays or chooses something, nobody teaches him. */
     if (world.shown() && !see("sizing") && sheet === "none" && !telling && !wheel && game === "none" && camera !== "photo") {

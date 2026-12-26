@@ -15,6 +15,7 @@ import { past } from "./past";
 import { creditAt, works } from "./works";
 import { world as record } from "./world";
 import { lesson } from "./chrome/lesson";
+import { firstCard } from "./chrome/sizing";
 import { miniMap } from "./chrome/map";
 import { type Deeds, Overlay } from "./chrome/overlay";
 import { away, deckName, english, type Landmark, landmarks, lookingAt, type Road } from "./chrome/places";
@@ -37,7 +38,7 @@ export interface World {
   there(x: number, y: number): boolean; mall(): Pick<Inside, "plan" | "nearest" | "outside" | "ready"> | null; /** The house he is in, the shopping centre or another one. */ house(): Pick<Inside, "plan"> | null; enter(x: number, y: number, level: number): void; /** Into a hall, however far away. */ arrive(to: Stand): void;
 }
 const world: World = { me, still, tiles: new Map(), busy: new Map(), decks: [], go: (x, y) => { Object.assign(me, { x, y }); }, clearSpot: (x, y) => [x, y], solid: () => false, turn: () => { me.dream = me.dream ? 0 : 1; }, tour: () => null, speed: () => 0, limit: () => null, street: () => "", there: () => false, roads: () => [], shown: () => false, share: () => 0, mall: () => null, house: () => null, enter: () => {}, arrive: () => {} };
-let marks: Landmark[] = [], attached = false;
+let marks: Landmark[] = [], attached = false, walked = false;
 landmarks.then((l) => { marks = l; });
 const gone = (m: Landmark): boolean => past() && missing(m);
 const place = () => {
@@ -55,6 +56,7 @@ const tick = () => {
     input.layer("cover", !open);
     if (open) { Object.assign(dataset, { open: "", ready: "" }); cover.open(); } else delete dataset.open;
   }
+  if (!walked && open && !see("sizing")) { walked = true; performance.mark("walk"); }
   if (!see("named") && (here || see("ready"))) show("named", true);
   show("place", here);
   const { month, hour } = record.get();
@@ -85,6 +87,7 @@ export const mount = () => {
   show("dream", me.dream);
 
   input.layer("cover", true);
+  if (firstCard(still)) show("sizing", true);
   let before = performance.now(), gone = false;
   addEventListener("pagehide", () => { gone = true; attempt("leaving", chart.end); });
   const loop = (now: number) => {

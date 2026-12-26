@@ -45,3 +45,12 @@ test("the cells around the near ones are asked for as well, each once and after 
   assert.equal(new Set(names).size, names.length);
   for (const [i, j] of near) for (const [a, b] of [[-1, -1], [1, 0], [0, 1], [1, 1]]) assert.ok(names.includes(`${i + a},${j + b}`));
 });
+
+test("a reader cannot leave the cover while the street they will enter is missing", () => {
+  const waiting = [{ name: "street underfoot", done: 0, all: 1, essential: true }];
+  const covered = step(closed(0), LAST + 1, 17, waiting);
+  assert.equal(covered.phase, "work");
+  const rehearsing = { ...covered, phase: "rehearse" as const };
+  assert.equal(step(rehearsing, LAST + REHEARSAL, 17, waiting).phase, "rehearse");
+  assert.equal(step(rehearsing, LAST + REHEARSAL, 17, [{ ...waiting[0], done: 1 }]).phase, "open");
+});

@@ -1,4 +1,4 @@
-export interface Part { name: string; done: number; all: number }
+export interface Part { name: string; done: number; all: number; essential?: boolean }
 /** "work": the city is covered and nothing is drawn. "rehearse": still covered, but drawn, so that the first frames he sees are not the first ones. */
 export type Phase = "work" | "rehearse" | "open";
 export interface Curtain { phase: Phase; since: number; turned: number; calm: number; share: number; missing: string[]; /** How much stood at the last look, and since when. */ stood: number; grew: number }
@@ -9,9 +9,10 @@ const lacking = (parts: readonly Part[]): string[] => parts.filter(({ done, all 
 export const step = (c: Curtain, now: number, frame: number, parts: readonly Part[]): Curtain => {
   if (c.phase === "open") return c;
   const missing = lacking(parts), all = parts.reduce((sum, p) => sum + p.all, 0), done = parts.reduce((sum, p) => sum + Math.min(p.done, p.all), 0), share = Math.max(c.share, all ? done / all : 0), grew = done > c.stood ? now : c.grew, stood = done, most = now - grew < STALLS ? LAST : LATEST, late = now - c.since;
-  if (c.phase === "work") return missing.length && late < most - REHEARSAL ? { ...c, share, missing, stood, grew } : { ...c, phase: "rehearse", turned: now, share, missing, stood, grew };
+  const essential = parts.some(({ done, all, essential }) => essential && done < all);
+  if (c.phase === "work") return essential || missing.length && late < most - REHEARSAL ? { ...c, share, missing, stood, grew } : { ...c, phase: "rehearse", turned: now, share, missing, stood, grew };
   const calm = !missing.length && frame < SMOOTH ? c.calm + 1 : 0;
-  return { ...c, calm, share, missing, stood, grew, phase: calm >= STEADY || now - c.turned > REHEARSAL || late > LAST ? "open" : "rehearse" };
+  return { ...c, calm, share, missing, stood, grew, phase: !essential && (calm >= STEADY || now - c.turned > REHEARSAL || late > LAST) ? "open" : "rehearse" };
 };
 /** These cells and all that touch them: a house next to a cell that is not loaded yet would get windows on a side where a neighbour stands. */
 export const withNeighbours = (cells: readonly [number, number][]): [i: number, j: number][] => {
