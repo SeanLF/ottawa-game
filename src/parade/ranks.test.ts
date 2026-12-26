@@ -59,9 +59,10 @@ test("they come in summer at eleven and four when it is dry, and to LeBreton on 
   assert.deepEqual([at(5, 11), at(9, 16), at(7, 12), at(7, 9.9), at(7, 11, 12, 0.6)], [null, null, null, null, null]);
   assert.equal(at(7, 11, 1), "lebreton");
 });
-test("the guard changes at ten from 22 June to 31 August when it is dry", () => {
+test("the guard changes at ten from 22 June to 31 August when it is dry, but not in the crowd of Canada Day", () => {
   const at = (month: number, day: number, hour = 10, wet = 0) => dueOf({ month, hour, day, wet });
-  assert.deepEqual([at(6, 22), at(7, 15), at(8, 31), at(7, 1)], [GUARD, GUARD, GUARD, GUARD]);
+  assert.deepEqual([at(6, 22), at(7, 15), at(8, 31), at(7, 2)], [GUARD, GUARD, GUARD, GUARD]);
+  assert.notEqual(at(7, 1), GUARD);
   assert.deepEqual([at(6, 21), at(9, 1), at(7, 15, 9.9), at(7, 15, 11.5), at(7, 15, 10, 0.6)], [null, null, null, "hill", null]);
 });
 test("the guard has 24 people in two ranks that face each other on the lawn while the band is quiet", () => {
@@ -122,7 +123,7 @@ test("whoever comes by the search has them march toward him, near enough to see 
 test("whoever comes to the guard by the search sees them come in, and stands in nobody's way", () => {
   const { march } = guard.units[0], { see: [x, y, look], hours, months } = shows.found.find((e) => e.id === "guard")!, t = meets(march, { x, y }, guard.near), p = stand(march, nowOf(march, t), { rank: 0, file: 0 }), far = Math.hypot(p.x - x, p.y - y);
   assert.ok(far > 15 && far < guard.near && march.halts - t > 20, `${far} m after ${t} s`);
-  assert.ok(((p.x - x) * Math.cos(look) + (p.y - y) * Math.sin(look)) / far > 0.45, "he looks at them");
+  assert.ok(((p.x - x) * Math.cos(look) + (p.y - y) * Math.sin(look)) / far > 0.7, "he looks at them");
   for (let s = t; s < guard.over; s += 0.5) for (const [unit, one] of everybody) { const at = where(unit, one, s); assert.ok(Math.hypot(at.x - x, at.y - y) > 2.5, `${one.does} after ${s} s`); }
   for (const month of months) assert.equal(dueOf({ month, hour: hours[0], day: 15, wet: 0 }), GUARD);
 });

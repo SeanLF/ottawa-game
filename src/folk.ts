@@ -38,6 +38,7 @@ import type { Lent } from "./physics/fallen.ts";
 import { inHand, trail } from "./street/clasp.ts";
 import { witness } from "./street/witness";
 import { crew, throng, tick } from "./day";
+import { inCrowd } from "./events/mass/areas";
 import { flow, layers, world as town } from "./world";
 
 interface Way { kind: number; ends: [number, number]; at: Float32Array; far: Float32Array; long: number; crowd: number; now?: number; open?: boolean }
@@ -117,7 +118,8 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
   const stroll = (p: Person, rain: number): void => { const part = parts.get(p); p.pace = 1.15 * p.size; if (part) { part.does = { ...part.does, act: Object.keys(STILL).find((k) => STILL[k] === part.does.act && !backwards(k)) ?? "walk" }; part.shown = part.plays = doing(part.does, part.does.carry, rain).act; } shift(p, act(p.kind, part?.shown ?? "walk", 1.15)); };
   const cast = (members: Member[], x: number, y: number): number[] => { const taken = new Set<number>(), ids = all.slice(0, draw.born).map((k) => k.id); for (const p of people) if (Math.hypot(p.x - x, p.y - y) < 22) taken.add(p.kind); const mine = new Set<number>(), smart = members.some((m) => m.as === "suit") ? (wardrobe.of(air().chill) ?? []).map((id) => all.findIndex((k) => k.id === id)) : []; return members.map((m) => { const kind = m.as === "suit" ? freeOf(smart, taken, chance(), mine) : kindFor(m.as, ids, draw.grown, taken, chance(), mine); taken.add(kind); mine.add(kind); return kind; }); };
   let most = 1, total = 0, looked = [1e9, 1e9];
-  const busy = (w: Way): number => { if (roofed) return flow("people"); const k = Math.floor(w.at.length / 4) * 2; return throng(w.at[k], w.at[k + 1]); };
+  const middle = (w: Way): [x: number, y: number] => { const k = Math.floor(w.at.length / 4) * 2; return [w.at[k], w.at[k + 1]]; };
+  const busy = (w: Way): number => { if (roofed) return flow("people"); const [x, y] = middle(w); return inCrowd(x, y) ? 0 : throng(x, y); };
   let share = 0, when = "";
   const count = () => {
     if (Math.hypot(looked[0] - me.x, looked[1] - me.y) < 25 && when === tick()) return;
@@ -129,7 +131,7 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
     total = 0;
     let now = 0;
     for (const k of here) { const w = ways[k]; if (w.kind === 2 || (w.kind === 3 && !me.dream)) continue; w.now = busy(w); const all = Math.min(w.long, REACH) * w.crowd / 100; most = Math.max(most, w.crowd * w.now); total += all; now += all * w.now; }
-    share = total ? Math.max(now / total, roofed ? 0 : throng(me.x, me.y)) : 0;
+    share = total ? Math.max(now / total, roofed || inCrowd(me.x, me.y) ? 0 : throng(me.x, me.y)) : 0;
   };
   const find = (close: boolean): Way | null => {
     for (let k = 0; k < 24; k += 1) {
@@ -235,7 +237,7 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
     for (const k of meets.get(end) ?? []) {
       const o = ways[k];
       if (k === p.way || o.kind === 2 || !clear(o)) continue;
-      const out = o.ends[0] === end, [, , ex, ey] = spot(o, out ? 0 : o.long), way = out ? 1 : -1, straight = (ex * dx + ey * dy) * sign * way, away = from ? (((p.x - from.x) * ex + (p.y - from.y) * ey) * way * 2) / (Math.hypot(p.x - from.x, p.y - from.y) || 1) : 0, worth = straight + away + chance() * 1.7;
+      const out = o.ends[0] === end, [, , ex, ey] = spot(o, out ? 0 : o.long), way = out ? 1 : -1, straight = (ex * dx + ey * dy) * sign * way, away = from ? (((p.x - from.x) * ex + (p.y - from.y) * ey) * way * 2) / (Math.hypot(p.x - from.x, p.y - from.y) || 1) : 0, worth = straight + away + chance() * 1.7 - (inCrowd(...middle(o)) ? 4 : 0);
       if (worth > best) { best = worth; to = k; forth = out; }
     }
     p.s = Math.max(0, p.s - w.long);

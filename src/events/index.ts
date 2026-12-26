@@ -4,10 +4,12 @@ import { me, uni } from "../core";
 import { day } from "../day";
 import type { Row } from "../placed/rows";
 import { past } from "../old/shader";
+import { tall } from "../solids";
 import { layers, world } from "../world";
 import { all, type Event, open, type Style, stands } from "./on";
 import type { mass } from "./mass";
-import { crowdDay, today } from "./mass/areas";
+import { crowdDay, inCrowd, rim, today } from "./mass/areas";
+import { barsOf, edgeOf } from "./mass/bars";
 import { party, type Person, type Place } from "./party";
 import { shows } from "./shows";
 
@@ -50,7 +52,7 @@ export const events = async (scene: THREE.Scene, { put, drop }: Placed, height: 
   const calls = (month: number, date: number): void => {
     Object.assign(today, past() ? { month: 0, day: 0 } : { month, day: date });
     red = crowdDay() && Math.hypot(me.x - TOWN[0], me.y - TOWN[1]) < TOWN[2];
-    if (red && !called) { called = true; import("./mass").then((m) => m.mass(scene, camera)).then((made) => { sea = made; }, (e: unknown) => { console.warn("no crowd", String(e)); }); }
+    if (red && !called) { called = true; import("./mass").then((m) => m.mass(scene, camera)).then((made) => { sea = made; const riding = (): boolean => world.get().ride !== "walk" && me.lift < 3; tall.add(barsOf(made.bars), crowdDay); tall.add(edgeOf(rim(), (x, y) => inCrowd(x, y)), () => crowdDay() && riding()); }, (e: unknown) => { console.warn("no crowd", String(e)); }); }
   };
   const look = (): void => {
     const { month } = world.get(), { day: date } = day(), near = (e: Event) => Math.hypot((e.line[0][0] + e.line[1][0]) / 2 - me.x, (e.line[0][1] + e.line[1][1]) / 2 - me.y) < REACH, due = past() ? [] : all.filter((e) => stands(e, month, style(), date) && near(e));

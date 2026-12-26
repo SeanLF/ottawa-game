@@ -5,8 +5,8 @@ import band from "../../parade/band.json" with { type: "json" };
 import { GRAVE } from "../../taking/grave.ts";
 import shows from "../shows.json" with { type: "json" };
 import plan from "./areas.json" with { type: "json" };
-import { areas, inCrowd, offCrowd, shutToday, today } from "./areas.ts";
-import { aside, BODIES, DYES, LEAST, muchAt, packed, ROOM, unpacked } from "./look.ts";
+import { areas, inCrowd, offCrowd, rim, shutToday, today } from "./areas.ts";
+import { aside, BODIES, DYES, LEAST, muchAt, packed, ROOM, unpacked, WORN, wornBy } from "./look.ts";
 
 const point = z.tuple([z.number(), z.number()]), share = z.number().min(0).max(1);
 test("every area is an outline or a street, and its hours rise from the opening to midnight", () => {
@@ -29,10 +29,18 @@ test("whoever comes for the day, the jets or the fireworks stands in the middle 
 test("four of five come in red or white, and the table keeps what somebody looks like", () => {
   const plain = DYES.filter((c) => { const [r, g, b] = [16, 8, 0].map((s) => (c >> s) & 255); return (r > 150 && g < 60 && b < 60) || Math.min(r, g, b) > 200; });
   assert.ok(plain.length / DYES.length >= 0.8);
-  for (let k = 0; k < 300; k += 1) { const guest = { face: ((k * 7) % 64) / 64 * Math.PI * 2, dye: k % 16, leafed: k % 2 === 0, flag: k % 3 === 0, painted: k % 5 === 0 }, back = unpacked(packed(guest)); assert.ok(packed(guest) < 65536); assert.ok(Math.abs(back.face - guest.face) < 1e-9); assert.deepEqual({ ...back, face: 0 }, { ...guest, face: 0 }); }
+  for (let k = 0; k < 300; k += 1) { const guest = { face: ((k * 7) % 64) / 64 * Math.PI * 2, dye: k % 16, leafed: k % 2 === 0, flag: k % 3 === 0, painted: k % 5 === 0, worn: k % WORN.length }, back = unpacked(packed(guest)); assert.ok(packed(guest) < 65536); assert.ok(Math.abs(back.face - guest.face) < 1e-9); assert.deepEqual({ ...back, face: 0 }, { ...guest, face: 0 }); }
   assert.ok(BODIES.length === 8);
 });
 test("nobody stands in his way, and they part without passing each other", () => {
   let last = 0;
   for (let far = 0.02; far < 4; far += 0.02) { const [x, y] = aside(10 + far, 5, { x: 10, y: 5 }), now = Math.hypot(x - 10, y - 5); assert.ok(now >= Math.min(LEAST, far) && now > last, `${far}`); assert.ok(far < ROOM || Math.abs(now - far) < 1e-9); last = now; }
+});
+test("nothing on wheels gets into the crowd: whoever drives in from anywhere meets the edge", () => {
+  const edge = rim(), meets = (ax: number, ay: number, bx: number, by: number): boolean => edge.some(([cx, cy, dx, dy]) => { const side = (px: number, py: number, qx: number, qy: number, x: number, y: number) => Math.sign((qx - px) * (y - py) - (qy - py) * (x - px)); return side(ax, ay, bx, by, cx, cy) !== side(ax, ay, bx, by, dx, dy) && side(cx, cy, dx, dy, ax, ay) !== side(cx, cy, dx, dy, bx, by); });
+  for (const [x, y] of [[-160, 348], [-285, 200], [-530, 57], [147, 350], [230, 142], [-1663, -523], [-88, 722], [215, 508]]) { let open = 0; for (let k = 0; k < 72; k += 1) { const a = (k / 72) * Math.PI * 2; if (!meets(x + Math.cos(a) * 3000, y + Math.sin(a) * 3000, x, y)) open += 1; } assert.ok(open <= 1, `${x},${y}: ${open} ways in`); }
+});
+test("hats and flags are red and white, and three of five wear something", () => {
+  assert.equal(WORN.reduce((n, w) => n + w.share, 0), 100);
+  assert.ok(Array.from({ length: 1000 }, (_, k) => wornBy(k / 1000)).filter((w) => w > 0).length >= 600);
 });

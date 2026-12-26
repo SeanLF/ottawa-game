@@ -32,6 +32,7 @@ import { hold } from "./hold";
 import { type Air, PULL } from "./leaps.ts";
 import { knocked } from "../rides/knock.ts";
 import { allowed, along, around as fold, closed, longOf, room as roomAhead, pairs } from "../rides/gangline.ts";
+import { inCrowd } from "../events/mass/areas.ts";
 import { type Footing, footingOn, iced, waits } from "../rides/needs.ts";
 import { cheeks, climbing } from "../steps";
 import type { Kerb } from "../roads";
@@ -133,7 +134,7 @@ export const player = ({ blocks, land, camera, mall, rides, named, yields, clash
   const indoors = () => (me.indoors === null || me.indoors === undefined ? null : mall());
   const own = (ride: Vehicle): Wheels => { const on = taken.now?.ride === ride ? taken.now : null, row = rowOn(ride, footing, on?.model); const now = ridden(ride, on ? made(row, on.model, on.paint) : row); const pulls = ride === lost.ride ? eased(now, 1 + lost.kilos / weightOf(ride)) : now; return worn.flat ? limps(pulls) : pulls; };
   /** The ride he is on now: none indoors, and none where the ground, the season or the time does not have it. Then he goes on foot until it does. */
-  const riding = (): Vehicle | null => { const { ride } = world.get(); return ride === "walk" || left || spilt || narrow || indoors() || (rows[ride].later && past() && !cheat.on) || (rows[ride].needs && (waits(rows[ride].needs, uni.uSeason.value.x) !== null || (rows[ride].ground && footing === null))) ? null : ride; };
+  const riding = (): Vehicle | null => { const { ride } = world.get(); return ride === "walk" || left || spilt || narrow || indoors() || (me.lift < 3 && inCrowd(me.x, me.y)) || (rows[ride].later && past() && !cheat.on) || (rows[ride].needs && (waits(rows[ride].needs, uni.uSeason.value.x) !== null || (rows[ride].ground && footing === null))) ? null : ride; };
   const run = dash(walks, { height, far, deck: deckAt, solid, known: (x, y) => at(x, y) !== undefined, above, ready, clearSpot }), touched = wake();
   let cuts = 0, landing: { x: number; y: number; more: More } | null = null;
   const place = (x: number, y: number, { face, tilt, lift }: More): void => {

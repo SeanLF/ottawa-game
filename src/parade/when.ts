@@ -7,9 +7,11 @@ const day2 = (month: number, day: number): number => month * 100 + day, within =
 /** Which parade is due now, or null: in summer, at its hours, when it is dry. */
 export const dueOf = ({ month, hour, day, wet }: Sky, rows = table): string | null => {
   if (wet > rows.wet) return null;
-  if (day2(month, day) >= day2(...drill.from) && day2(month, day) <= day2(...drill.to) && within(drill.hours, drill.lasts, hour)) return GUARD;
+  const feast = month === rows.feast.month && day === rows.feast.day;
+  /** On the day of the great crowd there is no room on the lawn for the guard. */
+  if (!feast && day2(month, day) >= day2(...drill.from) && day2(month, day) <= day2(...drill.to) && within(drill.hours, drill.lasts, hour)) return GUARD;
   if (!rows.months.includes(month) || !within(rows.hours, rows.lasts, hour)) return null;
-  return month === rows.feast.month && day === rows.feast.day ? rows.feast.way : "hill";
+  return feast ? rows.feast.way : "hill";
 };
 /** `since`: seconds since the drums began, and which way; `rests`: until they may begin again. */
 export interface Turn { way: string | null; since: number; rests: number }
