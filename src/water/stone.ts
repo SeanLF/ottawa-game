@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { patch } from "../core";
+import { oneCopy } from "../onecopy";
 import type { Heap } from "./sweep";
 
 export const HIDE = `float seen = tell.y < 0.5 ? 1.0 : tell.y < 1.5 ? dreamAt(vec2(position.x, -position.z)) : tell.y < 2.5 ? 1.0 - dreamAt(vec2(position.x, -position.z)) : tell.y > 6.5 ? step(uSeason.x, 0.3) : tell.y > 5.5 ? step(uSeason.x, 0.3) * dreamAt(vec2(position.x, -position.z)) : tell.y > 4.5 ? step(0.6, uSeason.x) : step(0.9, uSeason.x) * (tell.y > 3.5 ? 1.0 - dreamAt(vec2(position.x, -position.z)) : 1.0); if (tell.y > 0.5) transformed.y = seen < 0.02 ? -900.0 : position.y - (1.0 - seen) * 2.4;`;
@@ -42,7 +43,7 @@ export const built = (h: Heap) => {
   const g = new THREE.BufferGeometry();
   for (const [name, list, n] of [["position", h.at, 3], ["normal", h.up, 3], ["look", h.look, 4], ["tell", h.tell, 2]] as const) g.setAttribute(name, new THREE.Float32BufferAttribute(list, n));
   g.setIndex(h.index);
-  const m = new THREE.Mesh(g, material);
+  const m = new THREE.Mesh(oneCopy(g), material);
   m.customDepthMaterial = depth;
   m.castShadow = m.receiveShadow = true;
   return m;

@@ -5,6 +5,7 @@ import { sunWay, uni } from "./core";
 import { battered, HARMED, harmUniform } from "./harm/battered";
 import { cracks, glazed, models, nearest } from "./harm/harm.ts";
 import type { Drawn } from "./old/drawn.ts";
+import { oneCopy } from "./onecopy";
 import type { Machine } from "./plough";
 import frame from "./people/bikes.json";
 import { coated } from "./taking/livery.ts";
@@ -82,15 +83,23 @@ export const flat = (scene: THREE.Group, parts: (Part | null)[]): THREE.BufferGe
   out.setIndex(g.getIndex()).applyMatrix4(at);
   return out.setAttribute("gear", new THREE.BufferAttribute(gear, 4));
 };
+/** The paint as the bytes that stand in the file. */
+const inked = (g: THREE.BufferGeometry): THREE.BufferGeometry => g.setAttribute("color", new THREE.BufferAttribute(Uint8Array.from(g.getAttribute("color").array, (v) => Math.round(v * 255)), 4, true));
+/** What lies on the street under a car is always its far shape, and needs no paint. */
+const shadeOf = (g: THREE.BufferGeometry): THREE.BufferGeometry => new THREE.BufferGeometry().setAttribute("position", g.getAttribute("position")).setAttribute("normal", g.getAttribute("normal")).setIndex(g.getIndex());
+/** Stands outside the garage, or it would keep every shape of it a second time. */
+const nearOf = (shapeAt: readonly number[]) => (kind: number): number => shapeAt[kind * 2];
 export const garage = async (scene: THREE.Scene, loader: GLTFLoader, all: Vehicle[], most: number, lit: boolean): Promise<Yard> => {
-  const plain = await Promise.all(all.flatMap((c) => ["near", "far"].map(async (level) => flat((await loader.loadAsync(`/models/rides/${c.file ?? files.get(c.id) ?? c.id}-${level}.glb?4`)).scene, (level === "far" && c.farParts) || partsOf(c)))));
+  const plain = await Promise.all(all.flatMap((c) => ["near", "far"].map(async (level) => flat((await loader.loadAsync(`/models/rides/${c.file ?? files.get(c.id) ?? c.id}-${level}.glb?4`)).scene, (level === "far" && c.farParts) || partsOf(c))).map(async (g) => inked(await g))));
   const panes = plain.map((g, k) => { const color = g.getAttribute("color"), gear = g.getAttribute("gear"), index = g.getIndex(), at = g.getAttribute("position"); return { g: gear, k, at, ...glazed(at.array, (v) => Math.abs(color.getW(v) - 0.25) < 0.1 && gear.getX(v) < 0.5, index?.array ?? []) }; });
   /** Glass has no place among the moving parts, so there its number, its kind and its sill are kept. */
   for (const { g, k, at, of, panes: own } of panes) { const near = panes[k - (k % 2)].panes, to = own.map((p) => (near.length ? nearest(near, p) + 1 : 0)); for (let v = 0; v < at.count; v += 1) if (of[v]) { const p = own[of[v] - 1]; g.setXYZW(v, 0, to[of[v] - 1], cracks(p) ? 1 : 0, p.low[1]); } }
   all.forEach(({ id, front, rear, wide, tall }, k) => panes[k * 2].panes.length && models.set(id, { shell: { front, rear, wide, tall }, panes: panes[k * 2].panes }));
-  const table = harmUniform(), total = (pick: (g: THREE.BufferGeometry) => number) => plain.reduce((a, g) => a + pick(g), 0), bed = (own: boolean) => { const m = new THREE.BatchedMesh(most, total((g) => g.attributes.position.count), total((g) => g.getIndex()?.count ?? 0), paintwork(own, lit, table)); m.sortObjects = false; m.frustumCulled = false; m.receiveShadow = true; scene.add(m); return m; };
-  const cars = bed(true), shade = bed(false), shapeAt = plain.map((g) => cars.addGeometry(g)), shadeAt = plain.map((g) => shade.addGeometry(g)), slots: number[] = [];
+  const table = harmUniform(), bed = (own: boolean, shapes: THREE.BufferGeometry[]) => { const total = (pick: (g: THREE.BufferGeometry) => number) => shapes.reduce((a, g) => a + pick(g), 0), m = new THREE.BatchedMesh(most, total((g) => g.attributes.position.count), total((g) => g.getIndex()?.count ?? 0), paintwork(own, lit, table)); m.sortObjects = false; m.frustumCulled = false; m.receiveShadow = true; scene.add(m); return m; };
+  const low = plain.filter((_, k) => k % 2).map(shadeOf), cars = bed(true, plain), shade = bed(false, low), shapeAt = plain.map((g) => cars.addGeometry(g)), under = low.map((g) => shade.addGeometry(g)), shadeAt = under.flatMap((id) => [id, id]), slots: number[] = [], ball = new THREE.Sphere();
+  for (const id of under) shade.getBoundingSphereAt(id, ball);
+  oneCopy(shade.geometry);
   shade.renderOrder = 3;
   for (let k = 0; k < most; k += 1) { cars.addInstance(shapeAt[0]); shade.addInstance(shadeAt[1]); cars.setVisibleAt(k, false); shade.setVisibleAt(k, false); cars.setColorAt(k, new THREE.Vector4(1, 1, 1, 0) as unknown as THREE.Color); slots.push(k); }
-  return { list: all, cars, shade, shapeAt, shadeAt, slots, harm: battered(scene, cars, table, most, (kind) => shapeAt[kind * 2]) };
+  return { list: all, cars, shade, shapeAt, shadeAt, slots, harm: battered(scene, cars, table, most, nearOf(shapeAt)) };
 };

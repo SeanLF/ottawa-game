@@ -19,7 +19,7 @@ interface Standing { row: Row; wears: string | null; bed: Bed; instance: number;
 /** A square of the map whose things hide together when they are behind the player. */
 interface Field { rows: Set<Standing>; ball: THREE.Sphere | null }
 interface Bed { world: World; mesh: THREE.BatchedMesh; ids: Map<string, number>; free: number[] }
-const KIND = models as unknown as Record<string, Model>, loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), shapes = new Map<string, THREE.BufferGeometry | null>(), sizes = new Map<string, number>(), rows = new Map<string, Standing>(), START = { pieces: 512, vertices: 120000, indices: 260000 };
+const KIND = models as unknown as Record<string, Model>, loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), shapes = new Map<string, THREE.BufferGeometry | null>(), sizes = new Map<string, number>(), rows = new Map<string, Standing>(), START = { pieces: 512, vertices: 30000, indices: 65000 };
 const fetchShape = async (key: string) => {
   const { scene } = await loader.loadAsync(`/models/kit/placed-${key}.glb`), mesh = scene.getObjectByProperty("isMesh", true) as THREE.Mesh, from = mesh.geometry, n = from.attributes.position.count, at = new Float32Array(n * 3), up = new Float32Array(n * 3), tone = new Uint16Array(n * 4), v = new THREE.Vector3(), g = new THREE.BufferGeometry();
   scene.updateMatrixWorld(true);
