@@ -12,7 +12,8 @@ import { note, see, show } from "../chrome/view";
 import { ahead, CLEAN, did, fades, pass, reason, tally, witnessed } from "./leaves.ts";
 import { said } from "../chrome/said.ts";
 import { again, comes, gives, insurance, rules } from "./law.ts";
-import { bill, BLANK, charged, due, recalled, type Row, type Sheet, summed } from "./charges.ts";
+import { bill, BLANK, charged, due, recalled, type Row, type Sheet, summed, wreck, wreckOf } from "./charges.ts";
+import { jet } from "../planes/jet";
 import { custody, keeps } from "./custody.ts";
 import type { officers } from "./officers.ts";
 import { rumble } from "../player/feel";
@@ -183,12 +184,12 @@ export const wanted = (site: Site, sound: ReturnType<typeof whistle>, caught: ()
       if (end?.kind !== "caught" || !end.chose) led = false;
       else if (end.chose === "jail" && !led && dims(end, t - 0.35)) { led = true; site.brings(STATION.x, STATION.y); }
       if (end?.kind === "caught" && end.chose && end.at === t) {
-        words = tells(end.chose === "up" && owes.length ? "plane" : end.chose);
+        words = tells(end.chose === "up" && wreck(sheet) ? "plane" : end.chose);
         if (!end.hurt) { owes = bill(sheet, prices(), again, insurance, { regrets: end.chose === "sorry", old: past() }); if (!sheet.has("memorial")) said.add("Arrested", owes.map((r) => `${r.says} ${r.value}`.trim()).join(", ")); }
       }
       const fresh = !life.left && t - smashed < health.smash.watches;
       if (!life.left && !thrown && t - smashed < health.smash.watches + 1) thrown = lies(-1, Infinity);
-      if (!life.left && !fresh && end?.kind !== "caught" && was !== "caught") { end = { kind: "caught", since: t, ride: "", hurt: true }; words = blown ? "" : tells("down"); caught(); if (!thrown) lies(-1, Infinity); thrown = false; owes = []; if (!blown) happen("down"); else if (sheet.has("wrecked")) { owes = bill(sheet, prices(), again, insurance, { old: past() }).filter((r) => !r.aside); purse.fined(due(sheet, prices(), again, past())); } blown = false; }
+      if (!life.left && !fresh && end?.kind !== "caught" && was !== "caught") { end = { kind: "caught", since: t, ride: "", hurt: true }; words = blown ? "" : tells("down"); caught(); if (!thrown) lies(-1, Infinity); thrown = false; owes = []; if (!blown) happen("down"); else if (!sheet.has("memorial")) { if (!wreck(sheet)) sheet = charged(sheet, wreckOf(jet.blasts.at(-1)?.kind)); owes = bill(sheet, prices(), again, insurance, { old: past() }).filter((r) => !r.aside); purse.fined(due(sheet, prices(), again, past())); } blown = false; }
       if (end?.kind === "lost" && was !== "lost") { if (!sheet.has("memorial")) { happen("lost", "", top); mail = { rows: bill(sheet, prices(), again, insurance, { old: past(), sent: past() ? 1 : 5 }).filter((r) => !r.aside), until: t + MAILS }; } blank(); }
       if (end?.kind === "caught" && !end.hurt && was !== "caught") {
         if (!sheet.has("memorial")) happen("caught", "", top);

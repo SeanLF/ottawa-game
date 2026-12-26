@@ -21,5 +21,7 @@ export const strides = (row: Feet): Feet => { const at = years(); if (at.pace ==
 export const undress = (): void => { const { who } = world.get(); if (who.costume !== "none") world.set({ who: { ...who, costume: "none" } }); };
 /** Whether the crowd has nobody who looks like him and is as large, so that he is always drawn by himself. */
 export const mixture = (): boolean => { now(); return whole === null || years().size !== 1; };
+/** Whether he is a toddler, who has powers. */
+export const tiny = (): boolean => years().tiny === true;
 /** Whether he is a child, whom nobody hurts. */
 export const young = (): boolean => isYoung(now().age);
