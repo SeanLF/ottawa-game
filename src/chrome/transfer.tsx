@@ -71,7 +71,7 @@ export const Import = () => {
   const all = game ? storedGroups({ getItem: (k) => game.keys[k] ?? null, setItem: () => {}, removeItem: () => {} }).filter((g) => g.keys.some((k) => game.keys[k] !== undefined)) : [];
   return <div className="max-w-2xl space-y-5 text-[.9375rem]">
     <p className="text-muted-foreground">Paste a game that you exported, or choose its file. You see what comes with it first.</p>
-    <label className="block space-y-2"><textarea data-stop aria-label="Exported game" placeholder="ottawa1:" value={text} onChange={(e) => { void read(e.target.value); }} onKeyDown={(e) => { if (e.key !== "Escape" && e.key !== "Tab" && !(!text && e.key.startsWith("Arrow"))) e.stopPropagation(); }} rows={3} spellCheck={false} autoComplete="off" className={`${BOX} resize-y wrap-anywhere`} /></label>
+    <label className="block space-y-2"><textarea data-stop aria-label="Exported game" value={text} onChange={(e) => { void read(e.target.value); }} onKeyDown={(e) => { if (e.key !== "Escape" && e.key !== "Tab" && !(!text && e.key.startsWith("Arrow"))) e.stopPropagation(); }} rows={3} spellCheck={false} autoComplete="off" className={`${BOX} resize-y wrap-anywhere`} /></label>
     <input ref={file} type="file" accept=".txt,text/plain" className="hidden" onChange={(e) => {
       const chosen = e.currentTarget.files?.[0]; e.currentTarget.value = "";
       if (!chosen) return;

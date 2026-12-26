@@ -2,6 +2,7 @@ import { cn } from "cn";
 import { type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { byId, lists, onAir, radio } from "../sound/music.ts";
 import { listening } from "../sound/out.ts";
+import { called, Frequency } from "./frequency";
 import { type Mode, MODES, shelf, type Station } from "../sound/songs.ts";
 import { world } from "../world.ts";
 import { ease } from "./ease.ts";
@@ -52,7 +53,7 @@ export const Dial = ({ mode }: { mode: Mode }) => {
 /** The player: what plays, the stations and the songs of the list he looks at. It is one column in the panel and two on the page of the menu. */
 export const Music = ({ inside, className }: { inside: Inside; className?: string }) => {
   const { song, station, on, tuning, dead, loved, never } = useView("radio"), volume = useSyncExternalStore(ease.on, () => ease.get().music), style = useSyncExternalStore(world.on, () => world.get().style);
-  const [seen, see] = useState<Shelf>(station === "live" ? "fits" : station), [view, turn] = useState<"songs" | "stations">("songs");
+  const [seen, see] = useState<Shelf>(station === "live" ? "fits" : station), [view, turn] = useState<"songs" | "stations">(station === "live" ? "stations" : "songs");
   useEffect(() => { listening(true); return () => listening(false); }, []);
   const songs = seen === "favourites" ? loved.flatMap((id) => byId.get(id) ?? []) : lists[seen === "fits" ? style : seen], live = station === "live";
   const picture = (of: Station): string | undefined => (of === "favourites" ? undefined : sceneOf(cityOf(of === "fits" || of === "live" ? style : of)));
@@ -63,9 +64,9 @@ export const Music = ({ inside, className }: { inside: Inside; className?: strin
         <p role="status" className="truncate text-[.9375rem] leading-5 font-semibold">{song?.title ?? (on ? "Tuning in" : "Music off")}</p>
         <p className="truncate text-xs leading-4 text-muted-foreground">{song?.author ?? NAMES[station]}</p>
         <div className="mt-1 flex items-center">
-          <Round says="Previous song" symbol="forward.fill" flip run={radio.back} />
+          <Round says={live ? "Previous station" : "Previous song"} symbol={live ? "chevron.right" : "forward.fill"} flip run={radio.back} />
           <Round says={on ? "Pause" : "Play"} symbol={on ? "pause.fill" : "play.fill"} run={radio.quiet} />
-          <Round says="Next song" symbol="forward.fill" run={radio.next} />
+          <Round says={live ? "Next station" : "Next song"} symbol={live ? "chevron.right" : "forward.fill"} run={radio.next} />
           <span className="flex-1" />
           <Round says="Quieter" symbol="minus.circle" run={() => ease.set({ music: round(volume - 0.1) })} />
           <Progress value={volume * 100} aria-label="Music" className="w-16 shrink-0" />
@@ -79,9 +80,10 @@ export const Music = ({ inside, className }: { inside: Inside; className?: strin
       <div ref={inside} tabIndex={-1} className="scrolls min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pb-2 outline-none">
       <div className="grid gap-4 pt-1 @min-[40rem]:grid-cols-[17rem_minmax(0,1fr)]">
         <nav aria-label="Stations" className={column("stations")}>
+          <h3 className="px-2 pt-2 pb-1 text-sm font-semibold text-muted-foreground">Live radio</h3>
+          {onAir.map(({ id, name, says }) => <Row key={id} at={live && (tuning ?? song?.id) === id} playing={song?.list === "live" && song.id === id && on && !dead.includes(id)} art={<Frequency name={name} className="size-10 text-[.8125rem]" />} title={called(name)} line={tuning === id ? "Tuning in" : dead.includes(id) ? "No answer" : says} run={() => radio.tune(id)} />)}
+          <h3 className="px-2 pt-4 pb-1 text-sm font-semibold text-muted-foreground">Songs</h3>
           {SHELF.map((one) => <Row key={one} at={!live && station === one} art={<Art of={picture(one)} symbol="heart.fill" />} title={NAMES[one]} run={() => { see(one); turn("songs"); if (one !== "favourites" || loved.length) radio.play(one); }} />)}
-          <h3 className="px-2 pt-4 pb-1 text-sm font-semibold text-muted-foreground">Live radio</h3>
-          {onAir.map(({ id, name, says }) => <Row key={id} at={live && (tuning ?? song?.id) === id} playing={song?.list === "live" && song.id === id && on && !dead.includes(id)} art={<Art symbol="antenna.radiowaves.left.and.right" />} title={name} line={tuning === id ? "Tuning in" : dead.includes(id) ? "No answer" : says} run={() => radio.tune(id)} />)}
         </nav>
         <section aria-label={NAMES[seen]} className={column("songs")}>
           <h3 className="px-2 pt-2 pb-1 text-sm font-semibold text-muted-foreground">{NAMES[seen]}</h3>
