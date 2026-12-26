@@ -28,7 +28,7 @@ export const makeSpec = (finger: boolean, family: Family, touchpad: boolean) => 
   const sidesOf = (name: string, labels: { side: "top" | "left" | "right"; id: string }[]) => (["top", "left", "right"] as const).map((side) => put(`${name} ${side}`, "Side", { side }, labels.filter((l) => l.side === side).map((l) => l.id)));
   const buttons = padOf(family).leads.flatMap(({ side, keys: all, via = [] }) => {
     const rows = all.filter((k) => touchpad || k !== "Touchpad").flatMap((k) => {
-      const says = base.filter((c) => c.gamepad.includes(k)).map((c) => c.says), map = gained.filter((c) => c.gamepad.includes(k)).map((c) => `Map: ${low(c.says)}`), [first, ...rest] = [...says, ...map];
+      const says = base.filter((c) => c.gamepad.includes(k)).map((c) => c.pad ?? c.says), map = gained.filter((c) => c.gamepad.includes(k)).map((c) => `Map: ${low(c.says)}`), [first, ...rest] = [...says, ...map];
       return first ? [put(`button ${k}`, "Row", { says: first, also: rest.join(". ") || null, how: [{ kind: "button", name: k }] })] : [];
     }), part = partOf(family, all[0]);
     return rows.length && part ? [{ side, id: put(`label ${all[0]}`, "Label", { side, points: part.points, via, keys: all }, rows) }] : [];

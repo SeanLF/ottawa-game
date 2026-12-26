@@ -57,6 +57,8 @@ import { hands } from "./player/hands";
 import { fair } from "./player/beat.ts";
 import { fade } from "./player/fade";
 import { smear } from "./player/smear";
+import { around as shelter, boxesOf } from "./player/cover.ts";
+import { standing as halted } from "./harm/standing";
 import { pace } from "./player/pace";
 import { behind } from "./behind";
 import { rows } from "./player/move";
@@ -319,6 +321,7 @@ input.on("later", () => later(1));
 input.on("earlier", () => later(-1));
 input.on("season", () => world.set({ month: (world.get().month % 12) + 1 }));
 input.on("jump", walker.jump);
+input.on("crouch", walker.crouches);
 input.on("bail", walker.bail);
 clockwork();
 
@@ -489,6 +492,7 @@ listens();
 const talk = murmur(), band = music(), din = rumbles(), hisOwn = own(), breath = airs({ wet: (x, y) => land.wet(x, y) !== null, green: (x, y) => soil.under(x, y) === "bare", lamp: () => neon?.now?.close(me.x, me.y) ?? Infinity }), CYCLES = new Set<string>(["bike", "ebike", "cargo"]);
 /** What gives way to him in the streets, and the signal of his ride. */
 const knocks = crashes({ things: () => stuff.now, pose: walker.pose, body: takes.body, level: (x, y) => levelAt(floor, x, y), out: () => !inDoors() && me.lift < 1.6 && !walker.trip() && !walker.pose().fly && !walker.seated(), rams: walker.rams, dims: (spots) => { wheels.now?.dims(spots); }, scene, warm: (things) => site.view!.warm(things), blocks: stand, homes: () => homes.up, fronts: () => indoor?.glass() ?? [], ray });
+shelter.now = () => { const him = walker.pose(); return him.ride || inDoors() ? null : { him, between: { walls: walker.walls(), cars: boxesOf([...(wheels.now?.rides ?? []).filter((r) => r.fleet !== "bikes"), ...halted(), ...(buses.now?.rides ?? [])], him), struck: (from, way, reach) => knocks.struck(from, way, reach) } }; };
 const calls = calling({ scene, pose: walker.pose, gong: () => walker.aboard()?.rings ?? null, crowd: () => crowd.now, street: () => wheels.now });
 /** Everything that lives, in the order it moves. What is `out` of doors rests while he is inside. */
 const LIFE: readonly { name: string; out: boolean; part: (dt: number, out: boolean) => void }[] = [

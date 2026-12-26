@@ -89,6 +89,8 @@ export const input = {
   mice: () => mice,
   /** Whether he runs: a tap of the key keeps him running until he stops. */
   hurries: () => running.on,
+  /** He runs no more, until he presses the key again. */
+  walks: (): void => { running = loose; },
   family: () => pad.family,
   pad: () => pad.says,
   touchpad: () => (held?.buttons.length ?? 0) > padButtons.Touchpad,

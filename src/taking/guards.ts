@@ -3,6 +3,7 @@ import { me, uni } from "../core";
 import { answers } from "../emotes/answers";
 import type { Folk, Order, Person } from "../folk";
 import { past } from "../past";
+import { crouched } from "../player/crouch.ts";
 import { WORN } from "../people/clothes";
 import type { Parked } from "../traffic";
 import { world } from "../world";
@@ -84,7 +85,7 @@ export const guards = (site: Site, fallen: (p: Person) => boolean) => {
   };
   function watched(): { seen: boolean; more: number } {
     let seen = false, more = 0;
-    for (const { p, post } of on.values()) if (!sentry(p) && !fallen(p) && witnessed([p], me, { far: numbers.eyes, close: numbers.close })) { seen = true; more = Math.max(more, post.more); }
+    for (const { p, post } of on.values()) if (!sentry(p) && !fallen(p) && witnessed([p], me, { far: numbers.eyes * crouched().seen, close: numbers.close * crouched().seen })) { seen = true; more = Math.max(more, post.more); }
     return { seen, more };
   }
 };

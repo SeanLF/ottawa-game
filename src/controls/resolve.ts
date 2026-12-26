@@ -16,7 +16,7 @@ const padKeys = [...Object.keys(padButtons), ...Object.keys(padSticks)] as [PadK
 export const PARTS = ["Moving", "Hands and rides", "Map and camera", "World", "Menu"] as const;
 const control = z.strictObject({
   action: z.string().regex(/^[a-z]+$/), is: z.enum(["stick", "hold", "press"]), says: z.string().min(1),
-  keyboard: z.array(z.string().min(1)), gamepad: z.array(z.union([z.enum(padKeys), ways])), hidden: z.literal(true).optional(), /** Its keys do nothing else in this layer, not even when held. */ alone: z.literal(true).optional(), /** The press on the same key that a short tap of it means; it waits until the key is let go. */ taps: z.string().optional(), part: z.enum(PARTS).optional(),
+  keyboard: z.array(z.string().min(1)), gamepad: z.array(z.union([z.enum(padKeys), ways])), /** What the picture of the controller says, when its button does more than the key. */ pad: z.string().min(1).optional(), hidden: z.literal(true).optional(), /** Its keys do nothing else in this layer, not even when held. */ alone: z.literal(true).optional(), /** The press on the same key that a short tap of it means; it waits until the key is let go. */ taps: z.string().optional(), part: z.enum(PARTS).optional(),
 });
 const controlSet = z.strictObject({ extends: z.string().optional(), only: z.array(z.string()).optional(), controls: z.array(control) });
 export const controlSets = z.record(z.string(), controlSet);
