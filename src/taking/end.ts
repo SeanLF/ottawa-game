@@ -35,8 +35,8 @@ export const asks = (end: End, t: number): Asks[] => {
   if (end.chose) return t - (end.at ?? t) > NEXT ? [{ action: "sorry", says: "Go on" }] : [];
   return end.hurt ? [{ action: "sorry", says: "Get up" }] : [{ action: "sorry", says: "Say sorry", note: "Free to go. No guns for a while." }, { action: "jail", says: "Not sorry", note: "A night in jail. You keep your guns." }];
 };
-/** The word beside the leaves: how to get away, and that it works. */
-export const hint = ({ leaves, hidden, fresh }: { leaves: number; hidden: boolean; fresh: boolean }): string => (!leaves ? "" : hidden ? "Stay hidden" : fresh ? "Get out of their sight" : "");
+/** The word beside the leaves: how to get away, and that it works. `inside`: in the circle where they look for him. `changed`: he does not look like the one they saw. */
+export const hint = ({ leaves, hidden, fresh, inside = false, changed = false }: { leaves: number; hidden: boolean; fresh: boolean; inside?: boolean; changed?: boolean }): string => (!leaves ? "" : hidden ? (changed ? "They look for somebody else" : inside ? "Hide, or leave the red circle" : "Stay hidden") : fresh ? "Get out of their sight" : "");
 interface Spot { x: number; y: number }
 const BEHIND = 2.5, AHEAD = 12, BROAD = 0.9, STEP = 0.5, ASIDE = 1.2;
 /** Where somebody walks he can stand too: with the street before him, never a wall. Null where neither way along it is open. */

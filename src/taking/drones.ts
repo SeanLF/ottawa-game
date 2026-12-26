@@ -92,12 +92,12 @@ export const drones = (view: View | null, top: Top, sound: { shot: (way: { left:
   const load = (scene: THREE.Scene): void => { asked = true; const now = looks(scene); (view?.warm(now.all) ?? Promise.resolve()).then(() => { made = now; }).catch((e: unknown) => { made = now; console.warn("drones came cold", String(e)); }); };
   return {
     /** `leaves` is 0 wherever they do not come. */
-    step: (dt: number, { z, leaves, covered }: Pick<Him, "z" | "leaves" | "covered">): Over => {
+    step: (dt: number, { z, leaves, covered, seen: noticed = 1 }: Pick<Him, "z" | "leaves" | "covered" | "seen">): Over => {
       const t = uni.uT.value, vx = dt ? (me.x - was.x) / dt : 0, vy = dt ? (me.y - was.y) / dt : 0, far = Math.hypot(vx, vy) > JUMPS;
       Object.assign(was, { x: me.x, y: me.y, vx: far ? 0 : was.vx + (vx - was.vx) * (1 - Math.exp(-8 * dt)), vy: far ? 0 : was.vy + (vy - was.vy) * (1 - Math.exp(-8 * dt)) });
       if (!leaves && !hunt.all.length) { hunt = { ...NONE, made: hunt.made }; made?.draw([], { ...was, z, leaves, lift: me.lift, covered }, top, t); return QUIET; }
       if (!asked && view && hunt.up !== null) { load(view.scene); wants(siren, "dent"); }
-      const him: Him = { ...was, z, leaves, lift: me.lift, covered, seen: crouched().seen, hit: crouched().hit, hides: (from, part) => covers([from.x, from.y, from.z], part) }, next = hunted(hunt, him, top, t, dt, Math.random), there = next.hunt.all.filter((d) => d.fell === null && !d.home);
+      const him: Him = { ...was, z, leaves, lift: me.lift, covered, seen: noticed, hit: crouched().hit, hides: (from, part) => covers([from.x, from.y, from.z], part) }, next = hunted(hunt, him, top, t, dt, Math.random), there = next.hunt.all.filter((d) => d.fell === null && !d.home);
       hunt = next.hunt;
       made?.draw(hunt.all, him, top, t);
       for (const d of next.fired) sound.shot(heard(d, z));

@@ -4,10 +4,11 @@ import { smoothed } from "../player/route.ts";
 import { shoved, turned, type Twist } from "../player/shoved.ts";
 import { sees } from "./chase.ts";
 import { lanesOf, type Spot } from "./lanes.ts";
-import { CLEAN, did, pass } from "./leaves.ts";
+import { CLEAN, did, pass, waits } from "./leaves.ts";
 import { gives, rules as law } from "./law.ts";
 import { ahead, along, bends, fits, goes, paceOf } from "./pilot.ts";
 import { begun, type Chase, type City, type Him, pursued, type Rules, rules } from "./pursuit.ts";
+import { follows, type Looks, NONE, notices, pace, type Search } from "./search.ts";
 
 /** A town for the tests: straight streets of two lanes, 90 by 120 metres apart, with houses from the sidewalk on. */
 export const TOWN = { wide: 90, long: 120, many: 14, half: 8 };
@@ -21,13 +22,14 @@ export const town = () => {
   const gap = (v: number, each: number): number => Math.abs(v - Math.round(v / each) * each), solid = (x: number, y: number): boolean => gap(x, wide) > TOWN.half && gap(y, long) > TOWN.half;
   return { lanes, solid };
 };
-export interface Driver { /** He turns at every such crossing. */ turns: number; /** The share of his grip that he uses, and how fast he goes at most. */ care: number; top: number }
+export interface Driver { /** He turns at every such crossing. */ turns: number; /** The share of his grip that he uses, and how fast he goes at most. */ care: number; top: number; /** Out of sight for so many seconds he stops, leaves the car and goes into a house. */ hides?: number }
+const /** Seconds from the car to the door. */ DOOR = 2.5;
 const FAR_OFF: Rules = { ...rules, near: { ...rules.near, places: [] } };
 /** Somebody drives through the town with the car model of the game and takes the corners the way `driver` says. It tells how long the police needed to lose him, or null when he was caught or they were still there. */
 export const flees = (leaves: number, driver: Driver, seconds: number, toss: () => number, r: Rules = FAR_OFF, each?: (s: { t: number; him: Him; chase: Chase; leaves: number }) => void): { lost: number | null; caught: number | null; pushes: number; met: number | null; top: number } => {
   const { lanes, solid } = town(), { wide, long, many } = TOWN, e = rows.car.engine as Engine, m: Motion = parked(0), at = { x: 5 * wide + 20, y: 6 * long - 1.7 }, chase = begun(), twist: Twist = { spin: 0 }, dt = 1 / 60;
   const him: Him = { ...at, z: 0, face: 0, dx: 1, dy: 0, vx: 0, vy: 0, v: 0, speed: 0, front: 2.4, rear: -2.3, wide: 1.9, sits: "car", heavy: 1600, gone: false, calm: false, seen: 1 };
-  let line: Spot[] = [], k = 0, stuck = 0, backs = -9, i = 5, j = 6, di = 1, dj = 0, since = 0, now = did(CLEAN, { ...gives.ride, leaves }, true, 0, law), pushes = 0, met: number | null = null, top = 0, held: number | null = null;
+  let line: Spot[] = [], k = 0, stuck = 0, backs = -9, i = 5, j = 6, di = 1, dj = 0, since = 0, now = did(CLEAN, { ...gives.ride, leaves }, true, 0, law), pushes = 0, met: number | null = null, top = 0, held: number | null = null, search: Search = NONE, looks: Looks = { ride: "red", suit: null }, stops = 0, sight = 0;
   /** The next corners of his way, in the lane on his right. */
   const more = (): void => {
     const way: number[] = [him.x, him.y];
@@ -49,18 +51,23 @@ export const flees = (leaves: number, driver: Driver, seconds: number, toss: () 
     stuck = Math.abs(v) < 0.5 ? stuck + dt : 0;
     if (stuck > 0.8) { stuck = 0; backs = t; }
     if (t - backs < 1.1) want = -5;
+    if (driver.hides && !him.gone && t - sight > driver.hides) { want = stuck = 0; if (him.speed < 0.3 && (stops += dt) > DOOR) { looks = { ride: "", suit: null }; Object.assign(him, { gone: true, sits: "foot", front: 0.3, rear: -0.3, wide: 0.6 }); } }
+    if (him.gone) want = stuck = 0;
     goes(e, him, m, ahead(line, k, 5 + Math.max(0, v) * 0.4), want, dt);
     turned(m, twist, dt);
     const x = him.x + m.vx * dt, y = him.y + m.vy * dt;
     if (fits({ x, y }, m.face, him, solid) || !fits(him, m.face, him, solid)) { him.x = x; him.y = y; } else { m.vx *= -0.2; m.vy *= -0.2; }
     Object.assign(him, { face: m.face, dx: Math.cos(m.face), dy: Math.sin(m.face), vx: m.vx, vy: m.vy, v: paceOf(m), speed: Math.hypot(m.vx, m.vy) });
     top = Math.max(top, him.speed);
-    const out = pursued(chase, him, city, { leaves: now.leaves, also: false, t, dt, toss }, r);
+    const out = pursued(chase, him, city, { leaves: now.leaves, also: false, t, dt, toss }, r), seen = out.seen || out.told;
+    him.seen = notices(search, looks, r);
     for (const s of out.shoves) { shoved(m, twist, s); if (s.into > 1) pushes += 1; }
     if (met === null && out.seen) met = t;
     held = out.held;
     if (held !== null) return { lost: null, caught: t, pushes, met, top };
-    now = pass(now, out.seen || out.told, t, law);
+    if (seen) { sight = t; stops = 0; }
+    search = follows(search, { ...him, looks }, { seen, knows: out.knows, t });
+    now = pass(seen ? now : waits(now, dt, pace(search, { ...him, looks }, now.leaves, t, r)), seen, t, law);
     each?.({ t, him, chase, leaves: now.leaves });
     if (!now.leaves) return { lost: t, caught: null, pushes, met, top };
   }
