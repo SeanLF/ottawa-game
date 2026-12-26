@@ -12,13 +12,13 @@ import { layers, world } from "../world";
 import fits from "./fits.json";
 import { type Gear, GEAR, look, shapeOf } from "./gear";
 import { handAt } from "./hold.ts";
-import { type Does, now0, nowOf, type Now, type Place, table } from "./ranks.ts";
+import { type Does, meets, now0, nowOf, type Now, type Place, table } from "./ranks.ts";
 import { type One, placeOf, type Show, showOf, type Unit } from "./shows.ts";
 import { tunes } from "./tune.ts";
 import { dueOf, idle, turned } from "./when.ts";
 import { watching } from "./watching.ts";
 
-const LESSONS = ["march-1", "march-guard-1"], ROUND = 24, FINE = 96, SHOWN = 170, TOOLS = 85, STEER = 1.5, WIDE = 1.1, HIGH = 40, CLOSE = 30;
+const LESSONS = ["march-1", "march-guard-1"], ROUND = 24, FINE = 96, SHOWN = 170, TOOLS = 85, STEER = 1.5, WIDE = 1.1, HIGH = 40, CLOSE = 30, LEAPS = 40, FRESH = 15;
 /** Tunic, sash or facings, boots; 2 is the sash of the one who leads. */
 const WEARS = { pipes: { cut: "band", as: undefined, wear: [0xb0161c, 0x10131f, 0x0f0f12, 1 + 8] as Wear }, mace: { cut: "band", as: "band-leader-1", wear: [0xb0161c, 0x10131f, 0x0f0f12, 1 + 2 + 8] as Wear }, guard: { cut: "guard", as: undefined, wear: [0xb8141c, 0xb8141c, 0x0f0f12, 1 + 8] as Wear } };
 interface Man { of: One; kind: number; act: number[]; prior: number[]; place: Place; z: number | null; fit: (typeof fits)["Male_Adult"]; acts: { stands: number; marks: number; walks: number }; hands: Matrix4[][]; ring: { x: number; y: number; z: number; r: number; stuck: boolean } }
@@ -30,6 +30,8 @@ const handsOf = (does: Does): Matrix4[][] => ([1, -1] as const).flatMap((side) =
 export const parade = async (scene: Scene, height: (x: number, y: number) => number | null, crowd: () => Folk | null) => {
   const folk = await company(scene), tune = tunes(), rounds: Man["ring"][] = [], none: typeof rounds = [], casts = new Map<string, Troop[] | null>(), first = now0(), centre = nowhere(), band = { x: 0, y: 0, face: 0, half: 0, quiet: false };
   let turn = idle(), tools: Map<Gear, InstancedMesh> | null = null, was = -1, taught: Promise<void> | null = null;
+  /** Where he was, and since when he is here: whoever has just arrived finds them on their way to him, and not at home. */
+  const here = { x: 1e9, y: 1e9, since: 0 };
   const toolsOf = (): Map<Gear, InstancedMesh> => { const material = look(); return new Map(GEAR.map((g) => { const many = table.people.reduce((n, { does }) => n + Number(GEARS[does].chest === g) + (GEARS[does].hand === g ? handsOf(does).length : 0), 0), mesh = Object.assign(new InstancedMesh(shapeOf(g), material, many), { frustumCulled: false, count: 0, visible: false, receiveShadow: true, name: `band ${g}` }); scene.add(mesh); return [g, mesh] as const; })); };
   const manOf = async (p: One): Promise<Man> => {
     const { cut, as, wear } = p.does === "mace" || p.does === "guard" ? WEARS[p.does] : WEARS.pipes, id = await folk.hire(p.body, p.suit, { cut, wear }, as), kind = folk.all.findIndex((k) => k.id === id), { acts } = folk.all[kind], at = (how: string): number => acts[`${p.does}-${how}`][0];
@@ -71,11 +73,14 @@ export const parade = async (scene: Scene, height: (x: number, y: number) => num
     step: (t: number): void => {
       const dt = was < 0 ? 0 : Math.min(0.25, Math.max(0, t - was)), { month, hour } = world.get(), { rain, snowing } = skies(), wet = Math.max(rain, snowing), old = past() || me.dream > 0, due = old ? null : dueOf({ month, hour, day: day().day, wet }), name = turn.way ?? due;
       was = t;
+      if (Math.hypot(me.x - here.x, me.y - here.y) > LEAPS) here.since = t;
+      here.x = me.x; here.y = me.y;
       if (!name) { if (rounds.length) clears(); turn = turned(turn, dt, { due, over: 0, wet: false, sees: false }); return; }
       const show = showOf(name), mid = middle(show, turn.way ? turn.since : 0), far = Math.hypot(mid.x - me.x, mid.y - me.y), cast = casts.get(name);
       if (cast === undefined && far < table.reach) { casts.set(name, null); musters(name, show).catch((e: unknown) => { casts.delete(name); console.warn("no parade", name, String(e)); }); }
       if (old) turn = idle();
-      else if (cast || turn.way) turn = turned(turn, dt, { due, over: show.over, wet: wet > table.wet, sees: inView(me, mid, { close: CLOSE, far: show.sees, high: HIGH }) });
+      else if (cast || turn.way) turn = turned(turn, dt, { due, over: show.over, wet: wet > table.wet, sees: !(turn.way === null && t - here.since < FRESH) && inView(me, mid, { close: CLOSE, far: show.sees, high: HIGH }) });
+      if (turn.way && (here.since === t || turn.since === 0 && t - here.since < FRESH)) turn.since = meets(show.units[0].march, me) || turn.since;
       clears();
       if (!turn.way || !cast || !layers().people) return;
       for (const { unit, now } of cast) nowOf(unit.march, turn.since, now);

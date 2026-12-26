@@ -3,6 +3,8 @@
   "fireworks": { "days": [[7, 1]], "from": 22, "lasts": 360 },
   "found": [
     { "id": "snowbirds", "name": "Snowbirds", "also": "Canada Day; July 1; Dominion Day; air show; jets; fly past; aerobatics; smoke; Fête du Canada", "city": "both", "months": [7], "days": [[7, 1]], "hours": [13, 13.1], "line": [[-175.4, 328], [-175.4, 328]], "half": 0, "see": [-175.4, 328, 1.926] },
-    { "id": "fireworks", "name": "Fireworks", "also": "Canada Day; July 1; Dominion Day; firework display; feux d'artifice; Fête du Canada", "city": "both", "months": [7], "days": [[7, 1]], "hours": [22, 22.1], "line": [[-1663, -523], [-1663, -523]], "half": 0, "see": [-1663, -523, 1.35] }
+    { "id": "fireworks", "name": "Fireworks", "also": "Canada Day; July 1; Dominion Day; firework display; feux d'artifice; Fête du Canada", "city": "both", "months": [7], "days": [[7, 1]], "hours": [22, 22.1], "line": [[-1663, -523], [-1663, -523]], "half": 0, "see": [-1663, -523, 1.35] },
+    { "id": "pipes", "name": "Pipe Band", "also": "RCMP; Mounties; bagpipes; marching band; parade; drums; kilts; GRC; cornemuse; fanfare; défilé", "city": "both", "months": [6, 7, 8], "hours": [11, 12], "line": [[-101.5, 323.4], [-101.5, 323.4]], "half": 0, "see": [-101.5, 323.4, 0.4] },
+    { "id": "guard", "name": "Changing of the Guard", "also": "Parliament Hill; ceremony; parade; bearskins; sentries; soldiers; red tunics; relève de la garde; cérémonie; défilé", "city": "both", "months": [7, 8], "hours": [10, 11], "line": [[-118, 379], [-118, 379]], "half": 0, "see": [-112.4, 366, 0.3] }
   ]
 }

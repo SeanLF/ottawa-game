@@ -3,10 +3,11 @@ import { test } from "node:test";
 import bank from "../sound/bank.json" with { type: "json" };
 import posts from "../taking/guards.json" with { type: "json" };
 import { DRUMS, handAt, STICKS, STRIKES } from "./hold.ts";
-import { beatAt, nowOf, pieces, placeAt, stand, table, wayOf } from "./ranks.ts";
+import { beatAt, meets, nowOf, pieces, placeAt, stand, table, wayOf } from "./ranks.ts";
 import { drill, GUARD, type One, onMap, placeOf, showOf, type Unit } from "./shows.ts";
 import { dueOf, idle, turned } from "./when.ts";
 import { minds } from "./watching.ts";
+import shows from "../events/shows.json" with { type: "json" };
 
 const MEMORIAL = { x: 87.407, y: 342.872 }, near = (a: number, b: number, by: number, says?: string): void => { assert.ok(Math.abs(a - b) <= by, `${says ?? ""} ${a} is not ${b}`); };
 const marches = Object.keys(table.ways).map((name) => [name, showOf(name).units[0].march] as const), guard = showOf(GUARD), everybody = guard.units.flatMap((unit) => unit.people.map((one) => [unit, one] as const)), where = (unit: Unit, one: One, t: number) => placeOf(unit, nowOf(unit.march, t), one);
@@ -110,4 +111,18 @@ test("people stop beside the band, never in the lane before it", () => {
 });
 test("the tunes are in the bank with their source and a free licence", () => {
   for (const { clip } of pieces) { const row = bank.find((b) => b.id === clip); assert.ok(row && /^Public domain|^CC/.test(row.licence) && row.from.startsWith("https://"), clip); }
+});
+test("whoever comes by the search has them march toward him, near enough to see and not past him yet", () => {
+  const hill = showOf("hill").units[0].march, [x, y, look] = shows.found.find((e) => e.id === "pipes")!.see, t = meets(hill, { x, y }), p = stand(hill, nowOf(hill, t), { rank: 0, file: 0 }), far = Math.hypot(p.x - x, p.y - y);
+  assert.ok(far > 35 && far < 56, `${far}`);
+  assert.ok(((p.x - x) * Math.cos(look) + (p.y - y) * Math.sin(look)) / far > 0.85, "he looks at them");
+  assert.ok(hill.halts - t > 25, `${hill.halts - t} s of marching left`);
+  assert.equal(meets(hill, { x: 5000, y: 0 }), 0);
+});
+test("whoever comes to the guard by the search sees them come in, and stands in nobody's way", () => {
+  const { march } = guard.units[0], { see: [x, y, look], hours, months } = shows.found.find((e) => e.id === "guard")!, t = meets(march, { x, y }), p = stand(march, nowOf(march, t), { rank: 0, file: 0 }), far = Math.hypot(p.x - x, p.y - y);
+  assert.ok(far > 35 && far < 56 && t < 60, `${far} m after ${t} s`);
+  assert.ok(((p.x - x) * Math.cos(look) + (p.y - y) * Math.sin(look)) / far > 0.85, "he looks at them");
+  for (let s = t; s < guard.over; s += 0.5) for (const [unit, one] of everybody) { const at = where(unit, one, s); assert.ok(Math.hypot(at.x - x, at.y - y) > 2.5, `${one.does} after ${s} s`); }
+  for (const month of months) assert.equal(dueOf({ month, hour: hours[0], day: 15, wet: 0 }), GUARD);
 });

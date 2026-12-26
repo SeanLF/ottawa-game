@@ -115,6 +115,12 @@ export const stand = ({ way, depth, plan }: March, { along, turned, walks }: Pic
   place.walks = walks ?? 0;
   return place;
 };
+/** How many seconds into the march they first come so near to him: 0 when they never do. */
+export const meets = (march: March, him: { x: number; y: number }, near = 55): number => {
+  const spot: Place = { x: 0, y: 0, face: 0, pace: 1, walks: 0 };
+  for (let t = 0; t < march.halts; t += 1) { stand(march, nowOf(march, t), { rank: 0, file: 0 }, spot); if (Math.hypot(spot.x - him.x, spot.y - him.y) < near) return t; }
+  return 0;
+};
 /** Where somebody is who leaves the ranks alone: he turns, goes straight there in step, and turns to where he looks. `place` is his own place in the ranks and is changed. */
 export const alone = (place: Place, goes: readonly Goes[], beats: number, step: number): Place => {
   let { x, y, face } = place, at = 0;
