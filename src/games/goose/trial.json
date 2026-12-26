@@ -1,0 +1,16 @@
+{
+  "hour": 2, "offer": 7, "reach": 2.2, "map": 40, "sprint": 3.1, "startle": 3.6,
+  "walk": 2.45, "run": 3.8, "flee": 1.4, "eat": 1.2, "browse": 1.6, "browseEvery": 23,
+  "honkEvery": 8, "gap": 1.4, "trail": 0.65, "beam": 14, "angle": 0.27, "caught": 1.05,
+  "patrol": 1.15, "listen": 7, "escort": 5, "bonus": 240, "reward": 150,
+  "bird": [414, 548, 1],
+  "loops": [
+    [[375, 582], [386, 573], [396, 557], [389, 568]],
+    [[404.61, 540.52], [420, 549], [416, 550], [407, 545]]
+  ],
+  "says": [
+    "Get fries from the food court",
+    "Find the goose, floor 2",
+    "Lead it to the doors"
+  ]
+}
