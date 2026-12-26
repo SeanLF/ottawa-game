@@ -635,7 +635,7 @@ city.grow();
 /** Seconds that pass at once behind the curtain, so that nothing is still rising or fading when it opens. */
 const SETTLED = 4, AT_ONCE = 10, UPLOAD = 18;
 /** Safari allows sound only after a finger, a click or a key, and never after a button of a controller. On a tablet the one tap may come while the city loads, so it counts from the start. */
-const hears = (): void => wakes((yes) => { if (yes) show("mute", false); });
+const hears = (): void => wakes((yes) => { if (see("mute") === yes && (yes || curtain.phase === "open")) show("mute", !yes); });
 if (handheld) hears();
 const reveal = (raw: number, now: number): void => {
   const { phase } = curtain;

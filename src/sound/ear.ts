@@ -1,4 +1,5 @@
 import { out, tunes } from "./out.ts";
+import { CHECKS, pulse } from "./pulse.ts";
 
 /** What plays the songs: made once, because Safari lets only those play later that began inside a key press. */
 export interface Player { own: HTMLAudioElement; gain: GainNode; free: boolean }
@@ -52,8 +53,23 @@ const make = (into: AudioContext): void => {
 /** A browser lets a page sound only from inside a key press, a click or a tap. The loop of the game is too late for it, and a button of a controller does not count. Called when the city is open: while it loads, the part of the browser that sounds is busy with the shaders. */
 export const wakes = (heard: (yes: boolean) => void): void => {
   if (silent()) return;
-  const wake = (): void => { if (nav.audioSession && !c) nav.audioSession.type = "playback"; const own = (c ??= new AudioContext()); own.onstatechange = () => { heard(own.state === "running"); }; if (own.state !== "running") own.resume().catch(() => {}); make(own); };
+  let beat = pulse();
+  const own = (): AudioContext | null => c;
+  /** An iPhone that comes back from another app may call the context running while its clock stands still and nothing sounds. Only stopping it and starting it again helps. */
+  const checks = (pressed: boolean): void => {
+    const now = own();
+    if (!now || document.hidden) return;
+    const { next, does } = beat(now.state, now.currentTime, performance.now(), pressed);
+    beat = next;
+    if (does === "restarts") now.suspend().then(() => now.resume()).catch(() => {});
+    if (does === "resumes") now.resume().catch(() => {});
+    if (does !== "none" && !pressed) heard(false);
+    if (does === "none" && beat.moves) heard(true);
+  };
+  const wake = (): void => { checks(true); if (nav.audioSession && !c) nav.audioSession.type = "playback"; const own = (c ??= new AudioContext()); own.onstatechange = () => { heard(own.state === "running"); }; if (own.state !== "running") own.resume().catch(() => {}); make(own); };
   for (const kind of WAKES) addEventListener(kind, wake, { capture: true, passive: true });
+  setInterval(() => { checks(false); }, CHECKS);
+  document.addEventListener("visibilitychange", () => { beat = pulse(null, beat.beats); if (!document.hidden) checks(false); });
 };
 /** Whether the browser still keeps the page silent. */
 export const deaf = (): boolean => !silent() && !ear();
