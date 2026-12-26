@@ -16,7 +16,7 @@
     "stand_orchard": { "piece": "stall_orchard", "size": [3.44, 3.1], "counter": 0.6, "keeper": -0.6, "kind": "greengrocer" },
     "stand_maple": { "piece": "stall_maple", "size": [3.44, 3.1], "counter": 0.6, "keeper": -0.6, "kind": "maple" },
     "stand_bakery": { "piece": "stall_bakery", "size": [3.44, 3.1], "counter": 0.6, "keeper": -0.6, "kind": "bakery" },
-    "fair_cards": { "thing": "fair_cards", "size": [2.6, 2.1], "counter": 0.58, "keeper": -0.42, "kind": "toys", "sign": [0.985, 0.42, 1.1] },
+    "fair_cards": { "thing": "fair_cards", "size": [2.6, 2.1], "counter": 0.58, "keeper": -0.42, "kind": "cards", "sign": [0.985, 0.42, 1.1] },
     "fair_sweaters": { "thing": "fair_sweaters", "size": [2.6, 2.1], "counter": 0.58, "keeper": -0.42, "kind": "clothes", "sign": [0.985, 0.42, 1.1] },
     "fair_sticks": { "thing": "fair_sticks", "size": [2.6, 2.1], "counter": 0.58, "keeper": -0.42, "kind": "sports", "sign": [0.985, 0.42, 1.1] },
     "fair_jam": { "thing": "fair_jam", "size": [2.6, 2.1], "counter": 0.58, "keeper": -0.42, "kind": "maple", "sign": [0.985, 0.42, 1.1] },
