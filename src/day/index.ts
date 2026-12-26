@@ -33,6 +33,8 @@ const chosen = (month: number, now: boolean): Date3 => {
 export const day = (): Day => { const { month, now } = world.get(); if (seen?.month !== month || seen.now !== now) { seen = { month, now }; today = about(chosen(month, now)); } return today; };
 /** He waited for so many days. The city goes on from there until he picks another month or the clock. */
 export const goesOn = (days: number): void => { today = about(move(day(), days)); };
+/** On this day of the chosen month, for what is on for single days. */
+export const dated = (month: number, date: number): void => { today = about({ year: day().year, month, day: date }); };
 const mixAt = (i: number, j: number): Mix => {
   const key = `${i},${j}`, had = mixes.get(key);
   if (had) return had;
