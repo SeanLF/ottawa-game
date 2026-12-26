@@ -70,17 +70,18 @@ test("each work vehicle is heavy, has a deep horn, and has a Today-only Garage s
   }
 });
 
-test("the published near and far meshes fit the budgets and carry wheel parts", async () => {
+test("the published near and far meshes fit the budgets, carry wheel parts, and have a row for whatever else moves", async () => {
   await MeshoptDecoder.ready;
   const reader = new NodeIO().registerExtensions([EXTMeshoptCompression, KHRMeshQuantization]).registerDependencies({ "meshopt.decoder": MeshoptDecoder });
   const base = new URL("../../../../grow/page/models/rides/", import.meta.url);
-  const list: { id: string; file: string; wheels: unknown[] }[] = JSON.parse(readFileSync(new URL(WORKS_LIST + ".json", base), "utf8"));
+  const list: { id: string; file: string; wheels: unknown[]; parts?: (unknown | null)[] }[] = JSON.parse(readFileSync(new URL(WORKS_LIST + ".json", base), "utf8"));
   assert.deepEqual(list.map((r) => r.id).sort(), Object.keys(works.models).sort());
-  for (const { file, wheels } of list) for (const [level, limit] of [["near", 14000], ["far", 900]] as const) {
+  for (const { file, wheels, parts: rows = [] } of list) for (const [level, limit] of [["near", 14000], ["far", 900]] as const) {
     const bin = readFileSync(new URL(`${file}-${level}.glb`, base));
     const mesh = (await reader.readBinary(bin)).getRoot().listMeshes()[0].listPrimitives()[0];
     assert.ok(mesh.getIndices()!.getCount() / 3 <= limit, file + " " + level);
     const parts = new Set(mesh.getAttribute("_PART")!.getArray());
-    assert.deepEqual(parts, new Set(Array.from({ length: wheels.length + 1 }, (_, k) => k)), file + " " + level);
+    for (let k = 0; k <= wheels.length; k += 1) assert.ok(parts.has(k), `${file} ${level}: ${k}`);
+    for (const k of parts) assert.ok(k <= wheels.length || rows[k - 1], `${file} ${level}: nothing says how ${k} moves`);
   }
 });

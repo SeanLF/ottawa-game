@@ -1,0 +1,29 @@
+{
+  "why": "Floating docks with boats to rent, in the season of the boats and in no 1890s. A dock begins at `at` on the bank and goes off to `face` (degrees counter-clockwise from east); `high` is its floor over the water. Each boat: what it is, how far along the dock, and on which side of it (1 left, -1 right); `beside` lies along the dock and not with its nose to it. `rent` in dollars; what is not there is not for rent.",
+  "high": 0.42,
+  "gap": 0.22,
+  "returns": 150,
+  "rent": { "canoe": 35, "kayak": 30, "rowing": 40 },
+  "docks": [
+    {
+      "name": "Dow's Lake", "at": [-693.4, -2694], "face": 0, "long": 25, "wide": 2.6, "level": 63.75,
+      "boats": [
+        { "kind": "kayak", "along": 7, "side": 1 }, { "kind": "kayak", "along": 8.3, "side": 1 }, { "kind": "kayak", "along": 9.6, "side": 1 }, { "kind": "kayak", "along": 10.9, "side": 1 },
+        { "kind": "canoe", "along": 13, "side": 1 }, { "kind": "canoe", "along": 14.7, "side": 1 }, { "kind": "canoe", "along": 16.4, "side": 1 },
+        { "kind": "rowing", "along": 19.5, "side": 1 }, { "kind": "rowing", "along": 23.3, "side": 1 },
+        { "kind": "canoe", "along": 7.4, "side": -1 }, { "kind": "canoe", "along": 9.1, "side": -1 }, { "kind": "canoe", "along": 10.8, "side": -1 },
+        { "kind": "kayak", "along": 12.7, "side": -1 }, { "kind": "kayak", "along": 14, "side": -1 }, { "kind": "kayak", "along": 15.3, "side": -1 },
+        { "kind": "rowing", "along": 18.2, "side": -1 }, { "kind": "rowing", "along": 22, "side": -1 }
+      ]
+    },
+    {
+      "name": "Rideau", "at": [345.4, 349.4], "face": -26.6, "long": 39, "wide": 2.6, "level": 63.75,
+      "boats": [
+        { "kind": "tour", "along": 10, "side": -1, "beside": true },
+        { "kind": "kayak", "along": 21, "side": -1 }, { "kind": "kayak", "along": 22.3, "side": -1 }, { "kind": "kayak", "along": 23.6, "side": -1 }, { "kind": "kayak", "along": 24.9, "side": -1 },
+        { "kind": "canoe", "along": 27, "side": -1 }, { "kind": "canoe", "along": 28.7, "side": -1 }, { "kind": "canoe", "along": 30.4, "side": -1 },
+        { "kind": "rowing", "along": 33, "side": -1 }, { "kind": "rowing", "along": 36.8, "side": -1 }
+      ]
+    }
+  ]
+}

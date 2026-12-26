@@ -158,6 +158,7 @@ export const trains = async (scene: THREE.Scene, raw: Rails, sections: Section[]
           left.set(-f.dy, 0, -f.dx);
           up.crossVectors(ahead, left).normalize();
           place.makeBasis(left, up, ahead).setPosition(f.x, f.z, -f.y);
+          look.mine = mine;
           look.kept = mine && his.part === k ? his.kept : -1;
           if (mine && his.part === k) cabin.show(m.section, { nose: m.nose, last: f.id === "rail-rear", both: true, wheels: 0.66 }, place, look.door, f.under);
           m.put(place, look, far + me.lift * 0.6);

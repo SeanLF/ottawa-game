@@ -42,6 +42,8 @@ export const WHAT = {
   high: "he is up in the air; kind: tower when an elevator brings him up to a deck; much: metres",
   asked: "he sends a note about the city",
   linked: "he copies a link to a spot",
+  dropped: "he lets the load of his truck go; kind: logs; much: how many pieces",
+  settled: "such a load has come to lie, and it hurt nobody; kind: the same; much: how many pieces",
   jammed: "drivers wait because he stands in the road; much: how many",
   sat: "he sits; much: seconds since the last time it was said",
   searched: "he goes to a place he looked up",

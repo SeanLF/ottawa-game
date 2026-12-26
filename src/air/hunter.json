@@ -1,0 +1,8 @@
+{
+  "why": "The police helicopter that follows him, in metres, seconds and radians. It comes with `leaves` or more: `begins` seconds after that it is `from` metres away, so it is over him about 35 s after. It circles at `ring` metres, between `low` and `high` over the roofs, and sees him up to `eyes` metres unless something is between them; `keeps`: so long it still knows where he is. `hits` shots send it away: it smokes, lands somewhere `lands` metres away and stays there for `stays`. Another one comes after `again`. `grave`: it never comes nearer to the War Memorial.",
+  "leaves": 3, "begins": 12, "from": 1300, "again": 180,
+  "speed": 60, "pulls": 10, "climbs": 10, "yaw": 1.4,
+  "ring": 62, "round": 0.24, "low": 70, "high": 90, "breathes": 0.11, "over": 420,
+  "eyes": 280, "keeps": 1.5, "step": 5,
+  "hits": 3, "lands": [220, 700], "stays": 90, "gone": 1700, "grave": 75
+}

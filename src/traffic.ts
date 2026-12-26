@@ -1,3 +1,4 @@
+import { emptied } from "./loads/bed.ts";
 import { young } from "./you/who";
 import { ram } from "./taking/ram.ts";
 import * as THREE from "three";
@@ -73,12 +74,12 @@ const NOWHERE: readonly Post[] = [], GIVES = 1.2;
 /** How long a carriage waits for him, how straight he looks at it, how far to the side he may stand, from where on it forgets him, how hard it brakes for him, and which point of it stops beside him, ahead of its hind axle. */
 const WAITED = 6, SEES = 0.9, KERB = 9, FORGETS = 32, EASY = 1.3, HALTS = 0.5;
 export interface Taken { /** Which one of all it was: by this its driver is known. */ own: number; harm?: Harm; model: string; paint: string; x: number; y: number; z: number; face: number; rider: string; /** Who sat on a carriage. */ people: string[]; /** The carriage itself with its horse, to be put back where he leaves it. */ wagon?: Ride }
-export interface Parked { joint?: number; tail?: Standing; driver?: number; harm?: Harm; model: string; paint: string; x: number; y: number; z: number; face: number; kind: number; draw: number; yard: Yard; /** It lies where somebody dropped it. */ lies?: boolean; /** What a car is for bullets and blows; a bike has none. */ car?: Standing }
+export interface Parked { joint?: number; tail?: Standing; driver?: number; harm?: Harm; model: string; paint: string; x: number; y: number; z: number; face: number; kind: number; draw: number; yard: Yard; /** It lies where somebody dropped it. */ lies?: boolean; /** A truck without its load. */ bare?: boolean; /** What a car is for bullets and blows; a bike has none. */ car?: Standing }
 /** One round piece of what stands or moves in the street. */
 interface Disc { x: number; y: number; z: number; r: number; who: Ride | Box | null; walks: Walker | null; stuck: boolean; him: boolean }
 export interface His { joint?: number; face: number; front: number; rear: number; wide: number; serves: boolean; /** The stop sign of his school bus is out and shuts so many metres of the road on its left. */ halts?: number }
 interface Walker { x: number; y: number; z: number; kind?: number; shy?: Shy }
-interface Ground { solid: (x: number, y: number) => boolean; posts: (x: number, y: number, room: number) => { x: number; y: number; r: number }[]; height: (x: number, y: number) => number | null; deck: (x: number, y: number) => number | null; people: () => Walker[]; buses?: () => Box[]; /** What he drives, as long and wide as it is, and whether it serves: then nobody honks at it. */ his?: () => His | null; /** Who drives this one, by name. */ drives?: (r: Ride) => string | null; /** Somebody gets off and is a walker from now on. */ alight?: (id: string, at: { x: number; y: number; z: number; face: number }, from: { x: number; y: number }, model: string) => void; swept?: (who: object, x: number, y: number, dx: number, dy: number, wide: number, when: number) => void }
+interface Ground { solid: (x: number, y: number) => boolean; posts: (x: number, y: number, room: number) => { x: number; y: number; r: number }[]; height: (x: number, y: number) => number | null; deck: (x: number, y: number) => number | null; people: () => Walker[]; buses?: () => Box[]; /** What he drives, as long and wide as it is, and whether it serves: then nobody honks at it. */ his?: () => His | null; /** What fell off a truck, as circles. */ loose?: () => readonly { x: number; y: number; z: number; r: number; stuck: boolean }[]; /** Who drives this one, by name. */ drives?: (r: Ride) => string | null; /** Somebody gets off and is a walker from now on. */ alight?: (id: string, at: { x: number; y: number; z: number; face: number }, from: { x: number; y: number }, model: string) => void; swept?: (who: object, x: number, y: number, dx: number, dy: number, wide: number, when: number) => void }
 const /** A car that a crash has left across the road goes when he is so far off and does not see it. */ STAYS = 90, /** After a crash it may stand so close to another that it touches it. */ TOUCHES = 0.85, REACH = 300, NEAR = 55, GRID = 64, CELL = 5, MOST = 220, AHEAD = 42, WHOLE = 180, SPARE = 2.4, FULL = 3, THICK = 0.3, WEARY = 60, BERTH = 0.5, ROOM = 0.15, LEANS = 0.1, STEERED = 0.35, TIGHT = 6, TRUCK = 1.35, LANES = 8, LIES = 1.36, PASS = 3.1, ROOMY = 2, /** How fast one pulls out round something, until it is so far to the side. */ CREEPS = 1.8, EDGES = 0.9, /** The lamps of a machine that nobody sits in are out. */ DARK = 2, SHY = 2.2, SLAMS = 7.5, PANIC = 4.2, LITTER = 60, NEWS = 90, FALLS = 1.5, BACK = 10, FORE = 80, BLINKS = 0.9, JAM = 5, /** So many metres before the place it begins to brake. */ SLOWS = 48, /** Places to start from that are in the middle of a junction. */ TRIED = 8;
 /** A place on a path. Hundreds are asked for in every frame, so `spot` fills the one it is given. */
 interface Spot { k: number; x: number; y: number; dx: number; dy: number; up: boolean; pace: number }
@@ -551,6 +552,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     for (const r of rides) { if (!r.kept && !r.call && !r.free) have[r.fleet] += one(r); for (let d = r.rear + 1; d <= r.front - 0.6; d += 1.9) lay(r.x + r.dx * d, r.y + r.dy * d, r.z, r.wide / 2, r); if (r.fleet === "bikes") lay(r.x, r.y, r.z, 0.45, r); }
     for (const b of world.buses?.() ?? []) for (let d = b.rear + 1.1; d < b.front - 0.6; d += 1.9) lay(b.x + b.dx * d, b.y + b.dy * d, b.z, b.wide / 2, b);
     for (const p of world.people()) lay(p.x, p.y, p.z, 0.35, null, p);
+    for (const l of world.loose?.() ?? []) lay(l.x, l.y, l.z, l.r, null, null, false, l.stuck);
     const his = world.his?.() ?? null;
     if (me.lift < 2.5 && !offered.carried) { if (his) {
       const front = rowOf(me.x, me.y, his.face, his), back = his.joint === undefined ? null : rearOf({ x: me.x, y: me.y, face: his.face }, his.joint);
@@ -755,8 +757,8 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     const { kind, draw, yard } = one, motor = lays(one);
     yard.shade.setGeometryIdAt(draw, yard.shadeAt[kind * 2 + 1]);
     if (one.model === bendy.id) { one.joint ??= 0; yard.shade.setColorAt(draw, tone.set(jointInk(one.joint, false, true), 0, 0, 1) as unknown as THREE.Color); }
-    yard.cars.setColorAt(draw, tone.set(yard.harm.stain(draw, kind, packed(new THREE.Color(one.paint)), one.harm, place), 0, motor ? 0 : STEERED, one.joint !== undefined ? jointInk(one.joint, false, true) : !motor ? drive(0.5, 0.1) : yard === depot ? lever(false, 0.5) + DARK : -1) as unknown as THREE.Color);
-    if (motor) { const { front, rear, wide, tall } = yard.list[kind], { model, x, y, z, face, harm } = one; one.car = { model, x, y, z, face, harm, kind, draw, front, rear, wide, tall, dx: Math.cos(face), dy: Math.sin(face), paint: packed(new THREE.Color(one.paint)), yard }; }
+    yard.cars.setColorAt(draw, tone.set(yard.harm.stain(draw, kind, packed(new THREE.Color(one.paint)), one.harm, place), 0, motor ? (one.bare ? emptied(one.model) : 0) : STEERED, one.joint !== undefined ? jointInk(one.joint, false, true) : !motor ? drive(0.5, 0.1) : yard === depot ? lever(false, 0.5) + DARK : -1) as unknown as THREE.Color);
+    if (motor) { const { front, rear, wide, tall } = yard.list[kind], { model, x, y, z, face, harm } = one; one.car = { model, bare: one.bare, x, y, z, face, harm, kind, draw, front, rear, wide, tall, dx: Math.cos(face), dy: Math.sin(face), paint: packed(new THREE.Color(one.paint)), yard }; }
     if (one.car && one.joint !== undefined) one.tail = { ...one.car, ...rearOf(one, one.joint) };
     parked.push(one);
     stand();

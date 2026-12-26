@@ -35,7 +35,7 @@ export const indoors = ([coat, accent, trousers, on]: Wear, seed: number): Wear 
 export const swimsuit = (colour: number, whole: boolean): Wear => [-1 - colour, whole ? 1 : 0, 0, 0];
 const inks = (list: readonly string[]): string => list.map((c) => `vec3(${[1, 3, 5].map((k) => ((Number.parseInt(c.slice(k, k + 2), 16) / 255) ** 2.2).toFixed(4)).join()})`).join(), LEGS = inks(legs);
 /** Added to the pieces somebody wears: 128 for each of the seven steps of an illness, and grey hair. */
-export const ILL = 128, GREY = 1024, /** And one more when the fine face is drawn, so that the old skin under it is not. */ BARE = 2048;
+export const ILL = 128, GREY = 1024, /** And one more when the fine face is drawn, so that the old skin under it is not. */ BARE = 2048, /** And one more for whoever sits in a bus or a train, where it is dull. */ ABOARD = 4096;
 /** Hair of any colour goes grey and keeps its locks. Loose strands have a sheet of their own; the rest is painted round the face, where it is what is dark outside the oval of eyes and mouth, and not the eyeballs in the lower corner. */
 const AGED = `if (vGarb > 0.03 && vGarb < 0.1 || vGarb > 0.3 && vGarb < 0.5) {
   const vec3 TONES3 = vec3(0.3, 0.59, 0.11); float light = dot(diffuseColor.rgb, TONES3), lock = light / max(0.004, dot(textureLod(map, vMapUv, 4.0).rgb, TONES3)), share = 1.0; vec2 q = vec2((vMapUv.x - 0.6667) * 3.0, vMapUv.y * 2.0);

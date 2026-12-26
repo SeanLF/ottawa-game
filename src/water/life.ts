@@ -6,6 +6,8 @@ import { layers } from "../world";
 import { shod } from "../pistes/shod";
 import { boat } from "./boats";
 import { comfort } from "./comfort";
+import { dockAt } from "./dock.ts";
+import { docked } from "./docked";
 import { type Guest, guestsAt, seatsAt } from "./guests";
 import { banks, offered, SITS, type Aboard, type Seat } from "../seats/places.ts";
 import { placed } from "../seats/aboard";
@@ -24,7 +26,7 @@ import { type Edges, lane, onward, type Ride, roundThings, STEP, type Stop, wher
 interface Skater { ride: Ride; pace: number; calm: boolean; kind: number; size: number; act: Act; seed: number }
 interface Afloat { at?: Helm; ride: Ride; what: number; pace: number; crew: { kind: number; act: number[]; seed: number }[] }
 type Ashore = { x: number; y: number; z: number };
-export interface BoatOffer { key: object; model: BoatKind; x: number; y: number; take: (board: (s: Seat) => boolean) => { shore: Ashore | null; people: string[]; first: boolean } | null }
+export interface BoatOffer { key: object; model: BoatKind; /** What it costs at a dock, where it is for rent. */ rent?: number | null; x: number; y: number; take: (board: (s: Seat) => boolean) => { shore: Ashore | null; people: string[]; first: boolean } | null }
 interface Ground { snow: () => number; month: () => number; wet: (x: number, y: number) => number | null; height: (x: number, y: number) => number | null; deck: (x: number, y: number) => number | null; solid: (x: number, y: number) => boolean }
 const chance = lots(4177), between = ([a, b]: number[]) => a + (b - a) * chance();
 const anyone = () => Math.floor(chance() * 4096);
@@ -36,9 +38,10 @@ export const waterside = async (scene: THREE.Scene, world: Ground & { /** A boat
   const kept = new Map<BoatKind, Helm>(), sound = recorded(sounds());
   sound.wants("lapping");
   let active: Aboard | null = null, tended = 0;
-  const water = (x: number, y: number): number | null => narrows(x, y) || world.solid(x, y) ? null : world.wet(x, y);
+  const water = (x: number, y: number): number | null => narrows(x, y) || world.solid(x, y) || (pier.stands() && dockAt(x, y)) ? null : world.wet(x, y);
   const share = (k: (typeof rules.kinds)[number]) => past() ? k.then : me.dream ? k.dream : k.today;
   const openWater = (): boolean => navigable(world.month(), world.snow());
+  const pier = docked(scene, openWater);
   const afloatHere = (model: BoatKind): boolean => openWater() && rules.kinds.some((k) => k.name === model && share(k) > 0);
   const dry = (x: number, y: number): boolean => !world.solid(x, y) && (world.wet(x, y) === null || world.deck(x, y) !== null) && world.height(x, y) !== null;
   const getShore = ({ x, y, z }: Helm, far = boatRules.shore): Ashore | null => {
@@ -97,6 +100,9 @@ export const waterside = async (scene: THREE.Scene, world: Ground & { /** A boat
         return { shore: land, people: b.crew.map(({ kind }) => list[kind].id), first: true };
       } };
     }
+    for (const b of pier.boats(boatRules.reach)) if (Math.hypot(b.at.x - x, b.at.y - y) <= boatRules.reach && afloatHere(b.kind)) yield {
+      key: b, model: b.kind, x: b.at.x, y: b.at.y, rent: b.rent, take: (board) => { if (!into(b.kind, b.at, board)) return null; pier.leaves(b); return { shore: null, people: [], first: true }; },
+    };
     for (const [model, at] of kept) if (afloatHere(model) && Math.hypot(at.x - x, at.y - y) <= boatRules.reach) yield {
       key: at, model, x: at.x, y: at.y, take: (board) => into(model, at, board) ? { shore: null, people: [], first: false } : null,
     };
@@ -167,7 +173,8 @@ export const waterside = async (scene: THREE.Scene, world: Ground & { /** A boat
       world.wake?.(at.x, at.y, at.z, at.face, b.pace, rules.kinds[b.what].long);
       seats.forEach((s, n) => { folk.put(b.crew[n].kind, at.x + Math.cos(at.face) * s, at.y + Math.sin(at.face) * s, at.z - deep - 0.16 + bob, at.face, 1, b.crew[n].act, b.crew[n].seed); });
     }
-    if (open) for (const [model, p] of kept) {
+    pier.step();
+    if (open) for (const [model, p] of [...kept, ...[...pier.boats(rules.reach)].map((b): [BoatKind, Helm] => [b.kind, b.at])]) {
       if (!afloatHere(model) || gone(p)) continue;
       const k = rules.kinds.findIndex((row) => row.name === model), m = fleet[k];
       if (m.count >= rules.room) continue;

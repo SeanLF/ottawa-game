@@ -27,7 +27,7 @@ export const paid = ({ fine, covered, sum, pays = 0 }: Rule, many: number, again
 export const due = (sheet: Sheet, all: Readonly<Record<Deed, Rule>>, again: number, /** Nobody was insured against himself in the 1890s. */ old = false): number => [...sheet].reduce((n, [what, many]) => n + costs(all[what], many, again) - (old ? 0 : paid(all[what], many, again)), 0);
 const MEANT: readonly Deed[] = ["shot", "blow", "mountie", "child"], HARMS: readonly Deed[] = ["ran", "shot", "child", "blow", "mountie", "knocked"], MANY = 3;
 /** So much harm that nobody praises him for getting away with it. */
-export const tooMuch = (sheet: Sheet): boolean => sheet.has("killed") || sheet.has("memorial") || HARMS.reduce((n, what) => n + (sheet.get(what) ?? 0), 0) >= MANY;
+export const tooMuch = (sheet: Sheet): boolean => sheet.has("killed") || sheet.has("memorial") || sheet.has("jet") || HARMS.reduce((n, what) => n + (sheet.get(what) ?? 0), 0) >= MANY;
 /** The bill: the dearest lines first, the rest in one, what the insurance pays, and a little off when he said sorry. Whoever did it on purpose hears what the insurance thinks of it. */
 export const bill = (sheet: Sheet, all: Readonly<Record<Deed, Rule>>, again = 0, insurance: { pays: readonly [string, string]; refuses: readonly string[] } = { pays: ["Insurance", "Assurance"], refuses: [] }, { regrets = false, old = false, sent = 0 }: { regrets?: boolean; old?: boolean; /** What it costs to send it, in dollars of today: a bill for nothing makes no sense. */ sent?: number } = {}): Row[] => {
   if (!sheet.size) return [];

@@ -19,5 +19,8 @@
   { "name": "Royal Canadian Navy Monument", "also": "Monument de la Marine royale canadienne; Richmond Landing; Al McWilliams; Joost Bakker; Bruce Haden", "at": [-1078, 27], "see": [-1064.8, 36.3] },
   { "name": "National Holocaust Monument", "also": "Monument national de l'Holocauste; Daniel Libeskind; Claude Cormier; Edward Burtynsky; Gail Lord; Doris Bergen", "at": [-1428, -386], "see": [-1385, -396] },
   { "name": "Ādisōke", "also": "Adisoke; Ottawa Public Library; Library and Archives Canada; Bibliothèque publique d'Ottawa; Bibliothèque et Archives Canada; central library; bibliothèque centrale; 555 Albert Street; Diamond Schmitt; KWC", "at": [-1033, -556], "see": [-1004, -604] },
-  { "name": "Cliff Energy Centre", "also": "Centre énergétique Cliff; Cliff plant; centrale Cliff; heating plant", "at": [-826, 100], "see": [-921, 125] }
+  { "name": "Cliff Energy Centre", "also": "Centre énergétique Cliff; Cliff plant; centrale Cliff; heating plant", "at": [-826, 100], "see": [-921, 125] },
+  { "name": "Civic Hospital", "also": "Ottawa Civic Hospital; The Ottawa Hospital, Civic Campus; The Ottawa Hospital - Civic Campus; Hôpital Civic; Campus Civic; 1053 Carling Avenue; emergency; air ambulance", "at": [-1868, -3262], "see": [-1930, -3140], "alone": true },
+  { "name": "Dow's Lake Boat Dock", "also": "Dow's Lake Pavilion; canoe; kayak; rowboat; boat rental; Pavillon du lac Dow; canot; location de bateaux", "at": [-691, -2694], "see": [-670, -2694] },
+  { "name": "Rideau Canal Boat Dock", "also": "canoe; kayak; rowboat; tour boat; boat rental; canot; croisière sur le canal", "at": [349, 350], "see": [372, 336] }
 ]

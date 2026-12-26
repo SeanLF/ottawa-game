@@ -49,10 +49,15 @@ void snowGear(float code, inout vec3 p, inout vec3 n, vec4 own) {
   else if (code > 14.5) { float side = floor(own.w / 2000.0) * 0.0314159265; vec3 pin = vec3(0.0, 0.0, gear.w); p = aboutY(p - pin, side) + pin; n = aboutY(n, side); }
   else { vec3 pin = vec3(0.0, gear.zw); p = aboutX(p - pin, -gear.y * lift) + pin; n = aboutX(n, -gear.y * lift); }
 }
+void loadGear(float code, inout vec3 p, inout vec3 n, float turn) {
+  float all = floor((turn + 2.0) / 4.0), gone = floor(all / 128.0) / 127.0, open = mod(all, 128.0) / 127.0; vec3 pin = vec3(0.0, gear.yz);
+  if (code < 40.5) { if (gone > 0.99) { p = pin; return; } p = mix(p, vec3(p.x, pin.yz + (p.yz - pin.yz) * 0.3), gone); }
+  p = aboutX(p - pin, gear.w * open) + pin; n = aboutX(n, gear.w * open);
+}
 void geared(inout vec3 p, inout vec3 n, vec4 own) {
-  float code = floor(gear.x + 0.5); if (code < 0.5) return; if (code > 8.5) { snowGear(code, p, n, own); return; }
+  float code = floor(gear.x + 0.5); if (code < 0.5) return; if (code > 39.5) { loadGear(code, p, n, own.z); return; } if (code > 8.5) { snowGear(code, p, n, own); return; }
   float crank = mod(own.w, 10.0), raise = floor(own.w / 10.0) * 0.01, roll = own.y / max(gear.z, 0.1); vec3 at = gear.yzw;
-  if (code < 2.5) { p = aboutX(p - at, roll); n = aboutX(n, roll); if (code > 1.5) { p = aboutY(p, own.z); n = aboutY(n, own.z); } p += at; }
+  if (code < 2.5) { p = aboutX(p - at, roll); n = aboutX(n, roll); if (code > 1.5) { float turn = own.z - floor((own.z + 2.0) / 4.0) * 4.0; p = aboutY(p, turn); n = aboutY(n, turn); } p += at; }
   else if (code < 3.5) { p = aboutX(p - at, crank) + at; n = aboutX(n, crank); }
   else if (code < 5.5) { float s = code < 4.5 ? 1.0 : -1.0; vec3 arm = vec3(0.0, s * ${f(frame.crank)}, 0.0); p += aboutX(arm, crank) - arm; }
   else if (code < 7.5) { if (code > 6.5) { p = aboutX(p - at, roll) + at; n = aboutX(n, roll); } vec3 pin = at - vec3(0.0, ${f(Math.cos(axis) * frame.rake)}, ${f(Math.sin(axis) * frame.rake)}); p = aboutHead(p - pin, own.z) + pin; n = aboutHead(n, own.z); }
@@ -61,6 +66,8 @@ void geared(inout vec3 p, inout vec3 n, vec4 own) {
 vec3 paintOf(float packed) { vec3 c = vec3(floor(packed / 65536.0), floor(mod(packed, 65536.0) / 256.0), mod(packed, 256.0)) / 255.0; return c * c; }`;
 export const packed = (c: THREE.Color): number => [c.r, c.g, c.b].reduce((all, v) => all * 256 + Math.round(Math.sqrt(Math.max(0, Math.min(1, v))) * 255), 0);
 export const drive = (crank: number, raise: number): number => ((crank % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2) + Math.max(0, Math.round(raise * 100)) * 10;
+/** The turn of the front wheels, and with it how far the stakes, the box or the hatch of a truck are open and how much of its load is gone, both from 0 to 1. */
+export const laden = (turn: number, open: number, gone: number): number => turn + 4 * (Math.round(open * 127) + 128 * Math.round(gone * 127));
 const busInk = 160 / 255;
 const coats = coated(packed), winterLoad = { value: 0 }, snowLoad = { value: new THREE.Color(works.stock.snow) };
 const paintwork = (own: boolean, lit: boolean, table: ReturnType<typeof harmUniform>, steerJoint: boolean) => {

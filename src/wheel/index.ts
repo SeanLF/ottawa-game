@@ -45,6 +45,9 @@ export const shows = (s: Slot): boolean => lit(s) || (here(s) && season(s) === n
 export const slotsOf = (page: number): Slot[] => pages[page].slots.filter(shows);
 /** What this city has, but at another time of the year. */
 export const resting = (page: number): Slot[] => pages[page].slots.filter((s) => here(s) && !shows(s));
+/** What drives, flies or floats in this city and he never took: the menu shows its shape and says where it is. */
+export const unmet = (s: Slot): boolean => s.found !== undefined && !shows(s);
+export const missing = (page: number): Slot[] => pages[page].slots.filter((s) => unmet(s) && !tooSmall(s) && world.get().game !== "goose" && known(s, world.get().style, world.get().game));
 /** Its number on the keyboard, 0 for none: what stands in for another has the number of that one. */
 export const numberOf = (quick: readonly string[], s: Slot): number => { const own = quick.indexOf(s.id); if (own >= 0 || !s.instead) return own + 1; const it = all.get(s.instead); return it && !shows(it) ? quick.indexOf(it.id) + 1 : 0; };
 /** His words for it in this city. */

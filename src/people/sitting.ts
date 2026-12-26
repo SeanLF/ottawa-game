@@ -9,6 +9,8 @@ const RAD = Math.PI / 180, SIDES = [["l", 1], ["r", -1]] as const, UP = new Vect
 const facing = (yaw: number, nod: number): Quaternion => new Quaternion().setFromAxisAngle(UP, yaw * RAD).multiply(new Quaternion().setFromAxisAngle(LEFT, nod * RAD));
 interface Hold { spot: Vector3; fingers: Vector3; palm: Vector3 }
 const LOOK: Record<Place, [yaw: number, nod: number][]> = { sit: [[0, 4], [22, 8], [-18, 14]], phone: [[-4, 34], [-8, 28]], left: [[52, 4], [66, 9]], right: [[-52, 4], [-66, 9]], stand: [[8, 6], [-34, 10]], drive: [[0, 5]] };
+/** How far the head is turned to the left, in radians. */
+export const headed = (place: Place, k: number): number => LOOK[place][k][0] * RAD;
 export const phoneIn = (k: number): Hold => ({ spot: v(-0.06 - k * 0.03, 0.36 + k * 0.04, 0.3), fingers: v(0.5, 0.62, 0.55), palm: v(0.08, 0.66, -0.75) });
 export const chosen = (place: Place, seed: number, people: number): { who: number; pose: number; phase: number } => { const own = Math.abs(Math.floor(seed)), toss = (k: number) => { const n = Math.sin(own * 12.9898 + k * 78.233) * 43758.5453; return n - Math.floor(n); }; return { who: (own * 7 + 3) % people, pose: Math.floor(toss(1) * PLACES[place]), phase: Math.floor(toss(2) * 16) / 16 }; };
 /** `sinks` lowers the hands onto thinner thighs. */
