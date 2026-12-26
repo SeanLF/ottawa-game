@@ -10,6 +10,7 @@ import laid from "./laid.json" with { type: "json" };
 import sky from "./shows.json" with { type: "json" };
 import { TEAMS } from "./teams.ts";
 import { isHill } from "./slides/hill.ts";
+import { isTug } from "./tug/match.ts";
 import { all, attends, awaits, covers, named, on, soon, when } from "./on.ts";
 
 const { crews } = kitchens;
@@ -52,7 +53,7 @@ test("pieces are known models, keep clear of works of art and stay away from the
     const event = rows.find((e) => e.id === id);
     assert.ok(event, `${id} is laid out but not in the table`);
     for (const [model, x, y] of pieces) {
-      assert.ok(model in models || isHill(model) || Object.hasOwn(carvings, model.replace("carved_", "")), model);
+      assert.ok(model in models || isHill(model) || isTug(model) || Object.hasOwn(carvings, model.replace("carved_", "")), model);
       if (!hangs(model)) for (const [a, b, r] of event.free) assert.ok(Math.hypot(a - x, b - y) >= r, `${id}: ${model} at ${x}, ${y} stands on a work of art`);
       for (const [a, b, r] of QUIET) assert.ok(Math.hypot(a - x, b - y) >= r, `${id}: ${model} at the War Memorial`);
     }
