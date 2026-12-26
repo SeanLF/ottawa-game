@@ -3,6 +3,7 @@ import type { Folk, Person } from "../folk";
 import { heft } from "../weight.ts";
 import { fallen, type Fallen, scene, type Thrown } from "./fallen.ts";
 import { himself } from "./himself.ts";
+import type { Kick, Skid } from "./skids.ts";
 import type { Thrown as Thing } from "./things.ts";
 import { type Lands, type Physics, physics, type Rolling, type Site } from "./index.ts";
 import numbers from "./numbers.json" with { type: "json" };
@@ -22,13 +23,13 @@ export const isShaped = (r: Pick<Wheeled, "fleet" | "team" | "model">): boolean 
 export const tumbling = (() => {
   let world: Physics | null = null, people: Fallen<Person> | null = null, folk: Folk | null = null;
   const speedOf = (p: Person): Thrown["speed"] => { const g = folk?.parts.get(p)?.gait; return scene(g?.vx ?? 0, g?.vy ?? 0); };
-  const his = himself(() => world);
+  const his = himself(() => world), sliding = new Set<object>();
   return {
     begins: ({ height, walls, posts, wheeled, his: own }: City): void => {
       world = physics({ height, walls, posts, rides: function* (near): Iterable<Rolling> {
         const mine = own();
         if (mine) yield mine;
-        for (const list of wheeled()) for (const r of list) if (isWheeled(r) && near(r)) { const model = r.model ?? r.fleet ?? BUS, v = r.v ?? 0; yield { of: r, model, x: r.x, y: r.y, z: r.z, front: r.front, rear: r.rear, wide: r.wide, face: Math.atan2(r.dy, r.dx), vx: r.dx * v, vy: r.dy * v, heavy: heavyOf(r) }; }
+        for (const list of wheeled()) for (const r of list) if (!sliding.has(r) && isWheeled(r) && near(r)) { const model = r.model ?? r.fleet ?? BUS, v = r.v ?? 0; yield { of: r, model, x: r.x, y: r.y, z: r.z, front: r.front, rear: r.rear, wide: r.wide, face: Math.atan2(r.dy, r.dx), vx: r.dx * v, vy: r.dy * v, heavy: heavyOf(r) }; }
       } });
     },
     warm: (): void => { world?.warm(); },
@@ -50,6 +51,13 @@ export const tumbling = (() => {
     /** Something in the street is knocked over or thrown. Null when there is no room or no engine: then it falls as before. */
     throws: (thing: Thing, then: Lands): number | null => world?.throws(thing, then) ?? null,
     leaves: (slot: number): void => { world?.leaves(slot); },
+    /** This car slides from now on, until it stands. Null when there is no room or no engine. */
+    skids: (car: object, how: Skid, then: Lands): number | null => {
+      const slot = world?.skids(how, (lies, out, at) => { if (lies) sliding.delete(car); then(lies, out, at); }) ?? null;
+      if (slot !== null) sliding.add(car);
+      return slot;
+    },
+    kicks: (slot: number, by: Kick): void => { world?.kicks(slot, by); },
     step: (dt: number): void => { if (folk && people) people.step(folk.people); world?.step(dt); },
     now: () => ({ ...(world?.now() ?? { falls: 0, things: 0, ms: 0 }), ready: world?.ready() ?? false, crowd: people !== null, at: { x: me.x, y: me.y } }),
   };

@@ -3,6 +3,9 @@ import * as THREE from "three";
 import { days, lure, nooks } from "./day";
 import { aftermath } from "./people/aftermath.ts";
 import { tumbling } from "./physics/city.ts";
+import { bangs } from "./crash/bangs";
+import { bodyOf, crashing, type Other } from "./crash/cars";
+import { type Car, dents, wronged } from "./harm/harm";
 import { terrace } from "./day/terrace";
 import { benches as sitters } from "./people/benches";
 import { bulk } from "./people/bolt.ts";
@@ -61,7 +64,7 @@ import { fair } from "./player/beat.ts";
 import { fade } from "./player/fade";
 import { smear } from "./player/smear";
 import { around as shelter, boxesOf } from "./player/cover.ts";
-import { standing as halted } from "./harm/standing";
+import { jolted, standing as halted } from "./harm/standing";
 import { pace } from "./player/pace";
 import { behind } from "./behind";
 import { taken } from "./player/taken";
@@ -268,7 +271,7 @@ const rung = alarms(scene);
 const gardens: { now: Awaited<ReturnType<typeof yards>> | null } = afterwards("yards", () => outskirts.then((out) => yards(scene, { height: out.height, near: out.near, hide: out.hide, stuff: () => stuff.now, clock: () => uni.uT.value })));
 const cutting = fade(canvas, beat.surface), streaks = smear(renderer);
 const soil = paving(land);
-const walker = player({ blocks, land: { ...land, height: (x, y) => { const z = land.height(x, y); return z === null ? null : z + (groomed.now?.over(x, y) ?? 0); } }, camera, mall: (x, y) => indoor?.at(x, y) ?? null, rides: () => [...(wheels.now?.rides ?? []), ...(wheels.now?.stands() ?? []), ...(buses.now?.rides ?? []), ...frost.small()], named: (box) => wheels.now?.named(box) ?? "bus", yields: (box, dx, dy) => { const street = wheels.now, one = street?.rides.find((r) => r === box); if (!street || !one) return 1; const mine = share(weightOf(walker.pose().ride), heft(one)); if (mine < 1) street.nudge(one, dx * (1 - mine), dy * (1 - mine)); return mine; }, decks, people: () => crowd.now?.people ?? [], walks: started().then(() => pause(1500)).then(walks), far: (x, y) => beyond.now?.height(x, y) ?? null, ready: (x, y) => { const i = Math.floor(x / CELL), j = Math.floor(y / CELL); return sourced(i, j) ? doors.ready(i, j) === 1 : beyond.now?.there(x, y) ?? false; }, fade: cutting, ice: iceAt, paved: soil.paved, foots: (x, y) => levelAt(floor, x, y) });
+const walker = player({ blocks, land: { ...land, height: (x, y) => { const z = land.height(x, y); return z === null ? null : z + (groomed.now?.over(x, y) ?? 0); } }, camera, mall: (x, y) => indoor?.at(x, y) ?? null, rides: () => [...(wheels.now?.rides ?? []), ...(wheels.now?.stands() ?? []), ...(buses.now?.rides ?? []), ...frost.small()], named: (box) => wheels.now?.named(box) ?? "bus", yields: (box, dx, dy) => { const street = wheels.now, one = street?.rides.find((r) => r === box); if (!street || !one) return crashed.fresh(box) ? 0 : 1; if (crashed.fresh(one)) return 0; const mine = share(weightOf(walker.pose().ride), heft(one)); if (mine < 1) street.nudge(one, dx * (1 - mine), dy * (1 - mine)); return mine; }, clashes: (box, him, at, n) => crashed.met(box, him, at, n), decks, people: () => crowd.now?.people ?? [], walks: started().then(() => pause(1500)).then(walks), far: (x, y) => beyond.now?.height(x, y) ?? null, ready: (x, y) => { const i = Math.floor(x / CELL), j = Math.floor(y / CELL); return sourced(i, j) ? doors.ready(i, j) === 1 : beyond.now?.there(x, y) ?? false; }, fade: cutting, ice: iceAt, paved: soil.paved, foots: (x, y) => levelAt(floor, x, y) });
 feet.now = treads(() => { const deck = deckAt(me.x, me.y); return { room: inDoors(), ice: walker.onIce(), deck: deck !== null && Math.abs((walker.eye() ?? 0) - deck) < 1, roof: me.lift > 1.5, on: soil.under(me.x, me.y), snow: uni.uSeason.value.x, dream: me.dream > 0.5, past: past() }; });
 mall = late("mall", (inDoors() ? Promise.resolve() : opened().then(() => wait(2500)).then(() => comes(HALLS))).then(() => inside(scene, renderer, camera, () => (indoor?.at() ?? null) === mall.now)).then((m) => { if (me.indoors !== null && !indoor?.elsewhere()) walker.stand(m.walk.story(me.indoors).floor); return m; }).catch((e) => { if (!indoor?.elsewhere()) me.indoors = null; throw e; }));
 indoor = buildings({ outdoors: scene, renderer, camera, mall: () => mall.now, centred: () => centred.now, past, stand: walker.stand, blocks: stand, height: land.height, frees: (at, out) => stuff.now?.frees(at, out) ?? (() => {}), cars: () => wheels.now ?? null, puts: (car) => takes.his(car) });
@@ -278,6 +281,24 @@ const sitting = resting(walker), shops = shopping({ mall: halls, room: () => ind
 const wall = (x: number, y: number): boolean => land.roof(x, y) > me.lift || !dry(floor, x, y);
 let gameWalks: number[][] = [];
 void walks().then((all) => { gameWalks = all; }, () => {});
+/** Cars that a crash has torn off their way, and what they meet. */
+const crashed = (() => {
+  const heavy = (box: object): number => { const { fleet = "cars", model = fleet } = box as { fleet?: string; model?: string }; return heft({ fleet, model }); };
+  const bang = (all: readonly object[], hit: object, at: { x: number; y: number }, into: number): void => { for (const one of all) if ("model" in one) dents(one as Car, at, into); jolted(hit, uni.uT.value); bangs({ left: Math.sin(Math.atan2(at.y - me.y, at.x - me.x) - me.look), far: Math.hypot(at.x - me.x, at.y - me.y) }, into); };
+  const cars = crashing({
+    slides: (box) => wheels.now?.slides(box) ?? null, heavy, speed: (box) => { const v = (box as { v?: number }).v ?? 0; return { vx: box.dx * v, vy: box.dy * v }; },
+    others: () => [...(wheels.now?.rides ?? []), ...(wheels.now?.stands() ?? []), ...(buses.now?.rides ?? [])] as Other[],
+    world: tumbling, people: () => (crowd.now?.people ?? []).filter((p) => !crowd.now?.parts.get(p)?.told), free: (x, y) => !land.solid(x, y),
+    met: (a, b, at, into) => { bang([a, b], b, at, into); }, now: () => uni.uT.value,
+  });
+  /** For something as heavy as a truck a car is no hindrance, and nothing else notes that it was hit. */
+  const met = (box: object, him: { vx: number; vy: number; face: number; spin: number }, at: { x: number; y: number }, n: { x: number; y: number }): ReturnType<typeof cars.met> => {
+    const { ride } = walker.pose(), body = ride ? takes.body(ride) : null, mine = weightOf(ride), got = body?.steel ? cars.met(box as Other, bodyOf({ x: me.x, y: me.y, ...him, ...body }, mine, him.spin), at, n) : null;
+    if (got && share(mine, heavy(box)) === 0) { bang([box], box, at, Math.hypot(him.vx, him.vy)); if ("model" in box) wronged.push({ car: box as Car, by: "crash" }); }
+    return got;
+  };
+  return { ...cars, met };
+})();
 const site: Stage = { yard: (x, y, far) => gardens.now?.car(x, y, far) ?? null, under: (x, y) => soil.under(x, y), mall: halls, howLow: () => crouched().much, floorLevel: () => (mall.now?.holds() ? me.indoors ?? null : null), walks: () => gameWalks, roads: ways, water: (x, y) => land.wet(x, y) !== null, highway: (x, y) => shutAt(x, y, floor.height(x, y) ?? 0), crowd: () => crowd.now, built: (x, y) => land.at(x, y) !== undefined, player: () => (inDoors() || me.lift > 3 ? null : { x: me.x, y: me.y, still: walker.speed() < 0.2, rides: walker.pose().ride !== null }), free: (x, y) => !land.solid(x, y) && dry(floor, x, y), shops: (x, y) => blocks.get(`${Math.floor(x / CELL)},${Math.floor(y / CELL)}`)?.signs ?? [],
   view: { scene, camera, breaks: { struck: (from, to, reach) => (inDoors() ? null : knocks.struck(from, to, reach)), pane: (at, to, much) => (inDoors() ? null : knocks.pane(at, to, much)), warms: () => { knocks.warms(); } }, hit: (px, py) => hit(px, py), ray: (from, way, far) => ray(from, way, far), seize: (to) => pointer.seize(to), wall, push: (dx, dy) => { if (passes(wall, me.x, me.y, me.x + dx, me.y + dy)) { me.x += dx; me.y += dy; } }, warm: async (things) => { for (const o of things) await renderer.compileAsync(o, camera, scene); } }, street: () => wheels.now, pose: walker.pose, turn: walker.turn, throws: walker.throws, pushes: walker.pushed, rises: walker.rises, machines: frost.small, lends: frost.lends, above: { top: (x, y) => (land.height(x, y) ?? 0) + Math.max(0, land.roof(x, y)), covered: () => { const { z } = walker.pose(), over = [deckAt(me.x, me.y), past() ? null : overAt(me.x, me.y)]; return inDoors() || roofAt(me.x, me.y, z) !== null || over.some((lid) => lid !== null && lid > z + 2); }, buses: () => coaches(buses.now?.rides ?? []) }, brings: (x, y) => leave(x, y), docks: (to) => { walker.binds(to !== null); if (to) { Object.assign(me, { x: to.x, y: to.y, lift: 0, indoors: to.level, tilt: 0 }); walker.stand(to.z); walker.turn(to.look); } }, rolling: () => [...(wheels.now?.rides ?? []), ...(buses.now?.rides ?? []), ...frost.small()], stands: stands(() => stuff.now?.list), ground: (x, y) => land.height(x, y) ?? me.lift, posts: land.posts }, play = games(site), takes = taking(site);
 const bars = drinking({ walker, counter: () => { const at = indoor?.at()?.till(walker.eye() ?? 0); return at?.kind === "bar" && !serves(at); }, signs: () => (past() ? aged.now?.up.values() ?? [] : [...blocks.values()].filter((b) => Math.hypot(b.i * CELL + HALF - me.x, b.j * CELL + HALF - me.y) < CELL * 1.2)), ground: (x, y) => land.height(x, y), free: site.free, fade: cutting, leaves: () => takes.law.leaves() });
@@ -412,7 +433,7 @@ known.catch(() => ui.broken());
 const probe = probing({ asked: ask.has("probe"), minds: lean && !still });
 const nerd = stats(renderer, () => ({ blocks: blocks.size, growing: city.busy.size, built: city.took(), fronts: [...blocks.values()].filter((t) => t.fronts?.group).length, x: me.x, y: me.y, height: (walker.eye() ?? 0) + me.lift, speed: walker.speed(), scale: sharp, finished: beat.finished() })), log = report(renderer, still, buildOf(mine), probe.told), start = performance.now();
 input.on("stats", nerd.cycle);
-if (still) Object.assign(window, { lab: Object.assign(lab, { alarm, justice, shops: () => indoor?.shops() ?? [], now: () => uni.uT.value, happen, onHappen, knocks: () => knocks, street: () => stuff.now, traffic: () => wheels.now, people: () => crowd.now, takes, renderer, scene, mall: halls, homes, tiles: blocks, camera, THREE, hit, pointer, beat, me, land, solid: land.solid, wallAt, trip: walker.trip, walker, turn: walker.turn, drowned: walker.drowned, world, cast: shadows.drawn, sunWay, frost, seen }) });
+if (still) Object.assign(window, { lab: Object.assign(lab, { alarm, justice, shops: () => indoor?.shops() ?? [], now: () => uni.uT.value, happen, onHappen, knocks: () => knocks, street: () => stuff.now, crashed, traffic: () => wheels.now, people: () => crowd.now, takes, renderer, scene, mall: halls, homes, tiles: blocks, camera, THREE, hit, pointer, beat, me, land, solid: land.solid, wallAt, trip: walker.trip, walker, turn: walker.turn, drowned: walker.drowned, world, cast: shadows.drawn, sunWay, frost, seen }) });
 
 /** What has to stand around him before the city is shown. Everything else may still arrive, but farther away. */
 /** Parts whose absence would look broken near him. Everything else comes when it is ready. */
@@ -555,7 +576,7 @@ const LIFE: readonly { name: string; out: boolean; part: (dt: number, out: boole
   { name: "bars", out: false, part: (dt) => { bars.step(dt); } },
   { name: "emotes", out: false, part: (dt) => { emotes.step(dt); } },
   { name: "witness", out: true, part: () => { witness.step(); } },
-  { name: "falls", out: true, part: (dt) => { if (crowd.now) tumbling.joins(crowd.now); tumbling.step(dt); } },
+  { name: "falls", out: true, part: (dt) => { if (crowd.now) tumbling.joins(crowd.now); crashed.step(); tumbling.step(dt); } },
   { name: "wild", out: true, part: (dt) => { animals.now?.step(dt); } },
   { name: "crowd", out: true, part: (dt) => { crowd.now?.step(dt); } },
   { name: "music", out: false, part: () => { band({ style: world.get().style, leaves: takes.law.leaves() }); } },
