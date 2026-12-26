@@ -1,4 +1,5 @@
-import { note } from "../chrome/view";
+import { note, see } from "../chrome/view";
+import { isArm } from "../melee/blades.ts";
 import { me, uni } from "../core";
 import type { Folk, Person } from "../folk";
 import { type Field, field } from "../games/zombies/field.ts";
@@ -19,7 +20,7 @@ const NOTHING: ReturnType<Officers["step"]> = { seen: false, held: null, floored
 /** He shot in a house and is still in it: the door the others wait at, what they say there, and the two who come in after him. */
 export const raid = (site: Site, rules: Chase, sound: ReturnType<typeof whistle>) => {
   const all = new WeakMap<Folk, { made: Officers | null }>();
-  let now: Siege | null = null, door: Door | null = null, made: Officers | null = null, last = -Infinity, told = -Infinity, turn = 0, map: Field | null = null;
+  let now: Siege | null = null, door: Door | null = null, made: Officers | null = null, last = -Infinity, told = -Infinity, asked = -Infinity, turn = 0, map: Field | null = null;
   const way = (x: number, y: number): number | null => {
     const known = panic.known();
     if (!known) return null;
@@ -39,13 +40,15 @@ export const raid = (site: Site, rules: Chase, sound: ReturnType<typeof whistle>
     last = t;
     return { x: ax + (bx - ax) * u, y: ay + (by - ay) * u, z: s.floor, face: Math.atan2(ay - by, ax - bx) };
   };
+  /** Only the first of them says it aloud. */
+  const asks = (p: Person): void => { const t = uni.uT.value; if (t - asked < siege.after) return; asked = t; note({ symbol: "bubble.left.fill", says: siege.asks }, SPEAKS); utters(p, siege.asks, t); };
   const brings = ({ crowd, house: { scene } }: Siege): void => {
     if (!crowd) return;
     const had = all.get(crowd);
     if (had) { made = had.made; return; }
     const one: { made: Officers | null } = { made: null };
     all.set(crowd, one);
-    import("./officers.ts").then((m) => m.officers({ ...site, view: site.view && { ...site.view, scene }, free: (x, y) => panic.known()?.open(x, y) ?? false, crowd: () => crowd, fallen: (p) => panic.of(p)?.does === "hit", serves: () => false, room: { enters, way } }, rules, COMES, sound)).then((got) => { one.made = got; }).catch((e: unknown) => { all.delete(crowd); console.warn("nobody comes in", String(e)); });
+    import("./officers.ts").then((m) => m.officers({ ...site, view: site.view && { ...site.view, scene }, free: (x, y) => panic.known()?.open(x, y) ?? false, crowd: () => crowd, fallen: (p) => panic.of(p)?.does === "hit", serves: () => false, room: { enters, way, asks } }, rules, COMES, sound)).then((got) => { one.made = got; }).catch((e: unknown) => { all.delete(crowd); console.warn("nobody comes in", String(e)); });
   };
   const leaves = (): void => { made?.step(0, 0, false, 0); made = null; map = null; last = -Infinity; panic.guarded(null); };
   return {
@@ -73,7 +76,7 @@ export const raid = (site: Site, rules: Chase, sound: ReturnType<typeof whistle>
       panic.readies(s.house, s.floor);
       if (!made) { if (uni.uT.value - s.since > siege.after / 2) brings(s); return NOTHING; }
       panic.guarded(made);
-      return made.step(dt, count, true, speed, him);
+      return made.step(dt, count, true, speed, { ...him, holds: isArm(see("hand")) });
     },
     is: (p: Person): boolean => made?.is(p) ?? false,
     hurt: (p: Person, part: Part, much?: number): boolean => made?.hurt(p, part, much) ?? true,

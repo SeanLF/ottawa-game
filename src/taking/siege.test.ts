@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import french from "../shell/fr.json" with { type: "json" };
-import { due, place, siege, watched } from "./siege.ts";
+import { due, mayShoot, place, siege, watched } from "./siege.ts";
 
 const DOOR = { x: 10, y: 5, out: 0.7 };
 test("they stand before the door in a half circle, look at it and leave room between them", () => {
@@ -30,4 +30,8 @@ test("two come in after a while, and others only a while after the last one", ()
   runs(105, 160);
   assert.ok(came.length === siege.pair && came[0] > 100 + siege.after);
 });
-test("what they say is there in French", () => { for (const line of [...siege.says, ...siege.plain]) assert.ok(line in french, line); });
+test("what they say is there in French", () => { for (const line of [...siege.says, ...siege.plain, siege.asks]) assert.ok(line in french, line); });
+test("whoever comes in waits for the weapon to be put away before the first shot, and not again after that", () => {
+  assert.equal(mayShoot(100, 0.9, 100), 100 + siege.patience);
+  assert.equal(mayShoot(130, 0.9, 100), 130.9);
+});

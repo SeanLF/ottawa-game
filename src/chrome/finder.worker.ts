@@ -15,10 +15,12 @@ const get = async <T>(path: string): Promise<T> => { const r = await fetch(path)
 const once = <T>(make: () => Promise<T>) => { let made: Promise<T> | null = null; return () => (made ??= make().catch((e) => { made = null; throw e; })); };
 const more = Promise.withResolvers<More>();
 const names = once(async () => {
-  const [{ rooms, stalled, book }, given, marks, plan] = await Promise.all([more.promise, get<Row[]>("/models/finds-names-2.json"), get<Mark[]>("/models/index.json"), get<Inside["plan"]>(way("/indoor")).catch((e: unknown) => { console.warn("no shops of the shopping centre to search", String(e)); return null; })]), largest = new Map<string, Mark>(), rows = atStalls(given, stalled);
+  const [{ rooms, stalled, book }, given, marks, plan] = await Promise.all([more.promise, get<Row[]>("/models/finds-names-2.json"), get<Mark[]>("/models/index.json"), get<Inside["plan"]>(way("/indoor")).catch((e: unknown) => { console.warn("no shops of the shopping centre to search", String(e)); return null; })]), largest = new Map<string, Mark>(), halls = new Set(rooms.map((r) => r[8]?.house)), rows = atStalls(given, stalled).map((r): Row => (r[2] !== "street" && halls.has(r[0]) ? r.with(5, Math.max(HALL, r[5])) as Row : r));
   for (const m of marks) if (m.r > (largest.get(m.name)?.r ?? 0)) largest.set(m.name, m);
   return finder([...known.map(({ name, also, at: [x, y], level }): Row => [name, also, "landmark", x, y, 4, null, level]), ...[...largest.values()].map(({ name, mx, my }): Row => [name, [HILL.test(name) ? "Parliament Hill" : "", book[name] ?? ""].filter(Boolean).join("; "), "landmark", mx, my, 3]), ...rooms, ...(plan ? withShops(rows, plan) : rows)]);
 });
+/** A house that has a hall behind its door weighs as much as a landmark, so that a side street named after it does not come first. */
+const HALL = 3;
 /** The house numbers may not be passed on (Overture marks those of Ottawa LicenseRef-Proprietary), so the public page finds streets only. */
 const streets = once(async () => (PUBLIC ? null : homes(await get<Street[]>("/models/finds-homes-1.json"))));
 self.addEventListener("message", async ({ data }: MessageEvent<Ask | More>) => {

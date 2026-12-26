@@ -19,5 +19,7 @@ export const watched = <T extends { at: Point }>(doors: readonly T[], him: { x: 
   const far = (d: T): number => Math.hypot(d.at[0] - him.x, d.at[1] - him.y), best = doors.reduce<T | null>((a, b) => (a && far(a) <= far(b) ? a : b), null);
   return now && best && doors.includes(now) && far(now) - far(best) < table.keeps ? now : best;
 };
+/** When one of those inside may shoot once he takes aim. `asked` is when he first asked for the weapon to be put away. */
+export const mayShoot = (t: number, settles: number, asked: number): number => Math.max(t + settles, asked + table.patience);
 /** Whether one more comes in: two together some time after his first shot, and others for those who are down after the same time again. `last` is when the last one came. */
 export const due = (t: number, { since, last, on }: { since: number; last: number; on: number }): boolean => t - since >= table.after && on < table.pair && (last < since || t - last < TOGETHER || t - last > table.after);
