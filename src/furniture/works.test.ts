@@ -9,8 +9,8 @@ import works from "./works.json" with { type: "json" };
 const generic: Kind = { name: "art", city: 0, see: 260, near: 45, looks: [{ parts: [["art_loop"]] }], solid: [[0, 0, 0.62]] }, bench: Kind = { ...generic, name: "bench", looks: [{ parts: [["bench_back"]] }] };
 const rows: Record<string, Row[]> = { "1,5": [[0, 178.53, 756.95, 0.526, 3253, null, 1, "Ottawa Sign"], [1, 178, 757, 0, 1], [0, 163.18, 820.24, 0, 1]] }, made = withWorks({ kinds: [generic, bench], rows }), sign = works.findIndex((w) => w.name === "Ottawa Sign");
 const { parts, stands } = standing(made.kinds ?? [], (made.rows?.["1,5"] ?? []).filter(([kind]) => kind === 2 + sign));
-test("the ring at York Street gives way to the letters, and what is no artwork stays", () => {
-  assert.deepEqual((made.rows?.["1,5"] ?? []).slice(0, 2), [rows["1,5"][1], rows["1,5"][2]]);
+test("no made-up ring stands anywhere in the city, and what is no artwork stays", () => {
+  assert.deepEqual((made.rows?.["1,5"] ?? []).filter(([kind]) => kind < 2), [rows["1,5"][1]]);
   assert.equal(rows["1,5"].length, 3);
 });
 test("seen from the market they spell OTTAWA from left to right", () => {
