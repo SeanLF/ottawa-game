@@ -8,7 +8,7 @@ import { about } from "../rides/board";
 import { colourOf } from "../planes/coats";
 import { jet as his } from "../planes/jet";
 import { clear, paint } from "../planes/look";
-import { kinds } from "../planes/shapes";
+import { kinds, shared } from "../planes/shapes";
 import type { Flyer } from "./flight.ts";
 import { aloft, eased } from "./parts";
 
@@ -22,8 +22,8 @@ const flame = (): THREE.BufferGeometry => {
 };
 /** The airliner he took, in the paint it had. */
 export const jet = async (scene: THREE.Scene, _row: Flyer): Promise<Drawer> => {
-  const floor = { value: 0 }, all = new THREE.Group(), shapes = kinds(), made = shapes.map((kind, n) => {
-    const g = kind.body.clone(), body = new THREE.InstancedMesh(g, paint(kind, ["airliner", "turboprop", "small", "fighter"][n]), 1), shade = new THREE.Mesh(g, dress(dark(), true, { uFloor: floor }, false)), coat = new THREE.InstancedBufferAttribute(new Float32Array(4), 4), whole = new THREE.Group();
+  const floor = { value: 0 }, all = new THREE.Group(), shapes = await kinds(), made = shapes.map((kind, n) => {
+    const g = shared(kind.body), body = new THREE.InstancedMesh(g, paint(kind, ["airliner", "turboprop", "small", "fighter"][n]), 1), shade = new THREE.Mesh(g, dress(dark(), true, { uFloor: floor }, false)), coat = new THREE.InstancedBufferAttribute(new Float32Array(4), 4), whole = new THREE.Group();
     g.setAttribute("coat", coat);
     body.setMatrixAt(0, new THREE.Matrix4());
     body.frustumCulled = shade.frustumCulled = false;
@@ -40,7 +40,7 @@ export const jet = async (scene: THREE.Scene, _row: Flyer): Promise<Drawer> => {
   all.name = "my jet";
   all.visible = false;
   scene.add(all);
-  let nose = 0, burns = 0;
+  let nose = 0, burns = 0, sat = 0;
   return (dt, p) => {
     all.visible = p !== null;
     if (!p) return;
@@ -51,6 +51,8 @@ export const jet = async (scene: THREE.Scene, _row: Flyer): Promise<Drawer> => {
     if (kind === FIGHTER) him.play(STILL, 0);
     tails.forEach((m, k) => { const r = fires[k][3], t = uni.uT.value; m.visible = burns > 0.03; m.scale.set(LONG * burns * (0.94 + 0.05 * Math.sin(t * 53 + k * 2) + 0.03 * Math.sin(t * 91)), r * (0.8 + 0.2 * burns), r * (0.8 + 0.2 * burns)); });
     floor.value = p.under(p.x, p.y);
-    aloft(all, p, pitch + nose, p.lean, 0);
+    const { sits = [0, 0] } = shapes[kind];
+    sat += (Number(down) - sat) * eased(3, dt);
+    aloft(all, p, pitch + nose + sits[0] * sat, p.lean, -sits[1] * sat);
   };
 };

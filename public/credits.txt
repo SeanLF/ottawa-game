@@ -35,6 +35,8 @@ What it suggests: SUBTLEXus word counts, Brysbaert and New, Ghent University, th
 
 People and dogs
 Adults, children and their motion: Microsoft Rocketbox avatar library, copyright Microsoft Corporation (MIT), https://github.com/microsoft/Microsoft-Rocketbox
+Planes: "Boeing_787_8_fbx" by jlz1111, https://sketchfab.com/3d-models/55c8870df459447785748642c1a09022 ; "Yak12" by manilov.ap, https://sketchfab.com/3d-models/7c0ba25cfd4947d88b34f7eb488fcf1b ; "F18" by manilov.ap, https://sketchfab.com/3d-models/1078f49726f34447ba5ec116b6ee50d0 . All CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), found through Objaverse. Changed: turned, scaled, figures taken out, the tail and the fighter repainted, wheels added to the fighter.
+Faces: ICT Face Model Light, USC Institute for Creative Technologies, MIT, https://github.com/USC-ICT/ICT-FaceKit
 Dogs: Quaternius, Ultimate Animated Animals, https://quaternius.com/packs/ultimateanimatedanimals.html (CC0)
 
 Animals

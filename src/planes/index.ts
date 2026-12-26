@@ -19,7 +19,7 @@ import { type Airport, between, pattern, SOLARPUNK, type Stand, TODAY } from "./
 import { engined } from "../drink/state.ts";
 import { hold } from "../player/hold.ts";
 import { plume } from "../plume";
-import { kinds } from "./shapes";
+import { kinds, shared } from "./shapes";
 import { PUBLIC } from "../ways.ts";
 
 /** What the data server says: the clock of the answer, whether it is live, and how long to wait before asking again. */
@@ -31,10 +31,10 @@ const BELLY = 1.15, TIPPED = 0.07, /** Up to this speed on the ground, in metres
 const soft = (a: number, b: number, v: number): number => { const k = Math.min(1, Math.max(0, (v - a) / (b - a))); return k * k * (3 - 2 * k); };
 /** The planes around the airport: the real ones while the city shows this very minute, a few invented ones otherwise. */
 export const planes = async (scene: THREE.Scene, camera: THREE.PerspectiveCamera, ground: (x: number, y: number) => number | null, ready: (x: number, y: number) => boolean) => {
-  const port = await fetch("/models/far/airport-2.json").then((r) => { if (!r.ok) throw new Error(`the airport ${r.status}`); return r.json() as Promise<Airport>; }), shapes = kinds(), sound = hum(), tracks = new Map<number, Track>(), turned = new Map<number, { way: number; bank: number }>();
+  const port = await fetch("/models/far/airport-2.json").then((r) => { if (!r.ok) throw new Error(`the airport ${r.status}`); return r.json() as Promise<Airport>; }), shapes = await kinds(), sound = hum(), tracks = new Map<number, Track>(), turned = new Map<number, { way: number; bank: number }>();
   const many = (g: THREE.BufferGeometry, m: THREE.Material, order: number, name: string): THREE.InstancedMesh => { const mesh = new THREE.InstancedMesh(g, m, MOST); Object.assign(mesh, { frustumCulled: false, count: 0, visible: false, renderOrder: order, name }); mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(mesh); return mesh; };
   const extra = (g: THREE.BufferGeometry, name: string, size: number): THREE.InstancedBufferAttribute => { const a = new THREE.InstancedBufferAttribute(new Float32Array(MOST * size), size).setUsage(THREE.DynamicDrawUsage); g.setAttribute(name, a); return a; };
-  const bodies = shapes.map((k, n) => many(k.body, paint(k, ["airliner", "turboprop", "small", "fighter"][n]), 6.5, `planes ${n}`)), coats = bodies.map((b) => extra(b.geometry, "coat", 4));
+  const bodies = shapes.map((k, n) => many(shared(k.body), paint(k, ["airliner", "turboprop", "small", "fighter"][n]), 6.5, `planes ${n}`)), coats = bodies.map((b) => extra(b.geometry, "coat", 4));
   const canopies = many(shapes[FIGHTER].glass!, clear(), 9, "canopies");
   const flat = new THREE.PlaneGeometry(1, 1), beads = new THREE.BufferGeometry(), index = flat.index!.array;
   beads.setAttribute("position", new THREE.Float32BufferAttribute(Array.from({ length: LAMPS }, () => [...flat.attributes.position.array]).flat(), 3)).setAttribute("lamp", new THREE.Float32BufferAttribute(Array.from({ length: LAMPS * 4 }, (_, k) => Math.floor(k / 4)), 1)).setIndex(Array.from({ length: LAMPS }, (_, k) => [...index].map((v) => v + k * 4)).flat());
@@ -102,7 +102,8 @@ export const planes = async (scene: THREE.Scene, camera: THREE.PerspectiveCamera
       if (n >= MOST || lights.count >= MOST) continue;
       /** A dot in the sky catches the eye better than it does on a screen: beyond 2.5 km a flying plane is drawn larger, three times at 10 km. */
       const big = 1 + (Math.max(1, far / SHOWN) ** 0.8 - 1) * soft(60, 400, up);
-      place.compose(at.set(s.x, s.z, -s.y), spin.setFromEuler(lean.set(-s.bank, s.way, s.pitch)), size.setScalar(big));
+      const sits = s.flies || s.wreck ? undefined : shapes[s.kind].sits;
+      place.compose(at.set(s.x, s.z - (sits ? sits[1] : 0), -s.y), spin.setFromEuler(lean.set(-s.bank, s.way, s.pitch + (sits ? sits[0] : 0))), size.setScalar(big));
       body.setMatrixAt(n, place);
       const tone = colourOf(s.coat, dream);
       coats[s.kind].setXYZW(n, tone.r, tone.g, tone.b, (wheels ? 1 : 0) + (runs ? 2 : 0) + (s.marks ?? 0) * 4);

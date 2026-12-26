@@ -7,20 +7,21 @@ const REACH = 24000;
 const pulled = `vec3 pulled(vec3 seen) { return seen * min(1.0, ${REACH.toFixed(1)} / length(seen)); }
 float hazed(vec3 at) { vec3 to = at - cameraPosition; float far = length(to); return far * (1.0 - 0.82 * smoothstep(0.015, 0.22, to.y / far)); }`;
 const vec = (...v: number[]): string => `vec${v.length}(${v.map((x) => x.toFixed(3)).join(", ")})`;
-/** White hulls with a painted tail; no real airline looks like this. `coat` is the paint, its fourth number says whether the wheels are out (1) and the engines run (2), and then, four times over, which parts have dents, see `PARTS` in taxi.ts. */
-export const paint = ({ row, pitch, nose, tail, long, span, grey }: Kind, name: string): THREE.MeshStandardMaterial => {
-  const m = patch(new THREE.MeshStandardMaterial({ roughness: 0.38, metalness: 0.05, side: THREE.DoubleSide }), `plane-${name}`, `
-attribute float part; attribute vec2 hub; attribute vec4 coat; varying vec3 vIn; varying float vPart; varying vec3 vCoat; varying float vDent; ${pulled}`, `
-float state = coat.w, wheels = mod(state, 2.0), runs = step(1.5, mod(state, 4.0)), marks = floor(state / 4.0); vIn = position; vPart = part; vCoat = coat.rgb; vDent = 0.0;
+/** White hulls with a painted tail, or the picture a downloaded plane came with. `coat` is the paint, its fourth number says whether the wheels are out (1) and the engines run (2), and then, four times over, which parts have dents, see `PARTS` in taxi.ts. */
+export const paint = ({ row, pitch, nose, tail, long, span, skin, fin = 100 }: Kind, name: string): THREE.MeshStandardMaterial => {
+  const m = patch(new THREE.MeshStandardMaterial({ map: skin ?? null, roughness: 0.38, metalness: 0.05, side: THREE.DoubleSide }), `plane-${name}`, `
+attribute float part; attribute vec2 hub; attribute vec4 coat;${skin ? " attribute vec3 tint; varying vec3 vTint;" : ""} varying vec3 vIn; varying float vPart; varying vec3 vCoat; varying float vDent; ${pulled}`, `
+float state = coat.w, wheels = mod(state, 2.0), runs = step(1.5, mod(state, 4.0)), marks = floor(state / 4.0); vIn = position; vPart = part; vCoat = coat.rgb; vDent = 0.0;${skin ? " vTint = tint;" : ""}
 if (marks > 0.5) {
   vec4 has = mod(floor(marks / vec4(1.0, 2.0, 4.0, 8.0)), 2.0); float half1 = ${(long / 2).toFixed(1)}, side1 = ${(span / 2).toFixed(1)}, lump = sin(position.x * 2.3 + position.z * 1.7) * cos(position.y * 2.9 + position.z * 1.1);
   float ends = has.x * smoothstep(half1 - 5.0, half1, position.x) + has.w * smoothstep(half1 - 5.0, half1, -position.x), tips = has.y * smoothstep(side1 - 6.0, side1, -position.z) + has.z * smoothstep(side1 - 6.0, side1, position.z);
   transformed -= normal * ends * (0.24 + 0.2 * lump); transformed.x -= sign(position.x) * ends * 0.35; transformed += vec3(-0.7, 0.45, 0.0) * tips * tips; vDent = max(ends, tips);
 }
 if (part > 2.5 && part < 3.5) { float a = uT * 31.0 * runs, c = cos(a), s = sin(a); vec2 q = position.yz - hub; transformed.yz = hub + vec2(q.x * c - q.y * s, q.x * s + q.y * c); }
-if (part > 3.5 && part < 4.5 && wheels < 0.5) transformed = vec3(0.0, ${row[0].toFixed(2)}, 0.0);`, "varying vec3 vIn; varying float vPart; varying vec3 vCoat; varying float vDent; float lit1 = 0.0;", {
-    color_fragment: `float w = max(fwidth(vIn.x), 0.0001), hull = 1.0 - step(0.5, vPart); vec3 white = vec3(0.86, 0.87, 0.86), dark = vec3(0.035, 0.045, 0.06);
-vec3 c = vPart < 0.5 ? white : vPart < 1.5 ? vCoat : vPart < 2.5 ? vec3(0.16, 0.17, 0.18) : vPart < 3.5 ? vec3(0.10) : vPart < 4.5 ? vec3(0.07) : vPart < 5.5 ? vec3(0.68, 0.70, 0.72) : vec3(0.70, 0.06, 0.07);${grey ? " if (vPart < 1.5 || (vPart > 4.5 && vPart < 5.5)) c = mix(vec3(0.43, 0.46, 0.49), vec3(0.36, 0.39, 0.42), step(0.5, vPart) * step(vPart, 1.5)); c = mix(c, vec3(0.27, 0.29, 0.31), hull * smoothstep(7.15 - w, 7.15 + w, vIn.x)); hull = 0.0;" : ""}
+if (part > 3.5 && part < 4.5 && wheels < 0.5) transformed = vec3(0.0, ${row[0].toFixed(2)}, 0.0);`, `varying vec3 vIn; varying float vPart; varying vec3 vCoat; varying float vDent; float lit1 = 0.0;${skin ? " varying vec3 vTint;" : ""}`, {
+    color_fragment: `float w = max(fwidth(vIn.x), 0.0001), hull = ${skin ? "0.0" : "1.0 - step(0.5, vPart)"}; vec3 white = vec3(0.86, 0.87, 0.86), dark = vec3(0.035, 0.045, 0.06);
+vec3 c = vPart < 0.5 ? white : vPart < 1.5 ? vCoat : vPart < 2.5 ? vec3(0.16, 0.17, 0.18) : vPart < 3.5 ? vec3(0.10) : vPart < 4.5 ? vec3(0.07) : vPart < 5.5 ? vec3(0.68, 0.70, 0.72) : vec3(0.70, 0.06, 0.07);${skin ? ` float shade = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11)); c = diffuseColor.rgb * vTint; c = mix(c, vCoat * (0.2 + shade), smoothstep(-w, w, vIn.y - ${fin.toFixed(2)}) * step(vIn.x, ${tail.toFixed(2)}));
+lit1 = (1.0 - smoothstep(0.03, 0.12, shade)) * step(abs(vIn.y - ${row[0].toFixed(2)}), ${row[1].toFixed(2)}) * step(${row[2].toFixed(2)}, vIn.x) * step(vIn.x, ${row[3].toFixed(2)}) * (1.0 - step(0.5, vPart));` : ""}
 if (hull > 0.5) {
   float sweep = vIn.x - ${tail.toFixed(2)} + (vIn.y - ${row[0].toFixed(2)}) * 0.9, line = smoothstep(${(row[1] * 0.7).toFixed(3)}, 0.0, abs(vIn.y - ${(row[0] - row[1] * 3.1).toFixed(3)}));
   c = mix(c, vCoat, max(1.0 - smoothstep(-w, w, sweep), line * 0.9)); c = mix(c, vec3(0.55, 0.57, 0.60), smoothstep(0.0, 0.3, ${(row[0] - row[1] * 7).toFixed(3)} - vIn.y));
