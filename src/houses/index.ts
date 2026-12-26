@@ -57,7 +57,7 @@ export const houses = (scene: THREE.Scene, { block: blockAt, together }: { block
     s.boards = boards;
     s.tops = tops;
     s.asked = false;
-    scene.add(stands(s.next));
+    scene.add(stands(s.next, true));
     for (const { solid: walls, glass, panes } of packs) { if (walls) s.next.add(meshed(walls, skins.walls, true)); if (glass) { const m = meshed(glass, skins.glass, false); m.userData.panes = panes; s.next.add(m); } }
   });
   worker.addEventListener("error", (e) => { broken = true; console.warn("no photo houses", e.message); });

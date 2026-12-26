@@ -211,7 +211,7 @@ export const raise = async (i: number, j: number, { scene, marks, kinds, books, 
   if (lines) group.add(lines);
   water(group, d);
   tile.held = gather(scene, group, SHARED);
-  scene.add(stands(group));
+  scene.add(stands(group, true));
   if (was && !was.gone && was.haveAir.value) { tile.air.value = was.air.value; tile.haveAir.value = 1; tile.fine = was.fine; was.air.value = blank; }
   roofs(scene, tile, { walls: W, roofs: R, links: floats(d.links ?? "") }, seed, skip);
   return tile;

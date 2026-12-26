@@ -18,7 +18,7 @@ export const stage = (scene: THREE.Scene, shapes: Map<string, Shape>) => {
     for (const [name, a] of Object.entries(from.attributes)) g.setAttribute(name, a);
     g.setIndex(from.index);
     g.setAttribute("tone", tone);
-    Object.assign(mesh, { frustumCulled: false, receiveShadow: !light, renderOrder: light?.order ?? 0, name: key });
+    Object.assign(mesh, { matrixAutoUpdate: false, matrixWorldAutoUpdate: false, frustumCulled: false, receiveShadow: !light, renderOrder: light?.order ?? 0, name: key });
     scene.add(mesh);
     from.computeBoundingBox();
     const made: Bed = { mesh, tone, room, cast: 0, high: from.boundingBox?.max.y ?? 0 };

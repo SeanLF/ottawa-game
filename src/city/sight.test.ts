@@ -49,3 +49,16 @@ test("inside a hall everything stands again", () => {
   s.step(blocks.values(), null, cast, 1);
   assert.ok(b.on.every(Boolean));
 });
+
+test("a block without batch pieces hides and returns as a group, including for shadows", () => {
+  const group = new THREE.Group(), block = { group, held: [] };
+  const s = sightOf<typeof block>(() => new THREE.Sphere(new THREE.Vector3(-800, 0, 0), 140));
+  s.step([block], eye(0), cast, 1);
+  assert.equal(group.visible, false);
+  s.step([block], eye(0), { ...cast, x: -800 }, 2);
+  assert.equal(group.visible, true);
+  s.step([block], eye(0), cast, 3);
+  assert.equal(group.visible, false);
+  s.step([block], null, cast, 3);
+  assert.equal(group.visible, true);
+});
