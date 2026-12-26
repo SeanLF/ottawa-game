@@ -11,10 +11,11 @@ let first: Promise<void> | null = null;
 /** He has pressed something: before that a page may not sound, so nothing is loaded for it either. */
 const begun = (): Promise<void> => (first ??= new Promise((done) => { for (const e of ["keydown", "pointerdown"]) addEventListener(e, () => { done(); }, { once: true, passive: true }); }));
 const opens = (wave: AudioBuffer): number => { const data = wave.getChannelData(0), last = Math.min(data.length, PRIMED * wave.sampleRate); for (let k = 0; k < last; k += 1) if (Math.abs(data[k]) > OPENS) return Math.max(0, k / wave.sampleRate - 0.002); return 0; };
-const load = async ({ id, file }: Clip): Promise<void> => {
+/** The loudness stands in the address, so that a clip recorded again is not taken from the copy that the browser kept. */
+const load = async ({ id, file, loudness }: Clip): Promise<void> => {
   if (waves.has(id)) return;
   waves.set(id, null);
-  const r = await fetch(`/sounds/${file}`);
+  const r = await fetch(`/sounds/${file}?${loudness}`);
   if (!r.ok) throw new Error(`${file} ${r.status}`);
   const wave = await new OfflineAudioContext(1, 1, RATE).decodeAudioData(await r.arrayBuffer());
   waves.set(id, { wave, from: opens(wave) });
