@@ -11,7 +11,7 @@ import { chosen, type Place } from "./sitting";
 import { PIECE } from "./tailor";
 
 interface Baked { people: string[]; bones: number; poses: Record<Place, [first: number, many: number]>; rows: number[]; skulls: [number, number, number][]; cuts: number[]; grid: [number, number]; shapes: [first: number, count: number][] }
-export interface Passengers { begin: () => void; put: (place: THREE.Matrix4, pose: Place, seed: number, far: number) => void; end: () => void }
+export interface Passengers { name: (pose: Place, seed: number) => string; begin: () => void; put: (place: THREE.Matrix4, pose: Place, seed: number, far: number) => void; end: () => void }
 const MOST = 420, NEAR = 14, JACKET = 0x1d2738, PHONE = 64;
 const inside = ({ bones, grid, people, skulls, cuts }: Baked, map: THREE.Texture, poses: THREE.Texture): THREE.Material => {
   const m = new THREE.MeshBasicMaterial({ map, alphaTest: 0.45, side: THREE.DoubleSide }), all = people.length;
@@ -62,6 +62,7 @@ export const passengers = async (scene: THREE.Scene): Promise<Passengers> => {
   const rows = baked.people.map(rowOf), worn = new Map<string, Wear>();
   let used = 0, before = 0, cold = 0, asked = "";
   return {
+    name: (pose, seed) => baked.people[chosen(pose, seed, baked.people.length).who],
     begin: () => {
       const { month } = world.get(), { snow } = skies(), now = `${month},${snow > 0.3}`;
       if (now !== asked) { asked = now; cold = chillOf(month, snow); worn.clear(); }

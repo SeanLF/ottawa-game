@@ -48,6 +48,7 @@ import type { Box } from "./transit/sight";
 import { drive, garage, packed, type Vehicle, type Yard } from "./wheels";
 import { buses as school, cabs, day, much } from "./day";
 import { dressed } from "./taking/livery.ts";
+import { busTake } from "./transit/take";
 import { type Leg, lampsOf, leads, nearest, rescue } from "./street/rescue.ts";
 import { hailed, hails, NODS } from "./seats/hail.ts";
 import { offered } from "./seats/places.ts";
@@ -97,7 +98,7 @@ const chosen = <T extends string>(table: Record<T, number>, toss: number): T => 
 const spread = async <T>(work: Generator<void, T>): Promise<T> => { for (let t = performance.now(); ;) { const step = work.next(); if (step.done) return step.value; if (performance.now() - t > 5) { await new Promise((go) => { setTimeout(go); }); t = performance.now(); } } };
 export const traffic = async (scene: THREE.Scene, world: Ground) => {
   const json = <T>(url: string) => fetch(url).then((r) => { if (!r.ok) throw new Error(`${url} ${r.status}`); return r.json() as Promise<T>; });
-  const [net, riders, ...lists] = await Promise.all([drives(), crowd(scene), ...["index", "school-1", "police-1", "rescue-1", WORKS_LIST, "bikes-2", "helmets", "motorcycle-1"].map((name) => json<Vehicle[]>(`/models/rides/${name}.json?3`))]), list = lists.flat();
+  const [net, riders, ...lists] = await Promise.all([drives(), crowd(scene), ...["index", "school-1", "police-1", "rescue-1", WORKS_LIST, "bikes-2", "helmets", "motorcycle-1"].map((name) => json<Vehicle[]>(`/models/rides/${name}.json?3`))]), list = [...lists.flat(), busTake.coach];
   const chance = lots(Math.floor(Math.random() * 1e9) + 3), arms = new Map<number, number[]>(), near = new Map<string, Set<number>>(), signs = new Map<number, number[]>();
   const ways: Way[] = net.ways.map(([a, b, f, back, wide, kmh, rank, up, bike, ...at], me2) => {
     const far = [0];

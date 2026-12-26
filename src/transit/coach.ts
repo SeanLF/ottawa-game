@@ -55,15 +55,19 @@ export const coach = async (scene: THREE.Scene, section: Section, { map, cells }
   const nose = ahead < 5, seats = seatsOf(section, nose), stands = standsOf(section, [POLE.x, POLE.z]), spot = new THREE.Matrix4(), turn = new THREE.Matrix4();
   let folk: Passengers | null = null;
   crew(scene).then((c) => { folk = c; }).catch((e) => { console.warn("no passengers", String(e)); });
+  const occupied = (l: Pick<Look, "seed" | "load" | "kept">) => [...seats, ...stands].flatMap((s, k) =>
+    k !== l.kept && taken(s, l.seed) < (k < seats.length ? l.load : (l.load - 0.3) * 1.6) ? [{ s, k }] : []);
+  const tripOf = (seed: number): number => Math.floor(seed * 65536) * 64 + (nose ? 0 : 1) * 4096;
   const board = (place: THREE.Matrix4, l: Look, far2: number): boolean => {
     if (!folk || far2 > rules.folk || l.seen < 0.99) return false;
-    const trip = Math.floor(l.seed * 65536) * 64 + (nose ? 0 : 1) * 4096, { put } = folk;
+    const trip = tripOf(l.seed), { put } = folk;
     if (nose) put(spot.multiplyMatrices(place, turn.makeTranslation(CAB.x, CAB.y, CAB.z)), "drive", trip, far2);
-    [...seats, ...stands].forEach((s, k) => { if (k !== l.kept && taken(s, l.seed) < (k < seats.length ? l.load : (l.load - 0.3) * 1.6)) put(spot.multiplyMatrices(place, turn.makeRotationY(s.yaw).setPosition(s.x, s.y, s.z)), poseOf(s, l.seed), trip + k + 1, far2); });
+    for (const { s, k } of occupied(l)) put(spot.multiplyMatrices(place, turn.makeRotationY(s.yaw).setPosition(s.x, s.y, s.z)), poseOf(s, l.seed), trip + k + 1, far2);
     return true;
   };
   return {
     section, nose,
+    passengers: (l: Pick<Look, "seed" | "load" | "kept">): string[] => occupied(l).flatMap(({ s, k }) => folk?.name(poseOf(s, l.seed), tripOf(l.seed) + k + 1) ?? []),
     begin: () => { for (const { mesh } of all) mesh.count = 0; folk?.begin(); },
     put: (place: THREE.Matrix4, l: Look, far2: number) => {
       const real = board(place, l, far2);
