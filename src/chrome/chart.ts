@@ -1,8 +1,9 @@
-import { Map as Chart, Marker, setWorkerUrl, type LngLat, type MapLibreEvent } from "maplibre-gl";
+import { Map as Chart, Marker, setWorkerCount, setWorkerUrl, type LngLat, type MapLibreEvent } from "maplibre-gl";
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 import "maplibre-gl/dist/maplibre-gl.css";
 import type { World } from "../chrome";
 import { input } from "../controls";
+import { lean, tablet } from "../detail/settings";
 import { northOffset, toLngLat, toLocal } from "../frame";
 import { covers } from "../inside/drawing";
 import { missing } from "../old/stock";
@@ -17,6 +18,7 @@ import { then } from "./then";
 import { see, show } from "./view";
 
 setWorkerUrl(workerUrl);
+if (lean) setWorkerCount(tablet.workers);
 
 export interface Hands { drag: (on: boolean) => void; visit: (plan: Plan) => void; grow: () => void }
 export const chart = (world: World, element: HTMLElement, pin: HTMLElement, hands: Hands) => {

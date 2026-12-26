@@ -121,7 +121,7 @@ import { bodiesOf } from "./shell/named";
 import { tell } from "./shell/tell.ts";
 import { shade } from "./shade";
 import { begin, judge } from "./sharp";
-import { constrained, detailChoice, detailLevel, quality, watching } from "./detail/settings";
+import { constrained, detailChoice, detailLevel, quality, tablet, watching } from "./detail/settings";
 import { type Frames, history as frameHistory, needsOffer, spikeAt } from "./detail/rules";
 import { quietWork } from "./visit/idle";
 import limits from "./visit/limits.json";
@@ -578,7 +578,7 @@ const survey = (): void => {
     background(() => { treesAsked = true; return fineTrees(scene); });
   } else if (!pavedAsked) {
     background(() => { pavedAsked = true; return stonework(); });
-  } else if (!physicsAsked) {
+  } else if (!physicsAsked && (!lean || tablet.warmPhysics)) {
     background(() => { physicsAsked = true; tumbling.warm(); });
   } else {
     background(() => { city.grow(rest, true); });
@@ -622,7 +622,7 @@ const measure = (raw: number): void => {
   if (next !== sharp) { sharp = next; renderer.setPixelRatio(halved ? sharp / 2 : sharp); }
   Object.assign(document.body.dataset, { detail: detailLevel(), tiles: shown().length, calls: renderer.info.render.calls, tris: renderer.info.render.triangles });
 };
-MeshoptDecoder.useWorkers(2);
+MeshoptDecoder.useWorkers(lean ? tablet.workers : 2);
 const rounds = new URLSearchParams(location.search).get("sweep"), broom = rounds === "off" ? null : sweep(Number(rounds) * 1000 || undefined);
 if (broom) Object.assign(window, { broom });
 city.grow();

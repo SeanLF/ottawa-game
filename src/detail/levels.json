@@ -4,5 +4,6 @@
   "medium": { "pixels": 1,    "shadows": 2048, "shadowMs": 240, "shadowWidth": 105, "reach": 520, "forget": 800,  "blocks": 95,  "people": 0.8,  "traffic": 0.75, "grass": true },
   "high":   { "pixels": 2,    "shadows": 3072, "shadowMs": 125, "shadowWidth": 118, "reach": 760, "forget": 1150, "blocks": 200, "people": 1,    "traffic": 1,    "grass": true },
   "automatic": { "lowMemory": 2, "lowThreads": 2, "midMemory": 4, "midThreads": 4, "slowFps": 47, "fastFps": 57, "slowSeconds": 6, "fastSeconds": 45, "retrySeconds": 90 },
-  "notice": { "history": 60, "steadyWindow": 12, "steadyBad": 9, "slowFps": 45, "spikeMultiple": 2.5, "spikeWindow": 20, "spikeSamples": 5, "spikes": 3, "trendWindow": 15, "trendDrop": 10, "trendFps": 52 }
+  "notice": { "history": 60, "steadyWindow": 12, "steadyBad": 9, "slowFps": 45, "spikeMultiple": 2.5, "spikeWindow": 20, "spikeSamples": 5, "spikes": 3, "trendWindow": 15, "trendDrop": 10, "trendFps": 52 },
+  "tablet": { "workers": 1, "workerRestMs": 1500, "warmPhysics": false }
 }

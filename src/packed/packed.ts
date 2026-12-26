@@ -3,15 +3,16 @@ import { KTX2Loader } from "three/addons/loaders/KTX2Loader.js";
 import code from "three/examples/jsm/libs/basis/basis_transcoder.js?url";
 import wasm from "three/examples/jsm/libs/basis/basis_transcoder.wasm?url";
 import { onChip, upload } from "../core";
+import { lean, tablet } from "../detail/settings";
 import { once } from "../people/once";
 import { HOME } from "./home";
 
-const REST = 4000;
+const REST = lean ? tablet.workerRestMs : 4000;
 let loader: KTX2Loader | null = null, busy = 0, rest = 0;
 const make = (): KTX2Loader => {
   const chip = onChip();
   if (!chip) throw new Error("a packed picture asked for before there is a renderer");
-  return new KTX2Loader(new THREE.LoadingManager().setURLModifier((url) => (url.endsWith("basis_transcoder.js") ? code : url.endsWith("basis_transcoder.wasm") ? wasm : url))).detectSupport(chip);
+  return new KTX2Loader(new THREE.LoadingManager().setURLModifier((url) => (url.endsWith("basis_transcoder.js") ? code : url.endsWith("basis_transcoder.wasm") ? wasm : url))).setWorkerLimit(lean ? tablet.workers : 4).detectSupport(chip);
 };
 /** The unpackers hold 17 MB each and more after a large sheet, so they go when nobody has asked for a while. */
 const leave = (): void => { if (!busy) { loader?.dispose(); loader = null; } };

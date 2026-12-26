@@ -1,9 +1,10 @@
 import { WorkerPool } from "three/addons/utils/WorkerPool.js";
+import { lean, tablet } from "./detail/settings";
 import type { Level } from "./packed/astc";
 
 export interface Pixels { data: Uint8Array<ArrayBuffer>; width: number; height: number }
 export interface Asked { blob: Blob; size: number; flip: boolean; red: boolean; packed: boolean }
-const pool = new WorkerPool(3), REST = 8000;
+const pool = new WorkerPool(lean ? tablet.workers : 3), REST = lean ? tablet.workerRestMs : 8000;
 let busy = 0, broken = false, rest: ReturnType<typeof setTimeout> | undefined;
 /** The pool never hears of a worker that did not load, and the block would wait for its picture for ever. */
 pool.setWorkerCreator(() => { const w = new Worker(new URL("./pixels.worker.ts", import.meta.url), { type: "module" }); w.addEventListener("error", () => { broken = true; w.dispatchEvent(new MessageEvent("message", { data: "the picture worker did not load" })); }); return w; });

@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { lean } from "./detail/settings";
 import { type Pixels, pixels } from "./pixels";
 import { windows } from "./crash/rule.ts";
 import { shared } from "./facade.glsl.js";
@@ -16,8 +17,7 @@ old();
 
 export const ask = new URLSearchParams(location.search);
 /** A tablet or a phone gets a smaller city around him: fewer blocks, fewer people, softer shadows. `?lean` shows it anywhere, `?whole` everything on a tablet. An iPad calls itself a Mac, and with a keyboard it hovers too; a Mac has no touch points. */
-const handheld = navigator.maxTouchPoints > 1 && (/Mac|iPhone|iPad|Android/.test(navigator.userAgent) || matchMedia("(hover: none)").matches);
-export const lean = ask.has("lean") || (!ask.has("whole") && handheld);
+export { lean };
 export const CELL = 128, HALF = 64, FORGET = 1150;
 export const floats = (s: string) => new Float32Array(Uint8Array.fromBase64(s).buffer);
 export interface Me { x: number; y: number; look: number; tilt: number; lift: number; dream: number; indoors: number | null }
