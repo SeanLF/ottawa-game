@@ -29,14 +29,14 @@ export const fan = function* (kit: Kit, r: Room, z: number, c: Fan): Generator<"
   const turns = Array.from({ length: r.sides }, (_, k) => -Math.PI / 2 + 2 * Math.PI * k / r.sides), arches = ARCHES.map((a): Arch => ({ at: half + a.off, half: a.half, straight: STRAIGHT })), holes = LIGHTS.map((s) => pointed(half + s, 0.42, SILL, 1.15, 4));
   inlay(kit, mid, z);
   for (const turn of turns) {
-    const p = facet(mid, c.inner, turn, half), back = facet(mid, outer, turn, outer * Math.tan(Math.PI / r.sides)), n = 14, at = (s: number, out: number, h: number): Spot => [...p.spot(s, out), z + h];
+    const p = facet(mid, c.inner, turn, half), back = facet(mid, outer, turn, outer * Math.tan(Math.PI / r.sides)), n = 14, more = THICK * Math.tan(Math.PI / r.sides), at = (s: number, out: number, h: number): Spot => [...p.spot(s, out), z + h];
     const head: Point[] = [[0, 0], [2 * half, 0], ...Array.from({ length: n + 1 }, (_, k): Point => { const s = 2 * half * (1 - k / n), [x, y] = p.spot(s, 0); return [s, up(x, y) - z]; })];
     kit.stone.face(p.line, z, onArches(head, arches), holes, GREY(0.98));
     soffits(kit.stone, kit.trim, p, z, arches, THICK, GREY(0.84));
     lancets(kit.trim, kit.trim, p, z, holes, 0.9, GREY(0.95), WARM);
     for (const a of arches) { const foot = STRAIGHT + 0.55, tip = STRAIGHT + a.half * Math.sqrt(3) + 0.62; for (const e of [-1, 1]) kit.trim.beam(at(a.at + e * (a.half + 0.24), 0.08, foot), at(a.at, 0.08, tip), 0.15, GREY(1.08)); kit.trim.block(p.spot(a.at, 0.1), turn, [-0.12, 0.12], [-0.13, 0.13], [z + tip - 0.1, z + tip + 0.28], GREY(1.1)); }
     kit.trim.course([p.spot(2 * half, 0), p.spot(0, 0)], [[0, z + SILL - 0.75], [0.12, z + SILL - 0.7], [0.12, z + SILL - 0.6], [0.05, z + SILL - 0.55], [0.05, z + SILL - 0.14], [0.14, z + SILL - 0.1], [0.14, z + SILL], [0, z + SILL + 0.02]], GREY(1.04));
-    kit.trim.quad([at(0, -THICK, c.low), at(2 * half, -THICK, c.low), [...back.spot(back.long, 0), z + c.low], [...back.spot(0, 0), z + c.low]], [[0, 0], [1, 0], [1, 1], [0, 1]], GREY(0.72));
+    kit.trim.quad([at(-more, -THICK, c.low), at(2 * half + more, -THICK, c.low), [...back.spot(back.long, 0), z + c.low], [...back.spot(0, 0), z + c.low]], [[0, 0], [1, 0], [1, 1], [0, 1]], GREY(0.72));
     rib(kit.trim, (t) => { const [x, y] = p.spot(2 * half * t, 0.05); return [x, y, up(x, y) - 0.05]; }, n, 0.2, GREY(1.02));
   }
   yield "frame";
