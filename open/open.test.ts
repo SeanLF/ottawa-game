@@ -72,3 +72,6 @@ test("the public code follows every way in which a file names another, and holds
   for (const f of ["src/main.ts", "src/garden.glsl.js", "src/old/shops.glsl.ts", "src/games/paintball/index.ts", "src/chrome/finder.worker.ts", "src/shell/newer.ts"]) assert.ok(all.has(f), f);
   assert.deepEqual([...all].filter((f) => f.includes("(missing)") || /shell\/(?:door|put|mcp)\.ts$|server\/(?:serve|buses|planes)\.ts$/.test(f)), []);
 });
+test("the pictures of a face, of hair and of clothes go with the edition that the page names", () => {
+  for (const part of ["-face.webp", "-hair.webp", "-body.webp", ".glb"]) assert.ok(callsOf(`folk/you-2-Male_Adult_08${part}`).includes("you-2"), part);
+});

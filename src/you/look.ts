@@ -109,7 +109,7 @@ export const lookOf = (r: Recipe): Promise<Look> => {
   const key = keyOf(r), same = pure(r);
   if (same) return library(same).then(aged(r));
   if (last?.key === key) return last.look;
-  const old = last?.look, look = mixed(r).then(aged(r)).catch((e: unknown) => { console.warn("he cannot be put together", String(e)); if (last?.key === key) last = null; return library(r.face).then(aged(r)); });
+  const old = last?.look, look = mixed(r).then(aged(r)).catch((e: unknown) => { console.warn("he cannot be put together", String(e)); if (last?.key === key) last = null; return library(r.costume === "none" ? r.face : tailor(r)).then(aged(r)); });
   last = { key, look };
   look.then(() => old).then((was) => { if (!was || was.map !== hand?.texture) return; was.summer.dispose(); return was.fine?.().then((f) => { f.geometry.dispose(); }); }, () => undefined);
   return look;
