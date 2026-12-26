@@ -21,11 +21,13 @@ import { ready, type Work } from "./ready";
 import { type City, styleOf } from "./style";
 import { surroundings } from "./surroundings";
 import type { Piece } from "./furnish";
+import { WASHROOMS } from "./drawing";
 import { dreamed } from "./dreamed";
 import places from "./places.json";
 import { garden, type Goods, things } from "./things";
 import { tillAt } from "./till.ts";
 import { walkersNear } from "./walkers";
+import { washed } from "./washrooms";
 import { way } from "../ways.ts";
 
 const BITE = 3, FIRST = 22, SOON = 7, PATIENCE = 600, DENSE = 9;
@@ -33,9 +35,10 @@ const BITE = 3, FIRST = 22, SOON = 7, PATIENCE = 600, DENSE = 9;
 const STIR = 45;
 interface Crowd { level: number; step: (dt: number) => void; rest: () => void; people: { x: number; y: number }[] }
 interface Dress { plan: Plan; all: THREE.Group; map: THREE.DataArrayTexture | null; made: Built; goods: Goods | null; standers: Public | null; feast: { all: THREE.Group; posts: { x: number; y: number; r: number }[] } | null; shown: boolean }
+const nameOf = (r: Room | null): string => r?.name || (r?.fitted ? WASHROOMS : "");
 /** The Rideau Centre. `holds` says whether he is in it when he is indoors, and not in another house. */
 export const inside = async (outdoors: THREE.Scene, renderer: THREE.WebGLRenderer, camera: THREE.PerspectiveCamera, holds: () => boolean = () => true) => {
-  const plan = courted(opened((await fetch(way("/indoor"), { cache: "no-cache" }).then((r) => r.json())) as Plan)), scene = new THREE.Scene(), view = portal(renderer), shine = glow(plan), prep = ready(renderer, scene, shine.dress);
+  const plan = courted(opened(washed((await fetch(way("/indoor"), { cache: "no-cache" }).then((r) => r.json())) as Plan))), scene = new THREE.Scene(), view = portal(renderer), shine = glow(plan), prep = ready(renderer, scene, shine.dress);
   plan.doors.forEach((d, k) => uni.uDoors.value[k]?.set(...spotOf(d, 0, 1.5), d.street, d.half));
   const dress = (own: Plan): Dress => ({ plan: own, all: new THREE.Group(), map: null, made: { roll: () => {}, day: () => {} }, goods: null, standers: null, feast: null, shown: false }), sets: Record<City, Dress> = { today: dress(plan), dream: dress(dreamed(plan)) }, crowds: Crowd[] = [];
   let afterHours = false, begun = false, stirred = false, clock = 0;
@@ -107,8 +110,8 @@ export const inside = async (outdoors: THREE.Scene, renderer: THREE.WebGLRendere
     till: (z: number, anywhere = false): Room | null => { const { goods, standers } = now(), who = !anywhere && within() && goods && standers && layers().people && tillAt(goods.puts, standers.here(), { x: me.x, y: me.y, z, look: me.look }); return who ? room(who.x, who.y, who.z) : null; },
     /** Everybody who is in the halls now, for the checks. */
     seen: (): [x: number, y: number, z: number][] => [...(now().standers?.here() ?? []).map((g): [number, number, number] => [g.x, g.y, g.z]), ...crowds.flatMap((c) => c.people.map((q): [number, number, number] => [q.x, q.y, plan.stories.find((s) => s.level === c.level)?.floor ?? 0]))],
-    called: (x: number, y: number, z: number) => room(x, y, z)?.name || plan.name,
-    label: (z: number) => { const s = walk.near(z), r = room(me.x, me.y, z); return r?.name || `${plan.name}, level ${s.level}`; },
+    called: (x: number, y: number, z: number) => nameOf(room(x, y, z)) || plan.name,
+    label: (z: number) => { const s = walk.near(z), r = room(me.x, me.y, z); return nameOf(r) || `${plan.name}, level ${s.level}`; },
     step: (dt: number, z: number, pace: number, outer: Iterable<{ x: number; y: number }>) => {
       clock += dt;
       const inn = within(), near = Math.min(...plan.doors.map((d) => Math.hypot(d.at[0] - me.x, d.at[1] - me.y)));
