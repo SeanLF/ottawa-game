@@ -72,9 +72,10 @@ test("what stands in for another is known where that one is not, and takes the p
 });
 test("Solarpunk has no guns, except while the zombies are loose, and then no axe or revolver of another time comes with them", () => {
   const guns = (game: "none" | "zombies") => pages[0].slots.filter((s) => known(s, "solarpunk", game)).map((s) => s.id);
-  assert.deepEqual(guns("none"), ["hands", "sling", "seeder", "spade", "sword", "lance"]);
-  assert.deepEqual(guns("zombies"), ["hands", "pistol", "sling", "sawn", "shotgun", "seeder", "fast", "rifle", "spade", "sword", "lance"]);
+  assert.deepEqual(guns("none"), ["hands", "sling", "seeder", "spade", "sword", "lance", "fingergun"]);
+  assert.deepEqual(guns("zombies"), ["hands", "pistol", "sling", "sawn", "shotgun", "seeder", "fast", "rifle", "spade", "sword", "lance", "fingergun"]);
 });
+test("finger guns are the last thing on the first page in every city and every game", () => { for (const style of STYLES) for (const game of ["none", "zombies", "paintball"] as const) assert.equal(pages[0].slots.filter((s) => known(s, style, game)).at(-1)?.id, "fingergun", `${style} ${game}`); });
 test("a slow tap still puts the sword away, while a long look at the wheel and a choice do not", () => {
   assert.deepEqual([slow(10, 10.2, null), slow(10, 10.4, null), slow(10, 11, null), slow(10, 10.3, 2)], [true, true, false, false]);
 });

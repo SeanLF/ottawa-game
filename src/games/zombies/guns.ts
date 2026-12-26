@@ -10,10 +10,10 @@ const row = z.strictObject({
   /** Before his own eyes one hand has it, turned round the grip by `hand`; his forearm is let down at the wrist by `bend` and in by `turn`, all in radians; and he holds it so many metres further out when he aims. */
   single: z.strictObject({ hand: spot, bend: z.number(), turn: z.number(), out: z.number().min(0) }).optional(),
   /** How many bodies one bullet goes into, at half its blow each time. */ through: amount.int().default(1), /** What is different in a game against a horde, where it need not be true to life. */ wild: z.strictObject({ pellets: amount.int().optional(), wide: amount.optional(), through: amount.int().optional() }).optional(),
-  soft: z.enum(["stone", "seeds"]).optional(), /** One hand is enough for it on a ride. */ rides: z.boolean().default(false), draws: z.strictObject({ far: amount, high: amount, snap: amount, takes: amount, until: amount }).optional(),
+  soft: z.enum(["stone", "seeds", "air"]).optional(), /** Nothing in it is counted, and nobody loads it. */ endless: z.boolean().default(false), /** One hand is enough for it on a ride. */ rides: z.boolean().default(false), draws: z.strictObject({ far: amount, high: amount, snap: amount, takes: amount, until: amount }).optional(),
 });
 export type Piece = z.infer<typeof row>;
-export const guns = z.strictObject({ pistol: row, sawn: row, shotgun: row, fast: row, rifle: row, revolver: row, lever: row, sling: row, seeder: row, edge: row, pulse: row }).parse(raw);
+export const guns = z.strictObject({ pistol: row, sawn: row, shotgun: row, fast: row, rifle: row, revolver: row, lever: row, sling: row, seeder: row, edge: row, pulse: row, fingergun: row }).parse(raw);
 export type GunId = keyof typeof guns;
 export const GUNS = Object.keys(guns) as GunId[];
 export const isGun = (id: string): id is GunId => id in guns;

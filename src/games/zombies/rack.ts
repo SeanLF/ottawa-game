@@ -34,7 +34,7 @@ export const rack = <T extends Body>({ view, sounds, hit, others, past, town, bl
     takes: (): boolean => [...all.values()].some((s) => s && "gives" in s),
     gives: (): void => { for (const s of all.values()) if (s && "gives" in s && typeof s.gives === "function") s.gives(); },
     /** What is left for every gun, in it and on him, beside what one magazine holds; nothing where nobody counts. */
-    left: (): Record<string, [left: number, magazine: number]> => spare === undefined ? {} : Object.fromEntries(GUNS.map((k) => { const s = all.get(k), now = s && s.state(), full = guns[k].rounds; return [k, [now && "spare" in now && now.spare !== undefined ? (now.rounds ?? 0) + now.spare : full * (1 + spare), full]]; })),
+    left: (): Record<string, [left: number, magazine: number]> => spare === undefined ? {} : Object.fromEntries(GUNS.filter((k) => !guns[k].endless).map((k) => { const s = all.get(k), now = s && s.state(), full = guns[k].rounds; return [k, [now && "spare" in now && now.spare !== undefined ? (now.rounds ?? 0) + now.spare : full * (1 + spare), full]]; })),
     stow: (): void => { stowed = true; for (const s of all.values()) s?.stow(); all.clear(); },
   };
 };

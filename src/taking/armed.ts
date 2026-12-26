@@ -25,13 +25,15 @@ import { waits } from "./custody.ts";
 import { CHILD, scold } from "./scold.ts";
 import { byGrave } from "./grave.ts";
 import { fair } from "./oath";
-import { atPeace, peaceAt, refusal } from "./peace.ts";
+import { atPeace, noJoke, peaceAt, refusal } from "./peace.ts";
 import { type Guard, indoors } from "./indoors.ts";
 import type { Siege } from "./siege.ts";
 import { type Fright, PEACE, plight } from "./shots.ts";
 import { aftermath } from "../people/aftermath.ts";
 import { tumbling } from "../physics/city.ts";
 import { again, rests as sitting } from "../people/showered.ts";
+import { LESSONS, pretends } from "../people/pretend.ts";
+import { long as lasts } from "../emotes/answer.ts";
 import { barOn } from "../player/arms.ts";
 import { peaceful } from "../wheel";
 import { armOf } from "../wheel/slots.ts";
@@ -44,22 +46,25 @@ const REFUSES = 4000, SMALL = 0.82, /** A blade reaches so far up. */ REACHES = 
 const grave = (): boolean => byGrave(me);
 /** The pistol in the city: put away at first, and nothing of it is loaded before he takes it out. `did` hears of every shot and of everybody hit. */
 export const armed = (crowd: Folk, view: Site["view"], law: { /** The same for those who came into a house after him. */ inner: Guard; is: (p: Person) => boolean; riders: () => Person[]; down: (p: Person) => void; bolts: (p: Person, way: number) => void; hurt: (p: Person, part: Part, much?: number) => boolean; /** The horses before carts. */ drawn: () => Loose[]; frees: (horse: object, way: number) => boolean; /** What of the police flies near him, and one of them comes down. */ flyers: () => (Body & { flyer: number })[]; grounds: (flyer: number, way: { x: number; y: number }, push: number) => void; /** Cyclists who may be hit, and one of them comes off. */ cyclists: () => Ride[]; unseats: (ride: Ride, way: { x: number; y: number }) => Person | null }, did: (what: "bang" | "shot" | "blow" | "mountie" | "memorial" | "child" | "indoors") => void, free: Site["free"], /** The ground and the cars that drive, which shots and blows meet. */ town: Town) => {
-  const sounds = noise(), hit = new Map<Person, number>(), ducked = new Map<Person, number>(), /** Who got a stone or a load of seeds, and sits. */ wet = new Map<Person, number>();
+  const sounds = noise(), hit = new Map<Person, number>(), ducked = new Map<Person, number>(), /** Who got a stone or a load of seeds, and sits. */ wet = new Map<Person, number>(), /** Who plays along with a finger, and since when. */ plays = new Map<Person, number>();
   const inner = view ? indoors(view, sounds, () => (room && me.indoors !== null && me.indoors !== undefined ? room.walk.story(me.indoors).floor : 0), law.inner, did) : null;
   let last: ArmId = "pistol", /** The house he is in. */ room: Inside | null = null;
   /** Indoors a weapon stays away in a quiet place, and always for a child. Outside it does where peace.json says so. */
-  const hushed = (): boolean => (room !== null ? young() || !inner || inner.quiet(room) : atPeace(me));
+  const hushed = (): boolean => mine() === "fingergun" ? noJoke(me) || (room !== null && !inner) : (room !== null ? young() || !inner || inner.quiet(room) : atPeace(me));
   /** Whatever he holds goes back into his belt, and he is told why. */
-  const refuses = (): void => { hand(false); lowers = -9; note({ symbol: "", says: refusal(room ? "inside" : peaceAt(me) ?? "inside") }, REFUSES); };
+  const refuses = (): void => { hand(false); lowers = -9; note({ symbol: "", says: refusal(room && !noJoke(me) ? "inside" : peaceAt(me) ?? "inside") }, REFUSES); };
   /** Whom a hard blow threw, and how fast he still slides. */
   const flung = new Map<Person, { vx: number; vy: number; up: number; since: number }>(), highOf = (p: Person): number => { const f = flung.get(p), t = f ? uni.uT.value - f.since : 0; return f ? Math.max(0, f.up * t - 4.9 * t * t) : 0; };
   const out = (): boolean => { const id = see("hand"); if (isArm(id)) last = id; return isArm(id); }, /** What he had last, or what this city has instead of it. */ mine = (): ArmId => (out() ? last : armOf(last, world.get().style, "none", chosen().age)), hand = (on: boolean): void => { if (on !== out()) show("hand", on ? mine() : "empty"); };
   let taught: boolean | null = null, came = false, lowers = -9, asked = false, rests = false, bang: Fright["bang"] = null, gun: Rack<Target> | null = null;
   alarm.on(({ kind, x, y, t: at }) => { if (kind === "blast") bang = { x, y, t: at, far: FLEES_FIRE }; if (kind === "glass" && gun) for (const p of crowd.people) if (Math.hypot(p.x - x, p.y - y) < DUCKS && !hit.has(p) && !law.is(p)) ducked.set(p, at + ((p.own * 0.618) % 1) * 0.3); });
   const heard = (p: Person): { left: number; far: number } => ({ left: Math.sin(Math.atan2(p.y - me.y, p.x - me.x) - me.look), far: Math.hypot(p.x - me.x, p.y - me.y) });
+  const playing = (p: Person): ReturnType<typeof pretends> => { const since = plays.get(p), now = since === undefined ? null : pretends({ own: p.own, child: crowd.child(p), old: crowd.parts.get(p)?.does.as === "old", officer: law.is(p) }, since, uni.uT.value, { struck: long("struck"), wake: long("wake"), refuses: lasts("refuses") }); if (!now) plays.delete(p); return now; };
+  let learnt = false;
+  const learns = (): void => { if (learnt) return; learnt = true; for (const l of LESSONS) crowd.learn(l).catch((e: unknown) => { learnt = false; console.warn("nobody plays along", String(e)); }); };
   /** Three bodies along its back stand for a horse. */
   const horses = (): Target[] => [...law.riders(), ...crowd.herd, ...law.drawn()].flatMap((b) => ALONG.map((d) => ({ x: b.x + Math.cos(b.face) * d, y: b.y + Math.sin(b.face) * d, z: b.z + 0.3, face: b.face, size: 1, wide: 1.35, lean: 0, p: b as Person, horse: b })));
-  const others = (): Target[] => { const high = new Set(law.riders()); const mid = town.ground(me.x, me.y) + me.lift, reaches = isBlade(mine()) ? REACHES : Infinity; return [...horses(), ...law.flyers().filter((f) => Math.abs(f.z - mid) < reaches).map((f) => ({ ...f, p: f as unknown as Person })), ...law.cyclists().map((ride) => ({ ...onSaddle(ride), p: ride as unknown as Person, ride })), ...crowd.people.filter((p) => !hit.has(p) && !atPeace(p) && mayHit((crowd.child(p) ? kinds?.children : kinds?.adults) ?? { shot: "spared" }, "calm", { safe: crowd.spared(p), pram: crowd.parts.get(p)?.shown === "pram" })).map((p) => ({ x: p.x, y: p.y, z: p.z + (high.has(p) ? SADDLE : 0), face: p.face, size: p.size * (crowd.child(p) ? SMALL : 1), p }))].filter(({ p }) => fair(p)); };
+  const others = (): Target[] => { const high = new Set(law.riders()); const mid = town.ground(me.x, me.y) + me.lift, reaches = isBlade(mine()) ? REACHES : Infinity; return [...horses(), ...law.flyers().filter((f) => Math.abs(f.z - mid) < reaches).map((f) => ({ ...f, p: f as unknown as Person })), ...law.cyclists().map((ride) => ({ ...onSaddle(ride), p: ride as unknown as Person, ride })), ...crowd.people.filter((p) => !hit.has(p) && (mine() === "fingergun" ? !noJoke(p) && !playing(p) && !crowd.spared(p) && !crowd.parts.get(p)?.lead && crowd.parts.get(p)?.shown !== "pram" : !atPeace(p) && mayHit((crowd.child(p) ? kinds?.children : kinds?.adults) ?? { shot: "spared" }, "calm", { safe: crowd.spared(p), pram: crowd.parts.get(p)?.shown === "pram" }))).map((p) => ({ x: p.x, y: p.y, z: p.z + (high.has(p) ? SADDLE : 0), face: p.face, size: p.size * (crowd.child(p) ? SMALL : 1), p }))].filter(({ p }) => mine() === "fingergun" || fair(p)); };
   let pools: ReturnType<typeof marks> | null = null;
   const wounds: { p: Person; at: number }[] = [];
   /** Grown people only, once they lie still. */
@@ -78,6 +83,7 @@ export const armed = (crowd: Folk, view: Site["view"], law: { /** The same for t
   };
   const strike = ({ p, horse, ride, flyer }: Target, part: Part, blow: Blow): void => {
     const { way, push, by, soft } = blow;
+    if (soft === "air") { if (!horse && !ride && flyer === undefined) { plays.set(p, uni.uT.value); learns(); } return; }
     if (flyer !== undefined) { if (!soft) { law.grounds(flyer, way, push); happen(by ? "swung" : "hit", by ?? "thing"); } return; }
     if (ride) { const who = soft ? null : law.unseats(ride, way); if (who) strike({ x: who.x, y: who.y, z: who.z, face: who.face, size: who.size, p: who }, part, blow); return; }
     if (soft && !horse) { wet.set(p, again(wet.get(p), p.own, uni.uT.value)); did("blow"); return; }
@@ -118,6 +124,7 @@ export const armed = (crowd: Folk, view: Site["view"], law: { /** The same for t
       const aims = input.hold("aim") > 0.3 || (input.device() === "pad" && world.get().ride === "walk" && sinks && !came && stands);
       if (ready && aims && !waits(t)) { lowers = t + LOWERS; if (!within) fetch(); }
       if (ready && !within && out()) fetch();
+      if (ready && mine() === "fingergun") learns();
       const drawn = ready && (out() || t < lowers);
       input.layer("armed", drawn);
       for (const [p, v] of flung) { const x = p.x + v.vx * dt, y = p.y + v.vy * dt, less = highOf(p) > 0 ? 1 : Math.exp(-SLOWS * dt); if (free(x, y)) Object.assign(p, { x, y }); v.vx *= less; v.vy *= less; if (Math.hypot(v.vx, v.vy) < 0.15 && !highOf(p)) flung.delete(p); }
@@ -146,6 +153,8 @@ export const armed = (crowd: Folk, view: Site["view"], law: { /** The same for t
     order: (p: Person): Order | null => {
       const since = wet.get(p), sits = since === undefined || hit.has(p) ? null : sitting(since, p.own, uni.uT.value);
       if (sits) return sits;
+      const game = hit.has(p) ? null : playing(p);
+      if (game) return game.act === "refuses" || game.act.startsWith("paint") ? { ...game, pace: 0.02, to: [me.x - p.x, me.y - p.y] } : game;
       const now = plight(p, p, p.own * 0.3247, { hit, ducked, bang }, uni.uT.value, { struck: long("struck"), duck: long("duck") });
       return now?.act === "jog" ? { ...now, pace: FLEES } : now && flung.has(p) ? { ...now, high: highOf(p) } : now;
     },

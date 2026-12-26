@@ -40,10 +40,10 @@ export interface Bearer {
 const get = async (file: string): Promise<Response> => { const r = await fetch(`/models/folk/${file}`); if (!r.ok) throw new Error(`${file} ${r.status}`); return r; };
 /** All men share a mesh for their bare arms, for their sheets are laid out alike; each woman has her own. */
 const armsOf = ({ arms, hers }: Look, holds: string): string => (hers ? `arms-6-${holds}-${arms}` : `arms-5-${holds}`), HAND = frame.bones.indexOf("hand_r");
-const ONLY: Act = [0, 1, 0, 0], BONES = 25, FISTS = [0.8, 1] as const, /** The man with the rifle was recorded with a light one. */ HARD: Record<string, number> = { long: 1.8 }, /** How far under the picture the left hand waits, in metres. */ UNDER = 0.6;
+const ONLY: Act = [0, 1, 0, 0], BONES = 25, FISTS = [0.8, 1] as const, /** How far the first finger lies beside the middle one, in metres. */ ASIDE = 0.021, /** The man with the rifle was recorded with a light one. */ HARD: Record<string, number> = { long: 1.8 }, /** How far under the picture the left hand waits, in metres. */ UNDER = 0.6;
 /** His body moves as recorded men did, see moves.mjs. */
-export const recorded = async (scene: THREE.Scene, holds: string, load: (file: string) => Promise<THREE.BufferGeometry>): Promise<Bearer> => {
-  const first = await lookOf(chosen()), limb = async (look: Look): Promise<THREE.BufferGeometry> => { const g = await load(armsOf(look, holds)); if (look.narrow !== 1) { const uv = g.getAttribute("uv"); for (let k = 0; k < uv.count; k += 1) uv.setX(k, uv.getX(k) * look.narrow); } return g; }, file = `me-guns-4-${holds}`, half = (name: string): Promise<Uint16Array> => get(name).then((r) => r.arrayBuffer()).then((b) => new Uint16Array(b)), [own, moves, walks, shape, { acts }] = await Promise.all([get(`${file}.json`).then((r) => r.json() as Promise<Sheet>), half(`${file}.bones`), half(`${MOVES}.bones`), limb(first), about()]), skin = new THREE.MeshStandardMaterial({ map: first.map, roughness: 0.8 });
+export const recorded = async (scene: THREE.Scene, holds: string, load: (file: string) => Promise<THREE.BufferGeometry>, /** He holds nothing: his own finger is the barrel. */ points = false): Promise<Bearer> => {
+  const first = await lookOf(chosen()), file = `me-guns-4-${holds}`, own = await get(`${file}.json`).then((r) => r.json() as Promise<Sheet>), limb = async (look: Look): Promise<THREE.BufferGeometry> => { const g = await load(armsOf(look, points ? "finger" : holds)); if (look.narrow !== 1) { const uv = g.getAttribute("uv"); for (let k = 0; k < uv.count; k += 1) uv.setX(k, uv.getX(k) * look.narrow); } return g; }, half = (name: string): Promise<Uint16Array> => get(name).then((r) => r.arrayBuffer()).then((b) => new Uint16Array(b)), [moves, walks, shape, { acts }] = await Promise.all([half(`${file}.bones`), half(`${MOVES}.bones`), limb(first), about()]), skin = new THREE.MeshStandardMaterial({ map: first.map, roughness: 0.8 });
   const cells = new Uint16Array(BONES * 12), floor = { value: 0 }, body = await figure(MINE.body, BONES, 1, floor, cells), his = carriage(own, moves, walks), stood = (acts as Record<"stand", Act>).stand, limbs = own.bones.flatMap((n, k) => (/^(clavicle|upperarm|lowerarm|hand)_/.test(n) ? [k] : [])), bones = limbs.map(() => new THREE.Bone());
     body.whole.visible = false;
   scene.add(body.whole);
@@ -69,6 +69,7 @@ export const recorded = async (scene: THREE.Scene, holds: string, load: (file: s
   const cloth = sleeves(arms);
   cloth.step(uni.uNight.value);
   body.feel.uHands.value = palms;
+  if (points) { body.feel.uPoint.value = ASIDE; body.feel.uUp.value.set(0, 1); }
   let s = holstered(), aside = 0, tilt = 0, loads = 0, pump = 0, lift = 0, behind = false;
   const now = (more: Partial<Now>): Now => ({ out: s.out, aim: s.aim, load: s.load, stand: s.stand, loads, shots: s.shots, t: uni.uT.value, aside, tilt, pump, lift, sways: 1, walk: idle, ...more });
   his.pose(now({ out: 1, aim: 1, load: 0, stand: 1, shots: [], aside: 0, tilt: 0, sways: 0 }));

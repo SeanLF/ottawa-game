@@ -20,5 +20,7 @@
   "edge": { "rides": true, "single": { "hand": [-0.2, -0.35, 0], "bend": 0, "turn": 0, "out": 0.06 }, "says": "Edge pistol", "holds": "short", "sound": "pistol-1", "rounds": 12, "every": 0.16, "reloads": 1.1, "auto": false, "pellets": 1, "wide": 0, "blow": 1, "breaks": 1.5, "helps": 0.7, "reaches": 90, "kick": 1, "zoom": 0.7, "scope": false, "flash": 1,
     "hip": [0.095, -0.185, -0.4], "sight": [0, -0.0935, -0.5], "muzzle": [0, 0.066, 0.175], "port": [-0.014, 0.075, 0.05], "slides": { "from": 0, "to": 0.09, "far": 0.034 } },
   "pulse": { "rides": true, "says": "Edge submachine gun", "holds": "long", "sound": "fast-1", "rounds": 32, "every": 0.078, "reloads": 1.6, "auto": true, "pellets": 1, "wide": 0.5, "blow": 0.6, "breaks": 0.9, "helps": 0.7, "reaches": 80, "kick": 0.42, "zoom": 0.72, "scope": false, "flash": 0.9,
-    "hip": [0.1, -0.19, -0.27], "sight": [0, -0.13, -0.3], "muzzle": [0, 0.07, 0.365], "port": [-0.02, 0.08, 0.05], "slides": null }
+    "hip": [0.1, -0.19, -0.27], "sight": [0, -0.13, -0.3], "muzzle": [0, 0.07, 0.365], "port": [-0.02, 0.08, 0.05], "slides": null },
+  "fingergun": { "rides": true, "single": { "hand": [0.25, 0.25, 0.3], "bend": 0, "turn": 0, "out": 0.06 }, "says": "Finger guns", "holds": "short", "sound": "pew", "soft": "air", "endless": true, "rounds": 1, "every": 0.28, "reloads": 1, "shells": false, "auto": false, "pellets": 1, "wide": 0, "blow": 0.01, "breaks": 0, "helps": 1, "reaches": 40, "kick": 0.7, "zoom": 0.85, "scope": false, "flash": 0.01,
+    "hip": [0.095, -0.185, -0.4], "sight": [0, -0.115, -0.5], "muzzle": [0, 0.066, 0.12], "port": [0, 0.07, 0], "slides": null }
 }

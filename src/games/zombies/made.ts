@@ -72,6 +72,8 @@ const pulse = (): THREE.BufferGeometry => all([
   plate([[-0.08, 0.098], [0.21, 0.098], [0.21, 0.106], [-0.08, 0.106]], 0.016, DARK, { shine: 0.8, edge: 0.001 }), ...[-1, 1].map((s) => plate([[0.02, 0.104], [0.056, 0.104], [0.05, 0.15], [0.026, 0.15]], 0.003, DARK, { shine: 0.8, edge: 0.0006 }).translate(s * 0.0185, 0, 0)), plate([[0.026, 0.148], [0.05, 0.148], [0.05, 0.152], [0.026, 0.152]], 0.04, DARK, { shine: 0.8, edge: 0.0006 }), toned(new THREE.SphereGeometry(0.0011, 8, 6).translate(0, 0.13, 0.038), UNLIT, EDGE),
   line([[-0.284, 0.0705], [0.196, 0.0705], [0.198, 0.074], [-0.284, 0.074]], 0.0374), line([[0.204, 0.07], [0.272, 0.052], [0.273, 0.0555], [0.205, 0.0735]], 0.0374), ...[-1, 1].flatMap((s) => [line([[-0.28, 0.0924], [-0.06, 0.0997], [0.195, 0.0997], [0.195, 0.1009], [-0.06, 0.1009], [-0.28, 0.0936]], 0.0028).translate(s * 0.0114, 0, 0), line([[0.0188, 0.108], [0.0201, 0.108], [0.0252, 0.1465], [0.0239, 0.1465]], 0.0022).translate(s * 0.0185, 0, 0)]), line([[0.1035, 0.024], [0.1062, 0.024], [0.1125, -0.032], [0.124, -0.09], [0.1213, -0.0905], [0.1098, -0.0325]], 0.0232),
 ].map((g) => part(g)));
-export const made: Partial<Record<GunId, () => THREE.BufferGeometry>> = { revolver, lever, sling, seeder, edge, pulse };
+/** His own finger is all of it: there is nothing else to draw. */
+const fingergun = (): THREE.BufferGeometry => toned(new THREE.PlaneGeometry(1e-5, 1e-5), DARK);
+export const made: Partial<Record<GunId, () => THREE.BufferGeometry>> = { revolver, lever, sling, seeder, edge, pulse, fingergun };
 /** Wood and steel of a made gun, told apart by `uv.x`. */
 export const metal = (): THREE.MeshStandardMaterial => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0, side: THREE.DoubleSide });

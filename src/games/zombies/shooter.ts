@@ -34,7 +34,7 @@ export const shooter = async <T extends Body>(view: View, make: Piece & { id: Gu
   ray.layers.enableAll();
   sounds.fetch(make.sound);
   await view.warm([...own.all, fly.all, light.all, scars.all, ...(garden?.all ?? [])]);
-  let gun = loaded(make, spare === undefined ? undefined : spare * make.rounds), eyes = false, down = false, up = false, aims = false, aim = 0, pulls = -9, held = false, shook = 0, gave = 0, step = 0, rise = REST, side = REST, kick = REST, twist = REST, shots = 0, load = 0, wisp = 0, bloom = 0, speed = 0, low = 0, free = true, near: ReturnType<typeof nearest> = null, was = { x: me.x, y: me.y };
+  let gun = loaded(make, spare === undefined || make.endless ? undefined : spare * make.rounds), eyes = false, down = false, up = false, aims = false, aim = 0, pulls = -9, held = false, shook = 0, gave = 0, step = 0, rise = REST, side = REST, kick = REST, twist = REST, shots = 0, load = 0, wisp = 0, bloom = 0, speed = 0, low = 0, free = true, near: ReturnType<typeof nearest> = null, was = { x: me.x, y: me.y };
   const works = make.slides ?? make.turns, /** What one of its bullets does to things, in kilojoules. */ strong = make.breaks / make.pellets, calm = (): number => 1 - CALM * aim;
   const grab = { press: (button: number): void => { if (button === 0) { pulls = uni.uT.value; down = true; } if (button === 2) aims = true; }, release: (button: number): void => { if (button === 0) down = false; if (button === 2) aims = false; }, calm };
   own.hold.calm = () => calm() * dragged(near?.near ?? 0);
@@ -77,6 +77,7 @@ export const shooter = async <T extends Body>(view: View, make: Piece & { id: Gu
   /** Chips, dust, sparks, the mark that stays and the sound where a shot ends. */
   const lands = (stuff: Stuff, at: Triple, to: Triple, normal: Triple, on: Bearer | null, first = true): void => {
     const { tone, chips, dust, sparks: glints, mark, shade } = strikes[stuff], bounce = to.map((v, k) => v - 2 * normal[k] * (to[0] * normal[0] + to[1] * normal[1] + to[2] * normal[2])), off = normal.map((v, k) => v * 0.7 + bounce[k] * 0.45) as [number, number, number], from = at.map((v, k) => v + normal[k] * 0.03) as [number, number, number];
+    if (make.soft === "air") return;
     fly.over(at[0], at[1]);
     if (garden) { fly.chips(from, off, SEEDS, 2); garden.lands(at, normal, uni.uT.value); return; }
     const less = (first ? 1 : 0.3) * (make.soft ? 0.4 : 1);
@@ -92,9 +93,11 @@ export const shooter = async <T extends Body>(view: View, make: Piece & { id: Gu
     if (!make.soft) past(from, to, met?.far ?? reach);
     if (met) {
       const { tone, chips, dust } = garden ? PETALS : !make.soft && bleeds(met.body) ? strikes.flesh : strikes.cloth, ends = at(met.far), had = blows.get(met.body), push = (had?.blow.push ?? 0) + make.blow * 0.5 ** been.length;
+      if (make.soft !== "air") {
       fly.over(ends[0], ends[1]);
       fly.dust(ends, [-to[0], -to[1], 0.25 - to[2]], tone, had ? 1 : dust);
       if (!had) fly.chips(ends, [-to[0], -to[1], 0.4 - to[2]], tone, chips);
+      }
       if (!had) garden?.rings(met.body, uni.uT.value);
       blows.set(met.body, { part: had?.part === "head" ? "head" : met.part, blow: { way: { x: to[0], y: to[1], z: to[2] }, high: met.high, side: met.side, push, soft: make.soft } });
       return been.length + 1 < make.through ? flies(from, to, wall, solid, bodies, boxes, blows, first, foes, [...been, met.body]) : ends;
@@ -114,9 +117,10 @@ export const shooter = async <T extends Body>(view: View, make: Piece & { id: Gu
     const aimed = helped(from, [way.x, -way.z, way.y], targets, (make.helps * (input.device() === "mouse" ? 1 : 2.6) * Math.PI) / 180, Math.min(make.reaches, solid + 0.3)), wide = loose(), bodies = [...targets, ...others()], boxes = [...(town.street()?.rides ?? []).filter((r) => r.fleet !== "bikes"), ...standing(), ...(town.buses?.() ?? [])].filter((r) => Math.hypot(r.x - me.x, r.y - me.y) < make.reaches).map(boxOf<Ride | Standing | Coach>), blows = new Map<T, { part: Part; blow: Blow }>(), middle = strayed(aimed, wide, Math.random);
     let ends: Triple = from;
     for (let k = 0; k < make.pellets; k += 1) { const one = flies(from, k ? strayed(middle, make.wide * RAD, Math.random) : middle, wall, solid, /** Against a horde only the shot he aimed can meet a passer-by. */ k && make.wild ? targets : bodies, boxes, blows, !k, targets); if (!k) ends = one; }
-    for (const [body, { part, blow }] of blows) { shots += 1; if (!garden) sounds.meets(part, bearing(body.x, body.y)); hit(body, part, blow); }
+    for (const [body, { part, blow }] of blows) { shots += 1; if (!garden && make.soft !== "air") sounds.meets(part, bearing(body.x, body.y)); hit(body, part, blow); }
     if (blows.size) tempo.halt(STOP * Math.min(1.6, make.kick));
     const tip = plain(own.muzzle(spot)), line = ends.map((v, k) => v - tip[k]) as [number, number, number], far = Math.hypot(...line);
+    if (make.soft === "air") return;
     if (make.soft) { if (garden) { fly.throws(tip, line, SEEDS, 26, 15); fly.throws(tip, line, PETALS.tone, 10, 12); } else fly.throws(tip, line, STONE, 1, 34); return; }
     if (far > NEAR) fly.trace(tip, line, far);
     fly.smoke(tip, middle, Math.round(3 + 2 * make.kick));
@@ -130,7 +134,7 @@ export const shooter = async <T extends Body>(view: View, make: Piece & { id: Gu
     own, calm,
     /** A box of rounds: twice as many as it holds, at once. */
     gives: (): void => { gun = given(gun, make); },
-    state: () => ({ up, free, aim, rounds: gun.rounds, spare: gun.spare, loads: gun.filled !== null, hits: shots }),
+    state: () => ({ up, free, aim, rounds: make.endless ? null : gun.rounds, spare: gun.spare, loads: gun.filled !== null, hits: shots }),
     step: (dt: number, on: boolean, targets: readonly T[]): { bang: boolean } => {
       const t = uni.uT.value, before = gun, pad = input.hold("fire") > 0.45, far = Math.min(1, Math.hypot(me.x - was.x, me.y - was.y));
       raise(on);
@@ -155,7 +159,7 @@ export const shooter = async <T extends Body>(view: View, make: Piece & { id: Gu
         sighted(strays(loose() + make.wide * RAD * 0.5, camera.fov, innerHeight), make.pellets > 1, targets.length > 0 && nearest(eye, me.look, me.tilt, targets, OVER, make.reaches) !== null);
         if (free && t - pulls < LATE && own.ready(eyes)) {
           const next = fire(gun, make, t);
-          gun = next.gun;
+          gun = make.endless && next.bang ? { ...next.gun, rounds: make.rounds, filled: null } : next.gun;
           went = next.bang;
           if (went) {
             const sway = Math.random() - 0.5, less = make.kick * (1 - 0.35 * aim);

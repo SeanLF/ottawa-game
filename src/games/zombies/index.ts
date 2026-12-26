@@ -111,8 +111,9 @@ export const start: Module["start"] = async (stage, row) => {
     sounds.bitten();
     rumble("bite", 1, 1, 260);
   };
-  const strike = ({ b }: Target, part: Part, { push, way, side: at }: Blow): void => {
+  const strike = ({ b }: Target, part: Part, { push, way, side: at, soft }: Blow): void => {
     const m = mindOf(b);
+    if (soft === "air") { if (isWell(b)) m.duck = uni.uT.value; return; }
     if (solemn(b) || (m.soul.state !== "zombie" && shielded(b))) return;
     if (m.soul.state !== "zombie") {
       wrong = uni.uT.value;
@@ -147,7 +148,7 @@ export const start: Module["start"] = async (stage, row) => {
     for (const b of [...crowd.people, ...crowd.dogs()]) if (isWell(b) && grazed(from, way, b, reach + 2)) mindOf(b).duck = uni.uT.value;
   }, town: { ground: stage.ground, street: stage.street, buses: stage.above?.buses }, spare: SPARE, wild: true });
   /** No rounds left but these many magazines. */
-  const dryNow = (magazines = 0): boolean => { const s = gun?.state(); return !!s && gun?.takes() === true && "spare" in s && s.spare !== undefined && (magazines ? s.spare <= s.rounds * magazines : s.spare + s.rounds === 0); };
+  const dryNow = (magazines = 0): boolean => { const s = gun?.state(); return !!s && gun?.takes() === true && "spare" in s && s.spare !== undefined && (magazines ? s.spare <= (s.rounds ?? 0) * magazines : s.spare + (s.rounds ?? 0) === 0); };
   /** The last magazine has begun. */
   const lowNow = (): boolean => { const s = gun?.state(), row = s && gun?.left()[s.id]; return !!row && row[0] <= row[1]; };
   /** What he chose on the wheel; with empty hands he would be lost here. */

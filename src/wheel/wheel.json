@@ -19,7 +19,8 @@
       { "id": "sword", "about": "One-handed, long reach. Odd choice for downtown.", "says": "Sword", "symbol": "figure.fencing", "hand": "sword", "not": ["cyberpunk"], "told": { "old": "An officer's dress sword. It has only ever cut wedding cake." } },
       { "id": "glow", "about": "Reads like a sign and cuts like a sword.", "says": "Edge blade", "symbol": "figure.fencing", "hand": "glow", "not": ["today", "old", "solarpunk"], "instead": "sword" },
       { "id": "pike", "about": "Moves logs on the river, and keeps four people at a distance.", "says": "Pike pole", "symbol": "water.waves", "hand": "pike", "not": ["today", "solarpunk", "cyberpunk"] },
-      { "id": "lance", "about": "Red and white, like the Musical Ride. Hold it low at a gallop. Mind the geese.", "says": "Lance", "symbol": "flag.fill", "hand": "lance", "not": ["cyberpunk"] }
+      { "id": "lance", "about": "Red and white, like the Musical Ride. Hold it low at a gallop. Mind the geese.", "says": "Lance", "symbol": "flag.fill", "hand": "lance", "not": ["cyberpunk"] },
+      { "id": "fingergun", "about": "Loaded with nothing. People play along. Zombies do not.", "says": "Finger guns", "symbol": "hand.tap", "hand": "fingergun" }
     ] },
     { "says": "Rides", "slots": [
       { "id": "walk", "about": "Tap to run. Sit on almost any bench.", "symbol": "figure.walk", "set": { "ride": "walk" }, "told": { "old": "On foot. Mind the horses, and what they leave behind.", "cyberpunk": "On foot. The only way to move here without a subscription." } },

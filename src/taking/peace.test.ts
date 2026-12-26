@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { today } from "../events/mass/areas.ts";
 import { GRAVE } from "./grave.ts";
 import { all, moment } from "../events/on.ts";
-import { atPeace, nothingStolen, peaceAt, sworn } from "./peace.ts";
+import { atPeace, noJoke, nothingStolen, peaceAt, sworn } from "./peace.ts";
 import { quiet } from "./quiet.ts";
 
 test("nobody draws a weapon on the whole square of the War Memorial, nor from its edge", () => {
@@ -55,3 +55,4 @@ test("nobody draws a weapon at any event while it is on, nor close beside it, an
   moment.now = null;
   assert.equal(peaceAt({ x, y }), null);
 });
+test("nobody pretends by the memorial or on the Hill, and a finger is fine in the market", () => { assert.ok(noJoke(GRAVE) && noJoke({ x: -200, y: 400 }) && !noJoke({ x: 500, y: 200 })); });

@@ -26,7 +26,7 @@ import { choosePlace, distance, type Place, solemn, shielded } from "../places.t
 import { placeRules } from "../register.ts";
 import { field, type Field } from "../zombies/field.ts";
 import { marker } from "../marker.ts";
-import { note } from "../../chrome/view";
+import { note, see } from "../../chrome/view";
 
 const amount = z.number().positive(), numbers = z.strictObject({ each: amount.int(), places: z.union([z.literal(3), z.literal(5)]), firstRange: amount, placeNear: amount, placeFar: amount, radius: amount, capture: amount, keep: amount, routeAttempts: amount.int(), least: amount, starts: amount, near: amount, far: amount, pace: amount, runs: amount, out: amount, safe: amount, hidesLeast: amount, hidesMost: amount, aimsLeast: amount, aimsMost: amount, peeks: amount.int(), settles: amount, everyLeast: amount, everyMost: amount, miss: amount, speed: amount, rounds: amount.int(), every: amount, reloads: amount, helps: amount, reaches: amount, waits: amount });
 const TEAMS = ["Blue", "Orange"] as const, TONES = [0x1677d2, 0xf2641a] as const, DOTS = ["#1677d2", "#f2641a"] as const, HELLO = 9, MOVED = 1.6, ASIDE = 3.2, AGAIN = 9, SMALL = 0.82, POSTS = 2.5, HINT = { mouse: "The left mouse button fires.", touch: "Tap to fire.", pad: "{fire} fires." } as const;
@@ -95,6 +95,8 @@ export const start: Module["start"] = async (stage, row) => {
     const own: Triple = [muzzle.x, -muzzle.z, muzzle.y], far = Math.min(reach, n.reaches), to = aimed(own, [from[0] + way[0] * far, from[1] + way[1] * far, from[2] + way[2] * far], rules.speed);
     if (to) air.send(own, to, 0, -1);
   });
+  /** With a finger he hits nobody, but whoever stands round it laughs. */
+  const finger = await shooter<Passer>(view, { ...guns.fingergun, id: "fingergun" }, gunNoise(), ({ x, y }) => { amuse(x, y, 5); }, () => crowd.people.filter((p) => !solemn(p) && !shielded(p) && !all.is(p)).map((p) => ({ x: p.x, y: p.y, z: p.z, face: p.face, size: p.size, lean: 0.03, p })));
   await view.warm([...paint.all, ...air.all, ...mist.all, ...glass.all, ...all.all]);
   const meets = (from: Triple, way: Triple, far: number, shot: Shot): boolean => {
     if (solemn({ x: from[0], y: from[1] })) return true;
@@ -147,7 +149,9 @@ export const start: Module["start"] = async (stage, row) => {
         out = -99;
         safeUntil = t + n.safe;
       }
-      gun.step(dt, !!point && ready && !over && !!you && !solemn(you) && !you.rides && !mine(), all.marks(1));
+      const may = !!point && ready && !over && !!you && !solemn(you) && !you.rides && !mine(), points = see("hand") === "fingergun";
+      if (points) gun.step(dt, false, all.marks(1)); else finger.step(dt, false, []);
+      if (points) finger.step(dt, may && gun.own.out() === 0, []); else gun.step(dt, may && finger.own.out() === 0, all.marks(1));
       air.step(dt, (from, way, far, shot) => !!over || meets(from, way, far, shot));
       if (point && ready && !over && t - begun >= n.waits) {
         const people = all.list().map(({ p, team, mind }) => ({ x: p.x, y: p.y, team, alive: mind.does !== "out" }));
@@ -174,9 +178,9 @@ export const start: Module["start"] = async (stage, row) => {
       mist.step();
       glass.step(camera);
       lights.now = [...all.list().filter((b) => b.mind.does !== "out").map((b) => ({ x: b.p.x, y: b.p.y, tone: DOTS[b.team] })), ...(flag ? [{ ...flag, tone: match.team === null ? "#3a3d42" : DOTS[match.team] }] : [])];
-      const { up, aim, rounds } = gun.state(), now: Board = { ...(flag && { capture: { name: flag.name, place: match.place + 1, total: n.places, share: Math.round(match.held / n.capture * 100), tone: match.team === null ? undefined : DOTS[match.team] } }), counts: [{ says: "Paint", value: rounds }, { says: TEAMS[0], value: match.score[0], tone: DOTS[0] }, { says: TEAMS[1], value: match.score[1], tone: DOTS[1] }], sight: up ? (aim > 0.5 ? "aim" : "hip") : "off", hits: got.hits, hurts: got.hurts, line: lineOf(t), again: over !== "" }, key = JSON.stringify(now);
+      const { up, aim } = (see("hand") === "fingergun" ? finger : gun).state(), { rounds } = gun.state(), now: Board = { ...(flag && { capture: { name: flag.name, place: match.place + 1, total: n.places, share: Math.round(match.held / n.capture * 100), tone: match.team === null ? undefined : DOTS[match.team] } }), counts: [{ says: "Paint", value: rounds ?? 0 }, { says: TEAMS[0], value: match.score[0], tone: DOTS[0] }, { says: TEAMS[1], value: match.score[1], tone: DOTS[1] }], sight: up ? (aim > 0.5 ? "aim" : "hip") : "off", hits: got.hits, hurts: got.hurts, line: lineOf(t), again: over !== "" }, key = JSON.stringify(now);
       if (key !== told) { told = key; stage.board(now); }
     },
-    stop: () => { if (stopped) return; stopped = true; lights.now = []; crowd.rule(null); gun.stow(); all.stow(); mark.stop(); air.stow(); mist.stow(); glass.stow(); paint.stow(); sounds.stop(); },
+    stop: () => { if (stopped) return; stopped = true; lights.now = []; crowd.rule(null); gun.stow(); finger.stow(); all.stow(); mark.stop(); air.stow(); mist.stow(); glass.stow(); paint.stow(); sounds.stop(); },
   };
 };

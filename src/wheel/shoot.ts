@@ -146,6 +146,24 @@ const made = async (id: GunId | BladeId, face = Math.PI / 2) => {
   box.getSize(size);
   taken(scene, [0.12, 0.2, 1], 0, Math.max(size.x, size.y) * 1.08);
 };
+/** His own hand as a finger gun, from the thumb's side; what hangs on other bones is left out. */
+const hand = async () => {
+  const scene = stage(), look = await lookOf(ready("Male_Adult_08")), { scene: model } = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync("/models/folk/arms-5-finger.glb"), box = new THREE.Box3(), mid = new THREE.Vector3(), size = new THREE.Vector3();
+  let g: THREE.BufferGeometry | null = null;
+  model.traverse((o) => { if (o instanceof THREE.Mesh) g = (o.geometry as THREE.BufferGeometry).clone(); });
+  if (!g) throw new Error("no hand");
+  const own = g as THREE.BufferGeometry, joints = own.getAttribute("skinIndex"), shares = own.getAttribute("skinWeight"), from = own.index as THREE.BufferAttribute, on = (k: number): boolean => { let much = 0; for (let q = 0; q < 4; q += 1) if (joints.getComponent(k, q) === 7) much += shares.getComponent(k, q); return much > 0.45; }, kept: number[] = [];
+  for (let k = 0; k < from.count; k += 3) { const t = [0, 1, 2].map((q) => from.getX(k + q)); if (t.every(on)) kept.push(...t); }
+  own.setIndex(kept);
+  /** At rest the arm hangs: the fingers go to +x, the thumb up. */
+  const ahead = new THREE.Vector3(-0.3074, -0.9156, 0.2591).normalize(), back = new THREE.Vector3(0.9495, -0.3131, 0.0202), up = ahead.clone().cross(back).normalize(), mesh = new THREE.Mesh(own.toNonIndexed().applyMatrix4(new THREE.Matrix4().makeBasis(ahead, up, ahead.clone().cross(up)).invert()), new THREE.MeshStandardMaterial({ map: look.skin, roughness: 0.75, side: THREE.DoubleSide }));
+  scene.add(mesh);
+  box.setFromObject(mesh, true).getCenter(mid);
+  mesh.position.sub(mid);
+  box.getSize(size);
+  await wait(500);
+  taken(scene, [0.12, 0.2, 1], 0, Math.max(size.x, size.y) * 1.15);
+};
 /** He himself in the middle of a move. */
 const him = async (id: Move, at: number, face: number, eye: [number, number, number], high: number, tall: number, along = 0) => {
   world.set({ month: 7, now: false });
@@ -241,5 +259,5 @@ const beast = async (kind: Beast, stance: Stance, face: number, eye: [number, nu
 };
 /** Whose clothes and machines the next pictures show. */
 const era = (style: ReturnType<typeof world.get>["style"]): void => { world.set({ style }); };
-Object.assign(window, { shoot: { era, beast, own, ride, flyer, body, thing, blade, made, rack, him, you, strip, sheet } });
+Object.assign(window, { shoot: { era, beast, own, ride, flyer, body, thing, blade, made, hand, rack, him, you, strip, sheet } });
 document.body.dataset.ready = "";

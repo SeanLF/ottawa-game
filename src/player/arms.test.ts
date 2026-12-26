@@ -6,7 +6,7 @@ import { barOn, outOfReach, pushes, shaken } from "./arms.ts";
 import { type Ride, vehicles } from "./move.ts";
 
 const ALL: ArmId[] = [...GUNS, ...BLADES], DEG = Math.PI / 180, may = (ride: Ride): string => ALL.filter((a) => barOn(ride, a) === null).sort().join(" ");
-const HAND = "bat edge fast glow lance pistol pulse revolver sawn sword", WINDOW = "edge fast pistol pulse revolver sawn";
+const HAND = "bat edge fast fingergun glow lance pistol pulse revolver sawn sword", WINDOW = "edge fast fingergun pistol pulse revolver sawn";
 test("on his feet he can use everything", () => assert.equal(may("walk"), [...ALL].sort().join(" ")));
 test("a bar or reins leave one hand, for a small gun or something to swing", () => { for (const ride of ["bike", "ebike", "cargo", "scooter", "board", "monowheel", "motorcycle", "horse", "carriage", "dogsled", "skis", "skates", "inline", "snowmobile"] as const) assert.equal(may(ride), HAND, ride); });
 test("out of a window he shoots and does not swing", () => { for (const ride of ["car", "truck", "bus"] as const) { assert.equal(may(ride), WINDOW, ride); assert.equal(barOn(ride, "sword"), "Room to swing"); } });

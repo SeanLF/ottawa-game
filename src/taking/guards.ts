@@ -1,3 +1,4 @@
+import { see } from "../chrome/view";
 import { input } from "../controls";
 import { me, uni } from "../core";
 import { answers } from "../emotes/answers";
@@ -66,7 +67,7 @@ export const guards = (site: Site, fallen: (p: Person) => boolean) => {
       if (now !== crowd) { crowd = now; on.clear(); by.clear(); ids.clear(); asked.clear(); }
       if (!crowd) return;
       if (t - looked > LOOKS) { looked = t; look(crowd, did); }
-      const drawn = input.layers.includes("armed");
+      const drawn = input.layers.includes("armed") && see("hand") !== "fingergun";
       if (!drawn) shown = false; else if (!shown && watched().seen) { shown = true; did("weapon", true); }
     },
     order: (p: Person): Order | null => {

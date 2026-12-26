@@ -3,7 +3,7 @@
   "says": "Too small for this one.",
   "rides": ["walk", "bike", "scooter", "board", "skates", "inline", "skis", "dogsled"],
   "flies": ["arms", "broom"],
-  "holds": ["empty", "sling"],
+  "holds": ["empty", "sling", "fingergun"],
   "notice": "Not for children.",
   "gives": ["rounds", "armour", "ride", "inks", "looks", "wears"],
   "wares": ["red", "ice-cider", "beers", "gummies"],

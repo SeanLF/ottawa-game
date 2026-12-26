@@ -36,7 +36,7 @@ export const indoors = (view: NonNullable<Site["view"]>, sounds: ReturnType<type
   };
   const children = (): { x: number; y: number; z: number }[] => { const { folk, standers } = house?.souls(height()) ?? { folk: null, standers: null }; return [...(folk?.people.filter(folk.child) ?? []), ...(standers?.souls().filter((s) => s.child) ?? [])]; };
   const strike = ({ p, who, x, y, z, face, own, walks, high }: Target, part: Part, { by, soft, push }: Blow): void => {
-    if (soft) { panic.ducks(who); did("blow"); return; }
+    if (soft) { panic.ducks(who); if (soft !== "air") did("blow"); return; }
     if (house) panic.bangs(house, height());
     const mountie = p !== undefined && guard.is(p);
     if (mountie && !guard.hurt(p, part, push)) { sounds.cry(heard({ x, y }), high); did(by ? "blow" : "bang"); return; }
@@ -87,7 +87,7 @@ export const indoors = (view: NonNullable<Site["view"]>, sounds: ReturnType<type
       if (one !== house) { house = one; if (one && one !== fired) fired = null; }
       if (one && drawn) {
         if (range?.scene !== one.scene) { away(); const own: Range = range = { scene: one.scene, rack: null, pools: null }; loads(own).catch((e: unknown) => { if (range === own) range = null; console.warn("no weapon indoors", String(e)); }); }
-        panic.readies(one, height());
+        if (which !== "fingergun") panic.readies(one, height());
       }
       if (range?.rack?.step(dt, drawn && one !== null, [], which).bang && one) bangs(one);
       while (wounds.length && wounds[0].t < t) { const { at } = wounds.shift()!; if (range) (range.pools ??= marks(range.scene)).put([at.x - Math.cos(at.face) * LIES, at.y - Math.sin(at.face) * LIES, at.z], [0, 0, 1], 0.9 + Math.random() * 0.5, RED, null, SPREADS); }

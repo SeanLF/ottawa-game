@@ -11,6 +11,8 @@ const MEN = 0.4, PEAKS = 0.1, AIR: Record<BladeId, number> = { bat: 0.86, sword:
 /** What no recording was made of. */
 const quiet: Record<string, (c: AudioContext, own: Pick<ReturnType<typeof sounds>, "tone" | "rush">) => void> = {
   snap: (c, { tone, rush }) => { tone(c, 0.5, 0.05, 900, 240, "triangle"); tone(c, 0.35, 0.16, 210, 150, "triangle", undefined, 0.01); rush(c, 0.4, 0.05, 5200, 1800, undefined, 0, "bandpass"); },
+  /** What a mouth says for it. */
+  pew: (c, { tone, rush }) => { rush(c, 0.16, 0.03, 3200, 1800, undefined, 0, "bandpass"); tone(c, 0.3, 0.2, 1150 + Math.random() * 120, 330, "triangle"); tone(c, 0.1, 0.17, 2300, 660, "sine"); },
   puff: (c, { tone, rush }) => { tone(c, 0.6, 0.12, 150, 60, "sine"); rush(c, 0.8, 0.16, 1500, 300); rush(c, 0.25, 0.35, 7000, 4200, undefined, 0.04, "bandpass"); },
 };
 /** Whose recordings a blade has: a spade goes through the air and meets somebody as an axe does, and rings on a wall. */
@@ -41,7 +43,7 @@ export const noise = () => {
   };
   return {
     /** Asks for the recordings of a weapon before its first shot. */
-    fetch: (name: string) => play((c) => { if (name === "snap") { real.wants("sling"); return; } if (name === "pistol-1") real.wants("round in", "cylinder"); kept.load(c, name).catch((e: unknown) => { console.warn("no recording", String(e)); }); }),
+    fetch: (name: string) => play((c) => { if (name === "pew") return; if (name === "snap") { real.wants("sling"); return; } if (name === "pistol-1") real.wants("round in", "cylinder"); kept.load(c, name).catch((e: unknown) => { console.warn("no recording", String(e)); }); }),
     /** The recorded shot, a push in the low notes that a speaker can still show, and the walls that answer. Until the recording is there a made one stands in. */
     shot: (name: string, walls: ReturnType<typeof echoes>) => play((c) => { if (name === "snap") { real.say("sling", undefined, { made: (c) => { quiet.snap(c, own); } }); return; } if (quiet[name]) { quiet[name](c, own); return; } tone(c, 0.7, 0.18, 150, 44, "sine"); if (!kept.say(c, name, "shot", 1, { walls })) { rush(c, 1, 0.09, 9000, 1800); rush(c, 0.7, 0.32, 2600, 260); } }),
     empty: (name: string) => play((c) => { if (!kept.say(c, name, "empty", 0.7)) tone(c, 0.12, 0.03, 2100, 1500, "square"); }),
