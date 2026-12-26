@@ -6,7 +6,7 @@ import { faceOf, PROUD } from "./shaft.ts";
 import { nameOf } from "./stalls.ts";
 import { PLATE, type Plate, platesOf } from "./sights.ts";
 
-const PIXELS = 1024, CELLS = 4, WIDE = PIXELS / CELLS * 2, TALL = 128, LINE = "\"Noto Sans\", system-ui, sans-serif", TIP = 0.62, UP = 0.1, INTO = 0.1, THICK = 0.02, ARROW = { left: "\u2190", aside: "\u2196", ahead: "\u2191", right: "\u2192" }, /** A signpost: how wide, and the middle of its highest line. */ GUIDE = 1.26, EYES = 1.84;
+const PIXELS = 1024, CELLS = 4, WIDE = PIXELS / CELLS * 2, TALL = 128, LINE = "\"Noto Sans\", system-ui, sans-serif", TIP = 0.62, UP = 0.1, INTO = 0.1, THICK = 0.02, ARROW = { left: "\u2190", aside: "\u2196", ahead: "\u2191", veer: "\u2197", right: "\u2192" }, /** A signpost: how wide, and the middle of its highest line. */ GUIDE = 1.26, EYES = 1.84;
 export interface Sign { en: string; fr: string; /** Its middle, the way it looks in the frame of the house, how far it is tipped back, and its size. */ at: [number, number, number]; turn: number; tip: number; wide: number }
 const TURN: Record<Plate["side"], number> = { front: 90, right: 180, back: -90, left: 0 };
 /** All signs of a part of the hall: the plates under its clear windows, the name over the door of the elevator that he takes to get up, the boards across the doorways, and the signposts on the floor. */
