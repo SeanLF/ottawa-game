@@ -377,6 +377,13 @@ def tagged(spines,edges):
                 for c in np.split(j,np.flatnonzero(np.diff(j)>1)+1):
                     if len(c)>2: n=p["normal"][c]*(1 if side==0 else -1); out+=parts(shapely.make_valid(shapely.Polygon(np.r_[p["at"][c]+n*(p["kerb"][side][c]-.2)[:,None],(p["at"][c]+n*(p["kerb"][side][c]+1.9)[:,None])[::-1]])))
     return out
+def yielding(guess,streets,crossed=False,kerb=.35):
+    """Paving that no survey has measured gives way to the streets: it stops at the kerb of each street it reaches into. A sidewalk drawn in the map is there, so with `crossed` it gives way only to a street whose middle it crosses. A strip of the width of a kerb stays, so that paving and road still touch."""
+    if not guess: return guess
+    roads=[shapely.buffer(ribbon(p,0),-kerb) for p in streets]; T=shapely.STRtree(roads); way=[shapely.LineString(p["at"]) for p in streets]; near=collections.defaultdict(list)
+    for g,k in T.query(guess,predicate="intersects").T:
+        if not crossed or guess[g].intersects(way[k]): near[g].append(roads[k])
+    return [q for g,whole in enumerate(guess) for q in(parts(whole.difference(shapely.union_all(near[g]))) if g in near else [whole])]
 def strands(spines,edges):
     out=[]
     for r,p in enumerate(spines):
@@ -403,9 +410,9 @@ def network():
     cut,corners,at=trims(spines,edges,junction,head,arms,members,inner)
     N={"nodes":nodes,"edges":edges,"head":head,"members":members,"arms":arms,"spot":spot,"inner":inner,"junction":junction,"spines":spines,"walks":walks,"houses":houses,"trims":cut,"corners":corners,"at":at}; aligned(N); apart(N); return N
 def sheets(N):
-    E,P,W=N["edges"],N["spines"],N["walks"]; big=[p for p in P if E[p["run"][0][0]]["class"]!="service"]; small=[p for p in P if E[p["run"][0][0]]["class"]=="service"]; fixed=[b for p in P for b in bands(p)]
+    E,P,W=N["edges"],N["spines"],N["walks"]; big=[p for p in P if E[p["run"][0][0]]["class"]!="service"]; small=[p for p in P if E[p["run"][0][0]]["class"]=="service"]; fixed=yielding([b for p in P for b in bands(p)],big)
     core=[shapely.LineString(E[i]["at"]).buffer(sum(l["wide"] for l in E[i]["lanes"])/2+.4,cap_style="flat") for i in N["inner"] if E[i]["place"]=="ground"]; road=[ribbon(p,0) for p in big]+core+[g for _,g in rounded(N["corners"],W)]
-    return {"road":road,"pave":W+mapped(W,E)+tagged(P,E),"band":fixed,"back":[ribbon(p,0) for p in small],"house":N["houses"]}
+    return {"road":road,"pave":W+yielding(mapped(W,E),big,crossed=True)+yielding(tagged(P,E),big),"band":fixed,"back":[ribbon(p,0) for p in small],"house":N["houses"]}
 def islands(road,walk,house):
     out=[]; edge=road.buffer(.2)
     for g in parts(road.buffer(4.5).buffer(-4.5).difference(shapely.unary_union([road,walk,house])).buffer(-.1).buffer(.1)):
