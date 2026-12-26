@@ -1,0 +1,75 @@
+import type * as Rapier from "@dimforge/rapier3d-compat";
+import { type Engine, THING } from "./groups.ts";
+import numbers from "./numbers.json" with { type: "json" };
+
+type Three = readonly [number, number, number];
+/** One stiff piece of a thing as it stands: its middle from the middle of the thing, half its size, its turn as four numbers, and its share of the weight. */
+export type Box = readonly [x: number, y: number, z: number, wide: number, high: number, deep: number, a: number, b: number, c: number, w: number, share: number];
+/** Something that is knocked over or thrown, in scene metres. `at` is its middle, `hit` the spot that the blow meets, and `speed` how fast the blow makes that spot. */
+export interface Thrown { at: Three; boxes: readonly Box[]; kilos: number; speed: Three; hit: Three }
+const own = numbers.things;
+interface Body { body: Rapier.RigidBody; age: number; calm: number; lies: boolean; /** The last ground that is known under it, and how near its middle can come to that. */ ground: number; least: number; /** The corners of its boxes, from its middle, and how far the furthest is. */ rim: Float32Array; reach: number }
+type Point = { at: { x: number; y: number; z: number } };
+/** The corners of its boxes that a ride can meet, and the lowest of all. */
+const feet = ({ at, boxes }: Thrown): { low: number; points: Point[]; rim: Float32Array } => {
+  const all = boxes.flatMap(([x, y, z, wide, high, deep, a, b, c, w]) => [-1, 1].flatMap((i) => [-1, 1].flatMap((j) => [-1, 1].map((k): Point => { const p = i * wide, q = j * high, r = k * deep, e = 2 * (b * r - c * q), f = 2 * (c * p - a * r), g = 2 * (a * q - b * p); return { at: { x: at[0] + x + p + w * e + b * g - c * f, y: at[1] + y + q + w * f + c * e - a * g, z: at[2] + z + r + w * g + a * f - b * e } }; })))), low = Math.min(...all.map((p) => p.at.y));
+  return { low, points: all.filter((p) => p.at.y < low + own.meets), rim: Float32Array.from(all.flatMap((p) => [p.at.x - at[0], p.at.y - at[1], p.at.z - at[2]])) };
+};
+const reachOf = (rim: Float32Array): number => { let far = 0; for (let k = 0; k < rim.length; k += 3) far = Math.max(far, Math.hypot(rim[k], rim[k + 1], rim[k + 2])); return far; };
+/** The square of ground that something so long can touch soon: where it begins, and how far it goes. */
+export const under = (x: number, z: number, vx: number, vz: number, reach: number): [number, number, number, number] => [Math.min(x, x + vx) - reach, Math.min(z, z + vz) - reach, Math.abs(vx) + 2 * reach, Math.abs(vz) + 2 * reach];
+export const longOf = ({ boxes }: Pick<Thrown, "boxes">): number => Math.max(...boxes.map(([x, y, z, wide, high, deep]) => Math.hypot(x, y, z) + Math.hypot(wide, high, deep)));
+/** What stands in the streets, once it has been hit. */
+export const things = (R: Engine, world: Rapier.World, floor: (x: number, z: number) => number | null) => {
+  const all = new Map<number, Body>(), fresh = new Map<number, Point[]>(), awake = (): Body[] => [...all.values()].filter((b) => !b.lies);
+  /** The thin end of a post would slip through the ground, which is a mere surface, and stay stuck in it. */
+  const lifts = ({ body, rim }: Body): void => {
+    const p = body.translation(), { x: a, y: b, z: c, w } = body.rotation();
+    let deep = 0;
+    for (let k = 0; k < rim.length; k += 3) {
+      const x = rim[k], y = rim[k + 1], z = rim[k + 2], e = 2 * (b * z - c * y), f = 2 * (c * x - a * z), g = 2 * (a * y - b * x), up = p.y + y + w * f + c * e - a * g;
+      if (up > p.y || up > p.y + own.rises - deep) continue;
+      const ground = floor(p.x + x + w * e + b * g - c * f, p.z + z + w * g + a * f - b * e);
+      if (ground !== null) deep = Math.max(deep, ground - up);
+    }
+    if (deep < own.sinks || deep > own.rises) return;
+    const v = body.linvel();
+    body.setTranslation({ x: p.x, y: p.y + deep, z: p.z }, true);
+    if (v.y < 0) body.setLinvel({ x: v.x, y: 0, z: v.z }, true);
+  };
+  const drop = (slot: number): void => { const had = all.get(slot); if (had) { world.removeRigidBody(had.body); all.delete(slot); fresh.delete(slot); } };
+  return {
+    all, drop,
+    alive: (): number => awake().length,
+    /** Once, before its first step: out of whatever is already in it. */
+    shifts: (frees: (points: readonly Point[]) => { x: number; z: number }): void => { for (const [slot, points] of fresh) { const by = frees(points), { body } = all.get(slot)!, p = body.translation(); if (by.x || by.z) body.setTranslation({ x: p.x + by.x, y: p.y, z: p.z + by.z }, true); } fresh.clear(); },
+    begin: (slot: number, thing: Thrown): void => {
+      drop(slot);
+      const { at, boxes, kilos, speed, hit } = thing, { low, points, rim } = feet(thing), body = world.createRigidBody(R.RigidBodyDesc.dynamic().setTranslation(...at).setLinearDamping(own.slows).setAngularDamping(own.turns).setCcdEnabled(true)), whole = boxes.reduce((sum, b) => sum + b[10], 0);
+      for (const [x, y, z, wide, high, deep, a, b, c, w, share] of boxes) world.createCollider(R.ColliderDesc.cuboid(Math.max(own.least, wide), Math.max(own.least, high), Math.max(own.least, deep)).setTranslation(x, y, z).setRotation({ x: a, y: b, z: c, w }).setMass((kilos * share) / whole).setFriction(own.grip).setRestitution(own.bounce).setCollisionGroups(THING), body);
+      body.applyImpulseAtPoint({ x: speed[0] * kilos, y: speed[1] * kilos, z: speed[2] * kilos }, { x: hit[0], y: hit[1], z: hit[2] }, true);
+      const v = body.linvel(), w = body.angvel(), [i, j, l] = [hit[0] - at[0], hit[1] - at[1], hit[2] - at[2]], much = Math.hypot(...speed), there = (v.x + w.y * l - w.z * j) * speed[0] + (v.y + w.z * i - w.x * l) * speed[1] + (v.z + w.x * j - w.y * i) * speed[2], by = there > 0 ? Math.min(1, (much * much) / there) : 1;
+      body.setLinvel({ x: v.x * by, y: v.y * by, z: v.z * by }, true);
+      body.setAngvel({ x: w.x * by, y: w.y * by, z: w.z * by }, true);
+      all.set(slot, { body, age: 0, calm: 0, lies: false, ground: low, least: Math.max(own.least, Math.min(...boxes.map((b) => Math.min(b[3], b[4], b[5])))), rim, reach: reachOf(rim) });
+      fresh.set(slot, points);
+    },
+    fastest: (): number => { let most = 0; for (const { body, lies } of all.values()) if (!lies) { const { x, y, z } = body.linvel(); most = Math.max(most, Math.hypot(x, y, z)); } return most; },
+    /** After each small step: who is quiet for a while lies, and nothing goes under the street. */
+    after: (dt: number): void => {
+      for (const b of all.values()) {
+        if (b.lies) continue;
+        const v = b.body.linvel(), w = b.body.angvel(), p = b.body.translation(), known = floor(p.x, p.z);
+        b.age += dt;
+        b.calm = Math.hypot(v.x, v.y, v.z) < own.calm && Math.hypot(w.x, w.y, w.z) < own.spins ? b.calm + dt : 0;
+        b.ground = known ?? b.ground;
+        if (p.y < b.ground + (known === null ? b.least : -own.deep)) { b.body.setTranslation({ x: p.x, y: b.ground + (known === null ? b.least : own.deep), z: p.z }, true); b.body.setLinvel({ x: v.x * (known === null ? 1 : 0.4), y: 0, z: v.z * (known === null ? 1 : 0.4) }, true); }
+        if (known !== null) lifts(b);
+        b.lies = b.calm > own.rests || b.age > own.most;
+      }
+    },
+    write: (out: Float32Array, at: number, row: number): void => { for (const [slot, { body, lies }] of all) { const { x, y, z } = body.translation(), q = body.rotation(), v = body.linvel(); out.set([lies ? 2 : 1, x, y, z, q.x, q.y, q.z, q.w, v.x, v.z], at + slot * row); } },
+    /** What lies has been told once and is drawn by the street again. */
+    clears: (): void => { for (const [slot, { lies }] of [...all]) if (lies) drop(slot); },
+  };
+};

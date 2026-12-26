@@ -19,7 +19,7 @@ export const deeds = {
   },
   missed: (): void => {
     tricks.misses();
-    happen("hurt", "crash", bill);
+    happen("hurt", "spill", bill);
     if (solemn()) return;
     happen("trick", "missed", 1);
     watchers.sees(false, 1);

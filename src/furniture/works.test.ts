@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { hatches } from "../city/shops.ts";
 import { standing } from "./pieces.ts";
 import type { Kind, Row } from "./stock.ts";
 import { forms, onWork, withWorks, works } from "./works.ts";
@@ -31,10 +32,10 @@ test("every plate finds its shape, and every shape is drawn from near and from f
 });
 test("nothing but the front on the wall floats: every work reaches the ground", () => {
   const shapes = forms();
-  for (const { name, parts: own } of works) { const low = Math.min(...own.map(([shape, , , up = 0]) => { const g = shapes.get(shape)?.near; g?.computeBoundingBox(); return Number(up) + (g?.boundingBox?.min.y ?? 0); })); assert.ok(name === "Tin House" ? low > 3 : low <= 0.02, `${name} ${low}`); }
+  for (const { name, parts: own } of works) if (own.length) { const low = Math.min(...own.map(([shape, , , up = 0]) => { const g = shapes.get(shape)?.near; g?.computeBoundingBox(); return Number(up) + (g?.boundingBox?.min.y ?? 0); })); assert.ok(name === "Tin House" ? low > 3 : low <= 0.02, `${name} ${low}`); }
 });
 test("each work names its source, and a work with a maker says so on its plate", () => {
-  for (const { name, from, credit } of works) { assert.match(from, /OpenStreetMap|https?:/, name); if (credit) assert.ok(credit.lines.length > 1, name); }
+  for (const { name, from, credit, parts: own } of works) { assert.match(from, /OpenStreetMap|https?:/, name); assert.ok(own.length || credit, name); if (credit) assert.ok(credit.lines.length > 1, name); }
 });
 test("nobody walks through a wall of a work, and a plate stands beside it and not in it", () => {
   for (const w of works) if (w.credit) { const [out, side] = w.credit.at; for (const [o, s, r] of w.solid) assert.ok(Math.hypot(out - o, side - s) > r + 0.12, w.name); }
@@ -44,4 +45,14 @@ test("the tree that is the totem pole itself and the one before the Tin House ar
   assert.equal(onWork(305.1, 676.6), false);
   assert.deepEqual([onWork(95.3, 874.7), onWork(103.7, 891)], [true, false]);
   assert.match(works.find((w) => w.name.includes("Totem"))?.credit?.lines[1] ?? "", /Mowatt.*Stephens.*Gitxsan/);
+});
+test("a hut stands behind its hatch, and no bench of the city data stands in it", () => {
+  for (const [ax, ay, bx, by, , , name] of hatches) {
+    const hut = works.find((w) => w.name === name), mid = [(ax + bx) / 2, (ay + by) / 2];
+    assert.ok(hut?.walls, name);
+    assert.ok(Math.hypot(mid[0] - hut.at[0], mid[1] - hut.at[1]) < 0.05, name);
+    assert.ok(Math.hypot(Math.cos(hut.face) - (by - ay) / Math.hypot(bx - ax, by - ay), Math.sin(hut.face) + (bx - ax) / Math.hypot(bx - ax, by - ay)) < 0.05, name);
+    const inside: Row = [0, hut.at[0] - Math.cos(hut.face) * 2, hut.at[1] - Math.sin(hut.face) * 2, 0, 1], before: Row = [0, hut.at[0] + Math.cos(hut.face) * 2, hut.at[1] + Math.sin(hut.face) * 2, 0, 1];
+    assert.deepEqual((withWorks({ kinds: [bench], rows: { "9,9": [inside, before] } }).rows?.["9,9"] ?? []), [before], name);
+  }
 });

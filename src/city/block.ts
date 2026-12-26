@@ -1,6 +1,6 @@
 import { layGrid, laidAt } from "./laid";
 import { world } from "../world";
-import { corrected } from "./shops.ts";
+import { corrected, huts } from "./shops.ts";
 import * as THREE from "three";
 import { gather, release } from "../batch";
 import { type Beside, roofOf, wallDepth, wallMaterial } from "../buildings";
@@ -92,7 +92,7 @@ export const maskOf = async ({ pictures }: Pick<Block, "pictures">, which: "mask
 /* What a block keeps for later is made out here: a function made inside `raise` would keep everything else that `raise` ever held, 0.2 MB a block. */
 type Whose = (own: number) => boolean;
 type Kept = (rows: Float32Array, by: number, whose: number) => Float32Array;
-const skipIn = (own: ReadonlySet<number>, books: Buildings): Whose => (id) => own.has(id) || books.hidden(id);
+const skipIn = (own: ReadonlySet<number>, books: Buildings): Whose => (id) => own.has(id) || books.hidden(id) || isEmpty(id);
 const keepIn = (gone: ReadonlySet<number>): Kept => (rows, by, whose) => (gone.size ? rows.filter((_, k) => !gone.has(rows[Math.floor(k / by) * by + whose])) : rows);
 const seedIn = (mine: readonly number[]) => (b: number): number => Math.abs(mine[b] * 0.61803) % 1 * 97;
 const wetIn = (pond: Wet): Wet => (x, y) => pond(x, y) ?? pondAt(x, y);
@@ -179,7 +179,7 @@ export const raise = async (i: number, j: number, { scene, marks, kinds, books, 
   }
   // Slabs use the very same corrected vertices as the earth and walking grid.
   const plaza:number[]=[];
-  for(let k=0;k<gi.length;k+=3)if(gi.slice(k,k+3).every(v=>laidAt(ga[v*3],-ga[v*3+2],world.get().style)))plaza.push(...gi.slice(k,k+3));
+  for(let k=0;k<gi.length;k+=3)if(gi.slice(k,k+3).every(v=>laidAt(ga[v*3],-ga[v*3+2],world.get().style)?.paved))plaza.push(...gi.slice(k,k+3));
   if(plaza.length){const paving=mesh(ga.map((v,k)=>k%3===1?v+.015:v),plaza,{},new THREE.MeshStandardMaterial({color:0xb8b6ae,roughness:.95}),null,false);paving.onBeforeRender=()=>paving.geometry.setDrawRange(0,world.get().style==="today"?Infinity:0);group.add(paving);}
   land.renderOrder = 2;
   land.geometry.setIndex(null);
@@ -195,7 +195,7 @@ export const raise = async (i: number, j: number, { scene, marks, kinds, books, 
     ...plot, n, own: mine, group, grove, low, land, dug: own, cap, held: [], posts, tracks, wet: wetIn(pond), things, unlaid, ground: G, levels: d.levels ? floats(d.levels) : null, solid: bytes(d.solid), tops: bytes(d.tops), feet: F,
     older: null,
     edges: today,
-    lots: known.filter((_, b) => told[b]), modern, signs: signed, silent, titles, sign: null, maps: paveMap ? [maskMap, driveMap, paveMap] : [maskMap, driveMap], pictures, fine: 512, whole: W, look, fronts: { group: null, walls: wallsIn(W, F, mine, seed, skip) },
+    lots: known.filter((_, b) => told[b]), modern, signs: signed, silent: [...silent, ...huts(d.signs)], titles, sign: null, maps: paveMap ? [maskMap, driveMap, paveMap] : [maskMap, driveMap], pictures, fine: 512, whole: W, look, fronts: { group: null, walls: wallsIn(W, F, mine, seed, skip) },
   };
   edged(tile, today, keep);
   lanes(tile, tracks, { ground: G, n, x0, y0, under: beneath, later: unbuilt });

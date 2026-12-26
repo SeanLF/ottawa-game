@@ -1,6 +1,7 @@
 import * as T from "three";
 import { ask, still } from "../../core";
 import { lights } from "../../chrome/lights";
+import { hush, offer } from "../../chrome/view";
 import { happen } from "../../happens.ts";
 import doorSize from "../../inside/doors.json";
 import { openOf, outOf, sideOf, spotOf } from "../../inside/lanes";
@@ -53,10 +54,11 @@ export const start: Module["start"] = async (site, _row, signal) => {
   scene.add(plate, fill);
   plate.position.set(fries.x, fries.z + 0.78, -fries.y);
   const way = goals(scene, plan.ramps), look = scan(() => clock, () => mode === "play");
+  const atFries = (p: Place): boolean => !hasFries && p.level === dining.level && far(p, fries) < trial.take;
   const next = (): Goal => (step === 1 ? { ...fries, name: "Fries" } : step === 2 ? { ...goose, name: "Goose" } : { ...atDoor(0), name: "Way out" });
   const before = world.get(), stop = () => world.set({ game: "none" });
   let shortcut = still ? Number(ask.get("gooseStep")) : 0;
-  let clock = 0, seen = 0, step: Step = 1, hasFries = false, fed = false, mode: "intro" | "play" | "escort" | "retry" | "end" = shortcut ? "play" : "intro";
+  let clock = 0, offered = -Infinity, seen = 0, step: Step = 1, hasFries = false, fed = false, mode: "intro" | "play" | "escort" | "retry" | "end" = shortcut ? "play" : "intro";
   let mood: Bird = { mood: "waiting", until: 0 }, goose = { ...spawn }, face = 0, gait = 0, honked = -Infinity, nextHonk = 1, nextBrowse = trial.browseEvery;
   let crossed = false, escortAt = 0, escortFrom: Place | null = null, bound = false, trail: Place[] = [];
   let walkingFrom: Place[] = [], lastFrame = -Infinity, restored = false;
@@ -163,6 +165,12 @@ export const start: Module["start"] = async (site, _row, signal) => {
 
   return {
     again,
+    uses: () => {
+      if (mode !== "play" || !past || !atFries(past)) return false;
+      hasFries = true;
+      hush();
+      return true;
+    },
     step: (dt, live) => {
       if (mode === "end") return;
       const p = { ...site.pose(), level: site.floorLevel?.() ?? null };
@@ -187,7 +195,7 @@ export const start: Module["start"] = async (site, _row, signal) => {
       if (p.level !== null) crossed = false;
       past = p;
       const near = Math.abs(p.z - goose.z) < 1.35 && guards.clear(goose, p, 0.55) ? far(p, goose) : Infinity;
-      if (!hasFries && p.level === dining.level && far(p, fries) < trial.reach) hasFries = true;
+      if (atFries(p) && clock - offered > 1) { offered = clock; offer("arms", "Take the fries"); }
       const was = mood.mood, browse = clock >= nextBrowse && near < trial.startle;
       mood = nextBird(mood, clock, near, p.speed, !!p.air, hasFries, browse);
       if (mood.mood === "eating") fed = true;

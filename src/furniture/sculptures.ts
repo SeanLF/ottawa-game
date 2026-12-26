@@ -18,15 +18,13 @@ const dancing_bear = (fine: boolean): BufferGeometry => {
     part([0.04, 1.77, -0.11, 0.05], [0.06, 1.82, -0.12, 0.045]),
   ]);
 };
-const DRUMS = 7, FOOT = 0.58, TOP = 9.75;
-const wing = (s: number): BufferGeometry[] => [0, 1, 2].map((k) => sheet(([[0.2, 7.0 + k * 0.42], [2.05 - k * 0.12, 8.32 + k * 0.42], [1.92 - k * 0.1, 8.72 + k * 0.42], [0.2, 7.42 + k * 0.42]] as const).map(([x, y]) => [s * x, y] as const), 0.08, 0.16 + (k % 2) * 0.02, k % 2 ? DUSK : CEDAR, WOOD));
-const totem = (fine: boolean): BufferGeometry => joined([
-  block([1.5, 0.16, 1.5], [0, 0.08, 0], STONE),
-  block([0.98, 0.42, 0.98], [0, 0.37, 0], DUSK, WOOD),
-  ...Array.from({ length: DRUMS }, (_, k): BufferGeometry => { const high = (TOP - FOOT) / DRUMS, low = FOOT + k * high, r = 0.43 - k * 0.016; return limb([[0, low + 0.2, 0, r - 0.02], [0, low + high * 0.5, 0, r], [0, low + high - 0.16, 0, r - 0.03]], k % 2 ? DUSK : CEDAR, fine, WOOD); }),
-  limb([[0, FOOT, 0, 0.33], [0, TOP - 0.3, 0, 0.27]], DUSK, fine, WOOD),
-  ...wing(-1), ...wing(1),
-]);
+const TOP = 9.75, JOINTS = [2.7, 4.1, 5.5, 6.9, 8.6];
+/** Its wings are one level plank across the column, longest at the upper edge. */
+const wing = (s: number): BufferGeometry => sheet(([[0.2, 7.55], [0.85, 7.5], [1.4, 7.62], [1.78, 7.92], [2.02, 8.36], [1.1, 8.33], [0.2, 8.24]] as const).map(([x, y]) => [s * x, y] as const), 0.09, 0.05, DUSK, WOOD);
+const totem = (fine: boolean): BufferGeometry => {
+  const wide = (y: number) => 0.43 - y * 0.0085, column = [...JOINTS.flatMap((y) => [[y - 0.07, 0], [y, 0.035], [y + 0.07, 0]]), [1.12, 0], [1.9, 0], [9.2, 0], [TOP - 0.12, 0.02]].sort((a, b) => a[0] - b[0]);
+  return joined([block([1.5, 0.16, 1.5], [0, 0.08, 0], STONE), disc(0.47, 1.06, DUSK, fine), limb(column.map(([y, less]): Bead => [0, y, 0, wide(y) - less]), CEDAR, fine, WOOD, 16), disc(0.3, TOP, DUSK, fine), wing(-1), wing(1)]);
+};
 const person = (x: number, y: number, size: number, code: string, fine: boolean): BufferGeometry[] => [
   ...[-0.09, 0.09].map((z): Bead[] => [[0, 0.06, z, 0.075], [0, 0.45, z, 0.075], [0, 0.82, z, 0.1]]),
   [[0, 0.8, 0, 0.16], [0, 1.08, 0, 0.17], [0, 1.32, 0, 0.17], [0, 1.44, 0, 0.09]] as Bead[],
@@ -52,11 +50,21 @@ const samothrace = (): BufferGeometry => joined([
   block([1.5, 0.3, 1.5], [0, 0.15, 0], STONE), block([1.1, 0.07, 1.1], [0, 0.33, 0], RUST), block([0.46, 1.25, 0.46], [0, 0.98, 0], IRON),
   ...SLABS.map(([x, y, z, wide, high, deep, lean, turn], k) => block([wide, high, deep], [x, y, z], k % 2 ? IRON : RUST, 0, [turn * 0.4, turn, lean])),
 ]);
+const VERDIGRIS = "#4e5f66", SHADED = "#435259", PLINTH = 1.15;
+const FEATHERS = [[-0.36, 1.72], [-0.38, 1.86], [-0.78, 1.97], [-1.19, 2.01], [-1.12, 1.89], [-0.9, 1.76], [-0.69, 1.62], [-0.58, 1.44], [-0.5, 1.32], [-0.4, 1.3], [-0.24, 1.42], [-0.16, 1.62]] as const;
+/** One wing spreads to the side, the other lies back behind her. */
+const wing_of = (size: number, turn: number, flip: 1 | -1): BufferGeometry[] => [0, 1, 2].map((k) => { const less = size * (1 - k * 0.24); return sheet(FEATHERS.map(([x, y]) => [flip * (x * less - 0.03 * k), 1.62 + (y - 1.62) * less + 0.03 * k] as const), 0.035, 0.03 * k, k % 2 ? SHADED : VERDIGRIS).rotateY(turn).translate(0, PLINTH, -0.16); });
 const angel = (fine: boolean): BufferGeometry => {
-  const feathers = (s: number): Bead[] => [[s * 0.08, 1.98, -0.12, 0.07], [s * 0.28, 2.16, -0.2, 0.09], [s * 0.4, 1.86, -0.22, 0.09], [s * 0.36, 1.46, -0.2, 0.05]];
+  const part = (...beads: Bead[]) => limb(beads.map(([x, y, z, r]) => [x, y + PLINTH, z, r]), VERDIGRIS, fine);
   return joined([
-    block([0.6, 0.9, 0.6], [0, 0.45, 0], STONE), block([0.68, 0.08, 0.68], [0, 0.94, 0], STONE),
-    ...([[[0, 1.1, 0, 0.2], [0, 1.4, 0, 0.15], [0, 1.68, 0, 0.12], [0, 1.9, 0, 0.14], [0, 2.02, 0, 0.07]], [[0, 2.1, 0.01, 0.07], [0, 2.18, 0.02, 0.09]], feathers(-1), feathers(1), [[0.12, 1.94, 0.02, 0.045], [0.22, 1.86, 0.16, 0.04], [0.12, 2.02, 0.26, 0.035]], [[-0.13, 1.93, 0.02, 0.045], [-0.17, 1.7, 0.08, 0.04], [-0.08, 1.58, 0.14, 0.035]], [[0.03, 2.13, 0.12, 0.012], [0.1, 2.08, 0.34, 0.014], [0.16, 2.04, 0.56, 0.02], [0.18, 2.03, 0.62, 0.05]]] as Bead[][]).map((beads) => limb(beads, IRON, fine)),
+    block([0.86, 0.16, 0.86], [0, 0.08, 0], STONE), block([0.66, PLINTH - 0.24, 0.66], [0, PLINTH / 2, 0], STONE), block([0.78, 0.1, 0.78], [0, PLINTH - 0.05, 0], STONE),
+    part([0.02, 0.14, 0, 0.16], [0.02, 0.4, 0.01, 0.13], [0.05, 0.66, 0.03, 0.14], [0.07, 0.88, 0.02, 0.17], [0.1, 1.1, 0, 0.18], [0.08, 1.3, 0, 0.135], [0.04, 1.46, 0, 0.155], [0.03, 1.55, 0, 0.12]),
+    part([0.045, 1.6, 0, 0.055], [0.06, 1.66, 0.01, 0.052]), part([0.1, 1.72, 0.03, 0.085], [0.11, 1.78, 0.03, 0.088]), part([0.05, 1.82, 0, 0.075], [-0.04, 1.78, -0.03, 0.065], [-0.09, 1.71, -0.04, 0.045]),
+    part([-0.08, 1.56, 0.03, 0.08], [-0.17, 1.34, 0.05, 0.08], [-0.27, 1.08, 0.03, 0.08], [-0.17, 0.84, 0.03, 0.07], [-0.06, 0.6, 0.05, 0.05]),
+    part([-0.15, 1.54, 0.02, 0.065], [-0.32, 1.47, 0.1, 0.055], [-0.34, 1.62, 0.15, 0.045], [-0.3, 1.86, 0.17, 0.038]), part([-0.3, 1.89, 0.17, 0.045], [-0.29, 1.93, 0.17, 0.04]),
+    part([0.18, 1.48, 0, 0.065], [0.42, 1.35, 0.04, 0.05], [0.6, 1.42, 0.08, 0.036]), part([0.63, 1.42, 0.09, 0.034], [0.72, 1.37, 0.1, 0.02]),
+    part([0, 1.95, 0.18, 0.016], [-0.22, 1.92, 0.18, 0.02], [-0.42, 1.89, 0.18, 0.032], [-0.56, 1.865, 0.18, 0.055], [-0.63, 1.855, 0.18, 0.1]),
+    ...wing_of(1, 0.12, 1), ...wing_of(0.86, 0.95, -1),
   ]);
 };
 const tin_house = (): BufferGeometry => {

@@ -3,12 +3,13 @@ import type { Folk, Person } from "../folk";
 import { heft } from "../weight.ts";
 import { fallen, type Fallen, scene, type Thrown } from "./fallen.ts";
 import { himself } from "./himself.ts";
-import { type Physics, physics, type Rolling, type Site } from "./index.ts";
+import type { Thrown as Thing } from "./things.ts";
+import { type Lands, type Physics, physics, type Rolling, type Site } from "./index.ts";
 import numbers from "./numbers.json" with { type: "json" };
 
 /** Anything on wheels as the streets, the rails and the parking places know it. */
 interface Wheeled { x: number; y: number; z: number; dx: number; dy: number; front: number; rear: number; wide: number; v?: number; model?: string; fleet?: string; team?: unknown }
-export interface City extends Pick<Site, "height" | "walls"> { wheeled: () => Iterable<readonly Wheeled[]>; /** What he drives, when it is made of steel. */ his: () => Rolling | null }
+export interface City extends Pick<Site, "height" | "walls" | "posts"> { wheeled: () => Iterable<readonly Wheeled[]>; /** What he drives, when it is made of steel. */ his: () => Rolling | null }
 const ROWS = 40, BUS = "bus", PERSON = 75, HANDS = 0.85, LIFTS = 0.06;
 const isWheeled = (r: Pick<Wheeled, "fleet" | "team">): boolean => r.fleet !== "bikes" && !r.team, heavyOf = (r: Pick<Wheeled, "fleet" | "model">): number => heft({ fleet: r.fleet ?? "", model: r.model ?? r.fleet ?? BUS });
 /** Something light that meets a person: it gives him the share of its speed that its weight allows, and it meets him at the height of its handlebar. */
@@ -23,8 +24,8 @@ export const tumbling = (() => {
   const speedOf = (p: Person): Thrown["speed"] => { const g = folk?.parts.get(p)?.gait; return scene(g?.vx ?? 0, g?.vy ?? 0); };
   const his = himself(() => world);
   return {
-    begins: ({ height, walls, wheeled, his: own }: City): void => {
-      world = physics({ height, walls, rides: function* (near): Iterable<Rolling> {
+    begins: ({ height, walls, posts, wheeled, his: own }: City): void => {
+      world = physics({ height, walls, posts, rides: function* (near): Iterable<Rolling> {
         const mine = own();
         if (mine) yield mine;
         for (const list of wheeled()) for (const r of list) if (isWheeled(r) && near(r)) { const model = r.model ?? r.fleet ?? BUS, v = r.v ?? 0; yield { of: r, model, x: r.x, y: r.y, z: r.z, front: r.front, rear: r.rear, wide: r.wide, face: Math.atan2(r.dy, r.dx), vx: r.dx * v, vy: r.dy * v, heavy: heavyOf(r) }; }
@@ -46,7 +47,10 @@ export const tumbling = (() => {
     /** He has not come to rest yet. */
     falls: (p: Person): boolean => people !== null && people.has(p) && people.rested(p) === null,
     his,
+    /** Something in the street is knocked over or thrown. Null when there is no room or no engine: then it falls as before. */
+    throws: (thing: Thing, then: Lands): number | null => world?.throws(thing, then) ?? null,
+    leaves: (slot: number): void => { world?.leaves(slot); },
     step: (dt: number): void => { if (folk && people) people.step(folk.people); world?.step(dt); },
-    now: () => ({ ...(world?.now() ?? { falls: 0, ms: 0 }), ready: world?.ready() ?? false, crowd: people !== null, at: { x: me.x, y: me.y } }),
+    now: () => ({ ...(world?.now() ?? { falls: 0, things: 0, ms: 0 }), ready: world?.ready() ?? false, crowd: people !== null, at: { x: me.x, y: me.y } }),
   };
 })();
