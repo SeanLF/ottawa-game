@@ -65,7 +65,7 @@ export const Till = () => {
   };
   return (
     <Dialog open={open} onOpenChange={(on) => { if (!on) counter.shut(); }}>
-      <DialogContent ref={popup} showCloseButton={false} onKeyDown={keys} initialFocus={() => popup.current?.contains(document.activeElement) ? false : popup.current} className="menu inset-0 top-0! left-0! block h-dvh max-w-none! translate-0! rounded-none bg-(--well) p-0 shadow-none backdrop-blur-2xl backdrop-saturate-150 data-ending-style:scale-100 data-starting-style:scale-102">
+      <DialogContent ref={popup} showCloseButton={false} onKeyDown={keys} initialFocus={() => popup.current?.contains(document.activeElement) ? false : popup.current} className="menu inset-0 top-0! left-0! block h-dvh max-w-none! translate-0! rounded-none bg-(--well) pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] shadow-none backdrop-blur-2xl backdrop-saturate-150 data-ending-style:scale-100 data-starting-style:scale-102">
         {shop?.menu ? <Order shop={shop} menu={shop.menu} inside={inside} /> : shop?.trade && <Counter name={shop.name} trade={shop.trade} inside={inside} />}
       </DialogContent>
     </Dialog>

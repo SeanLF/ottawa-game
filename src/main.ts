@@ -120,8 +120,8 @@ import { shell } from "./shell/shell";
 import { bodiesOf } from "./shell/named";
 import { tell } from "./shell/tell.ts";
 import { shade } from "./shade";
-import { begin, judge } from "./sharp";
-import { constrained, detailChoice, detailLevel, quality, watching } from "./detail/settings";
+import { begin, held, judge } from "./sharp";
+import { constrained, detailChoice, detailLevel, fell, phone, quality, watching } from "./detail/settings";
 import { type Frames, history as frameHistory, needsOffer, spikeAt } from "./detail/rules";
 import { quietWork } from "./visit/idle";
 import limits from "./visit/limits.json";
@@ -197,7 +197,7 @@ import { PUBLIC, way } from "./ways.ts";
 
 const canvas = document.querySelector<HTMLCanvasElement>("#view");
 if (!canvas) throw new Error("no #view");
-const beat = pace(canvas, Number(ask.get("hz") ?? 60)), renderer = new THREE.WebGLRenderer({ canvas: beat.surface, antialias: true, stencil: true, powerPreference: "high-performance" }), most = Math.min(devicePixelRatio, 2);
+const beat = pace(canvas, Number(ask.get("hz") ?? 60)), renderer = new THREE.WebGLRenderer({ canvas: beat.surface, antialias: true, stencil: true, powerPreference: "high-performance" }), { most, low: least } = !phone ? { most: Math.min(devicePixelRatio, 2), low: 1 } : fell ? { most: 1, low: 1 } : held(innerWidth, innerHeight, devicePixelRatio);
 renderer.shadowMap.enabled = true;
 renderer.debug.checkShaderErrors = still; // asking for the errors of a shader makes Safari wait for it, up to 0.6 s at a time
 renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -205,8 +205,9 @@ renderer.shadowMap.autoUpdate = false;
 const flats = renderer.getContext().getExtension("WEBGL_provoking_vertex");
 flats?.provokingVertexWEBGL(flats.FIRST_VERTEX_CONVENTION_WEBGL);
 renderer.toneMapping = THREE.NeutralToneMapping;
-const pixels = () => Math.min(detailChoice() === "automatic" ? eyes.now : most, quality().pixels);
-let eyes = begin(most), sharp = pixels(), curtain = closed(performance.now());
+/** On a phone the level says how much of the city stands, and not how sharp it is: its chip draws well, its memory is small. */
+const pixels = () => (detailChoice() === "automatic" ? phone ? eyes.now : Math.min(eyes.now, quality().pixels) : Math.min(most, quality().pixels));
+let eyes = begin(most, least), sharp = pixels(), curtain = closed(performance.now());
 const camera = new THREE.PerspectiveCamera(68, 1, 0.12, 2600), scene = new THREE.Scene(), json = <T>(path: string): Promise<T> => fetch(path).then((r) => r.json()), doors = gate(renderer, scene, camera, still, () => curtain.phase), life = doors.together(new THREE.Scene());
 lifts(renderer);
 scene.add(life);
@@ -606,7 +607,7 @@ const measure = (raw: number): void => {
       const fps = 45000 / slow, rate = fair(fps, beat.rate());
       if (!still && choice === "automatic") {
         watching(rate, slow / 1000);
-        eyes = judge(eyes, rate, slow / 1000, most);
+        eyes = judge(eyes, rate, slow / 1000, most, least);
       } else if (!still && !offered && (choice === "medium" || choice === "high")) {
         recent = frameHistory(recent, { fps: rate, seconds: slow / 1000, spikes });
         if (needsOffer(recent)) {

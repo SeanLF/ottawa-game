@@ -142,7 +142,7 @@ const Weather = () => {
 /** The row he is on, by controller, arrows or Tab. Its light shows only while he does not use the mouse. */
 const useHere = (path: string) => ({ "data-row": true, "data-here": useView("row") === path || undefined, onFocus: () => show("row", path) });
 const Field = ({ says, path, bare, children }: { says: string; path: string; bare: boolean; children: ReactNode }) => (
-  <div role="group" aria-label={says} {...useHere(path)} className="group/field aim -mx-1.5 flex min-h-9 touch:min-h-11 items-center gap-3 rounded-lg px-1.5 group-data-wide/rows:mx-0 group-data-wide/rows:min-h-12 group-data-wide/rows:px-3">{!bare && <span className="min-w-13 shrink-0 whitespace-nowrap">{says}</span>}<div className="flex min-w-0 flex-1 items-center justify-end gap-3">{children}</div></div>
+  <div role="group" aria-label={says} {...useHere(path)} className="group/field aim -mx-1.5 flex min-h-9 touch:min-h-11 items-center gap-3 rounded-lg px-1.5 group-data-wide/rows:mx-0 group-data-wide/rows:min-h-12 group-data-wide/rows:px-3 slim:group-data-wide/rows:flex-wrap slim:group-data-wide/rows:gap-y-1 slim:group-data-wide/rows:py-1.5">{!bare && <span className="min-w-13 shrink-0 whitespace-nowrap">{says}</span>}<div className="flex min-w-0 flex-1 items-center justify-end gap-3 slim:group-data-wide/rows:basis-auto">{children}</div></div>
 );
 export const copy = (text: string, says = `Copied ${text}`) => { Promise.resolve().then(() => navigator.clipboard.writeText(text)).then(() => note({ symbol: "checkmark", says }), (e) => { console.warn("not copied", String(e)); note({ symbol: "xmark", says: "The browser did not let the page copy" }); }); };
 const Pill = ({ says, path, symbol, on, set }: { says: string; path: string; symbol: string; on: boolean; set: (on: boolean) => void }) => (
@@ -157,7 +157,7 @@ const Scene = ({ says, path, picture, on, set }: { says: string; path: string; p
   <div {...useHere(path)} className="group/field aim flex min-w-0 flex-1 rounded-lg">
     <button type="button" aria-pressed={on} onClick={set} className="group/scene relative flex min-w-0 flex-1 flex-col overflow-hidden rounded-lg bg-muted text-left outline-none transition-[scale] duration-120 ease-sheet active:scale-98 motion-reduce:transition-none">
       <img src={sceneOf(picture)} alt="" width={480} height={270} draggable={false} className="aspect-video w-full object-cover" />
-      <span className="flex h-10 items-center justify-between px-3 text-[.9375rem] font-semibold text-muted-foreground group-aria-pressed/scene:text-foreground">{says}{on && <Sf name="checkmark" className="size-4 text-tint" />}</span>
+      <span className="flex h-10 items-center justify-between px-3 text-[.9375rem] slim:px-2 slim:text-xs font-semibold text-muted-foreground group-aria-pressed/scene:text-foreground">{says}{on && <Sf name="checkmark" className="size-4 text-tint" />}</span>
     </button>
   </div>
 );
@@ -167,6 +167,12 @@ const Share = ({ says, low, high, step, value, path }: { says: string; low: numb
   const [set, change] = useBoundProp<number>(value, path), [drawn, draw] = useState(set ?? low), one = (v: number | readonly number[]) => (typeof v === "number" ? v : v[0]);
   useEffect(() => { draw(set ?? low); }, [set, low]);
   return <><Slider aria-label={says} min={low} max={high} step={step} value={[drawn]} onValueChange={(v) => draw(one(v))} onValueCommitted={(v) => change(one(v))} className="flex-1 group-data-wide/rows:max-w-80" /><output className="w-17 shrink-0 text-right tabular-nums">{percent.format(drawn)}</output></>;
+};
+type Day = [number, number] | null;
+const Slide = ({ props, path }: { props: { label?: string | null; min?: number | null; max?: number | null; step?: number | null; value?: number | null; day?: Day; months?: boolean | null; disabled?: boolean | null }; path: string | undefined }) => {
+  const [value, set] = useBoundProp<number>(props.value ?? undefined, path), now = value ?? props.min ?? 0;
+  const [rise, fall] = props.day ?? [0, 0], span = (h: number) => `${h / (props.max ?? 100) * 100}%`, up = now >= rise && now <= fall;
+  return <><Slider aria-label={props.label ?? undefined} min={props.min ?? 0} max={props.max ?? 100} step={props.step ?? 1} value={[now]} onValueChange={(v) => set(Array.isArray(v) ? v[0] : v)} className="flex-1 group-data-wide/rows:max-w-80" disabled={props.disabled ?? false} {...(props.months ? { track: year, thumb: <Sf name={SIGN[months[now - 1].season][0]} className={cn("size-4", SIGN[months[now - 1].season][1])} /> } : {})} {...(props.day ? { track: `linear-gradient(90deg, #59627a ${span(rise)}, #ffc94d ${span(rise)} ${span(fall)}, #59627a ${span(fall)})`, thumb: <Sf name={up ? "sun.max.fill" : "moon.fill"} className={cn("size-4", up ? "text-(--sunny)" : "text-(--moon)")} /> } : {})} /><output className={cn("w-17 shrink-0 text-right tabular-nums transition-opacity", props.disabled && "opacity-50")}>{props.months ? months[now - 1].name : props.day ? clock(now) : now}</output></>;
 };
 const Menu = ({ label, items, value, waits, apart, set }: { label: string; items: { label: string; value: string }[]; value: string; waits: Record<string, string>; apart: string[]; set: (v: string) => void }) => {
   const [usual, rest] = offered(items, apart, waits, value), item = (o: { label: string; value: string }) => <SelectItem key={o.value} value={o.value} disabled={o.value in waits} note={waits[o.value]}>{o.label}</SelectItem>;
@@ -200,7 +206,7 @@ export const { registry } = defineRegistry(catalog, {
     Label: ({ props, children }) => <Label {...props}>{children}</Label>,
     Weather: () => <Weather />,
     Group: ({ props, children }) => props.says === null ? <div className="border-border py-1.5 not-first:border-t group-data-wide/rows:border-0 group-data-wide/rows:py-0">{children}</div> : <section aria-label={props.says} className="mt-6 first:mt-0"><h3 className="mb-2 px-3 text-sm font-semibold text-muted-foreground">{props.says}</h3><div className="divide-y divide-border rounded-xl bg-muted">{children}</div></section>,
-    Scenes: ({ props, children }) => <div role="group" aria-label={props.says} className="chooses flex gap-3 group-data-wide/rows:gap-5"><Glide on="[aria-pressed=true]" className="frame" />{children}</div>,
+    Scenes: ({ props, children }) => <div role="group" aria-label={props.says} className="chooses flex gap-3 group-data-wide/rows:gap-5 slim:gap-2!"><Glide on="[aria-pressed=true]" className="frame" />{children}</div>,
     Scene: ({ props, bindings }) => {
       const [value, set] = useBoundProp<string>(props.of ?? undefined, bindings?.of);
       return <Scene says={props.says} path={props.path} picture={props.picture} on={value === props.is} set={() => set(props.is)} />;
@@ -224,12 +230,7 @@ export const { registry } = defineRegistry(catalog, {
         </ToggleGroup>
       );
     },
-    Slider: ({ props, bindings }) => {
-      if (props.percent) return <Share says={props.label ?? ""} low={props.min ?? 0} high={props.max ?? 1} step={props.step ?? 0.1} value={props.value ?? undefined} path={bindings?.value} />;
-      const [value, set] = useBoundProp<number>(props.value ?? undefined, bindings?.value), now = value ?? props.min ?? 0;
-      const [rise, fall] = props.day ?? [0, 0], span = (h: number) => `${h / (props.max ?? 100) * 100}%`, up = now >= rise && now <= fall;
-      return <><Slider aria-label={props.label ?? undefined} min={props.min ?? 0} max={props.max ?? 100} step={props.step ?? 1} value={[now]} onValueChange={(v) => set(Array.isArray(v) ? v[0] : v)} className="flex-1 group-data-wide/rows:max-w-80" disabled={props.disabled ?? false} {...(props.months ? { track: year, thumb: <Sf name={SIGN[months[now - 1].season][0]} className={cn("size-4", SIGN[months[now - 1].season][1])} /> } : {})} {...(props.day ? { track: `linear-gradient(90deg, #59627a ${span(rise)}, #ffc94d ${span(rise)} ${span(fall)}, #59627a ${span(fall)})`, thumb: <Sf name={up ? "sun.max.fill" : "moon.fill"} className={cn("size-4", up ? "text-(--sunny)" : "text-(--moon)")} /> } : {})} /><output className={cn("w-17 shrink-0 text-right tabular-nums transition-opacity", props.disabled && "opacity-50")}>{props.months ? months[now - 1].name : props.day ? clock(now) : now}</output></>;
-    },
+    Slider: ({ props, bindings }) => props.percent ? <Share says={props.label ?? ""} low={props.min ?? 0} high={props.max ?? 1} step={props.step ?? 0.1} value={props.value ?? undefined} path={bindings?.value} /> : <Slide props={props} path={bindings?.value} />,
     Switch: ({ props, bindings }) => {
       const [value, set] = useBoundProp<boolean>(props.checked ?? undefined, bindings?.checked);
       return <Switch aria-label={props.label} checked={value ?? false} onCheckedChange={set} className="data-checked:bg-[#34c759]" />;

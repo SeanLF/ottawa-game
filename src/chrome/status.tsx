@@ -45,7 +45,7 @@ const Purse = () => {
   useEffect(() => { if (has === was.current) return; setStep(has - was.current); was.current = has; }, [has]);
   useEffect(() => { if (!shown) setStep(0); }, [shown]);
   return (
-    <div aria-hidden={!shown} className={cn("info pointer-events-none! absolute top-20 right-4 z-60 text-right text-xl leading-6 font-semibold tabular-nums transition-opacity duration-300", !shown && "opacity-0")}>
+    <div aria-hidden={!shown} className={cn("info pointer-events-none! absolute top-20 right-4 z-60 text-right text-xl leading-6 font-semibold tabular-nums transition-opacity duration-300", peek && "thumbs:max-lg:hidden", !shown && "opacity-0")}>
       {has < 0 ? `You owe ${money(-has, old)}` : money(has, old)}
       {step !== 0 && <span className={cn("block text-base leading-5", step > 0 ? "text-[#6ee787]" : "text-[#ff8a80]")}>{step > 0 ? "+" : "−"}{money(Math.abs(step), old)}</span>}
       {shown && peek && <Bar className="mt-2 ml-auto w-44" />}

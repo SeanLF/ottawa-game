@@ -1,5 +1,5 @@
 import { cn } from "cn";
-import { useRef } from "react";
+import { type RefObject, useLayoutEffect, useRef, useState } from "react";
 import { factsOf } from "../chrome/facts.ts";
 import { Keys, Sf } from "../chrome/glyphs";
 import { Kbd } from "../chrome/ui/kbd";
@@ -43,23 +43,38 @@ const Hub = ({ s, says }: { s: Slot | null; says: string }) => {
     </>
   );
 };
+/** How much of its full size the wheel has room for: all of it on a desk, less on a phone. */
+const useFit = (open: boolean): [RefObject<HTMLDivElement | null>, number] => {
+  const room = useRef<HTMLDivElement>(null), [fit, setFit] = useState(1);
+  useLayoutEffect(() => {
+    const e = room.current;
+    if (!open || !e) return;
+    const measure = (): void => { const full = ACROSS / 16 * Number.parseFloat(getComputedStyle(document.documentElement).fontSize); setFit(Math.min(1, e.clientWidth / full, e.clientHeight / full)); }, seen = new ResizeObserver(measure);
+    seen.observe(e);
+    measure();
+    return () => seen.disconnect();
+  }, [open]);
+  return [room, fit];
+};
 /** Held open by one button: what he has, what he rides and what he plays. */
 export const Wheel = () => {
-  const now = useView("wheel"), quick = useView("quick"), pad = useView("device") === "pad", finger = useView("device") === "touch", round = useRef<HTMLDivElement>(null), swung = useRef<{ page: number; angle: number } | null>(null);
+  const now = useView("wheel"), quick = useView("quick"), pad = useView("device") === "pad", finger = useView("device") === "touch", round = useRef<HTMLDivElement>(null), swung = useRef<{ page: number; angle: number } | null>(null), [room, fit] = useFit(now !== null);
   useView("hand");
   if (!now) { swung.current = null; return null; }
   const { says } = pages[now.page], slots = slotsOf(now.page), s = now.at === null ? null : slots[now.at], big = slots.length <= FULL;
   if (now.at !== null) { const goal = now.at / slots.length * 360, last = swung.current; swung.current = { page: now.page, angle: last?.page === now.page ? last.angle + shortest(last.angle, goal) : goal }; }
   return (
-    <div role="menu" aria-label="Quick wheel" className="menu fixed inset-0 z-30 grid cursor-none place-items-center bg-[#0c0f12]/45 backdrop-blur-md transition-opacity duration-120 starting:opacity-0" onPointerMove={(e) => { if (e.pointerType === "mouse") pushed(e.movementX, e.movementY); }}
+    <div role="menu" aria-label="Quick wheel" className="menu fixed inset-0 z-30 flex cursor-none flex-col items-center justify-center gap-3 bg-[#0c0f12]/45 pt-[max(.75rem,env(safe-area-inset-top))] pr-[max(.75rem,env(safe-area-inset-right))] pb-[max(.75rem,env(safe-area-inset-bottom))] pl-[max(.75rem,env(safe-area-inset-left))] thumbs:low:flex-row backdrop-blur-md transition-opacity duration-120 starting:opacity-0" onPointerMove={(e) => { if (e.pointerType === "mouse") pushed(e.movementX, e.movementY); }}
       onClick={(e) => { const r = finger ? round.current?.getBoundingClientRect() : null; if (!r) { wheel.take(); return; } const x = (e.clientX - r.left) / r.width * 2 - 1, y = 1 - (e.clientY - r.top) / r.height * 2, far = Math.hypot(x, y) * ACROSS / 2; if (far < HOLE || far > ACROSS / 2 + OUTWARD) wheel.shut(); else wheel.tapped(x, y); }}
       onWheel={(e) => { if (e.timeStamp - turned > REST && Math.abs(e.deltaY) > 2) { turned = e.timeStamp; wheel.turn(Math.sign(e.deltaY)); } }}>
-      <div className="absolute top-[max(1rem,calc(50%-19rem))] flex items-center gap-1.5 rounded-full bg-[#0c0f12]/70 p-1 text-foreground">
+      <div className="flex max-w-full shrink-0 items-center gap-1.5 rounded-full thumbs:max-sm:rounded-3xl thumbs:low:rounded-3xl bg-[#0c0f12]/70 p-1 text-foreground">
       {!(pad && now.by === "wheel") && <Keys action={pad ? "wheel" : "lastpage"} className={cn(TURNS, "ml-2")} />}
-      <ol className="flex gap-1 text-sm font-semibold">{pages.map((p, n) => open(n) && <li key={p.says} aria-current={n === now.page || undefined} onClick={finger ? (e) => { e.stopPropagation(); wheel.to(n); } : undefined} className={cn("rounded-full px-3.5 py-1.5 text-muted-foreground touch:py-2.5", n === now.page && "bg-white text-[#1d1d1f]")}>{p.says}</li>)}</ol>
+      <ol className="flex gap-1 text-sm font-semibold thumbs:max-sm:flex-wrap thumbs:max-sm:justify-center thumbs:low:flex-col">{pages.map((p, n) => open(n) && <li key={p.says} aria-current={n === now.page || undefined} onClick={finger ? (e) => { e.stopPropagation(); wheel.to(n); } : undefined} className={cn("rounded-full px-3.5 py-1.5 text-muted-foreground touch:py-2.5 thumbs:low:py-2 thumbs:low:text-center", n === now.page && "bg-white text-[#1d1d1f]")}>{p.says}</li>)}</ol>
       {(pad ? now.by !== "moves" : now.by !== "arms") && <Keys action="nextpage" className={cn(TURNS, "mr-2")} />}
       </div>
-      <div key={now.page} ref={round} className="relative transition-[opacity,scale] duration-180 ease-sheet starting:scale-94 starting:opacity-0 motion-reduce:starting:scale-100" style={{ width: rem(ACROSS), height: rem(ACROSS) }}>
+      <div ref={room} className="grid max-h-[29.75rem] min-h-0 w-full thumbs:low:self-stretch min-w-0 flex-1 place-items-center">
+      <div style={{ width: rem(ACROSS * fit), height: rem(ACROSS * fit) }}><div className="origin-top-left" style={{ width: rem(ACROSS), transform: `scale(${fit})` }}>
+      <div key={now.page} ref={round} className="relative shrink-0 transition-[opacity,scale] duration-180 ease-sheet starting:scale-94 starting:opacity-0 motion-reduce:starting:scale-100" style={{ width: rem(ACROSS), height: rem(ACROSS) }}>
         <svg viewBox={`${-ACROSS / 2} ${-ACROSS / 2} ${ACROSS} ${ACROSS}`} className="absolute inset-0 size-full overflow-visible" aria-hidden>
           <circle r={HOLE - 6} className="fill-[#0c0f12]/72" />
           {slots.map((one, n) => <path key={one.id} d={wedge(n, slots.length)} strokeWidth="6" strokeLinejoin="round" className={barred(one) ? "fill-[#0c0f12]/35 stroke-[#0c0f12]/35" : "fill-[#0c0f12]/72 stroke-[#0c0f12]/72"} />)}
@@ -80,8 +95,11 @@ export const Wheel = () => {
         })}
         <div className="absolute inset-0 m-auto flex size-54 flex-col items-center justify-center rounded-full px-4 text-center"><Hub s={s} says={says} /></div>
       </div>
+      </div></div>
+      </div>
+      {finger && <i aria-hidden className="hidden w-24 shrink-0 thumbs:low:block" />}
       {/** It stays only while the button is down, so it says what letting go does and needs no way out. */}
-      {!finger && <ul className="absolute bottom-[max(1rem,calc(50%-19rem))] flex gap-5 rounded-full bg-[#0c0f12]/60 px-4 py-2 text-sm text-muted-foreground *:flex *:items-center *:gap-2">
+      {!finger && <ul className="flex shrink-0 gap-5 rounded-full bg-[#0c0f12]/60 px-4 py-2 text-sm text-muted-foreground *:flex *:items-center *:gap-2">
         {pad && <li><Keys action="point" />Choose</li>}
         <li className={cn(s && "text-foreground")}><Keys action={now.by} />{s ? "Let go to take it" : "Let go to close"}</li>
         {!pad && s && <li><Kbd>1–8</Kbd>Assign shortcut</li>}

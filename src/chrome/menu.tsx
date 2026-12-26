@@ -214,7 +214,7 @@ export const Menu = ({ deeds }: { deeds: Deeds }) => {
   };
   return (
     <Dialog open={tab !== null} onOpenChange={(open) => { if (open) return; if (page) show("page", up(page)); else deeds.sheet("none"); }} onOpenChangeComplete={(open) => { if (!open) show("row", ""); }}>
-      <DialogContent ref={popup} showCloseButton={false} onKeyDown={keys} initialFocus={() => popup.current?.contains(document.activeElement) ? false : popup.current} className="menu inset-0 top-0! left-0! block h-dvh max-w-none! translate-0! rounded-none bg-[#0c0f12] p-0 shadow-none data-ending-style:scale-100 data-starting-style:scale-102">
+      <DialogContent ref={popup} showCloseButton={false} onKeyDown={keys} initialFocus={() => popup.current?.contains(document.activeElement) ? false : popup.current} className="menu inset-0 top-0! left-0! block h-dvh max-w-none! translate-0! rounded-none bg-[#0c0f12] pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] shadow-none data-ending-style:scale-100 data-starting-style:scale-102">
         <canvas ref={DUSK} aria-hidden className="pointer-events-none absolute inset-0 -z-10 size-full" /><i aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-(--well)" />
         <Inside tab={tab ?? last.current} inside={inside} deeds={deeds} />
       </DialogContent>

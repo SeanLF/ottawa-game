@@ -14,6 +14,7 @@ import type { World } from "../chrome";
 import { ease } from "./ease.ts";
 import { Cues, Keys, Sf, Sign } from "./glyphs";
 import { Glass } from "./glass";
+import { Keep } from "./keep";
 import { Levels } from "./levels";
 import { type MiniMap, sized } from "./map";
 import { Leaves } from "./leaves";
@@ -71,8 +72,8 @@ const Where = () => {
   const bare = useBare(), place = useView("place"), size = useView("map"), named = useView("named");
   return (
     <div data-map={size} className={cn(sized, named && "info", "[anchor-name:--where] pointer-events-none! absolute right-3.5 bottom-3.5 mb-2 h-auto! px-1 transition-[width,translate] duration-220 ease-sheet motion-reduce:transition-none max-sm:bottom-(--foot) thumbs:top-[calc(var(--h)+1.9rem)] thumbs:max-sm:top-[calc(var(--h)+5.3rem)] thumbs:right-auto! thumbs:bottom-auto! thumbs:left-3.5 thumbs:translate-y-0!", !bare && "translate-y-[calc(-1*var(--h))]", size === "large" && "hidden")}>
-      <p ref={bind("work")} className="mb-0.5 text-right thumbs:text-left text-[0.8125rem] leading-tight text-balance empty:hidden" />
-      <p className="mb-0.5 text-right text-[0.8125rem] leading-tight tabular-nums thumbs:text-left">{when}</p>
+      <p ref={bind("work")} className="thumbs:hidden mb-0.5 text-right thumbs:text-left text-[0.8125rem] leading-tight text-balance empty:hidden" />
+      <p className="mb-0.5 text-right text-[0.8125rem] leading-tight tabular-nums thumbs:hidden">{when}</p>
       <div className="flex justify-end gap-2 thumbs:justify-start">
       {named ? <b className="shrink-0 font-semibold whitespace-nowrap">{place}</b> : <Skeleton className="my-0.75 h-3 w-24 bg-white/70 motion-reduce:animate-none" />}
       </div>
@@ -101,7 +102,7 @@ const MapCard = ({ chart, north }: { chart: MiniMap; north: () => void }) => {
         </div>}
         {large && <small className="pointer-events-none self-end text-[0.625rem] text-foreground/60">© OpenStreetMap</small>}
       </div>
-      <Tip says="Look north" side="left"><Button variant="pill" size="corner" aria-label="Look north" onClick={north} className={cn("absolute top-1.75 left-1.75", !large && "thumbs:low:hidden")}><Sf ref={bind("needle")} name="location.north.fill" className="size-3.75 text-(--compass)" /></Button></Tip>
+      <Tip says="Look north" side="left"><Button variant="pill" size="corner" aria-label="Look north" onClick={north} className={cn("absolute top-1.75 left-1.75", !large && "thumbs:hidden")}><Sf ref={bind("needle")} name="location.north.fill" className="size-3.75 text-(--compass)" /></Button></Tip>
       {!pad && <Tip says="Street View here" side="left"><Button variant="pill" size="corner" aria-label="Street View here" onClick={() => window.open(streetView(me.x, me.y, me.look), "_blank", "noopener,noreferrer")} className={cn("absolute top-10 right-1.75 touch:top-12", !large && "thumbs:hidden")}><Sf name="figure.stand" className="size-4" /></Button></Tip>}
       <div className="absolute top-1.75 right-1.75 flex"><Tip says={large ? "Make the map small" : "Make the map large"} action="map" side="left"><Button variant="pill" size="corner" aria-label={large ? "Make the map small" : "Make the map large"} aria-expanded={large} onClick={chart.toggle}><Sf name={large ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right"} className="size-4.25" /></Button></Tip><Sign action="map" /></div>
     </Card>
@@ -121,30 +122,30 @@ export const Overlay = ({ world, chart, deeds }: { world: World; chart: MiniMap;
           onKeyDown={(e) => { if (/^(Space|Enter|Arrow\w+|Equal|Minus)$/.test(e.code)) e.stopPropagation(); }}
         >
           <div className={cn("contents", away && "*:invisible")}>
-          <Renderer spec={statsSpec} registry={registry} />
-          <Renderer spec={gameSpec} registry={registry} />
-          <Guide lesson={deeds.lesson} />
-          <Glass />
-          <Where />
-          <Dial />
-          <Hunted />
-          <Duel />
-          <Life bare={bare} />
-          <Cash />
-          <MapCard chart={chart} north={deeds.north} />
+          <Keep><Renderer spec={statsSpec} registry={registry} /></Keep>
+          <Keep><Renderer spec={gameSpec} registry={registry} /></Keep>
+          <Keep><Guide lesson={deeds.lesson} /></Keep>
+          <Keep><Glass /></Keep>
+          <Keep><Where /></Keep>
+          <Keep><Dial /></Keep>
+          <Keep><Hunted /></Keep>
+          <Keep><Duel /></Keep>
+          <Keep><Life bare={bare} /></Keep>
+          <Keep><Cash /></Keep>
+          <Keep><MapCard chart={chart} north={deeds.north} /></Keep>
           <div className="pointer-events-none! absolute top-3.5 right-3.5 z-20 flex items-start gap-2 *:pointer-events-auto">
-            <div aria-hidden={pad && !finds} className={kept(!pad || finds)}><Search world={world} visit={chart.visit} clear={() => deeds.sheet("none")} page={(to) => stands(deeds, to)} /><Sign action="search" off={off} className="left-4.5" /></div>
-            <div inert={pad} className={kept(!pad)}><Tell /></div>
+            <div aria-hidden={pad && !finds} className={kept(!pad || finds)}><Keep><Search world={world} visit={chart.visit} clear={() => deeds.sheet("none")} page={(to) => stands(deeds, to)} /></Keep><Sign action="search" off={off} className="left-4.5" /></div>
+            <div inert={pad} className={cn(kept(!pad), "thumbs:max-lg:hidden")}><Keep><Tell /></Keep></div>
             <div inert={pad && sheet !== "world"} className={kept(!pad || sheet === "world")}><Tip says="World" action="world" side="bottom"><Button ref={sun} variant="pill" size="round" aria-label="World" aria-expanded={useView("sheet") === "world"} onClick={() => deeds.sheet(see("sheet") === "world" ? "none" : "world")}><Sf name="sun.max" /></Button></Tip></div>
-            <div className="relative flex"><Tip says="Menu" action="menu" side="bottom"><Button variant="pill" size="round" aria-label="Menu" onClick={() => deeds.open(leads() ?? { tab: "game" })}><Sf name="line.3.horizontal" /></Button></Tip><Waits /><Sign action="menu" off={off} beside="line.3.horizontal" /></div>
+            <div className="relative flex"><Tip says="Menu" action="menu" side="bottom"><Button variant="pill" size="round" aria-label="Menu" onClick={() => deeds.open(leads() ?? { tab: "game" })}><Sf name="line.3.horizontal" /></Button></Tip><Keep><Waits /></Keep><Sign action="menu" off={off} beside="line.3.horizontal" /></div>
           </div>
-          <Settings button={sun} close={() => deeds.sheet("none")} />
+          <Keep><Settings button={sun} close={() => deeds.sheet("none")} /></Keep>
           </div>
-          <Wheel />
-          <Corner away={away}><Toaster open={deeds.open} /><div className="mb-2 empty:hidden"><Held /></div><Player open={() => deeds.sheet("player")} close={() => deeds.sheet("none")} /></Corner>
-          <Menu deeds={deeds} />
-          <Camera />
-          <Till />
+          <Keep><Wheel /></Keep>
+          <Corner away={away}><Keep><Toaster open={deeds.open} /></Keep><div className="mb-2 empty:hidden"><Held /></div><Keep><Player open={() => deeds.sheet("player")} close={() => deeds.sheet("none")} /></Keep></Corner>
+          <Keep><Menu deeds={deeds} /></Keep>
+          <Keep><Camera /></Keep>
+          <Keep><Till /></Keep>
         </div>
       </TooltipProvider>
     </JSONUIProvider>

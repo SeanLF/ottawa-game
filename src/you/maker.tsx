@@ -123,7 +123,7 @@ export const Maker = ({ inside, head, first, turns = false }: { inside: Inside; 
     if (document.activeElement instanceof HTMLElement) document.activeElement.scrollIntoView({ block: "nearest" });
   }, [part, inside]);
   return (
-    <div className="grid min-h-0 flex-1 gap-x-10 gap-y-4 max-lg:grid-rows-[42dvh_minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_minmax(22rem,40%)]">
+    <div className="grid min-h-0 flex-1 gap-x-10 gap-y-4 max-lg:grid-rows-[42dvh_minmax(0,1fr)] low:grid-rows-[minmax(0,1fr)]! low:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]! lg:grid-cols-[minmax(0,1fr)_minmax(22rem,40%)]">
       <Portrait sight={SIGHTS[part]} className="lg:order-2 lg:my-3" />
       <div ref={inside} tabIndex={-1} className="scrolls -mx-4 min-h-0 overflow-y-auto overscroll-contain px-4 pt-3 pb-14 scroll-pt-14 scroll-pb-18 outline-none">
         {head}

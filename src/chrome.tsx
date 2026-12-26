@@ -18,6 +18,7 @@ import { up } from "./chrome/credits.ts";
 import { lesson } from "./chrome/lesson";
 import { firstCard } from "./chrome/sizing";
 import { miniMap } from "./chrome/map";
+import { Keep } from "./chrome/keep";
 import { type Deeds, Overlay } from "./chrome/overlay";
 import { away, deckName, english, type Landmark, landmarks, lookingAt, type Road } from "./chrome/places";
 import { travel } from "./chrome/travel";
@@ -103,7 +104,7 @@ export const mount = () => {
     attempt("guide", () => guide.step(dt));
     if (needle && needle.style.transform !== turned) needle.style.transform = turned;
   };
-  flushSync(() => createRoot(root).render(<Overlay world={world} chart={chart} deeds={deeds} />));
+  flushSync(() => createRoot(root).render(<Keep><Overlay world={world} chart={chart} deeds={deeds} /></Keep>));
   requestAnimationFrame(loop);
   const from = performance.now(), wait = () => { if (see("broken") || attached || performance.now() - from > MAP) chart.begin(); else setTimeout(wait, 100); };
   wait();

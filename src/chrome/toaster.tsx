@@ -37,12 +37,12 @@ const Pile = ({ open }: { open: (to: Link) => void }) => ToastPrimitive.useToast
 /** What the city tells him, bottom left, over his hearts and his gun. */
 export const Toaster = ({ open }: { open: (to: Link) => void }) => {
   const game = useView("game"), busy = [useView("finding"), useView("telling"), useView("sheet") !== "none", useView("map") === "large", useView("step") !== "", !useView("ready"), useView("wheel") !== null, !!game?.title].some(Boolean);
-  const hot = (game?.leaves?.now ?? 0) > 0 || useView("duel") !== null;
+  const duel = useView("duel"), hot = (game?.leaves?.now ?? 0) > 0 || duel !== null;
   useEffect(() => { hold(busy); }, [busy]);
   useEffect(() => { fights(hot); }, [hot]);
   return (
     <ToastProvider toastManager={toasts} limit={MOST}>
-      <ToastViewport className={cn("pointer-events-none! relative mb-2 thumbs:low:mb-0 thumbs:low:has-[*]:mb-2 transition-opacity duration-200 *:pointer-events-auto", busy && "opacity-0 *:pointer-events-none")}><Pile open={open} /></ToastViewport>
+      <ToastViewport className={cn("pointer-events-none! relative mb-2 thumbs:order-last thumbs:mb-0 transition-opacity duration-200 *:pointer-events-auto", busy && "opacity-0 *:pointer-events-none")}><Pile open={open} /></ToastViewport>
     </ToastProvider>
   );
 };

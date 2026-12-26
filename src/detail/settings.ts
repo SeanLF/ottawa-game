@@ -5,7 +5,9 @@ import { type Choice, first, sample } from "./rules.ts";
 
 const query = new URLSearchParams(location.search);
 const device = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean; effectiveType?: string } };
-const handheld = navigator.maxTouchPoints > 1 && (/Mac|iPhone|iPad|Android/.test(navigator.userAgent) || matchMedia("(hover: none)").matches);
+export const handheld = navigator.maxTouchPoints > 1 && (/Mac|iPhone|iPad|Android/.test(navigator.userAgent) || matchMedia("(hover: none)").matches);
+/** A phone has a strong chip and few points to draw; a tablet has many points and, when it is older, little memory. */
+export const phone = handheld && Math.min(screen.width, screen.height) < 500;
 export const constrained = (): boolean => {
   const connection = device.connection;
   return !!connection?.saveData || ["slow-2g", "2g", "3g"].includes(connection?.effectiveType ?? "");
