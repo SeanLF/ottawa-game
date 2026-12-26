@@ -43,5 +43,15 @@
     "parts": [["tin_house"]],
     "credit": {"at": [0.45, 2.35], "lines": ["Tin House", "Honoré Foisy, set up by Art Price", "Sheet metal, here since 1973"]},
     "from": "Place: OpenStreetMap node 7292205410, on the wall behind it. The front of a tinsmith's house that was pulled down in 1961, set up again by Art Price in 1973: https://www.canada.ca/en/canadian-heritage/services/art-monuments/public-art/tin-house.html. Form after photos on Wikimedia Commons that were only looked at (29 December 2019, CC BY-SA 2.0). Its size is an estimate from the photo. The tree that hid it is only in the laser scan and not in the City's tree list, so it is left out."
+  },
+  {
+    "name": "Kindness Cascade",
+    "at": [132.06, 730.22],
+    "face": 0.538,
+    "see": 90,
+    "near": 16,
+    "parts": [],
+    "credit": {"at": [0.4, 3.7], "lines": ["Kindness Cascade", "Rich Loen, York Steps", "September 2026, here as plain bands"]},
+    "from": "Drawn on the steps by src/stairs/painted.json. Place: OpenStreetMap way 785360075, the lowest flight. Artist and date: https://www.loen.art/arts-corridor."
   }
 ]

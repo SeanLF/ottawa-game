@@ -31,10 +31,10 @@ test("every plate finds its shape, and every shape is drawn from near and from f
 });
 test("nothing but the front on the wall floats: every work reaches the ground", () => {
   const shapes = forms();
-  for (const { name, parts: own } of works) { const low = Math.min(...own.map(([shape, , , up = 0]) => { const g = shapes.get(shape)?.near; g?.computeBoundingBox(); return Number(up) + (g?.boundingBox?.min.y ?? 0); })); assert.ok(name === "Tin House" ? low > 3 : low <= 0.02, `${name} ${low}`); }
+  for (const { name, parts: own } of works) if (own.length) { const low = Math.min(...own.map(([shape, , , up = 0]) => { const g = shapes.get(shape)?.near; g?.computeBoundingBox(); return Number(up) + (g?.boundingBox?.min.y ?? 0); })); assert.ok(name === "Tin House" ? low > 3 : low <= 0.02, `${name} ${low}`); }
 });
 test("each work names its source, and a work with a maker says so on its plate", () => {
-  for (const { name, from, credit } of works) { assert.match(from, /OpenStreetMap|https?:/, name); if (credit) assert.ok(credit.lines.length > 1, name); }
+  for (const { name, from, credit, parts: own } of works) { assert.match(from, /OpenStreetMap|https?:/, name); assert.ok(own.length || credit, name); if (credit) assert.ok(credit.lines.length > 1, name); }
 });
 test("nobody walks through a wall of a work, and a plate stands beside it and not in it", () => {
   for (const w of works) if (w.credit) { const [out, side] = w.credit.at; for (const [o, s, r] of w.solid) assert.ok(Math.hypot(out - o, side - s) > r + 0.12, w.name); }
