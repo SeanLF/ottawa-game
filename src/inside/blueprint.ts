@@ -60,6 +60,7 @@ export const blueprint = z.strictObject({
   people: z.array(z.strictObject({ level: z.int(), at: pair, turn: metre, act, up: metre.default(0), /** Which of the people it is, when that matters. */ body: z.string().optional(), in: only })),
   walks: z.array(z.strictObject({ level: z.int(), busy: metre, line: z.array(pair) })),
   /** Which share of its seats is taken. */ sitting: metre, /** Who may sit, stand and talk there; anybody when it does not say. */ cast: z.array(z.string()).default([]),
+  /** What the sides of its doorways and windows are made of. */ lined: z.enum(["stone", "trim", "wood"]).default("stone"),
   /** Whether leaves lie on its carpet. */ leaves: z.boolean().default(true),
   /** Where somebody stands who has to answer to the judge. */ dock: z.strictObject({ level: z.int(), at: pair, turn: metre }).optional(),
   /** The colours of each city; one that is not told has those of today. */ looks: z.strictObject({ today: look, solarpunk: look.optional(), cyberpunk: look.optional(), old: look.optional() }),

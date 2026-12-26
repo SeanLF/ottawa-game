@@ -14,7 +14,7 @@ export type World = (eye: THREE.PerspectiveCamera) => void;
 export interface Leaves { day: THREE.MeshBasicMaterial; street: THREE.Object3D; own: THREE.Object3D; /** Whether one cannot look through this door now: the city behind it is not drawn. */ closed?: (l: Lane) => boolean; /** Metres that the opening stands before the wall for whoever looks in: an old model can have a painted door right in the wall. */ proud?: number; step: (dt: number, who: Iterable<{ x: number; y: number }>[], x: number, y: number, pace: number, /** Whether there is a room behind them already. */ open: boolean) => void }
 export type Seen = { o: Opening; box: NonNullable<ReturnType<Portal["boxOf"]>> };
 interface Walls { outdoors: THREE.Scene; scene: THREE.Scene; renderer: THREE.WebGLRenderer; camera: THREE.PerspectiveCamera; plan: Plan; view: Portal; leaves: (gates: ReturnType<typeof lanes>) => Leaves; /** Whether his eye may look in already. */ shown: () => boolean; /** Whether it lets visitors in at this hour; always when it does not say. */ welcome?: () => boolean; /** Whether he is in this house, not in another one. */ holds: () => boolean; /** Its floors high over the city, and how many metres round him nothing of the city is drawn there: the outside of the house stands in the city too. */ over?: ReadonlyMap<number, number> }
-const BEFORE = 0.35, TRICKLE = 45, HOLD = 4, SETTLE = 900;
+const BEFORE = 0.7, TRICKLE = 45, HOLD = 4, SETTLE = 900;
 /** What one sees through an open door before the room is drawn. */
 export const WARM = new THREE.Color(0.72, 0.64, 0.52);
 
@@ -70,7 +70,7 @@ export const house = ({ outdoors, scene, renderer, camera, plan, view, leaves, s
   const base = {
     scene, walk, pin, outer: { edges: gates.outer }, edges: walk.edges, nearest, outline: plan.outline,
     lane,
-    porch: (x: number, y: number): Lane | null => (within() || welcome() ? gates.porch(x, y) : null),
+    porch: gates.porch,
     /** Whether he is in this house. */
     holds: within,
     pass: (z: number): void => { const now = gates.within(me.x, me.y, z); if (now !== undefined && now !== (me.indoors ?? null)) me.indoors = now; },

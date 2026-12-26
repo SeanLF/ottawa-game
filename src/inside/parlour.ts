@@ -2,16 +2,20 @@ import type { Tools } from "./joinery.ts";
 import type { Point } from "./plan.ts";
 import type { Spot, Tint } from "./shell.ts";
 
-const GREY = (v: number): Tint => [v, v, v], LACQUER: Tint = [0.045, 0.012, 0.01], CHINA: Tint = [0.8, 0.83, 0.86], BLUE: Tint = [0.05, 0.12, 0.36], LINEN: Tint = [0.82, 0.8, 0.75], STRINGS = 40;
+const GREY = (v: number): Tint => [v, v, v], LACQUER: Tint = [0.045, 0.012, 0.01], CHINA: Tint = [0.8, 0.83, 0.86], BLUE: Tint = [0.05, 0.12, 0.36], LINEN: Tint = [0.82, 0.8, 0.75], STRINGS = 40, SPARK: Tint[] = [[1.3, 1.3, 1.28], [0.5, 0.56, 0.66], [0.95, 0.98, 1.05], [0.36, 0.38, 0.44], [1.12, 1.02, 0.84]];
 /** What stands and hangs in the state rooms of a house that receives guests. */
 export const PARLOUR: Record<string, (k: Tools) => void> = {
   /** A chandelier of cut glass: strings of drops from a small crown out to a wide ring, a bowl of them under it, and candles round it. `size` is how wide it is and how far under the ceiling its middle hangs. */
   crystal: ({ kit, t, z }) => {
     const [x, y] = t.at, r = t.wide / 2, drop = t.size[1] ?? 2, crown = Math.min(drop - 0.3, r * 1.15), n = Math.max(8, Math.round(r * 9)), ring = (far: number, up: number): Spot[] => Array.from({ length: STRINGS }, (_, k) => { const a = 2 * Math.PI * k / STRINGS; return [x + far * Math.cos(a), y + far * Math.sin(a), z + up]; });
-    const spark = (j: number, k: number): Tint => GREY([0.62, 1.05, 0.5, 0.86][(k * 3 + j * 5) % 4] * (0.85 + 0.15 * ((j * 7 + k) % 3)));
+    const dusk: Tint = [0.42, 0.44, 0.5], core = 0.86, long = Math.max(0.12, r * 0.11);
+    /** A ring of drops of cut glass, bright ones between dark ones. */
+    const drops = (far: number, up: number, j: number): void => { const n = Math.max(6, Math.round(2 * Math.PI * far / (long * 0.72))); for (let k = 0; k < n; k += 1) { const a = 2 * Math.PI * (k + (j % 2) / 2) / n; kit.glow.turned([x + far * Math.cos(a), y + far * Math.sin(a)], z + up - long / 2, [[0.001, 0], [long * 0.3, long * 0.62], [0.001, long]], SPARK[(k * 7 + j * 3 + ((k * k) % 3)) % SPARK.length], 4); } };
     kit.metal.turned(t.at, z + crown, [[0.02, 0], [0.02, drop - crown - 0.12], [0.16, drop - crown - 0.08], [0.16, drop - crown]], GREY(1), 10);
-    kit.glow.sheet([0, 0.16, 0.34, 0.54, 0.76, 1].map((v) => ring(r * (0.14 + 0.62 * v ** 2.1), crown * (1 - v) + 0.12)), spark, undefined, true);
-    kit.glow.sheet([0, 0.3, 0.58, 0.82, 1].map((v) => ring(r * 0.76 * Math.sqrt(1 - v * v) + 0.01, 0.1 - r * 0.62 * v)), spark, undefined, true);
+    kit.glow.sheet([0, 0.16, 0.34, 0.54, 0.76, 1].map((v) => ring(r * (0.14 + 0.62 * v ** 2.1) * core, crown * (1 - v) + 0.12)), dusk, undefined, true);
+    kit.glow.sheet([0, 0.3, 0.58, 0.82, 1].map((v) => ring((r * 0.76 * Math.sqrt(1 - v * v) + 0.01) * core, 0.1 - r * 0.62 * v * core)), dusk, undefined, true);
+    for (let j = 0, up = 0.12 + long / 2; up < crown + 0.1; j += 1, up += long * 0.86) drops(r * (0.14 + 0.62 * Math.max(0, 1 - (up - 0.12) / crown) ** 2.1), up, j);
+    for (let j = 0, a = 0.1; a < Math.PI / 2; j += 1, a += long * 0.86 / (r * 0.7)) drops(r * 0.76 * Math.cos(a) + 0.02, 0.06 - r * 0.62 * Math.sin(a), j);
     kit.metal.turned(t.at, z, [[r * 0.76, 0.05], [r * 0.8, 0.09], [r * 0.76, 0.14], [r * 0.72, 0.09], [r * 0.76, 0.05]], GREY(1.15), STRINGS);
     for (let k = 0; k < n; k += 1) {
       const a = 2 * Math.PI * (k + 0.5) / n, at = (far: number): Point => [x + far * Math.cos(a), y + far * Math.sin(a)];
@@ -24,7 +28,7 @@ export const PARLOUR: Record<string, (k: Tools) => void> = {
   jar: ({ kit, t, z }) => {
     kit.wood.turned(t.at, z, [[0.2, 0], [0.22, 0.03], [0.18, 0.12], [0.2, 0.16], [0.001, 0.16]], GREY(0.4), 14);
     const side: [number, number][] = [[0.13, 0.16], [0.17, 0.3], [0.25, 0.62], [0.26, 0.78], [0.2, 0.95], [0.11, 1.05], [0.1, 1.15], [0.14, 1.22], [0.13, 1.23], [0.001, 1.12]], section = side.map(([r, h]) => Array.from({ length: 18 }, (_, k): Spot => { const a = 2 * Math.PI * k / 18; return [t.at[0] + r * Math.cos(a), t.at[1] + r * Math.sin(a), z + h]; }));
-    kit.paint.sheet(section, (j, k) => (j === 1 || j === 4 || j === 7 || (j > 1 && j < 4 && (k + j) % 6 < 2) ? BLUE : CHINA), undefined, true);
+    kit.paint.sheet(section, (j) => (j === 1 || j === 4 || j === 7 ? BLUE : CHINA), undefined, true);
   },
   /** A cabinet of dark lacquer on legs, two doors with a round plate of brass. */
   lacquer: ({ kit, put, half, line, z }) => {
