@@ -117,10 +117,10 @@ export const gate = (renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: 
     shadowMap.needsUpdate = due;
     for (const back of undo.reverse()) back();
   };
-  const seen = sightOf<Block>(), fixed = sightOf(), always: { held: Held[] }[] = [];
+  const seen = sightOf<Block>((b) => new THREE.Sphere(new THREE.Vector3((b.i + 0.5) * CELL, CELL / 2, -(b.j + 0.5) * CELL), CELL * 1.5)), fixed = sightOf(), always: { held: Held[] }[] = [];
   const show = (a: Arrival): void => {
     for (const o of a.list) o.layers.set(0);
-    if (a.block) { a.block.plain = !a.block.haveAir.value; hide(a.block); seen.forget(a.block); for (const h of a.block.held) appear(h, true); up.set(name(a.block.i, a.block.j), a.block); }
+    if (a.block) { a.block.plain = !a.block.haveAir.value; hide(a.block); seen.forget(a.block); a.block.group.visible = true; for (const h of a.block.held) appear(h, true); up.set(name(a.block.i, a.block.j), a.block); }
     tide += 1;
     moved = performance.now();
     waiting.splice(waiting.indexOf(a), 1);

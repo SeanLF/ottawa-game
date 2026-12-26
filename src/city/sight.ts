@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { appear, type Held } from "../batch.ts";
 
 export interface Circle { x: number; y: number; r: number }
-type Pieces = { held: readonly Pick<Held, "bed" | "instance" | "ball">[] };
+type Pieces = { group?: THREE.Object3D; held: readonly Pick<Held, "bed" | "instance" | "ball">[] };
 /** Turned by this much, or moved by so many metres, the view is asked again. A ball counts as seen this much (a share of its distance) and so many metres outside the picture, so nothing is missing in between. */
 const TURN = Math.cos(4 * Math.PI / 180), MOVE = 8, WIDER = 0.12, ROOM = 12;
 /** Can the picture or the sun's shadow need this ball? Planes point inwards. */
@@ -36,14 +36,14 @@ export const sight = <B extends object>(ballOf: (b: B) => THREE.Sphere | null, s
   };
 };
 /** The same for things made of pieces in batches. */
-export const sightOf = <B extends Pieces>() => {
+export const sightOf = <B extends Pieces>(bounds?: (b: B) => THREE.Sphere) => {
   const balls = new WeakMap<B, { ball: THREE.Sphere; of: number }>();
   return sight<B>((b) => {
     const had = balls.get(b);
-    if (had?.of === b.held.length) return b.held.length ? had.ball : null;
-    const ball = new THREE.Sphere();
+    if (had?.of === b.held.length) return had.ball.isEmpty() ? null : had.ball;
+    const ball = bounds?.(b) ?? new THREE.Sphere();
     for (const h of b.held) ball.union(h.ball);
     balls.set(b, { ball, of: b.held.length });
-    return b.held.length ? ball : null;
-  }, (b, on) => { for (const h of b.held) appear(h, on); });
+    return ball.isEmpty() ? null : ball;
+  }, (b, on) => { if (b.group) b.group.visible = on; for (const h of b.held) appear(h, on); });
 };

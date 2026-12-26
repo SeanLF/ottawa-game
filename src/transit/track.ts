@@ -161,7 +161,7 @@ export const track = (scene: THREE.Scene, book: Timetable, stations: Station[], 
     if (threads.length) { const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(threads, 3)); fine.push(new THREE.LineSegments(g, thread)); }
     for (const f of fine) group.add(f);
     group.visible = false;
-    scene.add(stands(group));
+    scene.add(stands(group, true));
     pieces.push({ group, fine, when, x, y });
   };
   lines.forEach((path, k) => {

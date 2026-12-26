@@ -5,7 +5,7 @@ export interface Held { bed: THREE.BatchedMesh; geometry: number; instance: numb
 const beds = new Map<THREE.Material, THREE.BatchedMesh>(), still = new THREE.Matrix4(), START = { vertices: 12000, indices: 24000, pieces: 256 };
 const make = (scene: THREE.Scene, m: THREE.Mesh) => {
   const bed = new THREE.BatchedMesh(START.pieces, START.vertices, START.indices, twin(m.material as THREE.Material));
-  Object.assign(bed, { castShadow: m.castShadow, receiveShadow: m.receiveShadow, customDepthMaterial: m.customDepthMaterial, renderOrder: m.renderOrder, frustumCulled: false });
+  Object.assign(bed, { matrixAutoUpdate: false, matrixWorldAutoUpdate: false, castShadow: m.castShadow, receiveShadow: m.receiveShadow, customDepthMaterial: m.customDepthMaterial, renderOrder: m.renderOrder, frustumCulled: false });
   scene.add(bed);
   beds.set(m.material as THREE.Material, bed);
   return bed;

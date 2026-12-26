@@ -102,10 +102,17 @@ export const image = async (src: string, colour: boolean, size = 0, flip = true)
   return t;
 };
 /** For a thing that never moves: its place and those of its parts are worked out once, when they come, and not in every frame again. Whoever moves it all the same calls `updateMatrix` himself. */
-export const stands = <T extends THREE.Object3D>(root: T): T => {
-  const settle = (o: THREE.Object3D): void => { o.traverse((p) => { p.updateMatrix(); p.matrixAutoUpdate = false; if (!("isMesh" in p)) p.addEventListener("childadded", ({ child }) => { settle(child); child.updateMatrixWorld(true); }); }); };
+export const stands = <T extends THREE.Object3D>(root: T, fixed = false): T => {
+  const settle = (o: THREE.Object3D): void => {
+    o.traverse((p) => {
+      p.updateMatrix();
+      p.matrixAutoUpdate = false;
+      if (!("isMesh" in p)) p.addEventListener("childadded", ({ child }) => settle(child));
+    });
+    o.updateMatrixWorld(true);
+    if (fixed) o.traverse((p) => { p.matrixWorldAutoUpdate = false; });
+  };
   settle(root);
-  root.updateMatrixWorld(true);
   const works = root.updateMatrixWorld;
   root.updateMatrixWorld = function (this: T) { if (this.matrixWorldNeedsUpdate) works.call(this, true); }; // the scene counts as moved in every picture and would work all of it out again
   return root;
