@@ -17,6 +17,7 @@ import { Sf } from "./glyphs";
 import { Game, You } from "./game";
 import { type Leads, type Move, promised, useCan } from "./leads.ts";
 import { Honours } from "./honours";
+import { Music } from "./music";
 import type { Deeds } from "./overlay";
 import { type Inside, Page, Panel } from "./page";
 import { registry, sceneOf } from "./parts";
@@ -36,11 +37,11 @@ import { show, type Tab, TABS, useView } from "./view";
 import { asks } from "../shell/issue.ts";
 
 const NAMES: Record<Tab, { says: string; symbol: string }> = {
-  game: { says: "Game", symbol: "play.fill" }, things: { says: "Inventory", symbol: "bag.fill" }, skills: { says: "Skills", symbol: "chart.bar.fill" }, words: { says: "Messages", symbol: "bubble.left.fill" }, feats: { says: "Achievements", symbol: "trophy.fill" },
+  game: { says: "Game", symbol: "play.fill" }, things: { says: "Inventory", symbol: "bag.fill" }, skills: { says: "Skills", symbol: "chart.bar.fill" }, words: { says: "Messages", symbol: "bubble.left.fill" }, feats: { says: "Achievements", symbol: "trophy.fill" }, music: { says: "Music", symbol: "music.note" },
   city: { says: "World", symbol: "sun.max.fill" }, ease: { says: "Comfort", symbol: "textformat.size" }, help: { says: "Controls", symbol: "gamecontroller.fill" },
 };
 /** The two with settings choose by rows and change a value to the side, so they steer themselves. */
-const LEADS: Record<Tab, Leads> = { game: "tiles", things: "tiles", skills: "scroll", words: "tiles", feats: "tiles", city: "rows", ease: "rows", help: "scroll" }, leadsOf = (tab: Tab, page: string): Leads => (page === "credits" ? "scroll" : LEADS[tab]);
+const LEADS: Record<Tab, Leads> = { game: "tiles", things: "tiles", skills: "scroll", words: "tiles", feats: "tiles", music: "tiles", city: "rows", ease: "rows", help: "scroll" }, leadsOf = (tab: Tab, page: string): Leads => (page === "credits" ? "scroll" : LEADS[tab]);
 const MOVES: Record<Move, { says: string; keys: readonly string[]; buttons: readonly PadKey[] }> = {
   choose: { says: "Choose", keys: ["ArrowLeft", "ArrowUp", "ArrowDown", "ArrowRight"], buttons: ["Gamepad_Left2D"] },
   steer: { says: "Choose", keys: ["ArrowUp", "ArrowDown"], buttons: ["Gamepad_DPad_Up", "Gamepad_DPad_Down"] },
@@ -173,6 +174,7 @@ const Inside = ({ tab, inside, deeds }: { tab: Tab; inside: Inside; deeds: Deeds
         {tab === "skills" && <Page inside={inside}><Skills /></Page>}
         {tab === "words" && <Page inside={inside}><div className="mx-auto max-w-176"><Words open={deeds.open} /></div></Page>}
         {tab === "feats" && <Honours inside={inside} />}
+        {tab === "music" && <Music inside={inside} className="mx-auto mb-4 w-full max-w-5xl flex-1 rounded-3xl bg-background" />}
         {tab === "city" && <Page inside={inside} aside={<AboutRow />}><WorldRows wide /></Page>}
         {tab === "ease" && <Page inside={inside} aside={<AboutRow />}><EaseRows /></Page>}
         {tab === "help" && <Page inside={inside}><Helps /></Page>}

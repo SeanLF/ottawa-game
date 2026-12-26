@@ -105,7 +105,7 @@ export const Overlay = ({ world, chart, deeds }: { world: World; chart: MiniMap;
           <Settings button={sun} close={() => deeds.sheet("none")} />
           </div>
           <Wheel />
-          <Corner away={away}><Toaster open={deeds.open} /><div className="mb-2 empty:hidden"><Held /></div><Player /></Corner>
+          <Corner away={away}><Toaster open={deeds.open} /><div className="mb-2 empty:hidden"><Held /></div><Player open={() => deeds.sheet("player")} close={() => deeds.sheet("none")} /></Corner>
           <Menu deeds={deeds} />
           <Till />
         </div>

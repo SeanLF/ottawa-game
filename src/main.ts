@@ -542,7 +542,7 @@ const LIFE: readonly { name: string; out: boolean; part: (dt: number, out: boole
   { name: "witness", out: true, part: () => { witness.step(); } },
   { name: "falls", out: true, part: (dt) => { if (crowd.now) tumbling.joins(crowd.now); tumbling.step(dt); } },
   { name: "crowd", out: true, part: (dt) => { crowd.now?.step(dt); } },
-  { name: "music", out: false, part: (dt) => { band(dt, { style: world.get().style, leaves: takes.law.leaves() }); } },
+  { name: "music", out: false, part: () => { band({ style: world.get().style, leaves: takes.law.leaves() }); } },
   { name: "talk", out: true, part: (dt) => { talk(dt, indoor?.aloft() ? [] : crowd.now?.people ?? []); } },
   { name: "wheels", out: true, part: (dt) => { wheels.now?.step(dt); } },
   { name: "alarms", out: true, part: () => { rung(uni.uT.value); } },
@@ -560,7 +560,7 @@ const LIFE: readonly { name: string; out: boolean; part: (dt: number, out: boole
   { name: "flights", out: true, part: (dt) => { flights.now?.step(dt); } },
 ];
 const safe = fuses(reportError), FLAT = new THREE.MeshBasicMaterial({ color: 0x8899aa });
-const backdrop = behind(), PAGES = ["none", "world"];
+const backdrop = behind(), PAGES = ["none", "world", "player"];
 let halved = false;
 beat.start(renderer, (now) => {
   const paged = curtain.phase === "open" && !PAGES.includes(see("sheet"));
