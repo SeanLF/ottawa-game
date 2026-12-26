@@ -5,7 +5,6 @@ import table from "./crews.json";
 import { CLOTH, cornerOf, FACE, sheetOf } from "./face";
 
 const MOST = 12, SHEET = "/models/feasts/ribs-1.ktx2", PLANE = 1.95, BEND = 0.6, CELL = 0.43, COUNTER = { left: -5.76, right: 2.44, top: 1.06, out: 1.965 }, HINGE = FACE.wide / 2 - FACE.wing;
-export const KIND = "ribs_";
 /** The front with its turned ends and the cloths of the counter. `face` is where on the front a corner lies: metres from the left and from the top; `hung` says how freely it moves. */
 const front = (): THREE.BufferGeometry => {
   const at: number[] = [], up: number[] = [], face: number[] = [], index: number[] = [];
@@ -22,8 +21,6 @@ const front = (): THREE.BufferGeometry => {
   return new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(at, 3)).setAttribute("normal", new THREE.Float32BufferAttribute(up, 3)).setAttribute("face", new THREE.Float32BufferAttribute(face, 3)).setIndex(index);
 };
 export interface Hung { x: number; y: number; z: number; turn: number; crew: number }
-/** Which crew a piece of a festival belongs to, or -1. */
-export const crewOf = (model: string): number => (model.startsWith(KIND) ? table.crews.findIndex((c) => c.id === model.slice(KIND.length)) : -1);
 /** The drawn cloths of all rib stands in one draw, from one packed sheet. */
 export const cloths = async (scene: THREE.Object3D) => {
   const sheet = await unpack(SHEET, { colorSpace: THREE.SRGBColorSpace }), { wide, tall } = sheetOf(table.crews.length), corner = new THREE.InstancedBufferAttribute(new Float32Array(MOST * 2), 2), shape = front().setAttribute("corner", corner);

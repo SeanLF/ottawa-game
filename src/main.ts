@@ -119,6 +119,7 @@ import { listens } from "./sound/listens";
 import { music } from "./sound/music";
 import { stagehand } from "./sound/stage";
 import { heard } from "./events/mass/areas";
+import { counters } from "./events/ribs/counter";
 import { lies } from "./sound/mix";
 import { feet, steps as treads } from "./sound/steps";
 import { own } from "./sound/own";
@@ -292,7 +293,7 @@ mall = late("mall", (inDoors() ? Promise.resolve() : opened().then(() => wait(25
 indoor = buildings({ outdoors: scene, renderer, camera, mall: () => mall.now, centred: () => centred.now, past, stand: walker.stand, blocks: stand, height: land.height, frees: (at, out) => stuff.now?.frees(at, out) ?? (() => {}), cars: () => wheels.now ?? null, puts: (car) => takes.his(car) });
 const person = late("person", started().then(() => self(scene, walker)));
 views(walker);
-const sitting = resting(walker), shops = shopping({ mall: halls, room: () => indoor?.at() ?? null, blocks: () => blocks.values(), crowd: () => crowd.now ?? null, officer: (p) => takes.law.is(p), pours: () => bars.pours(), eye: walker.eye, free: (x, y) => !land.solid(x, y) && dry(floor, x, y), brings: (w) => takes.his(w) });
+const sitting = resting(walker), shops = shopping({ mall: halls, room: () => indoor?.at() ?? null, blocks: () => [...blocks.values(), counters], crowd: () => crowd.now ?? null, officer: (p) => takes.law.is(p), pours: () => bars.pours(), eye: walker.eye, free: (x, y) => !land.solid(x, y) && dry(floor, x, y), brings: (w) => takes.his(w) });
 const wall = (x: number, y: number): boolean => land.roof(x, y) > me.lift || !dry(floor, x, y);
 let gameWalks: number[][] = [];
 void walks().then((all) => { gameWalks = all; }, () => {});
