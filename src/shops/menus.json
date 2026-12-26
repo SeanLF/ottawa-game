@@ -91,7 +91,10 @@
       { "says": "From the grill", "dishes": ["half-rack", "full-rack", "family-feast", "wings"] },
       { "says": "From the smoker", "dishes": ["pulled-pork", "brisket", "poutine", "onion-rings"] },
       { "says": "Sides and drinks", "dishes": ["garden-salad", "fries", "lemonade", "tap-water"] }
-    ] }
+    ] },
+    "lemonade-stand": { "says": "Cold and sweet", "from": [], "called": [], "sections": [{ "says": "Over ice", "dishes": ["lemonade", "sorbet", "chocolate-ice", "tap-water"] }] },
+    "hot-stall": { "says": "Hot chocolate", "from": [], "called": [], "sections": [{ "says": "To warm up", "dishes": ["hot-chocolate", "chai", "waffle", "tap-water"] }] },
+    "maple-stall": { "says": "Maple syrup", "from": [], "called": [], "sections": [{ "says": "With maple syrup", "dishes": ["pancakes", "butter-tarts", "cookies", "tap-water"] }] }
   },
   "dishes": {
     "lentil-soup": { "says": "Red lentil soup", "line": "Cumin, lemon, and bread to clean the bowl with.", "price": 9, "warmth": "hot", "veg": true },

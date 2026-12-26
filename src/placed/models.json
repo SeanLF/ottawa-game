@@ -87,6 +87,7 @@
   "bunting_red_19": { "made": true, "sizes": { "close": 182, "near": 102, "far": 50 } },
   "bunting_red_20": { "made": true, "sizes": { "close": 182, "near": 102, "far": 50 } },
   "stand_pastry": { "made": true, "sizes": { "close": 1900, "near": 800, "far": 160 }, "long": [4.8, 3.2], "hearth": [["steam", -1.0, 1.2, -0.35, 0.5], ["lamp", 0, 2.75, 0.3, 1.0]] },
+  "stand_welcome": { "made": true, "sizes": { "close": 2400, "near": 1000, "far": 200 }, "long": [4.8, 3.2], "hearth": [["lamp", 0, 2.75, 0.3, 1.0]] },
   "stand_lemonade": { "made": true, "sizes": { "close": 1900, "near": 800, "far": 160 }, "long": [4.8, 3.2], "hearth": [["lamp", 0, 2.75, 0.3, 1.0]] },
   "ribs_moose": { "made": true, "sizes": { "close": 12000, "near": 5000, "far": 500 }, "long": [11.6, 4.3], "hearth": [["smoke", -3.7, 1.0, 0.2, 1.1], ["smoke", 3.7, 1.0, 0.2, 1.1], ["smoke", 2.0, 3.5, -1.5, 1.7], ["lamp", -3.6, 2.5, 0.9, 1.6], ["lamp", 0, 2.5, 1.2, 1.6], ["lamp", 3.6, 2.5, 0.9, 1.6]] },
   "ribs_loon": { "made": true, "sizes": { "close": 12000, "near": 5000, "far": 500 }, "long": [11.6, 4.3], "hearth": [["smoke", -3.7, 1.0, 0.2, 1.1], ["smoke", 3.7, 1.0, 0.2, 1.1], ["smoke", 2.0, 3.5, -1.5, 1.7], ["lamp", -3.6, 2.5, 0.9, 1.6], ["lamp", 0, 2.5, 1.2, 1.6], ["lamp", 3.6, 2.5, 0.9, 1.6]] },

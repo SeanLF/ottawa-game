@@ -26,7 +26,7 @@ export const Cue = ({ action, className }: { action: string; className?: string 
 /** What one hand can do, on a pill: its buttons and one word. The word is the control's own unless another is given. */
 export const Hint = ({ actions, says }: { actions: string[]; says?: string }) => {
   const all = useView("keys"), family = useView("family"), of = actions.map((a) => all.find((c) => c.action === a)).filter((c) => c !== undefined);
-  return <span className="flex h-8 items-center gap-1.5 rounded-full bg-raised px-3 text-[0.8125rem] font-medium whitespace-nowrap shadow-[0_0_0_.5px_#0000002e,0_1px_1px_#0000001f]">{of.map((c) => { const k = keyOn(family, c.gamepad); return k ? <PadGlyph key={c.action} k={k} className="size-5.5" /> : <Sf key={c.action} name="dpad" className="size-5.5" />; })}{says ?? of[0]?.says}</span>;
+  return <span className="flex h-8 items-center gap-1.5 text-[0.8125rem] font-medium whitespace-nowrap">{of.map((c) => { const k = keyOn(family, c.gamepad); return k ? <PadGlyph key={c.action} k={k} className="size-5.5" /> : <Sf key={c.action} name="dpad" className="size-5.5" />; })}{says ?? of[0]?.says}</span>;
 };
 export const Shown = ({ on, className, children }: { on: boolean; className?: string; children: ReactNode }) => <span aria-hidden={!on} className={cn("flex transition-opacity duration-150", !on && "opacity-0", className)}>{children}</span>;
 export const Keys = ({ action, className }: { action: string; className?: string }) => {
