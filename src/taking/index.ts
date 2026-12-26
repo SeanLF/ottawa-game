@@ -55,6 +55,7 @@ import { armed } from "./armed.ts";
 import { kit } from "../shops/kit.ts";
 import { keeps } from "./custody.ts";
 import { GRAVE, byGrave } from "./grave.ts";
+import { misses } from "./close.ts";
 import { guards } from "./guards.ts";
 import { health } from "./health.ts";
 import { drones as fleet, rules } from "./law.ts";
@@ -474,6 +475,7 @@ export const taking = (site: Site) => {
     }
   };
   /** What drives into him: off his bike or horse, through the air, onto the street. In a car or a lorry he sits behind steel, on a carriage high up. */
+  const close = misses(), HIM = { front: 0.3, rear: -0.3, wide: 0.6 };
   const runsOver = (pose: ReturnType<typeof site.pose>): void => {
     const ride = pose.ride as Vehicle | null, street = site.street();
     for (const r of street?.rides ?? []) if (r.eyes?.honks) { r.eyes.honks = false; if (r.fleet !== "bikes" && Math.hypot(r.x - me.x, r.y - me.y) < HORNS) sound.horn(heard(r)); }
@@ -491,8 +493,11 @@ export const taking = (site: Site) => {
       sound.thud();
       if (blow.speed > 8) sound.crash(0.3);
       happen("hurt", "struck", blow.speed);
+      close.clear();
       return;
     }
+    const drives = ride !== null && !isLight(weightOf(ride)), own = drives ? bodyOf(ride) : HIM, near = close.step({ ...own, x: me.x, y: me.y, z: pose.z, dx: Math.cos(pose.face), dy: Math.sin(pose.face), v: pose.speed }, site.rolling().filter((b) => !(b as Ride).free), drives ? "ride" : "foot");
+    if (near !== null && !byGrave(me)) happen("close", drives ? "pass" : "traffic", near);
   };
   /** Smoke over what has suffered much, and over the wrecks. */
   const smokes = (): void => {

@@ -4,6 +4,7 @@ import { filling, reached, SIDE, type Tile, tileKey } from "./floor.ts";
 import { PEOPLE, THINGS } from "./groups.ts";
 import numbers from "./numbers.json" with { type: "json" };
 import { formOf, RIDE_ROW } from "./rides.ts";
+import type { Kick, Skid } from "./skids.ts";
 import { longOf, type Thrown, under } from "./things.ts";
 import { FLOATS, HEAD, ROW, type Tells, THING_ROW, THINGS_AT, type Told } from "./wire.ts";
 
@@ -16,7 +17,7 @@ export interface Pose extends Spot { falls: boolean; face: number; size: number;
 type Then = (pose: Pose) => void;
 /** Where a thing is now, in scene metres, to be read at once: x, y, z, four numbers for its turn, and its speed east and south, from `at` on. */
 export type Lands = (lies: boolean, out: Float32Array, at: number) => void;
-const NEAR = 14, LONGEST = 0.1, /** So many milliseconds of a frame go into telling the ground. */ SHARE = 0.3, AGAIN = 60, /** What is drawn next is one frame later than now. */ LEAD = 1 / 60, AHEAD = 0.3, QUARTER = Math.PI / 2;
+const NEAR = 14, /** Half as long as a car, and a little more. */ LONG = 3, LONGEST = 0.1, /** So many milliseconds of a frame go into telling the ground. */ SHARE = 0.3, AGAIN = 60, /** What is drawn next is one frame later than now. */ LEAD = 1 / 60, AHEAD = 0.3, QUARTER = Math.PI / 2;
 /** The page's end of the physics: it says who is hit and what drives near by, and hears where everybody is now. The world itself lives in a worker, so a hard step never holds up a frame. */
 export const physics = (site: Site) => {
   const slots: ({ x: number; y: number; then: Then } | null)[] = Array.from({ length: PEOPLE }, () => null), flying: ({ x: number; y: number; then: Lands } | null)[] = Array.from({ length: THINGS }, () => null), /** The ground that the worker is or was told of, and at which step. What it still misses long after that it has forgotten. */ told = new Map<string, number>(), ids = new WeakMap<object, number>(), known = new Set<number>(), queue: [number, number][] = [];
@@ -112,6 +113,16 @@ export const physics = (site: Site) => {
       tell({ do: "throw", slot, thing });
       return slot;
     },
+    /** A car is torn off its way. It shares the rows of the things, and `then` hears of it as of them. */
+    skids: (car: Skid, then: Lands): number | null => {
+      const slot = ready ? flying.indexOf(null) : -1, [x, , z] = car.at;
+      if (slot < 0) return null;
+      for (const [i, j] of reached(...under(x, z, car.speed[0] * AHEAD, car.speed[1] * AHEAD, LONG))) asks(i, j);
+      flying[slot] = { x, y: -z, then };
+      tell({ do: "skid", slot, car });
+      return slot;
+    },
+    kicks: (slot: number, by: Kick): void => { if (flying[slot]) tell({ do: "kick", slot, by }); },
     leaves: (slot: number): void => { if (flying[slot]) { flying[slot] = null; tell({ do: "leave", slot }); } },
     drop: (slot: number): void => { if (slots[slot]) { slots[slot] = null; tell({ do: "drop", slot }); } },
     /** Once a frame. What was reckoned meanwhile is handed out first, then the worker gets the next step, reckoned for the frame after this one. */

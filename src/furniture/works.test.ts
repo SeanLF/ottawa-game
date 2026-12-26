@@ -56,3 +56,10 @@ test("a hut stands behind its hatch, and no bench of the city data stands in it"
     assert.deepEqual((withWorks({ kinds: [bench], rows: { "9,9": [inside, before] } }).rows?.["9,9"] ?? []), [before], name);
   }
 });
+test("figures of a group on a slope each stand on their own ground, at the places written down, and are walked round there", () => {
+  const five = works.find((w) => w.apart); assert.ok(five);
+  const { at: [x, y], face, parts: own, solid } = five, there = (out: number, side: number) => [x + Math.cos(face) * out - Math.sin(face) * side, y + Math.sin(face) * out + Math.cos(face) * side].map((v) => v.toFixed(2)).join();
+  const all = withWorks<{ kinds?: Kind[]; rows?: Record<string, Row[]> }>({ kinds: [], rows: {} }), group = Object.values(all.rows ?? {}).flat().filter(([kind]) => all.kinds?.[kind].looks[0].parts.some(([shape]) => own.some(([mine]) => mine === shape))), laid = standing(all.kinds ?? [], group);
+  assert.deepEqual(laid.parts.map((p) => [p.foot ?? [p.x, p.y]].map(([a, b]) => `${a.toFixed(2)},${b.toFixed(2)}`).join()).sort(), own.map(([, out = 0, side = 0]) => there(out, side)).sort());
+  assert.deepEqual(laid.stands.map((s) => `${s.x.toFixed(2)},${s.y.toFixed(2)}`).sort(), solid.map(([out, side]) => there(out, side)).sort());
+});

@@ -19,5 +19,7 @@
   {"id": "ran-old", "when": {"event": "ran", "kinds": ["person"], "cities": ["old"]}, "says": ["The horse had seen them. Nobody asked the horse.", "That was a gentleman. He is now a rug.", "They looked both ways. In 1893 there is hardly a third."]},
   {"id": "crash-old", "when": {"event": "hurt", "kinds": ["crash"], "least": 11, "cities": ["old"]}, "says": ["It is a wall. It was built by hand, and it was finished.", "You have found the building. Well done.", "The brick is not hurt. I asked it."]},
   {"id": "jam-old", "when": {"event": "jammed", "cities": ["old"]}, "says": ["Kindly step aside. The ice is melting.", "The milk is turning. So is the milkman."]},
-  {"id": "bat-old", "when": {"event": "swung", "kinds": ["bat"], "cities": ["old"]}, "says": ["That is three strikes. None of them was a ball.", "They were not even wearing a glove."]}
+  {"id": "bat-old", "when": {"event": "swung", "kinds": ["bat"], "cities": ["old"]}, "says": ["That is three strikes. None of them was a ball.", "They were not even wearing a glove."]},
+  {"id": "close", "when": {"event": "close", "kinds": ["traffic"], "cities": ["today", "cyberpunk"]}, "says": ["That one had your name on it. Spelled wrong, luckily.", "There is a sidewalk. It is the grey part without the cars.", "The driver aged a year. You owe them a birthday."]},
+  {"id": "close-pass", "when": {"event": "close", "kinds": ["pass"], "count": 2, "within": 60, "cities": ["today", "solarpunk", "cyberpunk"]}, "says": ["The other lane was also available.", "Both of you breathed in. I saw it.", "That was a car, not a finish line."]}
 ]

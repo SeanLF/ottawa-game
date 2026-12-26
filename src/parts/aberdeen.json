@@ -1,0 +1,13 @@
+{
+  "own": 68586146, "middle": [1067.6, -2299.24], "turn": 29.62, "ground": 65.16, "half": [47.5, 21.19],
+  "why": "The Aberdeen Pavilion of 1898, in its own frame: u along the hall to the north-east, v across it to the north-west, heights over its floor. Outline: OpenStreetMap way 68586146. Roof, dome, porches and towers: the laser scan of the region (HRDEM, Natural Resources Canada), one point a metre. The order of windows, doors and mouldings is after photographs on Wikimedia Commons, looked at for the form only; their exact widths are guesses.",
+  "roof": [[21.19, 6.5], [20, 7.6], [18, 9.2], [16, 11.1], [14, 12.7], [12, 14.3], [10, 15.6], [7.6, 16.6]],
+  "crest": [[7.6, 19.1], [5, 20.6], [0, 22.3]],
+  "band": { "from": 3.35, "to": 5.95, "half": 1.12, "every": 2.7 },
+  "ends": { "arch": { "at": 11.7, "half": 1.75, "from": 3.35, "spring": 5.9 }, "flank": { "off": 4.1, "half": 1.95 }, "high": { "at": 7.4, "half": 1.25, "from": 9.9, "spring": 11.9 } },
+  "porches": [
+    { "side": "south", "out": 25.32, "wide": 9.76 }, { "side": "north", "out": 24.6, "wide": 9.72 },
+    { "side": "east", "out": 49.04, "wide": 5.1 }, { "side": "west", "out": 49.53, "wide": 5.1 }
+  ],
+  "door": { "long": { "half": 1.9, "high": 3.7 }, "end": { "half": 1.6, "high": 3.4 } }
+}

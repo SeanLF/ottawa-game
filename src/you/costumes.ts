@@ -5,9 +5,14 @@ import raw from "./costumes.json" with { type: "json" };
 
 export type Body = "woman" | "man";
 export type Costumed = keyof typeof raw.costumes;
+export type Outfit = keyof typeof raw.outfits;
 const either = <T extends z.ZodType>(one: T) => z.union([one, z.strictObject({ man: one, woman: one })]), colour = z.string().regex(/^#[0-9a-f]{6}$/), text = z.string().min(1);
 const row = z.strictObject({ says: either(text), model: text, cut: either(z.enum(CUTS)), coat: either(colour), accent: either(colour), leather: either(colour), pieces: z.array(z.enum(Object.keys(WORN) as [keyof typeof WORN, ...(keyof typeof WORN)[]])), bodies: z.strictObject({ man: text, woman: text }), heard: z.strictObject({ today: z.array(text).min(1), old: z.array(text) }) });
-const metres = z.number().positive(), part = z.number().min(-1).max(1), { costumes, notices } = z.strictObject({ why: text, notices: z.strictObject({ far: metres, sees: part, rests: z.tuple([metres, metres]), some: part, slow: metres, lasts: metres, salutes: z.strictObject({ far: metres, sees: part, lasts: metres }) }), costumes: z.record(z.string(), row) }).parse(raw), table = costumes as Record<Costumed, z.infer<typeof row>>;
+const dress = z.strictObject({ top: text, topColour: text, trousers: text, trousersColour: text });
+/** Own clothes that go together, put on with one press. */
+export const outfits = z.record(z.string(), z.strictObject({ says: text, man: dress, woman: dress, heard: row.shape.heard })).parse(raw.outfits) as Record<Outfit, { says: string; man: z.infer<typeof dress>; woman: z.infer<typeof dress>; heard: { today: string[]; old: string[] } }>;
+export const OUTFITS = Object.keys(raw.outfits) as Outfit[];
+const metres = z.number().positive(), part = z.number().min(-1).max(1), { costumes, notices } = z.strictObject({ why: text, notices: z.strictObject({ far: metres, sees: part, rests: z.tuple([metres, metres]), some: part, slow: metres, lasts: metres, salutes: z.strictObject({ far: metres, sees: part, lasts: metres }) }), outfits: z.unknown(), costumes: z.record(z.string(), row) }).parse(raw), table = costumes as Record<Costumed, z.infer<typeof row>>;
 export const COSTUMES = Object.keys(raw.costumes) as [Costumed, ...Costumed[]];
 /** What he wears from head to foot instead of his own clothes: whose model in the library, how it is painted, and which of its pieces he has on. */
 export interface Costume { id: Costumed; model: string; person: string; cut: (typeof CUTS)[number]; wear: Wear; /** The hat that decides how low his hair is pressed down. */ hat: string | false }
@@ -20,8 +25,8 @@ export const nameOf = (id: Costumed, body: Body): string => of(table[id].says, b
 interface Seer { x: number; y: number; face: number; own: number; /** Children, and people in religious dress, have nothing to do with it. */ child: boolean; spared: boolean; mountie: boolean; officer: boolean }
 const lot = (own: number, salt: number): number => { const v = Math.sin(own * 12.9898 + salt * 78.233) * 43758.5453; return v - Math.floor(v); };
 /** What somebody close by does about his costume: a Mountie salutes another one, and now and then somebody has a question. */
-export const notice = (id: Costumed, old: boolean, him: { x: number; y: number }, p: Seer, turn: number): { does: "salutes" } | { does: "asks"; says: string } | null => {
-  const dx = him.x - p.x, dy = him.y - p.y, far = Math.hypot(dx, dy), sees = (dx * Math.cos(p.face) + dy * Math.sin(p.face)) / (far || 1), all = table[id].heard[old ? "old" : "today"];
+export const notice = (id: Costumed | Outfit, old: boolean, him: { x: number; y: number }, p: Seer, turn: number): { does: "salutes" } | { does: "asks"; says: string } | null => {
+  const dx = him.x - p.x, dy = him.y - p.y, far = Math.hypot(dx, dy), sees = (dx * Math.cos(p.face) + dy * Math.sin(p.face)) / (far || 1), all = (id in outfits ? outfits[id as Outfit] : table[id as Costumed]).heard[old ? "old" : "today"];
   if (p.child || p.spared) return null;
   if (p.mountie) return id === "mountie" && far < notices.salutes.far && sees > notices.salutes.sees ? { does: "salutes" } : null;
   if (p.officer || !all.length || far > notices.far || sees < notices.sees || lot(p.own, 3) > notices.some) return null;

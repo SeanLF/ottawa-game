@@ -1,6 +1,6 @@
 import { alarm } from "../alarm.ts";
 import { me, uni } from "../core";
-import { grazed } from "../games/zombies/bystander.ts";
+import { grazed, through } from "../games/zombies/bystander.ts";
 import type { Blow, Body, Part } from "../games/zombies/gun.ts";
 import { marks } from "../games/zombies/marks";
 import type { noise } from "../games/zombies/noise.ts";
@@ -10,13 +10,14 @@ import { panic } from "../inside/panic.ts";
 import type { ArmId } from "../melee/blades.ts";
 import { bell } from "./bell.ts";
 import { quiet } from "./quiet.ts";
+import { CHILD, scold } from "./scold.ts";
 import type { Site } from ".";
 
 interface Target extends Body { who: { x: number; y: number; z: number; face: number }; own: number; walks: boolean; high: boolean }
 interface Range { scene: Inside["scene"]; rack: Rack<Target> | null; pools: ReturnType<typeof marks> | null }
 const SCREAMS = 3, MORE = 5, EVERY = 1.3, HEARD = 30, STILL = 1.6, LIES = 0.9, SPREADS = 7, RED: [number, number, number] = [0.1, 0.002, 0.002], /** Seconds after his last shot in which the house still knows where he is. */ KNOWS = 60;
 /** His weapon inside a house: what it meets there, who runs from it, and the alarm. A house has a scene of its own, so it has a rack of its own too, from the first time he holds something in it. */
-export const indoors = (view: NonNullable<Site["view"]>, sounds: ReturnType<typeof noise>, height: () => number, did: (what: "bang" | "shot" | "blow" | "indoors") => void) => {
+export const indoors = (view: NonNullable<Site["view"]>, sounds: ReturnType<typeof noise>, height: () => number, did: (what: "bang" | "shot" | "blow" | "indoors" | "child") => void) => {
   const rings = bell(), wounds: { at: { x: number; y: number; z: number; face: number }; t: number }[] = [];
   let range: Range | null = null, house: Inside | null = null, fired: Inside | null = null, last = -Infinity, screams = 0, next = Infinity;
   const heard = (p: { x: number; y: number }): { left: number; far: number } => ({ left: Math.sin(Math.atan2(p.y - me.y, p.x - me.x) - me.look), far: Math.hypot(p.x - me.x, p.y - me.y) });
@@ -28,6 +29,7 @@ export const indoors = (view: NonNullable<Site["view"]>, sounds: ReturnType<type
       ...(standers?.souls() ?? []).filter((s) => !s.child && !s.spared && panic.of(s.who)?.does !== "hit").map((s): Target => ({ x: s.x, y: s.y, z: s.z, face: s.face, size: s.size, who: s.who as Target["who"], own: s.own, walks: false, high: s.high })),
     ];
   };
+  const children = (): { x: number; y: number; z: number }[] => { const { folk, standers } = house?.souls(height()) ?? { folk: null, standers: null }; return [...(folk?.people.filter(folk.child) ?? []), ...(standers?.souls().filter((s) => s.child) ?? [])]; };
   const strike = ({ who, x, y, z, face, own, walks, high }: Target, _: Part, { by, soft }: Blow): void => {
     if (soft) { panic.ducks(who); did("blow"); return; }
     if (house) panic.bangs(house, height());
@@ -41,7 +43,7 @@ export const indoors = (view: NonNullable<Site["view"]>, sounds: ReturnType<type
     const made = rack<Target>({
       view: { ...view, scene, breaks: undefined, hit: (px, py) => house?.hit(px, py) ?? null, wall: (x, y) => house !== null && house.ground(x, y, height()) === null, push: (dx, dy) => { if (house && house.ground(me.x + dx, me.y + dy, height()) !== null) { me.x += dx; me.y += dy; } }, warm: (things) => view.warm(things, scene) },
       sounds, hit: strike, others: targets, town: { ground: at, street: () => null }, bleeds: () => true,
-      past: (from, way, reach) => { for (const t of targets()) if (grazed(from, way, t, reach + 2)) panic.ducks(t.who); },
+      past: (from, way, reach) => { if (children().some((c) => through(from, way, c, CHILD, reach + 2)) && scold(house?.souls(height()).folk ?? null, uni.uT.value)) did("child"); for (const t of targets()) if (grazed(from, way, t, reach + 2)) panic.ducks(t.who); },
     });
     if (range === own) own.rack = made; else made.stow();
   };

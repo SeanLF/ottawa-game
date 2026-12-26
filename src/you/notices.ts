@@ -4,22 +4,23 @@ import { solemn } from "../emotes/answers";
 import type { Folk, Order, Person } from "../folk";
 import { past } from "../past";
 import { utters } from "../people/tongue.ts";
-import { type Costumed, notice, notices, rests } from "./costumes.ts";
+import { type Costumed, notice, notices, type Outfit, rests } from "./costumes.ts";
+import { outfitOf } from "./recipe.ts";
 import { chosen } from "./who";
 
 const LESSON = "hails-1", FACES = 0.02, MOUNTIE = "serge-3", /** Whoever has something in his hands goes on with it. */ FREE = new Set(["walk", "stand", "talk", "hear"]);
 interface Site { crowd: () => Folk | null; /** He is in no trouble, on no fast ride and not in a game. */ calm: () => boolean }
-let site: Site | null = null, taught: Folk | null = null, knows = false, next = 0, turn = 0, was = { t: 0, x: me.x, y: me.y, quick: 0 }, now: { t: number; id: Costumed | null } = { t: -1, id: null };
-const all = new WeakMap<Person, { id: Costumed; since: number; until: number; act: string }>();
+let site: Site | null = null, taught: Folk | null = null, knows = false, next = 0, turn = 0, was = { t: 0, x: me.x, y: me.y, quick: 0 }, now: { t: number; id: Costumed | Outfit | null } = { t: -1, id: null };
+const all = new WeakMap<Person, { id: Costumed | Outfit; since: number; until: number; act: string }>();
 const learns = (crowd: Folk): void => { if (taught === crowd) return; taught = crowd; knows = false; crowd.learn(LESSON).then(() => { knows = true; }).catch((e: unknown) => { console.warn("nobody salutes", String(e)); }); };
 /** Once a frame: which costume they may say something about, or null. */
-const shown = (t: number): Costumed | null => {
+const shown = (t: number): Costumed | Outfit | null => {
   if (now.t === t) return now.id;
   const dt = t - was.t;
   if (dt > 0.2) was = { t, x: me.x, y: me.y, quick: dt < 1 ? Math.hypot(me.x - was.x, me.y - was.y) / dt : 0 };
-  const { costume } = chosen();
+  const { costume } = chosen(), wears = costume === "none" ? outfitOf(chosen()) : costume;
   now.t = t;
-  now.id = costume === "none" || !site?.calm() || solemn() || was.quick > notices.slow ? null : costume;
+  now.id = wears === null || !site?.calm() || solemn() || was.quick > notices.slow ? null : wears;
   return now.id;
 };
 /** People near him react to his costume, each of them once. */

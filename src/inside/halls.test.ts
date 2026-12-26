@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { apart, doorsOf, gateOf, heightOf, partsOf, placed, planOf, staged } from "./blueprint.ts";
+import { apart, doorsOf, gateOf, heightOf, monthsOf, partsOf, placed, planOf, staged, useIn } from "./blueprint.ts";
 import { type Kit, laidOf, roundsOf, seatsIn, type Stuff, vacant, wallsOf } from "./fittings.ts";
 import { HALLS } from "./halls.ts";
 import { customerAt } from "./stalls.ts";
@@ -13,7 +13,7 @@ import { risesTo } from "./vault.ts";
 const STEP = 0.4, BODY = 0.3, MOST = 180_000, STUFFS: Stuff[] = ["stone", "vault", "trim", "marble", "carpet", "wood", "metal", "cloth", "moss", "ruby", "paint", "glow", "glass"];
 const off = ([ax, ay, bx, by]: Segment, x: number, y: number): number => { const dx = bx - ax, dy = by - ay, u = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(ax + dx * u - x, ay + dy * u - y); };
 
-for (const h of HALLS.flatMap((one) => one.cities.map((style) => { const h = staged(one, style); return { ...h, name: `${h.name}, ${style}` }; }))) {
+for (const h of HALLS.flatMap((one) => one.cities.flatMap((style) => monthsOf(one).map((month) => { const h = staged(one, style, month); return { ...h, name: [h.name, style, useIn(one, month)].filter(Boolean).join(", ") }; })))) {
   const things = laidOf(h), bare = planOf(h), { page } = placed(h), plan: Plan = { ...bare, stories: bare.stories.map((s) => ({ ...s, walls: [...s.walls, ...wallsOf(things, s.level).map(([a, b, c, d]): Segment => [...page([a, b]), ...page([c, d])])] })) };
   const walk = rules(plan), gates = (h.lift?.stops ?? []).map((s, k) => { const [ax, ay, bx, by] = gateOf(h.lift as NonNullable<typeof h.lift>, k as 0 | 1), line = [...page([ax, ay]), ...page([bx, by])], z = h.street + heightOf(h, s.level), at: number[] = []; for (let e = 0; e < walk.edges.length; e += 8) if (line.every((v, n) => Math.abs(walk.edges[e + n] - v) < 0.01) && Math.abs(walk.edges[e + 6] - z) < 0.01) at.push(e); return at; }), door = lanes(plan), rounds = [...roundsOf(things), ...h.columns.flatMap((c) => c.at.map((at) => ({ level: c.level, at: at as Point, r: c.thick * 0.68 })))];
   /** Everywhere he can get to from just inside the front door, by small steps. */

@@ -1,6 +1,9 @@
 {
   "why": "`far`: metres to whoever says something about his costume, `sees` how much they face him as a cosine, `rests` seconds until the next one speaks, `some` how many of 1 say anything at all, `slow` metres a second that he may go. `heard` is what they say: `old` in the 1890s, `today` in every other world. Every line is said to him, never about somebody else.",
   "notices": { "far": 4.5, "sees": 0.35, "rests": [25, 60], "some": 0.3, "slow": 4, "lasts": 2.4, "salutes": { "far": 9, "sees": 0.2, "lasts": 2.3 } },
+  "outfits": {
+    "tuxedo": { "says": "Canadian tuxedo", "man": { "top": "Male_Adult_12", "topColour": "own", "trousers": "Male_Adult_12", "trousersColour": "own" }, "woman": { "top": "Female_Adult_15", "topColour": "navy", "trousers": "Female_Adult_05", "trousersColour": "own" }, "heard": { "today": ["Nice tuxedo. Who's getting married?", "Denim on denim. Formal, eh?", "Is that for the gala or the tractor pull?"], "old": ["Are you here to fix the mill?"] } }
+  },
   "costumes": {
     "mountie": { "says": "Mountie", "model": "serge-3", "cut": "serge", "coat": "#9e1218", "accent": "#8a6b45", "leather": "#4a2a18", "pieces": ["hat", "gloves", "boots"], "bodies": { "man": "Male_Adult_12", "woman": "Female_Adult_09" }, "heard": { "today": ["Where's the horse?", "Can I get a picture?", "My cousin's a Mountie. Do you know Dave?"], "old": ["Good day, Constable."] } },
     "parliament": { "says": "Parliamentary officer", "model": "hill-3", "cut": "hill", "coat": "#20263a", "accent": "#20263a", "leather": "#15161a", "pieces": ["hat", "boots"], "bodies": { "man": "Male_Adult_12", "woman": "Female_Adult_09" }, "heard": { "today": ["Which door is it for the tour?", "Is the House sitting today?"], "old": ["What sort of uniform is that?"] } },

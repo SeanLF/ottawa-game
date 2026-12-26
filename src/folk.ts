@@ -85,7 +85,9 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
   };
   const { all } = draw;
   let rule: Rule | null = null, street: Rule | null = null, lays = (_: Person, order: Order | null): Order | null => order, frame = 0;
-  const people: Person[] = [], act = (kind: number, name: string, pace = 0): number[] => { const [first, count, fps, speed] = all[kind].acts[name]; return [first, count, speed ? fps * pace / speed : fps * (0.9 + chance() * 0.2), chance() * count]; };
+  /** A movement that somebody's model does not have: they stand, and the street goes on. */
+  const missing = new Set<string>(), untaught = (name: string, acts: Record<string, number[]>): number[] => { if (!missing.has(name)) { missing.add(name); console.warn("nobody taught this model to", name); } return acts.stand; };
+  const people: Person[] = [], act = (kind: number, name: string, pace = 0): number[] => { const [first, count, fps, speed] = all[kind].acts[name] ?? untaught(name, all[kind].acts); return [first, count, speed ? fps * pace / speed : fps * (0.9 + chance() * 0.2), chance() * count]; };
   const parts = new WeakMap<Person, Part>();
   const enter = (does: Member, habit: string, pace: number, rain: number, kind: number, rest: Omit<Person, "kind" | "act" | "own" | "size" | "pace">, lead?: Person): Person => { const shown = doing(does, does.carry, rain).act, one: Person = { ...rest, kind, size: does.size, pace, act: act(kind, shown, pace / does.size), own: Math.floor(chance() * 4096) }; people.push(one); parts.set(one, { habit, does, shown, lead, rolled: 0, look: 0, kid: false, nerves: { scare: null, calm: {} }, plays: shown, gait: gait(), lag: 0, here: frame }); return one; };
   const beat = (a: readonly number[]): number => { const f = uni.uT.value * a[2] + a[3]; return ((f % a[1]) + a[1]) % a[1]; };

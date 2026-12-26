@@ -1,0 +1,8 @@
+{
+  "why": "He shot where a child stands. The shot never hits it, and nobody lets it pass: the announcer drops every joke, and a grown person near him speaks up. `rests`: seconds until it is said again, `near`: metres to whoever speaks up.",
+  "rests": 8,
+  "near": 18,
+  "title": "That was a child",
+  "line": ["No joke for this one, and no reward. Put it away.", "The whole street saw that. So did I.", "There is nothing to win here. Put it down and walk away."],
+  "says": ["Hey! That's a kid!", "What is wrong with you?", "Get away from the children!"]
+}

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { register } from "../register.ts";
-import { grazed, mayHit, seems } from "./bystander.ts";
+import { grazed, mayHit, seems, through } from "./bystander.ts";
 import { helped, struck } from "./gun.ts";
 import { CALM, next, posed } from "./soul.ts";
 
@@ -36,3 +36,11 @@ test("whoever the shot passes ducks, not those behind him or behind the wall it 
   for (const spot of [{ x: -3, y: 0 }, { x: 8, y: 4 }, { x: 34, y: 0 }]) assert.ok(!grazed(eye, ahead, spot, 30));
 });
 test("a zombie goes for the one who lies there before one who runs just as far away", () => assert.ok(seems(12, { lies: true, dog: false }) < seems(7, { lies: false, dog: false })));
+test("a shot that leads through a child is noticed, one over its head, beside it or behind a wall is not", () => {
+  const child = { x: 10, y: 0, z: 0 }, tall = 1.35;
+  assert.ok(through([0, 0, 1.5], [1, 0, -0.06], child, tall, 45));
+  assert.ok(!through([0, 0, 1.5], [1, 0, 0.1], child, tall, 45));
+  assert.ok(!through([0, 0, 1.5], [1, 0.1, -0.06], child, tall, 45));
+  assert.ok(!through([0, 0, 1.5], [1, 0, -0.06], child, tall, 6));
+  assert.ok(!through([0, 0, 1.5], [-1, 0, -0.06], child, tall, 45));
+});
