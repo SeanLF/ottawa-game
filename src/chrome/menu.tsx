@@ -14,7 +14,7 @@ import { pages, type Slot } from "../wheel/slots.ts";
 import { world } from "../world";
 import { factsOf } from "./facts.ts";
 import { Sf } from "./glyphs";
-import { Game } from "./game";
+import { Game, You } from "./game";
 import { type Leads, type Move, promised, useCan } from "./leads.ts";
 import { Honours } from "./honours";
 import type { Deeds } from "./overlay";
@@ -168,7 +168,7 @@ const Inside = ({ tab, inside, deeds }: { tab: Tab; inside: Inside; deeds: Deeds
         <Button variant="ghost" aria-label="Close" onClick={() => deeds.sheet("none")} className="size-10 rounded-full bg-muted"><Sf name="xmark" className="size-5" /></Button>
       </header>
       <TabsContent value={tab} className="flex min-h-0 min-w-0 flex-1 flex-col">
-        {tab === "game" && <Page inside={inside}><Game go={() => deeds.sheet("none")} /></Page>}
+        {tab === "game" && (page === "you" ? <You inside={inside} /> : <Page inside={inside}><Game go={() => deeds.sheet("none")} /></Page>)}
         {tab === "things" && <Things inside={inside} take={take} />}
         {tab === "skills" && <Page inside={inside}><Skills /></Page>}
         {tab === "words" && <Page inside={inside}><div className="mx-auto max-w-176"><Words open={deeds.open} /></div></Page>}

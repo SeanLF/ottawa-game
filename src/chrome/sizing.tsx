@@ -7,6 +7,10 @@ import { stepped } from "./steps.ts";
 import { Card } from "./ui/card";
 import { Slider } from "./ui/slider";
 import { Faces } from "../you/faces";
+import { Maker, roll } from "../you/maker";
+import names from "../you/names.json";
+import { Button } from "./ui/button";
+import { Dialog, DialogContent, DialogTitle } from "./ui/dialog";
 import { rove, wayOf } from "./rove.ts";
 import { useThumbs } from "./thumbs";
 import { show, useFrame, useView } from "./view";
@@ -53,8 +57,9 @@ const Welcome = ({ done }: { done: () => void }) => {
   );
 };
 const stays = (): void => {};
+const pill = "h-10 flex-1 rounded-full bg-muted px-5 text-[.9375rem] font-semibold outline-none in-data-[by=keys]:focus:ringing";
 /** On his first visit he also says who he is. */
-const Who = ({ done }: { done: () => void }) => {
+const Who = ({ done, more }: { done: () => void; /** To every detail. */ more: () => void }) => {
   const inside = useRef<HTMLDivElement>(null), since = useRef(performance.now());
   useThumbs({ page: "who", inside, leads: "tiles", turn: stays });
   useEffect(() => { inside.current?.querySelector<HTMLElement>("[aria-current]")?.focus({ preventScroll: true }); }, []);
@@ -62,13 +67,28 @@ const Who = ({ done }: { done: () => void }) => {
     <Card ref={inside} role="dialog" aria-label={words.who} onKeyDown={(e) => { const way = wayOf(e.nativeEvent); if (e.key === "Escape") done(); if (way && inside.current) { e.preventDefault(); rove(inside.current, way); } }} className={cn(card, "w-136 max-w-[92vw] px-6 pt-5.5 pb-6")}>
       <h2 className="mb-4 text-xl leading-7 font-semibold">{words.who}</h2>
       <Faces className="grid-cols-4" chosen={() => { if (performance.now() - since.current > GUARD) done(); }} />
+      <div className="mt-3 flex gap-2.5"><Button variant="ghost" onClick={() => { roll(); more(); }} className={pill}>{names.says.page.surprise}</Button><Button variant="ghost" onClick={more} className={pill}>{names.says.page.details}</Button></div>
     </Card>
   );
 };
+/** Every detail of who he is, on a page as large as the menu. */
+const Details = ({ done }: { done: () => void }) => {
+  const inside = useRef<HTMLDivElement>(null);
+  useThumbs({ page: "details", inside, leads: "tiles", turn: stays });
+  return (
+    <Dialog open onOpenChange={(open) => { if (!open) done(); }}>
+      <DialogContent showCloseButton={false} onKeyDown={(e) => { const way = wayOf(e.nativeEvent); if (way && inside.current && !e.defaultPrevented) { e.preventDefault(); rove(inside.current, way); } }} className="menu inset-0 top-0! left-0! flex h-dvh max-w-none! translate-0! flex-col rounded-none bg-(--well) px-9 py-4 shadow-none backdrop-blur-2xl backdrop-saturate-150 max-sm:px-4">
+        <div className="mx-auto flex min-h-0 w-full max-w-[84rem] flex-1 flex-col">
+          <Maker inside={inside} head={<div className="mb-5 flex flex-wrap items-center gap-2.5"><DialogTitle className="mr-auto text-xl leading-7 font-bold tracking-tight">{words.who}</DialogTitle><Button variant="ghost" onClick={roll} className={cn(pill, "flex-none")}>{names.says.page.surprise}</Button><Button onClick={done} className="h-10 rounded-full px-6 text-[.9375rem] font-semibold in-data-[by=keys]:focus:ringing">Go on</Button></div>} />
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+};
 const Pages = () => {
-  const [at, go] = useState<"welcome" | "who" | "size">(() => (welcomed() ? "size" : "welcome")), layer = at === "who" ? "who" : "sizing";
+  const [at, go] = useState<"welcome" | "who" | "details" | "size">(() => (welcomed() ? "size" : "welcome")), layer = at === "who" || at === "details" ? "who" : "sizing";
   useEffect(() => { input.layer(layer, true); return () => input.layer(layer, false); }, [layer]);
-  const done = () => show("sizing", false);
-  return at === "size" ? <Question done={done} /> : at === "who" ? <Who done={() => { if (ease.chosen()) done(); else go("size"); }} /> : <Welcome done={() => go("who")} />;
+  const done = () => show("sizing", false), known = () => { if (ease.chosen()) done(); else go("size"); };
+  return at === "size" ? <Question done={done} /> : at === "who" ? <Who done={known} more={() => go("details")} /> : at === "details" ? <Details done={known} /> : <Welcome done={() => go("who")} />;
 };
 export const Sizing = () => (useView("sizing") ? <Pages /> : null);

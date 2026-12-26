@@ -1,0 +1,23 @@
+{
+  "says": {
+    "hairs": {
+      "Female_Adult_08": "Long and straight", "Female_Adult_01": "Ponytail", "Female_Adult_02": "Long ponytail", "Female_Adult_03": "Long and layered", "Female_Adult_05": "Bob", "Female_Adult_07": "Short ponytail", "Female_Adult_09": "Low bun", "Female_Adult_12": "Ponytail and fringe", "Female_Adult_13": "Short crop", "Female_Adult_14": "Loose bob", "Female_Adult_15": "Long waves", "Female_Adult_17": "High bun",
+      "Male_Adult_08": "Short, combed up", "Male_Adult_01": "Tousled", "Male_Adult_02": "Combed back", "Male_Adult_03": "Thin and short", "Male_Adult_04": "Afro", "Male_Adult_05": "Short at the sides", "Male_Adult_06": "Curls", "Male_Adult_07": "Short crop", "Male_Adult_09": "Low ponytail", "Male_Adult_10": "Full, to the side", "Male_Adult_11": "Buzz cut", "Male_Adult_12": "Short curls", "Male_Adult_13": "Receding", "Male_Adult_14": "Bald on top", "Male_Adult_16": "Spiky", "Male_Adult_20": "Short waves"
+    },
+    "tops": {
+      "Female_Adult_08": "T-shirt", "Female_Adult_01": "Short-sleeved shirt", "Female_Adult_02": "Sweater over a shirt", "Female_Adult_05": "Blazer", "Female_Adult_07": "Belted jacket", "Female_Adult_12": "Hoodie", "Female_Adult_13": "Vest", "Female_Adult_15": "Shirt", "Female_Adult_17": "T-shirt with a trim", "Female_Adult_09": "Long cardigan and black trousers", "Female_Adult_03": "Tunic and black trousers", "Female_Adult_14": "Tied cardigan and jeans",
+      "Male_Adult_08": "Shirt over a T-shirt", "Male_Adult_01": "Polo shirt", "Male_Adult_02": "Sweater", "Male_Adult_04": "Open hoodie", "Male_Adult_06": "Long-sleeved T-shirt", "Male_Adult_09": "T-shirt", "Male_Adult_10": "Track jacket", "Male_Adult_11": "Short-sleeved shirt", "Male_Adult_12": "Denim jacket", "Male_Adult_13": "Argyle cardigan", "Male_Adult_14": "Linen shirt", "Male_Adult_16": "Printed T-shirt", "Male_Adult_17": "Two-coloured hoodie", "Male_Adult_20": "Hoodie", "Male_Adult_03": "Checked jacket and black trousers", "Male_Adult_05": "Vest and brown trousers", "Male_Adult_07": "Blazer and jeans"
+    },
+    "trousers": {
+      "Female_Adult_08": "Worn jeans", "Female_Adult_01": "Faded jeans", "Female_Adult_02": "Denim skirt", "Female_Adult_05": "Blue jeans", "Female_Adult_07": "Grey jeans and boots", "Female_Adult_12": "Denim shorts", "Female_Adult_13": "Dark jeans", "Female_Adult_15": "Black skirt and boots", "Female_Adult_17": "Light jeans",
+      "Male_Adult_08": "Navy trousers", "Male_Adult_01": "Shorts", "Male_Adult_02": "Dark trousers", "Male_Adult_04": "Brown trousers", "Male_Adult_06": "Dark jeans", "Male_Adult_09": "Worn jeans", "Male_Adult_10": "Track pants", "Male_Adult_11": "Light jeans", "Male_Adult_12": "Faded jeans", "Male_Adult_13": "Blue jeans", "Male_Adult_14": "Chinos", "Male_Adult_16": "Straight jeans", "Male_Adult_17": "Loose jeans", "Male_Adult_20": "Grey trousers"
+    },
+    "beards": { "own": "No beard", "Male_Adult_04": "Short beard", "Male_Adult_05": "Grey beard", "Male_Adult_17": "Goatee" },
+    "hairColours": { "own": "Natural", "black": "Black", "dark-brown": "Dark brown", "brown": "Brown", "chestnut": "Chestnut", "red": "Copper", "blond": "Blond", "light-blond": "Light blond", "grey": "Grey", "white": "White" },
+    "colours": { "own": "As it is", "black": "Black", "charcoal": "Charcoal", "grey": "Grey", "white": "White", "navy": "Navy", "blue": "Blue", "green": "Green", "olive": "Olive", "mustard": "Mustard", "rust": "Rust", "burgundy": "Burgundy", "pink": "Pink", "tan": "Tan", "brown": "Brown" },
+    "eyes": { "brown": "Brown", "green": "Green", "blue": "Blue" },
+    "parts": { "body": "Body", "face": "Face", "skin": "Skin", "hair": "Hair", "clothes": "Clothes" },
+    "bodies": { "woman": "Woman", "man": "Man" },
+    "page": { "surprise": "Surprise me", "details": "Change details", "top": "Top", "bottom": "Bottom", "colour": "Colour", "eyes": "Eyes", "beard": "Beard", "glasses": "Glasses", "left": "Turn left", "right": "Turn right", "winter": "In winter you wear a coat over this.", "old": "In the 1890s you wear what people wore then." }
+  }
+}

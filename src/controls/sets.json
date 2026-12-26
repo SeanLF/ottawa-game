@@ -176,6 +176,7 @@
     "only": [],
     "controls": [
       { "action": "adjust", "is": "stick", "says": "Choose", "keyboard": [], "gamepad": ["Gamepad_DPad_Up:+y", "Gamepad_DPad_Down:-y", "Gamepad_DPad_Left:-x", "Gamepad_DPad_Right:+x", "Gamepad_Left2D"] },
+      { "action": "leaf", "is": "stick", "says": "Scroll and turn", "keyboard": [], "gamepad": ["Gamepad_Right2D"] },
       { "action": "pick", "is": "press", "says": "Take it", "keyboard": [], "gamepad": ["Gamepad_FaceButton_Bottom"] }
     ]
   },

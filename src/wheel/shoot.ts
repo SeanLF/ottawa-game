@@ -11,7 +11,7 @@ import type { Drawer, Riding } from "../player/cycle";
 import { mixer, type Sheet } from "../emotes/mixer.ts";
 import { type Move, rows as moves } from "../emotes/rows.ts";
 import { MINE } from "../people/mine.ts";
-import { type Act, figure } from "../player/figure";
+import { type Act, figure, HEAD } from "../player/figure";
 import { MOVES } from "../player/gait.ts";
 import { rows, type Vehicle } from "../player/move.ts";
 import { drawers } from "../rides";
@@ -28,7 +28,8 @@ import { rides } from "../taking/taking.ts";
 import { garage, packed, type Vehicle as Make } from "../wheels";
 import { lever } from "../crawler.ts";
 import { world } from "../world";
-import { ready } from "../you/recipe.ts";
+import { lookOf } from "../you/look.ts";
+import { type Body, choices, ready, settled } from "../you/recipe.ts";
 
 /** Makes the wheel's pictures out of the city's own models: run src/wheel/shoot.py. */
 const SIZE = 512, renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
@@ -49,9 +50,9 @@ export const stage = () => {
   return scene;
 };
 const shut = (scene: THREE.Scene) => { scene.traverse((o) => { if (o instanceof THREE.Mesh && ([o.material].flat().some((m: THREE.Material) => m instanceof THREE.ShadowMaterial) || ["trail", "dust"].includes(o.name))) o.layers.set(5); if (o instanceof THREE.Points || o instanceof THREE.Line) o.layers.set(5); }); };
-export const taken = (scene: THREE.Scene, eye: [number, number, number], high: number, tall: number, along = 0): void => {
+export const taken = (scene: THREE.Scene, eye: [number, number, number], high: number, tall: number, along = 0, wide = 1): void => {
   shut(scene);
-  const camera = new THREE.OrthographicCamera(-tall / 2, tall / 2, tall / 2, -tall / 2, 0.1, Math.max(40, tall * 3)), way = new THREE.Vector3(...eye).normalize();
+  const camera = new THREE.OrthographicCamera(-tall / 2 * wide, tall / 2 * wide, tall / 2, -tall / 2, 0.1, Math.max(40, tall * 3)), way = new THREE.Vector3(...eye).normalize();
   camera.position.copy(way.multiplyScalar(Math.max(12, tall))).add(new THREE.Vector3(along, high, 0));
   camera.lookAt(along, high, 0);
   uni.uMe.value.copy(camera.position);
@@ -152,6 +153,30 @@ const you = async (id: string) => {
   await wait(500);
   taken(scene, [0, 0.03, 1], 1.45, 0.86);
 };
+/** What can be chosen for a body, side by side on one strip: every face as it is, everything else on the same person. */
+const strip = async (kind: keyof typeof choices, body: Body, w = 192) => {
+  const { high, tall, turn, wide } = { faces: { high: 0, tall: 0.34, turn: 0.3, wide: 1 }, hairs: { high: -0.06, tall: 0.5, turn: 1.05, wide: 1 }, tops: { high: 1.2, tall: 0.8, turn: 0.3, wide: 0.86 }, trousers: { high: 0.5, tall: 1.16, turn: 0.3, wide: 0.86 } }[kind];
+  const all = choices[kind][body], h = Math.round(w / wide), { bones, frames, acts } = (await (await fetch(`/models/folk/${MOVES}.json`)).json()) as { bones: number; frames: number; acts: { stand: Act } }, first = ready(choices.faces[body][0]);
+  world.set({ month: 7, now: false, style: "today", who: first });
+  const one = await figure(MINE.body, bones, frames, { value: 0 }, MOVES, false, true, true), scene = stage(), skin = one.whole.children[0] as THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>, head = new THREE.Vector3();
+  one.whole.rotation.y = turn;
+  scene.add(one.whole);
+  renderer.setSize(w * all.length, h);
+  renderer.setScissorTest(true);
+  for (const [k, id] of all.entries()) {
+    const who = kind === "faces" ? settled(ready(id)) : { ...first, [{ hairs: "hair", tops: "top", trousers: "trousers" }[kind]]: id, ...(kind === "tops" && { trousers: id }) };
+    world.set({ who });
+    const look = await lookOf(who);
+    while (skin.geometry !== look.summer || skin.material.map !== look.map) { one.play(acts.stand, 0); await wait(16); }
+    await wait(200);
+    one.play(acts.stand, 0);
+    const middle = kind === "faces" || kind === "hairs" ? head.copy(one.skull).applyMatrix4(one.joint(HEAD, new THREE.Matrix4())).y + high : high;
+    renderer.setViewport(k * w, 0, w, h);
+    renderer.setScissor(k * w, 0, w, h);
+    taken(scene, [0, 0.03, 1], middle, tall, 0, wide);
+  }
+  renderer.setScissorTest(false);
+};
 /** Everything on one sheet, to choose from. */
 const rack = async (names: string[]) => {
   const across = 8, rows = Math.ceil(names.length / across), w = 1600 / across, h = 1200 / rows, told: string[] = [];
@@ -172,5 +197,5 @@ const rack = async (names: string[]) => {
 };
 /** Whose clothes and machines the next pictures show. */
 const era = (style: ReturnType<typeof world.get>["style"]): void => { world.set({ style }); };
-Object.assign(window, { shoot: { era, own, ride, flyer, body, thing, blade, made, rack, him, you } });
+Object.assign(window, { shoot: { era, own, ride, flyer, body, thing, blade, made, rack, him, you, strip } });
 document.body.dataset.ready = "";

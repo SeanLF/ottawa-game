@@ -20,8 +20,8 @@ vec3 skinOf(vec3 c, vec3 was) { return uSkin * pow(clamp(c / max(was, vec3(0.003
 /** A palm is lighter than the back of the hand, but not by as much on every skin. */
 vec3 handOf(vec3 c, vec3 was) { vec3 k = clamp(c / max(was, vec3(0.003)), 0.0, 4.0); return uSkin * pow(mix(k, 1.0 + (k - 1.0) * 0.45, step(1.0, k)), vec3(0.92)); }
 vec3 dyed(vec3 c, float was, vec3 ink) { return ink * pow(clamp(dot(c, LIGHT) / max(was, 0.002), 0.0, 2.4), 0.9); }
-/** Light on hair is added to it, not multiplied: else dark hair that turns grey has white streaks. */
-vec3 combed(vec3 c, float was, vec3 ink) { float l = dot(c, LIGHT); return ink * min(pow(clamp(l / max(was, 0.002), 0.0, 2.4), 0.85), 1.0 + max(l - was, 0.0) / max(dot(ink, LIGHT), 0.004)); }
+/** Light on hair is added to it, not multiplied: else dark hair that turns grey has white streaks. Nor do the shadows of dark hair stay as deep in fair hair. */
+vec3 combed(vec3 c, float was, vec3 ink) { float l = dot(c, LIGHT); return ink * min(pow(clamp(l / max(was, 0.002), 0.0, 2.4), 0.85 - 0.5 * smoothstep(0.03, 0.3, dot(ink, LIGHT) - was)), 1.0 + max(l - was, 0.0) / max(dot(ink, LIGHT), 0.004)); }
 float cutAt(float u) { return ${f(CUT[0])} * uDyes.z + ${f(CUT[1])} * (1.0 - uDyes.z) + ${f(CUT[2])} * smoothstep(0.12, 0.42, 1.0 - 2.0 * abs(u - 0.5)); }
 vec3 bodyAt(sampler2D t, vec2 at, vec3 palm, vec3 ink, float was, float side) {
   vec3 c = read(t, ${pane(...BODY, 0, 0, FINE, FINE)}, at); float cloth = clamp((grey(read(t, ${pane(...BODY, FINE, 0, 512, 512)}, at)) - 0.5) * 2.0 * side, 0.0, 1.0), skin = grey(read(t, ${pane(...BODY, FINE, 512, 512, 512)}, at));

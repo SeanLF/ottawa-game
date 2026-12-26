@@ -10,7 +10,8 @@ import { headOf, type Heads } from "./heads.ts";
 import { inksOf, type Table } from "./inks.ts";
 import { collared, hollow, masked, merged, type Person, tucked, UP, WIDE } from "./join.ts";
 import rows from "./parts.json" with { type: "json" };
-import { choices, isWhole, keyOf, pure, ready, recipe, type Recipe, settled, surprise, tailor } from "./recipe.ts";
+import names from "./names.json" with { type: "json" };
+import { bodied, choices, isWhole, keyOf, pure, ready, recipe, type Recipe, settled, surprise, tailor } from "./recipe.ts";
 
 const FOLK = process.env.FOLK ?? new URL("../../../../grow/page/models/folk", import.meta.url).pathname, here = existsSync(`${FOLK}/${rows.files}.json`), json = <T>(name: string): T => JSON.parse(readFileSync(`${FOLK}/${name}`, "utf8")) as T, kept = new Map<string, Promise<Person>>();
 const load = (id: string): Promise<Person> => {
@@ -23,7 +24,7 @@ const load = (id: string): Promise<Person> => {
   return one;
 };
 let seed = 7;
-const luck = (): number => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }, many = Array.from({ length: 400 }, () => surprise(luck)), bodies = ["woman", "man"] as const;
+const luck = (): number => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }, many = Array.from({ length: 400 }, () => surprise(luck)), bodies = ["woman", "man"] as const, { says } = names;
 
 test("a recipe is kept as it is, and what no longer fits gives way to something that does", () => {
   for (const r of many) assert.deepEqual(recipe.parse(JSON.parse(JSON.stringify(r))), r);
@@ -36,6 +37,19 @@ test("everything on offer can be worn: it suits the body, and somebody has a win
     assert.ok(!isWhole(r.top) || r.trousers === r.top);
   }
   for (const body of bodies) for (const top of choices.tops[body]) { const donor = tailor(settled({ ...ready(choices.faces[body][0]), top, skin: "3" })); assert.ok(rowOf(donor).cut && olden(donor, rowOf(donor), 0.5), `${top} ${donor}`); assert.equal(donor.startsWith("F"), body === "woman"); }
+});
+test("whatever can be chosen has a name to be read aloud", () => {
+  for (const kind of ["hairs", "tops", "trousers"] as const) assert.deepEqual(Object.keys(says[kind]).sort(), bodies.flatMap((b) => choices[kind][b]).sort(), kind);
+  for (const kind of ["colours", "hairColours", "eyes"] as const) assert.deepEqual(Object.keys(says[kind]).filter((k) => k !== "own"), Object.keys(rows[kind]), kind);
+  assert.deepEqual(Object.keys(says.beards), ["own", ...rows.beards]);
+});
+test("the other body keeps skin, colours and glasses, and has on again what it had before", () => {
+  for (const r of many) {
+    const other = bodied(r, r.body === "man" ? "woman" : "man"), back = bodied(other, r.body, r);
+    assert.deepEqual([other.skin, other.hairColour, other.glasses, other.topColour], [r.skin, r.hairColour, r.glasses, r.topColour]);
+    assert.deepEqual(settled(other), other);
+    assert.deepEqual(back, r);
+  }
 });
 test("only somebody as he is in the library is drawn from the library", () => {
   assert.equal(pure(ready("Female_Adult_12")), "Female_Adult_12");
