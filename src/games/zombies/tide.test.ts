@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { register } from "../register.ts";
-import { begins, countOf, due, flows, sent, type Tide, waveAt, whichOf } from "./tide.ts";
+import { begins, countOf, due, flows, sent, type Tide, waveAt, waveCenter, whichOf } from "./tide.ts";
 
 const waves = register.zombies.waves ?? assert.fail(), sorts = register.zombies.sorts ?? assert.fail(), rest = register.zombies.numbers.rest;
 /** A round of so many waves in which every one of them lives for `lives` seconds. */
@@ -25,9 +25,16 @@ test("each wave brings what the table says, one after the other, and it goes on 
   const { came } = round(12, waves.length + 3);
   for (let k = 0; k < waves.length + 3; k += 1) assert.equal(came.filter(({ wave }) => wave === k).length, countOf(waveAt(waves, k)), `wave ${k + 1}`);
 });
-test("no more are about than a wave allows, and the street is empty for no longer than the pause", () => {
-  let empty = 0;
-  for (const { left, now } of round(30, waves.length).log) { assert.ok(left <= waveAt(waves, now.wave).together); empty = left ? 0 : empty + 0.1; assert.ok(empty < rest); }
+test("waves stay under the cap and no zombies arrive during the full pause", () => {
+  const { log, came } = round(30, waves.length + 3);
+  for (const { left, now } of log) {
+    assert.ok(left <= Math.min(28, waveAt(waves, now.wave).together));
+    if (now.phase !== "rests") continue;
+    assert.equal(left, 0);
+    assert.equal(now.sent, 0);
+    const next = came.find(({ wave }) => wave === now.wave);
+    if (next) assert.ok(next.t >= now.since + rest - 0.001);
+  }
 });
 test("every wave is larger than the one before, also after the last", () => { for (let k = 1; k < waves.length + 5; k += 1) assert.ok(countOf(waveAt(waves, k)) > countOf(waveAt(waves, k - 1)), `wave ${k + 1}`); });
 test("the first wave is easy, and every sort is in the table and comes for the first time in a wave of its own", () => {
@@ -42,4 +49,11 @@ test("the sorts of a wave come mixed, in the numbers of the table", () => {
     for (const [id, n] of Object.entries(wave.sorts)) assert.equal(all.filter((o) => o === id).length, n, id);
   }
   assert.ok(Array.from({ length: 5 }, (_, k) => whichOf(waves[1], k)).includes("runner"));
+});
+
+test("a player who skipped the destination still gets the next wave where they are", () => {
+  const site = { x: 220, y: 0 }, waiting = { x: 0, y: 0 }, close = { x: 190, y: 0 };
+  assert.equal(waveCenter(waiting, site, 40), waiting);
+  assert.equal(waveCenter(waiting, null, 40), waiting);
+  assert.equal(waveCenter(close, site, 40), site);
 });

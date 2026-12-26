@@ -10,7 +10,7 @@
   "typed": { "+": "Equal", "=": "Equal", "-": "Minus", "[": "BracketLeft", "]": "BracketRight", "/": "Slash", "?": "Slash" },
   "caps": { "Backquote": "`", "Minus": "-", "Equal": "+", "BracketLeft": "[", "BracketRight": "]", "Backslash": "\\", "Semicolon": ";", "Quote": "'", "Comma": ",", "Period": ".", "Slash": "/", "Tab": "Tab", "Enter": "", "Backspace": "", "CapsLock": "", "ControlLeft": "", "AltLeft": "", "MetaLeft": "", "MetaRight": "", "AltRight": "", "Space": "", "Power": "" },
   "words": {
-    "walk:+y": "Forward", "walk:-x": "Left", "walk:-y": "Back", "walk:+x": "Right", "look:-x": "Look left", "look:+x": "Look right", "hurry": "Run", "jump": "Hop", "rise": "hold to go up", "sink": "Go down",
+    "walk:+y": "Forward", "walk:-x": "Left", "walk:-y": "Back", "walk:+x": "Right", "look:-x": "Look left", "look:+x": "Look right", "hurry": "Run", "jump": "Hop", "rise": "hold to go up", "crouch": "Crouch", "sink": "hold: down",
     "swap": "Next city", "search": "Search", "photo": "Camera", "map": "Map", "closer": "Zoom in", "wider": "Zoom out", "earlier": "Earlier", "later": "Later", "season": "Next month", "song": "Next song", "quiet": "Music off", "world": "World",
     "tell": "Ask", "link": "Copy a link", "stats": "Statistics", "feats": "Messages", "menu": "Menu", "help": "Controls", "close": "Close",
     "arms": "Take", "moves": "Moves", "wheel": "Quick wheel", "first": "Slots 1 to 8", "draw": "Pistol", "board": "Ride", "view": "View", "home": "Back to me"

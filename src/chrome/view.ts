@@ -1,3 +1,4 @@
+import { presses } from "./pressed.ts";
 import type { Hand } from "../wheel/slots.ts";
 import { createStateStore } from "@json-render/core";
 import { useEffect, useRef, useSyncExternalStore } from "react";
@@ -23,7 +24,7 @@ export const see = <K extends keyof View>(k: K) => store.get(`/${k}`) as View[K]
 export const show = <K extends keyof View>(k: K, v: View[K]) => store.set(`/${k}`, v);
 export const useView = <K extends keyof View>(k: K) => useSyncExternalStore(store.subscribe, () => see(k));
 const HOLD = 2500;
-const inHand = (): Notice => ({ mouse: { symbol: "keyboard", says: "Keyboard and mouse" }, touch: { symbol: "hand.tap", says: "Touch" }, pad: { symbol: logos[input.family()], says: input.pad() } })[input.device()];
+const inHand = (): Notice => ({ mouse: { symbol: "keyboard", says: input.mice() ? "Keyboard and mouse" : "Keyboard" }, touch: { symbol: "hand.tap", says: "Touch" }, pad: { symbol: logos[input.family()], says: input.pad() } })[input.device()];
 let told = { last: inHand().says, when: {} }, hide = 0;
 const notify = () => {
   const notice = inHand(), [next, speak] = tell(told, notice.says, performance.now(), see("finding"));
@@ -45,6 +46,7 @@ export const hush = (): void => { clearTimeout(hide); if (see("told")) show("tol
 /** A short notice of what a key would do here, such as the skates on the ice. */
 export const offer = (action: string, says: string): void => note({ symbol: "", says, action }, HOLD * 2);
 document.documentElement.dataset.device = input.device();
+presses();
 const by = (hand: "keys" | "hand") => { document.documentElement.dataset.by = hand; };
 addEventListener("keydown", () => by("keys"), true);
 addEventListener("pointerdown", () => by("hand"), true);

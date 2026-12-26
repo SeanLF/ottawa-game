@@ -58,6 +58,8 @@ import { hands } from "./player/hands";
 import { fair } from "./player/beat.ts";
 import { fade } from "./player/fade";
 import { smear } from "./player/smear";
+import { around as shelter, boxesOf } from "./player/cover.ts";
+import { standing as halted } from "./harm/standing";
 import { pace } from "./player/pace";
 import { behind } from "./behind";
 import { rows } from "./player/move";
@@ -258,7 +260,9 @@ const person = late("person", started().then(() => self(scene, walker)));
 views(walker);
 const sitting = resting(walker), shops = shopping({ mall: halls, room: () => indoor?.at() ?? null, pours: () => bars.pours(), eye: walker.eye, free: (x, y) => !land.solid(x, y) && dry(floor, x, y), brings: (w) => takes.his(w) });
 const wall = (x: number, y: number): boolean => land.roof(x, y) > me.lift || !dry(floor, x, y);
-const site: Stage = { crowd: () => crowd.now, built: (x, y) => land.at(x, y) !== undefined, player: () => (inDoors() || me.lift > 3 ? null : { x: me.x, y: me.y, still: walker.speed() < 0.2, rides: walker.pose().ride !== null }), free: (x, y) => !land.solid(x, y) && dry(floor, x, y), shops: (x, y) => blocks.get(`${Math.floor(x / CELL)},${Math.floor(y / CELL)}`)?.signs ?? [],
+let gameWalks: number[][] = [];
+void walks().then((all) => { gameWalks = all; }, () => {});
+const site: Stage = { walks: () => gameWalks, roads: ways, water: (x, y) => land.wet(x, y) !== null, highway: (x, y) => shutAt(x, y, floor.height(x, y) ?? 0), crowd: () => crowd.now, built: (x, y) => land.at(x, y) !== undefined, player: () => (inDoors() || me.lift > 3 ? null : { x: me.x, y: me.y, still: walker.speed() < 0.2, rides: walker.pose().ride !== null }), free: (x, y) => !land.solid(x, y) && dry(floor, x, y), shops: (x, y) => blocks.get(`${Math.floor(x / CELL)},${Math.floor(y / CELL)}`)?.signs ?? [],
   view: { scene, camera, breaks: { struck: (from, to, reach) => (inDoors() ? null : knocks.struck(from, to, reach)), pane: (at, to, much) => (inDoors() ? null : knocks.pane(at, to, much)), warms: () => { knocks.warms(); } }, hit: (px, py) => hit(px, py), ray: (from, way, far) => ray(from, way, far), seize: (to) => pointer.seize(to), wall, push: (dx, dy) => { if (passes(wall, me.x, me.y, me.x + dx, me.y + dy)) { me.x += dx; me.y += dy; } }, warm: async (things) => { for (const o of things) await renderer.compileAsync(o, camera, scene); } }, street: () => wheels.now, pose: walker.pose, turn: walker.turn, throws: walker.throws, rises: walker.rises, machines: frost.small, lends: frost.lends, above: { top: (x, y) => (land.height(x, y) ?? 0) + Math.max(0, land.roof(x, y)), covered: () => { const { z } = walker.pose(), over = [deckAt(me.x, me.y), past() ? null : overAt(me.x, me.y)]; return inDoors() || roofAt(me.x, me.y, z) !== null || over.some((lid) => lid !== null && lid > z + 2); }, buses: () => coaches(buses.now?.rides ?? []) }, brings: (x, y) => leave(x, y), docks: (to) => { walker.binds(to !== null); if (to) { Object.assign(me, { x: to.x, y: to.y, lift: 0, indoors: to.level, tilt: 0 }); walker.stand(to.z); walker.turn(to.look); } }, rolling: () => [...(wheels.now?.rides ?? []), ...(buses.now?.rides ?? []), ...frost.small()], stands: stands(() => stuff.now?.list), ground: (x, y) => land.height(x, y) ?? me.lift, posts: land.posts }, play = games(site), takes = taking(site);
 const bars = drinking({ walker, counter: () => { const at = indoor?.at()?.till(walker.eye() ?? 0); return at?.kind === "bar" && !serves(at); }, signs: () => (past() ? aged.now?.up.values() ?? [] : [...blocks.values()].filter((b) => Math.hypot(b.i * CELL + HALF - me.x, b.j * CELL + HALF - me.y) < CELL * 1.2)), ground: (x, y) => land.height(x, y), free: site.free, fade: cutting, leaves: () => takes.law.leaves() });
 const city = growth(blocks, { raise: async (i, j, was) => { const [marks, kinds] = await known; await laid.catch(() => null); return doors.block(await raise(i, j, { scene, marks, kinds, books: put.books, at: (x, y) => blocks.get(`${x},${y}`), read: (lot) => homes.draws(lot) && !put.books.redone(lot.own) }, was), was !== undefined); }, raze: (b) => raze(b, scene), goal: walker.trip, speed: walker.drift, covered: () => curtain.phase !== "open" });
@@ -320,6 +324,7 @@ input.on("later", () => later(1));
 input.on("earlier", () => later(-1));
 input.on("season", () => world.set({ month: (world.get().month % 12) + 1 }));
 input.on("jump", walker.jump);
+input.on("crouch", walker.crouches);
 input.on("bail", walker.bail);
 clockwork();
 
@@ -499,6 +504,7 @@ listens();
 const talk = murmur(), band = music(), din = rumbles(), hisOwn = own(), breath = airs({ wet: (x, y) => land.wet(x, y) !== null, green: (x, y) => soil.under(x, y) === "bare", lamp: () => neon?.now?.close(me.x, me.y) ?? Infinity }), CYCLES = new Set<string>(["bike", "ebike", "cargo"]);
 /** What gives way to him in the streets, and the signal of his ride. */
 const knocks = crashes({ things: () => stuff.now, pose: walker.pose, body: takes.body, level: (x, y) => levelAt(floor, x, y), out: () => !inDoors() && me.lift < 1.6 && !walker.trip() && !walker.pose().fly && !walker.seated(), rams: walker.rams, dims: (spots) => { wheels.now?.dims(spots); }, scene, warm: (things) => site.view!.warm(things), blocks: stand, homes: () => homes.up, fronts: () => indoor?.glass() ?? [], ray });
+shelter.now = () => { const him = walker.pose(); return him.ride || inDoors() ? null : { him, between: { walls: walker.walls(), cars: boxesOf([...(wheels.now?.rides ?? []).filter((r) => r.fleet !== "bikes"), ...halted(), ...(buses.now?.rides ?? [])], him), struck: (from, way, reach) => knocks.struck(from, way, reach) } }; };
 const calls = calling({ scene, pose: walker.pose, gong: () => walker.aboard()?.rings ?? null, crowd: () => crowd.now, street: () => wheels.now });
 /** Everything that lives, in the order it moves. What is `out` of doors rests while he is inside. */
 const LIFE: readonly { name: string; out: boolean; part: (dt: number, out: boolean) => void }[] = [

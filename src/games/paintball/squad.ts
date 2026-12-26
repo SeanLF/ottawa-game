@@ -32,5 +32,3 @@ export const cover = (me: Spot, foe: Spot, posts: readonly Post[], taken: readon
 };
 /** Whether nothing stands between two spots. */
 export const clear = (a: Spot, b: Spot, wall: (x: number, y: number) => boolean, step = 0.8): boolean => { const far = Math.hypot(b.x - a.x, b.y - a.y), n = Math.max(1, Math.ceil(far / step)); for (let k = 1; k < n; k += 1) if (wall(a.x + (b.x - a.x) * k / n, a.y + (b.y - a.y) * k / n)) return false; return true; };
-/** Who is ahead, and when the round ends. */
-export const ends = ([ours, theirs]: readonly number[], goal: number): "won" | "lost" | null => (ours >= goal ? "won" : theirs >= goal ? "lost" : null);

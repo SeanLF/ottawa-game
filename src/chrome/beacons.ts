@@ -15,7 +15,21 @@ export const beacons = (map: Chart) => {
   return (): void => {
     const { now } = lights;
     for (; all.length < now.length; ) all.push(more());
-    now.forEach(({ x, y, tone = "" }, k) => { all[k].getElement().style.backgroundColor = tone; all[k].setLngLat(toLngLat(x, y)); if (k >= shown) all[k].addTo(map); });
+    now.forEach(({ x, y, tone = "", name = "" }, k) => {
+      const dot = all[k].getElement();
+      dot.style.backgroundColor = tone;
+      if (dot.textContent !== name) {
+        dot.textContent = name;
+        dot.classList.toggle("size-2", !name);
+        dot.classList.toggle("px-1.5", !!name);
+        dot.classList.toggle("whitespace-nowrap", !!name);
+        dot.classList.toggle("text-xs", !!name);
+        dot.classList.toggle("text-white", !!name);
+        dot.setAttribute("aria-hidden", String(!name));
+      }
+      all[k].setLngLat(toLngLat(x, y));
+      if (k >= shown) all[k].addTo(map);
+    });
     for (let k = now.length; k < shown; k += 1) all[k].remove();
     shown = now.length;
     const wide = lights.ring > 0;

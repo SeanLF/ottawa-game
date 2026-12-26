@@ -154,6 +154,7 @@ test("two rooms that only touch do not cross", () => {
 const front = (name: string, sort: string): Front => [0, 0, 6, 0, 70, 9, name, sort];
 test("a name says more than its sort", () => {
   assert.equal(kindOf("Scrim's Flowers", "shopping/flowers_and_gifts_store")?.id, "flowers");
+  assert.equal(kindOf("Mayflower Pub", "food_and_drink/restaurant")?.use, "food");
   assert.equal(kindOf("Moulin de Provence Bakery", "food_and_drink/restaurant")?.id, "bakery");
   assert.equal(kindOf("Bank of Montreal", "services_and_business/bank_or_credit_union")?.id, "bank");
   assert.equal(kindOf("Main Barber", "lifestyle_services/personal_or_beauty_service")?.id, "hairdresser");

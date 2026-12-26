@@ -251,3 +251,6 @@
 }
 .chart .maplibregl-canvas-container { cursor: pointer; }
 [data-device="pad"] * { cursor: none !important; }
+/* A press, over whatever colour or picture is there. */
+[data-down] { scale: 0.95; background-image: linear-gradient(var(--down, #7f7f7f59), var(--down, #7f7f7f59)); transition-duration: 60ms; }
+[data-down] > img { opacity: 0.75; }

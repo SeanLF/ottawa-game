@@ -9,6 +9,11 @@ export const margin = (row: (typeof table.rooms)[number], day: Day, hour: number
   for (const s of spans) { const last = joined.at(-1); if (last && s[0] <= last[1] + 0.01) last[1] = Math.max(last[1], s[1]); else joined.push([...s]); }
   return Math.max(-12, Math.min(12, joined.reduce((a, [from, to]) => Math.max(a, Math.min(hour - from, to - hour)), -12)));
 };
+/** When a room of this kind that is shut now opens next: how many days from now and at which hour, or null when not within a week. */
+export const next = (row: (typeof table.rooms)[number], day: Day, hour: number): { days: number; hour: number } | null => {
+  for (let k = Math.floor(hour * 4) + 1; k < 7 * 96; k += 1) { const days = Math.floor(k / 96), at = (k % 96) / 4; if (margin(row, days ? about(move(day, days)) : day, at + 0.01) > 0) return { days, hour: at }; }
+  return null;
+};
 /** One margin per room code, for the shader; a code that no row names stays open. */
 export const margins = (day: Day, hour: number): number[] => Array.from({ length: 12 }, (_, room) => { const row = table.rooms.find((r) => r.room === room); return row ? margin(row, day, hour) : 12; });
 const curve = (row: readonly number[], hour: number): number => { const k = Math.floor(hour) % 24; return (row[k] + (row[(k + 1) % 24] - row[k]) * (hour - Math.floor(hour))) / 100; };
