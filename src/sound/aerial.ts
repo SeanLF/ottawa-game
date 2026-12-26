@@ -18,11 +18,11 @@ export const aired = async (own: HTMLAudioElement, address: string, much: () => 
     const open = once(source, "sourceopen"), aborted = new Promise<never>((_, no) => { off.signal.addEventListener("abort", () => no(new Error("no answer"))); });
     aborted.catch(() => {});
     own.src = url;
-    const plays = own.play(), r = await fetch(address, { signal: off.signal });
+    const plays = own.play(), r = await fetch(address, { signal: off.signal, referrerPolicy: "no-referrer" });
     plays.catch(() => {});
     if (!r.ok || !r.body) throw new Error(`${address} ${r.status}`);
     await Promise.race([open, aborted]);
-    const buffer = source.addSourceBuffer(r.headers.get("content-type") ?? "audio/mpeg"), pieces = r.body.getReader();
+    const buffer = source.addSourceBuffer((r.headers.get("content-type") ?? "audio/mpeg").replace("audio/aacp", "audio/aac")), pieces = r.body.getReader();
     const pours = async (): Promise<void> => {
       for (;;) {
         const { value, done } = await pieces.read();
