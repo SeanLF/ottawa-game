@@ -8,6 +8,7 @@ import { type Suit, suited } from "../shops/rules.ts";
 import { skies } from "../skies";
 import { world } from "../world";
 import { handsOf, rewrite, shiftOf } from "../you/fitted.ts";
+import { faced, type Head, headOf, leaves, lends } from "../people/heads.ts";
 import { type Look, library, lookOf } from "../you/look.ts";
 import { chosen, chosenKey } from "../you/who";
 import { hold } from "./hold";
@@ -47,14 +48,14 @@ vec3 beaten(vec3 p, vec3 rest, vec3 n, bool curls) {
 export const dark = () => new THREE.ShadowMaterial({ color: 0x0b1420, opacity: 0.42, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8, stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc, stencilZPass: THREE.ReplaceStencilOp });
 const clean = "#include <color_fragment>\nploughed = 1.0;";
 export const laid = "vec4 there = modelMatrix * vec4(transformed, 1.0); float up = max(0.0, there.y - uFloor); there.xz -= uSun.xz / uSun.y * up; there.y = uFloor + 0.035; transformed = (inverse(modelMatrix) * there).xyz;";
-export const dress = <M extends THREE.Material>(material: M, flat: boolean, more: Record<string, THREE.IUniform>, posed: boolean): M => {
-  material.customProgramCacheKey = () => `self${flat}${posed}`;
+export const dress = <M extends THREE.Material>(material: M, flat: boolean, more: Record<string, THREE.IUniform>, posed: boolean, head: Head | null = null): M => {
+  material.customProgramCacheKey = () => `self${flat}${posed}${head !== null}`;
   material.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, { uSeason: uni.uSeason, uNight: uni.uNight, uSun: { value: sunWay } }, more);
     s.fragmentShader = s.fragmentShader.replace("#include <color_fragment>", clean);
     s.vertexShader = s.vertexShader.replace("#include <common>", `#include <common>\nuniform vec3 uSun; uniform float uFloor;${posed ? `uniform float uCut;\n${FITTED.replace("attribute vec4 wear", "uniform vec4 wear")}\n${skin}` : ""}`).replace("#include <begin_vertex>", `vec3 transformed = ${posed ? "beaten((pose * vec4(fitted(tucked(shut)), 1.0)).xyz, position, objectNormal, hair())" : "position"};${flat ? laid : ""}`);
     if (posed) s.vertexShader = s.vertexShader.replace("#include <beginnormal_vertex>", "vec3 plain = normal; vec3 shut = closed(position, plain); mat4 pose = posed(); vec3 objectNormal = mat3(pose) * normal;");
-    if (posed) { clad(s, flat); s.vertexShader = s.vertexShader.replace("combed(normal)", "combed(plain)"); }
+    if (posed) { clad(s, flat); s.vertexShader = s.vertexShader.replace("combed(normal)", "combed(plain)"); if (head) faced(s, head); }
     if (flat) s.fragmentShader = s.fragmentShader.replace("1.0 - getShadowMask()", "getShadowMask()");
   };
   return material;
@@ -85,9 +86,10 @@ export const figure = async (id: string, bones: number, frames: number, floor: T
     hands.uThumbs.value = body.hers ? handsOf(thumbs) : thumbs;
     tell(0, frames, !free);
   };
-  const back = new THREE.Matrix4();
+  const back = new THREE.Matrix4(), head = headOf(true), faces = (): void => { head.uOval.value = body.whole ? 0 : 1; lends(body.face, head); };
   fills();
-  const skinned = new THREE.Mesh(body.summer, dress(new THREE.MeshStandardMaterial({ map: body.map, alphaTest: 0.45, roughness: 0.86, side: THREE.DoubleSide }), false, more, true)), shade = new THREE.Mesh(body.summer, dress(dark(), true, more, true)), whole = new THREE.Group();
+  faces();
+  const skinned = new THREE.Mesh(body.summer, dress(new THREE.MeshStandardMaterial({ map: body.map, alphaTest: 0.45, roughness: 0.86, side: THREE.DoubleSide }), false, more, true, head)), shade = new THREE.Mesh(body.summer, dress(dark(), true, more, true)), whole = new THREE.Group();
   skinned.receiveShadow = shade.receiveShadow = true;
   skinned.frustumCulled = shade.frustumCulled = false;
   whole.add(skinned, shade);
@@ -112,7 +114,9 @@ export const figure = async (id: string, bones: number, frames: number, floor: T
     asked = next;
     dressed().then(async (look) => { const model = wears(look); if (model) await look.in(model).catch(() => null); return look; }).then((look) => {
       if (next !== asked) return;
+      leaves(body.face, head);
       body = look;
+      faces();
       skinned.material.map = body.map;
       fills();
       cold = -1;

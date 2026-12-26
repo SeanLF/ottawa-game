@@ -7,6 +7,7 @@ import { happen } from "../happens";
 import { banks, type Seat, SITS } from "../seats/places.ts";
 import { layers, world } from "../world";
 import { heightOf, type Look, partsOf, placed, planOf, type Stage } from "./blueprint";
+import { countersOf, servedAt } from "./counters";
 import { elevator } from "./elevator";
 import type { Inside } from "./index";
 import { type Kit, laidOf, roundsOf, seatsIn, type Stuff, vacant, wallsOf } from "./fittings";
@@ -26,11 +27,13 @@ import sizes from "./doors.json";
 import { ready, type Work } from "./ready";
 import { drawn } from "./relief";
 import { signs } from "./signs";
+import { MODELS } from "./stalls";
 import { surroundings } from "./surroundings";
 import { swings } from "./swing";
 import { walkersNear } from "./walkers";
 
 const BITE = 3, FIRST = 22, SOON = 7, PATIENCE = 600, DENSE = 5, BODY = 0.27, STIR = 40, NIGHT = 0.94, BRIGHT = 1.7, SKY = 1.7, SUN = 1.15, /** How much darker a room high over the city is at night, so that one sees the lights outside. */ DIM = 0.86, ORDER: Stuff[] = ["stone", "vault", "trim", "marble", "carpet", "wood", "metal", "cloth", "moss", "ruby", "paint", "glow", "glass"];
+type Standing = Awaited<ReturnType<typeof visitors>>;
 interface Crowd { level: number; step: (dt: number) => void; rest: () => void; people: { x: number; y: number }[] }
 /** Which colour of a look each stuff takes. The carpet has its own drawing for every colour. */
 const TONE: Partial<Record<Stuff, keyof Omit<Look, "warm" | "carpet">>> = { stone: "stone", vault: "vault", trim: "trim", marble: "floor", wood: "wood", metal: "metal", cloth: "cloth", moss: "moss", ruby: "ruby", glow: "lamp" };
@@ -40,9 +43,9 @@ const paints = (clad: Stage["clad"]): Record<Stuff, THREE.MeshStandardMaterial |
 };
 /** One hall of the city that he can walk into, built from its data when he comes near. It answers everything that the Rideau Centre answers. */
 export const hall = (h: Stage, { outdoors, renderer, camera, view, holds, stand }: { outdoors: THREE.Scene; renderer: THREE.WebGLRenderer; camera: THREE.PerspectiveCamera; view: Portal; holds: () => boolean; stand: (floor: number) => void }): Inside & { drop: () => void } => {
-  const things = laidOf(h), { page, own, turn } = placed(h), bare = planOf(h), scene = new THREE.Scene(), all = new THREE.Group(), high = new THREE.Group(), green = new THREE.Group(), m = paints(h.clad), prep = ready(renderer, scene, () => {});
+  const things = laidOf(h), { page, own, turn } = placed(h), bare = planOf(h), counters = countersOf(h), scene = new THREE.Scene(), all = new THREE.Group(), high = new THREE.Group(), green = new THREE.Group(), m = paints(h.clad), prep = ready(renderer, scene, () => {});
   const plan = { ...bare, stories: bare.stories.map((s) => ({ ...s, walls: [...s.walls, ...wallsOf(things, s.level).map(([ax, ay, bx, by]): Segment => [...page([ax, ay]), ...page([bx, by])])] })) };
-  let entered = "", shown = false, gone = false, stirred = false, clock = 0, standers: Public | null = null, stands: Awaited<ReturnType<typeof visitors>> | null = null;
+  let entered = "", shown = false, gone = false, stirred = false, clock = 0, standers: Public | null = null, /** Those in the shops of its outside. */ fronts: Public | null = null, stands: Standing | null = null, front: Standing | null = null;
   const { doors, within, base, peeked, open: opens } = house({ outdoors, scene, renderer, camera, plan, view, holds, shown: () => shown, welcome: () => refusal(h) === null, leaves: swings(outdoors, scene, h), over: new Map(h.levels.flatMap((l) => (l.clear === undefined ? [] : [[l.level, l.clear] as const]))) }), { walk } = base, crowds: Crowd[] = [], came: Crowd[] = [];
   const rounds = [...roundsOf(things), ...h.columns.flatMap((c) => c.at.map((at) => ({ level: c.level, at, turn: 0, r: c.thick * 0.68 })))].map((p) => { const [x, y] = page(p.at as [number, number]); return { x, y, z: h.street + heightOf(h, p.level), r: p.r }; }), pots = h.plants.map((p) => { const [x, y] = page(p.at); return { x, y, z: h.street + heightOf(h, p.level), r: p.r }; });
   const kept = (x: number, y: number, z: number): { x: number; y: number; z: number; r: number }[] => [...rounds, ...pots].filter((p) => Math.abs(p.z - z) < 1.5 && Math.abs(p.x - x) < 4 && Math.abs(p.y - y) < 4);
@@ -58,7 +61,7 @@ export const hall = (h: Stage, { outdoors, renderer, camera, view, holds, stand 
   scene.add(all, high, green);
   const plants = function* (): Work {
     if (!h.plants.length) return;
-    const list: Piece[] = [];
+    const list: Pick<Piece, "id" | "file">[] = [...MODELS];
     yield* wait([Promise.all(["index", "winter"].map((f) => fetch(`/models/shop/${f}.json`).then((r) => r.json() as Promise<Piece[]>))).then((l) => { list.push(...l.flat()); }, (e) => { console.warn("no plants", String(e)); })]);
     const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), at = new THREE.Matrix4(), way = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), spot = new THREE.Vector3(), one = new THREE.Vector3();
     for (const id of new Set(h.plants.map((p) => p.piece))) {
@@ -69,7 +72,7 @@ export const hall = (h: Stage, { outdoors, renderer, camera, view, holds, stand 
       if (!got.root) continue;
       const meshes: THREE.Object3D[] = [];
       got.root.updateMatrixWorld(true);
-      got.root.traverse((o) => { if (!(o instanceof THREE.Mesh)) return; const many = new THREE.InstancedMesh(o.geometry, o.material, puts.length); many.frustumCulled = false; puts.forEach((p, k) => { const [x, y] = page(p.at); many.setMatrixAt(k, at.compose(spot.set(x, h.street + heightOf(h, p.level), -y), way.setFromAxisAngle(up, k * 1.9), one.setScalar(p.size)).multiply(o.matrixWorld)); }); meshes.push(many); });
+      got.root.traverse((o) => { if (!(o instanceof THREE.Mesh)) return; const many = new THREE.InstancedMesh(o.geometry, o.material, puts.length); many.frustumCulled = false; puts.forEach((p, k) => { const [x, y] = page(p.at); many.setMatrixAt(k, at.compose(spot.set(x, h.street + heightOf(h, p.level), -y), way.setFromAxisAngle(up, p.turn === undefined ? k * 1.9 : turn(p.turn) + Math.PI / 2), one.setScalar(p.size)).multiply(o.matrixWorld)); }); meshes.push(many); });
       const group = new THREE.Group();
       group.add(...meshes);
       yield* prep.into(green)(group);
@@ -102,6 +105,8 @@ export const hall = (h: Stage, { outdoors, renderer, camera, view, holds, stand 
     dye();
     yield* wait(loads);
     crowds.push(...came);
+    if (h.fronts.length) yield* wait([visitors(outdoors, false).then((v) => { front = v; }, (e) => { console.warn("nobody before", h.id, String(e)); })]);
+    if (front) yield* front({ ...plan, stories: [] }, [], [], (p) => { fronts = p; }, h.fronts.map((p): Guest => { const [x, y] = page(p.at); return { x, y, z: h.street + p.up, face: turn(p.turn), act: "stand", r: BODY, always: true }; }));
     if (stands) yield* stands({ ...plan, stories: [] }, [], [], (p) => { standers = p; }, guests);
     yield* prep.warm();
     if (gone) return;
@@ -125,7 +130,7 @@ export const hall = (h: Stage, { outdoors, renderer, camera, view, holds, stand 
     ...base, plan,
     look: (z) => { const out = base.look(z), up = base.aloft(); if (shown) { all.visible = !up; high.visible = up; } return out; },
     posts: (x, y, z) => { const near = kept(x, y, z), people = layers().people ? walkersNear(crowds, story(z).level, x, y, [...(standers?.posts(x, y, z) ?? [])]) : []; return [...near, ...people] as ReturnType<Inside["posts"]>; },
-    till: () => null,
+    till: (z, anywhere) => (!anywhere && within() && standers && layers().people ? servedAt(counters, standers.here(), { x: me.x, y: me.y, z, look: me.look }) : null),
     seen: () => [...(standers?.here() ?? []).map((g): [number, number, number] => [g.x, g.y, g.z]), ...crowds.flatMap((c) => c.people.map((q): [number, number, number] => [q.x, q.y, plan.stories.find((s) => s.level === c.level)?.floor ?? 0]))],
     called: (x, y, z) => named(x, y, z) || h.name,
     label: (z) => { const [x, y] = own(me.x, me.y), seen = looked(things, { x, y, look: me.look - turn(0) }), room = named(me.x, me.y, z); return seen ? plateOf(seen) : room ? `${room}, ${h.name}` : h.name; },
@@ -139,6 +144,7 @@ export const hall = (h: Stage, { outdoors, renderer, camera, view, holds, stand 
       const room = inn ? named(me.x, me.y, z) : "";
       if (room && room !== entered) happen("room", `${room}, ${h.name}`);
       entered = room;
+      if (!inn && layers().people) fronts?.step(dt, me.x, me.y, z, 1);
       if (!inn && !peeked()) return;
       const night = uni.uNight.value, { look } = h;
       if (outdoors.fog) day.copy(outdoors.fog.color).multiplyScalar(BRIGHT * (1 - NIGHT * night));

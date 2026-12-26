@@ -20,6 +20,8 @@ const PARK = { americanrobins: "American robins", redwingedblackbird: "Red-winge
 const park = (name) => { if (!PARK[name]) throw new Error(`${name} has no title`); return { file: `${raw}/nps/${name}.wav`, from: `https://www.nps.gov/yell/learn/photosmultimedia/sounds-${name}.htm`, licence: "public domain", author: "National Park Service and MSU Acoustic Atlas, Jennifer Jerrett", title: PARK[name] }; };
 /** How far after `long` seconds the clip is most like its beginning. */
 const fits = (w, a, long) => { const n = Math.round(0.08 * RATE), mid = Math.round(long * RATE), reach = Math.round(SEEK * RATE); let best = mid, top = -2; for (let lag = mid - reach; lag <= mid + reach; lag += 1) { if (a + lag + n > w.length) break; let ab = 0, aa = 0, bb = 0; for (let k = 0; k < n; k += 2) { const p = w[a + k], q = w[a + lag + k]; ab += p * q; aa += p * p; bb += q * q; } const like = ab / Math.sqrt(aa * bb || 1); if (like > top) { top = like; best = lag; } } return { lag: best, like: top }; };
+/** An engine that was recorded while it rose and fell comes to one strength, or its ring is heard going round. */
+const level = (w) => { const n = Math.round(RATE / 4), sum = new Float64Array(w.length + 1); for (let k = 0; k < w.length; k += 1) sum[k + 1] = sum[k] + w[k] * w[k]; const all = Math.sqrt(sum[w.length] / w.length); return w.map((v, k) => { const a = Math.max(0, k - n), b = Math.min(w.length, k + n); return v * Math.min(3, all / Math.sqrt((sum[b] - sum[a]) / (b - a) || 1)); }); };
 const ring = (w, { at, long, loop }) => {
   const a = Math.round(at * RATE), { lag, like } = fits(w, a, long), n = Math.min(Math.round(loop * RATE), w.length - a - lag), one = w.slice(a, a + lag), pad = Math.round(PAD * RATE), even = loop > 0.1;
   for (let k = 0; k < n; k += 1) { const t = k / n; one[k] = one[k] * (even ? Math.sqrt(t) : t) + w[a + lag + k] * (even ? Math.sqrt(1 - t) : 1 - t); }
@@ -43,7 +45,7 @@ for (const cut of cuts) {
   if (existsSync(path)) { if (!old) throw new Error(`${path} is there, but not in bank.json`); bank.push({ ...old, from: credit.from, licence: credit.licence, author: credit.author, title: credit.title }); size += statSync(path).size; continue; }
   const key = `${from} ${cut.low ?? 40}`;
   if (!waves.has(key)) waves.set(key, floats(["-i", from, "-af", cut.low ? `highpass=f=${cut.low},highpass=f=${cut.low}` : "highpass=f=40"]));
-  const { wave, loop, like } = cut.loop ? ring(waves.get(key), cut) : shot(waves.get(key), cut), { loud, peak } = told(wave), gain = Math.min(LEVEL - loud, PEAK - peak + SQUEEZE), limit = 10 ** (PEAK / 20);
+  const { wave, loop, like } = cut.loop ? (cut.even ? ring(level(waves.get(key).slice(Math.round(cut.at * RATE), Math.round((cut.at + cut.long + cut.loop + SEEK + 0.2) * RATE))), { ...cut, at: 0 }) : ring(waves.get(key), cut)) : shot(waves.get(key), cut), { loud, peak } = told(wave), gain = Math.min(LEVEL - loud, PEAK - peak + SQUEEZE), limit = 10 ** (PEAK / 20);
   execFileSync("ffmpeg", ["-v", "error", ...RAW, "-af", `volume=${gain}dB,aresample=176400,alimiter=limit=${limit}:attack=1:release=40:level=0:latency=1,aresample=${RATE}`, "-c:a", "aac_at", "-b:a", cut.loop > 0.1 ? "56k" : "72k", "-map_metadata", "-1", "-movflags", "+faststart", path], { input: bytes(wave) });
   const done = floats(["-i", path]), now = told(done);
   bank.push({ id: cut.id, file, loudness: +now.loud.toFixed(1), loop, from: credit.from, licence: credit.licence, author: credit.author, title: credit.title });
