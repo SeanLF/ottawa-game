@@ -12,12 +12,12 @@ import { inksOf, type Table } from "./inks.ts";
 import { collared, draped, hollow, masked, merged, type Person, type Shape, tucked, UP, WIDE } from "./join.ts";
 import rows from "./parts.json" with { type: "json" };
 import names from "./names.json" with { type: "json" };
-import { armsIn, beneath, bodied, choices, coverOf, haircuts, isWhole, keyOf, pure, ready, recipe, type Recipe, settled, surprise, tailor, worn } from "./recipe.ts";
+import { armsIn, beneath, bodied, choices, coverOf, fileOf, haircuts, isWhole, keyOf, pure, ready, recipe, type Recipe, settled, surprise, tailor, worn } from "./recipe.ts";
 import sewn from "./sewn.json" with { type: "json" };
 
 const FOLK = process.env.FOLK ?? new URL("../../../../grow/page/models/folk", import.meta.url).pathname, here = existsSync(`${FOLK}/${rows.table}.json`), json = <T>(name: string): T => JSON.parse(readFileSync(`${FOLK}/${name}`, "utf8")) as T, kept = new Map<string, Promise<Person>>();
 const load = (id: string): Promise<Person> => {
-  const read = async (): Promise<Person> => Object.fromEntries((await io.read(`${FOLK}/${rows.files}-${id}.glb`)).getRoot().listNodes().map((node) => {
+  const read = async (): Promise<Person> => Object.fromEntries((await io.read(`${FOLK}/${fileOf(id)}`)).getRoot().listNodes().map((node) => {
     const p = node.getMesh()?.listPrimitives()[0], get = (name: string, size: number, by = 1): Float32Array => { const a = p?.getAttribute(name), e: number[] = [], out = new Float32Array((a?.getCount() ?? 0) * size); for (let k = 0; k < out.length / size; k += 1) { a?.getElement(k, e); for (let q = 0; q < size; q += 1) out[k * size + q] = e[q] * by; } return out; };
     return [node.getName(), node.getName() === "map" ? { at: get("POSITION", 3, rows.metres), way: get("NORMAL", 3) } : { at: get("POSITION", 3, rows.metres), up: get("NORMAL", 3), uv: get("TEXCOORD_0", 2), joints: get("JOINTS_0", 4), shares: get("WEIGHTS_0", 4), to: get("TEXCOORD_1", 2), index: p?.getIndices()?.getArray() ?? [] }];
   })) as unknown as Person;

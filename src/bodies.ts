@@ -29,7 +29,7 @@ interface Moves { tables: Kind["acts"][]; people: Record<string, number>; palms:
 type Palm = [bone: number, x: number, y: number, z: number];
 type Coats = Record<string, { skull: [number, number, number] }>;
 interface Look { shines: () => THREE.InstancedMesh; glow: THREE.InstancedMesh | null; near: THREE.InstancedMesh; /** The fine face, for whoever stands close. */ fine: THREE.InstancedMesh | null; far: THREE.InstancedMesh; shade: THREE.InstancedMesh; /** Which clothes it has on. */ worn: string | null; cut: { value: number }; /** What its face shows from close by. */ head: Head | null; skull: THREE.Vector3; neck: THREE.Vector3 }
-export interface Kind { id: string; bones: number; frames: number; acts: Record<string, [first: number, count: number, fps: number, speed: number]>; tall: number; body?: string; suit?: string; beast?: true; /** It has a plainer shape for far away. */ far?: boolean }
+export interface Kind { id: string; bones: number; frames: number; acts: Record<string, [first: number, count: number, fps: number, speed: number]>; tall: number; body?: string; suit?: string; /** His own sheet, when it is not that of the body. */ sheet?: string; beast?: true; /** It has a plainer shape for far away. */ far?: boolean }
 /** Empty pose rows on loan, for bodies that no recording moves. `now` gives the bones of an act at a time, twelve numbers for each bone. */
 export interface Loan { sort: (kind: number) => string | null; take: (kind: number) => number | null; give: (kind: number, row: number) => void; now: (kind: number, act: ArrayLike<number>, t: number) => Float32Array | null; write: (kind: number, row: number, cells: Float32Array) => void }
 const { crowd: rows1 } = heads;
@@ -173,7 +173,7 @@ const bodies = (scene: THREE.Scene, grown: Kind[], young: Kind[], seats: Seats, 
   };
   const ahead = new THREE.PerspectiveCamera(), whole = (o: THREE.Object3D): THREE.Scene | null => (o instanceof THREE.Scene ? o : o.parent ? whole(o.parent) : null);
   const dressed = async (kind: Kind, k: number) => {
-    const worn = clothes(k), [map, table, close, away] = await Promise.all([sheet(own(kind)), motions(kind), shape(kind, worn, "near"), shape(kind, worn, "far")]);
+    const worn = clothes(k), [map, table, close, away] = await Promise.all([sheet(kind.sheet ?? own(kind)), motions(kind), shape(kind, worn, "near"), shape(kind, worn, "far")]);
     const skull = new THREE.Vector3(...(coats[own(kind)]?.skull ?? [0, 1.65, 0])), neck = new THREE.Vector3(...(moves.necks[own(kind)] ?? [0, 0, 0])), cut = { value: cutOf(k) }, head = kind.beast || !ADULT.test(own(kind)) ? null : headOf();
     const body = dress(new THREE.MeshStandardMaterial({ map, alphaTest: 0.45, alphaToCoverage: head !== null, roughness: 0.86, side: THREE.DoubleSide }), table, false, skull, neck, cut, kind.beast, head), dark = dress(shadow(), table, true, skull, neck, cut, kind.beast);
     const many = (g: THREE.BufferGeometry, m: THREE.Material) => {
@@ -198,7 +198,7 @@ const bodies = (scene: THREE.Scene, grown: Kind[], young: Kind[], seats: Seats, 
   const faces = new Set<number>(), faced1 = (k: number, look: Look, head: Head): void => {
     if (faces.has(k)) return;
     faces.add(k);
-    Promise.all([fineOf(own(all[k])), sheet(own(all[k])), motions(all[k])]).then(([f, map, table]) => {
+    Promise.all([fineOf(own(all[k])), sheet(all[k].sheet ?? own(all[k])), motions(all[k])]).then(([f, map, table]) => {
       puts(head.fine, f);
       const { size: round1 } = seats.people[own(all[k])]?.skull ?? { size: [0.08, 0.1, 0.1] }, m = dress(new THREE.MeshStandardMaterial({ map, roughness: 0.86, side: THREE.DoubleSide }), table, false, look.skull, look.neck, look.cut, false, head, true), geometry = share(new THREE.BufferGeometry(), f.geometry), mesh = new THREE.InstancedMesh(geometry, m, rows1.most);
       head.fine.uBrow.value.set(round1[0], round1[1], round1[2], rimOf(own(all[k]), all[k].suit ?? look.worn ?? ""));
@@ -280,14 +280,14 @@ const bodies = (scene: THREE.Scene, grown: Kind[], young: Kind[], seats: Seats, 
   };
   const joint = new THREE.Matrix4(), palm = (kind: number, right: boolean, act: ArrayLike<number>, to: THREE.Vector3): THREE.Vector3 | null => { const [which, x, y, z] = moves.palms[own(all[kind])][right ? 1 : 0], now = bone(kind, which, act, joint); return now && to.set(x, y, z).applyMatrix4(now); };
   /** One of our bodies in a uniform or in a coat of a given colour. It keeps the face, the movements and the skin of that body, and never changes with the weather. */
-  const hire = async (body: string, suit: string, coat?: { cut: string; wear: Wear }, /** Another trade in the same model has a name of its own. */ as = suit): Promise<string> => {
+  const hire = async (body: string, suit: string, coat?: { cut: string; wear: Wear; sheet?: string }, /** Another trade in the same model has a name of its own. */ as = suit): Promise<string> => {
     const id = `${body}-${as}`, base = all.find((k) => k.id === body);
     if (!base) throw new Error(`nobody called ${body}`);
     if (coat) suits.set(id, coat.wear);
     if (all.some((k) => k.id === id)) return id;
     rows.push({ cut: coat?.cut ?? "serge" });
     looks.push(null);
-    const k = all.push({ ...base, id, body, suit, acts: { ...base.acts } }) - 1;
+    const k = all.push({ ...base, id, body, suit, sheet: coat?.sheet, acts: { ...base.acts } }) - 1;
     await dressed(all[k], k);
     return id;
   };
