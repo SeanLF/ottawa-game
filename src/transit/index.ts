@@ -1,3 +1,4 @@
+import { shutToday } from "../events/mass/areas";
 import * as THREE from "three";
 import { alarm } from "../alarm.ts";
 import { me, still, uni } from "../core";
@@ -195,7 +196,7 @@ export const transit = async (scene: THREE.Scene, land: Ground) => {
     return { x, y, z, key: b, model: modelOf(b), take: () => (fleet.get(b.trip) === b ? handed(b, box, c) : null) };
   };
   const show = (b: Bus, dt: number): number => {
-    const parts = frames(b, b.now.s), away = Math.hypot(parts[0].x - me.x, parts[0].y - me.y) + me.lift * 0.6, names = cells.get(`${b.trip.route} ${b.trip.sign}`) ?? [0], cell = names[Math.floor(uni.uT.value / ALTER + b.seed) % names.length], hidden = his.id !== b && spot(b.path, b.now.s, under).kind === TUNNEL;
+    const parts = frames(b, b.now.s), away = Math.hypot(parts[0].x - me.x, parts[0].y - me.y) + me.lift * 0.6, names = cells.get(`${b.trip.route} ${b.trip.sign}`) ?? [0], cell = names[Math.floor(uni.uT.value / ALTER + b.seed) % names.length], hidden = his.id !== b && (spot(b.path, b.now.s, under).kind === TUNNEL || shutToday(parts[0].x, parts[0].y));
     b.seen = Math.max(0, Math.min(1, b.seen + (hidden || b.swap ? -dt : dt) / 0.8));
     let many = 0;
     parts.forEach((f, k) => {

@@ -1,0 +1,19 @@
+{
+  "why": "The Changing of the Guard on the lawn east of the Centennial Flame, in summer at ten. All places are metres in the frame of the lawn: the first towards the East Block, the second towards the Centre Block; `turn` is how the frame lies on the map. The band leads, then the old guard, then the new one. `until`: the beat at which they step off again; the music rests in between. `steps`: who leaves the ranks alone, at which beat, where to, and which way he looks then in degrees of the frame. Without `to` he goes back to his place.",
+  "at": [-118, 379], "turn": 31.4, "from": [6, 22], "to": [8, 31], "hours": [10], "lasts": 1, "sees": 60, "near": 26, "falls": 5,
+  "step": 0.76, "stands": 8,
+  "tunes": ["pipes-1", "drums-1", "drums-1", "rest", "pipes-1", "drums-1", "drums-1", "drums-1"], "rest": 96,
+  "units": [
+    { "who": "band", "round": 7, "files": 1.3, "ranks": 1.9, "way": [[66, -27.5], [22, -27.5], [22, -1], [-39, -1], [-39, -26], [-49, -42], [-49, -64.5], [-135, -64.5]], "halts": [-27, -1], "turned": 90, "until": 308 },
+    { "who": "old", "round": 4, "files": 1.3, "ranks": 1.3, "way": [[79, -27.5], [22, -27.5], [22, -6], [-39, -6], [-39, -26], [-49, -42], [-49, -64.5], [-121, -64.5]], "halts": [-8, -6], "turned": -90, "until": 308 },
+    { "who": "new", "round": 4, "files": 1.3, "ranks": 1.3, "way": [[90, -27.5], [22, -27.5], [22, 4], [-39, 4], [-39, -26], [-49, -42], [-49, -64.5], [-111, -64.5]], "halts": [-8, 4], "turned": 90, "until": 308 }
+  ],
+  "bodies": [["Male_Adult_08", "guard-3"], ["Female_Adult_12", "guard-3"], ["Male_Adult_05", "guard-4"], ["Male_Adult_02", "guard-4"]], "sizes": [1, 1.03, 0.99, 1.01],
+  "deep": 6, "wide": 2,
+  "steps": [
+    { "who": "old", "rank": 0, "file": -0.5, "goes": [{ "beat": 160, "to": [-12.5, -1], "looks": -90 }, { "beat": 236 }] },
+    { "who": "old", "rank": 5, "file": -0.5, "goes": [{ "beat": 160, "to": [3, -1], "looks": -90 }, { "beat": 236 }] },
+    { "who": "new", "rank": 0, "file": 0.5, "goes": [{ "beat": 216, "to": [-12.5, 0.4], "looks": -90 }, { "beat": 240, "to": [-12.5, -1], "looks": -90 }] },
+    { "who": "new", "rank": 5, "file": 0.5, "goes": [{ "beat": 216, "to": [3, 0.4], "looks": -90 }, { "beat": 240, "to": [3, -1], "looks": -90 }] }
+  ]
+}

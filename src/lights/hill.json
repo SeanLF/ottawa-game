@@ -1,0 +1,11 @@
+{
+  "why": "The light show on the Centre Block. A film is drawn anew for every second picture and thrown at the front from the lawn. `front`: the way the wall looks, `mid`: under the tower, `foot`: height of the ground there, `wide` and `high`: metres the film covers, `deep`: so far behind the wall it still falls. `reach`: metres from which it is still drawn. `each`: seconds of one scene, `fade`: how long two of them overlap. Seen from `see`. Drawn by us, after no real show.",
+  "marks": ["centre-block", "peace-tower"],
+  "mid": [-224, 459], "front": [0.519, -0.855], "foot": 85, "wide": 168, "high": 100, "deep": 22, "reach": 1400, "dots": [1344, 800],
+  "each": 36, "fade": 3,
+  "shows": {
+    "summer": { "id": "hill-summer", "scenes": ["arches", "aurora", "river", "leaves", "wheat", "flag"] },
+    "winter": { "id": "hill-winter", "scenes": ["snow", "bulbs", "knit", "aurora", "arches"], "trees": true }
+  },
+  "sources": ["https://www.canada.ca/en/canadian-heritage/news/2019/07/launch-of-the-northern-lights-show-on-parliament-hill.html"]
+}

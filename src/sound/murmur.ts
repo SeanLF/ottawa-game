@@ -16,10 +16,11 @@ export const murmur = () => {
   let wait = 0, close = 0, side = 0, last = -APART;
   kept.wants("gasps");
   alarm.on(({ kind, t }) => { const much = GASPS[kind]; if (!much || close < FEW || t - last < APART) return; last = t; kept.say("gasps", { left: side, far: 6 }, { much, after: SOON }); });
-  return (dt: number, people: readonly Body[]): void => {
+  /** `beside`: how many more talk round him in a great crowd that is not made of people of the street. */
+  return (dt: number, people: readonly Body[], beside = 0): void => {
     if ((wait -= dt) > 0 || document.hidden) return;
     wait = EACH;
-    let talk = 0, pull = 0;
+    let talk = beside, pull = 0;
     close = 0;
     for (const p of people) {
       const dx = p.x - me.x, dy = p.y - me.y, far = Math.hypot(dx, dy);

@@ -5,6 +5,7 @@
     "hill": { "bodies": ["Male_Adult_05", "Female_Adult_09", "Male_Adult_12"], "suit": "hill-3", "cut": "hill", "coat": "#20263a", "boots": "#15161a" },
     "green": { "bodies": ["Male_Adult_08", "Female_Adult_12"], "suit": "dress-2", "cut": "dress", "coat": "#1f2c24", "boots": "#0f0f12", "gloves": true, "sentry": true },
     "scarlet": { "bodies": ["Male_Adult_08", "Female_Adult_12"], "suit": "guard-3", "cut": "guard", "coat": "#b8141c", "boots": "#0f0f12", "sentry": true },
+    "field": { "bodies": ["Male_Adult_05", "Female_Adult_12", "Male_Adult_08"], "suit": "field-2", "cut": "field", "coat": "#5f5e47", "boots": "#575641", "sentry": true },
     "serge": { "bodies": ["Male_Adult_12", "Female_Adult_09"], "suit": "serge-3" }
   },
   "cars": {
@@ -31,6 +32,11 @@
     "Office of the Prime Minister": { "more": 0, "posts": [{ "kind": "stands", "dress": "patrol", "at": [[-57, 337, 2.09], [-47, 342.5, 2.09]] }] },
     "Supreme Court of Canada": { "more": 0, "posts": [{ "kind": "stands", "dress": "patrol", "at": [[-672, 104.4, -1.05], [-653.8, 114.9, -1.05]] }] },
     "Embassy of the United States": { "more": 0, "posts": [{ "kind": "stands", "dress": "patrol", "at": [[97.5, 809, 0.52], [93.5, 816, 0.52]] }] },
+    "Cartier Square Drill Hall": { "more": 0, "posts": [
+      { "kind": "stands", "dress": "field", "hours": [8, 21], "at": [[597.65, 112.3, 2.05], [593.05, 109.9, 2.05]] },
+      { "kind": "stands", "dress": "field", "hours": [8, 21], "at": [[588.2, 120.9, 0.2], [590.1, 121.6, -2.5], [589.7, 119.8, 2.2]] },
+      { "kind": "walks", "dress": "field", "hours": [8, 21], "at": [[576, 110.5, 0.5], [606, 126.5, -2.6]] }
+    ] },
     "Rideau Hall": { "more": 0, "posts": [{ "kind": "stands", "dress": "patrol", "at": [[407.2, 2643.5, 2.95], [408.3, 2632.3, 2.95]] }, { "kind": "car", "car": "rcmp", "at": [[408.8, 2624.5, 1.38]] }] },
     "National War Memorial": { "more": 0, "posts": [
       { "kind": "stands", "dress": "green", "months": [4, 5], "hours": [9, 17], "at": [[106.4, 364.7, -1.05], [98.8, 360.3, -1.05]] },

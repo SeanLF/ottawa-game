@@ -8,6 +8,7 @@ import { aside } from "../taking/chase.ts";
 import type { Site } from "../taking";
 import { world } from "../world";
 import { arrive, type Body, escort, type Escort, escorts, flown, NONE, type Says, slot, type Wing } from "./escort.ts";
+import { fighting } from "./fighting.ts";
 import { tracers } from "./tracers.ts";
 
 const ID = -7101, NEAR = 110, SAYS = 9000, HALF = 0.5, AWAY = 260, PAST = 60, DEAD = 1, WORDS: Record<Says, string> = { follow: "Follow us and land.", last: "Last warning. Follow us and land.", warned: "They are shooting. Follow them and land.", lost: "They have lost you." };
@@ -17,15 +18,18 @@ const guns = (far: number): void => play((c) => { for (let k = 0; k < 18; k += 1
 export interface Air { seen: boolean; arrows: number[]; spots: { x: number; y: number }[]; /** He came down at the airport with them beside him: the police wait there. */ waits: boolean }
 const QUIET: Air = { seen: false, arrows: [], spots: [], waits: false };
 /** The two fighters that come after a stolen plane. The planes draw them and give them their sound. */
-export const escorting = (site: Site) => {
+export const escorting = (site: Site, won: (leaves: number) => void) => {
   const { scene } = site.view ?? {}, top = site.above?.top ?? site.ground, was = { x: me.x, y: me.y, z: 0 };
   let state: Escort = NONE, wings: Wing[] = [], shots: ReturnType<typeof tracers> | null = null, stolen: number | null = null, burst: { until: number; kind: "past" | "miss" | "hit" } | null = null, waits = false;
+  const duel = fighting(site, () => (scene ? shots ??= tracers(scene) : null), won);
   return {
     /** He has just taken the plane that he sits in, and it is not his. */
     steals: (): void => { stolen = jet.now?.id ?? null; },
     /** `on`: whether anybody comes for him at all, in this city, at his age and in this game. */
     step: (dt: number, { on, z, leaves, vx, vy }: { on: boolean; z: number; leaves: number; vx: number; vy: number }): Air => {
       const t = uni.uT.value, plane = jet.now, { run } = jet, kind = escort.kinds.find((k) => k.kind === plane?.kind), mine = on && world.get().style === "today", up = mine && plane !== null && kind !== undefined && !run.down && (plane.id === stolen || leaves >= escort.leaves);
+      const fights = up && kind.shoots, homing = Math.abs(wrap(Math.atan2(FIELD[1] - me.y, FIELD[0] - me.x) - run.face)) < escort.obeys, air = duel.step(dt, { up: fights, obeys: homing, him: { x: me.x, y: me.y, z, face: run.face, pitch: run.pitch, v: run.v, turns: Math.abs(run.bank) / crafts.fighter.air.bank, act: run.aero?.act ?? null } });
+      if (fights) { state = NONE; wings = []; shots?.step(t); jet.guests = jet.guests.filter((g) => g.id > ID || g.id < ID - 1); return air; }
       if (state.phase === "none" && !up && !wings.length) { waits &&= mine && leaves > 0; if (jet.guests.length) jet.guests = jet.guests.filter((g) => g.id > ID || g.id < ID - 1); shots?.step(t); return waits ? { ...QUIET, waits } : QUIET; }
       const climb = dt > 0 ? (z - was.z) / dt : 0, him: Body = { x: me.x, y: me.y, z, face: run.face, vx, vy, up: Math.abs(climb) < 400 ? climb : 0 }, port = Math.hypot(FIELD[0] - me.x, FIELD[1] - me.y), home = Math.atan2(FIELD[1] - me.y, FIELD[0] - me.x);
       Object.assign(was, { x: me.x, y: me.y, z });
@@ -53,7 +57,9 @@ export const escorting = (site: Site) => {
       const near = state.phase === "home" ? [] : wings.filter((w) => Math.hypot(w.x - me.x, w.y - me.y) < escort.from);
       return { seen: up && near.some((w) => Math.hypot(w.x - me.x, w.y - me.y) < AWAY * 2), arrows: near.map((w) => aside(me, me.look, w, HALF)).filter((a) => a !== null), spots: near.map(({ x, y }) => ({ x, y })), waits };
     },
+    hint: duel.hint,
     /** For whoever checks it. */
+    duel: duel.now,
     now: (): { state: Escort; wings: readonly Wing[]; stolen: number | null } => ({ state, wings, stolen }),
   };
 };

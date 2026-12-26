@@ -1,5 +1,5 @@
 {
-  "why": "How people paddle. All places are metres from the top of the seat: x to the left of whoever sits there, y up, z where he looks. A key is: when, from 0 to 1; a point of the shaft (the grip of a single blade, the middle of a double one); a point that the shaft goes through further on; how far the blade is turned flat, in degrees; how far along the shaft from the first point the left and the right hand are; how far off the shaft the hand is that passes the other; how far the back leans ahead and turns, in degrees. Keys are for the left side; the right is their mirror. `beat`: seconds of a stroke. `out`: when the blade is out of the water and he may do something else. `stays`: strokes on one side before he changes. `seat`: ahead of the middle of the boat, and its top over the keel.",
+  "why": "How people paddle. All places are metres from the top of the seat: x to the left of whoever sits there, y up, z where he looks. A key is: when, from 0 to 1; a point of the shaft (the grip of a single blade, the middle of a double one); a point that the shaft goes through further on; how far the blade is turned flat, in degrees; how far along the shaft from the first point the left and the right hand are; how far off the shaft the hand is that passes the other; how far the back leans ahead and turns, in degrees. Keys are for the left side; the right is their mirror. `beat`: seconds of a stroke. `out`: when the blade is out of the water and he may do something else. `stays`: strokes on one side before he changes. `seat`: ahead of the middle of the boat, and its top over the keel. `back`: he looks back. Oars go in pairs, so a key is for the left one only; the second point is its lock, `inner` metres from the end that he holds, and the first point only says which way the oar goes.",
   "frames": { "pulls": 24, "takes": 10, "lays": 10, "over": 20 },
   "bends": 0.3,
   "sizes": { "Male_Adult": 1, "Female_Adult": 0.857 },
@@ -37,10 +37,26 @@
         [0.5, 0.04, 0.53, 0.41, 0.8, -0.25, 0.1, 0, 0.34, -0.34, 0, 8, 10],
         [0.72, 0.02, 0.52, 0.4, 0.84, 0.03, -0.18, 0, 0.34, -0.34, 0, 7, 20]
       ]
+    },
+    "rowing": {
+      "tool": "oars", "sits": "rows", "seat": [0.1, 0.355], "floor": 0.16, "beat": 1.9, "out": 0.52, "stays": 1, "back": true,
+      "long": { "takes": 0.5, "lays": 0.5, "over": 0 },
+      "rest": [[0, 0.087, 0.278, 0.364, 0.7, 0.21, 0.3, 90, 0.07, 0.07, 0, 5, 0]],
+      "pulls": [
+        [0, 0.203, 0.315, 0.655, 0.7, 0.21, 0.3, 8, 0.07, 0.07, 0, 31, 0],
+        [0.07, 0.209, 0.415, 0.619, 0.7, 0.21, 0.3, 0, 0.07, 0.07, 0, 29, 0],
+        [0.22, 0.134, 0.427, 0.431, 0.7, 0.21, 0.3, 0, 0.07, 0.07, 0, 12, 0],
+        [0.36, 0.13, 0.421, 0.179, 0.7, 0.21, 0.3, 0, 0.07, 0.07, 0, -7, 0],
+        [0.44, 0.148, 0.384, 0.077, 0.7, 0.21, 0.3, 12, 0.07, 0.07, 0, -13, 0],
+        [0.52, 0.129, 0.284, 0.069, 0.7, 0.21, 0.3, 75, 0.07, 0.07, 0, -13, 0],
+        [0.68, 0.083, 0.272, 0.3, 0.7, 0.21, 0.3, 90, 0.07, 0.07, 0, 5, 0],
+        [0.86, 0.155, 0.272, 0.59, 0.7, 0.21, 0.3, 80, 0.07, 0.07, 0, 25, 0]
+      ]
     }
   },
   "tools": {
     "single": { "long": 1.4, "blade": [0.5, 0.2], "thick": 0.0145, "ends": 1 },
-    "double": { "long": 1.1, "blade": [0.44, 0.17], "thick": 0.0145, "ends": 2 }
+    "double": { "long": 1.1, "blade": [0.44, 0.17], "thick": 0.0145, "ends": 2 },
+    "oars": { "long": 2.4, "blade": [0.52, 0.15], "thick": 0.019, "ends": 1, "inner": 0.62 }
   }
 }

@@ -3,6 +3,7 @@ import { see } from "../chrome/view";
 import { input } from "../controls";
 import { me, uni } from "../core";
 import { answers } from "../emotes/answers";
+import { watching } from "../parade/watching.ts";
 import { watchers } from "../tricks/watchers.ts";
 import { remarks } from "../you/notices.ts";
 import type { Folk, Order, Person } from "../folk";
@@ -48,7 +49,7 @@ export const witness = {
   },
   of: (p: Person, { child, spared, minds, lead }: Who): Order | null => {
     const had = all.get(p);
-    if ((!held && !had) || !site || site.serves(p)) { const officer = site?.serves(p) ?? false; return answers.of(p, { child, spared, officer }) ?? (officer ? null : watchers.of(p)) ?? remarks.of(p, { child, spared, officer }); }
+    if ((!held && !had) || !site || site.serves(p)) { const officer = site?.serves(p) ?? false; return answers.of(p, { child, spared, officer }) ?? (officer ? null : watchers.of(p) ?? watching.of(p)) ?? remarks.of(p, { child, spared, officer }); }
     if (lead) return lead.act === "jog" ? lead : null;
     const t = uni.uT.value, far = Math.hypot(me.x - p.x, me.y - p.y), now = had ?? { stare: unaware(), asked: t - LOOKS * (p.own % 1) };
     if (!had) all.set(p, now);

@@ -4,7 +4,7 @@ import { bodyOf } from "../people/body.mjs";
 import rows from "./life.json" with { type: "json" };
 import { hulls, ribs } from "./hulls.ts";
 import { paddler } from "./paddling.mjs";
-import { type Act, boats, heldAt, holds, idle, isPaddled, type Paddled, type Side, type Stroke, stroked, tipOf, waterAt } from "./stroke.ts";
+import { type Act, boats, heldAt, holds, idle, inHands, isPaddled, type Paddled, type Side, type Stroke, stroked, tipOf, tools, waterAt } from "./stroke.ts";
 
 const kinds = Object.keys(boats) as Paddled[], sides: Side[] = [1, -1], deepOf = (kind: Paddled): number => rows.kinds.find((k) => k.name === kind)?.deep ?? 0, water = (kind: Paddled): number => waterAt(kind, deepOf(kind));
 const acts = (kind: Paddled): Act[] => ["rest", "takes", "pulls", "lays", "stows", ...(boats[kind].over ? ["over" as const] : [])];
@@ -14,7 +14,7 @@ const run = (kind: Paddled, seconds: number, go: number, turn = 0, s: Stroke = i
 test("a blade works under the water from ahead to behind, and comes back over it", () => {
   for (const kind of kinds) for (const side of sides) {
     let was = tip(kind, side, 0.08);
-    for (let u = 0.12; u < 0.38; u += 0.04) { const now = tip(kind, side, u); assert.ok(now[1] < water(kind) - 0.1, `${kind} ${u}: ${now[1]}`); assert.ok(now[2] < was[2] && Math.sign(now[0]) === side); was = now; }
+    for (let u = 0.12; u < 0.38; u += 0.04) { const now = tip(kind, side, u); assert.ok(now[1] < water(kind) - 0.1, `${kind} ${u}: ${now[1]}`); assert.ok((now[2] - was[2]) * (boats[kind].back ? -1 : 1) < 0 && Math.sign(now[0]) === side); was = now; }
     for (let u = boats[kind].out; u < (boats[kind].tool === "double" ? 0.94 : 0.96); u += 0.04) assert.ok(tip(kind, side, u)[1] > water(kind), `${kind} ${u}`);
   }
 });
@@ -22,8 +22,8 @@ test("the shaft never goes through the side of the boat", () => {
   for (const kind of kinds) { const [ahead, top] = boats[kind].seat, r = ribs(hulls[kind], 60); for (const act of acts(kind)) for (const side of sides) for (let u = 0; u <= 1; u += 0.02) {
     const { at, way } = heldAt(kind, act, side, u, holds());
     for (let s = boats[kind].tool === "double" ? -1.1 : 0; s < 1.4; s += 0.03) {
-      const [x, y, z] = [0, 1, 2].map((k) => at[k] + way[k] * s), rib = r.reduce((a, b) => (Math.abs(b[0][0] - ahead - z) < Math.abs(a[0][0] - ahead - z) ? b : a)), half = Math.abs(rib[0][1]), high = rib[0][2] - top;
-      if (Math.abs(rib[0][0] - ahead - z) < 0.06 && Math.abs(Math.abs(x) - half) < 0.03) assert.ok(y > high - 0.005, `${kind} ${act} ${side} ${u.toFixed(2)}: ${(y - high).toFixed(3)} at ${z.toFixed(2)}`);
+      const [x, y, z] = [0, 1, 2].map((k) => at[k] + way[k] * s), there = ahead + (boats[kind].back ? -z : z), rib = r.reduce((a, b) => (Math.abs(b[0][0] - there) < Math.abs(a[0][0] - there) ? b : a)), half = Math.abs(rib[0][1]), high = rib[0][2] - top;
+      if (Math.abs(rib[0][0] - there) < 0.06 && Math.abs(Math.abs(x) - half) < 0.03) assert.ok(y > high - 0.005, `${kind} ${act} ${side} ${u.toFixed(2)}: ${(y - high).toFixed(3)} at ${z.toFixed(2)}`);
     }
   } }
 });
@@ -68,5 +68,16 @@ test("the paddle never jumps, however he starts, turns, brakes and stops, and it
 });
 test("only boats that are paddled have a paddle, and each has a seat inside of it", () => {
   assert.ok(!isPaddled("tour"));
-  for (const kind of kinds) assert.ok(Math.abs(boats[kind].seat[0]) < rows.helm.kinds[kind].long / 2 && boats[kind].beat === rows.helm.rules.stroke);
+  for (const kind of kinds) assert.ok(Math.abs(boats[kind].seat[0]) < rows.helm.kinds[kind].long / 2 && (boats[kind].tool === "oars" || boats[kind].beat === rows.helm.rules.stroke));
+});
+test("oars go through their locks all the time, both alike, and lie over the water when he rests", () => {
+  const lock = boats.rowing.rest[0].slice(4, 7), [x, y] = lock, { inner } = tools.oars;
+  for (const act of acts("rowing")) for (const side of sides) for (let u = 0; u <= 1; u += 0.02) { const { at, way } = heldAt("rowing", act, side, u, holds()); [x * side, y, lock[2]].forEach((q, k) => { assert.ok(Math.abs(at[k] + way[k] * inner! - q) < 1e-6, `${act} ${side} ${u}`); }); }
+  for (const side of sides) assert.ok(tip("rowing", side, 0, "rest")[1] > water("rowing") + 0.05);
+  assert.deepEqual([inHands("rowing", 1).length, inHands("canoe", 1).length, inHands("kayak", -1)[0]], [2, 1, -1]);
+});
+test("his hands pass over his knees when he rows, and his back moves with them", () => {
+  const draw = paddler(bodyOf("Male_Adult_08")), names = bodyOf("Male_Adult_08").names, at = (u: number, bone: string) => draw("rowing", "pulls", 1, u).pose.at[names.indexOf(bone)];
+  for (let u = 0; u < 1; u += 0.04) { const hand = at(u, "hand_l"), knee = at(u, "calf_l"); if (Math.abs(hand.z - knee.z) < 0.2) assert.ok(hand.y > knee.y + 0.07, `${u.toFixed(2)}: ${(hand.y - knee.y).toFixed(3)}`); }
+  assert.ok(at(0, "head").z > at(0.45, "head").z + 0.3);
 });

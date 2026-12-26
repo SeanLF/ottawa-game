@@ -16,7 +16,7 @@ const BOW: typeof PARTS = [
   { at: [0.84, -0.06, -0.43], size: [0.04, 0.74, 0.045], tips: 0.55 }, { at: [0.84, -0.06, 0.43], size: [0.04, 0.74, 0.045], tips: 0.55 }, { at: [0.63, 0.3, 0], size: [0.045, 0.04, 0.88] },
   { at: [0.1, -0.36, -0.47], size: [1.7, 0.06, 0.05] }, { at: [0.1, -0.36, 0.47], size: [1.7, 0.06, 0.05] },
 ];
-const ROLLS = 0.4;
+const ROLLS = 0.4, still = matchMedia("(prefers-reduced-motion: reduce)");
 /** The frame of the windows and the top of the panel, around his eyes while he looks out of the cockpit. */
 export const cockpit = (scene: THREE.Scene, camera: THREE.Camera) => {
   const framed = (parts: typeof PARTS): THREE.BufferGeometry => { const made = parts.map(({ at: [x, y, z], size: [a, b, c], tips = 0, turns = 0 }) => new THREE.BoxGeometry(a, b, c).rotateZ(tips).rotateY(turns).translate(x, y, z)), whole = mergeGeometries(made); for (const g of made) g.dispose(); return whole; };
@@ -28,6 +28,8 @@ export const cockpit = (scene: THREE.Scene, camera: THREE.Camera) => {
     if (!frame.visible) return;
     frame.geometry = jet.now?.kind === FIGHTER ? narrow : wide;
     frame.position.copy(camera.position);
-    frame.quaternion.setFromEuler(spin.set(jet.run.bank * ROLLS, jet.run.face, jet.run.pitch));
+    const { bank, face, pitch, aero } = jet.run;
+    if (aero?.act && still.matches) frame.quaternion.setFromEuler(spin.set(0, face, 0));
+    else frame.quaternion.setFromEuler(spin.set(bank * ROLLS + (aero?.roll ?? 0), face, pitch + (aero?.nose ?? 0)));
   };
 };

@@ -6,7 +6,7 @@ import table from "./wardrobe.json" with { type: "json" };
 export interface Row { cut: string; light?: boolean; trousers?: boolean; hat?: boolean; scarf?: boolean; boots?: boolean; bare?: boolean; spared?: boolean }
 export type Wear = readonly [coat: number, accent: number, leather: number, pieces: number];
 export const WORN = { hat: 1, scarf: 2, gloves: 4, boots: 8 } as const;
-export const CUTS = ["parka", "puffer", "wool", "serge", "guard", "dress", "duty", "hill", "hide", "sack", "work", "frock", "ulster", "reefer", "bodice", "mantle", "suit", "bright", "vest", "hockey", "turnout", "tactical"] as const;
+export const CUTS = ["parka", "puffer", "wool", "serge", "guard", "dress", "duty", "hill", "hide", "sack", "work", "frock", "ulster", "reefer", "bodice", "mantle", "suit", "bright", "vest", "hockey", "turnout", "tactical", "band", "field", "stripes"] as const;
 /** Red serge, felt hat, brown leather, dark blue breeches. */
 export const SERGE: Wear = [0x9e1218, 0x8a6b45, 0x4a2a18, WORN.hat + WORN.gloves + WORN.boots + 16];
 const { chill, deep, needs, pieces, coats, accents, leather, legs } = table, people: Record<string, Row> = table.people;
@@ -33,6 +33,10 @@ export const received = (id: string, [coat, wrap, lower, on]: Wear): Wear => [co
 export const indoors = ([coat, accent, trousers, on]: Wear, seed: number): Wear => [coat, accent, trousers, on & ~(WORN.gloves | (toss(seed, 9) < 0.55 ? WORN.hat : 0) | (toss(seed, 10) < 0.5 ? WORN.scarf : 0))];
 /** Swimwear is told by a coat below zero: its colour is that of the trunks, and the accent says whether it reaches the chest. The whole body below the head is painted, so no other model is needed. */
 export const swimsuit = (colour: number, whole: boolean): Wear => [-1 - colour, whole ? 1 : 0, 0, 0];
+/** A T-shirt over what somebody wears anyway, told like swimwear: its colour, whether it has a maple leaf in the other colour, and whether a leaf is painted on both cheeks too. */
+export const tee = (colour: number, leafed: boolean, painted: boolean): Wear => [-1 - colour, 2 + (leafed ? 1 : 0) + (painted ? 2 : 0), 0, 0];
+/** The suit that he flies in on 1 July, painted over what he wears: white boots, gloves and belt, and a leaf on the chest. */
+export const captain = (colour: number): Wear => [-1 - colour, 7, 0, 0];
 const inks = (list: readonly string[]): string => list.map((c) => `vec3(${[1, 3, 5].map((k) => ((Number.parseInt(c.slice(k, k + 2), 16) / 255) ** 2.2).toFixed(4)).join()})`).join(), LEGS = inks(legs);
 /** Added to the pieces somebody wears: 128 for each of the seven steps of an illness, and grey hair. */
 export const ILL = 128, GREY = 1024, /** And one more when the fine face is drawn, so that the old skin under it is not. */ BARE = 2048, /** And one more for whoever sits in a bus or a train, where it is dull. */ ABOARD = 4096;
@@ -73,6 +77,9 @@ vec3 fitted(vec3 p) {
   return hat ? p : uSkull + (p - uSkull) * (1.0 + (g > 3.5 && g < 4.5 ? 0.0 : puff) * 1.5);
 }`;
 export const HIDDEN = "if (gone) gl_Position = vec4(0.0, 0.0, 2.0, 1.0);";
+/** A plain maple leaf, 19 high with its tip at 2 and the end of its stem at 21. */
+export const LEAFED = `const vec2 LEAF[14] = vec2[14](vec2(0.00, 2.00), vec2(2.00, 5.00), vec2(4.00, 5.00), vec2(2.37, 9.90), vec2(5.79, 6.00), vec2(6.79, 7.73), vec2(10.39, 7.96), vec2(8.79, 11.19), vec2(9.79, 13.00), vec2(4.00, 16.00), vec2(5.00, 18.00), vec2(1.00, 17.25), vec2(1.00, 21.00), vec2(0.00, 21.00));
+bool leafAt(vec2 p) { p.x = abs(p.x); if (p.x > 10.4 || p.y < 2.0 || p.y > 21.0) return false; bool odd = false; for (int k = 0; k < 14; k++) { vec2 a = LEAF[k], b = LEAF[k == 13 ? 0 : k + 1]; if ((a.y > p.y) != (b.y > p.y) && p.x < (b.x - a.x) * (p.y - a.y) / (b.y - a.y) + a.x) odd = !odd; } return odd; }`;
 /** The colours of all clothes, by piece and cut. The cuts "duty" (Mounted Police) and "hill" (Parliamentary Protective Service) use the fur piece as a vest: metres from its middle and its lower edge, the back in the lower half. A letter is a set of strokes: top, upper left, upper right, middle, lower left, lower right, bottom, and one down the middle for I. */
 export const CLOTH = `
 flat varying float vGarb; flat varying float vIll; flat varying vec3 vDye; flat varying vec4 vTwo; flat varying float vSwim; varying vec2 vRest; uniform float uCut;
@@ -85,8 +92,7 @@ vec3 hideOf(vec3 c) {
   return mix(coat, vec3(0.010, 0.008, 0.007), vIll * smoothstep(0.25, 0.8, vRest.y));
 }
 float quiltAt(vec2 at) { return vGarb < 2.5 && uCut > 0.5 && uCut < 1.5 ? abs(fract(at.y * 2.0 / 0.068) - 0.5) * 2.0 : -1.0; }
-const vec2 LEAF[14] = vec2[14](vec2(0.00, 2.00), vec2(2.00, 5.00), vec2(4.00, 5.00), vec2(2.37, 9.90), vec2(5.79, 6.00), vec2(6.79, 7.73), vec2(10.39, 7.96), vec2(8.79, 11.19), vec2(9.79, 13.00), vec2(4.00, 16.00), vec2(5.00, 18.00), vec2(1.00, 17.25), vec2(1.00, 21.00), vec2(0.00, 21.00));
-bool leafAt(vec2 p) { p.x = abs(p.x); if (p.x > 10.4 || p.y < 2.0 || p.y > 21.0) return false; bool odd = false; for (int k = 0; k < 14; k++) { vec2 a = LEAF[k], b = LEAF[k == 13 ? 0 : k + 1]; if ((a.y > p.y) != (b.y > p.y) && p.x < (b.x - a.x) * (p.y - a.y) / (b.y - a.y) + a.x) odd = !odd; } return odd; }
+${LEAFED}
 float pocketsAt(float x, float y) {
   vec2 up = vec2(abs(x) - 0.098, y - 1.262), low = vec2(abs(x) - 0.105, y - 0.915); float box = max(abs(up.x) - 0.052, abs(up.y) - 0.062), wide = max(abs(low.x) - 0.066, abs(low.y) - 0.075);
   return 1.0 - 0.45 * max(seamAt(box, 0.0016), seamAt(wide, 0.0016)) - 0.4 * (box < 0.0 ? max(seamAt(up.y - 0.028 + 0.10 * abs(up.x), 0.0016), up.y < 0.02 ? seamAt(up.x, 0.0014) : 0.0) : 0.0) - 0.4 * (wide < 0.0 ? seamAt(low.y - 0.045, 0.0016) : 0.0);
@@ -124,6 +130,48 @@ vec3 guardAt(vec2 at) {
   else if (vGarb > 5.5 && vGarb < 6.5) { c = vec3(0.007, 0.006, 0.006) + 0.016 * grainAt(vec2(at.x * 170.0, at.y * 26.0 + 9.0 * grainAt(vec2(at.x * 170.0, 3.0)))); weave = 1.0; }
   else if (vGarb > 8.5 && vGarb < 9.5) { c *= 0.55 + 0.45 * smoothstep(0.0, 0.015, at.y); weave = 1.0; }
   else if (vGarb > 9.5 && vGarb < 10.5) { float w = max(fwidth(at.x), 0.002); c = mix(vec3(0.50, 0.010, 0.014), NIGHT, smoothstep(0.016 - w, 0.016 + w, abs(at.x - 0.25))); }
+  return c * weave;
+}
+/** What soldiers work in: plain olive with flat pockets, a dark beret and black boots, and nothing on it that says whose they are. */
+vec3 fieldAt(vec2 at) {
+  vec3 c = vDye; float x = (at.x - 0.5) * 1.05, y = at.y * 2.0, weave = 0.93 + 0.07 * sin(at.x * 900.0) * sin(at.y * 1700.0), blot = 0.90 + 0.10 * sin(at.x * 37.0 + 4.0 * sin(at.y * 21.0)) * sin(at.y * 43.0 + 3.0 * sin(at.x * 19.0));
+  if (vGarb < 1.5) { c *= 1.0 - 0.5 * seamAt(x - 0.016, 0.0018); for (float side = -1.0; side < 1.5; side += 2.0) { vec2 q = abs(vec2(x - side * 0.10, y - 1.27)) - vec2(0.062, 0.070); c *= 1.0 - 0.35 * seamAt(max(q.x, q.y), 0.0016); if (max(q.x, q.y) < 0.0) c *= 1.0 - 0.4 * seamAt(y - 1.30, 0.0018); } }
+  else if (vGarb < 2.5) c *= 1.0 - 0.35 * seamAt(y - 0.90, 0.003);
+  else if (vGarb > 5.5 && vGarb < 6.5) return vec3(0.010, 0.022, 0.014);
+  else if (vGarb > 8.5 && vGarb < 9.5) return vec3(0.007);
+  else if (vGarb > 9.5 && vGarb < 10.5) c = vDye * 0.92 * (1.0 - 0.35 * seamAt(abs(y - 0.72) - 0.08, 0.002));
+  return c * weave * blot;
+}
+/** Our own check: lines round and down, which go over into their mean where they are finer than a pixel. */
+vec3 checkAt(vec2 p, float back) {
+  const vec3 CLOTH3 = vec3(0.010, 0.017, 0.030), THIN = vec3(0.30, 0.016, 0.018), PALER3 = vec3(0.17, 0.19, 0.19), GREENS = vec3(0.012, 0.044, 0.034);
+  vec2 q = fract(p / 0.095), e = fwidth(p / 0.095); float clear = 1.0 - smoothstep(0.12, 0.4, max(e.x, e.y)); vec3 c = CLOTH3;
+  vec2 broad = smoothstep(0.17, 0.20, abs(q - 0.5)); c = mix(c, GREENS, 0.35 * (2.0 - broad.x - broad.y) * clear);
+  vec2 red = 1.0 - smoothstep(vec2(0.012), vec2(0.012) + e + 0.006, abs(q - 0.5)), pale = 1.0 - smoothstep(vec2(0.006), vec2(0.006) + e + 0.005, abs(abs(q - 0.5) - 0.36));
+  c = mix(c, THIN, clear * 0.75 * max(red.x, red.y)); c = mix(c, PALER3, clear * 0.6 * max(pale.x, pale.y));
+  return mix(mix(CLOTH3, THIN, 0.07) + 0.008, c, clear) * mix(1.0, 0.62 + 0.38 * smoothstep(-0.6, 0.7, cos(p.x / 1.3 * 6.2832 * 20.0)), back * clear);
+}
+vec3 bandAt(vec2 at) {
+  const vec3 DARK = vec3(0.008, 0.011, 0.026), GILT = vec3(0.60, 0.40, 0.12), HAIR = vec3(0.62, 0.58, 0.48);
+  vec3 c = vDye; float x = (at.x - 0.5) * 1.05, y = at.y * 2.0, e = max(fwidth(y), 0.001), weave = 0.95 + 0.05 * sin(at.x * 900.0) * sin(at.y * 1700.0);
+  if (vGarb < 1.5) {
+    c *= mix(1.0, pocketsAt(x, y), y > 1.0 ? 0.45 : 0.0) * (1.0 - 0.45 * seamAt(x - 0.02, 0.0016));
+    if (y > 1.10 && y < 1.48) c = mix(GILT, c, smoothstep(0.0080, 0.0100, length(vec2(x, mod(y - 1.10, 0.076) - 0.038))));
+    c = mix(DARK, c, smoothstep(-e, e, max(abs(abs(at.x - 0.5) - 0.25) * 1.05 - 0.028, 1.40 - y))); c = mix(c, DARK, smoothstep(1.500 - e, 1.500 + e, y));
+  } else if (vGarb < 2.5) c = mix(c * (1.0 - 0.5 * seamAt(y - 0.86, 0.003)), DARK, smoothstep(0.93 - e, 0.93 + e, y));
+  else if (vGarb < 3.5) { vec2 p = abs(vec2(x, y - 1.0)); c = mix(DARK, GILT, seamAt(p.y - 0.017, 0.0045)); float box = max(p.x - 0.034, p.y - 0.026), w = max(fwidth(y), 0.001); c = mix(c, GILT * (1.0 - 0.45 * seamAt(box + 0.006, 0.0015)), 1.0 - smoothstep(-w, w, box)); }
+  else if (vGarb < 4.5 && at.y < 0.5) c = checkAt(vec2(at.x * 1.3, y), smoothstep(0.17, 0.2, abs(at.x - 0.5)));
+  else if (vGarb < 4.5) {
+    float up = at.y * 2.0 - 1.0, side = at.x * 2.0 - 1.0, strand = 0.78 + 0.22 * sin(at.x * 160.0 + 3.0 * sin(up * 5.0)) * sin(at.x * 71.0), w = max(fwidth(up), 0.004);
+    c = HAIR * strand; float tail = max(abs(abs(side) - 0.40 - 0.05 * (0.6 - up)) - 0.15 - 0.06 * (0.6 - up), max(0.14 + 0.04 * sin(at.x * 90.0) - up, up - 0.66)); c = mix(vec3(0.010) * strand, c, smoothstep(-w, w, tail));
+    float cone = max(abs(abs(side) - 0.38) - 0.10, abs(up - 0.70) - 0.045); c = mix(GILT, c, smoothstep(-w, w, cone));
+    float lid = up - 0.82 + 0.10 * side * side; c = mix(c, vec3(0.010), smoothstep(-w, w, lid)); c = mix(c, GILT, seamAt(lid, 0.020)); weave = 1.0;
+  }
+  else if (vGarb < 5.5) { float in1 = abs(at.x - 0.5); c = mix(DARK, WHITE, smoothstep(0.37, 0.40, in1) * (1.0 - 0.8 * seamAt(in1 - 0.44, 0.008))); }
+  else if (vGarb < 6.5) c = vec3(0.007, 0.007, 0.009) * (at.y < 0.06 ? 1.6 : 1.0);
+  else if (vGarb < 7.5) { c = vec3(0.42, 0.010, 0.012); weave = 1.0; }
+  else if (vGarb > 8.5 && vGarb < 9.5) { float low1 = max(fwidth(at.y), 0.0008); c = mix(vec3(0.006), WHITE * (1.0 - 0.25 * seamAt(at.y - 0.055, 0.0012)), smoothstep(0.026 - low1, 0.026 + low1, at.y)); weave = 1.0; }
+  else if (vGarb > 9.5 && vGarb < 10.5) c = DARK * 1.2 * (0.8 + 0.2 * sin(at.x * 260.0));
   return c * weave;
 }
 vec3 dressAt(vec2 at) {
@@ -286,17 +334,20 @@ vec3 brightAt(vec2 at) {
 }
 /** A jersey with two bands at the hem and on the sleeves, a plain leaf in front and a number behind, padded breeches, and socks with the same bands. The number has three digits, which nobody's has. */
 float bandsAt(float d) { float e = max(fwidth(d), 0.0008); return max(1.0 - smoothstep(0.020 - e, 0.020 + e, abs(d - 0.034)), 1.0 - smoothstep(0.009 - e, 0.009 + e, abs(d + 0.012))); }
+/** Stripes all the way round, in three colours: the accent, black, and white between them. */
+vec3 stripesAt(float y) { float k = fract(y / 0.27), e = max(fwidth(y) / 0.27, 0.002); vec3 dark = vec3(0.010, 0.010, 0.012), c = mix(vTwo.rgb, vDye, smoothstep(0.30 - e, 0.30 + e, k)); c = mix(c, dark, smoothstep(0.40 - e, 0.40 + e, k)); c = mix(c, vDye, smoothstep(0.90 - e, 0.90 + e, k)); return mix(c, vTwo.rgb, smoothstep(1.0 - e, 1.0, k)); }
 vec3 hockeyAt(vec2 at) {
   const vec3 PADS = vec3(0.011, 0.013, 0.014); vec3 c = vDye, pale = vTwo.rgb; float x = (at.x - 0.5) * 1.05, back = (fract(at.x + 0.5) - 0.5) * 1.05, y = at.y * 2.0, soft = max(fwidth(y), fwidth(x)), weave = 0.93 + 0.07 * sin(at.x * 760.0) * sin(at.y * 1500.0);
   if (vGarb < 1.5) {
-    c = mix(c, pale, bandsAt(y - 0.86));
-    if (leafAt(vec2(x * 92.0, 11.5 - (y - 1.225) * 92.0))) c = pale;
+    bool ringed = uCut > 23.5; if (ringed) { c = stripesAt(y); pale = vDye; } else c = mix(c, pale, bandsAt(y - 0.86));
+    if (ringed && abs(at.x - 0.5) < 0.25) { float disc = length(vec2(x, y - 1.225)); c = mix(vDye, c, smoothstep(0.118 - soft, 0.118 + soft, disc)); if (leafAt(vec2(x * 108.0, 11.5 - (y - 1.225) * 108.0))) c = vTwo.rgb; }
+    else if (leafAt(vec2(x * 92.0, 11.5 - (y - 1.225) * 92.0))) c = pale;
     vec2 p = vec2(back, y - 1.13) / 0.21 + vec2(0.92, 0.0); float d = letterAt(p, 123); d = min(d, letterAt(p - vec2(0.50, 0.0), 128)); d = min(d, letterAt(p - vec2(1.02, 0.0), 109)); float w = max(soft / 0.21, 0.01);
     if (abs(at.x - 0.5) > 0.25) c = mix(c, pale, 1.0 - smoothstep(0.085 - w, 0.085 + w, d));
     if (y > 1.50) c = pale; else c *= 1.0 - 0.35 * seamAt(y - 1.50, 0.002);
     return c * weave;
   }
-  if (vGarb < 2.5) return mix(c, pale, bandsAt(y * 0.5 - 0.30)) * weave;
+  if (vGarb < 2.5) return (uCut > 23.5 ? stripesAt(y) : mix(c, pale, bandsAt(y * 0.5 - 0.30))) * weave;
   if (vGarb > 5.5 && vGarb < 6.5) return pale * (at.y < 0.05 ? 0.25 : 1.0) * (1.0 - 0.75 * smoothstep(0.62, 0.8, abs(fract(at.x * 12.0) - 0.5) * 2.0) * step(0.34, at.y) * step(at.y, 0.62));
   if (vGarb > 7.5 && vGarb < 8.5) return mix(c, pale, 1.0 - smoothstep(0.10, 0.12, abs(at.y - 0.40))) * (0.75 + 0.25 * smoothstep(0.1, 0.25, abs(fract(at.y * 26.0) - 0.5)));
   if (vGarb > 8.5 && vGarb < 9.5) return y < 0.026 ? vec3(0.62) : PADS * 1.6;
@@ -337,6 +388,9 @@ vec3 turnoutAt(vec2 at) {
   return c * weave;
 }
 vec3 clothAt(vec2 at) {
+  if (uCut > 23.5) return hockeyAt(at);
+  if (uCut > 22.5) return fieldAt(at);
+  if (uCut > 21.5) return bandAt(at);
   if (uCut > 20.5) return tacticalAt(at);
   if (uCut > 19.5) return turnoutAt(at);
   if (uCut > 18.5) return hockeyAt(at);
@@ -363,14 +417,39 @@ vec3 clothAt(vec2 at) {
   return c * weave;
 }`;
 /** The library gives all its skin too much orange. Whatever has the hue of skin gets more blue and a little more green, and stays as light as it was: by its hue, so that face, neck and hands change together. Brown eyes have that hue too and keep theirs. */
-const PALE = `vec3 paler(vec3 c) { float wide = c.r - c.b, hue = (c.g - c.b) / max(wide, 0.0001), much = ${heads.paler.toFixed(3)} * smoothstep(0.02, 0.14, hue) * (1.0 - smoothstep(0.45, 0.7, hue)) * smoothstep(0.25, 0.5, wide / max(c.r, 0.001)); vec3 to = c * exp2(much * vec3(0.0, 0.35, 1.0)); const vec3 L = vec3(0.2126, 0.7152, 0.0722); return to * dot(c, L) / max(dot(to, L), 0.0001); }`;
+export const PALE = `vec3 paler(vec3 c) { float wide = c.r - c.b, hue = (c.g - c.b) / max(wide, 0.0001), much = ${heads.paler.toFixed(3)} * smoothstep(0.02, 0.14, hue) * (1.0 - smoothstep(0.45, 0.7, hue)) * smoothstep(0.25, 0.5, wide / max(c.r, 0.001)); vec3 to = c * exp2(much * vec3(0.0, 0.35, 1.0)); const vec3 L = vec3(0.2126, 0.7152, 0.0722); return to * dot(c, L) / max(dot(to, L), 0.0001); }`;
 const PALER = "bool sees = false;\n#ifdef FINE\nsees = vKind > 1.5;\n#endif\nif (vGarb < 0.5 && !sees) diffuseColor.rgb = paler(diffuseColor.rgb);";
 /** The head keeps the right third of the picture, the body the rest. Skin takes the tone of the cheek and the folds of the cloth that was there. */
-const SWIM = `if (vSwim > 0.5 && vGarb < 0.1 && vMapUv.x < 0.6667) {
+const SWIM = `if (vSwim > 7.5 && vGarb < 0.1 && vMapUv.x < 0.6667) {
+  float x = vRest.x, y = vRest.y * 1.65, soft1 = fwidth(y) + 0.003, sleeve = (x - 0.21) * 0.72 - (y - 1.43) * 0.69; bool arm1 = x > 0.24 && y > 0.70; vec3 around1 = textureLod(map, vMapUv, 5.0).rgb, dye = vDye; float fold = clamp(dot(diffuseColor.rgb, vec3(0.33)) / max(dot(around1, vec3(0.33)), 0.01), 0.72, 1.2);
+  const vec3 PALE1 = vec3(0.80, 0.79, 0.76); if (arm1) dye = mix(dye, PALE1, smoothstep(0.30 - soft1, 0.30 + soft1, sleeve)); else { dye = mix(dye, PALE1, 1.0 - smoothstep(0.40 - soft1, 0.40 + soft1, y + 0.10 * x)); float belt1 = abs(y - 0.985); dye = mix(dye, PALE1, 1.0 - smoothstep(0.026 - soft1, 0.026 + soft1, belt1)); if (x < 0.17 && leafAt(vec2(x * 62.0, 11.5 - (y - 1.255) * 62.0))) dye = PALE1; }
+  float neck1 = (1.0 - smoothstep(0.075, 0.083, x)) * smoothstep(1.495 - soft1, 1.495 + soft1, y + 0.35 * x); diffuseColor.rgb = mix(dye * (0.55 + 0.45 * fold), diffuseColor.rgb, neck1);
+} else if (vSwim > 2.5 && vGarb < 0.1) {
+  if (vMapUv.x < 0.6667) {
+    float x = vRest.x, y = vRest.y * 1.65, soft1 = fwidth(y) + 0.003, sleeve = (x - 0.21) * 0.72 - (y - 1.43) * 0.69, on1 = smoothstep(0.90 - soft1, 0.90 + soft1, y) * (x < 0.26 ? 1.0 : 1.0 - smoothstep(0.23 - soft1, 0.23 + soft1, sleeve)) * (1.0 - (1.0 - smoothstep(0.080, 0.088, x)) * smoothstep(1.455 - soft1, 1.455 + soft1, y + 0.35 * x));
+    vec3 around1 = textureLod(map, vMapUv, 5.0).rgb, dye = vDye; float fold = clamp(dot(diffuseColor.rgb, vec3(0.33)) / max(dot(around1, vec3(0.33)), 0.01), 0.72, 1.2);
+    if (mod(vSwim, 2.0) < 0.5 && x < 0.13 && leafAt(vec2(x * 78.0, 11.5 - (y - 1.24) * 78.0))) dye = vDye.g > 0.4 ? vec3(0.50, 0.010, 0.016) : vec3(0.80, 0.79, 0.76);
+    diffuseColor.rgb = mix(diffuseColor.rgb, dye * (0.55 + 0.45 * fold), on1);
+  } else if (vSwim > 4.5) { vec2 cheek1 = (vMapUv - vec2(0.66667, 0.0)) * vec2(3.0, 2.0); if (cheek1.y < 0.6 && leafAt(vec2((abs(cheek1.x - 0.5) - 0.095) * 330.0, 11.5 + (cheek1.y - 0.40) * 300.0))) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.50, 0.012, 0.018), 0.85); }
+} else if (vSwim > 0.5 && vGarb < 0.1 && vMapUv.x < 0.6667) {
   vec3 cheek = paler(textureLod(map, vec2(0.835, 0.235), 5.0).rgb), around1 = textureLod(map, vMapUv, 5.0).rgb; float fold = clamp(dot(diffuseColor.rgb, vec3(0.33)) / max(dot(around1, vec3(0.33)), 0.01), 0.80, 1.15), soft1 = fwidth(vRest.y) + 0.003, wide1 = fwidth(vRest.x) + 0.004;
   float trunks = smoothstep(0.375 - soft1, 0.375 + soft1, vRest.y) * (1.0 - smoothstep(0.605 - soft1, 0.605 + soft1, vRest.y)), whole = smoothstep(0.505 - soft1, 0.505 + soft1, vRest.y + vRest.x * -0.25) * (1.0 - smoothstep(0.80 - soft1, 0.80 + soft1, vRest.y)) * (1.0 - smoothstep(0.185 - wide1, 0.185 + wide1, vRest.x)), on1 = vSwim > 1.5 ? whole : trunks * (1.0 - smoothstep(0.29, 0.30, vRest.x));
   diffuseColor = vec4(mix(cheek * fold, vDye * (0.7 + 0.3 * fold), on1), 1.0);
 }`;
+const dressed = new Set<{ needsUpdate: boolean }>();
+let plague = false;
+/** From now on somebody may be ill: the paint of the dead goes into every program. Until then nobody pays for it. */
+export const plagued = (): void => { if (!plague) { plague = true; for (const m of dressed) m.needsUpdate = true; } };
+/** What sets one program for people apart from the next: its cut, and whether there is a plague. */
+export const sewn = (cut: number): string => `${cut}${plague}`;
+/** A program knows only the cut it is for. With all two dozen in it, whoever stood close cost the chip four times as much (75 ms a frame against 18 with 80 people at a concert). */
+export const tailored = (s: { vertexShader: string; fragmentShader: string }, cut: number, material: { needsUpdate: boolean }): void => {
+  dressed.add(material);
+  const own = (code: string): string => code.replace("uniform float uCut;", `const float uCut = ${cut.toFixed(1)};`);
+  s.vertexShader = own(s.vertexShader);
+  s.fragmentShader = own(s.fragmentShader);
+  if (!plague) s.fragmentShader = s.fragmentShader.replace("flat varying float vIll;", "const float vIll = 0.0;");
+};
 export const clad = (s: { vertexShader: string; fragmentShader: string }, flat: boolean): void => {
   s.vertexShader = s.vertexShader.replace("#include <project_vertex>", `#include <project_vertex>\n${OLDER}\n${EYED}\n${HIDDEN}`).replace(/mat3\(pose\) \* (normal|lies)/, "mat3(pose) * combed($1)");
   if (!flat) s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>\n${PALE}\n${CLOTH}`).replace("#include <uv_pars_fragment>", `#include <uv_pars_fragment>\n${DEAD}`).replace("#include <map_fragment>", "#include <map_fragment>\nif (uCut > 7.5 && uCut < 8.5) diffuseColor.rgb = hideOf(diffuseColor.rgb);\nelse if (vGarb > 0.5) diffuseColor = vec4(clothAt(vMapUv), 1.0);\n" + `${AGED}\n${PALER}\n${DIES}\n${SWIM}`)

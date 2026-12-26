@@ -5,6 +5,7 @@ import { aloft, pulled } from "../planes/look";
 import { roar } from "./roar";
 import { FADES, LASTS, placeOf, PLANES } from "./snowbirds";
 import { livery, TAIL, tutor } from "./tutor";
+import type { Spot } from "./shows";
 import { whole } from "./whole";
 
 /** One puff every so many seconds, and the show laid down every so many. */
@@ -48,11 +49,11 @@ export const flock = async (scene: THREE.Object3D) => {
   planes.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   await onChip()?.compileAsync(new THREE.Group().add(planes, smoke), new THREE.PerspectiveCamera(), whole(scene));
   scene.add(planes, smoke);
-  return (t: number | null): void => {
+  return (t: number | null): Spot | null => {
     planes.visible = t !== null && t < LASTS;
     smoke.visible = t !== null;
     sound(t);
-    if (t === null) return;
+    if (t === null) return null;
     smoke.material.uniforms.uShow.value = t;
     for (let p = 0; planes.visible && p < PLANES; p += 1) {
       const { at, ahead, up } = placeOf(p, t), big = Math.min(MOST, Math.max(1, at.distanceTo(eye) / NEAR) ** 0.6);
@@ -60,5 +61,8 @@ export const flock = async (scene: THREE.Object3D) => {
       planes.setMatrixAt(p, axes.makeBasis(x, y, z).scale(size.setScalar(big)).setPosition(at.x, at.z, -at.y));
     }
     planes.instanceMatrix.needsUpdate = true;
+    if (t >= LASTS) return null;
+    const { at: { x: east, y: north } } = placeOf(0, t);
+    return { x: east, y: north };
   };
 };

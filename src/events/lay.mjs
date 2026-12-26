@@ -1,0 +1,93 @@
+import { readFileSync, writeFileSync } from "node:fs";
+import models from "../placed/models.json" with { type: "json" };
+import { CELL, cityAt } from "./city.mjs";
+import events from "./events.json" with { type: "json" };
+
+/** Writes laid.json: where the pieces and people of the named events stand on the real street; the others stay as they are. node src/events/lay.mjs <folder of the models' kit> <address of the city's data> <event ...>. Pieces move along the street until they are clear of walls, fences, trees, furniture and works of art; one that finds no room is named and left out. */
+const [kit, address, ...asked] = process.argv.slice(2), HOME = new URL("./laid.json", import.meta.url), city = cityAt(kit, address);
+/** The clear ground round a piece in metres, and the light it gives: how wide, and how much. */
+const ROOM = { stall: 2.3, stand: 2.9, table_feast: 1.35, stage: 7.4, tulips: 2.9, ice_gate: 2.7, ice_leaf: 1.5, ice_bear: 1.9, ice_tower: 2.0, stall_blooms: 2.3, chair_cedar: 0.6, table_fire: 1.9, lit_gate: 0, lit_star: 1.6, lit_balls: 2.3, lit_tree: 2.2 };
+/** A rib stand is 12 m long, so its ground is many circles. */
+const RIBS = [-5.2, -3.9, -2.6, -1.3, 0, 1.3, 2.6, 3.9, 5.2].flatMap((a) => [-1.5, 0, 1.5].map((b) => [a, b]));
+const LIGHT = { ribs: [15, 0.7], ice_gate: [8, 0.4], ice_leaf: [7, 0.45], ice_bear: [8, 0.45], ice_tower: [9, 0.5], stall: [7, 0.55], stand: [8, 0.55], lit_gate: [11, 0.6], lit_star: [12, 0.8], lit_balls: [11, 0.7], lit_tree: [15, 0.75] };
+const SORTS = ["stall", "stand", "ribs", "stage", "tulips"], sort = (model) => SORTS.find((s) => model.startsWith(s)) ?? model, HUNG = ["lights", "bunting", "bunting_red"], RAD = Math.PI / 180;
+const LENGTHS = Object.fromEntries(HUNG.map((n) => [n, Object.keys(models).filter((k) => new RegExp(`^${n}_\\d+$`).test(k)).map((k) => Number(k.split("_").at(-1))).sort((a, b) => a - b)]));
+const round = (v, n = 2) => Number(v.toFixed(n)), span = (from, to, by) => Array.from({ length: Math.max(0, Math.ceil((to - from) / by - 1e-9)) }, (_, k) => from + k * by);
+const lots = (s) => () => (s = (s * 16807 + 11) % 2147483647) / 2147483647;
+/** People around a piece: out in front, to its left, which way they face from it in degrees, what they do; on a stage also how high they stand and how much they sway. */
+const crowd = (model, own) => {
+  const from = (a, b) => a + (b - a) * own(), pick = (list) => list[Math.floor(own() * list.length)], many = (a, b) => a + Math.floor(own() * (b - a));
+  if (model.startsWith("stage")) return [[-2.05, 0.2, 0, "sit", 0.9, 0.12], [-0.95, -2.45, 0, "stand", 0.9, 0.16], [-0.9, 1.87, 90, "sit", 0.9, 0.08], [1.3, 0, 0, "talk", 0.9, 0.22], [0.95, -1.45, 0, "stand", 0.9, 0.2], [0.95, 1.55, 0, "stand", 0.9, 0.18]];
+  if (model.startsWith("tulips")) return [1, -1].flatMap((s) => (own() < 0.45 ? [[s * from(1.7, 2.3), from(-2.6, 2.6), s > 0 ? 180 : 0, pick(["phone", "stand", "hear", "talk"])]] : []));
+  if (model === "ice_gate") return [[4.6, 0.7, 180, "phone"]];
+  if (model === "chair_cedar") return own() < 0.8 ? [[0, 0, 0, "sit"]] : [];
+  if (model.startsWith("ribs")) return [[1.05, -1.3, 0, "talk", 0.2, 0.03], [1.0, 0.5, 0, "stand", 0.2, 0.05], [0.95, 3.6, 0, "stand", 0.2, 0.05], ...(own() < 0.6 ? [[0.95, -3.7, 0, "stand", 0.2, 0.04]] : []),
+    ...[-0.9, 0.9].flatMap((side) => Array.from({ length: many(3, 7) }, (_, k) => [3.4 + 0.8 * k, side + from(-0.18, 0.18), 180 + from(-14, 14), k === 0 ? "talk" : pick(["hear", "stand", "phone", "talk"])])),
+    ...Array.from({ length: many(2, 5) }, () => [from(6.0, 7.6), pick([-1, 1]) * from(2.2, 5.4), 180 + from(-20, 20), pick(["phone", "stand", "talk"])])];
+  if (model.startsWith("stand")) return [[0.55, -0.9, 0, "talk"], [-0.95, 0.9, 0, "stand"], ...Array.from({ length: many(2, 6) }, (_, k) => [2.5 + 0.8 * k, -0.9 + from(-0.15, 0.15) + 0.12 * k, 180, k === 0 ? "talk" : k % 3 ? "hear" : "phone"])];
+  if (model === "table_feast") return [1, -1].flatMap((s) => [-0.55, 0.05, 0.6].flatMap((along) => (own() < 0.62 ? [[s * 0.7, along, s > 0 ? 180 : 0, "sit"]] : [])));
+  if (model.startsWith("stall")) return [[-1.3, from(-0.8, 0.8), 0, "talk"], ...Array.from({ length: many(1, 5) }, (_, k) => [1.35 + 0.85 * k, from(-0.5, 0.5), 180, k === 0 ? "talk" : "hear"])];
+  if (model === "table_fire") return [0, 2.09, -2.09].flatMap((a) => (own() < 0.75 ? [[1.2 * Math.cos(a), 1.2 * Math.sin(a), a / RAD + 180, "sit"]] : []));
+  if (model === "lit_gate") return [[6.2, -0.4, 180, "phone"], [-1.0, 0.45, 95, "talk"], [-1.0, -0.45, -95, "hear"]];
+  return Array.from({ length: many(3, 6) }, (_, k) => { const a = k * 1.25 + from(-0.3, 0.3), far = ROOM[model] + 1.1; return [far * Math.cos(a), far * Math.sin(a), a / RAD + 180, ["stand", "phone", "hear", "talk", "stand"][k]]; });
+};
+const laid = async (event) => {
+  const [[ax, ay], [bx, by]] = event.line, long = Math.hypot(bx - ax, by - ay), ux = (bx - ax) / long, uy = (by - ay) / long, way = Math.atan2(uy, ux), own = lots(162 + event.id.length), from = (a, b) => a + (b - a) * own();
+  const out = (s, t) => [ax + ux * s - uy * t, ay + uy * s + ux * t], back = (x, y) => [(x - ax) * ux + (y - ay) * uy, (y - ay) * ux - (x - ax) * uy], cells = new Set(span(-40, long + 40, 20).flatMap((s) => [-60, -30, 0, 30, 60].map((t) => out(s, t).map((v) => Math.floor(v / CELL)).join())));
+  const walls = [], ground = {}, posts = event.free.map(([x, y, r]) => [...back(x, y), r]);
+  for (const cell of cells) {
+    const own = await city.cell(...cell.split(",").map(Number));
+    walls.push(...own.walls.map(([x0, y0, x1, y1]) => [...back(x0, y0), ...back(x1, y1)]));
+    posts.push(...own.posts.map(([x, y, r]) => [...back(x, y), r]));
+    ground[cell] = own;
+  }
+  posts.push(...city.placed.map(([x, y, r]) => [...back(x, y), r]));
+  const near = posts.filter(([s, t]) => s > -30 && s < long + 60 && Math.abs(t) < 90);
+  /** Off roads and paths, where the event keeps to the grass. */
+  const grass = (s, t) => { const [x, y] = out(s, t), g = ground[[x, y].map((v) => Math.floor(v / CELL)).join()]; if (!g) return false; const [r, green, house] = g.paved(x, y); return r < 128 && green < 128 && house < 128 && g.drive(x, y)[0] < 128; };
+  const lies = (s, t, r, paved) => !event.grass || paved || [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]].every(([a, b]) => grass(s + a, t + b));
+  const hits = (s, t, side) => Math.min(...walls.map(([s0, t0, s1, t1]) => { if ((s0 - s) * (s1 - s) > 0 || Math.abs(s1 - s0) <= 1e-6) return Infinity; const at = t0 + ((t1 - t0) * (s - s0)) / (s1 - s0) - t; return at * side > 0 ? Math.abs(at) : Infinity; }));
+  const walled = (s, t) => Math.min(9, ...walls.map(([s0, t0, s1, t1]) => { const ds = s1 - s0, dt = t1 - t0, u = Math.max(0, Math.min(1, ((s - s0) * ds + (t - t0) * dt) / (ds * ds + dt * dt || 1))); return Math.hypot(s - s0 - ds * u, t - t0 - dt * u); }));
+  /** Inside a house every wall may be far enough away. */
+  const housed = (s, t) => { const [x, y] = out(s, t); return ground[[x, y].map((v) => Math.floor(v / CELL)).join()]?.house(x, y) ?? true; };
+  const clear = (s, t, r, paved = false) => !housed(s, t) && near.every(([a, b, q]) => Math.hypot(s - a, t - b) > r + q) && walled(s, t) > r + 0.9 && lies(s, t, r, paved);
+  const pieces = [], people = [], lights = event.carpets.map(([a, b, power]) => { const [x, y] = out((a + b) / 2, 0); return [round(x), round(y), round(way, 4), round(b - a, 1), event.half * 2 + 1, power]; }), flags = [];
+  for (const piece of event.pieces) {
+    const { model } = piece;
+    if (HUNG.includes(model)) {
+      span(piece.from, piece.to, piece.every).forEach((s, k) => {
+        const lean = piece.tilt * RAD * (k % 2 ? 1 : -1), left = hits(s + Math.tan(lean) * 8, 0, 1), right = hits(s - Math.tan(lean) * 8, 0, -1), wide = (left + right) / Math.cos(lean), fit = LENGTHS[model].filter((n) => wide - 1.3 < n && n <= wide + 0.3).at(-1);
+        if (!fit) { console.log(event.id, `no ${model} at`, s, "the street is", round(wide, 1), "wide"); return; }
+        const [x, y] = out(s, (left - right) / 2);
+        pieces.push([`${model}_${fit}`, round(x), round(y), round(way + lean, 4), [round(wide / fit, 3), 1, 1]]);
+      });
+    } else if ("flags" in piece) {
+      const [[s0, t0], [s1, t1]] = piece.flags, far = Math.hypot(s1 - s0, t1 - t0);
+      for (const u of span(0, far + 0.01, piece.every)) { const s = s0 + ((s1 - s0) * u) / far, t = t0 + ((t1 - t0) * u) / far, at = [0, 0.7, -0.7, 1.4, -1.4, 2.1, -2.1].map((d) => [s + (d * (s1 - s0)) / far, t + (d * (t1 - t0)) / far]).find(([a, b]) => clear(a, b, 0.45)); if (!at) { console.log(event.id, "no room for a flag at", round(s), round(t)); continue; } near.push([...at, 0.2]); flags.push(out(...at).map((v) => round(v))); }
+    } else if ("crowd" in piece) {
+      for (let k = 0; k < piece.crowd; k += 1) { const s = from(...piece.between), t = from(-piece.half, piece.half), turn = piece.mingles ? own() * Math.PI * 2 : way + Math.PI + from(-0.25, 0.25), does = ["stand", "stand", "hear", "talk", "phone"][Math.floor(own() * 5)], sway = round(from(0.03, 0.12)); if (clear(s, t, 0.35, piece.paved) && (!piece.leaves || Math.abs(t) > piece.leaves)) { near.push([s, t, 0.35]); people.push([...out(s, t).map((v) => round(v)), round(turn, 3), does, 0, piece.mingles ? 0 : sway]); } }
+    } else if ("rows" in piece) {
+      for (const s of piece.rows) for (let k = 0; k < piece.seats; k += 1) {
+        const flat = (k - (piece.seats - 1) / 2) * piece.every, t = flat + (flat > 0 ? 0.6 : -0.6), at = s - Math.abs(t) * 0.12;
+        if (!clear(at, t, ROOM[model] - 0.25)) continue;
+        const [x, y] = out(at, t), face = way + piece.face * RAD + 2.2 * RAD * t;
+        near.push([at, t, 0.5]); pieces.push([model, round(x), round(y), round(face, 4), 1]); people.push(...crowd(model, own).map((p) => [round(x), round(y), round(face, 3), p[3]]));
+      }
+    } else {
+      const [s0, t0] = piece.at, kind = sort(model), room = ROOM[kind], ribs = kind === "ribs", gate = model === "lit_gate", feet = ribs ? RIBS : [-3, -1.5, 0, 1.5, 3].flatMap((a) => [-2, 2].map((b) => [a, b])), moves = span(-12, 12.1, 0.5).flatMap((a) => span(-3, 3.1, 0.5).map((b) => [a, b])).sort((a, b) => Math.hypot(a[0], 2 * a[1]) - Math.hypot(b[0], 2 * b[1]));
+      const green = (s, t) => [-3.2, -1.6, 0, 1.6, 3.2].every((a) => [-1.4, 0, 1.4].every((b) => { const [x, y] = out(s + a, t + b); return Math.max(...ground[[x, y].map((v) => Math.floor(v / CELL)).join()].paved(x, y)) < 129; }));
+      const found = moves.map(([a, b]) => [s0 + a, t0 + b]).find(([s, t]) => (ribs ? feet.every(([a, b]) => clear(s + a, t + b, 0.8)) : gate ? feet.every(([a, b]) => clear(s + a, t + b, 0.2)) && [-3, 0, 3].every((a) => clear(s + a, t, 0.6)) : clear(s, t, room) && (kind !== "tulips" || green(s, t))));
+      if (!found) { console.log(event.id, "no room for", model, piece.at); continue; }
+      const [s, t] = found, face = way + piece.face * RAD, [x, y] = out(s, t), mine = near.length;
+      near.push(...(ribs ? feet.map(([a, b]) => [s + a, t + b, 0.9]) : gate ? feet.map(([a, b]) => [s + a, t + b, 0.3]) : [[s, t, room]]));
+      pieces.push([model, round(x), round(y), round(face, 4), 1]);
+      if (kind in LIGHT) { const [size, power] = LIGHT[kind]; lights.push([round(x), round(y), round(face, 4), size, size, power]); }
+      for (const [ahead, left, turn, does, ...more] of crowd(model, own)) { const px = x + Math.cos(face) * ahead - Math.sin(face) * left, py = y + Math.sin(face) * ahead + Math.cos(face) * left, [ps, pt] = back(px, py); if (more.length || does === "sit" || ahead < 0 || near.every(([a, b, q], k) => k >= mine || Math.hypot(ps - a, pt - b) > q + 0.25)) people.push([round(px), round(py), round(face + turn * RAD, 3), does, ...more]); }
+    }
+  }
+  return { pieces, people, lights, ...(flags.length && { flags }) };
+};
+const had = JSON.parse(readFileSync(HOME, "utf8")), all = {};
+for (const e of events) { all[e.id] = asked.includes(e.id) ? await laid(e) : had[e.id]; if (asked.includes(e.id)) console.log(e.id, Object.fromEntries(Object.entries(all[e.id]).map(([n, v]) => [n, v.length]))); if (!all[e.id]) throw new Error(`${e.id} was never laid out: name it`); }
+const list = (rows) => `[\n      ${rows.map((r) => JSON.stringify(r).replaceAll(",", ", ")).join(",\n      ")}\n    ]`;
+writeFileSync(HOME, `{\n  ${Object.entries(all).map(([id, e]) => `"${id}": {\n    ${Object.entries(e).map(([n, v]) => `"${n}": ${v.length ? list(v) : "[]"}`).join(",\n    ")}\n  }`).join(",\n  ")}\n}\n`);

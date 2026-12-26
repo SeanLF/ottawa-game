@@ -1,3 +1,4 @@
+import { plagued } from "../../people/clothes";
 import { chosen } from "../../you/who";
 import { crouched } from "../../player/crouch.ts";
 import { note, see } from "../../chrome/view";
@@ -48,6 +49,7 @@ const HINT = { mouse: "The right mouse button aims, the left one fires.", touch:
 const address = new URLSearchParams(location.search), quietly = address.has("still");
 const isDog = (b: Being): b is Dog => "breed" in b;
 export const start: Module["start"] = async (stage, row) => {
+  plagued(); // here, while the game begins, and not when the first of them comes round a corner
   const rules = numbers.parse(row.numbers), who = kinds.parse(row.kinds), sorts: Record<string, Sort> = row.sorts ?? {}, waves = row.waves ?? [], [plain] = Object.keys(sorts), minds = new WeakMap<Being, Mind>(), roll = (b: Being, salt: number): number => (b.own * salt) % 1, crowd = stage.crowd(), sounds = noise();
   await Promise.all([crowd.learn("undead-4"), crowd.learn("undead-5")]);
   const first = quietly && address.get("zombieWave") === "3" ? 2 : 0;
