@@ -6,15 +6,27 @@ import numbers from "./numbers.json" with { type: "json" };
 import { posts } from "./posts.ts";
 import { type Hull, rides } from "./rides.ts";
 import { type Kick, type Skid, skids } from "./skids.ts";
-import { type Thrown, things, under } from "./things.ts";
+import { type Box, type Thrown, things, under } from "./things.ts";
 import { BONES, FLOATS, HEAD, ROW, THING_ROW, THINGS_AT } from "./wire.ts";
 
-const own = numbers.world, WARMS = 60;
+const own = numbers.world, WARMS = 60, /** The body of a car as a box: how high its middle is over the road, and half its height. */ CABIN = { at: 0.72, half: 0.5 };
 /** All that falls and rolls. It knows nothing of the page, so the worker and the tests run the same one. */
 export const stage = (R: Engine) => {
-  const world = new R.World({ x: 0, y: -own.gravity, z: 0 }), floor = floors(R, world), traffic = rides(R, world), people = dolls(R, world, floor.height), stuff = things(R, world, floor.height), stands = posts(R, world), cars = skids(R, world, floor.height);
+  const world = new R.World({ x: 0, y: -own.gravity, z: 0 }), floor = floors(R, world), traffic = rides(R, world), people = dolls(R, world, floor.height, floor.water), stuff = things(R, world, floor.height, floor.water), stands = posts(R, world), cars = skids(R, world, floor.height, floor.water);
   world.numSolverIterations = own.turns;
   world.integrationParameters.erp = own.eases;
+  /** A car goes over the edge: from there on it is a thing like others, heavy in front, and fills with water. */
+  const plunges = (): void => {
+    for (const [slot, { body, hull, kilos }] of cars.over()) {
+      const { x, y, z } = body.translation(), turn = body.rotation(), v = body.linvel(), spin = body.angvel(), { dense, fills, nose } = numbers.water.car, half = (hull.front - hull.rear) / 4, mid = (hull.front + hull.rear) / 2, part = (to: number, share: number): Box => [mid + to * half, CABIN.at, 0, half, CABIN.half, hull.wide / 2, 0, 0, 0, 1, share];
+      cars.drop(slot);
+      stuff.begin(slot, { at: [x, y, z], boxes: [part(1, nose), part(-1, 1 - nose)], kilos, speed: [0, 0, 0], hit: [x, y, z], dense }, { over: fills, nose });
+      const one = stuff.all.get(slot)!.body;
+      one.setRotation(turn, true);
+      one.setLinvel(v, true);
+      one.setAngvel(spin, true);
+    }
+  };
   /** Nothing fell or slid for a while, so nothing is known of where the traffic was. */
   const rests = (): void => { if (!people.all.size && !stuff.all.size && !cars.all.size) traffic.clears(); };
   const asks = (): void => { for (const d of people.all.values()) if (d.state === "falls") { const p = d.pieces[0].at, v = d.bodies[0].linvel(); floor.needs(p.x, p.z, v.x * 0.5, v.z * 0.5); } for (const { body, lies, reach } of stuff.all.values()) if (!lies) { const p = body.translation(), v = body.linvel(); floor.needs(...under(p.x, p.z, v.x * 0.4, v.z * 0.4, reach)); } for (const { body, lies } of cars.all.values()) if (!lies) { const p = body.translation(), v = body.linvel(); floor.needs(...under(p.x, p.z, v.x * 0.4, v.z * 0.4, 3)); } };
@@ -40,7 +52,7 @@ export const stage = (R: Engine) => {
       if (people.alive() || stuff.alive() || cars.alive()) {
         const fast = Math.max(traffic.fastest(), people.fastest(), cars.fastest()), n = Math.min(own.most, Math.max(Math.ceil(all / own.step - 0.05), Math.ceil((fast * all) / own.moves))), each = all / n;
         world.timestep = each;
-        for (let k = 1; k <= n; k += 1) { traffic.part(k / n); people.before(each); cars.before(each); world.step(); people.after(each, traffic.fastest()); stuff.after(each); cars.after(each); }
+        for (let k = 1; k <= n; k += 1) { traffic.part(k / n); people.before(each); stuff.before(each); cars.before(each); world.step(); people.after(each, traffic.fastest()); stuff.after(each); plunges(); cars.after(each); }
       }
       floor.clears([...[...people.all.values()].map((d) => d.pieces[0].at), ...[...stuff.all.values(), ...cars.all.values()].map((b) => b.body.translation())]);
     },

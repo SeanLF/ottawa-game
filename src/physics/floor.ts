@@ -3,17 +3,21 @@ import { type Engine, FLOOR, WALL } from "./groups.ts";
 import numbers from "./numbers.json" with { type: "json" };
 
 /** A square of ground: the heights at its corners and inside, column after column from west to east, and the walls that stand there as x, z, x, z. Scene metres. */
-export interface Tile { i: number; j: number; heights: Float32Array; walls: Float32Array }
+export interface Tile { i: number; j: number; heights: Float32Array; walls: Float32Array; /** The height of the water at the same spots, where there is any in this square, and NaN where it is dry. The ground there is its bed. */ water?: Float32Array }
 const { side, cells, grip, wall, high, near, keeps } = numbers.floor, ROW = cells + 1;
 export const SIDE = side, tileKey = (i: number, j: number): string => `${i},${j}`;
 /** Fills in a square from whoever knows the ground, one column of heights at a time, so that nobody has to wait for all of it. */
-export const filling = (i: number, j: number, height: (x: number, z: number) => number, walls: ArrayLike<number>): (() => Tile | null) => {
+export const filling = (i: number, j: number, height: (x: number, z: number) => number, walls: ArrayLike<number>, wet: (x: number, z: number) => number | null = () => null): (() => Tile | null) => {
   const heights = new Float32Array(ROW * ROW);
-  let c = 0;
+  let c = 0, water: Float32Array | undefined;
   return () => {
-    for (let r = 0; r < ROW; r += 1) heights[c * ROW + r] = height((i + c / cells) * side, (j + r / cells) * side);
+    for (let r = 0; r < ROW; r += 1) {
+      const x = (i + c / cells) * side, z = (j + r / cells) * side, level = wet(x, z);
+      heights[c * ROW + r] = level === null ? height(x, z) : level - numbers.water.deep;
+      if (level !== null) (water ??= new Float32Array(ROW * ROW).fill(NaN))[c * ROW + r] = level;
+    }
     c += 1;
-    return c < ROW ? null : { i, j, heights, walls: Float32Array.from(walls) };
+    return c < ROW ? null : { i, j, heights, walls: Float32Array.from(walls), ...(water && { water }) };
   };
 };
 export const tileOf = (...from: Parameters<typeof filling>): Tile => { const next = filling(...from); let tile = next(); while (!tile) tile = next(); return tile; };
@@ -48,6 +52,13 @@ export const floors = (R: Engine, world: Rapier.World) => {
       if (!t) return null;
       const u = (x / side - i) * cells, v = (z / side - j) * cells, c = Math.min(cells - 1, Math.floor(u)), r = Math.min(cells - 1, Math.floor(v)), a = u - c, b = v - r, h = t.heights, o = c * ROW + r;
       return (h[o] * (1 - b) + h[o + 1] * b) * (1 - a) + (h[o + ROW] * (1 - b) + h[o + ROW + 1] * b) * a;
+    },
+    /** The height of the water at a spot, or null where it is dry or nobody has told. */
+    water: (x: number, z: number): number | null => {
+      const i = Math.floor(x / side), j = Math.floor(z / side), had = known.get(tileKey(i, j))?.water;
+      if (!had) return null;
+      const level = had[Math.round((x / side - i) * cells) * ROW + Math.round((z / side - j) * cells)];
+      return Number.isNaN(level) ? null : level;
     },
     /** Forgets the ground where nobody is any more. */
     clears: (spots: readonly { x: number; z: number }[]): void => { for (const [key, t] of known) if (!spots.some((s) => Math.hypot((t.i + 0.5) * side - s.x, (t.j + 0.5) * side - s.z) < keeps)) { world.removeRigidBody(t.body); known.delete(key); } },

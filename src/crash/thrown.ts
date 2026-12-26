@@ -10,8 +10,10 @@ export interface Piece { place: ArrayLike<number>; slabs: readonly Slab[] }
 export interface Throws { throws: (thing: Thrown, then: (lies: boolean, out: Float32Array, at: number) => void) => number | null; leaves: (slot: number) => void }
 /** The blow: how fast it makes the thing (m/s), the way on the map, and how heavy what gives it is. */
 export interface Blow { speed: number; dx: number; dy: number; heavy: number }
-const { tears, high: HIGH, most, sinks, slow, leans, springs, pieces, kilos, topples } = table, LIFTS = 0.05, LEAST = 0.01, GRAVITY = 9.81, /** A little more than just enough, and never a leap. */ SURE = 1.3, LEAP = 6;
+const { tears, high: HIGH, most, sinks, slow, leans, springs, pieces, kilos, topples, dense: densest } = table, LIFTS = 0.05, LEAST = 0.01, GRAVITY = 9.81, /** A little more than just enough, and never a leap. */ SURE = 1.3, LEAP = 6;
 export const kilosOf = (name: string): number => (kilos as Record<string, number>)[name] ?? 60;
+/** Its weight as a share of the water it pushes away: what is over one sinks. */
+export const denseOf = (name: string): number | undefined => (densest as Record<string, number>)[name];
 /** What is in the ground only bends as long as the blow is slow. */
 export const isTorn = (does: Does, speed: number): boolean => does !== "bends" || speed >= tears;
 /** How fast a thing leaves whoever drives into it: something light a little faster than him, something as heavy as he is at half his speed. */
@@ -38,21 +40,21 @@ export const heaps = (cuts: readonly Pick<Cut, "at" | "room">[], breaks: boolean
   return out;
 };
 /** The bodies of a thing that gives way. `floor` is the height of the ground under it. */
-export const bodiesOf = (all: readonly Piece[], kilo: number, does: Does, blow: Blow, floor: number): { parts: number[]; thing: Thrown }[] => {
+export const bodiesOf = (all: readonly Piece[], kilo: number, does: Does, blow: Blow, floor: number, dense?: number): { parts: number[]; thing: Thrown }[] => {
   const cuts = all.map(cut), whole = cuts.reduce((sum, c) => sum + c.room, 0), leaves = leavesAt(blow.speed, blow.heavy, kilo);
   let top = floor, half = 0;
   for (const { boxes } of cuts) for (const { at, half: sides } of boxes) { top = Math.max(top, at.y + Math.max(...sides) * 0.8); half = Math.max(half, Math.abs(blow.dx) * sides[0] + Math.abs(blow.dy) * sides[2]); }
   const speed = Number.isFinite(blow.heavy) || does === "breaks" ? leaves : Math.max(leaves, Math.min(LEAP, tipsAt(top - floor, half) * SURE));
   return heaps(cuts, does === "breaks").map((parts, n) => {
     const room = parts.reduce((sum, k) => sum + cuts[k].room, 0), at = parts.reduce((sum, k) => sum.addScaledVector(cuts[k].at, cuts[k].room / room), new Vector3()), own = ((n * 0.6180339887 + 0.31) % 1) * 2 - 1, spread = does === "breaks" ? own * 0.22 : 0, dx = blow.dx * Math.cos(spread) - blow.dy * Math.sin(spread), dy = blow.dx * Math.sin(spread) + blow.dy * Math.cos(spread), much = speed * (does === "breaks" ? 1 - 0.25 * Math.abs(own) : 1), tall = top - floor, meets = blow.speed < slow ? floor + tall * leans : Math.min(at.y + tall * sinks, floor + Math.min(HIGH, tall * most) + Math.min(HIGH, tall) * sinks);
-    return { parts, thing: { at: [at.x, at.y, at.z], boxes: parts.flatMap((k) => cuts[k].boxes.map(({ at: p, half, turn: q, room: own }): Box => [p.x - at.x, p.y - at.y, p.z - at.z, ...half, ...q, own])), kilos: Math.max(1, (kilo * room) / whole), speed: [dx * much, speed * LIFTS, -dy * much], hit: [at.x - dx * 0.1, meets, at.z + dy * 0.1] } };
+    return { parts, thing: { at: [at.x, at.y, at.z], boxes: parts.flatMap((k) => cuts[k].boxes.map(({ at: p, half, turn: q, room: own }): Box => [p.x - at.x, p.y - at.y, p.z - at.z, ...half, ...q, own])), kilos: Math.max(1, (kilo * room) / whole), speed: [dx * much, speed * LIFTS, -dy * much], hit: [at.x - dx * 0.1, meets, at.z + dy * 0.1], dense } };
   });
 };
 /** A thing that flies: the matrix of each of its parts as the physics says, and whether all of it lies. */
 export interface Flight { places: Float32Array[]; lies: () => boolean; drops: () => void; /** Where its largest piece is on the map, and which way it goes how fast. */ now: { x: number; y: number; vx: number; vy: number } }
 /** Lets a thing fly, or gives null when the physics has no room for it. */
-export const flight = (world: Throws, all: readonly Piece[], kilo: number, does: Does, blow: Blow, floor: number): Flight | null => {
-  const from = all.map(({ place }) => Array.from(place)), places = from.map((place) => Float32Array.from(place)), open = new Map<number, number>(), now = { x: 0, y: 0, vx: blow.dx * blow.speed, vy: blow.dy * blow.speed }, moved = new Matrix4(), back = new Matrix4(), bodies = bodiesOf(all, kilo, does, blow, floor);
+export const flight = (world: Throws, all: readonly Piece[], kilo: number, does: Does, blow: Blow, floor: number, dense?: number): Flight | null => {
+  const from = all.map(({ place }) => Array.from(place)), places = from.map((place) => Float32Array.from(place)), open = new Map<number, number>(), now = { x: 0, y: 0, vx: blow.dx * blow.speed, vy: blow.dy * blow.speed }, moved = new Matrix4(), back = new Matrix4(), bodies = bodiesOf(all, kilo, does, blow, floor, dense);
   for (const [n, { parts, thing }] of bodies.entries()) {
     const [x, y, z] = thing.at, slot = world.throws(thing, (lies, out, o) => {
       matrix.compose(spot.set(out[o], out[o + 1], out[o + 2]), turn.set(out[o + 3], out[o + 4], out[o + 5], out[o + 6]), size.set(1, 1, 1)).multiply(back.makeTranslation(-x, -y, -z));
