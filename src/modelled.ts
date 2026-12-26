@@ -17,7 +17,7 @@ export const shapeOf = (parts: readonly Drawn[]): Shape => {
 /** What is known of a model besides its shape: the outlines it fills from the ground up, the floors it brings along, and the ground. */
 export interface Stands { rings: readonly Outline[]; floors: readonly Outline[][]; ground: (x: number, y: number) => number | null }
 /** Metres between two rays: COARSE, or finer over a small model, which gets ACROSS of them. PIECE: the longest piece of wall with one top. */
-const ACROSS = 80, FINE = 0.25, COARSE = 1, PIECE = 3, INSIDE = [0.3, 0.8, 1.4], EVEN = 1.3, DEEP = 1, BITE = 96;
+const ACROSS = 80, FINE = 0.25, COARSE = 0.5, PIECE = 3, INSIDE = [0.3, 0.8, 1.4], EVEN = 1.3, DEEP = 1, BITE = 96;
 /** On the ground the posts of around.ts hold him off, up to his feet at 3.5 m: roofs begin at LEAST over it, walls where his eyes are at EYES. */
 const LEAST = 3.5, EYES = 5, DOWN = new Vector3(0, 0, -1), UP = new Vector3(0, 0, 1);
 /** For each spot the roof, the lowest thing over the ground, and from which height of his feet on it is there for him. */
