@@ -9,6 +9,7 @@ import { purse } from "../purse";
 import { recorded } from "../sound/recorded.ts";
 import { type Line } from "../purse/rules.ts";
 import { world } from "../world";
+import { undress } from "../you/who";
 import { kit } from "./kit.ts";
 import { ate, bill, type Dish, heals, type Menu, pays, table } from "./menus.ts";
 import { bars, buys, receipt, sells, type Trade, type Ware } from "./rules.ts";
@@ -29,7 +30,7 @@ export const counter = {
   buy: (w: Ware): void => {
     const { money, goods } = purse.get();
     if (bars(w, money, goods) || !trades(buys(w))) return;
-    if (w.gives.wears) kit.dress(w);
+    if (w.gives.wears) { kit.dress(w); undress(); }
     if (w.gives.sobers || w.gives.hearts) clears();
     if (w.gives.rents) { counter.shut(); shop?.rents?.(w.gives.rents); }
   },

@@ -8,6 +8,7 @@ import { Kbd } from "../chrome/ui/kbd";
 import { past } from "../past";
 import { purse } from "../purse";
 import { money } from "../purse/rules.ts";
+import { undress } from "../you/who";
 import { kit } from "./kit.ts";
 import { many, owned, type Ware } from "./rules.ts";
 
@@ -34,7 +35,7 @@ export const About = ({ w, says, act, why }: { w: Ware; says?: string; act?: () 
   </Panel>
 );
 /** Puts bought clothes on and off; everything else helps by itself. */
-export const change = (w: Ware): void => { if (w.gives.wears) kit.dress(kit.wears(w) ? null : w); };
+export const change = (w: Ware): void => { if (!w.gives.wears) return; kit.dress(kit.wears(w) ? null : w); undress(); };
 /** What he bought, for the inventory. */
 export const Bag = ({ at, look }: { at: Ware | null; look: (w: Ware) => void }) => {
   const { goods } = usePurse(), mine = owned(goods);

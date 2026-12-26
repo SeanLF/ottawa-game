@@ -5,7 +5,8 @@ import { MINE } from "../../people/mine";
 import { past } from "../../past";
 import { frame, isHers } from "../../you/fit.ts";
 import { shiftOf } from "../../you/fitted.ts";
-import { who } from "../../you/who";
+import { worn } from "../../you/recipe.ts";
+import { chosen, who } from "../../you/who";
 import { skies } from "../../skies";
 import { world } from "../../world";
 import { along, ring } from "./cloth.ts";
@@ -62,14 +63,14 @@ export const sleeves = (arms: THREE.SkinnedMesh<THREE.BufferGeometry, THREE.Mesh
   return {
     mesh,
     step: (night) => {
-      const { month } = world.get(), cold = chillOf(month, skies().snow), era = past(), person = who(), row = rowOf(person), now = `${era} ${cold} ${person}`;
+      const { month } = world.get(), cold = chillOf(month, skies().snow), costume = worn(chosen()), era = past() && !costume, person = who(), row = rowOf(person), now = `${era} ${cold} ${person} ${costume?.id}`;
       if (now !== asked) {
         asked = now;
-        on = era || coated(row, cold);
-        const [coat, , leather, pieces] = era ? oldWear(person, row, cold, MINE.own) : wearOf(row, cold, MINE.own);
+        on = era || costume !== null || coated(row, cold);
+        const [coat, , leather, pieces] = costume?.wear ?? (era ? oldWear(person, row, cold, MINE.own) : wearOf(row, cold, MINE.own));
         tone.value.set(coat);
         glove.value.set(era ? 0x2e2721 : leather);
-        wears.value.set(on ? 1 : 0, on && (pieces & WORN.gloves || coated(row, cold)) ? 1 : 0);
+        wears.value.set(on ? 1 : 0, on && (pieces & WORN.gloves || (!costume && coated(row, cold))) ? 1 : 0);
         const hers = isHers(person), cut = `${era} ${hers}`;
         if (shirts !== cut) { shirts = cut; mesh.geometry.dispose(); mesh.geometry = mergeGeometries([arm(0, era, hers), arm(1, era, hers)]); }
       }

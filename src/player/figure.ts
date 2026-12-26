@@ -95,18 +95,19 @@ export const figure = async (id: string, bones: number, frames: number, floor: T
   whole.add(skinned, shade);
   let cold = -1, era = false, armed = false, suit: Suit | null = null;
   const weather = (): void => {
-    const { month } = world.get(), now = indoors ? 0 : chillOf(month, skies().snow), then = past() && !indoors, bought = then || indoors ? null : kit.suit();
+    const { month } = world.get(), now = indoors ? 0 : chillOf(month, skies().snow), { costume } = body, then = past() && !indoors && !costume, bought = then || indoors ? null : costume ? kit.lent() : kit.suit();
     if (now === cold && era === then && bought === suit) return;
     cold = now;
     suit = bought;
     era = then;
     const his = body, { person, row, summer } = his, old = era ? olden(person, row, now) : null, was = era;
-    const put = (g: THREE.BufferGeometry): void => { if (now !== cold || was !== era || bought !== suit || his !== body) return; const [coat, accent, leather, on] = old ? oldWear(person, row, now, MINE.own) : bought ? suited(wearOf(row, now, MINE.own), bought) : wearOf(row, now, MINE.own); more.uCut.value = cutOf(old?.cut ?? bought?.cut ?? row.cut); more.wear.value.set(coat, accent, leather, helmeted ? on & ~WORN.hat : on); skinned.geometry = shade.geometry = g; };
-    if (old || bought || coated(row, now)) his.in(old?.model ?? "coat-3").then(put, (e: unknown) => { console.warn("no coat", String(e)); });
+    const own = bought ? null : costume;
+    const put = (g: THREE.BufferGeometry): void => { if (now !== cold || was !== era || bought !== suit || his !== body) return; const [coat, accent, leather, on] = own ? own.wear : old ? oldWear(person, row, now, MINE.own) : bought ? suited(wearOf(row, now, MINE.own), bought) : wearOf(row, now, MINE.own); more.uCut.value = cutOf(own?.cut ?? old?.cut ?? bought?.cut ?? row.cut); more.wear.value.set(coat, accent, leather, helmeted ? on & ~WORN.hat : on); skinned.geometry = shade.geometry = g; };
+    if (own || old || bought || coated(row, now)) his.in(own?.model ?? old?.model ?? "coat-3").then(put, (e: unknown) => { console.warn("no coat", String(e)); });
     else put(summer);
   };
   /** What he wears in this season and time: the name of its model, or null for his own clothes alone. */
-  const wears = ({ person, row }: Look): string | null => { if (indoors) return null; const now = chillOf(world.get().month, skies().snow); return past() ? olden(person, row, now)?.model ?? null : kit.suit() || coated(row, now) ? "coat-3" : null; };
+  const wears = ({ person, row, costume }: Look): string | null => { if (costume && (indoors || !kit.lent())) return costume.model; if (indoors) return null; const now = chillOf(world.get().month, skies().snow); return past() ? olden(person, row, now)?.model ?? null : kit.suit() || coated(row, now) ? "coat-3" : null; };
   /** He has chosen to look otherwise: what is new is fetched, with the coat that goes over it, and then all of it changes in one picture. */
   const changes = (): void => {
     const next = bodyFor();
