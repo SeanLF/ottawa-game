@@ -20,7 +20,7 @@ import { hush, note } from "../chrome/view";
 import { past } from "../past";
 import { world } from "../world";
 import { atCar, atPost, atWall, bumped, type Contact, type Held } from "./contact.ts";
-import { batter, taken, wears } from "./taken.ts";
+import { batter, taken, wears, worn } from "./taken.ts";
 import { shoved, turned as spun, type Twist } from "./shoved.ts";
 import { happen } from "../happens.ts";
 import { crouch, crouched, dip, type Facts as Afoot, lying, next as lowered, rises as gotUp, settles, slid, slopes, tapped, UPRIGHT } from "./crouch.ts";
@@ -74,6 +74,7 @@ import { landing as landingBy, alights, leaves, onWay, WALKS, type Way } from ".
 import type { Fade } from "./fade";
 import { flanks } from "./reach";
 import { hullOf, ON_FOOT } from "./hull";
+import { limps } from "./flat.ts";
 import { made } from "../taking/makes";
 import { health } from "../taking/health.ts";
 import { lens, rig, type Shot } from "./rig";
@@ -121,7 +122,7 @@ export const player = ({ blocks, land, camera, mall, rides, named, yields, clash
   const seat = { back: 4.8, up: 0.5, wide: shots.fly.wide };
   let narrow = false, footing: Footing | null = null, turned = 0, line = 1;
   const indoors = () => (me.indoors === null || me.indoors === undefined ? null : mall());
-  const own = (ride: Vehicle): Wheels => { const on = taken.now?.ride === ride ? taken.now : null, row = rowOn(ride, footing, on?.model); return ridden(ride, on ? made(row, on.model, on.paint) : row); };
+  const own = (ride: Vehicle): Wheels => { const on = taken.now?.ride === ride ? taken.now : null, row = rowOn(ride, footing, on?.model); const now = ridden(ride, on ? made(row, on.model, on.paint) : row); return worn.flat ? limps(now) : now; };
   /** The ride he is on now: none indoors, and none where the ground, the season or the time does not have it. Then he goes on foot until it does. */
   const riding = (): Vehicle | null => { const { ride } = world.get(); return ride === "walk" || left || spilt || narrow || indoors() || (rows[ride].later && past() && !cheat.on) || (rows[ride].needs && (waits(rows[ride].needs, uni.uSeason.value.x) !== null || (rows[ride].ground && footing === null))) ? null : ride; };
   const run = dash(walks, { height, far, deck: deckAt, solid, known: (x, y) => at(x, y) !== undefined, above, ready, clearSpot }), touched = wake();

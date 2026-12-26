@@ -6,12 +6,12 @@ import { faceOf, PROUD } from "./shaft.ts";
 import { nameOf } from "./stalls.ts";
 import { PLATE, type Plate, platesOf } from "./sights.ts";
 
-const PIXELS = 1024, CELLS = 4, WIDE = PIXELS / CELLS * 2, TALL = 128, LINE = "\"Noto Sans\", system-ui, sans-serif", TIP = 0.62, UP = 0.1, INTO = 0.1, THICK = 0.02, ARROW = { left: "\u2190", aside: "\u2196", ahead: "\u2191", right: "\u2192" }, /** A signpost: how wide, and the middle of its highest line. */ GUIDE = 1.26, EYES = 1.84;
+const PIXELS = 1024, CELLS = 4, WIDE = PIXELS / CELLS * 2, TALL = 128, LINE = "\"Noto Sans\", system-ui, sans-serif", TIP = 0.62, UP = 0.1, INTO = 0.1, THICK = 0.02, ARROW = { left: "\u2190", aside: "\u2196", ahead: "\u2191", veer: "\u2197", right: "\u2192" }, /** A signpost: how wide, and the middle of its highest line. */ GUIDE = 1.26, EYES = 1.84;
 export interface Sign { en: string; fr: string; /** Its middle, the way it looks in the frame of the house, how far it is tipped back, and its size. */ at: [number, number, number]; turn: number; tip: number; wide: number }
 const TURN: Record<Plate["side"], number> = { front: 90, right: 180, back: -90, left: 0 };
 /** All signs of a part of the hall: the plates under its clear windows, the name over the door of the elevator that he takes to get up, the boards across the doorways, and the signposts on the floor. */
 const signsOf = (h: Omit<Blueprint, "looks">): Sign[] => {
-  const rooms = h.rooms.filter((r) => h.windows.some((w) => w.room === r.id && w.clear)), plates = rooms.flatMap((r) => platesOf(h, r).map((p): Sign => {
+  const rooms = h.rooms.filter((r) => h.levels.find((l) => l.level === r.level)?.clear !== undefined && h.windows.some((w) => w.room === r.id && w.clear)), plates = rooms.flatMap((r) => platesOf(h, r).map((p): Sign => {
     const [x0, y0, x1, y1] = r.box, sill = h.windows.find((w) => w.room === r.id && w.clear)?.sill ?? 1, z = heightOf(h, r.level) + sill + UP, spot: Record<Plate["side"], Point> = { front: [p.along, y0 + INTO], right: [x1 - INTO, p.along], back: [p.along, y1 - INTO], left: [x0 + INTO, p.along] };
     return { en: p.en, fr: p.fr, at: [...spot[p.side], z], turn: TURN[p.side], tip: TIP, wide: PLATE };
   })), first = h.lift?.stops[0], face = first && h.levels.some((l) => l.level === first.level) ? faceOf(h, first.level) : null;

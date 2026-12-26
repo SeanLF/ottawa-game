@@ -1,0 +1,18 @@
+[
+  {
+    "name": "airliner", "file": "55c8870d", "by": "jlz1111", "called": "Boeing_787_8_fbx", "licence": "CC BY 4.0",
+    "ahead": [0, 1], "span": 38.4, "lift": 0,
+    "drop": ["antenna"], "gear": ["^gear_", "^wheel", "^box_", "^hydraolic"], "blade": [], "glass": [], "small": []
+  },
+  {
+    "name": "small", "file": "7c0ba25c", "by": "manilov.ap", "called": "Yak12", "licence": "CC BY 4.0",
+    "ahead": [-0.6087, 0.7935], "span": 12.6, "lift": 0,
+    "drop": ["^cmj", "^Sphere03", "^kabina", "^Box(4[05])", "^Line(5[0-3]|0[3589]|07)$", "^Tube0[23]"], "gear": [], "blade": ["^Tube01", "^Cylinder0[2478]", "^Box39", "^Box47"], "glass": [], "small": ["^fuzel", "^krilo_"]
+  },
+  {
+    "name": "fighter", "file": "1078f497", "by": "manilov.ap", "called": "F18", "licence": "CC BY 4.0",
+    "ahead": [0, 1], "span": 12.3, "lift": 0.75,
+    "drop": ["Arm_", "Hand_", "Shldr_", "Collar_", "^head_", "^neck_", "^chest_", "^abdomen_", "Hair"], "gear": [], "blade": [], "glass": ["^VIFS06"], "small": [],
+    "greys": { "1": 0.3, "0.85": 0.27, "0.6": 0.2, "0.45": 0.13, "0.3": 0.04, "0.92": 0.24, "0.59": 0.2, "0.71": 0.2, "0.29": 0.17 }
+  }
+]

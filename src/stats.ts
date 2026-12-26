@@ -14,22 +14,19 @@ const grid = { toLngLat, toLocal };
 /** `starts`: a line stands above it. A reading that says nothing takes no room. */
 export const readings: { name: string; says: string; head?: true; starts?: true; copies?: true; of: (n: Now) => string }[] = [
   { name: "fps", says: "fps", head: true, of: (n) => String(Math.round(n.fps)) },
-  { name: "frame", says: "Frame", of: (n) => `${(1000 / Math.max(1, n.fps)).toFixed(1)} ms` },
   { name: "low", says: "1% low", head: true, of: (n) => n.worst ? String(Math.round(1000 / n.worst)) : "0" },
-  { name: "script", says: "Script", of: (n) => `${n.cpu.toFixed(1)} ms` },
+  { name: "frame", says: "Frame, script", of: (n) => `${(1000 / Math.max(1, n.fps)).toFixed(1)}, ${n.cpu.toFixed(1)} ms` },
   { name: "picture", says: "Resolution", starts: true, of: (n) => `${n.wide} × ${n.high}` },
   { name: "triangles", says: "Triangles", of: (n) => short.format(n.triangles) },
   { name: "calls", says: "Draw calls", of: (n) => whole.format(n.calls) },
   { name: "shapes", says: "Shapes, textures", of: (n) => `${whole.format(n.shapes)}, ${whole.format(n.textures)}` },
-  { name: "blocks", says: "Blocks", starts: true, of: (n) => `${n.blocks}${n.growing ? ` + ${n.growing}` : ""}` },
+  { name: "blocks", says: "Blocks, detailed", starts: true, of: (n) => `${n.blocks}${n.growing ? ` + ${n.growing}` : ""}, ${n.fronts}` },
   { name: "built", says: "Last block took", of: (n) => `${Math.round(n.built)} ms` },
-  { name: "fronts", says: "Detailed blocks", of: (n) => String(n.fronts) },
-  { name: "speed", says: "Speed", starts: true, of: (n) => `${Math.round(n.speed * 3.6)} km/h` },
-  { name: "height", says: "Height", of: (n) => `${Math.round(n.height)} m` },
+  { name: "speed", says: "Speed, height", starts: true, of: (n) => `${Math.round(n.speed * 3.6)} km/h, ${Math.round(n.height)} m` },
   { name: "at", says: "Place", of: (n) => `${Math.round(n.x)}, ${Math.round(n.y)}` },
   { name: "degrees", says: "Copy latitude and longitude", copies: true, of: (n) => degreesOf(n.x, n.y, grid) },
   { name: "code", says: "Copy the Plus Code", copies: true, of: (n) => codeOf(n.x, n.y, grid) },
-  { name: "felt", says: "Vibration", of: () => felt.map((f) => `${f.cause} ${Math.round((performance.now() - f.at) / 1000)} s ago`).join("\n") },
+  { name: "felt", says: "Vibration", of: () => felt.slice(0, 1).map((f) => `${f.cause} ${Math.round((performance.now() - f.at) / 1000)} s ago`).join("") },
 ];
 export const stats = (renderer: WebGLRenderer, facts: () => Facts) => {
   const core = new StatsProfiler({ logsPerSecond: 4 }), frames = new Float32Array(SPAN);
@@ -60,7 +57,8 @@ export const stats = (renderer: WebGLRenderer, facts: () => Facts) => {
   };
   return {
     cycle,
-    begin: () => core.begin(),
+    /** A frame is many pictures: the city, rooms, shadows, reflections. They are counted together. */
+    begin: () => { renderer.info.autoReset = false; renderer.info.reset(); core.begin(); },
     end: () => {
       core.end();
       core.update();
