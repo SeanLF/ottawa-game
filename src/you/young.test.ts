@@ -22,7 +22,7 @@ test("nobody young holds a gun or a blade, whatever is added to the tables: only
     assert.ok(mayHold(age, "empty") && mayHold(age, "sling"));
   }
 });
-test("where a grown person without a weapon would get a pistol, a child gets the slingshot", () => { for (const style of ["today", "solarpunk", "cyberpunk", "old"] as const) for (const game of ["none", "zombies"] as const) for (const id of ["pistol", "shotgun", "sword"] as const) assert.equal(armOf(id, style, game, "child"), "sling"); });
+test("where a grown person without a weapon would get a pistol, a child gets the slingshot", () => { for (const style of ["today", "solarpunk", "cyberpunk", "old"] as const) for (const game of ["none", "zombies"] as const) for (const id of ["pistol", "shotgun", "sword"] as const) for (const age of ["child", "toddler"] as const) assert.equal(armOf(id, style, game, age), "sling"); });
 test("nothing with a motor is his to drive or to fly, and nothing that somebody else sits in", () => {
   for (const age of YOUNG) {
     for (const [id, row] of Object.entries(rides) as [string, { engine?: unknown; motor?: unknown; assist?: unknown; found?: unknown }][]) if (row.engine || row.motor || row.assist || row.found) assert.equal(mayRide(age, id), false, id);
