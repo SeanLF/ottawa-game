@@ -4,7 +4,7 @@ import { curve, tube } from "../parts/maman.mjs";
 
 export type Spot = readonly [x: number, y: number];
 export type Bead = readonly [x: number, y: number, z: number, r: number];
-export const PAINT = 0, WOOD = 1, CLOTH = 3, GLOW = 6, PRINT = 11, CREASE = 0.6;
+export const PAINT = 0, WOOD = 1, CLOTH = 3, GLOW = 6, PRINT = 11, /** Lit softly at night, like the face of a sign. */ LIT = 14, CREASE = 0.6;
 const hue = new Color(), THIN = 0.012;
 export const inked = (code: string, look: number): number[] => { const { r, g, b } = hue.set(code).convertLinearToSRGB(); return [r, g, b, (look * 16 + 8) / 255]; };
 export const outline = (rim: readonly Spot[], ...holes: (readonly Spot[])[]): Outline => {
@@ -40,7 +40,7 @@ export const limb = (beads: readonly Bead[], code: string, fine: boolean, look =
 };
 export const joined = (list: BufferGeometry[]): BufferGeometry => mergeGeometries(list);
 export const cut = (letter: Outline, deep: number, curveSegments: number, face: string, side: string): BufferGeometry => {
-  const raw = new ExtrudeGeometry(letter, { depth: deep, bevelEnabled: false, curveSegments }), parts = raw.groups.map(({ start, count, materialIndex }) => ({ start, end: start + count, tone: materialIndex ? inked(side, PAINT) : inked(face, PAINT) })), g = dyed(toCreasedNormals(raw.translate(0, 0, -deep / 2), CREASE), face, PAINT), dye = g.getAttribute("dye");
+  const raw = new ExtrudeGeometry(letter, { depth: deep, bevelEnabled: false, curveSegments }), parts = raw.groups.map(({ start, count, materialIndex }) => ({ start, end: start + count, tone: materialIndex ? inked(side, PAINT) : inked(face, LIT) })), g = dyed(toCreasedNormals(raw.translate(0, 0, -deep / 2), CREASE), face, PAINT), dye = g.getAttribute("dye");
   for (const { start, end, tone } of parts) for (let k = start; k < end; k += 1) dye.setXYZW(k, tone[0], tone[1], tone[2], tone[3]);
   return g;
 };

@@ -189,5 +189,28 @@
     "solid": [[0, -0.4, 0.4], [0, 0.4, 0.4]],
     "credit": {"at": [0.7, 1.4], "lines": ["Celtic Cross", "For those who died building this canal", "1826 to 1832"]},
     "from": "For the workers who died building the canal, 1826 to 1832, unveiled in June 2004: https://www.veterans.gc.ca/en/node/154435 and https://en.wikipedia.org/wiki/Rideau_Canal_Celtic_Cross. Place: OpenStreetMap node 4851854582, beside the locks. Form after photos of 2006 and 1 June 2015 (free use, CC BY 2.0) on Wikimedia Commons that were only looked at. Knots and pictures are left out; size and the way it faces are estimates."
+  },
+  {
+    "name": "Canadian Tribute to Human Rights",
+    "at": [405.4, -128.1],
+    "face": -2.61,
+    "see": 520,
+    "near": 110,
+    "clears": [[407.2, -127.2, 1.8], [409.6, -126, 1.8], [412, -124.6, 1.8]],
+    "parts": [["rights_arch"]],
+    "walls": [4.7, 11.6],
+    "credit": {"at": [0.7, 3.1], "lines": ["Canadian Tribute to Human Rights", "Melvin Charney", "1989, unveiled by the Dalai Lama"]},
+    "from": "Artist, 1989, unveiled in 1990 by the Dalai Lama: https://www.canada.ca/en/canadian-heritage/services/art-monuments/monuments/canadian-tribute-human-rights.html. OpenStreetMap node 4850935487 is 5 m beside it; place, direction and 7 m of height are from the 2020 laser scan. Form after a photo of 7 June 2006 (public domain) on Wikimedia Commons that was only looked at. The frames behind the gate are simplified and their plaques left out."
+  },
+  {
+    "name": "Joy",
+    "at": [18.8, 288.4],
+    "face": -2.61,
+    "see": 220,
+    "near": 45,
+    "parts": [["joy"]],
+    "solid": [[0, -0.5, 0.5], [0, 0.5, 0.5], [-0.5, 0, 0.4]],
+    "credit": {"at": [0.6, 1.7], "lines": ["Joy", "Bruce Garner", "Welded copper, 1970"]},
+    "from": "A family in a moment of joy, welded copper: https://www.canada.ca/en/canadian-heritage/services/art-monuments/public-art/joy.html; artist and 1970: https://publications.gc.ca/collections/collection_2016/pch/CH4-160-2016-eng.pdf. Place: OpenStreetMap node 7387699811 and the 2020 laser scan. Form after the small photo on the first page, which was only looked at; how many dance, and their size, are estimates."
   }
 ]

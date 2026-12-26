@@ -61,4 +61,31 @@ const celtic_cross = (fine: boolean): BufferGeometry => joined([
   sheet([[-0.24, 1], [0.24, 1], [0.17, 2.4], [0.17, 3.3], [-0.17, 3.3], [-0.17, 2.4]], 0.22, 0.11, GRANITE), block([0.42, 0.12, 0.27], [0, 3.32, 0], GRANITE), block([1.24, 0.34, 0.22], [0, 2.62, 0], GRANITE),
   sheet(ring(0.5, fine ? 32 : 14), 0.13, 0.065, GRANITE, PAINT, ring(0.39, fine ? 32 : 14)),
 ]);
-export const downtown = { stanley_bowl, sparks_bear, peterson, celtic_cross };
+const PINK = "#8b6660", ROSE = "#815c56", CEMENT = "#b7b1a6", PALE = "#c3beb4", STEPS = 5, TREAD = 0.4, DECK = 0.85, FRONT = -STEPS * TREAD - 0.35;
+/** The red gate towards Elgin Street, up five steps, and the passage of concrete frames behind it. */
+const rights_arch = (): BufferGeometry => joined([
+  ...Array.from({ length: STEPS }, (_, k) => { const high = (DECK * (k + 1)) / STEPS; return block([4.7, high, TREAD], [0, high / 2, -TREAD * (k + 0.5)], k % 2 ? CEMENT : PALE); }),
+  block([4.7, DECK + 0.4, 9.6], [0, DECK / 2 - 0.2, -STEPS * TREAD - 4.8], CEMENT),
+  ...[-1.21, 1.21].map((x) => block([1.14, 2.95, 0.36], [x, DECK + 1.475, FRONT], PINK)), block([2.8, 2.95, 0.36], [0, DECK + 4.425, FRONT], ROSE), block([3.1, 2.4, 0.3], [0, DECK + 4.15, FRONT - 0.33], PALE),
+  ...[0, 1, 2, 3].flatMap((k) => { const z = FRONT - 1.6 - k * 1.9, high = 3.3 - k * 0.28; return [...[-1.05, 1.05].map((x) => block([0.46, high, 0.5], [x, DECK + high / 2, z], PALE)), block([2.9, 0.42, 0.5], [0, DECK + high + 0.21, z], CEMENT), ...(k % 2 ? [] : [block([0.9, 0.5, 0.5], [0, DECK + high + 0.67, z], PALE)])]; }),
+]);
+const COPPER = "#54402f";
+interface Dancer { at: Vec; tall: number; turn: number; lean: number; arms: readonly [elbow: Vec3, hand: Vec3][] }
+type Vec = readonly [x: number, z: number];
+type Vec3 = readonly [x: number, y: number, z: number];
+/** Somebody long and thin who dances, in one piece from head to foot. */
+const dancer = ({ at: [x, z], tall, turn, lean, arms }: Dancer, fine: boolean): BufferGeometry[] => {
+  const part = (...beads: Bead[]) => limb(beads.map(([a, b, c, r]): Bead => [a + lean * b * b, b, c, r]), COPPER, fine, PAINT, 9);
+  return [
+    part([-0.02, 1.02, 0, 0.1], [0.01, 1.2, 0, 0.075], [0, 1.42, 0, 0.115], [0, 1.52, 0, 0.09]), part([0, 1.58, 0, 0.042], [0, 1.68, 0, 0.04]), part([0, 1.76, 0.01, 0.085], [0, 1.84, 0, 0.1]),
+    part([-0.06, 1.0, 0, 0.085], [-0.2, 0.54, 0.1, 0.055], [-0.3, 0.08, 0.02, 0.04]), part([0.06, 1.0, 0, 0.085], [0.24, 0.56, 0.12, 0.055], [0.22, 0.08, -0.14, 0.04]), part([-0.3, 0.05, 0.03, 0.04], [-0.33, 0.04, 0.17, 0.03]), part([0.22, 0.05, -0.12, 0.04], [0.24, 0.04, 0.03, 0.03]),
+    ...arms.map(([elbow, hand], k) => part([(k ? 1 : -1) * 0.13, 1.46, 0, 0.05], [...elbow, 0.036], [...hand, 0.026])),
+  ].map((g) => g.scale(tall, tall, tall).rotateY(turn).translate(x, 0.1, z));
+};
+const joy = (fine: boolean): BufferGeometry => joined([
+  disc(1.15, 0.1, GRANITE, fine),
+  ...dancer({ at: [0.55, 0.1], tall: 1.12, turn: -0.5, lean: -0.03, arms: [[[-0.42, 1.5, 0.12], [-0.66, 1.78, 0.2]], [[0.4, 1.36, 0], [0.62, 1.12, 0.1]]] }, fine),
+  ...dancer({ at: [-0.52, 0.05], tall: 1.06, turn: 0.6, lean: -0.07, arms: [[[-0.36, 1.68, 0], [-0.3, 2.06, 0.06]], [[0.34, 1.68, 0.1], [0.42, 2.02, 0.1]]] }, fine),
+  ...dancer({ at: [0.0, -0.55], tall: 0.78, turn: 0.1, lean: 0.03, arms: [[[-0.32, 1.72, 0.05], [-0.42, 2.08, 0.12]], [[0.32, 1.72, 0.05], [0.44, 2.06, 0.1]]] }, fine),
+]);
+export const downtown = { stanley_bowl, sparks_bear, peterson, celtic_cross, rights_arch, joy };
