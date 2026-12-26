@@ -10,7 +10,7 @@ const headers = { "Cross-Origin-Opener-Policy": "same-origin", "Cross-Origin-Emb
 export default defineConfig({
   plugins: [react({ jsxImportSource }), tailwindcss()],
   resolve: { tsconfigPaths: true },
-  define: { __PUBLIC__: "true" },
+  define: { __PUBLIC__: "true", /** The address of the public code. Without one the page does not speak of it. */ __REPO__: JSON.stringify(process.env.REPO ?? "") },
   cacheDir: ".vite/open",
   server: { host: "127.0.0.1", headers },
   preview: { host: "127.0.0.1", headers },

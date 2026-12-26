@@ -1,4 +1,5 @@
 /** Fills dist-public with every file the public page asks for, and nothing else: node open/pack.ts <folder of the data> [dist-public]. Build the page first with PUBLIC=1. Files are links to the originals, so they take no room. */
+import { privacyPage } from "./privacy.ts";
 import { constants, copyFileSync, existsSync, linkSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { basename, dirname, extname, join, relative } from "node:path";
 import looks from "../src/parts/looks.json" with { type: "json" };
@@ -52,6 +53,7 @@ for (let more = true; more;) {
 const silent: string[] = [];
 for (const f of files(join(here, "public"))) if (f.startsWith("sounds/") && !spoken(f)) { silent.push(f); rmSync(join(out, f), { force: true }); } else link(join(here, "public", f), f);
 write("credits.txt", creditsOf(read(join(here, "public/credits.txt")), faces, open((rows as { pictures: Photo[] }[]).flatMap((r) => r.pictures))));
+writeFileSync(join(out, "privacy.html"), privacyPage());
 for (const f of ["_headers", "_routes.json", "404.html"]) link(join(here, "open", f), f);
 for (const dir of PICTURES) for (const f of files(join(here, dir))) link(join(here, dir, f), `source/${dir}/${f}`);
 

@@ -36,6 +36,9 @@ const nintendo: typeof common = {
   Gamepad_Special_Left: ["minus.circle", "Minus"], Gamepad_Special_Right: ["plus.circle", "Plus"],
 };
 export const glyphs: Record<Family, Partial<typeof playstation>> = { playstation, xbox, nintendo, plain: xbox };
+const BLUE = "#2e8cfa", RED = "#f9453a", GREEN = "#2aa94b", hues = (bottom: string, right: string, left: string, top: string): Partial<Record<PadKey, string>> => ({ Gamepad_FaceButton_Bottom: bottom, Gamepad_FaceButton_Right: right, Gamepad_FaceButton_Left: left, Gamepad_FaceButton_Top: top });
+/** The four round buttons in the colours they have on the controller itself, dark enough to read on white. Those of Nintendo have none. */
+export const tones: Record<Family, Partial<Record<PadKey, string>>> = { playstation: hues(BLUE, RED, "#e0559f", GREEN), xbox: hues(GREEN, RED, BLUE, "#b68d21"), nintendo: {}, plain: {} };
 export const logos: Record<Family, string> = { playstation: "playstation.logo", xbox: "xbox.logo", nintendo: "gamecontroller.fill", plain: "gamecontroller.fill" };
 export const isPadKey = (k: string): k is PadKey => Object.hasOwn(playstation, k);
 export const keyOn = (family: Family, keys: readonly string[] = []) => keys.filter(isPadKey).find((k) => k !== "Touchpad" && glyphs[family][k]);

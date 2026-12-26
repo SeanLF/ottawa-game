@@ -10,7 +10,7 @@ export const Newer = () => {
   useEffect(() => { input.layer("newer", here); }, [here]);
   return (
     <div role="status" className="absolute top-3.5 left-1/2 -translate-x-1/2 touch:top-17">
-      {here && <Act action="renew" variant="pill" disabled={asked} onClick={newer.ask} className="h-9 rounded-full pr-3.5 pl-2 text-sm font-semibold touch:h-10">{asked ? "Loading" : "New version"}</Act>}
+      {here && <Act action="renew" variant="pill" disabled={asked} onClick={newer.ask} className="h-9 pl-2 text-sm font-semibold touch:h-10">{asked ? "Loading" : "New version"}</Act>}
     </div>
   );
 };

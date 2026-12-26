@@ -2812,7 +2812,7 @@
  "Choose \"Ask for a change\" in the menu. You don't need an account. If something feels unfair to anyone, say so there too.": "Choisis « Demander un changement » dans le menu. Pas besoin de compte. Si quelque chose te semble injuste envers quelqu'un, dis-le là aussi.",
  "Who makes it?": "Qui le fait?",
  "Ottawa: a free browser game": "Ottawa : un jeu gratuit dans le navigateur",
- "A free game set in the real city. Walk, skate, drive or fly around the city today, in the 1890s and in two futures.": "Un jeu gratuit dans la vraie ville. Marche, patine, conduis ou vole dans la ville d'aujourd'hui, des années 1890 et de deux futurs.",
+ "A free game. Walk, skate, drive or fly around Ottawa today, in the 1890s and in two fictional settings.": "Un jeu gratuit. Marche, patine, conduis ou vole dans l'Ottawa d'aujourd'hui, des années 1890 et de deux décors fictifs.",
  "Crime mode": "Mode crime",
  "Weapons, police and blood. 16 and up.": "Armes, police et sang. 16 ans et plus.",
  "The city has bars, and the zombie game has blood.": "La ville a des bars, et le jeu de zombies a du sang.",
@@ -2825,7 +2825,7 @@
  "The player count is the number of open pages. While yours is open, a scrambled form of your internet address is held with it, so that nobody can fill the count alone. It goes when you leave.": "Le nombre de joueurs est le nombre de pages ouvertes. Pendant que la tienne est ouverte, une forme brouillée de ton adresse Internet reste avec elle, pour que personne ne remplisse le compte tout seul. Elle disparaît quand tu pars.",
  "A note you send is kept for a year, then deleted. It has only what you wrote, where you stood in the game, and the technical details if you ticked them. It is used to fix the game and for nothing else.": "Une note que tu envoies est gardée un an, puis effacée. Elle contient seulement ce que tu as écrit, où tu étais dans le jeu, et les détails techniques si tu les as cochés. Elle sert à réparer le jeu et à rien d'autre.",
  "To stop spam, a scrambled form of your internet address is kept until the next day when you send a note.": "Pour bloquer les pourriels, une forme brouillée de ton adresse Internet est gardée jusqu'au lendemain quand tu envoies une note.",
- "To see, correct or delete a note, send another one that says which. Leave a way to reach you if you want an answer.": "Pour voir, corriger ou effacer une note, envoies-en une autre qui dit laquelle. Laisse un moyen de te joindre si tu veux une réponse.",
+ "To see, correct or delete a note, send another one that says which, or write to the person who runs this. The email address is at https://seanfloyd.dev/privacy": "Pour voir, corriger ou effacer une note, envoies-en une autre qui dit laquelle, ou écris à la personne qui s'occupe du jeu. L'adresse courriel est sur https://seanfloyd.dev/privacy",
  "Cloudflare hosts the game and the notes, and may store them outside Canada. The map comes from openfreemap.org, which sees your internet address, as any website does.": "Cloudflare héberge le jeu et les notes, et peut les garder hors du Canada. La carte vient d'openfreemap.org, qui voit ton adresse Internet, comme n'importe quel site.",
  "https://seanfloyd.dev, with a lot of help from AI. It is a hobby. The City of Ottawa has nothing to do with it.": "https://seanfloyd.dev, avec beaucoup d'aide de l'IA. C'est un passe-temps. La Ville d'Ottawa n'a rien à y voir.",
  "Ottawa, based on laser scans, aerial photos and City maps.": "Ottawa, d'après des relevés laser, des photos aériennes et les cartes de la Ville.",
@@ -3091,5 +3091,6 @@
  "Press M to open the full map.": "Appuie sur M pour ouvrir la grande carte.",
  "Placing 4,000 lamp posts.": "Installation de 4,000 lampadaires.",
  "Cheers": "Santé",
- "Enjoy": "Bon appétit"
+ "Enjoy": "Bon appétit",
+ "Open source": "Code ouvert"
 }

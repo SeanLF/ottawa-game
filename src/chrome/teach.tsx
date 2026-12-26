@@ -23,7 +23,7 @@ const Shows = ({ hint: { title, way, says, slow, yes, step }, upright, pad, skip
       </div>
       <div className="mt-auto flex items-center justify-between pt-2">
         {step ? <span role="img" aria-label={`Step ${step[0] + 1} of ${step[1]}`} className="flex gap-1.5">{Array.from({ length: step[1] }, (_, n) => <i key={n} className={cn("size-2 rounded-full max-sm:size-1.5", n < step[0] || (yes && n === step[0]) ? "bg-foreground/70" : n === step[0] ? "bg-ring" : "bg-foreground/20")} />)}</span> : <span />}
-        <Act action="close" variant="ghost" size="sm" onClick={skip} className={cn("-mr-2 gap-1.5 text-sm text-muted-foreground touch:h-10", yes && "invisible")}>Skip</Act>
+        <Act action="close" variant="ghost" size="sm" onClick={skip} className={cn("-mr-2 text-sm text-muted-foreground touch:h-10", yes && "invisible")}>Skip</Act>
       </div>
     </div>
   </Card>

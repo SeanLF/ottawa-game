@@ -82,7 +82,7 @@ A city is another look on the same ground.
 ## What is not here
 
 - The models and the ground were made with other tools and from other files. Those scripts are not published yet, so this code can change what the city does, but not build another place on earth.
-- The page can show live buses, live planes, notes and live edits when a server stands behind it. That server is not here, and the public page does without it: buses follow the timetable of the day, and the weather comes from Environment Canada.
+- The buses follow the timetable of the day. `functions` takes the notes of visitors, and `live` counts who is here and asks for the planes and the weather. Both run on Cloudflare; `npm run dev` does without them, so you see made-up planes and a clear sky.
 
 ## Licence
 
