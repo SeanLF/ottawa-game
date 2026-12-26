@@ -13,7 +13,7 @@ const Honour = ({ news }: { news: News }) => (
     <div className="px-3.5 pt-3 pb-3.5">
       <div className="flex items-center gap-3">
         <span className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-[#f1591d] text-white"><Sf name={news.level ? news.symbol ?? "chart.bar.fill" : "trophy.fill"} className="size-5" /></span>
-        <div className="min-w-0 flex-1"><p className="text-xs leading-4 font-medium text-muted-foreground">{news.level ? `Level ${news.level}` : "New achievement"}</p><ToastTitle className="text-base text-balance" /></div>
+        <div className="min-w-0 flex-1"><p className="text-xs leading-4 font-medium text-muted-foreground">{news.level ? `Level ${news.level}` : "New achievement"}</p><ToastTitle className="text-base text-balance" />{news.did && <p className="text-sm leading-4.5 text-muted-foreground">{news.did}</p>}</div>
         {news.to && <Keys action="menu" className="size-6 shrink-0 self-start" />}
       </div>
       {news.line && <ToastDescription className="mt-2.5 text-[.9375rem] leading-5.5" />}

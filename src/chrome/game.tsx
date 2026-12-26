@@ -146,7 +146,7 @@ const Pill = ({ says, run, className }: { says: string; run: () => void; classNa
 /** How many have the game open now. Nothing while nobody knows. */
 export const Here = ({ className }: { className?: string }) => { const n = useSyncExternalStore(crowd.on, crowd.get); return n ? <p className={cn("flex items-center gap-2 px-4 text-sm", className)}><span className="size-2 rounded-full bg-[#30a852]" />{n > 1 ? `${n} people playing now` : "Only you right now"}</p> : null; };
 /** Who he is, in every detail. */
-export const You = ({ inside }: { inside: Inside }) => <Maker inside={inside} head={null} turns first={<div className="mb-7"><Faces className="grid-cols-8 max-sm:grid-cols-4" /><Pill says={names.says.page.surprise} run={roll} className="mt-3" /></div>} />;
+export const You = ({ inside }: { inside: Inside }) => <Maker inside={inside} head={null} turns first={<section aria-label="Ready-made people" className="mb-7"><h3 className="text-sm font-semibold text-muted-foreground">Ready-made people</h3><p className="mb-2.5 text-sm text-muted-foreground">Changes your face, hair and clothes</p><Faces className="grid-cols-8 max-sm:grid-cols-4" /><Pill says={names.says.page.surprise} run={roll} className="mt-3" /></section>} />;
 /** The first page of the menu. */
 export const Game = ({ go }: { go: () => void }) => {
   const page = useView("page"), place = useView("place"), rows = useRows(go, true), [picture, look] = useState("");

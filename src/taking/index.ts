@@ -120,7 +120,7 @@ export const taking = (site: Site, buses: (x: number, y: number) => Iterable<Bus
   const minded = (): boolean => { const { mounties, crime, game } = world.get(); return mounties && crime && game === "none"; };
   const did = (...deed: Parameters<typeof law.did>): void => { if (minded() && !(learning.on && ACCIDENTS.has(deed[0])) && (deed[0] === "memorial" || !oath())) law.did(...deed); };
   /** Whoever keeps the peace takes nothing that is not his. */
-  const refuses = (): boolean => { note({ symbol: "", says: refusal(nothingStolen(me) ? "theft" : "outfit") }, SHOW); return true; };
+  const refuses = (): boolean => { note({ symbol: "", says: refusal(nothingStolen(me) ? "theft" : "outfit", world.get().who.costume) }, 3600); return true; };
   /** What he breaks goes on the bill each time, and brings a leaf once in a while. */
   const broken = (deed: "sign" | "lamp" | "signal" | "fence" | "thing" | "mailbox" | "window" | "vehicle"): void => { const t = uni.uT.value; if (oath()) return; if (t - broke > BROKE) { broke = t; law.did(deed, true); } else law.notes(deed); };
   const dented = damage(site, { robbed, bills: (car, cost, meant) => { if (minded() && !oath() && (meant || !learning.on) && !left.some((s) => s.thing === car && s.sort === "own") && law.harms(car, cost, meant)) broken("vehicle"); }, says: (p, line) => { sound.shout(heard(p), site.crowd()?.nameOf(p).startsWith("Female") ?? false); note({ symbol: "", says: line }, SHOW * 2); } });

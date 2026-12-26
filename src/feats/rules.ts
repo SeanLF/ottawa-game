@@ -17,7 +17,7 @@ const when = z.strictObject({
   /** Where it can be won. What names a phone or a pickup truck has no place in the 1890s. */
   cities: z.array(z.enum(["today", "solarpunk", "cyberpunk", "old"])).min(1).optional(),
 });
-export const row = z.strictObject({ id: z.string().regex(/^[a-z-]+$/), group: z.enum(["Trouble", "Getting around", "Places and weather", "Accidents", "Games", "Small things"]), symbol: z.string().min(1), title: z.string().min(1).max(44), line: z.string().min(1).max(215), reward: z.string().min(1).max(95), rare: z.enum(["common", "rare", "very rare"]), when });
+export const row = z.strictObject({ id: z.string().regex(/^[a-z-]+$/), group: z.enum(["Trouble", "Getting around", "Places and weather", "Accidents", "Games", "Small things"]), symbol: z.string().min(1), title: z.string().min(1).max(44), /** What he did for it, plainly. */ did: z.string().min(1).max(48), line: z.string().min(1).max(215), reward: z.string().min(1).max(95), rare: z.enum(["common", "rare", "very rare"]), when });
 export type Feat = z.infer<typeof row>;
 export type When = Feat["when"];
 export interface Now { t: number; month: number; hour: number; city: "today" | "solarpunk" | "cyberpunk" | "old" }
