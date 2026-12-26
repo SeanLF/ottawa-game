@@ -9,7 +9,7 @@ test("a driver he blocks first flashes the lights, then honks, then leans on the
 });
 test("those behind do not see him: they begin later and only honk", () => { assert.deepEqual([...does(4, true)], [null]); for (let t = 0; t < 30; t += 0.5) assert.ok(!does(t, true).has("flash")); assert.ok(does(20, true).has("long")); });
 test("nobody honks without a pause", () => { for (const own of luck) for (let t = 0; t < 60; t += 1) assert.equal(frets(t, 2, own, false), null); });
-test("in the end they go round him", () => { assert.ok(luck.every((own) => !tired(6, own) && tired(15, own))); });
+test("in the end they go round him", () => { assert.ok(luck.every((own) => !tired(1.9, own) && tired(4.1, own))); });
 test("a queue at a red light does not blame him", () => {
   const first = { him: true, by: null }, second = { him: false, by: first }, third = { him: false, by: second }, light = { him: false, by: null };
   assert.deepEqual([first, second, third, light, { him: false, by: light }].map(queued), [1, 2, 3, 0, 0]);

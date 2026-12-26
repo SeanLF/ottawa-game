@@ -32,7 +32,7 @@ import { horns } from "./street/horns";
 import { fault, follows, hurry, late, manners } from "./street/manners.ts";
 import type { On } from "./street/tickets.ts";
 import { barred } from "./street/barred.ts";
-import { besides, frets, hurries, queued as behind, tired } from "./street/temper.ts";
+import { ASIDES, besides, frets, hurries, queued as behind, tired } from "./street/temper.ts";
 import { calm as unshaken, type Can, drives as shaken, type Fleet as Scared, halts, type Nerve, next as feels } from "./street/nerve.ts";
 import { paceAt, type Pose, round } from "./street/round.ts";
 import { kerbs } from "./street/kerb.ts";
@@ -82,7 +82,7 @@ interface Disc { x: number; y: number; z: number; r: number; who: Ride | Box | n
 export interface His { joint?: number; face: number; front: number; rear: number; wide: number; serves: boolean; /** The stop sign of his school bus is out and shuts so many metres of the road on its left. */ halts?: number }
 interface Walker { x: number; y: number; z: number; kind?: number; shy?: Shy }
 interface Ground { solid: (x: number, y: number) => boolean; posts: (x: number, y: number, room: number) => { x: number; y: number; r: number }[]; height: (x: number, y: number) => number | null; deck: (x: number, y: number) => number | null; people: () => Walker[]; buses?: () => Box[]; /** What he drives, as long and wide as it is, and whether it serves: then nobody honks at it. */ his?: () => His | null; /** What fell off a truck, as circles. */ loose?: () => readonly { x: number; y: number; z: number; r: number; stuck: boolean }[]; /** Who drives this one, by name. */ drives?: (r: Ride) => string | null; /** Somebody gets off and is a walker from now on. */ alight?: (id: string, at: { x: number; y: number; z: number; face: number }, from: { x: number; y: number }, model: string) => void; swept?: (who: object, x: number, y: number, dx: number, dy: number, wide: number, when: number) => void }
-const /** A car that a crash has left across the road goes when he is so far off and does not see it. */ STAYS = 90, /** After a crash it may stand so close to another that it touches it. */ TOUCHES = 0.85, REACH = 300, NEAR = 55, GRID = 64, CELL = 5, MOST = 220, AHEAD = 42, WHOLE = 180, SPARE = 2.4, FULL = 3, THICK = 0.3, WEARY = 60, BERTH = 0.5, ROOM = 0.15, LEANS = 0.1, STEERED = 0.35, TIGHT = 6, TRUCK = 1.35, LANES = 8, LIES = 1.36, PASS = 3.1, ROOMY = 2, /** How fast one pulls out round something, until it is so far to the side. */ CREEPS = 1.8, EDGES = 0.9, /** The lamps of a machine that nobody sits in are out. */ DARK = 2, SHY = 2.2, SLAMS = 7.5, PANIC = 4.2, LITTER = 60, NEWS = 90, FALLS = 1.5, BACK = 10, FORE = 80, BLINKS = 0.9, JAM = 5, /** So many metres before the place it begins to brake. */ SLOWS = 48, /** Places to start from that are in the middle of a junction. */ TRIED = 8;
+const /** A car that a crash has left across the road goes when he is so far off and does not see it. */ STAYS = 90, /** After a crash it may stand so close to another that it touches it. */ TOUCHES = 0.85, REACH = 300, NEAR = 55, GRID = 64, CELL = 5, MOST = 220, AHEAD = 42, WHOLE = 180, SPARE = 2.4, FULL = 3, THICK = 0.3, WEARY = 60, BERTH = 0.5, ROOM = 0.15, LEANS = 0.1, STEERED = 0.35, TIGHT = 6, TRUCK = 1.35, LANES = 8, LIES = 1.36, PASS = 3.1, ROOMY = 2, /** How fast one pulls out round something, until it is so far to the side. */ CREEPS = 1.8, /** And how fast it rolls forward meanwhile: he stands two metres ahead. */ NOSES = 0.7, /** The room it leaves between them as it creeps past him. */ BESIDE = 0.3, EDGES = 0.9, /** The lamps of a machine that nobody sits in are out. */ DARK = 2, SHY = 2.2, SLAMS = 7.5, PANIC = 4.2, LITTER = 60, NEWS = 90, FALLS = 1.5, BACK = 10, FORE = 80, BLINKS = 0.9, JAM = 5, /** So many metres before the place it begins to brake. */ SLOWS = 48, /** Places to start from that are in the middle of a junction. */ TRIED = 8;
 /** A place on a path. Hundreds are asked for in every frame, so `spot` fills the one it is given. */
 interface Spot { k: number; x: number; y: number; dx: number; dy: number; up: boolean; pace: number }
 /** Cars on duty, with their share among the kinds and their own paint. */
@@ -357,7 +357,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
         const mate = o.who && "crew" in o.who ? o.who : null;
         if (o.who === r || (mate && r.crew && mate.crew === r.crew && r.crew.gang.indexOf(mate) > r.crew.gang.indexOf(r))) continue;
         const ex = o.x - at.x, ey = o.y - at.y, side = Math.abs(ex * at.dy - ey * at.dx), along = ex * at.dx + ey * at.dy;
-        if (Math.abs(along) > 1.7 || apart(o.z - r.z, d) || side > o.r + r.wide / 2 + (o.who ? 0.15 : 0.5)) continue;
+        if (Math.abs(along) > 1.7 || apart(o.z - r.z, d) || side > o.r + r.wide / 2 + (o.who ? 0.15 : r.over ? BESIDE : 0.5)) continue;
         if (o.him && !notices(r) && !young()) continue;
         const same = o.who ? o.who.dx * at.dx + o.who.dy * at.dy : 0;
         const past = o.who ? (o.who.x - r.x) * (r.dx + o.who.dx) + (o.who.y - r.y) * (r.dy + o.who.dy) : 1;
@@ -505,6 +505,13 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
         if (free) { r.over = to; return; }
       }
     }
+    if (line === 1 && r.him && gate?.held && r.wait > hurries(r.own)) {
+      for (const to of ASIDES) {
+        let free = true;
+        for (let d = r.rear - 2; free && d < r.front + 9; d += 1.2) { spot(p, Math.max(0, r.s + d), 1, at); const x = at.x - at.dy * to, y = at.y + at.dx * to; free = bare(r, x, y, r.wide / 2 + BESIDE + 0.05) && !world.solid(x, y); }
+        if (free) { r.over = to; return; }
+      }
+    }
     const by = r.by as Partial<Ride> | null, stands = by?.halt || by?.collection?.until !== undefined ? true : by?.nerve ? halts(by.nerve) : rounds(quiet() < NEWS, Boolean(r.team), Boolean(r.him || r.stuck), tired(r.wait, r.own));
     if (!stands || r.gap > 9 || (!r.call && r.wait < (by ? 0.8 : 3))) return;
     const lateral = lane(w, forth, leg.lane, false), need = r.gap + (by?.front ?? 1) - (by?.rear ?? -1) + long + 5;
@@ -636,7 +643,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
       r.nods = left3 !== null;
       if (team) r.waited = far > FORGETS ? 0 : (r.waited ?? 0) + (left3 !== null && r.v < 0.3 ? dt : 0);
       if (r.fleet === "cars" && !team && !r.free && !past()) strict(r, far);
-      const wish = Math.max(0.01, Math.min(Math.max(2, Math.min(mid.pace, spot(p, r.s + r.front + r.v * 1.1, 1, soon).pace)) * (r.fleet === "cars" && !r.meek && !r.after && Math.min(mid.pace, soon.pace) > (rule.turn ?? 0) + 0.5 ? Math.max(hurry(r.own), uni.uT.value < (r.urged ?? 0) ? 1.25 : 0, r.call ? rescue.pace : 0) : 1) * (r.crew ? pack(r) : drawn ? drawn.pace : uni.uSeason.value.x > 0.5 ? 0.8 : 1) * (wild ? (mid.pace > (rule.turn ?? 0) + 0.5 ? wild.pace : 1.2) : 1), bike ? r.calm : workPace, wild?.top ?? Infinity, r.over ? (!r.halt && Math.abs(r.off - r.over) > EDGES ? CREEPS : 6) : Infinity)), dv = r.v - r.lead, brake = rule.gap + Math.max(0, r.v * rule.headway * (wild?.close ?? 1) + r.v * dv / (2 * Math.sqrt(rule.accelerate * rule.brake))), slam = nerve !== null && halts(nerve) && !(bike && nerve.does === "starts" && r.v < SHY), pull = r.turn ? 0 : (r.blind ?? 0) > clock ? (r.v > manners.bump.speed ? -1.5 : 0.4) : slam ? (r.v > 0 ? -SLAMS : 0) : Math.max(-7, rule.accelerate * (wild?.pull ?? 1) * (1 - (r.v / wish) ** 4 - (brake / Math.max(r.gap, 0.3)) ** 2));
+      const wish = Math.max(0.01, Math.min(Math.max(2, Math.min(mid.pace, spot(p, r.s + r.front + r.v * 1.1, 1, soon).pace)) * (r.fleet === "cars" && !r.meek && !r.after && Math.min(mid.pace, soon.pace) > (rule.turn ?? 0) + 0.5 ? Math.max(hurry(r.own), uni.uT.value < (r.urged ?? 0) ? 1.25 : 0, r.call ? rescue.pace : 0) : 1) * (r.crew ? pack(r) : drawn ? drawn.pace : uni.uSeason.value.x > 0.5 ? 0.8 : 1) * (wild ? (mid.pace > (rule.turn ?? 0) + 0.5 ? wild.pace : 1.2) : 1), bike ? r.calm : workPace, wild?.top ?? Infinity, r.over ? (!r.halt && Math.abs(r.off - r.over) > EDGES ? NOSES : 6) : Infinity)), dv = r.v - r.lead, brake = rule.gap + Math.max(0, r.v * rule.headway * (wild?.close ?? 1) + r.v * dv / (2 * Math.sqrt(rule.accelerate * rule.brake))), slam = nerve !== null && halts(nerve) && !(bike && nerve.does === "starts" && r.v < SHY), pull = r.turn ? 0 : (r.blind ?? 0) > clock ? (r.v > manners.bump.speed ? -1.5 : 0.4) : slam ? (r.v > 0 ? -SLAMS : 0) : Math.max(-7, rule.accelerate * (wild?.pull ?? 1) * (1 - (r.v / wish) ** 4 - (brake / Math.max(r.gap, 0.3)) ** 2));
       const { hit } = r;
       if (r.free) r.v = Math.max(0, r.free.m.vx * Math.cos(r.free.m.face) + r.free.m.vy * Math.sin(r.free.m.face));
       else if (!r.turn) {
