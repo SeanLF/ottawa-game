@@ -5,6 +5,7 @@
  { "key": "under him", "group": "game", "hand": true, "copy": true },
  { "key": "skills", "group": "progress", "hand": false, "copy": true },
  { "key": "garage", "group": "game", "hand": false, "copy": true },
+ { "key": "life", "group": "game", "hand": false, "copy": true },
  { "key": "saves", "group": "saves", "hand": false, "copy": true },
  { "key": "feats", "group": "progress", "hand": false, "copy": true },
  { "key": "goose best", "group": "progress", "hand": false, "copy": true },

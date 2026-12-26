@@ -1,0 +1,11 @@
+{
+  "why": "`years` are what each deed costs in jail, chosen so that twenty killings are more than a grown person has left. `starts` is how old he is when nothing says more. `dies` is chosen too. `endings` go from the kindest to the hardest, and a difficulty may one day leave some of them out: `keeps` is the share of what he had that goes on.",
+  "dies": 85, "sorry": 0.67, "greys": 50, "cane": 75,
+  "starts": { "teen": 16, "adult": 25, "older": 65 },
+  "years": { "killed": 3, "mountie": 2, "child": 2, "shot": 1 },
+  "endings": [
+    { "id": "return", "says": "Go back", "note": "To before the trouble. You keep everything.", "keeps": "all" },
+    { "id": "inherit", "says": "Leave it to family", "note": "A young relative gets half of it, and the cars.", "keeps": { "money": 0.5, "skills": 0.5, "garage": true } },
+    { "id": "anew", "says": "Start over", "note": "Somebody new, with $200.", "keeps": { "money": 0, "skills": 0, "garage": false } }
+  ]
+}

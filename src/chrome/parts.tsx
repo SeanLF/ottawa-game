@@ -2,7 +2,7 @@ import { say } from "../shell/words.ts";
 import { Act } from "./act";
 import { defineRegistry, useBoundProp } from "@json-render/react";
 import { cn } from "cn";
-import { Children, type CSSProperties, type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { Children, type CSSProperties, lazy, type ReactNode, Suspense, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { type Climate, type Live, months } from "../calendar";
 import { input } from "../controls";
 import { catalog, type How } from "./catalog";
@@ -52,19 +52,21 @@ const Ending = ({ title, facts, note, extra, done }: End) => (
     {done ? <Button onClick={done} className="w-full touch:h-11">Done</Button> : <Act action="again" size="lg" onClick={() => input.run("again")} className="w-full touch:h-11">Again</Act>}
   </Card>
 );
+const Portrait = lazy(() => import("../you/himself").then((m) => ({ default: m.Portrait })));
 /** Arrested, or taken out: the word, one sentence, the bill beside it, and at the bottom one panel with what he can answer. */
-const Verdict = ({ title, words, owes, asks, court }: { title: string; court: boolean } & Required<Pick<Board, "words" | "owes" | "asks">>) => (
-  <section key={title} role="dialog" aria-label={title} data-verdict className={cn("pointer-events-none! fixed inset-0 grid grid-rows-[auto_1fr] justify-items-center px-6 pb-[7vh] text-center text-white", court ? "bg-linear-to-b from-black/75 via-transparent via-40% to-black/50 pt-[5vh]" : "pt-[27vh]")}>
+const Verdict = ({ title, words, owes, asks, court, late }: { title: string; court: boolean; late: boolean } & Required<Pick<Board, "words" | "owes" | "asks">>) => (
+  <section key={title} role="dialog" aria-label={title} data-verdict className={cn("pointer-events-none! fixed inset-0 grid grid-rows-[auto_1fr] justify-items-center px-6 pb-[7vh] text-center text-white [text-shadow:0_1px_14px_#000a]", court ? "bg-linear-to-b from-black/75 via-transparent via-40% to-black/50 pt-[5vh]" : late ? "bg-black pt-[8vh]" : "pt-[27vh]", late && "grid-rows-[auto_1fr_auto] pb-24")}>
     <div className={cn("grid justify-items-center gap-3", owes.length > 0 && "lg:max-[92rem]:pl-[calc(4vw+18rem)]")}>
       <h2 className="text-6xl font-semibold tracking-tight transition-[opacity,scale] delay-300 duration-500 ease-sheet starting:scale-105 starting:opacity-0 max-sm:text-4xl">{title}</h2>
       {words && <p key={words} role="status" className="max-w-136 text-xl leading-7 text-balance transition-opacity delay-300 duration-300 ease-out starting:opacity-0">{words}</p>}
       {owes.length > 0 && <p className="text-xl font-semibold tabular-nums lg:hidden">Total {owes.filter((r) => !r.aside).at(-1)?.value}</p>}
     </div>
     {owes.length > 0 && <Receipt rows={owes} className="absolute top-1/2 left-[4vw] origin-left -translate-y-1/2 -rotate-2 delay-500 max-lg:hidden [@media(max-height:58rem)]:scale-80" />}
+    {late && <Suspense><Portrait sight="all" className="my-3 aspect-3/4 h-full bg-transparent! *:[div]:hidden" /></Suspense>}
     {asks.length > 0 && (
       <div className="flex gap-1.5 self-end rounded-[1.375rem] bg-[#1c1c1e]/85 p-1.5 shadow-raise backdrop-blur-xl transition-[opacity,translate] duration-300 ease-sheet starting:translate-y-3 starting:opacity-0 max-sm:w-full max-sm:flex-col">
         {asks.map(({ action, says, note: more }) => (
-          <Button key={action} variant="ghost" onClick={() => input.run(action)} className={cn("pointer-events-auto h-auto justify-start gap-4 rounded-2xl bg-white/8 px-5 py-3.5 text-left text-white! hover:bg-white/18!", more ? "w-84 max-sm:w-full" : "min-w-44 justify-center")}>
+          <Button key={action} variant="ghost" onClick={() => input.run(action)} className={cn("pointer-events-auto h-auto justify-start gap-4 rounded-2xl bg-white/8 px-5 py-3.5 text-left text-white! hover:bg-white/18!", more ? cn("whitespace-normal max-sm:w-full", asks.length > 2 ? "w-76 gap-3 px-4" : "w-92") : "min-w-44 justify-center")}>
             <Keys action={action} className="h-8! w-auto! min-w-8! bg-white/14! px-2! text-sm! text-white!" />
             <span className="grid gap-0.5"><b className="text-[1.0625rem] leading-6 font-semibold">{says}</b>{more && <small className="text-[0.9375rem] leading-5 font-normal text-white/70">{more}</small>}</span>
           </Button>
@@ -76,7 +78,7 @@ const Verdict = ({ title, words, owes, asks, court }: { title: string; court: bo
 const Round = () => {
   const now = useView("game"), busy = [useView("finding"), useView("telling"), useView("map") === "large", useView("sheet") !== "none"].some(Boolean);
   if (!now) return null;
-  const { arrows = [], sight, hits, hurts, line, again, dims, drained, court = false, title, words = "", asks = [], owes = [], mail, end, hit, intro, task, keys = [] } = now;
+  const { arrows = [], sight, hits, hurts, line, again, dims, drained, court = false, late = false, title, words = "", asks = [], owes = [], mail, end, hit, intro, task, keys = [] } = now;
   return (
     <>
       {dims !== undefined && <i aria-hidden data-stays className={cn("pointer-events-none! fixed inset-0 bg-black transition-opacity duration-300 ease-out", dims ? "opacity-100" : "opacity-0")} />}
@@ -93,7 +95,7 @@ const Round = () => {
       )}
       {drained && <i aria-hidden data-stays className="pointer-events-none! fixed inset-0 bg-black/55 backdrop-grayscale transition-opacity duration-700 ease-out starting:opacity-0" />}
       {mail && !busy && <Receipt mailed rows={mail} className="pointer-events-none! fixed top-20 left-5 origin-top-left -rotate-1 [@media(max-height:58rem)]:scale-85" />}
-      {title && <Verdict title={title} words={words} owes={owes} asks={asks} court={court} />}
+      {title && <Verdict title={title} words={words} owes={owes} asks={asks} court={court} late={late} />}
       {!busy && arrows.map((turn, k) => (
         <span key={k} aria-hidden className="pointer-events-none! fixed size-0" style={{ left: `calc(50% + ${(Math.sin(turn) * 44).toFixed(1)}%)`, top: `calc(50% - ${(Math.cos(turn) * 36).toFixed(1)}%)` }}>
           <svg viewBox="0 0 24 24" className="absolute -top-4 -left-4 size-8 fill-[#d52b1e] stroke-white stroke-[1.5] drop-shadow-[0_1px_3px_#0008]" style={{ rotate: `${turn.toFixed(2)}rad` }}><path strokeLinejoin="round" d="M12 3L20 19L12 15L4 19Z" /></svg>

@@ -2,6 +2,7 @@ import { newId } from "../id.ts";
 import { left } from "./left.ts";
 import { added, AUTO, begun, full, listed, packed, type Save, unpacked } from "./rules.ts";
 import { applyGame, type Game } from "../shell/transfer.ts";
+import { type Ending, passed } from "../life/rules.ts";
 
 export const TITLE = "title";
 interface Sight { picture: () => HTMLCanvasElement; me: Save["me"]; place: () => string; money: () => string }
@@ -38,6 +39,7 @@ const shut = (): void => {
   Storage.prototype.setItem = function (k, v) { if (this !== localStorage) setItem.call(this, k, v); };
   Storage.prototype.removeItem = function (k) { if (this !== localStorage) removeItem.call(this, k); };
 };
+let before: Save | null = null;
 /** His saved games, in this browser. */
 export const saves = {
   /** The game he is in. On the first page the city is not there to ask, so what was kept on leaving it says how it looked. */
@@ -82,6 +84,18 @@ export const saves = {
     if (sight && !keep(AUTO)) return;
     begun(localStorage);
     for (const k of ["me", "view", "game"]) sessionStorage.removeItem(k);
+    again();
+  },
+  /** Trouble begins: this is where he can go back to. */
+  marks: (): void => { if (sight) before = saves.current(sight.me); },
+  /** After his death. Whatever he chooses, the moment before the trouble stays among his games. */
+  ends: (how: Ending): void => {
+    const to = before;
+    if (to) write(added(all, { ...to, picture: "", id: AUTO }));
+    sessionStorage.removeItem("game");
+    sessionStorage.removeItem("view");
+    if (how === "return" && to) { unpacked(localStorage, to); sessionStorage.setItem("me", JSON.stringify(to.me)); } else { passed(localStorage, how, Date.now()); sessionStorage.removeItem("me"); }
+    shut();
     again();
   },
   /** Out of the city and to the first page, which costs the computer next to nothing. */

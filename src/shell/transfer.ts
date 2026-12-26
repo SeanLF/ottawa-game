@@ -25,7 +25,7 @@ export const UNREAD = "Some things could not be read and stay behind.";
 export const CARRIED = table.filter((r) => r.copy).map((r) => r.key);
 const points = z.object({ points: z.record(z.string(), z.number().nonnegative()) });
 const object = z.record(z.string(), z.json()), strings = z.array(z.string());
-const shapes: Record<string, z.ZodType> = { feats, skills: points, zombies: round, world: object, purse: object, garage: object, controls: object, ease: object, guide: object, skipped: z.record(z.string(), z.number()), favourites: strings, quick: strings, discovered: strings, "under him": object };
+const shapes: Record<string, z.ZodType> = { feats, skills: points, zombies: round, world: object, purse: object, garage: object, life: object, controls: object, ease: object, guide: object, skipped: z.record(z.string(), z.number()), favourites: strings, quick: strings, discovered: strings, "under him": object };
 const clipped = (long: number) => z.string().transform((s) => s.slice(0, long));
 /** A save from somewhere else: what would break a page later, such as a date that no calendar has, does not come in. */
 const travels = save.extend({ id: z.string().min(1).max(64), at: z.number().min(0).max(8.64e15), place: clipped(200), money: clipped(40), picture: z.string().regex(/^(data:image\/jpeg;base64,[A-Za-z0-9+/]*={0,2})?$/).catch(""), me: z.object(spot.shape) });

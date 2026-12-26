@@ -246,6 +246,14 @@
       { "action": "jail", "is": "press", "says": "Not sorry", "keyboard": ["Escape"], "gamepad": ["Gamepad_FaceButton_Right"] }
     ]
   },
+  "died": {
+    "only": ["look", "menu", "map"],
+    "controls": [
+      { "action": "return", "is": "press", "says": "Go back", "keyboard": ["Enter"], "gamepad": ["Gamepad_FaceButton_Bottom"] },
+      { "action": "inherit", "is": "press", "says": "Leave it to family", "keyboard": ["KeyF"], "gamepad": ["Gamepad_FaceButton_Left"] },
+      { "action": "anew", "is": "press", "says": "Start over", "keyboard": ["KeyN"], "gamepad": ["Gamepad_FaceButton_Top"] }
+    ]
+  },
   "goose": {
     "controls": [
       { "action": "scan", "is": "press", "says": "Look through the walls", "keyboard": ["KeyT"], "gamepad": ["Gamepad_DPad_Up"], "alone": true }
