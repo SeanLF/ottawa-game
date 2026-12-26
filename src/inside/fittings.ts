@@ -8,6 +8,7 @@ import { MADE, pieceOf } from "./made.ts";
 import { MARKET } from "./market.ts";
 import { PARLOUR } from "./parlour.ts";
 import { STATION } from "./station.ts";
+import { AIRPORT } from "./airport.ts";
 import type { Mason, Side } from "./mason.ts";
 import type { Point, Segment } from "./plan.ts";
 import type { Spot, Tint } from "./shell.ts";
@@ -133,6 +134,6 @@ export const fit = (kit: Kit, t: Laid, z: number): void => {
     },
     bar: () => { put("wood", [-0.05, 0.05], [-half, half], [0.86, 0.94]); put("wood", [-0.04, 0.04], [-half, half], [0, 0.12], GREY(0.8)); for (let s = -half + 0.06; s <= half; s += 0.24) put("wood", [-0.025, 0.025], [s - 0.03, s + 0.03], [0.12, 0.86], GREY(0.85)); },
   };
-  const made = JOINERY[t.kind] ?? COMMONS[t.kind] ?? CHAPTER[t.kind] ?? PARLOUR[t.kind] ?? HOTEL[t.kind] ?? MARKET[t.kind] ?? STATION[t.kind];
+  const made = JOINERY[t.kind] ?? COMMONS[t.kind] ?? CHAPTER[t.kind] ?? PARLOUR[t.kind] ?? HOTEL[t.kind] ?? MARKET[t.kind] ?? STATION[t.kind] ?? AIRPORT[t.kind];
   if (made) made({ kit, t, z, half, put, line, spot: (left, ahead) => from(t, left, ahead), chair, leaf: leafAt }); else draw[t.kind]();
 };

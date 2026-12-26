@@ -11,7 +11,7 @@ export interface Sign { en: string; fr: string; /** Its middle, the way it looks
 const TURN: Record<Plate["side"], number> = { front: 90, right: 180, back: -90, left: 0 };
 /** All signs of a part of the hall: the plates under its clear windows, the name over the door of the elevator that he takes to get up, the boards across the doorways, and the signposts on the floor. */
 const signsOf = (h: Omit<Blueprint, "looks">): Sign[] => {
-  const rooms = h.rooms.filter((r) => h.windows.some((w) => w.room === r.id && w.clear)), plates = rooms.flatMap((r) => platesOf(h, r).map((p): Sign => {
+  const rooms = h.rooms.filter((r) => h.levels.find((l) => l.level === r.level)?.clear !== undefined && h.windows.some((w) => w.room === r.id && w.clear)), plates = rooms.flatMap((r) => platesOf(h, r).map((p): Sign => {
     const [x0, y0, x1, y1] = r.box, sill = h.windows.find((w) => w.room === r.id && w.clear)?.sill ?? 1, z = heightOf(h, r.level) + sill + UP, spot: Record<Plate["side"], Point> = { front: [p.along, y0 + INTO], right: [x1 - INTO, p.along], back: [p.along, y1 - INTO], left: [x0 + INTO, p.along] };
     return { en: p.en, fr: p.fr, at: [...spot[p.side], z], turn: TURN[p.side], tip: TIP, wide: PLATE };
   })), first = h.lift?.stops[0], face = first && h.levels.some((l) => l.level === first.level) ? faceOf(h, first.level) : null;

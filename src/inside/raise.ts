@@ -77,10 +77,10 @@ const stain = (kit: Kit, wall: Segment, z: number, w: Hole): void => {
   }
 };
 /** A window with its deep frame, its bars, and the daylight behind them. */
-const glaze = (kit: Kit, wall: Segment, z: number, w: Hole, lined: Lined, large = false): void => {
+const glaze = (kit: Kit, wall: Segment, z: number, w: Hole, lined: Lined, large = false, empty = false): void => {
   const l = longOf(wall), ux = (wall[2] - wall[0]) / l, uy = (wall[3] - wall[1]) / l, turn = Math.atan2(uy, ux), rim = outlineOf(w), spring = w.round ? w.top - w.half : w.top, wide = (up: number): number => (up <= spring ? w.half : Math.sqrt(Math.max(0, w.half ** 2 - (up - spring) ** 2)));
   kit[lined].reveal(wall, z, w, DEEP, GREY(0.86), true);
-  kit.glass.face(wall, z, rim, [], GREY(1), DEEP);
+  if (!empty) kit.glass.face(wall, z, rim, [], GREY(1), DEEP);
   const bar = (s0: number, s1: number, low: number, top: number, thick: number): void => { const mid = (s0 + s1) / 2; kit.metal.block([wall[0] + ux * mid + uy * (DEEP - 0.05), wall[1] + uy * mid - ux * (DEEP - 0.05)], turn, [-(s1 - s0) / 2, (s1 - s0) / 2], [-thick / 2, thick / 2], [z + low, z + top], GREY(0.42)); };
   if (large) {
     for (const s of [-w.half + EDGE, 0, w.half - EDGE]) bar(w.at + s - EDGE, w.at + s + EDGE, w.low, w.top, 0.08);
@@ -137,7 +137,7 @@ const wallsUp = (kit: Kit, h: Shape, r: Room): void => {
       kit[over].face(wall, z, cutFoot([[0, panel], [long, panel], ...topOf(r, side, wall).slice(2)], [...tall, ...through].map((d) => ({ ...d, low: panel }))), whole, GREY(1.02));
       if (r.walls === "plaster") for (const [a, , b] of beside([0, 0, long, 0], [...tall, ...through].map((d): Point => [d.at - d.half, d.at + d.half]).sort((p, q) => p[0] - q[0]))) kit.wood.course([b, a].map((s): Point => [wall[0] + (wall[2] - wall[0]) * s / long, wall[1] + (wall[3] - wall[1]) * s / long]), [[0, z + panel - 0.14], [0.05, z + panel - 0.12], [0.07, z + panel - 0.02], [0.07, z + panel], [0, z + panel + 0.01]], GREY(0.85));
     } else kit[r.walls === "plaster" ? "trim" : r.walls === "cloth" ? "vault" : r.walls].face(wall, z, outline, holes, GREY(1));
-    for (const [k, w] of glass.entries()) { if (panes[k].clear) clear(kit, wall, z, w, h.lined); else glaze(kit, wall, z, w, h.lined, panes[k].large); if (panes[k].stained) stain(kit, wall, z, w); }
+    for (const [k, w] of glass.entries()) { if (panes[k].clear && !panes[k].large) clear(kit, wall, z, w, h.lined); else glaze(kit, wall, z, w, h.lined, panes[k].large, panes[k].clear); if (panes[k].stained) stain(kit, wall, z, w); }
     const back = (w: Segment): Point[] => [[w[2], w[3]], [w[0], w[1]]];
     for (const w of beside(wall, gaps(wall, open))) kit[r.walls === "stone" ? "trim" : "wood"].course(back(w), lifted(FOOT, z, r.foot / 0.3), GREY(0.72));
     for (const up of r.courses) teeth(kit.trim, [wall[2], wall[3], wall[0], wall[1]], z + up, GREY(1.03));

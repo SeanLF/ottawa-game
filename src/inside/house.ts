@@ -13,14 +13,18 @@ export type World = (eye: THREE.PerspectiveCamera) => void;
 /** What moves in the doorways: the leaves, and a bright sheet for the street while the city is not drawn. */
 export interface Leaves { day: THREE.MeshBasicMaterial; street: THREE.Object3D; own: THREE.Object3D; /** Whether one cannot look through this door now: the city behind it is not drawn. */ closed?: (l: Lane) => boolean; /** Metres that the opening stands before the wall for whoever looks in: an old model can have a painted door right in the wall. */ proud?: number; step: (dt: number, who: Iterable<{ x: number; y: number }>[], x: number, y: number, pace: number, /** Whether there is a room behind them already. */ open: boolean) => void; /** Tells which doors one looks through now. */ sees?: (open: ReadonlySet<Lane>) => void }
 export type Seen = { o: Opening; box: NonNullable<ReturnType<Portal["boxOf"]>> };
-interface Walls { outdoors: THREE.Scene; scene: THREE.Scene; renderer: THREE.WebGLRenderer; camera: THREE.PerspectiveCamera; plan: Plan; view: Portal; leaves: (gates: ReturnType<typeof lanes>) => Leaves; /** Whether his eye may look in already. */ shown: () => boolean; /** Whether it lets visitors in at this hour; always when it does not say. */ welcome?: () => boolean; /** Whether he is in this house, not in another one. */ holds: () => boolean; /** Its floors high over the city, and how many metres round him nothing of the city is drawn there: the outside of the house stands in the city too. */ over?: ReadonlyMap<number, number> }
+/** A wall of glass to the city, in line with the front of the doors beside it. */
+export interface View { o: Opening; sees: (x: number, y: number) => boolean }
+interface Walls { outdoors: THREE.Scene; scene: THREE.Scene; renderer: THREE.WebGLRenderer; camera: THREE.PerspectiveCamera; plan: Plan; view: Portal; leaves: (gates: ReturnType<typeof lanes>) => Leaves; /** Whether his eye may look in already. */ shown: () => boolean; /** Whether it lets visitors in at this hour; always when it does not say. */ welcome?: () => boolean; /** Whether he is in this house, not in another one. */ holds: () => boolean; /** Its walls of glass, and who stands where he sees the city through them. */ views?: readonly View[]; /** Its floors high over the city, and how many metres round him nothing of the city is drawn there: the outside of the house stands in the city too. */ over?: ReadonlyMap<number, number> }
 const BEFORE = 0.7, TRICKLE = 45, HOLD = 4, SETTLE = 900;
 const NONE: ReadonlySet<Lane> = new Set();
+/** Whether a door stands in the same wall as a wall of glass, so that both show the same picture. */
+const inLine = (a: Opening, b: Opening): boolean => Math.abs((a.at[0] - b.at[0]) * b.out[0] + (a.at[1] - b.at[1]) * b.out[1]) < 0.1 && a.out[0] * b.out[0] + a.out[1] * b.out[1] > 0.99;
 /** What one sees through an open door before the room is drawn. */
 export const WARM = new THREE.Color(0.72, 0.64, 0.52);
 
 /** One house with doors on the street: the one rule for whether he is in it, which walls hold him, what the floor is, and how one world shows through the doors of the other. */
-export const house = ({ outdoors, scene, renderer, camera, plan, view, leaves, shown, welcome = () => true, holds, over }: Walls) => {
+export const house = ({ outdoors, scene, renderer, camera, plan, view, leaves, shown, welcome = () => true, holds, over, views = [] }: Walls) => {
   const gates = lanes(plan), sides: Record<number, Segment[]> = {}, sight = sights(plan), size = new THREE.Vector2(), scout = new THREE.PerspectiveCamera(100, 1.8, camera.near, camera.far);
   for (const s of plan.stories) sides[s.level] = lanes({ ...plan, doors: plan.doors.filter((d) => d.level === s.level) }).inner;
   const walk = rules(plan, sides), doors = leaves(gates), pin = cursor(scene, camera, (x, y, near) => walk.ground(x, y, near) ?? near), way = new THREE.Vector3();
@@ -95,6 +99,7 @@ export const house = ({ outdoors, scene, renderer, camera, plan, view, leaves, s
     look: (z: number): boolean => {
       const inn = within();
       seen = [];
+      let beside: Opening | null = null;
       high = inn ? over?.get(walk.near(z).level) ?? null : null;
       doors.sees?.(NONE);
       if (high !== null) return true;
@@ -104,8 +109,9 @@ export const house = ({ outdoors, scene, renderer, camera, plan, view, leaves, s
         const o = inn ? from : into, box = view.boxOf(camera, o);
         if (box) seen.push({ o, box });
       }
+      if (inn) for (const { o, sees } of views) { const box = sees(me.x, me.y) ? view.boxOf(camera, o) : null; if (box) { seen.push({ o, box }); beside = o; } }
       if (inn && seen.length > 1) seen = [seen.reduce((a, b) => (b.box.w * b.box.h > a.box.w * a.box.h ? b : a))];
-      if (seen.length) doors.sees?.(new Set([...openings].filter(([, { from, into }]) => seen.some(({ o }) => o === from || o === into)).map(([l]) => l)));
+      if (seen.length) doors.sees?.(new Set([...openings].filter(([, { from, into }]) => seen.some(({ o }) => o === from || o === into || (o === beside && inLine(from, o)))).map(([l]) => l)));
       if (settling > 0) settling -= 1;
       return !inn || seen.length > 0 || settling > 0;
     },
