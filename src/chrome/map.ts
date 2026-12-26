@@ -5,6 +5,7 @@ import type { chart } from "./chart";
 import type { Plan } from "./places";
 import type { Travel } from "./travel";
 import { type MapSize, note, see, show } from "./view";
+import { world as playing } from "../world.ts";
 
 export const sized = "w-(--w) h-(--h) data-[map=small]:[--w:12.25rem] data-[map=small]:[--h:8.25rem] data-[map=near]:[--w:19.5rem] data-[map=near]:[--h:13.75rem] data-[map=large]:[--w:min(55rem,var(--wide))] data-[map=large]:[--h:min(38.75rem,calc(var(--tall)-3.75rem-var(--foot)-var(--under)))] max-sm:data-[map=small]:[--w:7.75rem] max-sm:data-[map=small]:[--h:6.5rem] max-sm:data-[map=near]:[--w:12.5rem] max-sm:data-[map=near]:[--h:10rem]";
 const rank: Record<MapSize, number> = { small: 0, near: 1, large: 2 }, SHRINK = 240, WAITING = ["absolute", "top-1/2", "left-1/2", "-translate-1/2"];
@@ -45,6 +46,7 @@ export const miniMap = (world: World, travel: Travel) => {
   /** He is told about a place when he can see it. */
   const tells = () => { if (!news || !world.shown() || world.tour()) return; note({ symbol: "door.left.hand.closed", says: news }); news = ""; };
   const visit = (plan: Plan, land?: boolean) => {
+    if (playing.get().game !== "none") { if (see("map") === "large") large(false); note({ symbol: "", says: "No shortcuts during a game" }, 2600); return; }
     const goal = travel.to(plan, land);
     news = plan.says ?? "";
     drawn?.follow(goal);

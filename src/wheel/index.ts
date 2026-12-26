@@ -129,7 +129,7 @@ export const wheel = {
   step: (): void => {
     moved();
     stowed();
-    if (RESTS.some((l) => input.layers.includes(l))) tempo.slow(0, STILL);
+    if (see("sheet") !== "player" && RESTS.some((l) => input.layers.includes(l))) tempo.slow(0, STILL);
     const t = performance.now() / 1000, open = BUSY.filter((l) => input.layers.includes(l));
     for (const b of buttons) {
       const busy = open.some((l) => l !== b.over);
@@ -150,7 +150,7 @@ export const wheel = {
 show("quick", quicks(saved()));
 input.on("nextpage", () => turn(1));
 input.on("lastpage", () => turn(-1));
-input.on("another", another);
+input.on("nextmake", another);
 input.on("unwheel", () => { shut(); for (const b of buttons) if (b.press.open) b.press = DONE; });
 KEYS.forEach((action, n) => input.on(action, () => {
   const now = see("wheel"), quick = see("quick"), listed = input.layers.includes("sheet"), id = now ? now.at === null ? null : slotsOf(now.page)[now.at].id : over;

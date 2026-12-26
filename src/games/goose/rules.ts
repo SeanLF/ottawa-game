@@ -1,13 +1,14 @@
 import { z } from "zod";
+import { round } from "../shared/watch.ts";
 import data from "./trial.json" with { type: "json" };
 
-const n = z.number().positive(), point = z.tuple([z.number(), z.number()]);
+const n = z.number().positive();
 export const trial = z.strictObject({
   hour: n.max(24), offer: n, reach: n, map: n, sprint: n, startle: n,
   walk: n, run: n, flee: n, eat: n, browse: n, browseEvery: n, honkEvery: n,
-  gap: n, trail: n, beam: n, angle: n.max(Math.PI / 2), caught: n, patrol: n,
-  listen: n, escort: n, bonus: n, reward: n.int(), bird: z.tuple([z.number(), z.number(), z.number().int()]),
-  loops: z.tuple([z.array(point).min(3), z.array(point).min(3)]),
+  gap: n, trail: n, patrol: n,
+  escort: n, bonus: n, reward: n.int(), bird: z.tuple([z.number(), z.number(), z.number().int()]),
+  loops: z.array(round).min(2),
   says: z.tuple([z.string(), z.string(), z.string()]),
 }).parse(data);
 
@@ -27,10 +28,4 @@ export const nextBird = (bird: Bird, now: number, near: number, speed: number, j
   return bird;
 };
 
-export const sees = (dx: number, dy: number, face: number, low: number, sameFloor: boolean, clear: boolean): boolean => {
-  const far = Math.hypot(dx, dy), range = trial.beam * (1 - 0.55 * Math.min(1, Math.max(0, low)));
-  return sameFloor && clear && far <= range && dx * Math.cos(face) + dy * Math.sin(face) >= far * Math.cos(trial.angle);
-};
-
-export const exposure = (was: number, dt: number, lit: boolean): number => lit ? was + dt : 0;
 export const finished = (step: Step, through: boolean, gooseThrough: boolean): boolean => step === 3 && through && gooseThrough;
