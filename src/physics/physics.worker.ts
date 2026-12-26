@@ -12,6 +12,8 @@ void R.init().then(() => {
       case "hull": all.hull(data.hull); return;
       case "begin": all.begin(data.slot, data.start); return;
       case "drop": all.drop(data.slot); return;
+      case "throw": all.throw(data.slot, data.thing); return;
+      case "leave": all.leave(data.slot); return;
       case "tick": {
         const from = performance.now(), { out } = data;
         all.step(data.dt, data.rides);

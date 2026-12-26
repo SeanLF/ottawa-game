@@ -1,10 +1,11 @@
 import type { Start } from "./dolls.ts";
 import { STATES } from "./dolls.ts";
 import { filling, reached, SIDE, type Tile, tileKey } from "./floor.ts";
-import { PEOPLE } from "./groups.ts";
+import { PEOPLE, THINGS } from "./groups.ts";
 import numbers from "./numbers.json" with { type: "json" };
 import { formOf, RIDE_ROW } from "./rides.ts";
-import { FLOATS, HEAD, ROW, type Tells, type Told } from "./wire.ts";
+import type { Thrown } from "./things.ts";
+import { FLOATS, HEAD, ROW, type Tells, THING_ROW, THINGS_AT, type Told } from "./wire.ts";
 
 interface Spot { x: number; y: number; z: number }
 /** Something with wheels as the city knows it: map metres, its nose and tail from its middle, and its speed. */
@@ -13,10 +14,12 @@ export interface Site { /** The ground or the floor under a spot, in map metres.
 /** Somebody as the last step left him. The spot is in map metres and `cells` are his bones, to be copied at once. */
 export interface Pose extends Spot { falls: boolean; face: number; size: number; chest: number; age: number; cells: Float32Array }
 type Then = (pose: Pose) => void;
+/** Where a thing is now, in scene metres, to be read at once: x, y, z and four numbers for its turn, from `at` on. */
+export type Lands = (lies: boolean, out: Float32Array, at: number) => void;
 const NEAR = 14, LONGEST = 0.1, /** So many milliseconds of a frame go into telling the ground. */ SHARE = 0.3, AGAIN = 60, /** What is drawn next is one frame later than now. */ LEAD = 1 / 60, AHEAD = 0.3, QUARTER = Math.PI / 2;
 /** The page's end of the physics: it says who is hit and what drives near by, and hears where everybody is now. The world itself lives in a worker, so a hard step never holds up a frame. */
 export const physics = (site: Site) => {
-  const slots: ({ x: number; y: number; then: Then } | null)[] = Array.from({ length: PEOPLE }, () => null), /** The ground that the worker is or was told of, and at which step. What it still misses long after that it has forgotten. */ told = new Map<string, number>(), ids = new WeakMap<object, number>(), known = new Set<number>(), queue: [number, number][] = [];
+  const slots: ({ x: number; y: number; then: Then } | null)[] = Array.from({ length: PEOPLE }, () => null), flying: ({ x: number; y: number; then: Lands } | null)[] = Array.from({ length: THINGS }, () => null), /** The ground that the worker is or was told of, and at which step. What it still misses long after that it has forgotten. */ told = new Map<string, number>(), ids = new WeakMap<object, number>(), known = new Set<number>(), queue: [number, number][] = [];
   let worker: ReturnType<NonNullable<Site["worker"]>> | null = null, ready = false, home: Float32Array | null = null, fresh = false, fills: (() => Tile | null) | null = null, owed = 0, count = 0, steps = 0, ms = 0;
   const tell = (m: Told, move: Transferable[] = []): void => { worker?.postMessage(m, move); };
   const hears = ({ data }: MessageEvent<Tells>): void => {
@@ -41,7 +44,7 @@ export const physics = (site: Site) => {
     }
   };
   const asks = (i: number, j: number): void => { const key = tileKey(i, j); if (steps - (told.get(key) ?? -AGAIN) < AGAIN) return; told.set(key, steps); queue.push([i, j]); };
-  const near = (r: { x: number; y: number }): boolean => slots.some((s) => s !== null && Math.abs(s.x - r.x) < NEAR && Math.abs(s.y - r.y) < NEAR);
+  const near = (r: { x: number; y: number }): boolean => { const by = (s: { x: number; y: number } | null): boolean => s !== null && Math.abs(s.x - r.x) < NEAR && Math.abs(s.y - r.y) < NEAR; return slots.some(by) || flying.some(by); };
   /** Always the same way ahead, however long this frame was: else they would seem to drive faster after every slow one. */
   const traffic = (): Float32Array => {
     const list: number[] = [], now = new Set<number>();
@@ -67,6 +70,14 @@ export const physics = (site: Site) => {
       if (!falls) slots[k] = null;
       slot.then({ falls, x: slot.x, y: slot.y, z: out[o + 2], face: out[o + 4] - QUARTER, size: out[o + 5], chest: out[o + 6], age: out[o + 7], cells: out.subarray(o + HEAD, o + ROW) });
     });
+    flying.forEach((one, k) => {
+      const o = THINGS_AT + k * THING_ROW, state = out[o];
+      if (!one || !state) return;
+      one.x = out[o + 1];
+      one.y = -out[o + 3];
+      if (state === 2) flying[k] = null;
+      one.then(state === 2, out, o + 1);
+    });
   };
   return {
     /** Fetches the engine. Not on the way to the first picture. */
@@ -86,11 +97,21 @@ export const physics = (site: Site) => {
       tell({ do: "begin", slot, start: { ...start, root: { x: at.x, y: at.z, z, turn: at.face + QUARTER, size: root.size } } });
       return slot;
     },
+    /** Something is knocked over. `then` hears where it is after every step, for the last time when it lies. Null when there is no room or no engine. */
+    throws: (thing: Thrown, then: Lands): number | null => {
+      const slot = ready ? flying.indexOf(null) : -1, [x, , z] = thing.at;
+      if (slot < 0) return null;
+      for (const [i, j] of reached(x, z, thing.speed[0] * AHEAD, thing.speed[2] * AHEAD)) asks(i, j);
+      flying[slot] = { x, y: -z, then };
+      tell({ do: "throw", slot, thing });
+      return slot;
+    },
+    leaves: (slot: number): void => { if (flying[slot]) { flying[slot] = null; tell({ do: "leave", slot }); } },
     drop: (slot: number): void => { if (slots[slot]) { slots[slot] = null; tell({ do: "drop", slot }); } },
     /** Once a frame. What was reckoned meanwhile is handed out first, then the worker gets the next step, reckoned for the frame after this one. */
     step: (dt: number): void => {
       if (fresh && home) { fresh = false; reads(home); }
-      if (!slots.some(Boolean)) { owed = 0; queue.length = 0; fills = null; told.clear(); return; }
+      if (!slots.some(Boolean) && !flying.some(Boolean)) { owed = 0; queue.length = 0; fills = null; told.clear(); return; }
       steps += 1;
       tiles();
       owed = Math.min(LONGEST, owed + dt);
@@ -102,8 +123,8 @@ export const physics = (site: Site) => {
       owed = 0;
     },
     /** How many fall just now, and how long the worker took for its last step. */
-    now: (): { falls: number; ms: number } => ({ falls: slots.filter(Boolean).length, ms }),
-    end: (): void => { worker?.terminate(); worker = null; ready = false; slots.fill(null); },
+    now: (): { falls: number; things: number; ms: number } => ({ falls: slots.filter(Boolean).length, things: flying.filter(Boolean).length, ms }),
+    end: (): void => { worker?.terminate(); worker = null; ready = false; slots.fill(null); flying.fill(null); },
   };
 };
 export type Physics = ReturnType<typeof physics>;
