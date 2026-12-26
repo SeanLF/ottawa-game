@@ -17,7 +17,7 @@ export const Portrait = ({ sight, className }: { sight: Sight; className?: strin
     return () => { gone = true; live.current?.drop(); live.current = null; };
   }, []);
   useFrame((dt) => { const push = input.stick("leaf")[0]; if (push) live.current?.turn(push * STICK * dt); live.current?.step(dt, sight); });
-  const turns = (says: string, by: number) => <Button variant="pill" size="round" aria-label={says} onClick={() => live.current?.turn(by)} className="in-data-[by=keys]:focus:ringing"><Sf name="chevron.right" className={cn("size-4.5", by < 0 && "rotate-180")} /></Button>;
+  const turns = (says: string, by: number) => <Button size="round" aria-label={says} onClick={() => live.current?.turn(by)} className="in-data-[by=keys]:focus:ringing"><Sf name="chevron.right" className={cn("size-4.5", by < 0 && "rotate-180")} /></Button>;
   return (
     <div className={cn("relative min-h-0 overflow-hidden rounded-3xl bg-muted", className)}>
       <canvas ref={box} aria-hidden className="absolute inset-0 size-full cursor-grab touch-none -scale-y-100 active:cursor-grabbing"
