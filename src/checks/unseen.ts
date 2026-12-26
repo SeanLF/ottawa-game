@@ -31,7 +31,7 @@ const copy = new FullScreenQuad(new THREE.ShaderMaterial({ uniforms: { tDepth: {
 /** The far city is drawn at depths of its own, behind everything, so its height says nothing. */
 const isFar = (o: THREE.Object3D): boolean => { const m = (o as THREE.Mesh).material as THREE.Material | undefined; return !!m && !Array.isArray(m) && /^far[A-Z]/.test(m.customProgramCacheKey()); };
 /** The height of the highest thing drawn, in squares of a quarter of a metre, from the south-west corner. */
-const heights = (x0: number, y0: number): Float32Array => {
+export const heights = (x0: number, y0: number): Float32Array => {
   const { renderer, scene, camera } = lab, eye = new THREE.OrthographicCamera(-SIDE / 2, SIDE / 2, SIDE / 2, -SIDE / 2, 1, DEEP), was = renderer.getRenderTarget(), auto = renderer.shadowMap.autoUpdate, out = new Float32Array(PX * PX * 4), z = new Float32Array(PX * PX), away: [THREE.Object3D, number][] = [];
   scene.traverse((o) => { if (isFar(o)) { away.push([o, o.layers.mask]); o.layers.mask = 0; } });
   eye.up.set(0, 0, -1);

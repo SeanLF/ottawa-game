@@ -3,6 +3,8 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import type { Cover } from "./covers";
 import type { Fences } from "./fences";
+import { forms } from "./forms";
+import { withWorks } from "./works";
 
 export type Level = "near" | "far" | "speck";
 export type Shape = Record<"near" | "far", THREE.BufferGeometry> & { speck?: THREE.BufferGeometry };
@@ -34,5 +36,5 @@ export const stock = async (): Promise<{ data: Stock; shapes: Map<string, Shape>
     const name = o.name.slice(0, cut);
     found.set(name, { ...found.get(name), [o.name.slice(cut + 1)]: plain(m.geometry, m.matrixWorld) });
   });
-  return { data, shapes: found as Map<string, Shape> };
+  return { data: withWorks(data), shapes: new Map([...(found as Map<string, Shape>), ...forms()]) };
 };
