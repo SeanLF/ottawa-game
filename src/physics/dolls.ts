@@ -3,14 +3,15 @@ import { Quaternion, Vector3 } from "three";
 import { cellsOf, type Frame, frame, LIMBS, PIECES, type Placed, placed, piecesOf, type Root, type Sort } from "./body.ts";
 import numbers from "./numbers.json" with { type: "json" };
 import { DOLL, type Engine } from "./groups.ts";
+import { buoys, type Dips, type Level } from "./water.ts";
 
 /** `falls` as long as the physics moves him, and `lies` when he has come to rest: then he is told of once more and forgotten. */
 export const STATES = ["falls", "lies"] as const;
 export type State = (typeof STATES)[number];
 export interface Start { sort: Sort; root: Root; /** His bones now, twelve numbers each. */ cells: ArrayLike<number>; /** His own speed, in scene metres a second. */ speed: readonly [number, number, number]; /** What threw him without touching him: from where, and how fast that makes him. */ burst?: { from: readonly [number, number, number]; push: number }; /** Something light that met him: how fast that makes him as a whole, and how high over his feet it met him. */ blow?: { way: readonly [number, number, number]; high: number } }
 interface Cone { of: number; on: number; room: number; heavy: number; first: Quaternion }
-export interface Doll { sort: Sort; size: number; root: Root; state: State; age: number; still: number; /** How fast he was at first. */ first: number; pieces: Placed[]; bodies: Rapier.RigidBody[]; cones: Cone[] }
-const own = numbers.dolls, AHEAD = new Vector3(0, 0, 1), UP = new Vector3(0, 1, 0), ROUND = 0.04, /** How far behind the feet of somebody on his back his chest is, as the rules of the city count. */ CHEST = 0.9, LIFTS = 0.3, LEAST = 0.3, NARROW = 0.4;
+export interface Doll { sort: Sort; size: number; root: Root; state: State; age: number; still: number; /** How fast he was at first. */ first: number; pieces: Placed[]; bodies: Rapier.RigidBody[]; cones: Cone[]; /** Where water lifts each piece, once he is in it, and for how many seconds he has been. */ dips: Dips[]; wet: number }
+const own = numbers.dolls, AHEAD = new Vector3(0, 0, 1), UP = new Vector3(0, 1, 0), ROUND = 0.04, /** How far behind the feet of somebody on his back his chest is, as the rules of the city count. */ CHEST = 0.9, LIFTS = 0.3, LEAST = 0.3, NARROW = 0.4, THICK = 0.24, SWIRLS = 4, sea = numbers.water;
 const v = new Vector3(), q = new Quaternion(), a = new Quaternion(), b = new Quaternion(), rel = new Quaternion(), axis = new Vector3(), spin = new Vector3();
 /** How much of a blow each piece takes: most where it met him, and the whole man takes all of it. */
 export const struckAt = (highs: readonly number[], at: number): number[] => {
@@ -18,8 +19,8 @@ export const struckAt = (highs: readonly number[], at: number): number[] => {
   return takes.map((n) => n / mean);
 };
 /** People who fall, each made of eleven stiff pieces. `floor` is the height of the ground at a spot, or null where nobody knows it. */
-export const dolls = (R: Engine, world: Rapier.World, floor: (x: number, z: number) => number | null) => {
-  const all = new Map<number, Doll>();
+export const dolls = (R: Engine, world: Rapier.World, floor: (x: number, z: number) => number | null, water: Level = () => null) => {
+  const all = new Map<number, Doll>(), /** What the city calls the ground: the water where there is any. */ top = (x: number, z: number): number | null => water(x, z) ?? floor(x, z);
   const shapes = (f: Frame, i: number, size: number, k: number): Rapier.ColliderDesc[] => {
     const limb = LIMBS[i], { boxes = [], rods = [], heavy } = PIECES[limb], many = boxes.length + rods.length, hold = f.holds[i], dressed = (d: Rapier.ColliderDesc): Rapier.ColliderDesc => d.setMass((heavy * size ** 3) / many).setFriction(own.grip).setRestitution(0.05).setCollisionGroups(DOLL(k));
     return [
@@ -52,7 +53,7 @@ export const dolls = (R: Engine, world: Rapier.World, floor: (x: number, z: numb
       if (hinge) (made as Rapier.RevoluteImpulseJoint).setLimits(hinge[0], hinge[1]);
       if (cone) cones.push({ of: i, on: k, room: cone, heavy: heavy * size ** 5, first: pieces[k].turn.clone().invert().multiply(pieces[i].turn) });
     });
-    all.set(slot, { sort, size, root: { ...root }, state: "falls", age: 0, still: 0, first, pieces, bodies, cones });
+    all.set(slot, { sort, size, root: { ...root }, state: "falls", age: 0, still: 0, first, pieces, bodies, cones, dips: [], wet: 0 });
   };
   /** What muscles and joints allow: at first he keeps his pose, then only the end of what a joint can do pushes back. */
   const holds = ({ bodies, cones, age }: Doll, dt: number): void => {
@@ -74,6 +75,18 @@ export const dolls = (R: Engine, world: Rapier.World, floor: (x: number, z: numb
       bodies[on].applyTorqueImpulse(axis.negate(), true);
     }
   };
+  /** A chest full of air carries the rest of him, who weighs about as much as water. */
+  const floats = (d: Doll, dt: number): void => {
+    const p = d.pieces[0].at, level = water(p.x, p.z);
+    if (level === null || Math.min(...d.pieces.map(({ at }) => at.y)) > level + THICK) return;
+    if (!d.dips.length) {
+      d.dips = d.bodies.map((body, i) => { const at = body.translation(), com = v.copy(body.worldCom() as Vector3).sub(at as Vector3).applyQuaternion(q.copy(body.rotation() as Quaternion).invert()); return Float32Array.of(com.x, com.y, com.z, THICK * d.size, body.mass() / (LIMBS[i] === "chest" ? sea.breath : sea.people)); });
+      for (const body of d.bodies) body.setAngularDamping(SWIRLS);
+    }
+    let wet = 0;
+    d.bodies.forEach((body, i) => { wet += buoys(body, d.dips[i], water, dt); });
+    if (wet > 1) d.wet += dt;
+  };
   /** Nothing of him goes under the street, however hard it was hit. */
   const lifts = ({ bodies, size, root }: Doll): void => {
     for (const [i, body] of bodies.entries()) {
@@ -88,12 +101,12 @@ export const dolls = (R: Engine, world: Rapier.World, floor: (x: number, z: numb
   const laid = (d: Doll): void => {
     const f = frame(d.sort), hips = d.pieces[0].at, chest = v.copy(f.at("spine_05")).sub(f.holds[1]).multiplyScalar(d.size).applyQuaternion(d.pieces[1].turn).add(d.pieces[1].at), dx = hips.x - chest.x, dz = hips.z - chest.z, long = Math.hypot(dx, dz) || 1;
     d.root = { ...d.root, x: chest.x + (dx / long) * CHEST * d.size, z: chest.z + (dz / long) * CHEST * d.size, turn: Math.atan2(dx, dz) };
-    d.root.y = floor(d.root.x, d.root.z) ?? d.root.y;
+    d.root.y = top(d.root.x, d.root.z) ?? d.root.y;
   };
   return {
     all, begin, drop,
     alive: (): number => { let n = 0; for (const d of all.values()) if (d.state === "falls") n += 1; return n; },
-    before: (dt: number): void => { for (const d of all.values()) if (d.state === "falls") holds(d, dt); },
+    before: (dt: number): void => { for (const d of all.values()) if (d.state === "falls") { holds(d, dt); floats(d, dt); } },
     shift: (d: Doll, { x, z }: { x: number; z: number }): void => {
       if (!x && !z) return;
       d.root.x += x;
@@ -111,10 +124,10 @@ export const dolls = (R: Engine, world: Rapier.World, floor: (x: number, z: numb
         d.bodies.forEach((body, i) => { const p = body.translation(), r = body.rotation(), s = body.linvel(), v = Math.hypot(s.x, s.y, s.z); if (v > most) body.setLinvel({ x: (s.x * most) / v, y: (s.y * most) / v, z: (s.z * most) / v }, true); d.pieces[i].at.set(p.x, p.y, p.z); d.pieces[i].turn.set(r.x, r.y, r.z, r.w); fast = Math.max(fast, Math.min(v, most)); });
         d.root.x = d.pieces[0].at.x;
         d.root.z = d.pieces[0].at.z;
-        d.root.y = floor(d.root.x, d.root.z) ?? d.root.y;
+        d.root.y = top(d.root.x, d.root.z) ?? d.root.y;
         if (d.age >= own.tires && d.age - dt < own.tires) for (const body of d.bodies) { body.setAngularDamping(5); body.setLinearDamping(1.2); }
         d.still = fast < own.calm ? d.still + dt : 0;
-        if (d.still <= own.rests && d.age <= own.most) continue;
+        if (d.wet ? d.wet <= sea.comes : d.still <= own.rests && d.age <= own.most) continue;
         ends(d);
         laid(d);
         d.state = "lies";

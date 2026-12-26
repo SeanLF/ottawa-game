@@ -8,10 +8,10 @@
   "skaters": { "every": 7, "most": 46, "pace": [2.2, 5.6], "size": [0.93, 1.05], "sway": 0.3, "rightmost": 0.3889, "calm": 0.35, "room": 1.3, "ahead": 7, "edge": 3.2, "dream": 6 },
   "boats": { "every": 55, "most": 9, "edge": 4.5, "dream": 7, "months": [5, 10] },
   "kinds": [
-    { "name": "canoe", "today": 3, "dream": 6, "then": 4, "pace": 1.1, "seats": [-1.35, 1.25], "deep": 0.10 },
-    { "name": "kayak", "today": 4, "dream": 3, "then": 0, "pace": 1.5, "seats": [0], "deep": 0.10 },
-    { "name": "rowing", "today": 2, "dream": 3, "then": 5, "pace": 0.7, "seats": [-0.9, 0.7], "deep": 0.12 },
-    { "name": "tour", "today": 1, "dream": 1, "then": 0, "pace": 1.8, "seats": [], "deep": 0.42 }
+    { "name": "canoe", "long": 5, "today": 3, "dream": 6, "then": 4, "pace": 1.1, "seats": [-1.35, 1.25], "deep": 0.10 },
+    { "name": "kayak", "long": 4.2, "today": 4, "dream": 3, "then": 0, "pace": 1.5, "seats": [0], "deep": 0.10 },
+    { "name": "rowing", "long": 4, "today": 2, "dream": 3, "then": 5, "pace": 0.7, "seats": [-0.9, 0.7], "deep": 0.12 },
+    { "name": "tour", "long": 24, "today": 1, "dream": 1, "then": 0, "pace": 1.8, "seats": [], "deep": 0.42 }
   ],
   "winter": {
     "stairs": { "every": 30, "at": 6 },

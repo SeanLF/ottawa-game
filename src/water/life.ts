@@ -21,7 +21,7 @@ const chance = lots(4177), between = ([a, b]: number[]) => a + (b - a) * chance(
 const anyone = () => Math.floor(chance() * 4096);
 export const openIce = (snow: number) => snow >= rules.skating;
 export const wanted = (metres: number, every: number, most: number) => Math.min(most, Math.round(metres / every));
-export const waterside = async (scene: THREE.Scene, world: { snow: () => number; month: () => number}) => {
+export const waterside = async (scene: THREE.Scene, world: { snow: () => number; month: () => number; /** A boat drives there. */ wake?: (x: number, y: number, z: number, face: number, pace: number, long: number) => void }) => {
   const course = await laid(scene), folk = await company(scene), boots = await shod(scene, folk, false, rules.skaters.most), { list } = folk, fleet = rules.kinds.map((k) => boat(k.name, rules.room)), skaters: Skater[] = [], afloat: Afloat[] = [];
   for (const m of fleet) scene.add(m);
   const pose = (kind: number, name: string, fast = 1) => { const [first, count, fps] = list[kind].acts[name] ?? list[kind].acts.stand; return [first, count, fps * fast, chance() * count]; };
@@ -70,6 +70,7 @@ export const waterside = async (scene: THREE.Scene, world: { snow: () => number;
       m.setMatrixAt(m.count, place.compose(at3.set(at.x, at.z - deep + bob, -at.y), turn.setFromAxisAngle(up, at.face), one));
       m.count += 1;
       m.instanceMatrix.needsUpdate = true;
+      world.wake?.(at.x, at.y, at.z, at.face, b.pace, rules.kinds[b.what].long);
       seats.forEach((s, n) => { folk.put(b.crew[n].kind, at.x + Math.cos(at.face) * s, at.y + Math.sin(at.face) * s, at.z - deep - 0.16 + bob, at.face, 1, b.crew[n].act, b.crew[n].seed); });
     }
   };

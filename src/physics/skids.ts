@@ -2,16 +2,17 @@ import type * as Rapier from "@dimforge/rapier3d-compat";
 import { type Engine, RIDE, SKID } from "./groups.ts";
 import numbers from "./numbers.json" with { type: "json" };
 import { corners, type Hull } from "./rides.ts";
+import type { Level } from "./water.ts";
 
 /** A car that a crash has torn off its way, in scene metres: its middle on the ground, the way it faces as a turn about the vertical, its speed east and south, and how fast it turns. */
 export interface Skid { hull: Omit<Hull, "id">; at: readonly [number, number, number]; turn: number; kilos: number; speed: readonly [number, number]; spin: number }
 /** One more blow while it slides: what that adds to its speed east and south and to its turning. */
 export interface Kick { vx: number; vz: number; spin: number }
-const own = numbers.wheels, AXLE = 0.62, G = numbers.world.gravity, /** Half the height of its sides, more than any slope between two cars. */ TALL = 4;
-interface Sliding { body: Rapier.RigidBody; kilos: number; axles: readonly number[]; ground: number; age: number; calm: number; lies: boolean }
+const own = numbers.wheels, AXLE = 0.62, G = numbers.world.gravity, /** Half the height of its sides, more than any slope between two cars. */ TALL = 4, /** The ground falls away by so much at a bank. */ EDGE = 0.25, BESIDE = [[1, 0], [-1, 0], [0, 1], [0, -1]] as const;
+interface Sliding { body: Rapier.RigidBody; hull: Skid["hull"]; kilos: number; axles: readonly number[]; ground: number; age: number; calm: number; lies: boolean }
 const held = (v: number, most: number): number => Math.max(-most, Math.min(most, v));
 /** Cars that slide and turn until their tires have stopped them. They stay on their wheels, on whatever ground is under them. As nothing lifts or tips them, whatever pushes them back has to push level: a sloping hood would turn a push upwards into hundreds of metres a second sideways. So upright sides with all their weight meet walls, posts and each other, and their form meets only people and things. */
-export const skids = (R: Engine, world: Rapier.World, floor: (x: number, z: number) => number | null) => {
+export const skids = (R: Engine, world: Rapier.World, floor: (x: number, z: number) => number | null, water: Level = () => null) => {
   const all = new Map<number, Sliding>();
   const drop = (slot: number): void => { const had = all.get(slot); if (had) { world.removeRigidBody(had.body); all.delete(slot); } };
   return {
@@ -24,7 +25,7 @@ export const skids = (R: Engine, world: Rapier.World, floor: (x: number, z: numb
       for (const points of parts) { const shape = R.ColliderDesc.convexHull(points); if (shape) world.createCollider(shape.setMass(0).setFriction(numbers.rides.grip).setCollisionGroups(RIDE), body); }
       body.setLinvel({ x: speed[0], y: 0, z: speed[1] }, true);
       body.setAngvel({ x: 0, y: spin, z: 0 }, true);
-      all.set(slot, { body, kilos, axles: [hull.front * AXLE, hull.rear * AXLE], ground: at[1], age: 0, calm: 0, lies: false });
+      all.set(slot, { body, hull, kilos, axles: [hull.front * AXLE, hull.rear * AXLE], ground: at[1], age: 0, calm: 0, lies: false });
     },
     kick: (slot: number, { vx, vz, spin }: Kick): void => { const s = all.get(slot); if (!s) return; const v = s.body.linvel(), w = s.body.angvel(); s.body.setLinvel({ x: v.x + vx, y: 0, z: v.z + vz }, true); s.body.setAngvel({ x: 0, y: w.y + spin, z: 0 }, true); s.calm = 0; },
     fastest: (): number => { let most = 0; for (const { body, lies } of all.values()) if (!lies) { const { x, z } = body.linvel(); most = Math.max(most, Math.hypot(x, z)); } return most; },
@@ -39,6 +40,8 @@ export const skids = (R: Engine, world: Rapier.World, floor: (x: number, z: numb
         }
       }
     },
+    /** Those whose middle is over the edge of the water: from there on nothing holds them level. */
+    over: (): [number, Sliding][] => [...all].filter(([, { body, lies, ground }]) => { const { x, z } = body.translation(); return !lies && (water(x, z) !== null || (ground - (floor(x, z) ?? ground) > EDGE && BESIDE.some(([i, j]) => water(x + i, z + j) !== null))); }),
     after: (dt: number): void => {
       for (const s of all.values()) {
         if (s.lies) continue;

@@ -145,6 +145,8 @@ import type { Through } from "./through/open";
 import { dig, part, passages, roofAt } from "./under";
 import type { Dug } from "./under/dig";
 import { waterside } from "./water/life";
+import { marks as onWater } from "./water/marks.ts";
+import { driverOf } from "./taking/drivers.ts";
 import { pondAt } from "./water/skateway";
 import { events } from "./events";
 import { barred, frozen, iceAt } from "./rinks/ice";
@@ -255,7 +257,11 @@ const seats = late("seats", started().then(() => terrace(scene, () => stuff.now?
 const flags = late("flags", embassies(scene, land, POLES.map((p) => ({ ...p, country: "ca" }))));
 const drawn = late("drawn", started().then(() => pause(1200)).then(() => chalk(scene, blocks, land)));
 const painted = late("painted", started().then(() => pause(900)).then(() => murals(scene, blocks, land.height)));
-const canal = late("canal", started().then(() => waterside(life, { snow: () => day.air().snow, month: () => world.get().month })));
+/** What water shows of what falls in and what drives on it. */
+const ripples = onWater(scene);
+/** Open water that somebody can fall into: not the ice of winter, and not the river under a bridge that he stands on. */
+const openWater = (x: number, y: number): number | null => { if (uni.uSeason.value.x >= 0.5) return null; const at = land.wet(x, y); return at !== null && (levelAt(floor, x, y) ?? at) < at + 1 ? at : null; };
+const canal = late("canal", started().then(() => waterside(life, { wake: ripples.wake, snow: () => day.air().snow, month: () => world.get().month })));
 const feasts = late("events", started().then(() => events(life, props, land.height)));
 frozen.canal = land.wet;
 const rink = late("rinks", started().then(() => rinks(life, land.height)));
@@ -289,7 +295,8 @@ const crashed = (() => {
     slides: (box) => wheels.now?.slides(box) ?? null, heavy, speed: (box) => { const v = (box as { v?: number }).v ?? 0; return { vx: box.dx * v, vy: box.dy * v }; },
     others: () => [...(wheels.now?.rides ?? []), ...(wheels.now?.stands() ?? []), ...(buses.now?.rides ?? [])] as Other[],
     world: tumbling, people: () => (crowd.now?.people ?? []).filter((p) => !crowd.now?.parts.get(p)?.told), free: (x, y) => !land.solid(x, y),
-    met: (a, b, at, into) => { bang([a, b], b, at, into); }, now: () => uni.uT.value,
+    met: (a, b, at, into) => { bang([a, b], b, at, into); }, now: () => uni.uT.value, wet: openWater,
+    leaves: (box, at) => { const { model = "", own } = box as { model?: string; own?: number }, face = Math.atan2(at.y - (box as Other).y, at.x - (box as Other).x), p = own === undefined ? null : crowd.now?.alight(driverOf(model, own, false).body, { ...at, face }); if (p) tumbling.soaks(p); },
   });
   /** For something as heavy as a truck a car is no hindrance, and nothing else notes that it was hit. */
   const met = (box: object, him: { vx: number; vy: number; face: number; spin: number }, at: { x: number; y: number }, n: { x: number; y: number }): ReturnType<typeof cars.met> => {
@@ -551,6 +558,7 @@ tumbling.begins({
   height: (x, y) => levelAt(floor, x, y) ?? 0,
   walls: (x, y) => wallsNear(walker.walls(), x, y, (levelAt(floor, x, y) ?? 0) + 0.5),
   posts: land.posts,
+  wet: openWater, splashes: ripples.splash,
   free: (x, y) => !land.solid(x, y) && !walker.drowned(x, y),
   wheeled: () => [wheels.now?.rides ?? [], buses.now?.rides ?? [], frost.small(), halted()],
   his: () => { const { ride, x, y, z, face, goes } = walker.pose(), body = ride ? takes.body(ride) : null; return ride && body?.steel ? { of: walker, model: ride, x, y, z, face, vx: goes.x, vy: goes.y, front: body.front, rear: body.rear, wide: body.wide, heavy: weightOf(ride) } : null; },
@@ -577,7 +585,7 @@ const LIFE: readonly { name: string; out: boolean; part: (dt: number, out: boole
   { name: "bars", out: false, part: (dt) => { bars.step(dt); } },
   { name: "emotes", out: false, part: (dt) => { emotes.step(dt); } },
   { name: "witness", out: true, part: () => { witness.step(); } },
-  { name: "falls", out: true, part: (dt) => { if (crowd.now) tumbling.joins(crowd.now); crashed.step(); tumbling.step(dt); } },
+  { name: "falls", out: true, part: (dt) => { if (crowd.now) tumbling.joins(crowd.now); crashed.step(); tumbling.step(dt); ripples.step(me); } },
   { name: "wild", out: true, part: (dt) => { animals.now?.step(dt); } },
   { name: "crowd", out: true, part: (dt) => { crowd.now?.step(dt); } },
   { name: "music", out: false, part: () => { band({ style: world.get().style, leaves: takes.law.leaves() }); } },

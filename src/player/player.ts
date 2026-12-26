@@ -476,6 +476,8 @@ export const player = ({ blocks, land, camera, mall, rides, named, yields, clash
   const getsUp = (f: Tumble, body: Lying, dt: number): void => {
     const age = rising(f);
     if (age === null) return;
+    /** In the water nobody gets up: what brings him ashore takes over. */
+    if (!f.up && drowned(body.hips.x, body.hips.y)) { f.up = true; f.rises = 0; return; }
     if (!f.up) { f.up = true; f.rises = tumbling.his.rises({ ...(years().old ? { manner: "old", rate: 1.25 } : f.hard ? { rate: 1.4 } : { manner: "quick", rate: 1.2 }), level: (x, y, z) => { const to = surface(x, y, z + 0.6); return Math.abs(to - z) < 0.6 ? to : z; }, free: (x, y) => !solid(x, y) && !drowned(x, y) }); m.face = body.face; }
     tumbling.his.risen(age);
     if (world.get().camera !== "shoulder") { const more = wrap(body.face - me.look), most = COMES.most * Math.min(1, age / COMES.after) * dt; me.look = wrap(me.look + Math.max(-most, Math.min(most, more * (1 - Math.exp(-COMES.soon * dt))))); }

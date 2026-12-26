@@ -6,10 +6,10 @@ import { homeward } from "./line.ts";
 
 const SIZE = { front: 2.3, rear: -2.3, wide: 1.85 }, box = (x: number, y: number, face = 0, v = 0): Other & { kilos: number } => ({ x, y, z: 0, dx: Math.cos(face), dy: Math.sin(face), v, kilos: 1600, ...SIZE });
 const city = (all: (Other & { kilos: number })[], people: { x: number; y: number; z: number }[] = [], stuck: object[] = []) => {
-  const told: { skids: [object, Skid, Parameters<Site["world"]["skids"]>[2]][]; kicks: number[]; rests: number; met: number } = { skids: [], kicks: [], rests: 0, met: 0 };
+  const told: { skids: [object, Skid, Parameters<Site["world"]["skids"]>[2]][]; kicks: number[]; rests: number; met: number; sinks: number[][]; drowns: number; out: object[] } = { skids: [], kicks: [], rests: 0, met: 0, sinks: [], drowns: 0, out: [] };
   let t = 0;
-  const slides = (one: object): Slides | null => { const o = all.find((c) => c === one); return !o || stuck.includes(o) ? null : { model: "sedan", heavy: o.kilos, ...SIZE, x: o.x, y: o.y, z: 0, face: Math.atan2(o.dy, o.dx), vx: o.dx * o.v, vy: o.dy * o.v, begins: () => {}, moves: (x, y) => { Object.assign(o, { x, y }); }, rests: () => { told.rests += 1; } }; };
-  const cars = crashing({ slides, others: () => all, heavy: (o) => (o as (typeof all)[number]).kilos, speed: (o) => ({ vx: o.dx * o.v, vy: o.dy * o.v }), world: { skids: (...a) => told.skids.push(a) - 1, kicks: (slot) => { told.kicks.push(slot); } }, people: () => people, free: () => true, met: () => { told.met += 1; }, now: () => t });
+  const slides = (one: object): Slides | null => { const o = all.find((c) => c === one); return !o || stuck.includes(o) ? null : { model: "sedan", heavy: o.kilos, ...SIZE, x: o.x, y: o.y, z: 0, face: Math.atan2(o.dy, o.dx), vx: o.dx * o.v, vy: o.dy * o.v, begins: () => {}, moves: (x, y) => { Object.assign(o, { x, y }); }, rests: () => { told.rests += 1; }, sinks: (at, turn) => { told.sinks.push([...at, ...turn]); }, drowns: () => { told.drowns += 1; } }; };
+  const cars = crashing({ slides, others: () => all, heavy: (o) => (o as (typeof all)[number]).kilos, speed: (o) => ({ vx: o.dx * o.v, vy: o.dy * o.v }), world: { skids: (...a) => told.skids.push(a) - 1, kicks: (slot) => { told.kicks.push(slot); } }, people: () => people, free: () => true, met: () => { told.met += 1; }, now: () => t, wet: (x) => (x > 20 ? -2 : null), leaves: (one) => { told.out.push(one); } });
   return { cars, told, later: (s: number): void => { t += s; } };
 };
 const him = (vx: number, x = -4.7, y = 0) => bodyOf({ x, y, face: 0, vx, vy: 0, ...SIZE }, 1600);
@@ -75,4 +75,22 @@ test("with somebody before its nose it backs out, and shut in on all sides it st
   const from = { x: 0, y: 1, face: 1.3 }, home = homeward(from, east, 0, (p) => p.y < 2.2);
   assert.ok(home?.way.some((p) => p.way === -1) && home.way.every((p) => p.y < 2.6));
   assert.equal(homeward(from, east, 0, () => false), null);
+});
+test("a car over the edge is drawn as it lies in the water, its driver gets out once, and it is gone when it has sunk", () => {
+  const other = box(0, 0), { cars, told, later } = city([other]);
+  cars.met(other, him(14), { x: -2.3, y: 0 }, { x: -1, y: 0 });
+  const then = told.skids[0][2], lies = (x: number, z: number, tip: number, ends = false): void => { then(ends, Float32Array.from([0, x, z, 0, 0, 0, Math.sin(tip / 2), Math.cos(tip / 2), 5, 0, 0]), 1); };
+  lies(10, 0, 0);
+  assert.equal(told.sinks.length, 0);
+  lies(20, -0.5, -0.4);
+  assert.deepEqual([told.sinks.length, told.out.length], [1, 0], "it tips over the edge");
+  lies(24, -2.2, -0.3);
+  later(1);
+  lies(24, -2.2, -0.3);
+  assert.equal(told.out.length, 0);
+  later(2);
+  for (let k = 0; k < 3; k += 1) lies(24, -2.6, -0.3);
+  assert.deepEqual([told.out.length, told.drowns], [1, 0]);
+  lies(24, -5, -0.3, true);
+  assert.deepEqual([told.rests, told.drowns, cars.has(other)], [0, 1, false]);
 });
