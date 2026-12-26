@@ -24,6 +24,7 @@ let going: Going = { kept: initial, times: {} }, memory: Memory | null = null, r
 const heckles: Heckle[] = remarks.map(({ id, when, says }) => ({ id, says, when: row.shape.when.parse(when) }));
 const ears = new Set<() => void>(), told = (): void => { view = { won: going.kept.won, met: going.kept.met ?? [] }; ears.forEach((f) => { f(); }); };
 const keep = (): void => { if (!left.now) localStorage.setItem(KEY, JSON.stringify(both(going.kept, restoredAs(shape, saved())))); };
+/** Said at once, so that a new player who leaves early is not taken for an old one, who has these clothes already. */ keep();
 const heard = (e: Event): void => {
   if (glass.drove()) return;
   const { month, hour, style } = world.get(), now = { t: performance.now() / 1000, month, hour, city: style }, next = raise(feats, going, e, now, Date.now());
