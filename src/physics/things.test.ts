@@ -100,10 +100,10 @@ test("sixty things and a car stay in the budget of the worker", () => {
   const { s, goes } = world();
   s.hull({ id: 1, form: "car", front: 2.3, rear: -2.3, wide: 1.85 });
   for (let k = 0; k < THINGS; k += 1) s.throw(k, bin((k % 10) * 0.9, Math.floor(k / 10) * 0.9 - 3, { speed: [6, 0, (k % 3) - 1] }));
-  const all: number[] = [];
-  for (let n = 0; n < 120; n += 1) { const from = performance.now(); goes(1 / 60, () => [1, -3 + n * 0.15, 0, 0, 0, 9, 0]); all.push(performance.now() - from); }
-  const middle = all.sort((a, b) => a - b)[60];
-  console.log(`# sixty things: middle ${middle.toFixed(2)} ms, 95 of 100 under ${all[114].toFixed(2)} ms`);
-  assert.ok(middle < 12, `${middle} ms`);
+  const from = process.cpuUsage(), steps = 120;
+  for (let n = 0; n < steps; n += 1) goes(1 / 60, () => [1, -3 + n * 0.15, 0, 0, 0, 9, 0]);
+  const { user, system } = process.cpuUsage(from), each = (user + system) / 1000 / steps;
+  console.log(`# sixty things: ${each.toFixed(2)} ms of work a step`);
+  assert.ok(each < 12, `${each} ms`);
   assert.equal(THINGS, numbers.things.alive);
 });

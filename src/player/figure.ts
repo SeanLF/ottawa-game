@@ -97,7 +97,7 @@ export const figure = async (id: string, bones: number, frames: number, floor: T
   const back = new THREE.Matrix4(), shrinks = new THREE.Matrix4(), head = headOf(true), faces = (): void => { head.uOval.value = body.whole ? 0 : 1; if (!childOf(body.face)) lends(body.face, head); };
   fills();
   faces();
-  const skinned = new THREE.Mesh(body.summer, dress(new THREE.MeshStandardMaterial({ map: body.map, alphaTest: 0.45, roughness: 0.86, side: THREE.DoubleSide }), false, more, true, head)), shade = new THREE.Mesh(body.summer, dress(dark(), true, more, true)), whole = new THREE.Group();
+  const skinned = new THREE.Mesh(body.summer, dress(new THREE.MeshStandardMaterial({ map: body.map, alphaTest: 0.45, alphaToCoverage: true, roughness: 0.86, side: THREE.DoubleSide }), false, more, true, head)), shade = new THREE.Mesh(body.summer, dress(dark(), true, more, true)), whole = new THREE.Group();
   skinned.receiveShadow = shade.receiveShadow = true;
   skinned.frustumCulled = shade.frustumCulled = false;
   whole.add(skinned, shade);
