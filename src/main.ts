@@ -1,7 +1,7 @@
 import { engined } from "./drink/state.ts";
 import { embassies } from "./embassies";
 import * as THREE from "three";
-import { days, lure, nooks } from "./day";
+import { day as date, days, lure, nooks } from "./day";
 import { aftermath } from "./people/aftermath.ts";
 import { tumbling } from "./physics/city.ts";
 import { bangs } from "./crash/bangs";
@@ -117,6 +117,7 @@ import { deaf, wakes } from "./sound/ear";
 import { listens } from "./sound/listens";
 import { music } from "./sound/music";
 import { stagehand } from "./sound/stage";
+import { heard } from "./events/mass/areas";
 import { lies } from "./sound/mix";
 import { feet, steps as treads } from "./sound/steps";
 import { own } from "./sound/own";
@@ -600,8 +601,8 @@ const LIFE: readonly { name: string; out: boolean; part: (dt: number, out: boole
   { name: "falls", out: true, part: (dt) => { if (crowd.now) tumbling.joins(crowd.now); crashed.step(); tumbling.step(dt); loads.step(dt); ripples.step(me); } },
   { name: "wild", out: true, part: (dt) => { animals.now?.step(dt); } },
   { name: "crowd", out: true, part: (dt) => { crowd.now?.step(dt); } },
-  { name: "music", out: false, part: (_, out) => { const { style, hour, month } = world.get(); stage({ x: me.x, y: me.y, look: me.look, month: Math.round(month), hour, style: past() || style === "cyberpunk" ? null : me.dream > 0.5 ? "solarpunk" : "today", out: out && !walker.indoors() }); band({ style, leaves: takes.law.leaves() }); } },
-  { name: "talk", out: true, part: (dt) => { talk(dt, indoor?.aloft() ? [] : crowd.now?.people ?? []); } },
+  { name: "music", out: false, part: (_, out) => { const { style, hour, month } = world.get(); stage({ x: me.x, y: me.y, look: me.look, month: Math.round(month), day: date().day, hour, style: past() || style === "cyberpunk" ? null : me.dream > 0.5 ? "solarpunk" : "today", out: out && !walker.indoors() }); band({ style, leaves: takes.law.leaves() }); } },
+  { name: "talk", out: true, part: (dt) => { talk(dt, indoor?.aloft() ? [] : crowd.now?.people ?? [], heard(me.x, me.y)); } },
   { name: "wheels", out: true, part: (dt) => { wheels.now?.step(dt); } },
   { name: "alarms", out: true, part: () => { rung(uni.uT.value); } },
   { name: "buses", out: true, part: (dt) => { buses.now?.step(dt); } },

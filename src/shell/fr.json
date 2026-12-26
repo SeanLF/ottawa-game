@@ -21,6 +21,18 @@
  "The right mouse button aims, the left one fires.": "Le bouton droit de la souris vise, le gauche tire.",
  "You are hit. Back in {0}.": "Tu es touché. Retour dans {0}.",
  "Wave {0} is over.": "La vague {0} est terminée.",
+ "Wave {0} of {1}": "Vague {0} sur {1}",
+ "Fight in the air": "Combat aérien",
+ "Missiles: {0} of {1}": "Missiles : {0} sur {1}",
+ "Flares: {0} of {1}": "Leurres : {0} sur {1}",
+ "They give up.": "Ils abandonnent.",
+ "Nobody shoots here": "Ici, personne ne tire",
+ "Fire the cannon, in a fight in the air": "Tirer au canon, dans un combat aérien",
+ "Missile, once it is locked": "Missile, une fois la cible verrouillée",
+ "Flares against a missile": "Leurres contre un missile",
+ "Cannon": "Canon",
+ "Missile": "Missile",
+ "Flares": "Leurres",
  "Wave {0} is over: {1}.": "La vague {0} est terminée : {1}.",
  "{0} down": "{0} à terre",
  "{0} by the head": "{0} à la tête",
@@ -2904,5 +2916,6 @@
  "Pipe Band": "Corps de cornemuses",
  "Changing of the Guard": "Relève de la garde",
  "Fireworks, Major's Hill Park": "Feux d’artifice, parc Major",
- "Fireworks, LeBreton Flats": "Feux d’artifice, plaines LeBreton"
+ "Fireworks, LeBreton Flats": "Feux d’artifice, plaines LeBreton",
+ "Not on Canada Day": "Pas le jour de la fête du Canada"
 }

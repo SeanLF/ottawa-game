@@ -5,24 +5,28 @@ import band from "../../parade/band.json" with { type: "json" };
 import { GRAVE } from "../../taking/grave.ts";
 import shows from "../shows.json" with { type: "json" };
 import plan from "./areas.json" with { type: "json" };
-import { areas, inCrowd, offCrowd, rim, shutToday, today } from "./areas.ts";
+import { areas, inCrowd, offCrowd, rim, shutToday, thronged, today } from "./areas.ts";
 import { aside, BODIES, DYES, LEAST, muchAt, packed, ROOM, unpacked, WORN, wornBy } from "./look.ts";
 
 const point = z.tuple([z.number(), z.number()]), share = z.number().min(0).max(1);
 test("every area is an outline or a street, and its hours rise from the opening to midnight", () => {
   z.strictObject({ why: z.string(), days: z.array(point), memorial: z.number().min(25), lane: z.strictObject({ way: z.enum(Object.keys(band.ways) as [string]), half: z.number() }), areas: z.array(z.strictObject({ id: z.string(), shut: z.boolean().optional(), outline: z.array(point).min(3).optional(), line: z.array(point).min(2).optional(), half: z.number().optional(), many: z.number().max(3), faces: point, mingles: share, hours: z.array(z.tuple([z.number(), share])).min(2) }).refine((a) => (a.outline === undefined) !== (a.line === undefined && a.half === undefined))) }).parse(plan);
-  for (const { id, hours } of areas) { assert.ok(hours.every(([h], k) => !k || h > hours[k - 1][0]), id); assert.deepEqual([hours[0][0], hours.at(-1)![0]], [10, 24], id); }
+  for (const { id, hours } of areas) { assert.ok(hours.every(([h], k) => !k || h > hours[k - 1][0]), id); assert.deepEqual([Math.round(hours[0][0]), hours.at(-1)![0]], [id === "hill" || id === "wellington" ? 11 : 10, 24], id); }
 });
-test("the crowd is there from ten to midnight and fullest at one o'clock on the Hill and at ten in the evening at LeBreton", () => {
+test("the crowd is there from eleven, when the guard has left the lawn, to midnight and fullest at one o'clock on the Hill and at ten in the evening at LeBreton", () => {
   const at = (id: string, hour: number) => muchAt(areas.find((a) => a.id === id)!.hours, hour);
   assert.deepEqual([at("hill", 9.9), at("hill", 24.1)], [0, 0]);
-  for (let h = 10; h < 24; h += 0.25) { assert.ok(at("hill", h) > 0, `${h}`); assert.ok(at("hill", h) <= at("hill", 13)); assert.ok(at("lebreton", h) <= at("lebreton", 22)); }
+  assert.equal(at("hill", 10.5), 0);
+  for (let h = 11; h < 24; h += 0.25) { assert.ok(at("hill", h) > 0, `${h}`); assert.ok(at("hill", h) <= at("hill", 13)); assert.ok(at("lebreton", h) <= at("lebreton", 22)); }
 });
 test("whoever comes for the day, the jets or the fireworks stands in the middle of it, and only on that day", () => {
   Object.assign(today, { month: 7, day: 1 });
-  for (const { name, see: [x, y] } of shows.found) assert.ok(inCrowd(x, y) && [0, 1, 2, 3].every((k) => inCrowd(x + Math.cos(k * 1.57) * 12, y + Math.sin(k * 1.57) * 12)), name);
+  for (const { name, see: [x, y] } of shows.found.filter(({ id }) => ["canada-day-hill", "snowbirds", "fireworks", "fireworks-point"].includes(id))) assert.ok(inCrowd(x, y) && [0, 1, 2, 3].every((k) => inCrowd(x + Math.cos(k * 1.57) * 12, y + Math.sin(k * 1.57) * 12)), name);
   assert.ok(shutToday(-285, 200) && !shutToday(-1663, -523) && !inCrowd(GRAVE.x, GRAVE.y));
-  Object.assign(today, { month: 7, day: 2 });
+  assert.ok(!thronged(-160, 348), "nobody is in the way before they come");
+  Object.assign(today, { out: true });
+  assert.ok(thronged(-160, 348) && !thronged(GRAVE.x, GRAVE.y));
+  Object.assign(today, { month: 7, day: 2, out: false });
   assert.ok(!inCrowd(-160, 348) && !shutToday(-285, 200));
   assert.equal(offCrowd(areas[0], -160, 348), 0);
 });

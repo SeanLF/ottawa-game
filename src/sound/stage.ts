@@ -1,5 +1,5 @@
 import rows from "./stages.json" with { type: "json" };
-import { named, open, type Style, stands } from "../events/on.ts";
+import { all, named, open, type Style, stands } from "../events/on.ts";
 import { away, stand } from "./ear.ts";
 import { carried } from "./mix.ts";
 
@@ -9,11 +9,11 @@ export const stages: readonly Stage[] = rows;
 /** What is left of a stage's music so far away. */
 export const share = (far: number, { full, reach }: Pick<Stage, "full" | "reach">): number => { const k = 1 - Math.max(0, Math.min(1, (far - full) / (reach - full))); return k * k; };
 /** The stage he hears best, while its event is open. */
-export const nearest = (x: number, y: number, month: number, hour: number, style: Style, list = stages): { stage: Stage; share: number } | null => {
+export const nearest = (x: number, y: number, month: number, hour: number, style: Style, day: number | null = null, list = stages): { stage: Stage; share: number } | null => {
   let best: { stage: Stage; share: number } | null = null;
   for (const stage of list) {
-    const event = named.find(({ id }) => id === stage.id), k = share(Math.hypot(stage.at[0] - x, stage.at[1] - y), stage);
-    if (event && k > (best?.share ?? 0) && stands(event, month, style) && open(event, hour)) best = { stage, share: k };
+    const event = [...named, ...all].find(({ id }) => id === stage.id), k = share(Math.hypot(stage.at[0] - x, stage.at[1] - y), stage);
+    if (event && k > (best?.share ?? 0) && stands(event, month, style, day) && open(event, hour)) best = { stage, share: k };
   }
   return best;
 };
@@ -38,8 +38,8 @@ export const stagehand = () => {
     await by.own.play();
     now = { id: stage.id, ends };
   };
-  return ({ x, y, look, month, hour, style, out }: { x: number; y: number; look: number; month: number; hour: number; style: Style | null; out: boolean }): void => {
-    const near = out && style ? nearest(x, y, month, hour, style) : null, by = stand();
+  return ({ x, y, look, month, day, hour, style, out }: { x: number; y: number; look: number; month: number; day: number; hour: number; style: Style | null; out: boolean }): void => {
+    const near = out && style ? nearest(x, y, month, hour, style, day) : null, by = stand();
     own = by && near ? near.share : 0;
     if (!by) return;
     if (now && now.id !== near?.stage.id) { now.ends(); return; }

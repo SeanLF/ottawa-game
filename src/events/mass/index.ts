@@ -112,6 +112,8 @@ export const mass = async (scene: THREE.Object3D, camera: THREE.PerspectiveCamer
   const none: readonly Close[] = [], real: Close[] = [];
   return {
     bars,
+    /** Whether anybody of it is there now. */
+    stands: (): boolean => group.visible,
     /** Once a frame. `above`: over which place there is something to see, and for how many seconds. It gives those who are to be drawn as our people, without `folk` nobody. */
     step: (now: number, hour: number, due: boolean, above: { x: number; y: number; t: number } | null, folk: boolean): readonly Close[] => {
       let fresh = false;

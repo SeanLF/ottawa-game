@@ -56,7 +56,7 @@ export const canopy = (scene: THREE.Scene) => {
     w.all.position.y = w.low - gone * 1.2;
     w.all.visible = gone < 1;
   };
-  return (dt: number, p: Riding): void => {
+  return (dt: number, p: Pick<Riding, "x" | "y" | "z" | "face" | "lean" | "drop" | "under">): void => {
     const drop = p.drop ?? null, open = drop ? spread(drop) : 0;
     if (drop && !his) { his = old && old.cast > STAYS + SINKS ? old : made(); if (his === old) old = null; }
     if (old) falls(old, dt);

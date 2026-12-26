@@ -85,6 +85,5 @@ test("whoever picks Canada Day stands on the Hill's lawn when it is fullest, jus
   assert.ok(then && then.hour > 12.9 && then.hour < 13);
 });
 test("the search takes him to a show in the sky at the moment it begins", () => {
-  for (const e of named) { const show = Object.entries(sky).find(([id]) => id === e.id)?.[1] as { days: number[][]; from: number } | undefined; if (show) assert.deepEqual([show.days, show.from], [e.days, e.hours[0]]); }
-  for (const id of ["snowbirds", "fireworks"]) assert.ok(id in sky && named.some((e) => e.id === id), id);
+  for (const e of named.filter((f) => f.half === 0 && f.at === undefined && f.days)) { const show = Object.entries(sky).find(([id]) => id === e.id.split("-")[0])?.[1] as { days: number[][]; from: number } | undefined; assert.ok(show, `${e.id} has no show`); assert.deepEqual([show.days, show.from], [e.days, e.hours[0]]); }
 });

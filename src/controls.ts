@@ -15,7 +15,7 @@ export const mouse = [
 ];
 export const touch = glass.hands;
 
-const LONG = 250, ROOM = "base", LAYERS = ["riding", "fighter", "photo", "map", "find", "tell", "world", "sheet", "menu", "newer", "tennis", "armed", ...Object.keys(games), "dial", "wheel", "thumb", "over", "verdict", "sizing", "who", "cover"], FIELDS = ["search", "tell"];
+const LONG = 250, ROOM = "base", LAYERS = ["riding", "fighter", "photo", "map", "find", "tell", "world", "sheet", "menu", "newer", "dogfight", "tennis", "armed", ...Object.keys(games), "dial", "wheel", "thumb", "over", "verdict", "sizing", "who", "cover"], FIELDS = ["search", "tell"];
 const sets = controlSets.parse(raw), known = new Set(Object.values(sets).flatMap((s) => s.controls.map((c) => c.action)));
 const own = (): Remapping => {
   try {

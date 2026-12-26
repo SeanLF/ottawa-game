@@ -59,10 +59,9 @@ test("they come in summer at eleven and four when it is dry, and to LeBreton on 
   assert.deepEqual([at(5, 11), at(9, 16), at(7, 12), at(7, 9.9), at(7, 11, 12, 0.6)], [null, null, null, null, null]);
   assert.equal(at(7, 11, 1), "lebreton");
 });
-test("the guard changes at ten from 22 June to 31 August when it is dry, but not in the crowd of Canada Day", () => {
+test("the guard changes at ten from 22 June to 31 August when it is dry", () => {
   const at = (month: number, day: number, hour = 10, wet = 0) => dueOf({ month, hour, day, wet });
-  assert.deepEqual([at(6, 22), at(7, 15), at(8, 31), at(7, 2)], [GUARD, GUARD, GUARD, GUARD]);
-  assert.notEqual(at(7, 1), GUARD);
+  assert.deepEqual([at(6, 22), at(7, 15), at(8, 31), at(7, 1)], [GUARD, GUARD, GUARD, GUARD]);
   assert.deepEqual([at(6, 21), at(9, 1), at(7, 15, 9.9), at(7, 15, 11.5), at(7, 15, 10, 0.6)], [null, null, null, "hill", null]);
 });
 test("the guard has 24 people in two ranks that face each other on the lawn while the band is quiet", () => {
