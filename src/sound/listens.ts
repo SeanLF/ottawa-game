@@ -12,7 +12,7 @@ import { recorded, tells } from "./told.ts";
 
 const SIZES: Record<string, Moment> = { common: "small", rare: "large", "very rare": "rare" }, PAYS = 2300, /** Who reads it out needs nobody to call it out as well. */ READS = 12, FIVES = 5, MENU = ".menu";
 /** While a menu, the map or a search is open, what happens in the city waits, as its notice does. */
-const shut = (): boolean => !["none", "world"].includes(see("sheet")) || see("map") === "large" || see("finding") || see("telling");
+const shut = (): boolean => !["none", "world", "player"].includes(see("sheet")) || see("map") === "large" || see("finding") || see("telling");
 const sums = () => skills.all.reduce((n, s) => n + skills.level(s.id).at, 0);
 let waiting: Moment[] = [], was = shot();
 function shot() { return { open: shut(), sheet: see("sheet"), row: see("row"), wheel: see("wheel"), leaves: see("game")?.leaves?.now ?? 0 }; }

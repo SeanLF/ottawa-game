@@ -37,7 +37,7 @@ export type Mood = "graze" | "look" | "walk" | "sit" | "swim" | "float" | "heads
 interface Flight { from: Pair; to: Pair; at: number; long: number; high: number }
 export interface Bird extends Shown { coat: Coat; tail: Held["tail"]; mood: Mood; until: number; goal: Pair; v: number; parent: Bird | null; family: boolean; flight: Flight | null; still: number; /** How far it went since somebody looked at the ground before it. */ trod: number; /** When it pecked. */ bit: number }
 export interface Flock { home: Home; on: On; birds: Bird[]; /** The line they go in, one behind the other, and how far the first has come. */ line: { path: readonly Pair[]; s: number; long: number; road: boolean } | null; next: number; /** The one that goes for him, since when, and when it has had enough. */ angry: Angry | null; /** He shot at them: they come back at him, once. */ grudge: "none" | "comes" | "had"; cold: boolean; /** Who of the crowd is near, and which of them are no children. */ folk: readonly Passer[]; adults: readonly Passer[]; rests: number; close: number; gone: boolean }
-export interface Him extends Near { x: number; y: number; lift: number; vx?: number; vy?: number; /** Where he is no animal goes for him: indoors, and by the War Memorial. */ calm?: boolean }
+export interface Him extends Near { x: number; y: number; lift: number; vx?: number; vy?: number; /** Where he is no animal goes for him: indoors, and by the War Memorial. */ calm?: boolean; /** He was thrown and is not up again: she stands over him and waits. */ lies?: boolean }
 type Luck = () => number;
 type Spot = Pick<Him, "x" | "y">;
 const NEVER: Pair = [600, 900];

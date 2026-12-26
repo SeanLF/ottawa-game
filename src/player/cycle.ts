@@ -6,7 +6,7 @@ import { uni } from "../core";
 import { past } from "../past";
 import { actOf, start, steer, travel } from "../people/motion";
 import { type Figure, figure, MINE } from "./figure";
-import { mixture, who } from "../you/who";
+import { mixture, who, years } from "../you/who";
 import { hold } from "./hold";
 import { type Cyclist, riders } from "../riders";
 import { nodded } from "../rides/knock.ts";
@@ -29,7 +29,7 @@ export const cycle = async (scene: THREE.Scene, { model = "bike-hybrid", paint =
   let shown = false, pull = 0, his: Figure | null = null, asked = false, base = baseOf(make);
   const floor = { value: 0 }, { rows, people: seated } = people.seats, bendsOf = (v: Vehicle) => rows[(v.fit ?? "upright") as keyof typeof rows], poses = Math.max(...Object.values(rows).flatMap(({ ride, stop }) => [ride[0] + ride[1], stop[0] + stop[1]]));
   /** In the crowd he cannot hold a gun, and nobody there has a face that he put together: then he is drawn by himself, on the same poses. */
-  const alone = (): void => { asked = true; figure(MINE.body, 25, poses, floor, `seat-${seated[MINE.person].table}.pose`).then((made) => { his = made; made.whole.matrixAutoUpdate = false; made.whole.visible = false; scene.add(made.whole); }).catch((e: unknown) => { console.warn("no gun on the bike", String(e)); }); };
+  const alone = (): void => { asked = true; figure(MINE.body, 25, poses, floor, `seat-${seated[MINE.person].table}.pose`, false, false, false, "ride").then((made) => { his = made; made.whole.matrixAutoUpdate = false; made.whole.visible = false; scene.add(made.whole); }).catch((e: unknown) => { console.warn("no gun on the bike", String(e)); }); };
   let bends = bendsOf(make);
   /** In the 1890s he rides a bicycle of that time. */
   const mounts = (kind: number): void => { const v = yard.list[kind]; me.kind = kind; base = baseOf(v); bends = bendsOf(v); cars.setGeometryIdAt(0, shapeAt[kind * 2]); shade.setGeometryIdAt(0, shadeAt[kind * 2 + 1]); };
@@ -50,7 +50,7 @@ export const cycle = async (scene: THREE.Scene, { model = "bike-hybrid", paint =
     crew.begin();
     crew.step(me, pull, dt);
     const { tip, lift } = nodded(knock, p.nod), rears = p.trick?.pitch ?? 0, { ahead, up: high } = tipped(make.id === "bike-cargo" ? "cargo" : "bike", rears), roll = p.empty ? p.empty.roll : p.lean - me.move.down * 0.06;
-    place.compose(at.set(p.x + Math.cos(p.face) * ahead, p.z + 0.02 + lift + high, -p.y - Math.sin(p.face) * ahead), turn.setFromAxisAngle(up, p.face + (p.trick?.spin ?? 0) + Math.PI / 2), one).multiply(dive.makeRotationX(tip - rears - (p.trick?.rocks ?? 0))).multiply(tilt.makeRotationZ(roll));
+    place.compose(at.set(p.x + Math.cos(p.face) * ahead, p.z + 0.02 + lift + high, -p.y - Math.sin(p.face) * ahead), turn.setFromAxisAngle(up, p.face + (p.trick?.spin ?? 0) + Math.PI / 2), one.setScalar(years().size)).multiply(dive.makeRotationX(tip - rears - (p.trick?.rocks ?? 0))).multiply(tilt.makeRotationZ(roll));
     cars.setMatrixAt(0, place);
     shade.setMatrixAt(0, place);
     shade.visible = uni.uNight.value < 0.8;

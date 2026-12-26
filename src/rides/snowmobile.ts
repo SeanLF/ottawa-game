@@ -53,7 +53,7 @@ const band = (): THREE.BufferGeometry => {
 };
 export const snowmobile = async (scene: THREE.Scene, row: Wheels): Promise<Drawer> => {
   const { id, poses, bones, frames, acts, head }: About = await fetch("/models/folk/me-snowmobile.json").then((r) => { if (!r.ok) throw new Error(`me-snowmobile.json ${r.status}`); return r.json(); });
-  const floor = { value: 0 }, me = await figure(id, bones, frames, floor, poses, true), all = new THREE.Group(), body = new THREE.Group(), more = { uFloor: floor }, lit = dress(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.42, side: THREE.DoubleSide }), false, more, false), cast = dress(dark(), true, more, false);
+  const floor = { value: 0 }, me = await figure(id, bones, frames, floor, poses, true, false, false, "real"), all = new THREE.Group(), body = new THREE.Group(), more = { uFloor: floor }, lit = dress(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.42, side: THREE.DoubleSide }), false, more, false), cast = dress(dark(), true, more, false);
   const cap = await helmet(me, head, "bowl", [TODAY.helmet, DREAM.helmet], [lit, cast]);
   const pair = (g: THREE.BufferGeometry): THREE.Group => { const both = new THREE.Group(); for (const m of [lit, cast]) { const mesh = new THREE.Mesh(g, m); mesh.receiveShadow = true; mesh.frustumCulled = false; both.add(mesh); } return both; };
   const kinds = [[TODAY, false], [DREAM, true]].map(([paint, electric]) => { const hold = new THREE.Group(), p = paint as Paint, runners = [-1, 1].map((s) => { const one = pair(runner(p)); one.position.set(PIVOT, 0.012, s * STANCE); return one; }); hold.add(pair(chassis(p, Boolean(electric))), ...runners); return { hold, runners }; });

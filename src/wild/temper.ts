@@ -60,6 +60,7 @@ export const rages = (g: Habits, f: Flock, down: readonly Bird[], near: number, 
     const [next] = down.filter((b) => !b.parent && b.mood !== "fly" && b.mood !== "hiss" && off(b) < chase.gives).sort((a, b) => off(a) - off(b));
     if (next) { next.mood = "hiss"; angry.who.push(next); told("honk", next.x, next.y); }
   }
+  if (him.lies) { angry.last = t; return; }
   if (t - angry.last < chase.peck.every || far > chase.peck.near) return;
   const b = angry.who.reduce((a, c) => (off(c) < off(a) ? c : a));
   angry.pecks += 1;
