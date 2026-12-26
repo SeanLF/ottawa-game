@@ -29,6 +29,7 @@ test("after the War Memorial nobody jokes, and elsewhere every roll finds a line
   for (const what of ["arrest", "down", "sorry", "jail", "up"] as const) for (const style of ["today", "old", "solarpunk", "cyberpunk"] as const) for (const roll of [0, 0.5, 0.999, 1]) assert.ok(lineOf(what, style, false, roll));
   assert.equal(lineOf("arrest", "old", true, 0.3), "");
   assert.equal(lineOf("jail", "today", true, 0.3), "One night.");
+  for (const roll of [0, 0.5, 0.999]) assert.doesNotMatch(lineOf("hurt", "today", false, roll), /nothing|\$|nurse/, "after people got hurt nobody jokes about parking");
   for (const roll of [0, 0.5, 0.999]) assert.doesNotMatch(lineOf("plane", "today", false, roll), /nothing|\$14/, "a wrecked jet does not cost nothing");
 });
 test("the night in jail is dark, saying sorry is not, and it is light again when he stands up", () => {

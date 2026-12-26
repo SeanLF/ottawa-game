@@ -4,7 +4,7 @@
   "at": [245.205,80.873],
   "facing": 211,
   "street": 67.78,
-  "door": {"to":"Elgin Street","level":0,"open":1.2,"high":2.9,"thick":0.9,"leaves":"glass","case":{"wide":0.66,"high":1.55,"deep":1.5,"tone":"#cdbd9e","name":{"en":"Lord Elgin Hotel","fr":"Hôtel Lord Elgin"}}},
+  "door": {"to":"Elgin Street","level":0,"open":1.2,"high":2.9,"thick":0.9,"leaves":"revolving","case":{"wide":0.66,"high":1.55,"deep":1.5,"tone":"#cdbd9e","name":{"en":"Lord Elgin Hotel","fr":"Hôtel Lord Elgin"}}},
   "cities": ["today","solarpunk","cyberpunk"],
   "lined": "stone",
   "clad": {"stone":"ashlar"},
@@ -12,7 +12,7 @@
     {"level":0,"z":0}
   ],
   "rooms": [
-    {"id":"entrance","name":"Entrance","level":0,"box":[-5,0.9,5,7.6],"high":4.2,"walls":"stone","floor":"marble","ceiling":{"kind":"beams","across":3,"along":2,"deep":0.24},"foot":0.3},
+    {"id":"entrance","name":"Entrance","level":0,"box":[-5,1.7,5,7.6],"high":4.2,"walls":"stone","floor":"marble","ceiling":{"kind":"beams","across":3,"along":2,"deep":0.24},"foot":0.3},
     {"id":"lobby","name":"Lobby","level":0,"box":[-13.6,8.6,12,20],"high":4.4,"walls":"stone","floor":"marble","ceiling":{"kind":"tray","border":1.7,"deep":0.4},"foot":0.3,"stand":{"at":[0,9.5],"turn":90}},
     {"id":"lounge","name":"Lounge","level":0,"box":[-13.6,21,-1.8,36.6],"high":4.4,"walls":"plaster","panel":2.7,"floor":"carpet","ceiling":{"kind":"tray","border":1.2,"deep":0.3},"foot":0.2,"stand":{"at":[-5.4,22.2],"turn":105}},
     {"id":"macdonald","name":"MacDonald Room","level":0,"box":[-16.6,37.6,-1.2,44.3],"high":3.6,"walls":"plaster","panel":0.9,"floor":"carpet","ceiling":{"kind":"tray","border":0.9,"deep":0.2},"foot":0.2},
@@ -23,6 +23,7 @@
     {"id":"restaurant","name":"Restaurant","level":0,"box":[23.4,9.6,44.6,20],"high":4.2,"walls":"plaster","panel":1.2,"floor":"wood","ceiling":{"kind":"beams","across":5,"along":2,"deep":0.24},"foot":0.2,"stand":{"at":[24.5,13.7],"turn":0}}
   ],
   "ways": [
+    {"box":[-1.2,0.9,1.2,1.7],"level":0,"high":2.9},
     {"box":[-1.2,7.6,1.2,8.6],"level":0,"high":3},
     {"box":[-4.57,7.6,-2.23,8.6],"level":0,"high":2.9},
     {"box":[2.23,7.6,4.57,8.6],"level":0,"high":2.9},
@@ -63,9 +64,7 @@
   ],
   "columns": [],
   "things": [
-    {"kind":"revolving","level":0,"at":[-3.4,8.1],"turn":90},
-    {"kind":"revolving","level":0,"at":[3.4,8.1],"turn":90},
-    {"kind":"globe","level":0,"at":[0,2.2],"step":[0,2.3],"count":2,"up":2.75,"size":[0.5,1.4]},
+    {"kind":"globe","level":0,"at":[0,4],"step":[0,2.2],"count":2,"up":2.75,"size":[0.5,1.4]},
     {"kind":"pillar","level":0,"at":[-2.4,17.4],"size":[0.9,4.4]},
     {"kind":"pillar","level":0,"at":[8.8,17.4],"size":[0.9,4.4]},
     {"kind":"reception","level":0,"at":[3.2,17.4],"turn":-90,"size":[9]},
@@ -261,7 +260,7 @@
   ],
   "stalls": [{"goods":"coffee","level":0,"at":[-41,14.5],"turn":-90,"en":"Coffee","fr":"Café"}],
   "walks": [
-    {"level":0,"busy":5,"line":[[0,2.4],[0,10.2],[-2.2,12.8],[-1.6,15],[3.4,15],[8.4,14.6],[14.6,14.2],[21.6,13.7],[27.4,13],[43,12.8]]},
+    {"level":0,"busy":5,"line":[[0,3.6],[0,10.2],[-2.2,12.8],[-1.6,15],[3.4,15],[8.4,14.6],[14.6,14.2],[21.6,13.7],[27.4,13],[43,12.8]]},
     {"level":0,"busy":4,"line":[[-1.6,15],[-7.4,14.6],[-7.4,18.6],[-4.8,22],[-4.8,35.4],[-5.1,38.8]]},
     {"level":0,"busy":4,"line":[[-7.4,14.6],[-15.4,16],[-30.6,15.4],[-34,14.5],[-37.8,12.6],[-38.2,8.8]]}
   ],
@@ -274,8 +273,8 @@
     "cyberpunk": {"stone":"#7a7f88","vault":"#95a5d0","trim":"#8c94a4","wood":"#574740","floor":"#6c727b","metal":"#a59d88","cloth":"#3d6a78","carpet":"#3c4560","ruby":"#7a3560","moss":"#3f7a6d","lamp":"#c9e4f2","warm":0}
   },
   "plants": [
-    {"level":0,"piece":"planter","at":[-4.35,1.6],"r":0.45,"in":["today","cyberpunk","solarpunk"]},
-    {"level":0,"piece":"planter","at":[4.35,1.6],"r":0.45,"in":["today","cyberpunk","solarpunk"]},
+    {"level":0,"piece":"planter","at":[-4.35,2.4],"r":0.45,"in":["today","cyberpunk","solarpunk"]},
+    {"level":0,"piece":"planter","at":[4.35,2.4],"r":0.45,"in":["today","cyberpunk","solarpunk"]},
     {"level":0,"piece":"planter","at":[-5.8,9.4],"r":0.45,"in":["today","cyberpunk","solarpunk"]},
     {"level":0,"piece":"planter","at":[5.6,9.4],"r":0.45,"in":["today","cyberpunk","solarpunk"]},
     {"level":0,"piece":"fern","at":[-2.4,18.7],"r":0.45,"in":["today","cyberpunk","solarpunk"]},
@@ -318,6 +317,7 @@
   ],
   "guesses": [
     "guess: the covered way for cars is an entrance room here, and a doorway of stone stands before its front, because the outside of the house has no opening there.",
+    "guess: one revolving door in the front; the plan shows two with a plain door between them, and the front of the house here has room for one.",
     "guess: the height of every room, and all sizes but those of the two meeting rooms, taken from the plan by eye; the plan and the map do not agree on where the entrance lies between the wings.",
     "guess: walls of light stone and squares of marble in the lobby; the plan does not say what they are made of.",
     "guess: the desk is straight, on the plan it is a little curved.",

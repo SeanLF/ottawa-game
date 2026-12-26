@@ -4,7 +4,7 @@ import data from "./trial.json" with { type: "json" };
 
 const n = z.number().positive();
 export const trial = z.strictObject({
-  hour: n.max(24), offer: n, reach: n, map: n, sprint: n, startle: n,
+  hour: n.max(24), offer: n, reach: n, /** So near the tray he may take it. */ take: n, map: n, sprint: n, startle: n,
   walk: n, run: n, flee: n, eat: n, browse: n, browseEvery: n, honkEvery: n,
   gap: n, trail: n, patrol: n,
   escort: n, bonus: n, reward: n.int(), bird: z.tuple([z.number(), z.number(), z.number().int()]),

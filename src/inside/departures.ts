@@ -1,5 +1,4 @@
 import * as THREE from "three";
-import { oneDrawing } from "../onecopy";
 import { type Blueprint, heightOf } from "./blueprint.ts";
 import { nextOf } from "./timetable.ts";
 
@@ -12,7 +11,7 @@ export const departures = (h: Hall) => {
     const c = document.createElement("canvas"), g = c.getContext("2d");
     if (!g) throw new Error("no canvas for the departures");
     Object.assign(c, { width: WIDE, height: TALL });
-    const map = oneDrawing(new THREE.CanvasTexture(c)), m = new THREE.Mesh(new THREE.PlaneGeometry(b.wide, b.wide * TALL / WIDE), new THREE.MeshBasicMaterial({ map })), a = b.turn * Math.PI / 180, back = new THREE.Mesh(new THREE.BoxGeometry(b.wide + 0.12, b.wide * TALL / WIDE + 0.12, 0.1), new THREE.MeshBasicMaterial({ color: BOARD }));
+    const map = new THREE.CanvasTexture(c), m = new THREE.Mesh(new THREE.PlaneGeometry(b.wide, b.wide * TALL / WIDE), new THREE.MeshBasicMaterial({ map })), a = b.turn * Math.PI / 180, back = new THREE.Mesh(new THREE.BoxGeometry(b.wide + 0.12, b.wide * TALL / WIDE + 0.12, 0.1), new THREE.MeshBasicMaterial({ color: BOARD }));
     map.colorSpace = THREE.SRGBColorSpace;
     map.anisotropy = 8;
     m.position.set(b.at[0] + 0.07 * Math.cos(a), heightOf(h, b.level) + b.up, -(b.at[1] + 0.07 * Math.sin(a)));

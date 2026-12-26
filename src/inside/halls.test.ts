@@ -102,6 +102,9 @@ for (const h of HALLS.flatMap((one) => one.cities.map((style) => { const h = sta
   if (round.length) test(`${h.name}: a door that turns fills a doorway, so nobody squeezes past it`, () => {
     for (const t of round) { const [x, y] = t.at, w = h.ways.find(({ box: [x0, y0, x1, y1] }) => x > x0 && x < x1 && y > y0 && y < y1); assert.ok(w, `it stands free at ${t.at}`); const [x0, y0, x1, y1] = w.box, wide = Math.abs(Math.sin(t.turn)) > 0.5 ? x1 - x0 : y1 - y0, spare = wide / 2 - t.wide / 2; assert.ok(spare > 0 && spare < 0.12, `${spare}`); assert.ok(w.high > 2.85, `${w.high}`); }
   });
+  if (round.length) test(`${h.name}: a door that turns stands in the front of the house, and none stands in a room`, () => {
+    for (const t of round) assert.ok(doorsOf(h).some((d) => { const a = d.turn * Math.PI / 180, r = t.wide / 2; return Math.hypot(t.at[0] - d.at[0] - Math.cos(a) * r, t.at[1] - d.at[1] - Math.sin(a) * r) < 0.05; }), `the one at ${t.at} does not touch the street`);
+  });
   test(`${h.name}: it is light enough to draw`, () => {
     for (const part of partsOf(h)) {
       const kit = Object.fromEntries(STUFFS.map((k) => [k, new Mason()])) as Kit;

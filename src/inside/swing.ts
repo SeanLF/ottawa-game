@@ -8,14 +8,14 @@ import { Shell, type Tint } from "./shell";
 import { plates } from "./signs";
 
 const WOOD: Tint = [0.2, 0.09, 0.033], BRASS: Tint = [0.75, 0.52, 0.2], BRONZE: Tint = [0.15, 0.085, 0.034], OUT = 0.05, WIDE = 1.9, SQUARE = 1.45, PEOPLE = 1.8, MORE = 3, PROUD = 0.16;
-interface Doorway extends Pick<Blueprint, "approach" | "at" | "facing" | "street"> { door: Pick<Blueprint["door"], "case" | "leaves">; /** How high the leaves are, where there is glass over them. */ tall?: number; tint?: Tint; /** Half the width of the bright sheet that stands for the street. */ sheet?: number; /** How near he comes before they open. */ wake?: number }
-/** The old doors of a house: two leaves of wood and glass, or heavy ones of bronze or wood, that open to the street before whoever comes. */
-export const swings = (outdoors: THREE.Scene, hall: THREE.Object3D, { door: { case: frame, leaves: made }, approach, tall, tint: own1 = WOOD, sheet, wake = sizes.wake, ...site }: Doorway) => (gates: Lanes): Leaves => {
+interface Doorway extends Pick<Blueprint, "approach" | "at" | "facing" | "street"> { /** Its other doors, when their leaves are of another kind. */ gates?: readonly Pick<Blueprint["gates"][number], "leaves">[]; door: Pick<Blueprint["door"], "case" | "leaves">; /** How high the leaves are, where there is glass over them. */ tall?: number; tint?: Tint; /** Half the width of the bright sheet that stands for the street. */ sheet?: number; /** How near he comes before they open. */ wake?: number }
+/** The old doors of a house: two leaves of wood and glass, or heavy ones of bronze or wood, that open to the street before whoever comes. Where a door turns, leaves of glass stand for it as long as one does not look in; the door itself is drawn in revolving.ts. */
+export const swings = (outdoors: THREE.Scene, hall: THREE.Object3D, { door: { case: frame, leaves: first }, gates: others = [], approach, tall, tint: own1 = WOOD, sheet, wake = sizes.wake, ...site }: Doorway) => (gates: Lanes): Leaves => {
   const own = new THREE.Group(), day = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }), bright = new Shell(), wood = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.45 }), glass = new THREE.MeshStandardMaterial({ color: 0xdfeaea, transparent: true, opacity: 0.16, roughness: 0.05, side: THREE.DoubleSide, depthWrite: false });
-  const solid = made !== "glass", body = made === "bronze" ? BRONZE : own1, back = new Map<object, THREE.Object3D>(), street = new THREE.Group();
-  const all = gates.all.map((l) => {
-    const { door } = l, high = tall ?? l.high, open = openOf(door);
-    bright.wall([...spotOf(door, -(sheet ?? open), sizes.front + 0.02), ...spotOf(door, sheet ?? open, sizes.front + 0.02)] as Segment, door.street, door.street + l.high, [1, 1, 1], false);
+  const kinds = [first, ...others.map((g) => g.leaves ?? first)], back = new Map<object, THREE.Object3D>(), street = new THREE.Group(), steady = new Shell();
+  const all = gates.all.map((l, nth) => {
+    const { door } = l, high = tall ?? l.high, open = openOf(door), made = kinds[nth] ?? first, round = made === "revolving", solid = made === "bronze" || made === "wood", body = made === "bronze" ? BRONZE : own1;
+    (solid ? bright : steady).wall([...spotOf(door, -(sheet ?? open), sizes.front + 0.02), ...spotOf(door, sheet ?? open, sizes.front + 0.02)] as Segment, door.street, door.street + l.high, [1, 1, 1], false);
     const within = new THREE.Group();
     if (solid) { back.set(l, within); street.add(within); }
     const leaves = [-1, 1].map((side) => {
@@ -26,11 +26,11 @@ export const swings = (outdoors: THREE.Scene, hall: THREE.Object3D, { door: { ca
         for (let k = 0; k < rows; k += 1) for (const q of [0.06, 0.53]) { s.box(line(long * q, long * (q + 0.41)), 0.14 + tall * k, 0.04 + tall * (k + 1), 0.12, body.map((v) => v * 1.35) as Tint); s.box(line(long * (q + 0.07), long * (q + 0.34)), 0.3 + tall * k, tall * (k + 1) - 0.12, 0.15, body); }
         s.box(line(long - 0.13, long - 0.07), 0.8, 1.9, 0.24, BRASS);
       } else for (const [a, b, low, top] of [[0, 0.14, 0, high], [long - 0.14, long, 0, high], [0.14, long - 0.14, 0, 0.5], [0.14, long - 0.14, high - 0.2, high]]) s.box(line(a, b), low, top, 0.05, body);
-      if (made === "glass") { s.box(line(long - 0.09, long - 0.05), 0.85, 1.3, 0.12, BRASS); pane.wall(line(0.14, long - 0.14), 0.5, high - 0.2, [1, 1, 1], false); }
+      if (!solid) { s.box(line(long - 0.09, long - 0.05), 0.85, 1.3, 0.12, BRASS); pane.wall(line(0.14, long - 0.14), 0.5, high - 0.2, [1, 1, 1], false); }
       const m = s.mesh(wood);
       m.castShadow = true;
       hinge.add(m);
-      if (made === "glass") hinge.add(pane.mesh(glass, 3));
+      if (!solid) hinge.add(pane.mesh(glass, 3));
       hinge.position.set(x, door.street, -y);
       own.add(hinge);
       if (solid) { const same = hinge.clone(); same.rotation.y = Math.atan2(-door.out[0], door.out[1]); within.add(same); }
@@ -44,10 +44,10 @@ export const swings = (outdoors: THREE.Scene, hall: THREE.Object3D, { door: { ca
       const m = s.mesh(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 }));
       m.castShadow = true;
       own.add(m);
-      const name = frame.name && plates([{ ...frame.name, at: [...spotOf(door, 0, sizes.front + 0.1), top + frame.high / 2], turn: Math.atan2(door.out[1], door.out[0]) * 180 / Math.PI, tip: 0, wide: Math.min(4 * (frame.high - 0.3), 2 * open) }]);
+      const name = !nth && frame.name && plates([{ ...frame.name, at: [...spotOf(door, 0, sizes.front + 0.1), top + frame.high / 2], turn: Math.atan2(door.out[1], door.out[0]) * 180 / Math.PI, tip: 0, wide: Math.min(4 * (frame.high - 0.3), 2 * open) }]);
       if (name) own.add(name);
     }
-    return { lane: l, leaves, shut: Math.atan2(-door.out[0], door.out[1]), wide: -1 };
+    return { lane: l, leaves, solid, round, shut: Math.atan2(-door.out[0], door.out[1]), wide: -1 };
   });
   if (approach?.steps.length) {
     const { page } = placed(site), s = new Shell(), c = new THREE.Color(approach.tone), tint: Tint = [c.r, c.g, c.b];
@@ -58,14 +58,16 @@ export const swings = (outdoors: THREE.Scene, hall: THREE.Object3D, { door: { ca
   }
   outdoors.add(own);
   const daylight = bright.mesh(day);
-  street.add(daylight);
+  street.add(daylight, steady.mesh(day));
   hall.add(street);
   return {
-    day, street, own, proud: solid ? PROUD : 0,
+    day, street, own, proud: all.some((one) => one.solid) ? PROUD : 0,
     /** Whether its leaves are shut and nobody can look through them. */
-    closed: (l) => solid && (all.find((one) => one.lane === l)?.wide ?? 0) <= 0,
+    closed: (l) => { const one = all.find((a) => a.lane === l); return !one || (one.solid && one.wide <= 0); },
+    sees: (open) => { for (const { lane, leaves, round } of all) if (round) for (const { hinge } of leaves) hinge.visible = !open.has(lane); },
     step: (dt, who, x, y, pace, may) => {
       for (const one of all) {
+        if (one.round) continue;
         const { door } = one.lane, near = (px: number, py: number, room: number): boolean => Math.abs(outOf(door, px, py) - sizes.front) < room && Math.hypot(px - door.at[0], py - door.at[1]) < room + 1;
         let goal = near(x, y, Math.max(wake, pace * 1.1)) ? 1 : 0;
         if (!goal && Math.hypot(x - door.at[0], y - door.at[1]) < 60) for (const list of who) for (const p of list) if (near(p.x, p.y, PEOPLE)) goal = 1;
@@ -76,7 +78,7 @@ export const swings = (outdoors: THREE.Scene, hall: THREE.Object3D, { door: { ca
         const same = back.get(one.lane);
         if (same) { same.visible = next === 0; daylight.visible = next > 0; }
         const ease = 1 - (1 - next) ** MORE;
-        for (const { hinge, side } of one.leaves) hinge.rotation.y = one.shut - side * ease * (solid ? SQUARE : WIDE);
+        for (const { hinge, side } of one.leaves) hinge.rotation.y = one.shut - side * ease * (one.solid ? SQUARE : WIDE);
       }
     },
   };

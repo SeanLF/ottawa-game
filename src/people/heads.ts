@@ -74,14 +74,14 @@ if (vKind > 1.5) {
   vec2 deep = eyeAt - vec2(dot(to, side), dot(to, cross(way, side))) * ${f(rows.eye.deep)} * (1.0 - smoothstep(${f(rows.eye.iris * 0.7)}, ${f(rows.eye.iris * 1.05)}, length(eyeAt)));
   float far = length(deep), turn = atan(deep.y, deep.x), soft = fwidth(length(eyeAt)) + 0.008, ray = 0.5 * threadAt(turn, 38.0, far * 9.0) + 0.5 * threadAt(turn + far, 90.0, far * 5.0);
   vec3 iris = texture2D(map, (vec2(2.263, 0.927) + deep * ${f(rows.eye.scale)}) / vec2(3.0, 2.0)).rgb, white = texture2D(map, (vec2(2.263, 0.927) + eyeAt * (${f(rows.eye.clean)} / max(length(eyeAt), 0.001)) * ${f(rows.eye.scale)}) / vec2(3.0, 2.0)).rgb;
-  white = mix(vec3(dot(white, vec3(0.2126, 0.7152, 0.0722))), white, 0.5) * mix(vec3(1.0), vec3(1.0, 0.82, 0.77), smoothstep(0.55, 0.95, abs(d.x)));
+  white = mix(vec3(dot(white, vec3(0.2126, 0.7152, 0.0722))), white, 0.7) * mix(vec3(1.0), vec3(1.0, 0.82, 0.77), smoothstep(0.55, 0.95, abs(d.x)));
   iris *= ${f(rows.eye.light)} * (0.55 + 0.95 * ray) * (1.0 - 0.6 * smoothstep(${f(rows.eye.iris * 0.72)}, ${f(rows.eye.iris)}, far)); iris *= smoothstep(${f(rows.eye.pupil)} - soft, ${f(rows.eye.pupil)} + soft, far);
   diffuseColor = vec4(mix(iris, white * ${f(rows.eye.white)}, smoothstep(${f(rows.eye.iris)} - soft - 0.012, ${f(rows.eye.iris)} + soft + 0.012, length(eyeAt))), 1.0); pored = 0.0; wet = 1.0;
 }
 #endif`;
 const SLOPE = `
 #ifdef FINE
-if (vKind > 1.5) { vec3 way = normalize(vAxis); normal = normalize(vNormal); normal = normalize(normal + (normal - way * dot(normal, way)) * ${f(rows.eye.bulge)} * (1.0 - smoothstep(${f(rows.eye.iris * 0.95)}, ${f(rows.eye.iris * 1.15)}, length(eyeAt)))); }
+if (vKind > 1.5) { vec3 way = normalize(vAxis); normal = normalize(vNormal); float white1 = smoothstep(${f(rows.eye.iris * 0.95)}, ${f(rows.eye.iris * 1.2)}, length(eyeAt)); normal = normalize(normal + way * ${f(rows.eye.even)} * white1 + (normal - way * dot(normal, way)) * ${f(rows.eye.bulge)} * (1.0 - smoothstep(${f(rows.eye.iris * 0.95)}, ${f(rows.eye.iris * 1.15)}, length(eyeAt)))); }
 #endif
 if (pored > 0.0) {
   vec3 px = dFdx(-vViewPosition), py = dFdy(-vViewPosition); vec2 tx = dFdx(faceAt), ty = dFdy(faceAt);
@@ -104,10 +104,10 @@ if (pored > 0.0) { vec3 wide = vec3(${rows.through.map(f).join()}); float lit = 
 #endif
 if (pored > 0.0) { vec3 from = normalize(geometryViewDir + 0.6 * (viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz + vec3(0.4, 0.0, 0.0)); reflectedLight.indirectDiffuse += pored * ${f(rows.soft)} * max(0.0, dot(geometryNormal, from)) * above * BRDF_Lambert(material.diffuseColor); }
 if (wet > 0.0) { vec3 sky = reflect(-geometryViewDir, geometryNormal); float up = (vec4(sky, 0.0) * viewMatrix).y; reflectedLight.indirectSpecular += wet * smoothstep(0.25, 0.62, up) * ${f(rows.glint)} * above; }`;
-/** Under the lids, in the nostrils and between the lips less light comes in; the lids shade an eye from the sun too. */
+/** Under the lids, in the nostrils and between the lips less light comes in; the lids shade an eye from the sun too, and most of the room that a wet eye would mirror is hidden from it. */
 const SHADED = `
 #ifdef FINE
-if (vKind > 0.5) { float open = vKind > 1.5 ? mix(${f(rows.eye.shade)}, 1.0, smoothstep(0.15, 0.85, vShade)) : mix(1.0, vShade, ${f(rows.hollows)}); reflectedLight.indirectDiffuse *= open; reflectedLight.indirectSpecular *= open; reflectedLight.directDiffuse *= vKind > 1.5 ? open : 1.0; }
+if (vKind > 0.5) { float open = vKind > 1.5 ? mix(${f(rows.eye.shade)}, 1.0, smoothstep(0.15, 0.85, vShade)) : mix(1.0, vShade, ${f(rows.hollows)}); reflectedLight.indirectDiffuse *= open; reflectedLight.indirectSpecular *= vKind > 1.5 ? open * ${f(rows.eye.mirror)} : open; reflectedLight.directDiffuse *= vKind > 1.5 ? open : 1.0; }
 #endif`;
 /** Adds all that to the picture of a person, after his clothes. */
 export const faced = (s: { fragmentShader: string; uniforms: Record<string, THREE.IUniform> }, head: Head): void => {

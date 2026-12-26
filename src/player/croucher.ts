@@ -8,7 +8,7 @@ export interface Low { much: number; lies: number; slides: number; since: number
 const STARTS = 0.25, MIXES = 0.18, /** His steps are no quicker than at this pace in m/s. */ MOST = 2.4, /** Already at a small part of the way he is lifted out of the ground. */ SOON = 8;
 const eased = (t: number): number => t * t * (3 - 2 * t);
 /** Lays the crouch, and the crawl over that, over whatever his body does, bone by bone. The result is a pose like that of a jump, so whoever draws him with something in his hands takes it as it is. */
-export const croucher = ({ wide, acts, bones, above, rest: places, touches }: Sheet, given: Uint16Array) => {
+export const croucher = ({ wide, acts, bones, above, rest: places, touches }: Sheet, given: Uint16Array, most = MOST) => {
   const n = bones.length, own = Float32Array.from(given, (v) => DataUtils.fromHalfFloat(v)), rest = bones.map((_, k) => new Vector3().fromArray(places, k * 3)), gaps = rest.map((p, k) => (above[k] < 0 ? p.clone() : p.clone().sub(rest[above[k]]))), tips = touches.map(([bone, x, y, z, thick]) => ({ bone, off: new Vector3(x, y, z), thick }));
   const turns = bones.map(() => new Quaternion()), hips = new Vector3(), at = bones.map(() => new Vector3()), q = new Quaternion(), p = new Vector3(), m = new Matrix4();
   const out: Jumped = { cells: new Float32Array(n * 12), turns: bones.map(() => new Quaternion()), hips: new Vector3(), share: 0, sinks: 0 };
@@ -25,9 +25,9 @@ export const croucher = ({ wide, acts, bones, above, rest: places, touches }: Sh
     /** Which part of a round of two steps is done, for the sound of his feet, or of two pushes when he crawls. */
     phase: (crawls: boolean): number => (crawls ? creep : phase),
     step: (dt: number, base: Moved, { much, lies, slides, since, speed, back }: Low): Jumped => {
-      const [, all, , pace] = acts.go, metres = (pace * all) / acts.go[2], round = (acts.creeps[3] * acts.creeps[1]) / acts.creeps[2], still = 1 - Math.min(1, base.share);
+      const [, all, , pace] = acts.go, /** An act that goes nowhere has no steps to count. */ metres = (pace * all) / acts.go[2] || Infinity, round = (acts.creeps[3] * acts.creeps[1]) / acts.creeps[2] || Infinity, still = 1 - Math.min(1, base.share);
       goes = Math.min(1, Math.max(0, goes + (speed > STARTS && !slides ? dt : -dt) / MIXES));
-      phase = (((phase + ((back ? -dt : dt) * Math.min(speed, MOST)) / metres) % 1) + 1) % 1;
+      phase = (((phase + ((back ? -dt : dt) * Math.min(speed, most)) / metres) % 1) + 1) % 1;
       creep = (((creep + ((back ? -dt : dt) * speed * lies) / round) % 1) + 1) % 1;
       waits += dt;
       const crawls = lies * eased(goes);

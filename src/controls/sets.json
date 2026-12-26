@@ -233,7 +233,7 @@
   },
   "goose": {
     "controls": [
-      { "action": "scan", "is": "press", "says": "Look through the walls", "keyboard": ["KeyT"], "gamepad": ["Gamepad_DPad_Up"] }
+      { "action": "scan", "is": "press", "says": "Look through the walls", "keyboard": ["KeyT"], "gamepad": ["Gamepad_DPad_Up"], "alone": true }
     ]
   },
   "over": {

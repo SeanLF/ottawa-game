@@ -719,21 +719,36 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     r.y += dy - r.dy * gives;
   };
   const stand = (): void => standsIn("street", stands());
+  /** Puts what is parked on its wheels where it says it stands. */
+  const sets = (one: Parked): void => {
+    const { kind, draw, yard } = one, deck = world.deck(one.x, one.y), bridge = deck !== null && Math.abs(deck - one.z) < 1, on = standsOn(bridge ? world.deck : world.height, one, yard.list[kind]), motor = isMotor(yard.list[kind]);
+    place.makeBasis(stood.set(...on.left), upright.set(...on.up), axis.set(...on.ahead)).setPosition(one.x, on.z + (one.lies ? 0.16 : 0.02), -one.y);
+    if (one.lies || !motor) place.multiply(ray.makeRotationZ(one.lies ? LIES : LEANS));
+    for (const all of [yard.cars, yard.shade]) all.setMatrixAt(draw, place);
+    yard.shade.setGeometryIdAt(draw, yard.shadeAt[kind * 2 + 1]);
+    yard.cars.setColorAt(draw, tone.set(yard.harm.stain(draw, kind, packed(new THREE.Color(one.paint)), one.harm, place), 0, motor ? 0 : STEERED, !motor ? drive(0.5, 0.1) : yard === depot ? lever(false, 0.5) + DARK : -1) as unknown as THREE.Color);
+    if (motor) { const { front, rear, wide, tall } = yard.list[kind], { model, x, y, z, face, harm } = one; one.car = { model, x, y, z, face, harm, kind, draw, front, rear, wide, tall, dx: Math.cos(face), dy: Math.sin(face), paint: packed(new THREE.Color(one.paint)), yard }; }
+    parked.push(one);
+    stand();
+  };
   /** Leaves a ride standing on its wheels, drawn by the garage it came from. For what he rode himself some room is always left there. */
   const park = (at: Omit<Parked, "kind" | "draw" | "yard">, his = false): Parked | null => {
     const home = housed([street, depot, stable?.yard], at.model), draw = home && (his || home.yard.slots.length > HELD) ? home.yard.slots.pop() : undefined;
     if (!home || draw === undefined) return null;
-    const { yard, kind } = home, one: Parked = { ...at, kind, draw, yard }, deck = world.deck(at.x, at.y), bridge = deck !== null && Math.abs(deck - at.z) < 1, on = standsOn(bridge ? world.deck : world.height, at, yard.list[kind]);
-    place.makeBasis(stood.set(...on.left), upright.set(...on.up), axis.set(...on.ahead)).setPosition(at.x, on.z + (at.lies ? 0.16 : 0.02), -at.y);
-    const motor = isMotor(yard.list[kind]);
-    if (at.lies || !motor) place.multiply(ray.makeRotationZ(at.lies ? LIES : LEANS));
-    for (const all of [yard.cars, yard.shade]) all.setMatrixAt(draw, place);
-    yard.shade.setGeometryIdAt(draw, yard.shadeAt[kind * 2 + 1]);
-    yard.cars.setColorAt(draw, tone.set(yard.harm.stain(draw, kind, packed(new THREE.Color(at.paint)), at.harm, place), 0, motor ? 0 : STEERED, !motor ? drive(0.5, 0.1) : yard === depot ? lever(false, 0.5) + DARK : -1) as unknown as THREE.Color);
-    if (motor) { const { front, rear, wide, tall } = yard.list[kind]; one.car = { ...at, kind, draw, front, rear, wide, tall, dx: Math.cos(at.face), dy: Math.sin(at.face), paint: packed(new THREE.Color(at.paint)), yard }; }
-    parked.push(one);
-    stand();
+    const one: Parked = { ...at, kind: home.kind, draw, yard: home.yard };
+    sets(one);
     return one;
+  };
+  /** Somebody lifts what is parked: it stands nowhere until he puts it down, and is drawn where he holds it. */
+  const lifts = (one: Parked): { at: (m: THREE.Matrix4) => void; down: (to: { x: number; y: number; z: number; face: number }) => void } | null => {
+    const k = parked.indexOf(one), { yard, draw, kind } = one;
+    if (k < 0) return null;
+    if (one === tractor) { tractorTaken = true; tractor = null; }
+    parked.splice(k, 1);
+    stand();
+    yard.shade.setVisibleAt(draw, false);
+    yard.cars.setGeometryIdAt(draw, yard.shapeAt[kind * 2]).setVisibleAt(draw, true);
+    return { at: (m) => { yard.cars.setMatrixAt(draw, m); }, down: (to) => { sets(Object.assign(one, to, { harm: one.car?.harm ?? one.harm })); } };
   };
   const unpark = (one: Parked): void => { const k = parked.indexOf(one); if (k < 0) return; if (one === tractor) { tractorTaken = true; tractor = null; } parked.splice(k, 1); const { yard, draw } = one; yard.harm.clean(draw); for (const all of [yard.cars, yard.shade]) all.setVisibleAt(draw, false); yard.slots.push(draw); stand(); };
   const lights = { at: (x: number, y: number) => (past() ? [] : signs.get(cellOf(Math.floor(x / GRID), Math.floor(y / GRID))) ?? []).filter((k) => Math.hypot(x - net.lights[k][0], y - net.lights[k][1]) < net.lights[k][2]), green: (k: number, dx: number, dy: number) => green(k, dx, dy, clock), red: (k: number, dx: number, dy: number) => lit() && !dark.has(k) && lamp(k, side(net.lights[k][3], dx, dy), clock) === "red" };
@@ -783,6 +798,6 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
   const named = (box: object): string | null => { const r = rides.find((one) => one === box); return !r ? (parked.some((p) => p.car === box) ? (past() ? "parked cart" : "parked car") : null) : r.rider?.child ? "" : r.fleet === "bikes" && !r.model.startsWith("motorcycle") ? "bike" : r.fleet === "carts" ? "cart" : r.fleet === "buses" ? "bus" : "car"; };
   const who = (r: Ride): string => (r.rider ? riders.nameOf(r.rider) : "");
   const make = (model: string): Vehicle | undefined => { const home = housed([street, depot, stable?.yard], model); return home?.yard.list[home.kind]; };
-  return { step, rides, send, workTruck: (model: WorkModel) => workModel(model) ? arrive("cars", true, model) : null, released, yields, unhitch, make, net, dims: (spots: readonly { x: number; y: number }[]): void => { dark = new Set(spots.flatMap(({ x, y }) => lights.at(x, y))); }, lights, limit, streets, crossing: (x: number, y: number): boolean => crossings.at(x, y) !== null, hoots: (x: number, y: number): void => { const r = rides.filter((o) => o.rider === null && !o.left && Math.hypot(o.x - x, o.y - y) < 35).sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0]; if (r) noise.horn(r, uni.uT.value, 0.5, true); }, kerb, ready, patrol, may, who, take, enters, returns, clears, shove, nudge, named, stands, parked, posts, park, unpark, drawn: street.cars };
+  return { step, rides, send, workTruck: (model: WorkModel) => workModel(model) ? arrive("cars", true, model) : null, released, yields, unhitch, make, net, dims: (spots: readonly { x: number; y: number }[]): void => { dark = new Set(spots.flatMap(({ x, y }) => lights.at(x, y))); }, lights, limit, streets, crossing: (x: number, y: number): boolean => crossings.at(x, y) !== null, hoots: (x: number, y: number): void => { const r = rides.filter((o) => o.rider === null && !o.left && Math.hypot(o.x - x, o.y - y) < 35).sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0]; if (r) noise.horn(r, uni.uT.value, 0.5, true); }, kerb, ready, patrol, may, who, take, enters, returns, clears, shove, nudge, named, stands, parked, posts, park, unpark, lifts, drawn: street.cars };
 };
 export type Traffic = Awaited<ReturnType<typeof traffic>>;

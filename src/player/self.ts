@@ -21,8 +21,8 @@ import { spring } from "../fly/limbs.ts";
 import { eyes, sways } from "./eyes.ts";
 import { footing, wrap } from "../games/zombies/stance.ts";
 import { type Aged, aged } from "./aged.ts";
-import { chosen, years, young } from "../you/who";
-import { loadSmall, type SmallBody } from "./small-body.ts";
+import { chosen, tiny, years, young } from "../you/who";
+import { loadSmall, loadTiny, type SmallBody, type TinyBody } from "./small-body.ts";
 import { EYE, headless } from "./headless.ts";
 import { hold } from "./hold";
 import { leant } from "./lean.ts";
@@ -66,7 +66,7 @@ export const self = async (scene: THREE.Scene, player: Player) => {
     }
   };
   const risen = new Float32Array(BONES * 12);
-  let nod = 0, faces = 0, went = { x: 0, y: 0 }, soon = SOON, leaps: Jumper | null = null, mixes: Mixer | null = null, bends: Croucher | null = null, elder: Aged | null = null, ages = false, little: SmallBody | null = null, grows = false, posed = false, high = false, flung: Thrown | null = null, /** The ice skates with covers on the blades, from the first time he leaves the ice in them. */ boots: Shoes | null = null, asked = false;
+  let nod = 0, faces = 0, went = { x: 0, y: 0 }, soon = SOON, leaps: Jumper | null = null, mixes: Mixer | null = null, bends: Croucher | null = null, elder: Aged | null = null, ages = false, little: SmallBody | null = null, toddler: TinyBody | null = null, grows = false, totters = false, posed = false, high = false, flung: Thrown | null = null, /** The ice skates with covers on the blades, from the first time he leaves the ice in them. */ boots: Shoes | null = null, asked = false;
   jumps().then(({ made, bones }) => { leaps = made; cuts = headless(bones); head = bones.indexOf("head"); }).catch((e) => { console.warn("he cannot jump", String(e)); });
   manners(me.feel).then((m) => { mixes = m; }).catch((e) => { console.warn("he cannot wave", String(e)); });
   bent().then((b) => { bends = b; }).catch((e) => { console.warn("he cannot crouch", String(e)); });
@@ -130,6 +130,7 @@ export const self = async (scene: THREE.Scene, player: Player) => {
     const { size: tall, old } = years(), /** What his speed is for legs as long as his. */ quick = p.speed / tall;
     if (old && !ages) { ages = true; aging(all).then((a) => { elder = a; }).catch((e: unknown) => { console.warn("he does not walk like an old man", String(e)); }); }
     if (young() && !grows) { grows = true; loadSmall(get, half).then((s) => { little = s; }).catch((e: unknown) => { console.warn("a child cannot sit down", String(e)); }); }
+    if (tiny() && !totters) { totters = true; loadTiny(get, half).then((t) => { toddler = t; }).catch((e: unknown) => { console.warn("a toddler cannot waddle", String(e)); }); }
     if (!p.air) pace(g, acts, quick, p.high || p.ride !== null, dt, feet.back, STEPS.length - 1, turn);
     const goes = steps(g, acts), a = acts[goes.a], b = acts[goes.b];
     if (high && !p.air && leaps && a[3]) { g.phase = leaps.lands(a) / a[1]; goes.x = g.phase * a[1]; if (b[3]) goes.y = g.phase * b[1]; }
@@ -148,7 +149,7 @@ export const self = async (scene: THREE.Scene, player: Player) => {
     const jumped = p.flat ? null : leaps?.step(dt, p.air, quick, walk) ?? null, bent = old && afoot && !p.air && leaps ? elder : null, leapt = bent && leaps ? bent.step(dt, jumped ?? leaps.walks(walk), quick, feet.back, chosen().cane && !bears) : jumped, does = afoot && !bears ? emotes.now() : null, share = does ? much(does) : 0;
     const low = lower && leaps ? lower.step(dt, leapt ?? leaps.walks(walk), { much: squat.much, lies: squat.lies, slides: squat.slides, since: p.squat.slide?.t ?? crouch.slide.lasts, speed: quick, back: feet.back }) : leapt;
     const moved = does && share && mixes && leaps ? mixes(low ?? leaps.walks(walk), does, { aside: Math.atan2(Math.sin(aside), Math.cos(aside)), tilt: body.tilt, own: own !== null }) : low;
-    const jump = (little && young() && afoot && leaps ? little(dt, moved ?? leaps.walks(walk), tall, p) : null) ?? moved;
+    const jump = (toddler && tiny() && afoot && leaps ? toddler(dt, moved ?? leaps.walks(walk), tall, p.speed, feet.back, p.air !== null, p) : little && young() && !tiny() && afoot && leaps ? little(dt, moved ?? leaps.walks(walk), tall, p) : null) ?? moved;
     if (does || posed) {
       const { shut, up: out, thumb } = moves[does?.id ?? "wave"];
       posed = does !== null;

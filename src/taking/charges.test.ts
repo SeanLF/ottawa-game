@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { bill, BLANK, charged, due, owed, recalled, type Sheet, summed } from "./charges.ts";
+import { bill, BLANK, charged, due, owed, recalled, type Sheet, summed, wreck, wreckOf } from "./charges.ts";
 import { again, gives, insurance } from "./law.ts";
 
 const did = (...all: (keyof typeof gives)[]): Sheet => all.reduce(charged, BLANK);
@@ -65,4 +65,10 @@ test("more harm to the same vehicle makes it the last line again and counts it o
 });
 test("whatever he breaks in the street costs him something, also when he does it only once", () => {
   for (const what of ["sign", "lamp", "signal", "fence", "thing", "mailbox", "window"] as const) assert.ok(due(charged(BLANK, what), gives, again) > 0, what);
+});
+test("every plane he wrecks is on the bill, and a jet costs millions", () => {
+  const cost = (kind?: number) => due(charged(BLANK, wreckOf(kind)), gives, again);
+  assert.ok(cost(0) > 5e7 && cost(3) > 5e7 && cost(2) > 1e5 && cost(2) < 5e6, "airliner, fighter and small plane");
+  for (const kind of [undefined, 0, 1, 2, 3, 9]) { assert.ok(cost(kind) > 0, String(kind)); assert.ok(wreck(charged(BLANK, wreckOf(kind)))); }
+  assert.ok(!wreck(charged(BLANK, "ride")));
 });
