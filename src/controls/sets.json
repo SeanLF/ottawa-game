@@ -76,6 +76,11 @@
       { "action": "undial", "is": "press", "says": "Close", "keyboard": ["Escape"], "gamepad": ["Gamepad_FaceButton_Right"] }
     ]
   },
+  "fighter": {
+    "controls": [
+      { "action": "airbrake", "is": "press", "says": "Brake in the air, in the fighter", "keyboard": ["KeyB"], "gamepad": ["Gamepad_FaceButton_Right"], "part": "Hands and rides" }
+    ]
+  },
   "riding": {
     "controls": [
       { "action": "signal", "is": "hold", "says": "Honk, ring or shout, hold for a long one or the siren", "keyboard": ["KeyG"], "gamepad": ["Gamepad_LeftThumbstick"], "part": "Hands and rides" }

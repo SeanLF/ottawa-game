@@ -69,8 +69,9 @@ test("whoever picks a festival comes in its month while it is open", () => {
   for (const e of all) for (const month of [1, 4, 7, 10]) for (const hour of [3, 13, 22]) { const to = when(e, month, hour) ?? { month, hour }; assert.ok(e.months.includes(to.month), `${e.name}: month ${to.month}`); assert.ok(on(to.month, to.hour, "today", "day" in to ? to.day : null).some((o) => o.id === e.id), `${e.name} is shut at ${to.hour}`); }
 });
 test("in every month the search names a festival, this month's first", () => {
-  assert.deepEqual(soon(7).map((e) => e.name), ["Canada Day", "Snowbirds", "Fireworks", "Bluesfest"]);
-  assert.deepEqual(soon(8).map((e) => e.name), ["Winter Lights"]);
+  assert.deepEqual(soon(7).map((e) => e.name), ["Canada Day", "Snowbirds", "Fireworks", "Pipe Band", "Changing of the Guard", "Bluesfest"]);
+  assert.deepEqual(soon(8).map((e) => e.name), ["Pipe Band", "Changing of the Guard"]);
+  assert.deepEqual(soon(9).map((e) => e.name), ["Winter Lights"]);
 });
 test("whoever picks the Snowbirds in December stands on the Hill on 1 July, a moment after they take off", () => {
   const show = named.find((e) => e.id === "snowbirds"), then = show && when(show, 12, 10);
@@ -84,5 +85,6 @@ test("whoever picks Canada Day stands on the Hill's lawn when it is fullest, jus
   assert.ok(then && then.hour > 12.9 && then.hour < 13);
 });
 test("the search takes him to a show in the sky at the moment it begins", () => {
-  for (const e of named.filter((f) => f.half === 0 && f.at === undefined)) { const show = Object.entries(sky).find(([id]) => id === e.id)?.[1] as { days: number[][]; from: number } | undefined; assert.ok(show, `${e.id} has no show`); assert.deepEqual([show.days, show.from], [e.days, e.hours[0]]); }
+  for (const e of named) { const show = Object.entries(sky).find(([id]) => id === e.id)?.[1] as { days: number[][]; from: number } | undefined; if (show) assert.deepEqual([show.days, show.from], [e.days, e.hours[0]]); }
+  for (const id of ["snowbirds", "fireworks"]) assert.ok(id in sky && named.some((e) => e.id === id), id);
 });

@@ -6,7 +6,7 @@ import table from "./wardrobe.json" with { type: "json" };
 export interface Row { cut: string; light?: boolean; trousers?: boolean; hat?: boolean; scarf?: boolean; boots?: boolean; bare?: boolean; spared?: boolean }
 export type Wear = readonly [coat: number, accent: number, leather: number, pieces: number];
 export const WORN = { hat: 1, scarf: 2, gloves: 4, boots: 8 } as const;
-export const CUTS = ["parka", "puffer", "wool", "serge", "guard", "dress", "duty", "hill", "hide", "sack", "work", "frock", "ulster", "reefer", "bodice", "mantle", "suit", "bright", "vest", "hockey", "turnout", "tactical", "band"] as const;
+export const CUTS = ["parka", "puffer", "wool", "serge", "guard", "dress", "duty", "hill", "hide", "sack", "work", "frock", "ulster", "reefer", "bodice", "mantle", "suit", "bright", "vest", "hockey", "turnout", "tactical", "band", "field"] as const;
 /** Red serge, felt hat, brown leather, dark blue breeches. */
 export const SERGE: Wear = [0x9e1218, 0x8a6b45, 0x4a2a18, WORN.hat + WORN.gloves + WORN.boots + 16];
 const { chill, deep, needs, pieces, coats, accents, leather, legs } = table, people: Record<string, Row> = table.people;
@@ -129,6 +129,16 @@ vec3 guardAt(vec2 at) {
   else if (vGarb > 8.5 && vGarb < 9.5) { c *= 0.55 + 0.45 * smoothstep(0.0, 0.015, at.y); weave = 1.0; }
   else if (vGarb > 9.5 && vGarb < 10.5) { float w = max(fwidth(at.x), 0.002); c = mix(vec3(0.50, 0.010, 0.014), NIGHT, smoothstep(0.016 - w, 0.016 + w, abs(at.x - 0.25))); }
   return c * weave;
+}
+/** What soldiers work in: plain olive with flat pockets, a dark beret and black boots, and nothing on it that says whose they are. */
+vec3 fieldAt(vec2 at) {
+  vec3 c = vDye; float x = (at.x - 0.5) * 1.05, y = at.y * 2.0, weave = 0.93 + 0.07 * sin(at.x * 900.0) * sin(at.y * 1700.0), blot = 0.90 + 0.10 * sin(at.x * 37.0 + 4.0 * sin(at.y * 21.0)) * sin(at.y * 43.0 + 3.0 * sin(at.x * 19.0));
+  if (vGarb < 1.5) { c *= 1.0 - 0.5 * seamAt(x - 0.016, 0.0018); for (float side = -1.0; side < 1.5; side += 2.0) { vec2 q = abs(vec2(x - side * 0.10, y - 1.27)) - vec2(0.062, 0.070); c *= 1.0 - 0.35 * seamAt(max(q.x, q.y), 0.0016); if (max(q.x, q.y) < 0.0) c *= 1.0 - 0.4 * seamAt(y - 1.30, 0.0018); } }
+  else if (vGarb < 2.5) c *= 1.0 - 0.35 * seamAt(y - 0.90, 0.003);
+  else if (vGarb > 5.5 && vGarb < 6.5) return vec3(0.010, 0.022, 0.014);
+  else if (vGarb > 8.5 && vGarb < 9.5) return vec3(0.007);
+  else if (vGarb > 9.5 && vGarb < 10.5) c = vDye * 0.92 * (1.0 - 0.35 * seamAt(abs(y - 0.72) - 0.08, 0.002));
+  return c * weave * blot;
 }
 /** Our own check: lines round and down, which go over into their mean where they are finer than a pixel. */
 vec3 checkAt(vec2 p, float back) {
@@ -373,6 +383,7 @@ vec3 turnoutAt(vec2 at) {
   return c * weave;
 }
 vec3 clothAt(vec2 at) {
+  if (uCut > 22.5) return fieldAt(at);
   if (uCut > 21.5) return bandAt(at);
   if (uCut > 20.5) return tacticalAt(at);
   if (uCut > 19.5) return turnoutAt(at);
@@ -415,6 +426,20 @@ const SWIM = `if (vSwim > 2.5 && vGarb < 0.1) {
   float trunks = smoothstep(0.375 - soft1, 0.375 + soft1, vRest.y) * (1.0 - smoothstep(0.605 - soft1, 0.605 + soft1, vRest.y)), whole = smoothstep(0.505 - soft1, 0.505 + soft1, vRest.y + vRest.x * -0.25) * (1.0 - smoothstep(0.80 - soft1, 0.80 + soft1, vRest.y)) * (1.0 - smoothstep(0.185 - wide1, 0.185 + wide1, vRest.x)), on1 = vSwim > 1.5 ? whole : trunks * (1.0 - smoothstep(0.29, 0.30, vRest.x));
   diffuseColor = vec4(mix(cheek * fold, vDye * (0.7 + 0.3 * fold), on1), 1.0);
 }`;
+const dressed = new Set<{ needsUpdate: boolean }>();
+let plague = false;
+/** From now on somebody may be ill: the paint of the dead goes into every program. Until then nobody pays for it. */
+export const plagued = (): void => { if (!plague) { plague = true; for (const m of dressed) m.needsUpdate = true; } };
+/** What sets one program for people apart from the next: its cut, and whether there is a plague. */
+export const sewn = (cut: number): string => `${cut}${plague}`;
+/** A program knows only the cut it is for. With all two dozen in it, whoever stood close cost the chip four times as much (75 ms a frame against 18 with 80 people at a concert). */
+export const tailored = (s: { vertexShader: string; fragmentShader: string }, cut: number, material: { needsUpdate: boolean }): void => {
+  dressed.add(material);
+  const own = (code: string): string => code.replace("uniform float uCut;", `const float uCut = ${cut.toFixed(1)};`);
+  s.vertexShader = own(s.vertexShader);
+  s.fragmentShader = own(s.fragmentShader);
+  if (!plague) s.fragmentShader = s.fragmentShader.replace("flat varying float vIll;", "const float vIll = 0.0;");
+};
 export const clad = (s: { vertexShader: string; fragmentShader: string }, flat: boolean): void => {
   s.vertexShader = s.vertexShader.replace("#include <project_vertex>", `#include <project_vertex>\n${OLDER}\n${EYED}\n${HIDDEN}`).replace(/mat3\(pose\) \* (normal|lies)/, "mat3(pose) * combed($1)");
   if (!flat) s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>\n${PALE}\n${CLOTH}`).replace("#include <uv_pars_fragment>", `#include <uv_pars_fragment>\n${DEAD}`).replace("#include <map_fragment>", "#include <map_fragment>\nif (uCut > 7.5 && uCut < 8.5) diffuseColor.rgb = hideOf(diffuseColor.rgb);\nelse if (vGarb > 0.5) diffuseColor = vec4(clothAt(vMapUv), 1.0);\n" + `${AGED}\n${PALER}\n${DIES}\n${SWIM}`)

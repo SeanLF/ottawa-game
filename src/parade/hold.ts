@@ -15,8 +15,9 @@ export const liftAt = (beat: number, every: number, from: number): number => Mat
 /** When each hand strikes: the side drums twice a beat, the other two once in turn. */
 export const STRIKES = { side: { every: 1, left: 0.5, right: 0 }, tenor: { every: 2, left: 1, right: 0 }, bass: { every: 2, left: 1, right: 0 } } as const;
 const lifts = (does: "side" | "tenor" | "bass", side: Side, beat: number): number => { const { every, left, right } = STRIKES[does]; return liftAt(beat, every, side > 0 ? left : right); };
-/** `beat` runs from 0 to 4. Without a row the arm swings as in the recorded walk. */
+/** `beat` runs from 0 to 4. Without a row the arm swings as in the recorded walk, as with the guard: they carry nothing. */
 export const handAt = (does: Does, side: Side, beat: number): Hand | null => {
+  if (does === "guard") return null;
   if (does === "mace") {
     if (side > 0) return null;
     const up = 0.5 - 0.5 * Math.cos(beat / 4 * Math.PI * 2);

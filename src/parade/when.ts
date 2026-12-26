@@ -1,10 +1,14 @@
 import { table } from "./ranks.ts";
+import { drill, GUARD } from "./shows.ts";
 
 /** What the band knows of the day. `wet`: rain or snow that falls, 0 to 1. */
 export interface Sky { month: number; hour: number; day: number; wet: number }
-/** Which way they march now, or null when they stay at home: in summer, at their hours, when it is dry. */
+const day2 = (month: number, day: number): number => month * 100 + day, within = (hours: readonly number[], lasts: number, hour: number): boolean => hours.some((h) => hour >= h && hour < h + lasts);
+/** Which parade is due now, or null: in summer, at its hours, when it is dry. */
 export const dueOf = ({ month, hour, day, wet }: Sky, rows = table): string | null => {
-  if (wet > rows.wet || !rows.months.includes(month) || !rows.hours.some((h) => hour >= h && hour < h + rows.lasts)) return null;
+  if (wet > rows.wet) return null;
+  if (day2(month, day) >= day2(...drill.from) && day2(month, day) <= day2(...drill.to) && within(drill.hours, drill.lasts, hour)) return GUARD;
+  if (!rows.months.includes(month) || !within(rows.hours, rows.lasts, hour)) return null;
   return month === rows.feast.month && day === rows.feast.day ? rows.feast.way : "hill";
 };
 /** `since`: seconds since the drums began, and which way; `rests`: until they may begin again. */

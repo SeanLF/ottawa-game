@@ -9,6 +9,7 @@ import onair from "./live.json" with { type: "json" };
 import raw from "./music.json" with { type: "json" };
 import { first, rest, under } from "./mix.ts";
 import { strength } from "./out.ts";
+import { live as beside } from "./stage.ts";
 import { pressed } from "../wheel/slots.ts";
 import { PUBLIC } from "../ways.ts";
 import { push, rest as still } from "../chrome/split.ts";
@@ -215,6 +216,8 @@ export const music = () => {
     if (tuning && (list !== "live" || tuning.id !== AIR[at].id)) tuning.drop.abort();
     if (now && (now.list !== list || (now.list === "live" && now.id !== AIR[at].id) || skips)) { stop(now); now = null; rests = list.endsWith("chase") || skips ? 0 : GOES; }
     if (skips && !busy) { rests = 0; skips = false; }
+    /** A band plays beside him: his own music gives way, and comes back when he goes. */
+    if (beside()) { if (now) { stop(now); now = null; } tuning?.drop.abort(); rests = GOES; return; }
     /** Paused: a song waits where it is, the air goes on without him. */
     if (!ease.get().music) {
       if (now?.by) now.by.own.pause();

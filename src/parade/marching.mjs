@@ -5,8 +5,8 @@ import { cell, rig } from "../people/pose.ts";
 import { handAt } from "./hold.ts";
 import { DOES } from "./ranks.ts";
 
-/** Bakes how a band marches: node src/parade/marching.mjs <folder of the people> <out folder> <name>. Three acts for each: `-stands`, `-marks` on the spot, and `-walks`, the recorded walk with its left heel down at the first frame. The arms hang on the chest. `fits.json` says where that chest is. */
-const [folk, out, name] = process.argv.slice(2), ROUND = 24, SORTS = { Male_Adult: "Male_Adult_08", Female_Adult: "Female_Adult_09" }, LIFTS = 0.17, UPPER = 0.56;
+/** Bakes how a band marches: node src/parade/marching.mjs <folder of the people> <out folder> <name> <who> [who ...]. Three acts for each: `-stands`, `-marks` on the spot, and `-walks`, the recorded walk with its left heel down at the first frame. The arms hang on the chest. `fits.json` says where that chest is. */
+const [folk, out, name, ...who] = process.argv.slice(2), ROUND = 24, SORTS = { Male_Adult: "Male_Adult_08", Female_Adult: "Female_Adult_09" }, LIFTS = 0.17, UPPER = 0.56;
 const v = ([x, y, z]) => new Vector3(x, y, z), flat = ({ elements: e }) => [e[0], e[4], e[8], e[12], e[1], e[5], e[9], e[13], e[2], e[6], e[10], e[14]], at = (row, k) => new Matrix4().set(...row.slice(k * 12, k * 12 + 12), 0, 0, 0, 1);
 if (existsSync(`${out}/${name}.json`)) throw new Error(`${name} is there already and the page may read it: choose a new name here and in band.json`);
 const index = JSON.parse(readFileSync(`${folk}/index.json`, "utf8")), acts = {}, fits = {};
@@ -44,7 +44,7 @@ for (const [sort, id] of Object.entries(SORTS)) {
     return done;
   };
   const own = {}, rows = [];
-  for (const does of DOES) for (const [how, base] of [["stands", still(false)], ["marks", still(true)], ["walks", walk]]) { own[`${does}-${how}`] = [rows.length, ROUND * 2, 0, 0]; for (let k = 0; k < ROUND * 2; k += 1) rows.push(armed(base[k % ROUND], does, k / ROUND * 2)); }
+  for (const does of DOES.filter((d) => who.includes(d))) for (const [how, base] of [["stands", still(false)], ["marks", still(true)], ["walks", walk]]) { own[`${does}-${how}`] = [rows.length, ROUND * 2, 0, 0]; for (let k = 0; k < ROUND * 2; k += 1) rows.push(armed(base[k % ROUND], does, k / ROUND * 2)); }
   acts[sort] = own;
   fits[sort] = { chest: spine, at: [0, +shoulder.y.toFixed(4), +shoulder.z.toFixed(4)], size: +size.toFixed(4), stride: +(speed * count / fps / 2).toFixed(4) };
   writeFileSync(`${out}/${name}-${sort}.pose`, new Uint16Array(rows.flat().map(half)));
