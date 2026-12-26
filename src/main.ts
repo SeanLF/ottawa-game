@@ -264,7 +264,7 @@ const painted = late("painted", started().then(() => pause(900)).then(() => mura
 const ripples = onWater(scene);
 /** Open water that somebody can fall into: not the ice of winter, and not the river under a bridge that he stands on. */
 const openWater = (x: number, y: number): number | null => { if (uni.uSeason.value.x >= 0.5) return null; const at = land.wet(x, y); return at !== null && (levelAt(floor, x, y) ?? at) < at + 1 ? at : null; };
-const canal = late("canal", started().then(() => waterside(life, { wet: land.wet, solid: land.solid, height: land.height, deck: deckAt, wake: ripples.wake, snow: () => day.air().snow, month: () => world.get().month })));
+const canal = late("canal", started().then(() => waterside(life, { wet: land.wet, solid: land.solid, height: land.height, deck: deckAt, wake: ripples.wake, ring: ripples.splash, snow: () => day.air().snow, month: () => world.get().month })));
 const feasts = late("events", started().then(() => events(life, props, land.height)));
 frozen.canal = land.wet;
 const rink = late("rinks", started().then(() => rinks(life, land.height)));
