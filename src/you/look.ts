@@ -30,7 +30,7 @@ export interface Look {
   /** What he has on instead of his own clothes. */ costume: Costume | null;
   /** In his own clothes. */ summer: THREE.BufferGeometry;
   /** In a coat, or in the clothes of the 1890s. */ in: (model: string) => Promise<THREE.BufferGeometry>;
-  /** His face as one sees it close by. The young have none yet. */ fine: (() => Promise<Fine>) | null;
+  /** His face as one sees it close by. The young have none yet, and a horse has none at all. */ fine: (() => Promise<Fine>) | null;
   /** The middle of his head, and half its width, height and depth. */ skull: readonly [number, number, number]; size: readonly number[];
 }
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), FOLK = "/models/folk";
@@ -44,7 +44,7 @@ export const measured = (): Promise<Table> => once("what was measured", () => js
 /** Somebody of the library as the crowd draws him. */
 export const library = async (id: string): Promise<Look> => {
   const small = childOf(id), [map, summer, middles, { people }, bare] = await Promise.all([sheet(id), shape(id), skulls(), rounds(), small ? sheet(small.arms) : null]), { known, skull, size } = headOf(id, { middles, rounds: people });
-  return { person: id, face: id, whole: true, arms: small?.arms ?? id, skin: bare ?? map, narrow: 1, row: rowOf(small ? id : known), hers: isHers(id), bones: small ? (isHers(id) ? "girl" : "boy") : isHers(id) ? "hers" : "his", tall: 1, slim: 1, costume: null, map, summer, fine: small ? null : () => fineOf(id), in: (model) => shape(`${id}-${model}`), skull: small?.skull ?? skull, size: small?.size ?? size };
+  return { person: id, face: id, whole: true, arms: small?.arms ?? id, skin: bare ?? map, narrow: 1, row: rowOf(small ? id : known), hers: isHers(id), bones: small ? (isHers(id) ? "girl" : "boy") : isHers(id) ? "hers" : "his", tall: 1, slim: 1, costume: null, map, summer, fine: small || !/ale_/.test(id) ? null : () => fineOf(id), in: (model) => shape(`${id}-${model}`), skull: small?.skull ?? skull, size: small?.size ?? size };
 };
 
 const numbers = (g: THREE.BufferGeometry, name: string, size: number, by = 1): Float32Array => { const a = g.getAttribute(name), out = new Float32Array(a.count * size); for (let k = 0; k < a.count; k += 1) for (let d = 0; d < size; d += 1) out[k * size + d] = a.getComponent(k, d) * by; return out; };

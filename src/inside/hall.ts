@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { me, uni } from "../core";
-import { folk } from "../folk";
+import { type Folk, folk } from "../folk";
 import { happen } from "../happens";
 import { banks, type Seat, SITS } from "../seats/places.ts";
 import { layers, world } from "../world";
@@ -23,6 +23,7 @@ import { viewsOf } from "./views";
 import { refusal } from "./knock";
 import { Mason } from "./mason";
 import type { Segment } from "./plan";
+import { type Souls, panic } from "./panic.ts";
 import { planted } from "./plants";
 import type { Portal } from "./portal";
 import { type Public, visitors } from "./public";
@@ -39,7 +40,7 @@ import { walkersNear } from "./walkers";
 
 const BITE = 3, FIRST = 22, SOON = 7, PATIENCE = 600, DENSE = 5, BODY = 0.27, STIR = 40, NIGHT = 0.94, BRIGHT = 1.7, SKY = 1.7, SUN = 1.15, /** How much darker a room high over the city is at night, so that one sees the lights outside. */ DIM = 0.86, ORDER: Stuff[] = ["stone", "vault", "trim", "marble", "carpet", "wood", "metal", "cloth", "moss", "ruby", "paint", "glow", "glass", "frost"];
 type Standing = Awaited<ReturnType<typeof visitors>>;
-interface Crowd { level: number; step: (dt: number) => void; rest: () => void; people: { x: number; y: number }[] }
+interface Crowd { level: number; folk: Folk; people: Folk["people"] }
 /** Which colour of a look each stuff takes. The carpet has its own drawing for every colour. */
 const TONE: Partial<Record<Stuff, keyof Omit<Look, "warm" | "carpet">>> = { stone: "stone", vault: "vault", trim: "trim", marble: "floor", wood: "wood", metal: "metal", cloth: "cloth", moss: "moss", ruby: "ruby", glow: "lamp" };
 const paints = (clad: Stage["clad"]): Record<Stuff, THREE.MeshStandardMaterial | THREE.MeshBasicMaterial> => {
@@ -105,7 +106,7 @@ export const hall = (h: Stage, { outdoors, renderer, camera, view, holds, stand,
     yield* surroundings(renderer, scene);
     prep.light(sky);
     prep.light(sun);
-    const loads: Promise<unknown>[] = [visitors(scene).then((v) => { stands = v; }, (e) => { console.warn("nobody in", h.id, String(e)); }), ...plan.stories.filter((s) => s.ways.length).map((s) => folk(scene, { height: () => s.floor, deck: () => null, posts: (x, y) => kept(x, y, s.floor), solid: (x, y) => walk.ground(x, y, s.floor) !== s.floor }, s.ways, DENSE).then((f) => { came.push({ level: s.level, step: f.step, rest: f.rest, people: f.people }); }, (e) => { console.warn("nobody walks in", h.id, String(e)); }))];
+    const loads: Promise<unknown>[] = [visitors(scene).then((v) => { stands = v; }, (e) => { console.warn("nobody in", h.id, String(e)); }), ...plan.stories.filter((s) => s.ways.length).map((s) => folk(scene, { height: () => s.floor, deck: () => null, posts: (x, y) => kept(x, y, s.floor), solid: (x, y) => walk.ground(x, y, s.floor) !== s.floor }, s.ways, DENSE).then((f) => { f.minds({ least: 0, begin: () => {}, of: panic.order, placed: panic.placed, shut: () => panic.shut({ scene }) }); came.push({ level: s.level, folk: f, people: f.people }); }, (e) => { console.warn("nobody walks in", h.id, String(e)); }))];
     yield "frame";
     for (const part of partsOf(h)) yield* built(part);
     for (const one of [lift, turns]) if (one) yield* prep.into(scene)(one.group);
@@ -134,7 +135,8 @@ export const hall = (h: Stage, { outdoors, renderer, camera, view, holds, stand,
   prep.add(open());
   const day = new THREE.Color(), story = (z: number) => walk.near(z), named = (x: number, y: number, z: number): string => walk.room(x, y, z)?.name ?? "";
   return {
-    ...base, plan,
+    ...base, plan, hall: h.id,
+    souls: (z): Souls => ({ folk: crowds.find((c) => c.level === story(z).level)?.folk ?? null, standers }),
     lane: (x, y, z) => { const l = base.lane(x, y, z); return l && turns ? { ...l, hold: (a, b) => turns.leads(l.hold(a, b), z) } : l; },
     carry: (dt, z) => { base.carry(dt, z); turns?.carry(dt, z); },
     look: (z) => { const out = base.look(z), up = base.aloft(); if (shown) { all.visible = !up; high.visible = up; } return out; },
@@ -148,7 +150,7 @@ export const hall = (h: Stage, { outdoors, renderer, camera, view, holds, stand,
       const inn = within(), far = Math.min(...plan.doors.map((d) => Math.hypot(d.at[0] - me.x, d.at[1] - me.y)));
       const wanted = !shown && (inn || far < sizes.haste);
       if (prep.busy()) prep.run(wanted ? (inn || far < sizes.rush ? FIRST : SOON) : BITE, wanted);
-      doors.step(dt, [outer, ...crowds.map((c) => c.people)], me.x, me.y, pace, opens());
+      doors.step(dt, [outer, ...crowds.map((c) => c.people), panic.runs({ scene })], me.x, me.y, pace, opens());
       if (inn) me.indoors = story(z).level;
       const room = inn ? named(me.x, me.y, z) : "";
       if (room && room !== entered) happen("room", `${room}, ${h.name}`);
@@ -166,10 +168,10 @@ export const hall = (h: Stage, { outdoors, renderer, camera, view, holds, stand,
       m.glow.color.set(look.lamp).multiplyScalar(1.05 + 0.5 * night);
       if (shown) { lift?.step(dt, z, inn); next?.step(world.get().hour); }
       const lively = inn || far < STIR;
-      if (!lively) { if (stirred) for (const c of crowds) c.rest(); stirred = false; return; }
+      if (!lively) { if (stirred) for (const c of crowds) c.folk.rest(); stirred = false; return; }
       stirred = true;
       if (layers().people) standers?.step(dt, me.x, me.y, z, full(world.get().hour, world.get().month));
-      for (const c of crowds) if (h.decks.length || Math.abs(c.level - story(z).level) < 2) c.step(dt);
+      for (const c of crowds) if (h.decks.length || Math.abs(c.level - story(z).level) < 2) c.folk.step(dt);
     },
     /** Takes it out of the city again, when he is far from it. */
     drop: () => {

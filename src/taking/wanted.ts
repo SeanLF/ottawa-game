@@ -32,6 +32,8 @@ import { kit } from "../shops/kit.ts";
 import { world } from "../world";
 import { young } from "../you/who";
 import { fetches } from "./fetch.ts";
+import { raid } from "./raid.ts";
+import type { Siege } from "./siege.ts";
 
 /** On Parliament Hill, by the East Block, where the Mounties had their desk. */
 /** Before the door of the old Carleton County Gaol on Nicholas Street, with his back to it. It stood there in 1893, and today one can sleep in it for money. */
@@ -55,6 +57,7 @@ export const wanted = (site: Site, sound: ReturnType<typeof whistle>, caught: ()
     asked = true;
     import("./officers.ts").then((m) => m.officers({ ...site, fallen, serves: posts.serves, crowd: () => crowd }, rules, comes, sound)).then((now) => { chase = now; }).catch((e) => { asked = false; console.warn("no officers", String(e)); });
   };
+  const inner = raid(site, rules, sound);
   /** For a child there is no bill, no arrest and no blow, only the way home. */
   const home = fetches(site, (p) => posts.serves(p) && !fallen(p) && site.crowd()?.spared(p) !== true);
   /** Down he goes, forwards under a Mountie's hand or backwards from a blow, and stays there until he is brought away. */
@@ -93,9 +96,8 @@ export const wanted = (site: Site, sound: ReturnType<typeof whistle>, caught: ()
     life = WHOLE;
     chase?.leave();
     if (!to) return;
-    me.x = to.x;
-    me.y = to.y;
-    me.lift = 0;
+    if (me.indoors !== null && me.indoors !== undefined) site.brings(to.x, to.y);
+    else Object.assign(me, { x: to.x, y: to.y, lift: 0 });
     site.turn(to.face);
   };
   let watched = false, /** His plane blew up: nobody jokes about that. */ blown = false, /** Since when he lies beside his wreck, and whether he does yet. */ smashed = -Infinity, thrown = false, shield = 1, mail: { rows: Row[]; until: number } = { rows: [], until: 0 };
@@ -106,6 +108,7 @@ export const wanted = (site: Site, sound: ReturnType<typeof whistle>, caught: ()
   const drop = (dt: number): void => {
     if (life.left < health.full) life = { ...WHOLE, fed: life.fed };
     chase?.step(dt, 0, true, 0);
+    inner.step(dt, 0, null, 0, { may: false, rolls: false });
     if (felled && end?.kind !== "caught") site.rises();
     felled = false;
     if (!board && !law.leaves && !end) return;
@@ -151,7 +154,7 @@ export const wanted = (site: Site, sound: ReturnType<typeof whistle>, caught: ()
     drop: (dt: number): void => { home.drops(); drop(dt); },
     /** He tried to drive off with something, and is a child. */
     small: (): void => { home.tries("motor"); },
-    step: (dt: number, { here, speed, riding, carried, inside, robbed, above, looks }: { here: boolean; /** What the police in the air see and hit. */ above: Pick<Over, "seen" | "hits" | "arrows"> & { /** Since when their cars have him shut in. */ held?: number | null; /** They saw which way he turned. */ knows?: boolean }; /** What they can tell about him from afar. */ looks: Looks; speed: number; riding: boolean; /** On a seat or aboard of something. */ carried: boolean; /** In a car: most of a shot stays in the door. */ inside: boolean; robbed: readonly Person[] }): void => {
+    step: (dt: number, { here, speed, riding, carried, inside, robbed, above, looks, siege }: { here: boolean; /** The house he shot in, while he is in it. */ siege: Siege | null; /** What the police in the air see and hit. */ above: Pick<Over, "seen" | "hits" | "arrows"> & { /** Since when their cars have him shut in. */ held?: number | null; /** They saw which way he turned. */ knows?: boolean }; /** What they can tell about him from afar. */ looks: Looks; speed: number; riding: boolean; /** On a seat or aboard of something. */ carried: boolean; /** In a car: most of a shot stays in the door. */ inside: boolean; robbed: readonly Person[] }): void => {
       if (young()) { drop(dt); board = home.step(dt); return; }
       home.drops();
       const t = uni.uT.value, before = law.leaves, was = end?.kind, off = (p: Person): number => Math.hypot(p.x - me.x, p.y - me.y);
@@ -163,8 +166,10 @@ export const wanted = (site: Site, sound: ReturnType<typeof whistle>, caught: ()
         if (bumps.full) law = did(law, gives.bump, true, t, rules);
         if (passes.full) law = did(law, gives.crowd, true, t, rules);
       }
-      const { seen: near, held: hand, floored, arrows: beside, hits: shots } = chase?.step(dt, end?.kind === "caught" && end.hurt ? 0 : law.leaves, here, speed, { may: known > 0 && t >= began + HEAD_START && end?.kind !== "caught", rolls: riding || carried, also: above.seen, lost: t - search.since, noticed: crouched().seen * notices(search, looks) }) ?? { seen: false, held: null, floored: false, arrows: [], hits: [] }, seen = near || above.seen, arrows = [...beside, ...above.arrows], hits = [...shots, ...above.hits], held = hand ?? above.held ?? null;
+      const many = end?.kind === "caught" && end.hurt ? 0 : law.leaves, him0 = { may: known > 0 && t >= began + HEAD_START && end?.kind !== "caught", rolls: riding || carried, also: above.seen, lost: t - search.since, noticed: crouched().seen * notices(search, looks) }, door = inner.door(many ? siege : null);
+      const street = chase?.step(dt, many, here, speed, { ...him0, door }) ?? { seen: false, held: null, floored: false, arrows: [], hits: [] }, room = inner.step(dt, many, many ? siege : null, speed, him0), near = street.seen || room.seen, hand = street.held ?? room.held, floored = street.floored || room.floored, beside = [...street.arrows, ...room.arrows], shots = [...street.hits, ...room.hits], seen = near || above.seen, arrows = [...beside, ...above.arrows], hits = [...shots, ...above.hits], held = hand ?? above.held ?? null;
       watched = near;
+      if (end?.kind !== "caught") inner.speaks(door, siege, sheet.has("memorial") || harmed(sheet));
       life = healed(life, t, dt * trained("toughness", "heals"));
       keepsMeal();
       shield = inside ? health.shield : 1;
@@ -217,7 +222,7 @@ export const wanted = (site: Site, sound: ReturnType<typeof whistle>, caught: ()
       input.layer("verdict", buttons.length > 0);
       lights.ring = hidden && law.leaves && end?.kind !== "caught" && t - search.since > SETTLED ? { x: search.x, y: search.y, wide: wide(search.since, law.leaves, t), much: ahead(law, t, limits) } : null;
       const last = [...sheet.keys()].at(-1);
-      board = { ...(last && !end && !sheet.has("memorial") && { bill: { sum: due(sheet, prices(), again, past()), last: gives[last].charge } }), ...((law.leaves || end) && { leaves: { now: law.leaves, of: rules.most, fades: Math.round(fades(law, t, limits) * 20) / 20, why: end ? "" : reason(law, t, rules) || hint({ leaves: law.leaves, inside: circled, changed: changed(search, looks) > 0, hidden: hidden && t - law.since > rules.tells, fresh: t - rose < FRESH }) } }), arrows: arrows.map((a) => Math.round(a * 20) / 20), counts: [], sight: "off", hits: 0, hurts, ...(hearts(life) && { hearts: hearts(life) ?? undefined }), drained: end?.kind === "caught" && end.court !== "hears", court: end?.kind === "caught" && end.court === "hears", line: says(end), title: titled(end, world.get().style), ...(end?.kind === "caught" && { words, asks: buttons, ...((!end.hurt || owes.length > 0) && end.chose !== "jail" && { owes }) }), again: false, dims: dims(end, t), ...(t < mail.until && !law.leaves && end?.kind !== "caught" && { mail: mail.rows }) };
+      board = { ...(last && !end && !sheet.has("memorial") && { bill: { sum: due(sheet, prices(), again, past()), last: gives[last].charge } }), ...((law.leaves || end) && { leaves: { now: law.leaves, of: rules.most, fades: Math.round(fades(law, t, limits) * 20) / 20, why: end ? "" : reason(law, t, rules) || (door && !near && !hidden ? "They wait at the door" : "") || hint({ leaves: law.leaves, inside: circled, changed: changed(search, looks) > 0, hidden: hidden && t - law.since > rules.tells, fresh: t - rose < FRESH }) } }), arrows: arrows.map((a) => Math.round(a * 20) / 20), counts: [], sight: "off", hits: 0, hurts, ...(hearts(life) && { hearts: hearts(life) ?? undefined }), drained: end?.kind === "caught" && end.court !== "hears", court: end?.kind === "caught" && end.court === "hears", line: says(end), title: titled(end, world.get().style), ...(end?.kind === "caught" && { words, asks: buttons, ...((!end.hurt || owes.length > 0) && end.chose !== "jail" && { owes }) }), again: false, dims: dims(end, t), ...(t < mail.until && !law.leaves && end?.kind !== "caught" && { mail: mail.rows }) };
     },
     held: (): boolean => end?.kind === "caught" || home.holds(),
     /** The share of the distance from which they still know him. */
@@ -233,5 +238,7 @@ export const wanted = (site: Site, sound: ReturnType<typeof whistle>, caught: ()
     placed: (): void => chase?.placed(),
     is: (p: Person): boolean => posts.wears(p) || (chase?.is(p) ?? posts.serves(p)),
     horse: (): number | null => chase?.horse ?? null,
+    /** Those of them who came into a house after him. They belong to its crowd and not to the one of the street. */
+    inner: { is: inner.is, hurt: inner.hurt, down: inner.down },
   };
 };

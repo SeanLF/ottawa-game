@@ -1,24 +1,44 @@
+import { type Getup, getup, type Takes } from "../getup/getup.ts";
 import type { Root, Sort } from "./body.ts";
 import type { Start } from "./dolls.ts";
 import type { Physics, Pose } from "./index.ts";
-import { rising } from "./rising.ts";
 
-/** Pose rows on loan from the crowd, which draws them like any other. `now` gives the bones somebody has at this instant, `after` those of a movement so many seconds after its start: twelve numbers for each bone. */
-export interface Lent<P> { sort: (p: P) => Sort | null; take: (p: P) => number | null; give: (p: P, row: number) => void; now: (p: P) => Float32Array | null; after: (p: P, act: string, age: number) => Float32Array | null; write: (p: P, row: number, cells: Float32Array) => void }
+/** Pose rows on loan from the crowd, which draws them like any other. `now` gives the bones somebody has at this instant, twelve numbers for each. */
+export interface Lent<P> { sort: (p: P) => Sort | null; take: (p: P) => number | null; give: (p: P, row: number) => void; now: (p: P) => Float32Array | null; write: (p: P, row: number, cells: Float32Array) => void }
 interface Body { x: number; y: number; z: number; face: number; size: number }
-interface Told { act: string; since?: number; lies?: boolean; high?: number; pace?: number; row?: number }
-/** `slot` while the physics moves him, `rested` since when he lies still, `up` while he goes over into the movement that gets him up. */
-interface Down { row: number; slot: number | null; cells: Float32Array; rested: number | null; up: { since: number; blend: ReturnType<typeof rising> } | null }
+/** How people get up again. `free`: somebody can stand there. */
+export interface Rises<P> { takes: (sort: Sort) => Takes | null; old: (p: P) => boolean; level: (x: number, y: number, z: number) => number; free: (x: number, y: number) => boolean }
+interface Told { act: string; since?: number; lies?: boolean; high?: number; pace?: number; row?: number; keep?: boolean | number; rate?: number }
+/** `slot` while the physics moves him, `rested` since when he lies still, `up` while he gets up. */
+interface Down { row: number; slot: number | null; cells: Float32Array; rested: number | null; up: { since: number; how: Getup } | null }
 /** What throws him, as `scene` turns it round. */
 export type Thrown = Pick<Start, "burst" | "blow"> & { speed: Start["speed"] };
-const LIES: ReadonlySet<string> = new Set(["struck", "holds", "lie"]), /** Seconds in which he goes over from how he lies into the first moment of getting up. */ OVER = 0.45;
+const LIES: ReadonlySet<string> = new Set(["struck", "holds", "lie"]), WAKES = "wake", /** Whatever he is told while he still flies: first he lands. */ LANDS = "struck";
 /** From map metres to those of the picture. */
 export const scene = (x: number, y: number, up = 0): [number, number, number] => [x, up, -y];
 /** People of the crowd who were thrown. How long they lie, who comes and when they stand up is not decided here: this only draws what the rules of the city order, in the pose that he really has. */
-export const fallen = <P extends Body>(world: Physics, lent: Lent<P>, clock: () => number) => {
-  const down = new Map<P, Down>();
+export const fallen = <P extends Body>(world: Physics, lent: Lent<P>, rises: Rises<P>, clock: () => number) => {
+  const down = new Map<P, Down>(), took = new WeakMap<P, number>();
   const leave = (p: P, d: Down): void => { if (d.slot !== null) world.drop(d.slot); lent.give(p, d.row); down.delete(p); };
   const rootOf = (p: P): Root => ({ x: p.x, y: p.z, z: -p.y, turn: p.face + Math.PI / 2, size: p.size });
+  /** From now on he stands, for the city, where his feet will be in the end; his bones are drawn from there, so nobody sees him move. */
+  const starts = (p: P, d: Down, rate = 1): boolean => {
+    const sort = lent.sort(p), takes = sort && rises.takes(sort), how = takes && getup(sort, takes, d.cells, rootOf(p), { manner: rises.old(p) ? "old" : undefined, rate, free: (x, z) => rises.free(x, -z) });
+    if (!how) return false;
+    const { x, z, turn } = how.root;
+    Object.assign(p, { x, y: -z, z: rises.level(x, -z, p.z), face: turn - Math.PI / 2 });
+    d.up = { since: clock(), how };
+    took.set(p, how.lasts);
+    return true;
+  };
+  /** Somebody whom no physics threw, but who lies there, gets up in the same way when there is a row for him. */
+  const lays = (p: P): Down | null => {
+    const cells = lent.now(p), row = cells && lent.sort(p) ? lent.take(p) : null;
+    if (!cells || row === null) return null;
+    const d: Down = { row, slot: null, cells: cells.slice(), rested: clock(), up: null };
+    down.set(p, d);
+    return d;
+  };
   return {
     /** He is thrown. False when the physics has no room or is not there yet; then the recorded fall plays. */
     begin: (p: P, thrown: Thrown): boolean => {
@@ -26,6 +46,7 @@ export const fallen = <P extends Body>(world: Physics, lent: Lent<P>, clock: () 
       if (!sort || !cells || (had && had.slot !== null)) return false;
       const row = had?.row ?? lent.take(p);
       if (row === null) return false;
+      took.delete(p);
       const d: Down = { row, slot: null, cells: cells.slice(), rested: null, up: null };
       d.slot = world.begin(p, { sort, root: { size: p.size }, cells: d.cells, ...thrown }, (pose: Pose) => {
         if (down.get(p) !== d) return;
@@ -42,23 +63,22 @@ export const fallen = <P extends Body>(world: Physics, lent: Lent<P>, clock: () 
     has: (p: P): boolean => down.has(p),
     /** Since when he lies still: null while he falls, or when it was not the physics that threw him. */
     rested: (p: P): number | null => down.get(p)?.rested ?? null,
-    /** The order as the city gave it, with the row to draw him from as long as he lies as he fell. */
+    /** How many seconds he needs to get up, or needed the last time: null before he has begun. */
+    wakes: (p: P): number | null => took.get(p) ?? null,
+    /** The order as the city gave it, with the row to draw him from as long as he lies as he fell. Whatever comes after that, he gets up first. */
     order: <O extends Told>(p: P, order: O | null): O | null => {
-      const d = down.get(p), t = clock();
+      const d = down.get(p) ?? (order?.act === WAKES ? lays(p) : null);
       if (!d) return order;
-      if (!order) { leave(p, d); return null; }
-      if (order.lies && LIES.has(order.act) && !d.up) return { ...order, high: 0, row: d.row };
-      if (d.slot !== null) { world.drop(d.slot); d.slot = null; }
-      if (!d.up) {
-        const sort = lent.sort(p), to = lent.after(p, order.act, order.since === undefined ? 0 : t - order.since + OVER), root = rootOf(p);
-        if (!sort || !to) { leave(p, d); return order; }
-        d.up = { since: t, blend: rising(sort, d.cells.slice(), root, to, root) };
-      }
-      const share = (t - d.up.since) / OVER;
-      if (share >= 1) { leave(p, d); return order; }
-      d.up.blend(share, d.cells);
+      if (order?.lies && LIES.has(order.act) && !d.up) return { ...order, high: 0, row: d.row };
+      /** With `since` the crowd leaves his legs to the row. */
+      const drawn = (act: string, since: number): O => ({ act, since, lies: true, pace: 0, high: 0, keep: true, row: d.row }) as O;
+      if (d.slot !== null) return drawn(LANDS, 0);
+      if (!d.up && !starts(p, d, order?.rate)) { leave(p, d); return order; }
+      const { since, how } = d.up!, age = clock() - since;
+      if (age >= how.lasts) { leave(p, d); return order; }
+      how.at(age, d.cells);
       lent.write(p, d.row, d.cells);
-      return { ...order, high: 0, pace: 0, row: d.row };
+      return drawn("stand", since);
     },
     /** Forgets who is not in the street any more. */
     step: (people: readonly P[]): void => { for (const [p, d] of down) if (!people.includes(p)) leave(p, d); },

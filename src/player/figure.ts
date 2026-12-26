@@ -1,4 +1,3 @@
-import { childOf } from "../you/young.ts";
 import * as THREE from "three";
 import { sunWay, uni } from "../core";
 import { MINE } from "../people/mine";
@@ -94,7 +93,7 @@ export const figure = async (id: string, bones: number, frames: number, floor: T
     hands.uThumbs.value = build?.handsOf(thumbs) ?? thumbs;
     tell(0, frames, !free);
   };
-  const back = new THREE.Matrix4(), shrinks = new THREE.Matrix4(), head = headOf(true), faces = (): void => { head.uOval.value = body.whole ? 0 : 1; if (!childOf(body.face)) lends(body.face, head); };
+  const back = new THREE.Matrix4(), shrinks = new THREE.Matrix4(), head = headOf(true), faces = (): void => { head.uOval.value = body.whole ? 0 : 1; if (body.fine) lends(body.face, head); };
   fills();
   faces();
   const skinned = new THREE.Mesh(body.summer, dress(new THREE.MeshStandardMaterial({ map: body.map, alphaTest: 0.45, alphaToCoverage: true, roughness: 0.86, side: THREE.DoubleSide }), false, more, true, head)), shade = new THREE.Mesh(body.summer, dress(dark(), true, more, true)), whole = new THREE.Group();

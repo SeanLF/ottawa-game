@@ -11,11 +11,11 @@ import { utters } from "./tongue.ts";
 import { isHeld, isLow } from "./unhoused.ts";
 
 interface Spot { x: number; y: number }
-interface Site { crowd: () => Folk | null; /** Mounties, guards and sentries do their own work. */ serves: (p: Person) => boolean; /** Moves him a little. */ push: (dx: number, dy: number) => void; /** What is big enough to hide behind. */ covers: () => Iterable<Spot>; /** He stands again and may fall again. */ up: (p: Person) => void; /** How high he is thrown just now. */ high: (p: Person) => number; /** He is thrown and has not come to rest: what he does afterwards begins then. */ falls: (p: Person) => boolean }
+interface Site { crowd: () => Folk | null; /** Mounties, guards and sentries do their own work. */ serves: (p: Person) => boolean; /** Moves him a little. */ push: (dx: number, dy: number) => void; /** What is big enough to hide behind. */ covers: () => Iterable<Spot>; /** He stands again and may fall again. */ up: (p: Person) => void; /** How high he is thrown just now. */ high: (p: Person) => number; /** He is thrown and has not come to rest: what he does afterwards begins then. */ falls: (p: Person) => boolean; /** Seconds that he needs to get up, once he has begun. */ wakes: (p: Person) => number | null }
 interface Victim { p: Person; case: Case; harm: Harm; since: number; helped: number | null; up: number | null; /** He lies by the rules of src/taking, not by these. */ theirs: boolean; /** An ambulance is on its way to him, or it has been there for somebody who died. */ medics?: "come" | "came" }
 interface Case extends Spot { deed: Deed; danger: Danger; t: number; salt: number; had: Partial<Record<Does, number>>; first: Person }
 interface Role { does: Does; case: Case; since: number; ends: number; /** The side of the hurt one he kneels at. */ slot: 1 | -1; there: number | null; hide: Spot | null }
-const AGAIN = 20, TWICE = 2, NEAR = 25, FACES = 0.02, SOON = 0.7, CHEST = 0.9, BESIDE = 0.62, SIDE = 0.4, REACH = 2.3, HOLDS = 0.95, GRIPS = 1.8, TOO_FAR = 45, HIDES = 22, BEHIND = 1.9, SAFE = 14, GOES = 70, SHAKES = 2.6;
+const AGAIN = 20, TWICE = 2, NEAR = 25, FACES = 0.02, SOON = 0.7, CHEST = 0.9, BESIDE = 0.62, SIDE = 0.4, REACH = 2.3, HOLDS = 0.95, GRIPS = 1.8, TOO_FAR = 45, HIDES = 22, BEHIND = 1.9, SAFE = 14, GOES = 70, SHAKES = 2.6, /** How fast they get up: who is hurt takes his time. */ RATES: Partial<Record<Harm, number>> = { falls: 1.2, hurt: 0.85 };
 let site: Site | null = null, salt = 0;
 const victims = new Map<Person, Victim>(), roles = new Map<Person, Role>(), ran: number[] = [];
 const far = (a: Spot, b: Spot): number => Math.hypot(a.x - b.x, a.y - b.y), to = (p: Spot, q: Spot): [number, number] => [q.x - p.x, q.y - p.y];
@@ -46,8 +46,8 @@ const lying = (v: Victim, crowd: Folk): Order | null => {
   if (v.theirs) return null;
   if (site?.falls(p)) v.since = t;
   if (harm === "hurt" && v.up === null && !v.medics && rises(v.since, v.helped, t)) v.up = t;
-  const now = suffers(harm, v.since, p.own * 0.3247, v.up, t, { struck: long("struck"), wake: long("wake") });
-  if (now) return { act: now.act, since: now.since, ...(now.lies ? { lies: true, high: site?.high(p) ?? 0 } : {}), ...(now.angry && far(p, me) < SAFE ? { pace: FACES, to: to(p, me) } : {}), gone: harm === "dead" && (v.medics === "came" ? (p.x - me.x) * Math.cos(me.look) + (p.y - me.y) * Math.sin(me.look) < 0 || far(p, me) > TOO_FAR : v.medics === undefined && t - v.since > GOES && far(p, me) > TOO_FAR) };
+  const now = suffers(harm, v.since, p.own * 0.3247, v.up, t, { struck: long("struck"), wake: site?.wakes(p) ?? long("wake") });
+  if (now) return { act: now.act, since: now.since, rate: RATES[harm], ...(now.lies ? { lies: true, high: site?.high(p) ?? 0 } : {}), ...(now.angry && far(p, me) < SAFE ? { pace: FACES, to: to(p, me) } : {}), gone: harm === "dead" && (v.medics === "came" ? (p.x - me.x) * Math.cos(me.look) + (p.y - me.y) * Math.sin(me.look) < 0 || far(p, me) > TOO_FAR : v.medics === undefined && t - v.since > GOES && far(p, me) > TOO_FAR) };
   done(p);
   if (harm !== "hurt") return null;
   const friend = [...roles].find(([, r]) => r.does === "kneels" && r.there !== null && r.case === v.case)?.[0];

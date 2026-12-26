@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { me, uni } from "../core";
-import { folk } from "../folk";
+import { type Folk, folk } from "../folk";
 import { banks, type Seat } from "../seats/places.ts";
 import { layers, world } from "../world";
 import { build, type Built } from "./build";
@@ -13,6 +13,7 @@ import { house } from "./house";
 import { type Ceiling, ceiling } from "./lamps";
 import { spotOf } from "./lanes";
 import { whole } from "./mall";
+import { type Souls, panic } from "./panic.ts";
 import type { Plan, Room } from "./plan";
 import { portal } from "./portal";
 import { seatsOf } from "./guests.ts";
@@ -32,7 +33,7 @@ import { way } from "../ways.ts";
 const BITE = 3, FIRST = 22, SOON = 7, PATIENCE = 600, DENSE = 9;
 /** Metres to the nearest door beyond which nobody moves or is drawn in the halls: behind its glass they are 30 pixels tall there. */
 const STIR = 45;
-interface Crowd { level: number; step: (dt: number) => void; rest: () => void; people: { x: number; y: number }[] }
+interface Crowd { level: number; folk: Folk; people: Folk["people"] }
 interface Dress { plan: Plan; all: THREE.Group; map: THREE.DataArrayTexture | null; made: Built; goods: Goods | null; standers: Public | null; feast: { all: THREE.Group; posts: { x: number; y: number; r: number }[] } | null; shown: boolean }
 const nameOf = (r: Room | null): string => r?.name || (r?.fitted ? WASHROOMS : "");
 /** The Rideau Centre. `holds` says whether he is in it when he is indoors, and not in another house. */
@@ -57,7 +58,7 @@ export const inside = async (outdoors: THREE.Scene, renderer: THREE.WebGLRendere
     all.push(visitors(scene).then((v) => { stands = v; }, (e) => { console.warn("nobody stands inside", String(e)); }));
     yield "frame";
     for (const s of plan.stories) {
-      all.push(folk(scene, { height: () => s.floor, deck: () => null, posts: (x, y) => now().goods?.posts(x, y, s.floor) ?? [], solid: (x, y) => walk.ground(x, y, s.floor) !== s.floor }, s.ways, DENSE).then((f) => { came.push({ level: s.level, step: f.step, rest: f.rest, people: f.people }); }, (e) => { console.warn("nobody inside", String(e)); }));
+      all.push(folk(scene, { height: () => s.floor, deck: () => null, posts: (x, y) => now().goods?.posts(x, y, s.floor) ?? [], solid: (x, y) => walk.ground(x, y, s.floor) !== s.floor }, s.ways, DENSE).then((f) => { f.minds({ least: 0, begin: () => {}, of: panic.order, placed: panic.placed, shut: () => panic.shut({ scene }) }); came.push({ level: s.level, folk: f, people: f.people }); }, (e) => { console.warn("nobody inside", String(e)); }));
       yield "frame";
     }
   };
@@ -103,7 +104,9 @@ export const inside = async (outdoors: THREE.Scene, renderer: THREE.WebGLRendere
   });
   if (within()) begin();
   return {
-    ...base, afterHours: (yes: boolean) => { afterHours = yes; shine.night.value = Number(yes); }, get plan() { return sets[city()].plan; },
+    ...base, hall: "mall",
+    souls: (z: number): Souls => ({ folk: afterHours ? null : crowds.find((c) => c.level === walk.near(z).level)?.folk ?? null, standers: now().standers }),
+    afterHours: (yes: boolean) => { afterHours = yes; shine.night.value = Number(yes); }, get plan() { return sets[city()].plan; },
     posts: (x: number, y: number, z: number) => { const { goods, standers, feast } = now(), stuff = goods?.posts(x, y, z) ?? [], folk = !afterHours && layers().people ? walkersNear(crowds, walk.near(z).level, x, y, [...(standers?.posts(x, y, z) ?? [])]) : [], tree = feast?.all.visible && z < plan.stories[0].floor + 1 ? feast.posts : []; return folk.length || tree.length ? [...stuff, ...folk, ...tree] : stuff; },
     /** The shop at whose counter he stands, when somebody is behind it. In a shop on the street he can also ask from `anywhere` in the room; here there are too many counters for that. */
     till: (z: number, anywhere = false): Room | null => { const { goods, standers } = now(), who = !anywhere && within() && goods && standers && layers().people && tillAt(goods.puts, standers.here(), { x: me.x, y: me.y, z, look: me.look }); return who ? room(who.x, who.y, who.z) : null; },
@@ -120,7 +123,7 @@ export const inside = async (outdoors: THREE.Scene, renderer: THREE.WebGLRendere
         const wanted = !now().shown && (inn || near < sizes.haste);
         prep.run(wanted ? (inn || near < sizes.rush ? FIRST : SOON) : !inn || document.body.dataset.hallFull ? BITE : SOON, wanted);
       }
-      doors.step(dt, [outer, ...crowds.map((c) => c.people)], me.x, me.y, pace, opens());
+      doors.step(dt, [outer, ...crowds.map((c) => c.people), panic.runs({ scene })], me.x, me.y, pace, opens());
       if (inn) me.indoors = walk.near(z).level;
       if (!inn && !peeked()) return;
       const own = now(), { made, goods, standers, feast } = own;
@@ -132,14 +135,15 @@ export const inside = async (outdoors: THREE.Scene, renderer: THREE.WebGLRendere
       shine.day.copy(day);
       made.day(day);
       goods?.step(me.x, me.y, inn ? z : (plan.stories.find((s) => s.level === plan.doors.find((d) => Math.hypot(d.at[0] - me.x, d.at[1] - me.y) === near)?.level)?.floor ?? z));
-      if (afterHours) { for (const c of crowds) c.rest(); return; }
+      if (afterHours) { for (const c of crowds) c.folk.rest(); return; }
       const lively = inn || near < STIR;
-      if (!lively) { if (stirred) for (const c of crowds) c.rest(); stirred = false; return; }
+      if (!lively) { if (stirred) for (const c of crowds) c.folk.rest(); stirred = false; return; }
       stirred = true;
       if (layers().people) standers?.step(dt, me.x, me.y, z, full(world.get().hour, world.get().month), eats(world.get().hour, world.get().month));
-      for (const c of crowds) if (Math.abs(c.level - walk.near(z).level) < 2) c.step(dt);
+      for (const c of crowds) if (Math.abs(c.level - walk.near(z).level) < 2) c.folk.step(dt);
     },
   };
 };
 type Mall = Awaited<ReturnType<typeof inside>>;
-export type Inside = Omit<Mall, "afterHours"> & Partial<Pick<Mall, "afterHours">>;
+/** `hall` and `shop` are for the tables that have a row for each hall or each kind of shop. */
+export type Inside = Omit<Mall, "afterHours" | "hall"> & Partial<Pick<Mall, "afterHours" | "hall">> & { shop?: string };

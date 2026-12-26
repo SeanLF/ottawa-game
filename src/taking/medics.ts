@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { me, uni } from "../core";
+import { tumbling } from "../physics/city.ts";
 import type { Order, Person } from "../folk";
 import { aftermath } from "../people/aftermath.ts";
 import { sounds } from "../games/sounds";
@@ -17,7 +18,7 @@ export interface Fire { of: object; x: number; y: number; z: number; room: numbe
 interface Helper { p: Person; since: number; at: number | null; k: number }
 interface Call { sort: Sort; need: Need; phase: "called" | "comes" | "works" | "leaves"; since: number; waits: number; ride: Ride | null; crew: Helper[]; patients: Person[]; tries: number; wailed: number }
 interface Risen { since: number; to: Call | null }
-const LOOKS = 0.5, NEAR = 0.45, SLOW = 9, STUCK = 28, TRIES = 5, AGAIN = 2, REFUSES = 60, RISES = 2, STANDS = 2.4, DOOR = 0.6, INSIDE = 1, LEAVES = 25, RUNS = 2.9, WALKS = 1.3, STEADY = 0.02, LESSONS = ["tackle-1", "undead-4", "paintball-1"], FOAM: Jet = { at: [-0.1, 1.28, 0.75], to: [0, 1.9, 7.2] };
+const LOOKS = 0.5, NEAR = 0.45, SLOW = 9, STUCK = 28, TRIES = 5, AGAIN = 2, REFUSES = 60, RISES = 2, /** Whoever they have treated gets up slowly. */ HURT = 0.85, STANDS = 2.4, DOOR = 0.6, INSIDE = 1, LEAVES = 25, RUNS = 2.9, WALKS = 1.3, STEADY = 0.02, LESSONS = ["tackle-1", "undead-4", "paintball-1"], FOAM: Jet = { at: [-0.1, 1.28, 0.75], to: [0, 1.9, 7.2] };
 /** An ambulance for whoever lies hurt, a fire truck for what burns. They come out of the traffic, do their work and drive on; nobody can hurt those who help. */
 export const medics = (site: Site, of: { /** Who lies there, and since when. */ hurt: () => ReadonlyMap<Person, number>; fires: () => readonly Fire[]; heals: (p: Person) => void; /** One of them has set out from here. */ called: (from: { x: number; y: number }) => void; officer: (p: Person) => boolean; crew: (model: string, own: number) => string[] }) => {
   const calls: Call[] = [], last: Partial<Record<Sort, number>> = {}, burns = new Map<object, number>(), refused = new WeakMap<object, number>(), risen = new Map<Person, Risen>(), helps = new Map<Person, [Call, Helper]>(), out = new WeakMap<object, number>(), { say, wants } = recorded(sounds());
@@ -127,12 +128,12 @@ export const medics = (site: Site, of: { /** Who lies there, and since when. */ 
         }
       }
       for (const c of [...calls]) steps(c, t);
-      for (const [p, r] of risen) if (!crowd.people.includes(p) || (!r.to && t - r.since > RISES + STANDS)) { risen.delete(p); if (crowd.people.includes(p) && !r.to) crowd.limps(p); }
+      for (const [p, r] of risen) if (!crowd.people.includes(p) || (!r.to && t - r.since > (tumbling.wakes(p) ?? RISES) + STANDS)) { risen.delete(p); if (crowd.people.includes(p) && !r.to) crowd.limps(p); }
       sprays(t);
     },
     order: (p: Person): Order | null => {
       const t = uni.uT.value, up2 = risen.get(p), help = helps.get(p);
-      if (up2) { const { since, to } = up2; return t - since < RISES ? { act: "wake", since, lies: true, keep: true } : to && t - since > RISES + 0.4 ? boards(to, p, 0, WALKS) : { act: "stand", keep: true }; }
+      if (up2) { const { since, to } = up2, wakes = tumbling.wakes(p) ?? RISES; return t - since < wakes ? { act: "wake", since, rate: HURT, lies: true, keep: true } : to && t - since > wakes + 0.4 ? boards(to, p, 0, WALKS) : { act: "stand", keep: true }; }
       if (!help) return null;
       const [c, h] = help;
       if (c.phase === "leaves") return boards(c, p, h.k, RUNS);
