@@ -32,7 +32,9 @@ await cdp("Page.addScriptToEvaluateOnNewDocument", { source: `(() => { let pad =
   AudioNode.prototype.connect = function (to, ...more) { if (!(to instanceof AudioDestinationNode)) return joins.call(this, to, ...more); const c = this.context, far = (c.far ??= c.createMediaStreamDestination()); globalThis.farSound = far.stream; globalThis.hears?.(); joins.call(this, far); return to; }; })()` });
 await fits(1180, 820, 2);
 let awake = false, alone = 0, seen: object | null = null;
-const wakes = async (): Promise<void> => { alone = 0; if (awake) return; awake = true; await cdp("Page.navigate", { url: page }); await new Promise((d) => setTimeout(d, 1500)); };
+/** Is the page of the game still the one that is there now? */
+const fresh = async (): Promise<boolean> => (await cdp("Runtime.evaluate", { expression: `(async () => { const now = await (await fetch("/", { cache: "no-store" })).text(), same = (globalThis.began ??= now) === now; return same; })()`, awaitPromise: true, returnByValue: true }))?.result?.value !== false;
+const wakes = async (first: boolean): Promise<void> => { alone = 0; if (awake && (!first || await fresh())) return; awake = true; await cdp("Page.navigate", { url: page }); await new Promise((d) => setTimeout(d, 1500)); await fresh(); };
 /** Nobody watching for a minute: the city goes, so that it takes nothing from the game on the Mac. */
 setInterval(async () => { if (!awake) return; const v = await cdp("Runtime.evaluate", { expression: "globalThis.wire?.connectionState", returnByValue: true }); alone = v?.result?.value === "connected" ? 0 : alone + 1; if (alone >= 6) { awake = false; seen = null; await cdp("Page.navigate", { url: "about:blank" }); console.log("asleep"); } }, 10_000);
 const answer = `async (sdp) => {
@@ -60,8 +62,8 @@ const server = createSecureServer({ allowHTTP1: true, cert: readFileSync(`${KEYS
   try {
     let text = "";
     for await (const part of req) { text += String(part); if (text.length > 60_000) { say(413, "text/plain", ""); return; } }
-    const { sdp, w, h, dpr } = JSON.parse(text);
-    await wakes();
+    const { sdp, w, h, dpr, first } = JSON.parse(text);
+    await wakes(Boolean(first));
     await fits(Math.max(320, num(w, 1920)), Math.max(320, num(h, 1200)), Math.max(1, num(dpr, 2)));
     const got = await cdp("Runtime.evaluate", { expression: `(${answer})(${JSON.stringify(String(sdp))})`, awaitPromise: true, returnByValue: true, userGesture: true });
     if (typeof got?.result?.value !== "string") { console.log("no answer", JSON.stringify(got).slice(0, 600)); say(500, "text/plain", ""); return; }
