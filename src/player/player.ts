@@ -251,7 +251,7 @@ export const player = ({ blocks, land, camera, mall, rides, named, yields, clash
   const sit = (to: Seat | null): boolean => {
     if (!to) { if (!rests || rests.up || (offered.within && !getsOff())) return false; gets(); return true; }
     if (rests || left || trip || fling || riding() || eye === null || me.lift > 0.5) return false;
-    rests = { seat: to, x: me.x, y: me.y, ground: eye, low: eye, t: 0, long: calm.matches ? 0.01 : to.on ? Math.max(BOARDS, Math.hypot(to.on.step.x - me.x, to.on.step.y - me.y) / JOGS / WALKS) : DOWN, up: false, turned: wrap(to.face - me.look), way: { x: me.x, y: me.y, foot: 0, there: 0 }, free: !to.on };
+    rests = { seat: to, x: me.x, y: me.y, ground: eye, low: eye, t: 0, long: calm.matches ? 0.01 : to.on ? Math.max(BOARDS, Math.hypot(to.on.step.x - me.x, to.on.step.y - me.y) / JOGS / WALKS) : DOWN, up: false, turned: wrap(to.face + (to.looks ?? 0) - me.look), way: { x: me.x, y: me.y, foot: 0, there: 0 }, free: !to.on };
     Object.assign(m, parked(m.face));
     hop = slide = 0;
     return true;
