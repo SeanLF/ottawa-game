@@ -18,6 +18,29 @@ export const parapets = (ring: readonly Edge[], open: Open = []): [Edge, Edge][]
   }
   return out;
 };
+const SHOULDER = 1.5, STEEP = 0.7, LEVEL = 1.8, PAST = 1.5, REACH = 2.8, LIP = 0.03;
+interface Lanes { line: readonly (readonly [x: number, y: number, z: number])[]; wide: number; lanes: number }
+interface Span { rings: readonly (readonly Edge[])[]; roads: readonly Lanes[]; open?: Open }
+/** The way of the road that a piece of a deck's edge cuts off, or null for a wall at the side. Two parts of a bridge meet at such a piece, so no wall belongs there. The decks of paths keep all their walls. */
+export const across = (roads: readonly Lanes[], [ax, ay, az]: Edge, [bx, by, bz]: Edge): readonly [number, number] | null => {
+  if (!roads[0]?.lanes) return null;
+  const x = (ax + bx) / 2, y = (ay + by) / 2, long = Math.hypot(bx - ax, by - ay) || 1;
+  for (const { line, wide, lanes } of roads) for (let k = lanes ? 1 : line.length; k < line.length; k += 1) {
+    const a = line[k - 1], b = line[k], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ux = (b[0] - a[0]) / l, uy = (b[1] - a[1]) / l, s = (x - a[0]) * ux + (y - a[1]) * uy, off = Math.abs((y - a[1]) * ux - (x - a[0]) * uy);
+    if (s < -PAST || s > l + PAST || Math.abs(a[2] + (b[2] - a[2]) * s / l - (az + bz) / 2) > LEVEL) continue;
+    if (off < wide / 4 || (off < wide / 2 - SHOULDER && Math.abs(((bx - ax) * ux + (by - ay) * uy) / long) < STEEP)) return [ux, uy];
+  }
+  return null;
+};
+/** Plates that carry the road on where a deck ends in the middle of its lanes, high over the ground. */
+export const joints = ({ rings, roads, open }: Span, holds: (rings: Span["rings"], x: number, y: number) => boolean): { ring: Edge[]; z: number }[] => rings.flatMap((r, n) => parapets(r, n ? [] : open).flatMap(([a, b]) => {
+  const way = across(roads, a, b);
+  if (!way) return [];
+  const x = (a[0] + b[0]) / 2, y = (a[1] + b[1]) / 2, out = [1, -1].find((k) => !holds(rings, x + way[0] * k * 0.4, y + way[1] * k * 0.4));
+  if (!out) return [];
+  const z = (a[2] + b[2]) / 2 - LIP, far = ([px, py, , g]: Edge): Edge => [px + way[0] * out * REACH, py + way[1] * out * REACH, z, g];
+  return [{ ring: [[a[0], a[1], z, a[3]], [b[0], b[1], z, b[3]], far(b), far(a), [a[0], a[1], z, a[3]]], z }];
+}));
 /** Does this corner of a deck's edge lie inside an end where a road goes on? */
 export const within = (ring: readonly Edge[], open: Open, p: Edge): boolean => {
   let far = 0;
