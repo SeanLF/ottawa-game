@@ -1,6 +1,6 @@
 /** The Mac draws the game, another screen at home shows it: node mirror.ts. A hidden browser of its own plays the read-only page; its picture goes out over WebRTC, touches and keys come back. Nothing else of this Mac can be reached. */
 import { spawn } from "node:child_process";
-import { openSync, readFileSync } from "node:fs";
+import { openSync, readFileSync, statSync } from "node:fs";
 import { homedir } from "node:os";
 import { createSecureServer } from "node:http2";
 const { HOME_AT = "", NAME_AT = "", KEYS = "", PORT = "8322", GAME = "" } = process.env, BUG = Number(process.env.BUG ?? 9444), page = GAME || `https://${NAME_AT}:8321/?whole`, here = import.meta.dirname, store = process.env.STORE ?? here, own = [`https://${NAME_AT}:${PORT}`, `https://${HOME_AT}:${PORT}`];
@@ -20,6 +20,7 @@ const hand = (text: string): void => {
   const m = JSON.parse(text);
   if (m.t) void cdp("Input.dispatchTouchEvent", { type: ({ s: "touchStart", m: "touchMove", e: "touchEnd", c: "touchCancel" } as Record<string, string>)[m.t] ?? "touchCancel", touchPoints: (m.p as number[][]).slice(0, 5).map(([id, x, y]) => ({ id: num(id, 9), x: num(x, 1) * size.w, y: num(y, 1) * size.h })) });
   else if (m.g !== undefined) { const p = m.g && { id: String(m.g.id).slice(0, 80), a: (m.g.a as number[]).slice(0, 4).map((x) => Math.max(-1, Math.min(1, Number(x) || 0))), b: (m.g.b as number[]).slice(0, 18).map((x) => num(x, 1)) }; void cdp("Runtime.evaluate", { expression: `farPad(${JSON.stringify(p)})` }); }
+  else if (m.z) void fits(Math.max(320, num(m.z[0], 1920)), Math.max(320, num(m.z[1], 1200)), 2);
   else if (m.n) { seen = Object.fromEntries(["fps", "w", "h", "wait", "rtt", "dropped", "decoded", "mbit"].map((k) => [k, num(m.n[k], 1e9)])); console.log(new Date().toISOString().slice(11, 19), JSON.stringify(seen), /^video\/\w+$/.test(m.n.codec) ? m.n.codec : ""); }
   else if (m.k && /^[A-Za-z0-9]{1,16}$/.test(m.k)) void cdp("Input.dispatchKeyEvent", { type: m.d ? (m.x ? "keyDown" : "rawKeyDown") : "keyUp", code: m.k, key: String(m.y).slice(0, 12), windowsVirtualKeyCode: num(m.v, 255), autoRepeat: Boolean(m.r), ...(m.d && m.x ? { text: String(m.x).slice(0, 2) } : {}) });
 };
@@ -31,12 +32,13 @@ await cdp("Page.addScriptToEvaluateOnNewDocument", { source: `(() => { let pad =
   const joins = AudioNode.prototype.connect;
   AudioNode.prototype.connect = function (to, ...more) { if (!(to instanceof AudioDestinationNode)) return joins.call(this, to, ...more); const c = this.context, far = (c.far ??= c.createMediaStreamDestination()); globalThis.farSound = far.stream; globalThis.hears?.(); joins.call(this, far); return to; }; })()` });
 await fits(1180, 820, 2);
+const began = Date.now();
 let awake = false, alone = 0, seen: object | null = null;
 /** Is the page of the game still the one that is there now? */
 const fresh = async (): Promise<boolean> => (await cdp("Runtime.evaluate", { expression: `(async () => { const now = await (await fetch("/", { cache: "no-store" })).text(), same = (globalThis.began ??= now) === now; return same; })()`, awaitPromise: true, returnByValue: true }))?.result?.value !== false;
 const wakes = async (first: boolean): Promise<void> => { alone = 0; if (awake && (!first || await fresh())) return; awake = true; await cdp("Page.navigate", { url: page }); await new Promise((d) => setTimeout(d, 1500)); await fresh(); };
 /** Nobody watching for a minute: the city goes, so that it takes nothing from the game on the Mac. */
-setInterval(async () => { if (!awake) return; const v = await cdp("Runtime.evaluate", { expression: "globalThis.wire?.connectionState", returnByValue: true }); alone = v?.result?.value === "connected" ? 0 : alone + 1; if (alone >= 6) { awake = false; seen = null; await cdp("Page.navigate", { url: "about:blank" }); console.log("asleep"); } }, 10_000);
+setInterval(async () => { if (!awake) return; const v = await cdp("Runtime.evaluate", { expression: "globalThis.wire?.connectionState", returnByValue: true }); alone = v?.result?.value === "connected" ? 0 : alone + 1; if (alone >= 6) { awake = false; seen = null; await cdp("Page.navigate", { url: "about:blank" }); console.log("asleep"); if (statSync(import.meta.filename).mtimeMs > began) process.exit(); } }, 10_000);
 const answer = `async (sdp) => {
   globalThis.wire?.close();
   if (!globalThis.film?.active) globalThis.film = await navigator.mediaDevices.getDisplayMedia({ preferCurrentTab: true, video: { frameRate: { ideal: 60 }, width: { ideal: 2360 }, height: { ideal: 1640 } } });
