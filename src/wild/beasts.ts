@@ -38,15 +38,17 @@ export const escape = (ground: Pick<Range, "fits">, s: Spot, from: Spot, far: nu
   for (const turn of [0, 0.4, -0.4, 0.8, -0.8, 1.3, -1.3, 1.9, -1.9]) { const open = opens(ground, s, off + turn, far), worth = open - Math.abs(turn) * far * 0.22; if (worth > most) { most = worth; best = { way: off + turn, far: open }; } }
   return best;
 };
+/** Puts one more into a family, of a look by chance if none is named. */
+export const birth = (h: Habits, ground: Range, all: Beast[], luck: Luck) => (look: Look | null, p: Spot | null, mother: Beast | null = null): void => {
+  const { kind, coat, size } = look ?? lookOf(h.looks, luck()), z = p && ground.height(p.x, p.y);
+  if (p && z !== null) all.push({ ...HELD, ...poseOf(kind, "stand"), kind, coat, ...p, z, foot: z, face: luck() * TAU, size: between(size, luck), tint: 0.9 + luck() * 0.2, phase: 0, stride: 0, flap: 0, beat: 0, roll: 0, lean: 0, aloft: h.on.includes("water"), act: "look", until: luck() * 3, goal: [p.x, p.y], v: 0, still: luck(), trod: 1, deep: 0, bin: null, mother });
+};
 /** A family set down in its place; none where nothing fits, and none right before him. */
 export const settles = (h: Habits, home: Home, many: number, ground: Range, him: Spot, luck: Luck): Pack | null => {
   const all: Beast[] = [], some = (cx: number, cy: number, r: number, tries: number): Spot | null => { for (let k = 0; k < tries; k += 1) { const a = luck() * TAU, d = Math.sqrt(luck()) * r, p = { x: cx + Math.cos(a) * d, y: cy + Math.sin(a) * d }; if (afar(p, him) > CLEAR && ground.fits(p.x, p.y) && ground.height(p.x, p.y) !== null) return p; } return null; }, centre = some(home.at[0], home.at[1], home.r, 40);
   if (!centre) return null;
-  const born = ({ kind, coat, size }: Look, p: Spot | null, mother: Beast | null = null): void => {
-    const z = p && ground.height(p.x, p.y);
-    if (p && z !== null) all.push({ ...HELD, ...poseOf(kind, "stand"), kind, coat, ...p, z, foot: z, face: luck() * TAU, size: between(size, luck), tint: 0.9 + luck() * 0.2, phase: 0, stride: 0, flap: 0, beat: 0, roll: 0, lean: 0, aloft: h.on.includes("water"), act: "look", until: luck() * 3, goal: [p.x, p.y], v: 0, still: luck(), trod: 1, deep: 0, bin: null, mother });
-  };
-  for (let k = 0; k < many; k += 1) born(lookOf(h.looks, luck()), some(centre.x, centre.y, h.wide, 14));
+  const born = birth(h, ground, all, luck);
+  for (let k = 0; k < many; k += 1) born(null, some(centre.x, centre.y, h.wide, 14));
   const { young } = h;
   if (young) for (const m of all.filter((s) => s.coat === young.of && luck() < young.share)) born({ kind: m.kind, coat: m.coat as Look["coat"], size: young.size, share: 1 }, some(m.x, m.y, young.near, 14), m);
   return all.length ? { home, all, folk: [] } : null;

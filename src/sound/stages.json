@@ -3,5 +3,7 @@
   { "id": "lebreton-blues", "at": [-1681, -543], "full": 22, "reach": 160, "songs": ["enthusiast", "caught-in-the-beat", "knock-knock", "shoepop", "something-elated"] },
   { "id": "canada-day", "at": [-1681, -543], "full": 26, "reach": 190, "songs": ["something-elated", "caught-in-the-beat", "shoepop", "knock-knock", "as-colourful-as-ever"] },
   { "id": "hill-summer", "at": [-205, 425], "full": 90, "reach": 210, "songs": ["floating-temple", "together-we-are-stronger", "harbor"] },
-  { "id": "hill-winter", "at": [-205, 425], "full": 90, "reach": 210, "songs": ["harbor", "floating-temple", "together-we-are-stronger"] }
+  { "id": "hill-winter", "at": [-205, 425], "full": 90, "reach": 210, "songs": ["harbor", "floating-temple", "together-we-are-stronger"] },
+  { "id": "uottawa-week", "at": [858, 488], "full": 14, "reach": 105, "songs": ["shoepop", "as-colourful-as-ever", "knock-knock", "something-elated"] },
+  { "id": "uottawa-concert", "at": [858, 488], "full": 24, "reach": 170, "songs": ["enthusiast", "caught-in-the-beat", "something-elated", "knock-knock", "shoepop"] }
 ]

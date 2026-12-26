@@ -1,0 +1,6 @@
+{
+  "stand_lemonade": { "name": "Lemonade Stand", "half": 2.2, "ahead": 1.75 },
+  "stand_pastry": { "name": "Fried Dough Stand", "half": 2.2, "ahead": 1.75 },
+  "stall_hot": { "name": "Hot Chocolate Stall", "half": 1.5, "ahead": 0.75 },
+  "stall_maple": { "name": "Maple Stall", "half": 1.5, "ahead": 0.75 }
+}
