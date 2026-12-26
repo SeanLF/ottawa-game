@@ -82,3 +82,10 @@ test("in the 1890s nobody is told about cars, phones or a parking spot: he hit a
   const won = (kind: string, city: Now["city"]): string[] => raise(feats, none, { what: "bumped", kind, much: 5 }, { ...noon, city }, 0).won.map((f) => f.id);
   assert.deepEqual([won("bike", "old"), won("parked car", "today"), won("bike", "today"), won("cart", "old")], [["old-hit"], ["car"], ["hit-bike"], ["old-cart"]]);
 });
+test("meeting clothes survive achievements and merge across tabs without adding trophies", () => {
+  const kept = { ...none.kept, met: ["guard"] };
+  const next = raise([make({ event: "place" })], { ...none, kept }, { what: "place", kind: "", much: 1 }, noon, 10);
+  const saved = both(next.going.kept, { ...none.kept, met: ["guard", "mountie"] });
+  assert.deepEqual(saved.met, ["guard", "mountie"]);
+  assert.deepEqual(saved.won, { one: 10 });
+});

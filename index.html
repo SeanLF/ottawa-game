@@ -29,7 +29,7 @@
 <div id="cover">
   <img alt="" decoding="sync">
   <img alt="" decoding="async">
-  <div class="info absolute inset-x-0 bottom-0 bg-linear-to-t from-black/85 via-black/60 to-transparent pt-28 pr-[max(1.75rem,env(safe-area-inset-right))] pb-[max(1.75rem,env(safe-area-inset-bottom))] pl-[max(1.75rem,env(safe-area-inset-left))] select-none max-sm:px-5 low:pt-14 low:pb-[max(1rem,env(safe-area-inset-bottom))]">
+  <div class="info absolute inset-x-0 bottom-0 bg-linear-to-t from-black/85 via-black/60 to-transparent pt-28 pr-[max(1.75rem,var(--side-r))] pb-[max(1.75rem,env(safe-area-inset-bottom))] pl-[max(1.75rem,var(--side-l))] select-none max-sm:px-5 low:pt-14 low:pb-[max(1rem,env(safe-area-inset-bottom))]">
     <div data-tells hidden class="mb-7 grid gap-x-10 gap-y-4 transition-opacity duration-300 sm:grid-cols-3 low:mb-4 starting:opacity-0"></div>
     <b class="in-[body:has([data-welcome])]:invisible block min-h-8 text-2xl font-semibold tracking-tight"></b>
     <p role="status" class="in-[body:has([data-welcome])]:invisible mt-0.5 min-h-5 text-sm leading-snug text-pretty max-sm:min-h-10"></p>
@@ -37,6 +37,18 @@
   </div>
   <button hidden class="absolute bottom-7 left-1/2 h-9 -translate-x-1/2 rounded-full bg-white px-4 text-sm font-medium text-black shadow-lift">Try again</button>
 </div>
+<script id="island">
+  {
+    const side = angle => angle === 90 ? "left" : angle === -90 || angle === 270 ? "right" : undefined;
+    const fit = () => {
+      const data = document.documentElement.dataset, island = side(window.orientation ?? screen.orientation?.angle);
+      if (island) data.island = island; else delete data.island;
+    };
+    fit();
+    addEventListener("orientationchange", fit);
+    addEventListener("resize", fit);
+  }
+</script>
 <script>
   {
     /* For some seconds after a release the page can be there before its scripts are. So while nothing stands yet, it asks again. */

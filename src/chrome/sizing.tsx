@@ -54,4 +54,4 @@ const Welcome = ({ done }: { done: () => void }) => {
   );
 };
 /** On a small screen it lies over everything, for there is no room beside the map. */
-export const Sizing = () => (useView("sizing") ? createPortal(<div className="pointer-events-none fixed inset-0 z-40 flex overflow-y-auto pt-[max(.875rem,env(safe-area-inset-top))] pr-[max(.875rem,env(safe-area-inset-right))] pb-[max(.875rem,env(safe-area-inset-bottom))] pl-[max(.875rem,env(safe-area-inset-left))] text-foreground select-none max-lg:pointer-events-auto max-lg:bg-black/35 low:pointer-events-auto low:bg-black/35"><Welcome done={() => show("sizing", false)} /></div>, document.body) : null);
+export const Sizing = () => (useView("sizing") ? createPortal(<div className="pointer-events-none fixed inset-0 z-40 flex overflow-y-auto pt-[max(.875rem,env(safe-area-inset-top))] pr-[max(.875rem,var(--side-r))] pb-[max(.875rem,env(safe-area-inset-bottom))] pl-[max(.875rem,var(--side-l))] text-foreground select-none max-lg:pointer-events-auto max-lg:bg-black/35 low:pointer-events-auto low:bg-black/35"><Welcome done={() => show("sizing", false)} /></div>, document.body) : null);

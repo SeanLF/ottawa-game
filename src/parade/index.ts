@@ -22,7 +22,7 @@ import { watching } from "./watching.ts";
 const LESSONS = ["march-1", "march-guard-1"], ROUND = 24, FINE = 96, SHOWN = 170, TOOLS = 85, STEER = 1.5, WIDE = 1.1, HIGH = 40, CLOSE = 30, LEAPS = 40, FRESH = 15, HEARD = { full: 20, reach: 130 };
 /** Tunic, sash or facings, boots; 2 is the sash of the one who leads. */
 const WEARS = { pipes: { cut: "band", as: undefined, wear: [0xb0161c, 0x10131f, 0x0f0f12, 1 + 8] as Wear }, mace: { cut: "band", as: "band-leader-1", wear: [0xb0161c, 0x10131f, 0x0f0f12, 1 + 2 + 8] as Wear }, guard: { cut: "guard", as: undefined, wear: [0xb8141c, 0xb8141c, 0x0f0f12, 1 + 8] as Wear } };
-interface Man { of: One; kind: number; act: number[]; prior: number[]; place: Place; z: number | null; fit: (typeof fits)["Male_Adult"]; acts: { stands: number; marks: number; walks: number }; hands: Matrix4[][]; ring: { x: number; y: number; z: number; r: number; stuck: boolean } }
+interface Man { of: One; kind: number; act: number[]; prior: number[]; place: Place; z: number | null; fit: (typeof fits)["Male_Adult"]; acts: { stands: number; marks: number; walks: number }; hands: Matrix4[][]; ring: { drawn?: string; x: number; y: number; z: number; r: number; stuck: boolean } }
 interface Troop { unit: Unit; now: Now; men: Man[] }
 const UP = new Vector3(0, 1, 0), GEARS: Record<Does, { chest?: Gear; hand?: Gear }> = { mace: { hand: "mace" }, pipes: { chest: "pipes" }, side: { chest: "side", hand: "stick" }, tenor: { chest: "tenor", hand: "beater" }, bass: { chest: "bass", hand: "beater" }, guard: {} };
 const nowhere = (): Place => ({ x: 0, y: 0, face: 0, pace: 1, walks: 0 });
@@ -54,7 +54,7 @@ export const parade = async (scene: Scene, height: (x: number, y: number) => num
     act[3] = act[6] = prior[3] = phase * ROUND / 2;
     act[4] = prior[0] = place.walks > 0 || walks > 0 && !m.of.goes ? acts.marks : acts.stands;
     act[7] = 1 - share;
-    folk.put(m.kind, place.x, place.y, z, place.face, tall, act);
+    m.ring.drawn = folk.put(m.kind, place.x, place.y, z, place.face, tall, act) ? does : undefined;
     const { chest: hung, hand } = GEARS[does];
     if (!hung && (!hand || far > TOOLS)) return;
     if (!folk.bone(m.kind, fit.chest, act, chest) || !folk.bone(m.kind, fit.chest, prior, back)) return;
