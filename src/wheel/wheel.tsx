@@ -7,6 +7,7 @@ import { useView } from "../chrome/view";
 import { say } from "../shell/words.ts";
 import { shelf } from "../taking/shelf.ts";
 import { aboutOf, barred, lit, nameOf, numberOf, open, pushed, seenAs, slotsOf, wants as wanted, wheel } from ".";
+import { partOf } from "./quarters.ts";
 import { pages, type Slot } from "./slots.ts";
 import { shortest } from "./swing.ts";
 
@@ -15,6 +16,25 @@ const ACROSS = 474, RIM = ACROSS / 2 - 6, MOST = 120, AIR = 10, HUB = 108, REST 
 /** How large the discs are when so many share the ring, and how far from the middle they lie. */
 const discs = (of: number): { size: number; far: number } => { const s = of < 3 ? 1 : Math.sin(Math.PI / of), size = Math.min(MOST, (2 * RIM * s - AIR) / (1 + s)); return { size, far: RIM - size / 2 }; };
 const scenes = import.meta.glob<string>("./scenes/*.webp", { query: "?url", import: "default", eager: true }), sceneAt = (s: Slot): string | undefined => (s.set?.style ? scenes[`./scenes/${s.id}.webp`] : undefined);
+const RING = { inner: HUB + 8, outer: RIM, air: 8, soft: 12 }, VIEW = `${-ACROSS / 2} ${-ACROSS / 2} ${ACROSS} ${ACROSS}`;
+/** The cities, a picture of each on its part of the ring. The one he points at has the blue edge and lies on top. */
+const Scenes = ({ slots, at }: { slots: readonly Slot[]; at: number | null }) => {
+  const all = slots.map((one, n) => ({ one, n, ...partOf(n, slots.length, RING) }));
+  return (
+    <>
+      <svg viewBox={VIEW} className="absolute inset-0 size-full overflow-visible drop-shadow-md" aria-hidden>
+        {all.toSorted((a, b) => Number(a.n === at) - Number(b.n === at)).map(({ one, n, d, box }) => (
+          <g key={one.id} className={cn("transition-[scale] duration-160 ease-sheet motion-reduce:transition-none", n === at && "scale-104")}>
+            <mask id={`part-${one.id}`} maskUnits="userSpaceOnUse" {...box}><path d={d} fill="#fff" stroke="#fff" strokeWidth={RING.soft * 2} strokeLinejoin="round" /></mask>
+            <path d={d} strokeWidth={RING.soft * 2 + (n === at ? 8 : 0)} strokeLinejoin="round" className={n === at ? "fill-ring stroke-ring" : "fill-black stroke-black"} />
+            <image href={sceneAt(one)} {...box} preserveAspectRatio="xMidYMid slice" mask={`url(#part-${one.id})`} className={cn("transition-opacity duration-160 motion-reduce:transition-none", at !== null && n !== at && "opacity-60")} />
+          </g>
+        ))}
+      </svg>
+      {all.map(({ one, name }) => <span key={one.id} role="menuitem" aria-label={nameOf(one)} aria-current={lit(one) || undefined} className="absolute flex -translate-1/2 items-center gap-1.5 rounded-full bg-card px-2.5 py-1 text-sm font-semibold whitespace-nowrap shadow-lift" style={{ left: rem(ACROSS / 2 + name.x), top: rem(ACROSS / 2 + name.y) }}>{lit(one) && <i className="grid size-4 place-items-center rounded-full bg-[#34c759] text-white"><Sf name="checkmark" className="size-2.5" /></i>}{nameOf(one)}</span>)}
+    </>
+  );
+};
 let turned = 0;
 /** The two buttons that turn the page stand at the ends of the row they turn. */
 const TURNS = "h-7! w-auto! min-w-7! text-sm!";
@@ -69,12 +89,12 @@ export const Wheel = () => {
       <div key={now.page} ref={round} className="relative shrink-0" style={{ width: rem(ACROSS), height: rem(ACROSS) }}>
         <div className="absolute inset-0 m-auto rounded-full bg-card shadow-lift" style={{ width: rem(HUB * 2), height: rem(HUB * 2) }} />
         {swung.current?.page === now.page && s && <svg viewBox="-119 -119 238 238" className="pointer-events-none absolute inset-0 m-auto overflow-visible" style={{ width: rem(238), height: rem(238) }} aria-hidden><path d="M-30 -99.500A104 104 0 0 1 30 -99.500" strokeWidth="6" strokeLinecap="round" style={{ rotate: `${swung.current.angle}deg` }} className="turns fill-none stroke-ring" /></svg>}
-        {slots.map((one, n) => {
-          const way = n / slots.length * 2 * Math.PI, number = numberOf(quick, one), at = n === now.at, scene = sceneAt(one), picture = seenAs(one), wants = barred(one) !== null, x = far * Math.sin(way), y = -far * Math.cos(way);
+        {slots.every(sceneAt) ? <Scenes slots={slots} at={now.at} /> : slots.map((one, n) => {
+          const way = n / slots.length * 2 * Math.PI, number = numberOf(quick, one), at = n === now.at, picture = seenAs(one), wants = barred(one) !== null, x = far * Math.sin(way), y = -far * Math.cos(way);
           return (
             <span key={one.id} role="menuitem" aria-label={nameOf(one)} aria-current={lit(one) || undefined} className={cn("springs absolute -translate-1/2", at && "z-1")} style={{ left: rem(ACROSS / 2 + x), top: rem(ACROSS / 2 + y), width: rem(size), height: rem(size), "--x": rem(x), "--y": rem(y), "--late": `${n * 8}ms` } as CSSProperties}>
-              <span className={cn("grid size-full place-items-center rounded-full bg-card shadow-lift outline-4 outline-transparent transition-[scale,outline-color] duration-160 ease-sheet motion-reduce:transition-none", at && "scale-116 outline-ring")}>
-                {scene ? <img src={scene} alt="" draggable={false} className="size-full rounded-full object-cover" /> : picture ? <img src={picture} alt="" draggable={false} className={cn("size-[82%] object-contain", wants && "[filter:grayscale(1)_opacity(.38)]")} /> : <Sf name={one.symbol} className={cn("size-[36%]", wants && "opacity-40")} />}
+              <span className={cn("grid size-full grid-cols-1 grid-rows-1 place-items-center rounded-full bg-card shadow-lift outline-4 outline-transparent transition-[scale,outline-color] duration-160 ease-sheet motion-reduce:transition-none", at && "scale-116 outline-ring")}>
+                {picture ? <img src={picture} alt="" draggable={false} className={cn("size-[82%] object-contain", wants && "[filter:grayscale(1)_opacity(.38)]")} /> : <Sf name={one.symbol} className={cn("size-[36%]", wants && "opacity-40")} />}
               </span>
               {lit(one) && <i className="absolute top-0 left-0 grid size-5.5 place-items-center rounded-full bg-[#34c759] text-white shadow-[0_0_0_2px_var(--card)]"><Sf name="checkmark" className="size-3" /></i>}
               {number > 0 && !pad && !finger && <small className="absolute right-0 bottom-0 grid size-5 place-items-center rounded-full bg-card text-xs font-semibold text-muted-foreground tabular-nums shadow-lift">{number}</small>}
