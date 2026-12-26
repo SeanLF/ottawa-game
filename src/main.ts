@@ -103,6 +103,7 @@ import { serves, shopping } from "./shops";
 import { tall } from "./solids";
 import { arrived } from "./shell/link.ts";
 import { moveOn } from "./shell/move";
+import { onRelease } from "./shell/here.ts";
 import { newer, seldom, touches, unseen } from "./shell/newer.ts";
 import { sweep } from "./shell/sweep";
 import { fuses } from "./fuse";
@@ -400,6 +401,8 @@ if (!still) {
   newer.on(() => { if (newer.get().asked) check(); });
   listen();
   setInterval(check, PUBLIC ? SELDOM : 5000);
+  /** Not all at once, and a moment later, because a release takes some seconds to be everywhere. */
+  onRelease(() => { setTimeout(check, 5000 + Math.random() * 25000); });
   for (const back of ["focus", "pageshow", "visibilitychange"]) addEventListener(back, PUBLIC ? seldom(check, SELDOM) : check);
   addEventListener("pagehide", () => { if (!left.now) sessionStorage.setItem("me", JSON.stringify(me)); });
 }
