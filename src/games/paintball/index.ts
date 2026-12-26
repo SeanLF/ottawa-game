@@ -1,3 +1,4 @@
+import { crouched } from "../../player/crouch.ts";
 import { guns } from "../zombies/guns.ts";
 import * as THREE from "three";
 import { z } from "zod";
@@ -101,7 +102,7 @@ export const start: Module["start"] = async (stage, row) => {
     let reach = far, met: Met | null = null, does: (() => void) | null = null;
     const body = struck(from, way, foes, reach), wide = shot.team ? 0.4 : 0.55;
     if (body) { reach = body.far; does = () => { const b = body.body.who; all.hit(b, way); if (shot.who === -1) { got.hits += 1; rumble("shot", 0.4, 0.3, 60); } }; }
-    const self = you && !over && struck(from, way, [{ x: you.x, y: you.y, z: stage.ground(you.x, you.y), face: me.look, size: 1.08, lean: 0 }], reach);
+    const self = you && !over && struck(from, way, [{ x: you.x, y: you.y, z: stage.ground(you.x, you.y), face: me.look, size: 1.08 * crouched().high, lean: 0 }], reach);
     if (self) { reach = self.far; does = () => { out = t; got.hurts += 1; glass.hit(TONES[1]); sounds.ouch(); rumble("bite", 0.8, 0.6, 180); }; }
     const passers: Passer[] = crowd.people.filter((p) => Math.abs(p.x - from[0]) < 4 && Math.abs(p.y - from[1]) < 4 && !protectedPlace(p) && !all.is(p) && !crowd.child(p) && !crowd.spared(p) && crowd.parts.get(p)?.shown !== "pram").map((p) => ({ x: p.x, y: p.y, z: p.z, face: p.face, size: p.size, lean: 0.03, p })), passer = struck(from, way, passers, reach);
     if (passer) { reach = passer.far; does = () => { fun.delete(passer.body.p); }; }

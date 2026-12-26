@@ -1,3 +1,4 @@
+import { crouched } from "../../player/crouch.ts";
 import { note, see } from "../../chrome/view";
 import { alarm } from "../../alarm.ts";
 import { dread } from "../../street/dread.ts";
@@ -164,7 +165,7 @@ export const start: Module["start"] = async (stage, row) => {
       let best = rules.smells;
       m.prey = null;
       const you = stage.player();
-      if (you && hunted("player")) { const far = tempts(Math.hypot(you.x - b.x, you.y - b.y), m.his); if (far < best) { best = far; m.prey = "player"; } }
+      if (you && hunted("player")) { /* Low down he seems farther away to them, unless one is after him already. */ const far = tempts(Math.hypot(you.x - b.x, you.y - b.y) / crouched().seen, m.his); if (far < best) { best = far; m.prey = "player"; } }
       if (m.prey !== "player" || !m.his) for (const o of prey) { const far = seems(Math.hypot(o.x - b.x, o.y - b.y), { dog: isDog(o), lies: mindOf(o).soul.state === "hurt" }); if (far < best) { best = far; m.prey = o; } }
       m.stuck = Math.hypot(b.x - m.at.x, b.y - m.at.y) < 0.12 ? m.stuck + THINK * 2 : m.stuck > 3 ? m.stuck - THINK : 0;
       m.at = { x: b.x, y: b.y };

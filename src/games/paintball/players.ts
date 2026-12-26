@@ -1,3 +1,4 @@
+import { crouched } from "../../player/crouch.ts";
 import * as THREE from "three";
 import type { Module } from "..";
 import { me, patch, uni } from "../../core";
@@ -46,7 +47,7 @@ export const players = async (stage: Stage, scene: THREE.Scene, rules: Rules) =>
   };
   const busy = (b: Player): boolean => b.mind.does !== "out" && uni.uT.value >= b.mind.safe;
   const look = (b: Player, you: (Spot & { z: number }) | null): void => {
-    const { p } = b, foes = [...[...on.values()].filter((o) => o.team !== b.team && o.mind.does !== "out").map((o) => ({ x: o.p.x, y: o.p.y, z: o.p.z + CHEST * o.p.size * (o.mind.does === "hides" ? LOW : 1), me: false })), ...(b.team && you ? [{ ...you, z: you.z + CHEST, me: true }] : [])].map((f) => ({ f, far: Math.hypot(f.x - p.x, f.y - p.y) })).sort((a, c) => a.far - c.far), seen = foes.find(({ f, far }) => far < REACH && clear(p, f, wall));
+    const { p } = b, foes = [...[...on.values()].filter((o) => o.team !== b.team && o.mind.does !== "out").map((o) => ({ x: o.p.x, y: o.p.y, z: o.p.z + CHEST * o.p.size * (o.mind.does === "hides" ? LOW : 1), me: false })), ...(b.team && you ? [{ ...you, z: you.z + CHEST * crouched().high, me: true }] : [])].map((f) => ({ f, far: Math.hypot(f.x - p.x, f.y - p.y) })).sort((a, c) => a.far - c.far), seen = foes.find(({ f, far }) => far < REACH && clear(p, f, wall));
     b.sees = !!seen;
     b.foe = seen?.f ?? foes[0]?.f ?? null;
   };
