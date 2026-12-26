@@ -4,7 +4,7 @@ import { jet } from "../planes/jet";
 import { type Asks, over, tapped, type Taps } from "../planes/stunts.ts";
 
 /** What may be open while the button for the brake is his: nothing that uses it itself. */
-const BESIDE = new Set(["riding", "newer"]), KEY = "aerobatics", LOW = 120, /** Up there he is told once, for so many seconds. */ LASTS = 9, BACK = 0.35, LIMIT = 1.2, STEEP = 0.95, UP = 0.6, SIDE = 0.4;
+const BESIDE = new Set(["riding", "newer", "dogfight"]), KEY = "aerobatics", LOW = 120, /** Up there he is told once, for so many seconds. */ LASTS = 9, BACK = 0.35, LIMIT = 1.2, STEEP = 0.95, UP = 0.6, SIDE = 0.4;
 let taps: Taps = { on: 0, last: 0, at: -9 }, brakes = false, rolls: Asks["roll"] = 0, looks = false, since: number | null = null, told = false;
 try { told = localStorage.getItem(KEY) === "1"; } catch { told = true; }
 input.on("airbrake", () => { if (!flying()) return false; brakes = true; return true; });

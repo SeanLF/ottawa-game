@@ -10,7 +10,7 @@ import { hear, lost, type Report, report, type Row, type Track, where } from "./
 import { chop } from "./chop";
 import { hum } from "./hum";
 import { down, onward } from "./alone.ts";
-import { FIELD, jet, jets, type Parked } from "./jet";
+import { FIELD, jet, jets, type Parked, SMOKY } from "./jet";
 import { burnt, over as done, row } from "./blast.ts";
 import { bangs, burst } from "./burst";
 import fighters from "./fighters.json" with { type: "json" };
@@ -27,7 +27,7 @@ import { PUBLIC } from "../ways.ts";
 /** What the data server says: the clock of the answer, whether it is live, and how long to wait before asking again. */
 export interface Heard { now: number; at: number; live: boolean; next: number; planes: Row[] }
 interface Seen { id: number; kind: number; coat: number; x: number; y: number; z: number; way: number; pitch: number; bank: number; speed: number; flies: boolean; /** Its wheels are in, however low it flies. */ clean?: boolean; wreck?: boolean; burns?: number; marks?: number }
-const MOST = 64, HIGH = 7800, LINE = 13000, NEAR = 4000, DOWN = 2200, GUEST = 2e10, PADS = 3e10, STAND = 45, SHOWN = 2500, G = 9.81, SMOKY = 0.5, STREAK = 900;
+const MOST = 64, HIGH = 7800, LINE = 13000, NEAR = 4000, DOWN = 2200, GUEST = 2e10, PADS = 3e10, STAND = 45, SHOWN = 2500, G = 9.81, STREAK = 900;
 /** A broken one lies on its belly, a little on one wing: how far down, and how far over. Smoke comes from the engine on that side. */
 const BELLY = 1.15, TIPPED = 0.07, /** The same for a helicopter, which stands on skids. */ SKIDS = 0.35, ASKEW = 0.2, /** Up to this speed on the ground, in metres per second, he can still get into it: it taxies at 9. */ CATCH = 12, SMOKES = { at: [-5.7, 1.8, 3], to: [0, 1, 0], fume: true }, ENGINE = { at: [0, 2.3, 0.4], to: [0, 1, 0], fume: true }, /** How long it smokes over the water, how far over the roofs an empty one stays, and how fast it can climb for that. */ FUMES = 90, OVER = 18, LEAPS = 45, /** How near his own engines sound, idle and at full power, in metres. */ IDLE = 900, FULL = 60, /** The same for a rotor, from the seat and from behind it. */ ABOARD = 70, BESIDE = 45;
 const soft = (a: number, b: number, v: number): number => { const k = Math.min(1, Math.max(0, (v - a) / (b - a))); return k * k * (3 - 2 * k); };
@@ -86,7 +86,7 @@ export const planes = async (scene: THREE.Scene, camera: THREE.PerspectiveCamera
       const is = { ...was, ...onward(was, dt) }, ahead = is.dives ? null : [1, 2.5].map((s) => is.tops(is.x + Math.cos(is.face) * is.v * s, is.y + Math.sin(is.face) * is.v * s) ?? 0), least = ahead ? Math.max(...ahead) + OVER : 0;
       Object.assign(was, is, { z: Math.max(is.z, Math.min(least, was.z + LEAPS * dt)) });
       if (down(was)) jets.ends(was, t);
-      return { ...was, way: was.face, speed: was.v, flies: true };
+      return { ...was, way: was.face, speed: was.v, flies: true, clean: was.others };
     });
     if (jet.now) wants();
     for (const b of jet.blasts) if (!banged.has(b)) { banged.add(b); const [dx, dy, dz] = [b.x - eye.x, b.y + eye.z, b.z - eye.y]; bang(Math.sin(Math.atan2(dy, dx) - me.look), Math.hypot(dx, dy, dz), b.into === "water"); }
@@ -127,6 +127,7 @@ export const planes = async (scene: THREE.Scene, camera: THREE.PerspectiveCamera
     }
     /** Shot at, his own leaves a trail of smoke behind it. */
     if (jet.now && !jet.run.down && (jet.now.harm ?? 0) >= SMOKY && lines.count < MOST) { const { face, pitch } = jet.run, c = Math.cos(pitch); tips.setXYZW(lines.count, me.x - Math.cos(face) * 9, (ground(me.x, me.y) ?? home) + me.lift + 1.5, -(me.y - Math.sin(face) * 9), STREAK); backs.setXYZ(lines.count, -Math.cos(face) * c, -Math.sin(pitch), Math.sin(face) * c); lines.count += 1; }
+    for (const e of jet.empty) if (e.smokes && !e.others && lines.count < MOST) { const c = Math.cos(e.pitch); tips.setXYZW(lines.count, e.x - Math.cos(e.face) * 9, e.z + 1.5, -(e.y - Math.sin(e.face) * 9), STREAK); backs.setXYZ(lines.count, -Math.cos(e.face) * c, -Math.sin(e.pitch), Math.sin(e.face) * c); lines.count += 1; }
     for (const mesh of all) { mesh.visible = mesh.count > 0; if (mesh.count) mesh.instanceMatrix.needsUpdate = true; }
     for (const a of [...coats, who, tips, backs]) a.needsUpdate = true;
     if (!marks && near < 1600 && port.runways.every(([x, y]) => ready(x, y))) marks = field(scene, port, ground);
