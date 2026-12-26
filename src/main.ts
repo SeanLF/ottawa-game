@@ -264,7 +264,7 @@ const painted = late("painted", started().then(() => pause(900)).then(() => mura
 const ripples = onWater(scene);
 /** Open water that somebody can fall into: not the ice of winter, and not the river under a bridge that he stands on. */
 const openWater = (x: number, y: number): number | null => { if (uni.uSeason.value.x >= 0.5) return null; const at = land.wet(x, y); return at !== null && (levelAt(floor, x, y) ?? at) < at + 1 ? at : null; };
-const canal = late("canal", started().then(() => waterside(life, { wet: land.wet, solid: land.solid, height: land.height, deck: deckAt, wake: ripples.wake, snow: () => day.air().snow, month: () => world.get().month })));
+const canal = late("canal", started().then(() => waterside(life, { wet: land.wet, solid: land.solid, height: land.height, deck: deckAt, wake: ripples.wake, ring: ripples.splash, snow: () => day.air().snow, month: () => world.get().month })));
 const feasts = late("events", started().then(() => events(life, props, land.height)));
 frozen.canal = land.wet;
 const rink = late("rinks", started().then(() => rinks(life, land.height)));
@@ -560,7 +560,7 @@ const loads = loading({
   scene, pose: walker.pose, out: () => !inDoors(), world: tumbling, ready: () => tumbling.now().ready, level: (x, y) => levelAt(floor, x, y), crashed, body: takes.body, rams: walker.rams, spills: takes.spills, meets: takes.rolled, tips: takes.tipped, peace: atPeace, warm: (things) => { void site.view!.warm(things); },
   others: () => [...(wheels.now?.rides ?? []), ...(wheels.now?.stands() ?? []), ...(buses.now?.rides ?? [])] as Other[], people: () => crowd.now?.people ?? [],
 });
-const calls = calling({ scene, pose: walker.pose, gong: () => walker.aboard()?.rings ?? null, crowd: () => crowd.now, street: () => wheels.now, load: loads.load });
+const calls = calling({ scene, pose: walker.pose, gong: () => walker.aboard()?.rings ?? null, boat: () => { const his = canal.now?.his(); return his?.model === "police-boat" ? { model: his.model, ...his.now() } : null; }, crowd: () => crowd.now, street: () => wheels.now, load: loads.load });
 /** What falls is reckoned by the physics, which is fetched when the city stands. */
 tumbling.begins({
   height: (x, y) => levelAt(floor, x, y) ?? 0,

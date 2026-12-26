@@ -8,6 +8,7 @@
   "gives": {
     "boat": { "leaves": 1, "says": "Took a boat", "fine": 80, "charge": "Boat taken without asking", "accuse": "Bateau pris sans permission" },
     "tourboat": { "leaves": 1, "says": "Took a tour boat", "fine": 950, "charge": "Tour boat taken without asking", "accuse": "Bateau de croisière pris sans permission" },
+    "policeboat": { "leaves": 2, "says": "Took a police boat", "fine": 140000, "charge": "Police boat taken without asking", "accuse": "Bateau de police pris sans permission" },
     "bendy": { "leaves": 1, "says": "Took an articulated bus", "fine": 600, "charge": "Took an 18-metre articulated bus", "accuse": "Autobus articulé de 18 mètres pris" },
     "ride": { "leaves": 1, "says": "Took a {ride}", "fine": 600, "charge": "Borrowed without asking", "accuse": "Emprunt sans permission" },
     "jet": { "leaves": 4, "says": "Took an airliner", "fine": 250000, "charge": "Borrowed an airliner", "accuse": "Emprunt d'un avion de ligne" },
@@ -16,6 +17,7 @@
     "policeheli": { "leaves": 3, "says": "Took a police helicopter", "fine": 240000, "charge": "Borrowed a police helicopter", "accuse": "Emprunt d'un hélicoptère de police" },
     "airambulance": { "leaves": 3, "says": "Took an air ambulance", "fine": 260000, "charge": "Took an air ambulance", "accuse": "Vol d'une ambulance aérienne" },
     "shotheli": { "leaves": 1, "says": "Shot at a police helicopter", "fine": 75000, "charge": "Shot at a police helicopter", "accuse": "Tir sur un hélicoptère de police" },
+    "shotboat": { "leaves": 1, "says": "Shot at a police boat", "fine": 18000, "charge": "Shot at a police boat", "accuse": "Tir sur un bateau de police" },
     "wreckedliner": { "leaves": 2, "says": "Destroyed an airliner", "fine": 118000000, "charge": "Destroyed an airliner", "accuse": "Destruction d'un avion de ligne" },
     "wreckedfighter": { "leaves": 2, "says": "Destroyed a fighter jet", "fine": 96000000, "charge": "Destroyed a fighter jet", "accuse": "Destruction d'un avion de chasse" },
     "wrecked": { "leaves": 2, "says": "Destroyed an aircraft", "fine": 650000, "charge": "Destroyed an aircraft", "accuse": "Destruction d'un aéronef" },

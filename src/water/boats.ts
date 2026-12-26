@@ -1,5 +1,9 @@
 import * as THREE from "three";
 import { patch } from "../core";
+import { type Hull, hulls, ribs } from "./hulls.ts";
+import { cutter } from "./police.ts";
+
+export type { Hull };
 
 export type Tone = [r: number, g: number, b: number];
 export interface Shape { at: number[]; tone: number[]; index: number[] }
@@ -8,11 +12,6 @@ export const box = (h: Shape, [ax, ay, az]: [number, number, number], [bx, by, b
   const c = (i: number, j: number, k: number): [number, number, number] => [i ? bx : ax, j ? by : ay, k ? bz : az];
   for (const f of [[c(0, 0, 0), c(0, 0, 1), c(0, 1, 1), c(0, 1, 0)], [c(1, 0, 0), c(1, 1, 0), c(1, 1, 1), c(1, 0, 1)], [c(0, 0, 0), c(1, 0, 0), c(1, 0, 1), c(0, 0, 1)], [c(0, 1, 0), c(0, 1, 1), c(1, 1, 1), c(1, 1, 0)], [c(0, 0, 1), c(1, 0, 1), c(1, 1, 1), c(0, 1, 1)], [c(0, 0, 0), c(0, 1, 0), c(1, 1, 0), c(1, 0, 0)]]) quad(h, f, tone);
 };
-export interface Hull { long: number; wide: number; deep: number; lift: number; blunt: number; full: number }
-export const ribs = ({ long, wide, deep, lift, blunt, full }: Hull, cuts = 14, sides = 8): [x: number, y: number, z: number][][] => Array.from({ length: cuts + 1 }, (_, i) => {
-  const t = (i / cuts) * 2 - 1, half = (wide / 2) * Math.max(t < 0 ? blunt : 0, (1 - Math.abs(t) ** full) ** 0.75), high = deep + lift * Math.abs(t) ** 3, low = (deep * 0.55) * Math.abs(t) ** 6;
-  return Array.from({ length: sides + 1 }, (_, j) => { const a = Math.PI * (j / sides); return [t * long / 2, -Math.cos(a) * half, high - (high - low) * Math.sin(a) ** 0.6]; });
-});
 export const hull = (h: Shape, form: Hull, out: Tone, inner: Tone, rim: Tone) => {
   const r = ribs(form);
   if (form.blunt) quad(h, r[0], out); // a stern that is cut off is closed with a board
@@ -29,9 +28,10 @@ export const floor = (h: Shape, form: Hull, z: number, tone: Tone) => {
 };
 const CEDAR: Tone = [0.36, 0.19, 0.085], ASH: Tone = [0.52, 0.37, 0.21], RED: Tone = [0.42, 0.055, 0.035], GREEN: Tone = [0.05, 0.16, 0.10], CREAM: Tone = [0.68, 0.63, 0.52], YELLOW: Tone = [0.62, 0.36, 0.06], GLASS: Tone = [0.10, 0.15, 0.16], DARK: Tone = [0.06, 0.06, 0.06];
 const shapes: Record<string, (h: Shape) => void> = {
-  canoe: (h) => { hull(h, { long: 5, wide: 0.92, deep: 0.36, lift: 0.2, blunt: 0, full: 2.2 }, RED, CEDAR, ASH); floor(h, { long: 5, wide: 0.92, deep: 0.36, lift: 0.2, blunt: 0, full: 2.2 }, 0.135, CEDAR); for (const x of [-1.35, 1.25]) box(h, [x - 0.12, -0.36, 0.27], [x + 0.12, 0.36, 0.3], ASH); box(h, [-0.03, -0.44, 0.33], [0.03, 0.44, 0.36], ASH); },
-  kayak: (h) => { hull(h, { long: 4.4, wide: 0.64, deep: 0.26, lift: 0.1, blunt: 0, full: 1.7 }, YELLOW, YELLOW, DARK); for (const [a, b] of [[-2.15, -0.45], [0.55, 2.15]]) for (let k = 0; k < 6; k += 1) { const u = a + (b - a) * k / 6, v = a + (b - a) * (k + 1) / 6, w = (x: number) => 0.31 * (1 - Math.abs(x / 2.2) ** 1.7) ** 0.75, z = (x: number) => 0.27 + 0.1 * Math.abs(x / 2.2) ** 3; quad(h, [[u, -w(u), z(u)], [v, -w(v), z(v)], [v, 0, z(v) + 0.06], [u, 0, z(u) + 0.06]], YELLOW); quad(h, [[u, 0, z(u) + 0.06], [v, 0, z(v) + 0.06], [v, w(v), z(v)], [u, w(u), z(u)]], YELLOW); } },
-  rowing: (h) => { hull(h, { long: 3.9, wide: 1.4, deep: 0.5, lift: 0.14, blunt: 0.62, full: 2.4 }, GREEN, ASH, CREAM); floor(h, { long: 3.9, wide: 1.4, deep: 0.5, lift: 0.14, blunt: 0.62, full: 2.4 }, 0.16, CEDAR); for (const x of [-1.5, -0.9, 0.1, 0.7]) box(h, [x - 0.14, -0.58, 0.32], [x + 0.14, 0.58, 0.355], ASH); for (const s of [-1, 1]) box(h, [0, s * 0.66, 0.52], [0.05, s * 1.9, 0.55], ASH); },
+  "police-boat": (h) => { cutter(h); },
+  canoe: (h) => { hull(h, hulls.canoe, RED, CEDAR, ASH); floor(h, hulls.canoe, 0.135, CEDAR); for (const [x, w] of [[-1.35, 0.31], [1.25, 0.33]]) box(h, [x - 0.12, -w, 0.27], [x + 0.12, w, 0.3], ASH); box(h, [-0.03, -0.42, 0.33], [0.03, 0.42, 0.36], ASH); },
+  kayak: (h) => { hull(h, hulls.kayak, YELLOW, YELLOW, DARK); floor(h, hulls.kayak, 0.115, DARK); for (const [a, b] of [[-2.15, -0.45], [0.55, 2.15]]) for (let k = 0; k < 6; k += 1) { const u = a + (b - a) * k / 6, v = a + (b - a) * (k + 1) / 6, w = (x: number) => 0.31 * (1 - Math.abs(x / 2.2) ** 1.7) ** 0.75, z = (x: number) => 0.27 + 0.1 * Math.abs(x / 2.2) ** 3; quad(h, [[u, -w(u), z(u)], [v, -w(v), z(v)], [v, 0, z(v) + 0.06], [u, 0, z(u) + 0.06]], YELLOW); quad(h, [[u, 0, z(u) + 0.06], [v, 0, z(v) + 0.06], [v, w(v), z(v)], [u, w(u), z(u)]], YELLOW); } },
+  rowing: (h) => { hull(h, hulls.rowing, GREEN, ASH, CREAM); floor(h, hulls.rowing, 0.16, CEDAR); for (const x of [-1.5, -0.9, 0.1, 0.7]) box(h, [x - 0.14, -0.58, 0.32], [x + 0.14, 0.58, 0.355], ASH); for (const s of [-1, 1]) box(h, [0, s * 0.66, 0.52], [0.05, s * 1.9, 0.55], ASH); },
   tour: (h) => {
     hull(h, { long: 17, wide: 4, deep: 1.05, lift: 0.3, blunt: 0.82, full: 4.5 }, CREAM, ASH, CEDAR);
     box(h, [-7.4, -1.72, 0.7], [6.2, 1.72, 0.78], ASH);

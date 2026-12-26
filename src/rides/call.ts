@@ -14,16 +14,17 @@ import type { Traffic } from "../traffic";
 import { world } from "../world";
 import { workModel, works } from "../street/works";
 import { stopsign } from "./stopsign";
+import { DEEP, LAMPS } from "../water/police";
 
 const YIELDS = 0.3;
-interface Site { scene: THREE.Scene; pose: () => { x: number; y: number; z: number; face: number; speed: number; ride: string | null }; /** What he drives from its seat and what has a gong of its own. */ gong: () => (() => void) | null; crowd: () => Folk | null; street: () => Traffic | null; /** What his truck lets go when he holds the signal, and what the button says then. */ load: () => { says: string; goes: () => void } | null }
+interface Site { scene: THREE.Scene; pose: () => { x: number; y: number; z: number; face: number; speed: number; ride: string | null }; /** What he drives from its seat and what has a gong of its own. */ gong: () => (() => void) | null; /** The police boat, while he is at its wheel. */ boat: () => { model: string; x: number; y: number; z: number; face: number } | null; crowd: () => Folk | null; street: () => Traffic | null; /** What his truck lets go when he holds the signal, and what the button says then. */ load: () => { says: string; goes: () => void } | null }
 /** What his signal is called now, nothing without one, and since when, so that the screen can say which button it is. */
 export const signal = { says: "", siren: false, /** The siren is on. */ wails: false, /** How many metres of the road beside him his stop sign shuts; 0 while it is in. */ halts: 0, since: 0 };
 /** The signal of whatever he rides: people on the way step aside, a driver ahead goes on, horses shy, and too much of it is a noise complaint. */
 export const calling = (site: Site) => {
   const { say, wants, runs } = recorded(sounds()), sings = { "siren wail": runs("siren wail"), "siren yelp": runs("siren yelp") }, place = new THREE.Matrix4(), turn = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), whole = new THREE.Vector3(1, 1, 1), spot = new THREE.Vector3();
   let press: Press = null, had: number[] = [], wails = false, wailed = -99, yielded = -99, lights: Signals | null = null, said = 0, lit = false, stood = 0, before = 0, out2 = false, sign: ReturnType<typeof stopsign> | null = null;
-  const model = (): string | null => taken.now?.model ?? null;
+  const model = (): string | null => site.boat()?.model ?? taken.now?.model ?? null;
   const reaches = (carries: number, urges = true): void => {
     const from = site.pose(), t = uni.uT.value, far = carries + from.speed * numbers.steps, street = site.street(), dx = Math.cos(from.face), dy = Math.sin(from.face);
     for (const p of site.crowd()?.people ?? []) if (ahead(from, p, far)) p.shy = { x: from.x, y: from.y, dx, dy, left: 2.2 };
@@ -49,8 +50,8 @@ export const calling = (site: Site) => {
     if (!on && !lit) return;
     lights ??= signals(site.scene);
     lights.begin();
-    const { x, y, z, face } = site.pose();
-    if (on) lights.siren(place.compose(spot.set(x, z, -y), turn.setFromAxisAngle(up, face + Math.PI / 2), whole), lampsOf(model() ?? ""));
+    const boat = site.boat(), { x, y, z, face } = boat ?? site.pose();
+    if (on) lights.siren(place.compose(spot.set(x, z - (boat ? DEEP : 0), -y), turn.setFromAxisAngle(up, face + (boat ? 0 : Math.PI / 2)), whole), boat ? LAMPS : lampsOf(model() ?? ""));
     lights.end();
     lit = on;
   };
@@ -73,7 +74,7 @@ export const calling = (site: Site) => {
   return {
     siren: (): boolean => wails,
     step: (out: boolean): void => {
-      const { ride } = world.get(), gong = site.gong(), t = uni.uT.value, on = out && (ride !== "walk" || gong !== null) && me.lift < 2;
+      const boat = site.boat(), ride = boat?.model ?? world.get().ride, gong = site.gong(), t = uni.uT.value, on = out && (ride !== "walk" || gong !== null) && me.lift < 2;
       input.layer("riding", on);
       const { now, does } = pressed(press, on && input.hold("signal") > 0.3, t);
       press = now;
@@ -95,7 +96,7 @@ export const calling = (site: Site) => {
       stood = wails && Math.abs(speed) < 1 ? stood + Math.max(0, t - before) : 0;
       boarded(Math.max(0, Math.min(0.1, t - before)), on);
       before = t;
-      if (wails && t - yielded > YIELDS) { yielded = t; site.street()?.yields({ x, y, dx: Math.cos(face), dy: Math.sin(face), all: true }, stood); }
+      if (wails && !boat && t - yielded > YIELDS) { yielded = t; site.street()?.yields({ x, y, dx: Math.cos(face), dy: Math.sin(face), all: true }, stood); }
       if (!wails) wailed = -99;
       flashes(wails);
     },

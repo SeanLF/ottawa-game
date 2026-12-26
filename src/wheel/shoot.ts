@@ -1,5 +1,6 @@
 import { COSTUMES } from "../you/costumes.ts";
 import { boat } from "../water/boats";
+import { letters } from "../water/police";
 import { isBoat } from "../water/helm";
 import { busModels } from "../transit/take";
 import { WORKS_LIST } from "../street/works";
@@ -85,6 +86,7 @@ const own = async (id: string, eye: [number, number, number], high: number, tall
     mesh.count = 1;
     mesh.setMatrixAt(0, new THREE.Matrix4());
     scene.add(mesh);
+    if (model === "police-boat") scene.add(letters());
     taken(scene, eye, high, tall, along);
     return;
   }
