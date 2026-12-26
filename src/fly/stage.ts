@@ -1,7 +1,7 @@
 import type { Drop } from "./chute.ts";
 
 /** Everything he can look like in the air, baked by `stances.mjs`. */
-export const STANCES = ["stands", "hovers", "drifts", "reaches", "spears", "brakes", "crouches", "kneels", "tumbles", "flails"] as const;
+export const STANCES = ["stands", "hovers", "drifts", "reaches", "leads", "spears", "brakes", "crouches", "kneels", "tumbles", "flails"] as const;
 export type Stance = (typeof STANCES)[number];
 /** Going up and coming down take a moment of their own: he crouches, he is off, he lands on one knee. `hard` from 0 to 1. */
 export interface Stage { act: "crouch" | "off" | "lands"; t: number; hard: number }
@@ -20,9 +20,13 @@ export const dips = (s: Stage | null): number => (s?.act === "crouch" ? 0.42 * r
 /** While he kneels he goes nowhere. */
 export const kneels = (s: Stage | null): boolean => s?.act === "lands" && s.t < HOLDS * s.hard;
 export interface Going { /** Forward and up, in m/s. */ ahead: number; rise: number; /** How hard he slows down, in m/s². */ slows: number; /** Metres to whatever is below. */ over: number; falls: boolean; stage: Stage | null; clock: number; drop?: Pick<Drop, "act" | "pitch"> | null }
-/** How much of each stance there is at once. Together they are always 1, and none of them comes at a stroke. */
-export const shares = ({ ahead, rise, slows, over, falls, stage, clock, drop }: Going): Record<Stance, number> => {
-  const all = Object.fromEntries(STANCES.map((n) => [n, 0])) as Record<Stance, number>, { act, t = 0, hard = 1 } = stage ?? {};
+/** So far from his eyes the picture begins, in metres: further when he is high up, or far roofs would flicker. */
+export const begins = (lift: number): number => Math.min(2.5, 0.12 + lift * 0.012);
+/** So large his own body is drawn round his eyes then: it looks the same, and nothing of his arms is cut off. */
+export const nearer = (lift: number): number => Math.max(1, begins(lift) / 0.06);
+/** How much of each stance there is at once. Together they are always 1, and none of them comes at a stroke. For his `own` eyes there is one fist ahead, however fast he is, and lower, so that he sees it past his sleeve. */
+export const shares = ({ ahead, rise, slows, over, falls, stage, clock, drop }: Going, own = false): Record<Stance, number> => {
+  const all = Object.fromEntries(STANCES.map((n) => [n, 0])) as Record<Stance, number>, { act, t = 0, hard = 1 } = stage ?? {}, ahead1: Stance = own ? "leads" : "reaches";
   const part = (left: number, n: Stance, k: number): number => { all[n] += left * k; return left * (1 - k); };
   let left = 1;
   if (act === "lands") left = part(left, "stands", ramp(t, HOLDS * hard, LANDS)), left = part(left, "kneels", 0.45 + 0.55 * hard);
@@ -32,11 +36,11 @@ export const shares = ({ ahead, rise, slows, over, falls, stage, clock, drop }: 
   if (drop?.act === "falls") { left = part(left, "drifts", 0.75 * Math.max(0, drop.pitch)); part(left, "brakes", 1); return all; }
   if (drop) { left = part(left, "spears", 0.94 - 0.6 * Math.max(0, -drop.pitch)); part(left, "stands", 1); return all; }
   if (falls) { const k = 0.5 - 0.5 * Math.cos(clock * 6.6); left = part(left, "tumbles", k); part(left, "flails", 1); return all; }
-  if (act === "off") left = part(left, "reaches", 1 - ramp(t, OFF * 0.45, OFF));
+  if (act === "off") left = part(left, ahead1, 1 - ramp(t, OFF * 0.45, OFF));
   const fast = Math.hypot(ahead, Math.max(0, rise)), flare = ramp(-rise, 2, 7) * (1 - ramp(over, 2.5, 7)) * (1 - ramp(ahead, 12, 24));
   left = part(left, "brakes", Math.max(ramp(slows, 9, 34) * ramp(ahead, SOFT, 14), flare * 0.8));
-  left = part(left, "spears", ramp(fast, 66, FULL));
-  left = part(left, "reaches", ramp(fast, 13, 24));
+  if (!own) left = part(left, "spears", ramp(fast, 66, FULL));
+  left = part(left, ahead1, ramp(fast, 13, 24));
   left = part(left, "drifts", ramp(fast, 1.5, 9));
   part(left, "hovers", 1);
   return all;

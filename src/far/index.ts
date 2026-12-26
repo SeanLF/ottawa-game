@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { FORGET, me } from "../core";
+import { begins } from "../fly/stage.ts";
 import { EVERYWHERE, uNear } from "../nearby";
 import { farFrom, type Spot } from "../reach";
 import { uSeason } from "../season";
@@ -160,7 +161,7 @@ export const far = async (scene: THREE.Scene, camera: THREE.PerspectiveCamera, r
     const moved = changed || Math.hypot(eye.x - seen.x, eye.y - seen.y, eye.up - seen.up) > STRIDE;
     if (moved) { nodes = cover.nodes(eye); seen = eye; }
     thin(moved);
-    const close = Math.min(2.5, 0.12 + me.lift * 0.012), snow = uSeason.value.x;
+    const close = begins(me.lift), snow = uSeason.value.x;
     if (Math.abs(camera.near - close) > 0.02 || camera.far !== WORLD * 1.6) { camera.near = close; camera.far = WORLD * 1.6; camera.updateProjectionMatrix(); }
     if (scene.fog instanceof THREE.Fog) { scene.fog.near = (260 - 120 * snow) * (1 - open); scene.fog.far = (1050 - 264 * snow) ** (1 - open) * (CLEAR - SNOWY * snow) ** open; }
     show();
