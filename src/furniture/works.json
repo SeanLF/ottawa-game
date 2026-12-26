@@ -212,5 +212,28 @@
     "solid": [[0, -0.5, 0.5], [0, 0.5, 0.5], [-0.5, 0, 0.4]],
     "credit": {"at": [0.6, 1.7], "lines": ["Joy", "Bruce Garner", "Welded copper, 1970"]},
     "from": "A family in a moment of joy, welded copper: https://www.canada.ca/en/canadian-heritage/services/art-monuments/public-art/joy.html; artist and 1970: https://publications.gc.ca/collections/collection_2016/pch/CH4-160-2016-eng.pdf. Place: OpenStreetMap node 7387699811 and the 2020 laser scan. Form after the small photo on the first page, which was only looked at; how many dance, and their size, are estimates."
+  },
+  {
+    "name": "Terry Fox",
+    "at": [-308.33, 96.34],
+    "face": -2.3,
+    "see": 220,
+    "near": 45,
+    "parts": [["terry_fox"]],
+    "solid": [[-0.55, 0, 0.7], [0.55, 0, 0.7]],
+    "instead": [[-310.49, 95.08, 2]],
+    "credit": {"at": [0.7, 1.5], "lines": ["Terry Fox", "John Hooper", "Bronze, 1983"]},
+    "from": "Artist and 1983: https://ottawa.ca/en/arts-heritage-and-events/public-art/art-search/terry-fox-memorial-statue; on Sparks Street since June 2024: https://ca.news.yahoo.com/terry-fox-statue-moves-sparks-183924602.html. Place: 2.5 m along the street from OpenStreetMap node 5772131688, so that no lamp stands before him. Form after the photo of the new place at https://www.ctvnews.ca/ottawa/article/terry-fox-statue-relocated-in-downtown-ottawa/, which was only looked at. Size and the way he faces are estimates; the face is left plain on purpose."
+  },
+  {
+    "name": "The Secret Bench of Knowledge",
+    "at": [-870.74, -110.1],
+    "face": -1.03,
+    "see": 200,
+    "near": 45,
+    "parts": [["secret_bench"]],
+    "solid": [[0, -0.7, 0.4], [0, 0, 0.4], [0, 0.7, 0.4], [0.5, -0.4, 0.3]],
+    "credit": {"at": [0.4, 1.6], "lines": ["The Secret Bench of Knowledge", "Lea Vivot", "1993"]},
+    "from": "Artist, 1993 and place before Library and Archives Canada: https://www.canada.ca/en/canadian-heritage/services/art-monuments/public-art/secret-bench-knowledge.html (OpenStreetMap node 7037352310 says 1994). Form after the small photo on that page, which was only looked at. It turns its back to the building as on the photo; the size is that of a bench."
   }
 ]

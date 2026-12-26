@@ -3,6 +3,7 @@ import { z } from "zod";
 import { beams } from "./beams.ts";
 import { downtown } from "./downtown.ts";
 import { huts } from "./huts.ts";
+import { people } from "./people.ts";
 import { letters } from "./letters.ts";
 import { lineAt, sculptures } from "./sculptures.ts";
 import type { Kind, Row, Shape, Stock } from "./stock.ts";
@@ -38,5 +39,5 @@ export const withWorks = <T extends Pick<Stock, "kinds" | "rows">>(data: T): T =
   more.forEach(({ at: [x, y], face, words }, k) => { (rows[cellOf(x, y)] ??= []).push([had.length + k, x, y, face, 0, ...(words.length ? [null, 1, ...words] as const : [])]); });
   return { ...data, rows, kinds: [...had, ...more.map(({ kind }) => kind)] };
 };
-const MAKERS: Record<string, (fine: boolean) => BufferGeometry> = { ...letters, ...sculptures, ...huts, ...beams, ...downtown };
+const MAKERS: Record<string, (fine: boolean) => BufferGeometry> = { ...letters, ...sculptures, ...huts, ...beams, ...downtown, ...people };
 export const forms = (): Map<string, Shape> => new Map(Object.entries(MAKERS).map(([name, make]) => [name, { near: make(true), far: make(false) }]));
