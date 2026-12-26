@@ -22,6 +22,7 @@ import { shows } from "./shows";
 import { icy } from "../player/glide.ts";
 import type { slides } from "./slides";
 import { isHill } from "./slides/hill.ts";
+import { isTug } from "./tug/match.ts";
 
 interface Laid { pieces: [model: string, x: number, y: number, turn: number, size: Row["size"]][]; people: Place[]; /** Poles with a flag. */ flags?: [x: number, y: number][]; lights: [x: number, y: number, turn: number, long: number, wide: number, power: number, /** 1 for the changing colours of the ice. */ ice?: number][] }
 interface Placed { put: (row: Row) => void; drop: (id: string) => void }
@@ -54,9 +55,9 @@ const spread = (lights: Laid["lights"], height: (x: number, y: number) => number
 };
 export const events = async (scene: THREE.Scene, { put, drop }: Placed, height: (x: number, y: number) => number | null, camera: THREE.PerspectiveCamera) => {
   const folk = await company(scene), guests = party(scene, folk, height), sky = shows(scene), shine = glow(), up = new Map<string, Up>();
-  let there: string[] = [], spot = "", stood = 0, told = "", plans: Record<string, Laid> | null = null, looked = -WAIT, asked = false, sea: Awaited<ReturnType<typeof mass>> | null = null, called = false, red = false, fronts: Awaited<ReturnType<typeof cloths>> | null = null, asks = false, ribbed: typeof import("./ribs/cloths") | null = null, hung = "", ice: Awaited<ReturnType<typeof carvings>> | null = null, cut = false, froze = "", hill: Awaited<ReturnType<typeof slides>> = null, heaps = false, last = 0, tops: [x: number, y: number, z: number][] = [];
+  let there: string[] = [], spot = "", stood = 0, told = "", plans: Record<string, Laid> | null = null, looked = -WAIT, asked = false, sea: Awaited<ReturnType<typeof mass>> | null = null, called = false, red = false, fronts: Awaited<ReturnType<typeof cloths>> | null = null, asks = false, ribbed: typeof import("./ribs/cloths") | null = null, hung = "", ice: Awaited<ReturnType<typeof carvings>> | null = null, cut = false, froze = "", hill: Awaited<ReturnType<typeof slides>> = null, heaps = false, tugs: typeof import("./tug") | null = null, ropes = false, last = 0, tops: [x: number, y: number, z: number][] = [];
   const raise = (event: Event, laid: Laid): void => {
-    const ids = laid.pieces.map(([model, x, y, turn, size], k) => { const id = `event-${event.id}-${k + 1}`; const block = plinthOf(model); if (isHill(model)) return id; if (!isCarved(model)) put({ id, model, x, y, turn, size, world: event.city }); else if (block) put({ id, model: "snow_block", x, y, turn, size: [block[0] + 0.5, 1, block[1] + 0.5], world: event.city }); return id; }), [[ax, ay], [bx, by]] = event.line;
+    const ids = laid.pieces.map(([model, x, y, turn, size], k) => { const id = `event-${event.id}-${k + 1}`; const block = plinthOf(model); if (isHill(model) || isTug(model)) return id; if (!isCarved(model)) put({ id, model, x, y, turn, size, world: event.city }); else if (block) put({ id, model: "snow_block", x, y, turn, size: [block[0] + 0.5, 1, block[1] + 0.5], world: event.city }); return id; }), [[ax, ay], [bx, by]] = event.line;
     up.set(event.id, { event, ids, laid, people: laid.people.map((p) => guests.person(p, event.red === true)), light: null, mid: [(ax + bx) / 2, (ay + by) / 2] });
   };
   const clear = ({ event, ids, light }: Up): void => { ids.forEach(drop); if (light) { scene.remove(light); light.geometry.dispose(); } up.delete(event.id); };
@@ -104,6 +105,13 @@ export const events = async (scene: THREE.Scene, { put, drop }: Placed, height: 
     const [, x, y, turn] = piece, there = (): boolean => [...up.values()].some(({ laid }) => laid.pieces.includes(piece));
     import("./slides").then((m) => m.slides(scene, { x, y, turn }, height, folk, guests, there)).then((made) => { hill = made; }, (e: unknown) => { console.warn("no snow slides", String(e)); });
   };
+  /** A rope for a tug of war is there as long as its event, and kept for the next day. */
+  const played = new Map<string, ReturnType<typeof import("./tug").tug>>(), plays = (dt: number, people: boolean): void => {
+    const now = [...up.values()].flatMap(({ event, laid }) => laid.pieces.filter(([model]) => isTug(model)).map(([, x, y, turn]) => ({ key: `${x} ${y}`, x, y, turn, out: people && open(event, world.get().hour) })));
+    if (now.length && !ropes) { ropes = true; import("./tug").then((m) => { tugs = m; }, (e: unknown) => { console.warn("no tug of war", String(e)); }); }
+    for (const { key, x, y, turn } of now) if (tugs && !played.has(key) && height(x, y) !== null) played.set(key, tugs.tug(scene, [x, y, turn], height, folk, guests));
+    for (const [key, one] of played) { const at = now.find((n) => n.key === key); one?.step(dt, at !== undefined, at?.out ?? false); }
+  };
   const look = (): void => {
     const { month } = world.get(), { day: date } = day(), near = (e: Event) => Math.hypot((e.line[0][0] + e.line[1][0]) / 2 - me.x, (e.line[0][1] + e.line[1][1]) / 2 - me.y) < REACH, due = past() ? [] : all.filter((e) => stands(e, month, style(), date) && near(e));
     calls(month, date);
@@ -131,11 +139,12 @@ export const events = async (scene: THREE.Scene, { put, drop }: Placed, height: 
     if (now - looked >= WAIT || now < looked) { looked = now; look(); }
     const { hour } = world.get(), people = layers().people, close = sea?.step(now, hour, red && people, above, people) ?? [];
     today.out = sea?.stands() ?? false;
-    if ((!up.size && !close.length) || me.lift >= HIGH || !people) { guests.none(); hill?.step(passed, false, icy.rides); return; }
+    if ((!up.size && !close.length) || me.lift >= HIGH || !people) { guests.none(); hill?.step(passed, false, icy.rides); plays(passed, false); return; }
     guests.begin(now, above);
     close.forEach((p) => { guests.close(p); });
     for (const { event, people, laid: { flags = [] } } of up.values()) { if (open(event, hour)) people.forEach(guests.put); flags.forEach(guests.pole); }
     tops.forEach(guests.top);
     hill?.step(passed, [...up.values()].some(({ event, laid }) => open(event, hour) && laid.pieces.some(([model]) => isHill(model))), icy.rides);
+    plays(passed, true);
   };
 };

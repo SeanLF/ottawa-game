@@ -35,6 +35,7 @@ import { type Mount, nameOf, taken } from "./taken.ts";
 import type { Player } from "./player";
 import { sits } from "./sits";
 import { caped } from "../fly/caped.ts";
+import { hauls } from "../events/tug/hauls.ts";
 import { paddler } from "../water/paddler";
 import { rowed } from "../water/rowed.ts";
 import { type Curves, type Feet, FIRM, LOOSE, planted } from "./turns.ts";
@@ -86,6 +87,7 @@ export const self = async (scene: THREE.Scene, player: Player) => {
   };
   const seated = (): Drawer | null => { if (!made.has("sits")) { made.set("sits", null); sits(scene, id, bones).then(keep("sits")).catch((e) => { console.warn("he cannot sit", String(e)); }); } return made.get("sits") ?? null; };
   const paddles = (): Drawer | null => { if (!made.has("paddles")) { made.set("paddles", null); paddler(scene).then(keep("paddles")).catch((e) => { console.warn("he has no paddle", String(e)); }); } return made.get("paddles") ?? null; };
+  const hauling = (): Drawer | null => { if (!made.has("hauls")) { made.set("hauls", null); import("../events/tug/himself").then((m) => m.hauler(scene)).then(keep("hauls")).catch((e) => { console.warn("he cannot pull", String(e)); }); } return made.get("hauls") ?? null; };
   const laces = (): void => { if (asked) return; asked = true; get("me-skate.json").then((r) => r.json() as Promise<{ feet: Pair }>).then(({ feet }) => { boots = shoes(me, feet, false, floor, true); }).catch((e) => { console.warn("no boots beside the ice", String(e)); }); };
   const around = air(scene), chute = canopy(scene);
   all.name = "me";
@@ -95,7 +97,7 @@ export const self = async (scene: THREE.Scene, player: Player) => {
     const now = player.pose();
     cloak.gone();
     nod += (now.jolt - nod) * (1 - Math.exp(-NOD * dt));
-    const p = { ...now, nod }, seen = outside && p.known && p.far > NEAR, /** The basket is round him when he looks with his own eyes, and in flight he sees himself. */ within = !seen && outside && p.known && (p.fly === "balloon" || p.fly === "arms" || (rowed.now !== null && offered.within)), sees = within && p.far < OWN ? p.eyes : null, other = taken.now?.ride === p.ride ? taken.now : null, comes = p.ride ? fetched(p.ride, other) : p.fly ? flew(p.fly) : p.sits ? (rowed.now && offered.within ? paddles() : seated()) : null, drawn = comes && cold.has(comes) ? null : comes, fell = p.lost && taken.now?.ride === p.lost.ride ? taken.now : null, slid = p.lost && outside ? fetched(p.lost.ride as Vehicle, fell) : null;
+    const p = { ...now, nod }, /** He has the rope of a tug of war in his hands. */ pulls = hauls.now !== null && offered.within, seen = outside && p.known && p.far > NEAR, /** The basket is round him when he looks with his own eyes, and in flight he sees himself. */ within = !seen && outside && p.known && (p.fly === "balloon" || p.fly === "arms" || pulls || (rowed.now !== null && offered.within)), sees = within && p.far < OWN ? p.eyes : null, other = taken.now?.ride === p.ride ? taken.now : null, comes = p.ride ? fetched(p.ride, other) : p.fly ? flew(p.fly) : pulls ? hauling() : p.sits ? (rowed.now && offered.within ? paddles() : seated()) : null, drawn = comes && cold.has(comes) ? null : comes, fell = p.lost && taken.now?.ride === p.lost.ride ? taken.now : null, slid = p.lost && outside ? fetched(p.lost.ride as Vehicle, fell) : null;
     if (soon > 0 && outside && (soon -= dt) <= 0) flew("arms");
     around(dt, p);
     chute(dt, p);
@@ -113,7 +115,7 @@ export const self = async (scene: THREE.Scene, player: Player) => {
     }
     const held = p.ride ? null : hold.now, shown = seen && !drawn, afoot = !p.ride && !p.fly && !p.sits && !p.flat, squat = crouched(), lower = squat.much > 0 && afoot && bends && leaps ? bends : null, prone = lower !== null && squat.lies > PRONE, /** What he has in his hands on his belly. */ grips = prone && held && !held.swings ? held : null;
     /** On foot he sees himself when he looks down: the same body without its head, and without its arms when what he holds has some of its own. */
-    const own = !seen && outside && p.known && p.far < OWN && !hold.down && !p.ride && !p.fly && !p.sits && (!p.flat || (p.flung && tumbling.his.now()?.falls === false)) && cuts ? p.eyes : null, /** Whoever is drawn in his place because he holds something; for his own eyes it is always himself. */ bears = own || prone ? null : held, whole = bears?.figure.whole ?? all;
+    const own = !seen && outside && p.known && p.far < OWN && !hold.down && !p.ride && !p.fly && !p.sits && !pulls && (!p.flat || (p.flung && tumbling.his.now()?.falls === false)) && cuts ? p.eyes : null, /** Whoever is drawn in his place because he holds something; for his own eyes it is always himself. */ bears = own || prone ? null : held, whole = bears?.figure.whole ?? all;
     all.visible = (shown && (!held || prone)) || own !== null;
     shade.visible = !own;
     cuts?.(skin, own ? (p.flat > DOWN ? "limbs" : held && !(prone && !grips) ? "armless" : "headless") : "whole");
