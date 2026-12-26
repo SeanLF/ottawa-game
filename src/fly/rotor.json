@@ -1,9 +1,0 @@
-{
-  "flight": {"speed":48,"gain":0.8,"drag":0.45,"climb":7,"sink":5,"vertical":1.8,"bank":0.32,"hard":6},
-  "hunt": {"leaves":3,"after":35,"height":80,"radius":100,"turn":0.19,"range":350,"memorial":70,"retreat":18},
-  "kinds":[
-    {"id":"police-helicopter","says":"Police helicopter","paint":"#414951","mass":2800,"driver":"officer","at":[-75.6632816,45.3261209],"source":"OSM helipad way/1040040781 at Ottawa airport"},
-    {"id":"civil-helicopter","says":"Civil helicopter","paint":"#e4dfcc","mass":2200,"driver":"officer","at":[-75.6425,45.4592],"source":"Rockcliffe airfield; approximate apron stand"},
-    {"id":"medical-helicopter","says":"Air ambulance","paint":"#e7b52e","mass":3100,"driver":"medic","at":[-75.7205922,45.3914741],"source":"OSM helipad way/87069249 Ottawa Hospital CPP7"}
-  ]
-}

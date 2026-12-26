@@ -41,7 +41,7 @@ import { skid } from "../rides/skid";
 import type { Small } from "../rounds";
 import type { Parked, Ride } from "../traffic";
 import { CLOSED } from "../planes/closed.ts";
-import { FIGHTER, KINDS as PLANES } from "../planes/hull.ts";
+import { FIGHTER, HELI, heliOf, KINDS as PLANES } from "../planes/hull.ts";
 import { hallowed } from "../planes/alone.ts";
 import { ignites, row as blast } from "../planes/blast.ts";
 import { jet, jets } from "../planes/jet";
@@ -202,13 +202,15 @@ export const taking = (site: Site, buses: (x: number, y: number) => Iterable<Bus
     if (make) post({ title: make.name, line: tellsOf(make, hundred(made(rows.car, one.model, one.paint))), least: SHOW * 2 });
     if (first) note({ symbol: "", says: "Yours now, it's on the wheel" }, SHOW * 3);
   };
-  /** The airliners at the airport, on foot only. */
+  /** Where he can stand when he gets out: on the ground, or on the same roof. */
+  const standable = (x: number, y: number): boolean => site.free(x, y) || (me.lift > 1 && site.above !== undefined && Math.abs(site.above.top(x, y) - site.pose().z) < PERCHES);
+  /** The airliners at the airport and the helicopters, on foot only. */
   const boards = (): boolean => {
     const no = glass.no();
     if (no && !jet.now && jets.hint()) { note({ symbol: "airplane", says: no }); return true; }
-    const got = jet.now || (!near && !last.ride) ? jets.use(site.free) : null;
+    const got = jet.now || (!near && !last.ride) ? jets.use(standable) : null;
     if (!got) return false;
-    if (got === "took") { const what = jet.now?.kind === FIGHTER ? "fighter" : "jet"; did(what, true); happen("took", what); }
+    if (got === "took") { const what = heliOf(jet.now?.kind ?? 0)?.gives ?? (jet.now?.kind === FIGHTER ? "fighter" : "jet"); did(what, true); happen("took", what); }
     if (jet.now) { gun?.away(); site.turn(jet.run.face); keepsIt({ model: PLANES[jet.now.kind].says, paint: "" }); }
     return true;
   };
@@ -352,7 +354,9 @@ export const taking = (site: Site, buses: (x: number, y: number) => Iterable<Bus
     if (plane >= 0) {
       if (jet.now) return;
       if (taken.now) leave();
-      me.lift = Math.max(me.lift, Math.hypot(me.x - CLOSED.x, me.y - CLOSED.y) < CLOSED.far + OVER ? CLOSED.high + OVER : LOFTY);
+      /** A helicopter comes to him on the ground. Under the closed airspace it could not leave, so there it begins above it, like a plane. */
+      const closed = Math.hypot(me.x - CLOSED.x, me.y - CLOSED.y) < CLOSED.far + OVER;
+      if (plane < HELI || closed) me.lift = Math.max(me.lift, closed ? CLOSED.high + OVER : LOFTY);
       gun?.away();
       jets.given(me.look, me.lift, plane);
       return;
@@ -578,7 +582,7 @@ export const taking = (site: Site, buses: (x: number, y: number) => Iterable<Bus
     const now = gun?.state(), up = now?.up ?? false, t = uni.uT.value;
     if (!up) drawn = t;
     if (!jet.now) took = t;
-    const leaves = law.board(), hurt = Math.round(worn.now), rings = jet.now ? (t - took < SIGNALS ? (input.device() === "pad" ? [{ action: "rise", says: "Faster" }, { action: "look", says: "Climb" }] : [{ action: "walk", says: "Faster" }, { action: "rise", says: "Climb" }]) : []) : signal.says && (signal.siren || t - signal.since < SIGNALS) ? [{ action: "signal", says: signal.says }] : [], board = leaves || up || hurt || rings.length ? { ...(leaves ?? EMPTY), ...(now && up && { counts: now.rounds === null ? [] : [{ says: now.loads ? "Loading" : now.says, value: now.rounds }], ...(t - drawn < GUIDES && { keys: [now.rounds === null ? { action: "fire", says: "Swing" } : { action: input.device() === "pad" ? "arms" : "board", says: "Load" }, { action: "wheel", says: "Put away" }] }) }), ...(hurt && { steel: Math.round((WRECK - hurt) / WRECK * 100) }), ...(rings.length && !(up && t - drawn < GUIDES) && { keys: rings }), sight: !now || !up || !now.free ? "off" as const : now.scope && now.aim > 0.85 ? "scope" as const : now.aim > 0.5 ? "aim" as const : "hip" as const, hits: now?.hits ?? 0 } : null, next = JSON.stringify(board);
+    const leaves = law.board(), hurt = Math.round(worn.now), rings = jet.now ? (t - took < SIGNALS ? jet.now.kind >= HELI ? [{ action: "rise", says: "Climb" }, { action: "sink", says: "Come down" }] : (input.device() === "pad" ? [{ action: "rise", says: "Faster" }, { action: "look", says: "Climb" }] : [{ action: "walk", says: "Faster" }, { action: "rise", says: "Climb" }]) : []) : signal.says && (signal.siren || t - signal.since < SIGNALS) ? [{ action: "signal", says: signal.says }] : [], board = leaves || up || hurt || rings.length ? { ...(leaves ?? EMPTY), ...(now && up && { counts: now.rounds === null ? [] : [{ says: now.loads ? "Loading" : now.says, value: now.rounds }], ...(t - drawn < GUIDES && { keys: [now.rounds === null ? { action: "fire", says: "Swing" } : { action: input.device() === "pad" ? "arms" : "board", says: "Load" }, { action: "wheel", says: "Put away" }] }) }), ...(hurt && { steel: Math.round((WRECK - hurt) / WRECK * 100) }), ...(rings.length && !(up && t - drawn < GUIDES) && { keys: rings }), sight: !now || !up || !now.free ? "off" as const : now.scope && now.aim > 0.85 ? "scope" as const : now.aim > 0.5 ? "aim" as const : "hip" as const, hits: now?.hits ?? 0 } : null, next = JSON.stringify(board);
     if (next !== told) { told = next; show("game", board); }
   };
   const beat = (at: Spot, lasts: number): void => sound.hooves(heard(at), lasts);

@@ -44,7 +44,9 @@
       { "id": "plane", "about": "Quick in a line. Needs room to turn and cannot stop.", "symbol": "airplane", "set": { "fly": "plane" }, "not": ["old"] },
       { "id": "balloon", "about": "You choose the height, and the wind chooses the way.", "symbol": "balloon.fill", "set": { "fly": "balloon" }, "not": ["today", "solarpunk", "cyberpunk"], "instead": "plane" },
       { "id": "jet", "about": "Somebody else's airliner. It wants a long run and a gentle landing.", "symbol": "airplane", "set": { "fly": "jet" }, "found": ["jet", "turboprop", "small plane"], "not": ["old", "solarpunk"] },
-      { "id": "fighter", "about": "Very fast, very loud. It begins in the air.", "says": "Fighter jet", "symbol": "airplane", "set": { "fly": "jet" }, "found": ["fighter"], "not": ["old", "solarpunk"] }
+      { "id": "fighter", "about": "Very fast, very loud. It begins in the air.", "says": "Fighter jet", "symbol": "airplane", "set": { "fly": "jet" }, "found": ["fighter"], "not": ["old", "solarpunk"] },
+      { "id": "helicopter", "about": "Goes straight up and stands in the air. Lands on roofs.", "says": "Helicopter", "symbol": "airplane", "set": { "fly": "jet" }, "found": ["helicopter", "air ambulance"], "not": ["old", "solarpunk", "cyberpunk"] },
+      { "id": "police-helicopter", "about": "Goes straight up and stands in the air. They want it back.", "says": "Police helicopter", "symbol": "airplane", "set": { "fly": "jet" }, "found": ["police helicopter"], "not": ["old", "solarpunk"] }
     ] },
     { "says": "Garage", "slots": [
       { "id": "sedan", "about": "The one you borrowed. Nobody asks for it back.", "says": "Car", "symbol": "car.fill", "found": ["sedan", "suv", "hatch"], "not": ["old", "solarpunk"] },
