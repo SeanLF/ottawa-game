@@ -37,7 +37,7 @@ export const games = (stage: Stage) => {
     const hall = stage.mall?.(), { x, y } = stage.pose();
     return world.get().style === "today" && !!hall && hall.plan.doors.some((d) => d.to === "Rideau Street" && outOf(d, x, y) >= doorSize.front && Math.hypot(x - d.at[0], y - d.at[1]) < trial.offer);
   };
-  input.on("use", () => {
+  input.on("invite", () => {
     if (!near || world.get().game !== "none" || !fits()) return false;
     hush();
     world.set({ game: "goose" });

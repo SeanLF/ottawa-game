@@ -170,7 +170,7 @@ export const wanted = (site: Site, sound: ReturnType<typeof whistle>, caught: ()
       if (end?.kind !== "caught" || !end.chose) led = false;
       else if (end.chose === "jail" && !led && dims(end, t - 0.35)) { led = true; site.brings(STATION.x, STATION.y); }
       if (end?.kind === "caught" && end.chose && end.at === t) {
-        words = tells(end.chose);
+        words = tells(end.chose === "up" && owes.length ? "plane" : end.chose);
         if (!end.hurt) { owes = bill(sheet, prices(), again, insurance, { regrets: end.chose === "sorry", old: past() }); if (!sheet.has("memorial")) said.add("Arrested", owes.map((r) => `${r.says} ${r.value}`.trim()).join(", ")); }
       }
       const fresh = !life.left && t - smashed < health.smash.watches;

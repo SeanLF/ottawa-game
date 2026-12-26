@@ -282,7 +282,7 @@ const city = growth(blocks, { raise: async (i, j, was) => { const [marks, kinds]
 const { hit, ray, wall: wallAt } = aimer(blocks, land, camera), pin = cursor(scene, camera, flooring(land));
 let aim: Hit | null = null;
 const pointer = hands(canvas, { glide: beat.twice, stride: walker.stride, tap: (x, y) => {
-  if (tell.tap(x, y) || world.get().camera === "photo") return;
+  if (tell.tap(x, y) || world.get().camera === "photo" || world.get().game !== "none") return;
   const room = walker.indoors(), h = room ? room.hit(x, y) : hit(x, y);
   if (h) { walker.visit(h); aim = h; (room?.pin ?? pin).press(); }
 } });

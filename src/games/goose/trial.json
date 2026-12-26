@@ -1,8 +1,7 @@
 {
   "hour": 2, "offer": 7, "reach": 2.2, "map": 40, "sprint": 5.7, "startle": 3.6,
   "walk": 3.15, "run": 3.8, "flee": 1.4, "eat": 1.2, "browse": 1.6, "browseEvery": 23,
-  "honkEvery": 8, "gap": 1.4, "trail": 0.65, "beam": 15, "angle": 0.27, "gets": [0.4, 1.1], "side": 6, "wide": 1.25, "aside": 0.8, "forgets": 0.4,
-  "patrol": 1.5, "hurries": 2.6, "listen": 7, "stamps": 13, "steps": 4.5, "scan": 9, "rests": 3, "escort": 5, "bonus": 240, "reward": 150,
+  "honkEvery": 8, "gap": 1.4, "trail": 0.65, "patrol": 1.5, "escort": 5, "bonus": 240, "reward": 150,
   "bird": [418, 554, 2],
   "loops": [
     { "level": 0, "path": [[396, 557], [389, 568], [375, 582], [386, 573]] },

@@ -22,7 +22,7 @@ export interface Perched { head: [x: number, y: number, z: number, tilt: number]
 interface Moves { tables: Kind["acts"][]; people: Record<string, number>; palms: Record<string, [left: Palm, right: Palm]>; necks: Record<string, [number, number, number]>; perched: Record<string, Perched> }
 type Palm = [bone: number, x: number, y: number, z: number];
 type Coats = Record<string, { skull: [number, number, number] }>;
-interface Look { near: THREE.InstancedMesh; far: THREE.InstancedMesh; shade: THREE.InstancedMesh; /** Which clothes it has on. */ worn: string | null; cut: { value: number }; /** What its face shows from close by. */ head: Head | null }
+interface Look { shines: () => THREE.InstancedMesh; glow: THREE.InstancedMesh | null; near: THREE.InstancedMesh; far: THREE.InstancedMesh; shade: THREE.InstancedMesh; /** Which clothes it has on. */ worn: string | null; cut: { value: number }; /** What its face shows from close by. */ head: Head | null }
 export interface Kind { id: string; bones: number; frames: number; acts: Record<string, [first: number, count: number, fps: number, speed: number]>; tall: number; body?: string; suit?: string; beast?: true; /** It has a plainer shape for far away. */ far?: boolean }
 /** Empty pose rows on loan, for bodies that no recording moves. `now` gives the bones of an act at a time, `after` those of a movement so long after its start: twelve numbers for each bone. */
 export interface Loan { sort: (kind: number) => string | null; take: (kind: number) => number | null; give: (kind: number, row: number) => void; now: (kind: number, act: ArrayLike<number>, t: number) => Float32Array | null; after: (kind: number, act: string, age: number) => Float32Array | null; write: (kind: number, row: number, cells: Float32Array) => void }
@@ -166,7 +166,9 @@ const bodies = (scene: THREE.Scene, grown: Kind[], young: Kind[], seats: Seats, 
       scene.add(mesh);
       return mesh;
     };
-    looks[k] = { near: many(close, body), far: many(away, body), shade: many(away, dark), worn, cut, head };
+    /** The same body once more, bright and through every wall, for whoever may see that. It is made when somebody first asks. */
+    const shines = () => { const glows = many(away, dress(new THREE.MeshStandardMaterial({ map, alphaTest: 0.45, side: THREE.DoubleSide, emissive: 0xff7a1a, emissiveIntensity: 1.1, transparent: true, opacity: 0.8, depthTest: false, depthWrite: false, fog: false }), table, false, skull, neck, cut, kind.beast)); glows.renderOrder = 8; glows.receiveShadow = false; return glows; };
+    looks[k] = { near: many(close, body), far: many(away, body), shade: many(away, dark), shines, glow: null, worn, cut, head };
     await change(k);
   };
   weather();
@@ -177,7 +179,7 @@ const bodies = (scene: THREE.Scene, grown: Kind[], young: Kind[], seats: Seats, 
     if (drawn === uni.uT.value) return;
     drawn = uni.uT.value;
     weather();
-    for (const l of looks) if (l) for (const m of [l.near, l.far, l.shade]) { m.count = 0; m.visible = false; }
+    for (const l of looks) if (l) for (const m of [l.near, l.far, l.shade, l.glow]) if (m) { m.count = 0; m.visible = false; }
   };
   const suits = new Map<string, Wear>(), wear = (kind: number, seed: number): Wear => { if (all[kind].suit) return suits.get(all[kind].id) ?? SERGE; if (all[kind].beast) return [0, 0, 0, 0]; const key = kind * 4096 + (seed & 4095), known = worn.get(key) ?? (then ? (roofed ? received(all[kind].id, oldWear(all[kind].id, rows[kind], cold, seed & 4095)) : oldWear(all[kind].id, rows[kind], cold, seed & 4095)) : roofed ? indoors(wearOf(rows[kind], cold, seed & 4095), seed & 4095) : wearOf(rows[kind], cold, seed & 4095)); worn.set(key, known); return known; };
   /** An act is its first frame, its length, its frames a second and where it begins. It may add the act it comes from: first frame, length, the frame it is at, and the share that is left of it. */
@@ -204,6 +206,8 @@ const bodies = (scene: THREE.Scene, grown: Kind[], young: Kind[], seats: Seats, 
     add(far + me.lift < NEAR ? look.near : look.far, at4, act, coat, accent, leather, extra);
     if (shaded && far < 70) add(look.shade, at4, act, coat, accent, leather, extra);
   };
+  /** Shown through the walls, however far. */
+  const shine = (kind: number, at4: THREE.Matrix4, act: ArrayLike<number>, [coat, accent, leather, pieces]: Wear): void => { const look = looks[kind]; if (look) add(look.glow ??= look.shines(), at4, act, coat, accent, leather, packedLook(pieces, 0)); };
   /** Where a bone has moved the body to, between two frames. */
   const bone = (kind: number, which: number, act: ArrayLike<number>, to: THREE.Matrix4): THREE.Matrix4 | null => {
     const { bones } = all[kind], poses = still.get(sort(own(all[kind]))), e = to.elements, f = uni.uT.value * act[2] + act[3], i = Math.floor(f), part = f - i;
@@ -237,7 +241,7 @@ const bodies = (scene: THREE.Scene, grown: Kind[], young: Kind[], seats: Seats, 
     await dressed(all[k], k);
     return k;
   };
-  return { all, swimsuit, born, hire, beast, list: all.slice(0, grown.length), grown: grown.length, seats, perched: moves.perched, /** The joint of the head, and how the skull lies on it. */ neck: (kind: number): readonly [number, number, number] | undefined => moves.necks[own(all[kind])], skull: (kind: number): Seat["skull"] | undefined => seats.people[own(all[kind])]?.skull, learn, lend, begin, set, palm, bone, coated: (kind: number): boolean => Boolean(looks[kind]?.worn), put: (kind: number, x: number, y: number, z: number, face: number, tall: number, act: ArrayLike<number>, seed = 0, look = 0, ill = 0, grey = false) => { set(kind, x, y, place.compose(at.set(x, z, -y), turn.setFromAxisAngle(up, face + Math.PI / 2), size.setScalar(tall)), act, seed, false, look, ill, null, true, grey); } };
+  return { all, swimsuit, born, hire, beast, list: all.slice(0, grown.length), grown: grown.length, seats, perched: moves.perched, /** The joint of the head, and how the skull lies on it. */ neck: (kind: number): readonly [number, number, number] | undefined => moves.necks[own(all[kind])], skull: (kind: number): Seat["skull"] | undefined => seats.people[own(all[kind])]?.skull, learn, lend, begin, set, shine, palm, bone, coated: (kind: number): boolean => Boolean(looks[kind]?.worn), put: (kind: number, x: number, y: number, z: number, face: number, tall: number, act: ArrayLike<number>, seed = 0, look = 0, ill = 0, grey = false) => { set(kind, x, y, place.compose(at.set(x, z, -y), turn.setFromAxisAngle(up, face + Math.PI / 2), size.setScalar(tall)), act, seed, false, look, ill, null, true, grey); } };
 };
 export type Company = ReturnType<typeof bodies>;
 const known = new WeakMap<THREE.Scene, Promise<Company>>(), json = <T,>(url: string): Promise<T> => fetch(url).then((r) => { if (!r.ok) throw new Error(`${url} ${r.status}`); return r.json() as Promise<T>; });

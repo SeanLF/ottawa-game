@@ -145,7 +145,7 @@ export const wheel = {
 show("quick", quicks(saved()));
 input.on("nextpage", () => turn(1));
 input.on("lastpage", () => turn(-1));
-input.on("another", another);
+input.on("nextmake", another);
 input.on("unwheel", () => { shut(); for (const b of buttons) if (b.press.open) b.press = DONE; });
 KEYS.forEach((action, n) => input.on(action, () => {
   const now = see("wheel"), quick = see("quick"), listed = input.layers.includes("sheet"), id = now ? now.at === null ? null : slotsOf(now.page)[now.at].id : over;
