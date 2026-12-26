@@ -5,7 +5,7 @@ import { about, type Date3, easter, falls, ordinary, schoolbus } from "./date.ts
 import { seated } from "./seated.ts";
 import { table, type Use, USES } from "./shape.ts";
 import { doorsOf, lingers, useOf } from "./doors.ts";
-import { lit, margins } from "./shut.ts";
+import { lit, margins, next } from "./shut.ts";
 
 const on = (s: string): Date3 => { const [year, month, day] = s.split("-").map(Number); return { year, month, day }; }, text = (d: Date3): string => `${d.year}-${d.month}-${d.day}`;
 const mix = (of: Partial<Record<Use, number>>): number[] => USES.map((u) => of[u] ?? 0), wednesday = about(on("2026-10-14")), flow = [18, 11, 8, 7, 10, 24, 55, 92, 100, 82, 64, 62, 66, 66, 68, 82, 97, 100, 86, 66, 54, 46, 36, 27];
@@ -81,4 +81,10 @@ test("people on a terrace face their table, and nobody changes the chair when mo
   assert.ok(few.length > 60 && many.length > few.length * 2 && few.every((s) => places.has(at(s))), `${few.length} then ${many.length}`);
   for (const s of many) assert.ok(tables.some((t) => Math.hypot(s.x + Math.cos(s.face) * 0.6 - t.x, s.y + Math.sin(s.face) * 0.6 - t.y) < 1e-6));
   assert.equal(seated(tables, 0).length, 0);
+});
+test("a shut door knows when it opens again: later today, tomorrow, or after a day off", () => {
+  const row = (name: string) => table.rooms.find((r) => r.name === name)!, at = (name: string, d: string, h: number) => next(row(name), about(on(d)), h);
+  assert.deepEqual(at("restaurant", "2026-10-14", 9.6), { days: 0, hour: 11 });
+  assert.deepEqual(at("restaurant", "2026-10-14", 23.75), { days: 1, hour: 11 });
+  assert.deepEqual(at("bank", "2026-10-17", 16), { days: 2, hour: 9.5 });
 });

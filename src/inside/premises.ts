@@ -15,8 +15,8 @@ export interface City { fronts: readonly Front[]; houses: readonly House[]; /** 
 
 const { wide: [NARROW, WIDE], deep: [SHALLOW, DEEP], slim: SLIM, least: LEAST, high: [LOW, HIGH], step: STEP, side: SIDE, back: BACK, head: HEAD, before: BEFORE } = table, ON = 0.75, EVEN = 0.98, SLACK = 0.02, OUT = 0.55, BITE = 0.25, PROBE = 0.15, SOLD = /food|shopping/;
 const hash = (s: string): number => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ (c.codePointAt(0) ?? 0), 16777619); h ^= h >>> 15; h = Math.imul(h, 2246822519); return (h ^ (h >>> 13)) >>> 0; };
-/** What a front sells, or null when he cannot go in there. */
-export const kindOf = (name: string, sort: string): Kind | null => { const last = sort.split("/").pop() ?? "", called = name.toLowerCase(), sells = SOLD.test(sort); return kinds.find((k) => k.for.some((w) => last.includes(w)) || (sells && (k.called?.some((w) => called.includes(w)) ?? false))) ?? null; };
+/** What a front sells, or null when he cannot go in there. A place that serves food is never a shop because of its name: the Mayflower is a pub. */
+export const kindOf = (name: string, sort: string): Kind | null => { const last = sort.split("/").pop() ?? "", called = name.toLowerCase(), sells = SOLD.test(sort); return kinds.find((k) => k.for.some((w) => last.includes(w)) || (sells && !(k.use === "shop" && sort.startsWith("food")) && (k.called?.some((w) => called.includes(w)) ?? false))) ?? null; };
 /** The same shop is the same for ever: by its name and by where it stands, to a metre. */
 export const idOf = ([ax, ay, bx, by, , , name]: Front): string => `${name.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-")} ${Math.round((ax + bx) / 2)} ${Math.round((ay + by) / 2)}`;
 
