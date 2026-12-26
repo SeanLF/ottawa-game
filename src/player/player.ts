@@ -1,3 +1,5 @@
+import { rotorDamage } from "../fly/rotor-state.ts";
+import { rotored } from "../fly/rotor-rules.ts";
 import { strides, tiny, years, young } from "../you/who";
 import { floated, powers, rules as able, sneezed, sneezing, still as unpowered, through } from "./powers.ts";
 import { satAt, SITS, small } from "./small.ts";
@@ -113,6 +115,7 @@ export const player = ({ blocks, land, camera, mall, rides, named, yields, clash
   /** How far his hand has wandered off where he aims, after some drinks. */
   const wavers = { side: 0, up: 0 };
   const heads = { nods: 0, leans: 0 };
+  let rotorRise = 0;
   let flying = false, rises: number | null = null, rise = 0, /** Up or down under the balloon, in m/s. */ heat = 0, crashed = -Infinity, fling: Tumble | null = null, bound = false, /** What he fell off with a trick, until he is on his feet again. */ spilt: Lost | null = null, /** The stick that chose a trick turns nothing until he lets go of it. */ mute = false, /** Since when the hop button is down on something with a motor, where it is the hand brake. */ taps: number | null = null, /** Since when he watches his plane burn. */ blown: number | null = null, /** Where his ride met something so hard that he is thrown off it: the view stays there for a moment. */ smash: { t: number; x: number; y: number; z: number; tilt: number; shot: Shot } | null = null, /** When he was last told that he may not fly there. */ warned = -Infinity;
   /** On his own arms he crouches before he goes up, and comes down on one knee. */
   let stage: Stage | null = null, shoots = 0, soars = false, /** So high a step carries him now. */ takes = NEAR, /** He walks on a roof. There the roofs say where he can go: the walls below end at the eaves, and the map draws them up to the ridge. */ roofed = false, sank = 0, surge = 0, paced = 0;
@@ -609,7 +612,14 @@ export const player = ({ blocks, land, camera, mall, rides, named, yields, clash
       off();
     }
     if (aloft && !trip && balloon()) { giggles(dt, up, base); return; }
-    const { buoy } = flyers[world.get().fly];
+    const chosenFly = flyers[world.get().fly], { buoy } = chosenFly;
+    if (chosenFly.rotor && !trip && !indoors()) {
+      const next = rotored({ vx: m.vx, vy: m.vy, up: rotorRise, z: me.lift, pitch: 0, broken: false }, { ahead: 0, side: 0, up, face: me.look }, base, dt);
+      rotorRise = next.up; me.lift = next.z; aloft = me.lift > base + 0.02 || up > 0.1; fall = 0;
+      if (next.broken) { rotorDamage.broken = true; aloft = false; }
+      return;
+    }
+    rotorRise = 0;
     if (buoy && !trip && !indoors() && (aloft || up > 0.1)) { hangs(buoy, dt, up, base); return; }
     heat = 0;
     const to = me.lift + (up * (10 + me.lift * 0.5) + shoots) * dt, pushed = shoots * dt;
