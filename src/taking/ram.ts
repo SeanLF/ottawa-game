@@ -3,7 +3,7 @@ import raw from "./ram.json" with { type: "json" };
 
 const amount = z.number().positive(), row = z.strictObject({ safe: amount, each: amount });
 /** What happens when he drives into somebody or something, and what it does to the ride: a hundred is a wreck. */
-export const ram = z.strictObject({ swift: amount, reach: amount, leap: amount, shove: amount, stands: amount, bullet: amount, body: amount, smokes: amount, struck: z.strictObject({ least: amount, nose: amount, body: amount, graze: amount, carries: amount, aside: amount, up: z.strictObject({ from: amount, each: amount, most: amount }) }), worn: z.strictObject({ motor: row, heavy: row, light: row }) }).parse(raw);
+export const ram = z.strictObject({ swift: amount, reach: amount, leap: amount, shove: amount, stands: amount, bullet: amount, body: amount, smokes: amount, struck: z.strictObject({ least: amount, nose: amount, body: amount, graze: amount, carries: amount, aside: amount, up: z.strictObject({ from: amount, each: amount, most: amount }) }), /** Something heavy that rolls into somebody: it hurts no more than a car of that speed, pushes him like that many kilograms, and he leaps so far at most. */ rolls: z.strictObject({ most: amount, kilos: amount, leaps: amount }), worn: z.strictObject({ motor: row, heavy: row, light: row }) }).parse(raw);
 export type Build = keyof typeof ram.worn;
 export const WRECK = 100;
 export const wears = (build: Build, speed: number): number => { const { safe, each } = ram.worn[build]; return Math.max(0, speed - safe) * each; };

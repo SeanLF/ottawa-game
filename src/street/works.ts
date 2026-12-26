@@ -12,7 +12,7 @@ export const works = z.strictObject({
   flash: z.strictObject({ seconds: positive, on: positive, reach: positive }),
   stock: z.strictObject({ tag: z.int().min(1).max(63), snow: z.string() }),
 }).parse(raw);
-export const WORKS_LIST = "works-1";
+export const WORKS_LIST = "works-2";
 export const workModel = (model: string): model is WorkModel => Object.hasOwn(works.models, model);
 const route = z.record(z.string(), z.array(z.tuple([z.number(), z.number(), z.number(), z.number()]))).parse(routes);
 const routeKeys = new Set(Object.values(route).flat().map((row) => row.join(",")));

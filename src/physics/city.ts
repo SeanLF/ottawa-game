@@ -4,6 +4,7 @@ import { heft } from "../weight.ts";
 import { his as takesOfHis, learns, takesOf } from "../getup/takes.ts";
 import { fallen, type Fallen, scene, type Thrown } from "./fallen.ts";
 import { himself } from "./himself.ts";
+import { BED } from "./rides.ts";
 import type { Kick, Skid } from "./skids.ts";
 import type { Thrown as Thing } from "./things.ts";
 import { type Swims, swims } from "../water/swims.ts";
@@ -11,7 +12,7 @@ import { type Lands, type Physics, physics, type Rolling, type Site } from "./in
 import numbers from "./numbers.json" with { type: "json" };
 
 /** Anything on wheels as the streets, the rails and the parking places know it. */
-interface Wheeled { x: number; y: number; z: number; dx: number; dy: number; front: number; rear: number; wide: number; v?: number; model?: string; fleet?: string; team?: unknown }
+interface Wheeled { x: number; y: number; z: number; dx: number; dy: number; front: number; rear: number; wide: number; v?: number; model?: string; fleet?: string; team?: unknown; /** A truck without its load. */ bare?: boolean }
 export interface City extends Pick<Site, "height" | "walls" | "posts" | "splashes"> { /** The height of the water where somebody can fall in, or null. */ wet: (x: number, y: number) => number | null; wheeled: () => Iterable<readonly Wheeled[]>; /** Somebody can stand there. */ free: (x: number, y: number) => boolean; /** What he drives, when it is made of steel. */ his: () => Rolling | null }
 const ROWS = 40, BUS = "bus", PERSON = 75, HANDS = 0.85, LIFTS = 0.06, /** Higher than this it is another floor, not the ground he lies on. */ STEP = 0.6, /** Whoever is higher over the water than this stands on a bridge. */ OVER = 0.6, TALL = 1.75;
 const isWheeled = (r: Pick<Wheeled, "fleet" | "team">): boolean => r.fleet !== "bikes" && !r.team, heavyOf = (r: Pick<Wheeled, "fleet" | "model">): number => heft({ fleet: r.fleet ?? "", model: r.model ?? r.fleet ?? BUS });
@@ -34,7 +35,7 @@ export const tumbling = (() => {
       world = physics({ height, walls, posts, wet, splashes, rides: function* (near): Iterable<Rolling> {
         const mine = own();
         if (mine) yield mine;
-        for (const list of wheeled()) for (const r of list) if (!sliding.has(r) && isWheeled(r) && near(r)) { const model = r.model ?? r.fleet ?? BUS, v = r.v ?? 0; yield { of: r, model, x: r.x, y: r.y, z: r.z, front: r.front, rear: r.rear, wide: r.wide, face: Math.atan2(r.dy, r.dx), vx: r.dx * v, vy: r.dy * v, heavy: heavyOf(r) }; }
+        for (const list of wheeled()) for (const r of list) if (!sliding.has(r) && isWheeled(r) && near(r)) { const model = r.model ?? r.fleet ?? BUS, v = r.v ?? 0; yield { of: r, model: r.bare ? BED : model, x: r.x, y: r.y, z: r.z, front: r.front, rear: r.rear, wide: r.wide, face: Math.atan2(r.dy, r.dx), vx: r.dx * v, vy: r.dy * v, heavy: heavyOf(r) }; }
       } });
     },
     warm: (): void => { world?.warm(); void learns(); },

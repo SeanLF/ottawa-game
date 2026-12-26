@@ -39,7 +39,7 @@ import { holding, type Offence, offences, pulled as asked, type Rolls, rolled, t
 import { mayFall, unseat } from "../street/unseated.ts";
 import { skid } from "../rides/skid";
 import type { Small } from "../rounds";
-import type { Parked, Ride } from "../traffic";
+import type { Parked, Ride, Traffic } from "../traffic";
 import { CLOSED } from "../planes/closed.ts";
 import { escorting } from "../air/escorting.ts";
 import { hunting } from "../air/hunting.ts";
@@ -120,7 +120,7 @@ export const taking = (site: Site, buses: (x: number, y: number) => Iterable<Bus
   const dented = damage(site, { robbed, bills: (car, cost, meant) => { if (minded() && (meant || !learning.on) && !left.some((s) => s.thing === car && s.sort === "own") && law.harms(car, cost, meant)) broken("vehicle"); }, says: (p, line) => { sound.shout(heard(p), site.crowd()?.nameOf(p).startsWith("Female") ?? false); note({ symbol: "", says: line }, SHOW * 2); } });
   const heard = (p: Spot) => { const dx = p.x - me.x, dy = p.y - me.y; return { left: Math.sin(Math.atan2(dy, dx) - me.look), far: Math.hypot(dx, dy) }; };
   const modelOf = ({ bus, ride, stands, small }: Prize): string => bus ? bus.model : (ride ?? stands)?.model ?? small?.fleet ?? "horse";
-  const mountOf = (p: Prize): Mount => { const model = modelOf(p); return { ride: rides.takes[model].ride as Vehicle, model, joint: p.stands?.joint, paint: p.ride ? `#${p.ride.paint.getHexString()}` : p.stands?.paint ?? (p.bus ? "#f2f2ee" : ""), harm: p.ride?.harm ?? p.stands?.car?.harm, team: p.ride?.team }; };
+  const mountOf = (p: Prize): Mount => { const model = modelOf(p); return { ride: rides.takes[model].ride as Vehicle, model, joint: p.stands?.joint, paint: p.ride ? `#${p.ride.paint.getHexString()}` : p.stands?.paint ?? (p.bus ? "#f2f2ee" : ""), harm: p.ride?.harm ?? p.stands?.car?.harm, team: p.ride?.team, bare: p.stands?.bare }; };
   const thing = ({ bus, ride, stands, rider, loose, small }: Prize): object | undefined => bus?.key ?? ride ?? stands ?? small ?? rider ?? loose;
   const same = (a: Prize | null, b: Prize): boolean => a !== null && thing(a) === thing(b);
   const motorOf = (model: string) => (rows[rides.takes[model]?.ride as Vehicle]?.found ? site.street()?.make(model) ?? null : null);
@@ -181,7 +181,7 @@ export const taking = (site: Site, buses: (x: number, y: number) => Iterable<Bus
       return;
     }
     if (own.ride === "horse") { if (crowd && horse !== null) { const b: Loose = { kind: horse, ...side, z, face, home: side }; crowd.herd.push(b); stay(b, "", () => crowd.herd.includes(b), () => { crowd.herd.splice(crowd.herd.indexOf(b), 1); }, "took"); } return; }
-    const motor = motorOf(own.model), one = parks({ model: own.model, paint: own.paint, harm: worn.harm, joint: own.joint, ...(motor ? { x, y } : side), z, face }, as);
+    const motor = motorOf(own.model), one = parks({ model: own.model, paint: own.paint, harm: worn.harm, joint: own.joint, bare: own.bare, ...(motor ? { x, y } : side), z, face }, as);
     if (motor) { const out = landing({ x, y, face }, { x: x - Math.sin(face), y: y + Math.cos(face) }, motor.wide / 2 + BESIDE, beside2); me.x = out.x; me.y = out.y; }
     if (one && worn.flat) flats.add(one);
     if (one) { if (worn.now >= WRECK) wrecks.set(one, uni.uT.value); else suffered.set(one, worn.now); }
@@ -418,6 +418,7 @@ export const taking = (site: Site, buses: (x: number, y: number) => Iterable<Bus
       return;
     }
     if (what === "felled" && CITY.has(kind) && minded() && !learning.on) { broken(kind as Parameters<typeof broken>[0]); return; }
+    if (what === "dropped") { did("load", true); return; }
     if (what === "broke" && minded() && !learning.on) { broken(kind === "window" ? "window" : "thing"); return; }
     /** On the bill, but no leaf for it: he pays with more than that. */
     if (what === "burst") { if (minded()) law.notes(wreckOf(jet.blasts.at(-1)?.kind)); return; }
@@ -453,6 +454,20 @@ export const taking = (site: Site, buses: (x: number, y: number) => Iterable<Bus
       if (harm !== "stumbles") gun.knock(p, ((p.x - x) / far) * push, ((p.y - y) / far) * push, harm === "dead", () => tumbling.burst(p, { x, y, z }, push));
     }
   });
+  /** Whoever rides a bicycle falls off beside what met him, and his bicycle lies there. */
+  const unhorsed = (street: Traffic, crowd: Folk, r: Ride, at: Spot & { face: number }, body: Body): Person | null => {
+    const got = street.take(r), to = got && leapt(at, body, got);
+    if (!got || !to) return null;
+    parks({ model: got.model, paint: got.paint, x: to.x + Math.cos(at.face), y: to.y + Math.sin(at.face), z: got.z, face: got.face + 0.7 }, "lies");
+    return crowd.alight(got.rider, { ...to, z: got.z, face: got.face });
+  };
+  /** Something heavy rolls into a grown person, who goes down as before a slow car. */
+  const falls = (p: Person, vx: number, vy: number): void => {
+    const v = Math.hypot(vx, vy) || 1, speed = Math.min(v, ram.rolls.most), harm = law.is(p) ? null : aftermath.ran(p, "car", speed), x = (vx / v) * speed, y = (vy / v) * speed;
+    if (harm !== "stumbles") gun?.knock(p, x * 0.7, y * 0.7, harm ? harm === "dead" : undefined, () => tumbling.met(p, blowOf(ram.rolls.kilos, x, y)));
+    sound.thud();
+    did(harm ? deeds[harm] : "ran", true);
+  };
   /** Whoever is in the way: grown people go down, children jump clear, and nobody falls who is spared. */
   const rams = (crowd: Folk, ride: Vehicle, speed: number, dt: number): void => {
     const { face } = last, front = { x: me.x, y: me.y, face }, motor = bodyOf(ride), joint = taken.now?.joint, rear = joint === undefined ? null : rearOf(front, joint), street = site.street(), riders = law.riders();
@@ -473,8 +488,7 @@ export const taking = (site: Site, buses: (x: number, y: number) => Iterable<Bus
       if (!street || young()) return;
       for (const r of [...street.rides]) {
         if (!onHis(last.z, r.z) || share(weightOf(ride), heft(r)) > 0 || !r.rider || r.rider.child || rowOf(street.who(r)).spared || Math.abs(r.x - at.x) + Math.abs(r.y - at.y) > 14 || !under(at, body, speed * dt * 2, r, 0.8)) continue;
-        const got = street.take(r), to = got && leapt(at, body, got), who = got && to && crowd.alight(got.rider, { ...to, z: got.z, face: got.face });
-        if (got && to) { parks({ model: got.model, paint: got.paint, x: to.x + Math.cos(face), y: to.y + Math.sin(face), z: got.z, face: got.face + 0.7 }, "lies"); }
+        const who = unhorsed(street, crowd, r, at, body);
         const harm = who && aftermath.ran(who, ride, speed);
         if (who && harm !== "dead") happen("ran", "person", speed);
         if (who && harm !== "stumbles") gun.knock(who, ...pushed(at, who, speed), harm === "dead", () => tumbling.met(who, blows(ride, speed)));
@@ -601,6 +615,23 @@ export const taking = (site: Site, buses: (x: number, y: number) => Iterable<Bus
     return true;
   };
   return {
+    /** Something loose is about to touch somebody on foot. Who may not be hit gets out of its way when one leap is enough, and else it passes. True when somebody was brought down. */
+    rolled: (p: Person, from: Spot, wide: number, vx: number, vy: number): boolean => {
+      const crowd = site.crowd();
+      if (!crowd || gun?.fallen(p) || aftermath.suffers(p) || (alighted.get(p) ?? 0) > uni.uT.value) return false;
+      if (wide && gun?.taught() && hittable(crowd, p, byGrave(p)) && !crowd.parts.get(p)?.dog) { falls(p, vx, vy); return true; }
+      const to = leapt({ ...from, face: Math.atan2(vy, vx) }, { front: 0, rear: 0, wide }, p);
+      if (Math.hypot(to.x - p.x, to.y - p.y) < ram.rolls.leaps && site.free(to.x, to.y)) Object.assign(p, to);
+      return false;
+    },
+    /** The same for somebody on two wheels: who may fall falls off, and it passes everybody else. */
+    tipped: (box: object, vx: number, vy: number): boolean => {
+      const street = site.street(), crowd = site.crowd(), r = street?.rides.find((o) => o === box);
+      if (!street || !crowd || !r || young() || !gun?.taught() || byGrave(r) || !mayFall(r, r.rider !== null && !!rowOf(street.who(r)).spared)) return false;
+      const who = unhorsed(street, crowd, r, { x: r.x, y: r.y, face: Math.atan2(vy, vx) }, { front: 0, rear: 0, wide: r.wide });
+      if (who) falls(who, vx, vy);
+      return who !== null;
+    },
     law, hunt: chopper.now, force: force.now, /** Something small brings him down from what he rides. */ spills: (vx: number, vy: number, up: number): boolean => { if (young()) return false; if (taken.now) leave(); world.set({ ride: "walk" }); return site.throws(vx, vy, up); },
     /** He stands again and may fall again. */ rises: (p: Person): void => { gun?.rises(p); }, high: (p: Person): number => gun?.high(p) ?? 0,
     /** Who sits at the wheel of a ride, in the clothes of the trade: null while nobody in particular does. */

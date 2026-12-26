@@ -29,6 +29,7 @@
     "lamp": { "leaves": 1, "says": "Knocked over a lamp post", "fine": 6800, "charge": "A lamp post", "accuse": "Un lampadaire" },
     "signal": { "leaves": 1, "says": "Knocked over a traffic light", "fine": 24000, "charge": "A traffic light", "accuse": "Un feu de circulation" },
     "fence": { "leaves": 1, "says": "Drove through a fence", "fine": 900, "charge": "A fence", "accuse": "Une clôture" },
+    "load": { "leaves": 1, "says": "Dropped a load on the road", "fine": 2000, "charge": "Unsecured load", "accuse": "Chargement mal arrimé" },
     "thing": { "leaves": 1, "says": "Broke what belongs to the city", "fine": 600, "charge": "City property", "accuse": "Biens de la Ville" },
     "cruiser": { "leaves": 1, "says": "An officer called it in", "fine": 5000, "charge": "A police car, of all cars", "accuse": "Une voiture de police, en plus" },
     "ambulance": { "leaves": 2, "says": "Took an ambulance", "fine": 15000, "charge": "Ambulance theft", "accuse": "Vol d'ambulance" },

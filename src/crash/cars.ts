@@ -96,6 +96,14 @@ export const crashing = (site: Site) => {
       if (r.into < least || (!one && !isMoved(r.b, b)) || !gives(box, r.b)) return null;
       return r.a;
     },
+    /** Something loose rolls into a car, or the car drives onto it: `n` is the way from the car to that thing. Gives what the blow does to the thing, or null when they only touch. */
+    strikes: (box: Other, thing: Clashing, at: Spot, n: Spot, softest: number): { by: Change; into: number } | null => {
+      const one = loose.get(box), size = one ? { ...one.of, ...one } : { ...box, face: Math.atan2(box.dy, box.dx), ...site.speed(box) }, b = bodyOf(size, one?.of.heavy ?? site.heavy(box), one?.spin ?? 0), r = clash(thing, b, at, n);
+      if (r.into < softest) return null;
+      if (isMoved(r.b, b)) gives(box, r.b);
+      site.met(thing, box, at, r.into);
+      return { by: r.a, into: r.into };
+    },
     step: (): void => { for (const [box, one] of [...loose]) { jumps(one); if (loose.has(box)) passes(box, one); } },
   };
 };
