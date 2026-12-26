@@ -8,7 +8,7 @@ import type { Ware } from "../shops/rules.ts";
 import { Bag, Balance, Mine } from "../shops/tile";
 import { skills } from "../skills";
 import { given } from "../skills/rules.ts";
-import { aboutOf, barred, eachOf, isHeld, keyOf, lit, nameOf, numberOf, resting, seenAs, shows, slotsOf, wheel } from "../wheel";
+import { aboutOf, barred, eachOf, isHeld, keyOf, lit, missing, nameOf, numberOf, resting, seenAs, shows, slotsOf, unmet, wheel } from "../wheel";
 import { pages, type Slot } from "../wheel/slots.ts";
 import { world } from "../world";
 import { factsOf } from "./facts.ts";
@@ -52,25 +52,31 @@ const MOVES: Record<Move, { says: string; keys: readonly string[]; buttons: read
 const isAway = (s: Slot) => lit(s) && Boolean((s.hand && s.hand !== "empty") || (s.set?.ride && s.set.ride !== "walk"));
 const verb = (s: Slot): string => isAway(s) ? (s.hand ? "Put away" : "Get off") : lit(s) ? "In use" : s.hand ? (s.hand === "empty" ? "Put everything away" : "Take out") : s.set?.ride ? (s.set.ride === "walk" ? "Walk" : "Ride") : s.set?.fly ? "Fly" : s.found ? "Bring it here" : s.set?.game ? (s.set.game === "none" ? "Stop the game" : "Play") : "Open";
 const Tile = ({ s, number, at, look, take }: { s: Slot; number: number; at: boolean; look: (s: Slot) => void; take: (s: Slot) => void }) => {
-  const wants = barred(s), on = lit(s), picture = seenAs(s);
+  const wants = barred(s), on = lit(s), picture = seenAs(s), lacks = unmet(s);
   return (
-    <button type="button" data-tile aria-current={on || undefined} aria-disabled={wants !== null || undefined} aria-label={`${nameOf(s)}${wants ? `, needs ${wants.toLowerCase()}` : on ? ", in use" : ""}`} onClick={() => take(s)} onPointerEnter={() => look(s)} onFocus={() => look(s)}
-      className={cn("group/tile relative flex flex-col items-center rounded-2xl bg-muted px-2 pt-3 pb-2.5 text-center text-foreground outline-none transition-[scale] duration-120 ease-sheet active:scale-97 motion-reduce:transition-none", at && "bg-pressed", wants && "bg-transparent ring-1 ring-border ring-inset", "in-data-[by=keys]:focus:z-1 in-data-[by=keys]:focus:bg-pressed in-data-[by=keys]:focus:ringing")}>
-      <span className="grid aspect-square w-full max-w-26 place-items-center">{picture ? <img src={picture} alt="" draggable={false} className={cn("size-full object-contain", wants && "[filter:grayscale(1)_opacity(.38)]")} /> : <Sf name={s.symbol} className="size-10" />}</span>
-      <span className={cn("mt-1.5 grid h-9 place-items-center text-sm leading-4 font-semibold text-balance", wants && "text-muted-foreground")}>{nameOf(s)}</span>
+    <button type="button" data-tile aria-current={on || undefined} aria-disabled={wants !== null || lacks || undefined} aria-label={`${nameOf(s)}${lacks ? ", not found yet" : wants ? `, needs ${wants.toLowerCase()}` : on ? ", in use" : ""}`} onClick={() => take(s)} onPointerEnter={() => look(s)} onFocus={() => look(s)}
+      className={cn("group/tile relative flex flex-col items-center rounded-2xl bg-muted px-2 pt-3 pb-2.5 text-center text-foreground outline-none transition-[scale] duration-120 ease-sheet active:scale-97 motion-reduce:transition-none", at && "bg-pressed", (wants || lacks) && "bg-transparent ring-1 ring-border ring-inset", "in-data-[by=keys]:focus:z-1 in-data-[by=keys]:focus:bg-pressed in-data-[by=keys]:focus:ringing")}>
+      <span className="grid aspect-square w-full max-w-26 place-items-center">{picture ? <img src={picture} alt="" draggable={false} className={cn("size-full object-contain", lacks ? "[filter:brightness(0)_invert(1)_opacity(.2)]" : wants && "[filter:grayscale(1)_opacity(.38)]")} /> : <Sf name={s.symbol} className="size-10" />}</span>
+      <span className={cn("mt-1.5 grid h-9 place-items-center text-sm leading-4 font-semibold text-balance", (wants || lacks) && "text-muted-foreground")}>{nameOf(s)}</span>
       {on && <span className="absolute top-2 left-2 grid size-5.5 place-items-center rounded-full bg-[#34c759] text-white"><Sf name="checkmark" className="size-3.5" /></span>}
       {wants && <Sf name="lock.fill" className="absolute top-2.5 left-2.5 size-4 text-muted-foreground" />}
       {number > 0 && <Kbd className="absolute top-2 right-2 h-5.5 min-w-5.5 rounded-md">{number}</Kbd>}
     </button>
   );
 };
-const Detail = ({ s, take }: { s: Slot; take: (s: Slot) => void }) => {
+const LEAD = "lit mt-6 h-11 w-full shrink-0 gap-2.5 rounded-full bg-background! text-[.9375rem] font-semibold text-foreground! hover:bg-white/90! disabled:bg-white/20! disabled:text-[#f5f5f7]! disabled:opacity-100";
+const Detail = ({ s, take, visit }: { s: Slot; take: (s: Slot) => void; visit: Deeds["visit"] }) => {
   const wants = barred(s), picture = seenAs(s), facts = factsOf(s), still = lit(s) && !isAway(s), mouse = useView("device") === "mouse", key = numberOf(useView("quick"), s);
+  if (unmet(s)) return (
+    <Panel title={nameOf(s)} line={s.where ?? ""} art={<div className="relative min-h-24 w-full shrink basis-68 bg-[radial-gradient(closest-side,#ffffff26,#fff0)]">{picture && <img src={picture} alt="" draggable={false} className="absolute inset-0 size-full object-contain [filter:brightness(0)_invert(1)_opacity(.28)]" />}</div>}>
+      {s.at ? <Button size="lg" onClick={() => s.at && visit(...s.at)} className={LEAD}>Take me there<Cap keys={["Enter"]} buttons={["Gamepad_FaceButton_Bottom"]} /></Button> : <p className="mt-5 text-[.9375rem] leading-5">Take one and it is yours from then on.</p>}
+    </Panel>
+  );
   return (
     <Panel title={nameOf(s)} line={aboutOf(s)} art={<div className="relative min-h-24 w-full shrink basis-68 bg-[radial-gradient(closest-side,#ffffff26,#fff0)]">{picture ? <img src={picture} alt="" draggable={false} className={cn("absolute inset-0 size-full object-contain", wants && "[filter:grayscale(1)_opacity(.5)]")} /> : <Sf name={s.symbol} className="absolute inset-0 m-auto size-24" />}</div>}>
       {facts.length > 0 && <dl className="mt-5 grid gap-3">{facts.map((f) => <div key={f.says}><div className="mb-1.5 flex justify-between text-sm"><dt className="font-medium">{f.says}</dt><dd className="text-muted-foreground tabular-nums">{f.text}</dd></div><Progress value={Math.round(f.share * 100)} aria-label={f.says} /></div>)}</dl>}
       {wants ? <p className="mt-6 flex items-center gap-2.5 text-[.9375rem] leading-5"><Sf name={s.hand ? "lock.fill" : "snowflake"} className="size-5 shrink-0" />{s.hand ? isHeld() ? "Not while you are held." : `Needs ${wants.toLowerCase()} on this ride.` : `Needs ${wants.toLowerCase()}. Choose a winter month in World.`}</p>
-        : <Button size="lg" disabled={still} onClick={() => take(s)} className="lit mt-6 h-11 w-full shrink-0 gap-2.5 rounded-full bg-background! text-[.9375rem] font-semibold text-foreground! hover:bg-white/90! disabled:bg-white/20! disabled:text-[#f5f5f7]! disabled:opacity-100">{verb(s)}{!still && <Cap keys={["Enter"]} buttons={["Gamepad_FaceButton_Bottom"]} />}</Button>}
+        : <Button size="lg" disabled={still} onClick={() => take(s)} className={LEAD}>{verb(s)}{!still && <Cap keys={["Enter"]} buttons={["Gamepad_FaceButton_Bottom"]} />}</Button>}
       {mouse && <p className="mt-3 text-center text-xs text-muted-foreground">{key ? `Key ${key}. Press another number to change it` : "Press 1 to 8 to give it a key"}</p>}
     </Panel>
   );
@@ -78,15 +84,15 @@ const Detail = ({ s, take }: { s: Slot; take: (s: Slot) => void }) => {
 const usual = pages.flatMap(({ slots }) => slots);
 /** "Skates", "Skates and Skis", "Skates, Skis and Dogsled". */
 const listed = (all: string[]): string => (all.length < 2 ? all.join("") : `${all.slice(0, -1).join(", ")} and ${all.at(-1)?.toLowerCase()}`);
-const Things = ({ inside, take }: { inside: Inside; take: (s: Slot) => void }) => {
-  const quick = useView("quick"), mouse = useView("device") === "mouse", [at, turnTo] = useState<Slot>(() => usual.find((s) => lit(s) && s.id !== "hands") ?? usual[0]), [ware, seeWare] = useState<Ware | null>(null), look = (s: Slot): void => { seeWare(null); turnTo(s); }, shown = pages.flatMap(({ says, slots }, n) => (slots.some((s) => s.set?.style) || !(slotsOf(n).length + resting(n).length) ? [] : [{ says, slots: slotsOf(n), rests: resting(n) }]));
+const Things = ({ inside, take, visit }: { inside: Inside; take: (s: Slot) => void; visit: Deeds["visit"] }) => {
+  const quick = useView("quick"), mouse = useView("device") === "mouse", [at, turnTo] = useState<Slot>(() => usual.find((s) => lit(s) && s.id !== "hands") ?? usual[0]), [ware, seeWare] = useState<Ware | null>(null), look = (s: Slot): void => { seeWare(null); turnTo(s); }, shown = pages.flatMap(({ says, slots }, n) => (slots.some((s) => s.set?.style) || !(slotsOf(n).length + resting(n).length + missing(n).length) ? [] : [{ says, slots: [...slotsOf(n), ...missing(n)], rests: resting(n) }]));
   useSyncExternalStore(cheat.heard, () => cheat.on);
-  useEffect(() => { if (!shows(at)) turnTo(usual[0]); });
+  useEffect(() => { if (!shows(at) && !unmet(at)) turnTo(usual[0]); });
   useView("hand");
   useSyncExternalStore(world.on, world.get);
   useEffect(() => { wheel.over(at.id); return () => wheel.over(null); }, [at]);
   return (
-    <Page inside={inside} aside={ware ? <Mine w={ware} /> : <Detail s={at} take={take} />}>
+    <Page inside={inside} aside={ware ? <Mine w={ware} /> : <Detail s={at} take={take} visit={visit} />}>
       <Bag at={ware} look={seeWare} />
       {shown.map(({ says, slots, rests }) => (
         <section key={says} aria-label={says} className="mb-7">
@@ -153,7 +159,7 @@ const Inside = ({ tab, inside, deeds }: { tab: Tab; inside: Inside; deeds: Deeds
   const go = useCallback((by: number) => deeds.sheet(TABS[(TABS.indexOf(tab) + by + TABS.length) % TABS.length]), [tab, deeds]);
   const page = useView("page");
   useThumbs({ page: `${tab} ${page}`, inside, leads: leadsOf(tab, page), turn: go, felt: coded });
-  const take = (s: Slot): void => { if (barred(s)) return; deeds.sheet("none"); wheel.choose(s); };
+  const take = (s: Slot): void => { if (unmet(s)) { if (s.at) deeds.visit(...s.at); return; } if (barred(s)) return; deeds.sheet("none"); wheel.choose(s); };
   return (
     <Tabs value={tab} onValueChange={(v) => deeds.sheet(v as Tab)} className="mx-auto h-full w-full max-w-[84rem] gap-0 px-9 max-sm:px-4">
       <header className="flex shrink-0 items-center gap-3 pt-6 pb-3">
@@ -170,7 +176,7 @@ const Inside = ({ tab, inside, deeds }: { tab: Tab; inside: Inside; deeds: Deeds
       </header>
       <TabsContent value={tab} className="flex min-h-0 min-w-0 flex-1 flex-col">
         {tab === "game" && (page === "you" ? <You inside={inside} /> : <Page inside={inside}><Game go={() => deeds.sheet("none")} /></Page>)}
-        {tab === "things" && <Things inside={inside} take={take} />}
+        {tab === "things" && <Things inside={inside} take={take} visit={deeds.visit} />}
         {tab === "skills" && <Page inside={inside}><Skills /></Page>}
         {tab === "words" && <Page inside={inside}><div className="mx-auto max-w-176"><Words open={deeds.open} /></div></Page>}
         {tab === "feats" && <Honours inside={inside} />}

@@ -1,3 +1,4 @@
+import { Color } from "three";
 import { me, uni } from "../core";
 import type { Order, Person } from "../folk";
 import { costOf, wronged } from "../harm/harm.ts";
@@ -26,8 +27,8 @@ export const damage = (site: Site, of: { robbed: ReturnType<typeof owners>; bill
       for (const { car, by } of wronged.splice(0)) {
         if (!on) continue;
         if (by === "shot") holes.set(car, (holes.get(car) ?? 0) + 1);
-        const { model = "", paint = "" } = car as { model?: string; paint?: string | { getHexString: () => string } };
-        of.bills(car, Math.round(costOf(car.harm, holes.get(car) ?? 0) * dear(model, typeof paint === "string" ? paint : `#${paint.getHexString()}`) / 50) * 50, by !== "crash");
+        const { model = "", paint } = car as { model?: string; /** A colour, a word for one, or a number on what has only a few coats. */ paint?: unknown }, coat = typeof paint === "string" ? paint : paint instanceof Color ? `#${paint.getHexString()}` : "";
+        of.bills(car, Math.round(costOf(car.harm, holes.get(car) ?? 0) * dear(model, coat) / 50) * 50, by !== "crash");
         const ride = by === "shot" ? undefined : street?.rides.find((r) => r === car);
         if (!ride || out.has(ride) || waits.has(ride) || !drives(ride)) continue;
         ride.halt = { until: Infinity, as: "bumped" };

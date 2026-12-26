@@ -5,7 +5,8 @@ import { me, onChip, sunWay, uni } from "./core";
 import { sheet } from "./people/closet";
 import { once } from "./people/once";
 import { BONE, LAID } from "./people/bones.glsl";
-import { BARE, chillOf, clad, coated, CUTS, FITTED, GREY, ILL, indoors, olden, oldWear, received, rimOf, rowOf, SERGE, swimsuit, type Wear, wearOf, WORN } from "./people/clothes";
+import { DULL } from "./people/cabin.glsl";
+import { ABOARD, BARE, chillOf, clad, coated, CUTS, FITTED, GREY, ILL, indoors, olden, oldWear, received, rimOf, rowOf, SERGE, swimsuit, type Wear, wearOf, WORN } from "./people/clothes";
 import { MOST, packedLook, wrap } from "./people/gaze";
 import { talking, uttered } from "./people/tongue.ts";
 import type { Rows } from "./people/motion";
@@ -55,17 +56,26 @@ mat4 draped(mat4 had) {
   float back = 0.6 * smoothstep(0.2, 0.75, puff) * smoothstep(-0.02, 0.2, -position.z) * (1.0 - laps);
   return had * (1.0 - laps - back) + (puff > 0.5 ? low : left * side + right * (1.0 - side)) * laps + low * back;
 }`;
+/** Under the roof of a bus neither the sun nor the lamps of the street reach him. Eyes keep a glint of the windows. */
+const ROOFED = `if (dot(vAboard, vAboard) > 0.5) {
+  vec3 out1 = inverseTransformDirection(normal, viewMatrix), side1 = cross(vec3(0.0, 1.0, 0.0), vAboard); float open1 = 1.0, glint1 = 0.0;
+  #ifdef FINE
+    open1 = vKind > 1.5 ? mix(0.7, 1.0, smoothstep(0.15, 0.85, vShade)) : mix(1.0, vShade, ${heads.hollows.toFixed(2)});
+    if (vKind > 1.5) { vec3 sky1 = inverseTransformDirection(reflect(-normalize(vViewPosition), normal), viewMatrix); glint1 = 0.25 * smoothstep(0.25, 0.62, sky1.y); }
+  #endif
+  outgoingLight = (diffuseColor.rgb + glint1) * dullAt(vec3(dot(out1, side1), out1.y, dot(out1, vAboard))) * open1;
+}`;
 const dress = <M extends THREE.Material>(material: M, bones: { value: THREE.DataTexture }, flat: boolean, skull: THREE.Vector3, neck: THREE.Vector3, cut: { value: number }, beast = false, head: Head | null = null, fine = false): M => {
   if (fine) material.defines = { ...material.defines, FINE: "" };
   material.customProgramCacheKey = () => `folk${flat}${beast}${head !== null}${fine}`;
   material.onBeforeCompile = (s) => {
     s.fragmentShader = s.fragmentShader.replace("#include <color_fragment>", "#include <color_fragment>\nploughed = 1.0;");
     Object.assign(s.uniforms, { uSeason: uni.uSeason, uNight: uni.uNight, uT: uni.uT, uBones: bones, uSun: { value: sunWay }, uSkull: { value: skull }, uNeck: { value: neck }, uCut: cut, uLamps: lamps });
-    s.vertexShader = s.vertexShader.replace("#include <common>", `#include <common>\n${skin}\n${GAITED}\n${moved("attribute")}\n${FITTED.replace("attribute vec4 wear; ", "")}\n${SKIRT}\nuniform vec3 uSun;`).replace("#include <beginnormal_vertex>", `mat4 pose = ${beast ? "gaited(posed())" : "draped(gaited(posed()))"}; vec3 atRest = position, lies = normal; goes(atRest, lies); vec3 objectNormal = mat3(pose) * lies;`)
-      .replace("#include <begin_vertex>", `vec3 transformed = (pose * vec4(fitted(atRest) * vec3(1.0, 1.0, 1.0 - 0.5 * laps), 1.0)).xyz; if (uCut > 7.5 && uCut < 8.5) vRest = vec2(position.x, puff);${flat ? `float floorAt = instanceMatrix[3].y; ${LAID}` : ""}`);
+    s.vertexShader = s.vertexShader.replace("#include <common>", `#include <common>\n${skin}\n${GAITED}\n${moved("attribute")}\n${FITTED.replace("attribute vec4 wear; ", "")}\n${SKIRT}\nuniform vec3 uSun; flat varying vec3 vAboard;`).replace("#include <beginnormal_vertex>", `mat4 pose = ${beast ? "gaited(posed())" : "draped(gaited(posed()))"}; vec3 atRest = position, lies = normal; goes(atRest, lies); vec3 objectNormal = mat3(pose) * lies;`)
+      .replace("#include <begin_vertex>", `vec3 transformed = (pose * vec4(fitted(atRest) * vec3(1.0, 1.0, 1.0 - 0.5 * laps), 1.0)).xyz; if (uCut > 7.5 && uCut < 8.5) vRest = vec2(position.x, puff); vAboard = wears(${ABOARD}.0) ? normalize(instanceMatrix[2].xyz) : vec3(0.0);${flat ? `float floorAt = instanceMatrix[3].y; ${LAID}` : ""}`);
     clad(s, flat);
     if (head) faced(s, head);
-    if (!flat) s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>\n${LAMPS}`).replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>\n${LIT}`);
+    if (!flat) s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>\n${LAMPS}\n${DULL}\nflat varying vec3 vAboard;`).replace("#include <opaque_fragment>", `${ROOFED}\n#include <opaque_fragment>`).replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>\n${LIT}`);
     if (flat) s.fragmentShader = s.fragmentShader.replace("1.0 - getShadowMask()", "getShadowMask()");
   };
   return material;
@@ -226,19 +236,19 @@ const bodies = (scene: THREE.Scene, grown: Kind[], young: Kind[], seats: Seats, 
     sendRows(own, m.count);
     sendRows(prior, m.count);
   };
-  const set = (kind: number, x: number, y: number, at4: THREE.Matrix4, act: ArrayLike<number>, seed = 0, helmet = false, gazing = 0, ill = 0, swims: Wear | null = null, shaded = true, grey = false) => {
+  const set = (kind: number, x: number, y: number, at4: THREE.Matrix4, act: ArrayLike<number>, seed = 0, helmet = false, gazing = 0, ill = 0, swims: Wear | null = null, shaded = true, grey = false, /** How far the pose itself turns the head to the left. */ turned = 0, /** From close by too he is drawn as across the street, for there are finer ones before him. */ plain = false) => {
     const look = looks[kind], ex = x - me.x, ey = y - me.y, far = Math.hypot(ex, ey);
     if (!look || (far > 6 && (ex * Math.cos(me.look) + ey * Math.sin(me.look)) / far < 0.25)) return;
     const [coat, accent, leather, pieces] = swims ?? wear(kind, seed), on = helmet ? pieces & ~WORN.hat : pieces;
     const extra = packedLook(on, gazing) + ILL * Math.round(ill * 7) + (grey ? GREY : 0);
     const away = far + me.lift;
-    if (look.head && away < REACH) { lends(own(all[kind]), look.head); faced1(kind, look, look.head); close.push(away); }
-    const { fine } = look, fined = fine && away < within1 && fine.count < rows1.most;
-    add(away < NEAR ? look.near : look.far, at4, act, coat, accent, leather, fined ? extra + BARE : extra);
+    if (look.head && !plain && away < REACH) { lends(own(all[kind]), look.head); faced1(kind, look, look.head); close.push(away); }
+    const { fine } = look, fined = fine && !plain && away < within1 && fine.count < rows1.most;
+    add(away < NEAR && !plain ? look.near : look.far, at4, act, coat, accent, leather, fined ? extra + BARE : extra);
     if (fined) {
       const e = at4.elements, face = Math.atan2(-e[10], e[8]), high = look.neck.y * Math.hypot(e[4], e[5], e[6]) + 0.1;
       met.far = far;
-      met.aside = wrap(Math.atan2(-ey, -ex) - face - gazing);
+      met.aside = wrap(Math.atan2(-ey, -ex) - face - gazing - turned);
       met.up = Math.atan2(me.lift + EYES - high, Math.max(0.6, far));
       moodOf(uni.uT.value, seed, me.lift < 3 ? met : null, talking(uni.uT.value, { own: seed, x, y }, act[0] === all[kind].acts.talk?.[0], uttered()), mood);
       const { mood: a, mien: b } = fine.geometry.attributes as Record<string, THREE.BufferAttribute>;
@@ -285,7 +295,7 @@ const bodies = (scene: THREE.Scene, grown: Kind[], young: Kind[], seats: Seats, 
     await dressed(all[k], k);
     return k;
   };
-  return { all, swimsuit, born, hire, beast, list: all.slice(0, grown.length), grown: grown.length, seats, perched: moves.perched, /** The joint of the head, and how the skull lies on it. */ neck: (kind: number): readonly [number, number, number] | undefined => moves.necks[own(all[kind])], skull: (kind: number): Seat["skull"] | undefined => seats.people[own(all[kind])]?.skull, learn, lend, begin, set, shine, palm, bone, coated: (kind: number): boolean => Boolean(looks[kind]?.worn), put: (kind: number, x: number, y: number, z: number, face: number, tall: number, act: ArrayLike<number>, seed = 0, look = 0, ill = 0, grey = false) => { set(kind, x, y, place.compose(at.set(x, z, -y), turn.setFromAxisAngle(up, face + Math.PI / 2), size.setScalar(tall)), act, seed, false, look, ill, null, true, grey); } };
+  return { all, swimsuit, born, hire, beast, list: all.slice(0, grown.length), grown: grown.length, seats, perched: moves.perched, /** The joint of the head, and how the skull lies on it. */ neck: (kind: number): readonly [number, number, number] | undefined => moves.necks[own(all[kind])], skull: (kind: number): Seat["skull"] | undefined => seats.people[own(all[kind])]?.skull, learn, lend, /** Whether a body has come and can be drawn. */ there: (kind: number): boolean => looks[kind] !== null, /** More poses for the skeleton of this body, and the row where they begin. */ adds: (name: string, kind: number, rows: ArrayBuffer): Promise<number> => longer(name, all[kind], () => Promise.resolve(rows)), begin, set, shine, palm, bone, coated: (kind: number): boolean => Boolean(looks[kind]?.worn), put: (kind: number, x: number, y: number, z: number, face: number, tall: number, act: ArrayLike<number>, seed = 0, look = 0, ill = 0, grey = false) => { set(kind, x, y, place.compose(at.set(x, z, -y), turn.setFromAxisAngle(up, face + Math.PI / 2), size.setScalar(tall)), act, seed, false, look, ill, null, true, grey); } };
 };
 export type Company = ReturnType<typeof bodies>;
 const known = new WeakMap<THREE.Scene, Promise<Company>>(), json = <T,>(url: string): Promise<T> => fetch(url).then((r) => { if (!r.ok) throw new Error(`${url} ${r.status}`); return r.json() as Promise<T>; });

@@ -3,7 +3,7 @@ import { me, uni } from "../core";
 import type { Drawer } from "../player/cycle";
 import { type Act, dark, dress, figure } from "../player/figure";
 import { ROWS } from "../seats/rest.ts";
-import { FIGHTER, KINDS } from "../planes/hull.ts";
+import { FIGHTER, HELI, KINDS, NAMES } from "../planes/hull.ts";
 import { about } from "../rides/board";
 import { colourOf } from "../planes/coats";
 import { jet as his } from "../planes/jet";
@@ -23,7 +23,7 @@ const flame = (): THREE.BufferGeometry => {
 /** The airliner he took, in the paint it had. */
 export const jet = async (scene: THREE.Scene, _row: Flyer): Promise<Drawer> => {
   const floor = { value: 0 }, all = new THREE.Group(), shapes = await kinds(), made = shapes.map((kind, n) => {
-    const g = shared(kind.body), body = new THREE.InstancedMesh(g, paint(kind, ["airliner", "turboprop", "small", "fighter"][n]), 1), shade = new THREE.Mesh(g, dress(dark(), true, { uFloor: floor }, false)), coat = new THREE.InstancedBufferAttribute(new Float32Array(4), 4), whole = new THREE.Group();
+    const g = shared(kind.body), body = new THREE.InstancedMesh(g, paint(kind, NAMES[n]), 1), shade = new THREE.Mesh(g, dress(dark(), true, { uFloor: floor }, false)), coat = new THREE.InstancedBufferAttribute(new Float32Array(4), 4), whole = new THREE.Group();
     g.setAttribute("coat", coat);
     body.setMatrixAt(0, new THREE.Matrix4());
     body.frustumCulled = shade.frustumCulled = false;
@@ -46,7 +46,7 @@ export const jet = async (scene: THREE.Scene, _row: Flyer): Promise<Drawer> => {
     if (!p) return;
     const kind = his.now?.kind ?? 0, tone = colourOf(his.now?.coat ?? 0.3, me.dream > 0.5), { down, lift, pitch } = his.run;
     made.forEach(({ whole, coat }, n) => { whole.visible = n === kind; if (n === kind) { coat.setXYZW(0, tone.r, tone.g, tone.b, RUNS + (lift < WHEELS ? OUT : 0) + (his.now?.marks ?? 0) * 4); coat.needsUpdate = true; } });
-    nose += ((down ? 0 : NOSE) - nose) * (1 - Math.exp(-2 * dt));
+    nose += ((down || kind >= HELI ? 0 : NOSE) - nose) * (1 - Math.exp(-2 * dt));
     burns += (Number(his.run.burns) - burns) * eased(his.run.burns ? 9 : 5, dt);
     if (kind === FIGHTER) him.play(STILL, 0);
     tails.forEach((m, k) => { const r = fires[k][3], t = uni.uT.value; m.visible = burns > 0.03; m.scale.set(LONG * burns * (0.94 + 0.05 * Math.sin(t * 53 + k * 2) + 0.03 * Math.sin(t * 91)), r * (0.8 + 0.2 * burns), r * (0.8 + 0.2 * burns)); });

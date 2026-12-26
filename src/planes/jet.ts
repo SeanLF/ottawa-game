@@ -7,29 +7,35 @@ import type { Box } from "../room";
 import type { Fly } from "../fly/flight.ts";
 import { type Alone, alone } from "./alone.ts";
 import { type Blast, type Flames, type Into, sizeOf, type Soot } from "./blast.ts";
-import { FIGHTER, KINDS, offPlane, REACH } from "./hull.ts";
+import { FIGHTER, HELI, KINDS, offPlane, REACH } from "./hull.ts";
 import { aloft, parked, type Run, stands } from "./run.ts";
 import { atBridge, atPlane, dented, exits, PARTS, type Part, type Solid } from "./taxi.ts";
 import { sounds } from "../games/sounds.ts";
 
 /** An airliner on the ground. `mine`: he has had it, so it is no theft any more. */
-export interface Parked { id: number; kind: number; coat: number; x: number; y: number; z: number; way: number; mine?: boolean; wreck?: boolean; /** How much of a wreck still burns, from 1 to 0. */ burns?: number; /** It is taking off or has just landed: solid, but too fast to get in. */ rolls?: boolean; /** The stand it came from. */ stand?: number; /** How broken it is, from 0 to 1. */ harm?: number; /** Which parts have dents: 1, 2, 4 and 8 in the order of `PARTS`. */ marks?: number }
+export interface Parked { id: number; kind: number; coat: number; x: number; y: number; z: number; way: number; mine?: boolean; wreck?: boolean; /** How much of a wreck still burns, from 1 to 0. */ burns?: number; /** It is taking off or has just landed: solid, but too fast to get in. */ rolls?: boolean; /** The stand it came from. */ stand?: number; /** How broken it is, from 0 to 1. */ harm?: number; /** On a roof, so many metres over the ground. */ perch?: number; /** Which parts have dents: 1, 2, 4 and 8 in the order of `PARTS`. */ marks?: number }
 /** A plane that he jumped out of. `tops`: the highest thing at a place, from the sea up. */
 export interface Empty extends Alone { id: number; kind: number; coat: number; marks?: number; tops: (x: number, y: number) => number | null }
+/** Somebody else's in the air that comes because of him: the police, or the Air Force. `z` from the sea up. */
+export interface Guest { id: number; kind: number; x: number; y: number; z: number; way: number; pitch: number; bank: number; speed: number; flies: boolean; smokes?: boolean }
 /** Where one went into the water, and since when. */
 export interface Fumes { x: number; y: number; z: number; t: number }
+/** The middle of the airport. */
+export const FIELD = [2060, -10924] as const;
 const KEEPS = 4, SHOW = 2600, LEARNS = 6000, NEW: Parked = { id: -1, kind: 0, coat: 0.3, x: 0, y: 0, z: 0, way: 0, mine: true };
 /** The one he has, those he could take, those he left behind and the stands that are empty since. `inside` while the camera is in the cockpit. */
-export const jet: { now: Parked | null; run: Run; near: readonly Parked[]; left: Parked[]; gone: Set<number>; inside: boolean; empty: Empty[]; fumes: Fumes[]; blasts: Blast[]; soots: Soot[]; /** The rides that burn. */ flames: Flames[]; /** How hard the engines work, 0 to 1. */ works: number } = { now: null, run: parked(0), near: [], left: [], gone: new Set(), inside: false, empty: [], fumes: [], blasts: [], soots: [], flames: [], works: 0 };
+export const jet: { now: Parked | null; run: Run; near: readonly Parked[]; left: Parked[]; gone: Set<number>; inside: boolean; empty: Empty[]; fumes: Fumes[]; blasts: Blast[]; soots: Soot[]; /** The rides that burn. */ flames: Flames[]; /** Who follows him in the air. */ guests: Guest[]; /** How hard the engines work, 0 to 1. */ works: number } = { now: null, run: parked(0), near: [], left: [], gone: new Set(), inside: false, empty: [], fumes: [], blasts: [], soots: [], flames: [], guests: [], works: 0 };
 let had: Fly = "arms", last = -1, tells = 0;
 const says = (): string => KINDS[jet.now?.kind ?? 0].says;
-const NEAR = 40, BESIDE = 45, { play, rush, tone } = sounds();
+const STOREY = 3, NEAR = 40, BESIDE = 45, { play, rush, tone } = sounds();
 const knock = (much: number): void => play((c) => { tone(c, 0.7 * much, 0.4, 88, 30, "sine"); rush(c, 0.5 * much, 0.35, 1900, 240); rush(c, 0.22 * much, 0.7, 3200, 900, undefined, 0.06, "bandpass"); });
 /** The nearest one whose body or wing he stands beside or under. */
 const meant = (): Parked | null => {
   let best: Parked | null = null, least = Infinity;
+  /** Only a helicopter can stand on a roof, and he has to be up there too. */
+  const level = (p: Parked): boolean => Math.abs(me.lift - (p.perch ?? 0)) < STOREY;
   for (const p of [...jet.near, ...jet.left]) {
-    if (p.wreck || p.rolls) continue;
+    if (p.wreck || p.rolls || !level(p)) continue;
     const dx = me.x - p.x, dy = me.y - p.y, c = Math.cos(p.way), s = Math.sin(p.way), far = offPlane(p.kind, dx * c + dy * s, dy * c - dx * s);
     if (far < REACH && far < least) { best = p; least = far; }
   }
@@ -54,11 +60,13 @@ export const jets = {
     if (!p || harm === had) return false;
     jet.now = { ...p, harm, marks: (p.marks ?? 0) | (1 << PARTS.indexOf(part)) };
     knock(Math.min(1, 0.3 + Math.abs(v) / 20));
-    if (harm < 1) note({ symbol: "", says: `A dent in the ${part}` }, SHOW);
+    if (harm < 1) note({ symbol: "", says: `A dent in the ${p.kind >= HELI && part.endsWith("wing") ? "rotor" : part}` }, SHOW);
     return harm >= 1;
   },
+  /** Shots have met it in the air. With 1 its engine is dead: it still glides, and he can land it or jump. */
+  worn: (much: number): void => { const p = jet.now; if (!p) return; const harm = Math.min(1, (p.harm ?? 0) + much); jet.now = { ...p, harm, marks: (p.marks ?? 0) | (1 << (Math.floor(harm * 7) % PARTS.length)) }; knock(0.9); note({ symbol: "", says: harm < 1 ? "You are hit" : "The engine is dead. Jump out, or glide down" }, harm < 1 ? SHOW : LEARNS); },
   /** Up in the air at once, for whoever has the code that gives everything, and for a plane that is his. */
-  given: (face: number, lift: number, kind = 0): void => gets({ ...NEW, kind }, aloft(face, lift, KINDS[kind].craft)),
+  given: (face: number, lift: number, kind = 0): void => gets({ ...NEW, kind }, kind >= HELI && lift < STOREY ? parked(face, KINDS[kind].craft) : aloft(face, lift, KINDS[kind].craft)),
   hint: (): string | null => { if (jet.now) return stands(jet.run) && performance.now() > tells ? `Leave the ${says()}` : null; const p = meant(); return p && `Take the ${KINDS[p.kind].says}`; },
   /** The key for taking and leaving. Says whether it was somebody else's, and null when there is nothing here for it. */
   use: (free: (x: number, y: number) => boolean): "took" | "own" | null => {
@@ -67,19 +75,19 @@ export const jets = {
     if (!p) return null;
     if (p.id >= 0) jet.gone.add(p.id);
     jet.left = jet.left.filter((o) => o !== p);
-    Object.assign(me, { x: p.x, y: p.y, lift: 0, look: p.way });
+    Object.assign(me, { x: p.x, y: p.y, lift: p.perch ?? 0, look: p.way });
     gets({ ...p, ...(p.mine ? {} : { id: last -= 1, stand: p.id }), mine: true }, parked(p.way, KINDS[p.kind].craft));
     tells = performance.now() + LEARNS;
-    note({ symbol: "", says: p.kind === FIGHTER ? "A short run is enough. Look up to climb" : "Back out first, then a long run. Look up to climb" }, LEARNS);
+    note({ symbol: "", says: p.kind >= HELI ? "It goes straight up and stands in the air. Come down gently" : p.kind === FIGHTER ? "A short run is enough. Look up to climb" : "Back out first, then a long run. Look up to climb" }, LEARNS);
     return p.mine ? "own" : "took";
   },
   /** It stays where it is, and he stands beside the door. */
   leaves: (free: (x: number, y: number) => boolean, wreck = false): void => {
     const p = jet.now;
     if (!p) return;
-    const { x, y } = me, { face } = jet.run;
-    jet.left = [...jet.left, { ...p, x, y, way: face, wreck }].slice(-KEEPS);
-    const at = exits(p.kind, x, y, face).find((q) => free(q.x, q.y));
+    const { x, y } = me, { face } = jet.run, perch = p.kind >= HELI && me.lift > STOREY ? me.lift : undefined;
+    jet.left = [...jet.left, { ...p, x, y, way: face, wreck, perch }].slice(-KEEPS);
+    const at = perch !== undefined && wreck ? undefined : exits(p.kind, x, y, face).find((q) => free(q.x, q.y));
     if (at) Object.assign(me, at);
     lets();
   },

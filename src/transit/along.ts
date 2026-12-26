@@ -1,12 +1,14 @@
 import { type Berth, type Car, placed } from "../seats/aboard.ts";
 import type { Aboard, Seat } from "../seats/places.ts";
 import type { Section } from "./coach";
+import { type BusOffer, busTake, helmed } from "./take.ts";
 import { FLOOR, seatsOf, windowSeat } from "./seats.ts";
 
 /** A bus or a train, as somebody who rides along needs it. */
 export interface Carrier {
   id: object;
   helm?: { allows: () => boolean; takes: () => boolean; says: string; rings: () => void; berth: Pick<Berth, "x" | "z" | "floor" | "turn"> };
+  /** A bus that he can drive himself: its driver brakes first, and it is his when it stands. */ gives?: { brakes: () => void; now: () => (BusOffer & { z: number }) | null };
   what: "bus" | "train";
   /** Brings it to where it is in this frame. It says no when it runs no more. */ goes: (dt: number) => boolean;
   /** One of its parts, as it stands now. */ part: (k: number) => Car;
@@ -47,9 +49,12 @@ export const berthIn = ({ section, nose }: Carrier["parts"][number], { side, roa
 export const seatOn = (c: Carrier, x: number, y: number): Seat | null => {
   const by = doorBy(c, x, y);
   if (!by) return null;
+  let wants = false;
   const { berth, kept } = berthIn(c.parts[by.k], c, by.door), seat: Seat = { x: 0, y: 0, z: 0, face: 0 };
   const on: Aboard = { goes: (dt) => {
     if (on.gone || !c.goes(dt)) { on.gone = true; return; }
+    const got = wants ? c.gives?.now() : null;
+    if (got) { on.land = () => got; on.gone = true; helmed.asks = got; return; }
     berth.stepX = c.side * STEP; on.side = c.side;
     his.id = c.id; his.part = by.k; his.kept = on.wish === undefined ? kept : -1; his.live = true;
     placed(seat, on, c.part(by.k), on.wish === undefined || !c.helm ? berth : { ...berth, ...c.helm.berth }, on.align ? Infinity : dt);
@@ -64,6 +69,7 @@ export const seatOn = (c: Carrier, x: number, y: number): Seat | null => {
     on.rings = helm.rings;
     on.stands = true;
   } };
+  if (c.gives) on.takes = { says: busTake.inside, go: () => { wants = true; on.takes = undefined; c.gives?.brakes(); } };
   placed(seat, on, c.part(by.k), berth, Infinity);
   c.tells(on);
   return seat;

@@ -11,7 +11,7 @@ import rules from "./rules.json" with { type: "json" };
 import { CAB, poseOf, seatsOf, standsOf, taken } from "./seats";
 
 export interface Section { id: string; front: number; rear: number; axles: number[]; doors: number[]; room: [ahead: number, behind: number] }
-export interface Look { roll: number; steer: number; door: number; bend: number; brake: number; sign: number; turn: number; seen: number; seed: number; load: number; /** The seat he sits on himself. */ kept?: number }
+export interface Look { roll: number; steer: number; door: number; bend: number; brake: number; sign: number; turn: number; seen: number; seed: number; load: number; /** The seat he sits on himself. */ kept?: number; /** He rides along in it, here or in another part of it. */ mine?: boolean }
 type Blind = ReturnType<typeof blinds>;
 export const leaf = { value: 0 };
 const EXTRA = [["own", 4], ["lamp", 4], ["self", 2]] as const;
@@ -61,8 +61,8 @@ export const coach = async (scene: THREE.Scene, section: Section, { map, cells }
   const board = (place: THREE.Matrix4, l: Look, far2: number): boolean => {
     if (!folk || far2 > rules.folk || l.seen < 0.99) return false;
     const trip = tripOf(l.seed), { put } = folk;
-    if (nose) put(spot.multiplyMatrices(place, turn.makeTranslation(CAB.x, CAB.y, CAB.z)), "drive", trip, far2);
-    for (const { s, k } of occupied(l)) put(spot.multiplyMatrices(place, turn.makeRotationY(s.yaw).setPosition(s.x, s.y, s.z)), poseOf(s, l.seed), trip + k + 1, far2);
+    if (nose) put(spot.multiplyMatrices(place, turn.makeTranslation(CAB.x, CAB.y, CAB.z)), "drive", trip, Boolean(l.mine));
+    for (const { s, k } of occupied(l)) put(spot.multiplyMatrices(place, turn.makeRotationY(s.yaw).setPosition(s.x, s.y, s.z)), poseOf(s, l.seed), trip + k + 1, Boolean(l.mine));
     return true;
   };
   return {

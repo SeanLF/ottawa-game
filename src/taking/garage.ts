@@ -37,7 +37,7 @@ export const lost = (has: Shelf, one: Own): Shelf => {
   const id = slotOf(one.model) ?? "", { [id]: all = [], ...others } = has, left = all.filter((o) => !same(o, one));
   return left.length === all.length ? has : left.length ? { ...has, [id]: left } : others;
 };
-const PLANES: Readonly<Record<string, string>> = { jet: "Airliner", turboprop: "Propeller plane", "small plane": "Small plane" };
+const PLANES: Readonly<Record<string, string>> = { jet: "Airliner", turboprop: "Propeller plane", "small plane": "Small plane", "police helicopter": "Police helicopter", helicopter: "Helicopter", "air ambulance": "Air ambulance" };
 /** What one of them is called when he has several of a sort. */
 export const calledOf = ({ model, paint }: Own): string | null => makeOf(model, paint)?.name ?? PLANES[model] ?? null;
 /** The picture of a make that looks different from its slot. */

@@ -1,18 +1,22 @@
 import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { company, type Company } from "../bodies";
 import { me, uni } from "../core";
 import { sheet } from "./closet";
 import { skies } from "../skies";
 import { world } from "../world";
+import { backOf, CUT, MORE, MOST as FULL, type Near, nigh, picked } from "./aboard";
 import { BONE } from "./bones.glsl";
-import { chillOf, CLOTH, coated, FITTED, HIDDEN, rowOf, type Wear, wearOf } from "./clothes";
-import { chosen, type Place } from "./sitting";
+import { DULL } from "./cabin.glsl";
+import { ABOARD, chillOf, CLOTH, coated, FITTED, HIDDEN, rowOf, type Wear, wearOf } from "./clothes";
+import { phones } from "./handy";
+import { chosen, headed, type Place } from "./sitting";
 import { PIECE } from "./tailor";
 
 interface Baked { people: string[]; bones: number; poses: Record<Place, [first: number, many: number]>; rows: number[]; skulls: [number, number, number][]; cuts: number[]; grid: [number, number]; shapes: [first: number, count: number][] }
-export interface Passengers { name: (pose: Place, seed: number) => string; begin: () => void; put: (place: THREE.Matrix4, pose: Place, seed: number, far: number) => void; end: () => void }
-const MOST = 420, NEAR = 14, JACKET = 0x1d2738, PHONE = 64;
+export interface Passengers { name: (pose: Place, seed: number) => string; begin: () => void; put: (place: THREE.Matrix4, pose: Place, seed: number, /** It is what he rides along in himself. */ mine: boolean) => void; end: () => void }
+const MOST = 420, JACKET = 0x1d2738, PHONE = 64;
 const inside = ({ bones, grid, people, skulls, cuts }: Baked, map: THREE.Texture, poses: THREE.Texture): THREE.Material => {
   const m = new THREE.MeshBasicMaterial({ map, alphaTest: 0.45, side: THREE.DoubleSide }), all = people.length;
   m.customProgramCacheKey = () => "passengers";
@@ -30,14 +34,15 @@ mat4 pose = boneAt(joints.x, row) * shares.x + boneAt(joints.y, row) * shares.y 
 if (garb > ${PIECE.phone - 0.5} && garb < ${PIECE.screen + 0.5}) gone = mod(floor(mine.w / ${PHONE}.0), 2.0) < 0.5;
 transformed.xz += high * high * vec2(0.012, 0.007) * sin(vec2(uT * 1.1, uT * 1.7) + phase); vWay = mat3(pose) * normal;`)
       .replace("#include <project_vertex>", `#include <project_vertex>\n${HIDDEN}`);
-    s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>\nvarying vec2 vCloth; varying vec3 vWay;\n${CLOTH.replace("uniform float uCut", "flat varying float uCut")}`)
+    s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>\nvarying vec2 vCloth; varying vec3 vWay;\n${DULL}\n${CLOTH.replace("uniform float uCut", "flat varying float uCut")}`)
       .replace("#include <map_fragment>", `#include <map_fragment>\nif (vGarb > 0.5) diffuseColor = vec4(vGarb > ${PIECE.phone - 0.5} ? vec3(0.01) : clothAt(vCloth), 1.0);`)
-      .replace("#include <color_fragment>", `vec3 way = normalize(vWay) * (gl_FrontFacing ? 1.0 : -1.0); float lit = clamp(uNight * 1.6, 0.12, 1.0);
-diffuseColor.rgb *= 0.62 * (vec3(0.72, 0.80, 0.90) * (1.0 - uNight) * (0.62 + 0.18 * way.y + 0.62 * abs(way.x) + 0.34 * max(way.z, 0.0)) + vec3(0.80, 0.76, 0.66) * lit * (0.74 + 0.34 * way.y + 0.14 * way.z));
+      .replace("#include <color_fragment>", `diffuseColor.rgb *= dullAt(normalize(vWay) * (gl_FrontFacing ? 1.0 : -1.0));
 if (vGarb > ${PIECE.screen - 0.5}) diffuseColor.rgb = vec3(0.30, 0.42, 0.55) * (0.5 + 0.5 * step(0.3, fract(vCloth.y * 5.0)));`);
   };
   return m;
 };
+/** Somebody of the full crowd on his seat: which body, in which pose, and what he wears. */
+interface Rider extends Near { place: THREE.Matrix4; who: number; pose: Place; k: number; phase: number; wear: Wear }
 export const passengers = async (scene: THREE.Scene): Promise<Passengers> => {
   const file = (kind: string) => `/models/folk/seated.${kind}`, [baked, raw, map, { scene: root }] = await Promise.all([fetch(file("json")).then((r) => r.json() as Promise<Baked>), fetch(file("pose")).then((r) => r.arrayBuffer()), sheet("seated"), new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(file("glb"))]);
   const poses = new THREE.DataTexture(new Uint16Array(raw), baked.bones * 3, raw.byteLength / baked.bones / 24, THREE.RGBAFormat, THREE.HalfFloatType), whole = new THREE.BufferGeometry();
@@ -60,25 +65,66 @@ export const passengers = async (scene: THREE.Scene): Promise<Passengers> => {
   for (let k = 0; k < MOST; k += 1) { crowd.addInstance(shapes[0]); crowd.setVisibleAt(k, false); crowd.setColorAt(k, own as unknown as THREE.Color); }
   scene.add(crowd);
   const rows = baked.people.map(rowOf), worn = new Map<string, Wear>();
-  let used = 0, before = 0, cold = 0, asked = "";
+  let used = 0, before = 0, cold = 0, asked = "", folk: { crowd: Company; kinds: number[]; first: number[]; held: ReturnType<typeof phones> } | null = null;
+  /** Everybody close by, in entries that are used again and again; `full` are those who were drawn as people of the street in the frame before. */
+  const pool: Rider[] = [], near: Rider[] = [], act = [0, 1, 0, 0], sway = new THREE.Matrix4(), seat = new THREE.Matrix4();
+  let full = new Set<number>(), next = new Set<number>(), open = false;
+  company(scene).then(async (crowd) => {
+    const kinds = baked.people.map((id) => crowd.all.findIndex((k) => k.id === id)), first = await Promise.all(kinds.map((kind) => crowd.adds("seated", kind, raw)));
+    folk = { crowd, kinds, first, held: phones(scene, FULL + MORE) };
+  }).catch((e: unknown) => { console.warn("passengers stay coarse", String(e)); });
+  const row = ({ who, pose, k }: Rider): number => baked.rows[who] + baked.poses[pose][0] + k;
+  const plain = (r: Rider): void => {
+    const e = r.place.elements, ex = e[12] - me.x, ey = -e[14] - me.y;
+    if (used >= MOST || (r.far > 6 && ex * Math.cos(me.look) + ey * Math.sin(me.look) < 0.25 * Math.hypot(ex, ey))) return;
+    const [coat, accent, leather, pieces] = r.wear, less = [16, 8, 0].reduce((a, by) => a * 16 + (((leather >> by) & 255) >> 4), 0);
+    crowd.setMatrixAt(used, r.place);
+    crowd.setGeometryIdAt(used, shapes[r.who * 4 + (coated(rows[r.who], cold) ? 2 : 0) + (r.far < CUT ? 0 : 1)]);
+    crowd.setColorAt(used, own.set(row(r) + r.phase, coat, accent, less * 128 + (r.pose === "phone" ? PHONE : 0) + pieces) as unknown as THREE.Color);
+    used += 1;
+  };
+  /** He breathes a little and looks about, as the baked one does. */
+  const real = (r: Rider, fine: boolean, { crowd: people, kinds, first, held }: NonNullable<typeof folk>): void => {
+    const t = uni.uT.value, still = r.pose === "drive" ? 0 : 1, e = r.place.elements, [coat, accent, leather, pieces] = r.wear;
+    act[0] = first[r.who] + row(r);
+    sway.elements[4] = 0.007 * still * Math.sin(t * 1.1 + r.phase * 6.283); sway.elements[6] = 0.005 * still * Math.sin(t * 1.7 + r.phase * 6.283);
+    people.set(kinds[r.who], e[12], -e[14], seat.multiplyMatrices(r.place, sway), act, r.seed & 4095, false, 0.1 * still * Math.sin(t * 0.31 + r.phase * 17), 0, [coat, accent, leather, pieces + ABOARD], false, false, headed(r.pose, r.k), !fine);
+    if (r.pose === "phone") held.put(seat, r.k);
+  };
   return {
     name: (pose, seed) => baked.people[chosen(pose, seed, baked.people.length).who],
     begin: () => {
       const { month } = world.get(), { snow } = skies(), now = `${month},${snow > 0.3}`;
       if (now !== asked) { asked = now; cold = chillOf(month, snow); worn.clear(); }
-      used = 0;
+      used = near.length = 0;
+      open = true;
     },
-    put: (place, pose, seed, far) => {
-      const e = place.elements, ex = e[12] - me.x, ey = -e[14] - me.y;
-      if (used >= MOST || (far > 6 && ex * Math.cos(me.look) + ey * Math.sin(me.look) < 0.25 * Math.hypot(ex, ey))) return;
-      const { who, pose: k, phase } = chosen(pose, seed, baked.people.length), key = `${who},${seed}`, wear = worn.get(key) ?? wearOf(rows[who], cold, who * 4096 + (seed & 4095)), drives = pose === "drive", [coat, accent, leather, pieces] = wear;
-      worn.set(key, wear);
-      const less = [16, 8, 0].reduce((a, by) => a * 16 + (((leather >> by) & 255) >> 4), 0);
-      crowd.setMatrixAt(used, place);
-      crowd.setGeometryIdAt(used, shapes[who * 4 + (coated(rows[who], cold) ? 2 : 0) + (far < NEAR ? 0 : 1)]);
-      crowd.setColorAt(used, own.set(baked.rows[who] + baked.poses[pose][0] + k + phase, drives ? JACKET : coat, accent, less * 128 + (pose === "phone" ? PHONE : 0) + (drives ? pieces & ~15 : pieces)) as unknown as THREE.Color);
-      used += 1;
+    put: (place, pose, seed, mine) => {
+      const e = place.elements, { who, pose: k, phase } = chosen(pose, seed, baked.people.length), key = `${who},${seed}`;
+      let wear = worn.get(key);
+      if (!wear) { const [coat, ...rest] = wearOf(rows[who], cold, who * 4096 + (seed & 4095)); worn.set(key, wear = pose === "drive" ? [JACKET, rest[0], rest[1], rest[2] & ~15] : [coat, ...rest]); }
+      const r = pool[near.length] ??= { place: new THREE.Matrix4(), who, pose, k, phase, wear, seed, far: 0, mine, drives: false };
+      Object.assign(r, { who, pose, k, phase, wear, seed, far: Math.hypot(e[12] - me.x, e[14] + me.y) + me.lift * 0.6, mine, drives: pose === "drive" }).place.copy(place);
+      const back = backOf(pose);
+      if (back) for (let q = 0; q < 3; q += 1) r.place.elements[12 + q] -= e[8 + q] * back;
+      if (folk?.crowd.there(folk.kinds[who]) && nigh(r, full)) near.push(r); else plain(r);
     },
-    end: () => { for (let k = 0; k < Math.max(used, before); k += 1) if (k < used !== k < before) crowd.setVisibleAt(k, k < used); before = used; crowd.visible = used > 0; if (worn.size > 4096) worn.clear(); },
+    end: () => {
+      // every kind of bus says when it is done, and the first one speaks for all
+      if (folk && open) {
+        folk.held.begin();
+        next.clear();
+        if (near.length) {
+          folk.crowd.begin();
+          const count = picked(near, full);
+          near.forEach((r, n) => { if (!folk || n >= count + MORE) { plain(r); return; } if (n < count) next.add(r.seed); real(r, n < count, folk); });
+          near.length = 0;
+        }
+        folk.held.end();
+        [full, next] = [next, full];
+      }
+      open = false;
+      for (let k = 0; k < Math.max(used, before); k += 1) if (k < used !== k < before) crowd.setVisibleAt(k, k < used); before = used; crowd.visible = used > 0; if (worn.size > 4096) worn.clear();
+    },
   };
 };

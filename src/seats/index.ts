@@ -55,7 +55,7 @@ export const resting = (walker: Player): { step: (dt: number) => void } => {
     /** From one without doors he steps off when he likes. */
     if (on.open === undefined) { if (offered.within && (!open || (on.v < STROLLS && !see("told")))) { const other = on.takes ? { says: on.takes.says, action: "board" } : on.rings ? { says: GONG, action: "jump" } : null; open = true; note({ symbol: "", says: OUT, action: "arms", ...(other && { other }) }, REMINDS); } return; }
     if (on.next !== undefined && on.next !== next) { next = on.next; if (next) note({ symbol: "", says: next }, SHOW * 2); }
-    if (on.open !== open) { open = on.open; if (open) note({ symbol: "", says: OUT, action: "arms", ...(on.takes?.direct && { other: { says: on.takes.says, action: "board" } }) }, STAYS); else if (see("notice").says === OUT) hush(); }
+    if (on.open !== open) { open = on.open; if (open) note({ symbol: "", says: OUT, action: "arms", ...(on.takes && { other: { says: on.takes.says, action: "board" } }) }, STAYS); else if (on.takes && offered.within) note({ symbol: "", says: on.takes.says, action: "board" }, SHOW * 3); else if (see("notice").says === OUT) hush(); }
     if (on.tries && !twice(asked, now())) asks(on);
     on.tries = false;
   };
