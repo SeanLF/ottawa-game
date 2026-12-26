@@ -3,6 +3,8 @@ import { ease } from "../chrome/ease.ts";
 interface Door { city: GainNode; music: GainNode; all: GainNode }
 const doors = new Map<BaseAudioContext, Door>(), GLIDE = 0.06, HUSHED = 0.03, RETURNS = 0.7, /** Behind the menu the city is silent, and the music plays far away. */ FAR = 0.3, SHUTS = 0.12;
 let shut = false;
+/** What plays outside of the graph is told here how much of it may be heard: the live radio. */
+export const beside = new Set<(share: number) => void>();
 /** A step on the slider sounds as large as the one before it, so the loudness follows its square. */
 export const strength = (loud: number): number => loud * loud;
 ease.on(() => { for (const [c, { all }] of doors) all.gain.setTargetAtTime(strength(ease.get().loud), c.currentTime, GLIDE); });
@@ -26,6 +28,8 @@ export const tunes = (c: BaseAudioContext): AudioNode => door(c).music;
 export const above = (c: BaseAudioContext): AudioNode => door(c).all;
 /** The whole city falls silent for some seconds and comes back slowly. */
 export const hush = (seconds: number): void => {
+  for (const tell of beside) tell(HUSHED);
+  setTimeout(() => { for (const tell of beside) tell(shut ? FAR : 1); }, seconds * 1000);
   for (const [c, { city, music }] of doors) for (const [{ gain }, back] of [[city, shut ? 0 : 1], [music, shut ? FAR : 1]] as const) {
     const t = c.currentTime;
     gain.cancelScheduledValues(t);
@@ -37,5 +41,6 @@ export const hush = (seconds: number): void => {
 export const behindDoor = (on: boolean): void => {
   if (on === shut) return;
   shut = on;
+  for (const tell of beside) tell(on ? FAR : 1);
   for (const [c, { city, music }] of doors) for (const [{ gain }, to] of [[city, on ? 0 : 1], [music, on ? FAR : 1]] as const) { gain.cancelScheduledValues(c.currentTime); gain.setTargetAtTime(to, c.currentTime, SHUTS); }
 };
