@@ -28,7 +28,6 @@
       { "action": "help", "is": "press", "says": "Controls", "keyboard": ["KeyH", "F1", "?"], "gamepad": [], "part": "Menu" },
       { "action": "close", "is": "press", "says": "Close", "pad": "Crouch, hold to lie down, or close", "keyboard": ["Escape"], "gamepad": ["Gamepad_FaceButton_Right"], "part": "Menu" },
       { "action": "arms", "is": "hold", "says": "Take what is next to you, load the gun, hold for weapons", "keyboard": ["KeyE"], "gamepad": ["Gamepad_FaceButton_Left"], "part": "Hands and rides" },
-      { "action": "gooseoffer", "is": "press", "says": "Help with the goose", "keyboard": ["KeyU"], "gamepad": [], "hidden": true },
       { "action": "take", "is": "press", "says": "Take a ride", "keyboard": [], "gamepad": [], "hidden": true },
       { "action": "moves", "is": "hold", "taps": "map", "says": "Again, hold to choose a move such as a wave", "keyboard": ["KeyG"], "gamepad": ["Gamepad_DPad_Down"], "part": "Hands and rides" },
       { "action": "wheel", "is": "hold", "says": "Quick wheel, or tap to put away and take again", "keyboard": ["Tab"], "gamepad": ["Gamepad_LeftShoulder"], "part": "Hands and rides" },
@@ -60,11 +59,12 @@
       { "action": "point", "is": "stick", "says": "Choose", "keyboard": [], "gamepad": ["Gamepad_Right2D"] },
       { "action": "nextpage", "is": "press", "says": "Next page", "keyboard": ["KeyE"], "gamepad": ["Gamepad_RightShoulder", "Gamepad_DPad_Right"] },
       { "action": "lastpage", "is": "press", "says": "Page before", "keyboard": ["KeyQ"], "gamepad": ["Gamepad_DPad_Left"] },
+      { "action": "another", "is": "press", "says": "Another one of these", "keyboard": ["KeyF"], "gamepad": ["Gamepad_DPad_Down"] },
       { "action": "unwheel", "is": "press", "says": "Leave it", "keyboard": ["Escape"], "gamepad": ["Gamepad_FaceButton_Right"] }
     ]
   },
   "thumb": {
-    "only": ["hurry", "rise", "sink", "wheel", "board", "arms", "swap", "first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "nextpage", "lastpage", "unwheel"],
+    "only": ["hurry", "rise", "sink", "wheel", "board", "arms", "swap", "first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "nextpage", "lastpage", "another", "unwheel"],
     "controls": [
       { "action": "point", "is": "stick", "says": "Choose", "keyboard": [], "gamepad": ["Gamepad_Left2D"] }
     ]

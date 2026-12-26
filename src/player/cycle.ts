@@ -17,7 +17,7 @@ import { tipped, type Turned } from "../tricks/rules.ts";
 import type { Wheels } from "./move.ts";
 import { garage, packed, type Vehicle } from "../wheels";
 
-export interface Riding { x: number; y: number; z: number; face: number; lean: number; ahead: number; down: number; jolt: number; nod: number; beat: number; stop: number; on: Footing | null; bend: number; line: number; sits?: { down: number; low: number; z: number; high: number } | null; under: (x: number, y: number) => number; paint?: string; /** Up or down through the air, in m/s. */ rise?: number; /** He falls and nothing holds him. */ falls?: boolean; /** A long fall, with or without the parachute. */ drop?: Drop | null; /** He crouches to go up, is just off, or has just landed. */ stage?: Stage | null; /** He looks out of it with his own eyes, so he himself is not drawn. */ within?: boolean; /** Where his eyes are in the scene, while he sees himself with them. */ sees?: THREE.Vector3 | null; /** Something is in his hands. */ holds?: boolean; /** What he does on it that is more than riding. */ trick?: Turned | null }
+export interface Riding { x: number; y: number; z: number; face: number; lean: number; ahead: number; down: number; jolt: number; nod: number; beat: number; stop: number; on: Footing | null; bend: number; line: number; sits?: { down: number; low: number; z: number; high: number } | null; under: (x: number, y: number) => number; paint?: string; /** Up or down through the air, in m/s. */ rise?: number; /** He has fallen off, and it lies so far over. */ empty?: { roll: number } | null; /** He falls and nothing holds him. */ falls?: boolean; /** A long fall, with or without the parachute. */ drop?: Drop | null; /** He crouches to go up, is just off, or has just landed. */ stage?: Stage | null; /** He looks out of it with his own eyes, so he himself is not drawn. */ within?: boolean; /** Where his eyes are in the scene, while he sees himself with them. */ sees?: THREE.Vector3 | null; /** Something is in his hands. */ holds?: boolean; /** What he does on it that is more than riding. */ trick?: Turned | null }
 export type Drawer = (dt: number, p: Riding | null) => void;
 const SMOOTH = 8;
 export const cycle = async (scene: THREE.Scene, { model = "bike-hybrid", paint = "#2f6f73", then, knock }: Pick<Wheels, "model" | "paint" | "then" | "knock">): Promise<Drawer> => {
@@ -49,15 +49,16 @@ export const cycle = async (scene: THREE.Scene, { model = "bike-hybrid", paint =
     if (me.rider) me.rider.who = seatOf();
     crew.begin();
     crew.step(me, pull, dt);
-    const { tip, lift } = nodded(knock, p.nod), rears = p.trick?.pitch ?? 0, { ahead, up: high } = tipped(make.id === "bike-cargo" ? "cargo" : "bike", rears);
-    place.compose(at.set(p.x + Math.cos(p.face) * ahead, p.z + 0.02 + lift + high, -p.y - Math.sin(p.face) * ahead), turn.setFromAxisAngle(up, p.face + Math.PI / 2), one).multiply(dive.makeRotationX(tip - rears)).multiply(tilt.makeRotationZ(p.lean - me.move.down * 0.06));
+    const { tip, lift } = nodded(knock, p.nod), rears = p.trick?.pitch ?? 0, { ahead, up: high } = tipped(make.id === "bike-cargo" ? "cargo" : "bike", rears), roll = p.empty ? p.empty.roll : p.lean - me.move.down * 0.06;
+    place.compose(at.set(p.x + Math.cos(p.face) * ahead, p.z + 0.02 + lift + high, -p.y - Math.sin(p.face) * ahead), turn.setFromAxisAngle(up, p.face + (p.trick?.spin ?? 0) + Math.PI / 2), one).multiply(dive.makeRotationX(tip - rears - (p.trick?.rocks ?? 0))).multiply(tilt.makeRotationZ(roll));
     cars.setMatrixAt(0, place);
     shade.setMatrixAt(0, place);
     shade.visible = uni.uNight.value < 0.8;
     cars.setColorAt(0, tone.set(packed(me.paint), me.move.roll, steer(me.move, base), crew.wind(me)) as unknown as THREE.Color);
-    const arms = hold.astride !== null || mixture();
+    const arms = !p.empty && (hold.astride !== null || mixture());
     if (arms && !asked) alone();
     if (his) his.whole.visible = arms;
+    if (p.empty) return;
     if (!arms || !his) { crew.show(me, place); return; }
     const [first, count, , phase] = actOf(me.move, bends);
     floor.value = p.z;

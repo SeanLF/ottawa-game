@@ -1,5 +1,5 @@
 import { existsSync, writeFileSync } from "node:fs";
-import { Quaternion, Vector3 } from "three";
+import { Matrix4, Quaternion, Vector3 } from "three";
 import { onto } from "../games/zombies/onto.mjs";
 import { library } from "../games/zombies/recorded.mjs";
 import { bodyOf, half, keptOf } from "../people/body.mjs";
@@ -7,7 +7,7 @@ import { MINE } from "../people/mine.ts";
 import takes from "./crouch-takes.json" with { type: "json" };
 
 /** A recorded crouch, a walk in it, a slide, and lying and crawling on the ground put on his body, for croucher.ts. Run: node src/player/crouch.mjs <folder of the models> <folder of the recordings> */
-const [out, from] = process.argv.slice(2), NAME = "me-crouch-2", FPS = 30;
+const [out, from] = process.argv.slice(2), NAME = "me-crouch-3", FPS = 30;
 for (const file of [`${NAME}.json`, `${NAME}.bones`]) if (existsSync(`${out}/${file}`)) throw new Error(`${file} is there already and the page may read it: choose a new name here and in self.ts`);
 const body = bodyOf(MINE.person), of = (name) => body.names.indexOf(name), read = library(from), kept = keptOf(body.names).map(of), names = kept.map((b) => body.names[b]), above = kept.map((b) => { let up = body.parents[b]; while (up >= 0 && !kept.includes(up)) up = body.parents[up]; return kept.indexOf(up); }), rest = kept.map((b) => body.rest[b]), feet = ["foot_l", "foot_r"].map((f) => names.indexOf(f)), HEAD = names.indexOf("head");
 const chained = (turns, hips) => { const at = []; turns.forEach((_, k) => at.push(above[k] < 0 ? hips.clone() : rest[k].clone().sub(rest[above[k]]).applyQuaternion(turns[above[k]]).add(at[above[k]]))); return { turns, hips, at }; };
@@ -35,12 +35,29 @@ const propped = (p, by) => {
   }
   return out;
 };
+/** The recorded one hangs over his knees with his arms down, like an ape. His back comes up by `up`, and his hands come before his chest, ready, with a little of their own swing left. */
+const SWINGS = 0.18, ready = (p, { up, hands: [side, down, ahead] }) => {
+  const q = new Quaternion().setFromAxisAngle(LEFT, -up), out = Object.fromEntries(Object.entries(p).map(([n, o]) => [n, /^(low|mid|chest|neck|head|clavicle|upperarm|lowerarm|hand)/.test(n) ? { p: o.p.clone().sub(p.pelvis.p).applyQuaternion(q).add(p.pelvis.p), q: q.clone().multiply(o.q) } : { p: o.p.clone(), q: o.q.clone() }]));
+  for (const [s, sign] of [["l", 1], ["r", -1]]) {
+    const [from, elbow, hand] = ["upperarm", "lowerarm", "hand"].map((n) => out[`${n}_${s}`].p), a = from.distanceTo(elbow), b = elbow.distanceTo(hand), to = from.clone().add(new Vector3(sign * side, -down, ahead + (s === "l" ? 0.05 : 0))).lerp(hand, SWINGS), way = to.clone().sub(from), far = Math.min(way.length(), (a + b) * 0.99), pole = new Vector3(sign * 0.55, -1, -0.35), along = (a * a + far * far - b * b) / (2 * far);
+    way.normalize();
+    pole.addScaledVector(way, -pole.dot(way)).normalize();
+    elbow.copy(from).addScaledVector(way, along).addScaledVector(pole, Math.sqrt(Math.max(0, a * a - along * along)));
+    hand.copy(from).addScaledVector(way, far);
+    /** Thumbs up, palms towards each other, the fingers go on where the forearm points. */
+    const fore = hand.clone().sub(elbow).normalize(), thumb = new Vector3(-sign * 0.35, 1, 0);
+    thumb.addScaledVector(fore, -thumb.dot(fore)).normalize();
+    const x = fore.multiplyScalar(sign);
+    out[`hand_${s}`].q = new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(x, thumb.clone().cross(x), thumb));
+  }
+  return out;
+};
 const rows = [], acts = {};
 for (const [name, take] of Object.entries(takes)) {
   const { first, last, rows: count, round, flat } = take, own = await read(take.take), all = Array.from({ length: last - first + 1 }, (_, k) => own.at(first + k)), mid = all.reduce((sum, p) => sum + p.foot_l.p.z + p.foot_r.p.z, 0) / all.length / 2;
   /** On his belly he goes forward in two pushes a round. The even part of that is his pace in the game, and the rest of it stays in his hips. */
   const goes = flat ? all.at(-1).pelvis.p.z - all[0].pelvis.p.z : 0, hip = all.reduce((sum, p, k) => sum + p.pelvis.p.z - goes * k / (all.length - 1), 0) / all.length;
-  const posed = all.map((p, k) => { const now = flat ? put(propped(p, flat.props), own, new Vector3(0, 0, hip + BEHIND + goes * k / (all.length - 1)), 0) : put(shaped(p, take, mid), own, middle, 0); return chained(kept.map((b) => now.turn[b].clone().normalize()), now.at[of("pelvis")].clone()); });
+  const posed = all.map((p, k) => { const now = flat ? put(propped(p, flat.props), own, new Vector3(0, 0, hip + BEHIND + goes * k / (all.length - 1)), 0) : put(take.up ? ready(shaped(p, take, mid), take) : shaped(p, take, mid), own, middle, 0); return chained(kept.map((b) => now.turn[b].clone().normalize()), now.at[of("pelvis")].clone()); });
   const at = (x) => { const low = Math.min(posed.length - 1, Math.floor(x)); return mixed(posed[low], posed[Math.min(posed.length - 1, low + 1)], x - low); };
   const made = Array.from({ length: count }, (_, k) => { const p = looking(at(k * (last - first) / (round ? count : count - 1)), flat?.looks), down = flat ? 0 : Math.min(...soles(p).map((b) => b.y)) - sole; return chained(p.turns, p.hips.clone().setY(p.hips.y - (round ? down : 0))); });
   if (flat) { const low = Math.min(...made.flatMap(over)); for (const p of made) { p.hips.y -= low; for (const a of p.at) a.y -= low; } }

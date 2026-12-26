@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { ate, harm, health, healed, hearts, odds, struck, WHOLE, where } from "./health.ts";
+import { ate, harm, health, healed, hearts, nipped, odds, struck, WHOLE, where } from "./health.ts";
 
 const { him, mountie, full, rests, heals } = health, hits = (blow: number) => { let life = WHOLE, n = 0; while (life.left > 0) { life = struck(life, blow, 0); n += 1; } return n; };
 test("he stands about five shots and two to the head, a Mountie three and one to the head", () => {
@@ -33,4 +33,11 @@ test("a meal helps at once with what he lacks, and the rest waits until he is hu
   assert.deepEqual([Math.round(life.left), Math.round(life.fed)], [full - 20, 0]);
   assert.equal(ate(WHOLE, 1000).fed, full);
   assert.equal(healed(struck(ate(WHOLE, 50), full, 1), 1.1, 0.1).left, 0, "nobody eats his way back from the ground");
+});
+test("a goose hurts a little and never brings him down", () => {
+  let life = nipped(WHOLE, 4, 0);
+  assert.equal(life.left, full - 4);
+  for (let k = 0; k < 60; k += 1) life = nipped(life, 4, k);
+  assert.equal(life.left, health.nip);
+  assert.equal(nipped({ ...WHOLE, left: 8 }, 4, 0).left, 8);
 });

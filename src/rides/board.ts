@@ -3,12 +3,12 @@ import { uni } from "../core";
 import type { Drawer } from "../player/cycle";
 import { dark, dress, figure } from "../player/figure";
 import { nodded } from "./knock.ts";
-import { tuck } from "../tricks/tuck.ts";
+import { bent } from "../tricks/tuck.ts";
 import type { Wheels } from "../player/move.ts";
 
 export interface About { id: string; bones: number; frames: number; acts: Record<string, readonly [first: number, count: number, fps: number, speed: number]>; board: { first: number; leans: number; rushes: number } }
 export const about = (): Promise<About> => fetch("/models/folk/me.json").then((r) => { if (!r.ok) throw new Error(`me.json ${r.status}`); return r.json(); });
-const LONG = 1.18, WIDE = 0.34, THICK = 0.05;
+const ALONG = [1, 0] as const, TAIL = 0.42, ON_ITS_BACK = 0.09, LONG = 1.18, WIDE = 0.34, THICK = 0.05;
 const deck = (floor: THREE.IUniform<number>): THREE.Group => {
   const line = new THREE.Shape(), a = LONG / 2 - WIDE / 2, r = WIDE / 2, whole = new THREE.Group();
   line.moveTo(-a, -r);
@@ -26,9 +26,8 @@ const deck = (floor: THREE.IUniform<number>): THREE.Group => {
 };
 export const board = async (scene: THREE.Scene, row: Wheels): Promise<Drawer> => {
   const { id, bones, frames, board: { first, leans, rushes } } = await about(), floor = { value: 0 }, me = await figure(id, bones, frames, floor, id, false, true), all = new THREE.Group(), up = new THREE.Vector3(0, 1, 0), side = new THREE.Vector3(0, 0, 1), dive = new THREE.Quaternion(), within = (v: number, most: number) => Math.max(0, Math.min(most, (v + 1) / 2 * most));
-  const plank = deck(floor), cells = new Float32Array(bones * 12), drawn = { cells, turns: [], hips: new THREE.Vector3(), share: 1, sinks: 0 };
-  let rush = 0, was = 0, rows: Uint16Array | null = null;
-  fetch(`/models/folk/${id}.bones`).then((r) => r.arrayBuffer()).then((b) => { rows = new Uint16Array(b); }).catch((e: unknown) => { console.warn("no knees on the board", String(e)); });
+  const plank = deck(floor), knees = bent(id, bones);
+  let rush = 0, was = 0;
   me.whole.position.y = THICK + 0.012;
   all.name = "board";
   all.visible = false;
@@ -42,12 +41,13 @@ export const board = async (scene: THREE.Scene, row: Wheels): Promise<Drawer> =>
     floor.value = p.z;
     all.position.set(p.x, p.z + row.hover + Math.sin(t * 1.9) * 0.018 + lift, -p.y);
     all.quaternion.setFromAxisAngle(up, p.face).multiply(dive.setFromAxisAngle(side, -tip));
-    const { trick } = p;
-    plank.position.y = -(trick?.drops ?? 0);
-    plank.rotation.set(trick?.roll ?? 0, trick?.yaw ?? 0, 0, "YXZ");
-    /** In a trick he draws up his knees, so he stands in the nearest of his poses with his legs bent further. */
-    const bends = trick && trick.tucks > 0 && rows !== null;
-    if (bends) { const o = (first + Math.round(push) * leans + Math.round(lean)) * bones * 12; for (let q = 0; q < cells.length; q += 1) cells[q] = THREE.DataUtils.fromHalfFloat(rows![o + q]); tuck(cells, trick.tucks); }
-    me.play([first + low * leans, leans, 0, 0], lean, [first + (low + 1) * leans, leans, 0, 0], lean, push - low, bends ? drawn : null);
+    const { trick, empty } = p, nose = trick?.pitch ?? 0;
+    plank.position.set(TAIL * (Math.cos(nose) - 1), TAIL * Math.sin(nose) - (trick?.drops ?? 0), 0);
+    plank.rotation.set(trick?.roll ?? 0, trick?.yaw ?? 0, nose, "YXZ");
+    me.whole.visible = !empty;
+    if (empty) { all.position.y = p.z + ON_ITS_BACK + (row.hover - ON_ITS_BACK) * (1 - Math.min(1, Math.abs(empty.roll) / Math.PI)); plank.rotation.x = empty.roll; }
+    /** In a trick he stands in the nearest of his poses, with his legs drawn up or on the deck as it tilts. */
+    const shaped = knees(first + Math.round(push) * leans + Math.round(lean), trick, { pitch: nose, tail: TAIL, nose: ALONG });
+    me.play([first + low * leans, leans, 0, 0], lean, [first + (low + 1) * leans, leans, 0, 0], lean, push - low, shaped);
   };
 };

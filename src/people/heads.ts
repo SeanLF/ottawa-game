@@ -10,20 +10,28 @@ const blank = new THREE.DataTexture(new Uint8Array([128, 128, 0, 128]), 1, 1);
 blank.needsUpdate = true;
 export const headOf = (kept = false): Head => ({ uHead: { value: blank }, uClose: { value: 0 }, uOval: { value: 0 }, kept });
 
-const held = new Map<string, { head: Promise<THREE.Texture>; users: Set<Head>; at: number }>();
-let clock = 0;
-/** Lends the picture of a face, and takes back the one that nobody has come close to for longest. */
+const held = new Map<string, { head: Promise<THREE.Texture>; users: Set<Head>; at: number; there: boolean }>();
+/** Lends the picture of a face, and takes back the one that nobody has come close to for longest. None goes while it is on its way or in sight: asked for again too soon it would come twice, and in a full room every one of them all the time. */
 export const lends = (id: string, to: Head): void => {
-  const had = held.get(id), one = had ?? { head: unpack(`/models/folk/${rows.files}-${id}.ktx2`), users: new Set<Head>(), at: 0 };
-  one.at = clock += 1;
+  const now = performance.now(), had = held.get(id);
+  let spare: string | null = null;
+  if (!had && !to.kept) {
+    const loose = [...held].filter(([, h]) => ![...h.users].some((u) => u.kept));
+    if (loose.length >= rows.kept) {
+      const idle = loose.filter(([, h]) => h.there && now - h.at > rows.rests);
+      if (!idle.length) return;
+      [spare] = idle.reduce((a, b) => (b[1].at < a[1].at ? b : a));
+    }
+  }
+  const one = had ?? { head: unpack(`/models/folk/${rows.files}-${id}.ktx2`), users: new Set<Head>(), at: 0, there: false };
+  one.at = now;
   if (one.users.has(to)) return;
   one.users.add(to);
   held.set(id, one);
-  one.head.then((t) => { if (one.users.has(to)) { to.uHead.value = t; to.uClose.value = 1; } }, (e: unknown) => { console.warn("a face stays plain", id, String(e)); });
-  const loose = [...held].filter(([, h]) => ![...h.users].some((u) => u.kept));
-  if (loose.length <= rows.kept) return;
-  const [oldest, gone] = loose.reduce((a, b) => (b[1].at < a[1].at ? b : a));
-  held.delete(oldest);
+  one.head.then((t) => { one.there = true; if (one.users.has(to)) { to.uHead.value = t; to.uClose.value = 1; } }, (e: unknown) => { console.warn("a face stays plain", id, String(e)); });
+  const gone = spare === null ? undefined : held.get(spare);
+  if (spare === null || !gone) return;
+  held.delete(spare);
   for (const u of gone.users) { u.uHead.value = blank; u.uClose.value = 0; }
   gone.users.clear();
   gone.head.then((t) => { t.dispose(); }, () => undefined);

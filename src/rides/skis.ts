@@ -39,7 +39,7 @@ export const skis = async (scene: THREE.Scene, row: Wheels): Promise<Drawer> => 
     const spot = (a: Act): number => (a === "stride" || a === "climb" ? beat * acts[a][1] : a === "glide" || a === "down" ? 1 + THREE.MathUtils.clamp(-p.lean / row.lean, -1, 1) : at * acts[a][2] % acts[a][1]), k = mix * mix * (3 - 2 * mix), { tip, lift } = nodded(row.knock, p.nod);
     floor.value = p.z;
     all.position.set(p.x, p.z + lift, -p.y);
-    all.quaternion.setFromAxisAngle(up, p.face).multiply(dive.setFromAxisAngle(across, Math.atan(slope) * 0.9 - tip)).multiply(lean.setFromAxisAngle(ahead, p.lean * 0.55));
+    all.quaternion.setFromAxisAngle(up, p.face + (p.trick?.spin ?? 0)).multiply(dive.setFromAxisAngle(across, Math.atan(slope) * 0.9 - tip)).multiply(lean.setFromAxisAngle(ahead, p.lean * 0.55));
     me.play(acts[now], spot(now), acts[old], spot(old), k);
     for (const side of sides) {
       const { hand, sign } = side, g = side.now;

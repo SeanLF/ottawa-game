@@ -27,6 +27,12 @@ export const answers = {
     const r = says === "rude" ? honker(last, rides.filter((r) => r.by && !r.team && !r.left && r.fleet !== "bikes")) : null;
     if (r) r.eyes = { ...(r.eyes ?? FRESH), honks: true };
   },
+  /** Somebody got a present from him. */
+  thanks: (p: Person, crowd: Folk): void => {
+    answers.ready(crowd);
+    last = { says: "wave", t: uni.uT.value, x: Infinity, y: Infinity, look: 0 };
+    if (knows) all.set(p, { said: last, reply: { said: last, does: "greets", since: last.t, told: true } });
+  },
   /** What this one does about it now. */
   of: (p: Person, { child, spared, officer }: { child: boolean; spared: boolean; officer: boolean }): Order | null => {
     const t = uni.uT.value;
