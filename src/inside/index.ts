@@ -38,7 +38,7 @@ export const inside = async (outdoors: THREE.Scene, renderer: THREE.WebGLRendere
   const plan = courted(opened((await fetch(way("/indoor"), { cache: "no-cache" }).then((r) => r.json())) as Plan)), scene = new THREE.Scene(), view = portal(renderer), shine = glow(plan), prep = ready(renderer, scene, shine.dress);
   plan.doors.forEach((d, k) => uni.uDoors.value[k]?.set(...spotOf(d, 0, 1.5), d.street, d.half));
   const dress = (own: Plan): Dress => ({ plan: own, all: new THREE.Group(), map: null, made: { roll: () => {}, day: () => {} }, goods: null, standers: null, feast: null, shown: false }), sets: Record<City, Dress> = { today: dress(plan), dream: dress(dreamed(plan)) }, crowds: Crowd[] = [];
-  let begun = false, stirred = false, clock = 0;
+  let afterHours = false, begun = false, stirred = false, clock = 0;
   const city = (): City => (me.dream ? "dream" : "today"), now = (): Dress => { const own = sets[city()], other = sets[me.dream ? "today" : "dream"]; return own.shown || !other.shown ? own : other; };
   const { gates, doors, within, base, peeked, open: opens } = house({ outdoors, scene, renderer, camera, plan, view, holds, shown: () => now().shown, leaves: (g) => entrances(outdoors, scene, plan, g) }), { walk } = base;
   const renamed = new Map<Room, Room>(plan.stories.flatMap((s, k) => s.rooms.map((r, q) => [r, sets.dream.plan.stories[k].rooms[q]] as const))), room = (x: number, y: number, z: number): Room | null => { const r = walk.room(x, y, z); return r && me.dream ? (renamed.get(r) ?? r) : r; };
@@ -101,8 +101,8 @@ export const inside = async (outdoors: THREE.Scene, renderer: THREE.WebGLRendere
   });
   if (within()) begin();
   return {
-    ...base, get plan() { return sets[city()].plan; },
-    posts: (x: number, y: number, z: number) => { const { goods, standers, feast } = now(), stuff = goods?.posts(x, y, z) ?? [], folk = layers().people ? walkersNear(crowds, walk.near(z).level, x, y, [...(standers?.posts(x, y, z) ?? [])]) : [], tree = feast?.all.visible && z < plan.stories[0].floor + 1 ? feast.posts : []; return folk.length || tree.length ? [...stuff, ...folk, ...tree] : stuff; },
+    ...base, afterHours: (yes: boolean) => { afterHours = yes; shine.night.value = Number(yes); }, get plan() { return sets[city()].plan; },
+    posts: (x: number, y: number, z: number) => { const { goods, standers, feast } = now(), stuff = goods?.posts(x, y, z) ?? [], folk = !afterHours && layers().people ? walkersNear(crowds, walk.near(z).level, x, y, [...(standers?.posts(x, y, z) ?? [])]) : [], tree = feast?.all.visible && z < plan.stories[0].floor + 1 ? feast.posts : []; return folk.length || tree.length ? [...stuff, ...folk, ...tree] : stuff; },
     /** The shop at whose counter he stands, when somebody is behind it. In a shop on the street he can also ask from `anywhere` in the room; here there are too many counters for that. */
     till: (z: number, anywhere = false): Room | null => { const { goods, standers } = now(), who = !anywhere && within() && goods && standers && layers().people && tillAt(goods.puts, standers.here(), { x: me.x, y: me.y, z, look: me.look }); return who ? room(who.x, who.y, who.z) : null; },
     /** Everybody who is in the halls now, for the checks. */
@@ -130,6 +130,7 @@ export const inside = async (outdoors: THREE.Scene, renderer: THREE.WebGLRendere
       shine.day.copy(day);
       made.day(day);
       goods?.step(me.x, me.y, inn ? z : (plan.stories.find((s) => s.level === plan.doors.find((d) => Math.hypot(d.at[0] - me.x, d.at[1] - me.y) === near)?.level)?.floor ?? z));
+      if (afterHours) { for (const c of crowds) c.rest(); return; }
       const lively = inn || near < STIR;
       if (!lively) { if (stirred) for (const c of crowds) c.rest(); stirred = false; return; }
       stirred = true;
@@ -138,4 +139,5 @@ export const inside = async (outdoors: THREE.Scene, renderer: THREE.WebGLRendere
     },
   };
 };
-export type Inside = Awaited<ReturnType<typeof inside>>;
+type Mall = Awaited<ReturnType<typeof inside>>;
+export type Inside = Omit<Mall, "afterHours"> & Partial<Pick<Mall, "afterHours">>;

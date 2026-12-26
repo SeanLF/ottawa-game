@@ -66,6 +66,7 @@
     { "says": "Games", "slots": [
       { "id": "none", "about": "Just the city.", "says": "No game", "symbol": "slash.circle", "set": { "game": "none" } },
       { "id": "zombies", "about": "The crowd turns, more of them every minute.", "symbol": "figure.barre", "set": { "game": "zombies" }, "told": { "old": "The crowd turns. The newspapers blame the bicycle." } },
+      { "id": "goose", "about": "Bring a goose out of the Rideau Centre.", "symbol": "flag.fill", "not": ["old", "solarpunk", "cyberpunk"], "set": { "game": "goose" } },
       { "id": "paintball", "about": "Paint instead of bullets.", "symbol": "paintbrush.pointed.fill", "set": { "game": "paintball" } }
     ] },
     { "says": "Things", "slots": [

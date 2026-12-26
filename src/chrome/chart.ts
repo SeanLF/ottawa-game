@@ -26,6 +26,10 @@ export const chart = (world: World, element: HTMLElement, pin: HTMLElement, hand
   map.once("load", () => { element.dataset.drawn = ""; });
   for (const end of ["load", "error"] as const) map.once(end, () => show("drawn", true));
 
+  const dot = document.createElement("span");
+  dot.className = "size-2.5 rounded-full bg-amber-400 ring-2 ring-white pointer-events-none";
+  dot.hidden = true;
+  const goose = new Marker({ element: dot }).setLngLat(toLngLat(me.x, me.y)).addTo(map);
   const rooms = floors(map, world, mark);
   let mode: "follow" | "hold" | "arrive" = "follow";
   const watch = (next: typeof mode) => {
@@ -79,6 +83,9 @@ export const chart = (world: World, element: HTMLElement, pin: HTMLElement, hand
     colour();
     shine();
     if (ready) rooms.step(dt, mode === "follow");
+    const bird = see("game")?.dot;
+    dot.hidden = !bird || (rooms.open() && rooms.level() !== bird.level);
+    if (bird && !dot.hidden) goose.setLngLat(toLngLat(bird.x, bird.y));
     const [ax, ay] = input.stick("pan");
     const [, near] = input.stick("zoom");
     if (near) map.jumpTo({ zoom: map.getZoom() + near * 2.4 * dt });
