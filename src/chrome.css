@@ -84,7 +84,11 @@
   --compass: #e5402f;
   --lost: #6c8c3e;
   --radius: 9px;
-  --wide: calc(100vw - 28px - env(safe-area-inset-left) - env(safe-area-inset-right));
+  --side-l: env(safe-area-inset-left);
+  --side-r: env(safe-area-inset-right);
+  &[data-island="left"] { --side-r: min(env(safe-area-inset-right), 1.25rem); }
+  &[data-island="right"] { --side-l: min(env(safe-area-inset-left), 1.25rem); }
+  --wide: calc(100vw - 28px - var(--side-l) - var(--side-r));
   --tall: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
   --foot: 2rem;
   /* The room under the small map while his health stands there. */
@@ -195,7 +199,7 @@
 }
 @utility inset-safe {
   /* `--far-*`: the edges of another screen that shows this page as a picture. */
-  inset: max(env(safe-area-inset-top), var(--far-top, 0px)) env(safe-area-inset-right) max(env(safe-area-inset-bottom) - .875rem, var(--far-foot, 0px), 0px) env(safe-area-inset-left);
+  inset: max(env(safe-area-inset-top), var(--far-top, 0px)) max(0px, var(--side-r) - .875rem) max(env(safe-area-inset-bottom) - .875rem, var(--far-foot, 0px), 0px) max(0px, var(--side-l) - .875rem);
 }
 @keyframes teach-up { 0%, 15%, 100% { transform: none; } 40%, 80% { transform: translateY(calc(-1 * var(--far))); } }
 @keyframes teach-down { 0%, 15%, 100% { transform: none; } 40%, 80% { transform: translateY(var(--far)); } }
