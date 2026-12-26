@@ -61,6 +61,7 @@ export const HOTEL: Record<string, (k: Tools) => void> = {
     kit.wood.turned(t.at, z + high, [[r - 0.08, 0], [r + 0.05, 0], [r + 0.05, 0.42], [r + 0.1, 0.46], [r + 0.1, 0.54], [0.001, 0.54]], GREY(0.8), 28);
     kit.wood.turned(t.at, z + high, [[r - 0.08, 0], [0.001, 0]], GREY(0.5), 28);
     kit.metal.turned(t.at, z, [[0.045, 0], [0.045, high]], GREY(1.1), 8);
+    for (const way of [0, Math.PI]) for (const e of [-1, 1]) { const a = t.turn + way + e * 0.69, [px, py] = at(a), out = t.turn + e * Math.PI / 2 + way, wide = r - r * Math.sin(0.69), far: Point = [px + wide * Math.cos(out), py + wide * Math.sin(out)]; kit.wood.box([px, py, ...far], z, z + high + 0.42, 0.06, GREY(0.8)); }
     for (const side of [Math.PI / 2, -Math.PI / 2]) for (let k = 0; k <= 5; k += 1) { const a = t.turn + side + (k / 5 - 0.5) * 1.75; kit.wood.block(at(a), a, [-0.035, 0.035], [-0.035, 0.035], [z, z + high], GREY(0.85)); if (k < 5) { const b = a + 0.35; for (const [low, top] of [[0, 0.42], [high - 0.1, high]] as Range[]) kit.wood.box([...at(a), ...at(b)], z + low, z + top, 0.05, GREY(0.75)); } }
   },
   /** A fireplace on a wall: a stone front with a shelf, and logs that burn in it. */

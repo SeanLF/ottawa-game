@@ -35,23 +35,29 @@ export const revolving = (h: Stage, things: readonly Laid[], wood: THREE.Materia
   for (const m of [...turns, still]) { m.frustumCulled = false; group.add(m); }
   const sets = (m: THREE.InstancedMesh, k: number, angle: number): void => { const { x, y, z, way, r: own } = all[k], wide = own / r; m.setMatrixAt(k, at.makeRotationY(way + angle).scale(new THREE.Vector3(wide, 1, wide)).setPosition(x, z, -y)); m.instanceMatrix.needsUpdate = true; };
   all.forEach((_, k) => { for (const m of [...turns, still]) sets(m, k, 0); });
-  let last: Point | null = null;
+  let last: Point | null = null, tick = 0;
+  /** Where he is after a step to `to`, because the door leads him. */
+  const led = (to: Point, dt: number, z: number): Point => {
+    if (!last || Math.hypot(to[0] - last[0], to[1] - last[1]) > LEAP) return to;
+    const from = last;
+    let at = to;
+    for (const d of all) {
+      if (Math.abs(d.z - z) > NEAR || Math.hypot(at[0] - d.x, at[1] - d.y) > d.r + 2) continue;
+      const own = ([x, y]: Point): Point => [(x - d.x) * d.c + (y - d.y) * d.s, (y - d.y) * d.c - (x - d.x) * d.s], one = pushed(d.door, d.r, own(from), own(at), dt), [a, b] = one.at;
+      d.door = one.door;
+      d.went = true;
+      at = [d.x + a * d.c - b * d.s, d.y + a * d.s + b * d.c];
+    }
+    return at;
+  };
   return {
     group,
-    /** Leads him through, after he took his step. */
-    carry: (dt: number, z: number): void => {
-      if (!last || Math.hypot(me.x - last[0], me.y - last[1]) > LEAP) return;
-      const from = last;
-      for (const d of all) {
-        if (Math.abs(d.z - z) > NEAR || Math.hypot(me.x - d.x, me.y - d.y) > d.r + 2) continue;
-        const own = ([x, y]: Point): Point => [(x - d.x) * d.c + (y - d.y) * d.s, (y - d.y) * d.c - (x - d.x) * d.s], one = pushed(d.door, d.r, own(from), own([me.x, me.y]), dt), [a, b] = one.at;
-        d.door = one.door;
-        d.went = true;
-        me.x = d.x + a * d.c - b * d.s;
-        me.y = d.y + a * d.s + b * d.c;
-      }
-    },
+    /** Leads him in a room, after he took his step. */
+    carry: (dt: number, z: number): void => { [me.x, me.y] = led([me.x, me.y], dt, z); },
+    /** The same on the way through the wall to the street, where the way itself holds him. */
+    leads: ([x, y]: Point, z: number): Point => led([x, y], tick, z),
     step: (dt: number): void => {
+      tick = dt;
       last = [me.x, me.y];
       all.forEach((d, k) => { const was = d.went ? NaN : d.door.angle; if (!d.went) d.door = coasts(d.door, dt); d.went = false; if (d.door.angle !== was) for (const m of turns) sets(m, k, d.door.angle); });
     },
