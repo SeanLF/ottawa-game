@@ -6,7 +6,7 @@ import table from "./wardrobe.json" with { type: "json" };
 export interface Row { cut: string; light?: boolean; trousers?: boolean; hat?: boolean; scarf?: boolean; boots?: boolean; bare?: boolean; spared?: boolean }
 export type Wear = readonly [coat: number, accent: number, leather: number, pieces: number];
 export const WORN = { hat: 1, scarf: 2, gloves: 4, boots: 8 } as const;
-export const CUTS = ["parka", "puffer", "wool", "serge", "guard", "dress", "duty", "hill", "hide", "sack", "work", "frock", "ulster", "reefer", "bodice", "mantle", "suit", "bright", "vest", "hockey", "turnout"] as const;
+export const CUTS = ["parka", "puffer", "wool", "serge", "guard", "dress", "duty", "hill", "hide", "sack", "work", "frock", "ulster", "reefer", "bodice", "mantle", "suit", "bright", "vest", "hockey", "turnout", "tactical"] as const;
 /** Red serge, felt hat, brown leather, dark blue breeches. */
 export const SERGE: Wear = [0x9e1218, 0x8a6b45, 0x4a2a18, WORN.hat + WORN.gloves + WORN.boots + 16];
 const { chill, deep, needs, pieces, coats, accents, leather, legs } = table, people: Record<string, Row> = table.people;
@@ -303,6 +303,22 @@ vec3 hockeyAt(vec2 at) {
   if (vGarb > 9.5 && vGarb < 10.5) { if (y > 0.5) return PADS * weave * (1.0 - 0.4 * seamAt(y - 0.53, 0.003)); return mix(c, pale, bandsAt(y - 0.31)) * (0.86 + 0.14 * sin(at.x * 420.0)); }
   return c * weave;
 }
+/** The tactical unit: one dark cloth, a black vest with the word that is the same in both languages, a plain helmet, and no crest. */
+vec3 tacticalAt(vec2 at) {
+  const vec3 HIDE = vec3(0.0075), VEST = vec3(0.0105, 0.0115, 0.0125), PALE = vec3(0.50, 0.51, 0.50);
+  vec3 c = vDye; float x = (at.x - 0.5) * 1.05, y = at.y * 2.0, weave = 0.95 + 0.05 * sin(at.x * 900.0) * sin(at.y * 1700.0);
+  if (vGarb < 2.5) return c * weave * (1.0 - 0.4 * seamAt(vGarb < 1.5 ? x : y - 0.90, 0.002));
+  if (vGarb < 3.5) return HIDE * (at.y > 0.7 ? 1.25 : 1.0);
+  if (vGarb < 4.5) {
+    bool back = at.y < 0.45; float h = back ? at.y : at.y - 0.5, soft = max(fwidth(h), fwidth(x)), row = (h - 0.031) / 0.040, web = abs(fract(row) - 0.5) * 0.040; c = VEST;
+    if (h > 0.012 && h < 0.170 && row > 0.0 && row < 3.0) c *= 1.0 - 0.35 * (1.0 - smoothstep(0.0125 - soft, 0.0125 + soft, web));
+    c *= 1.0 - 0.5 * max(seamAt(h - 0.009, 0.0014), seamAt(h - 0.172, 0.0018));
+    return mix(c, PALE, wordAt(vec2(x, h - (back ? 0.232 : 0.226)), back ? 0.056 : 0.036, false, soft)) * weave;
+  }
+  if (vGarb > 5.5 && vGarb < 6.5) return c * (at.y < 0.1 ? 0.5 : 0.8) * (1.0 - 0.4 * seamAt(at.y - 0.24, 0.012));
+  if (vGarb > 7.5 && vGarb < 9.5) return HIDE;
+  return c * weave;
+}
 /** What a firefighter goes into a house with: heavy cloth of one colour with silver bands round the coat, the sleeves and the legs, and a helmet with a brim. */
 vec3 turnoutAt(vec2 at) {
   vec3 c = vDye; float x = (at.x - 0.5) * 1.05, y = at.y * 2.0, weave = 0.95 + 0.05 * sin(at.x * 900.0) * sin(at.y * 1700.0), soft = max(fwidth(y), 0.0015);
@@ -321,6 +337,7 @@ vec3 turnoutAt(vec2 at) {
   return c * weave;
 }
 vec3 clothAt(vec2 at) {
+  if (uCut > 20.5) return tacticalAt(at);
   if (uCut > 19.5) return turnoutAt(at);
   if (uCut > 18.5) return hockeyAt(at);
   if (uCut > 16.5) return brightAt(at);

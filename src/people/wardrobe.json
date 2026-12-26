@@ -27,6 +27,7 @@
     "duty-3": { "bodies": ["Male_Adult_05", "Female_Adult_09", "Male_Adult_12"], "row": { "cut": "duty", "hat": "forage", "scarf": false, "trousers": true } },
     "hockey-1": { "bodies": ["Male_Adult_12", "Female_Adult_09"], "row": { "cut": "hockey", "hat": "helmet", "scarf": false, "trousers": true, "mitts": 0.013, "pads": [0.5, 0.05, 0.026] } },
     "turnout-1": { "bodies": ["Male_Adult_12", "Female_Adult_09"], "row": { "cut": "turnout", "hat": "fire", "scarf": false, "trousers": true, "mitts": 0.005, "pads": [0, 0.026, 0.026], "shaft": 0.2 } },
+    "tactical-1": { "bodies": ["Male_Adult_05", "Female_Adult_09", "Male_Adult_12"], "row": { "cut": "duty", "hat": "helmet", "scarf": false, "trousers": true, "mitts": 0.005 } },
     "hill-3": { "bodies": ["Male_Adult_05", "Female_Adult_09", "Male_Adult_12"], "row": { "cut": "hill", "hat": "cap", "scarf": false, "trousers": true } }
   },
   "officers": ["Male_Adult_05", "Female_Adult_09", "Male_Adult_12"],
