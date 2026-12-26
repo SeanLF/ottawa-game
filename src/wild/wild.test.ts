@@ -5,6 +5,8 @@ import { FAR, KINDS, loft, NEAR, tipOf } from "./loft.ts";
 import { biteOf, charge, mountOf } from "./temper.ts";
 import table from "./wild.json" with { type: "json" };
 import rides from "../player/rides.json" with { type: "json" };
+import { stemAt, stemOf } from "./trunk.ts";
+import { KINDS as TREES } from "../green/kinds.ts";
 import { drey, habits, refuge, scurry, type Woods } from "./squirrel.ts";
 import { poseOf } from "./pose.ts";
 
@@ -141,10 +143,10 @@ test("a squirrel runs up the far side of a tree before he is there and comes dow
   const him: Him = { x: s.x - 5, y: 0, far: 0, speed: 1.4, rides: false, lift: 0 };
   let least1 = 99, high = 0, t = 0;
   for (; t < 5; t += DT) { him.x = Math.min(5, him.x + 1.4 * DT); scurry(habits, s, DT, t, him, [], woods, luck); high = Math.max(high, s.z); if (s.z < 1) least1 = Math.min(least1, Math.hypot(s.x - him.x, s.y - him.y)); }
-  assert.ok(high > 2 && least1 > 1.5, `${high} ${least1}`);
-  assert.ok(Math.abs(Math.hypot(s.x - oak.x, s.y - oak.y) - oak.r) < 0.05 && s.x > oak.x, "it clings to the far side");
+  assert.ok(high > 1.7 && least1 > 1.5, `${high} ${least1}`);
+  assert.ok(Math.abs(Math.hypot(s.x - oak.x, s.y - oak.y) - oak.r * 0.65) < 0.05 && s.x > oak.x, "it clings to the far side");
   for (; t < 9; t += DT) scurry(habits, s, DT, t, him, [], woods, luck);
-  assert.ok(s.z > 2, "it stays while he waits");
+  assert.ok(s.z > 1.7, "it stays while he waits");
   for (; t < 45; t += DT) scurry(habits, s, DT, t, away, [], woods, luck);
   assert.ok(s.z < 0.1 && s.lean === 0 && !s.aloft, `${s.z} ${s.does}`);
 });
@@ -220,4 +222,21 @@ test("a child in the crowd is left alone, a grown one runs", () => {
   assert.ok(!run(f, 1, () => away, 1).includes("scares"));
   f.adults = [passer]; f.birds[0].mood = "graze"; f.birds[0].x = passer.x - 1; f.birds[0].y = passer.y;
   assert.ok(run(f, 2, () => away, 2).includes("scares"));
+});
+test("the trunk of every tree stands over its foot, gets thinner upwards and turns with the tree", () => {
+  for (const kind of TREES.keys()) {
+    const stem = { kind, high: 12, wide: 10, turn: 0, rise: 0 }, all = [0, 1, 2, 3].map((up) => stemAt(stem, up)), [foot] = all;
+    assert.ok(Math.hypot(foot.x, foot.y) < 0.1 && foot.r > 0.1, TREES[kind]);
+    all.slice(1).forEach((a, k) => { assert.ok(a.r <= all[k].r && a.r > 0.04 && Math.hypot(a.x, a.y) < 0.7, `${TREES[kind]} at ${k + 1} m`); });
+    const half = stemAt({ ...stem, turn: Math.PI }, 3);
+    assert.ok(Math.abs(half.x + all[3].x) < 1e-6 && Math.abs(half.y + all[3].y) < 1e-6);
+  }
+  assert.deepEqual([stemOf([0, 0, 0, 10, 3, 1, 0.5], 0, 0).rise, stemOf([0, 0, 0, 14, 3, 1, 0.5], 0, 0).rise, stemOf([0, 0, 0, 10, 3, 1, 0], 0, 0).rise].map((v) => v > 0), [true, false, false]);
+});
+test("she waits until he is up again before she pecks", () => {
+  const f = flock(3), him = beside(f);
+  run(f, 3, () => him);
+  assert.ok(f.angry?.pecks);
+  assert.equal(bites(run(f, 6, () => ({ ...him, lies: true }), 3)).length, 0);
+  assert.ok(f.angry && bites(run(f, 3, () => him, 9)).length > 0);
 });

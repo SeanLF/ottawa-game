@@ -14,17 +14,18 @@ import table from "./wild.json" with { type: "json" };
 import type { Person } from "../folk";
 import { runaway } from "../street/runaway.ts";
 import { byGrave } from "../taking/grave.ts";
+import { stemOf } from "./trunk.ts";
 import { drey, habits, scurry, type Squirrel, type Tree, type Woods } from "./squirrel.ts";
 import { poseOf } from "./pose.ts";
 import { shapes } from "./loft.ts";
 
 interface Post extends Tree { skirt?: number }
 /** What the animals ask the city. `people` are those of the crowd, who may walk into a flock or be chased by a goose. */
-export interface City { height: (x: number, y: number) => number | null; wet: (x: number, y: number) => number | null; solid: (x: number, y: number) => boolean; posts: (x: number, y: number, room: number) => Post[]; above: (ax: number, ay: number, bx: number, by: number) => number; deck: (x: number, y: number) => number | null; under: (x: number, y: number) => Under["on"]; /** What he rides, by its name in rides.json; true when only that much is known. */ riding: () => string | boolean | null; people?: () => readonly Person[]; child?: (p: Person) => boolean; /** What a goose can do to him: a step to the side, a wobble, off his ride. */ his?: { push: (dx: number, dy: number) => void; wobbles: (side: number) => void; spills: (vx: number, vy: number, up: number) => void } }
+export interface City { height: (x: number, y: number) => number | null; wet: (x: number, y: number) => number | null; solid: (x: number, y: number) => boolean; posts: (x: number, y: number, room: number) => Post[]; above: (ax: number, ay: number, bx: number, by: number) => number; deck: (x: number, y: number) => number | null; under: (x: number, y: number) => Under["on"]; /** What he rides, by its name in rides.json; true when only that much is known. */ riding: () => string | boolean | null; people?: () => readonly Person[]; child?: (p: Person) => boolean; /** The trees of the block there, as they are drawn. */ grove?: (x: number, y: number) => { rows: Float32Array; type: Uint8Array } | undefined; /** What a goose can do to him: a step to the side, a wobble, off his ride. */ his?: { push: (dx: number, dy: number) => void; wobbles: (side: number) => void; spills: (vx: number, vy: number, up: number) => void; lies?: () => boolean } }
 interface Point { x: number; y: number; z: number }
 interface Skein { birds: Shown[]; from: readonly [number, number]; way: number; at: number; high: number; long: number; calls: number }
 interface Drey { home: Home; all: Squirrel[]; folk: readonly Passer[] }
-const LOOKS = 0.5, /** He staggers so many metres for so many seconds; SPILLS: the push that brings him off a bike, in m/s; the speed he had is added to it. By the War Memorial nobody is pecked. */ STEP = 0.6, STAGGERS = 0.28, SPILLS = 1.5, HUSH = 120, FORGETS = 1.4, LEVEL = 2.5, SHORE = 1.3, ROOM = 0.45, TIGHT = 0.25, JUMP = 45, HEARS = 60, OVER = 170, DARK = 0.6, CROWD = 13, SMALL = 90, TAU = Math.PI * 2, FLAPS = 3.6, LOUD: Partial<Record<string, "shot" | "crash">> = { shot: "shot", blast: "shot", crash: "crash" };
+const LOOKS = 0.5, /** Numbers in one row of a grove, as in green/common.ts. */ ROW = 8, /** He staggers so many metres for so many seconds; SPILLS: the push that brings him off a bike, in m/s; the speed he had is added to it. By the War Memorial nobody is pecked. */ STEP = 0.6, STAGGERS = 0.28, SPILLS = 1.5, HUSH = 120, FORGETS = 1.4, LEVEL = 2.5, SHORE = 1.3, ROOM = 0.45, TIGHT = 0.25, JUMP = 45, HEARS = 60, OVER = 170, DARK = 0.6, CROWD = 13, SMALL = 90, TAU = Math.PI * 2, FLAPS = 3.6, LOUD: Partial<Record<string, "shot" | "crash">> = { shot: "shot", blast: "shot", crash: "crash" };
 
 /** The wild animals of the city. He never hurts one: whatever comes at them, they are gone before it. */
 export const wild = async (scene: THREE.Group | THREE.Scene, camera: THREE.Camera, city: City) => {
@@ -40,7 +41,7 @@ export const wild = async (scene: THREE.Group | THREE.Scene, camera: THREE.Camer
       clear: city.above,
     }];
   }));
-  const woods: Woods = { fits: (x, y) => city.under(x, y) === "bare" && free(x, y, TIGHT), height: city.height, trees: (x, y, room) => city.posts(x, y, room).filter((p) => p.skirt !== undefined) };
+  const woods: Woods = { fits: (x, y) => city.under(x, y) === "bare" && free(x, y, TIGHT), height: city.height, trees: (x, y, room) => city.posts(x, y, room).filter((p) => p.skirt !== undefined), stem: ({ x, y }) => { const g = city.grove?.(x, y); if (g) for (let k = 0; k < g.type.length; k += 1) if (Math.abs(g.rows[k * ROW] - x) < 0.01 && Math.abs(g.rows[k * ROW + 1] - y) < 0.01) return stemOf(g.rows, k * ROW, g.type[k]); return null; } };
   const nowhere = (): boolean => false;
   let t = 0, looked = -1, was = { x: me.x, y: me.y }, speed = 0, speeds = { x: 0, y: 0 }, season = "", skein: Skein | null = null, due = between(geese.skein?.first ?? [0, 0], Math.random);
   const way = (x: number, y: number, up = 0): { left: number; far: number } => { const dx = x - me.x, dy = y - me.y, flat = Math.hypot(dx, dy); return { left: flat < 1 ? 0 : 0.8 * Math.sin(Math.atan2(dy, dx) - me.look), far: Math.hypot(flat, up) }; };
@@ -109,7 +110,7 @@ export const wild = async (scene: THREE.Group | THREE.Scene, camera: THREE.Camer
       if (shoves.left > 0) { const k = Math.min(dt, shoves.left) / STAGGERS; shoves.left -= dt; city.his?.push(shoves.x * k, shoves.y * k); }
       if (now !== season) { season = now; flocks.length = 0; dreys.length = 0; tried.clear(); skein = null; }
       if (t > looked + LOOKS) { looked = t; wakes(month, hour, style); }
-      const him: Him = { x: me.x, y: me.y, far: 0, speed, vx: speeds.x, vy: speeds.y, rides: mountOf(city.riding(), table.rides), lift: me.lift, calm: me.indoors !== null || byGrave(me, HUSH) }, night = uni.uNight.value > DARK;
+      const him: Him = { x: me.x, y: me.y, far: 0, speed, vx: speeds.x, vy: speeds.y, rides: mountOf(city.riding(), table.rides), lift: me.lift, calm: me.indoors !== null || byGrave(me, HUSH), lies: city.his?.lies?.() ?? false }, night = uni.uNight.value > DARK;
       draws.from(camera);
       for (const f of flocks) {
         const g = birds[f.home.of], ground = grounds.get(f.home.of), [{ x, y }] = f.birds, tell = tells.get(f.home.of);

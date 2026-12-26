@@ -1,21 +1,22 @@
 import type { Shown } from "./draw";
 import { between, type Him, lookOf, type Look } from "./flock.ts";
 import { shapes } from "./loft.ts";
+import { type Stem, stemAt } from "./trunk.ts";
 import { eased, type Held, poseOf, type Stance } from "./pose.ts";
 import table from "./wild.json" with { type: "json" };
 
 type Pair = readonly number[];
 type Luck = () => number;
 export interface Tree { x: number; y: number; r: number }
-/** `trees` gives the trunks near a place. */
-export interface Woods { fits: (x: number, y: number) => boolean; height: (x: number, y: number) => number | null; trees: (x: number, y: number, room: number) => readonly Tree[] }
+/** `trees` gives the trunks near a place, `stem` how one of them bends, when that is known. */
+export interface Woods { fits: (x: number, y: number) => boolean; height: (x: number, y: number) => number | null; trees: (x: number, y: number, room: number) => readonly Tree[]; stem?: (tree: Tree) => Stem | null }
 export type Does = "hop" | "dig" | "sit" | "flee" | "up" | "tree" | "down";
 /** `side`: where on the trunk it is. `high`: how far up. */
-export interface Squirrel extends Shown { tail: Held["tail"]; does: Does; until: number; goal: Pair; v: number; tree: Tree | null; side: number; high: number; top: number; foot: number; still: number }
+export interface Squirrel extends Shown { tail: Held["tail"]; does: Does; until: number; goal: Pair; v: number; tree: Tree | null; stem: Stem | null; side: number; high: number; top: number; foot: number; still: number }
 export const habits = { ...table.squirrels, looks: table.squirrels.looks as unknown as readonly Look[] };
 export type Habits = typeof habits;
 
-const TAU = Math.PI * 2, OUT = 0.012, REACH = 0.18, TURNS = 9, QUARTER = Math.PI / 2, HOP = 0.05, WOBBLE = 0.2, ROUND = 2.2;
+const TAU = Math.PI * 2, OUT = 0.012, /** A trunk over its foot, where nothing more is known of it. */ SLIM = 0.65, REACH = 0.18, TURNS = 9, QUARTER = Math.PI / 2, HOP = 0.05, WOBBLE = 0.2, ROUND = 2.2;
 const wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
 const HELD: Held = { turns: [0, 0, 0], yaw: 0, pitch: 0, sit: 0, open: 0, tail: [0, 0, 0] };
 const STANCES: Record<Does, Stance> = { hop: "walk", dig: "graze", sit: "rest", flee: "walk", up: "climb", tree: "stand", down: "climb" };
@@ -26,7 +27,7 @@ export const drey = (h: Habits, { at, r }: { at: Pair; r: number }, many: number
     const a = luck() * TAU, d = Math.sqrt(luck()) * r, x = at[0] + Math.cos(a) * d, y = at[1] + Math.sin(a) * d, z = woods.height(x, y);
     if (z === null || !woods.fits(x, y) || !woods.trees(x, y, h.trees).length) continue;
     const { kind, coat, size } = lookOf(h.looks, luck());
-    out.push({ ...HELD, ...poseOf(kind, "stand"), kind, coat, x, y, z, face: luck() * TAU, size: between(size, luck), tint: 0.9 + luck() * 0.2, phase: 0, stride: 0, flap: 0, beat: 0, roll: 0, lean: 0, aloft: false, does: "dig", until: 0, goal: [x, y], v: 0, tree: null, side: 0, high: 0, top: 0, foot: z, still: luck() });
+    out.push({ ...HELD, ...poseOf(kind, "stand"), kind, coat, x, y, z, face: luck() * TAU, size: between(size, luck), tint: 0.9 + luck() * 0.2, phase: 0, stride: 0, flap: 0, beat: 0, roll: 0, lean: 0, aloft: false, does: "dig", until: 0, goal: [x, y], v: 0, tree: null, stem: null, side: 0, high: 0, top: 0, foot: z, still: luck() });
   }
   return out;
 };
@@ -54,8 +55,8 @@ const climbs = (h: Habits, s: Squirrel, tree: Tree, dt: number, t: number, him: 
     if (scared(h, him, far)) s.does = "up";
     else if (s.high < 0.06) { Object.assign(s, { does: "hop", until: t + 3, lean: 0, tree: null, face: s.side, z: s.foot, goal: [tree.x + Math.cos(s.side) * (tree.r + 3), tree.y + Math.sin(s.side) * (tree.r + 3)] }); return; }
   }
-  const down = s.does === "down", out = tree.r + OUT;
-  Object.assign(s, { x: tree.x + Math.cos(s.side) * out, y: tree.y + Math.sin(s.side) * out, z: s.foot + s.high, face: down ? s.side : s.side + Math.PI, aloft: true, stride: moves ? 0.8 : 0 });
+  const down = s.does === "down", trunk = s.stem ? stemAt(s.stem, s.high) : { x: 0, y: 0, r: tree.r * SLIM }, out = trunk.r + OUT;
+  Object.assign(s, { x: tree.x + trunk.x + Math.cos(s.side) * out, y: tree.y + trunk.y + Math.sin(s.side) * out, z: s.foot + s.high, face: down ? s.side : s.side + Math.PI, aloft: true, stride: moves ? 0.8 : 0 });
   s.lean = (s.lean ?? 0) + ((down ? -QUARTER : QUARTER) - (s.lean ?? 0)) * Math.min(1, dt * 12);
   s.phase += moves ? dt * TAU * 6 : 0;
   Object.assign(s, eased(s, { ...HELD, ...poseOf(s.kind, STANCES[s.does]), yaw: moves ? 0 : 0.7 * Math.sin(t * 0.9 + s.still * 30) }, 6, dt));
@@ -72,7 +73,7 @@ export const scurry = (h: Habits, s: Squirrel, dt: number, t: number, him: Him, 
   if (s.does === "flee" && s.tree) {
     const { x, y, r } = s.tree;
     s.goal = [x, y];
-    if (Math.hypot(x - s.x, y - s.y) < r + REACH) Object.assign(s, { does: "up", side: Math.atan2(s.y - y, s.x - x), high: 0.05, top: between(h.climbs, luck), foot: woods.height(s.x, s.y) ?? s.z, v: 0 });
+    if (Math.hypot(x - s.x, y - s.y) < r + REACH) Object.assign(s, { does: "up", side: Math.atan2(s.y - y, s.x - x), high: 0.05, stem: woods.stem?.(s.tree) ?? null, top: between(h.climbs, luck), foot: woods.height(s.x, s.y) ?? s.z, v: 0 });
     else if (t > s.until) Object.assign(s, { does: "dig", until: t + 2, tree: null });
   }
   if (s.tree && (s.does === "up" || s.does === "tree" || s.does === "down")) { climbs(h, s, s.tree, dt, t, him, far, luck); return; }
