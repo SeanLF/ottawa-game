@@ -12,7 +12,7 @@ import { world } from "../world";
 import { undress } from "../you/who";
 import { kit } from "./kit.ts";
 import { ate, bill, type Dish, heals, type Menu, pays, table } from "./menus.ts";
-import { bars, buys, receipt, sells, type Trade, type Ware } from "./rules.ts";
+import { bars, buys, looked, receipt, sells, type Trade, type Ware } from "./rules.ts";
 
 /** What the bar pours, for how much, and the glass itself: false when he cannot pay. */
 export interface Pour { says: string; price: number; take: () => boolean }
@@ -29,7 +29,11 @@ export const counter = {
   open: (at: Shop): void => { shop = at; done = []; had = []; till.wants("till"); ears.forEach((f) => { f(); }); show("sheet", "shop"); input.layer("sheet", true); },
   buy: (w: Ware): void => {
     const { money, goods } = purse.get();
-    if (bars(w, money, goods) || !trades(buys(w))) return;
+    const { heals: health, looks, trains } = w.gives, { who } = world.get();
+    if (bars(w, money, goods, false, who) || !trades(buys(w))) return;
+    if (health) happen("ate", w.id, health);
+    if (looks) world.set({ who: looked(who, looks) });
+    if (trains) happen("trained", trains.skill, trains.points);
     if (w.gives.wears) { kit.dress(w); undress(); }
     if (w.gives.sobers || w.gives.hearts) clears();
     if (w.gives.rents) { counter.shut(); shop?.rents?.(w.gives.rents); }

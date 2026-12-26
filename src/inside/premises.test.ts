@@ -151,7 +151,7 @@ test("every kind names pieces, colours, hours and a trade that exist", () => {
     for (const w of k.walls) assert.ok(w in table.walls, `${k.id}: ${w}`);
     for (const f of k.floors) assert.ok(f in table.floors, `${k.id}: ${f}`);
     assert.ok(k.id === "bar" ? k.hours === 0 : day.rooms.some((r) => r.room === k.hours), `${k.id}: hours ${k.hours}`);
-    assert.ok(!k.trade || k.trade === "bar" || tradeOf(k.trade), `${k.id}: nothing to sell as ${k.trade}`);
+    assert.ok(k.trade === "bar" || tradeOf(k.trade || k.id), `${k.id}: nothing to sell`);
   }
 });
 test("two rooms that only touch do not cross", () => {

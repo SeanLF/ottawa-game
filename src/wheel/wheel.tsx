@@ -4,8 +4,9 @@ import { factsOf } from "../chrome/facts.ts";
 import { Keys, Sf } from "../chrome/glyphs";
 import { Kbd } from "../chrome/ui/kbd";
 import { useView } from "../chrome/view";
-import { aboutOf, barred, lit, nameOf, numberOf, open, pushed, slotsOf, wants as wanted, wheel } from ".";
-import { pictureOf } from "./pictures.ts";
+import { say } from "../shell/words.ts";
+import { shelf } from "../taking/shelf.ts";
+import { aboutOf, barred, lit, nameOf, numberOf, open, pushed, seenAs, slotsOf, wants as wanted, wheel } from ".";
 import { pages, type Slot } from "./slots.ts";
 import { shortest } from "./swing.ts";
 
@@ -23,6 +24,8 @@ const boxOf = (n: number, of: number): { x: number; y: number; width: number; he
   return { x, y, width: Math.max(...xs) - x, height: Math.max(...ys) - y };
 };
 let turned = 0;
+/** The two buttons that turn the page stand at the ends of the row they turn. */
+const TURNS = "h-7! w-auto! min-w-7! text-sm!";
 const Hub = ({ s, says }: { s: Slot | null; says: string }) => {
   if (!s) return <b className="text-xl font-bold tracking-tight">{says}</b>;
   const wants = barred(s), facts = factsOf(s).slice(0, 3);
@@ -32,12 +35,11 @@ const Hub = ({ s, says }: { s: Slot | null; says: string }) => {
       {wants ? <span className="mt-1.5 flex items-center gap-1.5 text-sm text-muted-foreground"><Sf name={s.hand ? "lock.fill" : "snowflake"} className="size-4" />{wanted(s)}</span>
         : facts.length ? <dl className="mt-2 grid w-34 grid-cols-[auto_1fr] items-center gap-x-2.5 gap-y-1.5 text-left text-xs text-muted-foreground">{facts.map((f) => <div key={f.says} className="contents"><dt>{f.says}</dt><dd className="h-1 overflow-hidden rounded-full bg-foreground/18"><i className="block h-full rounded-full bg-foreground transition-[width] duration-200 ease-sheet" style={{ width: `${Math.round(f.share * 100)}%` }} /></dd></div>)}</dl>
           : <span className="mt-1.5 w-38 text-xs leading-4 text-balance text-muted-foreground">{aboutOf(s)}</span>}
+      {shelf.all(s.id).length > 1 && <span className="mt-2 flex items-center gap-1.5 text-xs font-medium"><Keys action="another" className={TURNS} />{say(`${shelf.all(s.id).length} of these`)}</span>}
       {lit(s) && <span className="mt-2 flex items-center gap-1 text-xs font-medium"><i className="grid size-4 place-items-center rounded-full bg-[#34c759] text-white"><Sf name="checkmark" className="size-2.5" /></i>In use</span>}
     </>
   );
 };
-/** The two buttons that turn the page stand at the ends of the row they turn. */
-const TURNS = "h-7! w-auto! min-w-7! text-sm!";
 /** Held open by one button: what he has, what he rides and what he plays. */
 export const Wheel = () => {
   const now = useView("wheel"), quick = useView("quick"), pad = useView("device") === "pad", finger = useView("device") === "touch", round = useRef<HTMLDivElement>(null), swung = useRef<{ page: number; angle: number } | null>(null);
@@ -63,7 +65,7 @@ export const Wheel = () => {
           {slots.map((one, n) => { const scene = sceneAt(one); return scene && <image key={one.id} href={scene} {...boxOf(n, slots.length)} preserveAspectRatio="xMidYMid slice" clipPath={`url(#cut-${one.id})`} className={cn("transition-[filter] duration-180 ease-sheet", now.at !== null && n !== now.at && "brightness-60 saturate-75")} />; })}
         </svg>
         {slots.map((one, n) => {
-          const way = n / slots.length * 2 * Math.PI, number = numberOf(quick, one), at = n === now.at, scene = sceneAt(one), picture = pictureOf(one.id), far = OUT + (at ? OUTWARD / 2 : 0), wants = barred(one) !== null;
+          const way = n / slots.length * 2 * Math.PI, number = numberOf(quick, one), at = n === now.at, scene = sceneAt(one), picture = seenAs(one), far = OUT + (at ? OUTWARD / 2 : 0), wants = barred(one) !== null;
           return (
             <span key={one.id} role="menuitem" aria-label={nameOf(one)} aria-current={lit(one) || undefined} style={{ left: rem(ACROSS / 2 + far * Math.sin(way)), top: rem(ACROSS / 2 - far * Math.cos(way)) }}
               className={cn("absolute grid -translate-1/2 place-items-center transition-[scale,left,top] duration-180 ease-sheet", slots.length <= 6 ? "size-30" : big ? "size-24" : slots.length <= FULL * 1.5 ? "size-20" : "size-16", at && "scale-114 text-[#1d1d1f]")}>
