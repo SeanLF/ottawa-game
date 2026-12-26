@@ -538,7 +538,7 @@ emotes.begin({ pose: walker.pose, turn: walker.turn, push: (dx, dy) => { site.vi
 witness.begin({ crowd: () => crowd.now ?? null, solid: land.solid, serves: takes.law.is });
 watchers.begin(() => crowd.now ?? null);
 remarks.begin({ crowd: () => crowd.now ?? null, calm: () => world.get().game === "none" && !takes.law.leaves() && !walker.trip() && !walker.seated() && [null, "walk", "skates", "board"].includes(walker.pose().ride) && me.lift < 3 });
-aftermath.begin({ crowd: () => crowd.now ?? null, serves: takes.law.is, push: (dx, dy) => { site.view?.push(dx, dy); }, covers: () => [...(wheels.now?.parked ?? []).filter((p) => p.car), ...(wheels.now?.rides ?? []).filter((r) => r.fleet === "cars" && r.v < 0.3)], up: takes.rises, high: takes.high, falls: tumbling.falls });
+aftermath.begin({ crowd: () => crowd.now ?? null, serves: takes.law.is, push: (dx, dy) => { site.view?.push(dx, dy); }, covers: () => [...(wheels.now?.parked ?? []).filter((p) => p.car), ...(wheels.now?.rides ?? []).filter((r) => r.fleet === "cars" && r.v < 0.3)], up: takes.rises, high: takes.high, falls: tumbling.falls, wakes: tumbling.wakes });
 listens();
 const talk = murmur(), band = music(), din = rumbles(), hisOwn = own(), breath = airs({ wet: (x, y) => land.wet(x, y) !== null, green: (x, y) => soil.under(x, y) === "bare", lamp: () => neon?.now?.close(me.x, me.y) ?? Infinity }), CYCLES = new Set<string>(["bike", "ebike", "cargo"]);
 /** What gives way to him in the streets, and the signal of his ride. */
@@ -551,6 +551,7 @@ tumbling.begins({
   height: (x, y) => levelAt(floor, x, y) ?? 0,
   walls: (x, y) => wallsNear(walker.walls(), x, y, (levelAt(floor, x, y) ?? 0) + 0.5),
   posts: land.posts,
+  free: (x, y) => !land.solid(x, y) && !walker.drowned(x, y),
   wheeled: () => [wheels.now?.rides ?? [], buses.now?.rides ?? [], frost.small(), halted()],
   his: () => { const { ride, x, y, z, face, goes } = walker.pose(), body = ride ? takes.body(ride) : null; return ride && body?.steel ? { of: walker, model: ride, x, y, z, face, vx: goes.x, vy: goes.y, front: body.front, rear: body.rear, wide: body.wide, heavy: weightOf(ride) } : null; },
 });
