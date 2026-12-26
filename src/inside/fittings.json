@@ -86,5 +86,21 @@
   "piano": { "size": [1.5, 2.2], "keeps": "long", "seats": [[0, 1.12, 180]] },
   "made:bar": { "size": [1.8, 0.7], "keeps": "long", "seats": [] },
   "made:duo": { "size": [0.8, 1.7], "keeps": "round", "seats": [[0, 0.62, 180], [0, -0.62, 0]] },
-  "made:bottles": { "size": [1.2, 0.4], "keeps": "long", "seats": [] }
+  "made:bottles": { "size": [1.2, 0.4], "keeps": "long", "seats": [] },
+  "space": { "size": [3.44, 3.1], "keeps": "box", "seats": [] },
+  "shop_cheese": { "size": [3.8, 3], "keeps": "box", "seats": [] },
+  "shop_fish": { "size": [3.8, 3], "keeps": "box", "seats": [] },
+  "shop_maple": { "size": [3.8, 3], "keeps": "box", "seats": [] },
+  "shop_flowers": { "size": [3.8, 3], "keeps": "box", "seats": [] },
+  "shop_bread": { "size": [3.8, 3], "keeps": "box", "seats": [] },
+  "shop_fruit": { "size": [3.8, 3], "keeps": "box", "seats": [] },
+  "shop_greens": { "size": [3.8, 3], "keeps": "box", "seats": [] },
+  "shop_coffee": { "size": [3.8, 3], "keeps": "box", "seats": [] },
+  "shop_crafts": { "size": [3.8, 3], "keeps": "box", "seats": [] },
+  "shop_grill": { "size": [7.4, 3], "keeps": "box", "seats": [[-3.20, 1.95, 180], [-2.48, 1.95, 180], [-1.76, 1.95, 180], [-1.04, 1.95, 180], [-0.32, 1.95, 180], [0.40, 1.95, 180], [1.12, 1.95, 180], [1.84, 1.95, 180]] },
+  "enamel": { "size": [0.5, 0.5], "keeps": "none", "seats": [] },
+  "banner": { "size": [0.8, 0.1], "keeps": "none", "seats": [] },
+  "crates": { "size": [1.1, 0.5], "keeps": "long", "seats": [] },
+  "made:perch": { "size": [2.5, 1.2], "keeps": "long", "seats": [] },
+  "made:chalk": { "size": [1.9, 0.1], "keeps": "none", "seats": [] }
 }

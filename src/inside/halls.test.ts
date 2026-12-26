@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { apart, gateOf, heightOf, partsOf, placed, planOf, staged } from "./blueprint.ts";
+import { apart, doorsOf, gateOf, heightOf, partsOf, placed, planOf, staged } from "./blueprint.ts";
 import { type Kit, laidOf, roundsOf, seatsIn, type Stuff, vacant, wallsOf } from "./fittings.ts";
 import { HALLS } from "./halls.ts";
 import { lanes } from "./lanes.ts";
@@ -60,6 +60,18 @@ for (const h of HALLS.flatMap((one) => one.cities.map((style) => { const h = sta
     assert.equal(door.within(x, y, d.porch?.foot ?? d.street), null);
     assert.equal(door.within(...page([0, 0.4]), d.street), d.level);
     assert.equal(walk.ground(...page([0, h.door.thick + 0.5]), d.street), d.street + heightOf(h, d.level));
+  });
+  if (h.gates.length) test(`${h.name}: every other door leads in and out as well, from the street before it into the hall`, () => {
+    const doors = doorsOf(h);
+    for (const [k, d] of plan.doors.entries()) {
+      if (!k) continue;
+      const { at: [x, y], turn, foot, to } = doors[k], a = turn * Math.PI / 180, on = (far: number): Point => page([x + Math.cos(a) * far, y + Math.sin(a) * far]), lane = door.lane(...on(-0.2), h.street + foot);
+      assert.ok(lane && Math.abs(lane.floor(...on(-0.2)) - h.street - foot) < 0.1, `no way through ${to}`);
+      assert.equal(door.within(...on(-0.4), h.street + foot), null, to);
+      assert.equal(door.within(...on(0.4), d.street), d.level, to);
+      const [ix, iy] = [x + Math.cos(a) * (h.door.thick + 0.6), y + Math.sin(a) * (h.door.thick + 0.6)];
+      assert.ok(reached.some(([p, q]) => Math.hypot(p - ix, q - iy) < STEP), `nobody comes to the door to ${to}`);
+    }
   });
   test(`${h.name}: everybody and every seat is on a floor and in no wall`, () => {
     const seats = seatsIn(things), apartFrom = (at: readonly number[]): boolean => wallsOf(things, h.levels[0].level).length === 0 || !seats.some((s) => Math.hypot(s.at[0] - at[0], s.at[1] - at[1]) < 0.3), spots = [...seats.map((s) => ({ ...s, own: true })), ...h.people.filter((p) => p.up === 0).map((p) => ({ ...p, own: !apartFrom(p.at) })), ...h.plants.map((p) => ({ ...p, own: false }))].map((p) => ({ level: p.level, at: p.at as Point, own: p.own }));

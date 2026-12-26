@@ -5,6 +5,7 @@ import { raise } from "../raised";
 import { porched } from "../through";
 import { cheeksOf, floorsOf } from "./approach";
 import { apart, type Blueprint, planOf, type Style, staged } from "./blueprint";
+import { canopyOf } from "./canopies";
 import { hall } from "./hall";
 import { HALLS } from "./halls";
 import type { World } from "./house";
@@ -29,7 +30,7 @@ interface City { outdoors: THREE.Scene; renderer: THREE.WebGLRenderer; camera: T
 export const buildings = ({ outdoors, renderer, camera, mall, past, stand, blocks, height, frees }: City) => {
   const sites: Site[] = HALLS.map((h) => ({ h, outline: planOf(h).outline, now: null, next: null })), style = (): Style => world.get().style, stood = ({ h }: Site): boolean => h.cities.includes(style()), centre = (): Inside | null => (past() ? null : mall());
   for (const { h } of sites) if (h.approach) raise(floorsOf(h), cheeksOf(h), { alone: true, stands: () => h.cities.includes(style()) });
-  for (const porch of HALLS.map(porchOf)) if (porch) porched(porch);
+  for (const porch of [...HALLS.map(porchOf), ...HALLS.map(canopyOf)]) if (porch) porched(porch);
   const knocks = HALLS.filter((h) => h.visits).map(knock);
   let view: ReturnType<typeof portal> | null = null;
   const lens = (): ReturnType<typeof portal> => (view ??= portal(renderer));

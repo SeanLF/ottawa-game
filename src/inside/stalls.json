@@ -1,0 +1,20 @@
+{
+  "why": "What a covered market sells. `thing` is drawn by market.ts, `piece` is a model of the outdoor market in /models/kit; `size` is its width and depth, `counter` and `keeper` how far before its middle the till and the seller are. `kind` says which trade of src/shops sells there.",
+  "goods": {
+    "cheese": { "thing": "shop_cheese", "size": [3.8, 3], "counter": 0.96, "keeper": -0.15, "kind": "market" },
+    "fish": { "thing": "shop_fish", "size": [3.8, 3], "counter": 0.96, "keeper": -0.15, "kind": "market" },
+    "maple": { "thing": "shop_maple", "size": [3.8, 3], "counter": 0.96, "keeper": -0.15, "kind": "market" },
+    "flowers": { "thing": "shop_flowers", "size": [3.8, 3], "counter": 0.9, "keeper": -0.15, "kind": "market" },
+    "bread": { "thing": "shop_bread", "size": [3.8, 3], "counter": 0.96, "keeper": -0.15, "kind": "bakery" },
+    "fruit": { "thing": "shop_fruit", "size": [3.8, 3], "counter": 0.9, "keeper": -0.15, "kind": "market" },
+    "greens": { "thing": "shop_greens", "size": [3.8, 3], "counter": 0.9, "keeper": -0.15, "kind": "market" },
+    "coffee": { "thing": "shop_coffee", "size": [3.8, 3], "counter": 0.96, "keeper": -0.15, "kind": "coffee" },
+    "crafts": { "thing": "shop_crafts", "size": [3.8, 3], "counter": 0.96, "keeper": -0.15, "kind": "crafts" },
+    "grill": { "thing": "shop_grill", "size": [7.4, 3], "counter": 0.96, "keeper": -0.15, "kind": "fast_food" },
+    "stand_blooms": { "piece": "stall_blooms", "size": [3.44, 3.1], "counter": 0.6, "keeper": -0.6, "kind": "market" },
+    "stand_flowers": { "piece": "stall_flowers", "size": [3.44, 3.1], "counter": 0.6, "keeper": -0.6, "kind": "market" },
+    "stand_orchard": { "piece": "stall_orchard", "size": [3.44, 3.1], "counter": 0.6, "keeper": -0.6, "kind": "market" },
+    "stand_maple": { "piece": "stall_maple", "size": [3.44, 3.1], "counter": 0.6, "keeper": -0.6, "kind": "market" },
+    "stand_bakery": { "piece": "stall_bakery", "size": [3.44, 3.1], "counter": 0.6, "keeper": -0.6, "kind": "bakery" }
+  }
+}
