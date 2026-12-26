@@ -3,7 +3,7 @@
   "each": 2.5, "least": 5, "tab": -260,
   "weather": { "more": 1.25, "hot": [11, 12, 1, 2, 3], "cold": [6, 7, 8] },
   "kitchens": {
-    "vegetarian": { "says": "Vegetarian kitchen", "from": ["vegan_restaurant", "vegetarian_restaurant", "health_food_restaurant"], "called": ["vegan", "vegetarian", "vegetalien", "pure kitchen"], "sections": [
+    "vegetarian": { "says": "Vegetarian kitchen", "from": ["vegan_restaurant", "vegetarian_restaurant"], "called": ["vegan", "vegetarian", "vegetalien", "pure kitchen"], "sections": [
       { "says": "Starters", "dishes": ["lentil-soup", "hummus", "cauliflower", "garden-salad"] },
       { "says": "Mains", "dishes": ["garden-bowl", "risotto", "veggie-burger", "vegetable-curry"] },
       { "says": "Sweets and drinks", "dishes": ["carrot-cake", "chai", "lemonade", "tap-water"] }

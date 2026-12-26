@@ -29,7 +29,7 @@ import { lampsAt, shell } from "./shoproom";
 import { surroundings } from "./surroundings";
 import { swings } from "./swing";
 import { type Goods, things } from "./things";
-import { tillAt } from "./till";
+import { greets, tillAt } from "./till";
 
 /** Metres to a door within which its shop is built, beyond which it goes again, and within which one looks in through the glass. */
 const NEAR = 32, FAR = 46, SHOWS = 15, MOST = 3, CLOSER = 5, REACH = 3, SCAN = 0.4, BITE = 2.5, /** The same while he already stands before a front whose room is not there. */ HASTE = 7, WAKE = 2.4, CELL = 128, PATIENCE = 600, SKY = 2, SUN = 0.95, QUIET = 0.2, PEOPLE = 9973;
@@ -109,7 +109,7 @@ export const street = ({ outdoors, renderer, camera, view, blocks, height, taken
       draw: (city) => { for (const s of live) s.all.visible = s === own; base.draw(city); },
       look: (z) => { if (!within()) doors.street.visible = false; return base.look(z); },
       posts: (x, y, z) => [...(goods?.posts(x, y, z) ?? []), ...(layers().people ? standers?.posts(x, y, z) ?? [] : [])] as ReturnType<Inside["posts"]>,
-      till: (z) => (within() && goods && standers && layers().people && tillAt(puts, standers.here(), { x: me.x, y: me.y, z, look: me.look }) ? story.rooms[0] : null),
+      till: (z, anywhere) => (within() && goods && standers && layers().people && (anywhere ? greets : tillAt)(puts, standers.here(), { x: me.x, y: me.y, z, look: me.look }) ? story.rooms[0] : null),
       seen: () => guests.map((g): [number, number, number] => [g.x, g.y, g.z]),
       called: () => premise.name,
       label: () => premise.name,

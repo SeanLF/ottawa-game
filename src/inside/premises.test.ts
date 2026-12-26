@@ -24,7 +24,7 @@ import { on, type Plan, type Point, type Segment } from "./plan.ts";
 import { before, boxOf, crosses, idOf, kindOf, kinds, paged, premises, type Front, type House, type Premise } from "./premises.ts";
 import table from "./premises.json" with { type: "json" };
 import { ground as circles } from "./rounds.ts";
-import { tillAt } from "./till.ts";
+import { greets, tillAt } from "./till.ts";
 
 const CITY = process.env.CITY ?? "http://127.0.0.1:8318", up = await fetch(`${CITY}/frame`).then((r) => r.ok, () => false), skip = up ? false : "the data server is away";
 const ask = async <T>(path: string): Promise<T> => (await fetch(CITY + path)).json() as Promise<T>, floats = (s: string): Float32Array => { const b = Buffer.from(s, "base64"); return new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + (b.byteLength & ~3))); };
@@ -125,6 +125,8 @@ test("from the door a way as wide as 0.9 m leads to the till of every shop, and 
     if (!there) shutOff.push(`${p.id} (${p.kind.id}) ${(p.half * 2).toFixed(1)} x ${p.deep.toFixed(1)}`);
     const people = guests(s, puts, plan, p.seed % 9973 + 1), spot = paged(p, own(p, till.x, till.y)[0], own(p, till.x, till.y)[1] - 1.2);
     if (!tillAt(puts, people, { x: spot[0], y: spot[1], z: p.street, look: p.facing })) alone.push(`${p.id}: nobody at the till`);
+    const [dx, dy] = paged(p, 0, sillAt + 0.3);
+    if (!greets(puts, people, { x: dx, y: dy, z: p.street, look: p.facing })) alone.push(`${p.id}: nobody greets him at the door`);
     for (const g of people) if (!on(s.plates, g.x, g.y)) alone.push(`${p.id}: somebody outside`);
     if (puts.length < p.half * 2 * p.deep / 14) thin.push(`${p.id} (${p.kind.id}): ${puts.length} things on ${Math.round(p.half * 2 * p.deep)} m2`);
     assert.ok(s.rooms[0].solid.every((w) => people.every((g) => off(w, g.x, g.y) > 0.15)), p.id);
