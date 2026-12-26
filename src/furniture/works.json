@@ -158,14 +158,14 @@
   {
     "name": "Territorial Prerogative",
     "at": [-44.29, 244.96],
-    "face": -1.04,
+    "face": -0.83,
     "see": 300,
     "near": 55,
     "parts": [["sparks_bear"]],
-    "solid": [[0, -0.6, 0.6], [0, 0.1, 0.75], [0, 0.8, 0.55]],
+    "solid": [[0, -0.75, 0.6], [0, 0, 0.85], [0, 0.75, 0.6]],
     "instead": [[-44.29, 244.96, 2]],
-    "credit": {"at": [0.6, 1.9], "lines": ["Territorial Prerogative", "Bruce Garner", "Bronze, 1980"]},
-    "from": "Artist and 1980: https://publications.gc.ca/collections/collection_2016/pch/CH4-160-2016-eng.pdf. Place: OpenStreetMap node 4427105392, Sparks and Metcalfe. Form after a photo of May 2010 (CC BY-SA 3.0) on Wikimedia Commons that were only looked at. Size and the way it faces are estimates; the cub that belongs to it is left out, no photo shows it."
+    "credit": {"at": [0.5, 1.7], "lines": ["Territorial Prerogative", "Bruce Garner", "Bronze, 1980"]},
+    "from": "Artist and 1980: https://publications.gc.ca/collections/collection_2016/pch/CH4-160-2016-eng.pdf. Place: OpenStreetMap node 4427105392, Sparks and Metcalfe. Form, cub and direction after photos of 3 September 2016, 18 May and 23 June 2019 (CC BY-SA 4.0) on Wikimedia Commons that were only looked at. The size is an estimate from the people beside it."
   },
   {
     "name": "Oscar Peterson",
@@ -205,13 +205,13 @@
   {
     "name": "Joy",
     "at": [18.8, 288.4],
-    "face": -2.61,
+    "face": -1.04,
     "see": 220,
     "near": 45,
     "parts": [["joy"]],
-    "solid": [[0, -0.5, 0.5], [0, 0.5, 0.5], [-0.5, 0, 0.4]],
-    "credit": {"at": [0.6, 1.7], "lines": ["Joy", "Bruce Garner", "Welded copper, 1970"]},
-    "from": "A family in a moment of joy, welded copper: https://www.canada.ca/en/canadian-heritage/services/art-monuments/public-art/joy.html; artist and 1970: https://publications.gc.ca/collections/collection_2016/pch/CH4-160-2016-eng.pdf. Place: OpenStreetMap node 7387699811 and the 2020 laser scan. Form after the small photo on the first page, which was only looked at; how many dance, and their size, are estimates."
+    "solid": [[0.5, -0.5, 0.55], [0.5, 0.5, 0.55], [-0.5, -0.5, 0.55], [-0.5, 0.5, 0.55]],
+    "credit": {"at": [0.9, 1.6], "lines": ["Joy", "Bruce Garner", "Welded copper, 1970"]},
+    "from": "A family in a moment of joy, welded copper: https://www.canada.ca/en/canadian-heritage/services/art-monuments/public-art/joy.html; artist and 1970 from its plaque. Place: OpenStreetMap node 7387699811 and the 2020 laser scan. Form and direction after photos of 3 September 2016 and 18 May 2019 (CC BY-SA 4.0) on Wikimedia Commons that were only looked at. The size is an estimate."
   },
   {
     "name": "Terry Fox",
@@ -222,8 +222,8 @@
     "parts": [["terry_fox"]],
     "solid": [[-0.55, 0, 0.7], [0.55, 0, 0.7]],
     "instead": [[-310.49, 95.08, 2]],
-    "credit": {"at": [0.7, 1.5], "lines": ["Terry Fox", "John Hooper", "Bronze, 1983"]},
-    "from": "Artist and 1983: https://ottawa.ca/en/arts-heritage-and-events/public-art/art-search/terry-fox-memorial-statue; on Sparks Street since June 2024: https://ca.news.yahoo.com/terry-fox-statue-moves-sparks-183924602.html. Place: 2.5 m along the street from OpenStreetMap node 5772131688, so that no lamp stands before him. Form after the photo of the new place at https://www.ctvnews.ca/ottawa/article/terry-fox-statue-relocated-in-downtown-ottawa/, which was only looked at. Size and the way he faces are estimates; the face is left plain on purpose."
+    "credit": {"at": [-1.3, 1.35], "lines": ["Terry Fox", "John Hooper", "Bronze, 1983"]},
+    "from": "Artist and 1983: https://ottawa.ca/en/arts-heritage-and-events/public-art/art-search/terry-fox-memorial-statue; on Sparks Street since June 2024: https://ca.news.yahoo.com/terry-fox-statue-moves-sparks-183924602.html. Place: 2.5 m along the street from OpenStreetMap node 5772131688, so that no lamp stands before him. Form after the photo of the new place at https://www.ctvnews.ca/ottawa/article/terry-fox-statue-relocated-in-downtown-ottawa/, which was only looked at. Of the artificial leg that photo shows only the shoe behind the left ankle; socket, hinge and shank are drawn plainly. Size and the way he faces are estimates; the face is left plain on purpose."
   },
   {
     "name": "The Secret Bench of Knowledge",
