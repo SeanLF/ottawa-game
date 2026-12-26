@@ -41,6 +41,7 @@ import { skid } from "../rides/skid";
 import type { Small } from "../rounds";
 import type { Parked, Ride } from "../traffic";
 import { CLOSED } from "../planes/closed.ts";
+import { hunting } from "../air/hunting.ts";
 import { FIGHTER, HELI, heliOf, KINDS as PLANES } from "../planes/hull.ts";
 import { hallowed } from "../planes/alone.ts";
 import { ignites, row as blast } from "../planes/blast.ts";
@@ -85,7 +86,7 @@ import { beside, headway, landing, meant, rides, type Spot } from "./taking.ts";
 import { wanted } from "./wanted.ts";
 import { whistle } from "./whistle.ts";
 
-export type Site = Pick<Stage, "yard" | "built" | "crowd" | "player" | "free" | "street" | "pose" | "turn" | "stands" | "ground" | "posts" | "view" | "rolling" | "throws" | "pushes" | "rises" | "brings" | "docks" | "machines" | "lends" | "above" | "under" | "house">;
+export type Site = Pick<Stage, "yard" | "water" | "built" | "crowd" | "player" | "free" | "street" | "pose" | "turn" | "stands" | "ground" | "posts" | "view" | "rolling" | "throws" | "pushes" | "rises" | "brings" | "docks" | "machines" | "lends" | "above" | "under" | "house">;
 type Loose = Folk["herd"][number];
 /** The cargo bikes that stand about in Solarpunk are there to be taken. */
 const cargo = (): Stand[] => loan.map(({ x, y, turn }, seed) => ({ kind: "cargo", x, y, face: turn, seed }));
@@ -103,7 +104,7 @@ export const taking = (site: Site, buses: (x: number, y: number) => Iterable<Bus
   const engine = hum();
   let tyres: ReturnType<typeof skid> | null = null, smoke: ReturnType<typeof plume> | null = null, rode = site.pose().ride;
   const posts = guards(site, (p) => gun?.fallen(p) ?? false);
-  const air = drones(site.view, site.above?.top ?? (() => 0), sound);
+  const air = drones(site.view, site.above?.top ?? (() => 0), sound), chopper = hunting(site);
   const law = wanted(site, sound, () => { const own = taken.now; if (glass.drove()) glass.bars(); gun?.calm(); if (jet.now) { const thing = jets.says(); jets.drops(site.free); return thing; } if (offered.carried) { offered.off = true; return "tram"; } if (!own) return ""; leave(); world.set({ ride: "walk" }); return rides.takes[own.model].says; }, (p) => gun?.fallen(p) ?? false, { ...posts, serves: (p) => posts.serves(p) || robbed.police.get(p) === true, wears: (p) => robbed.police.has(p) });
   /** The wrecks and the airliners that he crashed: all that burns. */
   const fires = (): Fire[] => [...[...wrecks.keys()].map((one) => { const front = (motorOf(one.model)?.front ?? 2) * 0.62; return { of: one, x: one.x + Math.cos(one.face) * front, y: one.y + Math.sin(one.face) * front, z: one.z, room: ROOM }; }), ...jet.left.filter((p) => p.wreck).map((p) => ({ of: p, x: p.x, y: p.y, z: p.z, room: ROOM * 2 })), ...jet.blasts.filter((b) => b.into !== "water").map((b) => ({ of: b, x: b.x, y: b.y, z: b.floor, room: ROOM * 2 }))];
@@ -597,7 +598,7 @@ export const taking = (site: Site, buses: (x: number, y: number) => Iterable<Bus
     return true;
   };
   return {
-    law, /** Something small brings him down from what he rides. */ spills: (vx: number, vy: number, up: number): boolean => { if (young()) return false; if (taken.now) leave(); world.set({ ride: "walk" }); return site.throws(vx, vy, up); },
+    law, hunt: chopper.now, /** Something small brings him down from what he rides. */ spills: (vx: number, vy: number, up: number): boolean => { if (young()) return false; if (taken.now) leave(); world.set({ ride: "walk" }); return site.throws(vx, vy, up); },
     /** He stands again and may fall again. */ rises: (p: Person): void => { gun?.rises(p); }, high: (p: Person): number => gun?.high(p) ?? 0,
     /** Who sits at the wheel of a ride, in the clothes of the trade: null while nobody in particular does. */
     drives: (r: Ride): string | null => (r.rider || r.team ? null : robbed.driver(r.model, r.own)),
@@ -617,7 +618,7 @@ export const taking = (site: Site, buses: (x: number, y: number) => Iterable<Bus
       }
       const crowd = site.crowd(), pose = site.pose(), own = taken.now, here = site.player();
       if (strong.holds()) strong.step(dt, pose, years().size, tiny() && !pose.ride && !pose.sits && !small.led && !me.indoors && world.get().game === "none" && !past() && !me.dream, uni.uT.value);
-      if (crowd && ruled !== crowd) { ruled = crowd; crowd.minds({ least: 0, begin: () => {}, of, placed: () => law.placed() }); gun = armed(crowd, site.view, { ...law, flyers: air.bodies, grounds: (id, way, push) => { air.down(id, way, push); if (minded()) law.notes("drone"); }, drawn: pulled, frees, cyclists: () => (site.street()?.rides ?? []).filter((r) => r.fleet === "bikes" && mayFall(r, r.rider !== null && !!rowOf(site.street()?.who(r) ?? "").spared)), unseats: (r, way) => { const street = site.street(), off = street && unseat(street, crowd, r, way); if (street && off?.bike) { const one = off.bike; stay(one, "", () => street.parked.includes(one), () => { street.unpark(one); }, "lies"); } return off?.who ?? null; } }, (what) => {
+      if (crowd && ruled !== crowd) { ruled = crowd; crowd.minds({ least: 0, begin: () => {}, of, placed: () => law.placed() }); gun = armed(crowd, site.view, { ...law, flyers: () => [...air.bodies(), ...chopper.bodies()], grounds: (id, way, push) => { if (id === chopper.id) { if (chopper.down()) did("shotheli", true); return; } air.down(id, way, push); if (minded()) law.notes("drone"); }, drawn: pulled, frees, cyclists: () => (site.street()?.rides ?? []).filter((r) => r.fleet === "bikes" && mayFall(r, r.rider !== null && !!rowOf(site.street()?.who(r) ?? "").spared)), unseats: (r, way) => { const street = site.street(), off = street && unseat(street, crowd, r, way); if (street && off?.bike) { const one = off.bike; stay(one, "", () => street.parked.includes(one), () => { street.unpark(one); }, "lies"); } return off?.who ?? null; } }, (what) => {
         if (what === "bang" && law.leaves()) law.notes(what); else did(what, true);
         if (what !== "memorial" || !minded()) return;
         gun?.calm();
@@ -653,11 +654,12 @@ export const taking = (site: Site, buses: (x: number, y: number) => Iterable<Bus
       /** Up there no officer sees him, so they send what flies. Never in the 1890s, and never near the War Memorial. */
       const steel = pose.ride !== null && rows[pose.ride as Vehicle].engine !== undefined, looks = { ride: own ? `${own.model} ${own.paint}` : pose.ride ?? "", suit: steel || jet.now ? null : kit.lent() ? "lent" : kit.worn() ?? "own" }, noticed = crouched().seen * law.known(looks);
       const over = air.step(dt, { seen: noticed, z: pose.z, leaves: minded() && !past() && !law.held() && !byGrave(me, GRAVE.far + fleet.shy) ? law.leaves() : 0, covered: !out || (site.above?.covered() ?? false) });
+      const above = chopper.step(dt, { z: pose.z, seen: noticed, covered: !out || (site.above?.covered() ?? false), leaves: minded() && !past() && !law.held() ? law.leaves() : 0 });
       const motor = steel, hides = !out || me.lift > 6 || offered.carried || jet.now !== null;
       /** By car they come where there are cars, for whoever is on the street. */
-      const road = cops.step(dt, { leaves: minded() && !past() && world.get().style !== "solarpunk" && !law.held() ? law.leaves() : 0, also: over.seen || law.sees(), z: pose.z, sits: motor ? "car" : pose.ride ? "light" : "foot", heavy: weightOf(pose.ride), body: bodyOf((pose.ride ?? "walk") as Vehicle), face: pose.face, vx: pose.goes?.x ?? 0, vy: pose.goes?.y ?? 0, gone: hides, seen: noticed }), all = { seen: over.seen || road.seen || road.told || (gun?.known() ?? false), knows: road.knows, hits: over.hits, arrows: [...over.arrows, ...road.arrows], held: road.held };
+      const road = cops.step(dt, { leaves: minded() && !past() && world.get().style !== "solarpunk" && !law.held() ? law.leaves() : 0, also: over.seen || above.seen || law.sees(), z: pose.z, sits: motor ? "car" : pose.ride ? "light" : "foot", heavy: weightOf(pose.ride), body: bodyOf((pose.ride ?? "walk") as Vehicle), face: pose.face, vx: pose.goes?.x ?? 0, vy: pose.goes?.y ?? 0, gone: hides, seen: noticed }), all = { seen: over.seen || above.seen || road.seen || road.told || (gun?.known() ?? false), knows: road.knows, hits: over.hits, arrows: [...over.arrows, ...above.arrows, ...road.arrows], held: road.held };
       if (minded()) law.step(dt, { looks, above: all, siege: gun?.siege() ?? null, here: here !== null, speed: pose.speed, riding: pose.ride !== null, carried: offered.carried || !!pose.sits, inside: jet.now !== null || (own !== null && rows[own.ride].engine !== undefined), robbed: robbed.angry() }); else law.drop(dt);
-      const spots = [...over.spots, ...road.spots];
+      const spots = [...over.spots, ...above.spots, ...road.spots];
       if (spots.length || flown.length) { lights.now = [...lights.now.filter((l) => !flown.includes(l)), ...spots]; flown = spots; }
       /** On a roof he can defend himself against what flies. */
       const roofed = out && !jet.now && !pose.ride && site.above !== undefined && me.lift > 1 && Math.abs(pose.z - site.above.top(me.x, me.y)) < PERCHES;

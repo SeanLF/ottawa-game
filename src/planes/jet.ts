@@ -16,11 +16,13 @@ import { sounds } from "../games/sounds.ts";
 export interface Parked { id: number; kind: number; coat: number; x: number; y: number; z: number; way: number; mine?: boolean; wreck?: boolean; /** How much of a wreck still burns, from 1 to 0. */ burns?: number; /** It is taking off or has just landed: solid, but too fast to get in. */ rolls?: boolean; /** The stand it came from. */ stand?: number; /** How broken it is, from 0 to 1. */ harm?: number; /** On a roof, so many metres over the ground. */ perch?: number; /** Which parts have dents: 1, 2, 4 and 8 in the order of `PARTS`. */ marks?: number }
 /** A plane that he jumped out of. `tops`: the highest thing at a place, from the sea up. */
 export interface Empty extends Alone { id: number; kind: number; coat: number; marks?: number; tops: (x: number, y: number) => number | null }
+/** Somebody else's in the air that comes because of him: the police, or the Air Force. `z` from the sea up. */
+export interface Guest { id: number; kind: number; x: number; y: number; z: number; way: number; pitch: number; bank: number; speed: number; flies: boolean; smokes?: boolean }
 /** Where one went into the water, and since when. */
 export interface Fumes { x: number; y: number; z: number; t: number }
 const KEEPS = 4, SHOW = 2600, LEARNS = 6000, NEW: Parked = { id: -1, kind: 0, coat: 0.3, x: 0, y: 0, z: 0, way: 0, mine: true };
 /** The one he has, those he could take, those he left behind and the stands that are empty since. `inside` while the camera is in the cockpit. */
-export const jet: { now: Parked | null; run: Run; near: readonly Parked[]; left: Parked[]; gone: Set<number>; inside: boolean; empty: Empty[]; fumes: Fumes[]; blasts: Blast[]; soots: Soot[]; /** The rides that burn. */ flames: Flames[]; /** How hard the engines work, 0 to 1. */ works: number } = { now: null, run: parked(0), near: [], left: [], gone: new Set(), inside: false, empty: [], fumes: [], blasts: [], soots: [], flames: [], works: 0 };
+export const jet: { now: Parked | null; run: Run; near: readonly Parked[]; left: Parked[]; gone: Set<number>; inside: boolean; empty: Empty[]; fumes: Fumes[]; blasts: Blast[]; soots: Soot[]; /** The rides that burn. */ flames: Flames[]; /** Who follows him in the air. */ guests: Guest[]; /** How hard the engines work, 0 to 1. */ works: number } = { now: null, run: parked(0), near: [], left: [], gone: new Set(), inside: false, empty: [], fumes: [], blasts: [], soots: [], flames: [], guests: [], works: 0 };
 let had: Fly = "arms", last = -1, tells = 0;
 const says = (): string => KINDS[jet.now?.kind ?? 0].says;
 const STOREY = 3, NEAR = 40, BESIDE = 45, { play, rush, tone } = sounds();
