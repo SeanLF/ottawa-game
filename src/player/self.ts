@@ -35,7 +35,7 @@ import { type Curves, type Feet, FIRM, LOOSE, planted } from "./turns.ts";
 import { offered } from "../seats/places.ts";
 import { feet as soles } from "../sound/steps.ts";
 
-const EMOTES = "me-emotes-1", CROUCH = "me-crouch-2", WARMS = 3, DEEP = 400, SOON = 4, NEAR = 1.0, OWN = 0.15, NOD = 16, FLAT = 1.5, THICK = 0.16, /** Further than this in one picture he was put somewhere. */ PUT = 3, /** From this part of the way down he lies, and holds a gun as he does on a ride. */ PRONE = 0.3, /** How far that body is tipped over forward for his arm: with the gun at his side, and with it pointing ahead. */ TIPPED = [Math.PI / 2, 0.6] as const;
+const EMOTES = "me-emotes-1", CROUCH = "me-crouch-3", WARMS = 3, DEEP = 400, SOON = 4, NEAR = 1.0, OWN = 0.15, NOD = 16, FLAT = 1.5, THICK = 0.16, /** Further than this in one picture he was put somewhere. */ PUT = 3, /** From this part of the way down he lies, and holds a gun as he does on a ride. */ PRONE = 0.3, /** How far that body is tipped over forward for his arm: with the gun at his side, and with it pointing ahead. */ TIPPED = [Math.PI / 2, 0.6] as const;
 const get = async (file: string): Promise<Response> => { const r = await fetch(`/models/folk/${file}`); if (!r.ok) throw new Error(`${file} ${r.status}`); return r; };
 const half = (file: string): Promise<Uint16Array> => get(file).then((r) => r.arrayBuffer()).then((b) => new Uint16Array(b));
 const jumps = async (): Promise<{ made: Jumper; bones: string[] }> => { const [about, own, walks] = await Promise.all([get("me-jumps-1.json").then((r) => r.json() as Promise<Jumps>), half("me-jumps-1.bones"), half(`${MOVES}.bones`)]); return { made: jumper(about, own, walks), bones: about.bones }; };
@@ -86,7 +86,7 @@ export const self = async (scene: THREE.Scene, player: Player) => {
   return (dt: number, outside: boolean): void => {
     const now = player.pose();
     nod += (now.jolt - nod) * (1 - Math.exp(-NOD * dt));
-    const p = { ...now, nod }, seen = outside && p.known && p.far > NEAR, /** The basket is round him when he looks with his own eyes, and in flight he sees himself. */ within = !seen && outside && p.known && (p.fly === "balloon" || p.fly === "arms"), sees = within && p.far < OWN ? p.eyes : null, other = taken.now?.ride === p.ride ? taken.now : null, comes = p.ride ? fetched(p.ride, other) : p.fly ? flew(p.fly) : p.sits ? seated() : null, drawn = comes && cold.has(comes) ? null : comes;
+    const p = { ...now, nod }, seen = outside && p.known && p.far > NEAR, /** The basket is round him when he looks with his own eyes, and in flight he sees himself. */ within = !seen && outside && p.known && (p.fly === "balloon" || p.fly === "arms"), sees = within && p.far < OWN ? p.eyes : null, other = taken.now?.ride === p.ride ? taken.now : null, comes = p.ride ? fetched(p.ride, other) : p.fly ? flew(p.fly) : p.sits ? seated() : null, drawn = comes && cold.has(comes) ? null : comes, fell = p.lost && taken.now?.ride === p.lost.ride ? taken.now : null, slid = p.lost && outside ? fetched(p.lost.ride as Vehicle, fell) : null;
     if (soon > 0 && outside && (soon -= dt) <= 0) flew("arms");
     around(dt, p);
     chute(dt, p);
@@ -99,6 +99,7 @@ export const self = async (scene: THREE.Scene, player: Player) => {
       const left = draw && cold.get(draw);
       /** The first pictures of something new do not reach the screen, so it is drawn deep under the street before it takes over. */
       if (draw && left && p.known) { draw(dt, { ...p, z: p.z - DEEP }); if (left > 1) cold.set(draw, left - 1); else { cold.delete(draw); if (draw !== comes) draw(dt, null); } }
+      else if (draw && draw === slid && p.lost) draw(dt, { ...p, ...p.lost, lean: 0, ahead: Math.hypot(p.lost.vx, p.lost.vy), nod: 0, down: 0, trick: null, paint: fell?.paint, empty: p.lost });
       else { hold.astride = draw === drawn ? arms : null; draw?.(dt, (seen || within) && draw === drawn ? { ...p, paint: other?.paint, within, sees, holds: hold.now !== null } : null); hold.astride = null; }
     }
     const held = p.ride ? null : hold.now, shown = seen && !drawn, afoot = !p.ride && !p.fly && !p.sits && !p.flat, squat = crouched(), lower = squat.much > 0 && afoot && bends && leaps ? bends : null, prone = lower !== null && squat.lies > PRONE, /** What he has in his hands on his belly. */ grips = prone && held && !held.swings ? held : null;

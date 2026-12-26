@@ -92,7 +92,8 @@ export const snowmobile = async (scene: THREE.Scene, row: Wheels): Promise<Drawe
     rear.color.setHex(p.stop > 0.4 ? 0xff3a22 : 0x7a1c14);
     floor.value = p.z;
     all.position.set(p.x, p.z + lift + (speed > 1 ? Math.sin(t * 17) * 0.006 * Math.min(1, speed / 12) : 0), -p.y);
-    all.quaternion.setFromAxisAngle(up, p.face).multiply(dive.setFromAxisAngle(across, Math.atan(slope) - tip + load * 0.03)).multiply(lean.setFromAxisAngle(ahead, p.lean * 0.3));
+    me.whole.visible = !p.empty;
+    all.quaternion.setFromAxisAngle(up, p.face + (p.trick?.spin ?? 0)).multiply(dive.setFromAxisAngle(across, Math.atan(slope) - tip + load * 0.03)).multiply(lean.setFromAxisAngle(ahead, p.lean * 0.3));
     body.rotation.set(rx, ry, rz);
     me.play(acts[now], spot(now), acts[old], spot(old), k);
     cap.sit(dream ? 1 : 0);

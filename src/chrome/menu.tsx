@@ -8,8 +8,7 @@ import type { Ware } from "../shops/rules.ts";
 import { Bag, Balance, Mine } from "../shops/tile";
 import { skills } from "../skills";
 import { given } from "../skills/rules.ts";
-import { aboutOf, barred, isHeld, lit, nameOf, numberOf, resting, shows, slotsOf, wheel } from "../wheel";
-import { pictureOf } from "../wheel/pictures.ts";
+import { aboutOf, barred, eachOf, isHeld, keyOf, lit, nameOf, numberOf, resting, seenAs, shows, slotsOf, wheel } from "../wheel";
 import { pages, type Slot } from "../wheel/slots.ts";
 import { world } from "../world";
 import { factsOf } from "./facts.ts";
@@ -34,6 +33,7 @@ import { Glide } from "./ui/glide";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs";
 import { show, type Tab, TABS, useView } from "./view";
 import { asks } from "../shell/issue.ts";
+import { Tricks } from "../tricks/list";
 
 const NAMES: Record<Tab, { says: string; symbol: string }> = {
   game: { says: "Game", symbol: "play.fill" }, things: { says: "Inventory", symbol: "bag.fill" }, skills: { says: "Skills", symbol: "chart.bar.fill" }, words: { says: "Messages", symbol: "bubble.left.fill" }, feats: { says: "Achievements", symbol: "trophy.fill" },
@@ -49,9 +49,9 @@ const MOVES: Record<Move, { says: string; keys: readonly string[]; buttons: read
   scroll: { says: "Scroll", keys: [], buttons: ["Gamepad_Right2D"] },
 };
 const isAway = (s: Slot) => lit(s) && Boolean((s.hand && s.hand !== "empty") || (s.set?.ride && s.set.ride !== "walk"));
-const verb = (s: Slot): string => isAway(s) ? (s.hand ? "Put away" : "Get off") : lit(s) ? "In use" : s.hand ? (s.hand === "empty" ? "Put everything away" : "Take out") : s.set?.ride ? (s.set.ride === "walk" ? "Walk" : "Ride") : s.set?.fly ? "Fly" : s.set?.game ? (s.set.game === "none" ? "Stop the game" : "Play") : "Open";
+const verb = (s: Slot): string => isAway(s) ? (s.hand ? "Put away" : "Get off") : lit(s) ? "In use" : s.hand ? (s.hand === "empty" ? "Put everything away" : "Take out") : s.set?.ride ? (s.set.ride === "walk" ? "Walk" : "Ride") : s.set?.fly ? "Fly" : s.found ? "Bring it here" : s.set?.game ? (s.set.game === "none" ? "Stop the game" : "Play") : "Open";
 const Tile = ({ s, number, at, look, take }: { s: Slot; number: number; at: boolean; look: (s: Slot) => void; take: (s: Slot) => void }) => {
-  const wants = barred(s), on = lit(s), picture = pictureOf(s.id);
+  const wants = barred(s), on = lit(s), picture = seenAs(s);
   return (
     <button type="button" data-tile aria-current={on || undefined} aria-disabled={wants !== null || undefined} aria-label={`${nameOf(s)}${wants ? `, needs ${wants.toLowerCase()}` : on ? ", in use" : ""}`} onClick={() => take(s)} onPointerEnter={() => look(s)} onFocus={() => look(s)}
       className={cn("group/tile relative flex flex-col items-center rounded-2xl bg-muted px-2 pt-3 pb-2.5 text-center text-foreground outline-none transition-[scale] duration-120 ease-sheet active:scale-97 motion-reduce:transition-none", at && "bg-pressed", wants && "bg-transparent ring-1 ring-border ring-inset", "in-data-[by=keys]:focus:z-1 in-data-[by=keys]:focus:bg-pressed in-data-[by=keys]:focus:ringing")}>
@@ -64,7 +64,7 @@ const Tile = ({ s, number, at, look, take }: { s: Slot; number: number; at: bool
   );
 };
 const Detail = ({ s, take }: { s: Slot; take: (s: Slot) => void }) => {
-  const wants = barred(s), picture = pictureOf(s.id), facts = factsOf(s), still = lit(s) && !isAway(s), mouse = useView("device") === "mouse", key = numberOf(useView("quick"), s);
+  const wants = barred(s), picture = seenAs(s), facts = factsOf(s), still = lit(s) && !isAway(s), mouse = useView("device") === "mouse", key = numberOf(useView("quick"), s);
   return (
     <Panel title={nameOf(s)} line={aboutOf(s)} art={<div className="relative min-h-24 w-full shrink basis-68 bg-[radial-gradient(closest-side,#ffffff26,#fff0)]">{picture ? <img src={picture} alt="" draggable={false} className={cn("absolute inset-0 size-full object-contain", wants && "[filter:grayscale(1)_opacity(.5)]")} /> : <Sf name={s.symbol} className="absolute inset-0 m-auto size-24" />}</div>}>
       {facts.length > 0 && <dl className="mt-5 grid gap-3">{facts.map((f) => <div key={f.says}><div className="mb-1.5 flex justify-between text-sm"><dt className="font-medium">{f.says}</dt><dd className="text-muted-foreground tabular-nums">{f.text}</dd></div><Progress value={Math.round(f.share * 100)} aria-label={f.says} /></div>)}</dl>}
@@ -90,7 +90,7 @@ const Things = ({ inside, take }: { inside: Inside; take: (s: Slot) => void }) =
       {shown.map(({ says, slots, rests }) => (
         <section key={says} aria-label={says} className="mb-7">
           <h3 className="mb-2.5 text-sm font-semibold text-muted-foreground">{says}</h3>
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(7rem,1fr))] gap-2.5">{slots.map((s) => <Tile key={s.id} s={s} at={s === at && !ware} number={mouse ? numberOf(quick, s) : 0} look={look} take={take} />)}</div>
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(7rem,1fr))] gap-2.5">{slots.flatMap(eachOf).map((s) => <Tile key={keyOf(s)} s={s} at={keyOf(s) === keyOf(at) && !ware} number={mouse ? numberOf(quick, s) : 0} look={look} take={take} />)}</div>
           {rests.length > 0 && <p className="mt-2.5 text-sm text-muted-foreground">{listed(rests.map(nameOf))} {rests.length > 1 ? "come" : "comes"} with the {barred(rests[0])?.toLowerCase()}.</p>}
         </section>
       ))}
@@ -130,7 +130,7 @@ const Skills = () => {
 };
 const Helps = () => {
   const device = useView("device"), family = useView("family"), touchpad = useView("touchpad"), tab = useView("tab"), spec = useMemo(() => makeSpec(device === "touch", family, touchpad)("sheet"), [device, family, touchpad]);
-  return <>{device === "mouse" && tab === "pad" && <p className="mb-5 flex items-center gap-3 rounded-xl bg-muted px-4 py-3 text-[.9375rem] leading-5"><Sf name="gamecontroller.fill" className="size-5.5 shrink-0" />{words.pad}</p>}<Renderer spec={spec} registry={registry} /></>;
+  return <>{device === "mouse" && tab === "pad" && <p className="mb-5 flex items-center gap-3 rounded-xl bg-muted px-4 py-3 text-[.9375rem] leading-5"><Sf name="gamecontroller.fill" className="size-5.5 shrink-0" />{words.pad}</p>}<Tricks /><Renderer spec={spec} registry={registry} /></>;
 };
 /** Each push in the menu may belong to the code. */
 const coded = (way: readonly [number, number]): void => { if (cheat.push(way)) post(cheat.on ? { title: "Everything, everywhere", line: "Every weapon and ride in every city. The same code takes it back.", symbol: "lock.open.fill" } : { title: "Back in its own time", line: "Each city shows only what it has.", symbol: "lock.fill" }); };
