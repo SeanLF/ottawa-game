@@ -25,6 +25,7 @@ onHappen((e: Event) => {
 addEventListener("pagehide", keep);
 /** What he has learned by doing. */
 export const skills = {
+  keep,
   all: table.skills,
   most: table.most,
   get: (): Points => points,

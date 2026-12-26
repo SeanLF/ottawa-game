@@ -1,6 +1,7 @@
 import { newId } from "../id.ts";
 import { left } from "./left.ts";
 import { added, AUTO, begun, full, listed, packed, type Save, unpacked } from "./rules.ts";
+import { applyGame, type Game } from "../shell/transfer.ts";
 
 export const TITLE = "title";
 interface Sight { picture: () => HTMLCanvasElement; me: Save["me"]; place: () => string; money: () => string }
@@ -32,6 +33,22 @@ const again = (title = false): void => {
 };
 /** His saved games, in this browser. */
 export const saves = {
+  current: (me: Save["me"]): Save => packed(localStorage, { id: AUTO, at: Date.now(), place: sight?.place() ?? "", money: sight?.money() ?? "", picture: sight ? small(sight.picture()) : "", me: { ...me } }),
+  bring: (game: Game, backup: Save): void => {
+    const before = new Map(["me", "view", "game"].map((k) => [k, sessionStorage.getItem(k)]));
+    left.now = true;
+    try {
+      sessionStorage.setItem("me", JSON.stringify(game.current.me));
+      sessionStorage.setItem("view", JSON.stringify({ image: game.current.picture, place: game.current.place }));
+      sessionStorage.removeItem("game");
+      applyGame(localStorage, game, backup);
+    } catch (e) {
+      for (const [k, v] of before) { if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); }
+      left.now = false; throw e;
+    }
+    again();
+  },
+  forget: (keys: readonly string[]): void => { left.now = true; for (const k of keys) localStorage.removeItem(k); again(); },
   get: (): readonly Save[] => all,
   on: (f: () => void) => { ears.add(f); return () => { ears.delete(f); }; },
   /** The city says how it looks from where he stands. */

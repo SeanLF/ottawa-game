@@ -13,6 +13,7 @@ import { Hint } from "./thumbs";
 import { Button } from "./ui/button";
 import { see, show, useView } from "./view";
 import { crowd } from "../shell/here.ts";
+import { copyCurrent, Stored, Transfer } from "./transfer";
 
 const FOCUS = "outline-none in-data-[by=keys]:focus:ringing", SAID = 2500, URL_IN = /(https?:\/\/[^\s,)]+[^\s,).])/;
 /** The page he comes back from, so that he stands on its row again. */
@@ -63,7 +64,7 @@ const About = () => <>
 interface Row { id: string; says: string; symbol: string; line: string; off?: boolean; run: () => void }
 /** What can be done with the game itself, in the city and on the first page. */
 export const useRows = (go: () => void, inside: boolean): Row[] => {
-  const all = useSaves(), [saved, tell] = useState(false), timer = useRef(0), full = saves.full(), many = all.length;
+  const all = useSaves(), [saved, tell] = useState(false), [copied, tellCopy] = useState(""), timer = useRef(0), full = saves.full(), many = all.length;
   useEffect(() => () => clearTimeout(timer.current), []);
   const save = (): void => { if (!saves.save()) return; tell(true); clearTimeout(timer.current); timer.current = window.setTimeout(() => tell(false), SAID); };
   return [
@@ -71,6 +72,9 @@ export const useRows = (go: () => void, inside: boolean): Row[] => {
     ...(inside ? [{ id: "save", says: saved ? "Saved" : "Save", symbol: saved ? "checkmark" : "square.and.arrow.down.fill", line: full ? `All ${MOST} places are taken. Delete one under Load.` : "Save your location, money, clothes and skills.", off: full, run: save }] : []),
     { id: "load", says: "Load", symbol: "tray.full.fill", line: many ? `${many} saved` : "Nothing saved yet", off: !many, run: () => { from = "load"; show("page", "load"); } },
     { id: "fresh", says: "New game", symbol: "arrow.counterclockwise", line: "Start at Parliament Hill with no skills. Your current game is saved.", run: saves.fresh },
+    { id: "copy", says: "Copy my game", symbol: "square.and.arrow.down.fill", line: copied || "Take your game to another computer.", run: () => { from = "copy"; copyCurrent(tellCopy); } },
+    { id: "paste", says: "Paste a game", symbol: "tray.full.fill", line: "See what comes with it before replacing your game. You can also use a file.", run: () => { from = "paste"; show("page", "paste"); } },
+    { id: "stored", says: "Saved in this browser", symbol: "tray.full.fill", line: "See what is kept and how much room it takes. Delete what you no longer want.", run: () => { from = "stored"; show("page", "stored"); } },
     { id: "about", says: "About", symbol: "questionmark", line: "", run: () => { from = "about"; show("page", "about"); } },
     { id: "credits", says: "Credits", symbol: "text.book.closed.fill", line: "", run: () => { from = "credits"; show("page", "credits"); } },
     ...(inside ? [{ id: "quit", says: "Quit", symbol: "power", line: "Your game is saved.", run: saves.quit }] : []),
@@ -83,7 +87,7 @@ export const Rows = ({ rows, className }: { rows: Row[]; className?: string }) =
       <span className="min-w-0"><b className="block text-lg leading-6 font-semibold">{r.says}</b>{r.line && <span className="block text-sm leading-4.5 text-pretty opacity-65">{r.line}</span>}</span>
     </button></li>))}</ul>
 );
-export const Behind = () => { const page = useView("page"); return page === "load" ? <Loads /> : page === "credits" ? <Credits /> : page === "about" ? <About /> : null; };
+export const Behind = () => { const page = useView("page"); return page === "paste" ? <><Back says="Paste a game" /><Transfer /></> : page === "stored" ? <><Back says="Saved in this browser" /><Stored /></> : page === "load" ? <Loads /> : page === "credits" ? <Credits /> : page === "about" ? <About /> : null; };
 const Pill = ({ says, run, className }: { says: string; run: () => void; className?: string }) => <Button variant="ghost" onClick={run} className={cn("h-10 rounded-full bg-muted px-5 text-[.9375rem] font-semibold", FOCUS, className)}>{says}</Button>;
 /** How many have the game open now. Nothing while nobody knows. */
 export const Here = ({ className }: { className?: string }) => { const n = useSyncExternalStore(crowd.on, crowd.get); return n ? <p className={cn("flex items-center gap-2 px-4 text-sm", className)}><span className="size-2 rounded-full bg-[#30a852]" />{n > 1 ? `${n} people playing now` : "Only you right now"}</p> : null; };

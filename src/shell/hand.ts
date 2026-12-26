@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { closed, joined, opened } from "../purse/rules.ts";
+import stored from "./stored.json" with { type: "json" };
 
 export const MOST = 4e6, HERE = "last here";
 const LIFE = 60000, HELD = 8, NOTES = "unsent notes", DRAFT = "note for later", PURSE = "purse", WORN = "worn", number = z.number(), words = z.string().optional();
@@ -10,7 +11,7 @@ const notes = z.array(z.looseObject({ id: z.string() }));
 export type Bundle = z.infer<typeof bundle>;
 export type Store = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 /** Older pages still bring a veil, which nothing reads any more. */
-export const TRAVELS = (Object.keys(kept.shape) as (keyof typeof kept.shape)[]).filter((k) => k !== "veil");
+export const TRAVELS = stored.filter((r) => r.hand).map((r) => r.key as keyof typeof kept.shape);
 
 export const read = (text: string): Bundle | null => {
   if (new TextEncoder().encode(text).length > MOST) return null;
