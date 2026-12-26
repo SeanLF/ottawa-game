@@ -411,7 +411,7 @@ export const taking = (site: Site) => {
         gun?.calm();
         keeps(rules.most, uni.uT.value);
         note({ symbol: "", says: "Not here. A soldier is buried here." }, SHOW * 4);
-      }, site.free); }
+      }, site.free, { ground: site.ground, street: site.street }); }
       if (own && world.get().ride !== own.ride) leave();
       last = pose;
       const { pulls, calls } = robbed.step(dt, own && pose.ride ? { x: me.x, y: me.y, wide: bodyOf(pose.ride as Vehicle).wide, speed: Math.abs(pose.speed) } : null);
