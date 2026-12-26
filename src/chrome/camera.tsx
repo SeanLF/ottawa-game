@@ -10,8 +10,8 @@ import { useFrame, useView } from "./view";
 const STAYS = 5000;
 /** With the camera in his hand everything else is gone from the screen. So this says how it comes back, at first and whenever he presses something. It stands beside the rest, which is hidden as a whole. */
 export const Camera = () => {
-  const on = useSyncExternalStore(world.on, () => world.get().camera) === "photo", sheet = useView("sheet"), [last, press] = useState(0), [seen, see] = useState(false);
-  useEffect(() => { if (on && sheet !== "none") input.run("unphoto"); }, [on, sheet]);
+  const on = useSyncExternalStore(world.on, () => world.get().camera) === "photo", sheet = useView("sheet"), map = useView("map"), [last, press] = useState(0), [seen, see] = useState(false);
+  useEffect(() => { if (on && (sheet !== "none" || map === "large")) input.run("unphoto"); }, [on, sheet, map]);
   useEffect(() => {
     if (!on) return;
     const again = (e: Event): void => { if (!(e instanceof KeyboardEvent && (e.metaKey || ["Meta", "Shift", "Control", "Alt"].includes(e.key)))) press(performance.now()); };
