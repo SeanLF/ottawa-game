@@ -477,7 +477,7 @@ export const taking = (site: Site) => {
       if (pose.ride && roams() && crowd) { gun?.teach(); rams(crowd, pose.ride as Vehicle, pose.speed, dt); }
       for (const [one] of wrecks) if (!site.street()?.parked.includes(one)) wrecks.delete(one);
       help.step(roams() && !learning.on);
-      if (jet.flames.length) jet.flames = jet.flames.filter((f) => wrecks.has(f.of as Parked) && help.burns(f.of) > PUT_OUT);
+      if (jet.flames.length) { jet.flames = jet.flames.filter((f) => wrecks.has(f.of as Parked) && help.burns(f.of) > PUT_OUT); for (const f of jet.flames) f.left = help.burns(f.of); }
       if (out && !pose.ride && me.lift < 1 && uni.uT.value - singed > health.flames.every && jet.flames.some((f) => Math.hypot(f.x - me.x, f.y - me.y) < health.flames.near * f.size)) { singed = uni.uT.value; happen("singed", "", health.flames.takes); }
       dented.step(roams());
       for (const p of jet.left) if (p.wreck) p.burns = help.burns(p);
