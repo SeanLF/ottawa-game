@@ -2,7 +2,7 @@ import { DurableObject } from "cloudflare:workers";
 import { Away, FEED, type Kept, planes } from "../src/server/planes.ts";
 import { placed } from "../src/server/place.ts";
 import { DAY, KEPT } from "../functions/tell.ts";
-import { countOf, MOST, tellAll } from "./room.ts";
+import { countOf, EACH, MOST, tellAll } from "./room.ts";
 import middle from "./middle.json" with { type: "json" };
 
 const SOON = 2000;
@@ -17,12 +17,19 @@ export class Room extends DurableObject {
   constructor(ctx: DurableObject["ctx"], env: unknown) { super(ctx, env); ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair("?", "!")); }
   async fetch(request: Request): Promise<Response> {
     if (new URL(request.url).pathname === "/planes") return Response.json(await this.sky(), { headers: { "cache-control": "no-store" } });
-    if (countOf(this.ctx.getWebSockets()) >= MOST) return new Response("full", { status: 503 });
+    const who = await this.scrambled(request.headers.get("net") ?? "");
+    if (countOf(this.ctx.getWebSockets()) >= MOST || countOf(this.ctx.getWebSockets(who)) >= EACH) return new Response("full", { status: 503 });
     const pair = new WebSocketPair();
-    this.ctx.acceptWebSocket(pair[1]);
+    this.ctx.acceptWebSocket(pair[1], [who]);
     pair[1].send(String(countOf(this.ctx.getWebSockets())));
     await this.soon();
     return new Response(null, { status: 101, webSocket: pair[0] } as ResponseInit);
+  }
+  /** A network under a salt that is new every day. It stands beside the line while that is open, and nowhere after. */
+  async scrambled(net: string): Promise<string> {
+    const day = Math.floor(Date.now() / DAY), had = this.ctx.storage.kv.get<{ day: number; salt: string }>("salt"), { salt } = had?.day === day ? had : { salt: crypto.randomUUID() };
+    if (had?.salt !== salt) this.ctx.storage.kv.put("salt", { day, salt });
+    return [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`${salt} ${net}`)))].slice(0, 12).map((b) => b.toString(16).padStart(2, "0")).join("");
   }
   /** Everybody hears of it together, however many come at once. */
   async soon(): Promise<void> { if ((await this.ctx.storage.getAlarm()) === null) await this.ctx.storage.setAlarm(Date.now() + SOON); }
