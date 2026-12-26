@@ -40,7 +40,7 @@ export function* placing(s: Story, puts: readonly Put[], plan: Plan, seed = s.le
     if (p.id === "food_table" && chance() < 0.7) for (const a of ROUND) if (chance() < 0.6) { const [x, y] = from(p, Math.sin(a) * CHAIR, Math.cos(a) * CHAIR); add(x, y, Math.atan2(p.y - y, p.x - x), "sit"); }
   }
   for (const r of s.rooms) {
-    if (r.shut || !r.door) continue;
+    if (r.shut || !r.door || r.fitted) continue;
     const own = here.filter((p) => on(r.floor, p.x, p.y)), inside = ([x, y]: Point, but?: Put) => on(r.floor, x, y) && free(x, y, undefined, but);
     for (const till of own.filter((p) => p.id === "till")) {
       const back = from(till, 0.1, -0.75);

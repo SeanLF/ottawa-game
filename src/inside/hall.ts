@@ -8,6 +8,7 @@ import { banks, type Seat, SITS } from "../seats/places.ts";
 import { layers, world } from "../world";
 import { heightOf, type Look, partsOf, placed, planOf, type Stage } from "./blueprint";
 import { countersOf, servedAt } from "./counters";
+import { departures } from "./departures";
 import { elevator } from "./elevator";
 import type { Inside } from "./index";
 import { type Kit, laidOf, roundsOf, seatsIn, type Stuff, vacant, wallsOf } from "./fittings";
@@ -25,6 +26,7 @@ import { type Public, visitors } from "./public";
 import { raise, seams } from "./raise";
 import sizes from "./doors.json";
 import { ready, type Work } from "./ready";
+import { revolving } from "./revolving";
 import { drawn } from "./relief";
 import { signs } from "./signs";
 import { MODELS } from "./stalls";
@@ -57,7 +59,7 @@ export const hall = (h: Stage, { outdoors, renderer, camera, view, holds, stand 
   const wait = function* (all: Promise<unknown>[]): Work { let left = all.length; for (const p of all) p.finally(() => { left -= 1; }); for (let k = 0; k < PATIENCE && left; k += 1) yield "wait"; };
   const sun = new THREE.DirectionalLight(0xfff1dc, SUN), sky = new THREE.HemisphereLight(0xfffaf0, 0xefe5d5, SKY);
   sun.position.set(0.5, 0.9, 0.35);
-  const lift = elevator(h, base.edges, m.wood, stand);
+  const lift = elevator(h, base.edges, m.wood, stand), turns = revolving(h, things, m.wood), next = departures(h);
   scene.add(all, high, green);
   const plants = function* (): Work {
     if (!h.plants.length) return;
@@ -92,6 +94,7 @@ export const hall = (h: Stage, { outdoors, renderer, camera, view, holds, stand 
     shade.renderOrder = 1;
     inner.add(shade, hung(own, (t) => heightOf(h, t.level) + t.up));
     if (names) inner.add(names);
+    if (next && part.levels.some((l) => l.level === h.departures[0].level)) inner.add(next.group);
     yield* prep.into(part.levels.some((l) => l.clear !== undefined) ? high : all)(inner);
   };
   const open = function* (): Work {
@@ -101,7 +104,7 @@ export const hall = (h: Stage, { outdoors, renderer, camera, view, holds, stand 
     const loads: Promise<unknown>[] = [visitors(scene).then((v) => { stands = v; }, (e) => { console.warn("nobody in", h.id, String(e)); }), ...plan.stories.filter((s) => s.ways.length).map((s) => folk(scene, { height: () => s.floor, deck: () => null, posts: (x, y) => kept(x, y, s.floor), solid: (x, y) => walk.ground(x, y, s.floor) !== s.floor }, s.ways, DENSE).then((f) => { came.push({ level: s.level, step: f.step, rest: f.rest, people: f.people }); }, (e) => { console.warn("nobody walks in", h.id, String(e)); }))];
     yield "frame";
     for (const part of partsOf(h)) yield* built(part);
-    if (lift) yield* prep.into(scene)(lift.group);
+    for (const one of [lift, turns]) if (one) yield* prep.into(scene)(one.group);
     dye();
     yield* wait(loads);
     crowds.push(...came);
@@ -128,6 +131,7 @@ export const hall = (h: Stage, { outdoors, renderer, camera, view, holds, stand 
   const day = new THREE.Color(), story = (z: number) => walk.near(z), named = (x: number, y: number, z: number): string => walk.room(x, y, z)?.name ?? "";
   return {
     ...base, plan,
+    carry: (dt, z) => { base.carry(dt, z); turns?.carry(dt, z); },
     look: (z) => { const out = base.look(z), up = base.aloft(); if (shown) { all.visible = !up; high.visible = up; } return out; },
     posts: (x, y, z) => { const near = kept(x, y, z), people = layers().people ? walkersNear(crowds, story(z).level, x, y, [...(standers?.posts(x, y, z) ?? [])]) : []; return [...near, ...people] as ReturnType<Inside["posts"]>; },
     till: (z, anywhere) => (!anywhere && within() && standers && layers().people ? servedAt(counters, standers.here(), { x: me.x, y: me.y, z, look: me.look }) : null),
@@ -153,7 +157,7 @@ export const hall = (h: Stage, { outdoors, renderer, camera, view, holds, stand 
       sky.intensity = SKY * (1 - dim * night);
       sun.intensity = SUN * (1 - 0.8 * night);
       m.glow.color.set(look.lamp).multiplyScalar(1.05 + 0.5 * night);
-      if (shown) lift?.step(dt, z, inn);
+      if (shown) { lift?.step(dt, z, inn); turns?.step(dt); next?.step(world.get().hour); }
       const lively = inn || far < STIR;
       if (!lively) { if (stirred) for (const c of crowds) c.rest(); stirred = false; return; }
       stirred = true;
@@ -164,6 +168,8 @@ export const hall = (h: Stage, { outdoors, renderer, camera, view, holds, stand 
     drop: () => {
       gone = true;
       lift?.drop();
+      turns?.drop();
+      next?.drop();
       banks.delete(bank);
       outdoors.remove(doors.own);
       for (const one of [scene, doors.own]) one.traverse((o) => { if (o instanceof THREE.InstancedMesh) o.dispose(); else if (o instanceof THREE.Mesh) { o.geometry.dispose(); (o.material as THREE.Material).dispose(); } });

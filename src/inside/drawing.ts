@@ -6,7 +6,7 @@ import type { Plan, Plate, Point } from "./plan.ts";
 export type Part = "hall" | "room" | "stairs" | "door" | "name";
 export interface About { level: number; part: Part; group: string; name: string; size: number }
 type Place = (x: number, y: number) => [number, number];
-const TOILETS = "Washrooms";
+export const WASHROOMS = "Washrooms";
 /** A shopping centre as map features, every one with the level it belongs to. */
 export const drawing = (plan: Plan, place: Place): FeatureCollection<Geometry, About> => {
   const features: Feature<Geometry, About>[] = [], ring = (r: readonly Point[]): Position[] => [...r, r[0]].map(([x, y]) => place(x, y)), shape = (p: Plate): Position[][] => [ring(p.outer), ...p.holes.map(ring)];
@@ -14,7 +14,7 @@ export const drawing = (plan: Plan, place: Place): FeatureCollection<Geometry, A
   for (const s of plan.stories) {
     for (const p of s.plates) add({ type: "Polygon", coordinates: shape(p) }, s.level, "hall");
     for (const r of s.rooms) {
-      const group = r.shut && r.group !== "toilets" ? "back" : r.group, name = r.group === "toilets" ? TOILETS : r.shut ? "" : r.name;
+      const group = r.shut && r.group !== "toilets" ? "back" : r.group, name = r.group === "toilets" ? WASHROOMS : r.shut ? "" : r.name;
       add({ type: "MultiPolygon", coordinates: r.floor.map(shape) }, s.level, "room", group);
       if (name) add({ type: "Point", coordinates: place(...r.at) }, s.level, "name", group, name, r.area);
     }

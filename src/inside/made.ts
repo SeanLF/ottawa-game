@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { BASINS } from "./basins.ts";
 import { CANTEEN } from "./canteen.ts";
 import { Mason, type Side } from "./mason.ts";
 import type { Point } from "./plan.ts";
@@ -26,6 +27,7 @@ const goods = (t: Tools, k: number, ahead: number, left: number, foot: number): 
 /** Pieces for large shops that no model of ours has yet. Each one is a single shape, so it costs one draw call however many there are. */
 const SHAPES: Record<string, (t: Tools) => void> = {
   ...CANTEEN,
+  ...BASINS,
   perfume: ({ box }) => {
     box([-0.5, 0.5], [-0.7, 0.7], [0, 0.08], DARK);
     box([-0.54, 0.54], [-0.74, 0.74], [0.08, 0.78], PALE);

@@ -18,7 +18,8 @@ const signsOf = (h: Omit<Blueprint, "looks">): Sign[] => {
   const boards = h.boards.flatMap((b) => [b, { ...b, ...b.back, turn: b.turn + 180 }].map((s): Sign => { const a = s.turn * Math.PI / 180; return { en: s.en, fr: s.fr, at: [s.at[0] + Math.cos(a) * THICK, s.at[1] + Math.sin(a) * THICK, heightOf(h, s.level) + s.up], turn: s.turn, tip: 0, wide: s.wide }; }));
   const guides = h.guides.flatMap((p) => p.lines.map((s, k): Sign => { const a = p.turn * Math.PI / 180, arrow = ARROW[s.to]; return { en: s.to === "right" ? `${s.en} ${arrow}` : `${arrow} ${s.en}`, fr: s.fr, at: [p.at[0] + Math.cos(a) * THICK, p.at[1] + Math.sin(a) * THICK, heightOf(h, p.level) + EYES - k * GUIDE * TALL / WIDE], turn: p.turn, tip: 0, wide: GUIDE }; }));
   const names = h.stalls.filter((s) => h.levels.some((l) => l.level === s.level)).flatMap((s): Sign[] => { const n = nameOf(s); return n ? [{ en: s.en, fr: s.fr, at: [...n.at, heightOf(h, s.level) + n.up], turn: s.turn, tip: 0, wide: n.wide }] : []; });
-  return [...plates, ...names, ...boards, ...guides, ...(face && h.lift ? [{ ...h.lift.sign, at: [face.x + PROUD, face.y, heightOf(h, first?.level ?? 1) + face.high + 0.66] as Sign["at"], turn: 0, tip: 0, wide: 1.5 }] : [])];
+  const labels = h.labels.filter((s) => h.levels.some((l) => l.level === s.level)).map((s): Sign => ({ en: s.en, fr: s.fr, at: [...s.at, heightOf(h, s.level) + s.up], turn: s.turn, tip: 0, wide: s.wide }));
+  return [...plates, ...names, ...boards, ...guides, ...labels, ...(face && h.lift ? [{ ...h.lift.sign, at: [face.x + PROUD, face.y, heightOf(h, first?.level ?? 1) + face.high + 0.66] as Sign["at"], turn: 0, tip: 0, wide: 1.5 }] : [])];
 };
 /** One picture with all signs of a hall, and one sheet that shows them where they hang. */
 export const signs = (h: Omit<Blueprint, "looks">): THREE.Mesh | null => plates(signsOf(h));
