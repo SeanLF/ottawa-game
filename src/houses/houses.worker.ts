@@ -9,12 +9,14 @@ import { codeOf } from "../old/trades";
 import { buffers, type Built, type Pack, packs } from "./pack";
 import { told } from "./known.ts";
 import { type Row, rows, SURE } from "./shape";
+import type { Field } from "../design/field.ts";
 import type { Form } from "./state.ts";
+import { topsOf } from "./tops.ts";
 import { type Sink, worked } from "./sink";
 
 /** What the page tells: the houses of a block, how close to look at them, or that the block is gone. `turn` counts the versions of a block. */
 export type Told = { key: string; turn: number } & ({ sites: Site[]; shops: Shop[]; /** Do they stand in the 1890s? */ aged: boolean } | { form: Form } | { gone: true });
-export interface Made { key: string; turn: number; form: Form; packs: Pack[]; boards: Board[] }
+export interface Made { key: string; turn: number; form: Form; packs: Pack[]; boards: Board[]; /** What one can stand on. */ tops: Field }
 interface Known { turn: number; aged: boolean; list: { site: Site; row: Row; rooms: ReturnType<typeof roomsOf>[number] }[] }
 const list = rows.parse(told).filter((r) => r.sure >= SURE), byOwn = new Map(list.map((r) => [r.own, r])), teachers = teachersOf(list), old = teachers.filter(elderly), blocks = new Map<string, Known>();
 const smoking = (h: Sink, { stacks: list, rings: [{ sides: [{ a, b }], base }] }: Site, form: Form): Sink => { if (list) stacks(h, a, b, base, list, form !== "bare"); return h; };
@@ -32,6 +34,6 @@ self.addEventListener("message", async ({ data: told }: MessageEvent<Told>) => {
   }
   const known = blocks.get(key);
   if (known?.turn !== turn) return;
-  const built = able ? kept(known.list, (h) => h.site.own, (h) => build(h, told.form, known.aged)) : [], made: Made = { key, turn, form: told.form, packs: packs(built), boards: built.flatMap((b) => b.sink.boards) };
-  postMessage(made, { transfer: buffers(made.packs) });
+  const built = able ? kept(known.list, (h) => h.site.own, (h) => build(h, told.form, known.aged)) : [], made: Made = { key, turn, form: told.form, packs: packs(built), boards: built.flatMap((b) => b.sink.boards), tops: topsOf(built) };
+  postMessage(made, { transfer: [...buffers(made.packs), made.tops.triangles.buffer, made.tops.start.buffer, made.tops.items.buffer] });
 });

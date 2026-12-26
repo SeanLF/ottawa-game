@@ -202,7 +202,7 @@ const centred = afterwards("centred", () => json<{ outline: [x: number, y: numbe
 /** Adds the later lists to the first one, which its maker made for this call. */
 const joined = <T,>(all: T[], ...more: (Iterable<T> | undefined)[]): T[] => { for (const l of more) if (l) for (const p of l) all.push(p); return all; };
 const decks: Deck[] = [], blocks = new Map<string, Block>();
-const put = shell(scene, blocks), aged: { now: Town | null; asked: boolean } = { now: null, asked: false }, nowhere = () => false, hang = (t: Block): void => signs(t, me.x, me.y, nowhere, homes);
+const put = shell(scene, blocks), aged: { now: Town | null; asked: boolean; /** They come after the land that asks them for their roofs. */ homes: ReturnType<typeof houses> | null; models: { own: ReadonlySet<number>; today: ReadonlySet<number> } | null } = { now: null, asked: false, homes: null, models: null }, nowhere = () => false, hang = (t: Block): void => signs(t, me.x, me.y, nowhere, homes);
 /** The blocks with the houses of the version he is in. */
 const stand = (): ReadonlyMap<string, Block> => (past() && aged.now?.all.size ? aged.now.all : blocks);
 /** In the 1890s each block gets the houses of that time, one block a call. */
@@ -213,7 +213,7 @@ const ageing = (): void => {
   aged.now?.step();
 };
 const outskirts = far(scene, camera, renderer), beyond = late("beyond", outskirts);
-const land = terrain(blocks, { ...put, gone: (x, y) => put.gone(x, y) || (!past() && emptied(x, y)) || (indoor?.before(x, y) ?? false), pond: pondAt, far: (x, y) => beyond.now?.height(x, y) ?? null, sea: (x, y) => beyond.now?.wet(x, y) ?? null, house: (x, y) => beyond.now?.roof(x, y) ?? 0, posts: (x, y, room) => joined(put.posts(x, y, room), props.posts(x, y, room), barred(x, y, room), around(x, y, room), drawn.now?.posts(x, y, room), stuff.now?.posts(x, y, room), gardens.now?.posts(x, y, room), sands.now?.posts(x, y, room)) }), props = standing(scene, land, () => world.get().month);
+const land = terrain(blocks, { ...put, gone: (x, y) => put.gone(x, y) || (!past() && emptied(x, y)) || (indoor?.before(x, y) ?? false), pond: pondAt, far: (x, y) => beyond.now?.height(x, y) ?? null, sea: (x, y) => beyond.now?.wet(x, y) ?? null, house: (x, y) => beyond.now?.roof(x, y) ?? 0, top: (x, y) => aged.homes?.top(x, y) ?? null, stands: (x, y) => { if (!aged.homes) return "house"; const own = aged.homes.here(x, y); return own === null ? null : aged.models?.own.has(own) || (!past() && aged.models?.today.has(own)) ? "model" : "house"; }, posts: (x, y, room) => joined(put.posts(x, y, room), props.posts(x, y, room), barred(x, y, room), around(x, y, room), drawn.now?.posts(x, y, room), stuff.now?.posts(x, y, room), gardens.now?.posts(x, y, room), sands.now?.posts(x, y, room)) }), props = standing(scene, land, () => world.get().month);
 const frost = winter(renderer, scene, land, { deck: (x, y) => deckAt(x, y), people: () => crowd.now?.people ?? [] });
 const seen = look(renderer, scene, stand, day.light);
 const laid = json<{ decks: Deck[] }>(way("/bridges")).then((l) => { decks.push(...l.decks); for (const d of decks) lay(d, younger(d)); });
@@ -230,7 +230,9 @@ let roads: Named[] = [];
 const ways = (): Named[] => (past() ? formerly(toLocal) : roads);
 const named = json<Named[]>(way("/names")).then((l) => { roads = l; });
 const homes = houses(scene, { block: (i, j) => stand().get(name(i, j)), together: doors.together });
+aged.homes = homes;
 const marked = landmarks(scene, () => curtain.phase === "open"), known = Promise.all([marked, json<Record<string, number>>(way("/kinds")), faces(scene, (own) => put.books.redone(own) || homes.has(own) || past()), dug]), sights = late("sights", known);
+marked.then((m) => { aged.models = m; }, () => {});
 
 let mall: { now: Inside | null } = { now: null }, indoor: Buildings | null = null, open = false, grown = false;
 outskirts.catch(() => null).then(() => sprout(scene)).then(() => { grown = true; });

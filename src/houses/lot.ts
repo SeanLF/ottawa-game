@@ -35,8 +35,8 @@ export const roomsOf = (sites: readonly Pick<Site, "rings" | "seed">[], shops: r
   return sites.map(({ rings: [ring] }) => (ring?.sides ?? []).map(() => out[k++]));
 };
 
-/** Which house of a block stands at a place, from its wall pieces: exact, where the map of closed ground is only as fine as two metres. */
-export const standing = (walls: Float32Array): ((x: number, y: number, but: number) => boolean) => {
+/** Which house of a block stands at a place, from its wall pieces, or -1: exact, where the map of closed ground is only as fine as two metres. */
+export const whose = (walls: Float32Array): ((x: number, y: number, but: number) => number) => {
   const all = new Map<number, { low: Spot; high: Spot; rows: number[] }>();
   for (let k = 0; k < walls.length; k += 8) {
     if (walls[k + 4] > 0) continue;
@@ -45,8 +45,10 @@ export const standing = (walls: Float32Array): ((x: number, y: number, but: numb
     h.rows.push(k);
   }
   const list = [...all];
-  return (x, y, but) => list.some(([own, { low, high, rows }]) => own !== but && x > low[0] && x < high[0] && y > low[1] && y < high[1] && rows.reduce((inside, k) => { const ay = walls[k + 1], by = walls[k + 3]; return ay > y !== by > y && x < walls[k] + ((y - ay) / (by - ay)) * (walls[k + 2] - walls[k]) ? !inside : inside; }, false));
+  return (x, y, but) => list.find(([own, { low, high, rows }]) => own !== but && x > low[0] && x < high[0] && y > low[1] && y < high[1] && rows.reduce((inside, k) => { const ay = walls[k + 1], by = walls[k + 3]; return ay > y !== by > y && x < walls[k] + ((y - ay) / (by - ay)) * (walls[k + 2] - walls[k]) ? !inside : inside; }, false))?.[0] ?? -1;
 };
+/** Whether one of them stands there, but for one. */
+export const standing = (walls: Float32Array): ((x: number, y: number, but: number) => boolean) => { const at = whose(walls); return (x, y, but) => at(x, y, but) >= 0; };
 
 const DWELT = new Set([1, 6]), FLATS = 13;
 /** Is there shop glass at a stretch of the ground floor? In a house or below flats only where a shop is `here`, in a building of unknown sort only when something is known to be in it. */
