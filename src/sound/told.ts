@@ -1,16 +1,20 @@
+import { ease } from "../chrome/ease.ts";
 import { sounds } from "../games/sounds.ts";
 import { bring, clipOf, even, waveOf } from "./clips.ts";
 import { above, hush } from "./out.ts";
 import table from "./told.json" with { type: "json" };
 import { EMPTY, joins, type Line, next, speaks } from "./turn.ts";
+import { voiceOf } from "./voice.ts";
 
-const { play } = sounds(), { loud, after, most, gap } = table, LOOKS = 100, GIVES_UP = 6, known: Record<string, number> = table.clips;
-const clip = (id: string): string => `said-${id}`, seconds = (): number => performance.now() / 1000;
+const { play } = sounds(), { loud, after, most, gap } = table, LOOKS = 100, GIVES_UP = 6;
+const choice = (id: string) => voiceOf(table, id, ease.get().tongue), seconds = (): number => performance.now() / 1000;
 let line: Line = EMPTY, timer = 0, since = 0, source: { s: AudioBufferSourceNode; g: GainNode; c: AudioContext } | null = null;
 const stop = (): void => { if (source) { source.g.gain.setTargetAtTime(0, source.c.currentTime, 0.03); source.s.stop(source.c.currentTime + 0.2); source = null; } };
 const say = (id: string, later: number): void => {
   play((c) => {
-    const file = waveOf(clip(id)), own = clipOf(clip(id));
+    const picked = choice(id);
+    if (!picked) return;
+    const file = waveOf(picked.clip), own = clipOf(picked.clip);
     if (!file || !own) return;
     stop();
     const s = c.createBufferSource(), g = c.createGain(), long = file.wave.duration - file.from;
@@ -26,17 +30,20 @@ const say = (id: string, later: number): void => {
 /** Asks until the recording is there and nobody else speaks; what never comes is let go. */
 const looks = (): void => {
   const now = seconds(), id = next(line, now);
-  if (id && waveOf(clip(id))) { say(id, after); since = now; } else if (id && now - since > GIVES_UP) line = speaks(line, id, now);
+  const picked = id ? choice(id) : null;
+  if (picked) bring([picked.clip]);
+  if (id && picked && waveOf(picked.clip)) { say(id, after); since = now; } else if (id && now - since > GIVES_UP) line = speaks(line, id, now);
   if (!line.waits.length) { clearInterval(timer); timer = 0; }
 };
 /** Whether there is a recording of it. */
-export const recorded = (id: string): boolean => id in known;
+export const recorded = (id: string): boolean => choice(id) !== null;
 /** How long it takes to read it out, in seconds; 0 without a recording. */
-export const lasts = (id: string): number => (table.lasts as Record<string, number>)[id] ?? 0;
+export const lasts = (id: string): number => choice(id)?.lasts ?? 0;
 /** Reads an achievement out as soon as it is its turn. */
 export const tells = (id: string): void => {
-  if (!recorded(id)) return;
-  bring([clip(id)]);
+  const picked = choice(id);
+  if (!picked) return;
+  bring([picked.clip]);
   line = joins(line, id, most);
   if (!timer) { since = seconds(); timer = window.setInterval(looks, LOOKS); }
 };
