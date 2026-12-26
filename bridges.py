@@ -359,7 +359,8 @@ def served():
             a=np.array(ring)[:,:3]; b["rings"][k]=np.round(np.c_[a,soil.drawn(outside(a[:,:2],k))],2).tolist()
         b["aprons"]=aprons(b,soil.drawn)
         if walkless(b): b["v"][3::4]=[round(r+SHOULDER,2) for r in b["v"][3::4]]; b["aprons"]=[[round(c+SHOULDER,2) if k in(3,3+len(a)//2) else c for k,c in enumerate(a)] for a in b["aprons"]]
-    return d
+    import plaza
+    d["decks"]=[plaza.settled(b) for b in d["decks"]]; return d
 if __name__=="__main__":
     import sys,time
     if sys.argv[1:2]==["mend"]: d=json.loads((HERE/sys.argv[2]).read_bytes()); d["decks"],new=mended(d["decks"]); k=HERE/f"cache/tmp_bridges_{os.getpid()}"; k.write_text(json.dumps(d,separators=(",",":"))); os.replace(k,HERE/sys.argv[3]); print(len(new),"decks added, now",len(d["decks"])); sys.exit()
