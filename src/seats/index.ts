@@ -12,7 +12,7 @@ const LATELY = 0.7, RUNS = 7, STROLLS = 0.6, REMINDS = 6000, TELLS = 5, LOOKS = 
 /** Offers him the seat that he stands at, and lets him up again. */
 export const resting = (walker: Player): { step: (dt: number) => void } => {
   let since = 0, said = 0, rested = 0, says: Aboard["says"] = SAYS;
-  const mine = (): boolean => see("told") && see("notice").says === says;
+  const mine = (): boolean => see("told") && (see("notice").says === says || see("notice").says === "Ride the train");
   const free = (): boolean => { const { game, camera, ride } = world.get(); return see("ready") && game === "none" && camera !== "photo" && ride === "walk" && see("hand") === "empty" && me.lift < 0.5 && input.layers.every((l) => ROOMS.has(l)); };
   const seat = (): Seat | null => {
     const z = walker.eye();
@@ -29,6 +29,7 @@ export const resting = (walker: Player): { step: (dt: number) => void } => {
     if (walker.seated() || !free()) return false;
     const now2 = seat(), to = now2?.on ? now2 : lately && now() - lately.t < LATELY ? lately.seat : offered.fare?.();
     if (!to || !walker.sit(to)) return false;
+    if (to.on?.takes?.direct) to.on.takes.go();
     lately = null; offered.seated = true; offered.fare = offered.second = null; if (see("notice").action) hush();
     return true;
   });
@@ -54,7 +55,7 @@ export const resting = (walker: Player): { step: (dt: number) => void } => {
     /** From one without doors he steps off when he likes. */
     if (on.open === undefined) { if (offered.within && (!open || (on.v < STROLLS && !see("told")))) { const other = on.takes ? { says: on.takes.says, action: "board" } : on.rings ? { says: GONG, action: "jump" } : null; open = true; note({ symbol: "", says: OUT, action: "arms", ...(other && { other }) }, REMINDS); } return; }
     if (on.next !== undefined && on.next !== next) { next = on.next; if (next) note({ symbol: "", says: next }, SHOW * 2); }
-    if (on.open !== open) { open = on.open; if (open) note({ symbol: "", says: OUT, action: "arms" }, STAYS); else if (see("notice").says === OUT) hush(); }
+    if (on.open !== open) { open = on.open; if (open) note({ symbol: "", says: OUT, action: "arms", ...(on.takes?.direct && { other: { says: on.takes.says, action: "board" } }) }, STAYS); else if (see("notice").says === OUT) hush(); }
     if (on.tries && !twice(asked, now())) asks(on);
     on.tries = false;
   };
@@ -90,6 +91,6 @@ export const resting = (walker: Player): { step: (dt: number) => void } => {
     if (mine() && now === says && said < AGAIN) return;
     says = now;
     said = 0;
-    note({ symbol: "", says, action: "arms" }, SHOW);
+    note({ symbol: "", says: to?.on?.takes?.direct ? "Ride the train" : says, action: "arms", ...(to?.on?.takes?.direct && { other: { says: to.on.takes.says, action: "board" } }) }, SHOW);
   } };
 };

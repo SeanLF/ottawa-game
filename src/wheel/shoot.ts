@@ -1,4 +1,5 @@
 import { COSTUMES } from "../you/costumes.ts";
+import { busTake } from "../transit/take";
 import { WORKS_LIST } from "../street/works";
 import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
@@ -79,7 +80,7 @@ const own = async (id: string, eye: [number, number, number], high: number, tall
   const { model, paint } = one2 ?? firstOf(id) ?? { model: "", paint: "" }, row = rows[rides.takes[model]?.ride as Vehicle];
   if (!row) { const { now } = jet; jet.now = { id: -1, kind: Math.max(0, PLANES.findIndex((k) => k.says === model)), coat: 0.3, x: 0, y: 0, z: 0, way: 0 }; await flyer("jet", 0, eye, high, tall, 7, along); jet.now = now; return; }
   if (row.draw === "carriage") { await shown((scene) => drawers.carriage(scene, { ...row, model, paint }), row.cruise * 0.6, eye, high, tall, 7, along); return; }
-  const lists = await Promise.all(["index", "school-1", "police-1", "rescue-1", WORKS_LIST, "machines-4", "small-4"].map(async (name) => (await (await fetch(`/models/rides/${name}.json`)).json()) as Make[])), one = lists.flat().find((v) => v.id === model);
+  const lists = await Promise.all(["index", "school-1", "police-1", "rescue-1", WORKS_LIST, "machines-4", "small-4"].map(async (name) => (await (await fetch(`/models/rides/${name}.json`)).json()) as Make[])), one = [...lists.flat(), busTake.coach].find((v) => v.id === model);
   if (!one) throw new Error(`no ${model}`);
   const scene = stage(), { cars, shapeAt } = await garage(scene, new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), [one], 1, false);
   cars.setGeometryIdAt(0, shapeAt[0]);
