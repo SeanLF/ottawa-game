@@ -1,5 +1,16 @@
 {
   "kit": [
+    {"id":"duo","file":"made:duo","size":[0.76,0.87,1.66],"against":"middle","for":[]},
+    {"id":"duo_garden","file":"made:duo_garden","size":[0.76,0.87,1.66],"against":"middle","for":[]},
+    {"id":"quad_garden","file":"made:quad_garden","size":[1.16,0.95,1.73],"against":"middle","for":[]},
+    {"id":"booth","file":"made:booth","size":[1.4,1.27,2.06],"against":"middle","for":[]},
+    {"id":"booth_garden","file":"made:booth_garden","size":[1.4,1.27,2.06],"against":"middle","for":[]},
+    {"id":"perch","file":"made:perch","size":[2.5,1.07,1.96],"against":"middle","for":[]},
+    {"id":"perch_garden","file":"made:perch_garden","size":[2.5,1.07,1.96],"against":"middle","for":[]},
+    {"id":"returns","file":"made:returns","size":[1.72,1.34,0.64],"against":"middle","for":[]},
+    {"id":"returns_garden","file":"made:returns_garden","size":[1.72,1.34,0.64],"against":"middle","for":[]},
+    {"id":"highchair","file":"made:highchair","size":[0.44,0.96,0.52],"against":"middle","for":[]},
+    {"id":"highchair_garden","file":"made:highchair_garden","size":[0.44,0.96,0.52],"against":"middle","for":[]},
     {"id":"bar","file":"made:bar","size":[1.8,1.44,1.27],"against":"middle","for":[]},
     {"id":"bottles","file":"made:bottles","size":[1.2,2.34,0.44],"against":"wall","for":[]},
     {"id":"salon","file":"made:salon","size":[1.24,2.2,1.34],"against":"wall","for":[]},

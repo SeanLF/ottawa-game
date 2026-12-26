@@ -1,0 +1,22 @@
+{
+  "why": "Metres. An eating hall lies where so many stalls (foods) are within reach, on free floor of at least so many square metres (least). path, edge, queue: how far it keeps from the middle of a walkway, from shops and walls, and from the door of a stall. block: from one block of tables to the next. row, group, aisle: from row to row, how many rows stand together, and the way between two groups.",
+  "foods": 5, "reach": 36, "least": 90, "path": 1.9, "edge": 2.7, "queue": 5, "block": 9.3, "row": 3, "group": 4, "aisle": 1.6, "fine": 1.2, "scan": 0.35,
+  "size": {
+    "dine": [1.2, 1.84], "dine_two": [1.2, 1.84], "dine_free": [1.2, 1.84], "duo": [0.8, 1.72], "long_table": [3.2, 1.84],
+    "booth": [1.4, 2.06], "perch": [2.5, 1.94], "divider": [2.5, 0.55], "tree": [1.2, 1.2], "returns": [1.7, 0.62], "highchair": [0.5, 0.56]
+  },
+  "rows": [
+    [[-2, "dine"], [0, "dine_two"], [2, "dine_free"]],
+    [[-1, "long_table"], [2.1, "duo"]],
+    [[-2.2, "duo"], [-0.5, "tree"], [1.8, "dine_free"]],
+    [[-2, "dine_free"], [0, "duo"], [2, "dine"]]
+  ],
+  "lines": [
+    ["divider", "perch", "tree", "divider"],
+    ["booth", "booth", "booth", "divider"],
+    ["perch", "divider", "divider"]
+  ],
+  "ends": ["returns", "highchair", "highchair"],
+  "gap": { "booth": 0, "perch": 0.45, "divider": 0.35, "tree": 0.7, "returns": 0.25, "highchair": 0.15 },
+  "garden": { "dine": "quad_garden", "dine_two": "quad_garden", "dine_free": "quad_garden", "duo": "duo_garden", "booth": "booth_garden", "perch": "perch_garden", "returns": "returns_garden", "highchair": "highchair_garden" }
+}

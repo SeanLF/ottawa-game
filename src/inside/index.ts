@@ -9,7 +9,7 @@ import { courted } from "./court";
 import sizes from "./doors.json";
 import { entrances } from "./entrances";
 import { glow } from "./glow";
-import { full } from "./hours";
+import { eats, full } from "./hours";
 import { house } from "./house";
 import { type Ceiling, ceiling } from "./lamps";
 import { spotOf } from "./lanes";
@@ -133,7 +133,7 @@ export const inside = async (outdoors: THREE.Scene, renderer: THREE.WebGLRendere
       const lively = inn || near < STIR;
       if (!lively) { if (stirred) for (const c of crowds) c.rest(); stirred = false; return; }
       stirred = true;
-      if (layers().people) standers?.step(dt, me.x, me.y, z, full(world.get().hour, world.get().month));
+      if (layers().people) standers?.step(dt, me.x, me.y, z, full(world.get().hour, world.get().month), eats(world.get().hour, world.get().month));
       for (const c of crowds) if (Math.abs(c.level - walk.near(z).level) < 2) c.step(dt);
     },
   };
