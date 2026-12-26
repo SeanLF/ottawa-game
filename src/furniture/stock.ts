@@ -3,8 +3,7 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import type { Cover } from "./covers";
 import type { Fences } from "./fences";
-import { forms } from "./forms";
-import { withWorks } from "./works";
+import { forms, withWorks } from "./works";
 
 export type Level = "near" | "far" | "speck";
 export type Shape = Record<"near" | "far", THREE.BufferGeometry> & { speck?: THREE.BufferGeometry };
