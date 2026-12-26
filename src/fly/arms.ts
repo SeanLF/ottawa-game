@@ -1,5 +1,7 @@
 import * as THREE from "three";
 import { me as him } from "../core";
+import { crowdDay } from "../events/mass/areas";
+import { happen } from "../happens.ts";
 import type { Drawer } from "../player/cycle";
 import { type Act, figure } from "../player/figure";
 import { MINE } from "../people/mine";
@@ -91,6 +93,7 @@ export const arms = async (scene: THREE.Scene, row: Flyer): Promise<Drawer> => {
       all.position.y -= eye.y * hangs;
       all.position.z -= eye.z;
     }
+    if (fresh && me.hero() && crowdDay()) happen("dressed", "captain");
     if (!p.sees && me.hero()) {
       all.updateWorldMatrix(false, true);
       joint.copy(me.joint(chest, joint)).premultiply(me.whole.matrixWorld);

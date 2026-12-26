@@ -2,17 +2,21 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { CUTS } from "../people/clothes.ts";
 import wardrobe from "../people/wardrobe.json" with { type: "json" };
-import { COSTUMES, costumeOf, nameOf, notice, notices, OUTFITS, rests } from "./costumes.ts";
+import feats from "../feats/feats.json" with { type: "json" };
+import { COSTUMES, costumeOf, earns, nameOf, notice, notices, OUTFITS, rests } from "./costumes.ts";
 import { keyOf, outfitOf, outfitted, ready, recipe, settled, tailor, worn } from "./recipe.ts";
 
 const near = { x: 2, y: 0, face: Math.PI, own: 0, child: false, spared: false, mountie: false, officer: false }, him = { x: 0, y: 0 };
 const asker = (more = {}) => { for (let own = 0; own < 400; own += 1) { const p = { ...near, own, ...more }; if (notice("hockey", false, him, p, 0)) return p; } throw new Error("nobody asks"); };
 test("every costume has a model of its own body for a man and for a woman", () => {
   for (const id of COSTUMES) for (const body of ["man", "woman"] as const) {
-    const c = costumeOf(id, body), suit = (wardrobe.suits as Record<string, { bodies: string[] } | undefined>)[c.model];
+    const c = costumeOf(id, body);
+    assert.ok(nameOf(id, body), id);
+    if (c.model === null || c.person === null || c.cut === null) { assert.ok(c.wear[0] < 0, `${id} is painted on his own body`); continue; }
+    const suit = (wardrobe.suits as Record<string, { bodies: string[] } | undefined>)[c.model];
     assert.ok(c.person.startsWith(body === "man" ? "Male_Adult" : "Female_Adult"), id);
-    assert.ok(suit ? suit.bodies.includes(c.person) : c.person in wardrobe.olden.people, `${id} ${body}`);
-    assert.ok(CUTS.includes(c.cut) && nameOf(id, body), id);
+    assert.ok(suit ? suit.bodies.includes(c.person) : c.person in (c.model === "coat-3" ? wardrobe.people : wardrobe.olden.people), `${id} ${body}`);
+    assert.ok(CUTS.includes(c.cut), id);
   }
 });
 test("a recipe saved before there were costumes is read as his own clothes", () => {
@@ -58,3 +62,10 @@ test("an outfit is made of clothes that exist for that body, takes a costume off
     assert.equal(outfitOf({ ...dressed, topColour: "pink" }), null);
   }
 });
+test("what has to be earned names an achievement that exists, whose reward says that it is his", () => {
+  const got = [...COSTUMES, ...OUTFITS].flatMap((id) => { const by = earns(id); return by ? [by.feat] : []; });
+  assert.equal(got.length, 4);
+  assert.equal(new Set(got).size, got.length);
+  for (const id of got) assert.ok(feats.some((f) => f.id === id), id);
+});
+test("a shirt that is painted on keeps his own clothes under it", () => { const own = ready("Male_Adult_08"); assert.equal(tailor({ ...own, costume: "captain" }), "Male_Adult_08"); });
