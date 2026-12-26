@@ -25,11 +25,11 @@
     { "id": "sky", "title": "You are looking at the sky", "when": "sky", "times": 2, "ways": {
       "pad": { "action": "look", "moves": "down", "says": "Pull the right stick down until you see the street." },
       "mouse": { "moves": "up", "says": "Hold the left mouse button and move the mouse up until you see the street." },
-      "touch": { "moves": "up", "says": "Slide one finger up until you see the street." } } },
+      "touch": { "moves": "down", "says": "Slide one finger down until you see the street." } } },
     { "id": "ground", "title": "You are looking at the ground", "when": "ground", "times": 2, "ways": {
       "pad": { "action": "look", "moves": "up", "says": "Push the right stick up until you see the street." },
       "mouse": { "moves": "down", "says": "Hold the left mouse button and move the mouse down until you see the street." },
-      "touch": { "moves": "down", "says": "Slide one finger down until you see the street." } } },
+      "touch": { "moves": "up", "says": "Slide one finger up until you see the street." } } },
     { "id": "wall", "title": "Something is in the way", "when": "wall", "times": 2, "ways": {
       "pad": { "action": "look", "moves": "side", "says": "Turn with the right stick, then walk on." },
       "mouse": { "moves": "side", "says": "Turn with the mouse, its left button held, then walk on." } } },
