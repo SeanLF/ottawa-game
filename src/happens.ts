@@ -47,6 +47,7 @@ export const WHAT = {
   trick: "he does a trick on his ride; kind: its id in tricks.json, or missed; much: the points it brought",
   gestured: "a move of his is seen or done; kind: officer when a Mountie saw the finger, cartwheel, cartwheel hill on Parliament Hill",
   chased: "an animal goes for him and stays at his heels; kind: goose",
+  pecked: "a goose has reached him; kind: peck, three in a row, off the ride when it brings him down from what he rides; much: what it takes of his health, out of a hundred",
 } as const;
 export type What = keyof typeof WHAT;
 export interface Event { what: What; kind: string; much: number }

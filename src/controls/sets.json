@@ -17,7 +17,7 @@
       { "action": "earlier", "is": "press", "says": "Earlier in the day", "keyboard": ["["], "gamepad": [], "part": "World" },
       { "action": "later", "is": "press", "says": "Later in the day", "keyboard": ["]"], "gamepad": [], "part": "World" },
       { "action": "season", "is": "press", "says": "Next month", "keyboard": ["KeyY"], "gamepad": [], "part": "World" },
-      { "action": "song", "is": "hold", "says": "Next song, hold for another station", "keyboard": ["KeyK"], "gamepad": ["Gamepad_DPad_Right"], "part": "World" },
+      { "action": "song", "is": "hold", "says": "Next song, hold for the radio", "keyboard": ["KeyK"], "gamepad": ["Gamepad_DPad_Right"], "part": "World" },
       { "action": "quiet", "is": "press", "says": "Music on or off", "keyboard": ["KeyZ"], "gamepad": ["Gamepad_DPad_Left"], "part": "World" },
       { "action": "tell", "is": "press", "says": "Ask for a change", "keyboard": ["KeyF"], "gamepad": [], "part": "Menu" },
       { "action": "link", "is": "press", "says": "Copy a link to this spot", "keyboard": ["KeyL"], "gamepad": [], "part": "Menu" },
@@ -67,6 +67,12 @@
     "only": ["hurry", "rise", "sink", "wheel", "board", "arms", "swap", "first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "nextpage", "lastpage", "another", "unwheel"],
     "controls": [
       { "action": "point", "is": "stick", "says": "Choose", "keyboard": [], "gamepad": ["Gamepad_Left2D"] }
+    ]
+  },
+  "dial": {
+    "controls": [
+      { "action": "dial", "is": "stick", "says": "Choose", "keyboard": ["ArrowLeft:-x", "ArrowUp:+y", "ArrowDown:-y", "ArrowRight:+x"], "gamepad": ["Gamepad_DPad_Up:+y", "Gamepad_DPad_Down:-y", "Gamepad_DPad_Left:-x", "Gamepad_DPad_Right:+x"] },
+      { "action": "undial", "is": "press", "says": "Close", "keyboard": ["Escape"], "gamepad": ["Gamepad_FaceButton_Right"] }
     ]
   },
   "riding": {

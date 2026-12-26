@@ -241,7 +241,7 @@ during(() => !past());
 const floor = { ...land, deck: deckAt, on: spiralAt, shut: shutAt, height: (x: number, y: number) => footing(land.height(x, y), deckAt(x, y)) };
 const stuff = late("stuff", Promise.all([marked, laid.catch(() => null)]).then(([marks]) => furniture(scene, blocks, (x, y) => levelAt(floor, x, y), marks.holds)));
 late("day", days());
-const animals = late("wild", started().then(() => pause(1400)).then(() => import("./wild")).then(({ wild }) => wild(life, camera, { height: floor.height, wet: land.wet, solid: land.solid, posts: land.posts, above: land.above, deck: deckAt, under: (x, y) => soil.under(x, y), riding: () => walker.pose().ride !== null })));
+const animals = late("wild", started().then(() => pause(1400)).then(() => import("./wild")).then(({ wild }) => wild(life, camera, { height: floor.height, wet: land.wet, solid: land.solid, posts: land.posts, above: land.above, deck: deckAt, under: (x, y) => soil.under(x, y), riding: () => { const { ride, laced } = walker.pose(); return ride ?? (laced ? "skates" : null); }, people: () => crowd.now?.people ?? [], child: (p) => crowd.now?.child(p) ?? true, grove: (x, y) => blocks.get(`${Math.floor(x / CELL)},${Math.floor(y / CELL)}`)?.grove, his: { push: (dx, dy) => { site.view?.push(dx, dy); }, wobbles: (side) => { walker.rams(0.7, 2.5, side); }, spills: (vx, vy, up) => { takes.spills(vx, vy, up); }, lies: () => walker.pose().flung !== null } })));
 const beds = bushes((x, y) => { const b = blocks.get(`${Math.floor(x / CELL)},${Math.floor(y / CELL)}`); return (b?.older ?? b)?.grove; }, () => Boolean(me.dream));
 const crowd = late("crowd", started().then(() => folk(life, { ...floor, at: (x: number, y: number) => (inPool(x, y) ? { wet: () => 0 } : land.at(x, y)), posts: (x, y): { x: number; y: number; r: number; moving?: boolean }[] => joined(land.posts(x, y, 1.6), frost.posts(x, y), beds(x, y), wheels.now?.posts(x, y), buses.now?.posts(x, y), crowd.now?.herd.flatMap(bulk)), lure: lure(shown, () => chillOf(world.get().month, day.air().snow)), nooks: nooks(shown), rush: () => { const { x, y, ride, down } = walker.pose(), [vx, vy] = walker.drift(); return ride ? { x, y, vx, vy, berth: rows[ride].berth, dread: (me.dream ? rows[ride].quiet : null) ?? rows[ride].dread, down: down > 0 } : null; } })));
 const seats = late("seats", started().then(() => terrace(scene, () => stuff.now?.patios() ?? [], land.height, () => stuff.now?.turns() ?? 0))), onBenches = late("onBenches", started().then(() => sitters(scene, () => stuff.now?.turns() ?? 0)));
@@ -551,7 +551,7 @@ const LIFE: readonly { name: string; out: boolean; part: (dt: number, out: boole
   { name: "falls", out: true, part: (dt) => { if (crowd.now) tumbling.joins(crowd.now); tumbling.step(dt); } },
   { name: "wild", out: true, part: (dt) => { animals.now?.step(dt); } },
   { name: "crowd", out: true, part: (dt) => { crowd.now?.step(dt); } },
-  { name: "music", out: false, part: (dt) => { band(dt, { style: world.get().style, leaves: takes.law.leaves() }); } },
+  { name: "music", out: false, part: () => { band({ style: world.get().style, leaves: takes.law.leaves() }); } },
   { name: "talk", out: true, part: (dt) => { talk(dt, indoor?.aloft() ? [] : crowd.now?.people ?? []); } },
   { name: "wheels", out: true, part: (dt) => { wheels.now?.step(dt); } },
   { name: "alarms", out: true, part: () => { rung(uni.uT.value); } },
@@ -569,7 +569,7 @@ const LIFE: readonly { name: string; out: boolean; part: (dt: number, out: boole
   { name: "flights", out: true, part: (dt) => { flights.now?.step(dt); } },
 ];
 const safe = fuses(reportError), FLAT = new THREE.MeshBasicMaterial({ color: 0x8899aa });
-const backdrop = behind(), PAGES = ["none", "world"];
+const backdrop = behind(), PAGES = ["none", "world", "player"];
 let halved = false;
 beat.start(renderer, (now) => {
   const paged = curtain.phase === "open" && !PAGES.includes(see("sheet"));
