@@ -17,5 +17,6 @@
   { "name": "Peacekeeping Monument", "also": "Reconciliation; Monument au maintien de la paix; Jack Harman; Richard Henriquez; Cornelia Hahn Oberlander", "at": [14, 914], "see": [2, 900] },
   { "name": "Memorial to the Victims of Communism", "also": "Canada, a Land of Refuge; Monument aux victimes du communisme; Arc of Memory; Paul Raff", "at": [-974, -238], "see": [-968, -253] },
   { "name": "Royal Canadian Navy Monument", "also": "Monument de la Marine royale canadienne; Richmond Landing; Al McWilliams; Joost Bakker; Bruce Haden", "at": [-1078, 27], "see": [-1064.8, 36.3] },
-  { "name": "National Holocaust Monument", "also": "Monument national de l'Holocauste; Daniel Libeskind; Claude Cormier; Edward Burtynsky; Gail Lord; Doris Bergen", "at": [-1428, -386], "see": [-1385, -396] }
+  { "name": "National Holocaust Monument", "also": "Monument national de l'Holocauste; Daniel Libeskind; Claude Cormier; Edward Burtynsky; Gail Lord; Doris Bergen", "at": [-1428, -386], "see": [-1385, -396] },
+  { "name": "Cliff Energy Centre", "also": "Centre énergétique Cliff; Cliff plant; centrale Cliff; heating plant", "at": [-826, 100], "see": [-921, 125] }
 ]
