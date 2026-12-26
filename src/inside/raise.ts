@@ -10,6 +10,7 @@ import { fan } from "./rotunda.ts";
 import { shaftUp } from "./shaft.ts";
 import type { Tint } from "./shell.ts";
 import { tent } from "./tent.ts";
+import { girders } from "./girders.ts";
 import { trusses, under } from "./truss.ts";
 import { arcAt, barrel, underArch, underBays, type Vault } from "./vault.ts";
 import { yardUp } from "./yard.ts";
@@ -111,6 +112,7 @@ const ceil = (kit: Kit, r: Room, z: number): void => {
   if (c.kind === "tent") { tent(kit, r.box, sidesOf(r), z, c.low, r.high); return; }
   if (c.kind === "glass") { glasshouse(kit, r.box, sidesOf(r), z, c.low, r.high, c.bay); return; }
   if (c.kind === "trusses") { trusses(kit, r.box, z, c.low, r.high, c.bays); return; }
+  if (c.kind === "girders") { girders(kit, r.box, z, r.high, c as Parameters<typeof girders>[4]); return; }
   if (c.kind === "tray") { tray(kit, r, z, c.border, c.deep); return; }
   if (c.kind !== "flat" && c.kind !== "arc") return;
   if (c.kind === "flat") { kit.trim.quad([[x0, y0, z + r.high], [x1, y0, z + r.high], [x1, y1, z + r.high], [x0, y1, z + r.high]], [[0, 0], [1, 0], [1, 1], [0, 1]], GREY(0.95)); return; }
