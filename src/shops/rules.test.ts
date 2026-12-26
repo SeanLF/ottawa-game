@@ -4,7 +4,7 @@ import { isDrawn } from "../chrome/open.ts";
 import { balance, type Book, fined, goodsOf, may, opened, table as purse } from "../purse/rules.ts";
 import { makeOf } from "../taking/makes.ts";
 import rides from "../taking/rides.json" with { type: "json" };
-import { choices, ready } from "../you/recipe.ts";
+import { choices, haircuts, ready } from "../you/recipe.ts";
 import { armourOf, atOnce, bars, bought, buys, clerkSays, deskAt, doorTrade, lasts, looked, nextOf, receipt, sells, sold, suited, suitOf, table, tagged, tradeOf, used, wareOf, wares, type Ware } from "./rules.ts";
 
 const jobs = purse.pays.map((p) => p.sum * p.job), least = Math.min(...jobs);
@@ -98,8 +98,9 @@ test("the hairdresser changes the hair and nothing else, and does not sell him t
   assert.equal(bars(red, 9999, {}, false, me), null);
   const cut = get("haircut").gives.looks ?? {}, seen = new Set<string>();
   let who = me;
-  for (const _ of choices.hairs.man) { who = looked(who, cut); seen.add(who.hair); }
-  assert.equal(seen.size, choices.hairs.man.length);
+  for (const _ of haircuts("man")) { who = looked(who, cut); seen.add(who.hair); }
+  assert.equal(seen.size, haircuts("man").length);
+  for (const [body, hair] of [["man", "Male_Adult_15"], ["woman", "Female_Adult_06"]] as const) assert.equal(looked({ ...ready(choices.faces[body][0]), hair }, cut).hair, hair, "nobody takes off what he covers his head with");
 });
 test("he cannot buy what he cannot pay, nor sell what he does not have, nor own a coat twice", () => {
   const book = after(buys(get("parka")));

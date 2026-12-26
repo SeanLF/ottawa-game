@@ -14,7 +14,7 @@ NAME = RULES["files"]
 IDS = [f[:-5] for f in sorted(os.listdir(f"{SOURCE}/bound")) if "_Adult_" in f and f[:-5] not in RULES["left"]]
 KEPT = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "frame.json")))["bones"]
 T, FINE, GRID, NEAR = 768, 1024, RULES["grid"], 256
-FRINGE, BEARD, DONOR = set(RULES["fringe"]), set(RULES["beards"]), {"F": "Female_Adult_13", "M": "Male_Adult_02"}
+FRINGE, BEARD, DONOR = set(RULES["fringe"]), set(RULES["beards"]) | {"Male_Adult_15"}, {"F": "Female_Adult_13", "M": "Male_Adult_02"}
 UNMARKED = {"Male_Adult_14": 0.42, "Male_Adult_01": 0.245}
 BLIND = {"Female_Adult_05": (53.0, 0), "Female_Adult_14": (55.5, 0), "Male_Adult_02": (61.0, 0), "Male_Adult_12": (61.0, 0), "Male_Adult_04": (0, 1), "Male_Adult_14": (0, 1), "Male_Adult_01": (0, 1)}
 LONG = {"Female_Adult_08"}
@@ -27,6 +27,10 @@ FAIR = {"Female_Adult_01", "Female_Adult_13", "Female_Adult_17", "Male_Adult_16"
 """A name on the breast of a jacket, painted over."""
 LABEL = {"Male_Adult_17": (0.518, 0.564, 0.497, 0.522)}
 VEST = "Male_Adult_07"
+"""Whose hair is under cloth: all of it, or the crown. Their clothes are one piece from the neck to the feet, and they came after the middle of all heads was taken."""
+COVERS = RULES["covers"]
+"""Her dress is open down to the breast, for her scarf lies over it: sewn.mjs closes it, and the neck above it is the one of this body."""
+THROAT = {"Female_Adult_06": "Female_Adult_08"}
 LUM = np.array([0.3, 0.59, 0.11])
 smooth = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
 linear = lambda c: np.where(c <= 0.04045, c / 12.92, ((np.maximum(c, 0.04045) + 0.055) / 1.055) ** 2.4)
@@ -146,6 +150,8 @@ def head(i):
         return heads[i]
     h = load(i)["head"]
     p = linear(picture(h["slot"], T)[..., :3])
+    if COVERS.get(i) == "all":
+        return scarfed(i, h, p)
     cheek = (np.abs(U - 0.5) > 0.035) & (np.abs(U - 0.5) < 0.085) & (V > 0.355) & (V < 0.40)
     s = np.median(p[cheek], 0)
     island = bits(h)
@@ -155,6 +161,8 @@ def head(i):
     crown = (V < 0.13) & (V > 0.03) & (np.abs(U - 0.5) < 0.42) & (np.abs(U - 0.5) > 0.12)
     if i in BALD:
         crown = (V > 0.16) & (V < 0.28) & (np.abs(U - 0.5) > 0.25) & (np.abs(U - 0.5) < 0.42)
+    if i in COVERS:
+        crown = (V > 0.24) & (V < 0.4) & (np.abs(U - 0.5) > 0.32) & (np.abs(U - 0.5) < 0.48)
     q = p[crown]
     tint = np.median(q[q.sum(1) > 0.004], 0)
     ls, lh, lp = np.log(s + 0.004), np.log(tint + 0.004), np.log(p + 0.004)
@@ -181,6 +189,30 @@ def head(i):
     hair = np.where(~land & ~low, 1, hair)
     heads[i] = {"p": p, "s": s, "tint": tint, "hair": np.clip(hair, 0, 1), "main": main, "at": at, "cov": cov, "land": land, "fair": fair}
     return heads[i]
+
+
+def scarfed(i, h, p):
+    """A head of which only the face is there. What the scarf hides is skin like the rest."""
+    main = bits(h) == bits(h)[np.argmin(((h["uv"] - [0.5, 0.42]) ** 2).sum(1))]
+    tri = h["t"][main[h["t"][:, 0]]]
+    at, cov = raster(NEAR, h["uv"] * NEAR, tri, np.concatenate([h["v"], h["n"]], 1))
+    land = raster(T, h["uv"] * T, tri, np.ones((len(h["v"]), 1)))[1]
+    s = np.median(p[(np.abs(U - 0.5) > 0.035) & (np.abs(U - 0.5) < 0.085) & (V > 0.355) & (V < 0.40)], 0)
+    heads[i] = {"p": filled(p, grown(land, -5).astype(float), (2, 5, 12, 30, 80, 200)), "s": s, "tint": s, "hair": np.zeros((T, T)), "main": main, "at": at, "cov": cov, "land": np.ones((T, T), bool), "skin": land, "fair": False}
+    return heads[i]
+
+
+def under_cloth(i):
+    """The triangles of a scarf or a cap: everything beside the skin that is not an eye or the mouth."""
+    own = load(i)["head"]
+    apart = own["t"][~head(i)["main"][own["t"][:, 0]]]
+    return apart[~seeing(i)[apart[:, 0]]]
+
+
+def wound(i, size=T):
+    """Where on the picture of a head that cloth is."""
+    own = load(i)["head"]
+    return raster(size, own["uv"] * size, under_cloth(i), np.ones((len(own["v"]), 1)))[1]
 
 
 def nape(i):
@@ -240,8 +272,8 @@ def maps():
     out = {}
     for sex in "FM":
         ids = [i for i in IDS if i[0] == sex]
-        cov = np.stack([head(i)["cov"] for i in ids])
-        mean = (np.stack([head(i)["at"] for i in ids]) * cov[..., None]).sum(0) / np.maximum(cov.sum(0), 1)[..., None]
+        cov = np.stack([head(i)["cov"] for i in ids if i not in COVERS])
+        mean = (np.stack([head(i)["at"] for i in ids if i not in COVERS]) * cov[..., None]).sum(0) / np.maximum(cov.sum(0), 1)[..., None]
         for i in ids:
             h = head(i)
             d = h["at"] - mean
@@ -300,6 +332,12 @@ def between(at):
 def labels(i):
     """What each triangle of a body belongs to: 0 the top, 1 the trousers, 2 the skin and hands above, 3 the legs and shoes."""
     b = load(i)["body"]
+    if i in COVERS:
+        up, label = bits(b), np.zeros(len(b["t"]), int)
+        for q in np.unique(up):
+            one, tri = b["v"][up == q], up[b["t"][:, 0]] == q
+            label[tri] = 2 if np.abs(one[:, 0]).min() > 50 else 3 if one[:, 1].max() < 14 else 1 if one[:, 1].max() < 104 and one[:, 1].min() < 12 else 0
+        return label, b["v"][b["t"]].mean(1)
     dye, mid = picture(b["slot"], 512, "dye"), b["uv"][b["t"]].mean(1)
     px = np.clip((mid * 512).astype(int), 0, 511)
     d, at = dye[px[:, 1], px[:, 0]], b["v"][b["t"]].mean(1)
@@ -327,6 +365,12 @@ def labels(i):
 def seeing(i):
     """The corners of the eyes and the mouth."""
     own, hers = load(i)["head"], i[0] == "F"
+    if i in COVERS:
+        out, up = np.zeros(len(own["v"]), bool), bits(own)
+        for q in np.unique(up[~head(i)["main"]]):
+            one = own["v"][up == q]
+            out[up == q] = np.abs(one[:, 0]).max() < 5.2 and one[:, 2].min() > -1.5 and one[:, 1].min() > 153 and one[:, 1].max() < 171
+        return out
     y, uv = own["v"][:, 1], own["uv"]
     return ~head(i)["main"] & (own["v"][:, 2] > 1) & (y > (148 if hers else 154)) & (y < (168 if hers else 175)) & (uv[:, 0] < 0.36) & (uv[:, 1] > 0.62)
 
@@ -418,6 +462,13 @@ def cloth(i):
     if i == VEST:
         top = top * (1 - smooth(0.35, 0.6, 1 - p.min(-1) / np.maximum(p.max(-1), 1e-3)))
     skin = skin * (1 - np.maximum(top if wide else 0, zones[1]))
+    if i in COVERS:
+        top, low = area(label == 0).astype(float), area(label == 1).astype(float)
+        skin = area(label >= 2) * (1 - smooth(0.34, 0.55, hue)) * (1 - smooth(1.3, 1.9, np.abs(light))) * (1 - np.maximum(top, low))
+    if i in THROAT:
+        """The opening of her dress has cloth too, for what sewn.mjs closes it with."""
+        hole = (np.abs(u - 0.5) < 0.2) & (v > 0.36) & (v < 0.76) & ~area(label == 0, -3)
+        p, top = np.where(hole[..., None], filled(p, area(label == 0, -3).astype(float), (3, 8, 20, 50)), p), np.maximum(top, hole)
     refs = [float(np.median(p[m > 0.5] @ LUM)) if (m > 0.5).sum() > 400 else None for m in (top, low)]
     own = [np.median(p[m > 0.5], 0) if (m > 0.5).sum() > 400 else None for m in (top, low)]
     return {"p": p, "sign": 0.5 + 0.5 * np.maximum(top, 0) - 0.5 * low * (top < 0.01), "skin": skin, "s": s, "refs": refs, "own": own, "label": label, "at": at}
@@ -460,6 +511,21 @@ def patched(b):
     return dict(b, **{k: np.concatenate([b[k], a]) for k, a in more.items()})
 
 
+def fringed(m, at, way):
+    """The fringe of a scarf is there twice, once for each side, though both sides of a shape are drawn, and is lit as if it stood off. So one side of it stays, lit as the hem of the scarf that it hangs on."""
+    out = (way * (at * [1, 0, 1])).sum(1) > 0.5 * np.linalg.norm(at * [1, 0, 1], axis=1)
+    nearest = lambda v, among: ((among[None] - v[:, None]) ** 2).sum(-1).argmin(1)
+    ends = m["v"][np.unique(m["t"][m["v"][m["t"][:, 0], 1] < 145])]
+    ends = ends[m["uv"][np.unique(m["t"][m["v"][m["t"][:, 0], 1] < 145]), 1] % 0.455 < 0.1]
+    near = np.exp(-((at[out][None] - ends[nearest(m["v"], ends)][:, None]) ** 2).sum(-1) / 2) @ way[out] + 1e-9
+    near[:, 1] = 0.3 * np.linalg.norm(near[:, ::2], axis=1)
+    near /= np.linalg.norm(near, axis=1, keepdims=True)
+    low = m["v"][:, 1] < 145
+    keep = ~low[m["t"][:, 0]] | ((m["n"] * near).sum(1)[m["t"]].mean(1) > 0)
+    print("  fringe", int(low[m["t"][:, 0]].sum()), "triangles, of these stay", int((keep & low[m["t"][:, 0]]).sum()))
+    return dict(m, n=np.where(low[:, None], near, m["n"]), t=m["t"][keep])
+
+
 def face(i):
     """The face alone, clean of the hair that hangs into it, and as bright on its darker side as on the other."""
     h = head(i)
@@ -500,6 +566,9 @@ def hair(i):
     used, locks = [grown(raster(T, own["uv"] * T, t, np.ones((len(own["v"]), 1)))[1], 5) for t in (apart, apart[~seeing(i)[apart[:, 0]]])]
     locks &= oval(0.5, 0.36, 0.165, 0.19) > 1
     corner = (U < 0.34) & (V > 0.68)
+    if i in COVERS:
+        cloth_ = grown(wound(i), 11)
+        locks = cloth_ if COVERS[i] == "all" else locks & False
     if (locks & corner).sum() > 400:
         print("  hair in the corner of the eyes", (locks & corner).sum())
     mouth = (U < 0.37) & (V > 0.6) & ((locks & corner).sum() <= 400)
@@ -516,6 +585,14 @@ def hair(i):
     matte = np.maximum(matte * (1 - gone), locks) * ~mouth
     skin = np.maximum(gone, hidden * (1 - matte) * ~used)[..., None]
     p = p * (1 - skin) + seen * skin
+    if i in COVERS:
+        raw = linear(picture(own["slot"], T)[..., :3])
+        p = np.where(cloth_[..., None], filled(raw, wound(i).astype(float), (2,)), p)
+        if COVERS[i] == "all":
+            matte = cloth_.astype(float)
+        else:
+            """The shadows in black hair are holes in grey hair."""
+            p = np.where((matte > 0.02)[..., None], np.maximum(p, h["tint"] * 0.7 * np.minimum(1, matte)[..., None]), p)
     if i in FRINGE:
         near = oval(0.5, 0.36, 0.22, 0.25) < 1
         free = (1 - np.clip(h["hair"] * 1.6, 0, 1)) * near * h["land"]
@@ -570,28 +647,38 @@ for i in ONLY or IDS:
     np_ = neck(i)
     lift = lambda low, full: sized(low, full.shape[0])
     raw = linear(picture(load(i)["head"]["slot"], FINE)[..., :3])
-    detail = np.clip((raw + 0.002) / (sized(h["p"], FINE) + 0.002), 0.4, 2.5)
-    detail = np.where(sized(grown(h["land"], -5).astype(float), FINE)[..., None] > 0.5, detail, 1)
+    near = h.get("skin", h["land"]) | wound(i) if i in COVERS else h["land"]
+    detail = np.clip((raw + 0.002) / (sized(linear(picture(load(i)["head"]["slot"], T)[..., :3]) if i in COVERS else h["p"], FINE) + 0.002), 0.4, 2.5)
+    detail = np.where(sized(grown(near, -5).astype(float), FINE)[..., None] > 0.5, detail, 1)
     fine = lambda p: coded(np.clip(lift(p, raw) * detail, 0, 1))
     x0, y0, x1, y1 = [round(q * FINE) for q in box]
     w, tall = x1 - x0, y1 - y0
     iris = RULES["iris"]
     ix, iy, ir = round((iris[0] - iris[2]) * FINE), round((iris[1] - iris[2]) * FINE), round(2 * iris[2] * FINE)
     size = [saved(f"{i}-face", [(0, 0, fine(fp)[y0:y1, x0:x1]), (w, 0, sized(beard, FINE)[y0:y1, x0:x1]), (2 * w, 0, coded(raw)[iy : iy + ir, ix : ix + ir])], 2 * w + ir, tall)]
+    if i in COVERS:
+        weave = linear(picture(load(i)["head"]["slot"], T)[..., :3])[grown(wound(i), -5)]
+        weave = np.median(weave[weave @ LUM >= np.quantile(weave @ LUM, 0.5 if COVERS[i] == "all" else 0)], 0)
     tiles, strands = [(0, 0, fine(hp)), (FINE, 0, sized(matte, 512))], load(i).get("opacity")
+    if COVERS.get(i) == "crown":
+        tiles.append((FINE, 512, sized(grown(wound(i), 3).astype(float), 512)))
     if strands:
         q = picture(strands["slot"], FINE)
         solid = q[..., 3] > 0.5
         rgb = filled(sized(linear(q[..., :3]), 256), sized(solid.astype(float), 256) > 0.9, (2, 5, 12, 30))
         tiles += [(FINE + 512, 0, coded(np.where((q[..., 3] > 0.1)[..., None], linear(q[..., :3]), sized(rgb, FINE)))), (FINE, 512, sized(q[..., 3], 512))]
         shade = float(np.median(linear(q[..., :3])[solid] @ LUM))
+        if i in COVERS:
+            """As light as the outside of the scarf that it hangs on."""
+            tiles[-2] = (FINE + 512, 0, coded(np.clip(linear(tiles[-2][2]) * (weave @ LUM / shade), 0, 1)))
+            shade = float(weave @ LUM)
     else:
         shade = None
     size.append(saved(f"{i}-hair", tiles, 2 * FINE + 512 if strands else FINE + 512, FINE))
     c = cloth(i)
     y0, y1 = round(RULES["neck"][0] * 512), round(RULES["neck"][1] * 512)
     size.append(saved(f"{i}-body", [(0, 0, coded(np.clip(c["p"], 0, 1))), (FINE, 0, sized(c["sign"], 512)), (FINE, 512, sized(c["skin"], 512)), (0, FINE, coded(np.clip(sized(np_, 512), 0, 1))[y0:y1])], FINE + 512, FINE + y1 - y0))
-    m = whole(i)
+    m = whole(i) if i not in THROAT else dict(load(i)["head"], main=h["main"])
     cut = cut_at(hers, m["uv"][:, 0])
     main, free, lent = m["t"][m["main"][m["t"][:, 0]]], m["t"][~m["main"][m["t"][:, 0]]], None
     if i == "Female_Adult_12":
@@ -601,6 +688,13 @@ for i in ONLY or IDS:
     if i in HANGS:
         above = np.maximum(above, sample(matte[..., None], m["uv"][np.unique(main)])[:, 0] - 0.5)
     shape = {"hair": clipped(picked(m, main), above), "loose": picked(m, free), "neck": clipped(picked(m, main), m["uv"][np.unique(main), 1] - cut_at(hers, m["uv"][np.unique(main), 0]) + 0.004)}
+    if i in THROAT:
+        d = THROAT[i]
+        q = whole(d)
+        tri = q["t"][q["main"][q["t"][:, 0]]]
+        q = clipped(picked(q, tri), q["uv"][np.unique(tri), 1] - cut_at(hers, q["uv"][np.unique(tri), 0]) + 0.004)
+        q["v"] = q["v"] + sample(MAPS[i][0] - MAPS[d][0], q["uv"]) * (1 - smooth(0, 1, faded(q, d)[:, :1]))
+        shape["neck"] = q
     if i in HANGS:
         q = shape["hair"]
         q["v"] = q["v"] + q["n"] * (0.7 * smooth(-0.05, 0.0, q["uv"][:, 1] - cut_at(hers, q["uv"][:, 0])) * smooth(0.2, 0.4, np.abs(q["uv"][:, 0] - 0.5)))[:, None]
@@ -609,7 +703,10 @@ for i in ONLY or IDS:
         use = [np.unique(q) for q in (main[~lent], main[lent])]
         upper = lambda q: cut_at(hers, m["uv"][q, 0]) + 0.012 - m["uv"][q, 1]
         shape["hair"], shape["nape"] = clipped(picked(m, main[~lent]), upper(use[0])), clipped(picked(m, main[lent]), upper(use[1]))
-    shape["loose"]["to"], shape["neck"]["to"] = followed(m, i, free), faded(shape["neck"], i)
+    shape["loose"]["to"], shape["neck"]["to"] = followed(m, i, free), faded(shape["neck"], THROAT.get(i, i))
+    if strands and i in COVERS:
+        own = load(i)["head"]
+        strands = fringed(strands, own["v"][np.unique(under_cloth(i))], own["n"][np.unique(under_cloth(i))])
     if strands:
         shape["strands"] = strands
     b, label = load(i)["body"], c["label"]
@@ -620,10 +717,10 @@ for i in ONLY or IDS:
         if (label == k).any():
             shape[name] = picked(b, b["t"][label == k])
     json.dump({"shapes": {k: {q: np.round(m2[q], 5).tolist() if q != "t" else m2[q].tolist() for q in ("v", "n", "uv", "j", "w", "t", "to") if q in m2} for k, m2 in shape.items()}, "off": np.round(MAPS[i][0], 4).tolist(), "way": np.round(MAPS[i][1], 4).tolist()}, open(f"{OUT}/{i}.json", "w"))
-    free = 1 - h["hair"]
     measured[i] = {
         "skin": hexed(h["s"]), "hand": hexed(c["s"]), "hair": hexed(h["tint"]), "strands": shade and round(shade, 4),
         "top": c["own"][0] is not None and hexed(c["own"][0]), "low": c["own"][1] is not None and hexed(c["own"][1]),
+        **({"cloth": hexed(weave)} if i in COVERS else {}),
         "beard": round(float(np.median((fp @ LUM)[beard > 0.7])), 4) if (beard > 0.7).sum() > 50 else None,
         "refs": [r and round(r, 4) for r in c["refs"]],
         "over": band(hp, h["s"], 1 - matte, hers, True), "front": band(fp, h["s"], np.ones((T, T)), hers, True), "under": band(np_, h["s"], np.ones((T, T)), hers, False),

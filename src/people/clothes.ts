@@ -48,6 +48,7 @@ const AGED = `if (vGarb > 0.03 && vGarb < 0.1 || vGarb > 0.3 && vGarb < 0.5) {
 export const rimOf = (id: string, model: string): number => (model.includes("old") ? ((table.olden.people as Record<string, { hat?: string | false } | undefined>)[id]?.hat === "bonnet" ? 2 : 1) : model === "" || model.includes("coat") ? 0 : (table.suits as Record<string, { row: { hat: string | false } } | undefined>)[model]?.row.hat === "helmet" ? 3 : 1);
 /** In the 1890s the third colour is that of the skirt or the trousers, the second that of what is worn at the neck. */
 const OLDER = `if (uCut > 8.5) { float g = floor(garb + 0.5); if (g == 4.0 || g == 10.0) vDye = dyeOf(wear.z); else if (g == 5.0) vDye = vTwo.rgb; }`;
+/** The fringe of a scarf has the place of loose hair on the sheet, but its garb is -1, so it is lit as cloth. */
 export const FITTED = `
 const vec3 LEGS[${legs.length}] = vec3[${legs.length}](${LEGS});
 #ifdef FINE
@@ -59,7 +60,7 @@ attribute vec4 wear; uniform vec3 uSkull; flat varying float vGarb; flat varying
 ${SPOTS}
 bool wears(float bit) { return mod(floor(wear.w / bit), 2.0) > 0.5; }
 vec3 dyeOf(float packed) { vec3 c = vec3(floor(packed / 65536.0), floor(mod(packed, 65536.0) / 256.0), mod(packed, 256.0)) / 255.0; return pow(c, vec3(2.2)); }
-bool hair() { return garb < 0.5 && uv.x > 0.6667 && uv.y > 0.5 && distance(position, uSkull) < 0.5; }
+bool hair() { return abs(garb) < 0.5 && uv.x > 0.6667 && uv.y > 0.5 && distance(position, uSkull) < 0.5; }
 vec3 combed(vec3 n) { if (!hair()) return n; vec3 d = position - uSkull; return normalize(vec3(d.x, max(d.y, -0.3 * length(d.xz)), d.z)); }
 vec3 fitted(vec3 p) {
   vIll = mod(floor(wear.w / ${ILL}.0), 8.0) / 7.0; float g = floor(garb + 0.5); bool hat = wears(1.0);
