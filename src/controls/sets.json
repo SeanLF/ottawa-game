@@ -81,6 +81,13 @@
       { "action": "airbrake", "is": "press", "says": "Brake in the air, in the fighter", "keyboard": ["KeyB"], "gamepad": ["Gamepad_FaceButton_Right"], "part": "Hands and rides" }
     ]
   },
+  "dogfight": {
+    "controls": [
+      { "action": "cannon", "is": "hold", "says": "Fire the cannon, in a fight in the air", "keyboard": ["KeyF"], "gamepad": ["Gamepad_RightShoulder"], "alone": true, "part": "Hands and rides" },
+      { "action": "missile", "is": "press", "says": "Missile, once it is locked", "keyboard": ["KeyQ"], "gamepad": ["Gamepad_LeftShoulder"], "alone": true, "part": "Hands and rides" },
+      { "action": "flares", "is": "press", "says": "Flares against a missile", "keyboard": ["KeyG"], "gamepad": ["Gamepad_FaceButton_Left"], "alone": true, "part": "Hands and rides" }
+    ]
+  },
   "riding": {
     "controls": [
       { "action": "signal", "is": "hold", "says": "Honk, ring or shout, hold for a long one or the siren", "keyboard": ["KeyG"], "gamepad": ["Gamepad_LeftThumbstick"], "part": "Hands and rides" }

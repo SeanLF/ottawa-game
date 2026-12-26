@@ -1,3 +1,4 @@
+import { Duel } from "./duel";
 import { words } from "../shell/words.ts";
 import { JSONUIProvider, Renderer } from "@json-render/react";
 import { cn } from "cn";
@@ -120,6 +121,7 @@ export const Overlay = ({ world, chart, deeds }: { world: World; chart: MiniMap;
           <Where />
           <Dial />
           <Hunted />
+          <Duel />
           <Life bare={bare} />
           <Cash />
           <MapCard chart={chart} north={deeds.north} />
