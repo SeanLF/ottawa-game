@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { CUTS, type Wear, WORN } from "../people/clothes.ts";
+import { table as hours } from "../day/shape.ts";
 import { type Line, money, stands } from "../purse/rules.ts";
 import { say } from "../shell/words.ts";
 import skills from "../skills/skills.json" with { type: "json" };
@@ -28,10 +29,11 @@ const gives = z.strictObject({
   /** For somebody in the street. */ gift: z.literal(true).optional(),
   /** It has a line for whoever opens it. */ reads: z.literal(true).optional(),
   /** The same, in his skin: nobody buys it back. */ inks: z.literal(true).optional(),
-  /** Stands at the door through which he leaves. */ ride: z.strictObject({ model: z.string().min(1), paint: colour }).optional(),
+  /** The clock goes on: so many hours, or until he wakes up, in full health. */ passes: z.union([z.strictObject({ hours: z.number().positive().max(6) }), z.strictObject({ until: z.number().min(4).max(12) })]).optional(),
+  /** His for good, on the wheel, and it stands at the door. */ ride: z.strictObject({ model: z.string().min(1), paint: colour }).optional(),
 }).refine((g) => Object.keys(g).length === 1, "a ware does one thing");
-export const ware = z.strictObject({ says: z.string().min(1).max(24), symbol: z.string().min(1), price: few, gives, about: z.string().min(1).max(120), line: z.string().min(1).max(120).optional() }).refine((w) => !!w.line === !!(w.gives.reads || w.gives.inks), "what is read has a line, and nothing else has");
-const trade = z.strictObject({ id: z.string().min(1), kinds: names, /** Only shops with one of these in their name; the first trade that fits is the one. */ called: names.optional(), /** What it sells, and what it buys back. */ wares: names, /** It buys whatever he has. */ takes: z.literal("all").optional(), /** The share of the price that it pays, if not `back`. */ rate: z.number().positive().max(1).optional(), verbs: z.strictObject({ buy: z.string().min(1), sell: z.string().min(1) }).optional() });
+export const ware = z.strictObject({ says: z.string().min(1).max(24), symbol: z.string().min(1), price: few, gives, about: z.string().min(1).max(120), line: z.string().min(1).max(120).optional() }).refine((w) => !!w.line === !!(w.gives.reads || w.gives.inks || w.gives.passes), "what is read or slept through has a line, and nothing else has");
+const trade = z.strictObject({ id: z.string().min(1), kinds: names, /** Only shops with one of these in their name; the first trade that fits is the one. */ called: names.optional(), /** And none of these. */ not: names.optional(), /** Shops without a room, sold to on the pavement: `kinds` is then the sort on the map, `says` the word at the door, and it is open like the `open` of day.json. */ door: z.strictObject({ says: z.string().min(1).max(12), open: z.enum(hours.rooms.map((r) => r.name) as [string, ...string[]]) }).optional(), /** Where it also sells inside a hall: the place before the desk, in metres of the city. */ desks: z.array(z.strictObject({ name: z.string().min(1), at: z.tuple([z.number(), z.number()]) })).optional(), /** What it sells, and what it buys back. */ wares: names, /** It buys whatever he has. */ takes: z.literal("all").optional(), /** The share of the price that it pays, if not `back`. */ rate: z.number().positive().max(1).optional(), verbs: z.strictObject({ buy: z.string().min(1), sell: z.string().min(1) }).optional() });
 const said = z.string().min(1).max(64), clerk = z.strictObject({ kinds: z.array(z.string().min(1)), says: said });
 /** What the shops sell and buy back, for `back` of the price. */
 export const table = z.strictObject({ back: z.number().positive().max(1), wares: z.record(z.string().regex(/^[a-z-]+$/), ware), trades: z.array(trade).min(1), /** What somebody says who has nothing to sell; the last one is for everybody else. */ clerks: z.array(clerk).min(1), /** What people say to a gift. */ thanks: z.strictObject({ says: z.array(said).min(1), officer: z.strictObject({ says: said }), nobody: z.strictObject({ says: said }) }) }).parse(raw);
@@ -44,13 +46,19 @@ export type Uses = "hearts" | "mends" | "rounds";
 
 export const wares: readonly Ware[] = Object.entries(table.wares).map(([id, w]) => ({ id, ...w }));
 export const wareOf = (id: string | null): Ware | undefined => wares.find((w) => w.id === id);
+const trades = (doors: boolean) => (kind: string, name = ""): Trade | null => { const called = name.toLowerCase(), has = (w: string): boolean => called.includes(w); return table.trades.find((t) => !!t.door === doors && t.kinds.includes(kind) && (!t.called || t.called.some(has)) && !t.not?.some(has)) ?? null; };
 /** The trade of a shop by its kind and its name, or null where nothing is sold. */
-export const tradeOf = (kind: string, name = ""): Trade | null => { const called = name.toLowerCase(); return table.trades.find((t) => t.kinds.includes(kind) && (!t.called || t.called.some((w) => called.includes(w)))) ?? null; };
+export const tradeOf = trades(false);
+const atDoors = trades(true);
+/** The same for a shop without a room, by its sort on the map. */
+export const doorTrade = (sort: string, name = ""): Trade | null => atDoors(sort.split("/").pop() ?? "", name);
+/** The desk in a hall that he stands before. */
+export const deskAt = (x: number, y: number, reach: number): { name: string; trade: Trade } | null => { for (const trade of table.trades) for (const { name, at } of trade.desks ?? []) if (Math.hypot(at[0] - x, at[1] - y) < reach) return { name, trade }; return null; };
 /** What a clerk says who has nothing to sell. */
 export const clerkSays = (kind: string): string => (table.clerks.find((c) => c.kinds.includes(kind)) ?? table.clerks[table.clerks.length - 1]).says;
 export const many = (has: Goods, w: Ware): number => has[w.id] ?? 0;
 /** It is done to him when he pays, and there is nothing to carry. */
-export const atOnce = ({ gives: g }: Ware): boolean => !!(g.rents || g.sobers || g.heals || g.looks || g.trains);
+export const atOnce = ({ gives: g }: Ware): boolean => !!(g.rents || g.sobers || g.heals || g.looks || g.trains || g.passes);
 /** Clothes, a vest, a book and a car stay his and he needs one; of everything else he can have many. */
 export const lasts = (w: Ware): boolean => { const g = w.gives; return !atOnce(w) && !g.hearts && !g.mends && !g.rounds && !g.worth && !g.saves && !g.gift; };
 export const owned = (has: Goods): Ware[] => wares.filter((w) => many(has, w) > 0);

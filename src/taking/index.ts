@@ -493,7 +493,7 @@ export const taking = (site: Site) => {
     /** How big he is on a ride: the car he took, or the ride with him on it. */
     body: (ride: string | null): Body & { steel: boolean } => { const kind = (ride ?? "walk") as Vehicle, own = bodyOf(kind); return { ...own, front: Math.max(NOSED, own.front), steel: Boolean(rows[kind].engine) }; },
     /** Puts a car there that is his own; the one that he left somewhere comes along. */
-    his: (w: Omit<Parked, "kind" | "draw" | "yard" | "z">): boolean => { const z = site.ground(w.x, w.y), was = parkedOwn(w); if (!site.street() || z === null) return false; if (was) clears(was); return parks({ ...w, z }, "own") !== null; },
+    his: (w: Omit<Parked, "kind" | "draw" | "yard" | "z">): boolean => { const z = site.ground(w.x, w.y), was = parkedOwn(w); if (!site.street()?.ready(w.model) || z === null) return false; if (was) clears(was); return parks({ ...w, z }, "own") !== null; },
     step: (dt: number, out: boolean): void => {
       if (!STILL && site.street()) {
         if (noted === undefined) { noted = kept(); const was = taken.now ? null : readUnder(noted, world.get().ride, (model) => rides.takes[model]?.ride); if (was) { taken.now = was.mount; sort = was.own ? "own" : "took"; } }

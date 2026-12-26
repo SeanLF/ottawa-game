@@ -12,19 +12,22 @@ import { offered } from "../seats/places.ts";
 import { world } from "../world";
 import { counter, type Pour, type Shop } from "./counter.ts";
 import type { Sign } from "../signs";
-import { doorAt } from "./doors.ts";
+import { doorAt, wayOut } from "./doors.ts";
 import { kit } from "./kit.ts";
 import { menuOf, never } from "./menus.ts";
 import { type Place, porch, type Spot } from "./porch.ts";
-import { clerkSays, owned, table, tradeOf, used, type Ware } from "./rules.ts";
+import { clerkSays, deskAt, doorTrade, owned, table, tradeOf, used, type Ware } from "./rules.ts";
+import { slotOf } from "../taking/garage.ts";
+import { shelf } from "../taking/shelf.ts";
+import { table as hours } from "../day/shape.ts";
 
-const /** Metres to whoever he gives something to. */ ARM = 4, LINE = 4000, LOOKS = 0.25, SHOW = 1600, AGAIN = 1, SHOP = "Shop", MENU = "Menu", WAITS = 20, /** So long after he came in he is offered the menu or the goods wherever he stands: the counter is up to 14 m from the door, often behind tables. */ WELCOME = 8;
+const /** Metres to whoever he gives something to. */ ARM = 4, LINE = 4000, LOOKS = 0.25, SHOW = 1600, AGAIN = 1, SHOP = "Shop", MENU = "Menu", WORDS = new Set([SHOP, MENU, ...table.trades.flatMap((t) => t.door?.says ?? [])]), /** Metres to a desk in a hall. */ DESK = 4, WAITS = 20, /** So long after he came in he is offered the menu or the goods wherever he stands: the counter is up to 14 m from the door, often behind tables. */ WELCOME = 8;
 interface City {
   mall: () => Inside | null;
   /** The house he is in or next to: the Rideau Centre, or a shop on the street. */
   room: () => Inside | null;
-  /** The shops in houses that nobody can go into. */
-  silent: () => Iterable<Sign>;
+  /** The fronts of the shops around him, and those in houses that nobody can go into. */
+  blocks: () => Iterable<{ signs: Sign[]; silent: Sign[] }>;
   /** The people in the street. */
   crowd: () => Folk | null;
   officer: (p: Person) => boolean;
@@ -38,13 +41,14 @@ interface City {
 /** A bar shows its menu only where it pours beer; in the other cities it has its own drink, and offers that. */
 export const serves = ({ kind, name }: { kind: string; name: string }): boolean => (kind !== "bar" || world.get().style === "today") && menuOf(name) !== null;
 /** Offers him the shop at whose counter he stands, and that of a shop on the street as soon as he comes in, and brings the cars he bought to the door through which he leaves. */
-export const shopping = ({ mall, room, silent, crowd, officer: serving, pours, eye, free, brings }: City): { step: (dt: number) => void } => {
-  let since = 0, said = 0, here: Shop | null = null, was = false, left = Infinity, spoken = "", glad = 0, /** For how long he has been in this house, and -1 outside. */ inn = -1;
-  const mine = (): boolean => see("told") && (see("notice").says === SHOP || see("notice").says === MENU);
+export const shopping = ({ mall, room, blocks, crowd, officer: serving, pours, eye, free, brings }: City): { step: (dt: number) => void } => {
+  let since = 0, said = 0, here: Shop | null = null, left = 0, spoken = "", glad = 0, /** For how long he has been in this house, and -1 outside. */ inn = -1;
+  const mine = (): boolean => see("told") && WORDS.has(see("notice").says);
   const may = (): boolean => { const { game, camera, ride } = world.get(); return see("ready") && game === "none" && camera !== "photo" && ride === "walk" && see("hand") === "empty" && !offered.seated && !offered.now && input.layers.every((l) => l === "thumb"); };
   const look = (): Shop | null => {
     const z = eye(), house = z === null || !may() ? null : room(), near = house?.till(z ?? 0) ?? null, at = near ?? (inn < WELCOME ? house?.till(z ?? 0, true) ?? null : null);
-    if (!at || never(at.name)) return null;
+    if (!at) { const desk = house ? deskAt(me.x, me.y, DESK) : null; return desk && { ...desk, says: desk.trade.door?.says }; }
+    if (never(at.name)) return null;
     const menu = serves(at) ? menuOf(at.name) : null, trade = tradeOf(at.kind, at.name);
     return menu || trade ? { name: at.name, trade, menu, pours } : null;
   };
@@ -62,30 +66,34 @@ export const shopping = ({ mall, room, silent, crowd, officer: serving, pours, e
     note({ symbol: "bubble.left.fill", says: serving(who) ? officer.says : says[glad % says.length] }, LINE);
   };
   kit.given(gives);
-  /** Before a shop without a room he is offered its menu on the pavement, while it is open. */
+  for (const { gives: { ride } } of owned(purse.get().goods)) if (ride && !shelf.all(slotOf(ride.model) ?? "").length) shelf.gains(ride);
+  const steps = new WeakMap<Sign[], Sign[]>(), stepsOf = (signs: Sign[]): Sign[] => { const had = steps.get(signs) ?? signs.filter((s) => !kindOf(s[6], s[7]) && doorTrade(s[7], s[6])); steps.set(signs, had); return had; };
+  const fronts = (): Sign[] => [...blocks()].flatMap((b) => [...b.silent, ...stepsOf(b.signs)]);
+  /** Before a shop without a room he is offered its menu or its goods on the pavement, while it is open. */
   const before = (): Shop | null => {
-    const front = may() && me.indoors === null && me.lift < 1 && cities.includes(world.get().style) ? doorAt(silent(), me.x, me.y) : null, kind = front && kindOf(front[6], front[7]);
+    const front = may() && me.indoors === null && me.lift < 1 && cities.includes(world.get().style) ? doorAt(fronts(), me.x, me.y) : null, kind = front && kindOf(front[6], front[7]);
+    const trade = front && !kind ? doorTrade(front[7], front[6]) : null;
+    if (front && trade?.door) { const { says, open } = trade.door; return !never(front[6]) && opens({ kind: { hours: hours.rooms.find((r) => r.name === open)?.room ?? 0 } }) ? { name: front[6], trade, says, door: wayOut(front, me.x, me.y) } : null; }
     if (!front || !kind || never(front[6]) || !opens({ kind })) return null;
     const at = { name: front[6], kind: kind.trade || kind.id };
     return serves(at) ? { name: at.name, trade: null, menu: menuOf(at.name), pours } : null;
   }, offers = (): Shop | null => (room()?.holds() ? look() : before());
   input.on("shop", () => { const at = offers(); if (!at) return false; hush(); counter.open(at); return true; });
   const cars = (): boolean => {
-    const own = owned(purse.get().goods).flatMap((w) => w.gives.ride ?? []), hall = mall();
-    if (!own.length || !hall || past() || me.dream > 0) return true;
-    const { door: { at: [x, y], out } } = hall.nearest(me.x, me.y), from: Spot = { x, y };
+    const own = counter.due, door = own[0].door ?? mall()?.nearest(me.x, me.y).door;
+    if (!door || past() || me.dream > 0) return false;
+    const { at: [x, y], out } = door, from: Spot = { x, y };
     const spots = porch(from, out, own.length, free);
-    return spots.every((p, k) => brings({ ...p, ...own[k] }));
+    if (!spots.every((p, k) => brings({ ...p, ...own[k].car }))) return false;
+    counter.due = [];
+    return true;
   };
   return { step: (dt) => {
-    const within = mall()?.holds() ?? false;
-    if (was && !within) left = 0;
-    if (within) left = Infinity;
-    was = within;
     if ((since += dt) < LOOKS) return;
     said += since;
-    if (left < WAITS) left = cars() ? Infinity : left + since;
     const holds = room()?.holds() ?? false;
+    /** After a while without room for them they are on the wheel all the same. */
+    if (counter.due.length && !holds && see("sheet") !== "shop" && !cars() && (left += since) > WAITS) { counter.due = []; left = 0; }
     inn = !holds ? -1 : inn < 0 ? 0 : inn + since;
     since = 0;
     here = offers();
@@ -98,6 +106,6 @@ export const shopping = ({ mall, room, silent, crowd, officer: serving, pours, e
     }
     if (mine() && said < AGAIN) return;
     said = 0;
-    note({ symbol: "", says: here.menu ? MENU : SHOP, action: "arms" }, SHOW);
+    note({ symbol: "", says: here.says ?? (here.menu ? MENU : SHOP), action: "arms" }, SHOW);
   } };
 };

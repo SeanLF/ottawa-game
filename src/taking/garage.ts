@@ -30,6 +30,11 @@ export const gained = (has: Shelf, got: Own): { has: Shelf; first: boolean } => 
   const others = (has[id] ?? []).filter((one) => !same(one, got));
   return { has: { ...has, [id]: [...others, got].slice(-MOST) }, first: others.length === (has[id]?.length ?? 0) };
 };
+/** Without one that he sold. */
+export const lost = (has: Shelf, one: Own): Shelf => {
+  const id = slotOf(one.model) ?? "", { [id]: all = [], ...others } = has, left = all.filter((o) => !same(o, one));
+  return left.length === all.length ? has : left.length ? { ...has, [id]: left } : others;
+};
 const PLANES: Readonly<Record<string, string>> = { jet: "Airliner", turboprop: "Propeller plane", "small plane": "Small plane" };
 /** What one of them is called when he has several of a sort. */
 export const calledOf = ({ model, paint }: Own): string | null => makeOf(model, paint)?.name ?? PLANES[model] ?? null;
