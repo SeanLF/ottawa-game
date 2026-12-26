@@ -22,7 +22,7 @@ export type Feat = z.infer<typeof row>;
 export type When = Feat["when"];
 export interface Now { t: number; month: number; hour: number; city: "today" | "solarpunk" | "cyberpunk" | "old" }
 const progress = z.object({ n: z.number(), sum: z.number(), kinds: z.array(z.string()) });
-export const shape = z.object({ won: z.record(z.string(), z.number()).default({}), had: z.record(z.string(), progress).default({}), /** Which of them he has heard as they are told now: an old one is told once more. */ told: z.array(z.string()).default([]) });
+export const shape = z.object({ met: z.array(z.string()).optional(), won: z.record(z.string(), z.number()).default({}), had: z.record(z.string(), progress).default({}), /** Which of them he has heard as they are told now: an old one is told once more. */ told: z.array(z.string()).default([]) });
 export type Kept = z.infer<typeof shape>;
 export interface Going { kept: Kept; times: Readonly<Record<string, readonly number[]>> }
 
@@ -30,7 +30,7 @@ export interface Going { kept: Kept; times: Readonly<Record<string, readonly num
 export const both = (mine: Kept, theirs: Kept): Kept => {
   const won = { ...mine.won };
   for (const [id, at] of Object.entries(theirs.won)) won[id] = Math.min(at, won[id] ?? Infinity);
-  return { won, told: [...new Set([...mine.told, ...theirs.told])], had: Object.fromEntries(Object.entries(mine.had).filter(([id]) => !(id in won))) };
+  return { ...(mine.met || theirs.met ? { met: [...new Set([...(mine.met ?? []), ...(theirs.met ?? [])])] } : {}), won, told: [...new Set([...mine.told, ...theirs.told])], had: Object.fromEntries(Object.entries(mine.had).filter(([id]) => !(id in won))) };
 };
 const during = ([from, to]: [number, number], hour: number): boolean => (from <= to ? hour >= from && hour < to : hour >= from || hour < to);
 export const counts = (w: When, e: Event, now: Now): boolean =>
@@ -63,5 +63,5 @@ export const raise = (feats: readonly Feat[], going: Going, e: Event, now: Now, 
       times = without(times, id);
     } else { had = { ...had, [id]: next }; if (w.within !== undefined) times = { ...times, [id]: lately }; }
   }
-  return { going: { kept: { won, had, told }, times }, won: fresh };
+  return { going: { kept: { ...going.kept, won, had, told }, times }, won: fresh };
 };

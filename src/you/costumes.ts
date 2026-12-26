@@ -7,14 +7,14 @@ export type Body = "woman" | "man";
 export type Costumed = keyof typeof raw.costumes;
 export type Outfit = keyof typeof raw.outfits;
 const either = <T extends z.ZodType>(one: T) => z.union([one, z.strictObject({ man: one, woman: one })]), colour = z.string().regex(/^#[0-9a-f]{6}$/), text = z.string().min(1);
-const heard = z.strictObject({ today: z.array(text).min(1), old: z.array(text) }), earn = z.strictObject({ feat: text, where: text }).optional();
+const heard = z.strictObject({ today: z.array(text).min(1), old: z.array(text) }), earn = z.union([z.strictObject({ feat: text, where: text }), z.strictObject({ meet: z.array(z.enum([...CUTS, "pipes", "mace"])).min(1), where: text, says: text })]).optional();
 const sewn = z.strictObject({ says: either(text), earn, model: text, cut: either(z.enum(CUTS)), coat: either(colour), accent: either(colour), leather: either(colour), pieces: z.array(z.enum(Object.keys(WORN) as [keyof typeof WORN, ...(keyof typeof WORN)[]])), bodies: z.strictObject({ man: text, woman: text }), heard }), painted = z.strictObject({ says: either(text), earn, paint: z.enum(["shirt", "captain"]), coat: either(colour), heard });
 export type Earn = NonNullable<z.infer<typeof earn>>;
 const dress = z.strictObject({ top: text, topColour: text, trousers: text, trousersColour: text });
 /** Own clothes that go together, put on with one press. */
 export const outfits = z.record(z.string(), z.strictObject({ says: text, earn, man: dress, woman: dress, heard })).parse(raw.outfits) as Record<Outfit, { says: string; earn?: Earn; man: z.infer<typeof dress>; woman: z.infer<typeof dress>; heard: { today: string[]; old: string[] } }>;
 export const OUTFITS = Object.keys(raw.outfits) as Outfit[];
-const metres = z.number().positive(), part = z.number().min(-1).max(1), { costumes, notices } = z.strictObject({ why: text, notices: z.strictObject({ far: metres, sees: part, rests: z.tuple([metres, metres]), some: part, slow: metres, lasts: metres, salutes: z.strictObject({ far: metres, sees: part, lasts: metres }) }), outfits: z.unknown(), costumes: z.record(z.string(), z.union([sewn, painted])) }).parse(raw), table = costumes as Record<Costumed, z.infer<typeof sewn> | z.infer<typeof painted>>;
+const metres = z.number().positive(), part = z.number().min(-1).max(1), { costumes, notices, meeting } = z.strictObject({ why: text, meeting: z.strictObject({ far: metres, every: metres, lasts: metres, gap: metres, chest: metres, quiet: metres, many: text }), notices: z.strictObject({ far: metres, sees: part, rests: z.tuple([metres, metres]), some: part, slow: metres, lasts: metres, salutes: z.strictObject({ far: metres, sees: part, lasts: metres }) }), outfits: z.unknown(), costumes: z.record(z.string(), z.union([sewn, painted])) }).parse(raw), table = costumes as Record<Costumed, z.infer<typeof sewn> | z.infer<typeof painted>>;
 export const COSTUMES = Object.keys(raw.costumes) as [Costumed, ...Costumed[]];
 /** What gives him an outfit, or null for what everybody may wear. */
 export const earns = (id: Costumed | Outfit): Earn | null => (id in outfits ? outfits[id as Outfit] : table[id as Costumed]).earn ?? null;
@@ -40,4 +40,5 @@ export const notice = (id: Costumed | Outfit, old: boolean, him: { x: number; y:
 };
 /** Seconds until the next one says something. */
 export const rests = (turn: number): number => notices.rests[0] + (notices.rests[1] - notices.rests[0]) * lot(turn + 1, 7);
-export { notices };
+export const meetings = COSTUMES.flatMap(id => { const by = earns(id); return by && "meet" in by ? [{ id, ...by }] : []; });
+export { notices, meeting };

@@ -78,7 +78,7 @@ const Dressed = ({ name, on, picture, pick, where = null }: { name: string; on: 
 );
 /** Everything at once from head to foot; the first tile is his own clothes. */
 const Costumes = ({ r }: { r: Recipe }) => {
-  const outfit = outfitOf(r), small = isYoung(r.age), { won } = useSyncExternalStore(honours.on, honours.get), shut = (id: Parameters<typeof earns>[0] | "none"): string | null => { const by = id === "none" ? null : earns(id); return by && !(by.feat in won) ? by.where : null; };
+  const outfit = outfitOf(r), small = isYoung(r.age), { won, met } = useSyncExternalStore(honours.on, honours.get), shut = (id: Parameters<typeof earns>[0] | "none"): string | null => { const by = id === "none" ? null : earns(id); return by && !("feat" in by ? by.feat in won : met.includes(id)) ? by.where : null; };
   return (
     <ul className="grid grid-cols-[repeat(auto-fill,minmax(5.75rem,1fr))] gap-2.5">
       {DRESSED.map((id, k) => <Dressed key={id} name={id === "none" ? says.page.own : nameOf(id, r.body)} on={id === r.costume && !outfit} where={shut(id)} picture={`url(${files[`./pictures/costumes-${small ? SMALL[r.body] : r.body}.webp`]}) ${(k / (DRESSED.length - 1)) * 100}% 0 / ${DRESSED.length * 100}% 100%`} pick={() => change({ costume: id })} />)}
