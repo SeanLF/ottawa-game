@@ -4,6 +4,7 @@ import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.j
 import { writer } from "../../glb.mjs";
 import { builder, DARK, KIND, p3, prism, RUBBER } from "./shapes.mjs";
 import { io } from "./source.mjs";
+import spec from "../street/works.json" with { type: "json" };
 
 const to = process.argv[2], prefix = "works-1", write = writer(io, true);
 const steel = "#898e8b", glass = "#314a52", amber = "#ffac27", white = "#efeee7", green = "#42724f";
@@ -56,7 +57,7 @@ const tipper = (b) => {
   }
   b.box(2.36, 1.19, 0.13, body, 0, 1.91, front);
   b.box(2.32, 0.78, 0.16, body, 0, 1.71, -3.91, { rx: -0.34 });
-  const stock = { kind: 16 };
+  const stock = { kind: spec.stock.tag };
   prism(b, [[-3.65, 1.35], [-2.97, 1.92], [-0.82, 2.4], [0.74, 2.1], [1.17, 1.35]], -1.1, 1.1, "#968879", stock);
   if (b.fine) for (let i = 0; i < 13; i += 1) b.box(0.22 + (i % 3) * 0.12, 0.11, 0.22, i % 2 ? "#a99b8c" : "#827767", Math.sin(i * 9) * 0.89, 2.24 + Math.cos(i * 5) * 0.12, -0.81 + Math.sin(i * 7) * 0.8, { ...stock, rx: i });
 };
