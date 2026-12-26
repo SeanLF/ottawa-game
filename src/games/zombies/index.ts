@@ -36,7 +36,7 @@ import { grazed, mayHit, seems } from "./bystander";
 import { best, better, ending, falls, waveOver } from "./end";
 import { tempo } from "../tempo";
 import { marker } from "../marker";
-import { distance, protectedPlace, type Place } from "../places";
+import { distance, protectedPlace, type Place, wayOut } from "../places";
 import { hold } from "../../player/hold";
 
 const amount = z.number().positive(), numbers = z.strictObject({ rest: amount, near: amount, far: amount, lost: amount, cap: amount.int(), placeNear: amount, placeFar: amount, arrival: amount, stranded: amount, growth: amount, intervalFactor: amount.max(1), intervalMin: amount, covers: amount, least: amount, sight: amount, hears: amount, calms: amount, freezes: amount, runs: amount, walks: amount, smells: amount, reach: amount, turns: amount, longer: amount, lies: amount, hearts: amount.int(), rounds: amount.int(), every: amount, reloads: amount, helps: amount, reaches: amount, loud: amount, panics: amount, hides: z.number().min(0).max(1), shelter: amount, gives: amount, stays: amount, picks: amount });
@@ -44,7 +44,7 @@ const kinds = z.strictObject({ adults: z.custom<Kind>(Boolean), children: z.cust
 type Being = Person | Dog;
 interface Mind { soul: Soul; think: number; prey: Being | "player" | null; heading: number; pace: number; lunge: number; threat: Spot | null; fear: boolean; bite: boolean; shot: boolean; hits: number; hurt: number; stuck: number; at: Spot; kind: Kind; safe: boolean; healed: boolean; door: Door | null; nears: Nearing | null; shut: number; inside: number; duck: number; /** Which sort it is. */ sort: string; /** It comes for him, not for whoever is nearest. */ his: boolean; /** It hurries until then. */ quick: number; cries: number; /** It was sent as one of the wave. */ sent: boolean; /** Taken away where nobody looks. */ left: boolean; /** How it walks. */ walk: Act; /** How hard its legs were hit in all. */ legs: number; /** Since when it lies and can only crawl. */ sank: number; jerk: Act; /** Metres a second it is pushed back by a hit, for a moment. */ kick: Spot; fall: Fall; /** Which way it turns as it falls. */ turns: number; /** He put down the one that was after this person. */ saved: boolean }
 interface Target extends Body { b: Being }
-const SMALL = 0.82, /** The dot of a gift on the map, and how long the line about it stays. */ GIFT = "#2f9e63", FOUND = 2.2, LOW = 0.45, /** Larger than this, no hit in the legs or shove moves it. */ HEAVY = 1.15, /** What a hit in the leg counts for the rest of it. */ LIMB = 0.5, KICKS = 3.2, KICK_ENDS = 9, TOPPLES = 0.4, /** Metres ahead of its feet it lies once it has fallen on its face. */ SPRAWLS = 0.72, /** So much faster than recorded a walk may be played. */ BEATS = 1.6, TELLS = 5, SCREAMS = 3, DOORSTEP = 1.5, GIVES_UP = 10, THINK = 0.25, BITES = 0.42, RESTS = 1.6, DASH = 4, FREES = 5, CLOSE = 0.8, FROZEN = 1.05, SAFE = 2.4, /** So near, an arrow tells him of one that he does not see. */ WARNS = 11, HALF = 0.7, /** Without a bite for so long, he gets a heart back. */ MENDS = 9, HELLO = 9, SAYS = 5, STEP_BACK = 6, SLOW = 0.3, FALLS = 1, LAST = 1.4, HURRY = 1.5, /** So long the first one hurries and wants nobody but him. */ SETS_OUT = 10, SURE = 1.1, DRAWN = 4, CRIES = 9, HEARD = 22, NEAR = 3, SAVES = 6, RUNNERS = 0.2, STILL = 0.02, THERE = 0.9, HIDES = 0.6, ROW = 3, FEW = 3;
+const SMALL = 0.82, /** The dot of a gift on the map, and how long the line about it stays. */ GIFT = "#2f9e63", FOUND = 2.2, LOW = 0.45, /** Seconds until it looks again for a street outside. */ ASKS = 3, /** Larger than this, no hit in the legs or shove moves it. */ HEAVY = 1.15, /** What a hit in the leg counts for the rest of it. */ LIMB = 0.5, KICKS = 3.2, KICK_ENDS = 9, TOPPLES = 0.4, /** Metres ahead of its feet it lies once it has fallen on its face. */ SPRAWLS = 0.72, /** So much faster than recorded a walk may be played. */ BEATS = 1.6, TELLS = 5, SCREAMS = 3, DOORSTEP = 1.5, GIVES_UP = 10, THINK = 0.25, BITES = 0.42, RESTS = 1.6, DASH = 4, FREES = 5, CLOSE = 0.8, FROZEN = 1.05, SAFE = 2.4, /** So near, an arrow tells him of one that he does not see. */ WARNS = 11, HALF = 0.7, /** Without a bite for so long, he gets a heart back. */ MENDS = 9, HELLO = 9, SAYS = 5, STEP_BACK = 6, SLOW = 0.3, FALLS = 1, LAST = 1.4, HURRY = 1.5, /** So long the first one hurries and wants nobody but him. */ SETS_OUT = 10, SURE = 1.1, DRAWN = 4, CRIES = 9, HEARD = 22, NEAR = 3, SAVES = 6, RUNNERS = 0.2, STILL = 0.02, THERE = 0.9, HIDES = 0.6, ROW = 3, FEW = 3;
 const HINT = { mouse: "The right mouse button aims, the left one fires.", touch: "Tap to fire.", pad: "{aim} aims, {fire} fires." } as const;
 const address = new URLSearchParams(location.search), quietly = address.has("still");
 const isDog = (b: Being): b is Dog => "breed" in b;
@@ -54,6 +54,8 @@ export const start: Module["start"] = async (stage, row) => {
   await Promise.all([crowd.learn("undead-4"), crowd.learn("undead-5")]);
   const first = quietly && address.get("zombieWave") === "3" ? 2 : 0;
 
+  /** The street where it goes on while he stands in a protected place. */
+  let exit: Place | null = null, asked = -9;
   let supply: Place | null = null, offered: Place | null = null, stockedAt = 0, occupied = 0, previous = new Set<Being>();
   let bitten = 0, extra = 0, mends = Infinity, stopped = false, undead: Being[] = [], well = 0, sick = 0, loud: (Spot & { t: number; far: number; sure: boolean }) | null = null, wrong = -99, unhurt = 0, begun = -1, over: "" | "bitten" | "won" = "", shove = { x: 0, y: 0 }, told = "", groans = 0, run = NONE, wave = first, held = false, by = "", saved = 0, side = 1, ends: { since: number; bitten: boolean; end: End } | null = null, lay = { x: 0, y: 0 };
   const free = (x: number, y: number): boolean => stage.free(x, y) && !protectedPlace({ x, y });
@@ -300,6 +302,7 @@ export const start: Module["start"] = async (stage, row) => {
     if (over) return "";
     if (t - wrong < TELLS) return "You shot a passer-by. People are running from you.";
     if (t - found.t < FOUND) return found.says;
+    if (protectedPlace(me)) return exit ? `No zombies and no weapons here. Go to ${exit.name}.` : "No zombies and no weapons here.";
     const at = coming.state();
     if (!at) return "";
     if (at.phase === "rests") return t - at.since > SAYS ? "" : waveOver(at.wave, last);
@@ -325,7 +328,9 @@ export const start: Module["start"] = async (stage, row) => {
         const { x, y } = supply, z = stage.ground(x, y), since = Math.max(stockedAt, t - rules.stays / 2);
         lies?.show([...gifts, { x, y, z, since, gift: "supplies", turn: 0 }], t);
       }
-      const place = !over ? coming.goal() : null;
+      if (over || !you || !protectedPlace(you)) { exit = null; asked = -9; }
+      else if (!exit && t - asked > ASKS) { asked = t; exit = wayOut({ ...stage, walks: stage.walks(), names: stage.roads() }, you); }
+      const place = !over ? exit ?? coming.goal() : null;
       mark?.show(place, stage.ground);
       lights.now = [...undead, ...gifts.map(({ x, y }) => ({ x, y, tone: GIFT })), ...(place ? [{ ...place, tone: GIFT }] : [])];
       if (undead.length && !over && !protectedPlace(me)) dread(undead, t);

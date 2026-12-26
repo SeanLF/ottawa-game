@@ -23,6 +23,13 @@ export interface Streets {
   highway: (x: number, y: number) => boolean;
 }
 
+const REACHES = [60, 120, 240, 480, 960];
+/** Where a game goes on, for somebody who stands in a protected place: about the nearest street outside it. */
+export const wayOut = (site: Streets, from: Spot): Place | null => {
+  for (const far of REACHES) { const at = choosePlace(site, from, [0, far]); if (at) return at; }
+  return null;
+};
+
 export const choosePlace = (site: Streets, from: Spot, [near, far]: readonly [number, number], visited: readonly Spot[] = [], reachable: (p: Spot) => boolean = () => true): Place | null => {
   const preference = (near + far) / 2;
   let best: Place | null = null, cost = Infinity;
