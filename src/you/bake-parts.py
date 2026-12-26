@@ -311,7 +311,7 @@ def labels(i):
         one = piece == k
         if far[one].min() < 30 and far[one].max() > 45 and (i in BLIND and BLIND[i][0] or (label[one & arm] == 0).mean() > 0.5):
             label[one & arm] = 0
-    for k in np.unique(piece[label == 1]):
+    for k in [] if i in RULES["bare"] else np.unique(piece[label == 1]):
         one = piece == k
         if (label[one] == 1).mean() > 0.5 and at[one, 1].max() > 80 and at[one, 1].min() < 12:
             label[one] = 1
@@ -380,20 +380,28 @@ def cloth(i):
     free = 1 - smooth(0.05, 0.3, dye[..., :3].max(-1))
     if i[0] == "F":
         free = np.where((np.abs(u - 0.5) < 0.12) & (v > 0.28) & (v < 0.56) & (hue < 0.2), 1, free)
+    if i in RULES["bare"]:
+        free = np.where(area((label == 3) & (at[:, 1] > 6), 13) & (hue < 0.24), 1, free)
     skin = free * (1 - smooth(0.34, 0.55, hue)) * (1 - smooth(1.3, 1.9, np.abs(light)))
     across = np.abs(at[:, 0])
     if i[0] == "M":
-        skin = skin * ~area((across < 26) & (at[:, 1] < 138) | (at[:, 1] < 15))
+        legs = (label == 3) & (i in RULES["bare"])
+        skin = skin * ~area((across < 26) & (at[:, 1] < 138) & ~legs | (at[:, 1] < (6 if i in RULES["bare"] else 15)))
     piece = bits(b)[b["t"][:, 0]]
     sleeve = (label == 0) & ((across < 45) | np.isin(piece, np.unique(piece[(label == 0) & (across < 40)])))
     if i in ("Female_Adult_05", "Male_Adult_05"):
         skin = skin * ~area(((label == 0) | (across < 26)) & (at[:, 1] > 60))
     wide, trousers = BLIND.get(i, (0, 0))
     zones = area(sleeve), area(label == 1)
+    if i in RULES["bare"]:
+        zones = zones[0], zones[1] & ~((skin > 0.5) & area(label == 3, 13))
     if i not in ("Female_Adult_05", "Male_Adult_05"):
         collar = area((at[:, 1] > (126 if i[0] == "F" else 140)) & (across < 17))
         skin = np.maximum(skin, collar * (1 - smooth(0.2, 0.34, hue)) * (1 - smooth(1.0, 1.6, np.abs(light))))
-    marked = np.maximum(smooth(0.25, 0.5, dye[..., :2].max(-1)), area((label == 1) & (at[:, 1] < 18), 3))
+    marked = smooth(0.25, 0.5, dye[..., :2].max(-1))
+    if i == "Male_Adult_01":
+        marked = np.maximum(marked, grown(grown(marked > 0.5, 31), -31) * (1 - skin))
+    marked = np.maximum(marked, area((label == 1) & (at[:, 1] < 18), 3))
     top, low = marked * zones[0], marked * zones[1]
     if wide:
         top = area((label == 0) | (label == 2) & (across < 26)) * (1.0 if i == "Male_Adult_02" else 1 - skin * area((at[:, 1] > (126 if i[0] == "F" else 140)) & (across < 14)))
