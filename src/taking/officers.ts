@@ -3,7 +3,7 @@ import { covered } from "../player/cover.ts";
 import { crouched } from "../player/crouch.ts";
 import { me, uni } from "../core";
 import { happen } from "../happens.ts";
-import { byGrave } from "./grave.ts";
+import { atPeace, byGrave } from "./grave.ts";
 import type { Folk, Order, Person } from "../folk";
 import { past } from "../past";
 import { REINED } from "../people/gait.ts";
@@ -160,10 +160,10 @@ export const officers = async (stage: Pick<Site, "free" | "view" | "throws" | "g
           const way = jumps(p, me, his.vx, his.vy, b.rides ? { ...tackle, from: SADDLE.from, least: SADDLE.least } : tackle);
           if (way !== null) { const from = b.rides ? SADDLE.high : 0; if (b.rides) getsOff(p, b, true); b.dive = { since: t, way, got: null, high: from, falls: way }; b.heading = way; jumped = t; call(p); continue; }
         }
-        const now = duty({ leaves, far, since: b.since, t, sees: b.sees, rides: b.rides }, rules, armed && !shielded(p) && (rolls || far > RUSHES) && (!stage.room || holds) ? health.aim : null);
+        const now = duty({ leaves, far, since: b.since, t, sees: b.sees, rides: b.rides }, rules, armed && !shielded(p) && (rolls || far > RUSHES) && (!stage.room || holds) && !atPeace(me) ? health.aim : null);
         if (now.does === "aims" && b.does !== "aims") { const settles = health.aim.settles * (0.7 + Math.random() * 0.6); if (stage.room && b.asked === undefined) { b.asked = t; stage.room.asks(p); } b.shoots = b.asked === undefined ? t + settles : mayShoot(t, settles, b.asked); }
         /** A rider shoots at a gallop too, from farther away and not as well. */
-        const rides = b.rides && armed !== null && b.sees && leaves >= health.aim.leaves && far < health.aim.range * FARTHER;
+        const rides = b.rides && armed !== null && !atPeace(me) && b.sees && leaves >= health.aim.leaves && far < health.aim.range * FARTHER;
         if (rides && b.shoots < t - RESTS) b.shoots = t + health.aim.settles * (0.7 + Math.random() * 0.6);
         else if ((rides || (now.does === "aims" && b.does === "aims")) && t > b.shoots && t - b.struck > JOLTS) { b.shoots = t + health.aim.each * (0.6 + Math.random() * 0.8); b.fired = t; sound.shot(heard(p)); if (Math.random() < odds(far, speed) * crouched().hit * (rides ? SWAYS : 1)) { const part = where(Math.random()); if (!covered([p.x, p.y, p.z + (rides ? MUZZLE.horse : MUZZLE.foot)], part)) hits.push(part); } else if (!byGrave(me)) happen("close", "shot"); }
         if (now.does !== b.does && now.does === "hails") call(p);

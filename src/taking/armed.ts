@@ -2,7 +2,7 @@ import { sneezes } from "../player/powers";
 import type { Inside } from "../inside";
 import { chosen, tiny, young } from "../you/who";
 import { alarm } from "../alarm.ts";
-import { see, show } from "../chrome/view";
+import { note, see, show } from "../chrome/view";
 import { input } from "../controls";
 import { carried } from "../controls/latch.ts";
 import { me, uni } from "../core";
@@ -23,7 +23,7 @@ import { onSaddle } from "../street/unseated.ts";
 import type { Ride } from "../traffic";
 import { waits } from "./custody.ts";
 import { CHILD, scold } from "./scold.ts";
-import { byGrave } from "./grave.ts";
+import { atPeace, byGrave } from "./grave.ts";
 import { type Guard, indoors } from "./indoors.ts";
 import type { Siege } from "./siege.ts";
 import { type Fright, PEACE, plight } from "./shots.ts";
@@ -37,15 +37,17 @@ import { world } from "../world";
 /** A person, or a part of a horse: its rider's, or one that stands alone. */
 type Horse = Person | Loose;
 interface Target extends Body { p: Person; horse?: Horse; /** A drone of the police, by its number. */ flyer?: number; /** He sits on this bicycle, and is nobody on foot yet. */ ride?: Ride }
-const SMALL = 0.82, /** A blade reaches so far up. */ REACHES = 2.2, SCREAMS = 3, PANICS = 45, STARTLES = 30, /** From this near everybody runs from a burning plane. */ FLEES_FIRE = 170, /** From this near they duck when a window comes down. */ DUCKS = 11, FLEES = 3.1, LOWERS = 1.5, LOW = 0.5, /** How much higher a rider sits than he stands. */ SADDLE = 0.95, THROWS = 1.9, SLOWS = 5, /** Where on the ground the chest of somebody fallen is, from their feet, and when they lie still. */ LIES = 0.9, STILL = 1.6, SPREADS = 7, RED: [number, number, number] = [0.1, 0.002, 0.002], ALONG = [-0.6, 0.1, 0.8], { kinds } = register.zombies;
+const REFUSES = 4000, SMALL = 0.82, /** A blade reaches so far up. */ REACHES = 2.2, SCREAMS = 3, PANICS = 45, STARTLES = 30, /** From this near everybody runs from a burning plane. */ FLEES_FIRE = 170, /** From this near they duck when a window comes down. */ DUCKS = 11, FLEES = 3.1, LOWERS = 1.5, LOW = 0.5, /** How much higher a rider sits than he stands. */ SADDLE = 0.95, THROWS = 1.9, SLOWS = 5, /** Where on the ground the chest of somebody fallen is, from their feet, and when they lie still. */ LIES = 0.9, STILL = 1.6, SPREADS = 7, RED: [number, number, number] = [0.1, 0.002, 0.002], ALONG = [-0.6, 0.1, 0.8], { kinds } = register.zombies;
 const grave = (): boolean => byGrave(me);
 /** The pistol in the city: put away at first, and nothing of it is loaded before he takes it out. `did` hears of every shot and of everybody hit. */
 export const armed = (crowd: Folk, view: Site["view"], law: { /** The same for those who came into a house after him. */ inner: Guard; is: (p: Person) => boolean; riders: () => Person[]; down: (p: Person) => void; bolts: (p: Person, way: number) => void; hurt: (p: Person, part: Part, much?: number) => boolean; /** The horses before carts. */ drawn: () => Loose[]; frees: (horse: object, way: number) => boolean; /** What of the police flies near him, and one of them comes down. */ flyers: () => (Body & { flyer: number })[]; grounds: (flyer: number, way: { x: number; y: number }, push: number) => void; /** Cyclists who may be hit, and one of them comes off. */ cyclists: () => Ride[]; unseats: (ride: Ride, way: { x: number; y: number }) => Person | null }, did: (what: "bang" | "shot" | "blow" | "mountie" | "memorial" | "child" | "indoors") => void, free: Site["free"], /** The ground and the cars that drive, which shots and blows meet. */ town: Town) => {
   const sounds = noise(), hit = new Map<Person, number>(), ducked = new Map<Person, number>(), /** Who got a stone or a load of seeds, and sits. */ wet = new Map<Person, number>();
   const inner = view ? indoors(view, sounds, () => (room && me.indoors !== null && me.indoors !== undefined ? room.walk.story(me.indoors).floor : 0), law.inner, did) : null;
   let last: ArmId = "pistol", /** The house he is in. */ room: Inside | null = null;
-  /** Indoors a weapon stays away in a quiet place, and always for a child. */
-  const hushed = (): boolean => room !== null && (young() || !inner || inner.quiet(room));
+  /** Indoors a weapon stays away in a quiet place, and always for a child. Outside it does at the War Memorial. */
+  const hushed = (): boolean => (room !== null ? young() || !inner || inner.quiet(room) : atPeace(me));
+  /** Whatever he holds goes back into his belt, and he is told why. */
+  const refuses = (): void => { hand(false); lowers = -9; note({ symbol: "", says: room ? "Weapons stay away in here" : "Not here. A soldier is buried here." }, REFUSES); };
   /** Whom a hard blow threw, and how fast he still slides. */
   const flung = new Map<Person, { vx: number; vy: number; up: number; since: number }>(), highOf = (p: Person): number => { const f = flung.get(p), t = f ? uni.uT.value - f.since : 0; return f ? Math.max(0, f.up * t - 4.9 * t * t) : 0; };
   const out = (): boolean => { const id = see("hand"); if (isArm(id)) last = id; return isArm(id); }, /** What he had last, or what this city has instead of it. */ mine = (): ArmId => (out() ? last : armOf(last, world.get().style, "none", chosen().age)), hand = (on: boolean): void => { if (on !== out()) show("hand", on ? mine() : "empty"); };
@@ -54,7 +56,7 @@ export const armed = (crowd: Folk, view: Site["view"], law: { /** The same for t
   const heard = (p: Person): { left: number; far: number } => ({ left: Math.sin(Math.atan2(p.y - me.y, p.x - me.x) - me.look), far: Math.hypot(p.x - me.x, p.y - me.y) });
   /** Three bodies along its back stand for a horse. */
   const horses = (): Target[] => [...law.riders(), ...crowd.herd, ...law.drawn()].flatMap((b) => ALONG.map((d) => ({ x: b.x + Math.cos(b.face) * d, y: b.y + Math.sin(b.face) * d, z: b.z + 0.3, face: b.face, size: 1, wide: 1.35, lean: 0, p: b as Person, horse: b })));
-  const others = (): Target[] => { const high = new Set(law.riders()); const mid = town.ground(me.x, me.y) + me.lift, reaches = isBlade(mine()) ? REACHES : Infinity; return [...horses(), ...law.flyers().filter((f) => Math.abs(f.z - mid) < reaches).map((f) => ({ ...f, p: f as unknown as Person })), ...law.cyclists().map((ride) => ({ ...onSaddle(ride), p: ride as unknown as Person, ride })), ...crowd.people.filter((p) => !hit.has(p) && mayHit((crowd.child(p) ? kinds?.children : kinds?.adults) ?? { shot: "spared" }, "calm", { safe: crowd.spared(p), pram: crowd.parts.get(p)?.shown === "pram" })).map((p) => ({ x: p.x, y: p.y, z: p.z + (high.has(p) ? SADDLE : 0), face: p.face, size: p.size * (crowd.child(p) ? SMALL : 1), p }))]; };
+  const others = (): Target[] => { const high = new Set(law.riders()); const mid = town.ground(me.x, me.y) + me.lift, reaches = isBlade(mine()) ? REACHES : Infinity; return [...horses(), ...law.flyers().filter((f) => Math.abs(f.z - mid) < reaches).map((f) => ({ ...f, p: f as unknown as Person })), ...law.cyclists().map((ride) => ({ ...onSaddle(ride), p: ride as unknown as Person, ride })), ...crowd.people.filter((p) => !hit.has(p) && !atPeace(p) && mayHit((crowd.child(p) ? kinds?.children : kinds?.adults) ?? { shot: "spared" }, "calm", { safe: crowd.spared(p), pram: crowd.parts.get(p)?.shown === "pram" })).map((p) => ({ x: p.x, y: p.y, z: p.z + (high.has(p) ? SADDLE : 0), face: p.face, size: p.size * (crowd.child(p) ? SMALL : 1), p }))]; };
   let pools: ReturnType<typeof marks> | null = null;
   const wounds: { p: Person; at: number }[] = [];
   /** Grown people only, once they lie still. */
@@ -96,7 +98,7 @@ export const armed = (crowd: Folk, view: Site["view"], law: { /** The same for t
     if (rests) { made.stow(); asked = false; } else gun = made;
   };
   const fetch = (): void => { load().catch((e: unknown) => { asked = false; console.warn("no pistol", String(e)); }); };
-  input.on("draw", () => { if (tiny()) { sneezes(); return true; } if (rests || hushed() || (!out() && waits(uni.uT.value))) return false; hand(!out()); lowers = -9; return true; });
+  input.on("draw", () => { if (tiny()) { sneezes(); return true; } if (hushed() && !rests) { refuses(); return true; } if (rests || (!out() && waits(uni.uT.value))) return false; hand(!out()); lowers = -9; return true; });
   return {
     state: () => (room ? inner?.state() : gun?.state()) ?? null,
     /** Whether a house he shoots in has told where he is. */
@@ -105,7 +107,8 @@ export const armed = (crowd: Folk, view: Site["view"], law: { /** The same for t
     siege: (): Siege | null => inner?.siege() ?? null,
     step: (dt: number, on: boolean, { house, may }: { /** The house he is in, and whether he could hold something there. */ house: Inside | null; may: boolean } = { house: null, may: false }): void => {
       room = house;
-      const t = uni.uT.value, within = may && !hushed(), ready = (on || within) && barOn(world.get().ride, mine()) === null;
+      const t = uni.uT.value, quiet = hushed(), within = may && !quiet, ready = (on || within) && !quiet && barOn(world.get().ride, mine()) === null;
+      if (quiet && !rests && out()) refuses();
       bleed(t);
       const sinks = input.hold("sink") > 0.3;
       came = carried(came, sinks, me.lift >= LOW || world.get().ride !== "walk");
