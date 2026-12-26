@@ -6,7 +6,7 @@ import { packed, unpacked } from "../saves/rules.ts";
 import { workModel } from "../street/works.ts";
 import { STYLES } from "../state.ts";
 import { all, known, pages } from "../wheel/slots.ts";
-import { firstOf, gained, opened, slotOf } from "./garage.ts";
+import { firstOf, gained, lost, opened, slotOf } from "./garage.ts";
 import { rides } from "./taking.ts";
 
 const mine = [...all.values()].filter((s) => s.found);
@@ -23,6 +23,12 @@ test("he keeps every one he took, the first time is news, the second is not, and
   const back = gained(two.has, { model: "sedan", paint: "#FF0000" });
   assert.deepEqual([back.first, back.has.sedan.map((o) => o.model)], [false, ["suv", "sedan"]]);
   assert.deepEqual(gained(two.has, { model: "bike-road", paint: "" }), { has: two.has, first: false });
+});
+test("what he sold is gone, and the others stay", () => {
+  const two = gained(gained({}, { model: "sedan", paint: "#ff0000" }).has, { model: "suv", paint: "#000000" }).has, one = lost(two, { model: "suv", paint: "#000000" });
+  assert.deepEqual(one, { sedan: [{ model: "sedan", paint: "#ff0000" }] });
+  assert.deepEqual(lost(one, { model: "sedan", paint: "#FF0000" }), {});
+  assert.equal(lost(one, { model: "van", paint: "" }), one);
 });
 test("what was kept comes back, and what fits no slot any more is left out", () => {
   const has = gained(gained({}, { model: "taxi", paint: "#e0b020" }).has, { model: "fighter", paint: "" }).has;
