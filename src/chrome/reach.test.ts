@@ -22,3 +22,7 @@ test("a jump across the city is not speed, and the large map does not count as h
   at.zoom = 12;
   assert.ok(Math.abs(drive(r, 0, 20, at) - before) < 0.2);
 });
+test("where a game is close round him the small map looks closer, and still wider when he drives", () => {
+  assert.ok(zoomAt(0, true) > zoomAt(0) + 1);
+  assert.ok(zoomAt(15, true) < zoomAt(0, true) - 1);
+});

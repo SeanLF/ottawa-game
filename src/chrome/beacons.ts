@@ -11,6 +11,7 @@ export const beacons = (map: Chart) => {
   circle.className = "block rounded-full border-2 border-[#d52b1e] bg-[#d52b1e]/10 pointer-events-none!";
   circle.setAttribute("aria-hidden", "true");
   let shown = 0, around = false;
+  /** Whoever stands in the street has a face too: only a light with a colour of its own shows which way it looks. */
   return (): void => {
     const { now } = lights;
     for (; all.length < now.length; ) all.push(more());
@@ -18,8 +19,9 @@ export const beacons = (map: Chart) => {
       const dot = all[k].getElement();
       dot.style.backgroundColor = tone;
       const cone = dot.firstElementChild as HTMLElement, words = dot.lastChild as Text;
-      cone.classList.toggle("hidden", face === undefined);
-      if (face !== undefined) { cone.style.color = tone; all[k].setRotation(90 - (face + northOffset) * 180 / Math.PI); } else if (all[k].getRotation()) all[k].setRotation(0);
+      const looks = face !== undefined && tone !== "";
+      cone.classList.toggle("hidden", !looks);
+      if (looks) { cone.style.color = tone; all[k].setRotation(90 - (face + northOffset) * 180 / Math.PI); } else if (all[k].getRotation()) all[k].setRotation(0);
       if (words.data !== name) {
         words.data = name;
         dot.classList.toggle("size-2", !name);

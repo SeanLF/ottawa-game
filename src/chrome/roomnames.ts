@@ -17,12 +17,12 @@ export const roomNames = (map: Chart, marks: ReadonlySet<string>) => {
   words.on(() => { map.getSource<GeoJSONSource>("rooms")?.setData(data()); });
   for (const [when, cursor] of [["mouseenter", "pointer"], ["mouseleave", ""]] as const) map.on(when, ["rooms", "landmarks"], () => { map.getCanvas().style.cursor = cursor; });
   return {
-    /** Only what stands in his city, and nothing that the plan of a house says already: `house` and `level` are the plan on the map. */
-    step: (house: string | null, level: number): void => {
-      const { style } = world.get(), next = `${style} ${house} ${level}`;
+    /** Only what stands in his city, and nothing that the plan of a house says already, and on the small map nothing, for it has no room: `house` and `level` are the plan on the map. */
+    step: (house: string | null, level: number, large: boolean): void => {
+      const { style } = world.get(), next = `${style} ${house} ${level} ${large}`;
       if (next === worn) return;
       worn = next;
-      map.setFilter("rooms", ["in", ["get", "id"], ["literal", own.filter((r) => r.cities.includes(style) && !(r.house === house && r.level === level)).map((r) => r.id)]]);
+      map.setFilter("rooms", ["in", ["get", "id"], ["literal", own.filter((r) => large && r.cities.includes(style) && !(r.house === house && r.level === level)).map((r) => r.id)]]);
     },
     /** The room whose name is at a point of the map. */
     at: ({ x, y }: { x: number; y: number }): Named | null => {

@@ -13,6 +13,7 @@ import { floors } from "./floors";
 import { dress, type Laid, type Look, lookOf, quiet, stages, styleUrl } from "./look";
 import { reach } from "./reach";
 import { inRoom, type Landmark, landmarks, onPlan, type Plan, type Spot, spotOn, viewOf } from "./places";
+import { lights } from "./lights";
 import { roomNames } from "./roomnames";
 import { then } from "./then";
 import { see, show } from "./view";
@@ -26,6 +27,7 @@ export const chart = (world: World, element: HTMLElement, pin: HTMLElement, hand
   const map = new Chart({ container: element, style: styleUrl, transformStyle: (_, next) => { const whole = quiet(next); later.push(...stages(whole.layers)); return { ...whole, layers: (later.shift() ?? []).map(({ layer }) => layer) }; }, center: toLngLat(me.x, me.y), zoom: 15.4, minZoom: 11, maxZoom: 20, attributionControl: false, dragRotate: false, pitchWithRotate: false, touchPitch: false, scrollZoom: { around: "center" } });
   map.touchZoomRotate.disableRotation();
   map.keyboard.disableRotation();
+  pin.style.zIndex = "1";
   const mark = new Marker({ element: pin, rotationAlignment: "map", subpixelPositioning: true }).setLngLat(toLngLat(me.x, me.y)).addTo(map), shine = beacons(map), far = reach();
   map.once("load", () => { element.dataset.drawn = ""; });
   for (const end of ["load", "error"] as const) map.once(end, () => show("drawn", true));
@@ -92,7 +94,7 @@ export const chart = (world: World, element: HTMLElement, pin: HTMLElement, hand
   const step = (dt: number) => {
     colour();
     shine();
-    if (ready) { rooms.step(dt, mode === "follow"); names?.step(rooms.plan()?.name ?? null, rooms.level()); }
+    if (ready) { rooms.step(dt, mode === "follow"); names?.step(rooms.plan()?.name ?? null, rooms.level(), see("map") === "large"); }
     const bird = see("game")?.dot;
     dot.hidden = !bird || (rooms.open() && rooms.level() !== bird.level);
     if (bird && !dot.hidden) goose.setLngLat(toLngLat(bird.x, bird.y));
@@ -109,7 +111,7 @@ export const chart = (world: World, element: HTMLElement, pin: HTMLElement, hand
     if (px !== me.x || py !== me.y) { px = me.x; py = me.y; mark.setLngLat(at); }
     if (mode === "arrive" && !map.isMoving() && !world.tour()) watch("follow");
     if (mode !== "follow" || map.isZooming()) return;
-    if (see("map") === "small" && !rooms.open() && !map.isMoving()) { const zoom = far.step(dt, me.x, me.y, map.getZoom()); if (zoom !== null) { map.jumpTo({ center: at, zoom }); return; } } else far.rest();
+    if (see("map") === "small" && !rooms.open() && !map.isMoving()) { const zoom = far.step(dt, me.x, me.y, map.getZoom(), lights.close); if (zoom !== null) { map.jumpTo({ center: at, zoom }); return; } } else far.rest();
     const c = map.getCenter(), p = map.project(at), q = map.project(c);
     if (Math.hypot(p.x - q.x, p.y - q.y) > 0.4) map.jumpTo({ center: at });
   };

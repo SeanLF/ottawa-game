@@ -339,6 +339,7 @@ export const start: Module["start"] = async (stage, row) => {
       else if (!exit && t - asked > ASKS) { asked = t; exit = wayOut({ ...stage, walks: stage.walks(), names: stage.roads() }, you); }
       const place = !over ? exit ?? coming.goal() : null;
       mark?.show(place, stage.ground);
+      lights.close = !over;
       lights.now = [...undead, ...gifts.map(({ x, y }) => ({ x, y, tone: GIFT })), ...(place ? [{ ...place, tone: GIFT }] : [])];
       if (undead.length && !over && !solemn(me)) dread(undead, t);
       if (undead.length && ready && (groans -= dt) < 0) { groans = 1.4 + Math.random() * 2.6; const [near, way] = undead.map((b) => [b, heard(b)] as const).sort((a, b) => a[1].far - b[1].far)[0]; if (way.far < 30) (isDog(near) ? sounds.bark : sounds.groan)(way); }
@@ -357,6 +358,6 @@ export const start: Module["start"] = async (stage, row) => {
       camera.rotateZ(roll * side);
       camera.updateMatrixWorld();
     },
-    stop: () => { if (stopped) return; stopped = true; hold.down = false; lights.now = []; crowd.rule(null); gun?.stow(); mark?.stop(); lies?.stow(); sounds.stop(); },
+    stop: () => { if (stopped) return; stopped = true; hold.down = false; lights.now = []; lights.close = false; crowd.rule(null); gun?.stow(); mark?.stop(); lies?.stow(); sounds.stop(); },
   };
 };
