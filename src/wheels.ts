@@ -6,6 +6,7 @@ import { bendy, frontShift, hinge } from "./transit/joint";
 import type { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { TURN } from "./beacons";
 import { sunWay, uni } from "./core";
+import { lean, tablet } from "./detail/settings";
 import { battered, HARMED, harmUniform } from "./harm/battered";
 import { cracks, glazed, models, nearest } from "./harm/harm.ts";
 import type { Drawn } from "./old/drawn.ts";
@@ -137,8 +138,9 @@ const shadeOf = (g: THREE.BufferGeometry): THREE.BufferGeometry => new THREE.Buf
 /** Stands outside the garage, or it would keep every shape of it a second time. */
 const nearOf = (shapeAt: readonly number[]) => (kind: number): number => shapeAt[kind * 2];
 export const garage = async (scene: THREE.Scene, loader: GLTFLoader, all: Vehicle[], most: number, lit: boolean): Promise<Yard> => {
+  const farOnly = lean && tablet.farVehiclesOnly, levels = farOnly ? ["far"] : ["near", "far"];
   const load = async (name: string, level: string) => (await modelOf(loader, `/models/rides/${name}-${level}.glb?4`)).scene;
-  const plain = await Promise.all(all.flatMap((c) => ["near", "far"].map(async (level) => {
+  const plain = await Promise.all(all.flatMap((c) => levels.map(async (level) => {
     if (c.id === bendy.id) {
       const [front, rear] = await Promise.all(cityKinds.bendy.sections.map((id) => load(id, level)));
       return inked(mergeGeometries([flat(front, [], frontShift, "front"), flat(rear, [], hinge, "rear")]));
@@ -148,10 +150,10 @@ export const garage = async (scene: THREE.Scene, loader: GLTFLoader, all: Vehicl
   })));
   const panes = plain.map((g, k) => { const color = g.getAttribute("color"), gear = g.getAttribute("gear"), index = g.getIndex(), at = g.getAttribute("position"); return { g: gear, k, at, ...glazed(at.array, (v) => Math.abs(color.getW(v) - 0.25) < 0.1 && gear.getX(v) < 0.5, index?.array ?? []) }; });
   /** Glass has no place among the moving parts, so there its number, its kind and its sill are kept. */
-  for (const { g, k, at, of, panes: own } of panes) { const near = panes[k - (k % 2)].panes, to = own.map((p) => (near.length ? nearest(near, p) + 1 : 0)); for (let v = 0; v < at.count; v += 1) if (of[v]) { const p = own[of[v] - 1]; g.setXYZW(v, 0, to[of[v] - 1], cracks(p) ? 1 : 0, p.low[1]); } }
-  all.forEach(({ id, front, rear, wide, tall }, k) => panes[k * 2].panes.length && models.set(id, { shell: { front, rear, wide, tall }, panes: panes[k * 2].panes }));
+  for (const { g, k, at, of, panes: own } of panes) { const near = panes[farOnly ? k : k - (k % 2)].panes, to = own.map((p) => (near.length ? nearest(near, p) + 1 : 0)); for (let v = 0; v < at.count; v += 1) if (of[v]) { const p = own[of[v] - 1]; g.setXYZW(v, 0, to[of[v] - 1], cracks(p) ? 1 : 0, p.low[1]); } }
+  all.forEach(({ id, front, rear, wide, tall }, k) => panes[farOnly ? k : k * 2].panes.length && models.set(id, { shell: { front, rear, wide, tall }, panes: panes[farOnly ? k : k * 2].panes }));
   const table = harmUniform(), bed = (own: boolean, shapes: THREE.BufferGeometry[]) => { const total = (pick: (g: THREE.BufferGeometry) => number) => shapes.reduce((a, g) => a + pick(g), 0), m = new THREE.BatchedMesh(most, total((g) => g.attributes.position.count), total((g) => g.getIndex()?.count ?? 0), paintwork(own, lit, table, all.length === 1 && all[0].id === bendy.id)); m.sortObjects = false; m.frustumCulled = false; m.receiveShadow = true; scene.add(m); return m; };
-  const low = plain.filter((_, k) => k % 2).map(shadeOf), cars = bed(true, plain), shade = bed(false, low), shapeAt = plain.map((g) => cars.addGeometry(g)), under = low.map((g) => shade.addGeometry(g)), shadeAt = under.flatMap((id) => [id, id]), slots: number[] = [], ball = new THREE.Sphere();
+  const low = (farOnly ? plain : plain.filter((_, k) => k % 2)).map(shadeOf), cars = bed(true, plain), shade = bed(false, low), ids = plain.map((g) => cars.addGeometry(g)), shapeAt = farOnly ? ids.flatMap((id) => [id, id]) : ids, under = low.map((g) => shade.addGeometry(g)), shadeAt = under.flatMap((id) => [id, id]), slots: number[] = [], ball = new THREE.Sphere();
   for (const id of under) shade.getBoundingSphereAt(id, ball);
   oneCopy(shade.geometry);
   shade.renderOrder = 3;

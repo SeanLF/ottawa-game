@@ -5,5 +5,5 @@
   "high":   { "pixels": 2,    "shadows": 3072, "shadowMs": 125, "shadowWidth": 118, "reach": 760, "forget": 1150, "blocks": 200, "people": 1,    "traffic": 1,    "grass": true },
   "automatic": { "lowMemory": 2, "lowThreads": 2, "midMemory": 4, "midThreads": 4, "slowFps": 47, "fastFps": 57, "slowSeconds": 6, "fastSeconds": 45, "retrySeconds": 90 },
   "notice": { "history": 60, "steadyWindow": 12, "steadyBad": 9, "slowFps": 45, "spikeMultiple": 2.5, "spikeWindow": 20, "spikeSamples": 5, "spikes": 3, "trendWindow": 15, "trendDrop": 10, "trendFps": 52 },
-  "tablet": { "workers": 1, "workerRestMs": 1500, "warmPhysics": false, "dropTopMip": true, "minHalveSize": 256, "farPlanSize": 1024, "farPlanCoarse": 512, "farHighStep": 32, "airMax": 512, "farCanopySize": 1024, "wildCoatScale": 0.5, "paintScale": 0.5, "anisotropy": 2 }
+  "tablet": { "workers": 1, "workerRestMs": 1500, "warmPhysics": false, "dropTopMip": true, "minHalveSize": 256, "farPlanSize": 1024, "farPlanCoarse": 512, "farHighStep": 32, "airMax": 512, "farCanopySize": 1024, "wildCoatScale": 0.5, "paintScale": 0.5, "anisotropy": 2, "shadows": 1024, "farVehiclesOnly": true }
 }
