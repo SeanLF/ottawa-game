@@ -6,16 +6,20 @@ import { Cap } from "../chrome/thumbs";
 import { Button } from "../chrome/ui/button";
 import { Kbd } from "../chrome/ui/kbd";
 import { past } from "../past";
+import { post } from "../chrome/toasts.ts";
 import { purse } from "../purse";
 import { money } from "../purse/rules.ts";
+import parts from "../you/parts.json" with { type: "json" };
+import { undress } from "../you/who";
 import { kit } from "./kit.ts";
-import { many, owned, type Ware } from "./rules.ts";
+import { type Looks, many, owned, type Ware } from "./rules.ts";
 
 export const usePurse = () => useSyncExternalStore(purse.on, purse.get);
 /** What he has, or owes. It stands in the menu and in a shop, not on the screen. */
 export const Balance = () => { const has = usePurse().money; return <p aria-live="polite" className={cn("text-[.9375rem] font-semibold tabular-nums", has < 0 && "text-destructive")}>{has < 0 ? `You owe ${money(-has, past())}` : money(has, past())}</p>; };
+const dyes: Readonly<Record<string, string>> = parts.hairColours, cloths: Readonly<Record<string, string>> = parts.colours, dyed = ({ hairColour, topColour, trousersColour }: Looks): string | undefined => { const cloth = topColour ?? trousersColour; return hairColour ? dyes[hairColour] : cloth && cloths[cloth]; };
 /** Its symbol, on its own colour when it has one, so that three coats do not look the same. */
-const Art = ({ w, className, symbol }: { w: Ware; className: string; symbol: string }) => { const tone = w.gives.wears?.coat ?? w.gives.ride?.paint; return <span className={cn("grid place-items-center", tone ? "text-white" : "bg-foreground/8", className)} style={{ background: tone }}><Sf name={w.symbol} className={symbol} /></span>; };
+const Art = ({ w, className, symbol }: { w: Ware; className: string; symbol: string }) => { const tone = w.gives.wears?.coat ?? w.gives.ride?.paint ?? (w.gives.looks && dyed(w.gives.looks)); return <span className={cn("grid place-items-center", tone ? "text-white" : "bg-foreground/8", className)} style={{ background: tone }}><Sf name={w.symbol} className={symbol} /></span>; };
 export const WareTile = ({ w, at, on, muted, count = 0, tag, look, take }: { w: Ware; at: boolean; /** It is his, or he has it on. */ on?: boolean; muted?: boolean; count?: number; tag?: string; look: (w: Ware) => void; take: (w: Ware) => void }) => (
   <button type="button" data-tile aria-current={at || undefined} aria-disabled={muted || undefined} aria-label={[w.says, tag, count > 1 && `you have ${count}`, on && "yours"].filter(Boolean).join(", ")} onClick={() => take(w)} onPointerEnter={() => look(w)} onFocus={() => look(w)}
     className={cn("relative flex flex-col items-center rounded-2xl bg-muted px-2 pt-3 pb-2.5 text-center text-foreground outline-none transition-[scale] duration-120 ease-sheet active:scale-97 motion-reduce:transition-none", at && "bg-pressed", muted && "bg-transparent ring-1 ring-border ring-inset", "in-data-[by=keys]:focus:z-1 in-data-[by=keys]:focus:bg-pressed in-data-[by=keys]:focus:ringing")}>
@@ -33,8 +37,13 @@ export const About = ({ w, says, act, why }: { w: Ware; says?: string; act?: () 
     {why ? <p className="mt-6 text-[.9375rem] leading-5 font-medium">{why}</p> : says && act && <Button size="lg" onClick={act} className="lit mt-6 h-11 w-full shrink-0 gap-2.5 rounded-full bg-background! text-[.9375rem] font-semibold text-foreground! hover:bg-white/90!">{says}<Cap keys={["Enter"]} buttons={["Gamepad_FaceButton_Bottom"]} /></Button>}
   </Panel>
 );
-/** Puts bought clothes on and off; everything else helps by itself. */
-export const change = (w: Ware): void => { if (w.gives.wears) kit.dress(kit.wears(w) ? null : w); };
+/** Puts bought clothes on and off, opens a book, gives away a gift; everything else helps by itself. */
+export const change = (w: Ware): void => {
+  if (w.gives.wears) { kit.dress(kit.wears(w) ? null : w); undress(); }
+  if (w.line) post({ title: w.says, line: w.line, symbol: w.symbol });
+  if (w.gives.gift) kit.gives(w);
+};
+const doing = ({ gives: g }: Ware, on: boolean): string | null => (g.wears ? (on ? "Take off" : "Put on") : g.reads ? "Read" : g.inks ? "Look at it" : g.gift ? "Give" : null);
 /** What he bought, for the inventory. */
 export const Bag = ({ at, look }: { at: Ware | null; look: (w: Ware) => void }) => {
   const { goods } = usePurse(), mine = owned(goods);
@@ -49,5 +58,6 @@ export const Bag = ({ at, look }: { at: Ware | null; look: (w: Ware) => void }) 
 };
 export const Mine = ({ w }: { w: Ware }) => {
   useSyncExternalStore(kit.on, kit.worn);
-  return <About w={w} {...(w.gives.wears && { says: kit.wears(w) ? "Take off" : "Put on", act: () => change(w) })} />;
+  const says = doing(w, kit.wears(w));
+  return <About w={w} {...(says && { says, act: () => change(w) })} />;
 };

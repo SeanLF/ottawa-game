@@ -7,6 +7,7 @@ import { chillOf, coated, rowOf } from "../people/clothes";
 import { past } from "../past";
 import { skies } from "../skies";
 import { world } from "../world";
+import { COSTUMES, nameOf } from "./costumes.ts";
 import { beardOf, type Table } from "./inks.ts";
 import { measured } from "./look.ts";
 import names from "./names.json";
@@ -53,11 +54,22 @@ const Bodies = ({ now, pick }: { now: Body; pick: (body: Body) => void }) => (
   <ul className="flex gap-3">{(Object.entries(says.bodies) as [Body, string][]).map(([body, name]) => (
     <li key={body}><button type="button" aria-current={body === now || undefined} onClick={() => pick(body)} className={cn("relative block w-40 overflow-hidden rounded-2xl bg-muted pb-3 text-[.9375rem] font-semibold transition-[scale] duration-120 ease-sheet hover:bg-pressed active:scale-97 motion-reduce:transition-none", FOCUS, body === now && "bg-pressed")}><img src={files[`./pictures/${choices.faces[body][0]}.webp`]} alt="" width={320} height={400} draggable={false} className="mb-3 aspect-4/5 w-full object-cover" />{name}{body === now && <Check />}</button></li>))}</ul>
 );
+const DRESSED = ["none", ...COSTUMES] as const;
+/** Everything at once from head to foot; the first tile is his own clothes. */
+const Costumes = ({ r }: { r: Recipe }) => (
+  <ul className="grid grid-cols-[repeat(auto-fill,minmax(5.75rem,1fr))] gap-2.5">{DRESSED.map((id, k) => { const name = id === "none" ? says.page.own : nameOf(id, r.body); return (
+    <li key={id}><button type="button" aria-current={id === r.costume || undefined} onClick={() => change({ costume: id })} className={cn("relative flex h-full w-full flex-col overflow-hidden rounded-2xl bg-muted pb-2 text-[.8125rem] leading-4 font-semibold transition-[scale] duration-120 ease-sheet hover:bg-pressed active:scale-97 motion-reduce:transition-none", FOCUS, id === r.costume && "bg-pressed")}>
+      <span aria-hidden className="block aspect-192/223 w-full" style={{ background: `url(${files[`./pictures/costumes-${r.body}.webp`]}) ${(k / (DRESSED.length - 1)) * 100}% 0 / ${DRESSED.length * 100}% 100%` }} />
+      <span className="flex flex-1 items-center justify-center px-1.5 pt-1.5 text-center text-balance">{name}</span>
+      {id === r.costume && <Check />}
+    </button></li>); })}</ul>
+);
 /** What covers his own clothes outside at this moment. */
-const over = (r: Recipe): string | null => (past() ? says.page.old : coated(rowOf(tailor(r)), chillOf(world.get().month, skies().snow)) ? says.page.winter : null);
+const over = (r: Recipe): string | null => (r.costume !== "none" ? says.page.covers : past() ? says.page.old : coated(rowOf(tailor(r)), chillOf(world.get().month, skies().snow)) ? says.page.winter : null);
 const Clothes = ({ r }: { r: Recipe }) => {
   const { top, bottom, colour, ...page } = says.page, covered = over(r), low = isWhole(r.top) ? null : r.trousers;
   return <>
+    <Part title={says.page.costumes}><Costumes r={r} /></Part>
     {covered && <p className="mb-5 text-sm text-muted-foreground">{covered}</p>}
     <Part title={top}><Tiles kind="tops" body={r.body} now={r.top} name={(id) => said(says.tops, id)} pick={(id) => change({ top: id, topColour: "own" })} /></Part>
     <Part title={colour}><Dots own={<Own says={says.colours.own} on={r.topColour === "own"} look={patch("tops", r.body, r.top)} pick={() => change({ topColour: "own" })} />} all={rows.colours} now={r.topColour} name={(id) => says.colours[id]} pick={(topColour) => change({ topColour })} /></Part>

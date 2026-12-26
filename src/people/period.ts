@@ -56,9 +56,23 @@ export const cloak = ({ y: neck, tall, reach, middle }: { y: number; tall: numbe
 /** The edge of a bonnet around the face: high over the brow, down before the ears, low in the neck. */
 export const bonnetRim = (z: number): number => (z > 0 ? -0.6 + 1.3 * z ** 1.4 : -0.6 + 0.3 * z);
 /** Hats as rings, and what is sewn on them. Their marks tell the painter which hat it is: straw below 0.46, bowler to 0.7, bonnet to 0.9, cap above. */
+/** How low a hockey helmet comes: over the brow in front, over the ears and down the neck behind. */
+export const helmetRim = (z: number): number => 0.2 - 0.62 * (0.5 - z / 2);
 export const headwear = (kind: unknown, { crown, wide, high, deep }: Hat): { rings: Spot[][]; trim?: true }[] | null => {
   const N = 36, ring = (y: (a: number) => number, x: number, z: number, v: number): Spot[] => round(N, (a, k) => ({ p: new Vector3(Math.sin(a) * x, y(a), Math.cos(a) * z).add(crown), u: k / N, v }));
   const blob = (a: number, y: number, out: number, r: number): Spot[][] => { const o = new Vector3(Math.sin(a) * (wide * 1.08 + out), y, Math.cos(a) * (deep * 1.08 + out)).add(crown); return [-1.5, -0.7, 0, 0.7, 1.5].map((l) => round(8, (b, k) => ({ p: way(b).multiplyScalar(r * Math.cos(l)).add(new Vector3(0, r * 0.8 * Math.sin(l), 0)).add(o), u: k / 8, v: 0.5 }))); };
+  if (kind === "helmet") {
+    /** The shell of a skater: ridges along the top, a step round it, and a cup over each ear. */
+    const cap = (l: number, grow: number, v: number): Spot[] => round(N, (a, k) => { const x = Math.sin(a), z = Math.cos(a), ear = Math.exp(-(((Math.abs(a) - 1.62) / 0.34) ** 2)), edge = helmetRim(z) - 0.34 * ear, y = edge + (1 - edge) * Math.sin(l), side = y < 0 ? 1 : Math.sqrt(Math.max(0, 1 - y * y)), ridge = l > 0.5 ? 0.02 * Math.cos(a * 6) * Math.cos(l) : 0; return { p: new Vector3(x * side * wide * 1.19 * grow, y * high * (1.27 + ridge), z * side * deep * 1.17 * grow).add(crown), u: k / N, v }; });
+    return [{ rings: [cap(0.02, 0.9, 0.02), cap(0, 1.0, 0.04), cap(0.05, 1.045, 0.08), cap(0.2, 1.045, 0.2), cap(0.27, 1.005, 0.26), ...[0.42, 0.58, 0.74, 0.9, 1.06, 1.22, 1.38, 1.53].map((l) => cap(l, 1, 0.2 + 0.5 * l))] }];
+  }
+  if (kind === "fire") {
+    /** A ribbed dome over a brim that is short in front and long behind, and a plain shield on the front. */
+    const low = 0.1 * high, X = wide * 1.17, Z = deep * 1.15, top = high * 1.36, brim = (out: number, drop: number, v: number): Spot[] => round(N, (a, k) => { const back = Math.max(0, -Math.cos(a)) ** 1.6, far = out * (0.75 + 1.7 * back); return { p: new Vector3(Math.sin(a) * (X + far * 0.8), low - drop * (0.4 + 1.6 * back), Math.cos(a) * (Z + far)).add(crown), u: k / N, v }; });
+    const dome = (t: number): Spot[] => round(N, (a, k) => { const r = Math.sqrt(Math.max(0.0004, 1 - t * t)), rib = 1 + 0.035 * Math.max(0, Math.cos(a * 4)) ** 8; return { p: new Vector3(Math.sin(a) * X * r * rib, low + (top - low) * t * (r > 0.1 ? rib : 1), Math.cos(a) * Z * r * rib).add(crown), u: k / N, v: 0.3 + 0.7 * t }; });
+    const shield = (more: number): Spot[][] => [0, 0.35, 0.7, 1].map((t) => [-1, -0.5, 0, 0.5, 1].map((s, k): Spot => ({ p: new Vector3(s * 0.027 * (1 - 0.3 * t), low + 0.006 + 0.056 * t, Z + 0.008 + more - 0.012 * t * t - 0.006 * s * s).add(crown), u: k / 4, v: t })));
+    return [{ rings: [brim(-0.02, 0, 0.02), brim(0.03, 0.012, 0.1), brim(0.034, 0.012, 0.12), brim(0.03, 0.008, 0.14), ...[0, 0.12, 0.26, 0.42, 0.58, 0.72, 0.84, 0.93, 0.98, 1].map(dome)] }, { rings: shield(0.003), trim: true }, { rings: shield(0).map((r) => r.reverse()), trim: true }];
+  }
   if (kind === "bowler") {
     const low = 0.1 * high, tip = Math.max(high * 1.24, low + 0.12), curl = (y: number, much: number) => (a: number) => y + much * Math.sin(a) ** 2 - much * 0.35 * Math.cos(a) ** 2, X = wide * 1.11, Z = deep * 1.11;
     return [{ rings: [ring(curl(low - 0.004, 0), wide * 1.04, deep * 1.04, 0.51), ring(curl(low - 0.004, 0.010), X + 0.030, Z + 0.036, 0.52), ring(curl(low + 0.002, 0.020), X + 0.042, Z + 0.048, 0.53), ring(curl(low + 0.004, 0.012), X + 0.030, Z + 0.036, 0.54), ring(() => low + 0.003, X, Z, 0.555), ...[0.08, 0.22, 0.36, 0.52, 0.66, 0.78, 0.88, 0.95, 0.99].map((t) => { const s = Math.sqrt(Math.max(0, 1 - Math.max(0, (t - 0.36) / 0.64) ** 2.2)); return ring(() => low + (tip - low) * t, X * s, Z * s, 0.56 + 0.13 * t); })] }];

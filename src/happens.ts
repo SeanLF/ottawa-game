@@ -11,7 +11,8 @@ export const WHAT = {
   hurt: "he hits something too hard, or it hits him; kind: landing, crash, shot, struck; much: metres a second",
   burst: "a plane that he had blows up; kind: wall, ground, water; much: metres a second",
   blown: "his plane blew up with him in it; no feat, no skill and no joke may listen to this",
-  ate: "he eats or drinks something from a menu; kind: the dish; much: the health it gives, out of a hundred",
+  ate: "he eats or drinks something from a menu, or somebody looks after him; kind: the dish or the ware; much: the health it gives, out of a hundred",
+  trained: "he pays for a lesson, or for something that makes one; kind: the skill; much: its points",
   singed: "he stands in the flames of a wreck; much: what it takes of his health, out of a hundred; no joke listens to this",
   hit: "his shot hits; kind: zombie, officer, person, horse, thing",
   swung: "he hits somebody with what he swings; kind: what he swings, officer, horse",
@@ -46,6 +47,7 @@ export const WHAT = {
   trick: "he does a trick on his ride; kind: its id in tricks.json, or missed; much: the points it brought",
   gestured: "a move of his is seen or done; kind: officer when a Mountie saw the finger, cartwheel, cartwheel hill on Parliament Hill",
   chased: "an animal goes for him and stays at his heels; kind: goose",
+  pecked: "a goose has reached him; kind: peck, three in a row, off the ride when it brings him down from what he rides; much: what it takes of his health, out of a hundred",
 } as const;
 export type What = keyof typeof WHAT;
 export interface Event { what: What; kind: string; much: number }

@@ -1,0 +1,49 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { CUTS } from "../people/clothes.ts";
+import wardrobe from "../people/wardrobe.json" with { type: "json" };
+import { COSTUMES, costumeOf, nameOf, notice, notices, rests } from "./costumes.ts";
+import { keyOf, ready, recipe, tailor, worn } from "./recipe.ts";
+
+const near = { x: 2, y: 0, face: Math.PI, own: 0, child: false, spared: false, mountie: false, officer: false }, him = { x: 0, y: 0 };
+const asker = (more = {}) => { for (let own = 0; own < 400; own += 1) { const p = { ...near, own, ...more }; if (notice("hockey", false, him, p, 0)) return p; } throw new Error("nobody asks"); };
+test("every costume has a model of its own body for a man and for a woman", () => {
+  for (const id of COSTUMES) for (const body of ["man", "woman"] as const) {
+    const c = costumeOf(id, body), suit = (wardrobe.suits as Record<string, { bodies: string[] } | undefined>)[c.model];
+    assert.ok(c.person.startsWith(body === "man" ? "Male_Adult" : "Female_Adult"), id);
+    assert.ok(suit ? suit.bodies.includes(c.person) : c.person in wardrobe.olden.people, `${id} ${body}`);
+    assert.ok(CUTS.includes(c.cut) && nameOf(id, body), id);
+  }
+});
+test("a recipe saved before there were costumes is read as his own clothes", () => {
+  const { costume, ...old } = ready("Male_Adult_08");
+  assert.equal(costume, "none");
+  assert.deepEqual(recipe.parse(old), ready("Male_Adult_08"));
+  assert.equal(recipe.parse({ ...old, costume: "pirate" }).costume, "none");
+});
+test("a costume changes the clothes and not the person", () => {
+  const own = ready("Female_Adult_08"), dressed = { ...own, costume: "hockey" as const };
+  assert.equal(worn(own), null);
+  assert.equal(tailor(dressed), "Female_Adult_09");
+  assert.notEqual(keyOf(own), keyOf(dressed));
+  assert.equal(worn(dressed)?.person, "Female_Adult_09");
+});
+test("a Mountie salutes only a Mountie", () => {
+  const officer = { ...near, mountie: true, officer: true };
+  assert.deepEqual(notice("mountie", false, him, officer, 0), { does: "salutes" });
+  assert.equal(notice("hockey", false, him, officer, 0), null);
+  assert.equal(notice("mountie", false, him, { ...officer, mountie: false }, 0), null);
+  assert.equal(notice("mountie", false, him, { ...officer, face: 0 }, 0), null);
+});
+test("children, and people in religious dress, are left out of it", () => {
+  const p = asker();
+  assert.equal(notice("hockey", false, him, { ...p, child: true }, 0), null);
+  assert.equal(notice("hockey", false, him, { ...p, spared: true }, 0), null);
+});
+test("a question comes from few people, close by, and seldom", () => {
+  const all = Array.from({ length: 1000 }, (_, own) => notice("hockey", false, him, { ...near, own }, own)).filter(Boolean).length;
+  assert.ok(all > 220 && all < 380, `${all}`);
+  assert.equal(notice("hockey", false, him, { ...asker(), x: notices.far + 1 }, 0), null);
+  for (let k = 0; k < 50; k += 1) assert.ok(rests(k) >= notices.rests[0] && rests(k) <= notices.rests[1]);
+});
+test("in the 1890s nobody is surprised at the clothes of the 1890s", () => assert.equal(notice("1890s", true, him, asker(), 0), null));
