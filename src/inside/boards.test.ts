@@ -17,10 +17,10 @@ test("a signpost stands on its post, and each arrow points to the doorway with t
     assert.ok(h.things.some((t) => t.kind === "guidepost" && t.level === g.level && t.at[0] === g.at[0] && t.at[1] === g.at[1] && t.turn === g.turn), h.id);
     const a = (g.turn + 180) * Math.PI / 180, ahead = [Math.cos(a), Math.sin(a)];
     for (const { en, to } of g.lines) {
-      const door = h.boards.find((b) => b.en === en);
+      const door = h.boards.find((b) => b.en === en) ?? (h.lift?.sign.en === en ? h.lift.stops[0] : undefined);
       assert.ok(door, en);
       const [dx, dy] = [door.at[0] - g.at[0], door.at[1] - g.at[1]], far = dx * ahead[0] + dy * ahead[1], left = dy * ahead[0] - dx * ahead[1];
-      assert.equal(to, Math.abs(left) < far * 0.6 ? "ahead" : left > 0 ? "left" : "right", `${h.id} ${en}`);
+      assert.equal(to, Math.abs(left) < far * 0.35 ? "ahead" : left > 0 ? (left < far * 1.2 ? "aside" : "left") : "right", `${h.id} ${en}`);
     }
   }
 });
