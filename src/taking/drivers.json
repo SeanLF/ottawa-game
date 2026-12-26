@@ -1,536 +1,60 @@
 {
   "clothes": {
-    "officer": {
-      "bodies": [
-        "Male_Adult_05",
-        "Female_Adult_09",
-        "Male_Adult_12"
-      ],
-      "suit": "duty-3",
-      "cut": "duty",
-      "coat": "#a9aeb3",
-      "second": "#a9aeb3",
-      "leather": "#15161a",
-      "hat": true
-    },
-    "guard": {
-      "bodies": [
-        "Male_Adult_05",
-        "Female_Adult_09",
-        "Male_Adult_12"
-      ],
-      "suit": "hill-3",
-      "cut": "hill",
-      "coat": "#20263a",
-      "second": "#20263a",
-      "leather": "#15161a",
-      "hat": true
-    },
-    "city": {
-      "bodies": [
-        "Male_Adult_05",
-        "Female_Adult_09",
-        "Male_Adult_12",
-        "Male_Adult_08",
-        "Female_Adult_12"
-      ],
-      "suit": "coat-3",
-      "as": "city",
-      "cut": "bright",
-      "coat": "#e4570f",
-      "second": "#e4570f",
-      "leather": "#1b1d24",
-      "hat": true,
-      "gloves": true
-    },
-    "works": {
-      "bodies": [
-        "Male_Adult_05",
-        "Female_Adult_09",
-        "Male_Adult_12"
-      ],
-      "suit": "duty-3",
-      "as": "works",
-      "cut": "vest",
-      "coat": "#3a4a63",
-      "second": "#b7d615",
-      "leather": "#1b1d24",
-      "winter": "worksCold"
-    },
-    "worksCold": {
-      "bodies": [
-        "Male_Adult_05",
-        "Female_Adult_09",
-        "Male_Adult_12"
-      ],
-      "suit": "coat-3",
-      "as": "works-cold",
-      "cut": "bright",
-      "coat": "#24344f",
-      "second": "#1d2836",
-      "leather": "#1b1d24",
-      "hat": true
-    },
-    "medic": {
-      "bodies": [
-        "Female_Adult_09",
-        "Male_Adult_12",
-        "Male_Adult_05"
-      ],
-      "suit": "duty-3",
-      "as": "medic",
-      "cut": "vest",
-      "coat": "#16233f",
-      "second": "#d3e02a",
-      "leather": "#15161a",
-      "winter": "medicCold"
-    },
-    "medicCold": {
-      "bodies": [
-        "Female_Adult_09",
-        "Male_Adult_12",
-        "Male_Adult_05"
-      ],
-      "suit": "coat-3",
-      "as": "medic-cold",
-      "cut": "bright",
-      "coat": "#16233f",
-      "second": "#16233f",
-      "leather": "#15161a",
-      "hat": true
-    },
-    "firefighter": {
-      "bodies": [
-        "Male_Adult_12",
-        "Female_Adult_09",
-        "Male_Adult_05"
-      ],
-      "suit": "coat-3",
-      "as": "firefighter",
-      "cut": "bright",
-      "coat": "#a8854c",
-      "second": "#a8854c",
-      "leather": "#15161a",
-      "hat": true,
-      "gloves": true
-    },
-    "busdriver": {
-      "bodies": [
-        "Male_Adult_02",
-        "Male_Adult_03",
-        "Female_Adult_05",
-        "Female_Adult_09",
-        "Male_Adult_08"
-      ],
-      "suit": "suit-1",
-      "as": "busdriver",
-      "cut": "suit",
-      "coat": "#16233f",
-      "second": "#2f4f86",
-      "leather": "#16181f"
-    }
+    "officer": { "bodies": ["Male_Adult_05", "Female_Adult_09", "Male_Adult_12"], "suit": "duty-3", "cut": "duty", "coat": "#a9aeb3", "second": "#a9aeb3", "leather": "#15161a", "hat": true },
+    "guard": { "bodies": ["Male_Adult_05", "Female_Adult_09", "Male_Adult_12"], "suit": "hill-3", "cut": "hill", "coat": "#20263a", "second": "#20263a", "leather": "#15161a", "hat": true },
+    "city": { "bodies": ["Male_Adult_05", "Female_Adult_09", "Male_Adult_12", "Male_Adult_08", "Female_Adult_12"], "suit": "coat-3", "as": "city", "cut": "bright", "coat": "#e4570f", "second": "#e4570f", "leather": "#1b1d24", "hat": true, "gloves": true },
+    "works": { "bodies": ["Male_Adult_05", "Female_Adult_09", "Male_Adult_12"], "suit": "duty-3", "as": "works", "cut": "vest", "coat": "#3a4a63", "second": "#b7d615", "leather": "#1b1d24", "winter": "worksCold" },
+    "worksCold": { "bodies": ["Male_Adult_05", "Female_Adult_09", "Male_Adult_12"], "suit": "coat-3", "as": "works-cold", "cut": "bright", "coat": "#24344f", "second": "#1d2836", "leather": "#1b1d24", "hat": true },
+    "medic": { "bodies": ["Female_Adult_09", "Male_Adult_12", "Male_Adult_05"], "suit": "duty-3", "as": "medic", "cut": "vest", "coat": "#16233f", "second": "#d3e02a", "leather": "#15161a", "winter": "medicCold" },
+    "medicCold": { "bodies": ["Female_Adult_09", "Male_Adult_12", "Male_Adult_05"], "suit": "coat-3", "as": "medic-cold", "cut": "bright", "coat": "#16233f", "second": "#16233f", "leather": "#15161a", "hat": true },
+    "firefighter": { "bodies": ["Male_Adult_12", "Female_Adult_09", "Male_Adult_05"], "suit": "coat-3", "as": "firefighter", "cut": "bright", "coat": "#a8854c", "second": "#a8854c", "leather": "#15161a", "hat": true, "gloves": true },
+    "busdriver": { "bodies": ["Male_Adult_02", "Male_Adult_03", "Female_Adult_05", "Female_Adult_09", "Male_Adult_08"], "suit": "suit-1", "as": "busdriver", "cut": "suit", "coat": "#16233f", "second": "#2f4f86", "leather": "#16181f" }
   },
   "tempers": {
-    "runs": [
-      {
-        "act": "startle",
-        "lasts": 0.8
-      },
-      {
-        "act": "flees",
-        "lasts": 7,
-        "pace": 3.6
-      }
-    ],
-    "stunned": [
-      {
-        "act": "startle",
-        "lasts": 1
-      },
-      {
-        "act": "stand",
-        "lasts": 8
-      }
-    ],
-    "shouts": [
-      {
-        "act": "startle",
-        "lasts": 0.8
-      },
-      {
-        "act": "fist",
-        "lasts": 3.2
-      },
-      {
-        "act": "stand",
-        "lasts": 2.5
-      },
-      {
-        "act": "fist",
-        "lasts": 3.2
-      }
-    ],
-    "films": [
-      {
-        "act": "startle",
-        "lasts": 0.8
-      },
-      {
-        "act": "films",
-        "lasts": 11
-      }
-    ],
-    "chases": [
-      {
-        "act": "startle",
-        "lasts": 1
-      },
-      {
-        "act": "jog",
-        "lasts": 4.5,
-        "pace": 3.4
-      },
-      {
-        "act": "fist",
-        "lasts": 3.2
-      }
-    ],
-    "pulls": [
-      {
-        "act": "startle",
-        "lasts": 0.9
-      },
-      {
-        "act": "pulls",
-        "lasts": 5,
-        "pace": 3.4
-      },
-      {
-        "act": "fist",
-        "lasts": 3.2
-      }
-    ],
-    "meter": [
-      {
-        "act": "startle",
-        "lasts": 0.7
-      },
-      {
-        "act": "jog",
-        "lasts": 9,
-        "pace": 3.8
-      },
-      {
-        "act": "fist",
-        "lasts": 3.2
-      }
-    ],
-    "waits": [
-      {
-        "act": "startle",
-        "lasts": 0.8
-      },
-      {
-        "act": "fist",
-        "lasts": 3.2
-      },
-      {
-        "act": "phone",
-        "lasts": 9
-      },
-      {
-        "act": "stand",
-        "lasts": 25
-      }
-    ],
-    "reports": [
-      {
-        "act": "startle",
-        "lasts": 0.7
-      },
-      {
-        "act": "phone",
-        "lasts": 3
-      }
-    ]
+    "runs": [{ "act": "startle", "lasts": 0.8 }, { "act": "flees", "lasts": 7, "pace": 3.6 }],
+    "stunned": [{ "act": "startle", "lasts": 1 }, { "act": "stand", "lasts": 8 }],
+    "shouts": [{ "act": "startle", "lasts": 0.8 }, { "act": "fist", "lasts": 3.2 }, { "act": "stand", "lasts": 2.5 }, { "act": "fist", "lasts": 3.2 }],
+    "films": [{ "act": "startle", "lasts": 0.8 }, { "act": "films", "lasts": 11 }],
+    "chases": [{ "act": "startle", "lasts": 1 }, { "act": "jog", "lasts": 4.5, "pace": 3.4 }, { "act": "fist", "lasts": 3.2 }],
+    "pulls": [{ "act": "startle", "lasts": 0.9 }, { "act": "pulls", "lasts": 5, "pace": 3.4 }, { "act": "fist", "lasts": 3.2 }],
+    "meter": [{ "act": "startle", "lasts": 0.7 }, { "act": "jog", "lasts": 9, "pace": 3.8 }, { "act": "fist", "lasts": 3.2 }],
+    "waits": [{ "act": "startle", "lasts": 0.8 }, { "act": "fist", "lasts": 3.2 }, { "act": "phone", "lasts": 9 }, { "act": "stand", "lasts": 25 }],
+    "reports": [{ "act": "startle", "lasts": 0.7 }, { "act": "phone", "lasts": 3 }]
   },
   "who": {
-    "anyone": {
-      "takes": {
-        "runs": 3,
-        "stunned": 2,
-        "shouts": 3,
-        "films": 2,
-        "chases": 3,
-        "pulls": 2
-      },
-      "along": 0.25,
-      "lines": [
-        "Hey! That's my {ride}!",
-        "I'm still paying for that!",
-        "Come back! I need that for work!"
-      ]
-    },
-    "rider": {
-      "takes": {
-        "stunned": 1,
-        "shouts": 3,
-        "films": 1,
-        "chases": 4
-      },
-      "along": 0,
-      "lines": [
-        "Hey! That's my {ride}!",
-        "I locked it for ONE minute!"
-      ]
-    },
-    "police": {
-      "clothes": "officer",
-      "takes": {
-        "reports": 1
-      },
-      "along": 0,
-      "lines": [
-        "Dispatch? Somebody just took my {ride}."
-      ],
-      "officer": true
-    },
-    "hill": {
-      "clothes": "guard",
-      "takes": {
-        "reports": 1
-      },
-      "along": 0,
-      "lines": [
-        "Dispatch? Somebody just took the {ride}."
-      ],
-      "officer": true
-    },
-    "collection": {
-      "clothes": "works",
-      "takes": {
-        "stunned": 1
-      },
-      "along": 0,
-      "lines": [
-        "I still have this side of the street."
-      ]
-    },
-    "tipper": {
-      "clothes": "works",
-      "takes": {
-        "stunned": 1
-      },
-      "along": 0,
-      "lines": [
-        "Leave me a bit of gravel, would you?"
-      ]
-    },
-    "logger": {
-      "clothes": "works",
-      "takes": {
-        "stunned": 1
-      },
-      "along": 0,
-      "lines": [
-        "Easy around the corners. The logs are tied down."
-      ]
-    },
-    "tow": {
-      "clothes": "works",
-      "takes": {
-        "stunned": 1
-      },
-      "along": 0,
-      "lines": [
-        "Usually I collect the vehicles."
-      ]
-    },
-    "grower": {
-      "clothes": "works",
-      "takes": {
-        "stunned": 1
-      },
-      "along": 0,
-      "lines": [
-        "I was nearly done for the day."
-      ]
-    },
-    "city": {
-      "clothes": "city",
-      "takes": {
-        "waits": 1
-      },
-      "along": 0,
-      "lines": [
-        "That belongs to the city!",
-        "I had six more streets to do!"
-      ]
-    },
-    "courier": {
-      "clothes": "works",
-      "takes": {
-        "shouts": 2,
-        "chases": 3,
-        "pulls": 1,
-        "waits": 2
-      },
-      "along": 0,
-      "lines": [
-        "There are forty parcels in there!",
-        "I'm on the clock!"
-      ]
-    },
-    "trucker": {
-      "clothes": "works",
-      "takes": {
-        "shouts": 3,
-        "pulls": 2,
-        "waits": 3
-      },
-      "along": 0,
-      "lines": [
-        "Do you even know how to drive that?",
-        "That has to be in Montreal tonight!"
-      ]
-    },
-    "cabbie": {
-      "takes": {
-        "meter": 1
-      },
-      "along": 0,
-      "lines": [
-        "The meter is still running!"
-      ]
-    },
-    "busdriver": {
-      "clothes": "busdriver",
-      "takes": {
-        "waits": 2,
-        "shouts": 1
-      },
-      "along": 0,
-      "lines": [
-        "You need a special licence for that!"
-      ]
-    },
-    "medic": {
-      "clothes": "medic",
-      "takes": {
-        "waits": 1
-      },
-      "along": 1,
-      "lines": [
-        "Somebody is going to need that {ride}!",
-        "Please bring that {ride} back!"
-      ]
-    },
-    "firefighter": {
-      "clothes": "firefighter",
-      "takes": {
-        "waits": 1
-      },
-      "along": 1,
-      "lines": [
-        "Somebody is going to need that {ride}!",
-        "Bring that {ride} back!"
-      ]
-    },
-    "teamster": {
-      "takes": {
-        "shouts": 3,
-        "chases": 3,
-        "pulls": 2,
-        "stunned": 1
-      },
-      "along": 0,
-      "lines": [
-        "That's a week's wages you're driving off with!",
-        "Whoa! Whoa, girl!"
-      ]
-    },
-    "coachman": {
-      "takes": {
-        "meter": 2,
-        "shouts": 2
-      },
-      "along": 0,
-      "lines": [
-        "A quarter a ride, and you pay first!"
-      ]
-    },
-    "gentry": {
-      "takes": {
-        "stunned": 3,
-        "shouts": 2,
-        "runs": 1
-      },
-      "along": 0,
-      "lines": [
-        "The Citizen shall hear of this!"
-      ]
-    }
+    "anyone": { "takes": { "runs": 3, "stunned": 2, "shouts": 3, "films": 2, "chases": 3, "pulls": 2 }, "along": 0.25, "lines": ["Hey! That's my {ride}!", "I'm still paying for that!", "Come back! I need that for work!"] },
+    "rider": { "takes": { "stunned": 1, "shouts": 3, "films": 1, "chases": 4 }, "along": 0, "lines": ["Hey! That's my {ride}!", "I locked it for ONE minute!"] },
+    "police": { "clothes": "officer", "takes": { "reports": 1 }, "along": 0, "lines": ["Dispatch? Somebody just took my {ride}."], "officer": true },
+    "hill": { "clothes": "guard", "takes": { "reports": 1 }, "along": 0, "lines": ["Dispatch? Somebody just took the {ride}."], "officer": true },
+    "collection": {"clothes": "works", "takes": {"stunned": 1}, "along": 0, "lines": ["I still have this side of the street."]},
+    "tipper": {"clothes": "works", "takes": {"stunned": 1}, "along": 0, "lines": ["Leave me a bit of gravel, would you?"]},
+    "logger": {"clothes": "works", "takes": {"stunned": 1}, "along": 0, "lines": ["Easy around the corners. The logs are tied down."]},
+    "tow": {"clothes": "works", "takes": {"stunned": 1}, "along": 0, "lines": ["Usually I collect the vehicles."]},
+    "grower": {"clothes": "works", "takes": {"stunned": 1}, "along": 0, "lines": ["I was nearly done for the day."]},
+    "city": { "clothes": "city", "takes": { "waits": 1 }, "along": 0, "lines": ["That belongs to the city!", "I had six more streets to do!"] },
+    "courier": { "clothes": "works", "takes": { "shouts": 2, "chases": 3, "pulls": 1, "waits": 2 }, "along": 0, "lines": ["There are forty parcels in there!", "I'm on the clock!"] },
+    "trucker": { "clothes": "works", "takes": { "shouts": 3, "pulls": 2, "waits": 3 }, "along": 0, "lines": ["Do you even know how to drive that?", "That has to be in Montreal tonight!"] },
+    "cabbie": { "takes": { "meter": 1 }, "along": 0, "lines": ["The meter is still running!"] },
+    "busdriver": { "clothes": "busdriver", "takes": { "waits": 2, "shouts": 1 }, "along": 0, "lines": ["You need a special licence for that!"] },
+    "medic": { "clothes": "medic", "takes": { "waits": 1 }, "along": 1, "lines": ["Somebody is going to need that {ride}!", "Please bring that {ride} back!"] },
+    "firefighter": { "clothes": "firefighter", "takes": { "waits": 1 }, "along": 1, "lines": ["Somebody is going to need that {ride}!", "Bring that {ride} back!"] },
+    "teamster": { "takes": { "shouts": 3, "chases": 3, "pulls": 2, "stunned": 1 }, "along": 0, "lines": ["That's a week's wages you're driving off with!", "Whoa! Whoa, girl!"] },
+    "coachman": { "takes": { "meter": 2, "shouts": 2 }, "along": 0, "lines": ["A quarter a ride, and you pay first!"] },
+    "gentry": { "takes": { "stunned": 3, "shouts": 2, "runs": 1 }, "along": 0, "lines": ["The Citizen shall hear of this!"] }
   },
-  "hits": {
-    "why": "What a driver says who gets out because he hit the vehicle, not because he took it.",
-    "anyone": [
-      "Look at my {ride}!",
-      "Are you out of your mind?",
-      "You're paying for that!",
-      "My insurance will never believe this!"
-    ],
-    "officer": [
-      "That is a police vehicle. Stay where you are!"
-    ]
-  },
+  "hits": {"why": "What a driver says who gets out because he hit the vehicle, not because he took it.", "anyone": ["Look at my {ride}!", "Are you out of your mind?", "You're paying for that!", "My insurance will never believe this!"], "officer": ["That is a police vehicle. Stay where you are!"]},
   "drives": {
-    "motorcycle": "rider",
-    "bike-city": "rider",
-    "bike-hybrid": "rider",
-    "bike-road": "rider",
-    "bike-safety": "rider",
-    "bike-loop": "rider",
-    "bike-carrier": "rider",
-    "bike-electric": "rider",
-    "bike-cargo": "rider",
-    "sedan": "anyone",
-    "suv": "anyone",
-    "hatch": "anyone",
-    "van": "courier",
-    "truck": "trucker",
-    "taxi": "cabbie",
-    "schoolbus": "busdriver",
-    "citybus": "busdriver",
-    "police-suv": "police",
-    "guard-suv": "hill",
-    "ambulance": "medic",
-    "firetruck": "firefighter",
+    "motorcycle": "rider", "bike-city": "rider", "bike-hybrid": "rider", "bike-road": "rider", "bike-safety": "rider", "bike-loop": "rider", "bike-carrier": "rider", "bike-electric": "rider", "bike-cargo": "rider",
+    "sedan": "anyone", "suv": "anyone", "hatch": "anyone", "van": "courier", "truck": "trucker", "taxi": "cabbie", "schoolbus": "busdriver", "citybus": "busdriver",
+    "police-suv": "police", "guard-suv": "hill", "ambulance": "medic", "firetruck": "firefighter",
     "garbage-truck": "collection",
     "dump-truck": "tipper",
     "timber-truck": "logger",
     "tow-truck": "tow",
     "farm-tractor": "grower",
-    "plough": "city",
-    "tractor": "city",
-    "blower": "city",
-    "sweeper": "city",
-    "cart": "teamster",
-    "cart-snow": "teamster",
-    "dray": "teamster",
-    "dray-snow": "teamster",
-    "delivery": "teamster",
-    "delivery-snow": "teamster",
-    "cab": "coachman",
-    "cab-snow": "coachman",
-    "buggy": "gentry",
-    "buggy-snow": "gentry",
-    "police-helicopter": "police",
-    "civil-helicopter": "police",
-    "medical-helicopter": "medic"
+    "plough": "city", "tractor": "city", "blower": "city", "sweeper": "city",
+    "cart": "teamster", "cart-snow": "teamster", "dray": "teamster", "dray-snow": "teamster", "delivery": "teamster", "delivery-snow": "teamster",
+    "cab": "coachman", "cab-snow": "coachman", "buggy": "gentry", "buggy-snow": "gentry"
   },
-  "pull": {
-    "reach": 1.1,
-    "slow": 1.5,
-    "holds": 0.8
-  }
+  "pull": { "reach": 1.1, "slow": 1.5, "holds": 0.8 }
 }

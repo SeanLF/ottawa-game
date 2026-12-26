@@ -1,450 +1,49 @@
 {
-  "first": 100,
-  "growth": 1.35,
-  "most": 10,
-  "cell": 50,
-  "renews": 10800,
+  "first": 100, "growth": 1.35, "most": 10, "cell": 50, "renews": 10800,
   "skills": [
-    {
-      "id": "running",
-      "says": "Running",
-      "symbol": "figure.run",
-      "how": "Walk and sprint through new streets.",
-      "deeds": [
-        {
-          "event": "rode",
-          "kinds": [
-            "walk"
-          ],
-          "points": 0.3,
-          "fresh": 150
-        },
-        {
-          "event": "trained",
-          "kinds": [
-            "running"
-          ],
-          "points": 1,
-          "fresh": 200
-        }
-      ],
-      "gains": [
-        {
-          "what": "pace",
-          "each": 0.03,
-          "says": "sprint speed"
-        },
-        {
-          "what": "jump",
-          "each": 0.08,
-          "says": "jump height"
-        }
-      ],
-      "lines": {
-        "1": "You ran for a while and your legs noticed.",
-        "5": "Dogs have started to take you seriously.",
-        "10": "There is nowhere left to be late for."
-      }
-    },
-    {
-      "id": "cycling",
-      "says": "Cycling",
-      "symbol": "bicycle",
-      "how": "Ride a bike, an e-bike, a cargo bike or a scooter.",
-      "deeds": [
-        {
-          "event": "rode",
-          "kinds": [
-            "bike",
-            "ebike",
-            "cargo",
-            "scooter"
-          ],
-          "points": 0.2,
-          "fresh": 150
-        },
-        {
-          "event": "trick",
-          "kinds": [
-            "wheelie",
-            "stoppie",
-            "hop",
-            "tailwhip"
-          ],
-          "points": 0.5,
-          "fresh": 400
-        },
-        {
-          "event": "trained",
-          "kinds": [
-            "cycling"
-          ],
-          "points": 1,
-          "fresh": 200
-        }
-      ],
-      "gains": [
-        {
-          "what": "pace",
-          "each": 0.03,
-          "says": "top speed"
-        },
-        {
-          "what": "turn",
-          "each": 0.03,
-          "says": "grip in bends"
-        }
-      ],
-      "lines": {
-        "1": "You have stopped looking at the pedals. Good.",
-        "5": "Your calves have their own opinions now.",
-        "10": "You and the bike have asked for a joint account."
-      }
-    },
-    {
-      "id": "balance",
-      "says": "Balance",
-      "symbol": "figure.skateboarding",
-      "how": "Board, monowheel, skates and skis.",
-      "deeds": [
-        {
-          "event": "rode",
-          "kinds": [
-            "board",
-            "monowheel",
-            "skates",
-            "inline",
-            "skis"
-          ],
-          "points": 0.16,
-          "fresh": 180
-        },
-        {
-          "event": "trick",
-          "kinds": [
-            "kickflip",
-            "heelflip",
-            "shove-it",
-            "grab",
-            "manual",
-            "spin"
-          ],
-          "points": 0.5,
-          "fresh": 400
-        },
-        {
-          "event": "trained",
-          "kinds": [
-            "balance"
-          ],
-          "points": 1,
-          "fresh": 200
-        }
-      ],
-      "gains": [
-        {
-          "what": "pace",
-          "each": 0.025,
-          "says": "top speed"
-        },
-        {
-          "what": "turn",
-          "each": 0.04,
-          "says": "grip in bends"
-        }
-      ],
-      "lines": {
-        "1": "You fell over less than I had bet.",
-        "5": "Gravity has been told to expect less of you.",
-        "10": "You could stand on a rumour."
-      }
-    },
-    {
-      "id": "riding",
-      "says": "Riding",
-      "symbol": "figure.equestrian.sports",
-      "how": "Ride a horse, or drive a carriage or a dogsled.",
-      "deeds": [
-        {
-          "event": "rode",
-          "kinds": [
-            "horse",
-            "carriage",
-            "dogsled"
-          ],
-          "points": 0.25,
-          "fresh": 150
-        },
-        {
-          "event": "trick",
-          "kinds": [
-            "rear",
-            "buck"
-          ],
-          "points": 0.5,
-          "fresh": 400
-        },
-        {
-          "event": "trained",
-          "kinds": [
-            "riding"
-          ],
-          "points": 1,
-          "fresh": 200
-        }
-      ],
-      "gains": [
-        {
-          "what": "pace",
-          "each": 0.035,
-          "says": "top speed"
-        },
-        {
-          "what": "turn",
-          "each": 0.03,
-          "says": "grip in bends"
-        }
-      ],
-      "lines": {
-        "1": "The horse has agreed to learn your name.",
-        "5": "The horse now laughs at your jokes. Do not read too much into it.",
-        "10": "The horse would like you to know that you may stay."
-      }
-    },
-    {
-      "id": "driving",
-      "says": "Driving",
-      "symbol": "steeringwheel",
-      "how": "Drive anything with an engine.",
-      "deeds": [
-        {
-          "event": "rode",
-          "kinds": [
-            "car",
-            "truck",
-            "tractor",
-            "garbage-truck",
-            "dump-truck",
-            "timber-truck",
-            "tow-truck",
-            "farm-tractor",
-            "bus",
-            "motorcycle",
-            "snowmobile"
-          ],
-          "points": 0.1,
-          "fresh": 200
-        },
-        {
-          "event": "trained",
-          "kinds": [
-            "driving"
-          ],
-          "points": 1,
-          "fresh": 200
-        }
-      ],
-      "gains": [
-        {
-          "what": "pace",
-          "each": 0.03,
-          "says": "power"
-        },
-        {
-          "what": "turn",
-          "each": 0.03,
-          "says": "grip in bends"
-        }
-      ],
-      "lines": {
-        "1": "You found second gear. It was next to first.",
-        "5": "You now park as if somebody were watching.",
-        "10": "The road has started to move out of your way. So has everybody on it."
-      }
-    },
-    {
-      "id": "flying",
-      "says": "Flying",
-      "symbol": "bird.fill",
-      "how": "Be up in the air and go somewhere.",
-      "deeds": [
-        {
-          "event": "rode",
-          "kinds": [
-            "air",
-            "police-helicopter",
-            "civil-helicopter",
-            "medical-helicopter"
-          ],
-          "points": 0.04,
-          "fresh": 400
-        }
-      ],
-      "gains": [
-        {
-          "what": "pace",
-          "each": 0.04,
-          "says": "speed in the air"
-        }
-      ],
-      "lines": {
-        "1": "You have missed the ground several times now. That is all there is to it.",
-        "5": "The geese have sent a letter. It is mostly polite.",
-        "10": "The airport has given you a gate."
-      }
-    },
-    {
-      "id": "aiming",
-      "says": "Aiming",
-      "symbol": "scope",
-      "how": "Hit what you shoot at. Heads count for more.",
-      "deeds": [
-        {
-          "event": "hit",
-          "points": 6,
-          "fresh": 25
-        },
-        {
-          "event": "head",
-          "points": 14,
-          "fresh": 25
-        }
-      ],
-      "gains": [
-        {
-          "what": "steady",
-          "each": 0.12,
-          "says": "steadier aim"
-        }
-      ],
-      "lines": {
-        "1": "You hit what you were looking at. I had prepared other remarks.",
-        "5": "Your hand no longer shakes. Mine would.",
-        "10": "You could post a letter from across the street."
-      }
-    },
-    {
-      "id": "swinging",
-      "says": "Swinging",
-      "symbol": "figure.baseball",
-      "how": "Bat or sword, and it has to meet something.",
-      "deeds": [
-        {
-          "event": "swung",
-          "points": 12,
-          "fresh": 25
-        },
-        {
-          "event": "trained",
-          "kinds": [
-            "swinging"
-          ],
-          "points": 1,
-          "fresh": 200
-        }
-      ],
-      "gains": [
-        {
-          "what": "reach",
-          "each": 0.03,
-          "says": "reach"
-        }
-      ],
-      "lines": {
-        "1": "You have learned which end to hold.",
-        "5": "Your follow-through is excellent. Your manners are not.",
-        "10": "There is a small wind wherever you go now."
-      }
-    },
-    {
-      "id": "hiding",
-      "says": "Hiding",
-      "symbol": "eye.slash.fill",
-      "how": "Let the Mounties lose you. More leaves, more to learn.",
-      "deeds": [
-        {
-          "event": "lost",
-          "points": 45,
-          "fresh": 6
-        }
-      ],
-      "gains": [
-        {
-          "what": "quiet",
-          "each": 0.08,
-          "says": "faster falling leaves"
-        }
-      ],
-      "lines": {
-        "1": "You stood behind something. It worked.",
-        "5": "Two bushes have asked you for advice.",
-        "10": "I had to look for you just now. I am the city."
-      }
-    },
-    {
-      "id": "toughness",
-      "says": "Toughness",
-      "symbol": "shield.fill",
-      "how": "Get hurt and get up again.",
-      "deeds": [
-        {
-          "event": "hurt",
-          "points": 3,
-          "fresh": 60
-        },
-        {
-          "event": "trained",
-          "kinds": [
-            "toughness"
-          ],
-          "points": 1,
-          "fresh": 200
-        }
-      ],
-      "gains": [
-        {
-          "what": "tough",
-          "each": 0.05,
-          "says": "less hurt"
-        },
-        {
-          "what": "heals",
-          "each": 0.12,
-          "says": "faster recovery"
-        }
-      ],
-      "lines": {
-        "1": "That hurt. You are now slightly better at being hurt.",
-        "5": "The pavement has asked you to stop.",
-        "10": "Bricks consider you a colleague."
-      }
-    },
-    {
-      "id": "sitting",
-      "says": "Sitting",
-      "symbol": "chair.lounge.fill",
-      "how": "Sit down. Stay there.",
-      "deeds": [
-        {
-          "event": "sat",
-          "points": 1.2,
-          "fresh": 240
-        },
-        {
-          "event": "trained",
-          "kinds": [
-            "sitting"
-          ],
-          "points": 1,
-          "fresh": 200
-        }
-      ],
+    { "id": "running", "says": "Running", "symbol": "figure.run", "how": "Walk and sprint through new streets.",
+      "deeds": [{ "event": "rode", "kinds": ["walk"], "points": 0.3, "fresh": 150 }, { "event": "trained", "kinds": ["running"], "points": 1, "fresh": 200 }],
+      "gains": [{ "what": "pace", "each": 0.03, "says": "sprint speed" }, { "what": "jump", "each": 0.08, "says": "jump height" }],
+      "lines": { "1": "You ran for a while and your legs noticed.", "5": "Dogs have started to take you seriously.", "10": "There is nowhere left to be late for." } },
+    { "id": "cycling", "says": "Cycling", "symbol": "bicycle", "how": "Ride a bike, an e-bike, a cargo bike or a scooter.",
+      "deeds": [{ "event": "rode", "kinds": ["bike", "ebike", "cargo", "scooter"], "points": 0.2, "fresh": 150 }, { "event": "trick", "kinds": ["wheelie", "stoppie", "hop", "tailwhip"], "points": 0.5, "fresh": 400 }, { "event": "trained", "kinds": ["cycling"], "points": 1, "fresh": 200 }],
+      "gains": [{ "what": "pace", "each": 0.03, "says": "top speed" }, { "what": "turn", "each": 0.03, "says": "grip in bends" }],
+      "lines": { "1": "You have stopped looking at the pedals. Good.", "5": "Your calves have their own opinions now.", "10": "You and the bike have asked for a joint account." } },
+    { "id": "balance", "says": "Balance", "symbol": "figure.skateboarding", "how": "Board, monowheel, skates and skis.",
+      "deeds": [{ "event": "rode", "kinds": ["board", "monowheel", "skates", "inline", "skis"], "points": 0.16, "fresh": 180 }, { "event": "trick", "kinds": ["kickflip", "heelflip", "shove-it", "grab", "manual", "spin"], "points": 0.5, "fresh": 400 }, { "event": "trained", "kinds": ["balance"], "points": 1, "fresh": 200 }],
+      "gains": [{ "what": "pace", "each": 0.025, "says": "top speed" }, { "what": "turn", "each": 0.04, "says": "grip in bends" }],
+      "lines": { "1": "You fell over less than I had bet.", "5": "Gravity has been told to expect less of you.", "10": "You could stand on a rumour." } },
+    { "id": "riding", "says": "Riding", "symbol": "figure.equestrian.sports", "how": "Ride a horse, or drive a carriage or a dogsled.",
+      "deeds": [{ "event": "rode", "kinds": ["horse", "carriage", "dogsled"], "points": 0.25, "fresh": 150 }, { "event": "trick", "kinds": ["rear", "buck"], "points": 0.5, "fresh": 400 }, { "event": "trained", "kinds": ["riding"], "points": 1, "fresh": 200 }],
+      "gains": [{ "what": "pace", "each": 0.035, "says": "top speed" }, { "what": "turn", "each": 0.03, "says": "grip in bends" }],
+      "lines": { "1": "The horse has agreed to learn your name.", "5": "The horse now laughs at your jokes. Do not read too much into it.", "10": "The horse would like you to know that you may stay." } },
+    { "id": "driving", "says": "Driving", "symbol": "steeringwheel", "how": "Drive anything with an engine.",
+      "deeds": [{ "event": "rode", "kinds": ["car", "truck", "tractor", "garbage-truck", "dump-truck", "timber-truck", "tow-truck", "farm-tractor", "bus", "motorcycle", "snowmobile"], "points": 0.1, "fresh": 200 }, { "event": "trained", "kinds": ["driving"], "points": 1, "fresh": 200 }],
+      "gains": [{ "what": "pace", "each": 0.03, "says": "power" }, { "what": "turn", "each": 0.03, "says": "grip in bends" }],
+      "lines": { "1": "You found second gear. It was next to first.", "5": "You now park as if somebody were watching.", "10": "The road has started to move out of your way. So has everybody on it." } },
+    { "id": "flying", "says": "Flying", "symbol": "bird.fill", "how": "Be up in the air and go somewhere.",
+      "deeds": [{ "event": "rode", "kinds": ["air"], "points": 0.04, "fresh": 400 }],
+      "gains": [{ "what": "pace", "each": 0.04, "says": "speed in the air" }],
+      "lines": { "1": "You have missed the ground several times now. That is all there is to it.", "5": "The geese have sent a letter. It is mostly polite.", "10": "The airport has given you a gate." } },
+    { "id": "aiming", "says": "Aiming", "symbol": "scope", "how": "Hit what you shoot at. Heads count for more.",
+      "deeds": [{ "event": "hit", "points": 6, "fresh": 25 }, { "event": "head", "points": 14, "fresh": 25 }],
+      "gains": [{ "what": "steady", "each": 0.12, "says": "steadier aim" }],
+      "lines": { "1": "You hit what you were looking at. I had prepared other remarks.", "5": "Your hand no longer shakes. Mine would.", "10": "You could post a letter from across the street." } },
+    { "id": "swinging", "says": "Swinging", "symbol": "figure.baseball", "how": "Bat or sword, and it has to meet something.",
+      "deeds": [{ "event": "swung", "points": 12, "fresh": 25 }, { "event": "trained", "kinds": ["swinging"], "points": 1, "fresh": 200 }],
+      "gains": [{ "what": "reach", "each": 0.03, "says": "reach" }],
+      "lines": { "1": "You have learned which end to hold.", "5": "Your follow-through is excellent. Your manners are not.", "10": "There is a small wind wherever you go now." } },
+    { "id": "hiding", "says": "Hiding", "symbol": "eye.slash.fill", "how": "Let the Mounties lose you. More leaves, more to learn.",
+      "deeds": [{ "event": "lost", "points": 45, "fresh": 6 }],
+      "gains": [{ "what": "quiet", "each": 0.08, "says": "faster falling leaves" }],
+      "lines": { "1": "You stood behind something. It worked.", "5": "Two bushes have asked you for advice.", "10": "I had to look for you just now. I am the city." } },
+    { "id": "toughness", "says": "Toughness", "symbol": "shield.fill", "how": "Get hurt and get up again.",
+      "deeds": [{ "event": "hurt", "points": 3, "fresh": 60 }, { "event": "trained", "kinds": ["toughness"], "points": 1, "fresh": 200 }],
+      "gains": [{ "what": "tough", "each": 0.05, "says": "less hurt" }, { "what": "heals", "each": 0.12, "says": "faster recovery" }],
+      "lines": { "1": "That hurt. You are now slightly better at being hurt.", "5": "The pavement has asked you to stop.", "10": "Bricks consider you a colleague." } },
+    { "id": "sitting", "says": "Sitting", "symbol": "chair.lounge.fill", "how": "Sit down. Stay there.",
+      "deeds": [{ "event": "sat", "points": 1.2, "fresh": 240 }, { "event": "trained", "kinds": ["sitting"], "points": 1, "fresh": 200 }],
       "gains": [],
-      "lines": {
-        "1": "This does nothing. You are simply better at it.",
-        "5": "Still nothing. It looks very natural on you.",
-        "10": "Master of the chair. There is no prize. That is the lesson."
-      }
-    }
+      "lines": { "1": "This does nothing. You are simply better at it.", "5": "Still nothing. It looks very natural on you.", "10": "Master of the chair. There is no prize. That is the lesson." } }
   ]
 }

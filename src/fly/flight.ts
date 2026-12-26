@@ -4,7 +4,7 @@ import table from "./flyers.json" with { type: "json" };
 
 export type Fly = keyof typeof table;
 const much = z.number().min(0);
-const row = z.strictObject({ rotor: z.boolean().optional(), label: z.string().min(1), /** Of the speed in the air. */ pace: much, gain: much, ease: much, /** From the stick sideways, in rad/s; with 0 he slides sideways instead. */ turns: much, /** How fast the body comes round to the look. */ swing: much, bank: much.max(1.4), /** It never flies slower, in m/s. */ least: much, dives: z.enum(["never", "hurry", "always"]), hover: much, /** How far ahead of him a wall stops it, in metres. */ nose: much, back: much, up: much, /** How much the view falls back and widens with speed. */ feels: much.max(1), /** Only for what hangs under warm air, see buoy.ts. */ buoy: z.strictObject({ up: much, down: much, heats: much, wind: much }).optional() });
+const row = z.strictObject({ label: z.string().min(1), /** Of the speed in the air. */ pace: much, gain: much, ease: much, /** From the stick sideways, in rad/s; with 0 he slides sideways instead. */ turns: much, /** How fast the body comes round to the look. */ swing: much, bank: much.max(1.4), /** It never flies slower, in m/s. */ least: much, dives: z.enum(["never", "hurry", "always"]), hover: much, /** How far ahead of him a wall stops it, in metres. */ nose: much, back: much, up: much, /** How much the view falls back and widens with speed. */ feels: much.max(1), /** Only for what hangs under warm air, see buoy.ts. */ buoy: z.strictObject({ up: much, down: much, heats: much, wind: much }).optional() });
 export type Flyer = z.infer<typeof row>;
 export const flyers = z.record(z.enum(Object.keys(table) as Fly[]), row).parse(table);
 
