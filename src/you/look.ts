@@ -18,14 +18,14 @@ import { FILES, painter, type Pictures } from "./paint.ts";
 import rows from "./parts.json" with { type: "json" };
 import { ages } from "./ages.ts";
 import type { Costume } from "./costumes.ts";
-import type { Bones } from "./fitted.ts";
+import type { Bones, Limbs } from "./fitted.ts";
 import { childOf } from "./young.ts";
 import { keyOf, pure, type Recipe, tailor, worn } from "./recipe.ts";
 
 /** Everything that he is drawn from. */
 export interface Look {
   /** Whose coats and sleeves he has, from the library. */ person: string; /** Whose face he has, and whether the hair around it is that person's too. */ face: string; whole: boolean; row: Row; hers: boolean; map: THREE.Texture;
-  /** Whose skeleton it is, how large he is drawn beside a grown person, and how broad for that. */ bones: Bones; tall: number; slim: number;
+  /** Whose skeleton it is, how large he is drawn beside a grown person, and how broad for that. */ bones: Bones; tall: number; slim: number; /** How a toddler differs from the child whose body it has. On a ride only its head does, so that its feet reach the pedals. */ shape?: Limbs | null;
   /** Whose bare arms he has, and the picture they are painted from. */ arms: string; skin: THREE.Texture; /** How much of the width of his sheet the picture of a body has. */ narrow: number;
   /** What he has on instead of his own clothes. */ costume: Costume | null;
   /** In his own clothes. */ summer: THREE.BufferGeometry;
@@ -101,7 +101,7 @@ const mixed = async (r: Recipe): Promise<Look> => {
 };
 let last: { key: string; look: Promise<Look> } | null = null;
 /** The same person as large as people of his age are. */
-const aged = (r: Recipe) => (look: Look): Look => ({ ...look, costume: worn(r), tall: ages[r.age].size, slim: ages[r.age].slim });
+const aged = (r: Recipe) => (look: Look): Look => ({ ...look, costume: worn(r), tall: ages[r.age].size, slim: ages[r.age].slim, shape: ages[r.age].shape ?? null });
 /** How he looks with these choices. What cannot be put together is drawn as somebody of the library who wears the same: he is never without a body. */
 export const lookOf = (r: Recipe): Promise<Look> => {
   const key = keyOf(r), same = pure(r);

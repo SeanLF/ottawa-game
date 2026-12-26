@@ -45,6 +45,7 @@ export const WHAT = {
   jammed: "drivers wait because he stands in the road; much: how many",
   sat: "he sits; much: seconds since the last time it was said",
   searched: "he goes to a place he looked up",
+  power: "a toddler does what only it can; kind: wall when it comes out behind a house, giggle when it lifts off, sneeze, lift when it has a car over its head; much: what fell",
   trick: "he does a trick on his ride; kind: its id in tricks.json, or missed; much: the points it brought",
   gestured: "a move of his is seen or done; kind: officer when a Mountie saw the finger, cartwheel, cartwheel hill on Parliament Hill",
   chased: "an animal goes for him and stays at his heels; kind: goose",

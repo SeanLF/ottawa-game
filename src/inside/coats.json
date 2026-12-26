@@ -1,0 +1,4 @@
+{
+  "doorman": { "body": "Male_Adult_15", "model": "old-3", "cut": "frock", "coat": "#5a1f27", "accent": "#c9a45a", "leather": "#232228", "pieces": ["hat", "gloves", "boots"] },
+  "valet": { "body": "Male_Adult_08", "model": "suit-1", "cut": "suit", "coat": "#5a1f27", "accent": "#c9a45a", "leather": "#1b1a1f", "pieces": ["boots"] }
+}

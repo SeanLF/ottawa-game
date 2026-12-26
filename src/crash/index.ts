@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { blown, rules as able } from "../player/powers";
 import { type Triple, stuffOf } from "../furniture/aimed.ts";
 import type { Block } from "../city/block";
 import type { houses } from "../houses";
@@ -24,7 +25,7 @@ interface Site { things: () => Awaited<ReturnType<typeof furniture>> | null; pos
 /** What a shot or a blow meets in the street: how far off, which way it looks, what it is made of, and what comes of so many kilojoules. */
 export interface Struck { far: number; normal: Triple; stuff: "glass" | "wood" | "metal"; /** What a mark on it sticks to, as long as it stands. */ on: Bearer; strikes: (much: number) => void }
 interface Fallen { thing: Thing; rule: Rule; speed: number; dx: number; dy: number; at: number; parts: Taken[]; loose: (THREE.InstancedMesh | null)[] | null; laid: ReturnType<Awaited<ReturnType<typeof furniture>>["lies"]> }
-const SLOW = 0.02, STOREY = 1.3, BACK = -0.12, STOPS = 2, AGAIN = 0.5, EDGE = 0.7, /** How fast something falls that he shot down, in m/s. */ TIPS = 2.5, /** How high the nose of a ride meets a wall, and how far before it. */ RAMS = 1.1, REACHES = 2.5, SOUND = { metal: ["blow metal", "dent"], wood: ["axe wall", "dent"], glass: ["glass", "crash"] } as const;
+const { sneezes } = able, SLOW = 0.02, STOREY = 1.3, BACK = -0.12, STOPS = 2, AGAIN = 0.5, EDGE = 0.7, /** How fast something falls that he shot down, in m/s. */ TIPS = 2.5, /** How high the nose of a ride meets a wall, and how far before it. */ RAMS = 1.1, REACHES = 2.5, SOUND = { metal: ["blow metal", "dent"], wood: ["axe wall", "dent"], glass: ["glass", "crash"] } as const;
 /** What stands in the streets gives way to a ride that is heavy and fast enough, lies there, and stands again when he has been away. */
 export const crashes = (site: Site) => {
   const fallen: Fallen[] = [], spare = new Map<string, THREE.InstancedMesh[]>(), { say, wants } = recorded(sounds());
@@ -51,14 +52,14 @@ export const crashes = (site: Site) => {
     const { thing: { x, y }, dx, dy, rule, speed } = f, z = site.level(x, y) ?? 0;
     return f.parts.map(({ place }, k) => { const now = lying(rule.does, speed, t, k), to = site.level(x + dx * now.slid, y + dy * now.slid) ?? z; return placed(place, [x, y, z], dx, dy, now, to - z); });
   };
-  const fells = (stuff: NonNullable<ReturnType<Site["things"]>>, thing: Thing, rule: Rule, speed: number, way: number): void => {
+  const fells = (stuff: NonNullable<ReturnType<Site["things"]>>, thing: Thing, rule: Rule, speed: number, way: number, /** Nobody can be blamed for it. */ innocent = false): void => {
     worn.delete(thing);
     if (rule.spills) bits.add({ of: "letters", x: thing.x, y: thing.y, z: (site.level(thing.x, thing.y) ?? 0) + 0.9, ax: 0, ay: 1, wide: 0.15, high: 0.15, out: [Math.cos(way), Math.sin(way)], push: 1.6 + Math.min(4, speed * 0.3), floor: site.level(thing.x, thing.y) ?? 0, t: uni.uT.value, many: 34, size: 1 } satisfies Spill);
     const parts = stuff.fells(thing);
     fallen.push({ thing, rule, speed, dx: Math.cos(way), dy: Math.sin(way), at: uni.uT.value, parts, loose: parts.map((p) => lent(stuff, p)), laid: [] });
     const much = Math.min(1, 0.35 + speed / 25);
     for (const [k, clip] of SOUND[rule.sound].entries()) say(clip, heard(thing), { much, after: k * 0.05 });
-    happen("felled", rule.deed, rule.holds);
+    if (!innocent) happen("felled", rule.deed, rule.holds);
     dims();
     changed += 1;
   };
@@ -89,6 +90,15 @@ export const crashes = (site: Site) => {
   });
   return {
     glass: glass.all,
+    /** A toddler sneezes: what stands before it and is light enough falls over. Returns how much did. */
+    blown: (from: { x: number; y: number }, look: number): number => {
+      const stuff = site.things();
+      if (!stuff || !site.out()) return 0;
+      const all = blown(stuff.near(from.x, from.y, sneezes.far), from, look).flatMap((b) => { const rule = stuff.isDown(b.thing) ? null : ruleOf(b.thing.name, b.thing.x, b.thing.y); return rule && rule.holds <= sneezes.holds ? [{ ...b, rule }] : []; });
+      for (const { thing, rule, speed, way } of all) fells(stuff, thing, rule, speed, way, true);
+      happen("power", "sneeze", all.length);
+      return all.length;
+    },
     /** What a shot or a blow meets first, of all that stands in the streets. */
     struck: (from: Triple, way: Triple, reach: number): Struck | null => {
       const stuff = site.things(), met = stuff?.aimed(from, way, reach);
