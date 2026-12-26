@@ -39,6 +39,7 @@ import type { Kerb } from "../roads";
 import { feet, ridden, trained } from "../skills";
 import { build, crowdPace, G, type Motion, parked, roll, rowOn, rows, steered, steps, walk, type Vehicle, type Wheels, type Wish, wrap } from "./move.ts";
 import { raised } from "../raised";
+import { chute } from "../icecross/chute.ts";
 import { HEAD, tall } from "../solids";
 import { inner, lidAt } from "../through";
 import { meant } from "../controls/latch.ts";
@@ -124,7 +125,7 @@ export const player = ({ blocks, land, camera, mall, rides, named, yields, clash
   /** On his own arms he crouches before he goes up, and comes down on one knee. */
   let stage: Stage | null = null, shoots = 0, soars = false, /** So high a step carries him now. */ takes = NEAR, /** He walks on a roof. There the roofs say where he can go: the walls below end at the eaves, and the map draws them up to the ridge. */ roofed = false, sank = 0, surge = 0, paced = 0;
   /** He left the ground with his own legs, and not to fly. */
-  let jumped = false, flew = false;
+  let jumped = false, flew = false, /** How high he is over the ice of a track that carries him. */ skated: number | null = null;
   let ace: Hands = RESTS;
   const sight = gaze();
   let rests: Rest | null = null, whip = idle, squat = UPRIGHT, slipping = 0;
@@ -442,7 +443,7 @@ export const player = ({ blocks, land, camera, mall, rides, named, yields, clash
     m.vy -= (dy / far) * into;
   };
   const bump = (dt: number, room: Inside | null): void => {
-    const inn = mall(), ride = riding(), x = me.x, y = me.y, lane = trip || left ? null : inn?.lane(x, y, (eye ?? 0) + me.lift);
+    const inn = mall(), ride = riding(), x = me.x, y = me.y, lane = trip || left ? null : inn?.lane(x, y, (eye ?? 0) + me.lift) ?? chute.lane(x, y, (eye ?? 0) + me.lift);
     if (eye === null || (trip && (trip.rush || trip.t < 0.97)) || (me.indoors != null && !inn)) return;
     if (lane) { [me.x, me.y] = lane.hold(x, y); within = 0; return; }
     if (room) room.carry(dt, eye);
@@ -500,7 +501,7 @@ export const player = ({ blocks, land, camera, mall, rides, named, yields, clash
     return pond === null ? top : Math.max(top, pond);
   };
   const floor = (room: Inside | null): number => {
-    const lane = trip?.z0 === undefined ? mall()?.lane(me.x, me.y, (eye ?? 0) + me.lift) : null;
+    const lane = trip?.z0 === undefined ? mall()?.lane(me.x, me.y, (eye ?? 0) + me.lift) ?? (room ? null : chute.lane(me.x, me.y, eye === null ? Infinity : eye + me.lift)) : null;
     if (lane) return lane.floor(me.x, me.y);
     if (room) return trip?.z0 !== undefined && trip.z1 !== undefined ? trip.z0 + (trip.z1 - trip.z0) * trip.t : room.ground(me.x, me.y, eye ?? room.walk.story(me.indoors ?? 0).floor) ?? eye ?? 0;
     return surface(me.x, me.y, eye === null ? Infinity : eye + me.lift);
@@ -515,7 +516,7 @@ export const player = ({ blocks, land, camera, mall, rides, named, yields, clash
     const spot = shore(me.x, me.y, drowned, dry);
     if (spot) go(...spot, true, { seen: true, face: Math.atan2(spot[1] - me.y, spot[0] - me.x) });
   };
-  const onIce = (x: number, y: number): boolean => iced(ice(x, y), deckAt(x, y), eye === null ? null : eye + me.lift);
+  const onIce = (x: number, y: number): boolean => chute.lane(x, y, eye === null ? Infinity : eye + me.lift) !== null || iced(ice(x, y), deckAt(x, y), eye === null ? null : eye + me.lift);
   const GUARDS = { ...rows.walk, ...rows.skates.guards };
   /** He has the ice skates on and stands beside the ice. */
   const laced = (): boolean => { const { ride } = world.get(); return ride === "skates" && footing === null && !left && !indoors() && waits(rows.skates.needs, uni.uSeason.value.x) === null; };
@@ -535,7 +536,7 @@ export const player = ({ blocks, land, camera, mall, rides, named, yields, clash
     return deck === null || eye === null || eye + me.lift <= deck - 2.5;
   };
   const free = (a: number, b: number, room: Inside | null, climb: number): boolean => {
-    if (mall()?.lane(a, b, (eye ?? 0) + me.lift)) return true;
+    if (mall()?.lane(a, b, (eye ?? 0) + me.lift) ?? (room ? null : chute.lane(a, b, (eye ?? 0) + me.lift))) return true;
     if (room) return room.ground(a, b, eye ?? 0) !== null;
     if (coming(a, b)) return false;
     const ride = riding();
@@ -564,7 +565,7 @@ export const player = ({ blocks, land, camera, mall, rides, named, yields, clash
   };
   const settle = (dt: number, room: Inside | null, ride: Vehicle | null): void => {
     const ground = floor(room);
-    if (eye === null) { eye = ground; return; }
+    if (eye === null || skated !== null) { eye = ground; me.lift = skated ?? me.lift; return; }
     if (planted && !room && me.x === planted[0] && me.y === planted[1] && me.lift < LOW) { eye = surface(me.x, me.y, Infinity); return; }
     planted = null;
     const was = eye, flying = ride ? me.lift > rest() + 0.05 : false;
@@ -574,6 +575,8 @@ export const player = ({ blocks, land, camera, mall, rides, named, yields, clash
   };
   const wheels = (dt: number, ride: Vehicle, wish: Wish, most: number): void => {
     const row: Wheels = own(ride), base = rest(), face = m.face, c = Math.cos(face), s = Math.sin(face);
+    skated = ride === "skates" ? chute.skates(m, me, wish, (eye ?? 0) + me.lift, dt) : null;
+    if (skated !== null) { fall = 0; me.look += wrap(m.face - face); if (quiet > 0.9) me.look += wrap(m.face - me.look) * (1 - Math.exp(-1.6 * dt)); return; }
     if (me.lift > base + 0.02 || fall > 0) { falls(dt, base); return; }
     me.lift = base;
     fall = 0;
@@ -799,6 +802,7 @@ export const player = ({ blocks, land, camera, mall, rides, named, yields, clash
     else if (was) squat = gotUp({ ...squat, slide: null }, { room: headroom() });
   };
   const once = (dt: number, wish: Wish, up: number, most: number): void => {
+    skated = null;
     Object.assign(flight, { far: jet.now !== null && !jet.run.down && borrows(jet.run.v, me.lift), swift: jet.now !== null && passing(jet.run.v, me.lift) });
     if (blown !== null) { watches(); return; }
     if (jet.now && !left) { jetted(dt, wish, up); return; }
