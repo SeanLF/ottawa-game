@@ -16,7 +16,7 @@ export const clipped = (m, field) => {
   return { ...out, t };
 };
 const surface = (m, takes = () => true) => { const at = new Float32Array(m.v.flat()); return caster(at, m.t.filter((t) => t.every((k) => takes(m.v[k]))).flat()); };
-const weigher = (m, takes = () => true) => { const among = m.v.flatMap((v, k) => (takes(v) ? [k] : [])), near = closest(new Float32Array(m.v.flat()), among, (k) => m.j[k].map((b, q) => [b, m.w[k][q]]).filter(([, w]) => w > 0.01)); return (p) => near(p); };
+export const weigher = (m, takes = () => true) => { const among = m.v.flatMap((v, k) => (takes(v) ? [k] : [])), near = closest(new Float32Array(m.v.flat()), among, (k) => m.j[k].map((b, q) => [b, m.w[k][q]]).filter(([, w]) => w > 0.01)); return (p) => near(p); };
 const axis = (hers) => { const spine = ["pelvis", "spine_02", "spine_04", "neck_01", "head"].map((n) => bone(hers, n)); return (y) => { let k = 0; while (k < spine.length - 2 && spine[k + 1].y < y) k += 1; const a = spine[k], b = spine[k + 1]; return lerp(a.z, b.z, held((y - a.y) / (b.y - a.y), 0, 1)); }; };
 /** Fits the place on a picture to numbers of a spot, by least squares. */
 const fitted = (rows, uv) => { const n = rows[0].length, A = Array.from({ length: n }, (_, i) => Array.from({ length: n + 2 }, (_, j) => rows.reduce((s, r, k) => s + r[i] * (j < n ? r[j] : uv[k][j - n]), 0))); for (let i = 0; i < n; i += 1) { const best = A.slice(i).reduce((b, r, k) => (Math.abs(r[i]) > Math.abs(A[b][i]) ? k + i : b), i); [A[i], A[best]] = [A[best], A[i]]; for (let r = 0; r < n; r += 1) if (r !== i) { const f = A[r][i] / A[i][i]; for (let c = i; c < n + 2; c += 1) A[r][c] -= f * A[i][c]; } } return (row) => [0, 1].map((d) => row.reduce((s, x, i) => s + x * A[i][n + d] / A[i][i], 0)); };
@@ -49,12 +49,13 @@ const armed = (hers, sign) => {
 const table = (rows, from, step) => (y, a) => { const n = rows[0].length, t = held((y - from) / step, 0, rows.length - 1.001), i = Math.floor(t), s = ((a / TURN) % 1 + 1) % 1 * n, k = Math.floor(s), f = s - k, on = (r) => rows[r][k % n] * (1 - f) + rows[r][(k + 1) % n] * f; return lerp(on(i), on(i + 1), t - i); };
 /**
  * A shirt or a dress over a body, in one piece with its sleeves. `under` is whom it is cut for, `ease(y)` how loose it is and `flare(y, a, r)` what becomes of its width; `over` are clothes that it has to meet at `low` and at the end of the sleeve, `arm`.
- * `neck` tells how high its edge lies in front, at the side and behind, and how pointed that is. `print` gives a spot its place on the picture, by the part it belongs to.
+ * Below `falls` it hangs from what is widest above. `neck` tells how high its edge lies in front, at the side and behind, and how pointed that is. `print` gives a spot its place on the picture, by the part it belongs to.
  */
-export const shirt = ({ hers, under, arms, over, low, arm, ease, cuff = ease(100), flare = (_, __, r) => r, neck, print, cell = [2, 2, 2], weigh }) => {
-  const middle = axis(hers), shoulder = bone(hers, "upperarm_l"), way = (a) => v3(Math.sin(a), 0, Math.cos(a)), trunk = surface(under, (v) => Math.abs(v[0]) < shoulder.x + 1), meets = over && surface(over, (v) => Math.abs(v[0]) < shoulder.x + 3), STEP = 1.2, bottom = low - 3;
+export const shirt = ({ hers, under, arms, over, low, falls = 0, arm, ease, cuff = ease(100), flare = (_, __, r) => r, neck, print, cell = [2, 2, 2], weigh }) => {
+  const middle = axis(hers), shoulder = bone(hers, "upperarm_l"), way = (a) => v3(Math.sin(a), 0, Math.cos(a)), trunk = surface(under, (v) => Math.abs(v[0]) < shoulder.x + 1 || v[1] < 84), meets = over && surface(over, (v) => Math.abs(v[0]) < shoulder.x + 3), STEP = 1.2, bottom = low - 3;
   const heights = Array.from({ length: Math.ceil((neck[2] + 4 - bottom) / STEP) + 1 }, (_, k) => bottom + k * STEP), reach = heights.map((y) => { const from = v3(0, y, middle(y)), near = over ? smooth(low + 30, low + 3, y) : 0; return band(Array.from({ length: AROUND }, (_, k) => { const a = k / AROUND * TURN, own = trunk(from, way(a), 40), theirs = near > 0 ? meets(from, way(a), 40) : null, r = own === null ? theirs : lerp(own + ease(y), theirs ?? own + ease(y), near); return r === null ? null : new Vector2(Math.cos(a) * r, Math.sin(a) * r); }).filter(Boolean), AROUND); });
-  for (let k = reach.length - 2; k >= 0; k -= 1) reach[k] ??= reach[k + 1];
+  for (let k = 1; k < reach.length; k += 1) reach[k] ??= reach[k - 1];
+  for (let k = reach.length - 2; k >= 0; k -= 1) { reach[k] ??= reach[k + 1]; if (heights[k] < falls) reach[k] = reach[k].map((r, q) => Math.max(r, reach[k + 1][q])); }
   const radius = table(evened(reach, 3), bottom, STEP), wide = (y, a) => flare(y, a, radius(y, a));
   const sleeves = [1, -1].map((sign) => {
     const own = armed(hers, sign), mine = (v) => v[0] * sign > shoulder.x * 0.72, skin = surface(arms, mine), cloth = over && surface(over, mine), along = Array.from({ length: Math.ceil(arm / 1.5) + 3 }, (_, k) => k * 1.5);

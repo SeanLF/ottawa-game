@@ -11,7 +11,7 @@ export const inkOf = (hex: string): Three => [1, 3, 5].map((k) => linear(Number.
 const light = (c: Three): number => c.reduce((n, v, k) => n + v * LIGHT[k], 0);
 interface Dye { ink: Three; /** How light the cloth was before. */ was: number }
 /** Everything the painter has to know about his colours. */
-export interface Inks { hers: boolean; /** The one skin he has all over. */ skin: Three; /** The skin of the pictures of face, hair and top, and of the hands of top and trousers, which all become that one. */ cheeks: [Three, Three, Three]; palms: [Three, Three]; /** The colour that was picked for the hair, and the one it has in its picture. */ hair: Three | null; locks: Three; hairWas: number; strandsWere: number; beardWas: number; top: Dye | null; trousers: Dye | null; /** The cloth on his head: 0 none, 1 where hair would be, 2 beside it. */ covers: 0 | 1 | 2; cloth: Dye | null; brown: boolean; /** The white of the eyes is lit as the skin round it, or it glows in a dark face. */ eyes: number; /** How much lighter the neck of the top has to be, all round, to meet the head. */ meets: Three[] }
+export interface Inks { hers: boolean; /** The one skin he has all over. */ skin: Three; /** The skin of the pictures of face, hair and top, and of the hands of top and trousers, which all become that one. */ cheeks: [Three, Three, Three]; palms: [Three, Three]; /** The colour that was picked for the hair, and the one it has in its picture. */ hair: Three | null; locks: Three; hairWas: number; strandsWere: number; beardWas: number; top: Dye | null; trousers: Dye | null; /** The cloth on his head: 0 none, 1 where hair would be, 2 beside it, 3 where loose strands would be. */ covers: 0 | 1 | 2 | 3; cloth: Dye | null; brown: boolean; /** The white of the eyes is lit as the skin round it, or it glows in a dark face. */ eyes: number; /** How much lighter the neck of the top has to be, all round, to meet the head. */ meets: Three[] }
 const COLUMNS = rows.columns, POWER = 0.92, cutAt = (hers: boolean, u: number): number => { const t = Math.min(1, Math.max(0, (1 - 2 * Math.abs(u - 0.5) - 0.12) / 0.3)); return rows.cut[hers ? 0 : 1] + rows.cut[2] * t * t * (3 - 2 * t); };
 export const meeting = (hers: boolean, face: Measured, hair: Measured, top: Measured): Three[] => Array.from({ length: COLUMNS }, (_, k) => {
   const u = (k + 0.5) / COLUMNS, own = faced(u, cutAt(hers, u));
@@ -26,7 +26,7 @@ export const inksOf = (r: Recipe, table: Table): Inks => {
   const eyes = 0.9 * Math.min(1.1, Math.max(0.6, (light(inkOf(r.skin === "own" ? face.skin : rows.skins[r.skin])) / light(inkOf(table[irisOf(r)].skin))) ** 0.25));
   return {
     eyes, hers, skin: inkOf(r.skin === "own" ? face.skin : rows.skins[r.skin]), cheeks: [inkOf(face.skin), inkOf(hair.skin), inkOf(top.skin)], palms: [inkOf(top.hand), inkOf(trousers.hand)],
-    covers: cover === "all" ? 1 : cover ? 2 : 0, cloth: dye(r.wrapColour, hair.cloth ? light(inkOf(hair.cloth)) : null),
+    covers: cover === "all" ? 1 : !cover ? 0 : hair.strands ? 3 : 2, cloth: dye(r.wrapColour, hair.cloth ? light(inkOf(hair.cloth)) : null),
     hair: r.hairColour === "own" ? null : inkOf(rows.hairColours[r.hairColour]), locks: inkOf(hair.hair), hairWas: light(inkOf(hair.hair)), strandsWere: hair.strands ?? 0, beardWas: beard ? table[beard].beard ?? 0 : 0,
     top: dye(r.topColour, top.refs[0]), trousers: dye(r.trousersColour, trousers.refs[1]), brown: r.eyes === "brown", meets: meeting(hers, face, hair, top),
   };

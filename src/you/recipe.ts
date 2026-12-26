@@ -26,6 +26,10 @@ export const choices = { faces, hairs, tops, trousers };
 export const isWhole = (top: string): boolean => rows.whole.includes(top);
 /** What hides his hair when a cloth or a cap comes with it: all of it, the crown, or nothing. */
 export const coverOf = (hair: string): "all" | "crown" | null => (rows.covers as Record<string, "all" | "crown" | undefined>)[hair] ?? null;
+/** Whose head is under a cloth that was wound here. */
+export const beneath = (hair: string): string => (rows.heads as Record<string, string | undefined>)[hair] ?? hair;
+/** Whose arms he sees before him in this top. */
+export const armsIn = (top: string): string => (rows.arms as Record<string, string | undefined>)[top] ?? top;
 /** What a hairdresser can do for him. */
 export const haircuts = (body: Body): readonly string[] => hairs[body].filter((id) => !coverOf(id));
 /** Shirt and trousers of one cloth, so one colour dyes both. */
