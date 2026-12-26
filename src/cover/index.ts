@@ -54,7 +54,7 @@ const type = document.createElement("canvas").toDataURL("image/webp").startsWith
 export const cover = {
   /** How much of the city stands, and where he is. */
   city: (share: number, name: string): void => { if (name) place.textContent = name; if (share !== city) { city = share; fill(); } },
-  open: (): void => { clearTimeout(turns); clearing = window.setTimeout(() => { picture.removeAttribute("src"); other?.remove(); }, GONE); },
+  open: (): void => { sessionStorage.removeItem("again"); clearTimeout(turns); clearing = window.setTimeout(() => { picture.removeAttribute("src"); other?.remove(); }, GONE); },
   /** Before a long jump: the picture he sees now stays while the next place is made. */
   close: (now: HTMLCanvasElement, to: { x: number; y: number }): void => {
     clearTimeout(clearing);

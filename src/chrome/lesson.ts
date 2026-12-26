@@ -1,3 +1,4 @@
+import { jet } from "../planes/jet.ts";
 import type { World } from "../chrome";
 import { input } from "../controls";
 import { sky } from "../fly/sky.ts";
@@ -25,7 +26,7 @@ export const lesson = (world: World) => {
   };
   const keep = () => { const text = saved(m); if (text !== kept && !still) localStorage.setItem(KEY, text); kept = text; };
   const facts = (dt: number): Facts => {
-    const { ride, style, game } = record.get(), trip = !!world.tour(), open = see("finding") || see("map") === "large", foot = ride === "walk", stick = Math.hypot(...input.stick("walk")), went = away(me, was), did: Partial<Counts> = {}, when: Situation[] = [];
+    const { ride, style, game } = record.get(), trip = !!world.tour(), open = see("finding") || see("map") === "large", foot = ride === "walk" && !jet.now, stick = Math.hypot(...input.stick("walk")), went = away(me, was), did: Partial<Counts> = {}, when: Situation[] = [];
     const turned = trip || was.trip ? 0 : Math.abs(me.look - was.look) + Math.abs(me.tilt - was.tilt), notice = see("notice"), low = me.lift < 1;
     if (!trip && !was.trip) {
       /** A bike turns him too, so there only his thumb or his mouse counts. */
