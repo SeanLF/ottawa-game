@@ -36,7 +36,9 @@ import { fetches } from "./fetch.ts";
 /** On Parliament Hill, by the East Block, where the Mounties had their desk. */
 /** Before the door of the old Carleton County Gaol on Nicholas Street, with his back to it. It stood there in 1893, and today one can sleep in it for money. */
 /** Who did one of these hears no joke about it. */
-const HARM = ["killed", "ran", "shot", "mountie"] as const, harmed = (sheet: Sheet): boolean => HARM.some((deed) => sheet.has(deed));
+/** With less of his health than this it was a close thing. */
+const SCRAPES = 0.2;
+const HARM = ["killed", "ran", "shot", "child", "mountie"] as const, harmed = (sheet: Sheet): boolean => HARM.some((deed) => sheet.has(deed));
 const BROKEN = ["sign", "lamp", "signal", "fence", "thing", "mailbox", "window"] as const, STATION = { x: 620.4, y: 475.6, face: 3.78 }, WAKES = 7, DOCTOR = 3;
 const /** How long the receipt lies there when he got away. */ MAILS = 10, FRESH = 7, FAR = 140, SETTLED = 0.6, /** Seconds after the first leaf in which nobody can take hold of him. */ HEAD_START = 6;
 /** The maple leaves he has, and the Mounties who come for them. They are loaded with the first leaf. */
@@ -197,7 +199,7 @@ export const wanted = (site: Site, sound: ReturnType<typeof whistle>, caught: ()
       const fresh = !life.left && t - smashed < health.smash.watches;
       if (!life.left && !thrown && t - smashed < health.smash.watches + 1) thrown = lies(-1, Infinity);
       if (!life.left && !fresh && end?.kind !== "caught" && was !== "caught") { end = { kind: "caught", since: t, ride: "", hurt: true }; words = blown ? "" : tells("down"); caught(); if (!thrown) lies(-1, Infinity); thrown = false; owes = []; if (!blown) happen("down"); else if (!sheet.has("memorial")) { if (!wreck(sheet)) sheet = charged(sheet, wreckOf(jet.blasts.at(-1)?.kind)); owes = bill(sheet, prices(), again, insurance, { old: past() }).filter((r) => !r.aside); purse.fined(due(sheet, prices(), again, past())); } blown = false; }
-      if (end?.kind === "lost" && was !== "lost") { if (!sheet.has("memorial")) { if (!tooMuch(sheet)) happen("lost", "", top); mail = { rows: bill(sheet, prices(), again, insurance, { old: past(), sent: past() ? 1 : 5 }).filter((r) => !r.aside), until: t + MAILS }; } blank(); }
+      if (end?.kind === "lost" && was !== "lost") { if (!sheet.has("memorial")) { if (!tooMuch(sheet)) { happen("lost", "", top); if (life.left < health.full * SCRAPES) happen("close", "health"); } mail = { rows: bill(sheet, prices(), again, insurance, { old: past(), sent: past() ? 1 : 5 }).filter((r) => !r.aside), until: t + MAILS }; } blank(); }
       if (end?.kind === "caught" && !end.hurt && was !== "caught") {
         if (!sheet.has("memorial")) happen("caught", "", top);
         if (!sheet.has("memorial")) summons();

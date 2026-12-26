@@ -470,6 +470,8 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     const q = spot(path, s);
     Object.assign(r, { path, s: s - back, way: to, forth, lane: 0, gates: [], seen: s - back, turn: null, over: 0, off: (end.y - q.y) * q.dx - (end.x - q.x) * q.dy, slide: 0, goal: 0, gap: 99, by: null, legs: [{ key: to * 2 + Number(forth), lane: 0, end: path.far[path.far.length - 1] }] });
   };
+  /** Its way leads straight over the junction, so the lane beside it does too. */
+  const onward = (p: Path, from: number, to: number): boolean => { const a = spot(p, from), b = spot(p, to + 6); return a.dx * b.dx + a.dy * b.dy > 0.985; };
   /** Something stands in its lane and will not go: past it on the left, when nothing comes and no junction is near. */
   const passes = (r: Ride): void => {
     const p = r.path, long = r.front - r.rear;
@@ -481,7 +483,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     const leg = r.legs[0], w = ways[leg.key >> 1], forth = (leg.key & 1) === 1, gate = r.gates[0];
     /** He stands there, or what he left: with a lane of their own beside it they do not wait long. */
     const line = r.gap < 9 ? behind(r) : 0;
-    if (line && (line === 1 || r.gap > 1.5) && r.wait > hurries(r.own) * line && !(gate && (gate.held || gate.a - r.s < long + r.gap + 16))) {
+    if (line && (line === 1 || r.gap > 1.5) && r.wait > hurries(r.own) * line && !(gate && gate.a - r.s < long + r.gap + 16 && !onward(p, r.s, gate.b))) {
       for (const to of besides(w.lanes[forth ? 0 : 1], leg.lane, w.wide)) {
         let free = true;
         for (let d = r.rear - 12; free && d < r.front + 14; d += 1.7) { spot(p, Math.max(0, r.s + d), 1, at); free = bare(r, at.x - at.dy * to, at.y + at.dx * to, r.wide / 2 + 0.25); }

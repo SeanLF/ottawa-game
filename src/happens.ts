@@ -48,6 +48,7 @@ export const WHAT = {
   power: "a toddler does what only it can; kind: wall when it comes out behind a house, giggle when it lifts off, sneeze, lift when it has a car over its head; much: what fell",
   trick: "he does a trick on his ride; kind: its id in tricks.json, or missed; much: the points it brought",
   gestured: "a move of his is seen or done; kind: officer when a Mountie saw the finger, cartwheel, cartwheel hill on Parliament Hill",
+  close: "it nearly got him; kind: traffic past him on foot, pass when both drive, shot that misses, health when the Mounties lose him with next to none left; much: metres a second",
   chased: "an animal goes for him and stays at his heels; kind: goose",
   pecked: "a goose has reached him; kind: peck, three in a row, off the ride when it brings him down from what he rides; much: what it takes of his health, out of a hundred",
 } as const;

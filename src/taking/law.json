@@ -36,6 +36,7 @@
     "weapon": { "leaves": 1, "says": "Held a weapon", "fine": 800, "charge": "Waving a weapon", "accuse": "Arme brandie" },
     "bang": { "leaves": 2, "says": "Fired a gun", "fine": 250, "charge": "Noise complaint", "accuse": "Plainte pour bruit" },
     "shot": { "leaves": 2, "says": "Shot somebody", "fine": 12000, "charge": "Shot somebody", "accuse": "Coup de feu sur quelqu'un" },
+    "child": { "leaves": 2, "says": "Shot at a child", "fine": 75000, "charge": "Shooting at a child", "accuse": "Tir sur un enfant" },
     "blow": { "leaves": 2, "says": "Hit somebody", "fine": 2500, "charge": "Hit somebody", "accuse": "Coup porté à quelqu'un" },
     "memorial": { "leaves": 5, "says": "Fired at the War Memorial", "fine": 0, "charge": "The War Memorial", "accuse": "Le Monument commémoratif" },
     "drone": { "leaves": 1, "says": "Brought down a police drone", "fine": 6500, "charge": "Police drone", "accuse": "Drone de police" },
