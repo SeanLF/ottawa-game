@@ -5,8 +5,9 @@ import { beside, strength } from "./out.ts";
 const KEEPS = 30, WAIT = 9000;
 const once = (of: EventTarget, name: string): Promise<void> => new Promise((ok, no) => { of.addEventListener(name, () => ok(), { once: true }); of.addEventListener("error", () => no(new Error(`${name} failed`)), { once: true }); });
 /** Plays a stream without an end in an element of its own. Safari plays such a stream only when it is handed over piece by piece, and in the sound graph of the game it stays silent there: so its strength is set here, by hand. Gives back what ends it. */
-export const aired = async (own: HTMLAudioElement, address: string, much: () => number, lost: () => void): Promise<() => void> => {
+export const aired = async (own: HTMLAudioElement, address: string, much: () => number, lost: () => void, unwanted?: AbortSignal): Promise<() => void> => {
   const Source = (globalThis as { ManagedMediaSource?: typeof MediaSource }).ManagedMediaSource ?? MediaSource, source = new Source(), url = URL.createObjectURL(source), off = new AbortController(), late = setTimeout(() => off.abort(), WAIT);
+  unwanted?.addEventListener("abort", () => { off.abort(); });
   let door = 1;
   const sets = (): void => { own.volume = Math.min(1, strength(ease.get().loud) * much() * door); }, heard = (share: number): void => { door = share; sets(); }, still = ease.on(sets);
   const end = (): void => { clearTimeout(late); off.abort(); beside.delete(heard); still(); own.pause(); own.removeAttribute("src"); own.load(); URL.revokeObjectURL(url); };

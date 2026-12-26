@@ -31,7 +31,12 @@ test("what stands on the street under a bridge stops nobody on it", () => {
 });
 
 const HOME = process.env.CITY ?? "http://127.0.0.1:8318", CELL = 128, HIGHWAY = 5;
-const ask = <T>(path: string): Promise<T | null> => fetch(HOME + path).then((r) => (r.ok ? r.json() as Promise<T> : null), () => null), bytes = (code: string) => new Uint8Array(Buffer.from(code, "base64")), floats = (code: string) => new Float32Array(bytes(code).buffer);
+/** A block that is not there is a gap in the city. A line that broke is not: it is asked for again, or the test would see walls and steps that nobody has. */
+const ask = async <T>(path: string, left = 4): Promise<T | null> => {
+  try { const r = await fetch(HOME + path); if (r.status >= 500) throw new Error(`${path} ${r.status}`); return r.ok ? await r.json() as T : null; }
+  catch (e) { if (!left) throw e; await new Promise((go) => { setTimeout(go, 250); }); return ask(path, left - 1); }
+};
+const bytes = (code: string) => new Uint8Array(Buffer.from(code, "base64")), floats = (code: string) => new Float32Array(bytes(code).buffer);
 interface Tile { n: number; ground: string; trees: string; tops: string; walls: string }
 interface Decks { decks: (Parameters<typeof railsOf>[0][number] & Parameters<typeof floorsOf>[0][number] & Parameters<typeof plates>[0])[] }
 const net = await ask<{ ways: number[][]; shut?: Piece[] }>("/drives"), laid = await ask<Decks>("/bridges"), stock = await ask<{ kinds: Kind[]; rows: Record<string, Row[]>; signals: { poles: [number, number, number][] } }>("/models/kit/furniture-5.json"), fences = await ask<{ rows: Record<string, Line[]> }>("/models/kit/fences-1.json");

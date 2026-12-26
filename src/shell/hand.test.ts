@@ -82,7 +82,7 @@ test("money from both names comes together, and a window from before the purse t
   move(cupboard({ [HERE]: "1" }), empty, 2);
   assert.equal(empty.getItem("purse"), null);
 });
-const YOUNGER = ["everything", "ease", "feats", "garage", "goose best", "on air", "quick", "saves", "skills", "skipped", "station", "welcomed", "zombies"];
+const YOUNGER = ["dialled", "everything", "ease", "favourites", "feats", "garage", "goose best", "on air", "quick", "saves", "skills", "skipped", "station", "welcomed", "zombies"];
 test("a window from before the achievements and the best round leaves the ones he has", () => {
   const old = cupboard({ [HERE]: "5", world: "old" }), newer = cupboard({ [HERE]: "1", feats: "{\"won\":{\"sky\":1}}", zombies: "{\"lasts\":90,\"hits\":4}" });
   move(old, newer, 6);
@@ -97,8 +97,8 @@ test("everything the page stores under its name travels, but for what is younger
   }
   assert.deepEqual([...stored].filter((k) => k !== HERE).sort(), [...TRAVELS, ...YOUNGER].sort());
 });
-test("somebody saved before there were costumes keeps his face and his own clothes", () => {
+test("somebody saved before there were costumes and ages keeps his face, his own clothes and his age", () => {
   const who = { body: "woman", face: "Female_Adult_08", skin: "own", hair: "Female_Adult_08", hairColour: "own", eyes: "own", beard: "own", glasses: true, top: "Female_Adult_09", topColour: "own", trousers: "Female_Adult_09", trousersColour: "own" }, to = cupboard();
   move(cupboard({ [HERE]: "1", world: JSON.stringify({ who }) }), to, 2);
-  assert.deepEqual(recipe.parse((JSON.parse(to.getItem("world") ?? "") as { who: unknown }).who), { ...who, costume: "none" });
+  assert.deepEqual(recipe.parse((JSON.parse(to.getItem("world") ?? "") as { who: unknown }).who), { ...who, costume: "none", age: "adult", cane: false });
 });
