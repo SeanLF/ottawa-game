@@ -5,6 +5,7 @@
   "covers": {"Female_Adult_06": "all", "Male_Adult_15": "crown", "Male_Turban": "crown"},
   "robes": ["Female_Adult_06", "Male_Adult_15", "Male_Kurta", "Female_Kameez", "Female_Sari"],
   "heads": {"Male_Turban": "Male_Adult_11"},
+  "arms": {"Female_Kameez": "Female_Adult_06", "Female_Sari": "Female_Adult_08"},
   "grid": 64,
   "metres": 2,
   "columns": 32,

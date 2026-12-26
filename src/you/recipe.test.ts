@@ -12,7 +12,7 @@ import { inksOf, type Table } from "./inks.ts";
 import { collared, draped, hollow, masked, merged, type Person, type Shape, tucked, UP, WIDE } from "./join.ts";
 import rows from "./parts.json" with { type: "json" };
 import names from "./names.json" with { type: "json" };
-import { beneath, bodied, choices, coverOf, haircuts, isWhole, keyOf, pure, ready, recipe, type Recipe, settled, surprise, tailor, worn } from "./recipe.ts";
+import { armsIn, beneath, bodied, choices, coverOf, haircuts, isWhole, keyOf, pure, ready, recipe, type Recipe, settled, surprise, tailor, worn } from "./recipe.ts";
 import sewn from "./sewn.json" with { type: "json" };
 
 const FOLK = process.env.FOLK ?? new URL("../../../../grow/page/models/folk", import.meta.url).pathname, here = existsSync(`${FOLK}/${rows.table}.json`), json = <T>(name: string): T => JSON.parse(readFileSync(`${FOLK}/${name}`, "utf8")) as T, kept = new Map<string, Promise<Person>>();
@@ -76,6 +76,7 @@ test("what she wears stays under her scarf, on the back where that is one cloth,
   const left = Object.fromEntries(await Promise.all(choices.tops.woman.filter((k) => k !== "Female_Adult_06").map(async (id) => { const { top } = await load(id); return [id, bare(top, draped(loose, [top]).shape)] as const; })));
   assert.ok(Object.values(left).every((n) => n < 3), JSON.stringify(left));
 });
+test("there are arms for every top of hers, with a gun in them", { skip: !here }, () => { for (const top of choices.tops.woman) for (const holds of ["short", "long"]) assert.ok(existsSync(`${FOLK}/arms-6-${holds}-${armsIn(top)}.glb`), `${top} ${holds}`); });
 test("only somebody as he is in the library is drawn from the library", () => {
   assert.equal(pure(ready("Female_Adult_12")), "Female_Adult_12");
   for (const more of [{ skin: "4" }, { hair: "Female_Adult_08" }, { glasses: true }, { topColour: "green" }] satisfies Partial<Recipe>[]) assert.equal(pure({ ...ready("Female_Adult_12"), ...more }), null);

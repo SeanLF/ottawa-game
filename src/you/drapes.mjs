@@ -100,7 +100,7 @@ export const kameez = (body, robe) => {
   return { shapes: { top: joined(one.shape, lined(over, 0.35)), arms: robe.arms, trousers, legs: robe.legs }, paints: (u, v) => {
     if (v > 0.61 && (u < 0.305 || u > 0.695)) { const x = Math.min(u, 1 - u); return { ink: 1, tone: 1 + 0.07 * Math.sin(x * 95 + v * 5) + 0.04 * Math.sin(x * 160 - v * 9) - 0.12 * bump(v, 0.955, 0.004) }; }
     if (Math.abs(v - 0.5) < 0.052 && u > 0.29 && u < 0.71) { const far = (v - 0.5) / 0.045; const s = Math.abs(u - 0.5) / 0.2, fold = far * 5.5 + Math.sin(s * 9) * 0.5; return { ink: 1, tone: (1.02 - 0.2 * Math.max(0, Math.sin(fold * 1.9)) ** 3 - 0.13 * Math.max(0, Math.sin(fold * 3.1 + 1.3)) ** 4) * (1 - 0.16 * bump(Math.abs(far), 0.88, 0.035)) }; }
-    return one.paints(u, v);
+    return one.paints(u, v) ?? (v > 0.375 && v < 0.605 && Math.abs(u - 0.5) > 0.13 ? { tone: 1 } : null); // the sleeve that she sees before her is another's and reaches further
   } };
 };
 /** A sari as most women in India wrap it: round the hips down to the feet, with pleats in front that are tucked in at the waist, then across the chest and over the left shoulder, from where the end hangs down the back. Under it a blouse with short sleeves that goes into the waist. */

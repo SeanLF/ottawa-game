@@ -20,7 +20,7 @@ import { ages } from "./ages.ts";
 import type { Costume } from "./costumes.ts";
 import type { Bones, Limbs } from "./fitted.ts";
 import { childOf } from "./young.ts";
-import { beneath, coverOf, keyOf, pure, type Recipe, tailor, worn } from "./recipe.ts";
+import { armsIn, beneath, coverOf, keyOf, pure, type Recipe, tailor, worn } from "./recipe.ts";
 
 /** Everything that he is drawn from. */
 export interface Look {
@@ -88,7 +88,7 @@ const mixed = async (r: Recipe): Promise<Look> => {
   drops(MOST);
   rests = window.setTimeout(() => { drops(0); }, AWHILE);
   return {
-    person: donor, face: r.face, whole: false, arms: r.top, narrow: rows.cells.top[1] * 1.5, row, hers, bones: hers ? "hers" : "his", tall: 1, slim: 1, costume, map: hand.texture, skin: hand.texture, summer, fine: () => fine, skull: skull.at, size: skull.size,
+    person: donor, face: r.face, whole: false, arms: armsIn(r.top), narrow: rows.cells.top[1] * 1.5, row, hers, bones: hers ? "hers" : "his", tall: 1, slim: 1, costume, map: hand.texture, skin: hand.texture, summer, fine: () => fine, skull: skull.at, size: skull.size,
     in: (model) => {
       if (stays && model !== "coat-3") return Promise.resolve(summer); // a robe is worn in every century
       const made = coats.get(model) ?? Promise.all([shape(`${donor}-${model}`), (rows.bare.includes(r.trousers) || (rows.robes.includes(r.trousers) && model === "coat-3")) && r.trousers in people ? shape(`${r.trousers}-${model}`) : null]).then(([g, legs]) => {
