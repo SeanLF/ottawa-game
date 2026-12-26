@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { today } from "../events/mass/areas.ts";
 import { GRAVE } from "./grave.ts";
+import { all, moment } from "../events/on.ts";
 import { atPeace, nothingStolen, peaceAt, sworn } from "./peace.ts";
 import { quiet } from "./quiet.ts";
 
@@ -38,4 +39,19 @@ test("nobody commits a crime dressed as somebody who protects people, in other c
   for (const one of ["captain", "shirt", "mountie", "parliament", "firefighter", "guard"]) assert.ok(sworn(one, false), one);
   assert.ok(sworn("none", true));
   assert.ok(!sworn("none", false) && !sworn("hockey", false));
+});
+test("nobody draws a weapon at any event while it is on, nor close beside it, and after it closes he may again", () => {
+  Object.assign(today, { month: 0, day: 0 });
+  for (const e of all) for (const month of e.months) {
+    const day = e.days?.find(([one]) => one === month)?.[1] ?? null, [[ax, ay], [bx, by]] = e.line, at = { x: (ax + bx) / 2, y: (ay + by) / 2 };
+    moment.now = { month, hour: e.hours[0], style: e.city === "solarpunk" ? "solarpunk" : "today", day };
+    assert.ok(atPeace(at), `${e.id} in month ${month}`);
+  }
+  const ribs = all.find((e) => e.id === "sparks-ribs")!, x = (ribs.line[0][0] + ribs.line[1][0]) / 2, y = (ribs.line[0][1] + ribs.line[1][1]) / 2;
+  moment.now = { month: 6, hour: 13, style: "today", day: null };
+  assert.equal(peaceAt({ x, y }), "event");
+  moment.now = { ...moment.now, hour: 23 };
+  assert.equal(peaceAt({ x, y }), null);
+  moment.now = null;
+  assert.equal(peaceAt({ x, y }), null);
 });

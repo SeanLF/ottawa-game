@@ -8,7 +8,7 @@ import { past } from "../old/shader";
 import { tall } from "../solids";
 import { layers, world } from "../world";
 import { happen } from "../happens.ts";
-import { all, attends, awaits, type Event, open, type Style, stands } from "./on";
+import { all, attends, awaits, type Event, open, type Style, stands, moment } from "./on";
 import type { mass } from "./mass";
 import { crowdDay, rim, thronged, today } from "./mass/areas";
 import { barsOf, edgeOf } from "./mass/bars";
@@ -116,6 +116,7 @@ export const events = async (scene: THREE.Scene, { put, drop }: Placed, height: 
     const { month } = world.get(), { day: date } = day(), near = (e: Event) => Math.hypot((e.line[0][0] + e.line[1][0]) / 2 - me.x, (e.line[0][1] + e.line[1][1]) / 2 - me.y) < REACH, due = past() ? [] : all.filter((e) => stands(e, month, style(), date) && near(e));
     calls(month, date);
     offers(month, date);
+    moment.now = past() ? null : { month, hour: world.get().hour, style: style(), day: date };
     const now = past() || me.lift >= HIGH ? [] : attends(me.x, me.y, month, world.get().hour, style(), date);
     for (const id of now) if (!there.includes(id)) happen("attended", id);
     there = now;

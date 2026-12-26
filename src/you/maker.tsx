@@ -3,6 +3,7 @@ import { type CSSProperties, type ReactNode, useEffect, useRef, useState, useSyn
 import { input } from "../controls";
 import { Sf } from "../chrome/glyphs";
 import type { Inside } from "../chrome/page";
+import { useView } from "../chrome/view";
 import { stops } from "../chrome/rove.ts";
 import { Hint } from "../chrome/thumbs";
 import { Button } from "../chrome/ui/button";
@@ -13,6 +14,7 @@ import { world } from "../world";
 import { AGES, ages, type Age, facesAt } from "./ages.ts";
 import { isYoung } from "./young.ts";
 import { honours } from "../feats";
+import { PARTS, partOf } from "./sections.ts";
 import { COSTUMES, earns, nameOf, OUTFITS, outfits } from "./costumes.ts";
 import { beardOf, type Table } from "./inks.ts";
 import { measured } from "./look.ts";
@@ -23,7 +25,7 @@ import type { Sight } from "./portrait.ts";
 import { type Body, bodied, choices, coverOf, grown, isWhole, outfitOf, outfitted, type Recipe, settled, surprise, tailor } from "./recipe.ts";
 
 const { says } = names, files = import.meta.glob<string>("./pictures/*.webp", { query: "?url", import: "default", eager: true });
-const PARTS = ["body", "face", "skin", "hair", "clothes"] as const, SIGHTS: Record<(typeof PARTS)[number], Sight> = { body: "all", face: "head", skin: "bust", hair: "bust", clothes: "all" };
+const SIGHTS: Record<(typeof PARTS)[number], Sight> = { body: "all", face: "head", skin: "bust", hair: "bust", clothes: "all" };
 const EYES = { brown: "#5a3a24", green: "#6f7d4e", blue: "#6d90b0" }, FOCUS = "outline-none in-data-[by=keys]:focus:ringing", said = (of: object, id: string): string => (of as Record<string, string>)[id] ?? id;
 /** How wide a tile is where a piece of its cloth is shown, in rem, and where on the tile that piece is. */
 const WIDE = 9, PATCH = { tops: [0.4, 0.45], trousers: [0.4, 0.4] } as const;
@@ -101,7 +103,8 @@ const Clothes = ({ r }: { r: Recipe }) => {
 export const Maker = ({ inside, head, first, turns = false }: { inside: Inside; head: ReactNode; /** L2 and R2 lead from part to part. */ turns?: boolean; /** What stands before the body: somebody ready-made. */ first?: ReactNode }) => {
   const r = useSyncExternalStore(world.on, () => world.get().who), [chose, go] = useState<(typeof PARTS)[number]>("body"), [table, know] = useState<Table | null>(null), { page } = says, small = isYoung(r.age), cover = coverOf(r.hair), parts = small ? SHORT : PARTS, part = parts.includes(chose) ? chose : "body", had = useRef<Partial<Record<Body, Recipe>>>({}), once = useRef<Partial<Record<`${Body} ${Age}`, Recipe>>>({});
   useEffect(() => { void measured().then(know, () => undefined); }, []);
-  const list = useRef<HTMLUListElement>(null), turned = useRef(false);
+  const asked = partOf(useView("row")), list = useRef<HTMLUListElement>(null), turned = useRef(false);
+  useEffect(() => { if (!asked) return; turned.current = true; go(asked); }, [asked]);
   useEffect(() => {
     if (!turns) return;
     const by = (n: number) => () => { turned.current = true; go(parts[(parts.indexOf(part) + n + parts.length) % parts.length]); };

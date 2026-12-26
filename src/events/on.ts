@@ -30,6 +30,10 @@ const NEAR = 160;
 const by = (e: Event, x: number, y: number): boolean => (e.half ? beside(e.line, x, y) <= e.half : Math.hypot(e.see[0] - x, e.see[1] - y) < NEAR);
 /** What is on where he stands. */
 export const attends = (x: number, y: number, month: number, hour: number, style: Style, day: number | null = null): string[] => [...(sky.found as readonly Event[]), ...all].filter((e) => comes(e, month, style, day) && open(e, hour) && by(e, x, y)).map((e) => e.id);
+/** The hour it is in the city, set by whoever puts the events up; null in the 1890s, which have none. */
+export const moment: { now: { month: number; hour: number; style: Style; day: number | null } | null } = { now: null };
+/** Whether something is on here, or within so many metres of here. */
+export const goesOn = (x: number, y: number, beyond: number, now = moment.now): boolean => now !== null && [...(sky.found as readonly Event[]), ...all].some((e) => comes(e, now.month, now.style, now.day) && open(e, now.hour) && (e.half ? beside(e.line, x, y) <= e.half + beyond : by(e, x, y)));
 /** What begins where he stands later the same day: the hour does not move by itself, so he would wait for it in vain. */
 export const awaits = (x: number, y: number, month: number, hour: number, style: Style, day: number | null = null): { id: string; name: string; from: number; at: number } | null => {
   const [e] = named.filter((o) => comes(o, month, style, day) && o.hours[0] > hour && by(o, x, y)).sort((a, b) => a.hours[0] - b.hours[0]);
