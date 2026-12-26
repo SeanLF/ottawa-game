@@ -15,7 +15,7 @@ export const visitors = async (scene: THREE.Scene, roofed = true) => {
   return function* (plan: Plan, puts: readonly Put[], isles: readonly Island[], ready: (p: Public) => void, given: readonly Guest[] = []): Work {
     const all: (Guest & { kind: number; own: number; size: number; moves: number[] })[] = [], on = riders(plan).map((r, k) => ({ ...r, kind: (k * 7) % grown, own: k * 53 + 9, moves: act((k * 7) % grown, r.act, k) }));
     for (const s of plan.stories) {
-      for (const g of [...(yield* placing(s, puts, plan)), ...isles.filter((i) => i.z === s.floor).flatMap(met)]) { const k = all.length, kind = g.who && everybody.length > grown ? grown + (k % (everybody.length - grown)) : (k * 11 + (k % 3)) % grown; all.push({ ...g, kind, own: (k * 97) % 4096, size: 0.94 + ((k * 31) % 10) / 100, moves: act(kind, g.act, k) }); }
+      for (const g of [...(yield* placing(s, puts, plan)), ...isles.filter((i) => i.z === s.floor).flatMap(met)]) { const k = all.length, own = everybody.findIndex((b) => b.id === g.body), kind = own >= 0 ? own : g.who && everybody.length > grown ? grown + (k % (everybody.length - grown)) : (k * 11 + (k % 3)) % grown; all.push({ ...g, kind, own: (k * 97) % 4096, size: 0.94 + ((k * 31) % 10) / 100, moves: act(kind, g.act, k) }); }
       yield "more";
     }
     for (const g of given) { const k = g.seed ?? all.length, own = everybody.findIndex((b) => b.id === g.body), kind = own >= 0 ? own : (k * 11 + (k % 3)) % grown; all.push({ ...g, kind, own: (k * 97) % 4096, size: 0.94 + ((k * 31) % 10) / 100, moves: act(kind, g.act, k) }); }
