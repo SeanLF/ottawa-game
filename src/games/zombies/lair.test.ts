@@ -25,3 +25,11 @@ test("a fence hides nobody, a house does", () => {
   assert.equal(hidden(fence, { x: 0, y: 0, look: 0 }, 20, 0), false);
   assert.equal(hidden(house, { x: 0, y: 0, look: 0 }, 20, 0), true);
 });
+test("the longer field follows a street around a building more than 120 metres away", () => {
+  const open = (x: number, y: number): boolean => Math.abs(y) < 5 || (x > 116 && x < 128);
+  const map = field(open, 0, 0, 240, 2, 440);
+  assert.ok(map.far(122, 18) > 120);
+  assert.equal(map.way(80, 18), null);
+  const way = map.way(122, 18) ?? assert.fail();
+  assert.ok(Math.sin(way) < -0.9);
+});

@@ -20,7 +20,7 @@ export const groundOf = ({ room, ice, deck, roof, on, snow, dream, past }: Under
   return { road: "asphalt", slab: "stone", way: "gravel", bare: "grass", none: "stone" }[road ?? "none"] as Ground;
 };
 /** Where in its row of pictures a foot comes down, as a share of the row; measured in the bones of me-4.bones. */
-const DOWN: Record<string, readonly number[]> = { walk: [0.04, 0.54], run: [0.17, 0.67], swift: [0.21, 0.71], sprint: [0.21, 0.71], left: [0.93, 0.48], right: [0.93, 0.42] };
+const DOWN: Record<string, readonly number[]> = { walk: [0.04, 0.54], run: [0.17, 0.67], swift: [0.21, 0.71], sprint: [0.21, 0.71], left: [0.93, 0.48], right: [0.93, 0.42], crouch: [0.98, 0.56] };
 /** Which foot has come down between two pictures: 0, 1, or null. He may also walk backwards. */
 export const trod = (act: string, was: number, now: number): number | null => {
   const went = ((now - was + 1.5) % 1) - 0.5, at = (DOWN[act] ?? []).findIndex((d) => { const ahead = went > 0 ? (d - was + 1) % 1 : (was - d + 1) % 1; return went !== 0 && ahead > 0 && ahead <= Math.abs(went); });
@@ -38,15 +38,16 @@ export const steps = (under: () => Under) => {
   let was: { act: string; at: number } | null = null, air: Air | null = null, last = 0, clock = 0, even = 0, on: Ground | null = null;
   const say = (ground: Ground, much: number, side: number, rate = 1, after = 0): void => real.say(`step ${ground}`, { left: side * SIDE, far: 0 }, { much, rate, after });
   real.wants("cloth", "thump");
-  return (dt: number, act: string, at: number, p: { air: Air | null; speed: number }): void => {
+  return (dt: number, act: string, at: number, p: { air: Air | null; speed: number }, /** What is left of it when he takes care. */ soft = 1): void => {
     clock += dt;
-    const before = was, fell = air, foot = before && before.act === act && !p.air && !fell ? trod(act, before.at, at) : null, jumps = p.air?.jumped && !fell, sank = fell && !p.air ? -fell.up : 0;
+    const before = was, fell = air, foot = before && before.act === act && !p.air && !fell ? trod(act, before.at, at) : null, jumps = p.air?.jumped && !fell, sank = fell && !p.air ? -fell.up : 0, slides = act === "slide" && before?.act !== "slide";
     was = { act, at };
     air = p.air;
-    if (foot === null && !jumps && sank < SOFT) return;
+    if (foot === null && !jumps && !slides && sank < SOFT) return;
     const ground = groundOf(under());
     if (!ground) return;
     if (!asked.has(ground)) { asked.add(ground); real.wants(`step ${ground}`); }
+    if (slides) { say(ground, 1, 0, 0.7); say(ground, 0.7, 0, 0.6, 0.12); real.say("cloth", undefined, { after: 0.05 }); last = clock; return; }
     if (jumps) { say(ground, 0.9, 0, 1.08); real.say("cloth", undefined, { after: 0.03 }); last = clock; return; }
     if (sank >= SOFT) {
       const hard = Math.min(1, sank / HARD);
@@ -61,7 +62,7 @@ export const steps = (under: () => Under) => {
     even = clock - last > USED.rests || ground !== on ? 0 : even + 1;
     on = ground;
     last = clock;
-    say(ground, weight(p.speed) * used(even), foot ? 1 : -1);
+    say(ground, weight(p.speed) * used(even) * soft, foot ? 1 : -1);
   };
 };
 /** Set once the city stands; until then he walks without a sound. */

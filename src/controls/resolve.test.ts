@@ -14,6 +14,10 @@ test("a press and a hold may share a key, a stick shares with nothing", () => {
   assert.deepEqual(conflicts([press("jump", "Space"), { ...press("rise", "Space"), is: "hold" }]), []);
   assert.equal(conflicts([press("fire", "KeyW"), { ...press("walk", "KeyW:+y"), is: "stick" }]).length, 1);
 });
+test("one key crouches at a tap and goes down when held, and Circle still closes", () => {
+  assert.deepEqual(on(resolve(sets, "base"), "KeyC"), ["crouch", "sink"]);
+  assert.deepEqual(on(resolve(sets, "base", ["armed"]), "Gamepad_FaceButton_Right"), ["close"]);
+});
 test("a layer takes its keys from the base and leaves the other keys alone", () => {
   assert.deepEqual(on(resolve(sets, "base"), "Gamepad_DPad_Up"), ["swap"]);
   const map = resolve(sets, "base", ["map"]);

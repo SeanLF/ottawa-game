@@ -15,6 +15,8 @@ import { type Act, type Figure, figure } from "./figure";
 import { gait, MOVES, type Name, pace, shown as steps, STEPS } from "./gait.ts";
 import { rows, type Vehicle } from "./move.ts";
 import { me as body } from "../core";
+import { crouch, crouched } from "./crouch.ts";
+import { type Croucher, croucher, type Sheet as Bent } from "./croucher.ts";
 import { spring } from "../fly/limbs.ts";
 import { eyes, sways } from "./eyes.ts";
 import { footing, wrap } from "../games/zombies/stance.ts";
@@ -30,10 +32,11 @@ import { type Curves, type Feet, FIRM, LOOSE, planted } from "./turns.ts";
 import { offered } from "../seats/places.ts";
 import { feet as soles } from "../sound/steps.ts";
 
-const EMOTES = "me-emotes-1", WARMS = 3, DEEP = 400, SOON = 4, NEAR = 1.0, OWN = 0.15, NOD = 16, FLAT = 1.5, THICK = 0.16, /** Further than this in one picture he was put somewhere. */ PUT = 3;
+const EMOTES = "me-emotes-1", CROUCH = "me-crouch-1", WARMS = 3, DEEP = 400, SOON = 4, NEAR = 1.0, OWN = 0.15, NOD = 16, FLAT = 1.5, THICK = 0.16, /** Further than this in one picture he was put somewhere. */ PUT = 3;
 const get = async (file: string): Promise<Response> => { const r = await fetch(`/models/folk/${file}`); if (!r.ok) throw new Error(`${file} ${r.status}`); return r; };
 const half = (file: string): Promise<Uint16Array> => get(file).then((r) => r.arrayBuffer()).then((b) => new Uint16Array(b));
 const jumps = async (): Promise<{ made: Jumper; bones: string[] }> => { const [about, own, walks] = await Promise.all([get("me-jumps-1.json").then((r) => r.json() as Promise<Jumps>), half("me-jumps-1.bones"), half(`${MOVES}.bones`)]); return { made: jumper(about, own, walks), bones: about.bones }; };
+const bent = async (): Promise<Croucher> => { const [about, own] = await Promise.all([get(`${CROUCH}.json`).then((r) => r.json() as Promise<Bent>), half(`${CROUCH}.bones`)]); return croucher(about, own); };
 /** His waves, bows and cartwheels. */
 const manners = async (feel: Figure["feel"]): Promise<Mixer> => {
   const [about, own] = await Promise.all([get(`${EMOTES}.json`).then((r) => r.json() as Promise<Sheet>), half(`${EMOTES}.bones`)]), points = (all: number[][]): THREE.Vector3[] => all.map((p) => new THREE.Vector3(...p));
@@ -46,9 +49,10 @@ export const self = async (scene: THREE.Scene, player: Player) => {
   const { id, bones, frames, acts: table, turns: curves } = await get(`${MOVES}.json`).then((r) => r.json() as Promise<About & { turns: Curves }>), floor = { value: 0 }, me = await figure(id, bones, frames, floor, MOVES, false, true), all = me.whole, g = gait(), acts = table as Record<Name, Act>, up = new THREE.Vector3(0, 1, 0), over = new THREE.Quaternion(), across = new THREE.Vector3(), lean = spring(12, 0.65), tips = new THREE.Vector3(), made = new Map<string, Drawer | null>(), cold = new Map<Drawer, number>();
   const [skin, shade] = all.children as [THREE.Mesh, THREE.Mesh], joint = new THREE.Matrix4(), eye = new THREE.Vector3();
   let cuts: ReturnType<typeof headless> | null = null, head = -1, behind = false, /** Where his feet were to point, and where he was. */ aimed = 0, turn: Feet["turn"] = null, stood: { x: number; y: number } | null = null;
-  let nod = 0, faces = 0, went = { x: 0, y: 0 }, soon = SOON, leaps: Jumper | null = null, mixes: Mixer | null = null, posed = false, high = false, /** The ice skates with covers on the blades, from the first time he leaves the ice in them. */ boots: Shoes | null = null, asked = false;
+  let nod = 0, faces = 0, went = { x: 0, y: 0 }, soon = SOON, leaps: Jumper | null = null, mixes: Mixer | null = null, bends: Croucher | null = null, posed = false, high = false, /** The ice skates with covers on the blades, from the first time he leaves the ice in them. */ boots: Shoes | null = null, asked = false;
   jumps().then(({ made, bones }) => { leaps = made; cuts = headless(bones); head = bones.indexOf("head"); }).catch((e) => { console.warn("he cannot jump", String(e)); });
   manners(me.feel).then((m) => { mixes = m; }).catch((e) => { console.warn("he cannot wave", String(e)); });
+  bent().then((b) => { bends = b; }).catch((e) => { console.warn("he cannot crouch", String(e)); });
   const keep = (name: string) => (d: Drawer): void => { made.set(name, d); cold.set(d, WARMS); };
   const fetched = (ride: Vehicle, other: Mount | null): Drawer | null => {
     const { draw } = rows[ride], name = other ? nameOf(other) : ride;
@@ -109,8 +113,9 @@ export const self = async (scene: THREE.Scene, player: Player) => {
     const goes = steps(g, acts), a = acts[goes.a], b = acts[goes.b];
     if (high && !p.air && leaps && a[3]) { g.phase = leaps.lands(a) / a[1]; goes.x = g.phase * a[1]; if (b[3]) goes.y = g.phase * b[1]; }
     high = p.air !== null;
-    eyes.sway = sways(g);
-    soles.now?.(dt, p.ride || p.fly || p.sits || p.flat ? "stand" : goes.a, goes.x / a[1], p);
+    const squat = crouched(), lower = squat.much > 0 && afoot && bends && leaps ? bends : null, sway = sways(g);
+    eyes.sway = { up: sway.up * squat.hand, left: sway.left * squat.hand };
+    soles.now?.(dt, p.ride || p.fly || p.sits || p.flat ? "stand" : p.squat.slide ? "slide" : squat.down && lower ? "crouch" : goes.a, squat.down && lower ? lower.phase() : goes.x / a[1], p, 1 + (crouch.loud.steps - 1) * squat.much);
     const aside = body.look - faces;
     bears?.turns?.(Math.atan2(Math.sin(aside), Math.cos(aside)), body.tilt);
     const tip = bears?.aims() ? { x: 0, y: 0 } : leant(went, p.goes, dt);
@@ -118,7 +123,8 @@ export const self = async (scene: THREE.Scene, player: Player) => {
     if (!shown && !own) { leaps?.still(); lean.still(); return; }
     lean.step(tips.set(tip.x, tip.y, 0), dt);
     const walk = { a, x: goes.x, b, y: goes.y, k: goes.k }, leapt = p.flat ? null : leaps?.step(dt, p.air, p.speed, walk) ?? null, does = afoot && !bears ? emotes.now() : null, share = does ? much(does) : 0;
-    const jump = does && share && mixes && leaps ? mixes(leapt ?? leaps.walks(walk), does, { aside: Math.atan2(Math.sin(aside), Math.cos(aside)), tilt: body.tilt, own: own !== null }) : leapt;
+    const low = lower && leaps ? lower.step(dt, leapt ?? leaps.walks(walk), { much: squat.much, slides: squat.slides, since: p.squat.slide?.t ?? crouch.slide.lasts, speed: p.speed, back: feet.back }) : leapt;
+    const jump = does && share && mixes && leaps ? mixes(low ?? leaps.walks(walk), does, { aside: Math.atan2(Math.sin(aside), Math.cos(aside)), tilt: body.tilt, own: own !== null }) : low;
     if (does || posed) {
       const { shut, up: out, thumb } = moves[does?.id ?? "wave"];
       posed = does !== null;
