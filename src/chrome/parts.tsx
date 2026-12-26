@@ -13,6 +13,7 @@ import { Keys, PadGlyph, Sf, Slot } from "./glyphs";
 import { Keyboard } from "./keyboard";
 import { Label, Side, Stage } from "./stage";
 import { partsOf } from "./guide.ts";
+import { ease } from "./ease.ts";
 import { Button } from "./ui/button";
 import { Card } from "./ui/card";
 import { clock, offered } from "./fields.ts";
