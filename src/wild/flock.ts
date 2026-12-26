@@ -2,6 +2,7 @@ import type { Coat, Shown } from "./draw";
 import { type Kind, shapes } from "./loft.ts";
 import { eased, type Held, poseOf, type Stance } from "./pose.ts";
 import { type Angry, charge, darts, meets, type Mount, rages, type Told } from "./temper.ts";
+import { present } from "./away.ts";
 import table from "./wild.json" with { type: "json" };
 
 type Pair = readonly number[];
@@ -25,7 +26,9 @@ export interface Habits {
 }
 const { ducks, gulls, pigeons, herons, crows, roosts, jays, cardinals, robins, chickadees } = table;
 export const birds = { geese: table.geese, ducks, gulls, pigeons, herons, crows, roosts, jays, cardinals, robins, chickadees } as unknown as Readonly<Record<string, Habits>>;
-export const { geese } = birds, homes = table.homes as unknown as readonly Home[];
+const looksOf = (of: string): readonly { kind: string }[] => (table.beasts as Partial<Record<string, { looks: { kind: string }[] }>>)[of]?.looks ?? [{ kind: of }];
+/** The homes of those that are there. */
+export const { geese } = birds, homes = (table.homes as unknown as readonly Home[]).filter(({ of }) => present(looksOf(of), (l) => l.kind).length > 0);
 /** What the birds ask the city. `clear` is the highest roof on the way, `fits` whether one may stand or swim there. */
 export interface Ground { fits: (x: number, y: number, on: On) => boolean; height: (x: number, y: number, on: On) => number | null; clear: (ax: number, ay: number, bx: number, by: number) => number }
 /** He, or a noise: how far off, how fast and whether on something with wheels. */
@@ -94,7 +97,7 @@ const TAU = Math.PI * 2, TURNS = 3, LOOKS = 0.15, AHEAD = 0.3, /** A line goes o
 const wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
 const hatch = (kind: Kind, coat: Coat, size: number, x: number, y: number, z: number, luck: Luck): Bird => ({ ...HELD, ...poseOf(kind, "stand"), kind, coat, x, y, z, face: luck() * TAU, size, tint: 0.88 + luck() * 0.24, phase: luck() * TAU, stride: 0, flap: luck() * TAU, beat: 0, roll: 0, aloft: false, mood: "look", until: 0, goal: [x, y], v: 0, parent: null, family: false, flight: null, still: luck(), trod: 1, bit: -Infinity });
 /** Those of this month. */
-export const inMonth = (looks: readonly Look[], month: number): Look[] => looks.filter(({ months }) => !months || months.includes(month));
+export const inMonth = (looks: readonly Look[], month: number): Look[] => present(looks, (l) => l.kind).filter(({ months }) => !months || months.includes(month));
 /** One of the looks of a sort, by their shares. */
 export const lookOf = (looks: readonly Look[], luck: number): Look => { let left = luck * looks.reduce((a, l) => a + l.share, 0); return looks.find((l) => (left -= l.share) <= 0) ?? looks[0]; };
 /** Sets a flock down round a place of its home, with families in spring; null when there is no room, or the ground is not there yet. */

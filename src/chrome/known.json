@@ -24,6 +24,6 @@
   { "name": "Dow's Lake Boat Dock", "also": "Dow's Lake Pavilion; canoe; kayak; rowboat; boat rental; Pavillon du lac Dow; canot; location de bateaux", "at": [-691, -2694], "see": [-670, -2694] },
   { "name": "Rideau Canal Boat Dock", "also": "canoe; kayak; rowboat; tour boat; boat rental; canot; croisière sur le canal", "at": [349, 350], "see": [372, 336] },
   { "name": "Police Boat Dock", "also": "police boat; bateau de police; quai de la police", "at": [408, 322], "see": [414, 314] },
-  { "name": "Moose (Dusk to Dawn)", "also": "Mer Bleue; moose and calf; bog; wildlife; animals; orignal; élan; tourbière; animaux", "at": [15018, -1590], "see": [15072, -1556] },
-  { "name": "Black Bears (April to November)", "also": "Leamy Lake; bear; wildlife; animals; ours noir; lac Leamy; animaux", "at": [-1300, 3270], "see": [-1352, 3314] }
+  { "name": "Moose (Dusk to Dawn)", "also": "Mer Bleue; moose and calf; bog; wildlife; animals; orignal; élan; tourbière; animaux", "wild": "moose", "at": [15018, -1590], "see": [15072, -1556] },
+  { "name": "Black Bears (April to November)", "also": "Leamy Lake; bear; wildlife; animals; ours noir; lac Leamy; animaux", "wild": "bear", "at": [-1300, 3270], "see": [-1352, 3314] }
 ]

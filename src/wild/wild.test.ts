@@ -7,6 +7,8 @@ import table from "./wild.json" with { type: "json" };
 import rides from "../player/rides.json" with { type: "json" };
 import { awake, type Beast, beasts, escape, type Pack, prowls, type Range, settles, shyOf } from "./beasts.ts";
 import { stemAt, stemOf } from "./trunk.ts";
+import { away as absent } from "./away.ts";
+import { known } from "../chrome/known.ts";
 import { KINDS as TREES } from "../green/kinds.ts";
 import { drey, habits, refuge, scurry, type Woods } from "./squirrel.ts";
 import { poseOf } from "./pose.ts";
@@ -373,7 +375,11 @@ test("a calf goes with its mother and a bull goes alone", () => {
   }
   assert.ok(calves > 4, `${calves}`);
 });
-test("no bull carries antlers in March, and there is always somebody to see", () => {
-  for (const { looks } of Object.values(beasts)) for (let month = 1; month <= 12; month += 1) assert.ok(inMonth(looks, month).length > 0);
-  assert.ok([...inMonth(beasts.moose.looks, 3), ...inMonth(beasts.deer.looks, 3)].every(({ kind }) => !shapes[kind].antlers));
+test("whoever is away lives nowhere and has no search row, and everybody else has a home", () => {
+  for (const { of } of homes) if (beasts[of]) for (let month = 1; month <= 12; month += 1) { const looks = inMonth(beasts[of].looks, month); assert.ok(looks.length > 0 && looks.every((l) => !absent.has(l.kind)), `${of} in ${month}`); }
+  for (const [of, { looks }] of Object.entries(beasts)) assert.equal(homes.some((h) => h.of === of), looks.some((l) => !absent.has(l.kind)), of);
+  assert.ok(known.every((r) => !r.wild || !absent.has(r.wild)));
+});
+test("no bull carries antlers in March", () => {
+  assert.ok([...beasts.moose.looks, ...beasts.deer.looks].filter(({ months }) => !months || months.includes(3)).every(({ kind }) => !shapes[kind].antlers));
 });
