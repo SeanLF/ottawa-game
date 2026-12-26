@@ -8,7 +8,7 @@ import kitchens from "./ribs/crews.json" with { type: "json" };
 import { cloths, FACE, type Plan } from "./ribs/face.ts";
 import laid from "./laid.json" with { type: "json" };
 import sky from "./shows.json" with { type: "json" };
-import { all, covers, named, on, soon, when } from "./on.ts";
+import { all, attends, covers, named, on, soon, when } from "./on.ts";
 
 const { crews } = kitchens;
 const metres = z.number(), spot = z.tuple([metres, metres]), city = z.enum(["today", "solarpunk", "both"]);
@@ -101,4 +101,10 @@ test("whoever picks Canada Day stands on the Hill's lawn when it is fullest, jus
 });
 test("the search takes him to a show in the sky at the moment it begins", () => {
   for (const e of named.filter((f) => f.half === 0 && f.at === undefined && f.days)) { const show = Object.entries(sky).find(([id]) => id === e.id.split("-")[0])?.[1] as { days: number[][]; from: number } | undefined; assert.ok(show, `${e.id} has no show`); assert.deepEqual([show.days, show.from], [e.days, e.hours[0]]); }
+});
+test("he is at Canada Day on the Hill at noon on 1 July, and nowhere on the 2nd; at Winterlude only on its ground", () => {
+  assert.ok(attends(-180, 330, 7, 13, "today", 1).includes("canada-day-hill"));
+  assert.ok(!attends(-180, 330, 7, 13, "today", 2).includes("canada-day-hill"));
+  const ice = named.find((e) => e.id === "park-ice"); assert.ok(ice);
+  const [[x, y]] = ice.line; assert.ok(attends(x, y, 2, 15, "today").includes("park-ice")); assert.ok(!attends(x + 900, y, 2, 15, "today").includes("park-ice")); assert.ok(!attends(x, y, 7, 15, "today").includes("park-ice"));
 });

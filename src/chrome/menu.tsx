@@ -32,16 +32,16 @@ import { Kbd } from "./ui/kbd";
 import { Progress } from "./ui/progress";
 import { Glide } from "./ui/glide";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs";
-import { show, type Tab, TABS, useView } from "./view";
+import { bind, show, type Tab, TABS, useView } from "./view";
 import { asks } from "../shell/issue.ts";
 import { Tricks } from "../tricks/list";
 
 const NAMES: Record<Tab, { says: string; symbol: string }> = {
-  game: { says: "Game", symbol: "play.fill" }, things: { says: "Inventory", symbol: "bag.fill" }, skills: { says: "Skills", symbol: "chart.bar.fill" }, words: { says: "Messages", symbol: "bubble.left.fill" }, feats: { says: "Achievements", symbol: "trophy.fill" }, music: { says: "Music", symbol: "music.note" },
+  game: { says: "Game", symbol: "play.fill" }, you: { says: "Character", symbol: "person.fill" }, things: { says: "Inventory", symbol: "bag.fill" }, skills: { says: "Skills", symbol: "chart.bar.fill" }, words: { says: "Messages", symbol: "bubble.left.fill" }, feats: { says: "Achievements", symbol: "trophy.fill" }, music: { says: "Music", symbol: "music.note" },
   city: { says: "World", symbol: "sun.max.fill" }, ease: { says: "Comfort", symbol: "textformat.size" }, help: { says: "Controls", symbol: "gamecontroller.fill" },
 };
 /** The two with settings choose by rows and change a value to the side, so they steer themselves. */
-const LEADS: Record<Tab, Leads> = { game: "tiles", things: "tiles", skills: "scroll", words: "tiles", feats: "tiles", music: "tiles", city: "rows", ease: "rows", help: "scroll" }, leadsOf = (tab: Tab, page: string): Leads => (page === "credits" ? "scroll" : LEADS[tab]);
+const LEADS: Record<Tab, Leads> = { game: "tiles", you: "tiles", things: "tiles", skills: "scroll", words: "tiles", feats: "tiles", music: "tiles", city: "rows", ease: "rows", help: "scroll" }, leadsOf = (tab: Tab, page: string): Leads => (page === "credits" ? "scroll" : LEADS[tab]);
 const MOVES: Record<Move, { says: string; keys: readonly string[]; buttons: readonly PadKey[] }> = {
   choose: { says: "Choose", keys: ["ArrowLeft", "ArrowUp", "ArrowDown", "ArrowRight"], buttons: ["Gamepad_Left2D"] },
   steer: { says: "Choose", keys: ["ArrowUp", "ArrowDown"], buttons: ["Gamepad_DPad_Up", "Gamepad_DPad_Down"] },
@@ -175,7 +175,8 @@ const Inside = ({ tab, inside, deeds }: { tab: Tab; inside: Inside; deeds: Deeds
         <Button variant="ghost" aria-label="Close" onClick={() => deeds.sheet("none")} className="size-10 rounded-full bg-muted"><Sf name="xmark" className="size-5" /></Button>
       </header>
       <TabsContent value={tab} className="flex min-h-0 min-w-0 flex-1 flex-col">
-        {tab === "game" && (page === "you" ? <You inside={inside} /> : <Page inside={inside}><Game go={() => deeds.sheet("none")} /></Page>)}
+        {tab === "game" && <Page inside={inside}><Game go={() => deeds.sheet("none")} /></Page>}
+        {tab === "you" && <You inside={inside} />}
         {tab === "things" && <Things inside={inside} take={take} visit={deeds.visit} />}
         {tab === "skills" && <Page inside={inside}><Skills /></Page>}
         {tab === "words" && <Page inside={inside}><div className="mx-auto max-w-176"><Words open={deeds.open} /></div></Page>}
@@ -189,6 +190,7 @@ const Inside = ({ tab, inside, deeds }: { tab: Tab; inside: Inside; deeds: Deeds
     </Tabs>
   );
 };
+const DUSK = bind("dusk");
 /** The one menu: what he has, what he was told, and everything that can be set. */
 export const Menu = ({ deeds }: { deeds: Deeds }) => {
   const sheet = useView("sheet"), popup = useRef<HTMLDivElement>(null), inside = useRef<HTMLDivElement>(null), tab = TABS.find((one) => one === sheet) ?? null, last = useRef<Tab>("game"), page = useView("page");
@@ -205,7 +207,8 @@ export const Menu = ({ deeds }: { deeds: Deeds }) => {
   };
   return (
     <Dialog open={tab !== null} onOpenChange={(open) => { if (open) return; if (page) show("page", ""); else deeds.sheet("none"); }} onOpenChangeComplete={(open) => { if (!open) show("row", ""); }}>
-      <DialogContent ref={popup} showCloseButton={false} onKeyDown={keys} initialFocus={() => popup.current?.contains(document.activeElement) ? false : popup.current} className="menu inset-0 top-0! left-0! block h-dvh max-w-none! translate-0! rounded-none bg-(--well) p-0 shadow-none backdrop-blur-2xl backdrop-saturate-150 data-ending-style:scale-100 data-starting-style:scale-102">
+      <DialogContent ref={popup} showCloseButton={false} onKeyDown={keys} initialFocus={() => popup.current?.contains(document.activeElement) ? false : popup.current} className="menu inset-0 top-0! left-0! block h-dvh max-w-none! translate-0! rounded-none bg-[#0c0f12] p-0 shadow-none data-ending-style:scale-100 data-starting-style:scale-102">
+        <canvas ref={DUSK} aria-hidden className="pointer-events-none absolute inset-0 -z-10 size-full" /><i aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-(--well)" />
         <Inside tab={tab ?? last.current} inside={inside} deeds={deeds} />
       </DialogContent>
     </Dialog>

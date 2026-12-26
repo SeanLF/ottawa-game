@@ -16,11 +16,10 @@ const FOCUS = "outline-none in-data-[by=keys]:focus:ringing", SAID = 2500, URL_I
 /** The page he comes back from, so that he stands on its row again. */
 let from = "";
 const useSaves = () => useSyncExternalStore(saves.on, saves.get);
-const Back = ({ says, children }: { says: string; children?: ReactNode }) => (
+const Back = ({ says }: { says: string }) => (
   <div className="mb-5 flex items-center gap-3">
     <Button variant="ghost" onClick={() => show("page", "")} className={cn("-ml-3 h-9 gap-2 rounded-full px-3 text-xl font-bold tracking-tight in-data-[by=keys]:focus:bg-pressed! in-data-[by=keys]:focus:text-foreground!", FOCUS)}><Sf name="chevron.right" className="size-4 rotate-180" />{says}</Button>
     <Hint action="close" />
-    {children}
   </div>
 );
 /** One saved game. Choosing it asks what to do with it, on the picture itself. */
@@ -78,7 +77,7 @@ export const Rows = ({ rows, className }: { rows: Row[]; className?: string }) =
 export const Behind = () => { const page = useView("page"); return page === "load" ? <Loads /> : page === "credits" ? <Credits /> : null; };
 const Pill = ({ says, run, className }: { says: string; run: () => void; className?: string }) => <Button variant="ghost" onClick={run} className={cn("h-10 rounded-full bg-muted px-5 text-[.9375rem] font-semibold", FOCUS, className)}>{says}</Button>;
 /** Who he is, in every detail. */
-export const You = ({ inside }: { inside: Inside }) => <Maker inside={inside} head={<Back says="You"><Pill says={names.says.page.surprise} run={roll} className="ml-auto" /></Back>} />;
+export const You = ({ inside }: { inside: Inside }) => <Maker inside={inside} head={null} first={<div className="mb-7"><Faces className="grid-cols-8 max-sm:grid-cols-4" /><Pill says={names.says.page.surprise} run={roll} className="mt-3" /></div>} />;
 /** The first page of the menu. */
 export const Game = ({ go }: { go: () => void }) => {
   const page = useView("page"), place = useView("place"), rows = useRows(go, true), [picture, look] = useState("");
@@ -88,15 +87,10 @@ export const Game = ({ go }: { go: () => void }) => {
     <div className="grid gap-x-12 gap-y-6 lg:grid-cols-[21rem_minmax(0,1fr)]">
       <Rows rows={rows} />
       <div className="min-w-0">
-        <figure className="relative mb-6 aspect-[2.2] overflow-hidden rounded-3xl bg-muted max-lg:hidden">
+        <figure className="relative aspect-[1.9] overflow-hidden rounded-3xl bg-muted max-lg:hidden">
           {picture && <img src={picture} alt="" draggable={false} className="size-full object-cover" />}
           <figcaption className="absolute inset-x-0 bottom-0 bg-linear-to-t from-black/60 to-transparent px-7 pt-16 pb-6 text-2xl font-bold tracking-tight text-white">{place}</figcaption>
         </figure>
-        <section aria-label="You">
-          <h3 className="mb-2.5 text-sm font-semibold text-muted-foreground">You</h3>
-          <Faces className="grid-cols-8 max-sm:grid-cols-4" />
-          <div className="mt-3 flex flex-wrap gap-2.5"><Pill says={names.says.page.details} run={() => show("page", "you")} /><Pill says={names.says.page.surprise} run={() => { roll(); show("page", "you"); }} /></div>
-        </section>
       </div>
     </div>
   );

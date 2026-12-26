@@ -6,7 +6,7 @@ import { type Line, money, stands } from "../purse/rules.ts";
 import { say } from "../shell/words.ts";
 import skills from "../skills/skills.json" with { type: "json" };
 import parts from "../you/parts.json" with { type: "json" };
-import { choices, keyOf, type Recipe, settled } from "../you/recipe.ts";
+import { choices, coverOf, haircuts, keyOf, type Recipe, settled } from "../you/recipe.ts";
 import raw from "./wares.json" with { type: "json" };
 
 const few = z.number().int().positive(), names = z.array(z.string().min(1)).min(1), colour = z.string().regex(/^#[0-9a-f]{6}$/);
@@ -70,7 +70,7 @@ const SWING = 0.12, STEP = 5, toss = (s: string): number => { let h = 2166136261
 /** The price in this very shop: for a thing of worth always the same one there, and another one elsewhere. */
 export const tagged = (w: Ware, t: Trade, shop: string): Ware => { const price = w.gives.worth ? Math.max(STEP, Math.round(w.price * (1 + SWING * (2 * toss(`${shop} ${w.id}`) - 1)) / STEP) * STEP) : w.price; return { ...w, price, back: Math.floor(price * (w.gives.saves ? 1 : t.rate ?? table.back)) }; };
 /** The same person after the hairdresser, the optician or the tailor. */
-export const looked = (r: Recipe, { hair, ...rest }: Looks): Recipe => { const all = choices.hairs[r.body]; return settled({ ...r, ...rest, ...(hair && { hair: all[(all.indexOf(r.hair) + 1) % all.length] }) }); };
+export const looked = (r: Recipe, { hair, ...rest }: Looks): Recipe => { const all = haircuts(r.body); return settled({ ...r, ...rest, ...(hair && !coverOf(r.hair) && { hair: all[(all.indexOf(r.hair) + 1) % all.length] }) }); };
 export const buys = (w: Ware): Line => ({ sum: -w.price, says: `Bought: ${w.says}`, ...(!atOnce(w) && { goods: { [w.id]: 1 } }) });
 export const sells = (w: Ware): Line => ({ sum: w.back ?? Math.floor(w.price * table.back), says: `Sold: ${w.says}`, goods: { [w.id]: -1 } });
 export const used = (w: Ware): Line => ({ sum: 0, says: `Used: ${w.says}`, goods: { [w.id]: -1 } });

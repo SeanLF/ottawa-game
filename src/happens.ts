@@ -40,6 +40,8 @@ export const WHAT = {
   sky: "he looks at the sky; much: seconds without a break",
   still: "he does not move; much: seconds without a break",
   high: "he is up in the air; kind: tower when an elevator brings him up to a deck; much: metres",
+  attended: "he is at something that is on just now; kind: its id in events.json or shows.json",
+  dressed: "the day has dressed him up; kind: captain when he flies on 1 July",
   asked: "he sends a note about the city",
   linked: "he copies a link to a spot",
   dropped: "he lets the load of his truck go; kind: logs; much: how many pieces",

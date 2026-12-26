@@ -1,5 +1,5 @@
 import { Vector3 } from "three";
-import { PIECE, slimmed } from "../people/tailor.ts";
+import { caster, PIECE, slimmed } from "../people/tailor.ts";
 import { frame } from "./fit.ts";
 import rows from "./parts.json" with { type: "json" };
 
@@ -8,7 +8,7 @@ export interface Shape { at: Float32Array; up: Float32Array; uv: Float32Array; j
 /** Against the middle of all heads of that body: where each spot of the skin lies and which way it looks, on a grid over the picture of a head. */
 export interface Lie { at: Float32Array; way: Float32Array }
 export const PIECES = ["hair", "loose", "neck", "top", "arms", "trousers"] as const;
-export type Person = Record<(typeof PIECES)[number], Shape> & { strands?: Shape; legs?: Shape; /** The back of the neck under long hair, which another has lent. */ nape?: Shape; map: Lie };
+export type Person = Record<(typeof PIECES)[number], Shape> & { strands?: Shape; legs?: Shape; /** Her dress as it is under her own scarf, which hides its shoulders. */ open?: Shape; /** The back of the neck under long hair, which another has lent. */ nape?: Shape; map: Lie };
 export interface Parts { face: Person; hair: Person; top: Person; trousers: Person }
 
 const { head: HEAD, neck: NECK } = rows.cells, [HIGH, LOW] = rows.neck, GRID = rows.grid, AROUND = 40, STEP = 0.015, MIDDLE = 0.015, INSIDE = 0.007, TURN = Math.PI * 2, /** Left of this in the picture of a head are gums, teeth and tongue; in metres, how far back they go. */ MOUTH = 0.19, DEEP = 0.005;
@@ -133,13 +133,63 @@ const there = (list: readonly (Shape | undefined)[]): Shape[] => list.filter((s)
 export const bridgeOf = ({ map }: Person): readonly number[] => read(map.at, 0.5, 0.33, [0, 0, 0]);
 /** Head and neck, whatever he wears. */
 export const headed = ({ face, hair, top }: Parts): Shape[] => there([...masked(hair, face), hair.strands, hair.nape, collared(top, hair)]);
+/** How far the cloth of a scarf stays off what it lies on, and how thick that can be. */
+const OFF = 0.007, THICK = 0.1, /** Into how many parts an edge of it is cut to look for them. */ SPOTS = 3, /** How far around a spot the cloth goes with it. */ WITH = 0.025, /** The inner side of a fold stays so much behind the outer one. */ LINED = 0.003;
+/** A scarf over clothes that it was not made for: wherever they come through it is lifted the way that it looks itself, and what is next to it goes along, or there would be dents. Eyes and mouth, which come in the same piece, stay. The fringe is `led` by the scarf. */
+export const draped = (scarf: Shape, onto: readonly Shape[], led?: { at: Float32Array; by: Float32Array }): { shape: Shape; by: Float32Array } => {
+  const count = scarf.at.length / 3, at = scarf.at.slice(), by = new Float32Array(count * 3), casts = onto.map((s) => caster(s.at, Array.from(s.index))), high = onto.reduce((n, s) => { for (let k = 1; k < s.at.length; k += 3) n = Math.max(n, s.at[k]); return n; }, 0) + 0.03, moves = (k: number): boolean => at[k * 3 + 1] < high && !(scarf.to && scarf.to[k * 2] > 0), known = new Map<string, number>(), same = new Int32Array(count), from = new Vector3(), way = new Vector3(), own = new Vector3();
+  let up: Float32Array = new Float32Array(count * 3);
+  for (let k = 0; k < count; k += 1) {
+    const key = `${Math.round(at[k * 3] * 2000)} ${Math.round(at[k * 3 + 1] * 2000)} ${Math.round(at[k * 3 + 2] * 2000)}`;
+    same[k] = known.get(key) ?? k;
+    known.set(key, same[k]);
+    for (let q = 0; q < 3; q += 1) up[same[k] * 3 + q] += scarf.up[k * 3 + q];
+  }
+  const ones = Array.from(same.keys()).filter((k) => same[k] === k && moves(k)), outer = (k: number): boolean => up[k * 3] * at[k * 3] + up[k * 3 + 2] * (at[k * 3 + 2] + 0.03) > 0;
+  /** Three numbers of every spot, evened with those of the spots around it. */
+  const around = (of: Float32Array, reach: number, takes = (_: number): boolean => true): Float32Array => {
+    const out = new Float32Array(count * 3), from1 = ones.filter(takes);
+    for (const k of ones) { let all = 1e-9; for (const j of from1) { const d = (at[k * 3] - at[j * 3]) ** 2 + (at[k * 3 + 1] - at[j * 3 + 1]) ** 2 + (at[k * 3 + 2] - at[j * 3 + 2]) ** 2; if (d > 9 * reach * reach) continue; const w = Math.exp(-d / 2 / reach / reach); all += w; for (let q = 0; q < 3; q += 1) out[k * 3 + q] += of[j * 3 + q] * w; } for (let q = 0; q < 3; q += 1) out[k * 3 + q] /= all; }
+    return out;
+  };
+  for (const k of ones) own.fromArray(up, k * 3).normalize().toArray(up, k * 3);
+  const inner = new Set(ones.filter((k) => !outer(k)));
+  up = around(up, 2 * WITH, outer);
+  for (const k of ones) own.fromArray(up, k * 3).normalize().toArray(up, k * 3);
+  if (led) for (let k = 0; k < count; k += 1) if (same[k] === k && moves(k)) { let near = -1, far = 0.05 ** 2; for (let q = 0; q < led.at.length; q += 3) { const d = (at[k * 3] - led.at[q]) ** 2 + (at[k * 3 + 1] - led.at[q + 1]) ** 2 + (at[k * 3 + 2] - led.at[q + 2]) ** 2; if (d < far) { far = d; near = q; } } if (near >= 0) by.set(led.by.subarray(near, near + 3), k * 3); }
+  const lift = new Float32Array(count);
+  for (let t = 0; t < scarf.index.length; t += 3) {
+    const tri = [0, 1, 2].map((i) => same[scarf.index[t + i]]);
+    if (!tri.every(moves)) continue;
+    for (let x = 0; x <= SPOTS; x += 1) for (let y = 0; y <= SPOTS - x; y += 1) {
+      from.set(0, 0, 0); way.set(0, 0, 0);
+      [x, y, SPOTS - x - y].forEach((s, i) => { from.addScaledVector(own.fromArray(at, tri[i] * 3), s / SPOTS); way.addScaledVector(own.fromArray(up, tri[i] * 3), s); });
+      way.normalize();
+      from.addScaledVector(way, -OFF);
+      const far = Math.max(0, ...casts.map((c) => c(from, way, THICK) ?? 0));
+      for (const k of tri) lift[k] = Math.max(lift[k], far);
+    }
+  }
+  for (let k = 0; k < count; k += 1) if (lift[k] > Math.hypot(by[k * 3], by[k * 3 + 1], by[k * 3 + 2])) own.fromArray(up, k * 3).multiplyScalar(lift[k]).toArray(by, k * 3);
+  /** Every spot goes as those around it do, whichever layer they are of, but far enough itself. */
+  for (let n = 0; n < 3; n += 1) { const mean = around(by, WITH); for (const k of ones) { from.fromArray(mean, k * 3); own.fromArray(up, k * 3); from.addScaledVector(own, inner.has(k) ? -LINED * Math.min(1, from.length() / OFF) : Math.max(0, lift[k] - from.dot(own))).toArray(by, k * 3); } }
+  for (let k = 0; k < count; k += 1) for (let q = 0; q < 3; q += 1) { if (same[k] !== k) by[k * 3 + q] = by[same[k] * 3 + q]; at[k * 3 + q] += by[k * 3 + q]; }
+  return { shape: { ...scarf, at }, by };
+};
+/** Cloth where others have loose hair, see clothes.ts. */
+const fringe = (s: Shape): Shape => ({ ...s, garb: new Float32Array(s.at.length / 3).fill(-1) });
+/** The head and what is wound round it, laid over the clothes that he has on. */
+const scarfed = (parts: Parts, onto: readonly Shape[]): Shape[] => {
+  const [skin, loose] = masked(parts.hair, parts.face), over = draped(loose, onto), { strands } = parts.hair;
+  return there([skin, over.shape, strands && fringe(draped(strands, onto, { at: loose.at, by: over.by }).shape)]);
+};
 /** He himself in his own clothes: a head with a face, a neck, a top with hands, trousers with feet. */
-export const joined = (parts: Parts, more: readonly Shape[] = []): Joined => { const { top, trousers } = parts; return merged(there([...headed(parts), ...more, top.top, top.arms, trousers.map === top.map ? trousers.trousers : tucked(top.top, trousers.trousers), trousers.legs])); };
+export const joined = (parts: Parts, more: readonly Shape[] = [], wound = false): Joined => { const { hair, top, trousers } = parts, own = wound && hair.map === top.map ? top.open : undefined; return merged(there([...(wound ? [...scarfed(parts, own ? [] : [top.top]), collared(top, hair)] : headed(parts)), ...more, own ?? top.top, top.arms, trousers.map === top.map ? trousers.trousers : tucked(top.top, trousers.trousers), trousers.legs])); };
 
 export interface Skull { at: readonly number[]; size: readonly number[] }
 /** A coat, or the clothes of the 1890s, of somebody in the library, and whose hat it has. */
-export interface Coat { shape: Shape; old: boolean; /** The head that the hat was made for, and the one it goes on now. */ was: Skull; now: Skull; /** How low the hat comes on a head of size one, from its back to its front. */ rim: (z: number) => number; /** The coat of the person whose bare legs he has: they are covered in winter as hers are. */ legs?: Shape; /** It has gloves of its own, so nothing is seen of his hands. */ gloved?: boolean; /** Its collar is so thick that long hair goes into it. */ tucks?: boolean }
-const { coat: COAT, hat: HAT, pom: POM, glove: GLOVE, boot: BOOT, leg: LEG, shoe: SHOE, under: UNDER } = PIECE, NECK_AT = 0.03, WRIST = 0.03, /** Long hair goes into the collar of a winter coat: this much above the foot of the neck it ends. */ TUCKED = 0.04;
+export interface Coat { shape: Shape; old: boolean; /** The head that the hat was made for, and the one it goes on now. */ was: Skull; now: Skull; /** How low the hat comes on a head of size one, from its back to its front. */ rim: (z: number) => number; /** The coat of the person whose bare legs he has: they are covered in winter as hers are. */ legs?: Shape; /** It has gloves of its own, so nothing is seen of his hands. */ gloved?: boolean; /** Its collar is so thick that long hair goes into it. */ tucks?: boolean; /** What he has on his head already: then this coat has no hat and no shawl, and a scarf lies over it. */ covered?: "all" | "crown" | null }
+const { coat: COAT, hood: HOOD, fur: FUR, hat: HAT, pom: POM, glove: GLOVE, boot: BOOT, leg: LEG, shoe: SHOE, under: UNDER, scarf: SCARF } = PIECE, NECK_AT = 0.03, WRIST = 0.03, /** Long hair goes into the collar of a winter coat: this much above the foot of the neck it ends. */ TUCKED = 0.04;
 const bone = (n: string): number => frame.bones.indexOf(n), HANDS = [bone("hand_l"), bone("hand_r")], CLOTHED = new Set(frame.bones.flatMap((n, k) => (/^(spine|clavicle|neck|upperarm|lowerarm)/.test(n) ? [k] : []))), HIPS = new Set(frame.bones.flatMap((n, k) => (/^(pelvis|thigh|calf)/.test(n) ? [k] : [])));
 /** The bone that a corner follows most. */
 const mainOf = ({ joints, shares }: Shape, k: number): number => { let best = 0; for (let d = 1; d < 4; d += 1) if (shares[k * 4 + d] > shares[k * 4 + best]) best = d; return joints[k * 4 + best]; };
@@ -160,15 +210,15 @@ const pressed = (s: Shape, { at: mid, size }: Skull, rim: Coat["rim"]): Shape[] 
   return [{ ...part, index: over }, { ...part, index: below, garb: new Float32Array(count).fill(UNDER) }];
 };
 /** He in a coat, or in the clothes of the 1890s: the pieces of that coat, his own head, neck and hands, and under a winter coat his own trousers and shoes. */
-export const wrapped = (parts: Parts, { shape, old, was, now, rim, legs, gloved, tucks = !old }: Coat, more: readonly Shape[] = [], hers = false): Joined => {
+export const wrapped = (parts: Parts, { shape, old, was, now, rim, legs, gloved, tucks = !old, covered }: Coat, more: readonly Shape[] = [], hers = false): Joined => {
   const { top, trousers } = parts, rest = (hers ? frame.hers : frame.his).rest, garb = shape.garb ?? new Float32Array(shape.at.length / 3), at = shape.at.slice();
   let hem = Infinity;
   for (let k = 0; k < garb.length; k += 1) {
     if (garb[k] === COAT) hem = Math.min(hem, at[k * 3 + 1]);
     if (garb[k] === HAT || garb[k] === POM) for (let d = 0; d < 3; d += 1) at[k * 3 + d] = now.at[d] + (at[k * 3 + d] - was.at[d]) * now.size[d] / was.size[d];
   }
-  const cloth = without({ ...shape, at }, (k) => garb[k] === 0 || (garb[k] === GLOVE && !gloved) || garb[k] === SHOE || garb[k] === UNDER || (!old && garb[k] === BOOT));
-  const chest = rest[bone("neck_01")][1] - NECK_AT, [skin, ...others] = headed(parts), collar = rest[bone("neck_01")][1] + TUCKED, long = (s: Shape): Shape => (!tucks ? s : without(s, (k) => s.at[k * 3 + 1] < collar && s.at[k * 3 + 2] < 0.02)), heads = [skin, ...others.slice(0, -1).map(long), ...more].flatMap((s) => pressed(s, now, rim)), throat = without(others[others.length - 1], (k) => others[others.length - 1].at[k * 3 + 1] < chest);
+  const cloth = without({ ...shape, at }, (k) => garb[k] === 0 || (garb[k] === GLOVE && !gloved) || garb[k] === SHOE || garb[k] === UNDER || (!old && garb[k] === BOOT) || (covered != null && (garb[k] === HAT || garb[k] === POM || garb[k] === SCARF)) || (covered === "all" && ((!old && (garb[k] === HOOD || garb[k] === FUR)) || (at[k * 3 + 1] > rest[bone("neck_01")][1] && Math.hypot(at[k * 3], at[k * 3 + 2] - rest[bone("neck_01")][2]) < 0.12))));
+  const chest = rest[bone("neck_01")][1] - NECK_AT, [skin, ...others] = headed(parts), collar = rest[bone("neck_01")][1] + TUCKED, long = (s: Shape): Shape => (!tucks ? s : without(s, (k) => s.at[k * 3 + 1] < collar && s.at[k * 3 + 2] < 0.02)), heads = covered ? [...(covered === "all" ? scarfed(parts, [cloth]) : [skin, ...others.slice(0, -1)]), ...more] : [skin, ...others.slice(0, -1).map(long), ...more].flatMap((s) => pressed(s, now, rim)), throat = without(others[others.length - 1], (k) => others[others.length - 1].at[k * 3 + 1] < chest);
   const arms = without(top.arms, (k) => CLOTHED.has(mainOf(top.arms, k)) && !HANDS.some((h) => Math.hypot(top.arms.at[k * 3] - rest[h][0], top.arms.at[k * 3 + 1] - rest[h][1], top.arms.at[k * 3 + 2] - rest[h][2]) < WRIST)), hands = { ...arms, garb: Float32Array.from({ length: arms.at.length / 3 }, (_, k) => (HANDS.includes(mainOf(arms, k)) ? GLOVE : 0)) };
   const lines = (["l", "r"] as const).map((s) => ["thigh", "calf"].map((n) => new Vector3(...rest[bone(`${n}_${s}`)])) as [Vector3, Vector3]), p = new Vector3();
   const under = (s: Shape | undefined): Shape | undefined => {

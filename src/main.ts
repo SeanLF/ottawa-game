@@ -69,6 +69,8 @@ import { around as shelter, boxesOf } from "./player/cover.ts";
 import { jolted, standing as halted } from "./harm/standing";
 import { pace } from "./player/pace";
 import { behind } from "./behind";
+import { gifts } from "./you/gifts.ts";
+import * as dusk from "./chrome/dusk";
 import { taken } from "./player/taken";
 import { sirens } from "./player/calls";
 import { behindDoor } from "./sound/out";
@@ -625,10 +627,13 @@ const LIFE: readonly { name: string; out: boolean; part: (dt: number, out: boole
 const safe = fuses(reportError), FLAT = new THREE.MeshBasicMaterial({ color: 0x8899aa });
 const backdrop = behind(), PAGES = ["none", "world", "player"];
 let halved = false;
+gifts();
+world.on(() => { backdrop.stirs(performance.now()); });
 beat.start(renderer, (now) => {
   const paged = curtain.phase === "open" && !PAGES.includes(see("sheet"));
   behindDoor(paged);
-  if (backdrop.rests(now, paged)) { before = now; return; }
+  /** His hands are read in every picture, also while the city stands still: else a short press on a controller is lost. */
+  if (!(paged && dusk.wants()) && backdrop.rests(now, paged, dusk.pictured())) { before = now; input.read(still); return; }
   const began = performance.now();
   nerd.begin();
   log.begin();
@@ -688,6 +693,7 @@ beat.start(renderer, (now) => {
   log.part("gate");
   if (clear && !probe.lacks("paint")) log.draw(() => { doors.watch(() => { paint(now, longer); }); });
   streaks(rush?.much ?? walker.gusts(), 0.5 + Math.max(-0.35, Math.min(0.35, -Math.tan(rush?.aside ?? 0) * 0.5 / (camera.aspect * Math.tan(camera.fov * Math.PI / 360)))));
+  if (paged && dusk.wants()) dusk.takes(renderer.domElement);
   cutting.drawn(now);
   tell.drawn();
   if (!still && now > shoot && curtain.phase === "open" && walker.speed() < 0.2 && !walker.trip() && Math.hypot(me.x - stood.x, me.y - stood.y) > ELSEWHERE) { shoot = now + KEPT; stood = { x: me.x, y: me.y }; cover.remember(shot()); }

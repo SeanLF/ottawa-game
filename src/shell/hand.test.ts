@@ -100,5 +100,5 @@ test("everything the page stores under its name travels, but for what is younger
 test("somebody saved before there were costumes and ages keeps his face, his own clothes and his age", () => {
   const who = { body: "woman", face: "Female_Adult_08", skin: "own", hair: "Female_Adult_08", hairColour: "own", eyes: "own", beard: "own", glasses: true, top: "Female_Adult_09", topColour: "own", trousers: "Female_Adult_09", trousersColour: "own" }, to = cupboard();
   move(cupboard({ [HERE]: "1", world: JSON.stringify({ who }) }), to, 2);
-  assert.deepEqual(recipe.parse((JSON.parse(to.getItem("world") ?? "") as { who: unknown }).who), { ...who, costume: "none", age: "adult", cane: false });
+  assert.deepEqual(recipe.parse((JSON.parse(to.getItem("world") ?? "") as { who: unknown }).who), { ...who, costume: "none", age: "adult", cane: false, wrapColour: "own" });
 });

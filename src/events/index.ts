@@ -6,7 +6,8 @@ import type { Row } from "../placed/rows";
 import { past } from "../old/shader";
 import { tall } from "../solids";
 import { layers, world } from "../world";
-import { all, type Event, open, type Style, stands } from "./on";
+import { happen } from "../happens.ts";
+import { all, attends, type Event, open, type Style, stands } from "./on";
 import type { mass } from "./mass";
 import { crowdDay, rim, thronged, today } from "./mass/areas";
 import { barsOf, edgeOf } from "./mass/bars";
@@ -49,7 +50,7 @@ const spread = (lights: Laid["lights"], height: (x: number, y: number) => number
 };
 export const events = async (scene: THREE.Scene, { put, drop }: Placed, height: (x: number, y: number) => number | null, camera: THREE.PerspectiveCamera) => {
   const guests = party(scene, await company(scene), height), sky = shows(scene), shine = glow(), up = new Map<string, Up>();
-  let plans: Record<string, Laid> | null = null, looked = -WAIT, asked = false, sea: Awaited<ReturnType<typeof mass>> | null = null, called = false, red = false, fronts: Awaited<ReturnType<typeof cloths>> | null = null, asks = false, ribbed: typeof import("./ribs/cloths") | null = null, hung = "", ice: Awaited<ReturnType<typeof carvings>> | null = null, cut = false, froze = "", tops: [x: number, y: number, z: number][] = [];
+  let there: string[] = [], plans: Record<string, Laid> | null = null, looked = -WAIT, asked = false, sea: Awaited<ReturnType<typeof mass>> | null = null, called = false, red = false, fronts: Awaited<ReturnType<typeof cloths>> | null = null, asks = false, ribbed: typeof import("./ribs/cloths") | null = null, hung = "", ice: Awaited<ReturnType<typeof carvings>> | null = null, cut = false, froze = "", tops: [x: number, y: number, z: number][] = [];
   const raise = (event: Event, laid: Laid): void => {
     const ids = laid.pieces.map(([model, x, y, turn, size], k) => { const id = `event-${event.id}-${k + 1}`; const block = plinthOf(model); if (!isCarved(model)) put({ id, model, x, y, turn, size, world: event.city }); else if (block) put({ id, model: "snow_block", x, y, turn, size: [block[0] + 0.5, 1, block[1] + 0.5], world: event.city }); return id; }), [[ax, ay], [bx, by]] = event.line;
     up.set(event.id, { event, ids, laid, people: laid.people.map((p) => guests.person(p, event.red === true)), light: null, mid: [(ax + bx) / 2, (ay + by) / 2] });
@@ -84,6 +85,10 @@ export const events = async (scene: THREE.Scene, { put, drop }: Placed, height: 
   const look = (): void => {
     const { month } = world.get(), { day: date } = day(), near = (e: Event) => Math.hypot((e.line[0][0] + e.line[1][0]) / 2 - me.x, (e.line[0][1] + e.line[1][1]) / 2 - me.y) < REACH, due = past() ? [] : all.filter((e) => stands(e, month, style(), date) && near(e));
     calls(month, date);
+    const now = past() || me.lift >= HIGH ? [] : attends(me.x, me.y, month, world.get().hour, style(), date);
+    for (const id of now) if (!there.includes(id)) happen("attended", id);
+    there = now;
+    if (crowdDay() && !past() && me.lift > 5 && me.indoors === null) happen("dressed", "captain");
     for (const u of [...up.values()]) if (!due.includes(u.event)) clear(u);
     if (due.length && !plans && !asked) { asked = true; import("./laid.json").then((got) => { plans = got.default as unknown as Record<string, Laid>; }, (e) => { asked = false; console.warn("no events", String(e)); }); }
     if (plans) for (const e of due) if (!up.has(e.id)) raise(e, plans[e.id]);
