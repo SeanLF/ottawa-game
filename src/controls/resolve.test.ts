@@ -27,11 +27,13 @@ test("a layer takes its keys from the base and leaves the other keys alone", () 
 });
 test("a tap that a hold gives back is a press on the same key, and the touchpad opens the map at once", () => {
   for (const { controls } of Object.values(sets)) for (const c of controls) if (c.taps) { const press = controls.find((o) => o.action === c.taps); assert.equal(press?.is, "press", c.action); assert.ok(c.gamepad.some((k) => press?.gamepad.includes(k)), c.action); }
-  assert.deepEqual(on(resolve(sets, "base"), "Gamepad_DPad_Down"), ["map", "moves"]);
+  assert.deepEqual(on(resolve(sets, "base"), "Gamepad_DPad_Down"), ["map"]);
+  assert.deepEqual(on(resolve(sets, "base"), "Gamepad_RightShoulder"), ["moves"]);
   assert.deepEqual(on(resolve(sets, "base"), "Touchpad"), ["map"]);
+  assert.deepEqual(on(resolve(sets, "base"), "Gamepad_Special_Left"), ["map"]);
   assert.deepEqual(on(resolve(sets, "base", ["photo"]), "Gamepad_DPad_Down"), ["wide"]);
   const down = (key: PadKey, ...layers: string[]) => { const found = pressOf(resolve(sets, "base", layers), (c) => c.gamepad.includes(key)); return [found?.does.action, found?.waits]; };
-  assert.deepEqual([down("Gamepad_DPad_Down"), down("Touchpad"), down("Gamepad_DPad_Down", "map"), down("Gamepad_DPad_Down", "photo")], [["map", true], ["map", false], ["wider", false], ["wide", false]]);
+  assert.deepEqual([down("Gamepad_DPad_Down"), down("Touchpad"), down("Gamepad_DPad_Down", "map"), down("Gamepad_DPad_Down", "photo")], [["map", false], ["map", false], ["wider", false], ["wide", false]]);
 });
 test("B brings the map back only with the map layer on", () => {
   assert.deepEqual(on(resolve(sets, "base"), "KeyB"), []);

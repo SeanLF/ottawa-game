@@ -20,6 +20,7 @@ import { besides, type Carrier, HEARD, his, OFFERS, said, seatOn, settled } from
 import { cabins } from "./cabin";
 import type { Ends } from "./lining.ts";
 import { type Box, clash, type Lights, sight } from "./sight";
+import { high } from "./high.ts";
 import { at, type Moment, open, type Path, type Raw, running, type Spot, spot, type Trip, TUNNEL } from "./timetable";
 import { type Rails, trains } from "./trains";
 import { jointLimit } from "./joint";
@@ -64,7 +65,9 @@ export const transit = async (scene: THREE.Scene, land: Ground) => {
   const line = await queue(book, fleet, land), ask = reports((r) => { heard = r; listed = -1e9; });
   clock = hour * 3600;
   const place = new THREE.Matrix4(), ahead = new THREE.Vector3(), up = new THREE.Vector3(), left = new THREE.Vector3(), ray = new THREE.Matrix4();
-  const height = (x: number, y: number, kind: number) => (kind === 1 ? land.deck(x, y) : null) ?? land.height(x, y);
+  const probe: Spot = { x: 0, y: 0, dx: 0, dy: 0, kind: 0 };
+  const upon = (path: Path, s: number): boolean => high({ kind: (at) => spot(path, at, probe).kind, over: (at) => { const { x, y } = spot(path, at, probe), deck = land.deck(x, y), ground = land.height(x, y); return deck === null || ground === null ? null : deck - ground; } }, s);
+  const height = (x: number, y: number, above: boolean) => (above ? land.deck(x, y) : null) ?? land.height(x, y);
   const tail: Spot = { x: 0, y: 0, dx: 0, dy: 0, kind: 0 }, head = { ...tail }, under = { ...tail }, soon = { ...tail };
   /** Where the sections of a bus stand; they are written over at the next call, as this runs for every bus in every frame. */
   const FRAMES: Frame[] = [], frames = (b: Pick<Bus, "kind" | "path">, s: number): Frame[] => {
@@ -73,7 +76,7 @@ export const transit = async (scene: THREE.Scene, land: Ground) => {
     for (let k = 0; k < pivots.length; k += 1) {
       spot(b.path, axle - pivots[k][1], tail);
       spot(b.path, axle, head);
-      const last = k ? FRAMES[k - 1] : null, x = last ? last.x - last.dx * pivots[k][0] : head.x, y = last ? last.y - last.dy * pivots[k][0] : head.y, l = Math.hypot(x - tail.x, y - tail.y) || 1, dx = (x - tail.x) / l, dy = (y - tail.y) / l, za = height(x, y, k ? tail.kind : head.kind), zb = height(tail.x, tail.y, tail.kind), one = FRAMES[k] ??= { x, y, z: za, dx, dy, rise: 0, bend: 0, steer: 0 };
+      const last = k ? FRAMES[k - 1] : null, x = last ? last.x - last.dx * pivots[k][0] : head.x, y = last ? last.y - last.dy * pivots[k][0] : head.y, l = Math.hypot(x - tail.x, y - tail.y) || 1, dx = (x - tail.x) / l, dy = (y - tail.y) / l, za = height(x, y, upon(b.path, axle - (k ? pivots[k - 1][1] : 0))), zb = height(tail.x, tail.y, upon(b.path, axle - pivots[k][1])), one = FRAMES[k] ??= { x, y, z: za, dx, dy, rise: 0, bend: 0, steer: 0 };
       one.x = x; one.y = y; one.z = za; one.dx = dx; one.dy = dy;
       one.rise = za === null || zb === null ? 0 : (za - zb) / l;
       one.bend = last ? angle(dx, dy, last.dx, last.dy) : 0;

@@ -9,6 +9,7 @@ import { Bag, Balance, Mine } from "../shops/tile";
 import { skills } from "../skills";
 import { given } from "../skills/rules.ts";
 import { aboutOf, barred, eachOf, isHeld, keyOf, lit, missing, nameOf, numberOf, resting, seenAs, shows, slotsOf, unmet, wheel } from "../wheel";
+import { reads, up } from "./credits.ts";
 import { pages, type Slot } from "../wheel/slots.ts";
 import { world } from "../world";
 import { factsOf } from "./facts.ts";
@@ -38,7 +39,7 @@ import { bind, show, type Tab, TABS, useView } from "./view";
 import { Tricks } from "../tricks/list";
 
 /** The two with settings choose by rows and change a value to the side, so they steer themselves. */
-const LEADS: Record<Tab, Leads> = { game: "tiles", you: "tiles", things: "tiles", skills: "scroll", words: "tiles", feats: "tiles", music: "tiles", city: "rows", ease: "rows", help: "scroll" }, leadsOf = (tab: Tab, page: string): Leads => (page === "credits" || page === "about" ? "scroll" : LEADS[tab]);
+const LEADS: Record<Tab, Leads> = { game: "tiles", you: "tiles", things: "tiles", skills: "scroll", words: "tiles", feats: "tiles", music: "tiles", city: "rows", ease: "rows", help: "scroll" }, leadsOf = (tab: Tab, page: string): Leads => (reads(page) ? "scroll" : LEADS[tab]);
 const MOVES: Record<Move, { says: string; keys: readonly string[]; buttons: readonly PadKey[] }> = {
   choose: { says: "Choose", keys: ["ArrowLeft", "ArrowUp", "ArrowDown", "ArrowRight"], buttons: ["Gamepad_Left2D"] },
   steer: { says: "Choose", keys: ["ArrowUp", "ArrowDown"], buttons: ["Gamepad_DPad_Up", "Gamepad_DPad_Down"] },
@@ -170,7 +171,7 @@ const Inside = ({ tab, inside, deeds }: { tab: Tab; inside: Inside; deeds: Deeds
       <header className="flex shrink-0 items-center gap-3 pt-6 pb-3 max-lg:flex-wrap max-lg:gap-y-2 max-lg:pt-4 low:flex-nowrap low:pt-3 low:pb-1.5">
         <DialogTitle className="sr-only">{NAMES[tab].says}</DialogTitle>
         <span className="contents max-lg:hidden low:hidden"><Hint action="lasttab" /></span>
-        <TabsList variant="line" className="chooses h-10! min-w-0 justify-start gap-1 overflow-x-auto p-0 [scrollbar-width:none] max-lg:order-last max-lg:w-full low:order-none low:w-auto low:flex-1">
+        <TabsList variant="line" className="chooses -mx-3 h-10! min-w-0 justify-start gap-1 overflow-x-auto px-3 py-0 wide:overflow-visible [scrollbar-width:none] max-lg:order-last max-lg:w-full low:order-none low:w-auto low:flex-1">
           <Glide on="[data-active]" className="thumb rounded-full! bg-pressed! shadow-none!" />
           {TABS.map((one) => <TabsTrigger key={one} value={one} aria-label={NAMES[one].says} className="h-10! flex-none scroll-mx-10 gap-2 rounded-full px-4 text-[.9375rem] font-semibold relative z-1 bg-transparent! after:hidden data-active:text-foreground! max-wide:px-3"><Sf name={NAMES[one].symbol} className={"size-4.5 wide:hidden"} /><span className={cn(one !== tab && "max-wide:hidden")}>{NAMES[one].says}</span></TabsTrigger>)}
         </TabsList>
@@ -212,7 +213,7 @@ export const Menu = ({ deeds }: { deeds: Deeds }) => {
     (all.querySelector<HTMLElement>("[data-here] :is(button, input, [role=switch])") ?? all).focus({ preventScroll: true });
   };
   return (
-    <Dialog open={tab !== null} onOpenChange={(open) => { if (open) return; if (page) show("page", ""); else deeds.sheet("none"); }} onOpenChangeComplete={(open) => { if (!open) show("row", ""); }}>
+    <Dialog open={tab !== null} onOpenChange={(open) => { if (open) return; if (page) show("page", up(page)); else deeds.sheet("none"); }} onOpenChangeComplete={(open) => { if (!open) show("row", ""); }}>
       <DialogContent ref={popup} showCloseButton={false} onKeyDown={keys} initialFocus={() => popup.current?.contains(document.activeElement) ? false : popup.current} className="menu inset-0 top-0! left-0! block h-dvh max-w-none! translate-0! rounded-none bg-[#0c0f12] p-0 shadow-none data-ending-style:scale-100 data-starting-style:scale-102">
         <canvas ref={DUSK} aria-hidden className="pointer-events-none absolute inset-0 -z-10 size-full" /><i aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-(--well)" />
         <Inside tab={tab ?? last.current} inside={inside} deeds={deeds} />

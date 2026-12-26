@@ -9,15 +9,15 @@ const part = <E extends Element = HTMLElement>(name: string): E => {
   if (!found) throw new Error(`no ${name} on the cover`);
   return found;
 };
-const picture = part<HTMLImageElement>("img"), place = part("b"), line = part("p"), bar = part("[role=progressbar]"), retry = part("button");
+const picture = part<HTMLImageElement>("img"), place = part("b"), line = part("p"), bar = part("[role=progressbar]"), other = document.querySelector("#cover img + img"), retry = part("button");
 let turns = 0, served = false, city = 0, most = 0, clearing = 0;
 const fill = (): void => {
   most = Math.max(most, filled(served, city));
-  bar.style.setProperty("--share", String(most));
+  for (const e of [bar, other]) if (e instanceof HTMLElement) e.style.setProperty("--share", String(most));
   bar.ariaValueNow = String(Math.round(most * 100));
 };
 const spot = (): { x: number; y: number } => {
-  const url = new URLSearchParams(location.search), me = JSON.parse(sessionStorage.getItem("me") ?? "null") ?? { x: 10, y: 8 };
+  const url = new URLSearchParams(location.search), me = JSON.parse(sessionStorage.getItem("me") ?? "null") ?? { x: -152, y: 333 };
   return { x: Number(url.get("x") ?? me.x), y: Number(url.get("y") ?? me.y) };
 };
 const WAITS = "Waiting for the server";
@@ -53,7 +53,7 @@ const type = document.createElement("canvas").toDataURL("image/webp").startsWith
 export const cover = {
   /** How much of the city stands, and where he is. */
   city: (share: number, name: string): void => { if (name) place.textContent = name; if (share !== city) { city = share; fill(); } },
-  open: (): void => { clearTimeout(turns); clearing = window.setTimeout(() => { picture.removeAttribute("src"); }, GONE); },
+  open: (): void => { clearTimeout(turns); clearing = window.setTimeout(() => { picture.removeAttribute("src"); other?.remove(); }, GONE); },
   /** Before a long jump: the picture he sees now stays while the next place is made. */
   close: (now: HTMLCanvasElement, to: { x: number; y: number }): void => {
     clearTimeout(clearing);

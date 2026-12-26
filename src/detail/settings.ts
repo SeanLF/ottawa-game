@@ -1,5 +1,6 @@
 import { ease } from "../chrome/ease.ts";
 import levels from "./levels.json" with { type: "json" };
+import { watched } from "./fell.ts";
 import { type Choice, first, sample } from "./rules.ts";
 
 const query = new URLSearchParams(location.search);
@@ -20,7 +21,9 @@ ease.on(() => {
 });
 export const detailChoice = () => choice;
 export const detailLevel = () => detail.level;
-export const quality = () => levels[detail.level];
+/** Whether the last visit ended by itself. */
+export const fell = watched(handheld);
+export const quality = () => levels[fell && detail.level === "low" ? "least" : detail.level];
 export const watching = (fps: number, seconds: number): void => {
-  if (choice === "automatic" && !query.has("still")) detail = sample(detail, fps, seconds);
+  if (choice === "automatic" && !query.has("still")) detail = sample(detail, fps, seconds, handheld ? "low" : "high");
 };

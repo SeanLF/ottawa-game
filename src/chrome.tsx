@@ -14,6 +14,7 @@ import { missing } from "./old/stock";
 import { past } from "./past";
 import { creditAt, works } from "./works";
 import { world as record } from "./world";
+import { up } from "./chrome/credits.ts";
 import { lesson } from "./chrome/lesson";
 import { firstCard } from "./chrome/sizing";
 import { miniMap } from "./chrome/map";
@@ -73,14 +74,14 @@ const attempt = (part: string, job: () => void) => {
 export const mount = () => {
   const trips = travel(world), chart = miniMap(world, trips), root = document.querySelector("#ui"), style = document.documentElement.style;
   if (!root) throw new Error("no #ui");
-  const guide = lesson(world, () => deeds.sheet("help"));
+  const guide = lesson(world);
   const deeds: Deeds = { visit: (x, y) => { deeds.sheet("none"); chart.visit(lookingAt(world, { x, y }), true); }, open: ({ tab, id = "" }) => { deeds.sheet(tab); show("about", id); }, sheet: (name) => { store.update({ "/sheet": name, "/about": "", "/page": "" }); input.layer("sheet", name !== "none" && name !== "world"); input.layer("world", name === "world"); }, tell: () => { deeds.sheet("none"); tell.open(); }, link: () => { deeds.sheet("none"); const { month, hour, camera } = record.get(); copy(`${location.origin}/?${addressOf({ ...me, indoors: me.indoors ?? null }, { dream: me.dream > 0.5, month, hour, camera: camera === "photo" ? "eyes" : camera })}`, "Link copied"); happen("linked"); }, north: () => trips.turnTo(Math.PI / 2 - northOffset), lesson: { ...guide, start: () => { deeds.sheet("none"); guide.start(); } } };
   const listed = () => see("sheet") !== "none" && see("sheet") !== "world", opens = (tab: SheetName) => () => deeds.sheet(see("sheet") === tab ? "none" : tab);
   input.on("menu", () => { if (listed()) deeds.sheet("none"); else deeds.open(leads() ?? { tab: "game" }); });
   input.on("help", opens("help"));
   input.on("feats", opens("words"));
   input.on("world", () => (listed() ? opens("city") : opens("world"))());
-  input.on("close", () => { if (see("page")) show("page", ""); else if (see("sheet") !== "none") deeds.sheet("none"); else if (see("finding")) { if (document.activeElement instanceof HTMLElement) document.activeElement.blur(); } else if (see("map") === "large") chart.close(); else if (guide.skip()) return; else if (input.device() === "mouse") deeds.sheet("game"); else if (input.device() === "pad") input.run("crouch"); });
+  input.on("close", () => { if (see("page")) show("page", up(see("page"))); else if (see("sheet") !== "none") deeds.sheet("none"); else if (see("finding")) { if (document.activeElement instanceof HTMLElement) document.activeElement.blur(); } else if (see("map") === "large") chart.close(); else if (guide.skip()) return; else if (input.device() === "mouse") deeds.sheet("game"); else if (input.device() === "pad") input.run("crouch"); });
   input.on("tell", deeds.tell);
   input.on("link", deeds.link);
   input.on("guide", deeds.lesson.start);

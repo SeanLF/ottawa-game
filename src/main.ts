@@ -102,6 +102,7 @@ import { money } from "./purse/rules.ts";
 import { apart } from "./inside/blueprint.ts";
 import { saves } from "./saves";
 import { left } from "./saves/left.ts";
+import { discover } from "./discover";
 import { happen, onHappen } from "./happens.ts";
 import { resting } from "./seats";
 import { drinking } from "./drink";
@@ -109,6 +110,7 @@ import { serves, shopping } from "./shops";
 import { tall } from "./solids";
 import { arrived } from "./shell/link.ts";
 import { moveOn } from "./shell/move";
+import { onRelease } from "./shell/here.ts";
 import { newer, seldom, touches, unseen } from "./shell/newer.ts";
 import { sweep } from "./shell/sweep";
 import { fuses } from "./fuse";
@@ -419,11 +421,15 @@ if (!still) {
   if (address !== null) history.replaceState(null, "", location.pathname + address);
   let line: EventSource | null = null;
   const listen = () => { if (PUBLIC) return; line?.close(); line = new EventSource(aside("/news", location)); for (const name of ["fresh", "build"]) line.addEventListener(name, () => check()); };
-  const newest = upToDate({ mine, ask: async () => { const r = await fetch("/", { cache: "no-store", signal: AbortSignal.timeout(4000) }); return r.ok ? r.text() : ""; }, may: () => unseen({ hidden: document.hidden, quiet: touched.quiet(), playing: world.get().game !== "none" || walker.pose().ride !== null }), waits: newer.wait, asked: () => newer.get().asked, reload: () => moveOn(() => !newer.get().asked && tell.writing(), (step) => { console.warn("update:", step); void live.send(faultOf(`update: ${step}`, buildOf(mine))); }), stillHere: () => { window.stop(); listen(); live.follow(); } });
+  const playing = (): boolean => world.get().game !== "none" || walker.pose().ride !== null || !!walker.trip() || takes.law.leaves() > 0;
+  setInterval(() => { newer.calm(!playing()); }, 1000);
+  const newest = upToDate({ mine, ask: async () => { const r = await fetch("/", { cache: "no-store", signal: AbortSignal.timeout(4000) }); return r.ok ? r.text() : ""; }, may: () => unseen({ hidden: document.hidden, quiet: touched.quiet(), playing: playing(), later: newer.get().later }), waits: newer.wait, asked: () => newer.get().asked, reload: () => moveOn(() => !newer.get().asked && tell.writing(), (step) => { console.warn("update:", step); void live.send(faultOf(`update: ${step}`, buildOf(mine))); }), stillHere: () => { window.stop(); listen(); live.follow(); } });
   const check = (): void => { if (newer.get().asked || !tell.writing()) void newest(); };
   newer.on(() => { if (newer.get().asked) check(); });
   listen();
-  if (!PUBLIC) setInterval(check, 5000);
+  setInterval(check, PUBLIC ? SELDOM : 5000);
+  /** Not all at once, and a moment later, because a release takes some seconds to be everywhere. */
+  onRelease(() => { setTimeout(check, 5000 + Math.random() * 25000); });
   for (const back of ["focus", "pageshow", "visibilitychange"]) addEventListener(back, PUBLIC ? seldom(check, SELDOM) : check);
   addEventListener("pagehide", () => { if (!left.now) sessionStorage.setItem("me", JSON.stringify(me)); });
 }
@@ -478,7 +484,7 @@ known.catch(() => ui.broken());
 const probe = probing({ asked: ask.has("probe"), minds: lean && !still });
 const nerd = stats(renderer, () => ({ blocks: blocks.size, growing: city.busy.size, built: city.took(), fronts: [...blocks.values()].filter((t) => t.fronts?.group).length, x: me.x, y: me.y, height: (walker.eye() ?? 0) + me.lift, speed: walker.speed(), scale: sharp, finished: beat.finished() })), log = report(renderer, still, buildOf(mine), probe.told), start = performance.now();
 input.on("stats", nerd.cycle);
-if (still) Object.assign(window, { lab: Object.assign(lab, { alarm, justice, shops: () => indoor?.shops() ?? [], now: () => uni.uT.value, happen, onHappen, knocks: () => knocks, street: () => stuff.now, crashed, loads: () => loads, traffic: () => wheels.now, people: () => crowd.now, takes, renderer, scene, mall: halls, homes, tiles: blocks, camera, THREE, hit, pointer, beat, me, land, solid: land.solid, wallAt, trip: walker.trip, walker, turn: walker.turn, drowned: walker.drowned, world, cast: shadows.drawn, sunWay, frost, seen }) });
+if (still) Object.assign(window, { lab: Object.assign(lab, { alarm, justice, shops: () => indoor?.shops() ?? [], now: () => uni.uT.value, happen, onHappen, knocks: () => knocks, street: () => stuff.now, crashed, loads: () => loads, traffic: () => wheels.now, people: () => crowd.now, takes, renderer, scene, mall: halls, homes, tiles: blocks, camera, THREE, hit, pointer, beat, me, land, floor, solid: land.solid, wallAt, trip: walker.trip, walker, turn: walker.turn, drowned: walker.drowned, world, cast: shadows.drawn, sunWay, frost, seen }) });
 
 /** What has to stand around him before the city is shown. Everything else may still arrive, but farther away. */
 /** Parts whose absence would look broken near him. Everything else comes when it is ready. */
@@ -663,6 +669,7 @@ const prepare = (raw: number, dt: number, now: number): void => {
 emotes.begin({ pose: walker.pose, turn: walker.turn, push: (dx, dy) => { site.view?.push(dx, dy); }, crowd: () => crowd.now, rides: () => wheels.now?.rides ?? [] });
 witness.begin({ crowd: () => crowd.now ?? null, solid: land.solid, serves: takes.law.is });
 watchers.begin(() => crowd.now ?? null);
+if (!still) discover({ me, day: () => date().day, calm: () => world.get().game === "none" && !takes.law.leaves() && !walker.trip() && me.lift < 3 });
 remarks.begin({ crowd: () => crowd.now ?? null, calm: () => world.get().game === "none" && !takes.law.leaves() && !walker.trip() && !walker.seated() && [null, "walk", "skates", "board"].includes(walker.pose().ride) && me.lift < 3 });
 aftermath.begin({ crowd: () => crowd.now ?? null, serves: takes.law.is, push: (dx, dy) => { site.view?.push(dx, dy); }, covers: () => [...(wheels.now?.parked ?? []).filter((p) => p.car), ...(wheels.now?.rides ?? []).filter((r) => r.fleet === "cars" && r.v < 0.3)], up: takes.rises, high: takes.high, falls: tumbling.falls, wakes: tumbling.wakes });
 listens();

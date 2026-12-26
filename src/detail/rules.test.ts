@@ -6,7 +6,7 @@ import { first, needsOffer, sample } from "./rules.ts";
 test("Automatic keeps full detail without a weak signal, and explicit choices win", () => {
   assert.equal(first("automatic", {}).level, "high");
   assert.equal(first("automatic", { memory: 8, threads: 8 }).level, "high");
-  assert.equal(first("automatic", { handheld: true }).level, "medium");
+  assert.equal(first("automatic", { handheld: true }).level, "low");
   assert.equal(first("automatic", { saveData: true }).level, "medium");
   assert.equal(first("automatic", { threads: 2 }).level, "low");
   assert.equal(first("high", { memory: 2, saveData: true }).level, "high");
@@ -25,6 +25,8 @@ test("Automatic ignores a short stall and waits longer before retrying a failed 
   assert.equal(sample(waiting, 60, 1).level, "high");
   assert.equal(sample(sample(down, 60, fastSeconds), 52, 1).fast, 0);
 });
+
+test("a tablet stays with the small city however fast it runs", () => { assert.equal(sample(first("automatic", { handheld: true }), 60, 1000, "low").level, "low"); });
 
 test("a detail offer ignores one bad second and recognizes sustained, repeated, and worsening slowness", () => {
   const seconds = (n: number, fps: number, spikes = 0) => Array.from({ length: n }, () => ({ fps, spikes, seconds: 1 }));

@@ -4,7 +4,7 @@ import { type Store, spot } from "../shell/hand.ts";
 export const MOST = 12, AUTO = "auto";
 /** What belongs to one game. Achievements, best rounds, comfort and controls belong to the player and outlive it. */
 const GAME = ["world", "purse", "worn", "skills", "garage"] as const;
-const save = z.object({ id: z.string().min(1), at: z.number(), place: z.string(), picture: z.string(), money: z.string(), me: spot, kept: z.partialRecord(z.enum(GAME), z.string()) });
+export const save = z.object({ id: z.string().min(1), at: z.number(), place: z.string(), picture: z.string(), money: z.string(), me: spot, kept: z.object({ world: z.string().optional(), purse: z.string().optional(), worn: z.string().optional(), skills: z.string().optional(), garage: z.string().optional() }) });
 export type Save = z.infer<typeof save>;
 export const packed = (store: Store, more: Omit<Save, "kept">): Save => ({ ...more, kept: Object.fromEntries(GAME.flatMap((k) => { const v = store.getItem(k); return v === null ? [] : [[k, v]]; })) });
 /** Puts a saved game back; what it did not hold goes. */

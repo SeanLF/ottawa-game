@@ -2,6 +2,7 @@ import type { WebGLRenderer } from "three";
 import { StatsProfiler } from "stats-gl";
 import { toLngLat, toLocal } from "./frame";
 import { codeOf, degreesOf } from "./chrome/point.ts";
+import { running } from "./news.ts";
 import { felt } from "./player/feel";
 import { ease } from "./chrome/ease.ts";
 import { live, say, see, show, type StatsSize } from "./chrome/view";
@@ -10,6 +11,7 @@ export interface Facts { blocks: number; growing: number; built: number; fronts:
 interface Now extends Facts { fps: number; cpu: number; worst: number; wide: number; high: number; triangles: number; calls: number; shapes: number; textures: number }
 const SIZES: StatsSize[] = ["off", "small", "large"], SPAN = 120, LATE = 25, SLOW = 1000 / 28;
 const whole = new Intl.NumberFormat("en"), short = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 });
+const version = running();
 const grid = { toLngLat, toLocal };
 /** `starts`: a line stands above it. A reading that says nothing takes no room. */
 export const readings: { name: string; says: string; head?: true; starts?: true; copies?: true; of: (n: Now) => string }[] = [
@@ -26,6 +28,7 @@ export const readings: { name: string; says: string; head?: true; starts?: true;
   { name: "at", says: "Place", of: (n) => `${Math.round(n.x)}, ${Math.round(n.y)}` },
   { name: "degrees", says: "Copy latitude and longitude", copies: true, of: (n) => degreesOf(n.x, n.y, grid) },
   { name: "code", says: "Copy the Plus Code", copies: true, of: (n) => codeOf(n.x, n.y, grid) },
+  { name: "version", says: "Version", starts: true, of: () => version },
   { name: "felt", says: "Vibration", of: () => felt.slice(0, 1).map((f) => `${f.cause} ${Math.round((performance.now() - f.at) / 1000)} s ago`).join("") },
 ];
 export const stats = (renderer: WebGLRenderer, facts: () => Facts) => {

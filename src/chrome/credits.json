@@ -1,0 +1,9 @@
+[
+  { "id": "city", "says": "The city", "line": "Maps, heights, streets, courts and rinks", "symbol": "map.fill", "parts": ["The city", "Paving", "Outdoor rinks", "Tennis and pickleball courts", "Shelters and station doors"] },
+  { "id": "buildings", "says": "Buildings and art", "line": "Houses, landmarks, statues and shop fronts", "symbol": "building.columns.fill", "parts": ["Visitor Welcome Centre, 2019", "The National Gallery of Canada and its curatorial wing", "Kìwekì Point and the works round the National Gallery of Canada", "The Canadian Museum of Nature", "The First World War paintings in the old Senate chamber", "Photos on shop fronts", "Houses drawn after photos"] },
+  { "id": "past", "says": "The 1890s", "line": "Old maps and photos of the town, the mills and Parliament", "symbol": "clock.fill", "parts": ["The town of 1893: its streets, railways, waters and houses", "The first Centre Block of Parliament with the Victoria Tower", "The sawmills, lumber yards, log booms and rafts of the 1890s", "The paper mill in Hull and the works of E. B. Eddy"] },
+  { "id": "life", "says": "People and nature", "line": "People, movements, animals, trees and plants", "symbol": "leaf.fill", "parts": ["People and dogs", "How people move", "Animals", "Trees", "Ground plants"] },
+  { "id": "things", "says": "Things", "line": "Planes, game weapons and symbols", "symbol": "airplane", "parts": ["Planes", "Weapons in the games", "Signs and symbols", "MIT License (icons)", "Keyboard suggestions"] },
+  { "id": "food", "says": "Food", "line": "Photos of the dishes on the menus", "symbol": "fork.knife", "parts": ["Dishes on the menus"] },
+  { "id": "sound", "says": "Music and sounds", "line": "Songs, voices and recordings", "symbol": "music.note", "parts": ["Music", "Voices that call out achievements", "Recorded sounds"] }
+]

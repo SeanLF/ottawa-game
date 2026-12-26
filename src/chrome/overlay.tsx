@@ -2,6 +2,7 @@ import { Duel } from "./duel";
 import { words } from "../shell/words.ts";
 import { JSONUIProvider, Renderer } from "@json-render/react";
 import { cn } from "cn";
+import { input } from "../controls";
 import { me } from "../core";
 import { day } from "../day";
 import { past } from "../past.ts";
@@ -19,6 +20,8 @@ import { Leaves } from "./leaves";
 import { registry } from "./parts";
 import type { Lesson } from "./lesson";
 import { Search } from "./search";
+import { Camera } from "./camera";
+import { Waits } from "../shell/newer.tsx";
 import { Tell } from "../shell/tell.tsx";
 import { PUBLIC } from "../ways.ts";
 import { Player } from "./radio";
@@ -49,7 +52,7 @@ const useBare = (): boolean => { const kept = useSyncExternalStore(ease.on, () =
 const Dial = () => {
   const limit = useView("limit"), over = useView("over"), size = useView("map"), named = useView("named");
   return (
-    <div data-map={size} className={cn(sized, named && "info", "pointer-events-none! absolute right-3.5 bottom-3.5 h-auto! max-sm:bottom-(--foot) thumbs:top-3.5 thumbs:right-auto! thumbs:bottom-auto! thumbs:left-3.5", size === "large" && "hidden")}>
+    <div data-map={size} className={cn(sized, named && "info", "pointer-events-none! absolute right-3.5 bottom-3.5 h-auto! max-sm:bottom-(--foot) thumbs:top-3.5 thumbs:max-sm:top-17 thumbs:right-auto! thumbs:bottom-auto! thumbs:left-3.5", size === "large" && "hidden")}>
     <div className="absolute right-[calc(100%+0.75rem)] bottom-0 flex w-max flex-row-reverse items-end gap-2 thumbs:top-14 thumbs:right-auto thumbs:bottom-auto thumbs:left-[calc(100%+1rem)] thumbs:flex-row">
       {limit > 0 && (
         <div role="img" aria-label={`Maximum ${limit} km/h`} className={cn("grid h-12 w-10.5 content-center justify-items-center rounded-[0.3rem] border-2 border-[#151515] bg-white text-[#151515] outline-1 outline-white [text-shadow:none]", over && "border-white bg-[#c8102e] text-white outline-[#c8102e]")}>
@@ -67,7 +70,7 @@ const Where = () => {
   const when = useSyncExternalStore(city.on, now);
   const bare = useBare(), place = useView("place"), size = useView("map"), named = useView("named");
   return (
-    <div data-map={size} className={cn(sized, named && "info", "[anchor-name:--where] pointer-events-none! absolute right-3.5 bottom-3.5 mb-2 h-auto! px-1 transition-[width,translate] duration-220 ease-sheet motion-reduce:transition-none max-sm:bottom-(--foot) thumbs:top-[calc(var(--h)+1.9rem)] thumbs:right-auto! thumbs:bottom-auto! thumbs:left-3.5 thumbs:translate-y-0!", !bare && "translate-y-[calc(-1*var(--h))]", size === "large" && "hidden")}>
+    <div data-map={size} className={cn(sized, named && "info", "[anchor-name:--where] pointer-events-none! absolute right-3.5 bottom-3.5 mb-2 h-auto! px-1 transition-[width,translate] duration-220 ease-sheet motion-reduce:transition-none max-sm:bottom-(--foot) thumbs:top-[calc(var(--h)+1.9rem)] thumbs:max-sm:top-[calc(var(--h)+5.3rem)] thumbs:right-auto! thumbs:bottom-auto! thumbs:left-3.5 thumbs:translate-y-0!", !bare && "translate-y-[calc(-1*var(--h))]", size === "large" && "hidden")}>
       <p ref={bind("work")} className="mb-0.5 text-right thumbs:text-left text-[0.8125rem] leading-tight text-balance empty:hidden" />
       <p className="mb-0.5 text-right text-[0.8125rem] leading-tight tabular-nums thumbs:text-left">{when}</p>
       <div className="flex justify-end gap-2 thumbs:justify-start">
@@ -77,26 +80,30 @@ const Where = () => {
   );
 };
 /** What the Mounties hold against him stands over the map, where their dots are. */
-const Hunted = () => { const size = useView("map"), bare = useBare(); return <div data-map={size} className={cn(sized, "pointer-events-none! absolute right-3.5 bottom-3.5 h-auto! max-sm:bottom-(--foot) thumbs:top-3.5 thumbs:right-auto! thumbs:bottom-auto! thumbs:left-3.5 thumbs:translate-y-0!", !bare && "translate-y-[calc(-1*var(--h))]", size === "large" && "hidden")}><Leaves className="absolute right-0 bottom-13 w-max thumbs:right-auto thumbs:bottom-auto thumbs:left-[calc(100%+1rem)] thumbs:top-0 thumbs:flex-row-reverse" /></div>; };
+const Hunted = () => { const size = useView("map"), bare = useBare(); return <div data-map={size} className={cn(sized, "pointer-events-none! absolute right-3.5 bottom-3.5 h-auto! max-sm:bottom-(--foot) thumbs:top-3.5 thumbs:max-sm:top-17 thumbs:right-auto! thumbs:bottom-auto! thumbs:left-3.5 thumbs:translate-y-0!", !bare && "translate-y-[calc(-1*var(--h))]", size === "large" && "hidden")}><Leaves className="absolute right-0 bottom-13 w-max thumbs:right-auto thumbs:bottom-auto thumbs:left-[calc(100%+1rem)] thumbs:top-0 thumbs:flex-row-reverse" /></div>; };
 const MapCard = ({ chart, north }: { chart: MiniMap; north: () => void }) => {
   const bare = useBare(), size = useView("map"), held = useView("held"), pad = useView("device") === "pad", large = size === "large", drawn = useView("drawn");
   return (
-    <Card role="region" aria-label="Map" data-map={size} onPointerEnter={chart.enter} onPointerLeave={chart.leave} className={cn(sized, "absolute right-3.5 bottom-3.5 z-10 gap-0 rounded-xl bg-[#f4f2ed] py-0 dark:bg-[#23262a] shadow-lift ring-0 transition-[width,height,bottom] duration-220 ease-sheet contain-strict has-[canvas:focus-visible]:shadow-aim motion-reduce:transition-none max-sm:bottom-(--foot) data-[map=large]:bottom-[calc(var(--foot)+var(--under))] thumbs:data-[map=small]:top-3.5 thumbs:data-[map=small]:right-auto thumbs:data-[map=small]:bottom-auto thumbs:data-[map=small]:left-3.5", bare && "invisible")}>
+    <Card role="region" aria-label="Map" data-map={size} onPointerEnter={chart.enter} onPointerLeave={chart.leave} className={cn(sized, "absolute right-3.5 bottom-3.5 z-10 gap-0 rounded-xl bg-[#f4f2ed] py-0 dark:bg-[#23262a] shadow-lift ring-0 transition-[width,height,bottom] duration-220 ease-sheet contain-strict has-[canvas:focus-visible]:shadow-aim motion-reduce:transition-none max-sm:bottom-(--foot) data-[map=large]:bottom-[calc(var(--foot)+var(--under))] thumbs:data-[map=small]:top-3.5 thumbs:max-sm:data-[map=small]:top-17 thumbs:data-[map=small]:right-auto thumbs:data-[map=small]:bottom-auto thumbs:data-[map=small]:left-3.5", bare && "invisible")}>
       {!drawn && <Skeleton className="absolute inset-0 rounded-none motion-reduce:animate-none" />}
       <div ref={(e) => { e?.append(chart.element); }} className="contents" />
-      {large && <small className="pointer-events-none absolute bottom-1 left-2 text-[0.625rem] text-foreground/60">© OpenStreetMap</small>}
       {large && pad && <span className="pointer-events-none absolute top-1/2 left-1/2 grid size-9 -translate-1/2 place-items-center rounded-full border-4 border-ring text-ring shadow-[0_0_0_2px_#fff,inset_0_0_0_2px_#fff,0_3px_10px_#0005]"><Sf name="plus" className="size-4.5" /></span>}
       {large && pad && <Cues actions={["pan", "zoom", "upper lower", "choose", "search", "close"]} className="pointer-events-none absolute bottom-2 left-1/2 flex w-max -translate-x-1/2 gap-4 rounded-full bg-card px-3.5 py-1.5 text-xs font-medium shadow-lift" />}
       <Levels className="absolute right-1.75 bottom-1.75" />
-      {held && (
-        <div className="absolute bottom-1.75 left-1.75 flex">
+      <div className="absolute bottom-1.75 left-1.75 flex gap-1.25">
+        {!pad && <div className={cn("flex rounded-[7px] shadow-lift", !large && "thumbs:hidden")}>
+          <Tip says="Zoom the map out" action="wider" side="top"><Button variant="pill" size="corner" aria-label="Zoom the map out" onClick={() => input.run("wider")} className="rounded-r-none shadow-none hover:shadow-none"><Sf name="minus" className="size-3.75" /></Button></Tip>
+          <Tip says="Zoom the map in" action="closer" side="top"><Button variant="pill" size="corner" aria-label="Zoom the map in" onClick={() => input.run("closer")} className="rounded-l-none border-l! border-border! shadow-none hover:shadow-none"><Sf name="plus" className="size-3.75" /></Button></Tip>
+        </div>}
+        {held && <div className="relative flex">
           <Tip says="Back to me" action="home" side="top"><Button variant="pill" size="corner" aria-label="Back to me" onClick={chart.home} className="text-tint"><Sf name="location.fill" className="size-4" /></Button></Tip>
-          <Sign action="home" className="top-auto bottom-full mt-0 mb-1 rounded-md bg-card px-0.5 py-px" />
-        </div>
-      )}
+          <Sign action="home" className="top-auto bottom-full mt-0 mb-1" />
+        </div>}
+        {large && <small className="pointer-events-none self-end text-[0.625rem] text-foreground/60">© OpenStreetMap</small>}
+      </div>
       <Tip says="Look north" side="left"><Button variant="pill" size="corner" aria-label="Look north" onClick={north} className="absolute top-1.75 left-1.75"><Sf ref={bind("needle")} name="location.north.fill" className="size-3.75 text-(--compass)" /></Button></Tip>
-      {!pad && <Tip says="Street View here" side="left"><Button variant="pill" size="corner" aria-label="Street View here" onClick={() => window.open(streetView(me.x, me.y, me.look), "_blank", "noopener,noreferrer")} className="absolute top-10 right-1.75 touch:top-12"><Sf name="figure.stand" className="size-4" /></Button></Tip>}
-      <div className="absolute top-1.75 right-1.75 flex"><Tip says={large ? "Make the map small" : "Make the map large"} action="map" side="left"><Button variant="pill" size="corner" aria-label={large ? "Make the map small" : "Make the map large"} aria-expanded={large} onClick={chart.toggle}><Sf name={large ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right"} className="size-4.25" /></Button></Tip><Sign action="map" className="rounded-md bg-card px-0.5 py-px" /></div>
+      {!pad && <Tip says="Street View here" side="left"><Button variant="pill" size="corner" aria-label="Street View here" onClick={() => window.open(streetView(me.x, me.y, me.look), "_blank", "noopener,noreferrer")} className={cn("absolute top-10 right-1.75 touch:top-12", !large && "thumbs:hidden")}><Sf name="figure.stand" className="size-4" /></Button></Tip>}
+      <div className="absolute top-1.75 right-1.75 flex"><Tip says={large ? "Make the map small" : "Make the map large"} action="map" side="left"><Button variant="pill" size="corner" aria-label={large ? "Make the map small" : "Make the map large"} aria-expanded={large} onClick={chart.toggle}><Sf name={large ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right"} className="size-4.25" /></Button></Tip><Sign action="map" /></div>
     </Card>
   );
 };
@@ -126,16 +133,17 @@ export const Overlay = ({ world, chart, deeds }: { world: World; chart: MiniMap;
           <Cash />
           <MapCard chart={chart} north={deeds.north} />
           <div className="pointer-events-none! absolute top-3.5 right-3.5 z-20 flex items-start gap-2 *:pointer-events-auto">
-            <div aria-hidden={pad && !finds} className={kept(!pad || finds)}><Search world={world} visit={chart.visit} clear={() => deeds.sheet("none")} page={(to) => stands(deeds, to)} /><Sign action="search" off={off} className="info left-4.5 *:size-6" /></div>
+            <div aria-hidden={pad && !finds} className={kept(!pad || finds)}><Search world={world} visit={chart.visit} clear={() => deeds.sheet("none")} page={(to) => stands(deeds, to)} /><Sign action="search" off={off} className="left-4.5" /></div>
             <div inert={pad} className={kept(!pad)}><Tell /></div>
             <div inert={pad && sheet !== "world"} className={kept(!pad || sheet === "world")}><Tip says="World" action="world" side="bottom"><Button ref={sun} variant="pill" size="round" aria-label="World" aria-expanded={useView("sheet") === "world"} onClick={() => deeds.sheet(see("sheet") === "world" ? "none" : "world")}><Sf name="sun.max" /></Button></Tip></div>
-            <div className="relative flex"><Tip says="Menu" action="menu" side="bottom"><Button variant="pill" size="round" aria-label="Menu" onClick={() => deeds.open(leads() ?? { tab: "game" })}><Sf name="line.3.horizontal" /></Button></Tip><Sign action="menu" off={off} className="info *:size-6" /></div>
+            <div className="relative flex"><Tip says="Menu" action="menu" side="bottom"><Button variant="pill" size="round" aria-label="Menu" onClick={() => deeds.open(leads() ?? { tab: "game" })}><Sf name="line.3.horizontal" /></Button></Tip><Waits /><Sign action="menu" off={off} beside="line.3.horizontal" /></div>
           </div>
           <Settings button={sun} close={() => deeds.sheet("none")} />
           </div>
           <Wheel />
           <Corner away={away}><Toaster open={deeds.open} /><div className="mb-2 empty:hidden"><Held /></div><Player open={() => deeds.sheet("player")} close={() => deeds.sheet("none")} /></Corner>
           <Menu deeds={deeds} />
+          <Camera />
           <Till />
         </div>
       </TooltipProvider>

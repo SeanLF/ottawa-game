@@ -4,6 +4,8 @@ export const aside = (path: string, { protocol, hostname, port, origin }: Pick<L
 const ASSET = /(?:src|href)="(\/assets\/[^"]+)"/g, ENTRY = /^\/assets\/index-([\w-]+)\.js$/, SETTLE = 700, FIRST = 8000, LAST = 60000;
 export const assets = (html: string): string[] => [...html.matchAll(ASSET)].map(([, path]) => path);
 export const buildOf = (paths: Iterable<string>): string => [...paths].map((path) => ENTRY.exec(path)?.[1]).find(Boolean) ?? "dev";
+/** The build that this page runs, by the name that a release and a note carry too. */
+export const running = (): string => buildOf([...document.querySelectorAll("script[src]")].map((e) => e.getAttribute("src") ?? ""));
 interface Ways { mine: ReadonlySet<string>; ask: () => Promise<string>; reload: () => void; may?: () => boolean; waits?: (waits: boolean) => void; asked?: () => boolean; stillHere?: () => void; now?: () => number; settle?: number }
 export const upToDate = ({ mine, ask, reload, may = () => true, waits, asked = () => false, stillHere, now = () => performance.now(), settle = SETTLE }: Ways) => {
   let busy = false, next = -Infinity, pause = FIRST;

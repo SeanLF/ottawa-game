@@ -102,7 +102,7 @@ const buttons: Button[] = [
   { action: "board", thumb: true, press: { since: null, open: false }, page: () => RIDES, tap: () => { if (input.device() === "mouse" && loads()) return; /** The hand button throws flares there. */ if (input.layers.includes("dogfight") && input.run("bail") === true) return; if (input.run("fare") === true) return; if (world.get().ride !== "walk" || learning.on || input.run("take") !== true) input.run("board"); } },
   { action: "arms", thumb: true, press: { since: null, open: false }, page: () => 0, tap: () => { if (input.device() === "pad" && loads()) return; for (const what of taps(offered)) if (input.run(what) === true) return; } },
   { action: "swap", thumb: false, over: "map", press: { since: null, open: false }, page: () => CITIES, /** One stray tap would take him out of his city, so a tap only says how. */ tap: () => { note({ symbol: "building.2.fill", says: "Hold it to choose another Ottawa" }, 2200); } },
-  { action: "moves", thumb: false, press: { since: null, open: false }, page: () => DOES, tap: () => { if (input.device() === "pad") input.run("map"); else emotes.again(); } },
+  { action: "moves", thumb: false, press: { since: null, open: false }, page: () => DOES, tap: () => { emotes.again(); } },
 ];
 let city = world.get().style, played = world.get().game;
 /** He got on something that leaves no hand for what he holds. */

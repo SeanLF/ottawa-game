@@ -2,8 +2,8 @@ import { cn } from "cn";
 import { type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { byId, lists, onAir, radio } from "../sound/music.ts";
 import { listening } from "../sound/out.ts";
-import { type Mode, modes, shelf, type Station } from "../sound/songs.ts";
-import { PUBLIC } from "../ways.ts";
+import { called, Frequency } from "./frequency";
+import { type Mode, MODES, shelf, type Station } from "../sound/songs.ts";
 import { world } from "../world.ts";
 import { ease } from "./ease.ts";
 import { Cues, Sf } from "./glyphs";
@@ -29,7 +29,7 @@ const Row = ({ at, playing, art, title, line, run }: { at: boolean; playing?: bo
     {playing && <Sf name="speaker.wave.2.fill" label="Playing" className="size-4.5 shrink-0" />}
   </button>
 );
-const MODES: Record<Mode, string> = { songs: "Songs", radio: "Radio", off: "Off" };
+const LABELS: Record<Mode, string> = { songs: "Songs", radio: "Radio", off: "Off" };
 const art = (of: Station, style: "today" | "solarpunk" | "cyberpunk" | "old"): string | undefined => (of === "favourites" ? undefined : sceneOf(cityOf(of === "fits" || of === "live" ? style : of)));
 /** The quick player of the pad and the keyboard: he holds the song key, the radio plays, and the cross goes on from there while he walks. */
 export const Dial = ({ mode }: { mode: Mode }) => {
@@ -39,9 +39,9 @@ export const Dial = ({ mode }: { mode: Mode }) => {
   return (
     <div role="group" aria-label="Music" className="absolute bottom-0 left-0 z-20 flex max-h-[60dvh] w-88 max-w-[calc(100vw-1.75rem)] flex-col rounded-2xl bg-popover p-2 text-popover-foreground shadow-sheet">
       <ToggleGroup value={[mode]} onValueChange={(v) => { if (v[0]) radio.dial(v[0] as Mode); }} className="w-full">
-        {modes(!PUBLIC).map((m) => <ToggleGroupItem key={m} value={m} className="h-11 flex-1">{MODES[m]}</ToggleGroupItem>)}
+        {MODES.map((m) => <ToggleGroupItem key={m} value={m} className="h-11 flex-1">{LABELS[m]}</ToggleGroupItem>)}
       </ToggleGroup>
-      <div ref={list} className="mt-1 min-h-0 overflow-y-auto">
+      <div ref={list} className="scrolls mt-1 min-h-0 overflow-y-auto">
         {mode === "radio" && onAir.map(({ id, name, says }) => <Row key={id} at={aimed === id} playing={song?.id === id && !dead.includes(id)} art={<Art symbol="antenna.radiowaves.left.and.right" />} title={name} line={tuning === id ? "Tuning in" : dead.includes(id) ? "No answer" : says} run={() => radio.tune(id)} />)}
         {mode === "songs" && shelf(loved).map((one) => <Row key={one} at={station === one} art={<Art of={art(one, style)} symbol="heart.fill" />} title={NAMES[one]} line={station === one ? song?.title : undefined} run={() => radio.play(one)} />)}
         {mode === "off" && <p className="px-2 py-3 text-[.9375rem] text-muted-foreground">Music off</p>}
@@ -53,20 +53,20 @@ export const Dial = ({ mode }: { mode: Mode }) => {
 /** The player: what plays, the stations and the songs of the list he looks at. It is one column in the panel and two on the page of the menu. */
 export const Music = ({ inside, className }: { inside: Inside; className?: string }) => {
   const { song, station, on, tuning, dead, loved, never } = useView("radio"), volume = useSyncExternalStore(ease.on, () => ease.get().music), style = useSyncExternalStore(world.on, () => world.get().style);
-  const [seen, see] = useState<Shelf>(station === "live" ? "fits" : station), [view, turn] = useState<"songs" | "stations">("songs");
+  const [seen, see] = useState<Shelf>(station === "live" ? "fits" : station), [view, turn] = useState<"songs" | "stations">(station === "live" ? "stations" : "songs");
   useEffect(() => { listening(true); return () => listening(false); }, []);
   const songs = seen === "favourites" ? loved.flatMap((id) => byId.get(id) ?? []) : lists[seen === "fits" ? style : seen], live = station === "live";
   const picture = (of: Station): string | undefined => (of === "favourites" ? undefined : sceneOf(cityOf(of === "fits" || of === "live" ? style : of)));
   const column = (mine: typeof view): string => cn("min-w-0", view !== mine && "hidden @min-[40rem]:block");
   return (
-    <div ref={inside} tabIndex={-1} className={cn("@container min-h-0 overflow-y-auto overscroll-contain bg-popover px-2 pb-2 outline-none scroll-pt-40", className)}>
-      <header className="sticky top-0 z-10 -mx-2 bg-inherit px-3 pt-3 pb-2 backdrop-blur-xl">
+    <div className={cn("@container flex min-h-0 flex-col overflow-hidden bg-popover", className)}>
+      <header className="shrink-0 px-3 pt-3 pb-2">
         <p role="status" className="truncate text-[.9375rem] leading-5 font-semibold">{song?.title ?? (on ? "Tuning in" : "Music off")}</p>
         <p className="truncate text-xs leading-4 text-muted-foreground">{song?.author ?? NAMES[station]}</p>
         <div className="mt-1 flex items-center">
-          <Round says="Previous song" symbol="forward.fill" flip run={radio.back} />
+          <Round says={live ? "Previous station" : "Previous song"} symbol={live ? "chevron.right" : "forward.fill"} flip run={radio.back} />
           <Round says={on ? "Pause" : "Play"} symbol={on ? "pause.fill" : "play.fill"} run={radio.quiet} />
-          <Round says="Next song" symbol="forward.fill" run={radio.next} />
+          <Round says={live ? "Next station" : "Next song"} symbol={live ? "chevron.right" : "forward.fill"} run={radio.next} />
           <span className="flex-1" />
           <Round says="Quieter" symbol="minus.circle" run={() => ease.set({ music: round(volume - 0.1) })} />
           <Progress value={volume * 100} aria-label="Music" className="w-16 shrink-0" />
@@ -77,11 +77,13 @@ export const Music = ({ inside, className }: { inside: Inside; className?: strin
           <ToggleGroupItem value="stations" className="h-11 flex-1">Stations</ToggleGroupItem>
         </ToggleGroup>
       </header>
+      <div ref={inside} tabIndex={-1} className="scrolls min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pb-2 outline-none">
       <div className="grid gap-4 pt-1 @min-[40rem]:grid-cols-[17rem_minmax(0,1fr)]">
         <nav aria-label="Stations" className={column("stations")}>
+          <h3 className="px-2 pt-2 pb-1 text-sm font-semibold text-muted-foreground">Live radio</h3>
+          {onAir.map(({ id, name, says }) => <Row key={id} at={live && (tuning ?? song?.id) === id} playing={song?.list === "live" && song.id === id && on && !dead.includes(id)} art={<Frequency name={name} className="size-10 text-[.8125rem]" />} title={called(name)} line={tuning === id ? "Tuning in" : dead.includes(id) ? "No answer" : says} run={() => radio.tune(id)} />)}
+          <h3 className="px-2 pt-4 pb-1 text-sm font-semibold text-muted-foreground">Songs</h3>
           {SHELF.map((one) => <Row key={one} at={!live && station === one} art={<Art of={picture(one)} symbol="heart.fill" />} title={NAMES[one]} run={() => { see(one); turn("songs"); if (one !== "favourites" || loved.length) radio.play(one); }} />)}
-          {!PUBLIC && <h3 className="px-2 pt-4 pb-1 text-sm font-semibold text-muted-foreground">Live radio</h3>}
-          {!PUBLIC && onAir.map(({ id, name, says }) => <Row key={id} at={live && (tuning ?? song?.id) === id} playing={song?.list === "live" && song.id === id && on && !dead.includes(id)} art={<Art symbol="antenna.radiowaves.left.and.right" />} title={name} line={tuning === id ? "Tuning in" : dead.includes(id) ? "No answer" : says} run={() => radio.tune(id)} />)}
         </nav>
         <section aria-label={NAMES[seen]} className={column("songs")}>
           <h3 className="px-2 pt-2 pb-1 text-sm font-semibold text-muted-foreground">{NAMES[seen]}</h3>
@@ -97,6 +99,7 @@ export const Music = ({ inside, className }: { inside: Inside; className?: strin
             );
           })}
         </section>
+      </div>
       </div>
     </div>
   );

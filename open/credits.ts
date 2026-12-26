@@ -2,7 +2,7 @@ import songs from "../src/sound/music.json" with { type: "json" };
 
 export interface Photo { credit: string; file: string }
 /** What only the private page uses. */
-const LEFT = /^(?:Street photos: Mapillary|Words on the keyboard$|What it suggests: SUBTLEXus)/;
+const LEFT = /^(?:Street photos: Mapillary|Keyboard suggestions$|What it suggests: SUBTLEXus)/;
 /** Songs that play at home only. */
 const HOME = new Set(Object.values(songs as Record<string, { title: string; home?: true }[]>).flat().filter((s) => s.home).map((s) => s.title));
 const home = (line: string): boolean => line.includes(", https://archive.org/") && [...HOME].some((title) => line.startsWith(`${title}: `));
@@ -25,6 +25,7 @@ Framework7 Icons 5.0.5, Copyright (c) 2016 Vladimir Kharlampidi (MIT), https://f
 Fluent System Icons, Copyright (c) 2020 Microsoft Corporation (MIT), https://github.com/microsoft/fluentui-system-icons
 Tabler Icons, Copyright (c) 2020-2026 Paweł Kuna (MIT), https://tabler.io/icons
 Changed: selected, combined where needed, and scaled to a common optical size
+Input Prompts 1.5 by Kenney (CC0), https://kenney.nl/assets/input-prompts: the buttons of the controllers
 
 MIT License (icons)
 Permission is hereby granted, free of charge, to any person obtaining a copy

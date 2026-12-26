@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import lists from "./music.json" with { type: "json" };
-import { around, away, back, bans, liked, loves, modes, next, shelf, skipped, upcoming, wanted } from "./songs.ts";
+import { around, away, back, bans, liked, loves, MODES, next, shelf, skipped, upcoming, wanted } from "./songs.ts";
 
 test("no song comes twice in a row where there is another one, and a list of one repeats", () => {
   for (const all of Object.values(lists)) for (const last of all) for (const roll of [0, 0.4, 0.999, 1]) assert.equal(next(all, last.id, roll).id === last.id, all.length === 1);
@@ -35,9 +35,8 @@ test("the song he asks for plays next, and back goes through what has played", (
   assert.deepEqual(back([]), { played: [], asked: null });
 });
 test("left and right go round the stations, up and down between songs, radio and off", () => {
-  assert.equal(around(modes(true), "radio", 1), "off");
-  assert.equal(around(modes(true), "songs", -1), "off");
-  assert.equal(around(modes(false), "songs", 1), "off");
+  assert.equal(around(MODES, "radio", 1), "off");
+  assert.equal(around(MODES, "songs", -1), "off");
   assert.equal(around(["a", "b", "c"], "c", 1), "a");
   assert.equal(around(["a", "b", "c"], "gone", -1), "c");
   assert.ok(!shelf([]).includes("favourites"));

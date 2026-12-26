@@ -95,9 +95,9 @@
     ] },
     { "says": "Cities", "slots": [
       { "id": "today", "says": "Today", "symbol": "car.fill", "set": { "style": "today" }, "about": "Ottawa as it is, with its cars, buses and trains." },
-      { "id": "solarpunk", "says": "Solarpunk", "symbol": "leaf.fill", "set": { "style": "solarpunk" }, "about": "No cars, timber houses, trams and gardens." },
-      { "id": "cyberpunk", "says": "Cyberpunk", "symbol": "moon.stars.fill", "set": { "style": "cyberpunk" }, "about": "Neon, rain and towers at night." },
-      { "id": "old", "says": "1890s", "symbol": "building.columns.fill", "set": { "style": "old" }, "about": "A lumber town with carts, trams and coal smoke." }
+      { "id": "solarpunk", "says": "Solarpunk", "symbol": "leaf.fill", "set": { "style": "solarpunk" }, "about": "A hopeful future with gardens, trams, timber houses and no cars." },
+      { "id": "cyberpunk", "says": "Cyberpunk", "symbol": "moon.stars.fill", "set": { "style": "cyberpunk" }, "about": "A dark future with neon, rain and towers at night." },
+      { "id": "old", "says": "1890s", "symbol": "building.columns.fill", "set": { "style": "old" }, "about": "A lumber town, called Bytown until 1855. Carts, trams and coal smoke." }
     ] },
     { "says": "Moves", "slots": [
       { "id": "wave", "about": "Wave at people. Most wave back.", "says": "Wave", "symbol": "hand.wave.fill", "move": "wave" },

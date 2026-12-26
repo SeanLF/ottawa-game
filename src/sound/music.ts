@@ -13,10 +13,10 @@ import { live as beside } from "./stage.ts";
 import { pressed } from "../wheel/slots.ts";
 import { PUBLIC } from "../ways.ts";
 import { push, rest as still } from "../chrome/split.ts";
-import { around, away, back, bans, type List, loves, type Mode, modes, shelf, type Skips, skipped, type Station, STATIONS, upcoming, wanted } from "./songs.ts";
+import { around, away, back, bans, type List, loves, type Mode, MODES, shelf, type Skips, skipped, type Station, STATIONS, upcoming, wanted } from "./songs.ts";
 
 const song = z.strictObject({ id: z.string().regex(/^[a-z0-9-]+$/), title: z.string().min(1), author: z.string().min(1), /** Its rights are not sure everywhere, so it plays on this Mac only. */ home: z.literal(true).optional() }), songs = z.array(song).transform((all) => all.filter((s) => !PUBLIC || !s.home)).pipe(z.array(song).min(1));
-const { stations: AIR } = z.object({ stations: z.array(z.object({ id: z.string().regex(/^[a-z0-9]+$/), name: z.string(), says: z.string(), from: z.url(), loud: z.number().positive() })).min(1) }).parse(onair);
+const AIR = z.object({ stations: z.array(z.object({ id: z.string().regex(/^[a-z0-9]+$/), name: z.string(), says: z.string(), from: z.url(), loud: z.number().positive(), /** Refuses a browser that asks it directly. */ home: z.literal(true).optional() })).min(1) }).parse(onair).stations.filter((s) => !PUBLIC || !s.home);
 type Own = Exclude<List, "live" | "favourites">;
 export const lists: Record<Own, z.infer<typeof songs>> = z.strictObject({ today: songs, solarpunk: songs, cyberpunk: songs, old: songs, chase: songs, oldchase: songs }).parse(raw);
 export const onAir: readonly { id: string; name: string; says: string }[] = AIR;
@@ -55,12 +55,12 @@ export const music = () => {
   };
   const on = (n: number): void => { at = (n + AIR.length) % AIR.length; localStorage.setItem(AT, AIR[at].id); tells({ aimed: AIR[at].id }); };
   const tunes = async (own: HTMLAudioElement): Promise<void> => {
-    const { id, name, says, loud: much } = AIR[at], drop = new AbortController();
+    const { id, name, says, from: stream, loud: much } = AIR[at], drop = new AbortController();
     let one: Playing | null = null;
     tuning = { id, drop };
     tells({ tuning: id });
     try {
-      const end = await aired(own, `/live/${id}`, () => loud() * much, () => { if (one && now === one) { stop(one); now = null; rests = LOST; } }, drop.signal);
+      const end = await aired(own, PUBLIC ? stream : `/live/${id}`, () => loud() * much, () => { if (one && now === one) { stop(one); now = null; rests = LOST; } }, drop.signal);
       if (drop.signal.aborted) { end(); return; }
       one = { list: "live", id, by: null, url: "", ends: false, end };
     } catch (e) {
@@ -174,7 +174,7 @@ export const music = () => {
   /** One press of the cross: along the stations, or between songs, radio and off. */
   const flick = ([x, y]: readonly [number, number]): void => {
     if (!dialling) return;
-    if (x) { turn(around(modes(!PUBLIC), dialling, x)); return; }
+    if (x) { turn(around(MODES, dialling, x)); return; }
     idle = 0;
     if (dialling === "radio") { radio.tune(around(AIR, AIR[at], -y).id); settles = performance.now() / 1000 + SETTLES; }
     if (dialling === "songs") radio.play(around(shelf(loved), station === "live" ? "fits" : station, -y));
@@ -185,7 +185,7 @@ export const music = () => {
     tells({ dials });
     pushed = still;
     input.layer("dial", true);
-    turn(PUBLIC ? "songs" : "radio");
+    turn("radio");
   };
   radio.dial = turn;
   input.on("undial", shut);

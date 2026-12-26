@@ -40,12 +40,14 @@
   --font-sans: -apple-system, system-ui, sans-serif;
   --text-sm: .8125rem;
   --text-sm--line-height: 1.35;
-  --breakpoint-wide: 1350px;
+  --breakpoint-wide: 1450px;
   --ease-sheet: cubic-bezier(.32, .72, 0, 1);
   --animate-hurt: hurt .9s ease-out;
   --animate-mark: mark .16s ease-out;
   --animate-leaf: leaf 2s linear forwards;
+  --animate-runs: runs linear both;
   --animate-low: low .9s ease-in-out infinite alternate;
+  @keyframes runs { to { scale: 0 1; } }
   @keyframes low { to { opacity: .45; } }
 @keyframes hurt { 0% { opacity: 0; } 8% { opacity: 1; } 100% { opacity: 0; } }
   @keyframes leaf { 25% { fill: var(--lost); translate: 0 0; rotate: 0deg; } 45% { translate: -34px 40px; rotate: 50deg; } 70% { translate: 8px 140px; rotate: 120deg; } 100% { fill: var(--lost); translate: -30px 340px; rotate: 200deg; } }
@@ -215,6 +217,8 @@
   #view { width: 100vw; height: 100dvh; cursor: grab; touch-action: none; }
   #cover { position: fixed; inset: 0; overflow: hidden; background: #171b20; mask-image: radial-gradient(circle farthest-corner, transparent var(--hole), #000 calc(var(--hole) + 45%)); }
   #cover img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.05) translate(-1.5%, -.8%); transition: transform 20s linear; @starting-style { transform: none; } }
+  /** On a first visit the light over Parliament turns to the hour of his game while the city loads. */
+  #cover img + img { position: absolute; inset: 0; opacity: calc(1 - 1.15 * var(--share, 0)); transition: opacity 1.2s linear, transform 20s linear; }
   #cover > :not(img) { transition: opacity .3s var(--ease-sheet); }
   [data-open] #cover { --hole: 100%; visibility: hidden; transition: --hole 1.1s ease-in, visibility 0s 1.1s; }
   [data-open] #cover img { transform: none; transition: transform .9s var(--ease-sheet); }
@@ -254,3 +258,17 @@
 /* A press, over whatever colour or picture is there. */
 [data-down] { scale: 0.95; background-image: linear-gradient(var(--down, #7f7f7f59), var(--down, #7f7f7f59)); transition-duration: 60ms; }
 [data-down] > img { opacity: 0.75; }
+/* A row with a switch, and a link in a text, have no shape of their own to press in: the switch or the word answers. */
+:is(label, summary)[data-down], .underline[data-down] { scale: none; background-image: none; }
+.underline[data-down], summary[data-down] { opacity: .55; }
+[data-slot="switch-thumb"] { transform-origin: center; }
+label[data-down] [data-slot="switch-thumb"], [data-slot="switch"][data-down] [data-slot="switch-thumb"] { scale: 1.18 1; }
+/* A list says at its own edges that more of it is there: the fade is as deep as what is still hidden, up to a line. */
+@property --over { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --under { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@keyframes over { from { --over: 0px; } to { --over: var(--deep, 1.75rem); } }
+@keyframes under { from { --under: var(--deep, 1.75rem); } to { --under: 0px; } }
+.scrolls { mask-image: linear-gradient(#0000 var(--head, 0px), #000 calc(var(--head, 0px) + var(--over)), #000 calc(100% - var(--under)), #0000); }
+/* Two blocks, because the build would fold the timeline into the short form, which no browser reads. */
+@supports (animation-timeline: scroll(self)) { .scrolls { animation: over 1s linear both, under 1s linear both; } }
+@supports (animation-range: 0 1rem) { .scrolls { animation-timeline: scroll(self), scroll(self); animation-range: 0 3rem, calc(100% - 3rem) 100%; } }
