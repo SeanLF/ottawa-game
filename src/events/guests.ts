@@ -4,7 +4,8 @@ import type { Move } from "./moves.ts";
 
 /** How a guest of Canada Day comes: a red or a white shirt, perhaps with a leaf on it and on the cheeks, perhaps a small flag in the hand. */
 export interface Look { wear: Wear; flag: boolean }
-const RED = 0xc4141c, WHITE = 0xeceae4, SHARE = { red: 0.62, leafed: 0.6, painted: 0.4, flag: 0.45 } as const;
+export const RED = 0xc4141c;
+const WHITE = 0xeceae4, SHARE = { red: 0.62, leafed: 0.6, painted: 0.4, flag: 0.45 } as const;
 export const lookOf = (seed: number): Look => ({ wear: tee(toss(seed, 31) < SHARE.red ? RED : WHITE, toss(seed, 32) < SHARE.leafed, toss(seed, 33) < SHARE.painted), flag: toss(seed, 34) < SHARE.flag });
 /** So long somebody keeps doing one thing, so many of them wave their flag at a time, and so many hold their phone up. Nobody points: a crowd with stretched arms looks like something else. */
 const TURN = 7, WAVES = 0.45, FILMS = 0.2, /** Not all see it in the same second. */ LATE = 4, HANDS = new Set(["stand", "hear", "talk", "phone", "waves"]);

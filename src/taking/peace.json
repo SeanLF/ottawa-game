@@ -1,7 +1,7 @@
 {
-  "why": "Where no weapon is drawn, nobody is hit from farther off and no officer shoots: round the War Memorial and on the whole of Parliament Hill, because of what happened there in October 2014; and on 1 July everywhere in the crowd of src/events/mass/areas.json. `memorial`: metres round it. `hill`: its outline from the fence on Wellington Street to the river, with West Block. `crowd`: metres round the crowd of that day.",
+  "why": "Where no weapon is drawn, nobody is hit from farther off and no officer shoots: round the War Memorial and on the whole of Parliament Hill, because of what happened there in October 2014; and on 1 July everywhere in the crowd of src/events/mass/areas.json. `memorial`: metres round it. `hill`: its outline from the fence on Wellington Street to the river, with West Block. `crowd`: metres round the crowd of that day; nothing is stolen there either.",
   "memorial": 70,
   "crowd": 80,
   "hill": [[-340, 179], [-400, 310], [-410, 590], [-240, 720], [60, 600], [125, 450]],
-  "says": { "memorial": "Not here. A soldier is buried here.", "hill": "No weapons on the Hill", "crowd": "Not on Canada Day", "inside": "Weapons stay away in here" }
+  "says": { "memorial": "Not here. A soldier is buried here.", "hill": "No weapons on the Hill", "crowd": "Not on Canada Day", "theft": "No stealing on Canada Day", "inside": "Weapons stay away in here" }
 }
