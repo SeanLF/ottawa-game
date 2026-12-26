@@ -1,0 +1,9 @@
+{
+  "way": 0.6, "late": 0.4, "caught": 0.14, "tells": 0.3,
+  "rows": [
+    { "id": "rear", "says": "Rear", "rides": ["horse"], "starts": "ground", "way": null, "speed": [0, 0.6], "seconds": 2.5, "take": "rear", "points": 20 },
+    { "id": "kickflip", "says": "Kickflip", "rides": ["board"], "starts": "air", "way": [-1, 0], "speed": [0, 40], "seconds": 0.56, "deck": { "roll": 360, "drops": 0.16 }, "tucks": 0.24, "points": 30 },
+    { "id": "wheelie", "says": "Wheelie", "rides": ["bike", "ebike", "cargo", "scooter", "motorcycle"], "starts": "ground", "way": [0, -1], "speed": [2, 45], "seconds": 6, "holds": { "pitch": 34, "rises": 0.4, "sinks": 0.35, "over": 62 }, "points": 15 }
+  ],
+  "axle": { "bike": [0.52, 0.35], "ebike": [0.54, 0.35], "cargo": [0.8, 0.3], "scooter": [0.45, 0.1], "motorcycle": [0.7, 0.32] }
+}

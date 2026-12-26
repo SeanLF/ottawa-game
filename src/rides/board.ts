@@ -3,6 +3,7 @@ import { uni } from "../core";
 import type { Drawer } from "../player/cycle";
 import { dark, dress, figure } from "../player/figure";
 import { nodded } from "./knock.ts";
+import { tuck } from "../tricks/tuck.ts";
 import type { Wheels } from "../player/move.ts";
 
 export interface About { id: string; bones: number; frames: number; acts: Record<string, readonly [first: number, count: number, fps: number, speed: number]>; board: { first: number; leans: number; rushes: number } }
@@ -25,11 +26,13 @@ const deck = (floor: THREE.IUniform<number>): THREE.Group => {
 };
 export const board = async (scene: THREE.Scene, row: Wheels): Promise<Drawer> => {
   const { id, bones, frames, board: { first, leans, rushes } } = await about(), floor = { value: 0 }, me = await figure(id, bones, frames, floor, id, false, true), all = new THREE.Group(), up = new THREE.Vector3(0, 1, 0), side = new THREE.Vector3(0, 0, 1), dive = new THREE.Quaternion(), within = (v: number, most: number) => Math.max(0, Math.min(most, (v + 1) / 2 * most));
-  let rush = 0, was = 0;
+  const plank = deck(floor), cells = new Float32Array(bones * 12), drawn = { cells, turns: [], hips: new THREE.Vector3(), share: 1, sinks: 0 };
+  let rush = 0, was = 0, rows: Uint16Array | null = null;
+  fetch(`/models/folk/${id}.bones`).then((r) => r.arrayBuffer()).then((b) => { rows = new Uint16Array(b); }).catch((e: unknown) => { console.warn("no knees on the board", String(e)); });
   me.whole.position.y = THICK + 0.012;
   all.name = "board";
   all.visible = false;
-  all.add(me.whole, deck(floor));
+  all.add(me.whole, plank);
   scene.add(all);
   return (dt, p) => {
     all.visible = p !== null;
@@ -39,6 +42,12 @@ export const board = async (scene: THREE.Scene, row: Wheels): Promise<Drawer> =>
     floor.value = p.z;
     all.position.set(p.x, p.z + row.hover + Math.sin(t * 1.9) * 0.018 + lift, -p.y);
     all.quaternion.setFromAxisAngle(up, p.face).multiply(dive.setFromAxisAngle(side, -tip));
-    me.play([first + low * leans, leans, 0, 0], lean, [first + (low + 1) * leans, leans, 0, 0], lean, push - low);
+    const { trick } = p;
+    plank.position.y = -(trick?.drops ?? 0);
+    plank.rotation.set(trick?.roll ?? 0, trick?.yaw ?? 0, 0, "YXZ");
+    /** In a trick he draws up his knees, so he stands in the nearest of his poses with his legs bent further. */
+    const bends = trick && trick.tucks > 0 && rows !== null;
+    if (bends) { const o = (first + Math.round(push) * leans + Math.round(lean)) * bones * 12; for (let q = 0; q < cells.length; q += 1) cells[q] = THREE.DataUtils.fromHalfFloat(rows![o + q]); tuck(cells, trick.tucks); }
+    me.play([first + low * leans, leans, 0, 0], lean, [first + (low + 1) * leans, leans, 0, 0], lean, push - low, bends ? drawn : null);
   };
 };

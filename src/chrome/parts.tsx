@@ -44,11 +44,11 @@ const Row = ({ says, also, how }: { says: string; also: string | null; how: How[
 );
 
 /** The quiet card at the end of a round: one title, a few numbers, one button. */
-const Ending = ({ title, facts, note }: End) => (
-  <Card role="dialog" aria-label={title} className="absolute top-1/2 left-1/2 w-76 max-w-[calc(100vw-1.75rem)] -translate-1/2 gap-4 p-6 shadow-raise ring-0 transition-[opacity,translate] duration-300 ease-sheet starting:translate-y-[calc(-50%+6px)] starting:opacity-0">
-    <div className="grid gap-0.5 text-center"><h2 className="text-[1.375rem] font-semibold tabular-nums">{title}</h2>{note && <p className="text-[0.8125rem] text-muted-foreground">{note}</p>}</div>
-    <dl className="grid gap-1.5 text-[0.9375rem]">{facts.map((f) => <div key={f.says} className="flex justify-between"><dt className="text-muted-foreground">{f.says}</dt><dd className="font-semibold tabular-nums">{f.value}</dd></div>)}</dl>
-    <Act action="again" size="lg" onClick={() => input.run("again")} className="w-full touch:h-11">Again</Act>
+const Ending = ({ title, facts, note, extra, done }: End) => (
+  <Card role="dialog" aria-label={say(title)} className="absolute top-1/2 left-1/2 w-76 max-w-[calc(100vw-1.75rem)] -translate-1/2 gap-4 p-6 shadow-raise ring-0 transition-[opacity,translate] duration-300 ease-sheet starting:translate-y-[calc(-50%+6px)] starting:opacity-0">
+    <div className="grid gap-0.5 text-center"><h2 className="text-[1.375rem] font-semibold tabular-nums">{say(title)}</h2>{note && <p className="text-[0.8125rem] text-muted-foreground">{say(note)}</p>}{extra && <p className="text-[0.8125rem] text-muted-foreground">{say(extra)}</p>}</div>
+    <dl className="grid gap-1.5 text-[0.9375rem]">{facts.map((f) => <div key={f.says} className="flex justify-between"><dt className="text-muted-foreground">{say(f.says)}</dt><dd className="font-semibold tabular-nums">{f.value}</dd></div>)}</dl>
+    {done ? <Button onClick={done} className="w-full touch:h-11">Done</Button> : <Act action="again" size="lg" onClick={() => input.run("again")} className="w-full touch:h-11">Again</Act>}
   </Card>
 );
 /** Arrested, or taken out: the word, one sentence, the bill beside it, and at the bottom one panel with what he can answer. */
@@ -75,7 +75,7 @@ const Verdict = ({ title, words, owes, asks, court }: { title: string; court: bo
 const Round = () => {
   const now = useView("game"), busy = [useView("finding"), useView("telling"), useView("map") === "large", useView("sheet") !== "none"].some(Boolean);
   if (!now) return null;
-  const { arrows = [], sight, hits, hurts, line, again, dims, drained, court = false, title, words = "", asks = [], owes = [], mail, end, hit } = now;
+  const { arrows = [], sight, hits, hurts, line, again, dims, drained, court = false, title, words = "", asks = [], owes = [], mail, end, hit, intro, task } = now;
   return (
     <>
       {dims !== undefined && <i aria-hidden data-stays className={cn("pointer-events-none! fixed inset-0 bg-black transition-opacity duration-300 ease-out", dims ? "opacity-100" : "opacity-0")} />}
@@ -98,6 +98,20 @@ const Round = () => {
           <svg viewBox="0 0 24 24" className="absolute -top-4 -left-4 size-8 fill-[#d52b1e] stroke-white stroke-[1.5] drop-shadow-[0_1px_3px_#0008]" style={{ rotate: `${turn.toFixed(2)}rad` }}><path strokeLinejoin="round" d="M12 3L20 19L12 15L4 19Z" /></svg>
         </span>
       ))}
+      {!busy && task && (
+        <Card className="absolute bottom-17 left-5 max-w-[calc(100vw-2.5rem)] flex-row items-center gap-3 px-4 py-2 ring-0">
+          <span className="text-sm font-semibold">{say(task.says)}</span>
+          <time className="text-sm tabular-nums text-muted-foreground">{task.time}</time>
+          <Button variant="ghost" size="sm" onClick={task.leave}>Leave trial</Button>
+        </Card>
+      )}
+      {intro && (
+        <Card role="dialog" aria-label={say(intro.title)} className="absolute top-1/2 left-1/2 w-max max-w-[calc(100vw-2rem)] -translate-1/2 gap-4 p-6 shadow-raise ring-0">
+          <h2 className="text-xl font-semibold">{say(intro.title)}</h2>
+          <p className="grid gap-1 text-sm">{intro.lines.map((words) => <span key={words}>{say(words)}</span>)}</p>
+          <div className="flex gap-2"><Act action="again" onClick={() => input.run("again")}>Start</Act><Button variant="ghost" onClick={intro.done}>Leave trial</Button></div>
+        </Card>
+      )}
       {end && <Ending {...end} />}
       {line && (
         <Card role="status" className="absolute bottom-24 left-1/2 w-max max-w-[calc(100vw-1.75rem)] max-[85rem]:bottom-36 max-[85rem]:[@media(min-height:44rem)]:bottom-56 -translate-x-1/2 flex-row items-center gap-3 py-2 pr-2 pl-4 text-[0.9375rem] font-semibold shadow-lift ring-0 transition-[opacity,translate] duration-200 ease-sheet starting:translate-y-1 starting:opacity-0">

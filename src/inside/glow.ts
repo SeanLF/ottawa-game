@@ -9,18 +9,20 @@ import type { Tint } from "./shell.ts";
 const SIDE = 768, FULL = 2.4, GRID = 3, SHOP = 0.46, UNDER = 0.24;
 const css = (t: Tint, a: number) => `rgba(${t.map((v) => Math.round(v * 255)).join(",")},${a})`;
 const read = `
-uniform highp sampler2DArray uGlow; uniform vec4 uGlowBox; uniform vec2 uGlowRise; uniform vec3 uGlowDay;
+uniform highp sampler2DArray uGlow; uniform vec4 uGlowBox; uniform vec2 uGlowRise; uniform vec3 uGlowDay; uniform float uAfterHours;
 vec3 glowAt(vec3 at, vec3 n) {
   float layer = step(uGlowRise.x, at.y) + step(uGlowRise.y, at.y);
   vec4 g = textureLod(uGlow, vec3((vec2(at.x, -at.z) + vec2(n.x, -n.z) * 0.35 - uGlowBox.xy) / uGlowBox.zw, layer), n.y < -0.4 ? 4.0 : 0.0);
   vec3 light = (g.rgb + g.a * uGlowDay) * ${FULL.toFixed(1)};
-  return n.y < -0.4 ? mix(vec3(1.62, 1.55, 1.44), light, 0.25) : mix(vec3(1.2, 1.12, 1.0), light, 0.62 + 0.38 * smoothstep(0.3, 0.8, n.y));
+  vec3 normal = n.y < -0.4 ? mix(vec3(1.62, 1.55, 1.44), light, 0.25) : mix(vec3(1.2, 1.12, 1.0), light, 0.62 + 0.38 * smoothstep(0.3, 0.8, n.y));
+  float pool = smoothstep(0.22, 0.65, g.r);
+  return mix(normal, vec3(0.14, 0.13, 0.12) + pool * vec3(0.34, 0.24, 0.14), uAfterHours);
 }`;
 /** The light of the halls, painted once per floor: pools under the lamps, light from the shop windows, daylight under the skylights, darker edges. */
 export const glow = (plan: Plan) => {
   const xs = plan.outline.flat().map((p) => p[0]), ys = plan.outline.flat().map((p) => p[1]), x0 = Math.min(...xs) - 6, y0 = Math.min(...ys) - 6, wide = Math.max(Math.max(...xs) - x0, Math.max(...ys) - y0) + 6, px = SIDE / wide, floors = plan.stories.map((s) => s.floor);
   const fresh = () => { const t = new THREE.DataArrayTexture(new Uint8Array(SIDE * SIDE * 4 * plan.stories.length).fill(110), SIDE, SIDE, plan.stories.length); Object.assign(t, { minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: true, needsUpdate: true }); return t; }, blank = fresh(), done = new WeakSet<THREE.Material>();
-  const uniforms = { uGlow: { value: blank }, uGlowBox: { value: new THREE.Vector4(x0, y0, wide, wide) }, uGlowRise: { value: new THREE.Vector2((floors[1] ?? 1e6) - 0.3, (floors[2] ?? 1e6) - 0.3) }, uGlowDay: { value: new THREE.Color(0.8, 0.88, 1) } };
+  const uniforms = { uAfterHours: { value: 0 }, uGlow: { value: blank }, uGlowBox: { value: new THREE.Vector4(x0, y0, wide, wide) }, uGlowRise: { value: new THREE.Vector2((floors[1] ?? 1e6) - 0.3, (floors[2] ?? 1e6) - 0.3) }, uGlowDay: { value: new THREE.Color(0.8, 0.88, 1) } };
   const canvas = () => { const c = document.createElement("canvas"); c.width = c.height = SIDE; const g = c.getContext("2d", { willReadFrequently: true }) as CanvasRenderingContext2D; g.setTransform(px, 0, 0, px, -x0 * px, -y0 * px); g.lineCap = "round"; g.lineJoin = "round"; return g; };
   const shape = (g: CanvasRenderingContext2D, plates: Plate[]) => { g.beginPath(); for (const p of plates) for (const r of [p.outer, ...p.holes]) { r.forEach(([x, y], k) => { if (k) g.lineTo(x, y); else g.moveTo(x, y); }); g.closePath(); } };
   const lines = (g: CanvasRenderingContext2D, all: Segment[]) => { g.beginPath(); for (const [ax, ay, bx, by] of all) { g.moveTo(ax, ay); g.lineTo(bx, by); } };
@@ -88,9 +90,9 @@ export const glow = (plan: Plan) => {
     m.onBeforeCompile = (shader, renderer) => {
       was.call(m, shader, renderer);
       Object.assign(shader.uniforms, uniforms);
-      shader.fragmentShader = shader.fragmentShader.replace("void main() {", `${read}\nvoid main() {`).replace("#include <aomap_fragment>", "#include <aomap_fragment>\nvec3 pool1 = glowAt(cameraPosition - (vec4(vViewPosition, 0.0) * viewMatrix).xyz, inverseTransformDirection(normal, viewMatrix)); reflectedLight.directDiffuse *= pool1; reflectedLight.indirectDiffuse *= pool1; reflectedLight.directSpecular *= pool1; reflectedLight.indirectSpecular *= pool1;");
+      shader.fragmentShader = shader.fragmentShader.replace("void main() {", `${read}\nvoid main() {`).replace("#include <aomap_fragment>", "#include <aomap_fragment>\nvec3 pool1 = glowAt(cameraPosition - (vec4(vViewPosition, 0.0) * viewMatrix).xyz, inverseTransformDirection(normal, viewMatrix)); totalEmissiveRadiance *= mix(1.0, 0.13, uAfterHours); reflectedLight.directDiffuse *= pool1; reflectedLight.indirectDiffuse *= pool1; reflectedLight.directSpecular *= pool1; reflectedLight.indirectSpecular *= pool1;");
     };
   };
-  return { paint, dress, show: (map: THREE.DataArrayTexture | null) => { uniforms.uGlow.value = map ?? blank; }, day: uniforms.uGlowDay.value };
+  return { night: uniforms.uAfterHours, paint, dress, show: (map: THREE.DataArrayTexture | null) => { uniforms.uGlow.value = map ?? blank; }, day: uniforms.uGlowDay.value };
 };
 export type Glow = ReturnType<typeof glow>;

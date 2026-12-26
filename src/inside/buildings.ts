@@ -2,6 +2,7 @@ import type * as THREE from "three";
 import { me } from "../core";
 import { world } from "../world";
 import { raise } from "../raised";
+import { porched } from "../through";
 import { cheeksOf, floorsOf } from "./approach";
 import { apart, type Blueprint, planOf, type Style, staged } from "./blueprint";
 import { hall } from "./hall";
@@ -14,6 +15,7 @@ import { LEVEL } from "./layout";
 import type { Point } from "./plan";
 import type { Stand } from "./rooms";
 import { cities } from "./premises";
+import { porchOf } from "./porches";
 import { portal } from "./portal";
 import { street } from "./street";
 import type { Block } from "../city/block";
@@ -27,6 +29,7 @@ interface City { outdoors: THREE.Scene; renderer: THREE.WebGLRenderer; camera: T
 export const buildings = ({ outdoors, renderer, camera, mall, past, stand, blocks, height, frees }: City) => {
   const sites: Site[] = HALLS.map((h) => ({ h, outline: planOf(h).outline, now: null, next: null })), style = (): Style => world.get().style, stood = ({ h }: Site): boolean => h.cities.includes(style()), centre = (): Inside | null => (past() ? null : mall());
   for (const { h } of sites) if (h.approach) raise(floorsOf(h), cheeksOf(h), { alone: true, stands: () => h.cities.includes(style()) });
+  for (const porch of HALLS.map(porchOf)) if (porch) porched(porch);
   const knocks = HALLS.filter((h) => h.visits).map(knock);
   let view: ReturnType<typeof portal> | null = null;
   const lens = (): ReturnType<typeof portal> => (view ??= portal(renderer));

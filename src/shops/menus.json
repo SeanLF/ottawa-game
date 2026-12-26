@@ -18,7 +18,7 @@
       { "says": "Mains", "dishes": ["fish-and-chips", "burger", "bangers", "shepherds-pie"] },
       { "says": "Sweets and drinks", "dishes": ["toffee-pudding", "beer", "ginger-beer", "tap-water"] }
     ] },
-    "vietnamese": { "says": "Vietnamese kitchen", "from": ["vietnamese_restaurant"], "called": ["pho", "phở", "banh mi", "vietnamese"], "sections": [
+    "vietnamese": { "says": "Vietnamese kitchen", "from": ["vietnamese_restaurant"], "called": ["pho", "phở", "banh mi", "bánh mì", "vietnamese"], "sections": [
       { "says": "Starters", "dishes": ["fresh-rolls", "spring-rolls", "papaya-salad", "banh-xeo"] },
       { "says": "Mains", "dishes": ["pho", "vermicelli", "broken-rice", "banh-mi"] },
       { "says": "Sweets and drinks", "dishes": ["che", "iced-coffee", "jasmine-tea", "tap-water"] }
@@ -42,6 +42,42 @@
     "japanese": { "says": "Japanese kitchen", "from": ["japanese_restaurant", "sushi_restaurant"], "called": ["sushi", "shushi", "ramen", "japanese", "izakaya", "teriyaki"], "sections": [
       { "says": "Sushi and noodles", "dishes": ["nigiri", "maki", "avocado-rolls", "ramen"] },
       { "says": "On the side", "dishes": ["miso-soup", "edamame", "green-tea", "tap-water"] }
+    ] },
+    "korean": { "says": "Korean kitchen", "from": ["korean_restaurant"], "called": ["korean"], "sections": [
+      { "says": "Mains", "dishes": ["bibimbap", "bulgogi", "kimchi-stew", "korean-chicken"] },
+      { "says": "On the side", "dishes": ["scallion-pancake", "kimbap", "kimchi", "tap-water"] }
+    ] },
+    "thai": { "says": "Thai kitchen", "from": ["thai_restaurant"], "called": ["thai", "thaï"], "sections": [
+      { "says": "Mains", "dishes": ["pad-thai", "green-curry", "basil-chicken", "vegetable-curry"] },
+      { "says": "Before and after", "dishes": ["tom-yum", "spring-rolls", "mango-sticky-rice", "tap-water"] }
+    ] },
+    "mexican": { "says": "Mexican kitchen", "from": ["mexican_restaurant", "taco_restaurant", "texmex_restaurant"], "called": ["mexican", "taco", "tacos", "burrito"], "sections": [
+      { "says": "Mains", "dishes": ["tacos", "burrito", "quesadilla", "enchiladas"] },
+      { "says": "On the side", "dishes": ["guacamole", "churros", "hibiscus", "tap-water"] }
+    ] },
+    "tagines": { "says": "Tagines and kebabs", "from": ["moroccan_restaurant", "persian_restaurant", "turkish_restaurant", "afghani_restaurant"], "called": ["moroccan", "morocco", "persian", "turkish", "tajine"], "sections": [
+      { "says": "Mains", "dishes": ["tagine", "saffron-kebab", "couscous", "shish-taouk"] },
+      { "says": "Before and after", "dishes": ["lentil-soup", "baklava", "mint-tea", "tap-water"] }
+    ] },
+    "burgers": { "says": "Burgers and fries", "from": ["burger_restaurant"], "called": ["burger", "burgers"], "sections": [
+      { "says": "Burgers, and poutine", "dishes": ["cheeseburger", "chicken-burger", "veggie-burger", "poutine"] },
+      { "says": "On the side", "dishes": ["fries", "onion-rings", "milkshake", "tap-water"] }
+    ] },
+    "ice-cream": { "says": "Ice cream parlour", "from": ["ice_cream_shop", "gelato_shop", "frozen_yogurt_shop"], "called": ["ice cream", "gelato", "gelateria"], "sections": [
+      { "says": "By the scoop", "dishes": ["chocolate-ice", "sorbet", "sundae", "apple-cake"] },
+      { "says": "Larger plans", "dishes": ["banana-split", "waffle", "milkshake", "tap-water"] }
+    ] },
+    "bakery": { "says": "Bakery", "from": ["bakery", "bagel_shop", "cupcake_shop"], "called": ["bakery", "bakeries", "patisserie", "boulangerie", "bagel"], "sections": [
+      { "says": "From the oven", "dishes": ["croissant", "cinnamon-roll", "butter-tarts", "cookies"] },
+      { "says": "Savoury, and to drink", "dishes": ["quiche", "bagel", "cappuccino", "tap-water"] }
+    ] },
+    "diner": { "says": "Diner", "from": ["breakfast_and_brunch_restaurant", "pancake_house"], "called": ["diner"], "sections": [
+      { "says": "Breakfast, all day", "dishes": ["pancakes", "bacon-and-eggs", "omelette", "eggs-benedict"] },
+      { "says": "On the side", "dishes": ["french-toast", "orange-juice", "coffee", "tap-water"] }
+    ] },
+    "cafe": { "says": "Café", "from": ["cafe", "coffee_shop"], "called": ["coffee"], "sections": [
+      { "says": "To eat", "dishes": ["croissant", "blueberry-muffin", "carrot-cake", "grilled-cheese"] },
+      { "says": "To drink", "dishes": ["cappuccino", "hot-chocolate", "chai", "tap-water"] }
     ] }
   },
   "dishes": {
@@ -118,6 +154,55 @@
     "ramen": { "says": "Ramen", "line": "Long noodles, longer broth. Slurping is polite.", "price": 19, "warmth": "hot" },
     "miso-soup": { "says": "Miso soup", "line": "Small, warm, and over too soon.", "price": 5, "warmth": "hot" },
     "edamame": { "says": "Edamame", "line": "Salt outside, beans inside. Leave the pods.", "price": 7, "warmth": "cold", "veg": true },
-    "green-tea": { "says": "Green tea", "line": "Keeps the cup warm, and your hands.", "price": 4, "warmth": "hot" }
+    "green-tea": { "says": "Green tea", "line": "Keeps the cup warm, and your hands.", "price": 4, "warmth": "hot" },
+    "bibimbap": { "says": "Bibimbap", "line": "Arranged beautifully, so that you can stir it.", "price": 17, "warmth": "hot" },
+    "bulgogi": { "says": "Bulgogi", "line": "Thin beef, sweet soy, gone in minutes.", "price": 21, "warmth": "hot" },
+    "kimchi-stew": { "says": "Kimchi stew", "line": "Arrives boiling, and means it.", "price": 16, "warmth": "hot" },
+    "korean-chicken": { "says": "Korean fried chicken", "line": "Fried twice, for anybody who doubted the first time.", "price": 19, "warmth": "hot" },
+    "scallion-pancake": { "says": "Green onion pancake", "line": "Crisp edges. The edges go first.", "price": 14, "warmth": "hot", "veg": true },
+    "kimbap": { "says": "Kimbap", "line": "Made for train rides. Works at tables too.", "price": 11, "warmth": "cold" },
+    "kimchi": { "says": "Kimchi", "line": "Cabbage with a long past.", "price": 5, "warmth": "cold" },
+    "pad-thai": { "says": "Pad thai", "line": "Squeeze the lime first, then decide.", "price": 17, "warmth": "hot" },
+    "green-curry": { "says": "Green curry", "line": "Coconut milk. It is hotter than it looks.", "price": 18, "warmth": "hot" },
+    "basil-chicken": { "says": "Chicken with holy basil", "line": "Ask for mild and you get medium.", "price": 17, "warmth": "hot" },
+    "tom-yum": { "says": "Tom yum soup", "line": "Sour, hot, and good for a blocked nose.", "price": 10, "warmth": "hot" },
+    "mango-sticky-rice": { "says": "Mango with sticky rice", "line": "The mango had a long trip. Be kind to it.", "price": 10, "warmth": "cold", "veg": true },
+    "tacos": { "says": "Tacos", "line": "Tilt your head, not the taco.", "price": 15, "warmth": "hot" },
+    "burrito": { "says": "Burrito", "line": "The whole lunch, in a blanket.", "price": 15, "warmth": "hot" },
+    "quesadilla": { "says": "Cheese quesadilla", "line": "Mostly cheese. No complaints so far.", "price": 13, "warmth": "hot", "veg": true },
+    "enchiladas": { "says": "Enchiladas", "line": "Needs a fork, and possibly a nap.", "price": 18, "warmth": "hot" },
+    "guacamole": { "says": "Guacamole and chips", "line": "Green for about ten minutes, so be quick.", "price": 11, "warmth": "cold", "veg": true },
+    "churros": { "says": "Churros", "line": "Cinnamon sugar, on you and on the table.", "price": 8, "warmth": "hot", "veg": true },
+    "hibiscus": { "says": "Iced hibiscus tea", "line": "Red, tart, and hard on white shirts.", "price": 5, "warmth": "cold" },
+    "tagine": { "says": "Chicken tagine with olives", "line": "The lid comes off at the table. Lean back.", "price": 23, "warmth": "hot" },
+    "saffron-kebab": { "says": "Kebab with saffron rice", "line": "The tomato is grilled too, and not for show.", "price": 21, "warmth": "hot" },
+    "couscous": { "says": "Couscous with vegetables", "line": "Seven vegetables. Count them.", "price": 18, "warmth": "hot", "veg": true },
+    "cheeseburger": { "says": "Cheeseburger", "line": "Two hands, three napkins.", "price": 14, "warmth": "hot" },
+    "chicken-burger": { "says": "Fried chicken burger", "line": "Louder than the beef one.", "price": 15, "warmth": "hot" },
+    "fries": { "says": "French fries", "line": "Nobody ever ate just the one.", "price": 6, "warmth": "hot", "veg": true },
+    "apple-cake": { "says": "Warm apple cake", "line": "The cake is warm and the ice cream is not, for now.", "price": 9, "warmth": "cold", "veg": true },
+    "waffle": { "says": "Waffle with banana", "line": "Toffee sauce over everything, the plate included.", "price": 11, "warmth": "hot", "veg": true },
+    "chocolate-ice": { "says": "Chocolate ice cream", "line": "Two scoops, because one looks lonely.", "price": 7, "warmth": "cold", "veg": true },
+    "sorbet": { "says": "Fruit sorbet", "line": "No milk, all fruit, very cold.", "price": 6, "warmth": "cold", "veg": true },
+    "sundae": { "says": "Sundae", "line": "The cherry goes last, or first. It is your day.", "price": 9, "warmth": "cold", "veg": true },
+    "banana-split": { "says": "Banana split", "line": "The banana makes it a fruit salad.", "price": 11, "warmth": "cold", "veg": true },
+    "milkshake": { "says": "Milkshake", "line": "The straw has to work for this one.", "price": 8, "warmth": "cold" },
+    "hot-chocolate": { "says": "Hot chocolate", "line": "For February, and for anybody who has met it.", "price": 6, "warmth": "hot" },
+    "croissant": { "says": "Croissant", "line": "Leaves crumbs as proof.", "price": 4, "warmth": "cold", "veg": true },
+    "cinnamon-roll": { "says": "Cinnamon roll", "line": "Start outside. The middle is the reward.", "price": 6, "warmth": "hot", "veg": true },
+    "butter-tarts": { "says": "Butter tart", "line": "Raisins or no raisins: families have split over it.", "price": 4, "warmth": "cold", "veg": true },
+    "cookies": { "says": "Chocolate chip cookie", "line": "Bigger than your plan.", "price": 3, "warmth": "cold", "veg": true },
+    "quiche": { "says": "Quiche", "line": "Eggs and cream in a crust. Lunch, officially.", "price": 9, "warmth": "hot", "veg": true },
+    "bagel": { "says": "Bagel with cream cheese", "line": "Boiled, then baked, then argued about with Montreal.", "price": 7, "warmth": "cold", "veg": true },
+    "cappuccino": { "says": "Cappuccino", "line": "Mostly foam. The foam is the point.", "price": 5, "warmth": "hot" },
+    "pancakes": { "says": "Pancakes", "line": "Real maple syrup. We would not dare otherwise.", "price": 14, "warmth": "hot", "veg": true },
+    "bacon-and-eggs": { "says": "Bacon and eggs", "line": "The eggs come the way you say, more or less.", "price": 15, "warmth": "hot" },
+    "omelette": { "says": "Spinach omelette", "line": "Three eggs, folded with care, and toast.", "price": 14, "warmth": "hot", "veg": true },
+    "eggs-benedict": { "says": "Eggs Benedict", "line": "Two poached eggs under a blanket of butter.", "price": 19, "warmth": "hot" },
+    "french-toast": { "says": "French toast", "line": "Yesterday's bread, much improved.", "price": 13, "warmth": "hot", "veg": true },
+    "orange-juice": { "says": "Orange juice", "line": "Counts as a vitamin.", "price": 5, "warmth": "cold" },
+    "coffee": { "says": "Filter coffee", "line": "Refilled before you notice it is empty.", "price": 3, "warmth": "hot" },
+    "blueberry-muffin": { "says": "Blueberry muffin", "line": "Cake that is allowed at breakfast.", "price": 4, "warmth": "cold", "veg": true },
+    "grilled-cheese": { "says": "Grilled cheese sandwich", "line": "Butter outside, cheddar inside, done.", "price": 11, "warmth": "hot", "veg": true }
   }
 }
