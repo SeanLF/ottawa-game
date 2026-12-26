@@ -35,7 +35,7 @@ export const start: Module["start"] = async (stage, row) => {
   const n = numbers.parse(row.numbers), rules: Rules = { each: n.each, starts: n.starts, band: [n.near, n.far], keep: n.keep, radius: n.radius, pace: n.pace, runs: n.runs, out: n.out, safe: n.safe, hides: [n.hidesLeast, n.hidesMost], aims: [n.aimsLeast, n.aimsMost], peeks: n.peeks, settles: n.settles, every: [n.everyLeast, n.everyMost], miss: n.miss, speed: n.speed, tones: TONES };
   if (!stage.view) throw new Error("paintball needs a picture");
   const { view } = stage, { scene, camera } = view, crowd = stage.crowd(), sounds = noise(), all = await players(stage, scene, rules), paint = splats(scene, TONES), air = balls(scene, TONES, rules.speed), mist = puffs(scene), glass = goggles(scene, paint.map), fun = new Map<Person, Fun>(), muzzle = new THREE.Vector3(), from3 = new THREE.Vector3(), way3 = new THREE.Vector3(), tint = new THREE.Color();
-  const got = { hits: 0, hurts: 0 }, mark = marker(scene, "#654283");
+  const got = { hits: 0, hurts: 0 }, mark = marker(scene);
   const address = new URLSearchParams(location.search), preview = address.has("still") && address.get("paintPlace") === "2";
   const rejected: Place[][] = Array.from({ length: n.places }, () => []);
   let origin = { x: me.x, y: me.y };
@@ -167,12 +167,12 @@ export const start: Module["start"] = async (stage, row) => {
         }
       }
       const flag = begun >= 0 && !over ? target().place : null;
-      mark.show(flag, stage.ground);
+      mark.show(flag, stage.ground, match.team === null ? undefined : DOTS[match.team]);
       const rides = stage.street()?.rides;
       paint.drive((r) => !!rides?.includes(r as (typeof rides)[number]));
       mist.step();
       glass.step(camera);
-      lights.now = [...all.list().filter((b) => b.mind.does !== "out").map((b) => ({ x: b.p.x, y: b.p.y, tone: DOTS[b.team] })), ...(flag ? [{ ...flag, tone: "#654283" }] : [])];
+      lights.now = [...all.list().filter((b) => b.mind.does !== "out").map((b) => ({ x: b.p.x, y: b.p.y, tone: DOTS[b.team] })), ...(flag ? [{ ...flag, tone: match.team === null ? "#3a3d42" : DOTS[match.team] }] : [])];
       const { up, aim, rounds } = gun.state(), now: Board = { ...(flag && { capture: { name: flag.name, place: match.place + 1, total: n.places, share: Math.round(match.held / n.capture * 100), tone: match.team === null ? undefined : DOTS[match.team] } }), counts: [{ says: "Paint", value: rounds }, { says: TEAMS[0], value: match.score[0], tone: DOTS[0] }, { says: TEAMS[1], value: match.score[1], tone: DOTS[1] }], sight: up ? (aim > 0.5 ? "aim" : "hip") : "off", hits: got.hits, hurts: got.hurts, line: lineOf(t), again: over !== "" }, key = JSON.stringify(now);
       if (key !== told) { told = key; stage.board(now); }
     },

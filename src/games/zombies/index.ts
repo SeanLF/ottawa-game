@@ -142,7 +142,7 @@ export const start: Module["start"] = async (stage, row) => {
   gun?.fetch(weapon());
   /** A shot or a scream: whoever hears it leaves what it was after and comes for him, faster for a while. */
   const draws = (x: number, y: number, far: number, t: number): void => { for (const b of undead) { const m = mindOf(b); if (Math.hypot(b.x - x, b.y - y) < far) { if (!m.his) m.quick = t + DRAWN; m.his = true; } } };
-  const coming = horde({ stage, crowd, rules, waves, first, well: () => crowd.people.filter((p) => isWell(p) && hunted(p) && !crowd.child(p)), enters: (p, sort) => {
+  const coming = horde({ stage, crowd, rules, waves, first, quiet: quietly && address.get("zombieWave") === "quiet", well: () => crowd.people.filter((p) => isWell(p) && hunted(p) && !crowd.child(p)), enters: (p, sort) => {
     const m = mindOf(p), t = uni.uT.value;
     occupied += 1;
     previous.add(p);
@@ -330,7 +330,7 @@ export const start: Module["start"] = async (stage, row) => {
       if (!over && bitten >= hearts()) finish(t);
       const age = ends ? performance.now() / 1000 - ends.since : 0, card = ends !== null && falls(age).card;
       if (ends?.bitten) { me.x = lay.x; me.y = lay.y; }
-      const { up: held, aim, rounds, hits } = gun?.state() ?? { up: false, aim: 0, rounds: 0, hits: 0 }, at = coming.state(), row = runs(run, t), board: Board = { ...(!over && { arrows: undead.map((b) => ({ b, far: Math.hypot(b.x - me.x, b.y - me.y) })).filter(({ far }) => far < WARNS).sort((p, q) => p.far - q.far).slice(0, 3).map(({ b }) => aside(me, me.look, b, HALF)).filter((turn) => turn !== null).map((turn) => Math.round(turn * 10) / 10) }), hearts: [Math.max(0, hearts() - bitten), hearts()], counts: [...(rounds === null ? [] : [{ says: "Rounds", value: rounds }]), { says: "Current wave", value: at?.phase === "rests" ? at.wave : (at?.wave ?? first) + 1 }, { says: "Zombies left", value: (at?.phase === "comes" ? at.left : 0) + undead.length + sick }, { says: "People", value: well }, ...(row < ROW ? [] : [{ says: "In a row", value: row }])], sight: held ? (aim > 0.5 ? "aim" : "hip") : "off", hits, hurts: bitten, line: lineOf(t), drained: ends?.bitten ?? false, end: card ? ends?.end : undefined, again: card && over !== "" }, key = JSON.stringify(board);
+      const { up: held, aim, rounds, hits } = gun?.state() ?? { up: false, aim: 0, rounds: 0, hits: 0 }, at = coming.state(), row = runs(run, t), board: Board = { ...(!over && { arrows: undead.map((b) => ({ b, far: Math.hypot(b.x - me.x, b.y - me.y) })).filter(({ far }) => far < WARNS).sort((p, q) => p.far - q.far).slice(0, 3).map(({ b }) => aside(me, me.look, b, HALF)).filter((turn) => turn !== null).map((turn) => Math.round(turn * 10) / 10) }), hearts: [Math.max(0, hearts() - bitten), hearts()], counts: [...(rounds === null ? [] : [{ says: "Rounds", value: rounds }]), { says: "Current wave", value: at?.phase === "rests" ? at.wave : (at?.wave ?? first) + 1 }, at?.phase === "rests" && !undead.length ? { says: "Seconds to the next wave", value: Math.max(0, Math.ceil(rules.rest - (t - at.since))) } : { says: "Zombies left", value: (at?.phase === "comes" ? at.left : 0) + undead.length + sick }, { says: "People", value: well }, ...(row < ROW ? [] : [{ says: "In a row", value: row }])], sight: held ? (aim > 0.5 ? "aim" : "hip") : "off", hits, hurts: bitten, line: lineOf(t), drained: ends?.bitten ?? false, end: card ? ends?.end : undefined, again: card && over !== "" }, key = JSON.stringify(board);
       if (key !== told) { told = key; stage.board(board); }
     },
     eyes: (camera) => {

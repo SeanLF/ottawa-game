@@ -15,9 +15,9 @@ const STALE = 2.5, MOVED = 1, SOON = 0.25, LATELY = 3, FIRST = 3, AGAIN = 0.4, B
 /** A plain grown body; nobody in a uniform. */
 const PLAIN = /^(Fem|M)ale_Adult_\d+$/i;
 interface Rules { rest: number; near: number; far: number; lost: number; cap: number; placeNear: number; placeFar: number; arrival: number; stranded: number }
-interface Site { stage: Stage; crowd: Folk; rules: Rules; waves: readonly Wave[]; first: number; /** Grown people who can still turn. */ well: () => Person[]; /** One more of them is there, of this sort. */ enters: (p: Person, sort: string) => void }
+interface Site { stage: Stage; crowd: Folk; rules: Rules; waves: readonly Wave[]; first: number; /** Begins with the pause, for a look at it. */ quiet?: boolean; /** Grown people who can still turn. */ well: () => Person[]; /** One more of them is there, of this sort. */ enters: (p: Person, sort: string) => void }
 /** Brings them on: which wave it is, who comes next, from where, and the way each of them takes to him. */
-export const horde = ({ stage, crowd, rules, waves, first, well, enters }: Site) => {
+export const horde = ({ stage, crowd, rules, waves, first, quiet, well, enters }: Site) => {
   const lately: number[] = [], ground = kept((x, y) => stage.built(x, y) && stage.free(x, y) && !stage.highway(x, y) && !protectedPlace({ x, y })), ids = new Set<string>(), used: string[] = [];
   const frustum = new Frustum(), matrix = new Matrix4(), body = new Sphere(new Vector3(), 2);
   const seen = (x: number, y: number): boolean => {
@@ -60,7 +60,7 @@ export const horde = ({ stage, crowd, rules, waves, first, well, enters }: Site)
     /** `left`: how many of them are about or about to turn. */
     step: (t: number, you: Spot | null, left: number): void => {
       if (!you) return;
-      now ??= begins(t, first);
+      now ??= quiet ? { ...begins(t, 1), phase: "rests" } : begins(t, first);
       const before = now.phase;
       now = flows(now, waves, { t, left: left + called, rest: rules.rest });
       if (now.phase === "rests") {

@@ -1,16 +1,21 @@
 import * as THREE from "three";
+import { me } from "../core";
 import type { Place } from "./places";
 
-export const marker = (scene: THREE.Scene, color: string, flag = true) => {
+/** A free place is nobody's colour. The sign keeps its size on the screen, shows through houses, and goes when he stands before it. */
+const FREE = "#f4f1ea", TALL = 0.042, NEAR = 9, STEP = 10;
+
+export const marker = (scene: THREE.Scene, color = FREE, flag = true) => {
   const group = new THREE.Group(), canvas = document.createElement("canvas");
   canvas.width = 768;
   canvas.height = 96;
   const context = canvas.getContext("2d")!;
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
-  const label = new THREE.Sprite(new THREE.SpriteMaterial({ map: texture, depthWrite: false, toneMapped: false }));
-  label.position.y = 3;
-  label.scale.set(14, 1.75, 1);
+  const label = new THREE.Sprite(new THREE.SpriteMaterial({ map: texture, depthWrite: false, depthTest: false, toneMapped: false, sizeAttenuation: false, fog: false }));
+  label.renderOrder = 9;
+  label.position.y = 3.2;
+  label.scale.set(TALL * canvas.width / canvas.height, TALL, 1);
   const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 2.5, 8), new THREE.MeshBasicMaterial({ color: "#d8cbb8" }));
   pole.position.y = 1.25;
   const cloth = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 0.6), new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide }));
@@ -20,18 +25,21 @@ export const marker = (scene: THREE.Scene, color: string, flag = true) => {
   scene.add(group);
   let last = "";
   return {
-    show: (at: Place | null, ground: (x: number, y: number) => number): void => {
+    show: (at: Place | null, ground: (x: number, y: number) => number, tone = color): void => {
       group.visible = !!at;
       if (!at) return;
       group.position.set(at.x, ground(at.x, at.y), -at.y);
-      if (at.name === last) return;
-      last = at.name;
+      cloth.material.color.set(tone);
+      const far = Math.hypot(at.x - me.x, at.y - me.y), says = `${at.name}, ${Math.ceil(far / STEP) * STEP} m`;
+      label.visible = far > NEAR;
+      if (says === last) return;
+      last = says;
       context.clearRect(0, 0, canvas.width, canvas.height);
-      context.font = "bold 42px sans-serif";
+      context.font = "600 42px -apple-system, system-ui, sans-serif";
       const width = Math.min(canvas.width, context.measureText(last).width + 48);
-      context.fillStyle = "#172420";
+      context.fillStyle = "#1e2024d9";
       context.beginPath();
-      context.roundRect((canvas.width - width) / 2, 12, width, 72, 22);
+      context.roundRect((canvas.width - width) / 2, 12, width, 72, 36);
       context.fill();
       context.fillStyle = "#fff";
       context.textAlign = "center";
