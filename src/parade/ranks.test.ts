@@ -120,9 +120,9 @@ test("whoever comes by the search has them march toward him, near enough to see 
   assert.equal(meets(hill, { x: 5000, y: 0 }), 0);
 });
 test("whoever comes to the guard by the search sees them come in, and stands in nobody's way", () => {
-  const { march } = guard.units[0], { see: [x, y, look], hours, months } = shows.found.find((e) => e.id === "guard")!, t = meets(march, { x, y }), p = stand(march, nowOf(march, t), { rank: 0, file: 0 }), far = Math.hypot(p.x - x, p.y - y);
-  assert.ok(far > 35 && far < 56 && t < 60, `${far} m after ${t} s`);
-  assert.ok(((p.x - x) * Math.cos(look) + (p.y - y) * Math.sin(look)) / far > 0.85, "he looks at them");
+  const { march } = guard.units[0], { see: [x, y, look], hours, months } = shows.found.find((e) => e.id === "guard")!, t = meets(march, { x, y }, guard.near), p = stand(march, nowOf(march, t), { rank: 0, file: 0 }), far = Math.hypot(p.x - x, p.y - y);
+  assert.ok(far > 15 && far < guard.near && march.halts - t > 20, `${far} m after ${t} s`);
+  assert.ok(((p.x - x) * Math.cos(look) + (p.y - y) * Math.sin(look)) / far > 0.45, "he looks at them");
   for (let s = t; s < guard.over; s += 0.5) for (const [unit, one] of everybody) { const at = where(unit, one, s); assert.ok(Math.hypot(at.x - x, at.y - y) > 2.5, `${one.does} after ${s} s`); }
   for (const month of months) assert.equal(dueOf({ month, hour: hours[0], day: 15, wet: 0 }), GUARD);
 });

@@ -1,6 +1,6 @@
 {
-  "why": "The fireworks of Canada Day over the river between LeBreton Flats and Victoria Island. `spots`: x and y on open water. A kind says how many metres wide a shell opens, how long its stars burn, how hard the air brakes them, how fast they fall, how long a trail they draw (all in seconds and metres) and how wide a star is. An act sends one shell (or a pair from both ends) every so many seconds, from `high` metres over the river.",
-  "spots": [[-1660, 60], [-1590, 90], [-1520, 110], [-1450, 140], [-1380, 170]],
+  "why": "The fireworks of Canada Day over the river, the same show at two sites at once: between LeBreton Flats and Victoria Island, and off Nepean Point, where they were launched for years. `sites`: x and y on open water. A kind says how many metres wide a shell opens, how long its stars burn, how hard the air brakes them, how fast they fall, how long a trail they draw (all in seconds and metres) and how wide a star is. An act sends one shell (or a pair from both ends) every so many seconds, from `high` metres over the river.",
+  "sites": { "lebreton": [[-1660, 60], [-1590, 90], [-1520, 110], [-1450, 140], [-1380, 170]], "point": [[-640, 800], [-600, 860], [-575, 920], [-570, 985], [-570, 1050]] },
   "water": 41.55,
   "lasts": 360,
   "kinds": {

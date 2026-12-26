@@ -1,6 +1,6 @@
 {
   "why": "The Changing of the Guard on the lawn east of the Centennial Flame, in summer at ten. All places are metres in the frame of the lawn: the first towards the East Block, the second towards the Centre Block; `turn` is how the frame lies on the map. The band leads, then the old guard, then the new one. `until`: the beat at which they step off again; the music rests in between. `steps`: who leaves the ranks alone, at which beat, where to, and which way he looks then in degrees of the frame. Without `to` he goes back to his place.",
-  "at": [-118, 379], "turn": 31.4, "from": [6, 22], "to": [8, 31], "hours": [10], "lasts": 1, "sees": 60, "falls": 5,
+  "at": [-118, 379], "turn": 31.4, "from": [6, 22], "to": [8, 31], "hours": [10], "lasts": 1, "sees": 60, "near": 26, "falls": 5,
   "step": 0.76, "stands": 8,
   "tunes": ["pipes-1", "drums-1", "drums-1", "rest", "pipes-1", "drums-1", "drums-1", "drums-1"], "rest": 96,
   "units": [
