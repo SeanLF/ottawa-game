@@ -8,7 +8,7 @@ const serve = async (what: RequestListener) => { const s = createServer(what); a
 test("a station plays on without an end, stops when he stops, and only the stations of the list can be asked for", async () => {
   let left = 0;
   const station = await serve((from, to) => { if (from.url === "/hangs") return; if (from.url === "/page") { to.writeHead(200, { "content-type": "text/html" }).end("hello"); return; } to.writeHead(200, { "content-type": "audio/aacp" }); const beat = setInterval(() => to.write("la"), 20); to.on("close", () => { clearInterval(beat); left += 1; }); });
-  const air = onair([{ id: "one", from: `${station.at}/air` }, { id: "hangs", from: `${station.at}/hangs` }, { id: "page", from: `${station.at}/page` }], 300), ours = await serve((from, to) => { void air((from.url ?? "").slice(1), from, to); });
+  const air = onair([{ id: "one", from: `${station.at}/air` }, { id: "hangs", from: `${station.at}/hangs` }, { id: "page", from: `${station.at}/page` }], 300), ours = await serve((from, to) => { void air((from.url ?? "").slice(1), to); });
   try {
     const off = new AbortController(), r = await fetch(`${ours.at}/one`, { signal: off.signal }), reader = r.body!.getReader();
     assert.deepEqual([r.status, r.headers.get("content-type")], [200, "audio/aac"]);
