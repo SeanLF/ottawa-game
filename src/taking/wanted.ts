@@ -32,6 +32,8 @@ import { fetches } from "./fetch.ts";
 
 /** On Parliament Hill, by the East Block, where the Mounties had their desk. */
 /** Before the door of the old Carleton County Gaol on Nicholas Street, with his back to it. It stood there in 1893, and today one can sleep in it for money. */
+/** Who did one of these hears no joke about it. */
+const HARM = ["killed", "ran", "shot", "mountie"] as const, harmed = (sheet: Sheet): boolean => HARM.some((deed) => sheet.has(deed));
 const BROKEN = ["sign", "lamp", "signal", "fence", "thing", "mailbox", "window"] as const, STATION = { x: 620.4, y: 475.6, face: 3.78 }, WAKES = 7, DOCTOR = 3;
 const /** How long the receipt lies there when he got away. */ MAILS = 10, FRESH = 7, FAR = 140, SETTLED = 0.6, /** Seconds after the first leaf in which nobody can take hold of him. */ HEAD_START = 6;
 /** The maple leaves he has, and the Mounties who come for them. They are loaded with the first leaf. */
@@ -64,7 +66,7 @@ export const wanted = (site: Site, sound: ReturnType<typeof whistle>, caught: ()
   /** While it is dark he is brought to the station, so in the morning he only opens his eyes. */
   const there = (): boolean => Math.hypot(me.x - STATION.x, me.y - STATION.y) < 4;
   for (const one of ["sorry", "jail"] as const) input.on(one, () => { answer = one; });
-  const tells = (what: Moment): string => lineOf(what === "arrest" && BROKEN.some((deed) => sheet.has(deed)) && Math.random() < 0.6 ? "broke" : what, world.get().style, sheet.has("memorial"), Math.random());
+  const tells = (what: Moment): string => lineOf(what === "arrest" && BROKEN.some((deed) => sheet.has(deed)) && Math.random() < 0.6 ? "broke" : what, world.get().style, sheet.has("memorial") || (what !== "hurt" && harmed(sheet)), Math.random());
   /** He goes where his answer brings him: on from here, out of the station in the morning, or away from the doctor. */
   const freed = (chose: Answer): void => {
     const steps = trial?.stands ? stepsOf(trial.id) : null;
@@ -184,7 +186,7 @@ export const wanted = (site: Site, sound: ReturnType<typeof whistle>, caught: ()
       if (end?.kind !== "caught" || !end.chose) led = false;
       else if (end.chose === "jail" && !led && dims(end, t - 0.35)) { led = true; site.brings(STATION.x, STATION.y); }
       if (end?.kind === "caught" && end.chose && end.at === t) {
-        words = tells(end.chose === "up" && wreck(sheet) ? "plane" : end.chose);
+        words = tells(end.chose !== "up" ? end.chose : !sheet.has("memorial") && harmed(sheet) ? "hurt" : wreck(sheet) ? "plane" : "up");
         if (!end.hurt) { owes = bill(sheet, prices(), again, insurance, { regrets: end.chose === "sorry", old: past() }); if (!sheet.has("memorial")) said.add("Arrested", owes.map((r) => `${r.says} ${r.value}`.trim()).join(", ")); }
       }
       const fresh = !life.left && t - smashed < health.smash.watches;
