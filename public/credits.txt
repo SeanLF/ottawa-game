@@ -43,6 +43,7 @@ Dogs: Quaternius, Ultimate Animated Animals, https://quaternius.com/packs/ultima
 
 Animals
 Horse: Horse Run Cycle On Place by Amitesh Nandan, https://sketchfab.com/3d-models/horse-run-cycle-on-place-8451f03cb1564436bfaa3964dd619a86, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/. Changed: black coat, skeleton, walk and trot, mane, tail, saddle and bridle added, fewer triangles
+Elk: "Deer" by aeonfitzgerald, https://sketchfab.com/3d-models/deer-01f33919650c421e91666908db8c421e ; white-tailed deer: "Walk Deer" by Eseyeyo, https://sketchfab.com/3d-models/walk-deer-7d988ce63dae499297bc2c46007240f0 ; moose: "Low Poly Moose" by Nioma van der Steen, https://sketchfab.com/3d-models/ad0d58f8668f43d5b362d529371a7f6d . All CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), files as kept in Objaverse, https://huggingface.co/datasets/allenai/objaverse (ODC-By 1.0). Changed: new coats for elk and deer, shorter tail on the elk, doe and moose cow without antlers, own bones, fewer triangles
 
 Outdoor rinks
 Outlines: OpenStreetMap contributors (ODbL), https://www.openstreetmap.org/copyright

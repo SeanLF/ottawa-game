@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { along, birds, fearOf, type Flock, flown, geese, type Ground, type Him, type Home, homes, inMonth, landing, longOf, manyAt, type Passer, settle, slot, steps } from "./flock.ts";
-import { FAR, KINDS, loft, NEAR, shapes, through, tipOf } from "./loft.ts";
+import { readFileSync } from "node:fs";
+import { found, FOUND, pack as packed, PELTS, unpack } from "./found.ts";
+import { curl, FAR, KINDS, loft, LOFTED, NEAR, PART, shapes, through, tipOf } from "./loft.ts";
 import { biteOf, charge, mountOf } from "./temper.ts";
 import table from "./wild.json" with { type: "json" };
 import rides from "../player/rides.json" with { type: "json" };
@@ -20,7 +22,7 @@ const run = (f: Flock, seconds: number, him: (t: number) => Him, from = 0, luck 
 const least = (f: Flock, h: Pick<Him, "x" | "y">): number => Math.min(...f.birds.map((b) => Math.hypot(b.x - h.x, b.y - h.y)));
 
 test("all kinds have the same corners in the same order, for one draw call", () => {
-  for (const g of [NEAR, FAR]) { const all = KINDS.map((k) => loft(k, g, poseOf(k, "stand").turns)); for (const l of all) { assert.equal(l.count, all[0].count); assert.deepEqual(l.index, all[0].index); assert.ok(l.cells.every(Number.isFinite)); } }
+  for (const g of [NEAR, FAR]) { const all = LOFTED.map((k) => loft(k, g, poseOf(k, "stand").turns)); for (const l of all) { assert.equal(l.count, all[0].count); assert.deepEqual(l.index, all[0].index); assert.ok(l.cells.every(Number.isFinite)); } }
 });
 test("a grazing bill reaches the grass and an alarmed head stands high", () => {
   for (const kind of KINDS) {
@@ -30,22 +32,10 @@ test("a grazing bill reaches the grass and an alarmed head stands high", () => {
   }
 });
 test("no leg of a big one sticks out of its body where it begins, and no nose is an open hole", () => {
-  for (const kind of KINDS) {
+  for (const kind of LOFTED) {
     const { body, legs, head } = shapes[kind], [, wide, high] = head[head.length - 1];
     assert.ok(Math.max(wide, high) < 0.0085, `the nose of a ${kind}`);
     if (legs[0].hip[1] > 0.5 && legs.length > 1) for (const { side, rings: [[x, y, w]] } of legs) for (let a = 0; a < 6.28; a += 0.26) { const px = x + Math.cos(a) * w, out = Math.hypot((side + Math.sin(a) * w) / through(body, px, 2), (y - through(body, px, 1)) / through(body, px, 3)); assert.ok(out < 1, `${kind} at ${out.toFixed(2)}`); }
-  }
-});
-test("antlers of an elk and a buck are slim beams with tines, near and from far off", () => {
-  for (const kind of ["elk", "buck"] as const) for (const g of [NEAR, FAR]) {
-    const { cells } = loft(kind, g, poseOf(kind, "stand").turns), rows = new Map<number, number[][]>();
-    for (let k = 0; k < cells.length; k += 20) if (Math.abs(cells[k + 9] - 0.992) < 1e-4 && cells[k + 10] > 0) rows.set(cells[k + 11], [...(rows.get(cells[k + 11]) ?? []), [...cells.subarray(k, k + 3)]]);
-    const all = [...rows].sort(([a], [b]) => a - b).map(([, at]) => ({ mid: at[g.chord], wide: Math.max(...at.map((p) => Math.hypot(p[0] - at[g.chord][0], p[1] - at[g.chord][1], p[2] - at[g.chord][2]))) }));
-    let area = 0, long = 0;
-    all.slice(1).forEach((r, k) => { const d = Math.hypot(...r.mid.map((v, n) => v - all[k].mid[n])); long += d; area += d * (r.wide + all[k].wide) / 2; });
-    const rims = (under: boolean): number[][] => { const at: number[][] = []; for (let k = 0; k < cells.length; k += 20) if (Math.abs(cells[k + 9] - 0.992) < 1e-4 && cells[k + 10] > 0) at.push([...cells.subarray(k, k + 3)]); const half = at.length / 2, wide = g.chord + 1; return at.slice(under ? half : 0, under ? at.length : half).filter((_, k) => k % wide === 0 || k % wide === g.chord); }, under = rims(true);
-    rims(false).forEach((p, k) => assert.ok(Math.hypot(p[0] - under[k][0], p[1] - under[k][1], p[2] - under[k][2]) < 1e-5, `${kind} is open at its edge`));
-    assert.ok(area / long < 0.11 && all.some((r) => r.wide > 0.12), `${kind}: ${(area / long).toFixed(3)} m wide over ${long.toFixed(2)} m`);
   }
 });
 test("a slow walker comes nearer than a runner, and a car not near at all", () => {
@@ -381,5 +371,32 @@ test("whoever is away lives nowhere and has no search row, and everybody else ha
   assert.ok(known.every((r) => !r.wild || !absent.has(r.wild)));
 });
 test("no bull carries antlers in March", () => {
-  assert.ok([...beasts.moose.looks, ...beasts.deer.looks].filter(({ months }) => !months || months.includes(3)).every(({ kind }) => !shapes[kind].antlers));
+  assert.ok([...beasts.moose.looks, ...beasts.deer.looks].filter(({ months }) => !months || months.includes(3)).every(({ kind }) => found[kind]?.bare));
+});
+/** The bodies that others made, as they stand: every corner put back in its place by the same sums as in draw.ts. */
+const bodies = unpack(new Uint8Array(readFileSync("public/wild/found-1.bin")).buffer), standing = (k: number, far: number): { at: number[]; part: number; free: number; z: number }[] => {
+  const kind = FOUND[k], { neck, tail } = shapes[kind], { turns, tail: hangs } = poseOf(kind, "stand"), { cells, count } = bodies[k][far];
+  return Array.from({ length: count }, (_, v) => { const c = cells.subarray(v * 20, v * 20 + 20), part = c[7], m = part === PART.neck ? curl(neck, turns, c[3]) : part === PART.tail && tail ? curl(tail, hangs, c[3]) : null; return { at: m ? [m.x + c[0] * Math.cos(m.a) - c[1] * Math.sin(m.a), m.y + c[0] * Math.sin(m.a) + c[1] * Math.cos(m.a), c[2]] : [...c.slice(0, 3)], part, free: c[3], z: c[2] }; });
+};
+test("every kind is made here or found, and a found one keeps to its triangles", () => {
+  assert.deepEqual([...LOFTED, ...FOUND].sort(), [...KINDS].sort());
+  assert.equal(bodies.length, FOUND.length);
+  bodies.forEach(([near, far], k) => { assert.ok(near.index.length <= 8000 * 3 && far.index.length <= 900 * 3, FOUND[k]); for (const { index, count, cells } of [near, far]) assert.ok(index.every((v) => v < count) && cells.length === count * 20); });
+  assert.ok(PELTS.many <= FOUND.length);
+});
+test("a found body stands on four free legs, both sides alike, and its nose is where the grazing sum has it", () => {
+  FOUND.forEach((kind, k) => { for (const far of [0, 1]) {
+    const all = standing(k, far), low = all.filter(({ at }) => at[1] < 0.06), { hip: [back] } = shapes[kind].legs[0], { hip: [front] } = shapes[kind].legs[1], mid = (back + front) / 2;
+    assert.ok(Math.abs(Math.min(...all.map(({ at }) => at[1]))) < 0.03, `${kind} stands at ${Math.min(...all.map(({ at }) => at[1]))}`);
+    for (const fore of [true, false]) for (const side of [1, -1]) { const foot = low.filter(({ at, z }) => at[0] > mid === fore && z * side > 0); assert.ok(foot.length > 2 && foot.every(({ part, free }) => part === PART.leg && free < 0.01), `${kind}: a foot that does not step`); }
+    const { turns, pitch } = poseOf(kind, "stand"), tip = tipOf(kind, turns, pitch), off = Math.min(...all.map(({ at }) => Math.hypot(at[0] - tip.x, at[1] - tip.y)));
+    assert.ok(off < (far ? 0.12 : 0.02) && Math.max(...all.map(({ at }) => at[0])) < tip.x + 0.02, `${kind}: the nose is ${off.toFixed(3)} m off`);
+  } });
+});
+test("nothing of a found body tears when it steps or grazes: where a leg or a neck begins it is still body", () => {
+  FOUND.forEach((kind, k) => { const { cells, index } = bodies[k][0], all = standing(k, 0); for (let t = 0; t < index.length; t += 3) for (const j of [0, 1, 2]) { const a = index[t + j], b = index[t + (j + 1) % 3], [p, q] = [all[a], all[b]]; if (p.part === q.part) continue; const own = (c: number): number => (cells[c * 20 + 7] === PART.leg ? 1 - cells[c * 20 + 3] : cells[c * 20 + 7] === PART.body ? 0 : cells[c * 20 + 3]), long = Math.hypot(...p.at.map((v, n) => v - q.at[n])); assert.ok(Math.min(own(a), own(b)) < 0.35 + long, `${kind}: ${p.part} ${own(a).toFixed(2)} beside ${q.part} ${own(b).toFixed(2)}`); } });
+});
+test("a packed body comes back as it was", () => {
+  const net = { cells: Float32Array.from({ length: 60 }, (_, n) => (n - 30) / 10), index: [0, 1, 2] }, [[a]] = unpack(packed([net, net]).buffer as ArrayBuffer, 1);
+  assert.equal(a.count, 3); assert.deepEqual(a.index, net.index); assert.ok(a.cells.every((v, n) => Math.abs(v - net.cells[n]) < 1e-4));
 });
