@@ -6,7 +6,7 @@ import { crouch } from "./crouch.ts";
 import { croucher, type Sheet } from "./croucher.ts";
 import type { Jumped } from "./jumper.ts";
 
-const FOLK = process.env.FOLK ?? new URL("../../../../grow/page/models/folk", import.meta.url).pathname, there = existsSync(`${FOLK}/me-crouch-2.json`), sheet = (): Sheet => JSON.parse(readFileSync(`${FOLK}/me-crouch-2.json`, "utf8")), cells = (): Uint16Array => { const b = readFileSync(`${FOLK}/me-crouch-2.bones`); return new Uint16Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength)); };
+const FOLK = process.env.FOLK ?? new URL("../../../../grow/page/models/folk", import.meta.url).pathname, there = existsSync(`${FOLK}/me-crouch-3.json`), sheet = (): Sheet => JSON.parse(readFileSync(`${FOLK}/me-crouch-3.json`, "utf8")), cells = (): Uint16Array => { const b = readFileSync(`${FOLK}/me-crouch-3.bones`); return new Uint16Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength)); };
 /** He stands with all bones as they rest, or hangs in the air. */
 const base = ({ bones, rest }: Sheet, share = 0): Jumped => ({ cells: new Float32Array(bones.length * 12), turns: bones.map(() => new Quaternion()), hips: new Vector3(...(rest.slice(0, 3) as [number, number, number])), share, sinks: 0 });
 /** Where everything that can touch the ground is in a pose, less how thick he is there. First the balls of his feet. */

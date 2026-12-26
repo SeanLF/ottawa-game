@@ -4,9 +4,9 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { plain } from "../bodies";
 import { image, onChip } from "../core";
 import { sheet } from "../people/closet";
-import { type Row, rowOf } from "../people/clothes";
+import { type Row, rowOf, WORN } from "../people/clothes";
 import { once } from "../people/once";
-import { bonnetRim } from "../people/period.ts";
+import { bonnetRim, helmetRim } from "../people/period.ts";
 import table from "../people/wardrobe.json";
 import { isHers } from "./fit.ts";
 import { glasses } from "./glasses.ts";
@@ -15,12 +15,14 @@ import { beardOf, inksOf, irisOf, type Table } from "./inks.ts";
 import { bridgeOf, type Coat, type Joined, joined, type Parts, type Person, type Shape, type Skull, wrapped } from "./join.ts";
 import { FILES, painter, type Pictures } from "./paint.ts";
 import rows from "./parts.json" with { type: "json" };
-import { keyOf, pure, type Recipe, tailor } from "./recipe.ts";
+import type { Costume } from "./costumes.ts";
+import { keyOf, pure, type Recipe, tailor, worn } from "./recipe.ts";
 
 /** Everything that he is drawn from. */
 export interface Look {
-  /** Whose coats and sleeves he has, from the library. */ person: string; row: Row; hers: boolean; map: THREE.Texture;
+  /** Whose coats and sleeves he has, from the library. */ person: string; /** Whose face he has, and whether the hair around it is that person's too. */ face: string; whole: boolean; row: Row; hers: boolean; map: THREE.Texture;
   /** Whose bare arms he has. */ arms: string; /** How much of the width of his sheet the picture of a body has. */ narrow: number;
+  /** What he has on instead of his own clothes. */ costume: Costume | null;
   /** In his own clothes. */ summer: THREE.BufferGeometry;
   /** In a coat, or in the clothes of the 1890s. */ in: (model: string) => Promise<THREE.BufferGeometry>;
   /** The middle of his head, and half its width, height and depth. */ skull: readonly [number, number, number]; size: readonly number[];
@@ -36,7 +38,7 @@ export const measured = (): Promise<Table> => once("what was measured", () => js
 /** Somebody of the library as the crowd draws him. */
 export const library = async (id: string): Promise<Look> => {
   const [map, summer, middles, { people }] = await Promise.all([sheet(id), shape(id), skulls(), rounds()]), { known, skull, size } = headOf(id, { middles, rounds: people });
-  return { person: id, arms: id, narrow: 1, row: rowOf(known), hers: isHers(id), map, summer, in: (model) => shape(`${id}-${model}`), skull, size };
+  return { person: id, face: id, whole: true, arms: id, narrow: 1, row: rowOf(known), hers: isHers(id), costume: null, map, summer, in: (model) => shape(`${id}-${model}`), skull, size };
 };
 
 const numbers = (g: THREE.BufferGeometry, name: string, size: number, by = 1): Float32Array => { const a = g.getAttribute(name), out = new Float32Array(a.count * size); for (let k = 0; k < a.count; k += 1) for (let d = 0; d < size; d += 1) out[k * size + d] = a.getComponent(k, d) * by; return out; };
@@ -65,10 +67,11 @@ const picture = (file: string): Promise<THREE.Texture> => { const one = lent.get
 const brush = (): ReturnType<typeof painter> => { const chip = onChip(); if (!chip) throw new Error("he is painted before there is a renderer"); return painter(chip); };
 let hand: ReturnType<typeof painter> | null = null, painted = "";
 /** How the knitted hat, the bonnet and the other hats of the 1890s sit, as in people/coats.mjs. */
-const RIMS: Record<string, Coat["rim"]> = { knit: (z) => 0.02 - 0.92 * (0.5 - z / 2), bonnet: bonnetRim, brim: () => 0.06 };
+const RIMS: Record<string, Coat["rim"]> = { knit: (z) => 0.02 - 0.92 * (0.5 - z / 2), bonnet: bonnetRim, helmet: helmetRim, brim: () => 0.06 };
+const THICK = new Set(["hockey", "turnout"]);
 const mixed = async (r: Recipe): Promise<Look> => {
   hand ??= brush();
-  const beard = beardOf(r), files: Record<(typeof FILES)[number], string> = { face: `${r.face}-face`, hair: `${r.hair}-hair`, top: `${r.top}-body`, trousers: `${r.trousers}-body`, iris: `${irisOf(r)}-face`, beard: `${beard ?? r.face}-face` }, donor = tailor(r), hers = r.body === "woman";
+  const beard = beardOf(r), files: Record<(typeof FILES)[number], string> = { face: `${r.face}-face`, hair: `${r.hair}-hair`, top: `${r.top}-body`, trousers: `${r.trousers}-body`, iris: `${irisOf(r)}-face`, beard: `${beard ?? r.face}-face` }, donor = tailor(r), costume = worn(r), hers = r.body === "woman";
   const [known, middles, { people }, face, hair, top, trousers, ...pictures] = await Promise.all([measured(), skulls(), rounds(), ...[r.face, r.hair, r.top, r.trousers].map(person) as [Promise<Person>, Promise<Person>, Promise<Person>, Promise<Person>], ...FILES.map((k) => picture(files[k])), hand.ready]);
   const started = performance.now(), key = keyOf(r), parts: Parts = { face, hair, top, trousers }, more = r.glasses ? [glasses(hers, bridgeOf(face))] : [], { skull } = known[r.hair], brushes = hand, paints = (): void => { if (painted === key || last?.key !== key) return; painted = key; brushes.paint(Object.fromEntries(FILES.map((k, n) => [k, pictures[n]])) as Pictures, inksOf(r, known)); };
   const summer = drawn(joined(parts, more)), coats = new Map<string, Promise<THREE.BufferGeometry>>();
@@ -78,11 +81,11 @@ const mixed = async (r: Recipe): Promise<Look> => {
   drops(MOST);
   rests = window.setTimeout(() => { drops(0); }, AWHILE);
   return {
-    person: donor, arms: r.top, narrow: rows.cells.top[1] * 1.5, row: rowOf(donor), hers, map: hand.texture, summer, skull: skull.at, size: skull.size,
+    person: donor, face: r.face, whole: false, arms: r.top, narrow: rows.cells.top[1] * 1.5, row: rowOf(donor), hers, costume, map: hand.texture, summer, skull: skull.at, size: skull.size,
     in: (model) => {
       const made = coats.get(model) ?? Promise.all([shape(`${donor}-${model}`), rows.bare.includes(r.trousers) && r.trousers in people ? shape(`${r.trousers}-${model}`) : null]).then(([g, legs]) => {
-        const old = model !== "coat-3", hat = (table.olden.people as Record<string, { hat: string | false } | undefined>)[donor]?.hat, was: Skull = { at: middles[donor].skull, size: people[donor].skull.size };
-        return drawn(wrapped(parts, { shape: cut(g), old, was, now: skull, rim: RIMS[!old ? "knit" : hat === "bonnet" ? "bonnet" : "brim"], legs: legs && !old ? cut(legs) : undefined }, more, hers));
+        const old = model !== "coat-3", own = costume?.model === model ? costume : null, hat = own?.hat ?? (table.olden.people as Record<string, { hat: string | false } | undefined>)[donor]?.hat, was: Skull = { at: middles[donor].skull, size: people[donor].skull.size };
+        return drawn(wrapped(parts, { shape: cut(g), old, was, now: skull, rim: RIMS[!old ? "knit" : hat === "bonnet" || hat === "helmet" ? hat : "brim"], gloved: own !== null && (own.wear[3] & WORN.gloves) > 0, tucks: !old || (own !== null && THICK.has(own.cut)), legs: legs && !old ? cut(legs) : undefined }, more, hers));
       });
       coats.set(model, made);
       return made;

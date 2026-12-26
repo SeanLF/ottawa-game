@@ -2,6 +2,7 @@ import type { World } from "../chrome";
 import { input } from "../controls";
 import { sky } from "../fly/sky.ts";
 import { onHappen } from "../happens.ts";
+import { doable } from "../tricks/rules.ts";
 import { world as record } from "../world";
 import { calm, type Counts, type Facts, fresh, hintOf, next, type Offer, restored, saved, type Situation, skipped } from "./guide.ts";
 import { ease } from "./ease.ts";
@@ -9,12 +10,12 @@ import { learning } from "./learning.ts";
 import { away } from "./places";
 import { see, show } from "./view";
 
-const KEY = "guide", TRIP = 5, SKY = 0.75, GROUND = -0.85, STARES = 2.5, STUCK = 1.4, SLOW = 0.35, FREE = 0.8, ALONE = 8, AIR = 3, FAR = 220, RESTS = 14, WILD = new Set(["took", "fired"]);
+const KEY = "guide", TRIP = 5, SKY = 0.75, GROUND = -0.85, STARES = 2.5, STUCK = 1.4, SLOW = 0.35, FREE = 0.8, ALONE = 8, AIR = 3, FAR = 220, RESTS = 14, ROLLS = 30, WILD = new Set(["took", "fired"]);
 /** Looks at what he does and where he stands, and lets the rules in `guide.ts` say what he sees. */
 export const lesson = (world: World, /** After the last lesson. */ ended: () => void) => {
   const { me, still } = world, begins = new URLSearchParams(location.search).get("guide") === "1";
   let m = begins ? fresh() : restored(localStorage.getItem(KEY)), on = begins || !still, kept = saved(m), drawn = "", trouble = false, offer: Offer | null = null, was = { ...me, trip: false, open: false, ride: record.get().ride, style: record.get().style };
-  let up = 0, down = 0, against = 0, rests = 0, far = 0, alone = 0, hops = 0, freed = 0;
+  let up = 0, down = 0, against = 0, rests = 0, far = 0, alone = 0, hops = 0, stunts = 0, rolls = 0, freed = 0;
   const draw = () => {
     const hint = on ? hintOf(m, input.device(), offer, !input.mice()) : null, step = see("sizing") ? "size" : hint?.id ?? "", text = step + JSON.stringify(hint);
     if (text === drawn) return;
@@ -40,7 +41,9 @@ export const lesson = (world: World, /** After the last lesson. */ ended: () => 
     if (!foot && ride !== was.ride) did.mounted = 1;
     if (style !== was.style) did.swaps = 1;
     did.jumped = hops;
-    hops = 0;
+    did.tricked = stunts;
+    hops = stunts = 0;
+    rolls = foot || trip || ride !== was.ride ? 0 : rolls + went;
     up = me.tilt > SKY && low ? up + dt : 0;
     down = me.tilt < GROUND && low ? down + dt : 0;
     if (low && !trip && stick > 0.5 && went < SLOW * dt) { against += dt; freed = 0; } else if ((freed += went) > FREE || trip) against = freed = 0;
@@ -52,6 +55,7 @@ export const lesson = (world: World, /** After the last lesson. */ ended: () => 
     if (offer && input.hold(offer.action) > 0.3) did.accepted = 1;
     if (foot && low && me.indoors == null && !trip) when.push("foot");
     if (!foot) when.push("riding");
+    if (rolls > ROLLS && doable(ride).length) when.push("tricks");
     if (alone > ALONE && !trip) when.push("one hand");
     if (up > STARES) when.push("sky");
     if (down > STARES) when.push("ground");
@@ -82,7 +86,7 @@ export const lesson = (world: World, /** After the last lesson. */ ended: () => 
     learning.on = calm(m, input.device());
     draw();
   };
-  onHappen(({ what }) => { if (what === "jumped") hops += 1; if (WILD.has(what)) trouble = true; });
+  onHappen(({ what }) => { if (what === "jumped") hops += 1; if (what === "trick") stunts += 1; if (WILD.has(what)) trouble = true; });
   return {
     step,
     /** One press ends the lessons; what the city needs him to know still comes when he needs it. */

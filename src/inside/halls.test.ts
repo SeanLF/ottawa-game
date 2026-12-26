@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { apart, gateOf, heightOf, partsOf, placed, planOf, staged } from "./blueprint.ts";
+import { apart, doorsOf, gateOf, heightOf, partsOf, placed, planOf, staged } from "./blueprint.ts";
 import { type Kit, laidOf, roundsOf, seatsIn, type Stuff, vacant, wallsOf } from "./fittings.ts";
 import { HALLS } from "./halls.ts";
+import { customerAt } from "./stalls.ts";
 import { lanes } from "./lanes.ts";
 import { Mason } from "./mason.ts";
 import { type Plan, type Point, rules, type Segment } from "./plan.ts";
@@ -42,9 +43,8 @@ for (const h of HALLS.flatMap((one) => one.cities.map((style) => { const h = sta
     for (const r of h.rooms) { const [x0, y0, x1, y1] = r.box, z = h.street + heightOf(h, r.level); assert.ok(reached.filter(([x, y, f]) => x > x0 && x < x1 && y > y0 && y < y1 && Math.abs(f - z) < 0.1).length > Math.min(20, (x1 - x0) * (y1 - y0) * 1.5), `no way into ${r.name}`); }
   });
   test(`${h.name}: where he comes to from the map there is a floor under him and nothing round him`, () => {
-    for (const r of h.rooms) {
-      if (!r.stand) continue;
-      const [x, y] = r.stand.at, z = h.street + heightOf(h, r.level);
+    for (const r of [...h.rooms.flatMap(({ name, level, stand }) => (stand ? [{ name, level, at: stand.at }] : [])), ...h.stalls.flatMap((s) => (s.also.length ? [{ name: s.en, level: s.level, at: customerAt(s) }] : []))]) {
+      const [x, y] = r.at, z = h.street + heightOf(h, r.level);
       assert.ok(reached.some(([a, b, f]) => Math.hypot(a - x, b - y) < STEP && Math.abs(f - z) < 0.1), `he cannot walk on from ${r.name}`);
       assert.ok(rounds.every((o) => o.level !== r.level || Math.hypot(o.at[0] - x, o.at[1] - y) > o.r + BODY), `something stands in his way in ${r.name}`);
       assert.ok(plan.stories.find((s) => s.level === r.level)?.walls.every((w) => off(w, ...page([x, y])) > BODY), `${r.name}: he comes to in a wall`);
@@ -60,6 +60,18 @@ for (const h of HALLS.flatMap((one) => one.cities.map((style) => { const h = sta
     assert.equal(door.within(x, y, d.porch?.foot ?? d.street), null);
     assert.equal(door.within(...page([0, 0.4]), d.street), d.level);
     assert.equal(walk.ground(...page([0, h.door.thick + 0.5]), d.street), d.street + heightOf(h, d.level));
+  });
+  if (h.gates.length) test(`${h.name}: every other door leads in and out as well, from the street before it into the hall`, () => {
+    const doors = doorsOf(h);
+    for (const [k, d] of plan.doors.entries()) {
+      if (!k) continue;
+      const { at: [x, y], turn, foot, to } = doors[k], a = turn * Math.PI / 180, on = (far: number): Point => page([x + Math.cos(a) * far, y + Math.sin(a) * far]), lane = door.lane(...on(-0.2), h.street + foot);
+      assert.ok(lane && Math.abs(lane.floor(...on(-0.2)) - h.street - foot) < 0.1, `no way through ${to}`);
+      assert.equal(door.within(...on(-0.4), h.street + foot), null, to);
+      assert.equal(door.within(...on(0.4), d.street), d.level, to);
+      const [ix, iy] = [x + Math.cos(a) * (h.door.thick + 0.6), y + Math.sin(a) * (h.door.thick + 0.6)];
+      assert.ok(reached.some(([p, q]) => Math.hypot(p - ix, q - iy) < STEP), `nobody comes to the door to ${to}`);
+    }
   });
   test(`${h.name}: everybody and every seat is on a floor and in no wall`, () => {
     const seats = seatsIn(things), apartFrom = (at: readonly number[]): boolean => wallsOf(things, h.levels[0].level).length === 0 || !seats.some((s) => Math.hypot(s.at[0] - at[0], s.at[1] - at[1]) < 0.3), spots = [...seats.map((s) => ({ ...s, own: true })), ...h.people.filter((p) => p.up === 0).map((p) => ({ ...p, own: !apartFrom(p.at) })), ...h.plants.map((p) => ({ ...p, own: false }))].map((p) => ({ level: p.level, at: p.at as Point, own: p.own }));

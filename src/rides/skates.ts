@@ -42,7 +42,7 @@ export const skates = async (scene: THREE.Scene, row: Wheels): Promise<Drawer> =
     const c = Math.cos(p.face), s = Math.sin(p.face), x = p.x - s * over, y = p.y + c * over;
     floor.value = p.z;
     all.position.set(x, p.z + lift, -y);
-    all.quaternion.setFromAxisAngle(up, p.face + stop * 1.35).multiply(bank.setFromAxisAngle(ahead, p.lean * 0.75 * (1 - stop) + shaky(stroke, speed) * Math.sin(t * 5.3) * 0.05)).multiply(dive.setFromAxisAngle(side, -tip));
+    all.quaternion.setFromAxisAngle(up, p.face + stop * 1.35 + (p.trick?.spin ?? 0)).multiply(bank.setFromAxisAngle(ahead, p.lean * 0.75 * (1 - stop) + shaky(stroke, speed) * Math.sin(t * 5.3) * 0.05)).multiply(dive.setFromAxisAngle(side, -tip));
     const k = mix * mix * (3 - 2 * mix), a = at(now), b = at(old);
     me.play(acts[now], a, acts[old], b, k);
     all.updateMatrixWorld(true);

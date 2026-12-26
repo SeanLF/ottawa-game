@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
+import { recipe } from "../you/recipe.ts";
 import { type Bundle, cloakroom, HERE, MOST, pack, read, type Store, TRAVELS, unpack } from "./hand.ts";
 
 const me: Bundle["me"] = { x: 10.4, y: 7.8, look: -2.6, tilt: 0.1, lift: 0, dream: 1, indoors: null };
@@ -95,4 +96,9 @@ test("everything the page stores under its name travels, but for what is younger
     for (const [, words, name] of code.matchAll(/localStorage\.(?:get|set)Item\((?:"([^"]+)"|(\w+))/g)) stored.add(words ?? new RegExp(`\\b${name} = "([^"]+)"`).exec(code)?.[1] ?? (name === "HERE" ? HERE : `${name} in ${file}`));
   }
   assert.deepEqual([...stored].filter((k) => k !== HERE).sort(), [...TRAVELS, ...YOUNGER].sort());
+});
+test("somebody saved before there were costumes keeps his face and his own clothes", () => {
+  const who = { body: "woman", face: "Female_Adult_08", skin: "own", hair: "Female_Adult_08", hairColour: "own", eyes: "own", beard: "own", glasses: true, top: "Female_Adult_09", topColour: "own", trousers: "Female_Adult_09", trousersColour: "own" }, to = cupboard();
+  move(cupboard({ [HERE]: "1", world: JSON.stringify({ who }) }), to, 2);
+  assert.deepEqual(recipe.parse((JSON.parse(to.getItem("world") ?? "") as { who: unknown }).who), { ...who, costume: "none" });
 });

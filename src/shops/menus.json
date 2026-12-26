@@ -75,6 +75,10 @@
       { "says": "Breakfast, all day", "dishes": ["pancakes", "bacon-and-eggs", "omelette", "eggs-benedict"] },
       { "says": "On the side", "dishes": ["french-toast", "orange-juice", "coffee", "tap-water"] }
     ] },
+    "bubble-tea": { "says": "Bubble tea", "from": ["bubble_tea_shop"], "called": ["bubble"], "sections": [
+      { "says": "To drink", "dishes": ["milk-tea", "popping-tea", "matcha-latte", "fruit-tea"] },
+      { "says": "To chew on", "dishes": ["egg-waffle", "popcorn-chicken", "mochi", "tap-water"] }
+    ] },
     "cafe": { "says": "Café", "from": ["cafe", "coffee_shop"], "called": ["coffee"], "sections": [
       { "says": "To eat", "dishes": ["croissant", "blueberry-muffin", "carrot-cake", "grilled-cheese"] },
       { "says": "To drink", "dishes": ["cappuccino", "hot-chocolate", "chai", "tap-water"] }
@@ -203,6 +207,13 @@
     "orange-juice": { "says": "Orange juice", "line": "Counts as a vitamin.", "price": 5, "warmth": "cold" },
     "coffee": { "says": "Filter coffee", "line": "Refilled before you notice it is empty.", "price": 3, "warmth": "hot" },
     "blueberry-muffin": { "says": "Blueberry muffin", "line": "Cake that is allowed at breakfast.", "price": 4, "warmth": "cold", "veg": true },
-    "grilled-cheese": { "says": "Grilled cheese sandwich", "line": "Butter outside, cheddar inside, done.", "price": 11, "warmth": "hot", "veg": true }
+    "grilled-cheese": { "says": "Grilled cheese sandwich", "line": "Butter outside, cheddar inside, done.", "price": 11, "warmth": "hot", "veg": true },
+    "milk-tea": { "says": "Milk tea with pearls", "line": "Drink and chew. In that order, if you can.", "price": 7, "warmth": "cold" },
+    "popping-tea": { "says": "Iced tea, popping pearls", "line": "The pearls burst. Look innocent.", "price": 8, "warmth": "cold" },
+    "matcha-latte": { "says": "Matcha latte", "line": "Green, a bit bitter, and proud of it.", "price": 7, "warmth": "hot" },
+    "fruit-tea": { "says": "Iced fruit tea", "line": "Half drink, half fruit salad.", "price": 7, "warmth": "cold" },
+    "egg-waffle": { "says": "Egg waffle", "line": "Made of bubbles. Break them off one by one.", "price": 9, "warmth": "hot", "veg": true },
+    "popcorn-chicken": { "says": "Crispy popcorn chicken", "line": "Salt, pepper, and two sticks to fight over.", "price": 11, "warmth": "hot" },
+    "mochi": { "says": "Mochi", "line": "Soft outside, softer inside.", "price": 6, "warmth": "cold", "veg": true }
   }
 }

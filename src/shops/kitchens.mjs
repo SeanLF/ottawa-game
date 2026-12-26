@@ -5,11 +5,12 @@ const [from] = process.argv.slice(2), read = (path) => JSON.parse(readFileSync(p
 /** Places that the map calls food and that are none. */
 const never = ["Hopewell Eating Disorders", "Libyan Embassy", "Canadian Intergovernmental"];
 /** Places whose name says something else than what the map says they cook: they get no menu before there is one that fits. */
-const others = /grocery|market|sweet|convenience/i, doubtful = ["Al Pacino", "Stella Artois", "Takeout King", "Vitaly Foods", "Burrito Sensei", "Betsi Habesha", "Southern Cross", "steak & sushi", "Uncle Tetsu's Japanese Cheesecake"];
+const others = /grocery|market|sweet|convenience/i, doubtful = ["Al Pacino", "Stella Artois", "Takeout King", "Vitaly Foods", "Burrito Sensei", "Betsi Habesha", "Tao Asian Kitchen", "Southern Cross", "steak & sushi", "Uncle Tetsu's Japanese Cheesecake"];
 /** Places in the Rideau Centre, and others of which the map does not say what they cook. */
 const also = Object.fromEntries(Object.entries({
   japanese: ["Umi Sushi & Teriyaki"], indian: ["Amaya"], chinese: ["Wang's Noodle House", "Jo Moon Ting Restaurant"], italian: ["Mangia Restaurant"], vegetarian: ["Veggirama Delices Sante"], pub: ["MacLaren's on", "The Cross On Elgin Roof Top Pub"], thai: ["Thaï Express", "Phuket Royal"], mexican: ["La Catrina", "Restaurant Texicasa"],
   burgers: ["Big Smoke Burger", "A&W", "A&W Canada", "A&W Restaurants", "McDonald's", "Wendy's"], bakery: ["Carlo’s Bake Shop Express", "Elina Patisserie"], diner: ["The King Eddy", "Wilf & Ada's", "Nickels Restaurant", "Mellos Supper Club", "Nate's Delicatessen", "Royal Cafeteria", "Forum Cafeteria", "Mary's Cafeteria"],
+  "bubble-tea": ["Bubblicity", "Bubblicity Tea Shop"],
   cafe: ["Cafe Mc Leod", "Cafe Nicole", "Cafe de la Promenade", "Cafe du Canada", "Sweet Potato Cafe", "Red Apron", "Plaza Cafe", "Urban Brew Cafe + Bar", "Muffin Plus"],
 }).flatMap(([kitchen, names]) => names.map((n) => [n, kitchen])));
 const tidy = (name) => name.trim().split(/\s+[-–|:]\s+|\s*\(|\s*[|,]\s*/)[0].trim(), kinds = new Map();

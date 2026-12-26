@@ -18,6 +18,6 @@
     "eyes": { "brown": "Brown", "green": "Green", "blue": "Blue" },
     "parts": { "body": "Body", "face": "Face", "skin": "Skin", "hair": "Hair", "clothes": "Clothes" },
     "bodies": { "woman": "Woman", "man": "Man" },
-    "page": { "surprise": "Surprise me", "details": "Change details", "top": "Top", "bottom": "Bottom", "colour": "Colour", "eyes": "Eyes", "beard": "Beard", "glasses": "Glasses", "left": "Turn left", "right": "Turn right", "winter": "In winter you wear a coat over this.", "old": "In the 1890s you wear what people wore then." }
+    "page": { "surprise": "Surprise me", "details": "Change details", "top": "Top", "bottom": "Bottom", "colour": "Colour", "eyes": "Eyes", "beard": "Beard", "glasses": "Glasses", "left": "Turn left", "right": "Turn right", "winter": "In winter you wear a coat over this.", "old": "In the 1890s you wear what people wore then.", "costumes": "Costumes", "own": "Your own clothes", "covers": "Your costume covers all of this." }
   }
 }
