@@ -18,7 +18,6 @@ const send = (): void => {
 };
 export const finding = {
   ask: ({ text, x, y, indoors, style }: Ask): void => { next = { text, x, y, indoors, style }; send(); },
-  warm: (): void => { if (!worker) finding.ask({ text: "", x: 0, y: 0 }); },
   get: (): Answer | null => answer,
   on: (f: () => void) => { ears.add(f); return () => { ears.delete(f); }; },
 };

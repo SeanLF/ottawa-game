@@ -1,3 +1,4 @@
+import { modelOf } from "../packed/binary";
 import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
@@ -27,7 +28,7 @@ const plain = (from: THREE.BufferGeometry, at: THREE.Matrix4): THREE.BufferGeome
   return g.applyMatrix4(at);
 };
 export const stock = async (): Promise<{ data: Stock; shapes: Map<string, Shape> }> => {
-  const data = await listed(), { scene } = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(HOME + data.pack), found = new Map<string, Partial<Shape>>();
+  const data = await listed(), { scene } = await modelOf(new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), HOME + data.pack), found = new Map<string, Partial<Shape>>();
   scene.updateMatrixWorld(true);
   scene.traverse((o) => {
     const m = o as THREE.Mesh, cut = o.name.lastIndexOf("-");

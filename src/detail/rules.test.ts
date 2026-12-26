@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import levels from "./levels.json" with { type: "json" };
-import { first, sample } from "./rules.ts";
+import { first, needsOffer, sample } from "./rules.ts";
 
 test("Automatic keeps full detail without a weak signal, and explicit choices win", () => {
   assert.equal(first("automatic", {}).level, "high");
@@ -24,4 +24,13 @@ test("Automatic ignores a short stall and waits longer before retrying a failed 
   assert.equal(waiting.level, "medium");
   assert.equal(sample(waiting, 60, 1).level, "high");
   assert.equal(sample(sample(down, 60, fastSeconds), 52, 1).fast, 0);
+});
+
+test("a detail offer ignores one bad second and recognizes sustained, repeated, and worsening slowness", () => {
+  const seconds = (n: number, fps: number, spikes = 0) => Array.from({ length: n }, () => ({ fps, spikes, seconds: 1 }));
+  assert.equal(needsOffer([...seconds(59, 60), ...seconds(1, 12, 4)]), false);
+  assert.equal(needsOffer(seconds(12, 38)), true);
+  assert.equal(needsOffer([...seconds(15, 60), ...seconds(5, 51, 3)]), true);
+  assert.equal(needsOffer([...seconds(15, 60), ...seconds(30, 54), ...seconds(15, 49)]), true);
+  assert.equal(needsOffer(seconds(60, 55)), false);
 });

@@ -9,7 +9,7 @@ import { builder, depthOf, type Job, jobs, type Program, type Shown } from "./sh
 
 const HIDDEN = 30, WARM = 31, SLICE = 4, BRISK = 8, FULL = 40, LINKS = 3, FEW = 8, ALL = 256;
 interface Known { programs?: Map<string, Program>; currentProgram?: Program; uniforms?: Record<string, { value: unknown }>; __version?: number }
-interface Block { i: number; j: number; group: THREE.Object3D; held: Held[]; haveAir: { value: number }; roof?: unknown; gone?: boolean; plain?: boolean }
+interface Block { i: number; j: number; group: THREE.Object3D; held: Held[]; haveAir: { value: number }; fine: number; roof?: unknown; gone?: boolean; plain?: boolean }
 interface Arrival { root: THREE.Object3D; list: Shown[]; since: number; stage: "new" | "compiling" | "sending" | "ready"; work: Job[]; built: number; rank: number; far: number; warm: boolean; block?: Block }
 const drawable = (o: THREE.Object3D): o is Shown => "material" in o && Boolean(o.material);
 const materials = (o: Shown) => [o.material, o.customDepthMaterial ?? []].flat();
@@ -84,7 +84,7 @@ export const gate = (renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: 
     if (homes(block.i, block.j) === "making") return "houses";
     if (!housesOf(block).every((a) => a.stage === "ready" && a.warm)) return "house pieces";
     if (block.roof === undefined) return "roofs";
-    if (!block.haveAir.value && performance.now() - since < PHOTO) return "air photo";
+    if (block.fine && !block.haveAir.value && performance.now() - since < PHOTO) return "air photo";
     return block.held.every((h) => h.bed.layers.isEnabled(0)) ? null : "batches";
   };
   const complete = (a: Arrival) => lack(a) === null;

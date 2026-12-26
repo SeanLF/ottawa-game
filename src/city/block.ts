@@ -55,6 +55,7 @@ import { pavingOf } from "../stone/stone";
 import { drives } from "../roads";
 import { type Lane, mains, sideOf } from "./shoulder";
 import { way } from "../ways.ts";
+import limits from "../visit/limits.json";
 
 export interface Block {
   i: number; j: number; n: number; grain: number; kerb: number; own: number[]; group: THREE.Group; grove: Grove; land: THREE.Mesh; held: Held[];
@@ -77,7 +78,13 @@ const tried = async <T>(job: () => Promise<T>, left = TRIES): Promise<T> => {
 };
 export const aerial = (tile: Pick<Block, "i" | "j" | "air" | "haveAir" | "fine" | "gone" | "plain">, size: number) => {
   tile.fine = size;
-  tried(() => photo(way(`/air/${tile.i}/${tile.j}`), size === 1024 ? 0 : size)).then((t) => { const old = tile.air.value; if (tile.gone || (tile.fine > size && tile.haveAir.value)) { t.dispose(); return; } tile.air.value = t; tile.haveAir.value ||= tile.plain ? FAINT : 1; if (old !== blank) old.dispose(); }, (e) => { console.warn("no air photo", tile.i, tile.j, size, String(e)); });
+  tried(() => photo(way(`/air/${tile.i}/${tile.j}`), size === 1024 ? 0 : size)).then((t) => {
+    const old = tile.air.value;
+    if (tile.gone || (tile.fine > size && tile.haveAir.value)) { t.dispose(); return; }
+    tile.air.value = t;
+    tile.haveAir.value ||= tile.plain ? FAINT : 1;
+    if (old !== blank) old.dispose();
+  }, (e) => { console.warn("no air photo", tile.i, tile.j, size, String(e)); });
 };
 const FINE = 255 / 32, COARSE = 255 / 16;
 /** Added to the kind of a house that src/houses or a model from src/parts draws in Today: its plain walls stand in Solarpunk only. core.ts knows the same number. */
@@ -195,7 +202,7 @@ export const raise = async (i: number, j: number, { scene, marks, kinds, books, 
     ...plot, n, own: mine, group, grove, low, land, dug: own, cap, held: [], posts, tracks, wet: wetIn(pond), things, unlaid, ground: G, levels: d.levels ? floats(d.levels) : null, solid: bytes(d.solid), tops: bytes(d.tops), feet: F,
     older: null,
     edges: today,
-    lots: known.filter((_, b) => told[b]), modern, signs: signed, silent: [...silent, ...huts(d.signs)], titles, sign: null, maps: paveMap ? [maskMap, driveMap, paveMap] : [maskMap, driveMap], pictures, fine: 512, whole: W, look, fronts: { group: null, walls: wallsIn(W, F, mine, seed, skip) },
+    lots: known.filter((_, b) => told[b]), modern, signs: signed, silent: [...silent, ...huts(d.signs)], titles, sign: null, maps: paveMap ? [maskMap, driveMap, paveMap] : [maskMap, driveMap], pictures, fine: 0, whole: W, look, fronts: { group: null, walls: wallsIn(W, F, mine, seed, skip) },
   };
   edged(tile, today, keep);
   lanes(tile, tracks, { ground: G, n, x0, y0, under: beneath, later: unbuilt });
@@ -204,7 +211,7 @@ export const raise = async (i: number, j: number, { scene, marks, kinds, books, 
   water(group, d);
   tile.held = gather(scene, group, SHARED);
   scene.add(stands(group));
-  if (was && !was.gone && was.haveAir.value) { tile.air.value = was.air.value; tile.haveAir.value = 1; was.air.value = blank; } else aerial(tile, 512);
+  if (was && !was.gone && was.haveAir.value) { tile.air.value = was.air.value; tile.haveAir.value = 1; tile.fine = was.fine; was.air.value = blank; }
   roofs(scene, tile, { walls: W, roofs: R, links: floats(d.links ?? "") }, seed, skip);
   return tile;
 };
@@ -222,8 +229,9 @@ export const raze = (tile: Block, scene: THREE.Scene) => {
   if (tile.air.value !== blank) tile.air.value.dispose();
 };
 type At = (x: number, y: number) => boolean;
-export const tend = (tile: Block, far: number, me: { x: number; y: number; lift: number }, { solid, covers, fronts, budget }: { solid: At; covers: At; fronts: Fronts; budget: { left: number } }) => {
-  if (Math.hypot(far, me.lift) < SHARP && tile.fine < 1024) aerial(tile, 1024);
+export const tend = (tile: Block, far: number, me: { x: number; y: number; lift: number }, { solid, covers, fronts, budget, airAhead }: { solid: At; covers: At; fronts: Fronts; budget: { left: number }; airAhead: boolean }) => {
+  if (far < SHARP && tile.fine < 1024) aerial(tile, 1024);
+  else if (!tile.fine && (far < limits.airNear || airAhead)) aerial(tile, 512);
   if (tile.haveAir.value) tile.haveAir.value = Math.min(1, tile.haveAir.value + STEP);
   const fine = far < 230 ? (!past() && tile.dug) || LEVELS[0] : LEVELS[far < 460 ? 1 : 2]; // the ground of the 1890s has no holes for tunnels and stairs
   if (tile.land.geometry.index !== fine) tile.land.geometry.setIndex(fine);

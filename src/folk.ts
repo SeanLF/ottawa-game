@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { company } from "./bodies";
 import { quality } from "./detail/settings";
+import limits from "./visit/limits.json";
 import { lots, me, uni } from "./core";
 import { berth, WIDEST } from "./people/berth";
 import { dry, feet, footfall, type Shore } from "./people/afoot";
@@ -51,7 +52,7 @@ export interface Order { act: string; since?: number; pace?: number; to?: [dx: n
 export interface Rule { least: number; begin: (people: Person[], dt: number) => void; of: (p: Person) => Order | null; pet?: (d: Dog) => PetOrder | null; placed?: () => void; /** While it says so nobody new comes. */ shut?: () => boolean }
 export interface PetOrder { act: DogAct; since?: number; back?: boolean; pace?: number; to?: [dx: number, dy: number]; ill?: number; gone?: boolean }
 export interface Dog { x: number; y: number; z: number; face: number; breed: number; own: number; size: number; act: "walk" | "run" | "stand" | "sniff"; from?: { x: number; y: number } }
-interface World extends Shore { height: (x: number, y: number) => number | null; low?: (x: number, y: number) => number | null; /** Roads for cars alone. */ shut?: Shut; on?: (x: number, y: number, z: number) => number | null; solid: (x: number, y: number) => unknown; track?: (x: number, y: number, room: number) => boolean; posts?: (x: number, y: number) => Iterable<{ x: number; y: number; r: number; moving?: boolean }>; rush?: () => Rush | null; /** Places at house fronts. */ nooks?: (x: number, y: number, far: number, sort: Sort) => Nook[]; lure?: (chance: () => number, x: number, y: number, stand: (far: number) => number, fit: (x: number, y: number) => boolean) => { x: number; y: number } | null }
+interface World extends Shore { variety?: () => boolean; height: (x: number, y: number) => number | null; low?: (x: number, y: number) => number | null; /** Roads for cars alone. */ shut?: Shut; on?: (x: number, y: number, z: number) => number | null; solid: (x: number, y: number) => unknown; track?: (x: number, y: number, room: number) => boolean; posts?: (x: number, y: number) => Iterable<{ x: number; y: number; r: number; moving?: boolean }>; rush?: () => Rush | null; /** Places at house fronts. */ nooks?: (x: number, y: number, far: number, sort: Sort) => Nook[]; lure?: (chance: () => number, x: number, y: number, stand: (far: number) => number, fit: (x: number, y: number) => boolean) => { x: number; y: number } | null }
 const LEAN = new THREE.Euler(-0.16, 0, 0.06), LONG = 0.65, REACH = 150, GRID = 64, KERB = 2.2, BOLT = 5, EACH = 4, FIRST = 8, /** Two who walk, somebody and one who stands, somebody and him, and a circle that is in the way: metres between the middles. */ PASS = 0.55, ROUND = 0.75, HIM = 0.85, /** And a horse and him. */ HORSE = 2.1, SKIN = 0.27, SIGHT = 5, CLOSEST = 10, SOON = 1.3, ELBOW = 0.5, RUNS = 1.7, FADES = 4, NOWAY = { x: 0, y: 0 }, STARTS = 0.2, ENDS = 0.12, /** How nimble somebody is with a child by the hand. */ LEADS = 0.6, /** Nobody appears nearer than this to somebody else. */ APART = 1.6, /** And somebody who catches up. */ CATCHES = 1.15, /** How fast whoever hears a gong gets out of the way. */ HEEDS = 1.7, /** The same movement standing still. */ STILL: Record<string, string> = { walk: "stand", umbrella: "umbrella-stand", leash: "leash-stand", cane: "cane-stand", rolls: "rolls-stand", shoulders: "shoulders-stand", asks: "asks-stand", carts: "carts-stand", helps: "helps-stand", leans: "leans-stand", sways: "sways-stand" }, NONE: readonly Near[] = [], /** What a horse has in common with its rider: all but where the movements begin. */ SHARED = [1, 2, 3, 5, 6, 7] as const, /** Strides a second: a horse that goes faster than that takes longer ones. */ CADENCE = 2.7;
 const outside = (): Air => { const { hour, month } = town.get(), { snow, rain } = skies(); return { hour, chill: chillOf(month, snow), rain, past: past() }; }, inside = (): Air => ({ hour: town.get().hour, chill: 0, rain: 0, inside: true, past: past() });
 /** How high the palms are on the bars of the walker. */
@@ -87,6 +88,7 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
     return (w.open = bad / n < 0.15);
   };
   const { all } = draw;
+  if (layers().people) await draw.first();
   let rule: Rule | null = null, street: Rule | null = null, lays = (_: Person, order: Order | null): Order | null => order, frame = 0;
   /** A movement that somebody's model does not have: they stand, and the street goes on. */
   const missing = new Set<string>(), untaught = (name: string, acts: Record<string, number[]>): number[] => { if (!missing.has(name)) { missing.add(name); console.warn("nobody taught this model to", name); } return acts.stand; };
@@ -119,8 +121,34 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
   };
   const stroll = (p: Person, rain: number): void => { const part = parts.get(p); p.pace = 1.15 * p.size; if (part) { part.does = { ...part.does, act: Object.keys(STILL).find((k) => STILL[k] === part.does.act && !backwards(k)) ?? "walk" }; part.shown = part.plays = doing(part.does, part.does.carry, rain).act; } shift(p, act(p.kind, part?.shown ?? "walk", 1.15)); };
   /** Now and then a passer-by is somebody in a sari, a kurta or a turban, whom nobody near has seen already. */
-  const everyday = (m: Member, taken: ReadonlySet<number>): number | null => { if (roofed || past() || !passes(m)) return null; const ids = dress.of(air().chill); if (!ids || chance() >= attire.share) return null; const free = ids.map((id) => all.findIndex((k) => k.id === id)).filter((k) => k >= 0 && !taken.has(k)); return free[Math.floor(chance() * free.length)] ?? null; };
-  const cast = (members: Member[], x: number, y: number): number[] => { const taken = new Set<number>(), ids = all.slice(0, draw.born).map((k) => k.id); for (const p of people) if (Math.hypot(p.x - x, p.y - y) < 22) taken.add(p.kind); const mine = new Set<number>(), smart = members.some((m) => m.as === "suit") ? (wardrobe.of(air().chill) ?? []).map((id) => all.findIndex((k) => k.id === id)) : []; return members.map((m) => { const kind = m.as === "suit" ? freeOf(smart, taken, chance(), mine) : everyday(m, taken) ?? kindFor(m.as, ids, draw.grown, taken, chance(), mine); taken.add(kind); mine.add(kind); return kind; }); };
+  const everyday = (m: Member, taken: ReadonlySet<number>): number | null => { if (roofed || past() || !passes(m) || world.variety?.() === false || chance() >= attire.share) return null; const ids = dress.of(air().chill); if (!ids) return null; const free = ids.map((id) => all.findIndex((k) => k.id === id)).filter((k) => k >= 0 && !taken.has(k)); return free[Math.floor(chance() * free.length)] ?? null; };
+  let varietyAt = 0;
+  const cast = (members: Member[], x: number, y: number): number[] | null => {
+    const taken = new Set<number>(), ids = all.slice(0, draw.born).map((k) => k.id);
+    for (const p of people) if (Math.hypot(p.x - x, p.y - y) < 22) taken.add(p.kind);
+    const mine = new Set<number>(), kinds: number[] = [];
+    for (const m of members) {
+      const at = chance();
+      let kind: number;
+      if (m.as === "suit") {
+        const smart = (wardrobe.of(air().chill) ?? []).map((id) => all.findIndex((k) => k.id === id)).filter(draw.there);
+        if (!smart.length) return null;
+        kind = freeOf(smart, taken, at, mine);
+      } else {
+        const wanted = everyday(m, taken) ?? kindFor(m.as, ids, draw.grown, taken, at, mine);
+        const ready = kindFor(m.as, ids, draw.grown, taken, at, mine, draw.there);
+        if (ready < 0 || ((world.variety?.() ?? true) && performance.now() >= varietyAt)) {
+          if (draw.ask(wanted)) varietyAt = performance.now() + limits.newBodyMs;
+        }
+        kind = draw.there(wanted) ? wanted : ready;
+        if (kind < 0) return null;
+      }
+      taken.add(kind);
+      mine.add(kind);
+      kinds.push(kind);
+    }
+    return kinds;
+  };
   let most = 1, total = 0, looked = [1e9, 1e9];
   const middle = (w: Way): [x: number, y: number] => { const k = Math.floor(w.at.length / 4) * 2; return [w.at[k], w.at[k + 1]]; };
   const busy = (w: Way): number => { if (roofed) return flow("people"); const [x, y] = middle(w); return thronged(x, y) ? 0 : throng(x, y); };
@@ -187,6 +215,7 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
   const linger = (cx: number, cy: number, z: number, way: number, s: number, side: number, { id, members, apart }: Party, door = false, nook: Nook | null = null): void => {
     if (twice(id) || lacks(members)) return;
     const now = air(), many = members.length, kinds = cast(members, cx, cy), turn = nook ? nook.face + (members[0].act === "sleeps" ? Math.PI / 2 : 0) : chance() * 6.28, posed = nook !== null || members.some((m) => m.side || m.back);
+    if (!kinds) return;
     let first: Person | null = null;
     if (!nook && (world.track?.(cx, cy, 1.1) || (!me.dream && road?.(cx, cy, door ? 1 : KERB)))) return;
     for (let k = 0; k < many; k += 1) {
@@ -232,7 +261,9 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
     }
     const { id, pace, members } = party(false, now, chance);
     if (twice(id) || lacks(members) || (rule && members.some((m) => m.act === "shoulders" || upright(m.act)))) return;
-    const kinds = cast(members, x, y), forth = chance() < 0.5, along = forth ? s : w.long - s, face = Math.atan2(dy, dx) + (forth ? 0 : Math.PI), lead = enter(members[0], id, pace, now.rain, kinds[0], { x, y, z, face, way, forth, s: along, side: aside(w, along, forth, wide) });
+    const kinds = cast(members, x, y);
+    if (!kinds) return;
+    const forth = chance() < 0.5, along = forth ? s : w.long - s, face = Math.atan2(dy, dx) + (forth ? 0 : Math.PI), lead = enter(members[0], id, pace, now.rain, kinds[0], { x, y, z, face, way, forth, s: along, side: aside(w, along, forth, wide) });
     members.slice(1).forEach((m, k) => { const [px, py] = beside(lead, m.side, m.back); const one = enter(m, id, pace, now.rain, kinds[k + 1], { x: px, y: py, z, face: backwards(m.act) ? face + Math.PI : face, way, forth, s: along, side: 0 }, lead), [of, to] = [parts.get(one), parts.get(lead)]; if (of) of.mate = lead; if (to) { if (m.act !== "high") to.mate ??= one; to.kid ||= m.as === "child"; } });
   };
   const next = (p: Person, from?: Order["from"]) => {

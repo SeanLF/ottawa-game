@@ -14,10 +14,9 @@ import { type Beach, type Sands, WIDE } from "./shore";
 import { canvas, mesh, NET, type Shape, shapes } from "./things";
 
 /** The beaches of both cities and the volleyball nets: things and people by month, hour and weekday, and the edge of the water for the ground. Only the nearest beach is out, and only its map is kept. */
-const HOME = "/models/far/beaches-1.json", NEAR = 1200, SEEN = 130, NETS = 260, MOST = 1100, SEAT = 0.45, HIGH = 1.87;
+const NEAR = 1200, SEEN = 130, NETS = 260, MOST = 1100, SEAT = 0.45, HIGH = 1.87;
 type Net = Sands["nets"][number];
-export const beaches = async (scene: THREE.Scene, height: (x: number, y: number) => number | null) => {
-  const { beaches: all, nets } = await fetch(HOME).then((r) => { if (!r.ok) throw new Error(`the beaches ${r.status}`); return r.json() as Promise<Sands>; });
+export const beaches = async (scene: THREE.Scene, height: (x: number, y: number) => number | null, { beaches: all, nets }: Sands) => {
   const folk = await company(scene), forms = shapes(), made = Object.values(forms).flat(), size = made.reduce((a, g) => a + g.attributes.position.count, 0), bed = new THREE.BatchedMesh(MOST, size, 0, canvas()), ids = Object.fromEntries(Object.entries(forms).map(([k, list]) => [k, list.map((g) => bed.addGeometry(g))])) as Record<Shape, number[]>;
   const veil = new THREE.InstancedMesh(new THREE.PlaneGeometry(NET.long, NET.deep).translate(0, NET.top - NET.deep / 2, 0), mesh(), 24);
   bed.name = "beach things"; veil.name = "beach nets";

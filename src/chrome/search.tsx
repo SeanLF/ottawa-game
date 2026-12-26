@@ -43,7 +43,6 @@ export const Search = ({ world, visit, clear, page }: { world: World; visit: (pl
   const point = useMemo(() => pointOf(text, { toLngLat, toLocal }), [text]), ready = !!point || answer?.text === text || pages(text).length > 0, near = open && !text.trim() ? comes(world) : [];
   const own = open ? pages(text) : [], exact = own.some((f) => [f.name, say(f.name)].some((n) => plain(n) === plain(text)));
   const places: Found[][] = !open || point?.outside ? [] : point ? [[{ ...point, area: "", kind: "place" as const, far: away(point, world.me) }]] : [...near, ...(answer?.groups ?? []).filter((g) => !near.length || g[0].kind !== "feast")], groups = (exact ? [own, ...places] : [...places, own]).filter((g) => g.length), found: Found[] = groups.flat();
-  useEffect(finding.warm, []);
   useEffect(() => { if (open && !point) finding.ask({ text, x: world.me.x, y: world.me.y, indoors: world.me.indoors !== null, style: city.get().style }); }, [open, text, world, point]);
   const far = found.some(rough);
   const at = found.some((f) => id(f) === marked) ? marked : found[0] ? id(found[0]) : "";

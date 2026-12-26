@@ -2,12 +2,15 @@
 import { privacyPage } from "./privacy.ts";
 import { constants, copyFileSync, existsSync, linkSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { basename, dirname, extname, join, relative } from "node:path";
+import { gzipSync } from "node:zlib";
 import looks from "../src/parts/looks.json" with { type: "json" };
 import songs from "../src/sound/music.json" with { type: "json" };
 import rows from "../src/houses/rows.json" with { type: "json" };
 import { creditsOf, open, type Photo } from "./credits.ts";
 import { HOME as PACKED } from "../src/packed/home.ts";
 import { PICTURES } from "./own.ts";
+import { unpacked } from "../src/pistes/lines.ts";
+import { type TrailCells, trailCells } from "../src/pistes/where.ts";
 import { leaks, secrets } from "./private.ts";
 import { callsOf, namesIn, piecesOf, shapesIn } from "./wanted.ts";
 
@@ -56,6 +59,24 @@ write("credits.txt", creditsOf(read(join(here, "public/credits.txt")), faces, op
 writeFileSync(join(out, "privacy.html"), privacyPage());
 for (const f of ["_headers", "_routes.json", "404.html"]) link(join(here, "open", f), f);
 for (const dir of PICTURES) for (const f of files(join(here, dir))) link(join(here, dir, f), `source/${dir}/${f}`);
+
+const paths = (id: string) => trailCells(unpacked(json<number[][]>(join(models, `${id}.json`))));
+write("data/trail-cells.json", JSON.stringify({ pistes: paths("pistes"), rolls: paths("rolls") } satisfies TrailCells));
+/** The host sends these binaries as-is. Keep their originals for clients that still ask for them. */
+const gzipList: string[] = [], beforeGzip = files(out);
+let slots = MOST - beforeGzip.length - 1;
+for (const file of beforeGzip.sort()) {
+  if (slots <= 0) break;
+  if (!/\.(?:glb|bones|pose)$/.test(file)) continue;
+  const raw = readFileSync(join(out, file)), smaller = gzipSync(raw);
+  if (smaller.length > raw.length * 0.85) continue;
+  // place unlinks any previous output before writing. The originals in grow are hard linked.
+  writeFileSync(place(`${file}.gz`), smaller);
+  gzipList.push(`/${file}`);
+  slots -= 1;
+}
+write("data/binary-gzip.json", JSON.stringify(gzipList));
+console.log(`${gzipList.length} binary gzip variants`);
 
 const all = files(out).map((f) => ({ f, size: statSync(join(out, f)).size })).sort((a, b) => b.size - a.size), sum = all.reduce((n, a) => n + a.size, 0), mib = (n: number): string => `${(n / MIB).toFixed(1)} MiB`, by = new Map<string, [number, number]>();
 for (const { f, size } of all) { const top = f.includes("/") ? f.split("/").slice(0, f.startsWith("models/") ? 2 : 1).join("/") : "(top)", key = extname(top) ? "models" : top, had = by.get(key) ?? [0, 0]; by.set(key, [had[0] + 1, had[1] + size]); }

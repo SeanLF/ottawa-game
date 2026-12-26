@@ -23,7 +23,7 @@ export const faces = async (scene: THREE.Scene, redone: (own: number) => boolean
   const show = (x: number, y: number) => {
     for (const f of list) {
       const away = Math.hypot((f.ax + f.bx) / 2 - x, (f.ay + f.by) / 2 - y), m = up.get(f.file);
-      if (away < NEAR && m === undefined) { up.set(f.file, null); image(`/face/${f.file}`, true).then((t) => { const made = raise(f, t as THREE.Texture); up.set(f.file, made); scene.add(made); }, () => {}); }
+      if (away < NEAR && m === undefined && !redone(Number(f.own))) { up.set(f.file, null); image(`/face/${f.file}`, true).then((t) => { const made = raise(f, t as THREE.Texture); up.set(f.file, made); scene.add(made); }, () => {}); }
       else if (m) m.visible = away < FAR && !redone(Number(f.own));
     }
   };

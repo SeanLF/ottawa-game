@@ -1,3 +1,4 @@
+import { modelOf } from "../packed/binary";
 import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
@@ -21,7 +22,7 @@ interface Field { rows: Set<Standing>; ball: THREE.Sphere | null }
 interface Bed { world: World; mesh: THREE.BatchedMesh; ids: Map<string, number>; free: number[] }
 const KIND = models as unknown as Record<string, Model>, loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), shapes = new Map<string, THREE.BufferGeometry | null>(), sizes = new Map<string, number>(), rows = new Map<string, Standing>(), START = { pieces: 512, vertices: 30000, indices: 65000 };
 const fetchShape = async (key: string) => {
-  const { scene } = await loader.loadAsync(`/models/kit/placed-${key}.glb`), mesh = scene.getObjectByProperty("isMesh", true) as THREE.Mesh, from = mesh.geometry, n = from.attributes.position.count, at = new Float32Array(n * 3), up = new Float32Array(n * 3), tone = new Uint16Array(n * 4), v = new THREE.Vector3(), g = new THREE.BufferGeometry();
+  const { scene } = await modelOf(loader, `/models/kit/placed-${key}.glb`), mesh = scene.getObjectByProperty("isMesh", true) as THREE.Mesh, from = mesh.geometry, n = from.attributes.position.count, at = new Float32Array(n * 3), up = new Float32Array(n * 3), tone = new Uint16Array(n * 4), v = new THREE.Vector3(), g = new THREE.BufferGeometry();
   scene.updateMatrixWorld(true);
   const turn = new THREE.Matrix3().getNormalMatrix(mesh.matrixWorld);
   for (let k = 0; k < n; k += 1) {

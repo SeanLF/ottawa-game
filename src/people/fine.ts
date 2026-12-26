@@ -1,3 +1,4 @@
+import { modelOf } from "../packed/binary.ts";
 import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
@@ -10,7 +11,7 @@ export interface Fine { geometry: THREE.BufferGeometry; goes: THREE.DataTexture;
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 /** Every head has the same net, so a corner of one is that corner of another. */
 export const fineOf = (id: string): Promise<Fine> => once(`fine ${id}`, async () => {
-  const { scene } = await loader.loadAsync(`/models/folk/${rules.files}-${id}.glb`), mesh = scene.getObjectByProperty("isMesh", true) as THREE.Mesh, from = mesh.geometry, own = { ...mesh.userData, ...mesh.parent?.userData } as { at: number; goes: number; balls: [number, number, number, number][]; spans: number[] }, count = from.getAttribute("position").count, geometry = new THREE.BufferGeometry();
+  const { scene } = await modelOf(loader, `/models/folk/${rules.files}-${id}.glb`), mesh = scene.getObjectByProperty("isMesh", true) as THREE.Mesh, from = mesh.geometry, own = { ...mesh.userData, ...mesh.parent?.userData } as { at: number; goes: number; balls: [number, number, number, number][]; spans: number[] }, count = from.getAttribute("position").count, geometry = new THREE.BufferGeometry();
   for (const [name, of, size, by] of [["position", "position", 3, own.at], ["normal", "normal", 3, 1], ["uv", "uv", 2, 1], ["joints", "skinIndex", 4, 1], ["shares", "skinWeight", 4, 1], ["kind", "_kind", 2, 1]] as const) {
     const a = from.getAttribute(of), data = new Float32Array(count * size);
     for (let k = 0; k < count; k += 1) for (let q = 0; q < size; q += 1) data[k * size + q] = a.getComponent(k, q) * by;

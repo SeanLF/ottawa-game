@@ -1,0 +1,22 @@
+{
+  "afterPictureMs": 850,
+  "quietMs": 160,
+  "idleBudgetMs": 4,
+  "lookAheadSeconds": 3,
+  "airNear": 340,
+  "airAhead": 240,
+  "landmarkNear": 400,
+  "landmarkAhead": 1100,
+  "landmarkHorizon": 4300,
+  "landmarkRequests": 4,
+  "airfieldNear": 1800,
+  "helipadNear": 500,
+  "cabinHeight": 120,
+  "trailCell": 256,
+  "pistesNear": 360,
+  "beachNear": 1250,
+  "newFaceMs": 450,
+  "newBodyMs": 1400,
+  "wildNear": 170,
+  "peopleRequests": 4
+}

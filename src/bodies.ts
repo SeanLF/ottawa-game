@@ -1,3 +1,4 @@
+import { bytesOf, modelOf } from "./packed/binary";
 import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
@@ -21,6 +22,7 @@ import { faced, type Head, headOf, lends, REACH } from "./people/heads";
 import { type Met, type Mood, moodOf } from "./people/mood";
 import { skies } from "./skies";
 import { world } from "./world";
+import limits from "./visit/limits.json";
 
 export interface Seat { table: number; raise: Record<string, number>; heads: Record<string, [x: number, y: number, z: number, tilt: number][]>; skull: { at: [number, number, number]; size: [number, number, number] } }
 export interface Seats { rows: Record<string, Rows>; stop: number; people: Record<string, Seat> }
@@ -33,6 +35,7 @@ export interface Kind { id: string; bones: number; frames: number; acts: Record<
 /** Empty pose rows on loan, for bodies that no recording moves. `now` gives the bones of an act at a time, twelve numbers for each bone. */
 export interface Loan { sort: (kind: number) => string | null; take: (kind: number) => number | null; give: (kind: number, row: number) => void; now: (kind: number, act: ArrayLike<number>, t: number) => Float32Array | null; write: (kind: number, row: number, cells: Float32Array) => void }
 const { crowd: rows1 } = heads;
+const mayFace = (): boolean => !document.getElementById("cover") || document.documentElement.dataset.open !== undefined;
 const own = (kind: Kind): string => kind.body ?? kind.id;
 const ADULT = /_Adult_/, EYES = 1.66, NEAR = 26, ROOM = 40, MOVES = "strides-4";
 const skin = `
@@ -101,8 +104,8 @@ const share = (to: THREE.BufferGeometry, from: THREE.BufferGeometry): THREE.Buff
 const bodies = (scene: THREE.Scene, grown: Kind[], young: Kind[], seats: Seats, coats: Coats, moves: Moves, roofed: boolean) => {
   const born = grown.length + young.length, riding = Math.max(...Object.values(seats.rows).flatMap((r) => Object.values(r).map(([first, count]) => first + count))), all: Kind[] = [...grown, ...young].map((k) => ({ ...k, acts: { ...k.acts, ...Object.fromEntries(Object.entries(moves.tables[moves.people[k.id]]).map(([name, [first, ...rest]]) => [name, [k.frames + riding + first, ...rest] as Kind["acts"][string]])) } }));
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), looks = all.map(() => null as Look | null), rows = all.map((k) => rowOf(k.id)), worn = new Map<number, Wear>();
-  const shape = (kind: Kind, worn: string, level: string) => { const file = kind.beast ? `/models/folk/${kind.id}-${kind.far ? level : "near"}.glb` : `/models/folk/${own(kind)}${kind.suit ? `-${kind.suit}` : worn}-${level}.glb`; return once(file, () => loader.loadAsync(file).then(plain)); };
-  const raw = (url: string) => fetch(url).then((r) => { if (!r.ok) throw new Error(`${url} ${r.status}`); return r.arrayBuffer(); }), sort = (id: string) => id.replace(/_\d+$/, "");
+  const shape = (kind: Kind, worn: string, level: string) => { const file = kind.beast ? `/models/folk/${kind.id}-${kind.far ? level : "near"}.glb` : `/models/folk/${own(kind)}${kind.suit ? `-${kind.suit}` : worn}-${level}.glb`; return once(file, () => modelOf(loader, file).then(plain)); };
+  const raw = bytesOf, sort = (id: string) => id.replace(/_\d+$/, "");
   const tableOf = (kind: Kind, poses: Uint16Array): THREE.DataTexture => {
     const table = new THREE.DataTexture(poses, kind.bones * 3, poses.length / (kind.bones * 12), THREE.RGBAFormat, THREE.HalfFloatType);
     table.needsUpdate = true;
@@ -125,7 +128,12 @@ const bodies = (scene: THREE.Scene, grown: Kind[], young: Kind[], seats: Seats, 
   });
   const learn = async (name: string): Promise<void> => {
     const sorts = await json<Record<string, Kind["acts"]>>(`/models/folk/${name}.json`);
-    await Promise.all(all.map(async (k) => { const acts = sorts[sort(own(k))]; if (!acts) return; const from = await longer(name, k); for (const [act, [first, ...rest]] of Object.entries(acts)) k.acts[act] = [from + first, ...rest]; }));
+    await Promise.all(all.map(async (kind) => {
+      const acts = sorts[sort(own(kind))];
+      if (!acts) return;
+      const from = await longer(name, kind);
+      for (const [act, [first, ...rest]] of Object.entries(acts)) kind.acts[act] = [from + first, ...rest];
+    }));
   };
   /** So many rows for each grown skeleton. One that nobody writes any more stays as it is and costs nothing. */
   const lend = async (count: number): Promise<Loan> => {
@@ -213,11 +221,29 @@ const bodies = (scene: THREE.Scene, grown: Kind[], young: Kind[], seats: Seats, 
     }).catch((e: unknown) => { console.warn("a face stays coarse", all[k].id, String(e)); });
   };
   weather();
-  all.forEach((kind, k) => { setTimeout(() => { dressed(kind, k).catch((e) => { console.warn("no person", kind.id, String(e)); }); }, k * 60); });
+  const dressing = new Map<number, Promise<void>>(), failed = new Set<number>();
+  const fit = (k: number): Promise<void> => {
+    if (looks[k]) return Promise.resolve();
+    const waiting = dressing.get(k);
+    if (waiting) return waiting;
+    const next = dressed(all[k], k).finally(() => dressing.delete(k));
+    dressing.set(k, next);
+    return next;
+  };
+  const ask = (k: number): boolean => {
+    if (!all[k] || looks[k] || dressing.has(k) || dressing.size >= limits.peopleRequests || failed.has(k)) return false;
+    void fit(k).catch((e) => { failed.add(k); console.warn("no person", all[k].id, String(e)); });
+    return true;
+  };
+  // The standalone model previews still paint the full catalogue.
+  if (!document.getElementById("cover")) all.forEach(({ id }, k) => {
+    setTimeout(() => { void fit(k).catch((e) => console.warn("no person", id, String(e))); }, k * 60);
+  });
+  const first = (): Promise<unknown> => Promise.allSettled(["Female", "Male"].map((which) => all.findIndex(({ id }) => id.startsWith(which))).filter((k) => k >= 0).map(fit));
   const place = new THREE.Matrix4(), turn = new THREE.Quaternion(), at = new THREE.Vector3(), size = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
   /** So many fine faces at once, those nearest to him: how far the last of them was in the frame before. */
   const close: number[] = [], mood: Mood = { lids: 0, mouth: 0, jaw: 0, round: 0, brow: 0, aside: 0, up: 0 }, met: Met = { far: 0, aside: 0, up: 0 };
-  let drawn = -1, within1 = REACH;
+  let drawn = -1, within1 = REACH, nextFace = 0;
   const begin = () => {
     if (drawn === uni.uT.value) return;
     drawn = uni.uT.value;
@@ -244,12 +270,20 @@ const bodies = (scene: THREE.Scene, grown: Kind[], young: Kind[], seats: Seats, 
   };
   const set = (kind: number, x: number, y: number, at4: THREE.Matrix4, act: ArrayLike<number>, seed = 0, helmet = false, gazing = 0, ill = 0, swims: Wear | null = null, shaded = true, grey = false, /** How far the pose itself turns the head to the left. */ turned = 0, /** From close by too he is drawn as across the street, for there are finer ones before him. */ plain = false) => {
     const look = looks[kind], ex = x - me.x, ey = y - me.y, far = Math.hypot(ex, ey);
-    if (!look || (far > 6 && (ex * Math.cos(me.look) + ey * Math.sin(me.look)) / far < 0.25)) return;
+    if (far > 6 && (ex * Math.cos(me.look) + ey * Math.sin(me.look)) / far < 0.25) return;
+    if (!look) { ask(kind); return; }
     if (ill) plagued();
     const [coat, accent, leather, pieces] = swims ?? wear(kind, seed), on = helmet ? pieces & ~WORN.hat : pieces;
     const extra = packedLook(on, gazing) + ILL * Math.round(ill * 7) + (grey ? GREY : 0);
     const away = far + me.lift;
-    if (look.head && !plain && away < REACH) { lends(own(all[kind]), look.head); faced1(kind, look, look.head); close.push(away); }
+    if (look.head && !plain && away < REACH && mayFace()) {
+      if (away <= within1 && (faces.has(kind) || performance.now() >= nextFace)) {
+        if (!faces.has(kind)) nextFace = performance.now() + limits.newFaceMs;
+        lends(own(all[kind]), look.head);
+        faced1(kind, look, look.head);
+      }
+      close.push(away);
+    }
     const { fine } = look, fined = fine && !plain && away < within1 && fine.count < rows1.most;
     add(away < NEAR && !plain ? look.near : look.far, at4, act, coat, accent, leather, fined ? extra + BARE : extra);
     if (fined) {
@@ -288,7 +322,7 @@ const bodies = (scene: THREE.Scene, grown: Kind[], young: Kind[], seats: Seats, 
     rows.push({ cut: coat?.cut ?? "serge" });
     looks.push(null);
     const k = all.push({ ...base, id, body, suit, sheet: coat?.sheet, acts: { ...base.acts } }) - 1;
-    await dressed(all[k], k);
+    await fit(k);
     return id;
   };
   /** An animal somebody rides: drawn like a person, with the movements in its own file. */
@@ -299,10 +333,10 @@ const bodies = (scene: THREE.Scene, grown: Kind[], young: Kind[], seats: Seats, 
     rows.push({ cut: far ? "hide" : "parka" });
     looks.push(null);
     const k = all.push({ id, bones, frames, acts, far, tall: 1, beast: true }) - 1;
-    await dressed(all[k], k);
+    await fit(k);
     return k;
   };
-  return { all, swimsuit, born, hire, beast, list: all.slice(0, grown.length), grown: grown.length, seats, perched: moves.perched, /** The joint of the head, and how the skull lies on it. */ neck: (kind: number): readonly [number, number, number] | undefined => moves.necks[own(all[kind])], skull: (kind: number): Seat["skull"] | undefined => seats.people[own(all[kind])]?.skull, learn, lend, /** Whether a body has come and can be drawn. */ there: (kind: number): boolean => looks[kind] !== null, /** More poses for the skeleton of this body, and the row where they begin. */ adds: (name: string, kind: number, rows: ArrayBuffer): Promise<number> => longer(name, all[kind], () => Promise.resolve(rows)), begin, set, shine, palm, bone, coated: (kind: number): boolean => Boolean(looks[kind]?.worn), put: (kind: number, x: number, y: number, z: number, face: number, tall: number, act: ArrayLike<number>, seed = 0, look = 0, ill = 0, grey = false) => { set(kind, x, y, place.compose(at.set(x, z, -y), turn.setFromAxisAngle(up, face + Math.PI / 2), size.setScalar(tall)), act, seed, false, look, ill, null, true, grey); } };
+  return { all, swimsuit, born, hire, beast, ask, first, list: all.slice(0, grown.length), grown: grown.length, seats, perched: moves.perched, /** The joint of the head, and how the skull lies on it. */ neck: (kind: number): readonly [number, number, number] | undefined => moves.necks[own(all[kind])], skull: (kind: number): Seat["skull"] | undefined => seats.people[own(all[kind])]?.skull, learn, lend, /** Whether a body has come and can be drawn. */ there: (kind: number): boolean => Boolean(looks[kind]), /** More poses for the skeleton of this body, and the row where they begin. */ adds: (name: string, kind: number, rows: ArrayBuffer): Promise<number> => longer(name, all[kind], () => Promise.resolve(rows)), begin, set, shine, palm, bone, coated: (kind: number): boolean => Boolean(looks[kind]?.worn), put: (kind: number, x: number, y: number, z: number, face: number, tall: number, act: ArrayLike<number>, seed = 0, look = 0, ill = 0, grey = false) => { set(kind, x, y, place.compose(at.set(x, z, -y), turn.setFromAxisAngle(up, face + Math.PI / 2), size.setScalar(tall)), act, seed, false, look, ill, null, true, grey); } };
 };
 export type Company = ReturnType<typeof bodies>;
 const known = new WeakMap<THREE.Scene, Promise<Company>>(), json = <T,>(url: string): Promise<T> => fetch(url).then((r) => { if (!r.ok) throw new Error(`${url} ${r.status}`); return r.json() as Promise<T>; });

@@ -1,3 +1,4 @@
+import { modelOf } from "./packed/binary";
 import { laidAt } from "./city/laid";
 import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
@@ -30,6 +31,7 @@ import type { State } from "./state";
 import { works } from "./works";
 import { quieten } from "./neon/quiet";
 import { world } from "./world";
+import limits from "./visit/limits.json";
 
 type Level = "close" | "near" | "mid" | "far";
 type City = "today" | "solarpunk";
@@ -80,8 +82,7 @@ const middle = (parts: THREE.Mesh[]): number => { const at = new THREE.Vector3()
 /** A large model is cut up over several frames: after so many milliseconds of work the page draws first. */
 const BITE = 5, rest = () => new Promise<void>((go) => { setTimeout(go); });
 const through = (thing: THREE.Object3D) => thing.children.every((o) => o.layers.isEnabled(0));
-/** `fine` says whether the closest models may come: they are the largest files, and the city opens without them. */
-export const landmarks = async (scene: THREE.Scene, fine: () => boolean) => {
+export const landmarks = async (scene: THREE.Scene) => {
   const list: Placed[] = (await Promise.all(["index.json", `kit/parts-${looks.version}.json`].map((f) => fetch(`/models/${f}`).then((r) => (r.ok ? r.json() : []))))).flat().map((m: Mark) => ({ ...m, made: {}, asked: new Set(), body: 0 })), loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), made = new Map<string, THREE.Material>();
   const dress = (material: THREE.Material, flat: boolean) => {
     const key = `${material.name}${flat ? " flat" : ""}`, old = made.get(key);
@@ -95,7 +96,7 @@ export const landmarks = async (scene: THREE.Scene, fine: () => boolean) => {
     return m;
   };
   const load = async (mark: Placed, tag: Level) => {
-    const { scene: whole } = await loader.loadAsync(`/models/${mark.file}-${tag}.glb`), thing = new THREE.Group(), parts: Part[] = [];
+    const { scene: whole } = await modelOf(loader, `/models/${mark.file}-${tag}.glb`), thing = new THREE.Group(), parts: Part[] = [];
     whole.updateMatrixWorld(true);
     whole.traverse((o) => { if (o instanceof THREE.Mesh) parts.push(o); });
     const right = named(parts.map(({ material: { name, color } }) => ({ name, white: color.r + color.g + color.b === 3 })), (names as Record<string, string[]>)[mark.file] ?? []);
@@ -121,7 +122,7 @@ export const landmarks = async (scene: THREE.Scene, fine: () => boolean) => {
   };
   let herd: ReturnType<typeof flock> | null = null;
   const gather = async (marks: Placed[]) => {
-    const { scene: whole } = await loader.loadAsync(`/models/kit/parts${looks.version}-flock.glb`), m = solid();
+    const { scene: whole } = await modelOf(loader, `/models/kit/parts${looks.version}-flock.glb`), m = solid();
     m.flatShading = true;
     herd = flock(whole, m);
     scene.add(herd.mesh);
@@ -130,7 +131,7 @@ export const landmarks = async (scene: THREE.Scene, fine: () => boolean) => {
   /** Its far form in the city, for the rays: the drawn one gives its numbers away to the graphics card. */
   const shape = async (mark: Placed): Promise<Shape | null> => {
     if (mark.flock) return herd?.shape(mark.flock) ?? null;
-    const { scene: whole } = await loader.loadAsync(`/models/${mark.file}-far.glb`), parts: Part[] = [];
+    const { scene: whole } = await modelOf(loader, `/models/${mark.file}-far.glb`), parts: Part[] = [];
     whole.position.set(mark.x, mark.z, -mark.y);
     whole.rotation.y = mark.turn;
     whole.updateMatrixWorld(true);
@@ -149,28 +150,45 @@ export const landmarks = async (scene: THREE.Scene, fine: () => boolean) => {
   const floors = list.flatMap((mark) => (mark.decks ?? []).flatMap(({ v, t }) => { if (!v || !t) return []; const all = planks(v, t); scene.add(all); return [{ mark, all }]; }));
   const levelsOf = new Map(list.map((mark) => [mark, (mark.mid ? LEVELS : WITHOUT).filter(([tag]) => tag === "mid" || (mark.levels?.includes(tag) ?? true))]));
   const clocks = list.flatMap((mark) => { if (!mark.dial && mark.file !== "peace-tower") return []; const made = clock(mark, mark.dial); scene.add(made.all); return [{ mark, ...made }]; });
-  const show = (hidden: (own: number) => boolean, missing: (mark: Mark) => boolean = () => false) => {
+  const many = list.filter((m) => m.flock);
+  let busy = 0, flockAsked = false;
+  const request = (mark: Placed, tag: Level): void => {
+    mark.asked.add(tag);
+    if (tag === "far" && mark.flock && flockAsked) return;
+    if (tag === "far" && mark.flock) flockAsked = true;
+    busy += 1;
+    const gets = tag === "far" && mark.flock ? gather(many) : load(mark, tag);
+    gets.catch((e) => { console.warn("no model", mark.file, tag, String(e)); }).finally(() => { busy -= 1; });
+  };
+  const show = (hidden: (own: number) => boolean, missing: ((mark: Mark) => boolean) | undefined, { fine, spread, look }: { fine: boolean; spread: boolean; look: (x: number, y: number) => number }) => {
+    const wants: { mark: Placed; tag: Level; rank: number }[] = [];
+    const dx = Math.cos(me.look), dy = Math.sin(me.look);
+
     for (const mark of list) {
       const far = Math.hypot(Math.max(0, Math.hypot(mark.mx - me.x, mark.my - me.y) - mark.r), Math.max(0, uni.uMe.value.z - mark.z - mark.body)), levels = levelsOf.get(mark) ?? WITHOUT;
-      const dream = goneAt(mark), now = mark.own.some(hidden) || dream > 0.98 || (mark.outside && typeof me.indoors === "number" && Math.hypot(mark.mx - me.x, mark.my - me.y) < mark.r) || (!mark.only && missing(mark)) ? -1 : levels.findIndex(([, to]) => far < reach(mark, to));
+      const dream = goneAt(mark), now = mark.own.some(hidden) || dream > 0.98 || (mark.outside && typeof me.indoors === "number" && Math.hypot(mark.mx - me.x, mark.my - me.y) < mark.r) || (!mark.only && missing?.(mark)) ? -1 : levels.findIndex(([, to]) => far < reach(mark, to));
       if (now >= 0) {
-        const [tag] = levels[levels[now][0] === "close" && levels.length > 1 && !fine() ? now + 1 : now];
-        if (!mark.asked.has(tag)) { mark.asked.add(tag); load(mark, tag).catch((e) => { console.warn("no model", mark.file, tag, String(e)); }); }
+        const [tag] = levels[levels[now][0] === "close" && levels.length > 1 && !fine ? now + 1 : now];
+        const near = far < limits.landmarkNear, ahead = look(mark.mx, mark.my) - mark.r;
+        const facing = (mark.mx - me.x) * dx + (mark.my - me.y) * dy > -mark.r;
+        const horizon = me.lift > limits.cabinHeight ? levels.at(-1)![1] : limits.landmarkHorizon;
+        if (!mark.asked.has(tag) && (near || (spread && (ahead < limits.landmarkAhead || (facing && far < horizon))))) {
+          wants.push({ mark, tag, rank: near ? far : limits.landmarkNear + ahead });
+        }
       }
       const has = ([tag]: [Level, number]) => { const thing = mark.made[tag]; return thing !== undefined && through(thing); }, best = now < 0 ? undefined : levels.slice(now).find(has) ?? levels.slice(0, now).findLast(has);
       for (const [tag] of LEVELS) { const thing = mark.made[tag]; if (!thing) continue; thing.visible = tag === best?.[0]; if (thing.visible && thing.scale.y !== 1 - dream) { thing.scale.y = 1 - dream; thing.updateMatrix(); thing.updateMatrixWorld(true); } }
+    }
+    for (const { mark, tag, rank } of wants.sort((a, b) => a.rank - b.rank)) {
+      if (busy >= limits.landmarkRequests && rank >= limits.landmarkNear) break;
+      if (busy >= limits.landmarkRequests * 2) break;
+      request(mark, tag);
     }
     for (const { mark, all, tend } of fires) { all.visible = Math.hypot(mark.mx - me.x, mark.my - me.y) < 1500 && LEVELS.some(([tag]) => mark.made[tag]?.visible); if (all.visible) tend(); }
     for (const { mark, all } of [...clouds, ...floors]) all.visible = LEVELS.some(([tag]) => mark.made[tag]?.visible);
     for (const { mark, all, tend } of clocks) { all.visible = Math.hypot(mark.mx - me.x, mark.my - me.y) < 3000 && LEVELS.some(([tag]) => mark.made[tag]?.visible); if (all.visible) tend(world.get().hour); }
     herd?.show(list.flatMap((m) => (m.flock && m.made.far?.visible ? [m.flock] : [])));
   };
-  const many = list.filter((m) => m.flock);
-  for (const mark of many) mark.asked.add("far");
-  if (many.length) gather(many).catch((e) => { console.warn("no far landmarks", String(e)); });
-  for (const mark of list) {
-    if (mark.flock) continue;
-    mark.asked.add("far"); load(mark, "far").catch((e) => { console.warn("no model", mark.file, String(e)); }); }
   for (const m of list) { // what is not to be seen holds nobody off
     const later = !m.only && missing(m), stands = m.only ? () => goneAt(m) < 0.5 : later ? () => !past() : () => true;
     const { walls, through } = climb(m.file, m.walls ?? [], stands);

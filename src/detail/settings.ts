@@ -18,6 +18,7 @@ ease.on(() => {
   choice = next;
   detail = first(choice, signals());
 });
+export const detailChoice = () => choice;
 export const detailLevel = () => detail.level;
 export const quality = () => levels[detail.level];
 export const watching = (fps: number, seconds: number): void => {

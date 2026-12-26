@@ -1,3 +1,4 @@
+import { bytesOf } from "../packed/binary";
 import * as THREE from "three";
 import { emotes } from "../emotes";
 import { type Mixer, mixer, type Sheet } from "../emotes/mixer.ts";
@@ -44,7 +45,7 @@ import { feet as soles } from "../sound/steps.ts";
 
 const EMOTES = "me-emotes-1", CROUCH = "me-crouch-3", AGED = "me-elder-1", WARMS = 3, DEEP = 400, SOON = 4, NEAR = 1.0, OWN = 0.15, /** Flatter than this he lies, or is on his hands and knees. */ DOWN = 0.2, NOD = 16, FLAT = 1.5, THICK = 0.16, /** Further than this in one picture he was put somewhere. */ PUT = 3, /** From this part of the way down he lies, and holds a gun as he does on a ride. */ PRONE = 0.3, /** How far that body is tipped over forward for his arm: with the gun at his side, and with it pointing ahead. */ TIPPED = [Math.PI / 2, 0.6] as const;
 const get = async (file: string): Promise<Response> => { const r = await fetch(`/models/folk/${file}`); if (!r.ok) throw new Error(`${file} ${r.status}`); return r; };
-const half = (file: string): Promise<Uint16Array> => get(file).then((r) => r.arrayBuffer()).then((b) => new Uint16Array(b));
+const half = (file: string): Promise<Uint16Array> => bytesOf(`/models/folk/${file}`).then((b) => new Uint16Array(b));
 const jumps = async (): Promise<{ made: Jumper; bones: string[] }> => { const [about, own, walks] = await Promise.all([get("me-jumps-1.json").then((r) => r.json() as Promise<Jumps>), half("me-jumps-1.bones"), half(`${MOVES}.bones`)]); return { made: jumper(about, own, walks), bones: about.bones }; };
 const bent = async (): Promise<Croucher> => { const [about, own] = await Promise.all([get(`${CROUCH}.json`).then((r) => r.json() as Promise<Bent>), half(`${CROUCH}.bones`)]); return croucher(about, own); };
 /** His waves, bows and cartwheels. */

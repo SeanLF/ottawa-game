@@ -1,3 +1,4 @@
+import { modelOf } from "../packed/binary";
 import * as THREE from "three";
 import { quality } from "../detail/settings";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
@@ -118,7 +119,7 @@ export const free = ({ geometry }: THREE.Mesh) => { for (const name of Object.ke
 let beds: Bed[] | null = null;
 const build = async (scene: THREE.Scene) => {
   const gltf = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), kinds = [...LOW, "turf", "core"], sheet = packed<THREE.CompressedArrayTexture>("low-cards", true, { anisotropy: 4 });
-  const [things, pages, all] = await Promise.all([Promise.all(kinds.map((kind) => gltf.loadAsync(`/low/${kind}.glb`))), Promise.all(LOW.map((kind) => packed(`low-${kind}-page`, true))), sheet]);
+  const [things, pages, all] = await Promise.all([Promise.all(kinds.map((kind) => modelOf(gltf, `/low/${kind}.glb`))), Promise.all(LOW.map((kind) => packed(`low-${kind}-page`, true))), sheet]);
   cards.cards.value = all;
   return kinds.map((kind, k) => {
     const thing = things[k], turf = kind === "turf" || kind === "core", m = patch(new THREE.MeshLambertMaterial({ map: pages[turf ? LOW.indexOf("meadow") : k], side: THREE.DoubleSide, alphaTest: 0.4, alphaToCoverage: true }), turf ? `low-${kind}` : "low-near", `${head} attribute vec3 color;`, `${stand} vOpen = color.r; ${turf ? short(kind === "turf" ? FINE : SOD) : ""} ${wind("color.g * tree.w")} ${settle}`, tail, {

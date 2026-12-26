@@ -1,3 +1,4 @@
+import { modelOf } from "../packed/binary";
 import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
@@ -35,7 +36,7 @@ export interface Look {
 }
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), FOLK = "/models/folk";
 const json = async <T,>(file: string): Promise<T> => { const r = await fetch(`${FOLK}/${file}`); if (!r.ok) throw new Error(`${file} ${r.status}`); return r.json() as Promise<T>; };
-const shape = (file: string): Promise<THREE.BufferGeometry> => once(file, () => loader.loadAsync(`${FOLK}/${file}-near.glb`).then(plain));
+const shape = (file: string): Promise<THREE.BufferGeometry> => once(file, () => modelOf(loader, `${FOLK}/${file}-near.glb`).then(plain));
 type Skulls = Record<string, { skull: [number, number, number] }>;
 type Seats = { people: Record<string, { skull: { at: [number, number, number]; size: [number, number, number] } }> };
 const skulls = (): Promise<Skulls> => once("skulls in coats", () => json<Skulls>("coat-3.json")), rounds = (): Promise<Seats> => once("rounds of heads", () => json<Seats>("seats.json"));
@@ -50,7 +51,7 @@ export const library = async (id: string): Promise<Look> => {
 const numbers = (g: THREE.BufferGeometry, name: string, size: number, by = 1): Float32Array => { const a = g.getAttribute(name), out = new Float32Array(a.count * size); for (let k = 0; k < a.count; k += 1) for (let d = 0; d < size; d += 1) out[k * size + d] = a.getComponent(k, d) * by; return out; };
 /** The pieces that one person of the library lends. */
 const person = (id: string): Promise<Person> => once(`parts of ${id}`, async () => {
-  const { scene } = await loader.loadAsync(`${FOLK}/${fileOf(id)}`), out: Record<string, unknown> = {};
+  const { scene } = await modelOf(loader, `${FOLK}/${fileOf(id)}`), out: Record<string, unknown> = {};
   scene.traverse((o) => {
     if (!(o instanceof THREE.Mesh || o instanceof THREE.Points)) return;
     const g = o.geometry as THREE.BufferGeometry, at = numbers(g, "position", 3, rows.metres), up = numbers(g, "normal", 3);

@@ -9,7 +9,7 @@ import { headersFor, rulesOf } from "./headers.ts";
 
 const out = join(import.meta.dirname, "../dist-public"), list = join(out, "_headers");
 if (!existsSync(list)) throw new Error("dist-public is not packed yet, see open/pack.ts");
-const rules = rulesOf(readFileSync(list, "utf8")), files = sirv(out, { etag: true, extensions: ["html"] }), packed = compression() as unknown as typeof files;
+const rules = rulesOf(readFileSync(list, "utf8")), files = sirv(out, { etag: true, extensions: ["html"] }), packed = compression({ filter: (request, response) => !/\.(?:glb|bones|pose)(?:\?|$)/.test(request.url ?? "") && compression.filter(request, response) }) as unknown as typeof files;
 const server = createServer((from, to) => {
   const path = decodeURIComponent((from.url ?? "/").split("?")[0]);
   for (const [name, value] of headersFor(rules, path)) to.setHeader(name, value);

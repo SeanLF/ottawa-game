@@ -1,3 +1,4 @@
+import { modelOf } from "./packed/binary";
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { taken } from "./player/taken";
@@ -136,7 +137,7 @@ const shadeOf = (g: THREE.BufferGeometry): THREE.BufferGeometry => new THREE.Buf
 /** Stands outside the garage, or it would keep every shape of it a second time. */
 const nearOf = (shapeAt: readonly number[]) => (kind: number): number => shapeAt[kind * 2];
 export const garage = async (scene: THREE.Scene, loader: GLTFLoader, all: Vehicle[], most: number, lit: boolean): Promise<Yard> => {
-  const load = async (name: string, level: string) => (await loader.loadAsync(`/models/rides/${name}-${level}.glb?4`)).scene;
+  const load = async (name: string, level: string) => (await modelOf(loader, `/models/rides/${name}-${level}.glb?4`)).scene;
   const plain = await Promise.all(all.flatMap((c) => ["near", "far"].map(async (level) => {
     if (c.id === bendy.id) {
       const [front, rear] = await Promise.all(cityKinds.bendy.sections.map((id) => load(id, level)));
