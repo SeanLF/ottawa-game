@@ -15,7 +15,7 @@ OUT = ROOT / ".scratch" / "move"
 OUT.mkdir(parents=True, exist_ok=True)
 BASE = "http://127.0.0.1:8396"
 PART = sys.argv[1] if len(sys.argv) > 1 else "copy"
-SEED = {"world": json.dumps({"month": 7, "hour": 12, "now": False, "crime": True, "who": "Male_Adult_08"}), "ease": json.dumps({"size": 1.1, "tongue": "en", "music": 0}), "welcomed": "1", "skills": '{"points":{"running":50}}', "feats": '{"won":{"made-up":10},"had":{"walking":{"n":4,"sum":9,"kinds":["a"]}}}', "favourites": '["resonance","night-owl"]', "station": "live", "on air": "home-radio", "note for later": '{"draft":"A made-up note","pin":null,"again":false}', "sent notes": "[]"}
+SEED = {"world": json.dumps({"month": 7, "hour": 12, "now": False, "crime": True, "who": "Male_Adult_08"}), "ease": json.dumps({"size": 1.1, "tongue": "en", "music": 0}), "welcomed": "1", "skills": '{"points":{"running":50}}', "feats": '{"won":{"made-up":10},"had":{"walking":{"n":4,"sum":9,"kinds":["a"]}}}', "favourites": '["resonance","night-owl"]', "station": "live", "on air": "boom", "note for later": '{"draft":"A made-up note","pin":null,"again":false}', "sent notes": "[]"}
 INIT = """values => { for (const [k,v] of Object.entries(values)) localStorage.setItem(k,v); sessionStorage.setItem('me', JSON.stringify({x:-152,y:333,look:2.36,tilt:.12,lift:0,dream:0,indoors:null})); }"""
 
 PAGES = []

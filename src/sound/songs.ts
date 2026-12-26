@@ -28,7 +28,8 @@ export const upcoming = <T extends { id: string }>(all: readonly T[], sent: Skip
 export const back = (played: readonly string[]): { played: string[]; asked: string | null } => ({ played: played.slice(0, -2), asked: played.at(-2) ?? played.at(-1) ?? null });
 /** The quick player of the pad: what it plays from, as it is laid out. */
 export type Mode = "songs" | "radio" | "off";
-export const modes = (air: boolean): readonly Mode[] => (air ? ["songs", "radio", "off"] : ["songs", "off"]);
+/** What the quick player turns through. */
+export const MODES: readonly Mode[] = ["songs", "radio", "off"];
 /** The one `by` places on, round and round. */
 export const around = <T>(all: readonly T[], now: T, by: number): T => all[(((Math.max(0, all.indexOf(now)) + by) % all.length) + all.length) % all.length];
 /** The lists of songs he can flick through: favourites once there is one. */

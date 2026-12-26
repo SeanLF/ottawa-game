@@ -9,6 +9,7 @@ import table from "./stored.json" with { type: "json" };
 import groups from "./stored-groups.json" with { type: "json" };
 import limits from "./transfer.json" with { type: "json" };
 import songs from "../sound/music.json" with { type: "json" };
+import onair from "../sound/live.json" with { type: "json" };
 import { STATIONS } from "../sound/songs.ts";
 import { shape as worldShape } from "../state.ts";
 import { remapping } from "../controls/resolve.ts";
@@ -22,7 +23,7 @@ export const UNREAD = "Some things could not be read and stay behind.";
 export const CARRIED = table.filter((r) => r.copy).map((r) => r.key);
 const points = z.object({ points: z.record(z.string(), z.number().nonnegative()) });
 const object = z.record(z.string(), z.json()), strings = z.array(z.string());
-const shapes: Record<string, z.ZodType> = { feats, skills: points, zombies: round, world: object, purse: object, garage: object, controls: object, ease: object, guide: object, skipped: z.record(z.string(), z.number()), favourites: strings, quick: strings, "under him": object };
+const shapes: Record<string, z.ZodType> = { feats, skills: points, zombies: round, world: object, purse: object, garage: object, controls: object, ease: object, guide: object, skipped: z.record(z.string(), z.number()), favourites: strings, quick: strings, discovered: strings, "under him": object };
 const clipped = (long: number) => z.string().transform((s) => s.slice(0, long));
 /** A save from somewhere else: what would break a page later, such as a date that no calendar has, does not come in. */
 const travels = save.extend({ id: z.string().min(1).max(64), at: z.number().min(0).max(8.64e15), place: clipped(200), money: clipped(40), picture: z.string().regex(/^(data:image\/jpeg;base64,[A-Za-z0-9+/]*={0,2})?$/).catch(""), me: z.object(spot.shape) });
@@ -83,8 +84,8 @@ export const prepare = (incoming: Game, publicBuild = PUBLIC): { game: Game; omi
   const available = new Set(Object.values(songs).flat().filter((s) => !publicBuild || !("home" in s && s.home)).map((s) => s.id));
   if (keys.favourites) keys.favourites = JSON.stringify(strings.parse(json(keys.favourites)).filter((id) => { if (available.has(id)) return true; omitted.add("Some favourite songs are not available here."); return false; }));
   if (keys.skipped) keys.skipped = JSON.stringify(Object.fromEntries(Object.entries(object.parse(json(keys.skipped))).filter(([id]) => { if (available.has(id)) return true; omitted.add("Some skipped songs are not available here."); return false; })));
-  if (keys.station && (!(STATIONS as readonly string[]).includes(keys.station) || (publicBuild && keys.station === "live"))) { delete keys.station; omitted.add("The chosen music station is not available here."); }
-  if (publicBuild && keys["on air"]) { delete keys["on air"]; omitted.add("The live radio station stays on the home computer."); }
+  if (keys.station && !(STATIONS as readonly string[]).includes(keys.station)) { delete keys.station; omitted.add("The chosen music station is not available here."); }
+  if (keys["on air"] && !onair.stations.some((s) => s.id === keys["on air"] && !(publicBuild && "home" in s && s.home))) { delete keys["on air"]; omitted.add("The chosen music station is not available here."); }
   if (keys.controls) keys.controls = JSON.stringify(Object.fromEntries(Object.entries(object.parse(json(keys.controls))).flatMap(([k, v]) => {
     const got = remapping.safeParse({ [k]: v });
     if (got.success) return Object.entries(got.data);

@@ -16,6 +16,7 @@
  { "key": "quick", "group": "choices", "hand": false, "copy": true },
  { "key": "welcomed", "group": "choices", "hand": false, "copy": true },
  { "key": "aerobatics", "group": "choices", "hand": false, "copy": true },
+ { "key": "discovered", "group": "choices", "hand": false, "copy": true },
  { "key": "everything", "group": "choices", "hand": false, "copy": true },
  { "key": "favourites", "group": "music", "hand": false, "copy": true },
  { "key": "skipped", "group": "music", "hand": false, "copy": true },

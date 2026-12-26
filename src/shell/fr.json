@@ -3102,7 +3102,6 @@
  "Some favourite songs are not available here.": "Certaines de tes chansons préférées ne sont pas disponibles ici.",
  "Some skipped songs are not available here.": "Certaines chansons que tu passes ne sont pas disponibles ici.",
  "The chosen music station is not available here.": "La station de musique choisie n’est pas disponible ici.",
- "The live radio station stays on the home computer.": "La station de radio en direct reste sur l’ordinateur à la maison.",
  "Some controls are not available here.": "Certaines commandes ne sont pas disponibles ici.",
  "Your current game": "Ta partie en cours",
  "Your city, money, clothes and garage.": "Ta ville, ton argent, tes vêtements et ton garage.",
@@ -3161,5 +3160,11 @@
  "Paste from the clipboard": "Coller depuis le presse-papiers",
  "There is no game on the clipboard.": "Il n’y a pas de partie dans le presse-papiers.",
  "The browser did not let the page read the clipboard. Paste into the box, or choose a file.": "Le navigateur n’a pas laissé la page lire le presse-papiers. Colle dans la case ou choisis un fichier.",
- "The browser opens files only for a click, a key or a touch.": "Le navigateur ouvre les fichiers seulement avec un clic, une touche ou le doigt."
+ "The browser opens files only for a click, a key or a touch.": "Le navigateur ouvre les fichiers seulement avec un clic, une touche ou le doigt.",
+ "If you turn on the live radio, your browser plays it from the station, which then sees your internet address.": "Si tu allumes la radio en direct, ton navigateur la joue depuis la station, qui voit alors ton adresse internet.",
+ "{0}: you can go inside": "{0} : tu peux entrer",
+ "{0} is on now. Find it with Search.": "{0} : c'est en ce moment. Trouve-le avec Rechercher.",
+ "Ottawa also has an 1890s, and two made-up futures. Choose one under World in the menu.": "Ottawa a aussi ses années 1890, et deux futurs inventés. Choisis sous Monde dans le menu.",
+ "Zombies, paintball and a goose wait under World in the menu.": "Des zombies, du paintball et une bernache t'attendent sous Monde dans le menu.",
+ "Every month looks different. Change it under World in the menu.": "Chaque mois a son allure. Change-le sous Monde dans le menu."
 }

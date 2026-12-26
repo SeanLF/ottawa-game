@@ -7,7 +7,6 @@ import type { List, Station } from "../sound/songs.ts";
 import { ease } from "./ease.ts";
 import { Mark } from "./act";
 import { Dial, Music } from "./music";
-import { PUBLIC } from "../ways.ts";
 import { Keys, Sf } from "./glyphs";
 import { STAYS } from "./hud.ts";
 import { sceneOf } from "./parts";
@@ -52,7 +51,7 @@ export const Player = ({ open: browse, close }: { open: () => void; close: () =>
         {!mute && <div className="flex">
           <Press says={on ? "Music off" : "Music on"} symbol={on ? "pause.fill" : "play.fill"} action="quiet" run={() => radio.quiet()} />
           <Press says="Next song" symbol="forward.fill" action="song" run={() => radio.next()} />
-          {dials < 2 && !glass && <span className="flex items-center gap-1 px-1 text-xs whitespace-nowrap text-muted-foreground"><Keys action="song" />{PUBLIC ? "Hold for stations" : "Hold for radio"}</span>}
+          {dials < 2 && !glass && <span className="flex items-center gap-1 px-1 text-xs whitespace-nowrap text-muted-foreground"><Keys action="song" />Hold for radio</span>}
           {!pad && <Press says="Stations" symbol="antenna.radiowaves.left.and.right" run={browse} />}
         </div>}
       </div>

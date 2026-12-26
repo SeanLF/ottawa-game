@@ -105,14 +105,16 @@ test("one storage table names each group and every travelling key", () => {
   assert.equal(groups.find((g) => g.id === "game")!.bytes, 12);
 });
 test("the home copy fits public rules, keeps crime and drops only unavailable choices", async () => {
-  const home = fromSource(game({ world: '{"crime":true,"month":12,"ride":"home-only","camera":"eyes"}', favourites: '["resonance","night-owl"]', skipped: '{"resonance":2,"night-owl":1}', station: "live", "on air": "home-radio", saves: JSON.stringify([{ ...current, id: "one", kept: { world: '{"crime":true,"month":3,"ride":"home-only"}' } }]) }), false);
+  const home = fromSource(game({ world: '{"crime":true,"month":12,"ride":"home-only","camera":"eyes"}', favourites: '["resonance","night-owl"]', skipped: '{"resonance":2,"night-owl":1}', station: "live", "on air": "boom", saves: JSON.stringify([{ ...current, id: "one", kept: { world: '{"crime":true,"month":3,"ride":"home-only"}' } }]) }), false);
   const copied = await decodeGame((await encodeGame(home)).text);
   const { game: got, omitted } = prepare(copied, true);
   assert.deepEqual(JSON.parse(got.keys.world), { crime: true, month: 12, camera: "eyes" });
   assert.equal(JSON.parse(JSON.parse(got.keys.saves)[0].kept.world).crime, true);
   assert.deepEqual(JSON.parse(got.keys.favourites), ["night-owl"]);
   assert.deepEqual(JSON.parse(got.keys.skipped), { "night-owl": 1 });
-  assert.equal(got.keys.station, undefined); assert.equal(got.keys["on air"], undefined);
+  assert.equal(got.keys.station, "live"); assert.equal(got.keys["on air"], undefined);
+  assert.equal(prepare(fromSource(game({ "on air": "cbc" }), false), true).game.keys["on air"], "cbc");
+  assert.ok(omitted.includes("The chosen music station is not available here."));
   assert.ok(omitted.includes("Some favourite songs are not available here."));
   assert.ok(omitted.includes("Some city choices are not available here."));
   assert.equal(JSON.parse(prepare(fromSource(game({ world: '{"month":8}' }), false), true).game.keys.world).crime, true);
