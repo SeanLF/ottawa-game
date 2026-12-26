@@ -23,7 +23,7 @@ if (spare) setWorkerCount(tablet.workers);
 export interface Hands { drag: (on: boolean) => void; visit: (plan: Plan) => void; grow: () => void }
 export const chart = (world: World, element: HTMLElement, pin: HTMLElement, hands: Hands) => {
   const { me } = world, later: Laid[][] = [];
-  const map = new Chart({ container: element, style: styleUrl, transformStyle: (_, next) => { const whole = quiet(next); later.push(...stages(whole.layers)); return { ...whole, layers: (later.shift() ?? []).map(({ layer }) => layer) }; }, center: toLngLat(me.x, me.y), zoom: 16.2, minZoom: 11, maxZoom: 20, attributionControl: false, dragRotate: false, pitchWithRotate: false, touchPitch: false, scrollZoom: { around: "center" } });
+  const map = new Chart({ container: element, style: styleUrl, transformStyle: (_, next) => { const whole = quiet(next); later.push(...stages(whole.layers)); return { ...whole, layers: (later.shift() ?? []).map(({ layer }) => layer) }; }, center: toLngLat(me.x, me.y), zoom: 15.4, minZoom: 11, maxZoom: 20, attributionControl: false, dragRotate: false, pitchWithRotate: false, touchPitch: false, scrollZoom: { around: "center" } });
   map.touchZoomRotate.disableRotation();
   map.keyboard.disableRotation();
   const mark = new Marker({ element: pin, rotationAlignment: "map", subpixelPositioning: true }).setLngLat(toLngLat(me.x, me.y)).addTo(map), shine = beacons(map), far = reach();

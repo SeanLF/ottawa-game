@@ -1,20 +1,12 @@
 {
   "playstation": { "wide": 1502, "high": 972, "leads": [
-    {"side": "left", "keys": ["Gamepad_LeftTriggerAxis"]},
-    {"side": "left", "keys": ["Gamepad_LeftShoulder"]},
+    {"side": "left", "keys": ["Gamepad_LeftTriggerAxis", "Gamepad_LeftShoulder"]},
     {"side": "left", "keys": ["Gamepad_Special_Left"], "via": [[200, 130]]},
-    {"side": "left", "keys": ["Gamepad_DPad_Up"], "via": [[140, 196]]},
-    {"side": "left", "keys": ["Gamepad_DPad_Left"]},
-    {"side": "left", "keys": ["Gamepad_DPad_Down"]},
-    {"side": "left", "keys": ["Gamepad_DPad_Right"], "via": [[330, 405]]},
+    {"side": "left", "keys": ["Gamepad_DPad_Up", "Gamepad_DPad_Left", "Gamepad_DPad_Down", "Gamepad_DPad_Right"]},
     {"side": "left", "keys": ["Gamepad_Left2D", "Gamepad_LeftThumbstick"]},
-    {"side": "right", "keys": ["Gamepad_RightTriggerAxis"]},
-    {"side": "right", "keys": ["Gamepad_RightShoulder"]},
+    {"side": "right", "keys": ["Gamepad_RightTriggerAxis", "Gamepad_RightShoulder"]},
     {"side": "right", "keys": ["Gamepad_Special_Right"], "via": [[1300, 106]]},
-    {"side": "right", "keys": ["Gamepad_FaceButton_Top"], "via": [[1400, 180]]},
-    {"side": "right", "keys": ["Gamepad_FaceButton_Right"]},
-    {"side": "right", "keys": ["Gamepad_FaceButton_Bottom"]},
-    {"side": "right", "keys": ["Gamepad_FaceButton_Left"], "via": [[1150, 440]]},
+    {"side": "right", "keys": ["Gamepad_FaceButton_Top", "Gamepad_FaceButton_Right", "Gamepad_FaceButton_Bottom", "Gamepad_FaceButton_Left"]},
     {"side": "right", "keys": ["Gamepad_Right2D", "Gamepad_RightThumbstick"]},
     {"side": "top", "keys": ["Touchpad"]}
   ], "shapes": {
@@ -35,21 +27,13 @@
     "Gamepad_RightShoulder": [1119,29,1127,35,1168,39,1190,42,1219,46,1299,60,1307,62,1313,62,1308,43,1277,23,1229,8,1212,5,1174,4,1160,5,1151,6,1128,11]
   } },
   "xbox": { "wide": 1514, "high": 1006, "leads": [
-    {"side": "left", "keys": ["Gamepad_LeftTriggerAxis"]},
-    {"side": "left", "keys": ["Gamepad_LeftShoulder"]},
+    {"side": "left", "keys": ["Gamepad_LeftTriggerAxis", "Gamepad_LeftShoulder"]},
     {"side": "left", "keys": ["Gamepad_Special_Left"], "via": [[270, 170], [460, 170]]},
     {"side": "left", "keys": ["Gamepad_Left2D", "Gamepad_LeftThumbstick"]},
-    {"side": "left", "keys": ["Gamepad_DPad_Up"], "via": [[420, 440]]},
-    {"side": "left", "keys": ["Gamepad_DPad_Left"]},
-    {"side": "left", "keys": ["Gamepad_DPad_Down"]},
-    {"side": "left", "keys": ["Gamepad_DPad_Right"], "via": [[600, 662]]},
-    {"side": "right", "keys": ["Gamepad_RightTriggerAxis"]},
-    {"side": "right", "keys": ["Gamepad_RightShoulder"]},
+    {"side": "left", "keys": ["Gamepad_DPad_Up", "Gamepad_DPad_Left", "Gamepad_DPad_Down", "Gamepad_DPad_Right"]},
+    {"side": "right", "keys": ["Gamepad_RightTriggerAxis", "Gamepad_RightShoulder"]},
     {"side": "right", "keys": ["Gamepad_Special_Right"], "via": [[1300, 112], [1060, 112]]},
-    {"side": "right", "keys": ["Gamepad_FaceButton_Top"], "via": [[1330, 180]]},
-    {"side": "right", "keys": ["Gamepad_FaceButton_Right"]},
-    {"side": "right", "keys": ["Gamepad_FaceButton_Bottom"]},
-    {"side": "right", "keys": ["Gamepad_FaceButton_Left"], "via": [[1060, 455]]},
+    {"side": "right", "keys": ["Gamepad_FaceButton_Top", "Gamepad_FaceButton_Right", "Gamepad_FaceButton_Bottom", "Gamepad_FaceButton_Left"]},
     {"side": "right", "keys": ["Gamepad_Right2D", "Gamepad_RightThumbstick"]}
   ], "shapes": {
     "Gamepad_FaceButton_Bottom": [1142,333,1132,336,1123,341,1115,347,1107,357,1102,369,1102,373,1100,376,1100,383,1099,384,1100,395,1102,402,1107,412,1116,422,1127,430,1138,434,1144,434,1145,435,1161,434,1177,427,1186,419,1192,411,1198,395,1198,377,1196,374,1195,366,1189,354,1176,341,1166,336,1155,333],
@@ -68,21 +52,13 @@
     "Gamepad_RightShoulder": [1023,34,1025,38,1054,39,1076,41,1098,43,1120,46,1138,49,1161,54,1173,57,1205,67,1223,74,1241,82,1267,91,1263,76,1233,49,1186,25,1174,21,1146,13,1124,9,1099,6,1047,10]
   } },
   "nintendo": { "wide": 1490, "high": 968, "leads": [
-    {"side": "left", "keys": ["Gamepad_LeftTriggerAxis"]},
-    {"side": "left", "keys": ["Gamepad_LeftShoulder"]},
+    {"side": "left", "keys": ["Gamepad_LeftTriggerAxis", "Gamepad_LeftShoulder"]},
     {"side": "left", "keys": ["Gamepad_Special_Left"], "via": [[230, 168], [400, 166]]},
     {"side": "left", "keys": ["Gamepad_Left2D", "Gamepad_LeftThumbstick"]},
-    {"side": "left", "keys": ["Gamepad_DPad_Up"], "via": [[390, 412]]},
-    {"side": "left", "keys": ["Gamepad_DPad_Left"]},
-    {"side": "left", "keys": ["Gamepad_DPad_Down"]},
-    {"side": "left", "keys": ["Gamepad_DPad_Right"], "via": [[585, 612]]},
-    {"side": "right", "keys": ["Gamepad_RightTriggerAxis"]},
-    {"side": "right", "keys": ["Gamepad_RightShoulder"]},
+    {"side": "left", "keys": ["Gamepad_DPad_Up", "Gamepad_DPad_Left", "Gamepad_DPad_Down", "Gamepad_DPad_Right"]},
+    {"side": "right", "keys": ["Gamepad_RightTriggerAxis", "Gamepad_RightShoulder"]},
     {"side": "right", "keys": ["Gamepad_Special_Right"], "via": [[1310, 112], [1050, 112]]},
-    {"side": "right", "keys": ["Gamepad_FaceButton_Top"], "via": [[1340, 190]]},
-    {"side": "right", "keys": ["Gamepad_FaceButton_Right"]},
-    {"side": "right", "keys": ["Gamepad_FaceButton_Bottom"]},
-    {"side": "right", "keys": ["Gamepad_FaceButton_Left"], "via": [[1060, 455]]},
+    {"side": "right", "keys": ["Gamepad_FaceButton_Top", "Gamepad_FaceButton_Right", "Gamepad_FaceButton_Bottom", "Gamepad_FaceButton_Left"]},
     {"side": "right", "keys": ["Gamepad_Right2D", "Gamepad_RightThumbstick"]}
   ], "shapes": {
     "Gamepad_FaceButton_Bottom": [1145,338,1129,345,1117,356,1112,363,1107,373,1104,384,1105,400,1107,407,1113,419,1119,427,1129,435,1142,441,1164,442,1179,437,1186,433,1199,419,1206,404,1207,384,1202,366,1195,356,1184,346,1173,340,1166,338,1160,338,1159,337],
@@ -101,21 +77,13 @@
     "Gamepad_RightShoulder": [1032,30,1064,33,1086,34,1131,36,1152,38,1172,41,1189,44,1212,49,1240,59,1278,76,1291,83,1296,82,1289,67,1253,38,1222,24,1183,12,1151,7,1123,4,1077,6,1041,25]
   } },
   "plain": { "wide": 1514, "high": 962, "leads": [
-    {"side": "left", "keys": ["Gamepad_LeftTriggerAxis"]},
-    {"side": "left", "keys": ["Gamepad_LeftShoulder"]},
+    {"side": "left", "keys": ["Gamepad_LeftTriggerAxis", "Gamepad_LeftShoulder"]},
     {"side": "left", "keys": ["Gamepad_Special_Left"], "via": [[240, 160], [430, 160]]},
     {"side": "left", "keys": ["Gamepad_Left2D", "Gamepad_LeftThumbstick"]},
-    {"side": "left", "keys": ["Gamepad_DPad_Up"], "via": [[410, 428]]},
-    {"side": "left", "keys": ["Gamepad_DPad_Left"]},
-    {"side": "left", "keys": ["Gamepad_DPad_Down"]},
-    {"side": "left", "keys": ["Gamepad_DPad_Right"], "via": [[610, 636]]},
-    {"side": "right", "keys": ["Gamepad_RightTriggerAxis"]},
-    {"side": "right", "keys": ["Gamepad_RightShoulder"]},
+    {"side": "left", "keys": ["Gamepad_DPad_Up", "Gamepad_DPad_Left", "Gamepad_DPad_Down", "Gamepad_DPad_Right"]},
+    {"side": "right", "keys": ["Gamepad_RightTriggerAxis", "Gamepad_RightShoulder"]},
     {"side": "right", "keys": ["Gamepad_Special_Right"], "via": [[1340, 122], [1110, 122]]},
-    {"side": "right", "keys": ["Gamepad_FaceButton_Top"], "via": [[1350, 184]]},
-    {"side": "right", "keys": ["Gamepad_FaceButton_Right"]},
-    {"side": "right", "keys": ["Gamepad_FaceButton_Bottom"]},
-    {"side": "right", "keys": ["Gamepad_FaceButton_Left"], "via": [[1100, 455]]},
+    {"side": "right", "keys": ["Gamepad_FaceButton_Top", "Gamepad_FaceButton_Right", "Gamepad_FaceButton_Bottom", "Gamepad_FaceButton_Left"]},
     {"side": "right", "keys": ["Gamepad_Right2D", "Gamepad_RightThumbstick"]}
   ], "shapes": {
     "Gamepad_FaceButton_Bottom": [1181,330,1163,337,1148,352,1144,360,1141,371,1141,385,1144,399,1147,405,1152,412,1164,422,1177,427,1185,427,1186,428,1199,427,1214,421,1220,417,1228,409,1233,401,1236,393,1237,368,1235,361,1230,352,1219,340,1207,333,1204,333,1198,330],

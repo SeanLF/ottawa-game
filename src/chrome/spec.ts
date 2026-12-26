@@ -5,7 +5,7 @@ import { readings } from "../stats";
 import { catalog, type How } from "./catalog";
 import { type Family, isPadKey } from "../controls/family.ts";
 import { cap } from "./glyphs";
-import { padOf, partAt, partOf } from "./pads.ts";
+import { padOf, partAt, outlineOf } from "./pads.ts";
 
 const low = (s: string) => s[0].toLowerCase() + s.slice(1);
 export const makeSpec = (finger: boolean, family: Family, touchpad: boolean) => {
@@ -30,8 +30,8 @@ export const makeSpec = (finger: boolean, family: Family, touchpad: boolean) => 
     const rows = all.filter((k) => touchpad || k !== "Touchpad").flatMap((k) => {
       const says = base.filter((c) => c.gamepad.includes(k)).map((c) => c.pad ?? c.says), map = gained.filter((c) => c.gamepad.includes(k)).map((c) => `Map: ${low(c.says)}`), [first, ...rest] = [...says, ...map];
       return first ? [put(`button ${k}`, "Row", { says: first, also: rest.join(". ") || null, how: [{ kind: "button", name: k }] })] : [];
-    }), part = partOf(family, all[0]);
-    return rows.length && part ? [{ side, id: put(`label ${all[0]}`, "Label", { side, points: part.points, via, keys: all }, rows) }] : [];
+    }), points = outlineOf(family, all);
+    return rows.length && points.length ? [{ side, id: put(`label ${all[0]}`, "Label", { side, points, via, keys: all }, rows) }] : [];
   });
   const fingers = touch.map(({ side, says, how, symbol, at: [x, y, r] }) => ({ side: side as "left" | "right", id: put(`label ${says}`, "Label", { side, points: partAt(Array.from({ length: 24 }, (_, n) => [x + r * Math.cos(n / 12 * Math.PI), y + r * Math.sin(n / 12 * Math.PI)]).flat()).points, via: [], keys: [] }, [put(`touch ${says}`, "Row", { says, also: how, how: [{ kind: "symbol", name: symbol }] })]) }));
 

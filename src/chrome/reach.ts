@@ -1,4 +1,4 @@
-const NEAR = 16.6, FAR = 13.2, STEP = 0.8, SLOW = 3, JUMP = 60, SPEEDS = 1.2, EASES = 1.4, STARTS = 0.15, ENDS = 0.02;
+const NEAR = 15.5, FAR = 13, STEP = 0.8, SLOW = 3, JUMP = 60, SPEEDS = 1.2, EASES = 1.4, STARTS = 0.15, ENDS = 0.02;
 /** How close the small map looks at a speed in metres a second: a corner on foot, a quarter on a bike, the whole town in flight. */
 export const zoomAt = (speed: number): number => Math.max(FAR, NEAR - STEP * Math.log2(1 + speed / SLOW));
 /** Follows his speed with the zoom of the small map. What he zooms himself stays on top of it. */

@@ -1,3 +1,4 @@
+import { logos } from "../controls/family.ts";
 import words from "./welcome.json" with { type: "json" };
 import { Renderer } from "@json-render/react";
 import { cn } from "cn";
@@ -162,7 +163,7 @@ export const stands = (deeds: Deeds, { tab, id }: { tab: Tab; id?: string }): vo
 };
 const Inside = ({ tab, inside, deeds }: { tab: Tab; inside: Inside; deeds: Deeds }) => {
   const go = useCallback((by: number) => deeds.sheet(TABS[(TABS.indexOf(tab) + by + TABS.length) % TABS.length]), [tab, deeds]);
-  const page = useView("page");
+  const page = useView("page"), device = useView("device"), family = useView("family");
   useEffect(() => { document.querySelector(".chooses [data-active]")?.scrollIntoView({ block: "nearest", inline: "nearest" }); }, [tab]);
   useThumbs({ page: `${tab} ${page}`, inside, leads: leadsOf(tab, page), turn: go, felt: coded });
   const take = (s: Slot): void => { if (unmet(s)) { if (s.at) deeds.visit(...s.at); return; } if (barred(s)) return; deeds.sheet("none"); wheel.choose(s); };
@@ -173,7 +174,7 @@ const Inside = ({ tab, inside, deeds }: { tab: Tab; inside: Inside; deeds: Deeds
         <span className="contents max-lg:hidden low:hidden"><Hint action="lasttab" /></span>
         <TabsList variant="line" className="chooses -mx-3 h-10! min-w-0 justify-start gap-1 overflow-x-auto px-3 py-0 wide:overflow-visible [scrollbar-width:none] max-lg:order-last max-lg:w-full low:order-none low:w-auto low:flex-1">
           <Glide on="[data-active]" className="thumb rounded-full! bg-pressed! shadow-none!" />
-          {TABS.map((one) => <TabsTrigger key={one} value={one} aria-label={NAMES[one].says} className="h-10! flex-none scroll-mx-10 gap-2 rounded-full px-4 text-[.9375rem] font-semibold relative z-1 bg-transparent! after:hidden data-active:text-foreground! max-wide:px-3"><Sf name={NAMES[one].symbol} className={"size-4.5 wide:hidden"} /><span className={cn(one !== tab && "max-wide:hidden")}>{NAMES[one].says}</span></TabsTrigger>)}
+          {TABS.map((one) => <TabsTrigger key={one} value={one} aria-label={NAMES[one].says} className="h-10! flex-none scroll-mx-10 gap-2 rounded-full px-4 text-[.9375rem] font-semibold relative z-1 bg-transparent! after:hidden data-active:text-foreground! max-wide:px-3"><Sf name={one === "help" && device === "pad" ? logos[family] : NAMES[one].symbol} className={"size-4.5 wide:hidden"} /><span className={cn(one !== tab && "max-wide:hidden")}>{NAMES[one].says}</span></TabsTrigger>)}
         </TabsList>
         <span className="contents max-lg:hidden low:hidden"><Hint action="nexttab" /></span>
         <span className="flex-1" />

@@ -71,5 +71,5 @@ export const Stage = ({ of, children }: { of: "pad" | "touch"; children: ReactNo
   );
 };
 const place = { top: "col-span-2 justify-self-center @min-[52rem]:col-span-1 @min-[52rem]:col-start-2 @min-[52rem]:row-start-1", left: "@min-[52rem]:col-start-1 @min-[52rem]:row-start-2 @min-[52rem]:justify-items-end @min-[52rem]:text-right", right: "@min-[52rem]:col-start-3 @min-[52rem]:row-start-2" };
-export const Side = ({ side, children }: { side: keyof typeof place; children: ReactNode }) => <div data-side={side} className={cn("grid content-center justify-items-start gap-2.5 self-start @min-[52rem]:self-center", place[side])}>{children}</div>;
+export const Side = ({ side, children }: { side: keyof typeof place; children: ReactNode }) => <div data-side={side} className={cn("grid content-center justify-items-start gap-2.5 @min-[52rem]:gap-7 self-start @min-[52rem]:self-center", place[side])}>{children}</div>;
 export const Label = ({ side, points, via, keys, children }: { side: keyof typeof place; points: number[]; via: number[][]; keys: string[]; children: ReactNode }) => <ul data-side={side} data-points={JSON.stringify(points)} data-via={JSON.stringify(via)} data-keys={keys.join(" ")}>{children}</ul>;

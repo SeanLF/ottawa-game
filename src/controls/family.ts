@@ -36,6 +36,6 @@ const nintendo: typeof common = {
   Gamepad_Special_Left: ["minus.circle", "Minus"], Gamepad_Special_Right: ["plus.circle", "Plus"],
 };
 export const glyphs: Record<Family, Partial<typeof playstation>> = { playstation, xbox, nintendo, plain: xbox };
-export const logos: Record<Family, string> = { playstation: "playstation.logo", xbox: "xbox.logo", nintendo: "gamecontroller.fill", plain: "gamecontroller.fill" };
+export const logos: Record<Family, string> = { playstation: "playstation.logo", xbox: "xbox.logo", nintendo: "nintendo.logo", plain: "gamecontroller.fill" };
 export const isPadKey = (k: string): k is PadKey => Object.hasOwn(playstation, k);
 export const keyOn = (family: Family, keys: readonly string[] = []) => keys.filter(isPadKey).find((k) => k !== "Touchpad" && glyphs[family][k]);

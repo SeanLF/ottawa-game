@@ -1,5 +1,5 @@
 import { cn } from "cn";
-import type { CSSProperties, ReactNode } from "react";
+import { type CSSProperties, type ReactNode, useId } from "react";
 import { input } from "../controls";
 import { isPadKey, keyOn } from "../controls/family.ts";
 import { keyName } from "../controls/resolve.ts";
@@ -49,16 +49,26 @@ const Key = ({ x, y, wide, high, says, moves }: { x: number; y: number; wide: nu
   </g>
 );
 
-const Mouse = ({ way: { moves } }: { way: Way }) => (
-  <svg viewBox="0 0 220 130" className="size-full" aria-hidden>
-    <g data-moves={moves === "click" ? undefined : moves} style={far(26)}>
-      <rect x="80" y="18" width="60" height="94" rx="30" className="fill-foreground/12 stroke-foreground/45" strokeWidth="2.5" />
-      <path d="M108.500 19.300V56H81.200V48A30 30 0 0 1 108.500 19.300Z" data-moves={moves === "click" ? "press" : undefined} className="fill-(--lit)" style={{ transformOrigin: "95px 40px" }} />
-      <path d="M110 19V58M81 58H139" strokeWidth="2.500" className="stroke-foreground/45" />
-    </g>
-    <Arrows moves={moves} x={110} y={65} off={moves === "side" ? 78 : 54} size={11} />
-  </svg>
-);
+/** Seen from above, with a cable, a light from the left and a wheel, so that it is a thing on a desk and not a pill. */
+const Mouse = ({ way: { moves } }: { way: Way }) => {
+  const id = CSS.escape(useId()), body = "M110 16C132 16 141 31 142.500 54C144 78 141 114 110 114C79 114 76 78 77.500 54C79 31 88 16 110 16Z";
+  return (
+    <svg viewBox="0 0 220 130" className="size-full" aria-hidden>
+      <defs>
+        <linearGradient id={`${id}top`} x1="0" y1="0" x2="1" y2="1"><stop stopColor="#fff" /><stop offset="1" stopColor="#d3d6da" /></linearGradient>
+        <clipPath id={`${id}left`}><path d="M60 0H109V58C96 58 84 56 60 52Z" /></clipPath>
+      </defs>
+      <g data-moves={moves === "click" ? undefined : moves} style={far(26)}>
+        <path d="M110 18C110 4 118 4 118 -12" className="fill-none stroke-foreground/45" strokeWidth="4" strokeLinecap="round" />
+        <path d={body} fill={`url(#${id}top)`} stroke="#0003" strokeWidth="1.500" style={{ filter: "drop-shadow(0 5px 6px #0004)" }} />
+        <path d={body} clipPath={`url(#${id}left)`} data-moves={moves === "click" ? "press" : undefined} className={moves === "click" || moves === "side" ? "fill-(--lit)" : "fill-transparent"} style={{ transformOrigin: "95px 40px" }} />
+        <path d="M110 17V58M78 53C96 59 124 59 142 53" strokeWidth="1.500" className="fill-none stroke-black/25" />
+        <rect x="105.500" y="29" width="9" height="19" rx="4.500" fill="#4a4e55" /><path d="M107 35H113M107 38.500H113M107 42H113" stroke="#fff5" strokeWidth="1" />
+      </g>
+      <Arrows moves={moves} x={110} y={65} off={moves === "side" ? 78 : 54} size={11} />
+    </svg>
+  );
+};
 const Finger = ({ way: { moves } }: { way: Way }) => (
   <svg viewBox="0 0 220 130" className="size-full" aria-hidden>
     <rect x="22" y="12" width="176" height="106" rx="16" className="fill-foreground/8 stroke-foreground/45" strokeWidth="2.5" />

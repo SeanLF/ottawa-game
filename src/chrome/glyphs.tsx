@@ -14,7 +14,7 @@ import { buttonPicture, pictureOf } from "./open.ts";
 const symbols: Record<string, string> = PUBLIC ? {} : import.meta.glob<string>("./symbols/*.png", { query: "?inline", import: "default", eager: true });
 const buttons: Record<string, string> = PUBLIC ? {} : import.meta.glob<string>("./symbols/pad/*.png", { query: "?inline", import: "default", eager: true });
 const buttonOn = (name: string): string => (PUBLIC ? buttonPicture(name) : buttons[`./symbols/pad/${name}.png`] ?? symbolOf(name));
-const symbolOf = (name: string): string => (PUBLIC ? pictureOf(name) : symbols[`./symbols/${name}.png`]);
+const symbolOf = (name: string): string => (PUBLIC ? pictureOf(name) : symbols[`./symbols/${name}.png`] ?? pictureOf(name));
 interface Picture { label?: string; className?: string; ref?: (e: SVGSVGElement | null) => void }
 const Shape = ({ url, label, className, ref }: Picture & { url: string }) => (
   <svg viewBox="0 0 1 1" ref={ref} className={cn("sf size-5", className)} style={{ "--symbol": `url("${url}")` } as CSSProperties} {...(label ? { role: "img", "aria-label": label } : { "aria-hidden": true })}><rect width="1" height="1" /></svg>

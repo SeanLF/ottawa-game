@@ -148,8 +148,10 @@
   color: var(--foreground);
 }
 :root[data-contrast="more"] .menu { --well: #0c0f12; --muted: #ffffff24; --muted-foreground: #f0f0f2; --border: #ffffff9e; --input: #ffffffb8; }
-.swings { filter: drop-shadow(0 8px 18px #00000059); transition: rotate .42s linear(0, .32 12%, .78 26%, 1.03 40%, 1.05 50%, 1.01 68%, 1); }
-@media (prefers-reduced-motion: reduce) { .swings { transition: none; } }
+.turns { transition: rotate .32s linear(0, .32 12%, .78 26%, 1.03 40%, 1.05 50%, 1.01 68%, 1); }
+@keyframes springs { from { opacity: 0; scale: .4; transform: translate(calc(-1 * var(--x)), calc(-1 * var(--y))); } }
+.springs { animation: springs .17s var(--ease-sheet) var(--late) backwards; }
+@media (prefers-reduced-motion: reduce) { .turns { transition: none; } .springs { animation: none; } }
 .lit {
   color-scheme: light;
   --foreground: #1d1d1f;

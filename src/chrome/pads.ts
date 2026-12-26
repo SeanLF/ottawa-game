@@ -19,6 +19,8 @@ export const partOf = (family: Family, k: PadKey): Part | null => {
   const outline = (raw[family].shapes as Partial<Record<string, number[]>>)[same[k] ?? k];
   return outline ? partAt(outline, k.endsWith("TriggerAxis")) : null;
 };
+/** The outlines of a whole group: one line goes to the nearest of its buttons. */
+export const outlineOf = (family: Family, keys: readonly PadKey[]): number[] => keys.flatMap((k) => partOf(family, k)?.points ?? []);
 /** Where a line that comes from there meets the outline. */
 export const rim = (points: readonly number[], [x, y]: Point): Point => {
   let best: Point = [points[0], points[1]], least = Infinity;

@@ -24,6 +24,7 @@ Signs and symbols
 Framework7 Icons 5.0.5, Copyright (c) 2016 Vladimir Kharlampidi (MIT), https://framework7.io/icons/
 Fluent System Icons, Copyright (c) 2020 Microsoft Corporation (MIT), https://github.com/microsoft/fluentui-system-icons
 Tabler Icons, Copyright (c) 2020-2026 Paweł Kuna (MIT), https://tabler.io/icons
+Simple Icons 11.0.0 (CC0), https://simpleicons.org: the logos of PlayStation, Xbox and Nintendo Switch, which belong to their owners and only say which controller is connected
 Changed: selected, combined where needed, and scaled to a common optical size
 Input Prompts 1.5 by Kenney (CC0), https://kenney.nl/assets/input-prompts: the buttons of the controllers
 
