@@ -273,5 +273,7 @@
   {"id":"screech-1","file":"screech-1.m4a","loudness":-18.1,"loop":false,"from":"https://freesound.org/s/244782/","licence":"CC BY 3.0","author":"YleArkisto","title":"Henkilöauto, tulo asfaltilla, jarrutus / A car approaching on asphalt, braking, tyres screeching, Dodge Charger 471 V8"},
   {"id":"screech-2","file":"screech-2.m4a","loudness":-18.1,"loop":false,"from":"https://freesound.org/s/426021/","licence":"CC0 1.0","author":"HoBoTrails","title":"Car Accident with Squeal and Crash"},
   {"id":"screech-3","file":"screech-3.m4a","loudness":-17.9,"loop":false,"from":"https://freesound.org/s/325098/","licence":"CC BY 3.0","author":"YleArkisto","title":"Henkilöauto, lähtö, ulko / A car, door, start, pulling away with tyres screeching, exterior, Dodge Charger 471 V8"},
-  {"id":"crash-3","file":"crash-3.m4a","loudness":-18.1,"loop":false,"from":"https://freesound.org/s/426021/","licence":"CC0 1.0","author":"HoBoTrails","title":"Car Accident with Squeal and Crash"}
+  {"id":"crash-3","file":"crash-3.m4a","loudness":-18.1,"loop":false,"from":"https://freesound.org/s/426021/","licence":"CC0 1.0","author":"HoBoTrails","title":"Car Accident with Squeal and Crash"},
+  {"id":"pipes-1","file":"pipes-1.m4a","loudness":-18.2,"loop":false,"from":"https://commons.wikimedia.org/wiki/File:Scotland_the_Brave_-_Pipe_Band_-_United_States_Air_Force_Reserve_Band.mp3","licence":"Public domain","author":"United States Air Force Reserve Pipe Band","title":"Scotland the Brave"},
+  {"id":"drums-1","file":"drums-1.m4a","loudness":-18.9,"loop":false,"from":"https://commons.wikimedia.org/wiki/File:Drum_-_Cadence_A.ogg","licence":"Public domain","author":"United States Navy Band","title":"Drum Cadence A"}
 ]

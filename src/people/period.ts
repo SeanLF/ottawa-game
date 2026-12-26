@@ -1,4 +1,5 @@
 import { Vector3 } from "three";
+import { glengarry } from "./highland.ts";
 import { outline, type Shares, type Spot } from "./tailor.ts";
 
 /** Shapes for the clothes of the 1890s. Metres of the resting body; an angle of 0 looks ahead, and rings run from the lowest to the highest, as in the tailor's sheets. */
@@ -73,6 +74,7 @@ export const headwear = (kind: unknown, { crown, wide, high, deep }: Hat): { rin
     const shield = (more: number): Spot[][] => [0, 0.35, 0.7, 1].map((t) => [-1, -0.5, 0, 0.5, 1].map((s, k): Spot => ({ p: new Vector3(s * 0.027 * (1 - 0.3 * t), low + 0.006 + 0.056 * t, Z + 0.008 + more - 0.012 * t * t - 0.006 * s * s).add(crown), u: k / 4, v: t })));
     return [{ rings: [brim(-0.02, 0, 0.02), brim(0.03, 0.012, 0.1), brim(0.034, 0.012, 0.12), brim(0.03, 0.008, 0.14), ...[0, 0.12, 0.26, 0.42, 0.58, 0.72, 0.84, 0.93, 0.98, 1].map(dome)] }, { rings: shield(0.003), trim: true }, { rings: shield(0).map((r) => r.reverse()), trim: true }];
   }
+  if (kind === "glengarry") return glengarry({ crown, wide, high, deep });
   if (kind === "bowler") {
     const low = 0.1 * high, tip = Math.max(high * 1.24, low + 0.12), curl = (y: number, much: number) => (a: number) => y + much * Math.sin(a) ** 2 - much * 0.35 * Math.cos(a) ** 2, X = wide * 1.11, Z = deep * 1.11;
     return [{ rings: [ring(curl(low - 0.004, 0), wide * 1.04, deep * 1.04, 0.51), ring(curl(low - 0.004, 0.010), X + 0.030, Z + 0.036, 0.52), ring(curl(low + 0.002, 0.020), X + 0.042, Z + 0.048, 0.53), ring(curl(low + 0.004, 0.012), X + 0.030, Z + 0.036, 0.54), ring(() => low + 0.003, X, Z, 0.555), ...[0.08, 0.22, 0.36, 0.52, 0.66, 0.78, 0.88, 0.95, 0.99].map((t) => { const s = Math.sqrt(Math.max(0, 1 - Math.max(0, (t - 0.36) / 0.64) ** 2.2)); return ring(() => low + (tip - low) * t, X * s, Z * s, 0.56 + 0.13 * t); })] }];
