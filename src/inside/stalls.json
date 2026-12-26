@@ -1,5 +1,5 @@
 {
-  "why": "What a covered market sells. `thing` is drawn by market.ts, `piece` is a model of the outdoor market in /models/kit; `size` is its width and depth, `counter` and `keeper` how far before its middle the till and the seller are. `kind` says which trade of src/shops sells there.",
+  "why": "What a covered market sells. `thing` is drawn by market.ts, `piece` is a model of the outdoor market in /models/kit; `size` is its width and depth, `counter` and `keeper` how far before its middle the till and the seller are. `kind` says which trade of src/shops sells there. `sign`: how far before its middle and how high its name is, and how wide; without it, on the board over a shop.",
   "goods": {
     "cheese": { "thing": "shop_cheese", "size": [3.8, 3], "counter": 0.96, "keeper": -0.15, "kind": "cheese" },
     "fish": { "thing": "shop_fish", "size": [3.8, 3], "counter": 0.96, "keeper": -0.15, "kind": "seafood" },
@@ -15,6 +15,15 @@
     "stand_flowers": { "piece": "stall_flowers", "size": [3.44, 3.1], "counter": 0.6, "keeper": -0.6, "kind": "market" },
     "stand_orchard": { "piece": "stall_orchard", "size": [3.44, 3.1], "counter": 0.6, "keeper": -0.6, "kind": "greengrocer" },
     "stand_maple": { "piece": "stall_maple", "size": [3.44, 3.1], "counter": 0.6, "keeper": -0.6, "kind": "maple" },
-    "stand_bakery": { "piece": "stall_bakery", "size": [3.44, 3.1], "counter": 0.6, "keeper": -0.6, "kind": "bakery" }
+    "stand_bakery": { "piece": "stall_bakery", "size": [3.44, 3.1], "counter": 0.6, "keeper": -0.6, "kind": "bakery" },
+    "fair_cards": { "thing": "fair_cards", "size": [2.6, 2.1], "counter": 0.58, "keeper": -0.42, "kind": "toys", "sign": [0.985, 0.42, 1.1] },
+    "fair_sweaters": { "thing": "fair_sweaters", "size": [2.6, 2.1], "counter": 0.58, "keeper": -0.42, "kind": "clothes", "sign": [0.985, 0.42, 1.1] },
+    "fair_sticks": { "thing": "fair_sticks", "size": [2.6, 2.1], "counter": 0.58, "keeper": -0.42, "kind": "sports", "sign": [0.985, 0.42, 1.1] },
+    "fair_jam": { "thing": "fair_jam", "size": [2.6, 2.1], "counter": 0.58, "keeper": -0.42, "kind": "maple", "sign": [0.985, 0.42, 1.1] },
+    "fair_ginger": { "thing": "fair_ginger", "size": [2.6, 2.1], "counter": 0.58, "keeper": -0.42, "kind": "bakery", "sign": [0.985, 0.42, 1.1] },
+    "fair_candles": { "thing": "fair_candles", "size": [2.6, 2.1], "counter": 0.58, "keeper": -0.42, "kind": "hardware", "sign": [0.985, 0.42, 1.1] },
+    "fair_wool": { "thing": "fair_wool", "size": [2.6, 2.1], "counter": 0.58, "keeper": -0.42, "kind": "crafts", "sign": [0.985, 0.42, 1.1] },
+    "fair_wreaths": { "thing": "fair_wreaths", "size": [2.6, 2.1], "counter": 0.58, "keeper": -0.42, "kind": "flowers", "sign": [0.985, 0.42, 1.1] },
+    "fair_toys": { "thing": "fair_toys", "size": [2.6, 2.1], "counter": 0.58, "keeper": -0.42, "kind": "toys", "sign": [0.985, 0.42, 1.1] }
   }
 }

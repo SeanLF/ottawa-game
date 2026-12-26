@@ -4,7 +4,7 @@ import { world } from "../world";
 import { raise } from "../raised";
 import { porched } from "../through";
 import { cheeksOf, floorsOf, standsOf } from "./approach";
-import { apart, type Blueprint, planOf, type Style, staged } from "./blueprint";
+import { apart, type Blueprint, planOf, type Style, staged, useIn } from "./blueprint";
 import { canopyOf } from "./canopies";
 import type { Street } from "./forecourt";
 import { hall } from "./hall";
@@ -24,12 +24,12 @@ import type { Block } from "../city/block";
 
 /** Metres from its walls within which a hall is built, and beyond which it is taken away again. */
 const NEAR = 120, FAR = 190, WITHIN = 3;
-type Hall = Inside & { drop: () => void; style: Style };
+type Hall = Inside & { drop: () => void; style: Style; use: string | undefined };
 interface Site { h: Blueprint; outline: Point[][]; now: Hall | null; /** The same house in the city he turned to, until it can be shown. */ next: Hall | null }
 interface City { outdoors: THREE.Scene; renderer: THREE.WebGLRenderer; camera: THREE.PerspectiveCamera; mall: () => Inside | null; /** The outline of the Rideau Centre, known long before it is built. */ centred: () => Point[][] | null; /** In the 1890s the Rideau Centre has no doors yet. */ past: () => boolean; /** Puts his eye on a floor. */ stand: (floor: number) => void; /** The blocks with the houses of the city he is in. */ blocks: () => ReadonlyMap<string, Block>; height: (x: number, y: number) => number | null; frees: (at: Point, out: Point) => () => void; /** The cars of the street, and where to put his own. */ cars: Street["cars"]; puts: Street["puts"] }
 /** All houses that he can walk into. Where he stands says which one is meant: there is nothing else to remember, so it can never be wrong. */
 export const buildings = ({ outdoors, renderer, camera, mall, centred, past, stand, blocks, height, frees, cars, puts }: City) => {
-  const sites: Site[] = HALLS.map((h) => ({ h, outline: planOf(h).outline, now: null, next: null })), style = (): Style => world.get().style, stood = ({ h }: Site): boolean => h.cities.includes(style()), centre = (): Inside | null => (past() ? null : mall());
+  const sites: Site[] = HALLS.map((h) => ({ h, outline: planOf(h).outline, now: null, next: null })), style = (): Style => world.get().style, stood = ({ h }: Site): boolean => h.cities.includes(style()), use = ({ h }: Site): string | undefined => useIn(h, world.get().month), same = (s: Site, one: Hall): boolean => one.style === style() && one.use === use(s), centre = (): Inside | null => (past() ? null : mall());
   for (const { h } of sites) if (h.approach || h.forecourt) raise(floorsOf(h), [...cheeksOf(h), ...standsOf(h)], { alone: true, stands: () => h.cities.includes(style()) });
   for (const porch of [...HALLS.map(porchOf), ...HALLS.map(canopyOf)]) if (porch) porched(porch);
   const knocks = HALLS.filter((h) => h.visits).map(knock);
@@ -46,7 +46,7 @@ export const buildings = ({ outdoors, renderer, camera, mall, centred, past, sta
   /** The house at a place, or the nearest one to it; nothing while that one is not there. A shop on the street counts only right before its door. */
   const at = (x = me.x, y = me.y): Inside | null => { const shop = row.at(x, y); return shop && shop.far < nearest(x, y).far ? shop.house : great(x, y); };
   const row = street({ outdoors, renderer, camera, view: lens, blocks, height, frees, now: () => at(), taken: () => claimed(style(), past() ? null : centred(), sites.filter(stood).map((s) => s.outline)) });
-  const build = ({ h }: Site): Hall => { const view = lens(); const own: Hall = Object.assign(hall(staged(h, style()), { outdoors, renderer, camera, view, holds: () => at() === own, stand, street: { height, cars, puts } }), { style: style() }); return own; };
+  const build = (s: Site): Hall => { const view = lens(); const own: Hall = Object.assign(hall(staged(s.h, style(), world.get().month), { outdoors, renderer, camera, view, holds: () => at() === own, stand, street: { height, cars, puts } }), { style: style(), use: use(s) }); return own; };
   const inn = (): boolean => me.indoors !== null && me.indoors !== undefined, all = (): (Inside | null)[] => [mall(), ...sites.map((s) => s.now)];
   if (me.indoors === LEVEL) me.indoors = null;
   const here = inn() ? sites.find((s) => stood(s) && apart(s.outline, me.x, me.y) < WITHIN) : undefined;
@@ -54,11 +54,11 @@ export const buildings = ({ outdoors, renderer, camera, mall, centred, past, sta
   /** Builds, changes or takes away one house. */
   const tend = (s: Site, near: boolean, far: boolean): void => {
     if (!stood(s) || (far && !near)) { for (const one of [s.now, s.next]) one?.drop(); s.now = s.next = null; return; }
-    if (s.next && s.next.style !== style()) { s.next.drop(); s.next = null; }
+    if (s.next && !same(s, s.next)) { s.next.drop(); s.next = null; }
     if (s.next?.ready()) { s.now?.drop(); s.now = s.next; s.next = null; }
-    if (!s.now) { if (near) s.now = build(s); } else if (s.now.style !== style() && !s.next) s.next = build(s);
+    if (!s.now) { if (near) s.now = build(s); } else if (!same(s, s.now) && !s.next) s.next = build(s);
   };
-  calls.ready = (id) => { const s = sites.find((one) => one.h.id === id); return s?.now?.ready() === true && s.now.style === style(); };
+  calls.ready = (id) => { const s = sites.find((one) => one.h.id === id); return s?.now?.ready() === true && same(s, s.now); };
   return {
     at,
     /** Puts him into a room of a hall, however far away he was. Its walls hold him from the first moment, and `ready` tells when it can be seen. */
