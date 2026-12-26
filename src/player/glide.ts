@@ -2,6 +2,8 @@
 export interface Icy { way: number; steep: number; rough: number; mid: number }
 /** Whoever builds a slide says here where its ice is. */
 export const icy: { at: (x: number, y: number) => Icy | null; /** The way he slides there at the moment. */ rides: number | null } = { at: () => null, rides: null };
+/** The recorded slide begins at a run; from this second of it on he sits. */
+export const SEATED = 0.57;
 const PULL = 9.81, AIR = 0.012, SLIPS = 0.14, PUSH = 1.2, OVER = 0.45, TURNS = 0.12, KEEPS = 0.22;
 /** Flat ice can be walked on; where it is steep nobody stays on his feet. */
 export const slips = ({ steep }: Icy, glides: number): boolean => glides > 0 || steep > SLIPS;

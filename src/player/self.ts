@@ -16,6 +16,7 @@ import { gait, MOVES, type Name, pace, shown as steps, STEPS } from "./gait.ts";
 import { rows, type Vehicle } from "./move.ts";
 import { me as body } from "../core";
 import { crouch, crouched, slopes } from "./crouch.ts";
+import { icy } from "./glide.ts";
 import { type Croucher, croucher, type Sheet as Bent } from "./croucher.ts";
 import { spring } from "../fly/limbs.ts";
 import { eyes, sways } from "./eyes.ts";
@@ -169,11 +170,12 @@ export const self = async (scene: THREE.Scene, player: Player) => {
     whole.quaternion.setFromAxisAngle(up, faces + Math.PI / 2);
     const leans = Math.hypot(lean.at.x, lean.at.y);
     if (leans > 1e-4) whole.quaternion.premultiply(over.setFromAxisAngle(across.set(-lean.at.y / leans, 0, -lean.at.x / leans), leans));
-    if (squat.lies > 0 && afoot) {
+    const along = icy.rides === null ? squat.lies : Math.max(squat.lies, squat.slides);
+    if (along > 0 && afoot) {
       const even = 1 - Math.exp(-10 * dt), { ahead, aside } = body.indoors == null ? slopes(p.under, p.x, p.y, faces) : { ahead: 0, aside: 0 };
       lies.ahead += (ahead - lies.ahead) * even;
       lies.aside += (aside - lies.aside) * even;
-      whole.quaternion.multiply(turned.setFromAxisAngle(LEFT, -Math.atan(lies.ahead) * squat.lies)).multiply(turned.setFromAxisAngle(AHEAD, Math.atan(lies.aside) * squat.lies));
+      whole.quaternion.multiply(turned.setFromAxisAngle(LEFT, -Math.atan(lies.ahead) * along)).multiply(turned.setFromAxisAngle(AHEAD, Math.atan(lies.aside) * along));
     }
     const points = grips && !own && jump ? grips : null;
     if (points && jump) {

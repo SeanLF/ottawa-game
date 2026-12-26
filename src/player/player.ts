@@ -81,7 +81,7 @@ import { flanks } from "./reach";
 import { follows as jointFollows, rearOf as jointRear } from "../transit/joint";
 import { hullOf, ON_FOOT } from "./hull";
 import { eased, limps } from "./flat.ts";
-import { glide as slipped, heads as veers, icy, slips } from "./glide.ts";
+import { glide as slipped, heads as veers, icy, SEATED as SAT_BY, slips } from "./glide.ts";
 import { lost, weightOf } from "../weight.ts";
 import { made } from "../taking/makes";
 import { health } from "../taking/health.ts";
@@ -795,7 +795,7 @@ export const player = ({ blocks, land, camera, mall, rides, named, yields, clash
     const ice = grounded ? icy.at(me.x, me.y) : null, was = slipping;
     slipping = ice && slips(ice, slipping) ? slipped(squat.slide || !was ? Math.max(was, Math.cos(ice.way) * m.vx + Math.sin(ice.way) * m.vy) : 0, ice, dt) : 0;
     icy.rides = ice && slipping ? veers(ice, wish.side) : null;
-    if (ice && icy.rides !== null) { if (!was) { input.walks(); rumble("landing", 0.25, 0.35, 400); } squat = { ...squat, down: true, flat: false, press: null, slide: { t: 0, way: icy.rides, from: slipping } }; }
+    if (ice && icy.rides !== null) { if (!was) { input.walks(); rumble("landing", 0.25, 0.35, 400); } squat = { ...squat, down: true, flat: false, press: null, slide: { t: Math.min(SAT_BY, squat.slide?.t ?? 0), way: icy.rides, from: slipping } }; }
     else if (was) squat = gotUp({ ...squat, slide: null }, { room: headroom() });
   };
   const once = (dt: number, wish: Wish, up: number, most: number): void => {
@@ -840,7 +840,7 @@ export const player = ({ blocks, land, camera, mall, rides, named, yields, clash
       /** Who only falls keeps the speed with which he left the edge, and turns it a little. */
       const high = !room && !perch && aloft && me.lift > 0.5, airs = !room && !aloft && fall !== 0, top = airs ? Math.max(pace, Math.hypot(m.vx, m.vy)) : high ? paceAt(me.lift, wish.hurry, boost) * trained("flying", "pace") : THREE.MathUtils.lerp(THREE.MathUtils.lerp(pace, crouch.pace, squat.much), crouch.flat.pace, squat.lies);
       sledges(dt, wish, !room && !perch && !high && !airs);
-      if (squat.slide) { const { way } = squat.slide, v = slid(squat.slide); m.vx = Math.cos(way) * v; m.vy = Math.sin(way) * v; m.face = way; }
+      if (squat.slide) { const { way } = squat.slide, v = slipping || slid(squat.slide); m.vx = Math.cos(way) * v; m.vy = Math.sin(way) * v; m.face = way; }
       else walk(high ? GLIDE : airs ? AIRS : rows.walk, m, kneels(stage) ? { ...wish, ahead: 0, side: 0 } : wish, top * (powers.holds ? able.lifts.pace : 1), view.away() > 0.5, dt);
     }
     bolts(room, ride, wish);
@@ -876,7 +876,7 @@ export const player = ({ blocks, land, camera, mall, rides, named, yields, clash
     }
     if (flying && flyers[world.get().fly].least && (m.vx !== fast[0] || m.vy !== fast[1])) me.lift = Math.min(HIGH, me.lift + CLEARS * dt);
     const lost = Math.hypot(fast[0] - m.vx, fast[1] - m.vy);
-    if (squat.slide && Math.hypot(m.vx, m.vy) < slid(squat.slide) * crouch.slide.stops) squat = { ...squat, slide: null };
+    if (squat.slide && Math.hypot(m.vx, m.vy) < (slipping || slid(squat.slide)) * crouch.slide.stops) squat = { ...squat, slide: null };
     if (flying && world.get().fly === "plane" && bursts(lost, true) && !hallowed(me, HUSH)) { [m.vx, m.vy] = fast; blows("wall", Math.hypot(...fast), SMALL); return; }
     if (flying && crashes(lost)) [m.vx, m.vy] = fast.map((v) => -v * RECOIL);
     if (left) { const dx = me.x - left.x, dy = me.y - left.y, far = Math.hypot(dx, dy); if (far > lens.far) { me.x = left.x + dx / far * lens.far; me.y = left.y + dy / far * lens.far; } }
