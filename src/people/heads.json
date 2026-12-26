@@ -17,5 +17,6 @@
   "hollows": 0.8,
   "paler": 0.38,
   "soft": 0.5,
+  "hair": { "soft": [0.08, 0.6], "blur": 3, "cheek": [0.42, 0.38], "darker": [0.4, 0.75], "face": [0.17, 0.19], "beard": [0.24, 0.39], "strands": 0.7, "room": 0.4 },
   "crowd": { "most": 10 }
 }

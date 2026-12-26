@@ -24,15 +24,15 @@ export const level = (s, ring, z, look, tone, { under = false, holes = [] } = {}
   const all = [ring, ...holes].flat(), v = (l) => l.map(([x, y]) => new Vector2(x, y));
   for (const t of ShapeUtils.triangulateShape(v(ring), holes.map(v))) facing(s, t.map((k) => [all[k][0], all[k][1], typeof z === "function" ? z(...all[k]) : z]), [0, 0, under ? -1 : 1], look, tone);
 };
-/** Walls along a line. z0 and z1 are heights, or tell them for a place. each: every piece counts as a wall of its own, as panes need it. */
-export const upright = (s, line, z0, z1, look, tone, { closed = false, each = false, kind = "solid", back = false } = {}) => {
+/** Walls along a line. z0 and z1 are heights, or tell them for a place. each: every piece counts as a wall of its own, as panes need it; sheet: all of it is one wall of glass, so high. */
+export const upright = (s, line, z0, z1, look, tone, { closed = false, each = false, sheet = 0, kind = "solid", back = false } = {}) => {
   const all = closed ? [...line, line[0]] : line, h = (z, p) => (typeof z === "function" ? z(p[0], p[1]) : z);
   let u = 0;
   const long = all.slice(1).reduce((n, b, k) => n + Math.hypot(b[0] - all[k][0], b[1] - all[k][1]), 0);
   for (const k of range(all.length - 1)) {
     const [a, b] = [all[k], all[k + 1]], l = Math.hypot(b[0] - a[0], b[1] - a[1]);
     if (l < 0.02) continue;
-    const [p, q, r, t] = [h(z0, a), h(z0, b), h(z1, b), h(z1, a)], n = [((b[1] - a[1]) / l) * (back ? -1 : 1), ((a[0] - b[0]) / l) * (back ? -1 : 1), 0], [u0, u1, w, foot, high] = each || kind === "glass" ? [0, l, l, Math.min(p, q), kind === "glass" ? 3 : Math.max(r, t) - Math.min(p, q)] : [u, u + l, long, 0, 1];
+    const [p, q, r, t] = [h(z0, a), h(z0, b), h(z1, b), h(z1, a)], n = [((b[1] - a[1]) / l) * (back ? -1 : 1), ((a[0] - b[0]) / l) * (back ? -1 : 1), 0], [u0, u1, w, foot, high] = sheet ? [u, u + l, long, z0, sheet] : each || kind === "glass" ? [0, l, l, Math.min(p, q), kind === "glass" ? 3 : Math.max(r, t) - Math.min(p, q)] : [u, u + l, long, 0, 1];
     facing(s, [[a[0], a[1], p], [b[0], b[1], q], [b[0], b[1], r], [a[0], a[1], t]], n, look, tone, [[u0, p - foot, w, high], [u1, q - foot, w, high], [u1, r - foot, w, high], [u0, t - foot, w, high]], kind);
     u += l;
   }
@@ -48,6 +48,13 @@ export const clear = (s, line, z, high, fine, cap = [0.2, 0.21, 0.21]) => {
   upright(s, line, z, z + high, 3, undefined, { kind: "glass" });
   if (fine) for (const k of range(line.length - 1)) { const [a, b] = [line[k], line[k + 1]]; if (Math.hypot(b[0] - a[0], b[1] - a[1]) > 0.05) s.bar([a[0], a[1], z + high], [b[0], b[1], z + high], 0.05, "steel", [0, 0, 1], 0.04, cap); }
 };
+/** The ring with round corners: how far each of them is cut. */
+export const rounded = (ring, cuts, n = 5) => ring.flatMap((p, k) => {
+  const [a, b] = [ring.at(k - 1), ring[(k + 1) % ring.length]], reach = (q) => Math.hypot(q[0] - p[0], q[1] - p[1]), d = Math.min(Array.isArray(cuts) ? cuts[k] : cuts, 0.46 * reach(a), 0.46 * reach(b)), [e, f] = [a, b].map((q) => [0, 1].map((i) => p[i] + ((q[i] - p[i]) * d) / reach(q)));
+  return range(n + 1).map((m) => { const t = m / n; return [0, 1].map((i) => e[i] * (1 - t) ** 2 + 2 * p[i] * t * (1 - t) + f[i] * t * t); });
+});
+/** The same line in pieces no longer than step. */
+export const pieces = (line, step) => line.flatMap((a, k) => { const b = line[k + 1]; if (!b) return [a]; const n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / step)); return range(n).map((m) => [0, 1].map((i) => a[i] + ((b[i] - a[i]) * m) / n)); });
 /** A smooth ring through a few places. */
 export const smooth = (ring, each = 4) => ring.flatMap((b, k) => {
   const [a, c, d] = [ring.at(k - 1), ring[(k + 1) % ring.length], ring[(k + 2) % ring.length]];

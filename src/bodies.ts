@@ -163,7 +163,7 @@ const bodies = (scene: THREE.Scene, grown: Kind[], young: Kind[], seats: Seats, 
   const dressed = async (kind: Kind, k: number) => {
     const worn = clothes(k), [map, table, close, away] = await Promise.all([sheet(own(kind)), motions(kind), shape(kind, worn, "near"), shape(kind, worn, "far")]);
     const skull = new THREE.Vector3(...(coats[own(kind)]?.skull ?? [0, 1.65, 0])), neck = new THREE.Vector3(...(moves.necks[own(kind)] ?? [0, 0, 0])), cut = { value: cutOf(k) }, head = kind.beast || !ADULT.test(own(kind)) ? null : headOf();
-    const body = dress(new THREE.MeshStandardMaterial({ map, alphaTest: 0.45, roughness: 0.86, side: THREE.DoubleSide }), table, false, skull, neck, cut, kind.beast, head), dark = dress(shadow(), table, true, skull, neck, cut, kind.beast);
+    const body = dress(new THREE.MeshStandardMaterial({ map, alphaTest: 0.45, alphaToCoverage: head !== null, roughness: 0.86, side: THREE.DoubleSide }), table, false, skull, neck, cut, kind.beast, head), dark = dress(shadow(), table, true, skull, neck, cut, kind.beast);
     const many = (g: THREE.BufferGeometry, m: THREE.Material) => {
       const own = share(new THREE.BufferGeometry(), g), mesh = new THREE.InstancedMesh(own, m, ROOM);
       for (const name of ["act", "wear", "prior"]) own.setAttribute(name, new THREE.InstancedBufferAttribute(new Float32Array(ROOM * 4), 4).setUsage(THREE.DynamicDrawUsage));
