@@ -1,0 +1,9 @@
+{
+  "why": "How a helicopter flies, in metres, seconds and radians. `speed` along its nose, `hurry` with the key for faster, `back` and `side` the other ways. `gain`: how soon it goes as fast as he wants, `drag`: how slowly it stops by itself, so it carries on for a while. `flare`: from this height down it catches itself while he goes down without hurry. `hard`: it breaks when it comes down faster. `skids`: faster than this along the ground counts as a blow as well.",
+  "speed": 52, "hurry": 68, "back": 14, "side": 16,
+  "gain": 0.55, "drag": 0.4, "settles": 7,
+  "climb": 10, "sink": 8, "drops": 13, "vertical": 1.6, "ceiling": 1500, "levels": 0.1,
+  "turns": 0.75, "yaw": 1.5, "follows": 2.2,
+  "nods": 0.17, "leans": 0.024, "rolls": 0.3, "most": 0.42, "tilts": 2.6,
+  "flare": 14, "soft": 1.1, "each": 0.42, "hard": 5, "skids": 14, "scrapes": 3
+}

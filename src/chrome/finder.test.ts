@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { WORLD } from "../far/cover.ts";
 import type { Row as Street } from "./address.ts";
-import { finder, type Row } from "./finder.ts";
+import { alone, finder, type Row } from "./finder.ts";
 import known from "./known.json" with { type: "json" };
 
 const here = { x: 0, y: 0 }, flat = (f: ReturnType<typeof finder>, text: string, from = here) => f.search(text, from).flat();
@@ -44,4 +44,12 @@ test("the city's own list knows the places people ask for", { skip: list ? false
     ["chapel hill south", "Chapel Hill South", "area"], ["rideau centre", "Rideau Centre", "landmark"], ["national gallery", "National Gallery of Canada", "sight"], ["parliament", "Parliament Hill", "landmark"], ["byward market", "ByWard Market", "landmark"],
     ["marche by", "ByWard Market", "landmark"], ["orleans", "Orléans", "area"], ["kanata", "Kanata", "area"], ["hull", "Hull", "area"], ["lansdowne", "Lansdowne", "landmark"], ["uottawa", "uOttawa", "station"], ["maclaren st", "MacLaren Street", "street"], ["chaple hill south", "Chapel Hill South", "area"], ["tims", "Tim Hortons", "food"],
   ]) { const [first] = flat(city, text); assert.deepEqual([first?.name, first?.kind], [name, kind], text); }
+});
+
+test("a hospital that the map data puts in three wrong spots is found where it stands", () => {
+  const known = [{ name: "Civic Hospital", also: "Ottawa Civic Hospital", alone: true }, { name: "Library", also: "" }];
+  const rows: Row[] = [["Ottawa Civic Hospital", "", "place", 5, 5, 1], ["Civic Hospital", "", "area", 9, 9, 3], ["Library", "", "place", 7, 7, 1]];
+  assert.deepEqual(alone(rows, known).map(([name, , kind]) => `${name} ${kind}`), ["Civic Hospital area", "Library place"]);
+  const first = finder([["Civic Hospital", "Ottawa Civic Hospital", "landmark", 100, 0, 4], ...alone(rows, known)]).search("ottawa civic hospital", { x: 0, y: 0 })[0][0];
+  assert.deepEqual([first.kind, first.x], ["landmark", 100]);
 });

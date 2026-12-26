@@ -1,0 +1,8 @@
+{
+  "why": "The helicopters: `hull` and `coat` are the paint, `sign` the word on the tail, `places` where one stands (longitude, latitude and which way it looks), `cities` where there are any, `gives` the deed in law.json. The helipads at the airport and at the Civic hospital are from OpenStreetMap (ways 1040040781 and 87069249), the one at Rockcliffe stands on the apron.",
+  "kinds": [
+    { "says": "police helicopter", "hull": "#e9ecef", "coat": "#16284a", "sign": "POLICE", "cities": ["today", "cyberpunk"], "gives": "policeheli", "places": [[-75.6632816, 45.3261209, 0.6]] },
+    { "says": "helicopter", "hull": "#f1efe8", "coat": "#a3262a", "sign": "", "cities": ["today"], "gives": "helicopter", "places": [[-75.6425, 45.4592, 1.2]] },
+    { "says": "air ambulance", "hull": "#e8b52a", "coat": "#b3202a", "sign": "AMBULANCE", "cities": ["today"], "gives": "airambulance", "places": [[-75.7205922, 45.3914741, 0.3]] }
+  ]
+}
