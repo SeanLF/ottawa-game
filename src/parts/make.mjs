@@ -21,6 +21,7 @@ import { CLOCK, office, PLACE, POST_WALLS } from "./postoffice.mjs";
 import { COLLEGE, COLLEGE_EDGES, COLLEGE_WALLS, college } from "./college.mjs";
 import { LOCK_OFFICE, LOCK_OFFICE_WALLS, lockoffice } from "./lockoffice.mjs";
 import { SAWMILLS } from "./sawmill.mjs";
+import { adisoke, ADISOKE_CLEARS, ADISOKE_EDGES, ADISOKE_WALLS } from "./adisoke.mjs";
 import { cauldron } from "./cauldron.mjs";
 import { CHIMNEYS, cliff, CLIFF_CLEARS, CLIFF_DECKS, CLIFF_EDGES } from "./cliff.mjs";
 import { COUNTY, court, gaol, LEVEL, PORCH, RAMPART, STEPS } from "./county.mjs";
@@ -54,7 +55,7 @@ import { sheet, unit } from "./sheet.mjs";
 /** The page of the lead reads the files of its own version, so those are never written again: a new model needs a new number in looks.json. */
 const live = `${process.argv[2]}/../web/src/parts/looks.json`;
 if (existsSync(live) && JSON.parse(readFileSync(live)).version === table.version) throw new Error(`version ${table.version} is on the live page; raise it in looks.json first`);
-const [grow, pattern] = process.argv.slice(2), only = pattern && new RegExp(pattern), SKIP = new Set([68588664, 68665449, 68588388, 46016942]), DORMER = { every: 4.4, wide: 1.5, high: 1.7, above: 8 }, CROWN = { every: 1.9, wide: 1.0, high: 0.75 }
+const [grow, pattern] = process.argv.slice(2), only = pattern && new RegExp(pattern), SKIP = new Set([68588664, 68665449, 68588388, 46016942, 1271833261]), DORMER = { every: 4.4, wide: 1.5, high: 1.7, above: 8 }, CROWN = { every: 1.9, wide: 1.0, high: 0.75 }
 await MeshoptEncoder.ready;
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ "meshopt.encoder": MeshoptEncoder });
 const all = JSON.parse(readFileSync(`${grow}/cache/parts/parts.json`));
@@ -198,6 +199,7 @@ const THINGS = [
   { name: "City Hall car park", file: "garage", x: 402, y: 64, z: BASE, r: 16, clear: 0, draw: (s, x, y, fine) => garage(s, fine) },
   { name: "Ottawa airport terminal", file: "airport", x: 2198, y: -10951, z: 114.1, r: 270, own: [9545084], draw: (s, x, y, fine) => terminal(s, fine) },
   { name: "Ottawa station", by: "John B. Parkin Associates", file: "railway", x: 3516.9, y: -495.3, z: 65.45, r: 80, walls: RAILWAY_WALLS, only: ["today", "solarpunk", "cyberpunk"], draw: railway },
+  { name: "Ādisōke", by: "Diamond Schmitt and KWC", file: "adisoke", x: -1033, y: -556, z: 0, r: 64, own: [1271833261], only: ["today", "solarpunk", "cyberpunk"], walls: ADISOKE_WALLS, clears: ADISOKE_CLEARS, edges: ADISOKE_EDGES, draw: adisoke },
   { name: "Cliff Energy Centre", file: "cliff", x: -826, y: 100, z: 0, r: 78, own: [1282487454], only: ["today", "solarpunk", "cyberpunk"], walls: CHIMNEYS, clears: CLIFF_CLEARS, decks: CLIFF_DECKS, edges: CLIFF_EDGES, draw: cliff },
   { name: "Tabaret Hall", file: "tabaret", x: 808.95, y: 421.93, z: 69.78, r: 58, own: [68665449], felled: [[864.88, 387.76], [846.43, 416.32], [841.61, 418.31]], draw: tabaret },
   { name: "1 Stewart Street, University of Ottawa", file: "stewart", x: 736, y: 565, z: 68.6, r: 24, own: [211354756], draw: stewart },
