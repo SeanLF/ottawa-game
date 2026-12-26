@@ -3,7 +3,7 @@ import { on, type Plan, type Point, type Segment, type Story } from "./plan.ts";
 
 export type Kind = "case" | "mural" | "niche" | "plants";
 export interface Panel { kind: Kind; seg: Segment; out: Point; number: number; deep: boolean }
-const SHORT = 3.2, WIDE = 5.2, GAP = 1.1, ORDER: Kind[] = ["case", "niche", "mural", "plants"], INSIDE = ["shelf_home", "shelf_beauty", "shelf_shoes", "shelf_goods"], TRIAL = 0.45, ROOM = 1.6, DEEP = 3.4, DOOR = 0.8, STEP = 0.25, LEAST = 1.5;
+const SHORT = 3.2, WIDE = 5.2, GAP = 1.1, ORDER: Kind[] = ["case", "niche", "mural", "plants"], INSIDE = ["shelf_home", "shelf_beauty", "shelf_shoes", "shelf_goods"], TRIAL = 0.45, ROOM = 1.6, DEEP = 3.7, DOOR = 0.8, STEP = 0.25, LEAST = 1.5;
 const near = ([ax, ay, bx, by]: Segment, x: number, y: number) => { const dx = bx - ax, dy = by - ay, u = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(x - ax - dx * u, y - ay - dy * u); };
 /** What hangs and stands along the walls of a hall that have no shop: display cases, benches in timber niches, paintings, plants. */
 export const panels = (s: Story, plan: Plan): Panel[] => {

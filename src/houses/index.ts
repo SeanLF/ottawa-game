@@ -2,13 +2,14 @@ import * as THREE from "three";
 import type { Block } from "../city/block";
 import { CELL, me, name, stands } from "../core";
 import { stood } from "../old/stock";
+import { type Field, heightIn } from "../design/field.ts";
 import { oneCopy } from "../onecopy";
 import { drives, type Kerb, kerbs } from "../roads";
 import { stationOf } from "../stations/stations.ts";
 import type { Board } from "../signboard";
 import { shutBy } from "./house";
 import type { Made, Told } from "./houses.worker";
-import { learns, type Lot, placeOf, type Site, standing } from "./lot";
+import { learns, type Lot, placeOf, type Site, whose } from "./lot";
 import { away, type Box, covered, outlines, type Side } from "./outline";
 import type { Packed } from "./pack";
 import { told } from "./known.ts";
@@ -17,7 +18,7 @@ import { skins } from "./skin";
 import { emptied, fits, type Form, type State, stateOf } from "./state.ts";
 
 const list = rows.parse(told).filter((r) => r.sure >= SURE), byOwn = new Map(list.map((r) => [r.own, r])), taught = list.map(placeOf);
-interface Stood { block: Block; turn: number; sites: Site[]; form: Form | null; asked: boolean; boards: Board[] | null; /** What its houses cover: large ones reach into the next block. */ over: Box; now: THREE.Group | null; next: THREE.Group | null; /** Neighbour blocks that were not there yet when its houses were read: a side towards them counted as free. */ lacks: Map<string, [i: number, j: number]> }
+interface Stood { block: Block; turn: number; sites: Site[]; form: Form | null; asked: boolean; boards: Board[] | null; tops: Field | null; /** What its houses cover: large ones reach into the next block. */ over: Box; now: THREE.Group | null; next: THREE.Group | null; /** Neighbour blocks that were not there yet when its houses were read: a side towards them counted as free. */ lacks: Map<string, [i: number, j: number]> }
 const meshed = ({ index, parts }: Packed, material: THREE.Material, shadow: boolean) => {
   const g = new THREE.BufferGeometry();
   for (const { name, list: own, width, share } of parts) g.setAttribute(name, new THREE.BufferAttribute(own, width, share));
@@ -36,6 +37,7 @@ const streetAt = ({ a, b }: Side, near: (x: number, y: number) => Kerb | null, s
   return null;
 };
 
+const ROUND = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]] as const;
 const alike = (a: Site[], b: Site[]): boolean => a.length === b.length && a.every((s, k) => String(s.shut) === String(b[k].shut) && String(s.street) === String(b[k].street));
 
 /** Houses in the manner of photographs: in Today they stand in place of the plain walls of their block. `together` lets the parts of one group appear in the same moment. */
@@ -44,7 +46,7 @@ export const houses = (scene: THREE.Scene, { block: blockAt, together }: { block
   let near: ((x: number, y: number) => Kerb | null) | null = null, turn = 0, broken = false;
   drives().then(({ ways }) => { near = kerbs(ways); }, () => { near = () => null; });
   const drop = (g: THREE.Group | null) => { if (!g) return; scene.remove(g); for (const m of g.children) (m as THREE.Mesh).geometry.dispose(); };
-  worker.addEventListener("message", ({ data: { key, turn: of, form, packs, boards } }: MessageEvent<Made>) => {
+  worker.addEventListener("message", ({ data: { key, turn: of, form, packs, boards, tops } }: MessageEvent<Made>) => {
     const s = up.get(key);
     if (s?.turn !== of) return;
     s.next = together(new THREE.Group());
@@ -52,19 +54,20 @@ export const houses = (scene: THREE.Scene, { block: blockAt, together }: { block
     s.next.userData.block = key;
     s.form = form;
     s.boards = boards;
+    s.tops = tops;
     s.asked = false;
     scene.add(stands(s.next));
     for (const { solid: walls, glass, panes } of packs) { if (walls) s.next.add(meshed(walls, skins.walls, true)); if (glass) { const m = meshed(glass, skins.glass, false); m.userData.panes = panes; s.next.add(m); } }
   });
   worker.addEventListener("error", (e) => { broken = true; console.warn("no photo houses", e.message); });
-  const crowds = new WeakMap<Block, ReturnType<typeof standing>>(), crowd = (b: Block) => { const had = crowds.get(b) ?? standing(b.whole); crowds.set(b, had); return had; };
+  const crowds = new WeakMap<Block, ReturnType<typeof whose>>(), crowd = (b: Block) => { const had = crowds.get(b) ?? whose(b.whole); crowds.set(b, had); return had; };
   const siteOf = (block: Block, lot: Lot, lacks: Stood["lacks"]): Site[] => {
-    const k = block.own.indexOf(lot.own), solid = (x: number, y: number) => { const i = Math.floor(x / CELL), j = Math.floor(y / CELL), other = blockAt(i, j); if (!other) lacks.set(name(i, j), [i, j]); return crowd(block)(x, y, k) || (other !== undefined && other !== block && crowd(other)(x, y, -1)); };
+    const k = block.own.indexOf(lot.own), solid = (x: number, y: number) => { const i = Math.floor(x / CELL), j = Math.floor(y / CELL), other = blockAt(i, j); if (!other) lacks.set(name(i, j), [i, j]); return crowd(block)(x, y, k) >= 0 || (other !== undefined && other !== block && crowd(other)(x, y, -1) >= 0); };
     const rings = outlines(block.whole, block.feet, k), sides = rings[0]?.sides ?? [];
     return rings.length ? [{ ...lot, rings, shut: rings.map((r) => r.sides.map((s) => shutBy(s, solid))), street: sides.map((s) => near && streetAt(s, near, solid)), seed: (Math.abs(lot.own * 0.61803) % 1) * 97 }] : [];
   };
   const learn = (key: string, block: Block, was?: Stood, lacks: Stood["lacks"] = new Map(), sites = block.lots.flatMap((l) => siteOf(block, l, lacks))) => {
-    const s: Stood = { block, turn: (turn += 1), sites, over: covered(sites.flatMap((q) => q.rings)), form: null, asked: false, boards: null, now: was?.now ?? null, next: null, lacks };
+    const s: Stood = { block, turn: (turn += 1), sites, over: covered(sites.flatMap((q) => q.rings)), form: null, asked: false, boards: null, tops: was?.tops ?? null, now: was?.now ?? null, next: null, lacks };
     drop(was?.next ?? null);
     up.set(key, s);
     tell({ key, turn: s.turn, sites: s.sites, shops: block.signs, aged: "homes" in block });
@@ -104,5 +107,17 @@ export const houses = (scene: THREE.Scene, { block: blockAt, together }: { block
     const key = `${i},${j}`, block = blockAt(i, j), s = up.get(key);
     return stateOf(block?.lots.length ?? 0, s && s.block === block && !late(s) ? { far: Math.hypot(Math.max(0, away(s.over, me.x, me.y)), me.lift), form: s.form } : null, broken);
   };
-  return { show, at, boards, /** Are the houses of this block in the scene in the version for the player's distance, shown or not? Not while they still have to be read again beside a neighbour that has come. */ state, /** Was this house read off a photograph? */ has: (own: number) => byOwn.has(own) || stationOf(own) !== null, /** Is this house drawn here, from its own photograph or from those of its neighbours? */ draws: (lot: Lot) => lot.row !== undefined || byOwn.has(lot.own) || learns(lot, taught, stood(lot.own)), up, list };
+  /** The height of the roof that is drawn at a place, over the sea, or null where none of these houses is. */
+  const top = (x: number, y: number): number | null => {
+    let best: number | null = null;
+    for (const { over, tops } of up.values()) { const z = tops && away(over, x, y) < 1 ? heightIn(tops, x, y) : null; if (z !== null && (best === null || z > best)) best = z; }
+    return best;
+  };
+  /** The house in whose outline a place is, of any kind, by its number in OpenStreetMap, or null. */
+  const here = (x: number, y: number): number | null => {
+    const i = Math.floor(x / CELL), j = Math.floor(y / CELL);
+    for (const [a, b] of ROUND) { const block = blockAt(i + a, j + b); const k = block ? crowd(block)(x, y, -1) : -1; if (block && k >= 0) return block.own[k]; }
+    return null;
+  };
+  return { show, at, boards, top, here, /** Are the houses of this block in the scene in the version for the player's distance, shown or not? Not while they still have to be read again beside a neighbour that has come. */ state, /** Was this house read off a photograph? */ has: (own: number) => byOwn.has(own) || stationOf(own) !== null, /** Is this house drawn here, from its own photograph or from those of its neighbours? */ draws: (lot: Lot) => lot.row !== undefined || byOwn.has(lot.own) || learns(lot, taught, stood(lot.own)), up, list };
 };

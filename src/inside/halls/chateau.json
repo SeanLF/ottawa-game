@@ -67,8 +67,8 @@
   "columns": [],
   "clad": {"marble":"slabs"},
   "things": [
-    {"kind":"revolving","level":0,"at":[-4.6,3.2],"turn":90},
-    {"kind":"revolving","level":0,"at":[4.6,3.2],"turn":90},
+    {"kind":"revolving","level":0,"at":[-4.6,5.9],"turn":90,"size":[2.5]},
+    {"kind":"revolving","level":0,"at":[4.6,5.9],"turn":90,"size":[2.5]},
     {"kind":"pendant","level":0,"at":[-2.2,3.2],"step":[4.4,0],"count":2,"up":2.9,"size":[0.7,1.5]},
     {"kind":"rug","level":0,"at":[0,13.4],"size":[8,8.4]},
     {"kind":"crown","level":0,"at":[0,13.4],"up":4.9,"size":[2.9,3.1]},
@@ -379,7 +379,7 @@
     "guess: the rack of keys behind the front desk, the piano, the bar, and where all furniture stands.",
     "guess: the empty frames in the Reading Lounge keep the place of the portraits by Karsh, which are protected.",
     "guess: the tables in the Ballroom are laid for a dinner that nobody has announced.",
-    "guess: the middle one of the three doors under the porch is the way in, and it is no revolving door here; the revolving ones stand beside it and do not turn.",
+    "guess: the middle one of the three doors under the porch is the way in, and it is no revolving door here; the revolving ones stand beside it, further in.",
     "guess: all guests and everybody on the staff are invented."
   ]
 }

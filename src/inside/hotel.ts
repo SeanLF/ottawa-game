@@ -55,13 +55,12 @@ export const HOTEL: Record<string, (k: Tools) => void> = {
     for (let j = 0; j < rows; j += 1) for (let i = 0; i < across; i += 1) { const mid = -half + w * (i + 0.5), up = h * j; if ((i * 5 + j * 7) % 4 < 2) put("metal", [0.09, 0.1], about(mid, 0.022), [up + 0.05, up + 0.15], GREY(1.3)); else if ((i * 3 + j) % 4) put("paint", [0.05, 0.12], about(mid, 0.05), [up + 0.012, up + 0.14], PAPER); }
     for (const [a, b] of [[-0.14, -0.012], [high + 0.012, high + 0.1]] as Range[]) put("wood", [0, 0.2], [-half - 0.05, half + 0.05], [a, b], GREY(0.7));
   },
-  /** A door that turns: four wings on a post in a round case of wood and glass. */
+  /** The round case of a door that turns, of wood and glass. Its wings are drawn in revolving.ts. */
   revolving: ({ kit, t, z, half: r }) => {
-    const [x, y] = t.at, high = 2.35, at = (a: number, far = r): Point => [x + far * Math.cos(a), y + far * Math.sin(a)], spin = t.turn + 0.5;
+    const [x, y] = t.at, high = 2.35, at = (a: number): Point => [x + r * Math.cos(a), y + r * Math.sin(a)];
     kit.wood.turned(t.at, z + high, [[r - 0.08, 0], [r + 0.05, 0], [r + 0.05, 0.42], [r + 0.1, 0.46], [r + 0.1, 0.54], [0.001, 0.54]], GREY(0.8), 28);
     kit.wood.turned(t.at, z + high, [[r - 0.08, 0], [0.001, 0]], GREY(0.5), 28);
     kit.metal.turned(t.at, z, [[0.045, 0], [0.045, high]], GREY(1.1), 8);
-    for (let k = 0; k < 4; k += 1) { const a = spin + k * Math.PI / 2, [bx, by] = at(a, r - 0.1); for (const [low, top, thick] of [[0.04, 0.34, 0.05], [1.02, 1.08, 0.07], [high - 0.12, high, 0.05]]) kit.wood.box([x, y, bx, by], z + low, z + top, thick, GREY(0.9)); kit.wood.block([bx, by], a, [-0.06, 0.03], [-0.03, 0.03], [z + 0.04, z + high], GREY(0.9)); }
     for (const side of [Math.PI / 2, -Math.PI / 2]) for (let k = 0; k <= 5; k += 1) { const a = t.turn + side + (k / 5 - 0.5) * 1.75; kit.wood.block(at(a), a, [-0.035, 0.035], [-0.035, 0.035], [z, z + high], GREY(0.85)); if (k < 5) { const b = a + 0.35; for (const [low, top] of [[0, 0.42], [high - 0.1, high]] as Range[]) kit.wood.box([...at(a), ...at(b)], z + low, z + top, 0.05, GREY(0.75)); } }
   },
   /** A fireplace on a wall: a stone front with a shelf, and logs that burn in it. */

@@ -16,6 +16,7 @@ import { happen, onHappen } from "../happens.ts";
 import { clops } from "../old/clops";
 import { past } from "../past";
 import { rowOf } from "../people/clothes";
+import { crouched } from "../player/crouch.ts";
 import { rows, type Vehicle } from "../player/move.ts";
 import { type Mount, taken, worn } from "../player/taken.ts";
 import { hundred, lineOf as tellsOf, made, makeOf } from "./makes.ts";
@@ -34,6 +35,7 @@ import { mayRide, TOO_SMALL } from "../you/young.ts";
 import { aftermath } from "../people/aftermath.ts";
 import { deeds } from "../people/harm.ts";
 import { crossed, manners, speeding } from "../street/manners.ts";
+import { holding, type Offence, offences, pulled as asked, type Rolls, rolled, type Stop, stopping, wrong } from "../street/tickets.ts";
 import { mayFall, unseat } from "../street/unseated.ts";
 import { skid } from "../rides/skid";
 import type { Small } from "../rounds";
@@ -43,6 +45,7 @@ import { FIGHTER, KINDS as PLANES } from "../planes/hull.ts";
 import { hallowed } from "../planes/alone.ts";
 import { ignites, row as blast } from "../planes/blast.ts";
 import { jet, jets } from "../planes/jet";
+import { purse } from "../purse";
 import { money } from "../purse/rules.ts";
 import { offered } from "../seats/places.ts";
 import { fare } from "../old/fare.ts";
@@ -65,6 +68,7 @@ import { firstOf } from "./garage.ts";
 import { changes, fits, KINDS, type Stand, waiting } from "./stands.ts";
 import { lineOf, whoOf } from "./drivers.ts";
 import { damage } from "./damage.ts";
+import { cruisers } from "./cruisers.ts";
 import { drones, type Over } from "./drones.ts";
 import { type Fire, medics } from "./medics.ts";
 import { owners } from "./owners.ts";
@@ -72,7 +76,7 @@ import { beside, headway, landing, meant, rides, type Spot } from "./taking.ts";
 import { wanted } from "./wanted.ts";
 import { whistle } from "./whistle.ts";
 
-export type Site = Pick<Stage, "yard" | "built" | "crowd" | "player" | "free" | "street" | "pose" | "turn" | "stands" | "ground" | "posts" | "view" | "rolling" | "throws" | "rises" | "brings" | "docks" | "machines" | "lends" | "above">;
+export type Site = Pick<Stage, "yard" | "built" | "crowd" | "player" | "free" | "street" | "pose" | "turn" | "stands" | "ground" | "posts" | "view" | "rolling" | "throws" | "pushes" | "rises" | "brings" | "docks" | "machines" | "lends" | "above" | "under">;
 type Loose = Folk["herd"][number];
 /** The cargo bikes that stand about in Solarpunk are there to be taken. */
 const cargo = (): Stand[] => loan.map(({ x, y, turn }, seed) => ({ kind: "cargo", x, y, face: turn, seed }));
@@ -362,6 +366,9 @@ export const taking = (site: Site) => {
     sound.crash(Math.min(1, much / 16));
     suffers(wears(build(ride as Vehicle), much), much);
   });
+  /** A police car that pushes him costs his own car less than a wall does. */
+  const SHOVED = 0.6;
+  const cops = cruisers(site, { driver: robbed.driver, enlist: robbed.enlist, dents: (ride, into) => { dents(ride, me, into); }, hurts: (into) => { const { ride } = last; if (ride) suffers(wears(build(ride as Vehicle), into) * SHOVED, into); } });
   /** Off the front of it and a little to the side they stand on. */
   const pushed = (at: Spot & { face: number }, p: Spot, speed: number): [number, number] => { const c = Math.cos(at.face), s = Math.sin(at.face), l = Math.sign((p.y - at.y) * c - (p.x - at.x) * s) || 1, out = Math.min(speed, 9) * 0.22 * l, on = speed * 0.78; return [c * on - s * out, s * on + c * out]; };
   /** A car pushes people by its own shape; what is lighter gives them a share of its speed. */
@@ -408,19 +415,32 @@ export const taking = (site: Site) => {
       suffers(ram.body);
     }
   };
-  let lit: readonly number[] = [], flown: Over["spots"] = [], noticed = -99, singed = -99, flashed = -99, radar = -99, broke = -99, checks = -99;
+  let lit: readonly number[] = [], flown: readonly Spot[] = [], noticed = -99, singed = -99, flashed = -99, radar = -99, landed = -99, judged = 0, held = 0, hooted = -99, doing: Offence | null = null, halted: Stop | null = null, rolls: Rolls = { near: false, slowest: Infinity }, broke = -99, checks = -99;
   /** Red lights and speed limits hold for him too, in anything with an engine: a camera at the light, a patrol car that sees him. */
   const minds = (pose: ReturnType<typeof site.pose>): void => {
     const row = pose.ride ? rows[pose.ride as Vehicle] : null, street = site.street(), t = uni.uT.value;
+    /** A trip by the map drops him somewhere at the speed of a jet: that is nobody's speeding. */
+    if (pose.trips) landed = t;
+    if (t - landed < 1.5) { lit = street?.lights.at(me.x, me.y) ?? []; return; }
     if (!street || !row || !(row.engine || row.motor) || me.lift > 1 || me.dream > 0) { lit = []; return; }
     const dx = Math.cos(pose.face), dy = Math.sin(pose.face), now = street.lights.at(me.x, me.y), k = crossed(now, lit, pose.speed, (one) => street.lights.red(one, dx, dy));
     lit = now;
     if (k !== null && t - flashed > manners.camera.again) { flashed = t; happen("flashed", "", manners.camera.fine); }
-    if (t - radar < manners.radar.again || pose.speed < 14) return;
-    const allowed = street.limit(me.x, me.y), sees = allowed !== null && speeding(pose.speed, allowed) ? street.patrol(me, manners.radar.sees) : null;
-    if (!sees) return;
-    radar = t;
-    did("speed", true);
+    if (past()) return;
+    const dt = Math.min(0.2, t - judged), on = holding(street.streets(me.x, me.y, dx, dy)), allowed = street.limit(me.x, me.y);
+    judged = t;
+    const [next, ran] = rolled(rolls, on?.sign ?? null, pose.speed), does = ran ? "stop" as const : wrong({ on, crossing: street.crossing(me.x, me.y), slab: site.under?.(me.x, me.y) === "slab", speed: pose.speed, speeds: allowed !== null && speeding(pose.speed, allowed) });
+    rolls = next;
+    held = does !== null && does === doing ? held + dt : 0;
+    doing = does;
+    const done = does && held >= offences[does].for && !signal.wails && !law.leaves() ? does : null, seen = done && !halted && t - radar > stopping.again ? street.patrol(me, stopping.sees) : null;
+    if (done && !seen && !halted && (done === "wrong" || done === "walk") && t - hooted > 6) { hooted = t; street.hoots(me.x, me.y); }
+    const about = halted, [after, turn] = asked(halted, { t, seen: seen ? done : null, speed: pose.speed });
+    halted = after;
+    if (turn) radar = t;
+    if (turn === "asked" && halted) { post({ title: "Police: pull over", line: offences[halted.what].says, symbol: "exclamationmark.triangle.fill", least: stopping.waits * 1000 }); }
+    if (turn === "ticket" && about) { const { says, fine } = offences[about.what]; happen("ticketed", about.what, fine); post({ title: says, line: `Ticket: ${money(fine, false)}. Drive safely, eh.`, ...purse.news }); }
+    if (turn === "fled") did("fled", true);
   };
   /** Whoever drives after some drinks and is seen by an officer goes no further. */
   const tested = (pose: ReturnType<typeof site.pose>): void => {
@@ -457,7 +477,7 @@ export const taking = (site: Site) => {
     const him = { x: me.x, y: me.y, vx: Math.cos(pose.face) * pose.speed, vy: Math.sin(pose.face) * pose.speed };
     if (young()) { spared(him, pose.z); return; }
     for (const b of site.rolling()) {
-      if (b.v < ram.struck.least || Math.abs(b.x - me.x) + Math.abs(b.y - me.y) > 30 || Math.abs(b.z - pose.z) > STOREY) continue;
+      if ((b as Ride).free || b.v < ram.struck.least || Math.abs(b.x - me.x) + Math.abs(b.y - me.y) > 30 || Math.abs(b.z - pose.z) > STOREY) continue;
       const blow = struck(b, him);
       if (!blow) continue;
       if (ride) { if (taken.now) leave(); world.set({ ride: "walk" }); }
@@ -514,10 +534,12 @@ export const taking = (site: Site) => {
     drives: (r: Ride): string | null => (r.rider || r.team ? null : robbed.driver(r.model, r.own)),
     enlist: robbed.enlist,
     help,
+    /** The police cars that are after him. */
+    cars: cops.cars,
     /** How big he is on a ride: the car he took, or the ride with him on it. */
     body: (ride: string | null): Body & { steel: boolean } => { const kind = (ride ?? "walk") as Vehicle, own = bodyOf(kind); return { ...own, front: Math.max(NOSED, own.front), steel: Boolean(rows[kind].engine) }; },
     /** Puts a car there that is his own; the one that he left somewhere comes along. */
-    his: (w: Omit<Parked, "kind" | "draw" | "yard" | "z">): boolean => { const z = site.ground(w.x, w.y), was = parkedOwn(w); if (!site.street() || z === null) return false; if (was) clears(was); return parks({ ...w, z }, "own") !== null; },
+    his: (w: Omit<Parked, "kind" | "draw" | "yard" | "z">): boolean => { const z = site.ground(w.x, w.y), was = parkedOwn(w); if (!site.street()?.ready(w.model) || z === null) return false; if (was) clears(was); return parks({ ...w, z }, "own") !== null; },
     step: (dt: number, out: boolean): void => {
       if (!STILL && site.street()) {
         if (noted === undefined) { noted = kept(); const was = taken.now ? null : readUnder(noted, world.get().ride, (model) => rides.takes[model]?.ride); if (was) { taken.now = was.mount; sort = was.own ? "own" : "took"; } }
@@ -561,8 +583,12 @@ export const taking = (site: Site) => {
       if (wagon) { wagon.v = Math.abs(pose.ahead); hoofs[0] = wagon; clops(hoofs, beat); }
       /** Up there no officer sees him, so they send what flies. Never in the 1890s, and never near the War Memorial. */
       const over = air.step(dt, { z: pose.z, leaves: minded() && !past() && !law.held() && !byGrave(me, GRAVE.far + fleet.shy) ? law.leaves() : 0, covered: !out || (site.above?.covered() ?? false) });
-      if (minded()) law.step(dt, { above: over, here: here !== null, speed: pose.speed, riding: pose.ride !== null, carried: offered.carried || !!pose.sits, inside: jet.now !== null || (own !== null && rows[own.ride].engine !== undefined), robbed: robbed.angry() }); else law.drop(dt);
-      if (over.spots.length || flown.length) { lights.now = [...lights.now.filter((l) => !flown.includes(l)), ...over.spots]; flown = over.spots; }
+      const motor = pose.ride !== null && rows[pose.ride as Vehicle].engine !== undefined, hides = !out || me.lift > 6 || offered.carried || jet.now !== null;
+      /** By car they come where there are cars, for whoever is on the street. */
+      const road = cops.step(dt, { leaves: minded() && !past() && world.get().style !== "solarpunk" && !law.held() ? law.leaves() : 0, also: over.seen || law.sees(), z: pose.z, sits: motor ? "car" : pose.ride ? "light" : "foot", heavy: weightOf(pose.ride), body: bodyOf((pose.ride ?? "walk") as Vehicle), face: pose.face, vx: pose.goes?.x ?? 0, vy: pose.goes?.y ?? 0, gone: hides, seen: crouched().seen }), all = { seen: over.seen || road.seen || road.told, hits: over.hits, arrows: [...over.arrows, ...road.arrows], held: road.held };
+      if (minded()) law.step(dt, { above: all, here: here !== null, speed: pose.speed, riding: pose.ride !== null, carried: offered.carried || !!pose.sits, inside: jet.now !== null || (own !== null && rows[own.ride].engine !== undefined), robbed: robbed.angry() }); else law.drop(dt);
+      const spots = [...over.spots, ...road.spots];
+      if (spots.length || flown.length) { lights.now = [...lights.now.filter((l) => !flown.includes(l)), ...spots]; flown = spots; }
       /** On a roof he can defend himself against what flies. */
       const roofed = out && !jet.now && !pose.ride && site.above !== undefined && me.lift > 1 && Math.abs(pose.z - site.above.top(me.x, me.y)) < PERCHES;
       const { game } = world.get(), ready = out && input.layers.every((l) => ROOMS.has(l));

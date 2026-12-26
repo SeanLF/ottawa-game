@@ -20,6 +20,7 @@ export const WHAT = {
   fired: "he shoots in the city; kind: street, memorial",
   down: "he has no hearts left",
   flashed: "a camera caught him at a red light; much: dollars",
+  ticketed: "he stopped for a patrol car and got a ticket; kind: speed, wrong, stop, track, walk; much: dollars",
   fined: "he is arrested and gets a bill; much: dollars",
   head: "his shot hits a head; kind: zombie, officer, person",
   cured: "somebody bitten is well again because of him; kind: adult, dog",

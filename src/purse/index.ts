@@ -27,6 +27,7 @@ export const purse = {
 onHappen((e) => {
   const has = balance(fresh()), got = paid(e);
   if (e.what === "flashed") { purse.fined(e.much); post({ title: "Red light camera", line: `${money(e.much, false)}. They have a nice picture of you.`, ...NEWS, symbol: "camera.fill" }); }
+  if (e.what === "ticketed") purse.fined(e.much);
   if (e.what === "fined") { purse.fined(e.much); post({ ...saysFined(has, e.much, past()), ...NEWS }); }
   if (got) { write(got); post({ ...saysPaid(has, got, past()), ...NEWS }); }
 });

@@ -1,0 +1,17 @@
+{
+  "why": "Metres of the washrooms of a shopping centre. No plan of the real ones is public: which side is whose, how many stalls there are and where the family room lies are guesses.",
+  "least": [8.4, 6.2],
+  "most": [13.5, 11],
+  "margin": 0.12,
+  "entrance": 2.4,
+  "lobby": 2.3,
+  "family": { "wide": 2.7, "deep": 3, "open": 1.2 },
+  "way": { "from": 0.2, "open": 1.4 },
+  "high": 2.25,
+  "stall": { "wide": 0.95, "deep": 1.5, "most": 8 },
+  "accessible": { "wide": 1.75, "from": 0.12, "open": 1.2 },
+  "basin": { "wide": 0.8, "deep": 0.52, "aisle": 1.5, "from": 1.35, "most": 6 },
+  "mirror": [1.12, 2.0],
+  "signs": { "low": 2.42, "high": 2.86, "size": 0.27 },
+  "names": { "women": "Women · Femmes", "men": "Men · Hommes", "family": "Family · Famille", "accessible": "Accessible" }
+}

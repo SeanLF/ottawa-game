@@ -26,6 +26,7 @@
     "firetruck": { "leaves": 2, "says": "Took a fire truck", "fine": 25000, "charge": "Fire truck theft", "accuse": "Vol de camion de pompiers" },
     "noise": { "leaves": 1, "says": "Honked without end", "fine": 110, "charge": "Noise complaint", "accuse": "Plainte pour bruit" },
     "speed": { "leaves": 1, "says": "Drove too fast", "fine": 490, "charge": "Speeding", "accuse": "Excès de vitesse" },
+    "fled": { "leaves": 1, "says": "Drove away from a traffic stop", "fine": 1000, "charge": "Did not stop for police", "accuse": "Refus de s'arrêter pour la police" },
     "impaired": { "leaves": 1, "says": "Drove after drinking", "fine": 1000, "charge": "Impaired driving", "accuse": "Conduite avec facultés affaiblies" },
     "window": { "leaves": 1, "says": "Broke a window", "fine": 1200, "charge": "Window", "accuse": "Fenêtre" },
     "mailbox": { "leaves": 1, "says": "Knocked over a mailbox", "fine": 1900, "charge": "Mailbox", "accuse": "Boîte aux lettres" },

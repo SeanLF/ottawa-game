@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { chillOf, coated, indoors, oldWear, received, rowOf, wearOf, WORN } from "./clothes.ts";
+import { chillOf, coated, indoors, oldWear, received, rimOf, rowOf, wearOf, WORN } from "./clothes.ts";
 import table from "./wardrobe.json" with { type: "json" };
 
 const everyone = Object.keys(table.people).map(rowOf), share = (cold: number, piece: number) => { let n = 0; for (let k = 0; k < 2000; k += 1) if (wearOf(everyone[0], cold, k)[3] & piece) n += 1; return n / 2000; };
@@ -32,3 +32,4 @@ test("in a house of the 1890s no man has a hat on, and every woman with a hat ke
   for (let seed = 0; seed < 50; seed += 1) for (const [id, hat] of [["Male_Adult_15", 0], ["Male_Child_01", 0], ["Female_Adult_01", WORN.hat], ["Female_Adult_06", 0]] as const) assert.equal(received(id, oldWear(id, rowOf(id), 0, seed))[3] & WORN.hat, hat, id);
 });
 test("whoever goes in sandals or open shoes puts on boots with the coat", () => { for (const id of ["Male_Adult_15", "Female_Adult_03", "Male_Child_02"]) for (let seed = 0; seed < 200; seed += 1) for (const cold of [0.8, 1]) { const row = rowOf(id); if (coated(row, cold)) assert.ok(wearOf(row, cold, seed)[3] & WORN.boots, `${id} ${seed} ${cold}`); } });
+test("a knitted hat, one with a brim and a bonnet press the brow each in its own way", () => { assert.deepEqual([rimOf("Male_Adult_02", "coat-3"), rimOf("Male_Adult_02", "old-3"), rimOf("Female_Adult_03", "old-3"), rimOf("Male_Adult_08", "guard-3")], [0, 1, 2, 1]); });

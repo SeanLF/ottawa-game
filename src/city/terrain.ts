@@ -13,7 +13,9 @@ import { sourced } from "./sourced";
 import { flight } from "../reach";
 
 export type Terrain = ReturnType<typeof terrain>;
-export interface Put { posts: (x: number, y: number, room: number) => Post[]; gone: (x: number, y: number) => boolean; far: (x: number, y: number) => number | null; /** The height of still water the blocks know nothing of. */ pond: (x: number, y: number) => number | null; /** The height of the water in the open country. */ sea: (x: number, y: number) => number | null; house: (x: number, y: number) => number; }
+export interface Put { posts: (x: number, y: number, room: number) => Post[]; gone: (x: number, y: number) => boolean; far: (x: number, y: number) => number | null; /** The height of still water the blocks know nothing of. */ pond: (x: number, y: number) => number | null; /** The height of the water in the open country. */ sea: (x: number, y: number) => number | null; house: (x: number, y: number) => number; /** The roof as it is drawn, over the sea, where that is known. */ top: (x: number, y: number) => number | null; /** What stands at a place by the outlines of the houses: nothing, a house, or a model instead of it. */ stands: (x: number, y: number) => "house" | "model" | null }
+/** From here up the exact roofs count: from the street the rough map is enough. */
+const HIGH = 1.5;
 export const terrain = (blocks: Map<string, Block>, put: Put) => {
   const waits = (x: number, y: number) => !flight.far && sourced(Math.floor(x / CELL), Math.floor(y / CELL)), at = (x: number, y: number) => blocks.get(name(Math.floor(x / CELL), Math.floor(y / CELL)));
   /** Stairs, ramps and tunnels of today are no floor in the 1890s: the ground over them is whole then. */
@@ -41,6 +43,8 @@ export const terrain = (blocks: Map<string, Block>, put: Put) => {
   /** How high the house here stands over the ground, asked by somebody who is `up` over it: under an open house there is none. */
   const house = (x: number, y: number, up: number): number => {
     if (put.gone(x, y)) return 0;
+    const near = up > HIGH && !me.dream, drawn = near ? put.top(x, y) : null, floor = drawn === null ? null : height(x, y);
+    if (drawn !== null && floor !== null) return Math.max(0, drawn - floor);
     const now = at(x, y), older = now?.older, k = older ? cell(now, x, y) : 0;
     if (older && older.tops[k] !== now.tops[k]) return older.tops[k]; // the house of today is not there: its roof stopped him in the air
     const lid = past() ? null : overAt(x, y);
@@ -48,12 +52,15 @@ export const terrain = (blocks: Map<string, Block>, put: Put) => {
     const z = roofHeight(x, y), ground = z === null ? null : height(x, y);
     if (z !== null && ground !== null) { const high = Math.max(0, z - ground); if (older && high > older.tops[k] + 3) return older.tops[k]; return lid !== null || solid(x, y) || high < me.lift + 1 ? high : 0; }
     const h = now ? (older ?? now).tops[cell(now, x, y)] : waits(x, y) ? 0 : put.house(x, y);
+    if (near && h > 0 && now && put.stands(x, y) === null) return 0;
     return me.dream && h > 13.2 ? 13.2 + (h - 13.2) * 0.2 + 1 : h;
   };
   /** The same with the towers of the neon city, which begin over the houses, and the models that no house of the map knows: whoever is under their foot has none over him. */
   const roof = (x: number, y: number, up = me.lift): number => {
     const own = house(x, y, up), foot = tall.here(x, y) ? height(x, y) : null;
-    return foot === null ? own : Math.max(own, tall.top(x, y, foot + up, own > 0) - foot);
+    if (foot === null) return own;
+    const top = tall.top(x, y, foot + up, own > 0) - foot;
+    return up > HIGH && own > 0 && put.stands(x, y) === "model" ? Math.max(0, top) : Math.max(own, top);
   };
   const above = (x0: number, y0: number, x1: number, y1: number): number => {
     const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 4) + 1;
