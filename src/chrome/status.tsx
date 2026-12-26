@@ -4,7 +4,7 @@ import { past } from "../past";
 import { purse } from "../purse";
 import { money } from "../purse/rules.ts";
 import { ease } from "./ease.ts";
-import { Keys, Sf } from "./glyphs";
+import { Cue, Keys, Sf } from "./glyphs";
 import { seenNow, STAYS, toneOf, type Way } from "./hud.ts";
 import { sized } from "./map";
 import { Card } from "./ui/card";
@@ -21,9 +21,9 @@ export const useShown = (part: "status" | "radio", mark: unknown, stays: number,
 const WHOLE = [100, 100] as const, FEW = 10;
 /** What is left of something. A blow empties it at once, and what it took stays pale for a moment. */
 const Left = ({ says, symbol, share, tone }: { says: string; symbol: string; share: number; tone: string }) => (
-  <span role="img" aria-label={`${says}: ${Math.round(share * 100)} %`} className="flex min-w-0 flex-1 items-center gap-1">
-    <Sf name={symbol} className="size-3 shrink-0 text-white" />
-    <span className={cn("relative h-1.75 flex-1 overflow-hidden rounded-[2px] bg-black/60 shadow-[0_0_0_1px_#0006]", share <= 0.25 && "animate-low motion-reduce:animate-none")}>
+  <span role="img" aria-label={`${says}: ${Math.round(share * 100)} %`} className={cn("flex h-5 min-w-0 flex-1 items-center gap-1.5 rounded-full bg-black/60 pr-2 pl-1.5", share <= 0.25 && "animate-low motion-reduce:animate-none")}>
+    <Sf name={symbol} className="size-3.25 shrink-0 text-white" />
+    <span className="relative h-2 flex-1 overflow-hidden rounded-full bg-white/25">
       <i className="absolute inset-0 origin-left bg-white transition-transform delay-350 duration-600 ease-out" style={{ transform: `scaleX(${share})` }} />
       <i className="absolute inset-0 origin-left transition-[transform,background-color] duration-120" style={{ transform: `scaleX(${share})`, backgroundColor: tone }} />
     </span>
@@ -32,12 +32,14 @@ const Left = ({ says, symbol, share, tone }: { says: string; symbol: string; sha
 const Bar = ({ className }: { className: string }) => {
   const now = useView("game"), [left, of] = now?.hearts ?? WHOLE, steel = now?.steel;
   if (of <= FEW) return <div role="img" aria-label={`Health: ${left} of ${of}`} className={cn("flex gap-0.5", className)}>{Array.from({ length: of }, (_, n) => <Sf key={n} name={n < left ? "heart.fill" : "heart"} className={cn("size-4", n < left && "text-[#ff453a]")} />)}</div>;
-  return <div className={cn("flex items-center gap-2", className)}><Left says="Health" symbol="heart.fill" share={left / of} tone={toneOf(left, of)} />{steel !== undefined && <Left says="Vehicle" symbol="car.fill" share={steel / 100} tone={steel > 25 ? "#d5dbe3" : "#ff453a"} />}</div>;
+  return <div className={cn("flex items-center gap-1.5", className)}><Left says="Health" symbol="heart.fill" share={left / of} tone={toneOf(left, of)} />{steel !== undefined && <Left says="Vehicle" symbol="car.fill" share={steel / 100} tone={steel > 25 ? "#d5dbe3" : "#ff453a"} />}</div>;
 };
 /** Along the lower edge of the map: how he is, and how much what he drives still takes. */
 export const Life = ({ bare }: { bare: boolean }) => {
   const now = useView("game"), size = useView("map"), [left, of] = now?.hearts ?? WHOLE, way = useWay("status"), rests = left >= of && now?.steel === undefined && !now?.counts.length && !now?.leaves, shown = useShown("status", `${left} ${now?.steel ?? ""}`, STAYS.health, rests), away = size === "large" || !!now?.end || !!now?.drained || way === "never";
-  return <div data-map={size} aria-hidden={!shown || away} className={cn(sized, "info absolute right-3.5 bottom-0.75 h-2.5! transition-opacity duration-300 max-sm:bottom-[calc(var(--foot)-.8rem)] thumbs:right-auto! thumbs:bottom-auto! thumbs:left-3.5", bare ? "thumbs:top-3.5" : "thumbs:top-[calc(var(--h)+1.05rem)] thumbs:max-sm:top-[calc(var(--h)+4.55rem)]", (!shown || away) && "opacity-0")}><Bar className="h-full" /></div>;
+  const stands = shown && !away;
+  useEffect(() => { const { style } = document.documentElement; style.setProperty("--bars", stands ? "1.625rem" : "0rem"); return () => { style.removeProperty("--bars"); }; }, [stands]);
+  return <div data-map={size} aria-hidden={!stands} className={cn(sized, "info absolute right-3.5 bottom-3.5 h-5! transition-opacity duration-300 max-sm:bottom-(--foot) thumbs:right-auto! thumbs:bottom-auto! thumbs:left-3.5", bare ? "thumbs:top-3.5" : "thumbs:top-[calc(var(--h)+1.25rem)] thumbs:max-sm:top-[calc(var(--h)+4.625rem)]", !stands && "opacity-0")}><Bar className="h-full" /></div>;
 };
 /** His money, under the menu: what he has, and what just came or went. While the wheel is open his health stands with it, for the wheel covers the map. */
 const Purse = () => {
@@ -65,7 +67,7 @@ const Tally = () => {
 };
 /** What he holds and what a round counts, large enough to read in a fight, and for a moment what the buttons do. */
 export const Held = () => {
-  const now = useView("game"), way = useWay("status"), glass = useView("device") === "touch", busy = [useView("finding"), useView("telling"), useView("map") === "large"].some(Boolean), counts = now?.counts ?? [], /** Beside a task they are buttons in its card. */ keys = glass || now?.task ? [] : now?.keys ?? [];
+  const now = useView("game"), way = useWay("status"), device = useView("device"), glass = device === "touch", pad = device === "pad", busy = [useView("finding"), useView("telling"), useView("map") === "large", useView("radio").dial !== null].some(Boolean), counts = now?.counts ?? [], /** Beside a task they are buttons in its card. */ keys = glass || now?.task ? [] : now?.keys ?? [];
   const capture = now?.capture;
   if (busy || way === "never" || now?.end || now?.drained || !(counts.length || keys.length)) return null;
   return (
@@ -75,7 +77,7 @@ export const Held = () => {
         <p>{`Flag ${capture.place} of ${capture.total}`} · {capture.name}</p>
         <Progress aria-label="Flag capture" value={capture.share} style={{ "--tone": capture.tone ?? "#fff" } as CSSProperties} className="**:data-[slot=progress-indicator]:bg-(--tone) **:data-[slot=progress-track]:bg-white/30" />
       </div>}
-      {keys.length > 0 && <Card className="pointer-events-none flex-row items-center gap-3 rounded-[10px] px-3 py-2 shadow-lift ring-0">{keys.map((k) => <span key={k.action} className="flex items-center gap-1 text-[0.8125rem] text-muted-foreground"><Keys action={k.action} />{k.says}</span>)}</Card>}
+      {keys.length > 0 && <Card className="pointer-events-none flex-row items-center gap-3 rounded-[10px] px-3 py-2 shadow-lift ring-0">{keys.map((k) => <span key={k.action} className="flex items-center gap-1 text-[0.8125rem] text-muted-foreground">{pad ? <Cue action={k.action} /> : <Keys action={k.action} />}{k.says}</span>)}</Card>}
     </div>
   );
 };

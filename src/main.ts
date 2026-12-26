@@ -121,7 +121,7 @@ import { bodiesOf } from "./shell/named";
 import { tell } from "./shell/tell.ts";
 import { shade } from "./shade";
 import { begin, held, judge } from "./sharp";
-import { constrained, detailChoice, detailLevel, fell, phone, quality, watching } from "./detail/settings";
+import { constrained, detailChoice, detailLevel, fell, handheld, phone, quality, watching } from "./detail/settings";
 import { type Frames, history as frameHistory, needsOffer, spikeAt } from "./detail/rules";
 import { quietWork } from "./visit/idle";
 import limits from "./visit/limits.json";
@@ -629,6 +629,9 @@ if (broom) Object.assign(window, { broom });
 city.grow();
 /** Seconds that pass at once behind the curtain, so that nothing is still rising or fading when it opens. */
 const SETTLED = 4, AT_ONCE = 10, UPLOAD = 18;
+/** Safari allows sound only after a finger, a click or a key, and never after a button of a controller. On a tablet the one tap may come while the city loads, so it counts from the start. */
+const hears = (): void => wakes((yes) => { if (yes) show("mute", false); });
+if (handheld) hears();
 const reveal = (raw: number, now: number): void => {
   const { phase } = curtain;
   if (phase === "open") return;
@@ -639,7 +642,7 @@ const reveal = (raw: number, now: number): void => {
   resetFrames();
   performance.mark("open");
   pictureAt = now;
-  wakes((yes) => { if (yes) show("mute", false); });
+  if (!handheld) hears();
   window.setTimeout(() => { show("mute", deaf()); }, 2500);
   shoot = now + KEPT / 2;
   if (!curtain.missing.length) return;

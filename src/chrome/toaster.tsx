@@ -36,7 +36,7 @@ const Pile = ({ open }: { open: (to: Link) => void }) => ToastPrimitive.useToast
 ));
 /** What the city tells him, bottom left, over his hearts and his gun. */
 export const Toaster = ({ open }: { open: (to: Link) => void }) => {
-  const game = useView("game"), busy = [useView("finding"), useView("telling"), useView("sheet") !== "none", useView("map") === "large", useView("step") !== "", !useView("ready"), useView("wheel") !== null, !!game?.title].some(Boolean);
+  const game = useView("game"), busy = [useView("finding"), useView("telling"), useView("sheet") !== "none", useView("map") === "large", useView("step") !== "", !useView("ready"), useView("wheel") !== null, useView("radio").dial !== null, !!game?.title].some(Boolean);
   const duel = useView("duel"), hot = (game?.leaves?.now ?? 0) > 0 || duel !== null;
   useEffect(() => { hold(busy); }, [busy]);
   useEffect(() => { fights(hot); }, [hot]);

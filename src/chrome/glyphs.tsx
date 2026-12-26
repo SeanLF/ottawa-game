@@ -46,7 +46,7 @@ export const Sign = ({ action, off = false, beside, className }: { action: strin
 };
 export const Cues = ({ actions, className }: { actions: string[]; className?: string }) => {
   const all = useView("keys");
-  return <ul className={className}>{actions.map((action) => { const pair = all.filter((one) => action.split(" ").includes(one.action)), c = pair[0], keys = [...new Set(pair.flatMap((one) => one.gamepad.map((k) => k.split(":")[0] as PadKey)))]; return c && <li key={action} className="flex items-center gap-1">{(c.is === "stick" || pair.length > 1 ? keys : keys.slice(0, 1)).map((k) => <PadGlyph key={k} k={k} />)}{c.says}</li>; })}</ul>;
+  return <ul className={className}>{actions.map((action) => { const pair = all.filter((one) => action.split(" ").includes(one.action)), c = pair[0], keys = [...new Set(pair.flatMap((one) => one.gamepad.map((k) => k.split(":")[0] as PadKey)))]; return c && <li key={action} className="flex items-center gap-1">{keys.length === 4 && keys.every((k) => k.startsWith("Gamepad_DPad")) ? <Cross label="D-pad" /> : (c.is === "stick" || pair.length > 1 ? keys : keys.slice(0, 1)).map((k) => <PadGlyph key={k} k={k} />)}{c.says}</li>; })}</ul>;
 };
 const deeper = (family: Family) => ["sheet", "world"].flatMap((l) => fitted(layered(l), family, [l])), big = "-my-0.5 size-[1.6em] align-middle";
 /** The key or button of an action; of a stick on a keyboard one side alone, when asked. */

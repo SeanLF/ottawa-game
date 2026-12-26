@@ -53,7 +53,7 @@ const useBare = (): boolean => { const kept = useSyncExternalStore(ease.on, () =
 const Dial = () => {
   const limit = useView("limit"), over = useView("over"), size = useView("map"), named = useView("named");
   return (
-    <div data-map={size} className={cn(sized, named && "info", "pointer-events-none! absolute right-3.5 bottom-3.5 h-auto! max-sm:bottom-(--foot) thumbs:top-3.5 thumbs:max-sm:top-17 thumbs:right-auto! thumbs:bottom-auto! thumbs:left-3.5", size === "large" && "hidden")}>
+    <div data-map={size} className={cn(sized, named && "info", "pointer-events-none! absolute right-3.5 bottom-[calc(.875rem+var(--bars))] h-auto! max-sm:bottom-[calc(var(--foot)+var(--bars))] thumbs:top-3.5 thumbs:max-sm:top-17 thumbs:right-auto! thumbs:bottom-auto! thumbs:left-3.5", size === "large" && "hidden")}>
     <div className="absolute right-[calc(100%+0.75rem)] bottom-0 flex w-max flex-row-reverse items-end gap-2 thumbs:top-14 thumbs:right-auto thumbs:bottom-auto thumbs:left-[calc(100%+1rem)] thumbs:flex-row">
       {limit > 0 && (
         <div role="img" aria-label={`Maximum ${limit} km/h`} className={cn("grid h-12 w-10.5 content-center justify-items-center rounded-[0.3rem] border-2 border-[#151515] bg-white text-[#151515] outline-1 outline-white [text-shadow:none]", over && "border-white bg-[#c8102e] text-white outline-[#c8102e]")}>
@@ -71,7 +71,7 @@ const Where = () => {
   const when = useSyncExternalStore(city.on, now);
   const bare = useBare(), place = useView("place"), size = useView("map"), named = useView("named");
   return (
-    <div data-map={size} className={cn(sized, named && "info", "[anchor-name:--where] pointer-events-none! absolute right-3.5 bottom-3.5 mb-2 h-auto! px-1 transition-[width,translate] duration-220 ease-sheet motion-reduce:transition-none max-sm:bottom-(--foot) thumbs:top-[calc(var(--h)+1.9rem)] thumbs:max-sm:top-[calc(var(--h)+5.3rem)] thumbs:right-auto! thumbs:bottom-auto! thumbs:left-3.5 thumbs:translate-y-0!", !bare && "translate-y-[calc(-1*var(--h))]", size === "large" && "hidden")}>
+    <div data-map={size} className={cn(sized, named && "info", "[anchor-name:--where] pointer-events-none! absolute right-3.5 bottom-[calc(.875rem+var(--bars))] mb-2 h-auto! px-1 transition-[width,translate,bottom,top] duration-220 ease-sheet motion-reduce:transition-none max-sm:bottom-[calc(var(--foot)+var(--bars))] thumbs:top-[calc(var(--h)+1.2rem+var(--bars))] thumbs:max-sm:top-[calc(var(--h)+4.6rem+var(--bars))] thumbs:right-auto! thumbs:bottom-auto! thumbs:left-3.5 thumbs:translate-y-0!", !bare && "translate-y-[calc(-1*var(--h))]", size === "large" && "hidden")}>
       <p ref={bind("work")} className="thumbs:hidden mb-0.5 text-right thumbs:text-left text-[0.8125rem] leading-tight text-balance empty:hidden" />
       <p className="mb-0.5 text-right text-[0.8125rem] leading-tight tabular-nums thumbs:hidden">{when}</p>
       <div className="flex justify-end gap-2 thumbs:justify-start">
@@ -81,11 +81,11 @@ const Where = () => {
   );
 };
 /** What the Mounties hold against him stands over the map, where their dots are. */
-const Hunted = () => { const size = useView("map"), bare = useBare(); return <div data-map={size} className={cn(sized, "pointer-events-none! absolute right-3.5 bottom-3.5 h-auto! max-sm:bottom-(--foot) thumbs:top-3.5 thumbs:max-sm:top-17 thumbs:right-auto! thumbs:bottom-auto! thumbs:left-3.5 thumbs:translate-y-0!", !bare && "translate-y-[calc(-1*var(--h))]", size === "large" && "hidden")}><Leaves className="absolute right-0 bottom-13 w-max thumbs:right-auto thumbs:bottom-auto thumbs:left-[calc(100%+1rem)] thumbs:top-0 thumbs:flex-row-reverse" /></div>; };
+const Hunted = () => { const size = useView("map"), bare = useBare(); return <div data-map={size} className={cn(sized, "pointer-events-none! absolute right-3.5 bottom-[calc(.875rem+var(--bars))] h-auto! max-sm:bottom-[calc(var(--foot)+var(--bars))] thumbs:top-3.5 thumbs:max-sm:top-17 thumbs:right-auto! thumbs:bottom-auto! thumbs:left-3.5 thumbs:translate-y-0!", !bare && "translate-y-[calc(-1*var(--h))]", size === "large" && "hidden")}><Leaves className="absolute right-0 bottom-13 w-max thumbs:right-auto thumbs:bottom-auto thumbs:left-[calc(100%+1rem)] thumbs:top-0 thumbs:flex-row-reverse" /></div>; };
 const MapCard = ({ chart, north }: { chart: MiniMap; north: () => void }) => {
   const bare = useBare(), size = useView("map"), held = useView("held"), pad = useView("device") === "pad", large = size === "large", drawn = useView("drawn");
   return (
-    <Card role="region" aria-label="Map" data-map={size} onPointerEnter={chart.enter} onPointerLeave={chart.leave} className={cn(sized, "absolute right-3.5 bottom-3.5 z-10 gap-0 rounded-xl bg-[#f4f2ed] py-0 dark:bg-[#23262a] shadow-lift ring-0 transition-[width,height,bottom] duration-220 ease-sheet contain-strict has-[canvas:focus-visible]:shadow-aim motion-reduce:transition-none max-sm:bottom-(--foot) data-[map=large]:bottom-[calc(var(--foot)+var(--under))] thumbs:data-[map=small]:top-3.5 thumbs:max-sm:data-[map=small]:top-17 thumbs:data-[map=small]:right-auto thumbs:data-[map=small]:bottom-auto thumbs:data-[map=small]:left-3.5", bare && "invisible")}>
+    <Card role="region" aria-label="Map" data-map={size} onPointerEnter={chart.enter} onPointerLeave={chart.leave} className={cn(sized, "absolute right-3.5 bottom-[calc(.875rem+var(--bars))] z-10 gap-0 rounded-xl bg-[#f4f2ed] py-0 dark:bg-[#23262a] shadow-lift ring-0 transition-[width,height,bottom] duration-220 ease-sheet contain-strict has-[canvas:focus-visible]:shadow-aim motion-reduce:transition-none max-sm:bottom-[calc(var(--foot)+var(--bars))] data-[map=large]:bottom-[calc(var(--foot)+var(--under))] thumbs:data-[map=small]:top-3.5 thumbs:max-sm:data-[map=small]:top-17 thumbs:data-[map=small]:right-auto thumbs:data-[map=small]:bottom-auto thumbs:data-[map=small]:left-3.5", bare && "invisible")}>
       {!drawn && <Skeleton className="absolute inset-0 rounded-none motion-reduce:animate-none" />}
       <div ref={(e) => { e?.append(chart.element); }} className="contents" />
       {large && pad && <span className="pointer-events-none absolute top-1/2 left-1/2 grid size-9 -translate-1/2 place-items-center rounded-full border-4 border-ring text-ring shadow-[0_0_0_2px_#fff,inset_0_0_0_2px_#fff,0_3px_10px_#0005]"><Sf name="plus" className="size-4.5" /></span>}
