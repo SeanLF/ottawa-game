@@ -12,6 +12,8 @@ export const without = (shape: BufferGeometry, bones: ReadonlySet<number>): numb
   for (let k = 0, n = index?.count ?? joints.count; k + 2 < n; k += 3) { const t = [k, k + 1, k + 2].map((i) => index?.getX(i) ?? i); if (!t.some(off)) keep.push(...t); }
   return keep;
 };
+/** The fine face hangs on the skin and goes with the head. */
+export const masked = (mesh: Mesh, shown: boolean): void => { for (const face of mesh.children) face.visible = shown; };
 /** For his own eyes his body has no head, or they would look at it from inside. His coat of the season brings another shape, so this is asked for in every picture. */
 export const headless = (names: readonly string[]) => {
   const whole = new WeakMap<BufferGeometry, BufferGeometry>(), cuts = Object.fromEntries(Object.entries(GONE).map(([seen, gone]) => [seen, { bones: new Set(names.flatMap((n, k) => (gone.test(n) ? [k] : []))), made: new WeakMap<BufferGeometry, BufferGeometry>() }])) as Record<keyof typeof GONE, { bones: Set<number>; made: WeakMap<BufferGeometry, BufferGeometry> }>;
@@ -26,5 +28,5 @@ export const headless = (names: readonly string[]) => {
     whole.set(out, shape);
     return out;
   };
-  return (mesh: Mesh, seen: Seen): void => { const full = whole.get(mesh.geometry) ?? mesh.geometry, to = seen === "whole" ? full : cut(full, seen); if (mesh.geometry !== to) mesh.geometry = to; };
+  return (mesh: Mesh, seen: Seen): void => { const full = whole.get(mesh.geometry) ?? mesh.geometry, to = seen === "whole" ? full : cut(full, seen); if (mesh.geometry !== to) mesh.geometry = to; masked(mesh, seen === "whole"); };
 };

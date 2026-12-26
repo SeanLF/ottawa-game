@@ -2560,5 +2560,10 @@
  "That was a sidewalk": "C'était un trottoir",
  "Ticket: {0}. Drive safely, eh.": "Contravention : {0}. Sois prudent, là.",
  "Drove away from a traffic stop": "S'est enfui d'un contrôle routier",
- "Did not stop for police": "Refus de s'arrêter pour la police"
+ "Did not stop for police": "Refus de s'arrêter pour la police",
+ "Give the valet your car": "Confier ta voiture au voiturier",
+ "Ask for your car": "Demander ta voiture",
+ "The valet has parked your car": "Le voiturier a garé ta voiture",
+ "Your car is at the door": "Ta voiture est devant la porte",
+ "There is no room at the door right now": "Il n'y a pas de place devant la porte pour le moment"
 }
