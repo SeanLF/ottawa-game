@@ -138,8 +138,9 @@ export const wild = async (scene: THREE.Group | THREE.Scene, camera: THREE.Camer
         draws.put(s);
       }
       for (const p of packs) {
-        const h = beasts[p.home.of], range = ranges.get(p.home.of), stays = awake(h.hours, hour), [{ x, y }] = p.all;
-        if (!range) continue;
+        const h = beasts[p.home.of], range = ranges.get(p.home.of), stays = awake(h.hours, hour), first = p.all.at(0);
+        if (!range || !first) continue; // at the end of their hours all of them have gone
+        const { x, y } = first;
         if (!stays) p.all = p.all.filter((s) => { const dx = s.x - me.x, dy = s.y - me.y; return Math.hypot(dx, dy) < LEAVES && dx * Math.cos(me.look) + dy * Math.sin(me.look) > 0; });
         if (Math.hypot(x - me.x, y - me.y) < h.reach * FORGETS) prowls(h, p, dt, t, him, range, Math.random, rustles, !stays ? 0 : bangs.length ? loudAt(x, y, h.shy) : Infinity);
         for (const s of p.all) if (s.deep < SUNK) draws.put(s);
