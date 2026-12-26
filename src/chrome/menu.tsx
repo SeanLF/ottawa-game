@@ -23,6 +23,7 @@ import { registry, sceneOf } from "./parts";
 import { rove, wayOf } from "./rove.ts";
 import { post } from "./toasts.ts";
 import { said, since } from "./said.ts";
+import { Palette } from "./palette";
 import { aboutRow, EaseRows, WorldRows } from "./settings";
 import { makeSpec } from "./spec";
 import { Cap, Hint, useThumbs } from "./thumbs";
@@ -152,6 +153,13 @@ const Foot = ({ tab, inside, deeds }: { tab: Tab; inside: Inside; deeds: Deeds }
     </footer>
   );
 };
+/** Opens the page and stands on the row, in the middle of what he sees. */
+export const stands = (deeds: Deeds, { tab, id }: { tab: Tab; id?: string }): void => {
+  deeds.sheet(tab);
+  if (!id) return;
+  show("row", id);
+  requestAnimationFrame(() => requestAnimationFrame(() => { show("row", id); document.querySelector(".menu [data-here]")?.scrollIntoView({ block: "center" }); }));
+};
 const Inside = ({ tab, inside, deeds }: { tab: Tab; inside: Inside; deeds: Deeds }) => {
   const go = useCallback((by: number) => deeds.sheet(TABS[(TABS.indexOf(tab) + by + TABS.length) % TABS.length]), [tab, deeds]);
   const page = useView("page");
@@ -168,6 +176,7 @@ const Inside = ({ tab, inside, deeds }: { tab: Tab; inside: Inside; deeds: Deeds
         </TabsList>
         <Hint action="nexttab" />
         <span className="flex-1" />
+        <Palette go={(to) => stands(deeds, to)} />
         <Balance />
         <Button variant="ghost" aria-label="Close" onClick={() => deeds.sheet("none")} className="size-10 rounded-full bg-muted"><Sf name="xmark" className="size-5" /></Button>
       </header>

@@ -8,7 +8,7 @@ import { FLOOR, seatsOf, windowSeat } from "./seats.ts";
 export interface Carrier {
   id: object;
   helm?: { allows: () => boolean; takes: () => boolean; says: string; rings: () => void; berth: Pick<Berth, "x" | "z" | "floor" | "turn"> };
-  /** A bus that he can drive himself: its driver brakes first, and it is his when it stands. */ gives?: { brakes: () => void; now: () => (BusOffer & { z: number }) | null };
+  /** A bus that he can drive himself: its driver brakes first, and it is his when it stands. */ gives?: { /** He is not to have it now, and was told so. */ balks: () => boolean; brakes: () => void; now: () => (BusOffer & { z: number }) | null };
   what: "bus" | "train";
   /** Brings it to where it is in this frame. It says no when it runs no more. */ goes: (dt: number) => boolean;
   /** One of its parts, as it stands now. */ part: (k: number) => Car;
@@ -69,7 +69,7 @@ export const seatOn = (c: Carrier, x: number, y: number): Seat | null => {
     on.rings = helm.rings;
     on.stands = true;
   } };
-  if (c.gives) on.takes = { says: busTake.inside, go: () => { wants = true; on.takes = undefined; c.gives?.brakes(); } };
+  if (c.gives) on.takes = { says: busTake.inside, go: () => { if (c.gives?.balks()) return; wants = true; on.takes = undefined; c.gives?.brakes(); } };
   placed(seat, on, c.part(by.k), berth, Infinity);
   c.tells(on);
   return seat;

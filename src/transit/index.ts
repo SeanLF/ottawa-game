@@ -1,3 +1,4 @@
+import { balks } from "../taking/oath";
 import { shutToday } from "../events/mass/areas";
 import * as THREE from "three";
 import { alarm } from "../alarm.ts";
@@ -141,7 +142,7 @@ export const transit = async (scene: THREE.Scene, land: Ground) => {
   const carrier = (b: Bus): Carrier => {
     const { trip, kind, seed, load } = b, names = trip.stops.map((k) => said(book.stops[k][2])), last = names.length - 1, car: Car = { x: 0, y: 0, z: 0, dx: 1, dy: 0, rise: 0, v: 0 };
     return {
-      id: b, what: "bus", seed, load, side: -1, road: 0, holds: () => { b.called = uni.uT.value; }, ...(!young() && { gives: { brakes: () => { b.seized = true; }, now: () => gives(b) } }), parts: kind.sections.flatMap((id) => coaches.get(id) ?? []),
+      id: b, what: "bus", seed, load, side: -1, road: 0, holds: () => { b.called = uni.uT.value; }, ...(!young() && { gives: { balks, brakes: () => { b.seized = true; }, now: () => gives(b) } }), parts: kind.sections.flatMap((id) => coaches.get(id) ?? []),
       goes: (dt) => { const now = clockIn(dt); if (!runs() || fleet.get(trip) !== b || Math.abs(now - clock) > JUMPS || now - b.pace.late > trip.to - 1) return false; if (!b.moved) { moves(b, now, dt); b.moved = true; } return true; },
       part: (k) => { const f = frames(b, b.now.s)[k]; car.x = f.x; car.y = f.y; car.z = f.z ?? car.z; car.dx = f.dx; car.dy = f.dy; car.rise = f.rise; car.v = b.now.v * b.pace.rate; return car; },
       tells: (on) => {

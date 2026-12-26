@@ -2,15 +2,15 @@ import list from "./coats.json" with { type: "json" };
 import { BANDS, type Kind, longOf, shapes } from "./loft.ts";
 
 /** Paints the picture of each kind for bake.ts; the page only loads the picture. */
-type Rgb = readonly [number, number, number];
+export type Rgb = readonly [number, number, number];
 const TAU = Math.PI * 2;
 /** Where a dot lies on the animal: `along` in metres on the part, `down` from the back (0) to the belly (1). On a wing `along` is the share of its span and `down` goes from the front edge to the back one; on an ear likewise. On a leg `along` is the share from the hip to the toes. */
-export interface Spot { part: "tail" | "body" | "neck" | "head" | "over" | "under" | "leg" | "antler"; along: number; down: number; /** The same in dots, for the grain. */ px: number; py: number }
-const hex = (v: string): Rgb => [0, 2, 4].map((k) => Number.parseInt(v.slice(k, k + 2), 16) / 255) as unknown as Rgb;
-const mix = (a: Rgb, b: Rgb, t: number): Rgb => { const k = Math.max(0, Math.min(1, t)); return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k]; };
-const soft = (a: number, b: number, v: number): number => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+export interface Spot { part: "tail" | "body" | "neck" | "head" | "over" | "under" | "leg"; along: number; down: number; /** The same in dots, for the grain. */ px: number; py: number }
+export const hex = (v: string): Rgb => [0, 2, 4].map((k) => Number.parseInt(v.slice(k, k + 2), 16) / 255) as unknown as Rgb;
+export const mix = (a: Rgb, b: Rgb, t: number): Rgb => { const k = Math.max(0, Math.min(1, t)); return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k]; };
+export const soft = (a: number, b: number, v: number): number => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 const hash = (x: number, y: number): number => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
-const noise = (x: number, y: number): number => { const i = Math.floor(x), j = Math.floor(y), u = soft(0, 1, x - i), v = soft(0, 1, y - j); return (hash(i, j) * (1 - u) + hash(i + 1, j) * u) * (1 - v) + (hash(i, j + 1) * (1 - u) + hash(i + 1, j + 1) * u) * v; };
+export const noise = (x: number, y: number): number => { const i = Math.floor(x), j = Math.floor(y), u = soft(0, 1, x - i), v = soft(0, 1, y - j); return (hash(i, j) * (1 - u) + hash(i + 1, j) * u) * (1 - v) + (hash(i, j + 1) * (1 - u) + hash(i + 1, j + 1) * u) * v; };
 /** Rows of feathers that lie over each other from the head to the tail: how near this dot is to the pale rim of its own feather, and a number of that feather. */
 const feathers = (along: number, across: number, long: number, wide: number): { rim: number; own: number; shaft: number } => {
   let best = { rim: 0, own: 0, shaft: 1 }, top = -Infinity;
@@ -55,7 +55,7 @@ const gosling = ({ part, along, down, px, py }: Spot): Rgb => {
   return part === "leg" ? D.leg : shade(mix(D.olive, D.down, 0.35));
 };
 type Paint = (s: Spot) => Rgb;
-const shaded = (rgb: Rgb, by: number): Rgb => rgb.map((v) => v * (1 + by)) as unknown as Rgb;
+export const shaded = (rgb: Rgb, by: number): Rgb => rgb.map((v) => v * (1 + by)) as unknown as Rgb;
 /** Vanes of the long feathers of a wing, dark between their pale edges. */
 const vanes = (along: number, down: number, many: number): number => soft(0.82, 1, Math.abs(((along * many + down * 1.5) % 1) - 0.5) * 2);
 
@@ -192,22 +192,12 @@ const beaver: Paint = ({ part, along, down, px, py }) => {
   if (part === "head") return along > 0.1465 ? F.black : eye(shaded(mix(own, V.belly, soft(0.08, 0.12, along) * 0.7), hair * 0.8), along, down, [0.075, 0.33], 0.0052, V.back);
   return part === "leg" ? mix(V.side, V.foot, soft(0.3, 0.6, along)) : V.back;
 };
-const E = { back: hex("8a5f3d"), side: hex("a4754b"), white: hex("efe8db"), nose: hex("1c1816"), leg: hex("a57c56"), ear: hex("d6c6b2"), ring: hex("dccbb0") };
-const deer: Paint = ({ part, along, down, px, py }) => {
-  const hair = furry(px, py) * 0.7, own = mix(E.back, E.side, soft(0.12, 0.45, down));
-  if (part === "tail") return shaded(mix(E.back, E.white, soft(0.36, 0.46, down)), hair);
-  if (part === "body") return shaded(mix(own, E.white, Math.max(soft(0.8, 0.88, down), (1 - soft(-0.52, -0.48, along)) * soft(0.3, 0.4, down))), hair);
-  if (part === "neck") return shaded(mix(own, E.white, soft(0.3, 0.33, along) * soft(0.72, 0.8, down)), hair);
-  if (part === "head") return along > 0.252 ? E.nose : eye(shaded(mix(own, E.white, Math.max(soft(0.7, 0.78, down), soft(0.205, 0.215, along) * (1 - soft(0.24, 0.25, along)))), hair * 0.7), along, down, [0.1, 0.33], 0.0125, E.ring);
-  if (part === "leg") return along > 0.88 ? E.nose : shaded(mix(E.side, E.leg, soft(0.2, 0.6, along)), hair);
-  return part === "over" ? shaded(E.back, hair) : mix(E.ear, E.back, soft(0.8, 0.95, along));
-};
+export const E = { back: hex("8a5f3d"), side: hex("a4754b"), white: hex("efe8db"), nose: hex("1c1816"), leg: hex("a57c56"), ear: hex("d6c6b2"), ring: hex("dccbb0") };
 /** The big ones: their colours, how dark the neck is, where the eye sits and where the nose begins. */
-interface Hide { back: Rgb; side: Rgb; belly: Rgb; neck: Rgb; leg: Rgb; hoof: Rgb; muzzle: Rgb; nose: Rgb; ring: Rgb; ear: Rgb; antler: Rgb; eye: readonly [along: number, down: number, r: number]; muzzles: number; noses: number; /** Behind this a pale rump begins. */ rump?: readonly [at: number, rgb: Rgb]; coarse: number }
-const HORN = hex("7d6547"), TIP = hex("d8c8a6");
+interface Hide { back: Rgb; side: Rgb; belly: Rgb; neck: Rgb; leg: Rgb; hoof: Rgb; muzzle: Rgb; nose: Rgb; ring: Rgb; ear: Rgb; eye: readonly [along: number, down: number, r: number]; muzzles: number; noses: number; /** Behind this a pale rump begins. */ rump?: readonly [at: number, rgb: Rgb]; coarse: number }
+export const HORN = hex("7d6547"), TIP = hex("d8c8a6");
 const hide = (h: Hide): Paint => ({ part, along, down, px, py }) => {
   const hair = furry(px, py) * h.coarse, own = mix(mix(h.back, h.side, soft(0.1, 0.45, down)), h.belly, soft(0.74, 0.92, down));
-  if (part === "antler") return shaded(mix(h.antler, TIP, soft(0.25, 1, along) * 0.45), hair * 0.4);
   if (part === "tail") return shaded(h.back, hair);
   if (part === "body") return shaded(mix(mix(own, h.neck, soft(0.3, 0.75, along) * 0.6), h.rump?.[1] ?? own, h.rump ? (1 - soft(h.rump[0] - 0.05, h.rump[0] + 0.03, along + hair * 0.1)) * (1 - soft(0.62, 0.74, down)) : 0), hair);
   if (part === "neck") return shaded(mix(h.neck, h.back, (1 - soft(0.05, 0.3, down)) * 0.4), hair);
@@ -215,13 +205,9 @@ const hide = (h: Hide): Paint => ({ part, along, down, px, py }) => {
   if (part === "leg") return along > 0.9 ? h.hoof : shaded(mix(h.side, h.leg, soft(0.25, 0.55, along)), hair);
   return part === "over" ? shaded(h.back, hair) : mix(h.ear, h.back, soft(0.75, 0.95, along));
 };
-const hides: Record<"moose" | "cow" | "elk" | "bear", Hide> = {
-  moose: { back: hex("33271e"), side: hex("3b2c21"), belly: hex("41332a"), neck: hex("2b211a"), leg: hex("8c8073"), hoof: hex("171412"), muzzle: hex("5a4a3c"), nose: hex("2a221d"), ring: hex("4a3a2e"), ear: hex("7c6b5a"), antler: hex("8f744f"), eye: [0.2, 0.3, 0.014], muzzles: 0.44, noses: 0.64, coarse: 1.2 },
-  cow: { back: hex("49382b"), side: hex("544132"), belly: hex("5e4b3b"), neck: hex("443428"), leg: hex("988b7c"), hoof: hex("171412"), muzzle: hex("6b5746"), nose: hex("2a221d"), ring: hex("5c4938"), ear: hex("85735f"), antler: HORN, eye: [0.2, 0.3, 0.014], muzzles: 0.44, noses: 0.64, coarse: 1.2 },
-  elk: { back: hex("9a7a55"), side: hex("ab8b63"), belly: hex("6b4d34"), neck: hex("4c3423"), leg: hex("4a3526"), hoof: hex("171412"), muzzle: hex("6e5540"), nose: hex("1a1614"), ring: hex("7b6148"), ear: hex("b9a182"), antler: HORN, eye: [0.142, 0.33, 0.0165], muzzles: 0.26, noses: 0.36, rump: [-0.62, hex("d8c59f")], coarse: 0.9 },
-  bear: { back: hex("151312"), side: hex("1a1716"), belly: hex("1c1917"), neck: hex("161413"), leg: hex("141211"), hoof: hex("0d0c0b"), muzzle: hex("6f5439"), nose: hex("0d0b0b"), ring: hex("7a5c3e"), ear: hex("2a2421"), antler: HORN, eye: [0.125, 0.3, 0.0125], muzzles: 0.215, noses: 0.318, coarse: 1.5 },
+const hides: Record<"bear", Hide> = {
+  bear: { back: hex("151312"), side: hex("1a1716"), belly: hex("1c1917"), neck: hex("161413"), leg: hex("141211"), hoof: hex("0d0c0b"), muzzle: hex("6f5439"), nose: hex("0d0b0b"), ring: hex("7a5c3e"), ear: hex("2a2421"), eye: [0.125, 0.3, 0.0125], muzzles: 0.215, noses: 0.318, coarse: 1.5 },
 };
-const buck: Paint = (s) => (s.part === "antler" ? shaded(mix(HORN, TIP, 0.25 + 0.5 * s.along), furry(s.px, s.py) * 0.3) : deer(s));
 /** Small birds and the crow: above, below, on the wing and at the head, in metres from the back of the skull. */
 interface Plumes { back: Rgb; belly: Rgb; breast: Rgb; wing: Rgb; quill: Rgb; bar?: Rgb; cap: Rgb; cheek: Rgb; bib: Rgb; bill: Rgb; leg: Rgb; ring: Rgb; beak: number; eye: readonly [along: number, down: number, r: number]; tail?: Rgb; necklace?: Rgb; gloss?: number }
 const plumed = (k: Plumes): Paint => ({ part, along, down, px, py }) => {
@@ -233,7 +219,7 @@ const plumed = (k: Plumes): Paint => ({ part, along, down, px, py }) => {
     const face = mix(k.cap, k.cheek, soft(0.36, 0.44, down));
     return eye(shaded(mix(face, k.bib, soft(0.66, 0.76, down)), grain), along, down, [k.eye[0], k.eye[1]], k.eye[2], k.ring);
   }
-  if (part === "leg" || part === "antler") return k.leg;
+  if (part === "leg") return k.leg;
   if (part === "under") return mix(k.belly, k.quill, soft(0.5, 0.95, down) * 0.5);
   const flight = soft(0.5, 0.66, along + down * 0.1), bars = k.bar ? soft(0.8, 1, Math.abs(((along * 13) % 1) - 0.5) * 2) * soft(0.3, 0.4, down) + soft(0.5, 0.54, down) * (1 - soft(0.6, 0.64, down)) * 0.8 : 0;
   return shaded(mix(mix(k.wing, mix(k.quill, k.wing, vanes(along, down, 20) * 0.5), flight), k.bar ?? k.wing, Math.min(1, bars)), grain);
@@ -247,13 +233,11 @@ const plumes: Record<"crow" | "jay" | "red" | "tan" | "robin" | "chickadee", Plu
   robin: { back: hex("5c564e"), belly: hex("c1602c"), breast: hex("c65f28"), wing: hex("575149"), quill: hex("3d3934"), cap: hex("26231f"), cheek: hex("2b2824"), bib: hex("4a4038"), bill: hex("d3a137"), leg: hex("5e5046"), ring: hex("d8d4ca"), beak: 0.0225, eye: [0.0145, 0.36, 0.0028] },
   chickadee: { back: hex("8a877c"), belly: hex("d9c3a2"), breast: hex("e4e0d6"), wing: hex("7a7b7c"), quill: hex("44464a"), cap: INK, cheek: SNOW, bib: INK, bill: hex("151515"), leg: hex("3f4246"), ring: INK, beak: 0.0145, eye: [0.0098, 0.35, 0.0021] },
 };
-export type Coat = keyof typeof list;
-export const COATS = Object.keys(list) as Coat[];
-const coats: Record<Coat, Paint> = { goose, gosling, drake, hen, duckling, gull, pigeon, "grey squirrel": squirrel(furs.grey), "black squirrel": squirrel(furs.black), heron, raccoon, skunk, fox, rabbit, beaver, deer, buck, moose: hide(hides.moose), "moose cow": hide(hides.cow), elk: hide(hides.elk), "black bear": hide(hides.bear), crow: plumed(plumes.crow), "blue jay": plumed(plumes.jay), cardinal: plumed(plumes.red), "cardinal hen": plumed(plumes.tan), robin: plumed(plumes.robin), chickadee: plumed(plumes.chickadee) };
+export const COATS = Object.keys(list) as (keyof typeof list)[];
+const coats: Record<keyof typeof list, Paint> = { goose, gosling, drake, hen, duckling, gull, pigeon, "grey squirrel": squirrel(furs.grey), "black squirrel": squirrel(furs.black), heron, raccoon, skunk, fox, rabbit, beaver, "black bear": hide(hides.bear), crow: plumed(plumes.crow), "blue jay": plumed(plumes.jay), cardinal: plumed(plumes.red), "cardinal hen": plumed(plumes.tan), robin: plumed(plumes.robin), chickadee: plumed(plumes.chickadee) };
 /** What lies at a dot of the picture. */
 export const spotAt = (kind: Kind, u: number, v: number, px: number, py: number): Spot => {
   const { body, neck, head, tail } = shapes[kind], from = body[0][0], to = body[body.length - 1][0], tip = head[head.length - 1][0], down = Math.min(1, v * 2), start = tail ? BANDS.tail : 0;
-  if (v >= 0.984) return { part: "antler", along: (u - 0.02) / 0.96, down: 0, px, py };
   if (v >= 0.9) return { part: "leg", along: u, down: v < 0.945 ? 0 : 1, px, py };
   if (v >= 0.5) return { part: v < 0.7 ? "over" : "under", along: (u - 0.01) / 0.98, down: Math.max(0, Math.min(1, (v - (v < 0.7 ? 0.51 : 0.71)) / 0.18)), px, py };
   if (tail && u < start) return { part: "tail", along: longOf(tail) * (1 - u / start), down, px, py };
@@ -261,7 +245,7 @@ export const spotAt = (kind: Kind, u: number, v: number, px: number, py: number)
   return u < BANDS.neck ? { part: "neck", along: longOf(neck) * (u - BANDS.body) / (BANDS.neck - BANDS.body), down, px, py } : { part: "head", along: tip * (u - BANDS.neck) / (1 - BANDS.neck), down, px, py };
 };
 export const SIZE = 512;
-export const painted = (coat: Coat): Uint8ClampedArray => {
+export const painted = (coat: keyof typeof list): Uint8ClampedArray => {
   const out = new Uint8ClampedArray(SIZE * SIZE * 3), paint = coats[coat], kind = list[coat] as Kind;
   for (let y = 0; y < SIZE; y += 1) for (let x = 0; x < SIZE; x += 1) out.set(paint(spotAt(kind, (x + 0.5) / SIZE, (y + 0.5) / SIZE, x, y)).map((v) => v * 255), (y * SIZE + x) * 3);
   return out;

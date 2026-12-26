@@ -20,14 +20,13 @@ test("nothing wraps and nothing crosses the gap", () => {
   assert.equal(walk("left", "g", right), "g");
   assert.equal(walk("right", "h", left), "h");
   assert.equal(walk("left", "1", up, left), "1");
-  assert.equal(walk("right", "space", down), "space");
+  assert.equal(walk("right", "-", down, right), "-");
 });
-test("a row that is too short is entered on its nearest key", () => {
-  assert.equal(walk("left", "z", down), "space");
-  assert.equal(walk("right", "-", down), "l");
+test("every row is as wide as the others, so that no key stands between two columns", () => {
+  for (const r of board) for (const side of ["left", "right"] as const) assert.deepEqual(r[side].map((k) => [k.x, k.wide]), board[0][side].map((k) => [k.x, k.wide]));
 });
-test("a diagonal changes the row first, so up and right from the left space bar is b", () => {
-  assert.equal(walk("left", "space", [1, 1]), "b");
+test("a diagonal changes the row and the column at once", () => {
+  assert.equal(walk("left", "z", [1, 1]), "s");
 });
 test("every key can be reached from the key where the hand starts", () => {
   for (const [side, home] of [["left", "f"], ["right", "j"]] as [Side, string][]) {

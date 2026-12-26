@@ -1,17 +1,20 @@
 import * as THREE from "three";
 import { sunWay, uni } from "../core";
 import list from "./coats.json" with { type: "json" };
+import table from "./found.json" with { type: "json" };
 import { shadow } from "../people/shadow";
 import { pixels } from "../pixels";
 import { LAMPS, lamps, LIT } from "../placed/lamps";
 import { sendRows } from "../rows";
-import { FAR, type Kind, KINDS, loft, NEAR, OWN, ownOf, ROWS, shapes } from "./loft.ts";
+import { bodies, FOUND, PELTS, peltOf } from "./found.ts";
+import { FAR, type Grain, type Kind, LOFTED, loft, type Lofted, NEAR, OWN, ownOf, ROWS, shapes } from "./loft.ts";
 import { type Held, poseOf } from "./pose.ts";
 
-export type Coat = keyof typeof list;
-const COATS = Object.keys(list) as Coat[];
-const STILL = [0, 0, 0] as const, FIRST = Object.fromEntries(KINDS.map((kind) => [kind, COATS.findIndex((coat) => list[coat] === kind)])) as Record<Kind, number>;
-const PICTURE = "/wild/coats-4.webp", SIZE = 512, ROOM = { near: 60, far: 300, shade: 120 }, CLOSE = 20, SHADES = 70, BEHIND = 25, NAMES = ["at", "neck", "gait", "wing", "who"] as const;
+/** Found bodies have one coat each, by the name of their kind. */
+export type Coat = keyof typeof list | keyof typeof table;
+const COATS: string[] = Object.keys(list);
+const STILL = [0, 0, 0] as const, FIRST = Object.fromEntries(LOFTED.map((kind) => [kind, COATS.findIndex((coat) => (list as Record<string, string>)[coat] === kind)])) as Record<Kind, number>;
+const PICTURE = "/wild/coats-5.webp", SIZE = 512, ROOM = { near: 60, far: 300, shade: 120 }, HERD = { near: 12, far: 60, shade: 24 }, CLOSE = 20, SHADES = 70, BEHIND = 25, NAMES = ["at", "neck", "gait", "wing", "who"] as const;
 /** What one animal does now. Everything else about it is in the net and in the shader. */
 export interface Shown extends Omit<Held, "tail"> { kind: Kind; /** Its first coat, if none is named. */ coat?: Coat; tail?: Held["tail"]; x: number; y: number; z: number; face: number; size: number; tint: number; phase: number; stride: number; flap: number; beat: number; roll: number; /** Up a trunk: 1.57 with its head to the sky. */ lean?: number; /** It throws no shadow on what is under it: it flies or swims. */ aloft: boolean }
 
@@ -34,7 +37,7 @@ vec3 moved() {
     vec4 d = cellAt(id, 3.0), e = cellAt(id, 4.0); float beat = gait.x + d.w, step = gait.y * 0.3 * max(0.0, cos(beat)), g = gait.y * 0.5 * sin(beat) - open * open * 1.45, lift = e.w > 0.5 ? sin(tips) * (e.x - hip.x) * (1.0 - sit) : 0.0, tucked = beast ? (e.w > 0.5 ? step - lift / e.y : max(sit * o.w / hip.y, step)) : max(sit, step);
     if (beast && e.w > 0.5) g += sit * 0.9;
     vec2 q = (d.xy - e.xy) * vec2(1.0, 1.0 - tucked), f = a.xy - d.xy; turnBy(q, g); turnBy(f, g * max(open, beast ? 0.4 : 0.0)); p.xy = e.xy + q + f; if (!beast) p.x = e.x + (p.x - e.x) * (1.0 - sit); turnBy(n.xy, g); p.y += lift;
-    tips *= e.w * sit;
+    p.xy = mix(p.xy, a.xy, a.w); tips *= mix(e.w * sit, 1.0, a.w);
   } else if (b.w > 0.5) {
     vec3 m = curled(o.xy, o.z, longs.xyz, neck.xyz, a.w); turnBy(p.xy, m.z); p.xy += m.xy; turnBy(n.xy, m.z);
     float g = neck.w * min(1.0, a.w / (longs.x + longs.y)); vec2 q = vec2(p.x - o.x, p.z), k = n.xz; turnBy(q, g); turnBy(k, g); p.xz = vec2(q.x + o.x, q.y); n.xz = k;
@@ -50,13 +53,16 @@ const FLAT = "{ float up = max(0.0, transformed.y - at.y); transformed.xz -= uSu
 type Net = THREE.InstancedBufferGeometry;
 
 export const fauna = async (scene: THREE.Scene | THREE.Group) => {
-  const picture = await pixels(PICTURE, { size: 0, flip: false, red: false });
-  const coats = new THREE.DataArrayTexture(new Uint8Array(picture.data.buffer, picture.data.byteOffset, SIZE * SIZE * 4 * COATS.length), SIZE, SIZE, COATS.length);
-  Object.assign(coats, { colorSpace: THREE.SRGBColorSpace, magFilter: THREE.LinearFilter, minFilter: THREE.LinearMipmapLinearFilter, generateMipmaps: true, anisotropy: 4, needsUpdate: true });
-  const make = (g: typeof NEAR, room: number, name: string, flat: boolean): THREE.Mesh<Net> & { shapes: THREE.Texture; put: (one: Shown) => void; done: () => void } => {
-    const lofts = KINDS.map((kind) => { const { turns, tail } = poseOf(kind, "stand"); return loft(kind, g, turns, tail); }), cells = lofts[0].count, wide = cells + OWN, data = new Float32Array(wide * ROWS * KINDS.length * 4);
-    lofts.forEach((l, k) => { for (let v = 0; v < cells; v += 1) for (let r = 0; r < ROWS; r += 1) data.set(l.cells.subarray((v * ROWS + r) * 4, (v * ROWS + r + 1) * 4), ((k * ROWS + r) * wide + v) * 4); const own = ownOf(KINDS[k]); for (let r = 0; r * 4 < own.length; r += 1) data.set(own.slice(r * 4, r * 4 + 4), ((k * ROWS + r % ROWS) * wide + cells + Math.floor(r / ROWS)) * 4); });
-    const forms = new THREE.DataTexture(data, wide, ROWS * KINDS.length, THREE.RGBAFormat, THREE.FloatType), net = new THREE.InstancedBufferGeometry(), rows = NAMES.map((n) => { const a = new THREE.InstancedBufferAttribute(new Float32Array(room * 4), 4); a.setUsage(THREE.DynamicDrawUsage); net.setAttribute(n, a); return a; });
+  const layers = async (file: string, size: number, many: number): Promise<THREE.DataArrayTexture> => {
+    const { data } = await pixels(file, { size: 0, flip: false, red: false }), all = new THREE.DataArrayTexture(new Uint8Array(data.buffer, data.byteOffset, size * size * 4 * many), size, size, many);
+    return Object.assign(all, { colorSpace: THREE.SRGBColorSpace, magFilter: THREE.LinearFilter, minFilter: THREE.LinearMipmapLinearFilter, generateMipmaps: true, anisotropy: 4, needsUpdate: true });
+  };
+  const coats = await layers(PICTURE, SIZE, COATS.length);
+  /** Draws kinds whose nets have the same corners in the same order. */
+  const make = (kinds: readonly Kind[], lofts: readonly Lofted[], coats: THREE.Texture, coatOf: (o: Shown) => number, room: number, name: string, flat: boolean): THREE.Mesh<Net> & { shapes: THREE.Texture; put: (one: Shown) => void; done: () => void } => {
+    const cells = lofts[0].count, wide = cells + OWN, data = new Float32Array(wide * ROWS * kinds.length * 4);
+    lofts.forEach((l, k) => { for (let v = 0; v < cells; v += 1) for (let r = 0; r < ROWS; r += 1) data.set(l.cells.subarray((v * ROWS + r) * 4, (v * ROWS + r + 1) * 4), ((k * ROWS + r) * wide + v) * 4); const own = ownOf(kinds[k]); for (let r = 0; r * 4 < own.length; r += 1) data.set(own.slice(r * 4, r * 4 + 4), ((k * ROWS + r % ROWS) * wide + cells + Math.floor(r / ROWS)) * 4); });
+    const forms = new THREE.DataTexture(data, wide, ROWS * kinds.length, THREE.RGBAFormat, THREE.FloatType), net = new THREE.InstancedBufferGeometry(), rows = NAMES.map((n) => { const a = new THREE.InstancedBufferAttribute(new Float32Array(room * 4), 4); a.setUsage(THREE.DynamicDrawUsage); net.setAttribute(n, a); return a; });
     forms.needsUpdate = true;
     net.setAttribute("position", new THREE.BufferAttribute(new Float32Array(cells * 3).map((_, k) => (k % 3 ? 0 : k / 3)), 3));
     net.setIndex(lofts[0].index);
@@ -86,27 +92,39 @@ export const fauna = async (scene: THREE.Scene | THREE.Group) => {
         neck.setXYZW(n, o.turns[0], o.turns[1], o.turns[2], o.yaw);
         gait.setXYZW(n, o.phase, o.stride, o.sit, o.pitch);
         if (shapes[o.kind].wing) wing.setXYZW(n, o.open, o.flap, o.beat, o.roll); else { const [a, b, c] = o.tail ?? STILL; wing.setXYZW(n, a, b, c, o.lean ?? 0); }
-        who.setXYZW(n, KINDS.indexOf(o.kind), o.coat ? COATS.indexOf(o.coat) : FIRST[o.kind], o.size, o.tint);
+        who.setXYZW(n, kinds.indexOf(o.kind), coatOf(o), o.size, o.tint);
         n += 1;
       },
       done: (): void => { net.instanceCount = n; mesh.visible = n > 0; if (n) for (const a of rows) sendRows(a, n); n = 0; },
     });
   };
-  const near = make(NEAR, ROOM.near, "near", false), far = make(FAR, ROOM.far, "far", false), shade = make(FAR, ROOM.shade, "shade", true);
+  const own = (o: Shown): number => (o.coat ? COATS.indexOf(o.coat) : FIRST[o.kind]), nets = (g: Grain): Lofted[] => LOFTED.map((kind) => { const { turns, tail } = poseOf(kind, "stand"); return loft(kind, g, turns, tail); }), small = nets(FAR);
+  type Set3 = Record<"near" | "far" | "shade", ReturnType<typeof make>>;
+  const lofted: Set3 = { near: make(LOFTED, nets(NEAR), coats, own, ROOM.near, "near", false), far: make(LOFTED, small, coats, own, ROOM.far, "far", false), shade: make(LOFTED, small, coats, own, ROOM.shade, "shade", true) };
+  /** Every found body is a mesh of its own, with the same program. */
+  const herds = new Map<Kind, Set3>(), sets = (): Set3[] => [lofted, ...herds.values()], meshes = () => sets().flatMap(({ near, far, shade }) => [near, far, shade]), setOf = (kind: Kind): Set3 | undefined => (FOUND.includes(kind) ? herds.get(kind) : lofted);
+  let pelts: THREE.Texture | null = null, over = false;
+  void Promise.all([bodies(), layers(PELTS.file, PELTS.size, PELTS.many)]).then(([all, skins]) => {
+    if (over) { skins.dispose(); return; }
+    pelts = skins;
+    FOUND.forEach((kind, k) => { const [close, away] = all[k], pelt = (): number => peltOf(kind); herds.set(kind, { near: make([kind], [close], skins, pelt, HERD.near, `near ${kind}`, false), far: make([kind], [away], skins, pelt, HERD.far, `far ${kind}`, false), shade: make([kind], [away], skins, pelt, HERD.shade, `shade ${kind}`, true) }); });
+  }).catch((e: unknown) => { console.warn("the large animals did not load", String(e)); });
   const eye = new THREE.Vector3(), ahead = new THREE.Vector3();
   return {
     from: (camera: THREE.Camera): void => { eye.copy(camera.position); camera.getWorldDirection(ahead); },
     put: (o: Shown): void => {
       const dx = o.x - eye.x, dy = o.z - eye.y, dz = -o.y - eye.z, off = Math.hypot(dx, dy, dz);
       if (off > BEHIND && dx * ahead.x + dy * ahead.y + dz * ahead.z < 0) return;
-      if (off < CLOSE) near.put(o); else far.put(o);
-      if (!o.aloft && off < SHADES) shade.put(o);
+      const set = setOf(o.kind);
+      if (!set) return;
+      if (off < CLOSE) set.near.put(o); else set.far.put(o);
+      if (!o.aloft && off < SHADES) set.shade.put(o);
     },
     /** Draws just this one, from close by. */
-    one: (o: Shown): void => { near.put(o); if (!o.aloft) shade.put(o); near.done(); shade.done(); },
-    end: (): void => { for (const m of [near, far, shade]) { m.removeFromParent(); m.geometry.dispose(); (m.material as THREE.Material).dispose(); m.shapes.dispose(); } coats.dispose(); },
-    show: (): void => { near.done(); far.done(); shade.done(); },
+    one: (o: Shown): void => { const set = setOf(o.kind); if (!set) return; set.near.put(o); if (!o.aloft) set.shade.put(o); set.near.done(); set.shade.done(); },
+    end: (): void => { over = true; for (const m of meshes()) { m.removeFromParent(); m.geometry.dispose(); (m.material as THREE.Material).dispose(); m.shapes.dispose(); } coats.dispose(); pelts?.dispose(); },
+    show: (): void => { for (const m of meshes()) m.done(); },
     /** Triangles and draw calls of the last picture, for the numbers panel and the checks. */
-    costs: () => [near, far, shade].map((m) => ({ name: m.name, many: m.visible ? m.geometry.instanceCount : 0, each: (m.geometry.index?.count ?? 0) / 3 })),
+    costs: () => meshes().map((m) => ({ name: m.name, many: m.visible ? m.geometry.instanceCount : 0, each: (m.geometry.index?.count ?? 0) / 3 })),
   };
 };

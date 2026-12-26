@@ -333,5 +333,87 @@
       "https://www.canada.ca/en/canadian-heritage/campaigns/winterlude/confederation-park.html names Confederation Park as the place with the ice sculptures",
       "https://ottawatourism.ca/en/event-calendar/2026-winterlude-ice-carving-exhibition-presented-tim-hortons says 30 January to 1 February 2026 for the carving; the festival ended on 16 February; no hours found, 10:00 to 21:00 is our choice"
     ]
+  },
+  {
+    "id": "park-slides",
+    "name": "Snowflake Kingdom",
+    "also": "Snow slides in Jacques-Cartier Park; Winterlude; Domaine des flocons; Bal de Neige; toboggan; tube sliding; sledding; Gatineau; Hull",
+    "city": "both",
+    "months": [2],
+    "hours": [9, 21],
+    "line": [[-862, 1480.5], [-826, 1480.5]],
+    "half": 15,
+    "see": [-827, 1490.5, 3.42],
+    "free": [],
+    "carpets": [],
+    "pieces": [
+      { "model": "snow_slides", "at": [0, 0], "face": 0 },
+      { "model": "stall_hot", "at": [22, 11.5], "face": -90 },
+      { "model": "stall_maple", "at": [12, 11.5], "face": -90 },
+      { "model": "table_fire", "at": [30, -11], "face": 0 },
+      { "model": "table_fire", "at": [22, -13.5], "face": 0 },
+      { "crowd": 12, "between": [24, 40], "half": 13, "mingles": true }
+    ],
+    "sources": [
+      "https://www.canada.ca/en/canadian-heritage/campaigns/winterlude/snowflake-kingdom.html (read 26 December 2026): in Jacques-Cartier Park, free, tube slides, three weekends from 29 January to 15 February, Friday and Saturday until 21:00; here the slides stand all February and every day is a long one",
+      "https://overturemaps.org/ places: the point named Bal-de-Neige : Domaine des Flocons / Winterlude: Snowflake Kingdom lies at 45.43417, -75.7084, 45 m from the hill here"
+    ]
+  },
+  {
+    "id": "uottawa-week",
+    "name": "101 Week",
+    "also": "Frosh; Frosh Week; Orientation; Orientation Week; Welcome Week; uOttawa; University of Ottawa; Tabaret Lawn; campus; first-year students; Semaine 101; Semaine d'accueil",
+    "city": "both",
+    "months": [9],
+    "days": [[9, 5], [9, 6], [9, 7], [9, 8], [9, 9], [9, 10], [9, 11], [9, 12]],
+    "hours": [10, 17],
+    "at": 12,
+    "line": [[858, 488], [887, 435.6]],
+    "half": 24,
+    "grass": true,
+    "shirts": 8,
+    "see": [874.5, 458.2, 2.075],
+    "free": [[874.5, 458.2, 1.5]],
+    "carpets": [],
+    "pieces": [
+      { "model": "stage_blue", "at": [0, 0], "face": 0 },
+      { "model": "stand_welcome", "at": [14, 19], "face": -90 },
+      { "model": "stand_lemonade", "at": [22, 19], "face": -90 },
+      { "model": "stand_pastry", "at": [14, -19], "face": 90 },
+      { "model": "stand_welcome", "at": [22, -19], "face": 90 },
+      { "model": "table_feast", "at": [31, 20], "face": 0 },
+      { "model": "table_feast", "at": [35, 20], "face": 0 },
+      { "model": "table_feast", "at": [31, -20], "face": 0 },
+      { "model": "table_feast", "at": [35, -20], "face": 0 },
+      { "group": 9, "at": [26, -10], "team": 0 },
+      { "group": 9, "at": [27, 10], "team": 1 },
+      { "group": 8, "at": [37, 12], "team": 2 },
+      { "group": 9, "at": [38, -11], "team": 3 },
+      { "crowd": 22, "between": [9.5, 18], "half": 8 },
+      { "crowd": 10, "between": [9.5, 15], "half": 7, "lively": true }
+    ],
+    "sources": [
+      "https://seuo-uosu.com/student-life/101-week (read 26 December 2026): 5 to 12 September 2026, every kit has a t-shirt that is worn all week, inter-faculty competitions; it names no place and no hours, so Tabaret Lawn and 10:00 to 17:00 are our choice",
+      "https://www.uottawa.ca/study/important-academic-dates-deadlines/fall-2026 is the page of the term's dates"
+    ]
+  },
+  {
+    "id": "uottawa-concert",
+    "name": "101 Week Concert",
+    "also": "Frosh concert; Orientation concert; uOttawa; University of Ottawa; Tabaret Lawn; live music; band; students",
+    "city": "both",
+    "months": [9],
+    "days": [[9, 12]],
+    "hours": [19, 23],
+    "at": 20.5,
+    "line": [[858, 488], [887, 435.6]],
+    "half": 22,
+    "grass": true,
+    "shirts": 8,
+    "see": [874.5, 458.2, 2.075],
+    "free": [[874.5, 458.2, 1.5], [858, 488, 7.4]],
+    "carpets": [[4, 26, 0.45]],
+    "pieces": [{ "band": [0, 0] }, { "crowd": 80, "between": [8.5, 25], "half": 11, "lively": true }],
+    "sources": ["https://seuo-uosu.com/student-life/101-week (read 26 December 2026) names cultural events on campus on the days from 5 to 12 September; a concert on the last evening is our choice"]
   }
 ]
