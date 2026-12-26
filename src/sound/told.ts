@@ -47,5 +47,9 @@ export const tells = (id: string): void => {
   line = joins(line, id, most);
   if (!timer) { since = seconds(); timer = window.setInterval(looks, LOOKS); }
 };
+/** Fetches it, for an achievement that still waits for a calm moment. */
+export const readies = (id: string): void => { const picked = choice(id); if (picked) bring([picked.clip]); };
+/** Its card has gone, so nobody reads on. */
+export const stops = (id: string): void => { line = { waits: line.waits.filter((w) => w !== id), until: 0 }; if (source) { stop(); hush(0); } };
 /** Reads it at once, because he asked for it. */
 export const again = (id: string): void => { line = { ...EMPTY }; stop(); tells(id); };

@@ -47,8 +47,8 @@
     { "id": "offer", "title": "", "when": "offer", "offered": true, "times": 2, "lasts": 8, "count": "accepted", "enough": 1, "ways": {
       "pad": { "action": "arms", "moves": "press", "says": "Press {offer}." },
       "mouse": { "action": "arms", "moves": "press", "says": "Press {offer} on the keyboard." } } },
-    { "id": "tricks", "title": "Try a trick", "when": "tricks", "times": 1, "lasts": 11, "count": "tricked", "enough": 1, "ways": {
-      "pad": { "action": "jump", "moves": "press", "says": "Press {jump} and push the right stick in any direction. Each direction gives a different trick." },
+    { "id": "tricks", "title": "Try a trick", "when": "tricks", "times": 2, "lasts": 30, "count": "tricked", "enough": 1, "ways": {
+      "pad": { "action": "jump", "moves": "press", "says": "Press {jump} while you push either stick sideways or pull it back. Each direction gives a different trick." },
       "mouse": { "action": "jump", "moves": "press", "says": "Press {jump} with one of {look}. Each arrow gives a different trick." } } },
     { "id": "far", "title": "Travel by map", "when": "far", "times": 1, "lasts": 9, "count": "trips", "enough": 1, "ways": {
       "pad": { "action": "map", "moves": "press", "says": "Press {map} to open the map and choose a destination." },

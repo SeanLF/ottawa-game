@@ -13,6 +13,7 @@ import { Hint } from "./thumbs";
 import { Button } from "./ui/button";
 import { see, show, useView } from "./view";
 import { crowd } from "../shell/here.ts";
+import { newer } from "../shell/newer.ts";
 
 const FOCUS = "outline-none in-data-[by=keys]:focus:ringing", SAID = 2500, URL_IN = /(https?:\/\/[^\s,)]+[^\s,).])/;
 /** The page he comes back from, so that he stands on its row again. */
@@ -63,11 +64,12 @@ const About = () => <>
 interface Row { id: string; says: string; symbol: string; line: string; off?: boolean; run: () => void }
 /** What can be done with the game itself, in the city and on the first page. */
 export const useRows = (go: () => void, inside: boolean): Row[] => {
-  const all = useSaves(), [saved, tell] = useState(false), timer = useRef(0), full = saves.full(), many = all.length;
+  const { waits, asked } = useSyncExternalStore(newer.on, newer.get), all = useSaves(), [saved, tell] = useState(false), timer = useRef(0), full = saves.full(), many = all.length;
   useEffect(() => () => clearTimeout(timer.current), []);
   const save = (): void => { if (!saves.save()) return; tell(true); clearTimeout(timer.current); timer.current = window.setTimeout(() => tell(false), SAID); };
   return [
     { id: "on", says: "Continue", symbol: "play.fill", line: "", run: go },
+    ...(inside && waits ? [{ id: "renew", says: asked ? "Loading" : "Update the game", symbol: "arrow.counterclockwise", line: "A new version is ready. Your game goes on where you are.", off: asked, run: newer.ask }] : []),
     ...(inside ? [{ id: "save", says: saved ? "Saved" : "Save", symbol: saved ? "checkmark" : "square.and.arrow.down.fill", line: full ? `All ${MOST} places are taken. Delete one under Load.` : "Save your location, money, clothes and skills.", off: full, run: save }] : []),
     { id: "load", says: "Load", symbol: "tray.full.fill", line: many ? `${many} saved` : "Nothing saved yet", off: !many, run: () => { from = "load"; show("page", "load"); } },
     { id: "fresh", says: "New game", symbol: "arrow.counterclockwise", line: "Start at Parliament Hill with no skills. Your current game is saved.", run: saves.fresh },

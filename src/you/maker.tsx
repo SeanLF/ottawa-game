@@ -125,7 +125,7 @@ export const Maker = ({ inside, head, first, turns = false }: { inside: Inside; 
   return (
     <div className="grid min-h-0 flex-1 gap-x-10 gap-y-4 max-lg:grid-rows-[42dvh_minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_minmax(22rem,40%)]">
       <Portrait sight={SIGHTS[part]} className="lg:order-2 lg:my-3" />
-      <div ref={inside} tabIndex={-1} className="-mx-4 min-h-0 overflow-y-auto overscroll-contain px-4 pt-3 pb-14 scroll-pt-14 scroll-pb-18 outline-none [mask-image:linear-gradient(#0000,#000_.75rem,#000_calc(100%-3.5rem),#0000)]">
+      <div ref={inside} tabIndex={-1} className="scrolls -mx-4 min-h-0 overflow-y-auto overscroll-contain px-4 pt-3 pb-14 scroll-pt-14 scroll-pb-18 outline-none">
         {head}
         <div className="mb-6 -ml-3 flex items-center gap-2">{turns && <Hint action="lastpart" />}<ul ref={list} className="flex flex-wrap gap-1">{parts.map((id) => <li key={id}><Button variant="ghost" aria-current={id === part || undefined} onClick={() => go(id)} className={cn("h-10 rounded-full px-4 text-[.9375rem] max-sm:px-3 font-semibold", FOCUS, id === part && "bg-pressed")}>{says.parts[id]}</Button></li>)}</ul>{turns && <Hint action="nextpart" />}</div>
         {part === "body" && first}

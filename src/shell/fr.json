@@ -2874,7 +2874,7 @@
  "Press {board} to get on your bike. Ride out of sight.": "Appuie sur {board} pour monter à vélo. Éloigne-toi sans te faire voir.",
  "Press {offer}.": "Appuie sur {offer}.",
  "Try a trick": "Essaie une figure",
- "Press {jump} and push the right stick in any direction. Each direction gives a different trick.": "Appuie sur {jump} et pousse le stick droit dans une direction. Chaque direction donne une figure différente.",
+ "Press {jump} while you push either stick sideways or pull it back. Each direction gives a different trick.": "Appuie sur {jump} en poussant un des deux sticks sur le côté ou en le tirant vers toi. Chaque direction donne une figure différente.",
  "Press {jump} with one of {look}. Each arrow gives a different trick.": "Appuie sur {jump} avec une des touches {look}. Chaque flèche donne une figure différente.",
  "Travel by map": "Voyage avec la carte",
  "Press {map} to open the map and choose a destination.": "Appuie sur {map} pour ouvrir la carte et choisir une destination.",
@@ -3098,5 +3098,10 @@
  "It could not be deleted. Please try again.": "Suppression impossible. Réessaie.",
  "Turn your phone sideways to see more": "Tourne ton téléphone pour en voir plus",
  "What is sent?": "Qu'est-ce qui est envoyé ?",
- "No weapons at events": "Pas d'armes aux événements"
+ "No weapons at events": "Pas d'armes aux événements",
+ "Update the game": "Mettre le jeu à jour",
+ "Later": "Plus tard",
+ "A new version is ready. Your game goes on where you are.": "Une nouvelle version est prête. Ta partie continue où tu es.",
+ "New achievement": "Nouvel exploit",
+ "Your reward": "Ta récompense"
 }

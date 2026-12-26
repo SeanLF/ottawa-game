@@ -52,7 +52,7 @@ export const Stage = ({ of, children }: { of: "pad" | "touch"; children: ReactNo
     <div className="@container">
       <div ref={stage} className="relative mx-auto grid max-w-[80rem] grid-cols-2 items-start gap-x-5 gap-y-5 @min-[52rem]:grid-cols-[minmax(0,1fr)_44%_minmax(0,1fr)] @min-[52rem]:items-center @min-[52rem]:gap-x-12 @min-[52rem]:gap-y-3">
         {children}
-        <div ref={picture} className="col-span-2 row-start-1 mx-auto w-full max-w-96 @min-[52rem]:col-span-1 @min-[52rem]:col-start-2 @min-[52rem]:row-start-2 @min-[52rem]:max-w-none">{of === "pad" ? <PadPicture night className="w-full [--lit:var(--ring)]" /> : <Glass />}</div>
+        <div ref={picture} className="col-span-2 row-start-1 mx-auto w-full max-w-96 @min-[52rem]:col-span-1 @min-[52rem]:col-start-2 @min-[52rem]:row-start-2 @min-[52rem]:max-w-none">{of === "pad" ? <PadPicture className="w-full [--lit:var(--ring)]" /> : <Glass />}</div>
         <svg viewBox={`0 0 ${size[0]} ${size[1]}`} className="pointer-events-none absolute inset-0 hidden size-full overflow-visible @min-[52rem]:block" aria-hidden>
           {lines.map(({ keys, d, end: [x, y] }) => (
             <g key={d} data-key={keys} className="group/line">

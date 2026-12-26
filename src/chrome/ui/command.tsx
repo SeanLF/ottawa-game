@@ -32,7 +32,7 @@ function CommandList({ className, children, ...props }: React.ComponentProps<typ
   return (
     <CommandPrimitive.List
       data-slot="command-list"
-      className={cn("aims scroll-py-2 overflow-x-hidden overflow-y-auto border-t border-border p-2.5 outline-none", className)}
+      className={cn("scrolls aims scroll-py-2 overflow-x-hidden overflow-y-auto border-t border-border p-2.5 outline-none", className)}
       {...props}
     >
       <i aria-hidden className="glide halo" />

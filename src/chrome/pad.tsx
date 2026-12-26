@@ -10,17 +10,16 @@ export const STICKS = ["Gamepad_Left2D", "Gamepad_Right2D"] as const;
 const CAP = 0.92, REACH = 0.5, drawn = ["Gamepad_LeftTriggerAxis", "Gamepad_RightTriggerAxis"] as const;
 /** What he holds down lights up, here and in the words beside the picture. */
 export const light = (root: ParentNode | null): void => { for (const e of root?.querySelectorAll<HTMLElement | SVGElement>("[data-key]") ?? []) e.toggleAttribute("data-lit", (e.dataset.key ?? "").split(" ").some((k) => isPadKey(k) && input.down.has(k))); };
-/** A dark controller is lost on a dark page, so there the PlayStation one is white. */
-const Shot = ({ family, night }: { family: Family; night: boolean }) => {
+/** The PlayStation one is white everywhere, so that it is the same thing in a lesson and in the menu. A line of shadow keeps its edge on a white card. */
+const Shot = ({ family }: { family: Family }) => {
   const { wide, high } = padOf(family), size = { width: wide, height: high };
-  if (family !== "playstation") return <image href={`/pad/${family}.webp`} {...size} />;
-  return <>{!night && <image href="/pad/playstation.webp" {...size} className="dark:hidden" />}<image href="/pad/playstation-white.webp" {...size} className={cn(!night && "hidden dark:inline")} /></>;
+  return <image href={`/pad/${family === "playstation" ? "playstation-white" : family}.webp`} {...size} className={cn(family === "playstation" && "drop-shadow-[0_0_3px_#0009] dark:drop-shadow-none")} />;
 };
 const origin = ({ x, y }: Part) => ({ transformOrigin: `${x}px ${y}px` });
 const arrows: Partial<Record<Way["moves"], readonly number[]>> = { side: [90, 270], up: [0], down: [180], steer: [0, 90, 270] };
 
 /** His own controller. What he presses lights up on it at once; what he shall press glows, and moves as his thumb should. */
-export const PadPicture = ({ teach = null, night = false, className }: { teach?: { k: PadKey; moves: Way["moves"] } | null; /** It stands on a page that is always dark. */ night?: boolean; className?: string }) => {
+export const PadPicture = ({ teach = null, className }: { teach?: { k: PadKey; moves: Way["moves"] } | null; className?: string }) => {
   const family = useView("family"), id = CSS.escape(useId()), root = useRef<SVGSVGElement>(null), { wide, high } = padOf(family), asked = teach && partOf(family, teach.k);
   useFrame(() => {
     light(root.current);
@@ -37,7 +36,7 @@ export const PadPicture = ({ teach = null, night = false, className }: { teach?:
     <svg ref={root} viewBox={`-16 ${-RISE - 14} ${wide + 32} ${high + RISE + 28}`} className={cn("block", className)} aria-hidden>
       {asked && <radialGradient id={`${id}glow`}><stop offset=".33" stopColor="var(--lit)" stopOpacity=".1" /><stop offset=".38" stopColor="var(--lit)" stopOpacity=".95" /><stop offset="1" stopColor="var(--lit)" stopOpacity="0" /></radialGradient>}
       {drawn.map((k) => button(k, partOf(family, k)))}
-      <Shot family={family} night={night} />
+      <Shot family={family} />
       {asked && <circle cx={asked.x} cy={asked.y} r={asked.r * (teach.k.endsWith("2D") ? 1.9 : 2.7)} fill={`url(#${id}glow)`} data-glow />}
       {STICKS.map((k) => {
         const part = partOf(family, k), here = teach?.k === k || (teach?.k.endsWith("Thumbstick") && partOf(family, teach.k)?.x === part?.x);
@@ -47,7 +46,7 @@ export const PadPicture = ({ teach = null, night = false, className }: { teach?:
             <circle cx={part.x} cy={part.y} r={part.r * 0.98} fill="#08090a" />
             <g data-moves={here ? teach?.moves : undefined} style={{ ...origin(part), "--far": `${part.r * REACH}px` } as never}>
               <g data-cap={k}>
-                <g clipPath={`url(#${id + k})`}><Shot family={family} night={night} /></g>
+                <g clipPath={`url(#${id + k})`}><Shot family={family} /></g>
                 <circle data-key={`${k} ${k.replace("2D", "Thumbstick")}`} cx={part.x} cy={part.y} r={part.r * CAP} strokeWidth="10" className={cn("fill-transparent stroke-transparent data-lit:fill-(--lit) data-lit:stroke-white", here && "fill-(--lit)/70 stroke-white")} />
               </g>
             </g>

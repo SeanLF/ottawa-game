@@ -64,7 +64,7 @@ const Mine = () => {
   return (
     <details className="group">
       <summary className="flex cursor-pointer list-none items-center gap-1 rounded-md font-medium outline-none focus-visible:shadow-aim"><Sf name="chevron.right" className="size-3.5 transition-transform group-open:rotate-90" />{`Your notes: ${all.length}`}</summary>
-      <ul className="mt-2 grid max-h-44 gap-1.5 overflow-y-auto">{all.map((n) => (
+      <ul className="mt-2 scrolls grid max-h-44 gap-1.5 overflow-y-auto">{all.map((n) => (
         <li key={n.id} className="rounded-lg bg-muted px-2.5 py-2">
           <p className="line-clamp-3 break-words whitespace-pre-line select-text">{n.text}</p>
           <p className="mt-1 flex items-baseline gap-3 text-muted-foreground"><span className="min-w-0 flex-1 truncate">{n.place ? `${n.place}, ${since(n.at, Date.now())}` : since(n.at, Date.now())}</span><a href={n.way} className="font-medium text-foreground outline-none hover:underline focus-visible:shadow-aim">Go there</a><button type="button" onClick={() => void drop(n.id)} className="cursor-pointer font-medium text-foreground outline-none hover:underline focus-visible:shadow-aim">Delete</button></p>
@@ -82,7 +82,7 @@ const Extras = ({ send }: { send: () => void }) => {
       <div className="flex items-center gap-3"><label className="flex flex-1 cursor-pointer items-center justify-between gap-3"><span>Include technical details</span><Switch size="sm" checked={adds} onCheckedChange={(on) => tell.adds(on)} /></label>
         <Popover onOpenChange={(open) => { if (open) tellWords(details()); }}>
           <PopoverTrigger className="cursor-pointer rounded-md font-medium underline decoration-foreground/30 underline-offset-2 outline-none hover:decoration-current focus-visible:shadow-aim">What is sent?</PopoverTrigger>
-          <PopoverContent side="top" className="w-80 max-w-[calc(100vw-1.75rem)]"><pre className="max-h-60 overflow-auto font-mono text-[0.6875rem] break-words whitespace-pre-wrap select-text">{words}</pre></PopoverContent>
+          <PopoverContent side="top" className="w-80 max-w-[calc(100vw-1.75rem)]"><pre className="scrolls max-h-60 overflow-auto font-mono text-[0.6875rem] break-words whitespace-pre-wrap select-text">{words}</pre></PopoverContent>
         </Popover></div>
       <p className="text-muted-foreground">No account needed. Only the game's creator can read your note, its location and the time in the game. Notes are deleted after a year.</p>
       <Mine />
