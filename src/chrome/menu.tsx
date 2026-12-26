@@ -34,6 +34,7 @@ import { Glide } from "./ui/glide";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs";
 import { show, type Tab, TABS, useView } from "./view";
 import { asks } from "../shell/issue.ts";
+import { Tricks } from "../tricks/list";
 
 const NAMES: Record<Tab, { says: string; symbol: string }> = {
   game: { says: "Game", symbol: "play.fill" }, things: { says: "Inventory", symbol: "bag.fill" }, skills: { says: "Skills", symbol: "chart.bar.fill" }, words: { says: "Messages", symbol: "bubble.left.fill" }, feats: { says: "Achievements", symbol: "trophy.fill" },
@@ -130,7 +131,7 @@ const Skills = () => {
 };
 const Helps = () => {
   const device = useView("device"), family = useView("family"), touchpad = useView("touchpad"), tab = useView("tab"), spec = useMemo(() => makeSpec(device === "touch", family, touchpad)("sheet"), [device, family, touchpad]);
-  return <>{device === "mouse" && tab === "pad" && <p className="mb-5 flex items-center gap-3 rounded-xl bg-muted px-4 py-3 text-[.9375rem] leading-5"><Sf name="gamecontroller.fill" className="size-5.5 shrink-0" />{words.pad}</p>}<Renderer spec={spec} registry={registry} /></>;
+  return <>{device === "mouse" && tab === "pad" && <p className="mb-5 flex items-center gap-3 rounded-xl bg-muted px-4 py-3 text-[.9375rem] leading-5"><Sf name="gamecontroller.fill" className="size-5.5 shrink-0" />{words.pad}</p>}<Tricks /><Renderer spec={spec} registry={registry} /></>;
 };
 /** Each push in the menu may belong to the code. */
 const coded = (way: readonly [number, number]): void => { if (cheat.push(way)) post(cheat.on ? { title: "Everything, everywhere", line: "Every weapon and ride in every city. The same code takes it back.", symbol: "lock.open.fill" } : { title: "Back in its own time", line: "Each city shows only what it has.", symbol: "lock.fill" }); };

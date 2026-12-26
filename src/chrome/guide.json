@@ -47,6 +47,9 @@
     { "id": "offer", "title": "", "when": "offer", "offered": true, "times": 2, "lasts": 8, "count": "accepted", "enough": 1, "ways": {
       "pad": { "action": "arms", "moves": "press", "says": "Press {offer} with your right thumb." },
       "mouse": { "action": "arms", "moves": "press", "says": "Press {offer} on the keyboard." } } },
+    { "id": "tricks", "title": "This one can do tricks", "when": "tricks", "times": 1, "lasts": 11, "count": "tricked", "enough": 1, "ways": {
+      "pad": { "action": "jump", "moves": "press", "says": "Press {jump} and push the right stick to one side. Each side is another trick." },
+      "mouse": { "action": "jump", "moves": "press", "says": "Press {jump} together with one of {look}. Each arrow is another trick." } } },
     { "id": "far", "title": "Going far?", "when": "far", "times": 1, "lasts": 9, "count": "trips", "enough": 1, "ways": {
       "pad": { "action": "map", "moves": "press", "says": "Press {map} for the large map and choose a place." },
       "mouse": { "moves": "click", "says": "Click the street to go there, or press {map} for the large map." } } },
