@@ -1,0 +1,5 @@
+{
+  "max": 0.92,
+  "rear": { "front": -0.35, "rear": -8.5 },
+  "coach": { "id": "bendy", "long": 18.5, "wide": 2.55, "tall": 3.2, "front": 4.825, "rear": -4.825, "base": 5.75, "paints": false }
+}

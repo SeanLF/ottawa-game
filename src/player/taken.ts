@@ -3,7 +3,7 @@ import type { Team } from "../old/teams";
 import type { Contact } from "./contact.ts";
 import type { Vehicle } from "./move.ts";
 
-export interface Mount { ride: Vehicle; model: string; paint: string; /** What it had suffered when he took it. */ harm?: Harm; /** The horse before it. */ team?: Team; /** On flat tires. */ flat?: boolean }
+export interface Mount { ride: Vehicle; model: string; paint: string; joint?: number; /** What it had suffered when he took it. */ harm?: Harm; /** The horse before it. */ team?: Team; /** On flat tires. */ flat?: boolean }
 /** How much his ride has suffered, 0 to 100, and what that looks like. */
 export const worn: { now: number; harm: Harm | undefined; /** Its tires are flat. */ flat: boolean } = { now: 0, harm: undefined, flat: false };
 /** Somebody else's ride under him now, and the one within reach, so that it is loaded before he takes it. */
