@@ -46,7 +46,7 @@ export const wanted = (site: Site, sound: ReturnType<typeof whistle>, caught: ()
     import("./officers.ts").then((m) => m.officers({ ...site, fallen, serves: posts.serves, crowd: () => crowd }, rules, comes, sound)).then((now) => { chase = now; }).catch((e) => { asked = false; console.warn("no officers", String(e)); });
   };
   /** Down he goes, forwards under a Mountie's hand or backwards from a blow, and stays there until he is brought away. */
-  const lies = (way: 1 | -1): void => { const { face } = site.pose(); site.throws(Math.cos(face) * way * 1.6, Math.sin(face) * way * 1.6, 0.6, Infinity); };
+  const lies = (way: 1 | -1, ...long: [number?]): boolean => { const { face } = site.pose(); return site.throws(Math.cos(face) * way * 1.6, Math.sin(face) * way * 1.6, 0.6, ...long); };
   /** The court that hears him, built while he still lies in the street. */
   let trial: { id: string; dock: Dock; open: boolean; stands: boolean } | null = null;
   const summons = (): void => {
@@ -86,9 +86,9 @@ export const wanted = (site: Site, sound: ReturnType<typeof whistle>, caught: ()
     me.lift = 0;
     site.turn(to.face);
   };
-  let /** His plane blew up: nobody jokes about that. */ blown = false, shield = 1, mail: { rows: Row[]; until: number } = { rows: [], until: 0 };
+  let /** His plane blew up: nobody jokes about that. */ blown = false, /** Since when he lies beside his wreck, and whether he does yet. */ smashed = -Infinity, thrown = false, shield = 1, mail: { rows: Row[]; until: number } = { rows: [], until: 0 };
   const hit = (blow: number): void => { const less = shield * kit.armour() / trained("toughness", "tough"); if (end?.kind === "caught" || blow * less < 3) return; life = struck(life, blow * less, uni.uT.value); hurts += 1; if (life.left <= health.full / health.parts) { const one = kit.mends(); if (one) { life = { ...life, left: Math.min(health.full, life.left + (one.gives.mends ?? 0) * health.full / health.parts) }; note({ symbol: one.symbol, says: `You opened your ${one.says.toLowerCase()}` }); } } sound.hurt(); rumble("bite", 0.7, 0.5, 170); };
-  onHappen(({ what, kind, much }) => { if (what === "blown" && end?.kind !== "caught") { life = struck(life, health.full, uni.uT.value); blown = true; hurts += 1; } if (what === "singed") hit(much); if (what === "hurt" && (kind === "landing" || kind === "crash" || kind === "struck")) hit(harm(kind, much)); });
+  onHappen(({ what, kind, much }) => { if (what === "blown" && end?.kind !== "caught") { life = struck(life, health.full, uni.uT.value); blown = true; hurts += 1; } if (what === "singed") hit(much); if (what === "hurt" && (kind === "landing" || kind === "crash" || kind === "struck")) { const had = life.left; hit(harm(kind, much)); if (kind === "crash" && had && !life.left) { smashed = uni.uT.value; thrown = false; } else if (kind === "crash" && much > health.smash.from) lies(-1); } });
   return {
     leaves: (): number => law.leaves,
     /** It goes on the bill and brings no new leaf. */
@@ -171,7 +171,9 @@ export const wanted = (site: Site, sound: ReturnType<typeof whistle>, caught: ()
         words = tells(end.chose);
         if (!end.hurt) { owes = bill(sheet, prices(), again, insurance, { regrets: end.chose === "sorry", old: past() }); if (!sheet.has("memorial")) said.add("Arrested", owes.map((r) => `${r.says} ${r.value}`.trim()).join(", ")); }
       }
-      if (!life.left && end?.kind !== "caught" && was !== "caught") { end = { kind: "caught", since: t, ride: "", hurt: true }; words = blown ? "" : tells("down"); caught(); lies(-1); owes = []; if (!blown) happen("down"); else if (sheet.has("wrecked")) { owes = bill(sheet, prices(), again, insurance, { old: past() }).filter((r) => !r.aside); purse.fined(due(sheet, prices(), again, past())); } blown = false; }
+      const fresh = !life.left && t - smashed < health.smash.watches;
+      if (!life.left && !thrown && t - smashed < health.smash.watches + 1) thrown = lies(-1, Infinity);
+      if (!life.left && !fresh && end?.kind !== "caught" && was !== "caught") { end = { kind: "caught", since: t, ride: "", hurt: true }; words = blown ? "" : tells("down"); caught(); if (!thrown) lies(-1, Infinity); thrown = false; owes = []; if (!blown) happen("down"); else if (sheet.has("wrecked")) { owes = bill(sheet, prices(), again, insurance, { old: past() }).filter((r) => !r.aside); purse.fined(due(sheet, prices(), again, past())); } blown = false; }
       if (end?.kind === "lost" && was !== "lost") { if (!sheet.has("memorial")) { happen("lost", "", top); mail = { rows: bill(sheet, prices(), again, insurance, { old: past(), sent: past() ? 1 : 5 }).filter((r) => !r.aside), until: t + MAILS }; } blank(); }
       if (end?.kind === "caught" && !end.hurt && was !== "caught") {
         if (!sheet.has("memorial")) happen("caught", "", top);
@@ -182,7 +184,7 @@ export const wanted = (site: Site, sound: ReturnType<typeof whistle>, caught: ()
         const sum = Math.max(1, due(sheet, prices(), again, past()));
         if (sheet.has("memorial")) purse.fined(sum); else happen("fined", "", sum);
         keeps(top, t);
-        lies(1);
+        lies(1, Infinity);
       }
       if (!law.leaves) top = 0;
       if (goes && was === "caught") freed(goes);
