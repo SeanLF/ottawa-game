@@ -95,7 +95,7 @@ const Clothes = ({ r }: { r: Recipe }) => {
   </>;
 };
 /** Everything he can choose about himself, and himself beside it, large. */
-export const Maker = ({ inside, head }: { inside: Inside; head: ReactNode }) => {
+export const Maker = ({ inside, head, first }: { inside: Inside; head: ReactNode; /** What stands before the body: somebody ready-made. */ first?: ReactNode }) => {
   const r = useSyncExternalStore(world.on, () => world.get().who), [chose, go] = useState<(typeof PARTS)[number]>("body"), [table, know] = useState<Table | null>(null), { page } = says, small = isYoung(r.age), parts = small ? SHORT : PARTS, part = parts.includes(chose) ? chose : "body", had = useRef<Partial<Record<Body, Recipe>>>({}), once = useRef<Partial<Record<`${Body} ${Age}`, Recipe>>>({});
   useEffect(() => { void measured().then(know, () => undefined); }, []);
   return (
@@ -104,6 +104,7 @@ export const Maker = ({ inside, head }: { inside: Inside; head: ReactNode }) => 
       <div ref={inside} tabIndex={-1} className="-mx-4 min-h-0 overflow-y-auto overscroll-contain px-4 pt-3 pb-14 scroll-pt-14 scroll-pb-18 outline-none [mask-image:linear-gradient(#0000,#000_.75rem,#000_calc(100%-3.5rem),#0000)]">
         {head}
         <ul className="mb-6 -ml-3 flex flex-wrap gap-1">{parts.map((id) => <li key={id}><Button variant="ghost" aria-current={id === part || undefined} onClick={() => go(id)} className={cn("h-10 rounded-full px-4 text-[.9375rem] max-sm:px-3 font-semibold", FOCUS, id === part && "bg-pressed")}>{says.parts[id]}</Button></li>)}</ul>
+        {part === "body" && first}
         {part === "body" && <Part><Bodies now={r.body} age={r.age} pick={(body) => { if (body === r.body) return; had.current[r.body] = r; world.set({ who: bodied(r, body, had.current[body]) }); }} /></Part>}
         {part === "body" && <Part title={page.age}>
           <Pills all={AGED} now={r.age} pick={(age) => { if (age === r.age) return; once.current[`${r.body} ${r.age}`] = r; world.set({ who: grown(r, age, once.current[`${r.body} ${age}`]) }); }} />

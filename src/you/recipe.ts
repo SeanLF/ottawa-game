@@ -1,7 +1,8 @@
+import { isYoung } from "./young.ts";
 import { z } from "zod";
 import wardrobe from "../people/wardrobe.json" with { type: "json" };
 import { AGES, ages, type Age, facesAt } from "./ages.ts";
-import { type Body, COSTUMES, type Costume, costumeOf, type Outfit, OUTFITS, outfits } from "./costumes.ts";
+import { type Body, COSTUMES, type Costume, costumeOf, earns, type Outfit, OUTFITS, outfits } from "./costumes.ts";
 import rows from "./parts.json" with { type: "json" };
 import { FIRST, ids } from "./people.ts";
 
@@ -30,6 +31,11 @@ export const settled = (r: Recipe): Recipe => {
 /** The outfit put on, and which one he has on now. */
 export const outfitted = (r: Recipe, id: Outfit): Recipe => asked.parse({ ...r, ...outfits[id][r.body], costume: "none" });
 export const outfitOf = (r: Recipe): Outfit | null => (r.costume === "none" ? OUTFITS.find((id) => Object.entries(outfits[id][r.body]).every(([k, v]) => r[k as keyof Recipe] === v)) ?? null : null);
+/** What he wears once he has earned something new, or null when nothing among it can be worn. */
+export const given = (r: Recipe, had: Readonly<Record<string, unknown>>, won: Readonly<Record<string, unknown>>): Recipe | null => {
+  const fresh = (id: Parameters<typeof earns>[0]): boolean => { const by = earns(id); return by !== null && by.feat in won && !(by.feat in had); }, costume = COSTUMES.find(fresh), outfit = isYoung(r.age) ? undefined : OUTFITS.find(fresh);
+  return costume ? { ...r, costume } : outfit ? outfitted(r, outfit) : null;
+};
 /** The other body with the same skin, colours, eyes and glasses, in what that body had on before. */
 export const bodied = (r: Recipe, body: Body, had?: Recipe): Recipe => settled({ ...r, ...(had && { face: had.face, hair: had.hair, top: had.top, trousers: had.trousers, beard: had.beard }), body });
 /** The same person at another age. A face of that age, and grey hair, only when he has none yet; `had` is how he was at that age before. */
