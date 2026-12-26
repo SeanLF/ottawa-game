@@ -5,7 +5,7 @@ import { FIRST, ids } from "./people.ts";
 
 export type Body = "woman" | "man";
 /** A colour that was picked, or "own": the one that the thing has in the picture it comes from. */
-const picked = <T extends string>(of: Record<T, unknown>) => z.preprocess((v) => (typeof v === "string" && Object.hasOwn(of, v) ? v : "own"), z.custom<"own" | T>());
+const picked = <T extends string>(of: Record<T, unknown>) => z.enum(["own", ...(Object.keys(of) as T[])]).catch("own" as never);
 /** Who he is, as the choices that he made. Faces, hair, tops and trousers are called after the person of the library they come from. */
 const asked = z.object({
   body: z.enum(["woman", "man"]), face: z.string(), skin: picked(rows.skins), hair: z.string(), hairColour: picked(rows.hairColours), eyes: picked(rows.eyes),
