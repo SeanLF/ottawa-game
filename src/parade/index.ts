@@ -30,8 +30,8 @@ const nowhere = (): Place => ({ x: 0, y: 0, face: 0, pace: 1, walks: 0 });
 const handsOf = (does: Does): Matrix4[][] => ([1, -1] as const).flatMap((side) => (handAt(does, side, 0)?.way ? [Array.from({ length: FINE }, (_, k) => { const { spot, way = [0, 1, 0] } = handAt(does, side, k / FINE * 4)!; return new Matrix4().compose(new Vector3(...spot), new Quaternion().setFromUnitVectors(UP, new Vector3(...way)), new Vector3(1, 1, 1)); })] : []));
 export const parade = async (scene: Scene, height: (x: number, y: number) => number | null, crowd: () => Folk | null) => {
   const folk = await company(scene), tune = tunes(), rounds: Man["ring"][] = [], none: typeof rounds = [], casts = new Map<string, Troop[] | null>(), first = now0(), centre = nowhere(), band = { x: 0, y: 0, face: 0, half: 0, quiet: false };
-  let turn = idle(), tools: Map<Gear, InstancedMesh> | null = null, was = -1, taught: Promise<void> | null = null;
-  /** Where he was, and since when he is here: whoever has just arrived finds them on their way to him, and not at home. */
+  let turn = idle(), tools: Map<Gear, InstancedMesh> | null = null, was = -1, before: string | null = null, taught: Promise<void> | null = null;
+  /** Where he was, and since when he is here: whoever has just arrived finds them on their way to him, and not at home. It counts anew when their hour comes and when they are ready, or somebody who waits on the spot and looks would never see them begin. */
   const here = { x: 1e9, y: 1e9, since: 0 };
   const toolsOf = (): Map<Gear, InstancedMesh> => { const material = look(); return new Map(GEAR.map((g) => { const many = table.people.reduce((n, { does }) => n + Number(GEARS[does].chest === g) + (GEARS[does].hand === g ? handsOf(does).length : 0), 0), mesh = Object.assign(new InstancedMesh(shapeOf(g), material, many), { frustumCulled: false, count: 0, visible: false, receiveShadow: true, name: `band ${g}` }); scene.add(mesh); return [g, mesh] as const; })); };
   const manOf = async (p: One): Promise<Man> => {
@@ -44,6 +44,7 @@ export const parade = async (scene: Scene, height: (x: number, y: number) => num
     const cast: Troop[] = [];
     for (const unit of units) { const men: Man[] = []; for (const p of unit.people) men.push(await manOf(p)); cast.push({ unit, now: now0(), men }); }
     casts.set(name, cast);
+    here.since = was;
   };
   const whole = new Matrix4(), chest = new Matrix4(), back = new Matrix4(), tool = new Matrix4(), at = new Vector3(), spin = new Quaternion(), size = new Vector3();
   const holds = (g: Gear, m: Matrix4): void => { const mesh = tools?.get(g); if (!mesh) return; mesh.setMatrixAt(mesh.count, m); mesh.count += 1; mesh.visible = true; };
@@ -77,12 +78,13 @@ export const parade = async (scene: Scene, height: (x: number, y: number) => num
       plays("parade", 0);
       if (Math.hypot(me.x - here.x, me.y - here.y) > LEAPS) here.since = t;
       here.x = me.x; here.y = me.y;
+      if (due !== before) { before = due; if (!turn.way) here.since = t; }
       if (!name) { if (rounds.length) clears(); turn = turned(turn, dt, { due, over: 0, wet: false, sees: false }); return; }
       const show = showOf(name), mid = middle(show, turn.way ? turn.since : 0), far = Math.hypot(mid.x - me.x, mid.y - me.y), cast = casts.get(name);
       if (cast === undefined && far < table.reach) { casts.set(name, null); musters(name, show).catch((e: unknown) => { casts.delete(name); console.warn("no parade", name, String(e)); }); }
       if (old) turn = idle();
       else if (cast || turn.way) turn = turned(turn, dt, { due, over: show.over, wet: wet > table.wet, sees: !(turn.way === null && t - here.since < FRESH) && inView(me, mid, { close: CLOSE, far: show.sees, high: HIGH }) });
-      if (turn.way && (here.since === t || turn.since === 0 && t - here.since < FRESH)) turn.since = meets(show.units[0].march, me) || turn.since;
+      if (turn.way && (here.since === t || turn.since === 0 && t - here.since < FRESH)) turn.since = meets(show.units[0].march, me, show.near) || turn.since;
       clears();
       if (!turn.way || !cast || !layers().people) return;
       for (const { unit, now } of cast) nowOf(unit.march, turn.since, now);

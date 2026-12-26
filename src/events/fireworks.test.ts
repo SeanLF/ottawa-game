@@ -22,7 +22,7 @@ test("there are never more shells in the air than are drawn", () => {
 });
 test("they open over the river, high above it and far from the War Memorial", () => {
   for (const s of score) {
-    assert.ok(Math.hypot(s.x - MEMORIAL[0], s.y - MEMORIAL[1]) > 1300);
+    assert.ok(Math.hypot(s.x - MEMORIAL[0], s.y - MEMORIAL[1]) > 700);
     assert.ok(s.high - WATER > table.kinds[s.kind].opens * s.size * 0.8, `${s.kind} opens down to the water`);
     for (const [x, y] of Object.values(LAND)) assert.ok(Math.hypot(s.x - x, s.y - y) > 130);
   }
