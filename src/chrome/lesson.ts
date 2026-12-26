@@ -16,7 +16,7 @@ export const lesson = (world: World, /** After the last lesson. */ ended: () => 
   let m = begins ? fresh() : restored(localStorage.getItem(KEY)), on = begins || !still, kept = saved(m), drawn = "", trouble = false, offer: Offer | null = null, was = { ...me, trip: false, open: false, ride: record.get().ride, style: record.get().style };
   let up = 0, down = 0, against = 0, rests = 0, far = 0, alone = 0, hops = 0, freed = 0;
   const draw = () => {
-    const hint = on ? hintOf(m, input.device(), offer) : null, step = see("sizing") ? "size" : hint?.id ?? "", text = step + JSON.stringify(hint);
+    const hint = on ? hintOf(m, input.device(), offer, !input.mice()) : null, step = see("sizing") ? "size" : hint?.id ?? "", text = step + JSON.stringify(hint);
     if (text === drawn) return;
     drawn = text;
     show("hint", hint);

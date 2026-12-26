@@ -75,7 +75,7 @@ export const Wheel = () => {
         })}
         <div className="absolute inset-0 m-auto flex size-54 flex-col items-center justify-center rounded-full px-4 text-center"><Hub s={s} says={says} /></div>
       </div>
-      <ul className="touch:hidden absolute bottom-[max(1rem,calc(50%-19rem))] flex gap-5 rounded-full bg-[#0c0f12]/60 px-4 py-2 text-sm text-muted-foreground *:flex *:items-center *:gap-2">
+      <ul className="thumbs:hidden absolute bottom-[max(1rem,calc(50%-19rem))] flex gap-5 rounded-full bg-[#0c0f12]/60 px-4 py-2 text-sm text-muted-foreground *:flex *:items-center *:gap-2">
         {pad && <li><Keys action="point" />Choose</li>}
         {!pad && !finger && <li><Kbd>1–8</Kbd>Give it a number</li>}
         <li><Keys action="unwheel" />Leave it</li>

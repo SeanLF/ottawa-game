@@ -36,7 +36,7 @@ const Bar = ({ className }: { className: string }) => {
 /** Along the lower edge of the map: how he is, and how much what he drives still takes. */
 export const Life = ({ bare }: { bare: boolean }) => {
   const now = useView("game"), size = useView("map"), [left, of] = now?.hearts ?? WHOLE, way = useWay("status"), rests = left >= of && now?.steel === undefined && !now?.counts.length && !now?.leaves, shown = useShown("status", `${left} ${now?.steel ?? ""}`, STAYS.health, rests), away = size === "large" || !!now?.end || !!now?.drained || way === "never";
-  return <div data-map={size} aria-hidden={!shown || away} className={cn(sized, "info absolute right-3.5 bottom-0.75 h-2.5! transition-opacity duration-300 max-sm:bottom-[calc(var(--foot)-.8rem)] touch:right-auto! touch:bottom-auto! touch:left-3.5", bare ? "touch:top-3.5" : "touch:top-[calc(var(--h)+1.05rem)]", (!shown || away) && "opacity-0")}><Bar className="h-full" /></div>;
+  return <div data-map={size} aria-hidden={!shown || away} className={cn(sized, "info absolute right-3.5 bottom-0.75 h-2.5! transition-opacity duration-300 max-sm:bottom-[calc(var(--foot)-.8rem)] thumbs:right-auto! thumbs:bottom-auto! thumbs:left-3.5", bare ? "thumbs:top-3.5" : "thumbs:top-[calc(var(--h)+1.05rem)]", (!shown || away) && "opacity-0")}><Bar className="h-full" /></div>;
 };
 /** His money, under the menu: what he has, and what just came or went. While the wheel is open his health stands with it, for the wheel covers the map. */
 const Purse = () => {
@@ -74,4 +74,4 @@ export const Held = () => {
   );
 };
 /** Bottom left: the news on top, then what he holds, then the music. One stack, so nothing leaves a hole. */
-export const Corner = ({ away, children }: { away: boolean; children: ReactNode }) => <div className={cn("pointer-events-none! absolute bottom-3.5 left-3.5 z-10 flex flex-col items-start *:pointer-events-auto max-sm:bottom-24 touch:top-[calc(anchor(--where_bottom,11.5rem)+.75rem)] touch:bottom-auto!", away && "invisible")}>{children}</div>;
+export const Corner = ({ away, children }: { away: boolean; children: ReactNode }) => <div className={cn("pointer-events-none! absolute bottom-3.5 left-3.5 z-10 flex flex-col items-start *:pointer-events-auto max-sm:bottom-24 thumbs:top-[calc(anchor(--where_bottom,11.5rem)+.75rem)] thumbs:bottom-auto!", away && "invisible")}>{children}</div>;

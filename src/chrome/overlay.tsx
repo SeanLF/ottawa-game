@@ -41,9 +41,9 @@ const useBare = (): boolean => { const kept = useSyncExternalStore(ease.on, () =
 const Where = () => {
   const bare = useBare(), place = useView("place"), size = useView("map"), named = useView("named");
   return (
-    <div data-map={size} className={cn(sized, named && "info", "[anchor-name:--where] pointer-events-none! absolute right-3.5 bottom-3.5 mb-2 h-auto! px-1 transition-[width,translate] duration-220 ease-sheet motion-reduce:transition-none max-sm:bottom-(--foot) touch:top-[calc(var(--h)+1.9rem)] touch:right-auto! touch:bottom-auto! touch:left-3.5 touch:translate-y-0!", !bare && "translate-y-[calc(-1*var(--h))]", size === "large" && "hidden")}>
-      <p ref={bind("work")} className="mb-0.5 text-right touch:text-left text-[0.8125rem] leading-tight text-balance empty:hidden" />
-      <div className="flex justify-end gap-2 touch:justify-start">
+    <div data-map={size} className={cn(sized, named && "info", "[anchor-name:--where] pointer-events-none! absolute right-3.5 bottom-3.5 mb-2 h-auto! px-1 transition-[width,translate] duration-220 ease-sheet motion-reduce:transition-none max-sm:bottom-(--foot) thumbs:top-[calc(var(--h)+1.9rem)] thumbs:right-auto! thumbs:bottom-auto! thumbs:left-3.5 thumbs:translate-y-0!", !bare && "translate-y-[calc(-1*var(--h))]", size === "large" && "hidden")}>
+      <p ref={bind("work")} className="mb-0.5 text-right thumbs:text-left text-[0.8125rem] leading-tight text-balance empty:hidden" />
+      <div className="flex justify-end gap-2 thumbs:justify-start">
       {named ? <b className="shrink-0 font-semibold whitespace-nowrap">{place}</b> : <Skeleton className="my-0.75 h-3 w-24 bg-white/70 motion-reduce:animate-none" />}
       <span ref={bind("pace")} className="shrink-0 tabular-nums" />
       </div>
@@ -51,11 +51,11 @@ const Where = () => {
   );
 };
 /** What the Mounties hold against him stands over the map, where their dots are. */
-const Hunted = () => { const size = useView("map"), bare = useBare(); return <div data-map={size} className={cn(sized, "pointer-events-none! absolute right-3.5 bottom-3.5 h-auto! max-sm:bottom-(--foot) touch:top-3.5 touch:right-auto! touch:bottom-auto! touch:left-3.5 touch:translate-y-0!", !bare && "translate-y-[calc(-1*var(--h))]", size === "large" && "hidden")}><Leaves className="absolute right-0 bottom-8 w-max touch:right-auto touch:bottom-auto touch:left-[calc(100%+1rem)] touch:top-0 touch:flex-row-reverse" /></div>; };
+const Hunted = () => { const size = useView("map"), bare = useBare(); return <div data-map={size} className={cn(sized, "pointer-events-none! absolute right-3.5 bottom-3.5 h-auto! max-sm:bottom-(--foot) thumbs:top-3.5 thumbs:right-auto! thumbs:bottom-auto! thumbs:left-3.5 thumbs:translate-y-0!", !bare && "translate-y-[calc(-1*var(--h))]", size === "large" && "hidden")}><Leaves className="absolute right-0 bottom-8 w-max thumbs:right-auto thumbs:bottom-auto thumbs:left-[calc(100%+1rem)] thumbs:top-0 thumbs:flex-row-reverse" /></div>; };
 const MapCard = ({ chart, north }: { chart: MiniMap; north: () => void }) => {
   const bare = useBare(), size = useView("map"), held = useView("held"), pad = useView("device") === "pad", large = size === "large", drawn = useView("drawn");
   return (
-    <Card role="region" aria-label="Map" data-map={size} onPointerEnter={chart.enter} onPointerLeave={chart.leave} className={cn(sized, "absolute right-3.5 bottom-3.5 z-10 gap-0 rounded-xl bg-[#f4f2ed] py-0 dark:bg-[#23262a] shadow-lift ring-0 transition-[width,height,bottom] duration-220 ease-sheet contain-strict has-[canvas:focus-visible]:shadow-aim motion-reduce:transition-none max-sm:bottom-(--foot) data-[map=large]:bottom-[calc(var(--foot)+var(--under))] touch:data-[map=small]:top-3.5 touch:data-[map=small]:right-auto touch:data-[map=small]:bottom-auto touch:data-[map=small]:left-3.5", bare && "invisible")}>
+    <Card role="region" aria-label="Map" data-map={size} onPointerEnter={chart.enter} onPointerLeave={chart.leave} className={cn(sized, "absolute right-3.5 bottom-3.5 z-10 gap-0 rounded-xl bg-[#f4f2ed] py-0 dark:bg-[#23262a] shadow-lift ring-0 transition-[width,height,bottom] duration-220 ease-sheet contain-strict has-[canvas:focus-visible]:shadow-aim motion-reduce:transition-none max-sm:bottom-(--foot) data-[map=large]:bottom-[calc(var(--foot)+var(--under))] thumbs:data-[map=small]:top-3.5 thumbs:data-[map=small]:right-auto thumbs:data-[map=small]:bottom-auto thumbs:data-[map=small]:left-3.5", bare && "invisible")}>
       {!drawn && <Skeleton className="absolute inset-0 rounded-none motion-reduce:animate-none" />}
       <div ref={(e) => { e?.append(chart.element); }} className="contents" />
       {large && <small className="pointer-events-none absolute bottom-1 left-2 text-[0.625rem] text-foreground/60">© OpenStreetMap</small>}

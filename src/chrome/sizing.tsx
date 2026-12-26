@@ -72,7 +72,7 @@ const Who = ({ done, more }: { done: () => void; /** To every detail. */ more: (
       <h2 className="mb-4 text-xl leading-7 font-semibold">{words.who}</h2>
       <Faces className="grid-cols-4" chosen={() => { if (performance.now() - since.current > GUARD) done(); }} />
       <div className="mt-3 flex gap-2.5"><Button variant="ghost" onClick={() => { roll(); more(); }} className={pill}>{names.says.page.surprise}</Button><Button variant="ghost" onClick={more} className={pill}>{names.says.page.details}</Button></div>
-      <p className="mt-5 flex justify-center gap-6 text-[.9375rem] text-muted-foreground touch:hidden"><span className="flex items-center gap-2"><Cap keys={["ArrowLeft", "ArrowUp", "ArrowDown", "ArrowRight"]} buttons={["Gamepad_Left2D"]} />Choose</span><span className="flex items-center gap-2"><Cap keys={["Enter"]} buttons={["Gamepad_FaceButton_Bottom"]} />Take</span></p>
+      <p className="mt-5 flex justify-center gap-6 text-[.9375rem] text-muted-foreground thumbs:hidden"><span className="flex items-center gap-2"><Cap keys={["ArrowLeft", "ArrowUp", "ArrowDown", "ArrowRight"]} buttons={["Gamepad_Left2D"]} />Choose</span><span className="flex items-center gap-2"><Cap keys={["Enter"]} buttons={["Gamepad_FaceButton_Bottom"]} />Take</span></p>
     </Card>
   );
 };

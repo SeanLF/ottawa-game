@@ -49,7 +49,7 @@ export const Search = ({ world, visit, clear }: { world: World; visit: (plan: Pl
   return (
     <Command role="search" label="Search streets and places" shouldFilter={false} vimBindings={false} loop onKeyDown={(e) => { e.stopPropagation(); if (e.key === "Escape") { if (text) setText(""); else field.current?.blur(); } else if (e.key === "Enter" && !e.nativeEvent.isComposing) { e.preventDefault(); enter(); } }} value={at} onValueChange={setMarked} className={cn("w-42 shadow-lift transition-[width,background-color,box-shadow] hover:bg-hover hover:shadow-raise duration-200 ease-sheet focus-within:w-72 focus-within:ring-2 focus-within:ring-ring motion-reduce:transition-none max-sm:focus-within:w-[min(18rem,calc(100vw-9.25rem))]", typing && "fixed bottom-[calc(var(--foot)+env(safe-area-inset-bottom))] left-1/2 w-auto! -translate-x-1/2 rounded-2xl bg-popover p-3.5 pt-2 shadow-sheet ring-0! transition-none hover:bg-popover")}>
       <CommandInput ref={field} value={text} onValueChange={(v) => write(() => v)} inputMode={pad ? "none" : undefined} placeholder="Search" enterKeyHint="go" onFocus={load} onBlur={leave}>
-        {!open && <Shown on={!pad} className="touch:hidden"><Kbd>/</Kbd></Shown>}
+        {!open && <Shown on={!pad} className="thumbs:hidden"><Kbd>/</Kbd></Shown>}
       </CommandInput>
       {open && (
         <CommandList className={typing ? cn("-mx-3.5 max-h-[calc(100dvh-5*var(--key)-14rem)] shrink-0 px-3.5", far ? "h-[8.5625rem]" : "h-[10.625rem]") : "max-h-[min(20rem,calc(100dvh-7.5rem))]"} onPointerDown={(e) => e.preventDefault()}>

@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
 @custom-variant touch (@media (hover: none));
+@custom-variant thumbs (:root[data-device="touch"] &);
 @custom-variant slim (@media (max-width: 767px) and (orientation: portrait));
 @custom-variant low (@media (max-height: 500px) and (orientation: landscape));
 @custom-variant aimed (&:is([data-by="keys"] [data-here], [data-by="keys"] [data-slot="command-item"][data-selected="true"]));

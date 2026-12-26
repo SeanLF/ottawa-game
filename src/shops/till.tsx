@@ -45,7 +45,7 @@ const Counter = ({ name, trade, inside }: { name: string; trade: Trade; inside: 
             : <p className="grid min-h-[55dvh] place-content-center text-center text-lg font-semibold text-balance">You have nothing that this shop buys.</p>}
         </Page>
       </TabsContent>
-      <footer className={cn("flex h-16 shrink-0 items-center justify-end gap-5 border-t border-border text-sm text-muted-foreground touch:hidden")}>
+      <footer className={cn("flex h-16 shrink-0 items-center justify-end gap-5 border-t border-border text-sm text-muted-foreground thumbs:hidden")}>
         <span className="flex items-center gap-2"><Cap keys={["ArrowLeft", "ArrowUp", "ArrowDown", "ArrowRight"]} buttons={["Gamepad_Left2D"]} />Choose</span>
         <span className="flex items-center gap-2"><Cap keys={["Escape"]} buttons={["Gamepad_FaceButton_Right"]} />Close</span>
       </footer>

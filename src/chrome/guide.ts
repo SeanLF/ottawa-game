@@ -97,11 +97,11 @@ export const calm = (m: Memory, who: Who): boolean => !m.trouble && m.t < patien
 
 export interface Hint { id: string; title: string; way: Way | null; says: string; small: boolean; slow: boolean; yes: boolean; step: readonly [number, number] | null }
 export interface Offer { action: string; says: string }
-export const hintOf = (m: Memory, who: Who, offer: Offer | null = null): Hint | null => {
+export const hintOf = (m: Memory, who: Who, offer: Offer | null = null, /** Keys, but nothing to point with: there a finger looks around. */ bare = false): Hint | null => {
   const { now } = m, r = now && rows.get(now.id);
   if (!now) return null;
   if (now.id === ALL) return { id: ALL, title: "", way: null, says: all.says[who], small: true, slow: false, yes: false, step: null };
-  const own = r?.ways[who], at = lessons.findIndex((l) => l.id === now.id), mine = lessons.filter((l) => l.ways[who]);
+  const mouse = bare && who === "mouse" && !r?.ways.mouse?.action ? r?.ways.touch : undefined, own = mouse ?? r?.ways[who], at = lessons.findIndex((l) => l.id === now.id), mine = lessons.filter((l) => l.ways[who]);
   if (!r || !own) return null;
   const slow = own.slow !== undefined && (m.t - now.since > patience.slow || (m.told[nameOf(who, r)] ?? 0) > 1), taken = "offered" in r && r.offered && offer ? offer : null;
   return { id: r.id, title: taken?.says ?? r.title, way: { ...own, ...(taken && { action: taken.action }) }, says: ((slow && own.slow) || own.says).replace("{offer}", `{${taken?.action ?? own.action}}`), small: m.quick, slow, yes: now.yes !== null, step: at < 0 ? null : [mine.findIndex((l) => l.id === now.id), mine.length] };

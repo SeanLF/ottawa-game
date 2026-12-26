@@ -1,5 +1,6 @@
 import { cn } from "cn";
 import type { CSSProperties, ReactNode } from "react";
+import { input } from "../controls";
 import { isPadKey, keyOn } from "../controls/family.ts";
 import { keyName } from "../controls/resolve.ts";
 import { cap } from "./glyphs";
@@ -68,6 +69,6 @@ const Finger = ({ way: { moves } }: { way: Way }) => (
 );
 /** His own device with the one part lit, moving as the hand moves. */
 export const Drawing = ({ way, slow, yes, className }: { way: Way; slow: boolean; yes: boolean; className?: string }): ReactNode => {
-  const device = useView("device"), Own = device === "pad" ? Pad : device === "touch" ? Finger : way.action ? Keyboard : Mouse;
+  const device = useView("device"), Own = device === "pad" ? Pad : device === "touch" ? Finger : way.action ? Keyboard : input.mice() ? Mouse : Finger;
   return <div data-drawing data-slow={slow || undefined} data-yes={yes || undefined} className={cn("[--lit:#1a7bf2] data-yes:[--lit:#30a852]", className)}><Own key={device + way.moves + (way.action ?? "")} way={way} /></div>;
 };

@@ -54,12 +54,17 @@ const ended = new Map<string, number>();
 let frames = 0;
 addEventListener("keyup", (e) => { if (counts.has(e.code)) ended.set(e.code, frames + 1); });
 addEventListener("blur", () => { counts.clear(); ended.clear(); thumb.on.clear(); thumb.at = [0, 0]; thumb.far = false; });
-addEventListener("pointerdown", (e) => use(e.pointerType === "mouse" ? "mouse" : "touch"), true);
+/** Who has a keyboard or a controller at a tablet still looks around and taps with a finger. That alone does not bring the buttons for the thumbs back: only a finger where the stick lies does, or one after a while without a key. */
+const KEYS = 20_000;
+let keyed = -Infinity, mice = matchMedia("(hover: hover)").matches;
+const thumbs = (e: PointerEvent): boolean => device === "touch" || performance.now() - keyed > KEYS || (e.target instanceof HTMLCanvasElement && e.clientX < innerWidth * 0.3 && e.clientY > innerHeight * 0.6);
+addEventListener("keydown", () => { keyed = performance.now(); }, true);
+addEventListener("pointerdown", (e) => { if (e.pointerType === "mouse") { mice = true; use("mouse"); } else if (thumbs(e)) use("touch"); }, true);
 addEventListener("pointermove", (e) => {
   if (e.pointerType !== "mouse" || device === "mouse") return;
   const next = stirred(trail, { x: e.clientX, y: e.clientY, at: e.timeStamp }, Object.keys(padSticks).some((k) => down.has(k as PadStick)));
   trail = next.trail;
-  if (next.real) use("mouse");
+  if (next.real) { mice = true; use("mouse"); }
 }, true);
 
 const level = (k: string) => k in padButtons ? held?.buttons[padButtons[k as PadButton]]?.value ?? 0 : 1;
@@ -80,6 +85,8 @@ const hold = (action: string) => { const c = active.find((one) => one.action ===
 let running = loose;
 export const input = {
   device: () => device,
+  /** Whether there is a mouse or a trackpad. A tablet with only a keyboard turns him by finger. */
+  mice: () => mice,
   /** Whether he runs: a tap of the key keeps him running until he stops. */
   hurries: () => running.on,
   family: () => pad.family,
@@ -126,6 +133,7 @@ export const input = {
       const now = padOf(held.id), other = now.says !== pad.says;
       pad = now;
       if (other && device === "pad") tell();
+      keyed = performance.now();
       if (taken(was, down)) use("pad");
     }
     for (const k of was) if (!down.has(k)) counts.delete(k);

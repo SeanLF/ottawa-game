@@ -67,7 +67,7 @@ export const Order = ({ shop: { name, pours }, menu, inside }: { shop: Shop; men
           </section>
         ))}
       </Page>
-      <footer className="flex h-16 shrink-0 items-center justify-end gap-5 border-t border-border text-sm text-muted-foreground touch:hidden">
+      <footer className="flex h-16 shrink-0 items-center justify-end gap-5 border-t border-border text-sm text-muted-foreground thumbs:hidden">
         <span className="flex items-center gap-2"><Cap keys={["ArrowLeft", "ArrowUp", "ArrowDown", "ArrowRight"]} buttons={["Gamepad_Left2D"]} />Choose</span>
         <span className="flex items-center gap-2"><Cap keys={["Enter"]} buttons={["Gamepad_FaceButton_Bottom"]} />Order</span>
         <span className="flex items-center gap-2"><Cap keys={["Escape"]} buttons={["Gamepad_FaceButton_Right"]} />Close</span>

@@ -141,7 +141,7 @@ const Foot = ({ tab, inside, deeds }: { tab: Tab; inside: Inside; deeds: Deeds }
   return (
     <footer className="flex h-16 shrink-0 items-center justify-between gap-6 border-t border-border">
       <div className="-ml-3 flex">{own("guide", "Show me around", "figure.walk", deeds.lesson.start)}{asks && own("tell", "Ask for a change", "square.and.pencil", deeds.tell)}{own("link", "Copy a link", "location.fill", deeds.link)}</div>
-      <ul className="flex gap-5 text-sm text-muted-foreground touch:hidden max-lg:hidden">
+      <ul className="flex gap-5 text-sm text-muted-foreground thumbs:hidden max-lg:hidden">
         {moves.map((m) => { const { says, keys, buttons } = MOVES[m], arrows = m === "scroll" && leads === "scroll" ? ["ArrowUp", "ArrowDown"] : keys; return (pad ? buttons : arrows).length > 0 && <Fragment key={m}>{tip(says, arrows, buttons)}</Fragment>; })}
         {tip("Close", ["Escape"], ["Gamepad_FaceButton_Right"])}
       </ul>

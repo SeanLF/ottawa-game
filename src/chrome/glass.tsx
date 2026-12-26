@@ -52,14 +52,13 @@ const Push = ({ action, says, symbol, once = false, calls = false, place }: Key 
   );
 };
 const UP: Key = { action: "rise", says: "Up", symbol: "arrowshape.up.fill" }, DOWN: Key = { action: "sink", says: "Down", symbol: "arrowshape.down.fill" }, FLY: Key = { action: "rise", says: "Fly", symbol: "bird.fill" }, FIRE: Key = { action: "fire", says: "Fire", symbol: "scope" }, HORN: Key = { action: "signal", says: "Horn", symbol: "speaker.wave.2.fill" }, OFF: Key = { action: "board", says: "Get off", symbol: "figure.walk" }, BRAKE: Key = { action: "jump", says: "Brake", symbol: "hand.raised.fill" };
-/** Held it takes him up into the air, as the space bar does; where "Fly" stands beside it, it only hops. */
-const jumps = (once: boolean): Key => ({ action: "jump", says: "Jump", symbol: "arrowshape.up.fill", once });
-/** The buttons of the moment, the most needed first. */
+const HOP: Key = { action: "jump", says: "Jump", symbol: "arrowshape.up.fill", once: true };
+/** The buttons of the moment, the most needed first, and no more than that. On foot a tap of "Fly" hops, as the space bar does, so a jump needs no button of its own. */
 const keysOf = (now: { ride: Ride; high: boolean; inside: boolean; armed: boolean; horn: boolean; calls: boolean }): Key[] => {
   const use: Key = { action: "arms", says: "Use", symbol: "hand.tap", calls: now.calls }, fire = now.armed ? [FIRE] : [];
-  if (now.ride !== "walk") { const own = rows[now.ride]; return [...fire, own.engine || own.motor ? BRAKE : jumps(true), OFF, ...(now.horn ? [HORN] : now.calls ? [use] : [])]; }
+  if (now.ride !== "walk") { const own = rows[now.ride]; const horn = now.horn ? [HORN] : []; return own.engine || own.motor ? [...fire, BRAKE, OFF, ...horn] : [...fire, ...horn, OFF, HOP]; }
   if (now.high) return [...fire, UP, DOWN, ...(now.calls ? [use] : [])];
-  return now.armed ? [FIRE, use, jumps(false)] : [jumps(!now.inside), use, ...(now.inside ? [] : [FLY])];
+  return [...fire, use, ...(now.inside ? [] : [FLY])];
 };
 /** For a screen without keys: his left thumb walks, his right one has what the moment needs. */
 export const Glass = () => {
@@ -72,7 +71,7 @@ export const Glass = () => {
     <>
       <Stick />
       <div className="pointer-events-none! absolute right-5 bottom-5 size-52 *:pointer-events-auto touch-none">
-        {all.map((key, n) => key && <Push key={PLACES[n]} {...key} place={PLACES[n]} />)}
+        {all.map((key, n) => key && <Push key={key.says} {...key} place={PLACES[n]} />)}
         <Button variant="pill" size="round" aria-label="Quick wheel" className={cn("absolute flex-col gap-0 opacity-90", PLACES[3])} onClick={wheel.open}><img src={held} alt="" draggable={false} className="h-8 w-11 object-contain" /><span className="text-xs leading-none font-semibold">Items</span></Button>
       </div>
     </>

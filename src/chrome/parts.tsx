@@ -110,7 +110,7 @@ const Round = () => {
 const Stats = ({ children }: { children: ReactNode }) => {
   const large = useView("stats") === "large", busy = [useView("finding"), useView("map") === "large"].some(Boolean);
   return (
-    <Card aria-label="Statistics" role="region" data-large={large || undefined} className={cn("group/stats pointer-events-none absolute top-3.5 left-3.5 z-10 flex-row items-center gap-3 py-2 pr-3 pl-3.5 text-[0.8125rem] tabular-nums shadow-lift ring-0 max-sm:top-19.5 touch:top-50", large && "grid w-66 grid-cols-2 items-baseline gap-x-4 gap-y-1 p-4", busy && "max-sm:hidden")}>
+    <Card aria-label="Statistics" role="region" data-large={large || undefined} className={cn("group/stats pointer-events-none absolute top-3.5 left-3.5 z-10 flex-row items-center gap-3 py-2 pr-3 pl-3.5 text-[0.8125rem] tabular-nums shadow-lift ring-0 max-sm:top-19.5 thumbs:top-16 thumbs:left-68", large && "grid w-66 grid-cols-2 items-baseline gap-x-4 gap-y-1 p-4", busy && "max-sm:hidden")}>
       {children}
     </Card>
   );
