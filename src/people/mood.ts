@@ -23,7 +23,8 @@ export const moodOf = (t: number, seed: number, met: Met | null, talks: number, 
   const sees = met && attends(t, seed, met) ? met : null, smiles = sees && toss(seed, 32) < meets.smiles ? 0.35 * ease(1 - sees.far / meets.far) : 0;
   into.aside = sees ? most(sees.aside, meets.most) + dart(t, seed, 28, 0.02) : dart(t, seed, 28, darts.aside);
   into.up = sees ? most(sees.up, meets.high) : dart(t, seed, 29, darts.up);
-  into.lids = Math.min(1, between(rows.lids, toss(seed, 33)) + 0.55 * Math.max(0, -into.up) + blinks(t, seed));
+  // the lids go with the eyes, down and up, or the one who looks up shows nothing but white
+  into.lids = Math.min(1, Math.max(rows.wide, between(rows.lids, toss(seed, 33)) - 0.8 * into.up) + blinks(t, seed));
   into.mouth = between(rows.mouth, toss(seed, 34)) + smiles;
   into.brow = between(rows.brow, toss(seed, 35)) + 0.15 * talks * Math.sin(t * 1.7 + seed);
   into.jaw = into.round = 0;

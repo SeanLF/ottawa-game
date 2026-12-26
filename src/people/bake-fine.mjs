@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { Document, Logger } from "@gltf-transform/core";
 import { EXTMeshoptCompression } from "@gltf-transform/extensions";
 import { MeshoptEncoder, MeshoptSimplifier } from "meshoptimizer";
-import { BufferAttribute, BufferGeometry, DoubleSide, Ray, Triangle, Vector3 } from "three";
+import { BufferAttribute, BufferGeometry, DoubleSide, Matrix3, Matrix4, Ray, Triangle, Vector3 } from "three";
 import { MeshBVH } from "three-mesh-bvh";
 import rules from "./fine.json" with { type: "json" };
 import { bent, fitted } from "./fitting.mjs";
@@ -12,10 +12,10 @@ import { io } from "./source.mjs";
 
 /**
  * A fine face for everybody of the library: the net of the ICT model on the head that they have, with the same picture, and how it moves.
- * Run: node src/people/bake-fine.mjs <folder of the people> <ICT-FaceKit> <folder of the models> [person ...]
+ * Run: node src/people/bake-fine.mjs <folder of the people> <ICT-FaceKit> <folder with the bodies of the game> <folder for the faces> [person ...]
  * All men share one layout of the picture of a head, and so do all women. So the net is laid on the picture once for each, and a person is only where its corners are: nothing slides, and one face can be mixed with another corner by corner.
  */
-const [PEOPLE, ICT, TO, ...only] = process.argv.slice(2), ict = model(ICT), NONE = -1;
+const [PEOPLE, ICT, BODIES, TO, ...only] = process.argv.slice(2), ict = model(ICT), NONE = -1;
 await Promise.all([MeshoptSimplifier.ready, MeshoptEncoder.ready]);
 const spot = (k) => [ict.at[k * 3], ict.at[k * 3 + 1], ict.at[k * 3 + 2]], mix = (a, b, t) => a.map((v, d) => v + (b[d] - v) * t), minus = (a, b) => a.map((v, d) => v - b[d]), long = (a) => Math.hypot(...a), unit = (a) => { const l = long(a) || 1; return a.map((v) => v / l); }, ease = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 const cut = (squares) => squares.flatMap(([a, b, c, d]) => [[a, b, c], [a, c, d]]), aroundOf = (squares, n) => { const s = Array.from({ length: n }, () => new Set()); for (const q of squares) q.forEach((a, k) => { const b = q[(k + 1) % q.length]; s[a].add(b); s[b].add(a); }); return s.map((v) => [...v]); };
@@ -115,7 +115,26 @@ const bonesOf = (h) => { const kept = keptOf(h.bones); return h.bones.map((_, k)
 const RAYS = 96, AROUND = Array.from({ length: RAYS }, (_, k) => { const r = Math.sqrt((k + 0.5) / RAYS), a = k * 2.399963; return [r * Math.cos(a), r * Math.sin(a), Math.sqrt(1 - r * r)]; });
 const lightAt = (tree, p, n, reach) => { const up = new Vector3(...n), side = new Vector3(Math.abs(up.x) > 0.9 ? 0 : 1, Math.abs(up.x) > 0.9 ? 1 : 0, 0).cross(up).normalize(), fore = new Vector3().crossVectors(up, side), ray = new Ray(); let open = 0; for (const [x, y, z] of AROUND) { ray.direction.set(0, 0, 0).addScaledVector(side, x).addScaledVector(fore, y).addScaledVector(up, z); ray.origin.set(...p).addScaledVector(up, 0.03); const hit = tree.raycastFirst(ray, DoubleSide); open += hit ? Math.min(1, hit.distance / reach) : 1; } return open / RAYS; };
 
-const made = (id, { uv, hidden }) => {
+/** The way the skin looks on the body that the game draws. Its corners are fewer and it was made smooth anew, about 11 degrees off from the library, and the light would break at the edge of the new face. */
+const lookOf = async (id) => {
+  // some of them are only for the player
+  const near = [`${BODIES}/${id}-near.glb`, `${BODIES}/you-1-${id}.glb`].find((f) => existsSync(f));
+  const at = [], way = [], list = [], v = new Vector3(), hit = {}, w = new Vector3(), corner = [new Vector3(), new Vector3(), new Vector3()], m = new Matrix4(), turn = new Matrix3();
+  for (const node of (await io.read(near)).getRoot().listNodes()) for (const p of node.getMesh()?.listPrimitives() ?? []) {
+    const from = at.length, [pos, nor] = ["POSITION", "NORMAL"].map((n) => p.getAttribute(n));
+    m.fromArray(node.getWorldMatrix()); turn.getNormalMatrix(m);
+    for (let k = 0; k < pos.getCount(); k += 1) { at.push(v.fromArray(pos.getElement(k, [])).applyMatrix4(m).multiplyScalar(100).toArray()); way.push(v.fromArray(nor.getElement(k, [])).applyMatrix3(turn).normalize().toArray()); }
+    const index = p.getIndices()?.getArray() ?? Array.from({ length: pos.getCount() }, (_, k) => k); for (let k = 0; k < index.length; k += 3) list.push([index[k] + from, index[k + 1] + from, index[k + 2] + from]);
+  }
+  const { tree } = solid(at.flat(), list);
+  return (p, up) => {
+    if (!tree.closestPointToPoint(v.fromArray(p), hit, 0, 1)) return up;
+    const t = list[hit.faceIndex]; t.forEach((k, q) => corner[q].fromArray(at[k])); Triangle.getBarycoord(hit.point, ...corner, w);
+    const n = unit([0, 1, 2].map((d) => way[t[0]][d] * w.x + way[t[1]][d] * w.y + way[t[2]][d] * w.z));
+    return n[0] * up[0] + n[1] * up[1] + n[2] * up[2] > 0.7 ? n : up;
+  };
+};
+const made = (id, { uv, hidden }, looks) => {
   const h = headOf(id), find = finder(h), own = new Map(), hits = new Map(used.map((k) => [k, find(uv.get(k))]));
   for (const k of used) { const hit = hits.get(k); if (!hidden.has(k) && hit && hit.least > -0.2) own.set(k, taken(hit, h.at)); }
   const spots = [...own].filter(([k]) => inward.get(k) > 5).map(([k, p]) => ({ k, p, w: lidded.has(k) ? 0.4 : 0.02 }));
@@ -136,7 +155,7 @@ const made = (id, { uv, hidden }) => {
   const clear = (p, gap = 0.03) => balls.reduce((q, { at, r }) => { const e = minus(q, at), l = long(e); return l < r + gap ? at.map((v, d) => v + e[d] / l * (r + gap)) : q; }, p);
   for (const k of used) x.set(k, clear(x.get(k)));
   const up = normalsOf(x, triangles);
-  for (const k of used) { const e = ease(1, 8, inward.get(k)), hit = hits.get(k); if (e < 1 && own.has(k)) up.set(k, unit(mix(taken(hit, h.up), up.get(k), e))); }
+  for (const k of used) { const e = ease(1, 8, inward.get(k)), hit = hits.get(k); if (e < 1 && own.has(k)) up.set(k, unit(mix(looks(x.get(k), unit(taken(hit, h.up))), up.get(k), e))); }
   /** The movements on this head. Closed lids meet where the lower one is, whatever the old lids were like. */
   const most = Math.max(...used.map((k) => Math.hypot(moves[0].by[k * 3], moves[0].by[k * 3 + 1], moves[0].by[k * 3 + 2]))), lows = balls.map(({ ring }) => { const low = ring.filter((k) => Math.abs(moves[0].by[k * 3 + 1]) < most * 0.25); return [0, 1, 2].map((d) => low.reduce((s, k) => s + x.get(k)[d] - shape.get(k)[d], 0) / low.length); });
   const goes = moves.map(({ name, by }) => { const to = new Map(used.map((k) => { const fade = ease(0, 5, inward.get(k)), raw = [by[k * 3], by[k * 3 + 1], by[k * 3 + 2]], way = fit.out(raw, true).map((v) => v * fade); if (name !== "blink") return [k, way]; const share = Math.min(1, long(raw) / most * 1.15), low = lows[spot(k)[0] > 0 ? 0 : 1], end = x.get(k).map((v, d) => v + way[d] + share * (low[d] - (v - shape.get(k)[d]))); return [k, minus(clear(end, 0.04), x.get(k))]; })), then = normalsOf(new Map(used.map((k) => [k, x.get(k).map((v, d) => v + to.get(k)[d])])), triangles), before = normalsOf(x, triangles); return { name, to, way: new Map(used.map((k) => [k, minus(then.get(k), before.get(k))])) }; });
@@ -161,7 +180,7 @@ for (const sex of ["Male", "Female"]) {
   for (const id of wanted) {
     const file = `${TO}/${rules.files}-${id}.glb`;
     if (existsSync(file)) throw new Error(`${file} is there already and the page may read it: choose a new name in fine.json`);
-    const f = made(id, lay), doc = new Document().setLogger(new Logger(Logger.Verbosity.WARN)), buffer = doc.createBuffer(), acc = (type, array, norm = true) => doc.createAccessor().setType(type).setArray(array).setNormalized(norm).setBuffer(buffer);
+    const f = made(id, lay, await lookOf(id)), doc = new Document().setLogger(new Logger(Logger.Verbosity.WARN)), buffer = doc.createBuffer(), acc = (type, array, norm = true) => doc.createAccessor().setType(type).setArray(array).setNormalized(norm).setBuffer(buffer);
     const p = doc.createPrimitive().setIndices(acc("SCALAR", new Uint16Array(f.faces.flat()), false)).setAttribute("POSITION", acc("VEC3", new Int16Array(f.all.flatMap((q) => q.map((v) => whole(v / 100, AT)))))).setAttribute("NORMAL", acc("VEC3", new Int8Array(f.up.flatMap((q) => q.map(byte))))).setAttribute("TEXCOORD_0", acc("VEC2", new Uint16Array(f.uv.flatMap(([u, v]) => [(2 + u) / 3, v / 2].map((q) => Math.round(q * 65535))))))
       .setAttribute("JOINTS_0", acc("VEC4", new Uint8Array(f.bound.flatMap((b) => [0, 1, 2, 3].map((q) => b[q]?.[0] ?? 0))), false)).setAttribute("WEIGHTS_0", acc("VEC4", new Uint8Array(f.bound.flatMap((b) => { const w = [0, 1, 2, 3].map((q) => Math.round((b[q]?.[1] ?? 0) * 255)); w[0] += 255 - w.reduce((s, v) => s + v, 0); return w; })))).setAttribute("_KIND", acc("VEC2", new Uint8Array(f.kind.flatMap((k, q) => [k, Math.round(f.shade[q] * 255)])), false));
     f.goes.forEach(({ to, way }, m) => { p.setAttribute(`_GOES_${m}`, acc("VEC3", new Int16Array(to.flatMap((q) => q.map((v) => whole(v / 100, GOES)))))).setAttribute(`_WAY_${m}`, acc("VEC3", new Int8Array(way.flatMap((q) => q.map((v) => byte(v / 2)))))); });

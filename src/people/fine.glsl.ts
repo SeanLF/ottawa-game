@@ -17,7 +17,7 @@ void goes(inout vec3 p, inout vec3 n) {
   if (kind.x > 1.5) { vec4 ball = uBalls[int(kind.x + 0.5) - 2]; vBall = (p - ball.xyz) / ball.w; return; }
   float much[${MOVES.length}]; much[${at("blink")}] = mood.x; much[${at("smile")}] = max(mood.y, 0.0); much[${at("frown")}] = max(-mood.y, 0.0); much[${at("jaw")}] = mood.z; much[${at("round")}] = mood.w; much[${at("raise")}] = max(mien.x, 0.0); much[${at("lower")}] = max(-mien.x, 0.0);
   int own = (gl_VertexID - uFrom) * ${EACH};
-  for (int m = 0; m < ${MOVES.length}; m++) { if (much[m] < 0.003) continue; int o = own + m * 2; p += texelFetch(uGoes, ivec2(o % ${WIDE}, o / ${WIDE}), 0).xyz * much[m]; o += 1; n += texelFetch(uGoes, ivec2(o % ${WIDE}, o / ${WIDE}), 0).xyz * much[m]; }
+  for (int m = 0; m < ${MOVES.length}; m++) { if (abs(much[m]) < 0.003) continue; int o = own + m * 2; p += texelFetch(uGoes, ivec2(o % ${WIDE}, o / ${WIDE}), 0).xyz * much[m]; o += 1; n += texelFetch(uGoes, ivec2(o % ${WIDE}, o / ${WIDE}), 0).xyz * much[m]; }
   for (int e = 0; e < 2; e++) { vec3 d = p - uBalls[e].xyz; float l = length(d); if (l < uBalls[e].w * 1.02) p = uBalls[e].xyz + d * (uBalls[e].w * 1.02 / l); }
   n = normalize(n);
 }

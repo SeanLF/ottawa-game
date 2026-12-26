@@ -19,6 +19,7 @@ test("eyes meet his when he stands before them, and never when he is behind or f
   for (const s of seeds) { assert.ok(!attends(5, s, { ...near, aside: 2.4 })); assert.ok(!attends(5, s, { ...near, far: 9 })); }
 });
 test("no eye turns out of its lids", () => { for (const s of seeds) for (const aside of [-1.09, 1.09]) { const m = mood(3, s, { far: 1, aside, up: 1.2 }); assert.ok(Math.abs(m.aside) <= rows.meets.most + 0.021 && m.up <= rows.meets.high); } });
+test("lids go up and down with the eyes", () => { for (const s of seeds.filter((q) => attends(5, q, { far: 2, aside: 0, up: 0 }) && blinks(5, q) === 0)) assert.ok(mood(5, s, { far: 2, aside: 0, up: 0.13 }).lids < mood(5, s, { far: 2, aside: 0, up: -0.13 }).lids - 0.1); });
 test("a mouth moves only while somebody speaks", () => {
   for (const s of seeds) assert.equal(mood(4, s).jaw + mood(4, s).round, 0);
   for (const s of seeds.slice(0, 40)) { const open = Array.from({ length: 100 }, (_, k) => mood(k / 30, s, null, 1).jaw); assert.ok(Math.max(...open) > 0.1 && Math.min(...open) < 0.02 && Math.max(...open) <= rows.talk.jaw); }
