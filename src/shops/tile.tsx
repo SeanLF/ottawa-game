@@ -10,6 +10,7 @@ import { post } from "../chrome/toasts.ts";
 import { purse } from "../purse";
 import { money } from "../purse/rules.ts";
 import parts from "../you/parts.json" with { type: "json" };
+import { undress } from "../you/who";
 import { kit } from "./kit.ts";
 import { type Looks, many, owned, type Ware } from "./rules.ts";
 
@@ -38,7 +39,7 @@ export const About = ({ w, says, act, why }: { w: Ware; says?: string; act?: () 
 );
 /** Puts bought clothes on and off, opens a book, gives away a gift; everything else helps by itself. */
 export const change = (w: Ware): void => {
-  if (w.gives.wears) kit.dress(kit.wears(w) ? null : w);
+  if (w.gives.wears) { kit.dress(kit.wears(w) ? null : w); undress(); }
   if (w.line) post({ title: w.says, line: w.line, symbol: w.symbol });
   if (w.gives.gift) kit.gives(w);
 };

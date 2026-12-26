@@ -9,6 +9,7 @@ import { purse } from "../purse";
 import { recorded } from "../sound/recorded.ts";
 import { type Line } from "../purse/rules.ts";
 import { world } from "../world";
+import { undress } from "../you/who";
 import { kit } from "./kit.ts";
 import { ate, bill, type Dish, heals, type Menu, pays, table } from "./menus.ts";
 import { bars, buys, looked, receipt, sells, type Trade, type Ware } from "./rules.ts";
@@ -33,7 +34,7 @@ export const counter = {
     if (health) happen("ate", w.id, health);
     if (looks) world.set({ who: looked(who, looks) });
     if (trains) happen("trained", trains.skill, trains.points);
-    if (w.gives.wears) kit.dress(w);
+    if (w.gives.wears) { kit.dress(w); undress(); }
     if (w.gives.sobers || w.gives.hearts) clears();
     if (w.gives.rents) { counter.shut(); shop?.rents?.(w.gives.rents); }
   },

@@ -18,6 +18,8 @@ export const kit = {
   armour: (): number => armourOf(purse.get().goods),
   /** The clothes from a shop that he has on, always the same object while nothing changes; null for his own. */
   suit: (): Suit | null => { if (lent) return lent; const { goods } = purse.get(); if (asked?.worn !== worn || asked.goods !== goods) asked = { worn, goods, suit: suitOf(worn, goods) }; return asked.suit; },
+  /** Somebody else's coat that he has on for a while. */
+  lent: (): Suit | null => lent,
   wears: (w: Ware): boolean => worn === w.id && (lent !== null || kit.suit() !== null),
   /** Puts it on, or with null his own clothes. */
   dress: (w: Ware | null): void => { worn = w?.id ?? null; if (worn) localStorage.setItem(KEY, worn); else localStorage.removeItem(KEY); ears.forEach((f) => { f(); }); },

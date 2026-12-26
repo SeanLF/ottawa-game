@@ -138,7 +138,7 @@ export const joined = (parts: Parts, more: readonly Shape[] = []): Joined => { c
 
 export interface Skull { at: readonly number[]; size: readonly number[] }
 /** A coat, or the clothes of the 1890s, of somebody in the library, and whose hat it has. */
-export interface Coat { shape: Shape; old: boolean; /** The head that the hat was made for, and the one it goes on now. */ was: Skull; now: Skull; /** How low the hat comes on a head of size one, from its back to its front. */ rim: (z: number) => number; /** The coat of the person whose bare legs he has: they are covered in winter as hers are. */ legs?: Shape }
+export interface Coat { shape: Shape; old: boolean; /** The head that the hat was made for, and the one it goes on now. */ was: Skull; now: Skull; /** How low the hat comes on a head of size one, from its back to its front. */ rim: (z: number) => number; /** The coat of the person whose bare legs he has: they are covered in winter as hers are. */ legs?: Shape; /** It has gloves of its own, so nothing is seen of his hands. */ gloved?: boolean; /** Its collar is so thick that long hair goes into it. */ tucks?: boolean }
 const { coat: COAT, hat: HAT, pom: POM, glove: GLOVE, boot: BOOT, leg: LEG, shoe: SHOE, under: UNDER } = PIECE, NECK_AT = 0.03, WRIST = 0.03, /** Long hair goes into the collar of a winter coat: this much above the foot of the neck it ends. */ TUCKED = 0.04;
 const bone = (n: string): number => frame.bones.indexOf(n), HANDS = [bone("hand_l"), bone("hand_r")], CLOTHED = new Set(frame.bones.flatMap((n, k) => (/^(spine|clavicle|neck|upperarm|lowerarm)/.test(n) ? [k] : []))), HIPS = new Set(frame.bones.flatMap((n, k) => (/^(pelvis|thigh|calf)/.test(n) ? [k] : [])));
 /** The bone that a corner follows most. */
@@ -160,15 +160,15 @@ const pressed = (s: Shape, { at: mid, size }: Skull, rim: Coat["rim"]): Shape[] 
   return [{ ...part, index: over }, { ...part, index: below, garb: new Float32Array(count).fill(UNDER) }];
 };
 /** He in a coat, or in the clothes of the 1890s: the pieces of that coat, his own head, neck and hands, and under a winter coat his own trousers and shoes. */
-export const wrapped = (parts: Parts, { shape, old, was, now, rim, legs }: Coat, more: readonly Shape[] = [], hers = false): Joined => {
+export const wrapped = (parts: Parts, { shape, old, was, now, rim, legs, gloved, tucks = !old }: Coat, more: readonly Shape[] = [], hers = false): Joined => {
   const { top, trousers } = parts, rest = (hers ? frame.hers : frame.his).rest, garb = shape.garb ?? new Float32Array(shape.at.length / 3), at = shape.at.slice();
   let hem = Infinity;
   for (let k = 0; k < garb.length; k += 1) {
     if (garb[k] === COAT) hem = Math.min(hem, at[k * 3 + 1]);
     if (garb[k] === HAT || garb[k] === POM) for (let d = 0; d < 3; d += 1) at[k * 3 + d] = now.at[d] + (at[k * 3 + d] - was.at[d]) * now.size[d] / was.size[d];
   }
-  const cloth = without({ ...shape, at }, (k) => garb[k] === 0 || garb[k] === GLOVE || garb[k] === SHOE || garb[k] === UNDER || (!old && garb[k] === BOOT));
-  const chest = rest[bone("neck_01")][1] - NECK_AT, [skin, ...others] = headed(parts), collar = rest[bone("neck_01")][1] + TUCKED, long = (s: Shape): Shape => (old ? s : without(s, (k) => s.at[k * 3 + 1] < collar && s.at[k * 3 + 2] < 0.02)), heads = [skin, ...others.slice(0, -1).map(long), ...more].flatMap((s) => pressed(s, now, rim)), throat = without(others[others.length - 1], (k) => others[others.length - 1].at[k * 3 + 1] < chest);
+  const cloth = without({ ...shape, at }, (k) => garb[k] === 0 || (garb[k] === GLOVE && !gloved) || garb[k] === SHOE || garb[k] === UNDER || (!old && garb[k] === BOOT));
+  const chest = rest[bone("neck_01")][1] - NECK_AT, [skin, ...others] = headed(parts), collar = rest[bone("neck_01")][1] + TUCKED, long = (s: Shape): Shape => (!tucks ? s : without(s, (k) => s.at[k * 3 + 1] < collar && s.at[k * 3 + 2] < 0.02)), heads = [skin, ...others.slice(0, -1).map(long), ...more].flatMap((s) => pressed(s, now, rim)), throat = without(others[others.length - 1], (k) => others[others.length - 1].at[k * 3 + 1] < chest);
   const arms = without(top.arms, (k) => CLOTHED.has(mainOf(top.arms, k)) && !HANDS.some((h) => Math.hypot(top.arms.at[k * 3] - rest[h][0], top.arms.at[k * 3 + 1] - rest[h][1], top.arms.at[k * 3 + 2] - rest[h][2]) < WRIST)), hands = { ...arms, garb: Float32Array.from({ length: arms.at.length / 3 }, (_, k) => (HANDS.includes(mainOf(arms, k)) ? GLOVE : 0)) };
   const lines = (["l", "r"] as const).map((s) => ["thigh", "calf"].map((n) => new Vector3(...rest[bone(`${n}_${s}`)])) as [Vector3, Vector3]), p = new Vector3();
   const under = (s: Shape | undefined): Shape | undefined => {
@@ -177,7 +177,7 @@ export const wrapped = (parts: Parts, { shape, old, was, now, rim, legs }: Coat,
     for (let k = 0; k < thin.length; k += 3) if (HIPS.has(mainOf(s, k / 3))) slimmed(p.fromArray(thin, k), hem, lines[thin[k] < 0 ? 1 : 0]).toArray(thin, k);
     return without({ ...s, at: thin }, (k) => HIPS.has(mainOf(s, k)) && s.at[k * 3 + 1] > hem + 0.05);
   };
-  return merged(there([...heads, throat, hands, cloth, ...(old ? [] : legs ? [lower(legs)] : [under(trousers.trousers), under(trousers.legs)])]));
+  return merged(there([...heads, throat, gloved ? undefined : hands, cloth, ...(old ? [] : legs ? [lower(legs)] : [under(trousers.trousers), under(trousers.legs)])]));
 };
 /** What a coat of the library has below the hips, at the place that trousers have on his sheet. */
 const lower = (s: Shape): Shape => {
