@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { fits, paddle } from "./helm.ts";
+import { fits, navigable, paddle } from "./helm.ts";
 
 const at = { x: 0, y: 0, z: 0, face: 0, v: 0 };
 test("a paddle stroke gathers way, steers, and glides when released", () => {
@@ -17,4 +17,12 @@ test("the hull stops at dry banks, lock barriers, and drops in water level", () 
     assert.equal(own.v, 0);
   }
   assert.equal(fits(at, "tour", (x) => Math.abs(x) < 6 ? 0 : null), false);
+});
+
+test("boating opens in May and closes after October, and stays closed on ice", () => {
+  assert.equal(navigable(4, 0), false);
+  assert.equal(navigable(5, 0), true);
+  assert.equal(navigable(10, 0), true);
+  assert.equal(navigable(11, 0), false);
+  assert.equal(navigable(5, 0.2), false);
 });

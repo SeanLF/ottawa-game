@@ -11,7 +11,7 @@ import { banks, offered, SITS, type Aboard, type Seat } from "../seats/places.ts
 import { placed } from "../seats/aboard";
 import { shore } from "../player/shore";
 import { narrows } from "./gates";
-import { boatRow, boatRules, fits, isBoat as isBoatKind, paddle, type BoatKind, type Helm } from "./helm";
+import { boatRow, boatRules, fits, isBoat as isBoatKind, navigable, paddle, type BoatKind, type Helm } from "./helm";
 import { recorded } from "../sound/recorded";
 import { sounds } from "../games/sounds";
 import rules from "./life.json" with { type: "json" };
@@ -38,7 +38,7 @@ export const waterside = async (scene: THREE.Scene, world: Ground) => {
   let active: Aboard | null = null, tended = 0;
   const water = (x: number, y: number): number | null => narrows(x, y) || world.solid(x, y) ? null : world.wet(x, y);
   const share = (k: (typeof rules.kinds)[number]) => past() ? k.then : me.dream ? k.dream : k.today;
-  const openWater = (): boolean => world.snow() < 0.05 && world.month() >= rules.boats.months[0] && world.month() <= rules.boats.months[1];
+  const openWater = (): boolean => navigable(world.month(), world.snow());
   const afloatHere = (model: BoatKind): boolean => openWater() && rules.kinds.some((k) => k.name === model && share(k) > 0);
   const dry = (x: number, y: number): boolean => !world.solid(x, y) && (world.wet(x, y) === null || world.deck(x, y) !== null) && world.height(x, y) !== null;
   const getShore = ({ x, y, z }: Helm, far = boatRules.shore): Ashore | null => {
@@ -201,14 +201,14 @@ export const waterside = async (scene: THREE.Scene, world: Ground) => {
     if (active && now - tended > boatRules.stroke) active = null;
     look();
     boots.begin();
-    const shown = me.lift < 90 && layers().people, snow = world.snow(), month = world.month(), [from, to] = rules.boats.months;
+    const shown = me.lift < 90 && layers().people, snow = world.snow(), month = world.month();
     frozen = openIce(snow);
     busy = frozen && shown;
     course(snow);
     warm.tend(frozen, snow >= 0.6);
     skate(dt, now, shown && openIce(snow));
     rest(shown && openIce(snow));
-    float(dt, now, shown && snow < 0.05 && month >= from && month <= to);
+    float(dt, now, shown && navigable(month, snow));
     stay(shown && Boolean(me.dream) && snow < 0.05, month, now);
   };
   return Object.assign(step, { offers, borrow, openWater, afloat });

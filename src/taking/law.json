@@ -8,6 +8,7 @@
   "gives": {
     "boat": { "leaves": 1, "says": "Took a boat", "fine": 80, "charge": "Boat taken without asking", "accuse": "Bateau pris sans permission" },
     "tourboat": { "leaves": 1, "says": "Took a tour boat", "fine": 950, "charge": "Tour boat taken without asking", "accuse": "Bateau de croisière pris sans permission" },
+    "bendy": { "leaves": 1, "says": "Took an articulated bus", "fine": 600, "charge": "Took an 18-metre articulated bus", "accuse": "Autobus articulé de 18 mètres pris" },
     "ride": { "leaves": 1, "says": "Took a {ride}", "fine": 600, "charge": "Borrowed without asking", "accuse": "Emprunt sans permission" },
     "jet": { "leaves": 4, "says": "Took an airliner", "fine": 250000, "charge": "Borrowed an airliner", "accuse": "Emprunt d'un avion de ligne" },
     "fighter": { "leaves": 3, "says": "Took a fighter jet", "fine": 900000, "charge": "Borrowed a fighter jet", "accuse": "Emprunt d'un avion de chasse" },

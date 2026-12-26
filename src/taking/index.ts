@@ -69,6 +69,7 @@ import { loan } from "../placed/loan";
 import { boatRow, boatRules, isBoat } from "../water/helm";
 import type { BoatOffer, waterside } from "../water/life";
 import type { Seat } from "../seats/places";
+import { rearOf } from "../transit/joint";
 import { busTake, type BusOffer } from "../transit/take";
 import { runaway } from "../street/runaway";
 import { shelf } from "./shelf.ts";
@@ -115,8 +116,8 @@ export const taking = (site: Site, buses: (x: number, y: number) => Iterable<Bus
   const broken = (deed: "sign" | "lamp" | "signal" | "fence" | "thing" | "mailbox" | "window" | "vehicle"): void => { const t = uni.uT.value; if (t - broke > BROKE) { broke = t; law.did(deed, true); } else law.notes(deed); };
   const dented = damage(site, { robbed, bills: (car, cost, meant) => { if (minded() && (meant || !learning.on) && !left.some((s) => s.thing === car && s.sort === "own") && law.harms(car, cost, meant)) broken("vehicle"); }, says: (p, line) => { sound.shout(heard(p), site.crowd()?.nameOf(p).startsWith("Female") ?? false); note({ symbol: "", says: line }, SHOW * 2); } });
   const heard = (p: Spot) => { const dx = p.x - me.x, dy = p.y - me.y; return { left: Math.sin(Math.atan2(dy, dx) - me.look), far: Math.hypot(dx, dy) }; };
-  const modelOf = ({ bus, ride, stands, small }: Prize): string => bus ? busTake.coach.id : (ride ?? stands)?.model ?? small?.fleet ?? "horse";
-  const mountOf = (p: Prize): Mount => { const model = modelOf(p); return { ride: rides.takes[model].ride as Vehicle, model, paint: p.ride ? `#${p.ride.paint.getHexString()}` : p.stands?.paint ?? "", harm: p.ride?.harm ?? p.stands?.car?.harm, team: p.ride?.team }; };
+  const modelOf = ({ bus, ride, stands, small }: Prize): string => bus ? bus.model : (ride ?? stands)?.model ?? small?.fleet ?? "horse";
+  const mountOf = (p: Prize): Mount => { const model = modelOf(p); return { ride: rides.takes[model].ride as Vehicle, model, joint: p.stands?.joint, paint: p.ride ? `#${p.ride.paint.getHexString()}` : p.stands?.paint ?? (p.bus ? "#f2f2ee" : ""), harm: p.ride?.harm ?? p.stands?.car?.harm, team: p.ride?.team }; };
   const thing = ({ bus, ride, stands, rider, loose, small }: Prize): object | undefined => bus?.key ?? ride ?? stands ?? small ?? rider ?? loose;
   const same = (a: Prize | null, b: Prize): boolean => a !== null && thing(a) === thing(b);
   const motorOf = (model: string) => (rows[rides.takes[model]?.ride as Vehicle]?.found ? site.street()?.make(model) ?? null : null);
@@ -177,7 +178,7 @@ export const taking = (site: Site, buses: (x: number, y: number) => Iterable<Bus
       return;
     }
     if (own.ride === "horse") { if (crowd && horse !== null) { const b: Loose = { kind: horse, ...side, z, face, home: side }; crowd.herd.push(b); stay(b, "", () => crowd.herd.includes(b), () => { crowd.herd.splice(crowd.herd.indexOf(b), 1); }, "took"); } return; }
-    const motor = motorOf(own.model), one = parks({ model: own.model, paint: own.paint, harm: worn.harm, ...(motor ? { x, y } : side), z, face }, as);
+    const motor = motorOf(own.model), one = parks({ model: own.model, paint: own.paint, harm: worn.harm, joint: own.joint, ...(motor ? { x, y } : side), z, face }, as);
     if (motor) { const out = landing({ x, y, face }, { x: x - Math.sin(face), y: y + Math.cos(face) }, motor.wide / 2 + BESIDE, beside2); me.x = out.x; me.y = out.y; }
     if (one && worn.flat) flats.add(one);
     if (one) { if (worn.now >= WRECK) wrecks.set(one, uni.uT.value); else suffered.set(one, worn.now); }
@@ -273,7 +274,7 @@ export const taking = (site: Site, buses: (x: number, y: number) => Iterable<Bus
       const driver = getsOut(crowd, { ...got, model }, robbed.crew(model, got.own), says, busTake.coach.wide);
       shouts = lineOf(whoOf(model), got.own, says);
       if (driver.who) alighted.set(driver.who, uni.uT.value + busTake.curb.grace);
-      did(deed, true, says);
+      did(model === "bendy" ? "bendy" : deed, true, says);
       const dx = Math.cos(got.face), dy = Math.sin(got.face), { first, step, across } = busTake.curb;
       got.passengers.forEach((id, n) => {
         const back = Math.floor(n / 2) * step, side = first + (n % 2) * across;
@@ -282,6 +283,7 @@ export const taking = (site: Site, buses: (x: number, y: number) => Iterable<Bus
         const p = crowd.alight(id, { ...to, z: site.ground(to.x, to.y), face: got.face - Math.PI / 2 });
         if (p) { alighted.set(p, uni.uT.value + busTake.curb.grace); runaway.from(p, got); }
       });
+      mount.joint = got.joint;
       at = got;
     } else if (prize.ride) {
       const helped = help.empty(prize.ride) || dented.empty(prize.ride), got = street.take(prize.ride);
@@ -445,31 +447,33 @@ export const taking = (site: Site, buses: (x: number, y: number) => Iterable<Bus
   });
   /** Whoever is in the way: grown people go down, children jump clear, and nobody falls who is spared. */
   const rams = (crowd: Folk, ride: Vehicle, speed: number, dt: number): void => {
-    const { face } = last, at = { x: me.x, y: me.y, face }, body = bodyOf(ride), street = site.street(), riders = law.riders();
+    const { face } = last, front = { x: me.x, y: me.y, face }, motor = bodyOf(ride), joint = taken.now?.joint, rear = joint === undefined ? null : rearOf(front, joint), street = site.street(), riders = law.riders();
     if (speed < ram.swift || !gun?.taught()) return;
-    for (const p of crowd.people) {
-      if ((alighted.get(p) ?? 0) > uni.uT.value || !onHis(last.z, p.z) || gun.fallen(p) || aftermath.suffers(p) || Math.abs(p.x - me.x) + Math.abs(p.y - me.y) > 12 || !under(at, body, speed * dt * 2, p)) continue;
-      if (!hittable(crowd, p)) { const to = leapt(at, body, p); if (site.free(to.x, to.y)) Object.assign(p, to); continue; }
-      if (riders.includes(p)) law.bolts(p, face);
-      const harm = law.is(p) ? null : aftermath.ran(p, ride, speed);
-      if (harm !== "dead" && !crowd.quiet(p)) happen("ran", law.is(p) ? "officer" : "person", speed);
-      if (harm === "stumbles") { const to = leapt(at, body, p); if (site.free(to.x, to.y)) Object.assign(p, to); } else gun.knock(p, ...pushed(at, p, speed), harm ? harm === "dead" : undefined, () => tumbling.met(p, blows(ride, speed)));
-      sound.thud();
-      did(harm ? deeds[harm] : "ran", true);
-      suffers(ram.body);
-    }
-    for (const b of crowd.herd) if (!b.bolts && onHis(last.z, b.z) && Math.abs(b.x - me.x) + Math.abs(b.y - me.y) < 12 && under(at, body, speed * dt * 2, b, 1)) { b.bolts = { since: uni.uT.value, way: face }; sound.thud(); suffers(ram.body); }
-    if (!street || young()) return;
-    for (const r of [...street.rides]) {
-      if (!onHis(last.z, r.z) || share(weightOf(ride), heft(r)) > 0 || !r.rider || r.rider.child || rowOf(street.who(r)).spared || Math.abs(r.x - me.x) + Math.abs(r.y - me.y) > 12 || !under(at, body, speed * dt * 2, r, 0.8)) continue;
-      const got = street.take(r), to = got && leapt(at, body, got), who = got && to && crowd.alight(got.rider, { ...to, z: got.z, face: got.face });
-      if (got && to) { parks({ model: got.model, paint: got.paint, x: to.x + Math.cos(face), y: to.y + Math.sin(face), z: got.z, face: got.face + 0.7 }, "lies"); }
-      const harm = who && aftermath.ran(who, ride, speed);
-      if (who && harm !== "dead") happen("ran", "person", speed);
-      if (who && harm !== "stumbles") gun.knock(who, ...pushed(at, who, speed), harm === "dead", () => tumbling.met(who, blows(ride, speed)));
-      sound.thud();
-      did(harm ? deeds[harm] : "ran", true);
-      suffers(ram.body);
+    for (const [at, body] of [[front, motor] as const, ...(rear ? [[rear, rear] as const] : [])]) {
+      for (const p of crowd.people) {
+        if ((alighted.get(p) ?? 0) > uni.uT.value || !onHis(last.z, p.z) || gun.fallen(p) || aftermath.suffers(p) || Math.abs(p.x - at.x) + Math.abs(p.y - at.y) > 14 || !under(at, body, speed * dt * 2, p)) continue;
+        if (!hittable(crowd, p)) { const to = leapt(at, body, p); if (site.free(to.x, to.y)) Object.assign(p, to); continue; }
+        if (riders.includes(p)) law.bolts(p, face);
+        const harm = law.is(p) ? null : aftermath.ran(p, ride, speed);
+        if (harm !== "dead" && !crowd.quiet(p)) happen("ran", law.is(p) ? "officer" : "person", speed);
+        if (harm === "stumbles") { const to = leapt(at, body, p); if (site.free(to.x, to.y)) Object.assign(p, to); } else gun.knock(p, ...pushed(at, p, speed), harm ? harm === "dead" : undefined, () => tumbling.met(p, blows(ride, speed)));
+        sound.thud();
+        did(harm ? deeds[harm] : "ran", true);
+        suffers(ram.body);
+      }
+      for (const b of crowd.herd) if (!b.bolts && onHis(last.z, b.z) && Math.abs(b.x - at.x) + Math.abs(b.y - at.y) < 14 && under(at, body, speed * dt * 2, b, 1)) { b.bolts = { since: uni.uT.value, way: face }; sound.thud(); suffers(ram.body); }
+      if (!street || young()) return;
+      for (const r of [...street.rides]) {
+        if (!onHis(last.z, r.z) || share(weightOf(ride), heft(r)) > 0 || !r.rider || r.rider.child || rowOf(street.who(r)).spared || Math.abs(r.x - at.x) + Math.abs(r.y - at.y) > 14 || !under(at, body, speed * dt * 2, r, 0.8)) continue;
+        const got = street.take(r), to = got && leapt(at, body, got), who = got && to && crowd.alight(got.rider, { ...to, z: got.z, face: got.face });
+        if (got && to) { parks({ model: got.model, paint: got.paint, x: to.x + Math.cos(face), y: to.y + Math.sin(face), z: got.z, face: got.face + 0.7 }, "lies"); }
+        const harm = who && aftermath.ran(who, ride, speed);
+        if (who && harm !== "dead") happen("ran", "person", speed);
+        if (who && harm !== "stumbles") gun.knock(who, ...pushed(at, who, speed), harm === "dead", () => tumbling.met(who, blows(ride, speed)));
+        sound.thud();
+        did(harm ? deeds[harm] : "ran", true);
+        suffers(ram.body);
+      }
     }
   };
   let lit: readonly number[] = [], flown: readonly Spot[] = [], noticed = -99, singed = -99, flashed = -99, radar = -99, landed = -99, judged = 0, held = 0, hooted = -99, doing: Offence | null = null, halted: Stop | null = null, rolls: Rolls = { near: false, slowest: Infinity }, broke = -99, checks = -99;

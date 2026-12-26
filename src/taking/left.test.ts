@@ -1,5 +1,5 @@
 import { isBoat } from "../water/helm.ts";
-import { busTake } from "../transit/take.ts";
+import { busModels } from "../transit/take.ts";
 import { WORKS_LIST } from "../street/works.ts";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
@@ -40,7 +40,7 @@ test("only a car that waits right behind it in the same lane counts as held up, 
 });
 const RIDES = new URL("../../../../grow/page/models/rides/", import.meta.url), list = (name: string): { list: { id: string }[] } => ({ list: JSON.parse(readFileSync(new URL(`${name}.json`, RIDES), "utf8")) as { id: string }[] });
 test("every ride he can take has a garage that draws it when he gets off", { skip: !existsSync(new URL("rescue-1.json", RIDES)) }, () => {
-  const street = { list: ["index", "school-1", "police-1", "rescue-1", WORKS_LIST, "bikes-2", "helmets", "motorcycle-1"].flatMap((n) => list(n).list).concat(busTake.coach) }, depot = list("machines-4"), stable = list("drawn-1"), rounds = list("small-4").list.map((v) => v.id);
+  const street = { list: ["index", "school-1", "police-1", "rescue-1", WORKS_LIST, "bikes-2", "helmets", "motorcycle-1"].flatMap((n) => list(n).list).concat(busModels) }, depot = list("machines-4"), stable = list("drawn-1"), rounds = list("small-4").list.map((v) => v.id);
   assert.equal(housed([street], "plough"), null);
   assert.equal(housed([street, null, undefined], "plough"), null);
   for (const model of Object.keys(rides.takes)) if (model !== "horse" && !isBoat(model) && !rounds.includes(model)) assert.ok(housed([street, depot, stable], model), model);

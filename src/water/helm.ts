@@ -3,8 +3,9 @@ import rows from "./life.json" with { type: "json" };
 
 const n = z.number().positive(), name = z.enum(["canoe", "kayak", "rowing", "tour"]);
 export type BoatKind = z.infer<typeof name>;
-export const boatRow = z.record(name, z.strictObject({ says: z.string(), label: z.string(), long: n, wide: n, pace: n, push: n, turn: n, drag: n, floor: n, shot: z.enum(["boat", "launch"]) })).parse(rows.helm.kinds);
+export const boatRow = z.record(name, z.strictObject({ says: z.string(), long: n, wide: n, pace: n, push: n, turn: n, drag: n, floor: n, shot: z.enum(["boat", "launch"]) })).parse(rows.helm.kinds);
 export const boatRules = z.strictObject({ reach: n, shore: n, land: n, level: n, slice: n, stroke: n }).parse(rows.helm.rules);
+export const navigable = (month: number, snow: number): boolean => snow < 0.05 && month >= rows.boats.months[0] && month <= rows.boats.months[1];
 export const isBoat = (model: string): model is BoatKind => Object.hasOwn(boatRow, model);
 
 export interface Helm { x: number; y: number; z: number; face: number; v: number }

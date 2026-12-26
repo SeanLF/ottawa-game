@@ -70,12 +70,16 @@ const turnOf = (m: readonly number[], to: Quaternion): Quaternion => {
 };
 /** Where a joint of the resting body is now, by the piece that it moves with. */
 const moved = (f: Frame, pieces: readonly Placed[], i: number, rest: Vector3, size: number, to: Vector3): Vector3 => to.copy(rest).sub(f.holds[i]).multiplyScalar(size).applyQuaternion(pieces[i].turn).add(pieces[i].at);
-/** Where his hips are, by the bones as they are drawn. */
-export const hipsOf = (cells: ArrayLike<number>, { x, y, z, turn, size }: Root): Vector3 => {
-  const [px, py, pz] = table.Male_Adult.pelvis, o = Object.keys(table.Male_Adult).indexOf("pelvis") * 12, at = new Vector3();
+/** Where a point of the resting body is now that goes with this bone, by the bones as they are drawn. */
+export const pointOf = (cells: ArrayLike<number>, { x, y, z, turn, size }: Root, bone: keyof typeof table.Male_Adult, [px, py, pz]: readonly number[], at = new Vector3()): Vector3 => {
+  const o = Object.keys(table.Male_Adult).indexOf(bone) * 12;
   at.set(cells[o] * px + cells[o + 1] * py + cells[o + 2] * pz + cells[o + 3], cells[o + 4] * px + cells[o + 5] * py + cells[o + 6] * pz + cells[o + 7], cells[o + 8] * px + cells[o + 9] * py + cells[o + 10] * pz + cells[o + 11]);
-  return at.multiplyScalar(size).applyAxisAngle(UP, turn).add(new Vector3(x, y, z));
+  at.multiplyScalar(size).applyAxisAngle(UP, turn);
+  return at.set(at.x + x, at.y + y, at.z + z);
 };
+/** Where his hips are. */
+export const hipsOf = (cells: ArrayLike<number>, root: Root): Vector3 => pointOf(cells, root, "pelvis", table.Male_Adult.pelvis);
+export const CHEST_AT: readonly number[] = table.Male_Adult.spine_05;
 const follows = new Map<string, { a: number; b: number; share: number }>(Object.entries(FOLLOWS).map(([bone, by]) => [bone, typeof by === "string" ? { a: LIMBS.indexOf(by), b: -1, share: 0 } : { a: LIMBS.indexOf(by[0]), b: LIMBS.indexOf(by[1]), share: by[2] }])), rests = new Map<Sort, Vector3[]>();
 /** The other way round: all bones of him, seen from the root, as the crowd and the player draw them. */
 export const cellsOf = (sort: Sort, pieces: readonly Placed[], root: Root, out: Float32Array, from = 0): void => {
