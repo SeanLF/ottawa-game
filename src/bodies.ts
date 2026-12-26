@@ -12,6 +12,7 @@ import { shadow } from "./people/shadow";
 import { LAMPS, lamps, LIT } from "./placed/lamps";
 import { past } from "./past";
 import { sendRows } from "./rows";
+import { faced, type Head, headOf, lends, REACH } from "./people/heads";
 import { skies } from "./skies";
 import { world } from "./world";
 
@@ -21,12 +22,12 @@ export interface Perched { head: [x: number, y: number, z: number, tilt: number]
 interface Moves { tables: Kind["acts"][]; people: Record<string, number>; palms: Record<string, [left: Palm, right: Palm]>; necks: Record<string, [number, number, number]>; perched: Record<string, Perched> }
 type Palm = [bone: number, x: number, y: number, z: number];
 type Coats = Record<string, { skull: [number, number, number] }>;
-interface Look { near: THREE.InstancedMesh; far: THREE.InstancedMesh; shade: THREE.InstancedMesh; /** Which clothes it has on. */ worn: string | null; cut: { value: number } }
+interface Look { near: THREE.InstancedMesh; far: THREE.InstancedMesh; shade: THREE.InstancedMesh; /** Which clothes it has on. */ worn: string | null; cut: { value: number }; /** What its face shows from close by. */ head: Head | null }
 export interface Kind { id: string; bones: number; frames: number; acts: Record<string, [first: number, count: number, fps: number, speed: number]>; tall: number; body?: string; suit?: string; beast?: true; /** It has a plainer shape for far away. */ far?: boolean }
 /** Empty pose rows on loan, for bodies that no recording moves. `now` gives the bones of an act at a time, `after` those of a movement so long after its start: twelve numbers for each bone. */
 export interface Loan { sort: (kind: number) => string | null; take: (kind: number) => number | null; give: (kind: number, row: number) => void; now: (kind: number, act: ArrayLike<number>, t: number) => Float32Array | null; after: (kind: number, act: string, age: number) => Float32Array | null; write: (kind: number, row: number, cells: Float32Array) => void }
 const own = (kind: Kind): string => kind.body ?? kind.id;
-const NEAR = 26, ROOM = 40, MOVES = "strides-4";
+const ADULT = /_Adult_/, NEAR = 26, ROOM = 40, MOVES = "strides-4";
 const skin = `
 attribute vec4 act; attribute vec4 joints; attribute vec4 shares; uniform sampler2D uBones; uniform float uT; uniform vec3 uNeck; uniform float uCut; attribute vec4 wear; float look;
 ${BONE}
@@ -48,14 +49,15 @@ mat4 draped(mat4 had) {
   float back = 0.6 * smoothstep(0.2, 0.75, puff) * smoothstep(-0.02, 0.2, -position.z) * (1.0 - laps);
   return had * (1.0 - laps - back) + (puff > 0.5 ? low : left * side + right * (1.0 - side)) * laps + low * back;
 }`;
-const dress = <M extends THREE.Material>(material: M, bones: { value: THREE.DataTexture }, flat: boolean, skull: THREE.Vector3, neck: THREE.Vector3, cut: { value: number }, beast = false): M => {
-  material.customProgramCacheKey = () => `folk${flat}${beast}`;
+const dress = <M extends THREE.Material>(material: M, bones: { value: THREE.DataTexture }, flat: boolean, skull: THREE.Vector3, neck: THREE.Vector3, cut: { value: number }, beast = false, head: Head | null = null): M => {
+  material.customProgramCacheKey = () => `folk${flat}${beast}${head !== null}`;
   material.onBeforeCompile = (s) => {
     s.fragmentShader = s.fragmentShader.replace("#include <color_fragment>", "#include <color_fragment>\nploughed = 1.0;");
     Object.assign(s.uniforms, { uSeason: uni.uSeason, uNight: uni.uNight, uT: uni.uT, uBones: bones, uSun: { value: sunWay }, uSkull: { value: skull }, uNeck: { value: neck }, uCut: cut, uLamps: lamps });
     s.vertexShader = s.vertexShader.replace("#include <common>", `#include <common>\n${skin}\n${GAITED}\n${FITTED.replace("attribute vec4 wear; ", "")}\n${SKIRT}\nuniform vec3 uSun;`).replace("#include <beginnormal_vertex>", `mat4 pose = ${beast ? "gaited(posed())" : "draped(gaited(posed()))"}; vec3 objectNormal = mat3(pose) * normal;`)
       .replace("#include <begin_vertex>", `vec3 transformed = (pose * vec4(fitted(position) * vec3(1.0, 1.0, 1.0 - 0.5 * laps), 1.0)).xyz; if (uCut > 7.5 && uCut < 8.5) vRest = vec2(position.x, puff);${flat ? `float floorAt = instanceMatrix[3].y; ${LAID}` : ""}`);
     clad(s, flat);
+    if (head) faced(s, head);
     if (!flat) s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>\n${LAMPS}`).replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>\n${LIT}`);
     if (flat) s.fragmentShader = s.fragmentShader.replace("1.0 - getShadowMask()", "getShadowMask()");
   };
@@ -152,8 +154,8 @@ const bodies = (scene: THREE.Scene, grown: Kind[], young: Kind[], seats: Seats, 
   };
   const dressed = async (kind: Kind, k: number) => {
     const worn = clothes(k), [map, table, close, away] = await Promise.all([sheet(own(kind)), motions(kind), shape(kind, worn, "near"), shape(kind, worn, "far")]);
-    const skull = new THREE.Vector3(...(coats[own(kind)]?.skull ?? [0, 1.65, 0])), neck = new THREE.Vector3(...(moves.necks[own(kind)] ?? [0, 0, 0])), cut = { value: cutOf(k) };
-    const body = dress(new THREE.MeshStandardMaterial({ map, alphaTest: 0.45, roughness: 0.86, side: THREE.DoubleSide }), table, false, skull, neck, cut, kind.beast), dark = dress(shadow(), table, true, skull, neck, cut, kind.beast);
+    const skull = new THREE.Vector3(...(coats[own(kind)]?.skull ?? [0, 1.65, 0])), neck = new THREE.Vector3(...(moves.necks[own(kind)] ?? [0, 0, 0])), cut = { value: cutOf(k) }, head = kind.beast || !ADULT.test(own(kind)) ? null : headOf();
+    const body = dress(new THREE.MeshStandardMaterial({ map, alphaTest: 0.45, roughness: 0.86, side: THREE.DoubleSide }), table, false, skull, neck, cut, kind.beast, head), dark = dress(shadow(), table, true, skull, neck, cut, kind.beast);
     const many = (g: THREE.BufferGeometry, m: THREE.Material) => {
       const own = share(new THREE.BufferGeometry(), g), mesh = new THREE.InstancedMesh(own, m, ROOM);
       for (const name of ["act", "wear", "prior"]) own.setAttribute(name, new THREE.InstancedBufferAttribute(new Float32Array(ROOM * 4), 4).setUsage(THREE.DynamicDrawUsage));
@@ -164,7 +166,7 @@ const bodies = (scene: THREE.Scene, grown: Kind[], young: Kind[], seats: Seats, 
       scene.add(mesh);
       return mesh;
     };
-    looks[k] = { near: many(close, body), far: many(away, body), shade: many(away, dark), worn, cut };
+    looks[k] = { near: many(close, body), far: many(away, body), shade: many(away, dark), worn, cut, head };
     await change(k);
   };
   weather();
@@ -198,6 +200,7 @@ const bodies = (scene: THREE.Scene, grown: Kind[], young: Kind[], seats: Seats, 
     if (!look || (far > 6 && (ex * Math.cos(me.look) + ey * Math.sin(me.look)) / far < 0.25)) return;
     const [coat, accent, leather, pieces] = swims ?? wear(kind, seed), on = helmet ? pieces & ~WORN.hat : pieces;
     const extra = packedLook(on, gazing) + ILL * Math.round(ill * 7) + (grey ? GREY : 0);
+    if (look.head && far + me.lift < REACH) lends(own(all[kind]), look.head);
     add(far + me.lift < NEAR ? look.near : look.far, at4, act, coat, accent, leather, extra);
     if (shaded && far < 70) add(look.shade, at4, act, coat, accent, leather, extra);
   };

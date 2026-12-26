@@ -238,6 +238,7 @@ during(() => !past());
 const floor = { ...land, deck: deckAt, on: spiralAt, shut: shutAt, height: (x: number, y: number) => footing(land.height(x, y), deckAt(x, y)) };
 const stuff = late("stuff", Promise.all([marked, laid.catch(() => null)]).then(([marks]) => furniture(scene, blocks, (x, y) => levelAt(floor, x, y), marks.holds)));
 late("day", days());
+const animals = late("wild", started().then(() => pause(1400)).then(() => import("./wild")).then(({ wild }) => wild(life, camera, { height: floor.height, wet: land.wet, solid: land.solid, posts: land.posts, above: land.above, deck: deckAt, under: (x, y) => soil.under(x, y), riding: () => walker.pose().ride !== null })));
 const beds = bushes((x, y) => { const b = blocks.get(`${Math.floor(x / CELL)},${Math.floor(y / CELL)}`); return (b?.older ?? b)?.grove; }, () => Boolean(me.dream));
 const crowd = late("crowd", started().then(() => folk(life, { ...floor, at: (x: number, y: number) => (inPool(x, y) ? { wet: () => 0 } : land.at(x, y)), posts: (x, y): { x: number; y: number; r: number; moving?: boolean }[] => joined(land.posts(x, y, 1.6), frost.posts(x, y), beds(x, y), wheels.now?.posts(x, y), buses.now?.posts(x, y), crowd.now?.herd.flatMap(bulk)), lure: lure(shown, () => chillOf(world.get().month, day.air().snow)), nooks: nooks(shown), rush: () => { const { x, y, ride, down } = walker.pose(), [vx, vy] = walker.drift(); return ride ? { x, y, vx, vy, berth: rows[ride].berth, dread: (me.dream ? rows[ride].quiet : null) ?? rows[ride].dread, down: down > 0 } : null; } })));
 const seats = late("seats", started().then(() => terrace(scene, () => stuff.now?.patios() ?? [], land.height, () => stuff.now?.turns() ?? 0))), onBenches = late("onBenches", started().then(() => sitters(scene, () => stuff.now?.turns() ?? 0)));
@@ -249,7 +250,7 @@ const feasts = late("events", started().then(() => events(life, props, land.heig
 frozen.canal = land.wet;
 const rink = late("rinks", started().then(() => rinks(life, land.height)));
 const sport = late("courts", started().then(() => import("./courts")).then(({ courts }) => courts(life, land.height, () => day.air().rain, { camera, seize: (to) => pointer.seize(to), speed: () => walker.speed() })));
-const wheels = late("wheels", started().then(() => pause(500)).then(() => traffic(life, { ...floor, people: () => { const now = crowd.now; return now ? (now.herd.length ? [...now.people, ...now.herd.flatMap(bulk)] : now.people) : []; }, drives: (r) => takes.drives(r), his: () => { const { ride, face } = walker.pose(); return ride && taken.now ? { ...takes.body(ride), face, serves: taken.now.model in sirens } : null; }, alight: (id, at, from, model) => { const p = crowd.now?.alight(id, at); if (p && !takes.enlist(p, model)) runaway.from(p, from); }, swept: frost.swept, buses: () => [...(buses.now?.rides ?? []), ...frost.small(), ...walker.train()] })));
+const wheels = late("wheels", started().then(() => pause(500)).then(() => traffic(life, { ...floor, people: () => { const now = crowd.now; const birds = animals.now?.crossing() ?? []; return now ? (now.herd.length || birds.length ? [...now.people, ...now.herd.flatMap(bulk), ...birds] : now.people) : []; }, drives: (r) => takes.drives(r), his: () => { const { ride, face } = walker.pose(); return ride && taken.now ? { ...takes.body(ride), face, serves: taken.now.model in sirens } : null; }, alight: (id, at, from, model) => { const p = crowd.now?.alight(id, at); if (p && !takes.enlist(p, model)) runaway.from(p, from); }, swept: frost.swept, buses: () => [...(buses.now?.rides ?? []), ...frost.small(), ...walker.train()] })));
 const buses: { now: Transit | null } = late("buses", started().then(() => transit(scene, { ...floor, crowd: () => crowd.now?.people ?? null, cars: () => wheels.now?.rides ?? [], lights: () => wheels.now?.lights ?? null })));
 const groomed = late("pistes", started().then(() => pause(3000)).then(() => pistes(scene, land.height)));
 const flights = late("planes", started().then(() => pause(1500)).then(() => planes(scene, camera, land.height, (x, y) => beyond.now?.there(x, y) ?? false)));
@@ -543,6 +544,7 @@ const LIFE: readonly { name: string; out: boolean; part: (dt: number, out: boole
   { name: "emotes", out: false, part: (dt) => { emotes.step(dt); } },
   { name: "witness", out: true, part: () => { witness.step(); } },
   { name: "falls", out: true, part: (dt) => { if (crowd.now) tumbling.joins(crowd.now); tumbling.step(dt); } },
+  { name: "wild", out: true, part: (dt) => { animals.now?.step(dt); } },
   { name: "crowd", out: true, part: (dt) => { crowd.now?.step(dt); } },
   { name: "music", out: false, part: (dt) => { band(dt, { style: world.get().style, leaves: takes.law.leaves() }); } },
   { name: "talk", out: true, part: (dt) => { talk(dt, indoor?.aloft() ? [] : crowd.now?.people ?? []); } },

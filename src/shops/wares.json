@@ -1,6 +1,10 @@
 {
   "back": 1,
   "wares": {
+    "maple": { "says": "Bottle of maple syrup", "symbol": "drop.fill", "price": 18, "gives": { "hearts": 2 }, "about": "From Lanark County. You drink it straight when a zombie round begins, for two more hearts. Nobody judges." },
+    "cheddar": { "says": "Piece of old cheddar", "symbol": "fork.knife", "price": 14, "gives": { "hearts": 1 }, "about": "Aged five years. You eat it when a zombie round begins, for one more heart." },
+    "apples": { "says": "Bag of apples", "symbol": "leaf.fill", "price": 7, "gives": { "hearts": 1 }, "about": "From an orchard up the valley. You eat them when a zombie round begins, for one more heart." },
+    "salmon": { "says": "Smoked salmon", "symbol": "fork.knife", "price": 21, "gives": { "hearts": 2 }, "about": "Cold smoked, thin slices. You eat it when a zombie round begins, for two more hearts." },
     "sandwich": { "says": "Sandwich to go", "symbol": "fork.knife", "price": 12, "gives": { "hearts": 1 }, "about": "Wrapped to take along. You eat it when a zombie round begins, for one more heart." },
     "soup": { "says": "Flask of hot soup", "symbol": "cup.and.saucer.fill", "price": 24, "gives": { "hearts": 2 }, "about": "Stays hot until evening. You drink it when a zombie round begins, for two more hearts." },
     "water": { "says": "Bottle of water", "symbol": "drop.fill", "price": 3, "gives": { "sobers": true }, "about": "You drink it at once. Good after a beer." },
@@ -18,6 +22,11 @@
   "trades": [
     { "id": "clothes", "kinds": ["clothes", "tailor", "fashion_accessories", "sewing"], "wares": ["puffer", "parka", "wool"] },
     { "id": "food", "kinds": ["bakery", "cafe", "chocolate", "coffee", "fast_food", "ice_cream", "restaurant", "tea"], "wares": ["water", "sandwich", "soup"] },
+    { "id": "maple", "kinds": ["maple"], "wares": ["maple", "water"] },
+    { "id": "cheese", "kinds": ["cheese"], "wares": ["cheddar", "water"] },
+    { "id": "fruit", "kinds": ["greengrocer"], "wares": ["apples", "water"] },
+    { "id": "fish", "kinds": ["seafood"], "wares": ["salmon", "water"] },
+    { "id": "crafts", "kinds": ["crafts"], "wares": ["wool"] },
     { "id": "market", "kinds": ["supermarket", "health_food", "newsagent", "variety_store", "market"], "wares": ["water", "sandwich", "soup", "plasters"] },
     { "id": "health", "kinds": ["pharmacy"], "wares": ["plasters", "tin"] },
     { "id": "beauty", "kinds": ["beauty", "cosmetics", "perfumery"], "wares": ["plasters"] },
