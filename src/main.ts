@@ -76,7 +76,7 @@ import { passes } from "./player/room";
 import { pistes } from "./pistes";
 import { self } from "./player/self";
 import { planes } from "./planes";
-import { calling } from "./rides/call";
+import { calling, signal } from "./rides/call";
 import { paving } from "./rides/paving";
 import { views } from "./player/views";
 import { chalk } from "./drawn/chalk";
@@ -260,7 +260,7 @@ const feasts = late("events", started().then(() => events(life, props, land.heig
 frozen.canal = land.wet;
 const rink = late("rinks", started().then(() => rinks(life, land.height)));
 const sport = late("courts", started().then(() => import("./courts")).then(({ courts }) => courts(life, land.height, () => day.air().rain, { camera, seize: (to) => pointer.seize(to), speed: () => walker.speed() })));
-const wheels = late("wheels", started().then(() => pause(500)).then(() => traffic(life, { ...floor, people: () => { const now = crowd.now; const birds = animals.now?.crossing() ?? []; return now ? (now.herd.length || birds.length ? [...now.people, ...now.herd.flatMap(bulk), ...birds] : now.people) : []; }, drives: (r) => takes.drives(r), his: () => { const { ride, face } = walker.pose(); return ride && taken.now ? { ...takes.body(ride), face, serves: taken.now.model in sirens } : null; }, alight: (id, at, from, model) => { const p = crowd.now?.alight(id, at); if (p && !takes.enlist(p, model)) runaway.from(p, from); }, swept: frost.swept, buses: () => [...(buses.now?.rides ?? []), ...frost.small(), ...walker.train()] })));
+const wheels = late("wheels", started().then(() => pause(500)).then(() => traffic(life, { ...floor, people: () => { const now = crowd.now; const birds = animals.now?.crossing() ?? []; return now ? (now.herd.length || birds.length ? [...now.people, ...now.herd.flatMap(bulk), ...birds] : now.people) : []; }, drives: (r) => takes.drives(r), his: () => { const { ride, face } = walker.pose(); return ride && taken.now ? { ...takes.body(ride), face, serves: taken.now.model in sirens || signal.halts > 0, halts: signal.halts } : null; }, alight: (id, at, from, model) => { const p = crowd.now?.alight(id, at); if (p && !takes.enlist(p, model)) runaway.from(p, from); }, swept: frost.swept, buses: () => [...(buses.now?.rides ?? []), ...frost.small(), ...walker.train()] })));
 const buses: { now: Transit | null } = late("buses", started().then(() => transit(scene, { ...floor, crowd: () => crowd.now?.people ?? null, cars: () => wheels.now?.rides ?? [], lights: () => wheels.now?.lights ?? null })));
 const groomed = late("pistes", started().then(() => pause(3000)).then(() => pistes(scene, land.height)));
 const flights = late("planes", started().then(() => pause(1500)).then(() => planes(scene, camera, land.height, (x, y) => beyond.now?.there(x, y) ?? false)));

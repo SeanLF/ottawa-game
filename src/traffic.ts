@@ -29,6 +29,7 @@ import { happen } from "./happens";
 import { horns } from "./street/horns";
 import { fault, follows, hurry, late, manners } from "./street/manners.ts";
 import type { On } from "./street/tickets.ts";
+import { barred } from "./street/barred.ts";
 import { besides, frets, hurries, queued as behind, tired } from "./street/temper.ts";
 import { calm as unshaken, type Can, drives as shaken, type Fleet as Scared, halts, type Nerve, next as feels } from "./street/nerve.ts";
 import { paceAt, type Pose, round } from "./street/round.ts";
@@ -72,7 +73,7 @@ export interface Taken { /** Which one of all it was: by this its driver is know
 export interface Parked { driver?: number; harm?: Harm; model: string; paint: string; x: number; y: number; z: number; face: number; kind: number; draw: number; yard: Yard; /** It lies where somebody dropped it. */ lies?: boolean; /** What a car is for bullets and blows; a bike has none. */ car?: Standing }
 /** One round piece of what stands or moves in the street. */
 interface Disc { x: number; y: number; z: number; r: number; who: Ride | Box | null; walks: Walker | null; stuck: boolean; him: boolean }
-export interface His { face: number; front: number; rear: number; wide: number; serves: boolean }
+export interface His { face: number; front: number; rear: number; wide: number; serves: boolean; /** The stop sign of his school bus is out and shuts so many metres of the road on its left. */ halts?: number }
 interface Walker { x: number; y: number; z: number; kind?: number; shy?: Shy }
 interface Ground { solid: (x: number, y: number) => boolean; posts: (x: number, y: number, room: number) => { x: number; y: number; r: number }[]; height: (x: number, y: number) => number | null; deck: (x: number, y: number) => number | null; people: () => Walker[]; buses?: () => Box[]; /** What he drives, as long and wide as it is, and whether it serves: then nobody honks at it. */ his?: () => His | null; /** Who drives this one, by name. */ drives?: (r: Ride) => string | null; /** Somebody gets off and is a walker from now on. */ alight?: (id: string, at: { x: number; y: number; z: number; face: number }, from: { x: number; y: number }, model: string) => void; swept?: (who: object, x: number, y: number, dx: number, dy: number, wide: number, when: number) => void }
 const /** A car that a crash has left across the road goes when he is so far off and does not see it. */ STAYS = 90, /** After a crash it may stand so close to another that it touches it. */ TOUCHES = 0.85, REACH = 300, NEAR = 55, GRID = 64, CELL = 5, MOST = 220, AHEAD = 42, WHOLE = 180, SPARE = 2.4, FULL = 3, THICK = 0.3, WEARY = 60, BERTH = 0.5, ROOM = 0.15, LEANS = 0.1, STEERED = 0.35, TIGHT = 6, TRUCK = 1.35, LANES = 8, LIES = 1.36, PASS = 3.1, ROOMY = 2, /** How fast one pulls out round something, until it is so far to the side. */ CREEPS = 1.8, EDGES = 0.9, /** The lamps of a machine that nobody sits in are out. */ DARK = 2, SHY = 2.2, SLAMS = 7.5, PANIC = 4.2, LITTER = 60, NEWS = 90, FALLS = 1.5, BACK = 10, FORE = 80, BLINKS = 0.9, JAM = 5, /** So many metres before the place it begins to brake. */ SLOWS = 48, /** Places to start from that are in the middle of a junction. */ TRIED = 8;
@@ -547,7 +548,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     for (const b of world.buses?.() ?? []) for (let d = b.rear + 1.1; d < b.front - 0.6; d += 1.9) lay(b.x + b.dx * d, b.y + b.dy * d, b.z, b.wide / 2, b);
     for (const p of world.people()) lay(p.x, p.y, p.z, 0.35, null, p);
     const his = world.his?.() ?? null;
-    if (me.lift < 2.5 && !offered.carried) { if (his) for (const { x, y, r } of rowOf(me.x, me.y, his.face, his)) lay(x, y, NaN, r, null, null, true); else lay(me.x, me.y, NaN, 0.8, null, null, true); }
+    if (me.lift < 2.5 && !offered.carried) { if (his) { for (const { x, y, r } of rowOf(me.x, me.y, his.face, his)) lay(x, y, NaN, r, null, null, true); if (his.halts) for (const { x, y, r } of barred(me, { ...his, halts: his.halts })) lay(x, y, NaN, r, null, null, true); } else lay(me.x, me.y, NaN, 0.8, null, null, true); }
     for (const { x, y, z, face, kind, draw, yard } of parked) { const far = Math.hypot(x - me.x, y - me.y); for (const c of roundsOf(x, y, face, yard.list[kind])) lay(c.x, c.y, z, c.r + 0.1, null, null, false, true); yard.cars.setGeometryIdAt(draw, yard.shapeAt[kind * 2 + (far + me.lift * 0.6 < NEAR ? 0 : 1)]).setVisibleAt(draw, far < 220); yard.shade.setVisibleAt(draw, far < 140 && uni.uNight.value < 0.8); }
     if (today && full && !tractor && !tractorTaken) {
       const { x, y, face, paint } = works.tractor, z = world.height(x, y);

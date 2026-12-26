@@ -1,3 +1,4 @@
+import { tucked } from "./stopsign";
 import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
@@ -29,6 +30,7 @@ export const motor = async (scene: THREE.Scene, { model, paint = "#8d9499", knoc
   dressed(paint);
   const plough = make.lamps !== undefined && make.lamps.length > 0, { cars, shade, shapeAt, shadeAt, harm } = await garage(scene, new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), [make], 1, plough), base = make.base ?? (make.front - make.rear) * 0.6, reach = [make.front * 0.62, make.rear * 0.62];
   const place = new THREE.Matrix4(), tilt = new THREE.Matrix4(), turn = new THREE.Quaternion(), dive = new THREE.Quaternion(), at = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1), up = new THREE.Vector3(0, 1, 0), side = new THREE.Vector3(1, 0, 0), tone = new THREE.Vector4(), colour = new THREE.Color();
+  tucked(cars.geometry, make.id);
   const panes = models.get(make.id)?.panes ?? [], glass = beside(panes), down = lowered();
   const lamps = model === "tow-truck" ? beacons(scene) : null;
   let his: Awaited<ReturnType<typeof arm>> | null = null, asked = false;
