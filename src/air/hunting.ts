@@ -10,27 +10,29 @@ import type { Site } from "../taking";
 import { world } from "../world";
 import { type Him, hit, type Hunt, hunts, NONE } from "./hunter.ts";
 
-const ID = -7001, HALF = 0.5, BEAM = 0.075, DARK = 0.05, SAYS = 5200, NODS = 0.006, LEANS = 0.3, /** The middle of its body over its skids, and so much of it a shot can meet. */ MIDDLE = 1.3, BROAD = 5, SWEEPS = 0.5, WANDERS = 26, LOW = 6;
+const ID = -7001, HALF = 0.5, BEAM = 0.075, DARK = 0.05, SAYS = 5200, NODS = 0.006, LEANS = 0.3, /** The middle of its body over its skids, and so much of it a shot can meet. */ MIDDLE = 1.3, BROAD = 5, SWEEPS = 0.5, WANDERS = 26, LOW = 6, /** How wide the glare is for whoever looks into the lamp. */ GLARE = 5;
 const QUIET: Pick<Over, "seen" | "arrows" | "spots"> = { seen: false, arrows: [], spots: [] };
 /** The police helicopter over him. The planes draw it and give it its sound, here are its eyes and its searchlight. */
 export const hunting = (site: Site) => {
   const scene = site.view?.scene, city = { top: site.above?.top ?? site.ground, open: (x: number, y: number) => site.free(x, y) && !site.water(x, y) }, down = new THREE.Vector3(0, -1, 0), way = new THREE.Vector3();
-  let hunt: Hunt = NONE, light: { beam: THREE.Mesh; pool: THREE.Mesh } | null = null, guest: Guest | null = null, bank = 0, pitch = 0;
+  let hunt: Hunt = NONE, light: { beam: THREE.Mesh; pool: THREE.Mesh; lamp: THREE.Mesh } | null = null, guest: Guest | null = null, bank = 0, pitch = 0;
   const lit = (): NonNullable<typeof light> => {
-    const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 1, 1, 40, 1, true).translate(0, -0.5, 0), glow("pow(1.0 + p.y, 1.2) * pow(faces, 1.4) * 0.3")), pool = new THREE.Mesh(new THREE.CircleGeometry(1, 48).rotateX(-Math.PI / 2), glow("smoothstep(1.0, 0.7, length(p.xz)) * 0.34"));
-    for (const m of [beam, pool]) { Object.assign(m, { frustumCulled: false, renderOrder: 12, visible: false, name: "searchlight" }); scene?.add(m); }
-    return { beam, pool };
+    const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 1, 1, 40, 1, true).translate(0, -0.5, 0), glow("pow(1.0 + p.y, 1.2) * pow(faces, 1.4) * 0.3")), pool = new THREE.Mesh(new THREE.CircleGeometry(1, 48).rotateX(-Math.PI / 2), glow("smoothstep(1.0, 0.7, length(p.xz)) * 0.34")), lamp = new THREE.Mesh(new THREE.CircleGeometry(GLARE, 40).rotateX(-Math.PI / 2), glow(`(pow(max(0.0, 1.0 - length(p.xz) / ${GLARE.toFixed(1)}), 3.0) * 1.1 + smoothstep(0.5, 0.25, length(p.xz))) * pow(faces, 3.0)`));
+    for (const m of [beam, pool, lamp]) { Object.assign(m, { frustumCulled: false, renderOrder: 12, visible: false, name: "searchlight" }); scene?.add(m); }
+    return { beam, pool, lamp };
   };
   const shines = (him: Pick<Him, "z">, seen: boolean, t: number): void => {
     const h = hunt.heli, on = h !== null && (h.does === "circles" || h.does === "comes") && uni.uNight.value > DARK && Math.hypot(h.x - me.x, h.y - me.y) < 700;
     if (on) light ??= lit();
     if (!light) return;
-    light.beam.visible = on;
+    light.beam.visible = light.lamp.visible = on;
     light.pool.visible = false;
     if (!h || !on) return;
     const at = seen ? { x: me.x, y: me.y } : { x: h.last.x + Math.cos(t * SWEEPS) * WANDERS, y: h.last.y + Math.sin(t * SWEEPS * 1.7) * WANDERS }, low = city.top(at.x, at.y), foot = seen ? him.z : low, from = h.z + 0.4, long = Math.hypot(at.x - h.x, at.y - h.y, foot - from) || 1;
     light.beam.position.set(h.x, from, -h.y);
     light.beam.quaternion.setFromUnitVectors(down, way.set(at.x - h.x, foot - from, h.y - at.y).normalize());
+    light.lamp.quaternion.copy(light.beam.quaternion);
+    light.lamp.position.copy(light.beam.position).addScaledVector(way, 1.6);
     light.beam.scale.set(long * BEAM, long, long * BEAM);
     light.pool.visible = foot - low < LOW;
     light.pool.position.set(at.x, low + 0.08, -at.y);

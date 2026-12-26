@@ -676,7 +676,7 @@ export const taking = (site: Site, buses: (x: number, y: number) => Iterable<Bus
       const wasBoat = nearBoat;
       nearBoat = ready && here && !near && !pose.ride && !pose.sits && !offered.carried && !law.held()
         ? meant(eye, boats?.canal()?.offers(me.x, me.y) ?? [], boatRules.reach, wasBoat) : null;
-      const plane = ready && here && !near && !nearBoat && !offered.carried && !pose.ride && !pose.sits && !law.held() ? jets.hint() : null;
+      const plane = ready && (here || jet.now || roofed) && !near && !nearBoat && !offered.carried && !pose.ride && !pose.sits && !law.held() ? jets.hint() : null;
       if (!plane && aboard && !offered.ride) hush();
       const other = plane !== aboard;
       aboard = plane;
