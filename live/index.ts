@@ -8,14 +8,16 @@ import { countOf, EACH, MOST, tellAll } from "./room.ts";
 import middle from "./middle.json" with { type: "json" };
 
 const SOON = 2000, WEATHER = 600e3, AGAIN = 60e3;
-const ask = async (url: string): Promise<unknown> => {
-  const r = await fetch(url, { headers: { "user-agent": "map-sketch/1.0" }, signal: AbortSignal.timeout(8000) });
+const ask = async (url: string, key?: string): Promise<unknown> => {
+  const r = await fetch(url, { headers: { "user-agent": "map-sketch/1.0", ...(key && { "x-api-key": key }) }, signal: AbortSignal.timeout(8000) });
   if (!r.ok) throw new Away(r.status, Number(r.headers.get("retry-after")) || 0);
   return r.json();
 };
 /** One room for everybody: it counts the open pages, and asks for the planes and the weather once for all of them. It sleeps while nobody comes or goes, and keeps nothing about anybody. */
 export class Room extends DurableObject {
-  sky = planes(() => ask(FEED), placed(middle), undefined, this.ctx.storage.kv.get<Kept>("flights"), (kept) => { this.ctx.storage.kv.put("flights", kept); });
+  /** Without a key of its own the server shares the 500 questions a day of its address with all of Cloudflare, and gets none: `npx wrangler secret put ADSB_KEY` in live/. */
+  key = (this.env as { ADSB_KEY?: string }).ADSB_KEY;
+  sky = planes(() => ask(FEED, this.key), placed(middle), undefined, this.ctx.storage.kv.get<Kept>("aloft"), (kept) => { this.ctx.storage.kv.put("aloft", kept); });
   going: Promise<void> | null = null;
   constructor(ctx: DurableObject["ctx"], env: unknown) { super(ctx, env); ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair("?", "!")); }
   async fetch(request: Request): Promise<Response> {
@@ -33,7 +35,7 @@ export class Room extends DurableObject {
   async weather(): Promise<Live | null> {
     const { kv } = this.ctx.storage, had = kv.get<{ until: number; live: Live | null }>("weather");
     if (had && Date.now() < had.until) return had.live;
-    this.going ??= weather(ask).then((live) => { kv.put("weather", { until: Date.now() + WEATHER, live }); }, (e: unknown) => { console.log("no weather", String(e).slice(0, 160)); kv.put("weather", { until: Date.now() + AGAIN, live: null }); }).finally(() => { this.going = null; });
+    this.going ??= weather((url) => ask(url)).then((live) => { kv.put("weather", { until: Date.now() + WEATHER, live }); }, (e: unknown) => { console.log("no weather", String(e).slice(0, 160)); kv.put("weather", { until: Date.now() + AGAIN, live: null }); }).finally(() => { this.going = null; });
     await this.going;
     return kv.get<{ live: Live | null }>("weather")?.live ?? null;
   }
