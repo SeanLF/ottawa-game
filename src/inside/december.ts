@@ -6,21 +6,21 @@ import type { Put, Work } from "./ready";
 const TIERS = 11, POINTS = 22, HIGH = 7.2, WIDE = 2.1, BULBS = 260, HANG = 0.5, SWAG = 5;
 const near = ([ax, ay, bx, by]: Segment, x: number, y: number) => { const dx = bx - ax, dy = by - ay, u = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(x - ax - dx * u, y - ay - dy * u); };
 /** The widest free place on the lowest floor that is open to the floor above. */
-export const court = (plan: Plan): Point | null => {
+const court = function* (plan: Plan): Generator<"more", Point | null> {
   const s = plan.stories[0], up = plan.stories[1], walls = [...s.walls, ...s.rooms.flatMap((r) => r.front)];
   let best: Point | null = null, most = WIDE + 1.2;
   for (const h of up?.holes ?? []) {
     const xs = h.outer.map((p) => p[0]), ys = h.outer.map((p) => p[1]);
-    for (let x = Math.min(...xs); x < Math.max(...xs); x += 0.7) for (let y = Math.min(...ys); y < Math.max(...ys); y += 0.7) {
+    for (let x = Math.min(...xs); x < Math.max(...xs); x += 0.7) { yield "more"; for (let y = Math.min(...ys); y < Math.max(...ys); y += 0.7) {
       if (!on([h], x, y) || !on(s.plates, x, y)) continue;
       const room = Math.min(...walls.map((w) => near(w, x, y)), ...plan.ramps.map((r) => near([...r.low, ...r.high], x, y) - 0.6), ...h.outer.map((p, k) => near([...p, ...h.outer[(k + 1) % h.outer.length]], x, y) + 1));
       if (room > most) { most = room; best = [x, y]; }
-    }
+    } }
   }
   return best;
 };
 export const december = function* (plan: Plan, ceilings: Map<number, Ceiling>, put: Put, garden: boolean, ready: (all: THREE.Group, tree: Point | null) => void): Work {
-  const group = new THREE.Group(), at = garden ? null : court(plan), bulbs: [number, number, number, number][] = [], spin = (k: number) => (Math.sin(k * 127.1) * 43758.5453) % 1;
+  const group = new THREE.Group(), at = garden ? null : yield* court(plan), bulbs: [number, number, number, number][] = [], spin = (k: number) => (Math.sin(k * 127.1) * 43758.5453) % 1;
   if (at) {
     const spots: number[] = [], ink: number[] = [], index: number[] = [], base = plan.stories[0].floor;
     for (let k = 0; k < TIERS; k += 1) {
@@ -44,6 +44,7 @@ export const december = function* (plan: Plan, ceilings: Map<number, Ceiling>, p
   }
   yield "frame";
   for (const s of plan.stories) for (const [k, { x, y, ux, uy }] of (ceilings.get(s.level)?.slats ?? []).entries()) for (const side of [-1, 1]) { const u = (k % SWAG) / SWAG, e = side * (BAND.half + 0.03); bulbs.push([x + uy * e, y - ux * e, s.ceiling - 0.4 - HANG * 4 * u * (1 - u) * 0.6, 0.032]); }
+  yield "more";
   const lights = new THREE.InstancedMesh(new THREE.OctahedronGeometry(1, 1), new THREE.MeshBasicMaterial({ color: new THREE.Color(3.2, 2.2, 1.15) }), bulbs.length), m = new THREE.Matrix4();
   bulbs.forEach(([x, y, z, r], k) => lights.setMatrixAt(k, m.makeScale(r, r, r).setPosition(x, z, -y)));
   lights.frustumCulled = false;

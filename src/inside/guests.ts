@@ -1,4 +1,5 @@
 import { type Seat, SITS } from "../seats/places.ts";
+import { atOnce } from "./bites.ts";
 import { away } from "./court.ts";
 import type { Put } from "./furnish.ts";
 import { on, type Plan, type Point, type Room, type Segment, type Story } from "./plan.ts";
@@ -6,7 +7,7 @@ import { on, type Plan, type Point, type Room, type Segment, type Story } from "
 export interface Guest { x: number; y: number; z: number; face: number; act: "stand" | "talk" | "hear" | "phone" | "sit"; r: number; who?: "child"; month?: number; always?: boolean; /** Which of the people it is. */ body?: string; /** The same number is always the same person, whoever else is there. */ seed?: number; /** He is there to eat, so he comes at the hours of the meals. */ eats?: boolean }
 export interface Rider { ramp: number; side: -1 | 1; at: number; act: string; turn: number; off: number; look: number }
 const lots = (seed: number) => () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
-const ROUND = [0.4, 0.4 + Math.PI / 2 + 0.12, 0.4 + Math.PI - 0.1, 0.4 + Math.PI * 1.5 + 0.06], CHAIR = 0.6, BODY = 0.27, LINE = 0.72, LOOK = 0.85, SOME = 40, WORK = new Set(["workbench", "sewing", "bed"]);
+const EVERY = 8, ROUND = [0.4, 0.4 + Math.PI / 2 + 0.12, 0.4 + Math.PI - 0.1, 0.4 + Math.PI * 1.5 + 0.06], CHAIR = 0.6, BODY = 0.27, LINE = 0.72, LOOK = 0.85, SOME = 40, WORK = new Set(["workbench", "sewing", "bed"]);
 /** Which of the people stands at the desk of a guarded door. */
 const KEEPER = "Male_Adult_08";
 const near = ([ax, ay, bx, by]: Segment, x: number, y: number) => { const dx = bx - ax, dy = by - ay, u = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(x - ax - dx * u, y - ay - dy * u); };
@@ -25,7 +26,8 @@ export function* placing(s: Story, puts: readonly Put[], plan: Plan, seed = s.le
   const free = (x: number, y: number, gap = BODY + 0.12, but?: Put) => hard.every((w) => near(w, x, y) > gap) && here.every((p) => p === but || Math.hypot(p.x - x, p.y - y) > p.r + gap - 0.05) && out.every((g) => Math.hypot(g.x - x, g.y - y) > 0.55) && !plan.ramps.some((r) => near([...r.low, ...r.high], x, y) < plan.half + 0.9);
   const add = (x: number, y: number, face: number, act: Guest["act"], up = 0) => { out.push({ x, y, z: s.floor + up, face, act, r: BODY }); };
   const from = (p: Put, a: number, b: number): Point => [p.x - Math.sin(p.turn) * a + Math.cos(p.turn) * b, p.y + Math.cos(p.turn) * a + Math.sin(p.turn) * b];
-  for (const p of here) {
+  for (const [k, p] of here.entries()) {
+    if (k % EVERY === EVERY - 1) yield "more";
     const seat = SEATS[p.id];
     const eats = Boolean(seat && s.court && away(s, p.x, p.y) === 0);
     if (seat) for (const [a, b, turn = 0, up] of seat.spots.slice(0, seat.fed)) if (chance() < seat.often) { const [x, y] = from(p, a * (p.size ?? 1), b * (p.size ?? 1)); add(x, y, p.turn + turn, "sit", up); if (eats) out[out.length - 1].eats = true; if (p.id === "salon") add(...from(p, 0.42, 0.86), p.turn + Math.PI + 0.45, "talk"); }
@@ -44,6 +46,7 @@ export function* placing(s: Story, puts: readonly Put[], plan: Plan, seed = s.le
   }
   for (const r of s.rooms) {
     if (r.shut || !r.door || r.fitted) continue;
+    yield "more";
     const own = here.filter((p) => on(r.floor, p.x, p.y)), inside = ([x, y]: Point, but?: Put) => on(r.floor, x, y) && free(x, y, undefined, but);
     for (const till of own.filter((p) => p.id === "till")) {
       const back = from(till, 0.1, -0.75);
@@ -53,13 +56,14 @@ export function* placing(s: Story, puts: readonly Put[], plan: Plan, seed = s.le
       for (let k = 0; k < many; k += 1) { const [x, y] = from(till, 0.12 * Math.sin(k * 2.1), 0.85 + k * LINE); if (!inside([x, y], till)) break; add(x, y, till.turn + Math.PI + (chance() - 0.5) * 0.3, chance() < 0.35 ? "phone" : "stand"); }
     }
     for (const [k, p] of own.entries()) {
-      if (k % SOME === SOME - 1) yield "more";
+      if (k % EVERY === EVERY - 1) yield "more";
       if (p.hangs || p.id === "till" || p.id === "column" || p.id === "gable" || p.id === "podium" || p.id.startsWith("counter_") || SEATS[p.id] || WORK.has(p.id) || p.id === "food_table" || chance() > 0.12 + busy(r) * 0.25) continue;
       const [x, y] = from(p, (chance() - 0.5) * p.w * 0.5, p.d / 2 + 0.5 + BODY);
       if (inside([x, y], p)) add(x, y, p.turn + Math.PI, "stand");
     }
     for (const w of r.glass) {
       const long = Math.hypot(w[2] - w[0], w[3] - w[1]), ux = (w[2] - w[0]) / (long || 1), uy = (w[3] - w[1]) / (long || 1), side = on(r.floor, w[0] + ux * long / 2 - uy * 0.4, w[1] + uy * long / 2 + ux * 0.4) ? -1 : 1;
+      yield "more";
       for (let d = 1 + chance() * 3; d < long - 0.8; d += 4 + chance() * 9) {
         const x = w[0] + ux * d - uy * LOOK * side, y = w[1] + uy * d + ux * LOOK * side, face = Math.atan2(-ux * side, uy * side);
         if (!on(s.plates, x, y) || !free(x, y, 0.5)) continue;
@@ -73,7 +77,7 @@ export function* placing(s: Story, puts: readonly Put[], plan: Plan, seed = s.le
   }
   return out;
 }
-export const guests = (...of: Parameters<typeof placing>): Guest[] => { const work = placing(...of); for (;;) { const { done, value } = work.next(); if (done) return value; } };
+export const guests = (...of: Parameters<typeof placing>): Guest[] => atOnce(placing(...of));
 /** People on the escalators: alone or in pairs, by the rail, turned to each other, looking down or around. */
 export const riders = (plan: Plan): Rider[] => {
   const chance = lots(4711), out: Rider[] = [];

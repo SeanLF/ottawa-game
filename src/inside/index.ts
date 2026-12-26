@@ -4,13 +4,13 @@ import { type Folk, folk } from "../folk";
 import { banks, type Seat } from "../seats/places.ts";
 import { layers, world } from "../world";
 import { build, type Built } from "./build";
+import { comes, gait, share } from "./coming";
 import { december } from "./december";
-import sizes from "./doors.json";
 import { entrances } from "./entrances";
 import { glow } from "./glow";
 import { eats, full } from "./hours";
 import { house } from "./house";
-import { type Ceiling, ceiling } from "./lamps";
+import { type Ceiling, ceilingOf } from "./lamps";
 import { spotOf } from "./lanes";
 import { whole } from "./mall";
 import { type Souls, panic } from "./panic.ts";
@@ -30,7 +30,8 @@ import { tillAt } from "./till.ts";
 import { walkersNear } from "./walkers";
 import { way } from "../ways.ts";
 
-const BITE = 3, FIRST = 22, SOON = 7, PATIENCE = 600, DENSE = 9;
+/** Milliseconds of a frame for building while he is in the halls: `FIRST` as long as he sees none, `SOON` as long as they are not those of his city, `BITE` for the rest. */
+const BITE = 3, FIRST = 22, SOON = 4, /** Milliseconds that all of it takes on a slow day until the doors can open. */ WORK = 1500, PATIENCE = 600, DENSE = 9;
 /** Metres to the nearest door beyond which nobody moves or is drawn in the halls: behind its glass they are 30 pixels tall there. */
 const STIR = 45;
 interface Crowd { level: number; folk: Folk; people: Folk["people"] }
@@ -41,7 +42,8 @@ export const inside = async (outdoors: THREE.Scene, renderer: THREE.WebGLRendere
   const plan = whole((await fetch(way("/indoor"), { cache: "no-cache" }).then((r) => r.json())) as Plan), scene = new THREE.Scene(), view = portal(renderer), shine = glow(plan), prep = ready(renderer, scene, shine.dress);
   plan.doors.forEach((d, k) => uni.uDoors.value[k]?.set(...spotOf(d, 0, 1.5), d.street, d.half));
   const dress = (own: Plan): Dress => ({ plan: own, all: new THREE.Group(), map: null, made: { roll: () => {}, day: () => {} }, goods: null, standers: null, feast: null, shown: false }), sets: Record<City, Dress> = { today: dress(plan), dream: dress(dreamed(plan)) }, crowds: Crowd[] = [];
-  let afterHours = false, begun = false, stirred = false, clock = 0;
+  const begun = new Set<City>(), coming = gait();
+  let afterHours = false, stirred = false, clock = 0, /** What had been spent before the halls that are built now. */ paid = 0;
   const city = (): City => (me.dream ? "dream" : "today"), now = (): Dress => { const own = sets[city()], other = sets[me.dream ? "today" : "dream"]; return own.shown || !other.shown ? own : other; };
   const { gates, doors, within, base, peeked, open: opens } = house({ outdoors, scene, renderer, camera, plan, view, holds, shown: () => now().shown, leaves: (g) => entrances(outdoors, scene, plan, g) }), { walk } = base;
   const renamed = new Map<Room, Room>(plan.stories.flatMap((s, k) => s.rooms.map((r, q) => [r, sets.dream.plan.stories[k].rooms[q]] as const))), room = (x: number, y: number, z: number): Room | null => { const r = walk.room(x, y, z); return r && me.dream ? (renamed.get(r) ?? r) : r; };
@@ -68,7 +70,7 @@ export const inside = async (outdoors: THREE.Scene, renderer: THREE.WebGLRendere
     mark("start");
     if (first) yield* people();
     yield "frame";
-    for (const s of own.plan.stories) { ceilings.set(s.level, ceiling(s, own.plan)); yield "frame"; }
+    for (const s of own.plan.stories) { ceilings.set(s.level, yield* ceilingOf(s, own.plan)); yield "frame"; }
     yield* shine.paint(own.plan, style, ceilings, (map) => { renderer.initTexture(map); own.map = map; });
     mark("light");
     yield* build(near, gates, style, ceilings, own.made, put, green, function* (): Work {
@@ -89,20 +91,21 @@ export const inside = async (outdoors: THREE.Scene, renderer: THREE.WebGLRendere
     mark("all");
     document.body.dataset[first ? "hallFull" : "hallBoth"] = `${Math.round(performance.now())}`;
   };
-  const begin = () => {
-    begun = true;
-    document.body.dataset.hallFrom = `${Math.round(performance.now())}`;
-    const first = city();
-    prep.add(open(first, true), open(first === "today" ? "dream" : "today", false));
+  /** Builds the halls as they are in one city. Those of the other one come only when he is in the halls or in that city. */
+  const begin = (which: City) => {
+    const first = !begun.size;
+    begun.add(which);
+    if (first) { document.body.dataset.hallFrom = `${Math.round(performance.now())}`; prep.add(surroundings(renderer, scene), (function* (): Work { renderer.compile(view.scene, view.lens); yield "frame"; })()); }
+    paid = prep.spent();
+    prep.add(open(which, first));
   };
   const day = new THREE.Color();
-  prep.add(surroundings(renderer, scene), (function* (): Work { renderer.compile(view.scene, view.lens); yield "frame"; })());
   let seats: { of: Goods | null; all: Seat[] } = { of: null, all: [] };
   banks.set("mall", {
     near: () => { const { goods } = now(); if (!within() || !goods) return []; if (seats.of !== goods) seats = { of: goods, all: seatsOf(goods.puts) }; return seats.all; },
     sat: () => (within() && layers().people ? (now().standers?.here() ?? []).filter((g) => g.act === "sit") : []),
   });
-  if (within()) begin();
+  if (within()) begin(city());
   return {
     ...base, hall: "mall",
     souls: (z: number): Souls => ({ folk: afterHours ? null : crowds.find((c) => c.level === walk.near(z).level)?.folk ?? null, standers: now().standers }),
@@ -117,11 +120,13 @@ export const inside = async (outdoors: THREE.Scene, renderer: THREE.WebGLRendere
     step: (dt: number, z: number, pace: number, outer: Iterable<{ x: number; y: number }>) => {
       clock += dt;
       const inn = within(), near = Math.min(...plan.doors.map((d) => Math.hypot(d.at[0] - me.x, d.at[1] - me.y)));
-      if (!begun && near < sizes.prepare) begin();
-      if (begun || prep.busy()) {
-        if (begun && !prep.busy() && Math.floor(clock * 2) !== Math.floor((clock - dt) * 2)) prep.add(prep.warm());
-        const wanted = !now().shown && (inn || near < sizes.haste);
-        prep.run(wanted ? (inn || near < sizes.rush ? FIRST : SOON) : !inn || document.body.dataset.hallFull ? BITE : SOON, wanted);
+      const g = coming(dt, me.x, me.y, me.lift, near), next = city();
+      if (!begun.has(next) && (inn || comes(g))) begin(next);
+      else if (inn && begun.size === 1 && !prep.busy()) begin(next === "today" ? "dream" : "today");
+      if (begun.size) {
+        if (!prep.busy() && Math.floor(clock * 2) !== Math.floor((clock - dt) * 2)) prep.add(prep.warm());
+        const own = sets[next].shown, { ms, hurry } = !inn ? share(g, own ? 0 : WORK + paid - prep.spent()) : own ? { ms: document.body.dataset.hallFull ? BITE : SOON, hurry: false } : { ms: now().shown ? SOON : FIRST, hurry: true };
+        prep.run(ms, hurry);
       }
       doors.step(dt, [outer, ...crowds.map((c) => c.people), panic.runs({ scene })], me.x, me.y, pace, opens());
       if (inn) me.indoors = walk.near(z).level;

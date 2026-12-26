@@ -10,7 +10,10 @@ export const stage = (renderer: THREE.WebGLRenderer, scene: THREE.Scene) => {
   lens.layers.set(LAYER);
   const compiled = (m: THREE.Material): boolean => (renderer.properties.get(m) as { currentProgram?: Known }).currentProgram?.isReady() ?? true;
   const light = (l: THREE.Object3D): void => { if (l instanceof THREE.Light) l.layers.enable(LAYER); };
+  /** Its pictures go to the graphics card one by one, not all with the first drawing. */
+  const pictures = function* (m: THREE.Material): Work { for (const t of Object.values(m)) if (t instanceof THREE.Texture && t.image && t.version > 0 && (renderer.properties.get(t) as { __version?: number }).__version !== t.version) { renderer.initTexture(t); yield "more"; } };
   const prove = function* (list: readonly THREE.Mesh[]): Work {
+    for (const m of new Set(list.flatMap((one) => one.material))) yield* pictures(m);
     for (const m of list) { renderer.compile(m, lens, scene); yield "more"; }
     for (let k = 0; k < LONGEST && !list.flatMap((m) => m.material).every(compiled); k += 1) yield "wait";
   };

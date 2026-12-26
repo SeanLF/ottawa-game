@@ -7,16 +7,17 @@ const amount = z.number().positive();
 export const { pictures } = z.strictObject({ why: z.string(), pictures: z.record(z.string(), z.strictObject({ title: z.string().min(1), by: z.string().min(1), year: amount.int(), wide: amount, from: z.url() })) }).parse(raw);
 /** How far before the wall the canvas is, from how far he reads its plate, and how far beside the middle of his view it may hang, in radians. */
 const OUT = 0.056, READS = 9, ASIDE = 0.2;
+const bare = Object.assign(new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1), { colorSpace: THREE.SRGBColorSpace, needsUpdate: true });
 /** What is painted, in the frame of the hall: each picture comes from its own file, and until it is there the canvas is bare. */
 export const hung = (things: readonly Laid[], foot: (t: Laid) => number): THREE.Group => {
-  const all = new THREE.Group(), loader = new THREE.TextureLoader();
+  const all = new THREE.Group(), /** It reads a picture beside the page. An image element is read in the middle of a frame. */ loader = new THREE.ImageBitmapLoader().setOptions({ imageOrientation: "flipY", premultiplyAlpha: "none", colorSpaceConversion: "none" });
   for (const t of things) {
     if (!t.picture) continue;
-    const high = t.size[1] ?? 3, look = new THREE.MeshStandardMaterial({ color: "#6d6354", roughness: 0.75 }), m = new THREE.Mesh(new THREE.PlaneGeometry(t.wide, high), look);
+    const high = t.size[1] ?? 3, look = new THREE.MeshStandardMaterial({ color: "#6d6354", roughness: 0.75, map: bare }), m = new THREE.Mesh(new THREE.PlaneGeometry(t.wide, high), look);
     m.position.set(t.at[0] + Math.cos(t.turn) * OUT, foot(t) + high / 2, -(t.at[1] + Math.sin(t.turn) * OUT));
     m.rotation.y = t.turn + Math.PI / 2;
     all.add(m);
-    loader.load(`/models/art/${t.picture}.webp`, (map) => { map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8; look.map = map; look.color.set("#ffffff"); look.needsUpdate = true; }, undefined, () => { console.warn("no picture", t.picture); });
+    loader.load(`/models/art/${t.picture}.webp`, (picture) => { const map = Object.assign(new THREE.Texture(picture), { colorSpace: THREE.SRGBColorSpace, anisotropy: 8, flipY: false, needsUpdate: true }); map.onUpdate = () => { picture.close(); map.onUpdate = null; }; look.map = map; look.color.set("#ffffff"); }, undefined, () => { console.warn("no picture", t.picture); });
   }
   return all;
 };

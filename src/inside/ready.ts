@@ -16,8 +16,12 @@ export const ready = (renderer: THREE.WebGLRenderer, scene: THREE.Scene, dress: 
     for (const m of list) m.layers.set(0);
   };
   const warm = function* (): Work { const list = meshes(scene); yield* prove(list); for (const m of list) { show(m); yield "frame"; } };
+  let left = 0, spent = 0;
+  /** One piece cannot be cut, so it may take longer than there is time. What it took too much is paid back in the next frames: on average it is never more than `ms` a frame. */
   const run = (ms: number, hurry = false): void => {
-    const end = performance.now() + ms;
+    left = Math.min(ms, left + ms);
+    if (left <= 0) return;
+    const from = performance.now(), end = from + left;
     dry(() => {
       while (jobs.length && performance.now() < end) {
         const { done, value } = jobs[0].next();
@@ -25,6 +29,9 @@ export const ready = (renderer: THREE.WebGLRenderer, scene: THREE.Scene, dress: 
         else if (value === "wait" || (value === "frame" && !hurry)) break;
       }
     });
+    const took = performance.now() - from;
+    left -= took;
+    spent += took;
   };
-  return { add: (...w: Work[]) => { jobs.push(...w); }, light: (l: THREE.Light) => { light(l); scene.add(l); }, into, warm, run, busy: () => jobs.length > 0 };
+  return { add: (...w: Work[]) => { jobs.push(...w); }, light: (l: THREE.Light) => { light(l); scene.add(l); }, into, warm, run, busy: () => jobs.length > 0, /** Milliseconds that all of it took until now. */ spent: () => spent };
 };

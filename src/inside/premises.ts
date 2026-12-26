@@ -1,3 +1,4 @@
+import { atOnce } from "./bites.ts";
 import table from "./premises.json" with { type: "json" };
 import type { Point, Segment } from "./plan.ts";
 
@@ -62,8 +63,10 @@ const depth = (frame: Frame, half: number, { sides }: House): number => {
 };
 interface Asked { id: string; front: Front; kind: Kind; frame: Frame; facing: number; own: number; half: number; most: number }
 /** All shops of some fronts that he can walk into. Each room lies in its house and in no other room: of two that would cross, the later one by name keeps clear of all that the other could have, so the answer for a shop needs only its neighbours. */
-export const premises = ({ fronts, houses, ground, shut }: City): Premise[] => {
-  const asked = fronts.flatMap((front): Asked[] => {
+export const premises = (city: City): Premise[] => atOnce(premisesOf(city));
+/** The same, but it pauses after every shop. */
+export const premisesOf = function* ({ fronts, houses, ground, shut }: City): Generator<"more", Premise[]> {
+  const asks = (front: Front): Asked[] => {
     const kind = kindOf(front[6], front[7]), wall = kind && wallOf(front, houses);
     if (!kind || !wall) return [];
     const { house, line: [ax, ay, bx, by] } = wall, m = Math.hypot(bx - ax, by - ay), ux = (bx - ax) / m, uy = (by - ay) / m, along = (x: number, y: number): number => (x - ax) * ux + (y - ay) * uy, mid = along((front[0] + front[2]) / 2, (front[1] + front[3]) / 2), own = Math.min(WIDE, Math.hypot(front[2] - front[0], front[3] - front[1])) / 2;
@@ -75,9 +78,11 @@ export const premises = ({ fronts, houses, ground, shut }: City): Premise[] => {
     }
     const half = (to - from) / 2 - SIDE, c = (from + to) / 2, frame: Frame = { at: [ax + ux * c, ay + uy * c], ux, uy }, most = Math.min(DEEP, Math.max(LEAST, half * 2 * SLIM), depth(frame, half + SIDE / 2, house));
     return half * 2 < NARROW || most < SHALLOW ? [] : [{ id: idOf(front), front, kind, frame, facing: Math.atan2(ux, -uy), own: house.own, half, most }];
-  }).sort((p, q) => (p.id < q.id ? -1 : 1));
+  }, asked: Asked[] = [], out: Premise[] = [];
+  for (const front of fronts) { asked.push(...asks(front)); yield "more"; }
+  asked.sort((p, q) => (p.id < q.id ? -1 : 1));
   const box = ({ frame: { at }, facing, half }: Asked, deep: number): Point[] => boxOf({ at, facing, half, deep }, SIDE);
-  return asked.flatMap((a, k): Premise[] => {
+  const roomOf = (a: Asked, k: number): Premise[] => {
     const { id, front: [, , , , base, top, name, sort], kind, frame: { at }, facing, own, half } = a, spot = (x: number, y: number): Point => paged({ at, facing }, x, y), street = ground(...spot(0, -OUT));
     let deep = a.most;
     for (const b of asked.slice(0, k)) if (Math.hypot(b.frame.at[0] - at[0], b.frame.at[1] - at[1]) < (DEEP + WIDE) * 2) while (deep >= SHALLOW && crosses(box(a, deep), box(b, b.most))) deep -= BITE;
@@ -85,5 +90,7 @@ export const premises = ({ fronts, houses, ground, shut }: City): Premise[] => {
     for (let far = OUT; far <= BEFORE; far += PROBE) { const z = ground(...spot(0, -far)); if (z === null || Math.abs(z - street) > STEP || shut(...spot(0, -far), own)) return []; }
     if (boxOf({ at, facing, half, deep }).some(([x, y]) => shut(x, y, own))) return [];
     return [{ id, name, sort, kind, own, at, facing, street, half, deep, high: Math.min(HIGH, top - BACK), head: Math.min(HEAD, Math.min(4.2, Math.max(2.5, top - 0.5)) - 1.1), seed: hash(id) }];
-  });
+  };
+  for (const [k, a] of asked.entries()) { out.push(...roomOf(a, k)); yield "more"; }
+  return out;
 };

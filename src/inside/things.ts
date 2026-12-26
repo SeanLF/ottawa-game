@@ -3,30 +3,30 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { contact } from "./contact";
 import { eating } from "./court";
-import { fill, hall, type Piece, type Put } from "./furnish";
+import { fillOf, hallOf, type Piece, type Put } from "./furnish";
 import type { Plan } from "./plan";
 import { MADE, made } from "./made";
 import { beside, panels } from "./sides";
-import { grove, brook, KERB, type Reach, type Tree, WATER } from "./grove";
+import { brookOf, groveOf, KERB, type Reach, type Tree, WATER } from "./grove";
 import { due, type Island, laid, search } from "./islands";
 import { planted } from "./plants";
 import { ground } from "./rounds";
 import { world } from "../world";
 import type { Put as Lay, Work } from "./ready";
 
-const NEAR = 55, OTHER = 26, CELL = 4, EACH = 3;
+const NEAR = 55, OTHER = 26, CELL = 4, EACH = 3, /** So many pieces are looked at in one bite. */ SOME = 120;
 const key = (x: number, y: number) => Math.floor(x / CELL) * 4096 + Math.floor(y / CELL);
 export interface Green { trees: Tree[]; water: Map<number, Reach[]>; islands: Map<number, Island[]> }
 export const garden = function* (plan: Plan): Generator<"more", Green> {
-  const trees = grove(plan), water: Green["water"] = new Map(), islands: Green["islands"] = new Map();
-  for (const s of plan.stories) { yield "more"; water.set(s.level, brook(s, plan, trees)); yield "more"; islands.set(s.level, yield* search(s, plan, trees, water.get(s.level) ?? [])); }
+  const trees = yield* groveOf(plan), water: Green["water"] = new Map(), islands: Green["islands"] = new Map();
+  for (const s of plan.stories) { yield "more"; water.set(s.level, yield* brookOf(s, plan, trees)); yield "more"; islands.set(s.level, yield* search(s, plan, trees, water.get(s.level) ?? [])); }
   return { trees, water, islands };
 };
 export interface Goods { step: (x: number, y: number, z: number) => void; puts: readonly Put[]; posts: (x: number, y: number, z: number) => readonly Put[] }
 const NONE: readonly Put[] = [];
 const shapes = new Map<string, Promise<THREE.Group>>();
 export const things = function* (list: Piece[], plan: Plan, garden: Green | null, bring: Lay, ready: (g: Goods) => void, /** The same material, or one of its own for a room with another light. */ skin: (m: THREE.Material) => THREE.Material = (m) => m): Work {
-  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), kinds = new Map<string, Put[]>(), banks: Put[] = [], cells = new Map<number, Put[]>();
+  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), kinds = new Map<string, Put[]>(), add = (p: Put): void => { const had = kinds.get(p.id); if (had) had.push(p); else kinds.set(p.id, [p]); }, banks: Put[] = [], cells = new Map<number, Put[]>();
   const drawn: { puts: Put[]; meshes: { m: THREE.InstancedMesh; own: THREE.Matrix4 }[] }[] = [], turn = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), at = new THREE.Matrix4(), one = new THREE.Vector3(1, 1, 1), spot = new THREE.Vector3(), full = new THREE.Matrix4();
   let last = [1e9, 1e9, 1e9], waiting = 0, month = 0;
   const lay = (k: number) => {
@@ -50,15 +50,22 @@ export const things = function* (list: Piece[], plan: Plan, garden: Green | null
     posts: (x, y, z) => { const near = cells.get(key(x, y)); return near ? near.filter((p) => Math.abs(p.z - z) < 1.5 && due(p.month, month)) : NONE; },
   };
   for (const s of plan.stories) {
-    for (const [k, r] of s.rooms.entries()) { for (const p of r.puts ?? fill(r, s.floor, list, k + 1 + s.level * 400, plan.doors.filter((d) => d.level === s.level).map((d) => d.at))) kinds.set(p.id, [...(kinds.get(p.id) ?? []), p]); yield "more"; }
-    const wet = garden?.water.get(s.level) ?? [], edge = [...beside(s, panels(s, plan)), ...(garden?.trees ?? []).filter((t) => t.z === s.floor).map((t, k): Put => ({ id: "tree_big", x: t.x, y: t.y, z: t.z, turn: k * 1.9, r: t.r, w: t.r * 1.8, d: t.r * 1.8, size: t.size })), ...(garden?.islands.get(s.level) ?? []).flatMap(laid), ...eating(s, !!garden)];
-    for (const p of [...edge, ...hall(s, list, plan).filter((p) => edge.every((q) => Math.hypot(q.x - p.x, q.y - p.y) > Math.max(q.r, q.w / 2) + p.r + 1.1) && wet.every((r) => r.line.every(([x, y]) => Math.hypot(x - p.x, y - p.y) > p.r + WATER + KERB + 0.9)))]) kinds.set(p.id, [...(kinds.get(p.id) ?? []), p]);
+    for (const [k, r] of s.rooms.entries()) { for (const p of r.puts ?? (yield* fillOf(r, s.floor, list, k + 1 + s.level * 400, plan.doors.filter((d) => d.level === s.level).map((d) => d.at)))) add(p); yield "more"; }
+    const wet = garden?.water.get(s.level) ?? [], sides = beside(s, panels(s, plan));
+    yield "more";
+    const edge = [...sides, ...(garden?.trees ?? []).filter((t) => t.z === s.floor).map((t, k): Put => ({ id: "tree_big", x: t.x, y: t.y, z: t.z, turn: k * 1.9, r: t.r, w: t.r * 1.8, d: t.r * 1.8, size: t.size })), ...(garden?.islands.get(s.level) ?? []).flatMap(laid), ...eating(s, !!garden)];
+    yield "more";
+    const more = yield* hallOf(s, list, plan);
+    for (const p of [...edge, ...more.filter((p) => edge.every((q) => Math.hypot(q.x - p.x, q.y - p.y) > Math.max(q.r, q.w / 2) + p.r + 1.1) && wet.every((r) => r.line.every(([x, y]) => Math.hypot(x - p.x, y - p.y) > p.r + WATER + KERB + 0.9)))]) add(p);
     for (const { line } of wet) line.forEach(([x, y], k) => { if (k % 2 === 0) banks.push({ id: "water", x, y, z: s.floor, turn: 0, r: WATER + KERB, w: 0, d: 0 }); });
     yield "more";
   }
-  for (const p of [...[...kinds.values()].flat().flatMap(ground), ...banks]) for (const i of [-CELL, 0, CELL]) for (const j of [-CELL, 0, CELL]) { const k = key(p.x + i, p.y + j), had = cells.get(k); if (had) had.push(p); else cells.set(k, [p]); }
+  for (const [n, p] of [...[...kinds.values()].flat().flatMap(ground), ...banks].entries()) { if (n % SOME === SOME - 1) yield "more"; for (const i of [-CELL, 0, CELL]) for (const j of [-CELL, 0, CELL]) { const k = key(p.x + i, p.y + j), had = cells.get(k); if (had) had.push(p); else cells.set(k, [p]); } }
   goods.puts = [...kinds.values()].flat();
-  yield* bring(contact(goods.puts.filter((p) => !p.month && !p.hangs && p.id !== "tree_bed" && p.id !== "menu")));
+  yield "more";
+  const shade = contact(goods.puts.filter((p) => !p.month && !p.hangs && p.id !== "tree_bed" && p.id !== "menu"));
+  yield "more";
+  yield* bring(shade);
   ready(goods);
   yield "frame";
   const came: { puts: Put[]; root: THREE.Group }[] = [];
@@ -67,6 +74,7 @@ export const things = function* (list: Piece[], plan: Plan, garden: Green | null
     const puts = kinds.get(piece.id);
     if (!puts) continue;
     left += 1;
+    yield "more";
     const url = piece.file.startsWith("/") ? piece.file : `/models/shop/${piece.file}`, had = shapes.get(url) ?? (piece.file.startsWith(MADE) ? Promise.resolve(made(piece.id)) : loader.loadAsync(url).then((g) => planted(piece.id, g.scene)));
     shapes.set(url, had);
     had.then((root) => { came.push({ puts, root }); }, (e) => { left -= 1; console.warn("no", piece.id, String(e)); });
@@ -77,6 +85,7 @@ export const things = function* (list: Piece[], plan: Plan, garden: Green | null
     left -= batch.length;
     for (const { puts, root } of batch) {
       const meshes: (typeof drawn)[number]["meshes"] = [];
+      yield "more";
       root.updateMatrixWorld(true);
       root.traverse((o) => { if (!(o instanceof THREE.Mesh)) return; const m = new THREE.InstancedMesh(o.geometry, Array.isArray(o.material) ? o.material.map(skin) : skin(o.material), puts.length); m.frustumCulled = false; m.count = 0; m.visible = false; meshes.push({ m, own: o.matrixWorld.clone() }); });
       for (const { m } of meshes) group.add(m);

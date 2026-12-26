@@ -1,3 +1,4 @@
+import { atOnce } from "./bites.ts";
 import { away } from "./court.ts";
 import { on, type Plan, type Plate, type Point, type Segment, type Story } from "./plan.ts";
 
@@ -32,26 +33,27 @@ export const beams = (p: Plate, every: number): Segment[] => {
   }
   return out;
 };
-/** Where large trees stand: on a floor that is open above, with room to walk around them. */
-export const grove = (plan: Plan): Tree[] => {
+/** Where large trees stand: on a floor that is open above, with room to walk around them. Pauses after every column of the search. */
+export const groveOf = function* (plan: Plan): Generator<"more", Tree[]> {
   const out: Tree[] = [];
   for (const s of plan.stories) {
     const up = plan.stories.find((o) => o.level === s.level + 1), over = plan.stories.find((o) => o.level === s.level + 2), edges = hard(s);
     for (const h of up?.holes ?? []) {
       const xs = h.outer.map((p) => p[0]), ys = h.outer.map((p) => p[1]), rim = [h.outer, ...h.holes].flatMap(ring), spots: Tree[] = [];
-      for (let x = Math.min(...xs); x < Math.max(...xs); x += 0.7) for (let y = Math.min(...ys); y < Math.max(...ys); y += 0.7) {
+      for (let x = Math.min(...xs); x < Math.max(...xs); x += 0.7) { yield "more"; for (let y = Math.min(...ys); y < Math.max(...ys); y += 0.7) {
         if (!on([h], x, y) || !on(s.plates, x, y) || Math.min(...rim.map((e) => near(e, x, y))) < INSIDE) continue;
         const high = (up as Story).ceiling + (over ? (on(over.holes, x, y) ? 6 : 0) : 2) - s.floor, size = Math.min(1.15, (high - 0.5) / TALL), room = Math.min(...edges.map((e) => near(e, x, y)), stairs(plan, s, x, y));
         if (size > 0.6 && room > RING * size + PASS) spots.push({ x, y, z: s.floor, size, r: room });
-      }
+      } }
       let many = 0;
       for (const t of spots.sort((a, b) => b.r - a.r)) if (many < EACH && out.every((o) => o.z !== t.z || Math.hypot(o.x - t.x, o.y - t.y) > APART)) { out.push({ ...t, r: RING * t.size }); many += 1; }
     }
   }
   return out;
 };
-/** The stream in the middle of the halls, cut into stretches with a crossing between them. */
-export const brook = (s: Story, plan: Plan, trees: readonly Tree[]): Reach[] => {
+export const grove = (plan: Plan): Tree[] => atOnce(groveOf(plan));
+/** The stream in the middle of the halls, cut into stretches with a crossing between them. Pauses often. */
+export const brookOf = function* (s: Story, plan: Plan, trees: readonly Tree[]): Generator<"more", Reach[]> {
   const out: Reach[] = [], edges = hard(s), half = WATER + KERB, gates = plan.doors.filter((d) => d.level === s.level);
   const clear = (x: number, y: number) => on(s.plates, x, y) && away(s, x, y) > half + 0.9 && edges.every((e) => near(e, x, y) > half + 1.9) && stairs(plan, s, x, y) > half + 1.8 && trees.every((t) => t.z !== s.floor || Math.hypot(t.x - x, t.y - y) > t.r + half + 1.4) && gates.every((g) => Math.hypot(g.at[0] - x, g.at[1] - y) > 6) && out.every((r) => r.line.every((p) => Math.hypot(p[0] - x, p[1] - y) > BRIDGE));
   const length = (w: number[]) => w.reduce((a, _, k) => (k < 6 || k % 2 ? a : a + Math.hypot(w[k] - w[k - 2], w[k + 1] - w[k - 1])), 0), main = s.ways.filter((w) => w[0] === 1).sort((a, b) => length(b) - length(a));
@@ -61,9 +63,10 @@ export const brook = (s: Story, plan: Plan, trees: readonly Tree[]): Reach[] => 
     const bent = path.map(([x, y], k): Point => { const [a, b] = [path[Math.max(0, k - 2)], path[Math.min(path.length - 1, k + 2)]], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, w = Math.sin(k * 0.27) * 0.32; return [x - (b[1] - a[1]) / l * w, y + (b[0] - a[0]) / l * w]; }), made: Reach[] = [];
     let line: Point[] = [], gap = 0;
     const close = () => { if ((line.length - 1) * STEP >= LEAST) { made.push({ line, ends: [line[0], line[line.length - 1]] }); gap = Math.ceil(BRIDGE / STEP); } line = []; };
-    for (const p of bent) { if (gap > 0) { gap -= 1; continue; } if (clear(...p)) line.push(p); else close(); if (line.length * STEP > LONGEST) close(); }
+    for (const [k, p] of bent.entries()) { if (k % 6 === 5) yield "more"; if (gap > 0) { gap -= 1; continue; } if (clear(...p)) line.push(p); else close(); if (line.length * STEP > LONGEST) close(); }
     close();
     out.push(...made);
   }
   return out;
 };
+export const brook = (...of: Parameters<typeof brookOf>): Reach[] => atOnce(brookOf(...of));

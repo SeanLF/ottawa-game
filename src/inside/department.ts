@@ -63,10 +63,11 @@ const roomy = (r: Room, gates: readonly Point[]) => (x: number, y: number, half:
 /** One column at a corner of every block. */
 export const columns = (r: Room, gates: readonly Point[]): { x: number; y: number; turn: number }[] => { const free = roomy(r, gates); return r.once ? [] : blocks(r).map(({ at, turn }) => { const c = Math.cos(turn), s = Math.sin(turn), h = SIZE / 2; return { x: at[0] - c * h + s * h, y: at[1] - s * h - c * h, turn }; }).filter(({ x, y }) => free(x, y, COLUMN)); };
 /** Everything that stands in the blocks of a shop, clear of the walls, the windows, the doors and of what is there already. `stage`: what the seats look at. */
-export const stock = (r: Room, z: number, pieces: readonly Piece[], there: readonly Put[], gates: readonly Point[], stage: Point | null = null): Put[] => {
+export const stock = function* (r: Room, z: number, pieces: readonly Piece[], there: readonly Put[], gates: readonly Point[], stage: Point | null = null): Generator<"more", Put[]> {
   const all = blocks(r), kinds = new Map(pieces.map((p) => [p.id, p])), out: Put[] = columns(r, gates).map((p) => ({ id: "column", ...p, z, r: COLUMN * 0.7, w: COLUMN, d: COLUMN })), free = roomy(r, gates);
   const clear = (x: number, y: number, half: number): boolean => free(x, y, half) && there.every((p) => Math.hypot(p.x - x, p.y - y) > Math.max(p.r, p.w / 2) + half + 0.7);
   for (const b of all) {
+    yield "more";
     const turn = stage ? Math.round((Math.atan2(stage[1] - b.at[1], stage[0] - b.at[0]) - b.turn) / EVEN) * EVEN + b.turn : b.turn, c = Math.cos(turn), s = Math.sin(turn), cell = b.own.cell ?? CELL, spot = (ahead: number, left: number): Point => [b.at[0] + c * ahead - s * left, b.at[1] + s * ahead + c * left];
     b.plan.forEach((row, i) => { [...row].forEach((letter, j) => {
       const thing = legend[letter], own = thing && kinds.get(thing.id), [x, y] = spot(SIZE / 2 - (i + 0.5) * cell, (row.length / 2 - j - 0.5) * cell);
