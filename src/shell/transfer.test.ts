@@ -4,7 +4,7 @@ import { gzipSync } from "node:zlib";
 import { test } from "node:test";
 import { type Save } from "../saves/rules.ts";
 import { type Store } from "./hand.ts";
-import { applyGame, CARRIED, collect, copyGame, DAMAGED, decodeGame, encodeGame, fromSource, type Game, joined, LARGE, LIMIT, NEWER, OPENED, prepare, storedGroups, TAG } from "./transfer.ts";
+import { applyGame, CARRIED, collect, copyGame, DAMAGED, decodeGame, encodeGame, fromSource, type Game, joined, LARGE, LIMIT, NEWER, OPENED, prepare, storedGroups, TAG, UNREAD } from "./transfer.ts";
 import table from "./stored.json" with { type: "json" };
 
 const shelf = (values: Record<string, string> = {}) => {
@@ -12,7 +12,7 @@ const shelf = (values: Record<string, string> = {}) => {
   return { all, getItem: (k: string) => all.get(k) ?? null, setItem: (k: string, v: string) => { all.set(k, v); }, removeItem: (k: string) => { all.delete(k); } };
 };
 const current: Save = { id: "auto", at: 1, place: "Rideau Street", picture: "", money: "$20", me: { x: 30, y: 70, look: 1, tilt: 0, lift: 0, dream: 0, indoors: null }, kept: { world: '{"month":7,"crime":true}', skills: '{"points":{"walk":12}}' } };
-const game = (keys: Record<string, string> = {}): Game => ({ v: 1, current, keys, pictures: true });
+const game = (keys: Record<string, string> = {}): Game => ({ v: 1, current, keys, pictures: true, lost: false });
 const raw = (value: unknown) => TAG + gzipSync(typeof value === "string" ? value : JSON.stringify(value)).toString("base64");
 
 test("the whole game round trips and excludes notes and temporary records", async () => {
@@ -34,6 +34,15 @@ test("the limit is checked before decoding and while expanding a gzip bomb", asy
   assert.ok(bomb.length < LIMIT);
   await assert.rejects(decodeGame(bomb), { message: LARGE });
   await assert.rejects(encodeGame(game({ worn: randomBytes(LIMIT).toString("base64") })), { message: LARGE });
+});
+test("a value that cannot be read stays behind and the rest of the game still comes", async () => {
+  const odd = { ...current, id: "odd", at: 1e300 }, plain = { ...current, id: "one", picture: 'data:image/jpeg;base64,x") url(//elsewhere', place: "x".repeat(5000) };
+  const got = await decodeGame(raw({ ...game(), current: { ...current, me: { ...current.me, wings: 2 } }, keys: { feats: "{broken", skills: 7, worn: "coat", saves: JSON.stringify([odd, plain, plain]) } }));
+  assert.deepEqual(Object.keys(got.keys).sort(), ["saves", "worn"]);
+  const [kept, ...more] = JSON.parse(got.keys.saves);
+  assert.equal(more.length, 0); assert.equal(kept.picture, ""); assert.equal(kept.place.length, 200);
+  assert.ok(prepare(got, true).omitted.includes(UNREAD));
+  assert.equal(collect(shelf({ zombies: '{"old":1}', worn: "coat" }), current).keys.worn, "coat");
 });
 test("unknown names are ignored at every write boundary, including saved games", async () => {
   const unknown = { ...current, kept: { ...current.kept, "sent notes": "bad", token: "bad" } };

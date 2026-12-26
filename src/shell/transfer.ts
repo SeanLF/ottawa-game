@@ -3,7 +3,8 @@ import { both, shape as feats } from "../feats/rules.ts";
 import { better, record as round } from "../games/zombies/end.ts";
 import { most } from "../skills/rules.ts";
 import { AUTO, MOST, save, type Save } from "../saves/rules.ts";
-import { type Store } from "./hand.ts";
+import { spot, type Store } from "./hand.ts";
+import { local } from "./words.ts";
 import table from "./stored.json" with { type: "json" };
 import groups from "./stored-groups.json" with { type: "json" };
 import limits from "./transfer.json" with { type: "json" };
@@ -16,32 +17,46 @@ import { PUBLIC } from "../ways.ts";
 export const TAG = "ottawa1:", LIMIT = limits.text, OPENED = limits.opened;
 export const DAMAGED = "This game is damaged or cut short. Copy it again.";
 export const NEWER = "This game is from a newer version. Update the game, then paste again.";
-export const LARGE = "This game is too large. Try copying it again without pictures.";
+export const LARGE = "This text is too large to be a game.";
+export const UNREAD = "Some things could not be read and stay behind.";
 export const CARRIED = table.filter((r) => r.copy).map((r) => r.key);
 const points = z.object({ points: z.record(z.string(), z.number().nonnegative()) });
 const object = z.record(z.string(), z.json()), strings = z.array(z.string());
-const savedGames = z.array(save).max(MOST + 1).refine((all) => all.filter((s) => s.id !== AUTO).length <= MOST && new Set(all.map((s) => s.id)).size === all.length);
 const shapes: Record<string, z.ZodType> = { feats, skills: points, zombies: round, world: object, purse: object, garage: object, controls: object, ease: object, guide: object, skipped: z.record(z.string(), z.number()), favourites: strings, quick: strings, "under him": object };
-const carried = z.record(z.string(), z.unknown()).transform((all) => Object.fromEntries(CARRIED.flatMap((k) => Object.hasOwn(all, k) ? [[k, z.string().parse(all[k])]] : [])));
-const document = z.object({ v: z.literal(1), current: save, keys: carried, pictures: z.boolean() });
-export type Game = z.infer<typeof document>;
+const clipped = (long: number) => z.string().transform((s) => s.slice(0, long));
+/** A save from somewhere else: what would break a page later, such as a date that no calendar has, does not come in. */
+const travels = save.extend({ id: z.string().min(1).max(64), at: z.number().min(0).max(8.64e15), place: clipped(200), money: clipped(40), picture: z.string().regex(/^(data:image\/jpeg;base64,[A-Za-z0-9+/]*={0,2})?$/).catch(""), me: z.object(spot.shape) });
+const document = z.object({ v: z.literal(1), current: travels, keys: z.record(z.string(), z.unknown()), pictures: z.boolean(), lost: z.boolean().default(false) });
+export interface Game { v: 1; current: Save; keys: Record<string, string>; pictures: boolean; /** Something did not fit and was left out. */ lost: boolean }
 const json = (text: string): unknown => JSON.parse(text);
 /** The existing readers own their inner settings. Check their JSON here; they validate individual choices on reload. */
-const checked = (key: string, text: string): string => {
-  if (key === "saves") return JSON.stringify(savedGames.parse(json(text)).map(cleanSave));
+const checked = (key: string, text: string, drop: () => void = () => {}): string => {
+  if (key === "saves") {
+    const all = new Map<string, Save>();
+    for (const one of z.array(z.unknown()).parse(json(text))) {
+      const got = travels.safeParse(one).data;
+      if (got && !all.has(got.id) && (got.id === AUTO || [...all.keys()].filter((id) => id !== AUTO).length < MOST)) all.set(got.id, cleanSave(got, drop)); else drop();
+    }
+    return JSON.stringify([...all.values()]);
+  }
   const shape = shapes[key];
   if (shape) return JSON.stringify(shape.parse(json(text)));
   if (key === "goose best" || key === "dialled") z.number().nonnegative().parse(Number(text));
   return z.string().max(OPENED).parse(text);
 };
-const cleanSave = (one: Save): Save => {
-  if (one.picture && !one.picture.startsWith("data:image/jpeg;base64,")) throw new Error(DAMAGED);
-  return { ...one, kept: Object.fromEntries(Object.entries(one.kept).flatMap(([k, v]) => v === undefined ? [] : [[k, checked(k, v)]])) };
-};
+/** The values under these names that can be read. One that cannot be read stays behind, and the rest of the game still comes. */
+const readable = (all: Record<string, unknown>, names: readonly string[], drop: () => void): Record<string, string> => Object.fromEntries(names.flatMap((k) => {
+  if (!Object.hasOwn(all, k) || all[k] === undefined) return [];
+  try { return [[k, checked(k, z.string().parse(all[k]), drop)]]; } catch { drop(); return []; }
+}));
+const cleanSave = (one: Save, drop: () => void): Save => ({ ...one, kept: readable(one.kept, Object.keys(one.kept), drop) });
 /** Unknown names never cross the boundary, including inside saved games. */
 export const validated = (value: unknown): Game => {
   const got = document.parse(value);
-  return { ...got, current: cleanSave(got.current), keys: Object.fromEntries(CARRIED.flatMap((k) => Object.hasOwn(got.keys, k) ? [[k, checked(k, got.keys[k])]] : [])) };
+  let lost = got.lost;
+  const drop = (): void => { lost = true; };
+  const current = cleanSave(got.current, drop), keys = readable(got.keys, CARRIED, drop);
+  return { v: 1, current, keys, pictures: got.pictures, lost };
 };
 /** Carry the source's effective crime choice, even on an older home game that never wrote its default. */
 export const fromSource = (game: Game, publicBuild = PUBLIC): Game => {
@@ -53,7 +68,7 @@ export const collect = (store: Store, current: Save): Game => fromSource(validat
 
 /** Fit the receiving edition. Keep independent valid choices, never substitute the receiver's crime default. */
 export const prepare = (incoming: Game, publicBuild = PUBLIC): { game: Game; omitted: string[] } => {
-  const game = validated(incoming), omitted = new Set<string>(), keys = { ...game.keys };
+  const game = validated(incoming), omitted = new Set<string>(game.lost ? [UNREAD] : []), keys = { ...game.keys };
   const world = (text: string): string => {
     const raw = object.parse(json(text));
     return JSON.stringify(Object.fromEntries(Object.entries(raw).flatMap(([k, v]) => {
@@ -117,7 +132,7 @@ export const encodeGame = async (game: Game): Promise<{ text: string; pictures: 
 };
 export const decodeGame = async (text: string): Promise<Game> => {
   if (text.length > LIMIT) throw new Error(LARGE);
-  const match = /^ottawa(\d+):([A-Za-z0-9+/]*={0,2})$/.exec(text.trim());
+  const match = /^ottawa(\d+):([A-Za-z0-9+/]*={0,2})$/.exec(text.replace(/\s/g, ""));
   if (!match) throw new Error(DAMAGED);
   if (Number(match[1]) > 1) throw new Error(NEWER);
   if (match[1] !== "1") throw new Error(DAMAGED);
@@ -153,15 +168,19 @@ export const joined = (key: string, mine: string | null, theirs: string | undefi
     }
     if (key === "goose best") { const positive = [Number(a), Number(b)].filter((n) => n > 0); return String(positive.length ? Math.min(...positive) : 0); }
     return JSON.stringify(better(round.parse(json(a)), round.parse(json(b))));
-  } catch { return theirs; }
+  } catch { return theirs ?? mine; }
 };
 /** Stage every value before writing. A full browser restores the original values instead of leaving half a game. */
 export const applyGame = (store: Store, incoming: Game, backup: Save): void => {
   const game = validated(incoming), was = new Map(CARRIED.map((k) => [k, store.getItem(k)]));
   const next = new Map(CARRIED.map((k) => [k, joined(k, was.get(k) ?? null, game.keys[k])]));
   next.set("saves", JSON.stringify([{ ...backup, id: AUTO }, ...z.array(save).parse(json(game.keys.saves ?? "[]")).filter((s) => s.id !== AUTO)]));
-  try { for (const [k, v] of next) { if (v === undefined) store.removeItem(k); else store.setItem(k, v); } }
-  catch (e) { for (const [k, v] of was) { if (v === null) store.removeItem(k); else store.setItem(k, v); } throw e; }
+  /** All of them go first, so that the new ones have all the room there is. */
+  const put = (all: ReadonlyMap<string, string | null | undefined>): void => {
+    for (const k of all.keys()) store.removeItem(k);
+    for (const [k, v] of all) if (v !== null && v !== undefined) store.setItem(k, v);
+  };
+  try { put(next); } catch (e) { put(was); throw e; }
 };
 
 /** Start the clipboard write during the gesture. Safari accepts the compressed text as a promise. */
@@ -172,4 +191,5 @@ export const copyGame = (game: Game, report: (pictures: boolean) => void, clipbo
 };
 
 export const storedGroups = (store: Store) => groups.map((g) => ({ ...g, keys: table.filter((r) => r.group === g.id).map((r) => r.key), bytes: table.filter((r) => r.group === g.id).reduce((n, r) => { const value = store.getItem(r.key); return n + (value === null ? 0 : 2 * (r.key.length + value.length)); }, 0) }));
-export const sizeText = (bytes: number): string => bytes < 1000 ? `${bytes} bytes` : bytes < 1000000 ? `${(bytes / 1000).toFixed(1)} KB` : `${(bytes / 1000000).toFixed(1)} MB`;
+const sized = local((locale) => (["byte", "kilobyte", "megabyte"] as const).map((unit) => new Intl.NumberFormat(locale, { style: "unit", unit, unitDisplay: unit === "byte" ? "long" : "short", maximumFractionDigits: 1 })));
+export const sizeText = (bytes: number): string => { const n = bytes < 1000 ? 0 : bytes < 1000000 ? 1 : 2; return sized()[n].format(bytes / 1000 ** n); };

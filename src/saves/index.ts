@@ -31,24 +31,36 @@ const again = (title = false): void => {
   if (title) sessionStorage.setItem(TITLE, "1"); else sessionStorage.removeItem(TITLE);
   location.reload();
 };
+/** The frames go on until the page is gone, and some of them write: from here on the store that lasts takes nothing. */
+const shut = (): void => {
+  left.now = true;
+  const { setItem, removeItem } = Storage.prototype;
+  Storage.prototype.setItem = function (k, v) { if (this !== localStorage) setItem.call(this, k, v); };
+  Storage.prototype.removeItem = function (k) { if (this !== localStorage) removeItem.call(this, k); };
+};
 /** His saved games, in this browser. */
 export const saves = {
-  current: (me: Save["me"]): Save => packed(localStorage, { id: AUTO, at: Date.now(), place: sight?.place() ?? "", money: sight?.money() ?? "", picture: sight ? small(sight.picture()) : "", me: { ...me } }),
+  /** The game he is in. On the first page the city is not there to ask, so what was kept on leaving it says how it looked. */
+  current: (me: Save["me"]): Save => {
+    const had = sight ? undefined : all.find((s) => s.id === AUTO);
+    return packed(localStorage, { id: AUTO, at: Date.now(), place: sight?.place() ?? had?.place ?? "", money: sight?.money() ?? had?.money ?? "", picture: sight ? small(sight.picture()) : had?.picture ?? "", me: { ...(had?.me ?? me) } });
+  },
   bring: (game: Game, backup: Save): void => {
     const before = new Map(["me", "view", "game"].map((k) => [k, sessionStorage.getItem(k)]));
     left.now = true;
     try {
       sessionStorage.setItem("me", JSON.stringify(game.current.me));
-      sessionStorage.setItem("view", JSON.stringify({ image: game.current.picture, place: game.current.place }));
+      if (game.current.picture) sessionStorage.setItem("view", JSON.stringify({ image: game.current.picture, place: game.current.place })); else sessionStorage.removeItem("view");
       sessionStorage.removeItem("game");
       applyGame(localStorage, game, backup);
     } catch (e) {
       for (const [k, v] of before) { if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); }
       left.now = false; throw e;
     }
+    shut();
     again();
   },
-  forget: (keys: readonly string[]): void => { left.now = true; for (const k of keys) localStorage.removeItem(k); again(); },
+  forget: (keys: readonly string[]): void => { left.now = true; for (const k of keys) localStorage.removeItem(k); shut(); again(!sight); },
   get: (): readonly Save[] => all,
   on: (f: () => void) => { ears.add(f); return () => { ears.delete(f); }; },
   /** The city says how it looks from where he stands. */

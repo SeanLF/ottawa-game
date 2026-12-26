@@ -30,7 +30,7 @@ const Back = ({ says }: { says: string }) => (
 const Card = ({ s, first, open, turn }: { s: Save; first: boolean; open: boolean; turn: (id: string) => void }) => (
   <li className="overflow-hidden rounded-2xl bg-muted">
     <div className="relative aspect-video">
-      <img src={s.picture} alt="" draggable={false} className={cn("size-full object-cover transition-[filter] duration-150", open && "brightness-45")} />
+      {s.picture && <img src={s.picture} alt="" draggable={false} className={cn("size-full object-cover transition-[filter] duration-150", open && "brightness-45")} />}
       {open
         ? <div className="absolute inset-0 flex items-center justify-center gap-2.5"><Button autoFocus onClick={() => saves.load(s)} className={cn("h-10 rounded-full bg-white px-5 text-[.9375rem] font-semibold text-black hover:bg-white/90", FOCUS)}>Load</Button><Button variant="ghost" onClick={() => { turn(""); saves.drop(s.id); }} className={cn("h-10 rounded-full bg-white/20 px-5 text-[.9375rem] font-semibold text-white hover:bg-white/30 hover:text-white", FOCUS)}>Delete</Button></div>
         : <button type="button" aria-current={first || undefined} aria-label={`${s.place}, ${since(s.at, Date.now())}`} onClick={() => turn(s.id)} className={cn("absolute inset-0 rounded-2xl", FOCUS)} />}
@@ -74,9 +74,9 @@ export const useRows = (go: () => void, inside: boolean): Row[] => {
     ...(inside ? [{ id: "save", says: saved ? "Saved" : "Save", symbol: saved ? "checkmark" : "square.and.arrow.down.fill", line: full ? `All ${MOST} places are taken. Delete one under Load.` : "Save your location, money, clothes and skills.", off: full, run: save }] : []),
     { id: "load", says: "Load", symbol: "tray.full.fill", line: many ? `${many} saved` : "Nothing saved yet", off: !many, run: () => { from = "load"; show("page", "load"); } },
     { id: "fresh", says: "New game", symbol: "arrow.counterclockwise", line: "Start at Parliament Hill with no skills. Your current game is saved.", run: saves.fresh },
-    { id: "copy", says: "Copy my game", symbol: "square.and.arrow.down.fill", line: copied || "Take your game to another computer.", run: () => { from = "copy"; copyCurrent(tellCopy); } },
-    { id: "paste", says: "Paste a game", symbol: "tray.full.fill", line: "See what comes with it before replacing your game. You can also use a file.", run: () => { from = "paste"; show("page", "paste"); } },
-    { id: "stored", says: "Saved in this browser", symbol: "tray.full.fill", line: "See what is kept and how much room it takes. Delete what you no longer want.", run: () => { from = "stored"; show("page", "stored"); } },
+    { id: "copy", says: "Copy my game", symbol: "arrow.up.to.line", line: copied || "Take your game to another computer.", run: () => { from = "copy"; copyCurrent(tellCopy, () => show("page", "paste")); } },
+    { id: "paste", says: "Paste a game", symbol: "arrow.down.to.line", line: "See what comes with it before replacing your game. You can also use a file.", run: () => { from = "paste"; show("page", "paste"); } },
+    { id: "stored", says: "Saved in this browser", symbol: "shippingbox.fill", line: "See what is kept and how much room it takes. Delete what you no longer want.", run: () => { from = "stored"; show("page", "stored"); } },
     { id: "about", says: "About", symbol: "questionmark", line: "", run: () => { from = "about"; show("page", "about"); } },
     { id: "credits", says: "Credits", symbol: "text.book.closed.fill", line: "", run: () => { from = "credits"; show("page", "credits"); } },
     ...(inside ? [{ id: "quit", says: "Quit", symbol: "power", line: "Your game is saved.", run: saves.quit }] : []),
@@ -89,7 +89,7 @@ export const Rows = ({ rows, className }: { rows: Row[]; className?: string }) =
       <span className="min-w-0"><b className="block text-lg leading-6 font-semibold">{r.says}</b>{r.line && <span className="block text-sm leading-4.5 text-pretty opacity-65">{r.line}</span>}</span>
     </button></li>))}</ul>
 );
-export const Behind = () => { const page = useView("page"); return page === "paste" ? <><Back says="Paste a game" /><Transfer /></> : page === "stored" ? <><Back says="Saved in this browser" /><Stored /></> : page === "load" ? <Loads /> : page === "credits" ? <Credits /> : page === "about" ? <About /> : null; };
+export const Behind = () => { const page = useView("page"); return page === "paste" ? <><Back says={from === "copy" ? "Copy my game" : "Paste a game"} /><Transfer copying={from === "copy"} /></> : page === "stored" ? <><Back says="Saved in this browser" /><Stored /></> : page === "load" ? <Loads /> : page === "credits" ? <Credits /> : page === "about" ? <About /> : null; };
 const Pill = ({ says, run, className }: { says: string; run: () => void; className?: string }) => <Button variant="ghost" onClick={run} className={cn("h-10 rounded-full bg-muted px-5 text-[.9375rem] font-semibold", FOCUS, className)}>{says}</Button>;
 /** How many have the game open now. Nothing while nobody knows. */
 export const Here = ({ className }: { className?: string }) => { const n = useSyncExternalStore(crowd.on, crowd.get); return n ? <p className={cn("flex items-center gap-2 px-4 text-sm", className)}><span className="size-2 rounded-full bg-[#30a852]" />{n > 1 ? `${n} people playing now` : "Only you right now"}</p> : null; };
