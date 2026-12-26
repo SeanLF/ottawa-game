@@ -6,7 +6,7 @@ import { packed, unpacked } from "../saves/rules.ts";
 import { workModel } from "../street/works.ts";
 import { STYLES } from "../state.ts";
 import { all, known, pages } from "../wheel/slots.ts";
-import { firstOf, gained, lost, opened, slotOf } from "./garage.ts";
+import { firstOf, gained, keptAt, lost, opened, slotOf } from "./garage.ts";
 import { rides } from "./taking.ts";
 
 const mine = [...all.values()].filter((s) => s.found);
@@ -23,6 +23,14 @@ test("he keeps every one he took, the first time is news, the second is not, and
   const back = gained(two.has, { model: "sedan", paint: "#FF0000" });
   assert.deepEqual([back.first, back.has.sedan.map((o) => o.model)], [false, ["suv", "sedan"]]);
   assert.deepEqual(gained(two.has, { model: "bike-road", paint: "" }), { has: two.has, first: false });
+});
+test("a car that a valet keeps is still his after a reload, and is with the valet until he takes it again", () => {
+  const car = { model: "sedan", paint: "#ff0000" }, has = gained(gained({}, { model: "suv", paint: "#000000" }).has, { ...car, kept: "chateau" }).has, again = opened(JSON.stringify(has));
+  assert.deepEqual(keptAt(again, "chateau"), { ...car, kept: "chateau" });
+  assert.equal(keptAt(again, "elgin"), null);
+  assert.equal(keptAt(gained(again, car).has, "chateau"), null);
+  assert.equal(keptAt(lost(again, car), "chateau"), null);
+  assert.equal(gained(again, car).has.sedan.length, 2);
 });
 test("what he sold is gone, and the others stay", () => {
   const two = gained(gained({}, { model: "sedan", paint: "#ff0000" }).has, { model: "suv", paint: "#000000" }).has, one = lost(two, { model: "suv", paint: "#000000" });

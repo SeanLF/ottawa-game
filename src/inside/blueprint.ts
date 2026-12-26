@@ -61,7 +61,8 @@ const forecourt = z.strictObject({
   /** The paved floor under the porch, as high as the floor of the house, which the ground does not know. */ floor: box,
   /** From its edge a slope of stone goes down to the ground: how far it falls at the two ends of its lower edge. */ slopes: z.array(z.strictObject({ box, down: z.enum(["front", "right"]), falls: pair })), tone,
   /** Half its width, where it begins at the door and ends at the kerb. */ carpet: z.strictObject({ half: metre, from: metre, to: metre }), stand: z.strictObject({ at: pair, turn: metre }),
-  /** What waits under the porch. */ cars: z.array(z.strictObject({ at: pair, turn: metre, model: z.string(), paint: tone, in: only })), /** Where the valet puts his car, and where he brings it back to, in the city: x, y and the way it looks. */ lot: z.tuple([metre, metre, metre]), back: z.tuple([metre, metre, metre]),
+  /** What waits under the porch. */ cars: z.array(z.strictObject({ at: pair, turn: metre, model: z.string(), paint: tone, in: only })), /** Where the valet puts his car, and where he brings it back to, in the city: x, y and the way it looks. */
+  /** Where he stops with a car that the valet may take: under the porch and in the lane before it, never on the street. */ arrives: z.array(box), lot: z.tuple([metre, metre, metre]), back: z.tuple([metre, metre, metre]),
 });
 const dated = z.tuple([z.int().min(1).max(12), z.int().min(1).max(31)]);
 /** When it is open to visitors, and what is said to him at its door when it is not. `away`: in cities where nobody is let in. */

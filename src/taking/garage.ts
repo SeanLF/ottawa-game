@@ -6,7 +6,7 @@ import { makeOf } from "./makes.ts";
 import { rides } from "./taking.ts";
 
 /** What he once took is his from then on. One slot of the wheel holds all makes of a sort, and gives him the last one of its list: the one he took or chose last. */
-const own = z.object({ model: z.string().min(1), paint: z.string() });
+const own = z.object({ model: z.string().min(1), paint: z.string(), /** The house whose valet keeps it for him, until he takes it again. */ kept: z.string().optional() });
 export type Own = z.infer<typeof own>;
 export type Shelf = Readonly<Record<string, readonly Own[]>>;
 /** So many of one sort, then the one he has not used for longest goes. */
@@ -30,6 +30,8 @@ export const gained = (has: Shelf, got: Own): { has: Shelf; first: boolean } => 
   const others = (has[id] ?? []).filter((one) => !same(one, got));
   return { has: { ...has, [id]: [...others, got].slice(-MOST) }, first: others.length === (has[id]?.length ?? 0) };
 };
+/** The one that the valet of a house keeps for him. */
+export const keptAt = (has: Shelf, house: string): Own | null => Object.values(has).flat().find((one) => one.kept === house) ?? null;
 /** Without one that he sold. */
 export const lost = (has: Shelf, one: Own): Shelf => {
   const id = slotOf(one.model) ?? "", { [id]: all = [], ...others } = has, left = all.filter((o) => !same(o, one));
