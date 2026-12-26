@@ -20,7 +20,7 @@ function CommandInput({ className, children, ...props }: React.ComponentProps<ty
       <Sf name="magnifyingglass" className="size-4.5 text-muted-foreground" />
       <CommandPrimitive.Input
         data-slot="command-input"
-        className={cn("min-w-0 flex-1 bg-transparent text-sm outline-hidden select-text placeholder:text-muted-foreground touch:text-[1rem]", className)}
+        className={cn("min-w-0 flex-1 bg-transparent text-sm outline-hidden select-text placeholder:text-muted-foreground touch:text-[max(1rem,16px)]", className)}
         {...props}
       />
       {children}

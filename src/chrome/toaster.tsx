@@ -42,7 +42,7 @@ export const Toaster = ({ open }: { open: (to: Link) => void }) => {
   useEffect(() => { fights(hot); }, [hot]);
   return (
     <ToastProvider toastManager={toasts} limit={MOST}>
-      <ToastViewport className={cn("pointer-events-none! relative mb-2 transition-opacity duration-200 *:pointer-events-auto", busy && "opacity-0 *:pointer-events-none")}><Pile open={open} /></ToastViewport>
+      <ToastViewport className={cn("pointer-events-none! relative mb-2 thumbs:low:mb-0 thumbs:low:has-[*]:mb-2 transition-opacity duration-200 *:pointer-events-auto", busy && "opacity-0 *:pointer-events-none")}><Pile open={open} /></ToastViewport>
     </ToastProvider>
   );
 };

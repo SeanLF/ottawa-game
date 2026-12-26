@@ -80,4 +80,4 @@ export const Held = () => {
   );
 };
 /** Bottom left: the news on top, then what he holds, then the music. One stack, so nothing leaves a hole. */
-export const Corner = ({ away, children }: { away: boolean; children: ReactNode }) => <div className={cn("pointer-events-none! absolute bottom-3.5 left-3.5 z-10 flex flex-col items-start *:pointer-events-auto max-sm:bottom-24 thumbs:top-[calc(anchor(--where_bottom,11.5rem)+.75rem)] thumbs:bottom-auto! thumbs:low:top-3.5! thumbs:low:left-58", away && "invisible")}>{children}</div>;
+export const Corner = ({ away, children }: { away: boolean; children: ReactNode }) => <div className={cn("pointer-events-none! absolute bottom-3.5 left-3.5 z-10 flex flex-col items-start *:pointer-events-auto max-sm:bottom-24 thumbs:top-[calc(anchor(--where_bottom,11.5rem)+.75rem)] thumbs:bottom-auto! thumbs:low:top-3.5! thumbs:low:left-41", away && "invisible")}>{children}</div>;

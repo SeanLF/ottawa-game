@@ -39,7 +39,9 @@ const KEY = "ease", page = typeof document === "undefined" ? null : document.doc
 const saved = (): object => { try { return JSON.parse(localStorage.getItem(KEY) ?? "{}") ?? {}; } catch { return {}; } };
 const first = (): Ease => !silent ? restoredAs(shape, { tongue: page?.lang === "fr" ? "fr" : "en", contrast: matchMedia("(prefers-contrast: more)").matches ? "more" : "usual", /** They had a place of their own before they were a setting. */ stats: localStorage.getItem("stats") ?? "off", ...saved() }) : shape.parse({});
 let now = first();
-const wear = (): void => { if (page) { page.style.fontSize = `${now.size * 100}%`; page.dataset.contrast = now.contrast; page.dataset.colours = now.colours; void words.speak(now.tongue); } };
+/** A phone lies closer to the eye than a desk or a tablet, and has less room. */
+const PHONE = 0.9, phone = (): boolean => matchMedia("(hover: none) and (max-width: 500px), (hover: none) and (max-height: 500px)").matches;
+const wear = (): void => { if (page) { page.style.fontSize = `${now.size * (phone() ? PHONE : 1) * 100}%`; page.dataset.contrast = now.contrast; page.dataset.colours = now.colours; void words.speak(now.tongue); } };
 wear();
 export const ease = {
   get: (): Ease => now,

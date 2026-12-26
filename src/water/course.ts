@@ -52,4 +52,17 @@ export const sweptBy = (stops: readonly Stop[]): ((x: number, y: number) => [lef
     return out;
   };
 };
+const BOX = 32;
+/** Whether a spot lies less than so many metres from the edge of the water. It asks only the pieces of shore round the spot, for the whole shore is long and every fence asks. */
+export const beside = (shore: readonly Point[][], reach: number): ((x: number, y: number) => boolean) => {
+  const cells = new Map<string, Point[][]>(), cell = (v: number): number => Math.floor(v / BOX);
+  for (const line of shore) for (let k = 1; k < line.length; k += 1) {
+    const piece = [line[k - 1], line[k]], [[ax, ay], [bx, by]] = piece;
+    for (let i = cell(Math.min(ax, bx) - reach); i <= cell(Math.max(ax, bx) + reach); i += 1) for (let j = cell(Math.min(ay, by) - reach); j <= cell(Math.max(ay, by) + reach); j += 1) {
+      const key = `${i},${j}`, had = cells.get(key);
+      if (had) had.push(piece); else cells.set(key, [piece]);
+    }
+  }
+  return (x, y) => { const near = cells.get(`${cell(x)},${cell(y)}`); return near !== undefined && banks(near, x, y) < reach; };
+};
 export const banks = (shore: readonly Point[][], x: number, y: number): number => Math.abs(toWater(shore, x, y));

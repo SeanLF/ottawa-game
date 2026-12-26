@@ -2,7 +2,7 @@ import type { Post } from "../room";
 import type * as THREE from "three";
 import { me } from "../core";
 import { uSheet } from "../far/look";
-import { banks, type Course, iceIn, stopsOf, sweptBy } from "./course";
+import { banks, beside, type Course, iceIn, stopsOf, sweptBy } from "./course";
 import { kept } from "../rinks/ice";
 import { uSeason } from "../season";
 import { cabins, onIce, postsAt, wallsAt } from "./ice";
@@ -15,21 +15,21 @@ import { heap } from "./sweep";
 
 /** The canal south of the last block with water, Dow's Lake, and everything that stands on the ice from downtown to Hartwells. */
 const BESIDE = 8, FAR = 1500, HUTS = 700, DROP = 1.15, PART = 24, COLD = 0.35, OVER = 0.015, STAND = 0.9, FLUSH = 0.05;
-let level = 0, on: ((x: number, y: number) => boolean) | null = null, shore: Course["shore"] = [];
+let level = 0, on: ((x: number, y: number) => boolean) | null = null, by: (x: number, y: number) => boolean = () => false;
 /** The height of the still water here, or null where the skateway file knows none. */
 export const pondAt = (x: number, y: number): number | null => (on?.(x, y) ? level : null);
 export const skateway = import("./skateway-1.json").then((m) => {
   const course = m.default as unknown as Course, stops = stopsOf(course);
   level = course.level;
   on = iceIn(course);
-  shore = course.shore;
+  by = beside(course.shore, BESIDE);
   const all = course.ice.flat(), xs = all.map(([x]) => x), ys = all.map(([, y]) => y);
   uSheet.value.set(Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys));
   keep(stops);
   return { course, stops };
 });
 /** Whether a spot lies along the edge of the canal or the lake. No fence stands there. */
-export const atWater = (x: number, y: number): boolean => banks(shore, x, y) < BESIDE;
+export const atWater = (x: number, y: number): boolean => by(x, y);
 interface Part { x: number; y: number; reach: number; make: (winter: boolean) => THREE.Object3D | null; end?: () => void; /** A row of huts, which has its own months. */ hut?: true }
 const boxOf = (posts: Post[]): [number, number, number, number] => { const xs = posts.map((p) => p.x), ys = posts.map((p) => p.y); return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; };
 export const laid = async (scene: THREE.Scene) => {

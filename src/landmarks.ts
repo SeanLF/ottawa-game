@@ -5,7 +5,7 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { keepOut, type Outline } from "./around";
 import { me, stands, uni } from "./core";
-import { holds as inRing } from "./rinks/ice";
+import { boxOf, holds as inRing } from "./rinks/ice";
 import { clear, glass, glow, panes } from "./design/glass";
 import { named } from "./design/panes";
 import names from "./design/parts.json";
@@ -189,17 +189,18 @@ export const landmarks = async (scene: THREE.Scene) => {
     for (const { mark, all, tend } of clocks) { all.visible = Math.hypot(mark.mx - me.x, mark.my - me.y) < 3000 && LEVELS.some(([tag]) => mark.made[tag]?.visible); if (all.visible) tend(world.get().hour); }
     herd?.show(list.flatMap((m) => (m.flock && m.made.far?.visible ? [m.flock] : [])));
   };
+  const ways: Parameters<typeof pierceMore>[0] = [];
   for (const m of list) { // what is not to be seen holds nobody off
     const later = !m.only && missing(m), stands = m.only ? () => goneAt(m) < 0.5 : later ? () => !past() : () => true;
     const { walls, through } = climb(m.file, m.walls ?? [], stands);
     keepOut(walls, stands);
-    pierceMore(through);
+    ways.push(...through);
     if (m.name) works.push({ name: m.name, by: m.file.endsWith("-welcome") ? undefined : m.by, x: m.mx, y: m.my, r: m.r, stands });
     raise(m.decks ?? [], m.edges ?? [], { later, stands, alone: m.only !== undefined });
   }
-  pierceMore(list.flatMap((m) => m.through ?? []));
+  pierceMore([...ways, ...list.flatMap((m) => m.through ?? [])]);
   quieten(list);
-  const rings = list.flatMap((m) => (m.only?.includes("old") ? [] : m.walls ?? [])), felled = list.flatMap((m) => m.felled ?? []), within = (x: number, y: number) => rings.some((r) => inRing(r, x, y)), bare = [...list.flatMap((m): [number, number, number][] => (m.clear ? [[m.x, m.y, m.clear]] : [])), ...list.flatMap((m) => m.clears ?? [])], thin = (trees: Float32Array, sort: Float32Array): [Float32Array, Float32Array] => {
+  const rings = list.flatMap((m) => (m.only?.includes("old") ? [] : m.walls ?? [])), boxes = rings.map((r) => [...boxOf(r), r] as const), felled = list.flatMap((m) => m.felled ?? []), within = (x: number, y: number) => boxes.some(([x0, y0, x1, y1, r]) => x >= x0 && x <= x1 && y >= y0 && y <= y1 && inRing(r, x, y)), bare = [...list.flatMap((m): [number, number, number][] => (m.clear ? [[m.x, m.y, m.clear]] : [])), ...list.flatMap((m) => m.clears ?? [])], thin = (trees: Float32Array, sort: Float32Array): [Float32Array, Float32Array] => {
     const free = sort.map((_, k) => Number(!within(trees[k * 6], trees[k * 6 + 1]) && !felled.some(([x, y]) => Math.hypot(x - trees[k * 6], y - trees[k * 6 + 1]) < 1) && bare.every(([x, y, r]) => Math.hypot(x - trees[k * 6], y - trees[k * 6 + 1]) > r)));
     return free.every(Boolean) ? [trees, sort] : [trees.filter((_, k) => free[Math.floor(k / 6)]), sort.filter((_, k) => free[k])];
   };

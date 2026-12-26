@@ -15,8 +15,8 @@ const Words = ({ says }: { says: string }) => <>{partsOf(say(says)).map((p, n) =
 const pill = "flex min-h-8 items-center gap-2 rounded-lg bg-card py-1 pr-3 pl-2.5 font-medium shadow-lift transition-opacity duration-200 ease-sheet";
 /** On a large window it stands upright at the left, so that he sees himself do it; on a small or a touch screen it lies at the foot. */
 const Shows = ({ hint: { title, way, says, slow, yes, step }, upright, pad, skip }: { hint: Hint; upright: boolean; pad: boolean; skip: () => void }) => (
-  <Card role="region" aria-label="Guide" className={cn("pointer-events-auto max-w-[calc(100vw-1.75rem)] w-152 low:w-84 flex-row items-stretch gap-5 rounded-3xl p-4 shadow-lift ring-0 transition-[opacity,translate] duration-300 ease-sheet starting:translate-y-2 starting:opacity-0 motion-reduce:starting:translate-y-0 max-sm:gap-3 low:gap-3 max-sm:rounded-2xl low:rounded-2xl max-sm:p-3 low:p-3", upright && "lg:w-112 lg:flex-col lg:gap-4 lg:p-5")}>
-    {way && <Drawing way={way} slow={slow} yes={yes} className={cn("h-48 w-70 shrink-0 max-sm:h-24 low:h-24 max-sm:w-34 low:w-34", !pad && "overflow-hidden rounded-2xl bg-muted dark:bg-white/14", upright && (pad ? "lg:aspect-[1534/1066] lg:h-auto lg:w-full" : "lg:h-60 lg:w-full"))} />}
+  <Card role="region" aria-label="Guide" className={cn("pointer-events-auto max-w-[calc(100vw-1.75rem)] w-152 bg-popover low:w-84 thumbs:low:w-74 flex-row items-stretch gap-5 rounded-3xl p-4 shadow-lift ring-0 transition-[opacity,translate] duration-300 ease-sheet starting:translate-y-2 starting:opacity-0 motion-reduce:starting:translate-y-0 max-sm:gap-3 low:gap-3 max-sm:rounded-2xl low:rounded-2xl max-sm:p-3 low:p-3", upright && "lg:w-112 lg:flex-col lg:gap-4 lg:p-5")}>
+    {way && <Drawing way={way} slow={slow} yes={yes} className={cn("h-48 w-70 shrink-0 max-sm:h-24 low:h-24 max-sm:w-34 low:w-34 thumbs:low:h-19 thumbs:low:w-27", !pad && "overflow-hidden rounded-2xl bg-muted dark:bg-white/14", upright && (pad ? "lg:aspect-[1534/1066] lg:h-auto lg:w-full" : "lg:h-60 lg:w-full"))} />}
     <div className="flex min-w-0 flex-1 flex-col pt-1.5 max-sm:pt-0 low:pt-0">
       <div aria-live="polite" className={cn(upright && "lg:min-h-24")}>
         <h2 className="flex items-center gap-2 text-2xl leading-8 font-semibold tracking-tight max-sm:text-[1.0625rem] low:text-[1.0625rem] max-sm:leading-6 low:leading-6">{yes ? <><Sf name="checkmark" className="size-5 text-[#30a852]" />That's it</> : title}</h2>
@@ -24,7 +24,7 @@ const Shows = ({ hint: { title, way, says, slow, yes, step }, upright, pad, skip
       </div>
       <div className="mt-auto flex items-center justify-between pt-2">
         {step ? <span role="img" aria-label={`Step ${step[0] + 1} of ${step[1]}`} className="flex gap-1.5">{Array.from({ length: step[1] }, (_, n) => <i key={n} className={cn("size-2 rounded-full max-sm:size-1.5 low:size-1.5", n < step[0] || (yes && n === step[0]) ? "bg-foreground/70" : n === step[0] ? "bg-ring" : "bg-foreground/20")} />)}</span> : <span />}
-        <Act action="close" variant="ghost" size="sm" onClick={skip} className={cn("-mr-2 text-sm text-muted-foreground touch:h-10", yes && "invisible")}>Skip</Act>
+        <Act action="close" variant="ghost" size="sm" onClick={skip} className={cn("-mr-2 text-sm text-muted-foreground touch:h-10 thumbs:low:-my-1.5", yes && "invisible")}>Skip</Act>
       </div>
     </div>
   </Card>
