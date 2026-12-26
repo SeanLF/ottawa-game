@@ -38,7 +38,7 @@ import { peace, WALLS as PEACE } from "./peace.mjs";
 import { FORMS, plaza } from "./plaza.mjs";
 import { railway, RAILWAY_WALLS } from "./railway.mjs";
 import { aberdeen } from "./aberdeen.mjs";
-import { nature } from "./nature.mjs";
+import { nature, queens } from "./nature.mjs";
 import { refuge, WALLS as REFUGE } from "./refuge.mjs";
 import { BASE, garage } from "./garage.mjs";
 import { folly, PLACE as FOLLY_PLACE, WALLS as FOLLY_WALLS } from "./folly.mjs";
@@ -202,6 +202,7 @@ const THINGS = [
   { name: "Ottawa airport terminal", file: "airport", x: 2198, y: -10951, z: 114.1, r: 270, own: [9545084], walls: TERMINAL_WALLS, draw: (s, x, y, fine) => terminal(s, fine) },
   { name: "Aberdeen Pavilion", by: "Moses C. Edey", file: "aberdeen", x: 1067.6, y: -2299.24, z: 65.16, r: 52, own: [68586146], only: ["today", "solarpunk", "cyberpunk"], draw: aberdeen },
   { name: "Canadian Museum of Nature", by: "David Ewart", file: "nature", x: 623.6, y: -887.26, z: 71.07, r: 68, own: [222839600], only: ["today", "solarpunk", "cyberpunk"], draw: nature },
+  { file: "nature-lantern", x: 614.28, y: -870.99, z: 71.07, r: 12, only: ["today", "solarpunk", "cyberpunk"], outside: true, draw: queens },
   { name: "Ottawa station", by: "John B. Parkin Associates", file: "railway", x: 3516.9, y: -495.3, z: 65.45, r: 80, walls: RAILWAY_WALLS, only: ["today", "solarpunk", "cyberpunk"], draw: railway },
   { name: "Ādisōke", by: "Diamond Schmitt and KWC", file: "adisoke", x: -1033, y: -556, z: 0, r: 64, own: [1271833261], only: ["today", "solarpunk", "cyberpunk"], walls: ADISOKE_WALLS, clears: ADISOKE_CLEARS, edges: ADISOKE_EDGES, draw: adisoke },
   { name: "Cliff Energy Centre", file: "cliff", x: -826, y: 100, z: 0, r: 78, own: [1282487454], only: ["today", "solarpunk", "cyberpunk"], walls: CHIMNEYS, clears: CLIFF_CLEARS, decks: CLIFF_DECKS, edges: CLIFF_EDGES, draw: cliff },
@@ -245,7 +246,7 @@ const THINGS = [
 const flock = [];
 for (const { draw, many, ...thing } of THINGS) {
   const { name, file, x, y } = thing;
-  for (const tag of ["near", "far"]) { const s = sheet(x, y); draw(s, x, y, tag === "near"); if (many && tag === "far") { flock.push([file, { solid: s.heap.solid }, [x, thing.z, -y]]); continue; } console.error(name, tag, await save(`${grow}/page/models/kit/parts${table.version}-${file}-${tag}.glb`, [[null, s.heap]])); }
+  for (const tag of ["near", "far"]) { const s = sheet(x, y); draw(s, x, y, tag === "near"); if (many && tag === "far") { flock.push([file, { solid: s.heap.solid }, [x, thing.z, -y]]); continue; } console.error(name ?? file, tag, await save(`${grow}/page/models/kit/parts${table.version}-${file}-${tag}.glb`, [[null, s.heap]])); }
   rows.push({ own: [], ...thing, file: `kit/parts${table.version}-${file}`, turn: 0, mx: x, my: y, levels: ["near", "far"], ...(many && { flock: file }) });
 }
 const mine = buildings.filter((b) => b.cities.length), held = new Set(mine.map((b) => b.own)), old = JSON.parse(readFileSync(`${grow}/cache/parts/landmarks.json`)).rows.filter((r) => !held.has(r.own) && !SKIP.has(r.own)).map((r) => dressed(r, seen.find((q) => q.own === r.own)?.faces[0]?.wall.tone));

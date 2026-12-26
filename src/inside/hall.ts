@@ -38,6 +38,8 @@ import { surroundings } from "./surroundings";
 import { swings } from "./swing";
 import { walkersNear } from "./walkers";
 
+/** Where a walker needs floor: under him, and beside a drop also an arm away. */
+const HERE = [[0, 0]], ROUND = [...HERE, [0.35, 0], [-0.35, 0], [0, 0.35], [0, -0.35]];
 const BITE = 3, FIRST = 22, SOON = 7, PATIENCE = 600, DENSE = 5, BODY = 0.27, STIR = 40, NIGHT = 0.94, BRIGHT = 1.7, SKY = 1.7, SUN = 1.15, /** How much darker a room high over the city is at night, so that one sees the lights outside. */ DIM = 0.86, ORDER: Stuff[] = ["stone", "vault", "trim", "marble", "carpet", "wood", "metal", "cloth", "moss", "ruby", "paint", "glow", "glass", "frost"];
 type Standing = Awaited<ReturnType<typeof visitors>>;
 interface Crowd { level: number; folk: Folk; people: Folk["people"] }
@@ -45,7 +47,7 @@ interface Crowd { level: number; folk: Folk; people: Folk["people"] }
 const TONE: Partial<Record<Stuff, keyof Omit<Look, "warm" | "carpet">>> = { stone: "stone", vault: "vault", trim: "trim", marble: "floor", wood: "wood", metal: "metal", cloth: "cloth", moss: "moss", ruby: "ruby", glow: "lamp" };
 const paints = (clad: Stage["clad"]): Record<Stuff, THREE.MeshStandardMaterial | THREE.MeshBasicMaterial> => {
   const plain = (more: THREE.MeshStandardMaterialParameters): THREE.MeshStandardMaterial => new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.85, ...more });
-  return { stone: plain({ map: drawn(clad?.stone ?? "stone") }), vault: plain({ map: drawn(clad?.vault ?? "vault"), roughness: 1 }), trim: plain({}), marble: plain({ map: drawn(clad?.marble ?? "marble"), roughness: 0.32 }), carpet: plain({ map: drawn(clad?.carpet ?? "pile"), roughness: clad?.carpet ? 0.4 : 1 }), wood: plain({ map: drawn("wood"), roughness: 0.42 }), metal: plain({ metalness: 0.4, roughness: 0.38 }), cloth: plain({ roughness: 0.55 }), moss: plain({ map: drawn("pile"), roughness: 0.9 }), ruby: plain({ map: drawn("pile"), roughness: 0.9 }), paint: plain({ roughness: 0.6 }), glow: new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }), glass: new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }), frost: plain({ transparent: true, opacity: 0.5, roughness: 0.2 }) };
+  return { stone: plain({ map: drawn(clad?.stone ?? "stone") }), vault: plain({ map: clad?.vault === "plaster" ? null : drawn(clad?.vault ?? "vault"), roughness: 1 }), trim: plain({}), marble: plain({ map: drawn(clad?.marble ?? "marble"), roughness: 0.32 }), carpet: plain({ map: drawn(clad?.carpet ?? "pile"), roughness: clad?.carpet ? 0.4 : 1 }), wood: plain({ map: drawn("wood"), roughness: 0.42 }), metal: plain({ metalness: 0.4, roughness: 0.38 }), cloth: plain({ roughness: 0.55 }), moss: plain({ map: drawn("pile"), roughness: 0.9 }), ruby: plain({ map: drawn("pile"), roughness: 0.9 }), paint: plain({ roughness: 0.6 }), glow: new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }), glass: new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }), frost: plain({ transparent: true, opacity: 0.5, roughness: 0.2 }) };
 };
 /** One hall of the city that he can walk into, built from its data when he comes near. It answers everything that the Rideau Centre answers. */
 export const hall = (h: Stage, { outdoors, renderer, camera, view, holds, stand, street }: { outdoors: THREE.Scene; renderer: THREE.WebGLRenderer; camera: THREE.PerspectiveCamera; view: Portal; holds: () => boolean; stand: (floor: number) => void; street: Street }): Inside & { drop: () => void } => {
@@ -106,7 +108,7 @@ export const hall = (h: Stage, { outdoors, renderer, camera, view, holds, stand,
     yield* surroundings(renderer, scene);
     prep.light(sky);
     prep.light(sun);
-    const loads: Promise<unknown>[] = [visitors(scene).then((v) => { stands = v; }, (e) => { console.warn("nobody in", h.id, String(e)); }), ...plan.stories.filter((s) => s.ways.length).map((s) => folk(scene, { height: () => s.floor, deck: () => null, posts: (x, y) => kept(x, y, s.floor), solid: (x, y) => walk.ground(x, y, s.floor) !== s.floor }, s.ways, DENSE).then((f) => { f.minds({ least: 0, begin: () => {}, of: panic.order, placed: panic.placed, shut: () => panic.shut({ scene }) }); came.push({ level: s.level, folk: f, people: f.people }); }, (e) => { console.warn("nobody walks in", h.id, String(e)); }))];
+    const loads: Promise<unknown>[] = [visitors(scene).then((v) => { stands = v; }, (e) => { console.warn("nobody in", h.id, String(e)); }), ...plan.stories.filter((s) => s.ways.length).map((s) => folk(scene, { height: () => s.floor, deck: () => null, posts: (x, y) => kept(x, y, s.floor), solid: (x, y) => (h.decks.length ? ROUND : HERE).some(([a, b]) => walk.ground(x + a, y + b, s.floor) !== s.floor) }, s.ways, DENSE).then((f) => { f.minds({ least: 0, begin: () => {}, of: panic.order, placed: panic.placed, shut: () => panic.shut({ scene }) }); came.push({ level: s.level, folk: f, people: f.people }); }, (e) => { console.warn("nobody walks in", h.id, String(e)); }))];
     yield "frame";
     for (const part of partsOf(h)) yield* built(part);
     for (const one of [lift, turns]) if (one) yield* prep.into(scene)(one.group);

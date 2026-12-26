@@ -3,7 +3,7 @@ import place from "./nature.json" with { type: "json" };
 import { frameOf, pen, sidesOf } from "./classic.mjs";
 import { hood, pierced, spot } from "./walls.mjs";
 
-const FRAME = frameOf(place.turn, place.middle), STONE = [0.385, 0.34, 0.265], TRIM = [0.27, 0.245, 0.185], FOOT = [0.24, 0.215, 0.17], SASH = [0.05, 0.05, 0.05], LEAF = [0.13, 0.075, 0.045], WHITE = [0.7, 0.7, 0.67], SLATE = [0.13, 0.135, 0.14], FLOOR = place.floor;
+const FRAME = frameOf(place.turn, place.middle), STONE = [0.385, 0.34, 0.265], TRIM = [0.27, 0.245, 0.185], FOOT = [0.24, 0.215, 0.17], SASH = [0.05, 0.05, 0.05], LEAF = [0.13, 0.075, 0.045], WHITE = [0.7, 0.7, 0.67], SLATE = [0.13, 0.135, 0.14], /** What shines behind the glass at night. */ LIT = "welcome-light", LAMP = [0.56, 0.5, 0.41], WALL = [0.32, 0.27, 0.2], FLOOR = place.floor;
 const range = (n) => Array.from({ length: n }, (_, k) => k), side = (a, b) => sidesOf([a, b])[0], box = ([u0, v0, u1, v1]) => [[u0, v0], [u1, v0], [u1, v1], [u0, v1]], ringOf = (list) => (list.reduce((n, p, k) => { const q = list[(k + 1) % list.length]; return n + p[0] * q[1] - q[0] * p[1]; }, 0) > 0 ? list : [...list].reverse());
 const SKINS = [[1.7, "masonry:0", FOOT, 0.14], [99, "masonry:0", STONE]];
 const cut = (d, w, u0, u1, z0, z1, out, tone = TRIM, more = {}) => d.block(w, u0, u1, z0, z1, 0, out, "masonry:3", tone, { top: out > 0.12, ...more });
@@ -86,7 +86,6 @@ const entrance = (d, detail) => {
     if (front) for (const [u, half, high] of doors) { const m = on(u, 27), z = FLOOR + high + 0.9 + half; for (const [wide, out, tone] of [[0.3, 0.2, TRIM], [0.56, 0.1, STONE]]) hood(d, w, { u0: m - half - 0.05, u1: m + half + 0.05, z1: z + 0.05, rise: half + 0.05 }, { wide, out, look: "masonry:3", tone }, true); for (const e of [-1, 1]) { cut(d, w, Math.min(m + e * (half + 0.02), m + e * (half + 0.34)), Math.max(m + e * (half + 0.02), m + e * (half + 0.34)), 0, z - half, 0.2); cut(d, w, Math.min(m + e * (half + 0.34), m + e * (half + 0.6)), Math.max(m + e * (half + 0.34), m + e * (half + 0.6)), 0, z - half, 0.1, STONE); } }
     const row = holes.filter((h) => h.u1 - h.u0 < 1); for (const h of row) cut(d, w, h.u0 - 0.14, h.u1 + 0.14, h.z0 - 0.2, h.z0, 0.14);
   }
-  d.lid(ringOf(ring), top, "concrete", TRIM);
   for (const [u, v] of corners) for (const [half, z0, z1, tone] of [[1.75, -3, 6.7, FOOT], [1.5, 6.7, 12.6, STONE], [1.15, 12.6, 15.4, STONE]]) {
     const b = box([u - half, v - half, u + half, v + half]);
     for (const w of sidesOf(b)) { d.plate(w, 0, w.long, z0, z1, 0, "masonry:0", tone); if (detail) d.plate(w, w.long * 0.3, w.long * 0.7, Math.max(z0, 0.6) + 0.8, z1 - 0.9, 0.05, "masonry:3", TRIM); }
@@ -96,12 +95,12 @@ const entrance = (d, detail) => {
 };
 /** What one sees through the glass: the old wall behind, white columns, and the stair that goes out and in like a butterfly. The same places as in halls/nature.json. */
 const within = (d, detail) => {
-  const own = (x, y) => [0.3 - x, 27 - y], lay = (x0, y0, x1, y1, z0, z1, along) => { const p = [own(x0, y0), own(x1, y0), own(x1, y1), own(x0, y1)], up = along ? [z0, z1, z1, z0] : [z0, z0, z1, z1]; for (const [low, n] of [[0, 1], [-0.28, -1]]) d.face(p.map((q, k) => [...q, up[k] + low]), [0, 0, n], "plaster", WHITE); };
+  const own = (x, y) => [0.3 - x, 27 - y], lay = (x0, y0, x1, y1, z0, z1, along) => { const p = [own(x0, y0), own(x1, y0), own(x1, y1), own(x0, y1)], up = along ? [z0, z1, z1, z0] : [z0, z0, z1, z1]; for (const [low, n] of [[0, 1], [-0.28, -1]]) d.face(p.map((q, k) => [...q, up[k] + low]), [0, 0, n], LIT, LAMP); };
   const back = side(own(7.3, 15.95), own(-7.3, 15.95)), other = { ...back, a: back.b, b: back.a, way: back.way.map((v) => -v), n: back.n.map((v) => -v) };
   const face = [back, other].find((w) => w.n[1] > 0);
-  d.plate(face, 0, face.long, 13, 35, 0.02, "masonry:3", STONE); d.plate(face, face.long / 2 - 3.1, face.long / 2 + 3.1, 12.9, 21.6, 0.06, "pane:1", TRIM, true);
+  d.plate(face, 0, face.long, 13, 27, 0.02, LIT, WALL); d.plate(face, face.long / 2 - 3.1, face.long / 2 + 3.1, 12.9, 21.6, 0.06, "pane:1", TRIM, true);
   for (const e of [-1, 1]) {
-    for (const [x, y] of [[6.5, 2.4], [6.5, 3.2], [3.4, 11.2], [3.4, 12]]) d.turned(own(e * x, y), [[0.24, 13], [0.24, 35.4]], detail ? 8 : 4, "plaster", WHITE);
+    for (const [x, y] of [[6.5, 2.4], [6.5, 3.2], [3.4, 11.2], [3.4, 12]]) d.turned(own(e * x, y), [[0.24, 13], [0.24, 35.4]], detail ? 8 : 4, LIT, LAMP);
     for (const z of [5.8, 11.6].map((v) => v + FLOOR)) { lay(e * 1.5, 6.4, e * 6.1, 8.2, z + 2.9, z, true); lay(e * 1.5, 8.3, e * 6.1, 10.1, z + 2.9, z + 5.8, true); }
     for (const z of [11.6, 17.4]) lay(e * 6.1, 6.4, e * 7.2, 12.6, z + FLOOR, z + FLOOR, true);
   }
@@ -112,19 +111,20 @@ const within = (d, detail) => {
 const lantern = (d, detail) => {
   const { ring, from, to, roof } = place.lantern, own = ringOf(ring), high = to - from;
   for (const w of sidesOf(own)) {
-    if (w.n[1] < -0.9) { d.plate(w, 0, w.long, 27, to, 0, "metal", WHITE); continue; }
+    if (w.n[1] < -0.9) { d.plate(side(w.b, w.a), 0, w.long, 27, to, 0.01, LIT, LAMP); continue; }
     const at = spot(w), n = d.way([...w.n, 0]);
     d.s.put("glass", [at(0, 0, from), at(w.long, 0, from), at(w.long, 0, to), at(0, 0, to)].map(d.place), n, [[0, 0, w.long, high], [w.long, 0, w.long, high], [w.long, high, w.long, high], [0, high, w.long, high]], 3);
     const fins = detail ? 8 : 4, rows = detail ? 9 : 4;
     for (const k of range(fins + 1)) d.block(w, (w.long * k) / fins - 0.04, (w.long * k) / fins + 0.04, from, to, -0.05, detail ? 0.24 : 0.05, "metal", WHITE, { sides: detail });
     for (const k of range(rows + 1)) d.block(w, 0, w.long, from + (high * k) / rows - 0.03, from + (high * k) / rows + 0.03, -0.03, 0.04, "metal", TRIM, { sides: false, top: detail });
   }
-  d.lid(own, from + 0.02, "concrete", TRIM);
+  d.lid(ringOf(place.entrance.ring), from, "concrete", TRIM);
   d.belt(own, to, roof, 0.75, "plaster", WHITE); d.lid(sidesOf(own).map((w, k, all) => { const p = all[(k + 3) % 4]; return [w.a[0] + (w.n[0] + p.n[0]) * 0.75, w.a[1] + (w.n[1] + p.n[1]) * 0.75]; }), roof, "plaster", WHITE);
-  d.face([...own].map((p) => [...p, to]), [0, 0, -1], "plaster", WHITE);
+  d.face([...own].map((p) => [...p, to]), [0, 0, -1], LIT, LAMP);
   within(d, detail);
 };
 export const nature = (s, _x, _y, detail) => {
   const d = { ...pen(s, FRAME), s };
-  for (const part of [wings, arms, rotunda, porches, entrance, lantern]) part(d, detail);
+  for (const part of [wings, arms, rotunda, porches, entrance]) part(d, detail);
 };
+export const queens = (s, _x, _y, detail) => lantern({ ...pen(s, FRAME), s }, detail);

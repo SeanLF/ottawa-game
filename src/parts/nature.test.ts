@@ -4,10 +4,10 @@ import { placed, type Blueprint } from "../inside/blueprint.ts";
 import hall from "../inside/halls/nature.json" with { type: "json" };
 import place from "./nature.json" with { type: "json" };
 import { frameOf } from "./classic.mjs";
-import { nature } from "./nature.mjs";
+import { nature, queens } from "./nature.mjs";
 import { sheet } from "./sheet.mjs";
 
-const drawn = (fine: boolean) => { const s = sheet(place.middle[0], place.middle[1]); nature(s, 0, 0, fine); return s.heap; };
+const drawn = (fine: boolean) => { const s = sheet(place.middle[0], place.middle[1]); nature(s, 0, 0, fine); queens(s, 0, 0, fine); return s.heap; };
 test("no face of the museum is wound against its normal, and from far it is light", () => {
   for (const fine of [true, false]) {
     const { at, up, index } = drawn(fine).solid;
