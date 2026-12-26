@@ -1,13 +1,19 @@
 import * as THREE from "three";
 import { company } from "../bodies";
-import { lots, me } from "../core";
+import { lots, me, uni } from "../core";
 import { past } from "../past";
 import { layers } from "../world";
 import { shod } from "../pistes/shod";
 import { boat } from "./boats";
 import { comfort } from "./comfort";
 import { type Guest, guestsAt, seatsAt } from "./guests";
-import { banks, SITS } from "../seats/places.ts";
+import { banks, offered, SITS, type Aboard, type Seat } from "../seats/places.ts";
+import { placed } from "../seats/aboard";
+import { shore } from "../player/shore";
+import { narrows } from "./gates";
+import { boatRow, boatRules, fits, isBoat as isBoatKind, paddle, type BoatKind, type Helm } from "./helm";
+import { recorded } from "../sound/recorded";
+import { sounds } from "../games/sounds";
 import rules from "./life.json" with { type: "json" };
 import type { Place } from "./garden";
 import { settled } from "./settle";
@@ -16,14 +22,101 @@ import { type Act, aside, strideOf, swayAt } from "./stride";
 import { type Edges, lane, onward, type Ride, roundThings, STEP, type Stop, whereOn } from "./lane";
 
 interface Skater { ride: Ride; pace: number; calm: boolean; kind: number; size: number; act: Act; seed: number }
-interface Afloat { ride: Ride; what: number; pace: number; crew: { kind: number; act: number[]; seed: number }[] }
+interface Afloat { at?: Helm; ride: Ride; what: number; pace: number; crew: { kind: number; act: number[]; seed: number }[] }
+type Ashore = { x: number; y: number; z: number };
+export interface BoatOffer { key: object; model: BoatKind; x: number; y: number; take: (board: (s: Seat) => boolean) => { shore: Ashore | null; people: string[]; first: boolean } | null }
+interface Ground { snow: () => number; month: () => number; wet: (x: number, y: number) => number | null; height: (x: number, y: number) => number | null; deck: (x: number, y: number) => number | null; solid: (x: number, y: number) => boolean }
 const chance = lots(4177), between = ([a, b]: number[]) => a + (b - a) * chance();
 const anyone = () => Math.floor(chance() * 4096);
 export const openIce = (snow: number) => snow >= rules.skating;
 export const wanted = (metres: number, every: number, most: number) => Math.min(most, Math.round(metres / every));
-export const waterside = async (scene: THREE.Scene, world: { snow: () => number; month: () => number}) => {
+export const waterside = async (scene: THREE.Scene, world: Ground) => {
   const course = await laid(scene), folk = await company(scene), boots = await shod(scene, folk, false, rules.skaters.most), { list } = folk, fleet = rules.kinds.map((k) => boat(k.name, rules.room)), skaters: Skater[] = [], afloat: Afloat[] = [];
   for (const m of fleet) scene.add(m);
+  const kept = new Map<BoatKind, Helm>(), sound = recorded(sounds());
+  sound.wants("lapping");
+  let active: Aboard | null = null, tended = 0;
+  const water = (x: number, y: number): number | null => narrows(x, y) || world.solid(x, y) ? null : world.wet(x, y);
+  const share = (k: (typeof rules.kinds)[number]) => past() ? k.then : me.dream ? k.dream : k.today;
+  const openWater = (): boolean => world.snow() < 0.05 && world.month() >= rules.boats.months[0] && world.month() <= rules.boats.months[1];
+  const afloatHere = (model: BoatKind): boolean => openWater() && rules.kinds.some((k) => k.name === model && share(k) > 0);
+  const dry = (x: number, y: number): boolean => !world.solid(x, y) && (world.wet(x, y) === null || world.deck(x, y) !== null) && world.height(x, y) !== null;
+  const getShore = ({ x, y, z }: Helm, far = boatRules.shore): Ashore | null => {
+    const fit = (a: number, b: number): boolean => dry(a, b) && Math.abs((world.deck(a, b) ?? world.height(a, b) ?? z) - z) < boatRules.land;
+    const at = shore(x, y, (a, b) => !fit(a, b), fit, far);
+    if (!at) return null;
+    const [a, b] = at, deck = world.deck(a, b), base = world.height(a, b);
+    return { x: a, y: b, z: deck !== null && Math.abs(deck - z) < boatRules.land ? deck : base ?? z };
+  };
+  const into = (model: BoatKind, start: Helm, board: (seat: Seat) => boolean): boolean => {
+    if (active || !afloatHere(model)) return false;
+    const row = boatRow[model], startAt = { ...start, v: 0 }, seat: Seat = { ...startAt }, berth = { x: 0, z: 0, road: 0, stepX: 0, stepZ: 0, floor: row.floor, turn: 0 };
+    let now = startAt, spoke = 0, leaving = false;
+    const on: Aboard = {
+      says: "Get off", gone: false, open: true, wish: 0, steer: 0, camera: row.shot, stands: false, side: -1,
+      step: { x: now.x, y: now.y }, mid: { x: now.x, y: now.y }, floor: now.z, road: now.z, dx: 1, dy: 0, v: 0,
+      goes: (dt) => {
+        tended = uni.uT.value;
+        if (!afloatHere(model)) { active = null; on.gone = true; return; }
+        if (!leaving && offered.within && !offered.boards) {
+          now = paddle(now, model, on.wish ?? 0, on.steer ?? 0, dt, water);
+          if (Math.abs(now.v) > 0.4 && Math.abs(on.wish ?? 0) > 0.1 && (spoke -= dt) <= 0) {
+            sound.say("lapping", undefined, { much: 0.7 });
+            spoke = boatRules.stroke;
+          }
+          kept.set(model, now);
+        }
+        set(dt);
+      },
+      land: () => {
+        leaving = true;
+        active = null;
+        kept.set(model, { ...now, v: 0 });
+        return getShore(now) ?? now;
+      },
+    };
+    const set = (dt: number): void => placed(seat, on, { ...now, dx: Math.cos(now.face), dy: Math.sin(now.face), rise: 0 }, berth, dt);
+    set(Infinity);
+    if (!board(seat)) return false;
+    active = on;
+    tended = uni.uT.value;
+    kept.set(model, now);
+    return true;
+  };
+  const offers = function* (x: number, y: number): Generator<BoatOffer> {
+    if (!openWater() || active) return;
+    for (const b of afloat) {
+      const model = rules.kinds[b.what].name;
+      if (!isBoatKind(model) || !b.at || Math.hypot(b.at.x - x, b.at.y - y) > boatRules.reach) continue;
+      yield { key: b, model, x: b.at.x, y: b.at.y, take: (board) => {
+        const k = afloat.indexOf(b), at = b.at;
+        if (k < 0 || !at || Math.hypot(at.x - me.x, at.y - me.y) > boatRules.reach) return null;
+        const land = getShore(at, rules.reach);
+        if ((!land && b.crew.length) || !into(model, at, board)) return null;
+        afloat.splice(k, 1);
+        return { shore: land, people: b.crew.map(({ kind }) => list[kind].id), first: true };
+      } };
+    }
+    for (const [model, at] of kept) if (afloatHere(model) && Math.hypot(at.x - x, at.y - y) <= boatRules.reach) yield {
+      key: at, model, x: at.x, y: at.y, take: (board) => into(model, at, board) ? { shore: null, people: [], first: false } : null,
+    };
+  };
+  const borrow = (model: BoatKind, board: (seat: Seat) => boolean): boolean => {
+    if (!afloatHere(model)) return false;
+    const existing = kept.get(model);
+    if (existing && Math.hypot(existing.x - me.x, existing.y - me.y) <= boatRules.reach) return into(model, existing, board);
+    const tryAt = (x: number, y: number): Helm | null => {
+      const z = water(x, y);
+      if (z === null) return null;
+      const at = { x, y, z, face: me.look, v: 0 };
+      return fits(at, model, water) ? at : null;
+    };
+    const at = tryAt(me.x, me.y) ?? (() => {
+      const edge = shore(me.x, me.y, (x, y) => water(x, y) === null, (x, y) => tryAt(x, y) !== null, boatRules.reach);
+      return edge ? tryAt(...edge) : null;
+    })();
+    return !!at && into(model, at, board);
+  };
   const pose = (kind: number, name: string, fast = 1) => { const [first, count, fps] = list[kind].acts[name] ?? list[kind].acts.stand; return [first, count, fps * fast, chance() * count]; };
   const warm = comfort(scene), poses = new WeakMap<Place | Guest, { kind: number; act: number[]; size: number; seed: number }>();
   let guests: Guest[] = [], near: Stop[] = [], looked = [1e9, 1e9, 0];
@@ -52,7 +145,7 @@ export const waterside = async (scene: THREE.Scene, world: { snow: () => number;
     }
   };
   const float = (dt: number, now: number, open: boolean) => {
-    const { every, most, edge, dream } = rules.boats, clear: Edges = me.dream ? [dream, dream] : [edge, edge], want = open ? wanted(near.length * STEP, every, most) : 0, share = (k: (typeof rules.kinds)[number]) => (past() ? k.then : me.dream ? k.dream : k.today);
+    const { every, most, edge, dream } = rules.boats, clear: Edges = me.dream ? [dream, dream] : [edge, edge], want = open ? wanted(near.length * STEP, every, most) : 0;
     while (afloat.length > want) afloat.pop();
     if (afloat.length < want) {
       const ride = start(), all = rules.kinds.reduce((a, k) => a + share(k), 0);
@@ -66,11 +159,19 @@ export const waterside = async (scene: THREE.Scene, world: { snow: () => number;
       b.ride = onward(lane, b.ride, b.pace * dt);
       const at = whereOn(lane, b.ride, () => clear);
       if (!at || gone(at) || !share(rules.kinds[b.what])) { afloat.splice(k, 1); continue; }
+      b.at = { ...at, v: b.pace };
       const m = fleet[b.what], bob = Math.sin(now * 1.3 + k) * 0.012;
       m.setMatrixAt(m.count, place.compose(at3.set(at.x, at.z - deep + bob, -at.y), turn.setFromAxisAngle(up, at.face), one));
       m.count += 1;
       m.instanceMatrix.needsUpdate = true;
       seats.forEach((s, n) => { folk.put(b.crew[n].kind, at.x + Math.cos(at.face) * s, at.y + Math.sin(at.face) * s, at.z - deep - 0.16 + bob, at.face, 1, b.crew[n].act, b.crew[n].seed); });
+    }
+    if (open) for (const [model, p] of kept) {
+      if (!afloatHere(model) || gone(p)) continue;
+      const k = rules.kinds.findIndex((row) => row.name === model), m = fleet[k];
+      if (m.count >= rules.room) continue;
+      m.setMatrixAt(m.count++, place.compose(at3.set(p.x, p.z - rules.kinds[k].deep, -p.y), turn.setFromAxisAngle(up, p.face), one));
+      m.instanceMatrix.needsUpdate = true;
     }
   };
   const stay = (open: boolean, month: number, now: number) => {
@@ -96,7 +197,8 @@ export const waterside = async (scene: THREE.Scene, world: { snow: () => number;
   };
   let frozen = false, busy = false;
   banks.set("ice", { near: () => (frozen ? near.flatMap(seatsAt).map((s) => ({ ...s, z: s.z + SITS })) : []), sat: () => (busy ? guests.filter((g) => g.does === "sit") : []) });
-  return (dt: number, now: number) => {
+  const step = (dt: number, now: number) => {
+    if (active && now - tended > boatRules.stroke) active = null;
     look();
     boots.begin();
     const shown = me.lift < 90 && layers().people, snow = world.snow(), month = world.month(), [from, to] = rules.boats.months;
@@ -109,4 +211,5 @@ export const waterside = async (scene: THREE.Scene, world: { snow: () => number;
     float(dt, now, shown && snow < 0.05 && month >= from && month <= to);
     stay(shown && Boolean(me.dream) && snow < 0.05, month, now);
   };
+  return Object.assign(step, { offers, borrow, openWater, afloat });
 };

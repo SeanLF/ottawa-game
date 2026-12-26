@@ -1,4 +1,6 @@
 import { COSTUMES } from "../you/costumes.ts";
+import { boat } from "../water/boats";
+import { isBoat } from "../water/helm";
 import { busTake } from "../transit/take";
 import { WORKS_LIST } from "../street/works";
 import * as THREE from "three";
@@ -78,6 +80,14 @@ const flyer = (id: Fly, fast: number, ...how: Parameters<typeof shown> extends [
 /** Something from the street in its own colour, as a slot of the garage gives it to him: a cart with its horse, everything else with nobody in it. */
 const own = async (id: string, eye: [number, number, number], high: number, tall: number, along = 0, one2?: Own): Promise<void> => {
   const { model, paint } = one2 ?? firstOf(id) ?? { model: "", paint: "" }, row = rows[rides.takes[model]?.ride as Vehicle];
+  if (isBoat(model)) {
+    const scene = stage(), mesh = boat(model, 1);
+    mesh.count = 1;
+    mesh.setMatrixAt(0, new THREE.Matrix4());
+    scene.add(mesh);
+    taken(scene, eye, high, tall, along);
+    return;
+  }
   if (!row) { const { now } = jet; jet.now = { id: -1, kind: Math.max(0, PLANES.findIndex((k) => k.says === model)), coat: 0.3, x: 0, y: 0, z: 0, way: 0 }; await flyer("jet", 0, eye, high, tall, 7, along); jet.now = now; return; }
   if (row.draw === "carriage") { await shown((scene) => drawers.carriage(scene, { ...row, model, paint }), row.cruise * 0.6, eye, high, tall, 7, along); return; }
   const lists = await Promise.all(["index", "school-1", "police-1", "rescue-1", WORKS_LIST, "machines-4", "small-4"].map(async (name) => (await (await fetch(`/models/rides/${name}.json`)).json()) as Make[])), one = [...lists.flat(), busTake.coach].find((v) => v.id === model);

@@ -40,6 +40,10 @@
     "firetruck": { "ride": "truck", "says": "fire truck", "deed": "firetruck" },
     "truck": { "ride": "truck", "says": "truck" },
     "citybus": { "ride": "bus", "says": "city bus" },
+    "canoe": {"ride": "boat", "says": "canoe"},
+    "kayak": {"ride": "boat", "says": "kayak"},
+    "rowing": {"ride": "boat", "says": "rowboat"},
+    "tour": {"ride": "boat", "says": "tour boat"},
     "schoolbus": { "ride": "bus", "says": "school bus" },
     "plough": { "ride": "truck", "says": "snow plough" }
   }

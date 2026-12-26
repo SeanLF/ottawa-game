@@ -1,3 +1,4 @@
+import { isBoat } from "../water/helm.ts";
 import { busTake } from "../transit/take.ts";
 import { WORKS_LIST } from "../street/works.ts";
 import assert from "node:assert/strict";
@@ -42,7 +43,7 @@ test("every ride he can take has a garage that draws it when he gets off", { ski
   const street = { list: ["index", "school-1", "police-1", "rescue-1", WORKS_LIST, "bikes-2", "helmets", "motorcycle-1"].flatMap((n) => list(n).list).concat(busTake.coach) }, depot = list("machines-4"), stable = list("drawn-1"), rounds = list("small-4").list.map((v) => v.id);
   assert.equal(housed([street], "plough"), null);
   assert.equal(housed([street, null, undefined], "plough"), null);
-  for (const model of Object.keys(rides.takes)) if (model !== "horse" && !rounds.includes(model)) assert.ok(housed([street, depot, stable], model), model);
+  for (const model of Object.keys(rides.takes)) if (model !== "horse" && !isBoat(model) && !rounds.includes(model)) assert.ok(housed([street, depot, stable], model), model);
 });
 const near = (a: number, b: number): void => assert.ok(Math.abs(a - b) < 0.01, `${a} is not ${b}`), box = { front: 2, rear: -2, wide: 1.8 };
 test("a car on a slope stands along it, with all its wheels on the ground", () => {

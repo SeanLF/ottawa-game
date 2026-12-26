@@ -1,0 +1,33 @@
+import { z } from "zod";
+import rows from "./life.json" with { type: "json" };
+
+const n = z.number().positive(), name = z.enum(["canoe", "kayak", "rowing", "tour"]);
+export type BoatKind = z.infer<typeof name>;
+export const boatRow = z.record(name, z.strictObject({ says: z.string(), label: z.string(), long: n, wide: n, pace: n, push: n, turn: n, drag: n, floor: n, shot: z.enum(["boat", "launch"]) })).parse(rows.helm.kinds);
+export const boatRules = z.strictObject({ reach: n, shore: n, land: n, level: n, slice: n, stroke: n }).parse(rows.helm.rules);
+export const isBoat = (model: string): model is BoatKind => Object.hasOwn(boatRow, model);
+
+export interface Helm { x: number; y: number; z: number; face: number; v: number }
+type Water = (x: number, y: number) => number | null;
+export const fits = ({ x, y, z, face }: Helm, kind: BoatKind, water: Water): boolean => {
+  const { long, wide } = boatRow[kind], c = Math.cos(face), s = Math.sin(face);
+  return [[0, 0], [0, wide / 2], [0, -wide / 2], [long / 2, 0], [-long / 2, 0], [long / 4, wide / 2], [-long / 4, -wide / 2], [long / 4, -wide / 2], [-long / 4, wide / 2]].every(([ahead, side]) => {
+    const h = water(x + c * ahead - s * side, y + s * ahead + c * side);
+    return h !== null && Math.abs(h - z) <= boatRules.level;
+  });
+};
+
+export const paddle = (was: Helm, kind: BoatKind, go: number, side: number, dt: number, water: Water): Helm => {
+  const { pace, push, turn, drag } = boatRow[kind];
+  const n = Math.max(1, Math.ceil(dt / boatRules.slice)), h = dt / n;
+  let at = was;
+  for (let k = 0; k < n; k += 1) {
+    const v = Math.max(-pace / 3, Math.min(pace, (at.v + go * push * h) * Math.exp(-drag * h)));
+    const face = at.face - side * turn * Math.min(1, Math.abs(v) + Math.abs(go)) * h;
+    const x = at.x + Math.cos(face) * v * h, y = at.y + Math.sin(face) * v * h, z = water(x, y);
+    const next = { x, y, z: z ?? at.z, face, v };
+    if (z === null || Math.abs(z - at.z) > boatRules.level || !fits(next, kind, water)) return { ...at, v: 0 };
+    at = next;
+  }
+  return at;
+};

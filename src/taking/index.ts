@@ -66,6 +66,9 @@ import { type Body, type Build, leapt, ram, under, wears, WRECK } from "./ram.ts
 import { blowOf, isLight, isShaped, tumbling } from "../physics/city.ts";
 import { hurls, mayBeHit } from "../physics/hit.ts";
 import { loan } from "../placed/loan";
+import { boatRow, boatRules, isBoat } from "../water/helm";
+import type { BoatOffer, waterside } from "../water/life";
+import type { Seat } from "../seats/places";
 import { busTake, type BusOffer } from "../transit/take";
 import { runaway } from "../street/runaway";
 import { shelf } from "./shelf.ts";
@@ -90,10 +93,11 @@ type Prize = Spot & { bus?: BusOffer; ride?: Ride; stands?: Parked; rider?: Pers
 const LATELY = 0.7, CURB = 3.4, REMINDS = 7, /** Seconds that the screen names the button of the horn, after he got on. */ SIGNALS = 8, STANDS = 0.4, TELLS = 1.2, STOCKS = 2, /** Seconds that he reads what the driver shouts, before anything else is said. */ SHOUTS = 2.5, BESIDE = 0.6, /** How near a fire the firefighters go. */ ROOM = 5, /** Nobody stands so near to where he gets off. */ NEXT = 0.6, SHOW = 1600, GONE = 120, GUIDES = 7, HORNS = 45, STOREY = 2.2, EMPTY: Board = { counts: [], sight: "off", hits: 0, hurts: 0, line: "", again: false };
 const BLACK = "#17181a", /** So near the height of a roof he stands on it. */ PERCHES = 0.8, /** So far from him it stands at a road at most. */ KERB = 45, /** Metres that it keeps from what stands or drives there. */ APART = 3, /** No ride of his stands so near the War Memorial. */ GRAVEL = 8, /** So high a plane of his begins, and so much higher than closed airspace over it. */ LOFTY = 260, OVER = 150, /** So little of a fire is left when the flames are gone. */ PUT_OUT = 0.4, /** At most one leaf in so many seconds for what he breaks. */ BROKE = 30, /** So near the Hill or the War Memorial nothing burns. */ HUSH = 250, /** Before his middle, so that he meets a post before it stops him. */ NOSED = 0.5, ACCIDENTS = new Set(["ran", "knocked", "killed", "bump", "crowd"]), CITY = new Set(["sign", "lamp", "signal", "fence", "thing", "mailbox"]), ROOMS = new Set(["riding", "armed", "wheel", "thumb", ...Object.keys(register)]);
 /** Whatever somebody rides or has left standing near him, he can take, and leave anywhere again. */
-export const taking = (site: Site, buses: (x: number, y: number) => Iterable<BusOffer> = () => []) => {
+export const taking = (site: Site, buses: (x: number, y: number) => Iterable<BusOffer> = () => [], boats?: { canal: () => Awaited<ReturnType<typeof waterside>> | null; board: (seat: Seat) => boolean }) => {
   const robbed = owners(), locked = new Map<string, Parked>(), gone = new Set<string>(), left: Left[] = [], sound = whistle();
   let stocked = -99, near: Prize | null = null, /** What he was offered a moment ago, and when he took the last ride. */ lately: { prize: Prize; t: number } | null = null, began = -99, /** The last moment that he sat in no plane. */ took = -99, /** What the other key said last. */ added: string | null = null, said = 0, aboard: string | null = null, last = site.pose(), ruled: Folk | null = null, gun: ReturnType<typeof armed> | null = null, told = "null", drawn = -99;
   const alighted = new WeakMap<Person, number>();
+  let nearBoat: BoatOffer | null = null;
   const suffered = new WeakMap<Parked, number>(), flats = new WeakSet<Parked>(), wrecks = new Map<Parked, number>(), place = new THREE.Matrix4(), turned = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), whole = new THREE.Vector3(1, 1, 1), spot3 = new THREE.Vector3();
   const engine = hum();
   let tyres: ReturnType<typeof skid> | null = null, smoke: ReturnType<typeof plume> | null = null, rode = site.pose().ride;
@@ -234,6 +238,24 @@ export const taking = (site: Site, buses: (x: number, y: number) => Iterable<Bus
   const take = (): boolean => {
     if (strong.holds() || mighty()) { const done = strong.press(site.pose()); if (done === null) note({ symbol: "", says: "No room for it here" }, SHOW); else if (done) { hush(); if (strong.holds()) happen("power", "lift"); } if (done !== false) return true; }
     if (young() && !jet.now && ((!near && !last.ride && jets.hint()) || (near && !mayRide(chosen().age, mountOf(near).ride)))) return tooSmall();
+    if (!near && nearBoat && boats) {
+      if (young()) return tooSmall();
+      const { model } = nearBoat, got = nearBoat.take(boats.board);
+      if (!got) return false;
+      const crowd = site.crowd(), shore = got.shore;
+      if (crowd && shore) for (const id of got.people) {
+        const face = Math.atan2(shore.y - me.y, shore.x - me.x), p = crowd.alight(id, { ...shore, face });
+        if (p) runaway.from(p, me);
+      }
+      if (got.first) {
+        did(model === "tour" ? "tourboat" : "boat", true, boatRow[model].says);
+        happen("took", model);
+        keepsIt({ model, paint: "" });
+        if (got.people.length && shore) note({ symbol: "", says: "I was using that." }, SHOW);
+      }
+      nearBoat = null;
+      return true;
+    }
     if (boards()) return true;
     /** On a carriage the same key lets him down again. */
     if (wagon) { world.set({ ride: "walk" }); hush(); return true; }
@@ -316,6 +338,13 @@ export const taking = (site: Site, buses: (x: number, y: number) => Iterable<Bus
     if (!own || !street || law.held() || (workModel(own.model) && world.get().style !== "today")) return;
     if (!out) { says("Go outside first"); return; }
     if (pose.sits || offered.carried) { says("Get up first"); return; }
+    if (isBoat(own.model)) {
+      if (young()) { tooSmall(); return; }
+      const water = boats?.canal();
+      if (!water?.openWater()) { says("The boats are out from May to October"); return; }
+      if (!boats || !water.borrow(own.model, boats.board)) says("You are too far from the water");
+      return;
+    }
     const no = glass.no(), plane = PLANES.findIndex((p) => p.says === own.model);
     if (no) { says(no); return; }
     if (plane >= 0) {
@@ -370,6 +399,7 @@ export const taking = (site: Site, buses: (x: number, y: number) => Iterable<Bus
   const suffers = (much: number, into = 0): void => { const { ride } = site.pose(); if (ride && much > 0) { worn.now = Math.min(WRECK, worn.now + much); if (worn.now >= WRECK) breaks(ride as Vehicle, into); } };
   onHappen(({ what, kind, much }) => {
     const { ride } = last, street = site.street();
+    if (what === "took" && isBoat(kind)) return;
     if (what === "took" && kind === "train") { did("ride", true, kind); return; }
     if (what === "took" && offered.carried) {
       const crowd = site.crowd(), z = site.ground(me.x, me.y), way = me.look - Math.PI / 2, to = { x: me.x + Math.cos(way) * CURB, y: me.y + Math.sin(way) * CURB }, [id] = robbed.crew(kind, Math.floor(uni.uT.value)), who = crowd?.alight(id, { ...to, z, face: way + Math.PI }) ?? null;
@@ -631,11 +661,14 @@ export const taking = (site: Site, buses: (x: number, y: number) => Iterable<Bus
       const was = near, eye = { x: me.x, y: me.y, look: me.look }, riders = law.riders(), known = (all: Prize[]): Prize[] => all.map((p) => (was && same(was, p) ? Object.assign(was, { x: p.x, y: p.y }) : p));
       near = ready && here && !offered.carried && !wagon && !jet.now && !pose.sits && !law.held() && pose.speed < rules.swift ? meant(eye, known(offers()), rides.reach, was) ?? meant(eye, known(riders.map((rider): Prize => ({ x: rider.x, y: rider.y, rider }))), rides.leaps, was) : null;
       taken.near = near ? mountOf(near) : riders.length || crowd?.herd.length ? { ride: "horse", model: "horse", paint: "" } : null;
-      const plane = ready && here && !near && !offered.carried && !pose.ride && !pose.sits && !law.held() ? jets.hint() : null;
+      const wasBoat = nearBoat;
+      nearBoat = ready && here && !near && !pose.ride && !pose.sits && !offered.carried && !law.held()
+        ? meant(eye, boats?.canal()?.offers(me.x, me.y) ?? [], boatRules.reach, wasBoat) : null;
+      const plane = ready && here && !near && !nearBoat && !offered.carried && !pose.ride && !pose.sits && !law.held() ? jets.hint() : null;
       if (!plane && aboard && !offered.ride) hush();
       const other = plane !== aboard;
       aboard = plane;
-      offered.prize = near !== null;
+      offered.prize = near !== null || nearBoat !== null;
       if (near) lately = { prize: near, t: uni.uT.value };
       const cab = near?.ride, place = cab?.team && !pose.ride && !empty(near as Prize) ? rides.takes[cab.model].seat : undefined;
       offered.fare = cab && place && (place.x === 0 || (cab.team?.sits.length ?? 0) < 2) ? () => fare(cab, place, me, () => site.street()?.rides.includes(cab) === true && cab.team?.gone === false && cab.team.sits.length > 0) : null;
@@ -644,7 +677,14 @@ export const taking = (site: Site, buses: (x: number, y: number) => Iterable<Bus
       if (wagon && ready) { if ((uni.uT.value - began < REMINDS || Math.abs(pose.ahead) < STANDS) && uni.uT.value - said > TELLS) { said = uni.uT.value; note({ symbol: "", says: "Get off", action: by() }, SHOW); } return; }
       if (plane) { if (other || uni.uT.value - said > TELLS) { said = uni.uT.value; note({ symbol: "", says: plane, action: by() }, SHOW); } return; }
       if (tiny()) { const lifts = mighty(pose) ? (strong.holds() ? "Put it down" : strong.near(me)) : null, says = typeof lifts === "string" ? lifts : lifts ? `Lift the ${rides.takes[lifts.says].says}` : null; if (says) { if (uni.uT.value - said > TELLS || says !== lifted) { said = uni.uT.value; note({ symbol: "", says, action: by() }, SHOW); } lifted = says; return; } if (lifted) { lifted = null; hush(); } }
-      if (!near) { if (was) hush(); said = 0; return; }
+      if (nearBoat) {
+        if (nearBoat.key !== wasBoat?.key || uni.uT.value - said > TELLS) {
+          said = uni.uT.value;
+          note({ symbol: "", says: `Take the ${boatRow[nearBoat.model].says}`, action: by() }, SHOW);
+        }
+        return;
+      }
+      if (!near) { if (was || wasBoat) hush(); said = 0; return; }
       const more = offered.second ?? (offered.fare ? "Ride along" : null);
       if (near !== was || more !== added || uni.uT.value - said > TELLS) {
         added = more;
