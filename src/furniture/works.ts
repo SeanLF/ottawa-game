@@ -7,7 +7,7 @@ import raw from "./works.json" with { type: "json" };
 
 const n = z.number(), away = n.positive(), piece = z.tuple([z.string()]).rest(n), says = z.string().min(1).max(40);
 const work = z.strictObject({
-  name: z.string().min(1), at: z.tuple([n, n]), face: n, city: z.union([z.literal(0), z.literal(1), z.literal(2)]).default(0), see: away, near: away, parts: z.array(piece).min(1), solid: z.array(z.tuple([n, n, away])).default([]),
+  name: z.string().min(1), at: z.tuple([n, n]), face: n, city: z.union([z.literal(0), z.literal(1), z.literal(2)]).default(0), see: away, near: away, /** None, if another part of the page draws the work and only its plate stands here. */ parts: z.array(piece), solid: z.array(z.tuple([n, n, away])).default([]),
   /** Where the laser scan has a tree that is the work itself or hides it, and that is in no list of the City. */ clears: z.array(z.tuple([n, n, away])).default([]), walls: z.tuple([away, away]).optional(), credit: z.strictObject({ at: z.tuple([n, n]), lines: z.array(says).min(1).max(3) }).optional(), names: z.array(z.strictObject({ part: piece, says })).default([]), instead: z.array(z.tuple([n, n, away])).default([]), from: z.string().min(1),
 });
 export const works = z.array(work).parse(raw);
@@ -25,7 +25,7 @@ export const onWork = (x: number, y: number): boolean => works.some(({ at, face,
   return Math.abs(side) < walls[0] / 2 && out < 0 && out > -walls[1];
 });
 const madeOf = (w: Work): { kind: Kind; at: [number, number]; words: string[] }[] => {
-  const kind = (parts: Work["parts"], solid: Kind["solid"], see: number, near: number): Kind => ({ name: MADE_UP, city: w.city, see, near, looks: [{ parts: parts as Kind["looks"][number]["parts"] }], solid }), own = [{ kind: kind(w.parts, [...w.solid, ...(w.walls ? round(w.walls) : [])], w.see, w.near), at: w.at, words: [] }, ...w.names.map(({ part, says: word }) => ({ kind: kind([part], [], w.see, w.near), at: w.at, words: [word] }))];
+  const kind = (parts: Work["parts"], solid: Kind["solid"], see: number, near: number): Kind => ({ name: MADE_UP, city: w.city, see, near, looks: [{ parts: parts as Kind["looks"][number]["parts"] }], solid }), own = [...(w.parts.length ? [{ kind: kind(w.parts, [...w.solid, ...(w.walls ? round(w.walls) : [])], w.see, w.near), at: w.at, words: [] }] : []), ...w.names.map(({ part, says: word }) => ({ kind: kind([part], [], w.see, w.near), at: w.at, words: [word] }))];
   if (!w.credit) return own;
   const { at: [out, side], lines } = w.credit, at = beside(w, out, side);
   return [...own, { kind: kind([["credit_board"]], [[0, 0, 0.12]], 90, READS), at, words: [] }, ...lines.map((line, k) => ({ kind: kind([["credit_line", ...lineAt(k)]], [], 90, READS), at, words: [line] }))];

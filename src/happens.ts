@@ -8,7 +8,7 @@ export const WHAT = {
   jumped: "he hops or jumps",
   fell: "he falls into or down something; kind: canal, river, stairs, roof; much: metres",
   landed: "he comes down under his parachute; kind: tower, roof, canal ice, hill lawn, ground; much: metres he fell",
-  hurt: "he hits something too hard, or it hits him; kind: landing, crash, shot, struck; much: metres a second",
+  hurt: "he hits something too hard, or it hits him; kind: landing, crash, spill, shot, struck; much: metres a second",
   burst: "a plane that he had blows up; kind: wall, ground, water; much: metres a second",
   blown: "his plane blew up with him in it; no feat, no skill and no joke may listen to this",
   ate: "he eats or drinks something from a menu, or somebody looks after him; kind: the dish or the ware; much: the health it gives, out of a hundred",
