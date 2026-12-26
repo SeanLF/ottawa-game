@@ -31,8 +31,8 @@ const touches = ({ ahead, aside, high, round }: Point, { x, y, face, lift }: Pos
 export const meets = (kind: number, from: Pose, to: Pose, solid: Solid): Part | null => OUTLINES[kind].find((p) => touches(p, to, solid) && !touches(p, from, solid))?.part ?? null;
 /** One step along the ground or through the air. What meets something stays where it was, and stands. */
 export const taxied = (kind: number, x: number, y: number, was: Run, run: Run, dt: number, solid: Solid): { x: number; y: number; run: Run; met: Part | null } => {
-  const far = run.v * Math.cos(run.pitch) * dt, to = { x: x + Math.cos(run.face) * far, y: y + Math.sin(run.face) * far }, met = meets(kind, { x, y, face: was.face, lift: was.lift }, { ...to, face: run.face, lift: run.lift }, solid);
-  return met ? { x, y, run: { ...run, v: 0, face: was.face }, met } : { ...to, run, met };
+  const far = run.v * Math.cos(run.pitch) * dt, aside = run.slip * dt, to = { x: x + Math.cos(run.face) * far - Math.sin(run.face) * aside, y: y + Math.sin(run.face) * far + Math.cos(run.face) * aside }, met = meets(kind, { x, y, face: was.face, lift: was.lift }, { ...to, face: run.face, lift: run.lift }, solid);
+  return met ? { x, y, run: { ...run, v: 0, slip: 0, face: was.face }, met } : { ...to, run, met };
 };
 const GENTLE = 1.5, LEAST = 0.12, MUCH = 0.6;
 /** How broken it is after a touch, from 0 to 1. Slower than a man walks it leaves no mark; from `CRASH` on it is a wreck at once, and dents add up to one. */
