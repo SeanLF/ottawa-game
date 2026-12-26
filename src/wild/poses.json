@@ -105,14 +105,7 @@
     "swim": {"turns": [16, 8, -22], "pitch": 3, "tail": [-6, -2, 0]},
     "dive": {"turns": [-20, -14, -8], "pitch": -34, "tail": [-40, -10, 0]}
   },
-  "deer": {
-    "up": {"turns": [24, 2, -94], "pitch": 0, "tail": [4, 6, 6]},
-    "stand": {"turns": [10, -6, -74], "pitch": 0, "tail": [6, 6, 8]},
-    "walk": {"turns": [-10, -8, -54], "pitch": 0, "tail": [4, 6, 6]},
-    "graze": {"turns": [-108, -9, -6], "pitch": -18, "tail": [4, 4, 6]},
-    "rest": {"turns": [14, 0, -80], "pitch": 0, "tail": [4, 4, 6]},
-    "run": {"turns": [-2, 0, -60], "pitch": 0, "tail": [-120, -20, 10]}
-  },
+  "deer": {"up": {"turns": [24, 2, -94], "pitch": 0, "tail": [45, 20, 10]}, "stand": {"turns": [10, -6, -74], "pitch": 0, "tail": [45, 20, 10]}, "walk": {"turns": [-10, -8, -54], "pitch": 0, "tail": [45, 20, 10]}, "graze": {"turns": [-120, -9, -6], "pitch": -18, "tail": [45, 20, 10]}, "rest": {"turns": [14, 0, -80], "pitch": 0, "tail": [45, 20, 10]}, "run": {"turns": [-2, 0, -60], "pitch": 0, "tail": [-45, -45, -35]}},
   "heron": {
     "up": {"turns": [34, -6, -92], "pitch": 6},
     "stand": {"turns": [84, -104, -46], "pitch": 0},
@@ -125,11 +118,11 @@
     "climb": {"turns": [80, -130, -10], "pitch": -10},
     "brake": {"turns": [60, -90, -46], "pitch": 22}
   },
-  "buck": {"up": {"turns": [24, 2, -94], "pitch": 0, "tail": [4, 6, 6]}, "stand": {"turns": [10, -6, -74], "pitch": 0, "tail": [6, 6, 8]}, "walk": {"turns": [-10, -8, -54], "pitch": 0, "tail": [4, 6, 6]}, "graze": {"turns": [-108, -9, -6], "pitch": -18, "tail": [4, 4, 6]}, "rest": {"turns": [14, 0, -80], "pitch": 0, "tail": [4, 4, 6]}, "run": {"turns": [-2, 0, -60], "pitch": 0, "tail": [-120, -20, 10]}},
-  "elk": {"up": {"turns": [24, 2, -94], "pitch": 0, "tail": [4, 6, 6]}, "stand": {"turns": [10, -6, -74], "pitch": 0, "tail": [6, 6, 8]}, "walk": {"turns": [-10, -8, -54], "pitch": 0, "tail": [4, 6, 6]}, "graze": {"turns": [-108, -9, -6], "pitch": -18, "tail": [4, 4, 6]}, "rest": {"turns": [14, 0, -80], "pitch": 0, "tail": [4, 4, 6]}, "run": {"turns": [-2, 0, -60], "pitch": 0, "tail": [-120, -20, 10]}},
-  "moose": {"up": {"turns": [22, 6, -66], "pitch": 0, "tail": [4, 4, 6]}, "stand": {"turns": [2, -4, -58], "pitch": 0, "tail": [4, 4, 6]}, "walk": {"turns": [-4, -4, -52], "pitch": 0, "tail": [4, 4, 6]}, "graze": {"turns": [-79, -8, -13], "pitch": -18.5, "tail": [4, 4, 6]}, "rest": {"turns": [8, 0, -64], "pitch": 0, "tail": [4, 4, 6]}, "run": {"turns": [4, 0, -54], "pitch": 0, "tail": [-30, -10, 10]}},
+  "buck": {"up": {"turns": [24, 2, -94], "pitch": 0, "tail": [45, 20, 10]}, "stand": {"turns": [10, -6, -74], "pitch": 0, "tail": [45, 20, 10]}, "walk": {"turns": [-10, -8, -54], "pitch": 0, "tail": [45, 20, 10]}, "graze": {"turns": [-120, -9, -6], "pitch": -18, "tail": [45, 20, 10]}, "rest": {"turns": [14, 0, -80], "pitch": 0, "tail": [45, 20, 10]}, "run": {"turns": [-2, 0, -60], "pitch": 0, "tail": [-45, -45, -35]}},
+  "elk": {"up": {"turns": [24, 2, -94], "pitch": 0, "tail": [20, 25, 15]}, "stand": {"turns": [10, -6, -74], "pitch": 0, "tail": [20, 25, 15]}, "walk": {"turns": [-10, -8, -54], "pitch": 0, "tail": [20, 25, 15]}, "graze": {"turns": [-104, -9, -6], "pitch": -14, "tail": [20, 25, 15]}, "rest": {"turns": [14, 0, -80], "pitch": 0, "tail": [20, 25, 15]}, "run": {"turns": [-2, 0, -60], "pitch": 0, "tail": [-10, 5, 5]}},
+  "moose": {"up": {"turns": [8, 6, -75], "pitch": 0, "tail": [4, 4, 6]}, "stand": {"turns": [0, 0, -73], "pitch": 0, "tail": [4, 4, 6]}, "walk": {"turns": [-14, -6, -62], "pitch": 0, "tail": [4, 4, 6]}, "graze": {"turns": [-109, -16, -10], "pitch": -27, "tail": [4, 4, 6]}, "rest": {"turns": [-4, 0, -70], "pitch": 0, "tail": [4, 4, 6]}, "run": {"turns": [-14, 0, -59], "pitch": 0, "tail": [-30, -10, 10]}},
   "bear": {"up": {"turns": [34, 14, -36], "pitch": 4, "tail": [0, 0, 0]}, "stand": {"turns": [-4, -6, -16], "pitch": 0, "tail": [0, 0, 0]}, "walk": {"turns": [-14, -8, -10], "pitch": 0, "tail": [0, 0, 0]}, "graze": {"turns": [-50, -24, -6], "pitch": -9, "tail": [0, 0, 0]}, "rest": {"turns": [-10, -16, -26], "pitch": 50, "tail": [0, 0, 0]}, "run": {"turns": [4, 2, -18], "pitch": 0, "tail": [0, 0, 0]}, "warn": {"turns": [-14, -24, -26], "pitch": 60, "tail": [0, 0, 0]}, "rummage": {"turns": [-10, -22, -30], "pitch": 56, "tail": [0, 0, 0]}},
-  "moose cow": {"up": {"turns": [22, 6, -66], "pitch": 0, "tail": [4, 4, 6]}, "stand": {"turns": [2, -4, -58], "pitch": 0, "tail": [4, 4, 6]}, "walk": {"turns": [-4, -4, -52], "pitch": 0, "tail": [4, 4, 6]}, "graze": {"turns": [-79, -8, -13], "pitch": -18.5, "tail": [4, 4, 6]}, "rest": {"turns": [8, 0, -64], "pitch": 0, "tail": [4, 4, 6]}, "run": {"turns": [4, 0, -54], "pitch": 0, "tail": [-30, -10, 10]}},
+  "moose cow": {"up": {"turns": [8, 6, -75], "pitch": 0, "tail": [4, 4, 6]}, "stand": {"turns": [0, 0, -73], "pitch": 0, "tail": [4, 4, 6]}, "walk": {"turns": [-14, -6, -62], "pitch": 0, "tail": [4, 4, 6]}, "graze": {"turns": [-109, -16, -10], "pitch": -27, "tail": [4, 4, 6]}, "rest": {"turns": [-4, 0, -70], "pitch": 0, "tail": [4, 4, 6]}, "run": {"turns": [-14, 0, -59], "pitch": 0, "tail": [-30, -10, 10]}},
   "crow": {"up": {"turns": [24, -6, -82], "pitch": 6}, "stand": {"turns": [26, -28, -62], "pitch": 3}, "walk": {"turns": [16, -20, -60], "pitch": 2}, "graze": {"turns": [-50, -44, -4], "pitch": -34}, "rest": {"turns": [50, -70, -46], "pitch": 2}, "fly": {"turns": [-42, -12, -14], "pitch": 0}, "climb": {"turns": [-36, -10, -14], "pitch": 28}, "brake": {"turns": [0, -10, -46], "pitch": 36}},
   "jay": {"up": {"turns": [24, -6, -82], "pitch": 6}, "stand": {"turns": [26, -28, -62], "pitch": 3}, "walk": {"turns": [16, -20, -60], "pitch": 2}, "graze": {"turns": [-60, -50, -6], "pitch": -38}, "rest": {"turns": [50, -70, -46], "pitch": 2}, "fly": {"turns": [-42, -12, -14], "pitch": 0}, "climb": {"turns": [-36, -10, -14], "pitch": 28}, "brake": {"turns": [0, -10, -46], "pitch": 36}},
   "cardinal": {"up": {"turns": [24, -6, -82], "pitch": 6}, "stand": {"turns": [26, -28, -62], "pitch": 3}, "walk": {"turns": [16, -20, -60], "pitch": 2}, "graze": {"turns": [-60, -50, -6], "pitch": -38}, "rest": {"turns": [50, -70, -46], "pitch": 2}, "fly": {"turns": [-42, -12, -14], "pitch": 0}, "climb": {"turns": [-36, -10, -14], "pitch": 28}, "brake": {"turns": [0, -10, -46], "pitch": 36}},

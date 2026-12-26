@@ -142,7 +142,7 @@ export const Maker = ({ inside, head, first, turns = false }: { inside: Inside; 
         {part === "skin" && <Part><Dots own={<Own says={says.hairColours.own} on={r.skin === "own"} hex={table?.[r.face].skin} pick={() => change({ skin: "own" })} />} all={rows.skins} now={r.skin} name={(_, k) => `Skin tone ${k + 1}`} pick={(skin) => change({ skin })} /></Part>}
         {part === "hair" && <>
           <Part title={says.parts.hair}><Tiles kind="hairs" body={r.body} now={r.hair} name={(id) => said(says.hairs, id)} pick={(hair) => change({ hair, wrapColour: "own" })} /></Part>
-          {cover && <Part title={cover === "crown" ? page.capColour : page.colour}><Dots own={<Own says={says.colours.own} on={r.wrapColour === "own"} hex={table?.[r.hair].cloth} pick={() => change({ wrapColour: "own" })} />} all={rows.colours} now={r.wrapColour} name={(id) => says.colours[id]} pick={(wrapColour) => change({ wrapColour })} /></Part>}
+          {cover && <Part title={(says.cloths as Partial<Record<string, string>>)[r.hair] ?? page.colour}><Dots own={<Own says={says.colours.own} on={r.wrapColour === "own"} hex={table?.[r.hair].cloth} pick={() => change({ wrapColour: "own" })} />} all={rows.colours} now={r.wrapColour} name={(id) => says.colours[id]} pick={(wrapColour) => change({ wrapColour })} /></Part>}
           {cover !== "all" && <Part title={cover ? page.hairColour : page.colour}><Dots own={<Own says={says.hairColours.own} on={r.hairColour === "own"} hex={table?.[r.hair].hair} pick={() => change({ hairColour: "own" })} />} all={rows.hairColours} now={r.hairColour} name={(id) => says.hairColours[id]} pick={(hairColour) => change({ hairColour })} /></Part>}
         </>}
         {part === "clothes" && <Clothes r={r} />}

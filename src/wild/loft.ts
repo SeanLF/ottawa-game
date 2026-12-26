@@ -8,12 +8,12 @@ export interface Neck { at: [number, number]; way: number; long: V3; rings: Row[
 /** `beat`: when the right and the left one step, as a part of the round of 6.28. Fore legs rise with the body when it sits up. */
 export interface Leg { hip: [number, number]; side: number; beat: [number, number]; fore?: boolean; rings: Row[]; foot: Row[] }
 export interface Ears { at: V3; tall: number; wide: number; out: number; back: number }
-/** Two edges of one antler, from the skull to its last tip, seen as it stands: forward, up and out. The wide places are its tines. `tilt` is how far the head hangs then. */
-export interface Antlers { at: V3; tilt: number; thick: number; edges: Row[]; /** Which of the edges are left from far off, where only a few fit: a beam with one tine, and no sail. */ afar?: Row }
 /** A bird has wings, a beast ears and a tail that bends as the neck does. */
-export interface Shape { body: Row[]; tail?: Neck; neck: Neck; head: Row[]; legs: Leg[]; wing?: Wing; ears?: Ears; antlers?: Antlers; /** How far it sinks when it sits. */ drop: number; /** How high the water stands on it. */ floats: number; /** Metres that all its legs make in one round. */ stride: number }
+export interface Shape { body: Row[]; tail?: Neck; neck: Neck; head: Row[]; legs: Leg[]; wing?: Wing; ears?: Ears; /** How far it sinks when it sits. */ drop: number; /** How high the water stands on it. */ floats: number; /** Metres that all its legs make in one round. */ stride: number }
 export const shapes = table as unknown as Record<Kind, Shape>;
 export const KINDS = Object.keys(table) as Kind[];
+/** Those that are made here. The others only have bones in shapes.json, their bodies are in found.json. */
+export const LOFTED = KINDS.filter((kind) => shapes[kind].neck.rings.length > 0);
 /** How many rings and sides there are, near and far. */
 export interface Grain { tail: number; body: number; neck: number; head: number; round: number; leg: number; foot: number; legs: number; span: number; chord: number; /** How much farther the folded wing stands off, where few corners would cut into it. */ off: number }
 export const NEAR: Grain = { tail: 9, body: 13, neck: 13, head: 15, round: 18, leg: 5, foot: 4, legs: 6, span: 12, chord: 5, off: 0 }, FAR: Grain = { tail: 4, body: 5, neck: 4, head: 5, round: 8, leg: 2, foot: 2, legs: 3, span: 5, chord: 3, off: 0.012 };
@@ -59,7 +59,7 @@ const spread = (n: number, a: number, b: number): number[] => Array.from({ lengt
 
 /** One animal as a smooth net: all kinds have the same corners in the same order, so all of them are one draw call. `upright` bends the neck the way the normals are worked out. */
 export const loft = (kind: Kind, g: Grain, upright: Row, tailUp: Row = [0, 0, 0]): Lofted => {
-  const { body, tail: brush, neck, head, legs, wing, ears, antlers } = shapes[kind], out: number[] = [], index: number[] = [], whole = longOf(neck);
+  const { body, tail: brush, neck, head, legs, wing, ears } = shapes[kind], out: number[] = [], index: number[] = [], whole = longOf(neck);
   let count = 0;
   const add = (at: V3, s: number, n: V3, part: number, uv: [number, number], side: number, t: number, other: V3 = at, otherN: V3 = n, beat = 0, fore = 0): void => { out.push(...at, s, ...n, part, ...uv, side, t, ...other, beat, ...otherN, fore); count += 1; };
   const sheet = (rows: number, columns: number, round: boolean, place: (r: number, c: number) => V3, make: (r: number, c: number, n: V3, at: V3) => void, flip = false): void => {
@@ -97,13 +97,6 @@ export const loft = (kind: Kind, g: Grain, upright: Row, tailUp: Row = [0, 0, 0]
       return [x, through(foot, x, 1) + Math.cos(angle) * through(foot, x, 3), z + Math.sin(angle) * through(foot, x, 2)];
     }, (r, _c, m, at) => { add(at, 0, m, PART.leg, [r / (n - 1), fore ? 0.965 : 0.925], side, r / (n - 1), r < g.leg ? at : [ankle[0], ankle[1], at[2]], [hip[0], hip[1], 0], beat[side > 0 ? 0 : 1], fore ? 1 : 0); });
   }
-  /** Whoever has no antlers has all their corners in one point, so that every kind stays the same net. */
-  const tine = (t: number, c: number, side: number, under: boolean): V3 => {
-    if (!antlers) return [0, 0, 0];
-    const { at: [x0, y0, z0], tilt, thick, edges, afar } = antlers, on = afar && g.span < edges.length - 1 ? afar[Math.round(t * (afar.length - 1))] : t * (edges.length - 1), k = Math.min(edges.length - 2, Math.floor(on)), u = on - k, [bx, by, bz, fx, fy, fz] = edges[k].map((v, n) => v + (edges[k + 1][n] - v) * u), a = tilt * RAD, x = bx + (fx - bx) * c, y = by + (fy - by) * c, /** The two faces meet at the edges, so that it has a body from every side. */ swell = (under ? -0.5 : 0.5) * thick * (1 - t * 0.6) * Math.sqrt(Math.max(0, 4 * c * (1 - c)));
-    return [x0 + x * Math.cos(a) - y * Math.sin(a), y0 + x * Math.sin(a) + y * Math.cos(a), side * (z0 + bz + (fz - bz) * c - swell)];
-  };
-  for (const side of [1, -1]) for (const under of [false, true]) sheet(g.span + 1, g.chord + 1, false, (r, c) => tine(r / g.span, 1 - c / g.chord, side, under), (r, _c, n, at) => { const out = n[2] * side < 0; add(at, whole, out === !under ? n : [-n[0], -n[1], -n[2]], PART.neck, [0.02 + 0.96 * r / g.span, 0.992], side, r / g.span); }, (side > 0) === !under);
   if (ears) for (const side of [1, -1]) for (const under of [false, true]) {
     const leaf = (t: number, c: number): V3 => { const w = ears.wide * Math.sin(Math.PI * (0.22 + 0.78 * t)) ** 0.6, cup = (1 - (2 * c - 1) ** 2) * w * 0.35; return [ears.at[0] - t * ears.tall * Math.tan(ears.back * RAD) + (c - 0.5) * 2 * w, ears.at[1] + t * ears.tall, side * (ears.at[2] + t * ears.tall * Math.tan(ears.out * RAD) - cup + (under ? 0 : ears.wide * 0.14))]; };
     sheet(g.span + 1, g.chord + 1, false, (r, c) => leaf(r / g.span, 1 - c / g.chord), (r, c, n, at) => { const out = n[2] * side > 0; add(at, whole, out === !under ? n : [-n[0], -n[1], -n[2]], PART.neck, [0.02 + 0.96 * r / g.span, (under ? 0.71 : 0.51) + 0.18 * c / g.chord], side, r / g.span); }, (side > 0) === under);

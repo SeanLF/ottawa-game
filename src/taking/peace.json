@@ -3,5 +3,6 @@
   "memorial": 70,
   "crowd": 80,
   "hill": [[-340, 179], [-400, 310], [-410, 590], [-240, 720], [60, 600], [125, 450]],
-  "says": { "memorial": "Not here. A soldier is buried here.", "hill": "No weapons on the Hill", "crowd": "Not on Canada Day", "theft": "No stealing on Canada Day", "inside": "Weapons stay away in here" }
+  "sworn": ["shirt", "captain", "mountie", "parliament", "firefighter", "guard"],
+  "says": { "memorial": "Not here. A soldier is buried here.", "hill": "No weapons on the Hill", "outfit": "Not in this outfit", "crowd": "Not on Canada Day", "theft": "No stealing on Canada Day", "inside": "Weapons stay away in here" }
 }

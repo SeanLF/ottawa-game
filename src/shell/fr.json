@@ -1749,6 +1749,11 @@
  "Colour": "Couleur",
  "Hair colour": "Couleur des cheveux",
  "Colour of the cap": "Couleur de la calotte",
+  "Colour of the turban": "Couleur du turban",
+  "Turban": "Turban",
+  "Salwar kameez": "Salwar kameez",
+  "Sari": "Sari",
+  "Kurta and loose trousers": "Kurta et pantalon ample",
  "Beard": "Barbe",
  "Glasses": "Lunettes",
  "Turn left": "Tourner à gauche",
@@ -3025,5 +3030,8 @@
  "Character": "Personnage",
  "{0} starts at {1}. Wait until then": "{0} commence à {1}. Attendre jusque-là",
  "Next part": "Partie suivante",
- "Part before": "Partie précédente"
+ "Part before": "Partie précédente",
+ "Not in this outfit": "Pas dans cette tenue",
+ "Elk (Dusk to Dawn)": "Wapitis (du crépuscule à l'aube)",
+ "Deer (Dusk to Dawn)": "Cerfs (du crépuscule à l'aube)"
 }

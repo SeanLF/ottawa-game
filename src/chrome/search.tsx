@@ -67,7 +67,8 @@ export const Search = ({ world, visit, clear, page }: { world: World; visit: (pl
       e.preventDefault();
       e.stopPropagation();
       if (document.activeElement === field.current) { field.current?.blur(); return; }
-      if (see("sheet") !== "none") clear();
+      if (see("sheet") === "none") { field.current?.focus(); return; }
+      clear();
       setTimeout(() => field.current?.focus(), 0);
     };
     addEventListener("keydown", keys, true);

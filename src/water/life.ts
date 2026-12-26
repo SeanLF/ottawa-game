@@ -31,7 +31,7 @@ import { type Edges, lane, onward, type Ride, roundThings, STEP, type Stop, wher
 interface Skater { ride: Ride; pace: number; calm: boolean; kind: number; size: number; act: Act; seed: number }
 interface Afloat { at?: Helm; ride: Ride; what: number; pace: number; crew: { kind: number; act: number[]; seed: number }[] }
 type Ashore = { x: number; y: number; z: number };
-export interface BoatOffer { key: object; model: BoatKind; /** What it costs at a dock, where it is for rent. */ rent?: number | null; x: number; y: number; take: (board: (s: Seat) => boolean) => { shore: Ashore | null; people: string[]; first: boolean } | null }
+export interface BoatOffer { key: object; model: BoatKind; /** What it costs at a dock, where it is for rent. */ rent?: number | null; /** He brought it here. */ his?: boolean; x: number; y: number; take: (board: (s: Seat) => boolean) => { shore: Ashore | null; people: string[]; first: boolean } | null }
 interface Ground { snow: () => number; month: () => number; wet: (x: number, y: number) => number | null; height: (x: number, y: number) => number | null; deck: (x: number, y: number) => number | null; solid: (x: number, y: number) => boolean }
 const LESSON = "paddle-2", chance = lots(4177), between = ([a, b]: number[]) => a + (b - a) * chance();
 const anyone = () => Math.floor(chance() * 4096);
@@ -134,7 +134,7 @@ export const waterside = async (scene: THREE.Scene, world: Ground & { /** A boat
       key: b, model: b.kind, x: b.at.x, y: b.at.y, rent: b.rent, take: (board) => { if (!into(b.kind, b.at, board)) return null; pier.leaves(b); return { shore: null, people: [], first: true }; },
     };
     for (const [model, at] of kept) if (afloatHere(model) && Math.hypot(at.x - x, at.y - y) <= boatRules.reach) yield {
-      key: at, model, x: at.x, y: at.y, take: (board) => into(model, at, board) ? { shore: null, people: [], first: false } : null,
+      key: at, model, x: at.x, y: at.y, his: true, take: (board) => into(model, at, board) ? { shore: null, people: [], first: false } : null,
     };
   };
   const borrow = (model: BoatKind, board: (seat: Seat) => boolean): boolean => {
