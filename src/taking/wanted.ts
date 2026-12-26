@@ -42,7 +42,7 @@ import type { Siege } from "./siege.ts";
 const SCRAPES = 0.2;
 const HARM = ["killed", "ran", "shot", "child", "mountie"] as const, harmed = (sheet: Sheet): boolean => HARM.some((deed) => sheet.has(deed));
 const BROKEN = ["sign", "lamp", "signal", "fence", "thing", "mailbox", "window"] as const, STATION = { x: 620.4, y: 475.6, face: 3.78 }, WAKES = 7, DOCTOR = 3;
-const /** How long the receipt lies there when he got away. */ MAILS = 10, FRESH = 7, FAR = 140, SETTLED = 0.6, /** Seconds after the first leaf in which nobody can take hold of him. */ HEAD_START = 6;
+const /** How long the receipt lies there when he got away. */ MAILS = 10, /** So long somebody still comes for a child on the water. */ LATELY = 60, FRESH = 7, FAR = 140, SETTLED = 0.6, /** Seconds after the first leaf in which nobody can take hold of him. */ HEAD_START = 6;
 /** The maple leaves he has, and the Mounties who come for them. They are loaded with the first leaf. */
 export const wanted = (site: Site, sound: ReturnType<typeof whistle>, caught: () => string, fallen: (p: Person) => boolean, posts: { serves: (p: Person) => boolean; /** In uniform, on duty or not. */ wears: (p: Person) => boolean; watched: () => { seen: boolean; more: number } }) => {
   let search: Search = NONE, sheet: Sheet = BLANK, owes: ReturnType<typeof bill> = [], law = CLEAN, touched: ReadonlyMap<Person, number> = new Map(), passed: ReadonlyMap<Person, number> = new Map(), board: Board | null = null, end: End = null, life = WHOLE, hurts = 0, began = -Infinity, rose = -99, known = 0, top = 0, chase: Awaited<ReturnType<typeof officers>> | null = null, asked = false;
@@ -70,6 +70,7 @@ export const wanted = (site: Site, sound: ReturnType<typeof whistle>, caught: ()
     const one: NonNullable<typeof trial> = trial = { id, dock, open: false, stands: false };
     ready(id).then(() => { one.open = true; }).catch((e: unknown) => { if (trial === one) trial = null; console.warn("no court", String(e)); });
   };
+  let tried = -Infinity;
   let answer: Answer | null = null, words = "", led = false, felled = false;
   /** While it is dark he is brought to the station, so in the morning he only opens his eyes. */
   const there = (): boolean => Math.hypot(me.x - STATION.x, me.y - STATION.y) < 4;
@@ -124,6 +125,8 @@ export const wanted = (site: Site, sound: ReturnType<typeof whistle>, caught: ()
   };
   return {
     leaves: (): number => law.leaves,
+    /** A child did something lately that a grown person would answer for. */
+    tried: (): boolean => uni.uT.value - tried < LATELY,
     /** It goes on the bill and brings no new leaf. */
     notes: (what: keyof typeof gives): void => { if (young()) return; sheet = charged(sheet, what); },
     /** What a vehicle has suffered by him until now. True when it was not on this bill yet. */
@@ -145,7 +148,7 @@ export const wanted = (site: Site, sound: ReturnType<typeof whistle>, caught: ()
     /** What stands on the screen about it. */
     board: (): Board | null => board,
     did: (what: keyof typeof gives, sure: boolean, ride = ""): void => {
-      if (young()) { home.tries(what === "memorial" ? "solemn" : BROKEN.some((one) => one === what) ? "broke" : "any"); return; }
+      if (young()) { tried = uni.uT.value; home.tries(what === "memorial" ? "solemn" : BROKEN.some((one) => one === what) ? "broke" : "any"); return; }
       const { seen, more } = posts.watched();
       sheet = charged(sheet, what);
       law = did(law, { ...gives[what], leaves: gives[what].leaves + more }, sure || seen || witnessed(grown(), me, rules), uni.uT.value, rules, ride);

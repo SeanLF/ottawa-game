@@ -11,7 +11,7 @@ import { CROUCH, leans, nearer, OFF, shares, type Stance, STANCES } from "./stag
 const ONLY: Act = [0, 1, 0, 0], MIDDLE = 0.95, SWAY = 0.06, DRAGS = 0.17, PUSHES = 0.0045, MOST = 0.6, BENDS = 0.03, /** How far his knees bend while he falls flat. */ BOWS = 1.05, SIDES = [["l", 1], ["r", -1]] as const, SPINE = ["spine_01", "spine_02", "spine_03", "spine_04", "spine_05"];
 /** Nothing but himself. The stances are mixed by speed, climb, brake and stage; the legs and the loose arm hang behind on springs. */
 export const arms = async (scene: THREE.Scene, row: Flyer): Promise<Drawer> => {
-  const about: Limbs & { hands: [number, number, number][]; stances: Record<Stance, Held> } = await fetch("/models/folk/me-stances-2.json").then((r) => { if (!r.ok) throw new Error(`me-stances-2.json ${r.status}`); return r.json(); });
+  const about: Limbs & { hands: [number, number, number][]; stances: Record<Stance, Held> } = await fetch("/models/folk/me-stances-3.json").then((r) => { if (!r.ok) throw new Error(`me-stances-3.json ${r.status}`); return r.json(); });
   const held = limbs(about), floor = { value: 0 }, me = await figure(MINE.body, about.bones.length, 1, floor, held.cells, false, true), all = new THREE.Group(), body = new THREE.Group(), share = shares({ ahead: 0, rise: 0, slows: 0, over: 9, falls: false, stage: null, clock: 0 });
   me.feel.uHands.value = about.hands.map((p) => new THREE.Vector3(...p));
   me.whole.rotation.y = Math.PI / 2;
@@ -37,7 +37,7 @@ export const arms = async (scene: THREE.Scene, row: Flyer): Promise<Drawer> => {
     floor.value = p.under(p.x, p.y);
     const over = p.z - floor.value, going = { ahead: p.ahead, rise, slows, over, falls, stage, clock, drop }, want = shares(going, Boolean(p.sees)), sudden = drop ? 8 : stage && stage.act !== "off" ? 24 : falls ? 9 : stage ? 13 : 6;
     for (const n of STANCES) share[n] += (want[n] - share[n]) * (fresh && stage ? 0 : ease(sudden));
-    const planted = stage?.act === "crouch" || stage?.act === "lands", idle = share.hovers + share.brakes * 0.5, fast = share.reaches + share.leads + share.spears, t = clock;
+    const planted = stage?.act === "crouch" || stage?.act === "lands", idle = share.hovers + share.brakes * 0.5, fast = share.reaches + share.leads + share.spears + share.pierces, t = clock;
     if (planted) lean.still(); else lean.step(goal.set(leans(going), 0, 0), dt);
     now.setFromAxisAngle(up, p.face).multiply(q.setFromAxisAngle(ahead, planted ? 0 : p.lean + Math.sin(t * 0.83) * 0.035 * idle)).multiply(q.setFromAxisAngle(across, -lean.at.x + Math.sin(t * 1.07 + 1) * 0.03 * idle)).multiply(q.setFromAxisAngle(up, Math.sin(t * 0.61) * 0.07 * idle));
     if (dt && !fresh) {
@@ -55,7 +55,7 @@ export const arms = async (scene: THREE.Scene, row: Flyer): Promise<Drawer> => {
     leg.step(goal, dt);
     shin.step(leg.at, dt);
     arm.step(goal, dt);
-    const flex = Math.max(0, shin.at.x - leg.at.x) * 1.5 + Math.max(0, leg.at.x) * 0.35, gust = Math.min(1, Math.hypot(p.ahead, rise) / 80), shakes = gust * gust * 0.016, loose = 1 - share.spears;
+    const flex = Math.max(0, shin.at.x - leg.at.x) * 1.5 + Math.max(0, leg.at.x) * 0.35, gust = Math.min(1, Math.hypot(p.ahead, rise) / 80), shakes = gust * gust * 0.016, loose = 1 - share.spears - share.pierces;
     for (const [side, sign] of SIDES) {
       const own = side === "r" ? 1 - fast : loose * (1 - 0.35 * (share.reaches + share.leads));
       add(`thigh_${side}`, leg.at.x + Math.sin(t * 1.21 + sign) * SWAY * idle + Math.sin(t * 27 + sign * 2) * shakes, leg.at.y * 0.4, leg.at.z + sign * Math.sin(t * 0.9 + 1) * SWAY * 0.5 * idle);

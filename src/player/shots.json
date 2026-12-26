@@ -8,6 +8,7 @@
   "bike": { "back": 4.4, "side": 0, "up": 0.75, "wide": 62, "rush": 0.7, "roll": 0.12 },
   "board": { "back": 4.8, "side": 0, "up": 0.8, "wide": 64, "rush": 0.75, "roll": 0.18 },
   "boat": { "back": 5.7, "side": 0, "up": 1.7, "wide": 62, "rush": 0.6, "roll": 0.04 },
+  "cutter": { "back": 7.6, "side": 0, "up": 2.3, "wide": 62, "rush": 0.6, "roll": 0.03 },
   "launch": { "back": 20, "side": 0, "up": 3.8, "wide": 62, "rush": 0.6, "roll": 0.02 },
   "car": { "back": 7.4, "side": 0, "up": 1.0, "wide": 62, "rush": 0.8, "roll": 0.02 },
   "articulated": { "back": 22.0, "least": 9, "side": 0, "up": 4.1, "wide": 63, "rush": 0.7, "roll": 0.01 },
@@ -18,6 +19,10 @@
   "sled": { "back": 6.6, "side": 0.7, "up": 1.9, "wide": 62, "rush": 0.6, "roll": 0.08 },
   "fly": { "back": 4.8, "side": 0, "up": 0.5, "wide": 64, "rush": 0.26, "roll": 0.3 },
   "photo": { "back": 0, "side": 0, "up": 0, "wide": 50, "rush": 0, "roll": 0 },
+  "cabs": {
+    "bendy": [5.95, 2.15, 0.55], "citybus": [5.95, 2.15, 0.55], "schoolbus": [3.1, 2.3, 0.5], "firetruck": [3.5, 2.35, 0.55], "truck": [3.0, 2.3, 0.5],
+    "garbage-truck": [3.4, 2.4, 0.5], "dump-truck": [2.6, 2.35, 0.5], "timber-truck": [3.0, 2.4, 0.5], "tow-truck": [2.6, 2.35, 0.5], "plough": [4.0, 2.7, 0.5], "ambulance": [1.3, 1.75, 0.45], "van": [1.3, 1.7, 0.45]
+  },
   "of": { "firetruck": "truck", "plough": "truck" },
   "lens": { "longest": 14, "widest": 74, "pace": 3, "hurry": 14, "rise": 2.2, "far": 150, "low": 1.35, "rush": 95 }
 }

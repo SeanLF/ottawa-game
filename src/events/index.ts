@@ -5,6 +5,7 @@ import type { Row } from "../placed/rows";
 import { past } from "../old/shader";
 import { layers, world } from "../world";
 import { all, type Event, open, type Style, stands } from "./on";
+import { shows } from "./shows";
 
 interface Laid { pieces: [model: string, x: number, y: number, turn: number, size: Row["size"]][]; people: [x: number, y: number, face: number, does: string, lift?: number, sway?: number][]; lights: [x: number, y: number, turn: number, long: number, wide: number, power: number][] }
 interface Placed { put: (row: Row) => void; drop: (id: string) => void }
@@ -35,7 +36,7 @@ const spread = (lights: Laid["lights"], height: (x: number, y: number) => number
   return new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(at, 3)).setAttribute("spot", new THREE.Float32BufferAttribute(spot, 4)).setIndex(index);
 };
 export const events = async (scene: THREE.Scene, { put, drop }: Placed, height: (x: number, y: number) => number | null) => {
-  const folk = await company(scene), shine = glow(), chance = lots(1620), up = new Map<string, Up>();
+  const folk = await company(scene), sky = shows(scene), shine = glow(), chance = lots(1620), up = new Map<string, Up>();
   let plans: Record<string, Laid> | null = null, looked = -WAIT, asked = false;
   const person = ([x, y, face, does, lift = 0, sway = 0]: Laid["people"][number]): Person => { const kind = Math.floor(chance() * folk.grown), [first, count, fps] = folk.list[kind].acts[does] ?? folk.list[kind].acts.stand; return { x, y, z: null, face, kind, act: [first, count, fps, chance() * count], size: 0.94 + chance() * 0.1, seed: Math.floor(chance() * 4096), lift, sway }; };
   const raise = (event: Event, laid: Laid): void => {
@@ -54,6 +55,7 @@ export const events = async (scene: THREE.Scene, { put, drop }: Placed, height: 
     }
   };
   return (now: number): void => {
+    sky();
     if (now - looked >= WAIT || now < looked) { looked = now; look(); }
     if (!up.size || me.lift >= HIGH || !layers().people) return;
     const { hour } = world.get();

@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { patch } from "../core";
 import { type Hull, hulls, ribs } from "./hulls.ts";
+import { cutter } from "./police.ts";
 
 export type { Hull };
 
@@ -27,6 +28,7 @@ export const floor = (h: Shape, form: Hull, z: number, tone: Tone) => {
 };
 const CEDAR: Tone = [0.36, 0.19, 0.085], ASH: Tone = [0.52, 0.37, 0.21], RED: Tone = [0.42, 0.055, 0.035], GREEN: Tone = [0.05, 0.16, 0.10], CREAM: Tone = [0.68, 0.63, 0.52], YELLOW: Tone = [0.62, 0.36, 0.06], GLASS: Tone = [0.10, 0.15, 0.16], DARK: Tone = [0.06, 0.06, 0.06];
 const shapes: Record<string, (h: Shape) => void> = {
+  "police-boat": (h) => { cutter(h); },
   canoe: (h) => { hull(h, hulls.canoe, RED, CEDAR, ASH); floor(h, hulls.canoe, 0.135, CEDAR); for (const [x, w] of [[-1.35, 0.31], [1.25, 0.33]]) box(h, [x - 0.12, -w, 0.27], [x + 0.12, w, 0.3], ASH); box(h, [-0.03, -0.42, 0.33], [0.03, 0.42, 0.36], ASH); },
   kayak: (h) => { hull(h, hulls.kayak, YELLOW, YELLOW, DARK); floor(h, hulls.kayak, 0.115, DARK); for (const [a, b] of [[-2.15, -0.45], [0.55, 2.15]]) for (let k = 0; k < 6; k += 1) { const u = a + (b - a) * k / 6, v = a + (b - a) * (k + 1) / 6, w = (x: number) => 0.31 * (1 - Math.abs(x / 2.2) ** 1.7) ** 0.75, z = (x: number) => 0.27 + 0.1 * Math.abs(x / 2.2) ** 3; quad(h, [[u, -w(u), z(u)], [v, -w(v), z(v)], [v, 0, z(v) + 0.06], [u, 0, z(u) + 0.06]], YELLOW); quad(h, [[u, 0, z(u) + 0.06], [v, 0, z(v) + 0.06], [v, w(v), z(v)], [u, w(u), z(u)]], YELLOW); } },
   rowing: (h) => { hull(h, hulls.rowing, GREEN, ASH, CREAM); floor(h, hulls.rowing, 0.16, CEDAR); for (const x of [-1.5, -0.9, 0.1, 0.7]) box(h, [x - 0.14, -0.58, 0.32], [x + 0.14, 0.58, 0.355], ASH); for (const s of [-1, 1]) box(h, [0, s * 0.66, 0.52], [0.05, s * 1.9, 0.55], ASH); },

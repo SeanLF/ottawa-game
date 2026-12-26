@@ -56,6 +56,10 @@ const all = {
   leads: stance({ low: [2, 0, -3], chest: [-17, -10, -10], gaze: [-62, 0, 0], fists: [0.8, 1],
     l: { arm: { ...down, way: [0.26, -1, -0.3], reach: 0.97, fingers: [0.05, -1, -0.1] }, leg: { ankle: [0.0, -0.99, -0.13], toes: 66 } },
     r: { arm: { ...up, way: [-0.12, 1, 0.5], reach: 0.94, fingers: [-0.12, 1, -0.1], elbow: [1, 0, 0.6] }, leg: { ankle: [0.02, -0.9, -0.24], toes: 64 } } }),
+  /** Both fists for his own eyes, at full speed. */
+  pierces: stance({ low: [2, 0, 0], chest: [-13, 0, 0], gaze: [-58, 0, 0], fists: [1, 1],
+    l: { arm: { ...up, way: [-0.1, 1, 0.5], reach: 0.94, fingers: [-0.12, 1, -0.1], elbow: [1, 0, 0.6] }, leg: { ankle: [-0.05, -0.992, -0.1], toes: 68 } },
+    r: { arm: { ...up, way: [-0.1, 1, 0.5], reach: 0.94, fingers: [-0.12, 1, -0.1], elbow: [1, 0, 0.6] }, leg: { ankle: [-0.05, -0.99, -0.12], toes: 68 } } }),
   spears: stance({ low: [2, 0, 0], chest: [-13, 0, 0], gaze: [-52, 0, 0], fists: [1, 1],
     l: { arm: { ...up, way: [-0.26, 1, 0.2], reach: 0.985 }, leg: { ankle: [-0.05, -0.992, -0.1], toes: 68 } },
     r: { arm: { ...up, way: [-0.26, 1, 0.2], reach: 0.985 }, leg: { ankle: [-0.05, -0.99, -0.12], toes: 68 } } }),
@@ -78,5 +82,5 @@ const all = {
 /** Where the fingers begin, which way they point and where the palm looks, for each hand of the resting body: with it the shader closes a fist. */
 const hands = SIDES.flatMap(([s, sign]) => { const at = rest(`middle_01_${s}`), f = rest(`middle_03_${s}`).clone().sub(at).normalize(), a = rest(`index_01_${s}`).clone().sub(rest(`pinky_01_${s}`)), n = f.clone().cross(a).multiplyScalar(sign).normalize(); return [at, f, n].map((p) => p.toArray().map((x) => +x.toFixed(4))); });
 const short = (list) => list.map((x) => +x.toFixed(4));
-writeFileSync(`${folk}/me-stances-2.json`, JSON.stringify({ bones: kept, parents, rest: ids.map((b) => short(body.rest[b].toArray())), hands, stances: Object.fromEntries(Object.entries(all).map(([n, { hips, turns, fists }]) => [n, { hips: short(hips), turns: short(turns), fists }])) }));
+writeFileSync(`${folk}/me-stances-3.json`, JSON.stringify({ bones: kept, parents, rest: ids.map((b) => short(body.rest[b].toArray())), hands, stances: Object.fromEntries(Object.entries(all).map(([n, { hips, turns, fists }]) => [n, { hips: short(hips), turns: short(turns), fists }])) }));
 console.log(...Object.entries(all).map(([n, { bend }]) => `${n} ${Math.round(bend.knee / RAD)}/${Math.round(bend.elbow / RAD)}`));

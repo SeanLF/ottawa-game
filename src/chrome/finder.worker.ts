@@ -1,4 +1,4 @@
-import { all as feasts } from "../events/on.ts";
+import { named as feasts } from "../events/on.ts";
 import { homes, numbered, type Row as Street } from "./address.ts";
 import type { Inside } from "../inside";
 import { alone, finder, type Found, type From, type Row } from "./finder.ts";

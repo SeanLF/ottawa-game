@@ -18,6 +18,7 @@
     "snowmobile": { "act": "Shout", "says": ["Heads up!"], "carries": 16 },
     "car": { "act": "Horn", "sound": "horn", "long": "horn long", "carries": 34 },
     "truck": { "act": "Horn", "sound": "horn", "long": "horn long", "rate": 0.8, "carries": 42 },
+    "police-boat": { "act": "Horn", "sound": "horn", "long": "horn long", "rate": 0.8, "carries": 42 },
     "tractor": { "act": "Horn", "sound": "horn", "long": "horn long", "rate": 0.86, "carries": 34 },
     "garbage-truck": { "act": "Horn", "sound": "horn", "long": "horn long", "rate": 0.76, "carries": 42 },
     "dump-truck": { "act": "Horn", "sound": "horn", "long": "horn long", "rate": 0.74, "carries": 44 },
@@ -28,5 +29,5 @@
     "carriage": { "act": "Shout", "says": ["Mind your backs!", "Make way there!"], "sound": "horsecar bell", "carries": 18 }
   },
   "boards": { "schoolbus": { "hinge": [1.23, 1.42, 1.93], "size": 0.26, "painted": [[1.05, 1.1, 1.38], [1.4, 1.75, 1.98]], "halts": 8, "still": 0.8, "lamps": [[-1.12, 2.72, 2.8], [1.12, 2.72, 2.8], [-1.12, 2.72, -4.63], [1.12, 2.72, -4.63]] } },
-  "sirens": { "police-suv": { "sound": "siren wail", "each": 4.8 }, "guard-suv": { "sound": "siren wail", "each": 4.8 }, "firetruck": { "sound": "siren wail", "each": 4.8 }, "ambulance": { "sound": "siren yelp", "each": 3.3 } }
+  "sirens": { "police-suv": { "sound": "siren wail", "each": 4.8 }, "guard-suv": { "sound": "siren wail", "each": 4.8 }, "firetruck": { "sound": "siren wail", "each": 4.8 }, "ambulance": { "sound": "siren yelp", "each": 3.3 }, "police-boat": { "sound": "siren wail", "each": 4.8 } }
 }

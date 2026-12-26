@@ -48,7 +48,7 @@
     "canoe": "anyone",
     "kayak": "anyone",
     "rowing": "anyone",
-    "tour": "anyone",
+    "tour": "anyone", "police-boat": "anyone",
     "sedan": "anyone", "suv": "anyone", "hatch": "anyone", "van": "courier", "truck": "trucker", "taxi": "cabbie", "schoolbus": "busdriver", "citybus": "busdriver", "bendy": "busdriver",
     "police-suv": "police", "guard-suv": "hill", "ambulance": "medic", "firetruck": "firefighter",
     "garbage-truck": "collection",

@@ -24,6 +24,10 @@
         { "kind": "canoe", "along": 27, "side": -1 }, { "kind": "canoe", "along": 28.7, "side": -1 }, { "kind": "canoe", "along": 30.4, "side": -1 },
         { "kind": "rowing", "along": 33, "side": -1 }, { "kind": "rowing", "along": 36.8, "side": -1 }
       ]
+    },
+    {
+      "name": "Police", "at": [405.1, 321.3], "face": -25.9, "long": 9, "wide": 2, "level": 63.75,
+      "boats": [{ "kind": "police-boat", "along": 5, "side": -1, "beside": true }]
     }
   ]
 }
