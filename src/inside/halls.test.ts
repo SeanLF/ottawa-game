@@ -54,7 +54,7 @@ for (const h of HALLS.flatMap((one) => one.cities.map((style) => { const h = sta
     for (const [x, y] of reached) assert.ok(apart(plan.outline, ...page([x, y])) === 0, `he stands outside at ${x.toFixed(1)}, ${y.toFixed(1)}`);
   });
   test(`${h.name}: the street door leads in and out, over the ground before it`, () => {
-    const d = plan.doors[0], [x, y] = page([0, -(d.porch?.deep ?? 0) + 0.2]), lane = door.lane(x, y, d.porch?.foot ?? d.street);
+    const d = plan.doors[0], [x, y] = page([0, 0.2 - (d.porch?.deep ?? 0.4)]), lane = door.lane(x, y, d.porch?.foot ?? d.street);
     assert.ok(lane, "no way under the porch");
     assert.ok(Math.abs(lane.floor(x, y) - (d.porch?.foot ?? d.street)) < 0.1);
     assert.equal(door.within(x, y, d.porch?.foot ?? d.street), null);
