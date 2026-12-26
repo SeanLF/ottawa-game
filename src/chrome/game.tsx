@@ -16,6 +16,7 @@ import { Button } from "./ui/button";
 import { see, show, useView } from "./view";
 import { crowd } from "../shell/here.ts";
 import { Export, Import, Stored } from "./transfer";
+import { running } from "../news.ts";
 import { newer } from "../shell/newer.ts";
 
 const FOCUS = "outline-none in-data-[by=keys]:focus:ringing", SAID = 2500, URL_IN = /(https?:\/\/[^\s,)]+[^\s,).])/;
@@ -87,7 +88,7 @@ const Credits = ({ at }: { at: string }) => {
 /** For whoever never reads a README. */
 const About = () => <>
   <Back says="About" />
-  <div className="max-w-2xl">{intro.map(({ title, says }) => <section key={title} className="mb-7"><h3 className="mb-1.5 text-lg font-semibold">{title}</h3>{says.map((l) => <p key={l} className="mb-1 text-base leading-6 text-pretty text-muted-foreground">{linked(l)}</p>)}</section>)}</div>
+  <div className="max-w-2xl">{intro.map(({ title, says }) => <section key={title} className="mb-7"><h3 className="mb-1.5 text-lg font-semibold">{title}</h3>{says.map((l) => <p key={l} className="mb-1 text-base leading-6 text-pretty text-muted-foreground">{linked(l)}</p>)}</section>)}<p className="text-sm text-muted-foreground select-text">{`Version ${running()}`}</p></div>
 </>;
 interface Row { id: string; says: string; symbol: string; line: string; off?: boolean; run: () => void }
 /** What can be done with the game itself, in the city and on the first page. */

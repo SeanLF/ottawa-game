@@ -1,4 +1,4 @@
-import { buildOf } from "../news.ts";
+import { running } from "../news.ts";
 import { PUBLIC } from "../ways.ts";
 import { faultOf } from "./faults.ts";
 
@@ -18,5 +18,5 @@ export const paces = (ms: readonly number[]): string => { if (!ms.length) return
 export const written = ({ build, browser, chip, screen, pad }: Machine, ms: readonly number[] = frames, wrong: readonly string[] = faults): string => [["Version", build], ["Browser", browser], ["Graphics", chip], ["Picture", screen], ["Frames", paces(ms)], ["Controller", pad], ...wrong.map((w) => ["Error", w])].filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`).join("\n").slice(0, 3000);
 export const machine = (canvas: HTMLCanvasElement): Machine => {
   const gl = canvas.getContext("webgl2"), named = gl?.getExtension("WEBGL_debug_renderer_info");
-  return { build: buildOf([...document.querySelectorAll("script[src]")].map((e) => e.getAttribute("src") ?? "")), browser: navigator.userAgent, chip: String(gl?.getParameter(named ? named.UNMASKED_RENDERER_WEBGL : gl.RENDERER) ?? ""), screen: `${canvas.width} × ${canvas.height}`, pad: navigator.getGamepads().find((p) => p)?.id ?? "" };
+  return { build: running(), browser: navigator.userAgent, chip: String(gl?.getParameter(named ? named.UNMASKED_RENDERER_WEBGL : gl.RENDERER) ?? ""), screen: `${canvas.width} × ${canvas.height}`, pad: navigator.getGamepads().find((p) => p)?.id ?? "" };
 };

@@ -3186,5 +3186,7 @@
  "Import and play": "Importer et jouer",
  "Paste": "Coller",
  "This game is from a newer version. Update the game, then import again.": "Cette partie vient d’une version plus récente. Mets le jeu à jour, puis importe-la de nouveau.",
- "The browser did not let the page read the clipboard. Paste it into the box, or choose a file.": "Le navigateur n’a pas laissé la page lire le presse-papiers. Colle dans la case ou choisis un fichier."
+ "The browser did not let the page read the clipboard. Paste it into the box, or choose a file.": "Le navigateur n’a pas laissé la page lire le presse-papiers. Colle dans la case ou choisis un fichier.",
+ "Version {0}": "Version {0}",
+ "Version": "Version"
 }
