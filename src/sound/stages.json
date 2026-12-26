@@ -1,5 +1,7 @@
 [
   { "id": "park-jazz", "at": [406, 181], "full": 14, "reach": 95, "songs": ["night-owl", "my-always-mood", "chillin-with-a-drink-at-the-club", "day-bird", "decompress"] },
   { "id": "lebreton-blues", "at": [-1681, -543], "full": 22, "reach": 160, "songs": ["enthusiast", "caught-in-the-beat", "knock-knock", "shoepop", "something-elated"] },
-  { "id": "canada-day", "at": [-1681, -543], "full": 26, "reach": 190, "songs": ["something-elated", "caught-in-the-beat", "shoepop", "knock-knock", "as-colourful-as-ever"] }
+  { "id": "canada-day", "at": [-1681, -543], "full": 26, "reach": 190, "songs": ["something-elated", "caught-in-the-beat", "shoepop", "knock-knock", "as-colourful-as-ever"] },
+  { "id": "hill-summer", "at": [-205, 425], "full": 90, "reach": 210, "songs": ["floating-temple", "together-we-are-stronger", "harbor"] },
+  { "id": "hill-winter", "at": [-205, 425], "full": 90, "reach": 210, "songs": ["harbor", "floating-temple", "together-we-are-stronger"] }
 ]

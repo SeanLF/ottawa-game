@@ -53,6 +53,7 @@ import type { Stand } from "./inside/rooms";
 import { roomy } from "./landing";
 import { around } from "./around";
 import { landmarks } from "./landmarks";
+import { lights as projections } from "./lights";
 import { empty } from "./leave";
 import { look } from "./look/look";
 import { aside, buildOf, upToDate } from "./news";
@@ -269,6 +270,7 @@ const ripples = onWater(scene);
 const openWater = (x: number, y: number): number | null => { if (uni.uSeason.value.x >= 0.5) return null; const at = land.wet(x, y); return at !== null && (levelAt(floor, x, y) ?? at) < at + 1 ? at : null; };
 const canal = late("canal", started().then(() => waterside(life, { wet: land.wet, solid: land.solid, height: land.height, deck: deckAt, wake: ripples.wake, ring: ripples.splash, snow: () => day.air().snow, month: () => world.get().month })));
 const pipers = late("band", started().then(() => parade(life, land.height, () => crowd.now ?? null)));
+const beams = late("lights", marked.then((m) => projections(scene, renderer, m.shown)));
 const feasts = late("events", started().then(() => events(life, props, land.height, camera)));
 frozen.canal = land.wet;
 const rink = late("rinks", started().then(() => rinks(life, land.height)));
@@ -586,6 +588,7 @@ const LIFE: readonly { name: string; out: boolean; part: (dt: number, out: boole
   { name: "groomed", out: true, part: (dt) => { groomed.now?.step(dt); } },
   { name: "canal", out: true, part: (dt) => { canal.now?.(dt, uni.uT.value); } },
   { name: "events", out: true, part: () => { if (curtain.phase === "open") feasts.now?.(uni.uT.value); } },
+  { name: "lights", out: true, part: () => { if (curtain.phase === "open") beams.now?.(uni.uT.value); } },
   { name: "band", out: true, part: () => { if (curtain.phase === "open") pipers.now?.step(uni.uT.value); } },
   { name: "rinks", out: true, part: (dt) => { rink.now?.(dt, uni.uT.value); } },
   { name: "courts", out: true, part: (dt) => { sport.now?.(dt, uni.uT.value); } },
