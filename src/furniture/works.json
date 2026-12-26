@@ -11,6 +11,17 @@
     "from": "Place and line: OpenStreetMap node 9333156279 and the 2020 laser scan, a ridge of 13 m across York Street. Form: photos of 10 November 2017 on Wikimedia Commons, CC BY-SA 2.0, only looked at. Put up in 2017, replaced in December 2019 by letters of the same size: capitalcurrent.ca/new-ottawa-sign-will-light-up-for-community-tributes. The height of 2.4 m is an estimate from the photos; no source gives it."
   },
   {
+    "name": "Dancing Bear",
+    "at": [156.11, 803.74],
+    "face": -0.622,
+    "see": 220,
+    "near": 45,
+    "parts": [["dancing_bear"]],
+    "solid": [[0, 0, 0.5]],
+    "credit": {"at": [0.5, 1.25], "lines": ["Dancing Bear", "Pauta Saila, Inuk", "Bronze, 1999"]},
+    "from": "Place: OpenStreetMap node 1790665381, Jeanne d'Arc Court. Artist, bronze, 1999: https://www.canada.ca/en/canadian-heritage/services/art-monuments/public-art/dancing-bear.html. Form after photos on Wikimedia Commons that were only looked at (21 June 2006, CC BY 2.0). No source gives its size; 1.9 m is an estimate from the photo and the 2020 laser scan."
+  },
+  {
     "name": "Tin House",
     "at": [94.33, 878.64],
     "face": -1.053,
