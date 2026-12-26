@@ -18,6 +18,9 @@ import { party, type Person, type Place } from "./party";
 import type { cloths, Hung } from "./ribs/cloths";
 import { counterOf, counters, crewOf } from "./ribs/counter";
 import { shows } from "./shows";
+import { icy } from "../player/glide.ts";
+import type { slides } from "./slides";
+import { isHill } from "./slides/hill.ts";
 
 interface Laid { pieces: [model: string, x: number, y: number, turn: number, size: Row["size"]][]; people: Place[]; /** Poles with a flag. */ flags?: [x: number, y: number][]; lights: [x: number, y: number, turn: number, long: number, wide: number, power: number, /** 1 for the changing colours of the ice. */ ice?: number][] }
 interface Placed { put: (row: Row) => void; drop: (id: string) => void }
@@ -49,10 +52,10 @@ const spread = (lights: Laid["lights"], height: (x: number, y: number) => number
   return new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(at, 3)).setAttribute("spot", new THREE.Float32BufferAttribute(spot, 4)).setAttribute("hue", new THREE.Float32BufferAttribute(hue, 3)).setIndex(index);
 };
 export const events = async (scene: THREE.Scene, { put, drop }: Placed, height: (x: number, y: number) => number | null, camera: THREE.PerspectiveCamera) => {
-  const guests = party(scene, await company(scene), height), sky = shows(scene), shine = glow(), up = new Map<string, Up>();
-  let there: string[] = [], plans: Record<string, Laid> | null = null, looked = -WAIT, asked = false, sea: Awaited<ReturnType<typeof mass>> | null = null, called = false, red = false, fronts: Awaited<ReturnType<typeof cloths>> | null = null, asks = false, ribbed: typeof import("./ribs/cloths") | null = null, hung = "", ice: Awaited<ReturnType<typeof carvings>> | null = null, cut = false, froze = "", tops: [x: number, y: number, z: number][] = [];
+  const folk = await company(scene), guests = party(scene, folk, height), sky = shows(scene), shine = glow(), up = new Map<string, Up>();
+  let there: string[] = [], plans: Record<string, Laid> | null = null, looked = -WAIT, asked = false, sea: Awaited<ReturnType<typeof mass>> | null = null, called = false, red = false, fronts: Awaited<ReturnType<typeof cloths>> | null = null, asks = false, ribbed: typeof import("./ribs/cloths") | null = null, hung = "", ice: Awaited<ReturnType<typeof carvings>> | null = null, cut = false, froze = "", hill: Awaited<ReturnType<typeof slides>> = null, heaps = false, last = 0, tops: [x: number, y: number, z: number][] = [];
   const raise = (event: Event, laid: Laid): void => {
-    const ids = laid.pieces.map(([model, x, y, turn, size], k) => { const id = `event-${event.id}-${k + 1}`; const block = plinthOf(model); if (!isCarved(model)) put({ id, model, x, y, turn, size, world: event.city }); else if (block) put({ id, model: "snow_block", x, y, turn, size: [block[0] + 0.5, 1, block[1] + 0.5], world: event.city }); return id; }), [[ax, ay], [bx, by]] = event.line;
+    const ids = laid.pieces.map(([model, x, y, turn, size], k) => { const id = `event-${event.id}-${k + 1}`; const block = plinthOf(model); if (isHill(model)) return id; if (!isCarved(model)) put({ id, model, x, y, turn, size, world: event.city }); else if (block) put({ id, model: "snow_block", x, y, turn, size: [block[0] + 0.5, 1, block[1] + 0.5], world: event.city }); return id; }), [[ax, ay], [bx, by]] = event.line;
     up.set(event.id, { event, ids, laid, people: laid.people.map((p) => guests.person(p, event.red === true)), light: null, mid: [(ax + bx) / 2, (ay + by) / 2] });
   };
   const clear = ({ event, ids, light }: Up): void => { ids.forEach(drop); if (light) { scene.remove(light); light.geometry.dispose(); } up.delete(event.id); };
@@ -82,6 +85,14 @@ export const events = async (scene: THREE.Scene, { put, drop }: Placed, height: 
     const all = own.flatMap(([model, x, y, turn]) => { const z = height(x, y); return z === null ? [] : [{ name: model.slice(7), x, y, z: z + (plinthOf(model) ? SNOW : 0), turn }]; }), key = JSON.stringify(all);
     if (key !== froze) { froze = key; ice.show(all); }
   };
+  /** The hill of the snow slides is made once, when he first comes near it in its month. */
+  const heaped = (): void => {
+    const [piece] = [...up.values()].flatMap(({ laid }) => laid.pieces.filter(([model]) => isHill(model)));
+    if (!piece || heaps || height(piece[1], piece[2]) === null) return;
+    heaps = true;
+    const [, x, y, turn] = piece, there = (): boolean => [...up.values()].some(({ laid }) => laid.pieces.includes(piece));
+    import("./slides").then((m) => m.slides(scene, { x, y, turn }, height, folk, guests, there)).then((made) => { hill = made; }, (e: unknown) => { console.warn("no snow slides", String(e)); });
+  };
   const look = (): void => {
     const { month } = world.get(), { day: date } = day(), near = (e: Event) => Math.hypot((e.line[0][0] + e.line[1][0]) / 2 - me.x, (e.line[0][1] + e.line[1][1]) / 2 - me.y) < REACH, due = past() ? [] : all.filter((e) => stands(e, month, style(), date) && near(e));
     calls(month, date);
@@ -94,6 +105,7 @@ export const events = async (scene: THREE.Scene, { put, drop }: Placed, height: 
     if (plans) for (const e of due) if (!up.has(e.id)) raise(e, plans[e.id]);
     hangs();
     freezes();
+    heaped();
     for (const u of up.values()) {
       if (!u.light) { const shape = spread(u.laid.lights, height); if (shape) { u.light = Object.assign(new THREE.Mesh(shape, shine), { renderOrder: 12, name: `event ${u.event.id}` }); scene.add(u.light); } }
       if (u.light) u.light.visible = uni.uNight.value > 0.03;
@@ -102,13 +114,16 @@ export const events = async (scene: THREE.Scene, { put, drop }: Placed, height: 
   return (now: number): void => {
     const above = sky();
     ice?.step(me.x, me.y);
+    const passed = now - last;
+    last = now;
     if (now - looked >= WAIT || now < looked) { looked = now; look(); }
     const { hour } = world.get(), people = layers().people, close = sea?.step(now, hour, red && people, above, people) ?? [];
     today.out = sea?.stands() ?? false;
-    if ((!up.size && !close.length) || me.lift >= HIGH || !people) { guests.none(); return; }
+    if ((!up.size && !close.length) || me.lift >= HIGH || !people) { guests.none(); hill?.step(passed, false, icy.rides); return; }
     guests.begin(now, above);
     close.forEach((p) => { guests.close(p); });
     for (const { event, people, laid: { flags = [] } } of up.values()) { if (open(event, hour)) people.forEach(guests.put); flags.forEach(guests.pole); }
     tops.forEach(guests.top);
+    hill?.step(passed, [...up.values()].some(({ event, laid }) => open(event, hour) && laid.pieces.some(([model]) => isHill(model))), icy.rides);
   };
 };

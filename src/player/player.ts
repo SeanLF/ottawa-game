@@ -81,6 +81,7 @@ import { flanks } from "./reach";
 import { follows as jointFollows, rearOf as jointRear } from "../transit/joint";
 import { hullOf, ON_FOOT } from "./hull";
 import { eased, limps } from "./flat.ts";
+import { glide as slipped, heads as veers, icy, slips } from "./glide.ts";
 import { lost, weightOf } from "../weight.ts";
 import { made } from "../taking/makes";
 import { health } from "../taking/health.ts";
@@ -126,7 +127,7 @@ export const player = ({ blocks, land, camera, mall, rides, named, yields, clash
   let jumped = false, flew = false;
   let ace: Hands = RESTS;
   const sight = gaze();
-  let rests: Rest | null = null, whip = idle, squat = UPRIGHT;
+  let rests: Rest | null = null, whip = idle, squat = UPRIGHT, slipping = 0;
   /** From how far one looks at a ride from behind: a long one that he took from the street needs more than others that drive like it. */
   const shotOf = (ride: Vehicle): Shot => { const on = taken.now; return ((on?.ride === ride ? (shots.of as Partial<Record<string, string>>)[on.model] : undefined) ?? own(ride).shot) as Shot; };
   const seat = { back: 4.8, up: 0.5, wide: shots.fly.wide };
@@ -789,6 +790,14 @@ export const player = ({ blocks, land, camera, mall, rides, named, yields, clash
     if (breaks(touched, jet.run.craft) || (base > 0 && !spins) || river) wrecked(touched * 2, fast, river ? "water" : "ground");
     else rumble("landing", 0.5, 0.7, 260);
   };
+  /** On the ice of a slide he sits down by himself, and at its end he gets up. */
+  const sledges = (dt: number, wish: Wish, grounded: boolean): void => {
+    const ice = grounded ? icy.at(me.x, me.y) : null, was = slipping;
+    slipping = ice && slips(ice, slipping) ? slipped(squat.slide || !was ? Math.max(was, Math.cos(ice.way) * m.vx + Math.sin(ice.way) * m.vy) : 0, ice, dt) : 0;
+    icy.rides = ice && slipping ? veers(ice, wish.side) : null;
+    if (ice && icy.rides !== null) { if (!was) { input.walks(); rumble("landing", 0.25, 0.35, 400); } squat = { ...squat, down: true, flat: false, press: null, slide: { t: 0, way: icy.rides, from: slipping } }; }
+    else if (was) squat = gotUp({ ...squat, slide: null }, { room: headroom() });
+  };
   const once = (dt: number, wish: Wish, up: number, most: number): void => {
     Object.assign(flight, { far: jet.now !== null && !jet.run.down && borrows(jet.run.v, me.lift), swift: jet.now !== null && passing(jet.run.v, me.lift) });
     if (blown !== null) { watches(); return; }
@@ -830,6 +839,7 @@ export const player = ({ blocks, land, camera, mall, rides, named, yields, clash
     } else {
       /** Who only falls keeps the speed with which he left the edge, and turns it a little. */
       const high = !room && !perch && aloft && me.lift > 0.5, airs = !room && !aloft && fall !== 0, top = airs ? Math.max(pace, Math.hypot(m.vx, m.vy)) : high ? paceAt(me.lift, wish.hurry, boost) * trained("flying", "pace") : THREE.MathUtils.lerp(THREE.MathUtils.lerp(pace, crouch.pace, squat.much), crouch.flat.pace, squat.lies);
+      sledges(dt, wish, !room && !perch && !high && !airs);
       if (squat.slide) { const { way } = squat.slide, v = slid(squat.slide); m.vx = Math.cos(way) * v; m.vy = Math.sin(way) * v; m.face = way; }
       else walk(high ? GLIDE : airs ? AIRS : rows.walk, m, kneels(stage) ? { ...wish, ahead: 0, side: 0 } : wish, top * (powers.holds ? able.lifts.pace : 1), view.away() > 0.5, dt);
     }

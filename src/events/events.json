@@ -333,5 +333,30 @@
       "https://www.canada.ca/en/canadian-heritage/campaigns/winterlude/confederation-park.html names Confederation Park as the place with the ice sculptures",
       "https://ottawatourism.ca/en/event-calendar/2026-winterlude-ice-carving-exhibition-presented-tim-hortons says 30 January to 1 February 2026 for the carving; the festival ended on 16 February; no hours found, 10:00 to 21:00 is our choice"
     ]
+  },
+  {
+    "id": "park-slides",
+    "name": "Snowflake Kingdom",
+    "also": "Snow slides in Jacques-Cartier Park; Winterlude; Domaine des flocons; Bal de Neige; toboggan; tube sliding; sledding; Gatineau; Hull",
+    "city": "both",
+    "months": [2],
+    "hours": [9, 21],
+    "line": [[-862, 1480.5], [-826, 1480.5]],
+    "half": 15,
+    "see": [-827, 1490.5, 3.42],
+    "free": [],
+    "carpets": [],
+    "pieces": [
+      { "model": "snow_slides", "at": [0, 0], "face": 0 },
+      { "model": "stall_hot", "at": [22, 11.5], "face": -90 },
+      { "model": "stall_maple", "at": [12, 11.5], "face": -90 },
+      { "model": "table_fire", "at": [30, -11], "face": 0 },
+      { "model": "table_fire", "at": [22, -13.5], "face": 0 },
+      { "crowd": 12, "between": [24, 40], "half": 13, "mingles": true }
+    ],
+    "sources": [
+      "https://www.canada.ca/en/canadian-heritage/campaigns/winterlude/snowflake-kingdom.html (read 26 December 2026): in Jacques-Cartier Park, free, tube slides, three weekends from 29 January to 15 February, Friday and Saturday until 21:00; here the slides stand all February and every day is a long one",
+      "https://overturemaps.org/ places: the point named Bal-de-Neige : Domaine des Flocons / Winterlude: Snowflake Kingdom lies at 45.43417, -75.7084, 45 m from the hill here"
+    ]
   }
 ]
