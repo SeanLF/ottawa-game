@@ -1,0 +1,64 @@
+{
+  "facts": [
+    "The Rideau Centre is connected to the Major-General George R. Pearkes Building, the National Defence Headquarters at 101 Colonel By Drive: https://en.wikipedia.org/wiki/Rideau_Centre",
+    "The east end of the Mackenzie King Bridge lies between the two houses: https://en.wikipedia.org/wiki/Mackenzie_King_Bridge",
+    "A door of level 2 leads out to the Mackenzie King Bridge: plan of the shopping centre in the city data."
+  ],
+  "guesses": [
+    "No public floor plan shows the way. The mall's own pages refuse automated reading and were left alone.",
+    "The passage lies between KFC and A&W, where his note stands; its width comes off the room of A&W.",
+    "Both pairs of escalators, the hall they stand in and their direction.",
+    "The way to the headquarters runs one floor below the food court, under the bridge, and ends under the forecourt of the building.",
+    "The glass wall, the desk and everything behind it. The headquarters itself stays shut.",
+    "The words on the boards."
+  ],
+  "why": "Metres in a frame of its own: s along the south wall of the mall to the east, t from that wall into the house.",
+  "at": [503.44, 378.75],
+  "along": [0.9725, -0.2332],
+  "beside": { "level": 1, "room": "A&W", "group": "food", "gate": 2, "line": [[1.804, 12.157], [5.972, 30.63]] },
+  "behind": { "level": 1, "near": [515.09, 375.89], "line": [[11.97, 0], [11.97, 9.4]] },
+  "floors": [
+    { "level": 1, "ring": [[-2.66, 8.73], [2.27, 30.57], [6.04, 30.93], [1.18, 9.4]], "holes": [], "above": [] },
+    { "level": 1, "ring": [[-2.66, 8.73], [1.18, 9.4], [11.97, 9.4], [11.97, 0], [0, 0], [-5.2, 0.27], [-5.2, 6.31]], "holes": [[0.8, 0.85, 6, 3.15]], "above": [[0.8, 3.85, 6.2, 6.15]] },
+    { "level": 0, "ring": [[0.4, 0.5], [7.45, 0.5], [33.92, -11.62], [36, -7.07], [12.69, 3.6], [0.4, 3.6]], "holes": [], "above": [[0.8, 0.85, 6, 3.15]] }
+  ],
+  "cut": { "level": 2, "hole": [0.8, 3.85, 6.2, 6.15] },
+  "walls": [
+    { "level": 1, "line": [[2.203, 30.27], [-2.66, 8.73], [-5.2, 6.31], [-5.2, 0.27], [0, 0], [11.97, 0], [11.97, 9.4], [1.18, 9.4], [5.972, 30.63]] },
+    { "level": 0, "line": [[33.92, -11.62], [7.45, 0.5], [0.4, 0.5], [0.4, 3.6], [12.69, 3.6], [36, -7.07]] }
+  ],
+  "escalators": [
+    { "levels": [1, 2], "low": [8.4, 5], "high": [0.8, 5] },
+    { "levels": [0, 1], "low": [8.4, 2], "high": [0.8, 2] }
+  ],
+  "outside": [[8.54, 0], [40.3, -14.54], [42.38, -9.99], [14.71, 2.674], [11.97, 0]],
+  "ways": [
+    { "level": 1, "ends": [901, 902], "busy": 14, "line": [[4.3, 34], [-0.7, 11], [0.4, 7.9], [10.2, 7.6], [10.4, 5.2]] },
+    { "level": 0, "ends": [903, 904], "busy": 10, "line": [[10.2, 2], [13, 0.71], [33.4, -8.64]] }
+  ],
+  "labels": [
+    { "level": 1, "seg": [[2.9, 29.8], [5.1, 29.9]], "sees": [4, 20], "low": 2.98, "high": 3.36, "size": 0.28, "name": "Food court" },
+    { "level": 1, "seg": [[2.9, 29.8], [5.1, 29.9]], "sees": [4, 20], "low": 2.6, "high": 2.98, "size": 0.22, "name": "Aire de restauration" },
+    { "level": 1, "seg": [[8.8, 6.15], [8.8, 3.85]], "sees": [-20, 5], "low": 2.95, "high": 3.3, "size": 0.25, "name": "Mackenzie King Bridge" },
+    { "level": 1, "seg": [[8.8, 6.15], [8.8, 3.85]], "sees": [-20, 5], "low": 2.6, "high": 2.95, "size": 0.2, "name": "Pont Mackenzie King" },
+    { "level": 1, "seg": [[0.4, 0.85], [0.4, 3.15]], "sees": [20, 2], "low": 2.95, "high": 3.3, "size": 0.25, "name": "National Defence" },
+    { "level": 1, "seg": [[0.4, 0.85], [0.4, 3.15]], "sees": [20, 2], "low": 2.6, "high": 2.95, "size": 0.2, "name": "Défense nationale" },
+    { "level": 1, "seg": [[2.9, 29.8], [5.1, 29.9]], "sees": [4, 40], "low": 2.98, "high": 3.36, "size": 0.28, "name": "Mackenzie King Bridge" },
+    { "level": 1, "seg": [[2.9, 29.8], [5.1, 29.9]], "sees": [4, 40], "low": 2.6, "high": 2.98, "size": 0.28, "name": "National Defence" },
+    { "level": 1, "seg": [[8.8, 6.15], [8.8, 3.85]], "sees": [20, 5], "low": 2.95, "high": 3.3, "size": 0.25, "name": "Mackenzie King Bridge" },
+    { "level": 1, "seg": [[8.8, 6.15], [8.8, 3.85]], "sees": [20, 5], "low": 2.6, "high": 2.95, "size": 0.2, "name": "Pont Mackenzie King" },
+    { "level": 1, "seg": [[0.4, 0.85], [0.4, 3.15]], "sees": [-20, 2], "low": 2.95, "high": 3.3, "size": 0.25, "name": "National Defence" },
+    { "level": 1, "seg": [[0.4, 0.85], [0.4, 3.15]], "sees": [-20, 2], "low": 2.6, "high": 2.95, "size": 0.2, "name": "Défense nationale" }
+  ],
+  "guard": {
+    "level": 0, "name": "National Defence Headquarters", "kind": "office", "group": "service", "at": [38.1, -11],
+    "ring": [[33.92, -11.62], [40.3, -14.54], [42.38, -9.99], [36, -7.07]],
+    "front": [[36, -7.07], [33.92, -11.62]],
+    "puts": [
+      { "id": "reception", "at": [38.15, -10.96], "wide": 2.4, "deep": 0.8 },
+      { "id": "planter", "at": [36.1, -11.7], "wide": 1.22, "deep": 1.1 },
+      { "id": "armchair", "at": [37.75, -8.55], "wide": 0.82, "deep": 0.99 },
+      { "id": "armchair", "at": [38.75, -9.0], "wide": 0.82, "deep": 0.99 }
+    ]
+  }
+}

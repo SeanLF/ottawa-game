@@ -7,13 +7,16 @@ import { chillOf, coated, rowOf } from "../people/clothes";
 import { past } from "../past";
 import { skies } from "../skies";
 import { world } from "../world";
+import { AGES, ages, type Age, facesAt } from "./ages.ts";
+import { isYoung } from "./young.ts";
+import { COSTUMES, nameOf } from "./costumes.ts";
 import { beardOf, type Table } from "./inks.ts";
 import { measured } from "./look.ts";
 import names from "./names.json";
 import rows from "./parts.json";
 import { Portrait } from "./himself.tsx";
 import type { Sight } from "./portrait.ts";
-import { type Body, bodied, choices, isWhole, type Recipe, settled, surprise, tailor } from "./recipe.ts";
+import { type Body, bodied, choices, grown, isWhole, type Recipe, settled, surprise, tailor } from "./recipe.ts";
 
 const { says } = names, files = import.meta.glob<string>("./pictures/*.webp", { query: "?url", import: "default", eager: true });
 const PARTS = ["body", "face", "skin", "hair", "clothes"] as const, SIGHTS: Record<(typeof PARTS)[number], Sight> = { body: "all", face: "head", skin: "bust", hair: "bust", clothes: "all" };
@@ -21,15 +24,19 @@ const EYES = { brown: "#5a3a24", green: "#6f7d4e", blue: "#6d90b0" }, FOCUS = "o
 /** How wide a tile is where a piece of its cloth is shown, in rem, and where on the tile that piece is. */
 const WIDE = 9, PATCH = { tops: [0.4, 0.45], trousers: [0.4, 0.4] } as const;
 type Kind = keyof typeof choices;
+/** A child is somebody from head to foot, so there is no other skin and hair for it. */
+const SHORT: readonly (typeof PARTS)[number][] = PARTS.filter((id) => id !== "skin" && id !== "hair");
 const change = (some: Partial<Recipe>): void => { world.set({ who: settled({ ...world.get().who, ...some }) }); };
-export const roll = (): void => { world.set({ who: surprise() }); };
+export const roll = (): void => { world.set({ who: surprise(Math.random, world.get().who.age) }); };
+const AGED = Object.fromEntries(AGES.map((id) => [id, ages[id].says])) as Record<Age, string>;
 const Part = ({ title, children }: { title?: string; children: ReactNode }) => <section aria-label={title} className="mb-6">{title && <h3 className="mb-2.5 text-sm font-semibold text-muted-foreground">{title}</h3>}{children}</section>;
 const Check = () => <span className="absolute top-1.5 left-1.5 grid size-5.5 place-items-center rounded-full bg-[#34c759] text-white"><Sf name="checkmark" className="size-3.5" /></span>;
+const SMALL: Record<Body, string> = { woman: "girl", man: "boy" };
 /** Pictures of what there is, cut from one strip. */
-const Tiles = ({ kind, body, now, name, pick }: { kind: Kind; body: Body; now: string; name: (id: string, k: number) => string; pick: (id: string) => void }) => {
-  const all = choices[kind][body], strip = files[`./pictures/${kind}-${body}.webp`];
+const Tiles = ({ kind, body, only, now, name, pick }: { kind: Kind; body: Body; /** Those that he can have at his age. */ only?: readonly string[]; now: string; name: (id: string, k: number) => string; pick: (id: string) => void }) => {
+  const small = only !== undefined && !choices[kind][body].includes(only[0]), all = small ? only : choices[kind][body], strip = files[`./pictures/${kind}-${small ? SMALL[body] : body}.webp`];
   return (
-    <ul className="grid grid-cols-[repeat(auto-fill,minmax(5.75rem,1fr))] gap-2.5">{all.map((id, k) => (
+    <ul className="grid grid-cols-[repeat(auto-fill,minmax(5.75rem,1fr))] gap-2.5">{all.map((id, k) => (!only || only.includes(id)) && (
       <li key={id}><button type="button" aria-label={name(id, k)} aria-current={id === now || undefined} onClick={() => pick(id)} className={cn("relative block w-full overflow-hidden rounded-2xl bg-muted transition-[scale] duration-120 ease-sheet hover:bg-pressed active:scale-97 motion-reduce:transition-none", FOCUS, id === now && "bg-pressed")}>
         <span className={cn("block w-full", kind === "faces" || kind === "hairs" ? "aspect-square" : "aspect-192/223")} style={{ background: `url(${strip}) ${(k / (all.length - 1)) * 100}% 0 / ${all.length * 100}% 100%` }} />
         {id === now && <Check />}
@@ -49,38 +56,55 @@ const patch = (kind: "tops" | "trousers", body: Body, id: string): CSSProperties
 const Pills = <T extends string>({ all, now, pick }: { all: Record<T, string>; now: string; pick: (id: T) => void }) => (
   <ul className="flex flex-wrap gap-2.5">{(Object.entries(all) as [T, string][]).map(([id, name]) => <li key={id}><Button variant="ghost" aria-current={id === now || undefined} onClick={() => pick(id)} className={cn("h-11 rounded-full bg-muted px-5 text-[.9375rem] font-semibold", FOCUS, id === now && "bg-foreground! text-background!")}>{name}</Button></li>)}</ul>
 );
-const Bodies = ({ now, pick }: { now: Body; pick: (body: Body) => void }) => (
-  <ul className="flex gap-3">{(Object.entries(says.bodies) as [Body, string][]).map(([body, name]) => (
-    <li key={body}><button type="button" aria-current={body === now || undefined} onClick={() => pick(body)} className={cn("relative block w-40 overflow-hidden rounded-2xl bg-muted pb-3 text-[.9375rem] font-semibold transition-[scale] duration-120 ease-sheet hover:bg-pressed active:scale-97 motion-reduce:transition-none", FOCUS, body === now && "bg-pressed")}><img src={files[`./pictures/${choices.faces[body][0]}.webp`]} alt="" width={320} height={400} draggable={false} className="mb-3 aspect-4/5 w-full object-cover" />{name}{body === now && <Check />}</button></li>))}</ul>
+const Bodies = ({ now, age, pick }: { now: Body; age: Age; pick: (body: Body) => void }) => (
+  <ul className="flex gap-3">{(Object.entries(isYoung(age) ? says.children : says.bodies) as [Body, string][]).map(([body, name]) => (
+    <li key={body}><button type="button" aria-current={body === now || undefined} onClick={() => pick(body)} className={cn("relative block w-40 overflow-hidden rounded-2xl bg-muted pb-3 text-[.9375rem] font-semibold transition-[scale] duration-120 ease-sheet hover:bg-pressed active:scale-97 motion-reduce:transition-none", FOCUS, body === now && "bg-pressed")}><img src={files[`./pictures/${isYoung(age) ? facesAt(age, body)[0] : choices.faces[body][0]}.webp`]} alt="" width={320} height={400} draggable={false} className="mb-3 aspect-4/5 w-full object-cover" />{name}{body === now && <Check />}</button></li>))}</ul>
+);
+const DRESSED = ["none", ...COSTUMES] as const;
+/** Everything at once from head to foot; the first tile is his own clothes. */
+const Costumes = ({ r }: { r: Recipe }) => (
+  <ul className="grid grid-cols-[repeat(auto-fill,minmax(5.75rem,1fr))] gap-2.5">{DRESSED.map((id, k) => { const name = id === "none" ? says.page.own : nameOf(id, r.body); return (
+    <li key={id}><button type="button" aria-current={id === r.costume || undefined} onClick={() => change({ costume: id })} className={cn("relative flex h-full w-full flex-col overflow-hidden rounded-2xl bg-muted pb-2 text-[.8125rem] leading-4 font-semibold transition-[scale] duration-120 ease-sheet hover:bg-pressed active:scale-97 motion-reduce:transition-none", FOCUS, id === r.costume && "bg-pressed")}>
+      <span aria-hidden className="block aspect-192/223 w-full" style={{ background: `url(${files[`./pictures/costumes-${isYoung(r.age) ? SMALL[r.body] : r.body}.webp`]}) ${(k / (DRESSED.length - 1)) * 100}% 0 / ${DRESSED.length * 100}% 100%` }} />
+      <span className="flex flex-1 items-center justify-center px-1.5 pt-1.5 text-center text-balance">{name}</span>
+      {id === r.costume && <Check />}
+    </button></li>); })}</ul>
 );
 /** What covers his own clothes outside at this moment. */
-const over = (r: Recipe): string | null => (past() ? says.page.old : coated(rowOf(tailor(r)), chillOf(world.get().month, skies().snow)) ? says.page.winter : null);
+const over = (r: Recipe): string | null => (r.costume !== "none" ? says.page.covers : past() ? says.page.old : coated(rowOf(tailor(r)), chillOf(world.get().month, skies().snow)) ? says.page.winter : null);
 const Clothes = ({ r }: { r: Recipe }) => {
   const { top, bottom, colour, ...page } = says.page, covered = over(r), low = isWhole(r.top) ? null : r.trousers;
   return <>
+    <Part title={says.page.costumes}><Costumes r={r} /></Part>
     {covered && <p className="mb-5 text-sm text-muted-foreground">{covered}</p>}
-    <Part title={top}><Tiles kind="tops" body={r.body} now={r.top} name={(id) => said(says.tops, id)} pick={(id) => change({ top: id, topColour: "own" })} /></Part>
+    {!isYoung(r.age) && <><Part title={top}><Tiles kind="tops" body={r.body} now={r.top} name={(id) => said(says.tops, id)} pick={(id) => change({ top: id, topColour: "own" })} /></Part>
     <Part title={colour}><Dots own={<Own says={says.colours.own} on={r.topColour === "own"} look={patch("tops", r.body, r.top)} pick={() => change({ topColour: "own" })} />} all={rows.colours} now={r.topColour} name={(id) => says.colours[id]} pick={(topColour) => change({ topColour })} /></Part>
     {low && <><Part title={bottom}><Tiles kind="trousers" body={r.body} now={low} name={(id) => said(says.trousers, id)} pick={(id) => change({ trousers: id, trousersColour: "own" })} /></Part>
-      <Part title={colour}><Dots own={<Own says={says.colours.own} on={r.trousersColour === "own"} look={patch("trousers", r.body, low)} pick={() => change({ trousersColour: "own" })} />} all={rows.colours} now={r.trousersColour} name={(id) => says.colours[id]} pick={(trousersColour) => change({ trousersColour })} /></Part></>}
+      <Part title={colour}><Dots own={<Own says={says.colours.own} on={r.trousersColour === "own"} look={patch("trousers", r.body, low)} pick={() => change({ trousersColour: "own" })} />} all={rows.colours} now={r.trousersColour} name={(id) => says.colours[id]} pick={(trousersColour) => change({ trousersColour })} /></Part></>}</>}
   </>;
 };
 /** Everything he can choose about himself, and himself beside it, large. */
 export const Maker = ({ inside, head }: { inside: Inside; head: ReactNode }) => {
-  const r = useSyncExternalStore(world.on, () => world.get().who), [part, go] = useState<(typeof PARTS)[number]>("body"), [table, know] = useState<Table | null>(null), { page } = says, had = useRef<Partial<Record<Body, Recipe>>>({});
+  const r = useSyncExternalStore(world.on, () => world.get().who), [chose, go] = useState<(typeof PARTS)[number]>("body"), [table, know] = useState<Table | null>(null), { page } = says, small = isYoung(r.age), parts = small ? SHORT : PARTS, part = parts.includes(chose) ? chose : "body", had = useRef<Partial<Record<Body, Recipe>>>({}), once = useRef<Partial<Record<`${Body} ${Age}`, Recipe>>>({});
   useEffect(() => { void measured().then(know, () => undefined); }, []);
   return (
     <div className="grid min-h-0 flex-1 gap-x-10 gap-y-4 max-lg:grid-rows-[42dvh_minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_minmax(22rem,40%)]">
       <Portrait sight={SIGHTS[part]} className="lg:order-2 lg:my-3" />
       <div ref={inside} tabIndex={-1} className="-mx-4 min-h-0 overflow-y-auto overscroll-contain px-4 pt-3 pb-14 scroll-pt-14 scroll-pb-18 outline-none [mask-image:linear-gradient(#0000,#000_.75rem,#000_calc(100%-3.5rem),#0000)]">
         {head}
-        <ul className="mb-6 -ml-3 flex flex-wrap gap-1">{PARTS.map((id) => <li key={id}><Button variant="ghost" aria-current={id === part || undefined} onClick={() => go(id)} className={cn("h-10 rounded-full px-4 text-[.9375rem] max-sm:px-3 font-semibold", FOCUS, id === part && "bg-pressed")}>{says.parts[id]}</Button></li>)}</ul>
-        {part === "body" && <Part><Bodies now={r.body} pick={(body) => { if (body === r.body) return; had.current[r.body] = r; world.set({ who: bodied(r, body, had.current[body]) }); }} /></Part>}
+        <ul className="mb-6 -ml-3 flex flex-wrap gap-1">{parts.map((id) => <li key={id}><Button variant="ghost" aria-current={id === part || undefined} onClick={() => go(id)} className={cn("h-10 rounded-full px-4 text-[.9375rem] max-sm:px-3 font-semibold", FOCUS, id === part && "bg-pressed")}>{says.parts[id]}</Button></li>)}</ul>
+        {part === "body" && <Part><Bodies now={r.body} age={r.age} pick={(body) => { if (body === r.body) return; had.current[r.body] = r; world.set({ who: bodied(r, body, had.current[body]) }); }} /></Part>}
+        {part === "body" && <Part title={page.age}>
+          <Pills all={AGED} now={r.age} pick={(age) => { if (age === r.age) return; once.current[`${r.body} ${r.age}`] = r; world.set({ who: grown(r, age, once.current[`${r.body} ${age}`]) }); }} />
+          {ages[r.age].old && <div className="mt-4"><Pills all={{ on: page.cane }} now={r.cane ? "on" : ""} pick={() => change({ cane: !r.cane })} /></div>}
+        </Part>}
         {part === "face" && <>
-          <Part title={says.parts.face}><Tiles kind="faces" body={r.body} now={r.face} name={(_, k) => `Face ${k + 1}`} pick={(face) => change({ face, eyes: "own", beard: "own" })} /></Part>
+          <Part title={says.parts.face}><Tiles kind="faces" body={r.body} only={facesAt(r.age, r.body)} now={r.face} name={(_, k) => `Face ${k + 1}`} pick={(face) => change({ face, eyes: "own", beard: "own" })} /></Part>
+          {!small && <>
           <Part title={page.eyes}><Dots all={EYES} now={r.eyes} name={(id) => said(says.eyes, id)} pick={(eyes) => change({ eyes })} /></Part>
           {r.body === "man" && !rows.beards.includes(r.face) && <Part title={page.beard}><Pills all={says.beards} now={beardOf(r) ?? "own"} pick={(beard) => change({ beard })} /></Part>}
           <Part><Pills all={{ on: page.glasses }} now={r.glasses ? "on" : ""} pick={() => change({ glasses: !r.glasses })} /></Part>
+          </>}
         </>}
         {part === "skin" && <Part><Dots own={<Own says={says.hairColours.own} on={r.skin === "own"} hex={table?.[r.face].skin} pick={() => change({ skin: "own" })} />} all={rows.skins} now={r.skin} name={(_, k) => `Skin tone ${k + 1}`} pick={(skin) => change({ skin })} /></Part>}
         {part === "hair" && <>

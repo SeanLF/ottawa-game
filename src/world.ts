@@ -1,5 +1,6 @@
 import { me } from "./core";
 import flows from "./flow.json";
+import { allowed } from "./you/young.ts";
 import { restored, shape, type State } from "./state";
 import { versionOf } from "./versions";
 import { climate, monthOf, type Season } from "./calendar";
@@ -12,13 +13,13 @@ const first = () => restored(url.has("still") ? {} : { ...saved() as object, gam
   ...((url.has("hour") || url.has("month")) && { now: false }), ...(url.has("now") && { now: true }), ...(url.has("dream") && { style: url.get("dream") === "1" ? "solarpunk" : "today" }), ...(url.has("style") && { style: url.get("style") }), ...(!url.has("hour") && versionOf(url.get("style") as State["style"])?.hour !== undefined && { hour: versionOf(url.get("style") as State["style"])?.hour, now: false }),
   ...(url.has("game") && { game: url.get("game") }), ...(url.has("ride") && { ride: url.get("ride") }), ...(url.has("fly") && { fly: url.get("fly") }), ...(url.has("camera") && { camera: url.get("camera") }),
 });
-let state: State = first(), gooseClock: Pick<State, "hour" | "now"> | null = null;
+let state: State = allowed(first()), gooseClock: Pick<State, "hour" | "now"> | null = null;
 export const world = {
   get: () => state,
   set: (more: Partial<State>) => {
     const old = state, next = shape.safeParse({ ...old, ...(("hour" in more || "month" in more) && { now: false }), ...more });
     if (!next.success) return;
-    state = next.data;
+    state = allowed(next.data);
     if (state.game === "goose" && !gooseClock) gooseClock = { hour: old.hour, now: old.now };
     if (!url.has("still")) {
       localStorage.setItem(KEY, JSON.stringify({ ...state, ...gooseClock, game: undefined }));

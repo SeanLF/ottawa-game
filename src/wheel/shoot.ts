@@ -1,3 +1,4 @@
+import { COSTUMES } from "../you/costumes.ts";
 import { WORKS_LIST } from "../street/works";
 import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
@@ -14,6 +15,9 @@ import { type Move, rows as moves } from "../emotes/rows.ts";
 import { MINE } from "../people/mine.ts";
 import { type Act, figure, HEAD } from "../player/figure";
 import { MOVES } from "../player/gait.ts";
+import { fauna } from "../wild/draw.ts";
+import type { Kind as Beast } from "../wild/loft.ts";
+import { poseOf, type Stance } from "../wild/pose.ts";
 import { rows, type Vehicle } from "../player/move.ts";
 import { drawers } from "../rides";
 import { marker, mask } from "../games/paintball/kit.ts";
@@ -24,12 +28,14 @@ import { made as guns, metal as steel } from "../games/zombies/made.ts";
 import { moving } from "../games/zombies/weapon";
 import { shapes, stuff } from "../melee/shapes";
 import { jet } from "../planes/jet";
-import { firstOf } from "../taking/garage.ts";
+import { firstOf, type Own } from "../taking/garage.ts";
+import { KINDS as PLANES } from "../planes/hull.ts";
 import { rides } from "../taking/taking.ts";
 import { garage, packed, type Vehicle as Make } from "../wheels";
 import { lever } from "../crawler.ts";
 import { world } from "../world";
 import { lookOf } from "../you/look.ts";
+import { ages, facesAt } from "../you/ages.ts";
 import { type Body, choices, ready, settled } from "../you/recipe.ts";
 
 /** Makes the wheel's pictures out of the city's own models: run src/wheel/shoot.py. */
@@ -69,9 +75,9 @@ const shown = async (making: (scene: THREE.Scene) => Promise<Drawer>, fast: numb
 const ride = (id: Vehicle, ...how: Parameters<typeof shown> extends [unknown, unknown, ...infer R] ? R : never) => shown((scene) => drawers[rows[id].draw](scene, rows[id]), rows[id].cruise * 0.6, ...how);
 const flyer = (id: Fly, fast: number, ...how: Parameters<typeof shown> extends [unknown, unknown, ...infer R] ? R : never) => shown((scene) => flights[id](scene, flyers[id]), fast, ...how);
 /** Something from the street in its own colour, as a slot of the garage gives it to him: a cart with its horse, everything else with nobody in it. */
-const own = async (id: string, eye: [number, number, number], high: number, tall: number, along = 0): Promise<void> => {
-  const { model, paint } = firstOf(id) ?? { model: "", paint: "" }, row = rows[rides.takes[model]?.ride as Vehicle];
-  if (!row) { const { now } = jet; jet.now = { id: -1, kind: 3, coat: 0.3, x: 0, y: 0, z: 0, way: 0 }; await flyer("jet", 0, eye, high, tall, 7, along); jet.now = now; return; }
+const own = async (id: string, eye: [number, number, number], high: number, tall: number, along = 0, one2?: Own): Promise<void> => {
+  const { model, paint } = one2 ?? firstOf(id) ?? { model: "", paint: "" }, row = rows[rides.takes[model]?.ride as Vehicle];
+  if (!row) { const { now } = jet; jet.now = { id: -1, kind: Math.max(0, PLANES.findIndex((k) => k.says === model)), coat: 0.3, x: 0, y: 0, z: 0, way: 0 }; await flyer("jet", 0, eye, high, tall, 7, along); jet.now = now; return; }
   if (row.draw === "carriage") { await shown((scene) => drawers.carriage(scene, { ...row, model, paint }), row.cruise * 0.6, eye, high, tall, 7, along); return; }
   const lists = await Promise.all(["index", "school-1", "police-1", "rescue-1", WORKS_LIST, "machines-4", "small-4"].map(async (name) => (await (await fetch(`/models/rides/${name}.json`)).json()) as Make[])), one = lists.flat().find((v) => v.id === model);
   if (!one) throw new Error(`no ${model}`);
@@ -146,35 +152,36 @@ const him = async (id: Move, at: number, face: number, eye: [number, number, num
 };
 /** One of those he can be, from the waist up, all in the same light and frame. */
 const you = async (id: string) => {
-  world.set({ month: 7, now: false, who: ready(id) });
+  const small = id.includes("_Child_"), by = small ? ages.child.size : 1;
+  world.set({ month: 7, now: false, who: { ...ready(id), age: small ? "child" : "adult" } });
   const { bones, frames, acts } = (await (await fetch(`/models/folk/${MOVES}.json`)).json()) as { bones: number; frames: number; acts: { stand: Act } }, one = await figure(MINE.body, bones, frames, { value: 0 }, MOVES, false, true), scene = stage();
   one.play(acts.stand, 0);
   one.whole.rotation.y = 0.32;
   scene.add(one.whole);
   await wait(500);
-  taken(scene, [0, 0.03, 1], 1.45, 0.86);
+  taken(scene, [0, 0.03, 1], 1.45 * by, 0.86 * by);
 };
 /** What can be chosen for a body, side by side on one strip: every face as it is, everything else on the same person. */
-const strip = async (kind: keyof typeof choices, body: Body, w = 192) => {
-  const { high, tall, turn, wide } = { faces: { high: 0, tall: 0.34, turn: 0.3, wide: 1 }, hairs: { high: -0.06, tall: 0.5, turn: 1.05, wide: 1 }, tops: { high: 1.2, tall: 0.8, turn: 0.3, wide: 0.86 }, trousers: { high: 0.5, tall: 1.16, turn: 0.3, wide: 0.86 } }[kind];
-  const all = choices[kind][body], h = Math.round(w / wide), { bones, frames, acts } = (await (await fetch(`/models/folk/${MOVES}.json`)).json()) as { bones: number; frames: number; acts: { stand: Act } }, first = ready(choices.faces[body][0]);
+const strip = async (kind: keyof typeof choices | "costumes", body: Body, w = 192, turned = 0, near = false, small = false) => {
+  const by = small ? ages.child.size : 1, { high, tall, turn, wide } = { faces: { high: 0, tall: 0.34, turn: 0.3, wide: 1 }, hairs: { high: -0.06, tall: 0.5, turn: 1.05, wide: 1 }, tops: { high: 1.2, tall: 0.8, turn: 0.3, wide: 0.86 }, trousers: { high: 0.5, tall: 1.16, turn: 0.3, wide: 0.86 }, costumes: near ? { high: 1.56, tall: 0.62, turn: 0.3, wide: 0.86 } : { high: 0.97, tall: 2.08, turn: 0.3, wide: 0.86 } }[kind];
+  const all: readonly string[] = kind === "costumes" ? ["none", ...COSTUMES] : small ? facesAt("child", body) : choices[kind][body], h = Math.round(w / wide), { bones, frames, acts } = (await (await fetch(`/models/folk/${MOVES}.json`)).json()) as { bones: number; frames: number; acts: { stand: Act } }, first = small ? { ...ready(facesAt("child", body)[0]), age: "child" as const } : ready(choices.faces[body][0]);
   world.set({ month: 7, now: false, style: "today", who: first });
   const one = await figure(MINE.body, bones, frames, { value: 0 }, MOVES, false, true, true), scene = stage(), skin = one.whole.children[0] as THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>, head = new THREE.Vector3();
-  one.whole.rotation.y = turn;
+  one.whole.rotation.y = turn + turned;
   scene.add(one.whole);
   renderer.setSize(w * all.length, h);
   renderer.setScissorTest(true);
   for (const [k, id] of all.entries()) {
-    const who = kind === "faces" ? settled(ready(id)) : { ...first, [{ hairs: "hair", tops: "top", trousers: "trousers" }[kind]]: id, ...(kind === "tops" && { trousers: id }) };
+    const who = kind === "faces" ? settled({ ...ready(id), age: first.age }) : { ...first, [{ hairs: "hair", tops: "top", trousers: "trousers", costumes: "costume" }[kind]]: id, ...(kind === "tops" && { trousers: id }) };
     world.set({ who });
-    const look = await lookOf(who);
-    while (skin.geometry !== look.summer || skin.material.map !== look.map) { one.play(acts.stand, 0); await wait(16); }
+    const look = await lookOf(who), shape = look.costume ? await look.in(look.costume.model) : look.summer;
+    while (skin.geometry !== shape || skin.material.map !== look.map) { one.play(acts.stand, 0); await wait(16); }
     await wait(200);
     one.play(acts.stand, 0);
-    const middle = kind === "faces" || kind === "hairs" ? head.copy(one.skull).applyMatrix4(one.joint(HEAD, new THREE.Matrix4())).y + high : high;
+    const middle = kind === "faces" || kind === "hairs" ? head.copy(one.skull).applyMatrix4(one.joint(HEAD, new THREE.Matrix4())).y + high : high * by;
     renderer.setViewport(k * w, 0, w, h);
     renderer.setScissor(k * w, 0, w, h);
-    taken(scene, [0, 0.03, 1], middle, tall, 0, wide);
+    taken(scene, [0, 0.03, 1], middle, kind === "faces" ? tall : tall * by, 0, wide);
   }
   renderer.setScissorTest(false);
 };
@@ -196,7 +203,18 @@ const rack = async (names: string[]) => {
   }
   return told.join("\n");
 };
+/** A wild animal in one of its stances. */
+const beast = async (kind: Beast, stance: Stance, face: number, eye: [number, number, number], high: number, tall: number, along = 0): Promise<void> => {
+  const scene = stage(), all = await fauna(scene), camera = new THREE.PerspectiveCamera(), { turns, pitch } = poseOf(kind, stance);
+  camera.position.set(0, 1, 4);
+  camera.lookAt(0, 0, 0);
+  camera.updateMatrixWorld();
+  all.from(camera);
+  all.put({ kind, x: 0, y: 0, z: 0, face, size: 1, tint: 0.5, phase: 0, stride: 0, flap: 0, beat: 0, roll: 0, turns, pitch, yaw: 0, sit: 0, open: 0, aloft: false });
+  all.show();
+  taken(scene, eye, high, tall, along);
+};
 /** Whose clothes and machines the next pictures show. */
 const era = (style: ReturnType<typeof world.get>["style"]): void => { world.set({ style }); };
-Object.assign(window, { shoot: { era, own, ride, flyer, body, thing, blade, made, rack, him, you, strip } });
+Object.assign(window, { shoot: { era, beast, own, ride, flyer, body, thing, blade, made, rack, him, you, strip } });
 document.body.dataset.ready = "";

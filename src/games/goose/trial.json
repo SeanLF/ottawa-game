@@ -1,16 +1,17 @@
 {
   "hour": 2, "offer": 7, "reach": 2.2, "map": 40, "sprint": 5.7, "startle": 3.6,
   "walk": 3.15, "run": 3.8, "flee": 1.4, "eat": 1.2, "browse": 1.6, "browseEvery": 23,
-  "honkEvery": 8, "gap": 1.4, "trail": 0.65, "beam": 14, "angle": 0.27, "caught": 1.05,
-  "patrol": 1.15, "listen": 7, "escort": 5, "bonus": 240, "reward": 150,
+  "honkEvery": 8, "gap": 1.4, "trail": 0.65, "patrol": 1.5, "escort": 5, "bonus": 240, "reward": 150,
   "bird": [418, 554, 2],
   "loops": [
-    [[396, 557], [389, 568], [375, 582], [386, 573]],
-    [[430, 560], [440, 565], [445, 568], [438, 567]]
+    { "level": 0, "path": [[396, 557], [389, 568], [375, 582], [386, 573]] },
+    { "level": 1, "path": [[408, 546], [420, 542], [421, 528], [430, 525], [442, 516], [425, 505], [442, 516], [430, 525], [421, 528], [420, 542]] },
+    { "level": 1, "path": [[484, 456], [512, 448], [540, 448], [530, 430], [500, 430]] },
+    { "level": 2, "path": [[430, 560], [440, 565], [445, 568], [438, 567]] }
   ],
   "says": [
     "Get fries from the food court",
-    "Find the goose, floor 2",
+    "Take the fries to the goose",
     "Lead it to the doors"
   ]
 }

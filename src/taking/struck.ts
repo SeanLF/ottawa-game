@@ -15,3 +15,15 @@ export const struck = (b: Rolling, him: Spot & { vx: number; vy: number }): Blow
   const on = full ? speed * carries : b.v * graze * 0.5, out = side * (full ? aside * Math.min(1, Math.abs(l) / (b.wide / 2)) : aside) * Math.min(speed, 8);
   return { speed, vx: b.dx * on - b.dy * out, vy: b.dy * on + b.dx * out, up: Math.min(up.most, up.from + speed * up.each) };
 };
+/** How long a driver has, in seconds, before he meets a child: from there on he stands, and the metres that he leaves in any case. */
+const SEEN = 0.55, ROOM = 1.1;
+/** Whether something is so near before a child that it has to stand this moment. */
+export const halts = (b: Rolling, him: Spot): boolean => {
+  const ex = him.x - b.x, ey = him.y - b.y, a = ex * b.dx + ey * b.dy, l = Math.abs(ey * b.dx - ex * b.dy);
+  return a > b.rear - body && a < b.front + ROOM + b.v * SEEN && l < b.wide / 2 + body + 0.25;
+};
+/** Where a child stands beside it, the nearer side first. */
+export const jumps = (b: Rolling, him: Spot): Spot[] => {
+  const ex = him.x - b.x, ey = him.y - b.y, a = ex * b.dx + ey * b.dy, l = ey * b.dx - ex * b.dy, near = l < 0 ? -1 : 1, out = b.wide / 2 + body + 0.35;
+  return [near, -near].map((s) => ({ x: b.x + b.dx * a - b.dy * s * out, y: b.y + b.dy * a + b.dx * s * out }));
+};

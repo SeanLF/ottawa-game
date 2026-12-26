@@ -1,3 +1,4 @@
+import { chosen } from "../you/who";
 import { alarm } from "../alarm.ts";
 import { see, show } from "../chrome/view";
 import { input } from "../controls";
@@ -39,7 +40,7 @@ export const armed = (crowd: Folk, view: Site["view"], law: { is: (p: Person) =>
   let last: ArmId = "pistol";
   /** Whom a hard blow threw, and how fast he still slides. */
   const flung = new Map<Person, { vx: number; vy: number; up: number; since: number }>(), highOf = (p: Person): number => { const f = flung.get(p), t = f ? uni.uT.value - f.since : 0; return f ? Math.max(0, f.up * t - 4.9 * t * t) : 0; };
-  const out = (): boolean => { const id = see("hand"); if (isArm(id)) last = id; return isArm(id); }, /** What he had last, or what this city has instead of it. */ mine = (): ArmId => (out() ? last : armOf(last, world.get().style)), hand = (on: boolean): void => { if (on !== out()) show("hand", on ? mine() : "empty"); };
+  const out = (): boolean => { const id = see("hand"); if (isArm(id)) last = id; return isArm(id); }, /** What he had last, or what this city has instead of it. */ mine = (): ArmId => (out() ? last : armOf(last, world.get().style, "none", chosen().age)), hand = (on: boolean): void => { if (on !== out()) show("hand", on ? mine() : "empty"); };
   let taught: boolean | null = null, came = false, lowers = -9, asked = false, rests = false, bang: Fright["bang"] = null, gun: Rack<Target> | null = null;
   alarm.on(({ kind, x, y, t: at }) => { if (kind === "blast") bang = { x, y, t: at, far: FLEES_FIRE }; if (kind === "glass" && gun) for (const p of crowd.people) if (Math.hypot(p.x - x, p.y - y) < DUCKS && !hit.has(p) && !law.is(p)) ducked.set(p, at + ((p.own * 0.618) % 1) * 0.3); });
   const heard = (p: Person): { left: number; far: number } => ({ left: Math.sin(Math.atan2(p.y - me.y, p.x - me.x) - me.look), far: Math.hypot(p.x - me.x, p.y - me.y) });

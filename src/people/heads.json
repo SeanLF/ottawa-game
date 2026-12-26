@@ -1,0 +1,21 @@
+{
+  "files": "head-1",
+  "window": [0.2, 0.08, 0.8, 0.705],
+  "iris": [0.263, 0.927],
+  "stops": 1.5,
+  "reach": 11,
+  "kept": 10,
+  "rests": 2000,
+  "depth": 0.75,
+  "down": 1,
+  "dull": 0.72,
+  "oily": 0.44,
+  "shine": 2.6,
+  "through": [0.42, 0.16, 0.1],
+  "glint": 0.14,
+  "eye": { "scale": 0.0451, "iris": 0.385, "pupil": 0.125, "deep": 0.11, "bulge": 0.9, "clean": 0.57, "white": 1.4, "shade": 0.72, "light": 1.45 },
+  "hollows": 0.8,
+  "paler": 0.38,
+  "soft": 0.5,
+  "crowd": { "most": 10 }
+}

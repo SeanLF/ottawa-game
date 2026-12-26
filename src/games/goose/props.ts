@@ -1,37 +1,25 @@
 import * as T from "three";
-import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { fauna } from "../../wild/draw";
+import { eased, type Held, poseOf, type Stance } from "../../wild/pose.ts";
 import type { Mood } from "./rules.ts";
 
-export const birdModel = async () => {
-  const { scene } = await new GLTFLoader().loadAsync("/models/folk/goose-1.glb");
-  scene.name = "Goose";
-  const part = (name: string) => {
-    const found = scene.getObjectByName(name);
-    if (!found) throw new Error(`goose-1.glb is missing ${name}`);
-    return found;
+const STANCE: Record<Mood, Stance> = { waiting: "stand", eating: "graze", following: "walk", browsing: "up", fleeing: "hiss" };
+/** The same Canada goose as on the lawns of the city, one of her. `gait` is 0 while she stands. */
+export const birdModel = async (scene: T.Scene) => {
+  const root = new T.Group(), draws = await fauna(root);
+  let held: Held = { ...poseOf("goose", "stand"), yaw: 0, sit: 0, open: 0 }, flap = 0;
+  root.name = "Goose";
+  scene.add(root);
+  return {
+    root,
+    show: ({ x, y, z, level }: { x: number; y: number; z: number; level: number | null }, face: number, clock: number, gait: number, mood: Mood, honks: boolean, dt: number) => {
+      const runs = mood === "fleeing", pose = poseOf("goose", honks ? "up" : mood === "waiting" && gait ? "walk" : STANCE[mood]), peck = mood === "eating" ? 0.12 * Math.sin(clock * 11) : 0;
+      held = eased(held, { turns: [pose.turns[0], pose.turns[1] + peck, pose.turns[2]], pitch: pose.pitch, tail: pose.tail, yaw: mood === "browsing" ? Math.sin(clock * 2.8) * 0.9 : 0, sit: 0, open: runs ? 0.85 : honks ? 0.3 : 0 }, 9, dt);
+      flap += dt * (runs ? 24 : 9);
+      draws.one({ ...held, kind: "goose", coat: "goose", x, y, z, face, size: 1, tint: 1.25, phase: gait * 2.2, stride: gait ? 1 : 0, flap, beat: runs ? 0.7 : 0.2, roll: 0, aloft: level !== null });
+    },
+    end: () => { draws.end(); root.removeFromParent(); },
   };
-  const body = part("body"), neck = part("neck"), left = part("wingL"), right = part("wingR"), footL = part("footL"), footR = part("footR");
-  neck.traverse((o) => {
-    if (!(o instanceof T.Mesh) || !(o.material instanceof T.MeshStandardMaterial) || o.material.color.g < 0.6) return;
-    o.scale.y *= 1.35;
-    o.position.y -= 0.012;
-    o.material.emissive.set(0xffe9cd);
-    o.material.emissiveIntensity = 0.24;
-  });
-  const animate = (clock: number, gait: number, mood: Mood, honk: boolean, dt: number) => {
-    const run = mood === "fleeing", stride = Math.sin(gait), moving = gait !== 0;
-    body.rotation.z = stride * (run ? 0.15 : 0.09);
-    body.position.y = 0.35 + (moving ? Math.abs(stride) * 0.035 : 0);
-    footL.rotation.x = stride * 0.62;
-    footR.rotation.x = -footL.rotation.x;
-    const head = mood === "eating" ? 1.35 + Math.sin(clock * 19) * 0.13 : honk ? 0.38 : run ? 0.73 : 0.01;
-    neck.rotation.x = T.MathUtils.damp(neck.rotation.x, head, 12, dt);
-    neck.rotation.y = mood === "browsing" ? Math.sin(clock * 2.8) * 0.58 : 0;
-    const wing = run ? 1.12 + Math.sin(gait * 2) * 0.22 : 0;
-    left.rotation.y = T.MathUtils.damp(left.rotation.y, wing, 12, dt);
-    right.rotation.y = -left.rotation.y;
-  };
-  return { scene, animate };
 };
 
 export const tray = () => {
@@ -49,20 +37,6 @@ export const tray = () => {
     group.add(fry);
   }
   return group;
-};
-
-export const flash = (reach: number, angle: number) => {
-  const beam = new T.Mesh(
-    new T.ConeGeometry(Math.tan(angle) * reach, reach, 32, 1, true).rotateX(-Math.PI / 2).translate(0, 0, reach / 2),
-    new T.ShaderMaterial({
-      side: T.FrontSide, transparent: true, blending: T.AdditiveBlending, depthWrite: false,
-      uniforms: { reach: { value: reach } },
-      vertexShader: "varying vec3 normalAt; varying vec3 eye; varying float along; void main() { vec4 p = modelViewMatrix * vec4(position, 1.); normalAt = normalMatrix * normal; eye = -p.xyz; along = position.z; gl_Position = projectionMatrix * p; }",
-      fragmentShader: "uniform float reach; varying vec3 normalAt; varying vec3 eye; varying float along; void main() { float soft = abs(dot(normalize(normalAt), normalize(eye))); float glow = smoothstep(0., 1.3, along) * (1. - smoothstep(reach * .6, reach, along)); gl_FragColor = vec4(1., .84, .57, soft * glow * .44); }",
-    }),
-  );
-  beam.name = "Flashlight beam";
-  return beam;
 };
 
 export const dispose = (object: T.Object3D) => {

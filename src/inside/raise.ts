@@ -1,4 +1,4 @@
-import { type Blueprint, beside, type Box, edgesOf, gaps, heightOf, sidesOf, through } from "./blueprint.ts";
+import { type Blueprint, beside, type Box, doorsOf, edgesOf, gaps, heightOf, sidesOf, through } from "./blueprint.ts";
 import { fit, hangs, type Kit, type Laid } from "./fittings.ts";
 import { glasshouse } from "./glasshouse.ts";
 import { lancet } from "./gothic.ts";
@@ -10,6 +10,8 @@ import { fan } from "./rotunda.ts";
 import { shaftUp } from "./shaft.ts";
 import type { Tint } from "./shell.ts";
 import { tent } from "./tent.ts";
+import { girders } from "./girders.ts";
+import { trusses, under } from "./truss.ts";
 import { arcAt, barrel, underArch, underBays, type Vault } from "./vault.ts";
 import { yardUp } from "./yard.ts";
 
@@ -29,7 +31,7 @@ const teeth = (m: Mason, [ax, ay, bx, by]: Segment, up: number, tint: Tint, step
 /** Where along a wall something begins and ends, as a hole in it. */
 const holesOf = (h: Shape, r: Room, wall: Segment): Hole[] => {
   const own = (boxes: readonly { box: Box; high: number; round?: boolean; pointed?: boolean }[]): Hole[] => boxes.flatMap(({ box, high, round, pointed }) => gaps(wall, [box]).map(([a, b]) => ({ at: (a + b) / 2, half: (b - a) / 2, low: 0, top: Math.min(high, r.high), round: round === true, pointed })));
-  return own([...h.ways.filter((w) => w.level === r.level), ...h.stairs.filter((s) => s.levels.includes(r.level)).map((s) => ({ box: s.box, high: r.high })), ...(h.door.level === r.level ? [{ box: [-h.door.open, 0, h.door.open, h.door.thick] as Box, high: h.door.high }] : [])]);
+  return own([...h.ways.filter((w) => w.level === r.level), ...h.stairs.filter((s) => s.levels.includes(r.level)).map((s) => ({ box: s.box, high: r.high })), ...(h.door.level === r.level ? doorsOf(h) : [])]);
 };
 /** An outline that stands on the floor, with the doorways cut out of its foot. */
 /** The panels under a height, with the lower parts of the windows cut out of their upper edge. */
@@ -44,6 +46,7 @@ const topOf = (r: Room, side: Edge | undefined, wall: Segment): Point[] => {
   if (c.kind === "barrel") return ends ? underArch(long, c.spring, c.radius) : underBays(long, c, wall[0], side === "front" ? 1 : -1);
   if (c.kind === "arc") return ends ? [[0, 0], [long, 0], ...Array.from({ length: CURVE + 1 }, (_, k): Point => { const s = long * (1 - k / CURVE); return [s, arcAt(c.spring, r.high, long, s - long / 2)]; })] : [[0, 0], [long, 0], [long, c.spring], [0, c.spring]];
   if (c.kind === "nave" && !ends) return gable(long, c, r.high);
+  if (c.kind === "trusses") return side === "front" || side === "back" ? under(long, c.low, r.high) : [[0, 0], [long, 0], [long, c.low], [0, c.low]];
   if (c.kind === "tent" || c.kind === "glass") return [[0, 0], [long, 0], [long, c.low], [0, c.low]];
   const high = c.kind === "nave" || c.kind === "fan" ? c.low : r.high;
   if (c.kind === "dome") return [[0, 0], [long, 0], [long, c.spring], ...Array.from({ length: CURVE + 1 }, (_, k): Point => { const u = 1 - 2 * k / CURVE; return [long * (1 + u) / 2, c.spring + lancet(u) * (c.side - c.spring)]; }), [0, c.spring]];
@@ -108,6 +111,8 @@ const ceil = (kit: Kit, r: Room, z: number): void => {
   if (c.kind === "beams") { beams(kit, r, z, c); return; }
   if (c.kind === "tent") { tent(kit, r.box, sidesOf(r), z, c.low, r.high); return; }
   if (c.kind === "glass") { glasshouse(kit, r.box, sidesOf(r), z, c.low, r.high, c.bay); return; }
+  if (c.kind === "trusses") { trusses(kit, r.box, z, c.low, r.high, c.bays); return; }
+  if (c.kind === "girders") { girders(kit, r.box, z, r.high, c as Parameters<typeof girders>[4]); return; }
   if (c.kind === "tray") { tray(kit, r, z, c.border, c.deep); return; }
   if (c.kind !== "flat" && c.kind !== "arc") return;
   if (c.kind === "flat") { kit.trim.quad([[x0, y0, z + r.high], [x1, y0, z + r.high], [x1, y1, z + r.high], [x0, y1, z + r.high]], [[0, 0], [1, 0], [1, 1], [0, 1]], GREY(0.95)); return; }
@@ -177,7 +182,7 @@ const stairsUp = (kit: Kit, h: Shape): void => {
   }
 };
 const waysUp = (kit: Kit, h: Shape): void => {
-  const all = [...h.ways, { box: [-h.door.open, 0, h.door.open, h.door.thick] as Box, level: h.door.level, high: h.door.high, round: false }];
+  const all = [...h.ways, ...doorsOf(h).map((d) => ({ ...d, level: h.door.level, round: false }))];
   for (const w of all) {
     const [x0, y0, x1, y1] = w.box, z = heightOf(h, w.level), deep = h.rooms.some((r) => r.level === w.level && (Math.abs(r.box[3] - y0) < 0.1 || Math.abs(r.box[1] - y1) < 0.1) && r.box[0] < (x0 + x1) / 2 && r.box[2] > (x0 + x1) / 2), wall: Segment = deep ? [x0, y1, x1, y1] : [x0, y1, x0, y0], long = longOf(wall), thick = deep ? y1 - y0 : x1 - x0;
     kit[h.lined].reveal(deep ? wall : [x1, y0, x1, y1], z, { at: long / 2, half: long / 2, low: 0, top: w.high, round: w.round, pointed: "pointed" in w && w.pointed }, deep ? thick : -thick, GREY(0.88));

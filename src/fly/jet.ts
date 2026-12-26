@@ -32,7 +32,7 @@ export const jet = async (scene: THREE.Scene, _row: Flyer): Promise<Drawer> => {
     all.add(whole);
     return { whole, coat };
   });
-  const { glass, fires = [] } = shapes[FIGHTER], { id, bones } = await about(), him = await figure(id, bones, ROWS, floor, "me-sits-2"), canopy = new THREE.Mesh(glass, clear()), hot = flame(), heat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }), tails = fires.map(([x, y, z]) => { const m = new THREE.Mesh(hot, heat); m.position.set(x, y, z); return m; }), [ahead, high] = KINDS[FIGHTER].seat;
+  const { glass, fires = [] } = shapes[FIGHTER], { id, bones } = await about(), him = await figure(id, bones, ROWS, floor, "me-sits-2", false, false, false, "real"), canopy = new THREE.Mesh(glass, clear()), hot = flame(), heat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }), tails = fires.map(([x, y, z]) => { const m = new THREE.Mesh(hot, heat); m.position.set(x, y, z); return m; }), [ahead, high] = KINDS[FIGHTER].seat;
   him.whole.position.set(ahead - 0.1, high - SEAT, 0);
   him.whole.rotation.y = Math.PI / 2;
   canopy.renderOrder = 9;

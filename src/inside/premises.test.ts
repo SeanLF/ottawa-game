@@ -14,6 +14,7 @@ import { outlines } from "../houses/outline.ts";
 import type { Sign } from "../signs.ts";
 import { tradeOf } from "../shops/rules.ts";
 import { apart, planOf as hallPlan } from "./blueprint.ts";
+import { courted } from "./court.ts";
 import type { Piece, Put } from "./furnish.ts";
 import { guests } from "./guests.ts";
 import { HALLS } from "./halls.ts";
@@ -21,13 +22,14 @@ import { lanes } from "./lanes.ts";
 import { layout, planOf, sillAt } from "./layout.ts";
 import places from "./places.json" with { type: "json" };
 import { on, type Plan, type Point, type Segment } from "./plan.ts";
-import { before, boxOf, crosses, idOf, kindOf, kinds, paged, premises, type Front, type House, type Premise } from "./premises.ts";
+import { before, boxOf, claimed, crosses, idOf, kindOf, kinds, paged, premises, type Front, type House, type Premise } from "./premises.ts";
 import table from "./premises.json" with { type: "json" };
 import { ground as circles } from "./rounds.ts";
 import { greets, tillAt } from "./till.ts";
 
 const CITY = process.env.CITY ?? "http://127.0.0.1:8318", up = await fetch(`${CITY}/frame`).then((r) => r.ok, () => false), skip = up ? false : "the data server is away";
-const ask = async <T>(path: string): Promise<T> => (await fetch(CITY + path)).json() as Promise<T>, floats = (s: string): Float32Array => { const b = Buffer.from(s, "base64"); return new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + (b.byteLength & ~3))); };
+/** The long tests before a question outlast the server's patience with an idle connection: the second try opens a new one. */
+const ask = async <T>(path: string): Promise<T> => (await fetch(CITY + path).catch(() => fetch(CITY + path))).json() as Promise<T>, floats = (s: string): Float32Array => { const b = Buffer.from(s, "base64"); return new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + (b.byteLength & ~3))); };
 const SIZE = 128, WEST = -12, EAST = 11, SOUTH = -13, NORTH = 11, FREE = 0.45, CELL = 0.1;
 interface Raw { i: number; j: number; n: number; own: number[]; signs: Sign[]; walls: string; feet: string; ground: string; tops: string }
 const read = (t: Raw) => { const walls = floats(t.walls), feet = floats(t.feet), stands = standing(walls); return { ...t, signs: corrected(t.signs), walls, roofs: Uint8Array.from(Buffer.from(t.tops, "base64")), soil: floats(t.ground), stands, houses: t.own.map((own, k): House => ({ own, sides: outlines(walls, feet, k).filter((r) => r.from === 0).flatMap((r) => r.sides) })).filter((h) => h.sides.length) }; };
@@ -54,6 +56,13 @@ test("a room lies in its own house and in no other house or hall, and no two roo
   }
   for (const [k, p] of all.entries()) for (const q of all.slice(k + 1)) if (Math.hypot(p.at[0] - q.at[0], p.at[1] - q.at[1]) < 40 && crosses(boxOf(p), boxOf(q))) wrong.push(`${p.id} and ${q.id}`);
   assert.deepEqual(wrong.slice(0, 12), [], `${wrong.length} wrong`);
+});
+test("a shop far from the Rideau Centre has its room before the centre is built, because its plan alone says where it stands", { skip }, async () => {
+  const { outline } = await ask<Plan>("/indoor"), from = [410, 505], far = all.filter((p) => Math.hypot(p.at[0] - from[0], p.at[1] - from[1]) > 430);
+  assert.deepEqual(courted(await ask<Plan>("/indoor")).outline, outline);
+  assert.ok(far.length > all.length / 2);
+  assert.deepEqual(claimed("today", outline, []), [outline]);
+  assert.deepEqual([claimed("today", null, []), claimed("old", outline, [])], [null, null]);
 });
 test("one comes to every door from the street without a step", { skip }, () => {
   for (const p of all) for (let far = 0.6; far <= 2.4; far += 0.3) { const [x, y] = paged(p, 0, -far), z = ground(x, y); assert.ok(z !== null && Math.abs(z - p.street) <= table.step + 0.01, `${p.id}: ${z} beside ${p.street}`); assert.ok(!shut(x, y, p.own), `${p.id}: a house stands ${far} m before its door`); }
@@ -142,7 +151,7 @@ test("every kind names pieces, colours, hours and a trade that exist", () => {
     for (const w of k.walls) assert.ok(w in table.walls, `${k.id}: ${w}`);
     for (const f of k.floors) assert.ok(f in table.floors, `${k.id}: ${f}`);
     assert.ok(k.id === "bar" ? k.hours === 0 : day.rooms.some((r) => r.room === k.hours), `${k.id}: hours ${k.hours}`);
-    assert.ok(!k.trade || k.trade === "bar" || tradeOf(k.trade), `${k.id}: nothing to sell as ${k.trade}`);
+    assert.ok(k.trade === "bar" || tradeOf(k.trade || k.id), `${k.id}: nothing to sell`);
   }
 });
 test("two rooms that only touch do not cross", () => {

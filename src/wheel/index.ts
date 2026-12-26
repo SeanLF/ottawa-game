@@ -1,10 +1,14 @@
+import { chosen } from "../you/who";
+import { isYoung, mayFly, mayHold, mayRide, TOO_SMALL } from "../you/young.ts";
 import { cheat } from "../cheat.ts";
 import { learning } from "../chrome/learning.ts";
-import { see, show } from "../chrome/view";
+import { note, see, show } from "../chrome/view";
 import { input } from "../controls";
 import { uni } from "../core";
 import { waits } from "../taking/custody.ts";
+import { calledOf, pictureIdOf, same } from "../taking/garage.ts";
 import { shelf } from "../taking/shelf.ts";
+import { pictureOf } from "./pictures.ts";
 import { emotes } from "../emotes";
 import { sky } from "../fly/sky.ts";
 import { tempo } from "../games/tempo";
@@ -24,13 +28,15 @@ const RESTS = ["sheet", "tell", "find", "sizing"];
 const KEEP = "quick", SLOW = 0.18, STILL = 0.02, REACH = 70, KEYS = ["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth"];
 const saved = (): unknown => { try { return JSON.parse(localStorage.getItem(KEEP) ?? "[]"); } catch { return []; } };
 /** The word a slot waits for, such as snow, or null when he can take it now. */
-export const barred = (s: Slot): string | null => s.hand && s.hand !== "empty" ? waits(uni.uT.value) ?? barOn(world.get().ride, s.hand) : season(s);
+/** Something with a motor, a horse or a big plane, for somebody small. */
+const tooSmall = (s: Slot): boolean => { const { age } = chosen(); return isYoung(age) && (s.found !== undefined || (s.set?.ride !== undefined && !mayRide(age, s.set.ride)) || (s.set?.fly !== undefined && !mayFly(age, s.set.fly))); };
+export const barred = (s: Slot): string | null => tooSmall(s) ? TOO_SMALL : s.hand && s.hand !== "empty" ? waits(uni.uT.value) ?? barOn(world.get().ride, s.hand) : season(s);
 export const isHeld = (): boolean => waits(uni.uT.value) !== null;
 /** The whole line about what he waits for. */
-export const wants = (s: Slot): string | null => { const held = s.hand && s.hand !== "empty" ? waits(uni.uT.value) : null, word = barred(s); return held ? `Held, ${held}` : word && `Needs ${word.toLowerCase()}`; };
+export const wants = (s: Slot): string | null => { if (tooSmall(s)) return TOO_SMALL; const held = s.hand && s.hand !== "empty" ? waits(uni.uT.value) : null, word = barred(s); return held ? `Held, ${held}` : word && `Needs ${word.toLowerCase()}`; };
 const season = (s: Slot): string | null => (s.set?.ride ? waiting(rows, skies().snow)[s.set.ride] ?? null : null);
 /** What he has to take once is there from then on; before that there is nothing of it to see. */
-const here = (s: Slot): boolean => !(world.get().game === "goose" && s.hand && s.hand !== "empty") && (cheat.on || (known(s, world.get().style, world.get().game) && (!s.found || shelf.has(s.id) || (s.set?.fly === "jet" && jet.now !== null && lit(s)))));
+const here = (s: Slot): boolean => isYoung(chosen().age) && s.hand ? mayHold(chosen().age, s.hand) && world.get().game !== "goose" : !(world.get().game === "goose" && s.hand && s.hand !== "empty") && (cheat.on || (known(s, world.get().style, world.get().game) && (!s.found || shelf.has(s.id) || (s.set?.fly === "jet" && jet.now !== null && lit(s)))));
 /** The make under him now, if it is one of those he had to take. */
 const make = (): string | null => (jet.now ? KINDS[jet.now.kind].says : taken.now?.model ?? null);
 const wheeled = (s: Slot): boolean => (s.set?.ride !== undefined && s.set.ride !== "walk") || (s.found !== undefined && !s.set);
@@ -44,16 +50,28 @@ export const numberOf = (quick: readonly string[], s: Slot): number => { const o
 /** His words for it in this city. */
 export const aboutOf = (s: Slot): string => s.told?.[world.get().style] ?? s.about;
 /** What it is called there. */
-export const nameOf = (s: Slot): string => s.called?.[world.get().style] ?? s.says;
+export const nameOf = (s: Slot): string => { const own = s.own ?? (shelf.all(s.id).length > 1 ? shelf.of(s.id) : null); return (own && calledOf(own)) ?? s.called?.[world.get().style] ?? s.says; };
+export const seenAs = (s: Slot): string | undefined => { const own = s.own ?? shelf.of(s.id); return (own && pictureOf(pictureIdOf(own))) ?? pictureOf(s.id); };
+/** Every one of a sort by itself, as the menu shows them; the one he used last first. */
+export const eachOf = (s: Slot): Slot[] => { const has = shelf.all(s.id); return has.length > 1 ? has.toReversed().map((own) => ({ ...s, own })) : [s]; };
+export const keyOf = (s: Slot): string => (s.own ? `${s.id} ${s.own.model} ${s.own.paint}` : s.id);
+/** The next one of the sort that the wheel points at. */
+const another = (): void => {
+  const now = see("wheel"), s = now?.at == null ? null : slotsOf(now.page)[now.at], has = s ? shelf.all(s.id) : [];
+  if (!now || !s || has.length < 2) return;
+  shelf.gains(has[0]);
+  show("wheel", { ...now });
+};
 /** The pages that have something for him here. */
 export const open = (page: number): boolean => pages[page].slots.some(shows);
-export const lit = (s: Slot): boolean => s.found ? s.found.includes(make() ?? "") : isOn(s, { ...world.get(), fly: sky.up ? world.get().fly : null, ride: sky.up ? null : world.get().ride }, see("hand"));
+export const lit = (s: Slot): boolean => s.own ? s.own.model === make() && (jet.now !== null || (taken.now !== null && same(s.own, taken.now))) : s.found ? s.found.includes(make() ?? "") : isOn(s, { ...world.get(), fly: sky.up ? world.get().fly : null, ride: sky.up ? null : world.get().ride }, see("hand"));
 
 let last = all.get("pistol"), push: [number, number] = [0, 0], page = 0, over: string | null = null;
 const use = (s: Slot): void => {
+  if (tooSmall(s)) { note({ symbol: "", says: TOO_SMALL }); return; }
   if (barred(s) || !here(s)) return;
   if (s.hand) show("hand", s.hand);
-  else if (s.found) { if (!lit(s)) shelf.asks = s.id; }
+  else if (s.found) { if (s.own) shelf.gains(s.own); if (!lit(s)) shelf.asks = s.id; }
   else if (s.set?.fly) { sky.asks = "up"; world.set({ ...s.set, ride: "walk" }); }
   else if (s.set) { if (s.set.ride) sky.asks = "down"; world.set(s.set); }
   else if (s.move) emotes.start(s.move);
@@ -82,7 +100,7 @@ const buttons: Button[] = [
 ];
 let city = world.get().style, played = world.get().game;
 /** He got on something that leaves no hand for what he holds. */
-const stowed = (): void => { const held = see("hand"); if (held !== "empty" && barOn(world.get().ride, held)) show("hand", "empty"); };
+const stowed = (): void => { const held = see("hand"); if (held !== "empty" && (!mayHold(chosen().age, held) || barOn(world.get().ride, held))) show("hand", "empty"); };
 /** He came to a city that does not have what he holds or rides, or the game is over that had it there: he gets what stands in for it, or lets it go. */
 const moved = (): void => {
   const { style, ride, fly, game } = world.get();
@@ -111,7 +129,7 @@ export const wheel = {
   step: (): void => {
     moved();
     stowed();
-    if (RESTS.some((l) => input.layers.includes(l))) tempo.slow(0, STILL);
+    if (see("sheet") !== "player" && RESTS.some((l) => input.layers.includes(l))) tempo.slow(0, STILL);
     const t = performance.now() / 1000, open = BUSY.filter((l) => input.layers.includes(l));
     for (const b of buttons) {
       const busy = open.some((l) => l !== b.over);
@@ -132,6 +150,7 @@ export const wheel = {
 show("quick", quicks(saved()));
 input.on("nextpage", () => turn(1));
 input.on("lastpage", () => turn(-1));
+input.on("nextmake", another);
 input.on("unwheel", () => { shut(); for (const b of buttons) if (b.press.open) b.press = DONE; });
 KEYS.forEach((action, n) => input.on(action, () => {
   const now = see("wheel"), quick = see("quick"), listed = input.layers.includes("sheet"), id = now ? now.at === null ? null : slotsOf(now.page)[now.at].id : over;

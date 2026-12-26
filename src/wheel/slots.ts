@@ -1,3 +1,5 @@
+import type { Age } from "../you/ages.ts";
+import { isYoung } from "../you/young.ts";
 import { z } from "zod";
 import { register } from "../games/register.ts";
 import flyers from "../fly/flyers.json" with { type: "json" };
@@ -13,7 +15,7 @@ export type Hand = (typeof HANDS)[number];
 const slot = z.strictObject({ id: z.string().min(1), /** One line in the menu. */ about: z.string().min(1).max(90), /** What the menu says in a city that has its own word for it. */ called: z.partialRecord(shape.shape.style.unwrap(), z.string().min(1)).optional(), told: z.partialRecord(shape.shape.style.unwrap(), z.string().min(1).max(90)).optional(), /** The cities that do not have it. */ not: z.array(shape.shape.style.unwrap()).optional(), /** The slot whose place and number it takes where that one does not exist. */ instead: z.string().optional(), says: z.string().min(1).optional(), symbol: z.string().min(1), hand: z.enum(HANDS).optional(), /** Something he does with his hands or his whole body. */ move: z.enum(MOVES).optional(), run: z.string().optional(), /** He has it only after he took one of these makes, and gets that one again. */ found: z.array(z.string().min(1)).min(1).optional(), set: z.strictObject({ ride: shape.shape.ride.unwrap().optional(), style: shape.shape.style.unwrap().optional(), game: shape.shape.game.unwrap().optional(), camera: shape.shape.camera.unwrap().optional(), fly: shape.shape.fly.unwrap().optional() }).optional() })
   .refine((s) => [s.hand, s.run, s.set ?? s.found, s.move].filter((v) => v !== undefined).length === 1, "a slot does one thing");
 const wheel = z.strictObject({ pages: z.array(z.strictObject({ says: z.string().min(1), slots: z.array(slot).min(2).max(20) })).min(1), quick: z.array(z.string()).length(8) });
-export type Slot = z.infer<typeof slot> & { says: string };
+export type Slot = z.infer<typeof slot> & { says: string; /** One of several of a sort that he has. */ own?: { model: string; paint: string } };
 const names: Record<string, string> = { ...Object.fromEntries(Object.entries(rides).map(([id, { label }]) => [id, label])), ...Object.fromEntries(Object.entries(flyers).map(([id, { label }]) => [id, label])), ...Object.fromEntries(Object.entries(register).map(([id, { says }]) => [id, says])) };
 const { pages: raw, quick } = wheel.parse(table);
 export const pages = raw.map(({ says, slots }) => ({ says, slots: slots.map((s): Slot => ({ ...s, says: s.says ?? names[s.id] ?? s.id })) }));
@@ -25,8 +27,8 @@ const found = ({ hand, not }: Pick<Slot, "hand" | "not">, style: State["style"],
 export const known = (s: Pick<Slot, "not" | "set" | "hand">, style: State["style"], game: State["game"] = "none"): boolean => (!s.not?.includes(style) || found(s, style, game)) && !(style === "old" && s.set?.ride && "later" in rides[s.set.ride]);
 /** The slot itself where he can have it, else the one that stands in for it there, else what it stands in for itself. */
 export const standIn = (s: Slot, has: (s: Slot) => boolean): Slot | null => { if (has(s)) return s; const other = [...all.values()].find((o) => o.instead === s.id && has(o)), own = s.instead ? all.get(s.instead) : undefined; return other ?? (own ? standIn(own, has) : null); };
-/** The weapon of this city that comes nearest to one from anywhere. What nothing stands in for becomes the first of its sort there. */
-export const armOf = (id: ArmId, style: State["style"], game: State["game"] = "none"): ArmId => { const has = (o: Slot): boolean => known(o, style, game), hand = [id, isGun(id) ? "pistol" : "bat"].map((one) => all.get(one)).map((s) => s && standIn(s, has)?.hand).find((h) => h !== undefined); return hand && isArm(hand) ? hand : id; };
+/** The weapon of this city that comes nearest to one from anywhere; for a child it is the slingshot everywhere. What nothing stands in for becomes the first of its sort there. */
+export const armOf = (id: ArmId, style: State["style"], game: State["game"] = "none", age: Age = "adult"): ArmId => { if (isYoung(age)) return "sling"; const has = (o: Slot): boolean => known(o, style, game), hand = [id, isGun(id) ? "pistol" : "bat"].map((one) => all.get(one)).map((s) => s && standIn(s, has)?.hand).find((h) => h !== undefined); return hand && isArm(hand) ? hand : id; };
 
 /** Eight numbers of his own; one that names nothing any more falls back to the standard. */
 export const quicks = (saved: unknown): string[] => { const own = z.array(z.string()).safeParse(saved).data ?? []; return standard.map((id, n) => (all.has(own[n]) ? own[n] : id)); };

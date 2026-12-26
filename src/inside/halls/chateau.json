@@ -4,8 +4,8 @@
   "at": [149.228,497.419],
   "facing": 120.7,
   "street": 72,
-  "door": {"to":"Wellington Street","level":0,"open":1.15,"high":3,"thick":0.9,"leaves":"wood","porch":{"deep":14.6,"half":2.6,"foot":71.97},"case":{"wide":0.42,"high":0.42,"deep":0.5,"tone":"#cfc6b4"}},
-  "approach": {"within":true,"floors":[{"box":[-2.6,-14.6,2.6,0],"up":[-0.03,-0.03,0]}],"walls":[{"line":[-2.25,-13.9,-1,-13.9],"from":0,"high":3},{"line":[-1,-13.9,-1,-12.8],"from":0,"high":3},{"line":[-1,-12.8,-2.25,-12.8],"from":0,"high":3},{"line":[-2.25,-12.8,-2.25,-13.9],"from":0,"high":3}]},
+  "door": {"to":"Wellington Street","level":0,"open":1.15,"high":3,"thick":0.9,"leaves":"wood","case":{"wide":0.42,"high":0.42,"deep":0.5,"tone":"#cfc6b4"}},
+  "under": {"house":68588409,"lid":4.9,"rim":[[-8.7,0],[-9.9,-3.9],[-9.9,-13.9],[10.72,-13.9],[10.72,-3.9],[9.3,0]],"piers":[[-9.5,-13.9,-8.25,-11.85],[-7.25,-13.9,-6,-12.75],[-2.25,-13.9,-1,-12.75],[2.75,-13.9,4,-12.75],[7.75,-13.9,9,-12.75],[10,-13.9,11.25,-11.85],[-9.5,-5.5,-8.25,-3.8],[10,-5.5,11.25,-3.8]]},
   "cities": ["today","solarpunk","cyberpunk"],
   "lined": "stone",
   "levels": [
@@ -67,8 +67,8 @@
   "columns": [],
   "clad": {"marble":"slabs"},
   "things": [
-    {"kind":"revolving","level":0,"at":[-4.6,3.2],"turn":90},
-    {"kind":"revolving","level":0,"at":[4.6,3.2],"turn":90},
+    {"kind":"revolving","level":0,"at":[-4.6,5.9],"turn":90,"size":[2.5]},
+    {"kind":"revolving","level":0,"at":[4.6,5.9],"turn":90,"size":[2.5]},
     {"kind":"pendant","level":0,"at":[-2.2,3.2],"step":[4.4,0],"count":2,"up":2.9,"size":[0.7,1.5]},
     {"kind":"rug","level":0,"at":[0,13.4],"size":[8,8.4]},
     {"kind":"crown","level":0,"at":[0,13.4],"up":4.9,"size":[2.9,3.1]},
@@ -379,7 +379,7 @@
     "guess: the rack of keys behind the front desk, the piano, the bar, and where all furniture stands.",
     "guess: the empty frames in the Reading Lounge keep the place of the portraits by Karsh, which are protected.",
     "guess: the tables in the Ballroom are laid for a dinner that nobody has announced.",
-    "guess: the middle one of the three doors under the porch is the way in, and it is no revolving door here; the revolving ones stand beside it and do not turn.",
+    "guess: the middle one of the three doors under the porch is the way in, and it is no revolving door here; the revolving ones stand beside it, further in.",
     "guess: all guests and everybody on the staff are invented."
   ]
 }
