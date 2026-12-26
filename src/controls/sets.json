@@ -216,6 +216,7 @@
     "controls": [
       { "action": "fire", "is": "hold", "says": "Fire", "keyboard": [], "gamepad": ["Gamepad_RightTriggerAxis"] },
       { "action": "aim", "is": "hold", "says": "Aim", "keyboard": [], "gamepad": ["Gamepad_LeftTriggerAxis"] },
+      { "action": "throw", "is": "press", "says": "Throw a grenade", "keyboard": ["KeyG"], "gamepad": ["Gamepad_RightShoulder"], "alone": true },
       { "action": "reload", "is": "press", "says": "Load the gun", "keyboard": ["KeyQ"], "gamepad": ["Gamepad_FaceButton_Left"] }
     ]
   },

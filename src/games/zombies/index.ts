@@ -32,6 +32,9 @@ import { type Act, ACTS, type Recorded, TAKES } from "./undead.ts";
 import { horde } from "./horde";
 import { fanned, NONE, notices, outOf, round, ran, refuge, runs, tempts } from "./hunt.ts";
 import { lights } from "../../chrome/lights";
+import { bombs } from "./bombs.ts";
+import { felt, grenades, hidden } from "./grenades.ts";
+import { isYoung } from "../../you/young.ts";
 import { grazed, mayHit, seems } from "./bystander";
 import { best, better, ending, falls, waveOver } from "./end";
 import { tempo } from "../tempo";
@@ -45,7 +48,7 @@ type Being = Person | Dog;
 interface Mind { soul: Soul; think: number; prey: Being | "player" | null; heading: number; pace: number; lunge: number; threat: Spot | null; fear: boolean; bite: boolean; shot: boolean; hits: number; hurt: number; stuck: number; at: Spot; kind: Kind; safe: boolean; healed: boolean; door: Door | null; nears: Nearing | null; shut: number; inside: number; duck: number; /** Which sort it is. */ sort: string; /** It comes for him, not for whoever is nearest. */ his: boolean; /** It hurries until then. */ quick: number; cries: number; /** It was sent as one of the wave. */ sent: boolean; /** Taken away where nobody looks. */ left: boolean; /** How it walks. */ walk: Act; /** How hard its legs were hit in all. */ legs: number; /** Since when it lies and can only crawl. */ sank: number; jerk: Act; /** Metres a second it is pushed back by a hit, for a moment. */ kick: Spot; fall: Fall; /** Which way it turns as it falls. */ turns: number; /** He put down the one that was after this person. */ saved: boolean }
 interface Target extends Body { b: Being }
 const SMALL = 0.82, /** The dot of a gift on the map, and how long the line about it stays. */ GIFT = "#2f9e63", FOUND = 2.2, LOW = 0.45, /** How long it goes to one side once it is stuck, counted as `stuck`. */ ROUNDS = 1.25, /** Magazines he carries for each gun, and how often one of them leaves something once he runs short. */ SPARE = 5, LOWGIVES = 0.5, /** The least of the sight that anybody has, and how many run because others run. */ EYES = 0.7, FOLLOWS = 0.9, /** Seconds until it looks again for a street outside. */ ASKS = 3, /** Larger than this, no hit in the legs or shove moves it. */ HEAVY = 1.15, /** What a hit in the leg counts for the rest of it. */ LIMB = 0.5, KICKS = 3.2, KICK_ENDS = 9, TOPPLES = 0.4, /** Metres ahead of its feet it lies once it has fallen on its face. */ SPRAWLS = 0.72, /** So much faster than recorded a walk may be played. */ BEATS = 1.6, TELLS = 5, SCREAMS = 3, DOORSTEP = 1.5, GIVES_UP = 10, THINK = 0.25, BITES = 0.42, RESTS = 1.6, DASH = 4, FREES = 5, CLOSE = 0.8, FROZEN = 1.05, SAFE = 2.4, /** So near, an arrow tells him of one that he does not see. */ WARNS = 11, HALF = 0.7, /** Without a bite for so long, he gets a heart back. */ MENDS = 9, HELLO = 9, SAYS = 5, STEP_BACK = 6, SLOW = 0.3, FALLS = 1, LAST = 1.4, HURRY = 1.5, /** So long the first one hurries and wants nobody but him. */ SETS_OUT = 10, SURE = 1.1, DRAWN = 4, CRIES = 9, HEARD = 22, NEAR = 3, SAVES = 6, RUNNERS = 0.2, STILL = 0.02, THERE = 0.9, HIDES = 0.6, ROW = 3, FEW = 3;
-const HINT = { mouse: "The right mouse button aims, the left one fires.", touch: "Tap to fire.", pad: "{aim} aims, {fire} fires." } as const;
+const HINT = { mouse: "The right mouse button aims, the left one fires, G throws a grenade.", touch: "Tap to fire.", pad: "{aim} aims, {fire} fires, {throw} throws a grenade." } as const;
 const address = new URLSearchParams(location.search), quietly = address.has("still");
 const isDog = (b: Being): b is Dog => "breed" in b;
 export const start: Module["start"] = async (stage, row) => {
@@ -74,9 +77,9 @@ export const start: Module["start"] = async (stage, row) => {
     gifts = gifts.filter(({ x, y, since, gift }) => {
       if (t - since > rules.stays) return false;
       if (!you || over || Math.hypot(x - you.x, y - you.y) > rules.picks || (gift === "heart" ? bitten < 1 : !gun?.takes())) return true;
-      if (gift === "heart") bitten -= 1; else gun?.gives();
+      if (gift === "heart") bitten -= 1; else { gun?.gives(); carries(1); }
       sounds.gains();
-      Object.assign(found, { t, says: gift === "heart" ? "You found a heart." : "You found rounds." });
+      Object.assign(found, { t, says: gift === "heart" ? "You found a heart." : "You found rounds for every gun." });
       return false;
     });
     lies?.show(gifts, t);
@@ -145,11 +148,33 @@ export const start: Module["start"] = async (stage, row) => {
   }, town: { ground: stage.ground, street: stage.street, buses: stage.above?.buses }, spare: SPARE, wild: true });
   /** No rounds left but these many magazines. */
   const dryNow = (magazines = 0): boolean => { const s = gun?.state(); return !!s && gun?.takes() === true && "spare" in s && s.spare !== undefined && (magazines ? s.spare <= s.rounds * magazines : s.spare + s.rounds === 0); };
+  /** The last magazine has begun. */
+  const lowNow = (): boolean => { const s = gun?.state(), row = s && gun?.left()[s.id]; return !!row && row[0] <= row[1]; };
   /** What he chose on the wheel; with empty hands he would be lost here. */
   const weapon = (): ArmId => { const id = see("hand"); return isArm(id) ? id : armOf("pistol", world.get().style, "zombies", chosen().age); };
   gun?.fetch(weapon());
   /** A shot or a scream: whoever hears it leaves what it was after and comes for him, faster for a while. */
   const draws = (x: number, y: number, far: number, t: number): void => { for (const b of undead) { const m = mindOf(b); if (Math.hypot(b.x - x, b.y - y) < far) { if (!m.his) m.quick = t + DRAWN; m.his = true; } } };
+  /** A child has none. */
+  let pocket = isYoung(chosen().age) ? 0 : grenades.starts;
+  const carries = (more: number): void => { if (!isYoung(chosen().age)) pocket = Math.min(grenades.holds, pocket + more); };
+  const lobs = stage.view && bombs(stage.view, (x, y) => stage.ground(x, y) ?? stage.pose().z, sounds, (at) => {
+    const t = uni.uT.value, wall = stage.view?.wall ?? (() => false), near = (b: Spot): number => Math.hypot(b.x - at.x, b.y - at.y);
+    /** The well only throw themselves down: in a street full of people nobody could use it otherwise. */
+    for (const b of undead) { const far = near(b), push = solemn(b) || hidden(at, b, wall) ? 0 : felt(far); if (push > 0) strike(target(b), "chest", { way: { x: (b.x - at.x) / (far || 1), y: (b.y - at.y) / (far || 1), z: 0.3 }, high: 1, side: "middle", push }); }
+    for (const b of [...crowd.people, ...crowd.dogs()]) if (isWell(b) && near(b) < grenades.reaches * 2) mindOf(b).duck = t;
+    draws(at.x, at.y, grenades.far, t);
+    alarm.raise({ kind: "shot", x: at.x, y: at.y, by: "player", t });
+    const far = near(me);
+    rumble("shot", Math.max(0, 1 - far / 25), Math.max(0, 1 - far / 25), 320);
+    if (far >= grenades.hurts || over || t < unhurt || hidden(at, me, wall)) return;
+    unhurt = t + SAFE;
+    bitten += 1;
+    mends = t + MENDS;
+    by = "Your own grenade";
+    shove = { x: ((me.x - at.x) / (far || 1)) * 3, y: ((me.y - at.y) / (far || 1)) * 3 };
+  });
+  input.on("throw", () => { if (stopped || over || pocket < 1 || solemn(me) || !stage.player() || !lobs?.throws()) return false; pocket -= 1; return true; });
   const coming = horde({ stage, crowd, rules, waves, first, quiet: quietly && address.get("zombieWave") === "quiet", well: () => crowd.people.filter((p) => isWell(p) && hunted(p) && !crowd.child(p)), enters: (p, sort) => {
     const m = mindOf(p), t = uni.uT.value;
     occupied += 1;
@@ -211,6 +236,7 @@ export const start: Module["start"] = async (stage, row) => {
     const now = coming.state();
     if (now && now.wave > wave) {
       wave = now.wave;
+      carries(grenades.wave);
       last = { ...wins };
       Object.assign(wins, { downs: 0, heads: 0, saved: 0 });
       if (wave === waves.length) { held = true; if (!first) happen("over", "zombies won", Math.floor(t - begun)); }
@@ -304,11 +330,17 @@ export const start: Module["start"] = async (stage, row) => {
     sounds.fall();
     rumble("bite", 1, 1, 700);
   };
+  let short = -99, wasShort = false;
+  /** He hears of it once, when the last magazine begins, and again after a box ran out. */
   const lineOf = (t: number): string => {
     if (over) return "";
     if (t - wrong < TELLS) return "You shot a passer-by. People are running from you.";
     if (t - found.t < FOUND) return found.says;
-    if (dryNow()) return "Out of rounds. Take another weapon.";
+    const low = dryNow(0) || lowNow();
+    if (low && !wasShort) short = t;
+    wasShort = low;
+    if (dryNow()) return "Out of rounds. Change weapon, or go to a green dot on the map.";
+    if (low && t - short < SAYS) return "Low on rounds. Green dots on the map have more.";
     if (solemn(me)) return exit ? `No zombies at the memorial. Go to ${exit.name}.` : "No zombies at the memorial.";
     const at = coming.state();
     if (!at) return "";
@@ -323,10 +355,12 @@ export const start: Module["start"] = async (stage, row) => {
       if (gun?.step(dt, up && !solemn(me), undead.filter((b) => !solemn(b)).map(target), weapon()).bang) { loud = { x: me.x, y: me.y, t, far: wrong === t ? rules.panics : rules.loud, sure: wrong === t }; draws(me.x, me.y, rules.loud, t); alarm.raise({ kind: "shot", x: me.x, y: me.y, by: "player", t }); }
       if (Math.abs(shove.x) + Math.abs(shove.y) > 0.05) { stage.view?.push(shove.x * dt, shove.y * dt); const k = Math.exp(-STEP_BACK * dt); shove = { x: shove.x * k, y: shove.y * k }; }
       if (up && undead.length && gun && dryNow() && kit.rounds()) { gun.gives(); sounds.gains(); Object.assign(found, { t, says: "You opened your box of rounds." }); }
+      lobs?.step(dt);
       picks(t, you);
       if (supply && you && !over && distance(supply, you) <= rules.picks) {
         bitten = Math.max(0, bitten - 1);
         gun?.gives();
+        carries(2);
         sounds.gains();
         Object.assign(found, { t, says: "You found supplies." });
         supply = null;
@@ -347,7 +381,7 @@ export const start: Module["start"] = async (stage, row) => {
       if (!over && bitten >= hearts()) finish(t);
       const age = ends ? performance.now() / 1000 - ends.since : 0, card = ends !== null && falls(age).card;
       if (ends?.bitten) { me.x = lay.x; me.y = lay.y; }
-      const { up: held, aim, rounds, hits, spare } = { spare: undefined, ...(gun?.state() ?? { up: false, aim: 0, rounds: 0, hits: 0 }) }, at = coming.state(), row = runs(run, t), board: Board = { ...(!over && { arrows: undead.map((b) => ({ b, far: Math.hypot(b.x - me.x, b.y - me.y) })).filter(({ far }) => far < WARNS).sort((p, q) => p.far - q.far).slice(0, 3).map(({ b }) => aside(me, me.look, b, HALF)).filter((turn) => turn !== null).map((turn) => Math.round(turn * 10) / 10) }), hearts: [Math.max(0, hearts() - bitten), hearts()], counts: [...(rounds === null ? [] : [{ says: "rounds", value: rounds, ...(spare !== undefined && { more: spare }) }]), at?.phase === "rests" && !undead.length ? { says: `s to wave ${at.wave + 1}`, value: Math.max(0, Math.ceil(rules.rest - (t - at.since))) } : { says: `left in wave ${at?.phase === "rests" ? at.wave : (at?.wave ?? first) + 1}`, value: (at?.phase === "comes" ? at.left : 0) + undead.length + sick }, ...(row < ROW ? [] : [{ says: "In a row", value: row }])], sight: held ? (aim > 0.5 ? "aim" : "hip") : "off", hits, hurts: bitten, line: lineOf(t), drained: ends?.bitten ?? false, end: card ? ends?.end : undefined, again: card && over !== "" }, key = JSON.stringify(board);
+      const { up: held, aim, rounds, hits, spare } = { spare: undefined, ...(gun?.state() ?? { up: false, aim: 0, rounds: 0, hits: 0 }) }, at = coming.state(), row = runs(run, t), board: Board = { ammo: gun?.left(), ...(!over && { arrows: undead.map((b) => ({ b, far: Math.hypot(b.x - me.x, b.y - me.y) })).filter(({ far }) => far < WARNS).sort((p, q) => p.far - q.far).slice(0, 3).map(({ b }) => aside(me, me.look, b, HALF)).filter((turn) => turn !== null).map((turn) => Math.round(turn * 10) / 10) }), hearts: [Math.max(0, hearts() - bitten), hearts()], counts: [...(rounds === null ? [] : [{ says: "rounds", value: rounds, ...(dryNow() ? { tone: "#ff3b30" } : lowNow() && { tone: "#ff9500" }), ...(spare !== undefined && { more: spare }) }]), ...(pocket ? [{ says: pocket === 1 ? "grenade" : "grenades", value: pocket }] : []), at?.phase === "rests" && !undead.length ? { says: `s to wave ${at.wave + 1}`, value: Math.max(0, Math.ceil(rules.rest - (t - at.since))) } : { says: `left in wave ${at?.phase === "rests" ? at.wave : (at?.wave ?? first) + 1}`, value: (at?.phase === "comes" ? at.left : 0) + undead.length + sick }, ...(row < ROW ? [] : [{ says: "In a row", value: row }])], sight: held ? (aim > 0.5 ? "aim" : "hip") : "off", hits, hurts: bitten, line: lineOf(t), drained: ends?.bitten ?? false, end: card ? ends?.end : undefined, again: card && over !== "" }, key = JSON.stringify(board);
       if (key !== told) { told = key; stage.board(board); }
     },
     eyes: (camera) => {
@@ -358,6 +392,6 @@ export const start: Module["start"] = async (stage, row) => {
       camera.rotateZ(roll * side);
       camera.updateMatrixWorld();
     },
-    stop: () => { if (stopped) return; stopped = true; hold.down = false; lights.now = []; lights.close = false; crowd.rule(null); gun?.stow(); mark?.stop(); lies?.stow(); sounds.stop(); },
+    stop: () => { if (stopped) return; stopped = true; hold.down = false; lights.now = []; lights.close = false; crowd.rule(null); gun?.stow(); lobs?.stow(); input.on("throw", () => false); mark?.stop(); lies?.stow(); sounds.stop(); },
   };
 };

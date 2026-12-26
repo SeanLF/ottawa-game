@@ -1,6 +1,6 @@
 import { type ArmId, blades, isBlade } from "../../melee/blades.ts";
 import { club } from "../../melee/club";
-import { guns } from "./guns.ts";
+import { GUNS, guns } from "./guns.ts";
 import type { Body, Part, Blow, Triple } from "./gun.ts";
 import type { noise } from "./noise.ts";
 import type { View } from "..";
@@ -30,9 +30,11 @@ export const rack = <T extends Body>({ view, sounds, hit, others, past, town, bl
       for (const [k, s] of all) if (k !== id && s) { s.step(dt, false, []); busy ||= "out" in s && s.out() > 0; }
       return all.get(id)?.step(dt, may && !busy, targets) ?? { bang: false };
     },
-    /** Whether what he holds can be filled, and filling it: twice its rounds, without a pause. */
-    takes: (): boolean => { const s = all.get(id); return !!s && "gives" in s; },
-    gives: (): void => { const s = all.get(id); if (s && "gives" in s && typeof s.gives === "function") s.gives(); },
+    /** Whether he has a gun that can be filled, and filling them all: a box fits every gun. One he never took is full anyway. */
+    takes: (): boolean => [...all.values()].some((s) => s && "gives" in s),
+    gives: (): void => { for (const s of all.values()) if (s && "gives" in s && typeof s.gives === "function") s.gives(); },
+    /** What is left for every gun, in it and on him, beside what one magazine holds; nothing where nobody counts. */
+    left: (): Record<string, [left: number, magazine: number]> => spare === undefined ? {} : Object.fromEntries(GUNS.map((k) => { const s = all.get(k), now = s && s.state(), full = guns[k].rounds; return [k, [now && "spare" in now && now.spare !== undefined ? (now.rounds ?? 0) + now.spare : full * (1 + spare), full]]; })),
     stow: (): void => { stowed = true; for (const s of all.values()) s?.stow(); all.clear(); },
   };
 };

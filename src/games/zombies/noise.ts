@@ -18,7 +18,7 @@ const voiceOf = (blade: BladeId, on = "") => (blade === "glow" ? "sword" : blade
 const steel = (blade: BladeId): boolean => blade === "sword" || blade === "glow";
 export const noise = () => {
   const own = sounds(), { play, into, dull, rush, tone, voice, stop } = own, kept = bank(into), real = recorded(own);
-  real.wants("shell stone", "cry woman", "cry man", "scream woman", "scream man");
+  real.wants("blast", "shell stone", "cry woman", "cry man", "scream woman", "scream man");
   const groan = (c: AudioContext, loud: number, way: Way, deep: number): void => {
     const o = c.createOscillator(), wobble = c.createOscillator(), depth = c.createGain(), a = c.createBiquadFilter(), b = c.createBiquadFilter(), g = c.createGain(), t = c.currentTime, lasts = 1.1 + Math.random() * 0.8, base = deep * (0.9 + Math.random() * 0.25);
     o.type = "sawtooth";
@@ -62,6 +62,8 @@ export const noise = () => {
       else if (stuff === "snow") rush(c, 0.5, 0.12, 1700, 420, way, 0.02);
       else { rush(c, 0.7, 0.06, 5200, 1500, way, 0.02, "bandpass"); rush(c, 0.3, 0.3, 2600, 700, way, 0.06, "bandpass"); if (Math.random() < 0.3) tone(c, 0.12, 0.4, 2600, 900, "sine", way, 0.03); }
     }),
+    /** A grenade: short and hard near him, a dull push from afar. */
+    blast: (way: Way) => { real.say("blast", way, { rate: 1.25, much: 0.8 }); play((c) => { tone(c, 1.1, 0.7, 92, 26, "sine", way); rush(c, 0.9, 0.5, 3200, 120, way); }); },
     /** A hit must be heard as one at once: a dull blow for the body, a hard short crack with a high edge for the head. */
     meets: (part: Part, way: Way) => play((c) => {
       const near = { ...way, reach: 40 };

@@ -34,6 +34,13 @@ const Scenes = ({ slots, at }: { slots: readonly Slot[]; at: number | null }) =>
     </>
   );
 };
+/** What is left in a gun, where rounds are counted. */
+const Left = ({ s, long = false, className }: { s: Slot; long?: boolean; className?: string }) => {
+  const [left, magazine] = useView("game")?.ammo?.[s.hand ?? ""] ?? [];
+  if (left === undefined || magazine === undefined) return null;
+  const out = left === 0, low = left <= magazine;
+  return <span className={cn("rounded-full px-1.5 py-0.5 text-xs leading-4 font-semibold whitespace-nowrap tabular-nums", out ? "bg-[#d70015] text-white" : low ? "bg-[#ffb340] text-black" : long ? "bg-foreground/10" : "bg-card shadow-lift", className)}>{out ? say("Out") : low ? say(`${left} left`) : long ? say(`${left} rounds`) : left}</span>;
+};
 let turned = 0;
 /** The two buttons that turn the page stand at the ends of the row they turn. */
 const TURNS = "h-7! w-auto! min-w-7! text-sm!";
@@ -44,6 +51,7 @@ const Hub = ({ s, says }: { s: Slot | null; says: string }) => {
   return (
     <>
       <b className="text-lg leading-5.5 font-bold tracking-tight text-balance">{nameOf(s)}</b>
+      <Left s={s} long className="mt-1.5" />
       {wants ? <span className="mt-1.5 flex items-center gap-1.5 text-sm text-muted-foreground"><Sf name={s.hand ? "lock.fill" : "snowflake"} className="size-4" />{wanted(s)}</span>
         : facts.length ? <dl className="mt-2 grid w-34 grid-cols-[auto_1fr] items-center gap-x-2.5 gap-y-1.5 text-left text-xs text-muted-foreground">{facts.map((f) => <div key={f.says} className="contents"><dt>{f.says}</dt><dd className="h-1 overflow-hidden rounded-full bg-foreground/18"><i className="block h-full rounded-full bg-foreground transition-[width] duration-200 ease-sheet" style={{ width: `${Math.round(f.share * 100)}%` }} /></dd></div>)}</dl>
           : <span className="mt-1.5 w-38 text-xs leading-4 text-balance text-muted-foreground">{aboutOf(s)}</span>}
@@ -96,6 +104,7 @@ export const Wheel = () => {
                 <span className="relative grid size-full grid-cols-1 grid-rows-1 place-items-center rounded-full bg-card shadow-lift">{picture ? <img src={picture} alt="" draggable={false} className={cn("size-[82%] object-contain", wants && "[filter:grayscale(1)_opacity(.38)]")} /> : <Sf name={one.symbol} className={cn("size-[36%]", wants && "opacity-40")} />}</span>
               </span>
               {lit(one) && <i className="absolute top-0 left-0 grid size-5.5 place-items-center rounded-full bg-[#34c759] text-white shadow-[0_0_0_2px_var(--card)]"><Sf name="checkmark" className="size-3" /></i>}
+              <Left s={one} className="absolute bottom-0 left-1/2 z-1 -translate-x-1/2" />
               {number > 0 && !pad && !finger && <small className="absolute right-0 bottom-0 grid size-5 place-items-center rounded-full bg-card text-xs font-semibold text-muted-foreground tabular-nums shadow-lift">{number}</small>}
             </span>
           );

@@ -43,7 +43,7 @@ const Stick = () => {
   );
 };
 /** From the thumb outward: what he needs most lies under it, the rest in a ring around it. */
-const PLACES = ["right-0 bottom-0 size-16!", "right-18 bottom-0 size-13!", "right-14.5 bottom-14.5 size-13!", "right-1.5 bottom-18 size-13!", "right-33 bottom-0 size-13!"] as const, IDLE = 3000;
+const PLACES = ["right-0 bottom-0 size-16!", "right-18 bottom-0 size-13!", "right-14.5 bottom-14.5 size-13!", "right-1.5 bottom-18 size-13!", "right-33 bottom-0 size-13!", "right-29 bottom-14.5 size-13!"] as const, IDLE = 3000;
 /** His thumbs have rested for a while: what lies on the glass steps back, and the city shows. */
 const useIdle = (): boolean => {
   const [idle, rest] = useState(false);
@@ -68,6 +68,7 @@ const Push = ({ action, says, symbol, once = false, calls = false, place }: Key 
 };
 const UP: Key = { action: "rise", says: "Up", symbol: "arrowshape.up.fill" }, DOWN: Key = { action: "sink", says: "Down", symbol: "arrowshape.down.fill" }, FLY: Key = { action: "rise", says: "Fly", symbol: "bird.fill" }, FIRE: Key = { action: "fire", says: "Fire", symbol: "scope" }, HORN: Key = { action: "signal", says: "Horn", symbol: "speaker.wave.2.fill" }, OFF: Key = { action: "board", says: "Get off", symbol: "figure.walk", once: true }, BRAKE: Key = { action: "jump", says: "Brake", symbol: "hand.raised.fill" };
 const CROUCH: Key = { action: "crouch", says: "Crouch", symbol: "arrow.down.to.line" };
+const THROW: Key = { action: "throw", says: "Throw", symbol: "flame.fill", once: true };
 const HOP: Key = { action: "jump", says: "Jump", symbol: "arrowshape.up.fill", once: true };
 /** The buttons of the moment, the most needed first, and no more than that. On foot a tap of "Fly" hops, as the space bar does, so a jump needs no button of its own. */
 const keysOf = (now: { ride: Ride; high: boolean; inside: boolean; armed: boolean; horn: boolean; calls: boolean; low: boolean }): Key[] => {
@@ -78,12 +79,13 @@ const keysOf = (now: { ride: Ride; high: boolean; inside: boolean; armed: boolea
 };
 /** For a screen without keys: his left thumb walks, his right one has what the moment needs. */
 export const Glass = () => {
+  const lobs = useView("game")?.counts.some(({ says }) => says.startsWith("grenade")) ?? false;
   const device = useView("device"), keys = useView("keys"), hand = useView("hand"), notice = useView("notice"), told = useView("told"), ride = useSyncExternalStore(world.on, () => world.get().ride), [air, setAir] = useState({ high: false, inside: false, low: false }), rests = [useView("wheel") !== null, useView("finding"), useView("telling"), useView("sizing"), useView("map") === "large", useView("sheet") !== "none"].some(Boolean);
   const idle = useIdle();
   useFrame(() => { const high = sky.up || jet.now !== null, inside = me.indoors !== null, low = crouched().down; if (high !== air.high || inside !== air.inside || low !== air.low) setAir({ high, inside, low }); });
   if (device !== "touch" || rests) return null;
   const has = (action: string) => keys.some((c) => c.action === action), held = pictureOf(hand === "empty" ? slotsOf(0).find((s) => s.hand && s.hand !== "empty")?.id ?? "hands" : hand);
-  const [first, second, ...others] = keysOf({ ride, ...air, armed: has("fire"), horn: has("signal"), calls: told && notice.action === "arms" }), all = [first, second, others[0], undefined, others[1]];
+  const [first, second, ...others] = keysOf({ ride, ...air, armed: has("fire"), horn: has("signal"), calls: told && notice.action === "arms" }), all = [first, second, others[0], undefined, others[1], has("throw") && lobs ? THROW : undefined];
   return (
     <>
       <div className={cn("contents *:transition-opacity *:duration-500", idle && !all.some((key) => key?.calls) && "*:opacity-55")}>
