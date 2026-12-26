@@ -1,3 +1,4 @@
+import { presses } from "./pressed.ts";
 import type { Hand } from "../wheel/slots.ts";
 import { createStateStore } from "@json-render/core";
 import { useEffect, useRef, useSyncExternalStore } from "react";
@@ -45,6 +46,7 @@ export const hush = (): void => { clearTimeout(hide); if (see("told")) show("tol
 /** A short notice of what a key would do here, such as the skates on the ice. */
 export const offer = (action: string, says: string): void => note({ symbol: "", says, action }, HOLD * 2);
 document.documentElement.dataset.device = input.device();
+presses();
 const by = (hand: "keys" | "hand") => { document.documentElement.dataset.by = hand; };
 addEventListener("keydown", () => by("keys"), true);
 addEventListener("pointerdown", () => by("hand"), true);
