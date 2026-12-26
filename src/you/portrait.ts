@@ -1,7 +1,9 @@
 import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { onChip, uni } from "../core";
+import { wrap } from "../people/gaze.ts";
 import { MINE } from "../people/mine.ts";
+import type { Met } from "../people/mood.ts";
 import { type Act, figure, HEAD } from "../player/figure";
 import { MOVES } from "../player/gait.ts";
 
@@ -9,6 +11,8 @@ import { MOVES } from "../player/gait.ts";
 export const views = { all: { tall: 2.02, floor: 0.93 }, bust: { tall: 0.94, head: -0.27 }, head: { tall: 0.54, head: -0.06 } } as const;
 export type Sight = keyof typeof views;
 const LENS = 20, SHARP = 2, MOST = 1400, EASE = 9, SPOT = 0.44, TURNED = 0.42, NONE = new THREE.Color(0);
+/** Whoever looks at his picture stands before it, and his eyes may meet theirs however he is turned. */
+const viewer = (turned: number): Met => ({ far: 2, aside: -wrap(turned), up: 0 });
 const spot = (): THREE.Mesh => {
   const g = new THREE.CircleGeometry(SPOT, 40), n = g.getAttribute("position").count;
   g.setAttribute("color", new THREE.Float32BufferAttribute(Array.from({ length: n * 4 }, (_, k) => (k === 3 ? 0.34 : 0)), 4));
@@ -59,6 +63,7 @@ export const portrait = async (canvas: HTMLCanvasElement) => {
       const sharp = Math.min(devicePixelRatio, SHARP, MOST / canvas.clientHeight), w = Math.round(canvas.clientWidth * sharp), h = Math.round(canvas.clientHeight * sharp);
       if (canvas.width !== w || canvas.height !== h || picture.width !== w) { canvas.width = w; canvas.height = h; to.setSize(w, h); picture = new ImageData(w, h); }
       him.whole.rotation.y = angle;
+      him.sees(viewer(angle));
       eye.aspect = w / h;
       eye.position.set(0, high + 0.12, tall / 2 / Math.tan((LENS * Math.PI) / 360));
       eye.lookAt(0, high, 0);

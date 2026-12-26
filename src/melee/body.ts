@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { me, uni } from "../core";
 import { MINE } from "../people/mine.ts";
 import { type Act, figure } from "../player/figure";
+import { masked } from "../player/headless.ts";
 import { MOVES } from "../player/gait.ts";
 import { type Hold, hold as hands } from "../player/hold";
 import type { Jumped } from "../player/jumper.ts";
@@ -110,6 +111,7 @@ export const body = async (scene: THREE.Scene, shape: THREE.BufferGeometry, look
       near.figure.play(ONLY, 0);
       skin.material.color.copy(DAY).lerp(NIGHT, uni.uNight.value);
       if (!cut.has(skin.geometry)) skin.geometry = onlyArms(skin.geometry);
+      masked(skin, false);
       const { whole } = near.figure;
       whole.quaternion.copy(camera.quaternion).multiply(about);
       other.set(...table.eye).negate().add(LIFTS);
