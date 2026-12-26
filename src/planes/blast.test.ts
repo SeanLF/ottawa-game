@@ -35,5 +35,5 @@ test("nobody is rewarded or teased for it: no feat, no joke and no skill hears o
 test("a car or a motorcycle burns only after a blow that wrecks it at once, never at 50 or 100 km/h", () => {
   for (const kmh of [0, 30, 50, 80, 100, 115]) assert.ok(!ignites(kmh / 3.6), `${kmh}`);
   for (const kmh of [126, 160, 172]) { assert.ok(ignites(kmh / 3.6), `${kmh}`); assert.ok(wears("motor", kmh / 3.6) >= WRECK, `${kmh} ${ram.worn.motor.each}`); }
-  assert.ok(!burnt(5) && burnt(40));
+  assert.ok(!burnt(5) && !burnt(row.burns) && burnt(row.burns + 9));
 });

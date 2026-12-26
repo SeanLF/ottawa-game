@@ -34,8 +34,8 @@ void main() {
   float k = float(gl_InstanceID % ${EACH}), a = h1(k + 0.5), b = h1(k + 17.2), c = h1(k + 43.7), d = h1(k + 71.0), since = uT - root.w, big = abs(way.w), wet = step(way.w, 0.0), size = 0.0, turn = a * 6.28318, thin = 0.0;
   vec3 at = root.xyz, side = vec3(b - 0.5, 0.0, d - 0.5) * 2.0; heat = 0.0; glow = 0.0; tint = vec4(0.016, 0.015, 0.015, 1.0);
   if (way.y > 0.5) {
-    float hot = step(k, 59.5), lasts = mix(4.4 + 2.0 * d, 0.55 + 0.6 * d, hot), n = floor(since / lasts - a), born = (n + a) * lasts, t = (since - born) / lasts, s = t * lasts, less = 1.0 - 0.6 * smoothstep(0.5, 1.0, born / ${row.smokes.toFixed(1)});
-    if (n >= 0.0 && born < ${row.smokes.toFixed(1)}) {
+    float hot = step(k, 59.5), lasts = mix(4.4 + 2.0 * d, 0.55 + 0.6 * d, hot), n = floor(since / lasts - a), born = (n + a) * lasts, t = (since - born) / lasts, s = t * lasts, less = 1.0 - 0.6 * smoothstep(0.6, 1.0, born / ${row.burns.toFixed(1)});
+    if (n >= 0.0 && born < ${row.burns.toFixed(1)}) {
       if (hot > 0.5) { at += (side * 0.62 * (1.0 - 0.6 * t) + vec3(0.3 * t * t, (1.3 + 1.1 * c) * t, -0.15 * t * t)) * big * less; size = big * (1.05 - 0.6 * t) * (0.65 + 0.6 * b) * less; heat = 1.0 - 0.8 * t; thin = smoothstep(0.0, 0.12, t) * (1.0 - smoothstep(0.55, 1.0, t)) * 0.9; }
       else { at += side * 0.45 * big * (1.0 + 2.0 * t) + vec3(1.1 * s * (0.5 + 0.5 * t), (1.5 + 0.6 * c) * s + 1.1 * big * less, -0.6 * s); size = big * (0.8 + 3.4 * t) * (0.7 + 0.5 * b) * less; thin = smoothstep(0.0, 0.1, t) * (1.0 - t * t) * 0.8 * less; }
       turn += (d - 0.5) * 2.0 * t;
@@ -82,7 +82,7 @@ void main() {
     const seen = blasts.slice(-MOST), low = flames.slice(0, MOST - seen.length);
     seen.forEach((b, k) => { root.setXYZW(k, b.x, b.z, -b.y, b.t); const on = b.into === "wall" ? -0.05 : 0.12; way.setXYZW(k, Math.cos(b.face) * b.v * on, 0, -Math.sin(b.face) * b.v * on, b.into === "water" ? -b.size : b.size); });
     /** The second number of `way` says that it only burns. */
-    low.forEach((f, k) => { root.setXYZW(seen.length + k, f.x, f.z, -f.y, f.t); way.setXYZW(seen.length + k, 0, 1, 0, f.size); });
+    low.forEach((f, k) => { root.setXYZW(seen.length + k, f.x, f.z, -f.y, f.t); way.setXYZW(seen.length + k, 0, 1, 0, f.size * (0.35 + 0.65 * (f.left ?? 1))); });
     const shown = seen.length + low.length;
     if (!shown && warm) root.setXYZW(0, 0, -900, 0, t + 9);
     puff.instanceCount = Math.max(shown, warm ? 1 : 0) * EACH;

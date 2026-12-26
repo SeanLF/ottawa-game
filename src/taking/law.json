@@ -3,6 +3,7 @@
   "insurance": { "pays": ["Insurance", "Assurance"], "refuses": ["You are insured. They read the file and hung up", "Your insurer calls this a lifestyle, not an accident", "Insurance covers accidents. You aimed", "Your policy ends where the shouting starts", "Your insurer has changed their number"] },
   "numbers": { "most": 5, "falls": 10, "tells": 2, "far": 22, "close": 5, "touch": 0.75, "brisk": 2.4, "bumps": 3, "within": 12, "passes": 1.7, "crowd": 5, "swift": 3.2, "eyes": 48, "walks": 1.7, "jogs": 3.8, "runs": 6.6, "strolls": 7, "holds": 1.2, "grips": 0.8, "escapes": 3.4, "arrives": 45, "trots": 7, "gallops": 15.6, "leans": 3.2 },
   "tackle": { "from": 1.9, "flies": 7.6, "lasts": 0.5, "opens": 0.2, "arms": 0.5, "grasp": 0.48, "least": 1.4, "clears": 0.45, "down": 0.6, "rises": 1.2, "again": 2.5, "next": 0.9 },
+  "drones": { "over": 8, "after": 3, "comes": [1, 1, 2, 2, 3], "from": 130, "pace": 26, "more": 4, "turns": 22, "near": 9, "far": 14, "eyes": 130, "loses": 260, "gives": 20, "armed": 2, "range": 45, "sways": 0.4, "next": 2.5, "again": 12, "lies": 25, "shy": 60 },
   "comes": [{ "foot": 1, "horse": 0 }, { "foot": 2, "horse": 1 }, { "foot": 3, "horse": 2 }, { "foot": 3, "horse": 4 }, { "foot": 4, "horse": 6 }],
   "gives": {
     "ride": { "leaves": 1, "says": "Took a {ride}", "fine": 600, "charge": "Borrowed without asking", "accuse": "Emprunt sans permission" },
@@ -34,6 +35,7 @@
     "shot": { "leaves": 2, "says": "Shot somebody", "fine": 12000, "charge": "Shot somebody", "accuse": "Coup de feu sur quelqu'un" },
     "blow": { "leaves": 2, "says": "Hit somebody", "fine": 2500, "charge": "Hit somebody", "accuse": "Coup porté à quelqu'un" },
     "memorial": { "leaves": 5, "says": "Fired at the War Memorial", "fine": 0, "charge": "The War Memorial", "accuse": "Le Monument commémoratif" },
+    "drone": { "leaves": 1, "says": "Brought down a police drone", "fine": 6500, "charge": "Police drone", "accuse": "Drone de police" },
     "mountie": { "leaves": 2, "says": "Hurt a Mountie", "fine": 20000, "charge": "Hurt a Mountie", "accuse": "Gendarme blessé" }
   }
 }

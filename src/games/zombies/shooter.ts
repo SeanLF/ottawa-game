@@ -1,4 +1,4 @@
-import { breaks, wronged } from "../../harm/harm.ts";
+import { breaks, type Harm, wronged } from "../../harm/harm.ts";
 import { jolted, type Standing, standing, stands } from "../../harm/standing";
 import * as THREE from "three";
 import type { View } from "..";
@@ -24,7 +24,9 @@ import { type Stuff, strikes } from "./strikes";
 import { type GunId, type Piece } from "./guns.ts";
 import { weapon } from "./weapon";
 
-export interface Town { ground: (x: number, y: number) => number; street: () => Traffic | null }
+/** A bus or a tram: it has no yard, so its box is all there is to hit. */
+export interface Coach { x: number; y: number; z: number; dx: number; dy: number; front: number; rear: number; wide: number; tall: number; model: string; harm?: Harm }
+export interface Town { ground: (x: number, y: number) => number; street: () => Traffic | null; /** Buses, trams and trains, the same object for the same one as long as it drives. */ buses?: () => readonly Coach[] }
 const EASE = 20, /** So near the middle, in radians, somebody counts as under the mark. */ OVER = 0.018, CONE = 0.11, RUNS = 5.8, LOWERS = 11, CALM = 0.5, UP = 1.7, ASIDE = 1.1, HARD = 50, PUNCH = 0.03, ROLL = 0.012, /** Nearer than this to where his arm reaches, in radians, his eyes stop at its end. */ ENDS = 0.2, LATE = 0.14, EYES = 0.6, STOP = 0.05, RAD = Math.PI / 180, NEAR = 4, AIR = 70, /** So far a bullet is seen to go into a room through a broken window. */ INSIDE = 3, WISPS = 0.5, WISP = 0.07, WHITE = 0.35, SEEDS: Triple = [0.36, 0.24, 0.13], STONE: Triple = [0.5, 0.51, 0.5];
 const bearing = (x: number, y: number) => ({ left: Math.sin(Math.atan2(y - me.y, x - me.x) - me.look), far: Math.hypot(x - me.x, y - me.y) });
 export const shooter = async <T extends Body>(view: View, make: Piece & { id: GunId }, sounds: ReturnType<typeof noise>, hit: (body: T, part: Part, blow: Blow) => void, others: () => readonly T[] = () => [], past: (from: Triple, way: Triple, reach: number) => void = () => {}, town: Town = { ground: () => 0, street: () => null }, bleeds: (body: T) => boolean = () => false) => {
@@ -85,8 +87,8 @@ export const shooter = async <T extends Body>(view: View, make: Piece & { id: Gu
     if (first) sounds.lands(stuff, bearing(at[0], at[1]));
   };
   /** One bullet or pellet: where it ends, and whom it hits. */
-  const flies = (from: Triple, to: Triple, wall: ReturnType<View["hit"]>, solid: number, bodies: readonly T[], boxes: ReturnType<typeof boxOf<Ride | Standing>>[], blows: Map<T, { part: Part; blow: Blow }>, first: boolean): Triple => {
-    const box = boxed(from, to, boxes, Math.min(make.reaches, solid)), car = box && onCar(from, to, box.box.car, make.reaches), clear = Math.min(make.reaches, solid + 0.3, car?.far ?? Infinity), thing = strong ? view.breaks?.struck(from, to, clear) : null, reach = thing?.far ?? clear, met = struck(from, to, bodies, reach), at = (far: number): Triple => [from[0] + to[0] * far, from[1] + to[1] * far, from[2] + to[2] * far];
+  const flies = (from: Triple, to: Triple, wall: ReturnType<View["hit"]>, solid: number, bodies: readonly T[], boxes: ReturnType<typeof boxOf<Ride | Standing | Coach>>[], blows: Map<T, { part: Part; blow: Blow }>, first: boolean): Triple => {
+    const box = boxed(from, to, boxes, Math.min(make.reaches, solid)), car = box && ("yard" in box.box.car ? onCar(from, to, box.box.car, make.reaches) : box), clear = Math.min(make.reaches, solid + 0.3, car?.far ?? Infinity), thing = strong ? view.breaks?.struck(from, to, clear) : null, reach = thing?.far ?? clear, met = struck(from, to, bodies, reach), at = (far: number): Triple => [from[0] + to[0] * far, from[1] + to[1] * far, from[2] + to[2] * far];
     if (!make.soft) past(from, to, met?.far ?? reach);
     if (met) {
       const { tone, chips, dust } = garden ? PETALS : !make.soft && bleeds(met.body) ? strikes.flesh : strikes.cloth, ends = at(met.far), had = blows.get(met.body), push = (had?.blow.push ?? 0) + make.blow;
@@ -109,7 +111,7 @@ export const shooter = async <T extends Body>(view: View, make: Piece & { id: Gu
   const bang = (targets: readonly T[]): void => {
     camera.getWorldDirection(way);
     const back = Math.hypot(camera.position.x - me.x, camera.position.z + me.y), from: Triple = [camera.position.x + way.x * back, -(camera.position.z + way.z * back), camera.position.y + way.y * back], wall = view.hit(innerWidth / 2, innerHeight / 2), solid = wall ? wall.far - back : Infinity;
-    const aimed = helped(from, [way.x, -way.z, way.y], targets, (make.helps * (input.device() === "mouse" ? 1 : 2.6) * Math.PI) / 180, Math.min(make.reaches, solid + 0.3)), wide = loose(), bodies = [...targets, ...others()], boxes = [...(town.street()?.rides ?? []).filter((r) => r.fleet !== "bikes"), ...standing()].filter((r) => Math.hypot(r.x - me.x, r.y - me.y) < make.reaches).map(boxOf<Ride | Standing>), blows = new Map<T, { part: Part; blow: Blow }>(), middle = strayed(aimed, wide, Math.random);
+    const aimed = helped(from, [way.x, -way.z, way.y], targets, (make.helps * (input.device() === "mouse" ? 1 : 2.6) * Math.PI) / 180, Math.min(make.reaches, solid + 0.3)), wide = loose(), bodies = [...targets, ...others()], boxes = [...(town.street()?.rides ?? []).filter((r) => r.fleet !== "bikes"), ...standing(), ...(town.buses?.() ?? [])].filter((r) => Math.hypot(r.x - me.x, r.y - me.y) < make.reaches).map(boxOf<Ride | Standing | Coach>), blows = new Map<T, { part: Part; blow: Blow }>(), middle = strayed(aimed, wide, Math.random);
     let ends: Triple = from;
     for (let k = 0; k < make.pellets; k += 1) { const one = flies(from, k ? strayed(middle, make.wide * RAD, Math.random) : middle, wall, solid, bodies, boxes, blows, !k); if (!k) ends = one; }
     for (const [body, { part, blow }] of blows) { shots += 1; if (!garden) sounds.meets(part, bearing(body.x, body.y)); hit(body, part, blow); }
@@ -204,7 +206,7 @@ export const shooter = async <T extends Body>(view: View, make: Piece & { id: Gu
       }
       light.step(dt, uni.uNight.value);
       fly.step(dt);
-      scars.step((car) => (car.gone ? car.gone() : !town.street()?.rides.includes(car as Ride) && !stands(car)));
+      scars.step((car) => (car.gone ? car.gone() : !town.street()?.rides.includes(car as Ride) && !stands(car) && !town.buses?.().includes(car as Coach)));
       garden?.step(t);
       return { bang: went && !make.soft };
     },

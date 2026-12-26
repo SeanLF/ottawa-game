@@ -87,9 +87,9 @@ export const trains = async (scene: THREE.Scene, raw: Rails, sections: Section[]
         t.moved = false;
         t.seen = Math.max(0, Math.min(1, t.seen + (gone ? -dt : dt) / 0.8));
         if (gone && !t.seen || Math.abs(t.now.s - was.s) > 400 && gone) { fleet.delete(trip); continue; }
-        t.boxes.length = 0;
         const p = spot(t.path, t.now.s), away = Math.hypot(p.x - me.x, p.y - me.y);
-        if (away > how.see + long) continue;
+        if (away > how.see + long) { t.boxes.length = 0; continue; }
+        let many = 0;
         const cell = cells.get(`${raw.routes[trip.route]} ${raw.signs[trip.sign]}`)?.[0] ?? 0, look: Look = { roll: t.roll, steer: 0, door: doorOf(t), bend: 0, brake: t.brake, sign: cell, turn: 0, seen: t.seen, seed: t.seed, load: t.load };
         const mine = his.id === t;
         if (mine) tunnels.show(t.path);
@@ -99,7 +99,8 @@ export const trains = async (scene: THREE.Scene, raw: Rails, sections: Section[]
           const m = models.get(f.id);
           if (!m || (f.hidden && !mine)) continue;
           const far = Math.hypot(f.x - me.x, f.y - me.y);
-          t.boxes.push({ id: f.id, x: f.x, y: f.y, z: f.z, dx: f.dx, dy: f.dy, front: m.section.front, rear: m.section.rear, wide, v: t.now.v, door: Math.abs(look.door) });
+          t.boxes[many] = Object.assign(t.boxes[many] ?? { model: "train", tall: 3.6, flush: true }, { id: f.id, x: f.x, y: f.y, z: f.z, dx: f.dx, dy: f.dy, front: m.section.front, rear: m.section.rear, wide, v: t.now.v, door: Math.abs(look.door) });
+          many += 1;
           ahead.set(f.dx, f.rise, -f.dy).normalize();
           left.set(-f.dy, 0, -f.dx);
           up.crossVectors(ahead, left).normalize();
@@ -108,6 +109,7 @@ export const trains = async (scene: THREE.Scene, raw: Rails, sections: Section[]
           if (mine && his.part === k) cabin.show(m.section, { nose: m.nose, last: f.id === "rail-rear", both: true, wheels: 0.66 }, place, look.door, f.under);
           m.put(place, look, far + me.lift * 0.6);
         }
+        t.boxes.length = many;
         if (away < rules.watch) rides.push(...t.boxes);
       }
     }
