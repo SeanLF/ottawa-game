@@ -57,8 +57,8 @@ export const jets = {
     if (harm < 1) note({ symbol: "", says: `A dent in the ${part}` }, SHOW);
     return harm >= 1;
   },
-  /** Up in the air at once, for whoever has the code that gives everything. */
-  given: (face: number, lift: number): void => gets({ ...NEW }, aloft(face, lift)),
+  /** Up in the air at once, for whoever has the code that gives everything, and for a plane that is his. */
+  given: (face: number, lift: number, kind = 0): void => gets({ ...NEW, kind }, aloft(face, lift, KINDS[kind].craft)),
   hint: (): string | null => { if (jet.now) return stands(jet.run) && performance.now() > tells ? `Leave the ${says()}` : null; const p = meant(); return p && `Take the ${KINDS[p.kind].says}`; },
   /** The key for taking and leaving. Says whether it was somebody else's, and null when there is nothing here for it. */
   use: (free: (x: number, y: number) => boolean): "took" | "own" | null => {

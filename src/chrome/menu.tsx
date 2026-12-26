@@ -78,7 +78,7 @@ const usual = pages.flatMap(({ slots }) => slots);
 /** "Skates", "Skates and Skis", "Skates, Skis and Dogsled". */
 const listed = (all: string[]): string => (all.length < 2 ? all.join("") : `${all.slice(0, -1).join(", ")} and ${all.at(-1)?.toLowerCase()}`);
 const Things = ({ inside, take }: { inside: Inside; take: (s: Slot) => void }) => {
-  const quick = useView("quick"), mouse = useView("device") === "mouse", [at, turnTo] = useState<Slot>(() => usual.find((s) => lit(s) && s.id !== "hands") ?? usual[0]), [ware, seeWare] = useState<Ware | null>(null), look = (s: Slot): void => { seeWare(null); turnTo(s); }, shown = pages.flatMap(({ says, slots }, n) => (slots.some((s) => s.set?.style) ? [] : [{ says, slots: slotsOf(n), rests: resting(n) }]));
+  const quick = useView("quick"), mouse = useView("device") === "mouse", [at, turnTo] = useState<Slot>(() => usual.find((s) => lit(s) && s.id !== "hands") ?? usual[0]), [ware, seeWare] = useState<Ware | null>(null), look = (s: Slot): void => { seeWare(null); turnTo(s); }, shown = pages.flatMap(({ says, slots }, n) => (slots.some((s) => s.set?.style) || !(slotsOf(n).length + resting(n).length) ? [] : [{ says, slots: slotsOf(n), rests: resting(n) }]));
   useSyncExternalStore(cheat.heard, () => cheat.on);
   useEffect(() => { if (!shows(at)) turnTo(usual[0]); });
   useView("hand");

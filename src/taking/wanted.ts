@@ -87,7 +87,7 @@ export const wanted = (site: Site, sound: ReturnType<typeof whistle>, caught: ()
   };
   let /** His plane blew up: nobody jokes about that. */ blown = false, shield = 1, mail: { rows: Row[]; until: number } = { rows: [], until: 0 };
   const hit = (blow: number): void => { const less = shield * kit.armour() / trained("toughness", "tough"); if (end?.kind === "caught" || blow * less < 3) return; life = struck(life, blow * less, uni.uT.value); hurts += 1; if (life.left <= health.full / health.parts) { const one = kit.mends(); if (one) { life = { ...life, left: Math.min(health.full, life.left + (one.gives.mends ?? 0) * health.full / health.parts) }; note({ symbol: one.symbol, says: `You opened your ${one.says.toLowerCase()}` }); } } sound.hurt(); rumble("bite", 0.7, 0.5, 170); };
-  onHappen(({ what, kind, much }) => { if (what === "blown" && end?.kind !== "caught") { life = struck(life, health.full, uni.uT.value); blown = true; hurts += 1; } if (what === "hurt" && (kind === "landing" || kind === "crash" || kind === "struck")) hit(harm(kind, much)); });
+  onHappen(({ what, kind, much }) => { if (what === "blown" && end?.kind !== "caught") { life = struck(life, health.full, uni.uT.value); blown = true; hurts += 1; } if (what === "singed") hit(much); if (what === "hurt" && (kind === "landing" || kind === "crash" || kind === "struck")) hit(harm(kind, much)); });
   return {
     leaves: (): number => law.leaves,
     /** It goes on the bill and brings no new leaf. */

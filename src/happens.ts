@@ -11,6 +11,7 @@ export const WHAT = {
   hurt: "he hits something too hard, or it hits him; kind: landing, crash, shot, struck; much: metres a second",
   burst: "a plane that he had blows up; kind: wall, ground, water; much: metres a second",
   blown: "his plane blew up with him in it; no feat, no skill and no joke may listen to this",
+  singed: "he stands in the flames of a wreck; much: what it takes of his health, out of a hundred; no joke listens to this",
   hit: "his shot hits; kind: zombie, officer, person, horse, thing",
   swung: "he hits somebody with what he swings; kind: what he swings, officer, horse",
   ran: "he runs somebody over; kind: person, officer; much: metres a second",

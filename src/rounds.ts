@@ -147,6 +147,14 @@ export const rounds = async (scene: THREE.Scene, raw: number[][], streets: numbe
       if (kind < 0 || slot === undefined) { console.warn("no snow machine to lend", id); return; }
       callers.push({ kind, slot, x: 0, y: 0, z: 0, dx: 1, dy: 0, v: 0, paint: packed(new THREE.Color(paint)), gear: still(), pose, here: false });
     },
+    /** One more of this fleet, that stands there and is his; null when all are out. */
+    lends: (fleet: string, { x, y, face }: { x: number; y: number; face: number }): Small | null => {
+      const row = rows.find((r) => r.id === fleet), kind = yard.list.findIndex((m) => m.id === fleet), slot = row && kind >= 0 ? yard.slots.pop() : undefined;
+      if (!row || slot === undefined) return null;
+      const { front, rear, wide } = yard.list[kind], one: Small = { fleet, row, kind, way: 0, forth: true, s: 0, x, y, z: height(x, y) ?? 0, dx: Math.cos(face), dy: Math.sin(face), face, v: 0, wait: 0, slot, front, rear, wide, paint: packed(new THREE.Color(row.paints[0])), gear: { ...still(), lift: 0 }, aim: 0, clear: true, looked: -1, his: "stands" };
+      out2.push(one);
+      return one;
+    },
     posts: (x: number, y: number) => out2.filter((m) => typeof m.his !== "function" && Math.abs(m.x - x) < 8 && Math.abs(m.y - y) < 8).flatMap((m) => room(m).map(([d, r]) => ({ x: m.x + m.dx * d, y: m.y + m.dy * d, r, moving: true }))),
     step: (dt: number, snow: number) => {
       if (dream !== me.dream) { dream = me.dream; early = 240; for (const w of ways) w.fits = null; }

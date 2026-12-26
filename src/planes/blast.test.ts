@@ -30,7 +30,7 @@ test("the soot is on the wall he met, faces him, goes on over its pieces and sta
 });
 test("nobody is rewarded or teased for it: no feat, no joke and no skill hears of a plane that blew up", () => {
   const all = JSON.stringify([feats, heckles, skills]);
-  for (const event of ["blown", "burst"]) assert.ok(!all.includes(`"event":"${event}"`), event);
+  for (const event of ["blown", "burst", "singed"]) assert.ok(!all.includes(`"event":"${event}"`), event);
 });
 test("a car or a motorcycle burns only after a blow that wrecks it at once, never at 50 or 100 km/h", () => {
   for (const kmh of [0, 30, 50, 80, 100, 115]) assert.ok(!ignites(kmh / 3.6), `${kmh}`);

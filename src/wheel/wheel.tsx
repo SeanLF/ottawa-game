@@ -4,7 +4,7 @@ import { factsOf } from "../chrome/facts.ts";
 import { Keys, Sf } from "../chrome/glyphs";
 import { Kbd } from "../chrome/ui/kbd";
 import { useView } from "../chrome/view";
-import { aboutOf, barred, lit, nameOf, numberOf, pushed, slotsOf, wants as wanted, wheel } from ".";
+import { aboutOf, barred, lit, nameOf, numberOf, open, pushed, slotsOf, wants as wanted, wheel } from ".";
 import { pictureOf } from "./pictures.ts";
 import { pages, type Slot } from "./slots.ts";
 import { shortest } from "./swing.ts";
@@ -51,7 +51,7 @@ export const Wheel = () => {
       onWheel={(e) => { if (e.timeStamp - turned > REST && Math.abs(e.deltaY) > 2) { turned = e.timeStamp; wheel.turn(Math.sign(e.deltaY)); } }}>
       <div className="absolute top-[max(1rem,calc(50%-19rem))] flex items-center gap-3 text-foreground">
       {!(pad && now.by === "wheel") && <Keys action={pad ? "wheel" : "lastpage"} className={TURNS} />}
-      <ol className="flex gap-1 rounded-full bg-[#0c0f12]/60 p-1 text-sm font-semibold">{pages.map((p, n) => <li key={p.says} aria-current={n === now.page || undefined} onClick={finger ? (e) => { e.stopPropagation(); wheel.to(n); } : undefined} className={cn("rounded-full px-3.5 py-1.5 text-muted-foreground touch:py-2.5", n === now.page && "bg-white text-[#1d1d1f]")}>{p.says}</li>)}</ol>
+      <ol className="flex gap-1 rounded-full bg-[#0c0f12]/60 p-1 text-sm font-semibold">{pages.map((p, n) => open(n) && <li key={p.says} aria-current={n === now.page || undefined} onClick={finger ? (e) => { e.stopPropagation(); wheel.to(n); } : undefined} className={cn("rounded-full px-3.5 py-1.5 text-muted-foreground touch:py-2.5", n === now.page && "bg-white text-[#1d1d1f]")}>{p.says}</li>)}</ol>
       {(pad || now.by !== "arms") && <Keys action="nextpage" className={TURNS} />}
       </div>
       <div key={now.page} ref={round} className="relative transition-[opacity,scale] duration-180 ease-sheet starting:scale-94 starting:opacity-0 motion-reduce:starting:scale-100" style={{ width: rem(ACROSS), height: rem(ACROSS) }}>

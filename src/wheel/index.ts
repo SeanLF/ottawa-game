@@ -4,12 +4,15 @@ import { see, show } from "../chrome/view";
 import { input } from "../controls";
 import { uni } from "../core";
 import { waits } from "../taking/custody.ts";
+import { shelf } from "../taking/shelf.ts";
 import { emotes } from "../emotes";
 import { sky } from "../fly/sky.ts";
 import { tempo } from "../games/tempo";
 import { jet } from "../planes/jet";
 import { barOn } from "../player/arms.ts";
+import { KINDS } from "../planes/hull.ts";
 import { rows } from "../player/move.ts";
+import { taken } from "../player/taken.ts";
 import { waiting } from "../rides/needs.ts";
 import { offered, taps } from "../seats/places.ts";
 import { skies } from "../skies";
@@ -26,8 +29,11 @@ export const isHeld = (): boolean => waits(uni.uT.value) !== null;
 /** The whole line about what he waits for. */
 export const wants = (s: Slot): string | null => { const held = s.hand && s.hand !== "empty" ? waits(uni.uT.value) : null, word = barred(s); return held ? `Held, ${held}` : word && `Needs ${word.toLowerCase()}`; };
 const season = (s: Slot): string | null => (s.set?.ride ? waiting(rows, skies().snow)[s.set.ride] ?? null : null);
-/** The airliner is there only while he has one. */
-const here = (s: Slot): boolean => cheat.on || (known(s, world.get().style, world.get().game) && (s.set?.fly !== "jet" || jet.now !== null));
+/** What he has to take once is there from then on; before that there is nothing of it to see. */
+const here = (s: Slot): boolean => cheat.on || (known(s, world.get().style, world.get().game) && (!s.found || shelf.has(s.id) || (s.set?.fly === "jet" && jet.now !== null && lit(s))));
+/** The make under him now, if it is one of those he had to take. */
+const make = (): string | null => (jet.now ? KINDS[jet.now.kind].says : taken.now?.model ?? null);
+const wheeled = (s: Slot): boolean => (s.set?.ride !== undefined && s.set.ride !== "walk") || (s.found !== undefined && !s.set);
 /** Wheel and menu show what he can have in this city at this time of the year. */
 export const shows = (s: Slot): boolean => lit(s) || (here(s) && season(s) === null);
 export const slotsOf = (page: number): Slot[] => pages[page].slots.filter(shows);
@@ -39,31 +45,36 @@ export const numberOf = (quick: readonly string[], s: Slot): number => { const o
 export const aboutOf = (s: Slot): string => s.told?.[world.get().style] ?? s.about;
 /** What it is called there. */
 export const nameOf = (s: Slot): string => s.called?.[world.get().style] ?? s.says;
-export const lit = (s: Slot): boolean => isOn(s, { ...world.get(), fly: sky.up ? world.get().fly : null, ride: sky.up ? null : world.get().ride }, see("hand"));
+/** The pages that have something for him here. */
+export const open = (page: number): boolean => pages[page].slots.some(shows);
+export const lit = (s: Slot): boolean => s.found ? s.found.includes(make() ?? "") : isOn(s, { ...world.get(), fly: sky.up ? world.get().fly : null, ride: sky.up ? null : world.get().ride }, see("hand"));
 
 let last = all.get("pistol"), push: [number, number] = [0, 0], page = 0, over: string | null = null;
 const use = (s: Slot): void => {
   if (barred(s) || !here(s)) return;
   if (s.hand) show("hand", s.hand);
+  else if (s.found) { if (!lit(s)) shelf.asks = s.id; }
   else if (s.set?.fly) { sky.asks = "up"; world.set({ ...s.set, ride: "walk" }); }
   else if (s.set) { if (s.set.ride) sky.asks = "down"; world.set(s.set); }
   else if (s.move) emotes.start(s.move);
   else if (s.run) input.run(s.run);
-  if ((s.hand && s.hand !== "empty") || (s.set?.ride && s.set.ride !== "walk")) last = s;
+  if ((s.hand && s.hand !== "empty") || wheeled(s)) last = s;
 };
 const away = (s: Slot): void => { last = s; if (s.hand) show("hand", "empty"); else world.set({ ride: "walk" }); };
 const shut = (): void => { show("wheel", null); input.layer("thumb", false); input.layer("wheel", false); };
-const turn = (by: number): void => { const now = see("wheel"); if (now) { push = [0, 0]; show("wheel", { ...now, page: (now.page + by + pages.length) % pages.length, at: null }); } };
+const turn = (by: number): void => { const now = see("wheel"); if (!now) return; let to = now.page; do to = (to + by + pages.length) % pages.length; while (!open(to) && to !== now.page); push = [0, 0]; show("wheel", { ...now, page: to, at: null }); };
 const take = (): void => { const now = see("wheel"); shut(); if (now?.at != null) use(slotsOf(now.page)[now.at]); };
 /** The mouse pushes the wheel as a stick does, from wherever it is. */
 export const pushed = (dx: number, dy: number): void => { const x = push[0] + dx / REACH, y = push[1] - dy / REACH, far = Math.max(1, Math.hypot(x, y)); push = [x / far, y / far]; };
 const BUSY = ["map", "find", "tell", "world", "sheet", "menu", "over", "verdict", "cover"], RIDES = pages.findIndex(({ slots }) => slots.some((s) => s.set?.ride)), SKY = pages.findIndex(({ slots }) => slots.some((s) => s.set?.fly)), CITIES = pages.findIndex(({ slots }) => slots.some((s) => s.set?.style)), DOES = pages.findIndex(({ slots }) => slots.some((s) => s.move)), DONE: Press = { since: Infinity, open: false };
+/** The page he used last, unless this city has nothing on it. */
+const latest = (): number => (open(page) ? page : 0);
 interface Button { action: string; press: Press; tap: () => void; page: () => number; /** Held with the right thumb, so the left stick chooses. */ thumb: boolean; /** The layer it works over all the same. */ over?: string }
 /** With a gun in his hand the same button loads it: Square on a pad, R on a keyboard, as everywhere. */
 const loads = (): boolean => see("hand") !== "empty" && input.run("reload") === true;
 /** Each button that opens the wheel, what a tap of it does, and the page it opens. */
 const buttons: Button[] = [
-  { action: "wheel", thumb: false, press: { since: null, open: false }, page: () => (see("hand") !== "empty" ? 0 : world.get().ride !== "walk" ? RIDES : sky.up ? SKY : page), tap: () => { const now = inUse(world.get(), see("hand")); if (now) away(now); else if (world.get().ride !== "walk") world.set({ ride: "walk" }); else { const own = last && standIn(last, shows); if (own) use(own); } } },
+  { action: "wheel", thumb: false, press: { since: null, open: false }, page: () => (see("hand") !== "empty" ? 0 : world.get().ride !== "walk" ? RIDES : sky.up ? SKY : latest()), tap: () => { const now = inUse(world.get(), see("hand")); if (now) away(now); else if (world.get().ride !== "walk") world.set({ ride: "walk" }); else { const own = last && standIn(last, shows); if (own) use(own); } } },
   { action: "board", thumb: true, press: { since: null, open: false }, page: () => RIDES, tap: () => { if (input.device() === "mouse" && loads()) return; if (input.run("fare") === true) return; if (world.get().ride !== "walk" || learning.on || input.run("take") !== true) input.run("board"); } },
   { action: "arms", thumb: true, press: { since: null, open: false }, page: () => 0, tap: () => { if (input.device() === "pad" && loads()) return; for (const what of taps(offered)) if (input.run(what) === true) return; } },
   { action: "swap", thumb: false, over: "map", press: { since: null, open: false }, page: () => CITIES, tap: () => { input.run("swap"); } },
@@ -86,13 +97,13 @@ const moved = (): void => {
 export const wheel = {
   turn,
   /** On a screen without keys it opens with one tap and stays until the next. */
-  open: (): void => { push = [0, 0]; show("wheel", { by: "wheel", page: see("hand") !== "empty" ? 0 : page, at: null }); input.layer("wheel", true); },
+  open: (): void => { push = [0, 0]; show("wheel", { by: "wheel", page: see("hand") !== "empty" ? 0 : latest(), at: null }); input.layer("wheel", true); },
   shut,
   to: (n: number): void => { const now = see("wheel"); push = [0, 0]; if (now) show("wheel", { ...now, page: n, at: null }); },
   /** A tap beside the middle, in shares of the way to the slots, takes what is there. */
   tapped: (dx: number, dy: number): void => { const now = see("wheel"), at = now && aimed([dx, dy], slotsOf(now.page).length); if (!now || at === null) { shut(); return; } page = now.page; show("wheel", { ...now, at }); take(); },
   /** The menu takes a thing as the wheel does, and puts away what is in use. */
-  choose: (s: Slot): void => { if (lit(s) && ((s.hand && s.hand !== "empty") || (s.set?.ride && s.set.ride !== "walk"))) away(s); else use(s); },
+  choose: (s: Slot): void => { if (lit(s) && ((s.hand && s.hand !== "empty") || wheeled(s))) away(s); else use(s); },
   /** What the menu points at, so that a number key gives it that number. */
   over: (id: string | null): void => { over = id; },
   /** A click takes it before the button is let go. */
@@ -126,5 +137,5 @@ KEYS.forEach((action, n) => input.on(action, () => {
   const now = see("wheel"), quick = see("quick"), listed = input.layers.includes("sheet"), id = now ? now.at === null ? null : slotsOf(now.page)[now.at].id : over;
   if (now || listed) { if (id) { const next = assigned(quick, n, id); show("quick", next); localStorage.setItem(KEEP, JSON.stringify(next)); } return; }
   const wanted = all.get(quick[n]), s = wanted && standIn(wanted, shows);
-  if (s) { if (s.set?.ride && lit(s)) away(s); else use(s); }
+  if (s) { if (wheeled(s) && lit(s)) away(s); else use(s); }
 }));

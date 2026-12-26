@@ -12,7 +12,7 @@ test("a loaded game brings its money and clothes back, and his achievements stay
   assert.deepEqual(Object.fromEntries(store.all), { purse: "rich", skills: "some", feats: "two", ease: "large" });
 });
 test("a new game takes money, clothes and skills, and leaves achievements, the still controller and who he is", () => {
-  const store = cupboard({ purse: "rich", worn: "coat", skills: "some", feats: "one", world: JSON.stringify({ vibration: false, ride: "horse", who: "Female_Adult_08" }) });
+  const store = cupboard({ purse: "rich", worn: "coat", skills: "some", garage: "a taxi", feats: "one", world: JSON.stringify({ vibration: false, ride: "horse", who: "Female_Adult_08" }) });
   begun(store);
   assert.deepEqual(Object.fromEntries(store.all), { feats: "one", world: "{\"vibration\":false,\"who\":\"Female_Adult_08\"}" });
 });
