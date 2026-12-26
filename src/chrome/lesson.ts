@@ -11,7 +11,7 @@ import { see, show } from "./view";
 
 const KEY = "guide", TRIP = 5, SKY = 0.75, GROUND = -0.85, STARES = 2.5, STUCK = 1.4, SLOW = 0.35, FREE = 0.8, ALONE = 8, AIR = 3, FAR = 220, RESTS = 14, WILD = new Set(["took", "fired"]);
 /** Looks at what he does and where he stands, and lets the rules in `guide.ts` say what he sees. */
-export const lesson = (world: World) => {
+export const lesson = (world: World, /** After the last lesson. */ ended: () => void) => {
   const { me, still } = world, begins = new URLSearchParams(location.search).get("guide") === "1";
   let m = begins ? fresh() : restored(localStorage.getItem(KEY)), on = begins || !still, kept = saved(m), drawn = "", trouble = false, offer: Offer | null = null, was = { ...me, trip: false, open: false, ride: record.get().ride, style: record.get().style };
   let up = 0, down = 0, against = 0, rests = 0, far = 0, alone = 0, hops = 0, freed = 0;
@@ -27,7 +27,8 @@ export const lesson = (world: World) => {
     const { ride, style, game } = record.get(), trip = !!world.tour(), open = see("finding") || see("map") === "large", foot = ride === "walk", stick = Math.hypot(...input.stick("walk")), went = away(me, was), did: Partial<Counts> = {}, when: Situation[] = [];
     const turned = trip || was.trip ? 0 : Math.abs(me.look - was.look) + Math.abs(me.tilt - was.tilt), notice = see("notice"), low = me.lift < 1;
     if (!trip && !was.trip) {
-      did.turned = foot ? turned : 0;
+      /** A bike turns him too, so there only his thumb or his mouse counts. */
+      did.turned = foot || Math.abs(input.stick("look")[0]) > 0.3 ? turned : 0;
       /** A car may push him along, and that is not walking. */
       if (foot && low && stick > 0.1) did.walked = Math.min(went, dt * 12);
       if (!foot) did.ridden = Math.min(went, dt * 40);
@@ -72,7 +73,9 @@ export const lesson = (world: World) => {
     /** While he reads, plays or chooses something, nobody teaches him. */
     if (world.shown() && !see("sizing") && sheet === "none" && !telling && !wheel && game === "none" && camera !== "photo") {
       const now = facts(dt), open = see("finding") || see("map") === "large";
+      const before = m.now?.id;
       m = next(m, open ? { ...now, dt: 0 } : now);
+      if (m.now?.id === "all" && before !== "all" && !m.quick) ended();
       was = { ...me, trip: !!world.tour(), open, ride, style };
       keep();
     }

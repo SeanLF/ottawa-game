@@ -3,7 +3,7 @@ import { shadcnComponentDefinitions as standard } from "@json-render/shadcn/cata
 import { z } from "zod";
 import { schema } from "../design/catalog";
 
-const how = z.object({ kind: z.enum(["key", "button", "symbol", "word"]), name: z.string() });
+const side = z.enum(["top", "left", "right"]), how = z.object({ kind: z.enum(["key", "button", "symbol", "word"]), name: z.string() });
 export const catalog = defineCatalog(schema, {
   components: {
     Tabs: standard.Tabs,
@@ -21,9 +21,11 @@ export const catalog = defineCatalog(schema, {
     Weather: { props: z.object({}), description: "one short line with the weather outside now, while the page follows it" },
     Field: { props: z.object({ says: z.string(), path: z.string().describe("which value of the record it changes"), bare: z.boolean().describe("true when the control says it all, so the name is only read aloud") }), description: "one setting: its name and its control" },
     Row: { props: z.object({ says: z.string(), also: z.string().nullable(), how: z.array(how) }), description: "one control: what it does and how to do it" },
-    Pad: { props: z.object({}), description: "the controller drawing, its sides around it and a line from every card to its button" },
-    PadSide: { props: z.object({ side: z.enum(["top", "left", "right"]) }), description: "the cards on one side of the drawing" },
-    PadCard: { props: z.object({ dot: z.tuple([z.number(), z.number()]).describe("where the line ends, in pixels of the drawing") }), description: "the rows of one group of buttons" },
+    Stage: { props: z.object({ of: z.enum(["pad", "touch"]) }), description: "a large picture of the controller or of the screen, words on both sides and a line from each to its part" },
+    Keyboard: { props: z.object({}), description: "the whole keyboard with what each key does written on it" },
+    Either: { props: z.object({}), description: "the first child where there is room for it, else the second" },
+    Side: { props: z.object({ side }), description: "the words on one side of the picture" },
+    Label: { props: z.object({ side, points: z.array(z.number()).describe("the outline of the part, x and y in turn, in the units of the picture"), via: z.array(z.array(z.number())).describe("points the line goes round"), keys: z.array(z.string()) }), description: "what one part does" },
     Game: { props: z.object({}), description: "what a running game shows: the point you aim at, hearts, counts, one line and a button to start again" },
     Stats: { props: z.object({}), description: "panel with readings" },
     Frames: { props: z.object({}), description: "graph of the last frames" },

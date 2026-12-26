@@ -67,7 +67,7 @@ const attempt = (part: string, job: () => void) => {
 export const mount = () => {
   const trips = travel(world), chart = miniMap(world, trips), root = document.querySelector("#ui"), style = document.documentElement.style;
   if (!root) throw new Error("no #ui");
-  const guide = lesson(world);
+  const guide = lesson(world, () => deeds.sheet("help"));
   const deeds: Deeds = { open: ({ tab, id = "" }) => { deeds.sheet(tab); show("about", id); }, sheet: (name) => { store.update({ "/sheet": name, "/about": "", "/page": "" }); input.layer("sheet", name !== "none" && name !== "world"); input.layer("world", name === "world"); }, tell: () => { deeds.sheet("none"); tell.open(); }, link: () => { deeds.sheet("none"); const { month, hour, camera } = record.get(); copy(`${location.origin}/?${addressOf({ ...me, indoors: me.indoors ?? null }, { dream: me.dream > 0.5, month, hour, camera: camera === "photo" ? "eyes" : camera })}`, "Link copied"); happen("linked"); }, north: () => trips.turnTo(Math.PI / 2 - northOffset), lesson: { ...guide, start: () => { deeds.sheet("none"); guide.start(); } } };
   input.on("swap", () => world.turn());
   const listed = () => see("sheet") !== "none" && see("sheet") !== "world", opens = (tab: SheetName) => () => deeds.sheet(see("sheet") === tab ? "none" : tab);

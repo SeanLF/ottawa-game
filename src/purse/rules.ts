@@ -37,8 +37,8 @@ export const folded = (book: Book, holds = table.holds): Book => {
   return [{ ...first, at, sum: balance(old), goods: goodsOf(old) }, ...book.filter((e) => e.at > at)];
 };
 export type Line = Pick<Entry, "sum" | "says" | "goods">;
-/** Nobody spends what he does not have, or gives away a thing twice. */
-export const may = (book: Book, { sum, goods = {} }: Line): boolean => { const has = goodsOf(book); return (sum >= 0 || balance(book) + sum >= 0) && Object.entries(goods).every(([id, n]) => (has[id] ?? 0) + n >= 0); };
+/** Nobody spends what he does not have, or gives away a thing twice. A kitchen may trust him further than that: down to `floor`. */
+export const may = (book: Book, { sum, goods = {} }: Line, floor = 0): boolean => { const has = goodsOf(book); return (sum >= 0 || balance(book) + sum >= floor) && Object.entries(goods).every(([id, n]) => (has[id] ?? 0) + n >= 0); };
 /** What an event pays, if it does. */
 export const paid = ({ what, kind }: Event): Line | null => { const row = table.pays.find((p) => p.event === what && p.kinds.includes(kind)); return row ? { sum: row.sum, says: row.says } : null; };
 /** A fine takes what he has and never more than down to the floor. */

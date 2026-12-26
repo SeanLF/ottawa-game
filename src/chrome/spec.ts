@@ -5,11 +5,10 @@ import { readings } from "../stats";
 import { catalog, type How } from "./catalog";
 import { type Family, isPadKey } from "../controls/family.ts";
 import { cap } from "./glyphs";
-import pads from "./pads.json";
+import { padOf, partAt, partOf } from "./pads.ts";
 
 const low = (s: string) => s[0].toLowerCase() + s.slice(1);
 export const makeSpec = (finger: boolean, family: Family, touchpad: boolean) => {
-  const pad = pads[family];
   const elements: Spec["elements"] = {};
   const put = (id: string, type: string, props: Record<string, unknown>, children: string[] = [], visible?: Spec["elements"][string]["visible"]) => { elements[id] = { type, props, children, ...(visible ? { visible } : {}) }; return id; };
   const base = layered().filter((c) => !c.hidden);
@@ -26,18 +25,20 @@ export const makeSpec = (finger: boolean, family: Family, touchpad: boolean) => 
   const lists = finger ? [pointers] : [[PARTS[0], PARTS[1]], [PARTS[2]], [PARTS[3], PARTS[4]]].map((column) => column.map((part) => put(`part ${part}`, "Group", { says: part }, under(part)))), stack = { direction: "vertical", gap: "none", align: "stretch", justify: null, className: null };
   const columns = lists.map((c, n) => put(`column ${n}`, "Stack", stack, c));
 
-  const groups = pad.groups.flatMap(({ side, keys: all, dot }) => {
-    const cards = all.filter(isPadKey).filter((k) => touchpad || k !== "Touchpad").flatMap((k) => {
+  const sidesOf = (name: string, labels: { side: "top" | "left" | "right"; id: string }[]) => (["top", "left", "right"] as const).map((side) => put(`${name} ${side}`, "Side", { side }, labels.filter((l) => l.side === side).map((l) => l.id)));
+  const buttons = padOf(family).leads.flatMap(({ side, keys: all, via = [] }) => {
+    const rows = all.filter((k) => touchpad || k !== "Touchpad").flatMap((k) => {
       const says = base.filter((c) => c.gamepad.includes(k)).map((c) => c.says), map = gained.filter((c) => c.gamepad.includes(k)).map((c) => `Map: ${low(c.says)}`), [first, ...rest] = [...says, ...map];
       return first ? [put(`button ${k}`, "Row", { says: first, also: rest.join(". ") || null, how: [{ kind: "button", name: k }] })] : [];
-    });
-    return cards.length ? [{ side, dot, id: put(`card ${all[0]}`, "PadCard", { dot }, cards) }] : [];
-  }).sort((a, b) => a.dot[1] - b.dot[1]);
-  const sides = ["top", "left", "right"].map((side) => put(`side ${side}`, "PadSide", { side }, groups.filter((g) => g.side === side).map((g) => g.id)));
+    }), part = partOf(family, all[0]);
+    return rows.length && part ? [{ side, id: put(`label ${all[0]}`, "Label", { side, points: part.points, via, keys: all }, rows) }] : [];
+  });
+  const fingers = touch.map(({ side, says, how, symbol, at: [x, y, r] }) => ({ side: side as "left" | "right", id: put(`label ${says}`, "Label", { side, points: partAt(Array.from({ length: 24 }, (_, n) => [x + r * Math.cos(n / 12 * Math.PI), y + r * Math.sin(n / 12 * Math.PI)]).flat()).points, via: [], keys: [] }, [put(`touch ${says}`, "Row", { says, also: how, how: [{ kind: "symbol", name: symbol }] })]) }));
 
+  put("lists", "Grid", { columns: columns.length, gap: "xl", className: null }, columns);
   put("sheet", "Tabs", { tabs: [{ label: finger ? "Touch" : "Keyboard and mouse", value: "desk" }, { label: "Controller", value: "pad" }], defaultValue: null, value: { $bindState: "/tab" } }, [
-    put("desk", "Grid", { columns: columns.length, gap: "xl", className: null }, columns, { $state: "/tab", eq: "desk" }),
-    put("stage", "Pad", {}, sides, { $state: "/tab", eq: "pad" }),
+    finger ? put("desk", "Stage", { of: "touch" }, sidesOf("touch", fingers), { $state: "/tab", eq: "desk" }) : put("desk", "Either", {}, [put("keyboard", "Keyboard", {}), "lists"], { $state: "/tab", eq: "desk" }),
+    put("stage", "Stage", { of: "pad" }, sidesOf("pad", buttons), { $state: "/tab", eq: "pad" }),
   ]);
   put("stats", "Stats", {}, [
     ...readings.filter((r) => r.head).map((r) => put(`reading ${r.name}`, "Head", { says: r.says, name: r.name, first: r.name === "fps" }, [], r.name === "fps" ? undefined : { $state: "/stats", eq: "large" })),
