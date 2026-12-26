@@ -15,7 +15,7 @@ const into = (r: Room, [ax, ay, bx, by]: Segment): Point => {
   const depth = (side: number) => [0.3, 0.8, 1.5, 2.5].filter((d) => on(r.floor, mx + n[0] * d * side, my + n[1] * d * side)).length;
   return depth(1) >= depth(-1) ? n : [-n[0], -n[1]];
 };
-const SERVED = { counter_hot: 1, counter_till: 1 }, AISLE = 1.15, DOOR = 1.9, LOW = 1.3, BARE = 1.5, LOOSE = 1.2, ROOMY = 250, KITCHEN = 6, WIDEST = 3.6, LIKE: Record<string, string> = { ticket: "service", information: "service", music: "home", "": "beauty" };
+const SERVED = { counter_hot: 1, counter_till: 1 }, AISLE = 1.15, DOOR = 1.9, LOW = 1.3, BARE = 1.5, LOOSE = 1.2, ROOMY = 250, KITCHEN = 6, WIDEST = 3.6, /** Nothing stands on a walkway that runs so close along the eating hall. */ LANE = 2.6, LIKE: Record<string, string> = { ticket: "service", information: "service", music: "home", "": "beauty" };
 
 /** What stands in a shop. `gates`: the doors to the street that open into it. */
 export const fill = (r: Room, z: number, pieces: Piece[], seed: number, gates: readonly Point[] = []): Put[] => {
@@ -110,7 +110,7 @@ export const hall = (s: Story, pieces: Piece[], plan: Plan): Put[] => {
     const ax = w[k - 2], ay = w[k - 1], l = Math.hypot(w[k] - ax, w[k + 1] - ay), ux = (w[k] - ax) / l, uy = (w[k + 1] - ay) / l;
     for (let d = 3; d < l - 2; d += 5.5 + chance() * 3) {
       const side = (chance() < 0.5 ? -1 : 1) * (0.2 + chance() * 0.5), x = ax + ux * d - uy * side, y = ay + uy * d + ux * side, room = Math.min(...edges.map((e) => near(e, x, y)));
-      if (room < 3.3 || away(s, x, y) < 1.4 || !on(s.plates, x, y) || plan.ramps.some((r) => near([...r.low, ...r.high], x, y) < 4) || out.some((o) => Math.hypot(o.x - x, o.y - y) < 5)) continue;
+      if (room < 3.3 || away(s, x, y) < LANE || !on(s.plates, x, y) || plan.ramps.some((r) => near([...r.low, ...r.high], x, y) < 4) || out.some((o) => Math.hypot(o.x - x, o.y - y) < 5)) continue;
       const rare = out.length % 4 === 0, some = fits.filter((p) => (p.id === "planter" || p.id === "bench") !== rare), p = (some.length ? some : fits)[Math.floor(chance() * (some.length || fits.length))];
       out.push({ id: p.id, x, y, z: s.floor, turn: Math.atan2(uy, ux) + Math.PI / 2, r: Math.min(0.75, Math.max(p.size[0], p.size[2]) / 2), w: p.size[0], d: p.size[2] });
     }

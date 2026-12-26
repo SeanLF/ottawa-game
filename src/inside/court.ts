@@ -1,10 +1,12 @@
 import type { Put } from "./furnish.ts";
+import table from "./court.json" with { type: "json" };
 import { on, type Plan, type Point, type Room, type Segment, type Story } from "./plan.ts";
 
-export interface Setting { x: number; y: number; kind: "pair" | "divider" | "tree" }
+/** One thing that stands in the eating hall: its middle, the way it looks, how wide it is and how deep. */
+export interface Setting { id: string; x: number; y: number; turn: number; w: number; d: number }
 export interface Court { turn: number; settings: Setting[] }
-const FOODS = 5, REACH = 30, PATH = 1.7, EDGE = 2.4, ACROSS = 2.2, BLOCK = 6.9, ROW = 3, FINE = 1.2, STALL = 130, INSET = 0.5, BOARD = 1.05, HANG = 2.16, DEEP = 5.6;
-const SERVES = new Set(["fast_food", "kitchen", "cafe", "restaurant", "food_court"]), WIDE: Record<string, number> = { counter_hot: 2.2, counter_till: 1.8 }, ORDER = ["counter_hot", "counter_till", "counter_hot"], TABLES = ["dine", "dine_two", "dine", "dine_free", "dine_two", "dine"];
+const { foods: FOODS, reach: REACH, least: LEAST, path: PATH, edge: EDGE, queue: QUEUE, block: BLOCK, row: ROW, group: GROUP, aisle: AISLE, fine: FINE, scan: SCAN } = table, SIZE = table.size as unknown as Record<string, [w: number, d: number]>, GAP = table.gap as Record<string, number>, GARDEN = table.garden as Record<string, string>, ROWS = table.rows as unknown as [at: number, id: string][][], STALL = 130, INSET = 0.5, BOARD = 1.05, HANG = 2.16, DEEP = 5.6, TOUCH = 0.12, /** Nothing stands alone: metres to at least three others. */ COMPANY = 4.2;
+const SERVES = new Set(["fast_food", "kitchen", "cafe", "restaurant", "food_court"]), WIDE: Record<string, number> = { counter_hot: 2.2, counter_till: 1.8 }, ORDER = ["counter_hot", "counter_till", "counter_hot"];
 const near = ([ax, ay, bx, by]: Segment, x: number, y: number) => { const dx = bx - ax, dy = by - ay, u = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(x - ax - dx * u, y - ay - dy * u); };
 const least = (list: readonly number[]) => list.reduce((a, b) => Math.min(a, b), 99);
 const middle = ([ax, ay, bx, by]: Segment): Point => [(ax + bx) / 2, (ay + by) / 2];
@@ -13,39 +15,46 @@ export const serves = (r: Room): boolean => r.group === "food" && !r.shut && SER
 /** A food room so small that its whole front is the counter. */
 export const stall = (r: Room): boolean => r.group === "food" && r.area < STALL;
 
-const seatedIn = (s: Story, plan: Plan): Court | undefined => {
-  const doors = s.rooms.filter((r) => serves(r) && r.door).map((r) => middle(r.door as Segment));
-  if (doors.length < FOODS) return undefined;
-  const paths = s.ways.flatMap((w): Segment[] => { const l: Segment[] = []; for (let k = 6; k < w.length; k += 2) l.push([w[k - 2], w[k - 1], w[k], w[k + 1]]); return l; }), hard = [...s.walls, ...s.rails, ...s.rooms.flatMap((r) => r.front)], ramps = plan.ramps.filter((r) => r.levels.includes(s.level)).map((r): Segment => [...r.low, ...r.high]);
-  const clear = (x: number, y: number) => doors.filter(([a, b]) => Math.hypot(a - x, b - y) < REACH).length >= FOODS && on(s.plates, x, y) && least(paths.map((e) => near(e, x, y))) > PATH && least(hard.map((e) => near(e, x, y))) > EDGE && least(ramps.map((e) => near(e, x, y))) > plan.half + EDGE;
-  const spots: Point[] = [], reach = (k: number): [number, number] => [Math.min(...doors.map((d) => d[k])) - REACH, Math.max(...doors.map((d) => d[k])) + REACH], [x0, x1] = reach(0), [y0, y1] = reach(1);
-  for (let x = x0; x < x1; x += FINE) for (let y = y0; y < y1; y += FINE) if (clear(x, y)) spots.push([x, y]);
-  if (spots.length < 60) return undefined;
-  const mx = mean(spots.map((p) => p[0])), my = mean(spots.map((p) => p[1])), xx = mean(spots.map((p) => (p[0] - mx) ** 2)), yy = mean(spots.map((p) => (p[1] - my) ** 2)), xy = mean(spots.map((p) => (p[0] - mx) * (p[1] - my))), turn = Math.atan2(2 * xy, xx - yy) / 2, c = Math.cos(turn), q = Math.sin(turn);
-  const at = (a: number, b: number): Point => [mx - q * a + c * b, my + c * a + q * b], fits = (a: number, b: number, wide: number, deep: number) => [-1, 0, 1].every((i) => [-1, 0, 1].every((j) => clear(...at(a + i * wide, b + j * deep)))), settings: Setting[] = [];
-  for (let i = -8; i <= 8; i += 1) for (let j = -16; j <= 16; j += 1) {
-    const a = i * BLOCK, b = j * ROW, [x, y] = at(a, b), [u, v] = at(a + BLOCK / 2, b);
-    if (fits(a, b, ACROSS, 0.95)) settings.push({ x, y, kind: "pair" });
-    if (fits(a + BLOCK / 2, b, 0.3, 1.2)) settings.push({ x: u, y: v, kind: (((i + 20) * 2 + j + 32) % 3) === 0 ? "tree" : "divider" });
+const round = (k: number, n: number): number => ((k % n) + n) % n;
+/** The largest pieces of free floor, each as a list of places on a grid. */
+const pieces = (spots: readonly Point[]): Point[][] => {
+  const key = ([x, y]: Point): string => `${Math.round(x / FINE)},${Math.round(y / FINE)}`, left = new Map(spots.map((p) => [key(p), p])), out: Point[][] = [];
+  for (const first of spots) {
+    if (!left.delete(key(first))) continue;
+    const own = [first];
+    for (const [x, y] of own) for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const k = key([x + i * FINE, y + j * FINE]), p = left.get(k); if (p) { left.delete(k); own.push(p); } }
+    if (own.length * FINE ** 2 > LEAST) out.push(own);
   }
-  return { turn, settings };
+  return out;
+};
+/** Rows of tables in groups with a cross aisle between them, side by side in blocks, and between the blocks a line of counters, booths and planting. They run along the longest way beside them. */
+const seatedIn = (s: Story, plan: Plan): Court | undefined => {
+  const stalls = s.rooms.filter((r) => serves(r) && r.door).map((r) => middle(r.door as Segment));
+  if (stalls.length < FOODS) return undefined;
+  const paths = s.ways.flatMap((w): Segment[] => { const l: Segment[] = []; for (let k = 6; k < w.length; k += 2) l.push([w[k - 2], w[k - 1], w[k], w[k + 1]]); return l; }), hard = [...s.walls, ...s.rails, ...s.rooms.flatMap((r) => r.front)], ramps = plan.ramps.filter((r) => r.levels.includes(s.level)).map((r): Segment => [...r.low, ...r.high]);
+  const clear = (x: number, y: number): boolean => stalls.filter(([a, b]) => Math.hypot(a - x, b - y) < REACH).length >= FOODS && on(s.plates, x, y) && least(paths.map((e) => near(e, x, y))) > PATH && least(hard.map((e) => near(e, x, y))) > EDGE && least(stalls.map(([a, b]) => Math.hypot(a - x, b - y))) > QUEUE && least(ramps.map((e) => near(e, x, y))) > plan.half + EDGE;
+  const spots: Point[] = [], reach = (k: number): [number, number] => [Math.min(...stalls.map((d) => d[k])) - REACH, Math.max(...stalls.map((d) => d[k])) + REACH], [x0, x1] = reach(0), [y0, y1] = reach(1);
+  for (let x = x0; x < x1; x += FINE) for (let y = y0; y < y1; y += FINE) if (clear(x, y)) spots.push([x, y]);
+  const free = pieces(spots).flat(), long = ([ax, ay, bx, by]: Segment): number => Math.hypot(bx - ax, by - ay), beside = paths.filter((e) => free.some(([x, y]) => near(e, x, y) < PATH + FINE)).sort((a, b) => long(b) - long(a));
+  if (!beside.length) return undefined;
+  const [px, py, qx, qy] = beside[0], turn = Math.atan2(qy - py, qx - px), c = Math.cos(turn), q = Math.sin(turn), at = (a: number, b: number): Point => [px - q * a + c * b, py + c * a + q * b], own = free.map(([x, y]): Point => [-q * (x - px) + c * (y - py), c * (x - px) + q * (y - py)]), ends = (k: 0 | 1): [number, number] => [Math.min(...own.map((p) => p[k])), Math.max(...own.map((p) => p[k]))], [a0, a1] = ends(0), [b0, b1] = ends(1);
+  const settings: Setting[] = [], fits = (a: number, b: number, wide: number, deep: number): boolean => own.some((p) => Math.hypot(p[0] - a, p[1] - b) < FINE) && [-1, 0, 1].every((i) => [-1, 0, 1].every((j) => clear(...at(a + i * wide / 2, b + j * deep / 2))));
+  const put = (id: string, a: number, b: number, across: boolean): boolean => { const [w, d] = SIZE[id]; if (!fits(a, b, across ? d : w, across ? w : d)) return false; const [x, y] = at(a, b); settings.push({ id, x, y, turn: across ? turn + Math.PI / 2 : turn, w, d }); return true; };
+  const wall = a0 > 0 ? a0 + SIZE.dine[1] : 0, tall = GROUP * ROW + AISLE;
+  for (let i = Math.floor((a0 - wall) / BLOCK) - 1; wall + i * BLOCK < a1 + BLOCK; i += 1) for (let g = Math.floor(b0 / tall) - 1; g * tall < b1; g += 1) {
+    const mid = wall + (i + 0.35) * BLOCK, from = g * tall, to = from + GROUP * ROW - TOUCH, kinds = table.lines[round(i, table.lines.length)], first = round(i + g, 3) ? [] : table.ends;
+    for (let j = 0; j < GROUP; j += 1) for (const [a, id] of ROWS[round(i + j + g, ROWS.length)]) put(id, mid + a, from + (j + 0.5) * ROW, false);
+    for (let b = from + TOUCH, k = 0; b < to;) { const id = first[k] ?? kinds[(k - first.length) % kinds.length], across = id !== "booth", deep = SIZE[id][across ? 0 : 1]; if (b + deep <= to && put(id, mid + BLOCK / 2, b + deep / 2, across)) { b += deep + GAP[id]; k += 1; } else b += SCAN; }
+  }
+  return { turn, settings: settings.filter((o) => settings.filter((p) => Math.hypot(p.x - o.x, p.y - o.y) < COMPANY).length > 3) };
 };
 /** The plan with a place to eat in the middle of every hall that has enough food around it. */
 export const courted = (plan: Plan): Plan => ({ ...plan, stories: plan.stories.map((s) => { const court = seatedIn(s, plan); return court ? { ...s, court } : s; }) });
 /** How far a point is from the nearest thing of the eating hall. */
-export const away = (s: Story, x: number, y: number): number => least((s.court?.settings ?? []).map((o) => Math.hypot(o.x - x, o.y - y) - (o.kind === "pair" ? 2.1 : 1.2)));
+export const away = (s: Story, x: number, y: number): number => least((s.court?.settings ?? []).map((o) => { const dx = x - o.x, dy = y - o.y, c = Math.cos(o.turn), q = Math.sin(o.turn); return Math.hypot(Math.max(0, Math.abs(c * dy - q * dx) - o.w / 2), Math.max(0, Math.abs(c * dx + q * dy) - o.d / 2)); }));
 const thing = (id: string, x: number, y: number, z: number, turn: number, w: number, d: number, more: Partial<Put> = {}): Put => ({ id, x, y, z, turn, r: Math.min(0.75, Math.max(w, d) / 2), w, d, ...more });
-/** Tables and planting of the eating hall: tables for four, or long shared tables in the garden. */
-export const eating = (s: Story, garden: boolean): Put[] => {
-  if (!s.court) return [];
-  const { turn, settings } = s.court, side = (o: Setting, a: number): Point => [o.x - Math.sin(turn) * a, o.y + Math.cos(turn) * a];
-  return settings.flatMap((o, k): Put[] => {
-    if (o.kind === "tree") return [thing("tree", o.x, o.y, s.floor, k * 1.7, 1.2, 1.2, { size: 0.92 })];
-    if (o.kind === "divider") return [thing("divider", o.x, o.y, s.floor, turn + Math.PI / 2, 2.5, 0.55)];
-    if (garden) return [thing("long_table", o.x, o.y, s.floor, turn, 3.2, 1.84)];
-    return [-1, 1].map((e, q) => { const [x, y] = side(o, e * ACROSS / 2); return thing(TABLES[(k * 5 + q * 3) % TABLES.length], x, y, s.floor, turn, 1.2, 1.84, { r: 0.7 }); });
-  });
-};
+/** Everything in the eating hall. The winter garden has the same places in other wood. */
+export const eating = (s: Story, garden: boolean): Put[] => (s.court?.settings ?? []).map(({ id, x, y, turn, w, d }, k) => thing(garden ? GARDEN[id] ?? id : id, x, y, s.floor, id === "tree" ? k * 1.7 : turn, w, d, id === "tree" ? { size: 0.92 } : {}));
 /** The counters of a food room with their menus above: along the open front of a stall, across the room in a larger one. */
 export const counters = (r: Room, z: number, into: (w: Segment) => Point): Put[] => {
   if (!serves(r) || !r.door) return [];
@@ -73,9 +82,11 @@ export const counters = (r: Room, z: number, into: (w: Segment) => Point): Put[]
   }
   return out;
 };
+/** Where the soil is in the boxes that have some, and how large their plants are. */
+const SOIL: Record<string, { up: number; size: number }> = { divider: { up: 0.66, size: 1 }, perch: { up: 1.02, size: 0.55 } };
 /** The plants in the boxes between the tables. */
 export const greens = (s: Story): { x: number; y: number; z: number; turn: number; size: number; sort: "fern" | "pink" | "sedge" }[] => {
   if (!s.court) return [];
   const { turn, settings } = s.court, ux = Math.cos(turn), uy = Math.sin(turn);
-  return settings.filter((o) => o.kind === "divider").flatMap((o, k) => Array.from({ length: 9 }, (_, q) => { const a = (q - 4) * 0.255; return { x: o.x + ux * a - uy * 0.05 * (q % 2 ? 1 : -1), y: o.y + uy * a + ux * 0.05 * (q % 2 ? 1 : -1), z: s.floor + 0.66, turn: q * 1.9 + k, size: 0.62 + ((q * 7 + k) % 5) * 0.07, sort: (["fern", "pink", "fern", "sedge", "fern"] as const)[(q + k) % 5] }; }));
+  return settings.filter((o) => o.id in SOIL).flatMap((o, k) => Array.from({ length: 9 }, (_, q) => { const a = (q - 4) * 0.255, { up, size } = SOIL[o.id]; return { x: o.x + ux * a - uy * 0.05 * (q % 2 ? 1 : -1), y: o.y + uy * a + ux * 0.05 * (q % 2 ? 1 : -1), z: s.floor + up, turn: q * 1.9 + k, size: size * (0.62 + ((q * 7 + k) % 5) * 0.07), sort: (["fern", "pink", "fern", "sedge", "fern"] as const)[(q + k) % 5] }; }));
 };

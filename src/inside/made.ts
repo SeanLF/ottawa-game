@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { CANTEEN } from "./canteen.ts";
 import { Mason, type Side } from "./mason.ts";
 import type { Point } from "./plan.ts";
 import type { Spot, Tint } from "./shell.ts";
@@ -7,7 +8,7 @@ const FRONT = -Math.PI / 2, OAK: Tint = [0.5, 0.33, 0.19], WOOD: Tint = [0.33, 0
 const GLASS: Tint[] = [[0.72, 0.42, 0.16], [0.75, 0.5, 0.5], [0.36, 0.5, 0.62], [0.82, 0.74, 0.58], [0.42, 0.55, 0.42], [0.5, 0.22, 0.3]], CLOTH: Tint[] = [[0.42, 0.12, 0.08], [0.1, 0.2, 0.32], [0.62, 0.42, 0.14], [0.2, 0.3, 0.2], [0.68, 0.6, 0.5], [0.4, 0.26, 0.36]], GAY: Tint[] = [[0.75, 0.22, 0.14], [0.12, 0.4, 0.55], [0.85, 0.6, 0.14], [0.24, 0.48, 0.26], [0.8, 0.45, 0.4], [0.86, 0.82, 0.74]], SHOE: Tint[] = [[0.16, 0.08, 0.04], [0.04, 0.04, 0.045], [0.45, 0.25, 0.12], [0.6, 0.55, 0.48], [0.4, 0.08, 0.07]];
 const pick = <T>(all: readonly T[], k: number): T => all[((k % all.length) + all.length) % all.length], tone = (t: Tint, k: number): Tint => [t[0] * k, t[1] * k, t[2] * k];
 type Box = (ahead: Point, left: Point, up: Point, tint: Tint) => void;
-interface Tools { s: Mason; box: Box; at: (ahead: number, left: number) => Point; round: (ahead: number, left: number, foot: number, section: readonly Side[], tint: Tint, n?: number) => void }
+export interface Tools { s: Mason; box: Box; at: (ahead: number, left: number) => Point; round: (ahead: number, left: number, foot: number, section: readonly Side[], tint: Tint, n?: number) => void }
 
 const shirt = ({ box }: Tools, ahead: number, left: number, top: number, high: number, tint: Tint): void => { box([ahead - 0.2, ahead + 0.2], [left - 0.022, left + 0.022], [top - high, top], tint); };
 const lamp = ({ round }: Tools, ahead: number, left: number, foot: number, size = 1): void => { round(ahead, left, foot, [[0.07 * size, 0], [0.07 * size, 0.02], [0.018, 0.03], [0.018, 0.24 * size]], BRASS, 10); round(ahead, left, foot + 0.24 * size, [[0.15 * size, 0], [0.1 * size, 0.2 * size], [0.001, 0.2 * size]], LIT, 14); };
@@ -24,6 +25,7 @@ const goods = (t: Tools, k: number, ahead: number, left: number, foot: number): 
 };
 /** Pieces for large shops that no model of ours has yet. Each one is a single shape, so it costs one draw call however many there are. */
 const SHAPES: Record<string, (t: Tools) => void> = {
+  ...CANTEEN,
   perfume: ({ box }) => {
     box([-0.5, 0.5], [-0.7, 0.7], [0, 0.08], DARK);
     box([-0.54, 0.54], [-0.74, 0.74], [0.08, 0.78], PALE);
