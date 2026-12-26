@@ -12,7 +12,7 @@ import { see, show } from "./view";
 
 const KEY = "guide", TRIP = 5, SKY = 0.75, GROUND = -0.85, STARES = 2.5, STUCK = 1.4, SLOW = 0.35, FREE = 0.8, ALONE = 8, AIR = 3, FAR = 220, RESTS = 14, ROLLS = 30, WILD = new Set(["took", "fired"]);
 /** Looks at what he does and where he stands, and lets the rules in `guide.ts` say what he sees. */
-export const lesson = (world: World, /** After the last lesson. */ ended: () => void) => {
+export const lesson = (world: World) => {
   const { me, still } = world, begins = new URLSearchParams(location.search).get("guide") === "1";
   let m = begins ? fresh() : restored(localStorage.getItem(KEY)), on = begins || !still, kept = saved(m), drawn = "", trouble = false, offer: Offer | null = null, was = { ...me, trip: false, open: false, ride: record.get().ride, style: record.get().style };
   let up = 0, down = 0, against = 0, rests = 0, far = 0, alone = 0, hops = 0, stunts = 0, rolls = 0, freed = 0;
@@ -77,16 +77,15 @@ export const lesson = (world: World, /** After the last lesson. */ ended: () => 
     /** While he reads, plays or chooses something, nobody teaches him. */
     if (world.shown() && !see("sizing") && sheet === "none" && !telling && !wheel && game === "none" && camera !== "photo") {
       const now = facts(dt), open = see("finding") || see("map") === "large";
-      const before = m.now?.id;
       m = next(m, open ? { ...now, dt: 0 } : now);
-      if (m.now?.id === "all" && before !== "all" && !m.quick) ended();
       was = { ...me, trip: !!world.tour(), open, ride, style };
       keep();
     }
     learning.on = calm(m, input.device());
     draw();
   };
-  onHappen(({ what }) => { if (what === "jumped") hops += 1; if (what === "trick") stunts += 1; if (WILD.has(what)) trouble = true; });
+  /** A plain hop and a fall teach him nothing about the stick. */
+  onHappen(({ what, kind }) => { if (what === "jumped") hops += 1; if (what === "trick" && kind !== "hop" && kind !== "missed") stunts += 1; if (WILD.has(what)) trouble = true; });
   return {
     step,
     /** One press ends the lessons; what the city needs him to know still comes when he needs it. */

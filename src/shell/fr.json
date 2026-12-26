@@ -1,4 +1,5 @@
 {
+ "360": "360",
  "Took an articulated bus": "A pris un autobus articulé",
  "Took an 18-metre articulated bus": "A pris un autobus articulé de 18 mètres",
  "Articulated bus": "Autobus articulé",
@@ -1862,7 +1863,6 @@
  "Manual": "Manual",
  "Stoppie": "Roue avant",
  "Tailwhip": "Tailwhip",
- "360": "360",
  "Bunny hop": "Bunny hop",
  "Tricks": "Figures",
  "He stops first": "Il s'arrête d'abord",
@@ -2874,7 +2874,6 @@
  "Press {board} to get on your bike. Ride out of sight.": "Appuie sur {board} pour monter à vélo. Éloigne-toi sans te faire voir.",
  "Press {offer}.": "Appuie sur {offer}.",
  "Try a trick": "Essaie une figure",
- "Press {jump} and push the right stick in any direction. Each direction gives a different trick.": "Appuie sur {jump} et pousse le stick droit dans une direction. Chaque direction donne une figure différente.",
  "Press {jump} with one of {look}. Each arrow gives a different trick.": "Appuie sur {jump} avec une des touches {look}. Chaque flèche donne une figure différente.",
  "Travel by map": "Voyage avec la carte",
  "Press {map} to open the map and choose a destination.": "Appuie sur {map} pour ouvrir la carte et choisir une destination.",
@@ -3153,5 +3152,12 @@
  "See what comes with it before replacing your game. You can also use a file.": "Regarde ce qui vient avec avant de remplacer ta partie. Tu peux aussi utiliser un fichier.",
  "Saved in this browser": "Gardé dans ce navigateur",
  "See what is kept and how much room it takes. Delete what you no longer want.": "Regarde ce qui est gardé et la place que ça prend. Supprime ce que tu ne veux plus.",
- "Cancel": "Annuler"
+ "Cancel": "Annuler",
+ "Press {jump} while you push either stick sideways or pull it back. Each direction gives a different trick.": "Appuie sur {jump} en poussant un des deux sticks sur le côté ou en le tirant vers toi. Chaque direction donne une figure différente.",
+ "What is sent?": "Qu'est-ce qui est envoyé ?",
+ "No weapons at events": "Pas d'armes aux événements",
+ "Update the game": "Mettre le jeu à jour",
+ "A new version is ready. Your game goes on where you are.": "Une nouvelle version est prête. Ta partie continue où tu es.",
+ "New achievement": "Nouvel exploit",
+ "Your reward": "Ta récompense"
 }

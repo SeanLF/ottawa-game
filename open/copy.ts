@@ -33,7 +33,7 @@ write("public/_headers", read("open/_headers"));
 write("public/_routes.json", read("open/_routes.json"));
 write("public/privacy.html", privacyPage());
 for (const f of ["favicon.svg", "favicon.ico", "icon-192.png", "icon-512.png", "icon-maskable.png", "apple-touch-icon.png", "og.jpg", "manifest.webmanifest", "robots.txt", "sitemap.xml", "llms.txt", ".well-known/security.txt"]) { const to = join(out, "public", f); mkdirSync(dirname(to), { recursive: true }); copyFileSync(join(root, "public", f), to); }
-for (const f of ["tell.ts", "room.ts", "here.ts", "planes.ts", "weather.ts", "schema.sql"]) write(`functions/${f}`, read(`functions/${f}`));
+for (const f of ["tell.ts", "room.ts", "here.ts", "planes.ts", "weather.ts", "released.ts", "schema.sql"]) write(`functions/${f}`, read(`functions/${f}`));
 for (const f of ["index.ts", "room.ts", "cloudflare.d.ts", "middle.json", "wrangler.jsonc"]) write(`live/${f}`, read(`live/${f}`));
 const rows = JSON.parse(read("src/houses/rows.json")) as { pictures: Photo[] }[], shown = existsSync(join(root, "dist-public/data/faces.json")) ? (JSON.parse(read("dist-public/data/faces.json")) as Photo[]) : [];
 if (!shown.length) throw new Error("run open/pack.ts first: the credits name the photos that it kept");

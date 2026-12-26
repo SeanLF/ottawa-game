@@ -41,7 +41,7 @@ export const Dial = ({ mode }: { mode: Mode }) => {
       <ToggleGroup value={[mode]} onValueChange={(v) => { if (v[0]) radio.dial(v[0] as Mode); }} className="w-full">
         {modes(!PUBLIC).map((m) => <ToggleGroupItem key={m} value={m} className="h-11 flex-1">{MODES[m]}</ToggleGroupItem>)}
       </ToggleGroup>
-      <div ref={list} className="mt-1 min-h-0 overflow-y-auto">
+      <div ref={list} className="scrolls mt-1 min-h-0 overflow-y-auto">
         {mode === "radio" && onAir.map(({ id, name, says }) => <Row key={id} at={aimed === id} playing={song?.id === id && !dead.includes(id)} art={<Art symbol="antenna.radiowaves.left.and.right" />} title={name} line={tuning === id ? "Tuning in" : dead.includes(id) ? "No answer" : says} run={() => radio.tune(id)} />)}
         {mode === "songs" && shelf(loved).map((one) => <Row key={one} at={station === one} art={<Art of={art(one, style)} symbol="heart.fill" />} title={NAMES[one]} line={station === one ? song?.title : undefined} run={() => radio.play(one)} />)}
         {mode === "off" && <p className="px-2 py-3 text-[.9375rem] text-muted-foreground">Music off</p>}
@@ -59,8 +59,8 @@ export const Music = ({ inside, className }: { inside: Inside; className?: strin
   const picture = (of: Station): string | undefined => (of === "favourites" ? undefined : sceneOf(cityOf(of === "fits" || of === "live" ? style : of)));
   const column = (mine: typeof view): string => cn("min-w-0", view !== mine && "hidden @min-[40rem]:block");
   return (
-    <div ref={inside} tabIndex={-1} className={cn("@container min-h-0 overflow-y-auto overscroll-contain bg-popover px-2 pb-2 outline-none scroll-pt-40", className)}>
-      <header className="sticky top-0 z-10 -mx-2 bg-inherit px-3 pt-3 pb-2 backdrop-blur-xl">
+    <div className={cn("@container flex min-h-0 flex-col overflow-hidden bg-popover", className)}>
+      <header className="shrink-0 px-3 pt-3 pb-2">
         <p role="status" className="truncate text-[.9375rem] leading-5 font-semibold">{song?.title ?? (on ? "Tuning in" : "Music off")}</p>
         <p className="truncate text-xs leading-4 text-muted-foreground">{song?.author ?? NAMES[station]}</p>
         <div className="mt-1 flex items-center">
@@ -77,6 +77,7 @@ export const Music = ({ inside, className }: { inside: Inside; className?: strin
           <ToggleGroupItem value="stations" className="h-11 flex-1">Stations</ToggleGroupItem>
         </ToggleGroup>
       </header>
+      <div ref={inside} tabIndex={-1} className="scrolls min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pb-2 outline-none">
       <div className="grid gap-4 pt-1 @min-[40rem]:grid-cols-[17rem_minmax(0,1fr)]">
         <nav aria-label="Stations" className={column("stations")}>
           {SHELF.map((one) => <Row key={one} at={!live && station === one} art={<Art of={picture(one)} symbol="heart.fill" />} title={NAMES[one]} run={() => { see(one); turn("songs"); if (one !== "favourites" || loved.length) radio.play(one); }} />)}
@@ -97,6 +98,7 @@ export const Music = ({ inside, className }: { inside: Inside; className?: strin
             );
           })}
         </section>
+      </div>
       </div>
     </div>
   );

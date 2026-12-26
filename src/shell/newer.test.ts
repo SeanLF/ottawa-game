@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { newer, seldom, touches, unseen } from "./newer.ts";
 
-test("a new version comes by itself in a hidden tab, or after 90 quiet seconds without a game or a ride", () => {
-  const rows: [hidden: boolean, quiet: number, playing: boolean, by: boolean][] = [[true, 0, false, true], [true, 0, true, true], [false, 0, false, false], [false, 89, false, false], [false, 90, false, true], [false, 900, true, false]];
-  for (const [hidden, quiet, playing, by] of rows) assert.equal(unseen({ hidden, quiet, playing }), by, JSON.stringify({ hidden, quiet, playing }));
+test("a new version comes by itself in a hidden tab, or after 90 quiet seconds, but never while he plays or has said later", () => {
+  const rows: [hidden: boolean, quiet: number, playing: boolean, by: boolean][] = [[true, 0, false, true], [true, 0, true, false], [false, 0, false, false], [false, 89, false, false], [false, 90, false, true], [false, 900, true, false]];
+  for (const [hidden, quiet, playing, by] of rows) { assert.equal(unseen({ hidden, quiet, playing }), by, JSON.stringify({ hidden, quiet, playing })); assert.equal(unseen({ hidden, quiet, playing, later: true }), false); }
 });
 test("mouse, keys, a changed controller and his own movement count as touches, a trigger that is stuck does not", () => {
   let clock = 0;
@@ -23,7 +23,7 @@ test("asking counts only while a new version waits", () => {
   newer.ask();
   assert.deepEqual([newer.get().asked, heard], [false, 0]);
   newer.wait(true); newer.wait(true); newer.ask();
-  assert.deepEqual([newer.get(), heard], [{ waits: true, asked: true }, 2]);
+  assert.deepEqual([newer.get(), heard], [{ waits: true, asked: true, later: false, calm: true }, 2]);
   stop();
 });
 test("the public page asks for a new version when somebody comes back, but not twice within ten minutes", () => {

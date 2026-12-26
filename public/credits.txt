@@ -107,7 +107,7 @@ Smoke, sparks and chips move with three.quarks, https://github.com/Alchemist0823
 
 Voices that call out achievements
 Fourteen invented voices, made with ElevenLabs, https://elevenlabs.io. None of them is a real person
-Newer achievement voices made with Cartesia, https://cartesia.ai
+Newer achievement voices in French made with Cartesia, https://cartesia.ai
 
 Dishes on the menus
 -2019-07-30 Streaky bacon, fried egg on toast, Cromer (1): Kolforn, https://commons.wikimedia.org/wiki/File:-2019-07-30_Streaky_bacon,_fried_egg_on_toast,_Cromer_(1).JPG (CC BY-SA 4.0)
