@@ -1,0 +1,13 @@
+{
+  "why": "How an officer brings a child home. `sees`: from so many metres he notices; `pace`: he walks, in m/s, and never runs after a child; `hand`: so near he takes the hand; `loses`: after so many seconds without getting there he lets it be; `leads`, `pace2`: for so long and so fast they walk hand in hand; `beside`: so far apart; `calls`: how long the call stands on the dark screen; `quiet`: for so long afterwards nobody comes again.",
+  "sees": 45, "pace": 1.75, "hand": 1.15, "loses": 40, "leads": 4.5, "pace2": 0.95, "beside": 0.5, "calls": 5, "quiet": 12,
+  "place": { "x": 1290, "y": 330, "face": 0 },
+  "says": "Come along, we are going home.",
+  "words": {
+    "motor": ["Phone call to your parents: \"No, the car is fine. The feet did not reach the pedals.\"", "Phone call to your parents: \"Your child wanted to drive. We have talked about it.\""],
+    "broke": ["Phone call to your parents: \"It was a very good shot. It was also a window.\""],
+    "any": ["Phone call to your parents: \"Nothing happened. Could you open the door?\"", "Phone call to your parents: \"Yes, again.\""],
+    "old": ["A word with your mother at the door: \"Is this one yours?\""],
+    "solemn": ["Phone call to your parents."]
+  }
+}

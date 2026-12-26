@@ -1,3 +1,4 @@
+import { chosen } from "../../you/who";
 import { crouched } from "../../player/crouch.ts";
 import { note, see } from "../../chrome/view";
 import { alarm } from "../../alarm.ts";
@@ -139,7 +140,7 @@ export const start: Module["start"] = async (stage, row) => {
     for (const b of [...crowd.people, ...crowd.dogs()]) if (isWell(b) && grazed(from, way, b, reach + 2)) mindOf(b).duck = uni.uT.value;
   }, town: { ground: stage.ground, street: stage.street, buses: stage.above?.buses } });
   /** What he chose on the wheel; with empty hands he would be lost here. */
-  const weapon = (): ArmId => { const id = see("hand"); return isArm(id) ? id : armOf("pistol", world.get().style, "zombies"); };
+  const weapon = (): ArmId => { const id = see("hand"); return isArm(id) ? id : armOf("pistol", world.get().style, "zombies", chosen().age); };
   gun?.fetch(weapon());
   /** A shot or a scream: whoever hears it leaves what it was after and comes for him, faster for a while. */
   const draws = (x: number, y: number, far: number, t: number): void => { for (const b of undead) { const m = mindOf(b); if (Math.hypot(b.x - x, b.y - y) < far) { if (!m.his) m.quick = t + DRAWN; m.his = true; } } };

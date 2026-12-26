@@ -1,3 +1,5 @@
+import { chosen } from "../you/who";
+import { mayHold } from "../you/young.ts";
 import type { Small } from "../rounds";
 import type { Rolling } from "../taking/struck.ts";
 import type * as THREE from "three";
@@ -52,7 +54,7 @@ export const games = (stage: Stage) => {
     loading = null;
     round?.stop();
     round = null;
-    if (was === "goose") show("hand", hand);
+    if (was === "goose") show("hand", mayHold(chosen().age, hand) ? hand : "empty");
     if (to === "goose") {
       hand = see("hand");
       show("hand", "empty");
