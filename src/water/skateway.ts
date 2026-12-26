@@ -1,10 +1,12 @@
+import type { Post } from "../room";
 import type * as THREE from "three";
 import { me } from "../core";
 import { uSheet } from "../far/look";
 import { banks, type Course, iceIn, stopsOf, sweptBy } from "./course";
 import { kept } from "../rinks/ice";
 import { uSeason } from "../season";
-import { onIce, postsAt } from "./ice";
+import { cabins, onIce, postsAt, wallsAt } from "./ice";
+import { stand } from "./huts";
 import { keep, type Stop } from "./lane";
 import { byBlock, sheet, SIZE } from "./sheet";
 import { built } from "./stone";
@@ -28,8 +30,10 @@ export const skateway = import("./skateway-1.json").then((m) => {
 });
 /** Whether a spot lies along the edge of the canal or the lake. No fence stands there. */
 export const atWater = (x: number, y: number): boolean => banks(shore, x, y) < BESIDE;
-interface Part { x: number; y: number; reach: number; make: (winter: boolean) => THREE.Object3D | null; end?: () => void }
+interface Part { x: number; y: number; reach: number; make: (winter: boolean) => THREE.Object3D | null; end?: () => void; /** A row of huts, which has its own months. */ hut?: true }
+const boxOf = (posts: Post[]): [number, number, number, number] => { const xs = posts.map((p) => p.x), ys = posts.map((p) => p.y); return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; };
 export const laid = async (scene: THREE.Scene) => {
+  let stood = false, open = false;
   const { course, stops } = await skateway, swept = sweptBy(stops), parts: Part[] = [], up = new Map<Part, THREE.Object3D | null>();
   for (const [key, tris] of byBlock(course.ice)) {
     const [i, j] = key.split(",").map(Number);
@@ -41,20 +45,28 @@ export const laid = async (scene: THREE.Scene) => {
   for (const { line } of course.lines) {
     const mine = stops.filter((n) => n.line === line);
     for (let k = 0; k < mine.length; k += PART) {
-      const some: Stop[] = mine.slice(k, k + PART), mid = some[some.length >> 1], name = `skateway ${line}:${k}`, posts = some.flatMap(postsAt), xs = posts.map((p) => p.x), ys = posts.map((p) => p.y);
+      const some: Stop[] = mine.slice(k, k + PART), mid = some[some.length >> 1], name = `skateway ${line}:${k}`, posts = some.flatMap(postsAt), walls = some.flatMap(wallsAt);
       parts.push({ x: mid.x, y: mid.y, reach: HUTS, end: () => { kept.delete(name); }, make: () => {
         const h = heap();
         onIce(h, some);
-        if (posts.length) kept.set(name, { box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)], posts, when: () => uSeason.value.x >= STAND });
+        if (posts.length) kept.set(name, { box: boxOf(posts), posts, when: () => uSeason.value.x >= STAND });
         return h.index.length ? built(h) : null;
+      } });
+      if (walls.length) parts.push({ x: mid.x, y: mid.y, reach: HUTS, hut: true, end: () => { kept.delete(`huts ${name}`); }, make: () => {
+        if (!stood) return null;
+        const h = heap();
+        cabins(h, some, open);
+        kept.set(`huts ${name}`, { box: boxOf(walls), posts: walls });
+        return built(h);
       } });
     }
   }
   let winter: boolean | null = null;
   const drop = (p: Part): void => { const o = up.get(p) as THREE.Mesh | null | undefined; if (o) { scene.remove(o); o.geometry.dispose(); } p.end?.(); up.delete(p); };
   /** Puts up at most one part in a frame, the nearest first. */
-  return (snow: number): void => {
-    const cold = snow > COLD - FLUSH;
+  return (snow: number, month: number): void => {
+    const cold = snow > COLD - FLUSH, up1 = stand(month), open1 = up1 && snow >= STAND;
+    if (up1 !== stood || open1 !== open) { stood = up1; open = open1; for (const [p] of [...up]) if (p.hut) drop(p); }
     if (cold !== winter) { winter = cold; for (const p of [...up.keys()]) drop(p); }
     let next: Part | null = null, near = Infinity;
     for (const p of parts) {

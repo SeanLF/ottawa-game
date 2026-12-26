@@ -1,7 +1,7 @@
 import type { Drop } from "./chute.ts";
 
 /** Everything he can look like in the air, baked by `stances.mjs`. */
-export const STANCES = ["stands", "hovers", "drifts", "reaches", "leads", "spears", "brakes", "crouches", "kneels", "tumbles", "flails"] as const;
+export const STANCES = ["stands", "hovers", "drifts", "reaches", "leads", "spears", "pierces", "brakes", "crouches", "kneels", "tumbles", "flails"] as const;
 export type Stance = (typeof STANCES)[number];
 /** Going up and coming down take a moment of their own: he crouches, he is off, he lands on one knee. `hard` from 0 to 1. */
 export interface Stage { act: "crouch" | "off" | "lands"; t: number; hard: number }
@@ -24,7 +24,7 @@ export interface Going { /** Forward and up, in m/s. */ ahead: number; rise: num
 export const begins = (lift: number): number => Math.min(2.5, 0.12 + lift * 0.012);
 /** So large his own body is drawn round his eyes then: it looks the same, and nothing of his arms is cut off. */
 export const nearer = (lift: number): number => Math.max(1, begins(lift) / 0.06);
-/** How much of each stance there is at once. Together they are always 1, and none of them comes at a stroke. For his `own` eyes there is one fist ahead, however fast he is, and lower, so that he sees it past his sleeve. */
+/** How much of each stance there is at once. Together they are always 1, and none of them comes at a stroke. For his `own` eyes the fists are lower, so that he sees them past his sleeves: one ahead, both at full speed. */
 export const shares = ({ ahead, rise, slows, over, falls, stage, clock, drop }: Going, own = false): Record<Stance, number> => {
   const all = Object.fromEntries(STANCES.map((n) => [n, 0])) as Record<Stance, number>, { act, t = 0, hard = 1 } = stage ?? {}, ahead1: Stance = own ? "leads" : "reaches";
   const part = (left: number, n: Stance, k: number): number => { all[n] += left * k; return left * (1 - k); };
@@ -39,7 +39,7 @@ export const shares = ({ ahead, rise, slows, over, falls, stage, clock, drop }: 
   if (act === "off") left = part(left, ahead1, 1 - ramp(t, OFF * 0.45, OFF));
   const fast = Math.hypot(ahead, Math.max(0, rise)), flare = ramp(-rise, 2, 7) * (1 - ramp(over, 2.5, 7)) * (1 - ramp(ahead, 12, 24));
   left = part(left, "brakes", Math.max(ramp(slows, 9, 34) * ramp(ahead, SOFT, 14), flare * 0.8));
-  if (!own) left = part(left, "spears", ramp(fast, 66, FULL));
+  left = part(left, own ? "pierces" : "spears", ramp(fast, 66, FULL));
   left = part(left, ahead1, ramp(fast, 13, 24));
   left = part(left, "drifts", ramp(fast, 1.5, 9));
   part(left, "hovers", 1);

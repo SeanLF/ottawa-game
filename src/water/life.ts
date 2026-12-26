@@ -242,7 +242,7 @@ export const waterside = async (scene: THREE.Scene, world: Ground & { /** A boat
     const shown = me.lift < 90 && layers().people, snow = world.snow(), month = world.month();
     frozen = openIce(snow);
     busy = frozen && shown;
-    course(snow);
+    course(snow, month);
     warm.tend(frozen, snow >= 0.6);
     skate(dt, now, shown && openIce(snow));
     rest(shown && openIce(snow));
