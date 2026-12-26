@@ -83,6 +83,7 @@ import { report } from "./report";
 import { honours } from "./feats";
 import { purse } from "./purse";
 import { money } from "./purse/rules.ts";
+import { apart } from "./inside/blueprint.ts";
 import { saves } from "./saves";
 import { left } from "./saves/left.ts";
 import { happen, onHappen } from "./happens.ts";
@@ -384,7 +385,7 @@ const calmly = rests();
 let rest = true, street = "", ahead = 0, lifted = Infinity, nearby = 0, placed = false, awake = 0, told = 0, before = 0, clock = 0, count = 0, slow = 0;
 const townAt = (x: number, y: number) => cellsWithin(x, y, NEAR, CELL).every(([i, j]) => !sourced(i, j) || city.failed(i, j) || doors.ready(i, j) > 0);
 /** Metres from which a jump to a place that does not stand yet goes behind the loading screen. */
-const LONG = 500;
+const LONG = 500, /** So far from the walls of the hall he is not in it, whatever brought him there. */ STRAYS = 20;
 const hide = (to: { x: number; y: number }): void => { if (curtain.phase !== "open") return; paint(performance.now()); cover.close(shot(), to); curtain = closed(performance.now()); lifted = shoot = Infinity; };
 const leave: typeof walker.leave = (x, y, down = true, more = {}) => {
   const open = curtain.phase === "open";
@@ -607,7 +608,12 @@ beat.start(renderer, (now) => {
   if (probe.lacks("shade")) renderer.shadowMap.needsUpdate = false;
   fit();
   log.part("pointer");
-  if (now > awake) { awake = now + 60; survey(); }
+  if (now > awake) {
+    awake = now + 60;
+    const hall = inDoors() && mall.now?.holds() ? mall.now : null;
+    if (hall && !up && apart(hall.plan.outline, me.x, me.y) > STRAYS) { console.warn("he stood outside", hall.plan.name, me.x.toFixed(), me.y.toFixed()); walker.put(me.x, me.y, { lift: 0 }); }
+    survey();
+  }
   if (!probe.lacks("city")) {
   if (doors.open() && out) safe("forest", () => { forest(camera, joined(shown().map((t) => (t.older ?? t).grove), gardens.now?.groves()), cast); }, undefined);
   const eye = (walker.indoors() && !up) || lab.whole ? null : camera; // a check asks for the whole city, also what lies behind him
