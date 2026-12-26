@@ -7,7 +7,9 @@ import { input } from "../controls";
 import { toLngLat, toLocal } from "../frame";
 import { happen } from "../happens.ts";
 import { Board } from "./board";
+import { pages as menu, seek } from "./entries.ts";
 import { Cue, Sf, Shown } from "./glyphs";
+import { settings } from "./settings";
 import { type Found as Place, type Kind, plain } from "./finder.ts";
 import { named as feasts, soon, when } from "../events/on.ts";
 import { visits } from "../day/wait.ts";
@@ -18,7 +20,7 @@ import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, Command
 import { Kbd } from "./ui/kbd";
 import { Skeleton } from "./ui/skeleton";
 import { say } from "../shell/words.ts";
-import { NAMES, type Tab, TABS } from "./tabs.ts";
+import { type Link, NAMES, type Tab, TABS } from "./tabs.ts";
 import { see, show, useView } from "./view";
 
 const metres = local((locale) => new Intl.NumberFormat(locale, { style: "unit", unit: "meter" })), kilometres = local((locale) => new Intl.NumberFormat(locale, { style: "unit", unit: "kilometer", maximumFractionDigits: 1 }));
@@ -28,14 +30,14 @@ const HEAD: Partial<Record<Kind, string>> = { area: "Areas", street: "Streets", 
 /** The months of a festival, or its day. */
 const monthly = local((locale) => { const long = new Intl.DateTimeFormat(locale, { timeZone: "UTC", month: "long" }), exact = new Intl.DateTimeFormat(locale, { timeZone: "UTC", month: "long", day: "numeric" }), list = new Intl.ListFormat(locale); return (name: string): string => { const e = feasts.find((one) => one.name === name); return e ? list.format(e.days ? e.days.map(([m, d]) => exact.format(Date.UTC(2026, m - 1, d))) : e.months.map((m) => long.format(Date.UTC(2026, m - 1, 1)))) : ""; }; });
 const WIDE = [112, 168, 144, 88, 128, 104, 152];
-/** A place, or a page of the menu. */
-interface Found extends Place { tab?: Tab }
-const id = ({ kind, name, x, y, tab }: Found) => (tab ? `menu ${tab}` : `${kind} ${name} ${x} ${y}`);
-/** The pages of the menu that begin with what he types, in English or in his language. */
-const pages = (text: string): Found[] => { const q = plain(text); return q.length < 2 ? [] : TABS.filter((tab) => [NAMES[tab].says, say(NAMES[tab].says)].some((n) => plain(n).startsWith(q))).map((tab) => ({ tab, name: NAMES[tab].says, kind: "place", x: 0, y: 0, far: 0 })); };
+/** A place, or a page or a setting of the menu. */
+interface Found extends Place { tab?: Tab; at?: string; symbol?: string }
+const id = ({ kind, name, x, y, tab, at }: Found) => (tab ? `menu ${tab} ${at ?? ""}` : `${kind} ${name} ${x} ${y}`);
+/** The pages and settings of the menu that fit what he types. */
+const pages = (text: string): Found[] => seek([...menu, ...settings()], text).slice(0, 5).map(({ tab, id: at, says, symbol }) => ({ tab, at, symbol, name: says, kind: "place", x: 0, y: 0, far: 0 }));
 const headOf = ({ tab, kind }: Found): string => (tab ? "Menu" : HEAD[kind] ?? "Places");
 const comes = (world: World): Found[][] => { const { style, month } = city.get(); return style === "today" || style === "solarpunk" ? [soon(month).map(({ name, see: [x, y] }): Found => ({ name, kind: "feast", x, y, far: away(world.me, { x, y }) }))] : []; };
-export const Search = ({ world, visit, clear, page }: { world: World; visit: (plan: Plan, land?: boolean) => void; clear: () => void; page: (tab: Tab) => void }) => {
+export const Search = ({ world, visit, clear, page }: { world: World; visit: (plan: Plan, land?: boolean) => void; clear: () => void; page: (to: Link) => void }) => {
   const field = useRef<HTMLInputElement>(null), due = useRef(false), open = useView("finding"), pad = useView("device") === "pad", typing = open && pad;
   const [text, setText] = useState(""), [marked, setMarked] = useState(""), answer = useSyncExternalStore(finding.on, finding.get);
   const point = useMemo(() => pointOf(text, { toLngLat, toLocal }), [text]), ready = !!point || answer?.text === text || pages(text).length > 0, near = open && !text.trim() ? comes(world) : [];
@@ -47,7 +49,7 @@ export const Search = ({ world, visit, clear, page }: { world: World; visit: (pl
   const at = found.some((f) => id(f) === marked) ? marked : found[0] ? id(found[0]) : "";
   const leave = () => { due.current = false; show("finding", false); if (see("device") === "pad") setText(""); };
   const load = () => { if (see("sheet") === "world") clear(); show("finding", true); };
-  const go = (f: Found) => { if (f.tab) { setText(""); field.current?.blur(); page(f.tab); return; } happen("searched"); const feast = f.kind === "feast" && feasts.find((e) => e.name === f.name), then = feast && when(feast, city.get().month, city.get().hour); if (then) visits(then); setText(""); field.current?.blur(); void landmarks.catch(() => []).then((marks) => visit(point ? spotOn(world, f) : planOf(world, marks, f), true)); };
+  const go = (f: Found) => { if (f.tab) { setText(""); field.current?.blur(); page({ tab: f.tab, id: f.at }); return; } happen("searched"); const feast = f.kind === "feast" && feasts.find((e) => e.name === f.name), then = feast && when(feast, city.get().month, city.get().hour); if (then) visits(then); setText(""); field.current?.blur(); void landmarks.catch(() => []).then((marks) => visit(point ? spotOn(world, f) : planOf(world, marks, f), true)); };
   const write = (change: (t: string) => string) => { due.current = false; setText(change); setMarked(""); };
   const enter = () => { const f = found.find((one) => id(one) === at); due.current = !ready; if (ready && f) go(f); };
   useEffect(() => { if (ready && due.current) enter(); });
@@ -60,10 +62,10 @@ export const Search = ({ world, visit, clear, page }: { world: World; visit: (pl
     input.on("below", () => mark(1));
   });
   useEffect(() => input.layer("find", open), [open]);
-  /** The key that opens a search in most apps works from the menu too, and in the field itself it closes it. */
+  /** The key that opens a search in most apps. In the field itself it closes it, and the menu has a search of its own (`palette.tsx`). */
   useEffect(() => {
     const keys = (e: KeyboardEvent): void => {
-      if (!(e.metaKey || e.ctrlKey) || e.altKey || e.shiftKey || e.repeat || e.key.toLowerCase() !== "k") return;
+      if (!(e.metaKey || e.ctrlKey) || e.altKey || e.shiftKey || e.repeat || e.key.toLowerCase() !== "k" || TABS.some((tab) => tab === see("sheet"))) return;
       e.preventDefault();
       e.stopPropagation();
       if (document.activeElement === field.current) { field.current?.blur(); return; }
@@ -87,7 +89,7 @@ export const Search = ({ world, visit, clear, page }: { world: World; visit: (pl
             <CommandGroup key={headOf(list[0])} heading={text.trim() ? headOf(list[0]) : undefined}>
               {list.map((f) => (
                 <CommandItem key={id(f)} value={id(f)} onSelect={() => go(f)}>
-                  <Sf name={f.tab ? NAMES[f.tab].symbol : ICON[f.kind]} className="size-4.5 shrink-0 text-muted-foreground" />
+                  <Sf name={f.tab ? f.symbol ?? NAMES[f.tab].symbol : ICON[f.kind]} className="size-4.5 shrink-0 text-muted-foreground" />
                   <span className="truncate">{english(f.name)}{(f.area || f.kind === "feast") && <span className="text-xs text-muted-foreground"> {f.kind === "feast" ? monthly()(f.name) : f.area}</span>}</span>
                   <CommandShortcut className="flex shrink-0 items-center gap-1.5">{!f.tab && distance(f.far)}{typing && id(f) === at && <Cue action="enter" className="size-4.5" />}</CommandShortcut>
                 </CommandItem>

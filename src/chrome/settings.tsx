@@ -17,7 +17,9 @@ import { register } from "../games/register";
 import about from "./about.json";
 import { catalog } from "./catalog";
 import { aim, apart, change, type Field, fieldsOf, groupsOf, rowsOf, type Waits } from "./fields.ts";
+import type { Entry } from "./entries.ts";
 import { registry } from "./parts";
+import { NAMES } from "./tabs.ts";
 import { wayOf } from "./rove.ts";
 import { push, rest, type Way } from "./split.ts";
 import { Popover, PopoverContent } from "./ui/popover";
@@ -112,6 +114,11 @@ const Rows = ({ page: { rows, spec }, store, wide = false }: { page: Page; store
 export const WorldRows = ({ wide = false }: { wide?: boolean }) => <Rows page={(wide ? broad : narrow)[useSyncExternalStore(record.on, () => record.get().style)]} store={store} wide={wide} />;
 export const EaseRows = () => <Rows page={comfort} store={comforts} wide />;
 const names = new Map([broad.today, broad.solarpunk, comfort].flatMap(({ rows }) => rows.flat().map((f) => [f.path, f.says] as const)));
+/** Every setting of the menu's two pages, for the search. Rows with a picture carry the name of their choice. */
+export const settings = (): Entry[] => {
+  const { style } = record.get(), of = (tab: "city" | "ease", { rows }: Page): Entry[] => rows.flat().map((f) => ({ tab, id: f.path, says: said[style]?.[f.path] ?? f.says, symbol: NAMES[tab].symbol, also: [...("options" in f ? f.options.map((o) => o.label) : []), aboutRow(f.path).line] }));
+  return [...of("city", broad[style]), ...of("ease", comfort)];
+};
 /** What the row he is on is called and what it does. */
 export const aboutRow = (path: string): { says: string; line: string; last: string } => { const last = path.slice(path.lastIndexOf("/")), all: Record<string, string> = about; const here = `/${record.get().style}${last}`; return { says: said[record.get().style]?.[path] ?? names.get(path) ?? "", line: all[path] ?? all[here] ?? all[last] ?? "", last: last.slice(1) }; };
 export const Settings = ({ button, close }: { button: RefObject<HTMLButtonElement | null>; close: () => void }) => (
