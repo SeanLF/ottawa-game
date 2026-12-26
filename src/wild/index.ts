@@ -8,7 +8,7 @@ import type { Under } from "../sound/steps.ts";
 import { recorded } from "../sound/recorded.ts";
 import { world } from "../world";
 import { fauna, type Shown } from "./draw";
-import { between, birds, type Flock, geese, type Ground, type Him, type Home, homes, manyAt, type On, type Passer, settle, slot, steps } from "./flock.ts";
+import { between, birds, type Flock, geese, type Ground, type Him, type Home, homes, inMonth, manyAt, type On, type Passer, settle, slot, steps } from "./flock.ts";
 import { type Bite, mountOf, type Told } from "./temper.ts";
 import table from "./wild.json" with { type: "json" };
 import type { Person } from "../folk";
@@ -22,7 +22,7 @@ import { shapes } from "./loft.ts";
 
 interface Post extends Tree { skirt?: number }
 /** What the animals ask the city. `people` are those of the crowd, who may walk into a flock or be chased by a goose. */
-export interface City { height: (x: number, y: number) => number | null; wet: (x: number, y: number) => number | null; solid: (x: number, y: number) => boolean; posts: (x: number, y: number, room: number) => Post[]; above: (ax: number, ay: number, bx: number, by: number) => number; deck: (x: number, y: number) => number | null; under: (x: number, y: number) => Under["on"]; /** What he rides, by its name in rides.json; true when only that much is known. */ riding: () => string | boolean | null; people?: () => readonly Person[]; child?: (p: Person) => boolean; /** The trees of the block there, as they are drawn. */ grove?: (x: number, y: number) => { rows: Float32Array; type: Uint8Array } | undefined; /** The bins near a place, for the raccoons. */ bins?: (x: number, y: number, room: number) => readonly { x: number; y: number }[]; /** What a goose can do to him: a step to the side, a wobble, off his ride. */ his?: { push: (dx: number, dy: number) => void; wobbles: (side: number) => void; spills: (vx: number, vy: number, up: number) => void; lies?: () => boolean } }
+export interface City { height: (x: number, y: number) => number | null; wet: (x: number, y: number) => number | null; solid: (x: number, y: number) => boolean; posts: (x: number, y: number, room: number) => Post[]; above: (ax: number, ay: number, bx: number, by: number) => number; deck: (x: number, y: number) => number | null; under: (x: number, y: number) => Under["on"]; /** Whether it is grass or wood out in the open country, where no block is. */ country?: (x: number, y: number) => boolean; /** What he rides, by its name in rides.json; true when only that much is known. */ riding: () => string | boolean | null; people?: () => readonly Person[]; child?: (p: Person) => boolean; /** The trees of the block there, as they are drawn. */ grove?: (x: number, y: number) => { rows: Float32Array; type: Uint8Array } | undefined; /** The bins near a place, for the raccoons. */ bins?: (x: number, y: number, room: number) => readonly { x: number; y: number }[]; /** What a goose can do to him: a step to the side, a wobble, off his ride. */ his?: { push: (dx: number, dy: number) => void; wobbles: (side: number) => void; spills: (vx: number, vy: number, up: number) => void; lies?: () => boolean } }
 interface Point { x: number; y: number; z: number }
 interface Skein { birds: Shown[]; from: readonly [number, number]; way: number; at: number; high: number; long: number; calls: number }
 interface Drey { home: Home; all: Squirrel[]; folk: readonly Passer[] }
@@ -32,12 +32,13 @@ const /** What a heron stands in is so near the bank. */ BANK = 2.4, /** Out of 
 export const wild = async (scene: THREE.Group | THREE.Scene, camera: THREE.Camera, city: City) => {
   const draws = await fauna(scene), { say, wants } = recorded(sounds()), flocks: Flock[] = [], dreys: Drey[] = [], packs: Pack[] = [], bangs: { x: number; y: number; kind: "shot" | "crash"; his: boolean }[] = [], tried = new Map<Home, number>(), none: Point[] = [];
   const shore = (x: number, y: number): boolean => city.wet(x, y) !== null && iceAt(x, y) === null, free = (x: number, y: number, room: number): boolean => city.wet(x, y) === null && !city.solid(x, y) && city.deck(x, y) === null && city.height(x, y) !== null && !city.posts(x, y, room + 1).some((p) => Math.hypot(p.x - x, p.y - y) < p.r + room);
+  const bare = (x: number, y: number): boolean => { const on = city.under(x, y); return on === "bare" || (on === null && (city.country?.(x, y) ?? false)); };
   const paved = (x: number, y: number): boolean => { const on = city.under(x, y); return on === "slab" || on === "way"; };
   const grounds = new Map<string, Ground>(Object.entries(birds).map(([of, { looks: [{ kind }], apart, does, wades }]) => {
     const banks = (x: number, y: number): boolean => [0, 1, 2, 3, 4, 5].some((k) => city.wet(x + Math.cos(k * TAU / 6) * BANK, y + Math.sin(k * TAU / 6) * BANK) === null), sinks = wades ?? shapes[kind].floats - shapes[kind].drop, room = Math.min(ROOM, apart);
     return [of, {
       fits: (x: number, y: number, on: On): boolean => !does[on] ? false : on === "ice" ? iceAt(x, y) !== null : on === "water" && wades ? shore(x, y) && banks(x, y) : on === "water" ? shore(x, y) && shore(x + SHORE, y) && shore(x - SHORE, y) && shore(x, y + SHORE) && shore(x, y - SHORE)
-        : (on === "lawn" ? city.under(x, y) === "bare" : paved(x, y)) && free(x, y, room),
+        : (on === "lawn" ? bare(x, y) : paved(x, y)) && free(x, y, room),
       height: (x, y, on) => { if (on === "ice") return iceAt(x, y); if (on !== "water") return city.height(x, y); const z = city.wet(x, y); return z === null ? null : z - sinks; },
       clear: city.above,
     }];
@@ -46,7 +47,7 @@ export const wild = async (scene: THREE.Group | THREE.Scene, camera: THREE.Camer
   const swims = (x: number, y: number): boolean => shore(x, y) && shore(x + SHORE, y) && shore(x - SHORE, y) && shore(x, y + SHORE) && shore(x, y - SHORE);
   const ranges = new Map<string, Range>(Object.entries(beasts).map(([of, { on, looks: [{ kind }] }]) => {
     const wet = on.includes("water"), lawn = on.includes("lawn"), square = on.includes("square"), { floats, body } = shapes[kind], room = Math.max(TIGHT, -body[0][0]);
-    return [of, { fits: wet ? swims : (x, y) => ((lawn && city.under(x, y) === "bare") || (square && paved(x, y))) && free(x, y, room), height: wet ? (x, y) => { const z = city.wet(x, y); return z === null ? null : z - floats; } : city.height, bins: city.bins ?? (() => none) }];
+    return [of, { fits: wet ? swims : (x, y) => ((lawn && bare(x, y)) || (square && paved(x, y))) && free(x, y, room), height: wet ? (x, y) => { const z = city.wet(x, y); return z === null ? null : z - floats; } : city.height, bins: city.bins ?? (() => none) }];
   }));
   const nowhere = (): boolean => false;
   let t = 0, looked = -1, was = { x: me.x, y: me.y }, speed = 0, speeds = { x: 0, y: 0 }, season = "", skein: Skein | null = null, due = between(geese.skein?.first ?? [0, 0], Math.random);
@@ -70,10 +71,10 @@ export const wild = async (scene: THREE.Group | THREE.Scene, camera: THREE.Camer
     const from = way(x, y); if (sound && from.far < HEARS) say(sound, from, { much: what === "up" ? 0.8 : 0.5, rate: what === "up" ? 1 : 1.08 });
   };
   /** The tail of a beaver on the water, and a raccoon at a lid. */
-  const rustles: Tells = (what, x, y) => { const from = way(x, y); if (from.far < HEARS) say(what === "slap" ? "sword body" : "blow metal", from, what === "slap" ? { much: 0.7, rate: 0.55 } : { much: 0.12, rate: 1.3 }); };
+  const rustles: Tells = (what, x, y) => { const from = way(x, y); if (what === "huff") { say("snort", from, { much: 2.2, rate: 0.62 }); return; } if (from.far < HEARS) say(what === "slap" ? "sword body" : "blow metal", from, what === "slap" ? { much: 0.7, rate: 0.55 } : { much: 0.12, rate: 1.3 }); };
   const tells = new Map(Object.entries(birds).map(([of, { sound }]) => [of, told(sound)]));
   alarm.on(({ kind, x, y, by }) => { const loud = LOUD[kind]; if (loud) bangs.push({ x, y, kind: loud, his: by === "player" }); });
-  wants("geese", "gull", "sword body", "blow metal");
+  wants("geese", "gull", "sword body", "blow metal", "snort");
   const loudAt = (x: number, y: number, { shot, crash }: { shot: number; crash: number }): number => bangs.reduce((a, b) => Math.min(a, Math.hypot(b.x - x, b.y - y) * (b.kind === "shot" ? 1 : shot / crash)), Infinity);
   const rowOf = (of: string): Pick<typeof habits, "reach"> & Parameters<typeof manyAt>[0] & { hours: readonly number[] } => birds[of] ?? beasts[of] ?? habits;
   const wakes = (month: number, hour: number, style: string): void => {
@@ -90,7 +91,7 @@ export const wild = async (scene: THREE.Group | THREE.Scene, camera: THREE.Camer
       const g = birds[home.of], h = rowOf(home.of), beast = beasts[home.of], range = ranges.get(home.of), many = awake(h.hours, hour) ? manyAt(h, home, month, style, Math.random()) : 0, ground = grounds.get(home.of);
       tried.set(home, t + (many ? 1.5 : 30));
       if (!many) continue;
-      if (g && ground) { const f = settle(g, home, many, month, ground, Math.random); if (f) flocks.push(f); } else if (beast && range) { const p = settles(beast, home, many, range, me, Math.random); if (p) packs.push(p); } else { const all = drey(habits, home, many, woods, Math.random); if (all.length) dreys.push({ home, all, folk: [] }); }
+      if (g && ground) { const f = settle(g, home, many, month, ground, Math.random); if (f) flocks.push(f); } else if (beast && range) { const p = settles({ ...beast, looks: inMonth(beast.looks, month) }, home, many, range, me, Math.random); if (p) packs.push(p); } else { const all = drey(habits, home, many, woods, Math.random); if (all.length) dreys.push({ home, all, folk: [] }); }
       return;
     }
   };

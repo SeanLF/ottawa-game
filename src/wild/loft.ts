@@ -9,7 +9,7 @@ export interface Neck { at: [number, number]; way: number; long: V3; rings: Row[
 export interface Leg { hip: [number, number]; side: number; beat: [number, number]; fore?: boolean; rings: Row[]; foot: Row[] }
 export interface Ears { at: V3; tall: number; wide: number; out: number; back: number }
 /** Two edges of one antler, from the skull to its last tip, seen as it stands: forward, up and out. The wide places are its tines. `tilt` is how far the head hangs then. */
-export interface Antlers { at: V3; tilt: number; thick: number; edges: Row[] }
+export interface Antlers { at: V3; tilt: number; thick: number; edges: Row[]; /** Which of the edges are left from far off, where only a few fit: a beam with one tine, and no sail. */ afar?: Row }
 /** A bird has wings, a beast ears and a tail that bends as the neck does. */
 export interface Shape { body: Row[]; tail?: Neck; neck: Neck; head: Row[]; legs: Leg[]; wing?: Wing; ears?: Ears; antlers?: Antlers; /** How far it sinks when it sits. */ drop: number; /** How high the water stands on it. */ floats: number; /** Metres that all its legs make in one round. */ stride: number }
 export const shapes = table as unknown as Record<Kind, Shape>;
@@ -100,7 +100,7 @@ export const loft = (kind: Kind, g: Grain, upright: Row, tailUp: Row = [0, 0, 0]
   /** Whoever has no antlers has all their corners in one point, so that every kind stays the same net. */
   const tine = (t: number, c: number, side: number, under: boolean): V3 => {
     if (!antlers) return [0, 0, 0];
-    const { at: [x0, y0, z0], tilt, thick, edges } = antlers, k = Math.min(edges.length - 2, Math.floor(t * (edges.length - 1))), u = t * (edges.length - 1) - k, [bx, by, bz, fx, fy, fz] = edges[k].map((v, n) => v + (edges[k + 1][n] - v) * u), a = tilt * RAD, x = bx + (fx - bx) * c, y = by + (fy - by) * c, swell = (under ? -0.5 : 0.5) * thick * (1 - t * 0.6) * (1 - c * 0.7);
+    const { at: [x0, y0, z0], tilt, thick, edges, afar } = antlers, on = afar && g.span < edges.length - 1 ? afar[Math.round(t * (afar.length - 1))] : t * (edges.length - 1), k = Math.min(edges.length - 2, Math.floor(on)), u = on - k, [bx, by, bz, fx, fy, fz] = edges[k].map((v, n) => v + (edges[k + 1][n] - v) * u), a = tilt * RAD, x = bx + (fx - bx) * c, y = by + (fy - by) * c, swell = (under ? -0.5 : 0.5) * thick * (1 - t * 0.6) * (1 - c * 0.7);
     return [x0 + x * Math.cos(a) - y * Math.sin(a), y0 + x * Math.sin(a) + y * Math.cos(a), side * (z0 + bz + (fz - bz) * c - swell)];
   };
   for (const side of [1, -1]) for (const under of [false, true]) sheet(g.span + 1, g.chord + 1, false, (r, c) => tine(r / g.span, 1 - c / g.chord, side, under), (r, _c, n, at) => { const out = n[2] * side < 0; add(at, whole, out === !under ? n : [-n[0], -n[1], -n[2]], PART.neck, [0.02 + 0.96 * r / g.span, 0.992], side, r / g.span); }, (side > 0) === !under);
