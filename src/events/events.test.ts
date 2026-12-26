@@ -63,7 +63,7 @@ test("whoever picks a festival comes in its month while it is open", () => {
   for (const e of all) for (const month of [1, 4, 7, 10]) for (const hour of [3, 13, 22]) { const to = when(e, month, hour) ?? { month, hour }; assert.ok(e.months.includes(to.month), `${e.name}: month ${to.month}`); assert.ok(on(to.month, to.hour, "today").some((o) => o.id === e.id), `${e.name} is shut at ${to.hour}`); }
 });
 test("in every month the search names a festival, this month's first", () => {
-  assert.deepEqual(soon(7).map((e) => e.name), ["Bluesfest", "Snowbirds"]);
+  assert.deepEqual(soon(7).map((e) => e.name), ["Bluesfest", "Snowbirds", "Fireworks"]);
   assert.deepEqual(soon(8).map((e) => e.name), ["Winter Lights"]);
 });
 test("whoever picks the Snowbirds in December stands on the Hill on 1 July, a moment after they take off", () => {
