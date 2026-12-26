@@ -1,0 +1,6 @@
+{
+  "why": "He has shot in a building and is still in it. `after`: seconds from his first shot until two of them come in, and until the next two when those are down. `ring`: metres from the door at which the others wait, `rider`: the same on a horse. `jumps`: whoever stands farther than this from a new door is put there, because he cannot see them. `keeps`: another door has to be so much nearer before they change. `calls`: metres from the door at which one of them speaks to him.",
+  "after": 20, "pair": 2, "ring": 6, "rider": 10, "jumps": 25, "keeps": 5, "calls": 14,
+  "says": ["Police. Please come out slowly. Sorry about the wait.", "Hello in there. Hands first, please. Thank you."],
+  "plain": ["Police. Put the weapon down and come out."]
+}

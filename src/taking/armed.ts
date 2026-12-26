@@ -24,7 +24,8 @@ import type { Ride } from "../traffic";
 import { waits } from "./custody.ts";
 import { CHILD, scold } from "./scold.ts";
 import { byGrave } from "./grave.ts";
-import { indoors } from "./indoors.ts";
+import { type Guard, indoors } from "./indoors.ts";
+import type { Siege } from "./siege.ts";
 import { type Fright, PEACE, plight } from "./shots.ts";
 import { aftermath } from "../people/aftermath.ts";
 import { tumbling } from "../physics/city.ts";
@@ -39,9 +40,9 @@ interface Target extends Body { p: Person; horse?: Horse; /** A drone of the pol
 const SMALL = 0.82, /** A blade reaches so far up. */ REACHES = 2.2, SCREAMS = 3, PANICS = 45, STARTLES = 30, /** From this near everybody runs from a burning plane. */ FLEES_FIRE = 170, /** From this near they duck when a window comes down. */ DUCKS = 11, FLEES = 3.1, LOWERS = 1.5, LOW = 0.5, /** How much higher a rider sits than he stands. */ SADDLE = 0.95, THROWS = 1.9, SLOWS = 5, /** Where on the ground the chest of somebody fallen is, from their feet, and when they lie still. */ LIES = 0.9, STILL = 1.6, SPREADS = 7, RED: [number, number, number] = [0.1, 0.002, 0.002], ALONG = [-0.6, 0.1, 0.8], { kinds } = register.zombies;
 const grave = (): boolean => byGrave(me);
 /** The pistol in the city: put away at first, and nothing of it is loaded before he takes it out. `did` hears of every shot and of everybody hit. */
-export const armed = (crowd: Folk, view: Site["view"], law: { is: (p: Person) => boolean; riders: () => Person[]; down: (p: Person) => void; bolts: (p: Person, way: number) => void; hurt: (p: Person, part: Part, much?: number) => boolean; /** The horses before carts. */ drawn: () => Loose[]; frees: (horse: object, way: number) => boolean; /** What of the police flies near him, and one of them comes down. */ flyers: () => (Body & { flyer: number })[]; grounds: (flyer: number, way: { x: number; y: number }, push: number) => void; /** Cyclists who may be hit, and one of them comes off. */ cyclists: () => Ride[]; unseats: (ride: Ride, way: { x: number; y: number }) => Person | null }, did: (what: "bang" | "shot" | "blow" | "mountie" | "memorial" | "child" | "indoors") => void, free: Site["free"], /** The ground and the cars that drive, which shots and blows meet. */ town: Town) => {
+export const armed = (crowd: Folk, view: Site["view"], law: { /** The same for those who came into a house after him. */ inner: Guard; is: (p: Person) => boolean; riders: () => Person[]; down: (p: Person) => void; bolts: (p: Person, way: number) => void; hurt: (p: Person, part: Part, much?: number) => boolean; /** The horses before carts. */ drawn: () => Loose[]; frees: (horse: object, way: number) => boolean; /** What of the police flies near him, and one of them comes down. */ flyers: () => (Body & { flyer: number })[]; grounds: (flyer: number, way: { x: number; y: number }, push: number) => void; /** Cyclists who may be hit, and one of them comes off. */ cyclists: () => Ride[]; unseats: (ride: Ride, way: { x: number; y: number }) => Person | null }, did: (what: "bang" | "shot" | "blow" | "mountie" | "memorial" | "child" | "indoors") => void, free: Site["free"], /** The ground and the cars that drive, which shots and blows meet. */ town: Town) => {
   const sounds = noise(), hit = new Map<Person, number>(), ducked = new Map<Person, number>(), /** Who got a stone or a load of seeds, and sits. */ wet = new Map<Person, number>();
-  const inner = view ? indoors(view, sounds, () => (room && me.indoors !== null && me.indoors !== undefined ? room.walk.story(me.indoors).floor : 0), did) : null;
+  const inner = view ? indoors(view, sounds, () => (room && me.indoors !== null && me.indoors !== undefined ? room.walk.story(me.indoors).floor : 0), law.inner, did) : null;
   let last: ArmId = "pistol", /** The house he is in. */ room: Inside | null = null;
   /** Indoors a weapon stays away in a quiet place, and always for a child. */
   const hushed = (): boolean => room !== null && (young() || !inner || inner.quiet(room));
@@ -100,6 +101,8 @@ export const armed = (crowd: Folk, view: Site["view"], law: { is: (p: Person) =>
     state: () => (room ? inner?.state() : gun?.state()) ?? null,
     /** Whether a house he shoots in has told where he is. */
     known: (): boolean => inner?.knows() ?? false,
+    /** That house, while he is in it. */
+    siege: (): Siege | null => inner?.siege() ?? null,
     step: (dt: number, on: boolean, { house, may }: { /** The house he is in, and whether he could hold something there. */ house: Inside | null; may: boolean } = { house: null, may: false }): void => {
       room = house;
       const t = uni.uT.value, within = may && !hushed(), ready = (on || within) && barOn(world.get().ride, mine()) === null;

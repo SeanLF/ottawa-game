@@ -106,7 +106,7 @@ export const hall = (h: Stage, { outdoors, renderer, camera, view, holds, stand,
     yield* surroundings(renderer, scene);
     prep.light(sky);
     prep.light(sun);
-    const loads: Promise<unknown>[] = [visitors(scene).then((v) => { stands = v; }, (e) => { console.warn("nobody in", h.id, String(e)); }), ...plan.stories.filter((s) => s.ways.length).map((s) => folk(scene, { height: () => s.floor, deck: () => null, posts: (x, y) => kept(x, y, s.floor), solid: (x, y) => walk.ground(x, y, s.floor) !== s.floor }, s.ways, DENSE).then((f) => { f.minds({ least: 0, begin: () => {}, of: panic.order, shut: () => panic.shut({ scene }) }); came.push({ level: s.level, folk: f, people: f.people }); }, (e) => { console.warn("nobody walks in", h.id, String(e)); }))];
+    const loads: Promise<unknown>[] = [visitors(scene).then((v) => { stands = v; }, (e) => { console.warn("nobody in", h.id, String(e)); }), ...plan.stories.filter((s) => s.ways.length).map((s) => folk(scene, { height: () => s.floor, deck: () => null, posts: (x, y) => kept(x, y, s.floor), solid: (x, y) => walk.ground(x, y, s.floor) !== s.floor }, s.ways, DENSE).then((f) => { f.minds({ least: 0, begin: () => {}, of: panic.order, placed: panic.placed, shut: () => panic.shut({ scene }) }); came.push({ level: s.level, folk: f, people: f.people }); }, (e) => { console.warn("nobody walks in", h.id, String(e)); }))];
     yield "frame";
     for (const part of partsOf(h)) yield* built(part);
     for (const one of [lift, turns]) if (one) yield* prep.into(scene)(one.group);

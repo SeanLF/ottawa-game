@@ -80,8 +80,11 @@ const frightens = (one: Inside, z: number): void => {
   const { folk, standers } = one.souls(z), level = one.walk.near(z).floor, near = (p: { x: number; y: number; z: number }): boolean => Math.hypot(p.x - me.x, p.y - me.y) < HEARS && Math.abs(p.z - level) < 2;
   asked = uni.uT.value;
   for (const s of standers?.souls() ?? []) if (!all.has(s.who) && near(s)) all.set(s.who, plight(s, s.own, s));
-  for (const p of folk?.people ?? []) if (folk && !all.has(p) && !folk.parts.get(p)?.lead && near(p)) all.set(p, plight(p, p.own, { walks: true, child: folk.child(p) }));
+  for (const p of folk?.people ?? []) if (folk && !all.has(p) && !folk.parts.get(p)?.lead && !guards?.is(p) && near(p)) all.set(p, plight(p, p.own, { walks: true, child: folk.child(p) }));
 };
+/** The police in a house: they are in its crowd, but they obey somebody else. */
+interface Guards { is: (p: Person) => boolean; order: (p: Person) => Order | null; placed: () => void }
+let guards: Guards | null = null;
 /** What everybody in a house does after a shot in it: one house at a time, the one he is in. They come back when he has been away for a while. */
 export const panic = {
   /** He holds a weapon here: the ways out are looked for before anybody needs them. */
@@ -110,9 +113,15 @@ export const panic = {
     }
   },
   of: (who: object): Plight | undefined => all.get(who),
+  /** Who comes in after him, until they are asked to leave. */
+  guarded: (by: Guards | null): void => { guards = by; },
+  placed: (): void => guards?.placed(),
+  /** What is open on his floor, and the ways out of it; null until it is known. */
+  known: (): Known | null => map,
   /** The same for somebody who walks about: the crowd moves him itself. */
   order: (p: Person): Order | null => {
     const own = all.get(p), t = uni.uT.value;
+    if (!own && guards) return guards.order(p);
     if (!own || t < own.since) return null;
     if (own.gone) return { act: "jog", pace: own.pace, gone: true, into: true };
     const way = course(own, p.x, p.y);

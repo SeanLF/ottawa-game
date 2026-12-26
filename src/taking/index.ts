@@ -596,7 +596,7 @@ export const taking = (site: Site) => {
       const motor = steel, hides = !out || me.lift > 6 || offered.carried || jet.now !== null;
       /** By car they come where there are cars, for whoever is on the street. */
       const road = cops.step(dt, { leaves: minded() && !past() && world.get().style !== "solarpunk" && !law.held() ? law.leaves() : 0, also: over.seen || law.sees(), z: pose.z, sits: motor ? "car" : pose.ride ? "light" : "foot", heavy: weightOf(pose.ride), body: bodyOf((pose.ride ?? "walk") as Vehicle), face: pose.face, vx: pose.goes?.x ?? 0, vy: pose.goes?.y ?? 0, gone: hides, seen: noticed }), all = { seen: over.seen || road.seen || road.told || (gun?.known() ?? false), knows: road.knows, hits: over.hits, arrows: [...over.arrows, ...road.arrows], held: road.held };
-      if (minded()) law.step(dt, { looks, above: all, here: here !== null, speed: pose.speed, riding: pose.ride !== null, carried: offered.carried || !!pose.sits, inside: jet.now !== null || (own !== null && rows[own.ride].engine !== undefined), robbed: robbed.angry() }); else law.drop(dt);
+      if (minded()) law.step(dt, { looks, above: all, siege: gun?.siege() ?? null, here: here !== null, speed: pose.speed, riding: pose.ride !== null, carried: offered.carried || !!pose.sits, inside: jet.now !== null || (own !== null && rows[own.ride].engine !== undefined), robbed: robbed.angry() }); else law.drop(dt);
       const spots = [...over.spots, ...road.spots];
       if (spots.length || flown.length) { lights.now = [...lights.now.filter((l) => !flown.includes(l)), ...spots]; flown = spots; }
       /** On a roof he can defend himself against what flies. */

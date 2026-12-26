@@ -11,32 +11,39 @@ import type { ArmId } from "../melee/blades.ts";
 import { bell } from "./bell.ts";
 import { quiet } from "./quiet.ts";
 import { CHILD, scold } from "./scold.ts";
+import type { Siege } from "./siege.ts";
 import type { Site } from ".";
+import type { Person } from "../folk";
 
-interface Target extends Body { who: { x: number; y: number; z: number; face: number }; own: number; walks: boolean; high: boolean }
+/** The police in the house. */
+export interface Guard { is: (p: Person) => boolean; hurt: (p: Person, part: Part, much?: number) => boolean; down: (p: Person) => void }
+interface Target extends Body { /** Those who walk about, among them the police. */ p?: Person; who: { x: number; y: number; z: number; face: number }; own: number; walks: boolean; high: boolean }
 interface Range { scene: Inside["scene"]; rack: Rack<Target> | null; pools: ReturnType<typeof marks> | null }
-const SCREAMS = 3, MORE = 5, EVERY = 1.3, HEARD = 30, STILL = 1.6, LIES = 0.9, SPREADS = 7, RED: [number, number, number] = [0.1, 0.002, 0.002], /** Seconds after his last shot in which the house still knows where he is. */ KNOWS = 60;
+const SCREAMS = 3, MORE = 5, EVERY = 1.3, HEARD = 30, STILL = 1.6, LIES = 0.9, SPREADS = 7, RED: [number, number, number] = [0.1, 0.002, 0.002], /** Seconds after his last shot in which the house still knows where he is. */ KNOWS = 40;
 /** His weapon inside a house: what it meets there, who runs from it, and the alarm. A house has a scene of its own, so it has a rack of its own too, from the first time he holds something in it. */
-export const indoors = (view: NonNullable<Site["view"]>, sounds: ReturnType<typeof noise>, height: () => number, did: (what: "bang" | "shot" | "blow" | "indoors" | "child") => void) => {
+export const indoors = (view: NonNullable<Site["view"]>, sounds: ReturnType<typeof noise>, height: () => number, guard: Guard, did: (what: "bang" | "shot" | "blow" | "mountie" | "indoors" | "child") => void) => {
   const rings = bell(), wounds: { at: { x: number; y: number; z: number; face: number }; t: number }[] = [];
-  let range: Range | null = null, house: Inside | null = null, fired: Inside | null = null, last = -Infinity, screams = 0, next = Infinity;
+  let range: Range | null = null, house: Inside | null = null, fired: Inside | null = null, last = -Infinity, began = 0, screams = 0, next = Infinity;
   const heard = (p: { x: number; y: number }): { left: number; far: number } => ({ left: Math.sin(Math.atan2(p.y - me.y, p.x - me.x) - me.look), far: Math.hypot(p.x - me.x, p.y - me.y) });
   const targets = (): Target[] => {
     if (!house) return [];
     const { folk, standers } = house.souls(height());
     return [
-      ...(folk?.people ?? []).filter((p) => folk && !folk.child(p) && !folk.spared(p) && folk.parts.get(p)?.shown !== "pram" && panic.of(p)?.does !== "hit").map((p): Target => ({ x: p.x, y: p.y, z: p.z, face: p.face, size: p.size, who: p, own: p.own, walks: true, high: folk?.nameOf(p).startsWith("Female") ?? false })),
+      ...(folk?.people ?? []).filter((p) => folk && !folk.child(p) && !folk.spared(p) && folk.parts.get(p)?.shown !== "pram" && panic.of(p)?.does !== "hit").map((p): Target => ({ x: p.x, y: p.y, z: p.z, face: p.face, size: p.size, p, who: p, own: p.own, walks: true, high: folk?.nameOf(p).startsWith("Female") ?? false })),
       ...(standers?.souls() ?? []).filter((s) => !s.child && !s.spared && panic.of(s.who)?.does !== "hit").map((s): Target => ({ x: s.x, y: s.y, z: s.z, face: s.face, size: s.size, who: s.who as Target["who"], own: s.own, walks: false, high: s.high })),
     ];
   };
   const children = (): { x: number; y: number; z: number }[] => { const { folk, standers } = house?.souls(height()) ?? { folk: null, standers: null }; return [...(folk?.people.filter(folk.child) ?? []), ...(standers?.souls().filter((s) => s.child) ?? [])]; };
-  const strike = ({ who, x, y, z, face, own, walks, high }: Target, _: Part, { by, soft }: Blow): void => {
+  const strike = ({ p, who, x, y, z, face, own, walks, high }: Target, part: Part, { by, soft, push }: Blow): void => {
     if (soft) { panic.ducks(who); did("blow"); return; }
     if (house) panic.bangs(house, height());
+    const mountie = p !== undefined && guard.is(p);
+    if (mountie && !guard.hurt(p, part, push)) { sounds.cry(heard({ x, y }), high); did(by ? "blow" : "bang"); return; }
+    if (mountie) guard.down(p);
     panic.hits(who, { x, y, z, face, own }, walks);
     wounds.push({ at: panic.of(who) ?? who, t: uni.uT.value + STILL });
     sounds.cry(heard({ x, y }), high);
-    did(by ? "blow" : "shot");
+    did(mountie ? "mountie" : by ? "blow" : "shot");
   };
   const loads = async (own: Range): Promise<void> => {
     const { scene } = own, [{ rack }] = await Promise.all([import("../games/zombies/rack"), house?.souls(height()).folk?.learn("undead-4"), house?.souls(height()).standers?.learn("undead-4")]), at = (x: number, y: number): number => house?.ground(x, y, height()) ?? height();
@@ -51,7 +58,7 @@ export const indoors = (view: NonNullable<Site["view"]>, sounds: ReturnType<type
   const bangs = (one: Inside): void => {
     const t = uni.uT.value, first = fired !== one;
     did("bang");
-    if (first) { fired = one; screams = MORE; next = t + EVERY; did("indoors"); }
+    if (first) { fired = one; began = t; screams = MORE; next = t + EVERY; did("indoors"); }
     last = t;
     rings.rings(t);
     panic.bangs(one, height());
@@ -71,6 +78,8 @@ export const indoors = (view: NonNullable<Site["view"]>, sounds: ReturnType<type
     quiet: (one: Inside): boolean => quiet(one, one.called(me.x, me.y, height())),
     /** Whether they know that he is in there: from his first shot until he has been still for a while. */
     knows: (): boolean => house !== null && fired === house && uni.uT.value - last < KNOWS,
+    /** The house he shot in, while he is still in it. */
+    siege: (): Siege | null => (house && fired === house ? { house, since: began, floor: height(), crowd: house.souls(height()).folk } : null),
     /** `one` is the house he is in, also while he holds nothing. */
     step: (dt: number, one: Inside | null, drawn: boolean, which: ArmId): void => {
       const t = uni.uT.value;

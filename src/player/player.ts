@@ -992,7 +992,8 @@ export const player = ({ blocks, land, camera, mall, rides, named, yields, clash
     if (left || fling || riding() || (lies === undefined && me.lift > LOW)) return false;
     risen();
     trip = null;
-    fling = { ...thrown(sx, sy, lies), thrown: { speed: trips ? scene(sx, sy) : scene(m.vx, m.vy), ...(shaped ? {} : { blow: { way: trips ? scene(sx * TRIPS, sy * TRIPS, up) : scene(sx, sy, up * 0.5), high: 1 } }) } };
+    /** The physics knows the street and no floor of a house. */
+    fling = { ...thrown(sx, sy, lies), ...(!indoors() && { thrown: { speed: trips ? scene(sx, sy) : scene(m.vx, m.vy), ...(shaped ? {} : { blow: { way: trips ? scene(sx * TRIPS, sy * TRIPS, up) : scene(sx, sy, up * 0.5), high: 1 } }) } }) };
     tumbling.his.ends();
     aloft = flying = false;
     m.vx = sx;

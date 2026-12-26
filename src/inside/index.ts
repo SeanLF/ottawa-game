@@ -58,7 +58,7 @@ export const inside = async (outdoors: THREE.Scene, renderer: THREE.WebGLRendere
     all.push(visitors(scene).then((v) => { stands = v; }, (e) => { console.warn("nobody stands inside", String(e)); }));
     yield "frame";
     for (const s of plan.stories) {
-      all.push(folk(scene, { height: () => s.floor, deck: () => null, posts: (x, y) => now().goods?.posts(x, y, s.floor) ?? [], solid: (x, y) => walk.ground(x, y, s.floor) !== s.floor }, s.ways, DENSE).then((f) => { f.minds({ least: 0, begin: () => {}, of: panic.order, shut: () => panic.shut({ scene }) }); came.push({ level: s.level, folk: f, people: f.people }); }, (e) => { console.warn("nobody inside", String(e)); }));
+      all.push(folk(scene, { height: () => s.floor, deck: () => null, posts: (x, y) => now().goods?.posts(x, y, s.floor) ?? [], solid: (x, y) => walk.ground(x, y, s.floor) !== s.floor }, s.ways, DENSE).then((f) => { f.minds({ least: 0, begin: () => {}, of: panic.order, placed: panic.placed, shut: () => panic.shut({ scene }) }); came.push({ level: s.level, folk: f, people: f.people }); }, (e) => { console.warn("nobody inside", String(e)); }));
       yield "frame";
     }
   };
