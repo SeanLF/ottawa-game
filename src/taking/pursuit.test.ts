@@ -26,7 +26,7 @@ test("one leaf brings no car, and each leaf more brings more of them, sooner", (
   assert.deepEqual(due(1, 0, 999, 1), rules.response[0]);
   assert.equal(due(2, 0, first(2) - 0.1, 1).cars, 0);
   assert.equal(due(2, 0, first(2), 1).cars, 1);
-  assert.equal(due(4, 0, 60, 1).blocks, 1);
+  assert.equal(due(4, 0, 60, 1).blocks, 2);
   for (let k = 1; k < 4; k += 1) { assert.ok(rules.response[k + 1].cars > rules.response[k].cars); assert.ok(rules.response[k + 1].after < rules.response[k].after); }
 });
 test("the car that is after him already does not wait for the next leaf", () => { assert.equal(due(3, 2, 0, 1).cars, 1); assert.equal(due(1, 3, 0, 1).cars, 0); });

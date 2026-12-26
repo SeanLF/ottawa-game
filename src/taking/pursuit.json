@@ -5,8 +5,8 @@
     { "cars": 0, "after": 0, "blocks": 0 },
     { "cars": 1, "after": 20, "blocks": 0 },
     { "cars": 2, "after": 12, "blocks": 0 },
-    { "cars": 3, "after": 10, "blocks": 1 },
-    { "cars": 4, "after": 8, "blocks": 1 }
+    { "cars": 3, "after": 10, "blocks": 2 },
+    { "cars": 4, "after": 8, "blocks": 2 }
   ],
   "again": 14,
   "comes": { "from": 100, "to": 190, "drives": 9, "apart": 1.5 },
@@ -26,6 +26,7 @@
   "plans": 1.1,
   "trail": { "each": 2.5, "most": 120, "joins": 7 },
   "crew": 2,
+  "bar": { "from": 170, "apart": 14, "lane": 3.8, "turned": 1.2, "before": 15, "in": 0.6, "long": 3.8, "lasts": 45 },
   "ram": { "within": 34, "from": 5, "again": 2.6, "lasts": 0.8, "lies": 0.5, "faster": 7, "cars": 1, "quiet": 250 },
   "box": { "slow": 4, "within": 26, "still": 1.2, "near": 2.6, "holds": 3, "alone": 5 },
   "beside": { "ahead": 7.5, "left": 3.4, "room": 3.2, "stops": 13, "walks": 50, "again": 25 },
@@ -33,6 +34,7 @@
   "says": {
     "pulls": ["Pull over, please. Sorry.", "Sorry to bother you. Could you stop?", "Nice driving. Now please stop.", "The brake is the one in the middle, sorry."],
     "boxed": ["Thank you for stopping. Sorry about the cars.", "There we go. Hands on the wheel, please."],
+    "popped": ["Mind the spikes. Too late, sorry.", "Sorry about your tires."],
     "lost": ["He was right here, sorry.", "Did anybody see a car, please?"]
   }
 }

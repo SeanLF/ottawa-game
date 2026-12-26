@@ -2,6 +2,7 @@ import { z } from "zod";
 import { type Net, smoothed } from "../player/route.ts";
 import { type Motion, parked } from "../player/move.ts";
 import { share } from "../weight.ts";
+import { across, type Bar, NEAR, pops, swings } from "./bar.ts";
 import { entries, onward, type Spot, wayTo } from "./lanes.ts";
 import { ahead, along, behind, bends, type Clear, dodges, fits, goes, type Hull, meets, paceOf, type Size, spares, touches } from "./pilot.ts";
 import raw from "./pursuit.json" with { type: "json" };
@@ -19,12 +20,14 @@ export const rules = z.strictObject({
   /** Nobody sees him: they look in a circle round the place where he was last seen, which grows by so many metres a second, by leaves up to `most`. In it the leaves fall more slowly, `inside`, and faster, `other`, when he does not look like the one they saw. `notices`: the share of the distance from which they still know him, as he was, with one thing changed, and with two. */
   search: z.strictObject({ from: some, grows: some, most: z.array(some).length(5), inside: z.array(some).length(5), other: some, notices: z.tuple([some, some, some]) }),
   trail: z.strictObject({ each: some, most: z.int().positive(), joins: some }), crew: z.int().positive(),
+  /** Two cars across the street, so far ahead of him. The second stands `apart` behind the first and a `lane` beside it; the spikes lie `before` them. */
+  bar: z.strictObject({ from: some, apart: some, lane: some, turned: some, before: some, /** The second stands so far to the edge. */ in: some, long: some, lasts: some }),
   ram: z.strictObject({ within: some, from: some, again: some, lasts: some, /** How far into his rear quarter it steers. */ lies: some, faster: some, /** How many push at the same time. */ cars: z.int().positive(), /** Nobody pushes so near the War Memorial. */ quiet: some }),
   box: z.strictObject({ slow: some, within: some, still: some, near: some, holds: some, /** With a single car beside him it takes longer. */ alone: some }),
   /** Somebody on foot, on a bike or a board: they stop beside him and never touch him. */
   beside: z.strictObject({ ahead: some, left: some, room: some, stops: some, /** So far they go on foot where no car can. */ walks: some, again: some }),
   hit: z.strictObject({ bounce: any, spins: some, most: some, stuns: some, breaks: some }),
-  says: z.strictObject({ pulls: lines, boxed: lines, lost: lines }),
+  says: z.strictObject({ pulls: lines, boxed: lines, popped: lines, lost: lines }),
 }).parse(raw);
 export type Rules = typeof rules;
 export type Livery = (typeof CARS)[number];
@@ -32,14 +35,14 @@ export type Livery = (typeof CARS)[number];
 /** `comes`: on its way to where he was last seen. `chases`: behind him. `rams`: at his rear quarter. `boxes`: he is slow, it stands round him. `beside`: he is on foot or on a bike. `blocks`: across the road before him. `searches`: nobody sees him. `leaves`: it is over. `broken`: it stands and steams. */
 export type Does = "comes" | "chases" | "rams" | "boxes" | "beside" | "blocks" | "searches" | "leaves" | "broken";
 export interface Him extends Hull { face: number; vx: number; vy: number; speed: number; /** Behind steel, on something light, or on foot. */ sits: "car" | "light" | "foot"; heavy: number; /** So high that nobody in a car sees him, or indoors. */ gone: boolean; /** So near the War Memorial that nobody pushes. */ calm: boolean; /** The share of the distance from which he is noticed. */ seen: number }
-export interface Car extends Spot { id: number; /** How high it stands, where that is known: on a bridge it does not meet who is under it. */ z?: number; m: Motion; size: Size; does: Does; since: number; livery: Livery; crew: number; out: number; sees: boolean; looks: number; line: Spot[]; k: number; planned: number; goal: Spot; off: number; clear: Clear; pushed: number; lunged: number; stuck: number; backs: number; /** For how long somebody has stood in its way. */ waits: number; worn: number; blocks: boolean; /** He is past its road block: it has had its turn. */ spent: boolean; side: 1 | -1 }
+export interface Car extends Spot { id: number; /** How high it stands, where that is known: on a bridge it does not meet who is under it. */ z?: number; m: Motion; size: Size; does: Does; since: number; livery: Livery; crew: number; out: number; sees: boolean; looks: number; line: Spot[]; k: number; planned: number; goal: Spot; off: number; clear: Clear; pushed: number; lunged: number; stuck: number; backs: number; /** For how long somebody has stood in its way. */ waits: number; worn: number; blocks: boolean; /** Its place in the road block, and whether it stands there. */ post: number; stands: boolean; /** He is past its road block: it has had its turn. */ spent: boolean; side: 1 | -1 }
 interface Seen extends Spot { vx: number; vy: number; t: number }
-export interface Chase { cars: Car[]; made: number; level: number; /** How many leaves he had before the last ones. */ had: number; rose: number; lost: number; sent: number; /** When the last road block went up. */ barred: number; /** One of them has had him in view since it began. */ met: boolean; last: Seen | null; trail: Spot[]; still: number | null }
-export const begun = (): Chase => ({ cars: [], made: 0, level: 0, had: 0, rose: 0, lost: -99, sent: -99, barred: -99, met: false, last: null, trail: [], still: null });
+export interface Chase { cars: Car[]; made: number; level: number; /** How many leaves he had before the last ones. */ had: number; rose: number; lost: number; sent: number; /** When the last road block went up. */ barred: number; bar: Bar | null; /** One of them has had him in view since it began. */ met: boolean; last: Seen | null; trail: Spot[]; still: number | null }
+export const begun = (): Chase => ({ cars: [], made: 0, level: 0, had: 0, rose: 0, lost: -99, sent: -99, barred: -99, bar: null, met: false, last: null, trail: [], still: null });
 export interface City { lanes: Net; solid: (x: number, y: number) => boolean; /** What drives and stands near a place, without him and without this car. */ things: (car: Car) => readonly Hull[]; people: () => readonly Spot[]; sees: (from: Spot, to: Spot, far: number) => boolean; /** Whether he would see it appear there. */ inView: (p: Spot) => boolean; /** Whether that is a street, where they drive. Paths, stairs, grass and ice are not. Everywhere when nobody says. */ street?: (p: Spot) => boolean; /** Puts one in the street. False when there is no room. */ enters: (car: Car) => boolean; leaves: (car: Car) => void }
 /** What a blow does to him: more speed this way, and so much turn a second to the left. `into`: how hard. */
 export interface Shove { vx: number; vy: number; spin: number; into: number; car: Car }
-export interface Out { seen: boolean; /** They are on their way, and people in the street tell them where he is: nothing is forgotten yet. */ told: boolean; /** They have just lost him from view and saw which way he turned. */ knows: boolean; /** Since when he is as good as arrested. */ held: number | null; shoves: Shove[]; /** An officer gets out of these. */ gets: Car[]; /** What they ran into. */ hits: { car: Car; hull: Hull; vx: number; vy: number }[]; says: keyof Rules["says"] | null }
+export interface Out { seen: boolean; /** They are on their way, and people in the street tell them where he is: nothing is forgotten yet. */ told: boolean; /** They have just lost him from view and saw which way he turned. */ knows: boolean; /** Since when he is as good as arrested. */ held: number | null; shoves: Shove[]; /** An officer gets out of these. */ gets: Car[]; /** He drove over the spikes. */ popped: boolean; /** What they ran into. */ hits: { car: Car; hull: Hull; vx: number; vy: number }[]; says: keyof Rules["says"] | null }
 
 /** Along a wall it scrapes on: so far to the side it still finds room in one step. */
 const SLIPS = [0, 0.12, -0.12, 0.3, -0.3];
@@ -119,21 +122,24 @@ const plans = (chase: Chase, car: Car, him: Him, known: boolean, city: City, { t
   if (line && city.street) while (line.length > 2 && !city.street(line[line.length - 1])) line.pop();
   return line;
 };
-const fresh = (id: number, p: Spot & { face: number }, livery: Livery, crew: number, t: number, blocks: boolean): Car => ({ id, x: p.x, y: p.y, m: parked(p.face), size: SIZE, does: "comes", since: t, livery, crew, out: -99, sees: false, looks: 0, line: [], k: 0, planned: -99, goal: p, off: 0, clear: { off: 0, gap: Infinity, lead: 0 }, pushed: -99, lunged: -99, stuck: 0, backs: -99, waits: 0, worn: 0, blocks, spent: false, side: id % 2 ? 1 : -1 });
+const fresh = (id: number, p: Spot & { face: number }, livery: Livery, crew: number, t: number, blocks: boolean): Car => ({ id, x: p.x, y: p.y, m: parked(p.face), size: SIZE, does: "comes", since: t, livery, crew, out: -99, sees: false, looks: 0, line: [], k: 0, planned: -99, goal: p, off: 0, clear: { off: 0, gap: Infinity, lead: 0 }, pushed: -99, lunged: -99, stuck: 0, backs: -99, waits: 0, worn: 0, blocks, post: 0, stands: false, spent: false, side: id % 2 ? 1 : -1 });
 /** One more comes, out of a street that he does not see, and rather from where he drives to than from behind. */
-const calls = (chase: Chase, him: Him, city: City, t: number, toss: () => number, livery: Livery, blocks: boolean, { comes, crew }: Rules): void => {
-  const to = chase.last ?? him, front = blocks ? onward(city.lanes, him, comes.from) : null;
-  if (blocks && !front) return;
+const calls = (chase: Chase, him: Him, city: City, t: number, toss: () => number, livery: Livery, blocks: boolean, { comes, crew, bar }: Rules): void => {
+  const way = him.speed > 3 ? Math.atan2(him.vy, him.vx) : him.face, posts = chase.cars.filter((c) => c.blocks && !c.spent).map((c) => c.post), post = posts.includes(0) ? 1 : 0;
+  if (blocks && !posts.length) { const at = onward(city.lanes, { x: him.x, y: him.y, face: way }, bar.from); chase.bar = at && across(at, bar, t); if (chase.bar && !chase.bar.posts.every((p) => fits(p, p.face, SIZE, city.solid))) chase.bar = null; }
+  const to = chase.last ?? him, front = blocks ? chase.bar?.posts[post] ?? null : null;
+  if (blocks && !front) { chase.barred = t; return; }
   const all = entries(city.lanes, front ?? to, front ? 25 : comes.from, front ? 90 : comes.to, 14, toss).filter((p) => off(p, him) > comes.from * 0.65 && !city.inView(p)).map((p) => ({ p, line: wayTo(city.lanes, p, front ?? to, clears(city)) })).filter((e): e is { p: Spot & { face: number }; line: Spot[] } => e.line !== null).map((e) => ({ ...e, worth: e.line.length * 2 + ((e.p.x - to.x) * him.vx + (e.p.y - to.y) * him.vy < 0 ? BEHIND : 0) })).sort((a, b) => a.worth - b.worth);
   for (const { p, line } of all) {
     const car = fresh(chase.made, p, livery, crew, t, blocks);
+    car.post = post;
     Object.assign(car, { line, goal: front ?? to, planned: t });
     car.m.vx = Math.cos(p.face) * 10;
     car.m.vy = Math.sin(p.face) * 10;
     if (!city.enters(car)) continue;
     chase.made += 1;
     chase.sent = t;
-    if (blocks) chase.barred = t;
+    if (blocks && post) chase.barred = t;
     chase.cars.push(car);
     return;
   }
@@ -142,11 +148,20 @@ const calls = (chase: Chase, him: Him, city: City, t: number, toss: () => number
 const meetsHim = (lanes: Net, last: Seen, far: number): Spot => { const v = Math.hypot(last.vx, last.vy); return (v > 6 ? onward(lanes, { ...last, face: Math.atan2(last.vy, last.vx) }, Math.min(110, far * 0.5)) : null) ?? last; };
 /** One of them for one step. */
 const drives = (chase: Chase, car: Car, rank: number, him: Him, known: boolean, city: City, t: number, dt: number, out: Out, r: Rules): void => {
+  const post = car.blocks ? chase.bar?.posts[car.post] : undefined;
+  if (post && !car.stands && off(car, post) < NEAR) {
+    const { pose, there } = swings({ x: car.x, y: car.y, face: car.m.face }, post, dt);
+    if (city.people().some((p) => off(p, pose) < 3.2) || off(him, pose) < 4) return;
+    car.x = pose.x; car.y = pose.y; car.m.face = pose.face; car.m.vx = car.m.vy = 0; car.stands = there;
+    if (there && chase.bar && chase.bar.laid === null && off(him, chase.bar.strip) > 20) chase.bar.laid = t;
+    return;
+  }
   const { m, size } = car, e = r.engine, v = paceOf(m), aim = aims(car, rank, him, t, r), light = him.sits !== "car";
   const straight = aim && (city.street?.(aim.to) ?? true) && clears(city)(car, aim.to) ? aim : null;
   if (car.does === "broken") { goes(e, car, m, ahead([car, { x: car.x + Math.cos(m.face) * 9, y: car.y + Math.sin(m.face) * 9 }], 0, 2), 0, dt); }
   else {
-    if (!straight && (t - car.planned > r.plans || car.k >= car.line.length - 2) && t - car.planned > 0.3) {
+    if (car.stands && car.blocks) car.line = [];
+    else if (!straight && (t - car.planned > r.plans || car.k >= car.line.length - 2) && t - car.planned > 0.3) {
       const line = plans(chase, car, him, known, city, r);
       car.planned = t + (car.id % 5) * 0.03;
       if (line && line.length > 1) { car.line = line; car.k = 0; }
@@ -211,7 +226,7 @@ const drives = (chase: Chase, car: Car, rank: number, him: Him, known: boolean, 
 };
 /** The whole chase for one step. `also`: whether an officer or a drone sees him. */
 export const pursued = (chase: Chase, him: Him, city: City, { leaves, also, t, dt, toss }: { leaves: number; also: boolean; t: number; dt: number; toss: () => number }, r: Rules = rules): Out => {
-  const out: Out = { seen: false, told: false, knows: false, held: null, shoves: [], gets: [], hits: [], says: null };
+  const out: Out = { seen: false, told: false, knows: false, held: null, popped: false, shoves: [], gets: [], hits: [], says: null };
   if (leaves !== chase.level) { if (leaves > chase.level) { chase.rose = t; chase.had = chase.level; } if (!chase.level) { chase.last = null; chase.met = false; chase.trail = []; } chase.level = leaves; }
   for (const car of chase.cars) {
     if ((car.looks -= dt) < 0) { car.looks = LOOKS; car.sees = !him.gone && car.does !== "broken" && car.does !== "leaves" && off(car, him) < r.eyes * him.seen && city.sees(car, him, r.eyes * him.seen); }
@@ -231,7 +246,7 @@ export const pursued = (chase: Chase, him: Him, city: City, { leaves, also, t, d
   const order = [...on].sort((a, b) => off(a, him) - off(b, him)), rank = new Map(order.map((c, k) => [c, k]));
   let ramming = on.filter((c) => c.does === "rams").length;
   for (const car of [...chase.cars]) {
-    const far = off(car, him), way = Math.atan2(car.y - him.y, car.x - him.x), past = car.blocks && t - car.since > 2 && (far > 210 || (far > 25 && Math.cos(way) * him.vx + Math.sin(way) * him.vy < 0) || him.sits !== "car");
+    const far = off(car, him), way = Math.atan2(car.y - him.y, car.x - him.x), past = car.blocks && t - car.since > 2 && (far > r.bar.from * 1.6 || !chase.bar || t - chase.bar.since > r.bar.lasts || (far > 25 && Math.cos(way) * him.vx + Math.sin(way) * him.vy < 0) || him.sits !== "car");
     const does = next(car.does, { leaves: car.spent || (rank.get(car) ?? 0) >= should.cars + should.blocks + 1 ? 0 : leaves, known, sees: car.sees, far, speed: him.speed, sits: him.sits, calm: him.calm, meets: Math.cos(car.m.face) * him.vx + Math.sin(car.m.face) * him.vy < -2, rests: t - car.pushed > r.ram.again * 0.5, ramming, blocks: car.blocks, past, broken: car.worn > r.hit.breaks }, r);
     if (past) { car.blocks = false; car.spent = true; }
     if (does !== car.does) {
@@ -256,6 +271,8 @@ export const pursued = (chase: Chase, him: Him, city: City, { leaves, also, t, d
     const away = city.street?.(him) === false;
     if ((him.sits !== "car" || (him.speed < r.box.still && away)) && !him.gone && car.crew > 1 && far < (away ? r.beside.walks : r.beside.stops) && Math.abs(paceOf(car.m)) < 1.5 && car.sees && t - car.out > r.beside.again) { car.crew -= 1; car.out = t; out.gets.push(car); }
   }
+  if (chase.bar && !chase.cars.some((c) => c.blocks)) chase.bar = null;
+  if (chase.bar && chase.bar.laid !== null && him.sits === "car" && !him.gone && pops(chase.bar, him, { x: him.x + him.vx * dt, y: him.y + him.vy * dt }, him.wide, r.bar)) { out.popped = true; out.says = "popped"; }
   const close = him.gone ? [] : chase.cars.filter((c) => c.does !== "broken" && c.does !== "leaves" && !apart(c, him) && meets(c, c.m.face, c.size, him, r.box.near)), stands = leaves > 0 && him.sits === "car" && him.speed < r.box.still && close.length > 0;
   if (!stands) chase.still = null;
   else { if (chase.still === null) { chase.still = t; out.says = "boxed"; } const least = close.length > 1 ? r.box.holds : r.box.alone; if (t - chase.still >= least) out.held = chase.still; }
