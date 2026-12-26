@@ -3103,5 +3103,11 @@
  "Later": "Plus tard",
  "A new version is ready. Your game goes on where you are.": "Une nouvelle version est prête. Ta partie continue où tu es.",
  "New achievement": "Nouvel exploit",
- "Your reward": "Ta récompense"
+ "Your reward": "Ta récompense",
+ "If you turn on the live radio, your browser plays it from the station, which then sees your internet address.": "Si tu allumes la radio en direct, ton navigateur la joue depuis la station, qui voit alors ton adresse internet.",
+ "{0}: you can go inside": "{0} : tu peux entrer",
+ "{0} is on now. Find it with Search.": "{0} : c'est en ce moment. Trouve-le avec Rechercher.",
+ "Ottawa also has an 1890s, and two made-up futures. Choose one under World in the menu.": "Ottawa a aussi ses années 1890, et deux futurs inventés. Choisis sous Monde dans le menu.",
+ "Zombies, paintball and a goose wait under World in the menu.": "Des zombies, du paintball et une bernache t'attendent sous Monde dans le menu.",
+ "Every month looks different. Change it under World in the menu.": "Chaque mois a son allure. Change-le sous Monde dans le menu."
 }

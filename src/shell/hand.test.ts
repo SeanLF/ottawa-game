@@ -82,7 +82,7 @@ test("money from both names comes together, and a window from before the purse t
   move(cupboard({ [HERE]: "1" }), empty, 2);
   assert.equal(empty.getItem("purse"), null);
 });
-const YOUNGER = ["aerobatics", "dialled", "everything", "ease", "favourites", "feats", "garage", "goose best", "on air", "quick", "saves", "sent notes", "skills", "skipped", "station", "welcomed", "zombies"];
+const YOUNGER = ["aerobatics", "dialled", "discovered", "everything", "ease", "favourites", "feats", "garage", "goose best", "on air", "quick", "saves", "sent notes", "skills", "skipped", "station", "welcomed", "zombies"];
 test("a window from before the achievements and the best round leaves the ones he has", () => {
   const old = cupboard({ [HERE]: "5", world: "old" }), newer = cupboard({ [HERE]: "1", feats: "{\"won\":{\"sky\":1}}", zombies: "{\"lasts\":90,\"hits\":4}" });
   move(old, newer, 6);

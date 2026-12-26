@@ -96,6 +96,7 @@ import { money } from "./purse/rules.ts";
 import { apart } from "./inside/blueprint.ts";
 import { saves } from "./saves";
 import { left } from "./saves/left.ts";
+import { discover } from "./discover";
 import { happen, onHappen } from "./happens.ts";
 import { resting } from "./seats";
 import { drinking } from "./drink";
@@ -563,6 +564,7 @@ const prepare = (raw: number, dt: number, now: number): void => {
 emotes.begin({ pose: walker.pose, turn: walker.turn, push: (dx, dy) => { site.view?.push(dx, dy); }, crowd: () => crowd.now, rides: () => wheels.now?.rides ?? [] });
 witness.begin({ crowd: () => crowd.now ?? null, solid: land.solid, serves: takes.law.is });
 watchers.begin(() => crowd.now ?? null);
+if (!still) discover({ me, day: () => date().day, calm: () => world.get().game === "none" && !takes.law.leaves() && !walker.trip() && me.lift < 3 });
 remarks.begin({ crowd: () => crowd.now ?? null, calm: () => world.get().game === "none" && !takes.law.leaves() && !walker.trip() && !walker.seated() && [null, "walk", "skates", "board"].includes(walker.pose().ride) && me.lift < 3 });
 aftermath.begin({ crowd: () => crowd.now ?? null, serves: takes.law.is, push: (dx, dy) => { site.view?.push(dx, dy); }, covers: () => [...(wheels.now?.parked ?? []).filter((p) => p.car), ...(wheels.now?.rides ?? []).filter((r) => r.fleet === "cars" && r.v < 0.3)], up: takes.rises, high: takes.high, falls: tumbling.falls, wakes: tumbling.wakes });
 listens();
