@@ -1,0 +1,12 @@
+{
+  "halls": {
+    "mall": false, "byward": false, "aberdeen": false, "station": false, "airport": false, "chateau": false, "elgin": false,
+    "senate": true, "west": true, "centre": true, "court": true, "supreme": true, "county": true, "rideau": true
+  },
+  "rooms": ["Washrooms"],
+  "shops": {
+    "bakery": false, "flowers": false, "bookshop": false, "jeweller": false, "cafe": false, "bar": false, "restaurant": false, "pharmacy": false, "grocery": false, "beauty": false,
+    "hairdresser": false, "sports": false, "clothes": false, "electronics": false, "home": false, "gifts": false, "gallery": false, "bank": false,
+    "worship": true, "memorial": true, "hospital": true, "clinic": true, "school": true, "daycare": true
+  }
+}

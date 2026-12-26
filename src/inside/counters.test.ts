@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { heightOf, placed, staged } from "./blueprint.ts";
+import { heightOf, monthsOf, placed, staged } from "./blueprint.ts";
 import { countersOf, servedAt } from "./counters.ts";
 import { laidOf, seatsIn } from "./fittings.ts";
 import type { Guest } from "./guests.ts";
 import { HALLS } from "./halls.ts";
 import { before } from "./stalls.ts";
 
-const markets = HALLS.filter((h) => h.stalls.length).flatMap((h) => h.cities.map((style) => staged(h, style)));
+const markets = HALLS.filter((h) => h.stalls.length).flatMap((h) => h.cities.flatMap((style) => monthsOf(h).map((month) => staged(h, style, month))));
 test("whoever stands before a stall and looks at it is served there, and not from behind it", () => {
   assert.ok(markets.length > 0);
   for (const h of markets) {

@@ -2,6 +2,7 @@ import type { BufferGeometry } from "three";
 import { z } from "zod";
 import { beams } from "./beams.ts";
 import { downtown } from "./downtown.ts";
+import { five } from "./five.ts";
 import { huts } from "./huts.ts";
 import { people } from "./people.ts";
 import { letters } from "./letters.ts";
@@ -11,7 +12,7 @@ import raw from "./works.json" with { type: "json" };
 
 const n = z.number(), away = n.positive(), piece = z.tuple([z.string()]).rest(n), says = z.string().min(1).max(40);
 const work = z.strictObject({
-  name: z.string().min(1), at: z.tuple([n, n]), face: n, city: z.union([z.literal(0), z.literal(1), z.literal(2)]).default(0), see: away, near: away, /** None, if another part of the page draws the work and only its plate stands here. */ parts: z.array(piece), solid: z.array(z.tuple([n, n, away])).default([]),
+  name: z.string().min(1), at: z.tuple([n, n]), face: n, city: z.union([z.literal(0), z.literal(1), z.literal(2)]).default(0), see: away, near: away, /** None, if another part of the page draws the work and only its plate stands here. */ parts: z.array(piece), /** Every part stands on the ground under it, for a group of figures on a slope. */ apart: z.boolean().default(false), solid: z.array(z.tuple([n, n, away])).default([]),
   /** Where the laser scan has a tree that is the work itself or hides it, and that is in no list of the City. */ clears: z.array(z.tuple([n, n, away])).default([]), walls: z.tuple([away, away]).optional(), credit: z.strictObject({ at: z.tuple([n, n]), lines: z.array(says).min(1).max(3) }).optional(), names: z.array(z.strictObject({ part: piece, says })).default([]), instead: z.array(z.tuple([n, n, away])).default([]), from: z.string().min(1),
 });
 export const works = z.array(work).parse(raw);
@@ -28,8 +29,9 @@ const inWalls = (x: number, y: number): boolean => works.some(({ at, face, walls
 });
 /** Where no plant of the city data can be: in the walls of a work, or a tree that is the work itself or hides it. */
 export const onWork = (x: number, y: number): boolean => works.some(({ clears }) => clears.some(([cx, cy, r]) => Math.hypot(x - cx, y - cy) < r)) || inWalls(x, y);
+const spread = ({ parts }: Pick<Work, "parts">) => parts.map(([name, out = 0, side = 0, ...rest]) => ({ part: [name, 0, 0, ...rest] as Work["parts"][number], out, side }));
 const madeOf = (w: Work): { kind: Kind; at: [number, number]; words: string[] }[] => {
-  const kind = (parts: Work["parts"], solid: Kind["solid"], see: number, near: number): Kind => ({ name: MADE_UP, city: w.city, see, near, looks: [{ parts: parts as Kind["looks"][number]["parts"] }], solid }), own = [...(w.parts.length ? [{ kind: kind(w.parts, [...w.solid, ...(w.walls ? round(w.walls) : [])], w.see, w.near), at: w.at, words: [] }] : []), ...w.names.map(({ part, says: word }) => ({ kind: kind([part], [], w.see, w.near), at: w.at, words: [word] }))];
+  const kind = (parts: Work["parts"], solid: Kind["solid"], see: number, near: number): Kind => ({ name: MADE_UP, city: w.city, see, near, looks: [{ parts: parts as Kind["looks"][number]["parts"] }], solid }), firm: Kind["solid"] = [...w.solid, ...(w.walls ? round(w.walls) : [])], whole = w.parts.length ? [{ kind: kind(w.parts, firm, w.see, w.near), at: w.at, words: [] }] : [], own = [...(w.apart ? spread(w).map(({ part, out, side }, k) => ({ kind: kind([part], k ? [] : firm.map(([o, s, r]) => [o - out, s - side, r]), w.see, w.near), at: beside(w, out, side), words: [] })) : whole), ...w.names.map(({ part, says: word }) => ({ kind: kind([part], [], w.see, w.near), at: w.at, words: [word] }))];
   if (!w.credit) return own;
   const { at: [out, side], lines } = w.credit, at = beside(w, out, side);
   return [...own, { kind: kind([["credit_board"]], [[0, 0, 0.12]], 90, READS), at, words: [] }, ...lines.map((line, k) => ({ kind: kind([["credit_line", ...lineAt(k)]], [], 90, READS), at, words: [line] }))];
@@ -39,5 +41,5 @@ export const withWorks = <T extends Pick<Stock, "kinds" | "rows">>(data: T): T =
   more.forEach(({ at: [x, y], face, words }, k) => { (rows[cellOf(x, y)] ??= []).push([had.length + k, x, y, face, 0, ...(words.length ? [null, 1, ...words] as const : [])]); });
   return { ...data, rows, kinds: [...had, ...more.map(({ kind }) => kind)] };
 };
-const MAKERS: Record<string, (fine: boolean) => BufferGeometry> = { ...letters, ...sculptures, ...huts, ...beams, ...downtown, ...people };
+const MAKERS: Record<string, (fine: boolean) => BufferGeometry> = { ...letters, ...sculptures, ...huts, ...beams, ...downtown, ...people, ...five };
 export const forms = (): Map<string, Shape> => new Map(Object.entries(MAKERS).map(([name, make]) => [name, { near: make(true), far: make(false) }]));

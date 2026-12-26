@@ -47,7 +47,7 @@ export const recorded = async (scene: THREE.Scene, holds: string, load: (file: s
   const cells = new Uint16Array(BONES * 12), floor = { value: 0 }, body = await figure(MINE.body, BONES, 1, floor, cells), his = carriage(own, moves, walks), stood = (acts as Record<"stand", Act>).stand, limbs = own.bones.flatMap((n, k) => (/^(clavicle|upperarm|lowerarm|hand)_/.test(n) ? [k] : [])), bones = limbs.map(() => new THREE.Bone());
     body.whole.visible = false;
   scene.add(body.whole);
-  const arms = new THREE.SkinnedMesh(shape, skin), idle: Walk = { a: stood, x: 0, b: stood, y: 0, k: 0 }, back = new THREE.Matrix4(), gun = new THREE.Matrix4(), look = new THREE.Vector3(), way = new THREE.Matrix4(), wrist = limbs.findIndex((k) => own.bones[k] === "hand_r"), sleeve = limbs.flatMap((k, i) => (/^(clavicle|upperarm|lowerarm)_r$/.test(own.bones[k]) ? [i] : [])), bent = new THREE.Euler(), at = new THREE.Matrix4(), palms = own.hands.map((p) => new THREE.Vector3(...(p as [number, number, number])));
+  const arms = new THREE.SkinnedMesh(shape, skin), idle: Walk = { a: stood, x: 0, b: stood, y: 0, k: 0 }, back = new THREE.Matrix4(), gun = new THREE.Matrix4(), look = new THREE.Vector3(), way = new THREE.Matrix4(), wrist = limbs.findIndex((k) => own.bones[k] === "hand_r"), grip = own.bones.indexOf("hand_r"), sleeve = limbs.flatMap((k, i) => (/^(clavicle|upperarm|lowerarm)_r$/.test(own.bones[k]) ? [i] : [])), bent = new THREE.Euler(), at = new THREE.Matrix4(), palms = own.hands.map((p) => new THREE.Vector3(...(p as [number, number, number])));
   let hers = first.hers, asked = chosenKey();
   const plain = new Float32Array(BONES * 12), fitted = new Float32Array(BONES * 12), part = new THREE.Matrix4();
   /** He is somebody else now: other arms, in another skin. */
@@ -86,7 +86,12 @@ export const recorded = async (scene: THREE.Scene, holds: string, load: (file: s
     turns: (a, up) => { aside = a; tilt = up; },
     step: (dt, wish) => { changes(); if (wish.loads > 0) loads = wish.loads; s = next(s, wish, uni.uT.value, dt); },
     pulls: () => { s = pulled(s, uni.uT.value); }, pumps: (far, up = 0) => { pump = far; lift = up; }, fires: (much) => { s = fired(s, much * (HARD[holds] ?? 1), uni.uT.value); },
-    gun: (into) => { his.gun(into); return s.out > REACHES; },
+    gun: (into) => {
+      his.gun(into);
+      /** The rows are those of a grown man: on a smaller body it goes to that body's own hand, and is as much smaller. */
+      if (body.scaled() !== 1) into.premultiply(his.cell(grip, part).invert()).premultiply(body.joint(grip, way));
+      return s.out > REACHES;
+    },
     rides: (whole, bent, feel) => {
       if (s.out <= 0) return false;
       whole.updateWorldMatrix(true, false);

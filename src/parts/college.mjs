@@ -35,13 +35,13 @@ const dormer = (d, w, u, z, detail) => {
   d.plate(w, u - 0.03, u + 0.03, z + 0.22, z + 1.72, -0.06, "plaster", WHITE); d.plate(w, u - 0.48, u + 0.48, z + 0.95, z + 1.01, -0.06, "plaster", WHITE);
 };
 /** An open bell house: a drum, posts with a ring over them, a dome and a staff. */
-const cupola = (d, [u, v, r, sides], z, detail) => {
+export const cupola = (d, [u, v, r, sides], z, detail, [wood, cap] = [WHITE, TIN]) => {
   const up = r * 1.9, round = detail ? sides : Math.min(sides, 6), turn = (sides === 4 ? 45 : 22.5) * (Math.PI / 180), p = (k, q) => d.place([u + Math.cos((k / sides) * Math.PI * 2 + turn) * r * 0.86, v + Math.sin((k / sides) * Math.PI * 2 + turn) * r * 0.86, q]);
-  d.turned([u, v], [[r * 1.15, z - 0.4], [r * 1.15, z + 0.9], [r * 1.3, z + 1.0], [r * 1.3, z + 1.15], [0.05, z + 1.2]], round, "boards", WHITE, false);
-  for (let k = 0; k < sides; k += 1) d.s.bar(p(k, z + 1.1), p(k, z + 1.1 + up), 0.24, "plaster", [1, 0, 0], 0.24, WHITE);
-  d.turned([u, v], [[r * 0.8, z + 1.0 + up * 0.8], [r, z + 1.0 + up * 0.8], [r, z + 1.1 + up], [r * 1.35, z + 1.2 + up], [r * 1.35, z + 1.4 + up]], round, "boards", WHITE, false);
-  d.turned([u, v], [[r * 1.3, 0], [r * 1.12, 0.3], [r, 0.75], [r * 0.72, 1.3], [r * 0.32, 1.7], [0.12, 1.95], [0.12, 2.3], [0.22, 2.45], [0.02, 2.65]].filter((_, k) => detail || k % 2 === 0).map(([a, q]) => [a, z + 1.4 + up + q * r * 0.72]), detail ? 16 : 6, "metal", TIN);
-  d.s.bar(d.place([u, v, z + 1.4 + up + 1.8 * r]), d.place([u, v, z + 1.4 + up + 1.8 * r + 3.2]), 0.07, "plaster", [1, 0, 0], 0.07, WHITE);
+  d.turned([u, v], [[r * 1.15, z - 0.4], [r * 1.15, z + 0.9], [r * 1.3, z + 1.0], [r * 1.3, z + 1.15], [0.05, z + 1.2]], round, "boards", wood, false);
+  for (let k = 0; k < sides; k += 1) d.s.bar(p(k, z + 1.1), p(k, z + 1.1 + up), 0.24, "plaster", [1, 0, 0], 0.24, wood);
+  d.turned([u, v], [[r * 0.8, z + 1.0 + up * 0.8], [r, z + 1.0 + up * 0.8], [r, z + 1.1 + up], [r * 1.35, z + 1.2 + up], [r * 1.35, z + 1.4 + up]], round, "boards", wood, false);
+  d.turned([u, v], [[r * 1.3, 0], [r * 1.12, 0.3], [r, 0.75], [r * 0.72, 1.3], [r * 0.32, 1.7], [0.12, 1.95], [0.12, 2.3], [0.22, 2.45], [0.02, 2.65]].filter((_, k) => detail || k % 2 === 0).map(([a, q]) => [a, z + 1.4 + up + q * r * 0.72]), detail ? 16 : 6, "metal", cap);
+  d.s.bar(d.place([u, v, z + 1.4 + up + 1.8 * r]), d.place([u, v, z + 1.4 + up + 1.8 * r + 3.2]), 0.07, "plaster", [1, 0, 0], 0.07, wood);
 };
 /** A timber porch before a door, with a flight of steps down to each side along the wall. */
 const porch = (d, w, mid, detail) => {

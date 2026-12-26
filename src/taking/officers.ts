@@ -4,6 +4,7 @@ import { crouched } from "../player/crouch.ts";
 import { me, uni } from "../core";
 import { happen } from "../happens.ts";
 import { byGrave } from "./grave.ts";
+import { atPeace } from "./peace.ts";
 import type { Folk, Order, Person } from "../folk";
 import { past } from "../past";
 import { REINED } from "../people/gait.ts";
@@ -16,21 +17,24 @@ import { AIMS, sidearms } from "./sidearms.ts";
 import { tackle } from "./law.ts";
 import { armoured, shielded, tactical } from "./squad.ts";
 import { shields } from "./shields.ts";
+import { mayShoot, place, type Post, siege } from "./siege.ts";
 import { centre, type Middle, type Place, places, roundTo, settled } from "./round.ts";
 import { type Dive, grabs, jumps, lying, meets, rein, type Riding, rider, SADDLE, tasks } from "./tackle.ts";
 import type { Site } from ".";
 import type { whistle } from "./whistle.ts";
 
-interface Beat { does: Duty; since: number; heading: number; sees: boolean; looks: number; rides: boolean; far: number; fell: number; struck: number; shoots: number; fired: number; /** How he comes down on somebody, and from how high. */ dive?: Dive & { high: number; /** Which way he falls under him. */ falls: number }; /** When he was last on his feet again after that. */ up: number; task: Riding; /** When he got off his horse, and on which side. */ off?: { since: number; side: 1 | -1 }; /** Since when he is at his place round him. */ stands?: number }
+interface Beat { /** When he asked for the weapon to be put away, in a house. */ asked?: number; does: Duty; since: number; heading: number; sees: boolean; looks: number; rides: boolean; far: number; fell: number; struck: number; shoots: number; fired: number; /** How he comes down on somebody, and from how high. */ dive?: Dive & { high: number; /** Which way he falls under him. */ falls: number }; /** When he was last on his feet again after that. */ up: number; task: Riding; /** When he got off his horse, and on which side. */ off?: { since: number; side: 1 | -1 }; /** Since when he is at his place round him. */ stands?: number; /** Where he waits while the other one is in a house. */ waits?: Spot & { face: number } }
 /** Whether anybody may take hold of him yet, and whether he is on something that rolls. */
-export interface Him { may: boolean; rolls: boolean; /** A car or a drone sees him. */ also?: boolean; /** Seconds since any of them saw him. */ lost?: number; /** The share of the distance from which he is noticed. */ noticed?: number }
+export interface Him { may: boolean; rolls: boolean; /** A car or a drone sees him. */ also?: boolean; /** Seconds since any of them saw him. */ lost?: number; /** The share of the distance from which he is noticed. */ noticed?: number; /** He is in a house where he shot: the door they wait at. */ door?: Post | null; /** Nobody shoots at empty hands in a house. */ holds?: boolean }
+/** For those who come into a house: the door for the next one, or null while nobody is due, and the way round the walls to him. */
+export interface Room { enters: (on: number) => (Spot & { z: number; face: number }) | null; way: (x: number, y: number) => number | null; /** One of them asks him to put the weapon away. */ asks: (p: Person) => void }
 const SUIT = "serge-3", LOOKS = 0.2, NEXT = 1.4, HALF = 0.7, THERE = 2.5, CALLS = 9, ROOM = 3.4, HOOVES = 1.5, BESIDE = 1.1, DAZED = 1.8, JOLTS = 0.55, FARTHER = 1.7, RESTS = 4, SWAYS = 0.6, RUSHES = 7, LANDS = 0.55, SLIDES = 14, WALKS = 1.4, KNEELS = 0.55, HIPS = 0.7, NEARLY = 0.25, KEEPS = 1.8, LETS = 3, CHILD = 5, COMES = 4.5, STAYS = 0.6, BEHIND = 85, FOLLOWS = 12, JUMPED = 60, STEPS = 0.5, /** So many seconds out of sight and nobody knows where he is; then they come so near to where he was. */ HIDDEN = 3, NEARBY = 25, /** How high over the ground he holds the gun. */ MUZZLE = { foot: 1.4, horse: 2.4 };
-export const officers = async (stage: Pick<Site, "free" | "view" | "throws"> & { pose: () => ReturnType<Site["pose"]> & { /** How far he lies down, 0 to 1, and which way. */ flat?: number; way?: number }; crowd: () => Folk; fallen: (p: Person) => boolean; serves: (p: Person) => boolean }, rules: Chase, comes: readonly Force[], sound: ReturnType<typeof whistle>) => {
-  const crowd = stage.crowd(), who = await Promise.all(table.officers.map((body) => crowd.hire(body, SUIT))), horse = await crowd.beast("horse");
+export const officers = async (stage: Pick<Site, "free" | "view" | "throws" | "ground"> & { room?: Room; pose: () => ReturnType<Site["pose"]> & { /** How far he lies down, 0 to 1, and which way. */ flat?: number; way?: number }; crowd: () => Folk; fallen: (p: Person) => boolean; serves: (p: Person) => boolean }, rules: Chase, comes: readonly Force[], sound: ReturnType<typeof whistle>) => {
+  const crowd = stage.crowd(), who = await Promise.all(table.officers.map((body) => crowd.hire(body, SUIT))), horse = stage.room ? -1 : await crowd.beast("horse");
   await crowd.learn("officer-1");
   await crowd.learn("rider-1");
   await crowd.learn("tackle-1");
-  const armed = stage.view ? await sidearms(stage.view.scene, crowd) : null, held = stage.view ? shields(stage.view.scene) : null, wounds = new Map<Person, number>();
+  const armed = stage.view ? await sidearms(stage.view.scene, crowd) : null, held = stage.view && !stage.room ? shields(stage.view.scene) : null, wounds = new Map<Person, number>();
   const { fallen } = stage, all = comes.map(({ foot, horse: rides }) => ({ foot: 0, horse: foot + rides })), on = new Map<Person, Beat>(), home = new Map<Person, number>(), wall = (x: number, y: number): boolean => !stage.free(x, y);
   let flees = false, waits = 0, turn = 0, hand: number | null = null, last: Spot = { x: me.x, y: me.y }, called = -99, beat = 0;
   const mounted: Pick<Order, "act" | "mount" | "keep"> = { act: "horse", mount: { kind: horse }, keep: true };
@@ -78,19 +82,50 @@ export const officers = async (stage: Pick<Site, "free" | "view" | "throws"> & {
     called = -99;
     call(p);
   };
+  const into = (): void => {
+    const at = stage.room?.enters(on.size), p = at ? crowd.alight(who[turn % who.length], at, "officer") : null;
+    if (!p || !at) return;
+    turn += 1;
+    on.set(p, fresh(false, at.face));
+    call(p);
+  };
+  /** They stand round the door of the house he is in. He sees nobody who is far from it, so whoever is there is put before it at once. */
+  const guard = (door: Post, leaves: number): void => {
+    const { foot, horse: many } = comes[Math.min(comes.length, leaves) - 1], place1 = (k: number, rides: boolean): Spot & { face: number } => { const at = place(door, k, rides); return stage.free(at.x, at.y) ? at : place(door, k, !rides); };
+    ring = null;
+    hand = null;
+    for (let k = on.size; k < foot + many; k += 1) {
+      const rides = past() || k >= foot, at = place1(k, rides), from = rides ? riders : who, p = crowd.alight(from[turn % from.length], { ...at, z: stage.ground(at.x, at.y) }, "officer");
+      if (!p) break;
+      turn += 1;
+      on.set(p, fresh(rides, at.face));
+    }
+    let k = 0;
+    for (const [p, b] of on) {
+      const at = place1(k, b.rides);
+      k += 1;
+      b.dive = undefined;
+      b.does = "walks";
+      b.waits = at;
+      if (Math.hypot(p.x - at.x, p.y - at.y) > siege.jumps) { Object.assign(p, { ...at, z: stage.ground(at.x, at.y) }); b.heading = at.face; }
+    }
+  };
   /** Whoever came on foot walks on like everybody else; a rider turns and rides off until nobody can see him go. */
   const part = (): void => { ring = null; for (const [p, b] of on) if (b.rides) home.set(p, Math.atan2(p.y - me.y, p.x - me.x)); on.clear(); lights.now = []; hand = null; };
   return {
     /** What the officers see and do now; `held` is since when a hand lies on his shoulder. */
-    step: (dt: number, leaves: number, here: boolean, speed: number, { may, rolls, also = false, lost = 0, noticed = 1 }: Him = { may: false, rolls: false }): { seen: boolean; held: number | null; /** Somebody has brought him down and is over him. */ floored: boolean; arrows: number[]; hits: Part[] } => {
+    step: (dt: number, leaves: number, here: boolean, speed: number, { may, rolls, also = false, lost = 0, noticed = 1, door = null, holds = false }: Him = { may: false, rolls: false }): { seen: boolean; held: number | null; /** Somebody has brought him down and is over him. */ floored: boolean; arrows: number[]; hits: Part[] } => {
       const t = uni.uT.value, there = new Set(crowd.people);
       for (const p of on.keys()) if (!there.has(p)) on.delete(p);
       for (const p of home.keys()) if (!there.has(p)) home.delete(p);
       follow(dt, rolls);
-      if (!leaves || !here) { if (on.size) part(); return { seen: false, held: null, floored: false, arrows: [], hits: [] }; }
+      if (leaves && !here && door) guard(door, leaves);
+      else if (here) for (const b of on.values()) b.waits = undefined;
+      if (!leaves || !here) { if (on.size && !(leaves && door)) part(); return { seen: false, held: null, floored: false, arrows: [], hits: [] }; }
       if (!on.size && lost < HIDDEN) last = { x: me.x, y: me.y };
       for (const p of crowd.people) if (!on.has(p) && !home.has(p) && !fallen(p) && (stage.serves(p) || crowd.nameOf(p).endsWith(SUIT)) && Math.hypot(p.x - me.x, p.y - me.y) < rules.eyes) on.set(p, fresh(false, p.face));
-      const horses = [...on.values()].filter((b) => b.rides).length, next = (waits -= dt) < 0 ? past() ? missing(all, leaves, { foot: 0, horse: on.size }) : missing(comes, leaves, { foot: on.size - horses, horse: horses }) : null;
+      const horses = [...on.values()].filter((b) => b.rides).length, next = (waits -= dt) < 0 && !stage.room ? past() ? missing(all, leaves, { foot: 0, horse: on.size }) : missing(comes, leaves, { foot: on.size - horses, horse: horses }) : null;
+      if (stage.room && waits < 0) { waits = NEXT; into(); }
       if (next) { waits = NEXT; send(next === "horse", lost > HIDDEN); }
       let seen = false, near = false, floored = false;
       const high = me.lift + (stage.pose().air?.over ?? 0), slow = his.pace < tackle.least;
@@ -126,10 +161,10 @@ export const officers = async (stage: Pick<Site, "free" | "view" | "throws"> & {
           const way = jumps(p, me, his.vx, his.vy, b.rides ? { ...tackle, from: SADDLE.from, least: SADDLE.least } : tackle);
           if (way !== null) { const from = b.rides ? SADDLE.high : 0; if (b.rides) getsOff(p, b, true); b.dive = { since: t, way, got: null, high: from, falls: way }; b.heading = way; jumped = t; call(p); continue; }
         }
-        const now = duty({ leaves, far, since: b.since, t, sees: b.sees, rides: b.rides }, rules, armed && !shielded(p) && (rolls || far > RUSHES) ? health.aim : null);
-        if (now.does === "aims" && b.does !== "aims") b.shoots = t + health.aim.settles * (0.7 + Math.random() * 0.6);
+        const now = duty({ leaves, far, since: b.since, t, sees: b.sees, rides: b.rides }, rules, armed && !shielded(p) && (rolls || far > RUSHES) && (!stage.room || holds) && !atPeace(me) ? health.aim : null);
+        if (now.does === "aims" && b.does !== "aims") { const settles = health.aim.settles * (0.7 + Math.random() * 0.6); if (stage.room && b.asked === undefined) { b.asked = t; stage.room.asks(p); } b.shoots = b.asked === undefined ? t + settles : mayShoot(t, settles, b.asked); }
         /** A rider shoots at a gallop too, from farther away and not as well. */
-        const rides = b.rides && armed !== null && b.sees && leaves >= health.aim.leaves && far < health.aim.range * FARTHER;
+        const rides = b.rides && armed !== null && !atPeace(me) && b.sees && leaves >= health.aim.leaves && far < health.aim.range * FARTHER;
         if (rides && b.shoots < t - RESTS) b.shoots = t + health.aim.settles * (0.7 + Math.random() * 0.6);
         else if ((rides || (now.does === "aims" && b.does === "aims")) && t > b.shoots && t - b.struck > JOLTS) { b.shoots = t + health.aim.each * (0.6 + Math.random() * 0.8); b.fired = t; sound.shot(heard(p)); if (Math.random() < odds(far, speed) * crouched().hit * (rides ? SWAYS : 1)) { const part = where(Math.random()); if (!covered([p.x, p.y, p.z + (rides ? MUZZLE.horse : MUZZLE.foot)], part)) hits.push(part); } else if (!byGrave(me)) happen("close", "shot"); }
         if (now.does !== b.does && now.does === "hails") call(p);
@@ -141,7 +176,7 @@ export const officers = async (stage: Pick<Site, "free" | "view" | "throws"> & {
       if (loud && (beat -= dt * speedOf(loud[0])) < 0) { beat = HOOVES; sound.hooves(heard(loud[0]), HOOVES / rules.gallops); }
       gathers(t, slow && !flees && !rolls && high < THERE);
       if (seen || also) last = { x: me.x, y: me.y };
-      lights.now = [...on.keys()];
+      lights.now = stage.room ? [...lights.now, ...on.keys()] : [...on.keys()];
       hand = gripped(hand, near, t);
       return { seen, held: hand, floored, arrows: pointed([...on].map(([p, { far }]) => ({ p, far }))).map(({ p }) => aside(me, me.look, p, HALF)).filter((a) => a !== null), hits };
     },
@@ -168,6 +203,12 @@ export const officers = async (stage: Pick<Site, "free" | "view" | "throws"> & {
         if (lies) return passed < LANDS ? { act: "dives", since, ...stands(way), keep: true, lies: true } : { act: "sprawls", since: lands, ...stands(way), keep: true, lies: true };
       }
       if (b.off && t - b.off.since < SADDLE.takes) { const u = (t - b.off.since) / SADDLE.takes; return { act: "stand", ...stands(b.heading), keep: true, high: SADDLE.high * (1 - u * u) }; }
+      if (b.waits) {
+        const { x, y, face } = b.waits, far = Math.hypot(x - p.x, y - p.y), rides = b.rides ? mounted : { keep: true };
+        if (far < STAYS) return { act: "stand", ...rides, ...stands(face) };
+        b.heading = headingTo(p.x, p.y, Math.atan2(y - p.y, x - p.x), b.heading, stage.free) ?? b.heading;
+        return { act: far > THERE ? "jog" : "walk", ...rides, pace: far > THERE ? rules.jogs : WALKS, to: ahead() };
+      }
       const mine = ring?.of.get(p);
       if (ring && mine !== undefined) {
         const at = ring.all[mine], far = Math.hypot(at.x - p.x, at.y - p.y);
@@ -195,7 +236,8 @@ export const officers = async (stage: Pick<Site, "free" | "view" | "throws"> & {
       if (b.does === "aims") return { act: AIMS, ...stands(straight), keep: true };
       if (b.does === "hails" || (b.does === "catches" && slow)) return { act: b.does === "hails" ? "hail" : "catches", since: b.since, ...stands(straight), keep: true };
       const runs = b.does === "runs" || b.does === "catches", may = t - jumped > tackle.next && t - b.up > tackle.again, /** Who may not jump yet stays right behind him. */ pace = runs && !may && b.sees && !slow ? Math.max(0.02, Math.min(rules.runs, his.pace + (b.far - KEEPS) * 2)) : runs ? rules.runs : b.far > rules.strolls || !slow ? rules.jogs : rules.walks, to = b.sees && !slow ? meets(p, me, his.vx, his.vy, pace) : goal, way = Math.atan2(to.y - p.y, to.x - p.x);
-      b.heading = headingTo(p.x, p.y, mates.length ? apart(p, to, mates.map(([o]) => o), ROOMY.foot) : way, b.heading, stage.free) ?? b.heading;
+      const round = b.far > THERE ? stage.room?.way(p.x, p.y) ?? null : null;
+      b.heading = round ?? headingTo(p.x, p.y, mates.length ? apart(p, to, mates.map(([o]) => o), ROOMY.foot) : way, b.heading, stage.free) ?? b.heading;
       return { act: pace > WALKS + 1 ? "jog" : "walk", pace, to: ahead(), keep: true };
     },
     horse,
