@@ -19,7 +19,7 @@ import { world } from "../world";
 import { atCar, atPost, atWall, bumped, type Contact, type Held } from "./contact.ts";
 import { batter, taken, wears } from "./taken.ts";
 import { happen } from "../happens.ts";
-import { crouch, crouched, dip, type Facts as Afoot, next as lowered, settles, slid, tapped, UPRIGHT } from "./crouch.ts";
+import { crouch, crouched, dip, type Facts as Afoot, lying, next as lowered, rises as gotUp, settles, slid, slopes, tapped, UPRIGHT } from "./crouch.ts";
 import { eyes, knees } from "./eyes.ts";
 import { rumble } from "./feel";
 import { aims, drifts, leans, softens } from "../drink/rules.ts";
@@ -282,18 +282,26 @@ export const player = ({ blocks, land, camera, mall, rides, named, yields, decks
   };
   /** The free height over his feet, for whoever is under something. */
   const headroom = (): number => { const z = (eye ?? 0) + me.lift, lids = indoors() ? [] : [lidAt(me.x, me.y, z), roofAt(me.x, me.y, z)]; return Math.min(tall.under(me.x, me.y, z) + HEAD - z, ...lids.map((lid) => (lid === null ? Infinity : lid - z))); };
+  /** Even enough to lie on, the way he faces. */
+  const level = (): boolean => indoors() !== null || lying(slopes((x, y) => surface(x, y, (eye ?? 0) + me.lift + 1), me.x, me.y, m.face));
   /** On his own feet, and on the ground: only there he crouches. A step down does not get him up. */
-  const afoot = (runs = false): Afoot => ({ may: !left && !trip && !rests && !fling && !drop && !flying && !aloft && !jumped && !hold.down && !bound && blown === null && jet.now === null && riding() === null && stage?.act !== "crouch" && !emotes.stands() && me.lift - rest() < (squat.down ? EDGE : STEP_UP), roomy: headroom() >= crouch.stands, runs });
+  const afoot = (runs = false): Afoot => ({ may: !left && !trip && !rests && !fling && !drop && !flying && !aloft && !jumped && !hold.down && !bound && blown === null && jet.now === null && riding() === null && stage?.act !== "crouch" && !emotes.stands() && me.lift - rest() < (squat.down ? EDGE : STEP_UP), room: headroom(), lies: (squat.flat || squat.press !== null) && emotes.now() === null && level(), runs, holds: input.pushed("crouch") || input.pushed("close") });
   /** How much lower his eyes are now than on his feet. */
   const bows = (): number => (left ? 0 : dip(squat, crouched().slides, EYES));
-  /** The button for it: down, and up again. */
+  /** The button for it: down, and up again; held, flat on the ground. */
   const crouches = (): boolean => {
-    const was = squat, now = afoot();
-    squat = tapped(squat, now, m);
-    if (was.down && squat.down && !now.roomy) note({ symbol: "", says: "Too low to stand up here" }, SAYS);
+    const was = squat;
+    squat = tapped(squat, afoot(), m);
     if (squat.down && !was.down) input.walks();
     if (squat.slide) rumble("landing", 0.25, 0.35, crouch.slide.lasts * 600);
     return was.down || squat.down;
+  };
+  const lowers = (dt: number, runs: boolean): void => {
+    const was = squat, facts = afoot(runs);
+    squat = lowered(squat, facts, dt);
+    if (!was.press || squat.press || !squat.down || squat.flat) return;
+    if (!facts.holds && was.press.up) note({ symbol: "", says: "Too low to stand up here" }, SAYS);
+    if (facts.holds && emotes.now() === null && !facts.lies) note({ symbol: "", says: "Too steep to lie down here" }, SAYS);
   };
   const hops = (): void => { if (!hop && !trip) { hop = 0.001; jumped = true; if (stage?.act === "crouch") stage = null; leap = LEAP * Math.sqrt(trained("running", "jump")); happen("jumped"); } };
   const jump = () => {
@@ -306,6 +314,7 @@ export const player = ({ blocks, land, camera, mall, rides, named, yields, decks
     if (ride && (own(ride).engine || own(ride).motor)) return true;
     if (ride) { if (me.lift <= rest() + 0.02 && !m.down) { fall = Math.sqrt(2 * G * own(ride).hop); me.lift += 0.01; rumble("jump", 0.1, 0.25, 60); } return true; }
     if (me.lift > 0.5 && Math.abs(me.lift - roof(me.x, me.y) - STAND) > 0.3) return false;
+    if (squat.flat) { squat = gotUp(squat, { room: headroom() }); return true; }
     if (squat.down && headroom() < crouch.stands) return true;
     /** He hops at once, and because this says so the key counts as held only a quarter of a second later: then it takes him on into the air. */
     hops();
@@ -713,7 +722,7 @@ export const player = ({ blocks, land, camera, mall, rides, named, yields, decks
       me.look += turned;
       me.lift = THREE.MathUtils.clamp(me.lift + climbed, base, HIGH);
     } else {
-      const high = !room && !perch && me.lift > 0.5, top = high ? paceAt(me.lift, wish.hurry, boost) * trained("flying", "pace") : THREE.MathUtils.lerp(pace, crouch.pace, squat.much);
+      const high = !room && !perch && me.lift > 0.5, top = high ? paceAt(me.lift, wish.hurry, boost) * trained("flying", "pace") : THREE.MathUtils.lerp(THREE.MathUtils.lerp(pace, crouch.pace, squat.much), crouch.flat.pace, squat.lies);
       if (squat.slide) { const { way } = squat.slide, v = slid(squat.slide); m.vx = Math.cos(way) * v; m.vy = Math.sin(way) * v; m.face = way; }
       else walk(high ? GLIDE : rows.walk, m, kneels(stage) ? { ...wish, ahead: 0, side: 0 } : wish, top, view.away() > 0.5, dt);
     }
@@ -816,7 +825,7 @@ export const player = ({ blocks, land, camera, mall, rides, named, yields, decks
     quiet = lookX || (ride && hold.now?.aims()) || Math.abs(wrap(me.look - wrote)) > 1e-4 ? 0 : quiet + dt;
     boost = hurry && going > 0.8 && me.lift > 6 ? boost + dt : 0;
     gathered(dt, room);
-    squat = lowered(squat, afoot(hurry && going > 0.5), dt);
+    lowers(dt, hurry && going > 0.5);
     const drives = ride !== null && (own(ride).engine !== undefined || own(ride).motor === true);
     const wish: Wish = helpless ? { hand: false, ahead: 0, side: 0, go: 0, brake: 0, hurry: false, look: me.look } : { hand: drives && input.hold("jump") > 0.5, ahead, side: ride ? steered(glass.steers(side)) : jet.now ? glass.steers(side) : me.lift > LOW || left ? side : THREE.MathUtils.clamp(side + drifts(glass.had(), uni.uT.value) * going, -1, 1), go: Math.min(1, Math.max(0, ahead, drives && !pad ? 0 : up)), brake: Math.min(1, Math.max(0, -ahead, -up)), hurry, look: me.look }, speed = Math.hypot(m.vx, m.vy) + Math.abs(slide) * 9, most = ride ? Math.min(hurry ? Infinity : crowdPace(own(ride), m, me.x, me.y, folk), pulled(ride, wish, dt)) : Infinity, n = dt ? steps(dt, speed, me.lift > LOW ? 1 : 0.3) : 0;
     touches = [];

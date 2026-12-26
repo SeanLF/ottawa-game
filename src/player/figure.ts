@@ -136,16 +136,17 @@ export const figure = async (id: string, bones: number, frames: number, floor: T
     two.value.copy(one.value);
     mix.value = 0;
   };
-  /** On a ride with something in his hand: the mixed pose goes through whatever he holds, and is drawn from the spare row. */
-  const holding = (): void => {
+  /** On a ride, or on his belly, with something in his hand: the pose goes through whatever he holds, and is drawn from the spare row. */
+  const holding = (given: Jumped | null): boolean => {
     const rides = live || indoors || id !== MINE.body ? undefined : hold.astride?.rides;
     if (rides) {
-      for (let n = 0; n < bones; n += 1) { const e = twelve.fill(0); posed(cells, bones, n, one.value, 1 - mix.value, e); if (mix.value) posed(cells, bones, n, two.value, mix.value, e); mixed.set(e, n * 12); }
+      if (given) mixed.set(given.cells); else for (let n = 0; n < bones; n += 1) { const e = twelve.fill(0); posed(cells, bones, n, one.value, 1 - mix.value, e); if (mix.value) posed(cells, bones, n, two.value, mix.value, e); mixed.set(e, n * 12); }
       if (!armed) before.copy(feel.uFists.value);
-      if (rides(whole, mixed, feel)) { armed = true; spare(mixed, true); return; }
+      if (rides(whole, mixed, feel)) { armed = true; spare(mixed, true); return true; }
     }
     if (armed) { armed = false; feel.uFists.value.copy(before); }
+    return false;
   };
-  return { whole, /** The middle of the head, on his resting body as `joint` takes it. */ skull: crown, /** Half the width, height and depth of his head. */ size, joint, /** How far each hand is closed, and how the wind pulls at his clothes. */ feel, /** After the rows that he was given have changed. */ fresh: () => { tell(0, frames, !free); }, /** Two acts, or in a jump the body that somebody mixed for this moment. */ play: (a: Act, at: number, b: Act = a, bt = at, k = 0, jump: Jumped | null = null) => { if (mine) { changes(); weather(); } closes(); one.value.set(a[0], a[1], at); two.value.set(b[0], b[1], bt); mix.value = k; holding(); if (jump && !live) spare(jump.cells, false); } };
+  return { whole, /** The middle of the head, on his resting body as `joint` takes it. */ skull: crown, /** Half the width, height and depth of his head. */ size, joint, /** How far each hand is closed, and how the wind pulls at his clothes. */ feel, /** After the rows that he was given have changed. */ fresh: () => { tell(0, frames, !free); }, /** Two acts, or in a jump the body that somebody mixed for this moment. */ play: (a: Act, at: number, b: Act = a, bt = at, k = 0, jump: Jumped | null = null) => { if (mine) { changes(); weather(); } closes(); one.value.set(a[0], a[1], at); two.value.set(b[0], b[1], bt); mix.value = k; const given = live ? null : jump; if (!holding(given) && given) spare(given.cells, false); } };
 };
 export type Figure = Awaited<ReturnType<typeof figure>>;

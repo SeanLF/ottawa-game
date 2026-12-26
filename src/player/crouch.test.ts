@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { crouch, crouched, dip, type Crouch, type Facts, loudness, next, settles, slid, tapped, UPRIGHT } from "./crouch.ts";
+import { crouch, crouched, dip, type Crouch, type Facts, loudness, lying, next, rises, settles, slid, slopes, tapped, UPRIGHT } from "./crouch.ts";
 
-const free: Facts = { may: true, roomy: true, runs: false }, STILL = { vx: 0, vy: 0 }, RUN = { vx: 0, vy: 9 };
+const free: Facts = { may: true, room: 3, lies: true, runs: false, holds: false }, STILL = { vx: 0, vy: 0 }, RUN = { vx: 0, vy: 9 };
 const after = (c: Crouch, facts: Facts, seconds: number): Crouch => { for (let t = 0; t < seconds - 1e-9; t += 1 / 60) c = next(c, facts, 1 / 60); return c; };
-const down = after(tapped(UPRIGHT, free, STILL), free, 1);
+const down = after(tapped(UPRIGHT, free, STILL), free, 1), holds = { ...free, holds: true }, flat = after(tapped(UPRIGHT, free, STILL), holds, 2);
 
 test("a tap puts him down and the next one gets him up", () => {
   assert.equal(down.down, true);
@@ -41,8 +41,8 @@ test("a new press of the run button gets him up, one that he still holds does no
 });
 test("a jump, a ride or a seat gets him up", () => { assert.equal(next(down, { ...free, may: false }, 0.02).down, false); });
 test("under a low ceiling neither the button nor running gets him up", () => {
-  const low = { ...free, roomy: false };
-  assert.equal(tapped(down, low, STILL).down, true);
+  const low = { ...free, room: 1.5 };
+  assert.equal(next(tapped(down, low, STILL), low, 0.02).down, true);
   assert.equal(next(next(down, low, 0.02), { ...low, runs: true }, 0.02).down, true);
 });
 test("his eyes come down to a metre, and lower still in a slide", () => {
@@ -54,7 +54,7 @@ test("down he is quieter than on his feet at the same speed, and a slide is hear
   assert.ok(loudness(down, crouch.pace) < loudness(UPRIGHT, crouch.pace) / 2);
   assert.equal(loudness(UPRIGHT, 0), 0);
   assert.equal(loudness(UPRIGHT, 20), 1);
-  assert.ok(loudness({ much: 1, slide: { t: 0, way: 0, from: 9 } }, 9) > loudness(down, crouch.pace));
+  assert.ok(loudness({ much: 1, lies: 0, slide: { t: 0, way: 0, from: 9 } }, 9) > loudness(down, crouch.pace));
 });
 test("others read whether he is down and how loud he is", () => {
   settles(down, crouch.pace, 1);
@@ -63,4 +63,48 @@ test("others read whether he is down and how loud he is", () => {
   assert.ok(loud > 0 && loud < 0.1);
   settles(UPRIGHT, 0, 1);
   assert.deepEqual([crouched().down, crouched().seen, crouched().hand, crouched().high], [false, 1, 1, 1]);
+});
+test("held, the button takes him on to his belly, from his feet and from a crouch, and a short tap does not", () => {
+  assert.deepEqual([down.flat, down.lies], [false, 0]);
+  assert.deepEqual([flat.flat, flat.lies], [true, 1]);
+  const early = after(tapped(down, free, STILL), holds, crouch.flat.after - 0.05);
+  assert.deepEqual([early.down, early.flat], [true, false]);
+  assert.equal(after(early, holds, 0.1).flat, true);
+});
+test("from his belly a tap brings him up to a crouch, however long he holds it", () => {
+  const up = after(tapped(flat, free, STILL), holds, 1);
+  assert.deepEqual([up.down, up.flat, up.lies], [true, false, 0]);
+});
+test("running or a jump gets him up from his belly, and only as far as there is room", () => {
+  assert.equal(next(next(flat, free, 0.02), { ...free, runs: true }, 0.02).down, false);
+  assert.deepEqual([3, 1.5, 1].map((room) => rises(flat, { room })).map((c) => [c.down, c.flat]), [[false, false], [true, false], [true, true]]);
+  assert.equal(tapped(flat, { ...free, room: 1 }, STILL).flat, true);
+});
+test("held in a run he slides first and lies down after it", () => {
+  const first = tapped(UPRIGHT, free, RUN), slides = after(first, holds, crouch.slide.lasts - 0.05);
+  assert.deepEqual([slides.slide !== null, slides.flat], [true, false]);
+  assert.equal(after(slides, holds, 0.2).flat, true);
+});
+test("on steep stairs he only crouches, on a ramp and beside a kerb he lies", () => {
+  const steep = { ...holds, lies: false };
+  assert.deepEqual([after(tapped(UPRIGHT, steep, STILL), steep, 1).flat, next(flat, steep, 0.02).flat, next(flat, steep, 0.02).down], [false, false, true]);
+  const rise = (much: number) => slopes((x) => x * much, 0, 0, 0);
+  assert.ok(Math.abs(rise(0.7).ahead - 0.7) < 1e-9 && Math.abs(slopes((x) => x * 0.7, 0, 0, Math.PI / 2).aside + 0.7) < 1e-9);
+  assert.deepEqual([rise(0.7), rise(0.1), slopes((x) => (x > 0.1 ? 0.15 : 0), 0, 0, Math.PI / 2)].map(lying), [false, true, true]);
+});
+test("on his belly he is lower, quieter and harder to notice and to hit than in a crouch", () => {
+  assert.ok(Math.abs(1.7 - dip(flat, 0, 1.7) - crouch.flat.eyes) < 1e-9);
+  assert.ok(loudness(flat, crouch.flat.pace) < loudness(down, crouch.pace));
+  settles(down, 0, 1);
+  const low = { ...crouched() };
+  settles(flat, 0, 1);
+  for (const what of ["seen", "hand", "high", "hit"] as const) assert.ok(crouched()[what] < low[what] && low[what] < 1, what);
+  assert.equal(crouched().flat, true);
+  settles(UPRIGHT, 0, 1);
+});
+test("his eyes never jump on the way down or up", () => {
+  let c = tapped(UPRIGHT, free, STILL), was = dip(c, 0, 1.7), most = 0;
+  for (let k = 0; k < 240; k += 1) { if (k === 120) c = rises(c, free); c = next(c, k < 60 ? holds : free, 1 / 60); const now = dip(c, 0, 1.7); most = Math.max(most, Math.abs(now - was)); was = now; }
+  assert.ok(most < 0.1, most.toFixed(3));
+  assert.equal(was, 0);
 });
