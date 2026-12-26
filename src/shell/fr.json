@@ -1946,7 +1946,6 @@
  "Goose on the Loose": "Bernache en cavale",
  "Goose escorted": "Bernache raccompagnée",
  "Bring a goose out of the Rideau Centre.": "Fais sortir une bernache du Centre Rideau.",
- "Goose on the Loose: help?": "Bernache en cavale : tu peux aider ?",
  "Find the goose. Feed it: it follows whoever has fries.": "Trouve la bernache. Donne-lui des frites et elle te suivra.",
  "Lead it to the doors on Rideau Street.": "Mène-la aux portes de la rue Rideau.",
  "Two guards walk about with flashlights. Stay out of the light.": "Deux gardiens patrouillent avec des lampes. Reste hors de la lumière.",
@@ -2210,5 +2209,16 @@
  "Did you walk here from the rink?": "Tu es venu à pied de la patinoire ?",
  "Costumes": "Costumes",
  "Your own clothes": "Tes vêtements",
- "Your costume covers all of this.": "Ton costume cache tout ça."
+ "Your costume covers all of this.": "Ton costume cache tout ça.",
+ "Help a goose out of the mall": "Aider une bernache à sortir du centre",
+ "Lord Elgin Hotel": "Hôtel Lord Elgin",
+ "Lounge": "Salon",
+ "MacDonald Room": "Salle MacDonald",
+ "Lady Elgin Room": "Salle Lady Elgin",
+ "Coffee house": "Café",
+ "Restaurant": "Restaurant",
+ "Lobby, Lord Elgin Hotel": "Hall, hôtel Lord Elgin",
+ "Lounge, Lord Elgin Hotel": "Salon, hôtel Lord Elgin",
+ "Coffee house, Lord Elgin Hotel": "Café, hôtel Lord Elgin",
+ "Restaurant, Lord Elgin Hotel": "Restaurant, hôtel Lord Elgin"
 }

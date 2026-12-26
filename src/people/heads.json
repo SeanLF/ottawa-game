@@ -5,6 +5,7 @@
   "stops": 1.5,
   "reach": 11,
   "kept": 10,
+  "rests": 2000,
   "depth": 0.75,
   "down": 1,
   "dull": 0.72,

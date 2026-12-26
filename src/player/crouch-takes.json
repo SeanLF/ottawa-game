@@ -1,6 +1,6 @@
 {
-  "wait": { "take": "crouch-idle", "first": 0, "last": 109, "rows": 36, "round": true, "stride": 1 },
-  "go": { "take": "crouch-walk", "first": 0, "last": 74, "rows": 32, "round": true, "stride": 1.5 },
+  "wait": { "take": "crouch-idle", "first": 0, "last": 109, "rows": 36, "round": true, "stride": 1, "up": 0.5, "hands": [0.1, 0.3, 0.33] },
+  "go": { "take": "crouch-walk", "first": 0, "last": 74, "rows": 32, "round": true, "stride": 1.5, "up": 0.38, "hands": [0.1, 0.3, 0.33] },
   "slide": { "take": "slide-start", "first": 0, "last": 18, "rows": 19, "round": false, "stride": 1, "seat": 0.13 },
   "lies": { "take": "pistol-prone", "first": 0, "last": 74, "rows": 16, "round": true, "stride": 1, "flat": { "props": 0, "looks": 0.05 } },
   "creeps": { "take": "crawl-rm", "first": 0, "last": 50, "rows": 40, "round": true, "stride": 1, "flat": { "props": 0.17, "looks": 0 } }

@@ -7,7 +7,7 @@ import { front, roomy, shut } from "../landing";
 import { HALLS } from "../inside/halls.ts";
 import { stepsOf } from "../inside/justice.ts";
 import { refusal } from "../inside/knock.ts";
-import { type Named, pointed, ROOMS, type Stand } from "../inside/rooms.ts";
+import { type Named, pointed, ROOMS, type Stand, STALLS } from "../inside/rooms.ts";
 import { world as city } from "../world";
 import type { Sign } from "../signs";
 import { type Found, plain } from "./finder.ts";
@@ -52,7 +52,7 @@ const sunny = Math.atan2(-sunWay.z, sunWay.x);
 const SHOP = 60, STAND = 9;
 const signOf = (world: World, { name: called, x, y }: Spot & { name: string }): Sign | undefined => {
   const i = Math.floor(x / CELL), j = Math.floor(y / CELL), far = ([ax, ay, bx, by]: Sign) => Math.hypot((ax + bx) / 2 - x, (ay + by) / 2 - y);
-  return [-1, 0, 1].flatMap((a) => [-1, 0, 1].flatMap((b) => (world.tiles.get(name(i + a, j + b))?.signs ?? []).filter((s) => plain(s[6]) === plain(called) && far(s) < SHOP))).sort((a, b) => far(a) - far(b))[0];
+  return [-1, 0, 1].flatMap((a) => [-1, 0, 1].flatMap((b) => [world.tiles.get(name(i + a, j + b))].flatMap((t) => (t ? [...t.signs, ...t.silent] : [])).filter((s) => plain(s[6]) === plain(called) && far(s) < SHOP))).sort((a, b) => far(a) - far(b))[0];
 };
 const facing = (world: World, { name: called, x, y, ways = [] }: Found): Plan => {
   const p = { x, y }, look = () => {
@@ -115,7 +115,7 @@ export const onPlan = (world: World, plan: { name?: string }, p: Spot, level: nu
 };
 export const rough = ({ x, y }: Spot): boolean => Math.abs(x) > BUILT.x || Math.abs(y) > BUILT.y;
 export const planOf = (world: World, marks: Landmark[], found: Found): Plan => {
-  const { level, kind, lines } = found, room = ROOMS.find((r) => r.id === found.room);
+  const { level, kind, lines } = found, room = [...ROOMS, ...STALLS].find((r) => r.id === found.room);
   if (room) return inRoom(world, room);
   const plan = outside(world, marks, found);
   return lines || kind === "area" || kind === "station" ? plan : { ...plan, room: () => roomAt(world.mall()?.plan, found, level), inside: level !== undefined };
