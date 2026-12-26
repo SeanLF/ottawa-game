@@ -9,7 +9,7 @@ import { happen } from "../happens.ts";
 import { Board } from "./board";
 import { Cue, Sf, Shown } from "./glyphs";
 import type { Found, Kind } from "./finder.ts";
-import { all as feasts, soon, when } from "../events/on.ts";
+import { named as feasts, soon, when } from "../events/on.ts";
 import { visits } from "../day/wait.ts";
 import { finding } from "./finding.ts";
 import { away, english, landmarks, type Plan, planOf, rough, spotOn } from "./places";

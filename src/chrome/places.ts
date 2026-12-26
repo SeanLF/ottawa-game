@@ -8,7 +8,7 @@ import { HALLS } from "../inside/halls.ts";
 import { stepsOf } from "../inside/justice.ts";
 import { refusal } from "../inside/knock.ts";
 import { type Named, pointed, ROOMS, type Stand, STALLS } from "../inside/rooms.ts";
-import { all as feasts } from "../events/on.ts";
+import { named as feasts } from "../events/on.ts";
 import { world as city } from "../world";
 import type { Sign } from "../signs";
 import { type Found, plain } from "./finder.ts";
