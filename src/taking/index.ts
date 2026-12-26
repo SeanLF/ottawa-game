@@ -17,6 +17,8 @@ import { past } from "../past";
 import { rowOf } from "../people/clothes";
 import { rows, type Vehicle } from "../player/move.ts";
 import { type Mount, taken, worn } from "../player/taken.ts";
+import { post } from "../chrome/toasts.ts";
+import { hundred, lineOf as tellsOf, made, makeOf } from "./makes.ts";
 import { keeps as notes, kept, read as readUnder, write as writeUnder } from "./under.ts";
 import { plume } from "../plume";
 import { filled, table } from "../drink/rules.ts";
@@ -171,7 +173,12 @@ export const taking = (site: Site) => {
     return { who: first, says };
   };
   /** What he took once is his from then on. */
-  const keepsIt = (one: { model: string; paint: string }): void => { if (shelf.gains(one)) note({ symbol: "", says: "Yours now, it's on the wheel" }, SHOW * 3); };
+  const keepsIt = (one: { model: string; paint: string }): void => {
+    const first = shelf.gains(one), make = past() ? undefined : makeOf(one.model, one.paint);
+    /** Which car it is, each time he gets in. */
+    if (make) post({ title: make.name, line: tellsOf(make, hundred(made(rows.car, one.model, one.paint))), least: SHOW * 2 });
+    if (first) note({ symbol: "", says: "Yours now, it's on the wheel" }, SHOW * 3);
+  };
   /** The airliners at the airport, on foot only. */
   const boards = (): boolean => {
     const no = glass.no();
@@ -502,7 +509,7 @@ export const taking = (site: Site) => {
       if (out && here && roams() && !learning.on) runsOver(pose);
       if (out && here && minded() && !learning.on) { minds(pose); tested(pose); spotted(); }
       const row = pose.ride ? rows[pose.ride as Vehicle] : null, kind = row?.motor ? "bike" : row?.engine ? build(pose.ride as Vehicle) : null;
-      engine.step(dt, kind && kind !== "light" ? VOICES[kind] : null, pose.speed, Math.max(input.hold("rise"), input.stick("walk")[1]), kind ? pose.drift : 0);
+      engine.step(dt, kind && kind !== "light" ? (kind === "motor" && own && makeOf(own.model, own.paint)?.runs === "electric" ? VOICES.electric : VOICES[kind]) : null, pose.speed, Math.max(input.hold("rise"), input.stick("walk")[1]), kind ? pose.drift : 0);
       if (kind && site.view) tyres ??= skid(site.view.scene);
       if (tyres) { const body = kind ? bodyOf(pose.ride as Vehicle) : null; tyres(body && pose, body?.rear ?? 0, body?.wide ?? 0); }
       if (out) { stock(); posts.step(did); if (past()) clops(site.rolling(), beat); }
