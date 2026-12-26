@@ -24,7 +24,7 @@ interface Block { i: number; j: number; posts: (Post & { dream: boolean; live?: 
 export type Lent = [name: string, x: number, y: number, face: number, seed: number];
 export type Board = [ax: number, ay: number, bx: number, by: number, high: number];
 /** Places where a survey shows fences that do not stand there. */
-const BARE: readonly { x: number; y: number; far: number }[] = bare;
+const BARE: readonly { x: number; y: number; far: number; /** Only these kinds go, all of them when it is missing. */ only?: string[] }[] = bare;
 const /** A shot looks for things in steps of this many metres, and this far to each side of its way. */ STRIDE = 6, BROAD = 2.6, MOVED = 5, WIDEST = 1500, DUG: Record<string, number> = { hydrant: 4, stop: 7, shelter: 7 };
 const there = ({ city, months, old }: Pick<Group, "city" | "months" | "old">, x: number, y: number): boolean => {
   if (!inMonth(months, world.get().month)) return false;
@@ -39,7 +39,7 @@ export const furniture = async (scene: THREE.Scene, blocks: Map<string, Block>, 
   const tops = new Map([...shapes].map(([name, { near }]) => { near.computeBoundingBox(); return [name, near.boundingBox?.max.y ?? Infinity]; }));
   for (const kind of kinds) { kind.low = under(kind, (shape) => tops.get(shape) ?? Infinity); kind.old = keeps.includes(kind.name); }
   const left = (key: string): Row[] => (rows[key] ?? []).filter(([kind, x, y]) => !holds(x, y, kinds[kind].name));
-  const at = (key: string) => { const had = here.get(key); if (had) return had; const made = standing(kinds, left(key)), [i, j] = key.split(",").map(Number); here.set(key, made); for (const l of drawn && fences ? fenced(key, fences.rows[key] ?? [], fences.names).flatMap((l) => without(l, i, j, (x, y) => atWater(x, y) || BARE.some((b) => Math.hypot(x - b.x, y - b.y) < b.far))) : []) { made.parts.push(...panels(l, i, j, fences?.names ?? [])); wall.add(run(l, i, j)); } return made; };
+  const at = (key: string) => { const had = here.get(key); if (had) return had; const made = standing(kinds, left(key)), [i, j] = key.split(",").map(Number); here.set(key, made); for (const l of drawn && fences ? fenced(key, fences.rows[key] ?? [], fences.names).flatMap((l) => without(l, i, j, (x, y) => atWater(x, y) || BARE.some((b) => Math.hypot(x - b.x, y - b.y) < b.far && (!b.only || b.only.includes(fences.names[l[0]]))))) : []) { made.parts.push(...panels(l, i, j, fences?.names ?? [])); wall.add(run(l, i, j)); } return made; };
   for (const p of signalParts(data.signals)) at(cell(...(p.foot ?? [p.x, p.y]))).parts.push(p);
   for (const s of signalStands(data.signals)) at(cell(s.x, s.y)).stands.push(s);
   const guests = new Map<string, { groups: Group[]; stands: Stand[]; wall: ReturnType<typeof barrier>; things: Thing[]; parts: Part[] }>();

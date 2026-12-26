@@ -2,5 +2,7 @@
   { "x": 97, "y": 378, "far": 66, "why": "The City's survey has the mesh of a building site round the National War Memorial. On photos of August 2025 there are hedges and low walls." },
   { "x": -817.7, "y": 117.5, "far": 78, "why": "The mesh round the building site of the Cliff Energy Centre. The plant is finished, its park is open." },
   { "x": -133.5, "y": 308.4, "far": 3, "why": "A bar fence across the open Queen's Gates. The gates and the Hill's own fence are models." },
-  { "x": -141.8, "y": 303.5, "far": 2, "why": "A bar fence in front of the Hill's own fence, beside the west gate post." }
+  { "x": -141.8, "y": 303.5, "far": 2, "why": "A bar fence in front of the Hill's own fence, beside the west gate post." },
+  { "x": -110, "y": 480, "far": 245, "only": ["fence_mesh", "fence_board", "fence_slat"], "why": "Chain link and boards round the building sites of the Hill, across the lawn and along the cliff. The survey was flown while they stood." },
+  { "x": -98, "y": 478, "far": 37, "only": ["fence_bars"], "why": "Loose bars beside the drive at the east side of the lawn, from the same building sites." }
 ]
