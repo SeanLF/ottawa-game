@@ -97,13 +97,13 @@ const MapCard = ({ chart, north }: { chart: MiniMap; north: () => void }) => {
         </div>}
         {held && <div className="relative flex">
           <Tip says="Back to me" action="home" side="top"><Button variant="pill" size="corner" aria-label="Back to me" onClick={chart.home} className="text-tint"><Sf name="location.fill" className="size-4" /></Button></Tip>
-          <Sign action="home" className="top-auto bottom-full mt-0 mb-1 rounded-md bg-card px-0.5 py-px" />
+          <Sign action="home" className="top-auto bottom-full mt-0 mb-1" />
         </div>}
         {large && <small className="pointer-events-none self-end text-[0.625rem] text-foreground/60">© OpenStreetMap</small>}
       </div>
       <Tip says="Look north" side="left"><Button variant="pill" size="corner" aria-label="Look north" onClick={north} className="absolute top-1.75 left-1.75"><Sf ref={bind("needle")} name="location.north.fill" className="size-3.75 text-(--compass)" /></Button></Tip>
       {!pad && <Tip says="Street View here" side="left"><Button variant="pill" size="corner" aria-label="Street View here" onClick={() => window.open(streetView(me.x, me.y, me.look), "_blank", "noopener,noreferrer")} className={cn("absolute top-10 right-1.75 touch:top-12", !large && "thumbs:hidden")}><Sf name="figure.stand" className="size-4" /></Button></Tip>}
-      <div className="absolute top-1.75 right-1.75 flex"><Tip says={large ? "Make the map small" : "Make the map large"} action="map" side="left"><Button variant="pill" size="corner" aria-label={large ? "Make the map small" : "Make the map large"} aria-expanded={large} onClick={chart.toggle}><Sf name={large ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right"} className="size-4.25" /></Button></Tip><Sign action="map" className="rounded-md bg-card px-0.5 py-px" /></div>
+      <div className="absolute top-1.75 right-1.75 flex"><Tip says={large ? "Make the map small" : "Make the map large"} action="map" side="left"><Button variant="pill" size="corner" aria-label={large ? "Make the map small" : "Make the map large"} aria-expanded={large} onClick={chart.toggle}><Sf name={large ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right"} className="size-4.25" /></Button></Tip><Sign action="map" /></div>
     </Card>
   );
 };
@@ -133,10 +133,10 @@ export const Overlay = ({ world, chart, deeds }: { world: World; chart: MiniMap;
           <Cash />
           <MapCard chart={chart} north={deeds.north} />
           <div className="pointer-events-none! absolute top-3.5 right-3.5 z-20 flex items-start gap-2 *:pointer-events-auto">
-            <div aria-hidden={pad && !finds} className={kept(!pad || finds)}><Search world={world} visit={chart.visit} clear={() => deeds.sheet("none")} page={(to) => stands(deeds, to)} /><Sign action="search" off={off} className="info left-4.5 *:size-6" /></div>
+            <div aria-hidden={pad && !finds} className={kept(!pad || finds)}><Search world={world} visit={chart.visit} clear={() => deeds.sheet("none")} page={(to) => stands(deeds, to)} /><Sign action="search" off={off} className="left-4.5" /></div>
             <div inert={pad} className={kept(!pad)}><Tell /></div>
             <div inert={pad && sheet !== "world"} className={kept(!pad || sheet === "world")}><Tip says="World" action="world" side="bottom"><Button ref={sun} variant="pill" size="round" aria-label="World" aria-expanded={useView("sheet") === "world"} onClick={() => deeds.sheet(see("sheet") === "world" ? "none" : "world")}><Sf name="sun.max" /></Button></Tip></div>
-            <div className="relative flex"><Tip says="Menu" action="menu" side="bottom"><Button variant="pill" size="round" aria-label="Menu" onClick={() => deeds.open(leads() ?? { tab: "game" })}><Sf name="line.3.horizontal" /></Button></Tip><Waits /><Sign action="menu" off={off} className="info *:size-6" /></div>
+            <div className="relative flex"><Tip says="Menu" action="menu" side="bottom"><Button variant="pill" size="round" aria-label="Menu" onClick={() => deeds.open(leads() ?? { tab: "game" })}><Sf name="line.3.horizontal" /></Button></Tip><Waits /><Sign action="menu" off={off} beside="line.3.horizontal" /></div>
           </div>
           <Settings button={sun} close={() => deeds.sheet("none")} />
           </div>

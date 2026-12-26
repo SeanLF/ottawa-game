@@ -54,10 +54,10 @@ export const Wheel = () => {
     <div role="menu" aria-label="Quick wheel" className="menu fixed inset-0 z-30 grid cursor-none place-items-center bg-[#0c0f12]/45 backdrop-blur-md transition-opacity duration-120 starting:opacity-0" onPointerMove={(e) => { if (e.pointerType === "mouse") pushed(e.movementX, e.movementY); }}
       onClick={(e) => { const r = finger ? round.current?.getBoundingClientRect() : null; if (!r) { wheel.take(); return; } const x = (e.clientX - r.left) / r.width * 2 - 1, y = 1 - (e.clientY - r.top) / r.height * 2, far = Math.hypot(x, y) * ACROSS / 2; if (far < HOLE || far > ACROSS / 2 + OUTWARD) wheel.shut(); else wheel.tapped(x, y); }}
       onWheel={(e) => { if (e.timeStamp - turned > REST && Math.abs(e.deltaY) > 2) { turned = e.timeStamp; wheel.turn(Math.sign(e.deltaY)); } }}>
-      <div className="absolute top-[max(1rem,calc(50%-19rem))] flex items-center gap-3 text-foreground">
-      {!(pad && now.by === "wheel") && <Keys action={pad ? "wheel" : "lastpage"} className={TURNS} />}
-      <ol className="flex gap-1 rounded-full bg-[#0c0f12]/60 p-1 text-sm font-semibold">{pages.map((p, n) => open(n) && <li key={p.says} aria-current={n === now.page || undefined} onClick={finger ? (e) => { e.stopPropagation(); wheel.to(n); } : undefined} className={cn("rounded-full px-3.5 py-1.5 text-muted-foreground touch:py-2.5", n === now.page && "bg-white text-[#1d1d1f]")}>{p.says}</li>)}</ol>
-      {(pad || now.by !== "arms") && <Keys action="nextpage" className={TURNS} />}
+      <div className="absolute top-[max(1rem,calc(50%-19rem))] flex items-center gap-1.5 rounded-full bg-[#0c0f12]/70 p-1 text-foreground">
+      {!(pad && now.by === "wheel") && <Keys action={pad ? "wheel" : "lastpage"} className={cn(TURNS, "ml-2")} />}
+      <ol className="flex gap-1 text-sm font-semibold">{pages.map((p, n) => open(n) && <li key={p.says} aria-current={n === now.page || undefined} onClick={finger ? (e) => { e.stopPropagation(); wheel.to(n); } : undefined} className={cn("rounded-full px-3.5 py-1.5 text-muted-foreground touch:py-2.5", n === now.page && "bg-white text-[#1d1d1f]")}>{p.says}</li>)}</ol>
+      {(pad || now.by !== "arms") && <Keys action="nextpage" className={cn(TURNS, "mr-2")} />}
       </div>
       <div key={now.page} ref={round} className="relative transition-[opacity,scale] duration-180 ease-sheet starting:scale-94 starting:opacity-0 motion-reduce:starting:scale-100" style={{ width: rem(ACROSS), height: rem(ACROSS) }}>
         <svg viewBox={`${-ACROSS / 2} ${-ACROSS / 2} ${ACROSS} ${ACROSS}`} className="absolute inset-0 size-full overflow-visible" aria-hidden>

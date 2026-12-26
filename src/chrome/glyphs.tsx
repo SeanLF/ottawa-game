@@ -38,9 +38,9 @@ export const Keys = ({ action, className }: { action: string; className?: string
   if (device === "touch" || !(key || k)) return null;
   return <span className="inline-grid place-items-center *:col-start-1 *:row-start-1">{(key || click) && <Shown on={device === "mouse"}><Kbd className={className}>{key ? cap(key) : "Click"}</Kbd></Shown>}{k && <Shown on={device === "pad"}><PadGlyph k={k} className={className} /></Shown>}</span>;
 };
-export const Sign = ({ action, off = false, className }: { action: string; off?: boolean; className?: string }) => {
-  const on = useView("device") === "pad" && !off, k = keyOn(useView("family"), useView("keys").find((c) => c.action === action)?.gamepad);
-  return k ? <Shown on={on} className={cn("pointer-events-none absolute top-full left-1/2 mt-1 -translate-x-1/2", className)}><PadGlyph k={k} /></Shown> : null;
+export const Sign = ({ action, off = false, beside, className }: { action: string; off?: boolean; /** The picture that is there already: a button with the same one needs no sign. */ beside?: string; className?: string }) => {
+  const on = useView("device") === "pad" && !off, name = useView("family"), family = glyphs[name], k = keyOn(name, useView("keys").find((c) => c.action === action)?.gamepad);
+  return k && !(beside && family[k]?.[0].startsWith(`${beside}.`)) ? <Shown on={on} className={cn("pointer-events-none absolute top-full left-1/2 mt-1 -translate-x-1/2 rounded-md bg-card px-0.5 py-px", className)}><PadGlyph k={k} /></Shown> : null;
 };
 export const Cues = ({ actions, className }: { actions: string[]; className?: string }) => {
   const all = useView("keys");
