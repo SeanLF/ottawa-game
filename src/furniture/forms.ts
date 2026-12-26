@@ -1,4 +1,4 @@
-import { BoxGeometry, BufferAttribute, BufferGeometry, Color, ExtrudeGeometry, Path, PlaneGeometry, Shape as Outline } from "three";
+import { BoxGeometry, BufferAttribute, BufferGeometry, Color, CylinderGeometry, ExtrudeGeometry, Path, PlaneGeometry, Shape as Outline } from "three";
 import { mergeGeometries, toCreasedNormals } from "three/addons/utils/BufferGeometryUtils.js";
 import { curve, tube } from "../parts/maman.mjs";
 
@@ -28,6 +28,7 @@ export const painted = (g: BufferGeometry, code: string, look = PAINT): BufferGe
   return dyed(g, code, look);
 };
 export const block = ([wide, high, deep]: readonly [number, number, number], [x, y, z]: readonly [number, number, number], code: string, look = PAINT, [tip, turn, lean]: readonly [number, number, number] = [0, 0, 0]): BufferGeometry => painted(new BoxGeometry(wide, high, deep).rotateZ(lean).rotateX(tip).rotateY(turn).translate(x, y, z), code, look);
+export const disc = (r: number, high: number, code: string, fine: boolean): BufferGeometry => painted(new CylinderGeometry(r, r, high, fine ? 32 : 10).translate(0, high / 2, 0), code);
 export const sheet = (rim: readonly Spot[], deep: number, front: number, code: string, look = PAINT, ...holes: (readonly Spot[])[]): BufferGeometry => painted(new ExtrudeGeometry(outline(rim, ...holes), { depth: deep, bevelEnabled: false }).translate(0, 0, front - deep), code, look);
 export const plate = (wide: number, high: number, code: string): BufferGeometry => dyed(new PlaneGeometry(wide, high), code, PRINT);
 const past = ([x, y, z, r]: Bead, [u, v, w]: Bead, far: number, share: number): Bead => { const long = Math.hypot(x - u, y - v, z - w) || 1, k = (r * far) / long; return [x + (x - u) * k, y + (y - v) * k, z + (z - w) * k, r * share]; };
