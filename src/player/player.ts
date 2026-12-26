@@ -266,7 +266,7 @@ export const player = ({ blocks, land, camera, mall, rides, named, yields, clash
     rests = { ...rests, x, y, low, ground: low, up: true };
   };
   /** The place beside the car where he comes to the street. */
-  const alight = (r: Rest, on: Aboard): void => { eye = on.road; [r.x, r.y] = alights(on, standable); r.ground = surface(r.x, r.y, on.road + 1); };
+  const alight = (r: Rest, on: Aboard): void => { if (on.land) { const at = on.land(); r.x = at.x; r.y = at.y; r.ground = at.z; return; } eye = on.road; [r.x, r.y] = alights(on, standable); r.ground = surface(r.x, r.y, on.road + 1); };
   /** Something else happens to him: he stands before the seat at once. */
   const risen = (): void => {
     if (!rests) return;
@@ -956,6 +956,7 @@ export const player = ({ blocks, land, camera, mall, rides, named, yields, clash
     stage = later(stage, going > 0.2, dt);
     const drove = rests?.seat.on;
     /** What he drives from a seat takes the same stick and triggers as a car, so walking does not let him down there. */
+    if (drove?.steer !== undefined) drove.steer = side;
     if (drove?.wish !== undefined) drove.wish = THREE.MathUtils.clamp(ahead + (pad ? up : 0), -1, 1);
     if (rests) resting(dt, drove?.wish === undefined && (going > GETS || up > 0.1 || Math.abs(slide) > 0.01));
     else for (let k = 0; k < n; k += 1) { wish.look = me.look; once(dt / n, wish, helpless ? 0 : up, most); }
@@ -974,7 +975,7 @@ export const player = ({ blocks, land, camera, mall, rides, named, yields, clash
     if (dt) { const k = 1 - Math.exp(-6.3 * dt), own = rests?.seat.on && rests.way.foot === 1 ? 0 : 1 / dt; vx += ((me.x - x0) * own - vx) * k; vy += ((me.y - y0) * own - vy) * k; rise += (((eye ?? 0) + me.lift - z0) / dt - rise) * k; }
     wrote = me.look;
     zoom += (wanted - zoom) * (1 - Math.exp(-3.5 * dt));
-    const top = rests ? THREE.MathUtils.lerp(rests.low + brow(), rests.seat.z + SEATED, sunk(rests)) : (eye ?? 0) + brow() * (1 - 0.55 * satAt(small.sat)) + me.lift + hop - low + (ride ? own(ride).hover : laced() ? rows.skates.hover : 0), up3 = !ride && (aloft || flew || trip !== null) && me.lift > LOW && Math.abs(me.lift - rest()) > 0.5, { camera: chosen } = world.get(), rush = trip?.rush, wide = rush ? run.full(rush) : 0, wreckage = dwells(), fallen = fling?.lies === Infinity && !wreckage, shot: Shot = left ? "photo" : blown !== null ? "fly" : wreckage ? wreckage.shot : fallen ? "down" : rush || hold.down || (rests?.seat.on && rests.way.foot === 1) ? "eyes" : chosen !== "shoulder" || room || mall()?.close(me.x, me.y) ? "eyes" : flying || up3 ? "fly" : ride ? shotOf(ride) : fling?.thrown ? "thrown" : "walk", /** Thrown, his body is where the physics has it: the view goes with his chest until he stands again. */ body = fling?.thrown ? tumbling.his.now() : null, inside = body && shot === "eyes" && !fallen ? body.eyes : null, home = upAgain(fling), seen = inside ? THREE.MathUtils.lerp(Math.max(inside.z, body!.z + HEADS.low), top, home ** 4) : body ? THREE.MathUtils.lerp(body.z + body.chest + OVER, top, home) : null;
+    const top = rests ? THREE.MathUtils.lerp(rests.low + brow(), rests.seat.z + SEATED, sunk(rests)) : (eye ?? 0) + brow() * (1 - 0.55 * satAt(small.sat)) + me.lift + hop - low + (ride ? own(ride).hover : laced() ? rows.skates.hover : 0), up3 = !ride && (aloft || flew || trip !== null) && me.lift > LOW && Math.abs(me.lift - rest()) > 0.5, { camera: chosen } = world.get(), rush = trip?.rush, wide = rush ? run.full(rush) : 0, wreckage = dwells(), fallen = fling?.lies === Infinity && !wreckage, shot: Shot = left ? "photo" : blown !== null ? "fly" : wreckage ? wreckage.shot : fallen ? "down" : rush || hold.down || (rests?.seat.on && rests.way.foot === 1) ? (chosen === "shoulder" ? rests?.seat.on?.camera ?? "eyes" : "eyes") : chosen !== "shoulder" || room || mall()?.close(me.x, me.y) ? "eyes" : flying || up3 ? "fly" : ride ? shotOf(ride) : fling?.thrown ? "thrown" : "walk", /** Thrown, his body is where the physics has it: the view goes with his chest until he stands again. */ body = fling?.thrown ? tumbling.his.now() : null, inside = body && shot === "eyes" && !fallen ? body.eyes : null, home = upAgain(fling), seen = inside ? THREE.MathUtils.lerp(Math.max(inside.z, body!.z + HEADS.low), top, home ** 4) : body ? THREE.MathUtils.lerp(body.z + body.chest + OVER, top, home) : null;
     { const k = 1 - Math.exp(-HEADS.soon * dt), much = inside && !steady() ? 1 - home : 0; heads.nods += ((inside?.nod ?? 0) * HEADS.nods * much - heads.nods) * k; heads.leans += ((inside?.leans ?? 0) * HEADS.leans * much - heads.leans) * k; }
     const { back, up: over, feels } = blown !== null ? { ...flyers.jet, back: 58, up: 13 } : drop ? (drop.act === "falls" ? SKY : HANGS) : jet.now ? { ...flyers.jet, back: JETS[jet.now.kind].view[0], up: JETS[jet.now.kind].view[1] } : flyers[world.get().fly], slow = 1 - Math.exp(-4 * dt), quick = Math.hypot(m.vx, m.vy), fast = THREE.MathUtils.smoothstep(quick, 8, 110) * feels;
     /** The view stays behind when he shoots off, and comes close again when he brakes. */

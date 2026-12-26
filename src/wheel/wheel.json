@@ -72,6 +72,12 @@
       {"id": "garage-tow-truck", "about": "A flatbed with amber lights.", "says": "Tow truck", "symbol": "car.fill", "found": ["tow-truck"], "not": ["old", "solarpunk", "cyberpunk"]},
       {"id": "garage-farm-tractor", "about": "Low gears and big rear tyres.", "says": "Tractor", "symbol": "car.fill", "found": ["farm-tractor"], "not": ["old", "solarpunk", "cyberpunk"]}
     ] },
+    { "says": "Boats", "slots": [
+      {"id": "canoe", "about": "A cedar-lined canoe.", "says": "Canoe", "symbol": "water.waves", "found": ["canoe"]},
+      {"id": "kayak", "about": "A narrow kayak.", "says": "Kayak", "symbol": "water.waves", "found": ["kayak"], "not": ["old"]},
+      {"id": "rowing", "about": "A rowboat with two oars.", "says": "Rowboat", "symbol": "water.waves", "found": ["rowing"]},
+      {"id": "tour", "about": "A covered boat for the canal.", "says": "Tour boat", "symbol": "water.waves", "found": ["tour"], "not": ["old"]}
+    ] },
     { "says": "Games", "slots": [
       { "id": "none", "about": "Just the city.", "says": "No game", "symbol": "slash.circle", "set": { "game": "none" } },
       { "id": "zombies", "about": "The crowd turns, more of them every minute.", "symbol": "figure.barre", "set": { "game": "zombies" }, "told": { "old": "The crowd turns. The newspapers blame the bicycle." } },
