@@ -3,17 +3,19 @@ import { type Engine, RIDE } from "./groups.ts";
 import numbers from "./numbers.json" with { type: "json" };
 
 export type Form = keyof typeof numbers.rides.forms;
-/** What a ride looks like to those who hit it: its nose and its tail from its own middle, how wide it is, and whether it has a hood to roll over or a flat front. */
+/** What a ride looks like to those who hit it: its nose and its tail from its own middle, how wide it is, and whether it has a hood to roll over, a flat front or a low bed. */
 export interface Hull { id: number; form: Form; front: number; rear: number; wide: number }
 /** One ride at one instant in the list that is sent: id, x, y, z, the way it faces as a turn about the vertical, and its speed east and south. */
 export const RIDE_ROW = 7;
 const own = numbers.rides, UP = 1e-9;
 interface Ride { body: Rapier.RigidBody; from: number[]; to: number[]; speed: number; seen: number }
-export const formOf = (kind: string): Form => (/bus|truck|plough|van|tram|blower|tractor/.test(kind) ? "flat" : "car");
-/** The corners of its parts: each row is how far behind the nose (or, below zero, ahead of the tail), how high, and which share of the width. */
+/** What an open timber truck is called here: low behind its cab, so that the logs that leave it have something to lie on. */
+export const BED = "timber bed";
+export const formOf = (kind: string): Form => (kind === BED ? "bed" : /bus|truck|plough|van|tram|blower|tractor/.test(kind) ? "flat" : "car");
+/** The corners of its parts: each row is how far behind the nose (or, below zero, ahead of the tail), how high, and which share of the width, to the right and, where that is another, to the left. */
 export const corners = ({ form, front, rear, wide }: Hull): Float32Array[] => own.forms[form].map((rows) => {
   const out: number[] = [];
-  rows.forEach(([back, high, share]) => { const x = back < 0 ? rear - back : front - back; for (const s of [-1, 1]) out.push(x, high, (s * share * wide) / 2); });
+  rows.forEach(([back, high, share, other = share]) => { const x = back < 0 ? rear - back : front - back; out.push(x, high, (other * wide) / -2, x, high, (share * wide) / 2); });
   return Float32Array.from(out);
 });
 /** What drives and what stands parked: it moves as it is told to, and nobody who is hit moves it. */

@@ -14,6 +14,7 @@ import type { Wheels } from "../player/move.ts";
 import { dressed } from "../taking/livery.ts";
 import { garage, packed, type Vehicle } from "../wheels";
 import { models } from "../harm/harm.ts";
+import { bed, hauls } from "../loads/bed.ts";
 import { hold } from "../player/hold";
 import { arm } from "./arm.ts";
 import { nodded } from "./knock.ts";
@@ -53,8 +54,9 @@ export const motor = async (scene: THREE.Scene, { model, paint = "#8d9499", knoc
     if (flash) lamps.put(place, flash, false);
     lamps?.end();
     cars.setMatrixAt(0, place);
+    bed.place.copy(place);
     shade.setMatrixAt(0, place);
     shade.visible = uni.uNight.value < 0.8;
-    cars.setColorAt(0, tone.set(harm.stain(0, 0, packed(colour.set(p.paint ?? paint)), armed ? down(worn.harm, glass) : worn.harm, place), roll, steer(move, base), plough ? lever(stops, 1) : stops ? 1 : 0) as unknown as THREE.Color);
+    cars.setColorAt(0, tone.set(harm.stain(0, 0, packed(colour.set(p.paint ?? paint)), armed ? down(worn.harm, glass) : worn.harm, place), roll, hauls(make.id, steer(move, base)), plough ? lever(stops, 1) : stops ? 1 : 0) as unknown as THREE.Color);
   };
 };

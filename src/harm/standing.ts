@@ -3,7 +3,7 @@ import type { Yard } from "../wheels";
 import type { Car, Shell } from "./harm.ts";
 
 /** A car nobody sits in: in a driveway, or where he left it. `kind` and `draw` say where its yard keeps it, `paint` is packed as the shader wants it, `rings` is when its alarm went off. */
-export interface Standing extends Car, Shell { dx: number; dy: number; kind: number; draw: number; paint: number; yard: Yard; rings?: number }
+export interface Standing extends Car, Shell { dx: number; dy: number; kind: number; draw: number; paint: number; yard: Yard; rings?: number; /** A truck without its load. */ bare?: boolean }
 const groups = new Map<string, readonly Standing[]>(), place = new THREE.Matrix4(), tone = new THREE.Vector4();
 /** Each owner puts in the ones that are drawn now, again whenever that changes. */
 export const standsIn = (owner: string, all: readonly Standing[]): void => { groups.set(owner, all); };
