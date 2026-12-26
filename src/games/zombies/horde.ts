@@ -92,7 +92,7 @@ export const horde = ({ stage, crowd, rules, waves, first, quiet, well, enters }
     lost: ({ x, y }: Spot, stuck: number, you: Spot): boolean => (distance({ x, y }, you) > rules.lost || (stuck > rules.stranded && route !== null && !Number.isFinite(route.far(x, y)))) && !seen(x, y),
     back: (): void => { if (now?.phase === "comes") now = owes(now); },
     calls: (many: number): void => { called = Math.min(rules.cap, called + many); },
-    destination: () => destination,
+    goal: () => destination,
     state: () => { if (!now) return null; const wave = waveAt(waves, now.wave); return { ...now, says: wave.says, count: countOf(wave), left: Math.max(0, countOf(wave) - now.sent) + called, ever, seventh: now.wave === waves.length - 1, beyond: now.wave >= waves.length }; },
   };
 };

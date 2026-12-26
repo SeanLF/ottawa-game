@@ -193,7 +193,7 @@ export const start: Module["start"] = async (stage, row) => {
     well = people.filter((p) => isWell(p) || minds.get(p)?.healed).length;
     occupied = ill.length + sick + all.filter(([, m]) => m.bite).length;
     coming.step(t, you && !over ? you : null, occupied);
-    const nextPlace = coming.destination();
+    const nextPlace = coming.goal();
     if (nextPlace && nextPlace !== offered) { supply = offered = nextPlace; stockedAt = t; }
 
     const now = coming.state();
@@ -321,7 +321,7 @@ export const start: Module["start"] = async (stage, row) => {
         const { x, y } = supply, z = stage.ground(x, y), since = Math.max(stockedAt, t - rules.stays / 2);
         lies?.show([...gifts, { x, y, z, since, gift: "supplies", turn: 0 }], t);
       }
-      const place = !over ? coming.destination() : null;
+      const place = !over ? coming.goal() : null;
       mark?.show(place, stage.ground);
       lights.now = [...undead, ...gifts.map(({ x, y }) => ({ x, y, tone: GIFT })), ...(place ? [{ ...place, tone: GIFT }] : [])];
       if (undead.length && !over && !protectedPlace(me)) dread(undead, t);
