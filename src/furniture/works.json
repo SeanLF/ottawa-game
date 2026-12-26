@@ -119,5 +119,29 @@
     "parts": [["stone_front"]],
     "walls": [13.4, 9.8],
     "from": "The Vittoria Trattoria burned on 12 April 2019; its stone front of the 1870s was to be kept: https://globalnews.ca/news/6535718/. The rebuild began in 2025 and was \"not progressing very fast\" on 16 September 2026: https://randomactsofurbanism.substack.com/p/a-simple-vision-for-the-byward-market. No source shows the front as it is now; the boards are a guess. Place and height: the 2020 laser scan, a shell along the street. Sources give the number as 35 and as 55 to 57."
+  },
+  {
+    "name": "Conjunction",
+    "at": [106.1, 741.2],
+    "face": 0.312,
+    "see": 600,
+    "near": 120,
+    "clears": [[107.5, 736.5, 1.2], [106.4, 741.2, 2]],
+    "parts": [["conjunction"]],
+    "solid": [[0, 0, 0.45], [-0.85, 1.05, 0.45]],
+    "credit": {"at": [2.4, 1.6], "lines": ["Conjunction", "Joel Shapiro", "Bronze, 1999"]},
+    "from": "Eight bronze beams, 40 by 27 by 16 feet, given to the embassy: https://fapeculturaldiplomacy.org/embassies/ottawa and https://www.canada.ca/en/canadian-heritage/services/art-monuments/public-art/conjunction.html. Place: OpenStreetMap node 5629071433. It leans south as in the 2020 laser scan, which took it for a tree. Form after the photo on the second page, which was only looked at; how the beams lie in depth is an estimate."
+  },
+  {
+    "name": "Twist 1.5",
+    "at": [76.16, 663.7],
+    "face": 3.4,
+    "see": 260,
+    "near": 60,
+    "clears": [[76.16, 663.7, 3.4]],
+    "parts": [["twist"]],
+    "solid": [[0, -1.2, 0.5], [0, -0.4, 0.5], [0, 0.4, 0.5], [0, 1.2, 0.5], [0.9, 0.45, 0.5], [-0.9, 0.45, 0.5], [0.9, -1.2, 0.5], [-0.9, -1.2, 0.5]],
+    "credit": {"at": [2.9, 1.6], "lines": ["Twist 1.5", "Alex Wyse and Ken Guild", "Douglas fir, 1978"]},
+    "from": "Built here in five weeks of summer 1978, Douglas fir: https://www.canada.ca/en/canadian-heritage/services/art-monuments/public-art/twist.html and twist/video-twist.html. Place: OpenStreetMap node 4441214800. Form after the photo on that page, which was only looked at. Its size and the way it faces are estimates; the 2020 laser scan has something at least 2.2 m high here."
   }
 ]
