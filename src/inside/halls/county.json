@@ -9,7 +9,7 @@
   "levels": [{"level":1,"z":0}],
   "rooms": [
     {"id":"lobby","name":"Front hall","level":1,"box":[-3.4,0.9,3.4,5.2],"high":4.4,"walls":"plaster","panel":1.2,"floor":"wood","ceiling":{"kind":"flat"},"courses":[],"foot":0.24},
-    {"id":"court","name":"Courtroom","level":1,"box":[-7,5.9,7,24.5],"high":7.6,"walls":"plaster","panel":2.2,"floor":"wood","ceiling":{"kind":"beams","across":2,"along":4,"deep":0.35},"courses":[],"foot":0.24}
+    {"id":"court","name":"Courtroom","level":1,"box":[-7,5.9,7,24.5],"high":7.6,"walls":"plaster","panel":2.2,"floor":"wood","ceiling":{"kind":"beams","across":2,"along":4,"deep":0.35},"courses":[],"foot":0.24,"stand":{"at":[0.3,11.2],"turn":90}}
   ],
   "ways": [{"box":[-1,5.2,1,5.9],"level":1,"high":2.7}],
   "stairs": [],

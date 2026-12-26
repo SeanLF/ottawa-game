@@ -46,6 +46,7 @@ import { GRAVE, byGrave } from "./grave.ts";
 import { guards } from "./guards.ts";
 import { health } from "./health.ts";
 import { drones as fleet, rules } from "./law.ts";
+import { workModel } from "../street/works";
 import { heft, share, weightOf } from "../weight.ts";
 import { behindIt, mayGo, type Sort, type Stay, table as stays } from "./left.ts";
 import { type Body, type Build, leapt, ram, under, wears, WRECK } from "./ram.ts";
@@ -99,7 +100,7 @@ export const taking = (site: Site) => {
   /** Where he would get in: the nearest point of the body, for a car is long. */
   const side = (at: Spot, dx: number, dy: number, body: { front: number; rear: number; wide: number } | null): Spot => (body ? beside(at, dx, dy, body, me) : { x: at.x, y: at.y });
   const offers = (): Prize[] => {
-    const street = site.street(), open = (model: string): boolean => model in rides.takes;
+    const street = site.street(), open = (model: string): boolean => model in rides.takes && (!workModel(model) || world.get().style === "today");
     return [...(street ? [...street.rides.filter((r) => open(r.model) && (r.rider ? !r.rider.child && !rowOf(street.who(r)).spared : r.yard !== null && !r.team?.gone)).map((ride) => ({ ...side(ride, ride.dx, ride.dy, ride.rider ? null : ride), ride, ...(ride.team && { reach: rides.kerb }) })), ...street.parked.filter((s) => open(s.model) && !wrecks.has(s)).map((stands) => ({ ...side(stands, Math.cos(stands.face), Math.sin(stands.face), motorOf(stands.model)), stands }))] : []), ...site.machines().filter((m) => typeof m.his !== "function" && open(m.fleet)).map((small) => ({ ...side(small, small.dx, small.dy, small), small })), ...(site.crowd()?.herd ?? []).map((loose) => ({ x: loose.x, y: loose.y, loose }))];
   };
   const far = (p: Spot): boolean => Math.hypot(p.x - me.x, p.y - me.y) > GONE;
@@ -226,6 +227,13 @@ export const taking = (site: Site) => {
       at = prize.stands;
       const key = [...locked].find(([, one]) => one === prize.stands)?.[0];
       if (key) { locked.delete(key); gone.add(key); if (me.dream <= 0) did(rides.takes[prize.stands.model].deed ?? "ride", false, rides.takes[prize.stands.model].says); }
+      const { model, driver } = prize.stands;
+      if (driver !== undefined) {
+        const { says, deed = "ride" } = rides.takes[model];
+        const left2 = getsOut(crowd, { ...at, model, own: driver }, robbed.crew(model, driver), says, motorOf(model)?.wide ?? null);
+        shouts = left2.says;
+        did(deed, left2.who !== null, says);
+      }
       street.unpark(prize.stands);
       had = suffered.get(prize.stands) ?? 0;
     } else if (prize.rider) {
@@ -252,7 +260,7 @@ export const taking = (site: Site) => {
   const brings = (out: boolean): void => {
     const asks = shelf.asks, own = asks === null ? null : shelf.of(asks) ?? firstOf(asks), street = site.street(), pose = site.pose(), says = (line: string): void => { note({ symbol: "", says: line }, SHOW * 2); };
     shelf.asks = null;
-    if (!own || !street || law.held()) return;
+    if (!own || !street || law.held() || (workModel(own.model) && world.get().style !== "today")) return;
     if (!out) { says("Go outside first"); return; }
     if (pose.sits || offered.carried) { says("Get up first"); return; }
     const no = glass.no(), plane = PLANES.findIndex((p) => p.says === own.model);
@@ -469,6 +477,7 @@ export const taking = (site: Site) => {
         keeps(rules.most, uni.uT.value);
         note({ symbol: "", says: "Not here. A soldier is buried here." }, SHOW * 4);
       }, site.free, { ground: site.ground, street: site.street, buses: site.above?.buses }); }
+      if (own && workModel(own.model) && world.get().style !== "today") world.set({ ride: "walk" });
       if (own && world.get().ride !== own.ride) leave();
       last = pose;
       if (shelf.asks !== null) brings(out);

@@ -15,6 +15,8 @@ import { type Act, type Figure, figure } from "./figure";
 import { gait, MOVES, type Name, pace, shown as steps, STEPS } from "./gait.ts";
 import { rows, type Vehicle } from "./move.ts";
 import { me as body } from "../core";
+import { crouch, crouched, slopes } from "./crouch.ts";
+import { type Croucher, croucher, type Sheet as Bent } from "./croucher.ts";
 import { spring } from "../fly/limbs.ts";
 import { eyes, sways } from "./eyes.ts";
 import { footing, wrap } from "../games/zombies/stance.ts";
@@ -30,10 +32,11 @@ import { type Curves, type Feet, FIRM, LOOSE, planted } from "./turns.ts";
 import { offered } from "../seats/places.ts";
 import { feet as soles } from "../sound/steps.ts";
 
-const EMOTES = "me-emotes-1", WARMS = 3, DEEP = 400, SOON = 4, NEAR = 1.0, OWN = 0.15, NOD = 16, FLAT = 1.5, THICK = 0.16, /** Further than this in one picture he was put somewhere. */ PUT = 3;
+const EMOTES = "me-emotes-1", CROUCH = "me-crouch-2", WARMS = 3, DEEP = 400, SOON = 4, NEAR = 1.0, OWN = 0.15, NOD = 16, FLAT = 1.5, THICK = 0.16, /** Further than this in one picture he was put somewhere. */ PUT = 3, /** From this part of the way down he lies, and holds a gun as he does on a ride. */ PRONE = 0.3, /** How far that body is tipped over forward for his arm: with the gun at his side, and with it pointing ahead. */ TIPPED = [Math.PI / 2, 0.6] as const;
 const get = async (file: string): Promise<Response> => { const r = await fetch(`/models/folk/${file}`); if (!r.ok) throw new Error(`${file} ${r.status}`); return r; };
 const half = (file: string): Promise<Uint16Array> => get(file).then((r) => r.arrayBuffer()).then((b) => new Uint16Array(b));
 const jumps = async (): Promise<{ made: Jumper; bones: string[] }> => { const [about, own, walks] = await Promise.all([get("me-jumps-1.json").then((r) => r.json() as Promise<Jumps>), half("me-jumps-1.bones"), half(`${MOVES}.bones`)]); return { made: jumper(about, own, walks), bones: about.bones }; };
+const bent = async (): Promise<Croucher> => { const [about, own] = await Promise.all([get(`${CROUCH}.json`).then((r) => r.json() as Promise<Bent>), half(`${CROUCH}.bones`)]); return croucher(about, own); };
 /** His waves, bows and cartwheels. */
 const manners = async (feel: Figure["feel"]): Promise<Mixer> => {
   const [about, own] = await Promise.all([get(`${EMOTES}.json`).then((r) => r.json() as Promise<Sheet>), half(`${EMOTES}.bones`)]), points = (all: number[][]): THREE.Vector3[] => all.map((p) => new THREE.Vector3(...p));
@@ -46,9 +49,19 @@ export const self = async (scene: THREE.Scene, player: Player) => {
   const { id, bones, frames, acts: table, turns: curves } = await get(`${MOVES}.json`).then((r) => r.json() as Promise<About & { turns: Curves }>), floor = { value: 0 }, me = await figure(id, bones, frames, floor, MOVES, false, true), all = me.whole, g = gait(), acts = table as Record<Name, Act>, up = new THREE.Vector3(0, 1, 0), over = new THREE.Quaternion(), across = new THREE.Vector3(), lean = spring(12, 0.65), tips = new THREE.Vector3(), made = new Map<string, Drawer | null>(), cold = new Map<Drawer, number>();
   const [skin, shade] = all.children as [THREE.Mesh, THREE.Mesh], joint = new THREE.Matrix4(), eye = new THREE.Vector3();
   let cuts: ReturnType<typeof headless> | null = null, head = -1, behind = false, /** Where his feet were to point, and where he was. */ aimed = 0, turn: Feet["turn"] = null, stood: { x: number; y: number } | null = null;
-  let nod = 0, faces = 0, went = { x: 0, y: 0 }, soon = SOON, leaps: Jumper | null = null, mixes: Mixer | null = null, posed = false, high = false, /** The ice skates with covers on the blades, from the first time he leaves the ice in them. */ boots: Shoes | null = null, asked = false;
+  const lies = { ahead: 0, aside: 0, aims: 0 }, turned = new THREE.Quaternion(), LEFT = new THREE.Vector3(1, 0, 0), AHEAD = new THREE.Vector3(0, 0, 1), tipped = new THREE.Matrix4(), cell = new THREE.Matrix4();
+  /** The same pose for a body that is tipped over, so that an arm made for somebody upright finds its place. */
+  const tipsOver = (cells: Float32Array, by: number): void => {
+    tipped.makeRotationX(-by);
+    for (let o = 0; o < cells.length; o += 12) {
+      const e = cell.set(cells[o], cells[o + 1], cells[o + 2], cells[o + 3], cells[o + 4], cells[o + 5], cells[o + 6], cells[o + 7], cells[o + 8], cells[o + 9], cells[o + 10], cells[o + 11], 0, 0, 0, 1).premultiply(tipped).elements;
+      for (let row = 0; row < 3; row += 1) for (let c = 0; c < 4; c += 1) cells[o + row * 4 + c] = e[c * 4 + row];
+    }
+  };
+  let nod = 0, faces = 0, went = { x: 0, y: 0 }, soon = SOON, leaps: Jumper | null = null, mixes: Mixer | null = null, bends: Croucher | null = null, posed = false, high = false, /** The ice skates with covers on the blades, from the first time he leaves the ice in them. */ boots: Shoes | null = null, asked = false;
   jumps().then(({ made, bones }) => { leaps = made; cuts = headless(bones); head = bones.indexOf("head"); }).catch((e) => { console.warn("he cannot jump", String(e)); });
   manners(me.feel).then((m) => { mixes = m; }).catch((e) => { console.warn("he cannot wave", String(e)); });
+  bent().then((b) => { bends = b; }).catch((e) => { console.warn("he cannot crouch", String(e)); });
   const keep = (name: string) => (d: Drawer): void => { made.set(name, d); cold.set(d, WARMS); };
   const fetched = (ride: Vehicle, other: Mount | null): Drawer | null => {
     const { draw } = rows[ride], name = other ? nameOf(other) : ride;
@@ -84,23 +97,23 @@ export const self = async (scene: THREE.Scene, player: Player) => {
       if (draw && left && p.known) { draw(dt, { ...p, z: p.z - DEEP }); if (left > 1) cold.set(draw, left - 1); else { cold.delete(draw); if (draw !== comes) draw(dt, null); } }
       else { hold.astride = draw === drawn ? arms : null; draw?.(dt, (seen || within) && draw === drawn ? { ...p, paint: other?.paint, within, sees, holds: hold.now !== null } : null); hold.astride = null; }
     }
-    const held = p.ride ? null : hold.now, shown = seen && !drawn;
+    const held = p.ride ? null : hold.now, shown = seen && !drawn, afoot = !p.ride && !p.fly && !p.sits && !p.flat, squat = crouched(), lower = squat.much > 0 && afoot && bends && leaps ? bends : null, prone = lower !== null && squat.lies > PRONE, /** What he has in his hands on his belly. */ grips = prone && held && !held.swings ? held : null;
     /** On foot he sees himself when he looks down: the same body without its head, and without its arms when what he holds has some of its own. */
-    const own = !seen && outside && p.known && p.far < OWN && !hold.down && !p.ride && !p.fly && !p.sits && !p.flat && cuts ? p.eyes : null, /** Whoever is drawn in his place because he holds something; for his own eyes it is always himself. */ bears = own ? null : held, whole = bears?.figure.whole ?? all;
-    all.visible = (shown && !held) || own !== null;
+    const own = !seen && outside && p.known && p.far < OWN && !hold.down && !p.ride && !p.fly && !p.sits && !p.flat && cuts ? p.eyes : null, /** Whoever is drawn in his place because he holds something; for his own eyes it is always himself. */ bears = own || prone ? null : held, whole = bears?.figure.whole ?? all;
+    all.visible = (shown && (!held || prone)) || own !== null;
     shade.visible = !own;
-    cuts?.(skin, own ? (held ? "armless" : "headless") : "whole");
-    if (hold.now) { hold.now.figure.whole.visible = shown && held !== null; if ((!shown || !held) && !p.ride) hold.now.carry(0); }
-    const feet = bears?.feet?.({ look: body.look, way: p.face, speed: p.speed }) ?? (own ? footing({ look: body.look, way: Math.atan2(p.goes.y, p.goes.x), speed: p.speed }, true, behind) : { to: bears?.aims() ? body.look : p.face, back: false });
+    cuts?.(skin, own ? (held && !(prone && !grips) ? "armless" : "headless") : "whole");
+    if (hold.now) { hold.now.figure.whole.visible = shown && held !== null && !prone; if ((!shown || !held || prone) && !p.ride) hold.now.carry(0); }
+    const crawls = own || grips ? body.look : p.face, feet = prone ? { to: crawls, back: p.speed > 0.1 && Math.cos(Math.atan2(p.goes.y, p.goes.x) - crawls) < -0.2 } : bears?.feet?.({ look: body.look, way: p.face, speed: p.speed }) ?? (own ? footing({ look: body.look, way: Math.atan2(p.goes.y, p.goes.x), speed: p.speed }, true, behind) : { to: bears?.aims() ? body.look : p.face, back: false });
     behind = feet.back;
-    const put = !stood || Math.hypot(p.x - stood.x, p.y - stood.y) > PUT, afoot = !p.ride && !p.fly && !p.sits && !p.flat, soft = Math.exp(-14 * dt);
+    const put = !stood || Math.hypot(p.x - stood.x, p.y - stood.y) > PUT, soft = Math.exp((prone ? -6 : -14) * dt);
     stood = { x: p.x, y: p.y };
     /** On a tram his feet turn with its floor. */
-    if (afoot && !put && !p.air && !p.high && !offered.within && !emotes.outside() && g.now !== "go") ({ faces, turn } = planted({ faces, turn }, feet.to, bears && !bears.turns ? FIRM : LOOSE, !g.mix, curves, dt));
+    if (afoot && !prone && !put && !p.air && !p.high && !offered.within && !emotes.outside() && g.now !== "go") ({ faces, turn } = planted({ faces, turn }, feet.to, bears && !bears.turns ? FIRM : LOOSE, !g.mix, curves, dt));
     else {
       turn = null;
       /** With something in his hands and for his own eyes he comes round softly; else he points where he goes, and only what was left over from standing fades. */
-      const lag = put || !afoot ? 0 : wrap((bears || own ? feet.to : aimed) - faces) * soft;
+      const lag = put || !afoot ? 0 : wrap((bears || own || prone ? feet.to : aimed) - faces) * soft;
       faces = wrap(feet.to - lag);
     }
     aimed = feet.to;
@@ -109,8 +122,9 @@ export const self = async (scene: THREE.Scene, player: Player) => {
     const goes = steps(g, acts), a = acts[goes.a], b = acts[goes.b];
     if (high && !p.air && leaps && a[3]) { g.phase = leaps.lands(a) / a[1]; goes.x = g.phase * a[1]; if (b[3]) goes.y = g.phase * b[1]; }
     high = p.air !== null;
-    eyes.sway = sways(g);
-    soles.now?.(dt, p.ride || p.fly || p.sits || p.flat ? "stand" : goes.a, goes.x / a[1], p);
+    const sway = sways(g);
+    eyes.sway = { up: sway.up * squat.hand, left: sway.left * squat.hand };
+    soles.now?.(dt, p.ride || p.fly || p.sits || p.flat ? "stand" : p.squat.slide ? "slide" : prone ? "crawl" : squat.down && lower ? "crouch" : goes.a, squat.down && lower ? lower.phase(prone) : goes.x / a[1], p, 1 + (crouch.loud.steps - 1) * squat.much);
     const aside = body.look - faces;
     bears?.turns?.(Math.atan2(Math.sin(aside), Math.cos(aside)), body.tilt);
     const tip = bears?.aims() ? { x: 0, y: 0 } : leant(went, p.goes, dt);
@@ -118,7 +132,8 @@ export const self = async (scene: THREE.Scene, player: Player) => {
     if (!shown && !own) { leaps?.still(); lean.still(); return; }
     lean.step(tips.set(tip.x, tip.y, 0), dt);
     const walk = { a, x: goes.x, b, y: goes.y, k: goes.k }, leapt = p.flat ? null : leaps?.step(dt, p.air, p.speed, walk) ?? null, does = afoot && !bears ? emotes.now() : null, share = does ? much(does) : 0;
-    const jump = does && share && mixes && leaps ? mixes(leapt ?? leaps.walks(walk), does, { aside: Math.atan2(Math.sin(aside), Math.cos(aside)), tilt: body.tilt, own: own !== null }) : leapt;
+    const low = lower && leaps ? lower.step(dt, leapt ?? leaps.walks(walk), { much: squat.much, lies: squat.lies, slides: squat.slides, since: p.squat.slide?.t ?? crouch.slide.lasts, speed: p.speed, back: feet.back }) : leapt;
+    const jump = does && share && mixes && leaps ? mixes(low ?? leaps.walks(walk), does, { aside: Math.atan2(Math.sin(aside), Math.cos(aside)), tilt: body.tilt, own: own !== null }) : low;
     if (does || posed) {
       const { shut, up: out, thumb } = moves[does?.id ?? "wave"];
       posed = does !== null;
@@ -134,12 +149,25 @@ export const self = async (scene: THREE.Scene, player: Player) => {
     whole.quaternion.setFromAxisAngle(up, faces + Math.PI / 2);
     const leans = Math.hypot(lean.at.x, lean.at.y);
     if (leans > 1e-4) whole.quaternion.premultiply(over.setFromAxisAngle(across.set(-lean.at.y / leans, 0, -lean.at.x / leans), leans));
+    if (squat.lies > 0 && afoot) {
+      const even = 1 - Math.exp(-10 * dt), { ahead, aside } = body.indoors == null ? slopes(p.under, p.x, p.y, faces) : { ahead: 0, aside: 0 };
+      lies.ahead += (ahead - lies.ahead) * even;
+      lies.aside += (aside - lies.aside) * even;
+      whole.quaternion.multiply(turned.setFromAxisAngle(LEFT, -Math.atan(lies.ahead) * squat.lies)).multiply(turned.setFromAxisAngle(AHEAD, Math.atan(lies.aside) * squat.lies));
+    }
+    const points = grips && !own && jump ? grips : null;
+    if (points && jump) {
+      lies.aims += ((points.aims() ? 1 : 0) - lies.aims) * (1 - Math.exp(-12 * dt));
+      const by = TIPPED[0] + (TIPPED[1] - TIPPED[0]) * lies.aims;
+      whole.quaternion.multiply(turned.setFromAxisAngle(LEFT, by));
+      tipsOver(jump.cells, by);
+    }
     if (p.flat) {
       /** His head goes where he flies, so he turns over about the line across that way. */
       whole.quaternion.premultiply(over.setFromAxisAngle(across.set(Math.sin(p.way), 0, Math.cos(p.way)), -p.flat * FLAT));
       whole.position.y += p.flat * THICK;
       (bears?.figure ?? me).play(acts.run, acts.run[1] * 0.3, acts.stand, g.at.stand, 1 - 0.75 * p.flat);
-    } else (bears?.figure ?? me).play(a, goes.x, b, goes.y, goes.k, jump);
+    } else { hold.astride = points; (bears?.figure ?? me).play(a, goes.x, b, goes.y, goes.k, jump); hold.astride = null; }
     bears?.carry(a[0] + (Math.floor(goes.x) % a[1]));
     if (booted) { whole.updateWorldMatrix(false, false); boots?.step(); }
     if (!own) return;

@@ -16,9 +16,9 @@ export const beacons = (scene: THREE.Scene, sweeps = 22) => {
   const flares = add(new THREE.PlaneGeometry(1, 1), flare(), 13), pools = add(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), sweep(), 12), at = new THREE.Vector3(), own = new THREE.Matrix4(), size = new THREE.Vector3(sweeps, 1, sweeps);
   return {
     begin: () => { flares.count = pools.count = 0; },
-    put: (place: THREE.Matrix4, lamps: [number, number, number][]) => {
+    put: (place: THREE.Matrix4, lamps: [number, number, number][], pool = true) => {
       for (const l of lamps) if (flares.count < MOST) { flares.setMatrixAt(flares.count, own.makeTranslation(at.set(...l).applyMatrix4(place))); flares.count += 1; }
-      if (pools.count < MOST) { pools.setMatrixAt(pools.count, own.copy(place).scale(size).setPosition(at.set(0, 0.12, 0).applyMatrix4(place))); pools.count += 1; }
+      if (pool && pools.count < MOST) { pools.setMatrixAt(pools.count, own.copy(place).scale(size).setPosition(at.set(0, 0.12, 0).applyMatrix4(place))); pools.count += 1; }
     },
     end: () => { for (const m of [flares, pools]) { m.visible = m.count > 0; if (m.count) m.instanceMatrix.needsUpdate = true; } },
   };

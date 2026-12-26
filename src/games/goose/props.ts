@@ -11,6 +11,13 @@ export const birdModel = async () => {
     return found;
   };
   const body = part("body"), neck = part("neck"), left = part("wingL"), right = part("wingR"), footL = part("footL"), footR = part("footR");
+  neck.traverse((o) => {
+    if (!(o instanceof T.Mesh) || !(o.material instanceof T.MeshStandardMaterial) || o.material.color.g < 0.6) return;
+    o.scale.y *= 1.35;
+    o.position.y -= 0.012;
+    o.material.emissive.set(0xffe9cd);
+    o.material.emissiveIntensity = 0.24;
+  });
   const animate = (clock: number, gait: number, mood: Mood, honk: boolean, dt: number) => {
     const run = mood === "fleeing", stride = Math.sin(gait), moving = gait !== 0;
     body.rotation.z = stride * (run ? 0.15 : 0.09);

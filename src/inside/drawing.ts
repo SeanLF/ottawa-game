@@ -28,4 +28,11 @@ export const drawing = (plan: Plan, place: Place): FeatureCollection<Geometry, A
   return { type: "FeatureCollection", features };
 };
 const crossings = (ring: readonly Point[], x: number, y: number): number => ring.reduce((n, [ax, ay], k) => { const [bx, by] = ring[(k + 1) % ring.length]; return n + ((ay > y) !== (by > y) && x < ((bx - ax) * (y - ay)) / (by - ay) + ax ? 1 : 0); }, 0);
+/** The middle of the room that is nearest to a place on a floor, or nothing when that place lies on the floor itself. */
+export const aside = (plan: Pick<Plan, "stories">, level: number, x: number, y: number): Point | null => {
+  const story = plan.stories.find((s) => s.level === level);
+  if (!story || story.plates.some((p) => crossings(p.outer, x, y) % 2 === 1)) return null;
+  const far = ([a, b]: Point): number => Math.hypot(a - x, b - y);
+  return story.rooms.map((r) => r.at).sort((a, b) => far(a) - far(b))[0] ?? null;
+};
 export const covers = (plan: Plan, x: number, y: number): boolean => plan.outline.some((r) => crossings(r, x, y) % 2 === 1);

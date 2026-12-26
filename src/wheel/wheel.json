@@ -63,6 +63,13 @@
       { "id": "buggy", "about": "Light, quick, and proud of it.", "says": "Buggy", "symbol": "figure.equestrian.sports", "found": ["buggy", "buggy-snow"], "not": ["today", "solarpunk", "cyberpunk"] },
       { "id": "cab", "about": "Room for two behind you. Nobody pays.", "says": "Cab", "symbol": "figure.equestrian.sports", "found": ["cab", "cab-snow"], "not": ["today", "solarpunk", "cyberpunk"] }
     ] },
+    { "says": "Work vehicles", "slots": [
+      {"id": "garage-garbage-truck", "about": "Makes regular stops on weekdays.", "says": "Garbage truck", "symbol": "car.fill", "found": ["garbage-truck"], "not": ["old", "solarpunk", "cyberpunk"]},
+      {"id": "garage-dump-truck", "about": "Gravel in summer. Snow in winter.", "says": "Dump truck", "symbol": "car.fill", "found": ["dump-truck"], "not": ["old", "solarpunk", "cyberpunk"]},
+      {"id": "garage-timber-truck", "about": "A load of logs and a loader crane.", "says": "Timber truck", "symbol": "car.fill", "found": ["timber-truck"], "not": ["old", "solarpunk", "cyberpunk"]},
+      {"id": "garage-tow-truck", "about": "A flatbed with amber lights.", "says": "Tow truck", "symbol": "car.fill", "found": ["tow-truck"], "not": ["old", "solarpunk", "cyberpunk"]},
+      {"id": "garage-farm-tractor", "about": "Low gears and big rear tyres.", "says": "Tractor", "symbol": "car.fill", "found": ["farm-tractor"], "not": ["old", "solarpunk", "cyberpunk"]}
+    ] },
     { "says": "Games", "slots": [
       { "id": "none", "about": "Just the city.", "says": "No game", "symbol": "slash.circle", "set": { "game": "none" } },
       { "id": "zombies", "about": "The crowd turns, more of them every minute.", "symbol": "figure.barre", "set": { "game": "zombies" }, "told": { "old": "The crowd turns. The newspapers blame the bicycle." } },

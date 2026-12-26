@@ -2,7 +2,7 @@ import type { FilterSpecification, GeoJSONSource, LayerSpecification, Map as Cha
 import type { FeatureCollection } from "geojson";
 import type { World } from "../chrome";
 import { toLngLat, toLocal } from "../frame";
-import { covers, drawing } from "../inside/drawing";
+import { aside, covers, drawing } from "../inside/drawing";
 import type { Plan } from "../inside/plan";
 import type { Look } from "./look";
 import { see, show } from "./view";
@@ -30,7 +30,7 @@ const PARTS: Record<string, string> = { "floor-hall": "hall", "floor-room": "roo
 const EDGE = [[-180, -85], [180, -85], [180, 85], [-180, 85], [-180, -85]];
 
 /** The floor of the shopping centre on the map, or of another house while you are in it: yours, or the one you ask for. */
-export const floors = (map: Chart, world: World, mark: Marker) => {
+export const floors = (map: Chart, world: World, mark: Marker, /** The map goes there: the floor he asks for is not where he looks. */ goes: (x: number, y: number) => void) => {
   const { me } = world;
   let plan: Plan | null = null, mine: number | null = null, asked: number | null = null, shown: number | null = null, since = 0, close = false, before = map.getZoom(), look: Look = "today";
   const ground = (p: Plan): FeatureCollection => { const outline = p.outline.map((r) => [...r, r[0]].map(([x, y]) => toLngLat(x, y))); return { type: "FeatureCollection", features: [{ type: "Feature", properties: { part: "veil" }, geometry: { type: "Polygon", coordinates: [EDGE, ...outline] } }, { type: "Feature", properties: { part: "base" }, geometry: { type: "MultiPolygon", coordinates: outline.map((r) => [r]) } }] }; };
@@ -62,7 +62,11 @@ export const floors = (map: Chart, world: World, mark: Marker) => {
       if (inn && inn.plan !== plan) { plan = inn.plan; map.getSource<GeoJSONSource>("mall")?.setData(drawing(plan, toLngLat)); map.getSource<GeoJSONSource>("mall-ground")?.setData(ground(plan)); show("floors", plan.stories.map((s) => s.level)); }
       since += dt;
       if (now !== mine) { if ((now === null) !== (mine === null)) since = 0; mine = now; asked = null; }
-      else if (see("floor") !== shown) asked = see("floor");
+      else if (see("floor") !== shown) {
+        asked = see("floor");
+        const c = map.getCenter(), to = asked === null || plan === world.mall()?.plan ? null : aside(plan, asked, ...toLocal(c.lng, c.lat));
+        if (to) goes(...to);
+      }
       if (following && close !== (mine !== null) && since > (mine === null ? SETTLE.out : SETTLE.in)) zoom(mine !== null);
       const c = map.getCenter(), about = mine !== null || (see("map") !== "small" && map.getZoom() > NEAR && covers(plan, ...toLocal(c.lng, c.lat))), next = about ? (asked ?? mine ?? 0) : null;
       if (next !== shown) draw(next);
@@ -75,5 +79,7 @@ export const floors = (map: Chart, world: World, mark: Marker) => {
     mine: (): void => { asked = null; },
     open: (): boolean => shown !== null,
     level: (): number => shown ?? 0,
+    /** The house whose plan is on the map now. */
+    plan: (): Plan | null => (shown === null ? null : plan),
   };
 };

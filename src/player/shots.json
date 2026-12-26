@@ -7,10 +7,13 @@
   "bike": { "back": 4.4, "side": 0, "up": 0.75, "wide": 62, "rush": 0.7, "roll": 0.12 },
   "board": { "back": 4.8, "side": 0, "up": 0.8, "wide": 64, "rush": 0.75, "roll": 0.18 },
   "car": { "back": 7.4, "side": 0, "up": 1.0, "wide": 62, "rush": 0.8, "roll": 0.02 },
+  "truck": { "back": 11.5, "least": 6.2, "side": 0, "up": 2.3, "wide": 62, "rush": 0.7, "roll": 0.01 },
+  "log": { "back": 14.5, "least": 7.6, "side": 0, "up": 2.8, "wide": 62, "rush": 0.7, "roll": 0.01 },
   "horse": { "back": 6.9, "side": 0, "up": 0.4, "wide": 60, "rush": 0.7, "roll": 0.08 },
   "carriage": { "back": 7.6, "side": 0, "up": 1.5, "wide": 62, "rush": 0.6, "roll": 0.02 },
   "sled": { "back": 6.6, "side": 0.7, "up": 1.9, "wide": 62, "rush": 0.6, "roll": 0.08 },
   "fly": { "back": 4.8, "side": 0, "up": 0.5, "wide": 64, "rush": 0.26, "roll": 0.3 },
   "photo": { "back": 0, "side": 0, "up": 0, "wide": 50, "rush": 0, "roll": 0 },
+  "of": { "firetruck": "truck", "plough": "truck" },
   "lens": { "longest": 14, "widest": 74, "pace": 3, "hurry": 14, "rise": 2.2, "far": 150, "low": 1.35, "rush": 95 }
 }

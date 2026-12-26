@@ -4,13 +4,15 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import type { World } from "../chrome";
 import { input } from "../controls";
 import { northOffset, toLngLat, toLocal } from "../frame";
+import { covers } from "../inside/drawing";
 import { missing } from "../old/stock";
 import { past } from "../past";
 import { beacons } from "./beacons";
 import { floors } from "./floors";
 import { dress, type Laid, type Look, lookOf, quiet, stages, styleUrl } from "./look";
 import { reach } from "./reach";
-import { type Landmark, landmarks, type Plan, type Spot, spotOn, viewOf } from "./places";
+import { inRoom, type Landmark, landmarks, onPlan, type Plan, type Spot, spotOn, viewOf } from "./places";
+import { roomNames } from "./roomnames";
 import { then } from "./then";
 import { see, show } from "./view";
 
@@ -30,8 +32,8 @@ export const chart = (world: World, element: HTMLElement, pin: HTMLElement, hand
   dot.className = "size-2.5 rounded-full bg-amber-400 ring-2 ring-white pointer-events-none";
   dot.hidden = true;
   const goose = new Marker({ element: dot }).setLngLat(toLngLat(me.x, me.y)).addTo(map);
-  const rooms = floors(map, world, mark);
-  let mode: "follow" | "hold" | "arrive" = "follow";
+  const rooms = floors(map, world, mark, (x, y) => { map.easeTo({ center: toLngLat(x, y), duration: 350 }); watch("hold"); });
+  let mode: "follow" | "hold" | "arrive" = "follow", names: ReturnType<typeof roomNames> | null = null;
   const watch = (next: typeof mode) => {
     mode = next;
     show("held", mode === "hold");
@@ -42,9 +44,10 @@ export const chart = (world: World, element: HTMLElement, pin: HTMLElement, hand
   const back = () => { if (mode === "hold") home(); };
   const follow = (p: Spot) => { map.easeTo({ center: toLngLat(p.x, p.y), duration: 700 }); watch("arrive"); };
   const choose = (at: LngLat): void => {
-    const [x, y] = toLocal(at.lng, at.lat), named = !rooms.open() && map.getLayer("landmarks") && map.queryRenderedFeatures(map.project(at), { layers: ["landmarks"] })[0], one = named && marks.find((m) => m.name === named.properties.name);
-    if (one) hands.visit(viewOf(world, one));
-    else hands.visit(spotOn(world, { x, y }, rooms.level()));
+    const [x, y] = toLocal(at.lng, at.lat), named = !rooms.open() && map.getLayer("landmarks") && map.queryRenderedFeatures(map.project(at), { layers: ["landmarks"] })[0], one = named && marks.find((m) => m.name === named.properties.name), room = one ? names?.called(one.name) : names?.at(map.project(at)), plan = rooms.plan();
+    if (room) hands.visit(inRoom(world, room));
+    else if (one) hands.visit(viewOf(world, one));
+    else hands.visit((plan && covers(plan, x, y) && onPlan(world, plan, { x, y }, rooms.level())) || spotOn(world, { x, y }, rooms.level()));
   };
   map.on("dragstart", () => { hands.drag(true); watch("hold"); });
   map.on("movestart", (e: MapLibreEvent) => { if (e.originalEvent instanceof KeyboardEvent && e.originalEvent.key.startsWith("Arrow")) watch("hold"); });
@@ -70,6 +73,7 @@ export const chart = (world: World, element: HTMLElement, pin: HTMLElement, hand
     if (map.getSource("landmarks")) return;
     map.addSource("landmarks", { type: "geojson", data: { type: "FeatureCollection", features: marks.map((m) => ({ type: "Feature", properties: { name: m.name, then: !missing(m) }, geometry: { type: "Point", coordinates: toLngLat(m.mx, m.my) } })) } });
     map.addLayer({ id: "landmarks", type: "symbol", source: "landmarks", minzoom: 14.2, layout: { "text-field": ["get", "name"], "text-font": ["Noto Sans Bold"], "text-size": 11, "text-max-width": 8, "text-padding": 6 }, paint: { "text-halo-width": 1.4 } });
+    names = roomNames(map, new Set(marks.map((m) => m.name)));
     ready = true;
     colour();
   });
@@ -79,10 +83,11 @@ export const chart = (world: World, element: HTMLElement, pin: HTMLElement, hand
   input.on("choose", () => {
     choose(map.getCenter());
   });
+  if (world.still) Object.assign(element, { map });
   const step = (dt: number) => {
     colour();
     shine();
-    if (ready) rooms.step(dt, mode === "follow");
+    if (ready) { rooms.step(dt, mode === "follow"); names?.step(rooms.plan()?.name ?? null, rooms.level()); }
     const bird = see("game")?.dot;
     dot.hidden = !bird || (rooms.open() && rooms.level() !== bird.level);
     if (bird && !dot.hidden) goose.setLngLat(toLngLat(bird.x, bird.y));

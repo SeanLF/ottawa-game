@@ -41,6 +41,15 @@ for (const h of HALLS.flatMap((one) => one.cities.map((style) => { const h = sta
   test(`${h.name}: he comes from the front door into every room`, () => {
     for (const r of h.rooms) { const [x0, y0, x1, y1] = r.box, z = h.street + heightOf(h, r.level); assert.ok(reached.filter(([x, y, f]) => x > x0 && x < x1 && y > y0 && y < y1 && Math.abs(f - z) < 0.1).length > Math.min(20, (x1 - x0) * (y1 - y0) * 1.5), `no way into ${r.name}`); }
   });
+  test(`${h.name}: where he comes to from the map there is a floor under him and nothing round him`, () => {
+    for (const r of h.rooms) {
+      if (!r.stand) continue;
+      const [x, y] = r.stand.at, z = h.street + heightOf(h, r.level);
+      assert.ok(reached.some(([a, b, f]) => Math.hypot(a - x, b - y) < STEP && Math.abs(f - z) < 0.1), `he cannot walk on from ${r.name}`);
+      assert.ok(rounds.every((o) => o.level !== r.level || Math.hypot(o.at[0] - x, o.at[1] - y) > o.r + BODY), `something stands in his way in ${r.name}`);
+      assert.ok(plan.stories.find((s) => s.level === r.level)?.walls.every((w) => off(w, ...page([x, y])) > BODY), `${r.name}: he comes to in a wall`);
+    }
+  });
   test(`${h.name}: the walls hold him, there is no way out beside the door`, () => {
     for (const [x, y] of reached) assert.ok(apart(plan.outline, ...page([x, y])) === 0, `he stands outside at ${x.toFixed(1)}, ${y.toFixed(1)}`);
   });

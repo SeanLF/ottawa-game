@@ -8,10 +8,10 @@
   "levels": [{ "level": 1, "z": 0 }, { "level": 0, "z": -3.4 }],
   "rooms": [
     { "id": "front", "name": "Front hall", "level": 1, "box": [-7.2, 0.9, 7.2, 22], "high": 7.6, "walls": "stone", "floor": "marble", "ceiling": { "kind": "beams", "across": 4, "along": 6, "deep": 0.55 }, "courses": [6.9] },
-    { "id": "waiting", "name": "General Waiting Room", "level": 0, "box": [-20.1, 32.1, 20.1, 49.3], "high": 21.25, "walls": "stone", "floor": "marble", "ceiling": { "kind": "barrel", "radius": 6.7, "spring": 14.55, "bays": [{ "at": -13.3, "radius": 5.4 }, { "at": 0, "radius": 5.4 }, { "at": 13.3, "radius": 5.4 }] }, "courses": [12.6], "foot": 0.5 },
+    { "id": "waiting", "name": "General Waiting Room", "level": 0, "box": [-20.1, 32.1, 20.1, 49.3], "high": 21.25, "walls": "stone", "floor": "marble", "ceiling": { "kind": "barrel", "radius": 6.7, "spring": 14.55, "bays": [{ "at": -13.3, "radius": 5.4 }, { "at": 0, "radius": 5.4 }, { "at": 13.3, "radius": 5.4 }] }, "courses": [12.6], "foot": 0.5, "stand": {"at": [0, 36.5], "turn": 90} },
     { "id": "passage", "name": "Passage", "level": 0, "box": [-13.8, 50.2, -7.8, 66], "high": 4.6, "walls": "stone", "floor": "marble", "ceiling": { "kind": "beams", "across": 2, "along": 5, "deep": 0.3 } },
     { "id": "lobby", "name": "Senate lobby", "level": 0, "box": [-18, 66.7, -8, 85.2], "high": 4.6, "walls": "wood", "floor": "marble", "ceiling": { "kind": "beams", "across": 3, "along": 5, "deep": 0.3 } },
-    { "id": "chamber", "name": "Senate Chamber", "level": 0, "box": [-7.3, 66.7, 20.4, 85.2], "high": 11.6, "walls": "wood", "floor": "carpet", "ceiling": { "kind": "arc", "spring": 9.6, "ribs": 8 } }
+    { "id": "chamber", "name": "Senate Chamber", "level": 0, "box": [-7.3, 66.7, 20.4, 85.2], "high": 11.6, "walls": "wood", "floor": "carpet", "ceiling": { "kind": "arc", "spring": 9.6, "ribs": 8 }, "stand": {"at": [-1.8, 76], "turn": 0} }
   ],
   "ways": [
     { "box": [-4.2, 29.6, 4.2, 32.1], "level": 0, "high": 8.8, "round": true },

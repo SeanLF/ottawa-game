@@ -83,6 +83,13 @@ test("with one leaf they only watch, from two on they shoot, and never from afar
   assert.ok(two.fired > 8 && two.hits > 0 && two.hits < two.fired);
   assert.ok(run(30, (t) => him({ leaves: 2, x: v * t, vx: v })).hits < two.hits);
 });
+test("who crouches is seen from half as far, and what covers him takes the shots", () => {
+  const near = (seen: number): number => { let far = 0; for (let x = 0; x < 130; x += 5) { const { hunt } = hunted({ ...NONE, up: 90, called: true, seen: 100, all: [{ id: 0, x, y: 0, z: 40, vx: 0, vy: 0, vz: 0, face: 0, ring: 0, sees: false, looks: 0, fires: Infinity, home: false, fell: null, lies: null }] }, him({ seen }), flat, 100, STEP, dice()); if (hunt.all[0].sees) far = x; } return far; };
+  assert.ok(near(0.5) > 0 && near(0.5) < near(1) * 0.6);
+  const open = run(40, () => him({ leaves: 5 })), safe = run(40, () => him({ leaves: 5, hides: () => true }));
+  assert.ok(open.hits > 0 && safe.fired > 0);
+  assert.equal(safe.hits, 0);
+});
 test("one that is hit falls, breaks once, lies there and is gone, and the next one takes its time", () => {
   const begun = run(12, () => him({ leaves: 1 })), [one] = begun.hunt.all, down = { hunt: downed(begun.hunt, one.id, { x: 1, y: 0 }, 1, begun.t), t: begun.t };
   const soon = run(rules.again - 1, () => him(), flat, down), later = run(rules.again + 1, () => him(), flat, down), last = run(rules.lies + 5, () => him(), flat, down);

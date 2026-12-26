@@ -44,6 +44,7 @@ import { houses } from "./houses";
 import { type Inside, inside } from "./inside";
 import { type Buildings, buildings } from "./inside/buildings";
 import * as justice from "./inside/justice";
+import type { Stand } from "./inside/rooms";
 import { roomy } from "./landing";
 import { around } from "./around";
 import { landmarks } from "./landmarks";
@@ -54,9 +55,12 @@ import { placed as standing } from "./placed";
 import { forest, sprout } from "./plants";
 import { aimer, flooring } from "./player/aim";
 import { hands } from "./player/hands";
+import { crouched } from "./player/crouch.ts";
 import { fair } from "./player/beat.ts";
 import { fade } from "./player/fade";
 import { smear } from "./player/smear";
+import { around as shelter, boxesOf } from "./player/cover.ts";
+import { standing as halted } from "./harm/standing";
 import { pace } from "./player/pace";
 import { behind } from "./behind";
 import { rows } from "./player/move";
@@ -249,7 +253,7 @@ const rung = alarms(scene);
 const gardens: { now: Awaited<ReturnType<typeof yards>> | null } = afterwards("yards", () => outskirts.then((out) => yards(scene, { height: out.height, near: out.near, hide: out.hide, stuff: () => stuff.now, clock: () => uni.uT.value })));
 const cutting = fade(canvas, beat.surface), streaks = smear(renderer);
 const soil = paving(land);
-const walker = player({ blocks, land: { ...land, height: (x, y) => { const z = land.height(x, y); return z === null ? null : z + (groomed.now?.over(x, y) ?? 0); } }, camera, mall: (x, y) => indoor?.at(x, y) ?? null, rides: () => [...(wheels.now?.rides ?? []), ...(buses.now?.rides ?? []), ...frost.small()], named: (box) => wheels.now?.named(box) ?? "bus", yields: (box, dx, dy) => { const street = wheels.now, one = street?.rides.find((r) => r === box); if (!street || !one) return 1; const mine = share(weightOf(walker.pose().ride), heft(one)); if (mine < 1) street.nudge(one, dx * (1 - mine), dy * (1 - mine)); return mine; }, decks, people: () => crowd.now?.people ?? [], walks: started().then(() => pause(1500)).then(walks), far: (x, y) => beyond.now?.height(x, y) ?? null, ready: (x, y) => { const i = Math.floor(x / CELL), j = Math.floor(y / CELL); return sourced(i, j) ? doors.ready(i, j) === 1 : beyond.now?.there(x, y) ?? false; }, fade: cutting, ice: iceAt, paved: soil.paved, foots: (x, y) => levelAt(floor, x, y) });
+const walker = player({ blocks, land: { ...land, height: (x, y) => { const z = land.height(x, y); return z === null ? null : z + (groomed.now?.over(x, y) ?? 0); } }, camera, mall: (x, y) => indoor?.at(x, y) ?? null, rides: () => [...(wheels.now?.rides ?? []), ...(wheels.now?.stands() ?? []), ...(buses.now?.rides ?? []), ...frost.small()], named: (box) => wheels.now?.named(box) ?? "bus", yields: (box, dx, dy) => { const street = wheels.now, one = street?.rides.find((r) => r === box); if (!street || !one) return 1; const mine = share(weightOf(walker.pose().ride), heft(one)); if (mine < 1) street.nudge(one, dx * (1 - mine), dy * (1 - mine)); return mine; }, decks, people: () => crowd.now?.people ?? [], walks: started().then(() => pause(1500)).then(walks), far: (x, y) => beyond.now?.height(x, y) ?? null, ready: (x, y) => { const i = Math.floor(x / CELL), j = Math.floor(y / CELL); return sourced(i, j) ? doors.ready(i, j) === 1 : beyond.now?.there(x, y) ?? false; }, fade: cutting, ice: iceAt, paved: soil.paved, foots: (x, y) => levelAt(floor, x, y) });
 feet.now = treads(() => { const deck = deckAt(me.x, me.y); return { room: inDoors(), ice: walker.onIce(), deck: deck !== null && Math.abs((walker.eye() ?? 0) - deck) < 1, roof: me.lift > 1.5, on: soil.under(me.x, me.y), snow: uni.uSeason.value.x, dream: me.dream > 0.5, past: past() }; });
 mall = late("mall", (inDoors() ? Promise.resolve() : opened().then(() => wait(2500)).then(() => comes(HALLS))).then(() => inside(scene, renderer, camera, () => (indoor?.at() ?? null) === mall.now)).then((m) => { if (me.indoors !== null && !indoor?.elsewhere()) walker.stand(m.walk.story(me.indoors).floor); return m; }).catch((e) => { if (!indoor?.elsewhere()) me.indoors = null; throw e; }));
 indoor = buildings({ outdoors: scene, renderer, camera, mall: () => mall.now, past, stand: walker.stand, blocks: stand, height: land.height, frees: (at, out) => stuff.now?.frees(at, out) ?? (() => {}) });
@@ -259,7 +263,7 @@ const sitting = resting(walker), shops = shopping({ mall: halls, room: () => ind
 const wall = (x: number, y: number): boolean => land.roof(x, y) > me.lift || !dry(floor, x, y);
 let gameWalks: number[][] = [];
 void walks().then((all) => { gameWalks = all; }, () => {});
-const site: Stage = { mall: halls, floorLevel: () => (mall.now?.holds() ? me.indoors ?? null : null), walks: () => gameWalks, roads: ways, water: (x, y) => land.wet(x, y) !== null, highway: (x, y) => shutAt(x, y, floor.height(x, y) ?? 0), crowd: () => crowd.now, built: (x, y) => land.at(x, y) !== undefined, player: () => (inDoors() || me.lift > 3 ? null : { x: me.x, y: me.y, still: walker.speed() < 0.2, rides: walker.pose().ride !== null }), free: (x, y) => !land.solid(x, y) && dry(floor, x, y), shops: (x, y) => blocks.get(`${Math.floor(x / CELL)},${Math.floor(y / CELL)}`)?.signs ?? [],
+const site: Stage = { mall: halls, howLow: () => crouched().much, floorLevel: () => (mall.now?.holds() ? me.indoors ?? null : null), walks: () => gameWalks, roads: ways, water: (x, y) => land.wet(x, y) !== null, highway: (x, y) => shutAt(x, y, floor.height(x, y) ?? 0), crowd: () => crowd.now, built: (x, y) => land.at(x, y) !== undefined, player: () => (inDoors() || me.lift > 3 ? null : { x: me.x, y: me.y, still: walker.speed() < 0.2, rides: walker.pose().ride !== null }), free: (x, y) => !land.solid(x, y) && dry(floor, x, y), shops: (x, y) => blocks.get(`${Math.floor(x / CELL)},${Math.floor(y / CELL)}`)?.signs ?? [],
   view: { scene, camera, breaks: { struck: (from, to, reach) => (inDoors() ? null : knocks.struck(from, to, reach)), pane: (at, to, much) => (inDoors() ? null : knocks.pane(at, to, much)), warms: () => { knocks.warms(); } }, hit: (px, py) => hit(px, py), ray: (from, way, far) => ray(from, way, far), seize: (to) => pointer.seize(to), wall, push: (dx, dy) => { if (passes(wall, me.x, me.y, me.x + dx, me.y + dy)) { me.x += dx; me.y += dy; } }, warm: async (things) => { for (const o of things) await renderer.compileAsync(o, camera, scene); } }, street: () => wheels.now, pose: walker.pose, turn: walker.turn, throws: walker.throws, rises: walker.rises, machines: frost.small, lends: frost.lends, above: { top: (x, y) => (land.height(x, y) ?? 0) + Math.max(0, land.roof(x, y)), covered: () => { const { z } = walker.pose(), over = [deckAt(me.x, me.y), past() ? null : overAt(me.x, me.y)]; return inDoors() || roofAt(me.x, me.y, z) !== null || over.some((lid) => lid !== null && lid > z + 2); }, buses: () => coaches(buses.now?.rides ?? []) }, brings: (x, y) => leave(x, y), docks: (to) => { walker.binds(to !== null); if (to) { Object.assign(me, { x: to.x, y: to.y, lift: 0, indoors: to.level, tilt: 0 }); walker.stand(to.z); walker.turn(to.look); } }, rolling: () => [...(wheels.now?.rides ?? []), ...(buses.now?.rides ?? []), ...frost.small()], stands: stands(() => stuff.now?.list), ground: (x, y) => land.height(x, y) ?? me.lift, posts: land.posts }, play = games(site), takes = taking(site);
 const bars = drinking({ walker, counter: () => { const at = indoor?.at()?.till(walker.eye() ?? 0); return at?.kind === "bar" && !serves(at); }, signs: () => (past() ? aged.now?.up.values() ?? [] : [...blocks.values()].filter((b) => Math.hypot(b.i * CELL + HALF - me.x, b.j * CELL + HALF - me.y) < CELL * 1.2)), ground: (x, y) => land.height(x, y), free: site.free, fade: cutting, leaves: () => takes.law.leaves() });
 const city = growth(blocks, { raise: async (i, j, was) => { const [marks, kinds] = await known; await laid.catch(() => null); return doors.block(await raise(i, j, { scene, marks, kinds, books: put.books, at: (x, y) => blocks.get(`${x},${y}`), read: (lot) => homes.draws(lot) && !put.books.redone(lot.own) }, was), was !== undefined); }, raze: (b) => raze(b, scene), goal: walker.trip, speed: walker.drift, covered: () => curtain.phase !== "open" });
@@ -321,6 +325,7 @@ input.on("later", () => later(1));
 input.on("earlier", () => later(-1));
 input.on("season", () => world.set({ month: (world.get().month % 12) + 1 }));
 input.on("jump", walker.jump);
+input.on("crouch", walker.crouches);
 input.on("bail", walker.bail);
 clockwork();
 
@@ -372,14 +377,22 @@ let rest = true, street = "", ahead = 0, lifted = Infinity, nearby = 0, placed =
 const townAt = (x: number, y: number) => cellsWithin(x, y, NEAR, CELL).every(([i, j]) => !sourced(i, j) || city.failed(i, j) || doors.ready(i, j) > 0);
 /** Metres from which a jump to a place that does not stand yet goes behind the loading screen. */
 const LONG = 500;
+const hide = (to: { x: number; y: number }): void => { if (curtain.phase !== "open") return; paint(performance.now()); cover.close(shot(), to); curtain = closed(performance.now()); lifted = shoot = Infinity; };
 const leave: typeof walker.leave = (x, y, down = true, more = {}) => {
   const open = curtain.phase === "open";
   if (open && (Math.hypot(x - me.x, y - me.y) < LONG || townAt(x, y))) { walker.leave(x, y, down, more); return; }
-  if (open) { paint(performance.now()); cover.close(shot(), { x, y }); curtain = closed(performance.now()); lifted = shoot = Infinity; }
+  hide({ x, y });
   me.indoors = null;
   walker.put(x, y, { ...more, lift: more.lift ?? (down ? 0 : me.lift) });
 };
-const ui = chrome({ me, still, tiles: blocks, busy: city.busy, decks, go: leave, enter: walker.enter, there: (x, y) => (land.at(x, y) !== undefined ? true : !land.coming(x, y) && (beyond.now?.there(x, y) ?? false)), mall: halls, house: () => (inDoors() ? indoor?.at() ?? null : null), clearSpot: land.clearSpot, solid: land.solid, turn, tour: walker.trip, speed: walker.speed, street: () => walker.indoors()?.label(walker.eye() ?? 0) ?? put.books.named(me.x, me.y) ?? street, roads: ways, shown: () => curtain.phase === "open", share: () => curtain.share });
+/** Into a room of a hall, however far away: behind the loading screen he comes to its front door, and from there into the room. */
+const arrive = (to: Stand): void => {
+  const { x, y } = justice.stepsOf(to.hall) ?? to;
+  hide({ x, y });
+  me.indoors = null;
+  walker.put(x, y, { then: () => { indoor?.admit(to); if (to.look !== null) walker.turn(to.look); } });
+};
+const ui = chrome({ me, still, tiles: blocks, busy: city.busy, decks, go: leave, enter: walker.enter, arrive, there: (x, y) => (land.at(x, y) !== undefined ? true : !land.coming(x, y) && (beyond.now?.there(x, y) ?? false)), mall: halls, house: () => (inDoors() ? indoor?.at() ?? null : null), clearSpot: land.clearSpot, solid: land.solid, turn, tour: walker.trip, speed: walker.speed, street: () => walker.indoors()?.label(walker.eye() ?? 0) ?? put.books.named(me.x, me.y) ?? street, roads: ways, shown: () => curtain.phase === "open", share: () => curtain.share });
 known.catch(() => ui.broken());
 const probe = probing({ asked: ask.has("probe"), minds: lean && !still });
 const nerd = stats(renderer, () => ({ blocks: blocks.size, growing: city.busy.size, built: city.took(), fronts: [...blocks.values()].filter((t) => t.fronts?.group).length, x: me.x, y: me.y, height: (walker.eye() ?? 0) + me.lift, speed: walker.speed(), scale: sharp, finished: beat.finished() })), log = report(renderer, still, buildOf(mine), probe.told), start = performance.now();
@@ -394,7 +407,7 @@ const needed = (): Part[] => {
   const count = (name: string, good: (b: Block) => boolean): Part => ({ name, all, done: standing.filter(good).length });
   return [
     { name: "blocks", all, done: standing.length }, count("shown", (b) => doors.ready(b.i, b.j) > 0), count("houses", (b) => homes.state(b.i, b.j) !== "making"), count("shop fronts", (b) => !lacksFronts(b, me.x, me.y)),
-    ...[...systems].filter(([name]) => HOLD.has(name) || (name === "mall" && inDoors())).map(([name, done]) => ({ name, all: 1, done: Number(done) })), { name: "plants", all: 1, done: Number(grown) }, { name: "last pieces", all: 1, done: Number(doors.coming(NEAR) === 0) },
+    ...[...systems].filter(([name]) => HOLD.has(name) || (name === "mall" && inDoors() && !indoor?.elsewhere())).map(([name, done]) => ({ name, all: 1, done: Number(done) })), ...(indoor?.elsewhere() ? [{ name: "hall", all: 1, done: Number(indoor.at()?.ready() ?? false) }] : []), { name: "plants", all: 1, done: Number(grown) }, { name: "last pieces", all: 1, done: Number(doors.coming(NEAR) === 0) },
   ];
 };
 const survey = (): void => {
@@ -477,6 +490,7 @@ const prepare = (raw: number, dt: number, now: number): void => {
   find(now);
   survey();
   log.part("city");
+  if (inDoors()) safe("mall", () => { indoor?.step(dt, walker.eye() ?? 0, 0, []); }, undefined);
   beyond.now?.step(AT_ONCE, shown(), null, doors.ready, true);
   log.part("beyond");
   doors.step(raw, city.busy.keys(), grown, homes.state);
@@ -491,6 +505,7 @@ listens();
 const talk = murmur(), band = music(), din = rumbles(), hisOwn = own(), breath = airs({ wet: (x, y) => land.wet(x, y) !== null, green: (x, y) => soil.under(x, y) === "bare", lamp: () => neon?.now?.close(me.x, me.y) ?? Infinity }), CYCLES = new Set<string>(["bike", "ebike", "cargo"]);
 /** What gives way to him in the streets, and the signal of his ride. */
 const knocks = crashes({ things: () => stuff.now, pose: walker.pose, body: takes.body, level: (x, y) => levelAt(floor, x, y), out: () => !inDoors() && me.lift < 1.6 && !walker.trip() && !walker.pose().fly && !walker.seated(), rams: walker.rams, dims: (spots) => { wheels.now?.dims(spots); }, scene, warm: (things) => site.view!.warm(things), blocks: stand, homes: () => homes.up, fronts: () => indoor?.glass() ?? [], ray });
+shelter.now = () => { const him = walker.pose(); return him.ride || inDoors() ? null : { him, between: { walls: walker.walls(), cars: boxesOf([...(wheels.now?.rides ?? []).filter((r) => r.fleet !== "bikes"), ...halted(), ...(buses.now?.rides ?? [])], him), struck: (from, way, reach) => knocks.struck(from, way, reach) } }; };
 const calls = calling({ scene, pose: walker.pose, gong: () => walker.aboard()?.rings ?? null, crowd: () => crowd.now, street: () => wheels.now });
 /** Everything that lives, in the order it moves. What is `out` of doors rests while he is inside. */
 const LIFE: readonly { name: string; out: boolean; part: (dt: number, out: boolean) => void }[] = [

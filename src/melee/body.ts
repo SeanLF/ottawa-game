@@ -83,7 +83,7 @@ export const body = async (scene: THREE.Scene, shape: THREE.BufferGeometry, look
   /** In a jump his legs and hips are those of the jump, and his arms stay on what he holds. */
   const leaps = ({ cells, hips: at }: Jumped): void => { for (const bone of lower) for (let q = 0; q < 12; q += 1) far.cells[bone * 12 + q] = THREE.DataUtils.toHalfFloat(cells[bone * 12 + q]); far.hips.copy(at); };
   const hold: Hold = {
-    figure: { ...far.figure, play: (a, x, b = a, y = x, k = 0, jump = null) => { if (jump) leaps(jump); else legs(a, x, b, y, k); upper(far.cells, far.hips); far.figure.fresh(); far.figure.play(ONLY, 0); } }, floor: far.floor, /** On a ride his eyes go back to the road between two blows. */ aims: () => hands.mount === null || busy,
+    figure: { ...far.figure, play: (a, x, b = a, y = x, k = 0, jump = null) => { if (jump) leaps(jump); else legs(a, x, b, y, k); upper(far.cells, far.hips); far.figure.fresh(); far.figure.play(ONLY, 0); } }, floor: far.floor, /** On a ride his eyes go back to the road between two blows. */ aims: () => hands.mount === null || busy, swings: true,
     rides: (whole, cells, feel) => {
       whole.updateWorldMatrix(true, false);
       sees.set(Math.cos(me.look), 0, -Math.sin(me.look)).transformDirection(back.copy(whole.matrixWorld).invert());

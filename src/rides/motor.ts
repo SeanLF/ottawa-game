@@ -2,6 +2,8 @@ import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { uni } from "../core";
+import { beacons } from "../beacons";
+import { workLights, WORKS_LIST } from "../street/works";
 import { lever } from "../crawler.ts";
 import { pitch, start, steer, sway, travel } from "../people/motion";
 import { worn } from "../player/taken.ts";
@@ -15,7 +17,7 @@ import { arm } from "./arm.ts";
 import { nodded } from "./knock.ts";
 import { beside, lowered } from "./window.ts";
 
-const LISTS = ["index", "school-1", "police-1", "rescue-1", "machines-4"], SMOOTH = 8, SLOW = 0.2, BRAKES = -0.9;
+const LISTS = ["index", "school-1", "police-1", "rescue-1", WORKS_LIST, "machines-4"], SMOOTH = 8, SLOW = 0.2, BRAKES = -0.9;
 /** The makes of the street, each from the list it stands in. */
 let makes: Promise<Vehicle[]> | null = null;
 const listed = (): Promise<Vehicle[]> => (makes ??= Promise.all(LISTS.map(async (name) => { const r = await fetch(`/models/rides/${name}.json?3`); if (!r.ok) throw new Error(`${name}.json ${r.status}`); return r.json() as Promise<Vehicle[]>; })).then((all) => all.flat()));
@@ -27,6 +29,7 @@ export const motor = async (scene: THREE.Scene, { model, paint = "#8d9499", knoc
   const plough = make.lamps !== undefined && make.lamps.length > 0, { cars, shade, shapeAt, shadeAt, harm } = await garage(scene, new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), [make], 1, plough), base = make.base ?? (make.front - make.rear) * 0.6, reach = [make.front * 0.62, make.rear * 0.62];
   const place = new THREE.Matrix4(), tilt = new THREE.Matrix4(), turn = new THREE.Quaternion(), dive = new THREE.Quaternion(), at = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1), up = new THREE.Vector3(0, 1, 0), side = new THREE.Vector3(1, 0, 0), tone = new THREE.Vector4(), colour = new THREE.Color();
   const panes = models.get(make.id)?.panes ?? [], glass = beside(panes), down = lowered();
+  const lamps = model === "tow-truck" ? beacons(scene) : null;
   let his: Awaited<ReturnType<typeof arm>> | null = null, asked = false;
   let shown = false, pull = 0, v = 0, slope = 0, roll = 0, move = start(0, 0);
   cars.setGeometryIdAt(0, shapeAt[0]);
@@ -34,7 +37,8 @@ export const motor = async (scene: THREE.Scene, { model, paint = "#8d9499", knoc
   cars.visible = shade.visible = false;
   return (dt, p) => {
     if ((p !== null) !== shown) { shown = p !== null; cars.setVisibleAt(0, shown); shade.setVisibleAt(0, shown); cars.visible = shade.visible = shown; if (p) { move = start(p.face, 0); v = pull = 0; } else { harm.clean(0); his?.(dt, null, null, 0); } }
-    if (!p) return;
+    lamps?.begin();
+    if (!p) { lamps?.end(); return; }
     const c = Math.cos(p.face), s = Math.sin(p.face), [front, rear] = reach.map((d) => p.under(p.x + c * d, p.y + s * d)), rise = THREE.MathUtils.clamp((front - rear) / (reach[0] - reach[1]), -0.35, 0.35), k = dt ? 1 - Math.exp(-SMOOTH * dt) : 0;
     if (dt) { pull += ((p.ahead - v) / dt - pull) * k; v = p.ahead; slope += (rise - slope) * k; roll += v * dt; move = travel(move, p.face, Math.max(0, v), pull, dt); }
     const { tip, lift } = nodded(knock, p.nod), stops = pull < BRAKES || Math.abs(v) < SLOW;
@@ -42,6 +46,9 @@ export const motor = async (scene: THREE.Scene, { model, paint = "#8d9499", knoc
     const armed = hold.astride !== null && glass >= 0;
     if (armed && !asked) { asked = true; arm(scene).then((made) => { his = made; }).catch((e: unknown) => { console.warn("no arm out of the window", String(e)); }); }
     his?.(dt, armed ? place : null, armed ? panes[glass] : null, p.face);
+    const flash = lamps && model && workLights(model, uni.uT.value, false);
+    if (flash) lamps.put(place, flash, false);
+    lamps?.end();
     cars.setMatrixAt(0, place);
     shade.setMatrixAt(0, place);
     shade.visible = uni.uNight.value < 0.8;

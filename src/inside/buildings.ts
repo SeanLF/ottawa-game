@@ -12,6 +12,7 @@ import { knock } from "./knock";
 import { calls } from "./justice";
 import { LEVEL } from "./layout";
 import type { Point } from "./plan";
+import type { Stand } from "./rooms";
 import { cities } from "./premises";
 import { portal } from "./portal";
 import { street } from "./street";
@@ -55,6 +56,14 @@ export const buildings = ({ outdoors, renderer, camera, mall, past, stand, block
   calls.ready = (id) => { const s = sites.find((one) => one.h.id === id); return s?.now?.ready() === true && s.now.style === style(); };
   return {
     at,
+    /** Puts him into a room of a hall, however far away he was. Its walls hold him from the first moment, and `ready` tells when it can be seen. */
+    admit: ({ hall: id, level, x, y, z, look, tilt }: Stand): void => {
+      const s = sites.find((one) => one.h.id === id);
+      if (!s || !stood(s)) return;
+      s.now ??= build(s);
+      Object.assign(me, { x, y, lift: 0, indoors: level, look: look ?? me.look, tilt });
+      stand(z);
+    },
     /** Whether he is in a hall of this list, and not in the Rideau Centre. */
     elsewhere: (): boolean => inn() && (row.holds() || sites.some((s) => s.now !== null && s.now.holds())),
     draw: (city: World): void => { row.fronts(); const h = inn() ? at() : great(), more = inn() ? [] : row.peek(); if (h) { h.draw(city, more); return; } city(camera); if (more.length) lens().draw(camera, more, false); },

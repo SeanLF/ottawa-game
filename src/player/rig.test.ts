@@ -1,3 +1,5 @@
+import { flanks } from "./reach.ts";
+import rides from "./rides.json" with { type: "json" };
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as THREE from "three";
@@ -15,4 +17,11 @@ test("whoever is held down is seen from outside at once and stays so, also with 
     const { far, beyond } = held(wall, seconds);
     assert.ok(far > 1.5 && !beyond, `wall ${wall} m behind, after ${seconds.toFixed(2)} s: ${far.toFixed(2)} m off${beyond ? ", behind the wall" : ""}`);
   }
+});
+
+test("behind a timber truck the camera never sits in the logs, even with a tram right behind it", () => {
+  const camera = new THREE.PerspectiveCamera(), view = rig(camera), truck = rides["timber-truck"], shot = truck.shot as Shot;
+  const tram = { x: -8.6, y: 0, dx: 1, dy: 0, front: 3, rear: -3, wide: 2.6 };
+  for (let k = 0; k < 200; k += 1) view.step(1 / 60, { x: 0, y: 0, z: 1.6, look: 0, tilt: 0, lean: 0, speed: 0, shot, zoom: null, wide: 0 }, { walls: [], sides: flanks([tram], 0, 0, 0), ground: () => 0, posts: [], lid: () => null });
+  assert.ok(camera.position.x < -truck.long, `${camera.position.x} is in the load of ${truck.long}`);
 });

@@ -4,7 +4,7 @@ import { drones as rules } from "./law.ts";
 
 export interface At { x: number; y: number; z: number }
 export interface Flyer extends At { id: number; vx: number; vy: number; vz: number; face: number; /** Its own place on the ring round him, as an angle. */ ring: number; sees: boolean; /** Seconds until it looks again. */ looks: number; /** When it shoots next. */ fires: number; /** It is called back. */ home: boolean; /** Since when it falls, and since when it lies there broken. */ fell: number | null; lies: number | null }
-export interface Him extends At { vx: number; vy: number; /** None in a city without drones, near the War Memorial, or when he is caught. */ leaves: number; /** So high over the ground. */ lift: number; /** Indoors or under a roof. */ covered: boolean }
+export interface Him extends At { vx: number; vy: number; /** None in a city without drones, near the War Memorial, or when he is caught. */ leaves: number; /** So high over the ground. */ lift: number; /** Indoors or under a roof. */ covered: boolean; /** The share of the distance from which he is noticed, less than 1 when he crouches. */ seen?: number; /** The share of the shots that would meet him, less than 1 when he is low. */ hit?: number; /** Whether a wall, a car or a thing of the street stops a shot from there at that part of him. */ hides?: (from: At, part: Part) => boolean }
 /** `up`: since when he is high enough for them. `seen` and `last`: when and where one of them saw him last. */
 export interface Hunt { up: number | null; called: boolean; seen: number; last: At; next: number; made: number; all: readonly Flyer[] }
 export const NONE: Hunt = { up: null, called: false, seen: 0, last: { x: 0, y: 0, z: 0 }, next: 0, made: 0, all: [] };
@@ -64,12 +64,12 @@ export const hunted = (h: Hunt, him: Him, top: Top, t: number, dt: number, luck:
     if (d.fell !== null) { const now = fallen(d, top, t, dt); if (d.lies === null && now.lies !== null) broke.push(now); return now; }
     const home = d.home || left <= 0;
     if (!home) left -= 1;
-    const looks = d.looks - dt, far = off(d, him), sees = home || him.covered || far > rules.eyes ? false : looks < 0 ? clear(d, { x: him.x, y: him.y, z: him.z + HEAD }, top) : d.sees, now = flown({ ...d, home, sees, looks: looks < 0 ? LOOKS : looks }, him, last, top, dt);
+    const looks = d.looks - dt, far = off(d, him), sees = home || him.covered || far > rules.eyes * (him.seen ?? 1) ? false : looks < 0 ? clear(d, { x: him.x, y: him.y, z: him.z + HEAD }, top) : d.sees, now = flown({ ...d, home, sees, looks: looks < 0 ? LOOKS : looks }, him, last, top, dt);
     if (!sees || leaves < rules.armed || far > rules.range) return { ...now, fires: Infinity };
     if (now.fires === Infinity) return { ...now, fires: t + health.aim.settles * (0.7 + luck() * 0.6) };
     if (t < now.fires) return now;
     fired.push(now);
-    if (luck() < odds(far, fast) * rules.sways) hits.push(where(luck()));
+    if (luck() < odds(far, fast) * rules.sways * (him.hit ?? 1)) { const part = where(luck()); if (!him.hides?.(now, part)) hits.push(part); }
     return { ...now, fires: t + health.aim.each * (0.6 + luck() * 0.8) };
   }).filter((d) => (d.lies !== null ? t - d.lies < rules.lies : d.fell !== null || (d.home ? off(d, him) < rules.from : d.sees || off(d, him) < rules.loses)));
   const there = all.filter((d) => d.fell === null && !d.home), sight = there.some((d) => d.sees);

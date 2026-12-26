@@ -12,6 +12,7 @@ import { lampsOf } from "../street/rescue";
 import { type Signals, signals } from "../street/signals";
 import type { Traffic } from "../traffic";
 import { world } from "../world";
+import { workModel, works } from "../street/works";
 
 const YIELDS = 0.3;
 interface Site { scene: THREE.Scene; pose: () => { x: number; y: number; z: number; face: number; speed: number; ride: string | null }; /** What he drives from its seat and what has a gong of its own. */ gong: () => (() => void) | null; crowd: () => Folk | null; street: () => Traffic | null }
@@ -30,8 +31,9 @@ export const calling = (site: Site) => {
       if (urges && r.fleet === "cars" && !r.team && r.dx * dx + r.dy * dy > 0.5 && ahead(from, r, far, numbers.aside)) r.urged = t + numbers.urges;
     }
   };
+  const hornOf = (ride: string): (typeof calls)[string] | undefined => workModel(ride) ? { ...calls.truck, rate: works.models[ride].horn } : calls[ride];
   const calls2 = (ride: string, long: boolean): void => {
-    const row = calls[ride], t = uni.uT.value;
+    const row = hornOf(ride), t = uni.uT.value;
     if (!row) return;
     const clip = long ? row.long ?? row.sound : row.sound;
     if (clip) say(clip, undefined, { rate: row.rate });
@@ -58,8 +60,9 @@ export const calling = (site: Site) => {
       input.layer("riding", on);
       const { now, does } = pressed(press, on && input.hold("signal") > 0.3, t);
       press = now;
-      if (on && ride !== "walk" && calls[ride]?.sound) wants(calls[ride].sound);
-      const own = sirens[model() ?? ""], police = on && own !== undefined, says = !on ? "" : guided(ride === "walk" ? "Bell" : calls[ride]?.act ?? "", police, wails);
+      const horn = hornOf(ride);
+      if (on && ride !== "walk" && horn?.sound) wants(horn.sound);
+      const own = sirens[model() ?? ""], police = on && own !== undefined, says = !on ? "" : guided(ride === "walk" ? "Bell" : horn?.act ?? "", police, wails);
       if (!says !== !signal.says) signal.since = t;
       Object.assign(signal, { says, siren: police });
       if (does && gong && ride === "walk") gong();
