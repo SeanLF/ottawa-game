@@ -108,14 +108,14 @@ export const armed = (crowd: Folk, view: Site["view"], law: { /** The same for t
     known: (): boolean => inner?.knows() ?? false,
     /** That house, while he is in it. */
     siege: (): Siege | null => inner?.siege() ?? null,
-    step: (dt: number, on: boolean, { house, may }: { /** The house he is in, and whether he could hold something there. */ house: Inside | null; may: boolean } = { house: null, may: false }): void => {
+    step: (dt: number, on: boolean, { house, may, stands }: { /** The house he is in, and whether he could hold something there. */ house: Inside | null; may: boolean; /** Not in the air: on a roof the triggers aim and fire too. */ stands: boolean } = { house: null, may: false, stands: true }): void => {
       room = house;
       const t = uni.uT.value, quiet = hushed(), within = may && !quiet, ready = (on || within) && !quiet && peaceful(mine()) && barOn(world.get().ride, mine()) === null;
       if (quiet && !rests && out()) refuses();
       bleed(t);
       const sinks = input.hold("sink") > 0.3;
-      came = carried(came, sinks, me.lift >= LOW || world.get().ride !== "walk");
-      const aims = input.hold("aim") > 0.3 || (input.device() === "pad" && world.get().ride === "walk" && sinks && !came && me.lift < LOW);
+      came = carried(came, sinks, !stands || world.get().ride !== "walk");
+      const aims = input.hold("aim") > 0.3 || (input.device() === "pad" && world.get().ride === "walk" && sinks && !came && stands);
       if (ready && aims && !waits(t)) { lowers = t + LOWERS; if (!within) fetch(); }
       if (ready && !within && out()) fetch();
       const drawn = ready && (out() || t < lowers);
