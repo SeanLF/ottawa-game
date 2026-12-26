@@ -43,8 +43,8 @@ import { bind, type Link, see, type SheetName, store, TABS, useView } from "./vi
 
 const first = makeSpec(false, "playstation", false), statsSpec = first("stats"), gameSpec = first("game");
 export interface Deeds { /** Takes him to something that stands somewhere. */ visit: (x: number, y: number) => void; /** A place in the menu. */ open: (to: Link) => void; sheet: (name: SheetName) => void; tell: () => void; link: () => void; north: () => void; lesson: Lesson }
-const Tip = ({ says, action = "", side, children }: { says: string; action?: string; side?: "top" | "bottom" | "left"; children: ReactElement }) => (
-  <Tooltip><TooltipTrigger render={children} /><TooltipContent side={side}>{says}<Keys action={action} /></TooltipContent></Tooltip>
+const Tip = ({ says, action = "", side, off = false, children }: { says: string; action?: string; side?: "top" | "bottom" | "left"; off?: boolean; children: ReactElement }) => (
+  <Tooltip disabled={off}><TooltipTrigger render={children} /><TooltipContent side={side}>{says}<Keys action={action} /></TooltipContent></Tooltip>
 );
 
 /** The small map can be switched off in Comfort; the large one always opens. */
@@ -71,7 +71,7 @@ const Where = () => {
   const when = useSyncExternalStore(city.on, now);
   const bare = useBare(), place = useView("place"), size = useView("map"), named = useView("named");
   return (
-    <div data-map={size} className={cn(sized, named && "info", "[anchor-name:--where] pointer-events-none! absolute right-3.5 bottom-[calc(.875rem+var(--bars))] mb-2 h-auto! px-1 transition-[width,translate,bottom,top] duration-220 ease-sheet motion-reduce:transition-none max-sm:bottom-[calc(var(--foot)+var(--bars))] thumbs:top-[calc(var(--h)+1.2rem+var(--bars))] thumbs:max-sm:top-[calc(var(--h)+4.6rem+var(--bars))] thumbs:right-auto! thumbs:bottom-auto! thumbs:left-3.5 thumbs:translate-y-0!", !bare && "translate-y-[calc(-1*var(--h))]", size === "large" && "hidden")}>
+    <div data-map={size} className={cn(sized, named && "info", "[anchor-name:--where] pointer-events-none! absolute right-3.5 bottom-[calc(.875rem+var(--bars))] mb-2 h-auto! px-1 transition-[width,translate,bottom,top] duration-220 ease-sheet motion-reduce:transition-none max-sm:bottom-[calc(var(--foot)+var(--bars))] thumbs:top-[calc(var(--h)+1.2rem+var(--bars))] thumbs:right-auto! thumbs:bottom-auto! thumbs:left-3.5 thumbs:translate-y-0!", !bare && "translate-y-[calc(-1*var(--h))]", size === "large" && "hidden")}>
       <p ref={bind("work")} className="thumbs:hidden mb-0.5 text-right thumbs:text-left text-[0.8125rem] leading-tight text-balance empty:hidden" />
       <p className="mb-0.5 text-right text-[0.8125rem] leading-tight tabular-nums thumbs:hidden">{when}</p>
       <div className="flex justify-end gap-2 thumbs:justify-start">
@@ -81,16 +81,16 @@ const Where = () => {
   );
 };
 /** What the Mounties hold against him stands over the map, where their dots are. */
-const Hunted = () => { const size = useView("map"), bare = useBare(); return <div data-map={size} className={cn(sized, "pointer-events-none! absolute right-3.5 bottom-[calc(.875rem+var(--bars))] h-auto! max-sm:bottom-[calc(var(--foot)+var(--bars))] thumbs:top-3.5 thumbs:right-auto! thumbs:bottom-auto! thumbs:left-3.5 thumbs:translate-y-0!", !bare && "translate-y-[calc(-1*var(--h))]", size === "large" && "hidden")}><Leaves className="absolute right-0 bottom-13 w-max thumbs:right-auto thumbs:bottom-auto thumbs:left-[calc(100%+1rem)] thumbs:top-0 thumbs:flex-row-reverse" /></div>; };
+const Hunted = () => { const size = useView("map"), bare = useBare(); return <div data-map={size} className={cn(sized, "pointer-events-none! absolute right-3.5 bottom-[calc(.875rem+var(--bars))] h-auto! max-sm:bottom-[calc(var(--foot)+var(--bars))] thumbs:top-3.5 thumbs:right-auto! thumbs:bottom-auto! thumbs:left-3.5 thumbs:translate-y-0!", !bare && "translate-y-[calc(-1*var(--h))]", size === "large" && "hidden")}><Leaves className="absolute right-0 bottom-13 thumbs:right-auto thumbs:bottom-auto thumbs:left-[calc(100%+.75rem)] thumbs:top-0 thumbs:max-sm:top-14.5 thumbs:low:top-15" /></div>; };
 const MapCard = ({ chart, north }: { chart: MiniMap; north: () => void }) => {
-  const bare = useBare(), size = useView("map"), held = useView("held"), pad = useView("device") === "pad", large = size === "large", /** On a full screen map its buttons are those of the rest of the screen. */ knob = large && "compact:size-10! compact:rounded-full!", drawn = useView("drawn");
+  const bare = useBare(), size = useView("map"), held = useView("held"), finds = useView("finding"), pad = useView("device") === "pad", large = size === "large", /** On a full screen map its buttons are those of the rest of the screen. */ knob = large && "compact:size-10! compact:rounded-full!", drawn = useView("drawn");
   return (
     <Card role="region" aria-label="Map" data-map={size} onPointerEnter={chart.enter} onPointerLeave={chart.leave} className={cn(sized, "absolute right-3.5 bottom-[calc(.875rem+var(--bars))] z-10 gap-0 rounded-xl bg-[#f4f2ed] py-0 dark:bg-[#23262a] shadow-lift ring-0 transition-[width,height,bottom] duration-220 ease-sheet contain-strict has-[canvas:focus-visible]:shadow-aim motion-reduce:transition-none max-sm:bottom-[calc(var(--foot)+var(--bars))] data-[map=large]:bottom-[calc(var(--foot)+var(--under))] thumbs:data-[map=small]:top-3.5 thumbs:data-[map=small]:right-auto thumbs:data-[map=small]:bottom-auto thumbs:data-[map=small]:left-3.5", large && "compact:fixed! compact:inset-0! compact:z-20 compact:rounded-none compact:transition-none", bare && "invisible")}>
       {!drawn && <Skeleton className="absolute inset-0 rounded-none motion-reduce:animate-none" />}
       <div ref={(e) => { e?.append(chart.element); }} className="contents" />
       {large && pad && <span className="pointer-events-none absolute top-1/2 left-1/2 grid size-9 -translate-1/2 place-items-center rounded-full border-4 border-ring text-ring shadow-[0_0_0_2px_#fff,inset_0_0_0_2px_#fff,0_3px_10px_#0005]"><Sf name="plus" className="size-4.5" /></span>}
       <div className={cn("pointer-events-none absolute inset-0 *:pointer-events-auto", large && "compact:top-[calc(env(safe-area-inset-top)+.4375rem)] compact:right-[max(.4375rem,calc(var(--side-r)-.4375rem))] compact:bottom-[max(.4375rem,calc(env(safe-area-inset-bottom)-.4375rem))] compact:left-[max(.4375rem,calc(var(--side-l)-.4375rem))]")}>
-        {large && pad && <Cues actions={["pan", "zoom", "upper lower", "choose", "search", "close"]} className="pointer-events-none! absolute right-1.75 bottom-1.75 flex w-max max-w-[calc(100%-9rem)] flex-wrap justify-end gap-x-4 gap-y-1 rounded-full bg-card px-3.5 py-1.5 text-xs font-medium shadow-lift" />}
+        {large && pad && !finds && <Cues actions={["pan", "zoom", "upper lower", "choose", "search", "close"]} className="pointer-events-none! absolute right-1.75 bottom-1.75 flex w-max max-w-[calc(100%-9rem)] flex-wrap justify-end gap-x-4 gap-y-1 rounded-full bg-card px-3.5 py-1.5 text-xs font-medium shadow-lift" />}
         <Levels className={cn("absolute right-1.75 bottom-1.75 max-h-[calc(100%-6rem)] overflow-y-auto", large && pad && "bottom-13")} />
         <div className="absolute bottom-1.75 left-1.75 flex gap-1.25">
           {!pad && <div className={cn("flex rounded-[7px] shadow-lift", large ? "compact:rounded-full" : "thumbs:hidden")}>
@@ -105,7 +105,7 @@ const MapCard = ({ chart, north }: { chart: MiniMap; north: () => void }) => {
         </div>
         <Tip says="Look north" side="left"><Button variant="pill" size="corner" aria-label="Look north" onClick={north} className={cn("absolute top-1.75 left-1.75", large ? [knob, "compact:right-1.75 compact:left-auto", pad ? "compact:top-21" : "compact:top-25.75"] : pad ? "hidden" : "thumbs:hidden")}><Sf ref={bind("needle")} name="location.north.fill" className="size-3.75 text-(--compass)" /></Button></Tip>
         {!pad && <Tip says="Street View here" side="left"><Button variant="pill" size="corner" aria-label="Street View here" onClick={() => window.open(streetView(me.x, me.y, me.look), "_blank", "noopener,noreferrer")} className={cn("absolute top-10 right-1.75 touch:top-12", large ? [knob, "compact:top-13.75!"] : "thumbs:hidden")}><Sf name="figure.stand" className="size-4" /></Button></Tip>}
-        <div className={cn("absolute top-1.75 right-1.75 flex", !large && "thumbs:hidden")}>{(large || !pad) && <Tip says={large ? "Make the map small" : "Make the map large"} action="map" side="left"><Button variant="pill" size="corner" className={cn(knob)} aria-label={large ? "Make the map small" : "Make the map large"} aria-expanded={large} onClick={chart.toggle}><Sf name={large ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right"} className="size-4.25" /></Button></Tip>}<Sign action="map" className={cn(!large && "static mt-0 translate-x-0")} /></div>
+        <div className={cn("absolute top-1.75 right-1.75 flex", !large && "thumbs:hidden")}>{(large || !pad) && <Tip says={large ? "Make the map small" : "Make the map large"} action="map" side="left"><Button variant="pill" size="corner" className={cn(knob)} aria-label={large ? "Make the map small" : "Make the map large"} aria-expanded={large} onClick={chart.toggle}><Sf name={large ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right"} className="size-4.25" /></Button></Tip>}<Sign action="map" className={cn(!large && pad && "static mt-0 translate-x-0")} /></div>
       </div>
     </Card>
   );
@@ -136,7 +136,7 @@ export const Overlay = ({ world, chart, deeds }: { world: World; chart: MiniMap;
           <Keep><Cash /></Keep>
           <Keep><MapCard chart={chart} north={deeds.north} /></Keep>
           <div className={cn("pointer-events-none! absolute top-3.5 right-3.5 z-20 flex items-start gap-2 *:pointer-events-auto", large && "compact:right-15.5 compact:[&>div:not(:first-child)]:hidden")}>
-            <div aria-hidden={pad && !finds} className={kept(!pad || finds)}><Keep><Search world={world} visit={chart.visit} clear={() => deeds.sheet("none")} page={(to) => stands(deeds, to)} /></Keep><Sign action="search" off={off} className="left-4.5" /></div>
+            <div aria-hidden={pad && !finds} className={kept(!pad || finds)}><Tip says="Search" action="search" side="bottom" off={finds}><div><Keep><Search world={world} visit={chart.visit} clear={() => deeds.sheet("none")} page={(to) => stands(deeds, to)} /></Keep></div></Tip><Sign action="search" off={off} className="left-4.5" /></div>
             <div inert={pad} className={cn(kept(!pad), "thumbs:max-lg:hidden")}><Keep><Tell /></Keep></div>
             <div inert={pad && sheet !== "world"} className={kept(!pad || sheet === "world")}><Tip says="World" action="world" side="bottom"><Button ref={sun} variant="pill" size="round" aria-label="World" aria-expanded={useView("sheet") === "world"} onClick={() => deeds.sheet(see("sheet") === "world" ? "none" : "world")}><Sf name="sun.max" /></Button></Tip></div>
             <div className="relative flex"><Tip says="Menu" action="menu" side="bottom"><Button variant="pill" size="round" aria-label="Menu" onClick={() => deeds.open(leads() ?? { tab: "game" })}><Sf name="line.3.horizontal" /></Button></Tip><Keep><Waits /></Keep><Sign action="menu" off={off} beside="line.3.horizontal" /></div>

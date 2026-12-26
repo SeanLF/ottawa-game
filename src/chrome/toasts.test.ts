@@ -38,3 +38,16 @@ test("a level waits as an achievement does, has no voice, and the newest of a sk
   pass(2000);
   assert.deepEqual([shown, heard], [["Cycling 3"], []]);
 });
+test("plain news stands one at a time, and nothing is lost while it waits", () => {
+  pass(20000);
+  const shown: string[] = [], ends: (() => void)[] = [];
+  mock.method(toasts, "add", (t: { title: string; onClose?: () => void }) => { shown.push(t.title); if (t.onClose) ends.push(t.onClose); return ""; });
+  busy(false);
+  for (const title of ["A", "B", "C"]) post({ title });
+  const first = shown.length;
+  ends.at(-1)?.(); pass(1000);
+  ends.at(-1)?.(); pass(1000);
+  ends.at(-1)?.(); pass(1000);
+  assert.ok(first <= 1);
+  assert.deepEqual(shown, ["A", "B", "C"]);
+});

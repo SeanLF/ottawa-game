@@ -37,7 +37,7 @@ export const Board = ({ press, more }: { press: (name: string) => void; more: { 
         {board.map((r, row) => sides.map((side) => r[side].map((k, n) => cap(k, side, row, n))))}
         {sides.map(thumb)}
       </div>
-      <div className="mt-2 flex flex-wrap justify-between gap-x-3 gap-y-1">
+      <div className="mt-2 grid grid-cols-3 gap-x-3 gap-y-1">
         <Hint actions={["lefthand", "righthand"]} says="Choose" /><Hint actions={["lefttype", "righttype"]} says="Type" /><Hint actions={["space"]} /><Hint actions={["erase"]} />
         {more.map(({ action, says }) => <Hint key={action} actions={[action]} says={says} />)}
       </div>
