@@ -18,13 +18,14 @@ import rows from "./parts.json" with { type: "json" };
 import { ages } from "./ages.ts";
 import type { Costume } from "./costumes.ts";
 import type { Bones } from "./fitted.ts";
+import { childOf } from "./young.ts";
 import { keyOf, pure, type Recipe, tailor, worn } from "./recipe.ts";
 
 /** Everything that he is drawn from. */
 export interface Look {
   /** Whose coats and sleeves he has, from the library. */ person: string; /** Whose face he has, and whether the hair around it is that person's too. */ face: string; whole: boolean; row: Row; hers: boolean; map: THREE.Texture;
   /** Whose skeleton it is, how large he is drawn beside a grown person, and how broad for that. */ bones: Bones; tall: number; slim: number;
-  /** Whose bare arms he has. */ arms: string; /** How much of the width of his sheet the picture of a body has. */ narrow: number;
+  /** Whose bare arms he has, and the picture they are painted from. */ arms: string; skin: THREE.Texture; /** How much of the width of his sheet the picture of a body has. */ narrow: number;
   /** What he has on instead of his own clothes. */ costume: Costume | null;
   /** In his own clothes. */ summer: THREE.BufferGeometry;
   /** In a coat, or in the clothes of the 1890s. */ in: (model: string) => Promise<THREE.BufferGeometry>;
@@ -40,8 +41,8 @@ const skulls = (): Promise<Skulls> => once("skulls in coats", () => json<Skulls>
 export const measured = (): Promise<Table> => once("what was measured", () => json<Table>(`${rows.files}.json`));
 /** Somebody of the library as the crowd draws him. */
 export const library = async (id: string): Promise<Look> => {
-  const [map, summer, middles, { people }] = await Promise.all([sheet(id), shape(id), skulls(), rounds()]), { known, skull, size } = headOf(id, { middles, rounds: people });
-  return { person: id, face: id, whole: true, arms: id, narrow: 1, row: rowOf(known), hers: isHers(id), bones: isHers(id) ? "hers" : "his", tall: 1, slim: 1, costume: null, map, summer, in: (model) => shape(`${id}-${model}`), skull, size };
+  const small = childOf(id), [map, summer, middles, { people }, bare] = await Promise.all([sheet(id), shape(id), skulls(), rounds(), small ? sheet(small.arms) : null]), { known, skull, size } = headOf(id, { middles, rounds: people });
+  return { person: id, face: id, whole: true, arms: small?.arms ?? id, skin: bare ?? map, narrow: 1, row: rowOf(small ? id : known), hers: isHers(id), bones: small ? (isHers(id) ? "girl" : "boy") : isHers(id) ? "hers" : "his", tall: 1, slim: 1, costume: null, map, summer, in: (model) => shape(`${id}-${model}`), skull: small?.skull ?? skull, size: small?.size ?? size };
 };
 
 const numbers = (g: THREE.BufferGeometry, name: string, size: number, by = 1): Float32Array => { const a = g.getAttribute(name), out = new Float32Array(a.count * size); for (let k = 0; k < a.count; k += 1) for (let d = 0; d < size; d += 1) out[k * size + d] = a.getComponent(k, d) * by; return out; };
@@ -84,7 +85,7 @@ const mixed = async (r: Recipe): Promise<Look> => {
   drops(MOST);
   rests = window.setTimeout(() => { drops(0); }, AWHILE);
   return {
-    person: donor, face: r.face, whole: false, arms: r.top, narrow: rows.cells.top[1] * 1.5, row: rowOf(donor), hers, bones: hers ? "hers" : "his", tall: 1, slim: 1, costume, map: hand.texture, summer, skull: skull.at, size: skull.size,
+    person: donor, face: r.face, whole: false, arms: r.top, narrow: rows.cells.top[1] * 1.5, row: rowOf(donor), hers, bones: hers ? "hers" : "his", tall: 1, slim: 1, costume, map: hand.texture, skin: hand.texture, summer, skull: skull.at, size: skull.size,
     in: (model) => {
       const made = coats.get(model) ?? Promise.all([shape(`${donor}-${model}`), rows.bare.includes(r.trousers) && r.trousers in people ? shape(`${r.trousers}-${model}`) : null]).then(([g, legs]) => {
         const old = model !== "coat-3", own = costume?.model === model ? costume : null, hat = own?.hat ?? (table.olden.people as Record<string, { hat: string | false } | undefined>)[donor]?.hat, was: Skull = { at: middles[donor].skull, size: people[donor].skull.size };
@@ -97,7 +98,7 @@ const mixed = async (r: Recipe): Promise<Look> => {
 };
 let last: { key: string; look: Promise<Look> } | null = null;
 /** The same person as large as people of his age are. */
-const aged = (r: Recipe) => (look: Look): Look => ({ ...look, tall: ages[r.age].size, slim: ages[r.age].slim });
+const aged = (r: Recipe) => (look: Look): Look => ({ ...look, costume: worn(r), tall: ages[r.age].size, slim: ages[r.age].slim });
 /** How he looks with these choices. What cannot be put together is drawn as somebody of the library who wears the same: he is never without a body. */
 export const lookOf = (r: Recipe): Promise<Look> => {
   const key = keyOf(r), same = pure(r);
