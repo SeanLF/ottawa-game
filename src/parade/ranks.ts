@@ -90,3 +90,9 @@ export const nowOf = ({ paces, quiet }: March, t: number, out: Now = { along: 0,
 };
 /** Where one of them is then. The first pipers walk at the head of the way, `rank` counts from them backwards. */
 export const stand = ({ way }: March, { along }: Now, { rank, file }: Pick<Marcher, "rank" | "file">, out?: Place, rows = table): Place => placeAt(way, along + (Math.max(...rows.people.map((p) => p.rank)) - rank) * rows.ranks, file * rows.files, out);
+/** How many seconds into the march they first come so near to him: 0 when they never do. */
+export const meets = (march: March, him: { x: number; y: number }, near = 55): number => {
+  const spot: Place = { x: 0, y: 0, face: 0, pace: 1 };
+  for (let t = 0; t < march.halts; t += 1) { stand(march, nowOf(march, t), { rank: 0, file: 0 }, spot); if (Math.hypot(spot.x - him.x, spot.y - him.y) < near) return t; }
+  return 0;
+};

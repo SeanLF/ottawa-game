@@ -2,9 +2,10 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import bank from "../sound/bank.json" with { type: "json" };
 import { DRUMS, handAt, STICKS, STRIKES } from "./hold.ts";
-import { beatAt, marchOf, nowOf, pieces, placeAt, stand, table, wayOf } from "./ranks.ts";
+import { beatAt, marchOf, meets, nowOf, pieces, placeAt, stand, table, wayOf } from "./ranks.ts";
 import { dueOf, idle, turned } from "./when.ts";
 import { minds } from "./watching.ts";
+import shows from "../events/shows.json" with { type: "json" };
 
 const MEMORIAL = { x: 87.407, y: 342.872 }, near = (a: number, b: number, by: number, says?: string): void => { assert.ok(Math.abs(a - b) <= by, `${says ?? ""} ${a} is not ${b}`); };
 const marches = Object.entries(table.ways).map(([name, way]) => [name, marchOf(way)] as const);
@@ -76,4 +77,11 @@ test("people stop beside the band, never in the lane before it", () => {
 });
 test("the tunes are in the bank with their source and a free licence", () => {
   for (const { clip } of pieces) { const row = bank.find((b) => b.id === clip); assert.ok(row && /^Public domain|^CC/.test(row.licence) && row.from.startsWith("https://"), clip); }
+});
+test("whoever comes by the search has them march toward him, near enough to see and not past him yet", () => {
+  const hill = marchOf(table.ways.hill), [x, y, look] = shows.found.find((e) => e.id === "pipes")!.see, t = meets(hill, { x, y }), p = stand(hill, nowOf(hill, t), { rank: 0, file: 0 }), far = Math.hypot(p.x - x, p.y - y);
+  assert.ok(far > 35 && far < 56, `${far}`);
+  assert.ok(((p.x - x) * Math.cos(look) + (p.y - y) * Math.sin(look)) / far > 0.85, "he looks at them");
+  assert.ok(hill.halts - t > 25, `${hill.halts - t} s of marching left`);
+  assert.equal(meets(hill, { x: 5000, y: 0 }), 0);
 });

@@ -12,12 +12,12 @@ import { layers, world } from "../world";
 import fits from "./fits.json";
 import { type Gear, GEAR, look, shapeOf } from "./gear";
 import { handAt, STICKS } from "./hold.ts";
-import { type March, marchOf, type Marcher, nowOf, type Place, stand, table } from "./ranks.ts";
+import { type March, marchOf, type Marcher, meets, nowOf, type Place, stand, table } from "./ranks.ts";
 import { tunes } from "./tune.ts";
 import { dueOf, idle, turned } from "./when.ts";
 import { watching } from "./watching.ts";
 
-const LESSON = "march-1", SUIT = "band-1", ROUND = 24, FINE = 96, SHOWN = 170, TOOLS = 85, STEER = 1.5, WIDE = 1.1;
+const LESSON = "march-1", SUIT = "band-1", ROUND = 24, FINE = 96, SHOWN = 170, TOOLS = 85, STEER = 1.5, WIDE = 1.1, LEAPS = 40, FRESH = 15;
 /** Tunic, sash, boots; 2 is the sash of the one who leads. */
 const WEAR: Wear = [0xb0161c, 0x10131f, 0x0f0f12, 1 + 8], LEADS: Wear = [0xb0161c, 0x10131f, 0x0f0f12, 1 + 2 + 8];
 interface One { of: Marcher; kind: number; act: number[]; prior: number[]; place: Place; z: number | null; fit: (typeof fits)["Male_Adult"]; acts: { stands: number; marks: number; walks: number }; hands: Matrix4[][] }
@@ -27,6 +27,8 @@ const handsOf = (does: Marcher["does"]): Matrix4[][] => ([1, -1] as const).flatM
 export const parade = async (scene: Scene, height: (x: number, y: number) => number | null, crowd: () => Folk | null) => {
   const folk = await company(scene), tune = tunes(), marches = new Map<string, March>(), rounds: { x: number; y: number; z: number; r: number; stuck: boolean }[] = [], none: typeof rounds = [], now = nowOf(marchOf(table.ways.hill), 0);
   let turn = idle(), men: One[] | null = null, asked = false, tools: Map<Gear, InstancedMesh> | null = null, was = -1;
+  /** Where he was, and since when he is here: whoever has just arrived finds them on their way to him, and not at home. */
+  const here = { x: 1e9, y: 1e9, since: 0 };
   const of = (way: string): March => { const had = marches.get(way) ?? marchOf(table.ways[way]); marches.set(way, had); return had; };
   const musters = async (): Promise<void> => {
     await folk.learn(LESSON);
@@ -66,11 +68,14 @@ export const parade = async (scene: Scene, height: (x: number, y: number) => num
     step: (t: number): void => {
       const dt = was < 0 ? 0 : Math.min(0.25, Math.max(0, t - was)), { month, hour } = world.get(), { rain, snowing } = skies(), wet = Math.max(rain, snowing), old = past() || me.dream > 0, due = old ? null : dueOf({ month, hour, day: day().day, wet }), march = turn.way ? of(turn.way) : due ? of(due) : null;
       was = t;
+      if (Math.hypot(me.x - here.x, me.y - here.y) > LEAPS) here.since = t;
+      here.x = me.x; here.y = me.y;
       if (!march) { if (rounds.length) rests(); turn = turned(turn, dt, { due, over: 0, wet: false, sees: false }); return; }
       nowOf(march, turn.way ? turn.since : 0, now);
       const mid = table.people.reduce((n, p) => n + p.rank, 0) / table.people.length, centre = stand(march, now, { rank: mid, file: 0 }, middle), far = Math.hypot(centre.x - me.x, centre.y - me.y);
       if (old) turn = idle();
-      else if (men || turn.way) turn = turned(turn, dt, { due, over: march.over, wet: wet > table.wet, sees: inView(me, centre, { close: 30, far: table.sees, high: 40 }) });
+      else if (men || turn.way) turn = turned(turn, dt, { due, over: march.over, wet: wet > table.wet, sees: !(turn.way === null && t - here.since < FRESH) && inView(me, centre, { close: 30, far: table.sees, high: 40 }) });
+      if (turn.way && turn.since === 0 && t - here.since < FRESH) turn.since = meets(march, me);
       if (!men) { if (!asked && far < table.reach) { asked = true; musters().catch((e: unknown) => { asked = false; console.warn("no band", String(e)); }); } return; }
       rests();
       if (!turn.way || !layers().people) return;
