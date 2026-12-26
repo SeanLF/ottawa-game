@@ -28,7 +28,9 @@ import { dents, wronged } from "../harm/harm.ts";
 import { jolted, standing } from "../harm/standing";
 import { hum, voiceOf } from "../rides/hum.ts";
 import { halts, jumps, struck } from "./struck.ts";
-import { chosen, young } from "../you/who";
+import { chosen, tiny, years, young } from "../you/who";
+import { small } from "../player/small.ts";
+import { hoist } from "./hoist.ts";
 import { mayRide, TOO_SMALL } from "../you/young.ts";
 import { aftermath } from "../people/aftermath.ts";
 import { deeds } from "../people/harm.ts";
@@ -75,7 +77,7 @@ import { beside, headway, landing, meant, rides, type Spot } from "./taking.ts";
 import { wanted } from "./wanted.ts";
 import { whistle } from "./whistle.ts";
 
-export type Site = Pick<Stage, "built" | "crowd" | "player" | "free" | "street" | "pose" | "turn" | "stands" | "ground" | "posts" | "view" | "rolling" | "throws" | "pushes" | "rises" | "brings" | "docks" | "machines" | "lends" | "above" | "under">;
+export type Site = Pick<Stage, "yard" | "built" | "crowd" | "player" | "free" | "street" | "pose" | "turn" | "stands" | "ground" | "posts" | "view" | "rolling" | "throws" | "pushes" | "rises" | "brings" | "docks" | "machines" | "lends" | "above" | "under">;
 type Loose = Folk["herd"][number];
 /** The cargo bikes that stand about in Solarpunk are there to be taken. */
 const cargo = (): Stand[] => loan.map(({ x, y, turn }, seed) => ({ kind: "cargo", x, y, face: turn, seed }));
@@ -218,8 +220,13 @@ export const taking = (site: Site) => {
     last = { ...at, speed: 0, ahead: 0, drift: 0, ride: mount.ride };
   };
   /** A car, a horse or a plane is not for a child. It gets told so, and whoever is on duty and sees it brings it home. */
+  /** What a toddler can lift. One it puts down in the road is seen to like any car that somebody left there. */
+  const strong = hoist({ street: () => site.street() ?? null, yard: (x, y, d) => site.yard?.(x, y, d) ?? null, free: (x, y) => site.free(x, y), ground: (x, y) => site.ground(x, y), people: () => site.crowd()?.people ?? [], may: (model) => rides.takes[model]?.ride === "car", stays: (one) => { stay(one, rides.takes[one.model].says, () => site.street()?.parked.includes(one) ?? false, () => { site.street()?.unpark(one); }, "took"); } });
+  const mighty = (pose = site.pose()): boolean => tiny() && !pose.ride && !pose.sits && !me.indoors && me.lift < 0.3 && world.get().game === "none";
+  let lifted: string | null = null;
   const tooSmall = (): boolean => { note({ symbol: "", says: TOO_SMALL }, SHOW); if (minded()) law.small(); return true; };
   const take = (): boolean => {
+    if (strong.holds() || mighty()) { const done = strong.press(site.pose()); if (done === null) note({ symbol: "", says: "No room for it here" }, SHOW); else if (done) { hush(); if (strong.holds()) happen("power", "lift"); } if (done !== false) return true; }
     if (young() && !jet.now && ((!near && !last.ride && jets.hint()) || (near && !mayRide(chosen().age, mountOf(near).ride)))) return tooSmall();
     if (boards()) return true;
     /** On a carriage the same key lets him down again. */
@@ -541,6 +548,7 @@ export const taking = (site: Site) => {
         if (text !== noted) { noted = text; notes(text); }
       }
       const crowd = site.crowd(), pose = site.pose(), own = taken.now, here = site.player();
+      if (strong.holds()) strong.step(dt, pose, years().size, tiny() && !pose.ride && !pose.sits && !small.led && !me.indoors && world.get().game === "none" && !past() && !me.dream, uni.uT.value);
       if (crowd && ruled !== crowd) { ruled = crowd; crowd.minds({ least: 0, begin: () => {}, of, placed: () => law.placed() }); gun = armed(crowd, site.view, { ...law, flyers: air.bodies, grounds: (id, way, push) => { air.down(id, way, push); if (minded()) law.notes("drone"); }, drawn: pulled, frees, cyclists: () => (site.street()?.rides ?? []).filter((r) => r.fleet === "bikes" && mayFall(r, r.rider !== null && !!rowOf(site.street()?.who(r) ?? "").spared)), unseats: (r, way) => { const street = site.street(), off = street && unseat(street, crowd, r, way); if (street && off?.bike) { const one = off.bike; stay(one, "", () => street.parked.includes(one), () => { street.unpark(one); }, "lies"); } return off?.who ?? null; } }, (what) => {
         if (what === "bang" && law.leaves()) law.notes(what); else did(what, true);
         if (what !== "memorial" || !minded()) return;
@@ -603,6 +611,7 @@ export const taking = (site: Site) => {
       /** On a carriage he reads how he gets down when he has just taken it, and whenever it stands. */
       if (wagon && ready) { if ((uni.uT.value - began < REMINDS || Math.abs(pose.ahead) < STANDS) && uni.uT.value - said > TELLS) { said = uni.uT.value; note({ symbol: "", says: "Get off", action: by() }, SHOW); } return; }
       if (plane) { if (other || uni.uT.value - said > TELLS) { said = uni.uT.value; note({ symbol: "", says: plane, action: by() }, SHOW); } return; }
+      if (tiny()) { const lifts = mighty(pose) ? (strong.holds() ? "Put it down" : strong.near(me)) : null, says = typeof lifts === "string" ? lifts : lifts ? `Lift the ${rides.takes[lifts.says].says}` : null; if (says) { if (uni.uT.value - said > TELLS || says !== lifted) { said = uni.uT.value; note({ symbol: "", says, action: by() }, SHOW); } lifted = says; return; } if (lifted) { lifted = null; hush(); } }
       if (!near) { if (was) hush(); said = 0; return; }
       const more = offered.second ?? (offered.fare ? "Ride along" : null);
       if (near !== was || more !== added || uni.uT.value - said > TELLS) {

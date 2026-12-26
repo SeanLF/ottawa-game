@@ -1,4 +1,5 @@
-import { chosen } from "../you/who";
+import { sneezes } from "../player/powers";
+import { chosen, tiny } from "../you/who";
 import { alarm } from "../alarm.ts";
 import { see, show } from "../chrome/view";
 import { input } from "../controls";
@@ -88,7 +89,7 @@ export const armed = (crowd: Folk, view: Site["view"], law: { is: (p: Person) =>
     if (rests) { made.stow(); asked = false; } else gun = made;
   };
   const fetch = (): void => { load().catch((e: unknown) => { asked = false; console.warn("no pistol", String(e)); }); };
-  input.on("draw", () => { if (rests || (!out() && waits(uni.uT.value))) return false; hand(!out()); lowers = -9; return true; });
+  input.on("draw", () => { if (tiny()) { sneezes(); return true; } if (rests || (!out() && waits(uni.uT.value))) return false; hand(!out()); lowers = -9; return true; });
   return {
     state: () => gun?.state() ?? null,
     step: (dt: number, on: boolean): void => {

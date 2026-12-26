@@ -78,7 +78,7 @@ export const figure = async (id: string, bones: number, frames: number, floor: T
   let build: Build | null = null;
   const tall = more.uTall.value, tell = (first: number, count: number, holds: boolean): void => { if (build) build.rewrite(cells, drawn, first, count, holds); rows.needsUpdate = true; };
   const fills = (): void => {
-    build = buildFor(body.bones, body.tall, sized === "real");
+    build = buildFor(body.bones, body.tall, sized === "real", !body.shape || sized === "here" ? body.shape ?? null : { ...body.shape, legs: 1, arms: 1 });
     tall.set(body.slim, 1, body.slim).multiplyScalar(sized === "here" ? body.tall : 1);
     drawn = build ? (drawn === cells ? new Uint16Array(cells.length) : drawn) : cells;
     rows.image.data = drawn;
