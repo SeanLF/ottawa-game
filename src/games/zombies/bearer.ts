@@ -55,7 +55,7 @@ export const recorded = async (scene: THREE.Scene, holds: string, load: (file: s
     const next = chosenKey();
     if (next === asked) return;
     asked = next;
-    lookOf(chosen()).then(async (look) => { const shape = await limb(look); if (next !== asked) return; hers = look.hers; arms.geometry.dispose(); arms.geometry = shape; skin.map = look.map; }).catch((e: unknown) => { console.warn("no arms for him", String(e)); });
+    lookOf(chosen()).then(async (look) => { const shape = await limb(look); if (next !== asked) return; hers = look.hers; arms.geometry.dispose(); arms.geometry = shape; skin.map = look.skin; }).catch((e: unknown) => { console.warn("no arms for him", String(e)); });
   };
   const limbsNow = (): void => {
     if (!hers) { limbs.forEach((k, i) => { his.cell(k, bones[i].matrixWorld); }); return; }

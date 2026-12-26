@@ -1,3 +1,4 @@
+import { young } from "../you/who";
 import { hush, note, see } from "../chrome/view";
 import { post } from "../chrome/toasts.ts";
 import { input } from "../controls";
@@ -37,7 +38,7 @@ export const drinking = ({ walker, counter, signs, ground, free, fade, leaves }:
   /** On his way into sleep: when the next thing happens, and the seat he will wake up on. */
   let sleep: { at: number; does: "sinks" | "lies" | "wakes"; seat: Seat | null } | null = null;
   const mine = (): boolean => offers !== "" && see("told") && see("notice").says === offers;
-  const may = (): boolean => { const { game, camera, ride } = world.get(); return see("ready") && game === "none" && camera !== "photo" && ride === "walk" && see("hand") === "empty" && !sleep && !leaves() && me.lift < 0.5 && (!walker.indoors() || counter()) && !walker.trip() && walker.speed() < door.pace && !offered.seated && !offered.now && !offered.prize && input.layers.every((l) => l === "thumb"); };
+  const may = (): boolean => { const { game, camera, ride } = world.get(); return see("ready") && game === "none" && camera !== "photo" && ride === "walk" && !young() && see("hand") === "empty" && !sleep && !leaves() && me.lift < 0.5 && (!walker.indoors() || counter()) && !walker.trip() && walker.speed() < door.pace && !offered.seated && !offered.now && !offered.prize && input.layers.every((l) => l === "thumb"); };
   const pour = () => { const { says: drink, price } = table.pours[world.get().style]; return { price, says: filled(says.buy, { drink, price: money(price, past()) }) }; };
   /** Does he stand at a bar that is open? */
   const here = (): boolean => {

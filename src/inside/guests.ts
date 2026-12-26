@@ -7,6 +7,8 @@ export interface Guest { x: number; y: number; z: number; face: number; act: "st
 export interface Rider { ramp: number; side: -1 | 1; at: number; act: string; turn: number; off: number; look: number }
 const lots = (seed: number) => () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
 const ROUND = [0.4, 0.4 + Math.PI / 2 + 0.12, 0.4 + Math.PI - 0.1, 0.4 + Math.PI * 1.5 + 0.06], CHAIR = 0.6, BODY = 0.27, LINE = 0.72, LOOK = 0.85, SOME = 40, WORK = new Set(["workbench", "sewing", "bed"]);
+/** Which of the people stands at the desk of a guarded door. */
+const KEEPER = "Male_Adult_08";
 const near = ([ax, ay, bx, by]: Segment, x: number, y: number) => { const dx = bx - ax, dy = by - ay, u = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(x - ax - dx * u, y - ay - dy * u); };
 const SEATS: Record<string, { spots: [a: number, b: number, turn?: number, /** Higher than a chair. */ up?: number][]; often: number; /** On how many of them, from the first, somebody may sit: before the others there is no food. */ fed?: number }> = { salon: { spots: [[0, 0.3, Math.PI]], often: 0.65 }, dine: { spots: [[-0.3, 0.66, Math.PI], [0.3, 0.66, Math.PI], [-0.3, -0.66], [0.3, -0.66]], often: 0.8 }, dine_two: { spots: [[-0.3, 0.66, Math.PI], [0.3, -0.66], [0.3, 0.66, Math.PI], [-0.3, -0.66]], often: 0.8, fed: 2 }, dine_free: { spots: [[0.3, 0.66, Math.PI], [-0.3, 0.66, Math.PI], [-0.3, -0.66], [0.3, -0.66]], often: 0.35, fed: 1 }, duo: { spots: [[0, 0.62, Math.PI], [0, -0.62]], often: 0.6 }, quad_garden: { spots: [[-0.3, 0.66, Math.PI], [0.3, 0.66, Math.PI], [-0.3, -0.66], [0.3, -0.66]], often: 0.6 }, booth: { spots: [[-0.33, 0.68, Math.PI], [0.33, 0.68, Math.PI], [-0.33, -0.68], [0.33, -0.68]], often: 0.7 }, perch: { spots: [-0.93, -0.31, 0.31, 0.93].flatMap((a): [number, number, number, number][] => [[a, 0.78, Math.PI, 0.3], [a, -0.78, 0, 0.3]]), often: 0.45 }, long_table: { spots: [-1.15, -0.4, 0.35, 1.1].flatMap((a): [number, number, number][] => [[a, 0.76, Math.PI], [a, -0.76, 0]]), often: 0.55 }, sewing: { spots: [[-0.42, 0.62, Math.PI]], often: 0.7 }, steps: { spots: [[-0.9, 0.38], [-0.2, 0.38], [0.7, 0.38]], often: 0.4 }, tree_big: { spots: [0.3, 1.4, 2.7, 4.1, 5.3].map((a): [number, number, number] => [Math.sin(a) * 1.6, Math.cos(a) * 1.6, a * -1]), often: 0.4 }, bench: { spots: [[-0.6, 0], [0, 0], [0.6, 0]], often: 0.5 }, sofa: { spots: [[-0.4, 0.05], [0.4, 0.05]], often: 0.55 }, armchair: { spots: [[0, 0.05]], often: 0.55 } };
 for (const id of ["duo", "booth", "perch"]) SEATS[`${id}_garden`] = SEATS[id];
@@ -27,6 +29,7 @@ export function* placing(s: Story, puts: readonly Put[], plan: Plan, seed = s.le
     const seat = SEATS[p.id];
     const eats = Boolean(seat && s.court && away(s, p.x, p.y) === 0);
     if (seat) for (const [a, b, turn = 0, up] of seat.spots.slice(0, seat.fed)) if (chance() < seat.often) { const [x, y] = from(p, a * (p.size ?? 1), b * (p.size ?? 1)); add(x, y, p.turn + turn, "sit", up); if (eats) out[out.length - 1].eats = true; if (p.id === "salon") add(...from(p, 0.42, 0.86), p.turn + Math.PI + 0.45, "talk"); }
+    if (p.id === "reception") { add(...from(p, 0.2, -0.75), p.turn, "stand"); Object.assign(out[out.length - 1], { always: true, body: KEEPER }); }
     if (WORK.has(p.id) && chance() < 0.55) { const [x, y] = from(p, (chance() - 0.5) * 0.8, -0.78); if (free(x, y, 0.2, p)) add(x, y, p.turn, chance() < 0.7 ? "phone" : "hear"); }
     if (p.id === "counter_hot" || p.id === "counter_till") {
       const till = p.id === "counter_till", hall = (x: number, y: number) => on(s.plates, x, y) && hard.every((w) => near(w, x, y) > BODY + 0.05 || s.rooms.some((r) => r.glass.includes(w))) && out.every((g) => Math.hypot(g.x - x, g.y - y) > 0.55), [cx, cy] = from(p, till ? 0.3 : (chance() - 0.5) * 0.9, -0.76);
@@ -40,7 +43,7 @@ export function* placing(s: Story, puts: readonly Put[], plan: Plan, seed = s.le
     if (p.id === "food_table" && chance() < 0.7) for (const a of ROUND) if (chance() < 0.6) { const [x, y] = from(p, Math.sin(a) * CHAIR, Math.cos(a) * CHAIR); add(x, y, Math.atan2(p.y - y, p.x - x), "sit"); }
   }
   for (const r of s.rooms) {
-    if (r.shut || !r.door) continue;
+    if (r.shut || !r.door || r.fitted) continue;
     const own = here.filter((p) => on(r.floor, p.x, p.y)), inside = ([x, y]: Point, but?: Put) => on(r.floor, x, y) && free(x, y, undefined, but);
     for (const till of own.filter((p) => p.id === "till")) {
       const back = from(till, 0.1, -0.75);

@@ -41,12 +41,12 @@ export const ready = (id: string): Recipe => ({ body: bodyOf(id), face: id, skin
 export const recipe = z.union([z.enum(ids).transform(ready), asked.transform(settled)]).default(() => ready(FIRST));
 export const keyOf = (r: Recipe): string => Object.values(r).join(" ");
 /** Whom the recipe comes to when nothing is changed: he has a mesh, coats and a place in the crowd already, and is drawn from those. Null for a mixture. */
-export const pure = (r: Recipe): string | null => (r.face in wardrobe.people && keyOf({ ...r, age: "adult", cane: false }) === keyOf(ready(r.face)) ? r.face : null);
+export const pure = (r: Recipe): string | null => (ages[r.age].young ? r.face : r.face in wardrobe.people && keyOf({ ...r, age: "adult", cane: false }) === keyOf(ready(r.face)) ? r.face : null);
 const coats = rows.coats as Record<string, string>;
 /** The costume that he has on, or null in his own clothes. */
 export const worn = (r: Recipe): Costume | null => (r.costume === "none" ? null : costumeOf(r.costume, r.body));
 /** Who of the library has the winter coat, the clothes of the 1890s and the sleeves that go with this top. */
-export const tailor = (r: Recipe): string => worn(r)?.person ?? pure(r) ?? coats[r.top] ?? r.top;
+export const tailor = (r: Recipe): string => ages[r.age].young ? r.face : worn(r)?.person ?? pure(r) ?? coats[r.top] ?? r.top;
 const of = <T,>(list: readonly T[], random: () => number): T => list[Math.min(list.length - 1, Math.floor(random() * list.length))];
 /** Somebody by chance: any face, a hair colour that people have, and clothes in their own colours about half of the time. */
 export const surprise = (random: () => number = Math.random, age: Age = "adult"): Recipe => {

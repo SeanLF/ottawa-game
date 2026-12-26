@@ -1,4 +1,6 @@
 import { DEAD, DIES, PLACED, SHINES, SPOTS } from "./dead.glsl.ts";
+import { EYED } from "./fine.glsl.ts";
+import heads from "./heads.json" with { type: "json" };
 import table from "./wardrobe.json" with { type: "json" };
 
 export interface Row { cut: string; light?: boolean; trousers?: boolean; hat?: boolean; scarf?: boolean; boots?: boolean; bare?: boolean; spared?: boolean }
@@ -33,18 +35,25 @@ export const indoors = ([coat, accent, trousers, on]: Wear, seed: number): Wear 
 export const swimsuit = (colour: number, whole: boolean): Wear => [-1 - colour, whole ? 1 : 0, 0, 0];
 const inks = (list: readonly string[]): string => list.map((c) => `vec3(${[1, 3, 5].map((k) => ((Number.parseInt(c.slice(k, k + 2), 16) / 255) ** 2.2).toFixed(4)).join()})`).join(), LEGS = inks(legs);
 /** Added to the pieces somebody wears: 128 for each of the seven steps of an illness, and grey hair. */
-export const ILL = 128, GREY = 1024;
+export const ILL = 128, GREY = 1024, /** And one more when the fine face is drawn, so that the old skin under it is not. */ BARE = 2048;
 /** Hair of any colour goes grey and keeps its locks. Loose strands have a sheet of their own; the rest is painted round the face, where it is what is dark outside the oval of eyes and mouth, and not the eyeballs in the lower corner. */
 const AGED = `if (vGarb > 0.03 && vGarb < 0.1 || vGarb > 0.3 && vGarb < 0.5) {
   const vec3 TONES3 = vec3(0.3, 0.59, 0.11); float light = dot(diffuseColor.rgb, TONES3), lock = light / max(0.004, dot(textureLod(map, vMapUv, 4.0).rgb, TONES3)), share = 1.0; vec2 q = vec2((vMapUv.x - 0.6667) * 3.0, vMapUv.y * 2.0);
   if (vGarb < 0.1) share = q.x < 0.0 || q.y > 1.0 || (q.y > 0.56 && q.x < 0.48) ? 0.0 : (1.0 - smoothstep(0.08, 0.16, light)) * smoothstep(0.9, 1.1, length((q - vec2(0.5, 0.34)) / 0.17));
   diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.41, 0.40, 0.39) * clamp(0.45 + 0.5 * lock, 0.3, 1.5), share);
 }`;
+/** How the hat of this model sits on the brow: 0 a knitted one, 1 one with a brim, 2 a bonnet. As in coats.mjs. */
+export const rimOf = (id: string, model: string): number => (model.includes("old") ? ((table.olden.people as Record<string, { hat?: string | false } | undefined>)[id]?.hat === "bonnet" ? 2 : 1) : model === "" || model.includes("coat") ? 0 : 1);
 /** In the 1890s the third colour is that of the skirt or the trousers, the second that of what is worn at the neck. */
 const OLDER = `if (uCut > 8.5) { float g = floor(garb + 0.5); if (g == 4.0 || g == 10.0) vDye = dyeOf(wear.z); else if (g == 5.0) vDye = vTwo.rgb; }`;
 export const FITTED = `
 const vec3 LEGS[${legs.length}] = vec3[${legs.length}](${LEGS});
-attribute float garb; attribute float puff; attribute vec4 wear; uniform vec3 uSkull; flat varying float vGarb; flat varying float vIll; flat varying vec3 vDye; flat varying vec4 vTwo; flat varying float vSwim; varying vec2 vRest; bool gone;
+#ifdef FINE
+const float garb = 0.0, puff = 0.0;
+#else
+attribute float garb; attribute float puff;
+#endif
+attribute vec4 wear; uniform vec3 uSkull; flat varying float vGarb; flat varying float vIll; flat varying vec3 vDye; flat varying vec4 vTwo; flat varying float vSwim; flat varying float vBare; varying vec2 vRest; bool gone;
 ${SPOTS}
 bool wears(float bit) { return mod(floor(wear.w / bit), 2.0) > 0.5; }
 vec3 dyeOf(float packed) { vec3 c = vec3(floor(packed / 65536.0), floor(mod(packed, 65536.0) / 256.0), mod(packed, 256.0)) / 255.0; return pow(c, vec3(2.2)); }
@@ -55,9 +64,12 @@ vec3 fitted(vec3 p) {
   gone = (g == 5.0 && !wears(2.0)) || ((g == 6.0 || g == 7.0) && !hat) || (g == 9.0 && !wears(8.0));
   if (g > 12.5) { gone = wears(g < 13.5 ? 8.0 : 1.0); g = 0.0; }
   if (g == 8.0 && !wears(4.0)) g = 0.0;
-  vGarb = g > 0.5 ? g : (hair() ? 0.25 : 0.0) + (wear.w < ${GREY}.0 ? 0.0 : hair() ? 0.1 : 0.05); vDye = g < 3.5 ? dyeOf(wear.x) : g < 4.5 ? vec3(0.42, 0.33, 0.24) : g < 7.5 ? dyeOf(wear.y) : g < 9.5 ? dyeOf(wear.z) : LEGS[int(mod(wear.w, ${ILL}.0) / 16.0)];
-  vTwo = vec4(dyeOf(wear.y), floor(mod(wear.w, ${ILL}.0) / 16.0)); vSwim = wear.x < -0.5 ? 1.0 + wear.y : 0.0; vRest = vec2(abs(position.x), position.y / uSkull.y); if (vSwim > 0.5) vDye = dyeOf(-1.0 - wear.x);
+  vGarb = g > 0.5 ? g : (hair() ? 0.25 : 0.0) + (wears(${GREY}.0) ? hair() ? 0.1 : 0.05 : 0.0); vDye = g < 3.5 ? dyeOf(wear.x) : g < 4.5 ? vec3(0.42, 0.33, 0.24) : g < 7.5 ? dyeOf(wear.y) : g < 9.5 ? dyeOf(wear.z) : LEGS[int(mod(wear.w, ${ILL}.0) / 16.0)];
+  vTwo = vec4(dyeOf(wear.y), floor(mod(wear.w, ${ILL}.0) / 16.0)); vBare = wears(${BARE}.0) ? 1.0 : 0.0; vSwim = wear.x < -0.5 ? 1.0 + wear.y : 0.0; vRest = vec2(abs(position.x), position.y / uSkull.y); if (vSwim > 0.5) vDye = dyeOf(-1.0 - wear.x);
   ${PLACED}
+#ifdef FINE
+  if (kind.x > 0.5) return hat ? pressed(p, uSkull) : p;
+#endif
   return hat ? p : uSkull + (p - uSkull) * (1.0 + (g > 3.5 && g < 4.5 ? 0.0 : puff) * 1.5);
 }`;
 export const HIDDEN = "if (gone) gl_Position = vec4(0.0, 0.0, 2.0, 1.0);";
@@ -333,15 +345,18 @@ vec3 clothAt(vec2 at) {
   if (vGarb > 8.5 && vGarb < 9.5) c = mix(vec3(0.012), c, smoothstep(0.006, 0.011, at.y));
   return c * weave;
 }`;
+/** The library gives all its skin too much orange. Whatever has the hue of skin gets more blue and a little more green, and stays as light as it was: by its hue, so that face, neck and hands change together. Brown eyes have that hue too and keep theirs. */
+const PALE = `vec3 paler(vec3 c) { float wide = c.r - c.b, hue = (c.g - c.b) / max(wide, 0.0001), much = ${heads.paler.toFixed(3)} * smoothstep(0.02, 0.14, hue) * (1.0 - smoothstep(0.45, 0.7, hue)) * smoothstep(0.25, 0.5, wide / max(c.r, 0.001)); vec3 to = c * exp2(much * vec3(0.0, 0.35, 1.0)); const vec3 L = vec3(0.2126, 0.7152, 0.0722); return to * dot(c, L) / max(dot(to, L), 0.0001); }`;
+const PALER = "bool sees = false;\n#ifdef FINE\nsees = vKind > 1.5;\n#endif\nif (vGarb < 0.5 && !sees) diffuseColor.rgb = paler(diffuseColor.rgb);";
 /** The head keeps the right third of the picture, the body the rest. Skin takes the tone of the cheek and the folds of the cloth that was there. */
 const SWIM = `if (vSwim > 0.5 && vGarb < 0.1 && vMapUv.x < 0.6667) {
-  vec3 cheek = textureLod(map, vec2(0.835, 0.235), 5.0).rgb, around1 = textureLod(map, vMapUv, 5.0).rgb; float fold = clamp(dot(diffuseColor.rgb, vec3(0.33)) / max(dot(around1, vec3(0.33)), 0.01), 0.80, 1.15), soft1 = fwidth(vRest.y) + 0.003, wide1 = fwidth(vRest.x) + 0.004;
+  vec3 cheek = paler(textureLod(map, vec2(0.835, 0.235), 5.0).rgb), around1 = textureLod(map, vMapUv, 5.0).rgb; float fold = clamp(dot(diffuseColor.rgb, vec3(0.33)) / max(dot(around1, vec3(0.33)), 0.01), 0.80, 1.15), soft1 = fwidth(vRest.y) + 0.003, wide1 = fwidth(vRest.x) + 0.004;
   float trunks = smoothstep(0.375 - soft1, 0.375 + soft1, vRest.y) * (1.0 - smoothstep(0.605 - soft1, 0.605 + soft1, vRest.y)), whole = smoothstep(0.505 - soft1, 0.505 + soft1, vRest.y + vRest.x * -0.25) * (1.0 - smoothstep(0.80 - soft1, 0.80 + soft1, vRest.y)) * (1.0 - smoothstep(0.185 - wide1, 0.185 + wide1, vRest.x)), on1 = vSwim > 1.5 ? whole : trunks * (1.0 - smoothstep(0.29, 0.30, vRest.x));
   diffuseColor = vec4(mix(cheek * fold, vDye * (0.7 + 0.3 * fold), on1), 1.0);
 }`;
 export const clad = (s: { vertexShader: string; fragmentShader: string }, flat: boolean): void => {
-  s.vertexShader = s.vertexShader.replace("#include <project_vertex>", `#include <project_vertex>\n${OLDER}\n${HIDDEN}`).replace("mat3(pose) * normal", "mat3(pose) * combed(normal)");
-  if (!flat) s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>\n${CLOTH}`).replace("#include <uv_pars_fragment>", `#include <uv_pars_fragment>\n${DEAD}`).replace("#include <map_fragment>", "#include <map_fragment>\nif (uCut > 7.5 && uCut < 8.5) diffuseColor.rgb = hideOf(diffuseColor.rgb);\nelse if (vGarb > 0.5) diffuseColor = vec4(clothAt(vMapUv), 1.0);\n" + `${AGED}\n${DIES}\n${SWIM}`)
+  s.vertexShader = s.vertexShader.replace("#include <project_vertex>", `#include <project_vertex>\n${OLDER}\n${EYED}\n${HIDDEN}`).replace(/mat3\(pose\) \* (normal|lies)/, "mat3(pose) * combed($1)");
+  if (!flat) s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>\n${PALE}\n${CLOTH}`).replace("#include <uv_pars_fragment>", `#include <uv_pars_fragment>\n${DEAD}`).replace("#include <map_fragment>", "#include <map_fragment>\nif (uCut > 7.5 && uCut < 8.5) diffuseColor.rgb = hideOf(diffuseColor.rgb);\nelse if (vGarb > 0.5) diffuseColor = vec4(clothAt(vMapUv), 1.0);\n" + `${AGED}\n${PALER}\n${DIES}\n${SWIM}`)
     .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>\n${SHINES}`)
     .replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>\nif (vGarb > 0.1 && vGarb < 0.5) normal = normalize(vNormal);\nif (vGarb > 0.5) { float quilt = quiltAt(vMapUv); if (quilt >= 0.0) normal = normalize(normal + (viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz * (fract(vMapUv.y * 2.0 / 0.068) - 0.5) * 0.9); }");
 };

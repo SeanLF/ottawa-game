@@ -11,13 +11,13 @@ export const waits = (says: string, opens: Opens | null, near: () => boolean): v
   until = opens && { ...opens, near };
   if (opens) note({ symbol: "", says: waitSays(opens, world.get().hour), action: "arms" }, HOLD); else note({ symbol: "door.left.hand.closed", says }, HOLD);
 };
+/** It is that hour now. */
+export const skips = ({ days, hour }: Opens): void => { world.set({ hour, now: false }); day(); if (days) goesOn(days); };
 input.on("wait", () => {
   if (!until?.near()) return false;
-  const { days, hour } = until;
+  const to = until;
   until = null;
   hush();
-  world.set({ hour, now: false });
-  day();
-  if (days) goesOn(days);
+  skips(to);
   return true;
 });

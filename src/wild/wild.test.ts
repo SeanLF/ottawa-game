@@ -5,6 +5,7 @@ import { FAR, KINDS, loft, NEAR, tipOf } from "./loft.ts";
 import { biteOf, charge, mountOf } from "./temper.ts";
 import table from "./wild.json" with { type: "json" };
 import rides from "../player/rides.json" with { type: "json" };
+import { awake, type Beast, beasts, escape, type Pack, prowls, type Range, settles, shyOf } from "./beasts.ts";
 import { stemAt, stemOf } from "./trunk.ts";
 import { KINDS as TREES } from "../green/kinds.ts";
 import { drey, habits, refuge, scurry, type Woods } from "./squirrel.ts";
@@ -99,13 +100,13 @@ test("in a V nobody flies in another's place, and a line goes on past its end", 
   assert.deepEqual([longOf([[0, 0], [3, 4]]), along([[0, 0], [3, 4]], 10).x, along([[0, 0], [3, 4]], -5).y], [5, 6, -4]);
 });
 test("every place has a sort that knows what to do on its ground", () => {
-  for (const h of homes) { const g = birds[h.of]; assert.ok(h.of === "squirrels" ? h.on === "lawn" : g?.does[h.on], `${h.of} on ${h.on} at ${h.name}`); assert.ok(h.many[0] >= 2 && h.many[1] >= h.many[0], h.name); }
+  for (const h of homes) { const g = birds[h.of], b = beasts[h.of]; assert.ok(h.of === "squirrels" ? h.on === "lawn" : b ? h.on !== "ice" && b.on.includes(h.on) : g?.does[h.on], `${h.of} on ${h.on} at ${h.name}`); assert.ok(h.many[0] >= (b?.least ?? g?.least ?? 2) && h.many[1] >= h.many[0], h.name); }
 });
 test("only pigeons and gulls live in the neon city, and Solarpunk has more of the others", () => {
   const lives = (city: string): string[] => Object.entries(birds).filter(([, g]) => (g.cities[city] ?? 0) > 0).map(([of]) => of);
   assert.deepEqual(lives("cyberpunk").sort(), ["gulls", "pigeons"]);
   assert.equal(habits.cities.cyberpunk, 0);
-  for (const city of ["today", "old", "solarpunk"]) assert.equal(lives(city).length, 4, city);
+  for (const city of ["today", "old", "solarpunk"]) assert.equal(lives(city).length, 5, city);
   assert.ok(habits.cities.solarpunk > habits.cities.today && birds.ducks.cities.solarpunk > birds.ducks.cities.today);
 });
 test("pigeons step out of the way of the crowd and stay, and never come down on water", () => {
@@ -156,7 +157,7 @@ test("a squirrel rather takes a tree on its own side than one behind him, and no
 });
 const beside = (f: Flock, off = 1.2): Him => ({ x: f.birds[0].x + off, y: f.birds[0].y, far: 0, speed: 0.4, rides: false, lift: 0 }), bites = (heard: string[]): string[] => heard.filter((w) => ["peck", "three in a row", "off the ride", "paint", "hiss"].includes(w)), calls = (f: Flock, seconds: number, him: Him, month = 7): string[] => { f.cold = month < 3; return run(f, seconds, () => him); };
 test("his walk frightens no animal into the air, his run does", () => {
-  for (const [of, g] of [...Object.entries(birds), ["squirrels", habits] as const]) assert.ok(g.shy.runs > rides.walk.cruise && g.shy.runs < rides.walk.hurry * 0.7, of);
+  for (const [of, g] of [...Object.entries(birds), ["squirrels", habits] as const]) if (of !== "herons") assert.ok(g.shy.runs > rides.walk.cruise && g.shy.runs < rides.walk.hurry * 0.7, of);
 });
 test("an angry goose pecks once in 1.2 s, every third is three in a row, and two more join when he stays", () => {
   const f = flock(3), him = beside(f), when: number[] = [], luck = luckOf(7);
@@ -239,4 +240,85 @@ test("she waits until he is up again before she pecks", () => {
   assert.ok(f.angry?.pecks);
   assert.equal(bites(run(f, 6, () => ({ ...him, lies: true }), 3)).length, 0);
   assert.ok(f.angry && bites(run(f, 3, () => him, 9)).length > 0);
+});
+const field: Range = { fits: () => true, height: () => 0, bins: () => [] }, calm: Him = { ...away, x: 900 };
+const pack = (of: string, many: number, ground = field): Pack => { const p = settles(beasts[of], { of, name: "a", on: "lawn", at: [0, 0], r: 20, many: [many, many] }, many, ground, calm, luckOf(4)); assert.ok(p); return p; };
+const prowl = (of: string, p: Pack, seconds: number, him: (t: number) => Him, { from = 0, ground = field, loud = Infinity, each = () => {} }: { from?: number; ground?: Range; loud?: number; each?: (t: number) => void } = {}): string[] => { const heard: string[] = [], luck = luckOf(8); for (let t = from; t < from + seconds; t += DT) { prowls(beasts[of], p, DT, t, him(t), ground, luck, (what) => heard.push(what), loud); each(t); } return heard; };
+const near = (s: Beast, off: number, speed = 1): Him => ({ x: s.x - off, y: s.y, far: 0, speed, rides: false, lift: 0 });
+
+test("the beasts of the night are out over midnight and sleep at noon", () => {
+  assert.deepEqual([[20, 5.5], [5, 21]].flatMap((hours) => [23, 3, 12].map((hour) => awake(hours, hour))), [true, true, false, false, false, true]);
+  for (const [of, { hours }] of Object.entries(beasts)) assert.ok(awake(hours, 21) && awake(hours, 4) && !awake(hours, 12), of);
+});
+test("of the beasts only raccoons live in the neon city, and beavers and skunks not in winter", () => {
+  const lives = (city: string, month: number): string[] => Object.entries(beasts).filter(([, b]) => (b.cities[city] ?? 0) * b.months[month - 1] > 0).map(([of]) => of);
+  assert.deepEqual(lives("cyberpunk", 7), ["raccoons"]);
+  assert.deepEqual(lives("old", 7), lives("today", 7));
+  assert.deepEqual(lives("today", 1).filter((of) => of === "beavers" || of === "skunks"), []);
+  for (const b of Object.values(beasts)) assert.ok(b.cities.solarpunk > b.cities.today || b === beasts.raccoons);
+});
+test("they wander for ten minutes and stay about their place", () => {
+  for (const sort of Object.keys(beasts)) {
+    const p = pack(sort, 2);
+    let most = 0, still = 0;
+    prowl(sort, p, 600, () => calm, { each: () => { for (const s of p.all) { most = Math.max(most, Math.hypot(s.x, s.y)); still += s.v < 0.05 ? 1 : 0; assert.ok(Number.isFinite(s.x + s.y + s.z + s.face + s.phase)); } } });
+    assert.ok(most < 45, `${sort} went ${most} m`);
+    assert.ok(p.all.every((s) => s.phase > 5), `${sort} never walked`);
+  }
+});
+test("the shy ones run before he is there, all together, and faster than he walks", () => {
+  for (const sort of ["deer", "foxes", "rabbits", "raccoons"]) {
+    const p = pack(sort, sort === "foxes" ? 1 : 3), [s] = p.all, h = beasts[sort];
+    prowl(sort, p, 1, () => near(s, h.shy.flees * 2.2, 0));
+    assert.ok(p.all.every((q) => q.act !== "flee"), `${sort} stay`);
+    const him = near(s, h.shy.flees * 0.8), was = Math.hypot(s.x - him.x, s.y - him.y);
+    prowl(sort, p, 3, () => him, { from: 1 });
+    assert.ok(Math.hypot(s.x - him.x, s.y - him.y) > was + 6, sort);
+    assert.ok(p.all.every((q) => Math.hypot(q.x - him.x, q.y - him.y) > h.shy.flees), sort);
+    assert.ok(h.pace.flee > rides.walk.cruise, sort);
+  }
+});
+test("a runner is noticed farther off, somebody high above not at all", () => {
+  const h = beasts.deer;
+  assert.ok(shyOf(h, { ...calm, speed: 9 }) > shyOf(h, { ...calm, speed: 2 }) && shyOf(h, { ...calm, speed: 9, lift: 60 }) === 0);
+});
+test("a skunk stays, lifts its tail and turns its back on him", () => {
+  const p = pack("skunks", 1), [s] = p.all, x = s.x, him = near(s, 2);
+  prowl("skunks", p, 2.5, () => him);
+  assert.equal(s.act, "warn");
+  assert.ok(Math.hypot(s.x - x, s.y - him.y) < 0.6 && Math.cos(s.face) > 0.95, `${s.face}`);
+  assert.ok(s.tail[0] < -1);
+});
+test("a beaver slaps the water once, dives out of sight and comes up again elsewhere", () => {
+  const p = pack("beavers", 1), [s] = p.all, was = { x: s.x, y: s.y }, him = near(s, 6);
+  let deep = 0;
+  const heard = prowl("beavers", p, 5, () => him, { each: () => { deep = Math.max(deep, s.deep); } });
+  assert.deepEqual(heard, ["slap"]);
+  assert.equal(deep, 1);
+  let up = 0;
+  prowl("beavers", p, 16, () => calm, { from: 5, each: () => { if (s.deep === 0) up ||= Math.hypot(s.x - was.x, s.y - was.y); } });
+  assert.ok(up > 4, `${up}`);
+});
+test("a raccoon goes to a bin and rummages in it with its face to it", () => {
+  const bin = { x: 6, y: 3 }, ground: Range = { ...field, bins: () => [bin] }, p = pack("raccoons", 1, ground), [s] = p.all;
+  let seen = 0;
+  prowl("raccoons", p, 120, () => calm, { ground, each: () => { if (s.act !== "rummage" || s.pitch < 0.8) return; seen += 1; assert.ok(Math.hypot(s.x - bin.x, s.y - bin.y) < 0.9); assert.ok(Math.cos(Math.atan2(bin.y - s.y, bin.x - s.x) - s.face) > 0.9); } });
+  assert.ok(seen > 60, `${seen}`);
+});
+test("they run round what is in the way and never through it", () => {
+  const ground: Range = { ...field, fits: (x) => x < 12 }, p = pack("deer", 3, { ...field, fits: (x) => x < 6 });
+  assert.ok(Math.abs(escape(ground, { x: 11, y: 0 }, { x: 0, y: 0 }, 40, luckOf(2)).way) > 0.7);
+  prowl("deer", p, 12, () => ({ ...calm, x: -20, y: 0, speed: 8 }), { ground, each: () => { for (const s of p.all) assert.ok(s.x < 12.4, `${s.x}`); } });
+});
+test("a shot far off sends them running, and nobody is hurt or gone", () => {
+  for (const sort of Object.keys(beasts)) { const p = pack(sort, 2), many = p.all.length; prowl(sort, p, DT, () => calm, { loud: beasts[sort].shy.shot * 0.9 }); assert.ok(p.all.length === many && p.all.every((s) => s.act === "flee" || s.act === "dive"), sort); }
+});
+test("a heron stands alone in the shallows and flies from a slow walker", () => {
+  const g = birds.herons, home: Home = { of: "herons", name: "b", on: "water", at: [0, 0], r: 6, many: [1, 1] }, bank: Ground = { ...flat, height: () => -0.24 }, f = settle(g, home, manyAt(g, home, 7, "today", 0.5), 7, bank, luckOf(5));
+  assert.ok(f && f.birds.length === 1);
+  const [b] = f.birds;
+  for (let t = 0; t < 60; t += DT) steps(g, f, DT, t, away, false, bank, luckOf(3), () => {});
+  assert.ok(b.sit < 0.05 && b.aloft, "it stands and does not sit on the water");
+  for (let t = 60; t < 61; t += DT) steps(g, f, DT, t, { ...away, x: b.x - 10, y: b.y, speed: 1.4 }, false, bank, luckOf(3), () => {});
+  assert.equal(b.mood, "fly");
 });

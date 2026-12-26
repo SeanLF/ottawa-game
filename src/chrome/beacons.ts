@@ -1,13 +1,13 @@
 import { type Map as Chart, Marker } from "maplibre-gl";
 import { me } from "../core";
-import { toLngLat } from "../frame";
+import { northOffset, toLngLat } from "../frame";
 import { lights } from "./lights";
 
 const LEAST = 22, WIDEST = 150;
 /** Draws the lights of a game on the small map. */
 export const beacons = (map: Chart) => {
   const all: Marker[] = [];
-  const more = (): Marker => { const dot = document.createElement("i"); dot.className = "block size-2 rounded-full border border-white bg-[#d52b1e] shadow-[0_1px_2px_#0006] pointer-events-none!"; dot.setAttribute("aria-hidden", "true"); return new Marker({ element: dot, subpixelPositioning: true }); };
+  const more = (): Marker => { const dot = document.createElement("i"); dot.className = "block size-2 rounded-full border border-white bg-[#d52b1e] shadow-[0_1px_2px_#0006] pointer-events-none!"; dot.setAttribute("aria-hidden", "true"); const cone = document.createElement("i"); cone.className = "absolute top-1/2 left-1/2 hidden size-9 -translate-1/2 rounded-full bg-[conic-gradient(from_-28deg,currentColor_56deg,transparent_0)] mask-radial-from-20% opacity-60"; dot.append(cone, ""); return new Marker({ element: dot, subpixelPositioning: true, rotationAlignment: "map" }); };
   const circle = document.createElement("i"), ring = new Marker({ element: circle, subpixelPositioning: true });
   circle.className = "block rounded-full border-2 border-[#d52b1e] bg-[#d52b1e]/10 pointer-events-none!";
   circle.setAttribute("aria-hidden", "true");
@@ -15,11 +15,14 @@ export const beacons = (map: Chart) => {
   return (): void => {
     const { now } = lights;
     for (; all.length < now.length; ) all.push(more());
-    now.forEach(({ x, y, tone = "", name = "" }, k) => {
+    now.forEach(({ x, y, tone = "", name = "", face }, k) => {
       const dot = all[k].getElement();
       dot.style.backgroundColor = tone;
-      if (dot.textContent !== name) {
-        dot.textContent = name;
+      const cone = dot.firstElementChild as HTMLElement, words = dot.lastChild as Text;
+      cone.classList.toggle("hidden", face === undefined);
+      if (face !== undefined) { cone.style.color = tone; all[k].setRotation(90 - (face + northOffset) * 180 / Math.PI); } else if (all[k].getRotation()) all[k].setRotation(0);
+      if (words.data !== name) {
+        words.data = name;
         dot.classList.toggle("size-2", !name);
         dot.classList.toggle("px-1.5", !!name);
         dot.classList.toggle("whitespace-nowrap", !!name);

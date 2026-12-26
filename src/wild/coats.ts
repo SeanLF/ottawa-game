@@ -3,6 +3,7 @@ import { BANDS, type Kind, longOf, shapes } from "./loft.ts";
 
 /** Paints the picture of each kind for bake.ts; the page only loads the picture. */
 type Rgb = readonly [number, number, number];
+const TAU = Math.PI * 2;
 /** Where a dot lies on the animal: `along` in metres on the part, `down` from the back (0) to the belly (1). On a wing `along` is the share of its span and `down` goes from the front edge to the back one; on an ear likewise. On a leg `along` is the share from the hip to the toes. */
 export interface Spot { part: "tail" | "body" | "neck" | "head" | "over" | "under" | "leg"; along: number; down: number; /** The same in dots, for the grain. */ px: number; py: number }
 const hex = (v: string): Rgb => [0, 2, 4].map((k) => Number.parseInt(v.slice(k, k + 2), 16) / 255) as unknown as Rgb;
@@ -130,9 +131,80 @@ const furs: Record<"grey" | "black", Fur> = {
   grey: { back: hex("7d7263"), side: hex("8d7a62"), belly: hex("ded8cc"), tail: hex("6f665b"), rim: hex("d8d3c8"), ear: hex("a8917a"), foot: hex("8f8376"), ring: hex("cfc4b2") },
   black: { back: hex("1e1a18"), side: hex("292220"), belly: hex("33291f"), tail: hex("1b1716"), rim: hex("3a2e27"), ear: hex("3b2f2a"), foot: hex("1a1716"), ring: hex("3a3029") },
 };
+const H = { back: hex("6f7f8f"), rim: hex("94a1ad"), dark: hex("39434e"), pale: hex("c9cbc8"), white: hex("eceae4"), black: hex("1b1e23"), buff: hex("a79b8e"), bill: hex("c9a24a"), top: hex("5d5a4c"), thigh: hex("8a5a3e"), leg: hex("5b5548"), eye: hex("e6c84a") };
+const heron: Paint = ({ part, along, down, px, py }) => {
+  const grain = noise(px * 0.35, py * 0.6) * 0.08 - 0.04, streaks = soft(0.52, 0.62, noise(px * 0.05, py * 0.5));
+  if (part === "body") return shaded(mix(mix(H.back, H.rim, feathers(along, down * 0.22, 0.04, 0.026).rim * 0.6), mix(H.white, H.dark, streaks * 0.8), soft(0.58, 0.74, down)), grain);
+  if (part === "neck") return shaded(mix(mix(H.buff, H.pale, soft(0.3, 0.7, down)), mix(H.white, H.black, streaks), soft(0.74, 0.84, down)), grain);
+  if (part === "head") return along > 0.071 ? mix(H.top, H.bill, soft(0.3, 0.5, down)) : eye(shaded(mix(H.white, H.black, soft(0.1, 0.15, down) * (1 - soft(0.29, 0.34, down)) * (1 - soft(0.05, 0.062, along))), grain), along, down, [0.056, 0.4], 0.0056, H.eye);
+  if (part === "leg") return along < 0.16 ? H.thigh : H.leg;
+  if (part === "under") return shaded(mix(H.back, H.dark, soft(0.35, 0.7, down)), grain);
+  return shaded(mix(mix(H.back, H.rim, feathers(along * 0.9, (1 - down) * 0.25, 0.045, 0.034).rim * 0.6), H.dark, Math.max(soft(0.62, 0.74, along), soft(0.66, 0.78, down)) * 0.9), grain);
+};
+const F = { black: hex("191615"), white: hex("ece6da"), pink: hex("a98474") };
+const furry = (px: number, py: number): number => noise(px * 0.35, py * 0.9) * 0.3 - 0.15;
+const R = { back: hex("5f574d"), side: hex("7d7468"), belly: hex("9b9184"), ring: hex("26211e"), light: hex("a89d8d"), mask: hex("1b1817"), white: hex("ddd6c9"), foot: hex("3a332e") };
+const raccoon: Paint = ({ part, along, down, px, py }) => {
+  const hair = furry(px, py);
+  if (part === "tail") return shaded(mix(R.light, R.ring, Math.max(soft(0.35, 0.65, 0.5 + 0.5 * Math.sin(along * TAU / 0.052 + 1.2)), soft(0.225, 0.235, along))), hair);
+  if (part === "body" || part === "neck") return shaded(mix(mix(R.back, R.side, soft(0.15, 0.5, down)), R.belly, soft(0.62, 0.8, down)), hair);
+  if (part === "head") {
+    if (along > 0.111) return F.black;
+    const mask = soft(0.028, 0.038, along) * (1 - soft(0.074, 0.084, along)) * soft(0.24, 0.3, down) * (1 - soft(0.56, 0.64, down)), brow = soft(0.03, 0.045, along) * soft(0.1, 0.16, down) * (1 - soft(0.24, 0.3, down)), muzzle = soft(0.068, 0.082, along) * soft(0.14, 0.24, down);
+    return eye(shaded(mix(mix(mix(R.side, R.white, Math.max(brow, soft(0.6, 0.68, down) * 0.7)), R.white, muzzle), R.mask, Math.max(mask, soft(0.06, 0.08, along) * (1 - soft(0.08, 0.14, down)))), hair * 0.6), along, down, [0.056, 0.36], 0.0066, R.mask);
+  }
+  if (part === "leg") return shaded(mix(R.side, R.foot, soft(0.3, 0.7, along)), hair);
+  return part === "over" ? shaded(mix(R.side, R.white, soft(0.62, 0.8, along)), hair) : mix(R.ring, R.light, 0.5);
+};
+const skunk: Paint = ({ part, along, down, px, py }) => {
+  const hair = furry(px, py), fur = mix(F.black, hex("2a2522"), 0.5 + hair), rag = (noise(px * 0.12, py * 0.3) - 0.5) * 0.07;
+  if (part === "tail") return shaded(mix(fur, F.white, Math.max(soft(0.5, 0.62, noise(px * 0.1, py * 0.45)) * 0.75, soft(0.25, 0.28, along)) * (1 - soft(0.45, 0.6, down) * 0.6)), hair * 0.5);
+  if (part === "body") { const middle = 0.2 * (1 - soft(0.02, 0.12, along)); return shaded(mix(fur, F.white, 1 - soft(0.055, 0.085, Math.abs(down - middle) + rag)), hair * 0.5); }
+  if (part === "neck") return shaded(mix(fur, F.white, 1 - soft(0.17, 0.22, down + rag)), hair * 0.5);
+  if (part === "head") return along > 0.078 ? F.pink : eye(shaded(mix(fur, F.white, 1 - soft(along < 0.014 ? 0.16 : 0.045, along < 0.014 ? 0.2 : 0.075, down)), hair * 0.5), along, down, [0.043, 0.36], 0.0042, hex("3b332e"));
+  return fur;
+};
+const X = { back: hex("a8541f"), side: hex("c4702f"), white: hex("eee6d8"), black: hex("1f1916"), grey: hex("6b5a4c"), eye: hex("c98f3a") };
+const fox: Paint = ({ part, along, down, px, py }) => {
+  const hair = furry(px, py), own = mix(X.back, X.side, soft(0.15, 0.5, down));
+  if (part === "tail") return shaded(mix(mix(own, X.grey, soft(0.45, 0.7, noise(px * 0.2, py * 0.5)) * 0.55), X.white, soft(0.325, 0.345, along + hair * 0.03)), hair);
+  if (part === "body") return shaded(mix(own, X.white, soft(0.78, 0.88, down + hair * 0.1)), hair);
+  if (part === "neck") return shaded(mix(own, X.white, soft(0.56, 0.68, down + hair * 0.1)), hair);
+  if (part === "head") return along > 0.152 ? F.black : eye(shaded(mix(own, X.white, Math.max(soft(0.55, 0.64, down), soft(0.085, 0.1, along) * soft(0.36, 0.46, down))), hair * 0.7), along, down, [0.074, 0.33], 0.0058, X.eye);
+  if (part === "leg") return shaded(mix(X.side, X.black, soft(0.36, 0.5, along)), hair);
+  return part === "over" ? mix(X.side, X.black, soft(0.3, 0.55, along)) : X.white;
+};
+const B = { back: hex("79664f"), side: hex("93805f"), nape: hex("9c6b3f"), white: hex("ece7dd"), foot: hex("a8957a"), ear: hex("b79a86"), ring: hex("d9cbb0") };
+const rabbit: Paint = ({ part, along, down, px, py }) => {
+  const hair = furry(px, py) * 1.3, own = mix(mix(B.back, B.side, soft(0.15, 0.5, down)), F.black, soft(0.62, 0.78, noise(px * 0.6, py * 0.8)) * 0.35);
+  if (part === "tail") return shaded(mix(B.back, B.white, soft(0.16, 0.26, 1 - down)), hair * 0.5);
+  if (part === "body") return shaded(mix(own, B.white, soft(0.7, 0.8, down)), hair);
+  if (part === "neck") return shaded(mix(mix(own, B.nape, 1 - soft(0.2, 0.36, down)), B.white, soft(0.82, 0.9, down)), hair);
+  if (part === "head") return along > 0.074 ? B.ear : eye(shaded(mix(own, B.white, soft(0.66, 0.76, down)), hair * 0.7), along, down, [0.035, 0.36], 0.0062, B.ring);
+  if (part === "leg") return shaded(mix(B.side, B.foot, soft(0.4, 0.8, along)), hair);
+  return part === "over" ? shaded(mix(B.back, F.black, soft(0.86, 0.98, along) * 0.6), hair) : B.ear;
+};
+const V = { back: hex("4a2f1d"), side: hex("5f3f28"), belly: hex("6b4c34"), scale: hex("37322f"), rim: hex("56504b"), foot: hex("2e2723") };
+const beaver: Paint = ({ part, along, down, px, py }) => {
+  const hair = furry(px, py) * 1.4, own = mix(mix(V.back, V.side, soft(0.15, 0.5, down)), V.belly, soft(0.65, 0.85, down));
+  if (part === "tail") return mix(shaded(own, hair), mix(V.scale, V.rim, feathers(along, down * 0.16, 0.012, 0.012).rim), soft(0.045, 0.06, along));
+  if (part === "body" || part === "neck") return shaded(own, hair);
+  if (part === "head") return along > 0.1465 ? F.black : eye(shaded(mix(own, V.belly, soft(0.08, 0.12, along) * 0.7), hair * 0.8), along, down, [0.075, 0.33], 0.0052, V.back);
+  return part === "leg" ? mix(V.side, V.foot, soft(0.3, 0.6, along)) : V.back;
+};
+const E = { back: hex("8a5f3d"), side: hex("a4754b"), white: hex("efe8db"), nose: hex("1c1816"), leg: hex("a57c56"), ear: hex("d6c6b2"), ring: hex("dccbb0") };
+const deer: Paint = ({ part, along, down, px, py }) => {
+  const hair = furry(px, py) * 0.7, own = mix(E.back, E.side, soft(0.12, 0.45, down));
+  if (part === "tail") return shaded(mix(E.back, E.white, soft(0.36, 0.46, down)), hair);
+  if (part === "body") return shaded(mix(own, E.white, Math.max(soft(0.8, 0.88, down), (1 - soft(-0.52, -0.48, along)) * soft(0.3, 0.4, down))), hair);
+  if (part === "neck") return shaded(mix(own, E.white, soft(0.3, 0.33, along) * soft(0.72, 0.8, down)), hair);
+  if (part === "head") return along > 0.252 ? E.nose : eye(shaded(mix(own, E.white, Math.max(soft(0.7, 0.78, down), soft(0.205, 0.215, along) * (1 - soft(0.24, 0.25, along)))), hair * 0.7), along, down, [0.1, 0.33], 0.0125, E.ring);
+  if (part === "leg") return along > 0.88 ? E.nose : shaded(mix(E.side, E.leg, soft(0.2, 0.6, along)), hair);
+  return part === "over" ? shaded(E.back, hair) : mix(E.ear, E.back, soft(0.8, 0.95, along));
+};
 export type Coat = keyof typeof list;
 export const COATS = Object.keys(list) as Coat[];
-const coats: Record<Coat, Paint> = { goose, gosling, drake, hen, duckling, gull, pigeon, "grey squirrel": squirrel(furs.grey), "black squirrel": squirrel(furs.black) };
+const coats: Record<Coat, Paint> = { goose, gosling, drake, hen, duckling, gull, pigeon, "grey squirrel": squirrel(furs.grey), "black squirrel": squirrel(furs.black), heron, raccoon, skunk, fox, rabbit, beaver, deer };
 /** What lies at a dot of the picture. */
 export const spotAt = (kind: Kind, u: number, v: number, px: number, py: number): Spot => {
   const { body, neck, head, tail } = shapes[kind], from = body[0][0], to = body[body.length - 1][0], tip = head[head.length - 1][0], down = Math.min(1, v * 2), start = tail ? BANDS.tail : 0;

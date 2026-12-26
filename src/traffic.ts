@@ -1,3 +1,4 @@
+import { young } from "./you/who";
 import { ram } from "./taking/ram.ts";
 import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
@@ -23,6 +24,7 @@ import { type Standing, standsIn } from "./harm/standing";
 import { happen } from "./happens";
 import { horns } from "./street/horns";
 import { fault, follows, hurry, late, manners } from "./street/manners.ts";
+import type { On } from "./street/tickets.ts";
 import { besides, frets, hurries, queued as behind, tired } from "./street/temper.ts";
 import { calm as unshaken, type Can, drives as shaken, type Fleet as Scared, halts, type Nerve, next as feels } from "./street/nerve.ts";
 import { paceAt, type Pose, round } from "./street/round.ts";
@@ -341,7 +343,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
         if (o.who === r || (mate && r.crew && mate.crew === r.crew && r.crew.gang.indexOf(mate) > r.crew.gang.indexOf(r))) continue;
         const ex = o.x - at.x, ey = o.y - at.y, side = Math.abs(ex * at.dy - ey * at.dx), along = ex * at.dx + ey * at.dy;
         if (Math.abs(along) > 1.7 || apart(o.z - r.z, d) || side > o.r + r.wide / 2 + (o.who ? 0.15 : 0.5)) continue;
-        if (o.him && !notices(r)) continue;
+        if (o.him && !notices(r) && !young()) continue;
         const same = o.who ? o.who.dx * at.dx + o.who.dy * at.dy : 0;
         const past = o.who ? (o.who.x - r.x) * (r.dx + o.who.dx) + (o.who.y - r.y) * (r.dy + o.who.dy) : 1;
         if (o.who && ((same < -0.3 && side > 0.9) || (same > 0.5 && (past < 0 || (past === 0 && mate && rides.indexOf(mate) > rides.indexOf(r)))))) continue;
@@ -614,7 +616,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
       else if (!r.turn) {
         r.v = Math.max(0, r.v + (stops ? Math.min(pull, r.v > eased ? -EASY * 1.25 : pull) : pull) * dt);
         if (stops && eased < 1 && r.v < 0.3) r.v = 0;
-        if (r.gap < rule.gap * 0.8 && r.lead < 0.3 && !((r.blind ?? 0) > clock) && (!r.him || r.v < ram.struck.least)) r.v = Math.min(r.v, r.gap * 0.5);
+        if (r.gap < rule.gap * 0.8 && r.lead < 0.3 && !((r.blind ?? 0) > clock) && (!r.him || young() || r.v < ram.struck.least)) r.v = Math.min(r.v, r.gap * 0.5);
         r.gap -= Math.max(0, r.v - r.lead) * dt;
         r.wait = r.v < 0.25 && !stops ? r.wait + dt : 0;
         if (hit) { const stops = Math.exp(-3.2 * dt); hit.x += hit.vx * dt; hit.y += hit.vy * dt; hit.vx *= stops; hit.vy *= stops; if (clock < hit.until) { r.v = 0; r.wait = 0; } else { const eases = Math.exp(-0.9 * dt); hit.x *= eases; hit.y *= eases; if (Math.hypot(hit.x, hit.y) < 0.03) r.hit = undefined; } }
@@ -737,6 +739,20 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
   const lights = { at: (x: number, y: number) => (past() ? [] : signs.get(cellOf(Math.floor(x / GRID), Math.floor(y / GRID))) ?? []).filter((k) => Math.hypot(x - net.lights[k][0], y - net.lights[k][1]) < net.lights[k][2]), green: (k: number, dx: number, dy: number) => green(k, dx, dy, clock), red: (k: number, dx: number, dy: number) => lit() && !dark.has(k) && lamp(k, side(net.lights[k][3], dx, dy), clock) === "red" };
   /** What the street here allows, in metres a second: null away from every street. */
   const limit = (x: number, y: number): number | null => { let best = 12, pace: number | null = null; for (const k of near.get(`${Math.floor(x / GRID)},${Math.floor(y / GRID)}`) ?? []) { const w = ways[k]; if (w.rank < 0) continue; for (let q = 2; q < w.at.length; q += 2) { const ax = w.at[q - 2], ay = w.at[q - 1], dx = w.at[q] - ax, dy = w.at[q + 1] - ay, t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1))), d = Math.hypot(x - ax - dx * t, y - ay - dy * t); if (d < best) { best = d; pace = w.pace; } } } return pace; };
+  /** The stop signs at both ends of a way: metres from that end to the line. */
+  const signsAt = new Map((net.stops ?? []).filter(([, , light]) => light === -1).map(([way, end, , before]) => [way * 2 + end, before]));
+  /** Every street and cycle track beside him, and where on it he is while he goes that way. */
+  const streets = (x: number, y: number, dx: number, dy: number): On[] => [...near.get(`${Math.floor(x / GRID)},${Math.floor(y / GRID)}`) ?? []].flatMap((k): On[] => {
+    const w = ways[k];
+    let best: { d: number; right: number; cos: number; s: number } | null = null;
+    for (let q = 2; q < w.at.length; q += 2) {
+      const ax = w.at[q - 2], ay = w.at[q - 1], ux = w.at[q] - ax, uy = w.at[q + 1] - ay, l = Math.hypot(ux, uy) || 1, t = Math.max(0, Math.min(1, ((x - ax) * ux + (y - ay) * uy) / l / l)), d = Math.hypot(x - ax - ux * t, y - ay - uy * t);
+      if (d < 14 && (!best || d < best.d)) best = { d, right: ((x - ax) * uy - (y - ay) * ux) / l, cos: (ux * dx + uy * dy) / l, s: w.far[q / 2 - 1] + l * t };
+    }
+    if (!best || Math.abs(best.right) < best.d - 0.5) return [];
+    const goes = best.cos > 0.85 ? 1 : best.cos < -0.85 ? -1 : 0, line = goes ? signsAt.get(k * 2 + (goes > 0 ? 1 : 0)) : undefined, left = goes > 0 ? w.long - best.s : best.s;
+    return [{ street: w, right: best.right, goes, sign: line === undefined || left < line ? null : left - line }];
+  });
   /** Where something of his can stand at the side of the road nearest to him. */
   const kerb = (x: number, y: number, within: number, wide: number): ReturnType<typeof kerbs> => { const i = Math.floor(x / GRID), j = Math.floor(y / GRID); return kerbs(ways, new Set([-1, 0, 1].flatMap((a) => [-1, 0, 1].flatMap((b) => [...near.get(`${i + a},${j + b}`) ?? []]))), { x, y }, within, wide); };
   /** Whether this make can stand in the street. The ploughs are fetched for whoever asks for one. */
@@ -767,6 +783,6 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
   const named = (box: object): string | null => { const r = rides.find((one) => one === box); return !r ? (parked.some((p) => p.car === box) ? (past() ? "parked cart" : "parked car") : null) : r.rider?.child ? "" : r.fleet === "bikes" && !r.model.startsWith("motorcycle") ? "bike" : r.fleet === "carts" ? "cart" : r.fleet === "buses" ? "bus" : "car"; };
   const who = (r: Ride): string => (r.rider ? riders.nameOf(r.rider) : "");
   const make = (model: string): Vehicle | undefined => { const home = housed([street, depot, stable?.yard], model); return home?.yard.list[home.kind]; };
-  return { step, rides, send, workTruck: (model: WorkModel) => workModel(model) ? arrive("cars", true, model) : null, released, yields, unhitch, make, net, dims: (spots: readonly { x: number; y: number }[]): void => { dark = new Set(spots.flatMap(({ x, y }) => lights.at(x, y))); }, lights, limit, kerb, ready, patrol, may, who, take, enters, returns, clears, shove, nudge, named, stands, parked, posts, park, unpark, drawn: street.cars };
+  return { step, rides, send, workTruck: (model: WorkModel) => workModel(model) ? arrive("cars", true, model) : null, released, yields, unhitch, make, net, dims: (spots: readonly { x: number; y: number }[]): void => { dark = new Set(spots.flatMap(({ x, y }) => lights.at(x, y))); }, lights, limit, streets, crossing: (x: number, y: number): boolean => crossings.at(x, y) !== null, hoots: (x: number, y: number): void => { const r = rides.filter((o) => o.rider === null && !o.left && Math.hypot(o.x - x, o.y - y) < 35).sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0]; if (r) noise.horn(r, uni.uT.value, 0.5, true); }, kerb, ready, patrol, may, who, take, enters, returns, clears, shove, nudge, named, stands, parked, posts, park, unpark, drawn: street.cars };
 };
 export type Traffic = Awaited<ReturnType<typeof traffic>>;

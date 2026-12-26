@@ -98,6 +98,10 @@ for (const h of HALLS.flatMap((one) => one.cities.map((style) => { const h = sta
     const way = Math.atan2(judge.at[1] - y, judge.at[0] - x) * 180 / Math.PI;
     assert.ok(Math.abs(way - turn) < 5, `he looks ${turn}, the judge is at ${way.toFixed(0)}`);
   });
+  const round = things.filter((t) => t.kind === "revolving");
+  if (round.length) test(`${h.name}: a door that turns fills a doorway, so nobody squeezes past it`, () => {
+    for (const t of round) { const [x, y] = t.at, w = h.ways.find(({ box: [x0, y0, x1, y1] }) => x > x0 && x < x1 && y > y0 && y < y1); assert.ok(w, `it stands free at ${t.at}`); const [x0, y0, x1, y1] = w.box, wide = Math.abs(Math.sin(t.turn)) > 0.5 ? x1 - x0 : y1 - y0, spare = wide / 2 - t.wide / 2; assert.ok(spare > 0 && spare < 0.12, `${spare}`); assert.ok(w.high > 2.85, `${w.high}`); }
+  });
   test(`${h.name}: it is light enough to draw`, () => {
     for (const part of partsOf(h)) {
       const kit = Object.fromEntries(STUFFS.map((k) => [k, new Mason()])) as Kit;

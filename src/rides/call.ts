@@ -17,7 +17,7 @@ import { workModel, works } from "../street/works";
 const YIELDS = 0.3;
 interface Site { scene: THREE.Scene; pose: () => { x: number; y: number; z: number; face: number; speed: number; ride: string | null }; /** What he drives from its seat and what has a gong of its own. */ gong: () => (() => void) | null; crowd: () => Folk | null; street: () => Traffic | null }
 /** What his signal is called now, nothing without one, and since when, so that the screen can say which button it is. */
-export const signal = { says: "", siren: false, since: 0 };
+export const signal = { says: "", siren: false, /** The siren is on. */ wails: false, since: 0 };
 /** The signal of whatever he rides: people on the way step aside, a driver ahead goes on, horses shy, and too much of it is a noise complaint. */
 export const calling = (site: Site) => {
   const { say, wants, runs } = recorded(sounds()), sings = { "siren wail": runs("siren wail"), "siren yelp": runs("siren yelp") }, place = new THREE.Matrix4(), turn = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), whole = new THREE.Vector3(1, 1, 1), spot = new THREE.Vector3();
@@ -64,7 +64,7 @@ export const calling = (site: Site) => {
       if (on && ride !== "walk" && horn?.sound) wants(horn.sound);
       const own = sirens[model() ?? ""], police = on && own !== undefined, says = !on ? "" : guided(ride === "walk" ? "Bell" : horn?.act ?? "", police, wails);
       if (!says !== !signal.says) signal.since = t;
-      Object.assign(signal, { says, siren: police });
+      Object.assign(signal, { says, siren: police, wails });
       if (does && gong && ride === "walk") gong();
       else if (does === "long" && police) wails = !wails;
       else if (does && on) calls2(ride, does === "long");

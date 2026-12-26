@@ -44,7 +44,7 @@ interface City {
 }
 type Shop = Inside & { premise: Premise; far: () => number; built: () => boolean; all: THREE.Group; people: () => readonly Guest[]; /** Its frame and leaves, before the wall of the house. */ front: THREE.Object3D; glass: ReturnType<typeof glassOf>; /** Whether its room was in a picture already. */ drawn: boolean; sights: () => readonly Seen[]; room: World; drop: () => void };
 /** Is it open at this hour? A bar keeps the hours at which it pours, and in a city that never sleeps everything is open. */
-export const opens = ({ kind }: Pick<Premise, "kind">): boolean => {
+export const opens = ({ kind }: { kind: Pick<Premise["kind"], "hours"> }): boolean => {
   const { hour, style } = world.get(), row = hours.rooms.find((r) => r.room === kind.hours);
   return versionOf(style)?.open === true || (kind.hours ? !row || margin(row, day(), hour) > 0 : pours(hour));
 };
