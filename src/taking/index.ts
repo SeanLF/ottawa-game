@@ -17,7 +17,6 @@ import { past } from "../past";
 import { rowOf } from "../people/clothes";
 import { rows, type Vehicle } from "../player/move.ts";
 import { type Mount, taken, worn } from "../player/taken.ts";
-import { post } from "../chrome/toasts.ts";
 import { hundred, lineOf as tellsOf, made, makeOf } from "./makes.ts";
 import { keeps as notes, kept, read as readUnder, write as writeUnder } from "./under.ts";
 import { plume } from "../plume";

@@ -1831,5 +1831,21 @@
  "Hall of Honour, Centre Block": "Hall d'honneur, édifice du Centre",
  "Library of Parliament, Centre Block": "Bibliothèque du Parlement, édifice du Centre",
  "Old House of Commons, Centre Block": "Ancienne Chambre des communes, édifice du Centre",
- "Old Senate Chamber, Centre Block": "Ancienne salle du Sénat, édifice du Centre"
+ "Old Senate Chamber, Centre Block": "Ancienne salle du Sénat, édifice du Centre",
+ "Electric · 0–100 in {0} s · {1}": "Électrique · 0 à 100 en {0} s · {1}",
+ "Hybrid · 0–100 in {0} s · {1}": "Hybride · 0 à 100 en {0} s · {1}",
+ "Gas · 0–100 in {0} s · {1}": "Essence · 0 à 100 en {0} s · {1}",
+ "Diesel · 0–100 in {0} s · {1}": "Diesel · 0 à 100 en {0} s · {1}",
+ "Live": "En direct",
+ "No radio right now": "Pas de radio en ce moment",
+ "News and talk": "Nouvelles et entrevues",
+ "Rock": "Rock",
+ "Classic rock": "Rock classique",
+ "Hits": "Succès",
+ "Carleton's campus and community radio": "La radio communautaire de Carleton",
+ "Ottawa's French community radio": "La radio communautaire francophone d'Ottawa",
+ "The seventies to the nineties": "Des années 70 aux années 90",
+ "Algonquin College radio": "La radio du collège Algonquin",
+ "Grandpa's Sunday Car": "Le char du dimanche de grand-papa",
+ "Patrol car": "Voiture de patrouille"
 }
