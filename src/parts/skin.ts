@@ -140,6 +140,14 @@ else if (lookP > 17.5) { vec4 kindP = styleP < 0.5 ? vec4(3.8, 3.5, 0.62, 2.0) :
   cP = mix(cP, mix(vec3(0.02), kindP.w > 2.5 ? vec3(0.17, 0.10, 0.06) : vec3(0.30, 0.285, 0.25), frameP), holeP); roughP = mix(roughP, mix(0.15, 0.6, frameP), holeP); shadeP = 1.0 - 0.72 * holeP * max(smoothstep(toP - 0.30, toP, up), smoothstep(halfP - 0.16, halfP, side)); if (holeP > 0.0) glowP = holeP * (1.0 - frameP) * behindP(vec2(side / halfP, (up - fromP) / (toP - fromP)), idP, 0.5); }
 else if (lookP > 13.5) { cP = mix(vec3(0.09, 0.16, 0.035), vec3(0.26, 0.29, 0.10), noise2(vGroundP.xz * 0.5) * 0.6 + noise2(vGroundP.xz * 5.0) * 0.4); roughP = 1.0; }
 else { ploughed = 1.0; roughP = 0.3; cP *= 0.75 + 0.5 * noise2(vGroundP.xy * 9.0); }
+if (abs(vLookP - ${looks.looks.indexOf("mirror").toFixed(1)}) < 0.4) { 
+#ifdef FLAT_SHADED
+  vec3 nS = nP;
+#else
+  vec3 nS = normalize(vNormal);
+#endif
+  if (dot(nS, eyeP) > 0.0) nS = -nS; vec3 upS = (viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz, sideS = normalize(cross(upS, nS)); float sheetS = floor(q.y / 2.6), seamS = max(drawn(near1(q.y, 2.6), 0.012, 2.6, sy), drawn(near1(q.x, 2.1), 0.008, 2.1, sx)); nS = normalize(nS + sideS * ((noise2(vec2(q.x * 0.55, q.y * 0.22 + sheetS)) - 0.5) * 0.5 + (hash2(vec2(sheetS, floor(q.x / 2.1))) - 0.5) * 0.05) + upS * (noise2(vec2(q.x * 0.4 + 7.0, q.y * 0.35)) - 0.5) * 0.35); glowP = mirrorP(normalize((vec4(reflect(eyeP, nS), 0.0) * viewMatrix).xyz)) * diffuseColor.rgb * 0.88 * (1.0 - 0.5 * seamS); cP = vec3(0.10, 0.105, 0.11); roughP = 0.14; metalP = 0.9; shadeP = 1.0; }
+if (abs(vLookP - ${looks.looks.indexOf("mesh").toFixed(1)}) < 0.4) { float rodS = drawn(near1(q.x, 0.12), 0.02, 0.12, sx), seamS = max(drawn(near1(q.y, 1.83), 0.02, 1.83, sy), 0.6 * drawn(near1(q.x, 2.4), 0.015, 2.4, sx)); cP = diffuseColor.rgb * (1.0 - 0.45 * rodS) * (1.0 - 0.28 * seamS) * (0.82 + 0.36 * noise2(vec2(q.x * 0.8, q.y * 0.07))) * (0.94 + 0.12 * hash2(floor(q / vec2(2.4, 1.83)))); roughP = 0.52; metalP = 0.28; shadeP = 1.0; glowP = vec3(0.0); }
 if (abs(vLookP - ${looks.looks.indexOf("welcome-light").toFixed(1)}) < 0.4) { cP = diffuseColor.rgb; glowP = diffuseColor.rgb * (0.15 + 1.8 * uNight); shadeP = 1.0; }
 diffuseColor.rgb = cP * shadeP; glowP *= shadeP;`,
   normal_fragment_begin: "{ vec3 upV = (viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz, alongV = cross(upV, normal); if (length(alongV) > 0.3) { alongV = normalize(alongV); normal = normalize(normal + alongV * tiltP.x + cross(normal, alongV) * tiltP.y); } }",

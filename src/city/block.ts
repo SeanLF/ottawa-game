@@ -179,7 +179,7 @@ export const raise = async (i: number, j: number, { scene, marks, kinds, books, 
   }
   // Slabs use the very same corrected vertices as the earth and walking grid.
   const plaza:number[]=[];
-  for(let k=0;k<gi.length;k+=3)if(gi.slice(k,k+3).every(v=>laidAt(ga[v*3],-ga[v*3+2],world.get().style)))plaza.push(...gi.slice(k,k+3));
+  for(let k=0;k<gi.length;k+=3)if(gi.slice(k,k+3).every(v=>laidAt(ga[v*3],-ga[v*3+2],world.get().style)?.paved))plaza.push(...gi.slice(k,k+3));
   if(plaza.length){const paving=mesh(ga.map((v,k)=>k%3===1?v+.015:v),plaza,{},new THREE.MeshStandardMaterial({color:0xb8b6ae,roughness:.95}),null,false);paving.onBeforeRender=()=>paving.geometry.setDrawRange(0,world.get().style==="today"?Infinity:0);group.add(paving);}
   land.renderOrder = 2;
   land.geometry.setIndex(null);
