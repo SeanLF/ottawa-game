@@ -1,0 +1,7 @@
+{
+  "why": "What only the fighter can do, in metres, seconds and radians. `loop`: held back for `after` it goes over, `turns` a second and faster by speed over `wide` up to `most`; the air takes speed down to `keeps` at `bleeds` a second and climbing costs `weighs` times the weight. Let go within `over` after the top it rolls upright, later it comes round by itself. On the way down it stays `clear` over whatever stands there, or it rolls upright at the top. `tops`: so far over the ceiling a loop may go. `roll`: once round in `lasts`, `aside` metres a second to that side, `taps` between the two taps. `brake`: down to `to` within `in`, the nose up by `nose`, held for `holds`, down again within `drops`, `sinks` metres a second, his speed back within `back`, and not again before `again`.",
+  "loop": { "after": 0.18, "turns": 0.95, "wide": 190, "most": 1.5, "takes": 4, "keeps": 230, "bleeds": 70, "weighs": 1.4, "least": 85, "slowest": 60, "over": 0.35, "clear": 40, "rises": 6, "tops": 560, "steers": 0.4 },
+  "rights": { "lasts": 0.9 },
+  "roll": { "lasts": 0.85, "aside": 34, "taps": 0.34, "again": 0.25, "least": 30 },
+  "brake": { "to": 60, "in": 1.5, "nose": 1.22, "up": 0.7, "holds": 0.5, "drops": 0.8, "sinks": 9, "back": 3, "again": 5.5, "from": 95, "least": 60 }
+}

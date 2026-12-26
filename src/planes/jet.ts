@@ -92,7 +92,7 @@ export const jets = {
     lets();
   },
   /** He is out of it in the air, and it flies on without him. */
-  flees: (from: Pick<Alone, "x" | "y" | "z" | "v" | "face" | "pitch" | "bank">, { kind, coat, marks }: Pick<Parked, "kind" | "coat" | "marks"> = NEW, tops: Empty["tops"] = () => null): void => { jet.empty = [...jet.empty, { ...alone(from), id: last -= 1, kind, coat, marks, tops }].slice(-KEEPS); if (jet.now) lets(); },
+  flees: (as: Pick<Alone, "x" | "y" | "z" | "v" | "face" | "pitch" | "bank">, { kind, coat, marks }: Pick<Parked, "kind" | "coat" | "marks"> = NEW, tops: Empty["tops"] = () => null): void => { const back = Math.cos(as.pitch) < 0, from = { ...as, face: back ? as.face + Math.PI : as.face, pitch: Math.asin(Math.sin(as.pitch)) }; jet.empty = [...jet.empty, { ...alone(from), id: last -= 1, kind, coat, marks, tops }].slice(-KEEPS); if (jet.now) lets(); },
   /** It has come down where nobody is: pieces and smoke in the field, or nothing but smoke over the water. */
   ends: (e: Empty, t: number): void => { const { kind, coat, x, y, z, face: way } = e; jet.empty = jet.empty.filter((o) => o !== e); jets.bursts({ x, y, z: z + 1, floor: z, t, face: way, v: e.v, into: e.goal[3] === "water" ? "water" : "ground" }, { kind, coat }); if (e.goal[3] === "water") jet.fumes = [...jet.fumes, { x, y, z, t }].slice(-KEEPS); },
   /** It blows up with him in it, or without him. Nothing stays but pieces, and its stand gets another one later. */
