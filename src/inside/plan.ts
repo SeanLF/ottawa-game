@@ -9,7 +9,7 @@ export interface Room { name: string; kind: string; group: string; area: number;
 /** Words on a board: where it hangs, the side they are read from, and its lower and upper edge over the floor. */
 export interface Label { seg: Segment; out: Point; low: number; high: number; name: string; size: number }
 export interface Story { court?: Court; level: number; floor: number; ceiling: number; plates: Plate[]; over: Plate[]; holes: Plate[]; walls: Segment[]; rails: Segment[]; rooms: Room[]; ways: number[][]; labels?: Label[] }
-export interface Ramp { levels: [number, number]; low: Point; high: Point; /** Half its width, where it is not an escalator of the usual size. */ half?: number; /** A stair that does not move and has no belt in the middle. */ still?: boolean }
+export interface Ramp { levels: [number, number]; low: Point; high: Point; /** Half its width, where it is not an escalator of the usual size. */ half?: number; /** A stair that does not move and has no belt in the middle. */ still?: boolean; /** One can walk round it, and under it as far as there is room for his head. */ free?: boolean; /** It is a block down to the floor that it starts from. */ block?: boolean }
 /** A flat floor that may slope: its box, and its height at the near left corner, the near right one and the far left one. */
 export interface Slab { box: [number, number, number, number]; up: readonly [number, number, number] }
 export const riseOf = ({ box: [x0, y0, x1, y1], up: [near, right, far] }: Slab, x: number, y: number): number => near + (right - near) * (x - x0) / (x1 - x0) + (far - near) * (y - y0) / (y1 - y0);
@@ -62,7 +62,7 @@ const along = (r: Ramp, x: number, y: number) => {
 };
 
 export const rules = (plan: Plan, sides: Record<number, Segment[]> = {}) => {
-  const story = (level: number) => plan.stories.find((s) => s.level === level) as Story, STEPS = 9, GLASS = 3;
+  const story = (level: number) => plan.stories.find((s) => s.level === level) as Story, STEPS = 9, GLASS = 3, HEAD = 2.1;
   const rise = (r: Ramp, u: number) => { const a = story(r.levels[0]).floor, b = story(r.levels[1]).floor; return a + (b - a) * Math.max(0, Math.min(1, u)); };
   const list: number[] = [];
   const wall = ([ax, ay, bx, by]: Segment, base: number, tall: number) => list.push(ax, ay, bx, by, 0.3, tall, base, 0);
@@ -76,6 +76,11 @@ export const rules = (plan: Plan, sides: Record<number, Segment[]> = {}) => {
     const { long, ux, uy } = along(r, 0, 0), half = r.half ?? plan.half, spot = (u: number, side: number): Point => [r.low[0] + ux * u * long + uy * side, r.low[1] + uy * u * long - ux * side];
     for (const side of [-half, half]) for (let k = 0; k < STEPS; k += 1) wall([...spot(k / STEPS, side), ...spot((k + 1) / STEPS, side)], rise(r, (k + 0.5) / STEPS), 2.4);
     if (!r.still) wall([...spot(0.5, -half), ...spot(0.5, half)], rise(r, 0), 1.9);
+    if (r.free) {
+      const foot = rise(r, 0), under = r.block ? 1 : Math.min(1, HEAD / (rise(r, 1) - foot));
+      for (const side of [-half, half]) for (let k = 0; k < STEPS && k / STEPS < under; k += 1) wall([...spot(k / STEPS, side), ...spot((k + 1) / STEPS, side)], foot, rise(r, k / STEPS) - foot);
+      wall([...spot(under, -half), ...spot(under, half)], foot, HEAD - 0.6);
+    }
   }
   const edges = new Float32Array(list);
   const ramp = (x: number, y: number, z: number) => {

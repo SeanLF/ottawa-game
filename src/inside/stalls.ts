@@ -22,8 +22,8 @@ export const stocked = <H extends Stock>(h: H): H => ({
   plants: [...h.plants, ...h.stalls.flatMap(({ goods, level, at, turn, use }) => { const { piece } = GOODS[goods]; return piece ? [{ level, piece, at, size: 1, r: DEEP, turn: turn + 180, in: undefined, use }] : []; })],
   people: [...h.people, ...h.stalls.map((s) => ({ level: s.level, at: before(s, GOODS[s.goods].keeper), turn: s.turn, act: "stand" as const, up: 0, use: s.use }))],
 });
-/** The models that some of the stalls are, as the list of the shop's models gives them. */
-export const MODELS: readonly { id: string; file: string }[] = Object.values(GOODS).flatMap(({ piece }) => (piece ? [{ id: piece, file: `/models/kit/placed-${piece}-near.glb` }] : []));
+/** A scan of a real skeleton, and the models that some of the stalls are, as the list of the shop's models gives them. */
+export const MODELS: readonly { id: string; file: string }[] = [{ id: "triceratops", file: "/models/bones/triceratops-1.glb" }, ...Object.values(GOODS).flatMap(({ piece }) => (piece ? [{ id: piece, file: `/models/kit/placed-${piece}-near.glb` }] : []))];
 /** The counter of a stall as the till that a customer stands at, in the frame of the house, and which trade it is. */
 export const tillOf = (s: Stall): { id: "till"; x: number; y: number; w: number; d: number; kind: string } => { const { size, counter, kind } = GOODS[s.goods], [x, y] = before(s, counter); return { id: "till", x, y, w: size[0] - APART, d: DEEP, kind }; };
 /** Where a customer stands at its counter, in the frame of the house: clear of the front of the stall, which is further from the till at some than at others. */

@@ -125,5 +125,22 @@
   "fair_toys": { "size": [2.6, 2.1], "keeps": "box", "seats": [] },
   "shoe": { "size": [0.7, 1.24], "keeps": "box", "seats": [] },
   "fir": { "size": [4.6, 4.6], "keeps": "ring", "seats": [] },
-  "garland": { "size": [30, 0.1], "keeps": "none", "seats": [] }
+  "garland": { "size": [30, 0.1], "keeps": "none", "seats": [] },
+  "stage": { "size": [4, 3], "keeps": "box", "seats": [], "deep": true },
+  "steel": { "size": [0.46, 0.46], "keeps": "round", "seats": [] },
+  "caption": { "size": [1.4, 0.2], "keeps": "round", "seats": [] },
+  "moose": { "size": [5, 5], "keeps": "none", "seats": [] },
+  "track": { "size": [6, 0.2], "keeps": "none", "seats": [] },
+  "mural": { "size": [10, 0.1], "keeps": "none", "seats": [] },
+  "showcase": { "size": [2.2, 0.72], "keeps": "long", "seats": [] },
+  "shell": { "size": [0.9, 0.9], "keeps": "round", "seats": [] },
+  "pane": { "size": [4, 0.05], "keeps": "none", "seats": [] },
+  "bones_daspletosaurus": { "size": [2, 1], "keeps": "none", "seats": [] },
+  "bones_styracosaurus": { "size": [2, 1], "keeps": "none", "seats": [] },
+  "bones_hypacrosaurus": { "size": [2, 1], "keeps": "none", "seats": [] },
+  "bones_ornithomimus": { "size": [2, 1], "keeps": "none", "seats": [] },
+  "bones_dromaeosaurus": { "size": [2, 1], "keeps": "none", "seats": [] },
+  "bones_edmontosaurus": { "size": [2, 1], "keeps": "none", "seats": [] },
+  "bones_archelon": { "size": [2, 1], "keeps": "none", "seats": [] },
+  "bones_mosasaur": { "size": [2, 1], "keeps": "none", "seats": [] }
 }

@@ -13,7 +13,7 @@ const bay = z.strictObject({ at: metre, radius: metre });
 const ceiling = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("flat") }),
   /** Beams that cross, with a sunk field between them. */
-  z.strictObject({ kind: z.literal("beams"), across: z.int(), along: z.int(), deep: metre, /** Whether they are covered with gold leaf. */ gilt: z.boolean().default(false) }),
+  z.strictObject({ kind: z.literal("beams"), across: z.int(), along: z.int(), deep: metre, /** Whether they are covered with gold leaf. */ gilt: z.boolean().default(false), /** How many fields in its middle, across and along, are glass under the sky. */ sky: pair.optional() }),
   /** A round vault along x with coffers, and a smaller one across it at every bay. */
   z.strictObject({ kind: z.literal("barrel"), radius: metre, spring: metre, bays: z.array(bay) }),
   /** A flat border round one sunk field, with a rim of metal. */
@@ -41,8 +41,13 @@ const ceiling = z.discriminatedUnion("kind", [
 ]);
 const room = z.strictObject({ id: z.string(), name: z.string(), level: z.int(), box, /** How many sides it has: a round one has many, all equally far from its middle. */ sides: z.int().default(4), high: metre, walls: z.enum(["stone", "wood", "plaster", "cloth"]), /** How high the wood goes on a plastered wall, or on one that is all wood. */ panel: metre.default(0), floor: z.enum(["marble", "carpet", "wood"]), ceiling, /** Heights of the mouldings on its walls. */ courses: z.array(metre).default([]), /** The stone foot of its walls. */ foot: metre.default(0.3), /** The colour of its carpet and its seats, when it has its own. */ dress: z.enum(["moss", "ruby"]).optional(), /** Where he stands and looks when he comes from the map or the search. A room without it has no name there. */ stand: z.strictObject({ at: pair, turn: metre, tilt: metre.default(0) }).optional() });
 const way = z.strictObject({ box, level: z.int(), high: metre, round: z.boolean().default(false), pointed: z.boolean().default(false) });
-const stair = z.strictObject({ box, levels: pair, /** To which side it goes up. */ up: side, steps: z.int(), high: metre });
-const window = z.strictObject({ room: z.string(), side, at: metre, sill: metre, half: metre, straight: metre, round: z.boolean().default(true), /** The city itself stands behind it, so it has no bars and no painted daylight. */ clear: z.boolean().default(false), /** Two tall sheets of glass in a slim frame, as in a house of our time. When it is clear too, the city is behind it. */ large: z.boolean().default(false), /** Panes of many colours. */ stained: z.boolean().default(false) });
+const RAILS = z.enum(["iron", "glass"]);
+const stair = z.strictObject({ box, levels: pair, /** To which side it goes up. */ up: side, steps: z.int(), high: metre, /** It stands free in a tall room, without walls or a roof, between rails of this kind. */ rail: RAILS.optional() });
+/** A floor that hangs in a tall room: a gallery round an opening, a landing, a bridge. Its boxes lie side by side, with a rail wherever they end in the air. */
+const deck = z.strictObject({ name: z.string(), /** The tall room round it. */ room: z.string(), level: z.int(), boxes: z.array(box).min(1), rail: RAILS, thick: metre.default(0.34), /** Small vaults under it, so wide, that rise so far from the wall to its edge. */ vaults: z.strictObject({ bay: metre, rise: metre }).optional() });
+/** An opening between two rooms that one looks through and does not walk through, heights over the street: a wide window with an arched head and bars of stone. */
+const light = z.strictObject({ box, from: metre, to: metre, /** How many tall panes stand side by side in it. */ panes: z.int() });
+const window = z.strictObject({ room: z.string(), side, at: metre, sill: metre, half: metre, straight: metre, round: z.boolean().default(true), /** The city itself stands behind it, so it has no bars and no painted daylight. */ clear: z.boolean().default(false), /** Two tall sheets of glass in a slim frame, as in a house of our time. When it is clear too, the city is behind it. */ large: z.boolean().default(false), /** Panes of many colours. */ stained: z.boolean().default(false), /** How many sheets a large one has across and up. */ sheets: pair.optional() });
 const column = z.strictObject({ level: z.int(), at: z.array(pair), base: metre, high: metre, thick: metre, /** The block of the beam that lies on it: as wide as this, back to the wall, so high. */ block: z.strictObject({ wide: metre, deep: metre, high: metre }) });
 /** An old courtyard under a roof of glass, over and round the rooms that stand in it. Heights over the street. */
 const yard = z.strictObject({
@@ -87,8 +92,8 @@ export const blueprint = z.strictObject({
   /** In which cities one can go in. */ cities: z.array(z.enum(STYLES)).default(["today", "solarpunk", "cyberpunk"]), visits: visits.optional(),
   levels: z.array(z.strictObject({ level: z.int(), z: metre, /** High over the city, with clear windows all round: metres round him in which nothing of the city is drawn, because the outside of the house stands there. */ clear: metre.optional() })), lift: lift.optional(),
   /** Walls of glass through which one sees the city itself, as far out as the front of the doors beside them. `turn`: the way one looks out; `low` and `high` over the street; `from`: where one stands who can see it. The windows before it are `clear`. */
-  views: z.array(z.strictObject({ level: z.int(), at: pair, turn: z.literal([0, 90, 180, 270]), half: metre, low: metre, high: metre, from: box })).default([]),
-  rooms: z.array(room), ways: z.array(way), stairs: z.array(stair), windows: z.array(window), columns: z.array(column), yard: yard.optional(), /** What some of its surfaces are, when they are not smooth blocks, coffers, squares of marble and carpet. */ clad: z.strictObject({ stone: z.enum(["rubble", "ashlar", "bricks"]), vault: z.enum(["copper", "books", "stripes"]), marble: z.enum(["slabs", "bricks"]), carpet: z.literal("parquet") }).partial().optional(), things: z.array(thing),
+  views: z.array(z.strictObject({ level: z.int(), at: pair, turn: z.literal([0, 90, 180, 270]), half: metre, low: metre, high: metre, from: box, /** It meets another one at a corner, so that one sees the city through both at once. */ corner: z.boolean().default(false) })).default([]),
+  rooms: z.array(room), ways: z.array(way), stairs: z.array(stair), decks: z.array(deck).default([]), lights: z.array(light).default([]), windows: z.array(window), columns: z.array(column), yard: yard.optional(), /** What some of its surfaces are, when they are not smooth blocks, coffers, squares of marble and carpet. */ clad: z.strictObject({ stone: z.enum(["rubble", "ashlar", "bricks"]), vault: z.enum(["copper", "books", "stripes"]), marble: z.enum(["slabs", "bricks"]), carpet: z.literal("parquet") }).partial().optional(), things: z.array(thing),
   /** Who stands there, and the lines along which people walk. */
   people: z.array(z.strictObject({ level: z.int(), at: pair, turn: metre, act, up: metre.default(0), /** Which of the people it is, when that matters. */ body: z.string().optional(), in: only, use: during })),
   /** Who serves in the shops of its outside, that open to the street. They stand in the city, not in the hall, `up` over the street. */ fronts: z.array(staff).default([]), forecourt: forecourt.optional(),
@@ -165,9 +170,20 @@ const rounds = ({ door, gates }: { door: { level: number; to: string; open: numb
   return { kind: "revolving", level: door.level, at: [d.at[0] + Math.cos(a) * r, d.at[1] + Math.sin(a) * r] as [number, number], turn: d.turn, step: [0, 0] as [number, number], count: 1, up: 0, size: [2 * r] };
 });
 /** Everything he can walk through on a floor besides the rooms: doorways, the front door and the ends of the stairs. */
-export const through = (h: Pick<Blueprint, "ways" | "stairs"> & Doors, level: number): Box[] => [...h.ways.filter((w) => w.level === level).map((w) => w.box), ...h.stairs.filter((s) => s.levels.includes(level)).map((s) => s.box), ...(h.door.level === level ? doorsOf(h).map((d) => d.box) : [])];
+export const through = (h: Pick<Blueprint, "ways" | "stairs"> & Doors, level: number): Box[] => [...h.ways.filter((w) => w.level === level).map((w) => w.box), ...h.stairs.filter((s) => !s.rail && s.levels.includes(level)).map((s) => s.box), ...(h.door.level === level ? doorsOf(h).map((d) => d.box) : [])];
 export const heightOf = (h: Pick<Blueprint, "levels">, level: number): number => h.levels.find((l) => l.level === level)?.z ?? 0;
 
+type Decked = Pick<Blueprint, "rooms" | "decks" | "stairs">;
+/** The tall rooms that have a floor hanging in them on a level. */
+export const tallOn = ({ rooms, decks }: Decked, level: number): Blueprint["rooms"] => rooms.filter((r) => r.level !== level && decks.some((d) => d.level === level && d.room === r.id));
+/** Where a hanging floor ends in the air: not at a wall, at the next piece of floor or at a flight of stairs. */
+export const edgesIn = (h: Decked, d: Blueprint["decks"][number]): Segment[] => {
+  const room = h.rooms.find((r) => r.id === d.room), beyond = [...h.decks.filter((o) => o !== d && o.level === d.level && o.room === d.room).flatMap((o) => o.boxes), ...h.stairs.filter((s) => s.rail && s.levels.includes(d.level)).map((s) => s.box)];
+  if (!room) throw new Error(`no room ${d.room} round ${d.name}`);
+  return d.boxes.flatMap((b) => edgesOf(b).filter((e) => !sidesOf(room).some((w) => lies(e, w))).flatMap((e) => beside(e, gaps(e, [...d.boxes.filter((o) => o !== b), ...beyond]))));
+};
+/** Whether a flight between rails is a block of stone down to the floor of the room that it starts in. */
+export const blockIn = (h: Pick<Blueprint, "rooms">, s: Blueprint["stairs"][number]): boolean => s.rail === "iron" && h.rooms.some(({ level, box: [x0, y0, x1, y1] }) => level === s.levels[0] && s.box[0] >= x0 && s.box[1] >= y0 && s.box[2] <= x1 && s.box[3] <= y1);
 /** From the frame of the house to the city and back. */
 export const placed = ({ at, facing }: Pick<Blueprint, "at" | "facing">) => {
   const a = facing * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
@@ -176,7 +192,7 @@ export const placed = ({ at, facing }: Pick<Blueprint, "at" | "facing">) => {
 /** The parts of a hall that are never seen together: its floors on the ground, and each floor high over the city. */
 export const partsOf = <H extends Omit<Blueprint, "looks">>(h: H): H[] => [h.levels.filter((l) => l.clear === undefined), ...h.levels.filter((l) => l.clear !== undefined).map((l) => [l])].filter((levels) => levels.length > 0).map((levels) => {
   const here = (level: number): boolean => levels.some((l) => l.level === level), rooms = h.rooms.filter((r) => here(r.level));
-  return { ...h, levels, rooms, ways: h.ways.filter((w) => here(w.level)), stairs: h.stairs.filter((s) => here(s.levels[0])), windows: h.windows.filter((w) => rooms.some((r) => r.id === w.room)), columns: h.columns.filter((c) => here(c.level)), things: h.things.filter((t) => here(t.level)), yard: here(h.door.level) ? h.yard : undefined };
+  return { ...h, levels, rooms, ways: h.ways.filter((w) => here(w.level)), stairs: h.stairs.filter((s) => here(s.levels[0])), decks: h.decks.filter((d) => here(d.level)), lights: here(h.door.level) ? h.lights : [], windows: h.windows.filter((w) => rooms.some((r) => r.id === w.room)), columns: h.columns.filter((c) => here(c.level)), things: h.things.filter((t) => here(t.level)), yard: here(h.door.level) ? h.yard : undefined };
 });
 /** The outside of the shaft where one can walk round it, with the gap of its door, and the two sides of that door. */
 export const shaftOf = (h: Pick<Blueprint, "lift" | "levels">, level: number): Segment[] => {
@@ -191,16 +207,17 @@ export const gateOf = ({ half, door, stops }: NonNullable<Blueprint["lift"]>, st
 export const planOf = (h: Omit<Blueprint, "looks">): Plan => {
   const { page, turn } = placed(h), line = ([ax, ay, bx, by]: Segment): Segment => [...page([ax, ay]), ...page([bx, by])], ring = (r: Blueprint["rooms"][number]): Plate => ({ outer: sidesOf(r).map(([x, y]) => page([x, y])), holes: [] }), plate = (b: Box): Plate => ({ outer: cornersOf(b).map(page), holes: [] }), { door } = h;
   const doors = doorsOf(h).map((d, k): Door => { const a = d.turn * Math.PI / 180, out = turn(d.turn + 180); return { at: page([d.at[0] + Math.cos(a) * door.thick, d.at[1] + Math.sin(a) * door.thick]), out: [Math.cos(out), Math.sin(out)], level: door.level, street: h.street + d.foot, to: d.to, half: d.open, open: d.open, high: d.high, run: 1, porch: k ? undefined : door.porch && { ...door.porch, ...(h.approach?.within ? { floors: h.approach.floors.map(({ box: [x0, y0, x1, y1], up }): Slab => ({ box: [x0, y0, x1, y1], up })), walls: h.approach.walls.map((w): Segment => [...w.line]) } : {}) } }; });
-  const ramps: Ramp[] = h.stairs.map(({ box: [x0, y0, x1, y1], levels, up }) => {
+  const ramps: Ramp[] = h.stairs.map(({ box: [x0, y0, x1, y1], levels, up }, k) => {
     const mx = (x0 + x1) / 2, my = (y0 + y1) / 2, ends: Record<typeof up, [Point, Point, number]> = { front: [[mx, y1], [mx, y0], (x1 - x0) / 2], back: [[mx, y0], [mx, y1], (x1 - x0) / 2], left: [[x1, my], [x0, my], (y1 - y0) / 2], right: [[x0, my], [x1, my], (y1 - y0) / 2] }, [low, high, half] = ends[up];
-    return { levels: [levels[0], levels[1]], low: page(low), high: page(high), half, still: true };
+    return { levels: [levels[0], levels[1]], low: page(low), high: page(high), half, still: true, ...(h.stairs[k].rail && { free: true }), ...(blockIn(h, h.stairs[k]) && { block: true }) };
   });
   const stories: Story[] = h.levels.map(({ level, z: up }) => {
-    const rooms = h.rooms.filter((r) => r.level === level), ways = h.ways.filter((w) => w.level === level), open = through(h, level), floor = h.street + up, next = [...rooms.flatMap(sidesOf), ...h.stairs.filter((s) => s.levels.includes(level)).flatMap((s) => edgesOf(s.box)), ...(door.level === level ? doorsOf(h).flatMap((d) => edgesOf(d.box)) : [])];
-    const shaft = shaftOf(h, level), walls = [...rooms.flatMap((r) => sidesOf(r).flatMap((w) => beside(w, gaps(w, open)))), ...ways.filter((w) => !shaft.length || !within(rooms, w.box)).flatMap((w) => edgesOf(w.box).filter((e) => !next.some((o) => lies(e, o)))), ...shaft, ...(h.lift?.stops ?? []).flatMap((s, k) => (h.lift && s.level === level ? [gateOf(h.lift, k as 0 | 1)] : []))];
+    const rooms = h.rooms.filter((r) => r.level === level), decks = h.decks.filter((d) => d.level === level), tall = tallOn(h, level), ways = h.ways.filter((w) => w.level === level), open = through(h, level), floor = h.street + up, next = [...[...rooms, ...tall].flatMap(sidesOf), ...h.stairs.filter((s) => !s.rail && s.levels.includes(level)).flatMap((s) => edgesOf(s.box)), ...(door.level === level ? doorsOf(h).flatMap((d) => edgesOf(d.box)) : [])];
+    const over = [...rooms.map((r) => r.high), ...tall.map((r) => heightOf(h, r.level) + r.high - up)], above = h.levels.filter((l) => l.z > up && h.decks.some((d) => d.level === l.level)).map((l) => l.z - up);
+    const shaft = shaftOf(h, level), walls = [...[...rooms, ...tall].flatMap((r) => sidesOf(r).flatMap((w) => beside(w, gaps(w, open)))), ...ways.filter((w) => !shaft.length || !within(rooms, w.box)).flatMap((w) => edgesOf(w.box).filter((e) => !next.some((o) => lies(e, o)))), ...shaft, ...(h.lift?.stops ?? []).flatMap((s, k) => (h.lift && s.level === level ? [gateOf(h.lift, k as 0 | 1)] : []))];
     return {
-      level, floor, ceiling: floor + Math.max(...rooms.map((r) => r.high)), plates: [...rooms.map(ring), ...ways.map((w) => plate(w.box))], over: [], holes: [], walls: walls.map(line), rails: [],
-      rooms: rooms.map((r): Room => { const [x0, y0, x1, y1] = r.box; return { name: r.name, kind: "hall", group: "hall", area: Math.min(BIG, x1 - x0) * Math.min(BIG, y1 - y0), at: page([(x0 + x1) / 2, (y0 + y1) / 2]), floor: [ring(r)], solid: [], glass: [], front: [], door: null, shut: false }; }),
+      level, floor, ceiling: floor + Math.min(Math.max(...over), ...above), plates: [...rooms.map(ring), ...decks.flatMap((d) => d.boxes.map(plate)), ...ways.map((w) => plate(w.box))], over: [], holes: [], walls: walls.map(line), rails: decks.flatMap((d) => edgesIn(h, d)).map(line),
+      rooms: [...decks.map((d): Room => { const [x0, y0, x1, y1] = d.boxes[0]; return { name: d.name, kind: "hall", group: "hall", area: d.boxes.reduce((n, [a, b, c, e]) => n + (c - a) * (e - b), 0), at: page([(x0 + x1) / 2, (y0 + y1) / 2]), floor: d.boxes.map(plate), solid: [], glass: [], front: [], door: null, shut: false }; }), ...rooms.map((r): Room => { const [x0, y0, x1, y1] = r.box; return { name: r.name, kind: "hall", group: "hall", area: Math.min(BIG, x1 - x0) * Math.min(BIG, y1 - y0), at: page([(x0 + x1) / 2, (y0 + y1) / 2]), floor: [ring(r)], solid: [], glass: [], front: [], door: null, shut: false }; })],
       ways: h.walks.filter((w) => w.level === level).map((w, k) => [1, k * 2, k * 2 + 1, w.busy, ...w.line.flatMap(page)]),
     };
   });
