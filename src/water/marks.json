@@ -1,0 +1,7 @@
+{
+  "why": "What water shows of what falls in and what drives on it. Chosen by eye in metres and seconds. `rings`: how many of them run out of one splash, how far apart in time, how fast each spreads, how long the smallest and the largest are seen, and how large a splash must be, as metres a second times the third root of its cubic metres. `spray`: how long it flies, how high for each metre a second, and at most. `wakes`: how wide it opens for its length, how many boat lengths and seconds of driving it is long, and from which speed there is one.",
+  "most": 64,
+  "rings": { "many": 3, "apart": 0.35, "spreads": 1.15, "lasts": [1.6, 4.2], "least": 0.6 },
+  "spray": { "lasts": 0.32, "rises": 0.55, "most": 6.5, "wide": 0.35 },
+  "wakes": { "opens": 0.36, "lengths": 1.2, "seconds": 5, "least": 0.4 }
+}

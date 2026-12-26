@@ -52,7 +52,7 @@ export const fallen = <P extends Body>(world: Physics, lent: Lent<P>, clock: () 
       if (!d.up) {
         const sort = lent.sort(p), to = lent.after(p, order.act, order.since === undefined ? 0 : t - order.since + OVER), root = rootOf(p);
         if (!sort || !to) { leave(p, d); return order; }
-        d.up = { since: t, blend: rising(sort, d.cells.slice(), root, to, root) };
+        d.up = { since: t, blend: rising(sort, d.cells.slice(), root, to, { ...root, y: root.y + (order.high ?? 0) }) };
       }
       const share = (t - d.up.since) / OVER;
       if (share >= 1) { leave(p, d); return order; }
