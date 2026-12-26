@@ -23,6 +23,8 @@ export const settled = (r: Recipe): Recipe => {
   const top = known(tops[r.body], r.top);
   return { ...r, face: known(faces[r.body], r.face), hair: known(hairs[r.body], r.hair), top, trousers: isWhole(top) ? top : known(trousers[r.body], r.trousers), beard: r.body === "man" ? r.beard : "own" };
 };
+/** The other body with the same skin, colours, eyes and glasses, in what that body had on before. */
+export const bodied = (r: Recipe, body: Body, had?: Recipe): Recipe => settled({ ...r, ...(had && { face: had.face, hair: had.hair, top: had.top, trousers: had.trousers, beard: had.beard }), body });
 export const bodyOf = (id: string): Body => (id.startsWith("Female") ? "woman" : "man");
 /** Somebody of the library just as he is there. */
 export const ready = (id: string): Recipe => ({ body: bodyOf(id), face: id, skin: "own", hair: id, hairColour: "own", eyes: "own", beard: "own", glasses: false, top: id, topColour: "own", trousers: id, trousersColour: "own" });

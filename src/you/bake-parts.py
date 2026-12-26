@@ -22,6 +22,10 @@ HANGS = set(RULES["hangs"])
 STUBBLE = {"Male_Adult_08"}
 SHADED = {"Female_Adult_08": 0.62, "Female_Adult_15": 0.7, "Female_Adult_03": 0.86}
 BALD = {"Male_Adult_03", "Male_Adult_13", "Male_Adult_14"}
+"""Hair as light as the skin: below the hairline of the nape nothing is hair."""
+FAIR = {"Female_Adult_01", "Female_Adult_13", "Female_Adult_17", "Male_Adult_16"}
+"""A name on the breast of a jacket, painted over."""
+LABEL = {"Male_Adult_17": (0.518, 0.564, 0.497, 0.522)}
 VEST = "Male_Adult_07"
 LUM = np.array([0.3, 0.59, 0.11])
 smooth = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
@@ -355,6 +359,10 @@ def cloth(i):
     b, (label, at) = load(i)["body"], labels(i)
     p, dye = linear(picture(b["slot"], FINE)[..., :3]), picture(b["slot"], FINE, "dye")
     v, u = (np.mgrid[0:FINE, 0:FINE] + 0.5) / FINE
+    if i in LABEL:
+        a, b_, c, d_ = LABEL[i]
+        there = (u > a) & (u < b_) & (v > c) & (v < d_)
+        p[there] = np.median(p[there], 0)
     dye[..., 1] = np.maximum(dye[..., 1], ((v < UNMARKED.get(i, 0)) & (np.abs(u - 0.5) > 0.2)).astype(float))
     area = lambda sel, n=5: grown(raster(FINE, b["uv"] * FINE, b["t"][sel], np.ones((len(b["v"]), 1)))[1], n)
     if i in HANGS:
@@ -469,7 +477,7 @@ def face(i):
     if i in BEARD:
         d = np.log(h["p"] + 0.004) - np.log(h["s"] + 0.004)
         grey = np.linalg.norm(d - d.mean(-1)[..., None], axis=-1)
-        jaw = smooth(0.375, 0.40, V) * (1 - smooth(0.85, 1.0, oval(0.5, 0.40, 0.17, 0.15))) * smooth(0.9, 1.15, oval(0.5, 0.437, 0.042, 0.017)) * smooth(0.9, 1.2, oval(0.5, 0.372, 0.045, 0.022))
+        jaw = smooth(0.352, 0.366, V) * (1 - smooth(0.85, 1.0, oval(0.5, 0.40, 0.17, 0.15))) * smooth(0.95, 1.2, oval(0.5, 0.401, 0.052, 0.0165)) * smooth(0.9, 1.1, oval(0.5, 0.343, 0.05, 0.02)) * (1 - smooth(0.076, 0.092, np.abs(U - 0.5)) if i == "Male_Adult_17" else 1)
         beard = soft(np.clip(np.maximum(smooth(0.22, 0.6, -d.mean(-1)), smooth(0.12, 0.3, grey)), 0, 1), 1.2) * jaw
     return p, beard
 
@@ -479,6 +487,14 @@ def hair(i):
     h = head(i)
     seen, hidden = nape(i)
     p, matte = h["p"].copy(), h["hair"] * (1 - (CORE if i not in FRINGE else CORE * smooth(0.24, 0.30, V)))
+    matte = matte * (1 - smooth(1.0, 0.8, oval(0.5, 0.43, 0.13, 0.075)))
+    if i in FAIR:
+        matte = matte * (1 - smooth(0.435, 0.455, V) * (V < 0.6))
+    if i == "Female_Adult_13":
+        matte = np.maximum(matte, smooth(0.165, 0.18, np.abs(U - 0.5)) * (1 - smooth(0.29, 0.31, V)) * smooth(0.12, 0.16, V))
+    if i in BEARD:
+        jaw = smooth(0.355, 0.385, V) * (1 - smooth(0.215, 0.235, np.abs(U - 0.5)))
+        p, matte = p * (1 - jaw[..., None]) + h["s"] * jaw[..., None], matte * (1 - jaw)
     own = load(i)["head"]
     apart = own["t"][~h["main"][own["t"][:, 0]]]
     used, locks = [grown(raster(T, own["uv"] * T, t, np.ones((len(own["v"]), 1)))[1], 5) for t in (apart, apart[~seeing(i)[apart[:, 0]]])]
@@ -486,6 +502,8 @@ def hair(i):
     corner = (U < 0.34) & (V > 0.68)
     if (locks & corner).sum() > 400:
         print("  hair in the corner of the eyes", (locks & corner).sum())
+    mouth = (U < 0.37) & (V > 0.6) & ((locks & corner).sum() <= 400)
+    locks &= ~mouth
     gone = np.where(h["land"] | used, 0, 1) * hidden
     gone = np.maximum(gone, soft(grown(gone > 0.5, 9).astype(float), 3) * hidden) * ~used
     if i in HANGS:
@@ -495,7 +513,7 @@ def hair(i):
     p = np.where((h["land"] | used)[..., None], p, filled(p, grown(h["land"], -3).astype(float), (2, 5, 12, 30)))
     if i in STUBBLE:
         matte = matte * (1 - 0.3 * smooth(0.15, 0.22, V) * h["land"])
-    matte = np.maximum(matte * (1 - gone), locks)
+    matte = np.maximum(matte * (1 - gone), locks) * ~mouth
     skin = np.maximum(gone, hidden * (1 - matte) * ~used)[..., None]
     p = p * (1 - skin) + seen * skin
     if i in FRINGE:

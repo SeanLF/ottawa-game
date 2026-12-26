@@ -11,7 +11,7 @@ export const PIECES = ["hair", "loose", "neck", "top", "arms", "trousers"] as co
 export type Person = Record<(typeof PIECES)[number], Shape> & { strands?: Shape; legs?: Shape; /** The back of the neck under long hair, which another has lent. */ nape?: Shape; map: Lie };
 export interface Parts { face: Person; hair: Person; top: Person; trousers: Person }
 
-const { head: HEAD, neck: NECK } = rows.cells, [HIGH, LOW] = rows.neck, GRID = rows.grid, AROUND = 40, STEP = 0.015, MIDDLE = 0.015, INSIDE = 0.007, TURN = Math.PI * 2;
+const { head: HEAD, neck: NECK } = rows.cells, [HIGH, LOW] = rows.neck, GRID = rows.grid, AROUND = 40, STEP = 0.015, MIDDLE = 0.015, INSIDE = 0.007, TURN = Math.PI * 2, /** Left of this in the picture of a head are gums, teeth and tongue; in metres, how far back they go. */ MOUTH = 0.19, DEEP = 0.005;
 export const smooth = (a: number, b: number, v: number): number => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 /** Further out than this are arms. */
 export const WIDE = 0.26;
@@ -44,8 +44,10 @@ const moved = (s: Shape, from: Lie, onto: Lie, share: (k: number, u: number, v: 
   }
   return { ...s, at, up };
 };
+/** Gums and teeth lie a little deeper under another's lips, which are not as full everywhere. */
+const deeper = (s: Shape): Shape => { for (let k = 0; k < s.at.length / 3; k += 1) if ((s.to?.[k * 2] ?? 0) > 0 && (s.uv[k * 2] - HEAD[0]) / HEAD[1] < MOUTH && s.uv[k * 2 + 1] * 2 > 0.6) s.at[k * 3 + 2] -= DEEP; return s; };
 /** Another's face on this head, with the eyes and the mouth in it. */
-export const masked = ({ hair, loose, map }: Person, face: Person): Shape[] => (face.map === map ? [hair, loose] : [moved(hair, map, face.map, (_, x, y) => { const u = (x - HEAD[0]) / HEAD[1], v = y * 2; return [faced(u, v), u, v]; }), moved(loose, map, face.map, (k) => { const u = loose.to?.[k * 2] ?? 0, v = loose.to?.[k * 2 + 1] ?? 0; return [u > 0 ? 1 : 0, u, v]; })]);
+export const masked = ({ hair, loose, map }: Person, face: Person): Shape[] => (face.map === map ? [hair, loose] : [moved(hair, map, face.map, (_, x, y) => { const u = (x - HEAD[0]) / HEAD[1], v = y * 2; return [faced(u, v), u, v]; }), deeper(moved(loose, map, face.map, (k) => { const u = loose.to?.[k * 2] ?? 0, v = loose.to?.[k * 2 + 1] ?? 0; return [u > 0 ? 1 : 0, u, v]; }))]);
 /** The neck of the body that the top comes from, bent at its upper end to meet the head. */
 export const collared = ({ neck, map }: Person, head: Person): Shape => (head.map === map ? neck : moved(neck, map, head.map, (k, x, y) => [1 - smooth(0, 1, neck.to?.[k * 2] ?? 1), y, HIGH + (x - NECK[0]) / NECK[1] * (LOW - HIGH)]));
 

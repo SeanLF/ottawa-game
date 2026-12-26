@@ -31,6 +31,8 @@ const shape = (file: string): Promise<THREE.BufferGeometry> => once(file, () => 
 type Skulls = Record<string, { skull: [number, number, number] }>;
 type Seats = { people: Record<string, { skull: { at: [number, number, number]; size: [number, number, number] } }> };
 const skulls = (): Promise<Skulls> => once("skulls in coats", () => json<Skulls>("coat-3.json")), rounds = (): Promise<Seats> => once("rounds of heads", () => json<Seats>("seats.json"));
+/** What was measured in the pictures of everybody. */
+export const measured = (): Promise<Table> => once("what was measured", () => json<Table>(`${rows.files}.json`));
 /** Somebody of the library as the crowd draws him. */
 export const library = async (id: string): Promise<Look> => {
   const [map, summer, middles, { people }] = await Promise.all([sheet(id), shape(id), skulls(), rounds()]), { known, skull, size } = headOf(id, { middles, rounds: people });
@@ -67,7 +69,7 @@ const RIMS: Record<string, Coat["rim"]> = { knit: (z) => 0.02 - 0.92 * (0.5 - z 
 const mixed = async (r: Recipe): Promise<Look> => {
   hand ??= brush();
   const beard = beardOf(r), files: Record<(typeof FILES)[number], string> = { face: `${r.face}-face`, hair: `${r.hair}-hair`, top: `${r.top}-body`, trousers: `${r.trousers}-body`, iris: `${irisOf(r)}-face`, beard: `${beard ?? r.face}-face` }, donor = tailor(r), hers = r.body === "woman";
-  const [known, middles, { people }, face, hair, top, trousers, ...pictures] = await Promise.all([once("what was measured", () => json<Table>(`${rows.files}.json`)), skulls(), rounds(), ...[r.face, r.hair, r.top, r.trousers].map(person) as [Promise<Person>, Promise<Person>, Promise<Person>, Promise<Person>], ...FILES.map((k) => picture(files[k])), hand.ready]);
+  const [known, middles, { people }, face, hair, top, trousers, ...pictures] = await Promise.all([measured(), skulls(), rounds(), ...[r.face, r.hair, r.top, r.trousers].map(person) as [Promise<Person>, Promise<Person>, Promise<Person>, Promise<Person>], ...FILES.map((k) => picture(files[k])), hand.ready]);
   const started = performance.now(), key = keyOf(r), parts: Parts = { face, hair, top, trousers }, more = r.glasses ? [glasses(hers, bridgeOf(face))] : [], { skull } = known[r.hair], brushes = hand, paints = (): void => { if (painted === key || last?.key !== key) return; painted = key; brushes.paint(Object.fromEntries(FILES.map((k, n) => [k, pictures[n]])) as Pictures, inksOf(r, known)); };
   const summer = drawn(joined(parts, more)), coats = new Map<string, Promise<THREE.BufferGeometry>>();
   paints();

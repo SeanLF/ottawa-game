@@ -59,14 +59,14 @@ export const dress = <M extends THREE.Material>(material: M, flat: boolean, more
   };
   return material;
 };
-const HEAD = 8;
+export const HEAD = 8;
 /** Adds the share of a bone, twelve numbers, as it stands at a moment of an act. */
 const posed = (table: Uint16Array, bones: number, bone: number, { x: first, y: count, z: at }: THREE.Vector3, share: number, into: Float64Array): void => {
   const low = Math.floor(at), k = at - low;
   for (const [frame, part] of [[first + low % count, 1 - k], [first + (low + 1) % count, k]] as const) if (part) for (let q = 0, o = (frame * bones + bone) * 12; q < 12; q += 1) into[q] += THREE.DataUtils.fromHalfFloat(table[o + q]) * part * share;
 };
-/** The player's own body. `poses` is a file, or rows that somebody writes himself. After the rows of a file there is one more, for a jump and for what he does with a gun on a ride. With `helmeted` he leaves his hat at home, and with `free` his hands hold nothing in these rows. The rows are always those of the men; whoever has another body is drawn from her own, made of them here. */
-export const figure = async (id: string, bones: number, frames: number, floor: THREE.IUniform<number>, poses: string | Uint16Array = id, helmeted = false, free = false) => {
+/** The player's own body. `poses` is a file, or rows that somebody writes himself. After the rows of a file there is one more, for a jump and for what he does with a gun on a ride. With `helmeted` he leaves his hat at home, with `free` his hands hold nothing in these rows, and `indoors` he wears no coat and holds nothing. The rows are always those of the men; whoever has another body is drawn from her own, made of them here. */
+export const figure = async (id: string, bones: number, frames: number, floor: THREE.IUniform<number>, poses: string | Uint16Array = id, helmeted = false, free = false, indoors = false) => {
   const mine = id === MINE.body, bodyFor = (): string => (mine ? chosenKey() : id), dressed = (): Promise<Look> => (mine ? lookOf(chosen()) : library(id));
   const first = bodyFor();
   let [body, table] = await Promise.all([dressed(), typeof poses === "string" ? fetch(`/models/folk/${poses.includes(".") ? poses : `${poses}.bones`}`).then((r) => { if (!r.ok) throw new Error(`${poses}.bones ${r.status}`); return r.arrayBuffer(); }) : poses]);
@@ -93,18 +93,18 @@ export const figure = async (id: string, bones: number, frames: number, floor: T
   whole.add(skinned, shade);
   let cold = -1, era = false, armed = false, suit: Suit | null = null;
   const weather = (): void => {
-    const { month } = world.get(), now = chillOf(month, skies().snow), bought = past() ? null : kit.suit();
-    if (now === cold && era === past() && bought === suit) return;
+    const { month } = world.get(), now = indoors ? 0 : chillOf(month, skies().snow), then = past() && !indoors, bought = then || indoors ? null : kit.suit();
+    if (now === cold && era === then && bought === suit) return;
     cold = now;
     suit = bought;
-    era = past();
+    era = then;
     const his = body, { person, row, summer } = his, old = era ? olden(person, row, now) : null, was = era;
     const put = (g: THREE.BufferGeometry): void => { if (now !== cold || was !== era || bought !== suit || his !== body) return; const [coat, accent, leather, on] = old ? oldWear(person, row, now, MINE.own) : bought ? suited(wearOf(row, now, MINE.own), bought) : wearOf(row, now, MINE.own); more.uCut.value = cutOf(old?.cut ?? bought?.cut ?? row.cut); more.wear.value.set(coat, accent, leather, helmeted ? on & ~WORN.hat : on); skinned.geometry = shade.geometry = g; };
     if (old || bought || coated(row, now)) his.in(old?.model ?? "coat-3").then(put, (e: unknown) => { console.warn("no coat", String(e)); });
     else put(summer);
   };
   /** What he wears in this season and time: the name of its model, or null for his own clothes alone. */
-  const wears = ({ person, row }: Look): string | null => { const now = chillOf(world.get().month, skies().snow); return past() ? olden(person, row, now)?.model ?? null : kit.suit() || coated(row, now) ? "coat-3" : null; };
+  const wears = ({ person, row }: Look): string | null => { if (indoors) return null; const now = chillOf(world.get().month, skies().snow); return past() ? olden(person, row, now)?.model ?? null : kit.suit() || coated(row, now) ? "coat-3" : null; };
   /** He has chosen to look otherwise: what is new is fetched, with the coat that goes over it, and then all of it changes in one picture. */
   const changes = (): void => {
     const next = bodyFor();
@@ -138,7 +138,7 @@ export const figure = async (id: string, bones: number, frames: number, floor: T
   };
   /** On a ride with something in his hand: the mixed pose goes through whatever he holds, and is drawn from the spare row. */
   const holding = (): void => {
-    const rides = live || id !== MINE.body ? undefined : hold.astride?.rides;
+    const rides = live || indoors || id !== MINE.body ? undefined : hold.astride?.rides;
     if (rides) {
       for (let n = 0; n < bones; n += 1) { const e = twelve.fill(0); posed(cells, bones, n, one.value, 1 - mix.value, e); if (mix.value) posed(cells, bones, n, two.value, mix.value, e); mixed.set(e, n * 12); }
       if (!armed) before.copy(feel.uFists.value);

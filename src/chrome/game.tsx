@@ -3,6 +3,9 @@ import { type ReactNode, useEffect, useRef, useState, useSyncExternalStore } fro
 import { saves } from "../saves";
 import { AUTO, MOST, type Save } from "../saves/rules.ts";
 import { Faces } from "../you/faces";
+import { Maker, roll } from "../you/maker";
+import names from "../you/names.json";
+import type { Inside } from "./page";
 import { Sf } from "./glyphs";
 import { since } from "./said.ts";
 import { Hint } from "./thumbs";
@@ -13,10 +16,11 @@ const FOCUS = "outline-none in-data-[by=keys]:focus:ringing", SAID = 2500, URL_I
 /** The page he comes back from, so that he stands on its row again. */
 let from = "";
 const useSaves = () => useSyncExternalStore(saves.on, saves.get);
-const Back = ({ says }: { says: string }) => (
+const Back = ({ says, children }: { says: string; children?: ReactNode }) => (
   <div className="mb-5 flex items-center gap-3">
     <Button variant="ghost" onClick={() => show("page", "")} className={cn("-ml-3 h-9 gap-2 rounded-full px-3 text-xl font-bold tracking-tight in-data-[by=keys]:focus:bg-pressed! in-data-[by=keys]:focus:text-foreground!", FOCUS)}><Sf name="chevron.right" className="size-4 rotate-180" />{says}</Button>
     <Hint action="close" />
+    {children}
   </div>
 );
 /** One saved game. Choosing it asks what to do with it, on the picture itself. */
@@ -72,6 +76,9 @@ export const Rows = ({ rows, className }: { rows: Row[]; className?: string }) =
     </button></li>))}</ul>
 );
 export const Behind = () => { const page = useView("page"); return page === "load" ? <Loads /> : page === "credits" ? <Credits /> : null; };
+const Pill = ({ says, run, className }: { says: string; run: () => void; className?: string }) => <Button variant="ghost" onClick={run} className={cn("h-10 rounded-full bg-muted px-5 text-[.9375rem] font-semibold", FOCUS, className)}>{says}</Button>;
+/** Who he is, in every detail. */
+export const You = ({ inside }: { inside: Inside }) => <Maker inside={inside} head={<Back says="You"><Pill says={names.says.page.surprise} run={roll} className="ml-auto" /></Back>} />;
 /** The first page of the menu. */
 export const Game = ({ go }: { go: () => void }) => {
   const page = useView("page"), place = useView("place"), rows = useRows(go, true), [picture, look] = useState("");
@@ -88,6 +95,7 @@ export const Game = ({ go }: { go: () => void }) => {
         <section aria-label="You">
           <h3 className="mb-2.5 text-sm font-semibold text-muted-foreground">You</h3>
           <Faces className="grid-cols-8 max-sm:grid-cols-4" />
+          <div className="mt-3 flex flex-wrap gap-2.5"><Pill says={names.says.page.details} run={() => show("page", "you")} /><Pill says={names.says.page.surprise} run={() => { roll(); show("page", "you"); }} /></div>
         </section>
       </div>
     </div>
