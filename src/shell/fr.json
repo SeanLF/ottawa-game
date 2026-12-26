@@ -1404,5 +1404,17 @@
  "ambulance": "ambulance",
  "Somebody is going to need that {0}!": "Quelqu'un va en avoir besoin! C'est pour les urgences, ça : {0}!",
  "Please bring that {0} back!": "Rapporte-nous ça, s'il te plaît : {0}!",
- "Bring that {0} back!": "Rapporte-nous ça : {0}!"
+ "Bring that {0} back!": "Rapporte-nous ça : {0}!",
+ "Sixty Metres, One Button": "Soixante mètres, un seul bouton",
+ "You rode all the way up the Peace Tower and your legs did nothing! That's Gatineau on one side and the Château on the other, and that dot down there is a man who can't find where he parked.": "T'as monté toute la tour de la Paix, pis tes jambes ont rien fait! Gatineau est d'un bord, le Château est de l'autre, pis le petit point en bas, c'est un gars qui trouve pus son char.",
+ "The whole city. Put it back when you're done.": "La ville au complet. Remets-la à sa place après.",
+ "Ride the elevator": "Prendre l'ascenseur",
+ "Up to the observation deck": "Monter au belvédère",
+ "Down to Confederation Hall": "Descendre à la salle de la Confédération",
+ "Observation Deck": "Belvédère",
+ "Observation Deck, Centre Block": "Belvédère, édifice du Centre",
+ "Elevator": "Ascenseur",
+ "Elevator, Centre Block": "Ascenseur, édifice du Centre",
+ "Centre corridor": "Couloir central",
+ "Centre corridor, Centre Block": "Couloir central, édifice du Centre"
 }

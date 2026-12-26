@@ -502,7 +502,7 @@ const LIFE: readonly { name: string; out: boolean; part: (dt: number, out: boole
   { name: "witness", out: true, part: () => { witness.step(); } },
   { name: "crowd", out: true, part: (dt) => { crowd.now?.step(dt); } },
   { name: "music", out: false, part: (dt) => { band(dt, { style: world.get().style, leaves: takes.law.leaves() }); } },
-  { name: "talk", out: true, part: (dt) => { talk(dt, crowd.now?.people ?? []); } },
+  { name: "talk", out: true, part: (dt) => { talk(dt, indoor?.aloft() ? [] : crowd.now?.people ?? []); } },
   { name: "wheels", out: true, part: (dt) => { wheels.now?.step(dt); } },
   { name: "alarms", out: true, part: () => { rung(uni.uT.value); } },
   { name: "buses", out: true, part: (dt) => { buses.now?.step(dt); } },
@@ -549,12 +549,12 @@ beat.start(renderer, (now) => {
   wave(dt, clock);
   safe("neon", () => { lights(now); }, undefined);
   safe("old", () => { olden(now); }, undefined);
-  const cast = shadows.step(now, walker.eye() ?? 0, `${bare.toFixed(1)} ${doors.tide()} ${blocks.size} ${nearby} ${roofsUp()} ${put.mark()} ${props.changed()} ${knocks.mark()} ${gardens.now?.cells.size ?? 0} ${sands.now?.changed() ?? ""}`), out = indoor?.look(walker.eye() ?? 0) ?? true;
+  const up = indoor?.aloft() ? (walker.eye() ?? 0) - (land.height(me.x, me.y) ?? 0) : 0, cast = shadows.step(now, walker.eye() ?? 0, `${bare.toFixed(1)} ${doors.tide()} ${blocks.size} ${nearby} ${roofsUp()} ${put.mark()} ${props.changed()} ${knocks.mark()} ${gardens.now?.cells.size ?? 0} ${sands.now?.changed() ?? ""}`, up), out = indoor?.look(walker.eye() ?? 0) ?? true;
   fit();
   log.part("pointer");
   if (now > awake) { awake = now + 60; survey(); }
   if (doors.open() && out) safe("forest", () => { forest(camera, joined(shown().map((t) => (t.older ?? t).grove), gardens.now?.groves()), cast); }, undefined);
-  const eye = walker.indoors() || lab.whole ? null : camera; // a check asks for the whole city, also what lies behind him
+  const eye = (walker.indoors() && !up) || lab.whole ? null : camera; // a check asks for the whole city, also what lies behind him
   doors.look(eye, cast);
   props.look(eye, cast);
   if (out) safe("beyond", () => { beyond.now?.step(curtain.phase === "open" ? dt : AT_ONCE, shown(), walker.trip(), doors.ready, doors.open()); }, undefined);

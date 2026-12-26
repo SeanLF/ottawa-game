@@ -13,18 +13,18 @@ export type World = (eye: THREE.PerspectiveCamera) => void;
 /** What moves in the doorways: the leaves, and a bright sheet for the street while the city is not drawn. */
 export interface Leaves { day: THREE.MeshBasicMaterial; street: THREE.Object3D; own: THREE.Object3D; /** Whether one cannot look through this door now: the city behind it is not drawn. */ closed?: (l: Lane) => boolean; /** Metres that the opening stands before the wall for whoever looks in: an old model can have a painted door right in the wall. */ proud?: number; step: (dt: number, who: Iterable<{ x: number; y: number }>[], x: number, y: number, pace: number, /** Whether there is a room behind them already. */ open: boolean) => void }
 export type Seen = { o: Opening; box: NonNullable<ReturnType<Portal["boxOf"]>> };
-interface Walls { outdoors: THREE.Scene; scene: THREE.Scene; renderer: THREE.WebGLRenderer; camera: THREE.PerspectiveCamera; plan: Plan; view: Portal; leaves: (gates: ReturnType<typeof lanes>) => Leaves; /** Whether his eye may look in already. */ shown: () => boolean; /** Whether he is in this house, not in another one. */ holds: () => boolean }
+interface Walls { outdoors: THREE.Scene; scene: THREE.Scene; renderer: THREE.WebGLRenderer; camera: THREE.PerspectiveCamera; plan: Plan; view: Portal; leaves: (gates: ReturnType<typeof lanes>) => Leaves; /** Whether his eye may look in already. */ shown: () => boolean; /** Whether he is in this house, not in another one. */ holds: () => boolean; /** Its floors high over the city, and how many metres round him nothing of the city is drawn there: the outside of the house stands in the city too. */ over?: ReadonlyMap<number, number> }
 const BEFORE = 0.35, TRICKLE = 45, HOLD = 4, SETTLE = 900;
 /** What one sees through an open door before the room is drawn. */
 export const WARM = new THREE.Color(0.72, 0.64, 0.52);
 
 /** One house with doors on the street: the one rule for whether he is in it, which walls hold him, what the floor is, and how one world shows through the doors of the other. */
-export const house = ({ outdoors, scene, renderer, camera, plan, view, leaves, shown, holds }: Walls) => {
+export const house = ({ outdoors, scene, renderer, camera, plan, view, leaves, shown, holds, over }: Walls) => {
   const gates = lanes(plan), sides: Record<number, Segment[]> = {}, sight = sights(plan), size = new THREE.Vector2(), scout = new THREE.PerspectiveCamera(100, 1.8, camera.near, camera.far);
   for (const s of plan.stories) sides[s.level] = lanes({ ...plan, doors: plan.doors.filter((d) => d.level === s.level) }).inner;
   const walk = rules(plan, sides), doors = leaves(gates), pin = cursor(scene, camera, (x, y, near) => walk.ground(x, y, near) ?? near), way = new THREE.Vector3();
   const opening = ({ door, high }: Lane, more: number): Opening => ({ at: spotOf(door, 0, sizes.front + more), out: door.out, half: door.half, low: door.street, high: door.street + high }), openings = new Map(gates.all.map((l) => [l, { from: opening(l, 0), into: opening(l, doors.proud ?? 0) }]));
-  let turn = 0, settling = SETTLE, seen: Seen[] = [];
+  let turn = 0, settling = SETTLE, seen: Seen[] = [], high: number | null = null;
   const within = (): boolean => me.indoors !== null && me.indoors !== undefined && holds();
   const nearest = (x: number, y: number): Lane => gates.all.reduce((a, b) => (Math.hypot(b.door.at[0] - x, b.door.at[1] - y) < Math.hypot(a.door.at[0] - x, a.door.at[1] - y) ? b : a));
   const room: World = (eye) => {
@@ -38,6 +38,16 @@ export const house = ({ outdoors, scene, renderer, camera, plan, view, leaves, s
     uLook.value.x = traced;
     sunWay.copy(sun);
     renderer.toneMappingExposure = light;
+  };
+  /** From high up he sees the whole city at once: it is drawn first and in one go, and then the room before it, which is nearer than all of it. */
+  const above = (city: World, clear: number): void => {
+    const { near } = camera, auto = renderer.autoClear;
+    camera.near = clear;
+    camera.updateProjectionMatrix();
+    try { city(camera); } finally { camera.near = near; camera.updateProjectionMatrix(); }
+    renderer.autoClear = false;
+    renderer.clear(false, true, true);
+    try { room(camera); } finally { renderer.autoClear = auto; }
   };
   /** The city is drawn very small now and then, so that it is not cold when he comes to a door. */
   const trickle = (city: World): void => {
@@ -78,10 +88,14 @@ export const house = ({ outdoors, scene, renderer, camera, plan, view, leaves, s
     carry: (dt: number, z: number): void => { const r = walk.ramp(me.x, me.y, z); if (!r || r.still || Math.abs(r.side) < 0.1) return; const pace = r.side > 0 ? 0.5 : -0.5; me.x += r.ux * pace * dt; me.y += r.uy * pace * dt; },
     /** Its doors on the street are there, or not. */
     stands: (yes: boolean): void => { doors.own.visible = yes; },
+    /** Whether he looks down on the city from a floor high over it. */
+    aloft: (): boolean => high !== null,
     /** Finds the doors in view. Says whether the city has to be drawn and kept moving. */
     look: (z: number): boolean => {
       const inn = within();
       seen = [];
+      high = inn ? over?.get(walk.near(z).level) ?? null : null;
+      if (high !== null) return true;
       for (const [l, { from, into }] of openings) {
         const far = Math.hypot(me.x - l.door.at[0], me.y - l.door.at[1]), out = outOf(l.door, me.x, me.y) - sizes.front;
         if (far > (inn ? sizes.seen : sizes.live) || doors.closed?.(l) || (inn ? out >= 0 || Math.abs(z - l.door.street) > HOLD || !sight(l, me.x, me.y) : out < 0 || !shown())) continue;
@@ -93,7 +107,7 @@ export const house = ({ outdoors, scene, renderer, camera, plan, view, leaves, s
       return !inn || seen.length > 0 || settling > 0;
     },
     /** Another house is nearer: nobody looks into this one. */
-    rest: (): void => { seen = []; },
+    rest: (): void => { seen = []; high = null; },
     /** `more` are the rooms of other houses that one sees from the street: they go into the picture with its own, in one go. */
     draw: (city: World, more: readonly Look[] = []): void => {
       const { info } = renderer;
@@ -106,6 +120,7 @@ export const house = ({ outdoors, scene, renderer, camera, plan, view, leaves, s
         if (looks.length) view.draw(camera, looks, false);
         return;
       }
+      if (high !== null) { above(city, high); return; }
       turn += 1;
       if (!seen.length && turn % TRICKLE === 0) trickle(city);
       if (outdoors.fog) doors.day.color.copy(outdoors.fog.color);

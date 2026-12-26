@@ -28,7 +28,7 @@ const ceiling = z.discriminatedUnion("kind", [
 const room = z.strictObject({ id: z.string(), name: z.string(), level: z.int(), box, /** How many sides it has: a round one has many, all equally far from its middle. */ sides: z.int().default(4), high: metre, walls: z.enum(["stone", "wood", "plaster"]), /** How high the wood goes on a plastered wall, or on one that is all wood. */ panel: metre.default(0), floor: z.enum(["marble", "carpet", "wood"]), ceiling, /** Heights of the mouldings on its walls. */ courses: z.array(metre).default([]), /** The stone foot of its walls. */ foot: metre.default(0.3), /** The colour of its carpet and its seats, when it has its own. */ dress: z.enum(["moss", "ruby"]).optional() });
 const way = z.strictObject({ box, level: z.int(), high: metre, round: z.boolean().default(false), pointed: z.boolean().default(false) });
 const stair = z.strictObject({ box, levels: pair, /** To which side it goes up. */ up: side, steps: z.int(), high: metre });
-const window = z.strictObject({ room: z.string(), side, at: metre, sill: metre, half: metre, straight: metre, round: z.boolean().default(true) });
+const window = z.strictObject({ room: z.string(), side, at: metre, sill: metre, half: metre, straight: metre, round: z.boolean().default(true), /** The city itself stands behind it, so it has no bars and no painted daylight. */ clear: z.boolean().default(false) });
 const column = z.strictObject({ level: z.int(), at: z.array(pair), base: metre, high: metre, thick: metre, /** The block of the beam that lies on it: as wide as this, back to the wall, so high. */ block: z.strictObject({ wide: metre, deep: metre, high: metre }) });
 /** An old courtyard under a roof of glass, over and round the rooms that stand in it. Heights over the street. */
 const yard = z.strictObject({
@@ -37,6 +37,10 @@ const yard = z.strictObject({
   /** Trees of steel that carry the glass, where they fork and how far their arms reach. */ trees: z.array(pair), fork: metre, reach: metre,
 });
 const thing = z.strictObject({ kind: z.string(), level: z.int(), at: pair, turn: metre.default(0), step: pair.default([0, 0]), count: z.int().default(1), /** Over the floor. */ up: metre.default(0), size: z.array(metre).default([]), /** Which picture of `art.json` hangs in it. */ picture: z.string().optional(), in: only });
+/** What its display shows on a floor, in metres over the street, and what is said to him there. */
+const stop = z.strictObject({ level: z.int(), at: pair, shows: z.int(), says: z.string() });
+/** An elevator between two floors. Its cars are square rooms of the hall, alike, `half` as wide as this round `at`, with the door on their right side. */
+const lift = z.strictObject({ half: metre, door: z.strictObject({ half: metre, high: metre, deep: metre }), sign: z.strictObject({ en: z.string(), fr: z.string() }), stops: z.tuple([stop, stop]), /** Half the width of the shaft round its car, on a floor where one walks round it. */ shaft: metre });
 const look = z.strictObject({ stone: tone, vault: tone, trim: tone, wood: tone, floor: tone, metal: tone, cloth: tone, /** When it has another colour than the cloth. */ carpet: tone.optional(), /** The green of the Commons and the red of the Senate, for rooms that wear them. */ moss: tone.default("#4c7a45"), ruby: tone.default("#a3202c"), lamp: tone, warm: metre });
 /** One house with a hall that he can visit. Metres in its own frame: x to his right as he comes in, y into the house from the front of the door, heights over the street. */
 export const blueprint = z.strictObject({
@@ -45,7 +49,7 @@ export const blueprint = z.strictObject({
   /** The steps and terraces before the door, heights over the street. `up` of a floor: at its near left corner, its near right one and its far left one; it is flat between them. */
   approach: z.strictObject({ floors: z.array(z.strictObject({ box, up: z.tuple([metre, metre, metre]) })), walls: z.array(z.strictObject({ line: box, from: metre, high: metre })), /** They lie within the outline that the house has on the map, so that only the way to its door may lead over them. */ within: z.boolean().default(false), /** Steps that the outside of the house does not have. */ steps: z.array(z.strictObject({ box, from: metre, high: metre })).default([]), tone: tone.optional() }).optional(),
   /** In which cities one can go in. */ cities: z.array(z.enum(STYLES)).default(["today", "solarpunk", "cyberpunk"]),
-  levels: z.array(z.strictObject({ level: z.int(), z: metre })),
+  levels: z.array(z.strictObject({ level: z.int(), z: metre, /** High over the city, with clear windows all round: metres round him in which nothing of the city is drawn, because the outside of the house stands there. */ clear: metre.optional() })), lift: lift.optional(),
   rooms: z.array(room), ways: z.array(way), stairs: z.array(stair), windows: z.array(window), columns: z.array(column), yard: yard.optional(), /** What some of its surfaces are, when they are not smooth blocks, coffers, squares of marble and carpet. */ clad: z.strictObject({ stone: z.enum(["rubble", "ashlar"]), vault: z.enum(["copper", "books"]), marble: z.literal("slabs"), carpet: z.literal("parquet") }).partial().optional(), things: z.array(thing),
   /** Who stands there, and the lines along which people walk. */
   people: z.array(z.strictObject({ level: z.int(), at: pair, turn: metre, act, up: metre.default(0), /** Which of the people it is, when that matters. */ body: z.string().optional(), in: only })),
@@ -107,6 +111,20 @@ export const placed = ({ at, facing }: Pick<Blueprint, "at" | "facing">) => {
   const a = facing * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
   return { page: ([x, y]: readonly [number, number]): Point => [at[0] + s * x + c * y, at[1] - c * x + s * y], own: (x: number, y: number): Point => { const dx = x - at[0], dy = y - at[1]; return [s * dx - c * dy, c * dx + s * dy]; }, /** A direction in the house, degrees from its x, as an angle in the city. */ turn: (degrees: number): number => a - Math.PI / 2 + degrees * Math.PI / 180 };
 };
+/** The parts of a hall that are never seen together: its floors on the ground, and each floor high over the city. */
+export const partsOf = <H extends Omit<Blueprint, "looks">>(h: H): H[] => [h.levels.filter((l) => l.clear === undefined), ...h.levels.filter((l) => l.clear !== undefined).map((l) => [l])].filter((levels) => levels.length > 0).map((levels) => {
+  const here = (level: number): boolean => levels.some((l) => l.level === level), rooms = h.rooms.filter((r) => here(r.level));
+  return { ...h, levels, rooms, ways: h.ways.filter((w) => here(w.level)), stairs: h.stairs.filter((s) => here(s.levels[0])), windows: h.windows.filter((w) => rooms.some((r) => r.id === w.room)), columns: h.columns.filter((c) => here(c.level)), things: h.things.filter((t) => here(t.level)), yard: here(h.door.level) ? h.yard : undefined };
+});
+/** The outside of the shaft where one can walk round it, with the gap of its door, and the two sides of that door. */
+export const shaftOf = (h: Pick<Blueprint, "lift" | "levels">, level: number): Segment[] => {
+  const stop = h.lift?.stops.find((s) => s.level === level);
+  if (!h.lift || !stop || h.levels.find((l) => l.level === level)?.clear === undefined) return [];
+  const { shaft: r, half, door } = h.lift, [x, y] = stop.at;
+  return [[x - r, y - r, x + r, y - r], [x + r, y - r, x + r, y - door.half], [x + r, y - door.half, x + half, y - door.half], [x + half, y + door.half, x + r, y + door.half], [x + r, y + door.half, x + r, y + r], [x + r, y + r, x - r, y + r], [x - r, y + r, x - r, y - r]];
+};
+/** The line of its door on a floor, on the side of the car. */
+export const gateOf = ({ half, door, stops }: NonNullable<Blueprint["lift"]>, stop: 0 | 1): Segment => { const [x, y] = stops[stop].at; return [x + half, y - door.half, x + half, y + door.half]; };
 /** The plan that the walk rules, the doors and the map ask, made from the data of a hall. */
 export const planOf = (h: Omit<Blueprint, "looks">): Plan => {
   const { page, turn } = placed(h), line = ([ax, ay, bx, by]: Segment): Segment => [...page([ax, ay]), ...page([bx, by])], ring = (r: Blueprint["rooms"][number]): Plate => ({ outer: sidesOf(r).map(([x, y]) => page([x, y])), holes: [] }), plate = (b: Box): Plate => ({ outer: cornersOf(b).map(page), holes: [] }), { door } = h, out = turn(-90);
@@ -117,7 +135,7 @@ export const planOf = (h: Omit<Blueprint, "looks">): Plan => {
   });
   const stories: Story[] = h.levels.map(({ level, z: up }) => {
     const rooms = h.rooms.filter((r) => r.level === level), ways = h.ways.filter((w) => w.level === level), open = through(h, level), floor = h.street + up, next = [...rooms.flatMap(sidesOf), ...h.stairs.filter((s) => s.levels.includes(level)).flatMap((s) => edgesOf(s.box))];
-    const walls = [...rooms.flatMap((r) => sidesOf(r).flatMap((w) => beside(w, gaps(w, open)))), ...ways.flatMap((w) => edgesOf(w.box).filter((e) => !next.some((o) => lies(e, o))))];
+    const shaft = shaftOf(h, level), walls = [...rooms.flatMap((r) => sidesOf(r).flatMap((w) => beside(w, gaps(w, open)))), ...ways.filter((w) => !shaft.length || !within(rooms, w.box)).flatMap((w) => edgesOf(w.box).filter((e) => !next.some((o) => lies(e, o)))), ...shaft, ...(h.lift?.stops ?? []).flatMap((s, k) => (h.lift && s.level === level ? [gateOf(h.lift, k as 0 | 1)] : []))];
     return {
       level, floor, ceiling: floor + Math.max(...rooms.map((r) => r.high)), plates: [...rooms.map(ring), ...ways.map((w) => plate(w.box))], over: [], holes: [], walls: walls.map(line), rails: [],
       rooms: rooms.map((r): Room => { const [x0, y0, x1, y1] = r.box; return { name: r.name, kind: "hall", group: "hall", area: Math.min(BIG, x1 - x0) * Math.min(BIG, y1 - y0), at: page([(x0 + x1) / 2, (y0 + y1) / 2]), floor: [ring(r)], solid: [], glass: [], front: [], door: null, shut: false }; }),
@@ -126,6 +144,8 @@ export const planOf = (h: Omit<Blueprint, "looks">): Plan => {
   });
   return { name: h.name, half: 1.1, doors, ramps, stories, outline: [hullOf(h).map(page)], look: { floor: "", floorTile: 1, ceiling: "", bulkhead: "" } };
 };
+/** Whether a box lies in the middle of a room. */
+const within = (rooms: readonly { box: Box }[], [x0, y0, x1, y1]: Box): boolean => rooms.some(({ box: [a, b, c, d] }) => x0 > a && y0 > b && x1 < c && y1 < d);
 /** Whether one line lies on another. */
 const lies = ([ax, ay, bx, by]: Segment, [cx, cy, dx, dy]: Segment): boolean => { const long = Math.hypot(dx - cx, dy - cy), far = (x: number, y: number) => Math.abs((x - cx) * (dy - cy) - (y - cy) * (dx - cx)) / long; return far(ax, ay) < TOUCH * 2 && far(bx, by) < TOUCH * 2; };
 const hullOf = (h: Pick<Blueprint, "rooms" | "ways" | "stairs" | "door">): Point[] => {
