@@ -25,7 +25,7 @@ import { filled, table } from "../drink/rules.ts";
 import { engined, glass } from "../drink/state.ts";
 import { dents, wronged } from "../harm/harm.ts";
 import { jolted, standing } from "../harm/standing";
-import { hum, VOICES } from "../rides/hum.ts";
+import { hum, voiceOf } from "../rides/hum.ts";
 import { struck } from "./struck.ts";
 import { aftermath } from "../people/aftermath.ts";
 import { deeds } from "../people/harm.ts";
@@ -527,7 +527,7 @@ export const taking = (site: Site) => {
       if (out && here && roams() && !learning.on) runsOver(pose);
       if (out && here && minded() && !learning.on) { minds(pose); tested(pose); spotted(); }
       const row = pose.ride ? rows[pose.ride as Vehicle] : null, kind = row?.motor ? "bike" : row?.engine ? build(pose.ride as Vehicle) : null;
-      engine.step(dt, kind && kind !== "light" ? (kind === "motor" && own && makeOf(own.model, own.paint)?.runs === "electric" ? VOICES.electric : VOICES[kind]) : null, pose.speed, Math.max(input.hold("rise"), input.stick("walk")[1]), kind ? pose.drift : 0);
+      engine.step(dt, kind && kind !== "light" ? voiceOf(kind, kind === "motor" && own ? makeOf(own.model, own.paint) : undefined) : null, pose.speed, Math.max(input.hold("rise"), input.stick("walk")[1]), kind ? pose.drift : 0, { ahead: pose.ahead, hand: kind !== null && input.hold("jump") > 0.5, scrape: pose.grinds });
       if (kind && site.view) tyres ??= skid(site.view.scene);
       if (tyres) { const body = kind ? bodyOf(pose.ride as Vehicle) : null; tyres(body && pose, body?.rear ?? 0, body?.wide ?? 0); }
       if (out) { stock(); posts.step(did); if (past()) clops(site.rolling(), beat); }
