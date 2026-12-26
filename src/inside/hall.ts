@@ -7,6 +7,7 @@ import { happen } from "../happens";
 import { banks, type Seat, SITS } from "../seats/places.ts";
 import { layers, world } from "../world";
 import { heightOf, type Look, partsOf, placed, planOf, type Stage } from "./blueprint";
+import { calledIn } from "./coats";
 import { countersOf, servedAt } from "./counters";
 import { departures } from "./departures";
 import { elevator } from "./elevator";
@@ -16,6 +17,7 @@ import type { Piece } from "./furnish";
 import { hung, looked, plateOf } from "./pictures";
 import type { Guest } from "./guests";
 import { full } from "./hours";
+import { forecourt, type Street } from "./forecourt";
 import { house } from "./house";
 import { refusal } from "./knock";
 import { Mason } from "./mason";
@@ -44,7 +46,7 @@ const paints = (clad: Stage["clad"]): Record<Stuff, THREE.MeshStandardMaterial |
   return { stone: plain({ map: drawn(clad?.stone ?? "stone") }), vault: plain({ map: drawn(clad?.vault ?? "vault"), roughness: 1 }), trim: plain({}), marble: plain({ map: drawn(clad?.marble ?? "marble"), roughness: 0.32 }), carpet: plain({ map: drawn(clad?.carpet ?? "pile"), roughness: clad?.carpet ? 0.4 : 1 }), wood: plain({ map: drawn("wood"), roughness: 0.42 }), metal: plain({ metalness: 0.4, roughness: 0.38 }), cloth: plain({ roughness: 0.55 }), moss: plain({ map: drawn("pile"), roughness: 0.9 }), ruby: plain({ map: drawn("pile"), roughness: 0.9 }), paint: plain({ roughness: 0.6 }), glow: new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }), glass: new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }) };
 };
 /** One hall of the city that he can walk into, built from its data when he comes near. It answers everything that the Rideau Centre answers. */
-export const hall = (h: Stage, { outdoors, renderer, camera, view, holds, stand }: { outdoors: THREE.Scene; renderer: THREE.WebGLRenderer; camera: THREE.PerspectiveCamera; view: Portal; holds: () => boolean; stand: (floor: number) => void }): Inside & { drop: () => void } => {
+export const hall = (h: Stage, { outdoors, renderer, camera, view, holds, stand, street }: { outdoors: THREE.Scene; renderer: THREE.WebGLRenderer; camera: THREE.PerspectiveCamera; view: Portal; holds: () => boolean; stand: (floor: number) => void; street: Street }): Inside & { drop: () => void } => {
   const things = laidOf(h), { page, own, turn } = placed(h), bare = planOf(h), counters = countersOf(h), scene = new THREE.Scene(), all = new THREE.Group(), high = new THREE.Group(), green = new THREE.Group(), m = paints(h.clad), prep = ready(renderer, scene, () => {});
   const plan = { ...bare, stories: bare.stories.map((s) => ({ ...s, walls: [...s.walls, ...wallsOf(things, s.level).map(([ax, ay, bx, by]): Segment => [...page([ax, ay]), ...page([bx, by])])] })) };
   let entered = "", shown = false, gone = false, stirred = false, clock = 0, standers: Public | null = null, /** Those in the shops of its outside. */ fronts: Public | null = null, stands: Standing | null = null, front: Standing | null = null;
@@ -59,7 +61,7 @@ export const hall = (h: Stage, { outdoors, renderer, camera, view, holds, stand 
   const wait = function* (all: Promise<unknown>[]): Work { let left = all.length; for (const p of all) p.finally(() => { left -= 1; }); for (let k = 0; k < PATIENCE && left; k += 1) yield "wait"; };
   const sun = new THREE.DirectionalLight(0xfff1dc, SUN), sky = new THREE.HemisphereLight(0xfffaf0, 0xefe5d5, SKY);
   sun.position.set(0.5, 0.9, 0.35);
-  const lift = elevator(h, base.edges, m.wood, stand), turns = revolving(h, things, m.wood), next = departures(h);
+  const lift = elevator(h, base.edges, m.wood, stand), turns = revolving(h, things, m.wood), next = departures(h), court = forecourt(h, outdoors, street);
   scene.add(all, high, green);
   const plants = function* (): Work {
     if (!h.plants.length) return;
@@ -108,8 +110,8 @@ export const hall = (h: Stage, { outdoors, renderer, camera, view, holds, stand 
     dye();
     yield* wait(loads);
     crowds.push(...came);
-    if (h.fronts.length) yield* wait([visitors(outdoors, false).then((v) => { front = v; }, (e) => { console.warn("nobody before", h.id, String(e)); })]);
-    if (front) yield* front({ ...plan, stories: [] }, [], [], (p) => { fronts = p; }, h.fronts.map((p): Guest => { const [x, y] = page(p.at); return { x, y, z: h.street + p.up, face: turn(p.turn), act: "stand", r: BODY, always: true }; }));
+    if (h.fronts.length) yield* wait([visitors(outdoors, false, h.fronts.flatMap((p) => p.coat ?? [])).then((v) => { front = v; }, (e) => { console.warn("nobody before", h.id, String(e)); })]);
+    if (front) yield* front({ ...plan, stories: [] }, [], [], (p) => { fronts = p; }, h.fronts.map((p): Guest => { const [x, y] = page(p.at); return { x, y, z: h.street + p.up, face: turn(p.turn), act: "stand", r: BODY, always: true, body: p.coat && calledIn(p.coat) }; }));
     if (stands) yield* stands({ ...plan, stories: [] }, [], [], (p) => { standers = p; }, guests);
     yield* prep.warm();
     if (gone) return;
@@ -131,6 +133,7 @@ export const hall = (h: Stage, { outdoors, renderer, camera, view, holds, stand 
   const day = new THREE.Color(), story = (z: number) => walk.near(z), named = (x: number, y: number, z: number): string => walk.room(x, y, z)?.name ?? "";
   return {
     ...base, plan,
+    lane: (x, y, z) => { const l = base.lane(x, y, z); return l && turns ? { ...l, hold: (a, b) => turns.leads(l.hold(a, b), z) } : l; },
     carry: (dt, z) => { base.carry(dt, z); turns?.carry(dt, z); },
     look: (z) => { const out = base.look(z), up = base.aloft(); if (shown) { all.visible = !up; high.visible = up; } return out; },
     posts: (x, y, z) => { const near = kept(x, y, z), people = layers().people ? walkersNear(crowds, story(z).level, x, y, [...(standers?.posts(x, y, z) ?? [])]) : []; return [...near, ...people] as ReturnType<Inside["posts"]>; },
@@ -149,6 +152,8 @@ export const hall = (h: Stage, { outdoors, renderer, camera, view, holds, stand 
       if (room && room !== entered) happen("room", `${room}, ${h.name}`);
       entered = room;
       if (!inn && layers().people) fronts?.step(dt, me.x, me.y, z, 1);
+      court?.step(dt, inn, pace);
+      if (shown) turns?.step(dt);
       if (!inn && !peeked()) return;
       const night = uni.uNight.value, { look } = h;
       if (outdoors.fog) day.copy(outdoors.fog.color).multiplyScalar(BRIGHT * (1 - NIGHT * night));
@@ -157,7 +162,7 @@ export const hall = (h: Stage, { outdoors, renderer, camera, view, holds, stand 
       sky.intensity = SKY * (1 - dim * night);
       sun.intensity = SUN * (1 - 0.8 * night);
       m.glow.color.set(look.lamp).multiplyScalar(1.05 + 0.5 * night);
-      if (shown) { lift?.step(dt, z, inn); turns?.step(dt); next?.step(world.get().hour); }
+      if (shown) { lift?.step(dt, z, inn); next?.step(world.get().hour); }
       const lively = inn || far < STIR;
       if (!lively) { if (stirred) for (const c of crowds) c.rest(); stirred = false; return; }
       stirred = true;
@@ -169,6 +174,7 @@ export const hall = (h: Stage, { outdoors, renderer, camera, view, holds, stand 
       gone = true;
       lift?.drop();
       turns?.drop();
+      court?.drop();
       next?.drop();
       banks.delete(bank);
       outdoors.remove(doors.own);

@@ -1,4 +1,5 @@
 {
+ "360": "360",
  "{0} down, {1} by the head": "{0} à terre, dont {1} touchés à la tête",
  "{0} down, {1} person saved": "{0} à terre, {1} personne sauvée",
  "{0} down, {1} people saved": "{0} à terre, {1} personnes sauvées",
@@ -1974,7 +1975,6 @@
  "Manual": "Manual",
  "Stoppie": "Roue avant",
  "Tailwhip": "Tailwhip",
- "360": "360",
  "Bunny hop": "Bunny hop",
  "Tricks": "Figures",
  "He stops first": "Il s'arrête d'abord",
@@ -2420,5 +2420,10 @@
  "Next song, hold for the radio": "Chanson suivante, tenir pour la radio",
  "Radio": "Radio",
  "Hold for radio": "Tiens pour la radio",
- "Hold for stations": "Tiens pour les postes"
+ "Hold for stations": "Tiens pour les postes",
+ "Give the valet your car": "Confier ta voiture au voiturier",
+ "Ask for your car": "Demander ta voiture",
+ "The valet has parked your car": "Le voiturier a garé ta voiture",
+ "Your car is at the door": "Ta voiture est devant la porte",
+ "There is no room at the door right now": "Il n'y a pas de place devant la porte pour le moment"
 }

@@ -184,7 +184,7 @@ const stairsUp = (kit: Kit, h: Shape): void => {
 const waysUp = (kit: Kit, h: Shape): void => {
   const all = [...h.ways, ...doorsOf(h).map((d) => ({ ...d, level: h.door.level, round: false }))];
   for (const w of all) {
-    const [x0, y0, x1, y1] = w.box, z = heightOf(h, w.level), deep = h.rooms.some((r) => r.level === w.level && (Math.abs(r.box[3] - y0) < 0.1 || Math.abs(r.box[1] - y1) < 0.1) && r.box[0] < (x0 + x1) / 2 && r.box[2] > (x0 + x1) / 2), wall: Segment = deep ? [x0, y1, x1, y1] : [x0, y1, x0, y0], long = longOf(wall), thick = deep ? y1 - y0 : x1 - x0;
+    const [x0, y0, x1, y1] = w.box, z = heightOf(h, w.level), deep = [...h.rooms, ...all].some((r) => r.level === w.level && (Math.abs(r.box[3] - y0) < 0.1 || Math.abs(r.box[1] - y1) < 0.1) && r.box[0] < (x0 + x1) / 2 && r.box[2] > (x0 + x1) / 2), wall: Segment = deep ? [x0, y1, x1, y1] : [x0, y1, x0, y0], long = longOf(wall), thick = deep ? y1 - y0 : x1 - x0;
     kit[h.lined].reveal(deep ? wall : [x1, y0, x1, y1], z, { at: long / 2, half: long / 2, low: 0, top: w.high, round: w.round, pointed: "pointed" in w && w.pointed }, deep ? thick : -thick, GREY(0.88));
     kit.marble.quad([[x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]], [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], GREY(0.8));
   }
