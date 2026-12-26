@@ -1,3 +1,4 @@
+import { metBefore } from "../you/meets.ts";
 import { climate } from "../calendar";
 import { me } from "../core";
 import { type Event, happen, onHappen } from "../happens.ts";
@@ -17,9 +18,11 @@ import { left } from "../saves/left.ts";
 const KEY = "feats", EVERY = 0.1, RINGS = 8, REMARK = 5000, HONOUR = 7000;
 export const feats: readonly Feat[] = table.map((r) => row.parse(r));
 const saved = (): object => { try { return JSON.parse(localStorage.getItem(KEY) ?? "{}") ?? {}; } catch { return {}; } };
-let going: Going = { kept: restoredAs(shape, saved()), times: {} }, memory: Memory | null = null, rang = -RINGS, tongue = QUIET, view = { won: going.kept.won };
+const initial = restoredAs(shape, saved());
+initial.met = metBefore(initial.met, localStorage.getItem(KEY) !== null || localStorage.getItem("world") !== null);
+let going: Going = { kept: initial, times: {} }, memory: Memory | null = null, rang = -RINGS, tongue = QUIET, view = { won: going.kept.won, met: going.kept.met ?? [] };
 const heckles: Heckle[] = remarks.map(({ id, when, says }) => ({ id, says, when: row.shape.when.parse(when) }));
-const ears = new Set<() => void>(), told = (): void => { view = { won: going.kept.won }; ears.forEach((f) => { f(); }); };
+const ears = new Set<() => void>(), told = (): void => { view = { won: going.kept.won, met: going.kept.met ?? [] }; ears.forEach((f) => { f(); }); };
 const keep = (): void => { if (!left.now) localStorage.setItem(KEY, JSON.stringify(both(going.kept, restoredAs(shape, saved())))); };
 const heard = (e: Event): void => {
   if (glass.drove()) return;
@@ -41,6 +44,11 @@ onHappen(heard);
 addEventListener("pagehide", keep);
 export const honours = {
   keep,
+  meet: (ids: string[]): void => {
+    going.kept.met = [...view.met, ...ids];
+    keep();
+    told();
+  },
   far: (f: Feat) => far(f, going.kept),
   get: () => view,
   on: (f: () => void) => { ears.add(f); return () => { ears.delete(f); }; },

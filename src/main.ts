@@ -72,6 +72,7 @@ import { jolted, standing as halted } from "./harm/standing";
 import { pace } from "./player/pace";
 import { behind } from "./behind";
 import { gifts } from "./you/gifts.ts";
+import { meet } from "./you/meeting.ts";
 import * as dusk from "./chrome/dusk";
 import { taken } from "./player/taken";
 import { sirens } from "./player/calls";
@@ -820,6 +821,7 @@ beat.start(renderer, (now) => {
   cutting.drawn(now);
   tell.drawn();
   if (!still && now > shoot && curtain.phase === "open" && walker.speed() < 0.2 && !walker.trip() && Math.hypot(me.x - stood.x, me.y - stood.y) > ELSEWHERE) { shoot = now + KEPT; stood = { x: me.x, y: me.y }; cover.remember(shot()); }
+  if (!still) meet(now / 1000, clear && curtain.phase === "open" && !paged && !walker.indoors() && !walker.trip() && !probe.lacks("life") && !probe.lacks("paint") && !probe.lacks("crowd"), camera, walker.speed(), walker.walls(), crowd.now?.people, pipers.now?.rounds());
   log.part("draw");
   nerd.end();
   if (doors.open()) broom?.step(now);

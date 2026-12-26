@@ -63,7 +63,7 @@ test("an outfit is made of clothes that exist for that body, takes a costume off
   }
 });
 test("what has to be earned names an achievement that exists, whose reward says that it is his", () => {
-  const got = [...COSTUMES, ...OUTFITS].flatMap((id) => { const by = earns(id); return by ? [by.feat] : []; });
+  const got = [...COSTUMES, ...OUTFITS].flatMap((id) => { const by = earns(id); return by && "feat" in by ? [by.feat] : []; });
   assert.equal(got.length, 4);
   assert.equal(new Set(got).size, got.length);
   for (const id of got) assert.ok(feats.some((f) => f.id === id), id);
