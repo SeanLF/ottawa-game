@@ -37,9 +37,10 @@ const Bar = ({ className }: { className: string }) => {
 /** Along the lower edge of the map: how he is, and how much what he drives still takes. */
 export const Life = ({ bare }: { bare: boolean }) => {
   const now = useView("game"), size = useView("map"), [left, of] = now?.hearts ?? WHOLE, way = useWay("status"), rests = left >= of && now?.steel === undefined && !now?.counts.length && !now?.leaves, shown = useShown("status", `${left} ${now?.steel ?? ""}`, STAYS.health, rests), away = size === "large" || !!now?.end || !!now?.drained || way === "never";
-  const stands = shown && !away;
-  useEffect(() => { const { style } = document.documentElement; style.setProperty("--bars", stands ? "1.625rem" : "0rem"); return () => { style.removeProperty("--bars"); }; }, [stands]);
-  return <div data-map={size} aria-hidden={!stands} className={cn(sized, "info absolute right-3.5 bottom-3.5 h-5! transition-opacity duration-300 max-sm:bottom-(--foot) thumbs:right-auto! thumbs:bottom-auto! thumbs:left-3.5", bare ? "thumbs:top-3.5" : "thumbs:top-[calc(var(--h)+1.25rem)]", !stands && "opacity-0")}><Bar className="h-full" /></div>;
+  const stands = shown && !away, peek = useView("wheel") !== null, stood = useRef(false), lifts = peek ? stood.current : stands;
+  useEffect(() => { if (!peek) stood.current = stands; }, [peek, stands]);
+  useEffect(() => { const { style } = document.documentElement; style.setProperty("--bars", lifts ? "1.625rem" : "0rem"); style.setProperty("--life", stands ? "1.625rem" : "0rem"); return () => { style.removeProperty("--bars"); style.removeProperty("--life"); }; }, [lifts, stands]);
+  return <div data-map={size} aria-hidden={!stands} className={cn(sized, "info absolute right-3.5 bottom-3.5 h-5! transition-opacity duration-300 max-sm:bottom-(--foot) thumbs:right-auto! thumbs:bottom-auto! thumbs:left-3.5", bare ? "thumbs:top-3.5" : "thumbs:top-[calc(var(--h)+1.25rem)]", !stands ? "opacity-0" : peek && "opacity-0 thumbs:max-lg:opacity-100")}><Bar className="h-full" /></div>;
 };
 /** His money, under the menu: what he has, and what just came or went. While the wheel is open his health stands with it, for the wheel covers the map. */
 export const Cash = () => {

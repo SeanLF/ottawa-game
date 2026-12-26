@@ -5,7 +5,8 @@ export interface Pad { family: Family; says: string }
 type Glyph = readonly [symbol: string, name: string];
 
 const vendors: Record<number, Family> = { 0x054c: "playstation", 0x045e: "xbox", 0x057e: "nintendo" };
-const names: [RegExp, Family][] = [[/dualsense|dualshock|playstation/i, "playstation"], [/xbox|x-box|xinput/i, "xbox"], [/nintendo|joy-con|pro controller|switch/i, "nintendo"]];
+/** On a cable the Xbox controller calls itself "Controller" and nothing else, and Safari does not say who made it. All others have a name there. */
+const names: [RegExp, Family][] = [[/^controller extended gamepad$/i, "xbox"], [/dualsense|dualshock|playstation/i, "playstation"], [/xbox|x-box|xinput/i, "xbox"], [/nintendo|joy-con|pro controller|switch/i, "nintendo"]];
 const dualsense = [0x0ce6, 0x0df2], dualshock = [0x05c4, 0x09cc];
 export const padOf = (id: string): Pad => {
   const [, vendor, product] = /vendor: ([0-9a-f]{4}) product: ([0-9a-f]{4})/i.exec(id) ?? /^([0-9a-f]{1,4})-([0-9a-f]{1,4})-/i.exec(id) ?? [], made = parseInt(product, 16);

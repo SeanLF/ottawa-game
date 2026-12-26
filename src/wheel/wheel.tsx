@@ -9,7 +9,6 @@ import { shelf } from "../taking/shelf.ts";
 import { aboutOf, barred, lit, nameOf, numberOf, open, pushed, seenAs, slotsOf, wants as wanted, wheel } from ".";
 import { partOf } from "./quarters.ts";
 import { pages, type Slot } from "./slots.ts";
-import { shortest } from "./swing.ts";
 
 /** Each thing lies on a disc of its own around the middle. He points roughly its way: the whole direction counts, not the disc alone. */
 const ACROSS = 474, RIM = ACROSS / 2 - 6, MOST = 120, AIR = 10, HUB = 108, REST = 250, rem = (px: number): string => `${px / 16}rem`;
@@ -68,11 +67,10 @@ const useFit = (open: boolean): [RefObject<HTMLDivElement | null>, number] => {
 };
 /** Held open by one button: what he has, what he rides and what he plays. */
 export const Wheel = () => {
-  const now = useView("wheel"), quick = useView("quick"), pad = useView("device") === "pad", finger = useView("device") === "touch", round = useRef<HTMLDivElement>(null), swung = useRef<{ page: number; angle: number } | null>(null), [room, fit] = useFit(now !== null);
+  const now = useView("wheel"), quick = useView("quick"), pad = useView("device") === "pad", finger = useView("device") === "touch", round = useRef<HTMLDivElement>(null), [room, fit] = useFit(now !== null);
   useView("hand");
-  if (!now) { swung.current = null; return null; }
+  if (!now) return null;
   const { says } = pages[now.page], slots = slotsOf(now.page), s = now.at === null ? null : slots[now.at], { size, far } = discs(slots.length);
-  if (now.at !== null) { const goal = now.at / slots.length * 360, last = swung.current; swung.current = { page: now.page, angle: last?.page === now.page ? last.angle + shortest(last.angle, goal) : goal }; }
   return (
     <div role="menu" aria-label="Quick wheel" className="fixed inset-0 z-30 flex cursor-none flex-col items-center justify-center gap-3 bg-black/30 text-foreground pt-[max(.75rem,env(safe-area-inset-top))] pr-[max(.75rem,var(--side-r))] pb-[max(.75rem,env(safe-area-inset-bottom))] pl-[max(.75rem,var(--side-l))] thumbs:low:flex-row backdrop-blur-md transition-opacity duration-120 starting:opacity-0" onPointerMove={(e) => { if (e.pointerType === "mouse") pushed(e.movementX, e.movementY); }}
       onClick={(e) => { const r = finger ? round.current?.getBoundingClientRect() : null; if (!r) { wheel.take(); return; } const x = (e.clientX - r.left) / r.width * 2 - 1, y = 1 - (e.clientY - r.top) / r.height * 2, off = Math.hypot(x, y) * ACROSS / 2; if (off < HUB - 12 || off > ACROSS / 2 + 12) wheel.shut(); else wheel.tapped(x, y); }}
@@ -88,13 +86,14 @@ export const Wheel = () => {
       <div style={{ width: rem(ACROSS * fit), height: rem(ACROSS * fit) }}><div className="origin-top-left" style={{ width: rem(ACROSS), transform: `scale(${fit})` }}>
       <div key={now.page} ref={round} className="relative shrink-0" style={{ width: rem(ACROSS), height: rem(ACROSS) }}>
         <div className="absolute inset-0 m-auto rounded-full bg-card shadow-lift" style={{ width: rem(HUB * 2), height: rem(HUB * 2) }} />
-        {swung.current?.page === now.page && s && <svg viewBox="-119 -119 238 238" className="pointer-events-none absolute inset-0 m-auto overflow-visible" style={{ width: rem(238), height: rem(238) }} aria-hidden><path d="M-30 -99.500A104 104 0 0 1 30 -99.500" strokeWidth="6" strokeLinecap="round" style={{ rotate: `${swung.current.angle}deg` }} className="turns fill-none stroke-ring" /></svg>}
         {slots.every(sceneAt) ? <Scenes slots={slots} at={now.at} /> : slots.map((one, n) => {
           const way = n / slots.length * 2 * Math.PI, number = numberOf(quick, one), at = n === now.at, picture = seenAs(one), wants = barred(one) !== null, x = far * Math.sin(way), y = -far * Math.cos(way);
           return (
-            <span key={one.id} role="menuitem" aria-label={nameOf(one)} aria-current={lit(one) || undefined} className={cn("springs absolute -translate-1/2", at && "z-1")} style={{ left: rem(ACROSS / 2 + x), top: rem(ACROSS / 2 + y), width: rem(size), height: rem(size), "--x": rem(x), "--y": rem(y), "--late": `${n * 8}ms` } as CSSProperties}>
-              <span className={cn("grid size-full grid-cols-1 grid-rows-1 place-items-center rounded-full bg-card shadow-lift outline-4 outline-transparent transition-[scale,outline-color] duration-160 ease-sheet motion-reduce:transition-none", at && "scale-116 outline-ring")}>
-                {picture ? <img src={picture} alt="" draggable={false} className={cn("size-[82%] object-contain", wants && "[filter:grayscale(1)_opacity(.38)]")} /> : <Sf name={one.symbol} className={cn("size-[36%]", wants && "opacity-40")} />}
+            <span key={one.id} role="menuitem" aria-label={nameOf(one)} aria-current={lit(one) || undefined} className={cn("springs absolute -translate-1/2 will-change-transform", at && "z-1")} style={{ left: rem(ACROSS / 2 + x), top: rem(ACROSS / 2 + y), width: rem(size), height: rem(size), "--x": rem(x), "--y": rem(y), "--late": `${n * 8}ms` } as CSSProperties}>
+              <span className={cn("relative block size-full transition-[scale] duration-160 ease-sheet motion-reduce:transition-none", at && "scale-116")}>
+                {/** The ring is a body and no outline: Safari left pieces of the outline behind. */}
+                <i aria-hidden className={cn("absolute -inset-1 rounded-full bg-ring", !at && "invisible")} />
+                <span className="relative grid size-full grid-cols-1 grid-rows-1 place-items-center rounded-full bg-card shadow-lift">{picture ? <img src={picture} alt="" draggable={false} className={cn("size-[82%] object-contain", wants && "[filter:grayscale(1)_opacity(.38)]")} /> : <Sf name={one.symbol} className={cn("size-[36%]", wants && "opacity-40")} />}</span>
               </span>
               {lit(one) && <i className="absolute top-0 left-0 grid size-5.5 place-items-center rounded-full bg-[#34c759] text-white shadow-[0_0_0_2px_var(--card)]"><Sf name="checkmark" className="size-3" /></i>}
               {number > 0 && !pad && !finger && <small className="absolute right-0 bottom-0 grid size-5 place-items-center rounded-full bg-card text-xs font-semibold text-muted-foreground tabular-nums shadow-lift">{number}</small>}

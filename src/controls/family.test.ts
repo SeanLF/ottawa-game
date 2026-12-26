@@ -11,6 +11,8 @@ const ids: [string, Family, string][] = [
   ["Xbox 360 Controller (XInput STANDARD GAMEPAD)", "xbox", "Xbox controller"],
   ["Xbox Wireless Controller (STANDARD GAMEPAD Vendor: 045e Product: 0b13)", "xbox", "Xbox controller"],
   ["45e-28e-Microsoft X-Box 360 pad", "xbox", "Xbox controller"],
+  ["Controller Extended Gamepad", "xbox", "Xbox controller"],
+  ["Pro Controller Extended Gamepad", "nintendo", "Nintendo controller"],
   ["Pro Controller (STANDARD GAMEPAD Vendor: 057e Product: 2009)", "nintendo", "Nintendo controller"],
   ["57e-2009-Pro Controller", "nintendo", "Nintendo controller"],
   ["8BitDo Ultimate (Vendor: 2dc8 Product: 3106)", "plain", "Controller"],
