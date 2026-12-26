@@ -17,7 +17,7 @@ import names from "./names.json";
 import rows from "./parts.json";
 import { Portrait } from "./himself.tsx";
 import type { Sight } from "./portrait.ts";
-import { type Body, bodied, choices, grown, isWhole, outfitOf, outfitted, type Recipe, settled, surprise, tailor } from "./recipe.ts";
+import { type Body, bodied, choices, coverOf, grown, isWhole, outfitOf, outfitted, type Recipe, settled, surprise, tailor } from "./recipe.ts";
 
 const { says } = names, files = import.meta.glob<string>("./pictures/*.webp", { query: "?url", import: "default", eager: true });
 const PARTS = ["body", "face", "skin", "hair", "clothes"] as const, SIGHTS: Record<(typeof PARTS)[number], Sight> = { body: "all", face: "head", skin: "bust", hair: "bust", clothes: "all" };
@@ -96,7 +96,7 @@ const Clothes = ({ r }: { r: Recipe }) => {
 };
 /** Everything he can choose about himself, and himself beside it, large. */
 export const Maker = ({ inside, head, first }: { inside: Inside; head: ReactNode; /** What stands before the body: somebody ready-made. */ first?: ReactNode }) => {
-  const r = useSyncExternalStore(world.on, () => world.get().who), [chose, go] = useState<(typeof PARTS)[number]>("body"), [table, know] = useState<Table | null>(null), { page } = says, small = isYoung(r.age), parts = small ? SHORT : PARTS, part = parts.includes(chose) ? chose : "body", had = useRef<Partial<Record<Body, Recipe>>>({}), once = useRef<Partial<Record<`${Body} ${Age}`, Recipe>>>({});
+  const r = useSyncExternalStore(world.on, () => world.get().who), [chose, go] = useState<(typeof PARTS)[number]>("body"), [table, know] = useState<Table | null>(null), { page } = says, small = isYoung(r.age), cover = coverOf(r.hair), parts = small ? SHORT : PARTS, part = parts.includes(chose) ? chose : "body", had = useRef<Partial<Record<Body, Recipe>>>({}), once = useRef<Partial<Record<`${Body} ${Age}`, Recipe>>>({});
   useEffect(() => { void measured().then(know, () => undefined); }, []);
   return (
     <div className="grid min-h-0 flex-1 gap-x-10 gap-y-4 max-lg:grid-rows-[42dvh_minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_minmax(22rem,40%)]">
@@ -120,8 +120,9 @@ export const Maker = ({ inside, head, first }: { inside: Inside; head: ReactNode
         </>}
         {part === "skin" && <Part><Dots own={<Own says={says.hairColours.own} on={r.skin === "own"} hex={table?.[r.face].skin} pick={() => change({ skin: "own" })} />} all={rows.skins} now={r.skin} name={(_, k) => `Skin tone ${k + 1}`} pick={(skin) => change({ skin })} /></Part>}
         {part === "hair" && <>
-          <Part title={says.parts.hair}><Tiles kind="hairs" body={r.body} now={r.hair} name={(id) => said(says.hairs, id)} pick={(hair) => change({ hair })} /></Part>
-          <Part title={page.colour}><Dots own={<Own says={says.hairColours.own} on={r.hairColour === "own"} hex={table?.[r.hair].hair} pick={() => change({ hairColour: "own" })} />} all={rows.hairColours} now={r.hairColour} name={(id) => says.hairColours[id]} pick={(hairColour) => change({ hairColour })} /></Part>
+          <Part title={says.parts.hair}><Tiles kind="hairs" body={r.body} now={r.hair} name={(id) => said(says.hairs, id)} pick={(hair) => change({ hair, wrapColour: "own" })} /></Part>
+          {cover && <Part title={cover === "crown" ? page.capColour : page.colour}><Dots own={<Own says={says.colours.own} on={r.wrapColour === "own"} hex={table?.[r.hair].cloth} pick={() => change({ wrapColour: "own" })} />} all={rows.colours} now={r.wrapColour} name={(id) => says.colours[id]} pick={(wrapColour) => change({ wrapColour })} /></Part>}
+          {cover !== "all" && <Part title={cover ? page.hairColour : page.colour}><Dots own={<Own says={says.hairColours.own} on={r.hairColour === "own"} hex={table?.[r.hair].hair} pick={() => change({ hairColour: "own" })} />} all={rows.hairColours} now={r.hairColour} name={(id) => says.hairColours[id]} pick={(hairColour) => change({ hairColour })} /></Part>}
         </>}
         {part === "clothes" && <Clothes r={r} />}
       </div>

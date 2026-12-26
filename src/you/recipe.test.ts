@@ -1,19 +1,20 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
-import { BufferAttribute, BufferGeometry, Vector3 } from "three";
+import { BufferAttribute, BufferGeometry, DoubleSide, Ray, Vector3 } from "three";
 import { MeshBVH } from "three-mesh-bvh";
 import { io } from "../people/source.mjs";
-import { olden, rowOf } from "../people/clothes.ts";
+import { olden, rowOf, WORN } from "../people/clothes.ts";
 import rides from "../player/rides.json" with { type: "json" };
+import { COSTUMES } from "./costumes.ts";
 import { headOf, type Heads } from "./heads.ts";
 import { inksOf, type Table } from "./inks.ts";
-import { collared, hollow, masked, merged, type Person, tucked, UP, WIDE } from "./join.ts";
+import { collared, draped, hollow, masked, merged, type Person, type Shape, tucked, UP, WIDE } from "./join.ts";
 import rows from "./parts.json" with { type: "json" };
 import names from "./names.json" with { type: "json" };
-import { bodied, choices, isWhole, keyOf, pure, ready, recipe, type Recipe, settled, surprise, tailor } from "./recipe.ts";
+import { bodied, choices, coverOf, haircuts, isWhole, keyOf, pure, ready, recipe, type Recipe, settled, surprise, tailor, worn } from "./recipe.ts";
 
-const FOLK = process.env.FOLK ?? new URL("../../../../grow/page/models/folk", import.meta.url).pathname, here = existsSync(`${FOLK}/${rows.files}.json`), json = <T>(name: string): T => JSON.parse(readFileSync(`${FOLK}/${name}`, "utf8")) as T, kept = new Map<string, Promise<Person>>();
+const FOLK = process.env.FOLK ?? new URL("../../../../grow/page/models/folk", import.meta.url).pathname, here = existsSync(`${FOLK}/${rows.table}.json`), json = <T>(name: string): T => JSON.parse(readFileSync(`${FOLK}/${name}`, "utf8")) as T, kept = new Map<string, Promise<Person>>();
 const load = (id: string): Promise<Person> => {
   const read = async (): Promise<Person> => Object.fromEntries((await io.read(`${FOLK}/${rows.files}-${id}.glb`)).getRoot().listNodes().map((node) => {
     const p = node.getMesh()?.listPrimitives()[0], get = (name: string, size: number, by = 1): Float32Array => { const a = p?.getAttribute(name), e: number[] = [], out = new Float32Array((a?.getCount() ?? 0) * size); for (let k = 0; k < out.length / size; k += 1) { a?.getElement(k, e); for (let q = 0; q < size; q += 1) out[k * size + q] = e[q] * by; } return out; };
@@ -51,6 +52,26 @@ test("the other body keeps skin, colours and glasses, and has on again what it h
     assert.deepEqual(back, r);
   }
 });
+test("a scarf and a cap have a colour of their own, and leave no room for a hat", { skip: !here }, () => {
+  const table = json<Table>(`${rows.table}.json`), scarf = settled({ ...ready("Female_Adult_08"), hair: "Female_Adult_06" }), cap = settled({ ...ready("Male_Adult_08"), hair: "Male_Adult_15" });
+  for (const who of [scarf, cap]) {
+    assert.equal(inksOf({ ...who, hairColour: "red" }, table).cloth, null);
+    assert.deepEqual(inksOf({ ...who, wrapColour: "navy", hairColour: "red" }, table).cloth?.ink, inksOf({ ...who, topColour: "navy" }, table).top?.ink);
+    for (const costume of COSTUMES) { const bare = worn({ ...who, hair: ready(who.face).hair, costume }), own = worn({ ...who, costume }); assert.equal(own?.hat, false); assert.equal((own?.wear[3] ?? 0) & WORN.hat, 0); assert.deepEqual(own?.wear.slice(0, 3), bare?.wear.slice(0, 3)); }
+  }
+});
+test("shirt and trousers of one cloth have one colour, and nobody gets them, a scarf or a cap by chance", () => {
+  for (const id of rows.robes) { const own = settled({ ...ready(id), topColour: "navy" }); assert.equal(own.trousersColour, "navy"); assert.equal(settled({ ...own, top: choices.tops[own.body][0], trousers: choices.trousers[own.body][0] }).trousersColour, "navy"); }
+  assert.ok(many.every((r) => coverOf(r.hair) === null && !rows.robes.includes(r.top)));
+  for (const body of bodies) assert.ok(haircuts(body).length > 0 && haircuts(body).every((id) => coverOf(id) === null));
+});
+test("what she wears stays under her scarf, on the back where that is one cloth, also a hood", { skip: !here }, async () => {
+  const { loose } = await load("Female_Adult_06"), p = new Vector3(), way = new Vector3(0, 0, -1);
+  const bare = (top: Shape, scarf: Shape): number => { const over = new MeshBVH(new BufferGeometry().setAttribute("position", new BufferAttribute(scarf.at, 3)).setIndex(Array.from(scarf.index))); let n = 0; for (let k = 0; k < top.at.length / 3; k += 1) { p.fromArray(top.at, k * 3); if (Math.abs(p.x) < 0.1 && p.y > 1.34 && p.y < 1.45 && p.z < -0.05 && !over.raycastFirst(new Ray(p, way), DoubleSide)) n += 1; } return n; };
+  assert.ok(bare((await load("Female_Adult_12")).top, loose) > 20);
+  const left = Object.fromEntries(await Promise.all(choices.tops.woman.filter((k) => k !== "Female_Adult_06").map(async (id) => { const { top } = await load(id); return [id, bare(top, draped(loose, [top]).shape)] as const; })));
+  assert.ok(Object.values(left).every((n) => n < 3), JSON.stringify(left));
+});
 test("only somebody as he is in the library is drawn from the library", () => {
   assert.equal(pure(ready("Female_Adult_12")), "Female_Adult_12");
   for (const more of [{ skin: "4" }, { hair: "Female_Adult_08" }, { glasses: true }, { topColour: "green" }] satisfies Partial<Recipe>[]) assert.equal(pure({ ...ready("Female_Adult_12"), ...more }), null);
@@ -62,16 +83,16 @@ test("every ride can be drawn: also a horse has a head to go by, though it is no
   for (const id of rows.tops.woman.concat(rows.tops.man)) { const one = headOf(tailor({ ...ready(id), skin: "3" }), heads); assert.equal(one.known, tailor({ ...ready(id), skin: "3" })); }
 });
 test("face and hands have one skin, whatever they come from, and the neck meets the head in it", { skip: !here }, () => {
-  const table = json<Table>(`${rows.files}.json`);
+  const table = json<Table>(`${rows.table}.json`);
   for (const r of many) {
     const { skin, cheeks, palms, meets } = inksOf(r, table), shown = (was: readonly number[]): number[] => was.map((v, k) => skin[k] * (v / was[k]) ** 0.92);
     for (const was of [...cheeks, ...palms]) { assert.ok(was.every((v) => v > 0.003), keyOf(r)); assert.deepEqual(shown(was), [...skin]); }
     assert.ok(meets.length === rows.columns && meets.flat().every((v) => v >= 0.5 && v <= 2), keyOf(r));
   }
 });
-/** Where hair hangs over the nape in the picture that it comes from, it stands off the neck. */
+/** Where hair hangs over the nape in the picture that it comes from, it stands off the neck. Under a headscarf nobody sees it. */
 test("every head sits on every neck without a gap", { skip: !here }, async () => {
-  for (const body of bodies) for (const hair of choices.hairs[body]) {
+  for (const body of bodies) for (const hair of choices.hairs[body].filter((id) => coverOf(id) !== "all")) {
     const head = await load(hair), all = merged([...masked(head, head), ...(head.nape ? [head.nape] : [])]), skin = new MeshBVH(new BufferGeometry().setAttribute("position", new BufferAttribute(all.at, 3)).setIndex(new BufferAttribute(all.index, 1))), p = new Vector3();
     for (const top of choices.tops[body]) { const neck = collared(await load(top), head); for (let k = 0; k < neck.at.length / 3; k += 1) if ((neck.to?.[k * 2] ?? 1) < 0.004) { const far = skin.closestPointToPoint(p.fromArray(neck.at, k * 3))?.distance ?? 1; assert.ok(far < (rows.hangs.includes(hair) || rows.hangs.includes(top) ? 0.012 : 0.004), `${hair} on ${top}: ${(far * 1000).toFixed(1)} mm`); } }
   }
