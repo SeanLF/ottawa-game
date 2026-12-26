@@ -5,6 +5,7 @@ import { aloft, pulled } from "../planes/look";
 import { roar } from "./roar";
 import { FADES, LASTS, placeOf, PLANES } from "./snowbirds";
 import { livery, TAIL, tutor } from "./tutor";
+import { whole } from "./whole";
 
 /** One puff every so many seconds, and the show laid down every so many. */
 const PUFF = 0.025, STEP = 0.2, MANY = Math.round(FADES / PUFF), WIDE = Math.ceil(LASTS / STEP) + 1, /** From here on a plane is drawn a little larger, for a dot in the sky catches the eye better than on a screen. */ NEAR = 300, MOST = 1.9;
@@ -42,10 +43,10 @@ void main() { float c = texture2D(uCloud, vAt).r, a = c * vThin * (1.0 - smooths
   })), { frustumCulled: false, renderOrder: 9.6, visible: false, name: "snowbirds smoke" });
 };
 /** The nine planes with their smoke and their sound; `null` puts them away. */
-export const flock = async (scene: THREE.Scene) => {
+export const flock = async (scene: THREE.Object3D) => {
   const planes = Object.assign(new THREE.InstancedMesh(tutor(), livery(), PLANES), { frustumCulled: false, renderOrder: 6.5, visible: false, name: "snowbirds" }), smoke = trails(await tails()), sound = roar(), axes = new THREE.Matrix4(), x = new THREE.Vector3(), y = new THREE.Vector3(), z = new THREE.Vector3(), size = new THREE.Vector3(), eye = uni.uMe.value;
   planes.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-  await onChip()?.compileAsync(new THREE.Group().add(planes, smoke), new THREE.PerspectiveCamera(), scene);
+  await onChip()?.compileAsync(new THREE.Group().add(planes, smoke), new THREE.PerspectiveCamera(), whole(scene));
   scene.add(planes, smoke);
   return (t: number | null): void => {
     planes.visible = t !== null && t < LASTS;

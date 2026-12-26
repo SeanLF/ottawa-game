@@ -1,3 +1,4 @@
 {
-  "snowbirds": { "days": [[7, 1]], "from": 13, "lasts": 346 }
+  "snowbirds": { "days": [[7, 1]], "from": 13, "lasts": 346 },
+  "fireworks": { "days": [[7, 1]], "from": 22, "lasts": 360 }
 }

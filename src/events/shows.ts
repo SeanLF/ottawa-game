@@ -7,12 +7,12 @@ import { pastHour, secondOf, type Show } from "./clock";
 import rows from "./shows.json";
 
 type Runs = (t: number | null) => void;
-interface Up { show: Show; bring: () => Promise<(scene: THREE.Scene) => Promise<Runs>>; runs: Runs | null; asked: boolean; since: number | null }
+interface Up { show: Show; bring: () => Promise<(scene: THREE.Object3D) => Promise<Runs>>; runs: Runs | null; asked: boolean; since: number | null }
 /** So long before its hour a show is fetched, and `?show=95` stops it at a second of its own for a picture. */
 const EARLY = 0.2, held = (): number | null => { const at = still ? new URLSearchParams(location.search).get("show") : null; return at === null ? null : Number(at); };
 /** What happens in the sky on some days, at its hour: fetched only then. */
-export const shows = (scene: THREE.Scene): (() => void) => {
-  const all: Up[] = [{ show: rows.snowbirds, bring: () => import("./flock").then((m) => m.flock) }].map((s) => ({ ...s, runs: null, asked: false, since: null }));
+export const shows = (scene: THREE.Object3D): (() => void) => {
+  const all: Up[] = [{ show: rows.snowbirds, bring: () => import("./flock").then((m) => m.flock) }, { show: rows.fireworks, bring: () => import("./sparks").then((m) => m.fireworks) }].map((s) => ({ ...s, runs: null, asked: false, since: null }));
   return () => {
     const { month, hour, now } = world.get(), { day: date } = day();
     for (const up of all) {
