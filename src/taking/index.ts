@@ -43,6 +43,7 @@ import { FIGHTER, KINDS as PLANES } from "../planes/hull.ts";
 import { hallowed } from "../planes/alone.ts";
 import { ignites, row as blast } from "../planes/blast.ts";
 import { jet, jets } from "../planes/jet";
+import { wreckOf } from "./charges.ts";
 import { purse } from "../purse";
 import { money } from "../purse/rules.ts";
 import { offered } from "../seats/places.ts";
@@ -346,7 +347,7 @@ export const taking = (site: Site) => {
     if (what === "felled" && CITY.has(kind) && minded() && !learning.on) { broken(kind as Parameters<typeof broken>[0]); return; }
     if (what === "broke" && minded() && !learning.on) { broken(kind === "window" ? "window" : "thing"); return; }
     /** On the bill, but no leaf for it: he pays with more than that. */
-    if (what === "burst") { if (minded()) law.notes("wrecked"); return; }
+    if (what === "burst") { if (minded()) law.notes(wreckOf(jet.blasts.at(-1)?.kind)); return; }
     if (what === "honked" && kind === "too much") { did("noise", true); return; }
     if (what !== "hurt" || !ride) return;
     if (kind === "shot") { suffers(ram.bullet); return; }

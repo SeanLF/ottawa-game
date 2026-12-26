@@ -4,6 +4,10 @@ type Deed = keyof typeof gives;
 /** What he did since his sheet was last clean, and how often. */
 export type Sheet = ReadonlyMap<Deed, number>;
 export const BLANK: Sheet = new Map();
+/** The deeds of whoever wrecks a plane, by the kinds of planes/hull.ts: the airliner, the one with propellers, the small one and the fighter. */
+const PLANES = ["wreckedliner", "wrecked", "wrecked", "wreckedfighter"] as const satisfies readonly Deed[];
+export const wreckOf = (kind = 1): (typeof PLANES)[number] => PLANES[kind] ?? "wrecked";
+export const wreck = (sheet: Sheet): boolean => PLANES.some((what) => sheet.has(what));
 export const charged = (sheet: Sheet, what: Deed): Sheet => { const next = new Map(sheet); next.delete(what); return next.set(what, (sheet.get(what) ?? 0) + 1); };
 const LINES = 4, SORRY = 20;
 /** Some things have no price; they stand first. */
