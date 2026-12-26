@@ -37,6 +37,7 @@ import { navy, WALLS as SAIL } from "./navy.mjs";
 import { peace, WALLS as PEACE } from "./peace.mjs";
 import { FORMS, plaza } from "./plaza.mjs";
 import { railway, RAILWAY_WALLS } from "./railway.mjs";
+import { aberdeen } from "./aberdeen.mjs";
 import { refuge, WALLS as REFUGE } from "./refuge.mjs";
 import { BASE, garage } from "./garage.mjs";
 import { folly, PLACE as FOLLY_PLACE, WALLS as FOLLY_WALLS } from "./folly.mjs";
@@ -55,7 +56,7 @@ import { sheet, unit } from "./sheet.mjs";
 /** The page of the lead reads the files of its own version, so those are never written again: a new model needs a new number in looks.json. */
 const live = `${process.argv[2]}/../web/src/parts/looks.json`;
 if (existsSync(live) && JSON.parse(readFileSync(live)).version === table.version) throw new Error(`version ${table.version} is on the live page; raise it in looks.json first`);
-const [grow, pattern] = process.argv.slice(2), only = pattern && new RegExp(pattern), SKIP = new Set([68588664, 68665449, 68588388, 46016942, 1271833261]), DORMER = { every: 4.4, wide: 1.5, high: 1.7, above: 8 }, CROWN = { every: 1.9, wide: 1.0, high: 0.75 }
+const [grow, pattern] = process.argv.slice(2), only = pattern && new RegExp(pattern), SKIP = new Set([68588664, 68665449, 68588388, 46016942, 1271833261, 68586146]), DORMER = { every: 4.4, wide: 1.5, high: 1.7, above: 8 }, CROWN = { every: 1.9, wide: 1.0, high: 0.75 }
 await MeshoptEncoder.ready;
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ "meshopt.encoder": MeshoptEncoder });
 const all = JSON.parse(readFileSync(`${grow}/cache/parts/parts.json`));
@@ -198,6 +199,7 @@ const THINGS = [
   { name: "Maple leaf cauldron", file: "cauldron", x: 411.6, y: 80.5, z: 68.55, r: 2.5, clear: 3, walls: [round(411.6, 80.5, 2.1)], fire: [3.45, 2.1], draw: cauldron },
   { name: "City Hall car park", file: "garage", x: 402, y: 64, z: BASE, r: 16, clear: 0, draw: (s, x, y, fine) => garage(s, fine) },
   { name: "Ottawa airport terminal", file: "airport", x: 2198, y: -10951, z: 114.1, r: 270, own: [9545084], walls: TERMINAL_WALLS, draw: (s, x, y, fine) => terminal(s, fine) },
+  { name: "Aberdeen Pavilion", by: "Moses C. Edey", file: "aberdeen", x: 1067.6, y: -2299.24, z: 65.16, r: 52, own: [68586146], only: ["today", "solarpunk", "cyberpunk"], draw: aberdeen },
   { name: "Ottawa station", by: "John B. Parkin Associates", file: "railway", x: 3516.9, y: -495.3, z: 65.45, r: 80, walls: RAILWAY_WALLS, only: ["today", "solarpunk", "cyberpunk"], draw: railway },
   { name: "Ādisōke", by: "Diamond Schmitt and KWC", file: "adisoke", x: -1033, y: -556, z: 0, r: 64, own: [1271833261], only: ["today", "solarpunk", "cyberpunk"], walls: ADISOKE_WALLS, clears: ADISOKE_CLEARS, edges: ADISOKE_EDGES, draw: adisoke },
   { name: "Cliff Energy Centre", file: "cliff", x: -826, y: 100, z: 0, r: 78, own: [1282487454], only: ["today", "solarpunk", "cyberpunk"], walls: CHIMNEYS, clears: CLIFF_CLEARS, decks: CLIFF_DECKS, edges: CLIFF_EDGES, draw: cliff },

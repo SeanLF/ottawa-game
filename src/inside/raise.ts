@@ -10,6 +10,7 @@ import { fan } from "./rotunda.ts";
 import { shaftUp } from "./shaft.ts";
 import type { Tint } from "./shell.ts";
 import { tent } from "./tent.ts";
+import { arches, halfOf } from "./arches.ts";
 import { girders } from "./girders.ts";
 import { trusses, under } from "./truss.ts";
 import { arcAt, barrel, underArch, underBays, type Vault } from "./vault.ts";
@@ -45,6 +46,7 @@ const topOf = (r: Room, side: Edge | undefined, wall: Segment): Point[] => {
   const long = longOf(wall), { ceiling: c } = r, ends = side === "left" || side === "right";
   if (c.kind === "barrel") return ends ? underArch(long, c.spring, c.radius) : underBays(long, c, wall[0], side === "front" ? 1 : -1);
   if (c.kind === "arc") return ends ? [[0, 0], [long, 0], ...Array.from({ length: CURVE + 1 }, (_, k): Point => { const s = long * (1 - k / CURVE); return [s, arcAt(c.spring, r.high, long, s - long / 2)]; })] : [[0, 0], [long, 0], [long, c.spring], [0, c.spring]];
+  if (c.kind === "arches") { const half = halfOf(c); return ends ? [[0, 0], [long, 0], ...half.map(([v, up]): Point => [long / 2 + v, up]), ...half.slice(0, -1).reverse().map(([v, up]): Point => [long / 2 - v, up])] : [[0, 0], [long, 0], [long, half[0][1]], [0, half[0][1]]]; }
   if (c.kind === "nave" && !ends) return gable(long, c, r.high);
   if (c.kind === "trusses") return side === "front" || side === "back" ? under(long, c.low, r.high) : [[0, 0], [long, 0], [long, c.low], [0, c.low]];
   if (c.kind === "tent" || c.kind === "glass") return [[0, 0], [long, 0], [long, c.low], [0, c.low]];
@@ -118,6 +120,7 @@ const ceil = (kit: Kit, r: Room, z: number): void => {
   if (c.kind === "glass") { glasshouse(kit, r.box, sidesOf(r), z, c.low, r.high, c.bay); return; }
   if (c.kind === "trusses") { trusses(kit, r.box, z, c.low, r.high, c.bays); return; }
   if (c.kind === "girders") { girders(kit, r.box, z, r.high, c as Parameters<typeof girders>[4]); return; }
+  if (c.kind === "arches") { arches(kit, r.box, z, c); return; }
   if (c.kind === "tray") { tray(kit, r, z, c.border, c.deep); return; }
   if (c.kind !== "flat" && c.kind !== "arc") return;
   if (c.kind === "flat") { kit.trim.quad([[x0, y0, z + r.high], [x1, y0, z + r.high], [x1, y1, z + r.high], [x0, y1, z + r.high]], [[0, 0], [1, 0], [1, 1], [0, 1]], GREY(0.95)); return; }

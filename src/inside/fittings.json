@@ -113,5 +113,17 @@
   "banner": { "size": [0.8, 0.1], "keeps": "none", "seats": [] },
   "crates": { "size": [1.1, 0.5], "keeps": "long", "seats": [] },
   "made:perch": { "size": [2.5, 1.2], "keeps": "long", "seats": [] },
-  "made:chalk": { "size": [1.9, 0.1], "keeps": "none", "seats": [] }
+  "made:chalk": { "size": [1.9, 0.1], "keeps": "none", "seats": [] },
+  "fair_cards": { "size": [2.6, 2.1], "keeps": "box", "seats": [] },
+  "fair_sweaters": { "size": [2.6, 2.1], "keeps": "box", "seats": [] },
+  "fair_sticks": { "size": [2.6, 2.1], "keeps": "box", "seats": [] },
+  "fair_jam": { "size": [2.6, 2.1], "keeps": "box", "seats": [] },
+  "fair_ginger": { "size": [2.6, 2.1], "keeps": "box", "seats": [] },
+  "fair_candles": { "size": [2.6, 2.1], "keeps": "box", "seats": [] },
+  "fair_wool": { "size": [2.6, 2.1], "keeps": "box", "seats": [] },
+  "fair_wreaths": { "size": [2.6, 2.1], "keeps": "box", "seats": [] },
+  "fair_toys": { "size": [2.6, 2.1], "keeps": "box", "seats": [] },
+  "shoe": { "size": [0.7, 1.24], "keeps": "box", "seats": [] },
+  "fir": { "size": [4.6, 4.6], "keeps": "ring", "seats": [] },
+  "garland": { "size": [30, 0.1], "keeps": "none", "seats": [] }
 }

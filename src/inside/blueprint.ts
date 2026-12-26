@@ -7,6 +7,8 @@ import type { Door, Plan, Plate, Point, Ramp, Room, Segment, Slab, Story } from 
 const metre = z.number(), pair = z.tuple([metre, metre]), box = z.tuple([metre, metre, metre, metre]), tone = z.string().regex(/^#[\da-f]{6}$/), side = z.enum(["front", "back", "left", "right"]), act = z.enum(["stand", "talk", "hear", "phone", "sit"]);
 /** In which of the four cities something is there; everywhere when it does not say. */
 const only = z.array(z.enum(STYLES)).optional();
+/** During which of its uses something is there; always when it does not say. */
+const during = z.string().optional();
 const bay = z.strictObject({ at: metre, radius: metre });
 const ceiling = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("flat") }),
@@ -30,6 +32,8 @@ const ceiling = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("trusses"), low: metre, bays: z.int() }),
   /** A flat roof with squares of sky, on trusses of steel that cross: `low` is their underside; see girders.ts. */
   z.strictObject({ kind: z.literal("girders"), low: metre, step: metre, across: z.array(metre), along: z.array(metre), light: metre, lights: z.array(pair) }),
+  /** A curved roof along x on arches of steel; see arches.ts. */
+  z.strictObject({ kind: z.literal("arches"), line: z.array(pair).min(2), crest: z.array(pair).min(2), chord: z.array(pair).min(2), at: z.array(metre), pane: metre }),
   /** Nothing: one looks up into the yard round it. */
   z.strictObject({ kind: z.literal("open") }),
   /** A shallow vault along x between two low walls. */
@@ -46,7 +50,7 @@ const yard = z.strictObject({
   windows: z.array(z.strictObject({ side, at: metre, sill: metre, half: metre, straight: metre })), dormers: z.array(z.strictObject({ side, at: metre })), gables: z.array(z.strictObject({ side, at: metre })),
   /** Trees of steel that carry the glass, where they fork and how far their arms reach. */ trees: z.array(pair), fork: metre, reach: metre,
 });
-const thing = z.strictObject({ kind: z.string(), level: z.int(), at: pair, turn: metre.default(0), step: pair.default([0, 0]), count: z.int().default(1), /** Over the floor. */ up: metre.default(0), size: z.array(metre).default([]), /** Which picture of `art.json` hangs in it. */ picture: z.string().optional(), in: only });
+const thing = z.strictObject({ kind: z.string(), level: z.int(), at: pair, turn: metre.default(0), step: pair.default([0, 0]), count: z.int().default(1), /** Over the floor. */ up: metre.default(0), size: z.array(metre).default([]), /** Which picture of `art.json` hangs in it. */ picture: z.string().optional(), in: only, use: during });
 const words = { en: z.string().min(1), fr: z.string().min(1) };
 /** What its display shows on a floor, in metres over the street, and what is said to him there. */
 const stop = z.strictObject({ level: z.int(), at: pair, shows: z.int(), says: z.string() });
@@ -79,13 +83,14 @@ export const blueprint = z.strictObject({
   under: z.strictObject({ house: z.int(), lid: metre, rim: z.array(pair), piers: z.array(box) }).optional(),
   /** On the map the house is as wide as the roof that goes all round it. `eaves`: the edge of that roof; `body`: its real walls; `recess`: how much wider than a door the recess is in which it lies, at the ends and at the sides; `lid`: the underside of the roof over the street. */
   canopy: z.strictObject({ house: z.int(), lid: metre, eaves: box, body: box, recess: pair }).optional(),
+  /** What the house is used for over the year, when that changes: in which months of the year it is which. */ uses: z.array(z.strictObject({ id: z.string(), months: z.array(z.int().min(1).max(12)).min(1) })).default([]),
   /** In which cities one can go in. */ cities: z.array(z.enum(STYLES)).default(["today", "solarpunk", "cyberpunk"]), visits: visits.optional(),
   levels: z.array(z.strictObject({ level: z.int(), z: metre, /** High over the city, with clear windows all round: metres round him in which nothing of the city is drawn, because the outside of the house stands there. */ clear: metre.optional() })), lift: lift.optional(),
   /** Walls of glass through which one sees the city itself, as far out as the front of the doors beside them. `turn`: the way one looks out; `low` and `high` over the street; `from`: where one stands who can see it. The windows before it are `clear`. */
   views: z.array(z.strictObject({ level: z.int(), at: pair, turn: z.literal([0, 90, 180, 270]), half: metre, low: metre, high: metre, from: box })).default([]),
   rooms: z.array(room), ways: z.array(way), stairs: z.array(stair), windows: z.array(window), columns: z.array(column), yard: yard.optional(), /** What some of its surfaces are, when they are not smooth blocks, coffers, squares of marble and carpet. */ clad: z.strictObject({ stone: z.enum(["rubble", "ashlar", "bricks"]), vault: z.enum(["copper", "books", "stripes"]), marble: z.enum(["slabs", "bricks"]), carpet: z.literal("parquet") }).partial().optional(), things: z.array(thing),
   /** Who stands there, and the lines along which people walk. */
-  people: z.array(z.strictObject({ level: z.int(), at: pair, turn: metre, act, up: metre.default(0), /** Which of the people it is, when that matters. */ body: z.string().optional(), in: only })),
+  people: z.array(z.strictObject({ level: z.int(), at: pair, turn: metre, act, up: metre.default(0), /** Which of the people it is, when that matters. */ body: z.string().optional(), in: only, use: during })),
   /** Who serves in the shops of its outside, that open to the street. They stand in the city, not in the hall, `up` over the street. */ fronts: z.array(staff).default([]), forecourt: forecourt.optional(),
   walks: z.array(z.strictObject({ level: z.int(), busy: metre, line: z.array(pair) })),
   /** Which share of its seats is taken. */ sitting: metre, /** Who may sit, stand and talk there; anybody when it does not say. */ cast: z.array(z.string()).default([]),
@@ -93,10 +98,10 @@ export const blueprint = z.strictObject({
   /** Whether leaves lie on its carpet. */ leaves: z.boolean().default(true),
   /** Where somebody stands who has to answer to the judge. */ dock: z.strictObject({ level: z.int(), at: pair, turn: metre }).optional(),
   /** The colours of each city; one that is not told has those of today. */ looks: z.strictObject({ today: look, solarpunk: look.optional(), cyberpunk: look.optional(), old: look.optional() }),
-  /** Which piece of the shop's models, and how large. */ plants: z.array(z.strictObject({ level: z.int(), piece: z.string(), at: pair, size: metre.default(1), r: metre.default(0.5), /** The way it looks; when that does not matter, every one looks another way. */ turn: metre.optional(), in: only.default(["solarpunk"]) })),
-  /** The shops of a market hall: what they sell, their middle, and the way they look. */ stalls: z.array(z.strictObject({ goods: z.enum(SORTS), level: z.int(), at: pair, turn: metre, /** Shops of the city data in this house that it stands for. */ also: z.array(z.string()).default([]), ...words })).default([]),
-  /** Signs that hang across a doorway, from jamb to jamb: where the way leads, and on its back where one comes from. `turn`: the way its front looks. */ boards: z.array(z.strictObject({ level: z.int(), at: pair, turn: metre, up: metre, wide: metre, ...words, back: z.strictObject(words) })).default([]),
-  /** Names on a wall or on a thing. `turn`: the way they look. */ labels: z.array(z.strictObject({ level: z.int(), at: pair, turn: metre, up: metre, wide: metre, ...words })).default([]),
+  /** Which piece of the shop's models, and how large. */ plants: z.array(z.strictObject({ level: z.int(), piece: z.string(), at: pair, size: metre.default(1), r: metre.default(0.5), /** The way it looks; when that does not matter, every one looks another way. */ turn: metre.optional(), in: only.default(["solarpunk"]), use: during })),
+  /** The shops of a market hall: what they sell, their middle, and the way they look. */ stalls: z.array(z.strictObject({ goods: z.enum(SORTS), level: z.int(), at: pair, turn: metre, /** Shops of the city data in this house that it stands for. */ also: z.array(z.string()).default([]), use: during, ...words })).default([]),
+  /** Signs that hang across a doorway, from jamb to jamb: where the way leads, and on its back where one comes from. `turn`: the way its front looks. */ boards: z.array(z.strictObject({ level: z.int(), at: pair, turn: metre, up: metre, wide: metre, ...words, back: z.strictObject(words), use: during })).default([]),
+  /** Names on a wall or on a thing. `turn`: the way they look. */ labels: z.array(z.strictObject({ level: z.int(), at: pair, turn: metre, up: metre, wide: metre, use: during, ...words })).default([]),
   /** Boards that say what leaves next, by the clock of the city. `by`: the track or the gate. */ departures: z.array(z.strictObject({ level: z.int(), at: pair, turn: metre, up: metre, wide: metre, title: z.strictObject(words), column: z.strictObject(words), rows: z.array(z.strictObject({ time: z.string().regex(/^[012]\d:[0-5]\d$/), to: z.string(), by: z.string() })).min(1) })).default([]),
   /** Signposts on the floor, one line for each place, with an arrow for who stands before it. `turn`: the way it looks. Each stands on a thing of the kind "guidepost". */ guides: z.array(z.strictObject({ level: z.int(), at: pair, turn: metre, lines: z.array(z.strictObject({ ...words, /** `aside`: ahead and to the left. `veer`: ahead and to the right. */ to: z.enum(["left", "aside", "ahead", "veer", "right"]) })).min(1).max(4) })).default([]),
   facts: z.array(z.strictObject({ says: z.string(), from: z.url() })), guesses: z.array(z.string()),
@@ -104,9 +109,16 @@ export const blueprint = z.strictObject({
 export type Blueprint = z.infer<typeof blueprint>;
 export type Look = Blueprint["looks"]["today"];
 export type Style = (typeof STYLES)[number];
-/** A hall as it is in one of the four cities. */
+/** What a house is used for in a month, when that changes over the year. */
+export const useIn = ({ uses }: Pick<Blueprint, "uses">, month: number): string | undefined => uses.find((u) => u.months.includes(month))?.id;
+/** One month of each of its uses. */
+export const monthsOf = ({ uses }: Pick<Blueprint, "uses">): number[] => (uses.length ? uses.map((u) => u.months[0]) : [6]);
+/** A hall as it is in one of the four cities, in a month of the year. */
 export type Stage = Omit<Blueprint, "looks"> & { look: Look; style: Style };
-export const staged = ({ looks, ...h }: Blueprint, style: Style): Stage => { const here = (t: { in?: readonly Style[] }): boolean => t.in?.includes(style) ?? true; return { ...h, style, look: looks[style] ?? looks.today, things: h.things.filter(here), people: h.people.filter(here), plants: h.plants.filter(here) }; };
+export const staged = ({ looks, ...h }: Blueprint, style: Style, month = 6): Stage => {
+  const now = useIn(h, month), here = (t: { in?: readonly Style[]; use?: string }): boolean => (t.in?.includes(style) ?? true) && (t.use === undefined || t.use === now);
+  return { ...h, style, look: looks[style] ?? looks.today, things: h.things.filter(here), people: h.people.filter(here), plants: h.plants.filter(here), stalls: h.stalls.filter(here), boards: h.boards.filter(here), labels: h.labels.filter(here) };
+};
 export type Box = [x0: number, y0: number, x1: number, y1: number];
 
 const TOUCH = 0.05, BIG = 40, /** Between a door that turns and the wall beside it. */ SLIT = 0.03;
