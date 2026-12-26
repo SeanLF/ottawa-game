@@ -1,3 +1,4 @@
+import { dressed as feasted } from "../you/feast.ts";
 import * as THREE from "three";
 import { sunWay, uni } from "../core";
 import { MINE } from "../people/mine";
@@ -121,7 +122,7 @@ export const figure = async (id: string, bones: number, frames: number, floor: T
   let cold = -1, era = false, armed = false, suit: Suit | null = null, /** 1 July, when he has chosen no costume. */ feast = false, heroic = false;
   const weather = (): void => {
     const { month } = world.get(), now = indoors ? 0 : chillOf(month, skies().snow), { costume } = body, then = past() && !indoors && !costume, bought = then || indoors ? null : costume ? kit.lent() : kit.suit();
-    const party = mine && crowdDay() && !costume;
+    const party = mine && feasted(crowdDay(), world.get().who.costume);
     if (now === cold && era === then && bought === suit && party === feast) return;
     feast = party;
     cold = now;

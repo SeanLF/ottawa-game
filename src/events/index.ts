@@ -75,6 +75,7 @@ export const events = async (scene: THREE.Scene, { put, drop }: Placed, height: 
     const now = past() || me.lift >= HIGH ? [] : attends(me.x, me.y, month, world.get().hour, style(), date);
     for (const id of now) if (!there.includes(id)) happen("attended", id);
     there = now;
+    if (crowdDay() && !past() && me.lift > 5 && me.indoors === null) happen("dressed", "captain");
     for (const u of [...up.values()]) if (!due.includes(u.event)) clear(u);
     if (due.length && !plans && !asked) { asked = true; import("./laid.json").then((got) => { plans = got.default as unknown as Record<string, Laid>; }, (e) => { asked = false; console.warn("no events", String(e)); }); }
     if (plans) for (const e of due) if (!up.has(e.id)) raise(e, plans[e.id]);

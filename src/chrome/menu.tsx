@@ -32,7 +32,7 @@ import { Kbd } from "./ui/kbd";
 import { Progress } from "./ui/progress";
 import { Glide } from "./ui/glide";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs";
-import { show, type Tab, TABS, useView } from "./view";
+import { bind, show, type Tab, TABS, useView } from "./view";
 import { asks } from "../shell/issue.ts";
 import { Tricks } from "../tricks/list";
 
@@ -189,6 +189,7 @@ const Inside = ({ tab, inside, deeds }: { tab: Tab; inside: Inside; deeds: Deeds
     </Tabs>
   );
 };
+const DUSK = bind("dusk");
 /** The one menu: what he has, what he was told, and everything that can be set. */
 export const Menu = ({ deeds }: { deeds: Deeds }) => {
   const sheet = useView("sheet"), popup = useRef<HTMLDivElement>(null), inside = useRef<HTMLDivElement>(null), tab = TABS.find((one) => one === sheet) ?? null, last = useRef<Tab>("game"), page = useView("page");
@@ -205,7 +206,8 @@ export const Menu = ({ deeds }: { deeds: Deeds }) => {
   };
   return (
     <Dialog open={tab !== null} onOpenChange={(open) => { if (open) return; if (page) show("page", ""); else deeds.sheet("none"); }} onOpenChangeComplete={(open) => { if (!open) show("row", ""); }}>
-      <DialogContent ref={popup} showCloseButton={false} onKeyDown={keys} initialFocus={() => popup.current?.contains(document.activeElement) ? false : popup.current} className="menu inset-0 top-0! left-0! block h-dvh max-w-none! translate-0! rounded-none bg-(--well) p-0 shadow-none backdrop-blur-2xl backdrop-saturate-150 data-ending-style:scale-100 data-starting-style:scale-102">
+      <DialogContent ref={popup} showCloseButton={false} onKeyDown={keys} initialFocus={() => popup.current?.contains(document.activeElement) ? false : popup.current} className="menu inset-0 top-0! left-0! block h-dvh max-w-none! translate-0! rounded-none bg-[#0c0f12] p-0 shadow-none data-ending-style:scale-100 data-starting-style:scale-102">
+        <canvas ref={DUSK} aria-hidden className="pointer-events-none absolute inset-0 -z-10 size-full" /><i aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-(--well)" />
         <Inside tab={tab ?? last.current} inside={inside} deeds={deeds} />
       </DialogContent>
     </Dialog>
