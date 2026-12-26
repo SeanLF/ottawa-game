@@ -35,6 +35,7 @@ test("clubs and well liked bars have a queue at the door, kebab shops have a lin
   const sign = (name: string, sort: string): Sign => [0, 0, 8, 0, 0, 8, name, sort], club = nooksOf([sign("Club", "arts_and_entertainment/dance_club")], "queue"), food = nooksOf([sign("Shawarma", "food_and_drink/restaurant"), sign("Bistro", "food_and_drink/restaurant")], "window");
   assert.equal(club.length, 1); assert.equal(food.length, 1);
   assert.ok(Math.sin(club[0].face) * club[0].y > 0 && Math.sin(food[0].face) * food[0].y < 0, "one looks at the street, the other at the counter");
+  const [hatch] = nooksOf([sign("BeaverTails", "")], "hatch"); assert.ok(hatch.y < 0 && Math.sin(hatch.face) > 0.9, "the first in the line looks into the hatch");
   const bars = Array.from({ length: 300 }, (_, k) => sign(`Bar ${k}`, "food_and_drink/bar")), many = nooksOf(bars, "queue").length;
   assert.ok(many > 30 && many < 150, `${many}`);
   const edge = edgeOf(club[0], (_, y) => y < -4);
@@ -48,4 +49,10 @@ test("hands meet the mouth when he smokes, and the seat is on the ground on the 
     for (const k of up) { const { at } = pose("smokes", k); const tips = at[of("hand_r")].clone().add(new Vector3(0.45, 0.85, -0.2).setLength(0.14)), mouth = at[of("head")].clone().add(new Vector3(0, 0.04, 0.11)); assert.ok(tips.distanceTo(mouth) < 0.1, `${tips.distanceTo(mouth)}`); }
     for (const act of ["slumps", "minds"] as const) { const { at } = pose(act, 0); assert.ok(at[of("pelvis")].y < 0.16 && at[of("calf_l")].y > 0.3 && at[of("foot_l")].y > 0.04 && at[of("head")].y > 0.45, act); }
   }
+});
+test("somebody queues at the hut of BeaverTails by day, nobody by night, in the 1890s or three streets away", () => {
+  const at = (x: number, y: number, hour: number, was = false) => Array.from({ length: 200 }, (_, k) => kindAt(x, y, { month: 1, hour, kind: "work", past: was }, k / 200)).filter((of) => of === "snackers").length, [line] = ROWS.filter((r) => r.by === "hatch");
+  assert.ok(at(400, 735, 15) > 30);
+  assert.deepEqual([at(400, 735, 23), at(400, 735, 15, true), at(560, 800, 15)], [0, 0, 0]);
+  assert.ok(line.once && line.who.length === 4 && over(line.id, 21.5) && !over(line.id, 15));
 });

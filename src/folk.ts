@@ -201,7 +201,7 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
   const standing = (far: number): number => people.reduce((n, p) => n + (guests.has(p) && Math.hypot(p.x - me.x, p.y - me.y) < far ? 1 : 0), 0) / Math.max(20, people.length);
   /** A place at a wall where nobody is, with free pavement before it. People do not appear there under his eyes. */
   const nookBy = (x: number, y: number, sort: Sort, close: boolean): Nook | undefined => (world.nooks?.(x, y, sort === "wall" || sort === "shut" ? 45 : 90, sort) ?? []).flatMap((n) => (sort === "kerb" ? edgeOf(n, (a, b) => road?.(a, b, 0.05) ?? false) ?? [] : n)).find((n) => {
-    const dx = n.x - me.x, dy = n.y - me.y, far = Math.hypot(dx, dy), front = sort === "window" || sort === "kerb" ? -1.3 : 1.3, fx = n.x + Math.cos(n.face) * front, fy = n.y + Math.sin(n.face) * front;
+    const dx = n.x - me.x, dy = n.y - me.y, far = Math.hypot(dx, dy), front = sort === "window" || sort === "hatch" || sort === "kerb" ? -1.3 : 1.3, fx = n.x + Math.cos(n.face) * front, fy = n.y + Math.sin(n.face) * front;
     return far > (close ? 5 : dx * Math.cos(me.look) + dy * Math.sin(me.look) < 0 ? 25 : 60) && !world.solid(fx, fy) && !planted(fx, fy) && may(world, fx, fy, world.height(fx, fy) ?? 0) && !people.some((p) => Math.hypot(p.x - n.x, p.y - n.y) < 2.4);
   });
   const arrive = (close: boolean) => {

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { hatches } from "../city/shops.ts";
 import { standing } from "./pieces.ts";
 import type { Kind, Row } from "./stock.ts";
 import { forms, onWork, withWorks, works } from "./works.ts";
@@ -44,4 +45,14 @@ test("the tree that is the totem pole itself and the one before the Tin House ar
   assert.equal(onWork(305.1, 676.6), false);
   assert.deepEqual([onWork(95.3, 874.7), onWork(103.7, 891)], [true, false]);
   assert.match(works.find((w) => w.name.includes("Totem"))?.credit?.lines[1] ?? "", /Mowatt.*Stephens.*Gitxsan/);
+});
+test("a hut stands behind its hatch, and no bench of the city data stands in it", () => {
+  for (const [ax, ay, bx, by, , , name] of hatches) {
+    const hut = works.find((w) => w.name === name), mid = [(ax + bx) / 2, (ay + by) / 2];
+    assert.ok(hut?.walls, name);
+    assert.ok(Math.hypot(mid[0] - hut.at[0], mid[1] - hut.at[1]) < 0.05, name);
+    assert.ok(Math.hypot(Math.cos(hut.face) - (by - ay) / Math.hypot(bx - ax, by - ay), Math.sin(hut.face) + (bx - ax) / Math.hypot(bx - ax, by - ay)) < 0.05, name);
+    const inside: Row = [0, hut.at[0] - Math.cos(hut.face) * 2, hut.at[1] - Math.sin(hut.face) * 2, 0, 1], before: Row = [0, hut.at[0] + Math.cos(hut.face) * 2, hut.at[1] + Math.sin(hut.face) * 2, 0, 1];
+    assert.deepEqual((withWorks({ kinds: [bench], rows: { "9,9": [inside, before] } }).rows?.["9,9"] ?? []), [before], name);
+  }
 });
