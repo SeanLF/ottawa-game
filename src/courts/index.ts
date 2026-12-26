@@ -5,6 +5,7 @@ import { uSeason } from "../season";
 import { build, type Made } from "./build";
 import rules from "./courts.json";
 import { gates } from "./gate";
+import { PUBLIC } from "../ways.ts";
 import { players, type Stage } from "./players";
 import { bounds, type Yard, yards } from "./yards";
 
@@ -26,7 +27,8 @@ export const courts = (scene: THREE.Scene, height: (x: number, y: number) => num
   };
   const stop = (known: Known, k: number): void => { if (!known.made) return; scene.remove(known.made.group); known.made.group.traverse((o) => { if (o instanceof THREE.Mesh) o.geometry.dispose(); }); known.made = null; for (const n of names) kept.delete(n(k)); };
   let asked = -9, team: Awaited<ReturnType<typeof players>> | null = null;
-  players(scene, rain, stage).then((made) => { team = made; }).catch((e) => { console.warn("no players", String(e)); });
+  /** The strokes were filmed for a study and may not be passed on, so on the public page the courts are empty. */
+  if (!PUBLIC) players(scene, rain, stage).then((made) => { team = made; }).catch((e) => { console.warn("no players", String(e)); });
   return (dt: number, now: number): void => {
     if (now - asked > 0.5 || now < asked) {
       asked = now;

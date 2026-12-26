@@ -2,8 +2,10 @@
 import { constants, copyFileSync, existsSync, linkSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { basename, dirname, extname, join, relative } from "node:path";
 import looks from "../src/parts/looks.json" with { type: "json" };
+import songs from "../src/sound/music.json" with { type: "json" };
 import rows from "../src/houses/rows.json" with { type: "json" };
 import { creditsOf, open, type Photo } from "./credits.ts";
+import { HOME as PACKED } from "../src/packed/home.ts";
 import { PICTURES } from "./own.ts";
 import { leaks, secrets } from "./private.ts";
 import { callsOf, namesIn, piecesOf, shapesIn } from "./wanted.ts";
@@ -12,8 +14,8 @@ const [grow = "", out = "dist-public"] = process.argv.slice(2), here = join(impo
 if (!grow || basename(out) !== "dist-public" || !existsSync(join(out, "index.html"))) throw new Error("usage: PUBLIC=1 npx vite build && node open/pack.ts <folder of the data> [dist-public]");
 const cache = join(grow, "cache"), city = join(cache, "city"), models = join(grow, "page/models"), MIB = 1048576, LARGEST = 25 * MIB, MOST = 20000, TEXT = new Set([".js", ".css", ".html", ".json", ".txt"]);
 const LISTS = ["bridges", "drives", "frame", "indoor", "kinds", "names", "stairs", "through", "under", "walks"];
-/** Never public, whoever names it: backups, the walk through photos, and house numbers under a licence that does not let them be passed on. */
-const NEVER = /\.before-|^photo-walk|^addresses\.json$|^finds-homes-/;
+/** Never public, whoever names it: backups, the walk through photos, house numbers and tennis strokes under a licence that does not let them be passed on, and songs whose rights are not sure everywhere. */
+const HOME = new Set(Object.values(songs as Record<string, { id: string; home?: true }[]>).flat().filter((s) => s.home).map((s) => `${s.id}.m4a`)), NEVER = { test: (name: string): boolean => /\.before-|^photo-walk|^addresses\.json$|^finds-homes-|^tennis-1[-.]/.test(name) || HOME.has(name) };
 /** Shops of the map are called after people, and one of them may share a name with whoever builds the page. */
 const SHOPS = /^(?:models\/finds-names-|tile\/|data\/names\.)/;
 const read = (file: string): string => readFileSync(file, "utf8"), json = <T>(file: string): T => JSON.parse(read(file)) as T;
@@ -39,8 +41,10 @@ const days = readdirSync(join(city, "buses")).filter((f) => /^\d{4}-\d\d-\d\d\.j
 for (const day of days) link(join(city, "buses", day), `data/buses/${day}`);
 write("data/buses/days.json", JSON.stringify(days));
 
-const pieces = piecesOf(json(join(models, "far/pieces-3.json"))), left = new Set(files(models).filter((f) => !NEVER.test(basename(f)))), PARTS = /^kit\/parts-?(\d+)/;
-const wanted = (f: string): boolean => f.startsWith("menus/") || (PARTS.test(f) ? Number(PARTS.exec(f)?.[1]) === looks.version : f.endsWith(".bin") && /^far\/(?:near|wide|square|yard)_/.test(f) ? pieces.has(basename(f)) || /^yard_.*-1\.bin$/.test(basename(f)) : spoken(`models/${f}`));
+const lists = [...known].filter((n) => /^pieces-\d+\.json$/.test(n));
+if (lists.length !== 1) throw new Error(`the page should name one list of the land around, not ${lists.join(", ") || "none"}`);
+const pieces = piecesOf(json(join(models, "far", lists[0]))), left = new Set(files(models).filter((f) => !NEVER.test(basename(f)))), PARTS = /^kit\/parts-?(\d+)/;
+const wanted = (f: string): boolean => f.startsWith("menus/") || f.startsWith(`${PACKED}/`) || (PARTS.test(f) ? Number(PARTS.exec(f)?.[1]) === looks.version : f.endsWith(".bin") && /^far\/(?:near|wide|square|yard)_/.test(f) ? pieces.has(basename(f)) || /^yard_.*-1\.bin$/.test(basename(f)) : spoken(`models/${f}`));
 for (let more = true; more;) {
   more = false;
   for (const f of left) if (wanted(f)) { left.delete(f); more = true; link(join(models, f), `models/${f}`); if (f.endsWith(".json")) learn(read(join(models, f))); }
@@ -48,7 +52,7 @@ for (let more = true; more;) {
 const silent: string[] = [];
 for (const f of files(join(here, "public"))) if (f.startsWith("sounds/") && !spoken(f)) { silent.push(f); rmSync(join(out, f), { force: true }); } else link(join(here, "public", f), f);
 write("credits.txt", creditsOf(read(join(here, "public/credits.txt")), faces, open((rows as { pictures: Photo[] }[]).flatMap((r) => r.pictures))));
-link(join(here, "open/_headers"), "_headers");
+for (const f of ["_headers", "404.html"]) link(join(here, "open", f), f);
 for (const dir of PICTURES) for (const f of files(join(here, dir))) link(join(here, dir, f), `source/${dir}/${f}`);
 
 const all = files(out).map((f) => ({ f, size: statSync(join(out, f)).size })).sort((a, b) => b.size - a.size), sum = all.reduce((n, a) => n + a.size, 0), mib = (n: number): string => `${(n / MIB).toFixed(1)} MiB`, by = new Map<string, [number, number]>();
@@ -61,6 +65,7 @@ console.log(`left out of the models: ${left.size} files; sounds nobody names: ${
 if (process.env.LEFT) writeFileSync(process.env.LEFT, [...left, ...silent].sort().join("\n"));
 const who = secrets(), told = all.flatMap(({ f }) => { const text = TEXT.has(extname(f)); return leaks(readFileSync(join(out, f), text ? "utf8" : "latin1"), text && !SHOPS.test(f) ? who : { words: [], loose: who.loose }).map((w) => `${f}: ${w}`); });
 const wrong = [...(all[0].size > LARGEST ? [`${all[0].f} is over 25 MiB`] : []), ...(all.length > MOST ? [`more than ${MOST} files`] : []), ...told];
+for (const { f } of all) if (NEVER.test(basename(f)) || /^assets\/words-/.test(f)) wrong.push(`${f} may not go out`);
 if (!read(join(out, "index.html")).includes("/assets/")) wrong.push("the page is not built");
 for (const w of wrong.slice(0, 40)) console.error("STOP", w);
 process.exitCode = wrong.length ? 1 : 0;

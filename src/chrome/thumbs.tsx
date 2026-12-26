@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { input, layered, type PadKey } from "../controls";
+import { native } from "../controls/console.ts";
 import { keyOn } from "../controls/family.ts";
 import { cap, PadGlyph, Sf } from "./glyphs";
 import type { Leads } from "./leads.ts";
@@ -11,11 +12,11 @@ import { useFrame, useView } from "./view";
 
 const byKeys = () => document.documentElement.dataset.by === "keys";
 const SPEED = 1100, inMenu = layered("sheet");
-/** Keys on a keyboard, buttons on a controller, nothing on a touch screen. */
+/** Keys on a keyboard, buttons on a controller, nothing on a touch screen. It stands in menus only, so the buttons are the ones that this maker has for yes and back. */
 export const Cap = ({ keys, buttons }: { keys: readonly string[]; buttons: readonly PadKey[] }) => {
-  const device = useView("device");
+  const device = useView("device"), family = useView("family");
   if (device === "touch" || !(device === "pad" ? buttons : keys).length) return null;
-  return <span className="flex gap-1">{device === "pad" ? buttons.map((k) => <PadGlyph key={k} k={k} className="size-6" />) : keys.map((k) => <Kbd key={k} className="h-6 min-w-6 rounded-md">{cap(k)}</Kbd>)}</span>;
+  return <span className="flex gap-1">{device === "pad" ? buttons.map((k) => <PadGlyph key={k} k={native(family, k)} className="size-6" />) : keys.map((k) => <Kbd key={k} className="h-6 min-w-6 rounded-md">{cap(k)}</Kbd>)}</span>;
 };
 /** The key or the button of the menu itself; what stands under it keeps its own. */
 export const Hint = ({ action, or }: { action: string; /** The symbol where this hand has no key for it. */ or?: string }) => { const c = inMenu.find((one) => one.action === action), k = keyOn(useView("family"), c?.gamepad), device = useView("device"); if (or && (device === "touch" || !(device === "pad" ? k : c?.keyboard.length))) return <Sf name={or} className="size-4.5" />; return <Cap keys={c?.keyboard.slice(0, 1) ?? []} buttons={k ? [k] : []} />; };

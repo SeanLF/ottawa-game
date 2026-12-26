@@ -1,4 +1,5 @@
 import { type Control, controlSets, type PadButton, padButtons, type PadKey, type PadStick, padSticks, pressOf, type Remapping, remapping, resolve } from "./controls/resolve.ts";
+import { fitted } from "./controls/console.ts";
 import { padOf } from "./controls/family.ts";
 import { type Spot, stirred, taken } from "./controls/hand.ts";
 import { holderOf } from "./controls/holder.ts";
@@ -119,7 +120,7 @@ export const input = {
     if (layers.includes(name) === on) return;
     if (on) for (const k of Object.keys(padButtons) as PadButton[]) if (level(k) > LET_GO) stale.add(k);
     layers = on ? [...layers, name] : layers.filter((l) => l !== name);
-    active = layered(...layers);
+    active = fitted(layered(...layers), pad.family, layers, mine);
     tell();
   },
   read: (still: boolean) => {
@@ -135,6 +136,7 @@ export const input = {
     for (const k of Object.keys(padButtons) as PadButton[]) if (level(k) > 0.3) down.add(k);
     if (down.size && held) {
       const now = padOf(held.id), other = now.says !== pad.says;
+      if (now.family !== pad.family) active = fitted(layered(...layers), now.family, layers, mine);
       pad = now;
       if (other && device === "pad") tell();
       keyed = performance.now();

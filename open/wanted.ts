@@ -1,10 +1,10 @@
-const WORD = /[A-Za-z0-9_]+(?:[-.][A-Za-z0-9_]+)*/g, LEVEL = /-(?:close|near|mid|far)$/, PERSON = /^(?:Fem|M)ale_(?:Adult|Child)_\d\d(?:-|$)/, SORT = /-(?:(?:Fem|M)ale_(?:Adult|Child)|\d|long|short|fast|pistol|rifle|sawn|shotgun)$/, FIRST = /^(?:placed|prop|helmet|said)-/;
+const WORD = /[A-Za-z0-9_]+(?:[-.][A-Za-z0-9_]+)*/g, LEVEL = /(?:-coat)?-(?:close|near|mid|far)$/, PERSON = /^(?:Fem|M)ale_(?:Adult|Child)_\d\d(?:-|$)/, /** A part of somebody, such as his face: the page knows it by its edition, and puts the name of the body behind that. */ WHO = /-(?:Fem|M)ale_\w+(?:-\d+)?$/, SORT = /-(?:(?:Fem|M)ale_(?:Adult|Child)|\d|long|short|fast|pistol|rifle|sawn|shotgun)$/, FIRST = /^(?:placed|prop|helmet|said)-/;
 /** Every name in a text: file names, and the fixed parts of names that the page puts together. */
 export const namesIn = (text: string): string[] => text.match(WORD) ?? [];
 /** The names under which the page may speak of a model: with and without its level, its body, its kind of gun and the like. */
 export const callsOf = (file: string): string[] => {
-  const name = file.split("/").pop() ?? file, stem = name.replace(/\.[a-z0-9]+$/, ""), bare = stem.replace(LEVEL, ""), look = bare.replace(PERSON, "") || bare, base = look.replace(SORT, "");
-  return [...new Set([name, stem, bare, look, base, bare.replace(FIRST, "")])];
+  const name = file.split("/").pop() ?? file, stem = name.replace(/\.[a-z0-9]+$/, ""), bare = stem.replace(LEVEL, ""), look = bare.replace(PERSON, "") || bare, part = bare.replace(WHO, ""), base = look.replace(SORT, "");
+  return [...new Set([name, stem, bare, look, base, part, bare.replace(FIRST, "")])];
 };
 const ADDRESS = /`(\/(?:models|sounds|trees|low|stone|pad)\/[^`]*)`/g, HOLE = /\$\{[^}]*\}/, FIXED = /[a-z]{2,}|\d/i, COMMON = /-(?:close|near|mid|far)\b|\.[a-z0-9]+(?:\?.*)?$/g;
 /** The addresses that the page puts together from parts, as patterns: `/models/folk/${x}-gear.json` asks for every file that ends so. One without any fixed part of its own says nothing and is left out. */

@@ -15,6 +15,7 @@ import { live } from "./live";
 import { Newer } from "./newer.tsx";
 import { enough } from "./records";
 import { PIN, SENT, tell, unsent } from "./tell.ts";
+import { PUBLIC } from "../ways.ts";
 
 const MOVE = { mouse: "Click in the city to move the pin.", touch: "Tap in the city to move the pin.", pad: "" }, READ = 700, SURE = 4000, looks = { new: { says: "Not started yet", colour: "bg-[#ff9500]" }, doing: { says: "Being worked on", colour: "bg-ring" }, done: { says: "Done", colour: "bg-[#34c759]" }, seen: { says: "Done", colour: "" }, kept: { says: "Not sent yet. It is sent by itself.", colour: "bg-[#8e8e93]" } };
 const AWAY = "Nothing answers at the other end right now. Your note is kept and is sent by itself.", OTHER = "This page and the part that stores notes are different versions. Your text stays here and is sent by itself when they match.";
@@ -41,7 +42,7 @@ let words: readonly string[] = [];
 const useOffers = (draft: string, names: readonly string[], on: boolean) => {
   const [known, setKnown] = useState(words), [at, move] = useState(0), { wish } = useSyncExternalStore(live.on, live.get), own = useMemo(() => learned(Object.values(wish).map((w) => w.text)), [wish]);
   const list = useMemo(() => (on ? suggest(draft, { names, own, known }) : []), [on, draft, names, own, known]);
-  useEffect(() => { if (on && !words.length) import("../chrome/words.txt?raw").then(({ default: text }) => { words = text.trim().split("\n"); setKnown(words); }).catch((e: unknown) => { console.warn("no words to suggest", String(e)); }); }, [on]);
+  useEffect(() => { if (!PUBLIC && on && !words.length) import("../chrome/words.txt?raw").then(({ default: text }) => { words = text.trim().split("\n"); setKnown(words); }).catch((e: unknown) => { console.warn("no words to suggest", String(e)); }); }, [on]);
   useEffect(() => move(0), [draft]);
   return { list, at: Math.min(at, Math.max(0, list.length - 1)), next: () => move((n) => (list.length ? (n + 1) % list.length : 0)) };
 };

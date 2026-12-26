@@ -15,6 +15,8 @@ test("a file is wanted when the page speaks its name, whole or without its level
   for (const [code, file, yes] of [
     ["x=`me-4`", "models/folk/me-4.bones", true], ["x=`me-4`", "models/folk/me-3.bones", false],
     ['{"id":"Male_Adult_01"}', "models/folk/Male_Adult_01-near.glb", true], ["x=`coat-3`", "models/folk/Male_Adult_01-coat-3-far.glb", true], ["x=`coat-3`", "models/folk/Male_Adult_01-coat-2-far.glb", false],
+    ['["sari-1"]', "models/folk/Female_Adult_09-sari-1-coat-near.glb", true],
+    ['{"files":"face-3"}', "models/folk/face-3-Male_Adult_01.glb", true], ['{"files":"face-3"}', "models/folk/face-2-Male_Adult_01.glb", false], ['{"files":"head-1"}', "models/folk/head-1-Female_Adult_09.ktx2", true], ['{"files":"you-2"}', "models/folk/you-2-Male_Turban-3.glb", true],
     ["x=`undead-5`", "models/folk/undead-5-Female_Child.pose", true], ['{"title":"Harbor","id":"harbor"}', "models/music/harbor.m4a", true], ['{"clips":{"roof":-18}}', "sounds/said-roof.m4a", true],
   ] as const) assert.equal(asks(code, file), yes, file);
 });

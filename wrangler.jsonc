@@ -1,7 +1,7 @@
 {
-  // The public page is files only, so there is no Worker script here. The address is given on the command line, with --domain.
+  // The public page is files only. It is a Pages project and no Worker, because a Worker takes an address of its own only from a zone at Cloudflare, and seanfloyd.dev is at Hetzner.
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "ottawa",
+  "name": "bytown",
   "compatibility_date": "2026-12-25",
-  "assets": { "directory": "./dist-public" }
+  "pages_build_output_dir": "./dist-public"
 }

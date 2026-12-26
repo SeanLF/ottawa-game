@@ -15,7 +15,7 @@ import { PUBLIC } from "../ways.ts";
 import { push, rest as still } from "../chrome/split.ts";
 import { around, away, back, bans, type List, loves, type Mode, modes, shelf, type Skips, skipped, type Station, STATIONS, upcoming, wanted } from "./songs.ts";
 
-const song = z.strictObject({ id: z.string().regex(/^[a-z0-9-]+$/), title: z.string().min(1), author: z.string().min(1) }), songs = z.array(song).min(1);
+const song = z.strictObject({ id: z.string().regex(/^[a-z0-9-]+$/), title: z.string().min(1), author: z.string().min(1), /** Its rights are not sure everywhere, so it plays on this Mac only. */ home: z.literal(true).optional() }), songs = z.array(song).transform((all) => all.filter((s) => !PUBLIC || !s.home)).pipe(z.array(song).min(1));
 const { stations: AIR } = z.object({ stations: z.array(z.object({ id: z.string().regex(/^[a-z0-9]+$/), name: z.string(), says: z.string(), from: z.url(), loud: z.number().positive() })).min(1) }).parse(onair);
 type Own = Exclude<List, "live" | "favourites">;
 export const lists: Record<Own, z.infer<typeof songs>> = z.strictObject({ today: songs, solarpunk: songs, cyberpunk: songs, old: songs, chase: songs, oldchase: songs }).parse(raw);
