@@ -1000,13 +1000,15 @@ export const player = ({ blocks, land, camera, mall, rides, named, yields, clash
   /** Something heavier has met him: up he goes, that way. What has a shape of its own in the physics throws him by itself, everything else by this blow. */
   const throws = (sx: number, sy: number, up: number, lies?: number, shaped = false, /** Nothing met him: that fast he goes already, and only his feet are held back. */ trips = false): boolean => {
     if (young()) { if (left || riding()) return false; small.sat ??= 0; trip = null; hop = leap = 0; m.vx = m.vy = 0; return true; }
-    if (lies !== undefined && fling) { fling.lies = lies; return true; }
-    if (left || fling || riding() || (lies === undefined && me.lift > LOW)) return false;
+    /** Half way up he falls again from how he is then: whoever draws him begins there. */
+    const again = lies !== undefined && fling?.up === true;
+    if (lies !== undefined && fling && !again) { fling.lies = lies; return true; }
+    if (left || (fling && !again) || riding() || (lies === undefined && me.lift > LOW)) return false;
     risen();
     trip = null;
     /** The physics knows the street and no floor of a house. */
     fling = { ...thrown(sx, sy, lies), ...(!indoors() && { thrown: { speed: trips ? scene(sx, sy) : scene(m.vx, m.vy), ...(shaped ? {} : { blow: { way: trips ? scene(sx * TRIPS, sy * TRIPS, up) : scene(sx, sy, up * 0.5), high: 1 } }) } }) };
-    tumbling.his.ends();
+    if (!again) tumbling.his.ends();
     aloft = flying = false;
     m.vx = sx;
     m.vy = sy;

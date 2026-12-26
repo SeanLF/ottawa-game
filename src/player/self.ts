@@ -141,7 +141,7 @@ export const self = async (scene: THREE.Scene, player: Player) => {
     const tip = bears?.aims() ? { x: 0, y: 0 } : leant(went, p.goes, dt);
     went = p.goes;
     const walk = { a, x: goes.x, b, y: goes.y, k: goes.k };
-    if (p.flung !== flung && leaps) { flung = p.flung; if (flung) tumbling.his.begin({ x: p.x, y: p.y, z: p.z, face: faces }, leaps.stands(walk).cells, flung); }
+    if (p.flung !== flung && leaps) { flung = p.flung; const is = tumbling.his.now(); if (flung) tumbling.his.begin(is ?? { x: p.x, y: p.y, z: p.z, face: faces }, is?.cells ?? leaps.stands(walk).cells, flung); }
     if (!shown && !own) { leaps?.still(); lean.still(); return; }
     lean.step(tips.set(tip.x, tip.y, 0), dt);
     const jumped = p.flat ? null : leaps?.step(dt, p.air, quick, walk) ?? null, bent = old && afoot && !p.air && leaps ? elder : null, leapt = bent && leaps ? bent.step(dt, jumped ?? leaps.walks(walk), quick, feet.back, chosen().cane && !bears) : jumped, does = afoot && !bears ? emotes.now() : null, share = does ? much(does) : 0;

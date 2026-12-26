@@ -30,9 +30,9 @@ export const himself = (world: () => Physics | null, takes: () => Takes | null) 
   const ends = (): void => { if (slot !== null) world()?.drop(slot); slot = null; now = null; up = null; };
   return {
     now: (): Lying | null => now,
-    begin: (at: Spot, cells: Float32Array, thrown: Thrown): boolean => {
+    begin: ({ x, y, z, face }: Spot, cells: Float32Array, thrown: Thrown): boolean => {
       ends();
-      const mine: Lying = { ...at, chest: 1.3, falls: true, cells: cells.slice(), hips: { x: at.x, y: at.y }, eyes: { x: at.x, y: at.y, z: at.z + EYE.y, nod: 0, leans: 0 } };
+      const at = { x, y, z, face }, mine: Lying = { ...at, chest: 1.3, falls: true, cells: cells.slice(), hips: { x: at.x, y: at.y }, eyes: { x: at.x, y: at.y, z: at.z + EYE.y, nod: 0, leans: 0 } };
       slot = world()?.begin(at, { sort: MAN, root: { size: 1 }, cells: mine.cells, ...thrown }, (pose: Pose) => {
         if (now !== mine || up) return;
         Object.assign(mine, { x: pose.x, y: pose.y, z: pose.z, face: pose.face, chest: pose.chest - pose.z, falls: pose.falls });
