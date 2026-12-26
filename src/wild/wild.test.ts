@@ -2,6 +2,9 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { along, birds, fearOf, type Flock, flown, geese, type Ground, type Him, type Home, homes, landing, longOf, manyAt, type Passer, settle, slot, steps } from "./flock.ts";
 import { FAR, KINDS, loft, NEAR, tipOf } from "./loft.ts";
+import { biteOf, charge, mountOf } from "./temper.ts";
+import table from "./wild.json" with { type: "json" };
+import rides from "../player/rides.json" with { type: "json" };
 import { drey, habits, refuge, scurry, type Woods } from "./squirrel.ts";
 import { poseOf } from "./pose.ts";
 
@@ -22,8 +25,8 @@ test("a grazing bill reaches the grass and an alarmed head stands high", () => {
   }
 });
 test("a slow walker comes nearer than a runner, and a car not near at all", () => {
-  const at = (far: number, speed: number, rides = false) => fearOf(geese.shy, { far, speed, rides });
-  assert.deepEqual([at(20, 1.4), at(10, 1.4), at(5, 1.4), at(8, 5), at(12, 9, true), at(12, 0, true), at(18, 9, true)], ["none", "heads", "walk", "fly", "fly", "none", "heads"]);
+  const at = (far: number, speed: number, rides: Him["rides"] = false) => fearOf(geese.shy, { far, speed, rides });
+  assert.deepEqual([at(20, 1.4), at(10, 1.4), at(5, 1.4), at(8, 9), at(12, 9, "heavy"), at(12, 0, "heavy"), at(18, 9, "heavy"), at(5, 8, "light"), at(5, 12, "light")], ["none", "heads", "walk", "fly", "fly", "none", "heads", "walk", "fly"]);
 });
 test("in summer they are everywhere, in winter only on the ice, in the neon city never", () => {
   const own = homes.filter((h) => h.of === "geese"), at = (month: number, city = "today") => own.filter((h) => manyAt(geese, h, month, city, 0.5) > 0);
@@ -39,18 +42,18 @@ test("he walks at them: they go out of his way and nobody flies", () => {
   assert.ok(least(f, him(22)) > 2.5, `${least(f, him(22))}`);
   assert.ok(!heard.includes("up"));
 });
-test("he stays too close: one comes at him low, only one, and gives up", () => {
+test("he comes too close: one goes for him, and lets him be when he is gone", () => {
   const f = flock(3), him: Him = { x: f.birds[0].x + 1.5, y: f.birds[0].y, far: 0, speed: 0.4, rides: false, lift: 0 };
   let most = 0, near = 99;
-  const heard = run(f, 6, () => him, 0, luckOf(7), () => { const angry = f.birds.filter((b) => b.mood === "hiss"); most = Math.max(most, angry.length); for (const b of angry) near = Math.min(near, Math.hypot(b.x - him.x, b.y - him.y)); });
+  const heard = run(f, 3, () => him, 0, luckOf(7), () => { const angry = f.birds.filter((b) => b.mood === "hiss"); most = Math.max(most, angry.length); for (const b of angry) near = Math.min(near, Math.hypot(b.x - him.x, b.y - him.y)); });
   assert.equal(most, 1);
-  assert.ok(near < 1.3 && near > 0.6, `${near}`);
+  assert.ok(near < 1.2 && near > 0.5, `${near}`);
   assert.ok(heard.includes("chased"));
-  run(f, 20, () => away, 6);
+  run(f, 20, () => away, 3);
   assert.ok(f.birds.every((b) => b.mood !== "hiss"));
 });
 test("a runner puts all of them into the air, and they come down 60 to 150 m off", () => {
-  const f = flock(5, 16), him: Him = { x: f.birds[0].x - 6, y: f.birds[0].y, far: 0, speed: 6, rides: false, lift: 0 }, was = f.birds.map((b) => [b.x, b.y]);
+  const f = flock(5, 16), him: Him = { x: f.birds[0].x - 6, y: f.birds[0].y, far: 0, speed: 9, rides: false, lift: 0 }, was = f.birds.map((b) => [b.x, b.y]);
   assert.deepEqual(run(f, 1.2, () => him), ["up"]);
   assert.ok(f.birds.every((b) => b.mood === "fly" && b.z > 0));
   run(f, 20, () => away, 1.2);
@@ -117,11 +120,11 @@ test("pigeons step out of the way of the crowd and stay, and never come down on 
 test("a goose goes for somebody of the crowd who walks into the flock, he makes room, and it is not his feat", () => {
   const f = flock(3), at = f.birds[0], passer: Passer = { x: at.x + 1, y: at.y };
   at.mood = "graze"; at.until = 99;
-  f.folk = [passer];
+  f.folk = f.adults = [passer];
   const heard = run(f, 1, () => away, 1);
   assert.ok(f.angry?.at === passer && passer.shy && passer.shy.left > 0);
   assert.ok(heard.includes("honk") && !heard.includes("chased"));
-  f.folk = [];
+  f.folk = f.adults = [];
   run(f, 12, () => away, 2);
   assert.equal(f.angry, null);
 });
@@ -148,4 +151,73 @@ test("a squirrel runs up the far side of a tree before he is there and comes dow
 test("a squirrel rather takes a tree on its own side than one behind him, and none lives where no tree is", () => {
   assert.equal(refuge([{ x: 4, y: 0, r: 0.3 }, { x: -6, y: 0, r: 0.3 }], { x: 0, y: 0 }, { x: 3, y: 0 })?.x, -6);
   assert.equal(drey(habits, { at: [90, 0], r: 3 }, 4, woods, luckOf(4)).length, 0);
+});
+const beside = (f: Flock, off = 1.2): Him => ({ x: f.birds[0].x + off, y: f.birds[0].y, far: 0, speed: 0.4, rides: false, lift: 0 }), bites = (heard: string[]): string[] => heard.filter((w) => ["peck", "three in a row", "off the ride", "paint", "hiss"].includes(w)), calls = (f: Flock, seconds: number, him: Him, month = 7): string[] => { f.cold = month < 3; return run(f, seconds, () => him); };
+test("his walk frightens no animal into the air, his run does", () => {
+  for (const [of, g] of [...Object.entries(birds), ["squirrels", habits] as const]) assert.ok(g.shy.runs > rides.walk.cruise && g.shy.runs < rides.walk.hurry * 0.7, of);
+});
+test("an angry goose pecks once in 1.2 s, every third is three in a row, and two more join when he stays", () => {
+  const f = flock(3), him = beside(f), when: number[] = [], luck = luckOf(7);
+  let most = 0;
+  const heard: string[] = [];
+  for (let t = 0; t < 12; t += DT) { steps(geese, f, DT, t, him, false, flat, luck, (what) => { if (bites([what]).length) { heard.push(what); when.push(t); } }); most = Math.max(most, f.birds.filter((b) => b.mood === "hiss").length); }
+  assert.ok(heard.length >= 5, `${heard.length}`);
+  assert.deepEqual(heard.slice(0, 4), ["peck", "peck", "three in a row", "peck"]);
+  assert.ok(when.slice(1).every((t, k) => t - when[k] >= 1.19));
+  assert.equal(most, geese.chase?.joins.most);
+});
+test("he runs and she does not get him, he walks and she does", () => {
+  const flees = (speed: number): string[] => { const f = flock(3), start = beside(f, 4); f.birds = f.birds.filter((b) => b.x < start.x - 3); f.close = 9; return run(f, 6, (t) => ({ ...start, x: start.x + Math.max(0, t - 0.4) * speed, speed: Math.min(speed, 6) })); };
+  assert.equal(bites(flees(rides.walk.hurry)).length, 0);
+  assert.ok(bites(flees(3)).length > 0);
+  assert.equal(charge(geese.pace, 0.5, 0.85), 0);
+  assert.ok(charge(geese.pace, 6, 0.85) > rides.walk.cruise && charge(geese.pace, 6, 0.85) < rides.walk.hurry * 0.6);
+});
+test("a door or the War Memorial between them ends it, and it never begins there", () => {
+  const f = flock(3), him = beside(f);
+  run(f, 3, () => him);
+  assert.ok(f.angry);
+  run(f, 0.1, () => ({ ...him, calm: true }), 3);
+  assert.equal(f.angry, null);
+  assert.equal(bites(run(flock(3), 12, () => ({ ...him, calm: true }))).length, 0);
+});
+test("on a bike with speed on he falls, slowly he wobbles, a car only gets it in the paint and a horse not even that", () => {
+  const peck = geese.chase?.peck;
+  assert.ok(peck);
+  assert.deepEqual([biteOf(peck, { rides: "light", speed: 7 }, 1), biteOf(peck, { rides: "light", speed: 2 }, 1), biteOf(peck, { rides: "heavy", speed: 7 }, 3), biteOf(peck, { rides: "horse", speed: 3 }, 3)], ["off the ride", "peck", "paint", "hiss"]);
+  assert.deepEqual(["bike", "horse", "car", null, true, false].map((r) => mountOf(r, table.rides)), ["light", "horse", "heavy", false, "heavy", false]);
+  for (const name of [...table.rides.light, ...table.rides.horse]) assert.ok(name in rides, name);
+});
+test("one with goslings is angry from farther off, and in winter it takes longer", () => {
+  const soon = (month: number, off: number): number => { const f = flock(4, 14, month), b = f.birds.find((o) => o.family) ?? f.birds[0]; let at = Infinity; const him: Him = { x: b.x + off, y: b.y, far: 0, speed: 0.2, rides: false, lift: 0 }; f.birds = f.birds.filter((o) => o === b || Math.hypot(o.x - him.x, o.y - him.y) > off); run(f, 6, () => him, 0, luckOf(2), (t) => { if (f.angry && at === Infinity) at = t; }); return at; };
+  assert.ok(soon(5, 6.5) < 2, "family at 6.5 m");
+  assert.equal(soon(7, 6.5), Infinity);
+  assert.ok(soon(1, 2) > soon(7, 2) + 1);
+});
+test("he shoots: they fly up, come down near him once and go for him, and the next time they stay away", () => {
+  const f = flock(3), him: Him = { ...beside(f, 5) }, luck = luckOf(11);
+  steps(geese, f, DT, 0, him, false, flat, luck, () => {}, 5, true);
+  assert.ok(f.birds.every((b) => b.mood === "fly"));
+  const heard = run(f, 14, () => him, DT, luck);
+  assert.ok(bites(heard).length > 0 && f.grudge === "had");
+  assert.ok(Math.hypot(f.birds[0].x - him.x, f.birds[0].y - him.y) < 40);
+  steps(geese, f, DT, 20, him, false, flat, luck, () => {}, 5, true);
+  run(f, 16, () => him, 20 + DT, luck);
+  assert.ok(least(f, him) > 30, `${least(f, him)}`);
+});
+test("nobody walks through a goose: those before his feet flutter on", () => {
+  const f = flock(9, 20);
+  f.rests = 1e9;
+  let near = 9, flew = 0;
+  run(f, 9, (t) => ({ x: -20 + t * 5, y: 0, far: 0, speed: 5, vx: 5, vy: 0, rides: false, lift: 0 }), 0, luckOf(4), (t) => { near = Math.min(near, ...f.birds.map((b) => Math.hypot(b.x + 20 - t * 5, b.y, b.z))); flew = Math.max(flew, f.birds.filter((b) => b.mood === "fly").length); });
+  assert.ok(near > 0.45, `${near}`);
+  assert.ok(flew > 0 && flew < f.birds.length, `${flew}`);
+});
+test("a child in the crowd is left alone, a grown one runs", () => {
+  const f = flock(3), at = f.birds[0], passer: Passer = { x: at.x + 1, y: at.y };
+  at.mood = "graze"; at.until = 99;
+  f.folk = [passer];
+  assert.ok(!run(f, 1, () => away, 1).includes("scares"));
+  f.adults = [passer]; f.birds[0].mood = "graze"; f.birds[0].x = passer.x - 1; f.birds[0].y = passer.y;
+  assert.ok(run(f, 2, () => away, 2).includes("scares"));
 });

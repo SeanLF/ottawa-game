@@ -3,7 +3,7 @@ import type { Kind } from "./loft.ts";
 
 /** How an animal holds itself: the three bends of its neck, how far the head is turned to the side, how the body is tipped, how low it sits and how far its wings are open. Radians. */
 export interface Held { turns: [number, number, number]; yaw: number; pitch: number; sit: number; open: number; /** The bends of a tail that hangs behind like a neck. */ tail: [number, number, number] }
-export type Stance = "up" | "stand" | "walk" | "graze" | "rest" | "swim" | "dabble" | "hiss" | "fly" | "climb" | "brake";
+export type Stance = "up" | "stand" | "walk" | "graze" | "rest" | "swim" | "dabble" | "hiss" | "peck" | "fly" | "climb" | "brake";
 type Bends = [number, number, number];
 interface Row { turns: Bends; pitch: number; tail?: Bends }
 const RAD = Math.PI / 180, STILL: Bends = [0, 0, 0], poses = table as unknown as Record<Kind, Partial<Record<Stance, Row>> & { stand: Row }>, bent = ([a, b, c]: Bends): Bends => [a * RAD, b * RAD, c * RAD];

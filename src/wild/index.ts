@@ -9,21 +9,26 @@ import { recorded } from "../sound/recorded.ts";
 import { world } from "../world";
 import { fauna, type Shown } from "./draw";
 import { between, birds, type Flock, geese, type Ground, type Him, type Home, homes, manyAt, type On, type Passer, settle, slot, steps } from "./flock.ts";
+import { type Bite, mountOf, type Told } from "./temper.ts";
+import table from "./wild.json" with { type: "json" };
+import type { Person } from "../folk";
+import { runaway } from "../street/runaway.ts";
+import { byGrave } from "../taking/grave.ts";
 import { drey, habits, scurry, type Squirrel, type Tree, type Woods } from "./squirrel.ts";
 import { poseOf } from "./pose.ts";
 import { shapes } from "./loft.ts";
 
 interface Post extends Tree { skirt?: number }
 /** What the animals ask the city. `people` are those of the crowd, who may walk into a flock or be chased by a goose. */
-export interface City { height: (x: number, y: number) => number | null; wet: (x: number, y: number) => number | null; solid: (x: number, y: number) => boolean; posts: (x: number, y: number, room: number) => Post[]; above: (ax: number, ay: number, bx: number, by: number) => number; deck: (x: number, y: number) => number | null; under: (x: number, y: number) => Under["on"]; riding: () => boolean; people?: () => readonly (Passer & { z: number })[] }
+export interface City { height: (x: number, y: number) => number | null; wet: (x: number, y: number) => number | null; solid: (x: number, y: number) => boolean; posts: (x: number, y: number, room: number) => Post[]; above: (ax: number, ay: number, bx: number, by: number) => number; deck: (x: number, y: number) => number | null; under: (x: number, y: number) => Under["on"]; /** What he rides, by its name in rides.json; true when only that much is known. */ riding: () => string | boolean | null; people?: () => readonly Person[]; child?: (p: Person) => boolean; /** What a goose can do to him: a step to the side, a wobble, off his ride. */ his?: { push: (dx: number, dy: number) => void; wobbles: (side: number) => void; spills: (vx: number, vy: number, up: number) => void } }
 interface Point { x: number; y: number; z: number }
 interface Skein { birds: Shown[]; from: readonly [number, number]; way: number; at: number; high: number; long: number; calls: number }
 interface Drey { home: Home; all: Squirrel[]; folk: readonly Passer[] }
-const LOOKS = 0.5, FORGETS = 1.4, LEVEL = 2.5, SHORE = 1.3, ROOM = 0.45, TIGHT = 0.25, JUMP = 45, HEARS = 60, OVER = 170, DARK = 0.6, CROWD = 13, SMALL = 90, TAU = Math.PI * 2, FLAPS = 3.6, LOUD: Partial<Record<string, "shot" | "crash">> = { shot: "shot", blast: "shot", crash: "crash" };
+const LOOKS = 0.5, /** He staggers so many metres for so many seconds; SPILLS: the push that brings him off a bike, in m/s; the speed he had is added to it. By the War Memorial nobody is pecked. */ STEP = 0.6, STAGGERS = 0.28, SPILLS = 1.5, HUSH = 120, FORGETS = 1.4, LEVEL = 2.5, SHORE = 1.3, ROOM = 0.45, TIGHT = 0.25, JUMP = 45, HEARS = 60, OVER = 170, DARK = 0.6, CROWD = 13, SMALL = 90, TAU = Math.PI * 2, FLAPS = 3.6, LOUD: Partial<Record<string, "shot" | "crash">> = { shot: "shot", blast: "shot", crash: "crash" };
 
 /** The wild animals of the city. He never hurts one: whatever comes at them, they are gone before it. */
 export const wild = async (scene: THREE.Group | THREE.Scene, camera: THREE.Camera, city: City) => {
-  const draws = await fauna(scene), { say, wants } = recorded(sounds()), flocks: Flock[] = [], dreys: Drey[] = [], bangs: { x: number; y: number; kind: "shot" | "crash" }[] = [], tried = new Map<Home, number>(), none: Point[] = [];
+  const draws = await fauna(scene), { say, wants } = recorded(sounds()), flocks: Flock[] = [], dreys: Drey[] = [], bangs: { x: number; y: number; kind: "shot" | "crash"; his: boolean }[] = [], tried = new Map<Home, number>(), none: Point[] = [];
   const shore = (x: number, y: number): boolean => city.wet(x, y) !== null && iceAt(x, y) === null, free = (x: number, y: number, room: number): boolean => city.wet(x, y) === null && !city.solid(x, y) && city.deck(x, y) === null && city.height(x, y) !== null && !city.posts(x, y, room + 1).some((p) => Math.hypot(p.x - x, p.y - y) < p.r + room);
   const paved = (x: number, y: number): boolean => { const on = city.under(x, y); return on === "slab" || on === "way"; };
   const grounds = new Map<string, Ground>(Object.entries(birds).map(([of, { looks: [{ kind }], apart, does }]) => {
@@ -37,11 +42,28 @@ export const wild = async (scene: THREE.Group | THREE.Scene, camera: THREE.Camer
   }));
   const woods: Woods = { fits: (x, y) => city.under(x, y) === "bare" && free(x, y, TIGHT), height: city.height, trees: (x, y, room) => city.posts(x, y, room).filter((p) => p.skirt !== undefined) };
   const nowhere = (): boolean => false;
-  let t = 0, looked = -1, was = { x: me.x, y: me.y }, speed = 0, season = "", skein: Skein | null = null, due = between(geese.skein?.first ?? [0, 0], Math.random);
+  let t = 0, looked = -1, was = { x: me.x, y: me.y }, speed = 0, speeds = { x: 0, y: 0 }, season = "", skein: Skein | null = null, due = between(geese.skein?.first ?? [0, 0], Math.random);
   const way = (x: number, y: number, up = 0): { left: number; far: number } => { const dx = x - me.x, dy = y - me.y, flat = Math.hypot(dx, dy); return { left: flat < 1 ? 0 : 0.8 * Math.sin(Math.atan2(dy, dx) - me.look), far: Math.hypot(flat, up) }; };
-  const told = (sound: "geese" | "gull" | null) => (what: "honk" | "up" | "chased", x: number, y: number): void => { if (what === "chased") { happen("chased", "goose", 1); return; } const from = way(x, y); if (sound && from.far < HEARS) say(sound, from, { much: what === "up" ? 0.8 : 0.5, rate: what === "up" ? 1 : 1.08 }); };
+  const shoves = { x: 0, y: 0, left: 0 }, { peck: { takes } = { takes: 0 } } = geese.chase ?? {};
+  /** A goose has reached him. She takes a little of his health and never the last of it, see health.json. */
+  const pecks = (what: Bite, x: number, y: number): void => {
+    const from = way(x, y), dx = me.x - x, dy = me.y - y, far = Math.hypot(dx, dy) || 1, ux = dx / far, uy = dy / far;
+    say("geese", from, { much: 1.1, rate: 1.12 });
+    if (what === "paint") say("bumper tap", from, { much: 0.35 });
+    if (what === "paint" || what === "hiss") return;
+    if (what === "off the ride") city.his?.spills(ux * SPILLS, uy * SPILLS, 1.2);
+    else if (mountOf(city.riding(), table.rides)) city.his?.wobbles(Math.sign(uy * Math.cos(me.look) - ux * Math.sin(me.look)) || 1);
+    else Object.assign(shoves, { x: ux * STEP, y: uy * STEP, left: STAGGERS });
+    happen("pecked", what, takes);
+  };
+  const told = (sound: "geese" | "gull" | null): Told => (what, x, y, at) => {
+    if (what === "chased") { happen("chased", "goose", 1); return; }
+    if (what === "scares") { if (at) runaway.from(at as Person, { x, y }); return; }
+    if (what !== "honk" && what !== "up") { pecks(what, x, y); return; }
+    const from = way(x, y); if (sound && from.far < HEARS) say(sound, from, { much: what === "up" ? 0.8 : 0.5, rate: what === "up" ? 1 : 1.08 });
+  };
   const tells = new Map(Object.entries(birds).map(([of, { sound }]) => [of, told(sound)]));
-  alarm.on(({ kind, x, y }) => { const loud = LOUD[kind]; if (loud) bangs.push({ x, y, kind: loud }); });
+  alarm.on(({ kind, x, y, by }) => { const loud = LOUD[kind]; if (loud) bangs.push({ x, y, kind: loud, his: by === "player" }); });
   wants("geese", "gull");
   const loudAt = (x: number, y: number, { shot, crash }: { shot: number; crash: number }): number => bangs.reduce((a, b) => Math.min(a, Math.hypot(b.x - x, b.y - y) * (b.kind === "shot" ? 1 : shot / crash)), Infinity);
   const out = (hour: number, [from, to]: readonly number[]): boolean => hour >= from && hour < to;
@@ -50,7 +72,7 @@ export const wild = async (scene: THREE.Group | THREE.Scene, camera: THREE.Camer
     for (let k = flocks.length - 1; k >= 0; k -= 1) { const { birds: [b], gone, home } = flocks[k]; if (lost(home.of, b.x, b.y) || (gone && b.mood !== "fly")) flocks.splice(k, 1); }
     for (let k = dreys.length - 1; k >= 0; k -= 1) if (!dreys[k].all.length || lost(dreys[k].home.of, dreys[k].home.at[0], dreys[k].home.at[1])) dreys.splice(k, 1);
     const folk = city.people?.() ?? [], about = (x: number, y: number, z: number, r: number): readonly Passer[] => folk.filter((p) => Math.abs(p.x - x) < r && Math.abs(p.y - y) < r && Math.abs(p.z - z) < LEVEL);
-    for (const f of flocks) { const [x, y] = f.home.at; f.folk = f.on === "water" || Math.hypot(x - me.x, y - me.y) > SMALL * 1.5 ? [] : about(x, y, f.birds[0].z, CROWD); }
+    for (const f of flocks) { const [x, y] = f.home.at; f.folk = f.on === "water" || Math.hypot(x - me.x, y - me.y) > SMALL * 1.5 ? [] : about(x, y, f.birds[0].z, CROWD); if (f.folk.length && city.child) f.adults = f.folk.filter((p) => !city.child?.(p as Person)); else f.adults = f.folk; }
     for (const d of dreys) d.folk = Math.hypot(d.home.at[0] - me.x, d.home.at[1] - me.y) > SMALL + d.home.r ? [] : about(d.home.at[0], d.home.at[1], d.all[0]?.foot ?? 0, d.home.r + 10);
     for (const home of homes) {
       if (Math.hypot(home.at[0] - me.x, home.at[1] - me.y) > (birds[home.of] ?? habits).reach || (tried.get(home) ?? -Infinity) > t || flocks.some((f) => f.home.of === home.of && f.home.name === home.name && f.birds.length) || dreys.some((d) => d.home === home)) continue;
@@ -82,17 +104,18 @@ export const wild = async (scene: THREE.Group | THREE.Scene, camera: THREE.Camer
     step: (dt: number): void => {
       t += dt;
       const { month, hour, style } = world.get(), now = `${month} ${style}`, went = Math.hypot(me.x - was.x, me.y - was.y) / Math.max(dt, 0.004);
+      if (went < JUMP) { const k = Math.min(1, dt * 6), d = Math.max(dt, 0.004); speed += (went - speed) * k; speeds = { x: speeds.x + ((me.x - was.x) / d - speeds.x) * k, y: speeds.y + ((me.y - was.y) / d - speeds.y) * k }; }
       was = { x: me.x, y: me.y };
-      if (went < JUMP) speed += (went - speed) * Math.min(1, dt * 6);
+      if (shoves.left > 0) { const k = Math.min(dt, shoves.left) / STAGGERS; shoves.left -= dt; city.his?.push(shoves.x * k, shoves.y * k); }
       if (now !== season) { season = now; flocks.length = 0; dreys.length = 0; tried.clear(); skein = null; }
       if (t > looked + LOOKS) { looked = t; wakes(month, hour, style); }
-      const him: Him = { x: me.x, y: me.y, far: 0, speed, rides: city.riding(), lift: me.lift }, night = uni.uNight.value > DARK;
+      const him: Him = { x: me.x, y: me.y, far: 0, speed, vx: speeds.x, vy: speeds.y, rides: mountOf(city.riding(), table.rides), lift: me.lift, calm: me.indoors !== null || byGrave(me, HUSH) }, night = uni.uNight.value > DARK;
       draws.from(camera);
       for (const f of flocks) {
         const g = birds[f.home.of], ground = grounds.get(f.home.of), [{ x, y }] = f.birds, tell = tells.get(f.home.of);
         if (!ground || !tell) continue;
         const stays = out(hour, g.hours);
-        steps(g, f, dt, t, him, night, stays ? ground : { ...ground, fits: nowhere }, Math.random, tell, !stays ? 0 : bangs.length ? loudAt(x, y, g.shy) : Infinity);
+        steps(g, f, dt, t, him, night, stays ? ground : { ...ground, fits: nowhere }, Math.random, tell, !stays ? 0 : bangs.length ? loudAt(x, y, g.shy) : Infinity, bangs.some((b) => b.his));
         for (const b of f.birds) draws.put(b);
       }
       const awake = out(hour, habits.hours);

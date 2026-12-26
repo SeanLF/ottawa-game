@@ -7,6 +7,7 @@
     "rest": {"turns": [92, -92, -56], "pitch": 3},
     "swim": {"turns": [62, -36, -80], "pitch": 4},
     "hiss": {"turns": [-54, 16, -16], "pitch": -9},
+    "peck": {"turns": [-40, 8, 4], "pitch": 6},
     "fly": {"turns": [-48, 2, -6], "pitch": 0},
     "climb": {"turns": [-30, -10, -20], "pitch": 16},
     "brake": {"turns": [6, -10, -50], "pitch": 30}
