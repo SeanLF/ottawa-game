@@ -4,5 +4,6 @@
   { "x": -133.5, "y": 308.4, "far": 3, "why": "A bar fence across the open Queen's Gates. The gates and the Hill's own fence are models." },
   { "x": -141.8, "y": 303.5, "far": 2, "why": "A bar fence in front of the Hill's own fence, beside the west gate post." },
   { "x": -110, "y": 480, "far": 245, "only": ["fence_mesh", "fence_board", "fence_slat"], "why": "Chain link and boards round the building sites of the Hill, across the lawn and along the cliff. The survey was flown while they stood." },
-  { "x": -98, "y": 478, "far": 37, "only": ["fence_bars"], "why": "Loose bars beside the drive at the east side of the lawn, from the same building sites." }
+  { "x": -98, "y": 478, "far": 37, "only": ["fence_bars"], "why": "Loose bars beside the drive at the east side of the lawn, from the same building sites." },
+  { "x": 178, "y": 500, "far": 16, "only": ["fence_mesh"], "why": "Chain link between the drive of the Château Laurier and the sidewalk, and through its flower bed. On the City's air photo of 2022 low light walls stand there." }
 ]
