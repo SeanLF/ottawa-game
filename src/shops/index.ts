@@ -1,12 +1,13 @@
 import { hush, note, see, show } from "../chrome/view";
 import { input } from "../controls";
-import { me } from "../core";
+import { me, uni } from "../core";
 import { answers } from "../emotes/answers";
 import type { Folk, Person } from "../folk";
 import type { Inside } from "../inside";
 import { cities, kindOf } from "../inside/premises.ts";
 import { opens } from "../inside/street";
 import { past } from "../past";
+import { utters } from "../people/tongue.ts";
 import { purse } from "../purse";
 import { offered } from "../seats/places.ts";
 import { world } from "../world";
@@ -63,7 +64,9 @@ export const shopping = ({ mall, room, blocks, crowd, officer: serving, pours, e
     if (!purse.trade(used(w))) return;
     answers.thanks(who, folk);
     glad += 1;
-    note({ symbol: "bubble.left.fill", says: serving(who) ? officer.says : says[glad % says.length] }, LINE);
+    const line = serving(who) ? officer.says : says[glad % says.length];
+    note({ symbol: "bubble.left.fill", says: line }, LINE);
+    utters(who, line, uni.uT.value);
   };
   kit.given(gives);
   for (const { gives: { ride } } of owned(purse.get().goods)) if (ride && !shelf.all(slotOf(ride.model) ?? "").length) shelf.gains(ride);

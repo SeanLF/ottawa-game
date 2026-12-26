@@ -18,15 +18,13 @@ const dancing_bear = (fine: boolean): BufferGeometry => {
     part([0.04, 1.77, -0.11, 0.05], [0.06, 1.82, -0.12, 0.045]),
   ]);
 };
-const DRUMS = 7, FOOT = 0.58, TOP = 9.75;
-const wing = (s: number): BufferGeometry[] => [0, 1, 2].map((k) => sheet(([[0.2, 7.0 + k * 0.42], [2.05 - k * 0.12, 8.32 + k * 0.42], [1.92 - k * 0.1, 8.72 + k * 0.42], [0.2, 7.42 + k * 0.42]] as const).map(([x, y]) => [s * x, y] as const), 0.08, 0.16 + (k % 2) * 0.02, k % 2 ? DUSK : CEDAR, WOOD));
-const totem = (fine: boolean): BufferGeometry => joined([
-  block([1.5, 0.16, 1.5], [0, 0.08, 0], STONE),
-  block([0.98, 0.42, 0.98], [0, 0.37, 0], DUSK, WOOD),
-  ...Array.from({ length: DRUMS }, (_, k): BufferGeometry => { const high = (TOP - FOOT) / DRUMS, low = FOOT + k * high, r = 0.43 - k * 0.016; return limb([[0, low + 0.2, 0, r - 0.02], [0, low + high * 0.5, 0, r], [0, low + high - 0.16, 0, r - 0.03]], k % 2 ? DUSK : CEDAR, fine, WOOD); }),
-  limb([[0, FOOT, 0, 0.33], [0, TOP - 0.3, 0, 0.27]], DUSK, fine, WOOD),
-  ...wing(-1), ...wing(1),
-]);
+const TOP = 9.75, JOINTS = [2.7, 4.1, 5.5, 6.9, 8.6];
+/** Its wings are one level plank across the column, longest at the upper edge. */
+const wing = (s: number): BufferGeometry => sheet(([[0.2, 7.55], [0.85, 7.5], [1.4, 7.62], [1.78, 7.92], [2.02, 8.36], [1.1, 8.33], [0.2, 8.24]] as const).map(([x, y]) => [s * x, y] as const), 0.09, 0.05, DUSK, WOOD);
+const totem = (fine: boolean): BufferGeometry => {
+  const wide = (y: number) => 0.43 - y * 0.0085, column = [...JOINTS.flatMap((y) => [[y - 0.07, 0], [y, 0.035], [y + 0.07, 0]]), [1.12, 0], [1.9, 0], [9.2, 0], [TOP - 0.12, 0.02]].sort((a, b) => a[0] - b[0]);
+  return joined([block([1.5, 0.16, 1.5], [0, 0.08, 0], STONE), disc(0.47, 1.06, DUSK, fine), limb(column.map(([y, less]): Bead => [0, y, 0, wide(y) - less]), CEDAR, fine, WOOD, 16), disc(0.3, TOP, DUSK, fine), wing(-1), wing(1)]);
+};
 const person = (x: number, y: number, size: number, code: string, fine: boolean): BufferGeometry[] => [
   ...[-0.09, 0.09].map((z): Bead[] => [[0, 0.06, z, 0.075], [0, 0.45, z, 0.075], [0, 0.82, z, 0.1]]),
   [[0, 0.8, 0, 0.16], [0, 1.08, 0, 0.17], [0, 1.32, 0, 0.17], [0, 1.44, 0, 0.09]] as Bead[],

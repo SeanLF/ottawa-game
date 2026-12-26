@@ -53,5 +53,38 @@
     "parts": [],
     "credit": {"at": [0.4, 3.7], "lines": ["Kindness Cascade", "Rich Loen, York Steps", "September 2026, here as plain bands"]},
     "from": "Drawn on the steps by src/stairs/painted.json. Place: OpenStreetMap way 785360075, the lowest flight. Artist and date: https://www.loen.art/arts-corridor."
+  },
+  {
+    "name": "BeaverTails",
+    "at": [399.73, 741.12],
+    "face": -1.07,
+    "see": 320,
+    "near": 60,
+    "parts": [["hut_red"]],
+    "walls": [5, 5],
+    "names": [{"part": ["hut_name", 0.03, 0, 2.86], "says": "BeaverTails"}],
+    "from": "Its own small hut, not a storefront: his note w-my3vxfpk, 25 Dec 2026. Place: the two sheds before the brick house 275798923 of OpenStreetMap, in the 2020 laser scan. Red after photos on Wikimedia Commons that were only looked at; its size is an estimate. No logo."
+  },
+  {
+    "name": "Lois 'N' Frima's Ice Cream",
+    "at": [404.38, 743.66],
+    "face": -1.07,
+    "see": 320,
+    "near": 60,
+    "parts": [["hut_blue"]],
+    "walls": [4.6, 5],
+    "names": [{"part": ["hut_name", 0.03, 0, 2.86], "says": "Lois 'N' Frima's"}],
+    "from": "The hut beside BeaverTails. Place: OpenStreetMap and the 2020 laser scan. Pink and blue after photos on Wikimedia Commons that were only looked at; its size is an estimate."
+  },
+  {
+    "name": "Burned front on William Street",
+    "at": [354.64, 806.31],
+    "face": -2.6,
+    "city": 1,
+    "see": 420,
+    "near": 60,
+    "parts": [["stone_front"]],
+    "walls": [13.4, 9.8],
+    "from": "The Vittoria Trattoria burned on 12 April 2019; its stone front of the 1870s was to be kept: https://globalnews.ca/news/6535718/. The rebuild began in 2025 and was \"not progressing very fast\" on 16 September 2026: https://randomactsofurbanism.substack.com/p/a-simple-vision-for-the-byward-market. No source shows the front as it is now; the boards are a guess. Place and height: the 2020 laser scan, a shell along the street. Sources give the number as 35 and as 55 to 57."
   }
 ]
