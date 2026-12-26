@@ -14,6 +14,7 @@ test("a building is named with its year, only in the city it stands in, and rath
   assert.equal(creditAt(both, 0, 0, 0), "Post Office, 1876");
   assert.equal(creditAt(both, 0, 0, Math.PI), "Rideau Hall, 1838");
   assert.equal(creditAt(both, 0, 0, 0, "Post Office"), "Rideau Hall, 1838");
+  assert.equal(creditAt(both, -45, 0, 0, "Ballroom, Rideau Hall"), "");
   old = false;
   assert.equal(creditAt(both, 0, 0, 0), "Rideau Hall, 1838");
 });
