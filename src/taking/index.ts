@@ -489,7 +489,8 @@ export const taking = (site: Site) => {
     return true;
   };
   return {
-    law, /** He stands again and may fall again. */ rises: (p: Person): void => { gun?.rises(p); }, high: (p: Person): number => gun?.high(p) ?? 0,
+    law, /** Something small brings him down from what he rides. */ spills: (vx: number, vy: number, up: number): boolean => { if (taken.now) leave(); world.set({ ride: "walk" }); return site.throws(vx, vy, up); },
+    /** He stands again and may fall again. */ rises: (p: Person): void => { gun?.rises(p); }, high: (p: Person): number => gun?.high(p) ?? 0,
     /** Who sits at the wheel of a ride, in the clothes of the trade: null while nobody in particular does. */
     drives: (r: Ride): string | null => (r.rider || r.team ? null : robbed.driver(r.model, r.own)),
     enlist: robbed.enlist,

@@ -44,17 +44,17 @@ export const start: Module["start"] = async (site, _row, signal) => {
     return out > doorSize.front ? { x, y, z: door.street, level: null } : at(x, y, door.level);
   };
   const empty: Board = { sight: "off", counts: [], hits: 0, hurts: 0, line: "", again: false };
-  const [bird, draw] = await Promise.all([birdModel(), company(scene, true)]);
+  const [bird, draw] = await Promise.all([birdModel(scene), company(scene, true)]);
   const { bodies, coat, second, leather } = uniforms.clothes.guard;
   const hex = (v: string) => Number.parseInt(v.slice(1), 16);
   const kinds = bodies.slice(0, 2).map((id) => draw.all.findIndex((body) => body.id === id));
   const wear: [number, number, number, number] = [hex(coat), hex(second), hex(leather), WORN.boots];
   const matrix = new T.Matrix4();
-  if (signal?.aborted) { dispose(bird.scene); return { stop: () => {}, step: () => {} }; }
+  if (signal?.aborted) { bird.end(); return { stop: () => {}, step: () => {} }; }
 
   const lamps = trial.loops.map(() => flash(trial.beam, trial.angle)), plate = tray(), noise = sounds();
   const fill = new T.HemisphereLight(0xffe1b0, 0xb89875, 0.42);
-  scene.add(bird.scene, plate, fill, ...lamps);
+  scene.add(plate, fill, ...lamps);
   plate.position.set(fries.x, fries.z + 0.78, -fries.y);
   const guard = (loop: (typeof trial.loops)[number], level: number) => ({
     ...at(...loop[0], level), level, loop, next: 1, face: Math.atan2(loop[1][1] - loop[0][1], loop[1][0] - loop[0][0]), attention: null as Place | null, until: 0, seen: 0,
@@ -165,11 +165,9 @@ export const start: Module["start"] = async (site, _row, signal) => {
     return { x: T.MathUtils.lerp(a.x, b.x, share), y: T.MathUtils.lerp(a.y, b.y, share), z: T.MathUtils.lerp(a.z, b.z, share), level: share === 1 ? b.level : a.level };
   };
   const render = (dt: number, moved = 0) => {
-    if (goose.level === null && bird.scene.parent !== outdoor) outdoor.add(bird.scene);
-    bird.scene.position.set(goose.x, goose.z, -goose.y);
-    bird.scene.rotation.y = face + Math.PI / 2;
+    if (goose.level === null && bird.root.parent !== outdoor) outdoor.add(bird.root);
     gait = moved ? gait + moved * 5.6 : 0;
-    bird.animate(clock, gait, mood.mood, clock - honked < 0.45, dt);
+    bird.show(goose, face, clock, gait, mood.mood, clock - honked < 0.45, dt);
     draw.begin();
     guards.forEach((g, k) => {
       const kind = kinds[k], { acts } = draw.all[kind];
@@ -270,7 +268,8 @@ export const start: Module["start"] = async (site, _row, signal) => {
       restore();
       draw.begin();
       noise.stop();
-      for (const o of [bird.scene, plate, ...lamps]) dispose(o);
+      bird.end();
+      for (const o of [plate, ...lamps]) dispose(o);
       fill.removeFromParent();
     },
   };

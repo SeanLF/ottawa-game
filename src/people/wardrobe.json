@@ -3,7 +3,7 @@
   "deep": 0.3,
   "needs": { "light": 0.4, "warm": 0.7 },
   "pieces": { "hat": [0.5, 1.02], "scarf": [0.4, 1.3], "gloves": [0.6, 1.1], "boots": [0.7, 1.05] },
-  "cuts": { "suit": { "hem": 0.8, "thick": 0.012, "old": true, "flare": 0.03 }, "parka": { "hem": 0.64, "thick": 0.026 }, "puffer": { "hem": 0.79, "thick": 0.032 }, "wool": { "hem": 0.55, "thick": 0.018 }, "serge": { "hem": 0.725, "thick": 0.007 }, "guard": { "hem": 0.77, "thick": 0.009 }, "dress": { "hem": 0.76, "thick": 0.012 }, "duty": { "hem": 0.815, "thick": 0.01 }, "hill": { "hem": 0.815, "thick": 0.01 },
+  "cuts": { "suit": { "hem": 0.8, "thick": 0.012, "old": true, "flare": 0.03 }, "parka": { "hem": 0.64, "thick": 0.026 }, "puffer": { "hem": 0.79, "thick": 0.032 }, "wool": { "hem": 0.55, "thick": 0.018 }, "serge": { "hem": 0.725, "thick": 0.007 }, "hockey": { "hem": 0.77, "thick": 0.034, "flare": 0.09 }, "turnout": { "hem": 0.68, "thick": 0.028, "flare": 0.08 }, "guard": { "hem": 0.77, "thick": 0.009 }, "dress": { "hem": 0.76, "thick": 0.012 }, "duty": { "hem": 0.815, "thick": 0.01 }, "hill": { "hem": 0.815, "thick": 0.01 },
     "sack": { "hem": 0.8, "thick": 0.014, "old": true, "flare": 0.05 }, "work": { "hem": 0.925, "thick": 0.009, "old": true }, "frock": { "hem": 0.54, "thick": 0.014, "old": true, "flare": 0.13 }, "ulster": { "hem": 0.46, "thick": 0.022, "old": true, "flare": 0.12 }, "reefer": { "hem": 0.75, "thick": 0.022, "old": true, "flare": 0.05 }, "bodice": { "hem": 1.05, "thick": 0.005, "old": true }, "mantle": { "hem": 0.7, "thick": 0.016, "old": true, "flare": 0.42 } },
   "olden": {
     "coats": { "#1c1b1c": 6, "#2b2a2c": 5, "#3a2d24": 5, "#23283a": 4, "#4a4238": 4, "#5a4a3a": 3, "#33392f": 3, "#59554f": 2 },
@@ -25,6 +25,8 @@
     "guard-3": { "bodies": ["Male_Adult_08", "Female_Adult_12"], "row": { "cut": "guard", "hat": "bearskin", "scarf": false, "trousers": true } },
     "dress-2": { "bodies": ["Male_Adult_08", "Female_Adult_12"], "row": { "cut": "dress", "hat": "beret", "scarf": false, "trousers": true } },
     "duty-3": { "bodies": ["Male_Adult_05", "Female_Adult_09", "Male_Adult_12"], "row": { "cut": "duty", "hat": "forage", "scarf": false, "trousers": true } },
+    "hockey-1": { "bodies": ["Male_Adult_12", "Female_Adult_09"], "row": { "cut": "hockey", "hat": "helmet", "scarf": false, "trousers": true, "mitts": 0.013, "pads": [0.5, 0.05, 0.026] } },
+    "turnout-1": { "bodies": ["Male_Adult_12", "Female_Adult_09"], "row": { "cut": "turnout", "hat": "fire", "scarf": false, "trousers": true, "mitts": 0.005, "pads": [0, 0.026, 0.026], "shaft": 0.2 } },
     "hill-3": { "bodies": ["Male_Adult_05", "Female_Adult_09", "Male_Adult_12"], "row": { "cut": "hill", "hat": "cap", "scarf": false, "trousers": true } }
   },
   "officers": ["Male_Adult_05", "Female_Adult_09", "Male_Adult_12"],

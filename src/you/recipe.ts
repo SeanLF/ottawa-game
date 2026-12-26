@@ -1,9 +1,11 @@
 import { z } from "zod";
 import wardrobe from "../people/wardrobe.json" with { type: "json" };
+import { AGES, ages, type Age, facesAt } from "./ages.ts";
+import { type Body, COSTUMES, type Costume, costumeOf } from "./costumes.ts";
 import rows from "./parts.json" with { type: "json" };
 import { FIRST, ids } from "./people.ts";
 
-export type Body = "woman" | "man";
+export type { Body };
 /** A colour that was picked, or "own": the one that the thing has in the picture it comes from. */
 const picked = <T extends string>(of: Record<T, unknown>) => z.enum(["own", ...(Object.keys(of) as T[])]).catch("own" as never);
 /** Who he is, as the choices that he made. Faces, hair, tops and trousers are called after the person of the library they come from. */
@@ -11,6 +13,8 @@ const asked = z.object({
   body: z.enum(["woman", "man"]), face: z.string(), skin: picked(rows.skins), hair: z.string(), hairColour: picked(rows.hairColours), eyes: picked(rows.eyes),
   /** The beard of another face; "own" is what the face has. */ beard: z.enum(["own", ...rows.beards]).catch("own"), glasses: z.boolean().catch(false),
   top: z.string(), topColour: picked(rows.colours), trousers: z.string(), trousersColour: picked(rows.colours),
+  /** Worn over all of that, in any season. */ costume: z.enum(["none", ...COSTUMES]).catch("none"),
+  age: z.enum(AGES).catch("adult"), /** Only old people have one. */ cane: z.boolean().catch(false),
 });
 export type Recipe = z.infer<typeof asked>;
 const { faces, hairs, tops, trousers } = rows as Record<"faces" | "hairs" | "tops" | "trousers", Record<Body, readonly string[]>>;
@@ -21,24 +25,31 @@ const known = (of: readonly string[], id: string): string => (of.includes(id) ? 
 /** The same choices, with everything that does not go on this body, or is no longer there, replaced by what does. So every recipe can be drawn. */
 export const settled = (r: Recipe): Recipe => {
   const top = known(tops[r.body], r.top);
-  return { ...r, face: known(faces[r.body], r.face), hair: known(hairs[r.body], r.hair), top, trousers: isWhole(top) ? top : known(trousers[r.body], r.trousers), beard: r.body === "man" ? r.beard : "own" };
+  return { ...r, face: known(facesAt(r.age, r.body), r.face), cane: r.cane && ages[r.age].old === true, hair: known(hairs[r.body], r.hair), top, trousers: isWhole(top) ? top : known(trousers[r.body], r.trousers), beard: r.body === "man" ? r.beard : "own" };
 };
 /** The other body with the same skin, colours, eyes and glasses, in what that body had on before. */
 export const bodied = (r: Recipe, body: Body, had?: Recipe): Recipe => settled({ ...r, ...(had && { face: had.face, hair: had.hair, top: had.top, trousers: had.trousers, beard: had.beard }), body });
+/** The same person at another age. A face of that age, and grey hair, only when he has none yet; `had` is how he was at that age before. */
+export const grown = (r: Recipe, age: Age, had?: Recipe): Recipe => {
+  const { hair } = ages[age], from = ages[r.age].hair;
+  return settled({ ...r, age, ...(hair ? { hairColour: hair } : from === r.hairColour ? { hairColour: "own" } : {}), ...(had && { face: had.face, beard: had.beard, hairColour: had.hairColour, cane: had.cane }) });
+};
 export const bodyOf = (id: string): Body => (id.startsWith("Female") ? "woman" : "man");
 /** Somebody of the library just as he is there. */
-export const ready = (id: string): Recipe => ({ body: bodyOf(id), face: id, skin: "own", hair: id, hairColour: "own", eyes: "own", beard: "own", glasses: false, top: id, topColour: "own", trousers: id, trousersColour: "own" });
+export const ready = (id: string): Recipe => ({ body: bodyOf(id), face: id, skin: "own", hair: id, hairColour: "own", eyes: "own", beard: "own", glasses: false, top: id, topColour: "own", trousers: id, trousersColour: "own", costume: "none", age: "adult", cane: false });
 /** What is saved. Before there were recipes it was the name of one of the eight, and they are the same people as then. */
 export const recipe = z.union([z.enum(ids).transform(ready), asked.transform(settled)]).default(() => ready(FIRST));
 export const keyOf = (r: Recipe): string => Object.values(r).join(" ");
 /** Whom the recipe comes to when nothing is changed: he has a mesh, coats and a place in the crowd already, and is drawn from those. Null for a mixture. */
-export const pure = (r: Recipe): string | null => (r.face in wardrobe.people && keyOf(r) === keyOf(ready(r.face)) ? r.face : null);
+export const pure = (r: Recipe): string | null => (r.face in wardrobe.people && keyOf({ ...r, age: "adult", cane: false }) === keyOf(ready(r.face)) ? r.face : null);
 const coats = rows.coats as Record<string, string>;
+/** The costume that he has on, or null in his own clothes. */
+export const worn = (r: Recipe): Costume | null => (r.costume === "none" ? null : costumeOf(r.costume, r.body));
 /** Who of the library has the winter coat, the clothes of the 1890s and the sleeves that go with this top. */
-export const tailor = (r: Recipe): string => pure(r) ?? coats[r.top] ?? r.top;
+export const tailor = (r: Recipe): string => worn(r)?.person ?? pure(r) ?? coats[r.top] ?? r.top;
 const of = <T,>(list: readonly T[], random: () => number): T => list[Math.min(list.length - 1, Math.floor(random() * list.length))];
 /** Somebody by chance: any face, a hair colour that people have, and clothes in their own colours about half of the time. */
-export const surprise = (random: () => number = Math.random): Recipe => {
+export const surprise = (random: () => number = Math.random, age: Age = "adult"): Recipe => {
   const body = of(["woman", "man"] as const, random), colour = (): Recipe["topColour"] => (random() < 0.5 ? "own" : of(Object.keys(rows.colours) as (keyof typeof rows.colours)[], random));
-  return settled({ body, face: of(faces[body], random), skin: of(Object.keys(rows.skins) as (keyof typeof rows.skins)[], random), hair: of(hairs[body], random), hairColour: random() < 0.4 ? "own" : of(Object.keys(rows.hairColours) as (keyof typeof rows.hairColours)[], random), eyes: of(Object.keys(rows.eyes) as (keyof typeof rows.eyes)[], random), beard: "own", glasses: random() < 0.15, top: of(tops[body], random), topColour: colour(), trousers: of(trousers[body], random), trousersColour: colour() });
+  return settled({ body, face: of(facesAt(age, body), random), skin: of(Object.keys(rows.skins) as (keyof typeof rows.skins)[], random), hair: of(hairs[body], random), hairColour: random() < 0.4 ? "own" : of(Object.keys(rows.hairColours) as (keyof typeof rows.hairColours)[], random), eyes: of(Object.keys(rows.eyes) as (keyof typeof rows.eyes)[], random), beard: "own", glasses: random() < 0.15, top: of(tops[body], random), topColour: colour(), trousers: of(trousers[body], random), trousersColour: colour(), costume: "none", age, cane: false });
 };

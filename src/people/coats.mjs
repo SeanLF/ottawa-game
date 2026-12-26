@@ -7,7 +7,7 @@ import { bodyOf, keptOf, skullOf } from "./body.mjs";
 import { io } from "./source.mjs";
 import { band, caster, closest, cloth, evened, mixed, outline, patches, PIECE, skirt, slimmed } from "./tailor.ts";
 import { gearOf } from "./gear.mjs";
-import { bonnetRim, cloak, figured, gown, headwear, puffs } from "./period.ts";
+import { bonnetRim, cloak, figured, gown, headwear, helmetRim, puffs } from "./period.ts";
 import table from "./wardrobe.json" with { type: "json" };
 
 const [from, to, ...only] = process.argv.slice(2), write = writer(io, true), CUT = "coat-3", AROUND = 40, TURN = Math.PI * 2, UP = new Vector3(0, 1, 0);
@@ -41,7 +41,7 @@ export const winter = (id, row = table.people[id]) => {
     const hoop = (d, scale, q) => { const [x, y] = sides(Math.max(0, d)), o = d < 0 ? line(0).addScaledVector(heading(0), d) : line(d); return round(M).map((k) => ({ p: o.clone().addScaledVector(x, Math.cos(k / M * TURN) * girth[q][k % M] * scale).addScaledVector(y, Math.sin(k / M * TURN) * girth[q][k % M] * scale), u: duty && sign < 0 ? 1 - k / M : k / M, v: Math.max(0, d) / (tailored && !serge ? all2 : 1) / 2 })); };
     const hoops = [hoop(-0.06, 0.45, 0), hoop(-0.035, 0.82, 0), ...along.map((d, q) => hoop(d, 1, q)), hoop(end, 0.86, along.length - 1), hoop(all2 - 0.05, 0.75, along.length - 1)];
     c.sheet(sign > 0 ? hoops.map((h) => h.reverse()) : hoops.map((h) => h.reverse()), PIECE.sleeve, weigh);
-    if (serge) c.sheet([[0.012, 0.98], [-0.02, 1.06], [-0.055, 1.24], [-0.1, 1.42]].map(([d, scale]) => hoop(all2 + d, scale, along.length - 1).reverse()), PIECE.glove, weigh);
+    if (serge || row.mitts) c.sheet([[0.012, 0.98], [-0.02, 1.06], [-0.055, 1.24], [-0.1, 1.42]].map(([d, scale]) => hoop(all2 + d, scale, along.length - 1).reverse()), PIECE.glove, weigh);
   }
   if (tailored && (!old || row.belt)) {
     const high = duty ? 0.029 : 0.027, strap = (back) => [-0.014, 0, 0.014].map((off) => steps(0, 1, 0.05).map((t) => { const y = shoulder.y + 0.035 + (waist - shoulder.y - 0.035) * t, x = (back ? -1 : 1) * (-0.105 + 0.225 * t) * tall + off; let a = 0; for (let k = 0; k < 6; k += 1) a = Math.asin(Math.max(-1, Math.min(1, x / radius(y, back ? Math.PI - a : a)))); return { p: face(y, back ? Math.PI - a : a, off ? 0.005 : 0.007), u: 0.5 + off * 10, v: t }; }));
@@ -63,7 +63,7 @@ export const winter = (id, row = table.people[id]) => {
     const drop = steps(0, 0.24 * tall, 0.03), lie = (t, x, more) => { const yy = y - 0.03 - t, r = radius(yy, 0.2) + 0.1, a = Math.atan2(x + 0.05 + t * 0.12, r); return face(yy, a, more); };
     for (const [more, flip] of [[0.02, false], [0.006, true]]) { const strip = drop.map((t) => [0.0, 0.05, 0.1, 0.15, 0.195].map((x, q) => ({ p: lie(t, x, more + (q === 0 || q === 4 ? -0.006 : 0)), u: q / 4, v: t / 0.6 }))); c.sheet(flip ? strip.map((s) => s.reverse()) : strip, PIECE.scarf, weighTorso); }
   }
-  const crown = rest("head").add(v3(...skull.at)), [wide, high, deep] = skull.size, rim = (z) => (row.hat === "bonnet" ? bonnetRim(z) : typeof row.hat === "string" ? 0.06 : 0.02 - 0.92 * (0.5 - z / 2)), head = () => [[of("head"), 1]], held = (p) => v3((p.x - crown.x) / wide, (p.y - crown.y) / high, (p.z - crown.z) / deep);
+  const crown = rest("head").add(v3(...skull.at)), [wide, high, deep] = skull.size, rim = (z) => (row.hat === "bonnet" ? bonnetRim(z) : row.hat === "helmet" ? helmetRim(z) : typeof row.hat === "string" ? 0.06 : 0.02 - 0.92 * (0.5 - z / 2)), head = () => [[of("head"), 1]], held = (p) => v3((p.x - crown.x) / wide, (p.y - crown.y) / high, (p.z - crown.z) / deep);
   const made = headwear(row.hat, { crown, wide, high, deep });
   if (made) for (const { rings, trim } of made) c.sheet(rings, trim ? PIECE.pom : PIECE.hat, head);
   else if (row.hat === "felt") {
@@ -110,7 +110,7 @@ export const winter = (id, row = table.people[id]) => {
     const inside = (p) => mixed(weigh(p), hung(p), easing(hem - 0.04, hem + 0.03, p.y)), reach = suited ? Math.max(Math.min(hip, hem) + 0.05, fork + 0.05) : fork + 0.05;
     const tube = (levels, more, code, near, held2 = weigh) => { let old = Array(18).fill(0.06); const wide2 = evened(levels.map((y) => { const o = line(y).setY(y), got = outline(Array.from({ length: 18 }, (_, k) => { const w = way(k / 18 * TURN), found = leg(o, w, 0.16, near), inward = -sign * w.x; if (near || y < fork - 0.1 || inward < 0.05) return found; const half = Math.min(0.15, (Math.abs(o.x) - 0.004) / inward); return Math.max(found ?? 0, (y > fork && inward > 0.2 ? half : bodyOnly(o, w, half)) ?? 0) || null; })); if (got) old = got; return old.map((r, k) => Math.max(r + (typeof more === "function" ? more(y, k / 18 * TURN) : more), y < joints[1].y && !near ? 0.076 : 0)); }), 2); c.sheet(levels.map((y, q) => round(18).map((k) => ({ p: line(y).setY(y).add(way(k / 18 * TURN).multiplyScalar(wide2[q][k % 18])), u: tailored && sign < 0 ? 1 - k / 18 : k / 18, v: y / 2 }))), code, held2); return (y, k) => { const q = Math.min(levels.length - 1, Math.max(0, Math.round((y - levels[0]) / (levels[1] - levels[0])))); return line(y).setY(y).add(way(k / 18 * TURN).multiplyScalar(wide2[q][k % 18])); }; };
     if (serge) limbs.push(tube(steps(shaft - 0.012, reach, 0.03), (y, a) => { const t = (y / tall - 0.66) / 0.16; return 0.008 + 0.05 * Math.exp(-t * t) * Math.max(0, sign * Math.sin(a)) ** 1.5; }, PIECE.leg, false, inside));
-    else if (row.trousers) limbs.push(tube(steps(row.knee ? row.knee * tall : 0.05, reach, 0.035), row.knee ? 0.022 : 0.013, PIECE.leg, false, inside));
+    else if (row.trousers) limbs.push(tube(steps(row.knee ? row.knee * tall : 0.05, reach, row.pads ? 0.024 : 0.035), row.pads ? (y) => row.pads[1] + (row.pads[2] - row.pads[1]) * (1 - easing(row.pads[0] * tall - 0.012, row.pads[0] * tall + 0.012, y)) : row.knee ? 0.022 : 0.013, PIECE.leg, false, inside));
     else if (bridged) limbs.push(tube(steps(Math.min(hem, fork) + 0.03, reach, 0.035), 0, PIECE.leg, false, inside));
     if (row.boots !== false && shaft) tube(steps(0.045, shaft, 0.025), old ? 0.007 : serge ? (y) => 0.011 + 0.014 * Math.max(0, 1 - y / 0.18) : 0.014, PIECE.boot, true);
   }
@@ -130,7 +130,7 @@ export const winter = (id, row = table.people[id]) => {
     if (row.hat !== false && part[k] !== "body" && /^(head|lid)/.test(main[k]) && q.y > rim(Math.max(-1, Math.min(1, q.z))) + 0.08) under[k] = 1;
     if (row.hat !== false && part[k] !== "body" && /^(head|lid)/.test(main[k]) && q.y > rim(Math.max(-1, Math.min(1, q.z))) - 0.18 && out > 0.97) { const r = 0.97 / out; own.set(p.clone().sub(crown).multiplyScalar(r).add(crown).toArray(), k * 3); puff[k] = Math.min(255, Math.round((1 / r - 1) / 1.5 * 255)); }
     if (part[k] === "hair" && /^(spine|neck|clavicle)/.test(main[k]) && p.y < top) { const a = Math.atan2(p.x, p.z - middle(p.y)), need = radius(p.y, a) + 0.02, now = Math.hypot(p.x, p.z - middle(p.y)); if (now < need) own.set(face(p.y, a, 0.02).toArray(), k * 3); }
-    if (part[k] === "body" && /^hand/.test(main[k])) code[k] = PIECE.glove;
+    if (part[k] === "body" && /^hand/.test(main[k])) { code[k] = PIECE.glove; if (row.mitts) own.set(p.addScaledVector(v3(up[k * 3], up[k * 3 + 1], up[k * 3 + 2]).normalize(), row.mitts).toArray(), k * 3); }
     if (legs.has(k)) code[k] = PIECE.leg;
     if (row.boots !== false && shoes.has(k)) code[k] = PIECE.shoe;
   }

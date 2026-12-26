@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { STYLES } from "../state.ts";
 import { HALLS } from "./halls.ts";
-import { pointed, ROOMS, together } from "./rooms.ts";
+import { countersOf, servedAt } from "./counters.ts";
+import { pointed, ROOMS, STALLS, together } from "./rooms.ts";
 
 const deck = ROOMS.find((r) => r.name === "Observation Deck");
 test("every hall has a room with a name of its own, and no name is there twice in one city", () => {
@@ -25,4 +26,13 @@ test("on the plan he goes right to the place he points at, but not from the grou
 test("the plan of a house that is no hall, or that does not stand in this city, leads nowhere", () => {
   assert.equal(pointed("Rideau Centre", "today", { x: 383, y: 577 }, 1, 1), null);
   assert.equal(pointed("Centre Block", "old", { x: -230, y: 480 }, 1, 1), null);
+});
+test("whom the search leads to a stall is served there at once", () => {
+  assert.ok(STALLS.length > 0);
+  for (const s of STALLS) {
+    const h = HALLS.find((one) => one.id === s.hall);
+    assert.ok(h);
+    const counters = countersOf(h), keepers = counters.map((c) => ({ x: c.x - Math.cos(c.turn) * 0.7, y: c.y - Math.sin(c.turn) * 0.7, z: c.z, face: c.turn, act: "stand" as const, r: 0.27 }));
+    assert.equal(servedAt(counters, keepers, s)?.name, s.name);
+  }
 });

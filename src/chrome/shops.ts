@@ -10,3 +10,9 @@ export const shopsOf = (plan: Rooms): Row[] => plan.stories.flatMap(({ level, ro
   return called && group !== "empty" && group !== "back" ? [[called, ALSO[group] ?? "", KIND[group] ?? "shop", Math.round(x), Math.round(y), 0, null, level]] : [];
 }));
 export const withShops = (rows: Row[], plan: Rooms): Row[] => [...rows.filter(([, , kind, x, y]) => !LISTED.has(kind) || !covers(plan as Inside["plan"], x, y)), ...shopsOf(plan)];
+const NEAR = 100;
+/** A shop that a stall of a market stands for is found at that stall. Another one of its name, elsewhere in the city, stays where it is. */
+export const atStalls = (rows: Row[], stalled: readonly Row[]): Row[] => rows.map((row) => {
+  const to = LISTED.has(row[2]) ? stalled.find(([name, , , x, y]) => name === row[0] && Math.hypot(x - row[3], y - row[4]) < NEAR) : undefined;
+  return to ? [row[0], row[1], row[2], to[3], to[4], row[5], null, undefined, to[8]] : row;
+});

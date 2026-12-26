@@ -64,6 +64,18 @@ export const HOTEL: Record<string, (k: Tools) => void> = {
     for (let k = 0; k < 4; k += 1) { const a = spin + k * Math.PI / 2, [bx, by] = at(a, r - 0.1); for (const [low, top, thick] of [[0.04, 0.34, 0.05], [1.02, 1.08, 0.07], [high - 0.12, high, 0.05]]) kit.wood.box([x, y, bx, by], z + low, z + top, thick, GREY(0.9)); kit.wood.block([bx, by], a, [-0.06, 0.03], [-0.03, 0.03], [z + 0.04, z + high], GREY(0.9)); }
     for (const side of [Math.PI / 2, -Math.PI / 2]) for (let k = 0; k <= 5; k += 1) { const a = t.turn + side + (k / 5 - 0.5) * 1.75; kit.wood.block(at(a), a, [-0.035, 0.035], [-0.035, 0.035], [z, z + high], GREY(0.85)); if (k < 5) { const b = a + 0.35; for (const [low, top] of [[0, 0.42], [high - 0.1, high]] as Range[]) kit.wood.box([...at(a), ...at(b)], z + low, z + top, 0.05, GREY(0.75)); } }
   },
+  /** A fireplace on a wall: a stone front with a shelf, and logs that burn in it. */
+  hearth: ({ kit, put, half, spot, z }) => {
+    const gap = half * 0.5, high = 0.82, shelf = 1.36;
+    for (const e of [-1, 1]) { put("stone", [-0.3, 0.12], about(e * (gap + half) / 2, (half - gap) / 2), [0, shelf - 0.12], GREY(0.92)); put("stone", [0.12, 0.17], about(e * (gap + half) / 2, (half - gap) / 2 - 0.09), [0.1, shelf - 0.24], GREY(1.04)); }
+    put("stone", [-0.3, 0.14], [-gap, gap], [high, shelf - 0.12], GREY(0.96));
+    put("stone", [-0.3, 0.26], [-half - 0.08, half + 0.08], [shelf - 0.12, shelf], GREY(1.08));
+    put("stone", [0.1, 0.55], [-half * 0.8, half * 0.8], [0, 0.045], GREY(0.4));
+    put("paint", [-0.3, -0.28], [-gap, gap], [0, high], IRON);
+    for (const [ahead, up, long, tint] of [[-0.12, 0.13, 0.8, 0.9], [0.02, 0.12, 0.74, 1.1], [-0.05, 0.25, 0.66, 1]] as const) kit.wood.beam([...spot(-gap * long, ahead), z + up], [...spot(gap * long, ahead + 0.03), z + up + 0.02], 0.13, GREY(tint * 0.6));
+    for (let j = 0; j < 7; j += 1) { const tall = 0.2 + 0.13 * ((j * 5) % 4) / 3, side = gap * (j - 3) / 4.4; kit.glow.turned(spot(side, -0.06 + 0.05 * (j % 2)), z + 0.2, [[0.035, 0], [0.06, tall * 0.3], [0.03, tall * 0.7], [0.001, tall]], j % 2 ? [1.5, 0.62, 0.14] : [1.35, 0.4, 0.07], 6); }
+    put("glow", [-0.2, 0.06], [-gap * 0.7, gap * 0.7], [0.045, 0.07], [0.9, 0.22, 0.04]);
+  },
   /** A cart of brass for the luggage, with three cases on it. */
   cart: (k) => {
     const { kit, put, spot, t, z } = k, l = 0.5, a = 0.27, bend = (e: number, f: number, v: number): Spot => { const q = v * Math.PI / 2, [x, y] = spot(e * l * Math.cos(q), f * a * Math.cos(q)); return [x, y, z + 1.45 + 0.42 * Math.sin(q)]; };

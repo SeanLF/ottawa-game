@@ -24,7 +24,7 @@ export const carriage = async (scene: THREE.Scene, { model = "cart", paint = "#f
   const place = new THREE.Matrix4(), turn = new THREE.Quaternion(), dive = new THREE.Quaternion(), at = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1), up = new THREE.Vector3(0, 1, 0), side = new THREE.Vector3(1, 0, 0), tone = new THREE.Vector4(), colour = new THREE.Color();
   let his: Figure | null = null, asked = false;
   /** In the crowd he cannot hold anything, and nobody there has a face that he put together: then he is drawn by himself, on the same poses. */
-  const alone = (): void => { asked = true; figure(MINE.body, 25, sits[1], floor, "driver-1-Male_Adult.pose").then((made) => { his = made; made.whole.matrixAutoUpdate = made.whole.visible = false; scene.add(made.whole); }).catch((e: unknown) => { console.warn("no weapon on the box", String(e)); }); };
+  const alone = (): void => { asked = true; figure(MINE.body, 25, sits[1], floor, "driver-1-Male_Adult.pose", false, false, false, "real").then((made) => { his = made; made.whole.matrixAutoUpdate = made.whole.visible = false; scene.add(made.whole); }).catch((e: unknown) => { console.warn("no weapon on the box", String(e)); }); };
   let shown = false, kind = 0, roll = 0, slope = 0, faced = 0, bends = 0;
   cars.visible = shade.visible = false;
   return (dt, p) => {

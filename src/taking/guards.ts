@@ -10,6 +10,7 @@ import { world } from "../world";
 import type { Site } from ".";
 import { witnessed } from "./leaves.ts";
 import { dressed } from "./livery.ts";
+import { remarks } from "../you/notices.ts";
 import { BERTHS, type Berth } from "../stations/stations.ts";
 import { inView } from "./left.ts";
 import { beat, manned, type Post, POSTS, table } from "./posts.ts";
@@ -73,7 +74,7 @@ export const guards = (site: Site, fallen: (p: Person) => boolean) => {
       if (!g) return null;
       const { step, away } = beat(p, g.post, g.away, numbers);
       g.away = away;
-      const says = sentry(p) ? null : answers.of(p, { child: false, spared: false, officer: true });
+      const says = sentry(p) ? null : answers.of(p, { child: false, spared: false, officer: true }) ?? remarks.of(p, { child: false, spared: false, officer: true });
       if (says) return { ...says, keep: true };
       return { act: step.act, ...(step.pace && { pace: step.pace }), ...(step.to && { to: step.to }), keep: true };
     },

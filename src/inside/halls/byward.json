@@ -99,7 +99,7 @@
   "stalls": [
     {"goods":"flowers","level":0,"at":[-6.23,5.6],"turn":0,"en":"Flowers","fr":"Fleurs"},
     {"goods":"maple","level":0,"at":[-6.23,9.6],"turn":0,"en":"Maple Syrup","fr":"Sirop d'érable"},
-    {"goods":"bread","level":0,"at":[-6.23,13.6],"turn":0,"en":"Bakery","fr":"Boulangerie"},
+    {"goods":"bread","level":0,"at":[-6.23,13.6],"turn":0,"en":"Bakery","fr":"Boulangerie","also":["Le Moulin de Provence"]},
     {"goods":"cheese","level":0,"at":[-6.23,17.6],"turn":0,"en":"Cheese","fr":"Fromages"},
     {"goods":"fruit","level":0,"at":[-6.23,28.4],"turn":0,"en":"Fruit","fr":"Fruits"},
     {"goods":"greens","level":0,"at":[-6.23,32.4],"turn":0,"en":"Vegetables","fr":"Légumes"},
@@ -107,7 +107,7 @@
     {"goods":"grill","level":0,"at":[-6.23,42.4],"turn":0,"en":"Lunch Counter","fr":"Casse-croûte"},
     {"goods":"coffee","level":0,"at":[-6.23,48.4],"turn":0,"en":"Coffee","fr":"Café"},
     {"goods":"crafts","level":0,"at":[-6.23,52.4],"turn":0,"en":"Crafts","fr":"Artisanat"},
-    {"goods":"stand_blooms","level":0,"at":[-6.23,56.4],"turn":0,"en":"Garden Flowers","fr":"Fleurs du jardin"},
+    {"goods":"stand_blooms","level":0,"at":[-6.23,56.4],"turn":0,"en":"Garden Flowers","fr":"Fleurs du jardin","also":["Garden Claire et Robert"]},
     {"goods":"bread","level":0,"at":[-6.23,60.4],"turn":0,"en":"Pastries","fr":"Pâtisseries"},
     {"goods":"stand_orchard","level":0,"at":[-6.23,71.2],"turn":0,"en":"Orchard","fr":"Verger"},
     {"goods":"cheese","level":0,"at":[-6.23,75.2],"turn":0,"en":"Goat Cheese","fr":"Fromages de chèvre"},

@@ -32,12 +32,12 @@ const modules = import.meta.glob<Module>("./*/index.ts");
 export const games = (stage: Stage) => {
   let asked: Game | "none" = "none", round: Round | null = null, waits: (() => Promise<Module>) | null = null;
   let loading: AbortController | null = null, hand: ReturnType<typeof see<"hand">> = "empty", offerAt = -Infinity, near = false;
-  const poster = "Goose on the Loose: help?";
+  const poster = "Help a goose out of the mall";
   const fits = (): boolean => {
     const hall = stage.mall?.(), { x, y } = stage.pose();
     return world.get().style === "today" && !!hall && hall.plan.doors.some((d) => d.to === "Rideau Street" && outOf(d, x, y) >= doorSize.front && Math.hypot(x - d.at[0], y - d.at[1]) < trial.offer);
   };
-  input.on("gooseoffer", () => {
+  input.on("use", () => {
     if (!near || world.get().game !== "none" || !fits()) return false;
     hush();
     world.set({ game: "goose" });
@@ -87,9 +87,9 @@ export const games = (stage: Stage) => {
       const atDoor = out && asked === "none" && fits();
       if (atDoor && (!near || performance.now() - offerAt > 2800)) {
         offerAt = performance.now();
-        note({ symbol: "flag.fill", says: poster, action: "gooseoffer" }, 3200);
+        note({ symbol: "", says: poster, action: "arms" }, 3200);
       }
-      if (!atDoor && near && see("notice").action === "gooseoffer") hush();
+      if (!atDoor && near && see("notice").says === poster) hush();
       near = atDoor;
       const canStart = asked === "goose" ? !!stage.mall?.() : out;
       if (canStart && waits && crowd && asked !== "none") { const load = waits; waits = null; void begin(load, () => stage.crowd() ?? crowd, asked); }

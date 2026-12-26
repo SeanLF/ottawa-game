@@ -5,6 +5,7 @@ import type { Drawer } from "../player/cycle";
 import { type Act, dark, dress, figure } from "../player/figure";
 import { helmet } from "../player/helmet";
 import type { Wheels } from "../player/move.ts";
+import { tipped } from "../tricks/rules.ts";
 import { nodded } from "./knock.ts";
 import { CREAM, coat, engine, FRONT, frame, HEAD, lens, lines, plate, R, RAKE, REAR, seat, steered, tail, wheel } from "./roadster.ts";
 import { away, type Loose, loose } from "./runaway.ts";
@@ -16,7 +17,7 @@ const BEAM = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, bl
 export const motorcycle = async (scene: THREE.Scene, row: Wheels): Promise<Drawer> => {
   const { limit } = row;
   if (!limit) throw new Error(`${row.label} has no limit`);
-  const { id, poses, bones, frames, head, acts }: About = await fetch("/models/folk/me-motorcycle-1.json").then((r) => { if (!r.ok) throw new Error(`me-motorcycle-1.json ${r.status}`); return r.json(); }), floor = { value: 0 }, more = { uFloor: floor }, me = await figure(id, bones, frames, floor, poses, true);
+  const { id, poses, bones, frames, head, acts }: About = await fetch("/models/folk/me-motorcycle-1.json").then((r) => { if (!r.ok) throw new Error(`me-motorcycle-1.json ${r.status}`); return r.json(); }), floor = { value: 0 }, more = { uFloor: floor }, me = await figure(id, bones, frames, floor, poses, true, false, false, "real");
   const skin = (roughness: number, metalness: number) => dress(new THREE.MeshStandardMaterial({ vertexColors: true, roughness, metalness, side: THREE.DoubleSide }), false, more, false), dull = skin(0.62, 0.1), bright = skin(0.22, 0.75), gloss = skin(0.24, 0.1), paint = skin(0.24, 0.1), cast = dress(dark(), true, more, false), cap = await helmet(me, head, "bowl", [CREAM], [gloss, cast]);
   const put = (g: THREE.BufferGeometry, m: THREE.Material, into: THREE.Object3D): void => { for (const one of [m, cast]) { const mesh = new THREE.Mesh(g, one); mesh.receiveShadow = true; mesh.frustumCulled = false; into.add(mesh); } };
   const all = new THREE.Group(), rider = new THREE.Group(), bike = new THREE.Group(), held = new THREE.Group(), steer = new THREE.Group(), fork = new THREE.Group(), wheels = [new THREE.Group(), new THREE.Group()], tyres = [wheel(0.047), wheel(0.058)], motor = engine(), tubes = frame(), front = steered();
@@ -63,11 +64,13 @@ export const motorcycle = async (scene: THREE.Scene, row: Wheels): Promise<Drawe
     if (own && dt) away(own, since, p, dt);
     const { tip, lift } = nodded(row.knock, p.nod), thrown = own ? Math.min(1, since / 0.35, p.down / 0.5) : 0, ox = own ? own.x - p.x : 0, oy = own ? own.y - p.y : 0;
     floor.value = p.z;
+    const { trick } = p, stunt = trick?.pitch ?? 0, on = tipped("motorcycle", stunt);
+    rider.visible = !p.empty;
     all.position.set(p.x, p.z, -p.y);
     way.setFromAxisAngle(up, p.face);
     all.quaternion.copy(way).multiply(dive.setFromAxisAngle(across, Math.atan(slope)));
-    held.quaternion.setFromAxisAngle(ahead, own ? 0 : p.lean + foot * -0.07).multiply(roll.setFromAxisAngle(across, own ? 0 : rears - tip - THREE.MathUtils.clamp(-rush / row.brake, 0, 1) * 0.035));
-    held.position.y = own ? 0 : lift;
+    held.quaternion.setFromAxisAngle(ahead, own ? 0 : p.empty ? p.empty.roll : p.lean + foot * -0.07).multiply(roll.setFromAxisAngle(across, own ? 0 : stunt ? stunt : rears + (trick?.rocks ?? 0) - tip - THREE.MathUtils.clamp(-rush / row.brake, 0, 1) * 0.035));
+    held.position.set(REAR * Math.cos(stunt) + on.ahead, own ? 0 : lift + REAR * Math.sin(stunt) + on.up, 0);
     bike.position.set(-REAR + ox * c + oy * s, thrown * 0.16, ox * s - oy * c);
     bike.rotation.set(thrown * 1.32, thrown * 0.5, 0);
     steer.quaternion.setFromAxisAngle(axis, own ? 0.5 : -bent * 0.42 / Math.max(1, speed * 0.45));
