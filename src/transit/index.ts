@@ -20,6 +20,7 @@ import type { Ends } from "./lining.ts";
 import { type Box, clash, type Lights, sight } from "./sight";
 import { at, type Moment, open, type Path, type Raw, running, type Spot, spot, type Trip, TUNNEL } from "./timetable";
 import { type Rails, trains } from "./trains";
+import { busCentre, busTake, cabSide, type BusOffer } from "./take";
 import { timetable } from "./day.ts";
 
 interface Kind { sections: string[]; pivots: number[][]; front: number; long: number; wide: number; seats: number }
@@ -53,7 +54,7 @@ export const transit = async (scene: THREE.Scene, land: Ground) => {
   Object.assign(beam, { frustumCulled: false, renderOrder: 12, count: 0, visible: false });
   scene.add(beam);
 
-  const fleet = new Map<Trip, Bus>(), rides: Box[] = [], started = performance.now();
+  const taken = new Set<Trip>(), fleet = new Map<Trip, Bus>(), rides: Box[] = [], started = performance.now();
   let near: Box[] = [], lights: Lights | null = null;
   let heard = new Map<number, Report>(), hour = world.get().hour, listed = -1e9, frame = 0, was = "";
   const line = await queue(book, fleet, land), ask = reports((r) => { heard = r; listed = -1e9; });
@@ -92,7 +93,7 @@ export const transit = async (scene: THREE.Scene, land: Ground) => {
   const roll = (): void => {
     const want = new Set(running(book.trips, clock));
     if (live() && heard.size) for (const t of book.trips) if (!want.has(t) && heard.has(t.id) && t.from - clock < 3600 && clock - t.to < 3600) { const goal = goalOf(t); if (goal !== null && clock - goal >= t.from && clock - goal <= t.to) want.add(t); }
-    for (const t of want) if (!fleet.has(t)) enter(t);
+    for (const t of want) if (!taken.has(t) && !fleet.has(t)) enter(t);
     for (const b of fleet.values()) { const goal = goalOf(b.trip); b.goal = goal ?? 0; if (his.id !== b && Math.abs(b.goal - b.pace.late) > rules.live.slew) b.swap = true; }
   };
   const mind = (b: Bus, cars: Box[], lights: Lights | null, dt: number): void => {
@@ -159,6 +160,31 @@ export const transit = async (scene: THREE.Scene, land: Ground) => {
       if (seat) yield seat;
     }
   } });
+  const offer = (b: Bus, x: number, y: number) => {
+    const box = b.boxes[0], c = coaches.get(busTake.coach.id);
+    if (!runs() || past() || fleet.get(b.trip) !== b || his.id === b || !box || !c || b.kind !== fleetKinds.bus) return null;
+    const side = cabSide({ ...box, v: b.now.v * b.pace.rate }, c.section.doors[0], { x, y }, b.seen);
+    return side ? { box, c, side } : null;
+  };
+  const offers = function* (x: number, y: number): Generator<BusOffer> {
+    for (const b of fleet.values()) {
+      const at = offer(b, x, y);
+      if (!at) continue;
+      yield { ...at.side, key: b, take: () => {
+        const ready = offer(b, me.x, me.y);
+        if (!ready) return null;
+        const { box, c } = ready, centre = busCentre(box);
+        const d = c.section.doors[0], door = { x: box.x + box.dx * d + box.dy * box.wide / 2, y: box.y + box.dy * d - box.dx * box.wide / 2 };
+        taken.add(b.trip);
+        fleet.delete(b.trip);
+        for (const part of b.boxes) {
+          const k = rides.indexOf(part);
+          if (k >= 0) rides.splice(k, 1);
+        }
+        return { ...centre, door, own: Math.floor(b.seed * 4096), passengers: c.passengers(b) };
+      } };
+    }
+  };
   const show = (b: Bus, dt: number): number => {
     const parts = frames(b, b.now.s), away = Math.hypot(parts[0].x - me.x, parts[0].y - me.y) + me.lift * 0.6, names = cells.get(`${b.trip.route} ${b.trip.sign}`) ?? [0], cell = names[Math.floor(uni.uT.value / ALTER + b.seed) % names.length], hidden = his.id !== b && spot(b.path, b.now.s, under).kind === TUNNEL;
     b.seen = Math.max(0, Math.min(1, b.seen + (hidden || b.swap ? -dt : dt) / 0.8));
@@ -221,6 +247,6 @@ export const transit = async (scene: THREE.Scene, land: Ground) => {
   };
   /** The trams of the 1890s, as what walkers go round. */
   const posts = (x: number, y: number) => bygone?.posts(x, y) ?? [];
-  return { step, rides, posts, fleet, book, trains: line1, waiting: line.here, clock: () => clock };
+  return { step, rides, posts, offers, fleet, book, trains: line1, waiting: line.here, clock: () => clock };
 };
 export type Transit = Awaited<ReturnType<typeof transit>>;

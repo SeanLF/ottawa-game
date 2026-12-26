@@ -1,4 +1,9 @@
 {
+ "Steal the bus": "Vole l’autobus",
+ "City bus": "Autobus de ville",
+ "city bus": "autobus de ville",
+ "Ride the bus": "Monte dans l’autobus",
+ "A city bus with the route sign off.": "Un autobus de ville avec la girouette éteinte.",
  "{0} down, {1} by the head": "{0} à terre, dont {1} touchés à la tête",
  "{0} down, {1} person saved": "{0} à terre, {1} personne sauvée",
  "{0} down, {1} people saved": "{0} à terre, {1} personnes sauvées",
