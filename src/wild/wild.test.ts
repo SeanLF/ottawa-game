@@ -3,6 +3,8 @@ import { test } from "node:test";
 import { along, birds, fearOf, type Flock, flown, geese, type Ground, type Him, type Home, homes, inMonth, landing, longOf, manyAt, type Passer, settle, slot, steps } from "./flock.ts";
 import { readFileSync } from "node:fs";
 import { found, FOUND, pack as packed, PELTS, unpack } from "./found.ts";
+import { type Beast as Animal } from "./beasts.ts";
+import { clearTo, comesAt, inView, lookouts, meets, type View, type Visit, visiting } from "./visit.ts";
 import { curl, FAR, KINDS, loft, LOFTED, NEAR, PART, shapes, through, tipOf } from "./loft.ts";
 import { biteOf, charge, mountOf } from "./temper.ts";
 import table from "./wild.json" with { type: "json" };
@@ -399,4 +401,55 @@ test("nothing of a found body tears when it steps or grazes: where a leg or a ne
 test("a packed body comes back as it was", () => {
   const net = { cells: Float32Array.from({ length: 60 }, (_, n) => (n - 30) / 10), index: [0, 1, 2] }, [[a]] = unpack(packed([net, net]).buffer as ArrayBuffer, 1);
   assert.equal(a.count, 3); assert.deepEqual(a.index, net.index); assert.ok(a.cells.every((v, n) => Math.abs(v - net.cells[n]) < 1e-4));
+});
+
+/** A meadow with a tree right before him, and a wood on one side. */
+const meadow = (at: { x: number; y: number }, look: number): View & Range => {
+  const trees = [[12, 0], [14, 1], [20, 9], [24, 11], [28, 12], [30, 9]].map(([d, off]) => ({ x: at.x + Math.cos(look) * d - Math.sin(look) * off, y: at.y + Math.sin(look) * d + Math.cos(look) * off, r: 0.28 }));
+  return { posts: (x, y, room) => trees.filter((p) => Math.abs(p.x - x) < room && Math.abs(p.y - y) < room), solid: () => false, height: () => 0, fits: (x, y) => trees.every((p) => Math.hypot(p.x - x, p.y - y) > 1.5), bins: () => [] };
+};
+const lookout = (of: string) => { const place = lookouts.find((l) => l.of === of); assert.ok(place, of); return { place, look: Math.atan2(place.see.y - place.at.y, place.see.x - place.at.x), home: homes.filter((h) => h.of === of).sort((a, b) => Math.hypot(a.at[0] - place.see.x, a.at[1] - place.see.y) - Math.hypot(b.at[0] - place.see.x, b.at[1] - place.see.y))[0] }; };
+test("whoever comes by the search sees them 25 to 35 m before him, with no tree between, looking at him", () => {
+  assert.deepEqual(lookouts.map((l) => l.of).sort(), ["deer", "elk", "moose"]);
+  for (const { of } of lookouts) for (let seed = 1; seed <= 30; seed += 1) {
+    const { place, look, home } = lookout(of), field = meadow(place.at, look), h = beasts[of], p = meets(h, home, place, manyAt(h, home, 9, "today", 1), field, field, [], 5, luckOf(seed * 977));
+    assert.ok(p && p.all.length >= Math.min(2, home.many[1]), `${of} ${seed}`);
+    assert.ok(inView(p, place, field));
+    for (const s of p.all) {
+      const far = Math.hypot(s.x - place.at.x, s.y - place.at.y), off = Math.atan2(s.y - place.at.y, s.x - place.at.x) - look;
+      assert.ok(far >= 25 && far <= 35 && far > h.shy.flees && Math.abs(Math.atan2(Math.sin(off), Math.cos(off))) < 0.9 && clearTo(field, place.at, s) >= 2.2, `${of} at ${far.toFixed(1)}`);
+      assert.equal(s.act, "look");
+      assert.ok(Math.abs(s.yaw) < 1.3 && Math.abs(Math.cos(s.face - s.yaw) - Math.cos(Math.atan2(place.at.y - s.y, place.at.x - s.x))) < 1e-6);
+      for (const q of p.all) assert.ok(q === s || Math.abs(Math.sin(Math.atan2(q.y - place.at.y, q.x - place.at.x) - look - off)) * far > 0.3, `${of} hides another`);
+    }
+  }
+});
+test("they stay when he only stands there, and run when he comes nearer than they like", () => {
+  for (const { of } of lookouts) {
+    const { place, look, home } = lookout(of), field = meadow(place.at, look), h = beasts[of], p = meets(h, home, place, home.many[1], field, field, [], 0, luckOf(4321));
+    assert.ok(p);
+    const stands: Him = { ...place.at, far: 0, speed: 0, rides: false, lift: 0 }, nearest = (): Animal => p.all.reduce((a, s) => (Math.hypot(s.x - place.at.x, s.y - place.at.y) < Math.hypot(a.x - place.at.x, a.y - place.at.y) ? s : a));
+    prowl(of, p, 20, () => stands, { ground: field, each: () => { for (const s of p.all) assert.ok(s.act !== "flee", of); } });
+    const s = nearest(), a = Math.atan2(place.at.y - s.y, place.at.x - s.x);
+    prowl(of, p, 0.2, () => ({ ...stands, x: s.x + Math.cos(a) * h.shy.flees * 0.9, y: s.y + Math.sin(a) * h.shy.flees * 0.9, speed: 1.4 }), { ground: field, from: 20 });
+    assert.ok(p.all.some((q) => q.act === "flee"), of);
+  }
+});
+test("only the map brings him to them: on the way in they are set down, on foot and on the way out not", () => {
+  const { at } = lookouts[0], from = (d: number): { x: number; y: number } => ({ x: at.x + d, y: at.y });
+  let v: Visit | null = null;
+  for (const d of [300, 90]) { v = visiting(v, from(d), true, 0); assert.equal(v, null); }
+  v = visiting(v, from(70), true, 1); assert.equal(v?.nears, false);
+  v = visiting(v, from(40), true, 1.1); assert.ok(v?.nears && v.landed === null);
+  v = visiting(v, from(2), false, 2); assert.equal(v?.landed, 2);
+  v = visiting(v, from(5), false, 9); assert.equal(v?.landed, 2);
+  assert.equal(visiting(v, from(20), false, 10), null);
+  let out = visiting(v, from(3), true, 11);
+  for (const d of [10, 40, 70]) { out = visiting(out, from(d), true, 12); assert.equal(out?.nears, false); }
+  assert.equal(visiting(null, from(3), false, 1), null);
+});
+test("outside their hours he hears when they come out, and at that hour they are there", () => {
+  assert.equal(comesAt(beasts.deer, 14), 17);
+  for (const { of } of lookouts) { const from = comesAt(beasts[of], 12); assert.ok(from !== null && comesAt(beasts[of], from) === null, of); }
+  assert.equal(comesAt(beasts.elk, 19), null);
 });
