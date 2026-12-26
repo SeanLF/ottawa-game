@@ -57,6 +57,14 @@ writeFileSync(join(out, "privacy.html"), privacyPage());
 for (const f of ["_headers", "_routes.json", "404.html"]) link(join(here, "open", f), f);
 for (const dir of PICTURES) for (const f of files(join(here, dir))) link(join(here, dir, f), `source/${dir}/${f}`);
 
+/** Whoever is playing while a new version goes out still asks for scripts of the old one, so those stay for two weeks, beside the data. */
+const kept = join(grow, "../kept"), KEEPS = 14 * 86400e3, fresh = new Set(files(join(out, "assets")));
+mkdirSync(kept, { recursive: true });
+for (const f of fresh) { const to = join(kept, f); mkdirSync(dirname(to), { recursive: true }); rmSync(to, { force: true }); linkSync(join(out, "assets", f), to); }
+let older = 0;
+for (const f of files(kept)) if (!fresh.has(f)) { if (Date.now() - statSync(join(kept, f)).mtimeMs > KEEPS) rmSync(join(kept, f)); else { link(join(kept, f), `assets/${f}`); older += 1; } }
+console.log(`scripts of older versions: ${older}`);
+
 const all = files(out).map((f) => ({ f, size: statSync(join(out, f)).size })).sort((a, b) => b.size - a.size), sum = all.reduce((n, a) => n + a.size, 0), mib = (n: number): string => `${(n / MIB).toFixed(1)} MiB`, by = new Map<string, [number, number]>();
 for (const { f, size } of all) { const top = f.includes("/") ? f.split("/").slice(0, f.startsWith("models/") ? 2 : 1).join("/") : "(top)", key = extname(top) ? "models" : top, had = by.get(key) ?? [0, 0]; by.set(key, [had[0] + 1, had[1] + size]); }
 console.log(`${all.length} files, ${mib(sum)}`);
