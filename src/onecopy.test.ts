@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as THREE from "three";
-import { oneCopy } from "./onecopy.ts";
+import { oneCopy, oneDrawing } from "./onecopy.ts";
 
 test("a shape keeps its counts and its bounds, and gives its numbers back once they are sent", () => {
   const g = new THREE.BufferGeometry(), both = new THREE.InterleavedBuffer(new Float32Array(24), 6);
@@ -13,4 +13,10 @@ test("a shape keeps its counts and its bounds, and gives its numbers back once t
   assert.deepEqual([both.array.length, (g.attributes.tone as THREE.BufferAttribute).array.length, g.index!.array.length], [0, 0, 0]);
   assert.deepEqual([g.attributes.position.count, g.attributes.normal.count, g.attributes.tone.count, g.index!.count], [4, 4, 4, 6]);
   assert.ok(g.boundingSphere);
+});
+test("a canvas that was drawn once lets go of its dots when they are sent", () => {
+  const canvas = { width: 2048, height: 1536 }, t = oneDrawing(new THREE.CanvasTexture(canvas as HTMLCanvasElement));
+  assert.equal(canvas.width, 2048);
+  t.onUpdate!(t);
+  assert.deepEqual([canvas.width, canvas.height, t.onUpdate], [0, 0, null]);
 });

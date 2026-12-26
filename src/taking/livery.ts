@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { oneDrawing } from "../onecopy";
 import raw from "./guards.json" with { type: "json" };
 
 type Id = keyof typeof raw.cars;
@@ -107,7 +108,7 @@ export const dressed = (coat: string): void => {
     inside(HALF, row * ROW, HALF, ROW, () => { art.side(pen(c, (z) => HALF + (AHEAD + z) * SIDE, y, SIDE)); });
     for (const [k, high] of [[0, 0.968], [1, 0.515]] as const) inside((row * 2 + k) * ACROSS, ENDS, ACROSS, HIGH - ENDS, () => { const p = pen(c, (z) => (row * 2 + k + 0.5) * ACROSS + z * END, (h) => ENDS + (TOP - h) * END, END); if (!k) art.rear?.(p); plate(p, high, art.plate); });
   });
-  const map = new THREE.CanvasTexture(canvas);
+  const map = oneDrawing(new THREE.CanvasTexture(canvas));
   Object.assign(map, { colorSpace: THREE.SRGBColorSpace, anisotropy: 8 });
   uCoats.value = map;
 };

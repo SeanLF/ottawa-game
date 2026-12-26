@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { oneDrawing } from "../onecopy";
 import { type Blueprint, heightOf } from "./blueprint.ts";
 import type { Point } from "./plan.ts";
 import { faceOf, PROUD } from "./shaft.ts";
@@ -36,7 +37,7 @@ export const signs = (h: Omit<Blueprint, "looks">): THREE.Mesh | null => {
     for (const [a, b] of [[-0.5, -0.5], [0.5, -0.5], [0.5, 0.5], [-0.5, 0.5]]) { v.set(a * s.wide, b * tall, 0).applyMatrix4(m); at.push(v.x, v.y, v.z); uv.push((x + (a + 0.5) * WIDE) / PIXELS, 1 - (y + (0.5 - b) * TALL) / high); }
     index.push(4 * k, 4 * k + 1, 4 * k + 2, 4 * k, 4 * k + 2, 4 * k + 3);
   });
-  const sheet = new THREE.BufferGeometry(), map = new THREE.CanvasTexture(c);
+  const sheet = new THREE.BufferGeometry(), map = oneDrawing(new THREE.CanvasTexture(c));
   sheet.setAttribute("position", new THREE.Float32BufferAttribute(at, 3));
   sheet.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
   sheet.setIndex(index);

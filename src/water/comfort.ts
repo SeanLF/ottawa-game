@@ -3,6 +3,7 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { uni } from "../core";
 import { steam } from "../furniture/steam";
 import type { Cover } from "../furniture/covers";
+import { oneDrawing } from "../onecopy";
 import { fire } from "../placed/fire";
 import { facing } from "./ice";
 import { placed, type Stop, wide } from "./lane";
@@ -17,7 +18,7 @@ const board = (words: string) => {
     const c = document.createElement("canvas"); c.width = 512; c.height = 112;
     const g = c.getContext("2d") as CanvasRenderingContext2D;
     g.fillStyle = ground; g.fillRect(0, 0, 512, 112); g.fillStyle = "#f3ead6"; g.font = "600 62px -apple-system, system-ui, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(words, 256, 60);
-    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+    const t = oneDrawing(new THREE.CanvasTexture(c)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
     return t;
   };
   return new THREE.MeshStandardMaterial({ map: paint("#24382f"), emissiveMap: paint("#0c120f"), emissive: 0xffc98a, emissiveIntensity: 0, roughness: 0.7 });

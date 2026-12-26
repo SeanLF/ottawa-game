@@ -1,11 +1,11 @@
 import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { CELL, HALF, image, patch, uni } from "../core";
+import { CELL, HALF, patch, uni } from "../core";
+import { packed } from "../packed/packed";
 import { LOW, type Low } from "./kinds";
 import { drawnAt, seat, steep } from "./ground";
 import { sow } from "./lawn";
-import { sheets } from "./sheets";
 import { Bed, hash, plain, range, ROW, season, shine, smooth, thinned, world, year } from "./common";
 
 const CLOSE = [12, 13.5, 15], HALF_CARD = 0.74, SOD = 15, FINE = 5.5, CLEAR = 0.85, ALONE = 60, STEP = 0.42, DAISY = LOW.indexOf("daisy"), TULIP = LOW.indexOf("tulip"), MAY = 0.6;
@@ -90,7 +90,7 @@ const cardShape = (() => {
   g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
   return g.setIndex(index);
 })();
-const cards = { ...world, cards: { value: null as THREE.DataArrayTexture | null } };
+const cards = { ...world, cards: { value: null as THREE.Texture | null } };
 const cardMaterial = patch(new THREE.MeshLambertMaterial({ side: THREE.DoubleSide, alphaTest: 0.4, alphaToCoverage: true }), "low-card", `${head} varying vec2 vAt;`, `${stand} vAt = uv; vOpen = 0.52 + 0.65 * uv.y; ${wind("uv.y * uv.y * tree.w")} ${settle}`, `${tail} varying vec2 vAt; uniform highp sampler2DArray cards;`, {
   map_fragment: `${keep} diffuseColor = texture(cards, vec3(vAt.x, 1.0 - vAt.y, vKind)); ${clear("vAt", "vec2(1024.0, 512.0)")} diffuseColor.rgb = paint(diffuseColor.rgb) * min(1.0, vOpen);`,
   normal_fragment_begin: "normal = normalize(vNormal); nonPerturbedNormal = normal;",
@@ -116,8 +116,8 @@ export const free = ({ geometry }: THREE.Mesh) => { for (const name of Object.ke
 
 let beds: Bed[] | null = null;
 const build = async (scene: THREE.Scene) => {
-  const gltf = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), kinds = [...LOW, "turf", "core"], sheet = sheets({ size: 1024, tall: 512, pages: LOW.map((k) => ({ file: `/low/${k}-cards.webp` })) }, { colorSpace: THREE.SRGBColorSpace });
-  const [things, pages, all] = await Promise.all([Promise.all(kinds.map((kind) => gltf.loadAsync(`/low/${kind}.glb`))), Promise.all(LOW.map((kind) => image(`/low/${kind}-page.webp`, true, 0, false))), sheet]);
+  const gltf = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), kinds = [...LOW, "turf", "core"], sheet = packed<THREE.CompressedArrayTexture>("low-cards", true, { anisotropy: 4 });
+  const [things, pages, all] = await Promise.all([Promise.all(kinds.map((kind) => gltf.loadAsync(`/low/${kind}.glb`))), Promise.all(LOW.map((kind) => packed(`low-${kind}-page`, true))), sheet]);
   cards.cards.value = all;
   return kinds.map((kind, k) => {
     const thing = things[k], turf = kind === "turf" || kind === "core", m = patch(new THREE.MeshLambertMaterial({ map: pages[turf ? LOW.indexOf("meadow") : k], side: THREE.DoubleSide, alphaTest: 0.4, alphaToCoverage: true }), turf ? `low-${kind}` : "low-near", `${head} attribute vec3 color;`, `${stand} vOpen = color.r; ${turf ? short(kind === "turf" ? FINE : SOD) : ""} ${wind("color.g * tree.w")} ${settle}`, tail, {

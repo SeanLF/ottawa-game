@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { picture } from "../green/sheets";
+import { AGAIN, packed } from "../packed/packed";
 
 interface Grown { from: "tree" | "fern"; high: number; foot: number }
 const GROWN: Record<string, Grown> = { tree: { from: "tree", high: 3.1, foot: 0.45 }, tree_big: { from: "tree", high: 9.2, foot: 0.36 }, tree_bed: { from: "tree", high: 3.7, foot: 0.36 }, fern: { from: "fern", high: 1.75, foot: 0.4 }, planter: { from: "tree", high: 2.3, foot: 0.45 } };
@@ -21,7 +22,7 @@ const part = (root: THREE.Group, name: string, material: THREE.Material, over = 
 };
 const make: Record<Grown["from"], () => Promise<THREE.Mesh[]>> = {
   tree: async () => {
-    const [{ scene }, leaf, bark, rough] = await Promise.all([loader.loadAsync("/trees/locust.glb"), picture("/trees/locust-leaf.webp", true), picture("/trees/bark-willow-color.webp", true), picture("/trees/bark-willow-normal.webp", false)]);
+    const [{ scene }, leaf, bark, rough] = await Promise.all([loader.loadAsync("/trees/locust.glb"), packed("trees-locust-leaf", true, AGAIN), packed("trees-bark-willow-color", true, AGAIN), packed("trees-bark-willow-normal", false, AGAIN)]);
     for (const t of [bark, rough]) t.repeat.set(2, 1);
     return [part(scene, "near", leafy(leaf, 0xffffff)), part(scene, "bark", new THREE.MeshStandardMaterial({ map: bark, normalMap: rough, roughness: 0.95 }))];
   },

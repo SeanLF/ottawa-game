@@ -3,6 +3,7 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { me, patch, stands, uni } from "../core";
 import { holds, lay } from "../decks";
 import { block, face, type Heap, heap, raise } from "../masonry";
+import { oneDrawing } from "../onecopy";
 import { past } from "../past";
 import { halls, wellsOf } from "./concourse";
 import { shown, type When } from "./shown";
@@ -138,7 +139,7 @@ const boardOf = (name: string): THREE.Material => {
   if (!pen) throw new Error("no canvas for the station signs");
   pen.fillStyle = "#23262a"; pen.fillRect(0, 0, 512, 80);
   pen.fillStyle = "#f3efe6"; pen.font = "600 50px 'Helvetica Neue', Arial, sans-serif"; pen.textAlign = "center"; pen.textBaseline = "middle"; pen.fillText(name, 256, 43, 480);
-  const map = new THREE.CanvasTexture(canvas);
+  const map = oneDrawing(new THREE.CanvasTexture(canvas));
   Object.assign(map, { colorSpace: THREE.SRGBColorSpace, anisotropy: 8 });
   return new THREE.MeshStandardMaterial({ map, roughness: 0.7, emissiveMap: map, emissive: 0xffffff, emissiveIntensity: 0.12 });
 };

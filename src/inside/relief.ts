@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { oneDrawing } from "../onecopy";
 
 type Pen = CanvasRenderingContext2D;
 export type Drawn = "stone" | "marble" | "carpet" | "pile" | "wood" | "vault" | "rubble" | "copper" | "ashlar" | "books" | "slabs" | "parquet";
@@ -134,7 +135,7 @@ export const drawn = (kind: Drawn, ground = "#ffffff"): THREE.Texture => {
   const { size, metres, how } = KINDS[kind], canvas = document.createElement("canvas");
   canvas.width = canvas.height = size;
   how(canvas.getContext("2d") as Pen, ground);
-  const t = new THREE.CanvasTexture(canvas);
+  const t = oneDrawing(new THREE.CanvasTexture(canvas));
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   t.repeat.setScalar(1 / metres);
   t.anisotropy = 8;

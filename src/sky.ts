@@ -18,6 +18,11 @@ void main() {
   gl_FragColor = vec4(c, 1.0);
   #include <colorspace_fragment>
 }`;
+/** The shadow map as three would make it, but with half the depth bits and a colour side of one byte a dot, which nobody reads. The steps of the depth are 8 mm at 519 m, the bias is 20 cm. */
+const shades = (side: number): THREE.WebGLRenderTarget => {
+  const map = new THREE.WebGLRenderTarget(side, side, { format: THREE.RedFormat, depthTexture: new THREE.DepthTexture(side, side, THREE.UnsignedShortType) });
+  return Object.assign(map.depthTexture as THREE.DepthTexture, { name: "shadowMap", format: THREE.DepthFormat, compareFunction: THREE.LessEqualCompare, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter }), map;
+};
 export const sky = (renderer: THREE.WebGLRenderer, scene: THREE.Scene) => {
   renderer.domElement.style.background = "#000";
   const make = (plain: number) => new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, depthFunc: THREE.LessEqualDepth, fog: false, uniforms: { ...uniforms, plain: { value: plain } }, vertexShader: `varying vec3 d; void main() { d = position; vec4 p = projectionMatrix * mat4(mat3(viewMatrix)) * vec4(position, 1.0); gl_Position = p.xyww; }`, fragmentShader: paint });
@@ -31,6 +36,10 @@ export const sky = (renderer: THREE.WebGLRenderer, scene: THREE.Scene) => {
   Object.assign(sun.shadow.camera, { left: -120, right: 120, top: 120, bottom: -120, near: 1, far: 520 });
   sun.shadow.bias = -0.0004;
   sun.shadow.normalBias = 0.12;
+  sun.shadow.camera.updateProjectionMatrix();
+  const shadows = shades(sun.shadow.mapSize.x);
+  sun.shadow.map = shadows;
+  renderer.initRenderTarget(shadows);
   scene.add(dome, sun, sun.target, fill);
   let mirror: THREE.WebGLRenderTarget | null = null;
   const reflect = () => { const old = mirror; mirror = maker.fromScene(room, 0, 0.1, 100); scene.environment = mirror.texture; old?.dispose(); };

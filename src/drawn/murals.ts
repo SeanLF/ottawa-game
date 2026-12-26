@@ -1,16 +1,17 @@
 import * as THREE from "three";
 import type { Block } from "../city/block";
-import { image, me, patch } from "../core";
+import { me, patch } from "../core";
+import { packed } from "../packed/packed";
 import { low, styleAt } from "../design/compose";
 import { styles } from "../design/styles";
 import { WOOD } from "../design/wood.glsl";
 import { type Mural, muralOn, paintingOn, type Picture } from "./gables.ts";
 
 interface Panel extends Mural { wood: number }
-const MOST = 48, AGAIN = 0.5, SHEET = "/models/drawn-murals-1";
+const MOST = 48, AGAIN = 0.5, SHEET = "/models/drawn-murals-1", PACKED = "models-drawn-murals-1";
 /** The neighbours' paintings on blind walls, one draw call for all. They come and go with the fronts of their block. */
 export const murals = async (scene: THREE.Scene, blocks: ReadonlyMap<string, Block>, height: (x: number, y: number) => number | null) => {
-  const [sheet, pictures] = await Promise.all([image(`${SHEET}.webp`, true, 0, true), fetch(`${SHEET}.json`).then((r) => { if (!r.ok) throw new Error(`${SHEET} ${r.status}`); return r.json() as Promise<Picture[]>; })]);
+  const [sheet, pictures] = await Promise.all([packed(PACKED, true), fetch(`${SHEET}.json`).then((r) => { if (!r.ok) throw new Error(`${SHEET} ${r.status}`); return r.json() as Promise<Picture[]>; })]);
   const quad = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0), cells = new THREE.InstancedBufferAttribute(new Float32Array(MOST * 4), 4), sizes = new THREE.InstancedBufferAttribute(new Float32Array(MOST * 3), 3), rects = new THREE.InstancedBufferAttribute(new Float32Array(MOST * 4), 4);
   quad.setAttribute("cell", cells).setAttribute("metres", sizes).setAttribute("rect", rects);
   const stuff = patch(new THREE.MeshStandardMaterial({ map: sheet, roughness: 0.88 }), "mural", "attribute vec4 cell; attribute vec3 metres; attribute vec4 rect; varying vec2 vWall; varying vec4 vRect; varying vec3 vSpot;",
