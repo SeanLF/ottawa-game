@@ -10,7 +10,7 @@ import { type Plan, type Point, rules, type Segment } from "./plan.ts";
 import { raise } from "./raise.ts";
 import { risesTo } from "./vault.ts";
 
-const STEP = 0.4, BODY = 0.3, MOST = 180_000, STUFFS: Stuff[] = ["stone", "vault", "trim", "marble", "carpet", "wood", "metal", "cloth", "moss", "ruby", "paint", "glow", "glass"];
+const STEP = 0.4, BODY = 0.3, MOST = 180_000, STUFFS: Stuff[] = ["stone", "vault", "trim", "marble", "carpet", "wood", "metal", "cloth", "moss", "ruby", "paint", "glow", "glass", "frost"];
 const off = ([ax, ay, bx, by]: Segment, x: number, y: number): number => { const dx = bx - ax, dy = by - ay, u = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(ax + dx * u - x, ay + dy * u - y); };
 
 for (const h of HALLS.flatMap((one) => one.cities.flatMap((style) => monthsOf(one).map((month) => { const h = staged(one, style, month); return { ...h, name: [h.name, style, useIn(one, month)].filter(Boolean).join(", ") }; })))) {
