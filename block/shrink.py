@@ -15,10 +15,13 @@ class Serve(BaseHTTPRequestHandler):
 
     def do_GET(self):
         path = self.path.split("?")[0]
-        f = source if path == "/in.ply" else ROOT / "web/node_modules/three" / ("build" if path.startswith("/three/three.") else "") / path[7:] if path.startswith("/three/") else ROOT / "page/node_modules/@sparkjsdev/spark/dist" / path[7:]
-        body = PAGE.encode() if path == "/" else f.read_bytes() if f.is_file() else None
+        bases = {"/three/": ROOT / "web/node_modules/three" / ("build" if path.startswith("/three/three.") else ""), "/spark/": ROOT / "page/node_modules/@sparkjsdev/spark/dist"}
+        base = bases.get(path[:7])
+        f = source if path == "/in.ply" else (base / path[7:].lstrip("/")).resolve() if base else None
+        if self.headers.get("host") != f"127.0.0.1:{self.server.server_port}" or (base and not f.is_relative_to(base.resolve())): f, path = None, ""
+        body = PAGE.encode() if path == "/" else f.read_bytes() if f and f.is_file() else None
         self.send_response(200 if body is not None else 404)
-        self.send_header("content-type", "text/html" if path == "/" else kinds.get(f.suffix, "application/octet-stream"))
+        self.send_header("content-type", "text/html" if path == "/" else kinds.get(f.suffix if f else "", "application/octet-stream"))
         self.send_header("content-length", str(len(body or b"")))
         self.end_headers()
         self.wfile.write(body or b"")
