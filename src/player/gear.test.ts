@@ -16,3 +16,6 @@ test("what hovers rises straight up while the stick rests, and gets over the tre
   assert.equal(geared("air", 1, 1, 50).up, 0);
   assert.equal(geared("feet", 1, 1, 0).up, 1);
 });
+test("a helicopter takes off with the right trigger and comes down with the left one, standing still or on its way", () => {
+  for (const ahead of [0, 1]) for (const up of [-1, 1]) assert.deepEqual(geared("rotor", ahead, up, 50), { ahead, up, hurry: false });
+});
