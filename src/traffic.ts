@@ -674,7 +674,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
   const shove = (r: Ride, vx: number, vy: number, stands: number): void => { r.hit = { x: r.hit?.x ?? 0, y: r.hit?.y ?? 0, vx, vy, until: clock + stands }; };
   /** Somebody heavier leans on it: it stops and goes aside by this much, and finds back to its line later. */
   const nudge = (r: Ride, dx: number, dy: number): void => { r.hit = { x: (r.hit?.x ?? 0) + dx, y: (r.hit?.y ?? 0) + dy, vx: 0, vy: 0, until: Math.max(r.hit?.until ?? 0, clock + GIVES) }; r.x += dx; r.y += dy; };
-  const stand = (): void => standsIn("street", parked.flatMap((p) => p.car ?? []));
+  const stand = (): void => standsIn("street", stands());
   /** Leaves a ride standing on its wheels, drawn by the garage it came from. For what he rode himself some room is always left there. */
   const park = (at: Omit<Parked, "kind" | "draw" | "yard">, his = false): Parked | null => {
     const home = housed([street, depot, stable?.yard], at.model), draw = home && (his || home.yard.slots.length > HELD) ? home.yard.slots.pop() : undefined;
@@ -719,10 +719,12 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     Object.assign(r, { left: true, gates: [], nerve: { ...r.nerve, does: "left", since: uni.uT.value } });
     return horse;
   };
+  /** What stands parked, as solid as what drives: nobody walks or drives through it. */
+  const stands = (): Standing[] => parked.flatMap((p) => p.car ?? []);
   /** What he drives into, in one word. Of a child on a bicycle nobody speaks. */
-  const named = (box: object): string | null => { const r = rides.find((one) => one === box); return !r ? null : r.rider?.child ? "" : r.fleet === "bikes" && !r.model.startsWith("motorcycle") ? "bike" : r.fleet === "carts" ? "cart" : r.fleet === "buses" ? "bus" : "car"; };
+  const named = (box: object): string | null => { const r = rides.find((one) => one === box); return !r ? (parked.some((p) => p.car === box) ? (past() ? "parked cart" : "parked car") : null) : r.rider?.child ? "" : r.fleet === "bikes" && !r.model.startsWith("motorcycle") ? "bike" : r.fleet === "carts" ? "cart" : r.fleet === "buses" ? "bus" : "car"; };
   const who = (r: Ride): string => (r.rider ? riders.nameOf(r.rider) : "");
   const make = (model: string): Vehicle | undefined => { const home = housed([street, depot, stable?.yard], model); return home?.yard.list[home.kind]; };
-  return { step, rides, send, workTruck: (model: WorkModel) => workModel(model) ? arrive("cars", true, model) : null, released, yields, unhitch, make, net, dims: (spots: readonly { x: number; y: number }[]): void => { dark = new Set(spots.flatMap(({ x, y }) => lights.at(x, y))); }, lights, limit, kerb, ready, patrol, may, who, take, returns, clears, shove, nudge, named, parked, posts, park, unpark, drawn: street.cars };
+  return { step, rides, send, workTruck: (model: WorkModel) => workModel(model) ? arrive("cars", true, model) : null, released, yields, unhitch, make, net, dims: (spots: readonly { x: number; y: number }[]): void => { dark = new Set(spots.flatMap(({ x, y }) => lights.at(x, y))); }, lights, limit, kerb, ready, patrol, may, who, take, returns, clears, shove, nudge, named, stands, parked, posts, park, unpark, drawn: street.cars };
 };
 export type Traffic = Awaited<ReturnType<typeof traffic>>;

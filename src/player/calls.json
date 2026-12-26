@@ -19,6 +19,11 @@
     "car": { "act": "Horn", "sound": "horn", "long": "horn long", "carries": 34 },
     "truck": { "act": "Horn", "sound": "horn", "long": "horn long", "rate": 0.8, "carries": 42 },
     "tractor": { "act": "Horn", "sound": "horn", "long": "horn long", "rate": 0.86, "carries": 34 },
+    "garbage-truck": { "act": "Horn", "sound": "horn", "long": "horn long", "rate": 0.76, "carries": 42 },
+    "dump-truck": { "act": "Horn", "sound": "horn", "long": "horn long", "rate": 0.74, "carries": 44 },
+    "timber-truck": { "act": "Horn", "sound": "horn", "long": "horn long", "rate": 0.7, "carries": 46 },
+    "tow-truck": { "act": "Horn", "sound": "horn", "long": "horn long", "rate": 0.8, "carries": 42 },
+    "farm-tractor": { "act": "Horn", "sound": "horn", "long": "horn long", "rate": 0.88, "carries": 34 },
     "bus": { "act": "Horn", "sound": "horn", "long": "horn long", "rate": 0.74, "carries": 42 },
     "carriage": { "act": "Shout", "says": ["Mind your backs!", "Make way there!"], "sound": "horsecar bell", "carries": 18 }
   },
