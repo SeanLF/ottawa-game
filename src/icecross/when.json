@@ -1,0 +1,1 @@
+{ "cities": ["today", "solarpunk"], "from": { "month": 2 }, "until": { "month": 3, "day": 7 }, "races": [18, 21] }

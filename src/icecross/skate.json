@@ -1,0 +1,5 @@
+{
+  "drag": { "up": 0.0032, "tucked": 0.0019 }, "glide": 0.008,
+  "push": 3.6, "strides": 9.5, "brake": 6.5, "stands": 11, "holds": 8, "crosses": [1.4, 0.24, 5.2], "bites": 9,
+  "hop": 3.1, "soft": 6.8, "body": 0.35, "bounce": 0.25, "scrapes": 0.035, "knocks": 6.6, "lies": 1.5, "slides": 0.2, "least": 1.6
+}
