@@ -74,6 +74,8 @@ interface Left { x: number; y: number; eye: number; lift: number; face: number; 
 const calm = matchMedia("(prefers-reduced-motion: reduce)"), steady = (): boolean => calm.matches, LEVEL = { up: 0, left: 0 }, SURE: readonly [number, number] = [0, 0];
 /** A trigger pulled this far is full throttle, without the run button. */
 const GIVEN = 90, SAYS = 4200, /** So near the Hill or the War Memorial nothing blows up. */ HUSH = 250, /** So far before the wall it burns. */ OFF = 2, /** Closer than this the camera is in the cockpit. */ CABIN = 1.5, NOSE = 0.35, STEP_DOGS = 0.4, STEP_UP = 0.35, FOLD = 14, HARD = 2, BRANCHES = 7, BESIDE = 45, SIGHT = 260, SAME = 80, STAYS = 2, LOFTY = 14, JUST = 12, LEAP = Math.sqrt(2 * PULL * 1.2), EYES = 1.7, HIGH = 260, STUCK = 0.6, STAND = 0.3, STROLL = 3.4, LOW = 2.5, ABOVE = 1.2, PATIENCE = 0.7, DROP = 0.35, EDGE = 1.2, SINK = 45, HARSH = 8, HOVERS = 4.2, LIFTS = 1.8, AGAIN = 1.5, RECOIL = 0.25, CLEARS = 9, KNOCKS = 3, SWUNG = 0.75, FALLING = 4, DOWN = 0.75, BOARDS = 1.5, JOGS = 2.6, WAITS = 0.66, STEPS_UP = 0.75, TURNS = 9, SEATED = 0.78, GETS = 0.35, GLIDE = { ...rows.walk, gain: 3, ease: 4 }, SKY = { back: 5.5, up: 0.8, feels: 0.9 }, HANGS = { back: 13, up: 3, feels: 0.2 }, /** The red of the small plane from the wheel, see coats.ts. */ RED = 0.2, /** How fast he pushes off, and how far under the wing he starts. */ PUSHED = 6, BELOW = 2, LENS = { ...rows.walk, gain: 2.2, ease: 3 };
+/** The small red plane from the wheel, which stands on no apron. */
+const SMALL = { kind: 2, coat: RED };
 export type Player = ReturnType<typeof player>;
 export const player = ({ blocks, land, camera, mall, rides, named, yields, decks, people, walks, far, ready, fade, ice, paved }: Ways) => {
   const { at, coming, height, wet, low: beneath, solid, roof, above, posts, clearSpot } = land;
@@ -295,7 +297,7 @@ export const player = ({ blocks, land, camera, mall, rides, named, yields, decks
     const { fly } = world.get(), own = jet.now;
     if (left || trip || drop || rests || fling || riding() || indoors() || !(own ? !jet.run.down : flying) || !jumps(fly, past())) return false;
     if (me.lift - rest() < opens.least) { note({ symbol: "", says: "Too low to jump" }, SAYS); return true; }
-    const z = (eye ?? 0) + me.lift, craft = own ?? (fly === "plane" ? { kind: 2, coat: RED } : null), v = Math.hypot(m.vx, m.vy), way = m.face;
+    const z = (eye ?? 0) + me.lift, craft = own ?? (fly === "plane" ? SMALL : null), v = Math.hypot(m.vx, m.vy), way = m.face;
     fall = Math.min(0, own ? jet.run.up : rise) - PUSHED;
     if (craft) {
       const [ahead, aside] = JETS[craft.kind].door;
@@ -599,11 +601,11 @@ export const player = ({ blocks, land, camera, mall, rides, named, yields, decks
     happen("blown");
   };
   /** Fast into something: it blows up, and he sees it from behind before he is taken out. */
-  const blows = (into: Into, v: number): void => {
-    const { long } = JETS[jet.now?.kind ?? 0], ahead = into === "wall" ? long * 0.8 : 0, floor = (eye ?? 0) + (into === "ground" ? rest() : 0);
-    const z = (eye ?? 0) + me.lift, size = sizeOf(long), t = uni.uT.value, c = Math.cos(m.face), s = Math.sin(m.face), span = JETS[jet.now?.kind ?? 0].wing[1][1], hit = into === "wall" ? sooted([0, 8, 16, 24, 32].flatMap((d) => [-2, -1, 0, 1, 2].flatMap((w) => [1, -4, -9].flatMap((up) => wallsNear(walls, me.x + c * d - s * w * 8, me.y + s * d + c * w * 8, z + up)))), [0, 0.5, -0.5, 1, -1].map((w) => ({ x: me.x - s * w * span, y: me.y + c * w * span, z, face: m.face })), size, eye ?? 0, (x, y) => (height(x, y) ?? floor) + roof(x, y), t) : into === "ground" ? { x: me.x, y: me.y, z: floor, out: null, wide: blast.soot.wide * 1.6 * size, high: blast.soot.wide * 1.2 * size, t } : null;
+  const blows = (into: Into, v: number, craft?: { kind: number; coat: number }): void => {
+    const own = craft?.kind ?? jet.now?.kind ?? 0, { long } = JETS[own], ahead = into === "wall" ? long * 0.8 : 0, floor = (eye ?? 0) + (into === "ground" ? rest() : 0);
+    const z = (eye ?? 0) + me.lift, size = sizeOf(long), t = uni.uT.value, c = Math.cos(m.face), s = Math.sin(m.face), span = JETS[own].wing[1][1], hit = into === "wall" ? sooted([0, 8, 16, 24, 32].flatMap((d) => [-2, -1, 0, 1, 2].flatMap((w) => [1, -4, -9].flatMap((up) => wallsNear(walls, me.x + c * d - s * w * 8, me.y + s * d + c * w * 8, z + up)))), [0, 0.5, -0.5, 1, -1].map((w) => ({ x: me.x - s * w * span, y: me.y + c * w * span, z, face: m.face })), size, eye ?? 0, (x, y) => (height(x, y) ?? floor) + roof(x, y), t) : into === "ground" ? { x: me.x, y: me.y, z: floor, out: null, wide: blast.soot.wide * 1.6 * size, high: blast.soot.wide * 1.2 * size, t } : null;
     const at = hit?.out ? { x: hit.x + hit.out[0] * OFF, y: hit.y + hit.out[1] * OFF } : { x: me.x + c * ahead, y: me.y + s * ahead };
-    jets.bursts({ ...at, z: (eye ?? 0) + me.lift + (into === "wall" ? 2 : 1), floor, t: uni.uT.value, face: m.face, v, into });
+    jets.bursts({ ...at, z: (eye ?? 0) + me.lift + (into === "wall" ? 2 : 1), floor, t: uni.uT.value, face: m.face, v, into }, craft);
     if (hit) jet.soots = [...jet.soots, hit].slice(-8);
     rumble("wall", 1, 1, 1400);
     jets.sinks();
@@ -703,7 +705,9 @@ export const player = ({ blocks, land, camera, mall, rides, named, yields, decks
       if (perch && !ride && (me.x !== ox || me.y !== oy)) { const z = roof(me.x, me.y) + STAND; if (Math.abs(z - me.lift) < 1.6) me.lift = z; }
     }
     if (flying && flyers[world.get().fly].least && (m.vx !== fast[0] || m.vy !== fast[1])) me.lift = Math.min(HIGH, me.lift + CLEARS * dt);
-    if (flying && crashes(Math.hypot(fast[0] - m.vx, fast[1] - m.vy))) [m.vx, m.vy] = fast.map((v) => -v * RECOIL);
+    const lost = Math.hypot(fast[0] - m.vx, fast[1] - m.vy);
+    if (flying && world.get().fly === "plane" && bursts(lost, true) && !hallowed(me, HUSH)) { [m.vx, m.vy] = fast; blows("wall", Math.hypot(...fast), SMALL); return; }
+    if (flying && crashes(lost)) [m.vx, m.vy] = fast.map((v) => -v * RECOIL);
     if (left) { const dx = me.x - left.x, dy = me.y - left.y, far = Math.hypot(dx, dy); if (far > lens.far) { me.x = left.x + dx / far * lens.far; me.y = left.y + dy / far * lens.far; } }
     carried(dt, going);
     bump(dt, room);

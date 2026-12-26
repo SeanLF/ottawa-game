@@ -91,7 +91,7 @@ const Ending = ({ title, facts, note }: End) => (
 /** Arrested, or taken out: the word, one sentence, the bill beside it, and at the bottom one panel with what he can answer. */
 const Verdict = ({ title, words, owes, asks, court }: { title: string; court: boolean } & Required<Pick<Board, "words" | "owes" | "asks">>) => (
   <section key={title} role="dialog" aria-label={title} data-verdict className={cn("pointer-events-none! fixed inset-0 grid grid-rows-[auto_1fr] justify-items-center px-6 pb-[7vh] text-center text-white", court ? "bg-linear-to-b from-black/75 via-transparent via-40% to-black/50 pt-[5vh]" : "pt-[27vh]")}>
-    <div className="grid justify-items-center gap-3">
+    <div className={cn("grid justify-items-center gap-3", owes.length > 0 && "lg:max-[92rem]:pl-[calc(4vw+18rem)]")}>
       <h2 className="text-6xl font-semibold tracking-tight transition-[opacity,scale] delay-300 duration-500 ease-sheet starting:scale-105 starting:opacity-0 max-sm:text-4xl">{title}</h2>
       {words && <p key={words} role="status" className="max-w-136 text-xl leading-7 text-balance transition-opacity delay-300 duration-300 ease-out starting:opacity-0">{words}</p>}
       {owes.length > 0 && <p className="text-xl font-semibold tabular-nums lg:hidden">Total {owes.filter((r) => !r.aside).at(-1)?.value}</p>}
