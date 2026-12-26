@@ -7,6 +7,7 @@ export const WIDE = 256, TEXEL = 3, LOW = 20, SPAN = 120, FULL = 3;
 /** The lights of the streets seen from above, one texel for 3 m: the root of their colour, and how high they hang. */
 export const glow = new THREE.DataTexture(new Uint8Array(WIDE * WIDE * 4), WIDE, WIDE, THREE.RGBAFormat);
 Object.assign(glow, { magFilter: THREE.LinearFilter, minFilter: THREE.LinearMipmapLinearFilter, generateMipmaps: true, needsUpdate: true, clone: () => glow });
+/** x, y: the corner of that picture, z: one metre of it, w: how much the lamps of an ordinary street shine on what stands in it, 0 by day and in the neon city, which has its own light. It is a record because three copies a plain number into each material when it is compiled. */
 export const uNeonMap = { value: glow }, uNeonBox = { value: { x: 0, y: 0, z: 1 / (WIDE * TEXEL), w: 0 } };
 /** The reflection in the wet ground (see mirror.ts), and one pixel of the picture as a share of it; z: whether there is one. */
 export const pond: { value: THREE.Texture | null } = { value: null }, pondAt = { value: { x: 0, y: 0, z: 0, w: 0 } };
@@ -42,6 +43,10 @@ vec3 neonPane(vec3 room, float own) {
 }`;
   THREE.ShaderChunk.aomap_fragment += `
 #if defined(STANDARD) || defined(LAMBERT)
+if (uNeonBox.w > 0.004) {
+  vec3 atL = cameraPosition - (vec4(vViewPosition, 0.0) * viewMatrix).xyz, upL = inverseTransformDirection(normal, viewMatrix); vec4 lampL = neonAt(vec2(atL.x, -atL.z) + vec2(upL.x, -upL.z) * 2.0, 0.0);
+  reflectedLight.indirectDiffuse += diffuseColor.rgb * lampL.rgb * exp(-max(atL.y - lampL.a, 0.0) / 3.5) * (0.35 + 0.5 * min(1.0 + upL.y, 1.0)) * uNeonBox.w * 1.25;
+}
 if (uNeon.x > 0.004) {
   vec3 atN = cameraPosition - (vec4(vViewPosition, 0.0) * viewMatrix).xyz, upN = inverseTransformDirection(normal, viewMatrix);
   vec4 lampN = neonAt(vec2(atN.x, -atN.z) + vec2(upN.x, -upN.z) * 3.0, 1.1); float highN = abs(atN.y - lampN.a);

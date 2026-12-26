@@ -141,6 +141,7 @@ import { signs } from "./signs";
 import type { Town } from "./old/town";
 import { past } from "./past";
 import { next } from "./neon/rules";
+import { lamplight } from "./neon/street";
 import { STYLES } from "./state";
 import { heft, share, weightOf } from "./weight";
 import { flow, world } from "./world";
@@ -284,10 +285,12 @@ world.on((now, old) => {
 });
 const AGAIN = 4000;
 let neon: { now: Neon | null } | null = null;
+const lamps = lamplight(blocks);
 /** The lights of the neon city are fetched when he first goes there. */
 const lights = (now: number): void => {
   if (world.get().style === "cyberpunk") neon ??= late("neon", import("./neon").then((m) => m.neon(scene, blocks, land.height)).catch((e) => { setTimeout(() => { neon = null; }, AGAIN); throw e; }));
   neon?.now?.step(now);
+  lamps(now);
 };
 let bygone: { now: Old | null } | null = null;
 /** So are the lamps, poles and rails of the old one. */

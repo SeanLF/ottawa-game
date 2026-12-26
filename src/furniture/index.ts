@@ -19,7 +19,7 @@ import { benched } from "./seats";
 import { type Group, stage } from "./stage";
 import { lines, type Row, stock } from "./stock";
 
-interface Block { i: number; j: number; posts: (Post & { dream: boolean; live?: () => boolean })[]; pools?: Float32Array; things?: Float32Array }
+interface Block { i: number; j: number; posts: (Post & { dream: boolean; live?: () => boolean })[]; pools?: Float32Array; lamps?: Pick<Group, "city" | "places" | "tones">[]; things?: Float32Array }
 /** What the streets outside the built blocks hand in: things by name, and board fences from end to end with their height. */
 export type Lent = [name: string, x: number, y: number, face: number, seed: number];
 export type Board = [ax: number, ay: number, bx: number, by: number, high: number];
@@ -67,6 +67,7 @@ export const furniture = async (scene: THREE.Scene, blocks: Map<string, Block>, 
       const groups = grouped(parts, (x, y) => height(x, y) ?? 0), lights = groups.filter((g) => g.shape === POOL && g.city !== 2);
       up.set(b, groups);
       b.things = Float32Array.from(left(key).flatMap(([kind, x, y]) => { const what = DUG[kinds[kind].name]; return what ? [x, y, 0, what, 0, 0, 0] : []; }));
+      b.lamps = groups.filter((g) => g.shape === POOL);
       b.pools = Float32Array.from(lights.flatMap((g) => [...g.places]));
       for (const s of stands) b.posts.push({ x: s.x, y: s.y, r: s.r, low: s.low, dream: false, live: () => there(s, s.x, s.y) && !gone.post(s) });
       if (parts.length) stale = true;
