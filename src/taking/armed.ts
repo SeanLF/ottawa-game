@@ -33,6 +33,7 @@ import { aftermath } from "../people/aftermath.ts";
 import { tumbling } from "../physics/city.ts";
 import { again, rests as sitting } from "../people/showered.ts";
 import { barOn } from "../player/arms.ts";
+import { peaceful } from "../wheel";
 import { armOf } from "../wheel/slots.ts";
 import { world } from "../world";
 
@@ -100,7 +101,7 @@ export const armed = (crowd: Folk, view: Site["view"], law: { /** The same for t
     if (rests) { made.stow(); asked = false; } else gun = made;
   };
   const fetch = (): void => { load().catch((e: unknown) => { asked = false; console.warn("no pistol", String(e)); }); };
-  input.on("draw", () => { if (tiny()) { sneezes(); return true; } if (hushed() && !rests) { refuses(); return true; } if (rests || (!out() && waits(uni.uT.value))) return false; hand(!out()); lowers = -9; return true; });
+  input.on("draw", () => { if (tiny()) { sneezes(); return true; } if (hushed() && !rests) { refuses(); return true; } if (rests || (!out() && (waits(uni.uT.value) || !peaceful(mine())))) return false; hand(!out()); lowers = -9; return true; });
   return {
     state: () => (room ? inner?.state() : gun?.state()) ?? null,
     /** Whether a house he shoots in has told where he is. */
@@ -109,7 +110,7 @@ export const armed = (crowd: Folk, view: Site["view"], law: { /** The same for t
     siege: (): Siege | null => inner?.siege() ?? null,
     step: (dt: number, on: boolean, { house, may }: { /** The house he is in, and whether he could hold something there. */ house: Inside | null; may: boolean } = { house: null, may: false }): void => {
       room = house;
-      const t = uni.uT.value, quiet = hushed(), within = may && !quiet, ready = (on || within) && !quiet && barOn(world.get().ride, mine()) === null;
+      const t = uni.uT.value, quiet = hushed(), within = may && !quiet, ready = (on || within) && !quiet && peaceful(mine()) && barOn(world.get().ride, mine()) === null;
       if (quiet && !rests && out()) refuses();
       bleed(t);
       const sinks = input.hold("sink") > 0.3;

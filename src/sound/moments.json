@@ -1,5 +1,5 @@
 {
-  "why": "What the game tells him, as one family: soft marimba, a harp under the larger ones, a tap on wood for what he takes in the menu. Moving through it is silent: he sees that. `rests`: seconds in which the same one is not heard again. A note is [instrument, MIDI pitch, seconds after the first, loudness]. All of it is in F, on the five notes F G A C D. Of two that come together only the one of the higher rank is heard, and while it holds nothing lower is.",
+  "why": "What the game tells him, as one family: soft marimba, a harp under the larger ones, and nothing for the menu: he sees what he does there. Only the volume answers, for nobody can see that. `rests`: seconds in which the same one is not heard again. A note is [instrument, MIDI pitch, seconds after the first, loudness]. All of it is in F, on the five notes F G A C D. Of two that come together only the one of the higher rank is heard, and while it holds nothing lower is.",
   "notes": {
     "marimba": { "marimba-c3": 48, "marimba-g3": 55, "marimba-f4": 65, "marimba-c5": 72, "marimba-g5": 79 },
     "harp": { "harp-f4": 65, "harp-c5": 72 },
@@ -8,16 +8,9 @@
     "wood": { "wood-tick": 62, "wood-tap": 53 }
   },
   "moments": {
-    "close": { "rank": 1, "holds": 0.12, "loud": 0.05, "lasts": 0.12, "notes": [["wood", 53, 0, 1]] },
-    "open": { "rank": 1, "holds": 0.12, "loud": 0.05, "lasts": 0.12, "notes": [["wood", 58, 0, 1]] },
     "choose": { "rank": 2, "holds": 0.15, "loud": 0.09, "lasts": 0.25, "notes": [["wood", 58, 0, 0.7], ["marimba", 65, 0, 0.5]] },
-    "refuse": { "rank": 2, "holds": 0.2, "loud": 0.07, "lasts": 0.12, "notes": [["marimba", 50, 0, 1], ["marimba", 48, 0.1, 0.8]] },
-    "notice": { "rank": 3, "holds": 0.4, "rests": 30, "loud": 0.09, "lasts": 0.9, "notes": [["marimba", 74, 0, 0.8], ["harp", 74, 0, 0.35]] },
-    "money": { "rank": 4, "holds": 0.6, "rests": 6, "loud": 0.09, "lasts": 0.45, "notes": [["marimba", 62, 0, 1], ["marimba", 57, 0.13, 0.9], ["marimba", 53, 0.26, 0.8]] },
     "leaf lost": { "rank": 5, "holds": 0.7, "loud": 0.132, "lasts": 1, "notes": [["marimba", 57, 0, 0.8], ["marimba", 62, 0.16, 0.9]] },
     "leaf": { "rank": 6, "holds": 0.8, "loud": 0.207, "lasts": 0.8, "notes": [["marimba", 50, 0, 1], ["marimba", 50, 0.17, 0.9], ["wood", 50, 0, 0.6], ["wood", 50, 0.17, 0.5]] },
-    "level": { "rank": 7, "holds": 1, "rests": 20, "loud": 0.12, "lasts": 1.4, "notes": [["marimba", 60, 0, 0.7], ["marimba", 67, 0.09, 0.8], ["marimba", 72, 0.18, 1], ["harp", 60, 0.18, 0.4]] },
-    "fifth": { "rank": 7, "holds": 1, "loud": 0.12, "lasts": 1.4, "notes": [["marimba", 60, 0, 0.7], ["marimba", 67, 0.09, 0.8], ["marimba", 72, 0.18, 1], ["harp", 60, 0.18, 0.4]] },
     "small": { "rank": 8, "holds": 1.2, "rests": 15, "loud": 0.13, "lasts": 1.6, "notes": [["marimba", 65, 0, 0.8], ["marimba", 72, 0.11, 1], ["harp", 65, 0.11, 0.35]] },
     "large": { "rank": 9, "holds": 1.8, "loud": 0.193, "lasts": 2.2, "notes": [["marimba", 65, 0, 0.7], ["marimba", 69, 0.1, 0.8], ["marimba", 72, 0.2, 0.9], ["marimba", 77, 0.32, 1], ["marimba", 53, 0.32, 0.7], ["harp", 65, 0.32, 0.5], ["harp", 72, 0.32, 0.4]] },
     "rare": { "rank": 10, "holds": 3, "loud": 0.216, "lasts": 3, "notes": [["harp", 60, 0, 0.6], ["harp", 65, 0.12, 0.6], ["harp", 69, 0.24, 0.6], ["harp", 72, 0.36, 0.7], ["marimba", 72, 0.36, 0.6], ["marimba", 77, 0.5, 0.8], ["marimba", 81, 0.64, 0.9], ["marimba", 84, 0.84, 1], ["marimba", 77, 0.84, 0.6], ["marimba", 53, 0.84, 0.9], ["marimba", 48, 0.84, 0.5], ["harp", 65, 0.84, 0.6], ["harp", 69, 0.84, 0.5], ["harp", 72, 0.84, 0.5]] },

@@ -16,6 +16,7 @@ import { all as slots } from "../wheel/slots.ts";
 import { PUBLIC } from "../ways.ts";
 import { frame, machine, written as listed } from "./details.ts";
 import type { Told } from "./told.ts";
+import { sent } from "./mine.ts";
 import { addressOf } from "./link.ts";
 
 type Wished = Extract<Asked, { kind: "wish" }>["value"] & object;
@@ -60,7 +61,9 @@ const mail = async (at: Spot, text: string): Promise<Fate> => {
   set({ id: note.id });
   const r = await fetch("/tell", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(note), signal: AbortSignal.timeout(PATIENT) }).catch(() => null);
   if (r?.status === FULL) return "refused";
-  return r?.status === 201 ? "sent" : "away";
+  if (r?.status !== 201) return "away";
+  sent.add({ id: note.id, at: Date.now(), text, place: note.place, way: `/${new URL(note.link).search}` });
+  return "sent";
 };
 const picture = (): Promise<Blob | null> => new Promise((done) => { waiting = done; });
 const copy = (canvas: HTMLCanvasElement, at: { x: number; y: number } | null, done: (jpeg: Blob | null) => void): void => {

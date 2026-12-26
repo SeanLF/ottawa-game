@@ -32,6 +32,7 @@ write("public/hop.html", read("public/hop.html"));
 write("public/_headers", read("open/_headers"));
 write("public/_routes.json", read("open/_routes.json"));
 write("public/privacy.html", privacyPage());
+for (const f of ["favicon.svg", "favicon.ico", "icon-192.png", "icon-512.png", "icon-maskable.png", "apple-touch-icon.png", "og.jpg", "manifest.webmanifest", "robots.txt", "sitemap.xml", "llms.txt", ".well-known/security.txt"]) { const to = join(out, "public", f); mkdirSync(dirname(to), { recursive: true }); copyFileSync(join(root, "public", f), to); }
 for (const f of ["tell.ts", "room.ts", "here.ts", "planes.ts", "weather.ts", "schema.sql"]) write(`functions/${f}`, read(`functions/${f}`));
 for (const f of ["index.ts", "room.ts", "cloudflare.d.ts", "middle.json", "wrangler.jsonc"]) write(`live/${f}`, read(`live/${f}`));
 const rows = JSON.parse(read("src/houses/rows.json")) as { pictures: Photo[] }[], shown = existsSync(join(root, "dist-public/data/faces.json")) ? (JSON.parse(read("dist-public/data/faces.json")) as Photo[]) : [];
@@ -40,7 +41,7 @@ write("public/credits.txt", creditsOf(read("public/credits.txt"), shown, open(ro
 write("vite.config.ts", read("vite.open.ts").replace("as in open/_headers", "as in public/_headers"));
 write("tsconfig.json", `${JSON.stringify({ ...tsconfig, include: ["src", "tools", "functions", "live", "vite.config.ts"] }, null, 2)}\n`);
 cpSync(join(root, "open/repo"), out, { recursive: true });
-write(".gitignore", `node_modules\n.vite\ndist-public\n.wrangler\n/public/*\n!/public/credits.txt\n!/public/hop.html\n!/public/privacy.html\n!/public/_headers\n!/public/_routes.json\n/src/chrome/scenes/\n/src/wheel/pictures/\n/src/wheel/scenes/\n`);
+write(".gitignore", `node_modules\n.vite\ndist-public\n.wrangler\n/public/*\n!/public/credits.txt\n!/public/hop.html\n!/public/privacy.html\n!/public/favicon.*\n!/public/icon-*.png\n!/public/apple-touch-icon.png\n!/public/og.jpg\n!/public/manifest.webmanifest\n!/public/robots.txt\n!/public/sitemap.xml\n!/public/llms.txt\n!/public/.well-known/\n!/public/_headers\n!/public/_routes.json\n/src/chrome/scenes/\n/src/wheel/pictures/\n/src/wheel/scenes/\n`);
 
 const site = join(root, "dist-public"), assets = readdirSync(site, { recursive: true, withFileTypes: true }).filter((f) => f.isFile()).map((f) => relative(site, join(f.parentPath, f.name))).filter((f) => !MADE.test(f)).sort();
 write("assets.sha256", assets.map((f) => `${createHash("sha256").update(readFileSync(join(site, f))).digest("hex")}  ${f}\n`).join(""));

@@ -1,0 +1,6 @@
+User-agent: *
+Disallow: /tell
+Disallow: /here
+Allow: /
+
+Sitemap: https://ottawa.seanfloyd.dev/sitemap.xml

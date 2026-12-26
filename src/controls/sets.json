@@ -19,7 +19,7 @@
       { "action": "season", "is": "press", "says": "Next month", "keyboard": ["KeyY"], "gamepad": [], "part": "World" },
       { "action": "song", "is": "hold", "says": "Next song, hold for the radio", "keyboard": ["KeyK"], "gamepad": ["Gamepad_DPad_Right"], "part": "World" },
       { "action": "quiet", "is": "press", "says": "Music on or off", "keyboard": ["KeyZ"], "gamepad": ["Gamepad_DPad_Left"], "part": "World" },
-      { "action": "tell", "is": "press", "says": "Ask for a change", "keyboard": ["KeyF"], "gamepad": [], "part": "Menu" },
+      { "action": "tell", "is": "press", "says": "Send feedback", "keyboard": ["KeyF"], "gamepad": [], "part": "Menu" },
       { "action": "link", "is": "press", "says": "Copy a link to this spot", "keyboard": ["KeyL"], "gamepad": [], "part": "Menu" },
       { "action": "stats", "is": "press", "says": "Statistics", "keyboard": ["F3", "KeyN"], "gamepad": [], "part": "Menu" },
       { "action": "world", "is": "press", "says": "World", "keyboard": ["KeyO"], "gamepad": [], "part": "World" },
@@ -181,7 +181,7 @@
       { "action": "nextpart", "is": "press", "says": "Next part", "keyboard": ["KeyC"], "gamepad": ["Gamepad_RightTriggerAxis"] },
       { "action": "lastpart", "is": "press", "says": "Part before", "keyboard": ["KeyZ"], "gamepad": ["Gamepad_LeftTriggerAxis"] },
       { "action": "guide", "is": "press", "says": "Show me around", "keyboard": ["KeyG"], "gamepad": ["Gamepad_FaceButton_Top"] },
-      { "action": "tell", "is": "press", "says": "Ask for a change", "keyboard": ["KeyF"], "gamepad": ["Gamepad_FaceButton_Left"] },
+      { "action": "tell", "is": "press", "says": "Send feedback", "keyboard": ["KeyF"], "gamepad": ["Gamepad_FaceButton_Left"] },
       { "action": "link", "is": "press", "says": "Copy a link to this spot", "keyboard": ["KeyL"], "gamepad": [] }
     ]
   },

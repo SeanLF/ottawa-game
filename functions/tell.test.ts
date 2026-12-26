@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { test } from "node:test";
 import { written } from "../src/shell/details.ts";
-import { EACH, MOST, netOf, onRequestPost } from "./tell.ts";
+import { EACH, MOST, netOf, onRequestDelete, onRequestPost } from "./tell.ts";
 
 const HOME = "https://bytown.example", good = { id: "0b8f4f0e-6a52-4f0e-9a44-0d5c7b1f3a10", text: "The bench is in the road", name: "Zoé", place: "Sparks Street", city: "Today", month: 7, hour: 13.5, x: 10, y: 8, link: `${HOME}/?x=10`, details: "" };
 const box = () => {
@@ -11,7 +11,8 @@ const box = () => {
   db.exec(readFileSync(new URL("schema.sql", import.meta.url), "utf8"));
   const prepare = (sql: string) => { const s = db.prepare(sql); let args: (string | number)[] = []; const row = { bind: (...a: (string | number)[]) => { args = a; return row; }, run: async () => ({ meta: { changes: Number(s.run(...args).changes) } }), first: async <T,>() => (s.get(...args) ?? null) as T | null }; return row; };
   const ask = (body: unknown, origin: string | null = HOME, from = "1.2.3.4") => { const text = typeof body === "string" ? body : JSON.stringify(body); return onRequestPost({ request: new Request(`${HOME}/tell`, { method: "POST", headers: { "content-length": String(Buffer.byteLength(text)), "cf-connecting-ip": from, ...(origin && { origin }) }, body: text }), env: { NOTES: { prepare } } }).then((r) => r.status); };
-  return { db, ask, all: () => db.prepare("select * from notes").all() };
+  const drop = async (body: unknown, origin = HOME) => { const text = JSON.stringify(body); return (await onRequestDelete({ request: new Request(`${HOME}/tell`, { method: "DELETE", headers: { "content-length": `${text.length}`, origin }, body: text }), env: { NOTES: { prepare } } })).status; };
+  return { db, ask, drop, all: () => db.prepare("select * from notes").all() };
 };
 test("a note is kept once, however often the page sends it", async () => {
   const { ask, all } = box();
@@ -44,4 +45,12 @@ test("one sender cannot use up the day for the others, and his address is not ke
 });
 test("one home is one sender, whichever of its addresses it uses", () => {
   assert.deepEqual(["2001:db8:1:2:aaaa::1", "2001:0db8:0001:0002:ffff:1:2:3", "2001:db8:1:3::1", "2001:db8::1", "::ffff:1.2.3.4", "1.2.3.4"].map(netOf), ["2001:db8:1:2", "2001:db8:1:2", "2001:db8:1:3", "2001:db8:0:0", "1.2.3.4", "1.2.3.4"]);
+});
+test("whoever has the number of a note may delete it, from this page only", async () => {
+  const { ask, drop, all } = box(), other = "0b8f4f0e-6a52-4f0e-9a44-0d5c7b1f3a11";
+  await ask(good);
+  assert.deepEqual([await drop({ id: good.id }, "https://elsewhere.example"), await drop({ id: "%" }), await drop(null), await drop({ id: other })], [403, 422, 422, 200]);
+  assert.equal(all().length, 1);
+  assert.equal(await drop({ id: good.id }), 200);
+  assert.equal(all().length, 0);
 });

@@ -13,7 +13,7 @@ export const Mark = ({ action, className }: { action: string; className?: string
   return (
     <span className={cn("grid h-5 min-w-5 shrink-0 place-items-center *:col-start-1 *:row-start-1", className)}>
       {key && <Shown on={device === "mouse"}><Kbd className="h-5 min-w-5 rounded-full bg-[color-mix(in_srgb,currentColor_12%,transparent)] px-1.5 text-[0.6875rem] leading-none font-semibold text-inherit">{key === "Enter" ? "↵" : cap(key)}</Kbd></Shown>}
-      {k && <Shown on={device === "pad"}><PadGlyph k={k} solid className="size-5.5" /></Shown>}
+      {k && <Shown on={device === "pad"}><PadGlyph k={k} solid className="-m-1.25 size-7.5" /></Shown>}
     </span>
   );
 };

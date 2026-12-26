@@ -10,6 +10,10 @@ export const privacyPage = (): string => `<!doctype html>
 <meta name="viewport" content="width=device-width">
 <meta name="color-scheme" content="light dark">
 <title>Ottawa: privacy</title>
+<meta name="description" content="What the game Ottawa keeps, why and for how long.">
+<link rel="canonical" href="https://ottawa.seanfloyd.dev/privacy">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <style>body{font:1rem/1.6 system-ui,sans-serif;max-width:38rem;margin:0 auto;padding:3rem 1.25rem}h1{font-size:1.5rem;line-height:1.2;margin:2.5rem 0 .75rem}p{margin:.75rem 0}a{color:inherit}</style>
 <p><a href="/">Ottawa</a>, a game by <a href="https://seanfloyd.dev">seanfloyd.dev</a></p>
 ${part("en", (s) => s)}

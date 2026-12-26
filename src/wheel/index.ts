@@ -37,7 +37,7 @@ export const wants = (s: Slot): string | null => { if (tooSmall(s)) return TOO_S
 const season = (s: Slot): string | null => (s.set?.ride ? waiting(rows, skies().snow)[s.set.ride] ?? null : null);
 /** What he has to take once is there from then on; before that there is nothing of it to see. */
 /** Without crime mode nothing that could hurt somebody; a game that he chose himself has its own rules. */
-const peaceful = (hand: string): boolean => { const { crime, game } = world.get(); return crime || game !== "none" || harmless(hand); };
+export const peaceful = (hand: string): boolean => { const { crime, game } = world.get(); return crime || game !== "none" || harmless(hand); };
 const here = (s: Slot): boolean => s.hand && !peaceful(s.hand) ? false : isYoung(chosen().age) && s.hand ? mayHold(chosen().age, s.hand) && world.get().game !== "goose" : !(world.get().game === "goose" && s.hand && s.hand !== "empty") && (cheat.on || (known(s, world.get().style, world.get().game) && (!s.found || shelf.has(s.id) || (s.set?.fly === "jet" && jet.now !== null && lit(s)))));
 /** The make under him now, if it is one of those he had to take. */
 const make = (): string | null => (jet.now ? KINDS[jet.now.kind].says : taken.now?.model ?? null);

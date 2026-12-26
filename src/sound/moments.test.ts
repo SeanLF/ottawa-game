@@ -4,12 +4,12 @@ import { best, heardNow, type Moment, nearest, rowOf } from "./moments.ts";
 import table from "./moments.json" with { type: "json" };
 import { gives } from "./voices.ts";
 
-test("of what happens in one breath the arrest is heard, not the notice or the bill", () => {
-  assert.equal(best(["notice", "money", "arrested", "small"]), "arrested");
-  assert.equal(best(["notice", "level"]), "level");
+test("of what happens in one breath the arrest is heard, not the smaller news", () => {
+  assert.equal(best(["leaf", "arrested", "small"]), "arrested");
+  assert.equal(best(["leaf lost", "leaf"]), "leaf");
   assert.equal(best([]), null);
 });
-test("a push in the menu never covers what the game tells him", () => {
+test("the volume never covers what the game tells him", () => {
   const busy = { rank: rowOf("small").rank, until: 10 };
   assert.equal(heardNow(busy, rowOf("choose").rank, 9), false);
   assert.equal(heardNow(busy, rowOf("arrested").rank, 9), true);

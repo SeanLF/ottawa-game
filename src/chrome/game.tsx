@@ -33,13 +33,14 @@ const Card = ({ s, first, open, turn }: { s: Save; first: boolean; open: boolean
         ? <div className="absolute inset-0 flex items-center justify-center gap-2.5"><Button autoFocus onClick={() => saves.load(s)} className={cn("h-10 rounded-full bg-white px-5 text-[.9375rem] font-semibold text-black hover:bg-white/90", FOCUS)}>Load</Button><Button variant="ghost" onClick={() => { turn(""); saves.drop(s.id); }} className={cn("h-10 rounded-full bg-white/20 px-5 text-[.9375rem] font-semibold text-white hover:bg-white/30 hover:text-white", FOCUS)}>Delete</Button></div>
         : <button type="button" aria-current={first || undefined} aria-label={`${s.place}, ${since(s.at, Date.now())}`} onClick={() => turn(s.id)} className={cn("absolute inset-0 rounded-2xl", FOCUS)} />}
     </div>
-    <div className="flex items-baseline justify-between gap-3 px-4 py-3"><p className="min-w-0"><b className="block truncate text-[.9375rem] leading-5 font-semibold">{s.place}</b><span className="text-sm text-muted-foreground">{s.id === AUTO ? `Kept for you, ${since(s.at, Date.now())}` : since(s.at, Date.now())}</span></p><span className="text-sm font-medium tabular-nums">{s.money}</span></div>
+    <div className="flex items-baseline justify-between gap-3 px-4 py-3"><p className="min-w-0"><b className="block truncate text-[.9375rem] leading-5 font-semibold">{s.place}</b><span className="text-sm text-muted-foreground">{s.id === AUTO ? `Saved automatically, ${since(s.at, Date.now())}` : since(s.at, Date.now())}</span></p><span className="text-sm font-medium tabular-nums">{s.money}</span></div>
   </li>
 );
 const Loads = () => {
   const all = useSaves(), [at, turn] = useState("");
   return <>
     <Back says="Load" />
+    {all.length > 0 && <p className="-mt-2 mb-5 text-[.9375rem] text-muted-foreground">Choose a game to load or delete it.</p>}
     {all.length ? <ul className="grid grid-cols-[repeat(auto-fill,minmax(17rem,1fr))] gap-4">{all.map((s, k) => <Card key={s.id} s={s} first={!k} open={s.id === at} turn={turn} />)}</ul> : <p className="text-[.9375rem] text-muted-foreground">Nothing saved yet.</p>}
   </>;
 };

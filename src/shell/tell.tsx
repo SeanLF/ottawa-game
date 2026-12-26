@@ -16,6 +16,8 @@ import { Newer } from "./newer.tsx";
 import { enough } from "./records";
 import { details, PIN, SENT, tell, unsent } from "./tell.ts";
 import { PUBLIC } from "../ways.ts";
+import { sent as gone } from "./mine.ts";
+import { since } from "../chrome/said.ts";
 
 const MOVE = { mouse: "Click in the city to move the pin.", touch: "Tap in the city to move the pin.", pad: "" }, READ = 700, SURE = 4000, looks = { new: { says: "Not started", colour: "bg-[#ff9500]" }, doing: { says: "In progress", colour: "bg-ring" }, done: { says: "Done", colour: "bg-[#34c759]" }, seen: { says: "Done", colour: "" }, kept: { says: "Waiting to send automatically.", colour: "bg-[#8e8e93]" } };
 const AWAY = "Unable to connect. Your note is saved and will send automatically.", OTHER = "Notes are temporarily unavailable during an update. Your note is saved and will send automatically.";
@@ -54,6 +56,23 @@ const Offers = ({ list, at }: { list: readonly string[]; at: number }) => (
     {list.length > 1 && <Cue action="another" className="size-6" />}
   </div>
 );
+/** What somebody sent from this browser: the way back to each place, and a way to take a note back. */
+const Mine = () => {
+  const all = useSyncExternalStore(gone.on, gone.get), [wrong, tellWrong] = useState("");
+  const drop = async (id: string): Promise<void> => { tellWrong(await gone.drop(id) ? "" : "It could not be deleted. Please try again."); };
+  if (!all.length) return null;
+  return (
+    <details className="group">
+      <summary className="flex cursor-pointer list-none items-center gap-1 rounded-md font-medium outline-none focus-visible:shadow-aim"><Sf name="chevron.right" className="size-3.5 transition-transform group-open:rotate-90" />{`Your notes: ${all.length}`}</summary>
+      <ul className="mt-2 grid max-h-44 gap-1.5 overflow-y-auto">{all.map((n) => (
+        <li key={n.id} className="rounded-lg bg-muted px-2.5 py-2">
+          <p className="line-clamp-3 break-words whitespace-pre-line select-text">{n.text}</p>
+          <p className="mt-1 flex items-baseline gap-3 text-muted-foreground"><span className="min-w-0 flex-1 truncate">{n.place ? `${n.place}, ${since(n.at, Date.now())}` : since(n.at, Date.now())}</span><a href={n.way} className="font-medium text-foreground outline-none hover:underline focus-visible:shadow-aim">Go there</a><button type="button" onClick={() => void drop(n.id)} className="cursor-pointer font-medium text-foreground outline-none hover:underline focus-visible:shadow-aim">Delete</button></p>
+        </li>))}</ul>
+      {wrong && <p role="status" className="mt-1.5">{wrong}</p>}
+    </details>
+  );
+};
 /** What a visitor of the public page may add. He reads the details before they go anywhere. */
 const Extras = ({ send }: { send: () => void }) => {
   const { name, adds } = useSyncExternalStore(tell.on, tell.get), words = useMemo(() => (adds ? details() : ""), [adds]);
@@ -63,6 +82,7 @@ const Extras = ({ send }: { send: () => void }) => {
       <label className="flex cursor-pointer items-center justify-between gap-3"><span>Include technical details</span><Switch size="sm" checked={adds} onCheckedChange={(on) => tell.adds(on)} /></label>
       {adds && <pre className="max-h-28 overflow-auto rounded-lg bg-muted p-2.5 font-mono text-[0.6875rem] break-words whitespace-pre-wrap select-text">{words}</pre>}
       <p className="text-muted-foreground">No account needed. Only the game's creator can read your note, its location and the time in the game. Notes are deleted after a year.</p>
+      <Mine />
     </div>
   );
 };
@@ -84,9 +104,9 @@ const Field = () => {
     </div>
   );
   return (
-    <div className={cn("pointer-events-auto absolute bottom-(--foot) left-1/2 z-20 max-w-[calc(100%-1.75rem)] -translate-x-1/2 rounded-2xl bg-popover shadow-sheet max-sm:bottom-44", pad ? "w-max px-3.5 pt-1.5 pb-3.5" : "w-105")} role="dialog" aria-label="Ask for a change">
+    <div className={cn("pointer-events-auto absolute bottom-(--foot) left-1/2 z-20 max-w-[calc(100%-1.75rem)] -translate-x-1/2 rounded-2xl bg-popover shadow-sheet max-sm:bottom-44", pad ? "w-max px-3.5 pt-1.5 pb-3.5" : "w-105")} role="dialog" aria-label="Send feedback">
       <div className={cn("flex items-end gap-1 p-1.5 pl-3.5", pad && "rounded-[0.625rem] bg-muted text-base")}>
-        <textarea ref={field} value={draft} onChange={(e) => tell.write(() => e.target.value)} onKeyDown={press} rows={1} maxLength={2000} placeholder="What should change here?" aria-label="What should change here?" enterKeyHint="send" inputMode={pad ? "none" : undefined} className="field-sizing-content max-h-40 min-h-8 flex-1 resize-none bg-transparent py-1.75 text-sm outline-none select-text placeholder:text-muted-foreground touch:text-[1rem]" />
+        <textarea ref={field} value={draft} onChange={(e) => tell.write(() => e.target.value)} onKeyDown={press} rows={1} maxLength={2000} placeholder="Report a problem or suggest an idea" aria-label="Report a problem or suggest an idea" enterKeyHint="send" inputMode={pad ? "none" : undefined} className="field-sizing-content max-h-40 min-h-8 flex-1 resize-none bg-transparent py-1.75 text-sm outline-none select-text placeholder:text-muted-foreground touch:text-[1rem]" />
         {!pad && <Button variant="ghost" size="icon" aria-label="Send" disabled={!enough(draft) || busy} onClick={send} className="rounded-full text-tint"><Sf name="arrow.up.circle.fill" className="size-6.5" /></Button>}
       </div>
       <div className="flex items-start gap-3 px-3.5 pb-2 text-xs">
@@ -106,8 +126,8 @@ export const Tell = () => {
   return (
     <>
       <Tooltip>
-        <TooltipTrigger render={<Button variant="pill" size="round" aria-label={rests ? "Finish your note" : "Ask for a change"} aria-expanded={open} onClick={() => (open ? tell.close() : tell.open())} className="relative"><Sf name="text.bubble" />{rests && <i className="absolute top-0 right-0 size-2.5 rounded-full border-2 border-hover bg-[#ff9500]" />}</Button>} />
-        <TooltipContent side="bottom">{rests ? "Finish your note" : "Ask for a change"}<Keys action="tell" /></TooltipContent>
+        <TooltipTrigger render={<Button variant="pill" size="round" aria-label={rests ? "Finish your note" : "Send feedback"} aria-expanded={open} onClick={() => (open ? tell.close() : tell.open())} className="relative"><Sf name="text.bubble" />{rests && <i className="absolute top-0 right-0 size-2.5 rounded-full border-2 border-hover bg-[#ff9500]" />}</Button>} />
+        <TooltipContent side="bottom">{rests ? "Finish your note" : "Send feedback"}<Keys action="tell" /></TooltipContent>
       </Tooltip>
       {createPortal(
         <div className="pointer-events-none fixed inset-0 overflow-hidden text-sm text-foreground select-none *:[div]:pointer-events-auto">

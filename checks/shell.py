@@ -21,7 +21,7 @@ def asking(g):
     before = g.evaluate("[lab.me.x, lab.me.y]")
     g.mouse.move(760, 520); g.wait_for_timeout(300)
     g.keyboard.press("f"); g.wait_for_timeout(500)
-    field = g.get_by_role("textbox", name="What should change here?")
+    field = g.get_by_role("textbox", name="Report a problem or suggest an idea")
     check("F opens the field, and no f is typed in it", field.is_visible() and field.input_value() == "", field.input_value() if field.is_visible() else "closed")
     check("the field has the keyboard", field.evaluate("e => e === document.activeElement"))
     field.press_sequentially("wasd tram here", delay=30)
@@ -74,7 +74,7 @@ def building(g):
     put_and_see("hidden=true", "name="); check("hidden, it is no longer solid", not g.evaluate(solid)); print(picture(g, "hidden"))
     put_and_see("gone"); check("it comes back", g.evaluate(solid)); print(picture(g, "back"))
 def naming(g):
-    says = lambda: g.locator("[aria-label='Ask for a change'][role=dialog] [role=status]").inner_text()
+    says = lambda: g.locator("[aria-label='Send feedback'][role=dialog] [role=status]").inner_text()
     seen = """() => { const V = lab.camera.position.constructor, out = []; for (const [what, list] of [["Car", (lab.wheels?.rides ?? []).filter(r => r.fleet === "cars")], ["Person", lab.crowd?.people ?? []]]) for (const r of list) { const far = Math.hypot(r.x - lab.me.x, r.y - lab.me.y), at = new V(r.x, r.z + .9, -r.y).project(lab.camera); if (far < 60 && at.z < 1 && Math.abs(at.x) < .8 && Math.abs(at.y) < .5) out.push([what, (at.x + 1) * 720, (1 - at.y) * 405, far]); } return out.sort((a, b) => a[3] - b[3]); }"""
     g.wait_for_function("() => lab.wheels && lab.wheels.rides.length > 5 && lab.crowd", timeout=20000); g.wait_for_timeout(1500)
     g.mouse.move(700, 700); g.keyboard.press("f"); g.wait_for_timeout(400); names = [says()]
@@ -86,7 +86,7 @@ def naming(g):
         g.mouse.click(x, y); g.wait_for_timeout(120); print(what, round(far), says())
     print(picture(g, "name-body")); g.keyboard.press("Escape")
 def guided(g):
-    guide, field = g.get_by_role("region", name="Guide"), g.get_by_role("textbox", name="What should change here?")
+    guide, field = g.get_by_role("region", name="Guide"), g.get_by_role("textbox", name="Report a problem or suggest an idea")
     check("the guide is there", guide.is_visible()); step = guide.inner_text()
     g.mouse.move(760, 620); g.keyboard.press("f"); g.wait_for_timeout(500); check("while asking, the guide is away", field.is_visible() and guide.count() == 0); print(picture(g, "guide-away"))
     g.keyboard.press("Escape"); g.wait_for_timeout(500); check("then it is back at its step", guide.count() == 1 and guide.inner_text() == step, guide.inner_text() if guide.count() else "none")
@@ -95,7 +95,7 @@ def guided(g):
     def hold(k, v): g.evaluate("([k, v]) => { window.pad.buttons[k] = { pressed: v > .5, value: v }; }", [k, v]); g.wait_for_timeout(120)
     def ask(): push(9); g.wait_for_timeout(500); push(5); g.wait_for_timeout(500)
     push(5, 900); check("riding, R1 opens nothing, also when held", field.count() == 0)
-    push(9); g.wait_for_timeout(500); check("the menu says how to ask", g.get_by_role("button", name="Ask for a change").last.is_visible()); print(picture(g, "pad-menu"))
+    push(9); g.wait_for_timeout(500); check("the menu says how to ask", g.get_by_role("button", name="Send feedback").last.is_visible()); print(picture(g, "pad-menu"))
     hold(6, .2); hold(7, 1); push(5); g.wait_for_timeout(500); check("the menu button and then R1 open the field", field.is_visible() and g.get_by_role("dialog", name="Controls").count() == 0)
     hold(6, 1); hold(7, .6); hold(7, 1); check("triggers that were already pressed type nothing", field.input_value() == "", field.input_value())
     hold(6, 0); hold(7, 0)
@@ -115,7 +115,7 @@ def guided(g):
     find = g.get_by_placeholder("Search"); hold(7, 1); push(8); g.wait_for_timeout(500); hold(7, .5); hold(7, 1); check("the same for the search", find.input_value() == "", find.input_value()); hold(7, 0)
     push(3); check("Triangle does not travel", g.evaluate("document.activeElement === document.querySelector('[cmdk-input]')")); push(9); g.wait_for_timeout(500); check("the menu button does", g.evaluate("document.activeElement !== document.querySelector('[cmdk-input]')"))
 def keeping(g):
-    field = g.get_by_role("textbox", name="What should change here?")
+    field = g.get_by_role("textbox", name="Report a problem or suggest an idea")
     def ask(words): g.mouse.move(420, 560); g.keyboard.press("f"); g.wait_for_timeout(400); field.press_sequentially(words, delay=10); g.keyboard.press("Enter"); g.wait_for_timeout(1500)
     g.route("**/city", lambda r: r.fulfill(status=422, body='{"why":["Unrecognized key"]}') if r.request.method == "POST" else r.continue_())
     ask("one bench"); check("a refused note stays in the field, and he is told why", g.get_by_text("are different versions").is_visible() and field.input_value() == "one bench" and not city()["wish"]); print(picture(g, "kept"))

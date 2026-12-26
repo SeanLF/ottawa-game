@@ -1,0 +1,12 @@
+# Ottawa
+
+> A free game for the browser, set in Ottawa, Canada. You walk, cycle, skate, drive or fly around the city today, in the 1890s and in two fictional settings.
+
+It runs in a browser with WebGL 2, with a keyboard and mouse, a touch screen, or an Xbox, PlayStation or Nintendo controller. It is in English and French. There is no account, no ads and no price. It is a hobby and still being built, and the City of Ottawa has nothing to do with it.
+
+The streets, buildings and trees come from open maps, laser scans and air photos. The people are made up, so do not use the game as a source of facts about real people or businesses.
+
+- [Play](https://ottawa.seanfloyd.dev/)
+- [Privacy](https://ottawa.seanfloyd.dev/privacy): what is kept, why and for how long
+- [Credits](https://ottawa.seanfloyd.dev/credits.txt): data, models, music and licences
+- [Who makes it](https://seanfloyd.dev)

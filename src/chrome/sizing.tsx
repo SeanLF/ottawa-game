@@ -1,5 +1,6 @@
 import { cn } from "cn";
 import { useEffect, useRef, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 import { input } from "../controls";
 import { Act, Mark } from "./act";
 import { ease } from "./ease.ts";
@@ -28,17 +29,19 @@ const Welcome = ({ done }: { done: () => void }) => {
   useEffect(() => { input.on("tongue", swap); input.on("crime", turns); });
   useEffect(() => { input.layer("sizing", true); return () => input.layer("sizing", false); }, []);
   return (
-    <Card role="dialog" aria-label={words.title} className={cn(card, "relative w-104 max-w-[92vw] px-6 pt-5.5 pb-5")}>
+    <Card role="dialog" aria-label={words.title} className={cn(card, "relative m-auto block w-104 max-w-full px-6 pt-5.5 pb-5 low:w-full low:max-w-180 low:columns-2 low:gap-8 low:*:break-inside-avoid low:pt-4 low:pb-4")}>
       <h2 className="text-xl leading-7 font-semibold">{words.title}</h2>
       <Act action="tongue" variant="ghost" size="sm" onClick={swap} className="absolute top-4.5 right-3 text-sm text-muted-foreground">{other === "fr" ? "Français" : "English"}</Act>
       {words.says.map((says) => <p key={says} className="mt-2.5 text-[0.9375rem] leading-5.5 text-pretty">{says}</p>)}
-      <p className="mt-3 flex items-center gap-2 text-sm leading-5 text-muted-foreground">{device === "pad" ? <PadGlyph k="Gamepad_Special_Right" className="size-5" /> : <Sf name="line.3.horizontal" className="size-5" />}{words.menu}</p>
-      <p role="status" className="mt-2 flex items-center gap-2 text-sm leading-5 text-muted-foreground"><Sf name={device === "pad" ? logos[family] : "gamecontroller.fill"} className="size-5" />{device === "pad" ? words.found.replace("{0}", input.pad()) : words.pad}</p>
-      <label className="mt-4 flex cursor-pointer items-center justify-between gap-3 rounded-xl bg-muted px-3.5 py-2.5"><Mark action="crime" /><span className="flex-1"><b className="block text-[0.9375rem] font-semibold">{words.crime}</b><span className="text-sm text-muted-foreground">{words.adds}</span></span><Switch checked={crime} onCheckedChange={turns} /></label>
+      <p className="mt-3 flex items-center gap-2 text-sm leading-5 text-muted-foreground">{device === "pad" ? <PadGlyph k="Gamepad_Special_Right" className="-m-0.75 size-6.5" /> : <Sf name="line.3.horizontal" className="-m-0.75 size-6.5" />}{words.menu}</p>
+      <p role="status" className="mt-2 flex items-center gap-2 text-sm leading-5 text-muted-foreground"><Sf name={device === "pad" ? logos[family] : "gamecontroller.fill"} className={device === "pad" ? "size-5" : "-m-0.75 size-6.5"} />{device === "pad" ? words.found.replace("{0}", input.pad()) : words.pad}</p>
+      <p className="mt-2 hidden items-center gap-2 text-sm leading-5 text-muted-foreground thumbs:slim:flex"><Sf name="iphone.radiowaves.left.and.right" className="size-5" />{words.turn}</p>
+      <label className="mt-4 flex low:break-before-column low:mt-9 cursor-pointer items-center justify-between gap-3 rounded-xl bg-muted px-3.5 py-2.5"><Mark action="crime" /><span className="flex-1"><b className="block text-[0.9375rem] font-semibold">{words.crime}</b><span className="text-sm text-muted-foreground">{words.adds}</span></span><Switch checked={crime} onCheckedChange={turns} /></label>
       <Act action="onward" size="lg" onClick={on} className="mt-5 h-11 w-full px-4 text-base">{words.button}</Act>
       {PUBLIC && <><p className="mt-3 text-center text-xs text-muted-foreground">{words.ages}</p>
       <p className="mt-1.5 flex items-center justify-center gap-3 text-xs text-muted-foreground"><span>A game by <a href="https://seanfloyd.dev" target="_blank" rel="noopener" className={link}>seanfloyd.dev</a></span><a href="/privacy" target="_blank" className={link}>Privacy</a>{REPO && <a href={REPO} target="_blank" rel="noopener" className={cn(link, "flex items-center gap-1")}><svg viewBox="0 0 16 16" className="size-3.5 fill-current" aria-hidden="true"><path d={github} /></svg>Open source</a>}</p></>}
     </Card>
   );
 };
-export const Sizing = () => (useView("sizing") ? <Welcome done={() => show("sizing", false)} /> : null);
+/** On a small screen it lies over everything, for there is no room beside the map. */
+export const Sizing = () => (useView("sizing") ? createPortal(<div className="pointer-events-none fixed inset-0 z-40 flex overflow-y-auto p-3.5 text-foreground select-none max-lg:pointer-events-auto max-lg:bg-black/35 low:pointer-events-auto low:bg-black/35"><Welcome done={() => show("sizing", false)} /></div>, document.body) : null);

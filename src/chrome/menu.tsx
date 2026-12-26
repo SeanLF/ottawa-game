@@ -57,7 +57,7 @@ const Tile = ({ s, number, at, look, take }: { s: Slot; number: number; at: bool
       <span className={cn("mt-1.5 grid h-9 place-items-center text-sm leading-4 font-semibold text-balance", (wants || lacks) && "text-muted-foreground")}>{nameOf(s)}</span>
       {on && <span className="absolute top-2 left-2 grid size-5.5 place-items-center rounded-full bg-[#34c759] text-white"><Sf name="checkmark" className="size-3.5" /></span>}
       {wants && <Sf name="lock.fill" className="absolute top-2.5 left-2.5 size-4 text-muted-foreground" />}
-      {number > 0 && <Kbd className="absolute top-2 right-2 h-5.5 min-w-5.5 rounded-md">{number}</Kbd>}
+      {number > 0 && <Kbd className="absolute top-2 right-2 h-5.5 min-w-5.5 rounded-full bg-[color-mix(in_srgb,var(--background)_70%,transparent)]">{number}</Kbd>}
     </button>
   );
 };
@@ -140,11 +140,11 @@ const Helps = () => {
 const coded = (way: readonly [number, number]): void => { if (cheat.push(way)) post(cheat.on ? { title: "Everything, everywhere", line: "Every weapon and ride in every city. The same code takes it back.", symbol: "lock.open.fill" } : { title: "Back in its own time", line: "Each city shows only what it has.", symbol: "lock.fill" }); };
 const Foot = ({ tab, inside, deeds }: { tab: Tab; inside: Inside; deeds: Deeds }) => {
   const page = useView("page"), pad = useView("device") === "pad", leads = leadsOf(tab, page), moves = promised(leads, useCan(`${tab} ${page}`, inside));
-  const own = (action: string, says: string, symbol: string, run: () => void) => <Button variant="ghost" onClick={run} className="h-9 gap-2 rounded-full px-3 text-sm font-normal"><Hint action={action} or={symbol} />{says}</Button>;
+  const own = (action: string, says: string, symbol: string, run: () => void) => <Button variant="ghost" onClick={run} className="h-9 gap-2 rounded-full px-3 text-sm font-normal max-sm:px-2"><span className="contents max-sm:hidden"><Hint action={action} or={symbol} /></span>{says}</Button>;
   const tip = (says: string, keys: readonly string[], buttons: readonly PadKey[]) => <li className="flex items-center gap-2"><Cap keys={keys} buttons={buttons} />{says}</li>;
   return (
-    <footer className="flex h-16 shrink-0 items-center justify-between gap-6 border-t border-border">
-      <div className="-ml-3 flex">{own("guide", "Show me around", "figure.walk", deeds.lesson.start)}{own("tell", "Ask for a change", "square.and.pencil", deeds.tell)}{own("link", "Copy a link", "location.fill", deeds.link)}</div>
+    <footer className="flex h-16 shrink-0 items-center justify-between gap-6 border-t border-border low:h-12">
+      <div className="-ml-3 flex max-sm:-mx-2 max-sm:flex-1 max-sm:justify-between">{own("guide", "Show me around", "figure.walk", deeds.lesson.start)}{own("tell", "Send feedback", "square.and.pencil", deeds.tell)}{own("link", "Copy a link", "location.fill", deeds.link)}</div>
       <ul className="flex gap-5 text-sm text-muted-foreground thumbs:hidden max-lg:hidden">
         {moves.map((m) => { const { says, keys, buttons } = MOVES[m], arrows = m === "scroll" && leads === "scroll" ? ["ArrowUp", "ArrowDown"] : keys; return (pad ? buttons : arrows).length > 0 && <Fragment key={m}>{tip(says, arrows, buttons)}</Fragment>; })}
         {tip("Close", ["Escape"], ["Gamepad_FaceButton_Right"])}
@@ -162,18 +162,19 @@ export const stands = (deeds: Deeds, { tab, id }: { tab: Tab; id?: string }): vo
 const Inside = ({ tab, inside, deeds }: { tab: Tab; inside: Inside; deeds: Deeds }) => {
   const go = useCallback((by: number) => deeds.sheet(TABS[(TABS.indexOf(tab) + by + TABS.length) % TABS.length]), [tab, deeds]);
   const page = useView("page");
+  useEffect(() => { document.querySelector(".chooses [data-active]")?.scrollIntoView({ block: "nearest", inline: "nearest" }); }, [tab]);
   useThumbs({ page: `${tab} ${page}`, inside, leads: leadsOf(tab, page), turn: go, felt: coded });
   const take = (s: Slot): void => { if (unmet(s)) { if (s.at) deeds.visit(...s.at); return; } if (barred(s)) return; deeds.sheet("none"); wheel.choose(s); };
   return (
     <Tabs value={tab} onValueChange={(v) => deeds.sheet(v as Tab)} className="mx-auto h-full w-full max-w-[84rem] gap-0 px-9 max-sm:px-4">
-      <header className="flex shrink-0 items-center gap-3 pt-6 pb-3">
+      <header className="flex shrink-0 items-center gap-3 pt-6 pb-3 max-lg:flex-wrap max-lg:gap-y-2 max-lg:pt-4 low:flex-nowrap low:pt-3 low:pb-1.5">
         <DialogTitle className="sr-only">{NAMES[tab].says}</DialogTitle>
-        <Hint action="lasttab" />
-        <TabsList variant="line" className="chooses h-10! gap-1 p-0">
+        <span className="contents max-lg:hidden low:hidden"><Hint action="lasttab" /></span>
+        <TabsList variant="line" className="chooses h-10! min-w-0 justify-start gap-1 overflow-x-auto p-0 [scrollbar-width:none] max-lg:order-last max-lg:w-full low:order-none low:w-auto low:flex-1">
           <Glide on="[data-active]" className="thumb rounded-full! bg-pressed! shadow-none!" />
-          {TABS.map((one) => <TabsTrigger key={one} value={one} aria-label={NAMES[one].says} className="h-10! flex-none gap-2 rounded-full px-4 text-[.9375rem] font-semibold relative z-1 bg-transparent! after:hidden data-active:text-foreground! max-wide:px-3"><Sf name={NAMES[one].symbol} className={"size-4.5 wide:hidden"} /><span className={cn(one !== tab && "max-wide:hidden", "max-sm:hidden")}>{NAMES[one].says}</span></TabsTrigger>)}
+          {TABS.map((one) => <TabsTrigger key={one} value={one} aria-label={NAMES[one].says} className="h-10! flex-none scroll-mx-10 gap-2 rounded-full px-4 text-[.9375rem] font-semibold relative z-1 bg-transparent! after:hidden data-active:text-foreground! max-wide:px-3"><Sf name={NAMES[one].symbol} className={"size-4.5 wide:hidden"} /><span className={cn(one !== tab && "max-wide:hidden")}>{NAMES[one].says}</span></TabsTrigger>)}
         </TabsList>
-        <Hint action="nexttab" />
+        <span className="contents max-lg:hidden low:hidden"><Hint action="nexttab" /></span>
         <span className="flex-1" />
         <Palette go={(to) => stands(deeds, to)} />
         <Balance />

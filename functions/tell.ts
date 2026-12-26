@@ -14,6 +14,15 @@ export const netOf = (ip: string): string => {
   const [head, tail] = ip.toLowerCase().split("::"), front = head.split(":").filter(Boolean), back = (tail ?? "").split(":").filter(Boolean);
   return [...front, ...Array.from({ length: tail === undefined ? 0 : 8 - front.length - back.length }, () => "0"), ...back].slice(0, 4).map((h) => h.replace(/^0+(?=.)/, "")).join(":");
 };
+/** Whoever sent a note may delete it. Its id is the proof: a random number that only the browser it came from knows. The answer is the same when there is no such note. */
+export const onRequestDelete = async ({ request, env: { NOTES } }: Asked): Promise<Response> => {
+  if (request.headers.get("origin") !== new URL(request.url).origin) return says(403, "from another page");
+  if (Number(request.headers.get("content-length") ?? LONG) >= 200) return says(413, "too long");
+  const text = await request.text(), id = told.shape.id.safeParse(((): unknown => { try { return (JSON.parse(text) as { id?: unknown } | null)?.id; } catch { return null; } })()).data;
+  if (!id) return says(422, "not a note");
+  await NOTES.prepare("delete from notes where id = ?").bind(id).run();
+  return says(200);
+};
 export const onRequestPost = async ({ request, env: { NOTES } }: Asked): Promise<Response> => {
   if (request.headers.get("origin") !== new URL(request.url).origin) return says(403, "from another page");
   if (Number(request.headers.get("content-length") ?? LONG + 1) > LONG) return says(413, "too long");

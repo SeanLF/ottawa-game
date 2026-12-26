@@ -1,4 +1,4 @@
-"""One look at the public page, served from dist-public: uv run --no-project --with playwright==1.66.1 python checks/open.py <picture.png>. Says what was missing, who else was asked, and where "Ask for a change" leads."""
+"""One look at the public page, served from dist-public: uv run --no-project --with playwright==1.66.1 python checks/open.py <picture.png>. Says what was missing, who else was asked, and where "Send feedback" leads."""
 import collections, json, os, subprocess, sys, time
 from urllib.parse import urlparse, parse_qs
 import page as P
