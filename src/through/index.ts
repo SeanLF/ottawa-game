@@ -9,7 +9,7 @@ import { finder, opened, type Through, type Walls } from "./open";
 import rules from "./through.json";
 
 const GLASS = 2, none = () => null;
-const bare = (t: Through): boolean => rules.bare.includes(t.house);
+const arched = (t: Through): boolean => rules.arched.includes(t.house), bare = (t: Through): boolean => rules.bare.includes(t.house) || arched(t);
 let given: Through[] = [], more: Through[] = [], all: Through[] = [], sides: number[] = [], walled: number[] = [], free: (x: number, y: number) => Through | null = none, rooms: (x: number, y: number) => Through | null = none;
 /** Takes the list of houses that streets and paths pass through. */
 export const pierce = (list: Through[]): Through[] => { given = list; gather(); return list; };
@@ -34,13 +34,13 @@ export const rooming = (scene: THREE.Object3D, list: Through[]): THREE.Group => 
   scene.add(group);
   const h = heap(), { wide, tall, glow } = rules.lamp;
   for (const t of list) {
-    lay(h, t.roof, WHITE, TODAY);
+    if (!arched(t)) lay(h, t.roof, WHITE, TODAY);
     lay(h, t.roof, BOARD, DREAM);
     for (const n of t.walls) sweep(h, nodesOf(n), [{ a: [0, "level", 0], b: [0, "top", 0], kind: ASHLAR }], bare(t) ? DREAM : BOTH, 0);
     for (const [x, y, foot, top] of t.posts) for (const [kind, show] of [[WHITE, TODAY], [OAK, DREAM]] as const) beam(h, [x - rules.post / 2, y, foot], [x + rules.post / 2, y, foot], rules.post, top - foot, kind, foot, show);
   }
   if (h.index.length) group.add(built(h));
-  const spots = list.flatMap((t) => t.lamps.map(([x, y]) => new THREE.Matrix4().makeTranslation(x, t.z - tall / 2, -y))), m = new THREE.InstancedMesh(new THREE.CylinderGeometry(wide / 2, wide / 2, tall, 20), new THREE.MeshBasicMaterial({ color: new THREE.Color(...(glow as [number, number, number])) }), spots.length);
+  const spots = list.filter((t) => !arched(t)).flatMap((t) => t.lamps.map(([x, y]) => new THREE.Matrix4().makeTranslation(x, t.z - tall / 2, -y))), m = new THREE.InstancedMesh(new THREE.CylinderGeometry(wide / 2, wide / 2, tall, 20), new THREE.MeshBasicMaterial({ color: new THREE.Color(...(glow as [number, number, number])) }), spots.length);
   spots.forEach((o, k) => { m.setMatrixAt(k, o); });
   m.computeBoundingSphere();
   group.add(m);

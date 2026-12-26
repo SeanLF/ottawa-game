@@ -96,18 +96,19 @@ vec3 sergeAt(vec2 at) {
   else if (vGarb > 9.5 && vGarb < 10.5) { float e = max(fwidth(at.x), 0.002); c = mix(GOLD, NAVY, smoothstep(0.055 - e, 0.055 + e, abs(at.x - 0.25))); }
   return c * weave;
 }
-const vec3 NIGHT = vec3(0.010, 0.014, 0.040), WHITE = vec3(0.78, 0.77, 0.74), SILVER = vec3(0.60, 0.61, 0.62);
-vec3 beltAt(vec2 at) { vec2 p = abs(vec2((at.x - 0.5) * 1.05, at.y * 2.0 - 1.0)); float box = max(p.x - 0.031, p.y - 0.023), e = max(fwidth(at.y * 2.0), 0.001); return mix(WHITE, SILVER * (1.0 - 0.45 * seamAt(box + 0.005, 0.0015)), 1.0 - smoothstep(-e, e, box)); }
+const vec3 NIGHT = vec3(0.010, 0.014, 0.040), WHITE = vec3(0.78, 0.77, 0.74), BUTTON = vec3(0.66, 0.43, 0.10);
+vec3 beltAt(vec2 at) { vec2 p = abs(vec2((at.x - 0.5) * 1.05, at.y * 2.0 - 1.0)); float box = max(p.x - 0.031, p.y - 0.023), e = max(fwidth(at.y * 2.0), 0.001); return mix(WHITE, BUTTON * (1.0 - 0.45 * seamAt(box + 0.005, 0.0015)), 1.0 - smoothstep(-e, e, box)); }
 float grainAt(vec2 at) { return fract(sin(dot(floor(at), vec2(12.98, 78.23))) * 43758.5); }
 vec3 guardAt(vec2 at) {
   vec3 c = vDye; float x = (at.x - 0.5) * 1.05, y = at.y * 2.0, e = max(fwidth(y), 0.001), weave = 0.95 + 0.05 * sin(at.x * 900.0) * sin(at.y * 1700.0);
   if (vGarb < 1.5) {
     c = mix(c, WHITE, seamAt(x - 0.021, 0.0022));
-    if (y > 1.10 && y < 1.484) c = mix(SILVER, c, smoothstep(0.0085, 0.0105, length(vec2(x, mod(y - 1.10, 0.048) - 0.024))));
+    if (y > 1.10 && y < 1.484) c = mix(BUTTON, c, smoothstep(0.0085, 0.0105, length(vec2(x, mod(y - 1.10, 0.048) - 0.024))));
     float trim = min(max(abs(abs(at.x - 0.5) - 0.25) * 1.05 - 0.034, 1.40 - y), 1.505 - y);
     c = mix(mix(c, NIGHT, 1.0 - smoothstep(-e, e, trim)), WHITE, seamAt(trim + 0.003, 0.0024));
   } else if (vGarb < 2.5) { float cuff = y - 0.86; c = mix(mix(c, NIGHT, smoothstep(-e, e, cuff)), WHITE, seamAt(cuff, 0.006)); }
   else if (vGarb < 3.5) c = beltAt(at);
+  else if (vGarb > 6.5 && vGarb < 7.5) { float along = fract(at.x * 34.0) - 0.5; c = BUTTON * (0.3 + 1.0 * smoothstep(0.2, 0.5, length(vec2(along * 1.5, (at.y - 0.5) * 2.4))) * (0.6 + 0.8 * abs(along))); weave = 1.0; }
   else if (vGarb > 5.5 && vGarb < 6.5) { c = vec3(0.007, 0.006, 0.006) + 0.016 * grainAt(vec2(at.x * 170.0, at.y * 26.0 + 9.0 * grainAt(vec2(at.x * 170.0, 3.0)))); weave = 1.0; }
   else if (vGarb > 8.5 && vGarb < 9.5) { c *= 0.55 + 0.45 * smoothstep(0.0, 0.015, at.y); weave = 1.0; }
   else if (vGarb > 9.5 && vGarb < 10.5) { float w = max(fwidth(at.x), 0.002); c = mix(vec3(0.50, 0.010, 0.014), NIGHT, smoothstep(0.016 - w, 0.016 + w, abs(at.x - 0.25))); }
