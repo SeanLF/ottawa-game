@@ -201,7 +201,7 @@ export const transit = async (scene: THREE.Scene, land: Ground) => {
       left.set(-f.dy, 0, -f.dx);
       up.crossVectors(ahead, left).normalize();
       place.makeBasis(left, up, ahead).setPosition(f.x, f.z + 0.02, -f.y);
-      const l: Look = { roll: b.roll, steer: Math.max(-0.7, Math.min(0.7, f.steer * 1.5)), door: Math.abs(b.now.door) > b.open ? b.now.door : b.open, bend: f.bend, brake: b.brake, sign: cell, turn: b.turn, seen: b.seen, seed: b.seed, load: b.load };
+      const l: Look = { roll: b.roll, steer: Math.max(-0.7, Math.min(0.7, f.steer * 1.5)), door: Math.abs(b.now.door) > b.open ? b.now.door : b.open, bend: f.bend, brake: b.brake, sign: cell, turn: b.turn, seen: b.seen, seed: b.seed, load: b.load, mine: his.id === b };
       if (his.id === b && his.part === k) { l.kept = his.kept; cabin.show(c.section, endsOf(b.kind.sections.length, k), place, l.door, false); }
       if (b.seen > 0.01) c.put(place, l, away);
       if (!k && beam.count < rules.most && uni.uNight.value > 0.05 && away < 260 && b.seen > 0.5) { beam.setMatrixAt(beam.count, ray.makeBasis(left.multiplyScalar(6.5), up, ahead.multiplyScalar(20)).setPosition(f.x + f.dx * 12.4, f.z + f.rise * 12.4 + 0.12, -(f.y + f.dy * 12.4))); beam.count += 1; }
