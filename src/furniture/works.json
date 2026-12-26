@@ -45,6 +45,17 @@
     "from": "Place: OpenStreetMap node 7292205410, on the wall behind it. The front of a tinsmith's house that was pulled down in 1961, set up again by Art Price in 1973: https://www.canada.ca/en/canadian-heritage/services/art-monuments/public-art/tin-house.html. Form after photos on Wikimedia Commons that were only looked at (29 December 2019, CC BY-SA 2.0). Its size is an estimate from the photo. The tree that hid it is only in the laser scan and not in the City's tree list, so it is left out."
   },
   {
+    "name": "Angel",
+    "at": [50.23, 947.81],
+    "face": 1.714,
+    "see": 200,
+    "near": 45,
+    "parts": [["angel"]],
+    "solid": [[0, 0, 0.42]],
+    "credit": {"at": [0.35, 0.95], "lines": ["Angel", "Artist unknown", "Cast iron"]},
+    "from": "Place: OpenStreetMap node 5933580840, Beaux-Arts Court. Cast iron, with a trumpet, once over the door of a cemetery chapel; the artist is not named: https://www.canada.ca/en/canadian-heritage/services/art-monuments/public-art/angel.html. Form after the photo on that page, which was only looked at. Size and stone foot are estimates: the photo shows neither."
+  },
+  {
     "name": "Our Shepherds",
     "at": [106.0, 871.8],
     "face": -0.927,
