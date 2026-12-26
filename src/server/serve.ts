@@ -24,7 +24,7 @@ const get = async (url: string, wait = 8000): Promise<unknown> => {
 const files = (dir: string, extensions: string[] = []): RequestHandler => sirv(dir, { dev: true, etag: true, extensions, setHeaders: (to) => { to.setHeader("cache-control", "no-cache"); } });
 const city = files(CITY, ["json"]), cache = files(CACHE), models = files(join(grow, "page/models")), rides = files(join(grow, "rides"), ["json"]), faces = files(join(CACHE, "faces"));
 const read = <T>(name: string): T => JSON.parse(readFileSync(join(CITY, name), "utf8")) as T, place = placed(read<Frame>("frame.json"));
-const packed = compression({ level: 5, filter: (from, to) => afar(from.headers) && compression.filter(from, to) }) as unknown as RequestHandler;
+const packed = compression({ level: 5, filter: (from, to) => afar(from.headers) && (compression.filter(from, to) || /\.(bin|bones|pose)$/.test(from.url ?? "")) }) as unknown as RequestHandler;
 const say = (to: ServerResponse, body: unknown, code = 200) => { to.writeHead(code, { "content-type": "application/json", "cache-control": "no-store" }).end(JSON.stringify(body)); };
 const held = { until: 0, sky: null as Live | null, going: null as Promise<void> | null };
 const sky = async (): Promise<Live | null> => {

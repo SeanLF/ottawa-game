@@ -21,6 +21,7 @@ import { lacksFronts } from "./design/fronts";
 import { gate } from "./city/stream";
 import { terrain } from "./city/terrain";
 import { input } from "./controls";
+import { probing } from "./probe";
 import { ask, CELL, drain, fresh, HALF, lean, lifts, me, name, sunWay, still, uni } from "./core";
 import { crashes } from "./crash";
 import { cursor, type Hit } from "./cursor";
@@ -374,7 +375,8 @@ const leave: typeof walker.leave = (x, y, down = true, more = {}) => {
 };
 const ui = chrome({ me, still, tiles: blocks, busy: city.busy, decks, go: leave, enter: walker.enter, there: (x, y) => (land.at(x, y) !== undefined ? true : !land.coming(x, y) && (beyond.now?.there(x, y) ?? false)), mall: halls, house: () => (inDoors() ? indoor?.at() ?? null : null), clearSpot: land.clearSpot, solid: land.solid, turn, tour: walker.trip, speed: walker.speed, street: () => walker.indoors()?.label(walker.eye() ?? 0) ?? put.books.named(me.x, me.y) ?? street, roads: ways, shown: () => curtain.phase === "open", share: () => curtain.share });
 known.catch(() => ui.broken());
-const nerd = stats(renderer, () => ({ blocks: blocks.size, growing: city.busy.size, built: city.took(), fronts: [...blocks.values()].filter((t) => t.fronts?.group).length, x: me.x, y: me.y, height: (walker.eye() ?? 0) + me.lift, speed: walker.speed(), scale: sharp, finished: beat.finished() })), log = report(renderer, still, buildOf(mine)), start = performance.now();
+const probe = probing({ asked: ask.has("probe"), minds: lean && !still });
+const nerd = stats(renderer, () => ({ blocks: blocks.size, growing: city.busy.size, built: city.took(), fronts: [...blocks.values()].filter((t) => t.fronts?.group).length, x: me.x, y: me.y, height: (walker.eye() ?? 0) + me.lift, speed: walker.speed(), scale: sharp, finished: beat.finished() })), log = report(renderer, still, buildOf(mine), probe.told), start = performance.now();
 input.on("stats", nerd.cycle);
 if (still) Object.assign(window, { lab: Object.assign(lab, { alarm, justice, shops: () => indoor?.shops() ?? [], now: () => uni.uT.value, happen, onHappen, knocks: () => knocks, traffic: () => wheels.now, people: () => crowd.now, takes, renderer, scene, homes, tiles: blocks, camera, THREE, hit, pointer, beat, me, land, solid: land.solid, wallAt, trip: walker.trip, walker, turn: walker.turn, drowned: walker.drowned, world, cast: shadows.drawn, sunWay, frost, seen }) });
 
@@ -522,7 +524,8 @@ const LIFE: readonly { name: string; out: boolean; part: (dt: number, out: boole
   } },
   { name: "flights", out: true, part: (dt) => { flights.now?.step(dt); } },
 ];
-const safe = fuses(reportError);
+const safe = fuses(reportError), FLAT = new THREE.MeshBasicMaterial({ color: 0x8899aa });
+let halved = false;
 beat.start(renderer, (now) => {
   nerd.begin();
   log.begin();
@@ -531,6 +534,9 @@ beat.start(renderer, (now) => {
   ahead -= (raw / 1000) * (1 - runs);
   uni.uT.value = (now - start) / 1000 + ahead;
   if (curtain.phase === "work") { prepare(raw, dt, now); return; }
+  probe.step(now / 1000, raw, curtain.phase === "open");
+  if (probe.lacks("half") !== halved) { halved = !halved; renderer.setPixelRatio(halved ? sharp / 2 : sharp); }
+  scene.overrideMaterial = probe.lacks("flat") ? FLAT : null;
   rest = calmly(now, me.look);
   drain(24, doors.room(), doors.time(rest));
   log.part("load");
@@ -554,22 +560,25 @@ beat.start(renderer, (now) => {
   safe("neon", () => { lights(now); }, undefined);
   safe("old", () => { olden(now); }, undefined);
   const up = indoor?.aloft() ? (walker.eye() ?? 0) - (land.height(me.x, me.y) ?? 0) : 0, cast = shadows.step(now, walker.eye() ?? 0, `${bare.toFixed(1)} ${doors.tide()} ${blocks.size} ${nearby} ${roofsUp()} ${put.mark()} ${props.changed()} ${knocks.mark()} ${gardens.now?.cells.size ?? 0} ${sands.now?.changed() ?? ""}`, up), out = indoor?.look(walker.eye() ?? 0) ?? true;
+  if (probe.lacks("shade")) renderer.shadowMap.needsUpdate = false;
   fit();
   log.part("pointer");
   if (now > awake) { awake = now + 60; survey(); }
+  if (!probe.lacks("city")) {
   if (doors.open() && out) safe("forest", () => { forest(camera, joined(shown().map((t) => (t.older ?? t).grove), gardens.now?.groves()), cast); }, undefined);
   const eye = (walker.indoors() && !up) || lab.whole ? null : camera; // a check asks for the whole city, also what lies behind him
   doors.look(eye, cast);
   props.look(eye, cast);
   if (out) safe("beyond", () => { beyond.now?.step(curtain.phase === "open" ? dt : AT_ONCE, shown(), walker.trip(), doors.ready, doors.open()); }, undefined);
   if (out) { safe("gardens", () => { gardens.now?.step(calm); }, undefined); safe("beaches", () => { sands.now?.step(uni.uT.value); }, undefined); }
+  }
   log.part("city");
-  for (const one of LIFE) if (out || !one.out) safe(one.name, () => { one.part(calm, out); }, undefined);
+  if (!probe.lacks("life")) for (const one of LIFE) if ((out || !one.out) && !((one.name === "crowd" || one.name === "wheels") && probe.lacks(one.name))) safe(one.name, () => { one.part(calm, out); }, undefined);
   log.part("people");
   const rush = walker.rush(), longer = 1 + (rush?.much ?? 0) * uni.uNight.value * 1.4;
   const clear = doors.step(raw, city.busy.keys(), grown, homes.state, rest);
   log.part("gate");
-  if (clear) log.draw(() => { doors.watch(() => { paint(now, longer); }); });
+  if (clear && !probe.lacks("paint")) log.draw(() => { doors.watch(() => { paint(now, longer); }); });
   streaks(rush?.much ?? walker.gusts(), 0.5 + Math.max(-0.35, Math.min(0.35, -Math.tan(rush?.aside ?? 0) * 0.5 / (camera.aspect * Math.tan(camera.fov * Math.PI / 360)))));
   cutting.drawn(now);
   tell.drawn();
