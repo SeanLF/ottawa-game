@@ -6,7 +6,7 @@ import { bright as mayShine } from "./neon/quiet";
 import told from "./signs.json";
 
 export type Sign = [ax: number, ay: number, bx: number, by: number, base: number, top: number, name: string, sort: string];
-interface Holder { i: number; j: number; signs?: Sign[]; sign: THREE.Mesh | null; group: THREE.Group }
+interface Holder { i: number; j: number; signs?: Sign[]; titles?: Sign[]; sign: THREE.Mesh | null; group: THREE.Group }
 /** The houses of src/houses: whether one stands here, and where names can stand on them. */
 export interface Fronts { at: At; boards: (i: number, j: number) => readonly Board[] | null }
 type Spot = [x: number, y: number, z: number];
@@ -98,9 +98,9 @@ const build = (list: Sign[], fronts: Fronts, boards: readonly Board[]) => {
 };
 /** Hangs the names of a block when the player is near. A name on its board needs no second one; where no board is, it hangs across the pavement. */
 export const signs = (tile: Holder, x: number, y: number, covers: At, fronts: Fronts, shown = true) => {
-  if (!tile.signs?.length) return;
+  if (!tile.signs?.length && !tile.titles?.length) return;
   const far = Math.hypot(Math.max(tile.i * CELL - x, 0, x - (tile.i + 1) * CELL), Math.max(tile.j * CELL - y, 0, y - (tile.j + 1) * CELL));
   if (tile.sign) tile.sign.visible = shown;
-  if (!tile.sign && far < NEAR && shown) { const list = tile.signs.filter(([ax, ay, bx, by]) => !covers((ax + bx) / 2, (ay + by) / 2)); const boards = fronts.boards(tile.i, tile.j); if (!list.length || !boards) return; tile.sign = build(list, fronts, boards); tile.group.add(tile.sign); }
+  if (!tile.sign && far < NEAR && shown) { const list = [...tile.signs ?? [], ...tile.titles ?? []].filter(([ax, ay, bx, by]) => !covers((ax + bx) / 2, (ay + by) / 2)); const boards = fronts.boards(tile.i, tile.j); if (!list.length || !boards) return; tile.sign = build(list, fronts, boards); tile.group.add(tile.sign); }
   else if (tile.sign && far > NEAR + 40) { tile.group.remove(tile.sign); tile.sign.userData.done(); tile.sign = null; }
 };

@@ -221,23 +221,24 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
       noise.bump(r);
     } else if (clock - bumped > bump.again && fault(r.own) === "dreams" && by?.yard && by.fleet === "cars" && !by.halt && !r.meek && far < bump.sees && r.v > 2 && by.v < 1 && r.gap < bump.from && r.gap > 2 && calm(r) && calm(by)) { bumped = clock; r.blind = clock + 6; }
   };
-  /** The one that is called: it takes the streets that lead there, and starts out of his sight. */
-  const send = (model: string, to: { x: number; y: number }, tried: readonly string[] = []): Ride | null => {
+  /** The one that is called: it takes the streets that lead there, and starts out of his sight. When one of its `homes` is near, it comes from there. */
+  const send = (model: string, to: { x: number; y: number }, homes: readonly { x: number; y: number }[] = [], tried: readonly string[] = []): Ride | null => {
     const kind = street.list.findIndex((v) => v.id === model), car = street.list[kind], paint = duty[model]?.paint, row = rescue.kinds[model as keyof typeof rescue.kinds], around = new Set<number>();
     if (kind < 0 || !paint || !row || street.slots.length < 1 + HELD) return null;
     for (let i = -1; i < 2; i += 1) for (let j = -1; j < 2; j += 1) for (const k of near.get(`${Math.floor(to.x / GRID) + i},${Math.floor(to.y / GRID) + j}`) ?? []) around.add(k);
     const goal = nearest(ways, around, to, rescue.near), path: Path = { at: [], up: [], far: [], pace: [] };
     const begins = ([way, forth]: Leg): number => Math.max(1, ways[way].lanes[forth ? 0 : 1]) - 1, laid = ([way, forth]: Leg): Path => { const line: Path = { at: [], up: [], far: [], pace: [] }; join(line, track(ways[way], forth, begins([way, forth]), false), ways[way], rules.cars); return line; };
     const starts = (far: number) => (leg: Leg, along: number): boolean => { if (tried.includes(`${leg} ${along}`)) return false; const line = laid(leg), end = line.far[line.far.length - 1]; if (!(end > along + 4) || crossings.tight.has(leg[0])) return false; const p = spot(line, along), off = Math.hypot(p.x - me.x, p.y - me.y), ahead2 = (p.x - me.x) * Math.cos(me.look) + (p.y - me.y) * Math.sin(me.look); return off > rescue.close && off < REACH && (off > far || ahead2 < off * 0.3 || !clearSight(p)) && height(p.x, p.y, p.up) !== null && free(p.x, p.y, 6); };
+    const home = homes.find((h) => Math.hypot(h.x - me.x, h.y - me.y) < REACH), doors = new Set(home && near.get(`${Math.floor(home.x / GRID)},${Math.floor(home.y / GRID)}`)), leaves = starts(rescue.from), out = (leg: Leg, along: number): boolean => { if (!home || !doors.has(leg[0])) return false; const p = spot(laid(leg), along); return Math.hypot(p.x - home.x, p.y - home.y) < rescue.yard && leaves(leg, along); };
     /** Where every street is in his sight it comes from farther away. */
-    const way = goal && (leads(ways, arms, goal, rescue, starts(150)) ?? leads(ways, arms, goal, { from: rescue.from / 2, to: rescue.to * 1.5 }, starts(rescue.from)));
+    const way = goal && ((home && leads(ways, arms, goal, { from: rescue.from / 2, to: rescue.home }, out)) ?? leads(ways, arms, goal, rescue, starts(150)) ?? leads(ways, arms, goal, { from: rescue.from / 2, to: rescue.to * 1.5 }, starts(rescue.from)));
     if (!way) return null;
     const [first] = way.route;
     Object.assign(path, laid(first));
     const p = spot(path, way.along), z = height(p.x, p.y, p.up) ?? 0;
     const r: Ride = { fleet: "cars", kind, path, s: way.along, v: p.pace * 0.7, way: first[0], forth: first[1], lane: begins(first), paint: new THREE.Color(paint), front: car.front, rear: car.rear, wide: Math.min(car.wide, 2.75) - 0.3, tall: car.tall, model, gap: 99, lead: 0, wait: 0, x: p.x, y: p.y, z, dx: p.dx, dy: p.dy, move: start(Math.atan2(p.dy, p.dx), chance()), rider: null, draw: -1, look: Math.floor(chance() * 4), yard: street, crew: null, leg: 0, file: 0, off: 0, slide: 0, goal: 0, calm: Infinity, peek: 0, turned: -9, rang: -9, gates: [], seen: way.along, by: null, own: Math.floor(chance() * 4096), nerve: unshaken(), turn: null, over: 0, left: false, open: 0, legs: [{ key: first[0] * 2 + Number(first[1]), lane: begins(first), end: path.far[path.far.length - 1] }], call: { route: way.route, ...to, stops: row.stops, rest: null, held: 0, there: false } };
     while (extend(r) && unknown(r));
-    if (pocket(r, crossings)) return tried.length < TRIED ? send(model, to, [...tried, `${first} ${way.along}`]) : null;
+    if (pocket(r, crossings)) return tried.length < TRIED ? send(model, to, homes, [...tried, `${first} ${way.along}`]) : null;
     r.draw = street.slots.pop() ?? -1;
     rides.push(r);
     lay(r.x, r.y, r.z, 2, r);

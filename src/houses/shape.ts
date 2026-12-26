@@ -15,6 +15,7 @@ const storey = z.strictObject({
 const unit = z.strictObject({
   kind: z.enum(["shop", "door", "arch", "window", "wall", "gate"]), wide: z.number().positive().default(1), n: z.int().min(1).default(1),
   tone: tone.optional(), sign: tone.optional(), awning: tone.optional(), /** `wood`: closed wooden doors under the round of an arch. */ door: z.enum(["none", "left", "middle", "right", "wood"]).default("none"),
+  /** A gate this high is a door for vehicles, in panels with a row of panes. */ tall: z.number().positive().optional(),
 });
 /** A bay window over the storeys `from` to `to`, the ground floor being 0. `at` is its middle as a share of the front, `cut` how much its side walls lean: 0 is a box. */
 const bay = z.strictObject({
