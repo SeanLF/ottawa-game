@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { recipe } from "../you/recipe.ts";
+import table from "./stored.json" with { type: "json" };
 import { type Bundle, cloakroom, HERE, MOST, pack, read, type Store, TRAVELS, unpack } from "./hand.ts";
 
 const me: Bundle["me"] = { x: 10.4, y: 7.8, look: -2.6, tilt: 0.1, lift: 0, dream: 1, indoors: null };
@@ -82,7 +83,6 @@ test("money from both names comes together, and a window from before the purse t
   move(cupboard({ [HERE]: "1" }), empty, 2);
   assert.equal(empty.getItem("purse"), null);
 });
-const YOUNGER = ["aerobatics", "dialled", "discovered", "everything", "ease", "favourites", "feats", "garage", "goose best", "on air", "quick", "saves", "sent notes", "skills", "skipped", "station", "welcomed", "zombies"];
 test("a window from before the achievements and the best round leaves the ones he has", () => {
   const old = cupboard({ [HERE]: "5", world: "old" }), newer = cupboard({ [HERE]: "1", feats: "{\"won\":{\"sky\":1}}", zombies: "{\"lasts\":90,\"hits\":4}" });
   move(old, newer, 6);
@@ -95,7 +95,7 @@ test("everything the page stores under its name travels, but for what is younger
     const code = readFileSync(new URL(file, root), "utf8");
     for (const [, words, name] of code.matchAll(/localStorage\.(?:get|set)Item\((?:"([^"]+)"|(\w+))/g)) stored.add(words ?? new RegExp(`\\b${name} = "([^"]+)"`).exec(code)?.[1] ?? (name === "HERE" ? HERE : `${name} in ${file}`));
   }
-  assert.deepEqual([...stored].filter((k) => k !== HERE).sort(), [...TRAVELS, ...YOUNGER].sort());
+  assert.deepEqual([...stored].sort(), table.map((r) => r.key).sort());
 });
 test("somebody saved before there were costumes and ages keeps his face, his own clothes and his age", () => {
   const who = { body: "woman", face: "Female_Adult_08", skin: "own", hair: "Female_Adult_08", hairColour: "own", eyes: "own", beard: "own", glasses: true, top: "Female_Adult_09", topColour: "own", trousers: "Female_Adult_09", trousersColour: "own" }, to = cupboard();

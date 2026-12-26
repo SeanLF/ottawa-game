@@ -15,6 +15,7 @@ import { Hint } from "./thumbs";
 import { Button } from "./ui/button";
 import { see, show, useView } from "./view";
 import { crowd } from "../shell/here.ts";
+import { Export, Import, Stored } from "./transfer";
 import { newer } from "../shell/newer.ts";
 
 const FOCUS = "outline-none in-data-[by=keys]:focus:ringing", SAID = 2500, URL_IN = /(https?:\/\/[^\s,)]+[^\s,).])/;
@@ -31,7 +32,7 @@ const Back = ({ says }: { says: string }) => (
 const Card = ({ s, first, open, turn }: { s: Save; first: boolean; open: boolean; turn: (id: string) => void }) => (
   <li className="overflow-hidden rounded-2xl bg-muted">
     <div className="relative aspect-video">
-      <img src={s.picture} alt="" draggable={false} className={cn("size-full object-cover transition-[filter] duration-150", open && "brightness-45")} />
+      {s.picture && <img src={s.picture} alt="" draggable={false} className={cn("size-full object-cover transition-[filter] duration-150", open && "brightness-45")} />}
       {open
         ? <div className="absolute inset-0 flex items-center justify-center gap-2.5"><Button autoFocus onClick={() => saves.load(s)} className={cn("h-10 rounded-full bg-white px-5 text-[.9375rem] font-semibold text-black hover:bg-white/90", FOCUS)}>Load</Button><Button variant="ghost" onClick={() => { turn(""); saves.drop(s.id); }} className={cn("h-10 rounded-full bg-white/20 px-5 text-[.9375rem] font-semibold text-white hover:bg-white/30 hover:text-white", FOCUS)}>Delete</Button></div>
         : <button type="button" aria-current={first || undefined} aria-label={`${s.place}, ${since(s.at, Date.now())}`} onClick={() => turn(s.id)} className={cn("absolute inset-0 rounded-2xl", FOCUS)} />}
@@ -100,6 +101,9 @@ export const useRows = (go: () => void, inside: boolean): Row[] => {
     ...(inside ? [{ id: "save", says: saved ? "Saved" : "Save", symbol: saved ? "checkmark" : "square.and.arrow.down.fill", line: full ? `All ${MOST} places are taken. Delete one under Load.` : "Save your location, money, clothes and skills.", off: full, run: save }] : []),
     { id: "load", says: "Load", symbol: "tray.full.fill", line: many ? `${many} saved` : "Nothing saved yet", off: !many, run: () => { from = "load"; show("page", "load"); } },
     { id: "fresh", says: "New game", symbol: "arrow.counterclockwise", line: "Start at Parliament Hill with no skills. Your current game is saved.", run: saves.fresh },
+    { id: "export", says: "Export my game", symbol: "arrow.up.to.line", line: "Take your game to another browser or computer.", run: () => { from = "export"; show("page", "export"); } },
+    { id: "import", says: "Import a game", symbol: "arrow.down.to.line", line: "Go on with a game that you exported. Your saves here stay.", run: () => { from = "import"; show("page", "import"); } },
+    { id: "stored", says: "Saved in this browser", symbol: "shippingbox.fill", line: "See what is kept and how much room it takes. Delete what you no longer want.", run: () => { from = "stored"; show("page", "stored"); } },
     { id: "about", says: "About", symbol: "questionmark", line: "", run: () => { from = "about"; show("page", "about"); } },
     { id: "credits", says: "Credits", symbol: "text.book.closed.fill", line: "", run: () => { from = "credits"; left = ""; show("page", "credits"); } },
     ...(inside ? [{ id: "quit", says: "Quit", symbol: "power", line: "Your game is saved.", run: saves.quit }] : []),
@@ -112,7 +116,7 @@ export const Rows = ({ rows, className }: { rows: Row[]; className?: string }) =
       <span className="min-w-0"><b className="block text-lg leading-6 font-semibold">{r.says}</b>{r.line && <span className="block text-sm leading-4.5 text-pretty opacity-65">{r.line}</span>}</span>
     </button></li>))}</ul>
 );
-export const Behind = () => { const page = useView("page"); return page === "load" ? <Loads /> : page.startsWith("credits") ? <Credits key={page} at={page.slice(8)} /> : page === "about" ? <About /> : null; };
+export const Behind = () => { const page = useView("page"); return page === "export" ? <><Back says="Export my game" /><Export /></> : page === "import" ? <><Back says="Import a game" /><Import /></> : page === "stored" ? <><Back says="Saved in this browser" /><Stored /></> : page === "load" ? <Loads /> : page.startsWith("credits") ? <Credits key={page} at={page.slice(8)} /> : page === "about" ? <About /> : null; };
 const Pill = ({ says, run, className }: { says: string; run: () => void; className?: string }) => <Button variant="ghost" onClick={run} className={cn("h-10 rounded-full bg-muted px-5 text-[.9375rem] font-semibold", FOCUS, className)}>{says}</Button>;
 /** How many have the game open now. Nothing while nobody knows. */
 export const Here = ({ className }: { className?: string }) => { const n = useSyncExternalStore(crowd.on, crowd.get); return n ? <p className={cn("flex items-center gap-2 px-4 text-sm", className)}><span className="size-2 rounded-full bg-[#30a852]" />{n > 1 ? `${n} people playing now` : "Only you right now"}</p> : null; };

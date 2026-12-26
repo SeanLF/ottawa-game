@@ -9,7 +9,7 @@ export const falls = (age: number): Fall => {
   const over = Math.max(0, Math.min(1, (age - KNEES) / (GROUND - KNEES))), bounce = age > GROUND ? 0.035 * Math.abs(Math.sin((age - GROUND) * 11)) * Math.exp(-(age - GROUND) * 7) : 0;
   return { high: 1 - (1 - KNEELS) * smooth(age / KNEES) - (KNEELS - LIES) * over * over + bounce, roll: ROLL * over * over, tilt: 0.3 * smooth(age / KNEES) * (1 - smooth(over)) + 0.12 * smooth(over), card: age > CARD };
 };
-const record = z.strictObject({ wave: z.number().int().positive().default(1), lasts: z.number().nonnegative(), hits: z.number().int().nonnegative(), run: z.number().int().nonnegative().default(0) });
+export const record = z.strictObject({ wave: z.number().int().positive().default(1), lasts: z.number().nonnegative(), hits: z.number().int().nonnegative(), run: z.number().int().nonnegative().default(0) });
 export type Best = z.infer<typeof record>;
 /** The better of two rounds: the one that got to the later wave, then the longer one, then the one with more hits. */
 export const better = (was: Best | null, now: Best): Best => (!was || (now.wave - was.wave || now.lasts - was.lasts || now.hits - was.hits) > 0 ? now : was);

@@ -8,18 +8,19 @@ import type { Side } from "./guide.ts";
 import { Kbd } from "./ui/kbd";
 import { useView } from "./view";
 import { PUBLIC } from "../ways.ts";
-import { pictureOf } from "./open.ts";
+import { buttonPicture, pictureOf } from "./open.ts";
 
 /** Apple's symbols may not be passed on, so the public page draws free ones. */
 const symbols: Record<string, string> = PUBLIC ? {} : import.meta.glob<string>("./symbols/*.png", { query: "?inline", import: "default", eager: true });
 const symbolOf = (name: string): string => (PUBLIC ? pictureOf(name) : symbols[`./symbols/${name}.png`]);
-export const Sf = ({ name, label, className, ref }: { name: string; label?: string; className?: string; ref?: (e: SVGSVGElement | null) => void }) => (
-  <svg viewBox="0 0 1 1" ref={ref} className={cn("sf size-5", className)} style={{ "--symbol": `url("${symbolOf(name)}")` } as CSSProperties} {...(label ? { role: "img", "aria-label": label } : { "aria-hidden": true })}><rect width="1" height="1" /></svg>
+interface Picture { label?: string; className?: string; ref?: (e: SVGSVGElement | null) => void }
+const Shape = ({ url, label, className, ref }: Picture & { url: string }) => (
+  <svg viewBox="0 0 1 1" ref={ref} className={cn("sf size-5", className)} style={{ "--symbol": `url("${url}")` } as CSSProperties} {...(label ? { role: "img", "aria-label": label } : { "aria-hidden": true })}><rect width="1" height="1" /></svg>
 );
-/** The buttons of which the public page can draw a filled one. */
-const CUT = /\.(?:circle|horizontal)\.fill$/;
-/** `solid`: the filled one, for buttons, where a thin ring gets lost. */
-export const PadGlyph = ({ k, solid = false, className }: { k: PadKey; solid?: boolean; className?: string }) => { const glyph = glyphs[useView("family")][k], full = glyph && `${glyph[0]}.fill`; return glyph ? <Sf name={solid && full && (PUBLIC ? CUT.test(full) : `./symbols/${full}.png` in symbols) ? full : glyph[0]} label={glyph[1]} className={className} /> : null; };
+export const Sf = ({ name, ...more }: Picture & { name: string }) => <Shape url={symbolOf(name)} {...more} />;
+export const PadGlyph = ({ k, className }: { k: PadKey; className?: string }) => { const glyph = glyphs[useView("family")][k]; return glyph ? <Shape url={buttonPicture(glyph[0])} label={glyph[1]} className={className} /> : null; };
+/** The whole cross, for what works in every direction. */
+const Cross = ({ label, className }: Picture) => <Shape url={buttonPicture("dpad")} label={label} className={className} />;
 const caps: Record<string, string> = { ArrowLeft: "←", ArrowUp: "↑", ArrowDown: "↓", ArrowRight: "→", ShiftLeft: "Shift", ShiftRight: "Shift", Escape: "Esc" };
 export const cap = (k: string) => caps[keyName(k)] ?? keyName(k).replace(/^(Key|Digit)/, "");
 export const Cue = ({ action, className }: { action: string; className?: string }) => {
@@ -29,7 +30,7 @@ export const Cue = ({ action, className }: { action: string; className?: string 
 /** What one hand can do, on a pill: its buttons and one word. The word is the control's own unless another is given. */
 export const Hint = ({ actions, says }: { actions: string[]; says?: string }) => {
   const all = useView("keys"), family = useView("family"), of = actions.map((a) => all.find((c) => c.action === a)).filter((c) => c !== undefined);
-  return <span className="flex h-8 items-center gap-1.5 text-[0.8125rem] font-medium whitespace-nowrap">{of.map((c) => { const k = keyOn(family, c.gamepad); return k ? <PadGlyph key={c.action} k={k} className="size-5.5" /> : <Sf key={c.action} name="dpad" className="size-5.5" />; })}{says ?? of[0]?.says}</span>;
+  return <span className="flex h-8 items-center gap-1.5 text-[0.8125rem] font-medium whitespace-nowrap">{of.map((c) => { const k = keyOn(family, c.gamepad); return k ? <PadGlyph key={c.action} k={k} className="size-5.5" /> : <Cross key={c.action} className="size-5.5" />; })}{says ?? of[0]?.says}</span>;
 };
 export const Shown = ({ on, className, children }: { on: boolean; className?: string; children: ReactNode }) => <span aria-hidden={!on} className={cn("flex transition-opacity duration-150", !on && "opacity-0", className)}>{children}</span>;
 export const Keys = ({ action, className }: { action: string; className?: string }) => {
@@ -51,7 +52,7 @@ export const Slot = ({ action, side }: { action: string; side?: Side }) => {
   const device = useView("device"), pad = device === "pad", family = useView("family"), all = [...useView("keys"), ...deeper(family)].filter((c) => c.action === action);
   if (pad) {
     const keys = all.flatMap((c) => c.gamepad), k = keyOn(family, keys);
-    return k ? <PadGlyph k={k} className={big} /> : keys.some((one) => one.startsWith("Gamepad_DPad")) ? <Sf name="dpad" label="D-pad" className={big} /> : null;
+    return k ? <PadGlyph k={k} className={big} /> : keys.some((one) => one.startsWith("Gamepad_DPad")) ? <Cross label="D-pad" className={big} /> : null;
   }
   if (device === "touch") return null;
   const c = all.find((one) => one.keyboard.length);

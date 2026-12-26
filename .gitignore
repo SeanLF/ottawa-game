@@ -9,3 +9,4 @@ mirror/profile*
 mirror/chrome.txt
 mirror/trial.txt
 .wrangler
+.move-home/

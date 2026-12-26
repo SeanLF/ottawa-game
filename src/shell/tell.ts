@@ -18,6 +18,7 @@ import { frame, machine, written as listed } from "./details.ts";
 import type { Told } from "./told.ts";
 import { sent } from "./mine.ts";
 import { addressOf } from "./link.ts";
+import { left } from "../saves/left.ts";
 
 type Wished = Extract<Asked, { kind: "wish" }>["value"] & object;
 type Spot = Pick<Wished, "x" | "y" | "z" | "on" | "building" | "thing"> & { what: string };
@@ -28,7 +29,7 @@ const SKY = 40, WIDE = 1600, GOOD = 0.85, SLACK = 1.5, FAR = 700, CROWD = 300, B
 const later = (): Partial<Draft> => { try { return JSON.parse(localStorage.getItem(LATER) ?? "{}") as Partial<Draft>; } catch { return {}; } };
 let state: State = { open: false, aims: false, pin: null, busy: false, wrong: "", draft: "", again: false, sent: null, name: "", adds: false, id: "", ...later() }, due = false, touched = -Infinity, ways: Ways | null = null, waiting: ((jpeg: Blob | null) => void) | null = null, turn = 0;
 const set = (more: Partial<State>): void => { state = { ...state, ...more }; ears.forEach((f) => { f(); }); };
-const keep = (): void => { const { draft, pin, again, name } = state; try { if (draft.trim() || name) localStorage.setItem(LATER, JSON.stringify({ draft, pin, again, name })); else localStorage.removeItem(LATER); } catch (e) { console.warn("no room for the unfinished note", String(e)); } };
+const keep = (): void => { if (left.now) return; const { draft, pin, again, name } = state; try { if (draft.trim() || name) localStorage.setItem(LATER, JSON.stringify({ draft, pin, again, name })); else localStorage.removeItem(LATER); } catch (e) { console.warn("no room for the unfinished note", String(e)); } };
 const round = (v: number, by = 100): number => Math.round(v * by) / by;
 
 const readable = (id: string): string => { const model = live.get().thing[id]?.model.split("/").pop()?.replaceAll(/[-_]/g, " ") ?? id; return model.charAt(0).toUpperCase() + model.slice(1); };
