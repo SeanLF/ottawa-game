@@ -9,6 +9,9 @@ export interface Kind { id: string; for: string[]; called?: string[]; trade: str
 export const kinds = table.kinds as readonly Kind[];
 /** The cities whose shops have rooms. The houses of the others have fronts and doors of their own, which these rooms do not know yet. */
 export const cities = table.cities as readonly string[];
+type Outline = Point[][];
+/** The ground that the shops of the streets leave alone; null while that is not known, and in a city whose shops have no rooms. It asks for the outline of the Rideau Centre and never for the centre: that one is built only when he comes near it, and a shop across the city must not wait for it. */
+export const claimed = (style: string, centre: Outline | null, halls: readonly Outline[]): readonly Outline[] | null => (centre && cities.includes(style) ? [centre, ...halls] : null);
 /** The room behind a shop front. Its own frame: x to the right as he comes in, y into the house from the wall. */
 export interface Premise { id: string; name: string; sort: string; kind: Kind; own: number; at: Point; /** The way in, in radians. */ facing: number; street: number; half: number; deep: number; high: number; /** The top of its window over the street. */ head: number; seed: number }
 export interface City { fronts: readonly Front[]; houses: readonly House[]; /** The height of the ground, or null where nothing is known. */ ground: (x: number, y: number) => number | null; /** Whether a place is taken: another house stands there, or a hall that has its own doors. */ shut: (x: number, y: number, but: number) => boolean }
