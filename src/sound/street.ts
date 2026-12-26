@@ -18,7 +18,7 @@ export const sortOf = (r: Rolls, past: boolean): Sort | null => {
   return r.fleet === undefined || r.fleet === "buses" || r.fleet === "ploughs" || (r.tall ?? 0) > TALL ? "heavy" : r.fleet === "cars" ? "car" : null;
 };
 /** How many of a sort he hears at once, from how far, and how near two places have to be to be the same vehicle, in metres. Together with his own feet and the crowd they stay below the sixteen voices of voices.ts. */
-const MOST: Record<Sort, readonly [many: number, far: number, same: number]> = { car: [3, 45, 7], heavy: [2, 55, 9], train: [1, 80, 45], tram: [1, 70, 14], cart: [2, 34, 6], bike: [1, 9, 4] };
+const MOST: Record<Sort, readonly [many: number, far: number, same: number]> = { car: [3, 45, 7], heavy: [1, 55, 9], train: [1, 80, 45], tram: [1, 70, 14], cart: [2, 34, 6], bike: [1, 9, 4] };
 const BEAT = 0.1, SOUND = 340, STILL = 0.4, TURNS = 0.3, AGAIN = 4, OUT = 0.03, STARTS = 0.35, SNOW = 0.35, NEAR = 14, FAST = 14;
 /** The nearest ones, the nearest first. */
 export const nearest = <T extends { x: number; y: number }>(all: readonly T[], x: number, y: number, many: number, far: number): T[] => {
