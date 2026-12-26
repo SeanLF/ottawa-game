@@ -20,7 +20,7 @@ class Read(osmium.SimpleHandler):
 Read().apply_file(str(GROW/"cache/region/ottawa.osm.pbf"),locations=True)
 lines=[(shapely.LineString(local(a)),t) for a,t in lines]; T=shapely.STRtree([l for l,_ in lines])
 def ground(x,y):
-    i,j=math.floor(x/128),math.floor(y/128); g=np.frombuffer(base64.b64decode(json.loads((GROW/f"cache/t33_{i}_{j}.json").read_text())["ground"]),"<f4").reshape(65,65); u,v=(x-i*128)/2,(y-j*128)/2; a,b=min(63,int(u)),min(63,int(v)); u-=a; v-=b
+    i,j=math.floor(x/128),math.floor(y/128); g=np.frombuffer(base64.b64decode(json.loads((GROW/f"cache/t35_{i}_{j}.json").read_text())["ground"]),"<f4").reshape(65,65); u,v=(x-i*128)/2,(y-j*128)/2; a,b=min(63,int(u)),min(63,int(v)); u-=a; v-=b
     return float((g[b,a]*(1-u)+g[b,a+1]*u)*(1-v)+(g[b+1,a]*(1-u)+g[b+1,a+1]*u)*v)
 out=[]
 for i,at,t,stop in rows:

@@ -13,7 +13,7 @@ def line(own):
 BLOCKS={}
 def block(i,j):
     if (i,j) not in BLOCKS:
-        d=json.loads((GROW/f"cache/t33_{i}_{j}.json").read_text()); BLOCKS[i,j]=np.frombuffer(base64.b64decode(d["ground"]),"<f4").reshape(d["n"],d["n"])
+        d=json.loads((GROW/f"cache/t35_{i}_{j}.json").read_text()); BLOCKS[i,j]=np.frombuffer(base64.b64decode(d["ground"]),"<f4").reshape(d["n"],d["n"])
     return BLOCKS[i,j]
 def ground(x,y):
     """The ground as the page draws it, the higher one of the two ways to cut a square into triangles."""
