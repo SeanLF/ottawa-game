@@ -9,8 +9,10 @@ import { placeRules } from "./register.ts";
 export interface Place extends Spot { name: string }
 const hill = [limits.open["Parliament Hill"] as [number, number][]];
 
-export const protectedPlace = (at: Spot): boolean =>
-  byGrave(at, placeRules.memorial) || within(hill, at.x, at.y);
+/** Beside the Tomb no game is played. */
+export const solemn = (at: Spot): boolean => byGrave(at);
+/** Round the memorial and on the Hill a game goes on, but no shot of his touches a passer-by. */
+export const shielded = (at: Spot): boolean => byGrave(at, placeRules.memorial) || within(hill, at.x, at.y);
 
 export const distance = (a: Spot, b: Spot): number => Math.hypot(a.x - b.x, a.y - b.y);
 
@@ -24,7 +26,7 @@ export interface Streets {
 }
 
 const REACHES = [60, 120, 240, 480, 960];
-/** Where a game goes on, for somebody who stands in a protected place: about the nearest street outside it. */
+/** Where a game goes on, for somebody who stands beside the Tomb: about the nearest street outside it. */
 export const wayOut = (site: Streets, from: Spot): Place | null => {
   for (const far of REACHES) { const at = choosePlace(site, from, [0, far]); if (at) return at; }
   return null;
@@ -40,7 +42,7 @@ export const choosePlace = (site: Streets, from: Spot, [near, far]: readonly [nu
     const { cut } = marked(line, Array.from({ length: Math.floor(long / placeRules.sample) }, (_, i) => (i + 1) * placeRules.sample));
     for (let i = 0; i < cut.length; i += 2) {
       const at = { x: cut[i], y: cut[i + 1] }, span = distance(at, from), price = Math.abs(span - preference);
-      if (span < near || span > far || price >= cost || protectedPlace(at) || visited.some((p) => distance(p, at) < placeRules.separation)) continue;
+      if (span < near || span > far || price >= cost || solemn(at) || visited.some((p) => distance(p, at) < placeRules.separation)) continue;
       if (!site.built(at.x, at.y) || !site.free(at.x, at.y) || site.water(at.x, at.y) || site.highway(at.x, at.y) || !reachable(at)) continue;
       const name = streetAt(site.names, at.x, at.y);
       if (name) { best = { ...at, name }; cost = price; }

@@ -7,7 +7,7 @@ import type { Front } from "../shelter";
 import { type Field, field, kept } from "./field.ts";
 import type { Spot } from "./hunt.ts";
 import { type Eye, lair, sees } from "./lair.ts";
-import { choosePlace, distance, protectedPlace, type Place } from "../places.ts";
+import { choosePlace, distance, solemn, type Place } from "../places.ts";
 import { placeRules } from "../register.ts";
 import { begins, countOf, due, flows, owes, sent, type Tide, waveAt, waveCenter, whichOf } from "./tide.ts";
 
@@ -18,7 +18,7 @@ interface Rules { rest: number; near: number; far: number; lost: number; cap: nu
 interface Site { stage: Stage; crowd: Folk; rules: Rules; waves: readonly Wave[]; first: number; /** Begins with the pause, for a look at it. */ quiet?: boolean; /** Grown people who can still turn. */ well: () => Person[]; /** One more of them is there, of this sort. */ enters: (p: Person, sort: string) => void }
 /** Brings them on: which wave it is, who comes next, from where, and the way each of them takes to him. */
 export const horde = ({ stage, crowd, rules, waves, first, quiet, well, enters }: Site) => {
-  const lately: number[] = [], ground = kept((x, y) => stage.built(x, y) && stage.free(x, y) && !stage.highway(x, y) && !protectedPlace({ x, y })), ids = new Set<string>(), used: string[] = [];
+  const lately: number[] = [], ground = kept((x, y) => stage.built(x, y) && stage.free(x, y) && !stage.highway(x, y) && !solemn({ x, y })), ids = new Set<string>(), used: string[] = [];
   const frustum = new Frustum(), matrix = new Matrix4(), body = new Sphere(new Vector3(), 2);
   const seen = (x: number, y: number): boolean => {
     const camera = stage.view?.camera;
@@ -41,7 +41,7 @@ export const horde = ({ stage, crowd, rules, waves, first, quiet, well, enters }
     const names = [...ids].filter((id) => !used.slice(used.length - Math.min(used.length, Math.floor(ids.size / 2))).includes(id));
     const id = names[Math.floor(Math.random() * names.length)];
     const allowed = (x: number, y: number): boolean => stage.free(x, y) && stage.built(x, y) && !stage.highway(x, y)
-      && !protectedPlace({ x, y }) && distance(you, { x, y }) >= rules.near && !seen(x, y);
+      && !solemn({ x, y }) && distance(you, { x, y }) >= rules.near && !seen(x, y);
     const center = !behind && anchor && distance(anchor, you) <= rules.arrival ? anchor : you;
     const origin = center === you ? here : (fixed ??= field(ground.free, center.x, center.y, rules.far));
     const at = id === undefined ? null : lair(origin, eye, doors(center),
@@ -73,7 +73,7 @@ export const horde = ({ stage, crowd, rules, waves, first, quiet, well, enters }
         destination = null;
         searched = -Infinity;
       }
-      if (protectedPlace(you)) return;
+      if (solemn(you)) return;
       redraw(t, you);
       if (left && (t - routed > STALE || !route)) {
         route = field(ground.free, you.x, you.y, rules.lost, placeRules.routeCell, rules.lost * 2);

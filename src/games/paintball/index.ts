@@ -22,7 +22,7 @@ import { noise } from "./noise";
 import { type Mark, players, type Rules } from "./players";
 import { splats } from "./splats";
 import { flags, holdFlag } from "./flags.ts";
-import { choosePlace, distance, protectedPlace, type Place } from "../places.ts";
+import { choosePlace, distance, type Place, solemn, shielded } from "../places.ts";
 import { placeRules } from "../register.ts";
 import { field, type Field } from "../zombies/field.ts";
 import { marker } from "../marker.ts";
@@ -42,7 +42,7 @@ export const start: Module["start"] = async (stage, row) => {
   let origin = { x: me.x, y: me.y };
   const chain: { place: Place; map: Field }[] = [];
   let match = preview ? { ...flags(1), score: [1, 0] as const } : flags(), planned = -Infinity;
-  const open = (x: number, y: number): boolean => stage.built(x, y) && stage.free(x, y) && !stage.highway(x, y) && !protectedPlace({ x, y });
+  const open = (x: number, y: number): boolean => stage.built(x, y) && stage.free(x, y) && !stage.highway(x, y) && !solemn({ x, y });
   const route = (p: Place): Field => field(open, p.x, p.y, n.placeFar + n.starts, placeRules.routeCell, 2 * n.placeFar);
   const target = () => chain[match.place];
   const pick = (t: number): void => {
@@ -80,7 +80,7 @@ export const start: Module["start"] = async (stage, row) => {
   const amuse = (x: number, y: number, room: number): void => {
     const t = uni.uT.value;
     for (const p of crowd.people) {
-      if (protectedPlace(p) || Math.abs(p.x - x) > room || Math.abs(p.y - y) > room || all.is(p) || crowd.parts.get(p)?.lead || crowd.parts.get(p)?.shown === "pram") continue;
+      if (solemn(p) || Math.abs(p.x - x) > room || Math.abs(p.y - y) > room || all.is(p) || crowd.parts.get(p)?.lead || crowd.parts.get(p)?.shown === "pram") continue;
       const was = fun.get(p);
       if (was && t - was.since < AGAIN) continue;
       const small = crowd.child(p), cross = !small && p.own % 3 === 0;
@@ -97,24 +97,24 @@ export const start: Module["start"] = async (stage, row) => {
   });
   await view.warm([...paint.all, ...air.all, ...mist.all, ...glass.all, ...all.all]);
   const meets = (from: Triple, way: Triple, far: number, shot: Shot): boolean => {
-    if (protectedPlace({ x: from[0], y: from[1] })) return true;
-    const foes = all.marks(shot.team ? 0 : 1), you = shot.team === 1 && !mine() && !protectedPlace(me) && uni.uT.value >= safeUntil ? stage.player() : null, t = uni.uT.value;
+    if (solemn({ x: from[0], y: from[1] })) return true;
+    const foes = all.marks(shot.team ? 0 : 1), you = shot.team === 1 && !mine() && !solemn(me) && uni.uT.value >= safeUntil ? stage.player() : null, t = uni.uT.value;
     let reach = far, met: Met | null = null, does: (() => void) | null = null;
     const body = struck(from, way, foes, reach), wide = shot.team ? 0.4 : 0.55;
     if (body) { reach = body.far; does = () => { const b = body.body.who; all.hit(b, way); if (shot.who === -1) { got.hits += 1; rumble("shot", 0.4, 0.3, 60); } }; }
     const self = you && !over && struck(from, way, [{ x: you.x, y: you.y, z: stage.ground(you.x, you.y), face: me.look, size: 1.08 * crouched().high, lean: 0 }], reach);
     if (self) { reach = self.far; does = () => { out = t; got.hurts += 1; glass.hit(TONES[1]); sounds.ouch(); rumble("bite", 0.8, 0.6, 180); }; }
-    const passers: Passer[] = crowd.people.filter((p) => Math.abs(p.x - from[0]) < 4 && Math.abs(p.y - from[1]) < 4 && !protectedPlace(p) && !all.is(p) && !crowd.child(p) && !crowd.spared(p) && crowd.parts.get(p)?.shown !== "pram").map((p) => ({ x: p.x, y: p.y, z: p.z, face: p.face, size: p.size, lean: 0.03, p })), passer = struck(from, way, passers, reach);
+    const passers: Passer[] = crowd.people.filter((p) => Math.abs(p.x - from[0]) < 4 && Math.abs(p.y - from[1]) < 4 && !shielded(p) && !all.is(p) && !crowd.child(p) && !crowd.spared(p) && crowd.parts.get(p)?.shown !== "pram").map((p) => ({ x: p.x, y: p.y, z: p.z, face: p.face, size: p.size, lean: 0.03, p })), passer = struck(from, way, passers, reach);
     if (passer) { reach = passer.far; does = () => { fun.delete(passer.body.p); }; }
     const street = stage.street();
     let ride: Parameters<typeof paint.lands>[6];
     if (street) for (const r of street.rides) if (Math.abs(r.x - from[0]) < 12 && Math.abs(r.y - from[1]) < 12) { const hit = onCar(from, way, reach, r); if (hit) { reach = hit.far; met = hit; ride = r; does = null; } }
     for (const p of stage.posts(from[0], from[1], POSTS)) { const hit = onPost(from, way, reach, p, stage.ground(p.x, p.y)); if (hit) { reach = hit.far; met = hit; ride = undefined; does = null; } }
     const wall = view.ray(from3.set(from[0], from[2], -from[1]), way3.set(way[0], way[2], -way[1]), reach);
-    if (wall) { ride = undefined; does = null; met = null; reach = Math.min(reach, Math.max(0, wall.far)); if (!protectedPlace(wall)) paint.lands(wall.x, wall.y, wall.z, wall.normal, shot.team, wide); }
+    if (wall) { ride = undefined; does = null; met = null; reach = Math.min(reach, Math.max(0, wall.far)); if (!solemn(wall)) paint.lands(wall.x, wall.y, wall.z, wall.normal, shot.team, wide); }
     if (!wall && !met && !does) return false;
     const x = from[0] + way[0] * reach, y = from[1] + way[1] * reach, height = from[2] + way[2] * reach;
-    if (protectedPlace({ x, y })) return true;
+    if (solemn({ x, y })) return true;
     does?.();
     if (met) paint.lands(x, y, height, [met.normal[0], met.normal[2], -met.normal[1]], shot.team, ride ? wide * 0.8 : wide * 0.6, ride);
     spray(x, y, height, shot.team, does ? 12 : 6, does ? 0.34 : 0.2);
@@ -123,7 +123,7 @@ export const start: Module["start"] = async (stage, row) => {
     return true;
   };
   const of = (p: Person): Order | null => {
-    if (protectedPlace(p) && !all.is(p)) return null;
+    if (shielded(p) && !all.is(p)) return null;
     const own = all.order(p, won);
     if (own) return own;
     const part = crowd.parts.get(p), f = fun.get(p) ?? (part?.lead && fun.get(part.lead)), age = f ? uni.uT.value - f.since : 99;
@@ -131,7 +131,7 @@ export const start: Module["start"] = async (stage, row) => {
     if (age < f.lasts) return { act: crowd.child(p) ? "paint-cheer" : f.act, since: f.since };
     return part?.lead ? null : { act: "walk", pace: MOVED, from: f.from };
   };
-  crowd.rule({ least: n.least, of, begin: (_, dt) => { const you = stage.player(), here = you && !over && !protectedPlace(you) ? { x: you.x, y: you.y, z: stage.ground(you.x, you.y) } : null; if (chain.length !== n.places) return; all.begin(dt, mine() ? null : here, begun >= 0 && uni.uT.value - begun > n.waits && !over, (from, way, b) => { air.send(from, way, b.team, 0); sounds.pop(heard(b.p.x, b.p.y)); }); }, placed: () => { all.placed(paint); } });
+  crowd.rule({ least: n.least, of, begin: (_, dt) => { const you = stage.player(), here = you && !over && !solemn(you) ? { x: you.x, y: you.y, z: stage.ground(you.x, you.y) } : null; if (chain.length !== n.places) return; all.begin(dt, mine() ? null : here, begun >= 0 && uni.uT.value - begun > n.waits && !over, (from, way, b) => { air.send(from, way, b.team, 0); sounds.pop(heard(b.p.x, b.p.y)); }); }, placed: () => { all.placed(paint); } });
   const lineOf = (t: number): string => over || (mine() ? `You are hit. Back in ${Math.max(1, Math.ceil(n.out - (t - out)))}.` : begun < 0 ? "Looking for places to play." : t - begun < HELLO ? `You are on the blue team. Hold the flag. ${HINT[input.device()]}` : "");
   return {
     step: (dt, ready) => {
@@ -147,7 +147,7 @@ export const start: Module["start"] = async (stage, row) => {
         out = -99;
         safeUntil = t + n.safe;
       }
-      gun.step(dt, !!point && ready && !over && !!you && !protectedPlace(you) && !you.rides && !mine(), all.marks(1));
+      gun.step(dt, !!point && ready && !over && !!you && !solemn(you) && !you.rides && !mine(), all.marks(1));
       air.step(dt, (from, way, far, shot) => !!over || meets(from, way, far, shot));
       if (point && ready && !over && t - begun >= n.waits) {
         const people = all.list().map(({ p, team, mind }) => ({ x: p.x, y: p.y, team, alive: mind.does !== "out" }));

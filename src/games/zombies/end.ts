@@ -19,8 +19,8 @@ interface Told { now: Best; was: Best | null; /** All the waves of the table, wh
 export const ending = ({ now, was, held, by, saved, downs }: Told): End => ({
   title: held ? `You held out all ${held} waves` : `You got to wave ${now.wave}`,
   facts: [
-    ...(held ? [{ says: "Wave reached", value: String(now.wave) }] : []), { says: "Time", value: minutes(now.lasts) }, ...(by ? [{ says: "What got you", value: by }] : []),
-    ...downs.filter(({ value }) => value).map(({ says, value }) => ({ says, value: String(value) })), { says: "Most hits in a row", value: String(now.run) }, { says: "People saved", value: String(saved) },
+    ...(held ? [{ says: "Wave reached", value: String(now.wave) }] : []), { says: "Time", value: minutes(now.lasts) }, ...(by ? [{ says: "Killed by", value: by }] : []),
+    ...downs.filter(({ value }) => value).map(({ says, value }) => ({ says, value: String(value) })), { says: "Best streak", value: String(now.run) }, { says: "People saved", value: String(saved) },
     ...(was && better(was, now) === was ? [{ says: "Your best", value: `Wave ${was.wave}, ${minutes(was.lasts)}` }] : []),
   ],
   ...((!was || better(was, now) === now) && { note: was ? `Your best so far, before it was wave ${was.wave}` : "Your first round" }),
@@ -28,8 +28,8 @@ export const ending = ({ now, was, held, by, saved, downs }: Told): End => ({
 export interface Tally { downs: number; heads: number; saved: number }
 /** One line when a wave is over: what he did in it. */
 export const waveOver = (wave: number, { downs, heads, saved }: Tally): string => {
-  const did = [`${downs} down`, ...(heads ? [`${heads} by the head`] : []), ...(saved ? [`${saved} ${saved === 1 ? "person" : "people"} saved`] : [])];
-  return `Wave ${wave} is over${downs ? `: ${did.join(", ")}` : ""}.`;
+  const did = [`${downs} ${downs === 1 ? "kill" : "kills"}`, ...(heads ? [`${heads} ${heads === 1 ? "headshot" : "headshots"}`] : []), ...(saved ? [`${saved} saved`] : [])];
+  return `Wave ${wave} cleared${downs ? `: ${did.join(", ")}` : ""}.`;
 };
 const KEY = "zombies";
 export const best = {

@@ -24,7 +24,7 @@ test("the card says what got him and what he put down, and names his best only w
   const now: Best = { wave: 4, lasts: 200, hits: 12, run: 6 }, told = { now, held: 0, by: "A runner", saved: 3, downs: [{ says: "Shufflers", value: 12 }, { says: "Runners", value: 0 }] };
   const worse = ending({ ...told, was: { ...now, wave: 5 } }), first = ending({ ...told, was: null });
   assert.equal(worse.title, "You got to wave 4");
-  assert.deepEqual(worse.facts.map(({ says }) => says), ["Time", "What got you", "Shufflers", "Most hits in a row", "People saved", "Your best"]);
+  assert.deepEqual(worse.facts.map(({ says }) => says), ["Time", "Killed by", "Shufflers", "Best streak", "People saved", "Your best"]);
   assert.ok(!worse.note && first.note && !first.facts.some(({ says }) => says === "Your best"));
   assert.equal(ending({ ...told, now: { ...now, wave: 9 }, was: null, held: 7 }).title, "You held out all 7 waves");
 });
@@ -36,7 +36,7 @@ test("the clock never stands still or runs backwards, and always comes back to i
   assert.equal(rate(1.5, own), 0.3);
 });
 test("the line at the end of a wave says what he did, and nothing he did not", () => {
-  assert.equal(waveOver(1, { downs: 6, heads: 2, saved: 1 }), "Wave 1 is over: 6 down, 2 by the head, 1 person saved.");
-  assert.equal(waveOver(3, { downs: 9, heads: 0, saved: 0 }), "Wave 3 is over: 9 down.");
-  assert.equal(waveOver(2, { downs: 0, heads: 0, saved: 0 }), "Wave 2 is over.");
+  assert.equal(waveOver(1, { downs: 6, heads: 2, saved: 1 }), "Wave 1 cleared: 6 kills, 2 headshots, 1 saved.");
+  assert.equal(waveOver(3, { downs: 9, heads: 0, saved: 0 }), "Wave 3 cleared: 9 kills.");
+  assert.equal(waveOver(2, { downs: 0, heads: 0, saved: 0 }), "Wave 2 cleared.");
 });

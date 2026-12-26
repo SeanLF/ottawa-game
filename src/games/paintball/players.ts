@@ -10,7 +10,7 @@ import { aimed, spread, type Team } from "./flight.ts";
 import { marker, mask } from "./kit";
 import type { Mount } from "./poses.ts";
 import { clear, cover, fresh, type Mind, next, type Spot, type Ways } from "./squad.ts";
-import { distance, protectedPlace } from "../places";
+import { distance, solemn } from "../places";
 import type { Field } from "../zombies/field";
 import type { splats } from "./splats";
 
@@ -22,7 +22,7 @@ export interface Mark extends Body { who: Player }
 const LESSON = "paintball-1", BODIES = [["Male_Adult_10", "Female_Adult_12", "Male_Adult_02"], ["Male_Adult_05", "Female_Adult_09", "Male_Adult_08"]], SUIT = "coat-3", DARK = 0x1c1f22, SHOES = 0x1c1a19, PIECES = 5, THINK = 0.2, THERE = 0.8, REACH = 48, CHEST = 1.15, TIP = new THREE.Vector3(0, 0.052, 0.5), LOW = 0.7, TRUNK = 0.02;
 const get = async <T,>(file: string): Promise<T> => { const r = await fetch(`/models/folk/${file}.json`); if (!r.ok) throw new Error(`${file} ${r.status}`); return r.json() as Promise<T>; };
 export const players = async (stage: Stage, scene: THREE.Scene, rules: Rules) => {
-  const crowd = stage.crowd(), wall = (x: number, y: number): boolean => stage.view?.wall(x, y) ?? false, free = (x: number, y: number): boolean => stage.built(x, y) && stage.free(x, y) && !stage.highway(x, y) && !protectedPlace({ x, y });
+  const crowd = stage.crowd(), wall = (x: number, y: number): boolean => stage.view?.wall(x, y) ?? false, free = (x: number, y: number): boolean => stage.built(x, y) && stage.free(x, y) && !stage.highway(x, y) && !solemn({ x, y });
   const [held, seats, ...ids] = await Promise.all([get<Record<string, Record<string, Row[]>>>(`${LESSON}-gear`), get<{ people: Record<string, { skull: { at: Triple; size: Triple } }> }>("seats"), ...BODIES.flatMap((team, k) => team.map((body) => crowd.hire(body, SUIT, { cut: "puffer", wear: [rules.tones[k], DARK, SHOES, PIECES] })))]);
   await crowd.learn(LESSON);
   const on = new Map<Person, Player>(), most = rules.each * 2, plain = (key: string, rough: number) => patch(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: rough, side: THREE.DoubleSide }), key, "", "", "", { color_fragment: "ploughed = 1.0;" });

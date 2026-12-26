@@ -17,3 +17,6 @@ export const RUN = 4;
 /** Hits that follow each other within `RUN` seconds; a longer pause ends the row. */
 export const ran = (was: Run, t: number): Run => { if (t === was.at) return was; const now = t - was.at <= RUN ? was.now + 1 : 1; return { now, best: Math.max(was.best, now), at: t }; };
 export const runs = ({ now, at }: Run, t: number): number => (t - at <= RUN ? now : 0);
+const BACK = -0.2, STEPS = 1.5;
+/** How far off one of them seems to somebody: behind his back he only hears it, so it seems farther. `turn` is the angle from where he looks. */
+export const notices = (far: number, turn: number, wary: boolean): number => (wary || Math.cos(turn) > BACK ? far : far * STEPS);

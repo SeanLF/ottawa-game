@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
+import games from "../games.json" with { type: "json" };
 import { test } from "node:test";
-import { fanned, NONE, ran, refuge, RUN, runs, tempts } from "./hunt.ts";
+import { fanned, NONE, notices, ran, refuge, RUN, runs, tempts } from "./hunt.ts";
 
 test("whoever came for him passes people by, unless they are in its way", () => {
   assert.ok(tempts(30, true) < 5 && tempts(1, true) === 1);
@@ -22,4 +23,10 @@ test("a row of hits grows while they follow quickly, and its best stays", () => 
   assert.deepEqual([runs(run, 6), runs(run, 5 + RUN + 1), run.best], [4, 0, 4]);
   run = ran(run, 60);
   assert.deepEqual([run.now, run.best], [1, 4]);
+});
+test("anybody notices one of them from eight metres, also behind his back", () => {
+  const least = games.zombies.numbers.sight * 0.7;
+  assert.ok(notices(8, 0, false) < least);
+  assert.ok(notices(8, Math.PI, false) < least);
+  assert.equal(notices(8, Math.PI, true), 8);
 });
