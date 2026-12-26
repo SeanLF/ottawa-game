@@ -7,6 +7,7 @@ import { chillOf, coated, rowOf } from "../people/clothes";
 import { past } from "../past";
 import { skies } from "../skies";
 import { world } from "../world";
+import { AGES, ages, type Age, facesAt } from "./ages.ts";
 import { COSTUMES, nameOf } from "./costumes.ts";
 import { beardOf, type Table } from "./inks.ts";
 import { measured } from "./look.ts";
@@ -14,7 +15,7 @@ import names from "./names.json";
 import rows from "./parts.json";
 import { Portrait } from "./himself.tsx";
 import type { Sight } from "./portrait.ts";
-import { type Body, bodied, choices, isWhole, type Recipe, settled, surprise, tailor } from "./recipe.ts";
+import { type Body, bodied, choices, grown, isWhole, type Recipe, settled, surprise, tailor } from "./recipe.ts";
 
 const { says } = names, files = import.meta.glob<string>("./pictures/*.webp", { query: "?url", import: "default", eager: true });
 const PARTS = ["body", "face", "skin", "hair", "clothes"] as const, SIGHTS: Record<(typeof PARTS)[number], Sight> = { body: "all", face: "head", skin: "bust", hair: "bust", clothes: "all" };
@@ -23,14 +24,15 @@ const EYES = { brown: "#5a3a24", green: "#6f7d4e", blue: "#6d90b0" }, FOCUS = "o
 const WIDE = 9, PATCH = { tops: [0.4, 0.45], trousers: [0.4, 0.4] } as const;
 type Kind = keyof typeof choices;
 const change = (some: Partial<Recipe>): void => { world.set({ who: settled({ ...world.get().who, ...some }) }); };
-export const roll = (): void => { world.set({ who: surprise() }); };
+export const roll = (): void => { world.set({ who: surprise(Math.random, world.get().who.age) }); };
+const AGED = Object.fromEntries(AGES.map((id) => [id, ages[id].says])) as Record<Age, string>;
 const Part = ({ title, children }: { title?: string; children: ReactNode }) => <section aria-label={title} className="mb-6">{title && <h3 className="mb-2.5 text-sm font-semibold text-muted-foreground">{title}</h3>}{children}</section>;
 const Check = () => <span className="absolute top-1.5 left-1.5 grid size-5.5 place-items-center rounded-full bg-[#34c759] text-white"><Sf name="checkmark" className="size-3.5" /></span>;
 /** Pictures of what there is, cut from one strip. */
-const Tiles = ({ kind, body, now, name, pick }: { kind: Kind; body: Body; now: string; name: (id: string, k: number) => string; pick: (id: string) => void }) => {
+const Tiles = ({ kind, body, only, now, name, pick }: { kind: Kind; body: Body; /** Those that he can have at his age. */ only?: readonly string[]; now: string; name: (id: string, k: number) => string; pick: (id: string) => void }) => {
   const all = choices[kind][body], strip = files[`./pictures/${kind}-${body}.webp`];
   return (
-    <ul className="grid grid-cols-[repeat(auto-fill,minmax(5.75rem,1fr))] gap-2.5">{all.map((id, k) => (
+    <ul className="grid grid-cols-[repeat(auto-fill,minmax(5.75rem,1fr))] gap-2.5">{all.map((id, k) => (!only || only.includes(id)) && (
       <li key={id}><button type="button" aria-label={name(id, k)} aria-current={id === now || undefined} onClick={() => pick(id)} className={cn("relative block w-full overflow-hidden rounded-2xl bg-muted transition-[scale] duration-120 ease-sheet hover:bg-pressed active:scale-97 motion-reduce:transition-none", FOCUS, id === now && "bg-pressed")}>
         <span className={cn("block w-full", kind === "faces" || kind === "hairs" ? "aspect-square" : "aspect-192/223")} style={{ background: `url(${strip}) ${(k / (all.length - 1)) * 100}% 0 / ${all.length * 100}% 100%` }} />
         {id === now && <Check />}
@@ -79,7 +81,7 @@ const Clothes = ({ r }: { r: Recipe }) => {
 };
 /** Everything he can choose about himself, and himself beside it, large. */
 export const Maker = ({ inside, head }: { inside: Inside; head: ReactNode }) => {
-  const r = useSyncExternalStore(world.on, () => world.get().who), [part, go] = useState<(typeof PARTS)[number]>("body"), [table, know] = useState<Table | null>(null), { page } = says, had = useRef<Partial<Record<Body, Recipe>>>({});
+  const r = useSyncExternalStore(world.on, () => world.get().who), [part, go] = useState<(typeof PARTS)[number]>("body"), [table, know] = useState<Table | null>(null), { page } = says, had = useRef<Partial<Record<Body, Recipe>>>({}), once = useRef<Partial<Record<`${Body} ${Age}`, Recipe>>>({});
   useEffect(() => { void measured().then(know, () => undefined); }, []);
   return (
     <div className="grid min-h-0 flex-1 gap-x-10 gap-y-4 max-lg:grid-rows-[42dvh_minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_minmax(22rem,40%)]">
@@ -88,8 +90,12 @@ export const Maker = ({ inside, head }: { inside: Inside; head: ReactNode }) => 
         {head}
         <ul className="mb-6 -ml-3 flex flex-wrap gap-1">{PARTS.map((id) => <li key={id}><Button variant="ghost" aria-current={id === part || undefined} onClick={() => go(id)} className={cn("h-10 rounded-full px-4 text-[.9375rem] max-sm:px-3 font-semibold", FOCUS, id === part && "bg-pressed")}>{says.parts[id]}</Button></li>)}</ul>
         {part === "body" && <Part><Bodies now={r.body} pick={(body) => { if (body === r.body) return; had.current[r.body] = r; world.set({ who: bodied(r, body, had.current[body]) }); }} /></Part>}
+        {part === "body" && <Part title={page.age}>
+          <Pills all={AGED} now={r.age} pick={(age) => { if (age === r.age) return; once.current[`${r.body} ${r.age}`] = r; world.set({ who: grown(r, age, once.current[`${r.body} ${age}`]) }); }} />
+          {ages[r.age].old && <div className="mt-4"><Pills all={{ on: page.cane }} now={r.cane ? "on" : ""} pick={() => change({ cane: !r.cane })} /></div>}
+        </Part>}
         {part === "face" && <>
-          <Part title={says.parts.face}><Tiles kind="faces" body={r.body} now={r.face} name={(_, k) => `Face ${k + 1}`} pick={(face) => change({ face, eyes: "own", beard: "own" })} /></Part>
+          <Part title={says.parts.face}><Tiles kind="faces" body={r.body} only={facesAt(r.age, r.body)} now={r.face} name={(_, k) => `Face ${k + 1}`} pick={(face) => change({ face, eyes: "own", beard: "own" })} /></Part>
           <Part title={page.eyes}><Dots all={EYES} now={r.eyes} name={(id) => said(says.eyes, id)} pick={(eyes) => change({ eyes })} /></Part>
           {r.body === "man" && !rows.beards.includes(r.face) && <Part title={page.beard}><Pills all={says.beards} now={beardOf(r) ?? "own"} pick={(beard) => change({ beard })} /></Part>}
           <Part><Pills all={{ on: page.glasses }} now={r.glasses ? "on" : ""} pick={() => change({ glasses: !r.glasses })} /></Part>

@@ -12,7 +12,7 @@ const SHOULDER = new THREE.Vector3(-0.21, 1.428, -0.025), SITS = [0, 24, 0, 0] a
 /** His arm with a gun, out of the window of what he drives. The rest of him is behind dark glass, so it is not drawn. He sits on the left and all his gun poses are for the right hand, so this is his mirror image. */
 export const arm = async (scene: THREE.Scene) => {
   const { bones } = await fetch("/models/folk/me-jumps-1.json").then((r) => { if (!r.ok) throw new Error(`me-jumps-1.json ${r.status}`); return r.json() as Promise<{ bones: string[] }>; });
-  const his: Figure = await figure(MINE.body, bones.length, SITS[1], { value: 0 }, "driver-1-Male_Adult.pose"), cuts = headless(bones), [skin, shade] = his.whole.children as [THREE.Mesh, THREE.Mesh], at = new THREE.Vector3(), joint = new THREE.Matrix4(), mirror = new THREE.Matrix4(), root = bones.indexOf(BONE);
+  const his: Figure = await figure(MINE.body, bones.length, SITS[1], { value: 0 }, "driver-1-Male_Adult.pose", false, false, false, "real"), cuts = headless(bones), [skin, shade] = his.whole.children as [THREE.Mesh, THREE.Mesh], at = new THREE.Vector3(), joint = new THREE.Matrix4(), mirror = new THREE.Matrix4(), root = bones.indexOf(BONE);
   let raised = 0;
   his.whole.matrixAutoUpdate = his.whole.visible = shade.visible = false;
   scene.add(his.whole);

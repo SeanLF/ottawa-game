@@ -4,16 +4,17 @@ import raw from "./frame.json" with { type: "json" };
 type Three = [number, number, number];
 interface Side { rest: Three[]; /** Where a hand holds something, left and right. */ palm: Three[]; eye: Three }
 export interface Frame { bones: string[]; /** The bone that each one hangs on, -1 for the hips. */ above: number[]; /** Her resting pose against his, bone by bone. */ turn: [number, number, number, number][]; his: Side; hers: Side }
-export const frame = raw as unknown as Frame;
+/** The children have the same bones too, a girl and a boy, each with its own resting pose against his. */
+export const frame = raw as unknown as Frame & Record<"girl" | "boy", Side & Pick<Frame, "turn">>;
 /** Every table of poses was made for the men, who all share one skeleton. The women share another, with shorter arms and a shorter back. */
 export const isHers = (person: string): boolean => person.startsWith("Female");
 /** How far she leans so that her hands arrive, how far a shoulder comes forward for it, and what is left of an arm that is quite straight. */
 const LEANS = 0.46, SHRUGS = 0.3, STRAIGHT = 0.995, ROUNDS = 10, PIVOT = 1;
 const point = (p: readonly number[]): Vector3 => new Vector3(p[0], p[1], p[2]), smooth = (a: number, b: number, v: number): number => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
-/** Puts one row of his poses on her: every bone is turned as his is, her feet stand where his stand, and with `holds` her hands are where his are. Both rows are twelve numbers a bone, as in the tables. */
-export const fitting = ({ bones, above, turn, his, hers }: Frame) => {
-  const at = (n: string): number => bones.indexOf(n), a = his.rest.map(point), b = hers.rest.map(point), fix = turn.map((q) => new Quaternion(...q)), off = b.map((p, k) => (above[k] < 0 ? p.clone() : p.clone().sub(b[above[k]])));
-  const legs = ["l", "r"].map((s) => [at(`thigh_${s}`), at(`calf_${s}`), at(`foot_${s}`)] as const), arms = ["l", "r"].map((s, k) => ({ clavicle: at(`clavicle_${s}`), limb: [at(`upperarm_${s}`), at(`lowerarm_${s}`), at(`hand_${s}`)] as const, his: point(his.palm[k]), hers: point(hers.palm[k]).sub(b[at(`hand_${s}`)]) }));
+/** Puts one row of his poses on her: every bone is turned as his is, her feet stand where his stand, and with `holds` her hands are where his are. Both rows are twelve numbers a bone, as in the tables. With `grown` her body is made so many times larger on the way. */
+export const fitting = ({ bones, above, turn, his, hers }: Frame, grown = 1) => {
+  const at = (n: string): number => bones.indexOf(n), a = his.rest.map(point), b = hers.rest.map((p) => point(p).multiplyScalar(grown)), fix = turn.map((q) => new Quaternion(...q)), off = b.map((p, k) => (above[k] < 0 ? p.clone() : p.clone().sub(b[above[k]])));
+  const legs = ["l", "r"].map((s) => [at(`thigh_${s}`), at(`calf_${s}`), at(`foot_${s}`)] as const), arms = ["l", "r"].map((s, k) => ({ clavicle: at(`clavicle_${s}`), limb: [at(`upperarm_${s}`), at(`lowerarm_${s}`), at(`hand_${s}`)] as const, his: point(his.palm[k]), hers: point(hers.palm[k]).multiplyScalar(grown).sub(b[at(`hand_${s}`)]) }));
   const under = (top: number): number[] => bones.flatMap((_, k) => { for (let up = k; up >= 0; up = above[up]) if (up === top) return [k]; return []; }), upper = under(PIVOT), sides = arms.map(({ clavicle }) => under(clavicle)), kids = legs.map(([, , foot]) => foot);
   const long = (rest: Vector3[], [p, q, r]: readonly [number, number, number]): number => rest[p].distanceTo(rest[q]) + rest[q].distanceTo(rest[r]);
   const was = bones.map(() => new Matrix4()), p = bones.map(() => new Vector3()), r = bones.map(() => new Quaternion()), u = new Vector3(), v = new Vector3(), w = new Vector3(), axis = new Vector3(), spin = new Quaternion(), goal = new Vector3(), way = new Vector3(), pivot = new Vector3(), targets = arms.map(() => new Vector3()), hip = new Vector3();
@@ -76,9 +77,9 @@ export const fitting = ({ bones, above, turn, his, hers }: Frame) => {
     }
     for (let k = 0; k < bones.length; k += 1) {
       const m = was[k].makeRotationFromQuaternion(r[k]).elements, o = k * 12, { x, y, z } = b[k], { x: X, y: Y, z: Z } = p[k];
-      into[o] = m[0]; into[o + 1] = m[4]; into[o + 2] = m[8]; into[o + 3] = X - (m[0] * x + m[4] * y + m[8] * z);
-      into[o + 4] = m[1]; into[o + 5] = m[5]; into[o + 6] = m[9]; into[o + 7] = Y - (m[1] * x + m[5] * y + m[9] * z);
-      into[o + 8] = m[2]; into[o + 9] = m[6]; into[o + 10] = m[10]; into[o + 11] = Z - (m[2] * x + m[6] * y + m[10] * z);
+      into[o] = m[0] * grown; into[o + 1] = m[4] * grown; into[o + 2] = m[8] * grown; into[o + 3] = X - (m[0] * x + m[4] * y + m[8] * z);
+      into[o + 4] = m[1] * grown; into[o + 5] = m[5] * grown; into[o + 6] = m[9] * grown; into[o + 7] = Y - (m[1] * x + m[5] * y + m[9] * z);
+      into[o + 8] = m[2] * grown; into[o + 9] = m[6] * grown; into[o + 10] = m[10] * grown; into[o + 11] = Z - (m[2] * x + m[6] * y + m[10] * z);
     }
   };
 };

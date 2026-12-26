@@ -39,7 +39,7 @@ export const dogsled = async (scene: THREE.Scene, row: Wheels): Promise<Drawer> 
   const { team } = row;
   if (!team) throw new Error(`${row.label} has no team`);
   const { id, poses, bones, frames, acts }: About = await fetch("/models/folk/me-sled.json").then((r) => { if (!r.ok) throw new Error(`me-sled.json ${r.status}`); return r.json(); });
-  const floor = { value: 0 }, many = team.pairs * 2, [me, dogs] = await Promise.all([figure(id, bones, frames, floor, poses), sledDogs(COATS.slice(0, many))]), all = new THREE.Group(), body = new THREE.Group(), more = { uFloor: floor }, lit = dress(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7 }), false, more, false), cast = dress(dark(), true, more, false);
+  const floor = { value: 0 }, many = team.pairs * 2, [me, dogs] = await Promise.all([figure(id, bones, frames, floor, poses, false, false, false, "real"), sledDogs(COATS.slice(0, many))]), all = new THREE.Group(), body = new THREE.Group(), more = { uFloor: floor }, lit = dress(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7 }), false, more, false), cast = dress(dark(), true, more, false);
   const pair = (g: THREE.BufferGeometry): THREE.Group => { const both = new THREE.Group(); for (const m of [lit, cast]) { const mesh = new THREE.Mesh(g, m); mesh.receiveShadow = true; mesh.frustumCulled = false; both.add(mesh); } return both; };
   const claw = pair(brake()), runners = trail(scene, 2, 0.05, 0.4, "runner"), paws = trail(scene, 2, 0.34, 0.4, "paws", "0.75 * smoothstep(0.50, 0.62, noise2(vSpot * 8.0))"), snow = dust(scene);
   const ropes = new THREE.InstancedMesh(new THREE.CylinderGeometry(1, 1, 1, 6), new THREE.MeshStandardMaterial({ color: ROPE, roughness: 0.9 }), 12 + many * 2 + 2);
