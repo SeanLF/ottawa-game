@@ -67,12 +67,12 @@ export const useRows = (go: () => void, inside: boolean): Row[] => {
   const save = (): void => { if (!saves.save()) return; tell(true); clearTimeout(timer.current); timer.current = window.setTimeout(() => tell(false), SAID); };
   return [
     { id: "on", says: "Continue", symbol: "play.fill", line: "", run: go },
-    ...(inside ? [{ id: "save", says: saved ? "Saved" : "Save", symbol: saved ? "checkmark" : "square.and.arrow.down.fill", line: full ? `All ${MOST} places are taken. Delete one under Load.` : "Your place, money, clothes and skills.", off: full, run: save }] : []),
+    ...(inside ? [{ id: "save", says: saved ? "Saved" : "Save", symbol: saved ? "checkmark" : "square.and.arrow.down.fill", line: full ? `All ${MOST} places are taken. Delete one under Load.` : "Save your location, money, clothes and skills.", off: full, run: save }] : []),
     { id: "load", says: "Load", symbol: "tray.full.fill", line: many ? `${many} saved` : "Nothing saved yet", off: !many, run: () => { from = "load"; show("page", "load"); } },
-    { id: "fresh", says: "New game", symbol: "arrow.counterclockwise", line: "From Parliament Hill, with no skills. This game is kept.", run: saves.fresh },
+    { id: "fresh", says: "New game", symbol: "arrow.counterclockwise", line: "Start at Parliament Hill with no skills. Your current game is saved.", run: saves.fresh },
     { id: "about", says: "About", symbol: "questionmark", line: "", run: () => { from = "about"; show("page", "about"); } },
     { id: "credits", says: "Credits", symbol: "text.book.closed.fill", line: "", run: () => { from = "credits"; show("page", "credits"); } },
-    ...(inside ? [{ id: "quit", says: "Quit", symbol: "power", line: "Your game is kept.", run: saves.quit }] : []),
+    ...(inside ? [{ id: "quit", says: "Quit", symbol: "power", line: "Your game is saved.", run: saves.quit }] : []),
   ];
 };
 export const Rows = ({ rows, className }: { rows: Row[]; className?: string }) => (

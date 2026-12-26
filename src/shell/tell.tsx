@@ -17,8 +17,8 @@ import { enough } from "./records";
 import { details, PIN, SENT, tell, unsent } from "./tell.ts";
 import { PUBLIC } from "../ways.ts";
 
-const MOVE = { mouse: "Click in the city to move the pin.", touch: "Tap in the city to move the pin.", pad: "" }, READ = 700, SURE = 4000, looks = { new: { says: "Not started yet", colour: "bg-[#ff9500]" }, doing: { says: "Being worked on", colour: "bg-ring" }, done: { says: "Done", colour: "bg-[#34c759]" }, seen: { says: "Done", colour: "" }, kept: { says: "Not sent yet. It is sent by itself.", colour: "bg-[#8e8e93]" } };
-const AWAY = "Nothing answers at the other end right now. Your note is kept and is sent by itself.", OTHER = "This page and the part that stores notes are different versions. Your text stays here and is sent by itself when they match.";
+const MOVE = { mouse: "Click in the city to move the pin.", touch: "Tap in the city to move the pin.", pad: "" }, READ = 700, SURE = 4000, looks = { new: { says: "Not started", colour: "bg-[#ff9500]" }, doing: { says: "In progress", colour: "bg-ring" }, done: { says: "Done", colour: "bg-[#34c759]" }, seen: { says: "Done", colour: "" }, kept: { says: "Waiting to send automatically.", colour: "bg-[#8e8e93]" } };
+const AWAY = "Unable to connect. Your note is saved and will send automatically.", OTHER = "Notes are temporarily unavailable during an update. Your note is saved and will send automatically.";
 interface Told { text: string; answer: string; state: keyof typeof looks }
 const Dot = ({ id, wish }: { id: string; wish: Told }) => {
   const since = useRef(0), { says, colour } = looks[wish.state];
@@ -59,10 +59,10 @@ const Extras = ({ send }: { send: () => void }) => {
   const { name, adds } = useSyncExternalStore(tell.on, tell.get), words = useMemo(() => (adds ? details() : ""), [adds]);
   return (
     <div className="grid gap-2.5 border-t px-3.5 pt-2.5 pb-3 text-xs">
-      <input value={name} onChange={(e) => tell.named(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.nativeEvent.isComposing) { e.preventDefault(); send(); } }} maxLength={60} autoComplete="nickname" placeholder="Your name for the credits, if you like" aria-label="Your name for the credits, if you like" className="h-8 rounded-lg bg-muted px-2.5 text-sm outline-none select-text placeholder:text-muted-foreground focus-visible:shadow-aim touch:text-[1rem]" />
-      <label className="flex cursor-pointer items-center justify-between gap-3"><span>Add technical details, to help fix a fault</span><Switch size="sm" checked={adds} onCheckedChange={(on) => tell.adds(on)} /></label>
+      <input value={name} onChange={(e) => tell.named(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.nativeEvent.isComposing) { e.preventDefault(); send(); } }} maxLength={60} autoComplete="nickname" placeholder="Name for the credits (optional)" aria-label="Name for the credits (optional)" className="h-8 rounded-lg bg-muted px-2.5 text-sm outline-none select-text placeholder:text-muted-foreground focus-visible:shadow-aim touch:text-[1rem]" />
+      <label className="flex cursor-pointer items-center justify-between gap-3"><span>Include technical details</span><Switch size="sm" checked={adds} onCheckedChange={(on) => tell.adds(on)} /></label>
       {adds && <pre className="max-h-28 overflow-auto rounded-lg bg-muted p-2.5 font-mono text-[0.6875rem] break-words whitespace-pre-wrap select-text">{words}</pre>}
-      <p className="text-muted-foreground">You need no account. Only the maker of the game reads this, with the place and the time in the game. It is deleted after a year.</p>
+      <p className="text-muted-foreground">No account needed. Only the game's creator can read your note, its location and the time in the game. Notes are deleted after a year.</p>
     </div>
   );
 };

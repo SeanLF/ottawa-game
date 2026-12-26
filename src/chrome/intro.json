@@ -25,7 +25,7 @@
       "A note you send is kept for a year, then deleted. It has only what you wrote, where you stood in the game, and the technical details if you ticked them. It is used to fix the game and for nothing else.",
       "To stop spam, a scrambled form of your internet address is kept until the next day when you send a note.",
       "To see, correct or delete a note, send another one that says which. Leave a way to reach you if you want an answer.",
-      "Cloudflare hosts the game and the notes, and may store them outside Canada. The map comes from openfreemap.org and the weather from Environment Canada, so they see your internet address, as any website does."
+      "Cloudflare hosts the game and the notes, and may store them outside Canada. The map comes from openfreemap.org, which sees your internet address, as any website does."
     ]
   },
   {

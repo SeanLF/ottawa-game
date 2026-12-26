@@ -66,7 +66,7 @@ const Detail = ({ s, take, visit }: { s: Slot; take: (s: Slot) => void; visit: D
   const wants = barred(s), picture = seenAs(s), facts = factsOf(s), still = lit(s) && !isAway(s), mouse = useView("device") === "mouse", key = numberOf(useView("quick"), s);
   if (unmet(s)) return (
     <Panel title={nameOf(s)} line={s.where ?? ""} art={<div className="relative min-h-24 w-full shrink basis-68 bg-[radial-gradient(closest-side,#ffffff26,#fff0)]">{picture && <img src={picture} alt="" draggable={false} className="absolute inset-0 size-full object-contain [filter:brightness(0)_invert(1)_opacity(.28)]" />}</div>}>
-      {s.at ? <Button size="lg" onClick={() => s.at && visit(...s.at)} className={LEAD}>Take me there<Cap keys={["Enter"]} buttons={["Gamepad_FaceButton_Bottom"]} /></Button> : <p className="mt-5 text-[.9375rem] leading-5">Take one and it is yours from then on.</p>}
+      {s.at ? <Button size="lg" onClick={() => s.at && visit(...s.at)} className={LEAD}>Take me there<Cap keys={["Enter"]} buttons={["Gamepad_FaceButton_Bottom"]} /></Button> : <p className="mt-5 text-[.9375rem] leading-5">Take one to unlock it permanently.</p>}
     </Panel>
   );
   return (
@@ -109,7 +109,7 @@ const AboutRow = () => {
 };
 const Words = ({ open }: { open: Deeds["open"] }) => {
   const words = useSyncExternalStore(said.on, said.get), now = Date.now();
-  if (!words.length) return <div className="grid min-h-[55dvh] place-content-center justify-items-center gap-1 text-center"><Sf name="bubble.left.fill" className="mb-4 size-14 opacity-35" /><p className="text-lg font-semibold">No messages yet</p><p className="text-[.9375rem] text-muted-foreground">What the city tells you is kept here.</p></div>;
+  if (!words.length) return <div className="grid min-h-[55dvh] place-content-center justify-items-center gap-1 text-center"><Sf name="bubble.left.fill" className="mb-4 size-14 opacity-35" /><p className="text-lg font-semibold">No messages yet</p><p className="text-[.9375rem] text-muted-foreground">Messages appear here.</p></div>;
   return <>{words.map((w) => {
     const { to } = w, all = <><p className="min-w-0 flex-1 text-[.9375rem] leading-5.5 text-pretty">{w.line ? <><b className="block font-semibold">{w.title}</b><span className="text-sm leading-4.5">{w.line}</span></> : w.title}</p><time className="shrink-0 text-xs text-muted-foreground tabular-nums">{since(w.at, now)}</time><Sf name="chevron.right" className={cn("size-3.5 opacity-50", !to && "invisible")} /></>, row = "-mx-3 flex w-[calc(100%+1.5rem)] items-center gap-4 rounded-xl px-3 py-3 text-left";
     return <div key={`${w.title}${w.line}`} className="border-b border-border last:border-0">{to ? <button type="button" onClick={() => open(to)} className={cn(row, "outline-none hover:bg-pressed in-data-[by=keys]:focus:bg-pressed in-data-[by=keys]:focus:ringing")}>{all}</button> : <div data-stop tabIndex={-1} className={cn(row, "outline-none in-data-[by=keys]:focus:bg-pressed in-data-[by=keys]:focus:ringing")}>{all}</div>}</div>;

@@ -1,22 +1,27 @@
 import { DurableObject } from "cloudflare:workers";
 import { Away, FEED, type Kept, planes } from "../src/server/planes.ts";
 import { placed } from "../src/server/place.ts";
+import { weather } from "../src/server/weather.ts";
+import type { Live } from "../src/calendar";
 import { DAY, KEPT } from "../functions/tell.ts";
 import { countOf, EACH, MOST, tellAll } from "./room.ts";
 import middle from "./middle.json" with { type: "json" };
 
-const SOON = 2000;
-const ask = async (): Promise<unknown> => {
-  const r = await fetch(FEED, { headers: { "user-agent": "map-sketch/1.0" }, signal: AbortSignal.timeout(8000) });
+const SOON = 2000, WEATHER = 600e3, AGAIN = 60e3;
+const ask = async (url: string): Promise<unknown> => {
+  const r = await fetch(url, { headers: { "user-agent": "map-sketch/1.0" }, signal: AbortSignal.timeout(8000) });
   if (!r.ok) throw new Away(r.status, Number(r.headers.get("retry-after")) || 0);
   return r.json();
 };
-/** One room for everybody: it counts the open pages and asks for the planes once for all of them. It sleeps while nobody comes or goes, and keeps nothing about anybody. */
+/** One room for everybody: it counts the open pages, and asks for the planes and the weather once for all of them. It sleeps while nobody comes or goes, and keeps nothing about anybody. */
 export class Room extends DurableObject {
-  sky = planes(ask, placed(middle), undefined, this.ctx.storage.kv.get<Kept>("planes"), (kept) => { this.ctx.storage.kv.put("planes", kept); });
+  sky = planes(() => ask(FEED), placed(middle), undefined, this.ctx.storage.kv.get<Kept>("flights"), (kept) => { this.ctx.storage.kv.put("flights", kept); });
+  going: Promise<void> | null = null;
   constructor(ctx: DurableObject["ctx"], env: unknown) { super(ctx, env); ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair("?", "!")); }
   async fetch(request: Request): Promise<Response> {
-    if (new URL(request.url).pathname === "/planes") return Response.json(await this.sky(), { headers: { "cache-control": "no-store" } });
+    const { pathname } = new URL(request.url);
+    if (pathname === "/planes") return Response.json(await this.sky(), { headers: { "cache-control": "no-store" } });
+    if (pathname === "/weather") return Response.json(await this.weather(), { headers: { "cache-control": "public, max-age=300" } });
     const who = await this.scrambled(request.headers.get("net") ?? "");
     if (countOf(this.ctx.getWebSockets()) >= MOST || countOf(this.ctx.getWebSockets(who)) >= EACH) return new Response("full", { status: 503 });
     const pair = new WebSocketPair();
@@ -24,6 +29,13 @@ export class Room extends DurableObject {
     pair[1].send(String(countOf(this.ctx.getWebSockets())));
     await this.soon();
     return new Response(null, { status: 101, webSocket: pair[0] } as ResponseInit);
+  }
+  async weather(): Promise<Live | null> {
+    const { kv } = this.ctx.storage, had = kv.get<{ until: number; live: Live | null }>("weather");
+    if (had && Date.now() < had.until) return had.live;
+    this.going ??= weather(ask).then((live) => { kv.put("weather", { until: Date.now() + WEATHER, live }); }, (e: unknown) => { console.log("no weather", String(e).slice(0, 160)); kv.put("weather", { until: Date.now() + AGAIN, live: null }); }).finally(() => { this.going = null; });
+    await this.going;
+    return kv.get<{ live: Live | null }>("weather")?.live ?? null;
   }
   /** A network under a salt that is new every day. It stands beside the line while that is open, and nowhere after. */
   async scrambled(net: string): Promise<string> {

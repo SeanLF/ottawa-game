@@ -12,10 +12,10 @@
     },
     "waves": [
       { "says": "", "together": 4, "every": 2.4, "sorts": { "shuffler": 6 } },
-      { "says": "Wave 2. Some of them run.", "together": 6, "every": 2, "sorts": { "shuffler": 7, "runner": 3 } },
-      { "says": "Wave 3. The big one takes many hits.", "together": 9, "every": 1.7, "sorts": { "shuffler": 9, "runner": 4, "big": 1 } },
-      { "says": "Wave 4. One of them screams and calls the others.", "together": 12, "every": 1.4, "sorts": { "shuffler": 12, "runner": 5, "big": 1, "screamer": 1 } },
-      { "says": "Wave 5. Some of them crawl.", "together": 16, "every": 1.1, "sorts": { "shuffler": 11, "runner": 7, "big": 2, "screamer": 1, "crawler": 4 } },
+      { "says": "Wave 2. Runners incoming.", "together": 6, "every": 2, "sorts": { "shuffler": 7, "runner": 3 } },
+      { "says": "Wave 3. Big zombies take more hits.", "together": 9, "every": 1.7, "sorts": { "shuffler": 9, "runner": 4, "big": 1 } },
+      { "says": "Wave 4. Screamers attract more zombies.", "together": 12, "every": 1.4, "sorts": { "shuffler": 12, "runner": 5, "big": 1, "screamer": 1 } },
+      { "says": "Wave 5. Crawlers incoming.", "together": 16, "every": 1.1, "sorts": { "shuffler": 11, "runner": 7, "big": 2, "screamer": 1, "crawler": 4 } },
       { "says": "Wave 6. Most of them run.", "together": 20, "every": 0.9, "sorts": { "shuffler": 9, "runner": 16, "big": 2, "screamer": 2, "crawler": 3 } },
       { "says": "Wave 7.", "together": 28, "every": 0.7, "sorts": { "shuffler": 17, "runner": 15, "big": 5, "screamer": 3, "crawler": 4 } }
     ],
