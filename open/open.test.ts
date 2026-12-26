@@ -18,6 +18,7 @@ test("a file is wanted when the page speaks its name, whole or without its level
     ['["sari-1"]', "models/folk/Female_Adult_09-sari-1-coat-near.glb", true],
     ['{"files":"face-3"}', "models/folk/face-3-Male_Adult_01.glb", true], ['{"files":"face-3"}', "models/folk/face-2-Male_Adult_01.glb", false], ['{"files":"head-1"}', "models/folk/head-1-Female_Adult_09.ktx2", true], ['{"files":"you-2"}', "models/folk/you-2-Male_Turban-3.glb", true],
     ["x=`undead-5`", "models/folk/undead-5-Female_Child.pose", true], ['{"title":"Harbor","id":"harbor"}', "models/music/harbor.m4a", true], ['{"clips":{"roof":-18}}', "sounds/said-roof.m4a", true],
+    ['{"fr":{"clips":{"roof":-19}}}', "sounds/said-fr-roof.m4a", true], ['{"fr":{"clips":{"roof":-19}}}', "sounds/said-fr-absent.m4a", false],
   ] as const) assert.equal(asks(code, file), yes, file);
 });
 test("an address that is put together from parts asks for every file of its shape", () => {
