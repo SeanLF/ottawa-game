@@ -1,5 +1,6 @@
 import { type Blueprint, beside, type Box, edgesOf, gaps, heightOf, sidesOf, through } from "./blueprint.ts";
 import { fit, hangs, type Kit, type Laid } from "./fittings.ts";
+import { glasshouse } from "./glasshouse.ts";
 import { lancet } from "./gothic.ts";
 import { dome } from "./library.ts";
 import { type Hole, type Mason, outlineOf, type Side } from "./mason.ts";
@@ -31,6 +32,8 @@ const holesOf = (h: Shape, r: Room, wall: Segment): Hole[] => {
   return own([...h.ways.filter((w) => w.level === r.level), ...h.stairs.filter((s) => s.levels.includes(r.level)).map((s) => ({ box: s.box, high: r.high })), ...(h.door.level === r.level ? [{ box: [-h.door.open, 0, h.door.open, h.door.thick] as Box, high: h.door.high }] : [])]);
 };
 /** An outline that stands on the floor, with the doorways cut out of its foot. */
+/** The panels under a height, with the lower parts of the windows cut out of their upper edge. */
+const cutTop = (a: number, b: number, top: number, panes: readonly Hole[]): Point[] => [[a, 0], [b, 0], [b, top], ...[...panes].filter((w) => w.at > a && w.at < b).sort((p, q) => q.at - p.at).flatMap((w): Point[] => [[w.at + w.half, top], [w.at + w.half, w.low], [w.at - w.half, w.low], [w.at - w.half, top]]), [a, top]];
 export const cutFoot = (outline: readonly Point[], doors: readonly Hole[]): Point[] => {
   const [a, b, ...head] = outline, cuts = [...doors].sort((p, q) => p.at - q.at).flatMap((d): Point[] => { const [first, last, ...rest] = outlineOf(d); return [first, ...rest.reverse(), last]; });
   return [a, ...cuts, b, ...head];
@@ -41,7 +44,7 @@ const topOf = (r: Room, side: Edge | undefined, wall: Segment): Point[] => {
   if (c.kind === "barrel") return ends ? underArch(long, c.spring, c.radius) : underBays(long, c, wall[0], side === "front" ? 1 : -1);
   if (c.kind === "arc") return ends ? [[0, 0], [long, 0], ...Array.from({ length: CURVE + 1 }, (_, k): Point => { const s = long * (1 - k / CURVE); return [s, arcAt(c.spring, r.high, long, s - long / 2)]; })] : [[0, 0], [long, 0], [long, c.spring], [0, c.spring]];
   if (c.kind === "nave" && !ends) return gable(long, c, r.high);
-  if (c.kind === "tent") return [[0, 0], [long, 0], [long, c.low], [0, c.low]];
+  if (c.kind === "tent" || c.kind === "glass") return [[0, 0], [long, 0], [long, c.low], [0, c.low]];
   const high = c.kind === "nave" || c.kind === "fan" ? c.low : r.high;
   if (c.kind === "dome") return [[0, 0], [long, 0], [long, c.spring], ...Array.from({ length: CURVE + 1 }, (_, k): Point => { const u = 1 - 2 * k / CURVE; return [long * (1 + u) / 2, c.spring + lancet(u) * (c.side - c.spring)]; }), [0, c.spring]];
   return [[0, 0], [long, 0], [long, high], [0, high]];
@@ -104,6 +107,7 @@ const ceil = (kit: Kit, r: Room, z: number): void => {
   if (c.kind === "barrel") { barrel(kit.vault, r.box, z, c, GREY(1)); return; }
   if (c.kind === "beams") { beams(kit, r, z, c); return; }
   if (c.kind === "tent") { tent(kit, r.box, sidesOf(r), z, c.low, r.high); return; }
+  if (c.kind === "glass") { glasshouse(kit, r.box, sidesOf(r), z, c.low, r.high, c.bay); return; }
   if (c.kind === "tray") { tray(kit, r, z, c.border, c.deep); return; }
   if (c.kind !== "flat" && c.kind !== "arc") return;
   if (c.kind === "flat") { kit.trim.quad([[x0, y0, z + r.high], [x1, y0, z + r.high], [x1, y1, z + r.high], [x0, y1, z + r.high]], [[0, 0], [1, 0], [1, 1], [0, 1]], GREY(0.95)); return; }
@@ -118,10 +122,10 @@ const wallsUp = (kit: Kit, h: Shape, r: Room): void => {
     const outline = cutFoot(topOf(r, side, wall), doors), holes = glass.map(outlineOf);
     const panel = r.walls === "plaster" ? r.panel : r.walls === "wood" && !r.panel && r.high > PANEL + 1 ? PANEL : 0;
     if (panel) {
-      const long = longOf(wall), over: "trim" | "stone" = r.walls === "plaster" ? "trim" : "stone", tall = doors.filter((d) => d.top > panel), lower = doors.filter((d) => d.top <= panel).map((d) => ({ ...d, top: Math.min(d.top, panel - 0.02) })), pieces = beside([0, 0, long, 0], tall.map((d): Point => [d.at - d.half, d.at + d.half]).sort((a, b) => a[0] - b[0]));
-      for (const [a, , b] of pieces) kit.wood.face(wall, z, cutFoot([[a, 0], [b, 0], [b, panel], [a, panel]], lower.filter((d) => d.at > a && d.at < b)), [], GREY(1));
-      kit[over].face(wall, z, cutFoot([[0, panel], [long, panel], ...topOf(r, side, wall).slice(2)], tall.map((d) => ({ ...d, low: panel }))), holes, GREY(1.02));
-      if (r.walls === "plaster") for (const [a, , b] of pieces) kit.wood.course([b, a].map((s): Point => [wall[0] + (wall[2] - wall[0]) * s / long, wall[1] + (wall[3] - wall[1]) * s / long]), [[0, z + panel - 0.14], [0.05, z + panel - 0.12], [0.07, z + panel - 0.02], [0.07, z + panel], [0, z + panel + 0.01]], GREY(0.85));
+      const long = longOf(wall), over: "trim" | "stone" = r.walls === "plaster" ? "trim" : "stone", tall = doors.filter((d) => d.top > panel), lower = doors.filter((d) => d.top <= panel).map((d) => ({ ...d, top: Math.min(d.top, panel - 0.02) })), through = glass.filter((w) => w.low < panel), whole = glass.filter((w) => w.low >= panel).map(outlineOf), pieces = beside([0, 0, long, 0], tall.map((d): Point => [d.at - d.half, d.at + d.half]).sort((a, b) => a[0] - b[0]));
+      for (const [a, , b] of pieces) kit.wood.face(wall, z, cutFoot(cutTop(a, b, panel, through), lower.filter((d) => d.at > a && d.at < b)), [], GREY(1));
+      kit[over].face(wall, z, cutFoot([[0, panel], [long, panel], ...topOf(r, side, wall).slice(2)], [...tall, ...through].map((d) => ({ ...d, low: panel }))), whole, GREY(1.02));
+      if (r.walls === "plaster") for (const [a, , b] of beside([0, 0, long, 0], [...tall, ...through].map((d): Point => [d.at - d.half, d.at + d.half]).sort((p, q) => p[0] - q[0]))) kit.wood.course([b, a].map((s): Point => [wall[0] + (wall[2] - wall[0]) * s / long, wall[1] + (wall[3] - wall[1]) * s / long]), [[0, z + panel - 0.14], [0.05, z + panel - 0.12], [0.07, z + panel - 0.02], [0.07, z + panel], [0, z + panel + 0.01]], GREY(0.85));
     } else kit[r.walls === "plaster" ? "trim" : r.walls === "cloth" ? "vault" : r.walls].face(wall, z, outline, holes, GREY(1));
     for (const [k, w] of glass.entries()) { (panes[k].clear ? clear : glaze)(kit, wall, z, w, h.lined); if (panes[k].stained) stain(kit, wall, z, w); }
     const back = (w: Segment): Point[] => [[w[2], w[3]], [w[0], w[1]]];

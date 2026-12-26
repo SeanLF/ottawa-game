@@ -1924,5 +1924,21 @@
  "It's {0}. Wait until it opens tomorrow at {1}": "Il est {0}. Attends que ça ouvre, demain à {1}",
  "It's {0}. Wait {1} days until it opens at {2}": "Il est {0}. Attends {1} jours que ça ouvre, à {2}",
  "Wait until it opens": "Attendre que ça ouvre",
- "Get out": "Descendre"
+ "Get out": "Descendre",
+ "Château Laurier": "Château Laurier",
+ "Entrance": "Entrée",
+ "Lobby": "Hall",
+ "Front desk": "Réception",
+ "Elevator hall": "Hall des ascenseurs",
+ "Reading Lounge": "Salon de lecture",
+ "Zoe's Lounge": "Salon Zoe's",
+ "Passage": "Passage",
+ "Ballroom foyer": "Foyer de la salle de bal",
+ "French Corridor": "Corridor français",
+ "Lobby, Château Laurier": "Hall, Château Laurier",
+ "Front desk, Château Laurier": "Réception, Château Laurier",
+ "Reading Lounge, Château Laurier": "Salon de lecture, Château Laurier",
+ "Zoe's Lounge, Château Laurier": "Salon Zoe's, Château Laurier",
+ "French Corridor, Château Laurier": "Corridor français, Château Laurier",
+ "Ballroom, Château Laurier": "Salle de bal, Château Laurier"
 }

@@ -22,7 +22,7 @@
   "suits": {
     "suit-1": { "bodies": ["Male_Adult_02", "Male_Adult_03", "Male_Adult_08", "Female_Adult_05", "Female_Adult_09"], "row": { "cut": "suit", "hat": false, "scarf": false, "trousers": true } },
     "serge-3": { "bodies": ["Male_Adult_05", "Female_Adult_09", "Male_Adult_12"], "row": { "cut": "serge", "hat": "felt", "scarf": false, "trousers": true, "shaft": 0.27 } },
-    "guard-2": { "bodies": ["Male_Adult_08", "Female_Adult_12"], "row": { "cut": "guard", "hat": "bearskin", "scarf": false, "trousers": true } },
+    "guard-3": { "bodies": ["Male_Adult_08", "Female_Adult_12"], "row": { "cut": "guard", "hat": "bearskin", "scarf": false, "trousers": true } },
     "dress-2": { "bodies": ["Male_Adult_08", "Female_Adult_12"], "row": { "cut": "dress", "hat": "beret", "scarf": false, "trousers": true } },
     "duty-3": { "bodies": ["Male_Adult_05", "Female_Adult_09", "Male_Adult_12"], "row": { "cut": "duty", "hat": "forage", "scarf": false, "trousers": true } },
     "hill-3": { "bodies": ["Male_Adult_05", "Female_Adult_09", "Male_Adult_12"], "row": { "cut": "hill", "hat": "cap", "scarf": false, "trousers": true } }

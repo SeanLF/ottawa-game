@@ -204,11 +204,12 @@ const SHAPES: Record<string, (t: Tools) => void> = {
 };
 export const MADE = "made:";
 let paint: THREE.MeshStandardMaterial | null = null;
-/** The shape of one piece, standing at the origin like a model from a file, with its front to the south. */
-export const shapeOf = (id: string): THREE.BufferGeometry => {
+/** One piece, standing at the origin like a model from a file, with its front to the south. */
+export const pieceOf = (id: string): Mason => {
   const s = new Mason(), at = (ahead: number, left: number): Point => [left, -ahead];
   SHAPES[id]({ s, at, box: (ahead, left, up, tint) => s.block([0, 0], FRONT, ahead, left, up, tint), round: (ahead, left, foot, section, tint, n = 16) => s.turned(at(ahead, left), foot, section, tint, n) });
-  return s.geometry();
+  return s;
 };
+export const shapeOf = (id: string): THREE.BufferGeometry => pieceOf(id).geometry();
 export const made = (id: string): THREE.Group => { paint ??= new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.62, side: THREE.DoubleSide }); return new THREE.Group().add(new THREE.Mesh(shapeOf(id), paint)); };
 export const names = Object.keys(SHAPES);
