@@ -6,7 +6,7 @@ import { uni } from "../core";
 import { past } from "../past";
 import { actOf, start, steer, travel } from "../people/motion";
 import { type Figure, figure, MINE } from "./figure";
-import { who } from "../you/who";
+import { mixture, who } from "../you/who";
 import { hold } from "./hold";
 import { type Cyclist, riders } from "../riders";
 import { nodded } from "../rides/knock.ts";
@@ -27,7 +27,7 @@ export const cycle = async (scene: THREE.Scene, { model = "bike-hybrid", paint =
   const place = new THREE.Matrix4(), tilt = new THREE.Matrix4(), dive = new THREE.Matrix4(), turn = new THREE.Quaternion(), at = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1), up = new THREE.Vector3(0, 1, 0), tone = new THREE.Vector4();
   let shown = false, pull = 0, his: Figure | null = null, asked = false, base = baseOf(make);
   const floor = { value: 0 }, { rows, people: seated } = people.seats, bendsOf = (v: Vehicle) => rows[(v.fit ?? "upright") as keyof typeof rows], poses = Math.max(...Object.values(rows).flatMap(({ ride, stop }) => [ride[0] + ride[1], stop[0] + stop[1]]));
-  /** In the crowd he cannot hold a gun, so with one he is drawn by himself, on the same poses. */
+  /** In the crowd he cannot hold a gun, and nobody there has a face that he put together: then he is drawn by himself, on the same poses. */
   const alone = (): void => { asked = true; figure(MINE.body, 25, poses, floor, `seat-${seated[MINE.person].table}.pose`).then((made) => { his = made; made.whole.matrixAutoUpdate = false; made.whole.visible = false; scene.add(made.whole); }).catch((e: unknown) => { console.warn("no gun on the bike", String(e)); }); };
   let bends = bendsOf(make);
   /** In the 1890s he rides a bicycle of that time. */
@@ -54,7 +54,7 @@ export const cycle = async (scene: THREE.Scene, { model = "bike-hybrid", paint =
     shade.setMatrixAt(0, place);
     shade.visible = uni.uNight.value < 0.8;
     cars.setColorAt(0, tone.set(packed(me.paint), me.move.roll, steer(me.move, base), crew.wind(me)) as unknown as THREE.Color);
-    const arms = hold.astride !== null;
+    const arms = hold.astride !== null || mixture();
     if (arms && !asked) alone();
     if (his) his.whole.visible = arms;
     if (!arms || !his) { crew.show(me, place); return; }

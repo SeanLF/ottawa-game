@@ -3,6 +3,7 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { me, uni } from "../core";
 import { folk } from "../folk";
+import { happen } from "../happens";
 import { banks, type Seat, SITS } from "../seats/places.ts";
 import { layers, world } from "../world";
 import { heightOf, type Look, partsOf, placed, planOf, type Stage } from "./blueprint";
@@ -14,6 +15,7 @@ import { hung, looked, plateOf } from "./pictures";
 import type { Guest } from "./guests";
 import { full } from "./hours";
 import { house } from "./house";
+import { refusal } from "./knock";
 import { Mason } from "./mason";
 import type { Segment } from "./plan";
 import { planted } from "./plants";
@@ -34,14 +36,14 @@ interface Crowd { level: number; step: (dt: number) => void; rest: () => void; p
 const TONE: Partial<Record<Stuff, keyof Omit<Look, "warm" | "carpet">>> = { stone: "stone", vault: "vault", trim: "trim", marble: "floor", wood: "wood", metal: "metal", cloth: "cloth", moss: "moss", ruby: "ruby", glow: "lamp" };
 const paints = (clad: Stage["clad"]): Record<Stuff, THREE.MeshStandardMaterial | THREE.MeshBasicMaterial> => {
   const plain = (more: THREE.MeshStandardMaterialParameters): THREE.MeshStandardMaterial => new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.85, ...more });
-  return { stone: plain({ map: drawn(clad?.stone ?? "stone") }), vault: plain({ map: drawn(clad?.vault ?? "vault"), roughness: 1 }), trim: plain({}), marble: plain({ map: drawn(clad?.marble ?? "marble"), roughness: 0.32 }), carpet: plain({ roughness: clad?.carpet ? 0.4 : 1 }), wood: plain({ map: drawn("wood"), roughness: 0.42 }), metal: plain({ metalness: 0.4, roughness: 0.38 }), cloth: plain({ roughness: 0.55 }), moss: plain({ map: drawn("pile"), roughness: 0.9 }), ruby: plain({ map: drawn("pile"), roughness: 0.9 }), paint: plain({ roughness: 0.6 }), glow: new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }), glass: new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }) };
+  return { stone: plain({ map: drawn(clad?.stone ?? "stone") }), vault: plain({ map: drawn(clad?.vault ?? "vault"), roughness: 1 }), trim: plain({}), marble: plain({ map: drawn(clad?.marble ?? "marble"), roughness: 0.32 }), carpet: plain({ map: drawn(clad?.carpet ?? "pile"), roughness: clad?.carpet ? 0.4 : 1 }), wood: plain({ map: drawn("wood"), roughness: 0.42 }), metal: plain({ metalness: 0.4, roughness: 0.38 }), cloth: plain({ roughness: 0.55 }), moss: plain({ map: drawn("pile"), roughness: 0.9 }), ruby: plain({ map: drawn("pile"), roughness: 0.9 }), paint: plain({ roughness: 0.6 }), glow: new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }), glass: new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }) };
 };
 /** One hall of the city that he can walk into, built from its data when he comes near. It answers everything that the Rideau Centre answers. */
 export const hall = (h: Stage, { outdoors, renderer, camera, view, holds, stand }: { outdoors: THREE.Scene; renderer: THREE.WebGLRenderer; camera: THREE.PerspectiveCamera; view: Portal; holds: () => boolean; stand: (floor: number) => void }): Inside & { drop: () => void } => {
   const things = laidOf(h), { page, own, turn } = placed(h), bare = planOf(h), scene = new THREE.Scene(), all = new THREE.Group(), high = new THREE.Group(), green = new THREE.Group(), m = paints(h.clad), prep = ready(renderer, scene, () => {});
   const plan = { ...bare, stories: bare.stories.map((s) => ({ ...s, walls: [...s.walls, ...wallsOf(things, s.level).map(([ax, ay, bx, by]): Segment => [...page([ax, ay]), ...page([bx, by])])] })) };
-  let shown = false, gone = false, stirred = false, clock = 0, standers: Public | null = null, stands: Awaited<ReturnType<typeof visitors>> | null = null;
-  const { doors, within, base, peeked, open: opens } = house({ outdoors, scene, renderer, camera, plan, view, holds, shown: () => shown, leaves: swings(outdoors, scene, h), over: new Map(h.levels.flatMap((l) => (l.clear === undefined ? [] : [[l.level, l.clear] as const]))) }), { walk } = base, crowds: Crowd[] = [], came: Crowd[] = [];
+  let entered = "", shown = false, gone = false, stirred = false, clock = 0, standers: Public | null = null, stands: Awaited<ReturnType<typeof visitors>> | null = null;
+  const { doors, within, base, peeked, open: opens } = house({ outdoors, scene, renderer, camera, plan, view, holds, shown: () => shown, welcome: () => refusal(h) === null, leaves: swings(outdoors, scene, h), over: new Map(h.levels.flatMap((l) => (l.clear === undefined ? [] : [[l.level, l.clear] as const]))) }), { walk } = base, crowds: Crowd[] = [], came: Crowd[] = [];
   const rounds = [...roundsOf(things), ...h.columns.flatMap((c) => c.at.map((at) => ({ level: c.level, at, turn: 0, r: c.thick * 0.68 })))].map((p) => { const [x, y] = page(p.at as [number, number]); return { x, y, z: h.street + heightOf(h, p.level), r: p.r }; }), pots = h.plants.map((p) => { const [x, y] = page(p.at); return { x, y, z: h.street + heightOf(h, p.level), r: p.r }; });
   const kept = (x: number, y: number, z: number): { x: number; y: number; z: number; r: number }[] => [...rounds, ...pots].filter((p) => Math.abs(p.z - z) < 1.5 && Math.abs(p.x - x) < 4 && Math.abs(p.y - y) < 4);
   const places = seatsIn(things), seat = (s: (typeof places)[number]): Seat => { const [x, y] = page(s.at); return { x, y, z: h.street + heightOf(h, s.level) + SITS, face: turn(s.turn * 180 / Math.PI) }; }, seats = places.map(seat);
@@ -134,6 +136,9 @@ export const hall = (h: Stage, { outdoors, renderer, camera, view, holds, stand 
       if (prep.busy()) prep.run(wanted ? (inn || far < sizes.rush ? FIRST : SOON) : BITE, wanted);
       doors.step(dt, [outer, ...crowds.map((c) => c.people)], me.x, me.y, pace, opens());
       if (inn) me.indoors = story(z).level;
+      const room = inn ? named(me.x, me.y, z) : "";
+      if (room && room !== entered) happen("room", `${room}, ${h.name}`);
+      entered = room;
       if (!inn && !peeked()) return;
       const night = uni.uNight.value, { look } = h;
       if (outdoors.fog) day.copy(outdoors.fog.color).multiplyScalar(BRIGHT * (1 - NIGHT * night));

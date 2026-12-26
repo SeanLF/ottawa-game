@@ -1,7 +1,8 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { me, patch, stands, uni } from "../core";
-import { holds, lay } from "../decks";
+import { holds } from "../deckfloor";
+import { lay } from "../decks";
 import { block, face, type Heap, heap, raise } from "../masonry";
 import { oneDrawing } from "../onecopy";
 import { past } from "../past";

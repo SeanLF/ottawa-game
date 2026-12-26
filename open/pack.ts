@@ -40,7 +40,7 @@ for (const day of days) link(join(city, "buses", day), `data/buses/${day}`);
 write("data/buses/days.json", JSON.stringify(days));
 
 const pieces = piecesOf(json(join(models, "far/pieces-3.json"))), left = new Set(files(models).filter((f) => !NEVER.test(basename(f)))), PARTS = /^kit\/parts-?(\d+)/;
-const wanted = (f: string): boolean => (PARTS.test(f) ? Number(PARTS.exec(f)?.[1]) === looks.version : f.endsWith(".bin") && /^far\/(?:near|wide|square|yard)_/.test(f) ? pieces.has(basename(f)) || /^yard_.*-1\.bin$/.test(basename(f)) : spoken(`models/${f}`));
+const wanted = (f: string): boolean => f.startsWith("menus/") || (PARTS.test(f) ? Number(PARTS.exec(f)?.[1]) === looks.version : f.endsWith(".bin") && /^far\/(?:near|wide|square|yard)_/.test(f) ? pieces.has(basename(f)) || /^yard_.*-1\.bin$/.test(basename(f)) : spoken(`models/${f}`));
 for (let more = true; more;) {
   more = false;
   for (const f of left) if (wanted(f)) { left.delete(f); more = true; link(join(models, f), `models/${f}`); if (f.endsWith(".json")) learn(read(join(models, f))); }

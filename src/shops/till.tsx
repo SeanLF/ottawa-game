@@ -11,13 +11,14 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "../chrome/ui/tabs";
 import { useView } from "../chrome/view";
 import { past } from "../past";
 import { money } from "../purse/rules.ts";
-import { counter, type Shop } from "./counter.ts";
-import { bars, lasts, many, sells, sold, type Ware } from "./rules.ts";
+import { counter } from "./counter.ts";
+import { Order } from "./order";
+import { bars, lasts, many, sells, sold, type Trade, type Ware } from "./rules.ts";
 import { About, Balance, Tiles, usePurse, WareTile } from "./tile";
 
 type Side = "buy" | "sell";
 const SIDES: readonly Side[] = ["buy", "sell"], SAYS: Record<Side, string> = { buy: "Buy", sell: "Sell" };
-const Counter = ({ shop: { name, trade }, inside }: { shop: Shop; inside: Inside }) => {
+const Counter = ({ name, trade, inside }: { name: string; trade: Trade; inside: Inside }) => {
   const [side, turnTo] = useState<Side>("buy"), { money: cash, goods } = usePurse(), old = past(), all = sold(trade), mine = all.filter((w) => many(goods, w) > 0), list = side === "buy" ? all : mine, [last, look] = useState<Ware>(all[0]), at = list.includes(last) ? last : list.at(0);
   const turn = useCallback(() => turnTo((s) => (s === "buy" ? "sell" : "buy")), []);
   useThumbs({ page: side, inside, leads: "tiles", turn });
@@ -64,7 +65,7 @@ export const Till = () => {
   return (
     <Dialog open={open} onOpenChange={(on) => { if (!on) counter.shut(); }}>
       <DialogContent ref={popup} showCloseButton={false} onKeyDown={keys} initialFocus={() => popup.current?.contains(document.activeElement) ? false : popup.current} className="menu inset-0 top-0! left-0! block h-dvh max-w-none! translate-0! rounded-none bg-(--well) p-0 shadow-none backdrop-blur-2xl backdrop-saturate-150 data-ending-style:scale-100 data-starting-style:scale-102">
-        {shop && <Counter shop={shop} inside={inside} />}
+        {shop?.menu ? <Order shop={shop} menu={shop.menu} inside={inside} /> : shop?.trade && <Counter name={shop.name} trade={shop.trade} inside={inside} />}
       </DialogContent>
     </Dialog>
   );

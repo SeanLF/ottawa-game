@@ -2,7 +2,7 @@ import { say } from "../shell/words.ts";
 import { Act } from "./act";
 import { defineRegistry, useBoundProp } from "@json-render/react";
 import { cn } from "cn";
-import { type CSSProperties, type ReactNode, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { Children, type CSSProperties, type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { type Climate, type Live, months } from "../calendar";
 import { input } from "../controls";
 import { catalog, type How } from "./catalog";
@@ -10,7 +10,8 @@ import { Receipt } from "./receipt";
 import type { Board, End } from "../games/board.ts";
 import { isPadKey } from "../controls/family.ts";
 import { Keys, PadGlyph, Sf, Slot } from "./glyphs";
-import pads from "./pads.json";
+import { Keyboard } from "./keyboard";
+import { Label, Side, Stage } from "./stage";
 import { partsOf } from "./guide.ts";
 import { Button } from "./ui/button";
 import { Card } from "./ui/card";
@@ -32,53 +33,15 @@ import { weatherNow } from "../feeds.ts";
 
 const One = ({ kind, name }: How) => {
   if (kind === "key") return <Kbd>{name}</Kbd>;
-  if (kind === "button") return isPadKey(name) ? <PadGlyph k={name} className="size-6" /> : null;
-  return kind === "symbol" ? <Sf name={name} className="text-muted-foreground" /> : <span className="text-muted-foreground">{name}</span>;
+  if (kind === "button") return isPadKey(name) ? <PadGlyph k={name} className="size-6 in-data-[side]:size-8" /> : null;
+  return kind === "symbol" ? <Sf name={name} className="text-muted-foreground in-data-[side]:size-7" /> : <span className="text-muted-foreground">{name}</span>;
 };
 const Row = ({ says, also, how }: { says: string; also: string | null; how: How[] }) => (
-  <li data-key={how[0]?.kind === "button" ? how[0].name : undefined} className="group/row -mx-2 flex min-h-7.5 rounded-lg px-2 in-[section]:mx-0 in-[section]:min-h-10 in-[section]:px-3.5 in-[section]:text-[.9375rem] transition-[background-color,color,scale,box-shadow] duration-150 ease-sheet data-lit:scale-104 data-lit:bg-ring data-lit:shadow-aim items-center justify-between gap-3 leading-tight data-lit:text-white in-data-[side]:min-h-7 in-data-[side]:justify-end in-data-[side]:gap-2 in-data-[side=right]:flex-row-reverse in-data-[side=top]:flex-row-reverse max-sm:in-data-[side]:flex-row-reverse">
-    <span>{says}{also && <small className="block text-xs text-muted-foreground group-data-lit/row:text-white">{also}</small>}</span>
+  <li data-key={how[0]?.kind === "button" ? how[0].name : undefined} className="group/row -mx-2 flex min-h-7.5 rounded-lg px-2 in-[section]:mx-0 in-[section]:min-h-10 in-[section]:px-3.5 in-[section]:text-[.9375rem] transition-[background-color,color,scale,box-shadow] duration-150 ease-sheet data-lit:scale-104 data-lit:bg-ring data-lit:shadow-aim items-center justify-between gap-3 leading-tight data-lit:text-white in-data-[side]:min-h-10 in-data-[side]:justify-end in-data-[side]:gap-3 in-data-[side]:text-base in-data-[side]:leading-5 in-data-[side]:flex-row-reverse @min-[52rem]:in-data-[side=left]:flex-row">
+    <span>{says}{also && <small className="block text-xs text-muted-foreground in-data-[side]:text-sm group-data-lit/row:text-white">{also.split(". ").map(say).join(". ")}</small>}</span>
     <span className="flex shrink-0 items-center gap-1">{how.map((h) => <One key={h.kind + h.name} {...h} />)}</span>
   </li>
 );
-
-interface Lead { d: string; x: number; y: number }
-const Pad = ({ children }: { children: ReactNode }) => {
-  const family = useView("family"), pad = pads[family];
-  const stage = useRef<HTMLDivElement>(null), photo = useRef<HTMLDivElement>(null), [size, setSize] = useState([1, 1]), [leads, setLeads] = useState<Lead[]>([]);
-  useLayoutEffect(() => {
-    const at = stage.current, picture = photo.current;
-    if (!at || !picture) return;
-    const draw = () => {
-      const all = at.getBoundingClientRect(), p = picture.getBoundingClientRect(), k = p.width / pad.wide;
-      setSize([all.width, all.height]);
-      setLeads([...at.querySelectorAll<HTMLElement>("[data-dot]")].map((card) => {
-        const r = card.getBoundingClientRect(), [dx, dy] = (card.dataset.dot ?? "").split(",").map(Number), side = card.parentElement?.dataset.side, x = p.left - all.left + dx * k, y = p.top - all.top + dy * k;
-        const u = side === "top" ? r.left + r.width / 2 - all.left : side === "left" ? r.right - all.left + 6 : r.left - all.left - 6, v = side === "top" ? r.bottom - all.top + 2 : r.top + r.height / 2 - all.top;
-        return { d: `M${u} ${v}L${side === "top" ? u : u + (x - u) * 0.35} ${v}L${x} ${y}`, x, y };
-      }));
-    };
-    const sized = new ResizeObserver(draw);
-    sized.observe(at);
-    return () => sized.disconnect();
-  }, [pad]);
-  useFrame(() => { for (const e of stage.current?.querySelectorAll<HTMLElement | SVGElement>("[data-key]") ?? []) { const k = e.dataset.key ?? ""; e.toggleAttribute("data-lit", isPadKey(k) && input.down.has(k)); } });
-  return (
-    <div ref={stage} className="relative grid grid-cols-[1fr_18.75rem_1fr] items-center gap-x-5.5 max-sm:grid-cols-2 max-sm:items-start max-sm:gap-x-3.5">
-      {children}
-      <div ref={photo} className="relative col-start-2 row-start-2 max-sm:col-span-2 max-sm:col-start-1 max-sm:row-start-1 max-sm:mx-auto max-sm:mb-3.5 max-sm:w-55">
-        <img src={`/pad/${family}.webp`} alt="" width={640} height={Math.round(640 * pad.high / pad.wide)} className="block h-auto w-full" />
-        <svg viewBox={`0 0 ${pad.wide} ${pad.high}`} className="absolute inset-0 size-full" aria-hidden>
-          {Object.entries(pad.shapes).map(([k, points]) => <polygon key={k} data-key={k} points={points.join(" ")} className="fill-transparent stroke-2 stroke-transparent data-lit:fill-[#1a7bf2d9] data-lit:stroke-white" />)}
-        </svg>
-      </div>
-      <svg viewBox={`0 0 ${size[0]} ${size[1]}`} className="pointer-events-none absolute inset-0 size-full overflow-visible stroke-[#8e8e93] stroke-1 max-sm:hidden" aria-hidden>
-        {leads.map((l) => <g key={`${l.x} ${l.y}`}><path d={l.d} className="fill-none" /><circle cx={l.x} cy={l.y} r={2.5} className="fill-white" /></g>)}
-      </svg>
-    </div>
-  );
-};
-const place = { top: "col-span-3 row-start-1 mb-5.5 justify-self-center max-sm:col-span-2 max-sm:row-start-2 max-sm:mb-2.5", left: "col-start-1 row-start-2 justify-items-end text-right max-sm:row-start-3 max-sm:justify-items-start max-sm:text-left", right: "col-start-3 row-start-2 max-sm:col-start-2 max-sm:row-start-3" };
 
 /** The quiet card at the end of a round: one title, a few numbers, one button. */
 const Ending = ({ title, facts, note }: End) => (
@@ -213,9 +176,11 @@ export const { registry } = defineRegistry(catalog, {
     Grid: ({ props, children }) => <div className={cn("grid gap-x-9", props.columns === 2 && "sm:grid-cols-2", props.columns === 3 && "gap-x-6! md:grid-cols-2 lg:grid-cols-3")}>{children}</div>,
     Stack: ({ children }) => <ul>{children}</ul>,
     Row: ({ props }) => <Row {...props} />,
-    Pad: ({ children }) => <Pad>{children}</Pad>,
-    PadSide: ({ props, children }) => <div data-side={props.side} className={cn("grid content-center gap-3.5 max-sm:content-start max-sm:gap-1", place[props.side])}>{children}</div>,
-    PadCard: ({ props, children }) => <ul data-dot={props.dot.join()}>{children}</ul>,
+    Stage: ({ props, children }) => <Stage of={props.of}>{children}</Stage>,
+    Keyboard: () => <Keyboard />,
+    Either: ({ children }) => { const [wide, narrow] = Children.toArray(children); return <div className="@container"><div className="hidden @min-[58rem]:block">{wide}</div><div className="@min-[58rem]:hidden">{narrow}</div></div>; },
+    Side: ({ props, children }) => <Side side={props.side}>{children}</Side>,
+    Label: ({ props, children }) => <Label {...props}>{children}</Label>,
     Weather: () => <Weather />,
     Group: ({ props, children }) => props.says === null ? <div className="border-border py-1.5 not-first:border-t group-data-wide/rows:border-0 group-data-wide/rows:py-0">{children}</div> : <section aria-label={props.says} className="mt-6 first:mt-0"><h3 className="mb-2 px-3 text-sm font-semibold text-muted-foreground">{props.says}</h3><div className="divide-y divide-border rounded-xl bg-muted">{children}</div></section>,
     Scenes: ({ props, children }) => <div role="group" aria-label={props.says} className="chooses flex gap-3 group-data-wide/rows:gap-5"><Glide on="[aria-pressed=true]" className="frame" />{children}</div>,

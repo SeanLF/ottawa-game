@@ -5,3 +5,6 @@ dist-code
 .scratch
 .vite
 .vite-guest
+mirror/profile*
+mirror/chrome.txt
+mirror/trial.txt

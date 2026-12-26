@@ -3,6 +3,8 @@ import { me } from "../core";
 import { fingers } from "../fingers";
 
 const EASE = 90;
+/** Radians for each pixel: a mouse button pulls the picture along, a finger turns his head its own way, as in games on phones. */
+const PULLS = 0.003, TURNS = -0.003;
 export interface Grab { press: (button: number) => void; release: (button: number) => void; calm: () => number }
 interface Ways { glide: boolean; stride: (k: number) => void; tap: (x: number, y: number) => void }
 export const hands = (canvas: HTMLElement, { glide, stride, tap }: Ways) => {
@@ -25,7 +27,8 @@ export const hands = (canvas: HTMLElement, { glide, stride, tap }: Ways) => {
     const { dx, dy, wider } = hand.move(e);
     press.drag ||= Math.hypot(e.clientX - press.x, e.clientY - press.y) > (e.pointerType === "mouse" ? 7 : 12);
     if (!press.drag) return;
-    if (glide) { owedX += dx * 0.003; owedY += dy * 0.003; } else { me.look += dx * 0.003; me.tilt += dy * 0.003; }
+    const by = e.pointerType === "mouse" ? PULLS : TURNS;
+    if (glide) { owedX += dx * by; owedY += dy * by; } else { me.look += dx * by; me.tilt += dy * by; }
     pointer = null;
     if (wider) stride(wider * 0.05 * (1 + me.lift / 12));
   });

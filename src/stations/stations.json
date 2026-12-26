@@ -1,0 +1,17 @@
+{
+  "source": "Building names and outlines: OpenStreetMap contributors, ODbL 1.0, by way of Overture Maps. The side with the doors was read off the city's air photo; the colours of the walls are not from a source.",
+  "sorts": {
+    "fire": { "model": "firetruck", "paint": "#a8140f", "says": "fire truck", "kind": "fire_station", "bay": 4.6, "most": 4, "high": 4, "door": "#a8140f", "rear": 3.13, "gap": 1.4 },
+    "hurt": { "model": "ambulance", "paint": "#f4f5f3", "says": "ambulance", "kind": "ambulance_station", "bay": 4, "most": 2, "high": 3.2, "door": "#eceae2", "rear": 2.49, "gap": 1.2 }
+  },
+  "list": [
+    { "own": 171963936, "name": "Ottawa Fire Station 11", "sort": "fire", "front": [-1331.9, -1406.7, -1322.4, -1429.7], "high": 7, "wall": "#8f5b47", "flag": false },
+    { "own": 68586664, "name": "Ottawa Fire Station 12", "sort": "fire", "front": [1052.8, -1947.2, 1039.2, -1955], "high": 7, "wall": "#96604a" },
+    { "own": 152488092, "name": "Ottawa Fire Station 13", "sort": "fire", "front": [1042.2, 509.4, 1056.5, 517.7], "high": 6.7, "wall": "#8a5442" },
+    { "own": 228009075, "name": "Ottawa Fire Station 57", "sort": "fire", "front": [2073.9, 2459.7, 2066.6, 2445.9], "high": 7.5, "wall": "#8c6350" },
+    { "own": 104397460, "name": "Caserne 4 Jean-Claude-Charbonneau", "sort": "fire", "front": [-2081.3, 1952.4, -2079.2, 1930], "high": 4.2, "wall": "#a39a8b" },
+    { "own": 449590357, "name": "Ottawa Ambulance Post - St. Patrick", "sort": "hurt", "front": [698.8, 1344.5, 693, 1340.9], "high": 5.2, "wall": "#9a6a55" },
+    { "own": 481263832, "name": "Ottawa Ambulance Post - Gladstone", "sort": "hurt", "front": [-630, -1495.2, -614.8, -1489.3], "high": 5.2, "wall": "#9a6a55" },
+    { "own": 481375517, "name": "Ottawa Ambulance Post - Montreal Road", "sort": "hurt", "front": [2607.6, 1577.8, 2617.5, 1583.2], "high": 5.2, "wall": "#9a6a55" }
+  ]
+}

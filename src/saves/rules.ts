@@ -16,6 +16,6 @@ export const full = (all: readonly Save[]): boolean => all.filter((s) => s.id !=
 export const added = (all: readonly Save[], one: Save): readonly Save[] => one.id !== AUTO && full(all) ? all : [one, ...all.filter((s) => s.id !== one.id)];
 /** A new game keeps only whether the controller may shake, and who he is. */
 export const begun = (store: Store): void => {
-  const was = z.object({ vibration: z.boolean().optional(), who: z.string().optional() }).catch({}).parse(((): unknown => { try { return JSON.parse(store.getItem("world") ?? "{}"); } catch { return {}; } })());
+  const was = z.object({ vibration: z.boolean().optional(), who: z.union([z.string(), z.looseObject({})]).optional() }).catch({}).parse(((): unknown => { try { return JSON.parse(store.getItem("world") ?? "{}"); } catch { return {}; } })());
   unpacked(store, { kept: was.vibration === undefined && was.who === undefined ? {} : { world: JSON.stringify(was) } });
 };

@@ -1,26 +1,20 @@
 import * as THREE from "three";
-import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
-import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { plain } from "../bodies";
 import { sunWay, uni } from "../core";
-import { sheet } from "../people/closet";
 import { MINE } from "../people/mine";
-import { once } from "../people/once";
-import { chillOf, clad, coated, CUTS, FITTED, olden, oldWear, rowOf, wearOf, WORN } from "../people/clothes";
+import { chillOf, clad, coated, CUTS, FITTED, olden, oldWear, wearOf, WORN } from "../people/clothes";
 import { past } from "../past";
 import { kit } from "../shops/kit.ts";
 import { type Suit, suited } from "../shops/rules.ts";
 import { skies } from "../skies";
 import { world } from "../world";
-import { isHers } from "../you/fit.ts";
 import { handsOf, rewrite, shiftOf } from "../you/fitted.ts";
-import { who } from "../you/who";
+import { type Look, library, lookOf } from "../you/look.ts";
+import { chosen, chosenKey } from "../you/who";
 import { hold } from "./hold";
 import type { Jumped } from "./jumper.ts";
 
 export type Act = readonly [first: number, count: number, fps: number, speed: number];
 export { MINE };
-const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const skin = `
 attribute vec4 joints; attribute vec4 shares; uniform sampler2D uBones; uniform vec3 uOne; uniform vec3 uTwo; uniform float uMix;
 mat4 boneAt(float b, float row) { ivec2 o = ivec2(int(b + 0.5) * 3, int(row + 0.5)); return transpose(mat4(texelFetch(uBones, o, 0), texelFetch(uBones, o + ivec2(1, 0), 0), texelFetch(uBones, o + ivec2(2, 0), 0), vec4(0.0, 0.0, 0.0, 1.0))); }
@@ -65,10 +59,6 @@ export const dress = <M extends THREE.Material>(material: M, flat: boolean, more
   };
   return material;
 };
-const shape = (id: string): Promise<THREE.BufferGeometry> => { const file = `/models/folk/${id}-near.glb`; return once(file, () => loader.loadAsync(file).then(plain)); };
-const skullsOf = async (): Promise<Record<string, { skull: [number, number, number] }>> => { const r = await fetch("/models/folk/coat-3.json"); if (!r.ok) throw new Error(`coat-3.json ${r.status}`); return r.json(); };
-/** A horse has no size of a head for a hood in that table: it takes that of the first of them, and wears nothing of his. */
-const dressed = async (person: string) => { const [map, summer, skulls] = await Promise.all([sheet(person), shape(person), once("skulls in coats", skullsOf)]); return { person, map, summer, skull: (skulls[person] ?? skulls[MINE.person]).skull, row: rowOf(skulls[person] ? person : MINE.person), hers: isHers(person) }; };
 const HEAD = 8;
 /** Adds the share of a bone, twelve numbers, as it stands at a moment of an act. */
 const posed = (table: Uint16Array, bones: number, bone: number, { x: first, y: count, z: at }: THREE.Vector3, share: number, into: Float64Array): void => {
@@ -77,16 +67,18 @@ const posed = (table: Uint16Array, bones: number, bone: number, { x: first, y: c
 };
 /** The player's own body. `poses` is a file, or rows that somebody writes himself. After the rows of a file there is one more, for a jump and for what he does with a gun on a ride. With `helmeted` he leaves his hat at home, and with `free` his hands hold nothing in these rows. The rows are always those of the men; whoever has another body is drawn from her own, made of them here. */
 export const figure = async (id: string, bones: number, frames: number, floor: THREE.IUniform<number>, poses: string | Uint16Array = id, helmeted = false, free = false) => {
-  const mine = id === MINE.body, bodyFor = (): string => (mine ? who() : id);
-  let [body, table] = await Promise.all([dressed(bodyFor()), typeof poses === "string" ? fetch(`/models/folk/${poses.includes(".") ? poses : `${poses}.bones`}`).then((r) => { if (!r.ok) throw new Error(`${poses}.bones ${r.status}`); return r.arrayBuffer(); }) : poses]);
-  const live = table instanceof Uint16Array, wide = bones * 12, own = (): Uint16Array => { const all = new Uint16Array((frames + 1) * wide); all.set(new Uint16Array(table as ArrayBuffer).subarray(0, frames * wide)); return all; }, cells = live ? table : own(), mixed = new Float32Array(wide), before = new THREE.Vector2(), feel = { /** His feet are in skating boots: his own shoes and the ends of his trousers go inside them. */ uShod: { value: 0 }, uFists: { value: new THREE.Vector2() }, /** A hand that is closed but for its middle finger, and how far its thumb is turned out, in radians. */ uUp: { value: new THREE.Vector2() }, uThumb: { value: new THREE.Vector2() }, uThumbs: { value: Array.from({ length: 6 }, () => new THREE.Vector3()) }, uGust: { value: new THREE.Vector2() }, uHands: { value: Array.from({ length: 6 }, () => new THREE.Vector3()) } }, hands = { uHands: { value: feel.uHands.value }, uThumbs: { value: feel.uThumbs.value } }, skull = new THREE.Vector3(), crown = new THREE.Vector3(), twelve = new Float64Array(12), rows = new THREE.DataTexture(cells, bones * 3, live ? frames : frames + 1, THREE.RGBAFormat, THREE.HalfFloatType), one = { value: new THREE.Vector3(0, 1, 0) }, two = { value: new THREE.Vector3(0, 1, 0) }, mix = { value: 0 }, more = { ...feel, ...hands, uBones: { value: rows }, uOne: one, uTwo: two, uMix: mix, uFloor: floor, wear: { value: new THREE.Vector4() }, uSkull: { value: skull }, uCut: { value: CUTS.indexOf(body.row.cut as (typeof CUTS)[number]) } }, cutOf = (name: string): number => CUTS.indexOf(name as (typeof CUTS)[number]);
+  const mine = id === MINE.body, bodyFor = (): string => (mine ? chosenKey() : id), dressed = (): Promise<Look> => (mine ? lookOf(chosen()) : library(id));
+  const first = bodyFor();
+  let [body, table] = await Promise.all([dressed(), typeof poses === "string" ? fetch(`/models/folk/${poses.includes(".") ? poses : `${poses}.bones`}`).then((r) => { if (!r.ok) throw new Error(`${poses}.bones ${r.status}`); return r.arrayBuffer(); }) : poses]);
+  const live = table instanceof Uint16Array, wide = bones * 12, own = (): Uint16Array => { const all = new Uint16Array((frames + 1) * wide); all.set(new Uint16Array(table as ArrayBuffer).subarray(0, frames * wide)); return all; }, cells = live ? table : own(), mixed = new Float32Array(wide), before = new THREE.Vector2(), feel = { /** His feet are in skating boots: his own shoes and the ends of his trousers go inside them. */ uShod: { value: 0 }, uFists: { value: new THREE.Vector2() }, /** A hand that is closed but for its middle finger, and how far its thumb is turned out, in radians. */ uUp: { value: new THREE.Vector2() }, uThumb: { value: new THREE.Vector2() }, uThumbs: { value: Array.from({ length: 6 }, () => new THREE.Vector3()) }, uGust: { value: new THREE.Vector2() }, uHands: { value: Array.from({ length: 6 }, () => new THREE.Vector3()) } }, hands = { uHands: { value: feel.uHands.value }, uThumbs: { value: feel.uThumbs.value } }, skull = new THREE.Vector3(), size = new THREE.Vector3(), crown = new THREE.Vector3(), twelve = new Float64Array(12), rows = new THREE.DataTexture(cells, bones * 3, live ? frames : frames + 1, THREE.RGBAFormat, THREE.HalfFloatType), one = { value: new THREE.Vector3(0, 1, 0) }, two = { value: new THREE.Vector3(0, 1, 0) }, mix = { value: 0 }, more = { ...feel, ...hands, uBones: { value: rows }, uOne: one, uTwo: two, uMix: mix, uFloor: floor, wear: { value: new THREE.Vector4() }, uSkull: { value: skull }, uCut: { value: CUTS.indexOf(body.row.cut as (typeof CUTS)[number]) } }, cutOf = (name: string): number => CUTS.indexOf(name as (typeof CUTS)[number]);
   /** What is drawn: his own rows, or hers beside them. */
-  let drawn = cells, palms = feel.uHands.value, thumbs = feel.uThumbs.value, asked = body.person;
+  let drawn = cells, palms = feel.uHands.value, thumbs = feel.uThumbs.value, asked = first;
   const tell = (first: number, count: number, holds: boolean): void => { if (drawn !== cells) rewrite(cells, drawn, first, count, holds); rows.needsUpdate = true; };
   const fills = (): void => {
     drawn = body.hers ? (drawn === cells ? new Uint16Array(cells.length) : drawn) : cells;
     rows.image.data = drawn;
     skull.set(...body.skull);
+    size.fromArray(body.size);
     crown.copy(skull);
     if (body.hers) crown.applyMatrix4(back.copy(shiftOf(HEAD)).invert());
     hands.uHands.value = body.hers ? handsOf(palms) : palms;
@@ -106,23 +98,26 @@ export const figure = async (id: string, bones: number, frames: number, floor: T
     cold = now;
     suit = bought;
     era = past();
-    const { person, row, summer } = body, old = era ? olden(person, row, now) : null, was = era;
-    const put = (g: THREE.BufferGeometry): void => { if (now !== cold || was !== era || bought !== suit || person !== body.person) return; const [coat, accent, leather, on] = old ? oldWear(person, row, now, MINE.own) : bought ? suited(wearOf(row, now, MINE.own), bought) : wearOf(row, now, MINE.own); more.uCut.value = cutOf(old?.cut ?? bought?.cut ?? row.cut); more.wear.value.set(coat, accent, leather, helmeted ? on & ~WORN.hat : on); skinned.geometry = shade.geometry = g; };
-    if (old || bought || coated(row, now)) shape(`${person}-${old?.model ?? "coat-3"}`).then(put, (e: unknown) => { console.warn("no coat", String(e)); });
+    const his = body, { person, row, summer } = his, old = era ? olden(person, row, now) : null, was = era;
+    const put = (g: THREE.BufferGeometry): void => { if (now !== cold || was !== era || bought !== suit || his !== body) return; const [coat, accent, leather, on] = old ? oldWear(person, row, now, MINE.own) : bought ? suited(wearOf(row, now, MINE.own), bought) : wearOf(row, now, MINE.own); more.uCut.value = cutOf(old?.cut ?? bought?.cut ?? row.cut); more.wear.value.set(coat, accent, leather, helmeted ? on & ~WORN.hat : on); skinned.geometry = shade.geometry = g; };
+    if (old || bought || coated(row, now)) his.in(old?.model ?? "coat-3").then(put, (e: unknown) => { console.warn("no coat", String(e)); });
     else put(summer);
   };
-  /** He has chosen to be somebody else: the new body is fetched, and then all of it changes in one picture. */
+  /** What he wears in this season and time: the name of its model, or null for his own clothes alone. */
+  const wears = ({ person, row }: Look): string | null => { const now = chillOf(world.get().month, skies().snow); return past() ? olden(person, row, now)?.model ?? null : kit.suit() || coated(row, now) ? "coat-3" : null; };
+  /** He has chosen to look otherwise: what is new is fetched, with the coat that goes over it, and then all of it changes in one picture. */
   const changes = (): void => {
-    const person = bodyFor();
-    if (person === asked) return;
-    asked = person;
-    dressed(person).then((next) => {
-      if (person !== asked) return;
-      body = next;
+    const next = bodyFor();
+    if (next === asked) return;
+    asked = next;
+    dressed().then(async (look) => { const model = wears(look); if (model) await look.in(model).catch(() => null); return look; }).then((look) => {
+      if (next !== asked) return;
+      body = look;
       skinned.material.map = body.map;
       fills();
       cold = -1;
-    }).catch((e: unknown) => { asked = body.person; console.warn(`nobody called ${person}`, String(e)); });
+      weather();
+    }).catch((e: unknown) => { console.warn("he stays as he was", String(e)); });
   };
   const closes = (): void => { if (feel.uHands.value !== palms) { palms = feel.uHands.value; hands.uHands.value = body.hers ? handsOf(palms) : palms; } if (feel.uThumbs.value !== thumbs) { thumbs = feel.uThumbs.value; hands.uThumbs.value = body.hers ? handsOf(thumbs) : thumbs; } };
   /** Where a bone stands now, after `play`: takes a point of his resting body to its place in `whole`, whoever is drawn. */
@@ -151,6 +146,6 @@ export const figure = async (id: string, bones: number, frames: number, floor: T
     }
     if (armed) { armed = false; feel.uFists.value.copy(before); }
   };
-  return { whole, /** The middle of the head, on his resting body as `joint` takes it. */ skull: crown, joint, /** How far each hand is closed, and how the wind pulls at his clothes. */ feel, /** After the rows that he was given have changed. */ fresh: () => { tell(0, frames, !free); }, /** Two acts, or in a jump the body that somebody mixed for this moment. */ play: (a: Act, at: number, b: Act = a, bt = at, k = 0, jump: Jumped | null = null) => { if (mine) { changes(); weather(); } closes(); one.value.set(a[0], a[1], at); two.value.set(b[0], b[1], bt); mix.value = k; holding(); if (jump && !live) spare(jump.cells, false); } };
+  return { whole, /** The middle of the head, on his resting body as `joint` takes it. */ skull: crown, /** Half the width, height and depth of his head. */ size, joint, /** How far each hand is closed, and how the wind pulls at his clothes. */ feel, /** After the rows that he was given have changed. */ fresh: () => { tell(0, frames, !free); }, /** Two acts, or in a jump the body that somebody mixed for this moment. */ play: (a: Act, at: number, b: Act = a, bt = at, k = 0, jump: Jumped | null = null) => { if (mine) { changes(); weather(); } closes(); one.value.set(a[0], a[1], at); two.value.set(b[0], b[1], bt); mix.value = k; holding(); if (jump && !live) spare(jump.cells, false); } };
 };
 export type Figure = Awaited<ReturnType<typeof figure>>;

@@ -28,6 +28,7 @@ import { rides } from "../taking/taking.ts";
 import { garage, packed, type Vehicle as Make } from "../wheels";
 import { lever } from "../crawler.ts";
 import { world } from "../world";
+import { ready } from "../you/recipe.ts";
 
 /** Makes the wheel's pictures out of the city's own models: run src/wheel/shoot.py. */
 const SIZE = 512, renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
@@ -143,7 +144,7 @@ const him = async (id: Move, at: number, face: number, eye: [number, number, num
 };
 /** One of those he can be, from the waist up, all in the same light and frame. */
 const you = async (id: string) => {
-  world.set({ month: 7, now: false, who: id });
+  world.set({ month: 7, now: false, who: ready(id) });
   const { bones, frames, acts } = (await (await fetch(`/models/folk/${MOVES}.json`)).json()) as { bones: number; frames: number; acts: { stand: Act } }, one = await figure(MINE.body, bones, frames, { value: 0 }, MOVES, false, true), scene = stage();
   one.play(acts.stand, 0);
   one.whole.rotation.y = 0.32;

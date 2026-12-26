@@ -17,6 +17,8 @@ export const groundOf = (blocks: readonly Block[]): Height => (x, y) => {
 };
 /** Did this block have another ground in the 1890s: without the bank of the highway, level for a railway, with the canal basin or the quay under the Post Office? */
 export const altered = (i: number, j: number): boolean => banked(i, j) || railed(i, j) || basined(i, j) || quayed(i, j);
+/** Is the drawn ground of this block ever bent? Every other block lets go of its numbers once they are on the chip, so nothing else may be given to `bend`. */
+export const bends = ({ i, j, unlaid }: Pick<Block, "i" | "j" | "unlaid">): boolean => altered(i, j) || unlaid !== undefined;
 export const earlier = (height: Height): Height => { const flat = docked(graded(levelled(height))); return (x, y) => { const z = flat(x, y); return z === null ? null : dug(x, y, z); }; };
 /** The heights of a block taken from another ground. */
 export const sampled = ({ i, j, n, ground }: Block, height: Height): Float32Array => Float32Array.from(ground, (z, k) => height(i * CELL + (k % n) * 2, j * CELL + Math.floor(k / n) * 2) ?? z);

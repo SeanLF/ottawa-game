@@ -67,7 +67,7 @@ test("what he wears changes the coat and leaves his trousers and gloves, and goe
 test("a vest helps once, whatever else he has", () => { assert.equal(armourOf({}), 1); assert.equal(armourOf({ vest: 1, tin: 2 }), get("vest").gives.armour); });
 test("the note after a visit says what changed, and nothing when he took it back", () => {
   const s = get("sandwich"), p = get("parka");
-  assert.deepEqual(receipt([buys(s), buys(s), buys(p)], 30), { title: "Bought for $170", line: "Sandwich to go (2), Red parka. You have $30." });
+  assert.deepEqual(receipt([buys(s), buys(s), buys(p)], 30), { title: `Bought for $${2 * s.price + p.price}`, line: "Sandwich to go (2), Red parka. You have $30." });
   assert.deepEqual(receipt([sells(p)], 340), { title: "Sold for $140", line: "Red parka. You have $340." });
   assert.equal(receipt([buys(p), sells(p)], 200), null);
   assert.equal(receipt([], 200), null);

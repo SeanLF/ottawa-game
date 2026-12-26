@@ -58,6 +58,7 @@ import { fair } from "./player/beat.ts";
 import { fade } from "./player/fade";
 import { smear } from "./player/smear";
 import { pace } from "./player/pace";
+import { behind } from "./behind";
 import { rows } from "./player/move";
 import { player } from "./player/player";
 import { passes } from "./player/room";
@@ -79,7 +80,7 @@ import { left } from "./saves/left.ts";
 import { happen, onHappen } from "./happens.ts";
 import { resting } from "./seats";
 import { drinking } from "./drink";
-import { shopping } from "./shops";
+import { serves, shopping } from "./shops";
 import { tall } from "./solids";
 import { arrived } from "./shell/link.ts";
 import { moveOn } from "./shell/move";
@@ -106,6 +107,7 @@ import { own } from "./sound/own";
 import { street as rumbles } from "./sound/street";
 import { air as airs } from "./sound/air";
 import { murmur } from "./sound/murmur";
+import { POLES } from "./stations/stations.ts";
 import { stonework } from "./stone/stone";
 import { toLocal } from "./frame";
 import { formerly, formerlyAt, type Named, streetAt } from "./streets";
@@ -228,7 +230,7 @@ late("day", days());
 const beds = bushes((x, y) => { const b = blocks.get(`${Math.floor(x / CELL)},${Math.floor(y / CELL)}`); return (b?.older ?? b)?.grove; }, () => Boolean(me.dream));
 const crowd = late("crowd", started().then(() => folk(life, { ...floor, at: (x: number, y: number) => (inPool(x, y) ? { wet: () => 0 } : land.at(x, y)), posts: (x, y): { x: number; y: number; r: number; moving?: boolean }[] => joined(land.posts(x, y, 1.6), frost.posts(x, y), beds(x, y), wheels.now?.posts(x, y), buses.now?.posts(x, y), crowd.now?.herd.flatMap(bulk)), lure: lure(shown, () => chillOf(world.get().month, day.air().snow)), nooks: nooks(shown), rush: () => { const { x, y, ride, down } = walker.pose(), [vx, vy] = walker.drift(); return ride ? { x, y, vx, vy, berth: rows[ride].berth, dread: (me.dream ? rows[ride].quiet : null) ?? rows[ride].dread, down: down > 0 } : null; } })));
 const seats = late("seats", started().then(() => terrace(scene, () => stuff.now?.patios() ?? [], land.height, () => stuff.now?.turns() ?? 0))), onBenches = late("onBenches", started().then(() => sitters(scene, () => stuff.now?.turns() ?? 0)));
-const flags = late("flags", embassies(scene, land));
+const flags = late("flags", embassies(scene, land, POLES.map((p) => ({ ...p, country: "ca" }))));
 const drawn = late("drawn", started().then(() => pause(1200)).then(() => chalk(scene, blocks, land)));
 const painted = late("painted", started().then(() => pause(900)).then(() => murals(scene, blocks, land.height)));
 const canal = late("canal", started().then(() => waterside(life, { snow: () => day.air().snow, month: () => world.get().month })));
@@ -253,11 +255,11 @@ mall = late("mall", (inDoors() ? Promise.resolve() : opened().then(() => wait(25
 indoor = buildings({ outdoors: scene, renderer, camera, mall: () => mall.now, past, stand: walker.stand, blocks: stand, height: land.height, frees: (at, out) => stuff.now?.frees(at, out) ?? (() => {}) });
 const person = late("person", started().then(() => self(scene, walker)));
 views(walker);
-const sitting = resting(walker), shops = shopping({ mall: halls, room: () => indoor?.at() ?? null, eye: walker.eye, free: (x, y) => !land.solid(x, y) && dry(floor, x, y), brings: (w) => takes.his(w) });
+const sitting = resting(walker), shops = shopping({ mall: halls, room: () => indoor?.at() ?? null, pours: () => bars.pours(), eye: walker.eye, free: (x, y) => !land.solid(x, y) && dry(floor, x, y), brings: (w) => takes.his(w) });
 const wall = (x: number, y: number): boolean => land.roof(x, y) > me.lift || !dry(floor, x, y);
-const site: Stage = { crowd: () => crowd.now, player: () => (inDoors() || me.lift > 3 ? null : { x: me.x, y: me.y, still: walker.speed() < 0.2, rides: walker.pose().ride !== null }), free: (x, y) => !land.solid(x, y) && dry(floor, x, y), shops: (x, y) => blocks.get(`${Math.floor(x / CELL)},${Math.floor(y / CELL)}`)?.signs ?? [],
+const site: Stage = { crowd: () => crowd.now, built: (x, y) => land.at(x, y) !== undefined, player: () => (inDoors() || me.lift > 3 ? null : { x: me.x, y: me.y, still: walker.speed() < 0.2, rides: walker.pose().ride !== null }), free: (x, y) => !land.solid(x, y) && dry(floor, x, y), shops: (x, y) => blocks.get(`${Math.floor(x / CELL)},${Math.floor(y / CELL)}`)?.signs ?? [],
   view: { scene, camera, breaks: { struck: (from, to, reach) => (inDoors() ? null : knocks.struck(from, to, reach)), pane: (at, to, much) => (inDoors() ? null : knocks.pane(at, to, much)), warms: () => { knocks.warms(); } }, hit: (px, py) => hit(px, py), ray: (from, way, far) => ray(from, way, far), seize: (to) => pointer.seize(to), wall, push: (dx, dy) => { if (passes(wall, me.x, me.y, me.x + dx, me.y + dy)) { me.x += dx; me.y += dy; } }, warm: async (things) => { for (const o of things) await renderer.compileAsync(o, camera, scene); } }, street: () => wheels.now, pose: walker.pose, turn: walker.turn, throws: walker.throws, rises: walker.rises, machines: frost.small, lends: frost.lends, above: { top: (x, y) => (land.height(x, y) ?? 0) + Math.max(0, land.roof(x, y)), covered: () => { const { z } = walker.pose(), over = [deckAt(me.x, me.y), past() ? null : overAt(me.x, me.y)]; return inDoors() || roofAt(me.x, me.y, z) !== null || over.some((lid) => lid !== null && lid > z + 2); }, buses: () => coaches(buses.now?.rides ?? []) }, brings: (x, y) => leave(x, y), docks: (to) => { walker.binds(to !== null); if (to) { Object.assign(me, { x: to.x, y: to.y, lift: 0, indoors: to.level, tilt: 0 }); walker.stand(to.z); walker.turn(to.look); } }, rolling: () => [...(wheels.now?.rides ?? []), ...(buses.now?.rides ?? []), ...frost.small()], stands: stands(() => stuff.now?.list), ground: (x, y) => land.height(x, y) ?? me.lift, posts: land.posts }, play = games(site), takes = taking(site);
-const bars = drinking({ walker, counter: () => indoor?.at()?.till(walker.eye() ?? 0)?.kind === "bar", signs: () => (past() ? aged.now?.up.values() ?? [] : [...blocks.values()].filter((b) => Math.hypot(b.i * CELL + HALF - me.x, b.j * CELL + HALF - me.y) < CELL * 1.2)), ground: (x, y) => land.height(x, y), free: site.free, fade: cutting, leaves: () => takes.law.leaves() });
+const bars = drinking({ walker, counter: () => { const at = indoor?.at()?.till(walker.eye() ?? 0); return at?.kind === "bar" && !serves(at); }, signs: () => (past() ? aged.now?.up.values() ?? [] : [...blocks.values()].filter((b) => Math.hypot(b.i * CELL + HALF - me.x, b.j * CELL + HALF - me.y) < CELL * 1.2)), ground: (x, y) => land.height(x, y), free: site.free, fade: cutting, leaves: () => takes.law.leaves() });
 const city = growth(blocks, { raise: async (i, j, was) => { const [marks, kinds] = await known; await laid.catch(() => null); return doors.block(await raise(i, j, { scene, marks, kinds, books: put.books, at: (x, y) => blocks.get(`${x},${y}`), read: (lot) => homes.draws(lot) && !put.books.redone(lot.own) }, was), was !== undefined); }, raze: (b) => raze(b, scene), goal: walker.trip, speed: walker.drift, covered: () => curtain.phase !== "open" });
 
 const { hit, ray, wall: wallAt } = aimer(blocks, land, camera), pin = cursor(scene, camera, flooring(land));
@@ -527,8 +529,11 @@ const LIFE: readonly { name: string; out: boolean; part: (dt: number, out: boole
   { name: "flights", out: true, part: (dt) => { flights.now?.step(dt); } },
 ];
 const safe = fuses(reportError), FLAT = new THREE.MeshBasicMaterial({ color: 0x8899aa });
+const backdrop = behind(), PAGES = ["none", "world"];
 let halved = false;
 beat.start(renderer, (now) => {
+  if (backdrop.rests(now, curtain.phase === "open" && !PAGES.includes(see("sheet")))) { before = now; return; }
+  const began = performance.now();
   nerd.begin();
   log.begin();
   const raw = now - before, runs = tempo.at(now / 1000), dt = Math.min(0.05, raw / 1000) * runs, calm = Math.min(dt, 0.1);
@@ -592,4 +597,5 @@ beat.start(renderer, (now) => {
   reveal(raw, now);
   if (curtain.phase === "open") measure(raw);
   find(now);
+  backdrop.took(now, performance.now() - began);
 });

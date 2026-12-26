@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { CUTS, type Wear, WORN } from "../people/clothes.ts";
 import { type Line, money, stands } from "../purse/rules.ts";
+import { say } from "../shell/words.ts";
 import raw from "./wares.json" with { type: "json" };
 
 const few = z.number().int().positive(), names = z.array(z.string().min(1)).min(1), colour = z.string().regex(/^#[0-9a-f]{6}$/);
@@ -51,6 +52,6 @@ export const suited = ([, , leather, on]: Wear, s: Suit): Wear => [ink(s.coat), 
 export const receipt = (done: readonly Line[], has: number, old = false): { title: string; line: string } | null => {
   const sum = done.reduce((n, d) => n + d.sum, 0), net = new Map<string, number>();
   for (const { goods = {} } of done) for (const [id, n] of Object.entries(goods)) net.set(id, (net.get(id) ?? 0) + n);
-  const list = [...net].filter(([, n]) => n !== 0).map(([id, n]) => `${wareOf(id)?.says}${Math.abs(n) > 1 ? ` (${Math.abs(n)})` : ""}`);
-  return list.length ? { title: sum > 0 ? `Sold for ${money(sum, old)}` : `Bought for ${money(-sum, old)}`, line: `${list.join(", ")}. ${stands(has, old)}` } : null;
+  const list = [...net].filter(([, n]) => n !== 0).map(([id, n]) => `${say(wareOf(id)?.says ?? id)}${Math.abs(n) > 1 ? ` (${Math.abs(n)})` : ""}`);
+  return list.length ? { title: sum > 0 ? `Sold for ${money(sum, old)}` : `Bought for ${money(-sum, old)}`, line: `${list.join(", ")}. ${say(stands(has, old))}` } : null;
 };

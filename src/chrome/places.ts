@@ -1,4 +1,5 @@
-import { type Deck, holds } from "../decks";
+import { holds } from "../deckfloor";
+import type { Deck } from "../decks";
 import type { World } from "../chrome";
 import { CELL, name, sunWay } from "../core";
 import { away, beside, type Room, roomAt } from "./beside";

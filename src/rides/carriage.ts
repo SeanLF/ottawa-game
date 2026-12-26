@@ -6,7 +6,7 @@ import { uni } from "../core";
 import { footed, rules } from "../old/drawn.ts";
 import { type Team, teams } from "../old/teams";
 import { MINE } from "../people/mine.ts";
-import { who } from "../you/who";
+import { mixture, who } from "../you/who";
 import type { Drawer } from "../player/cycle";
 import { type Figure, figure } from "../player/figure";
 import { hold } from "../player/hold";
@@ -23,7 +23,7 @@ export const carriage = async (scene: THREE.Scene, { model = "cart", paint = "#f
   const [{ cars, shade, shapeAt, shadeAt }, drives, town] = await Promise.all([garage(scene, new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), both, 1, false), teams(scene), company(scene)]), seatOf = (): number => town.list.findIndex((p) => p.id === who()), spare = drives.harness(first, Math.random), box = [{ who: seatOf(), own: MINE.own }], empty: typeof box = [], floor = { value: 0 }, sits = [0, 24, 9, 0] as const, seat = new THREE.Matrix4();
   const place = new THREE.Matrix4(), turn = new THREE.Quaternion(), dive = new THREE.Quaternion(), at = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1), up = new THREE.Vector3(0, 1, 0), side = new THREE.Vector3(1, 0, 0), tone = new THREE.Vector4(), colour = new THREE.Color();
   let his: Figure | null = null, asked = false;
-  /** In the crowd he cannot hold anything, so with something in his hand he is drawn by himself, on the same poses. */
+  /** In the crowd he cannot hold anything, and nobody there has a face that he put together: then he is drawn by himself, on the same poses. */
   const alone = (): void => { asked = true; figure(MINE.body, 25, sits[1], floor, "driver-1-Male_Adult.pose").then((made) => { his = made; made.whole.matrixAutoUpdate = made.whole.visible = false; scene.add(made.whole); }).catch((e: unknown) => { console.warn("no weapon on the box", String(e)); }); };
   let shown = false, kind = 0, roll = 0, slope = 0, faced = 0, bends = 0;
   cars.visible = shade.visible = false;
@@ -33,7 +33,7 @@ export const carriage = async (scene: THREE.Scene, { model = "cart", paint = "#f
     town.begin();
     kind = footed(kind, uni.uSeason.value.x);
     const own = taken.now, team: Team = (own?.model === model && own.team) || spare, drawn = both[kind].drawn ?? first, lead = drawn.pin ?? drawn.horse, c = Math.cos(p.face), s = Math.sin(p.face), back = p.under(p.x, p.y), rise = THREE.MathUtils.clamp((p.under(p.x + c * lead, p.y + s * lead) - back) / lead, -STEEP, STEEP);
-    const arms = hold.astride !== null;
+    const arms = hold.astride !== null || mixture();
     if (arms && !asked) alone();
     if (his) his.whole.visible = arms;
     box[0].who = seatOf();

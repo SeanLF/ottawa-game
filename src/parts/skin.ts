@@ -140,6 +140,7 @@ else if (lookP > 17.5) { vec4 kindP = styleP < 0.5 ? vec4(3.8, 3.5, 0.62, 2.0) :
   cP = mix(cP, mix(vec3(0.02), kindP.w > 2.5 ? vec3(0.17, 0.10, 0.06) : vec3(0.30, 0.285, 0.25), frameP), holeP); roughP = mix(roughP, mix(0.15, 0.6, frameP), holeP); shadeP = 1.0 - 0.72 * holeP * max(smoothstep(toP - 0.30, toP, up), smoothstep(halfP - 0.16, halfP, side)); if (holeP > 0.0) glowP = holeP * (1.0 - frameP) * behindP(vec2(side / halfP, (up - fromP) / (toP - fromP)), idP, 0.5); }
 else if (lookP > 13.5) { cP = mix(vec3(0.09, 0.16, 0.035), vec3(0.26, 0.29, 0.10), noise2(vGroundP.xz * 0.5) * 0.6 + noise2(vGroundP.xz * 5.0) * 0.4); roughP = 1.0; }
 else { ploughed = 1.0; roughP = 0.3; cP *= 0.75 + 0.5 * noise2(vGroundP.xy * 9.0); }
+if (abs(vLookP - ${looks.looks.indexOf("welcome-light").toFixed(1)}) < 0.4) { cP = diffuseColor.rgb; glowP = diffuseColor.rgb * (0.15 + 1.8 * uNight); shadeP = 1.0; }
 diffuseColor.rgb = cP * shadeP; glowP *= shadeP;`,
   normal_fragment_begin: "{ vec3 upV = (viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz, alongV = cross(upV, normal); if (length(alongV) > 0.3) { alongV = normalize(alongV); normal = normalize(normal + alongV * tiltP.x + cross(normal, alongV) * tiltP.y); } }",
   roughnessmap_fragment: "roughnessFactor = roughP;",

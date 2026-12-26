@@ -57,7 +57,7 @@ const pageOf = (fields: Field[], wide = false, pictures: Record<string, string> 
   return { rows, spec };
 };
 /** Rides are in the inventory, so the wide page leaves them out. */
-const panel = (style: State["style"], wide = false) => pageOf(fieldsOf(schema, { ...words, ...said[style] }, [`/layers/${style === "solarpunk" ? "today" : "solarpunk"}`, "/fly", ...(wide ? ["/ride"] : [])]), wide, style === "old" ? { ...symbols, cars: "figure.equestrian.sports" } : symbols);
+const panel = (style: State["style"], wide = false) => pageOf(fieldsOf(schema, { ...words, ...said[style] }, [`/layers/${style === "solarpunk" ? "today" : "solarpunk"}`, "/fly", "/who", ...(wide ? ["/ride"] : [])]), wide, style === "old" ? { ...symbols, cars: "figure.equestrian.sports" } : symbols);
 const each = (wide = false) => ({ today: panel("today", wide), solarpunk: panel("solarpunk", wide), cyberpunk: panel("cyberpunk", wide), old: panel("old", wide) }), narrow = each(), broad = each(true), comfort = pageOf(fieldsOf(z.toJSONSchema(easing, { io: "input" }), eased), true);
 const functions = { daylight: ({ month }: Record<string, unknown>) => {
   const up = Array.from({ length: 97 }, (_, k) => k / 4).filter((h) => sunAt(Number(month), h).altitude > 0);
