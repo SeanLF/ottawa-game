@@ -2858,5 +2858,10 @@
  "Take me there": "Emmène-moi là-bas",
  "{0}, not found yet": "{0}, pas encore trouvé",
  "At the Civic hospital and at Rockcliffe airport.": "À l'hôpital Civic et à l'aéroport de Rockcliffe.",
- "At the airport.": "À l'aéroport."
+ "At the airport.": "À l'aéroport.",
+ "At the docks at Dow's Lake and below the Rideau Centre, May to October.": "Aux quais du lac Dow et sous le Centre Rideau, de mai à octobre.",
+ "At the dock below the Rideau Centre, May to October.": "Au quai sous le Centre Rideau, de mai à octobre.",
+ "Rent the {0}, {1}": "Louer : {0}, {1}",
+ "Rented a {0}": "Loué : {0}",
+ "Close the statistics": "Fermer les statistiques"
 }

@@ -41,7 +41,8 @@ const shapes: Record<string, (h: Shape) => void> = {
     for (let x = -6.2; x < 4.4; x += 1.2) for (const s of [-1, 1]) { box(h, [x - 0.2, s * 0.5, 0.78], [x + 0.2, s * 1.5, 1.2], ASH); box(h, [x - 0.24, s * 0.5, 1.2], [x - 0.18, s * 1.5, 1.6], ASH); }
   },
 };
-const paint = patch(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, side: THREE.DoubleSide }), "boat", "", "", "", { color_fragment: "ploughed = 1.0;" });
+/** The coat of everything here that is made of `box` and `quad`. */
+export const coat = patch(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, side: THREE.DoubleSide }), "boat", "", "", "", { color_fragment: "ploughed = 1.0;" });
 /** A shape as a geometry of flat faces, each with its colour. */
 export const solid = (draw: (h: Shape) => void): THREE.BufferGeometry => {
   const h: Shape = { at: [], tone: [], index: [] };
@@ -55,7 +56,7 @@ export const solid = (draw: (h: Shape) => void): THREE.BufferGeometry => {
   return flat;
 };
 export const boat = (name: string, room: number): THREE.InstancedMesh => {
-  const m = new THREE.InstancedMesh(solid(shapes[name]), paint, room);
+  const m = new THREE.InstancedMesh(solid(shapes[name]), coat, room);
   m.frustumCulled = false;
   m.castShadow = m.receiveShadow = true;
   m.count = 0;

@@ -75,10 +75,10 @@
       {"id": "garage-farm-tractor", "about": "Low gears and big rear tyres.", "says": "Tractor", "symbol": "car.fill", "where": "At the Experimental Farm, beside the arboretum.", "at": [-700, -2870], "found": ["farm-tractor"], "not": ["old", "solarpunk", "cyberpunk"]}
     ] },
     { "says": "Boats", "slots": [
-      {"id": "canoe", "about": "A cedar-lined canoe.", "says": "Canoe", "symbol": "water.waves", "where": "On the canal, May to October.", "found": ["canoe"]},
-      {"id": "kayak", "about": "A narrow kayak.", "says": "Kayak", "symbol": "water.waves", "where": "On the canal, May to October.", "found": ["kayak"], "not": ["old"]},
-      {"id": "rowing", "about": "A rowboat with two oars.", "says": "Rowboat", "symbol": "water.waves", "where": "On the canal, May to October.", "found": ["rowing"]},
-      {"id": "tour", "about": "A covered boat for the canal.", "says": "Tour boat", "symbol": "water.waves", "where": "On the canal, May to October.", "found": ["tour"], "not": ["old"]}
+      {"id": "canoe", "about": "A cedar-lined canoe.", "says": "Canoe", "symbol": "water.waves", "where": "At the docks at Dow's Lake and below the Rideau Centre, May to October.", "at": [-690, -2694], "found": ["canoe"]},
+      {"id": "kayak", "about": "A narrow kayak.", "says": "Kayak", "symbol": "water.waves", "where": "At the docks at Dow's Lake and below the Rideau Centre, May to October.", "at": [-690, -2694], "found": ["kayak"], "not": ["old"]},
+      {"id": "rowing", "about": "A rowboat with two oars.", "says": "Rowboat", "symbol": "water.waves", "where": "At the docks at Dow's Lake and below the Rideau Centre, May to October.", "at": [-690, -2694], "found": ["rowing"]},
+      {"id": "tour", "about": "A covered boat for the canal.", "says": "Tour boat", "symbol": "water.waves", "where": "At the dock below the Rideau Centre, May to October.", "at": [348, 348], "found": ["tour"], "not": ["old"]}
     ] },
     { "says": "Games", "slots": [
       { "id": "none", "about": "Just the city.", "says": "No game", "symbol": "slash.circle", "set": { "game": "none" } },

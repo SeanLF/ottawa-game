@@ -69,6 +69,7 @@ import { blowOf, isLight, isShaped, tumbling } from "../physics/city.ts";
 import { hurls, mayBeHit } from "../physics/hit.ts";
 import { loan } from "../placed/loan";
 import { boatRow, boatRules, isBoat } from "../water/helm";
+import { costs } from "../water/dock.ts";
 import type { BoatOffer, waterside } from "../water/life";
 import type { Seat } from "../seats/places";
 import { rearOf } from "../transit/joint";
@@ -246,7 +247,7 @@ export const taking = (site: Site, buses: (x: number, y: number) => Iterable<Bus
     if (young() && !jet.now && ((!near && !last.ride && jets.hint()) || (near && !mayRide(chosen().age, mountOf(near).ride)))) return tooSmall();
     if (!near && nearBoat && boats) {
       if (young()) return tooSmall();
-      const { model } = nearBoat, got = nearBoat.take(boats.board);
+      const { model, rent = null } = nearBoat, pays = costs({ rent }, purse.get().money), got = nearBoat.take(boats.board);
       if (!got) return false;
       const crowd = site.crowd(), shore = got.shore;
       if (crowd && shore) for (const id of got.people) {
@@ -254,8 +255,8 @@ export const taking = (site: Site, buses: (x: number, y: number) => Iterable<Bus
         if (p) runaway.from(p, me);
       }
       if (got.first) {
-        did(model === "tour" ? "tourboat" : "boat", true, boatRow[model].says);
-        happen("took", model);
+        if (pays) purse.trade({ sum: -pays, says: `Rented a ${boatRow[model].says}` });
+        else { did(model === "tour" ? "tourboat" : "boat", true, boatRow[model].says); happen("took", model); }
         keepsIt({ model, paint: "" });
         if (got.people.length && shore) note({ symbol: "", says: "I was using that." }, SHOW);
       }
@@ -694,7 +695,7 @@ export const taking = (site: Site, buses: (x: number, y: number) => Iterable<Bus
       if (nearBoat) {
         if (nearBoat.key !== wasBoat?.key || uni.uT.value - said > TELLS) {
           said = uni.uT.value;
-          note({ symbol: "", says: `Take the ${boatRow[nearBoat.model].says}`, action: by() }, SHOW);
+          note({ symbol: "", says: ((pays) => (pays ? `Rent the ${boatRow[nearBoat.model].says}, ${money(pays, past())}` : `Take the ${boatRow[nearBoat.model].says}`))(costs({ rent: nearBoat.rent ?? null }, purse.get().money)), action: by() }, SHOW);
         }
         return;
       }
