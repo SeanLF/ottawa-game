@@ -80,9 +80,11 @@ export const crashes = (site: Site) => {
     if (hard2) bumped = uni.uT.value;
     site.rams(speed > STOPS ? BACK : 0, hard2 ? speed : 0, way);
   };
+  /** Whether he drove backwards in the frame before: after a crash the ride already rolls the other way. */
+  let backed = false;
   onHappen(({ what, kind, much }) => {
     if (what !== "hurt" || kind !== "crash" || much < windows.rammed || !site.out()) return;
-    const { x, y, z, face, ahead, ride } = site.pose(), way = ahead < 0 ? face + Math.PI : face, to: Triple = [Math.cos(way), Math.sin(way), 0], own = site.body(ride), met = site.ray(new THREE.Vector3(x, z + RAMS, -y), new THREE.Vector3(to[0], 0, -to[1]), Math.abs(own.front) + REACHES);
+    const { x, y, z, face, ride } = site.pose(), way = backed ? face + Math.PI : face, to: Triple = [Math.cos(way), Math.sin(way), 0], own = site.body(ride), met = site.ray(new THREE.Vector3(x, z + RAMS, -y), new THREE.Vector3(to[0], 0, -to[1]), Math.abs(backed ? own.rear : own.front) + REACHES);
     if (met?.kind === "wall") glass.meets([met.x, met.y, met.z], to, windows.falls);
   });
   return {
@@ -108,6 +110,7 @@ export const crashes = (site: Site) => {
     mark: (): number => changed,
     fallen: (): readonly Fallen[] => fallen,
     step: (dt: number): void => {
+      backed = site.pose().ahead < 0;
       const stuff = site.things(), t = uni.uT.value;
       if (!stuff) return;
       if (dt > 0) { if (site.pose().ride) warms(); drives(stuff, dt); }

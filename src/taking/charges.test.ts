@@ -63,3 +63,6 @@ test("more harm to the same vehicle makes it the last line again and counts it o
   assert.deepEqual([...sheet], [["window", 1], ["vehicle", 1]]);
   assert.deepEqual([...recalled(did("window"), "vehicle")], [["window", 1]]);
 });
+test("whatever he breaks in the street costs him something, also when he does it only once", () => {
+  for (const what of ["sign", "lamp", "signal", "fence", "thing", "mailbox", "window"] as const) assert.ok(due(charged(BLANK, what), gives, again) > 0, what);
+});
