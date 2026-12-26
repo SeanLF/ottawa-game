@@ -14,10 +14,10 @@ export const caped = (scene: THREE.Scene, me: Figure) => {
     /** Which of its bones carries it. */ chest: CHEST,
     gone() { if (!was) fresh = true; was = false; if (cloth) cloth.mesh.visible = false; },
     /** After he was posed and put where he stands; `goes`: metres a second on the map. */
-    step(dt: number, goes: { x: number; y: number }): void {
+    step(dt: number, goes: { x: number; y: number }, /** Whoever is drawn in his place, because he holds something. */ who: Pick<Figure, "joint" | "whole"> = me): void {
       cloth ??= cape(scene);
-      me.whole.updateWorldMatrix(false, false);
-      joint.copy(me.joint(this.chest, joint)).premultiply(me.whole.matrixWorld);
+      who.whole.updateWorldMatrix(false, false);
+      joint.copy(who.joint(this.chest, joint)).premultiply(who.whole.matrixWorld);
       cloth.hangs(left.set(...AT).applyMatrix4(joint), right.set(-AT[0], AT[1], AT[2]).applyMatrix4(joint), back.set(0, 0, -1).transformDirection(joint), speed.set(goes.x, 0, -goes.y), dt, fresh);
       fresh = false;
       was = true;
