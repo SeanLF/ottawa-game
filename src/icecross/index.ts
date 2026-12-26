@@ -10,7 +10,7 @@ import { world } from "../world";
 import { chute, type Lane } from "./chute.ts";
 import { track } from "./course.ts";
 import { type Racer, racer, skates } from "./skate.ts";
-import { races, stands } from "./when.ts";
+import { stands } from "./when.ts";
 
 const REACH = 620, GONE = 720, LOOK = 0.5, KEEP = 0.4, OVER = 4, UNDER = 0.9, EASY = 4, LOST = 0.6;
 const { plan } = track, open = (s: number, d: number): boolean => plan.open.some(([from, to, on]) => s >= from && s <= to && Math.sign(d) === on);
@@ -46,7 +46,6 @@ export const icecross = async (scene: THREE.Scene) => {
   let up: THREE.Mesh[] = [], next: Iterator<THREE.Mesh> | null = null, asked = false, waited = LOOK;
   const far = (): number => Math.min(...plan.line.map(([x, y]) => Math.hypot(me.x - x, me.y - y))), due = (reach: number): boolean => { const { month, style } = world.get(); return !past() && far() < reach && stands({ month: Math.round(month), day: day().day, frozen: openIce(uni.uSeason.value.x), city: style }); };
   const drop = (): void => { for (const m of up) { scene.remove(m); m.geometry.dispose(); } up = []; next = null; asked = false; his = null; chute.lane = chute.skates = () => null; kept.delete("icecross"); };
-  const { flood } = await import("./look");
   return {
     lies: () => up.length > 0 && next === null,
     step: (dt: number): void => {
@@ -60,7 +59,6 @@ export const icecross = async (scene: THREE.Scene) => {
       }
       if ((waited += dt) < LOOK) return;
       waited = 0;
-      flood.value = races(world.get().hour) ? 1 : 0;
       if (up.length ? !due(GONE) : asked && !due(REACH)) { drop(); return; }
       if (asked || !due(REACH)) return;
       asked = true;
