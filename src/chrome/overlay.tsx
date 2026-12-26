@@ -1,6 +1,12 @@
 import { words } from "../shell/words.ts";
 import { JSONUIProvider, Renderer } from "@json-render/react";
 import { cn } from "cn";
+import { me } from "../core";
+import { day } from "../day";
+import { past } from "../past.ts";
+import { world as city } from "../world";
+import { streetView } from "./streetview.ts";
+import { whenOf } from "./when.ts";
 import { type ReactElement, useRef, useState, useSyncExternalStore } from "react";
 import type { World } from "../chrome";
 import { ease } from "./ease.ts";
@@ -38,11 +44,14 @@ const Tip = ({ says, action = "", side, children }: { says: string; action?: str
 
 /** The small map can be switched off in Comfort; the large one always opens. */
 const useBare = (): boolean => { const kept = useSyncExternalStore(ease.on, () => ease.get().chart), large = useView("map") === "large"; return kept === "never" && !large; };
+const now = (): string => whenOf(day(), city.get().hour, past());
 const Where = () => {
+  const when = useSyncExternalStore(city.on, now);
   const bare = useBare(), place = useView("place"), size = useView("map"), named = useView("named");
   return (
     <div data-map={size} className={cn(sized, named && "info", "[anchor-name:--where] pointer-events-none! absolute right-3.5 bottom-3.5 mb-2 h-auto! px-1 transition-[width,translate] duration-220 ease-sheet motion-reduce:transition-none max-sm:bottom-(--foot) thumbs:top-[calc(var(--h)+1.9rem)] thumbs:right-auto! thumbs:bottom-auto! thumbs:left-3.5 thumbs:translate-y-0!", !bare && "translate-y-[calc(-1*var(--h))]", size === "large" && "hidden")}>
       <p ref={bind("work")} className="mb-0.5 text-right thumbs:text-left text-[0.8125rem] leading-tight text-balance empty:hidden" />
+      <p className="mb-0.5 text-right text-[0.8125rem] leading-tight tabular-nums thumbs:text-left">{when}</p>
       <div className="flex justify-end gap-2 thumbs:justify-start">
       {named ? <b className="shrink-0 font-semibold whitespace-nowrap">{place}</b> : <Skeleton className="my-0.75 h-3 w-24 bg-white/70 motion-reduce:animate-none" />}
       <span ref={bind("pace")} className="shrink-0 tabular-nums" />
@@ -51,7 +60,7 @@ const Where = () => {
   );
 };
 /** What the Mounties hold against him stands over the map, where their dots are. */
-const Hunted = () => { const size = useView("map"), bare = useBare(); return <div data-map={size} className={cn(sized, "pointer-events-none! absolute right-3.5 bottom-3.5 h-auto! max-sm:bottom-(--foot) thumbs:top-3.5 thumbs:right-auto! thumbs:bottom-auto! thumbs:left-3.5 thumbs:translate-y-0!", !bare && "translate-y-[calc(-1*var(--h))]", size === "large" && "hidden")}><Leaves className="absolute right-0 bottom-8 w-max thumbs:right-auto thumbs:bottom-auto thumbs:left-[calc(100%+1rem)] thumbs:top-0 thumbs:flex-row-reverse" /></div>; };
+const Hunted = () => { const size = useView("map"), bare = useBare(); return <div data-map={size} className={cn(sized, "pointer-events-none! absolute right-3.5 bottom-3.5 h-auto! max-sm:bottom-(--foot) thumbs:top-3.5 thumbs:right-auto! thumbs:bottom-auto! thumbs:left-3.5 thumbs:translate-y-0!", !bare && "translate-y-[calc(-1*var(--h))]", size === "large" && "hidden")}><Leaves className="absolute right-0 bottom-13 w-max thumbs:right-auto thumbs:bottom-auto thumbs:left-[calc(100%+1rem)] thumbs:top-0 thumbs:flex-row-reverse" /></div>; };
 const MapCard = ({ chart, north }: { chart: MiniMap; north: () => void }) => {
   const bare = useBare(), size = useView("map"), held = useView("held"), pad = useView("device") === "pad", large = size === "large", drawn = useView("drawn");
   return (
@@ -69,6 +78,7 @@ const MapCard = ({ chart, north }: { chart: MiniMap; north: () => void }) => {
         </div>
       )}
       <Tip says="Look north" side="left"><Button variant="pill" size="corner" aria-label="Look north" onClick={north} className="absolute top-1.75 left-1.75"><Sf ref={bind("needle")} name="location.north.fill" className="size-3.75 text-(--compass)" /></Button></Tip>
+      {!pad && <Tip says="Street View here" side="left"><Button variant="pill" size="corner" aria-label="Street View here" onClick={() => window.open(streetView(me.x, me.y, me.look), "_blank", "noopener,noreferrer")} className="absolute top-10 right-1.75 touch:top-12"><Sf name="figure.stand" className="size-4" /></Button></Tip>}
       <div className="absolute top-1.75 right-1.75 flex"><Tip says={large ? "Make the map small" : "Make the map large"} action="map" side="left"><Button variant="pill" size="corner" aria-label={large ? "Make the map small" : "Make the map large"} aria-expanded={large} onClick={chart.toggle}><Sf name={large ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right"} className="size-4.25" /></Button></Tip><Sign action="map" className="rounded-md bg-card px-0.5 py-px" /></div>
     </Card>
   );

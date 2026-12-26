@@ -7,6 +7,7 @@ import { isBlade } from "../melee/blades.ts";
 import { past } from "../past";
 import { bygone, cast, type Danger, dangerOf, type Deed, type Does, lastOf, table } from "./bystanders.ts";
 import { type Harm, harmOf, rises, suffers } from "./harm.ts";
+import { utters } from "./tongue.ts";
 import { isHeld, isLow } from "./unhoused.ts";
 
 interface Spot { x: number; y: number }
@@ -75,7 +76,7 @@ const plays = (p: Person, r: Role): Order | null => {
     case "scolds": {
       const go = r.there === null && far(p, me) < TOO_FAR ? goes(p, me, 2.6, REACH) : null;
       if (go && t - r.since < 5) return go;
-      if (r.there === null) { const lines = table.says[one.deed === "attack" ? "attack" : one.danger === "car" ? "car" : "bicycle"]; if (far(p, me) < SAFE && !solemn()) note({ symbol: "bubble.left.fill", says: lines[one.salt % lines.length] }, 2600); }
+      if (r.there === null) { const lines = table.says[one.deed === "attack" ? "attack" : one.danger === "car" ? "car" : "bicycle"]; if (far(p, me) < SAFE && !solemn()) { const line = lines[one.salt % lines.length]; note({ symbol: "bubble.left.fill", says: line }, 2600); utters(p, line, t); } }
       const from = arrives(), round = Math.floor((t - from) / SHAKES);
       return round < 2 ? still("fist", me, from + round * SHAKES) : still("stand", me);
     }

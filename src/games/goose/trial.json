@@ -1,5 +1,5 @@
 {
-  "hour": 2, "offer": 7, "reach": 2.2, "map": 40, "sprint": 5.7, "startle": 3.6,
+  "hour": 2, "offer": 7, "reach": 2.2, "take": 3, "map": 40, "sprint": 5.7, "startle": 3.6,
   "walk": 3.15, "run": 3.8, "flee": 1.4, "eat": 1.2, "browse": 1.6, "browseEvery": 23,
   "honkEvery": 8, "gap": 1.4, "trail": 0.65, "patrol": 1.5, "escort": 5, "bonus": 240, "reward": 150,
   "bird": [418, 554, 2],

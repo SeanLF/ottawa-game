@@ -57,6 +57,9 @@ test("a pad button that steers in a layer is taken from the base", () => {
   assert.deepEqual(up.map((c) => c.action), ["adjust"]);
   assert.deepEqual(on(world, "Gamepad_Left2D"), ["walk"]);
 });
+test("the look through the walls of a game has its key alone, or the same press changes the city", () => {
+  for (const key of ["KeyT", "Gamepad_DPad_Up"]) assert.deepEqual(on(resolve(sets, "base", ["goose"]), key), ["scan"], key);
+});
 test("two own keys that collide are an error", () => {
   assert.throws(() => resolve(sets, "base", [], { view: { keyboard: ["KeyP"] }, map: { keyboard: ["KeyP"] } }), /map and view on KeyP/);
 });

@@ -9,16 +9,16 @@ import type { Ride } from "../traffic";
 import { byGrave } from "./grave.ts";
 import { aside, sees } from "./chase.ts";
 import { table } from "./posts.ts";
-import { lanesOf } from "./lanes.ts";
+import { byLane, lanesOf } from "./lanes.ts";
 import { paceOf, type Hull } from "./pilot.ts";
 import { begun, type Car, type City, drops, type Him, pursued, rules } from "./pursuit.ts";
 import type { Body } from "./ram.ts";
 import type { Site } from "./index.ts";
 
 /** What the police on wheels see and do now. */
-export interface Road { seen: boolean; told: boolean; held: number | null; arrows: number[]; spots: { x: number; y: number }[] }
+export interface Road { seen: boolean; told: boolean; knows: boolean; held: number | null; arrows: number[]; spots: { x: number; y: number; face: number; tone: string }[] }
 interface Now { leaves: number; /** An officer on foot or a drone sees him. */ also: boolean; z: number; sits: Him["sits"]; heavy: number; body: Body; face: number; vx: number; vy: number; gone: boolean; seen: number }
-const QUIET: Road = { seen: false, told: false, held: null, arrows: [], spots: [] }, STEP = 1 / 45, HALF = 0.62, REACH = 60, MANY = 45, MAKES_WAY = 0.2, SAYS = 14, HEARS = 60, AHEAD = 0.35, STOREY = 3, STANDS = 2, HELPS = new Set(["ambulance", "firetruck"]), NEVER = 1e9;
+const QUIET: Road = { seen: false, told: false, knows: false, held: null, arrows: [], spots: [] }, STEP = 1 / 45, HALF = 0.62, REACH = 60, MANY = 45, MAKES_WAY = 0.2, SAYS = 14, HEARS = 60, AHEAD = 0.35, STOREY = 3, STANDS = 2, /** So far from the middle of a lane is still the street. */ STREET = 8, RED = "#d52b1e", HELPS = new Set(["ambulance", "firetruck"]), NEVER = 1e9;
 /** The cars of the police: they come out of the side streets, drive by themselves and stand in the traffic like every other car. */
 export const cruisers = (site: Site, of: { /** Who sits in this one. */ driver: (model: string, own: number) => string | null; /** He got out and comes after him. */ enlist: (p: Folk["people"][number], model: string) => boolean; /** His car takes a blow of this speed. */ hurts: (into: number) => void; dents: (ride: Ride, into: number) => void }) => {
   const chase = begun(), on = new Map<Car, Ride>(), { say, wants } = recorded(sounds()), { sound: siren, each } = sirens["police-suv"], wall = (x: number, y: number): boolean => !site.free(x, y);
@@ -34,6 +34,7 @@ export const cruisers = (site: Site, of: { /** Who sits in this one. */ driver: 
       return all;
     },
     sees: (from, to, far) => sees(from, to, far, wall),
+    street: (p) => site.under?.(p.x, p.y) === "road" || byLane(net, p, STREET),
     inView: (p) => { const x = p.x - me.x, y = p.y - me.y, far = Math.hypot(x, y); return far < REACH || (x * Math.cos(me.look) + y * Math.sin(me.look) > far * AHEAD && sees(me, p, 260, wall)); },
     enters: (car) => {
       const { model, paint } = table.cars[car.livery], ride = site.built(car.x, car.y) ? site.street()?.enters(model, paint, car) : null;
@@ -73,6 +74,7 @@ export const cruisers = (site: Site, of: { /** Who sits in this one. */ driver: 
         const out = pursued(chase, him, town, { leaves: now.leaves, also: now.also, t: t - dt + (dt * (k + 1)) / parts, dt: dt / parts, toss: Math.random });
         road.seen ||= out.seen;
         road.told ||= out.told;
+        road.knows ||= out.knows;
         road.held = out.held;
         for (const { vx, vy, spin, into, car } of out.shoves) {
           site.pushes?.(vx, vy, spin);
@@ -94,7 +96,7 @@ export const cruisers = (site: Site, of: { /** Who sits in this one. */ driver: 
       const loud = drives.map(heard).sort((a, b) => a.far - b.far)[0];
       if (loud && t - wailed > each) { wailed = t; say(siren, loud); }
       road.arrows = drives.filter((c) => c.sees).map((c) => aside(me, me.look, c, HALF)).filter((a) => a !== null);
-      road.spots = drives.map(({ x, y }) => ({ x, y }));
+      road.spots = drives.map(({ x, y, m }) => ({ x, y, face: m.face, tone: RED }));
       return road;
     },
     cars: (): readonly Car[] => chase.cars,

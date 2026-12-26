@@ -26,6 +26,12 @@ test("nobody gets through a fence, wherever they come from", () => {
   }
 });
 test("a fence out of reach is not told", () => { const b = barrier(); b.add([[0, 0], [30, 0]]); assert.equal(b.posts(15, 3, 1.6).length, 0); });
+test("a gate is one stiff leaf that stands on the ground of its hinge", () => {
+  const list = panels([0, 100, 7, 500, 500, 0, 190], 0, 0, ["gate_bars"]);
+  assert.equal(list.length, 1);
+  assert.deepEqual([list[0].x, list[0].y, list[0].foot, list[0].ends], [5, 5.95, [5, 5], undefined]);
+  assert.ok(Math.abs(list[0].long - 1.9 / 1.2) < 1e-9);
+});
 test("a fence goes where it runs along the water and stays where it leaves it", () => {
   const line: Line = [2, 180, 5, 100, 100, 1000, 0, 1000, 0, 0, 1000], left = without(line, 0, 0, (x, y) => x < 11.5 && y < 5);
   assert.deepEqual(left, [[2, 180, 5, 1100, 100, 1000, 0, 0, 1000]]); assert.deepEqual(without(line, 0, 0, () => false), [line]); assert.deepEqual(without(line, 0, 0, () => true), []);

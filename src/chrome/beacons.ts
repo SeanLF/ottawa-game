@@ -1,9 +1,8 @@
 import { type Map as Chart, Marker } from "maplibre-gl";
-import { me } from "../core";
 import { northOffset, toLngLat } from "../frame";
 import { lights } from "./lights";
 
-const LEAST = 22, WIDEST = 150;
+const LEAST = 22;
 /** Draws the lights of a game on the small map. */
 export const beacons = (map: Chart) => {
   const all: Marker[] = [];
@@ -35,8 +34,8 @@ export const beacons = (map: Chart) => {
     });
     for (let k = now.length; k < shown; k += 1) all[k].remove();
     shown = now.length;
-    const wide = lights.ring > 0;
-    if (wide) { circle.style.width = circle.style.height = `${Math.round(LEAST + WIDEST * lights.ring)}px`; ring.setLngLat(toLngLat(me.x, me.y)); if (!around) ring.addTo(map); }
+    const found = lights.ring, wide = found !== null;
+    if (found) { const at = toLngLat(found.x, found.y), a = map.project(at), b = map.project(toLngLat(found.x + found.wide, found.y)); circle.style.width = circle.style.height = `${Math.round(Math.max(LEAST, Math.hypot(a.x - b.x, a.y - b.y) * 2))}px`; ring.setOpacity(String(0.3 + 0.7 * found.much)); ring.setLngLat(at); if (!around) ring.addTo(map); }
     else if (around) ring.remove();
     around = wide;
   };

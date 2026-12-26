@@ -115,6 +115,13 @@
       "You will be fine. The machine is on your bill."
     ]
   },
+  "hurt": {
+    "any": [
+      "You will be fine. Not everybody you met today is.",
+      "The doctors are busy with the others. You wait your turn.",
+      "You walk out. The people you hurt are still in here."
+    ]
+  },
   "up": {
     "any": [
       "You will be fine. It cost nothing. Parking was $14.",
@@ -140,6 +147,7 @@
     "sorry": "Thank you for saying so.",
     "jail": "One night.",
     "up": "You will be fine.",
+    "hurt": "You will be fine.",
     "plane": "You will be fine."
   }
 }

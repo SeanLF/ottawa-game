@@ -7,6 +7,7 @@ import { once } from "./people/once";
 import { BONE, LAID } from "./people/bones.glsl";
 import { BARE, chillOf, clad, coated, CUTS, FITTED, GREY, ILL, indoors, olden, oldWear, received, rimOf, rowOf, SERGE, swimsuit, type Wear, wearOf, WORN } from "./people/clothes";
 import { MOST, packedLook, wrap } from "./people/gaze";
+import { talking, uttered } from "./people/tongue.ts";
 import type { Rows } from "./people/motion";
 import { shadow } from "./people/shadow";
 import { LAMPS, lamps, LIT } from "./placed/lamps";
@@ -240,7 +241,7 @@ const bodies = (scene: THREE.Scene, grown: Kind[], young: Kind[], seats: Seats, 
       met.far = far;
       met.aside = wrap(Math.atan2(-ey, -ex) - face - gazing);
       met.up = Math.atan2(me.lift + EYES - high, Math.max(0.6, far));
-      moodOf(uni.uT.value, seed, me.lift < 3 ? met : null, 0, mood);
+      moodOf(uni.uT.value, seed, me.lift < 3 ? met : null, talking(uni.uT.value, { own: seed, x, y }, act[0] === all[kind].acts.talk?.[0], uttered()), mood);
       const { mood: a, mien: b } = fine.geometry.attributes as Record<string, THREE.BufferAttribute>;
       a.setXYZW(fine.count, mood.lids, mood.mouth, mood.jaw, mood.round);
       b.setXYZW(fine.count, mood.brow, mood.aside, mood.up, 0);

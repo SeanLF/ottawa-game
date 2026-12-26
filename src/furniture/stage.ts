@@ -68,5 +68,5 @@ export const stage = (scene: THREE.Scene, shapes: Map<string, Shape>) => {
     scene.add(mesh);
     return mesh;
   };
-  return { show, beds, loose, lights: isLight };
+  return { show, beds, loose, lights: isLight, /** The shape as it is seen from near by; null for mere light. */ skin: (shape: string): THREE.BufferGeometry | null => (isLight(shape) ? null : shapes.get(shape)?.near ?? null) };
 };
