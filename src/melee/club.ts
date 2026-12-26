@@ -12,6 +12,7 @@ import { tempo } from "../games/tempo";
 import { input } from "../controls";
 import { me, uni } from "../core";
 import { pushes } from "../player/arms.ts";
+import { crouched } from "../player/crouch.ts";
 import { rumble } from "../player/feel";
 import { hold } from "../player/hold";
 import type { Ride } from "../traffic";
@@ -85,10 +86,13 @@ export const club = async <T extends Body>(view: View, make: Blade & { id: Blade
       if (up) {
         if (pad && !held) pressed = t;
         let jumps = false;
+        /** On his belly he has no room for it. */
+        const flat = crouched().flat;
+        if (flat) { pressed = -9; stroke = STILL; }
         if (t - pressed < EARLY) { const next = swung(stroke, make, t); if (next !== stroke) { stroke = next; pressed = -9; jumps = true; sounds.swish(make.id, dealt(make, next).winds, heavy(next)); } }
         if (lands(stroke, dealt(make, stroke), time, t)) strikesNow(targets);
         /** On a ride the other hand stays on the bar or the reins. */
-        const tail = make.hands === 1 || hold.mount ? "-one" : "", ready = own.table.acts[`ready${tail}`], act = own.table.acts[`${stroke.how}${tail}`], age = t - stroke.since, rests = make.low !== undefined && hold.mount !== null, frame = rests ? null : frameAt(stroke, dealt(make, stroke), own.table.meets[stroke.how], act[1], t), eyes = Math.hypot(camera.position.x - me.x, camera.position.z + me.y) < EYES;
+        const tail = make.hands === 1 || hold.mount ? "-one" : "", ready = own.table.acts[`ready${tail}`], act = own.table.acts[`${stroke.how}${tail}`], age = t - stroke.since, rests = make.low !== undefined && hold.mount !== null, frame = rests ? null : frameAt(stroke, dealt(make, stroke), own.table.meets[stroke.how], act[1], t), eyes = !flat && Math.hypot(camera.position.x - me.x, camera.position.z + me.y) < EYES;
         thrust = rests && age < make.winds + make.follows ? (age < make.winds ? (age / make.winds) ** 2 : Math.max(0, 1 - (age - make.winds) / make.follows)) : 0;
         if (rests) stands = Math.max(0, Math.min(1, stands + ((hold.mount?.speed ?? 0) < (make.low?.from ?? 0) && thrust === 0 && t - pressed > RESTS ? dt : -dt) / LOWERS));
         if (rests) { const pierced = couched(me, hold.mount?.speed ?? 0, [...targets, ...others()], make, met, t); if (pierced.length) strikesNow(targets, pierced); }

@@ -54,7 +54,7 @@ const Push = ({ action, says, symbol, once = false, calls = false, place }: Key 
   );
 };
 const UP: Key = { action: "rise", says: "Up", symbol: "arrowshape.up.fill" }, DOWN: Key = { action: "sink", says: "Down", symbol: "arrowshape.down.fill" }, FLY: Key = { action: "rise", says: "Fly", symbol: "bird.fill" }, FIRE: Key = { action: "fire", says: "Fire", symbol: "scope" }, HORN: Key = { action: "signal", says: "Horn", symbol: "speaker.wave.2.fill" }, OFF: Key = { action: "board", says: "Get off", symbol: "figure.walk", once: true }, BRAKE: Key = { action: "jump", says: "Brake", symbol: "hand.raised.fill" };
-const CROUCH: Key = { action: "crouch", says: "Crouch", symbol: "arrow.down.to.line", once: true };
+const CROUCH: Key = { action: "crouch", says: "Crouch", symbol: "arrow.down.to.line" };
 const HOP: Key = { action: "jump", says: "Jump", symbol: "arrowshape.up.fill", once: true };
 /** The buttons of the moment, the most needed first, and no more than that. On foot a tap of "Fly" hops, as the space bar does, so a jump needs no button of its own. */
 const keysOf = (now: { ride: Ride; high: boolean; inside: boolean; armed: boolean; horn: boolean; calls: boolean; low: boolean }): Key[] => {

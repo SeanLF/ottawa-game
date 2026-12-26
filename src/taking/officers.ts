@@ -126,7 +126,7 @@ export const officers = async (stage: Pick<Site, "free" | "view" | "throws"> & {
         /** A rider shoots at a gallop too, from farther away and not as well. */
         const rides = b.rides && armed !== null && b.sees && leaves >= health.aim.leaves && far < health.aim.range * FARTHER;
         if (rides && b.shoots < t - RESTS) b.shoots = t + health.aim.settles * (0.7 + Math.random() * 0.6);
-        else if ((rides || (now.does === "aims" && b.does === "aims")) && t > b.shoots && t - b.struck > JOLTS) { b.shoots = t + health.aim.each * (0.6 + Math.random() * 0.8); b.fired = t; sound.shot(heard(p)); if (Math.random() < odds(far, speed) * (rides ? SWAYS : 1)) { const part = where(Math.random()); if (!covered([p.x, p.y, p.z + (rides ? MUZZLE.horse : MUZZLE.foot)], part)) hits.push(part); } }
+        else if ((rides || (now.does === "aims" && b.does === "aims")) && t > b.shoots && t - b.struck > JOLTS) { b.shoots = t + health.aim.each * (0.6 + Math.random() * 0.8); b.fired = t; sound.shot(heard(p)); if (Math.random() < odds(far, speed) * crouched().hit * (rides ? SWAYS : 1)) { const part = where(Math.random()); if (!covered([p.x, p.y, p.z + (rides ? MUZZLE.horse : MUZZLE.foot)], part)) hits.push(part); } }
         if (now.does !== b.does && now.does === "hails") call(p);
         if (now.does !== b.does || (now.does !== "catches" && now.does !== "aims")) b.since = now.since;
         b.does = now.does;

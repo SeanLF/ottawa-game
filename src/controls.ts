@@ -101,6 +101,8 @@ export const input = {
   get down(): ReadonlySet<PadKey> { return down; },
   stick,
   hold,
+  /** Whether its key or button is down at this moment, however short that is: `hold` waits until it is no tap any more. */
+  pushed: (action: string): boolean => { const c = active.find((one) => one.action === action); return thumb.on.has(action) || (c !== undefined && [...c.keyboard, ...c.gamepad].some((k) => counts.has(k))); },
   /** The stick on the glass. */
   thumb: (at: Pair, far: boolean): void => { thumb.at = at; thumb.far = far; },
   /** A button on the glass is the key of its action, so everything behind it is the same. An action without a key is held as it is. */

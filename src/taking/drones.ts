@@ -97,7 +97,7 @@ export const drones = (view: View | null, top: Top, sound: { shot: (way: { left:
       Object.assign(was, { x: me.x, y: me.y, vx: far ? 0 : was.vx + (vx - was.vx) * (1 - Math.exp(-8 * dt)), vy: far ? 0 : was.vy + (vy - was.vy) * (1 - Math.exp(-8 * dt)) });
       if (!leaves && !hunt.all.length) { hunt = { ...NONE, made: hunt.made }; made?.draw([], { ...was, z, leaves, lift: me.lift, covered }, top, t); return QUIET; }
       if (!asked && view && hunt.up !== null) { load(view.scene); wants(siren, "dent"); }
-      const him: Him = { ...was, z, leaves, lift: me.lift, covered, seen: crouched().seen, hides: (from, part) => covers([from.x, from.y, from.z], part) }, next = hunted(hunt, him, top, t, dt, Math.random), there = next.hunt.all.filter((d) => d.fell === null && !d.home);
+      const him: Him = { ...was, z, leaves, lift: me.lift, covered, seen: crouched().seen, hit: crouched().hit, hides: (from, part) => covers([from.x, from.y, from.z], part) }, next = hunted(hunt, him, top, t, dt, Math.random), there = next.hunt.all.filter((d) => d.fell === null && !d.home);
       hunt = next.hunt;
       made?.draw(hunt.all, him, top, t);
       for (const d of next.fired) sound.shot(heard(d, z));
