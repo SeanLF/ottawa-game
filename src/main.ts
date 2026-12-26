@@ -399,7 +399,7 @@ if (!still) {
   const check = (): void => { if (newer.get().asked || !tell.writing()) void newest(); };
   newer.on(() => { if (newer.get().asked) check(); });
   listen();
-  if (!PUBLIC) setInterval(check, 5000);
+  setInterval(check, PUBLIC ? SELDOM : 5000);
   for (const back of ["focus", "pageshow", "visibilitychange"]) addEventListener(back, PUBLIC ? seldom(check, SELDOM) : check);
   addEventListener("pagehide", () => { if (!left.now) sessionStorage.setItem("me", JSON.stringify(me)); });
 }
