@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { register } from "../register.ts";
-import { begins, countOf, due, flows, sent, type Tide, waveAt, whichOf } from "./tide.ts";
+import { begins, countOf, due, flows, sent, type Tide, waveAt, waveCenter, whichOf } from "./tide.ts";
 
 const waves = register.zombies.waves ?? assert.fail(), sorts = register.zombies.sorts ?? assert.fail(), rest = register.zombies.numbers.rest;
 /** A round of so many waves in which every one of them lives for `lives` seconds. */
@@ -49,4 +49,11 @@ test("the sorts of a wave come mixed, in the numbers of the table", () => {
     for (const [id, n] of Object.entries(wave.sorts)) assert.equal(all.filter((o) => o === id).length, n, id);
   }
   assert.ok(Array.from({ length: 5 }, (_, k) => whichOf(waves[1], k)).includes("runner"));
+});
+
+test("a player who skipped the destination still gets the next wave where they are", () => {
+  const site = { x: 220, y: 0 }, waiting = { x: 0, y: 0 }, close = { x: 190, y: 0 };
+  assert.equal(waveCenter(waiting, site, 40), waiting);
+  assert.equal(waveCenter(waiting, null, 40), waiting);
+  assert.equal(waveCenter(close, site, 40), site);
 });

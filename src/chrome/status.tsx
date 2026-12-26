@@ -65,10 +65,15 @@ const Tally = () => {
 /** What he holds and what a round counts, large enough to read in a fight, and for a moment what the buttons do. */
 export const Held = () => {
   const now = useView("game"), way = useWay("status"), glass = useView("device") === "touch", busy = [useView("finding"), useView("telling"), useView("map") === "large"].some(Boolean), counts = now?.counts ?? [], keys = glass ? [] : now?.keys ?? [];
+  const capture = now?.capture;
   if (busy || way === "never" || now?.end || now?.drained || !(counts.length || keys.length)) return null;
   return (
     <div role="region" aria-label="Game" className="flex flex-col items-start gap-1.5">
       {counts.length > 0 && <p className="info flex items-baseline gap-4 pl-1 font-semibold tabular-nums">{counts.map((c) => <span key={c.says} className="flex items-baseline gap-1.5">{c.tone && <i aria-hidden className="size-2.5 self-center rounded-full" style={{ backgroundColor: c.tone }} />}<b className="text-2xl leading-7 font-bold">{c.value}</b><span className="text-sm">{c.says}</span></span>)}</p>}
+      {capture && <div className="info w-56 space-y-1 pl-1 text-sm font-semibold">
+        <p>{`Flag ${capture.place} of ${capture.total}`} · {capture.name}</p>
+        <progress aria-label="Flag capture" max={100} value={capture.share} className="block h-2 w-full overflow-hidden rounded-full" style={{ accentColor: capture.tone }} />
+      </div>}
       {keys.length > 0 && <Card className="pointer-events-none flex-row items-center gap-3 rounded-[10px] px-3 py-2 shadow-lift ring-0">{keys.map((k) => <span key={k.action} className="flex items-center gap-1 text-[0.8125rem] text-muted-foreground"><Keys action={k.action} />{k.says}</span>)}</Card>}
     </div>
   );

@@ -32,11 +32,11 @@ export const field = (free: (x: number, y: number) => boolean, x: number, y: num
   /** Which way to go from there: towards the place a few steps further down that he can walk to in a straight line. */
   const way = (px: number, py: number): number | null => {
     let k = cellOf(px, py);
-    if (k < 0) return null;
+    if (k < 0 || cost[k] === NEVER) return null;
     for (let step = 0; step < AHEAD; step += 1) {
       const i = k % WIDE, j = (k - i) / WIDE;
       let best = k;
-      for (const [a, b, long] of STEPS) { const q = k + b * WIDE + a; if (within(i + a, j + b) && cost[q] < cost[best] && (long === METRE || cost[k] === NEVER || (clear[k + a] && clear[k + b * WIDE]))) best = q; }
+      for (const [a, b, long] of STEPS) { const q = k + b * WIDE + a; if (within(i + a, j + b) && cost[q] < cost[best] && (long === METRE || (clear[k + a] && clear[k + b * WIDE]))) best = q; }
       if (best === k || (step > 0 && !clears(px, py, best))) break;
       k = best;
     }

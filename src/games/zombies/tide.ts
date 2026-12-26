@@ -1,3 +1,5 @@
+import type { Spot } from "../index.ts";
+import { distance } from "../places.ts";
 import { register, type Wave } from "../register.ts";
 
 /** Where the round stands: which wave, whether it comes or he has a pause before it, since when, and how many of it have come. */
@@ -32,3 +34,6 @@ export const due = (now: Tide, waves: readonly Wave[], { t, left }: Now): boolea
 export const sent = (now: Tide, t: number): Tide => ({ ...now, sent: now.sent + 1, last: t });
 /** One of them lost him, or was called: one more has to come for it. */
 export const owes = (now: Tide): Tide => ({ ...now, sent: Math.max(0, now.sent - 1) });
+
+export const waveCenter = (you: Spot, destination: Spot | null, arrival: number): Spot =>
+  destination && distance(destination, you) <= arrival ? destination : you;

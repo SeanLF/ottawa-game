@@ -7,7 +7,8 @@ const site: Streets = {
   names: [["Somerset Street", [0, -300, 360, -300]]],
   built: (x) => x < 240,
   free: (x) => x >= 170,
-  highway: (x) => x >= 180 && x < 205,
+  water: (x) => x === 204,
+  highway: (x) => x >= 180 && x < 204,
 };
 test("uses named pedestrian ground within the band, avoiding visited sites", () => {
   const from = { x: 0, y: -300 };
