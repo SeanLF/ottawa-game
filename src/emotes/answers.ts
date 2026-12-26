@@ -2,6 +2,7 @@ import { note } from "../chrome/view";
 import { me, uni } from "../core";
 import type { Folk, Order, Person } from "../folk";
 import { happen } from "../happens.ts";
+import { utters } from "../people/tongue.ts";
 import type { Ride } from "../traffic";
 import { world } from "../world";
 import { answer, type Does, honker, long, word } from "./answer.ts";
@@ -44,7 +45,7 @@ export const answers = {
     if (!reply.told) {
       reply.told = true;
       if (reply.does === "refuses") happen("gestured", "officer");
-      if (reply.does === "greets" && greeted !== last && !solemn()) { greeted = last; const says = word(world.get().style, p.own, words); if (says) { words += 1; note({ symbol: "bubble.left.fill", says }, 1800); } }
+      if (reply.does === "greets" && greeted !== last && !solemn()) { greeted = last; const says = word(world.get().style, p.own, words); if (says) { words += 1; note({ symbol: "bubble.left.fill", says }, 1800); utters(p, says, t); } }
     }
     const to: [number, number] = [me.x - p.x, me.y - p.y];
     return reply.does === "looks" ? { act: "stand", pace: FACES, to } : { act: reply.does, since: reply.since, pace: FACES, to };

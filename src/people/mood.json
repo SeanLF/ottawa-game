@@ -6,5 +6,5 @@
   "brow": [-0.3, 0.3],
   "darts": { "every": [0.6, 2.4], "takes": 0.05, "aside": 0.2, "up": 0.09, "rests": 0.4 },
   "meets": { "far": 7, "turn": 1.1, "every": 3.4, "share": 0.55, "most": 0.34, "high": 0.13, "smiles": 0.35 },
-  "talk": { "beats": 4.6, "jaw": 0.3, "round": 0.55, "quiet": 0.22 }
+  "talk": { "beats": 4.6, "jaw": 0.3, "round": 0.55, "quiet": 0.22, "phrases": 2.4, "speaks": 0.7, "letters": 14, "slips": 0.15, "walks": 5 }
 }
