@@ -21,6 +21,8 @@ export const turned = (at: Spot, run: Run, helm: Helm): Helm | null => {
 /** The land is drawn this far to the west, south, east and north, and a plane turns back before it comes to the end. */
 export const LAND = { west: -24576, south: -24576, east: 24576, north: 20480 };
 const SHORT = 2600;
+/** Whether a loop may pass here, so high over the ground: clear of the closed airspace and of the end of the map. */
+export const open = ({ x, y }: Spot, lift: number): boolean => (Math.hypot(x - CLOSED.x, y - CLOSED.y) > CLOSED.far + ROOM / 2 || lift > CLOSED.high + OVER) && x > LAND.west + SHORT && x < LAND.east - SHORT && y > LAND.south + SHORT && y < LAND.north - SHORT;
 export const back = ({ x, y }: Spot, run: Run, helm: Helm): Helm | null => {
   const room = SHORT + run.v / bends(run), out = [x > LAND.east - room ? 1 : x < LAND.west + room ? -1 : 0, y > LAND.north - room ? 1 : y < LAND.south + room ? -1 : 0];
   if (run.down || !(out[0] || out[1]) || Math.cos(run.face) * out[0] + Math.sin(run.face) * out[1] < -0.3) return null;
