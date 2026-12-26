@@ -48,6 +48,8 @@ export const spotOn = (world: World, p: Spot, level = 0): Plan => {
   return { ...plan, spot: () => world.solid(p.x, p.y) && loaded(world, p) && road.far < 90 ? clear(world, road) : clear(world, p), towards: (from) => away(from, road) < 8 ? along(world, road)(from) : { x: from.x + Math.cos(world.me.look), y: from.y + Math.sin(world.me.look) } };
 };
 
+/** Beside something that stands there, with his eyes on it. */
+export const lookingAt = (world: World, at: Spot, far = 9): Plan => ({ spot: () => clear(world, { x: at.x + far * Math.SQRT1_2, y: at.y + far * Math.SQRT1_2 }), towards: () => at, needs: [at] });
 const sunny = Math.atan2(-sunWay.z, sunWay.x);
 const SHOP = 60, STAND = 9;
 const signOf = (world: World, { name: called, x, y }: Spot & { name: string }): Sign | undefined => {

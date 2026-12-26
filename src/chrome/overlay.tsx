@@ -37,7 +37,7 @@ import { Wheel } from "../wheel/wheel";
 import { bind, type Link, see, type SheetName, store, TABS, useView } from "./view";
 
 const first = makeSpec(false, "playstation", false), statsSpec = first("stats"), gameSpec = first("game");
-export interface Deeds { /** A place in the menu. */ open: (to: Link) => void; sheet: (name: SheetName) => void; tell: () => void; link: () => void; north: () => void; lesson: Lesson }
+export interface Deeds { /** Takes him to something that stands somewhere. */ visit: (x: number, y: number) => void; /** A place in the menu. */ open: (to: Link) => void; sheet: (name: SheetName) => void; tell: () => void; link: () => void; north: () => void; lesson: Lesson }
 const Tip = ({ says, action = "", side, children }: { says: string; action?: string; side?: "top" | "bottom" | "left"; children: ReactElement }) => (
   <Tooltip><TooltipTrigger render={children} /><TooltipContent side={side}>{says}<Keys action={action} /></TooltipContent></Tooltip>
 );

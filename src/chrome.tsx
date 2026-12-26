@@ -17,7 +17,7 @@ import { world as record } from "./world";
 import { lesson } from "./chrome/lesson";
 import { miniMap } from "./chrome/map";
 import { type Deeds, Overlay } from "./chrome/overlay";
-import { away, deckName, english, type Landmark, landmarks, type Road } from "./chrome/places";
+import { away, deckName, english, type Landmark, landmarks, lookingAt, type Road } from "./chrome/places";
 import { travel } from "./chrome/travel";
 import { cover } from "./cover";
 import { copy } from "./chrome/parts";
@@ -72,7 +72,7 @@ export const mount = () => {
   const trips = travel(world), chart = miniMap(world, trips), root = document.querySelector("#ui"), style = document.documentElement.style;
   if (!root) throw new Error("no #ui");
   const guide = lesson(world, () => deeds.sheet("help"));
-  const deeds: Deeds = { open: ({ tab, id = "" }) => { deeds.sheet(tab); show("about", id); }, sheet: (name) => { store.update({ "/sheet": name, "/about": "", "/page": "" }); input.layer("sheet", name !== "none" && name !== "world"); input.layer("world", name === "world"); }, tell: () => { deeds.sheet("none"); tell.open(); }, link: () => { deeds.sheet("none"); const { month, hour, camera } = record.get(); copy(`${location.origin}/?${addressOf({ ...me, indoors: me.indoors ?? null }, { dream: me.dream > 0.5, month, hour, camera: camera === "photo" ? "eyes" : camera })}`, "Link copied"); happen("linked"); }, north: () => trips.turnTo(Math.PI / 2 - northOffset), lesson: { ...guide, start: () => { deeds.sheet("none"); guide.start(); } } };
+  const deeds: Deeds = { visit: (x, y) => { deeds.sheet("none"); chart.visit(lookingAt(world, { x, y }), true); }, open: ({ tab, id = "" }) => { deeds.sheet(tab); show("about", id); }, sheet: (name) => { store.update({ "/sheet": name, "/about": "", "/page": "" }); input.layer("sheet", name !== "none" && name !== "world"); input.layer("world", name === "world"); }, tell: () => { deeds.sheet("none"); tell.open(); }, link: () => { deeds.sheet("none"); const { month, hour, camera } = record.get(); copy(`${location.origin}/?${addressOf({ ...me, indoors: me.indoors ?? null }, { dream: me.dream > 0.5, month, hour, camera: camera === "photo" ? "eyes" : camera })}`, "Link copied"); happen("linked"); }, north: () => trips.turnTo(Math.PI / 2 - northOffset), lesson: { ...guide, start: () => { deeds.sheet("none"); guide.start(); } } };
   input.on("swap", () => world.turn());
   const listed = () => see("sheet") !== "none" && see("sheet") !== "world", opens = (tab: SheetName) => () => deeds.sheet(see("sheet") === tab ? "none" : tab);
   input.on("menu", () => { if (listed()) deeds.sheet("none"); else deeds.open(leads() ?? { tab: "game" }); });

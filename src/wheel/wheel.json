@@ -43,40 +43,40 @@
       { "id": "drone", "about": "Hovers, slides sideways and never tips over.", "symbol": "drone.fill", "set": { "fly": "drone" }, "not": ["old"] },
       { "id": "plane", "about": "Quick in a line. Needs room to turn and cannot stop.", "symbol": "airplane", "set": { "fly": "plane" }, "not": ["old"] },
       { "id": "balloon", "about": "You choose the height, and the wind chooses the way.", "symbol": "balloon.fill", "set": { "fly": "balloon" }, "not": ["today", "solarpunk", "cyberpunk"], "instead": "plane" },
-      { "id": "jet", "about": "Somebody else's airliner. It wants a long run and a gentle landing.", "symbol": "airplane", "set": { "fly": "jet" }, "found": ["jet", "turboprop", "small plane"], "not": ["old", "solarpunk"] },
-      { "id": "fighter", "about": "Very fast, very loud. It begins in the air.", "says": "Fighter jet", "symbol": "airplane", "set": { "fly": "jet" }, "found": ["fighter"], "not": ["old", "solarpunk"] }
+      { "id": "jet", "about": "Somebody else's airliner. It wants a long run and a gentle landing.", "symbol": "airplane", "set": { "fly": "jet" }, "where": "Parked at the airport.", "at": [2354, -11182], "found": ["jet", "turboprop", "small plane"], "not": ["old", "solarpunk"] },
+      { "id": "fighter", "about": "Very fast, very loud. It begins in the air.", "says": "Fighter jet", "symbol": "airplane", "set": { "fly": "jet" }, "where": "Parked at the airport, and by the aviation museum.", "at": [4272, 4275], "found": ["fighter"], "not": ["old", "solarpunk"] }
     ] },
     { "says": "Garage", "slots": [
-      { "id": "sedan", "about": "The one you borrowed. Nobody asks for it back.", "says": "Car", "symbol": "car.fill", "found": ["sedan", "suv", "hatch"], "not": ["old", "solarpunk"] },
-      { "id": "van", "about": "Room for a sofa, and a smell of paint.", "says": "Van", "symbol": "car.fill", "found": ["van"], "not": ["old", "solarpunk"] },
-      { "id": "taxi", "about": "The meter is off. People wave all the same.", "says": "Taxi", "symbol": "car.fill", "found": ["taxi"], "not": ["old", "solarpunk"] },
-      { "id": "cruiser", "about": "Lights, siren and trouble. An officer who sees you calls it in.", "says": "Police car", "symbol": "car.fill", "found": ["police-suv", "guard-suv"], "not": ["old", "solarpunk"] },
-      { "id": "ambulance", "about": "Quick, tall, and badly missed. Being seen in it still costs.", "says": "Ambulance", "symbol": "car.fill", "found": ["ambulance"], "not": ["old", "solarpunk"] },
-      { "id": "pickup", "about": "Heavy. Most things in its way give in.", "says": "Truck", "symbol": "car.fill", "found": ["truck"], "not": ["old", "solarpunk"] },
-      { "id": "firetruck", "about": "Very long and very red. Being seen in it still costs.", "says": "Fire truck", "symbol": "car.fill", "found": ["firetruck"], "not": ["old", "solarpunk"] },
-      { "id": "plough", "about": "A blade as wide as the lane, in any month.", "says": "Snow plough", "symbol": "car.fill", "found": ["plough"], "not": ["old", "solarpunk"] },
-      { "id": "bendy", "about": "An 18-metre bus with a joint.", "says": "Articulated bus", "symbol": "car.fill", "found": ["bendy"], "not": ["old", "solarpunk"] },
-      { "id": "citybus", "about": "A city bus with the route sign off.", "says": "City bus", "symbol": "car.fill", "found": ["citybus"], "not": ["old", "solarpunk"] },
-      { "id": "schoolbus", "about": "Slow to start, slow to turn, hard to miss.", "says": "School bus", "symbol": "car.fill", "found": ["schoolbus"], "not": ["old", "solarpunk"] },
-      { "id": "blower", "about": "For the sidewalks. In no hurry at all.", "says": "Snow tractor", "symbol": "snowflake", "found": ["blower", "sweeper", "tractor"], "not": ["old", "solarpunk"] },
-      { "id": "cart", "about": "One horse and two wheels. Hold on.", "says": "Cart", "symbol": "figure.equestrian.sports", "found": ["cart", "cart-snow"], "not": ["today", "solarpunk", "cyberpunk"] },
-      { "id": "dray", "about": "Made for white pine. Slow with a load.", "says": "Lumber wagon", "symbol": "figure.equestrian.sports", "found": ["dray", "dray-snow"], "not": ["today", "solarpunk", "cyberpunk"] },
-      { "id": "delivery", "about": "Bread, milk and other secrets.", "says": "Delivery wagon", "symbol": "figure.equestrian.sports", "found": ["delivery", "delivery-snow"], "not": ["today", "solarpunk", "cyberpunk"] },
-      { "id": "buggy", "about": "Light, quick, and proud of it.", "says": "Buggy", "symbol": "figure.equestrian.sports", "found": ["buggy", "buggy-snow"], "not": ["today", "solarpunk", "cyberpunk"] },
-      { "id": "cab", "about": "Room for two behind you. Nobody pays.", "says": "Cab", "symbol": "figure.equestrian.sports", "found": ["cab", "cab-snow"], "not": ["today", "solarpunk", "cyberpunk"] }
+      { "id": "sedan", "about": "The one you borrowed. Nobody asks for it back.", "says": "Car", "symbol": "car.fill", "where": "On nearly every street.", "found": ["sedan", "suv", "hatch"], "not": ["old", "solarpunk"] },
+      { "id": "van", "about": "Room for a sofa, and a smell of paint.", "says": "Van", "symbol": "car.fill", "where": "With the couriers, on any street.", "found": ["van"], "not": ["old", "solarpunk"] },
+      { "id": "taxi", "about": "The meter is off. People wave all the same.", "says": "Taxi", "symbol": "car.fill", "where": "On the main streets, now and then.", "found": ["taxi"], "not": ["old", "solarpunk"] },
+      { "id": "cruiser", "about": "Lights, siren and trouble. An officer who sees you calls it in.", "says": "Police car", "symbol": "car.fill", "where": "On patrol in the streets. It also comes when you get into trouble.", "found": ["police-suv", "guard-suv"], "not": ["old", "solarpunk"] },
+      { "id": "ambulance", "about": "Quick, tall, and badly missed. Being seen in it still costs.", "says": "Ambulance", "symbol": "car.fill", "where": "It comes when somebody is hurt.", "found": ["ambulance"], "not": ["old", "solarpunk"] },
+      { "id": "pickup", "about": "Heavy. Most things in its way give in.", "says": "Truck", "symbol": "car.fill", "where": "On any street.", "found": ["truck"], "not": ["old", "solarpunk"] },
+      { "id": "firetruck", "about": "Very long and very red. Being seen in it still costs.", "says": "Fire truck", "symbol": "car.fill", "where": "It comes when something burns.", "found": ["firetruck"], "not": ["old", "solarpunk"] },
+      { "id": "plough", "about": "A blade as wide as the lane, in any month.", "says": "Snow plough", "symbol": "car.fill", "where": "On the streets after fresh snow.", "found": ["plough"], "not": ["old", "solarpunk"] },
+      { "id": "bendy", "about": "An 18-metre bus with a joint.", "says": "Articulated bus", "symbol": "car.fill", "where": "On its route, or at a stop.", "found": ["bendy"], "not": ["old", "solarpunk"] },
+      { "id": "citybus", "about": "A city bus with the route sign off.", "says": "City bus", "symbol": "car.fill", "where": "On its route, or at a stop.", "found": ["citybus"], "not": ["old", "solarpunk"] },
+      { "id": "schoolbus", "about": "Slow to start, slow to turn, hard to miss.", "says": "School bus", "symbol": "car.fill", "where": "On school days, in the morning and the afternoon.", "found": ["schoolbus"], "not": ["old", "solarpunk"] },
+      { "id": "blower", "about": "For the sidewalks. In no hurry at all.", "says": "Snow tractor", "symbol": "snowflake", "where": "On the sidewalks after fresh snow.", "found": ["blower", "sweeper", "tractor"], "not": ["old", "solarpunk"] },
+      { "id": "cart", "about": "One horse and two wheels. Hold on.", "says": "Cart", "symbol": "figure.equestrian.sports", "where": "On the streets by day.", "found": ["cart", "cart-snow"], "not": ["today", "solarpunk", "cyberpunk"] },
+      { "id": "dray", "about": "Made for white pine. Slow with a load.", "says": "Lumber wagon", "symbol": "figure.equestrian.sports", "where": "On the streets by day.", "found": ["dray", "dray-snow"], "not": ["today", "solarpunk", "cyberpunk"] },
+      { "id": "delivery", "about": "Bread, milk and other secrets.", "says": "Delivery wagon", "symbol": "figure.equestrian.sports", "where": "On the streets by day.", "found": ["delivery", "delivery-snow"], "not": ["today", "solarpunk", "cyberpunk"] },
+      { "id": "buggy", "about": "Light, quick, and proud of it.", "says": "Buggy", "symbol": "figure.equestrian.sports", "where": "On the streets by day.", "found": ["buggy", "buggy-snow"], "not": ["today", "solarpunk", "cyberpunk"] },
+      { "id": "cab", "about": "Room for two behind you. Nobody pays.", "says": "Cab", "symbol": "figure.equestrian.sports", "where": "On the streets by day.", "found": ["cab", "cab-snow"], "not": ["today", "solarpunk", "cyberpunk"] }
     ] },
     { "says": "Work vehicles", "slots": [
-      {"id": "garage-garbage-truck", "about": "Makes regular stops on weekdays.", "says": "Garbage truck", "symbol": "car.fill", "found": ["garbage-truck"], "not": ["old", "solarpunk", "cyberpunk"]},
-      {"id": "garage-dump-truck", "about": "Gravel in summer. Snow in winter.", "says": "Dump truck", "symbol": "car.fill", "found": ["dump-truck"], "not": ["old", "solarpunk", "cyberpunk"]},
-      {"id": "garage-timber-truck", "about": "A load of logs and a loader crane.", "says": "Timber truck", "symbol": "car.fill", "found": ["timber-truck"], "not": ["old", "solarpunk", "cyberpunk"]},
-      {"id": "garage-tow-truck", "about": "A flatbed with amber lights.", "says": "Tow truck", "symbol": "car.fill", "found": ["tow-truck"], "not": ["old", "solarpunk", "cyberpunk"]},
-      {"id": "garage-farm-tractor", "about": "Low gears and big rear tyres.", "says": "Tractor", "symbol": "car.fill", "found": ["farm-tractor"], "not": ["old", "solarpunk", "cyberpunk"]}
+      {"id": "garage-garbage-truck", "about": "Makes regular stops on weekdays.", "says": "Garbage truck", "symbol": "car.fill", "where": "On weekdays, 7:00 to 16:00.", "found": ["garbage-truck"], "not": ["old", "solarpunk", "cyberpunk"]},
+      {"id": "garage-dump-truck", "about": "Gravel in summer. Snow in winter.", "says": "Dump truck", "symbol": "car.fill", "where": "On any street. Rare.", "found": ["dump-truck"], "not": ["old", "solarpunk", "cyberpunk"]},
+      {"id": "garage-timber-truck", "about": "A load of logs and a loader crane.", "says": "Timber truck", "symbol": "car.fill", "where": "On the truck route: King Edward Avenue, Rideau Street and the 417.", "found": ["timber-truck"], "not": ["old", "solarpunk", "cyberpunk"]},
+      {"id": "garage-tow-truck", "about": "A flatbed with amber lights.", "says": "Tow truck", "symbol": "car.fill", "where": "On any street. Very rare.", "found": ["tow-truck"], "not": ["old", "solarpunk", "cyberpunk"]},
+      {"id": "garage-farm-tractor", "about": "Low gears and big rear tyres.", "says": "Tractor", "symbol": "car.fill", "where": "At the Experimental Farm, beside the arboretum.", "at": [-700, -2870], "found": ["farm-tractor"], "not": ["old", "solarpunk", "cyberpunk"]}
     ] },
     { "says": "Boats", "slots": [
-      {"id": "canoe", "about": "A cedar-lined canoe.", "says": "Canoe", "symbol": "water.waves", "found": ["canoe"]},
-      {"id": "kayak", "about": "A narrow kayak.", "says": "Kayak", "symbol": "water.waves", "found": ["kayak"], "not": ["old"]},
-      {"id": "rowing", "about": "A rowboat with two oars.", "says": "Rowboat", "symbol": "water.waves", "found": ["rowing"]},
-      {"id": "tour", "about": "A covered boat for the canal.", "says": "Tour boat", "symbol": "water.waves", "found": ["tour"], "not": ["old"]}
+      {"id": "canoe", "about": "A cedar-lined canoe.", "says": "Canoe", "symbol": "water.waves", "where": "On the canal, May to October.", "found": ["canoe"]},
+      {"id": "kayak", "about": "A narrow kayak.", "says": "Kayak", "symbol": "water.waves", "where": "On the canal, May to October.", "found": ["kayak"], "not": ["old"]},
+      {"id": "rowing", "about": "A rowboat with two oars.", "says": "Rowboat", "symbol": "water.waves", "where": "On the canal, May to October.", "found": ["rowing"]},
+      {"id": "tour", "about": "A covered boat for the canal.", "says": "Tour boat", "symbol": "water.waves", "where": "On the canal, May to October.", "found": ["tour"], "not": ["old"]}
     ] },
     { "says": "Games", "slots": [
       { "id": "none", "about": "Just the city.", "says": "No game", "symbol": "slash.circle", "set": { "game": "none" } },
