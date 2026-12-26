@@ -45,6 +45,17 @@
     "from": "Place: OpenStreetMap node 7292205410, on the wall behind it. The front of a tinsmith's house that was pulled down in 1961, set up again by Art Price in 1973: https://www.canada.ca/en/canadian-heritage/services/art-monuments/public-art/tin-house.html. Form after photos on Wikimedia Commons that were only looked at (29 December 2019, CC BY-SA 2.0). Its size is an estimate from the photo. The tree that hid it is only in the laser scan and not in the City's tree list, so it is left out."
   },
   {
+    "name": "Our Shepherds",
+    "at": [106.0, 871.8],
+    "face": -0.927,
+    "see": 260,
+    "near": 55,
+    "parts": [["shepherds"]],
+    "solid": [[0, -1.2, 0.35], [0, -0.75, 0.35], [0, 0.75, 0.35], [0, 1.2, 0.35]],
+    "credit": {"at": [1.0, 0], "lines": ["Our Shepherds", "Patrick Bérubé"]},
+    "from": "Artist: OpenStreetMap node 6977484647 and its plaque, quoted with a photo on Wikimedia Commons (14 August 2019, CC BY 2.0): two shepherds face to face on two sheep, joined by a long stick between their noses. Place moved 2.7 m from the node to where the 2020 laser scan has them. Form after photos on Wikimedia Commons that were only looked at. Heights are estimates."
+  },
+  {
     "name": "Kindness Cascade",
     "at": [132.06, 730.22],
     "face": 0.538,
