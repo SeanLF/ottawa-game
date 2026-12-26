@@ -22,7 +22,7 @@ import { CELL, crownsIn, type Names, type Square, square, squareOf, thingsIn } f
 /** Life along the streets where no detailed block stands: real trees, lamps and benches, and what a house brings with it. Only near him, one cell of 128 m at a time. */
 const HOME = "/models/far/", NEAR = 300, DROP = 384, MOST = 110, CARS = 160, CLOSE = 45, SHADED = 110, BIG = 5, HEDGE = 3.6, LAWN = 255, GAP = 6.5, FAR = [99, 99], KEPT = 9, FADE = 0.8, KINDSOF = ["sedan", "suv", "hatch", "van"];
 interface World { height: (x: number, y: number) => number | null; near: (x: number, y: number) => Piece | undefined; hide: (i: number, j: number, share: number) => void; stuff: () => Awaited<ReturnType<typeof furniture>> | null; clock: () => number }
-interface Cell { i: number; j: number; key: string; grove: Grove; plot: Plot; cars: { x: number; y: number; z: number; face: number; kind: number; paint: number; harm?: Harm; rings?: number }[]; posts: Post[]; share: number }
+interface Cell { i: number; j: number; key: string; grove: Grove; plot: Plot; cars: { x: number; y: number; z: number; face: number; kind: number; paint: number; /** The same paint as its name in colours.json or a hex. */ tint: string; harm?: Harm; rings?: number }[]; posts: Post[]; share: number }
 const chosen = (list: Record<string, number>, at: number): string => { let left = at * Object.values(list).reduce((a, b) => a + b, 0); return Object.entries(list).find(([, w]) => (left -= w) < 0)?.[0] ?? Object.keys(list)[0]; };
 export const yards = async (scene: THREE.Scene, { height, near, hide, stuff, clock }: World) => {
   const { names, trees, pieces } = await fetch(`${HOME}yards-1.json`).then((r) => { if (!r.ok) throw new Error(`the yards ${r.status}`); return r.json() as Promise<Names>; });
@@ -70,7 +70,7 @@ export const yards = async (scene: THREE.Scene, { height, near, hide, stuff, clo
     for (const t of garden.trees) if (alone(t.x, t.y)) tree(t.x, t.y, t.high, t.wide, KINDS.indexOf(t.name as (typeof KINDS)[number]), t.dream);
     for (const t of garden.seats) list.push([t.name, t.x, t.y, t.face, t.seed]);
     const x0 = i * CELL, y0 = j * CELL, grove = sow(new Float32Array(rows), born, x0, y0, z(x0 + CELL / 2, y0 + CELL / 2), () => FAR, new Float32Array(sort), () => LAWN), plot = plotOf(x0 + CELL / 2, y0 + CELL / 2, bushes, born);
-    const cars = garden.cars.map((c: Car) => ({ x: c.x, y: c.y, z: z(c.x, c.y), face: c.face, kind: KINDSOF.indexOf(chosen(rules.cars.kinds, (c.seed % 97) / 97)), paint: packed(new THREE.Color(chosen(rules.cars.paints, (c.seed % 101) / 101))) })).filter((c) => c.kind >= 0);
+    const cars = garden.cars.map((c: Car) => ({ tint: chosen(rules.cars.paints, (c.seed % 101) / 101), x: c.x, y: c.y, z: z(c.x, c.y), face: c.face, kind: KINDSOF.indexOf(chosen(rules.cars.kinds, (c.seed % 97) / 97)), paint: packed(new THREE.Color(chosen(rules.cars.paints, (c.seed % 101) / 101))) })).filter((c) => c.kind >= 0);
     guests.add(plot);
     stuff()?.lend(key, list, fences);
     return { i, j, key, grove, plot, cars, posts, share: 0 };
@@ -133,5 +133,14 @@ export const yards = async (scene: THREE.Scene, { height, near, hide, stuff, clo
     }
     return out;
   };
-  return { step, groves, posts, cells };
+  /** The parked car that is nearest to a spot. Who takes it has it for good, until the yard is made anew. */
+  const car = (x: number, y: number, far: number): { model: string; paint: string; x: number; y: number; z: number; face: number; take: () => void } | null => {
+    if (carless()) return null;
+    const c = cells.get(name(Math.floor(x / CELL), Math.floor(y / CELL))), all = [c, ...[-1, 0, 1].flatMap((i) => [-1, 0, 1].map((j) => cells.get(name(Math.floor(x / CELL) + i, Math.floor(y / CELL) + j))))].flatMap((cell) => cell?.cars.map((p) => ({ p, cell })) ?? []);
+    const best = all.map((o) => ({ ...o, off: Math.hypot(o.p.x - x, o.p.y - y) })).filter(({ off }) => off < far).sort((a, b) => a.off - b.off)[0];
+    if (!best) return null;
+    const { p, cell } = best;
+    return { model: KINDSOF[p.kind], paint: p.tint, x: p.x, y: p.y, z: p.z, face: p.face, take: () => { cell.cars.splice(cell.cars.indexOf(p), 1); if (lot) show(lot); } };
+  };
+  return { step, groves, posts, cells, car };
 };

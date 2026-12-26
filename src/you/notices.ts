@@ -3,6 +3,7 @@ import { me, uni } from "../core";
 import { solemn } from "../emotes/answers";
 import type { Folk, Order, Person } from "../folk";
 import { past } from "../past";
+import { utters } from "../people/tongue.ts";
 import { type Costumed, notice, notices, rests } from "./costumes.ts";
 import { chosen } from "./who";
 
@@ -37,7 +38,7 @@ export const remarks = {
     const does = notice(id, past(), me, { x: p.x, y: p.y, face: p.face, own: p.own, child, spared, mountie, officer }, turn);
     if (!does || (does.does === "salutes" && !knows)) return null;
     all.set(p, { id, since: t, until: t + (does.does === "salutes" ? notices.salutes.lasts : notices.lasts), act: does.does === "salutes" ? "salutes" : "stand" });
-    if (does.does === "asks") { next = t + rests(turn); turn += 1; note({ symbol: "bubble.left.fill", says: does.says }, 2200); }
+    if (does.does === "asks") { next = t + rests(turn); turn += 1; note({ symbol: "bubble.left.fill", says: does.says }, 2200); utters(p, does.says, t); }
     return null;
   },
 };

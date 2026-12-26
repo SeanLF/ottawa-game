@@ -11,11 +11,13 @@ export const LITTLE = {
   "led-stand": { frames: 32, fps: 7, speed: 0 },
 } as const;
 export type Act = keyof typeof LITTLE;
-type Side = "l" | "r";
+export type Side = "l" | "r";
+export type Rigged = ReturnType<typeof rig>;
+/** Puts a palm at a spot, with its fingers one way and its face the other. */
+export const holdsWith = ({ grip }: Rigged) => (now: ReturnType<Rigged["start"]>, s: Side, sign: 1 | -1) => (spot: Vector3, fingers: Vector3, palm: Vector3, pole: Vector3): void => { const along = fingers.normalize(), flat = palm.addScaledVector(along, -palm.dot(along)).normalize(), { hold, wrist } = grip(s, sign, spot, along, sign > 0 ? flat.cross(along) : along.clone().cross(flat)); now.hand(s, sign, hold, wrist, pole); };
 const WIDE = 0.075, SIDES = [["l", 1], ["r", -1]] as const, /** His hips over the ground when he sits, and how far behind the point that the game moves. */ SEAT = 0.12, BEHIND = -0.3, /** Where the hand that is held goes, from the middle of him at the height of his shoulder, as for the children of the crowd in holds.ts. */ HELD = [-0.27, -0.25, 0.1] as const;
 export const little = (body: Body) => {
-  const { of, rest, leg, foot, start, grip } = rig(body), long = leg("l")[0] + leg("l")[1], ankle = rest("foot_l").y, v = (x: number, y: number, z: number) => new Vector3(x, y, z);
-  const holding = (now: ReturnType<typeof start>, s: Side, sign: 1 | -1) => (spot: Vector3, fingers: Vector3, palm: Vector3, pole: Vector3): void => { const along = fingers.normalize(), flat = palm.addScaledVector(along, -palm.dot(along)).normalize(), { hold, wrist } = grip(s, sign, spot, along, sign > 0 ? flat.cross(along) : along.clone().cross(flat)); now.hand(s, sign, hold, wrist, pole); };
+  const made = rig(body), { of, rest, leg, foot, start } = made, holding = holdsWith(made), long = leg("l")[0] + leg("l")[1], ankle = rest("foot_l").y, v = (x: number, y: number, z: number) => new Vector3(x, y, z);
   /** His legs lie apart before him, his hands are on the ground, and he looks up at whoever stands there. */
   const sits = (u: number): Pose => {
     const now = start(), rocks = Math.sin(u * Math.PI * 2), low = facing([0, -10, 0]), chest = facing([0, 7 + rocks, 0]);

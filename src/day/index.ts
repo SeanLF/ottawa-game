@@ -5,6 +5,7 @@ import flows from "../flow.json";
 import { uLit, uShut } from "../season";
 import { past } from "../past";
 import { drawsAt, eveningOf, kindAt, type When } from "../people/kinds.ts";
+import { hatches } from "../city/shops.ts";
 import { type Nook, nooksOf, type Sort } from "../people/nooks.ts";
 import { versionOf } from "../versions";
 import { world } from "../world";
@@ -87,15 +88,16 @@ export const lure = (tiles: () => Iterable<{ signs?: Sign[] }>, chill: () => num
     return near.find((one) => (left -= close(one)) < 0) ?? null;
   };
 };
+const AT_HATCHES = nooksOf(hatches, "hatch");
 /** Places of one sort at house fronts near a spot, the nearest first. */
 export const nooks = (tiles: () => Iterable<{ signs?: Sign[] }>) => {
   const known = new WeakMap<Sign[], Partial<Record<Sort, Nook[]>>>();
-  return (x: number, y: number, far: number, sort: Sort): Nook[] => [...tiles()].flatMap(({ signs }) => {
+  return (x: number, y: number, far: number, sort: Sort): Nook[] => (sort === "hatch" ? [AT_HATCHES] : [...tiles()].map(({ signs }) => {
     if (!signs?.length) return [];
     let all = known.get(signs);
     if (!all) { all = {}; known.set(signs, all); }
-    return (all[sort] ??= nooksOf(signs, sort)).filter((n) => Math.hypot(n.x - x, n.y - y) < far);
-  }).sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y));
+    return (all[sort] ??= nooksOf(signs, sort));
+  })).flat().filter((n) => Math.hypot(n.x - x, n.y - y) < far).sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y));
 };
 /** The weight of school buses among the cars at this moment. */
 export const buses = (): number => schoolbus(day(), world.get().hour);

@@ -18,3 +18,4 @@ test("a yard inside the walls of an angled house is not part of it", () => {
   const angled = siteOf([[0, 0, 20, 0], [20, 0, 20, 4], [20, 4, 4, 4], [4, 4, 4, 20], [4, 20, 0, 20], [0, 20, 0, 0]]);
   assert.deepEqual([covers(angled, 2, 15), covers(angled, 12, 12)], [true, false]);
 });
+test("the open market stands on ByWard Market Square are no houses", () => { for (const id of [167637391, 167637395, 167637398]) assert.equal(isEmpty(id), true); assert.equal(isEmpty(452702787), false, "60 ByWard Market Square, where EQ3 is, stays"); });

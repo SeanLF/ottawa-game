@@ -1,9 +1,9 @@
 import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import rules from "./fine.json";
+import rules from "./fine.json" with { type: "json" };
 import { EACH, MOVES, WIDE } from "./fine.glsl.ts";
-import { once } from "./once";
+import { once } from "./once.ts";
 
 /** The fine face of somebody, from bake-fine.mjs: skin with real lids, lips and nose, two eyeballs, and where every corner goes when the face moves. */
 export interface Fine { geometry: THREE.BufferGeometry; goes: THREE.DataTexture; /** The middle of each eyeball and its size, in metres. */ balls: THREE.Vector4[]; /** Which part of each row and each column of the picture it covers. */ spans: THREE.DataTexture }
@@ -32,4 +32,12 @@ const none = new THREE.DataTexture(new Uint16Array(4), 1, 1, THREE.RGBAFormat, T
 none.needsUpdate = true;
 export const fineUniforms = () => ({ uGoes: { value: none as THREE.Texture }, uSpan: { value: none as THREE.Texture }, uFrom: { value: 0 }, uBalls: { value: [new THREE.Vector4(), new THREE.Vector4()] }, /** Half the width, height and depth of the head, and the kind of hat. */ uBrow: { value: new THREE.Vector4(0.08, 0.1, 0.1, 0) } });
 export type FineUniforms = ReturnType<typeof fineUniforms>;
+/** One face with the edge of another head: every corner lies between the two as `share` says, 1 for the face, and the eyes are its own. Their nets are the same, so nothing slides. */
+export const blended = (face: Fine, head: Fine, share: (u: number, v: number) => number): Fine => {
+  const geometry = new THREE.BufferGeometry(), kind = face.geometry.getAttribute("kind"), uv = face.geometry.getAttribute("uv"), much = Float32Array.from({ length: kind.count }, (_, k) => (kind.getX(k) > 1.5 ? 1 : share(uv.getX(k) * 3 - 2, uv.getY(k) * 2)));
+  for (const [name, a] of Object.entries(face.geometry.attributes)) geometry.setAttribute(name, a);
+  for (const name of ["position", "normal"]) { const a = face.geometry.getAttribute(name).array, b = head.geometry.getAttribute(name).array; geometry.setAttribute(name, new THREE.BufferAttribute(Float32Array.from(a, (v, i) => b[i] + (v - b[i]) * much[Math.floor(i / 3)]), 3)); }
+  geometry.setAttribute("joints", head.geometry.getAttribute("joints")).setAttribute("shares", head.geometry.getAttribute("shares")).setIndex(face.geometry.getIndex());
+  return { ...face, geometry };
+};
 export const puts = (u: FineUniforms, f: Fine, from = 0): void => { u.uGoes.value = f.goes; u.uSpan.value = f.spans; u.uFrom.value = from; u.uBalls.value = f.balls; };

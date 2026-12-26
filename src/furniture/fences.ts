@@ -3,7 +3,7 @@ import { ALWAYS, PANEL, type Part } from "./parts.ts";
 export type Line = [shape: number, tall: number, seed: number, ...cm: number[]];
 export interface Fences { names: string[]; rows: Record<string, Line[]> }
 type Point = [x: number, y: number];
-const CELL = 128, LOTS = 9973, REACH = 190, NEAR = 26, GRID = 8, THIN = 0.12, TODAY = 1;
+const CELL = 128, GATE = 1.2, LOTS = 9973, REACH = 190, NEAR = 26, GRID = 8, THIN = 0.12, TODAY = 1;
 export const run = (line: Line, i: number, j: number): Point[] => {
   const out: Point[] = [];
   for (let k = 3, x = i * CELL * 100, y = j * CELL * 100; k + 1 < line.length; k += 2) { x += line[k]; y += line[k + 1]; out.push([x / 100, y / 100]); }
@@ -27,11 +27,13 @@ export const without = (line: Line, i: number, j: number, gone: (x: number, y: n
 const within = (v: number, c: number): number => Math.min(Math.max(v, c * CELL), (c + 1) * CELL - 0.01);
 export const panels = (line: Line, i: number, j: number, names: readonly string[]): Part[] => {
   const [which, tall, seed] = line, at = run(line, i, j), wear = 0.12 + 0.5 * (seed / LOTS), shade = 0.86 + 0.2 * ((seed * 0.618) % 1);
+  const looks = { shape: names[which], up: 0, tall: tall / 100, size: 1, tone: [shade, shade, shade, wear] satisfies Part["tone"], reach: REACH, near: NEAR, city: TODAY, months: ALWAYS } as const;
+  if (names[which].startsWith("gate")) { const [[ax, ay], [bx, by]] = at; return [{ ...looks, x: (ax + bx) / 2, y: (ay + by) / 2, turn: Math.atan2(by - ay, bx - ax), long: Math.hypot(bx - ax, by - ay) / GATE, foot: [ax, ay] }]; }
   return at.slice(1).flatMap(([bx, by], k) => {
     const [ax, ay] = at[k], far = Math.hypot(bx - ax, by - ay), n = Math.max(1, Math.round(far / PANEL)), sx = (bx - ax) / n, sy = (by - ay) / n;
     return Array.from({ length: n }, (_, q): Part => {
       const x = ax + sx * (q + 0.5), y = ay + sy * (q + 0.5);
-      return { shape: names[which], x, y, up: 0, turn: Math.atan2(by - ay, bx - ax), long: far / n / PANEL, tall: tall / 100, size: 1, tone: [shade, shade, shade, wear], reach: REACH, near: NEAR, city: TODAY, months: ALWAYS, ends: [within(x - sx / 2, i), within(y - sy / 2, j), within(x + sx / 2, i), within(y + sy / 2, j)] };
+      return { ...looks, x, y, turn: Math.atan2(by - ay, bx - ax), long: far / n / PANEL, ends: [within(x - sx / 2, i), within(y - sy / 2, j), within(x + sx / 2, i), within(y + sy / 2, j)] };
     });
   });
 };

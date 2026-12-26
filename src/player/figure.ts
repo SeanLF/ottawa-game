@@ -2,7 +2,10 @@ import { childOf } from "../you/young.ts";
 import * as THREE from "three";
 import { sunWay, uni } from "../core";
 import { MINE } from "../people/mine";
-import { chillOf, clad, coated, CUTS, FITTED, olden, oldWear, wearOf, WORN } from "../people/clothes";
+import { BARE, chillOf, clad, coated, CUTS, FITTED, olden, oldWear, rimOf, wearOf, WORN } from "../people/clothes";
+import { puts } from "../people/fine.ts";
+import { moved } from "../people/fine.glsl.ts";
+import { type Met, type Mood, moodOf } from "../people/mood.ts";
 import { past } from "../past";
 import { kit } from "../shops/kit.ts";
 import { type Suit, suited } from "../shops/rules.ts";
@@ -49,13 +52,14 @@ vec3 beaten(vec3 p, vec3 rest, vec3 n, bool curls) {
 export const dark = () => new THREE.ShadowMaterial({ color: 0x0b1420, opacity: 0.42, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8, stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc, stencilZPass: THREE.ReplaceStencilOp });
 const clean = "#include <color_fragment>\nploughed = 1.0;";
 export const laid = "vec4 there = modelMatrix * vec4(transformed, 1.0); float up = max(0.0, there.y - uFloor); there.xz -= uSun.xz / uSun.y * up; there.y = uFloor + 0.035; transformed = (inverse(modelMatrix) * there).xyz;";
-export const dress = <M extends THREE.Material>(material: M, flat: boolean, more: Record<string, THREE.IUniform>, posed: boolean, head: Head | null = null): M => {
-  material.customProgramCacheKey = () => `self${flat}${posed}${head !== null}`;
+export const dress = <M extends THREE.Material>(material: M, flat: boolean, more: Record<string, THREE.IUniform>, posed: boolean, head: Head | null = null, fine = false): M => {
+  if (fine) material.defines = { ...material.defines, FINE: "" };
+  material.customProgramCacheKey = () => `self${flat}${posed}${head !== null}${fine}`;
   material.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, { uSeason: uni.uSeason, uNight: uni.uNight, uSun: { value: sunWay } }, more);
     s.fragmentShader = s.fragmentShader.replace("#include <color_fragment>", clean);
-    s.vertexShader = s.vertexShader.replace("#include <common>", `#include <common>\nuniform vec3 uSun; uniform float uFloor;${posed ? `uniform float uCut;\n${FITTED.replace("attribute vec4 wear", "uniform vec4 wear")}\n${skin}` : ""}`).replace("#include <begin_vertex>", `vec3 transformed = ${posed ? "uTall * beaten((pose * vec4(fitted(tucked(shut)), 1.0)).xyz, position, objectNormal, hair())" : "position"};${flat ? laid : ""}`);
-    if (posed) s.vertexShader = s.vertexShader.replace("#include <beginnormal_vertex>", "vec3 plain = normal; vec3 shut = closed(position, plain); mat4 pose = posed(); vec3 objectNormal = mat3(pose) * normal;");
+    s.vertexShader = s.vertexShader.replace("#include <common>", `#include <common>\nuniform vec3 uSun; uniform float uFloor;${posed ? `uniform float uCut;\n${moved("uniform")}\n${FITTED.replace("attribute vec4 wear", "uniform vec4 wear")}\n${skin}` : ""}`).replace("#include <begin_vertex>", `vec3 transformed = ${posed ? "uTall * beaten((pose * vec4(fitted(tucked(shut)), 1.0)).xyz, position, objectNormal, hair())" : "position"};${flat ? laid : ""}`);
+    if (posed) s.vertexShader = s.vertexShader.replace("#include <beginnormal_vertex>", "vec3 atRest = position, plain = normal; goes(atRest, plain); vec3 shut = closed(atRest, plain); mat4 pose = posed(); vec3 objectNormal = mat3(pose) * normal;");
     if (posed) { clad(s, flat); s.vertexShader = s.vertexShader.replace("combed(normal)", "combed(plain)"); if (head) faced(s, head); }
     if (flat) s.fragmentShader = s.fragmentShader.replace("1.0 - getShadowMask()", "getShadowMask()");
   };
@@ -78,7 +82,7 @@ export const figure = async (id: string, bones: number, frames: number, floor: T
   let build: Build | null = null;
   const tall = more.uTall.value, tell = (first: number, count: number, holds: boolean): void => { if (build) build.rewrite(cells, drawn, first, count, holds); rows.needsUpdate = true; };
   const fills = (): void => {
-    build = buildFor(body.bones, body.tall, sized === "real");
+    build = buildFor(body.bones, body.tall, sized === "real", !body.shape || sized === "here" ? body.shape ?? null : { ...body.shape, legs: 1, arms: 1 });
     tall.set(body.slim, 1, body.slim).multiplyScalar(sized === "here" ? body.tall : 1);
     drawn = build ? (drawn === cells ? new Uint16Array(cells.length) : drawn) : cells;
     rows.image.data = drawn;
@@ -97,6 +101,20 @@ export const figure = async (id: string, bones: number, frames: number, floor: T
   skinned.receiveShadow = shade.receiveShadow = true;
   skinned.frustumCulled = shade.frustumCulled = false;
   whole.add(skinned, shade);
+  /** His fine face, which hangs on the skin: `bare` while it is drawn, so that the old skin under it is not. */
+  const mien = { mood: { value: new THREE.Vector4() }, mien: { value: new THREE.Vector4() } }, mood: Mood = { lids: 0, mouth: 0, jaw: 0, round: 0, brow: 0, aside: 0, up: 0 }, fine = new THREE.Mesh(new THREE.BufferGeometry(), dress(new THREE.MeshStandardMaterial({ map: body.map, roughness: 0.86, side: THREE.DoubleSide }), false, { ...more, ...mien }, true, head, true));
+  let pieces = 0, met: Met | null = null;
+  fine.receiveShadow = true;
+  fine.frustumCulled = false;
+  const dons = (on: number): void => { pieces = on; more.wear.value.w = on + (fine.parent ? BARE : 0); };
+  const masks = (): void => {
+    const his = body;
+    fine.removeFromParent();
+    fine.material.map = his.map;
+    dons(pieces);
+    his.fine?.().then((f) => { if (his !== body) return; puts(head.fine, f); fine.geometry = f.geometry; skinned.add(fine); dons(pieces); }, (e: unknown) => { console.warn("his face stays coarse", String(e)); });
+  };
+  masks();
   let cold = -1, era = false, armed = false, suit: Suit | null = null;
   const weather = (): void => {
     const { month } = world.get(), now = indoors ? 0 : chillOf(month, skies().snow), { costume } = body, then = past() && !indoors && !costume, bought = then || indoors ? null : costume ? kit.lent() : kit.suit();
@@ -106,7 +124,7 @@ export const figure = async (id: string, bones: number, frames: number, floor: T
     era = then;
     const his = body, { person, row, summer } = his, old = era ? olden(person, row, now) : null, was = era;
     const own = bought ? null : costume;
-    const put = (g: THREE.BufferGeometry): void => { if (now !== cold || was !== era || bought !== suit || his !== body) return; const [coat, accent, leather, on] = own ? own.wear : old ? oldWear(person, row, now, MINE.own) : bought ? suited(wearOf(row, now, MINE.own), bought) : wearOf(row, now, MINE.own); more.uCut.value = cutOf(own?.cut ?? old?.cut ?? bought?.cut ?? row.cut); more.wear.value.set(coat, accent, leather, helmeted ? on & ~WORN.hat : on); skinned.geometry = shade.geometry = g; };
+    const put = (g: THREE.BufferGeometry): void => { if (now !== cold || was !== era || bought !== suit || his !== body) return; const [coat, accent, leather, on] = own ? own.wear : old ? oldWear(person, row, now, MINE.own) : bought ? suited(wearOf(row, now, MINE.own), bought) : wearOf(row, now, MINE.own); more.uCut.value = cutOf(own?.cut ?? old?.cut ?? bought?.cut ?? row.cut); more.wear.value.set(coat, accent, leather, 0); dons(helmeted ? on & ~WORN.hat : on); head.fine.uBrow.value.set(his.size[0], his.size[1], his.size[2], own?.hat === "helmet" ? 3 : own?.hat === "bonnet" ? 2 : rimOf(person, own?.model ?? old?.model ?? "")); skinned.geometry = shade.geometry = g; };
     if (own || old || bought || coated(row, now)) his.in(own?.model ?? old?.model ?? "coat-3").then(put, (e: unknown) => { console.warn("no coat", String(e)); });
     else put(summer);
   };
@@ -117,12 +135,13 @@ export const figure = async (id: string, bones: number, frames: number, floor: T
     const next = bodyFor();
     if (next === asked) return;
     asked = next;
-    dressed().then(async (look) => { const model = wears(look); if (model) await look.in(model).catch(() => null); return look; }).then((look) => {
+    dressed().then(async (look) => { const model = wears(look); await Promise.all([model ? look.in(model).catch(() => null) : null, look.fine?.().catch(() => null)]); return look; }).then((look) => {
       if (next !== asked) return;
       leaves(body.face, head);
       body = look;
       faces();
       skinned.material.map = body.map;
+      masks();
       fills();
       cold = -1;
       weather();
@@ -157,6 +176,6 @@ export const figure = async (id: string, bones: number, frames: number, floor: T
     if (armed) { armed = false; feel.uFists.value.copy(before); }
     return false;
   };
-  return { whole, /** Whatever he rides with him is drawn so large, when he was made with `ride`. */ scaled: (): number => body.tall, /** The middle of the head, on his resting body as `joint` takes it. */ skull: crown, /** Half the width, height and depth of his head. */ size, joint, /** How far each hand is closed, and how the wind pulls at his clothes. */ feel, /** After the rows that he was given have changed. */ fresh: () => { tell(0, frames, !free); }, /** Two acts, or in a jump the body that somebody mixed for this moment. */ play: (a: Act, at: number, b: Act = a, bt = at, k = 0, jump: Jumped | null = null) => { if (mine) { changes(); weather(); } closes(); one.value.set(a[0], a[1], at); two.value.set(b[0], b[1], bt); mix.value = k; const given = live ? null : jump; if (!holding(given) && given) spare(given.cells, false); } };
+  return { whole, /** Whom his eyes may meet: seen from his head. */ sees: (who: Met | null): void => { met = who; }, /** Whatever he rides with him is drawn so large, when he was made with `ride`. */ scaled: (): number => body.tall, /** The middle of the head, on his resting body as `joint` takes it. */ skull: crown, /** Half the width, height and depth of his head. */ size, joint, /** How far each hand is closed, and how the wind pulls at his clothes. */ feel, /** After the rows that he was given have changed. */ fresh: () => { tell(0, frames, !free); }, /** Two acts, or in a jump the body that somebody mixed for this moment. */ play: (a: Act, at: number, b: Act = a, bt = at, k = 0, jump: Jumped | null = null) => { if (mine) { changes(); weather(); } closes(); if (fine.parent) { moodOf(uni.uT.value, MINE.own, met, 0, mood); mien.mood.value.set(mood.lids, mood.mouth, mood.jaw, mood.round); mien.mien.value.set(mood.brow, mood.aside, mood.up, 0); } one.value.set(a[0], a[1], at); two.value.set(b[0], b[1], bt); mix.value = k; const given = live ? null : jump; if (!holding(given) && given) spare(given.cells, false); } };
 };
 export type Figure = Awaited<ReturnType<typeof figure>>;

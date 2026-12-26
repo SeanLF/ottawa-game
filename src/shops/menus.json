@@ -67,6 +67,10 @@
       { "says": "By the scoop", "dishes": ["chocolate-ice", "sorbet", "sundae", "apple-cake"] },
       { "says": "Larger plans", "dishes": ["banana-split", "waffle", "milkshake", "tap-water"] }
     ] },
+    "fried-dough": { "says": "Fried dough", "from": [], "called": ["beavertails"], "sections": [
+      { "says": "Out of the fryer", "dishes": ["churros", "cinnamon-roll", "waffle", "poutine"] },
+      { "says": "Warm, cold and sweet", "dishes": ["hot-chocolate", "apple-cake", "lemonade", "tap-water"] }
+    ] },
     "bakery": { "says": "Bakery", "from": ["bakery", "bagel_shop", "cupcake_shop"], "called": ["bakery", "bakeries", "patisserie", "boulangerie", "bagel"], "sections": [
       { "says": "From the oven", "dishes": ["croissant", "cinnamon-roll", "butter-tarts", "cookies"] },
       { "says": "Savoury, and to drink", "dishes": ["quiche", "bagel", "cappuccino", "tap-water"] }

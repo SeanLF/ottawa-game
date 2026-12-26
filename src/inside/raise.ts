@@ -53,7 +53,7 @@ const topOf = (r: Room, side: Edge | undefined, wall: Segment): Point[] => {
   return [[0, 0], [long, 0], [long, high], [0, high]];
 };
 /** A window narrower than twice this has two sashes of wide panes and thin bars. */
-const SLIM = 0.9;
+const SLIM = 0.9, /** Half as wide as the frame of a large pane. */ EDGE = 0.035;
 /** Lighter and less red than the wood of the old halls. */
 const OAK: Tint = [0.92, 1.05, 1.4];
 /** A window without glass or bars, through which one sees the city: a frame of wood, a broad sill, and a slim post between two of them. */
@@ -77,11 +77,16 @@ const stain = (kit: Kit, wall: Segment, z: number, w: Hole): void => {
   }
 };
 /** A window with its deep frame, its bars, and the daylight behind them. */
-const glaze = (kit: Kit, wall: Segment, z: number, w: Hole, lined: Lined): void => {
+const glaze = (kit: Kit, wall: Segment, z: number, w: Hole, lined: Lined, large = false): void => {
   const l = longOf(wall), ux = (wall[2] - wall[0]) / l, uy = (wall[3] - wall[1]) / l, turn = Math.atan2(uy, ux), rim = outlineOf(w), spring = w.round ? w.top - w.half : w.top, wide = (up: number): number => (up <= spring ? w.half : Math.sqrt(Math.max(0, w.half ** 2 - (up - spring) ** 2)));
   kit[lined].reveal(wall, z, w, DEEP, GREY(0.86), true);
   kit.glass.face(wall, z, rim, [], GREY(1), DEEP);
   const bar = (s0: number, s1: number, low: number, top: number, thick: number): void => { const mid = (s0 + s1) / 2; kit.metal.block([wall[0] + ux * mid + uy * (DEEP - 0.05), wall[1] + uy * mid - ux * (DEEP - 0.05)], turn, [-(s1 - s0) / 2, (s1 - s0) / 2], [-thick / 2, thick / 2], [z + low, z + top], GREY(0.42)); };
+  if (large) {
+    for (const s of [-w.half + EDGE, 0, w.half - EDGE]) bar(w.at + s - EDGE, w.at + s + EDGE, w.low, w.top, 0.08);
+    for (const up of [w.low + EDGE, w.top - EDGE]) bar(w.at - w.half, w.at + w.half, up - EDGE, up + EDGE, 0.08);
+    return;
+  }
   const slim = w.half < SLIM, cell = w.half > 2 ? 0.73 : slim ? 0.55 : 0.4, posts = w.half > 2 ? [-w.half * 0.37, w.half * 0.37] : [0];
   if (!slim) for (let s = cell / 2; s < w.half - 0.1; s += cell) for (const k of [-1, 1]) { const top = w.round ? spring + Math.sqrt(Math.max(0, w.half ** 2 - s ** 2)) : w.top; bar(w.at + k * s - 0.02, w.at + k * s + 0.02, w.low, top, 0.05); }
   for (let up = w.low + cell; up < w.top - 0.15; up += cell) bar(w.at - wide(up), w.at + wide(up), up - 0.02, up + 0.02, 0.05);
@@ -132,7 +137,7 @@ const wallsUp = (kit: Kit, h: Shape, r: Room): void => {
       kit[over].face(wall, z, cutFoot([[0, panel], [long, panel], ...topOf(r, side, wall).slice(2)], [...tall, ...through].map((d) => ({ ...d, low: panel }))), whole, GREY(1.02));
       if (r.walls === "plaster") for (const [a, , b] of beside([0, 0, long, 0], [...tall, ...through].map((d): Point => [d.at - d.half, d.at + d.half]).sort((p, q) => p[0] - q[0]))) kit.wood.course([b, a].map((s): Point => [wall[0] + (wall[2] - wall[0]) * s / long, wall[1] + (wall[3] - wall[1]) * s / long]), [[0, z + panel - 0.14], [0.05, z + panel - 0.12], [0.07, z + panel - 0.02], [0.07, z + panel], [0, z + panel + 0.01]], GREY(0.85));
     } else kit[r.walls === "plaster" ? "trim" : r.walls === "cloth" ? "vault" : r.walls].face(wall, z, outline, holes, GREY(1));
-    for (const [k, w] of glass.entries()) { (panes[k].clear ? clear : glaze)(kit, wall, z, w, h.lined); if (panes[k].stained) stain(kit, wall, z, w); }
+    for (const [k, w] of glass.entries()) { if (panes[k].clear) clear(kit, wall, z, w, h.lined); else glaze(kit, wall, z, w, h.lined, panes[k].large); if (panes[k].stained) stain(kit, wall, z, w); }
     const back = (w: Segment): Point[] => [[w[2], w[3]], [w[0], w[1]]];
     for (const w of beside(wall, gaps(wall, open))) kit[r.walls === "stone" ? "trim" : "wood"].course(back(w), lifted(FOOT, z, r.foot / 0.3), GREY(0.72));
     for (const up of r.courses) teeth(kit.trim, [wall[2], wall[3], wall[0], wall[1]], z + up, GREY(1.03));
@@ -184,7 +189,7 @@ const stairsUp = (kit: Kit, h: Shape): void => {
 const waysUp = (kit: Kit, h: Shape): void => {
   const all = [...h.ways, ...doorsOf(h).map((d) => ({ ...d, level: h.door.level, round: false }))];
   for (const w of all) {
-    const [x0, y0, x1, y1] = w.box, z = heightOf(h, w.level), deep = h.rooms.some((r) => r.level === w.level && (Math.abs(r.box[3] - y0) < 0.1 || Math.abs(r.box[1] - y1) < 0.1) && r.box[0] < (x0 + x1) / 2 && r.box[2] > (x0 + x1) / 2), wall: Segment = deep ? [x0, y1, x1, y1] : [x0, y1, x0, y0], long = longOf(wall), thick = deep ? y1 - y0 : x1 - x0;
+    const [x0, y0, x1, y1] = w.box, z = heightOf(h, w.level), deep = [...h.rooms, ...all].some((r) => r.level === w.level && (Math.abs(r.box[3] - y0) < 0.1 || Math.abs(r.box[1] - y1) < 0.1) && r.box[0] < (x0 + x1) / 2 && r.box[2] > (x0 + x1) / 2), wall: Segment = deep ? [x0, y1, x1, y1] : [x0, y1, x0, y0], long = longOf(wall), thick = deep ? y1 - y0 : x1 - x0;
     kit[h.lined].reveal(deep ? wall : [x1, y0, x1, y1], z, { at: long / 2, half: long / 2, low: 0, top: w.high, round: w.round, pointed: "pointed" in w && w.pointed }, deep ? thick : -thick, GREY(0.88));
     kit.marble.quad([[x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]], [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], GREY(0.8));
   }
