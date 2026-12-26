@@ -1,10 +1,10 @@
 import * as THREE from "three";
-import { hush, note, see } from "../chrome/view";
-import { input } from "../controls";
+import { see } from "../chrome/view";
 import { me } from "../core";
 import { happen } from "../happens.ts";
 import { offered } from "../seats/places.ts";
 import { world } from "../world";
+import { asking } from "./asks";
 import { gateOf, heightOf, placed, type Stage } from "./blueprint";
 import { Mason } from "./mason";
 import type { Segment } from "./plan";
@@ -12,9 +12,7 @@ import { barred, height, rests, step as next } from "./ride";
 import { faceOf, LEAF, leafUp, PROUD } from "./shaft";
 
 /** Metres from its doors at which they open for him, and how far he must be from them in the car. */
-const NEAR = 3.2, CLEAR = 0.34, BEHIND = 0.012 + LEAF / 2, OVERLAP = 0.03, SHOW = 1600, AGAIN = 1, SCREEN = [256, 96] as const, SHOWN = 0.46, OVER = 0.26, /** The part of an edge that says how high it is. */ TALL = 5, EACH = 8;
-let asks: (() => boolean) | null = null;
-input.on("lift", () => asks?.() ?? false);
+const NEAR = 3.2, CLEAR = 0.34, BEHIND = 0.012 + LEAF / 2, OVERLAP = 0.03, SCREEN = [256, 96] as const, SHOWN = 0.46, OVER = 0.26, /** The part of an edge that says how high it is. */ TALL = 5, EACH = 8;
 /** The elevator of a hall. He goes in, presses the usual button, and its doors open again on the other floor. `edges` are the walls of the hall as they stop him: the doors are two of them. */
 export const elevator = (h: Stage, edges: Float32Array, wood: THREE.Material, stand: (floor: number) => void) => {
   const { lift } = h;
@@ -38,7 +36,8 @@ export const elevator = (h: Stage, edges: Float32Array, wood: THREE.Material, st
     for (let e = 0; e < edges.length; e += EACH) if (line.every((v, n) => Math.abs(edges[e + n] - v) < 0.01) && Math.abs(edges[e + 6] - floors[k]) < 0.01) return { at: e + TALL, tall: edges[e + TALL] };
     throw new Error(`the elevator has no door on ${s.level}`);
   });
-  let ride = rests(0), wide = -1, written = "", said = Infinity, wants = false, told = "";
+  let ride = rests(0), wide = -1, written = "", wants = false;
+  const offer = asking(() => { wants = true; });
   const show = (): void => {
     if (ride.open !== wide) {
       wide = ride.open;
@@ -82,14 +81,8 @@ export const elevator = (h: Stage, edges: Float32Array, wood: THREE.Material, st
       for (const [n, g] of gates.entries()) edges[g.at] = n === ride.stop && !barred(ride) ? 0 : g.tall;
       show();
       const ready = here && within && ride.act === "waits" && ride.open === 1 && may();
-      asks = ready ? () => { wants = true; hush(); return true; } : here && within ? () => false : null;
-      said += dt;
-      if (!ready) { if (told && see("told") && see("notice").says === told) hush(); told = ""; said = Infinity; return; }
-      if (said < AGAIN) return;
-      said = 0;
-      told = stops[ride.stop].says;
-      note({ symbol: "", says: told, action: "arms" }, SHOW);
+      offer.step(dt, ready ? stops[ride.stop].says : null);
     },
-    drop: (): void => { asks = null; for (const m of [leaves, screens]) { m.geometry.dispose(); m.dispose(); } map.dispose(); (screens.material as THREE.Material).dispose(); },
+    drop: (): void => { offer.drop(); for (const m of [leaves, screens]) { m.geometry.dispose(); m.dispose(); } map.dispose(); (screens.material as THREE.Material).dispose(); },
   };
 };

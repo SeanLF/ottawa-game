@@ -42,8 +42,8 @@ const AGED = `if (vGarb > 0.03 && vGarb < 0.1 || vGarb > 0.3 && vGarb < 0.5) {
   if (vGarb < 0.1) share = q.x < 0.0 || q.y > 1.0 || (q.y > 0.56 && q.x < 0.48) ? 0.0 : (1.0 - smoothstep(0.08, 0.16, light)) * smoothstep(0.9, 1.1, length((q - vec2(0.5, 0.34)) / 0.17));
   diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.41, 0.40, 0.39) * clamp(0.45 + 0.5 * lock, 0.3, 1.5), share);
 }`;
-/** How the hat of this model sits on the brow: 0 a knitted one, 1 one with a brim, 2 a bonnet. As in coats.mjs. */
-export const rimOf = (id: string, model: string): number => (model.includes("old") ? ((table.olden.people as Record<string, { hat?: string | false } | undefined>)[id]?.hat === "bonnet" ? 2 : 1) : model === "" || model.includes("coat") ? 0 : 1);
+/** How the hat of this model sits on the brow: 0 a knitted one, 1 one with a brim, 2 a bonnet, 3 the helmet of a skater. As in coats.mjs. */
+export const rimOf = (id: string, model: string): number => (model.includes("old") ? ((table.olden.people as Record<string, { hat?: string | false } | undefined>)[id]?.hat === "bonnet" ? 2 : 1) : model === "" || model.includes("coat") ? 0 : (table.suits as Record<string, { row: { hat: string | false } } | undefined>)[model]?.row.hat === "helmet" ? 3 : 1);
 /** In the 1890s the third colour is that of the skirt or the trousers, the second that of what is worn at the neck. */
 const OLDER = `if (uCut > 8.5) { float g = floor(garb + 0.5); if (g == 4.0 || g == 10.0) vDye = dyeOf(wear.z); else if (g == 5.0) vDye = vTwo.rgb; }`;
 export const FITTED = `

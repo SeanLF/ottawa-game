@@ -9,5 +9,39 @@
     "solid": [[0, -6.1, 0.3], [0, -5.7, 0.3], [0, -5.25, 0.3], [0, -4.8, 0.3], [0, -4.4, 0.3], [0, -3.13, 0.28], [0, -1.46, 0.28], [0, -0.26, 0.28], [0, 0.18, 0.28], [0, 0.7, 0.28], [0, 1.14, 0.28], [0, 2.0, 0.28], [0, 2.4, 0.28], [0, 2.96, 0.28], [0, 3.52, 0.28], [0, 3.92, 0.28], [0, 4.78, 0.28], [0, 5.22, 0.28], [0, 5.74, 0.28], [0, 6.18, 0.28]],
     "instead": [[178.5, 757.0, 3]],
     "from": "Place and line: OpenStreetMap node 9333156279 and the 2020 laser scan, a ridge of 13 m across York Street. Form: photos of 10 November 2017 on Wikimedia Commons, CC BY-SA 2.0, only looked at. Put up in 2017, replaced in December 2019 by letters of the same size: capitalcurrent.ca/new-ottawa-sign-will-light-up-for-community-tributes. The height of 2.4 m is an estimate from the photos; no source gives it."
+  },
+  {
+    "name": "The Totem Pole of Canada",
+    "at": [296.4, 678.6],
+    "face": -1.05,
+    "see": 420,
+    "near": 70,
+    "clears": [[296.4, 678.6, 2.2]],
+    "parts": [["totem"]],
+    "solid": [[0, 0, 0.75]],
+    "credit": {"at": [1.2, 1.6], "lines": ["The Totem Pole of Canada", "Ken Mowatt, Vernon Stephens, Gitxsan", "Red cedar, 1991"]},
+    "from": "Place: OpenStreetMap node 4494580712 and the 2020 laser scan, in which the pole was misread as a tree. Carvers, 1991, red cedar, 32 feet: baladodiscovery.com/circuits/1240/poi/14154/the-symbolism-of-the-totem-of-canada and waymarking.com/waymarks/WMA292. Two master carvers of the Gitanmaax School with students, and symbols of cultural groups by Guy Pierre and Denis Charette with the Ottawa School of Art. Form after photos on Wikimedia Commons that were only looked at (24 September 2016, CC BY-SA 2.0). The figures on it are left out on purpose: we know only that a raven is at the foot, and none is made up here."
+  },
+  {
+    "name": "Dancing Bear",
+    "at": [156.11, 803.74],
+    "face": -0.622,
+    "see": 220,
+    "near": 45,
+    "parts": [["dancing_bear"]],
+    "solid": [[0, 0, 0.5]],
+    "credit": {"at": [0.5, 1.25], "lines": ["Dancing Bear", "Pauta Saila, Inuk", "Bronze, 1999"]},
+    "from": "Place: OpenStreetMap node 1790665381, Jeanne d'Arc Court. Artist, bronze, 1999: https://www.canada.ca/en/canadian-heritage/services/art-monuments/public-art/dancing-bear.html. Form after photos on Wikimedia Commons that were only looked at (21 June 2006, CC BY 2.0). No source gives its size; 1.9 m is an estimate from the photo and the 2020 laser scan."
+  },
+  {
+    "name": "Tin House",
+    "at": [94.33, 878.64],
+    "face": -1.053,
+    "see": 260,
+    "near": 60,
+    "clears": [[95.3, 874.7, 1]],
+    "parts": [["tin_house"]],
+    "credit": {"at": [0.45, 2.35], "lines": ["Tin House", "Honoré Foisy, set up by Art Price", "Sheet metal, here since 1973"]},
+    "from": "Place: OpenStreetMap node 7292205410, on the wall behind it. The front of a tinsmith's house that was pulled down in 1961, set up again by Art Price in 1973: https://www.canada.ca/en/canadian-heritage/services/art-monuments/public-art/tin-house.html. Form after photos on Wikimedia Commons that were only looked at (29 December 2019, CC BY-SA 2.0). Its size is an estimate from the photo. The tree that hid it is only in the laser scan and not in the City's tree list, so it is left out."
   }
 ]
