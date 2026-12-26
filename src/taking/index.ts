@@ -56,6 +56,7 @@ import { offered } from "../seats/places.ts";
 import { fare } from "../old/fare.ts";
 import { world } from "../world";
 import { armed } from "./armed.ts";
+import { oath } from "./oath";
 import { nothingStolen, refusal } from "./peace.ts";
 import { kit } from "../shops/kit.ts";
 import { keeps } from "./custody.ts";
@@ -134,7 +135,7 @@ export const taking = (site: Site, buses: (x: number, y: number) => Iterable<Bus
     return [...(street?.ready(busTake.coach.id) ? Array.from(buses(me.x, me.y), (bus) => ({ x: bus.x, y: bus.y, bus })) : []), ...(street ? [...street.rides.filter((r) => open(r.model) && (r.rider ? !r.rider.child && !rowOf(street.who(r)).spared : r.yard !== null && !r.team?.gone)).map((ride) => ({ ...side(ride, ride.dx, ride.dy, ride.rider ? null : ride), ride, ...(ride.team && { reach: rides.kerb }) })), ...street.parked.filter((s) => open(s.model) && !wrecks.has(s)).map((stands) => ({ ...side(stands, Math.cos(stands.face), Math.sin(stands.face), motorOf(stands.model)), stands }))] : []), ...site.machines().filter((m) => typeof m.his !== "function" && open(m.fleet)).map((small) => ({ ...side(small, small.dx, small.dy, small), small })), ...(site.crowd()?.herd ?? []).map((loose) => ({ x: loose.x, y: loose.y, loose }))];
   };
   /** Whether taking it here and today would be a theft that is out of the question. */
-  const robs = (p: Prize): boolean => me.dream <= 0 && !empty(p) && !p.loose && known(thing(p)) === undefined && nothingStolen(me);
+  const robs = (p: Prize): boolean => me.dream <= 0 && !empty(p) && !p.loose && known(thing(p)) === undefined && (nothingStolen(me) || oath());
   const far = (p: Spot): boolean => Math.hypot(p.x - me.x, p.y - me.y) > GONE;
   let era = past(), /** The horse he sits on, and of which sort the ride is that he took. */ steed: number | null = null, sort: Sort = "took", /** What was written down last of what he drives; undefined until he has it back after a reload. */ noted: string | null | undefined;
   const STILL = new URLSearchParams(location.search).has("still");
@@ -276,7 +277,7 @@ export const taking = (site: Site, buses: (x: number, y: number) => Iterable<Bus
     const no = glass.no();
     if (no && engined(mountOf(prize).ride)) { note({ symbol: "steeringwheel", says: no }); return true; }
     const mount = mountOf(prize), from = { x: me.x, y: me.y }, bare = empty(prize), again = known(thing(prize)), own = me.dream > 0 || bare || !!prize.loose || again !== undefined, mine = prize.loose?.kind ?? null;
-    if (!own && nothingStolen(me)) { note({ symbol: "", says: refusal("theft") }, SHOW); return true; }
+    if (!own && (nothingStolen(me) || oath())) { note({ symbol: "", says: refusal(nothingStolen(me) ? "theft" : "outfit") }, SHOW); return true; }
     let at: { x: number; y: number; z: number; face: number }, had = 0, got2: Small | null = null, got3: Ride | null = null, shouts: string | null = null;
     if (prize.bus) {
       if (young()) return tooSmall();
