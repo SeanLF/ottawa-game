@@ -6,11 +6,11 @@ const GREY = (v: number): Tint => [v, v, v], DARK: Tint = [0.02, 0.02, 0.025], L
 const about = (at: number, half: number): Point => [at - half, at + half];
 /** What stands in an airport. */
 export const AIRPORT: Record<string, (k: Tools) => void> = {
-  /** A slim round post with four arms that carry a vault. `size`: its foot, the height of the ends of its arms, how far they reach, and the height where they begin. */
+  /** A slim round post with four arms that carry a vault. `size`: its foot, the height of the ends of its two arms in front, how far they reach, the height where they begin, and that of the ends of the two behind. */
   mast: ({ kit, t, z }) => {
-    const [foot, , high = 8, reach = 4, neck = high * 0.55] = t.size;
+    const [foot, , high = 8, reach = 4, neck = high * 0.55, back = high] = t.size;
     kit.trim.turned(t.at, z, [[foot * 0.62, 0], [foot * 0.62, 0.12], [foot / 2, 0.16], [foot * 0.36, neck], [0.001, neck + 0.05]], GREY(1.05), 20);
-    for (const [x, y] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) kit.trim.beam([t.at[0], t.at[1], z + neck - 0.15], [t.at[0] + x * reach, t.at[1] + y * reach, z + high], 0.15, GREY(1));
+    for (const [x, y] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) kit.trim.beam([t.at[0], t.at[1], z + neck - 0.15], [t.at[0] + x * reach, t.at[1] + y * reach, z + (y < 0 ? high : back)], 0.15, GREY(1));
   },
   /** One place to check in: a desk with a screen, and beside it the belt on which the luggage is weighed. */
   checkin: ({ put, half }) => {

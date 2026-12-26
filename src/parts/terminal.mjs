@@ -1,9 +1,11 @@
 /** The terminal of Ottawa's airport, measured in the laser scan: long metal roofs over bands of green glass on a pale base. A body runs along the building from u0 to u1; its section goes from the road side to the apron as [metres across, height]. */
 import place from "./airport.json" with { type: "json" };
+import { letters } from "./extras.mjs";
 import { unit } from "./sheet.mjs";
+import { word } from "./word.mjs";
 
 const [ax, ay] = place.axis, [mx, my] = place.middle, none = [0, 0, 1e6, 0], at = (u, v, z) => [mx + ax * u - ay * v, my + ay * u + ax * v, z];
-const METAL = [0.43, 0.45, 0.46], PALE = [0.47, 0.44, 0.385], EDGE = [0.60, 0.61, 0.60], BODIES = [
+const METAL = [0.43, 0.45, 0.46], PALE = [0.47, 0.44, 0.385], EDGE = [0.60, 0.61, 0.60], INK = [0.03, 0.035, 0.04], BODIES = [
   { u: [-118, 57.7], section: [[66, 14.6], [60, 16.6], [52, 18.3], [44, 19.6], [36, 20.5], [26, 21.1], [14, 21.4], [4.5, 21.4]], base: [0, 0], over: [0, 1.4] },
   { u: [34, 57.7], section: [[4.5, 21.3], [-8, 20.7], [-22, 19.4], [-38.5, 17.8]], base: [0, 4.6], over: [0, 1.2] },
   { u: [-176, 34], section: [[7, 17.2], [-6, 16.9], [-20.5, 15.9]], base: [0, 0], over: [0, 1.6], open: [-118, 34] },
@@ -28,7 +30,7 @@ export const terminal = (s, fine) => {
       s.bar(at(d.at - d.half, v + out * 0.16, d.high + 0.09), at(d.at + d.half, v + out * 0.16, d.high + 0.09), 0.36, "steel", [0, 0, 1], 0.18, EDGE);
     }
     if (!fine) return;
-    for (let k = 1, m = Math.floor(long / 7.9); k < m; k += 1) s.bar(at(u0 + (long * k) / m, v + out * 0.22, foot), at(u0 + (long * k) / m, v + out * 0.22, high - 0.15), 0.18, "steel", [ax, ay, 0], 0.44, EDGE);
+    for (let k = 1, m = Math.floor(long / 7.9); k < m; k += 1) s.bar(at(u0 + (long * k) / m, v + out * 0.22, open.find((d) => Math.abs(d.at - u0 - (long * k) / m) < d.half + 0.3)?.high ?? foot), at(u0 + (long * k) / m, v + out * 0.22, high - 0.15), 0.18, "steel", [ax, ay, 0], 0.44, EDGE);
   };
   for (const { u: [u0, u1], section, base, over, open } of BODIES) {
     const norm = section.map((_, k) => { const a = section[Math.max(0, k - 1)], b = section[Math.min(section.length - 1, k + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = [(b[1] - a[1]) / l, (a[0] - b[0]) / l]; return n[1] < 0 ? n.map((v) => -v) : n; }), up3 = ([v, z]) => [-ay * v, ax * v, z], roof = section.map(([v, z]) => [v, z]);
@@ -48,6 +50,7 @@ export const terminal = (s, fine) => {
     if (open) for (const [p, q] of [[u0, open[0]], [open[1], u1]]) { if (q - p > 1) side(p, q, f[0], -1, f[1], 4.6, 1); } else side(u0, u1, f[0], -1, f[1], Math.max(0, base[0]), 1);
     side(u0, u1, l[0], -1, l[1], Math.max(0, base[1]), -1);
   }
+  for (const { text, u, up } of fine ? place.names : []) letters(s, { at: at(u, 66.34, 0).slice(0, 2), face: (Math.atan2(ax, -ay) * 180) / Math.PI, from: up, tone: INK, look: "plaster", out: 0.03 }, word(text, 0.5), false);
   for (let k = 0; k < (fine ? 12 : 0); k += 1) { const u = -111 + (k * 163) / 11; s.bar(at(u, 71.5, -0.5), at(u, 69.5, 13.6), 0.42, "steel", [ax, ay, 0], 0.42, EDGE); }
   s.bar(at(-118.5, 69.4, 14), at(58.2, 69.4, 14), 7.2, "steel", [0, 0, 1], 0.32, EDGE);
   for (const [x, y] of [[-93, 21.6], [-20, 21.6], [40, 21.6]]) if (fine) s.bar(at(x - 7, 18, y), at(x + 7, 18, y), 5, "plaster", [0, 0, 1], 1.6, METAL);
