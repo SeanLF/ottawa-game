@@ -1,0 +1,38 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { z } from "zod";
+import band from "../../parade/band.json" with { type: "json" };
+import { GRAVE } from "../../taking/grave.ts";
+import shows from "../shows.json" with { type: "json" };
+import plan from "./areas.json" with { type: "json" };
+import { areas, inCrowd, offCrowd, shutToday, today } from "./areas.ts";
+import { aside, BODIES, DYES, LEAST, muchAt, packed, ROOM, unpacked } from "./look.ts";
+
+const point = z.tuple([z.number(), z.number()]), share = z.number().min(0).max(1);
+test("every area is an outline or a street, and its hours rise from the opening to midnight", () => {
+  z.strictObject({ why: z.string(), days: z.array(point), memorial: z.number().min(25), lane: z.strictObject({ way: z.enum(Object.keys(band.ways) as [string]), half: z.number() }), areas: z.array(z.strictObject({ id: z.string(), shut: z.boolean().optional(), outline: z.array(point).min(3).optional(), line: z.array(point).min(2).optional(), half: z.number().optional(), many: z.number().max(3), faces: point, mingles: share, hours: z.array(z.tuple([z.number(), share])).min(2) }).refine((a) => (a.outline === undefined) !== (a.line === undefined && a.half === undefined))) }).parse(plan);
+  for (const { id, hours } of areas) { assert.ok(hours.every(([h], k) => !k || h > hours[k - 1][0]), id); assert.deepEqual([hours[0][0], hours.at(-1)![0]], [10, 24], id); }
+});
+test("the crowd is there from ten to midnight and fullest at one o'clock on the Hill and at ten in the evening at LeBreton", () => {
+  const at = (id: string, hour: number) => muchAt(areas.find((a) => a.id === id)!.hours, hour);
+  assert.deepEqual([at("hill", 9.9), at("hill", 24.1)], [0, 0]);
+  for (let h = 10; h < 24; h += 0.25) { assert.ok(at("hill", h) > 0, `${h}`); assert.ok(at("hill", h) <= at("hill", 13)); assert.ok(at("lebreton", h) <= at("lebreton", 22)); }
+});
+test("whoever comes for the day, the jets or the fireworks stands in the middle of it, and only on that day", () => {
+  Object.assign(today, { month: 7, day: 1 });
+  for (const { name, see: [x, y] } of shows.found) assert.ok(inCrowd(x, y) && [0, 1, 2, 3].every((k) => inCrowd(x + Math.cos(k * 1.57) * 12, y + Math.sin(k * 1.57) * 12)), name);
+  assert.ok(shutToday(-285, 200) && !shutToday(-1663, -523) && !inCrowd(GRAVE.x, GRAVE.y));
+  Object.assign(today, { month: 7, day: 2 });
+  assert.ok(!inCrowd(-160, 348) && !shutToday(-285, 200));
+  assert.equal(offCrowd(areas[0], -160, 348), 0);
+});
+test("four of five come in red or white, and the table keeps what somebody looks like", () => {
+  const plain = DYES.filter((c) => { const [r, g, b] = [16, 8, 0].map((s) => (c >> s) & 255); return (r > 150 && g < 60 && b < 60) || Math.min(r, g, b) > 200; });
+  assert.ok(plain.length / DYES.length >= 0.8);
+  for (let k = 0; k < 300; k += 1) { const guest = { face: ((k * 7) % 64) / 64 * Math.PI * 2, dye: k % 16, leafed: k % 2 === 0, flag: k % 3 === 0, painted: k % 5 === 0 }, back = unpacked(packed(guest)); assert.ok(packed(guest) < 65536); assert.ok(Math.abs(back.face - guest.face) < 1e-9); assert.deepEqual({ ...back, face: 0 }, { ...guest, face: 0 }); }
+  assert.ok(BODIES.length === 8);
+});
+test("nobody stands in his way, and they part without passing each other", () => {
+  let last = 0;
+  for (let far = 0.02; far < 4; far += 0.02) { const [x, y] = aside(10 + far, 5, { x: 10, y: 5 }), now = Math.hypot(x - 10, y - 5); assert.ok(now >= Math.min(LEAST, far) && now > last, `${far}`); assert.ok(far < ROOM || Math.abs(now - far) < 1e-9); last = now; }
+});

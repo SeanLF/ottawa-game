@@ -43,6 +43,7 @@ import { heeds, rounds } from "./street/heed.ts";
 import { type Team, teams } from "./old/teams";
 import { unbuilt } from "./decks";
 import { footing } from "./footing";
+import { crowdDay, shutToday } from "./events/mass/areas";
 import { bygone } from "./old/bygone";
 import { past } from "./past";
 import rules from "./traffic.json";
@@ -58,7 +59,7 @@ import { offered } from "./seats/places.ts";
 import { layers, world as settings } from "./world";
 import { collection, collectionHour, collectionPace, type Collection, workLights, workModel, works, WORKS_LIST, workWay, type WorkModel } from "./street/works";
 
-interface Way { ends: [number, number]; lanes: [forth: number, back: number]; wide: number; pace: number; rank: number; up: boolean; bike: number; at: number[]; far: number[]; long: number; /** Did its street not exist in 1893? Null until the streets of that year are known. */ later: boolean | null; /** Is it not there in the 1890s? Null until somebody asks. */ unbuilt: boolean | null }
+interface Way { ends: [number, number]; lanes: [forth: number, back: number]; wide: number; pace: number; rank: number; up: boolean; bike: number; at: number[]; far: number[]; long: number; /** Did its street not exist in 1893? Null until the streets of that year are known. */ later: boolean | null; /** Is it not there in the 1890s? Null until somebody asks. */ unbuilt: boolean | null; /** Does the crowd of a feast day stand there? Unknown until somebody asks on that day. */ shut?: boolean }
 type Fleet = "cars" | "bikes" | "buses" | "ploughs" | "carts";
 interface Rule { accelerate: number; brake: number; gap: number; headway: number; pace?: number; turn?: number }
 interface Crew { route: [way: number, forth: boolean][]; gang: Ride[] }
@@ -96,6 +97,8 @@ const lane = (w: Way, forth: boolean, n: number, bike: boolean) => { const [f, b
 /** A way of today that the 1890s do not have: over a later bridge, or where no road was. */
 const ONE = new THREE.Vector3(1, 1, 1), ALONG = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI / 2);
 const lost = (w: Way): boolean => (w.later ??= bygone.net && !bygone.net.stood(w.at)) || (w.unbuilt ??= (w.up && [0.25, 0.5, 0.75].some((t) => { const k = Math.min(w.far.length - 2, Math.max(0, w.far.findIndex((s) => s > w.long * t) - 1)), q = (w.long * t - w.far[k]) / (w.far[k + 1] - w.far[k] || 1); return unbuilt(w.at[k * 2] + (w.at[k * 2 + 2] - w.at[k * 2]) * q, w.at[k * 2 + 1] + (w.at[k * 2 + 3] - w.at[k * 2 + 1]) * q); })));
+/** A street where the crowd of a feast day stands. */
+const closed = (w: Way): boolean => (w.shut ??= [0.2, 0.5, 0.8].some((t) => { const k = Math.min(w.far.length - 2, Math.max(0, w.far.findIndex((s) => s > w.long * t) - 1)), q = (w.long * t - w.far[k]) / (w.far[k + 1] - w.far[k] || 1); return shutToday(w.at[k * 2] + (w.at[k * 2 + 2] - w.at[k * 2]) * q, w.at[k * 2 + 1] + (w.at[k * 2 + 3] - w.at[k * 2 + 1]) * q); }));
 const chosen = <T extends string>(table: Record<T, number>, toss: number): T => { const all = Object.entries(table) as [T, number][]; let left = toss * all.reduce((a, [, n]) => a + n, 0); for (const [k, n] of all) { left -= n; if (left <= 0) return k; } return all[0][0]; };
 
 const spread = async <T>(work: Generator<void, T>): Promise<T> => { for (let t = performance.now(); ;) { const step = work.next(); if (step.done) return step.value; if (performance.now() - t > 5) { await new Promise((go) => { setTimeout(go); }); t = performance.now(); } } };
@@ -114,7 +117,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
   const crossings = boxes(ways, net.trim, net.lights, await spread(seek(ways, net.trim)));
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const street = await garage(scene, loader, list, MOST, false), warns = signals(scene), noise = horns(), flashes = beacons(scene), throws = plume(scene, 24);
-  let bumped = -99, jammed = -99, depot: Yard | null = null, asked = false, wished = false, fresh = 160, stable: { yard: Yard; drives: Awaited<ReturnType<typeof teams>> } | null = null, harnessed = false;
+  let feast = false, bumped = -99, jammed = -99, depot: Yard | null = null, asked = false, wished = false, fresh = 160, stable: { yard: Yard; drives: Awaited<ReturnType<typeof teams>> } | null = null, harnessed = false;
   const beam = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -12, uniforms: { uNight: uni.uNight }, vertexShader: "varying vec2 p; void main() { p = position.xz; gl_Position = projectionMatrix * viewMatrix * instanceMatrix * vec4(position, 1.0); }", fragmentShader: "uniform float uNight; varying vec2 p; void main() { float along = p.y + 0.5, side = abs(p.x) * 2.0; float a = smoothstep(0.0, 0.12, along) * pow(1.0 - along, 1.6) * smoothstep(1.0, 0.1, side / (0.45 + 0.55 * along)); gl_FragColor = vec4(vec3(1.0, 0.88, 0.70) * a * 0.42 * uNight, 1.0); }" }), MOST);
   beam.frustumCulled = false;
   beam.renderOrder = 12;
@@ -160,7 +163,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     if (r.after && !tracks) r.after = undefined;
     if (tracks) { to = tracks.key >> 1; forth = (tracks.key & 1) === 1; } else if (set) [to, forth] = set; else for (const k of arms.get(node) ?? []) {
       const o = ways[k];
-      if (k === r.way || !workWay(r.model, o) || (bike ? !o.bike : o.rank < 0 || o.pace > slow) || (past() && lost(o))) continue;
+      if (k === r.way || !workWay(r.model, o) || (bike ? !o.bike : o.rank < 0 || o.pace > slow) || (past() && lost(o)) || (feast && closed(o))) continue;
       const out = o.ends[0] === node;
       if (!o.lanes[out ? 0 : 1]) continue;
       const m = o.at.length, ex = out ? o.at[2] - o.at[0] : o.at[m - 4] - o.at[m - 2], ey = out ? o.at[3] - o.at[1] : o.at[m - 3] - o.at[m - 1], straight = (hx * ex + hy * ey) / lh / (Math.hypot(ex, ey) || 1);
@@ -294,7 +297,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
       const a = chance() * Math.PI * 2, r = early ? 10 + chance() * (crews?.first ?? reach) : reach * (0.72 + chance() * 0.26), here = near.get(`${Math.floor((me.x + Math.cos(a) * r) / GRID)},${Math.floor((me.y + Math.sin(a) * r) / GRID)}`);
       if (!here?.size) continue;
       const way = [...here][Math.floor(chance() * here.size)], w = ways[way], forth = w.lanes[1] ? chance() < 0.5 : true;
-      if ((requested && !workWay(requested, w)) || (bike ? !w.bike || (w.bike === 1 && chance() < 0.5) : crews ? w.rank < crews.rank : w.rank < 0 || chance() > 0.25 - 0.17 * full + w.rank * (0.2 + 0.06 * full)) || w.long < 14 || crossings.tight.has(way) || (cart && w.pace > rules.carts.fast) || (old && lost(w)) || (!bike && crammed(way, forth) > THICK) || (fleet !== "ploughs" && quieter(w, cart ? "cars" : fleet))) continue;
+      if ((requested && !workWay(requested, w)) || (bike ? !w.bike || (w.bike === 1 && chance() < 0.5) : crews ? w.rank < crews.rank : w.rank < 0 || chance() > 0.25 - 0.17 * full + w.rank * (0.2 + 0.06 * full)) || w.long < 14 || crossings.tight.has(way) || (cart && w.pace > rules.carts.fast) || (old && lost(w)) || (feast && closed(w)) || (!bike && crammed(way, forth) > THICK) || (fleet !== "ploughs" && quieter(w, cart ? "cars" : fleet))) continue;
       const count = w.lanes[forth ? 0 : 1], size = crews ? Math.min(count, Number(chosen(crews.teams, chance()))) : 1, crew: Crew | null = crews && { route: [[way, forth]], gang: [] }, along = chance() * 0.9, made: Ride[] = [];
       const service = fleet !== "cars" || !today ? {} : {
         "dump-truck": works.models["dump-truck"].share,
@@ -532,6 +535,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     frame += 1;
     if (dream !== me.dream) { dream = me.dream; eager = fresh = 160; }
     if (era !== past()) { era = past(); eager = 160; for (let k = rides.length - 1; k >= 0; k -= 1) if (rides[k].fleet === "bikes") gone(k); }
+    if (feast !== crowdDay()) { feast = !feast; eager = 160; if (feast) { for (let k = rides.length - 1; k >= 0; k -= 1) if (closed(ways[rides[k].way])) gone(k); for (const p of parked.slice()) if (p !== tractor && shutToday(p.x, p.y)) unpark(p); } }
     const on = layers(), high = me.lift > 150, full = on.cars && !high, want = { carts: era && stable && full ? Math.round(Math.min(rules.carts.most, lanesHere() / rules.carts.room * (0.3 + rushed(much("cars", me.x, me.y))))) : 0, cars: full && !era ? Math.round(Math.min(rules.cars.most, lanesHere() / rules.cars.room * rushed(much("cars", me.x, me.y)))) : 0, bikes: on.bikes && me.lift < 90 ? Math.round(rules.bikes.most * much("bikes", me.x, me.y) * (me.dream ? 1.6 : era ? rules.bikes.old.share : 1)) : 0, buses: 0, ploughs: due(rules.ploughs, uni.uSeason.value.x, full && !era && !me.dream) }, have = { carts: 0, cars: 0, bikes: 0, buses: 0, ploughs: 0 };
     if ((want.ploughs || wished) && !asked) { asked = true; json<Vehicle[]>("/models/rides/machines-4.json").then((l) => garage(scene, loader, l, rules.ploughs.gangs * 6 + HELD, true)).then((y) => { depot = y; }).catch((e) => { console.warn("no ploughs", String(e)); }); }
     if (era && !harnessed) { harnessed = true; Promise.all([json<Vehicle[]>("/models/rides/drawn-1.json").then((l) => garage(scene, loader, l, rules.carts.most + 4 + HELD, false)), teams(scene)]).then(([yard, drives]) => { stable = { yard, drives }; eager = 160; }).catch((e) => { harnessed = false; console.warn("no horses in the street", String(e)); }); }

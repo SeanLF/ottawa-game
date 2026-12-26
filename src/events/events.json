@@ -163,7 +163,7 @@
     "city": "both",
     "months": [7],
     "days": [[7, 1]],
-    "hours": [10, 23],
+    "hours": [10, 24],
     "line": [[-1684, -546], [-1645, -507]],
     "half": 16,
     "red": true,
@@ -183,9 +183,7 @@
       { "model": "table_feast", "at": [44, 9], "face": 0 },
       { "model": "table_feast", "at": [44, 4], "face": 0 },
       { "model": "table_feast", "at": [44, -4], "face": 0 },
-      { "model": "table_feast", "at": [44, -9], "face": 0 },
-      { "crowd": 80, "between": [8.5, 20], "half": 12 },
-      { "crowd": 60, "between": [20, 36], "half": 13 }
+      { "model": "table_feast", "at": [44, -9], "face": 0 }
     ],
     "sources": [
       "https://www.canada.ca/en/canadian-heritage/news/2026/05/in-the-mood-to-celebrateunveiling-the-program-for-canada-day-2026.html says ceremony at noon and show from 20:00 to 22:00 at LeBreton Flats Park, family activities there, Snowbirds over Parliament Hill; the opening hour is not given, 10:00 is our choice",
@@ -199,7 +197,7 @@
     "city": "both",
     "months": [7],
     "days": [[7, 1]],
-    "hours": [10, 23],
+    "hours": [10, 24],
     "line": [[-207, 430], [-157, 343]],
     "half": 26,
     "red": true,
@@ -210,11 +208,12 @@
     "pieces": [
       { "flags": [[14, 8.5], [100, 8.5]], "every": 12 },
       { "flags": [[14, -8.5], [100, -8.5]], "every": 12 },
+      { "flags": [[10, 34], [90, 34]], "every": 15 },
+      { "flags": [[10, -34], [90, -34]], "every": 15 },
+      { "flags": [[20, 62], [90, 62]], "every": 15 },
+      { "flags": [[20, -62], [90, -62]], "every": 15 },
       { "model": "stand_lemonade", "at": [78, 13], "face": -90 },
-      { "model": "stand_pastry", "at": [78, -13], "face": 90 },
-      { "crowd": 60, "between": [18, 60], "half": 24, "mingles": true, "leaves": 4 },
-      { "crowd": 80, "between": [60, 100], "half": 24, "mingles": true, "leaves": 4 },
-      { "crowd": 80, "between": [46, 88], "half": 13, "mingles": true, "leaves": 2, "paved": true }
+      { "model": "stand_pastry", "at": [78, -13], "face": 90 }
     ],
     "sources": [
       "https://www.canada.ca/en/canadian-heritage/news/2026/05/in-the-mood-to-celebrateunveiling-the-program-for-canada-day-2026.html says ceremony at noon and show from 20:00 to 22:00 at LeBreton Flats Park, family activities there, Snowbirds over Parliament Hill; the opening hour is not given, 10:00 is our choice",
@@ -228,7 +227,7 @@
     "city": "both",
     "months": [7],
     "days": [[7, 1]],
-    "hours": [10, 23],
+    "hours": [10, 24],
     "line": [[64.1, 309.9], [-353.3, 68.9]],
     "half": 8,
     "red": true,

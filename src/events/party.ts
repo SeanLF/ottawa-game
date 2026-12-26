@@ -2,13 +2,16 @@ import * as THREE from "three";
 import type { Company } from "../bodies";
 import { lots, me } from "../core";
 import { flags } from "./flags";
+import { tee } from "../people/clothes";
 import { doing, type Look, lookOf, turned } from "./guests.ts";
+import { DYES } from "./mass/look.ts";
+import type { Close } from "./mass";
 import type { Spot } from "./shows";
 
 export type Place = [x: number, y: number, face: number, does: string, lift?: number, sway?: number];
 /** `now` is what somebody does at the moment, `was` what he goes over from: first picture, how many, how many a second, where in it he is. */
 export interface Person { x: number; y: number; z: number | null; face: number; turn: number; kind: number; does: string; now: string; act: number[]; since: number; size: number; seed: number; lift: number; sway: number; look: Look | null }
-const PEOPLE = 95, BEAT = 5.2, LESSON = "feasts-1", OVER = 0.35, POLE = { high: 4.6, long: 1.9, thick: 0.045, far: 420 }, HAND = { long: 0.3, stick: 0.2, thick: 0.006 }, WIND = 0.5;
+const PEOPLE = 95, BEAT = 5.2, LESSON = "feasts-1", OVER = 0.35, POLE = { high: 4.6, long: 1.9, thick: 0.045, far: 420 }, HAND = { long: 0.3, stick: 0.2, thick: 0.006 }, WIND = 0.5, HANDS = ["stand", "stand", "hear", "talk", "phone"];
 /** The guests of a festival: each stands where he was laid down, looks at what is in the sky, and waves the flag he has in his hand. */
 export const party = (scene: THREE.Scene, folk: Company, height: (x: number, y: number) => number | null) => {
   const chance = lots(1620), place = new THREE.Matrix4(), at = new THREE.Vector3(), quaternion = new THREE.Quaternion(), size = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), hand = new THREE.Vector3(), floors = new Map<string, number>();
@@ -19,9 +22,17 @@ export const party = (scene: THREE.Scene, folk: Company, height: (x: number, y: 
     flags(scene).then((made) => { cloth = made; }, (e: unknown) => { console.warn("no flags", String(e)); });
     folk.learn(LESSON).then(() => { learned = true; }, (e: unknown) => { console.warn("nobody waves", String(e)); });
   };
-  const actOf = (kind: number, does: string): number[] => { const [first, count, fps] = folk.list[kind].acts[does] ?? folk.list[kind].acts.stand; return [first, count, fps, chance() * count, first, count, 0, 0]; };
+  const actOf = (kind: number, does: string): number[] => { const [first, count, fps] = folk.all[kind].acts[does] ?? folk.all[kind].acts.stand; return [first, count, fps, chance() * count, first, count, 0, 0]; };
   const changes = (p: Person, does: string): void => { const [first, count, fps, from] = p.act; p.now = does; p.act = actOf(p.kind, does); p.act.splice(4, 3, first, count, (((now * fps + from) % count) + count) % count); p.since = now; };
   const person = ([x, y, face, does, lift = 0, sway = 0]: Place, red: boolean): Person => { const kind = Math.floor(chance() * folk.grown), seed = Math.floor(chance() * 4096); if (red) asks(); return { x, y, z: null, face, turn: face, kind, does, now: does, act: actOf(kind, does), since: -1, size: 0.94 + chance() * 0.1, seed, lift, sway, look: red && lift === 0 ? lookOf(seed) : null }; };
+  const known = new WeakMap<Close, Person>(), of = (p: Close): Person => {
+    const had = known.get(p);
+    if (had) return had;
+    const { seed, face, dye, leafed, painted, flag } = p, made = { ...person([p.x, p.y, face, HANDS[seed % HANDS.length], 0, 0.05], true), kind: folk.all.findIndex((k) => k.id === p.body), seed, size: 0.98, z: p.z - 0.02, look: { wear: tee(DYES[dye], leafed, painted), flag } };
+    made.act = actOf(made.kind, made.does);
+    known.set(p, made);
+    return made;
+  };
   return {
     person,
     none: (): void => { cloth?.begin(); },
@@ -31,7 +42,7 @@ export const party = (scene: THREE.Scene, folk: Company, height: (x: number, y: 
       if (Math.hypot(x - me.x, y - me.y) > PEOPLE) return;
       p.z ??= height(x, y);
       if (p.z === null) return;
-      const does = learned && lift === 0 ? doing(p.does, seed, now, look?.flag === true, above && above.t) : p.does, sees = does === "looks-up" || does === "points-up";
+      const does = learned && lift === 0 ? doing(p.does, seed, now, look?.flag === true, above && above.t) : p.does, sees = above !== null && lift === 0 && does !== "sit";
       if (does !== p.now) changes(p, does);
       p.act[7] = p.since < 0 ? 0 : Math.max(0, 1 - (now - p.since) / OVER);
       p.turn = turned(p.turn, sees && above ? Math.atan2(above.y - y, above.x - x) : p.face, passed);
@@ -43,6 +54,8 @@ export const party = (scene: THREE.Scene, folk: Company, height: (x: number, y: 
       const waves = does === "waves", beat = seed * 0.7;
       cloth.put(hand.x, -hand.z, hand.y + HAND.stick * (waves ? 1 : 0.8), HAND.long, HAND.stick * 1.2, WIND + 0.4 * Math.sin(beat), waves ? 0.35 * Math.sin(now * 6.28 + beat) : -0.12, beat, waves ? 0.12 : 0.05, HAND.thick);
     },
+    /** Somebody of the great crowd who has come close. */
+    close(p: Close): void { this.put(Object.assign(of(p), { x: p.x, y: p.y })); },
     pole: ([x, y]: [number, number]): void => {
       if (!cloth || Math.hypot(x - me.x, y - me.y) > POLE.far) return;
       const key = `${x},${y}`, z = floors.get(key) ?? height(x, y);

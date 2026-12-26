@@ -6,13 +6,15 @@ import type { Row } from "../placed/rows";
 import { past } from "../old/shader";
 import { layers, world } from "../world";
 import { all, type Event, open, type Style, stands } from "./on";
+import type { mass } from "./mass";
+import { crowdDay, today } from "./mass/areas";
 import { party, type Person, type Place } from "./party";
 import { shows } from "./shows";
 
 interface Laid { pieces: [model: string, x: number, y: number, turn: number, size: Row["size"]][]; people: Place[]; /** Poles with a flag. */ flags?: [x: number, y: number][]; lights: [x: number, y: number, turn: number, long: number, wide: number, power: number][] }
 interface Placed { put: (row: Row) => void; drop: (id: string) => void }
 interface Up { event: Event; ids: string[]; people: Person[]; light: THREE.Mesh | null; laid: Laid; mid: number[] }
-const REACH = 750, HIGH = 90, STEP = 2, WAIT = 0.5, ABOVE = 0.07;
+const REACH = 750, HIGH = 90, STEP = 2, WAIT = 0.5, ABOVE = 0.07, TOWN = [-800, 0, 4000];
 const style = (): Style => (me.dream ? "solarpunk" : "today");
 /** The light of an event on the ground: one mesh that follows the street, brightest in the middle of every lamp's ground. */
 const glow = () => new THREE.ShaderMaterial({
@@ -36,16 +38,23 @@ const spread = (lights: Laid["lights"], height: (x: number, y: number) => number
   }
   return new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(at, 3)).setAttribute("spot", new THREE.Float32BufferAttribute(spot, 4)).setIndex(index);
 };
-export const events = async (scene: THREE.Scene, { put, drop }: Placed, height: (x: number, y: number) => number | null) => {
+export const events = async (scene: THREE.Scene, { put, drop }: Placed, height: (x: number, y: number) => number | null, camera: THREE.PerspectiveCamera) => {
   const guests = party(scene, await company(scene), height), sky = shows(scene), shine = glow(), up = new Map<string, Up>();
-  let plans: Record<string, Laid> | null = null, looked = -WAIT, asked = false;
+  let plans: Record<string, Laid> | null = null, looked = -WAIT, asked = false, sea: Awaited<ReturnType<typeof mass>> | null = null, called = false, red = false;
   const raise = (event: Event, laid: Laid): void => {
     const ids = laid.pieces.map(([model, x, y, turn, size], k) => { const id = `event-${event.id}-${k + 1}`; put({ id, model, x, y, turn, size, world: event.city }); return id; }), [[ax, ay], [bx, by]] = event.line;
     up.set(event.id, { event, ids, laid, people: laid.people.map((p) => guests.person(p, event.red === true)), light: null, mid: [(ax + bx) / 2, (ay + by) / 2] });
   };
   const clear = ({ event, ids, light }: Up): void => { ids.forEach(drop); if (light) { scene.remove(light); light.geometry.dispose(); } up.delete(event.id); };
+  /** The great crowd of a single day is fetched when he is in the middle of the city on it. */
+  const calls = (month: number, date: number): void => {
+    Object.assign(today, past() ? { month: 0, day: 0 } : { month, day: date });
+    red = crowdDay() && Math.hypot(me.x - TOWN[0], me.y - TOWN[1]) < TOWN[2];
+    if (red && !called) { called = true; import("./mass").then((m) => m.mass(scene, camera)).then((made) => { sea = made; }, (e: unknown) => { console.warn("no crowd", String(e)); }); }
+  };
   const look = (): void => {
     const { month } = world.get(), { day: date } = day(), near = (e: Event) => Math.hypot((e.line[0][0] + e.line[1][0]) / 2 - me.x, (e.line[0][1] + e.line[1][1]) / 2 - me.y) < REACH, due = past() ? [] : all.filter((e) => stands(e, month, style(), date) && near(e));
+    calls(month, date);
     for (const u of [...up.values()]) if (!due.includes(u.event)) clear(u);
     if (due.length && !plans && !asked) { asked = true; import("./laid.json").then((got) => { plans = got.default as unknown as Record<string, Laid>; }, (e) => { asked = false; console.warn("no events", String(e)); }); }
     if (plans) for (const e of due) if (!up.has(e.id)) raise(e, plans[e.id]);
@@ -57,9 +66,10 @@ export const events = async (scene: THREE.Scene, { put, drop }: Placed, height: 
   return (now: number): void => {
     const above = sky();
     if (now - looked >= WAIT || now < looked) { looked = now; look(); }
-    if (!up.size || me.lift >= HIGH || !layers().people) { guests.none(); return; }
-    const { hour } = world.get();
+    const { hour } = world.get(), people = layers().people, close = sea?.step(now, hour, red && people, above, people) ?? [];
+    if ((!up.size && !close.length) || me.lift >= HIGH || !people) { guests.none(); return; }
     guests.begin(now, above);
+    close.forEach((p) => { guests.close(p); });
     for (const { event, people, laid: { flags = [] } } of up.values()) { if (open(event, hour)) people.forEach(guests.put); flags.forEach(guests.pole); }
   };
 };

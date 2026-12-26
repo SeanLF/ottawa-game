@@ -7,13 +7,12 @@ import { rig } from "../people/pose.ts";
 import { facing } from "../people/stance.ts";
 import { MOVES } from "./moves.ts";
 
-/** What people do at a festival: look up, point at the sky, wave a flag, sway and dance (two recorded takes, Mesh2Motion, CC0). Run: node src/events/moves.mjs <folder of the models> <folder of the recordings> <out folder> */
+/** What people do at a festival: look up, wave a flag, sway and dance (two recorded takes, Mesh2Motion, CC0). Run: node src/events/moves.mjs <folder of the models> <folder of the recordings> <out folder> */
 const [folk, from, out] = process.argv.slice(2), v = (x, y, z) => new Vector3(x, y, z), wave = (u, k = 1) => Math.sin(u * Math.PI * 2 * k), EVERY = 2;
 const HUNG = (sign) => ({ at: v(sign * 0.12, -0.53, 0.04), fingers: v(0, -1, 0.12), palm: v(-sign, 0, 0), elbow: v(sign * 0.5, -0.6, -0.6) });
 /** Where the body is at a share of its round: hips aside and down, the head turned and back, the chest, and hands that do something, from the shoulder. */
 const STANCES = {
   "looks-up": (u) => ({ head: [7 * wave(u), -30 + 2 * wave(u, 2), 0], chest: [3 * wave(u), -5, 0] }),
-  "points-up": (u) => ({ head: [-6 + 5 * wave(u), -27, 0], chest: [-8 + 4 * wave(u), -5, 0], r: { at: v(-0.14 + 0.05 * wave(u), 0.36 + 0.02 * wave(u, 2), 0.38), fingers: v(-0.1 + 0.06 * wave(u), 0.66, 0.74), palm: v(0.35, -0.7, 0.5), elbow: v(-0.8, -0.6, 0) } }),
   waves: (u) => { const a = 0.42 * wave(u); return { hips: [0.012 * wave(u), 0.004 * wave(u, 2)], head: [3 * wave(u), -4, 0], chest: [2 * wave(u), 1, -1.5 * wave(u)], r: { at: v(-0.17 - 0.21 * Math.sin(a), 0.33 - 0.05 * Math.abs(Math.sin(a)), 0.16), fingers: v(-0.55, 0.2 + 0.2 * Math.sin(a), 0.8), palm: v(0.8, 0, 0.55), elbow: v(-1, -0.7, 0) } }; },
   sways: (u) => { const down = -0.022 + 0.016 * wave(u, 2), side = wave(u); return { hips: [0.05 * side, down], turn: [7 * side, 0, -3 * side], head: [-5 * side, 5 + 4 * wave(u, 2), 3 * side], chest: [-9 * side, 4, 4 * side], ...Object.fromEntries([["l", 1], ["r", -1]].map(([s, sign]) => [s, { at: v(sign * (0.14 + 0.03 * side * sign), -0.24 + 0.05 * wave(u + (sign > 0 ? 0 : 0.5)), 0.27 + 0.04 * wave(u + (sign > 0 ? 0.25 : 0.75))), fingers: v(-sign * 0.45, 0.25, 0.86), palm: v(-sign * 0.75, -0.5, 0), elbow: v(sign * 0.55, -0.8, -0.35) }])) }; },
 };

@@ -10,10 +10,10 @@ test("guests of Canada Day come in red or white, some with a flag, and always in
   assert.ok(many.every((k) => lookOf(k).wear[0] < 0 && lookOf(k).wear[1] >= 2 && lookOf(k).wear[1] <= 5));
   assert.deepEqual(lookOf(7), lookOf(7));
 });
-test("when planes come everybody who stands looks up, and some point; whoever sits stays seated", () => {
+test("when planes come everybody who stands looks up, some film it and some wave; whoever sits stays seated", () => {
   const does = (k: number): string => doing("stand", k, 100, true, 30);
-  assert.ok(many.every((k) => ["looks-up", "points-up"].includes(does(k))));
-  near(share((k) => does(k) === "points-up"), 0.3);
+  assert.ok(many.every((k) => ["looks-up", "phone", "waves"].includes(does(k))));
+  near(share((k) => does(k) === "looks-up"), 0.35);
   assert.equal(doing("sit", 3, 100, true, 30), "sit");
 });
 test("not everybody sees the planes in the same second", () => { const up = share((k) => doing("hear", k, 100, false, 2) !== "hear"); assert.ok(up > 0.3 && up < 0.7); });

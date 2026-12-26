@@ -1,14 +1,10 @@
 import { readFileSync, writeFileSync } from "node:fs";
-import sharp from "sharp";
-import { withWorks } from "../furniture/works.ts";
 import models from "../placed/models.json" with { type: "json" };
-import placed from "../placed/rows.json" with { type: "json" };
-import { postsOf } from "../placed/rows.ts";
+import { CELL, cityAt } from "./city.mjs";
 import events from "./events.json" with { type: "json" };
 
 /** Writes laid.json: where the pieces and people of the named events stand on the real street; the others stay as they are. node src/events/lay.mjs <folder of the models' kit> <address of the city's data> <event ...>. Pieces move along the street until they are clear of walls, fences, trees, furniture and works of art; one that finds no room is named and left out. */
-const [kit, city, ...asked] = process.argv.slice(2), CELL = 128, HOME = new URL("./laid.json", import.meta.url), read = (file) => JSON.parse(readFileSync(`${kit}/${file}`, "utf8"));
-const stock = withWorks(read("furniture-7.json")), fences = read("fences-3.json").rows;
+const [kit, address, ...asked] = process.argv.slice(2), HOME = new URL("./laid.json", import.meta.url), city = cityAt(kit, address);
 /** The clear ground round a piece in metres, and the light it gives: how wide, and how much. */
 const ROOM = { stall: 2.3, stand: 2.9, ribs: 3.0, table_feast: 1.35, stage: 7.4, tulips: 2.9, ice_gate: 2.7, ice_leaf: 1.5, ice_bear: 1.9, ice_tower: 2.0, stall_blooms: 2.3, chair_cedar: 0.6, table_fire: 1.9, lit_gate: 0, lit_star: 1.6, lit_balls: 2.3, lit_tree: 2.2 };
 const LIGHT = { ice_gate: [8, 0.4], ice_leaf: [7, 0.45], ice_bear: [8, 0.45], ice_tower: [9, 0.5], stall: [7, 0.55], stand: [8, 0.55], lit_gate: [11, 0.6], lit_star: [12, 0.8], lit_balls: [11, 0.7], lit_tree: [15, 0.75] };
@@ -16,8 +12,6 @@ const SORTS = ["stall", "stand", "ribs", "stage", "tulips"], sort = (model) => S
 const LENGTHS = Object.fromEntries(HUNG.map((n) => [n, Object.keys(models).filter((k) => new RegExp(`^${n}_\\d+$`).test(k)).map((k) => Number(k.split("_").at(-1))).sort((a, b) => a - b)]));
 const round = (v, n = 2) => Number(v.toFixed(n)), span = (from, to, by) => Array.from({ length: Math.max(0, Math.ceil((to - from) / by - 1e-9)) }, (_, k) => from + k * by);
 const lots = (s) => () => (s = (s * 16807 + 11) % 2147483647) / 2147483647;
-const floats = (text) => { const b = Buffer.from(text, "base64"), a = new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); return (size) => Array.from({ length: a.length / size }, (_, k) => Array.from(a.subarray(k * size, (k + 1) * size))); };
-const picture = async (text) => { const { data, info } = await sharp(Buffer.from(text.split(",")[1], "base64")).raw().toBuffer({ resolveWithObject: true }); return (x, y) => { const at = (v, n) => Math.min(n - 1, Math.floor((v / CELL - Math.floor(v / CELL)) * n)), o = (at(y, info.height) * info.width + at(x, info.width)) * info.channels; return data.subarray(o, o + 3); }; };
 /** People around a piece: out in front, to its left, which way they face from it in degrees, what they do; on a stage also how high they stand and how much they sway. */
 const crowd = (model, own) => {
   const from = (a, b) => a + (b - a) * own(), pick = (list) => list[Math.floor(own() * list.length)], many = (a, b) => a + Math.floor(own() * (b - a));
@@ -37,14 +31,12 @@ const laid = async (event) => {
   const out = (s, t) => [ax + ux * s - uy * t, ay + uy * s + ux * t], back = (x, y) => [(x - ax) * ux + (y - ay) * uy, (y - ay) * ux - (x - ax) * uy], cells = new Set(span(-40, long + 40, 20).flatMap((s) => [-60, -30, 0, 30, 60].map((t) => out(s, t).map((v) => Math.floor(v / CELL)).join())));
   const walls = [], ground = {}, posts = event.free.map(([x, y, r]) => [...back(x, y), r]);
   for (const cell of cells) {
-    const [i, j] = cell.split(",").map(Number), d = await (await fetch(`${city}/tile/${i}/${j}`)).json();
-    walls.push(...floats(d.walls)(8).filter((w) => w[4] < 4 && w[5] > 3).map((w) => [...back(w[0], w[1]), ...back(w[2], w[3])]));
-    ground[cell] = { paved: await picture(d.mask), drive: await picture(d.drive) };
-    for (const [, , , ...cm] of fences[cell] ?? []) { let [x, y] = [i * CELL, j * CELL]; const line = []; for (let k = 0; k < cm.length; k += 2) { x += cm[k] / 100; y += cm[k + 1] / 100; line.push([x, y]); } line.slice(1).forEach((b, k) => { const a = line[k], n = Math.max(2, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]))); for (let q = 0; q < n; q += 1) posts.push([...back(a[0] + ((b[0] - a[0]) * q) / (n - 1), a[1] + ((b[1] - a[1]) * q) / (n - 1)), 0.3]); }); }
-    posts.push(...floats(d.trees)(6).map((t) => [...back(t[0], t[1]), 0.7]));
-    for (const [kind, x, y, face] of stock.rows[cell] ?? []) for (const [o, s, r] of stock.kinds[kind].solid) posts.push([...back(x + Math.cos(face) * o - Math.sin(face) * s, y + Math.sin(face) * o + Math.cos(face) * s), r + 0.1]);
+    const own = await city.cell(...cell.split(",").map(Number));
+    walls.push(...own.walls.map(([x0, y0, x1, y1]) => [...back(x0, y0), ...back(x1, y1)]));
+    posts.push(...own.posts.map(([x, y, r]) => [...back(x, y), r]));
+    ground[cell] = own;
   }
-  for (const row of placed) for (const { x, y, r } of postsOf(row, models[row.model])) posts.push([...back(x, y), r + 0.1]);
+  posts.push(...city.placed.map(([x, y, r]) => [...back(x, y), r]));
   const near = posts.filter(([s, t]) => s > -30 && s < long + 60 && Math.abs(t) < 90);
   /** Off roads and paths, where the event keeps to the grass. */
   const grass = (s, t) => { const [x, y] = out(s, t), g = ground[[x, y].map((v) => Math.floor(v / CELL)).join()]; if (!g) return false; const [r, green, house] = g.paved(x, y); return r < 128 && green < 128 && house < 128 && g.drive(x, y)[0] < 128; };
