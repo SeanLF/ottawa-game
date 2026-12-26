@@ -13,13 +13,13 @@ export type World = (eye: THREE.PerspectiveCamera) => void;
 /** What moves in the doorways: the leaves, and a bright sheet for the street while the city is not drawn. */
 export interface Leaves { day: THREE.MeshBasicMaterial; street: THREE.Object3D; own: THREE.Object3D; /** Whether one cannot look through this door now: the city behind it is not drawn. */ closed?: (l: Lane) => boolean; /** Metres that the opening stands before the wall for whoever looks in: an old model can have a painted door right in the wall. */ proud?: number; step: (dt: number, who: Iterable<{ x: number; y: number }>[], x: number, y: number, pace: number, /** Whether there is a room behind them already. */ open: boolean) => void }
 export type Seen = { o: Opening; box: NonNullable<ReturnType<Portal["boxOf"]>> };
-interface Walls { outdoors: THREE.Scene; scene: THREE.Scene; renderer: THREE.WebGLRenderer; camera: THREE.PerspectiveCamera; plan: Plan; view: Portal; leaves: (gates: ReturnType<typeof lanes>) => Leaves; /** Whether his eye may look in already. */ shown: () => boolean; /** Whether he is in this house, not in another one. */ holds: () => boolean; /** Its floors high over the city, and how many metres round him nothing of the city is drawn there: the outside of the house stands in the city too. */ over?: ReadonlyMap<number, number> }
-const BEFORE = 0.35, TRICKLE = 45, HOLD = 4, SETTLE = 900;
+interface Walls { outdoors: THREE.Scene; scene: THREE.Scene; renderer: THREE.WebGLRenderer; camera: THREE.PerspectiveCamera; plan: Plan; view: Portal; leaves: (gates: ReturnType<typeof lanes>) => Leaves; /** Whether his eye may look in already. */ shown: () => boolean; /** Whether it lets visitors in at this hour; always when it does not say. */ welcome?: () => boolean; /** Whether he is in this house, not in another one. */ holds: () => boolean; /** Its floors high over the city, and how many metres round him nothing of the city is drawn there: the outside of the house stands in the city too. */ over?: ReadonlyMap<number, number> }
+const BEFORE = 0.7, TRICKLE = 45, HOLD = 4, SETTLE = 900;
 /** What one sees through an open door before the room is drawn. */
 export const WARM = new THREE.Color(0.72, 0.64, 0.52);
 
 /** One house with doors on the street: the one rule for whether he is in it, which walls hold him, what the floor is, and how one world shows through the doors of the other. */
-export const house = ({ outdoors, scene, renderer, camera, plan, view, leaves, shown, holds, over }: Walls) => {
+export const house = ({ outdoors, scene, renderer, camera, plan, view, leaves, shown, welcome = () => true, holds, over }: Walls) => {
   const gates = lanes(plan), sides: Record<number, Segment[]> = {}, sight = sights(plan), size = new THREE.Vector2(), scout = new THREE.PerspectiveCamera(100, 1.8, camera.near, camera.far);
   for (const s of plan.stories) sides[s.level] = lanes({ ...plan, doors: plan.doors.filter((d) => d.level === s.level) }).inner;
   const walk = rules(plan, sides), doors = leaves(gates), pin = cursor(scene, camera, (x, y, near) => walk.ground(x, y, near) ?? near), way = new THREE.Vector3();
@@ -60,8 +60,8 @@ export const house = ({ outdoors, scene, renderer, camera, plan, view, leaves, s
     renderer.getSize(size);
     renderer.setViewport(0, 0, size.x, size.y);
   };
-  /** While the room behind a door is not built yet its leaves stay shut, and he stops before them. */
-  const open = (): boolean => within() || shown();
+  /** While the room behind a door is not built yet, or the house is closed, its leaves stay shut and he stops before them. Whoever is inside can always leave. */
+  const open = (): boolean => within() || (shown() && welcome());
   const lane: typeof gates.lane = (x, y, z) => {
     const l = gates.lane(x, y, z);
     if (!l || open()) return l;

@@ -4,12 +4,13 @@ import ends from "./abutment.json";
 import { patch } from "./core";
 import { fromEdge, type Overhead } from "./city/shelter";
 import { type Apron, ramps } from "./apron";
+import { holds, level, plates } from "./deckfloor";
 import { BELLY, block, face, heap, raise, sheet } from "./masonry";
 import { WET, WETTED } from "./neon/shader";
 import { EARTH, RELIEF } from "./old/shader";
 import { appear, type Held } from "./batch";
 import bridges from "./old/bridges.json" with { type: "json" };
-import { type Open, parapets, within } from "./parapet";
+import { across, type Open, parapets, within } from "./parapet";
 import { past } from "./past";
 import { onBridge } from "./old/quay";
 import { slush } from "./slush";
@@ -17,7 +18,7 @@ import type { Spiral } from "./stairs/spiral";
 
 interface Road { line: [number, number, number][]; wide: number; lanes: number; way: string }
 export interface Deck { name: string; dry: number; closed?: number; rings: [number, number, number, number][][]; /** Where its first ring has no wall, because a road goes on there. */ open?: Open; /** Stairs that wind up to it. */ spirals?: Spiral[]; v: number[]; t: number[]; grid: { x: number; y: number; n: number; z: number[] }; roads: Road[]; truss: [ax: number, ay: number, bx: number, by: number, low: number, high: number][]; /** Its floor, when it is made of treads and not of a grid. */ top?: (x: number, y: number) => number | null; piers?: [x: number, y: number, ex: number, ey: number, wide: number, high: number, low: number, stone?: number][]; aprons?: Apron[]; when?: () => boolean }
-const THICK = 1.15, CAP = 0.9, top = patch(Object.assign(new THREE.MeshStandardMaterial({ roughness: 0.95 }), { defines: { ...WET } }), "deck", "attribute float rim; varying float vRim; varying vec2 vAt; varying float vDream;", "vRim = rim; vAt = vec2(position.x, -position.z); vDream = dreamAt(vAt);", `varying float vRim; varying vec2 vAt; varying float vDream; float glaze = 0.95;${EARTH}${slush}`, {
+const THICK = 1.15, CAP = 0.9, /** So far from the edge that it is asphalt and no sidewalk. */ LANES = 9, top = patch(Object.assign(new THREE.MeshStandardMaterial({ roughness: 0.95 }), { defines: { ...WET } }), "deck", "attribute float rim; varying float vRim; varying vec2 vAt; varying float vDream;", "vRim = rim; vAt = vec2(position.x, -position.z); vDream = dreamAt(vAt);", `varying float vRim; varying vec2 vAt; varying float vDream; float glaze = 0.95;${EARTH}${slush}`, {
   color_fragment: `float grit = noise2(vAt * 34.0) * 0.5 + noise2(vAt * 90.0) * 0.5; vec3 tar = vec3(0.235, 0.23, 0.225) * (0.86 + 0.26 * grit) * (0.9 + 0.2 * noise2(vAt * 0.4));
 vec2 p = vAt / 1.5, f = fract(p); float w = fwidth(p.x) + 0.006, joint = 1.0 - box1(0.012, 0.988, f.x, w) * box1(0.012, 0.988, f.y, w); vec3 pave = vec3(0.43, 0.42, 0.39) * (0.9 + 0.14 * hash2(floor(p)) + 0.1 * (grit - 0.5)); pave = mix(pave, vec3(0.17), joint * 0.6);
 float soft = fwidth(vRim) + 0.02, walk = 1.0 - smoothstep(2.5 - soft, 2.5 + soft, vRim), kerb = walk * smoothstep(2.3 - soft, 2.3 + soft, vRim); vec3 now = mix(mix(tar, pave, walk), vec3(0.52, 0.51, 0.48), kerb); if (uOld.x > 0.004) { float pxO = max(length(dFdx(vAt)), length(dFdy(vAt))); now = mix(now, mix(oldRoad(vAt, vRim - 2.5, vec2(0.0), pxO), oldPlanks(vAt, vRim - 2.5, vec2(0.0), vec2(0.86, 0.51), pxO), walk), uOld.x); }
@@ -38,15 +39,7 @@ export const lay = (d: Deck, gone = false) => {
   if (d.closed) return;
   const xs = d.rings[0].map((p) => p[0]), ys = d.rings[0].map((p) => p[1]);
   all.push({ box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)], rings: d.rings, grid: d.grid, top: d.top, when: d.when, later: gone });
-};
-export const holds = (rings: Deck["rings"], x: number, y: number) => {
-  let inside = false;
-  for (const r of rings) for (let k = 1; k < r.length; k += 1) { const a = r[k - 1], b = r[k]; if (a[1] > y !== b[1] > y && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) inside = !inside; }
-  return inside;
-};
-const level = ({ x: x0, y: y0, n, z }: Deck["grid"], x: number, y: number) => {
-  const u = Math.max(0, (x - x0 - 0.5) / 2), v = Math.max(0, (y - y0 - 0.5) / 2), a = Math.min(n - 2, Math.floor(u)), b = Math.min(z.length / n - 2, Math.floor(v)), p = Math.min(1, u - a), q = Math.min(1, v - b), o = b * n + a;
-  return (z[o] * (1 - p) + z[o + 1] * p) * (1 - q) + (z[o + n] * (1 - p) + z[o + n + 1] * p) * q;
+  for (const { rings, grid } of plates(d)) lay({ ...d, rings: rings as Deck["rings"], grid, roads: [], top: undefined }, gone);
 };
 const highest = (some: typeof all, x: number, y: number, old = false): number | null => {
   let best: number | null = null;
@@ -118,6 +111,7 @@ export const deck = (scene: THREE.Object3D, d: Deck) => {
   const group = new THREE.Group(), walls = heap(), marks: number[] = [], order: number[] = [], kind = d.dry ? 1 : 0, road = d.roads.some((r) => r.lanes > 0);
   group.add(sheet(d.v, d.t, 4, "rim", top));
   if (d.aprons?.length) { const ramp = ramps(d.aprons); group.add(sheet(ramp.at, ramp.index, 4, "rim", top)); }
+  for (const { rings: [[a, b, c, e]] } of plates(d)) group.add(sheet([a, b, c, e].flatMap(([x, y, z]) => [x, y, z, LANES]), (b[0] - a[0]) * (c[1] - b[1]) > (b[1] - a[1]) * (c[0] - b[0]) ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2], 4, "rim", top));
   const under = [...d.v];
   for (let k = 2; k < under.length; k += 4) under[k] -= THICK;
   const belly = sheet(under, [...d.t].reverse(), 4, "rim", top), dark = heap();
@@ -125,7 +119,7 @@ export const deck = (scene: THREE.Object3D, d: Deck) => {
   belly.geometry.dispose();
   const low = raise(dark);
   group.add(low);
-  d.rings.forEach((r, n) => { for (const [a, b] of parapets(r, n ? [] : d.open)) block(walls, [a[0], a[1], a[2] - 0.05], [b[0], b[1], b[2] - 0.05], 0.36, road ? 0.95 : 0.6, kind, -99); });
+  d.rings.forEach((r, n) => { for (const [a, b] of parapets(r, n ? [] : d.open)) if (!across(d.roads, a, b)) block(walls, [a[0], a[1], a[2] - 0.05], [b[0], b[1], b[2] - 0.05], 0.36, road ? 0.95 : 0.6, kind, -99); });
   for (const r of d.rings) {
     let far = 0;
     for (let k = 1; k < r.length; k += 1) {

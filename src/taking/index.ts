@@ -62,7 +62,7 @@ import { beside, headway, landing, meant, rides, type Spot } from "./taking.ts";
 import { wanted } from "./wanted.ts";
 import { whistle } from "./whistle.ts";
 
-export type Site = Pick<Stage, "crowd" | "player" | "free" | "street" | "pose" | "turn" | "stands" | "ground" | "posts" | "view" | "rolling" | "throws" | "rises" | "brings" | "docks" | "machines" | "lends" | "above">;
+export type Site = Pick<Stage, "built" | "crowd" | "player" | "free" | "street" | "pose" | "turn" | "stands" | "ground" | "posts" | "view" | "rolling" | "throws" | "rises" | "brings" | "docks" | "machines" | "lends" | "above">;
 type Loose = Folk["herd"][number];
 /** The cargo bikes that stand about in Solarpunk are there to be taken. */
 const cargo = (): Stand[] => loan.map(({ x, y, turn }, seed) => ({ kind: "cargo", x, y, face: turn, seed }));
@@ -82,7 +82,7 @@ export const taking = (site: Site) => {
   const law = wanted(site, sound, () => { const own = taken.now; if (glass.drove()) glass.bars(); gun?.calm(); if (jet.now) { const thing = jets.says(); jets.drops(site.free); return thing; } if (offered.carried) { offered.off = true; return "tram"; } if (!own) return ""; leave(); world.set({ ride: "walk" }); return rides.takes[own.model].says; }, (p) => gun?.fallen(p) ?? false, { ...posts, serves: (p) => posts.serves(p) || robbed.police.get(p) === true, wears: (p) => robbed.police.has(p) });
   /** The wrecks and the airliners that he crashed: all that burns. */
   const fires = (): Fire[] => [...[...wrecks.keys()].map((one) => { const front = (motorOf(one.model)?.front ?? 2) * 0.62; return { of: one, x: one.x + Math.cos(one.face) * front, y: one.y + Math.sin(one.face) * front, z: one.z, room: ROOM }; }), ...jet.left.filter((p) => p.wreck).map((p) => ({ of: p, x: p.x, y: p.y, z: p.z, room: ROOM * 2 })), ...jet.blasts.filter((b) => b.into !== "water").map((b) => ({ of: b, x: b.x, y: b.y, z: b.floor, room: ROOM * 2 }))];
-  const NOBODY: ReadonlyMap<Person, number> = new Map(), help = medics(site, { hurt: () => gun?.lying() ?? NOBODY, fires, heals: (p) => { gun?.rises(p); }, officer: (p) => law.is(p), crew: robbed.crew });
+  const NOBODY: ReadonlyMap<Person, number> = new Map(), help = medics(site, { hurt: () => gun?.lying() ?? NOBODY, fires, heals: (p) => { gun?.rises(p); }, called: posts.called, officer: (p) => law.is(p), crew: robbed.crew });
   const roams = (): boolean => world.get().game === "none";
   const minded = (): boolean => { const { mounties, game } = world.get(); return mounties && game === "none"; };
   const did = (...deed: Parameters<typeof law.did>): void => { if (minded() && !(learning.on && ACCIDENTS.has(deed[0]))) law.did(...deed); };

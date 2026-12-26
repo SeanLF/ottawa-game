@@ -1,3 +1,4 @@
+import { laidAt } from "./city/laid";
 import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
@@ -175,7 +176,7 @@ export const landmarks = async (scene: THREE.Scene, fine: () => boolean) => {
     const { walls, through } = climb(m.file, m.walls ?? [], stands);
     keepOut(walls, stands);
     pierceMore(through);
-    if (m.name) works.push({ name: m.name, by: m.by, x: m.mx, y: m.my, r: m.r, stands });
+    if (m.name) works.push({ name: m.name, by: m.file.endsWith("-welcome") ? undefined : m.by, x: m.mx, y: m.my, r: m.r, stands });
     raise(m.decks ?? [], m.edges ?? [], { later, stands, alone: m.only !== undefined });
   }
   pierceMore(list.flatMap((m) => m.through ?? []));
@@ -186,7 +187,7 @@ export const landmarks = async (scene: THREE.Scene, fine: () => boolean) => {
   };
   const swept = list.flatMap((m) => m.free ?? []), instead = list.flatMap((m) => (m.instead ? [{ what: m.instead[0], x: m.mx, y: m.my, r: m.instead[1] + m.r }] : []));
   /** Whether a piece of street furniture has to go here, because one of these models stands there or stands for it. */
-  const holds = (x: number, y: number, what: string) => swept.some(([a, b, r]) => Math.hypot(a - x, b - y) < r) || instead.some((m) => what === m.what && Math.hypot(m.x - x, m.y - y) < m.r) || (SHAPED.test(what) && shaped(x, y));
+  const holds = (x: number, y: number, what: string) => !!laidAt(x,y,world.get().style) || swept.some(([a, b, r]) => Math.hypot(a - x, b - y) < r) || instead.some((m) => what === m.what && Math.hypot(m.x - x, m.y - y) < m.r) || (SHAPED.test(what) && shaped(x, y));
   const shaped = (x: number, y: number) => within(x, y) || list.some((m) => (m.clear && Math.hypot(m.x - x, m.y - y) < m.clear) || m.clears?.some(([a, b, r]) => Math.hypot(a - x, b - y) < r));
   return { thin, holds, bare: new Set(list.filter((m) => !m.shops).flatMap((m) => m.own)), own: new Set([...list.filter(both).flatMap((m) => m.own), ...halls]), today: new Set(list.filter((m) => !both(m)).flatMap((m) => m.own)), list, show, firm: firm(list, shape, (mark) => goneAt(mark) < 0.5 && LEVELS.some(([tag]) => mark.made[tag]?.visible)) };
 };

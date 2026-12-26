@@ -62,5 +62,12 @@
   "reading": { "size": [2, 2], "keeps": "ring", "seats": [] },
   "figure": { "size": [1.4, 1.4], "keeps": "round", "seats": [] },
   "pendant": { "size": [0.8, 0.8], "keeps": "none", "seats": [] },
-  "globe": { "size": [0.3, 0.3], "keeps": "none", "seats": [] }
+  "globe": { "size": [0.3, 0.3], "keeps": "none", "seats": [] },
+  "crystal": { "size": [2, 2], "keeps": "none", "seats": [] },
+  "jar": { "size": [0.5, 0.5], "keeps": "round", "seats": [] },
+  "lacquer": { "size": [1.5, 0.5], "keeps": "long", "seats": [] },
+  "names": { "size": [2, 0.1], "keeps": "none", "seats": [] },
+  "frame": { "size": [1.5, 0.1], "keeps": "none", "seats": [] },
+  "tea_table": { "size": [1.1, 1.1], "keeps": "round", "seats": [] },
+  "rug": { "size": [2, 2], "keeps": "none", "seats": [] }
 }

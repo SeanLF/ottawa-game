@@ -8,6 +8,7 @@ import { sirens } from "../player/calls";
 import { type Jet, plume } from "../plume";
 import { recorded } from "../sound/recorded";
 import { calledFor, type Need, placeOf, rescue, type Sort, truckFor, walksOff } from "../street/rescue.ts";
+import { sentFrom } from "../stations/stations.ts";
 import type { Ride } from "../traffic";
 import type { Site } from "./index.ts";
 
@@ -18,7 +19,7 @@ interface Call { sort: Sort; need: Need; phase: "called" | "comes" | "works" | "
 interface Risen { since: number; to: Call | null }
 const LOOKS = 0.5, NEAR = 0.45, SLOW = 9, STUCK = 28, TRIES = 5, AGAIN = 2, REFUSES = 60, RISES = 2, STANDS = 2.4, DOOR = 0.6, INSIDE = 1, LEAVES = 25, RUNS = 2.9, WALKS = 1.3, STEADY = 0.02, LESSONS = ["tackle-1", "undead-4", "paintball-1"], FOAM: Jet = { at: [-0.1, 1.28, 0.75], to: [0, 1.9, 7.2] };
 /** An ambulance for whoever lies hurt, a fire truck for what burns. They come out of the traffic, do their work and drive on; nobody can hurt those who help. */
-export const medics = (site: Site, of: { /** Who lies there, and since when. */ hurt: () => ReadonlyMap<Person, number>; fires: () => readonly Fire[]; heals: (p: Person) => void; officer: (p: Person) => boolean; crew: (model: string, own: number) => string[] }) => {
+export const medics = (site: Site, of: { /** Who lies there, and since when. */ hurt: () => ReadonlyMap<Person, number>; fires: () => readonly Fire[]; heals: (p: Person) => void; /** One of them has set out from here. */ called: (from: { x: number; y: number }) => void; officer: (p: Person) => boolean; crew: (model: string, own: number) => string[] }) => {
   const calls: Call[] = [], last: Partial<Record<Sort, number>> = {}, burns = new Map<object, number>(), refused = new WeakMap<object, number>(), risen = new Map<Person, Risen>(), helps = new Map<Person, [Call, Helper]>(), out = new WeakMap<object, number>(), { say, wants } = recorded(sounds());
   const place = new THREE.Matrix4(), turned = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), whole = new THREE.Vector3(1, 1, 1), spot = new THREE.Vector3();
   let looked = -99, foam: ReturnType<typeof plume> | null = null, crowd = site.crowd(), learnt: typeof crowd = null;
@@ -72,8 +73,8 @@ export const medics = (site: Site, of: { /** Who lies there, and since when. */ 
     switch (c.phase) {
       case "called": {
         if (off < c.waits) return;
-        c.ride = street.send(truckFor(c.sort), c.need);
-        if (c.ride) { goes(c, "comes"); return; }
+        c.ride = street.send(truckFor(c.sort), c.need, sentFrom(c.sort, c.need.x, c.need.y));
+        if (c.ride) { of.called(c.ride); goes(c, "comes"); return; }
         c.tries += 1;
         if (c.tries > TRIES) { refused.set(c.need.of, t + REFUSES); ends(c); } else goes(c, "called", AGAIN);
         return;

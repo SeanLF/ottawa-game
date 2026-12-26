@@ -111,6 +111,17 @@ const shop = (s: Sink, f: Frame, unit: Unit, u0: number, u1: number, at: Stand, 
   named(s, f, u0, u1, high + 0.04, g + over - 0.12, across ? 0.1 : 0.08, across ?? sign);
   if (unit.awning) { const n = Math.max(1, Math.round(wide / 5)); for (let k = 0; k < n; k += 1) slope(s, f, u0 + (wide * k) / n + 0.03, u0 + (wide * (k + 1)) / n - 0.03, high, high - 0.72, 1.2, dyed(unit.awning, "cloth")); }
 };
+const PANEL = 0.62;
+/** A door that a truck drives out of: panels that fold up under the roof, and panes in the third row. */
+const lifts = (s: Sink, f: Frame, { u0, u1, v0, v1 }: Hole, tone: Tone, seed: number) => {
+  const n = Math.max(3, Math.round((v1 - v0) / PANEL)), one = (v1 - v0) / n, across = Math.max(2, Math.round((u1 - u0) / 0.95)), wide = (u1 - u0) / across;
+  for (let k = 0; k < n; k += 1) {
+    const low = v0 + k * one;
+    rect(s, f, u0, u1, low + 0.03, low + one, -DEEP + 0.03, tone);
+    rect(s, f, u0, u1, low, low + 0.03, -DEEP + 0.03, dim(tone, 0.5));
+    if (k === 2) for (let m = 0; m < across; m += 1) pane(s, f, [[u0 + m * wide + 0.12, low + 0.12], [u0 + (m + 1) * wide - 0.12, low + 0.12], [u0 + (m + 1) * wide - 0.12, low + one - 0.09], [u0 + m * wide + 0.12, low + one - 0.09]], -DEEP + 0.05, -1, seed + m, low);
+  }
+};
 /** The units of a ground floor with their widths in metres. One window stands for as many as its stretch of wall has room for, in the rhythm of the storeys above. */
 export const along = (units: readonly Unit[], long: number, each: number): { unit: Unit; wide: number }[] => {
   const sum = units.reduce((n, u) => n + u.wide * u.n, 0);
@@ -137,10 +148,10 @@ const ground = (s: Sink, f: Frame, face: Face, at: Stand, wall: Tone, trim: Tone
       if (unit.awning) slope(s, f, h.u0 - 0.15, h.u1 + 0.15, h.v1 + 0.2, h.v1 - 0.5, 0.8, dyed(unit.awning, "cloth"));
       return;
     }
-    const wide = unit.kind === "door" ? Math.min(1.5, (b - a) * 0.8) : (b - a) * (unit.kind === "gate" ? 0.86 : 0.74), h: Hole = { u0: (a + b - wide) / 2, u1: (a + b + wide) / 2, v0: g, v1: g + Math.min(tall - 0.35, unit.kind === "arch" ? tall * 0.86 : unit.kind === "door" ? 2.95 : 3), shape: unit.kind === "arch" ? "round" : "flat" };
+    const wide = unit.kind === "door" ? Math.min(1.5, (b - a) * 0.8) : (b - a) * (unit.kind === "gate" ? 0.86 : 0.74), h: Hole = { u0: (a + b - wide) / 2, u1: (a + b + wide) / 2, v0: g, v1: g + Math.min(tall - 0.35, unit.kind === "arch" ? tall * 0.86 : unit.kind === "door" ? 2.95 : unit.tall ?? 3), shape: unit.kind === "arch" ? "round" : "flat" };
     pierced(s, f, [a, b, g, g + tall], [h], wall);
     reveal(s, f, h, DEEP, wall);
-    if (unit.kind === "gate") { rect(s, f, h.u0, h.u1, h.v0, h.v1, -DEEP, own); return; }
+    if (unit.kind === "gate") { if (unit.tall && at.fine) lifts(s, f, h, own, stand.seed); else rect(s, f, h.u0, h.u1, h.v0, h.v1, -DEEP, own); if (unit.tall) named(s, f, a + 0.1, b - 0.1, h.v1 + 0.1, g + tall - 0.04, 0.08, null); return; }
     if (unit.kind === "door") { (face.aged || stand.top < LOW && !at.rooms.some((r) => r.signed && (a + b) / 2 >= r.from && (a + b) / 2 <= r.to) ? leaf : door)(s, f, h.u0, h.u1, g, h.v1, stand, own); rect(s, f, h.u0, h.u1, h.v1 - 0.08, h.v1, -DEEP + 0.06, own); box(s, f, h.u0 - 0.16, h.u1 + 0.16, h.v1, h.v1 + 0.22, 0, 0.12, trim); }
     else {
       const line = outline(h), inner = outline(h, 0.09), z = -DEEP + 0.05, spring = h.v1 - (h.u1 - h.u0) / 2;

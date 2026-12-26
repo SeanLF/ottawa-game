@@ -9,10 +9,11 @@ import atlas from "./atlas.json";
 import guard from "./security.json";
 import { catalogue, guarded, frontage, modern, type Ground } from "./rules.ts";
 
-export const embassies = async (scene: THREE.Scene, land: Ground) => {
+/** `more`: flags with a place of their own, such as those of the fire stations. */
+export const embassies = async (scene: THREE.Scene, land: Ground, more: readonly { x: number; y: number; country: string }[] = []) => {
   const sheet = z.object({ width: z.number().int().max(1024), height: z.number().int().max(1024), countries: z.array(z.string().regex(/^[a-z]{2}$/)) }).parse(atlas);
   const row = z.object({ country: z.string(), source: z.url(), start: z.tuple([z.number(), z.number()]), stride: z.tuple([z.number(), z.number()]), count: z.number().int().max(64), setback: z.number().min(3) }).parse(guard);
-  const records = catalogue.parse(data).included, kerb = kerbs((await drives()).ways), count = records.length;
+  const records = catalogue.parse(data).included, kerb = kerbs((await drives()).ways), count = records.length + more.length;
   const texture = new THREE.TextureLoader().load("/embassy-flags.webp");
   texture.colorSpace = THREE.SRGBColorSpace; texture.generateMipmaps = false; texture.minFilter = THREE.LinearFilter;
   const cloth = new THREE.PlaneGeometry(2.4, 1.8, 20, 12); cloth.translate(1.3, 6.9, 0);
@@ -36,13 +37,12 @@ export const embassies = async (scene: THREE.Scene, land: Ground) => {
     if (!visible || uni.uT.value - last < 0.5) return;
     last = uni.uT.value;
     let n = 0;
+    const raise = (p: { x: number; y: number; z: number; country: string }): void => { matrix.makeTranslation(p.x, p.z, -p.y); poles.setMatrixAt(n, matrix); flags.setMatrixAt(n, matrix); cloth.attributes.flag.setX(n, sheet.countries.indexOf(p.country)); n++; };
+    for (const p of more) { const z = Math.hypot(p.x - me.x, p.y - me.y) < 400 ? land.height(p.x, p.y) : null; if (z !== null) raise({ ...p, z }); }
     for (const e of records) {
       if (Math.hypot(e.x - me.x, e.y - me.y) > 450) continue;
       const p = frontage(e, land, kerb);
-      if (p && Math.hypot(p.x - me.x, p.y - me.y) <= 400) {
-        matrix.makeTranslation(p.x, p.z, -p.y); poles.setMatrixAt(n, matrix); flags.setMatrixAt(n, matrix);
-        cloth.attributes.flag.setX(n, sheet.countries.indexOf(p.country)); n++;
-      }
+      if (p && Math.hypot(p.x - me.x, p.y - me.y) <= 400) raise(p);
       if (e.country !== row.country) continue;
       // Sussex frontage only; NCC documents perimeter bollards, not invented security at every mission.
       for (const p of guarded(row, land, kerb)) {

@@ -1,4 +1,6 @@
 [
+  { "for": ["fire_station"], "font": "700 40px 'Helvetica Neue', Helvetica, Arial, sans-serif", "case": "asis", "board": [0.36, 0.012, 0.01], "ink": [0.95, 0.94, 0.9], "awning": null },
+  { "for": ["ambulance_station"], "font": "700 40px 'Helvetica Neue', Helvetica, Arial, sans-serif", "case": "asis", "board": [0.02, 0.07, 0.25], "ink": [0.95, 0.94, 0.9], "awning": null },
   { "for": ["restaurant", "steakhouse", "wine", "lounge", "hotel", "inn"], "font": "500 40px Optima, 'Gill Sans', sans-serif", "case": "asis", "board": [0.035, 0.045, 0.05], "ink": [0.86, 0.74, 0.5], "awning": [0.16, 0.03, 0.035] },
   { "for": ["restaurant", "asian", "noodle", "sushi", "fast_food", "eatery"], "font": "800 40px 'Avenir Next', Avenir, sans-serif", "case": "asis", "board": [0.5, 0.065, 0.045], "ink": [0.95, 0.91, 0.82], "awning": [0.42, 0.06, 0.04] },
   { "for": ["cafe", "coffee", "bakery", "tea", "dessert", "juice", "non_alcoholic"], "font": "italic 600 42px Baskerville, Georgia, serif", "case": "asis", "board": [0.72, 0.65, 0.5], "ink": [0.1, 0.06, 0.035], "awning": [0.09, 0.2, 0.13] },

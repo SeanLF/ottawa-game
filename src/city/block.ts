@@ -1,3 +1,5 @@
+import { layGrid, laidAt } from "./laid";
+import { world } from "../world";
 import { corrected } from "./shops.ts";
 import * as THREE from "three";
 import { gather, release } from "../batch";
@@ -19,6 +21,7 @@ import { type Fronts, type Sign, signs } from "../signs";
 import { dropFronts, type Fronted, showFronts } from "../design/fronts";
 import type { Roof } from "../design/roofplan";
 import { type Lot, lotsOf } from "../houses/lot";
+import { rowOf, stationOf, titleOf } from "../stations/stations.ts";
 import { stood } from "../old/stock";
 import { past } from "../past";
 import { forgetRoofs, roofs } from "../design/roofs";
@@ -49,10 +52,10 @@ import { way } from "../ways.ts";
 
 export interface Block {
   i: number; j: number; n: number; grain: number; kerb: number; own: number[]; group: THREE.Group; grove: Grove; land: THREE.Mesh; held: Held[];
-  ground: Float32Array; levels: Float32Array | null; solid: Uint8Array; tops: Uint8Array; edges: Float32Array; posts: (Post & { dream: boolean; live?: () => boolean })[]; tracks?: Float32Array; wet?: Wet;
+  unlaid?: Float32Array; ground: Float32Array; levels: Float32Array | null; solid: Uint8Array; tops: Uint8Array; edges: Float32Array; posts: (Post & { dream: boolean; live?: () => boolean })[]; tracks?: Float32Array; wet?: Wet;
   things: Float32Array; feet: Float32Array;
   air: { value: THREE.Texture }; haveAir: { value: number }; fine: number; whole: Float32Array; look: string; roof?: Roof | null; fronts: NonNullable<Fronted["fronts"]>;
-  /** The houses that src/houses draws in Today. */ lots: Lot[]; /** For each house: does it make room for older ones in the 1890s? */ modern: readonly boolean[]; signs: Sign[]; sign: THREE.Mesh | null; low: THREE.Mesh | null; cap: THREE.Mesh | null; maps: THREE.Texture[]; pictures: Pick<Tile, "mask" | "drive" | "pave">; gone?: boolean; dug?: THREE.BufferAttribute | null; /** It was shown before its air photo came, so that one fades in. */ plain?: boolean; /** The same block in the 1890s, while he is there. */ older: Older | null;
+  /** The houses that src/houses draws in Today. */ lots: Lot[]; /** For each house: does it make room for older ones in the 1890s? */ modern: readonly boolean[]; signs: Sign[]; /** Names over doors that are no shops. */ titles: Sign[]; sign: THREE.Mesh | null; low: THREE.Mesh | null; cap: THREE.Mesh | null; maps: THREE.Texture[]; pictures: Pick<Tile, "mask" | "drive" | "pave">; gone?: boolean; dug?: THREE.BufferAttribute | null; /** It was shown before its air photo came, so that one fades in. */ plain?: boolean; /** The same block in the 1890s, while he is there. */ older: Older | null;
 }
 /** A block as it was in the 1890s. Its posts are only those that are not there today. */
 export type Older = Block & { /** Is a tree of today not there? */ felled: (x: number, y: number) => boolean; /** The nearest spots of its fences and piles. */ fenced: (x: number, y: number, room: number) => Post[] };
@@ -84,15 +87,15 @@ export const raise = async (i: number, j: number, { scene, marks, kinds, books, 
   const [d] = await Promise.all([fetch(way(`/tile/${i}/${j}`)).then((r): Promise<Tile> => r.json()), skateway.catch(() => null)]), mine = d.own;
   const group = new THREE.Group(), plot = { i, j, grain: d.grain ?? 0, kerb: d.pave ? FINE : COARSE, air: { value: blank as THREE.Texture }, haveAir: { value: 0 } }, things = floats(d.things ?? ""), tracks = floats(d.paths ?? "");
   const look = books.look(mine), skip = (own: number) => marks.own.has(own) || books.hidden(own), gone = new Set(mine.flatMap((own, b) => (books.hidden(own) || isEmpty(own) ? [b] : []))), keep = (rows: Float32Array, by: number, whose: number) => (gone.size ? rows.filter((_, k) => !gone.has(rows[Math.floor(k / by) * by + whose])) : rows);
-  const born = was ? -99 : uni.uT.value + 0.05, { walls: W, feet: F, low: least } = hollow({ walls: floats(d.walls), feet: floats(d.feet), low: d.low ? floats(d.low) : null }, mine), R = floats(d.roofs), [T0, S0] = marks.thin(floats(d.trees), floats(d.sort ?? "")), G = floats(d.ground), n = d.n, x0 = i * CELL, y0 = j * CELL, played = taken(x0, y0, CELL), bridged = spanned(x0, y0, CELL), rink: Taken = (x, y) => bridged(x, y) || trodden(x, y) || pondAt(x, y) !== null || (played?.(x, y) ?? false), T = without(T0, 6, rink), S = without(S0, 1, rink, T0, 6);
+  const born = was ? -99 : uni.uT.value + 0.05, { walls: W, feet: F, low: least } = hollow({ walls: floats(d.walls), feet: floats(d.feet), low: d.low ? floats(d.low) : null }, mine), R = floats(d.roofs), [T0, S0] = marks.thin(floats(d.trees), floats(d.sort ?? "")), n = d.n, x0 = i * CELL, y0 = j * CELL, G0 = floats(d.ground), G = layGrid(G0, n, x0, y0, world.get().style), played = taken(x0, y0, CELL), bridged = spanned(x0, y0, CELL), rink: Taken = (x, y) => !!laidAt(x,y,world.get().style) || bridged(x, y) || trodden(x, y) || pondAt(x, y) !== null || (played?.(x, y) ?? false), T = without(T0, 6, rink), S = without(S0, 1, rink, T0, 6);
   recall(mine, W);
   const mids = mine.map(() => [0, 0, 0]);
   for (let k = 0; k < W.length; k += 8) { const o = mids[W[k + 7]]; o[0] += W[k]; o[1] += W[k + 1]; o[2] += 1; }
   const seed = (b: number) => Math.abs(mine[b] * 0.61803) % 1 * 97;
   const tops = mine.map(() => 0);
   for (let k = 0; k < W.length; k += 8) tops[W[k + 7]] = Math.max(tops[W[k + 7]], W[k + 5]);
-  const known = lotsOf(mine, W, kinds), told = known.map((lot) => !skip(lot.own) && !pierced(lot.own) && read(lot)), late = known.map((lot, b) => told[b] || marks.today.has(lot.own)), modern = known.map(({ own }) => !books.hidden(own) && !stood(own));
-  const today = keep(W, 8, 7), given = corrected(d.signs), signed = gone.size || mine.some((own) => marks.bare.has(own)) ? given.filter(([ax, ay, bx, by]) => { const own = ownerAt([{ own: mine, edges: today }], (ax + bx) / 2, (ay + by) / 2); return own === null ? !gone.size : !marks.bare.has(own); }) : given;
+  const known = lotsOf(mine, W, kinds).map((lot) => { const station = stationOf(lot.own); return station ? { ...lot, row: rowOf(station) } : lot; }), nameless = (own: number): boolean => marks.bare.has(own) || stationOf(own) !== null, told = known.map((lot) => !skip(lot.own) && !pierced(lot.own) && read(lot)), late = known.map((lot, b) => told[b] || marks.today.has(lot.own)), modern = known.map(({ own }) => !books.hidden(own) && !stood(own));
+  const today = keep(W, 8, 7), given = corrected(d.signs), signed = gone.size || mine.some(nameless) ? given.filter(([ax, ay, bx, by]) => { const own = ownerAt([{ own: mine, edges: today }], (ax + bx) / 2, (ay + by) / 2); return own === null ? !gone.size : !nameless(own); }) : given, titles = known.flatMap((lot, b): Sign[] => { const station = told[b] ? stationOf(lot.own) : null, k = station ? W.findIndex((v, q) => q % 8 === 7 && v === b) : -1; return station && k >= 0 ? [titleOf(station, W[k - 1])] : []; });
   const kindOf = (b: number) => { const set = books.style(mine[b]) ?? airy(mine[b]); if (set !== null) return set; const c = kinds[mine[b]] ?? 0, h = tops[b]; return c > 6 ? c : c === 1 && h < 16 ? 1 : c === 5 && h < 45 ? 5 : h > 27 ? (c !== 6 && Math.abs(mine[b]) % 5 < 2 ? 2 : 3) : h < 13 && c !== 6 ? 4 : 0; };
   const at: number[] = [], how: number[] = [], who: number[] = [], mid: number[] = [], foot: number[] = [], normal: number[] = [], index: number[] = [];
   const ground = Array.from({ length: W.length / 8 }, (_, k) => k * 8).filter((k) => !W[k + 4] && !skip(mine[W[k + 7]])), rooms = fitted(ground.map((k) => ({ line: W.subarray(k, k + 4), seed: Math.fround(seed(W[k + 7])) })), signed), fronts = new Map(ground.map((k, n) => [k, rooms[n]]));
@@ -144,6 +147,10 @@ export const raise = async (i: number, j: number, { scene, marks, kinds, books, 
     for (const { a, b, top, foot } of sidesOf) { const long = Math.hypot(b[0] - a[0], b[1] - a[1]), deep = [foot[0] - UNDER, foot[1] - UNDER]; face(h, [[...a, deep[0]], [...b, deep[1]], [...b, top[1]], [...a, top[0]]], [[0, deep[0]], [long, deep[1]], [long, top[1]], [0, top[0]]], ASHLAR, deep[0], BOTH); }
     group.add(built(h));
   }
+  // Slabs use the very same corrected vertices as the earth and walking grid.
+  const plaza:number[]=[];
+  for(let k=0;k<gi.length;k+=3)if(gi.slice(k,k+3).every(v=>laidAt(ga[v*3],-ga[v*3+2],world.get().style)))plaza.push(...gi.slice(k,k+3));
+  if(plaza.length){const paving=mesh(ga.map((v,k)=>k%3===1?v+.015:v),plaza,{},new THREE.MeshStandardMaterial({color:0xb8b6ae,roughness:.95}),null,false);paving.onBeforeRender=()=>paving.geometry.setDrawRange(0,world.get().style==="today"?Infinity:0);group.add(paving);}
   land.renderOrder = 2;
   land.geometry.setIndex(own ?? whole);
   group.add(land);
@@ -162,10 +169,10 @@ export const raise = async (i: number, j: number, { scene, marks, kinds, books, 
   };
   let dreamt: Float32Array | null = null;
   const tile: Block = {
-    ...plot, n, own: mine, group, grove, low, land, dug: own, cap, held: [], posts, tracks, wet: (x, y) => pond(x, y) ?? pondAt(x, y), things, ground: G, levels: d.levels ? floats(d.levels) : null, solid: bytes(d.solid), tops: bytes(d.tops), feet: F,
+    ...plot, n, own: mine, group, grove, low, land, dug: own, cap, held: [], posts, tracks, wet: (x, y) => pond(x, y) ?? pondAt(x, y), things, unlaid: G !== G0 ? G0 : undefined, ground: G, levels: d.levels ? floats(d.levels) : null, solid: bytes(d.solid), tops: bytes(d.tops), feet: F,
     older: null,
     get edges() { return tile.older ? tile.older.edges : me.dream && tile.roof ? (dreamt ??= keep(tile.roof.edges, 8, 7)) : today; },
-    lots: known.filter((_, b) => told[b]), modern, signs: signed, sign: null, maps: paveMap ? [maskMap, driveMap, paveMap] : [maskMap, driveMap], pictures: { mask: d.mask, drive: d.drive, pave: d.pave }, fine: 512, whole: W, look, fronts: { group: null, walls },
+    lots: known.filter((_, b) => told[b]), modern, signs: signed, titles, sign: null, maps: paveMap ? [maskMap, driveMap, paveMap] : [maskMap, driveMap], pictures: { mask: d.mask, drive: d.drive, pave: d.pave }, fine: 512, whole: W, look, fronts: { group: null, walls },
   };
   lanes(tile, tracks, { ground: G, n, x0, y0, under: beneath, later: unbuilt });
   const lines = paint(unpack(d.marks ?? ""), x0, y0, (x, y) => facet(G, n, x - x0, y - y0));

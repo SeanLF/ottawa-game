@@ -1,0 +1,25 @@
+import { note } from "../chrome/view";
+import { me } from "../core";
+import { day } from "../day/index";
+import { versionOf } from "../versions";
+import { world } from "../world";
+import { type Blueprint, placed } from "./blueprint";
+import { turnedAway } from "./visits";
+
+const ASIDE = 1.5, BEFORE = 3, LEAVES = 9;
+/** What he is told at the door of a hall now; null when it lets him in. */
+export const refusal = (h: Pick<Blueprint, "cities" | "visits">): string | null => { const { hour, style } = world.get(), { month, day: date } = day(); return turnedAway(h, { style, month, day: date, hour, always: versionOf(style)?.open === true }); };
+/** Tells him once why a door stays shut, when he comes up to it, and again when the reason is another one. */
+export const knock = (h: Blueprint): (() => void) => {
+  const { own } = placed(h), deep = h.door.porch?.deep ?? 0, half = (h.door.porch?.half ?? h.door.open) + ASIDE;
+  let told: string | null = null;
+  return () => {
+    const [x, y] = own(me.x, me.y), near = me.lift < 1 && Math.abs(x) < half && y < 0 && y > -deep - BEFORE;
+    if (told && Math.hypot(x, y + deep) > deep + LEAVES) told = null;
+    if (!near || (me.indoors ?? null) !== null) return;
+    const says = refusal(h);
+    if (!says || says === told) return;
+    told = says;
+    note({ symbol: "door.left.hand.closed", says });
+  };
+};

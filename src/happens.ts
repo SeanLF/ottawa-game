@@ -31,6 +31,7 @@ export const WHAT = {
   mounted: "he gets on; kind: the ride",
   rode: "he has gone some way; kind: the ride, walk on foot, air above the ground; much: metres",
   place: "he is at a place; kind: a name in places.json",
+  room: "he comes into a room of a hall; kind: the room and the house, as the map names them",
   season: "he is out in a season; kind: spring, summer, autumn, winter",
   snow: "it snows on him; much: seconds without a break",
   sky: "he looks at the sky; much: seconds without a break",

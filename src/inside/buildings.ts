@@ -8,6 +8,7 @@ import { hall } from "./hall";
 import { HALLS } from "./halls";
 import type { World } from "./house";
 import type { Inside } from "./index";
+import { knock } from "./knock";
 import { calls } from "./justice";
 import { LEVEL } from "./layout";
 import type { Point } from "./plan";
@@ -25,6 +26,7 @@ interface City { outdoors: THREE.Scene; renderer: THREE.WebGLRenderer; camera: T
 export const buildings = ({ outdoors, renderer, camera, mall, past, stand, blocks, height, frees }: City) => {
   const sites: Site[] = HALLS.map((h) => ({ h, outline: planOf(h).outline, now: null, next: null })), style = (): Style => world.get().style, stood = ({ h }: Site): boolean => h.cities.includes(style()), centre = (): Inside | null => (past() ? null : mall());
   for (const { h } of sites) if (h.approach) raise(floorsOf(h), cheeksOf(h), { alone: true, stands: () => h.cities.includes(style()) });
+  const knocks = HALLS.filter((h) => h.visits).map(knock);
   let view: ReturnType<typeof portal> | null = null;
   const lens = (): ReturnType<typeof portal> => (view ??= portal(renderer));
   const nearest = (x: number, y: number): { site: Site | null; far: number } => {
@@ -72,6 +74,7 @@ export const buildings = ({ outdoors, renderer, camera, mall, past, stand, block
       for (const s of sites) { const far = apart(s.outline, me.x, me.y), called = calls.id === s.h.id; tend(s, far < NEAR || called, far > FAR); s.now?.stands(true); s.next?.stands(false); s.next?.step(dt, z, pace, []); }
       mall()?.stands(!past());
       row.step(dt, z, pace);
+      for (const one of knocks) one();
       const h = at();
       for (const [k, one] of all().entries()) if (one && !(k === 0 && past()) && (one === h || !inn() || one === sites.find((s) => s.h.id === calls.id)?.now)) one.step(dt, z, pace, outer);
     },

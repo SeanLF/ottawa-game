@@ -289,3 +289,5 @@ Wood_Chop_01.wav: dheming, https://freesound.org/s/240980/ (CC BY 3.0)
 Woosh 10: ihitokage, https://freesound.org/s/395336/ (CC0 1.0)
 The clips with a number come from the dataset FSD50K by E. Fonseca, X. Favory, J. Pons, F. Font and X. Serra, https://zenodo.org/records/4060432 (CC BY 4.0), which took them from Freesound
 Changed: cut, one channel, filtered, brought to one loudness, some closed to a ring. Licences: https://creativecommons.org/licenses/by/3.0/, https://creativecommons.org/licenses/by-nc/3.0/, https://creativecommons.org/publicdomain/zero/1.0/
+
+Visitor Welcome Centre, 2019: architecture IBI Group / Moriyama & Teshima. Original game geometry; proportions referenced from RandomKatze, CC0, Wikimedia Commons: Canadian Parliament Visitor Welcome Centre on a rainy day.jpg. No photographic textures.
