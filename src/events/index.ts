@@ -13,6 +13,7 @@ import { crowdDay, rim, thronged, today } from "./mass/areas";
 import { barsOf, edgeOf } from "./mass/bars";
 import { party, type Person, type Place } from "./party";
 import type { cloths, Hung } from "./ribs/cloths";
+import { counterOf, counters, crewOf } from "./ribs/counter";
 import { shows } from "./shows";
 
 interface Laid { pieces: [model: string, x: number, y: number, turn: number, size: Row["size"]][]; people: Place[]; /** Poles with a flag. */ flags?: [x: number, y: number][]; lights: [x: number, y: number, turn: number, long: number, wide: number, power: number][] }
@@ -58,10 +59,11 @@ export const events = async (scene: THREE.Scene, { put, drop }: Placed, height: 
   };
   /** The rib stands get their cloths and their flags as soon as the ground below them is known. */
   const hangs = (): void => {
-    const ribs = [...up.values()].flatMap((u) => u.laid.pieces.filter(([model]) => model.startsWith("ribs_")));
+    const { hour } = world.get(), ribbers = ({ laid }: Up) => laid.pieces.filter(([model]) => crewOf(model) >= 0), ribs = [...up.values()].flatMap(ribbers);
+    counters.silent = [...up.values()].filter((u) => open(u.event, hour)).flatMap(ribbers).map(([model, x, y, turn]) => counterOf(crewOf(model), x, y, turn));
     if (ribs.length && !asks) { asks = true; import("./ribs/cloths").then(async (m) => { ribbed = m; fronts = await m.cloths(scene); }).catch((e: unknown) => { console.warn("no cloths on the rib stands", String(e)); }); }
     if (!fronts || !ribbed) return;
-    const { crewOf, POLES } = ribbed, all = ribs.flatMap(([model, x, y, turn]): Hung[] => { const z = height(x, y), crew = crewOf(model); return z === null || crew < 0 ? [] : [{ x, y, z, turn, crew }]; }), key = all.map((h) => `${h.x},${h.y},${h.z}`).join();
+    const { POLES } = ribbed, all = ribs.flatMap(([model, x, y, turn]): Hung[] => { const z = height(x, y), crew = crewOf(model); return z === null || crew < 0 ? [] : [{ x, y, z, turn, crew }]; }), key = all.map((h) => `${h.x},${h.y},${h.z}`).join();
     if (key === hung) return;
     hung = key;
     fronts.show(all);

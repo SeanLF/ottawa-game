@@ -86,6 +86,11 @@
     "cafe": { "says": "Café", "from": ["cafe", "coffee_shop"], "called": ["coffee"], "sections": [
       { "says": "To eat", "dishes": ["croissant", "blueberry-muffin", "carrot-cake", "grilled-cheese"] },
       { "says": "To drink", "dishes": ["cappuccino", "hot-chocolate", "chai", "tap-water"] }
+    ] },
+    "ribs": { "says": "Ribs and smoke", "from": ["barbecue_restaurant"], "called": ["ribs", "bbq", "smokehouse"], "sections": [
+      { "says": "From the grill", "dishes": ["half-rack", "full-rack", "family-feast", "wings"] },
+      { "says": "From the smoker", "dishes": ["pulled-pork", "brisket", "poutine", "onion-rings"] },
+      { "says": "Sides and drinks", "dishes": ["garden-salad", "fries", "lemonade", "tap-water"] }
     ] }
   },
   "dishes": {
@@ -218,6 +223,11 @@
     "fruit-tea": { "says": "Iced fruit tea", "line": "Half drink, half fruit salad.", "price": 7, "warmth": "cold" },
     "egg-waffle": { "says": "Egg waffle", "line": "Made of bubbles. Break them off one by one.", "price": 9, "warmth": "hot", "veg": true },
     "popcorn-chicken": { "says": "Crispy popcorn chicken", "line": "Salt, pepper, and two sticks to fight over.", "price": 11, "warmth": "hot" },
-    "mochi": { "says": "Mochi", "line": "Soft outside, softer inside.", "price": 6, "warmth": "cold", "veg": true }
+    "mochi": { "says": "Mochi", "line": "Soft outside, softer inside.", "price": 6, "warmth": "cold", "veg": true },
+    "half-rack": { "says": "Half rack of ribs", "line": "Six bones, one side, no clean way to eat it.", "price": 24, "warmth": "hot" },
+    "full-rack": { "says": "Full rack of ribs", "line": "Twelve bones and two sides. Take all the napkins.", "price": 39, "warmth": "hot" },
+    "family-feast": { "says": "Family feast", "line": "Feeds four, or one uncle.", "price": 92, "warmth": "hot" },
+    "pulled-pork": { "says": "Pulled pork on a bun", "line": "Twelve hours in the smoke, two minutes in your hands.", "price": 16, "warmth": "hot" },
+    "brisket": { "says": "Smoked brisket", "line": "Dark outside, pink inside, and it needs no sauce.", "price": 21, "warmth": "hot" }
   }
 }
