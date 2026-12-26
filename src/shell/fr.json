@@ -1183,6 +1183,8 @@
  "Range": "Portée",
  "Speed": "Vitesse",
  "Rounds": "Balles",
+ "rounds": "balles",
+ "Out of rounds. Take another weapon.": "Plus de balles. Prends une autre arme.",
  "Push": "Recul",
  "Reach": "Allonge",
  "At once": "D'un coup",

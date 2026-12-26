@@ -1,3 +1,4 @@
+import { waiters } from "./people/waiters.ts";
 import * as THREE from "three";
 import { company } from "./bodies";
 import { quality } from "./detail/settings";
@@ -389,6 +390,15 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
     people.pop();
     return null;
   };
+  /** Somebody at a stop who is frightened: they leave the queue and walk like anybody else from then on. */
+  const leavesQueue = (p: Person): Part | undefined => {
+    const does: Member = { as: "adult", side: 0, back: 0, act: "walk", carry: "", size: p.size, brolly: false, dog: false };
+    p.pace = 1.3 * p.size;
+    if (!join(p)) { p.pace = 0; return undefined; }
+    waiters.delete(p);
+    parts.set(p, { habit: "rider", does, shown: "walk", rolled: 0, look: 0, kid: false, nerves: { scare: null, calm: {} }, plays: "", gait: gait(), lag: 0, here: frame });
+    return parts.get(p);
+  };
   const back = (p: Person): void => { p.forth = !p.forth; p.s = ways[p.way].long - p.s; p.side = -p.side; for (const o of people) { const q = parts.get(o); if (q?.lead === p && q.does.act !== "led" && !isHeld(q.does.act)) q.does = { ...q.does, side: -q.does.side }; } };
   const obey = (p: Person, part: Part, order: Order, rain: number): void => {
     const old = part.told, { act: name, since, pace = 0, from } = order, t = uni.uT.value, acts = all[p.kind].acts, plays = (name === "jog" && part.shown === "pram") || (SLOWED[part.shown] && (acts[name]?.[3] ?? 0) > 0) ? part.shown : name;
@@ -547,7 +557,7 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
       p.drawn = undefined;
       if ((p.act[7] ?? 0) > 0) p.act[7] = Math.max(0, p.act[7] - whole * FADES);
       if (p.shy && (p.shy.left -= whole) < 0) p.shy = undefined;
-      const wasX = p.x, wasY = p.y, part = parts.get(p);
+      const wasX = p.x, wasY = p.y, part = parts.get(p) ?? (waiters.has(p) && (rule?.of(p) ?? street?.of(p) ?? runaway.of(p) ?? witness.of(p, { child: child(p), spared: spared(p), minds: false, lead: null })) ? leavesQueue(p) : undefined);
       if (part && !rule && !thinks(Math.hypot(p.x - me.x, p.y - me.y), frame, (part.lead ?? p).own, part.told !== undefined || part.asks !== undefined || part.does.act === "high" || part.dog !== undefined)) {
         part.owes = (part.owes ?? 0) + whole;
         carry(p, part);

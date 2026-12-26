@@ -13,7 +13,7 @@ import type { Ride, Traffic } from "../../traffic";
 import { tempo } from "../tempo";
 import { echoes } from "./bank";
 import { glare } from "./glare";
-import { type Blow, type Body, boxed, boxOf, broken, fire, handsAt, HANDS, helped, loaded, type Make, type Part, pushed, reload, REST, settle, sprung, stepped, struck, type Triple } from "./gun";
+import { type Blow, type Body, boxed, boxOf, broken, fire, given, handsAt, HANDS, helped, loaded, type Make, type Part, pushed, reload, REST, settle, sprung, stepped, struck, type Triple } from "./gun";
 import { type Bearer, marks } from "./marks";
 import type { noise } from "./noise";
 import { blooms, PETALS } from "./blooms.ts";
@@ -29,12 +29,12 @@ export interface Coach { x: number; y: number; z: number; dx: number; dy: number
 export interface Town { ground: (x: number, y: number) => number; street: () => Traffic | null; /** Buses, trams and trains, the same object for the same one as long as it drives. */ buses?: () => readonly Coach[] }
 const EASE = 20, /** So near the middle, in radians, somebody counts as under the mark. */ OVER = 0.018, CONE = 0.11, RUNS = 5.8, LOWERS = 11, CALM = 0.5, UP = 1.7, ASIDE = 1.1, HARD = 50, PUNCH = 0.03, ROLL = 0.012, /** Nearer than this to where his arm reaches, in radians, his eyes stop at its end. */ ENDS = 0.2, LATE = 0.14, EYES = 0.6, STOP = 0.05, RAD = Math.PI / 180, NEAR = 4, AIR = 70, /** So far a bullet is seen to go into a room through a broken window. */ INSIDE = 3, WISPS = 0.5, WISP = 0.07, WHITE = 0.35, SEEDS: Triple = [0.36, 0.24, 0.13], STONE: Triple = [0.5, 0.51, 0.5];
 const bearing = (x: number, y: number) => ({ left: Math.sin(Math.atan2(y - me.y, x - me.x) - me.look), far: Math.hypot(x - me.x, y - me.y) });
-export const shooter = async <T extends Body>(view: View, make: Piece & { id: GunId }, sounds: ReturnType<typeof noise>, hit: (body: T, part: Part, blow: Blow) => void, others: () => readonly T[] = () => [], past: (from: Triple, way: Triple, reach: number) => void = () => {}, town: Town = { ground: () => 0, street: () => null }, bleeds: (body: T) => boolean = () => false) => {
+export const shooter = async <T extends Body>(view: View, make: Piece & { id: GunId }, sounds: ReturnType<typeof noise>, hit: (body: T, part: Part, blow: Blow) => void, others: () => readonly T[] = () => [], past: (from: Triple, way: Triple, reach: number) => void = () => {}, town: Town = { ground: () => 0, street: () => null }, bleeds: (body: T) => boolean = () => false, /** How many magazines he carries besides; without it there is no end. */ spare?: number) => {
   const own = await weapon(view.scene, make.id), fly = sparks(view.scene, town.ground), light = glare(view.scene), scars = marks(view.scene), garden = make.soft === "seeds" ? blooms(view.scene) : null, way = new THREE.Vector3(), spot = new THREE.Vector3(), out = new THREE.Vector3(), ray = new THREE.Raycaster(), place = new THREE.Matrix4(), { camera } = view;
   ray.layers.enableAll();
   sounds.fetch(make.sound);
   await view.warm([...own.all, fly.all, light.all, scars.all, ...(garden?.all ?? [])]);
-  let gun = loaded(make), eyes = false, down = false, up = false, aims = false, aim = 0, pulls = -9, held = false, given = 0, gave = 0, step = 0, rise = REST, side = REST, kick = REST, twist = REST, shots = 0, load = 0, wisp = 0, bloom = 0, speed = 0, low = 0, free = true, near: ReturnType<typeof nearest> = null, was = { x: me.x, y: me.y };
+  let gun = loaded(make, spare === undefined ? undefined : spare * make.rounds), eyes = false, down = false, up = false, aims = false, aim = 0, pulls = -9, held = false, shook = 0, gave = 0, step = 0, rise = REST, side = REST, kick = REST, twist = REST, shots = 0, load = 0, wisp = 0, bloom = 0, speed = 0, low = 0, free = true, near: ReturnType<typeof nearest> = null, was = { x: me.x, y: me.y };
   const works = make.slides ?? make.turns, /** What one of its bullets does to things, in kilojoules. */ strong = make.breaks / make.pellets, calm = (): number => 1 - CALM * aim;
   const grab = { press: (button: number): void => { if (button === 0) { pulls = uni.uT.value; down = true; } if (button === 2) aims = true; }, release: (button: number): void => { if (button === 0) down = false; if (button === 2) aims = false; }, calm };
   own.hold.calm = () => calm() * dragged(near?.near ?? 0);
@@ -129,8 +129,8 @@ export const shooter = async <T extends Body>(view: View, make: Piece & { id: Gu
   return {
     own, calm,
     /** A box of rounds: twice as many as it holds, at once. */
-    gives: (): void => { gun = { ...gun, rounds: make.rounds * 2, filled: null }; },
-    state: () => ({ up, free, aim, rounds: gun.rounds, loads: gun.filled !== null, hits: shots }),
+    gives: (): void => { gun = given(gun, make); },
+    state: () => ({ up, free, aim, rounds: gun.rounds, spare: gun.spare, loads: gun.filled !== null, hits: shots }),
     step: (dt: number, on: boolean, targets: readonly T[]): { bang: boolean } => {
       const t = uni.uT.value, before = gun, pad = input.hold("fire") > 0.45, far = Math.min(1, Math.hypot(me.x - was.x, me.y - was.y));
       raise(on);
@@ -189,9 +189,9 @@ export const shooter = async <T extends Body>(view: View, make: Piece & { id: Gu
       side = sprung(side, dt);
       kick = sprung(kick, dt, HANDS);
       twist = sprung(twist, dt, HANDS);
-      me.tilt += rise.at - given;
+      me.tilt += rise.at - shook;
       me.look += side.at - gave;
-      given = rise.at;
+      shook = rise.at;
       gave = side.at;
       step += far * 3.1;
       was = { x: me.x, y: me.y };

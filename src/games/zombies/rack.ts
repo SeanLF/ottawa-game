@@ -8,15 +8,15 @@ import { barOn } from "../../player/arms.ts";
 import { world } from "../../world";
 import { shooter, type Town } from "./shooter";
 
-interface Range<T> { view: View; sounds: ReturnType<typeof noise>; hit: (body: T, part: Part, blow: Blow) => void; others?: () => readonly T[]; past?: (from: Triple, way: Triple, reach: number) => void; town?: Town; /** Whoever loses blood when a shot meets them; nobody in a game. */ bleeds?: (body: T) => boolean }
+interface Range<T> { view: View; sounds: ReturnType<typeof noise>; hit: (body: T, part: Part, blow: Blow) => void; others?: () => readonly T[]; past?: (from: Triple, way: Triple, reach: number) => void; town?: Town; /** Whoever loses blood when a shot meets them; nobody in a game. */ bleeds?: (body: T) => boolean; /** How many magazines he carries for each gun; without it there is no end. */ spare?: number }
 /** Every weapon he can hold. One is loaded when he first takes it, keeps its rounds when he puts it away, and only one is up at a time. */
-export const rack = <T extends Body>({ view, sounds, hit, others, past, town, bleeds }: Range<T>) => {
+export const rack = <T extends Body>({ view, sounds, hit, others, past, town, bleeds, spare }: Range<T>) => {
   const all = new Map<ArmId, Awaited<ReturnType<typeof shooter<T>>> | Awaited<ReturnType<typeof club<T>>> | null>();
   let id: ArmId = "pistol", stowed = false;
   const fetch = (which: ArmId): void => {
     if (all.has(which)) return;
     all.set(which, null);
-    (isBlade(which) ? club<T>(view, { ...blades[which], id: which }, sounds, hit, others, town, bleeds) : shooter<T>(view, { ...guns[which], id: which }, sounds, hit, others, past, town, bleeds)).then((made) => { if (stowed) made.stow(); else all.set(which, made); }, (e: unknown) => { all.delete(which); console.warn(`no ${which}`, String(e)); });
+    (isBlade(which) ? club<T>(view, { ...blades[which], id: which }, sounds, hit, others, town, bleeds) : shooter<T>(view, { ...guns[which], id: which }, sounds, hit, others, past, town, bleeds, spare)).then((made) => { if (stowed) made.stow(); else all.set(which, made); }, (e: unknown) => { all.delete(which); console.warn(`no ${which}`, String(e)); });
   };
   return {
     fetch,

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import games from "../games.json" with { type: "json" };
 import { test } from "node:test";
-import { fanned, NONE, notices, ran, refuge, RUN, runs, tempts } from "./hunt.ts";
+import { fanned, NONE, notices, outOf, ran, refuge, RUN, runs, tempts } from "./hunt.ts";
 
 test("whoever came for him passes people by, unless they are in its way", () => {
   assert.ok(tempts(30, true) < 5 && tempts(1, true) === 1);
@@ -29,4 +29,10 @@ test("anybody notices one of them from eight metres, also behind his back", () =
   assert.ok(notices(8, 0, false) < least);
   assert.ok(notices(8, Math.PI, false) < least);
   assert.equal(notices(8, Math.PI, true), 8);
+});
+test("one that stands in something finds the nearest open ground, and one that stands free goes on", () => {
+  const free = (x: number): boolean => x > 1;
+  assert.equal(outOf(2, 0, free), null);
+  assert.ok(Math.cos(outOf(0, 0, free) ?? Math.PI) > 0.8);
+  assert.equal(outOf(0, 0, () => false), null);
 });

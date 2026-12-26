@@ -1,13 +1,20 @@
-export interface Gun { rounds: number; ready: number; filled: number | null; shot: number }
+export interface Gun { rounds: number; ready: number; filled: number | null; shot: number; /** What he carries besides; without it there is no end. */ spare?: number; /** How many are in it once it is loaded. */ to?: number }
 export interface Make { rounds: number; every: number; reloads: number; /** Round by round, each of them taking `reloads`. */ one?: boolean }
-export const loaded = ({ rounds }: Make): Gun => ({ rounds, ready: 0, filled: null, shot: -9 });
+export const loaded = ({ rounds }: Make, spare?: number): Gun => ({ rounds, ready: 0, filled: null, shot: -9, ...(spare !== undefined && { spare }) });
+const holding = (gun: Gun, rounds: number): Gun => ({ ...gun, rounds, ...(gun.spare !== undefined && { spare: gun.spare - (rounds - gun.rounds) }) });
 export const settle = (gun: Gun, make: Make, t: number): Gun => {
   if (gun.filled === null) return gun;
-  if (t >= gun.filled) return { ...gun, rounds: make.rounds, filled: null };
-  const rounds = make.one ? Math.max(gun.rounds, make.rounds - Math.ceil((gun.filled - t) / make.reloads - 1e-9)) : gun.rounds;
-  return rounds === gun.rounds ? gun : { ...gun, rounds };
+  const to = gun.to ?? make.rounds;
+  if (t >= gun.filled) return { ...holding(gun, to), filled: null };
+  const rounds = make.one ? Math.max(gun.rounds, to - Math.ceil((gun.filled - t) / make.reloads - 1e-9)) : gun.rounds;
+  return rounds === gun.rounds ? gun : holding(gun, rounds);
 };
-export const reload = (gun: Gun, make: Make, t: number): Gun => (gun.filled !== null || gun.rounds >= make.rounds ? gun : { ...gun, filled: t + make.reloads * (make.one ? make.rounds - gun.rounds : 1) });
+export const reload = (gun: Gun, make: Make, t: number): Gun => {
+  const more = Math.min(make.rounds - gun.rounds, gun.spare ?? Infinity);
+  return gun.filled !== null || more <= 0 ? gun : { ...gun, to: gun.rounds + more, filled: t + make.reloads * (make.one ? more : 1) };
+};
+/** A box of rounds: two magazines more to carry, or in the gun at once where nobody counts them. */
+export const given = (gun: Gun, make: Make): Gun => (gun.spare === undefined ? { ...gun, rounds: make.rounds * 2, filled: null } : { ...gun, spare: gun.spare + make.rounds * 2 });
 /** He runs off while loading: the magazine stays as it was, and he has to begin again. */
 export const broken = (gun: Gun): Gun => (gun.filled === null ? gun : { ...gun, filled: null });
 export const fire = (gun: Gun, make: Make, t: number): { gun: Gun; bang: boolean } => {

@@ -20,3 +20,12 @@ export const runs = ({ now, at }: Run, t: number): number => (t - at <= RUN ? no
 const BACK = -0.2, STEPS = 1.5;
 /** How far off one of them seems to somebody: behind his back he only hears it, so it seems farther. `turn` is the angle from where he looks. */
 export const notices = (far: number, turn: number, wary: boolean): number => (wary || Math.cos(turn) > BACK ? far : far * STEPS);
+const TRIES = 16, OUT = [0.4, 0.8, 1.2, 1.8, 2.5], ASIDE = 1.9;
+/** Which way leads out of something that closed round it, a parked car or a hedge: the nearest open ground. `null` where it stands free or finds none. */
+export const outOf = (x: number, y: number, free: (x: number, y: number) => boolean): number | null => {
+  if (free(x, y)) return null;
+  for (const far of OUT) for (let k = 0; k < TRIES; k += 1) { const a = (k / TRIES) * 2 * Math.PI; if (free(x + Math.cos(a) * far, y + Math.sin(a) * far)) return a; }
+  return null;
+};
+/** It gets no further: a while to one side of the way it wants, the next time to the other. */
+export const round = (straight: number, stuck: number): number => straight + (Math.floor(stuck) % 2 ? ASIDE : -ASIDE);
