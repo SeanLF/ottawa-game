@@ -11,7 +11,7 @@ import { type Held, poseOf } from "./pose.ts";
 export type Coat = keyof typeof list;
 const COATS = Object.keys(list) as Coat[];
 const STILL = [0, 0, 0] as const, FIRST = Object.fromEntries(KINDS.map((kind) => [kind, COATS.findIndex((coat) => list[coat] === kind)])) as Record<Kind, number>;
-const PICTURE = "/wild/coats-3.webp", SIZE = 512, ROOM = { near: 60, far: 300, shade: 120 }, CLOSE = 20, SHADES = 70, BEHIND = 25, NAMES = ["at", "neck", "gait", "wing", "who"] as const;
+const PICTURE = "/wild/coats-4.webp", SIZE = 512, ROOM = { near: 60, far: 300, shade: 120 }, CLOSE = 20, SHADES = 70, BEHIND = 25, NAMES = ["at", "neck", "gait", "wing", "who"] as const;
 /** What one animal does now. Everything else about it is in the net and in the shader. */
 export interface Shown extends Omit<Held, "tail"> { kind: Kind; /** Its first coat, if none is named. */ coat?: Coat; tail?: Held["tail"]; x: number; y: number; z: number; face: number; size: number; tint: number; phase: number; stride: number; flap: number; beat: number; roll: number; /** Up a trunk: 1.57 with its head to the sky. */ lean?: number; /** It throws no shadow on what is under it: it flies or swims. */ aloft: boolean }
 

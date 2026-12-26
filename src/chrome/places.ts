@@ -12,7 +12,7 @@ import { named as feasts } from "../events/on.ts";
 import { world as city } from "../world";
 import type { Sign } from "../signs";
 import { type Found, plain } from "./finder.ts";
-import known from "./known.json";
+import { known } from "./known.ts";
 
 export interface Spot { x: number; y: number }
 const BUILT = { x: 3000, y: 3100 }, STROLL = 300;

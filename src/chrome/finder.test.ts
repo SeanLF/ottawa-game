@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { WORLD } from "../far/cover.ts";
 import type { Row as Street } from "./address.ts";
 import { alone, finder, type Row } from "./finder.ts";
-import known from "./known.json" with { type: "json" };
+import { known } from "./known.ts";
 
 const here = { x: 0, y: 0 }, flat = (f: ReturnType<typeof finder>, text: string, from = here) => f.search(text, from).flat();
 const small = finder([
