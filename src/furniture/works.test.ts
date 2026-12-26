@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { standing } from "./pieces.ts";
 import type { Kind, Row } from "./stock.ts";
-import { forms, withWorks, works } from "./works.ts";
+import { forms, onWork, withWorks, works } from "./works.ts";
 
 const generic: Kind = { name: "art", city: 0, see: 260, near: 45, looks: [{ parts: [["art_loop"]] }], solid: [[0, 0, 0.62]] }, bench: Kind = { ...generic, name: "bench", looks: [{ parts: [["bench_back"]] }] };
 const rows: Record<string, Row[]> = { "1,5": [[0, 178.53, 756.95, 0.526, 3253, null, 1, "Ottawa Sign"], [1, 178, 757, 0, 1], [0, 163.18, 820.24, 0, 1]] }, made = withWorks({ kinds: [generic, bench], rows }), sign = works.findIndex((w) => w.name === "Ottawa Sign");
@@ -38,4 +38,10 @@ test("each work names its source, and a work with a maker says so on its plate",
 });
 test("nobody walks through a wall of a work, and a plate stands beside it and not in it", () => {
   for (const w of works) if (w.credit) { const [out, side] = w.credit.at; for (const [o, s, r] of w.solid) assert.ok(Math.hypot(out - o, side - s) > r + 0.12, w.name); }
+});
+test("the tree that is the totem pole itself and the one before the Tin House are gone, and the next trees stay", () => {
+  assert.equal(onWork(296.5, 678.5), true);
+  assert.equal(onWork(305.1, 676.6), false);
+  assert.deepEqual([onWork(95.3, 874.7), onWork(103.7, 891)], [true, false]);
+  assert.match(works.find((w) => w.name.includes("Totem"))?.credit?.lines[1] ?? "", /Mowatt.*Stephens.*Gitxsan/);
 });
