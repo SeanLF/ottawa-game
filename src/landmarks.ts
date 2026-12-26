@@ -4,7 +4,8 @@ import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { keepOut, type Outline } from "./around";
-import { me, stands, uni } from "./core";
+import { lean, me, stands, uni } from "./core";
+import { tablet } from "./detail/settings";
 import { holds as inRing } from "./rinks/ice";
 import { clear, glass, glow, panes } from "./design/glass";
 import { named } from "./design/panes";
@@ -164,24 +165,25 @@ export const landmarks = async (scene: THREE.Scene) => {
     const wants: { mark: Placed; tag: Level; rank: number }[] = [];
     const dx = Math.cos(me.look), dy = Math.sin(me.look);
 
+    const nearLimit = lean ? tablet.landmarkNear : limits.landmarkNear, aheadLimit = lean ? tablet.landmarkAhead : limits.landmarkAhead, horizonLimit = lean ? tablet.landmarkHorizon : limits.landmarkHorizon, reqLimit = lean ? tablet.landmarkRequests : limits.landmarkRequests;
     for (const mark of list) {
       const far = Math.hypot(Math.max(0, Math.hypot(mark.mx - me.x, mark.my - me.y) - mark.r), Math.max(0, uni.uMe.value.z - mark.z - mark.body)), levels = levelsOf.get(mark) ?? WITHOUT;
       const dream = goneAt(mark), now = mark.own.some(hidden) || dream > 0.98 || (mark.outside && typeof me.indoors === "number" && Math.hypot(mark.mx - me.x, mark.my - me.y) < mark.r) || (!mark.only && missing?.(mark)) ? -1 : levels.findIndex(([, to]) => far < reach(mark, to));
       if (now >= 0) {
         const [tag] = levels[levels[now][0] === "close" && levels.length > 1 && !fine ? now + 1 : now];
-        const near = far < limits.landmarkNear, ahead = look(mark.mx, mark.my) - mark.r;
+        const near = far < nearLimit, ahead = look(mark.mx, mark.my) - mark.r;
         const facing = (mark.mx - me.x) * dx + (mark.my - me.y) * dy > -mark.r;
-        const horizon = me.lift > limits.cabinHeight ? levels.at(-1)![1] : limits.landmarkHorizon;
-        if (!mark.asked.has(tag) && (near || (spread && (ahead < limits.landmarkAhead || (facing && far < horizon))))) {
-          wants.push({ mark, tag, rank: near ? far : limits.landmarkNear + ahead });
+        const horizon = me.lift > limits.cabinHeight ? levels.at(-1)![1] : horizonLimit;
+        if (!mark.asked.has(tag) && (near || (spread && (ahead < aheadLimit || (facing && far < horizon))))) {
+          wants.push({ mark, tag, rank: near ? far : nearLimit + ahead });
         }
       }
       const has = ([tag]: [Level, number]) => { const thing = mark.made[tag]; return thing !== undefined && through(thing); }, best = now < 0 ? undefined : levels.slice(now).find(has) ?? levels.slice(0, now).findLast(has);
       for (const [tag] of LEVELS) { const thing = mark.made[tag]; if (!thing) continue; thing.visible = tag === best?.[0]; if (thing.visible && thing.scale.y !== 1 - dream) { thing.scale.y = 1 - dream; thing.updateMatrix(); thing.updateMatrixWorld(true); } }
     }
     for (const { mark, tag, rank } of wants.sort((a, b) => a.rank - b.rank)) {
-      if (busy >= limits.landmarkRequests && rank >= limits.landmarkNear) break;
-      if (busy >= limits.landmarkRequests * 2) break;
+      if (busy >= reqLimit && rank >= nearLimit) break;
+      if (busy >= reqLimit * 2) break;
       request(mark, tag);
     }
     for (const { mark, all, tend } of fires) { all.visible = Math.hypot(mark.mx - me.x, mark.my - me.y) < 1500 && LEVELS.some(([tag]) => mark.made[tag]?.visible); if (all.visible) tend(); }

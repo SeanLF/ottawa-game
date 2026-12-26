@@ -292,8 +292,9 @@ const beds = bushes((x, y) => { const b = blocks.get(`${Math.floor(x / CELL)},${
 const crowd = late("crowd", started().then(() => folk(life, { ...floor, variety: () => curtain.phase === "open", at: (x: number, y: number) => (inPool(x, y) ? { wet: () => 0 } : land.at(x, y)), posts: (x, y): { x: number; y: number; r: number; moving?: boolean }[] => joined(land.posts(x, y, 1.6), frost.posts(x, y), beds(x, y), wheels.now?.posts(x, y), buses.now?.posts(x, y), loads.posts(x, y), crowd.now?.herd.flatMap(bulk)), lure: lure(shown, () => chillOf(world.get().month, day.air().snow)), nooks: nooks(shown), rush: () => { const { x, y, ride, down } = walker.pose(), [vx, vy] = walker.drift(); return ride ? { x, y, vx, vy, berth: rows[ride].berth, dread: (me.dream ? rows[ride].quiet : null) ?? rows[ride].dread, down: down > 0 } : null; } })));
 const seats = late("seats", started().then(() => terrace(scene, () => stuff.now?.patios() ?? [], land.height, () => stuff.now?.turns() ?? 0))), onBenches = late("onBenches", started().then(() => sitters(scene, () => stuff.now?.turns() ?? 0)));
 const flags = late("flags", embassies(scene, land, POLES.map((p) => ({ ...p, country: "ca" }))));
-const drawn = late("drawn", started().then(() => pause(1200)).then(() => chalk(scene, blocks, land)));
-const painted = late("painted", started().then(() => pause(900)).then(() => murals(scene, blocks, land.height)));
+const dreamt = async () => { while (!me.dream) await wait(500); };
+const drawn = late("drawn", started().then(() => (lean && !me.dream ? dreamt() : pause(1200))).then(() => chalk(scene, blocks, land)));
+const painted = late("painted", started().then(() => (lean && !me.dream ? dreamt() : pause(900))).then(() => murals(scene, blocks, land.height)));
 /** What water shows of what falls in and what drives on it. */
 const ripples = onWater(scene);
 /** Open water that somebody can fall into: not the ice of winter, and not the river under a bridge that he stands on. */
@@ -488,7 +489,7 @@ if (still) Object.assign(window, { lab: Object.assign(lab, { alarm, justice, sho
 
 /** What has to stand around him before the city is shown. Everything else may still arrive, but farther away. */
 /** Parts whose absence would look broken near him. Everything else comes when it is ready. */
-const HOLD: ReadonlySet<string> = new Set(["beyond", "sights", "stuff", "drawn", "canal", "rinks", "crowd", "wheels"]);
+const HOLD: ReadonlySet<string> = new Set(lean && !me.dream ? ["beyond", "sights", "stuff", "canal", "rinks", "crowd", "wheels"] : ["beyond", "sights", "stuff", "drawn", "canal", "rinks", "crowd", "wheels"]);
 const needed = (): Part[] => {
   const comes = ([i, j]: [number, number]) => sourced(i, j) && !city.failed(i, j), near = cellsWithin(me.x, me.y, NEAR, CELL), cells = near.filter(comes), all = cells.length, standing = cells.map(([i, j]) => blocks.get(`${i},${j}`)).filter((b) => b !== undefined);
   const count = (name: string, good: (b: Block) => boolean): Part => ({ name, all, done: standing.filter(good).length });
@@ -518,7 +519,7 @@ const optional = (ahead: { x: number; y: number }, look: (x: number, y: number) 
   if (!past() && (jet.now || nearbyAir || me.lift > limits.cabinHeight || flying)) void flights.ask();
   if (game === "goose") void animals.ask();
   if (ride === "skis" || ride === "inline" || skating) void groomed.ask();
-  if (inDoors() || curtain.phase !== "open") return;
+  if (inDoors() || curtain.phase !== "open" || (lean && !tablet.eagerOptional)) return;
   const byWater = [me, ahead].some(({ x, y }) => [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => land.wet(x + a * limits.wildNear, y + b * limits.wildNear) !== null));
   if (!animals.asked && (byWater || animalsAt.homes.some(({ at: [x, y], r }) => look(x, y) < r + limits.wildNear))) void animals.ask();
   if (!coast.asked) void coast.ask();

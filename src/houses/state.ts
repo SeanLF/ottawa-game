@@ -4,11 +4,15 @@ export type Form = "deep" | "plain" | "bare";
 const DEEP = 75, PLAIN = 250, SLACK = 20;
 export type State = "none" | "making" | "made";
 /** The form for houses this far away, given the one they have now (null: none yet). */
-export const fits = (far: number, form: Form | null): Form => (far < DEEP + (form === "deep" ? SLACK : 0) ? "deep" : far < PLAIN + (form === "bare" || form === null ? 0 : SLACK) ? "plain" : "bare");
+const ORDER: readonly Form[] = ["deep", "plain", "bare"];
+export const fits = (far: number, form: Form | null, most: Form = "deep"): Form => {
+  const raw: Form = far < DEEP + (form === "deep" ? SLACK : 0) ? "deep" : far < PLAIN + (form === "bare" || form === null ? 0 : SLACK) ? "plain" : "bare";
+  return ORDER.indexOf(raw) < ORDER.indexOf(most) ? most : raw;
+};
 /** What is still to come for a block: `lots` houses are drawn there, `read` is the version that stands in the scene (null while the block has not been read), `broken` means that no answer will come any more. */
-export const stateOf = (lots: number, read: { far: number; form: Form | null } | null, broken: boolean): State => {
+export const stateOf = (lots: number, read: { far: number; form: Form | null } | null, broken: boolean, most: Form = "deep"): State => {
   if (!lots) return "none";
-  if (read && read.form !== null && (broken || read.form === fits(read.far, read.form))) return "made";
+  if (read && read.form !== null && (broken || read.form === fits(read.far, read.form, most))) return "made";
   return broken ? "none" : "making";
 };
 /** Do the houses of a block have to go: the block itself is gone, or another version of the city stands there and has none? One that has some replaces them when they are ready. */
