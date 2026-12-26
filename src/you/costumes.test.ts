@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { CUTS } from "../people/clothes.ts";
 import wardrobe from "../people/wardrobe.json" with { type: "json" };
-import { COSTUMES, costumeOf, nameOf, notice, notices, rests } from "./costumes.ts";
-import { keyOf, ready, recipe, tailor, worn } from "./recipe.ts";
+import { COSTUMES, costumeOf, nameOf, notice, notices, OUTFITS, rests } from "./costumes.ts";
+import { keyOf, outfitOf, outfitted, ready, recipe, settled, tailor, worn } from "./recipe.ts";
 
 const near = { x: 2, y: 0, face: Math.PI, own: 0, child: false, spared: false, mountie: false, officer: false }, him = { x: 0, y: 0 };
 const asker = (more = {}) => { for (let own = 0; own < 400; own += 1) { const p = { ...near, own, ...more }; if (notice("hockey", false, him, p, 0)) return p; } throw new Error("nobody asks"); };
@@ -47,3 +47,14 @@ test("a question comes from few people, close by, and seldom", () => {
   for (let k = 0; k < 50; k += 1) assert.ok(rests(k) >= notices.rests[0] && rests(k) <= notices.rests[1]);
 });
 test("in the 1890s nobody is surprised at the clothes of the 1890s", () => assert.equal(notice("1890s", true, him, asker(), 0), null));
+test("an outfit is made of clothes that exist for that body, takes a costume off, and is known again", () => {
+  for (const id of OUTFITS) for (const first of ["Male_Adult_08", "Female_Adult_08"]) {
+    const own = { ...ready(first), costume: "hockey" as const }, dressed = outfitted(own, id);
+    assert.deepEqual(settled(dressed), dressed);
+    assert.equal(dressed.costume, "none");
+    assert.equal(dressed.face, own.face);
+    assert.equal(outfitOf(dressed), id);
+    assert.equal(outfitOf(own), null);
+    assert.equal(outfitOf({ ...dressed, topColour: "pink" }), null);
+  }
+});

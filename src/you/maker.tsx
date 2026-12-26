@@ -9,14 +9,14 @@ import { skies } from "../skies";
 import { world } from "../world";
 import { AGES, ages, type Age, facesAt } from "./ages.ts";
 import { isYoung } from "./young.ts";
-import { COSTUMES, nameOf } from "./costumes.ts";
+import { COSTUMES, nameOf, OUTFITS, outfits } from "./costumes.ts";
 import { beardOf, type Table } from "./inks.ts";
 import { measured } from "./look.ts";
 import names from "./names.json";
 import rows from "./parts.json";
 import { Portrait } from "./himself.tsx";
 import type { Sight } from "./portrait.ts";
-import { type Body, bodied, choices, grown, isWhole, type Recipe, settled, surprise, tailor } from "./recipe.ts";
+import { type Body, bodied, choices, grown, isWhole, outfitOf, outfitted, type Recipe, settled, surprise, tailor } from "./recipe.ts";
 
 const { says } = names, files = import.meta.glob<string>("./pictures/*.webp", { query: "?url", import: "default", eager: true });
 const PARTS = ["body", "face", "skin", "hair", "clothes"] as const, SIGHTS: Record<(typeof PARTS)[number], Sight> = { body: "all", face: "head", skin: "bust", hair: "bust", clothes: "all" };
@@ -61,15 +61,23 @@ const Bodies = ({ now, age, pick }: { now: Body; age: Age; pick: (body: Body) =>
     <li key={body}><button type="button" aria-current={body === now || undefined} onClick={() => pick(body)} className={cn("relative block w-40 overflow-hidden rounded-2xl bg-muted pb-3 text-[.9375rem] font-semibold transition-[scale] duration-120 ease-sheet hover:bg-pressed active:scale-97 motion-reduce:transition-none", FOCUS, body === now && "bg-pressed")}><img src={files[`./pictures/${isYoung(age) ? facesAt(age, body)[0] : choices.faces[body][0]}.webp`]} alt="" width={320} height={400} draggable={false} className="mb-3 aspect-4/5 w-full object-cover" />{name}{body === now && <Check />}</button></li>))}</ul>
 );
 const DRESSED = ["none", ...COSTUMES] as const;
-/** Everything at once from head to foot; the first tile is his own clothes. */
-const Costumes = ({ r }: { r: Recipe }) => (
-  <ul className="grid grid-cols-[repeat(auto-fill,minmax(5.75rem,1fr))] gap-2.5">{DRESSED.map((id, k) => { const name = id === "none" ? says.page.own : nameOf(id, r.body); return (
-    <li key={id}><button type="button" aria-current={id === r.costume || undefined} onClick={() => change({ costume: id })} className={cn("relative flex h-full w-full flex-col overflow-hidden rounded-2xl bg-muted pb-2 text-[.8125rem] leading-4 font-semibold transition-[scale] duration-120 ease-sheet hover:bg-pressed active:scale-97 motion-reduce:transition-none", FOCUS, id === r.costume && "bg-pressed")}>
-      <span aria-hidden className="block aspect-192/223 w-full" style={{ background: `url(${files[`./pictures/costumes-${isYoung(r.age) ? SMALL[r.body] : r.body}.webp`]}) ${(k / (DRESSED.length - 1)) * 100}% 0 / ${DRESSED.length * 100}% 100%` }} />
-      <span className="flex flex-1 items-center justify-center px-1.5 pt-1.5 text-center text-balance">{name}</span>
-      {id === r.costume && <Check />}
-    </button></li>); })}</ul>
+const Dressed = ({ name, on, picture, pick }: { name: string; on: boolean; picture: string; pick: () => void }) => (
+  <li><button type="button" aria-current={on || undefined} onClick={pick} className={cn("relative flex h-full w-full flex-col overflow-hidden rounded-2xl bg-muted pb-2 text-[.8125rem] leading-4 font-semibold transition-[scale] duration-120 ease-sheet hover:bg-pressed active:scale-97 motion-reduce:transition-none", FOCUS, on && "bg-pressed")}>
+    <span aria-hidden className="block aspect-192/223 w-full" style={{ background: picture }} />
+    <span className="flex flex-1 items-center justify-center px-1.5 pt-1.5 text-center text-balance">{name}</span>
+    {on && <Check />}
+  </button></li>
 );
+/** Everything at once from head to foot; the first tile is his own clothes. */
+const Costumes = ({ r }: { r: Recipe }) => {
+  const outfit = outfitOf(r), small = isYoung(r.age);
+  return (
+    <ul className="grid grid-cols-[repeat(auto-fill,minmax(5.75rem,1fr))] gap-2.5">
+      {DRESSED.map((id, k) => <Dressed key={id} name={id === "none" ? says.page.own : nameOf(id, r.body)} on={id === r.costume && !outfit} picture={`url(${files[`./pictures/costumes-${small ? SMALL[r.body] : r.body}.webp`]}) ${(k / (DRESSED.length - 1)) * 100}% 0 / ${DRESSED.length * 100}% 100%`} pick={() => change({ costume: id })} />)}
+      {!small && OUTFITS.map((id, k) => <Dressed key={id} name={outfits[id].says} on={id === outfit} picture={`url(${files[`./pictures/outfits-${r.body}.webp`]}) ${OUTFITS.length > 1 ? (k / (OUTFITS.length - 1)) * 100 : 0}% 0 / ${OUTFITS.length * 100}% 100%`} pick={() => { world.set({ who: outfitted(r, id) }); }} />)}
+    </ul>
+  );
+};
 /** What covers his own clothes outside at this moment. */
 const over = (r: Recipe): string | null => (r.costume !== "none" ? says.page.covers : past() ? says.page.old : coated(rowOf(tailor(r)), chillOf(world.get().month, skies().snow)) ? says.page.winter : null);
 const Clothes = ({ r }: { r: Recipe }) => {
