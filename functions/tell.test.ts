@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { test } from "node:test";
 import { written } from "../src/shell/details.ts";
-import { EACH, MOST, onRequestPost } from "./tell.ts";
+import { EACH, MOST, netOf, onRequestPost } from "./tell.ts";
 
 const HOME = "https://bytown.example", good = { id: "0b8f4f0e-6a52-4f0e-9a44-0d5c7b1f3a10", text: "The bench is in the road", name: "Zoé", place: "Sparks Street", city: "Today", month: 7, hour: 13.5, x: 10, y: 8, link: `${HOME}/?x=10`, details: "" };
 const box = () => {
@@ -41,4 +41,7 @@ test("one sender cannot use up the day for the others, and his address is not ke
   assert.equal(await send(99, "5.6.7.8"), 201);
   assert.equal(all().length, EACH + 1);
   assert.doesNotMatch(JSON.stringify([db.prepare("select * from senders").all(), all()]), /1\.2\.3\.4/);
+});
+test("one home is one sender, whichever of its addresses it uses", () => {
+  assert.deepEqual(["2001:db8:1:2:aaaa::1", "2001:0db8:0001:0002:ffff:1:2:3", "2001:db8:1:3::1", "2001:db8::1", "::ffff:1.2.3.4", "1.2.3.4"].map(netOf), ["2001:db8:1:2", "2001:db8:1:2", "2001:db8:1:3", "2001:db8:0:0", "1.2.3.4", "1.2.3.4"]);
 });
