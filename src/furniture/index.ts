@@ -78,6 +78,7 @@ export const furniture = async (scene: THREE.Scene, blocks: Map<string, Block>, 
     stale = false;
     shown = set.show([...up.values(), ...Array.from(guests.values(), (g) => g.groups), [...lying]].flat(), me.x, me.y, me.lift, night, there);
   };
+  const ready = (i: number, j: number): boolean => { const b = blocks.get(name(i, j)); return b !== undefined && up.has(b); };
   const posts = (x: number, y: number, room: number): Post[] => {
     const out: Post[] = there({ city: 1, months: ALWAYS }, x, y) ? wall.posts(x, y, room).filter((p) => !gone.fence(p.x, p.y)) : [], lent = guests.size ? guests.get(cell(x, y)) : undefined;
     if (!lent) return out;
@@ -146,5 +147,5 @@ export const furniture = async (scene: THREE.Scene, blocks: Map<string, Block>, 
     for (const t of all) fells(t);
     return () => { for (const t of all) stands(t, []); };
   };
-  return { step, posts, near, aimed, bares, glazes, isBare: (t: Thing) => bare2.has(t), fells, lies, lifts, stands, frees, skin: set.skin, /** Another number whenever something went or came back. */ turns: () => turns, isDown: (t: Thing) => down.has(t), loose: set.loose, lend, back, patios, list: { kinds, rows }, shown: () => shown, beds: set.beds, lids: lids.mesh };
+  return { step, posts, ready, near, aimed, bares, glazes, isBare: (t: Thing) => bare2.has(t), fells, lies, lifts, stands, frees, skin: set.skin, /** Another number whenever something went or came back. */ turns: () => turns, isDown: (t: Thing) => down.has(t), loose: set.loose, lend, back, patios, list: { kinds, rows }, shown: () => shown, beds: set.beds, lids: lids.mesh };
 };
