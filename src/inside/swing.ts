@@ -5,6 +5,7 @@ import type { Leaves } from "./house";
 import { type Lanes, openOf, outOf, spotOf } from "./lanes";
 import type { Segment } from "./plan";
 import { Shell, type Tint } from "./shell";
+import { plates } from "./signs";
 
 const WOOD: Tint = [0.2, 0.09, 0.033], BRASS: Tint = [0.75, 0.52, 0.2], BRONZE: Tint = [0.15, 0.085, 0.034], OUT = 0.05, WIDE = 1.9, SQUARE = 1.45, PEOPLE = 1.8, MORE = 3, PROUD = 0.16;
 interface Doorway extends Pick<Blueprint, "approach" | "at" | "facing" | "street"> { door: Pick<Blueprint["door"], "case" | "leaves">; /** How high the leaves are, where there is glass over them. */ tall?: number; tint?: Tint; /** Half the width of the bright sheet that stands for the street. */ sheet?: number; /** How near he comes before they open. */ wake?: number }
@@ -43,6 +44,8 @@ export const swings = (outdoors: THREE.Scene, hall: THREE.Object3D, { door: { ca
       const m = s.mesh(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 }));
       m.castShadow = true;
       own.add(m);
+      const name = frame.name && plates([{ ...frame.name, at: [...spotOf(door, 0, sizes.front + 0.1), top + frame.high / 2], turn: Math.atan2(door.out[1], door.out[0]) * 180 / Math.PI, tip: 0, wide: Math.min(4 * (frame.high - 0.3), 2 * open) }]);
+      if (name) own.add(name);
     }
     return { lane: l, leaves, shut: Math.atan2(-door.out[0], door.out[1]), wide: -1 };
   });
