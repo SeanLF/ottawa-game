@@ -412,7 +412,7 @@ known.catch(() => ui.broken());
 const probe = probing({ asked: ask.has("probe"), minds: lean && !still });
 const nerd = stats(renderer, () => ({ blocks: blocks.size, growing: city.busy.size, built: city.took(), fronts: [...blocks.values()].filter((t) => t.fronts?.group).length, x: me.x, y: me.y, height: (walker.eye() ?? 0) + me.lift, speed: walker.speed(), scale: sharp, finished: beat.finished() })), log = report(renderer, still, buildOf(mine), probe.told), start = performance.now();
 input.on("stats", nerd.cycle);
-if (still) Object.assign(window, { lab: Object.assign(lab, { alarm, justice, shops: () => indoor?.shops() ?? [], now: () => uni.uT.value, happen, onHappen, knocks: () => knocks, traffic: () => wheels.now, people: () => crowd.now, takes, renderer, scene, mall: halls, homes, tiles: blocks, camera, THREE, hit, pointer, beat, me, land, solid: land.solid, wallAt, trip: walker.trip, walker, turn: walker.turn, drowned: walker.drowned, world, cast: shadows.drawn, sunWay, frost, seen }) });
+if (still) Object.assign(window, { lab: Object.assign(lab, { alarm, justice, shops: () => indoor?.shops() ?? [], now: () => uni.uT.value, happen, onHappen, knocks: () => knocks, street: () => stuff.now, traffic: () => wheels.now, people: () => crowd.now, takes, renderer, scene, mall: halls, homes, tiles: blocks, camera, THREE, hit, pointer, beat, me, land, solid: land.solid, wallAt, trip: walker.trip, walker, turn: walker.turn, drowned: walker.drowned, world, cast: shadows.drawn, sunWay, frost, seen }) });
 
 /** What has to stand around him before the city is shown. Everything else may still arrive, but farther away. */
 /** Parts whose absence would look broken near him. Everything else comes when it is ready. */
@@ -529,6 +529,7 @@ const calls = calling({ scene, pose: walker.pose, gong: () => walker.aboard()?.r
 tumbling.begins({
   height: (x, y) => levelAt(floor, x, y) ?? 0,
   walls: (x, y) => wallsNear(walker.walls(), x, y, (levelAt(floor, x, y) ?? 0) + 0.5),
+  posts: land.posts,
   wheeled: () => [wheels.now?.rides ?? [], buses.now?.rides ?? [], frost.small(), halted()],
   his: () => { const { ride, x, y, z, face, goes } = walker.pose(), body = ride ? takes.body(ride) : null; return ride && body?.steel ? { of: walker, model: ride, x, y, z, face, vx: goes.x, vy: goes.y, front: body.front, rear: body.rear, wide: body.wide, heavy: weightOf(ride) } : null; },
 });

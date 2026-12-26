@@ -3,19 +3,20 @@ import { dolls, STATES } from "./dolls.ts";
 import { floors, type Tile, tileOf } from "./floor.ts";
 import { type Engine, PEOPLE } from "./groups.ts";
 import numbers from "./numbers.json" with { type: "json" };
+import { posts } from "./posts.ts";
 import { type Hull, rides } from "./rides.ts";
-import { type Thrown, things } from "./things.ts";
+import { type Thrown, things, under } from "./things.ts";
 import { BONES, FLOATS, HEAD, ROW, THING_ROW, THINGS_AT } from "./wire.ts";
 
 const own = numbers.world, WARMS = 60;
 /** All that falls and rolls. It knows nothing of the page, so the worker and the tests run the same one. */
 export const stage = (R: Engine) => {
-  const world = new R.World({ x: 0, y: -own.gravity, z: 0 }), floor = floors(R, world), traffic = rides(R, world), people = dolls(R, world, floor.height), stuff = things(R, world, floor.height);
+  const world = new R.World({ x: 0, y: -own.gravity, z: 0 }), floor = floors(R, world), traffic = rides(R, world), people = dolls(R, world, floor.height), stuff = things(R, world, floor.height), stands = posts(R, world);
   world.numSolverIterations = own.turns;
   world.integrationParameters.erp = own.eases;
-  const asks = (): void => { for (const d of people.all.values()) if (d.state === "falls") { const p = d.pieces[0].at, v = d.bodies[0].linvel(); floor.needs(p.x, p.z, v.x * 0.5, v.z * 0.5); } for (const { body, lies } of stuff.all.values()) if (!lies) { const p = body.translation(), v = body.linvel(); floor.needs(p.x, p.z, v.x * 0.4, v.z * 0.4); } };
+  const asks = (): void => { for (const d of people.all.values()) if (d.state === "falls") { const p = d.pieces[0].at, v = d.bodies[0].linvel(); floor.needs(p.x, p.z, v.x * 0.5, v.z * 0.5); } for (const { body, lies, reach } of stuff.all.values()) if (!lies) { const p = body.translation(), v = body.linvel(); floor.needs(...under(p.x, p.z, v.x * 0.4, v.z * 0.4, reach)); } };
   return {
-    people, floor, traffic, stuff,
+    people, floor, traffic, stuff, stands,
     tile: (t: Tile): void => { floor.put(t); },
     hull: (h: Hull): void => { traffic.shape(h); },
     begin: (slot: number, start: Start): void => { if (!people.all.size && !stuff.all.size) traffic.clears(); if (people.alive() < numbers.dolls.alive || people.all.has(slot)) people.begin(slot, start); },
@@ -23,11 +24,12 @@ export const stage = (R: Engine) => {
     throw: (slot: number, thing: Thrown): void => { if (!people.all.size && !stuff.all.size) traffic.clears(); stuff.begin(slot, thing); },
     leave: stuff.drop,
     /** Goes on for `dt` seconds, in as many small steps as what moves fastest needs. */
-    step: (dt: number, list: ArrayLike<number> = []): void => {
+    step: (dt: number, list: ArrayLike<number> = [], standing: ArrayLike<number> = []): void => {
       const all = Math.min(dt, own.longest);
       if (all <= 0) return;
       traffic.moves(list, all);
       for (const d of people.all.values()) if (d.age === 0) people.shift(d, traffic.frees(d.pieces));
+      stands.stand(standing);
       stuff.shifts(traffic.frees);
       asks();
       if (people.alive() || stuff.alive()) {

@@ -37,22 +37,30 @@ test("what falls stays in one piece, and what breaks goes apart into five at mos
 test("the blow goes the way of the ride, and meets a tall thing low", () => {
   const [{ thing }] = bodiesOf([at(0, 0, { low: [-0.1, 0, -0.1], high: [0.1, 8, 0.1] })], 190, "falls", { ...EAST, dx: 0, dy: 1 }, 0);
   assert.ok(thing.speed[2] < -8 && Math.abs(thing.speed[0]) < 1e-9);
-  assert.ok(thing.hit[1] <= 0.5 && thing.at[1] === 4);
+  assert.ok(thing.hit[1] < 0.6 && thing.at[1] === 4);
+});
+test("a blow never goes just through the middle of what stands, so nothing glides away upright", () => {
+  for (const tall of [0.45, 0.85, 1, 1.2, 1.6, 3]) { const [{ thing }] = bodiesOf([at(0, 0, { low: [-0.3, 0, -0.3], high: [0.3, tall, 0.3] })], 40, "falls", EAST, 0); assert.ok(Math.abs(thing.hit[1] - thing.at[1]) > tall * 0.03, `${tall} m: ${thing.hit[1]} at ${thing.at[1]}`); }
 });
 test("a flying bin brings down a news box and never a street lamp", () => {
   assert.ok(fellsToo(kilosOf("bin"), 14, rules.news.holds / 2) && !fellsToo(kilosOf("bin"), 14, rules.lamp_town.holds));
 });
+test("what lies and is hit again flies from where it lay, though whoever draws it writes over that place", () => {
+  let then: Parameters<Throws["throws"]>[1] = () => {};
+  const lay = Float32Array.from(at(3, 0).place), f = flight({ throws: (_, t) => { then = t; return 0; }, leaves: () => {} }, [{ place: lay, slabs: [BOX] }], 32, "falls", EAST, 0)!;
+  for (const x of [4, 5, 6]) { then(false, Float32Array.of(x, 0.5, 0, 0, 0, 0, 1, 9, 0), 0); lay.set(f.places[0]); }
+  assert.ok(Math.abs(lay[12] - 6) < 1e-6, `${lay[12]}`);
+});
 test("each part is drawn where its body is, and a flight without room takes back what it threw", () => {
   const told: Parameters<Throws["throws"]>[] = [], left: number[] = [], world = (room: number): Throws => ({ throws: (...a) => (told.push(a) > room ? null : told.length - 1), leaves: (s) => { left.push(s); } });
-  let t = 0;
-  const f = flight(world(1), [at(3, 5)], 32, "falls", EAST, 0, () => t)!, [thing, then] = told[0];
+  const f = flight(world(1), [at(3, 5)], 32, "falls", EAST, 0)!, [thing, then] = told[0];
   assert.deepEqual(thing.at, [3, 0.5, -5]);
-  t = 0.1;
-  then(false, Float32Array.of(4, 0.5, -5, 0, 0, 0, 1), 0);
+  then(false, Float32Array.of(4, 0.5, -5, 0, 0, 0, 1, 9, -2), 0);
+  assert.deepEqual([f.now.vx, f.now.vy], [9, 2]);
   assert.ok(Math.abs(f.places[0][12] - 4) < 1e-6 && Math.abs(f.places[0][13]) < 1e-6 && !f.lies());
-  then(true, Float32Array.of(5, 0.5, -5, 0, 0, 0, 1), 0);
+  then(true, Float32Array.of(5, 0.5, -5, 0, 0, 0, 1, 0, 0), 0);
   assert.ok(f.lies());
   told.length = 0;
-  assert.equal(flight(world(2), Array.from({ length: 4 }, (_, k) => at(k, 0)), 60, "breaks", EAST, 0, () => t), null);
+  assert.equal(flight(world(2), Array.from({ length: 4 }, (_, k) => at(k, 0)), 60, "breaks", EAST, 0), null);
   assert.deepEqual(left, [0, 1]);
 });

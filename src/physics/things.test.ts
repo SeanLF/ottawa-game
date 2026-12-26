@@ -49,11 +49,25 @@ test("nothing falls through the ground on a slope or goes through a wall", () =>
   for (let k = 0; k < 8; k += 1) s.throw(k, bin(0, -3 + k * 0.8, { at: [0, 0.6, -3 + k * 0.8], speed: [6 + k * 2, 1, 0] }));
   goes(9, () => [], () => { for (let k = 0; k < 8; k += 1) { const p = at(k); assert.ok(p.y > slope(p.x, p.z) - 0.05 && p.x < 6.4, `${k}: ${p.x} ${p.y}`); } });
 });
-test("a lamp post that is hit at its foot falls over and lies flat", () => {
-  const { s, at, goes } = world();
-  s.throw(0, { at: [0, 4, 0], boxes: [box(0.2, 8, 0.2)], kilos: 190, speed: [9, 0, 0], hit: [0, 0.5, 0] });
-  goes(9);
-  assert.ok(at(0).y < 0.6, `${at(0).y}`);
+test("what stands and holds stops a flying thing, and lets it by once it has given way", () => {
+  const far = (standing: number[]): number => { const s = stage(E); for (let i = -1; i < 3; i += 1) for (let j = -1; j < 1; j += 1) s.tile(tileOf(i, j, () => 0, [])); s.throw(0, bin(0, 0, { speed: [12, 0, 0] })); for (let n = 0; n < 300; n += 1) s.step(1 / 60, [], standing); return s.stuff.all.get(0)!.body.translation().x; };
+  assert.ok(far([3, 0, 0, 0.5]) < 2.6 && far([]) > 5);
+});
+test("posts of every height that are hit at their foot fall over and lie flat, with no end in the ground", () => {
+  for (const [tall, kilos] of [[2.6, 22], [4.2, 130], [8, 190], [11, 480]]) for (const speed of [9, 14, 27]) {
+    const { s, at, goes } = world();
+    s.throw(0, { at: [90, tall / 2, 40], boxes: [box(0.2, tall, 0.2)], kilos, speed: [speed, 0, 0], hit: [90, 0.55, 40] });
+    goes(9);
+    assert.ok(at(0).y < 0.25 && at(0).y > 0.05 && at(0).lies, `${tall} m at ${speed}: ${at(0).y} ${at(0).lies}`);
+    assert.ok(at(0).x > 90 - tall && at(0).x < 90 + speed * 3, `${tall} m at ${speed}: ${at(0).x}`);
+  }
+});
+test("the spot that is hit becomes as fast as the ride, and not faster", () => {
+  const { s } = world();
+  s.throw(0, { at: [50, 4, 0], boxes: [box(0.2, 8, 0.2)], kilos: 190, speed: [14, 0, 0], hit: [50, 0.5, 0] });
+  const { body } = s.stuff.all.get(0)!, v = body.linvel(), w = body.angvel();
+  assert.ok(Math.abs(v.x + w.z * 3.5 - 14) < 0.2, `${v.x} ${w.z}`);
+  assert.ok(v.x > 2 && v.x < 7);
 });
 test("a hit that is noticed late does not shoot the thing out of the hood", () => {
   const far = (inside: number): { x: number; high: number } => {

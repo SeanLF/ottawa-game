@@ -4,17 +4,17 @@ import { filling, reached, SIDE, type Tile, tileKey } from "./floor.ts";
 import { PEOPLE, THINGS } from "./groups.ts";
 import numbers from "./numbers.json" with { type: "json" };
 import { formOf, RIDE_ROW } from "./rides.ts";
-import type { Thrown } from "./things.ts";
+import { longOf, type Thrown, under } from "./things.ts";
 import { FLOATS, HEAD, ROW, type Tells, THING_ROW, THINGS_AT, type Told } from "./wire.ts";
 
 interface Spot { x: number; y: number; z: number }
 /** Something with wheels as the city knows it: map metres, its nose and tail from its middle, and its speed. */
 export interface Rolling extends Spot { of: object; model: string; front: number; rear: number; wide: number; face: number; vx: number; vy: number; heavy: number }
-export interface Site { /** The ground or the floor under a spot, in map metres. */ height: (x: number, y: number) => number; /** The walls near a spot, as x, y, x, y. */ walls: (x: number, y: number) => ArrayLike<number>; /** What drives or stands where `near` says yes. */ rides: (near: (at: { x: number; y: number }) => boolean) => Iterable<Rolling>; worker?: () => Pick<Worker, "postMessage" | "terminate"> & { onmessage: ((e: MessageEvent<Tells>) => void) | null } }
+export interface Site { /** The ground or the floor under a spot, in map metres. */ height: (x: number, y: number) => number; /** The walls near a spot, as x, y, x, y. */ walls: (x: number, y: number) => ArrayLike<number>; /** What stands near a spot and holds: trees, poles, planters. */ posts?: (x: number, y: number, room: number) => Iterable<{ x: number; y: number; r: number }>; /** What drives or stands where `near` says yes. */ rides: (near: (at: { x: number; y: number }) => boolean) => Iterable<Rolling>; worker?: () => Pick<Worker, "postMessage" | "terminate"> & { onmessage: ((e: MessageEvent<Tells>) => void) | null } }
 /** Somebody as the last step left him. The spot is in map metres and `cells` are his bones, to be copied at once. */
 export interface Pose extends Spot { falls: boolean; face: number; size: number; chest: number; age: number; cells: Float32Array }
 type Then = (pose: Pose) => void;
-/** Where a thing is now, in scene metres, to be read at once: x, y, z and four numbers for its turn, from `at` on. */
+/** Where a thing is now, in scene metres, to be read at once: x, y, z, four numbers for its turn, and its speed east and south, from `at` on. */
 export type Lands = (lies: boolean, out: Float32Array, at: number) => void;
 const NEAR = 14, LONGEST = 0.1, /** So many milliseconds of a frame go into telling the ground. */ SHARE = 0.3, AGAIN = 60, /** What is drawn next is one frame later than now. */ LEAD = 1 / 60, AHEAD = 0.3, QUARTER = Math.PI / 2;
 /** The page's end of the physics: it says who is hit and what drives near by, and hears where everybody is now. The world itself lives in a worker, so a hard step never holds up a frame. */
@@ -60,6 +60,12 @@ export const physics = (site: Site) => {
     for (const id of now) known.add(id);
     return Float32Array.from(list);
   };
+  /** What stands in the way of the things that fly. */
+  const standing = (): Float32Array => {
+    const list: number[] = [], had = new Set<string>();
+    for (const one of flying) if (one) for (const { x, y, r } of site.posts?.(one.x, one.y, numbers.posts.near) ?? []) { const key = `${x},${y}`; if (had.has(key)) continue; had.add(key); list.push(x, site.height(x, y), -y, r); }
+    return Float32Array.from(list);
+  };
   const reads = (out: Float32Array): void => {
     slots.forEach((slot, k) => {
       const o = k * ROW, state = STATES[out[o] - 1];
@@ -101,7 +107,7 @@ export const physics = (site: Site) => {
     throws: (thing: Thrown, then: Lands): number | null => {
       const slot = ready ? flying.indexOf(null) : -1, [x, , z] = thing.at;
       if (slot < 0) return null;
-      for (const [i, j] of reached(x, z, thing.speed[0] * AHEAD, thing.speed[2] * AHEAD)) asks(i, j);
+      for (const [i, j] of reached(...under(x, z, thing.speed[0] * AHEAD, thing.speed[2] * AHEAD, longOf(thing)))) asks(i, j);
       flying[slot] = { x, y: -z, then };
       tell({ do: "throw", slot, thing });
       return slot;
@@ -118,8 +124,8 @@ export const physics = (site: Site) => {
       const out = home;
       if (!out || owed <= 0) return;
       home = null;
-      const list = traffic();
-      tell({ do: "tick", dt: owed, rides: list, out }, [out.buffer as ArrayBuffer, list.buffer as ArrayBuffer]);
+      const list = traffic(), posts = standing();
+      tell({ do: "tick", dt: owed, rides: list, posts, out }, [out.buffer as ArrayBuffer, list.buffer as ArrayBuffer, posts.buffer as ArrayBuffer]);
       owed = 0;
     },
     /** How many fall just now, and how long the worker took for its last step. */

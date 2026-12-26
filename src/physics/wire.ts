@@ -12,8 +12,8 @@ export type Told =
   | { do: "drop"; slot: number }
   | { do: "throw"; slot: number; thing: Thrown }
   | { do: "leave"; slot: number }
-  | { do: "tick"; dt: number; rides: Float32Array; out: Float32Array };
+  | { do: "tick"; dt: number; rides: Float32Array; posts: Float32Array; out: Float32Array };
 export type Tells = { did: "ready" } | { did: "poses"; out: Float32Array; ms: number; wants: [number, number][] };
 /** For each person: state, x, y, z, turn, size, how high his chest is, his age; then twelve numbers for each of the 25 bones. */
-/** After the people the things: 1 while it moves and 2 when it lies, x, y, z and its turn as four numbers. */
-export const HEAD = 8, BONES = 25, ROW = HEAD + BONES * 12, THINGS_AT = PEOPLE * ROW, THING_ROW = 8, FLOATS = THINGS_AT + THINGS * THING_ROW;
+/** After the people the things: 1 while it moves and 2 when it lies, x, y, z, its turn as four numbers, and how fast it goes east and south. */
+export const HEAD = 8, BONES = 25, ROW = HEAD + BONES * 12, THINGS_AT = PEOPLE * ROW, THING_ROW = 10, FLOATS = THINGS_AT + THINGS * THING_ROW;

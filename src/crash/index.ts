@@ -27,7 +27,7 @@ interface Site { things: () => Awaited<ReturnType<typeof furniture>> | null; pos
 /** What a shot or a blow meets in the street: how far off, which way it looks, what it is made of, and what comes of so many kilojoules. */
 export interface Struck { far: number; normal: Triple; stuff: "glass" | "wood" | "metal"; /** What a mark on it sticks to, as long as it stands. */ on: Bearer; strikes: (much: number) => void }
 interface Fallen { thing: Thing; rule: Rule; speed: number; dx: number; dy: number; at: number; parts: Taken[]; loose: (THREE.InstancedMesh | null)[] | null; laid: ReturnType<Awaited<ReturnType<typeof furniture>>["lies"]>; /** While it flies, and which of its parts do. */ flight: Flight | null; flies: number[]; /** Where each part is or was left; null as long as it only fell as recorded. */ places: Float32Array[] | null; since: number; innocent: boolean }
-const { sneezes } = able, SLOW = 0.02, STOREY = 1.3, BACK = -0.12, STOPS = 2, /** What flies for longer than this, in seconds, has been forgotten. */ FORGOT = 15, /** How far round itself a flying thing meets others, and round a lying part a ride meets it, in metres. */ BRUSHES = 0.55, LIES = 0.35, AGAIN = 0.5, EDGE = 0.7, /** How fast something falls that he shot down, in m/s. */ TIPS = 2.5, /** How high the nose of a ride meets a wall, and how far before it. */ RAMS = 1.1, REACHES = 2.5, SOUND = { metal: ["blow metal", "dent"], wood: ["axe wall", "dent"], glass: ["glass", "crash"] } as const;
+const { sneezes } = able, SLOW = 0.02, STOREY = 1.3, BACK = -0.12, STOPS = 2, /** What flies for longer than this, in seconds, has been forgotten. */ FORGOT = 15, /** How far round itself a flying thing meets others, and round a lying part a ride meets it, in metres. */ BRUSHES = 0.55, /** It is seen so many seconds before it touches, for the worker is a picture or two ahead. */ SOON = 0.05, LIES = 0.35, AGAIN = 0.5, EDGE = 0.7, /** How fast something falls that he shot down, in m/s. */ TIPS = 2.5, /** How high the nose of a ride meets a wall, and how far before it. */ RAMS = 1.1, REACHES = 2.5, SOUND = { metal: ["blow metal", "dent"], wood: ["axe wall", "dent"], glass: ["glass", "crash"] } as const;
 /** What stands in the streets gives way to a ride that is heavy and fast enough, lies there, and stands again when he has been away. */
 export const crashes = (site: Site) => {
   const fallen: Fallen[] = [], spare = new Map<string, THREE.InstancedMesh[]>(), { say, wants } = recorded(sounds());
@@ -60,7 +60,7 @@ export const crashes = (site: Site) => {
   const flies = (stuff: NonNullable<ReturnType<Site["things"]>>, f: Fallen, which: readonly number[], speed: number, way: number, heavy: number): boolean => {
     const from = f.places ?? f.parts.map(({ place }) => place), solid = which.filter((k) => boxes(stuff, f.parts[k].shape).length > 0), all = f.parts.filter((p) => boxes(stuff, p.shape).length > 0).length;
     if (!solid.length) return false;
-    const [x, y] = [from[solid[0]][12], -from[solid[0]][14]], made = flight(site.throws, solid.map((k) => ({ place: from[k], slabs: boxes(stuff, f.parts[k].shape) })), (kilosOf(f.thing.name) * solid.length) / all, f.rule.does, { speed, dx: Math.cos(way), dy: Math.sin(way), heavy }, site.level(x, y) ?? 0, () => uni.uT.value);
+    const [x, y] = [from[solid[0]][12], -from[solid[0]][14]], made = flight(site.throws, solid.map((k) => ({ place: from[k], slabs: boxes(stuff, f.parts[k].shape) })), (kilosOf(f.thing.name) * solid.length) / all, f.rule.does, { speed, dx: Math.cos(way), dy: Math.sin(way), heavy }, site.level(x, y) ?? 0);
     if (!made) return false;
     f.places ??= f.parts.map(({ place }) => Float32Array.from(place));
     Object.assign(f, { flight: made, flies: solid, since: uni.uT.value });
@@ -85,11 +85,11 @@ export const crashes = (site: Site) => {
   };
   /** A flying thing brings down what stands in its way, as far as its speed is good for. */
   const knocks = (stuff: NonNullable<ReturnType<Site["things"]>>, f: Fallen): void => {
-    const { x, y, speed } = f.flight!.now, kilo = kilosOf(f.thing.name);
+    const { now } = f.flight!, speed = Math.hypot(now.vx, now.vy), x = now.x + now.vx * SOON, y = now.y + now.vy * SOON, kilo = kilosOf(f.thing.name);
     if (!fellsToo(kilo, speed, 0.1)) return;
     for (const thing of stuff.near(x, y, BRUSHES)) {
       const rule = thing === f.thing || stuff.isDown(thing) ? null : ruleOf(thing.name, thing.x, thing.y), p = nearestOf(thing, x, y);
-      if (rule && Math.hypot(p.x - x, p.y - y) < BRUSHES + p.r && fellsToo(kilo, speed, rule.holds)) { fells(stuff, thing, rule, speed / 2, Math.atan2(p.y - f.thing.y, p.x - f.thing.x), { innocent: f.innocent, heavy: kilo }); return; }
+      if (rule && Math.hypot(p.x - x, p.y - y) < BRUSHES + p.r && fellsToo(kilo, speed, rule.holds)) { fells(stuff, thing, rule, speed / 2, Math.atan2(now.vy, now.vx), { innocent: f.innocent, heavy: kilo }); return; }
     }
   };
   /** What lies in the way of a ride is hit once more. */

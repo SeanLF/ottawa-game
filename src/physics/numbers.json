@@ -1,7 +1,8 @@
 {
   "world": { "gravity": 9.81, "step": 0.016667, "most": 5, "moves": 0.16, "turns": 6, "eases": 0.3, "longest": 0.1 },
   "dolls": { "alive": 12, "tone": 0.22, "calm": 0.25, "rests": 0.3, "tires": 2.2, "most": 9, "grip": 1.2, "turns": 1.6, "pulls": 1.6, "slows": 0.35, "swing": 0.02, "whips": 1.4 },
-  "things": { "alive": 60, "grip": 0.65, "bounce": 0.12, "slows": 0.08, "turns": 0.45, "calm": 0.12, "spins": 0.35, "rests": 0.4, "most": 9, "least": 0.02, "deep": 0.6, "meets": 1.4 },
+  "things": { "alive": 60, "grip": 0.65, "bounce": 0.12, "slows": 0.3, "turns": 0.8, "calm": 0.12, "spins": 0.35, "rests": 0.4, "most": 9, "least": 0.02, "deep": 0.6, "sinks": 0.04, "rises": 1.5, "meets": 1.4 },
+  "posts": { "high": 3, "grip": 0.6, "near": 5 },
   "floor": { "side": 8, "cells": 20, "grip": 1.2, "wall": 0.16, "high": 6, "near": 2, "keeps": 24 },
   "rides": {
     "grip": 0.35, "gives": 0, "light": 500, "gap": 0.2, "deep": 1.6,

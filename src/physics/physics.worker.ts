@@ -16,7 +16,7 @@ void R.init().then(() => {
       case "leave": all.leave(data.slot); return;
       case "tick": {
         const from = performance.now(), { out } = data;
-        all.step(data.dt, data.rides);
+        all.step(data.dt, data.rides, data.posts);
         all.write(out);
         scope.postMessage({ did: "poses", out, ms: performance.now() - from, wants: [...all.floor.wants.values()] }, [out.buffer as ArrayBuffer]);
       }
