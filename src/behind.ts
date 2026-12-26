@@ -4,6 +4,6 @@ export const behind = () => {
   let due = 0;
   return {
     rests: (now: number, covered: boolean): boolean => { if (!covered) due = now + SETTLES; return covered && now < due; },
-    took: (now: number, ms: number): void => { due = Math.max(due, now + Math.max(LEAST, ms * SHARE)); },
+    took: (now: number, ms: number): void => { due = Math.max(due, now + ms + Math.max(LEAST, ms * SHARE)); },
   };
 };
