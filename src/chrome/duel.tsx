@@ -6,7 +6,7 @@ import { bind, useView } from "./view";
 export interface Duelling { lock: "none" | "takes" | "on"; missiles: readonly [now: number, of: number]; flares: readonly [now: number, of: number]; /** Which wave of how many, when there is more than one. */ wave: readonly [now: number, of: number] | null; /** One is after him. */ warned: boolean; /** Nobody may shoot here. */ quiet: boolean }
 const Row = ({ says, action, symbol, now, of, calls = false }: { says: string; action: string; symbol: string; now: number; of: number; calls?: boolean }) => (
   <div role="img" aria-label={`${says}: ${now} of ${of}`} className={cn("flex items-center gap-1.5 rounded-full px-2 py-1 transition-colors duration-150", calls && "bg-[#ff453a]/75")}>
-    <Keys action={action} className="h-5 min-w-5 text-xs" />
+    <Keys action={action} className="h-5 min-w-5 bg-white/90 text-xs text-black" />
     <span className="flex gap-0.5">{Array.from({ length: of }, (_, k) => <Sf key={k} name={symbol} className={cn("size-3.5 transition-opacity duration-150", k >= now && "opacity-25")} />)}</span>
   </div>
 );
@@ -22,7 +22,7 @@ export const Duel = () => {
         <Sf ref={bind("duel way")} name="location.north.fill" className="size-7" />
         <b ref={bind("duel far")} className="info absolute top-full left-1/2 -translate-x-1/2 text-sm whitespace-nowrap text-white tabular-nums" />
       </div>
-      <div className="info absolute bottom-6 left-1/2 flex -translate-x-1/2 items-center gap-3 text-sm font-semibold whitespace-nowrap max-sm:bottom-(--foot)">
+      <div className="info absolute bottom-20 left-1/2 flex -translate-x-1/2 items-center gap-3 text-sm font-semibold whitespace-nowrap max-sm:bottom-[calc(var(--foot)+3.5rem)]">
         <Row says="Missiles" action="missile" symbol="location.north.fill" now={now.missiles[0]} of={now.missiles[1]} />
         <Row says="Flares" action="flares" symbol="sparkles" now={now.flares[0]} of={now.flares[1]} calls={now.warned} />
         {now.quiet && <span>Nobody shoots here</span>}
