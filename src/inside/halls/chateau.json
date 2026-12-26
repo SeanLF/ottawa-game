@@ -17,11 +17,11 @@
   ],
   "rooms": [
     {"id":"entrance","name":"Entrance","level":0,"box":[-9,1.7,9,5.4],"high":4.4,"walls":"stone","floor":"marble","ceiling":{"kind":"beams","across":6,"along":1,"deep":0.3},"foot":0.3},
-    {"id":"lobby","name":"Lobby","level":0,"box":[-7.5,6.4,7.5,20.4],"high":8.2,"walls":"plaster","panel":4.7,"floor":"marble","ceiling":{"kind":"beams","across":3,"along":3,"deep":0.6},"courses":[7.6],"foot":0.3,"stand":{"at":[0,7.6],"turn":90,"tilt":4}},
+    {"id":"lobby","name":"Lobby","level":0,"box":[-7.5,6.4,7.5,20.4],"high":8.2,"walls":"plaster","panel":4.7,"floor":"marble","ceiling":{"kind":"beams","across":3,"along":3,"deep":0.6},"courses":[7.6],"foot":0.3,"stand":{"at":[0,7.6],"turn":90,"tilt":0.07}},
     {"id":"desk","name":"Front desk","level":0,"box":[-17.5,6.4,-8.5,20.4],"high":4.7,"walls":"plaster","panel":3.1,"floor":"marble","ceiling":{"kind":"beams","across":2,"along":3,"deep":0.3},"foot":0.3,"stand":{"at":[-9.6,13.4],"turn":180}},
     {"id":"hall","name":"Elevator hall","level":0,"box":[-17.5,21.4,19.2,28.4],"high":4.7,"walls":"stone","floor":"marble","ceiling":{"kind":"beams","across":8,"along":1,"deep":0.34},"foot":0.3},
     {"id":"reading","name":"Reading Lounge","level":1,"box":[9.6,6.4,19.6,20.4],"high":5.6,"walls":"plaster","panel":3.4,"floor":"carpet","ceiling":{"kind":"tray","border":1.2,"deep":0.25},"courses":[5.2],"foot":0.2,"dress":"ruby","stand":{"at":[10.4,13.4],"turn":0}},
-    {"id":"zoe","name":"Zoe's Lounge","level":1,"box":[20.6,4.4,34.6,20.4],"high":7.4,"walls":"plaster","panel":1.1,"floor":"marble","ceiling":{"kind":"glass","low":4.6,"bay":1.75},"foot":0.2,"stand":{"at":[21.6,12.4],"turn":0,"tilt":6}},
+    {"id":"zoe","name":"Zoe's Lounge","level":1,"box":[20.6,4.4,34.6,20.4],"high":7.4,"walls":"plaster","panel":1.1,"floor":"marble","ceiling":{"kind":"glass","low":4.6,"bay":1.75},"foot":0.2,"stand":{"at":[21.6,12.4],"turn":0,"tilt":0.10}},
     {"id":"passage","name":"Passage","level":0,"box":[8,29.4,12.4,46],"high":4.2,"walls":"plaster","panel":1,"floor":"carpet","ceiling":{"kind":"tray","border":0.6,"deep":0.18},"foot":0.2},
     {"id":"foyer","name":"Ballroom foyer","level":0,"box":[2,47,19,58],"high":4.7,"walls":"plaster","panel":1,"floor":"marble","ceiling":{"kind":"beams","across":3,"along":3,"deep":0.3},"foot":0.3},
     {"id":"french","name":"French Corridor","level":0,"box":[-32,52,1,56.6],"high":4.4,"walls":"plaster","panel":0.9,"floor":"wood","ceiling":{"kind":"beams","across":6,"along":1,"deep":0.22},"foot":0.2,"stand":{"at":[-0.4,54.3],"turn":180}},

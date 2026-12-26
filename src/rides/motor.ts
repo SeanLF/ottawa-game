@@ -1,8 +1,9 @@
+import { tucked } from "./stopsign";
 import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { uni } from "../core";
-import { busTake } from "../transit/take";
+import { busModels } from "../transit/take";
 import { beacons } from "../beacons";
 import { workLights, WORKS_LIST } from "../street/works";
 import { lever } from "../crawler.ts";
@@ -21,7 +22,7 @@ import { beside, lowered } from "./window.ts";
 const LISTS = ["index", "school-1", "police-1", "rescue-1", WORKS_LIST, "machines-4"], SMOOTH = 8, SLOW = 0.2, BRAKES = -0.9;
 /** The makes of the street, each from the list it stands in. */
 let makes: Promise<Vehicle[]> | null = null;
-const listed = (): Promise<Vehicle[]> => (makes ??= Promise.all(LISTS.map(async (name) => { const r = await fetch(`/models/rides/${name}.json?3`); if (!r.ok) throw new Error(`${name}.json ${r.status}`); return r.json() as Promise<Vehicle[]>; })).then((all) => [...all.flat(), busTake.coach]));
+const listed = (): Promise<Vehicle[]> => (makes ??= Promise.all(LISTS.map(async (name) => { const r = await fetch(`/models/rides/${name}.json?3`); if (!r.ok) throw new Error(`${name}.json ${r.status}`); return r.json() as Promise<Vehicle[]>; })).then((all) => [...all.flat(), ...busModels]));
 /** Anything with an engine that he drives: the same model, paint and wheels as in the traffic. */
 export const motor = async (scene: THREE.Scene, { model, paint = "#8d9499", knock }: Wheels): Promise<Drawer> => {
   const make = (await listed()).find((v) => v.id === model);
@@ -29,6 +30,7 @@ export const motor = async (scene: THREE.Scene, { model, paint = "#8d9499", knoc
   dressed(paint);
   const plough = make.lamps !== undefined && make.lamps.length > 0, { cars, shade, shapeAt, shadeAt, harm } = await garage(scene, new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), [make], 1, plough), base = make.base ?? (make.front - make.rear) * 0.6, reach = [make.front * 0.62, make.rear * 0.62];
   const place = new THREE.Matrix4(), tilt = new THREE.Matrix4(), turn = new THREE.Quaternion(), dive = new THREE.Quaternion(), at = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1), up = new THREE.Vector3(0, 1, 0), side = new THREE.Vector3(1, 0, 0), tone = new THREE.Vector4(), colour = new THREE.Color();
+  tucked(cars.geometry, make.id);
   const panes = models.get(make.id)?.panes ?? [], glass = beside(panes), down = lowered();
   const lamps = model === "tow-truck" ? beacons(scene) : null;
   let his: Awaited<ReturnType<typeof arm>> | null = null, asked = false;

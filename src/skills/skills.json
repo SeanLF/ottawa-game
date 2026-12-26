@@ -18,7 +18,7 @@
       "gains": [{ "what": "pace", "each": 0.035, "says": "top speed" }, { "what": "turn", "each": 0.03, "says": "grip in bends" }],
       "lines": { "1": "The horse has agreed to learn your name.", "5": "The horse now laughs at your jokes. Do not read too much into it.", "10": "The horse would like you to know that you may stay." } },
     { "id": "driving", "says": "Driving", "symbol": "steeringwheel", "how": "Drive anything with an engine.",
-      "deeds": [{ "event": "rode", "kinds": ["car", "truck", "tractor", "garbage-truck", "dump-truck", "timber-truck", "tow-truck", "farm-tractor", "bus", "motorcycle", "snowmobile"], "points": 0.1, "fresh": 200 }, { "event": "trained", "kinds": ["driving"], "points": 1, "fresh": 200 }],
+      "deeds": [{ "event": "rode", "kinds": ["car", "truck", "tractor", "garbage-truck", "dump-truck", "timber-truck", "tow-truck", "farm-tractor", "bus", "articulated", "motorcycle", "snowmobile"], "points": 0.1, "fresh": 200 }, { "event": "trained", "kinds": ["driving"], "points": 1, "fresh": 200 }],
       "gains": [{ "what": "pace", "each": 0.03, "says": "power" }, { "what": "turn", "each": 0.03, "says": "grip in bends" }],
       "lines": { "1": "You found second gear. It was next to first.", "5": "You now park as if somebody were watching.", "10": "The road has started to move out of your way. So has everybody on it." } },
     { "id": "flying", "says": "Flying", "symbol": "bird.fill", "how": "Be up in the air and go somewhere.",

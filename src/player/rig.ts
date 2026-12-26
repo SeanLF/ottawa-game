@@ -3,7 +3,7 @@ import type { Post } from "../room.ts";
 import { reach, swings } from "./reach.ts";
 import shots from "./shots.json" with { type: "json" };
 
-export type Shot = "eyes" | "walk" | "bike" | "board" | "car" | "truck" | "log" | "fly" | "photo" | "down" | "thrown";
+export type Shot = "eyes" | "walk" | "bike" | "board" | "boat" | "launch" | "car" | "truck" | "articulated" | "log" | "fly" | "photo" | "down" | "thrown";
 export const lens = shots.lens;
 interface Pose { x: number; y: number; z: number; look: number; tilt: number; lean: number; /** The whole picture leans this far, whatever the shot. */ rolls?: number; speed: number; shot: Shot; zoom: number | null; wide: number; /** He sits or is held down, so the camera may go round him. */ sits?: boolean; /** In place of the row of the shot. */ own?: { back: number; up: number; wide: number } | null }
 interface Around { walls: readonly number[]; /** The sides of what drives around him, see `flanks`. */ sides?: readonly number[]; ground: (x: number, y: number) => number; posts: readonly Post[]; lid: (x: number, y: number) => number | null }

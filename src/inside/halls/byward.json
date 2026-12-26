@@ -18,7 +18,7 @@
   "lined": "wood",
   "levels": [{"level":0,"z":0}],
   "rooms": [
-    {"id":"hall","name":"Market hall","level":0,"box":[-7.75,0.9,7.8,87.95],"high":11.2,"walls":"stone","floor":"marble","ceiling":{"kind":"trusses","low":7.4,"bays":20},"foot":0.2,"stand":{"at":[0,3.2],"turn":90,"tilt":4}}
+    {"id":"hall","name":"Market hall","level":0,"box":[-7.75,0.9,7.8,87.95],"high":11.2,"walls":"stone","floor":"marble","ceiling":{"kind":"trusses","low":7.4,"bays":20},"foot":0.2,"stand":{"at":[0,3.2],"turn":90,"tilt":0.07}}
   ],
   "ways": [],
   "stairs": [],

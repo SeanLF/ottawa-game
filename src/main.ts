@@ -76,7 +76,7 @@ import { passes } from "./player/room";
 import { pistes } from "./pistes";
 import { self } from "./player/self";
 import { planes } from "./planes";
-import { calling } from "./rides/call";
+import { calling, signal } from "./rides/call";
 import { paving } from "./rides/paving";
 import { views } from "./player/views";
 import { chalk } from "./drawn/chalk";
@@ -145,6 +145,8 @@ import type { Through } from "./through/open";
 import { dig, part, passages, roofAt } from "./under";
 import type { Dug } from "./under/dig";
 import { waterside } from "./water/life";
+import { marks as onWater } from "./water/marks.ts";
+import { driverOf } from "./taking/drivers.ts";
 import { pondAt } from "./water/skateway";
 import { events } from "./events";
 import { barred, frozen, iceAt } from "./rinks/ice";
@@ -255,12 +257,16 @@ const seats = late("seats", started().then(() => terrace(scene, () => stuff.now?
 const flags = late("flags", embassies(scene, land, POLES.map((p) => ({ ...p, country: "ca" }))));
 const drawn = late("drawn", started().then(() => pause(1200)).then(() => chalk(scene, blocks, land)));
 const painted = late("painted", started().then(() => pause(900)).then(() => murals(scene, blocks, land.height)));
-const canal = late("canal", started().then(() => waterside(life, { snow: () => day.air().snow, month: () => world.get().month })));
+/** What water shows of what falls in and what drives on it. */
+const ripples = onWater(scene);
+/** Open water that somebody can fall into: not the ice of winter, and not the river under a bridge that he stands on. */
+const openWater = (x: number, y: number): number | null => { if (uni.uSeason.value.x >= 0.5) return null; const at = land.wet(x, y); return at !== null && (levelAt(floor, x, y) ?? at) < at + 1 ? at : null; };
+const canal = late("canal", started().then(() => waterside(life, { wet: land.wet, solid: land.solid, height: land.height, deck: deckAt, wake: ripples.wake, snow: () => day.air().snow, month: () => world.get().month })));
 const feasts = late("events", started().then(() => events(life, props, land.height)));
 frozen.canal = land.wet;
 const rink = late("rinks", started().then(() => rinks(life, land.height)));
 const sport = late("courts", started().then(() => import("./courts")).then(({ courts }) => courts(life, land.height, () => day.air().rain, { camera, seize: (to) => pointer.seize(to), speed: () => walker.speed() })));
-const wheels = late("wheels", started().then(() => pause(500)).then(() => traffic(life, { ...floor, people: () => { const now = crowd.now; const birds = animals.now?.crossing() ?? []; return now ? (now.herd.length || birds.length ? [...now.people, ...now.herd.flatMap(bulk), ...birds] : now.people) : []; }, drives: (r) => takes.drives(r), his: () => { const { ride, face } = walker.pose(); return ride && taken.now ? { ...takes.body(ride), face, serves: taken.now.model in sirens } : null; }, alight: (id, at, from, model) => { const p = crowd.now?.alight(id, at); if (p && !takes.enlist(p, model)) runaway.from(p, from); }, swept: frost.swept, buses: () => [...(buses.now?.rides ?? []), ...frost.small(), ...walker.train()] })));
+const wheels = late("wheels", started().then(() => pause(500)).then(() => traffic(life, { ...floor, people: () => { const now = crowd.now; const birds = animals.now?.crossing() ?? []; return now ? (now.herd.length || birds.length ? [...now.people, ...now.herd.flatMap(bulk), ...birds] : now.people) : []; }, drives: (r) => takes.drives(r), his: () => { const { ride, face } = walker.pose(); return ride && taken.now ? { ...takes.body(ride), joint: taken.now.joint, face, serves: taken.now.model in sirens || signal.halts > 0, halts: signal.halts } : null; }, alight: (id, at, from, model) => { const p = crowd.now?.alight(id, at); if (p && !takes.enlist(p, model)) runaway.from(p, from); }, swept: frost.swept, buses: () => [...(buses.now?.rides ?? []), ...frost.small(), ...walker.train()] })));
 const buses: { now: Transit | null } = late("buses", started().then(() => transit(scene, { ...floor, crowd: () => crowd.now?.people ?? null, cars: () => wheels.now?.rides ?? [], lights: () => wheels.now?.lights ?? null })));
 const groomed = late("pistes", started().then(() => pause(3000)).then(() => pistes(scene, land.height)));
 const flights = late("planes", started().then(() => pause(1500)).then(() => planes(scene, camera, land.height, (x, y) => beyond.now?.there(x, y) ?? false)));
@@ -289,7 +295,8 @@ const crashed = (() => {
     slides: (box) => wheels.now?.slides(box) ?? null, heavy, speed: (box) => { const v = (box as { v?: number }).v ?? 0; return { vx: box.dx * v, vy: box.dy * v }; },
     others: () => [...(wheels.now?.rides ?? []), ...(wheels.now?.stands() ?? []), ...(buses.now?.rides ?? [])] as Other[],
     world: tumbling, people: () => (crowd.now?.people ?? []).filter((p) => !crowd.now?.parts.get(p)?.told), free: (x, y) => !land.solid(x, y),
-    met: (a, b, at, into) => { bang([a, b], b, at, into); }, now: () => uni.uT.value,
+    met: (a, b, at, into) => { bang([a, b], b, at, into); }, now: () => uni.uT.value, wet: openWater,
+    leaves: (box, at) => { const { model = "", own } = box as { model?: string; own?: number }, face = Math.atan2(at.y - (box as Other).y, at.x - (box as Other).x), p = own === undefined ? null : crowd.now?.alight(driverOf(model, own, false).body, { ...at, face }); if (p) tumbling.soaks(p); },
   });
   /** For something as heavy as a truck a car is no hindrance, and nothing else notes that it was hit. */
   const met = (box: object, him: { vx: number; vy: number; face: number; spin: number }, at: { x: number; y: number }, n: { x: number; y: number }): ReturnType<typeof cars.met> => {
@@ -300,7 +307,7 @@ const crashed = (() => {
   return { ...cars, met };
 })();
 const site: Stage = { yard: (x, y, far) => gardens.now?.car(x, y, far) ?? null, under: (x, y) => soil.under(x, y), mall: halls, house: () => walker.indoors(), howLow: () => crouched().much, floorLevel: () => (mall.now?.holds() ? me.indoors ?? null : null), walks: () => gameWalks, roads: ways, water: (x, y) => land.wet(x, y) !== null, highway: (x, y) => shutAt(x, y, floor.height(x, y) ?? 0), crowd: () => crowd.now, built: (x, y) => land.at(x, y) !== undefined, player: () => (inDoors() || me.lift > 3 ? null : { x: me.x, y: me.y, still: walker.speed() < 0.2, rides: walker.pose().ride !== null }), free: (x, y) => !land.solid(x, y) && dry(floor, x, y), shops: (x, y) => blocks.get(`${Math.floor(x / CELL)},${Math.floor(y / CELL)}`)?.signs ?? [],
-  view: { scene, camera, breaks: { struck: (from, to, reach) => (inDoors() ? null : knocks.struck(from, to, reach)), pane: (at, to, much) => (inDoors() ? null : knocks.pane(at, to, much)), warms: () => { knocks.warms(); } }, hit: (px, py) => hit(px, py), ray: (from, way, far) => ray(from, way, far), seize: (to) => pointer.seize(to), wall, push: (dx, dy) => { if (passes(wall, me.x, me.y, me.x + dx, me.y + dy)) { me.x += dx; me.y += dy; } }, warm: async (things, room = scene) => { for (const o of things) await renderer.compileAsync(o, camera, room); } }, street: () => wheels.now, pose: walker.pose, turn: walker.turn, throws: walker.throws, pushes: walker.pushed, rises: walker.rises, machines: frost.small, lends: frost.lends, above: { top: (x, y) => (land.height(x, y) ?? 0) + Math.max(0, land.roof(x, y)), covered: () => { const { z } = walker.pose(), over = [deckAt(me.x, me.y), past() ? null : overAt(me.x, me.y)]; return inDoors() || roofAt(me.x, me.y, z) !== null || over.some((lid) => lid !== null && lid > z + 2); }, buses: () => coaches(buses.now?.rides ?? []) }, brings: (x, y) => leave(x, y), docks: (to) => { walker.binds(to !== null); if (to) { Object.assign(me, { x: to.x, y: to.y, lift: 0, indoors: to.level, tilt: 0 }); walker.stand(to.z); walker.turn(to.look); } }, rolling: () => [...(wheels.now?.rides ?? []), ...(buses.now?.rides ?? []), ...frost.small()], stands: stands(() => stuff.now?.list), ground: (x, y) => land.height(x, y) ?? me.lift, posts: land.posts }, play = games(site), takes = taking(site, (x, y) => buses.now?.offers(x, y) ?? []);
+  view: { scene, camera, breaks: { struck: (from, to, reach) => (inDoors() ? null : knocks.struck(from, to, reach)), pane: (at, to, much) => (inDoors() ? null : knocks.pane(at, to, much)), warms: () => { knocks.warms(); } }, hit: (px, py) => hit(px, py), ray: (from, way, far) => ray(from, way, far), seize: (to) => pointer.seize(to), wall, push: (dx, dy) => { if (passes(wall, me.x, me.y, me.x + dx, me.y + dy)) { me.x += dx; me.y += dy; } }, warm: async (things, room = scene) => { for (const o of things) await renderer.compileAsync(o, camera, room); } }, street: () => wheels.now, pose: walker.pose, turn: walker.turn, throws: walker.throws, pushes: walker.pushed, rises: walker.rises, machines: frost.small, lends: frost.lends, above: { top: (x, y) => (land.height(x, y) ?? 0) + Math.max(0, land.roof(x, y)), covered: () => { const { z } = walker.pose(), over = [deckAt(me.x, me.y), past() ? null : overAt(me.x, me.y)]; return inDoors() || roofAt(me.x, me.y, z) !== null || over.some((lid) => lid !== null && lid > z + 2); }, buses: () => coaches(buses.now?.rides ?? []) }, brings: (x, y) => leave(x, y), docks: (to) => { walker.binds(to !== null); if (to) { Object.assign(me, { x: to.x, y: to.y, lift: 0, indoors: to.level, tilt: 0 }); walker.stand(to.z); walker.turn(to.look); } }, rolling: () => [...(wheels.now?.rides ?? []), ...(buses.now?.rides ?? []), ...frost.small()], stands: stands(() => stuff.now?.list), ground: (x, y) => land.height(x, y) ?? me.lift, posts: land.posts }, play = games(site), takes = taking(site, (x, y) => buses.now?.offers(x, y) ?? [], { canal: () => canal.now, board: walker.sit });
 const bars = drinking({ walker, counter: () => { const at = indoor?.at()?.till(walker.eye() ?? 0); return at?.kind === "bar" && !serves(at); }, signs: () => (past() ? aged.now?.up.values() ?? [] : [...blocks.values()].filter((b) => Math.hypot(b.i * CELL + HALF - me.x, b.j * CELL + HALF - me.y) < CELL * 1.2)), ground: (x, y) => land.height(x, y), free: site.free, fade: cutting, leaves: () => takes.law.leaves() });
 const city = growth(blocks, { raise: async (i, j, was) => { const [marks, kinds] = await known; await laid.catch(() => null); return doors.block(await raise(i, j, { scene, marks, kinds, books: put.books, at: (x, y) => blocks.get(`${x},${y}`), read: (lot) => homes.draws(lot) && !put.books.redone(lot.own) }, was), was !== undefined); }, raze: (b) => raze(b, scene), goal: walker.trip, speed: walker.drift, covered: () => curtain.phase !== "open" });
 
@@ -551,6 +558,7 @@ tumbling.begins({
   height: (x, y) => levelAt(floor, x, y) ?? 0,
   walls: (x, y) => wallsNear(walker.walls(), x, y, (levelAt(floor, x, y) ?? 0) + 0.5),
   posts: land.posts,
+  wet: openWater, splashes: ripples.splash,
   free: (x, y) => !land.solid(x, y) && !walker.drowned(x, y),
   wheeled: () => [wheels.now?.rides ?? [], buses.now?.rides ?? [], frost.small(), halted()],
   his: () => { const { ride, x, y, z, face, goes } = walker.pose(), body = ride ? takes.body(ride) : null; return ride && body?.steel ? { of: walker, model: ride, x, y, z, face, vx: goes.x, vy: goes.y, front: body.front, rear: body.rear, wide: body.wide, heavy: weightOf(ride) } : null; },
@@ -577,7 +585,7 @@ const LIFE: readonly { name: string; out: boolean; part: (dt: number, out: boole
   { name: "bars", out: false, part: (dt) => { bars.step(dt); } },
   { name: "emotes", out: false, part: (dt) => { emotes.step(dt); } },
   { name: "witness", out: true, part: () => { witness.step(); } },
-  { name: "falls", out: true, part: (dt) => { if (crowd.now) tumbling.joins(crowd.now); crashed.step(); tumbling.step(dt); } },
+  { name: "falls", out: true, part: (dt) => { if (crowd.now) tumbling.joins(crowd.now); crashed.step(); tumbling.step(dt); ripples.step(me); } },
   { name: "wild", out: true, part: (dt) => { animals.now?.step(dt); } },
   { name: "crowd", out: true, part: (dt) => { crowd.now?.step(dt); } },
   { name: "music", out: false, part: () => { band({ style: world.get().style, leaves: takes.law.leaves() }); } },

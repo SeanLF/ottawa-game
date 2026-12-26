@@ -1,14 +1,17 @@
 import type * as Rapier from "@dimforge/rapier3d-compat";
 import { type Engine, THING } from "./groups.ts";
 import numbers from "./numbers.json" with { type: "json" };
+import { buoys, type Dips, dipsOf, type Level } from "./water.ts";
 
 type Three = readonly [number, number, number];
 /** One stiff piece of a thing as it stands: its middle from the middle of the thing, half its size, its turn as four numbers, and its share of the weight. */
 export type Box = readonly [x: number, y: number, z: number, wide: number, high: number, deep: number, a: number, b: number, c: number, w: number, share: number];
 /** Something that is knocked over or thrown, in scene metres. `at` is its middle, `hit` the spot that the blow meets, and `speed` how fast the blow makes that spot. */
-export interface Thrown { at: Three; boxes: readonly Box[]; kilos: number; speed: Three; hit: Three }
-const own = numbers.things;
-interface Body { body: Rapier.RigidBody; age: number; calm: number; lies: boolean; /** The last ground that is known under it, and how near its middle can come to that. */ ground: number; least: number; /** The corners of its boxes, from its middle, and how far the furthest is. */ rim: Float32Array; reach: number }
+export interface Thrown { at: Three; boxes: readonly Box[]; kilos: number; speed: Three; hit: Three; /** Its weight as a share of the water it pushes away: what is over one sinks. */ dense?: number }
+/** What fills with water, and from which end. */
+export interface Fills { over: number; nose: number }
+const own = numbers.things, sea = numbers.water;
+interface Body { body: Rapier.RigidBody; age: number; calm: number; lies: boolean; /** The last ground that is known under it, and how near its middle can come to that. */ ground: number; least: number; /** The corners of its boxes, from its middle, and how far the furthest is. */ rim: Float32Array; reach: number; dips: Dips; /** How much of it is under water, and since when. */ wet: number; soaked: number; fills?: Fills }
 type Point = { at: { x: number; y: number; z: number } };
 /** The corners of its boxes that a ride can meet, and the lowest of all. */
 const feet = ({ at, boxes }: Thrown): { low: number; points: Point[]; rim: Float32Array } => {
@@ -20,7 +23,7 @@ const reachOf = (rim: Float32Array): number => { let far = 0; for (let k = 0; k 
 export const under = (x: number, z: number, vx: number, vz: number, reach: number): [number, number, number, number] => [Math.min(x, x + vx) - reach, Math.min(z, z + vz) - reach, Math.abs(vx) + 2 * reach, Math.abs(vz) + 2 * reach];
 export const longOf = ({ boxes }: Pick<Thrown, "boxes">): number => Math.max(...boxes.map(([x, y, z, wide, high, deep]) => Math.hypot(x, y, z) + Math.hypot(wide, high, deep)));
 /** What stands in the streets, once it has been hit. */
-export const things = (R: Engine, world: Rapier.World, floor: (x: number, z: number) => number | null) => {
+export const things = (R: Engine, world: Rapier.World, floor: (x: number, z: number) => number | null, water: Level = () => null) => {
   const all = new Map<number, Body>(), fresh = new Map<number, Point[]>(), awake = (): Body[] => [...all.values()].filter((b) => !b.lies);
   /** The thin end of a post would slip through the ground, which is a mere surface, and stay stuck in it. */
   const lifts = ({ body, rim }: Body): void => {
@@ -43,7 +46,7 @@ export const things = (R: Engine, world: Rapier.World, floor: (x: number, z: num
     alive: (): number => awake().length,
     /** Once, before its first step: out of whatever is already in it. */
     shifts: (frees: (points: readonly Point[]) => { x: number; z: number }): void => { for (const [slot, points] of fresh) { const by = frees(points), { body } = all.get(slot)!, p = body.translation(); if (by.x || by.z) body.setTranslation({ x: p.x + by.x, y: p.y, z: p.z + by.z }, true); } fresh.clear(); },
-    begin: (slot: number, thing: Thrown): void => {
+    begin: (slot: number, thing: Thrown, fills?: Fills): void => {
       drop(slot);
       const { at, boxes, kilos, speed, hit } = thing, { low, points, rim } = feet(thing), body = world.createRigidBody(R.RigidBodyDesc.dynamic().setTranslation(...at).setLinearDamping(own.slows).setAngularDamping(own.turns).setCcdEnabled(true)), whole = boxes.reduce((sum, b) => sum + b[10], 0);
       for (const [x, y, z, wide, high, deep, a, b, c, w, share] of boxes) world.createCollider(R.ColliderDesc.cuboid(Math.max(own.least, wide), Math.max(own.least, high), Math.max(own.least, deep)).setTranslation(x, y, z).setRotation({ x: a, y: b, z: c, w }).setMass((kilos * share) / whole).setFriction(own.grip).setRestitution(own.bounce).setCollisionGroups(THING), body);
@@ -51,10 +54,19 @@ export const things = (R: Engine, world: Rapier.World, floor: (x: number, z: num
       const v = body.linvel(), w = body.angvel(), [i, j, l] = [hit[0] - at[0], hit[1] - at[1], hit[2] - at[2]], much = Math.hypot(...speed), there = (v.x + w.y * l - w.z * j) * speed[0] + (v.y + w.z * i - w.x * l) * speed[1] + (v.z + w.x * j - w.y * i) * speed[2], by = there > 0 ? Math.min(1, (much * much) / there) : 1;
       body.setLinvel({ x: v.x * by, y: v.y * by, z: v.z * by }, true);
       body.setAngvel({ x: w.x * by, y: w.y * by, z: w.z * by }, true);
-      all.set(slot, { body, age: 0, calm: 0, lies: false, ground: low, least: Math.max(own.least, Math.min(...boxes.map((b) => Math.min(b[3], b[4], b[5])))), rim, reach: reachOf(rim) });
+      all.set(slot, { body, age: 0, calm: 0, lies: false, ground: low, least: Math.max(own.least, Math.min(...boxes.map((b) => Math.min(b[3], b[4], b[5])))), rim, reach: reachOf(rim), dips: dipsOf(boxes.map(([x, y, z, wide, high, deep, a, b, c, w, share]) => ({ at: [x, y, z], half: [wide, high, deep], turn: [a, b, c, w], kilos: (kilos * share) / whole })), thing.dense ?? sea.things), wet: 0, soaked: 0, fills });
       fresh.set(slot, points);
     },
     fastest: (): number => { let most = 0; for (const { body, lies } of all.values()) if (!lies) { const { x, y, z } = body.linvel(); most = Math.max(most, Math.hypot(x, y, z)); } return most; },
+    /** What is in the water is lifted by it. A car fills while it floats, and first at its heavy end. */
+    before: (dt: number): void => {
+      for (const b of all.values()) {
+        if (b.lies) continue;
+        const { body, dips, reach, soaked, fills } = b, p = body.translation(), level = water(p.x, p.z);
+        b.wet = level === null || p.y - reach > level ? 0 : buoys(body, dips, water, dt, fills && ((x) => Math.min(1, (soaked / fills.over) * (x > 0 ? 1 / fills.nose : 1))));
+        if (b.wet) b.soaked += dt;
+      }
+    },
     /** After each small step: who is quiet for a while lies, and nothing goes under the street. */
     after: (dt: number): void => {
       for (const b of all.values()) {
@@ -65,7 +77,7 @@ export const things = (R: Engine, world: Rapier.World, floor: (x: number, z: num
         b.ground = known ?? b.ground;
         if (p.y < b.ground + (known === null ? b.least : -own.deep)) { b.body.setTranslation({ x: p.x, y: b.ground + (known === null ? b.least : own.deep), z: p.z }, true); b.body.setLinvel({ x: v.x * (known === null ? 1 : 0.4), y: 0, z: v.z * (known === null ? 1 : 0.4) }, true); }
         if (known !== null) lifts(b);
-        b.lies = b.calm > own.rests || b.age > own.most;
+        b.lies = b.soaked ? b.calm > own.rests || b.soaked > (b.fills?.over ?? 0) + sea.most : b.calm > own.rests || b.age > own.most;
       }
     },
     write: (out: Float32Array, at: number, row: number): void => { for (const [slot, { body, lies }] of all) { const { x, y, z } = body.translation(), q = body.rotation(), v = body.linvel(); out.set([lies ? 2 : 1, x, y, z, q.x, q.y, q.z, q.w, v.x, v.z], at + slot * row); } },

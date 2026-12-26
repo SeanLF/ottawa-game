@@ -34,6 +34,8 @@ export const signals = (scene: THREE.Scene) => {
     siren: (place: THREE.Matrix4, at2: readonly [number, number, number][]): void => {
       at2.forEach((l, k) => { const t = (uni.uT.value * 1.5 + k * 0.5) % 1, mesh = k % 2 ? blues : reds; if ((t < 0.16 || (t > 0.24 && t < 0.4)) && mesh.count < MOST) put(mesh, own.makeTranslation(at.set(...l).applyMatrix4(place))); });
     },
+    /** The red lights of a school bus that lets children off: left and right in turn. */
+    warns: (place: THREE.Matrix4, at2: readonly (readonly [number, number, number])[]): void => { at2.forEach((l, k) => { if ((uni.uT.value * 1.1 + k * 0.5) % 1 < 0.5 && reds.count < MOST) put(reds, own.makeTranslation(at.set(...l).applyMatrix4(place))); }); },
     /** `open` goes from 0 to 1. The driver sits on the left. */
     door: (place: THREE.Matrix4, open: number, tone: THREE.Color, { wide, tall }: { wide: number; tall: number }): void => {
       if (open <= 0 || doors.count >= MOST) return;

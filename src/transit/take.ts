@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { bendy } from "./joint.ts";
 import raw from "./take.json" with { type: "json" };
 
 const metres = z.number().positive();
@@ -8,12 +9,14 @@ export const busTake = z.strictObject({
   curb: z.strictObject({ first: metres, step: metres, across: metres, grace: metres }),
   says: z.literal("Steal the bus"),
 }).parse(raw);
+export const busModels = [busTake.coach, bendy];
 export interface BusSide { x: number; y: number; z: number; dx: number; dy: number; front: number; rear: number; wide: number; v: number }
 export interface BusOffer {
   key: object;
+  model: "citybus" | "bendy";
   x: number;
   y: number;
-  take: () => { x: number; y: number; z: number; face: number; own: number; door: { x: number; y: number }; passengers: string[] } | null;
+  take: () => { x: number; y: number; z: number; face: number; own: number; joint?: number; door: { x: number; y: number }; passengers: string[] } | null;
 }
 export const cabSide = (bus: BusSide, door: number, at: { x: number; y: number }, seen: number) => {
   if (Math.abs(bus.v) > busTake.pace || seen < 0.9) return null;

@@ -20,7 +20,7 @@ import { weightOf } from "../weight";
 import { lying, placed, rests } from "./fall";
 import { hard, meets, mended, type Rule, ruleOf, shots, wears, windows, type Worn } from "./rule";
 import { type Slab, slabs } from "./slabs";
-import { fellsToo, type Flight, flight, isTorn, kilosOf, type Throws } from "./thrown";
+import { denseOf, fellsToo, type Flight, flight, isTorn, kilosOf, type Throws } from "./thrown";
 
 interface Pose { x: number; y: number; z: number; face: number; ahead: number; ride: string | null }
 interface Site { things: () => Awaited<ReturnType<typeof furniture>> | null; pose: () => Pose; /** How big he is on this ride, and whether it has a body of steel. */ body: (ride: string | null) => Body & { steel: boolean }; level: (x: number, y: number) => number | null; out: () => boolean; rams: (keeps: number, into: number, side: number) => void; /** These posts of traffic lights are down. */ dims: (spots: readonly { x: number; y: number }[]) => void; scene: THREE.Scene; /** Who lets things fly. */ throws: Throws; warm: (things: readonly THREE.Object3D[]) => Promise<void>; blocks: () => ReadonlyMap<string, Block>; fronts: () => readonly Front[]; homes: () => ReturnType<typeof houses>["up"]; /** What a straight line meets first. */ ray: (from: THREE.Vector3, way: THREE.Vector3, far: number) => { x: number; y: number; z: number; kind: string } | null }
@@ -60,7 +60,7 @@ export const crashes = (site: Site) => {
   const flies = (stuff: NonNullable<ReturnType<Site["things"]>>, f: Fallen, which: readonly number[], speed: number, way: number, heavy: number): boolean => {
     const from = f.places ?? f.parts.map(({ place }) => place), solid = which.filter((k) => boxes(stuff, f.parts[k].shape).length > 0), all = f.parts.filter((p) => boxes(stuff, p.shape).length > 0).length;
     if (!solid.length) return false;
-    const [x, y] = [from[solid[0]][12], -from[solid[0]][14]], made = flight(site.throws, solid.map((k) => ({ place: from[k], slabs: boxes(stuff, f.parts[k].shape) })), (kilosOf(f.thing.name) * solid.length) / all, f.rule.does, { speed, dx: Math.cos(way), dy: Math.sin(way), heavy }, site.level(x, y) ?? 0);
+    const [x, y] = [from[solid[0]][12], -from[solid[0]][14]], made = flight(site.throws, solid.map((k) => ({ place: from[k], slabs: boxes(stuff, f.parts[k].shape) })), (kilosOf(f.thing.name) * solid.length) / all, f.rule.does, { speed, dx: Math.cos(way), dy: Math.sin(way), heavy }, site.level(x, y) ?? 0, denseOf(f.thing.name));
     if (!made) return false;
     f.places ??= f.parts.map(({ place }) => Float32Array.from(place));
     Object.assign(f, { flight: made, flies: solid, since: uni.uT.value });

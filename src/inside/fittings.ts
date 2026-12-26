@@ -10,20 +10,21 @@ import { PARLOUR } from "./parlour.ts";
 import { STATION } from "./station.ts";
 import { AIRPORT } from "./airport.ts";
 import { FAIR } from "./fair.ts";
+import { MUSEUM } from "./museum.ts";
 import type { Mason, Side } from "./mason.ts";
 import type { Point, Segment } from "./plan.ts";
 import type { Spot, Tint } from "./shell.ts";
 
-export type Stuff = "stone" | "vault" | "trim" | "marble" | "carpet" | "wood" | "metal" | "cloth" | "moss" | "ruby" | "paint" | "glow" | "glass";
+export type Stuff = "stone" | "vault" | "trim" | "marble" | "carpet" | "wood" | "metal" | "cloth" | "moss" | "ruby" | "paint" | "glow" | "glass" | /** Glass that one half sees through. */ "frost";
 export type Kit = Record<Stuff, Mason>;
 type Thing = Blueprint["things"][number];
-interface Kind { size: number[]; keeps: string; /** Metres to its left, metres to its front, and degrees from where it looks. */ seats: number[][]; /** A long seat: one place every so many metres. */ every?: number }
+interface Kind { size: number[]; keeps: string; /** Metres to its left, metres to its front, and degrees from where it looks. */ seats: number[][]; /** A long seat: one place every so many metres. */ every?: number; /** The second number of its size says how deep it is. */ deep?: boolean }
 const KINDS: Record<string, Kind> = kinds;
 export interface Laid { kind: string; level: number; at: Point; /** Where it looks, in the frame of the house. */ turn: number; wide: number; deep: number; /** Its foot over the floor. */ up: number; size: readonly number[]; picture?: string }
 export interface Place { level: number; at: Point; turn: number }
 const rad = (d: number): number => d * Math.PI / 180;
 /** Every single thing of a hall, the rows taken apart. */
-export const laidOf = (h: Pick<Blueprint, "things">): Laid[] => h.things.flatMap((t: Thing) => { const kind = KINDS[t.kind]; if (!kind) throw new Error(`no fitting ${t.kind}`); return Array.from({ length: t.count }, (_, k): Laid => ({ kind: t.kind, level: t.level, at: [t.at[0] + t.step[0] * k, t.at[1] + t.step[1] * k], turn: rad(t.turn), wide: t.size[0] ?? kind.size[0], deep: kind.size[1], up: t.up, size: t.size, ...(t.picture && { picture: t.picture }) })); });
+export const laidOf = (h: Pick<Blueprint, "things">): Laid[] => h.things.flatMap((t: Thing) => { const kind = KINDS[t.kind]; if (!kind) throw new Error(`no fitting ${t.kind}`); return Array.from({ length: t.count }, (_, k): Laid => ({ kind: t.kind, level: t.level, at: [t.at[0] + t.step[0] * k, t.at[1] + t.step[1] * k], turn: rad(t.turn), wide: t.size[0] ?? kind.size[0], deep: kind.deep ? t.size[1] ?? kind.size[1] : kind.size[1], up: t.up, size: t.size, ...(t.picture && { picture: t.picture }) })); });
 /** Whether a thing does not stand on the floor, so that it has no shadow at its foot. */
 export const hangs = (t: Laid): boolean => KINDS[t.kind].keeps === "none";
 const from = ({ at: [x, y], turn }: Laid, left: number, ahead: number): Point => [x + Math.cos(turn) * ahead - Math.sin(turn) * left, y + Math.sin(turn) * ahead + Math.cos(turn) * left];
@@ -135,6 +136,6 @@ export const fit = (kit: Kit, t: Laid, z: number): void => {
     },
     bar: () => { put("wood", [-0.05, 0.05], [-half, half], [0.86, 0.94]); put("wood", [-0.04, 0.04], [-half, half], [0, 0.12], GREY(0.8)); for (let s = -half + 0.06; s <= half; s += 0.24) put("wood", [-0.025, 0.025], [s - 0.03, s + 0.03], [0.12, 0.86], GREY(0.85)); },
   };
-  const made = JOINERY[t.kind] ?? COMMONS[t.kind] ?? CHAPTER[t.kind] ?? PARLOUR[t.kind] ?? HOTEL[t.kind] ?? MARKET[t.kind] ?? STATION[t.kind] ?? AIRPORT[t.kind] ?? FAIR[t.kind];
+  const made = JOINERY[t.kind] ?? COMMONS[t.kind] ?? CHAPTER[t.kind] ?? PARLOUR[t.kind] ?? HOTEL[t.kind] ?? MARKET[t.kind] ?? STATION[t.kind] ?? AIRPORT[t.kind] ?? FAIR[t.kind] ?? MUSEUM[t.kind];
   if (made) made({ kit, t, z, half, put, line, spot: (left, ahead) => from(t, left, ahead), chair, leaf: leafAt }); else draw[t.kind]();
 };

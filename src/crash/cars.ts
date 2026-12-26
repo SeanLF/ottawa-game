@@ -7,7 +7,8 @@ import raw from "./cars.json" with { type: "json" };
 
 interface Spot { x: number; y: number }
 /** A car that can be torn off its way, as whoever drives or parks it hands it out. `moves` puts it somewhere, `rests` gives it back where it stands now. */
-export interface Slides { model: string; heavy: number; front: number; rear: number; wide: number; x: number; y: number; z: number; face: number; vx: number; vy: number; begins: () => void; moves: (x: number, y: number, face: number, vx: number, vy: number) => void; rests: () => void }
+export interface Slides { model: string; heavy: number; front: number; rear: number; wide: number; x: number; y: number; z: number; face: number; vx: number; vy: number; begins: () => void; moves: (x: number, y: number, face: number, vx: number, vy: number) => void; rests: () => void; /** It is over an edge or in the water: where its middle of the road is now, and how it is turned, in scene metres. */ sinks: (at: Three, turn: readonly [number, number, number, number]) => void; /** It lies on the bottom, and nobody sees it any more. */ drowns: () => void }
+type Three = readonly [number, number, number];
 export type Other = Hull & { z: number };
 interface Walker extends Spot { z: number }
 export interface Site {
@@ -19,10 +20,14 @@ export interface Site {
   people: () => Iterable<Walker>; free: (x: number, y: number) => boolean;
   /** Two cars met at that speed. */
   met: (a: object, b: object, at: Spot, into: number) => void;
+  /** How high the water is there, if there is any. */
+  wet?: (x: number, y: number) => number | null;
+  /** Whoever drives it gets out into the water. */
+  leaves?: (box: object, at: Spot & { z: number }) => void;
   now: () => number;
 }
-interface Loose { of: Slides; slot: number; x: number; y: number; z: number; face: number; vx: number; vy: number; spin: number; deaf: number }
-const { least, moves, deaf, room, near, leaps } = raw, STOREY = 2, AHEAD = 0.25;
+interface Loose { of: Slides; slot: number; x: number; y: number; z: number; face: number; vx: number; vy: number; spin: number; deaf: number; /** Since when it is in the water. */ wet: number | null; /** Whoever drove it is out. */ empty: boolean }
+const { least, moves, deaf, room, near, leaps } = raw, STOREY = 2, AHEAD = 0.25, /** Leaning more than this it is no longer on a road. */ LEVEL = 0.995, /** So long the driver needs to get out. */ OUTS = 2.5, BESIDE = 1.1;
 /** A car as a stiff body: its middle is not where it is drawn from. */
 export const bodyOf = ({ x, y, face, vx, vy, front, rear, wide }: Spot & { face: number; vx: number; vy: number; front: number; rear: number; wide: number }, kilos: number, spin = 0): Clashing => { const mid = (front + rear) / 2; return { x: x + Math.cos(face) * mid, y: y + Math.sin(face) * mid, vx, vy, spin, kilos, long: front - rear, wide }; };
 /** Where the skin of a car is touched: `n` is the way out of it, `at` how far ahead of its middle. */
@@ -36,12 +41,15 @@ export const crashing = (site: Site) => {
     const had = loose.get(box), of = had?.of ?? site.slides(box);
     if (!of) return false;
     if (had) { had.vx += by.vx; had.vy += by.vy; had.spin += by.spin; had.deaf = site.now() + deaf; site.world.kicks(had.slot, { vx: by.vx, vz: -by.vy, spin: by.spin }); return true; }
-    const { x, y, z, face } = of, one: Loose = { of, slot: -1, x, y, z, face, vx: of.vx + by.vx, vy: of.vy + by.vy, spin: by.spin, deaf: site.now() + deaf };
+    const { x, y, z, face } = of, one: Loose = { of, slot: -1, x, y, z, face, vx: of.vx + by.vx, vy: of.vy + by.vy, spin: by.spin, deaf: site.now() + deaf, wet: null, empty: false };
     const slot = site.world.skids(box, { hull: { form: formOf(of.model), front: of.front, rear: of.rear, wide: of.wide }, at: [x, z, -y], turn: face, kilos: of.heavy, speed: [one.vx, -one.vy], spin: one.spin }, (lies, out, at) => {
       const next = 2 * Math.atan2(out[at + 4], out[at + 6]);
       Object.assign(one, { x: out[at], y: -out[at + 2], z: out[at + 1], face: next, vx: out[at + 7], vy: -out[at + 8] });
-      of.moves(one.x, one.y, next, one.vx, one.vy);
-      if (lies) { loose.delete(box); of.rests(); }
+      const sea = site.wet?.(one.x, one.y) ?? null, [a, b, c, d] = [out[at + 3], out[at + 4], out[at + 5], out[at + 6]];
+      if (sea !== null && one.z < sea + 0.3) one.wet ??= site.now();
+      if (one.wet !== null || 1 - 2 * (a * a + c * c) < LEVEL) of.sinks([one.x, one.z, -one.y], [a, b, c, d]); else of.moves(one.x, one.y, next, one.vx, one.vy);
+      if (one.wet !== null && !one.empty && sea !== null && site.now() - one.wet > OUTS) { one.empty = true; const aside = of.wide / 2 + BESIDE; site.leaves?.(box, { x: one.x - Math.sin(next) * aside, y: one.y + Math.cos(next) * aside, z: sea }); }
+      if (lies) { loose.delete(box); if (one.wet === null) of.rests(); else of.drowns(); }
     });
     if (slot === null) return false;
     one.slot = slot;

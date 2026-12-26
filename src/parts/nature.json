@@ -1,0 +1,22 @@
+{
+  "own": 222839600, "middle": [623.6, -887.26], "turn": 30.732, "ground": 71.07, "floor": 0.34,
+  "why": "The Canadian Museum of Nature, built from 1905 to 1911 after plans by David Ewart, in its own frame: u along the front to the east, v out of the front to the north, heights over the ground. Outline: the building in OpenStreetMap, way 222839600, and its parts. Heights of the wings, towers, roofs and of the glass: the laser scan of the region (HRDEM, Natural Resources Canada), one point a metre. The glass lantern of 2010 with four pairs of columns and a double stair: the museum's own paper about it. The order of windows, bands and buttresses is after photographs on Wikimedia Commons, looked at for the form only; their exact widths and the heights of the floors are guesses.",
+  "rows": [[2.5, 6.3], [9.2, 12.8], [15.6, 18.9], [21.8, 25.2]], "bands": [1.7, 8, 14.4, 20.6, 26.8],
+  "wings": [
+    { "ring": [[-40.7, 22], [-57, 22], [-57.2, -15.6], [-40.8, -15.6]], "top": 29.5, "sides": [[0, 3], [1, 8], [2, 3], [3, 7]] },
+    { "ring": [[57, 21], [40.7, 21], [40.6, -16.9], [56.8, -17]], "top": 29.5, "sides": [[0, 3], [1, 7], [2, 3], [3, 8]] }
+  ],
+  "hidden": { "west": [-5.6, 11], "east": [-6, 10.4] },
+  "arms": [
+    { "from": [-9.5, 11.1], "to": [-40.7, 11.1], "bays": 7 }, { "from": [40.7, 10.4], "to": [8.8, 10.4], "bays": 7 },
+    { "from": [-40.8, -5.6], "to": [-12.6, -5.8], "bays": 6 }, { "from": [12.4, -5.8], "to": [40.6, -6], "bays": 6 }
+  ],
+  "arm": { "top": 28.6, "ridge": 33.3 },
+  "round": { "ring": [[-12.6, -5.9], [-12.5, -18.1], [-11.3, -21.9], [-9, -25.2], [-5.8, -27.6], [-1.9, -28.8], [2.1, -28.8], [5.9, -27.5], [9.1, -25.1], [11.4, -21.8], [12.5, -17.9], [12.4, -5.8]], "top": 30.2 },
+  "towers": [[-56.8, -15.4], [-56.4, 21.6], [56.3, -16.4], [56.6, 20.5]], "tower": { "half": 3.05, "top": 33 },
+  "posts": [[-13.4, -11.4], [13.3, -11.8]],
+  "porches": [{ "ring": [[-57, 7], [-64.3, 7], [-64.3, -0.9], [-57, -0.9]], "top": 8.4 }, { "ring": [[64.3, 5.7], [57, 5.7], [57, -2], [64.3, -2]], "top": 8.4 }],
+  "roofs": [{ "box": [-8.5, -13.2, 8.6, 11], "from": 27, "to": 34.6 }, { "box": [-16, 3.2, -8.5, 10.4], "from": 27, "to": 34.6 }, { "box": [8.6, 3.2, 16.4, 10.2], "from": 27, "to": 34.6 }],
+  "entrance": { "ring": [[8.8, 27], [-8.1, 27], [-8.1, 11], [8.8, 11]], "top": 13.3, "doors": [[0.3, 1.25, 3.3], [-4, 0.95, 3], [4.6, 0.95, 3]], "corners": [[-8.1, 27.1], [8.7, 27.1]] },
+  "lantern": { "ring": [[7.7, 26.4], [-7.1, 26.4], [-7.1, 11.1], [7.7, 11.1]], "from": 13.3, "to": 35.4, "roof": 36.5 }
+}

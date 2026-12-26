@@ -3,6 +3,7 @@ import { test } from "node:test";
 import { existsSync } from "node:fs";
 import { KINDS } from "../planes/hull.ts";
 import { packed, unpacked } from "../saves/rules.ts";
+import { isBoat } from "../water/helm.ts";
 import { workModel } from "../street/works.ts";
 import { STYLES } from "../state.ts";
 import { all, known, pages } from "../wheel/slots.ts";
@@ -11,7 +12,7 @@ import { rides } from "./taking.ts";
 
 const mine = [...all.values()].filter((s) => s.found);
 test("every make with an engine or a horse before it and every plane has one slot, bikes and horses have none", () => {
-  for (const [model, { ride }] of Object.entries(rides.takes)) assert.equal(slotOf(model) !== null, workModel(model) || ["car", "truck", "bus", "tractor", "carriage"].includes(ride), model);
+  for (const [model, { ride }] of Object.entries(rides.takes)) assert.equal(slotOf(model) !== null, workModel(model) || isBoat(model) || ["car", "truck", "bus", "articulated", "tractor", "carriage"].includes(ride), model);
   for (const { says } of KINDS) assert.ok(slotOf(says), says);
   const makes = mine.flatMap((s) => s.found ?? []);
   assert.equal(new Set(makes).size, makes.length);
