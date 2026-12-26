@@ -32,14 +32,11 @@ import { Kbd } from "./ui/kbd";
 import { Progress } from "./ui/progress";
 import { Glide } from "./ui/glide";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs";
+import { NAMES } from "./tabs.ts";
 import { bind, show, type Tab, TABS, useView } from "./view";
 import { asks } from "../shell/issue.ts";
 import { Tricks } from "../tricks/list";
 
-const NAMES: Record<Tab, { says: string; symbol: string }> = {
-  game: { says: "Game", symbol: "play.fill" }, you: { says: "Character", symbol: "person.fill" }, things: { says: "Inventory", symbol: "bag.fill" }, skills: { says: "Skills", symbol: "chart.bar.fill" }, words: { says: "Messages", symbol: "bubble.left.fill" }, feats: { says: "Achievements", symbol: "trophy.fill" }, music: { says: "Music", symbol: "music.note" },
-  city: { says: "World", symbol: "sun.max.fill" }, ease: { says: "Comfort", symbol: "textformat.size" }, help: { says: "Controls", symbol: "gamecontroller.fill" },
-};
 /** The two with settings choose by rows and change a value to the side, so they steer themselves. */
 const LEADS: Record<Tab, Leads> = { game: "tiles", you: "tiles", things: "tiles", skills: "scroll", words: "tiles", feats: "tiles", music: "tiles", city: "rows", ease: "rows", help: "scroll" }, leadsOf = (tab: Tab, page: string): Leads => (page === "credits" ? "scroll" : LEADS[tab]);
 const MOVES: Record<Move, { says: string; keys: readonly string[]; buttons: readonly PadKey[] }> = {

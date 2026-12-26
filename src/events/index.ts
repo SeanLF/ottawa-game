@@ -2,12 +2,13 @@ import * as THREE from "three";
 import { company } from "../bodies";
 import { me, uni } from "../core";
 import { day } from "../day";
+import { awaited } from "../day/wait";
 import type { Row } from "../placed/rows";
 import { past } from "../old/shader";
 import { tall } from "../solids";
 import { layers, world } from "../world";
 import { happen } from "../happens.ts";
-import { all, attends, type Event, open, type Style, stands } from "./on";
+import { all, attends, awaits, type Event, open, type Style, stands } from "./on";
 import type { mass } from "./mass";
 import { crowdDay, rim, thronged, today } from "./mass/areas";
 import { barsOf, edgeOf } from "./mass/bars";
@@ -25,7 +26,7 @@ import { isHill } from "./slides/hill.ts";
 interface Laid { pieces: [model: string, x: number, y: number, turn: number, size: Row["size"]][]; people: Place[]; /** Poles with a flag. */ flags?: [x: number, y: number][]; lights: [x: number, y: number, turn: number, long: number, wide: number, power: number, /** 1 for the changing colours of the ice. */ ice?: number][] }
 interface Placed { put: (row: Row) => void; drop: (id: string) => void }
 interface Up { event: Event; ids: string[]; people: Person[]; light: THREE.Mesh | null; laid: Laid; mid: number[] }
-const REACH = 750, HIGH = 90, STEP = 2, WAIT = 0.5, ABOVE = 0.07, TOWN = [-800, 0, 4000];
+const REACH = 750, HIGH = 90, STEP = 2, WAIT = 0.5, /** Looks he stands still before he is told what begins here later. */ STANDS = 8, ABOVE = 0.07, TOWN = [-800, 0, 4000];
 const style = (): Style => (me.dream ? "solarpunk" : "today");
 /** The light of an event on the ground: one mesh that follows the street, brightest in the middle of every lamp's ground. */
 const glow = () => new THREE.ShaderMaterial({
@@ -53,7 +54,7 @@ const spread = (lights: Laid["lights"], height: (x: number, y: number) => number
 };
 export const events = async (scene: THREE.Scene, { put, drop }: Placed, height: (x: number, y: number) => number | null, camera: THREE.PerspectiveCamera) => {
   const folk = await company(scene), guests = party(scene, folk, height), sky = shows(scene), shine = glow(), up = new Map<string, Up>();
-  let there: string[] = [], plans: Record<string, Laid> | null = null, looked = -WAIT, asked = false, sea: Awaited<ReturnType<typeof mass>> | null = null, called = false, red = false, fronts: Awaited<ReturnType<typeof cloths>> | null = null, asks = false, ribbed: typeof import("./ribs/cloths") | null = null, hung = "", ice: Awaited<ReturnType<typeof carvings>> | null = null, cut = false, froze = "", hill: Awaited<ReturnType<typeof slides>> = null, heaps = false, last = 0, tops: [x: number, y: number, z: number][] = [];
+  let there: string[] = [], spot = "", stood = 0, told = "", plans: Record<string, Laid> | null = null, looked = -WAIT, asked = false, sea: Awaited<ReturnType<typeof mass>> | null = null, called = false, red = false, fronts: Awaited<ReturnType<typeof cloths>> | null = null, asks = false, ribbed: typeof import("./ribs/cloths") | null = null, hung = "", ice: Awaited<ReturnType<typeof carvings>> | null = null, cut = false, froze = "", hill: Awaited<ReturnType<typeof slides>> = null, heaps = false, last = 0, tops: [x: number, y: number, z: number][] = [];
   const raise = (event: Event, laid: Laid): void => {
     const ids = laid.pieces.map(([model, x, y, turn, size], k) => { const id = `event-${event.id}-${k + 1}`; const block = plinthOf(model); if (isHill(model)) return id; if (!isCarved(model)) put({ id, model, x, y, turn, size, world: event.city }); else if (block) put({ id, model: "snow_block", x, y, turn, size: [block[0] + 0.5, 1, block[1] + 0.5], world: event.city }); return id; }), [[ax, ay], [bx, by]] = event.line;
     up.set(event.id, { event, ids, laid, people: laid.people.map((p) => guests.person(p, event.red === true)), light: null, mid: [(ax + bx) / 2, (ay + by) / 2] });
@@ -77,6 +78,16 @@ export const events = async (scene: THREE.Scene, { put, drop }: Placed, height: 
     fronts.show(all);
     tops = all.flatMap(({ x, y, z, turn }) => POLES.along.map((a): [number, number, number] => [x + Math.cos(turn) * POLES.ahead - Math.sin(turn) * a, y + Math.sin(turn) * POLES.ahead + Math.cos(turn) * a, z + POLES.up]));
   };
+  /** Told once, when he has stood there for a while, and again after he has been away or has changed the hour. */
+  const offers = (month: number, date: number): void => {
+    const { hour } = world.get(), x = me.x, y = me.y, here = `${x.toFixed()} ${y.toFixed()}`, next = past() || me.lift > 2 || me.indoors !== null ? null : awaits(x, y, month, hour, style(), date);
+    if (here !== spot) { spot = here; stood = 0; } else stood += 1;
+    if (!next) { told = ""; return; }
+    const what = `${next.id} ${date} ${hour}`;
+    if (stood < STANDS || told === what) return;
+    told = what;
+    awaited(next.name, next.from, next.at, () => Math.hypot(me.x - x, me.y - y) < 12);
+  };
   /** The carvings stand on blocks of snow, which are placed like any other thing. */
   const freezes = (): void => {
     const own = [...up.values()].flatMap(({ laid }) => laid.pieces.filter(([model]) => isCarved(model)));
@@ -96,6 +107,7 @@ export const events = async (scene: THREE.Scene, { put, drop }: Placed, height: 
   const look = (): void => {
     const { month } = world.get(), { day: date } = day(), near = (e: Event) => Math.hypot((e.line[0][0] + e.line[1][0]) / 2 - me.x, (e.line[0][1] + e.line[1][1]) / 2 - me.y) < REACH, due = past() ? [] : all.filter((e) => stands(e, month, style(), date) && near(e));
     calls(month, date);
+    offers(month, date);
     const now = past() || me.lift >= HIGH ? [] : attends(me.x, me.y, month, world.get().hour, style(), date);
     for (const id of now) if (!there.includes(id)) happen("attended", id);
     there = now;

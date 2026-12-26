@@ -36,7 +36,7 @@ const heft = ({ kind, weight }: Hit) => (kind === "area" || weight >= NOTABLE ? 
 export const finder = (all: Row[]) => {
   const names = all.map(([name, also]) => [name, ...also.split("; ")].filter(Boolean).map(plain));
   const marks = all.flatMap((r, k) => (r[2] === "landmark" ? names[k].map((name) => ({ name, x: r[3], y: r[4] })) : []));
-  const rows = all.filter((r, k) => r[2] === "landmark" || r[2] === "street" || r[2] === "room" || !marks.some((m) => names[k].includes(m.name) && away(m, { x: r[3], y: r[4] }) < CLOSE)), known = rows.map((r) => names[all.indexOf(r)]);
+  const rows = all.filter((r, k) => r[2] === "landmark" || r[2] === "street" || r[2] === "room" || r[2] === "feast" || !marks.some((m) => names[k].includes(m.name) && away(m, { x: r[3], y: r[4] }) < CLOSE)), known = rows.map((r) => names[all.indexOf(r)]);
   const areas = all.filter((r) => r[2] === "area" && r[5] < CITY), index = new MiniSearch<{ id: number; text: string; joined: string }>({ fields: ["text", "joined"], tokenize: (s, field) => (field === "joined" ? [s] : terms(s)), processTerm: (t) => t, searchOptions: { tokenize: words, combineWith: "AND", prefix: true, fields: ["text"] } });
   index.addAll(rows.map((r, id) => ({ id, text: `${r[0]} ${r[1]}`, joined: GROUP(r[2]) < 2 && r[5] > 0 ? joined(r[0]) : "" })));
   const ids = (text: string): [ids: number[], guessed: boolean] => {

@@ -27,5 +27,11 @@ export const when = (e: Event, month: number, hour: number): { month: number; da
 export const soon = (month: number): readonly Event[] => { const wait = (e: Event): number => Math.min(...e.months.map((m) => (m - month + 12) % 12)), next = Math.min(...named.map(wait)); return named.filter((e) => wait(e) === next); };
 /** Metres from the pin that still count as being there, for what has no ground of its own. */
 const NEAR = 160;
+const by = (e: Event, x: number, y: number): boolean => (e.half ? beside(e.line, x, y) <= e.half : Math.hypot(e.see[0] - x, e.see[1] - y) < NEAR);
 /** What is on where he stands. */
-export const attends = (x: number, y: number, month: number, hour: number, style: Style, day: number | null = null): string[] => [...(sky.found as readonly Event[]), ...all].filter((e) => comes(e, month, style, day) && open(e, hour) && (e.half ? beside(e.line, x, y) <= e.half : Math.hypot(e.see[0] - x, e.see[1] - y) < NEAR)).map((e) => e.id);
+export const attends = (x: number, y: number, month: number, hour: number, style: Style, day: number | null = null): string[] => [...(sky.found as readonly Event[]), ...all].filter((e) => comes(e, month, style, day) && open(e, hour) && by(e, x, y)).map((e) => e.id);
+/** What begins where he stands later the same day: the hour does not move by itself, so he would wait for it in vain. */
+export const awaits = (x: number, y: number, month: number, hour: number, style: Style, day: number | null = null): { id: string; name: string; from: number; at: number } | null => {
+  const [e] = named.filter((o) => comes(o, month, style, day) && o.hours[0] > hour && by(o, x, y)).sort((a, b) => a.hours[0] - b.hours[0]);
+  return e ? { id: e.id, name: e.name, from: e.hours[0], at: e.at ?? e.hours[0] } : null;
+};

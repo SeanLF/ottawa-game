@@ -2,7 +2,7 @@ import { named as feasts } from "../events/on.ts";
 import { homes, numbered, type Row as Street } from "./address.ts";
 import type { Inside } from "../inside";
 import { alone, finder, type Found, type From, type Row } from "./finder.ts";
-import known from "./known.json";
+import { known } from "./known.ts";
 import { atStalls, withShops } from "./shops.ts";
 import { PUBLIC, way } from "../ways.ts";
 

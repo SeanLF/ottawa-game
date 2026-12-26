@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { named } from "../events/on.ts";
 import { WORLD } from "../far/cover.ts";
 import type { Row as Street } from "./address.ts";
 import { alone, finder, type Row } from "./finder.ts";
-import known from "./known.json" with { type: "json" };
+import { known } from "./known.ts";
 
 const here = { x: 0, y: 0 }, flat = (f: ReturnType<typeof finder>, text: string, from = here) => f.search(text, from).flat();
 const small = finder([
@@ -52,4 +53,9 @@ test("a hospital that the map data puts in three wrong spots is found where it s
   assert.deepEqual(alone(rows, known).map(([name, , kind]) => `${name} ${kind}`), ["Civic Hospital area", "Library place"]);
   const first = finder([["Civic Hospital", "Ottawa Civic Hospital", "landmark", 100, 0, 4], ...alone(rows, known)]).search("ottawa civic hospital", { x: 0, y: 0 })[0][0];
   assert.deepEqual([first.kind, first.x], ["landmark", 100]);
+});
+test("every show and festival is found by its own name, also right beside a landmark it is known by", () => {
+  const all = finder([["Parliament Hill", "Centre Block; Peace Tower", "landmark", -166, 420, 4], ["Major's Hill Park", "", "landmark", -80, 700, 4], ...named.map(({ name, also, see: [x, y] }): Row => [name, also, "feast", x, y, 4])]);
+  for (const { name, see: [x, y] } of named) assert.ok(flat(all, name, { x, y }).some((f) => f.name === name && f.kind === "feast"), name);
+  assert.ok(flat(all, "light show").some((f) => f.name === "Parliament Light Show"));
 });
