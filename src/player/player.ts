@@ -988,7 +988,7 @@ export const player = ({ blocks, land, camera, mall, rides, named, yields, clash
     /** What he drives from a seat takes the same stick and triggers as a car, so walking does not let him down there. */
     if (drove?.steer !== undefined) drove.steer = side;
     if (drove?.wish !== undefined) drove.wish = THREE.MathUtils.clamp(ahead + (pad ? up : 0), -1, 1);
-    if (rests) resting(dt, drove?.wish === undefined && (going > GETS || up > 0.1 || Math.abs(slide) > 0.01));
+    if (rests) resting(dt, drove?.wish === undefined && (going > GETS || /** The same key rings there. */ (up > 0.1 && !drove?.rings) || Math.abs(slide) > 0.01));
     else for (let k = 0; k < n; k += 1) { wish.look = me.look; once(dt / n, wish, helpless ? 0 : up, most); }
     offered.within = rests !== null && rests.seat.on !== undefined && rests.way.foot === 1;
     offered.boards = rests !== null && rests.seat.on !== undefined && !rests.up && !offered.within;

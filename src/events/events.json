@@ -389,6 +389,7 @@
       { "group": 9, "at": [27, 10], "team": 1 },
       { "group": 8, "at": [37, 12], "team": 2 },
       { "group": 9, "at": [38, -11], "team": 3 },
+      { "model": "tug_rope", "at": [46, 0], "face": 90 },
       { "crowd": 22, "between": [9.5, 18], "half": 8 },
       { "crowd": 10, "between": [9.5, 15], "half": 7, "lively": true }
     ],
