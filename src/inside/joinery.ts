@@ -103,6 +103,7 @@ export const JOINERY: Record<string, (k: Tools) => void> = {
     for (let k = 1; k < 26; k += 1) kit.glow.face(row, z + up, [[0, high * k / 26], [wide, high * k / 26], [wide, high * k / 26 + 0.008], [0, high * k / 26 + 0.008]], [], [0.012, 0.03, 0.042], 0.02);
   },
   light: ({ put, half, t }) => { const up = t.size[1] ?? 3, wide = (t.size[2] ?? 0.3) / 2; put("trim", [-wide - 0.05, wide + 0.05], [-half - 0.05, half + 0.05], [up - 0.05, up], GREY(0.8)); put("glow", [-wide, wide], [-half, half], [up - 0.065, up - 0.05], GREY(1)); },
+  signpost: ({ put }) => { put("wood", [-0.16, 0.16], [-0.22, 0.22], [0, 0.04], GREY(0.6)); put("wood", [-0.05, -0.01], [-0.03, 0.03], [0.04, 1.42], GREY(0.6)); },
   inner_door: ({ put, half, t }) => { const high = t.size[1] ?? 2.1; put("wood", [0, 0.07], [-half - 0.12, half + 0.12], [0, high + 0.12], GREY(0.66)); put("wood", [0.05, 0.09], [-half, half], [0, high], GREY(1.02)); for (const [a, b] of [[0.2, 0.85], [1.05, high - 0.18]]) put("wood", [0.09, 0.105], [-half + 0.14, half - 0.14], [a, b], GREY(1.16)); put("metal", [0.09, 0.15], [half - 0.12, half - 0.07], [0.95, 1.05], GREY(1.2)); },
   /** One of the places at a long bench of judges: its floor, its panel to the room, ribs between it and the next, and a small desk on top. */
   place: ({ put, half, t }) => {

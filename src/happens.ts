@@ -35,7 +35,7 @@ export const WHAT = {
   snow: "it snows on him; much: seconds without a break",
   sky: "he looks at the sky; much: seconds without a break",
   still: "he does not move; much: seconds without a break",
-  high: "he is up in the air; much: metres",
+  high: "he is up in the air; kind: tower when an elevator brings him up to a deck; much: metres",
   asked: "he sends a note about the city",
   linked: "he copies a link to a spot",
   jammed: "drivers wait because he stands in the road; much: how many",

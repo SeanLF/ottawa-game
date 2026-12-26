@@ -1,0 +1,24 @@
+{
+  "why": "What one sees from the deck of the Peace Tower. The places are metres of the city; which window each one belongs to is worked out from them.",
+  "sights": [
+    { "en": "East Block", "fr": "Édifice de l'Est", "at": [-49, 443] },
+    { "en": "Château Laurier", "fr": "Château Laurier", "at": [126, 546] },
+    { "en": "Rideau Street", "fr": "Rue Rideau", "at": [468, 744] },
+    { "en": "ByWard Market", "fr": "Marché By", "at": [344, 774] },
+    { "en": "Notre-Dame Cathedral", "fr": "Cathédrale Notre-Dame", "at": [39, 1015] },
+    { "en": "National War Memorial", "fr": "Monument commémoratif de guerre", "at": [95, 375] },
+    { "en": "National Arts Centre", "fr": "Centre national des Arts", "at": [276, 268] },
+    { "en": "Wellington Street", "fr": "Rue Wellington", "at": [-139, 314] },
+    { "en": "Centennial Flame", "fr": "Flamme du centenaire", "at": [-169, 327] },
+    { "en": "O'Connor Street", "fr": "Rue O'Connor", "at": [-225, 217] },
+    { "en": "West Block", "fr": "Édifice de l'Ouest", "at": [-306, 292] },
+    { "en": "Supreme Court", "fr": "Cour suprême", "at": [-703, 143] },
+    { "en": "Chaudière Falls", "fr": "Chutes de la Chaudière", "at": [-1745, -59] },
+    { "en": "Gatineau", "fr": "Gatineau", "at": [-1400, 666] },
+    { "en": "Gatineau Hills", "fr": "Collines de la Gatineau", "at": [-11125, 8365] },
+    { "en": "Museum of History", "fr": "Musée de l'histoire", "at": [-968, 1079] },
+    { "en": "Library of Parliament", "fr": "Bibliothèque du Parlement", "at": [-273, 541] },
+    { "en": "Alexandra Bridge", "fr": "Pont Alexandra", "at": [-570, 1053] },
+    { "en": "National Gallery", "fr": "Musée des beaux-arts", "at": [-158, 988] }
+  ]
+}

@@ -38,7 +38,7 @@ export const buildings = ({ outdoors, renderer, camera, mall, past, stand, block
   /** The house at a place, or the nearest one to it; nothing while that one is not there. A shop on the street counts only right before its door. */
   const at = (x = me.x, y = me.y): Inside | null => { const shop = row.at(x, y); return shop && shop.far < nearest(x, y).far ? shop.house : great(x, y); };
   const row = street({ outdoors, renderer, camera, view: lens, blocks, height, frees, now: () => at(), taken: () => { const shops = centre(); return shops && cities.includes(style()) ? [shops.outline, ...sites.filter(stood).map((s) => s.outline)] : null; } });
-  const build = ({ h }: Site): Hall => { const view = lens(); const own: Hall = Object.assign(hall(staged(h, style()), { outdoors, renderer, camera, view, holds: () => at() === own }), { style: style() }); return own; };
+  const build = ({ h }: Site): Hall => { const view = lens(); const own: Hall = Object.assign(hall(staged(h, style()), { outdoors, renderer, camera, view, holds: () => at() === own, stand }), { style: style() }); return own; };
   const inn = (): boolean => me.indoors !== null && me.indoors !== undefined, all = (): (Inside | null)[] => [mall(), ...sites.map((s) => s.now)];
   if (me.indoors === LEVEL) me.indoors = null;
   const here = inn() ? sites.find((s) => stood(s) && apart(s.outline, me.x, me.y) < WITHIN) : undefined;
@@ -56,6 +56,8 @@ export const buildings = ({ outdoors, renderer, camera, mall, past, stand, block
     /** Whether he is in a hall of this list, and not in the Rideau Centre. */
     elsewhere: (): boolean => inn() && (row.holds() || sites.some((s) => s.now !== null && s.now.holds())),
     draw: (city: World): void => { row.fronts(); const h = inn() ? at() : great(), more = inn() ? [] : row.peek(); if (h) { h.draw(city, more); return; } city(camera); if (more.length) lens().draw(camera, more, false); },
+    /** Whether he looks down on the city from a floor high over it. */
+    aloft: (): boolean => inn() && (at()?.aloft() ?? false),
     /** Whether a place is open ground before a door, whatever the map of the roofs says. */
     before: row.before,
     /** Says whether the city has to be drawn and kept moving. */

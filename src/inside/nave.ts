@@ -30,7 +30,7 @@ const pane = (kit: Kit, line: ReturnType<typeof planeOf>["line"], z: number): vo
   kit.trim.face(line, z, pointed(2, BAY + 0.16, LOW, FOOT), [pointed(2, BAY, LOW + 0.01, FOOT - 0.01)], GREY(1.06), 0.09);
 };
 /** Arches with shafts between them on both sides, windows over them, and a vault with ribs. */
-export const nave = function* (kit: Kit, r: Room, z: number, c: Nave): Generator<"frame", void> {
+export const nave = function* (kit: Kit, r: Room, z: number, c: Nave, /** The doorways in its side walls: there is no niche where one walks through. */ ways: readonly { box: readonly number[] }[] = []): Generator<"frame", void> {
   const [x0, y0, x1, y1] = r.box, mid = (x0 + x1) / 2, long = y1 - y0, bay = long / c.bays, top = (x: number, s: number): number => z + vaulted(c, r.high, long, x, Math.max(0.001, Math.min(long - 0.001, s)));
   for (const e of [-1, 1]) {
     const x = mid + e * c.half, plane = planeOf(e > 0 ? [x, y1, x, y0] : [x, y0, x, y1]), own = (s: number): number => (e > 0 ? long - s : s), middles = Array.from({ length: c.bays }, (_, k) => (k + 0.5) * bay);
@@ -43,7 +43,7 @@ export const nave = function* (kit: Kit, r: Room, z: number, c: Nave): Generator
     const [ax, ay] = plane.spot(0, 0), [bx, by] = plane.spot(long, 0), wall = e > 0 ? x1 : x0;
     kit.trim.course([[bx, by], [ax, ay]], [[0, z + c.spring + 0.02], [0.13, z + c.spring + 0.06], [0.13, z + c.spring + 0.2], [0, z + c.spring + 0.3]], GREY(1.05));
     kit.trim.quad([[x, y0, z + c.low], [wall, y0, z + c.low], [wall, y1, z + c.low], [x, y1, z + c.low]], [[0, 0], [1, 0], [1, 1], [0, 1]], GREY(0.72));
-    for (const a of arches) { const y = e > 0 ? y1 - a.at : y0 + a.at; pane(kit, planeOf(e > 0 ? [wall, y + 2, wall, y - 2] : [wall, y - 2, wall, y + 2]).line, z); }
+    for (const a of arches) { const y = e > 0 ? y1 - a.at : y0 + a.at; if (ways.some(({ box: [p, q, s, t] }) => (p + s) / 2 * e > 0 && Math.abs(wall - (p + s) / 2) < 1 && y + BAY > q && y - BAY < t)) continue; pane(kit, planeOf(e > 0 ? [wall, y + 2, wall, y - 2] : [wall, y - 2, wall, y + 2]).line, z); }
     for (const m of middles) rib(kit.trim, (t) => { const s = m + (t - 0.5) * bay, p = own(s); return [x - e * 0.05, y0 + p, top(c.half, p) - 0.06]; }, ALONG, 0.2, GREY(1.02));
     yield "frame";
   }

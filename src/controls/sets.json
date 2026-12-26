@@ -42,6 +42,7 @@
       { "action": "sit", "is": "press", "says": "Sit down or get up", "keyboard": [], "gamepad": [], "hidden": true },
       { "action": "fare", "is": "press", "says": "Ride along with the driver", "keyboard": [], "gamepad": [], "hidden": true },
       { "action": "lace", "is": "press", "says": "Put on the skates", "keyboard": [], "gamepad": [], "hidden": true },
+      { "action": "lift", "is": "press", "says": "Ride the elevator", "keyboard": [], "gamepad": [], "hidden": true },
       { "action": "shop", "is": "press", "says": "Buy and sell", "keyboard": [], "gamepad": [], "hidden": true },
       { "action": "bail", "is": "press", "says": "Jump out", "keyboard": [], "gamepad": [], "hidden": true },
       { "action": "drink", "is": "press", "says": "Buy a drink", "keyboard": [], "gamepad": [], "hidden": true },
