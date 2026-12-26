@@ -29,8 +29,8 @@ type Palm = [bone: number, x: number, y: number, z: number];
 type Coats = Record<string, { skull: [number, number, number] }>;
 interface Look { shines: () => THREE.InstancedMesh; glow: THREE.InstancedMesh | null; near: THREE.InstancedMesh; /** The fine face, for whoever stands close. */ fine: THREE.InstancedMesh | null; far: THREE.InstancedMesh; shade: THREE.InstancedMesh; /** Which clothes it has on. */ worn: string | null; cut: { value: number }; /** What its face shows from close by. */ head: Head | null; skull: THREE.Vector3; neck: THREE.Vector3 }
 export interface Kind { id: string; bones: number; frames: number; acts: Record<string, [first: number, count: number, fps: number, speed: number]>; tall: number; body?: string; suit?: string; beast?: true; /** It has a plainer shape for far away. */ far?: boolean }
-/** Empty pose rows on loan, for bodies that no recording moves. `now` gives the bones of an act at a time, `after` those of a movement so long after its start: twelve numbers for each bone. */
-export interface Loan { sort: (kind: number) => string | null; take: (kind: number) => number | null; give: (kind: number, row: number) => void; now: (kind: number, act: ArrayLike<number>, t: number) => Float32Array | null; after: (kind: number, act: string, age: number) => Float32Array | null; write: (kind: number, row: number, cells: Float32Array) => void }
+/** Empty pose rows on loan, for bodies that no recording moves. `now` gives the bones of an act at a time, twelve numbers for each bone. */
+export interface Loan { sort: (kind: number) => string | null; take: (kind: number) => number | null; give: (kind: number, row: number) => void; now: (kind: number, act: ArrayLike<number>, t: number) => Float32Array | null; write: (kind: number, row: number, cells: Float32Array) => void }
 const { crowd: rows1 } = heads;
 const own = (kind: Kind): string => kind.body ?? kind.id;
 const ADULT = /_Adult_/, EYES = 1.66, NEAR = 26, ROOM = 40, MOVES = "strides-4";
@@ -126,7 +126,6 @@ const bodies = (scene: THREE.Scene, grown: Kind[], young: Kind[], seats: Seats, 
       take: (kind) => lots.get(name(kind))?.free.shift() ?? null,
       give: (kind, row) => { lots.get(name(kind))?.free.push(row); },
       now: (kind, act, t) => cells(kind, (act[7] ?? 0) > 0.5 ? frame(act[4], act[5], act[6]) : frame(act[0], act[1], t * act[2] + act[3])),
-      after: (kind, act, age) => { const row = all[kind].acts[act]; return row ? cells(kind, frame(row[0], row[1], age * row[2])) : null; },
       write: (kind, row, from) => {
         const lot = lots.get(name(kind)), poses = still.get(name(kind));
         if (!lot || !poses) return;

@@ -1,0 +1,13 @@
+{
+  "why": "How somebody gets up again who lies on the ground. `take`: a recording of the CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu, free for every use; funded by NSF EIA-0196217). `from` and `to` are seconds in it: at `to` he stands. `lies` is until when he still lies, so that somebody who lies like that may begin there. `old` is how old people do it.",
+  "fps": 20,
+  "takes": {
+    "front": { "take": "139_17", "from": 1.3, "lies": 1.9, "to": 5.3 },
+    "back": { "take": "140_08", "from": 0.9, "lies": 1.9, "to": 5.5 },
+    "left": { "take": "140_03", "from": 0.7, "lies": 1.7, "to": 6.0 },
+    "right": { "take": "140_04", "from": 1.3, "lies": 2.5, "to": 6.9 },
+    "back-2": { "take": "140_09", "from": 0.5, "lies": 1.3, "to": 4.7 },
+    "old-side": { "take": "114_02", "from": 4.0, "lies": 5.0, "to": 11.0, "old": true },
+    "old-back": { "take": "113_08", "from": 10.0, "lies": 10.7, "to": 14.4, "old": true }
+  }
+}
