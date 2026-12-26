@@ -1,5 +1,6 @@
 import { words } from "./shell/words.ts";
 import "./chrome.css";
+import { reads, up } from "./chrome/credits.ts";
 import "./chrome/ease.ts";
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { createRoot } from "react-dom/client";
@@ -16,13 +17,13 @@ const Title = () => {
   useSyncExternalStore(words.on, words.get);
   const page = useView("page"), rows = useRows(saves.goOn, false), all = useSyncExternalStore(saves.on, saves.get), inside = useRef<HTMLDivElement>(null);
   useFrame(() => { input.read(false); });
-  useThumbs({ page: `title ${page}`, inside, leads: page === "credits" || page === "about" ? "scroll" : "tiles", turn: none });
+  useThumbs({ page: `title ${page}`, inside, leads: reads(page) ? "scroll" : "tiles", turn: none });
   useEffect(() => {
     const keys = (e: KeyboardEvent): void => {
       const way = wayOf(e);
-      if (e.key === "Escape") show("page", "");
+      if (e.key === "Escape") show("page", up(see("page")));
       if (!way || !inside.current) return;
-      if (see("page") === "credits" || see("page") === "about") inside.current.scrollBy({ top: -way[1] * 160, behavior: "smooth" }); else rove(inside.current, way);
+      if (reads(see("page"))) inside.current.scrollBy({ top: -way[1] * 160, behavior: "smooth" }); else rove(inside.current, way);
       e.preventDefault();
     };
     addEventListener("keydown", keys);
@@ -40,7 +41,7 @@ const Title = () => {
 };
 document.querySelector<HTMLElement>("#cover .info")?.setAttribute("hidden", "");
 input.layer("sheet", true);
-input.on("close", () => show("page", ""));
+input.on("close", () => show("page", up(see("page"))));
 const root = document.querySelector("#ui");
 if (!root) throw new Error("no #ui");
 createRoot(root).render(<Title />);

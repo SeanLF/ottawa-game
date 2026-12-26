@@ -14,6 +14,7 @@ import { missing } from "./old/stock";
 import { past } from "./past";
 import { creditAt, works } from "./works";
 import { world as record } from "./world";
+import { up } from "./chrome/credits.ts";
 import { lesson } from "./chrome/lesson";
 import { miniMap } from "./chrome/map";
 import { type Deeds, Overlay } from "./chrome/overlay";
@@ -78,7 +79,7 @@ export const mount = () => {
   input.on("help", opens("help"));
   input.on("feats", opens("words"));
   input.on("world", () => (listed() ? opens("city") : opens("world"))());
-  input.on("close", () => { if (see("page")) show("page", ""); else if (see("sheet") !== "none") deeds.sheet("none"); else if (see("finding")) { if (document.activeElement instanceof HTMLElement) document.activeElement.blur(); } else if (see("map") === "large") chart.close(); else if (guide.skip()) return; else if (input.device() === "mouse") deeds.sheet("game"); else if (input.device() === "pad") input.run("crouch"); });
+  input.on("close", () => { if (see("page")) show("page", up(see("page"))); else if (see("sheet") !== "none") deeds.sheet("none"); else if (see("finding")) { if (document.activeElement instanceof HTMLElement) document.activeElement.blur(); } else if (see("map") === "large") chart.close(); else if (guide.skip()) return; else if (input.device() === "mouse") deeds.sheet("game"); else if (input.device() === "pad") input.run("crouch"); });
   input.on("tell", deeds.tell);
   input.on("link", deeds.link);
   input.on("guide", deeds.lesson.start);

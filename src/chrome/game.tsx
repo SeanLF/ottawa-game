@@ -1,4 +1,6 @@
 import intro from "./intro.json" with { type: "json" };
+import groups from "./credits.json" with { type: "json" };
+import { licenceOf, OPENING, type Part, partsIn, type Piece, piecesOf, shorter, up, type Work, workOf } from "./credits.ts";
 import { cn } from "cn";
 import { type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { saves } from "../saves";
@@ -21,7 +23,7 @@ let from = "";
 const useSaves = () => useSyncExternalStore(saves.on, saves.get);
 const Back = ({ says }: { says: string }) => (
   <div className="mb-5 flex items-center gap-3">
-    <Button variant="ghost" onClick={() => show("page", "")} className={cn("-ml-3 h-9 gap-2 rounded-full px-3 text-xl font-bold tracking-tight in-data-[by=keys]:focus:bg-pressed! in-data-[by=keys]:focus:text-foreground!", FOCUS)}><Sf name="chevron.right" className="size-4 rotate-180" />{says}</Button>
+    <Button variant="ghost" onClick={() => show("page", up(see("page")))} className={cn("-ml-3 h-9 gap-2 rounded-full px-3 text-xl font-bold tracking-tight in-data-[by=keys]:focus:bg-pressed! in-data-[by=keys]:focus:text-foreground!", FOCUS)}><Sf name="chevron.right" className="size-4 rotate-180" />{says}</Button>
     <Hint action="close" />
   </div>
 );
@@ -46,14 +48,39 @@ const Loads = () => {
   </>;
 };
 const linked = (text: string): ReactNode[] => text.split(URL_IN).map((part, k) => (k % 2 ? <a key={part} href={part} target="_blank" rel="noreferrer" tabIndex={-1} className="underline decoration-foreground/30 underline-offset-2 hover:decoration-current">{new URL(part).hostname.replace(/^www\./, "")}</a> : part));
-/** Whoever made something that is in here, with the licence. The text is the file that lies beside the page. */
-const Credits = () => {
+const TAG = "inline-block rounded-md bg-foreground/10 px-1.5 text-xs leading-4.5 font-medium whitespace-nowrap text-foreground/80";
+const Licence = ({ text, href }: Piece) => href ? <a href={href} target="_blank" rel="noreferrer" tabIndex={-1} className={cn(TAG, "hover:bg-foreground/20")}>{text}</a> : <span className={TAG}>{text}</span>;
+const Told = ({ line }: { line: string }) => <>{piecesOf(line).map((p, k) => (p.kind === "licence" ? <Licence key={k} {...p} /> : p.kind === "link" ? <a key={k} href={p.href} target="_blank" rel="noreferrer" tabIndex={-1} className="underline decoration-foreground/30 underline-offset-2 hover:decoration-current">{p.text}</a> : <span key={k}>{p.text}</span>))}</>;
+/** One work in a long list: its name leads to where it lies. */
+const Made = ({ title, author, from, licence }: Work) => <li className="min-w-0 text-sm leading-5"><a href={from} target="_blank" rel="noreferrer" tabIndex={-1} title={title} className="block truncate font-medium underline-offset-2 hover:underline">{title}</a><span className="mt-0.5 flex items-center gap-2 text-muted-foreground"><span className="min-w-0 truncate" title={author}>{author}</span><span className="shrink-0"><Licence {...licenceOf(licence)} /></span></span></li>;
+const LONG = 12;
+/** A card for each part. A long list of works takes the whole width. */
+const Section = ({ title, lines, alone }: Part & { alone: boolean }) => {
+  const works = lines.flatMap((l) => workOf(l) ?? []), long = works.length >= LONG;
+  return (
+    <section className={cn("mb-3 break-inside-avoid rounded-2xl bg-muted px-5 py-4", long && "[column-span:all]")}>
+      {!alone && <h3 className="mb-2 text-[.9375rem] leading-5 font-semibold text-pretty">{title}</h3>}
+      <div className="max-w-2xl">{lines.filter((l) => !long || !workOf(l)).map((l) => <p key={l} className="mb-1.5 text-sm leading-5.5 text-pretty wrap-anywhere text-muted-foreground last:mb-0"><Told line={long ? shorter(l) : l} /></p>)}</div>
+      {long && <ul className="mt-4 grid grid-cols-[repeat(auto-fill,minmax(16rem,1fr))] gap-x-8 gap-y-3.5">{works.map((w) => <Made key={`${w.title} ${w.from}`} {...w} />)}</ul>}
+    </section>
+  );
+};
+/** The group he comes back from. */
+let left = "";
+/** Whoever made something that is in here, with the licence: first the groups, then one of them. The text is the file that lies beside the page. */
+const Credits = ({ at }: { at: string }) => {
   const [text, read] = useState("");
   useEffect(() => { void fetch("/credits.txt").then((r) => r.text()).then(read); }, []);
+  const all = partsIn(text), group = groups.find((g) => g.id === at), shown = group?.parts.flatMap((t) => all.filter((p) => p.title === t)) ?? [];
+  if (group) return <><Back says={group.says} /><div className="columns-[24rem] gap-3">{shown.map((p) => <Section key={p.title} {...p} alone={shown.length === 1 || p.title === group.says} />)}</div></>;
   return <>
     <Back says="Credits" />
-    <div className="max-w-2xl">{text.trim().split(/\n\n+/).filter(Boolean).map((part) => { const [title, ...lines] = part.split("\n"); return (
-      <section key={title} className="mb-8"><h3 className="mb-1.5 text-[.9375rem] font-semibold">{title}</h3>{lines.map((l) => <p key={l} className="mb-1 text-sm leading-5 text-pretty wrap-anywhere text-muted-foreground">{linked(l)}</p>)}</section>); })}</div>
+    <div className="-mt-1 mb-5 max-w-2xl">{all.find((p) => p.title === OPENING)?.lines.map((l) => <p key={l} className="mb-1 text-[.9375rem] leading-5.5 text-pretty text-muted-foreground">{linked(l)}</p>)}</div>
+    <ul className="grid max-w-5xl grid-cols-[repeat(auto-fill,minmax(19rem,1fr))] gap-2.5">{groups.map((g, k) => (
+      <li key={g.id}><button type="button" aria-current={g.id === left || (!left && !k) || undefined} onClick={() => { left = g.id; show("page", `credits ${g.id}`); }} className={cn("flex h-full min-h-18 w-full items-center gap-4 rounded-2xl bg-muted px-4 py-3 text-left hover:bg-pressed in-data-[by=keys]:focus:bg-pressed", FOCUS)}>
+        <Sf name={g.symbol} className="size-6 shrink-0" />
+        <span className="min-w-0"><b className="block text-[.9375rem] leading-5.5 font-semibold">{g.says}</b><span className="block text-sm leading-4.5 text-pretty text-muted-foreground">{g.line}</span></span>
+      </button></li>))}</ul>
   </>;
 };
 /** For whoever never reads a README. */
@@ -74,7 +101,7 @@ export const useRows = (go: () => void, inside: boolean): Row[] => {
     { id: "load", says: "Load", symbol: "tray.full.fill", line: many ? `${many} saved` : "Nothing saved yet", off: !many, run: () => { from = "load"; show("page", "load"); } },
     { id: "fresh", says: "New game", symbol: "arrow.counterclockwise", line: "Start at Parliament Hill with no skills. Your current game is saved.", run: saves.fresh },
     { id: "about", says: "About", symbol: "questionmark", line: "", run: () => { from = "about"; show("page", "about"); } },
-    { id: "credits", says: "Credits", symbol: "text.book.closed.fill", line: "", run: () => { from = "credits"; show("page", "credits"); } },
+    { id: "credits", says: "Credits", symbol: "text.book.closed.fill", line: "", run: () => { from = "credits"; left = ""; show("page", "credits"); } },
     ...(inside ? [{ id: "quit", says: "Quit", symbol: "power", line: "Your game is saved.", run: saves.quit }] : []),
   ];
 };
@@ -85,7 +112,7 @@ export const Rows = ({ rows, className }: { rows: Row[]; className?: string }) =
       <span className="min-w-0"><b className="block text-lg leading-6 font-semibold">{r.says}</b>{r.line && <span className="block text-sm leading-4.5 text-pretty opacity-65">{r.line}</span>}</span>
     </button></li>))}</ul>
 );
-export const Behind = () => { const page = useView("page"); return page === "load" ? <Loads /> : page === "credits" ? <Credits /> : page === "about" ? <About /> : null; };
+export const Behind = () => { const page = useView("page"); return page === "load" ? <Loads /> : page.startsWith("credits") ? <Credits key={page} at={page.slice(8)} /> : page === "about" ? <About /> : null; };
 const Pill = ({ says, run, className }: { says: string; run: () => void; className?: string }) => <Button variant="ghost" onClick={run} className={cn("h-10 rounded-full bg-muted px-5 text-[.9375rem] font-semibold", FOCUS, className)}>{says}</Button>;
 /** How many have the game open now. Nothing while nobody knows. */
 export const Here = ({ className }: { className?: string }) => { const n = useSyncExternalStore(crowd.on, crowd.get); return n ? <p className={cn("flex items-center gap-2 px-4 text-sm", className)}><span className="size-2 rounded-full bg-[#30a852]" />{n > 1 ? `${n} people playing now` : "Only you right now"}</p> : null; };

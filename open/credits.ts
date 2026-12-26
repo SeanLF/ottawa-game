@@ -2,7 +2,7 @@ import songs from "../src/sound/music.json" with { type: "json" };
 
 export interface Photo { credit: string; file: string }
 /** What only the private page uses. */
-const LEFT = /^(?:Street photos: Mapillary|Words on the keyboard$|What it suggests: SUBTLEXus)/;
+const LEFT = /^(?:Street photos: Mapillary|Keyboard suggestions$|What it suggests: SUBTLEXus)/;
 /** Songs that play at home only. */
 const HOME = new Set(Object.values(songs as Record<string, { title: string; home?: true }[]>).flat().filter((s) => s.home).map((s) => s.title));
 const home = (line: string): boolean => line.includes(", https://archive.org/") && [...HOME].some((title) => line.startsWith(`${title}: `));
