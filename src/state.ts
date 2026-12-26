@@ -11,7 +11,7 @@ export const shape = z.object({
   layers: z.object({ today: shown, solarpunk: shown }).default({ today: { transit: true, cars: true, bikes: true, people: true }, solarpunk: { transit: true, cars: false, bikes: true, people: true } }),
   camera: z.enum(["eyes", "shoulder", "photo"]).default("eyes"), ride: z.enum(Object.keys(rides) as (keyof typeof rides)[]).default("walk"),
   fly: z.enum(Object.keys(flyers) as (keyof typeof flyers)[]).default("arms"),
-  game: z.enum(["none", ...(Object.keys(table) as (keyof typeof table)[])]).default("none"), mounties: z.boolean().default(true), who: recipe, vibration: z.boolean().default(true),
+  game: z.enum(["none", ...(Object.keys(table) as (keyof typeof table)[])]).default("none"), mounties: z.boolean().default(true), /** Nobody gets hurt, nobody comes for him, and he holds nothing that could hurt somebody. */ gentle: z.boolean().default(false), who: recipe, vibration: z.boolean().default(true),
 });
 export type State = z.infer<typeof shape>;
 const known = (of: z.ZodObject, all: object): object => Object.fromEntries(Object.entries(all).filter(([k, v]) => k in of.shape && z.safeParse(of.shape[k], v).success));

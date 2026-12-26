@@ -1,5 +1,5 @@
 import { chosen } from "../you/who";
-import { isYoung, mayFly, mayHold, mayRide, TOO_SMALL } from "../you/young.ts";
+import { harmless, isYoung, mayFly, mayHold, mayRide, TOO_SMALL } from "../you/young.ts";
 import { cheat } from "../cheat.ts";
 import { learning } from "../chrome/learning.ts";
 import { note, see, show } from "../chrome/view";
@@ -36,7 +36,9 @@ export const isHeld = (): boolean => waits(uni.uT.value) !== null;
 export const wants = (s: Slot): string | null => { if (tooSmall(s)) return TOO_SMALL; const held = s.hand && s.hand !== "empty" ? waits(uni.uT.value) : null, word = barred(s); return held ? `Held, ${held}` : word && `Needs ${word.toLowerCase()}`; };
 const season = (s: Slot): string | null => (s.set?.ride ? waiting(rows, skies().snow)[s.set.ride] ?? null : null);
 /** What he has to take once is there from then on; before that there is nothing of it to see. */
-const here = (s: Slot): boolean => isYoung(chosen().age) && s.hand ? mayHold(chosen().age, s.hand) && world.get().game !== "goose" : !(world.get().game === "goose" && s.hand && s.hand !== "empty") && (cheat.on || (known(s, world.get().style, world.get().game) && (!s.found || shelf.has(s.id) || (s.set?.fly === "jet" && jet.now !== null && lit(s)))));
+/** In gentle mode nothing that could hurt somebody; a game that he chose himself has its own rules. */
+const peaceful = (hand: string): boolean => { const { gentle, game } = world.get(); return !gentle || game !== "none" || harmless(hand); };
+const here = (s: Slot): boolean => s.hand && !peaceful(s.hand) ? false : isYoung(chosen().age) && s.hand ? mayHold(chosen().age, s.hand) && world.get().game !== "goose" : !(world.get().game === "goose" && s.hand && s.hand !== "empty") && (cheat.on || (known(s, world.get().style, world.get().game) && (!s.found || shelf.has(s.id) || (s.set?.fly === "jet" && jet.now !== null && lit(s)))));
 /** The make under him now, if it is one of those he had to take. */
 const make = (): string | null => (jet.now ? KINDS[jet.now.kind].says : taken.now?.model ?? null);
 const wheeled = (s: Slot): boolean => (s.set?.ride !== undefined && s.set.ride !== "walk") || (s.found !== undefined && !s.set);
@@ -66,7 +68,7 @@ const another = (): void => {
   show("wheel", { ...now });
 };
 /** The pages that have something for him here. */
-export const open = (page: number): boolean => pages[page].slots.some(shows);
+export const open = (page: number): boolean => pages[page].slots.some((s) => shows(s) && !(world.get().gentle && s.hand === "empty"));
 export const lit = (s: Slot): boolean => s.own ? s.own.model === make() && (jet.now !== null || (taken.now !== null && same(s.own, taken.now))) : s.found ? s.found.includes(make() ?? "") : isOn(s, { ...world.get(), fly: sky.up ? world.get().fly : null, ride: sky.up ? null : world.get().ride }, see("hand"));
 
 let last = all.get("pistol"), push: [number, number] = [0, 0], page = 0, over: string | null = null;
@@ -89,7 +91,8 @@ const take = (): void => { const now = see("wheel"); shut(); if (now?.at != null
 export const pushed = (dx: number, dy: number): void => { const x = push[0] + dx / REACH, y = push[1] - dy / REACH, far = Math.max(1, Math.hypot(x, y)); push = [x / far, y / far]; };
 const BUSY = ["map", "find", "tell", "world", "sheet", "menu", "over", "verdict", "cover"], RIDES = pages.findIndex(({ slots }) => slots.some((s) => s.set?.ride)), SKY = pages.findIndex(({ slots }) => slots.some((s) => s.set?.fly)), CITIES = pages.findIndex(({ slots }) => slots.some((s) => s.set?.style)), DOES = pages.findIndex(({ slots }) => slots.some((s) => s.move)), DONE: Press = { since: Infinity, open: false };
 /** The page he used last, unless this city has nothing on it. */
-const latest = (): number => (open(page) ? page : 0);
+const latest = (): number => (open(page) ? page : Math.max(0, pages.findIndex((_, n) => open(n))));
+const orLatest = (n: number): number => (open(n) ? n : latest());
 interface Button { action: string; press: Press; tap: () => void; page: () => number; /** Held with the right thumb, so the left stick chooses. */ thumb: boolean; /** The layer it works over all the same. */ over?: string }
 /** With a gun in his hand the same button loads it: Square on a pad, R on a keyboard, as everywhere. */
 const loads = (): boolean => see("hand") !== "empty" && input.run("reload") === true;
@@ -98,12 +101,12 @@ const buttons: Button[] = [
   { action: "wheel", thumb: false, press: { since: null, open: false }, page: () => (see("hand") !== "empty" ? 0 : world.get().ride !== "walk" ? RIDES : sky.up ? SKY : latest()), tap: () => { const now = inUse(world.get(), see("hand")); if (now) away(now); else if (world.get().ride !== "walk") world.set({ ride: "walk" }); else { const own = last && standIn(last, shows); if (own) use(own); } } },
   { action: "board", thumb: true, press: { since: null, open: false }, page: () => RIDES, tap: () => { if (input.device() === "mouse" && loads()) return; /** The hand button throws flares there. */ if (input.layers.includes("dogfight") && input.run("bail") === true) return; if (input.run("fare") === true) return; if (world.get().ride !== "walk" || learning.on || input.run("take") !== true) input.run("board"); } },
   { action: "arms", thumb: true, press: { since: null, open: false }, page: () => 0, tap: () => { if (input.device() === "pad" && loads()) return; for (const what of taps(offered)) if (input.run(what) === true) return; } },
-  { action: "swap", thumb: false, over: "map", press: { since: null, open: false }, page: () => CITIES, tap: () => { input.run("swap"); } },
+  { action: "swap", thumb: false, over: "map", press: { since: null, open: false }, page: () => CITIES, /** One stray tap would take him out of his city, so a tap only says how. */ tap: () => { note({ symbol: "building.2.fill", says: "Hold it to choose another Ottawa" }, 2200); } },
   { action: "moves", thumb: false, press: { since: null, open: false }, page: () => DOES, tap: () => { if (input.device() === "pad") input.run("map"); else emotes.again(); } },
 ];
 let city = world.get().style, played = world.get().game;
 /** He got on something that leaves no hand for what he holds. */
-const stowed = (): void => { const held = see("hand"); if (held !== "empty" && (!mayHold(chosen().age, held) || barOn(world.get().ride, held))) show("hand", "empty"); };
+const stowed = (): void => { const held = see("hand"); if (held !== "empty" && (!mayHold(chosen().age, held) || !peaceful(held) || barOn(world.get().ride, held))) show("hand", "empty"); };
 /** He came to a city that does not have what he holds or rides, or the game is over that had it there: he gets what stands in for it, or lets it go. */
 const moved = (): void => {
   const { style, ride, fly, game } = world.get();
@@ -140,7 +143,7 @@ export const wheel = {
       const { since } = b.press, [next, did] = pressed(b.press, input.hold(b.action) > 0.3, t);
       b.press = next;
       if (did === "tap") b.tap();
-      if (did === "open") { push = [0, 0]; show("wheel", { by: b.action, page: b.page(), at: null }); input.layer("wheel", true); input.layer("thumb", b.thumb); }
+      if (did === "open") { push = [0, 0]; show("wheel", { by: b.action, page: orLatest(b.page()), at: null }); input.layer("wheel", true); input.layer("thumb", b.thumb); }
       if (did === "take" && slow(since, t, see("wheel")?.at ?? null)) { shut(); b.tap(); } else if (did === "take") { page = see("wheel")?.page ?? page; take(); }
     }
     const now = see("wheel");

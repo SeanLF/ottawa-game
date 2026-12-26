@@ -10,6 +10,8 @@ export const isYoung = (age: Age): boolean => ages[age].young === true;
 export const mayRide = (age: Age, ride: string): boolean => !isYoung(age) || rides.includes(ride);
 export const mayFly = (age: Age, fly: string): boolean => !isYoung(age) || flies.includes(fly);
 export const mayHold = (age: Age, hand: string): boolean => !isYoung(age) || holds.includes(hand);
+/** What may be held in gentle mode: the same as a child may, and what throws seeds. */
+export const harmless = (hand: string): boolean => holds.includes(hand) || hand === "seeder";
 /** Why no shop sells him this, or null. */
 export const keptFrom = (age: Age, ware: { id: string; gives: object }): string | null => (isYoung(age) && (wares.includes(ware.id) || gives.some((g) => g in ware.gives)) ? notice : null);
 /** What of a child of the library is measured apart, or null for a grown person. */

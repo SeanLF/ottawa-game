@@ -1,3 +1,4 @@
+import { world } from "../world.ts";
 import { note } from "../chrome/view";
 import { me, uni } from "../core";
 import { solemn } from "../emotes/answers";
@@ -6,7 +7,7 @@ import { long } from "../games/zombies/soul.ts";
 import { isBlade } from "../melee/blades.ts";
 import { past } from "../past";
 import { bygone, cast, type Danger, dangerOf, type Deed, type Does, lastOf, table } from "./bystanders.ts";
-import { type Harm, harmOf, rises, suffers } from "./harm.ts";
+import { type Harm, harmOf, mild, rises, suffers } from "./harm.ts";
 import { utters } from "./tongue.ts";
 import { isHeld, isLow } from "./unhoused.ts";
 
@@ -100,7 +101,7 @@ export const aftermath = {
   ran: (p: Person, ride: string, speed: number): Harm => {
     const crowd = site?.crowd(), t = uni.uT.value;
     if (!crowd) return "falls";
-    const harm = harmOf(ride, speed, crowd.parts.get(p)?.does.as === "old", (p.own * 0.8191) % 1), known = victims.get(p);
+    const harm = mild(harmOf(ride, speed, crowd.parts.get(p)?.does.as === "old", (p.own * 0.8191) % 1), world.get().gentle), known = victims.get(p);
     while (ran.length && t - ran[0] > AGAIN) ran.shift();
     ran.push(t);
     if (harm !== "stumbles") teach(crowd);

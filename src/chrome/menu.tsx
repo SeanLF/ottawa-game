@@ -101,7 +101,7 @@ const Things = ({ inside, take, visit }: { inside: Inside; take: (s: Slot) => vo
     </Page>
   );
 };
-const SIGNS: Record<string, string> = { now: "clock.fill", month: "calendar", hour: "moon.fill", transit: "tram.fill", cars: "car.fill", bikes: "bicycle", people: "figure.walk", camera: "eye.fill", game: "gamecontroller.fill", mounties: "shield.fill", vibration: "iphone.radiowaves.left.and.right", size: "textformat.size", loud: "speaker.wave.2.fill", music: "music.note.list", contrast: "circle.lefthalf.filled", colours: "eyedropper.halffull", status: "heart.fill", chart: "location.fill", radio: "music.note", tongue: "bubble.left.fill" };
+const SIGNS: Record<string, string> = { now: "clock.fill", month: "calendar", hour: "moon.fill", transit: "tram.fill", cars: "car.fill", bikes: "bicycle", people: "figure.walk", camera: "eye.fill", game: "gamecontroller.fill", mounties: "shield.fill", gentle: "heart.fill", vibration: "iphone.radiowaves.left.and.right", size: "textformat.size", loud: "speaker.wave.2.fill", music: "music.note.list", contrast: "circle.lefthalf.filled", colours: "eyedropper.halffull", status: "heart.fill", chart: "location.fill", radio: "music.note", tongue: "bubble.left.fill" };
 /** Beside the settings: what the row he is on does. */
 const AboutRow = () => {
   const { says, line, last } = aboutRow(useView("row")), scene = sceneOf(last);

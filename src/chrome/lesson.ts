@@ -69,7 +69,7 @@ export const lesson = (world: World, /** After the last lesson. */ ended: () => 
     trouble = false;
     return seen;
   };
-  let asks = (begins || !still) && (!ease.chosen() || localStorage.getItem("welcomed") === null);
+  let asks = (begins || !still) && localStorage.getItem("welcomed") === null;
   const step = (dt: number) => {
     if (!on) return;
     if (asks && world.shown()) { asks = false; show("sizing", true); }

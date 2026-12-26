@@ -8,7 +8,7 @@
       { "action": "rise", "is": "hold", "says": "Go up", "keyboard": ["Space"], "gamepad": ["Gamepad_RightTriggerAxis"], "part": "Moving" },
       { "action": "crouch", "is": "press", "says": "Crouch, hold to lie down, or slide out of a run", "keyboard": ["KeyC"], "gamepad": [], "part": "Moving" },
       { "action": "sink", "is": "hold", "says": "Go down", "keyboard": ["KeyC"], "gamepad": ["Gamepad_LeftTriggerAxis"], "part": "Moving" },
-      { "action": "swap", "is": "hold", "says": "Next city, hold to choose one", "keyboard": ["KeyT"], "gamepad": ["Gamepad_DPad_Up"], "part": "World" },
+      { "action": "swap", "is": "hold", "says": "Hold to choose a city", "keyboard": ["KeyT"], "gamepad": ["Gamepad_DPad_Up"], "part": "World" },
       { "action": "search", "is": "press", "says": "Search", "keyboard": ["/"], "gamepad": [], "part": "Map and camera" },
       { "action": "photo", "is": "press", "says": "Camera on or off", "keyboard": ["KeyX"], "gamepad": ["Gamepad_Special_Left"], "part": "Map and camera" },
       { "action": "map", "is": "press", "says": "Large map", "keyboard": ["KeyM"], "gamepad": ["Gamepad_DPad_Down", "Touchpad"], "part": "Map and camera" },

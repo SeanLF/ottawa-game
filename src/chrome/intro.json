@@ -1,0 +1,34 @@
+[
+  {
+    "title": "What is this?",
+    "says": [
+      "A free game set in Ottawa. The streets, buildings and trees come from open maps, laser scans and air photos. The people are made up."
+    ]
+  },
+  {
+    "title": "Is it finished?",
+    "says": [
+      "No. Some corners are detailed, others are plain boxes, and things break."
+    ]
+  },
+  {
+    "title": "Found a problem, or have an idea?",
+    "says": [
+      "Choose \"Ask for a change\" in the menu. You don't need an account. If something feels unfair to anyone, say so there too."
+    ]
+  },
+  {
+    "title": "What does it know about me?",
+    "says": [
+      "Your progress stays in your browser. Notes you send are kept for a year, without your address or browser unless you add them.",
+      "To stop spam, a scrambled form of your address is kept for a day when you send a note.",
+      "The small map loads from openfreemap.org."
+    ]
+  },
+  {
+    "title": "Who makes it?",
+    "says": [
+      "https://seanfloyd.dev, with a lot of help from AI."
+    ]
+  }
+]

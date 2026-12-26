@@ -1,3 +1,4 @@
+import intro from "./intro.json" with { type: "json" };
 import { cn } from "cn";
 import { type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { saves } from "../saves";
@@ -52,6 +53,11 @@ const Credits = () => {
       <section key={title} className="mb-8"><h3 className="mb-1.5 text-[.9375rem] font-semibold">{title}</h3>{lines.map((l) => <p key={l} className="mb-1 text-sm leading-5 text-pretty wrap-anywhere text-muted-foreground">{linked(l)}</p>)}</section>); })}</div>
   </>;
 };
+/** For whoever never reads a README. */
+const About = () => <>
+  <Back says="About" />
+  <div className="max-w-2xl">{intro.map(({ title, says }) => <section key={title} className="mb-7"><h3 className="mb-1.5 text-lg font-semibold">{title}</h3>{says.map((l) => <p key={l} className="mb-1 text-base leading-6 text-pretty text-muted-foreground">{linked(l)}</p>)}</section>)}</div>
+</>;
 interface Row { id: string; says: string; symbol: string; line: string; off?: boolean; run: () => void }
 /** What can be done with the game itself, in the city and on the first page. */
 export const useRows = (go: () => void, inside: boolean): Row[] => {
@@ -63,6 +69,7 @@ export const useRows = (go: () => void, inside: boolean): Row[] => {
     ...(inside ? [{ id: "save", says: saved ? "Saved" : "Save", symbol: saved ? "checkmark" : "square.and.arrow.down.fill", line: full ? `All ${MOST} places are taken. Delete one under Load.` : "Your place, money, clothes and skills.", off: full, run: save }] : []),
     { id: "load", says: "Load", symbol: "tray.full.fill", line: many ? `${many} saved` : "Nothing saved yet", off: !many, run: () => { from = "load"; show("page", "load"); } },
     { id: "fresh", says: "New game", symbol: "arrow.counterclockwise", line: "From Parliament Hill, with no skills. This game is kept.", run: saves.fresh },
+    { id: "about", says: "About", symbol: "questionmark", line: "", run: () => { from = "about"; show("page", "about"); } },
     { id: "credits", says: "Credits", symbol: "text.book.closed.fill", line: "", run: () => { from = "credits"; show("page", "credits"); } },
     ...(inside ? [{ id: "quit", says: "Quit", symbol: "power", line: "Your game is kept.", run: saves.quit }] : []),
   ];
@@ -74,7 +81,7 @@ export const Rows = ({ rows, className }: { rows: Row[]; className?: string }) =
       <span className="min-w-0"><b className="block text-lg leading-6 font-semibold">{r.says}</b>{r.line && <span className="block text-sm leading-4.5 text-pretty opacity-65">{r.line}</span>}</span>
     </button></li>))}</ul>
 );
-export const Behind = () => { const page = useView("page"); return page === "load" ? <Loads /> : page === "credits" ? <Credits /> : null; };
+export const Behind = () => { const page = useView("page"); return page === "load" ? <Loads /> : page === "credits" ? <Credits /> : page === "about" ? <About /> : null; };
 const Pill = ({ says, run, className }: { says: string; run: () => void; className?: string }) => <Button variant="ghost" onClick={run} className={cn("h-10 rounded-full bg-muted px-5 text-[.9375rem] font-semibold", FOCUS, className)}>{says}</Button>;
 /** Who he is, in every detail. */
 export const You = ({ inside }: { inside: Inside }) => <Maker inside={inside} head={null} turns first={<div className="mb-7"><Faces className="grid-cols-8 max-sm:grid-cols-4" /><Pill says={names.says.page.surprise} run={roll} className="mt-3" /></div>} />;

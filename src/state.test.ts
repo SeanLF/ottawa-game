@@ -5,7 +5,7 @@ import { fieldsOf } from "./chrome/fields.ts";
 import { restored, shape } from "./state.ts";
 import { ready } from "./you/recipe.ts";
 
-const left = { style: "solarpunk", now: false, month: 2, hour: 20.5, camera: "shoulder", ride: "dogsled", mounties: false, vibration: false, who: "Female_Adult_08" };
+const left = { style: "solarpunk", now: false, month: 2, hour: 20.5, camera: "shoulder", ride: "dogsled", mounties: false, gentle: true, vibration: false, who: "Female_Adult_08" };
 
 test("a reload brings back month, hour, view, vehicle and the switches", () => { const { layers: _, game: __, fly: ___, ...now } = restored(left, {}); assert.deepEqual(now, { ...left, who: ready(left.who) }); });
 test("every setting has a control but who he is, which has a page of its own", () => { const all = fieldsOf(z.toJSONSchema(shape, { io: "input" }), {}, ["/who"]).map((f) => f.path); assert.ok(all.includes("/ride") && !all.some((p) => p.startsWith("/who"))); });

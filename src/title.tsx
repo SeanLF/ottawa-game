@@ -16,13 +16,13 @@ const Title = () => {
   useSyncExternalStore(words.on, words.get);
   const page = useView("page"), rows = useRows(saves.goOn, false), all = useSyncExternalStore(saves.on, saves.get), inside = useRef<HTMLDivElement>(null);
   useFrame(() => { input.read(false); });
-  useThumbs({ page: `title ${page}`, inside, leads: page === "credits" ? "scroll" : "tiles", turn: none });
+  useThumbs({ page: `title ${page}`, inside, leads: page === "credits" || page === "about" ? "scroll" : "tiles", turn: none });
   useEffect(() => {
     const keys = (e: KeyboardEvent): void => {
       const way = wayOf(e);
       if (e.key === "Escape") show("page", "");
       if (!way || !inside.current) return;
-      if (see("page") === "credits") inside.current.scrollBy({ top: -way[1] * 160, behavior: "smooth" }); else rove(inside.current, way);
+      if (see("page") === "credits" || see("page") === "about") inside.current.scrollBy({ top: -way[1] * 160, behavior: "smooth" }); else rove(inside.current, way);
       e.preventDefault();
     };
     addEventListener("keydown", keys);

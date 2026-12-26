@@ -117,7 +117,7 @@ export const taking = (site: Site, buses: (x: number, y: number) => Iterable<Bus
   const NOBODY: ReadonlyMap<Person, number> = new Map(), help = medics(site, { hurt: () => gun?.lying() ?? NOBODY, fires, heals: (p) => { gun?.rises(p); }, called: posts.called, officer: (p) => law.is(p), crew: robbed.crew });
   let wasGoose = false;
   const roams = (): boolean => world.get().game === "none";
-  const minded = (): boolean => { const { mounties, game } = world.get(); return mounties && game === "none"; };
+  const minded = (): boolean => { const { mounties, gentle, game } = world.get(); return mounties && !gentle && game === "none"; };
   const did = (...deed: Parameters<typeof law.did>): void => { if (minded() && !(learning.on && ACCIDENTS.has(deed[0])) && (deed[0] === "memorial" || !oath())) law.did(...deed); };
   /** Whoever keeps the peace takes nothing that is not his. */
   const refuses = (): boolean => { note({ symbol: "", says: refusal(nothingStolen(me) ? "theft" : "outfit") }, SHOW); return true; };

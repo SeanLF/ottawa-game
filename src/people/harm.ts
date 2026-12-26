@@ -14,6 +14,8 @@ export const harmOf = (ride: string, speed: number, frail: boolean, toss: number
   const much = energyOf(ride, speed) * (luck[0] + (luck[1] - luck[0]) * toss) * (frail ? FRAIL : 1);
   return much >= from.dead ? "dead" : much >= from.hurt ? "hurt" : much >= from.falls ? "falls" : "stumbles";
 };
+/** In gentle mode the push stays and the injury does not: at worst he falls and gets up again. */
+export const mild = (harm: Harm, gentle: boolean): Harm => (gentle && harm !== "stumbles" ? "falls" : harm);
 export interface Now { act: "startle" | "fist" | "struck" | "holds" | "lie" | "wake"; since: number; lies?: true; /** He shakes his fist at whoever did it. */ angry?: true }
 /** What he does at `t`. `up` is when the hurt one begins to get up, null while he waits for help; `null` means it is over and he goes on. */
 export const suffers = (harm: Harm, since: number, own: number, up: number | null, t: number, { struck, wake }: { struck: number; wake: number }): Now | null => {

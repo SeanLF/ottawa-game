@@ -1,9 +1,10 @@
 import { type Told, told } from "../src/shell/told.ts";
 
-interface Rows { bind: (...values: (string | number)[]) => Rows; run: () => Promise<unknown>; first: <T>() => Promise<T | null> }
+interface Rows { bind: (...values: (string | number)[]) => Rows; run: () => Promise<Done>; first: <T>() => Promise<T | null> }
+interface Done { meta: { changes: number } }
 interface Asked { request: Request; env: { NOTES: { prepare: (sql: string) => Rows } } }
-/** `MOST` notes a day in all, so that nobody can fill the free database. Nothing is kept about the sender: no address, no browser, only what the note shows. After `KEPT` it is deleted. */
-export const MOST = 300, KEPT = 365 * 86400e3, LONG = 12_000, DAY = 86400e3;
+/** `MOST` notes a day in all, so that nobody can fill the free database, and `EACH` from one sender, so that nobody can use up the day for everybody. The address of the sender is never kept: only a count under a hash with a salt of that day, and both go the next day. Notes are deleted after `KEPT`. */
+export const MOST = 300, EACH = 10, KEPT = 365 * 86400e3, LONG = 12_000, DAY = 86400e3;
 const says = (status: number, why = ""): Response => new Response(why, { status, headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" } });
 const read = (body: string): Told | null => { try { return told.safeParse(JSON.parse(body)).data ?? null; } catch { return null; } };
 export const onRequestPost = async ({ request, env: { NOTES } }: Asked): Promise<Response> => {
@@ -11,9 +12,14 @@ export const onRequestPost = async ({ request, env: { NOTES } }: Asked): Promise
   if (Number(request.headers.get("content-length") ?? LONG + 1) > LONG) return says(413, "too long");
   const body = await request.text(), note = body.length > LONG ? null : read(body), now = Date.now();
   if (!note) return says(422, "not a note");
+  const day = Math.floor(now / DAY), full = says(429, "enough for today");
   await NOTES.prepare("delete from notes where at < ?").bind(now - KEPT).run();
-  if (((await NOTES.prepare("select count(*) as n from notes where at > ?").bind(now - DAY).first<{ n: number }>())?.n ?? 0) >= MOST) return says(429, "enough for today");
+  for (const table of ["days", "senders"]) await NOTES.prepare(`delete from ${table} where day < ?`).bind(day).run();
+  await NOTES.prepare("insert or ignore into days (day, salt) values (?, ?)").bind(day, crypto.randomUUID()).run();
+  const salt = (await NOTES.prepare("select salt from days where day = ?").bind(day).first<{ salt: string }>())?.salt ?? "", hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`${salt} ${request.headers.get("cf-connecting-ip") ?? ""}`)), who = [...new Uint8Array(hash)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  if (!(await NOTES.prepare("insert into senders (day, who, n) values (?, ?, 1) on conflict (day, who) do update set n = n + 1 where n < ?").bind(day, who, EACH).run()).meta.changes) return full;
   const { id, text, name, place, city, month, hour, x, y, link, details } = note;
-  await NOTES.prepare("insert or ignore into notes (id, at, text, name, place, city, month, hour, x, y, link, details) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)").bind(id, now, text, name, place, city, month, hour, x, y, link, details).run();
+  const { meta } = await NOTES.prepare("insert or ignore into notes (id, at, text, name, place, city, month, hour, x, y, link, details) select ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? where (select count(*) from notes where at > ?) < ?").bind(id, now, text, name, place, city, month, hour, x, y, link, details, now - DAY, MOST).run();
+  if (!meta.changes && !(await NOTES.prepare("select id from notes where id = ?").bind(id).first())) return full;
   return says(201);
 };

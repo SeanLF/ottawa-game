@@ -57,8 +57,8 @@
       "pad": { "action": "rise", "moves": "hold", "says": "Hold {rise} to go up." },
       "mouse": { "action": "rise", "moves": "hold", "says": "Hold {rise} to go up." } } },
     { "id": "swap", "title": "There is another Ottawa", "when": "rests", "times": 1, "lasts": 9, "count": "swaps", "enough": 1, "ways": {
-      "pad": { "action": "swap", "moves": "press", "says": "Press {swap} to see it." },
-      "mouse": { "action": "swap", "moves": "press", "says": "Press {swap} to see it." } } }
+      "pad": { "action": "swap", "moves": "hold", "says": "Hold {swap}, point at one, then let go." },
+      "mouse": { "action": "swap", "moves": "hold", "says": "Hold {swap}, point at one, then let go." } } }
   ],
   "all": { "lasts": 6, "says": { "pad": "{menu} shows all controls", "mouse": "{help} shows all controls", "touch": "All controls are in the menu" } }
 }

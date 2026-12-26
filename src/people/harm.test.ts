@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { hard } from "../crash/rule.ts";
-import { deeds, energyOf, type Harm, harmOf, rises, suffers, times } from "./harm.ts";
+import { deeds, energyOf, type Harm, harmOf, mild, rises, suffers, times } from "./harm.ts";
 import law from "../taking/law.json" with { type: "json" };
 import weights from "../weights.json" with { type: "json" };
 
@@ -41,3 +41,4 @@ test("the worse the harm, the dearer the charge", () => {
   const fines = ORDER.map((h) => law.gives[deeds[h]].fine);
   assert.deepEqual([...fines].sort((a, b) => a - b), fines); assert.equal(new Set(fines).size, fines.length);
 });
+test("in gentle mode nobody is hurt, but he still falls", () => { assert.deepEqual((["stumbles", "falls", "hurt", "dead"] as const).map((h) => [mild(h, true), mild(h, false)]), [["stumbles", "stumbles"], ["falls", "falls"], ["falls", "hurt"], ["falls", "dead"]]); });

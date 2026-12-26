@@ -1,13 +1,14 @@
 {
-  "title": "Welcome. Bienvenue.",
+  "title": "Bytown",
   "says": [
-    "This is Bytown, a game set in Ottawa, for the fun of it. Wander about, try out ideas for the city, and build on it together.",
-    "Skate to work, steal a tram, outrun a Mountie. It's all pretend, and sorry fixes most of it.",
-    "Everyone is welcome, and everyone you meet is made up. Except the geese. Sound good?"
+    "A free game set in Ottawa. Walk, skate, drive or fly around the city today, in the 1890s and in two futures.",
+    "It's still being built, so expect rough edges."
   ],
-  "pad": "Playing with a controller? Connect it by USB or Bluetooth, then press any button on it.",
+  "menu": "Menu: your character, settings and controls",
+  "pad": "Xbox, PlayStation and Nintendo controllers work too",
   "found": "{0} connected",
-  "ages": "Cartoon violence, blood, alcohol. Made for 16 and up.",
-  "button": "OK, bud",
-  "who": "Who are you today?"
+  "gentle": "Gentle mode",
+  "mild": "No weapons, no police, nobody gets hurt",
+  "ages": "Without it: cartoon violence, blood and alcohol. 16 and up.",
+  "button": "OK, bud"
 }
