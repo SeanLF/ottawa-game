@@ -57,7 +57,7 @@ export const Wheel = () => {
       <div className="absolute top-[max(1rem,calc(50%-19rem))] flex items-center gap-1.5 rounded-full bg-[#0c0f12]/70 p-1 text-foreground">
       {!(pad && now.by === "wheel") && <Keys action={pad ? "wheel" : "lastpage"} className={cn(TURNS, "ml-2")} />}
       <ol className="flex gap-1 text-sm font-semibold">{pages.map((p, n) => open(n) && <li key={p.says} aria-current={n === now.page || undefined} onClick={finger ? (e) => { e.stopPropagation(); wheel.to(n); } : undefined} className={cn("rounded-full px-3.5 py-1.5 text-muted-foreground touch:py-2.5", n === now.page && "bg-white text-[#1d1d1f]")}>{p.says}</li>)}</ol>
-      {(pad || now.by !== "arms") && <Keys action="nextpage" className={cn(TURNS, "mr-2")} />}
+      {(pad ? now.by !== "moves" : now.by !== "arms") && <Keys action="nextpage" className={cn(TURNS, "mr-2")} />}
       </div>
       <div key={now.page} ref={round} className="relative transition-[opacity,scale] duration-180 ease-sheet starting:scale-94 starting:opacity-0 motion-reduce:starting:scale-100" style={{ width: rem(ACROSS), height: rem(ACROSS) }}>
         <svg viewBox={`${-ACROSS / 2} ${-ACROSS / 2} ${ACROSS} ${ACROSS}`} className="absolute inset-0 size-full overflow-visible" aria-hidden>
