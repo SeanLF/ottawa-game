@@ -230,7 +230,11 @@
       { "action": "jail", "is": "press", "says": "Not sorry", "keyboard": ["Escape"], "gamepad": ["Gamepad_FaceButton_Right"] }
     ]
   },
-  "goose": { "controls": [] },
+  "goose": {
+    "controls": [
+      { "action": "scan", "is": "press", "says": "Look through the walls", "keyboard": ["KeyT"], "gamepad": ["Gamepad_DPad_Up"] }
+    ]
+  },
   "over": {
     "controls": [
       { "action": "again", "is": "press", "says": "Again", "keyboard": ["Enter"], "gamepad": ["Gamepad_FaceButton_Bottom"] }
