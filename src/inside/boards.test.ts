@@ -12,3 +12,15 @@ test("each sign hangs in a doorway, high enough to walk under, and every chamber
   const names = halls.find((h) => h.id === "centre")!.boards.slice(0, 3).map((b) => b.en);
   assert.deepEqual(names, ["Library of Parliament", "House of Commons", "Senate"]);
 });
+test("a signpost stands on its post, and each arrow points to the doorway with that name", () => {
+  for (const h of halls) for (const g of h.guides) {
+    assert.ok(h.things.some((t) => t.kind === "guidepost" && t.level === g.level && t.at[0] === g.at[0] && t.at[1] === g.at[1] && t.turn === g.turn), h.id);
+    const a = (g.turn + 180) * Math.PI / 180, ahead = [Math.cos(a), Math.sin(a)];
+    for (const { en, to } of g.lines) {
+      const door = h.boards.find((b) => b.en === en);
+      assert.ok(door, en);
+      const [dx, dy] = [door.at[0] - g.at[0], door.at[1] - g.at[1]], far = dx * ahead[0] + dy * ahead[1], left = dy * ahead[0] - dx * ahead[1];
+      assert.equal(to, Math.abs(left) < far * 0.6 ? "ahead" : left > 0 ? "left" : "right", `${h.id} ${en}`);
+    }
+  }
+});

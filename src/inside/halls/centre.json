@@ -91,6 +91,7 @@
   "clad": {"stone":"ashlar","vault":"books","marble":"slabs","carpet":"parquet"},
   "things": [
     {"kind":"signpost","level":1,"at":[-2.5,13.7],"turn":-90},
+    {"kind":"guidepost","level":1,"at":[2.6,13.7],"turn":-90},
     {"kind":"inner_door","level":1,"at":[-15.36,48.8],"turn":0,"size":[1.9,2.9]},
     {"kind":"inner_door","level":1,"at":[15.36,48.8],"turn":180,"size":[1.9,2.9]},
     {"kind":"settle","level":1,"at":[-11.4,47.5],"turn":90},
@@ -377,6 +378,7 @@
     {"level":1,"piece":"fern","at":[-8.68,85.8],"r":0.45},
     {"level":1,"piece":"fern","at":[-3.6,80.72],"r":0.45}
   ],
+  "guides": [{"level":1,"at":[2.6,13.7],"turn":-90,"lines":[{"en":"House of Commons","fr":"Chambre des communes","to":"left"},{"en":"Library of Parliament","fr":"Bibliothèque du Parlement","to":"ahead"},{"en":"Senate","fr":"Sénat","to":"right"}]}],
   "boards": [
     {"level":1,"at":[0,29.7],"turn":-90,"up":3.15,"wide":2.8,"en":"Library of Parliament","fr":"Bibliothèque du Parlement","back":{"en":"Confederation Hall","fr":"Salle de la Confédération"}},
     {"level":1,"at":[-10.45,19.3],"turn":0,"up":2.7,"wide":2.2,"en":"House of Commons","fr":"Chambre des communes","back":{"en":"Confederation Hall","fr":"Salle de la Confédération"}},

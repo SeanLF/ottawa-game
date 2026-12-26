@@ -28,6 +28,7 @@
   "tv": { "size": [1.6, 0.1], "keeps": "none", "seats": [] },
   "face": { "size": [4, 0.1], "keeps": "none", "seats": [] },
   "light": { "size": [2, 0.3], "keeps": "none", "seats": [] },
+  "guidepost": { "size": [1.4, 0.4], "keeps": "round", "seats": [] },
   "signpost": { "size": [1.1, 0.4], "keeps": "round", "seats": [] },
   "inner_door": { "size": [0.95, 0.1], "keeps": "none", "seats": [] },
   "low_table": { "size": [1.3, 1.3], "keeps": "round", "seats": [] },

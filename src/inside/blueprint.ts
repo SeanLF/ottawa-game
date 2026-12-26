@@ -67,6 +67,7 @@ export const blueprint = z.strictObject({
   /** The colours of each city; one that is not told has those of today. */ looks: z.strictObject({ today: look, solarpunk: look.optional(), cyberpunk: look.optional(), old: look.optional() }),
   /** Which piece of the shop's models, and how large. */ plants: z.array(z.strictObject({ level: z.int(), piece: z.string(), at: pair, size: metre.default(1), r: metre.default(0.5), in: only.default(["solarpunk"]) })),
   /** Signs that hang across a doorway, from jamb to jamb: where the way leads, and on its back where one comes from. `turn`: the way its front looks. */ boards: z.array(z.strictObject({ level: z.int(), at: pair, turn: metre, up: metre, wide: metre, ...words, back: z.strictObject(words) })).default([]),
+  /** Signposts on the floor, one line for each place, with an arrow for who stands before it. `turn`: the way it looks. Each stands on a thing of the kind "guidepost". */ guides: z.array(z.strictObject({ level: z.int(), at: pair, turn: metre, lines: z.array(z.strictObject({ ...words, to: z.enum(["left", "ahead", "right"]) })).min(1).max(4) })).default([]),
   facts: z.array(z.strictObject({ says: z.string(), from: z.url() })), guesses: z.array(z.string()),
 });
 export type Blueprint = z.infer<typeof blueprint>;
