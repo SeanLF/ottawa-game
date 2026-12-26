@@ -1,15 +1,16 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { away, courted, eating, serves } from "./court.ts";
+import { away, eating, serves } from "./court.ts";
 import { dreamed } from "./dreamed.ts";
 import { fill, hall, type Piece, type Put } from "./furnish.ts";
 import { guests, seatsOf } from "./guests.ts";
 import { eats } from "./hours.ts";
-import { on, opened, type Plan, type Point, type Segment, type Story } from "./plan.ts";
+import { whole } from "./mall.ts";
+import { on, type Plan, type Point, type Segment, type Story } from "./plan.ts";
 
 const CITY = process.env.CITY ?? "http://127.0.0.1:8318", up = await fetch(`${CITY}/frame`).then((r) => r.ok, () => false), skip = up ? false : "the data server is away";
 const ask = async <T>(path: string): Promise<T> => (await fetch(CITY + path)).json() as Promise<T>;
-const both = async (): Promise<[string, Plan, boolean][]> => { const plan = courted(opened(await ask<Plan>("/indoor"))); return [["today", plan, false], ["solarpunk", dreamed(plan), true]]; };
+const both = async (): Promise<[string, Plan, boolean][]> => { const plan = whole(await ask<Plan>("/indoor")); return [["today", plan, false], ["solarpunk", dreamed(plan), true]]; };
 const list = async () => (await Promise.all(["index", "winter", "court"].map((f) => ask<Piece[]>(`/models/shop/${f}.json`)))).flat();
 
 const corners = (p: Put): Point[] => { const c = Math.cos(p.turn), q = Math.sin(p.turn); return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]): Point => [p.x - q * i * p.w / 2 + c * j * p.d / 2, p.y + c * i * p.w / 2 + q * j * p.d / 2]); };

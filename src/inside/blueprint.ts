@@ -27,6 +27,8 @@ const ceiling = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("glass"), low: metre, bay: metre }),
   /** A roof of boards on `bays` trusses of timber, from `low` at the long sides to a ridge along y. */
   z.strictObject({ kind: z.literal("trusses"), low: metre, bays: z.int() }),
+  /** A flat roof with squares of sky, on trusses of steel that cross: `low` is their underside; see girders.ts. */
+  z.strictObject({ kind: z.literal("girders"), low: metre, step: metre, across: z.array(metre), along: z.array(metre), light: metre, lights: z.array(pair) }),
   /** Nothing: one looks up into the yard round it. */
   z.strictObject({ kind: z.literal("open") }),
   /** A shallow vault along x between two low walls. */
@@ -80,6 +82,8 @@ export const blueprint = z.strictObject({
   /** Which piece of the shop's models, and how large. */ plants: z.array(z.strictObject({ level: z.int(), piece: z.string(), at: pair, size: metre.default(1), r: metre.default(0.5), /** The way it looks; when that does not matter, every one looks another way. */ turn: metre.optional(), in: only.default(["solarpunk"]) })),
   /** The shops of a market hall: what they sell, their middle, and the way they look. */ stalls: z.array(z.strictObject({ goods: z.enum(SORTS), level: z.int(), at: pair, turn: metre, /** Shops of the city data in this house that it stands for. */ also: z.array(z.string()).default([]), ...words })).default([]),
   /** Signs that hang across a doorway, from jamb to jamb: where the way leads, and on its back where one comes from. `turn`: the way its front looks. */ boards: z.array(z.strictObject({ level: z.int(), at: pair, turn: metre, up: metre, wide: metre, ...words, back: z.strictObject(words) })).default([]),
+  /** Names on a wall or on a thing. `turn`: the way they look. */ labels: z.array(z.strictObject({ level: z.int(), at: pair, turn: metre, up: metre, wide: metre, ...words })).default([]),
+  /** Boards that say what leaves next, by the clock of the city. `by`: the track or the gate. */ departures: z.array(z.strictObject({ level: z.int(), at: pair, turn: metre, up: metre, wide: metre, title: z.strictObject(words), column: z.strictObject(words), rows: z.array(z.strictObject({ time: z.string().regex(/^[012]\d:[0-5]\d$/), to: z.string(), by: z.string() })).min(1) })).default([]),
   /** Signposts on the floor, one line for each place, with an arrow for who stands before it. `turn`: the way it looks. Each stands on a thing of the kind "guidepost". */ guides: z.array(z.strictObject({ level: z.int(), at: pair, turn: metre, lines: z.array(z.strictObject({ ...words, /** `aside`: ahead and to the left. */ to: z.enum(["left", "aside", "ahead", "right"]) })).min(1).max(4) })).default([]),
   facts: z.array(z.strictObject({ says: z.string(), from: z.url() })), guesses: z.array(z.string()),
 }).transform(stocked);

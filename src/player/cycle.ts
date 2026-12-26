@@ -21,7 +21,7 @@ export interface Riding { x: number; y: number; z: number; face: number; lean: n
 export type Drawer = (dt: number, p: Riding | null) => void;
 const SMOOTH = 8;
 export const cycle = async (scene: THREE.Scene, { model = "bike-hybrid", paint = "#2f6f73", then, knock }: Pick<Wheels, "model" | "paint" | "then" | "knock">): Promise<Drawer> => {
-  const [people, crew, bikes] = await Promise.all([company(scene), riders(scene), fetch("/models/rides/bikes-2.json").then((r) => { if (!r.ok) throw new Error(`bikes-2.json ${r.status}`); return r.json() as Promise<Vehicle[]>; })]), make = bikes.find((b) => b.id === model), early = then && bikes.find((b) => b.id === then.model), seatOf = (): number => people.list.findIndex((p) => p.id === who());
+  const [people, crew, bikes] = await Promise.all([company(scene), riders(scene), fetch("/models/rides/bikes-2.json").then((r) => { if (!r.ok) throw new Error(`bikes-2.json ${r.status}`); return r.json() as Promise<Vehicle[]>; })]), make = bikes.find((b) => b.id === model), early = then && bikes.find((b) => b.id === then.model), /** A child has no seat there: it is always drawn by itself. */ seatOf = (): number => Math.max(0, people.list.findIndex((p) => p.id === who()));
   if (!make) throw new Error(`no ${model}`);
   const yard = await garage(scene, new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), early ? [make, early] : [make], 1, false), { cars, shade, shapeAt, shadeAt } = yard, baseOf = (v: Vehicle): number => v.base ?? (v.front - v.rear) * 0.6;
   const me: Cyclist = { x: 0, y: 0, kind: 0, v: 0, paint: new THREE.Color(paint), draw: 0, look: 0, move: start(0, 0), rider: { who: seatOf(), own: MINE.own, slot: -1, shape: 0, shell: 0 }, yard };
@@ -59,7 +59,7 @@ export const cycle = async (scene: THREE.Scene, { model = "bike-hybrid", paint =
     if (arms && !asked) alone();
     if (his) his.whole.visible = arms;
     if (p.empty) return;
-    if (!arms || !his) { crew.show(me, place); return; }
+    if (!arms || !his) { if (years().size === 1) crew.show(me, place); return; }
     const [first, count, , phase] = actOf(me.move, bends);
     floor.value = p.z;
     his.whole.matrix.copy(place);

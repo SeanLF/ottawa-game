@@ -107,6 +107,14 @@
       "The walls showed adverts all night. You now want a mattress."
     ]
   },
+  "plane": {
+    "any": [
+      "You will be fine. The plane is on your bill."
+    ],
+    "old": [
+      "You will be fine. The machine is on your bill."
+    ]
+  },
   "up": {
     "any": [
       "You will be fine. It cost nothing. Parking was $14.",
@@ -131,6 +139,7 @@
     "down": "",
     "sorry": "Thank you for saying so.",
     "jail": "One night.",
-    "up": "You will be fine."
+    "up": "You will be fine.",
+    "plane": "You will be fine."
   }
 }

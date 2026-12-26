@@ -42,6 +42,7 @@
       { "action": "draw", "is": "press", "says": "Take out the pistol", "keyboard": ["KeyQ"], "gamepad": [], "part": "Hands and rides" },
       { "action": "sit", "is": "press", "says": "Sit down or get up", "keyboard": [], "gamepad": [], "hidden": true },
       { "action": "fare", "is": "press", "says": "Ride along with the driver", "keyboard": [], "gamepad": [], "hidden": true },
+      { "action": "invite", "is": "press", "says": "Begin the game at hand", "keyboard": [], "gamepad": [], "hidden": true },
       { "action": "lace", "is": "press", "says": "Put on the skates", "keyboard": [], "gamepad": [], "hidden": true },
       { "action": "lift", "is": "press", "says": "Ride the elevator", "keyboard": [], "gamepad": [], "hidden": true },
       { "action": "shop", "is": "press", "says": "Buy and sell", "keyboard": [], "gamepad": [], "hidden": true },
@@ -59,12 +60,12 @@
       { "action": "point", "is": "stick", "says": "Choose", "keyboard": [], "gamepad": ["Gamepad_Right2D"] },
       { "action": "nextpage", "is": "press", "says": "Next page", "keyboard": ["KeyE"], "gamepad": ["Gamepad_RightShoulder", "Gamepad_DPad_Right"] },
       { "action": "lastpage", "is": "press", "says": "Page before", "keyboard": ["KeyQ"], "gamepad": ["Gamepad_DPad_Left"] },
-      { "action": "another", "is": "press", "says": "Another one of these", "keyboard": ["KeyF"], "gamepad": ["Gamepad_DPad_Down"] },
+      { "action": "nextmake", "is": "press", "says": "Another one of these", "keyboard": ["KeyF"], "gamepad": ["Gamepad_DPad_Down"] },
       { "action": "unwheel", "is": "press", "says": "Leave it", "keyboard": ["Escape"], "gamepad": ["Gamepad_FaceButton_Right"] }
     ]
   },
   "thumb": {
-    "only": ["hurry", "rise", "sink", "wheel", "board", "arms", "swap", "first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "nextpage", "lastpage", "another", "unwheel"],
+    "only": ["hurry", "rise", "sink", "wheel", "board", "arms", "swap", "first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "nextpage", "lastpage", "nextmake", "unwheel"],
     "controls": [
       { "action": "point", "is": "stick", "says": "Choose", "keyboard": [], "gamepad": ["Gamepad_Left2D"] }
     ]

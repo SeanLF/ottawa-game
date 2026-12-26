@@ -12,7 +12,10 @@ import { shortest } from "./swing.ts";
 
 /** The ring of Steer in the dress of the menu. The white wedge swings on a spring to what he points at, the short way round, as in the marking menu of Kokonut UI (MIT). */
 const HOLE = 116, BAND = 112, EDGE = 3, OUTWARD = 9, ACROSS = 2 * (HOLE + BAND + OUTWARD), OUT = HOLE + BAND / 2, FULL = 8, REST = 250, rem = (px: number): string => `${px / 16}rem`;
+/** The whole ring, for a page with one thing: a wedge that begins where it ends would be no wedge. */
+const whole = (further = 0): string => { const inner = HOLE + EDGE, outer = HOLE + BAND - EDGE + further; return [outer, inner].map((r, k) => `M0 ${-r}A${r} ${r} 0 1 ${1 - k} 0 ${r}A${r} ${r} 0 1 ${1 - k} 0 ${-r}Z`).join(""); };
 const wedge = (n: number, of: number, further = 0): string => {
+  if (of === 1) return whole(further);
   const inner = HOLE + EDGE, outer = HOLE + BAND - EDGE + further, at = (r: number, side: number): string => { const a = (n + side / 2) / of * 2 * Math.PI, gap = side * (EDGE + 3); return `${(r * Math.sin(a) - gap * Math.cos(a)).toFixed(1)} ${(-r * Math.cos(a) - gap * Math.sin(a)).toFixed(1)}`; };
   return `M${at(outer, -1)}A${outer} ${outer} 0 0 1 ${at(outer, 1)}L${at(inner, 1)}A${inner} ${inner} 0 0 0 ${at(inner, -1)}Z`;
 };
@@ -35,7 +38,7 @@ const Hub = ({ s, says }: { s: Slot | null; says: string }) => {
       {wants ? <span className="mt-1.5 flex items-center gap-1.5 text-sm text-muted-foreground"><Sf name={s.hand ? "lock.fill" : "snowflake"} className="size-4" />{wanted(s)}</span>
         : facts.length ? <dl className="mt-2 grid w-34 grid-cols-[auto_1fr] items-center gap-x-2.5 gap-y-1.5 text-left text-xs text-muted-foreground">{facts.map((f) => <div key={f.says} className="contents"><dt>{f.says}</dt><dd className="h-1 overflow-hidden rounded-full bg-foreground/18"><i className="block h-full rounded-full bg-foreground transition-[width] duration-200 ease-sheet" style={{ width: `${Math.round(f.share * 100)}%` }} /></dd></div>)}</dl>
           : <span className="mt-1.5 w-38 text-xs leading-4 text-balance text-muted-foreground">{aboutOf(s)}</span>}
-      {shelf.all(s.id).length > 1 && <span className="mt-2 flex items-center gap-1.5 text-xs font-medium"><Keys action="another" className={TURNS} />{say(`${shelf.all(s.id).length} of these`)}</span>}
+      {shelf.all(s.id).length > 1 && <span className="mt-2 flex items-center gap-1.5 text-xs font-medium"><Keys action="nextmake" className={TURNS} />{say(`${shelf.all(s.id).length} of these`)}</span>}
       {lit(s) && <span className="mt-2 flex items-center gap-1 text-xs font-medium"><i className="grid size-4 place-items-center rounded-full bg-[#34c759] text-white"><Sf name="checkmark" className="size-2.5" /></i>In use</span>}
     </>
   );

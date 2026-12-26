@@ -65,7 +65,7 @@ const Tally = () => {
 };
 /** What he holds and what a round counts, large enough to read in a fight, and for a moment what the buttons do. */
 export const Held = () => {
-  const now = useView("game"), way = useWay("status"), glass = useView("device") === "touch", busy = [useView("finding"), useView("telling"), useView("map") === "large"].some(Boolean), counts = now?.counts ?? [], keys = glass ? [] : now?.keys ?? [];
+  const now = useView("game"), way = useWay("status"), glass = useView("device") === "touch", busy = [useView("finding"), useView("telling"), useView("map") === "large"].some(Boolean), counts = now?.counts ?? [], /** Beside a task they are buttons in its card. */ keys = glass || now?.task ? [] : now?.keys ?? [];
   const capture = now?.capture;
   if (busy || way === "never" || now?.end || now?.drained || !(counts.length || keys.length)) return null;
   return (

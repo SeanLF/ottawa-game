@@ -75,7 +75,7 @@ const Verdict = ({ title, words, owes, asks, court }: { title: string; court: bo
 const Round = () => {
   const now = useView("game"), busy = [useView("finding"), useView("telling"), useView("map") === "large", useView("sheet") !== "none"].some(Boolean);
   if (!now) return null;
-  const { arrows = [], sight, hits, hurts, line, again, dims, drained, court = false, title, words = "", asks = [], owes = [], mail, end, hit, intro, task } = now;
+  const { arrows = [], sight, hits, hurts, line, again, dims, drained, court = false, title, words = "", asks = [], owes = [], mail, end, hit, intro, task, keys = [] } = now;
   return (
     <>
       {dims !== undefined && <i aria-hidden data-stays className={cn("pointer-events-none! fixed inset-0 bg-black transition-opacity duration-300 ease-out", dims ? "opacity-100" : "opacity-0")} />}
@@ -102,7 +102,8 @@ const Round = () => {
         <Card className="absolute bottom-17 left-5 max-w-[calc(100vw-2.5rem)] flex-row items-center gap-3 px-4 py-2 ring-0">
           <span className="text-sm font-semibold">{say(task.says)}</span>
           <time className="text-sm tabular-nums text-muted-foreground">{task.time}</time>
-          <Button variant="ghost" size="sm" onClick={task.leave}>Leave trial</Button>
+          {keys.map((k) => <Act key={k.action} action={k.action} variant="secondary" size="sm" onClick={() => input.run(k.action)} className="touch:h-11">{say(k.says)}</Act>)}
+          <Button variant="ghost" size="sm" onClick={task.leave} className="touch:h-11">Leave trial</Button>
         </Card>
       )}
       {intro && (

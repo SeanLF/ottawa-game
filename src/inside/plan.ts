@@ -1,11 +1,14 @@
 import type { Court } from "./court.ts";
 import type { Put } from "./furnish.ts";
+import type { Fitted } from "./washrooms.ts";
 
 export type Point = [x: number, y: number];
 export type Segment = [ax: number, ay: number, bx: number, by: number];
 export interface Plate { outer: Point[]; holes: Point[][] }
-export interface Room { name: string; kind: string; group: string; area: number; at: Point; floor: Plate[]; solid: Segment[]; glass: Segment[]; front: Segment[]; door: Segment | null; shut: boolean; goods?: string[]; once?: string[]; /** What stands in it, when a rule of its own has decided that. */ puts?: readonly Put[]; /** The most people in line at its till. */ line?: number }
-export interface Story { court?: Court; level: number; floor: number; ceiling: number; plates: Plate[]; over: Plate[]; holes: Plate[]; walls: Segment[]; rails: Segment[]; rooms: Room[]; ways: number[][] }
+export interface Room { name: string; kind: string; group: string; area: number; at: Point; floor: Plate[]; solid: Segment[]; glass: Segment[]; front: Segment[]; door: Segment | null; shut: boolean; goods?: string[]; once?: string[]; /** What stands in it, when a rule of its own has decided that. */ puts?: readonly Put[]; /** The most people in line at its till. */ line?: number; /** The tiles, doorways and mirrors of a washroom. */ fitted?: Fitted; /** It was shut before: in the winter garden the others keep the uses they had, and it takes one that is left. */ late?: boolean }
+/** Words on a board: where it hangs, the side they are read from, and its lower and upper edge over the floor. */
+export interface Label { seg: Segment; out: Point; low: number; high: number; name: string; size: number }
+export interface Story { court?: Court; level: number; floor: number; ceiling: number; plates: Plate[]; over: Plate[]; holes: Plate[]; walls: Segment[]; rails: Segment[]; rooms: Room[]; ways: number[][]; labels?: Label[] }
 export interface Ramp { levels: [number, number]; low: Point; high: Point; /** Half its width, where it is not an escalator of the usual size. */ half?: number; /** A stair that does not move and has no belt in the middle. */ still?: boolean }
 /** A flat floor that may slope: its box, and its height at the near left corner, the near right one and the far left one. */
 export interface Slab { box: [number, number, number, number]; up: readonly [number, number, number] }
@@ -67,7 +70,7 @@ export const rules = (plan: Plan, sides: Record<number, Segment[]> = {}) => {
     const tall = s.ceiling - s.floor;
     for (const w of s.walls) wall(w, s.floor, tall);
     for (const w of [...s.rails, ...(s.level in sides ? sides[s.level] : [])]) wall(w, s.floor, GLASS);
-    for (const r of s.rooms) for (const w of r.shut ? r.front : [...r.solid, ...r.glass]) wall(w, s.floor, tall);
+    for (const r of s.rooms) for (const w of r.shut ? r.front : [...r.solid, ...r.glass, ...(r.fitted?.holds ?? [])]) wall(w, s.floor, tall);
   }
   for (const r of plan.ramps) {
     const { long, ux, uy } = along(r, 0, 0), half = r.half ?? plan.half, spot = (u: number, side: number): Point => [r.low[0] + ux * u * long + uy * side, r.low[1] + uy * u * long - ux * side];

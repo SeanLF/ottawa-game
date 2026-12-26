@@ -1,6 +1,7 @@
 {
-  "why": "`size` beside a grown person, `slim` how broad he is for his size. `pace`, `hurry` and `hop` are shares of what a grown person walks, runs and jumps. `faces` are those that he can have at that age; without them it is any.",
+  "why": "`size` beside a grown person, `slim` how broad he is for his size. `pace`, `hurry` and `hop` are shares of what a grown person walks, runs and jumps. `faces` are those that he can have at that age; without them it is any. A `young` one is somebody of the library from head to foot, so his face is all of him; what he may do is in young.json.",
   "ages": {
+    "child": { "says": "Child", "size": 0.79, "slim": 1, "pace": 0.75, "hurry": 0.68, "hop": 0.8, "young": true, "faces": { "man": ["Male_Child_01", "Male_Child_02"], "woman": ["Female_Child_01", "Female_Child_02"] } },
     "teen": { "says": "Teenager", "size": 0.93, "slim": 0.94, "pace": 1, "hurry": 1, "hop": 1.1, "faces": { "man": ["Male_Adult_16", "Male_Adult_20", "Male_Adult_01", "Male_Adult_06", "Male_Adult_09", "Male_Adult_10", "Male_Adult_11"], "woman": ["Female_Adult_01", "Female_Adult_08", "Female_Adult_03", "Female_Adult_12", "Female_Adult_13", "Female_Adult_15", "Female_Adult_17"] } },
     "adult": { "says": "Adult", "size": 1, "slim": 1, "pace": 1, "hurry": 1, "hop": 1 },
     "older": { "says": "Older", "size": 0.97, "slim": 1, "pace": 0.36, "hurry": 0.45, "hop": 0.5, "hair": "grey", "old": true, "faces": { "man": ["Male_Adult_03", "Male_Adult_05", "Male_Adult_13", "Male_Adult_14"], "woman": ["Female_Adult_02", "Female_Adult_09", "Female_Adult_07", "Female_Adult_14"] } }

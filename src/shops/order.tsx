@@ -1,3 +1,4 @@
+import { young } from "../you/who";
 import { cn } from "cn";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { Sf } from "../chrome/glyphs";
@@ -64,7 +65,7 @@ export const Order = ({ shop: { name, pours }, menu, inside }: { shop: Shop; men
           {menu.sections.map((s) => (
             <section key={s.says} aria-label={s.says} className="@container mt-3.5 first:mt-0">
               <h3 className="mb-1.5 text-lg leading-6 font-bold tracking-tight">{s.says}</h3>
-              <div className="grid grid-cols-1 gap-x-4 gap-y-5 @min-[19rem]:grid-cols-2 @min-[54rem]:grid-cols-4">{s.dishes.map(served).map((d) => <Plate key={d.id} d={d} old={old} leaf={menu.id !== "vegetarian"} way={way(d)} enjoyed={enjoyed === d.id} take={take} />)}</div>
+              <div className="grid grid-cols-1 gap-x-4 gap-y-5 @min-[19rem]:grid-cols-2 @min-[54rem]:grid-cols-4">{s.dishes.filter((d) => d.price !== null || !young()).map(served).map((d) => <Plate key={d.id} d={d} old={old} leaf={menu.id !== "vegetarian"} way={way(d)} enjoyed={enjoyed === d.id} take={take} />)}</div>
             </section>
           ))}
         </div>
