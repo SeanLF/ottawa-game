@@ -1,4 +1,4 @@
-import { breaks } from "../../harm/harm.ts";
+import { breaks, wronged } from "../../harm/harm.ts";
 import { jolted, type Standing, standing, stands } from "../../harm/standing";
 import * as THREE from "three";
 import type { View } from "..";
@@ -14,7 +14,7 @@ import { tempo } from "../tempo";
 import { echoes } from "./bank";
 import { glare } from "./glare";
 import { type Blow, type Body, boxed, boxOf, broken, fire, handsAt, HANDS, helped, loaded, type Make, type Part, pushed, reload, REST, settle, sprung, stepped, struck, type Triple } from "./gun";
-import { marks } from "./marks";
+import { type Bearer, marks } from "./marks";
 import type { noise } from "./noise";
 import { blooms, PETALS } from "./blooms.ts";
 import { sparks } from "./sparks";
@@ -25,7 +25,7 @@ import { type GunId, type Piece } from "./guns.ts";
 import { weapon } from "./weapon";
 
 export interface Town { ground: (x: number, y: number) => number; street: () => Traffic | null }
-const EASE = 20, /** So near the middle, in radians, somebody counts as under the mark. */ OVER = 0.018, CONE = 0.11, RUNS = 5.8, LOWERS = 11, CALM = 0.5, UP = 1.7, ASIDE = 1.1, HARD = 50, PUNCH = 0.03, ROLL = 0.012, /** Nearer than this to where his arm reaches, in radians, his eyes stop at its end. */ ENDS = 0.2, LATE = 0.14, EYES = 0.6, STOP = 0.05, RAD = Math.PI / 180, NEAR = 4, AIR = 70, WISPS = 0.5, WISP = 0.07, WHITE = 0.35, SEEDS: Triple = [0.36, 0.24, 0.13], STONE: Triple = [0.5, 0.51, 0.5];
+const EASE = 20, /** So near the middle, in radians, somebody counts as under the mark. */ OVER = 0.018, CONE = 0.11, RUNS = 5.8, LOWERS = 11, CALM = 0.5, UP = 1.7, ASIDE = 1.1, HARD = 50, PUNCH = 0.03, ROLL = 0.012, /** Nearer than this to where his arm reaches, in radians, his eyes stop at its end. */ ENDS = 0.2, LATE = 0.14, EYES = 0.6, STOP = 0.05, RAD = Math.PI / 180, NEAR = 4, AIR = 70, /** So far a bullet is seen to go into a room through a broken window. */ INSIDE = 3, WISPS = 0.5, WISP = 0.07, WHITE = 0.35, SEEDS: Triple = [0.36, 0.24, 0.13], STONE: Triple = [0.5, 0.51, 0.5];
 const bearing = (x: number, y: number) => ({ left: Math.sin(Math.atan2(y - me.y, x - me.x) - me.look), far: Math.hypot(x - me.x, y - me.y) });
 export const shooter = async <T extends Body>(view: View, make: Piece & { id: GunId }, sounds: ReturnType<typeof noise>, hit: (body: T, part: Part, blow: Blow) => void, others: () => readonly T[] = () => [], past: (from: Triple, way: Triple, reach: number) => void = () => {}, town: Town = { ground: () => 0, street: () => null }, bleeds: (body: T) => boolean = () => false) => {
   const own = await weapon(view.scene, make.id), fly = sparks(view.scene, town.ground), light = glare(view.scene), scars = marks(view.scene), garden = make.soft === "seeds" ? blooms(view.scene) : null, way = new THREE.Vector3(), spot = new THREE.Vector3(), out = new THREE.Vector3(), ray = new THREE.Raycaster(), place = new THREE.Matrix4(), { camera } = view;
@@ -33,7 +33,7 @@ export const shooter = async <T extends Body>(view: View, make: Piece & { id: Gu
   sounds.fetch(make.sound);
   await view.warm([...own.all, fly.all, light.all, scars.all, ...(garden?.all ?? [])]);
   let gun = loaded(make), eyes = false, down = false, up = false, aims = false, aim = 0, pulls = -9, held = false, given = 0, gave = 0, step = 0, rise = REST, side = REST, kick = REST, twist = REST, shots = 0, load = 0, wisp = 0, bloom = 0, speed = 0, low = 0, free = true, near: ReturnType<typeof nearest> = null, was = { x: me.x, y: me.y };
-  const works = make.slides ?? make.turns, calm = (): number => 1 - CALM * aim;
+  const works = make.slides ?? make.turns, /** What one of its bullets does to things, in kilojoules. */ strong = make.breaks / make.pellets, calm = (): number => 1 - CALM * aim;
   const grab = { press: (button: number): void => { if (button === 0) { pulls = uni.uT.value; down = true; } if (button === 2) aims = true; }, release: (button: number): void => { if (button === 0) down = false; if (button === 2) aims = false; }, calm };
   own.hold.calm = () => calm() * dragged(near?.near ?? 0);
   const loads = (): boolean => { if (!up || gun.filled !== null || gun.rounds >= make.rounds) return false; gun = reload(gun, make, uni.uT.value); load = 0; return true; };
@@ -43,6 +43,7 @@ export const shooter = async <T extends Body>(view: View, make: Piece & { id: Gu
     aims = down = false;
     pulls = -9;
     if (on) input.on("reload", loads);
+    if (on) view.breaks?.warms();
     if (on) hold.now = own.hold;
     view.seize(on ? grab : null);
   };
@@ -72,7 +73,7 @@ export const shooter = async <T extends Body>(view: View, make: Piece & { id: Gu
     return { far: met.distance, normal: plain(out) };
   };
   /** Chips, dust, sparks, the mark that stays and the sound where a shot ends. */
-  const lands = (stuff: Stuff, at: Triple, to: Triple, normal: Triple, on: Ride | Standing | null, first = true): void => {
+  const lands = (stuff: Stuff, at: Triple, to: Triple, normal: Triple, on: Bearer | null, first = true): void => {
     const { tone, chips, dust, sparks: glints, mark, shade } = strikes[stuff], bounce = to.map((v, k) => v - 2 * normal[k] * (to[0] * normal[0] + to[1] * normal[1] + to[2] * normal[2])), off = normal.map((v, k) => v * 0.7 + bounce[k] * 0.45) as [number, number, number], from = at.map((v, k) => v + normal[k] * 0.03) as [number, number, number];
     fly.over(at[0], at[1]);
     if (garden) { fly.chips(from, off, SEEDS, 2); garden.lands(at, normal, uni.uT.value); return; }
@@ -85,7 +86,7 @@ export const shooter = async <T extends Body>(view: View, make: Piece & { id: Gu
   };
   /** One bullet or pellet: where it ends, and whom it hits. */
   const flies = (from: Triple, to: Triple, wall: ReturnType<View["hit"]>, solid: number, bodies: readonly T[], boxes: ReturnType<typeof boxOf<Ride | Standing>>[], blows: Map<T, { part: Part; blow: Blow }>, first: boolean): Triple => {
-    const box = boxed(from, to, boxes, Math.min(make.reaches, solid)), car = box && onCar(from, to, box.box.car, make.reaches), reach = Math.min(make.reaches, solid + 0.3, car?.far ?? Infinity), met = struck(from, to, bodies, reach), at = (far: number): Triple => [from[0] + to[0] * far, from[1] + to[1] * far, from[2] + to[2] * far];
+    const box = boxed(from, to, boxes, Math.min(make.reaches, solid)), car = box && onCar(from, to, box.box.car, make.reaches), clear = Math.min(make.reaches, solid + 0.3, car?.far ?? Infinity), thing = strong ? view.breaks?.struck(from, to, clear) : null, reach = thing?.far ?? clear, met = struck(from, to, bodies, reach), at = (far: number): Triple => [from[0] + to[0] * far, from[1] + to[1] * far, from[2] + to[2] * far];
     if (!make.soft) past(from, to, met?.far ?? reach);
     if (met) {
       const { tone, chips, dust } = garden ? PETALS : !make.soft && bleeds(met.body) ? strikes.flesh : strikes.cloth, ends = at(met.far), had = blows.get(met.body), push = (had?.blow.push ?? 0) + make.blow;
@@ -96,10 +97,13 @@ export const shooter = async <T extends Body>(view: View, make: Piece & { id: Gu
       blows.set(met.body, { part: had?.part === "head" ? "head" : met.part, blow: { way: { x: to[0], y: to[1], z: to[2] }, high: met.high, side: met.side, push, soft: make.soft } });
       return ends;
     }
-    if (car && box) { const ends = at(car.far); lands("metal", ends, to, car.normal, box.box.car, first); if (!garden) { breaks(box.box.car, ends); jolted(box.box.car, uni.uT.value); } return ends; }
+    if (thing) { const ends = at(thing.far); lands(thing.stuff, ends, to, thing.normal, thing.on, first); thing.strikes(strong); return ends; }
+    if (car && box) { const ends = at(car.far); lands("metal", ends, to, car.normal, box.box.car, first); if (strong) { breaks(box.box.car, ends); wronged.push({ car: box.box.car, by: "shot" }); jolted(box.box.car, uni.uT.value); } return ends; }
     if (!wall || wall.far > make.reaches * 2) return at(AIR);
     const normal: Triple = [wall.normal[0], -wall.normal[2], wall.normal[1]], steep = to[0] * normal[0] + to[1] * normal[1] + to[2] * normal[2], far = ((wall.x - from[0]) * normal[0] + (wall.y - from[1]) * normal[1] + (wall.z - from[2]) * normal[2]) / steep, ends = steep < -0.02 && far > 0 && far < solid * 1.5 ? at(far) : [wall.x, wall.y, wall.z] as const;
-    lands(wall.kind !== "ground" ? "stone" : skies().snow > WHITE ? "snow" : "road", ends, to, normal, null, first);
+    const pane = strong && wall.kind === "wall" ? view.breaks?.pane(ends, to, strong) : null;
+    if (pane === "open") return at(far + INSIDE);
+    lands(pane ?? (wall.kind !== "ground" ? "stone" : skies().snow > WHITE ? "snow" : "road"), ends, to, normal, null, first);
     return ends;
   };
   const bang = (targets: readonly T[]): void => {
@@ -200,7 +204,7 @@ export const shooter = async <T extends Body>(view: View, make: Piece & { id: Gu
       }
       light.step(dt, uni.uNight.value);
       fly.step(dt);
-      scars.step((car) => !town.street()?.rides.includes(car as Ride) && !stands(car));
+      scars.step((car) => (car.gone ? car.gone() : !town.street()?.rides.includes(car as Ride) && !stands(car)));
       garden?.step(t);
       return { bang: went && !make.soft };
     },

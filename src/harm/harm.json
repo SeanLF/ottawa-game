@@ -10,5 +10,6 @@
   "hood": { "from": 8, "back": 0.55, "high": 0.56, "tall": 2, "each": 0.011, "most": 0.17 },
   "glass": { "from": 9, "reach": 0.55, "each": 0.1, "high": 0.8 },
   "shot": 0.06,
-  "bumper": { "at": 11, "third": 6, "times": 3 }
+  "bumper": { "at": 11, "third": 6, "times": 3 },
+  "costs": { "least": 800, "most": 9000, "dent": 400, "deep": 6000, "pane": 450, "bumper": 900, "hole": 350 }
 }

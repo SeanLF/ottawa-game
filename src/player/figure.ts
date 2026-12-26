@@ -67,7 +67,8 @@ export const dress = <M extends THREE.Material>(material: M, flat: boolean, more
 };
 const shape = (id: string): Promise<THREE.BufferGeometry> => { const file = `/models/folk/${id}-near.glb`; return once(file, () => loader.loadAsync(file).then(plain)); };
 const skullsOf = async (): Promise<Record<string, { skull: [number, number, number] }>> => { const r = await fetch("/models/folk/coat-3.json"); if (!r.ok) throw new Error(`coat-3.json ${r.status}`); return r.json(); };
-const dressed = async (person: string) => { const [map, summer, skulls] = await Promise.all([sheet(person), shape(person), once("skulls in coats", skullsOf)]); return { person, map, summer, skull: skulls[person].skull, row: rowOf(person), hers: isHers(person) }; };
+/** A horse has no size of a head for a hood in that table: it takes that of the first of them, and wears nothing of his. */
+const dressed = async (person: string) => { const [map, summer, skulls] = await Promise.all([sheet(person), shape(person), once("skulls in coats", skullsOf)]); return { person, map, summer, skull: (skulls[person] ?? skulls[MINE.person]).skull, row: rowOf(skulls[person] ? person : MINE.person), hers: isHers(person) }; };
 const HEAD = 8;
 /** Adds the share of a bone, twelve numbers, as it stands at a moment of an act. */
 const posed = (table: Uint16Array, bones: number, bone: number, { x: first, y: count, z: at }: THREE.Vector3, share: number, into: Float64Array): void => {

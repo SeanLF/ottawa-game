@@ -24,7 +24,7 @@ import { before, type House, type Premise, premises } from "./premises";
 import table from "./premises.json";
 import { type Public, visitors } from "./public";
 import { ready, type Work } from "./ready";
-import { storefront, timberOf } from "./shopfront";
+import { glassOf, storefront, timberOf } from "./shopfront";
 import { lampsAt, shell } from "./shoproom";
 import { surroundings } from "./surroundings";
 import { swings } from "./swing";
@@ -41,7 +41,7 @@ interface City {
   /** Takes tables and the like out of the way to a door, and gives back what puts them there again. */ frees: (at: Point, out: Point) => () => void;
   /** The house he is in. */ now: () => Inside | null;
 }
-type Shop = Inside & { premise: Premise; far: () => number; built: () => boolean; all: THREE.Group; people: () => readonly Guest[]; /** Its frame and leaves, before the wall of the house. */ front: THREE.Object3D; /** Whether its room was in a picture already. */ drawn: boolean; sights: () => readonly Seen[]; room: World; drop: () => void };
+type Shop = Inside & { premise: Premise; far: () => number; built: () => boolean; all: THREE.Group; people: () => readonly Guest[]; /** Its frame and leaves, before the wall of the house. */ front: THREE.Object3D; glass: ReturnType<typeof glassOf>; /** Whether its room was in a picture already. */ drawn: boolean; sights: () => readonly Seen[]; room: World; drop: () => void };
 /** Is it open at this hour? A bar keeps the hours at which it pours, and in a city that never sleeps everything is open. */
 export const opens = ({ kind }: Pick<Premise, "kind">): boolean => {
   const { hour, style } = world.get(), row = hours.rooms.find((r) => r.room === kind.hours);
@@ -103,7 +103,7 @@ export const street = ({ outdoors, renderer, camera, view, blocks, height, taken
       document.body.dataset.shops = `${Number(document.body.dataset.shops ?? 0) + 1}`;
     };
     const own: Shop = {
-      ...base, plan, premise, far, all, room: inner, sights, front: doors.own, drawn: false,
+      ...base, plan, premise, far, all, room: inner, sights, front: doors.own, glass: glassOf(premise), drawn: false,
       built: () => built,
       people: () => (built ? guests : []),
       draw: (city) => { for (const s of live) s.all.visible = s === own; base.draw(city); },
@@ -174,6 +174,8 @@ export const street = ({ outdoors, renderer, camera, view, blocks, height, taken
     look: (z: number): void => { for (const s of live) if (inn()) { if (!s.holds()) s.rest(); } else s.look(z); },
     /** Says which fronts stand in the picture of the city that is drawn next: his own when he is in a shop, else those whose rooms `peek` gives to it, and only after the room was there once. Nothing else shows a front, so none is ever without its room. */
     fronts: (): void => { for (const s of live) s.front.visible = s.holds() || (!inn() && s.drawn && s.sights().length > 0); },
+    /** The glass of the fronts that are in the picture. */
+    glass: () => live.filter((s) => s.front.visible).map((s) => s.glass),
     /** The rooms behind the glass, for the picture of the city that is drawn now. */
     peek: (): Look[] => {
       const seen = live.filter((s) => (s.all.visible = s.sights().length > 0));

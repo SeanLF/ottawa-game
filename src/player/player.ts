@@ -47,9 +47,10 @@ import { sky } from "../fly/sky.ts";
 import { KINDS as JETS } from "../planes/hull.ts";
 import { jet, jets } from "../planes/jet";
 import { breaks, type Helm, next as rolled } from "../planes/run.ts";
+import { flight, passing, borrows } from "../reach.ts";
 import { bursts, type Into, quakes, row as blast, sizeOf, sooted } from "../planes/blast.ts";
 import { hallowed } from "../planes/alone.ts";
-import { turned as kept } from "../planes/closed.ts";
+import { back as home, turned as kept } from "../planes/closed.ts";
 import { taxied } from "../planes/taxi.ts";
 import { CROUCH, dips, FADES, kneels, lands, later, PUSH, type Stage, TAPS } from "../fly/stage.ts";
 import { flat, rises as stands, thrown, type Tumble, tumbles } from "./tumble.ts";
@@ -627,7 +628,7 @@ export const player = ({ blocks, land, camera, mall, rides, named, yields, decks
   };
   /** In the big plane he rolls, lifts off, flies and lands as run.ts says. Nose, tail and wings stop at walls, bridges and other planes. */
   const jetted = (dt: number, wish: Wish, up: number): void => {
-    const base = rest(), was = { ...jet.run, lift: me.lift - base }, asks: Helm = { ahead: wish.ahead, side: wish.side, hurry: wish.hurry, up, tilt: me.tilt, look: me.look }, takes = kept(me, { ...was, lift: me.lift }, asks), { run, turned, touched } = rolled(was, takes ?? asks, dt), fast = Math.abs(run.v), ground = eye ?? 0;
+    const base = rest(), was = { ...jet.run, lift: me.lift - base }, asks: Helm = { ahead: wish.ahead, side: wish.side, hurry: wish.hurry, up, tilt: me.tilt, look: me.look }, shut = kept(me, { ...was, lift: me.lift }, asks), takes = shut ?? home(me, was, asks), { run, turned, touched } = rolled(was, takes ?? asks, dt), fast = Math.abs(run.v), ground = eye ?? 0;
     const nose = Math.sign(run.v) * flyers.jet.nose, fore = [me.x + Math.cos(run.face) * nose, me.y + Math.sin(run.face) * nose] as const, wet = me.lift < 1 && barred() && drowned(...fore) && !drowned(me.x, me.y);
     const { x, y, run: now, met } = taxied(jet.now?.kind ?? 0, me.x, me.y, was, run, dt, jets.blocks((a, b, high) => { const z = roof(a, b); return z > 0 && z + (height(a, b) ?? ground) > ground + base + high; })), waits = !met && coming(...fore), stops = met !== null || waits || wet;
     jet.run = wet ? { ...run, v: 0 } : now;
@@ -635,7 +636,7 @@ export const player = ({ blocks, land, camera, mall, rides, named, yields, decks
     if (!stops) { me.look = wrap(me.look + turned); me.x = x; me.y = y; }
     if (takes) {
       me.look = wrap(me.look + wrap(run.face - me.look) * (1 - Math.exp(-3 * dt)));
-      if (uni.uT.value - warned > AGAIN * 3) note({ symbol: "airplane", says: "Closed airspace" }, SAYS);
+      if (uni.uT.value - warned > AGAIN * 3) note({ symbol: "airplane", says: shut ? "Closed airspace" : "The map ends here" }, SAYS);
       warned = uni.uT.value;
     }
     me.lift = run.lift + base;
@@ -660,6 +661,7 @@ export const player = ({ blocks, land, camera, mall, rides, named, yields, decks
     else rumble("landing", 0.5, 0.7, 260);
   };
   const once = (dt: number, wish: Wish, up: number, most: number): void => {
+    Object.assign(flight, { far: jet.now !== null && !jet.run.down && borrows(jet.run.v, me.lift), swift: jet.now !== null && passing(jet.run.v, me.lift) });
     if (blown !== null) { watches(); return; }
     if (jet.now && !left) { jetted(dt, wish, up); return; }
     const room = indoors(), ride = riding(), going = Math.min(1, Math.hypot(wish.ahead, wish.side)), ox = me.x, oy = me.y, lift0 = me.lift;

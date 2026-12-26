@@ -37,6 +37,7 @@
     "coachman": { "takes": { "meter": 2, "shouts": 2 }, "along": 0, "lines": ["A quarter a ride, and you pay first!"] },
     "gentry": { "takes": { "stunned": 3, "shouts": 2, "runs": 1 }, "along": 0, "lines": ["The Citizen shall hear of this!"] }
   },
+  "hits": {"why": "What a driver says who gets out because he hit the vehicle, not because he took it.", "anyone": ["Look at my {ride}!", "Are you out of your mind?", "You're paying for that!", "My insurance will never believe this!"], "officer": ["That is a police vehicle. Stay where you are!"]},
   "drives": {
     "motorcycle": "rider", "bike-city": "rider", "bike-hybrid": "rider", "bike-road": "rider", "bike-safety": "rider", "bike-loop": "rider", "bike-carrier": "rider", "bike-electric": "rider", "bike-cargo": "rider",
     "sedan": "anyone", "suv": "anyone", "hatch": "anyone", "van": "courier", "truck": "trucker", "taxi": "cabbie", "schoolbus": "busdriver",

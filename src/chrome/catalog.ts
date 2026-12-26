@@ -25,10 +25,11 @@ export const catalog = defineCatalog(schema, {
     PadSide: { props: z.object({ side: z.enum(["top", "left", "right"]) }), description: "the cards on one side of the drawing" },
     PadCard: { props: z.object({ dot: z.tuple([z.number(), z.number()]).describe("where the line ends, in pixels of the drawing") }), description: "the rows of one group of buttons" },
     Game: { props: z.object({}), description: "what a running game shows: the point you aim at, hearts, counts, one line and a button to start again" },
-    Stats: { props: z.object({}), description: "dark panel with readings" },
+    Stats: { props: z.object({}), description: "panel with readings" },
     Frames: { props: z.object({}), description: "graph of the last frames" },
     Copies: { props: z.object({ all: z.array(z.object({ says: z.string(), name: z.string().describe("which live value it shows") })) }), description: "live values on one line; a click on one copies it" },
-    Reading: { props: z.object({ says: z.string(), name: z.string().describe("which live value it shows") }), description: "one live value" },
+    Head: { props: z.object({ says: z.string(), name: z.string().describe("which live value it shows"), first: z.boolean() }), description: "a live value in large figures" },
+    Reading: { props: z.object({ says: z.string(), name: z.string().describe("which live value it shows"), starts: z.boolean().describe("a line stands above it") }), description: "one live value" },
   },
 });
 export type How = z.infer<typeof how>;

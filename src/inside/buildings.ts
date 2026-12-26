@@ -63,7 +63,7 @@ export const buildings = ({ outdoors, renderer, camera, mall, past, stand, block
     /** Says whether the city has to be drawn and kept moving. */
     look: (z: number): boolean => { const h = inn() ? at() : great(); row.look(z); for (const one of all()) if (one && one !== h) one.rest(); return h?.look(z) ?? true; },
     /** The shops along the street that exist now. */
-    shops: row.live,
+    shops: row.live, glass: row.glass,
     step: (dt: number, z: number, pace: number, outer: Iterable<{ x: number; y: number }>): void => {
       if (inn() && !row.holds()) {
         const closed = [...(past() ? [mall()] : []), ...sites.filter((s) => !stood(s)).map((s) => s.now)].find((one) => one && apart(one.outline, me.x, me.y) < WITHIN);

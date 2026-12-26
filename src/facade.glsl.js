@@ -1,3 +1,4 @@
+import { shatters } from "./crash/panes.glsl.ts";
 import { rooms } from "./design/rooms.glsl.js";
 import { garden } from "./garden.glsl.js";
 export const shared = `
@@ -21,6 +22,7 @@ vec3 skyIn(vec3 r, float seed) {
 `;
 export const facade = `
 struct Skin { vec3 col; float rough; vec3 glow; };
+${shatters}
 ${rooms}
 ${sky}vec3 based(vec3 col, vec2 q) {
   float down = vFoot.x - q.y, px = fwidth(q.x) + 0.004, py = fwidth(q.y) + 0.004, fine = 1.0 - smoothstep(0.03, 0.16, max(px, py));
@@ -77,13 +79,14 @@ Skin today(vec2 q, float len, float top, float seed, float kind, vec3 ray) {
   else if (hash2(floor(vec2((far1 == t3.x ? e.z : e.x) * 1.8, e.y * 1.6)) + seed + bay) > 0.55 && e.y < 2.2) room *= mix(vec3(0.45, 0.30, 0.22), vec3(0.9, 0.85, 0.7), hash2(floor(vec2((far1 == t3.x ? e.z : e.x) * 1.8, e.y * 1.6)) + 5.0));
   room *= mix(0.35 + 0.65 * lamp, lamp * 1.7 + 0.015, uNight); room = mix(room, room * vec3(1.25, 0.95, 0.62), uNight); if (!shop && one > 0.42 && !glassy) room = mix(room, vec3(0.44, 0.42, 0.37) * mix(vec3(1.0), vec3(1.0, 0.78, 0.5) * (lamp * 0.85 + 0.015), uNight), smoothstep(0.0, 0.02, g.y - (w.w - (w.w - w.z) * (0.2 + 0.6 * fract(one * 7.0)))));
   vec3 mirror = reflect(ray, vec3(0.0, 0.0, 1.0)); mirror.xy += (hash2(vec2(bay, level) + seed + 2.0) - 0.5) * 0.035; float fres = (glassy ? 0.42 : 0.16) + 0.6 * pow(1.0 - clamp(-ray.z, 0.0, 1.0), 4.0); vec3 seen = skyIn(normalize(mirror), seed);
-  vec3 dark = mix(vec3(0.045, 0.055, 0.06), vec3(0.16, 0.18, 0.19), one);
+  vec3 dark = mix(vec3(0.045, 0.055, 0.06), vec3(0.16, 0.18, 0.19), one), burst = vec3(0.0);
+  if (uBroken > 0.5 && pane > 0.0 && !(door && home)) { burst = shatter(g - vec2(a, b)); if (abs(burst.z) > 0.0) seen = skyIn(normalize(mirror + vec3(burst.z, burst.z * 0.7, 0.0) * 0.5), seed); fres *= 1.0 - burst.x; room *= 1.0 - 0.55 * burst.x; }
   col = mix(col, dark * 0.25, pane); k.glow = pane * (1.0 - bar) * (room * (glassy ? 0.35 : 0.55) * (1.0 - fres) + seen * fres * 0.85);
   if (glassy && !low1 && !crown) { float sp = 1.0 - box1(w.z, w.w, b, py); k.glow += sp * mid1 * seen * 0.16; }
   if (mid1 < 1.0 && !crown) { float share1 = clamp((w.y - w.x) * (w.w - w.z) / (wide * tall), 0.0, 0.9) * step(1.7, len); col = mix(col, wall * (1.0 - share1) + share1 * dark * 0.4, 1.0 - mid1); k.glow += (1.0 - mid1) * share1 * seen * (glassy ? 0.45 : 0.22);
     if (uNight > 0.0) { float l1 = max(0.0, log2(wide1 * 2.2 / min(wide, tall))), l0 = exp2(floor(l1)), least = shop ? mix(1.01, 0.1, open1) : dark1; vec2 at1 = vec2(bay, level); k.glow += (1.0 - mid1) * uNight * share1 * mix(step(least, hash2(floor(at1 / l0) + seed)), step(least, hash2(floor(at1 / l0 / 2.0) + seed)), fract(l1)) * (glassy ? vec3(0.11, 0.078, 0.045) : vec3(0.205, 0.165, 0.12)); } }
   if (!shop) k.glow = neonPane(k.glow, fract(one * 13.7)); k.glow = flameLit(k.glow); col = mix(col, trim, bar); if (door && home) { float leaf1 = box1(w.x + 0.05, w.y - 0.05, g.x, px) * box1(0.1, 2.1, g.y, py) * pane; col = mix(col, h3 < 0.5 ? vec3(0.22, 0.05, 0.04) : vec3(0.05, 0.11, 0.10), leaf1); k.glow *= 1.0 - leaf1; }
-  k.col = based(col, q); k.rough = mix(rough, 0.2, pane * (1.0 - bar)); return k;
+  k.glow += burst.y * pane * (1.0 - bar) * vec3(0.50, 0.56, 0.57) * mix(1.0, 0.12, uNight); k.col = based(col, q); k.rough = mix(rough, mix(0.2, 0.95, burst.x), pane * (1.0 - bar)); return k;
 }
 Skin timber(vec2 q, float len, float top, float seed, vec3 ray) {
   float first = 4.1, storey = 3.3, line = vFoot.x + first, up = q.y < line ? (q.y - vFoot.x) / first : fract((q.y - first) / storey), level = q.y < line ? 0.0 : floor((q.y - first) / storey) + 1.0, tall = q.y < line ? first : storey; bool cut = q.y >= line && first + (level - 1.0) * storey < line - 0.8;

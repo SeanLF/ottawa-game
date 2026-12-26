@@ -11,6 +11,7 @@ export const table = z.strictObject({
   clothes: z.record(z.string(), z.strictObject({ bodies: z.array(z.string()).min(1), suit: z.string(), /** The name of this trade, when others wear the same model in other colours. */ as: z.string().optional(), cut: z.enum(CUTS), coat: colour, second: colour, leather: colour, hat: z.boolean().optional(), gloves: z.boolean().optional(), /** What they wear instead when people wear coats. */ winter: z.string().optional() })),
   tempers: z.record(z.string(), z.array(phase).min(1)),
   who: z.record(z.string(), z.strictObject({ /** None: what everybody wears. */ clothes: z.string().optional(), /** How they take it, by weight. */ takes: z.record(z.string(), share), /** How often somebody sits beside the driver: a colleague, when they wear the clothes of a trade. */ along: z.number().min(0).max(1), lines: z.array(z.string()).min(1), /** Comes after him once it is called in. */ officer: z.literal(true).optional() })),
+  hits: z.strictObject({ why: z.string(), anyone: z.array(z.string()).min(1), officer: z.array(z.string()).min(1) }),
   drives: z.record(z.string(), z.string()),
   pull: z.strictObject({ reach: share, slow: share, holds: share }),
 }).parse(raw);
@@ -39,4 +40,6 @@ export const temperOf = (who: Who, own: number): string => {
   let left = toss(own, 34) * all.reduce((sum, [, weight]) => sum + weight, 0);
   return (all.find(([, weight]) => (left -= weight) < 0) ?? all[all.length - 1])[0];
 };
+/** What he says about a dent. */
+export const moans = (who: Who, own: number, ride: string): string => pick(own, 36, table.hits[who.officer ? "officer" : "anyone"]).replace("{ride}", ride);
 export const lineOf = (who: Who, own: number, ride: string): string => pick(own, 35, who.lines).replace("{ride}", ride);

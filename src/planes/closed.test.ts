@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { hallowed } from "./alone.ts";
-import { CLOSED, turned } from "./closed.ts";
+import { back, CLOSED, LAND, turned } from "./closed.ts";
 import { aloft, crafts, type Craft, type Helm, next, parked } from "./run.ts";
 
 const DT = 1 / 60, wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
@@ -38,4 +38,11 @@ test("if he is inside after all, it climbs and leaves", () => {
   let run = aloft(2, 120, "heavy"), x = CLOSED.x + 300, y = CLOSED.y, t = 0;
   for (; t < 90 && Math.hypot(x - CLOSED.x, y - CLOSED.y) < CLOSED.far && run.lift < CLOSED.high; t += DT) { const helm: Helm = { ahead: 0, side: 0, hurry: false, up: 0, tilt: -0.5, look: wrap(Math.atan2(CLOSED.y - y, CLOSED.x - x)) }; run = next(run, turned({ x, y }, run, helm) ?? helm, DT).run; x += Math.cos(run.face) * run.v * DT; y += Math.sin(run.face) * run.v * DT; }
   assert.ok(t < 60, `${t} s`);
+});
+test("nobody flies off the land that is drawn", () => {
+  for (const craft of Object.keys(crafts) as Craft[]) for (const [fx, fy] of [[1, 0], [-1, 0.3], [0.2, 1], [0.7, -0.7]]) {
+    const face = Math.atan2(fy, fx);
+    let run = aloft(face, 900, craft), x = fx * 14000, y = fy * 11000;
+    for (let t = 0; t < 200; t += DT) { const helm: Helm = { ahead: 1, side: 0, hurry: true, up: 0, tilt: 0, look: face }; run = next(run, back({ x, y }, run, helm) ?? helm, DT).run; x += Math.cos(run.face) * run.v * DT; y += Math.sin(run.face) * run.v * DT; assert.ok(x > LAND.west + 1500 && x < LAND.east - 1500 && y > LAND.south + 1500 && y < LAND.north - 1500, `${craft} at ${x.toFixed(0)}, ${y.toFixed(0)}`); }
+  }
 });

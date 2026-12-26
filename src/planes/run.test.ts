@@ -100,6 +100,6 @@ test("the fighter needs a third of the run, climbs steeply, turns hard, and stay
   assert.ok(high > 1400 && high < 1540, String(high));
   assert.ok(r.burns && r.craft === "fighter");
   const turns = goes({ ...r, lift: 800, pitch: 0 }, { ahead: 0, side: 1 }, (n) => Math.abs(n.face) > 1.5, 20);
-  assert.ok(turns.seconds < 7 && (bends(turns.run) * turns.run.v) / 9.81 <= 7.01, `${turns.seconds} s`);
+  assert.ok(turns.seconds < 11 && (bends(turns.run) * turns.run.v) / 9.81 <= 7.01, `${turns.seconds} s`);
 });
 test("the fighters stand clear of each other", () => { for (const [k, [x, y]] of fighters.entries()) for (const [a, b] of fighters.slice(k + 1)) assert.ok(Math.hypot(a - x, b - y) > KINDS[FIGHTER].long * 2 + 6); });

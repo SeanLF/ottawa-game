@@ -5,6 +5,8 @@
   "never": ["bollard", "statue", "bust", "art", "fountain", "fountain_dry", "pingpong", "block", "boulder_way", "sandbox", "wall_stone"],
   "sacred": {"why": "The National War Memorial and what stands round it. The same place as GRAVE in taking/armed.ts.", "x": 95, "y": 374, "far": 60},
   "again": {"after": 60, "far": 200, "behind": 60},
+  "shots": {"why": "What a shot or a blow does adds up, in the kilojoules that the weapons say under `breaks`. Only what holds no more than `thin` ever falls from it, and never a lamp post or a traffic light. `rests` seconds without another one and it counts from the beginning.", "thin": 15, "rests": 60},
+  "windows": {"why": "All chosen. The first shot cracks a pane, and what comes to `falls` kilojoules in all brings it down: two shots of the pistol, one of the rifle or the shotgun, one blow. `most` is how many broken ones the shader of the walls knows at once. A ride that hits a wall faster than `rammed` metres a second breaks the window there. `quiet`: so many metres round a place of worship, a memorial or an Indigenous work nothing breaks.", "falls": 1.8, "most": 16, "rammed": 4.5, "quiet": 25, "shards": 34, "lies": 90, "rings": ["bank", "atm", "jewelry", "jewellery", "money_transfer", "pawnbroker"]},
   "things": {
     "patio": {"holds": 0.15, "does": "breaks", "deed": "thing", "sound": "wood"},
     "patio_shade": {"holds": 0.15, "does": "breaks", "deed": "thing", "sound": "wood"},
@@ -26,7 +28,7 @@
     "yield_sign": {"holds": 8, "does": "bends", "deed": "sign", "sound": "metal"},
     "ring": {"holds": 8, "does": "bends", "deed": "thing", "sound": "metal"},
     "hoop": {"holds": 8, "does": "bends", "deed": "thing", "sound": "metal"},
-    "post": {"holds": 8, "does": "falls", "deed": "thing", "sound": "metal"},
+    "post": {"holds": 8, "does": "falls", "deed": "mailbox", "sound": "metal", "spills": "letters"},
     "board": {"holds": 8, "does": "breaks", "deed": "thing", "sound": "wood"},
     "table_long": {"holds": 8, "does": "breaks", "deed": "thing", "sound": "wood"},
     "table_shade": {"holds": 8, "does": "breaks", "deed": "thing", "sound": "wood"},

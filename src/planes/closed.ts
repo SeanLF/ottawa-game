@@ -13,7 +13,16 @@ export const turned = (at: Spot, run: Run, helm: Helm): Helm | null => {
   if (!inside && (!comes || Math.max(left, right) > CLOSED.far + ROOM)) return null;
   const sinks = Math.max(0, -Math.sin(run.pitch) * run.v) * FALLS;
   if (run.lift - sinks > CLOSED.high + OVER) return null;
-  if (!inside) return { ...helm, side: left > right ? -1 : 1, look: run.face, ahead: Math.max(0, helm.ahead) };
+  /** Whoever came down from above it too late for a turn has to go up again as well. */
+  if (!inside) return { ...helm, side: left > right ? -1 : 1, look: run.face, ahead: Math.max(0, helm.ahead), ...(Math.max(left, right) < CLOSED.far + ROOM / 2 && { tilt: CLIMBS, up: 0 }) };
   const out = wrap(Math.atan2(dy, dx) - run.face);
   return { ahead: 1, side: run.lift > CLOSED.high ? 0 : -Math.max(-1, Math.min(1, out * 2)), hurry: helm.hurry, up: 0, tilt: CLIMBS, look: run.face };
+};
+/** The land is drawn this far to the west, south, east and north, and a plane turns back before it comes to the end. */
+export const LAND = { west: -24576, south: -24576, east: 24576, north: 20480 };
+const SHORT = 2600;
+export const back = ({ x, y }: Spot, run: Run, helm: Helm): Helm | null => {
+  const room = SHORT + run.v / bends(run), out = [x > LAND.east - room ? 1 : x < LAND.west + room ? -1 : 0, y > LAND.north - room ? 1 : y < LAND.south + room ? -1 : 0];
+  if (run.down || !(out[0] || out[1]) || Math.cos(run.face) * out[0] + Math.sin(run.face) * out[1] < -0.3) return null;
+  return { ...helm, side: Math.max(-1, Math.min(1, -wrap(Math.atan2(-y, -x) - run.face) * 2)), look: run.face };
 };

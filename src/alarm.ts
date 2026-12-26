@@ -5,7 +5,7 @@ export type Kind = keyof typeof table;
 export interface Alarm { kind: Kind; x: number; y: number; by: "player" | "other"; t: number }
 interface Hearer { x: number; y: number; own: number }
 
-const KEEPS = 90, SOON = 0.2, LATE = 1, FAINT = 0.75, AGAIN: Partial<Record<Kind, number>> = { scream: 1, zombie: 2, weapon: 2, blade: 2 };
+const KEEPS = 90, SOON = 0.2, LATE = 1, FAINT = 0.75, AGAIN: Partial<Record<Kind, number>> = { scream: 1, glass: 1, zombie: 2, weapon: 2, blade: 2 };
 /** What has to be seen, for it makes no noise that carries. */
 export const SILENT: readonly Kind[] = ["weapon", "blade", "zombie"];
 /** Nobody jumps in the same moment as his neighbour: 0.2 to 1 s, always the same for the same person. */

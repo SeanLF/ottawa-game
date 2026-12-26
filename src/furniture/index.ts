@@ -13,7 +13,8 @@ import { atWater, skateway } from "../water/skateway";
 import { ALWAYS, grouped, type Part, POOL, type Stand } from "./parts";
 import { inMonth, monthsOf, standing, under } from "./pieces";
 import { signalParts, signalStands } from "./signals";
-import { absent, inTheWay, spanOf, type Taken, takenOut, type Thing, WAY } from "./down";
+import { GLASS, type Met, meetsPart, type Triple } from "./aimed";
+import { absent, bared, drawnIn, inTheWay, nearestOf, spanOf, type Taken, takenOut, type Thing, WAY } from "./down";
 import { benched } from "./seats";
 import { type Group, stage } from "./stage";
 import { lines, type Row, stock } from "./stock";
@@ -24,7 +25,7 @@ export type Lent = [name: string, x: number, y: number, face: number, seed: numb
 export type Board = [ax: number, ay: number, bx: number, by: number, high: number];
 /** Places where a survey shows fences that do not stand there. */
 const BARE: readonly { x: number; y: number; far: number }[] = bare;
-const MOVED = 5, WIDEST = 1500, DUG: Record<string, number> = { hydrant: 4, stop: 7, shelter: 7 };
+const /** A shot looks for things in steps of this many metres, and this far to each side of its way. */ STRIDE = 6, BROAD = 2.6, MOVED = 5, WIDEST = 1500, DUG: Record<string, number> = { hydrant: 4, stop: 7, shelter: 7 };
 const there = ({ city, months, old }: Pick<Group, "city" | "months" | "old">, x: number, y: number): boolean => {
   if (!inMonth(months, world.get().month)) return false;
   if (past()) return old === true;
@@ -43,7 +44,7 @@ export const furniture = async (scene: THREE.Scene, blocks: Map<string, Block>, 
   for (const s of signalStands(data.signals)) at(cell(s.x, s.y)).stands.push(s);
   const guests = new Map<string, { groups: Group[]; stands: Stand[]; wall: ReturnType<typeof barrier>; things: Thing[]; parts: Part[] }>();
   /** What fell, and what is asked for when something drives by. */
-  const gone = absent(), lying = new Set<Group>(), down = new Map<Thing, Taken[]>(), upright = new Map<string, Thing[]>();
+  const gone = absent(), lying = new Set<Group>(), down = new Map<Thing, Taken[]>(), /** Those whose glass is broken, and what makes it whole. */ bare2 = new Map<Thing, () => void>(), upright = new Map<string, Thing[]>();
   const thingsOf = (cell: string, rows: readonly Row[], parts: readonly Part[]): Thing[] => [
     ...rows.flatMap((row): Thing[] => { const { stands: spots } = standing(kinds, [row]); return spots.length ? [{ name: kinds[row[0]].name, x: row[1], y: row[2], cell, spots, of: spots[0] }] : []; }),
     ...parts.filter((p) => p.ends).map((p): Thing => ({ name: p.shape, x: p.x, y: p.y, cell, spots: [], span: spanOf(p), of: p })),
@@ -96,25 +97,51 @@ export const furniture = async (scene: THREE.Scene, blocks: Map<string, Block>, 
     }
     return out;
   };
-  /** Takes it out of the street, with all that stands on the same spot, such as the names on a post. */
+  /** All that is drawn of a thing, with what stands on the same spot, such as the names on a post. */
+  const made = (t: Thing): [parts: Part[], groups: Group[]] => {
+    const groups = [...[...up].filter(([b]) => name(b.i, b.j) === t.cell).flatMap(([, g]) => g), ...guests.get(t.cell)?.groups ?? []], on = (p: Part): boolean => (t.span ? p.x === t.x && p.y === t.y && p.shape === t.name : !p.ends && Math.hypot((p.foot?.[0] ?? p.x) - t.x, (p.foot?.[1] ?? p.y) - t.y) < 0.03), parts = [...at(t.cell).parts, ...guests.get(t.cell)?.parts ?? []].filter(on);
+    return [parts, groups];
+  };
+  /** Takes it out of the street. */
   const fells = (t: Thing): Taken[] => {
     turns += 1;
-    const groups = [...[...up].filter(([b]) => name(b.i, b.j) === t.cell).flatMap(([, g]) => g), ...guests.get(t.cell)?.groups ?? []], on = (p: Part): boolean => (t.span ? p.x === t.x && p.y === t.y && p.shape === t.name : !p.ends && Math.hypot((p.foot?.[0] ?? p.x) - t.x, (p.foot?.[1] ?? p.y) - t.y) < 0.03), parts = [...at(t.cell).parts, ...guests.get(t.cell)?.parts ?? []].filter(on), taken = takenOut(parts, groups);
+    const taken = takenOut(...made(t));
     gone.add(t);
     down.set(t, taken);
     stale = true;
     return taken;
   };
+  /** Its glass is out and its lamp is dark, and it goes on standing. */
+  const bares = (t: Thing): void => { if (bare2.has(t)) return; bare2.set(t, bared(...made(t))); stale = true; };
+  const glazes = (t: Thing): void => { bare2.get(t)?.(); bare2.delete(t); stale = true; };
+  /** The first thing that a straight line meets: `from` and `way` are east, north, up. */
+  const aimed = (from: Triple, way: Triple, reach: number): (Met & { thing: Thing }) | null => {
+    const eye: Triple = [from[0], from[2], -from[1]], to: Triple = [way[0], way[2], -way[1]], asked = new Set<Thing>(), flat = Math.hypot(way[0], way[1]) || 1e-6;
+    let best = null as (Met & { thing: Thing }) | null;
+    for (let d = 0; d < (best?.far ?? reach) * flat + STRIDE; d += STRIDE) {
+      for (const thing of near(from[0] + (way[0] / flat) * d, from[1] + (way[1] / flat) * d, STRIDE / 2 + BROAD)) {
+        if (asked.has(thing)) continue;
+        asked.add(thing);
+        const n = nearestOf(thing, from[0] + (way[0] / flat) * d, from[1] + (way[1] / flat) * d), along = ((n.x - from[0]) * way[0] + (n.y - from[1]) * way[1]) / flat, off = Math.abs((n.x - from[0]) * way[1] - (n.y - from[1]) * way[0]) / flat;
+        if (along < -BROAD || (!thing.span && off > BROAD)) continue;
+        for (const { g, k } of drawnIn(...made(thing))) {
+          const shape = shapes.get(g.shape)?.near, met: Met | null | undefined = shape && meetsPart(shape, g.places.subarray(k * 16, k * 16 + 16), eye, to, best?.far ?? reach);
+          if (met && !(met.look === GLASS && bare2.has(thing))) best = { ...met, normal: [met.normal[0], -met.normal[2], met.normal[1]], thing };
+        }
+      }
+    }
+    return best;
+  };
   /** It lies still from now on. */
   const lies = (t: Thing, parts: readonly Taken[], places: readonly Float32Array[]): Group[] => { const made = parts.flatMap(({ shape, tone }, k): Group[] => (set.lights(shape) ? [] : [{ shape, reach: 220, near: 40, places: places[k], tones: tone, count: 1, ...t.of }])); for (const g of made) lying.add(g); stale = true; return made; };
   const stands = (t: Thing, groups: readonly Group[]): void => { turns += 1; for (const g of groups) lying.delete(g); for (const p of down.get(t) ?? []) p.back(); down.delete(t); gone.drop(t); stale = true; };
   /** A block that leaves takes along what fell in it. */
-  const forgets = (key: string): void => { for (const t of [...down.keys()]) if (t.cell === key) { down.delete(t); gone.drop(t); } };
+  const forgets = (key: string): void => { for (const t of [...down.keys()]) if (t.cell === key) { down.delete(t); gone.drop(t); } for (const t of [...bare2.keys()]) if (t.cell === key) bare2.delete(t); };
   /** Takes what is in the way to a door out of it, `out` being the way out of it, and gives back what puts them there again. */
   const frees = (door: readonly [number, number], out: readonly [number, number]): (() => void) => {
     const all = near(...door, WAY).filter((t) => inTheWay(t, door, out));
     for (const t of all) fells(t);
     return () => { for (const t of all) stands(t, []); };
   };
-  return { step, posts, near, fells, lies, stands, frees, /** Another number whenever something went or came back. */ turns: () => turns, isDown: (t: Thing) => down.has(t), loose: set.loose, lend, back, patios, list: { kinds, rows }, shown: () => shown, beds: set.beds, lids: lids.mesh };
+  return { step, posts, near, aimed, bares, glazes, isBare: (t: Thing) => bare2.has(t), fells, lies, stands, frees, /** Another number whenever something went or came back. */ turns: () => turns, isDown: (t: Thing) => down.has(t), loose: set.loose, lend, back, patios, list: { kinds, rows }, shown: () => shown, beds: set.beds, lids: lids.mesh };
 };
