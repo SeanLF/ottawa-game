@@ -21,7 +21,7 @@ vec3 skyIn(vec3 r, float seed) {
 }
 `;
 export const facade = `
-struct Skin { vec3 col; float rough; vec3 glow; };
+struct Skin { vec3 col; float rough; vec3 glow; }; bool shut1 = false;
 ${shatters}
 ${rooms}
 ${sky}vec3 based(vec3 col, vec2 q) {
@@ -37,7 +37,7 @@ Skin today(vec2 q, float len, float top, float seed, float kind, vec3 ray) {
   float first = min(home ? 3.0 : civic ? 4.6 : 4.2, max(2.5, top - 0.5)), storey = home ? 2.9 : glassy ? 3.8 : slab ? 3.0 + 0.5 * h2 : civic ? 4.2 : 3.5, rest = top - first - 0.7, count = max(1.0, floor(rest / storey + 0.5));
   if (rest > 2.0) storey = rest / count;
   float most = home ? 3.0 : civic ? 4.6 : 4.2, own1 = min(most, max(2.5, top - vFoot.x - 0.5)), line = vFoot.x + own1;
-  bool low1 = q.y < line, crown = q.y > top - 0.7, shop = low1 && !home && !civic && !campus;
+  bool low1 = q.y < line, crown = q.y > top - 0.7, shop = low1 && !home && !civic && !campus && !shut1;
   float aim = shop ? 4.2 + fract(seed) : home ? 2.8 : glassy ? 1.5 : slab ? 3.0 + h1 : civic ? 3.3 : 2.6 + 0.7 * h3, n = max(1.0, floor(len / aim + 0.5)), wide = len / n, bay = floor(q.x / wide), a = q.x - bay * wide, level = low1 ? 0.0 : floor((q.y - first) / storey) + 1.0, b = low1 ? q.y - vFoot.x : q.y - first - (level - 1.0) * storey, tall = low1 ? own1 : storey; bay += partOf(vFoot.y) * 13.0;
   vec4 w = vec4(0.23 * wide, 0.77 * wide, 0.9, tall - 0.55); float deep = 0.16;
   if (home) w = vec4(0.5 * wide - 0.55, 0.5 * wide + 0.55, 0.95, tall - 0.5);

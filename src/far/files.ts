@@ -34,7 +34,7 @@ const picture = async (name: string): Promise<THREE.Texture> => {
   return map;
 };
 export const files = async (): Promise<Files> => {
-  const index: Index = await (await read("index-6.json")).json();
+  const index: Index = await (await read("index-7.json")).json();
   const [ground, canopy, ...maps] = await Promise.all([unzip("ground-5.bin"), picture(index.canopy[1]), ...index.photo.map(([, name]) => packed(`models-far-${name}`, true))] as const);
   return { heights: heightsOf(ground, index.ground), canopy: { half: index.canopy[0], map: canopy }, photos: index.photo.map(([half], k) => ({ half, map: maps[k] as THREE.Texture })) };
 };

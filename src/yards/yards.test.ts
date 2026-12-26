@@ -35,6 +35,11 @@ test("houses and driveways come out of a piece as they went in", () => {
   assert.ok(!beside(ways, 40, 3, 1.3) && beside(ways, 40, 12, 1.3) && !beside(ways, 51, 40, 0.7));
   assert.ok(Math.abs(drives[0].wide - 3.1) < 0.01 && drives[0].uy === -1);
 });
+test("a low house with a shop in it keeps its driveway", () => {
+  const table = new Uint16Array(WORDS), at = (50 + MARGIN) * UNIT;
+  table.set([at, at, 1200, 900, 0, 300, 300, 0, (4 | 16 | (3 << 5) | 128) << 8]);
+  assert.equal(lotsOf({ x: -MARGIN, y: -MARGIN, table, houses: 1, lines: new Uint16Array(0), streets: 0 }, 0, 0).homes.length, 1);
+});
 test("a parked car stands on its driveway, clear of the wall and short of the street", () => {
   let cars = 0;
   for (let k = 0; k < 200; k += 1) {
