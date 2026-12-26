@@ -20,7 +20,7 @@ export const purse = {
   get: () => view,
   on: (f: () => void) => { ears.add(f); return () => { ears.delete(f); }; },
   /** Buys, sells or uses up; says whether that was possible. */
-  trade: (line: Line): boolean => { if (may(fresh(), line)) { write(line); return true; } tell(book); return false; },
+  trade: (line: Line, floor = 0): boolean => { if (may(fresh(), line, floor)) { write(line); return true; } tell(book); return false; },
   /** A fine that nobody says a word about. */
   fined: (sum: number): void => { const line = fined(balance(fresh()), sum); if (line.sum) write(line); },
 };

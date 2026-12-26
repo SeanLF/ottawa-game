@@ -1,5 +1,5 @@
 {
-  "full": 100, "parts": 5, "smash": { "from": 20, "watches": 2.2 }, "rests": 5, "heals": 16, "shield": 0.35, "flames": { "every": 0.5, "takes": 7, "near": 1.4 },
+  "full": 100, "parts": 5, "smash": { "from": 20, "watches": 2.2 }, "rests": 5, "heals": 16, "meal": 40, "shield": 0.35, "flames": { "every": 0.5, "takes": 7, "near": 1.4 },
   "him": { "head": 55, "chest": 22, "belly": 20, "leg": 12 },
   "mountie": { "head": 100, "chest": 40, "belly": 35, "leg": 25 },
   "harm": { "landing": { "safe": 8.5, "each": 7.4 }, "crash": { "safe": 9, "each": 5 }, "struck": { "safe": 2.4, "each": 5.6 } },

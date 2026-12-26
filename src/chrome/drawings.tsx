@@ -1,10 +1,10 @@
 import { cn } from "cn";
-import { type CSSProperties, type ReactNode, useId } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { isPadKey, keyOn } from "../controls/family.ts";
 import { keyName } from "../controls/resolve.ts";
 import { cap } from "./glyphs";
 import type { Way } from "./guide.ts";
-import pads from "./pads.json";
+import { PadPicture } from "./pad";
 import { useView } from "./view";
 
 type Moves = Way["moves"];
@@ -18,28 +18,8 @@ const Arrows = ({ moves, x, y, off, size, className = "stroke-(--lit)" }: { move
 );
 
 const Pad = ({ way: { action, moves } }: { way: Way }) => {
-  const family = useView("family"), own = useView("keys").find((c) => c.action === action)?.gamepad, id = useId(), pad = pads[family], shapes: Partial<Record<string, number[]>> = pad.shapes;
-  const k = keyOn(family, own?.map(keyName)), shape = k && isPadKey(k) ? shapes[k] : undefined, picture = <image href={`/pad/${family}.webp`} width={pad.wide} height={pad.high} />;
-  if (!shape) return <svg viewBox={`0 0 ${pad.wide} ${pad.high}`} className="size-full" aria-hidden>{picture}</svg>;
-  const xs = shape.filter((_, n) => n % 2 === 0), ys = shape.filter((_, n) => n % 2), [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)], x = (x0 + x1) / 2, y = (y0 + y1) / 2, r = Math.max(x1 - x0, y1 - y0) / 2;
-  return (
-    <svg viewBox={`-50 -110 ${pad.wide + 100} ${pad.high + 150}`} className="size-full" aria-hidden>
-      {picture}
-      {k?.endsWith("2D") ? (
-        <>
-          <clipPath id={id}><circle cx={x} cy={y} r={r * 0.92} /></clipPath>
-          <circle cx={x} cy={y} r={r * 0.98} fill="#08090a" />
-          <g data-moves={moves} style={far(r * 0.5)}><g clipPath={`url(#${CSS.escape(id)})`}>{picture}</g><circle cx={x} cy={y} r={r * 0.92} strokeWidth="14" className="fill-(--lit)/75 stroke-white" /></g>
-          <Arrows moves={moves} x={x} y={y} off={r * 1.72} size={r * 0.42} className="stroke-white" />
-        </>
-      ) : (
-        <>
-          <circle cx={x} cy={y} r={r * 1.35} strokeWidth="16" data-ring={moves} className="fill-none stroke-(--lit)" style={{ transformOrigin: `${x}px ${y}px` }} />
-          <polygon points={shape.join(" ")} data-moves={moves} strokeWidth="8" className="fill-(--lit)/80 stroke-white" style={{ transformOrigin: `${x}px ${y}px` }} />
-        </>
-      )}
-    </svg>
-  );
+  const family = useView("family"), own = useView("keys").find((c) => c.action === action)?.gamepad, k = keyOn(family, own?.map(keyName));
+  return <PadPicture teach={k && isPadKey(k) ? { k, moves } : null} className="size-full" />;
 };
 
 const BOARD: readonly (readonly (readonly [code: string, wide: number])[])[] = [
