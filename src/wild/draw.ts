@@ -44,8 +44,7 @@ export const fauna = async (scene: THREE.Scene | THREE.Group) => {
   const picture = await pixels(COATS, { size: 0, flip: false, red: false });
   const coats = new THREE.DataArrayTexture(new Uint8Array(picture.data.buffer, picture.data.byteOffset, SIZE * SIZE * 4 * KINDS.length), SIZE, SIZE, KINDS.length);
   Object.assign(coats, { colorSpace: THREE.SRGBColorSpace, magFilter: THREE.LinearFilter, minFilter: THREE.LinearMipmapLinearFilter, generateMipmaps: true, anisotropy: 4, needsUpdate: true });
-  const nets = new Map<string, Net>();
-  const make = (g: typeof NEAR, room: number, name: string, flat: boolean): THREE.Mesh<Net> & { put: (one: Shown) => void; done: () => void } => {
+  const make = (g: typeof NEAR, room: number, name: string, flat: boolean): THREE.Mesh<Net> & { shapes: THREE.Texture; put: (one: Shown) => void; done: () => void } => {
     const lofts = KINDS.map((kind) => loft(kind, g, poseOf(kind, "stand").turns)), cells = lofts[0].count, wide = cells + 1, data = new Float32Array(wide * ROWS * KINDS.length * 4);
     lofts.forEach((l, k) => { for (let v = 0; v < cells; v += 1) for (let r = 0; r < ROWS; r += 1) data.set(l.cells.subarray((v * ROWS + r) * 4, (v * ROWS + r + 1) * 4), ((k * ROWS + r) * wide + v) * 4); const own = ownOf(KINDS[k]); for (let r = 0; r < OWN; r += 1) data.set(own.slice(r * 4, r * 4 + 4), ((k * ROWS + r) * wide + cells) * 4); });
     const shapes = new THREE.DataTexture(data, wide, ROWS * KINDS.length, THREE.RGBAFormat, THREE.FloatType), net = new THREE.InstancedBufferGeometry(), rows = NAMES.map((n) => { const a = new THREE.InstancedBufferAttribute(new Float32Array(room * 4), 4); a.setUsage(THREE.DynamicDrawUsage); net.setAttribute(n, a); return a; });
@@ -53,7 +52,6 @@ export const fauna = async (scene: THREE.Scene | THREE.Group) => {
     net.setAttribute("position", new THREE.BufferAttribute(new Float32Array(cells * 3).map((_, k) => (k % 3 ? 0 : k / 3)), 3));
     net.setIndex(lofts[0].index);
     net.instanceCount = 0;
-    nets.set(name, net);
     const material = flat ? shadow() : new THREE.MeshStandardMaterial({ roughness: 0.82, metalness: 0 });
     material.customProgramCacheKey = () => `wild${flat}`;
     material.onBeforeCompile = (s) => {
@@ -72,6 +70,7 @@ export const fauna = async (scene: THREE.Scene | THREE.Group) => {
     const [at, neck, gait, wing, who] = rows;
     let n = 0;
     return Object.assign(mesh, {
+      shapes,
       put: (o: Shown): void => {
         if (n >= room) return;
         at.setXYZW(n, o.x, o.z, -o.y, o.face);
@@ -95,6 +94,9 @@ export const fauna = async (scene: THREE.Scene | THREE.Group) => {
       if (off < CLOSE) near.put(o); else far.put(o);
       if (!o.aloft && off < SHADES) shade.put(o);
     },
+    /** Draws just this one, from close by. */
+    one: (o: Shown): void => { near.put(o); if (!o.aloft) shade.put(o); near.done(); shade.done(); },
+    end: (): void => { for (const m of [near, far, shade]) { m.removeFromParent(); m.geometry.dispose(); (m.material as THREE.Material).dispose(); m.shapes.dispose(); } coats.dispose(); },
     show: (): void => { near.done(); far.done(); shade.done(); },
     /** Triangles and draw calls of the last picture, for the numbers panel and the checks. */
     costs: () => [near, far, shade].map((m) => ({ name: m.name, many: m.visible ? m.geometry.instanceCount : 0, each: (m.geometry.index?.count ?? 0) / 3 })),
