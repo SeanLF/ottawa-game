@@ -1,34 +1,55 @@
-import type { Shown } from "./draw";
-import type { Kind } from "./loft.ts";
+import type { Coat, Shown } from "./draw";
+import { type Kind, shapes } from "./loft.ts";
 import { eased, type Held, poseOf, type Stance } from "./pose.ts";
 import table from "./wild.json" with { type: "json" };
 
 type Pair = readonly number[];
-export type On = "lawn" | "water" | "ice";
-export interface Home { name: string; on: On; at: Pair; r: number; many: Pair; months?: readonly number[]; /** Where they cross a road, in single file. */ path?: readonly Pair[] }
-export type Goose = typeof table.geese;
-export const geese = table.geese, homes = table.homes as unknown as readonly Home[];
+export type On = "lawn" | "water" | "ice" | "square";
+export interface Home { of: string; name: string; on: On; at: Pair; r: number; many: Pair; months?: readonly number[]; /** Where they cross a road, in single file. */ path?: readonly Pair[] }
+export interface Look { kind: Kind; coat: Coat; size: Pair; share: number }
+type Does = Readonly<Record<string, Pair>>;
+/** How the birds of one sort live: when, how many, how shy, how fast and what they do where. */
+export interface Habits {
+  /** How near he must be for them to be there at all. */ reach: number; looks: readonly Look[]; months: readonly number[]; hours: Pair; cities: Readonly<Record<string, number>>; most: number; /** How far a flock spreads for each of them, and how near two may stand. */ wide: number; apart: number;
+  shy: { heads: number; walks: number; hisses: number; runs: number; flees: number; rolls: number; wheels: number; shot: number; crash: number; lift: number; folk: number };
+  chase: { waits: number; long: number; from: number; gives: number; stops: number; counts: number; rests: number; /** How near somebody of the crowd may come, and how long she is after him then. */ folk: number; nips: number } | null;
+  pace: { graze: number; walk: number; away: number; hiss: number; swim: number; file: number; young: number };
+  /** What they do on each ground; where there is none they never go. */ does: Readonly<Partial<Record<On, Does>> & { night: Does }>;
+  file: { gap: number; every: Pair; near: number } | null; swims: { gap: number; every: Pair } | null;
+  flight: { from: number; to: number; keeps: number; speed: number; high: number; over: number; late: number; tries: number; flaps: Pair };
+  young: { months: readonly number[]; sizes: readonly number[]; many: Pair; flocks: number; near: number; kind: Kind; coat: Coat } | null;
+  skein: { months: readonly number[]; hours: Pair; first: Pair; every: Pair; many: Pair; high: Pair; speed: number; aside: number; from: number; back: number; side: number } | null;
+  /** Some of them sail in circles over the place. */ soar?: { many: Pair; round: Pair; high: Pair; speed: number };
+  sound: "geese" | "gull" | null;
+}
+const { ducks, gulls, pigeons } = table;
+export const birds = { geese: table.geese, ducks, gulls, pigeons } as unknown as Readonly<Record<string, Habits>>;
+export const { geese } = birds, homes = table.homes as unknown as readonly Home[];
 /** What the birds ask the city. `clear` is the highest roof on the way, `fits` whether one may stand or swim there. */
 export interface Ground { fits: (x: number, y: number, on: On) => boolean; height: (x: number, y: number, on: On) => number | null; clear: (ax: number, ay: number, bx: number, by: number) => number }
 /** He, or a noise: how far off, how fast and whether on something with wheels. */
+/** Somebody of the crowd. `shy` lets him step out of her way. */
+export interface Passer { x: number; y: number; shy?: { x: number; y: number; dx: number; dy: number; left: number } }
 export interface Near { far: number; speed: number; rides: boolean }
 export type Fear = "none" | "heads" | "walk" | "fly";
-export type Mood = "graze" | "look" | "walk" | "sit" | "swim" | "float" | "heads" | "away" | "hiss" | "file" | "fly";
+export type Mood = "graze" | "look" | "walk" | "sit" | "swim" | "float" | "heads" | "away" | "hiss" | "file" | "fly" | "dabble" | "soar";
 interface Flight { from: Pair; to: Pair; at: number; long: number; high: number }
-export interface Bird extends Shown { mood: Mood; until: number; goal: Pair; v: number; parent: Bird | null; family: boolean; flight: Flight | null; still: number; /** How far it went since somebody looked at the ground before it. */ trod: number }
-export interface Flock { home: Home; on: On; birds: Bird[]; /** The line they go in, one behind the other, and how far the first has come. */ line: { path: readonly Pair[]; s: number; long: number; road: boolean } | null; next: number; /** The one that goes for him, since when, and when it has had enough. */ angry: { who: Bird; since: number; close: number; told: boolean } | null; rests: number; close: number; gone: boolean }
+export interface Bird extends Shown { coat: Coat; tail: Held["tail"]; mood: Mood; until: number; goal: Pair; v: number; parent: Bird | null; family: boolean; flight: Flight | null; still: number; /** How far it went since somebody looked at the ground before it. */ trod: number }
+export interface Flock { home: Home; on: On; birds: Bird[]; /** The line they go in, one behind the other, and how far the first has come. */ line: { path: readonly Pair[]; s: number; long: number; road: boolean } | null; next: number; /** The one that goes for him, since when, and when it has had enough. */ angry: { who: Bird; at: Passer | null; since: number; close: number; told: boolean } | null; /** Who of the crowd is near. */ folk: readonly Passer[]; rests: number; close: number; gone: boolean }
 export interface Him extends Near { x: number; y: number; lift: number }
 type Luck = () => number;
+type Spot = Pick<Him, "x" | "y">;
+const NEVER: Pair = [600, 900];
 
 export const between = ([a, b]: Pair, luck: Luck): number => a + (b - a) * luck();
 /** How afraid they are of him: a slow walker may come near, a runner less, wheels least. */
-export const fearOf = ({ heads, walks, runs, flees, rolls, wheels }: Goose["shy"], { far, speed, rides }: Near): Fear => {
+export const fearOf = ({ heads, walks, runs, flees, rolls, wheels }: Pick<Habits["shy"], "heads" | "walks" | "runs" | "flees" | "rolls" | "wheels">, { far, speed, rides }: Near): Fear => {
   const flies = rides ? (speed > rolls ? wheels : walks * 0.5) : speed > runs ? flees : 0;
   return far < flies ? "fly" : far < walks ? "walk" : far < Math.max(heads, flies * 1.5) ? "heads" : "none";
 };
 /** How many live at a place in this month and this city; none when it is not their time. */
-export const manyAt = (g: Goose, { many, months }: Pick<Home, "many" | "months">, month: number, city: string, luck: number): number => {
-  const share = (months ? (months.includes(month) ? 1 : 0) : g.months[month - 1]) * ((g.cities as Record<string, number>)[city] ?? 0);
+export const manyAt = (g: Pick<Habits, "months" | "cities" | "most">, { many, months }: Pick<Home, "many" | "months">, month: number, city: string, luck: number): number => {
+  const share = (months ? (months.includes(month) ? 1 : 0) : g.months[month - 1]) * (g.cities[city] ?? 0);
   return share > 0 ? Math.min(g.most, Math.max(2, Math.round((many[0] + (many[1] - many[0]) * luck) * share))) : 0;
 };
 /** What one does next, by the shares of a table, and for how long. */
@@ -49,13 +70,14 @@ export const along = (path: readonly Pair[], s: number): { x: number; y: number;
   }
 };
 export const longOf = (path: readonly Pair[]): number => path.reduce((a, [x, y], k) => a + (k ? Math.hypot(x - path[k - 1][0], y - path[k - 1][1]) : 0), 0);
-/** Where they come down again: 60 to 150 m off, rather away from him than past him. */
-export const landing = (g: Goose, [x, y]: Pair, him: Pick<Him, "x" | "y">, ground: Pick<Ground, "fits">, on: On, luck: Luck): { x: number; y: number; on: On } | null => {
+const ELSE: Record<On, readonly On[]> = { lawn: ["lawn", "water"], water: ["water", "lawn"], ice: ["ice"], square: ["square", "lawn"] };
+/** Where they come down again: for geese 60 to 150 m off, rather away from him than past him. */
+export const landing = (g: Habits, [x, y]: Pair, him: Pick<Him, "x" | "y">, ground: Pick<Ground, "fits">, on: On, luck: Luck): { x: number; y: number; on: On } | null => {
   const off = Math.atan2(y - him.y, x - him.x), { from, to, keeps, tries } = g.flight;
   for (let k = 0; k < tries; k += 1) {
     const a = off + (luck() - 0.5) * Math.PI * (0.8 + 1.2 * k / tries), d = between([from, to], luck), px = x + Math.cos(a) * d, py = y + Math.sin(a) * d;
     if (Math.hypot(px - him.x, py - him.y) < keeps) continue;
-    for (const o of on === "water" ? (["water", "lawn"] as const) : (["lawn", "water"] as const)) if (ground.fits(px, py, o)) return { x: px, y: py, on: o };
+    for (const o of ELSE[on]) if (ground.fits(px, py, o)) return { x: px, y: py, on: o };
   }
   return null;
 };
@@ -65,53 +87,56 @@ export const flown = ({ from, to, high }: Pick<Flight, "from" | "to" | "high">, 
   return { x: from[0] + (to[0] - from[0]) * s, y: from[1] + (to[1] - from[1]) * s, z: from[2] + (to[2] - from[2]) * t + high * Math.max(0, up) };
 };
 /** The place of the k-th in a V: how far behind the first and how far to the side. */
-export const slot = (k: number, { back, side }: Pick<Goose["skein"], "back" | "side">): { back: number; side: number } => { const rank = Math.ceil(k / 2); return { back: rank * back, side: (k % 2 ? 1 : -1) * rank * side }; };
+export const slot = (k: number, { back, side }: { back: number; side: number }): { back: number; side: number } => { const rank = Math.ceil(k / 2); return { back: rank * back, side: (k % 2 ? 1 : -1) * rank * side }; };
 
-const TAU = Math.PI * 2, TURNS = 3, STRIDE = 0.5, LOOKS = 0.15, AHEAD = 0.3, /** A line goes off when so many stand ready; the others catch up. */ FIRST = 4, HELD: Held = { turns: [0, 0, 0], yaw: 0, pitch: 0, sit: 0, open: 0 };
+const TAU = Math.PI * 2, TURNS = 3, LOOKS = 0.15, AHEAD = 0.3, /** A line goes off when so many stand ready; the others catch up. */ FIRST = 4, HELD: Held = { turns: [0, 0, 0], yaw: 0, pitch: 0, sit: 0, open: 0, tail: [0, 0, 0] };
 const wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
-const hatch = (kind: Kind, x: number, y: number, z: number, luck: Luck): Bird => ({ ...HELD, ...poseOf(kind, "stand"), kind, x, y, z, face: luck() * TAU, size: kind === "goose" ? 0.92 + luck() * 0.16 : 1, tint: 0.88 + luck() * 0.24, phase: luck() * TAU, stride: 0, flap: luck() * TAU, beat: 0, roll: 0, aloft: false, mood: "look", until: 0, goal: [x, y], v: 0, parent: null, family: false, flight: null, still: luck(), trod: 1 });
+const hatch = (kind: Kind, coat: Coat, size: number, x: number, y: number, z: number, luck: Luck): Bird => ({ ...HELD, ...poseOf(kind, "stand"), kind, coat, x, y, z, face: luck() * TAU, size, tint: 0.88 + luck() * 0.24, phase: luck() * TAU, stride: 0, flap: luck() * TAU, beat: 0, roll: 0, aloft: false, mood: "look", until: 0, goal: [x, y], v: 0, parent: null, family: false, flight: null, still: luck(), trod: 1 });
+/** One of the looks of a sort, by their shares. */
+export const lookOf = (looks: readonly Look[], luck: number): Look => { let left = luck * looks.reduce((a, l) => a + l.share, 0); return looks.find((l) => (left -= l.share) <= 0) ?? looks[0]; };
 /** Sets a flock down round a place of its home, with families in spring; null when there is no room, or the ground is not there yet. */
-export const settle = (g: Goose, home: Home, many: number, month: number, ground: Ground, luck: Luck): Flock | null => {
-  const wide = 2.5 + many * 0.42, birds: Bird[] = [], centre = ((): Pair | null => { for (let k = 0; k < 60; k += 1) { const a = luck() * TAU, d = Math.sqrt(luck()) * home.r * 0.7, x = home.at[0] + Math.cos(a) * d, y = home.at[1] + Math.sin(a) * d; if (ground.fits(x, y, home.on)) return [x, y]; } return null; })();
+export const settle = (g: Habits, home: Home, many: number, month: number, ground: Ground, luck: Luck): Flock | null => {
+  const wide = 1 + many * g.wide, birds: Bird[] = [], centre = ((): Pair | null => { for (let k = 0; k < 60; k += 1) { const a = luck() * TAU, d = Math.sqrt(luck()) * home.r * 0.7, x = home.at[0] + Math.cos(a) * d, y = home.at[1] + Math.sin(a) * d; if (ground.fits(x, y, home.on)) return [x, y]; } return null; })();
   if (!centre) return null;
-  const young = home.on !== "ice" && g.young.months.includes(month), families = young ? Math.min(g.young.flocks, Math.floor(many / 5)) : 0;
-  const lands = (kind: Kind, [cx, cy]: Pair, r: number): Bird | null => {
+  const { young } = g, families = young && home.on !== "ice" && young.months.includes(month) ? Math.min(young.flocks, Math.ceil(many / 6)) : 0;
+  const lands = ({ kind, coat, size }: Look, [cx, cy]: Pair, r: number, close = 1): Bird | null => {
     for (let k = 0; k < 14; k += 1) {
       const a = luck() * TAU, d = Math.sqrt(luck()) * r, x = cx + Math.cos(a) * d, y = cy + Math.sin(a) * d, z = ground.height(x, y, home.on);
-      if (z !== null && ground.fits(x, y, home.on) && birds.every((b) => Math.hypot(b.x - x, b.y - y) > g.apart * (kind === "goose" ? 1 : 0.3))) return hatch(kind, x, y, z, luck);
+      if (z !== null && ground.fits(x, y, home.on) && birds.every((b) => Math.hypot(b.x - x, b.y - y) > g.apart * close)) return hatch(kind, coat, between(size, luck), x, y, z, luck);
     }
     return null;
   };
   for (let k = 0; k < many; k += 1) {
-    const mother = lands("goose", centre, wide);
+    const mother = lands(k < families ? g.looks[g.looks.length - 1] : lookOf(g.looks, luck()), centre, wide);
     if (!mother) continue;
     birds.push(mother);
-    if (k >= families) continue;
+    if (k >= families || !young) continue;
     mother.family = true;
-    const size = g.young.sizes[g.young.months.indexOf(month)];
-    for (let q = Math.round(between(g.young.many, luck)); q > 0; q -= 1) { const one = lands("gosling", [mother.x, mother.y], g.young.near); if (one) birds.push(Object.assign(one, { parent: mother, family: true, size: size * (0.94 + luck() * 0.12) })); }
-    const father = lands("goose", [mother.x, mother.y], 2.5);
-    if (father) birds.push(Object.assign(father, { family: true, size: 1.06 }));
+    const size = young.sizes[young.months.indexOf(month)], child: Look = { kind: young.kind, coat: young.coat, size: [size * 0.94, size * 1.06], share: 1 };
+    for (let q = Math.round(between(young.many, luck)); q > 0; q -= 1) { const one = lands(child, [mother.x, mother.y], young.near, 0.3); if (one) birds.push(Object.assign(one, { parent: mother, family: true })); }
+    const father = lands(g.looks[0], [mother.x, mother.y], 2.5);
+    if (father) birds.push(Object.assign(father, { family: true }));
   }
-  return birds.length < 2 ? null : { home: { ...home, at: centre }, on: home.on, birds, line: null, next: 0, angry: null, rests: 0, close: 0, gone: false };
+  if (g.soar) for (let k = Math.round(between(g.soar.many, luck)); k > 0; k -= 1) { const one = hatch(g.looks[0].kind, g.looks[0].coat, between(g.looks[0].size, luck), centre[0], centre[1], (ground.height(centre[0], centre[1], home.on) ?? 0) + between(g.soar.high, luck), luck); birds.push(Object.assign(one, { mood: "soar", goal: [between(g.soar.round, luck), one.z], aloft: true, open: 1 })); }
+  return birds.length < 2 ? null : { home: { ...home, at: centre }, on: home.on, birds, line: null, next: 0, angry: null, rests: 0, close: 0, folk: [], gone: false };
 };
 
-const STANCES: Record<Mood, Stance> = { graze: "graze", look: "up", walk: "walk", sit: "rest", swim: "swim", float: "swim", heads: "up", away: "walk", hiss: "hiss", file: "walk", fly: "fly" };
+const STANCES: Record<Mood, Stance> = { graze: "graze", look: "up", walk: "walk", sit: "rest", swim: "swim", float: "swim", heads: "up", away: "walk", hiss: "hiss", file: "walk", fly: "fly", dabble: "dabble", soar: "fly" };
 /** One step of a flock: what frightens it, what it does as a whole, then each bird. `told` hears what others want to know. */
-export const steps = (g: Goose, f: Flock, dt: number, t: number, him: Him, night: boolean, ground: Ground, luck: Luck, told: (what: "honk" | "up" | "chased", x: number, y: number) => void, loud = Infinity): void => {
-  const { shy, pace, chase } = g, near = f.birds.reduce((a, b) => (b.mood === "fly" ? a : Math.min(a, Math.hypot(b.x - him.x, b.y - him.y))), Infinity), low = him.lift < shy.lift;
+export const steps = (g: Habits, f: Flock, dt: number, t: number, him: Him, night: boolean, ground: Ground, luck: Luck, told: (what: "honk" | "up" | "chased", x: number, y: number) => void, loud = Infinity): void => {
+  const { shy, pace, chase } = g, near = f.birds.reduce((a, b) => (b.mood === "fly" || b.mood === "soar" ? a : Math.min(a, Math.hypot(b.x - him.x, b.y - him.y))), Infinity), low = him.lift < shy.lift;
   const fear = loud < shy.shot ? "fly" : low ? fearOf(shy, { far: Math.max(near, him.lift), speed: him.speed, rides: him.rides }) : "none";
-  const water = f.on === "water", middle = f.birds.reduce<[number, number]>((a, b) => [a[0] + b.x / f.birds.length, a[1] + b.y / f.birds.length], [0, 0]);
-  const flees = (b: Bird, quick: boolean): void => { const off = Math.atan2(b.y - him.y, b.x - him.x) + (luck() - 0.5) * 0.7, d = quick ? 14 : 4 + luck() * 4; for (const turn of [0, 0.6, -0.6, 1.3, -1.3]) { const goal: Pair = [b.x + Math.cos(off + turn) * d, b.y + Math.sin(off + turn) * d]; if (ground.fits(goal[0], goal[1], f.on)) { b.goal = goal; break; } } b.mood = "away"; b.v = quick ? Math.max(b.v, pace.young) : b.v; b.until = t + (quick ? 5 : 2.5 + luck() * 2); };
-  if (fear === "fly" && f.birds.some((b) => b.mood !== "fly" && !b.family)) {
+  const water = f.on === "water", down = f.birds.filter((b) => b.mood !== "soar"), middle = down.reduce<[number, number]>((a, b) => [a[0] + b.x / down.length, a[1] + b.y / down.length], [0, 0]);
+  const flees = (b: Bird, from: Spot, quick: boolean): void => { const off = Math.atan2(b.y - from.y, b.x - from.x) + (luck() - 0.5) * 0.7, d = quick ? 14 : g.shy.walks * (0.6 + luck() * 0.7); for (const turn of [0, 0.6, -0.6, 1.3, -1.3]) { const goal: Pair = [b.x + Math.cos(off + turn) * d, b.y + Math.sin(off + turn) * d]; if (ground.fits(goal[0], goal[1], f.on)) { b.goal = goal; break; } } b.mood = "away"; b.v = quick ? Math.max(b.v, pace.young) : b.v; b.until = t + (quick ? 5 : 2.5 + luck() * 2); };
+  if (fear === "fly" && down.some((b) => b.mood !== "fly" && !b.family)) {
     f.line = null;
     f.angry = null;
     const spot = landing(g, middle, him, ground, f.on, luck), way = Math.atan2(middle[1] - him.y, middle[0] - him.x);
     let k = 0;
-    for (const b of f.birds) {
+    for (const b of down) {
       if (b.mood === "fly") continue;
-      if (b.family) { flees(b, true); continue; }
-      const to = spot ? ((): Pair => { for (let q = 0; q < 8; q += 1) { const a = luck() * TAU, d = Math.sqrt(luck()) * (2 + f.birds.length * 0.35), x = spot.x + Math.cos(a) * d, y = spot.y + Math.sin(a) * d; if (ground.fits(x, y, spot.on)) return [x, y, ground.height(x, y, spot.on) ?? b.z]; } return [spot.x, spot.y, ground.height(spot.x, spot.y, spot.on) ?? b.z]; })() : [b.x + Math.cos(way) * 380, b.y + Math.sin(way) * 380, b.z + 45];
+      if (b.family) { flees(b, him, true); continue; }
+      const to = spot ? ((): Pair => { for (let q = 0; q < 8; q += 1) { const a = luck() * TAU, d = Math.sqrt(luck()) * (1 + down.length * g.wide * 0.8), x = spot.x + Math.cos(a) * d, y = spot.y + Math.sin(a) * d; if (ground.fits(x, y, spot.on)) return [x, y, ground.height(x, y, spot.on) ?? b.z]; } return [spot.x, spot.y, ground.height(spot.x, spot.y, spot.on) ?? b.z]; })() : [b.x + Math.cos(way) * 380, b.y + Math.sin(way) * 380, b.z + 45];
       const long = Math.hypot(to[0] - b.x, to[1] - b.y), high = Math.max(g.flight.high, ground.clear(b.x, b.y, to[0], to[1]) + g.flight.over) + luck() * 2.5;
       b.flight = { from: [b.x, b.y, b.z], to, at: t + (k ? 0.05 + luck() * g.flight.late : 0), long: long / g.flight.speed + 1.6, high };
       b.mood = "fly";
@@ -122,35 +147,46 @@ export const steps = (g: Goose, f: Flock, dt: number, t: number, him: Him, night
     f.next = t + 60;
   }
   f.close = !him.rides && near < shy.hisses && him.speed < shy.runs ? f.close + dt : 0;
-  if (!f.angry && f.close > chase.waits && t > f.rests && f.on === "lawn" && fear === "walk") {
-    const who = f.birds.filter((b) => !b.parent && b.mood !== "fly").sort((a, b) => Number(b.family) - Number(a.family) || Math.hypot(a.x - him.x, a.y - him.y) - Math.hypot(b.x - him.x, b.y - him.y))[0];
-    if (who) { f.angry = { who, since: t, close: 0, told: false }; who.mood = "hiss"; f.line = null; told("honk", who.x, who.y); }
+  const passer = chase && !f.angry && t > f.rests && f.on === "lawn" ? f.folk.find((p) => down.some((b) => b.mood === "graze" && !b.parent && Math.hypot(b.x - p.x, b.y - p.y) < chase.folk)) : undefined;
+  if (chase && !f.angry && ((f.close > chase.waits && fear === "walk") || passer) && t > f.rests && f.on === "lawn") {
+    const at = f.close > chase.waits ? null : passer ?? null, goes = at ?? him;
+    const who = down.filter((b) => !b.parent && b.mood !== "fly").sort((a, b) => (at ? 0 : Number(b.family) - Number(a.family)) || Math.hypot(a.x - goes.x, a.y - goes.y) - Math.hypot(b.x - goes.x, b.y - goes.y))[0];
+    if (who) { f.angry = { who, at, since: t, close: 0, told: false }; who.mood = "hiss"; f.line = null; told("honk", who.x, who.y); }
   }
-  if (f.angry) {
-    const { who, since } = f.angry, far = Math.hypot(who.x - him.x, who.y - him.y);
-    if (far < 4) f.angry.close += dt;
+  if (f.angry && chase) {
+    const { who, since, at } = f.angry, goes = at ?? him, far = Math.hypot(who.x - goes.x, who.y - goes.y);
+    if (at) at.shy = { x: who.x, y: who.y, dx: Math.cos(who.face), dy: Math.sin(who.face), left: 1.2 };
+    if (!at && far < 4) f.angry.close += dt;
     if (f.angry.close > chase.counts && !f.angry.told) { f.angry.told = true; told("chased", who.x, who.y); }
-    if (who.mood !== "hiss" || t - since > chase.long || far > chase.gives || Math.hypot(who.x - f.home.at[0], who.y - f.home.at[1]) > chase.from + f.home.r) { if (who.mood === "hiss") { who.mood = "look"; who.until = t + 3; } f.angry = null; f.rests = t + chase.rests; }
+    if (who.mood !== "hiss" || t - since > (at ? chase.nips : chase.long) || far > chase.gives || Math.hypot(who.x - f.home.at[0], who.y - f.home.at[1]) > chase.from + f.home.r) { if (who.mood === "hiss") { who.mood = "look"; who.until = t + 3; } f.angry = null; f.rests = t + chase.rests; }
   }
   if (!f.line && t > f.next && fear === "none" && !f.angry && f.birds.every((b) => b.mood !== "fly")) {
-    const road = f.home.path && f.on === "lawn" ? f.home.path : null, lead = f.birds[0];
-    if (f.next === 0) f.next = t + between(road ? g.file.every : g.swims.every, luck) * 0.35;
-    else if (road) { if (Math.hypot(him.x - road[0][0], him.y - road[0][1]) < g.file.near) { const back = Math.hypot(middle[0] - road[0][0], middle[1] - road[0][1]) > Math.hypot(middle[0] - road[road.length - 1][0], middle[1] - road[road.length - 1][1]), path = back ? [...road].reverse() : road; f.line = { path, s: 0, long: longOf(path), road: true }; } else f.next = t + 5; }
-    else if (water) { for (let k = 0; k < 12 && !f.line; k += 1) { const a = luck() * TAU, d = Math.sqrt(luck()) * f.home.r, end: Pair = [f.home.at[0] + Math.cos(a) * d, f.home.at[1] + Math.sin(a) * d], path = [[lead.x, lead.y], end], long = longOf(path); if (long > 12 && Array.from({ length: Math.ceil(long / 3) + 1 }, (_, q) => along(path, Math.min(long, q * 3))).every((p) => ground.fits(p.x, p.y, "water"))) f.line = { path, s: 0, long, road: false }; } if (!f.line) f.next = t + 8; }
+    const road = g.file && f.home.path && f.on === "lawn" ? f.home.path : null, lead = f.birds[0];
+    if (f.next === 0) f.next = t + between((road ? g.file : g.swims)?.every ?? NEVER, luck) * 0.35;
+    else if (road) { if (Math.hypot(him.x - road[0][0], him.y - road[0][1]) < (g.file?.near ?? 0)) { const back = Math.hypot(middle[0] - road[0][0], middle[1] - road[0][1]) > Math.hypot(middle[0] - road[road.length - 1][0], middle[1] - road[road.length - 1][1]), path = back ? [...road].reverse() : road; f.line = { path, s: 0, long: longOf(path), road: true }; } else f.next = t + 5; }
+    else if (water && g.swims) { for (let k = 0; k < 12 && !f.line; k += 1) { const a = luck() * TAU, d = Math.sqrt(luck()) * f.home.r, end: Pair = [f.home.at[0] + Math.cos(a) * d, f.home.at[1] + Math.sin(a) * d], path = [[lead.x, lead.y], end], long = longOf(path); if (long > 12 && Array.from({ length: Math.ceil(long / 3) + 1 }, (_, q) => along(path, Math.min(long, q * 3))).every((p) => ground.fits(p.x, p.y, "water"))) f.line = { path, s: 0, long, road: false }; } if (!f.line) f.next = t + 8; }
     else f.next = t + 60;
-    if (f.line) for (const b of f.birds) b.mood = "file";
+    if (f.line) for (const b of down) b.mood = "file";
   }
-  const gap = water ? g.swims.gap : g.file.gap;
+  const gap = (water ? g.swims : g.file)?.gap ?? 1;
   if (f.line) {
-    const { line } = f, waits = f.birds.slice(0, FIRST).some((b, k) => { const p = along(line.path, line.s - k * gap); return Math.hypot(p.x - b.x, p.y - b.y) > 2.2 && line.s < 0.5; });
+    const { line } = f, waits = down.slice(0, FIRST).some((b, k) => { const p = along(line.path, line.s - k * gap); return Math.hypot(p.x - b.x, p.y - b.y) > 2.2 && line.s < 0.5; });
     if (fear === "walk") { f.line = null; f.next = t + 20; for (const b of f.birds) if (b.mood === "file") b.until = 0; } else {
       if (!waits) line.s += (water ? pace.swim : pace.file) * dt;
-      if (line.s > line.long + f.birds.length * gap + 1) { const [x, y] = line.path[line.path.length - 1]; f.line = null; if (!line.road) f.home = { ...f.home }; else f.home = { ...f.home, at: [x, y] }; f.next = t + between(line.road ? g.file.every : g.swims.every, luck); for (const b of f.birds) { b.mood = "look"; b.until = t + luck() * 4; } }
+      if (line.s > line.long + down.length * gap + 1) { const [x, y] = line.path[line.path.length - 1]; f.line = null; if (!line.road) f.home = { ...f.home }; else f.home = { ...f.home, at: [x, y] }; f.next = t + between((line.road ? g.file : g.swims)?.every ?? NEVER, luck); for (const b of down) { b.mood = "look"; b.until = t + luck() * 4; } }
     }
   }
-  for (const [k, b] of f.birds.entries()) one(g, f, b, k, gap, dt, t, him, fear, night, ground, luck, flees);
+  for (const b of f.birds) if (b.mood === "soar") sails(g, f, b, dt, t);
+  for (const [k, b] of down.entries()) one(g, f, b, k, gap, dt, t, him, fear, night, ground, luck, flees);
 };
-const one = (g: Goose, f: Flock, b: Bird, k: number, gap: number, dt: number, t: number, him: Him, fear: Fear, night: boolean, ground: Ground, luck: Luck, flees: (b: Bird, quick: boolean) => void): void => {
+const FLAT_SAIL = 0.05;
+/** Round and round on still wings, with a few beats now and then. */
+const sails = (g: Habits, f: Flock, b: Bird, dt: number, t: number): void => {
+  if (!g.soar) return;
+  const [round, high] = b.goal, way = b.still > 0.5 ? 1 : -1, a = b.still * 40 + way * t * g.soar.speed / round, beats = Math.sin(t * 0.37 + b.still * 30) > 0.55;
+  Object.assign(b, { x: f.home.at[0] + Math.cos(a) * round, y: f.home.at[1] + Math.sin(a) * round, z: high + 1.4 * Math.sin(t * 0.21 + b.still * 9), face: a + way * Math.PI / 2, roll: way * 0.32, flap: b.flap + dt * TAU * g.flight.flaps[1], beat: b.beat + ((beats ? 0.5 : FLAT_SAIL) - b.beat) * Math.min(1, dt * 3) }, eased(b, { ...HELD, ...poseOf(b.kind, "fly"), open: 1 }, 6, dt));
+};
+const one = (g: Habits, f: Flock, b: Bird, k: number, gap: number, dt: number, t: number, him: Him, fear: Fear, night: boolean, ground: Ground, luck: Luck, flees: (b: Bird, from: Spot, quick: boolean) => void): void => {
   const { pace } = g, far = Math.hypot(b.x - him.x, b.y - him.y), afloat = f.on === "water";
   if (b.mood === "fly" && b.flight) {
     const { from, to, at, long } = b.flight, u = (t - at) / long;
@@ -160,26 +196,28 @@ const one = (g: Goose, f: Flock, b: Bird, k: number, gap: number, dt: number, t:
     Object.assign(b, eased(b, { ...HELD, ...poseOf(b.kind, brakes ? "brake" : climbs > 0.25 ? "climb" : "fly"), open: u > 0.985 ? 0.3 : 1 }, 7, dt), { x: p.x, y: p.y, z: p.z, aloft: true });
     b.face += wrap(way - b.face) * Math.min(1, dt * 6);
     b.beat = b.beat + ((climbs > 0.1 || brakes ? 0.95 : 0.6) - b.beat) * Math.min(1, dt * 6);
-    b.flap += dt * TAU * (climbs > 0.1 ? 4.6 : 3.7);
+    b.flap += dt * TAU * g.flight.flaps[climbs > 0.1 ? 0 : 1];
     b.stride = 0;
     return;
   }
   if (b.mood !== "hiss" && b.mood !== "file") {
-    if (fear === "walk" && far < g.shy.walks * 1.15 && b.mood !== "away") flees(b, false);
+    const passer = b.mood === "away" ? undefined : f.folk.find((p) => Math.hypot(p.x - b.x, p.y - b.y) < g.shy.folk);
+    if (fear === "walk" && far < g.shy.walks * 1.15 && b.mood !== "away") flees(b, him, false);
+    else if (passer) flees(b, passer, false);
     else if (fear === "heads" && far < g.shy.heads && (b.mood === "graze" || b.mood === "sit") && luck() < dt * 1.6) { b.mood = "heads"; b.until = t + 2 + luck() * 3; }
     else if (t > b.until) {
-      const does = next(afloat ? g.water : night || f.on === "ice" ? g.night : g.lawn, luck), base = b.parent ?? null, [cx, cy] = base ? [base.x, base.y] : f.home.at, r = base ? g.young.near : 3 + f.birds.length * 0.45, a = luck() * TAU, d = Math.sqrt(luck()) * r, goal: Pair = [cx + Math.cos(a) * d, cy + Math.sin(a) * d];
+      const does = next((night && !afloat ? undefined : g.does[f.on]) ?? g.does.night, luck), base = b.parent ?? null, [cx, cy] = base ? [base.x, base.y] : f.home.at, r = base && g.young ? g.young.near : 1 + f.birds.length * g.wide * 1.1, a = luck() * TAU, d = Math.sqrt(luck()) * r, goal: Pair = [cx + Math.cos(a) * d, cy + Math.sin(a) * d];
       b.mood = does.mood;
       b.until = t + does.long;
       if (does.mood === "walk" || does.mood === "swim") { if (ground.fits(goal[0], goal[1], f.on)) b.goal = goal; else b.mood = afloat ? "float" : "graze"; }
       if (base && !afloat && base.mood === "sit") b.mood = "sit";
     }
-    if (b.parent && Math.hypot(b.parent.x - b.x, b.parent.y - b.y) > g.young.near * 1.6 && b.mood !== "away") { b.mood = afloat ? "swim" : "walk"; b.goal = [b.parent.x, b.parent.y]; b.until = t + 1; }
+    if (b.parent && g.young && Math.hypot(b.parent.x - b.x, b.parent.y - b.y) > g.young.near * 1.6 && b.mood !== "away") { b.mood = afloat ? "swim" : "walk"; b.goal = [b.parent.x, b.parent.y]; b.until = t + 1; }
   }
   const { mood } = b, hold: Held = { ...HELD, ...poseOf(b.kind, STANCES[mood]), sit: afloat || mood === "sit" ? 1 : 0 };
   let want = 0, way = b.face;
   if (mood === "file" && f.line) { const p = along(f.line.path, f.line.s - k * gap), d = Math.hypot(p.x - b.x, p.y - b.y); want = Math.min(afloat ? 0.9 : 1.1, d * 1.6); if (d > 0.12) way = Math.atan2(p.y - b.y, p.x - b.x); else way = p.face; }
-  else if (mood === "hiss") { way = Math.atan2(him.y - b.y, him.x - b.x); want = far > g.chase.stops ? pace.hiss : 0; hold.open = 0.32 + 0.1 * Math.sin(t * 5); }
+  else if (mood === "hiss") { const at = f.angry?.at ?? him; way = Math.atan2(at.y - b.y, at.x - b.x); want = Math.hypot(at.x - b.x, at.y - b.y) > (g.chase?.stops ?? 1) ? pace.hiss : 0; hold.open = 0.32 + 0.1 * Math.sin(t * 5); }
   else if (mood === "walk" || mood === "away" || mood === "swim") { const dx = b.goal[0] - b.x, dy = b.goal[1] - b.y, d = Math.hypot(dx, dy); way = Math.atan2(dy, dx); want = mood === "away" ? (b.v > pace.away * 1.2 ? pace.young : pace.away) : mood === "swim" ? pace.swim : b.parent ? pace.walk * 1.6 : pace.walk; if (d < 0.3) { want = 0; b.until = Math.min(b.until, t + 0.2); } }
   else if (mood === "graze") { want = pace.graze; hold.yaw = 0.5 * Math.sin(t * 0.7 + b.still * 40); way = b.face + 0.35 * Math.sin(t * 0.23 + b.still * 50) * dt; hold.turns[1] += 0.1 * Math.sin(t * 6 + b.still * 9); }
   else if (mood === "heads") hold.yaw = Math.max(-1.2, Math.min(1.2, -wrap(Math.atan2(him.y - b.y, him.x - b.x) - b.face)));
@@ -193,9 +231,9 @@ const one = (g: Goose, f: Flock, b: Bird, k: number, gap: number, dt: number, t:
     const looks = mood !== "file" && b.trod > LOOKS;
     if (looks) b.trod = 0;
     if (!looks || ground.fits(b.x + Math.cos(b.face) * AHEAD, b.y + Math.sin(b.face) * AHEAD, f.on)) { b.x = x; b.y = y; b.z = ground.height(x, y, f.on) ?? b.z; } else { b.trod = 1; b.v = 0; if (mood === "graze") b.face += 1.2 * dt; else if (mood !== "hiss") b.until = 0; }
-    b.phase += b.v * dt * TAU / (STRIDE * b.size * (b.kind === "gosling" ? 0.55 : 1));
+    b.phase += b.v * dt * TAU / (shapes[b.kind].stride * b.size);
   }
-  b.stride = afloat ? 0 : Math.min(1, b.v / 0.45);
+  b.stride = afloat ? 0 : Math.min(1, b.v / (shapes[b.kind].stride * 0.9));
   b.aloft = afloat;
   Object.assign(b, eased(b, hold, mood === "hiss" ? 7 : mood === "heads" ? 6 : 3, dt));
 };

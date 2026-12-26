@@ -14,9 +14,9 @@ export const birdModel = async (scene: T.Scene) => {
     root,
     show: ({ x, y, z, level }: { x: number; y: number; z: number; level: number | null }, face: number, clock: number, gait: number, mood: Mood, honks: boolean, dt: number) => {
       const runs = mood === "fleeing", pose = poseOf("goose", honks ? "up" : mood === "waiting" && gait ? "walk" : STANCE[mood]), peck = mood === "eating" ? 0.12 * Math.sin(clock * 11) : 0;
-      held = eased(held, { turns: [pose.turns[0], pose.turns[1] + peck, pose.turns[2]], pitch: pose.pitch, yaw: mood === "browsing" ? Math.sin(clock * 2.8) * 0.9 : 0, sit: 0, open: runs ? 0.85 : honks ? 0.3 : 0 }, 9, dt);
+      held = eased(held, { turns: [pose.turns[0], pose.turns[1] + peck, pose.turns[2]], pitch: pose.pitch, tail: pose.tail, yaw: mood === "browsing" ? Math.sin(clock * 2.8) * 0.9 : 0, sit: 0, open: runs ? 0.85 : honks ? 0.3 : 0 }, 9, dt);
       flap += dt * (runs ? 24 : 9);
-      draws.one({ ...held, kind: "goose", x, y, z, face, size: 1, tint: 1.25, phase: gait * 2.2, stride: gait ? 1 : 0, flap, beat: runs ? 0.7 : 0.2, roll: 0, aloft: level !== null });
+      draws.one({ ...held, kind: "goose", coat: "goose", x, y, z, face, size: 1, tint: 1.25, phase: gait * 2.2, stride: gait ? 1 : 0, flap, beat: runs ? 0.7 : 0.2, roll: 0, aloft: level !== null });
     },
     end: () => { draws.end(); root.removeFromParent(); },
   };
