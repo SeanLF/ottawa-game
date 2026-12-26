@@ -6,6 +6,7 @@ import { light, PadPicture } from "./pad";
 import { padOf, type Point, rim, RISE } from "./pads.ts";
 import { sceneOf } from "./parts";
 import { useFrame, useView } from "./view";
+import words from "./welcome.json" with { type: "json" };
 
 /** The screen with what lies on the glass, drawn where the fingers find it. */
 const Glass = () => (
@@ -28,6 +29,8 @@ interface Line { keys: string; d: string; end: Point }
 /** A picture in the middle, what each part of it does on both sides, and a line from the words to the part. */
 export const Stage = ({ of, children }: { of: "pad" | "touch"; children: ReactNode }) => {
   const family = useView("family"), pad = padOf(family), stage = useRef<HTMLDivElement>(null), picture = useRef<HTMLDivElement>(null), [size, setSize] = useState([1, 1]), [lines, setLines] = useState<Line[]>([]);
+  /** A browser tells of a controller only once a button on it was pressed. */
+  const alone = useView("device") !== "pad" && of === "pad" && !navigator.getGamepads().some(Boolean);
   const [x0, y0, wide] = of === "pad" ? [-16, -RISE - 14, pad.wide + 32] : [0, 0, hands.wide];
   useLayoutEffect(() => {
     const at = stage.current, drawn = picture.current;
@@ -50,6 +53,7 @@ export const Stage = ({ of, children }: { of: "pad" | "touch"; children: ReactNo
   useFrame(() => { if (of === "pad") light(stage.current); });
   return (
     <div className="@container">
+      {alone && <p role="status" className="mb-4 text-center text-[0.9375rem] text-foreground/80">{words.pad}</p>}
       <div ref={stage} className="relative mx-auto grid max-w-[80rem] grid-cols-2 items-start gap-x-5 gap-y-5 @min-[52rem]:grid-cols-[minmax(0,1fr)_44%_minmax(0,1fr)] @min-[52rem]:items-center @min-[52rem]:gap-x-12 @min-[52rem]:gap-y-3">
         {children}
         <div ref={picture} className="col-span-2 row-start-1 mx-auto w-full max-w-96 @min-[52rem]:col-span-1 @min-[52rem]:col-start-2 @min-[52rem]:row-start-2 @min-[52rem]:max-w-none">{of === "pad" ? <PadPicture className="w-full [--lit:var(--ring)]" /> : <Glass />}</div>
