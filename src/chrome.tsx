@@ -17,12 +17,13 @@ import { world as record } from "./world";
 import { lesson } from "./chrome/lesson";
 import { miniMap } from "./chrome/map";
 import { type Deeds, Overlay } from "./chrome/overlay";
-import { away, deckName, english, type Landmark, landmarks, type Road } from "./chrome/places";
+import { away, deckName, english, type Landmark, landmarks, lookingAt, type Road } from "./chrome/places";
 import { travel } from "./chrome/travel";
 import { cover } from "./cover";
 import { copy } from "./chrome/parts";
 import { leads } from "./chrome/toasts.ts";
 import { happen } from "./happens.ts";
+import { over, posted } from "./street/posted.ts";
 import { addressOf } from "./shell/link.ts";
 import { tell } from "./shell/tell";
 import { live, say, see, type SheetName, show, store } from "./chrome/view";
@@ -32,10 +33,10 @@ export interface World {
   me: Me; still: boolean;
   tiles: Map<string, { i: number; j: number; signs: readonly Sign[]; silent: readonly Sign[] }>; busy: Map<string, unknown>; decks: Deck[];
   go(x: number, y: number, land?: boolean, more?: { face?: number; tilt?: number }): void; clearSpot(x: number, y: number): [number, number]; solid(x: number, y: number): unknown; turn(): void;
-  tour(): { x: number; y: number; rush?: unknown } | null; speed(): number; street(): string; roads(): Road[]; shown(): boolean; share(): number;
+  tour(): { x: number; y: number; rush?: unknown } | null; speed(): number; /** The speed limit here for what he drives, in metres a second. */ limit(): number | null; street(): string; roads(): Road[]; shown(): boolean; share(): number;
   there(x: number, y: number): boolean; mall(): Pick<Inside, "plan" | "nearest" | "outside" | "ready"> | null; /** The house he is in, the shopping centre or another one. */ house(): Pick<Inside, "plan"> | null; enter(x: number, y: number, level: number): void; /** Into a hall, however far away. */ arrive(to: Stand): void;
 }
-const world: World = { me, still, tiles: new Map(), busy: new Map(), decks: [], go: (x, y) => { Object.assign(me, { x, y }); }, clearSpot: (x, y) => [x, y], solid: () => false, turn: () => { me.dream = me.dream ? 0 : 1; }, tour: () => null, speed: () => 0, street: () => "", there: () => false, roads: () => [], shown: () => false, share: () => 0, mall: () => null, house: () => null, enter: () => {}, arrive: () => {} };
+const world: World = { me, still, tiles: new Map(), busy: new Map(), decks: [], go: (x, y) => { Object.assign(me, { x, y }); }, clearSpot: (x, y) => [x, y], solid: () => false, turn: () => { me.dream = me.dream ? 0 : 1; }, tour: () => null, speed: () => 0, limit: () => null, street: () => "", there: () => false, roads: () => [], shown: () => false, share: () => 0, mall: () => null, house: () => null, enter: () => {}, arrive: () => {} };
 let marks: Landmark[] = [], attached = false;
 landmarks.then((l) => { marks = l; });
 const gone = (m: Landmark): boolean => past() && missing(m);
@@ -59,7 +60,9 @@ const tick = () => {
   const { month, hour } = record.get();
   show("night", light(month, hour, 0).night > 0.5);
   say("work", see("game")?.leaves ? "" : creditAt(works, me.x, me.y, me.look, here));
-  say("pace", fast > 8 ? `${Math.round(fast * 3.6)} km/h` : "");
+  const kmh = Math.round(fast * 3.6), sign = posted(world.limit());
+  store.update({ "/limit": sign, "/over": over(kmh, sign) });
+  say("pace", sign || fast > 8 ? String(kmh) : "");
 };
 const failed = new Set<string>(), MAP = 6000;
 const attempt = (part: string, job: () => void) => {
@@ -69,7 +72,7 @@ export const mount = () => {
   const trips = travel(world), chart = miniMap(world, trips), root = document.querySelector("#ui"), style = document.documentElement.style;
   if (!root) throw new Error("no #ui");
   const guide = lesson(world, () => deeds.sheet("help"));
-  const deeds: Deeds = { open: ({ tab, id = "" }) => { deeds.sheet(tab); show("about", id); }, sheet: (name) => { store.update({ "/sheet": name, "/about": "", "/page": "" }); input.layer("sheet", name !== "none" && name !== "world"); input.layer("world", name === "world"); }, tell: () => { deeds.sheet("none"); tell.open(); }, link: () => { deeds.sheet("none"); const { month, hour, camera } = record.get(); copy(`${location.origin}/?${addressOf({ ...me, indoors: me.indoors ?? null }, { dream: me.dream > 0.5, month, hour, camera: camera === "photo" ? "eyes" : camera })}`, "Link copied"); happen("linked"); }, north: () => trips.turnTo(Math.PI / 2 - northOffset), lesson: { ...guide, start: () => { deeds.sheet("none"); guide.start(); } } };
+  const deeds: Deeds = { visit: (x, y) => { deeds.sheet("none"); chart.visit(lookingAt(world, { x, y }), true); }, open: ({ tab, id = "" }) => { deeds.sheet(tab); show("about", id); }, sheet: (name) => { store.update({ "/sheet": name, "/about": "", "/page": "" }); input.layer("sheet", name !== "none" && name !== "world"); input.layer("world", name === "world"); }, tell: () => { deeds.sheet("none"); tell.open(); }, link: () => { deeds.sheet("none"); const { month, hour, camera } = record.get(); copy(`${location.origin}/?${addressOf({ ...me, indoors: me.indoors ?? null }, { dream: me.dream > 0.5, month, hour, camera: camera === "photo" ? "eyes" : camera })}`, "Link copied"); happen("linked"); }, north: () => trips.turnTo(Math.PI / 2 - northOffset), lesson: { ...guide, start: () => { deeds.sheet("none"); guide.start(); } } };
   input.on("swap", () => world.turn());
   const listed = () => see("sheet") !== "none" && see("sheet") !== "world", opens = (tab: SheetName) => () => deeds.sheet(see("sheet") === tab ? "none" : tab);
   input.on("menu", () => { if (listed()) deeds.sheet("none"); else deeds.open(leads() ?? { tab: "game" }); });
