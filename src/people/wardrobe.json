@@ -38,6 +38,9 @@
   "accents": { "#2b2d31": 4, "#8f2f33": 3, "#d8d3c6": 3, "#3a5878": 3, "#6f7a80": 3, "#c08a3a": 2, "#3f6a58": 2, "#7d4a68": 1, "#c4623a": 1 },
   "leather": { "#1c1a19": 5, "#3b2a20": 4, "#5a4330": 2, "#33363b": 2 },
   "legs": ["#23262c", "#262f42", "#33352c", "#3a3230"],
+  "attire": {
+    "sari": { "cut": "parka", "light": true, "spared": true }, "kurta": { "cut": "parka", "light": true, "spared": true }, "turban": { "cut": "wool", "light": true, "spared": true }
+  },
   "people": {
     "Female_Adult_01": { "cut": "puffer", "light": true, "pom": true },
     "Female_Adult_02": { "cut": "wool", "tights": [0.02, 0.66], "shaft": true, "bare": true },

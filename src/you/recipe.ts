@@ -22,12 +22,18 @@ const asked = z.object({
 export type Recipe = z.infer<typeof asked>;
 const { faces, hairs, tops, trousers } = rows as Record<"faces" | "hairs" | "tops" | "trousers", Record<Body, readonly string[]>>;
 export const choices = { faces, hairs, tops, trousers };
+/** What only passers-by have on their heads, on heads that the maker does not offer for it: see people/attire.json. */
+const crowd = rows.crowd as Record<Body, readonly string[]>;
 /** Clothes that are one piece from the neck to the feet. */
 export const isWhole = (top: string): boolean => rows.whole.includes(top);
 /** What hides his hair when a cloth or a cap comes with it: all of it, the crown, or nothing. */
 export const coverOf = (hair: string): "all" | "crown" | null => (rows.covers as Record<string, "all" | "crown" | undefined>)[hair] ?? null;
 /** Whose head is under a cloth that was wound here. */
 export const beneath = (hair: string): string => (rows.heads as Record<string, string | undefined>)[hair] ?? hair;
+/** The file with his pieces. A shape that was made again has a new name, for what is live is never written over. */
+export const fileOf = (id: string): string => `${rows.files}-${(rows.anew as Record<string, string | undefined>)[id] ?? id}.glb`;
+/** In whose boots he goes in winter with these trousers: a kurta comes with sandals. */
+export const shodAs = (trousers: string): string => (rows.shod as Record<string, string | undefined>)[trousers] ?? trousers;
 /** Whose arms he sees before him in this top. */
 export const armsIn = (top: string): string => (rows.arms as Record<string, string | undefined>)[top] ?? top;
 /** What a hairdresser can do for him. */
@@ -38,7 +44,7 @@ const known = (of: readonly string[], id: string): string => (of.includes(id) ? 
 /** The same choices, with everything that does not go on this body, or is no longer there, replaced by what does. So every recipe can be drawn. */
 export const settled = (r: Recipe): Recipe => {
   const top = known(tops[r.body], r.top);
-  return { ...r, face: known(facesAt(r.age, r.body), r.face), cane: r.cane && ages[r.age].old === true, hair: known(hairs[r.body], r.hair), top, trousers: isWhole(top) ? top : known(trousers[r.body], r.trousers), trousersColour: isRobe(top) ? r.topColour : isRobe(r.trousers) ? "own" : r.trousersColour, beard: r.body === "man" ? r.beard : "own" };
+  return { ...r, face: known(facesAt(r.age, r.body), r.face), cane: r.cane && ages[r.age].old === true, hair: crowd[r.body].includes(r.hair) ? r.hair : known(hairs[r.body], r.hair), top, trousers: isWhole(top) ? top : known(trousers[r.body], r.trousers), trousersColour: isRobe(top) ? r.topColour : isRobe(r.trousers) ? "own" : r.trousersColour, beard: r.body === "man" ? r.beard : "own" };
 };
 /** The outfit put on, and which one he has on now. */
 export const outfitted = (r: Recipe, id: Outfit): Recipe => asked.parse({ ...r, ...outfits[id][r.body], costume: "none" });

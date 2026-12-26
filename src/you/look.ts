@@ -20,7 +20,7 @@ import { ages } from "./ages.ts";
 import type { Costume } from "./costumes.ts";
 import type { Bones, Limbs } from "./fitted.ts";
 import { childOf } from "./young.ts";
-import { armsIn, beneath, coverOf, keyOf, pure, type Recipe, tailor, worn } from "./recipe.ts";
+import { armsIn, beneath, coverOf, fileOf, keyOf, pure, type Recipe, shodAs, tailor, worn } from "./recipe.ts";
 
 /** Everything that he is drawn from. */
 export interface Look {
@@ -50,7 +50,7 @@ export const library = async (id: string): Promise<Look> => {
 const numbers = (g: THREE.BufferGeometry, name: string, size: number, by = 1): Float32Array => { const a = g.getAttribute(name), out = new Float32Array(a.count * size); for (let k = 0; k < a.count; k += 1) for (let d = 0; d < size; d += 1) out[k * size + d] = a.getComponent(k, d) * by; return out; };
 /** The pieces that one person of the library lends. */
 const person = (id: string): Promise<Person> => once(`parts of ${id}`, async () => {
-  const { scene } = await loader.loadAsync(`${FOLK}/${rows.files}-${id}.glb`), out: Record<string, unknown> = {};
+  const { scene } = await loader.loadAsync(`${FOLK}/${fileOf(id)}`), out: Record<string, unknown> = {};
   scene.traverse((o) => {
     if (!(o instanceof THREE.Mesh || o instanceof THREE.Points)) return;
     const g = o.geometry as THREE.BufferGeometry, at = numbers(g, "position", 3, rows.metres), up = numbers(g, "normal", 3);
@@ -91,9 +91,9 @@ const mixed = async (r: Recipe): Promise<Look> => {
     person: donor, face: r.face, whole: false, arms: armsIn(r.top), narrow: rows.cells.top[1] * 1.5, row, hers, bones: hers ? "hers" : "his", tall: 1, slim: 1, costume, map: hand.texture, skin: hand.texture, summer, fine: () => fine, skull: skull.at, size: skull.size,
     in: (model) => {
       if (stays && model !== "coat-3") return Promise.resolve(summer); // a robe is worn in every century
-      const made = coats.get(model) ?? Promise.all([shape(`${donor}-${model}`), (rows.bare.includes(r.trousers) || (rows.robes.includes(r.trousers) && model === "coat-3")) && r.trousers in people ? shape(`${r.trousers}-${model}`) : null]).then(([g, legs]) => {
+      const made = coats.get(model) ?? Promise.all([shape(`${donor}-${model}`), (rows.bare.includes(r.trousers) || (rows.robes.includes(r.trousers) && model === "coat-3")) && shodAs(r.trousers) in people ? shape(`${shodAs(r.trousers)}-${model}`) : null]).then(([g, legs]) => {
         const old = model !== "coat-3", own = costume?.model === model ? costume : null, hat = own?.hat ?? (table.olden.people as Record<string, { hat: string | false } | undefined>)[donor]?.hat, was: Skull = { at: middles[donor].skull, size: people[donor].skull.size };
-        return drawn(wrapped(parts, { shape: cut(g), old, was, now: skull, rim: RIMS[!old ? "knit" : hat === "bonnet" || hat === "helmet" ? hat : "brim"], gloved: own !== null && (own.wear[3] & WORN.gloves) > 0, covered, tucks: !old || (own !== null && own.cut !== null && THICK.has(own.cut)), legs: legs && !old ? cut(legs) : undefined }, more, hers));
+        return drawn(wrapped(parts, { shape: cut(g), old, was, now: skull, rim: RIMS[!old ? "knit" : hat === "bonnet" || hat === "helmet" ? hat : "brim"], gloved: own !== null && (own.wear[3] & WORN.gloves) > 0, covered, tucks: !old || (own !== null && own.cut !== null && THICK.has(own.cut)), [shodAs(r.trousers) === r.trousers ? "legs" : "boots"]: legs && !old ? cut(legs) : undefined }, more, hers));
       });
       coats.set(model, made);
       return made;

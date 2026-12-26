@@ -4,6 +4,7 @@
     "Male_Kurta": { "on": "Male_Adult_09", "hands": "Male_Adult_15", "cut": "kurta", "inks": ["#4c6478"], "low": "#d5cdc0" },
     "Female_Kameez": { "on": "Female_Adult_08", "hands": "Female_Adult_06", "cut": "kameez", "inks": ["#3f6b62", "#cdbfa4"], "low": "#cdbfa4" },
     "Female_Sari": { "on": "Female_Adult_08", "hands": "Female_Adult_08", "cut": "sari", "inks": ["#6a2440", "#8f7142"], "shoes": "Female_Adult_06" },
-    "Male_Turban": { "on": "Male_Adult_11", "cut": "turban", "inks": ["#6b2f35", "#2b1b12"] }
+    "Male_Turban": { "on": "Male_Adult_11", "cut": "turban", "inks": ["#6b2f35", "#2b1b12"] },
+    "Male_Turban_05": { "on": "Male_Adult_05", "cut": "turban", "inks": ["#6b2f35", "#2b1b12"] }
   }
 }

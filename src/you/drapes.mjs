@@ -137,19 +137,19 @@ export const sari = (body, other) => {
 };
 /** A turban after the way that most Sikh men tie it: cloth laid round the head in turns that climb from over the ears to a point above the brow, each a finger higher than the one before, and the last spread over the crown. It hides the hair and the tops of the ears. */
 const WOUND = { turns: 6, around: 72, rows: 34, top: 187, wide: 174.5 };
-export const turban = (body, _, { skull }) => {
-  const skin = body.hair, mid = skull.at.map((v) => v * 100), axis = 1.4, ray = caster(new Float32Array(skin.v.flat()), skin.t.flat()), N = 48, table = new Map();
+export const turban = (body) => {
+  const skin = body.hair, axis = 1.4, ray = caster(new Float32Array(skin.v.flat()), skin.t.flat()), N = 48, table = new Map();
   /** How far out the head is at this height, ears and all. */
   const head = (y, a) => { const key = Math.round(y * 2) / 2; if (!table.has(key)) table.set(key, band(Array.from({ length: N }, (_, k) => { const b = k / N * TURN, far = ray(v3(0, key, axis), v3(Math.sin(b), 0, Math.cos(b)), 14); return far === null ? null : new Vector2(Math.cos(b) * far, Math.sin(b) * far); }).filter(Boolean), N) ?? Array(N).fill(1)); const row = table.get(key), s = ((a / TURN) % 1 + 1) % 1 * N, k = Math.floor(s); return lerp(row[k % N], row[(k + 1) % N], s - k); };
-  const { turns, top, wide } = WOUND, rim = (a) => { const t = Math.abs(a); return t < 1.75 ? lerp(175.4, 167.6, smooth(0, 1.75, t) * 0.55 + t / 1.75 * 0.45) : lerp(167.6, 162.2, smooth(1.75, 3.0, t)); };
+  const { turns, top, wide } = WOUND, rim = (a) => { const t = Math.abs(a); return t < 1.75 ? lerp(175.4, 165.8, smooth(0, 1.75, t) * 0.55 + t / 1.75 * 0.45) : lerp(165.8, 162.2, smooth(1.75, 3.0, t)); };
   /** Which turn of the cloth a spot is on: whole numbers are its lower edges. The two sides meet above the brow, one over the other. */
   const seam = (t) => lerp(-0.1, 0.36, t / 0.74), layer = (a, t) => { const b = a - seam(t), far = Math.abs(b), left = b > 0; return turns * t / lerp(0.74, 0.3, Math.min(1, far / 2.3)) + (left ? 0.5 : 0) * smooth(2.6, 2.1, far); };
-  const most = (a) => { let m = 0; for (let y = 165; y < 180; y += 1.5) m = Math.max(m, head(y, a)); return m + lerp(1.3, 2, smooth(0.6, 1.8, Math.abs(a))) - 0.3 * smooth(2.2, 3.1, Math.abs(a)); };
+  /** As wide as the head is anywhere under the cloth: not lower, or the nose pushes it out over the brow. */
+  const most = (a) => { let m = 0; for (let y = Math.max(165, rim(a)); y < 180; y += 1) m = Math.max(m, head(y, a)); return m + lerp(1.3, 2, smooth(0.6, 1.8, Math.abs(a))) - 0.3 * smooth(2.2, 3.1, Math.abs(a)); };
   const lift = (a, t) => { const q = layer(a, t); return q > turns + 0.5 ? 0.12 : 0.42 * (1 - (q - Math.floor(q))) * smooth(0, 0.05, t); };
   const spot = (a, t) => { const low = rim(a), from = Math.max(wide, low + 4.5), y = t < 0.34 ? lerp(low, from, t / 0.34) : null, big = most(a); if (y !== null) { const s = t / 0.34, r = lerp(head(low, a) + 0.7, big, Math.sin(s * HALF) ** 0.8) + lift(a, t); return [r, y]; } const s = (t - 0.34) / 0.66 * HALF; return [big * Math.cos(s) ** 0.86 + lift(a, t) * Math.cos(s), from + (top - from) * Math.sin(s) + lift(a, t) * Math.sin(s)]; };
   const rows = Array.from({ length: WOUND.rows + 1 }, (_, k) => k / WOUND.rows), ring = (f, v) => Array.from({ length: WOUND.around + 1 }, (_, k) => { const a = k / WOUND.around * TURN - Math.PI, [r, y] = f(a); return { v: [Math.sin(a) * r, y, axis + Math.cos(a) * r], uv: [0.01 + 0.98 * k / WOUND.around, v] }; });
   const shape = sheeted([ring((a) => [head(rim(a), a) - 1, rim(a) + 0.8], 0.97), ring((a) => [head(rim(a), a) + 0.3, rim(a) - 0.1], 0.975), ...rows.map((t) => ring((a) => spot(a, t), 0.98 - 0.97 * t))], () => [[at("head"), 1]], { closed: true });
-  void mid;
   /** The skin under it is not needed, but for what one sees below its rim. */
   const bare = clipped(skin, (v) => rim(Math.atan2(v[0], v[2] - axis)) + 2.2 - v[1]);
   return { shapes: { hair: bare, strands: { ...shape, to: undefined } }, paints: (u, v) => {

@@ -41,7 +41,7 @@ import { lever } from "../crawler.ts";
 import { world } from "../world";
 import { lookOf } from "../you/look.ts";
 import { ages, facesAt } from "../you/ages.ts";
-import { type Body, choices, outfitted, ready, settled } from "../you/recipe.ts";
+import { type Body, choices, outfitted, ready, type Recipe, settled } from "../you/recipe.ts";
 
 /** Makes the wheel's pictures out of the city's own models: run src/wheel/shoot.py. */
 const SIZE = 512, renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
@@ -202,6 +202,14 @@ const strip = async (kind: keyof typeof choices | "costumes" | "outfits", body: 
   }
   renderer.setScissorTest(false);
 };
+/** The sheet that the maker paints for these choices, for people of the crowd: see src/you/bake-attire.mjs. */
+const sheet = async (who: Partial<Recipe>): Promise<void> => {
+  const { map } = await lookOf(settled({ ...ready(who.face ?? choices.faces.woman[0]), ...who })), { width, height } = map.image as { width: number; height: number };
+  await wait(300);
+  renderer.setSize(width, height);
+  const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: { map: { value: map } }, vertexShader: "varying vec2 vAt; void main() { vAt = vec2(uv.x, 1.0 - uv.y); gl_Position = vec4(position.xy, 0.0, 1.0); }", fragmentShader: "uniform sampler2D map; varying vec2 vAt; void main() { gl_FragColor = texture2D(map, vAt); gl_FragColor.rgb *= gl_FragColor.a;\n#include <colorspace_fragment>\n}", toneMapped: false, depthTest: false }));
+  renderer.render(new THREE.Scene().add(quad), new THREE.Camera());
+};
 /** Everything on one sheet, to choose from. */
 const rack = async (names: string[]) => {
   const across = 8, rows = Math.ceil(names.length / across), w = 1600 / across, h = 1200 / rows, told: string[] = [];
@@ -233,5 +241,5 @@ const beast = async (kind: Beast, stance: Stance, face: number, eye: [number, nu
 };
 /** Whose clothes and machines the next pictures show. */
 const era = (style: ReturnType<typeof world.get>["style"]): void => { world.set({ style }); };
-Object.assign(window, { shoot: { era, beast, own, ride, flyer, body, thing, blade, made, rack, him, you, strip } });
+Object.assign(window, { shoot: { era, beast, own, ride, flyer, body, thing, blade, made, rack, him, you, strip, sheet } });
 document.body.dataset.ready = "";
