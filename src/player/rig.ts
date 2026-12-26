@@ -3,7 +3,7 @@ import type { Post } from "../room.ts";
 import { reach, swings } from "./reach.ts";
 import shots from "./shots.json" with { type: "json" };
 
-export type Shot = "eyes" | "walk" | "bike" | "board" | "fly" | "photo" | "down";
+export type Shot = "eyes" | "walk" | "bike" | "board" | "car" | "truck" | "log" | "fly" | "photo" | "down";
 export const lens = shots.lens;
 interface Pose { x: number; y: number; z: number; look: number; tilt: number; lean: number; /** The whole picture leans this far, whatever the shot. */ rolls?: number; speed: number; shot: Shot; zoom: number | null; wide: number; /** He sits or is held down, so the camera may go round him. */ sits?: boolean; /** In place of the row of the shot. */ own?: { back: number; up: number; wide: number } | null }
 interface Around { walls: readonly number[]; /** The sides of what drives around him, see `flanks`. */ sides?: readonly number[]; ground: (x: number, y: number) => number; posts: readonly Post[]; lid: (x: number, y: number) => number | null }
@@ -37,7 +37,9 @@ export const rig = (camera: THREE.PerspectiveCamera) => {
     goal.y += row.up;
     off.copy(from).lerp(goal, k);
     const free = off.lengthSq() > 1e-4 && from.length() * (1 - k) < 8 ? reach(p.x, p.y, p.z, off.x, -off.z, off.y, walls, ground, posts, lid, sides) : 1;
-    pull = free < pull ? free : pull + (free - pull) * (1 - Math.exp(-4 * dt));
+    /** Whatever stands behind a truck, the camera stays behind its load and not in it. */
+    const room = Math.min(1, Math.max(free, ("least" in row ? row.least : 0) / Math.max(off.length(), 0.1)));
+    pull = room < pull ? room : pull + (room - pull) * (1 - Math.exp(-4 * dt));
     camera.position.copy(head).addScaledVector(off, pull);
     camera.lookAt(aim.copy(camera.position).add(way));
     roll = rollFrom + (-p.lean * row.roll - rollFrom) * k;
