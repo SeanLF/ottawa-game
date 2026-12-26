@@ -143,5 +143,51 @@
     "solid": [[0, -1.2, 0.5], [0, -0.4, 0.5], [0, 0.4, 0.5], [0, 1.2, 0.5], [0.9, 0.45, 0.5], [-0.9, 0.45, 0.5], [0.9, -1.2, 0.5], [-0.9, -1.2, 0.5]],
     "credit": {"at": [2.9, 1.6], "lines": ["Twist 1.5", "Alex Wyse and Ken Guild", "Douglas fir, 1978"]},
     "from": "Built here in five weeks of summer 1978, Douglas fir: https://www.canada.ca/en/canadian-heritage/services/art-monuments/public-art/twist.html and twist/video-twist.html. Place: OpenStreetMap node 4441214800. Form after the photo on that page, which was only looked at. Its size and the way it faces are estimates; the 2020 laser scan has something at least 2.2 m high here."
+  },
+  {
+    "name": "Lord Stanley's Gift",
+    "at": [55.8, 311.3],
+    "face": -2.61,
+    "see": 420,
+    "near": 70,
+    "parts": [["stanley_bowl"]],
+    "solid": [[-0.36, -0.86, 0.42], [0.36, -0.86, 0.42], [-0.36, 0.86, 0.42], [0.36, 0.86, 0.42], [4.2, 0, 1.05]],
+    "credit": {"at": [2.4, 2.3], "lines": ["Lord Stanley's Gift", "Covit, Nguyen and NORR", "Opened 28 October 2017"]},
+    "from": "Artists and date: https://en.wikipedia.org/wiki/Lord_Stanley%27s_Gift_Monument; a bowl 3.5 m high of silvered aluminium: https://obj.ca/?p=63078. Place: the 2020 laser scan, a round thing of 5 m, 3 m east of OpenStreetMap node 5609692959. Form after photos of 18 May 2019 and 17 December 2017 (CC BY-SA 4.0) on Wikimedia Commons that were only looked at."
+  },
+  {
+    "name": "Territorial Prerogative",
+    "at": [-44.29, 244.96],
+    "face": -1.04,
+    "see": 300,
+    "near": 55,
+    "parts": [["sparks_bear"]],
+    "solid": [[0, -0.6, 0.6], [0, 0.1, 0.75], [0, 0.8, 0.55]],
+    "instead": [[-44.29, 244.96, 2]],
+    "credit": {"at": [0.6, 1.9], "lines": ["Territorial Prerogative", "Bruce Garner", "Bronze, 1980"]},
+    "from": "Artist and 1980: https://publications.gc.ca/collections/collection_2016/pch/CH4-160-2016-eng.pdf. Place: OpenStreetMap node 4427105392, Sparks and Metcalfe. Form after a photo of May 2010 (CC BY-SA 3.0) on Wikimedia Commons that were only looked at. Size and the way it faces are estimates; the cub that belongs to it is left out, no photo shows it."
+  },
+  {
+    "name": "Oscar Peterson",
+    "at": [217.14, 220.09],
+    "face": -2.61,
+    "see": 220,
+    "near": 45,
+    "parts": [["peterson"]],
+    "solid": [[0.5, -0.42, 0.5], [0.7, 0.2, 0.5], [-0.3, 0.4, 0.6], [-0.3, 1.1, 0.6], [-1.1, 0.5, 0.6]],
+    "instead": [[217.14, 220.09, 2]],
+    "credit": {"at": [0.6, 2.1], "lines": ["Oscar Peterson", "Ruth Abernethy", "Bronze, 2010"]},
+    "from": "Artist and 30 June 2010 from its plaque. Place: OpenStreetMap node 2379648379, before the National Arts Centre. Form after photos of September 2010 and 1 September 2019 (CC BY-SA 3.0 and 4.0) on Wikimedia Commons that were only looked at. The face is left plain on purpose."
+  },
+  {
+    "name": "Rideau Canal Celtic Cross",
+    "at": [-96.3, 676.1],
+    "face": 0.3,
+    "see": 220,
+    "near": 45,
+    "parts": [["celtic_cross"]],
+    "solid": [[0, -0.4, 0.4], [0, 0.4, 0.4]],
+    "credit": {"at": [0.7, 1.4], "lines": ["Celtic Cross", "For those who died building this canal", "1826 to 1832"]},
+    "from": "For the workers who died building the canal, 1826 to 1832, unveiled in June 2004: https://www.veterans.gc.ca/en/node/154435 and https://en.wikipedia.org/wiki/Rideau_Canal_Celtic_Cross. Place: OpenStreetMap node 4851854582, beside the locks. Form after photos of 2006 and 1 June 2015 (free use, CC BY 2.0) on Wikimedia Commons that were only looked at. Knots and pictures are left out; size and the way it faces are estimates."
   }
 ]
