@@ -30,6 +30,8 @@ if (uSeason.x > 0.1) { Ice ice = iceOn(vAt, tar, vRim - 2.5); float icy = (1.0 -
   normal_fragment_maps: RELIEF,
 }, { ...WETTED }), line = patch(new THREE.MeshStandardMaterial({ roughness: 0.8, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 }), "line", "varying float vDream;", "vDream = dreamAt(vec2(position.x, -position.z));", "varying float vDream;", { color_fragment: "if (vDream > 0.4 || uOld.x > 0.5) discard; diffuseColor.rgb = vec3(0.76);" });
 const all: { box: [number, number, number, number]; rings: Deck["rings"]; grid: Deck["grid"]; top?: Deck["top"]; when?: () => boolean; later?: boolean }[] = [], named = new Set(bridges.later), lost: { held: readonly Held[]; group: THREE.Object3D }[] = [];
+/** The floors that touch each square of 128 m. Heights are asked thousands of times a frame, and nearly all of the city has no bridge. */
+const SQUARE = 128, near = new Map<number, typeof all>(), squareOf = (x: number, y: number): number => Math.floor(x / SQUARE) * 65536 + Math.floor(y / SQUARE), none: typeof all = [];
 /** Was this bridge not there in the 1890s? */
 export const younger = (d: Pick<Deck, "dry" | "name">): boolean => d.dry === 1 || named.has(d.name);
 /** Remembers what is drawn of a bridge that was not there then. */
@@ -39,7 +41,9 @@ export const bridging = (): void => { const on = !past(); for (const { held, gro
 export const lay = (d: Deck, gone = false) => {
   if (d.closed) return;
   const xs = d.rings[0].map((p) => p[0]), ys = d.rings[0].map((p) => p[1]);
-  all.push({ box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)], rings: d.rings, grid: d.grid, top: d.top, when: d.when, later: gone });
+  const floor: (typeof all)[number] = { box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)], rings: d.rings, grid: d.grid, top: d.top, when: d.when, later: gone }, [x0, y0, x1, y1] = floor.box;
+  all.push(floor);
+  for (let i = Math.floor(x0 / SQUARE); i <= Math.floor(x1 / SQUARE); i += 1) for (let j = Math.floor(y0 / SQUARE); j <= Math.floor(y1 / SQUARE); j += 1) { const k = i * 65536 + j, had = near.get(k); if (had) had.push(floor); else near.set(k, [floor]); }
   for (const { rings, grid } of plates(d)) lay({ ...d, rings: rings as Deck["rings"], grid, roads: [], top: undefined }, gone);
 };
 const highest = (some: typeof all, x: number, y: number, old = false): number | null => {
@@ -53,7 +57,7 @@ const highest = (some: typeof all, x: number, y: number, old = false): number | 
   }
   return best;
 };
-export const deckAt = (x: number, y: number): number | null => highest(all, x, y, past());
+export const deckAt = (x: number, y: number): number | null => highest(near.get(squareOf(x, y)) ?? none, x, y, past());
 /** A floor with its distance from the kerb, and from the edge where that is another one. */
 const paved = (v: number[], t: number[], edge?: number[]): THREE.Mesh => { const m = sheet(v, t, 4, "rim", top); m.geometry.setAttribute("edge", edge ? new THREE.Float32BufferAttribute(edge, 1) : m.geometry.getAttribute("rim").clone()); return m; };
 /** The earth and planks of a floor that lies on a model of its own. */

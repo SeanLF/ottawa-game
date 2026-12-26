@@ -86,6 +86,9 @@ export const chart = (world: World, element: HTMLElement, pin: HTMLElement, hand
     choose(map.getCenter());
   });
   if (world.still) Object.assign(element, { map });
+  /** The small map follows him 20 times a second: each move draws the whole map again. */
+  const BEAT = 0.048;
+  let late = 0;
   const step = (dt: number) => {
     colour();
     shine();
@@ -97,6 +100,10 @@ export const chart = (world: World, element: HTMLElement, pin: HTMLElement, hand
     const [, near] = input.stick("zoom");
     if (near) map.jumpTo({ zoom: map.getZoom() + near * 2.4 * dt });
     if (ax || ay) { watch("hold"); map.panBy([ax * 620 * dt, -ay * 620 * dt], { animate: false }); }
+    late += dt;
+    if (late < BEAT && mode === "follow" && !map.isMoving() && !rooms.open() && see("map") !== "large") return;
+    dt = late;
+    late = 0;
     if (pl !== me.look) { pl = me.look; mark.setRotation(90 - (me.look + northOffset) * 180 / Math.PI); }
     const at = toLngLat(me.x, me.y);
     if (px !== me.x || py !== me.y) { px = me.x; py = me.y; mark.setLngLat(at); }
