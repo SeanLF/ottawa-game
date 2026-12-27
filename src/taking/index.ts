@@ -1327,7 +1327,7 @@ export const taking = (
     lit = now;
     if (k !== null && t - flashed > manners.camera.again) {
       flashed = t;
-      happen("flashed", "", manners.camera.fine);
+      happen("flashed", undefined, manners.camera.fine);
     }
     if (past()) return;
     const dt = Math.min(0.2, t - judged),
@@ -1778,7 +1778,7 @@ export const taking = (
         jet.flames.some((f) => Math.hypot(f.x - me.x, f.y - me.y) < health.flames.near * f.size)
       ) {
         singed = uni.uT.value;
-        happen("singed", "", health.flames.takes);
+        happen("singed", undefined, health.flames.takes);
       }
       dented.step(roams());
       for (const p of jet.left) if (p.wreck) p.burns = help.burns(p);
