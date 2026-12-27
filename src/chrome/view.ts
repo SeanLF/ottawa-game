@@ -37,14 +37,17 @@ const notify = () => {
   store.update({ "/notice": notice, "/told": true });
   hide = window.setTimeout(() => show("told", false), HOLD);
 };
+/** Whether something here has offered itself to his hand. Its line fades after a moment, the thing stays. */
+export const reach = { on: false };
 /** What a key would do stands in the middle and goes when he goes. News joins the pile on the left. */
 export const note = (notice: Notice, hold = HOLD): void => {
   if (!notice.action && !notice.accept) return post({ title: notice.says, symbol: notice.symbol || undefined, least: hold });
   clearTimeout(hide);
+  if (notice.action === "arms") reach.on = true;
   store.update({ "/notice": notice, "/told": true });
   hide = window.setTimeout(() => show("told", false), hold);
 };
-export const hush = (): void => { clearTimeout(hide); if (see("told")) show("told", false); };
+export const hush = (): void => { clearTimeout(hide); reach.on = false; if (see("told")) show("told", false); };
 /** A short notice of what a key would do here, such as the skates on the ice. */
 export const offer = (action: string, says: string): void => note({ symbol: "", says, action }, HOLD * 2);
 document.documentElement.dataset.device = input.device();

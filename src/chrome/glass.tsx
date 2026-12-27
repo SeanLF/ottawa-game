@@ -12,7 +12,8 @@ import { slotsOf, wheel } from "../wheel";
 import { pictureOf } from "../wheel/pictures";
 import { Sf } from "./glyphs";
 import { Button } from "./ui/button";
-import { useFrame, useView } from "./view";
+import { offered } from "../seats/places.ts";
+import { reach, see, useFrame, useView } from "./view";
 
 const REACH = 40, EDGE = 1.35;
 const taken = (e: PointerEvent<HTMLElement>) => { e.currentTarget.setPointerCapture(e.pointerId); };
@@ -59,18 +60,18 @@ const useIdle = (): boolean => {
   }, []);
   return idle;
 };
-interface Key { action: string; says: string; symbol: string; /** One press, however long the finger stays: what holding the key would open has its own button here. */ once?: boolean; /** There is something for it right now. */ calls?: boolean }
-const Push = ({ action, says, symbol, once = false, calls = false, place }: Key & { place: string }) => {
+interface Key { action: string; says: string; symbol: string; /** One press, however long the finger stays: what holding the key would open has its own button here. */ once?: boolean; /** There is something for it right now. */ calls?: boolean; /** What he holds, where a picture says more than a symbol. */ picture?: string | undefined; /** One tap takes him off the ground, as the wheel does. */ lifts?: boolean }
+const Push = ({ action, says, symbol, once = false, calls = false, picture, lifts = false, place }: Key & { place: string }) => {
   const down = useRef(false), lets = () => { if (down.current) input.finger(action, false); down.current = false; };
   /** A button that goes away under his thumb never hears that he let go. */
   useEffect(() => () => { if (down.current) input.finger(action, false); down.current = false; }, [action]);
   return (
-    <Button variant="pill" size="round" aria-label={says} className={cn("absolute touch-none flex-col gap-0.5 opacity-90 transition-[scale,background-color,color,box-shadow] [--down:#0000] data-down:bg-tint! data-down:text-white! data-down:opacity-100 data-down:ring-10 data-down:ring-white/45", calls && "bg-tint! text-white! opacity-100", place)} onContextMenu={(e) => e.preventDefault()} onPointerDown={(e) => { taken(e); down.current = true; input.finger(action, true); if (once) lets(); }} onPointerUp={lets} onPointerCancel={lets}>
-      <Sf name={symbol} className="size-5" /><span className="text-[0.6875rem] leading-none font-semibold">{says}</span>
+    <Button variant="pill" size="round" aria-label={says} className={cn("absolute touch-none flex-col gap-0.5 opacity-90 transition-[scale,background-color,color,box-shadow] [--down:#0000] data-down:bg-tint! data-down:text-white! data-down:opacity-100 data-down:ring-10 data-down:ring-white/45", calls && "bg-tint! text-white! opacity-100", place)} onContextMenu={(e) => e.preventDefault()} onPointerDown={(e) => { taken(e); down.current = true; if (lifts) sky.asks = "up"; input.finger(action, true); if (once) lets(); }} onPointerUp={lets} onPointerCancel={lets}>
+      {picture ? <img src={picture} alt="" draggable={false} className="h-7 w-11 object-contain" /> : <Sf name={symbol} className="size-5" />}<span className="text-[0.6875rem] leading-none font-semibold">{says}</span>
     </Button>
   );
 };
-const UP: Key = { action: "rise", says: "Up", symbol: "arrowshape.up.fill" }, DOWN: Key = { action: "sink", says: "Down", symbol: "arrowshape.down.fill" }, FLY: Key = { action: "rise", says: "Fly", symbol: "bird.fill" }, FIRE: Key = { action: "fire", says: "Fire", symbol: "scope" }, HORN: Key = { action: "signal", says: "Horn", symbol: "speaker.wave.2.fill" }, OFF: Key = { action: "board", says: "Get off", symbol: "figure.walk", once: true }, BRAKE: Key = { action: "jump", says: "Brake", symbol: "hand.raised.fill" };
+const UP: Key = { action: "rise", says: "Up", symbol: "arrowshape.up.fill" }, DOWN: Key = { action: "sink", says: "Down", symbol: "arrowshape.down.fill" }, FLY: Key = { action: "rise", says: "Fly", symbol: "bird.fill", lifts: true }, FIRE: Key = { action: "fire", says: "Fire", symbol: "scope" }, HORN: Key = { action: "signal", says: "Horn", symbol: "speaker.wave.2.fill" }, OFF: Key = { action: "board", says: "Get off", symbol: "figure.walk", once: true }, BRAKE: Key = { action: "jump", says: "Brake", symbol: "hand.raised.fill" };
 const CROUCH: Key = { action: "crouch", says: "Crouch", symbol: "arrow.down.to.line" };
 const THROW: Key = { action: "throw", says: "Throw", symbol: "flame.fill", once: true };
 const HOP: Key = { action: "jump", says: "Jump", symbol: "arrowshape.up.fill", once: true };
@@ -78,30 +79,42 @@ const HOP: Key = { action: "jump", says: "Jump", symbol: "arrowshape.up.fill", o
 const WORN = new Set<Ride>(["skates", "inline", "skis"]);
 /** Nothing is fired with a finger. */
 const PEW: Key = { action: "fire", says: "Pew", symbol: "hand.tap" };
-/** The buttons of the moment, the most needed first, and no more than that. On foot a tap of "Fly" hops, as the space bar does, so a jump needs no button of its own. */
-const keysOf = (now: { ride: Ride; high: boolean; inside: boolean; armed: boolean; joke: boolean; horn: boolean; calls: boolean; low: boolean }): Key[] => {
-  const use: Key = { action: "arms", says: "Use", symbol: "hand.tap", once: true, calls: now.calls }, fire = now.armed ? [now.joke ? PEW : FIRE] : [];
-  if (now.ride !== "walk") { const own = rows[now.ride]; const horn = now.horn ? [{ ...HORN, says: calls[now.ride]?.act ?? HORN.says }] : [], off = WORN.has(now.ride) ? { ...OFF, says: "Walk" } : OFF; return own.engine || own.motor ? [...fire, BRAKE, off, ...horn] : [...fire, ...horn, off, HOP]; }
-  /** "Up" stands where "Fly" was, so his thumb goes on with it. */
-  if (now.high) return [...fire, DOWN, UP, ...(now.calls ? [use] : [])];
-  return [...fire, use, ...(now.inside ? [] : [FLY]), ...(now.armed ? [{ ...CROUCH, calls: now.low }] : [])];
+const USE: Key = { action: "arms", says: "Use", symbol: "hand.tap", once: true }, LOAD: Key = { ...USE, says: "Reload", symbol: "arrow.counterclockwise" };
+type Keys = readonly (Key | undefined)[];
+/** The buttons of the moment, by their places. On foot each has a place of its own, so nothing moves under his thumb when another comes or goes. What he holds is on the button that fires it. "Up" stands where "Fly" was. The hand is there only while there is something for it, or a gun to load. Nobody ducks behind a finger gun. */
+const keysOf = (now: { ride: Ride; high: boolean; inside: boolean; armed: boolean; joke: boolean; throws: boolean; picture: string | undefined; horn: boolean; calls: boolean; near: boolean; low: boolean }): Keys => {
+  const gun = now.armed && !now.joke, fire = now.armed ? { ...(now.joke ? PEW : FIRE), picture: now.picture } : undefined, use = now.near ? { ...USE, calls: now.calls } : gun ? LOAD : undefined;
+  if (now.ride !== "walk") {
+    const own = rows[now.ride], horn = now.horn ? { ...HORN, says: calls[now.ride]?.act ?? HORN.says } : undefined, off = WORN.has(now.ride) ? { ...OFF, says: "Walk" } : OFF;
+    return (own.engine || own.motor ? [fire, BRAKE, off, horn] : [fire, horn, off, HOP]).filter((key) => key !== undefined);
+  }
+  if (now.high) return [fire ?? DOWN, UP, use, fire && DOWN];
+  const flies = !now.inside && !now.throws, jumps = flies && HOP;
+  return [fire ?? (jumps || undefined), flies ? FLY : now.inside ? undefined : HOP, use, gun ? { ...CROUCH, calls: now.low } : (fire && jumps) || undefined, now.throws ? THROW : (gun && jumps) || undefined];
 };
+/** Metres that he may step away from what offered itself. */
+const NEAR = 4;
 /** For a screen without keys: his left thumb walks, his right one has what the moment needs. */
 export const Glass = () => {
   const lobs = useView("game")?.counts.some(({ says }) => says.startsWith("grenade")) ?? false;
-  const device = useView("device"), keys = useView("keys"), hand = useView("hand"), notice = useView("notice"), told = useView("told"), ride = useSyncExternalStore(world.on, () => world.get().ride), [air, setAir] = useState({ high: false, inside: false, low: false }), rests = [useView("wheel") !== null, useView("finding"), useView("telling"), useView("sizing"), useView("map") === "large", useView("sheet") !== "none"].some(Boolean);
+  const device = useView("device"), keys = useView("keys"), hand = useView("hand"), notice = useView("notice"), told = useView("told"), ride = useSyncExternalStore(world.on, () => world.get().ride), [air, setAir] = useState({ high: false, inside: false, low: false, near: false }), spot = useRef<[number, number] | null>(null), rests = [useView("wheel") !== null, useView("finding"), useView("telling"), useView("sizing"), useView("map") === "large", useView("sheet") !== "none"].some(Boolean);
   const idle = useIdle();
-  useFrame(() => { const high = sky.up || jet.now !== null, inside = me.indoors !== null, low = crouched().down; if (high !== air.high || inside !== air.inside || low !== air.low) setAir({ high, inside, low }); });
+  useFrame(() => { const high = sky.up || jet.now !== null, inside = me.indoors !== null, low = crouched().down;
+    if (see("told") && see("notice").action === "arms") spot.current = [me.x, me.y];
+    else if (spot.current && (!reach.on || Math.hypot(me.x - spot.current[0], me.y - spot.current[1]) > NEAR)) spot.current = null;
+    const near = spot.current !== null || offered.now || offered.seated || offered.carried || offered.within || world.get().game !== "none";
+    if (high !== air.high || inside !== air.inside || low !== air.low || near !== air.near) setAir({ high, inside, low, near });
+  });
   if (device !== "touch" || rests) return null;
   const has = (action: string) => keys.some((c) => c.action === action), held = pictureOf(hand === "empty" ? slotsOf(0).find((s) => s.hand && s.hand !== "empty")?.id ?? "hands" : hand);
-  const [first, second, ...others] = keysOf({ ride, ...air, armed: has("fire"), joke: hand === "fingergun", horn: has("signal"), calls: told && notice.action === "arms" }), all = [first, second, others[0], undefined, others[1], has("throw") && lobs ? THROW : undefined];
+  const [first, second, third, fourth, fifth] = keysOf({ ride, ...air, armed: has("fire"), joke: hand === "fingergun", throws: has("throw") && lobs, picture: held, horn: has("signal"), calls: told && notice.action === "arms" }), all = [first, second, third, undefined, fourth, fifth];
   return (
     <>
       <div className={cn("contents *:transition-opacity *:duration-500", idle && !all.some((key) => key?.calls) && "*:opacity-70")}>
       <Stick />
       <div className="pointer-events-none! absolute right-5 bottom-5 size-52 *:pointer-events-auto touch-none">
         {all.map((key, n) => key && <Push key={key.action} {...key} place={PLACES[n]} />)}
-        <Button variant="pill" size="round" aria-label="Quick wheel" className={cn("absolute flex-col gap-0 opacity-90 transition-[scale,background-color,color,box-shadow] [--down:#0000] data-down:bg-tint! data-down:text-white! data-down:opacity-100 data-down:ring-10 data-down:ring-white/45", PLACES[3])} onClick={wheel.open}><img src={held} alt="" draggable={false} className="h-6.5 w-9 object-contain" /><span className="text-[0.6875rem] leading-none font-semibold">Items</span></Button>
+        <Button variant="pill" size="round" aria-label="Quick wheel" className={cn("absolute flex-col gap-0.5 opacity-90 transition-[scale,background-color,color,box-shadow] [--down:#0000] data-down:bg-tint! data-down:text-white! data-down:opacity-100 data-down:ring-10 data-down:ring-white/45", PLACES[3])} onClick={wheel.open}><Sf name="bag.fill" className="size-5" /><span className="text-[0.6875rem] leading-none font-semibold">Items</span></Button>
       </div>
       </div>
     </>

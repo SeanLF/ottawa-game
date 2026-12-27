@@ -3,7 +3,7 @@ import { EMPTY, joins, type Line, next, speaks } from "../sound/turn.ts";
 import { reads, said } from "./said.ts";
 import type { Link } from "./tabs.ts";
 
-export interface News { title: string; /** What he did for it, plainly. */ did?: string; line?: string; symbol?: string; /** The least time it stays, in milliseconds. */ least?: number; /** It stands out. */ rings?: boolean; /** The id of an achievement: it comes alone and in its own time. Its sound comes from src/sound/listens.ts. */ feat?: string; /** What it brings him. */ reward?: string; /** The level he has reached in a skill: it comes as an achievement does, without a voice. */ level?: number; /** How long it stays, in milliseconds. */ stays?: number; /** Where it leads in the menu. */ to?: Link }
+export interface News { title: string; /** What he did for it, plainly. */ did?: string; line?: string; symbol?: string; /** The least time it stays, in milliseconds. */ least?: number; /** It stands out. */ rings?: boolean; /** The id of an achievement: it comes alone and in its own time. Its sound comes from src/sound/listens.ts. */ feat?: string; /** What it brings him. */ reward?: string; /** The level he has reached in a skill: it comes as an achievement does, without a voice. */ level?: number; /** How long it stays, in milliseconds. */ stays?: number; /** Where it leads in the menu. */ to?: Link; /** A tap brings the new version. */ renews?: boolean }
 export const MOST = 4;
 export const toasts = Toast.createToastManager<News>();
 const SETTLES = 1500, BETWEEN = 0.4, ears = new Set<(id: string, on: boolean) => void>(), rings = new Map<string, News>(), seconds = (): number => performance.now() / 1000;

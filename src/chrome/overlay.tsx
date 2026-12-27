@@ -85,10 +85,13 @@ const Where = () => {
 };
 /** What the Mounties hold against him stands over the map, where their dots are. */
 const Hunted = () => { const size = useView("map"), bare = useBare(); return <div data-map={size} className={cn(sized, "pointer-events-none! absolute right-3.5 bottom-[calc(.875rem+var(--bars))] h-auto! max-sm:bottom-[calc(var(--foot)+var(--bars))] thumbs:top-3.5 thumbs:right-auto! thumbs:bottom-auto! thumbs:left-3.5 thumbs:translate-y-0!", !bare && "translate-y-[calc(-1*var(--h))]", size === "large" && "hidden")}><Leaves className="absolute right-0 bottom-13 thumbs:right-auto thumbs:bottom-auto thumbs:left-[calc(100%+.75rem)] thumbs:top-0 thumbs:max-sm:top-14.5 thumbs:low:top-15" /></div>; };
+/** With a mouse the buttons of the small map come when he points at it. They keep their places and only fade, so nothing moves. Of the compass the needle stays, because it says something. */
+const POINTED = "opacity-0 transition-[opacity,scale,background-color,color,box-shadow] duration-150 group-hover/map:opacity-100 group-has-focus-visible/map:opacity-100 touch:opacity-100";
+const NEEDLE = "transition-[background-color,box-shadow] duration-150 [&:not(:hover,:focus-visible)]:bg-transparent! [&:not(:hover,:focus-visible)]:shadow-none!";
 const MapCard = ({ chart, north }: { chart: MiniMap; north: () => void }) => {
   const bare = useBare(), size = useView("map"), held = useView("held"), finds = useView("finding"), pad = useView("device") === "pad", large = size === "large", /** On a full screen map its buttons are those of the rest of the screen. */ knob = large && "compact:size-10! compact:rounded-full!", drawn = useView("drawn");
   return (
-    <Card role="region" aria-label="Map" data-map={size} onPointerEnter={chart.enter} onPointerLeave={chart.leave} className={cn(sized, "absolute right-3.5 bottom-[calc(.875rem+var(--bars))] z-10 gap-0 rounded-xl bg-[#f4f2ed] py-0 dark:bg-[#23262a] shadow-lift ring-0 transition-[width,height,bottom] duration-220 ease-sheet contain-strict has-[canvas:focus-visible]:shadow-aim motion-reduce:transition-none max-sm:bottom-[calc(var(--foot)+var(--bars))] data-[map=large]:bottom-[calc(var(--foot)+var(--under))] thumbs:data-[map=small]:top-3.5 thumbs:data-[map=small]:right-auto thumbs:data-[map=small]:bottom-auto thumbs:data-[map=small]:left-3.5", large && "compact:fixed! compact:inset-0! compact:z-20 compact:rounded-none compact:transition-none", bare && "invisible")}>
+    <Card role="region" aria-label="Map" data-map={size} onPointerEnter={chart.enter} onPointerLeave={chart.leave} className={cn(sized, "group/map absolute right-3.5 bottom-[calc(.875rem+var(--bars))] z-10 gap-0 rounded-xl bg-[#f4f2ed] py-0 dark:bg-[#23262a] shadow-lift ring-0 transition-[width,height,bottom] duration-220 ease-sheet contain-strict has-[canvas:focus-visible]:shadow-aim motion-reduce:transition-none max-sm:bottom-[calc(var(--foot)+var(--bars))] data-[map=large]:bottom-[calc(var(--foot)+var(--under))] thumbs:data-[map=small]:top-3.5 thumbs:data-[map=small]:right-auto thumbs:data-[map=small]:bottom-auto thumbs:data-[map=small]:left-3.5", large && "compact:fixed! compact:inset-0! compact:z-20 compact:rounded-none compact:transition-none", bare && "invisible")}>
       {!drawn && <Skeleton className="absolute inset-0 rounded-none motion-reduce:animate-none" />}
       <div ref={(e) => { e?.append(chart.element); }} className="contents" />
       {large && pad && <span className="pointer-events-none absolute top-1/2 left-1/2 grid size-9 -translate-1/2 place-items-center rounded-full border-4 border-ring text-ring shadow-[0_0_0_2px_#fff,inset_0_0_0_2px_#fff,0_3px_10px_#0005]"><Sf name="plus" className="size-4.5" /></span>}
@@ -96,7 +99,7 @@ const MapCard = ({ chart, north }: { chart: MiniMap; north: () => void }) => {
         {large && pad && !finds && <Cues actions={["pan", "zoom", "upper lower", "choose", "search", "close"]} className="pointer-events-none! absolute right-1.75 bottom-1.75 flex w-max max-w-[calc(100%-9rem)] flex-wrap justify-end gap-x-4 gap-y-1 rounded-full bg-card px-3.5 py-1.5 text-xs font-medium shadow-lift" />}
         <Levels className={cn("absolute right-1.75 bottom-1.75 max-h-[calc(100%-6rem)] overflow-y-auto", large && pad && "bottom-13")} />
         <div className="absolute bottom-1.75 left-1.75 flex gap-1.25">
-          {!pad && <div className={cn("flex rounded-[7px] shadow-lift", large ? "compact:rounded-full" : BARE)}>
+          {!pad && <div className={cn("flex rounded-[7px] shadow-lift", large ? "compact:rounded-full" : [BARE, POINTED])}>
             <Tip says="Zoom the map out" action="wider" side="top"><Button variant="pill" size="corner" aria-label="Zoom the map out" onClick={() => input.run("wider")} className={cn(large && "compact:size-10! compact:rounded-l-full!", "rounded-r-none! shadow-none hover:shadow-none")}><Sf name="minus" className="size-3.75" /></Button></Tip>
             <Tip says="Zoom the map in" action="closer" side="top"><Button variant="pill" size="corner" aria-label="Zoom the map in" onClick={() => input.run("closer")} className={cn(large && "compact:size-10! compact:rounded-r-full!", "rounded-l-none! border-l! border-border! shadow-none hover:shadow-none")}><Sf name="plus" className="size-3.75" /></Button></Tip>
           </div>}
@@ -106,9 +109,9 @@ const MapCard = ({ chart, north }: { chart: MiniMap; north: () => void }) => {
           </div>}
           {large && <small className="pointer-events-none self-end compact:self-center rounded bg-card/85 px-1 text-[0.625rem] text-foreground/80">© OpenStreetMap</small>}
         </div>
-        <Tip says="Look north" side="left"><Button variant="pill" size="corner" aria-label="Look north" onClick={north} className={cn("absolute top-1.75 left-1.75", large ? [knob, "compact:right-1.75 compact:left-auto", pad ? "compact:top-21" : "compact:top-25.75"] : pad ? "hidden" : BARE)}><Sf ref={bind("needle")} name="location.north.fill" className="size-3.75 text-(--compass)" /></Button></Tip>
-        {!pad && <Tip says="Street View here" side="left"><Button variant="pill" size="corner" aria-label="Street View here" onClick={() => window.open(streetView(me.x, me.y, me.look), "_blank", "noopener,noreferrer")} className={cn("absolute top-10 right-1.75 touch:top-12", large ? [knob, "compact:top-13.75!"] : BARE)}><Sf name="figure.stand" className="size-4" /></Button></Tip>}
-        <div className={cn("absolute top-1.75 right-1.75 flex", !large && "thumbs:hidden")}>{(large || !pad) && <Tip says={large ? "Make the map small" : "Make the map large"} action="map" side="left"><Button variant="pill" size="corner" className={cn(knob)} aria-label={large ? "Make the map small" : "Make the map large"} aria-expanded={large} onClick={chart.toggle}><Sf name={large ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right"} className="size-4.25" /></Button></Tip>}<Sign action="map" className={cn(!large && pad && "static mt-0 translate-x-0")} /></div>
+        <Tip says="Look north" side="left"><Button variant="pill" size="corner" aria-label="Look north" onClick={north} className={cn("absolute top-1.75 left-1.75", large ? [knob, "compact:right-1.75 compact:left-auto", pad ? "compact:top-21" : "compact:top-25.75"] : pad ? "hidden" : [BARE, NEEDLE])}><Sf ref={bind("needle")} name="location.north.fill" className={cn("size-3.75 text-(--compass)", !large && "drop-shadow-[0_0_1.5px_var(--card)]")} /></Button></Tip>
+        {!pad && <Tip says="Street View here" side="left"><Button variant="pill" size="corner" aria-label="Street View here" onClick={() => window.open(streetView(me.x, me.y, me.look), "_blank", "noopener,noreferrer")} className={cn("absolute top-10 right-1.75 touch:top-12", large ? [knob, "compact:top-13.75!"] : [BARE, POINTED])}><Sf name="figure.stand" className="size-4" /></Button></Tip>}
+        <div className={cn("absolute top-1.75 right-1.75 flex", !large && ["thumbs:hidden", !pad && POINTED])}>{(large || !pad) && <Tip says={large ? "Make the map small" : "Make the map large"} action="map" side="left"><Button variant="pill" size="corner" className={cn(knob)} aria-label={large ? "Make the map small" : "Make the map large"} aria-expanded={large} onClick={chart.toggle}><Sf name={large ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right"} className="size-4.25" /></Button></Tip>}<Sign action="map" className={cn(!large && pad && "static mt-0 translate-x-0")} /></div>
       </div>
     </Card>
   );
@@ -129,6 +132,7 @@ export const Overlay = ({ world, chart, deeds }: { world: World; chart: MiniMap;
           <div className={cn("contents", away && "*:invisible")}>
           <Keep><Renderer spec={statsSpec} registry={registry} /></Keep>
           <Keep><Renderer spec={gameSpec} registry={registry} /></Keep>
+          <div className="pointer-events-none! absolute top-14.5 right-3.5 z-10 flex flex-col items-end *:pointer-events-auto touch:top-15.5"><Keep><Toaster open={deeds.open} /></Keep></div>
           <Keep><Guide lesson={deeds.lesson} /></Keep>
           <Keep><Glass /></Keep>
           <Keep><Where /></Keep>
@@ -147,7 +151,7 @@ export const Overlay = ({ world, chart, deeds }: { world: World; chart: MiniMap;
           <Keep><Settings button={sun} close={() => deeds.sheet("none")} /></Keep>
           </div>
           <Keep><Wheel /></Keep>
-          <Corner away={away}><Keep><Toaster open={deeds.open} /></Keep><div className="mb-2 empty:hidden"><Held /></div><Keep><Player open={() => deeds.sheet("player")} close={() => deeds.sheet("none")} /></Keep></Corner>
+          <Corner away={away}><div className="mb-2 empty:hidden"><Held /></div><Keep><Player open={() => deeds.sheet("player")} close={() => deeds.sheet("none")} /></Keep></Corner>
           <Keep><Menu deeds={deeds} /></Keep>
           <Keep><Camera /></Keep>
           <Keep><Till /></Keep>

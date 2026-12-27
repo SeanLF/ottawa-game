@@ -32,13 +32,13 @@ const Shows = ({ hint: { title, way, says, slow, yes, step }, upright, skip }: {
 /** One thing at a time, at the foot of the picture: what a key does here, or how to do what he has not managed yet. */
 export const Guide = ({ lesson }: { lesson: Lesson }) => {
   const device = useView("device"), sizing = useView("sizing"), glass = device === "touch", board = !!useView("game")?.hearts, hint = useView("hint"), told = useView("told"), { symbol, says, action, other, accept } = useView("notice"), wheel = useView("wheel") !== null, busy = [useView("finding"), useView("telling"), useView("map") === "large", useView("sheet") !== "none", sizing].some(Boolean), card = hint && !hint.small && !busy;
-  const near = useView("map") === "near";
+  const near = useView("map") === "near", /** On glass a lesson comes where the messages come, and under them. What he can tap stays by his thumbs. */ aside = glass && !!(card || (hint?.small && !busy && !told));
   return (
     <div className={cn("pointer-events-none! absolute left-1/2 flex w-max max-w-[calc(100%-1.75rem)] -translate-x-1/2 flex-col-reverse items-center gap-2 top-19.5",
-      glass && "low:top-auto low:bottom-3.5 low:flex-col",
-      glass && card && "max-lg:portrait:left-auto max-lg:portrait:right-3.5 max-lg:portrait:translate-x-0 max-sm:portrait:top-17",
-      glass && !card && "slim:top-auto slim:bottom-60",
-      board && glass && !card && "md:top-auto md:bottom-24",
+      glass && !aside && "low:top-auto low:bottom-3.5 low:flex-col",
+      aside && "top-[calc(anchor(--news_bottom,3.375rem)+.5rem)] right-3.5 left-auto translate-x-0 items-end low:max-w-84",
+      glass && !aside && "slim:top-auto slim:bottom-60",
+      board && glass && !aside && "md:top-auto md:bottom-24",
       !glass && "low:top-3.5 low:left-3.5 low:translate-x-0 low:items-start",
       !glass && !card && ["lg:top-auto lg:bottom-(--foot) lg:flex-col max-[100rem]:lg:bottom-19", near ? "lg:max-w-[calc(100%-44rem)]" : "lg:max-w-[calc(100%-29.5rem)]"],
       !glass && card && "lg:top-auto lg:bottom-32 lg:left-6 lg:translate-x-0 lg:flex-col lg:items-start lg:max-w-76")}>
