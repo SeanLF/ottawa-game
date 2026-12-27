@@ -1,7 +1,12 @@
 {
   "streets": "today",
   "houses": null,
-  "listed": true,
+  "shown": {
+    "says": "Cyberpunk",
+    "symbol": "moon.stars.fill",
+    "about": "A dark future with neon, rain and towers at night.",
+    "line": "Rain, towers and neon."
+  },
   "street": "ottawa",
   "paving": null,
   "scene": "neon",

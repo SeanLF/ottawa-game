@@ -1,7 +1,12 @@
 {
   "streets": "solarpunk",
   "houses": null,
-  "listed": true,
+  "shown": {
+    "says": "Solarpunk",
+    "symbol": "leaf.fill",
+    "about": "A hopeful future with gardens, trams, timber houses and no cars.",
+    "line": "The same streets without cars: timber, trees and water."
+  },
   "street": "ottawa",
   "paving": null,
   "scene": null,

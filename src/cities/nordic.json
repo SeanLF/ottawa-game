@@ -2,7 +2,12 @@
   "like": "today",
   "streets": "today",
   "houses": "nordic",
-  "listed": true,
+  "shown": {
+    "says": "European",
+    "symbol": "building.2.fill",
+    "about": "Brick gables, bay windows and corner turrets around the market.",
+    "line": "Ottawa with brick gables, bay windows and corner turrets. Around the ByWard Market so far."
+  },
   "scene": null,
   "year": null,
   "engines": true,

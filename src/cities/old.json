@@ -1,7 +1,12 @@
 {
   "streets": "today",
   "houses": null,
-  "listed": true,
+  "shown": {
+    "says": "1890s",
+    "symbol": "building.columns.fill",
+    "about": "A lumber town, called Bytown until 1855. Carts, trams and coal smoke.",
+    "line": "Dirt roads, plank sidewalks and gas lamps, circa 1893."
+  },
   "street": "ottawa",
   "paving": null,
   "scene": "old",

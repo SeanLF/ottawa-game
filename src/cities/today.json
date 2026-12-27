@@ -1,7 +1,12 @@
 {
   "streets": "today",
   "houses": null,
-  "listed": true,
+  "shown": {
+    "says": "Today",
+    "symbol": "car.fill",
+    "about": "Ottawa as it is, with its cars, buses and trains.",
+    "line": "Ottawa, based on laser scans, aerial photos and City maps."
+  },
   "street": "ottawa",
   "paving": null,
   "scene": null,

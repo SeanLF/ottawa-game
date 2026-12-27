@@ -21,7 +21,7 @@ export const city = z.strictObject({
   like: says.optional(),
   streets: z.enum(STREETS),
   houses: z.enum(["nordic"]).nullable(),
-  listed: z.boolean(),
+  shown: z.strictObject({ says, symbol: says, about: says.max(90), line: says.max(120) }).nullable(),
   paving: plan.nullable(),
   street: z.enum(["ottawa", "nordic"]),
   scene: z.enum(["neon", "old"]).nullable(),
@@ -51,7 +51,11 @@ export const CITIES = Object.fromEntries(Object.entries(table).map(([id, row]) =
   City
 >;
 export const cityOf = (style: Id): City => CITIES[style];
-export const LISTED = STYLES.filter((id) => CITIES[id].listed);
+export const LISTED = STYLES.filter((id) => CITIES[id].shown);
+export const LISTING = LISTED.flatMap((id) => {
+  const { shown } = CITIES[id];
+  return shown ? [{ id, ...shown }] : [];
+});
 export const pick = <T>(rows: Partial<Record<string, T>>, style: string): T | undefined =>
   rows[style] ?? rows[CITIES[style as Id]?.like ?? ""];
 export const among = (list: readonly string[], style: string): boolean =>

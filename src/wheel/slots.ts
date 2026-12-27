@@ -1,5 +1,5 @@
 import type { Hand } from "../contracts/hand.ts";
-import { among, cityOf } from "../cities/city.ts";
+import { among, cityOf, LISTING } from "../cities/city.ts";
 import type { Age } from "../you/ages.ts";
 import { isYoung } from "../you/young.ts";
 import { z } from "zod";
@@ -49,7 +49,11 @@ const slot = z
     "what he has to find says where, nothing else does",
   );
 const wheel = z.strictObject({
-  pages: z.array(z.strictObject({ says: z.string().min(1), slots: z.array(slot).min(2).max(20) })).min(1),
+  pages: z
+    .array(
+      z.strictObject({ says: z.string().min(1), slots: z.union([z.literal("cities"), z.array(slot).min(2).max(20)]) }),
+    )
+    .min(1),
   quick: z.array(z.string()).length(8),
 });
 export type Slot = z.infer<typeof slot> & {
@@ -62,9 +66,12 @@ const names: Record<string, string> = {
   ...Object.fromEntries(Object.entries(register).map(([id, { says }]) => [id, says])),
 };
 const { pages: raw, quick } = wheel.parse(table);
+const cities = LISTING.map(({ id, says, symbol, about }) =>
+  slot.parse({ id, says, symbol, about, set: { style: id } }),
+);
 export const pages = raw.map(({ says, slots }) => ({
   says,
-  slots: slots.map((s): Slot => ({ ...s, says: s.says ?? names[s.id] ?? s.id })),
+  slots: (slots === "cities" ? cities : slots).map((s): Slot => ({ ...s, says: s.says ?? names[s.id] ?? s.id })),
 }));
 export const all = new Map(pages.flatMap(({ slots }) => slots.map((s) => [s.id, s] as const)));
 export const standard: readonly string[] = quick;

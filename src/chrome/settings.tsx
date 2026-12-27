@@ -16,7 +16,8 @@ import { shape, type State, world as record } from "../core/world";
 import { type Ease, shape as easing } from "../contracts/ease.ts";
 import { ease } from "../core/ease.ts";
 import { register } from "../games/register";
-import about from "./about.json";
+import lines from "./about.json";
+import { LISTING } from "../cities/city";
 import { catalog } from "./catalog";
 import { aim, apart, change, type Field, fieldsOf, groupsOf, rowsOf, type Waits } from "./fields.ts";
 import type { Entry } from "./entries.ts";
@@ -28,10 +29,13 @@ import { Popover, PopoverContent } from "./ui/popover";
 import { see, show } from "../core/view.ts";
 import { useFrame, useView } from "./view";
 
+const about: Record<string, string> = {
+  ...lines,
+  ...Object.fromEntries(LISTING.map(({ id, line }) => [`/style/${id}`, line])),
+};
 const words = {
     "/style": "Ottawa",
-    "/style/old": "1890s",
-    "/style/nordic": "European",
+    ...Object.fromEntries(LISTING.map(({ id, says }) => [`/style/${id}`, says])),
     "/hour": "Time",
     "/camera": "View",
     "/ride": "Travel",
