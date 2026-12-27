@@ -27,6 +27,7 @@ float breeze = mix(1.0, 0.42, narrow) * (1.0 - 0.35 * step(1.5, sort)) * (1.0 - 
 vec2 w1 = vAt * vec2(0.62, 0.80) + uT * vec2(0.34, 0.22), w2 = vAt * vec2(1.9, 1.5) + uT * vec2(-0.30, 0.62); vec3 q0 = vec3(noise2(w1), noise2(w1 + vec2(0.4, 0.0)), noise2(w1 + vec2(0.0, 0.4))), q1 = vec3(noise2(w2), noise2(w2 + vec2(0.4, 0.0)), noise2(w2 + vec2(0.0, 0.4)));
 vec2 lean = ((q0.yz - q0.x) * 0.085 + (q1.yz - q1.x) * 0.075 / (1.0 + away * 0.03)) * breeze * gust / (1.0 + away * 0.004);
 float shoal = 1.0 - smoothstep(0.0, mix(3.4, 1.4, narrow), far + wob * 1.2); vec3 murk = mix(murky(dream), mix(vec3(0.037, 0.062, 0.045), vec3(0.046, 0.078, 0.056), dream), narrow), bed = mix(vec3(0.115, 0.095, 0.060), vec3(0.075, 0.080, 0.040), narrow);
+float pool1 = step(2.5, sort); murk = mix(murk, mix(vec3(0.075, 0.135, 0.125), vec3(0.095, 0.155, 0.135), noise2(vAt * 0.12)), pool1); bed = mix(bed, vec3(0.220, 0.225, 0.170), pool1);
 diffuseColor.rgb = mix(murk * ruffled(vAt, 1.0), bed, shoal * mix(0.85, 0.45, narrow));
 if (under > 0.5) {
   float out1 = far + (lean.x + lean.y) * 1.6, stony = step(under, 1.5), tread = floor(out1), deep1 = mix(0.10 + out1 * 0.42, 0.24 + 0.34 * tread, stony), web = noise2(vAt * 5.2 + lean * 9.0 + uT * 0.16) - noise2(vAt * 5.7 - uT * 0.13 + 7.0);
