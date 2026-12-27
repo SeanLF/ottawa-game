@@ -1,3 +1,4 @@
+import { cityOf } from "../cities/city";
 import { hush, note, see, show } from "../chrome/view";
 import { input } from "../controls";
 import { me, uni } from "../core";
@@ -40,7 +41,7 @@ interface City {
   brings: (what: Place & { model: string; paint: string }) => boolean;
 }
 /** A bar shows its menu only where it pours beer; in the other cities it has its own drink, and offers that. */
-export const serves = ({ kind, name }: { kind: string; name: string }): boolean => (kind !== "bar" || world.get().style === "today") && menuOf(name) !== null;
+export const serves = ({ kind, name }: { kind: string; name: string }): boolean => (kind !== "bar" || cityOf(world.get().style).beer) && menuOf(name) !== null;
 /** Offers him the shop at whose counter he stands, and that of a shop on the street as soon as he comes in, and brings the cars he bought to the door through which he leaves. */
 export const shopping = ({ mall, room, blocks, crowd, officer: serving, pours, eye, free, brings }: City): { step: (dt: number) => void } => {
   let since = 0, said = 0, here: Shop | null = null, left = 0, spoken = "", glad = 0, /** For how long he has been in this house, and -1 outside. */ inn = -1;

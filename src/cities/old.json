@@ -1,0 +1,26 @@
+{
+  "streets": "today",
+  "scene": "old",
+  "year": 1893,
+  "engines": false,
+  "works": false,
+  "escort": false,
+  "goose": false,
+  "cabs": false,
+  "events": false,
+  "beer": false,
+  "plazas": false,
+  "gunsFound": null,
+  "police": {
+    "car": true,
+    "boat": false
+  },
+  "court": [
+    "county",
+    "county"
+  ],
+  "music": "old",
+  "chase": "oldchase",
+  "paper": "billhead",
+  "versus": "The Queen v. You"
+}

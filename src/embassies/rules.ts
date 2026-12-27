@@ -5,7 +5,6 @@ export const embassy = z.object({ name: z.string(), country: z.string().regex(/^
 export const catalogue = z.object({ included: z.array(embassy), excluded: z.array(z.object({ name: z.string(), source: z.url(), reason: z.string() })) });
 export type Embassy = z.infer<typeof embassy>;
 export interface Ground { solid: (x: number, y: number) => boolean; height: (x: number, y: number) => number | null; wet: (x: number, y: number) => number | null; track: (x: number, y: number, r: number) => boolean; posts: (x: number, y: number, r: number) => readonly { x: number; y: number; r: number }[] }
-export const modern = (style: string): boolean => style === "today" || style === "cyberpunk";
 export const clear = (x: number, y: number, land: Ground, kerb: (x: number, y: number) => Kerb | null, room = 0.7): number | null => {
   const k = kerb(x, y), z = land.height(x, y);
   if (!k || k.off < 3 || z === null || land.wet(x, y) !== null || land.track(x, y, room)) return null;

@@ -1,3 +1,4 @@
+import { among, cityOf } from "../cities/city.ts";
 import type { Age } from "../you/ages.ts";
 import { isYoung } from "../you/young.ts";
 import { z } from "zod";
@@ -23,9 +24,9 @@ export const pages = raw.map(({ says, slots }) => ({ says, slots: slots.map((s):
 export const all = new Map(pages.flatMap(({ slots }) => slots.map((s) => [s.id, s] as const)));
 export const standard: readonly string[] = quick;
 /** Solarpunk has no guns, but while the zombies are loose somebody has found those of today. */
-const found = ({ hand, not }: Pick<Slot, "hand" | "not">, style: State["style"], game: State["game"]): boolean => style === "solarpunk" && game === "zombies" && hand !== undefined && isGun(hand) && !not?.includes("today");
+const found = ({ hand, not }: Pick<Slot, "hand" | "not">, style: State["style"], game: State["game"]): boolean => { const from = cityOf(style).gunsFound; return from !== null && game === "zombies" && hand !== undefined && isGun(hand) && !not?.includes(from as State["style"]); };
 /** Does a city have this? What nobody had built in the 1890s stands in the table of the rides. */
-export const known = (s: Pick<Slot, "not" | "set" | "hand">, style: State["style"], game: State["game"] = "none"): boolean => (!s.not?.includes(style) || found(s, style, game)) && !(style === "old" && s.set?.ride && "later" in rides[s.set.ride]);
+export const known = (s: Pick<Slot, "not" | "set" | "hand">, style: State["style"], game: State["game"] = "none"): boolean => (!among(s.not ?? [], style) || found(s, style, game)) && !(cityOf(style).year !== null && s.set?.ride && "later" in rides[s.set.ride]);
 /** The slot itself where he can have it, else the one that stands in for it there, else what it stands in for itself. */
 export const standIn = (s: Slot, has: (s: Slot) => boolean): Slot | null => { if (has(s)) return s; const other = [...all.values()].find((o) => o.instead === s.id && has(o)), own = s.instead ? all.get(s.instead) : undefined; return other ?? (own ? standIn(own, has) : null); };
 /** The weapon of this city that comes nearest to one from anywhere; for a child it is the slingshot everywhere. What nothing stands in for becomes the first of its sort there. */

@@ -29,6 +29,7 @@ const lamp: typeof today = {
   text: "#f0dfbb", halo: "#20170e", wet: "#b9dbd6", place: "#fbeccb", photo: "#1a7bf2", room: "#f2b48f",
 };
 export type Look = "today" | "dream" | "night" | "old" | "old night";
+export const PLAIN: Look = "today";
 export const looks: Record<Look, typeof today> = { today, dream, night, old, "old night": lamp };
 export const lookOf = (dreaming: boolean, dark: boolean, then = false): Look => (then ? (dark ? "old night" : "old") : dark ? "night" : dreaming ? "dream" : "today");
 type Tone = keyof typeof today;

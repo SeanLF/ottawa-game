@@ -1,3 +1,4 @@
+import { SOLAR } from "../cities/city.ts";
 export type World = "today" | "solarpunk" | "both";
 export type Size = number | [number, number, number];
 export interface Row { id: string; model: string; x: number; y: number; turn: number; size: Size; world: World }
@@ -17,7 +18,7 @@ export const FARTHEST = 700;
 export const levelAt = (away: number, radius: number): Level | null => (away < 10 + radius * 8 ? "close" : away < 30 + radius * 32 ? "near" : away < Math.min(FARTHEST, 80 + radius * 160) ? "far" : null);
 /** The walls and iron fences round Parliament stand since the 1870s, the rest of what is placed is younger. */
 const AGED = "hill_";
-export const here = (row: Row, dream: boolean, old = false): boolean => (row.world === "both" || (row.world === "solarpunk") === dream) && (!old || row.model.startsWith(AGED));
+export const here = (row: Row, dream: boolean, old = false): boolean => (row.world === "both" || (row.world === SOLAR) === dream) && (!old || row.model.startsWith(AGED));
 export const postsOf = (row: Row, model: Model): Post[] => {
   const [wide, , deep] = spread(row.size);
   if (model.wide) return [{ x: row.x, y: row.y, r: model.wide * Math.max(wide, deep) }];

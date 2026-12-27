@@ -1,5 +1,5 @@
 import { climate, type Climate, type Live, ottawaNow } from "./calendar";
-import { versionOf } from "./versions";
+import { versionOf } from "./cities/city";
 import { world } from "./world";
 import { weatherNow } from "./feeds.ts";
 

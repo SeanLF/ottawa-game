@@ -1,6 +1,7 @@
+import { modern } from "../cities/city.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { clear, modern, catalogue, type Ground } from "./rules.ts";
+import { clear, catalogue, type Ground } from "./rules.ts";
 import { readFileSync } from "node:fs";
 const ground: Ground = { solid: () => false, height: () => 10, wet: () => null, track: () => false, posts: () => [] }, kerb = () => ({ off: 5, dx: 1, dy: 0, nx: 0, ny: 1 });
 test("flags stand on clear ground, never on a wall, tree, bike lane or road", () => {
@@ -10,7 +11,7 @@ test("flags stand on clear ground, never on a wall, tree, bike lane or road", ()
   assert.equal(clear(0, 0, ground, () => null), null);
 });
 test("national flags disappear in the 1890s and solarpunk", () => {
-  assert.deepEqual(["today", "cyberpunk", "old", "solarpunk"].map(modern), [true, true, false, false]);
+  assert.deepEqual((["today", "cyberpunk", "old", "solarpunk"] as const).map((s) => modern(s)), [true, true, false, false]);
 });
 test("suite offices and unproven grounds do not receive building flags", () => {
   const data = catalogue.parse(JSON.parse(readFileSync(new URL("embassies.json", import.meta.url), "utf8")));

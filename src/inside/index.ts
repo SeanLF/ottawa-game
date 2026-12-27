@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { TODAY } from "../cities/city";
 import { me, uni } from "../core";
 import { type Folk, folk } from "../folk";
 import { banks, type Seat } from "../seats/places.ts";
@@ -122,7 +123,7 @@ export const inside = async (outdoors: THREE.Scene, renderer: THREE.WebGLRendere
       const inn = within(), near = Math.min(...plan.doors.map((d) => Math.hypot(d.at[0] - me.x, d.at[1] - me.y)));
       const g = coming(dt, me.x, me.y, me.lift, near), next = city();
       if (!begun.has(next) && (inn || comes(g))) begin(next);
-      else if (inn && begun.size === 1 && !prep.busy()) begin(next === "today" ? "dream" : "today");
+      else if (inn && begun.size === 1 && !prep.busy()) begin(next === TODAY ? "dream" : TODAY);
       if (begun.size) {
         if (!prep.busy() && Math.floor(clock * 2) !== Math.floor((clock - dt) * 2)) prep.add(prep.warm());
         const own = sets[next].shown, { ms, hurry } = !inn ? share(g, own ? 0 : WORK + paid - prep.spent()) : own ? { ms: document.body.dataset.hallFull ? BITE : SOON, hurry: false } : { ms: now().shown ? SOON : FIRST, hurry: true };

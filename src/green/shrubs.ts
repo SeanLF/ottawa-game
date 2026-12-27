@@ -1,3 +1,4 @@
+import { SOLAR, TODAY as PLAIN_STREETS } from "../cities/city";
 import * as THREE from "three";
 import { HALF, patch, uni } from "../core";
 import { Bed, hash, parted, parting, ROW, season, shine, plain, thinned, world } from "./common";
@@ -16,7 +17,7 @@ const SWAP = [11, 13, 15], AFAR = [60, 64, 68], EDGE = 200, SEEN = [70, 65], CAS
 export interface Plot { rows: Float32Array; count: number; x: number; y: number }
 export interface Spot { kind: (typeof SHRUBS)[number]; x: number; y: number; z: number; high: number; wide: number; deep?: number; turn?: number; only?: "solarpunk" | "today"; gx?: number; gy?: number }
 export const guests = new Set<Plot>();
-const row = (s: Spot, born: number) => [s.x, s.y, s.z, s.high, s.wide, lean(-(s.turn ?? 0), s.gx ?? 0, s.gy ?? 0), at(s.kind) + (s.only === "solarpunk" ? 16 : s.only === "today" ? 32 : 0) + Math.min(0.99, (s.deep ?? s.wide) / 8), born];
+const row = (s: Spot, born: number) => [s.x, s.y, s.z, s.high, s.wide, lean(-(s.turn ?? 0), s.gx ?? 0, s.gy ?? 0), at(s.kind) + (s.only === SOLAR ? 16 : s.only === PLAIN_STREETS ? 32 : 0) + Math.min(0.99, (s.deep ?? s.wide) / 8), born];
 export const plotOf = (x: number, y: number, spots: Spot[], born = 0): Plot => ({ x, y, count: spots.length, rows: new Float32Array(spots.flatMap((s) => row(s, born))) });
 
 export const parse = (code: string, born: number, x0: number, y0: number, sod: Sod, walls: readonly Wall[] = []): { plot: Plot; trees: number[]; sort: number[] } => {

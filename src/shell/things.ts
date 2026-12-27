@@ -1,3 +1,4 @@
+import { SOLAR } from "../cities/city.ts";
 import * as THREE from "three";
 import { me, uni } from "../core";
 import type { Post } from "../room";
@@ -28,7 +29,7 @@ const measure = (all: Part[]): { foot: Foot; tall: number } => {
   return { foot: { west: low.min.x, east: low.max.x, back: low.min.z, front: low.max.z }, tall };
 };
 const dreamy = (x: number, y: number): boolean => { const { x: a, y: b, z: far, w } = uni.uWave.value; return Math.hypot(x - a, y - b) < far === w > 0.5; };
-const shown = ({ world, x, y }: Thing): boolean => world === "both" || (world === "solarpunk") === dreamy(x, y);
+const shown = ({ world, x, y }: Thing): boolean => world === "both" || (world === SOLAR) === dreamy(x, y);
 
 export type Things = ReturnType<typeof things>;
 export const things = (scene: THREE.Scene) => {

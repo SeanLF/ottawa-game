@@ -1,3 +1,4 @@
+import { TODAY } from "../cities/city";
 import * as THREE from "three";
 import { patch } from "../core";
 import { sky } from "../facade.glsl.js";
@@ -15,7 +16,7 @@ if (lookP < 0.5) roughP = 0.6;
 else if (lookP < 1.5) cP *= 0.86 + 0.28 * noise2(vAtP.xy * 9.0 + vAtP.z * 7.0) * (0.6 + 0.4 * noise2(vAtP.zy * 31.0));
 else if (lookP < 2.5) { roughP = 0.46; metalP = 0.55; }
 else if (lookP < 3.5) cP *= 0.84 + 0.3 * noise2(vec2(vAtP.y * 3.0 + vAtP.x * 3.0, vAtP.z * 24.0 + vAtP.x * 11.0));
-else if (lookP < 4.5) { float paleP = smoothstep(0.30, 0.55, dot(cP, vec3(0.333))); cP = mix(cP, cP * clothP(vSeedP) * 1.5, paleP * ${world === "today" ? "0.0" : "step(0.5, fract(vAtP.x / 0.62 + 0.25)) * 0.95"}); roughP = 0.95; }
+else if (lookP < 4.5) { float paleP = smoothstep(0.30, 0.55, dot(cP, vec3(0.333))); cP = mix(cP, cP * clothP(vSeedP) * 1.5, paleP * ${world === TODAY ? "0.0" : "step(0.5, fract(vAtP.x / 0.62 + 0.25)) * 0.95"}); roughP = 0.95; }
 else if (lookP < 5.5) glowP = cP * vec3(1.0, 0.78, 0.48) * uNight * 2.4;
 else if (lookP < 6.5) { ploughed = 1.0; roughP = 0.05; vec2 wP = vAtP.xz * 5.0; float rP = length(vAtP.xz), ringP = sin(rP * 16.0 - uT * 5.0) * exp(-abs(rP - 1.8) * 1.6); cP = vec3(0.05, 0.085, 0.08) + 0.05 * noise2(wP + uT * vec2(0.6, 0.4)) + 0.07 * smoothstep(0.55, 0.95, noise2(wP * 2.3 - uT * 0.9)) + 0.03 * ringP; }
 else if (lookP < 7.5) { ploughed = 1.0; roughP = 0.12; cP = mix(vec3(0.16, 0.22, 0.22), vec3(0.82, 0.90, 0.92), smoothstep(0.35, 0.8, noise2(vec2(atan(vAtP.x, vAtP.z) * 90.0, vAtP.y * 9.0 + uT * 7.0)))); }

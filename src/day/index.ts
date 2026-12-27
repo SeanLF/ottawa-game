@@ -7,7 +7,7 @@ import { past } from "../past";
 import { drawsAt, eveningOf, kindAt, type When } from "../people/kinds.ts";
 import { hatches } from "../city/shops.ts";
 import { type Nook, nooksOf, type Sort } from "../people/nooks.ts";
-import { versionOf } from "../versions";
+import { cityOf, type Id, versionOf } from "../cities/city";
 import { world } from "../world";
 import { crowd, HOMES, type Mix, wheels } from "./busy";
 import { onCampus, pull, students } from "./campus";
@@ -104,7 +104,7 @@ export const nooks = (tiles: () => Iterable<{ signs?: Sign[] }>) => {
 /** The weight of school buses among the cars at this moment. */
 export const buses = (): number => schoolbus(day(), world.get().hour);
 /** How many times the usual share cabs are among the cars: many come for those who go home from the bars. */
-export const cabs = (): number => { const w = moment(); return w.style === "today" && [4, 5, 6].includes(w.evening ?? 3) && (w.hour >= 22 || w.hour < 3.6) ? 9 : 1; };
+export const cabs = (): number => { const w = moment(); return cityOf(w.style as Id).cabs && [4, 5, 6].includes(w.evening ?? 3) && (w.hour >= 22 || w.hour < 3.6) ? 9 : 1; };
 /** Changes whenever `much` may answer differently: every five minutes of the city's clock and with the date. */
 export const tick = (): string => { refresh(); return stamp; };
 export const schoolsNear = (x: number, y: number, reach: number): Grid["schools"] => schools.filter((s) => Math.hypot(s[1] - x, s[2] - y) < reach);

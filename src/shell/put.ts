@@ -1,3 +1,4 @@
+import { SOLAR } from "../cities/city.ts";
 import { existsSync, readFileSync } from "node:fs";
 import { SourceMap } from "node:module";
 import { parseArgs } from "node:util";
@@ -52,7 +53,7 @@ Models:
 ${shelf ? `    ${Object.keys(shelf).join(" ")}` : `    the door at ${door} does not answer; start it to see them`}`;
 };
 const line = (name: string, w: Wish, shots: string) => {
-  const view = addressOf(w.eye, { dream: w.world === "solarpunk", month: w.month, hour: w.hour });
+  const view = addressOf(w.eye, { dream: w.world === SOLAR, month: w.month, hour: w.hour });
   return [name, w.state, JSON.stringify(w.text), `${w.what ? `${JSON.stringify(w.what)}, ` : ""}${w.on} at x=${w.x} y=${w.y} z=${w.z}`, w.building === null ? "" : `building ${w.building}`, w.thing === null ? "" : `thing ${w.thing}`, w.street && JSON.stringify(w.street), w.shot === null ? "" : `${shots}/${w.shot}.jpg`, view].filter(Boolean).join(" | ");
 };
 const inCode = (at: string): string => at.replaceAll(/assets\/([\w.-]+\.js):(\d+):(\d+)/g, (all, file: string, row: string, column: string) => {
