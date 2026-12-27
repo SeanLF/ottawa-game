@@ -2,7 +2,7 @@ import { z } from "zod";
 import patterns from "./patterns.json" with { type: "json" };
 
 export type Pattern = keyof typeof patterns;
-export const SURFACES = ["road", "gutter", "walk", "square"] as const;
+export const SURFACES = ["road", "gutter", "walk", "square", "verge"] as const;
 export type Surface = (typeof SURFACES)[number];
 const says = z.string().min(1), spot = z.tuple([z.number(), z.number()]);
 /** How a city's streets are paved: named rings of metres, and for each surface in one of them a pattern. The first row that fits wins. */

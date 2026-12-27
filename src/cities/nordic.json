@@ -58,6 +58,7 @@
       { "district": "quarter", "surface": "gutter", "pattern": "cobbles" },
       { "district": "front", "surface": "walk", "pattern": "calcada" },
       { "district": "front", "surface": "square", "pattern": "calcada" },
+      { "district": "front", "surface": "verge", "pattern": "calcada" },
       { "district": "quarter", "surface": "walk", "pattern": "flags" },
       { "district": "quarter", "surface": "square", "pattern": "flags" }
     ]

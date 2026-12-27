@@ -17,3 +17,10 @@ test("without a gutter row the road runs to the kerb, and nothing lies outside i
   assert.deepEqual([...made.keys()], ["fans"]);
   assert.ok(Math.abs(area(made.get("fans")) - 24) < 1e-6);
 });
+test("a verge is paved only where a city says so", () => {
+  const grass: Ground = (x) => [3 - x, Math.min(x - 3, 5 - x), 6.5 - x], rows = [{ district: "all", surface: "square", pattern: "flags" }], made = (more: object[]) => laid(plan.parse({ districts: { all: ring }, rows: [...rows, ...more] }), 0, 0, 8, grass);
+  assert.deepEqual([...made([]).keys()], ["flags"]);
+  const both = made([{ district: "all", surface: "verge", pattern: "calcada" }]);
+  assert.ok(Math.abs(area(both.get("flags")) - 1.5 * 8) < 1e-6);
+  assert.ok(Math.abs(area(both.get("calcada")) - 1.5 * 8) < 1e-6);
+});

@@ -63,7 +63,7 @@ function addTurret({ b, kit, put, wallAt }: Site) {
   for (let y = foot + 0.75; y + 1.5 < top; y += b.storey) {
     for (const turn of [-45, 0, 45]) {
       const a = ((turn + (corner === 1 ? 45 : -45)) * Math.PI) / 180;
-      const r = TURRET - 0.03;
+      const r = TURRET;
       put(kit.turretWindow(), [u - Math.sin(a) * r, y, Math.cos(a) * r], hexOf(colour(b.style?.sash ?? white)), {
         turn: (a * 180) / Math.PI,
       });

@@ -206,7 +206,14 @@ export function orielCap(slot: Slot) {
   slab(mesh, slot, trapeze(half + 0.16, front + 0.12, out + 0.18), trapeze(half * 0.55, front * 0.4, 0.04), [0, 0.62]);
   return mesh;
 }
-const ROUND = 14;
+const ROUND = 40;
+const CREASE = 35;
+const CUSHION = 5;
+const cushion = ([r0, y0]: Spot, [r1, y1]: Spot): Spot[] =>
+  Array.from({ length: CUSHION + 1 }, (_, k): Spot => {
+    const a = ((k / CUSHION) * Math.PI) / 2;
+    return [r0 + (r1 - r0) * Math.sin(a), y1 - (y1 - y0) * Math.cos(a)];
+  });
 export function turretFoot() {
   const mesh = new Mesh();
   const r = TURRET;
@@ -216,20 +223,20 @@ export function turretFoot() {
     KIT,
     [0, 0, 0],
     [
-      [0.02, -1.5],
-      [0.22, -1.42],
-      [0.3, -1.1],
-      [0.52, -1.02],
-      [0.6, -0.72],
-      [0.84, -0.64],
-      [0.92, -0.34],
-      [r + 0.05, -0.26],
+      ...cushion([0.02, -1.5], [0.26, -1.22]),
+      [0.26, -1.16],
+      ...cushion([0.32, -1.16], [0.56, -0.88]),
+      [0.56, -0.8],
+      ...cushion([0.62, -0.8], [0.88, -0.5]),
+      [0.88, -0.42],
+      ...cushion([0.94, -0.42], [r + 0.05, -0.16]),
       [r + 0.05, 0],
       [r, 0.03],
     ],
     ROUND,
+    TURRET,
   );
-  return mesh;
+  return mesh.smoothed(CREASE);
 }
 export function turretDrum(slot: Slot, h: number) {
   const mesh = new Mesh();
@@ -243,8 +250,9 @@ export function turretDrum(slot: Slot, h: number) {
       [TURRET, h],
     ],
     ROUND,
+    TURRET,
   );
-  return mesh;
+  return mesh.smoothed(CREASE);
 }
 export function turretBand() {
   const mesh = new Mesh();
@@ -261,8 +269,9 @@ export function turretBand() {
       [r, 0.1],
     ],
     ROUND,
+    TURRET,
   );
-  return mesh;
+  return mesh.smoothed(CREASE);
 }
 export function turretRoof(slot: Slot) {
   const mesh = new Mesh();
@@ -279,6 +288,7 @@ export function turretRoof(slot: Slot) {
       [r + 0.22, 0.02],
     ],
     ROUND,
+    TURRET,
   );
   mesh.lathe(
     slot,
@@ -292,6 +302,7 @@ export function turretRoof(slot: Slot) {
       [0.03, 3.3],
     ],
     ROUND,
+    TURRET,
   );
   mesh.lathe(
     'brass',
@@ -307,7 +318,7 @@ export function turretRoof(slot: Slot) {
     ],
     6,
   );
-  return mesh;
+  return mesh.smoothed(CREASE);
 }
 export function turretWindow() {
   const mesh = new Mesh();

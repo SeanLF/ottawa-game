@@ -115,14 +115,14 @@ export class Mesh {
     return sum;
   }
 
-  surface(slot: Stuff, tint: Paint, corners: Point[], index: number[], uv?: Spot[], grain?: Point) {
+  surface(slot: Stuff, tint: Paint, corners: Point[], index: number[], uv?: Spot[], grain?: Point, whole = false) {
     const flat = normalOf(corners, index);
     if (!flat.some((v) => v)) return;
     const part = this.part(slot);
     const first = part.at.length / 3;
     const [across, up] = axesOf(flat);
     const planks = PLANKS[slot];
-    const lined = GRAINED.has(slot) ? grained(corners, flat, grain) : undefined;
+    const lined = GRAINED.has(slot) && !whole ? grained(corners, flat, grain) : undefined;
     const board = lined ?? (uv || !planks ? undefined : boarded(planks, corners, flat, grain));
     const [along, spots] = [board?.along ?? across, board?.uv ?? uv];
     corners.forEach((corner, k) => {
@@ -139,10 +139,10 @@ export class Mesh {
     }
   }
 
-  face(slot: Stuff, tint: Paint, corners: Point[], uv?: Spot[], grain?: Point) {
+  face(slot: Stuff, tint: Paint, corners: Point[], uv?: Spot[], grain?: Point, whole = false) {
     const index = [];
     for (let k = 1; k < corners.length - 1; k++) index.push(0, k, k + 1);
-    this.surface(slot, tint, corners, index, uv, grain);
+    this.surface(slot, tint, corners, index, uv, grain, whole);
   }
 
   quad(slot: Stuff, tint: Colour, frame: Frame, a: Point, b: Point, c: Point, d: Point, grain?: Point) {
@@ -285,7 +285,7 @@ export class Mesh {
     this.face(slot, tint, rings[rings.length - 1]);
   }
 
-  lathe(slot: Slot, tint: Colour, frame: Frame, [u, y, out]: Point, profile: Spot[], sides = 16) {
+  lathe(slot: Slot, tint: Colour, frame: Frame, [u, y, out]: Point, profile: Spot[], sides = 16, wound?: number) {
     const [cu, cy, cout] = [u, y, out];
     const at = ([r, h]: Spot, n: number) => {
       const a = (n / sides) * 2 * Math.PI;
@@ -293,7 +293,19 @@ export class Mesh {
     };
     for (const [k, low] of profile.slice(0, -1).entries()) {
       const high = profile[k + 1];
-      for (let n = 0; n < sides; n++) this.face(slot, tint, [at(low, n), at(low, n + 1), at(high, n + 1), at(high, n)]);
+      const along = (n: number) => ((n / sides) * 2 - 1) * Math.PI * (wound ?? 0);
+      for (let n = 0; n < sides; n++) {
+        const uv: Spot[] | undefined =
+          wound === undefined
+            ? undefined
+            : [
+                [along(n), -low[1]],
+                [along(n + 1), -low[1]],
+                [along(n + 1), -high[1]],
+                [along(n), -high[1]],
+              ];
+        this.face(slot, tint, [at(low, n), at(low, n + 1), at(high, n + 1), at(high, n)], uv, undefined, wound !== undefined);
+      }
     }
   }
 

@@ -15,6 +15,7 @@ const CUTS: Record<Surface, ((c: Corner) => number)[]> = {
   gutter: [(c) => c[2], (c) => GUTTER - c[2]],
   walk: [(c) => -c[2], (c) => c[3]],
   square: [(c) => -c[2], (c) => -c[3], (c) => c[4]],
+  verge: [(c) => -c[2], (c) => -c[3], (c) => -c[4]],
 };
 /** The triangles of each pattern in a square of ground, as x and y in turn, turning left. */
 export const laid = ({ districts, rows }: Plan, x0: number, y0: number, wide: number, ground: Ground): Map<Pattern, number[]> => {
