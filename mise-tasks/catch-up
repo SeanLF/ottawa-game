@@ -23,7 +23,23 @@ if ! git merge-base --is-ancestor "$format" HEAD; then
   git diff --cached --quiet || git commit --no-verify -qm "style: format this lane, because main is formatted"
   git merge -s ours -m "chore: count the format commit as merged, because this lane is formatted the same way" "$format"
 fi
-git merge --no-edit "$target"
+room=$(mktemp -d)
+trap 'rm -rf "$room"' EXIT
+git show "$target:tools/move.ts" >"$room/move.ts"
+git show "$target:tools/moved.json" >"$room/moved.json"
+node "$room/move.ts"
+sh tools/format.sh
+git add -A
+git diff --cached --quiet || git commit --no-verify -qm "refactor: move this lane's files as main did, because the merge then sees the same names"
+git merge --no-edit "$target" || {
+  git checkout --theirs -- tools/comments-most.json .dependency-cruiser-known-violations.json 2>/dev/null || true
+  git add tools/comments-most.json .dependency-cruiser-known-violations.json
+  [ -z "$(git ls-files -u)" ] || {
+    echo "catch-up: settle these real conflicts and commit" >&2
+    exit 1
+  }
+  git commit --no-edit
+}
 node tools/move.ts
 sh tools/format.sh
 git diff --quiet HEAD || git commit -qam "refactor: follow the files that moved, because this lane still named their old places"
