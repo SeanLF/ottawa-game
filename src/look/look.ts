@@ -1,10 +1,12 @@
 import type * as THREE from "three";
 import type { Block } from "../city/block";
 import type { Light } from "../light";
+import { corners } from "./corners";
 import { install, uLook } from "./install";
 import { probes } from "./probes";
 
 const asked = new URLSearchParams(location.search), traced = asked.has("traced"), hurry = asked.has("still") && !asked.has("paced"), FADE = 1000;
+corners();
 if (traced) install();
 
 export const look = (renderer: THREE.WebGLRenderer, city: THREE.Scene, blocks: () => ReadonlyMap<string, Block>, light: () => Light) => {
