@@ -50,7 +50,7 @@ const add = (soup: Soup, slot: string, tris: Corner[][], place: Place, shade: (p
       const dark = shade(p);
       out.at.push(...place(...p));
       out.uv.push((p[0] * tx + p[2] * tz) / su, (p[0] * ux + p[1] * uy + p[2] * uz) / sv);
-      for (const v of weathered(own)) out.tint.push(Math.min(1, v * dark));
+      for (const v of own) out.tint.push(Math.min(1, v * dark));
     }
   }
 };
@@ -59,7 +59,7 @@ const toneOf = (seed: number): number => 0.86 + 0.24 * chance(seed, 3);
 export interface Like { x: number; y: number; slot: Slot; tint: Three; trim: Three; rise: number; ground: number; storey: number; sill: number; width: number; height: number }
 export const likeOf = ({ lot, b, style }: Dressed): Like => {
   const slot = wallSlot(b.walls.body, b.colours.wall, style.variant), plain = colour(table[slot].plain), tone = toneOf(b.seed);
-  return { x: lot.x, y: lot.y, slot, tint: tintOf(slot, b.colours.wall).map((v, j) => v * plain[j] * tone) as unknown as Three, trim: colour(b.colours.trim).map((v) => v * tone) as unknown as Three, rise: lot.base, ground: b.ground, storey: b.storey, sill: b.window.sill, width: b.window.width, height: b.window.height };
+  return { x: lot.x, y: lot.y, slot, tint: weathered(tintOf(slot, b.colours.wall).map((v, j) => v * plain[j] * tone) as unknown as Three), trim: weathered(colour(b.colours.trim).map((v) => v * tone) as unknown as Three), rise: lot.base, ground: b.ground, storey: b.storey, sill: b.window.sill, width: b.window.width, height: b.window.height };
 };
 
 const tilted = (tris: Corner[][], seed: number): Corner[][] => {
@@ -80,10 +80,11 @@ export const pour = (soup: Soup, house: Dressed, near: boolean, origin: readonly
     for (const [slot, part] of mesh.parts) {
       if (slot.startsWith("mark_")) continue;
       const glass = slot.startsWith("glass"), row = table[slot as Slot], mul = !glass && "tinted" in row && row.tinted && hex ? colour(hex) : [1, 1, 1], own = glass ? (lit ? LAMP : PANE).map((v) => v * (lit ? 1 : 0.6 + 0.6 * chance(window ?? 1, 7))) : colour(row.plain).map((v) => v * tone);
+      const worn = weathered([own[0] * mul[0], own[1] * mul[1], own[2] * mul[2]]);
       const skin = slot === "glass_shop" ? "shop" : glass ? (lit ? "lit" : "glass") : LAID[slot] ? slot : "paint", wall = !glass && WALLS.has(LAID[slot]?.[0] ?? "");
       const tris: Corner[][] = [];
       for (let k = 0; k < part.index.length; k += 3) {
-        const tri = [0, 1, 2].map((j): Corner => { const i = part.index[k + j]; return { p: turn([part.at[3 * i], part.at[3 * i + 1], part.at[3 * i + 2]]), c: [0, 1, 2].map((q) => own[q] * part.tint[4 * i + q] * mul[q]) as unknown as Three }; });
+        const tri = [0, 1, 2].map((j): Corner => { const i = part.index[k + j]; return { p: turn([part.at[3 * i], part.at[3 * i + 1], part.at[3 * i + 2]]), c: [0, 1, 2].map((q) => worn[q] * part.tint[4 * i + q]) as unknown as Three }; });
         if (wall && mesh === house.mesh) tris.push(...split(tri, FOOT).flatMap((t) => split(t, SPLASH)).flatMap((t) => split(t, b.eaves - EAVES))); else tris.push(tri);
       }
       add(soup, skin, window !== undefined && skin === "glass" ? tilted(tris, b.seed + window) : tris, place, glass ? () => 1 : shade(wall));
