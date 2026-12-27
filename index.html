@@ -34,9 +34,12 @@
   <div class="info absolute inset-x-0 bottom-0 bg-(image:--shade) pt-48 pr-[max(1.75rem,var(--side-r))] pb-[max(1.75rem,env(safe-area-inset-bottom))] pl-[max(1.75rem,var(--side-l))] select-none max-sm:px-5 low:pt-32 low:pb-[max(1rem,env(safe-area-inset-bottom))]">
     <b class="in-[body:has([data-welcome])]:invisible block min-h-9 text-3xl font-semibold tracking-tight text-balance"></b>
     <p role="status" class="in-[body:has([data-welcome])]:invisible mt-1 min-h-6 max-w-2xl text-base leading-snug text-pretty text-white/85 max-sm:min-h-11"></p>
-    <div class="mt-4 flex items-center gap-4 max-sm:flex-col-reverse max-sm:items-stretch max-sm:gap-2">
-      <div role="progressbar" aria-label="Loading the city" aria-valuemin="0" aria-valuemax="100" aria-valuenow="6" class="h-1.5 flex-1 overflow-hidden rounded-full bg-white/25 [--share:.06]"><i class="block h-full origin-left scale-x-(--share) rounded-full bg-white transition-[scale] duration-(--pace,500ms) ease-linear"></i></div>
-      <span data-eta class="min-h-5 min-w-40 text-right text-sm max-sm:text-left text-white/85 tabular-nums"></span>
+    <div class="mt-4 grid gap-2.5">
+      <div role="progressbar" aria-label="Loading the city" aria-valuemin="0" aria-valuemax="100" aria-valuenow="6" class="h-1.5 overflow-hidden rounded-full bg-white/25 [--share:.06]"><i class="block h-full origin-left scale-x-(--share) rounded-full bg-white transition-[scale] duration-(--pace,500ms) ease-linear"></i></div>
+      <div class="flex min-h-5 items-center justify-between gap-4 text-sm text-white/85">
+        <span class="flex items-center gap-2.5"><span id="spark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><span data-doing></span></span>
+        <span data-eta class="text-right tabular-nums"></span>
+      </div>
     </div>
   </div>
   <button hidden class="absolute bottom-7 left-1/2 h-9 -translate-x-1/2 rounded-full bg-white px-4 text-sm font-medium text-black shadow-lift">Try again</button>

@@ -649,6 +649,70 @@
       opacity 1.2s linear,
       transform 20s linear;
   }
+  @keyframes spark-turns {
+    to {
+      transform: rotate(1turn);
+    }
+  }
+  @keyframes spark-grows {
+    0%,
+    100% {
+      transform: scale(0.8, 0.5);
+      opacity: 0.6;
+    }
+    50% {
+      transform: none;
+      opacity: 1;
+    }
+  }
+  #spark {
+    position: relative;
+    flex: none;
+    width: 1.375rem;
+    height: 1.375rem;
+    animation: spark-turns 7s linear infinite;
+  }
+  #spark i {
+    position: absolute;
+    inset: 0;
+    rotate: calc(60deg * var(--arm));
+  }
+  #spark i::before {
+    content: "";
+    position: absolute;
+    left: calc(50% - 0.095rem);
+    bottom: 50%;
+    width: 0.19rem;
+    height: 50%;
+    border-radius: 1rem;
+    background: #fff;
+    transform-origin: bottom;
+    animation: spark-grows 1.5s ease-in-out calc(var(--arm) * -0.25s) infinite;
+  }
+  #spark i:nth-child(1) {
+    --arm: 0;
+  }
+  #spark i:nth-child(2) {
+    --arm: 1;
+  }
+  #spark i:nth-child(3) {
+    --arm: 2;
+  }
+  #spark i:nth-child(4) {
+    --arm: 3;
+  }
+  #spark i:nth-child(5) {
+    --arm: 4;
+  }
+  #spark i:nth-child(6) {
+    --arm: 5;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #spark,
+    #spark i::before {
+      animation: none;
+    }
+  }
   #cover > :not(img) {
     transition: opacity 0.3s var(--ease-sheet);
   }
