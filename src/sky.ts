@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { sunWay } from "./core";
 import { quality, spare, tablet } from "./detail/settings";
-import type { Light } from "./light";
+import { type Light, strip } from "./light";
 
 const uniforms = { sun: { value: sunWay }, top: { value: new THREE.Color() }, haze: { value: new THREE.Color() }, tint: { value: new THREE.Color() }, night: { value: 0 }, cover: { value: 0 }, uT: { value: 0 }, plain: { value: 0 } };
 const paint = `varying vec3 d; uniform vec3 sun; uniform vec3 top; uniform vec3 haze; uniform vec3 tint; uniform float night; uniform float uT; uniform float plain; uniform float cover;
@@ -62,6 +62,7 @@ export const sky = (renderer: THREE.WebGLRenderer, scene: THREE.Scene) => {
     fill.intensity = l.fill;
     scene.environmentIntensity = l.mirror;
     renderer.toneMappingExposure = l.exposure;
+    document.documentElement.style.setProperty("--strip", strip(l));
   };
   return { sun, apply, reflect, tick: (t: number) => { uniforms.uT.value = t; } };
 };

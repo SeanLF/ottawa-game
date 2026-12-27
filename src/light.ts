@@ -11,6 +11,12 @@ export const veil = (l: Light, milky: number, cloud: number): Light => {
   const k = cloud * 0.92, grey = (c: Rgb): Rgb => { const m = c[0] * 0.3 + c[1] * 0.45 + c[2] * 0.25; return blend(c, [m * 0.94, m * 0.97, m], k); };
   return { ...l, top: grey(l.top), haze: grey(l.haze), sky: grey(l.sky), power: l.power * (1 - 0.35 * milky) * (1 - 0.88 * cloud), fill: l.fill * (1 + 0.12 * milky + 0.55 * cloud) };
 };
+const NEARLY = 0.68, FOLDS = 0.08, SINKS = 0.04;
+/** The sky at the top of the picture, as CSS and as the screen shows it (three's neutral tone curve under its bend). Safari paints the strip behind the clock of a phone in the colour of the page. */
+export const strip = (l: Light): string => {
+  const c = blend(l.haze, l.top, NEARLY).map((v) => v * l.exposure), low = Math.min(...c), off = low < FOLDS ? low - 6.25 * low * low : SINKS;
+  return `#${c.map((v) => { const x = Math.min(1, Math.max(0, v - off)); return Math.round(255 * (x <= 0.0031308 ? 12.92 * x : 1.055 * x ** (1 / 2.4) - 0.055)).toString(16).padStart(2, "0"); }).join("")}`;
+};
 export const sunAt = (month: number, hour: number) => getPosition(new Date(Date.UTC(2026, month - 1, DAY) + (hour + OFFSET[month - 1]) * 3600e3), ...PLACE);
 export const light = (month: number, hour: number, snow: number): Light => {
   const { azimuth, altitude } = sunAt(month, hour), k = Math.max(1, steps.findIndex((s) => s.up >= altitude)), b = altitude > steps[steps.length - 1].up ? steps[steps.length - 1] : steps[k], a = b === steps[k] ? steps[k - 1] : b, t = a === b ? 0 : Math.max(0, (altitude - a.up) / (b.up - a.up));

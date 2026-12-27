@@ -175,7 +175,7 @@
   [data-by="keys"] [data-here] [data-slot="slider-thumb"]:has(:focus-visible) { box-shadow: var(--shadow-lift) !important; }
 }
 @layer base {
-  html, body { height: 100%; overflow: hidden; background: #d9e4ea; }
+  html, body { height: 100%; overflow: hidden; background: var(--strip, #d9e4ea); }
   * { border-color: var(--border); }
 }
 :root { --ease-aim: cubic-bezier(0.23, 1, 0.32, 1); }
