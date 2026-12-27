@@ -2,6 +2,7 @@ import { ShapeUtils, Vector2 } from "three";
 import type { Side } from "../houses/outline.ts";
 import { inside } from "./interior.ts";
 import { bare, type Stretch } from "./plots.ts";
+import { weathered } from "./weather.ts";
 import { openings } from "./gen/js/facade.js";
 import type { Mesh } from "./gen/mesh.ts";
 import { sideFrame } from "./gen/roof.ts";
@@ -16,7 +17,7 @@ const LAID: Partial<Record<string, readonly [skin: Skin, across: number, up: num
   brick_red: ["brick", 0.92, 0.9], brick_buff: ["brick", 0.92, 0.9], brick_brown: ["brick", 0.92, 0.9], limestone_ashlar: ["ashlar", 2.5, 2.5], limestone_rubble: ["rubble", 1.9, 1.9], stucco: ["render", 2.6, 2.6], cut_stone: ["render", 1.1, 1.1], gravel_roof: ["render", 0.8, 0.8],
   clapboard: ["boards", 1.15, 1.15], timber: ["boards", 1.15, 1.15], larch: ["boards", 1.15, 1.15], slate: ["slate", 1.5, 1.6], metal_seam: ["seam", 1, 1], copper_green: ["seam", 1, 1], metal_corrugated: ["seam", 0.4, 0.4],
 };
-const WALLS = new Set(["brick", "ashlar", "rubble", "render", "boards"]), LIT = 0.12, FOOT = 1.1, EAVES = 0.9;
+const WALLS = new Set(["brick", "ashlar", "rubble", "render", "boards"]), LIT = 0.12, FOOT = 1.1, EAVES = 0.9, SPLASH = 0.35;
 const CLOTHS = ["#d8cfbd", "#c9c2b4", "#8d4f43", "#5f7268", "#b89a6a"].map(colour), PANE = colour("#7d8286"), LAMP = colour("#a39a88");
 const chance = (a: number, b: number): number => { const v = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return v - Math.floor(v); };
 const ramp = (from: number, to: number, v: number): number => { const t = Math.min(1, Math.max(0, (v - from) / (to - from))); return t * t * (3 - 2 * t); };
@@ -49,12 +50,12 @@ const add = (soup: Soup, slot: string, tris: Corner[][], place: Place, shade: (p
       const dark = shade(p);
       out.at.push(...place(...p));
       out.uv.push((p[0] * tx + p[2] * tz) / su, (p[0] * ux + p[1] * uy + p[2] * uz) / sv);
-      for (const v of own) out.tint.push(Math.min(1, v * dark));
+      for (const v of weathered(own)) out.tint.push(Math.min(1, v * dark));
     }
   }
 };
 
-const toneOf = (seed: number): number => 0.92 + 0.16 * chance(seed, 3);
+const toneOf = (seed: number): number => 0.86 + 0.24 * chance(seed, 3);
 export interface Like { x: number; y: number; slot: Slot; tint: Three; trim: Three; rise: number; ground: number; storey: number; sill: number; width: number; height: number }
 export const likeOf = ({ lot, b, style }: Dressed): Like => {
   const slot = wallSlot(b.walls.body, b.colours.wall, style.variant), plain = colour(table[slot].plain), tone = toneOf(b.seed);
@@ -72,7 +73,7 @@ export const pour = (soup: Soup, house: Dressed, near: boolean, origin: readonly
   const place: Place = (x, y, z) => [cx + lot.ux * x + lot.uy * z, lot.base + y, -(cy + lot.uy * x - lot.ux * z)];
   const shade = (wall: boolean) => ([, y, z]: Three): number => {
     const deep = front - z, reveal = deep > 0.03 && deep < 0.6 ? 1 - 0.42 * ramp(0.03, 0.3, deep) : 1;
-    return reveal * (wall ? (0.62 + 0.38 * ramp(-0.1, FOOT, y)) * (y < b.eaves + 0.05 ? 1 - 0.3 * ramp(b.eaves - EAVES, b.eaves, y) : 1) : 0.8 + 0.2 * ramp(0, 0.5, y));
+    return reveal * (wall ? (0.62 + 0.38 * ramp(-0.1, FOOT, y)) * (0.82 + 0.18 * ramp(0, SPLASH, y)) * (y < b.eaves + 0.05 ? 1 - 0.3 * ramp(b.eaves - EAVES, b.eaves, y) : 1) : 0.8 + 0.2 * ramp(0, 0.5, y));
   };
   const put = (mesh: Mesh, turn: (p: Three) => Three, hex?: string, window?: number): void => {
     const roll = window === undefined ? 1 : chance(b.seed, window), lit = roll < LIT;
@@ -83,7 +84,7 @@ export const pour = (soup: Soup, house: Dressed, near: boolean, origin: readonly
       const tris: Corner[][] = [];
       for (let k = 0; k < part.index.length; k += 3) {
         const tri = [0, 1, 2].map((j): Corner => { const i = part.index[k + j]; return { p: turn([part.at[3 * i], part.at[3 * i + 1], part.at[3 * i + 2]]), c: [0, 1, 2].map((q) => own[q] * part.tint[4 * i + q] * mul[q]) as unknown as Three }; });
-        if (wall && mesh === house.mesh) tris.push(...split(tri, FOOT).flatMap((t) => split(t, b.eaves - EAVES))); else tris.push(tri);
+        if (wall && mesh === house.mesh) tris.push(...split(tri, FOOT).flatMap((t) => split(t, SPLASH)).flatMap((t) => split(t, b.eaves - EAVES))); else tris.push(tri);
       }
       add(soup, skin, window !== undefined && skin === "glass" ? tilted(tris, b.seed + window) : tris, place, glass ? () => 1 : shade(wall));
     }
@@ -154,6 +155,7 @@ export const core = (soup: Soup, sides: readonly Side[], covered: readonly Stret
         rect("paint", at(u - wide - 0.09, 0.07), at(u + wide + 0.09, 0.07), y - 0.08, y + h.height + 0.12, h.trim, () => 1);
         rect("glass", at(u - wide, 0.085), at(u + wide, 0.085), y, y + h.height, PANE, () => 1);
         rect("paint", at(u - wide - 0.14, 0.11), at(u + wide + 0.14, 0.11), y - 0.14, y - 0.04, h.trim, () => 0.85);
+        rect(h.slot, at(u - wide, 0.046), at(u + wide, 0.046), y - 0.55, y - 0.14, h.tint, ([, v]) => foot([0, v, 0]) * (1 - 0.3 * ramp(y - 0.55, y - 0.14, v)));
       }
     }
   });
