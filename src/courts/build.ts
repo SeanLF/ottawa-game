@@ -18,7 +18,8 @@ type Height = (x: number, y: number) => number | null;
 export interface Seat { x: number; y: number; z: number; face: number }
 export interface Gate { x: number; y: number; z: number; turn: number }
 export interface Made { group: THREE.Group; box: [number, number, number, number]; posts: Post[]; nets: Post[]; wall: Post[]; seats: Seat[]; gates: Gate[]; level: (x: number, y: number) => number }
-const KNOT = [0.045, 0.004, 0], dots = (a: Point, b: Point, every: number, r: number): Post[] => { const n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / every)); return Array.from({ length: n + 1 }, (_, k) => ({ x: a[0] + (b[0] - a[0]) * k / n, y: a[1] + (b[1] - a[1]) * k / n, r })); };
+const KNOT = [0.045, 0.004, 0];
+export const dots = (a: Point, b: Point, every: number, r: number): Post[] => { const n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / every)); return Array.from({ length: n + 1 }, (_, k) => ({ x: a[0] + (b[0] - a[0]) * k / n, y: a[1] + (b[1] - a[1]) * k / n, r })); };
 const net = (h: Heap, n: Netting, court: Court, z: (x: number, y: number) => number): { ends: Post[]; line: Post[] } => {
   const { size: [, w], net: { out, post: tall, middle } } = rules.sports[court.sport], half = w / 2 + out, many = 10, at = (v: number): Spot => { const [x, y] = spot(court, 0, v), t = Math.abs(v) / half; return [x, y, z(x, y) + middle + (tall - middle) * t ** 1.5]; }, foot = (v: number): Spot => { const [x, y] = spot(court, 0, v); return [x, y, z(x, y) + 0.03]; };
   for (const s of [-half, half]) { const [x, y, low] = foot(s); post(h, [x, y, low - 0.2], 0.09, tall + 0.24, IRON, TODAY); post(h, [x, y, low - 0.2], 0.14, tall + 0.26, OAK, DREAM); }

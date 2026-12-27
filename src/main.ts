@@ -309,6 +309,7 @@ const feasts = late("events", started().then(() => events(life, props, land.heig
 frozen.canal = land.wet;
 const rink = late("rinks", started().then(() => rinks(life, land.height)));
 const sport = late("courts", started().then(() => import("./courts")).then(({ courts }) => courts(life, land.height, () => day.air().rain, { camera, seize: (to) => pointer.seize(to), speed: () => walker.speed() })));
+const field = late("pitches", started().then(() => import("./pitches")).then(({ pitches }) => pitches(life, land.height)));
 const wheels = late("wheels", started().then(() => pause(500)).then(() => traffic(life, { ...floor, people: () => { const now = crowd.now; const birds = animals.now?.crossing() ?? []; return now ? (now.herd.length || birds.length ? [...now.people, ...now.herd.flatMap(bulk), ...birds] : now.people) : []; }, drives: (r) => takes.drives(r), loose: () => { const marching = pipers.now?.rounds() ?? [], logs = loads.rounds(); return logs.length ? [...logs, ...marching] : marching; }, his: () => { const { ride, face } = walker.pose(); return ride && taken.now ? { ...takes.body(ride), joint: taken.now.joint, face, serves: taken.now.model in sirens || signal.halts > 0, halts: signal.halts } : null; }, alight: (id, at, from, model) => { const p = crowd.now?.alight(id, at); if (p && !takes.enlist(p, model)) runaway.from(p, from); }, swept: frost.swept, buses: () => [...(buses.now?.rides ?? []), ...frost.small(), ...walker.train()] })));
 const buses: { now: Transit | null } = late("buses", started().then(() => transit(scene, { ...floor, crowd: () => crowd.now?.people ?? null, cars: () => wheels.now?.rides ?? [], lights: () => wheels.now?.lights ?? null })));
 const crossed = late("icecross", started().then(() => icecross(scene)));
@@ -719,6 +720,7 @@ const LIFE: readonly { name: string; out: boolean; part: (dt: number, out: boole
   { name: "band", out: true, part: () => { if (curtain.phase === "open") pipers.now?.step(uni.uT.value); } },
   { name: "rinks", out: true, part: (dt) => { rink.now?.(dt, uni.uT.value); } },
   { name: "courts", out: true, part: (dt) => { sport.now?.(dt, uni.uT.value); } },
+  { name: "pitches", out: true, part: (dt) => { field.now?.(dt, uni.uT.value); } },
   { name: "play", out: false, part: (dt, out) => { play.step(dt, out); } },
   { name: "takes", out: false, part: (dt, out) => { takes.step(dt, out); } },
   { name: "calls", out: false, part: (dt, out) => { calls.step(out); } },

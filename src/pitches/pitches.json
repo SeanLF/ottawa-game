@@ -1,0 +1,13 @@
+{
+  "reach": 260,
+  "drop": 320,
+  "every": 0.3,
+  "again": 3,
+  "margin": 1,
+  "line": { "basketball": 0.05, "soccer": 0.11, "football": 0.1, "volleyball": 0.06, "diamond": 0.1 },
+  "size": { "basketball": [28, 15], "half": [14, 15], "soccer": [105, 68], "football": [100.6, 59.4], "volleyball": [16, 8] },
+  "full": 80,
+  "bases": { "baseball": 27.4, "softball": 18.3 },
+  "bounds": { "basketball": [6, 60], "soccer": [10, 170], "football": [18, 170], "baseball": [15, 130], "softball": [15, 130], "volleyball": [6, 40], "skate": [4, 80] },
+  "tones": { "asphalt": [98, 100, 102], "sand": [186, 158, 118], "clay": [156, 112, 82], "line": [222, 224, 216], "worn": [196, 204, 178], "tape": [214, 210, 190] }
+}
