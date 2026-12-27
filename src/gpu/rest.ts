@@ -19,6 +19,7 @@ interface Pipelines {
   getForRender: (item: Item, promises?: Making | null) => unknown;
 }
 export interface Inner {
+  _attributes: { delete: (attribute: object) => unknown };
   _nodes: Nodes;
   _pipelines: Pipelines;
 }
@@ -35,14 +36,28 @@ const NONE = 0,
   SETTLED = 3,
   AGAIN = 24;
 export const alive = new WeakSet<THREE.Material>();
-const versions = (o: THREE.Object3D, g: THREE.BufferGeometry): number => {
-  let sum = g.index?.version ?? 0;
+const numbers = new WeakMap<object, number>();
+let given = 0;
+const numberOf = (one: object): number => {
+  const had = numbers.get(one);
+  if (had !== undefined) return had;
+  given += 1;
+  numbers.set(one, given);
+  return given;
+};
+export const gone = (one: object): void => {
+  numbers.delete(one);
+};
+const mixed = (sum: number, value: number): number => (Math.imul(sum, 31) + value) | 0;
+export const versions = (o: THREE.Object3D, g: THREE.BufferGeometry): number => {
+  let sum = g.index ? mixed(numberOf(g.index), g.index.version) : 0;
   for (const name in g.attributes) {
-    const a = g.attributes[name];
-    sum += a instanceof THREE.InterleavedBufferAttribute ? a.data.version : (a as THREE.BufferAttribute).version;
+    const a = g.attributes[name],
+      held = a instanceof THREE.InterleavedBufferAttribute ? a.data : (a as THREE.BufferAttribute);
+    sum = mixed(mixed(sum, numberOf(held)), held.version);
   }
   if (o instanceof THREE.InstancedMesh)
-    sum += o.count * 1e4 + o.instanceMatrix.version + (o.instanceColor?.version ?? 0);
+    sum = mixed(mixed(mixed(sum, o.count), o.instanceMatrix.version), o.instanceColor?.version ?? 0);
   return sum;
 };
 export const resting = (nodes: Nodes): ((item: Item) => boolean) => {

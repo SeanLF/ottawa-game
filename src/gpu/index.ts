@@ -8,7 +8,7 @@ import { dresser, missing } from "./dress";
 import { atMost, flight } from "./flight";
 import { compose, doorways, once, RoomPass } from "./pipe";
 import { retiring } from "./retire";
-import { resting, type Inner, type Making } from "./rest";
+import { gone, resting, type Inner, type Making } from "./rest";
 import { owned } from "./scene-pipes";
 import { blotches } from "./sets";
 import { live } from "./shapes";
@@ -85,10 +85,15 @@ export const begin = async (canvas: HTMLCanvasElement) => {
     late = false;
   const coming = new Set<Promise<unknown>>(),
     behind = (): void => {
-      const { _nodes: nodes, _pipelines: line } = real as unknown as Inner,
+      const { _nodes: nodes, _pipelines: line, _attributes: lists } = real as unknown as Inner,
+        forget = lists.delete.bind(lists),
         make = line.getForRender.bind(line),
         quiet = resting(nodes),
         had = new WeakMap<object, unknown>();
+      lists.delete = (list) => {
+        gone(list);
+        return forget(list);
+      };
       line.getForRender = (object, promises = null) => {
         if (quiet(object)) {
           const kept = had.get(object);
