@@ -1,0 +1,16 @@
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Photo ids in OpenStreetMap data are public"
+condition = "AND"
+paths = ['''(^|/)osm\.json$''']
+regexTarget = "line"
+regexes = ['''"mapillary": "''']
+
+[[allowlists]]
+description = "The name of a recording of car keys"
+condition = "AND"
+paths = ['''^src/sound/bank\.json$''']
+regexTarget = "line"
+regexes = ['''"from":"https://freesound\.org/''']

@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+#MISE description="Link the city data into builder/ (optional: another data folder)"
+set -euo pipefail
+exec sh builder/link.sh "$@"

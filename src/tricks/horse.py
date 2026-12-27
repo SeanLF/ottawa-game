@@ -3,7 +3,7 @@ import json, sys
 from pathlib import Path
 import numpy as np
 
-GROW = Path(__file__).resolve().parents[4] / "grow"
+GROW = Path(__file__).resolve().parents[2] / "builder"
 sys.path.insert(0, str(GROW))
 from folk import AX, PAGE
 from horse import SEAT, Horse, rider, smooth, tailed, wave

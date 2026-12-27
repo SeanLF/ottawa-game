@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+#MISE description="Tests of the page and its servers, against the real city data"
+#MISE depends=["deps"]
+set -euo pipefail
+data=${OTTAWA_WORKSHOP:-$HOME/Developer/ottawa-workshop}/grow
+said=$(mktemp)
+port=$(node -e 'const s = require("node:net").createServer().listen(0, "127.0.0.1", () => { console.log(s.address().port); s.close(); })')
+node src/server/serve.ts "$data" index.html "$port" >"$said" 2>&1 &
+city=$!
+trap 'kill "$city"; rm -f "$said"' EXIT
+curl -sf --retry 20 --retry-delay 1 --retry-connrefused --max-time 5 -o /dev/null "http://127.0.0.1:$port/kinds" || {
+  cat "$said" >&2
+  exit 1
+}
+if [ $# -gt 0 ]; then files=("$@"); else files=('src/**/*.test.ts' 'open/*.test.ts' 'functions/*.test.ts' 'live/*.test.ts'); fi
+CITY=http://127.0.0.1:$port node --test --test-reporter=dot "${files[@]}"

@@ -1,0 +1,145 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "vcs": {
+    "enabled": true,
+    "clientKind": "git",
+    "useIgnoreFile": true
+  },
+  "files": {
+    "includes": [
+      "**",
+      "!!**/node_modules",
+      "!!**/dist",
+      "!!**/dist-public",
+      "!!**/dist-code",
+      "!!**/.scratch",
+      "!!**/.try",
+      "!!**/.vite",
+      "!!**/.venv",
+      "!!builder/cache",
+      "!!builder/city",
+      "!!builder/folk",
+      "!!builder/gtfs",
+      "!!builder/models",
+      "!!builder/page",
+      "!!builder/raw3d",
+      "!!builder/rides",
+      "!!builder/sheets",
+      "!package-lock.json",
+      "!.dependency-cruiser-known-violations.json",
+      "!tools/comments-most.json",
+      "!public"
+    ]
+  },
+  "formatter": {
+    "indentStyle": "space",
+    "indentWidth": 2,
+    "lineWidth": 120
+  },
+  "css": {
+    "parser": {
+      "tailwindDirectives": true
+    }
+  },
+  "html": {
+    "formatter": {
+      "enabled": false
+    },
+    "linter": {
+      "enabled": false
+    }
+  },
+  "assist": {
+    "enabled": false
+  },
+  "overrides": [
+    {
+      "includes": [
+        "src/**/*.json",
+        "builder/**/*.json",
+        "tools/**/*.json",
+        "live/**/*.json",
+        "public/**"
+      ],
+      "formatter": {
+        "enabled": false
+      }
+    },
+    {
+      "includes": [
+        "src/**/*.tsx"
+      ],
+      "linter": {
+        "rules": {
+          "correctness": {
+            "useHookAtTopLevel": "error"
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "src/inside/relief.ts"
+      ],
+      "linter": {
+        "rules": {
+          "correctness": {
+            "useYield": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "live/**"
+      ],
+      "javascript": {
+        "globals": [
+          "WebSocketPair",
+          "WebSocketRequestResponsePair"
+        ]
+      }
+    }
+  ],
+  "linter": {
+    "rules": {
+      "preset": "none",
+      "security": {
+        "preset": "recommended"
+      },
+      "performance": {
+        "preset": "recommended"
+      },
+      "correctness": {
+        "preset": "recommended",
+        "noUndeclaredVariables": "error",
+        "noUnusedVariables": "error",
+        "noUnusedImports": "error",
+        "noUnusedFunctionParameters": "off"
+      },
+      "suspicious": {
+        "preset": "recommended",
+        "noAssignInExpressions": "off",
+        "noShadowRestrictedNames": "off",
+        "noExplicitAny": "error",
+        "useIterableCallbackReturn": {
+          "level": "error",
+          "options": {
+            "checkForEach": false
+          }
+        },
+        "noThenProperty": "off",
+        "noControlCharactersInRegex": "off",
+        "noApproximativeNumericConstant": "off",
+        "noImportCycles": "off"
+      },
+      "complexity": {
+        "noCommaOperator": "error"
+      },
+      "nursery": {
+        "noFloatingPromises": "error",
+        "noMisusedPromises": "error"
+      }
+    }
+  }
+}

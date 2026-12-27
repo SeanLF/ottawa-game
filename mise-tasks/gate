@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+#MISE description="Every check a commit must pass before it is released"
+#MISE depends=["check:*", "test:*"]
+set -euo pipefail

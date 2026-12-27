@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+#MISE description="The public page builds"
+#MISE depends=["deps"]
+set -euo pipefail
+out=$(mktemp -d)
+trap 'rm -rf "$out"' EXIT
+PUBLIC=1 npx vite build --logLevel error --outDir "$out/page" --emptyOutDir
+test -s "$out/page/index.html"

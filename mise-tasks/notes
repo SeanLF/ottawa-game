@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+#MISE description="Notes from players that nobody has read yet"
+set -euo pipefail
+npx --yes wrangler@4 d1 execute bytown-notes --remote --command "select datetime(at / 1000, 'unixepoch', 'localtime') as day, text, name, place, link, details from notes where state = 'new' order by at"

@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+#MISE description="Format of every file: Biome, Ruff, shfmt"
+#MISE depends=["deps"]
+set -euo pipefail
+npx biome format .
+ruff format --check --quiet . || { ruff format --check .; exit 1; }
+git ls-files '*.sh' mise-tasks | xargs shfmt -i 2 -ci -d
