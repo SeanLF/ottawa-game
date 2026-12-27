@@ -43,7 +43,7 @@ export const reach = { on: false };
 export const note = (notice: Notice, hold = HOLD): void => {
   if (!notice.action && !notice.accept) return post({ title: notice.says, symbol: notice.symbol || undefined, least: hold });
   clearTimeout(hide);
-  if (notice.action === "arms") reach.on = true;
+  if (notice.action === "arms" || notice.action === "board") reach.on = true;
   store.update({ "/notice": notice, "/told": true });
   hide = window.setTimeout(() => show("told", false), hold);
 };

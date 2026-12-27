@@ -1,5 +1,5 @@
 /** What the page leaves out for a moment, to learn on this very device what it costs. "all" leaves out nothing. */
-export const STEPS = ["all", "half", "flat", "shade", "crowd", "wheels", "life", "city", "paint"] as const;
+export const STEPS = ["all", "half", "flat", "shade", "crowd", "wheels", "life", "city", "paint", "tiny"] as const;
 export type Step = (typeof STEPS)[number];
 const WAITS = 25, LASTS = 2.2, SETTLES = 0.6, ROUNDS = 2, /** Milliseconds for a frame. */ SLOW = 50;
 export interface Told { step: Step; ms: number }

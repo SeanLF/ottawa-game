@@ -47,7 +47,7 @@ export const Guide = ({ lesson }: { lesson: Lesson }) => {
         <Button variant="secondary" size="sm" onClick={() => { hush(); accept(); }}>Use Automatic</Button>
         <Button variant="ghost" size="sm" onClick={hush}>Keep my setting</Button>
       </div>}
-      {!accept && <p role="status" onClick={glass && told && action ? () => { input.finger(action, true); input.finger(action, false); } : undefined} className={cn(pill, "touch:min-h-12 touch:px-5 touch:text-base", glass && told && action && "pointer-events-auto", (!told || wheel || (card && action) || (sizing && !action)) && "hidden")}>{symbol && <Sf name={symbol} className="size-5" />}{action && <Slot action={action} />}{says}{other && <><span className="w-1" /><Slot action={other.action} />{other.says}</>}</p>}
+      {!accept && <p role="status" onClick={glass && told && action ? () => { input.finger(action, true); input.finger(action, false); } : undefined} className={cn(pill, "touch:min-h-12 touch:px-5 touch:text-base", glass && told && action && "pointer-events-auto", (!told || wheel || (glass && action) || (card && action) || (sizing && !action)) && "hidden")}>{symbol && <Sf name={symbol} className="size-5" />}{action && <Slot action={action} />}{says}{other && <><span className="w-1" /><Slot action={other.action} />{other.says}</>}</p>}
       {hint?.small && !busy && <p role="status" className={cn(pill, "starting:opacity-0")}>{hint.title && <b className="font-semibold">{hint.title}</b>}<span className="flex flex-wrap items-center justify-center gap-x-1.5"><Words says={hint.says} /></span></p>}
       <Sizing />
       {card && <Shows hint={hint} upright={!glass} skip={() => lesson.skip()} />}

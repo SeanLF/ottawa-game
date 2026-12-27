@@ -2,9 +2,11 @@
 
     uvx --python 3.13 --from pymobiledevice3 python tools/phone.py [seconds]
     uvx --python 3.13 --from pymobiledevice3 python tools/phone.py sweep
+    uvx --python 3.13 --from pymobiledevice3 python tools/phone.py kinds
 
 The device is paired with this Mac, has Developer Mode and the Web Inspector on, and shows the Ottawa page.
 `sweep` leaves out one part of the city after the other, so the picture changes for half a minute.
+`kinds` leaves out one kind of material after the other, those with the most triangles first, for a minute.
 It reads the Ottawa page and the two processes of WebKit, and nothing else of the device.
 """
 import asyncio, json, logging, statistics as st, sys, time
@@ -33,7 +35,7 @@ async def processes():
     return sorted(((KIT[r["name"]], round((r["physFootprint"] or 0) / MB)) for r in rows if r.get("name") in KIT), key=lambda r: -r[1])
 
 async def main():
-    sweep = "sweep" in sys.argv; secs = next((int(a) for a in sys.argv[1:] if a.isdigit()), 20); rows = []
+    kinds = "kinds" in sys.argv; sweep = kinds or "sweep" in sys.argv; secs = next((int(a) for a in sys.argv[1:] if a.isdigit()), 20); rows = []
     try: lockdown = await create_using_usbmux(autopair=False)
     except Exception: lockdown = await create_using_usbmux(connection_type="Network", autopair=False)
     inspector = WebinspectorService(lockdown=lockdown); await inspector.connect()
@@ -51,13 +53,18 @@ async def main():
             await asyncio.sleep(0.5)
         if not rows: print("The chip says nothing. Is Developer Mode on?"); return
         await ask(FRAMES)
-        print(f"{'':8}{'fps':>6}{'chip %':>8}{'in use MB':>11}{'given MB':>10}{'calls':>7}{'M tris':>8}{'wide':>6}{'tiles':>6}{'shapes':>8}{'pictures':>9}")
-        for step in STEPS if sweep else ["now"] * max(1, secs // 5):
-            if sweep: await ask(f"dispatchEvent(new CustomEvent('lacks',{{detail:'{step}'}}))"); await asyncio.sleep(1.2)
+        print(f"{'':24}{'fps':>6}{'chip %':>8}{'in use MB':>11}{'given MB':>10}{'calls':>7}{'M tris':>8}{'wide':>6}{'tiles':>6}{'shapes':>8}{'pictures':>9}")
+        steps = STEPS
+        if kinds:
+            await ask("dispatchEvent(new CustomEvent('lacks',{detail:'kinds'}))"); await asyncio.sleep(0.3)
+            top = json.loads(await ask("document.body.dataset.kinds")); print("triangles:", ", ".join(f"{n} {t // 1000}k x{c}" for n, c, t in top[:20]))
+            steps = ["all", "tiny", *[f"kind {n}" for n, _, _ in top[:6]], "all", *[f"kind {n}" for n, _, _ in top[6:12]], "all"]
+        for step in steps if sweep else ["now"] * max(1, secs // 5):
+            if sweep: await ask(f"dispatchEvent(new CustomEvent('lacks',{{detail:{json.dumps(step)}}}))"); await asyncio.sleep(1.2)
             await ask(FRAMES); since = time.time(); await asyncio.sleep(3.2 if sweep else 5)
             fps, d = await ask(FRAMES), json.loads(await ask(READ)); mine = [r for t, r in rows if t > since] or [rows[-1][1]]
             mid = lambda k: st.median(r[k] for r in mine)
-            print(f"{step:8}{fps:6.1f}{mid('Device Utilization %'):8.0f}{mid('In use system memory') / MB:11.0f}{mid('Alloc system memory') / MB:10.0f}{d.get('calls', '-'):>7}{int(d.get('tris', 0)) / 1e6:8.2f}{d['wide']:>6}{d.get('tiles', '-'):>6}{d.get('shapes', '-'):>8}{d.get('pictures', '-'):>9}", flush=True)
+            print(f"{step[:24]:24}{fps:6.1f}{mid('Device Utilization %'):8.0f}{mid('In use system memory') / MB:11.0f}{mid('Alloc system memory') / MB:10.0f}{d.get('calls', '-'):>7}{int(d.get('tris', 0)) / 1e6:8.2f}{d['wide']:>6}{d.get('tiles', '-'):>6}{d.get('shapes', '-'):>8}{d.get('pictures', '-'):>9}", flush=True)
         print("detail", d.get("detail"), "| build", d["build"], "| page", d["seen"], "| processes MB", await processes())
     finally:
         if sweep: await ask("dispatchEvent(new CustomEvent('lacks',{detail:'all'}))")

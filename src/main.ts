@@ -1,3 +1,4 @@
+import { kinds } from "./kinds";
 import { engined } from "./drink/state.ts";
 import { embassies } from "./embassies";
 import * as THREE from "three";
@@ -488,7 +489,8 @@ const arrive = (to: Stand): void => {
 const ui = chrome({ me, still, tiles: blocks, busy: city.busy, decks, go: leave, enter: walker.enter, arrive, there: (x, y) => (land.at(x, y) !== undefined ? true : !land.coming(x, y) && (beyond.now?.there(x, y) ?? false)), mall: halls, house: () => (inDoors() ? indoor?.at() ?? null : null), clearSpot: land.clearSpot, solid: land.solid, turn, tour: walker.trip, speed: walker.speed, limit: () => (engined(world.get().ride) && me.lift < 1 && me.indoors === null && me.dream < 0.5 && !past() ? wheels.now?.limit(me.x, me.y) ?? null : null), street: () => walker.indoors()?.label(walker.eye() ?? 0) ?? put.books.named(me.x, me.y) ?? street, roads: ways, shown: () => curtain.phase === "open", share: () => curtain.share });
 known.catch(() => ui.broken());
 const probe = probing({ asked: ask.has("probe"), minds: lean && !still });
-addEventListener("lacks", (e) => { probe.wish(String((e as CustomEvent).detail)); });
+const sorts = kinds(scene);
+addEventListener("lacks", (e) => { const step = String((e as CustomEvent).detail); probe.wish(step); sorts.leave(step.startsWith("kind ") ? step.slice(5) : ""); if (step === "kinds") document.body.dataset.kinds = JSON.stringify(sorts.list().slice(0, 40)); });
 const nerd = stats(renderer, () => ({ blocks: blocks.size, growing: city.busy.size, built: city.took(), fronts: [...blocks.values()].filter((t) => t.fronts?.group).length, x: me.x, y: me.y, height: (walker.eye() ?? 0) + me.lift, speed: walker.speed(), scale: sharp, finished: beat.finished() })), log = report(renderer, still, buildOf(mine), probe.told), start = performance.now();
 input.on("stats", nerd.cycle);
 if (still) Object.assign(window, { lab: Object.assign(lab, { alarm, justice, shops: () => indoor?.shops() ?? [], now: () => uni.uT.value, happen, onHappen, knocks: () => knocks, street: () => stuff.now, crashed, loads: () => loads, traffic: () => wheels.now, people: () => crowd.now, takes, renderer, scene, mall: halls, homes, tiles: blocks, camera, THREE, hit, pointer, beat, me, land, floor, solid: land.solid, wallAt, trip: walker.trip, walker, turn: walker.turn, drowned: walker.drowned, world, cast: shadows.drawn, sunWay, frost, seen }) });
@@ -750,7 +752,7 @@ const LIFE: readonly { name: string; out: boolean; part: (dt: number, out: boole
 ];
 const safe = fuses(reportError), FLAT = new THREE.MeshBasicMaterial({ color: 0x8899aa });
 const backdrop = behind(), PAGES = ["none", "world", "player"];
-let halved = false;
+let halved = false, tiny = false;
 gifts();
 world.on(() => { backdrop.stirs(performance.now()); });
 beat.start(renderer, (now) => {
@@ -769,6 +771,7 @@ beat.start(renderer, (now) => {
   if (curtain.phase === "work") { prepare(raw, dt, now); return; }
   probe.step(now / 1000, raw, curtain.phase === "open");
   if (probe.lacks("half") !== halved) { halved = !halved; renderer.setPixelRatio(halved ? sharp / 2 : sharp); }
+  if (probe.lacks("tiny") !== tiny) { tiny = !tiny; renderer.setPixelRatio(tiny ? sharp / 12 : sharp); }
   scene.overrideMaterial = probe.lacks("flat") ? FLAT : null;
   rest = calmly(now, me.look);
   drain(24, doors.room(), doors.time(rest));
@@ -816,7 +819,7 @@ beat.start(renderer, (now) => {
   const rush = walker.rush(), longer = 1 + (rush?.much ?? 0) * uni.uNight.value * 1.4;
   const clear = doors.step(raw, city.busy.keys(), grown, homes.state, rest);
   log.part("gate");
-  if (clear && !probe.lacks("paint")) log.draw(() => { doors.watch(() => { paint(now, longer); }); });
+  if (clear && !probe.lacks("paint")) { sorts.hide(); log.draw(() => { doors.watch(() => { paint(now, longer); }); }); sorts.back(); }
   streaks(rush?.much ?? walker.gusts(), 0.5 + Math.max(-0.35, Math.min(0.35, -Math.tan(rush?.aside ?? 0) * 0.5 / (camera.aspect * Math.tan(camera.fov * Math.PI / 360)))));
   if (paged && dusk.wants()) dusk.takes(renderer.domElement);
   cutting.drawn(now);
