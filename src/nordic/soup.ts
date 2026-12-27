@@ -1,5 +1,6 @@
 import { ShapeUtils, Vector2 } from "three";
 import type { Side } from "../houses/outline.ts";
+import { bare, type Stretch } from "./plots.ts";
 import { openings } from "./gen/js/facade.js";
 import type { Mesh } from "./gen/mesh.ts";
 import { sideFrame } from "./gen/roof.ts";
@@ -110,18 +111,20 @@ export const pour = (soup: Soup, house: Dressed, near: boolean, origin: readonly
 };
 
 const INSET = 2.4, SKIN = 0.04, BAY = 3.1, STOREY = 2.9, PALE = ["#cfc8b8", "#b9ab8f", "#a9886d", "#c7c5bd"].map(colour), TRIM = colour("#ddd8cc"), GRAVEL = colour("#77736b");
-export const core = (soup: Soup, sides: readonly Side[], hidden: readonly boolean[], shut: readonly boolean[], base: number, top: number, seed: number, origin: readonly [number, number]): void => {
+export const core = (soup: Soup, sides: readonly Side[], covered: readonly Stretch[], shut: readonly boolean[], base: number, top: number, seed: number, origin: readonly [number, number]): void => {
   const place: Place = (x, y, z) => [x, base + y, z], tint = PALE[seed % PALE.length], spot = ([x, y]: Side["a"]): [number, number] => [x - origin[0], origin[1] - y];
   const rect = (slot: string, a: readonly number[], b: readonly number[], y0: number, y1: number, c: Three, shade: (p: Three) => number) => { const q = ([[a[0], y0, a[1]], [b[0], y0, b[1]], [b[0], y1, b[1]], [a[0], y1, a[1]]] as Three[]).map((p): Corner => ({ p, c })), whole = [[q[0], q[1], q[2]], [q[0], q[2], q[3]]]; add(soup, slot, slot === "stucco" ? whole.flatMap((t) => split(t, FOOT)) : whole, place, shade); };
   sides.forEach((s, k) => {
-    const l = Math.hypot(s.b[0] - s.a[0], s.b[1] - s.a[1]), a = spot(s.a), b = spot(s.b), ux = (b[0] - a[0]) / l, uz = (b[1] - a[1]) / l, off = hidden[k] ? -INSET : SKIN, at = (u: number, out: number) => [a[0] + ux * u - uz * out, a[1] + uz * u + ux * out];
-    rect("stucco", at(0, off), at(l, off), -1, top, tint, ([, y]) => 0.6 + 0.4 * ramp(-0.1, FOOT, y));
-    if (hidden[k] || shut[k]) return;
-    const n = Math.floor(l / BAY);
-    for (let y = 0.9; y + 1.7 < top; y += STOREY) for (let m = 0; m < n; m += 1) {
-      const u = ((m + 0.5) * l) / n;
-      rect("paint", at(u - 0.6, 0.07), at(u + 0.6, 0.07), y - 0.1, y + 1.6, TRIM, () => 1);
-      rect("glass", at(u - 0.48, 0.085), at(u + 0.48, 0.085), y, y + 1.5, PANE, () => 1);
+    const l = Math.hypot(s.b[0] - s.a[0], s.b[1] - s.a[1]), a = spot(s.a), b = spot(s.b), ux = (b[0] - a[0]) / l, uz = (b[1] - a[1]) / l, at = (u: number, out: number) => [a[0] + ux * u - uz * out, a[1] + uz * u + ux * out], taken = covered.filter((c) => c.side === k), foot = ([, y]: Three) => 0.6 + 0.4 * ramp(-0.1, FOOT, y);
+    for (const { from, to, row } of taken) rect("stucco", at(from, row ? -INSET : -SKIN), at(to, row ? -INSET : -SKIN), -1, row ? top : Math.min(top, 0), tint, foot);
+    for (const [from, to] of bare(l, taken)) {
+      rect("stucco", at(from, SKIN), at(to, SKIN), -1, top, tint, foot);
+      const n = shut[k] ? 0 : Math.floor((to - from) / BAY);
+      for (let y = 0.9; y + 1.7 < top; y += STOREY) for (let m = 0; m < n; m += 1) {
+        const u = from + ((m + 0.5) * (to - from)) / n;
+        rect("paint", at(u - 0.6, 0.07), at(u + 0.6, 0.07), y - 0.1, y + 1.6, TRIM, () => 1);
+        rect("glass", at(u - 0.48, 0.085), at(u + 0.48, 0.085), y, y + 1.5, PANE, () => 1);
+      }
     }
   });
   const ring = sides.map((s) => new Vector2(...spot(s.a)));

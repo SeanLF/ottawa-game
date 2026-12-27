@@ -1,6 +1,6 @@
 import type { Side } from "../houses/outline.ts";
 import place from "./place.json" with { type: "json" };
-import { plotsOf } from "./plots.ts";
+import { coveredBy, plotsOf, type Stretch } from "./plots.ts";
 import { core, pour, type Skin, type Soup } from "./soup.ts";
 import { dress, type Lot } from "./street.ts";
 
@@ -30,8 +30,9 @@ self.addEventListener("message", ({ data: { key, turn, sites } }: MessageEvent<A
       const side = sides.findIndex((s) => Math.abs((p.x - s.a[0]) * p.uy - (p.y - s.a[1]) * p.ux) < 0.01 && (s.b[0] - s.a[0]) * p.ux + (s.b[1] - s.a[1]) * p.uy > 0), row = `${side}`;
       rows.set(row, [...(rows.get(row) ?? []), { ...p, base: base + (feet[side] ?? 0), floors: Math.min(6, Math.max(2, Math.round(top / place.storey) + (p.seed % 5 === 0 ? 1 : 0) - (p.seed % 7 === 0 ? 1 : 0))) }]);
     }
+    const covered: Stretch[] = [];
     let low = top;
-    for (const row of rows.values()) {
+    for (const [side, row] of rows) {
       try {
         for (const house of dress(row)) {
           const chunk = nameOf(house.lot.x, house.lot.y), soup = soupAt(chunk);
@@ -39,11 +40,12 @@ self.addEventListener("message", ({ data: { key, turn, sites } }: MessageEvent<A
           pour(soup.far, house, false, originOf(chunk));
           low = Math.min(low, house.b.eaves - 0.3 + house.lot.base - base);
           houses += 1;
+          covered.push(...coveredBy(sides, Number(side), house.lot));
         }
       } catch (e) { console.warn("no generated houses", row[0].x, row[0].y, String(e)); }
     }
-    const chunk = nameOf(...sides[0].a), soup = soupAt(chunk), hidden = front;
-    for (const s of [soup.near, soup.far]) core(s, sides, hidden, shut, base, low, seed, originOf(chunk));
+    const chunk = nameOf(...sides[0].a), soup = soupAt(chunk);
+    for (const s of [soup.near, soup.far]) core(s, sides, covered, shut, base, low, seed, originOf(chunk));
   }
   const parts = [...soups].flatMap(([chunk, both]) => ([true, false] as const).flatMap((near) => Object.entries(both[near ? "near" : "far"]).map(([skin, s]): Part => { const at = new Float32Array(s.at); return { chunk, near, skin: skin as Skin, at, tint: Uint16Array.from(s.tint, (v) => v * 65535), uv: new Float32Array(s.uv), normal: normals(at) }; })));
   const built: Built = { key, turn, parts, houses, ms: performance.now() - from };

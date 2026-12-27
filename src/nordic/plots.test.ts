@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import type { Side } from "../houses/outline.ts";
-import { NARROW, plotsOf, seedAt, split, WIDE } from "./plots.ts";
+import { bare, coveredBy, NARROW, plotsOf, seedAt, split, WIDE } from "./plots.ts";
 
 const box = (w: number, d: number): Side[] => ([[0, 0], [w, 0], [w, d], [0, d]] as const).map((a, k, all) => ({ a, b: all[(k + 1) % 4], foot: 0 }));
 
@@ -20,3 +20,13 @@ test("at a street corner the second row starts behind the first house", () => {
 });
 test("rows back to back share the depth of a thin building", () => { assert.ok(plotsOf(box(30, 12), [true, false, true, false], 10).every((p) => p.depth === 6)); });
 test("a plot keeps its seed wherever the list starts", () => { assert.equal(seedAt(396.2, 720.4), seedAt(396.2, 720.4)); assert.notEqual(seedAt(396, 720), seedAt(403, 720)); });
+test("a corner house covers its side from the corner to its depth, and only the rest is bare", () => {
+  const sides = box(30, 40), plots = plotsOf(sides, [true, false, false, false], 10), last = plots.at(-1)!, round = coveredBy(sides, 0, last).find((c) => !c.row)!;
+  assert.deepEqual(round, { side: 1, from: 0, to: last.depth, row: false });
+  assert.deepEqual(bare(40, [round]), [[last.depth, 40]]);
+  assert.deepEqual(bare(30, plots.flatMap((p) => coveredBy(sides, 0, p)).filter((c) => c.side === 0)), []);
+});
+test("at a blunt corner the house keeps no side, so the wall there is drawn", () => {
+  const sides: Side[] = ([[[0, 0], [30, 0]], [[30, 0], [45, 20]], [[45, 20], [0, 20]], [[0, 20], [0, 0]]] as const).map(([a, b]) => ({ a, b, foot: 0 }));
+  assert.equal(plotsOf(sides, [true, false, false, false], 10).at(-1)!.end, false);
+});

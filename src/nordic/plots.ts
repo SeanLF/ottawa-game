@@ -2,7 +2,8 @@ import type { Side } from "../houses/outline.ts";
 
 export interface Plot { x: number; y: number; ux: number; uy: number; width: number; depth: number; seed: number; start: boolean; end: boolean }
 export const NARROW = 5, WIDE = 9;
-const USUAL = 6.8, LEAST = 3.6, SQUARE = 0.5;
+const USUAL = 6.8, LEAST = 3.6, SQUARE = 0.5, ASKEW = 0.4;
+export interface Stretch { side: number; from: number; to: number; row: boolean }
 export const seedAt = (x: number, y: number): number => { const h = Math.imul(Math.round(x * 2) ^ 0x5bd1, 0x9e3779b1) ^ Math.imul(Math.round(y * 2) + 0x1f35, 0x85ebca6b); return ((h ^ (h >>> 15)) >>> 0) % 251; };
 const long = ({ a, b }: Pick<Side, "a" | "b">): number => Math.hypot(b[0] - a[0], b[1] - a[1]);
 
@@ -30,6 +31,7 @@ const across = (sides: readonly Side[], from: number): { far: number; side: numb
 export const plotsOf = (sides: readonly Side[], front: readonly boolean[], most: number): Plot[] => {
   const n = sides.length, deep = sides.map((_, k) => { const { far, side } = across(sides, k), half = side >= 0 && front[side] ? far / 2 : far; return Math.max(3, Math.min(most, half)); });
   const corner = (k: number): boolean => { const s = sides[k], q = sides[(k + 1) % n]; return ((s.b[0] - s.a[0]) * (q.b[1] - q.a[1]) - (s.b[1] - s.a[1]) * (q.b[0] - q.a[0])) / (long(s) * long(q)) > SQUARE; };
+  const flush = (k: number, depth: number): boolean => { const s = sides[k], q = sides[(k + 1) % n], along = ((s.b[0] - s.a[0]) * (q.b[0] - q.a[0]) + (s.b[1] - s.a[1]) * (q.b[1] - q.a[1])) / (long(s) * long(q)); return corner(k) && along * depth < ASKEW; };
   return sides.flatMap((s, k): Plot[] => {
     if (!front[k]) return [];
     const p = (k + n - 1) % n, cut = front[p] && corner(p) && long(sides[p]) >= LEAST ? deep[p] : 0, l = long(s), ux = (s.b[0] - s.a[0]) / l, uy = (s.b[1] - s.a[1]) / l, widths = split(l - cut, seedAt(...s.a));
@@ -37,7 +39,23 @@ export const plotsOf = (sides: readonly Side[], front: readonly boolean[], most:
     return widths.map((width, m) => {
       const x = s.a[0] + ux * (at + width / 2), y = s.a[1] + uy * (at + width / 2);
       at += width;
-      return { x, y, ux, uy, width, depth: deep[k], seed: seedAt(x, y), start: m === 0 && cut === 0 && corner(p), end: m === widths.length - 1 && corner(k) };
+      return { x, y, ux, uy, width, depth: deep[k], seed: seedAt(x, y), start: m === 0 && cut === 0 && flush(p, deep[k]), end: m === widths.length - 1 && flush(k, deep[k]) };
     });
   });
+};
+
+export const coveredBy = (sides: readonly Side[], side: number, p: Plot): Stretch[] => {
+  const n = sides.length, s = sides[side], l = long(s), at = ((p.x - s.a[0]) * (s.b[0] - s.a[0]) + (p.y - s.a[1]) * (s.b[1] - s.a[1])) / l;
+  const out: Stretch[] = [{ side, from: Math.max(0, at - p.width / 2), to: Math.min(l, at + p.width / 2), row: true }];
+  const round = (k: number, end: boolean) => { const q = sides[k], m = long(q), square = Math.abs(p.ux * (q.b[1] - q.a[1]) - p.uy * (q.b[0] - q.a[0])) / m, reach = Math.min(m, p.depth / square); out.push({ side: k, from: end ? 0 : m - reach, to: end ? reach : m, row: false }); };
+  if (p.end) round((side + 1) % n, true);
+  if (p.start) round((side + n - 1) % n, false);
+  return out;
+};
+export const bare = (length: number, taken: readonly { from: number; to: number }[]): [number, number][] => {
+  const out: [number, number][] = [];
+  let at = 0;
+  for (const { from, to } of [...taken].sort((p, q) => p.from - q.from)) { if (from - at > 0.05) out.push([at, from]); at = Math.max(at, to); }
+  if (length - at > 0.05) out.push([at, length]);
+  return out;
 };

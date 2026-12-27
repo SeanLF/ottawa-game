@@ -1,4 +1,5 @@
 import { chance, choose } from './lots.js';
+import { flankGround } from '../corner.ts';
 /** @typedef {import('./lots.js').Lots} Lots */
 /** @typedef {'brick' | 'stone' | 'clapboard' | 'board' | 'timber' | 'tile' | 'render' | 'concrete' | 'metal' | 'glass'} Wall */
 /** @typedef {'sash' | 'casement' | 'strip' | 'slit' | 'factory' | 'curtain' | 'lattice'} WindowKind */
@@ -576,6 +577,23 @@ function windowIn(b, side, bay) {
  * @returns {Opening[]}
  */
 function groundOpenings(b, s) {
+  const made = groundPlan(b, s);
+  const side = b.sides[s];
+  if (s % 2 === 0 || side.face !== 'front') return made;
+  const y = b.ground - b.storey + b.window.sill;
+  return flankGround({
+    side: s,
+    width: side.width,
+    margin: side.margin,
+    bay: side.bay,
+    seed: b.seed,
+    front: groundPlan(b, 0),
+    frontWidth: b.sides[0].width,
+    doors: made.filter(({ kind }) => kind === 'door'),
+    windows: Array.from({ length: side.bays }, (_, k) => ({ kind: 'window', y, height: b.window.height, ...windowIn(b, side, k) })),
+  });
+}
+function groundPlan(b, s) {
   const side = b.sides[s];
   if (side.face === 'party' || (b.use === 'blank' && side.face === 'front')) return [];
   const units = unitsOf(b, s);
