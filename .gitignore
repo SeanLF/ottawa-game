@@ -10,3 +10,4 @@ mirror/chrome.txt
 mirror/trial.txt
 .wrangler
 .move-home/
+dist-bare
