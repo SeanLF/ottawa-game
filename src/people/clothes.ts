@@ -439,19 +439,19 @@ const SWIM = `if (vSwim > 7.5 && vGarb < 0.1 && vMapUv.x < 0.6667) {
   float trunks = smoothstep(0.375 - soft1, 0.375 + soft1, vRest.y) * (1.0 - smoothstep(0.605 - soft1, 0.605 + soft1, vRest.y)), whole = smoothstep(0.505 - soft1, 0.505 + soft1, vRest.y + vRest.x * -0.25) * (1.0 - smoothstep(0.80 - soft1, 0.80 + soft1, vRest.y)) * (1.0 - smoothstep(0.185 - wide1, 0.185 + wide1, vRest.x)), on1 = vSwim > 1.5 ? whole : trunks * (1.0 - smoothstep(0.29, 0.30, vRest.x));
   diffuseColor = vec4(mix(cheek * fold, vDye * (0.7 + 0.3 * fold), on1), 1.0);
 }`;
-const dressed = new Set<{ needsUpdate: boolean }>();
+const dressed = new Set<{ needsUpdate: boolean }>(), /** The cut of an animal. What is ill in a person is in a horse how dark its legs are, so it always reads that number and no plague changes it. */ HIDE = 8;
 let plague = false;
 /** From now on somebody may be ill: the paint of the dead goes into every program. Until then nobody pays for it. */
 export const plagued = (): void => { if (!plague) { plague = true; for (const m of dressed) m.needsUpdate = true; } };
 /** What sets one program for people apart from the next: its cut, and whether there is a plague. */
-export const sewn = (cut: number): string => `${cut}${plague}`;
+export const sewn = (cut: number): string => (cut === HIDE ? `${cut}` : `${cut}${plague}`);
 /** A program knows only the cut it is for. With all two dozen in it, whoever stood close cost the chip four times as much (75 ms a frame against 18 with 80 people at a concert). */
 export const tailored = (s: { vertexShader: string; fragmentShader: string }, cut: number, material: { needsUpdate: boolean }): void => {
-  dressed.add(material);
+  if (cut !== HIDE) dressed.add(material);
   const own = (code: string): string => code.replace("uniform float uCut;", `const float uCut = ${cut.toFixed(1)};`);
   s.vertexShader = own(s.vertexShader);
   s.fragmentShader = own(s.fragmentShader);
-  if (!plague) s.fragmentShader = s.fragmentShader.replace("flat varying float vIll;", "const float vIll = 0.0;");
+  if (!plague && cut !== HIDE) s.fragmentShader = s.fragmentShader.replace("flat varying float vIll;", "const float vIll = 0.0;");
 };
 export const clad = (s: { vertexShader: string; fragmentShader: string }, flat: boolean): void => {
   s.vertexShader = s.vertexShader.replace("#include <project_vertex>", `#include <project_vertex>\n${OLDER}\n${EYED}\n${HIDDEN}`).replace(/mat3\(pose\) \* (normal|lies)/, "mat3(pose) * combed($1)");

@@ -272,7 +272,7 @@ const bodies = (scene: THREE.Scene, grown: Kind[], young: Kind[], seats: Seats, 
     const look = looks[kind], ex = x - me.x, ey = y - me.y, far = Math.hypot(ex, ey);
     if (far > 6 && (ex * Math.cos(me.look) + ey * Math.sin(me.look)) / far < 0.25) return;
     if (!look) { ask(kind); return; }
-    if (ill) plagued();
+    if (ill && !all[kind].beast) plagued();
     const [coat, accent, leather, pieces] = swims ?? wear(kind, seed), on = helmet ? pieces & ~WORN.hat : pieces;
     const extra = packedLook(on, gazing) + ILL * Math.round(ill * 7) + (grey ? GREY : 0);
     const away = far + me.lift;
