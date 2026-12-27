@@ -6,6 +6,7 @@
     { "name": "ByWard Market Building", "at": [367, 735], "reach": 60 }, { "name": "Lord Elgin Hotel", "at": [245, 81], "reach": 60 }, { "name": "Supreme Court of Canada", "at": [-673, 122], "reach": 90 }, { "name": "Ottawa Court House", "at": [358, -31], "reach": 80 },
     { "name": "Museum of Nature", "at": [610, -864], "reach": 90 }, { "name": "Rideau Hall", "at": [856, 2637], "reach": 90 }, { "name": "Aberdeen Pavilion", "at": [1080, -2321], "reach": 90 }, { "name": "Ottawa Station", "at": [3515, -473], "reach": 120 }, { "name": "Ottawa Airport", "at": [2216, -10882], "reach": 200 }
   ],
+  "drift": { "id": "drift", "symbol": "steeringwheel", "says": "Hold {brake} and steer to slide." },
   "rows": [
     { "id": "cities", "symbol": "building.columns.fill", "says": "Ottawa also has an 1890s, and two made-up futures. Choose one under World in the menu.", "after": 75 },
     { "id": "games", "symbol": "gamecontroller.fill", "says": "Zombies, paintball and a goose wait under World in the menu.", "after": 400 },

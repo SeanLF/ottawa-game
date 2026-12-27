@@ -89,6 +89,7 @@ import { FIELD, jet } from "./planes/jet";
 import fighters from "./planes/fighters.json";
 import { helis, KINDS as AIRCRAFT } from "./planes/hull";
 import { pages as wheelPages } from "./wheel/slots";
+import { driving, sliding } from "./rides/drift.ts";
 import { calling, signal } from "./rides/call";
 import { loading } from "./loads";
 import { atPeace } from "./taking/peace.ts";
@@ -807,6 +808,16 @@ beat.start(renderer, (now) => {
   wheel.step();
   safe("knocks", () => { knocks.step(dt); }, undefined);
   walker.step(dt);
+  if (!still && curtain.phase === "open") {
+    const { ride, trips, stands, speed, drift, sits } = walker.pose();
+    const p = ride && rows[ride].engine && !trips && !sits && stands && !walker.seated() ? { kind: ride, speed, drift } : null;
+    driving.now = p;
+    if (p?.kind === "car" && speed > 0) driving.seconds += dt;
+    const { next, done } = sliding(driving.slide, p, dt);
+    driving.slide = next;
+    if (next?.fast && next.much > 0) driving.found = true;
+    if (done) happen("drifted", done.kind, done.much);
+  }
   play.eyes(camera);
   honours.step(now / 1000, { out: !walker.indoors(), snowing });
   touched.felt([...input.down, ...input.stick("look").map((v) => v.toFixed(1))].join(), walker.speed() > 0.2);
