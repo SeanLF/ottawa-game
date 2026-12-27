@@ -92,6 +92,6 @@ export default process.env.PUBLIC
       /** The jsx runtime is ours: bundled as a dependency it would get its own copy of the words, always in English. */
       optimizeDeps: {
         exclude: ["maplibre-gl", "@/jsx/jsx-runtime", "@/jsx/jsx-dev-runtime"],
-        include: ["react/jsx-runtime", "react/jsx-dev-runtime"],
+        include: ["react/jsx-runtime", "react/jsx-dev-runtime", "earcut"],
       },
     });

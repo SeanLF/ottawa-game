@@ -27,8 +27,8 @@ export default defineConfig({
     ),
   },
   cacheDir: ".vite/open",
-  server: { host: "127.0.0.1", headers, proxy: Object.fromEntries(CITY.map((path) => [path, site])) },
+  server: { host: "127.0.0.1", proxy: Object.fromEntries(CITY.map((path) => [path, site])) },
   preview: { host: "127.0.0.1", headers },
   build: { target: "esnext", outDir: "dist-public", emptyOutDir: true },
-  optimizeDeps: { exclude: ["maplibre-gl", ...own], include: ["react/jsx-runtime", "react/jsx-dev-runtime"] },
+  optimizeDeps: { exclude: ["maplibre-gl", ...own], include: ["react/jsx-runtime", "react/jsx-dev-runtime", "earcut"] },
 });
