@@ -9,6 +9,7 @@ import { blotches } from "./sets";
 import { live } from "./shapes";
 import { air, moodOf, sky } from "./sky";
 import { standIn } from "./standin";
+import { whole } from "./whole";
 
 type Draw = Parameters<THREE.WebGPURenderer["renderObject"]>;
 class Renderer extends THREE.WebGPURenderer {
@@ -82,14 +83,37 @@ export const begin = async (canvas: HTMLCanvasElement) => {
     own = { scene, camera, ...once(real, scene, camera as THREE.PerspectiveCamera, parts, THREE.AgXToneMapping) };
     return own;
   };
+  const paint = (scene: THREE.Scene, camera: THREE.Camera): void => {
+    const { overrideMaterial, background } = scene,
+      { mask } = camera.layers,
+      { line } = drawing(scene, camera);
+    whole(
+      real,
+      () => {
+        line.render();
+      },
+      (error) => {
+        sessionStorage.setItem(
+          "slip",
+          error instanceof Error ? `${error.message}\n${error.stack ?? ""}` : String(error),
+        );
+        Object.assign(scene, { overrideMaterial, background });
+        camera.layers.mask = mask;
+      },
+    );
+  };
   const ready = (scene: THREE.Scene, camera: THREE.Camera): void => {
     const { mask } = camera.layers;
-    busy = true;
     made = 0;
+    from = performance.now();
     shade(scene);
     camera.layers.enableAll();
-    drawing(scene, camera).line.render();
-    camera.layers.mask = mask;
+    try {
+      paint(scene, camera);
+    } finally {
+      camera.layers.mask = mask;
+    }
+    busy = true;
     void atMost(Promise.allSettled(coming), SLOWEST)
       .then(() => atMost(queue.onSubmittedWorkDone(), SLOWEST))
       .then(() => {
@@ -122,7 +146,7 @@ export const begin = async (canvas: HTMLCanvasElement) => {
         live.time.value = uni.uT.value;
         live.season.value.copy(uni.uSeason.value);
         real.toneMappingExposure = moodOf(light()).exposure * longer;
-        drawing(scene, camera).line.render();
+        paint(scene, camera);
         pictures.send(queue.onSubmittedWorkDone());
       },
     }),
