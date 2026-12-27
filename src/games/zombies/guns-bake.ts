@@ -1,25 +1,30 @@
-// @ts-nocheck
 import { existsSync } from "node:fs";
 import { Matrix4, Vector3 } from "three";
 import { io } from "../../people/source.ts";
 import { writer } from "../../../tools/models/glb.ts";
 
+interface GunRow {
+  file: string;
+  by: number;
+  grip: [number, number];
+  slides: (box: number[]) => boolean;
+}
 const [from, out] = process.argv.slice(2),
-  ROWS = {
-    pistol: { file: "pistol-1", by: 0.1126, grip: [-0.02, -0.02], slides: ([, low]) => low >= 0.41 },
+  ROWS: Record<string, GunRow> = {
+    pistol: { file: "pistol-1", by: 0.1126, grip: [-0.02, -0.02], slides: ([, low]: number[]) => low >= 0.41 },
     sawn: { file: "shotgun-sawedoff", by: 0.15, grip: [-0.04, 0.02], slides: () => false },
     shotgun: {
       file: "shotgun-2",
       by: 0.17,
       grip: [-0.02, -0.1],
-      slides: ([left, , right]) => left > 1.3 && right < 2.45 && right > 2.3,
+      slides: ([left, , right]: number[]) => left > 1.3 && right < 2.45 && right > 2.3,
     },
     fast: { file: "submachinegun-2", by: 0.155, grip: [0.02, -0.02], slides: () => false },
     rifle: {
       file: "sniperrifle-6",
       by: 0.155,
       grip: [0, -0.12],
-      slides: ([left, , right, , side]) => left > 0.2 && right < 0.32 && side > 0.25,
+      slides: ([left, , right, , side]: number[]) => left > 0.2 && right < 0.32 && side > 0.25,
     },
   },
   write = writer(io, true),
@@ -30,14 +35,14 @@ for (const [name, { file, by, grip, slides }] of Object.entries(ROWS)) {
     console.log(`${path} is there already`);
     continue;
   }
-  const at = [],
-    up = [],
-    tone = [],
-    index = [],
-    own = [],
-    of = new Map(),
-    root = [],
-    find = (k) => {
+  const at: number[] = [],
+    up: number[] = [],
+    tone: number[] = [],
+    index: number[] = [],
+    own: number[] = [],
+    of = new Map<string, number>(),
+    root: number[] = [],
+    find = (k: number) => {
       while (root[k] !== k) k = root[k] = root[root[k]];
       return k;
     };
@@ -47,7 +52,12 @@ for (const [name, { file, by, grip, slides }] of Object.entries(ROWS)) {
         P = p.getAttribute("POSITION"),
         N = p.getAttribute("NORMAL"),
         I = p.getIndices(),
-        paint = p.getMaterial().getBaseColorFactor(),
+        material = p.getMaterial();
+      if (!material) throw new Error("no material");
+      if (!P) throw new Error("no position");
+      if (!N) throw new Error("no normal");
+      if (!I) throw new Error("no indices");
+      const paint = material.getBaseColorFactor(),
         m = new Matrix4().fromArray(node.getWorldMatrix());
       for (let k = 0; k < P.getCount(); k += 1) {
         const v = new Vector3(...P.getElement(k, [])).applyMatrix4(m),
@@ -55,11 +65,13 @@ for (const [name, { file, by, grip, slides }] of Object.entries(ROWS)) {
             .toArray()
             .map((q) => Math.round(q * 2000))
             .join();
-        if (!of.has(key)) {
-          of.set(key, root.length);
+        let idx = of.get(key);
+        if (idx === undefined) {
+          idx = root.length;
+          of.set(key, idx);
           root.push(root.length);
         }
-        own.push(of.get(key));
+        own.push(idx);
         at.push(...v.toArray());
         up.push(...new Vector3(...N.getElement(k, [])).transformDirection(m).transformDirection(turn).toArray());
         tone.push(...paint);
@@ -71,14 +83,19 @@ for (const [name, { file, by, grip, slides }] of Object.entries(ROWS)) {
         root[find(own[t[1]])] = find(own[t[2]]);
       }
     }
-  const boxes = new Map();
+  const boxes = new Map<number, number[]>();
   own.forEach((o, k) => {
     const r = find(o),
       [x, y, z] = at.slice(k * 3, k * 3 + 3),
       b = boxes.get(r) ?? [9, 9, -9, -9, -9];
     boxes.set(r, [Math.min(b[0], x), Math.min(b[1], y), Math.max(b[2], x), Math.max(b[3], y), Math.max(b[4], z)]);
   });
-  const uv = own.flatMap((o) => [0, slides(boxes.get(find(o))) ? 1 : 0]),
+  const boxOf = (r: number) => {
+    const box = boxes.get(r);
+    if (!box) throw new Error("no box");
+    return box;
+  };
+  const uv = own.flatMap((o) => [0, slides(boxOf(find(o))) ? 1 : 0]),
     v = new Vector3();
   let far = -9,
     high = -9;
@@ -91,7 +108,7 @@ for (const [name, { file, by, grip, slides }] of Object.entries(ROWS)) {
     far = Math.max(far, v.z);
     high = Math.max(high, v.y);
   }
-  const tips = [];
+  const tips: number[] = [];
   for (let k = 0; k < at.length; k += 3) if (at[k + 2] > far - 0.01) tips.push(at[k + 1]);
   console.log(
     name,

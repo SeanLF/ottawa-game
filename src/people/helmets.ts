@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {
   BufferAttribute,
   BufferGeometry,
@@ -19,15 +18,24 @@ const [to] = process.argv.slice(2),
   DARK = "#17191c",
   PAINT = 128,
   PLAIN = 0;
-const rim = (z, front, back) => front + (back - front) * (0.5 - z / 2);
-const SHAPES = {
+interface HelmetShape {
+  front: number;
+  back: number;
+  wide: number;
+  long: number;
+  high: number;
+  holes: (a: number, z: number) => boolean;
+  peak?: boolean;
+}
+const rim = (z: number, front: number, back: number) => front + (back - front) * (0.5 - z / 2);
+const SHAPES: Record<string, HelmetShape> = {
   vent: {
     front: 0.16,
     back: -0.3,
     wide: 1.13,
     long: 1.24,
     high: 1.17,
-    holes: (a, z) => a % 4 === 2 && a > 3 && a < 21 && Math.abs(Math.abs(z) - 0.42) < 0.32,
+    holes: (a: number, z: number) => a % 4 === 2 && a > 3 && a < 21 && Math.abs(Math.abs(z) - 0.42) < 0.32,
   },
   town: {
     front: 0.08,
@@ -35,7 +43,7 @@ const SHAPES = {
     wide: 1.13,
     long: 1.15,
     high: 1.12,
-    holes: (a, z) => (a === 9 || a === 14) && Math.abs(Math.abs(z) - 0.45) < 0.16,
+    holes: (a: number, z: number) => (a === 9 || a === 14) && Math.abs(Math.abs(z) - 0.45) < 0.16,
   },
   bowl: {
     front: 0.12,
@@ -43,7 +51,7 @@ const SHAPES = {
     wide: 1.15,
     long: 1.17,
     high: 1.15,
-    holes: (a, z) => [7, 8, 15, 16].includes(a) && Math.abs(z) < 0.13,
+    holes: (a: number, z: number) => [7, 8, 15, 16].includes(a) && Math.abs(z) < 0.13,
     peak: true,
   },
 };
@@ -55,12 +63,12 @@ for (const [id, shape] of Object.entries(SHAPES)) {
       rgb = new Color(),
       n = new Vector3(),
       v = new Vector3();
-    const add = (g, colour, kind) => {
+    const add = (g: BufferGeometry, colour: string, kind: number) => {
       rgb.set(colour);
       const tone = [rgb.r, rgb.g, rgb.b].map((c) => Math.round(c * 255)),
         P = g.attributes.position,
         N = g.attributes.normal,
-        at = (k) => {
+        at = (k: number) => {
           const q = g.index ? g.index.getX(k) : k;
           return h.point(
             v.fromBufferAttribute(P, q).toArray(),
@@ -72,7 +80,7 @@ for (const [id, shape] of Object.entries(SHAPES)) {
         };
       for (let k = 0; k < (g.index?.count ?? P.count); k += 3) h.face(at(k), at(k + 1), at(k + 2));
     };
-    const dome = (grow, inside) => {
+    const dome = (grow: number, inside: boolean) => {
       const g = new SphereGeometry(1, fine ? 48 : 16, fine ? 28 : 10).rotateX(Math.PI / 2),
         P = g.attributes.position;
       for (let k = 0; k < P.count; k += 1) {
@@ -85,9 +93,9 @@ for (const [id, shape] of Object.entries(SHAPES)) {
       g.computeVertexNormals();
       const flat = g.toNonIndexed(),
         Q = flat.attributes.position,
-        parts = { shell: [], hole: [] },
+        parts: Record<string, number[]> = { shell: [], hole: [] },
         mid = new Vector3(),
-        lane = (p) => Math.floor((Math.atan2(p.y, p.x) / Math.PI) * 24 + 1e-6);
+        lane = (p: Vector3) => Math.floor((Math.atan2(p.y, p.x) / Math.PI) * 24 + 1e-6);
       for (let k = 0; k < Q.count; k += 3) {
         mid.set(0, 0, 0);
         for (let q = 0; q < 3; q += 1) mid.add(v.fromBufferAttribute(Q, k + q));
@@ -99,7 +107,7 @@ for (const [id, shape] of Object.entries(SHAPES)) {
       for (const [name, faces] of Object.entries(parts)) {
         const out = new BufferGeometry();
         for (const a of ["position", "normal"]) {
-          const data = [];
+          const data: number[] = [];
           for (const k of faces)
             for (const q of inside ? [0, 2, 1] : [0, 1, 2])
               for (let c = 0; c < 3; c += 1)
