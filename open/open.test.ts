@@ -64,7 +64,7 @@ test("the public credits drop what the page drops and name every photo", () => {
   assert.ok(text.includes("Map: OpenStreetMap") && text.includes(commons.credit) && text.includes("Tabler Icons"));
   assert.ok(!text.includes("Mapillary") && text.includes("adsb"));
   const used = new Set(Object.values(icons).map((icon) => icon.set));
-  const repo = readFileSync(new URL("repo/CREDITS.md", import.meta.url), "utf8");
+  const repo = readFileSync(new URL("../CREDITS.md", import.meta.url), "utf8");
   for (const [set, title, copyright] of [
     ["framework7", "Framework7 Icons 5.0.5", "Copyright (c) 2016 Vladimir Kharlampidi"],
     ["fluent", "Fluent System Icons", "Copyright (c) 2020 Microsoft Corporation"],

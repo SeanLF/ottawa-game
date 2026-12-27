@@ -121,6 +121,7 @@ write(
   `${JSON.stringify({ ...tsconfig, include: ["src", "tools", "functions", "live", "vite.config.ts"] }, null, 2)}\n`,
 );
 cpSync(join(root, "open/repo"), out, { recursive: true });
+for (const f of ["README.md", "LICENSE", "CREDITS.md"]) write(f, read(f));
 write(
   ".gitignore",
   `node_modules\n.vite\ndist-public\n.wrangler\n/public/*\n!/public/credits.txt\n!/public/hop.html\n!/public/privacy.html\n!/public/favicon.*\n!/public/icon-*.png\n!/public/apple-touch-icon.png\n!/public/og.jpg\n!/public/manifest.webmanifest\n!/public/robots.txt\n!/public/sitemap.xml\n!/public/llms.txt\n!/public/.well-known/\n!/public/_headers\n!/public/_routes.json\n/src/chrome/scenes/\n/src/wheel/pictures/\n/src/wheel/scenes/\n`,
