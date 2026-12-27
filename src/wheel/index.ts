@@ -126,12 +126,14 @@ export const wheel = {
   to: (n: number): void => { const now = see("wheel"); push = [0, 0]; if (now) show("wheel", { ...now, page: n, at: null }); },
   /** A tap beside the middle, in shares of the way to the slots, takes what is there. */
   tapped: (dx: number, dy: number): void => { const now = see("wheel"), at = now && aimed([dx, dy], slotsOf(now.page).length); if (!now || at === null) { shut(); return; } page = now.page; show("wheel", { ...now, at }); take(); },
+  /** A finger that rests there sees what it is, and takes nothing yet. */
+  looks: (dx: number, dy: number): void => { const now = see("wheel"); if (!now) return; const at = aimed([dx, dy], slotsOf(now.page).length); if (at !== now.at) show("wheel", { ...now, at }); },
   /** The menu takes a thing as the wheel does, and puts away what is in use. */
   choose: (s: Slot): void => { if (lit(s) && ((s.hand && s.hand !== "empty") || wheeled(s))) away(s); else use(s); },
   /** What the menu points at, so that a number key gives it that number. */
   over: (id: string | null): void => { over = id; },
   /** A click takes it before the button is let go. */
-  take: (): void => { take(); for (const b of buttons) if (b.press.open) b.press = DONE; },
+  take: (): void => { page = see("wheel")?.page ?? page; take(); for (const b of buttons) if (b.press.open) b.press = DONE; },
   step: (): void => {
     moved();
     stowed();

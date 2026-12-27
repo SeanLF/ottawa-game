@@ -1,5 +1,5 @@
 import { cn } from "cn";
-import { type CSSProperties, type RefObject, useLayoutEffect, useRef, useState } from "react";
+import { type CSSProperties, type MouseEvent, type PointerEvent, type RefObject, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { factsOf } from "../chrome/facts.ts";
 import { Keys, Sf } from "../chrome/glyphs";
 import { Kbd } from "../chrome/ui/kbd";
@@ -9,6 +9,7 @@ import { shelf } from "../taking/shelf.ts";
 import { aboutOf, barred, lit, nameOf, numberOf, open, pushed, seenAs, slotsOf, wants as wanted, wheel } from ".";
 import { partOf } from "./quarters.ts";
 import { pages, type Slot } from "./slots.ts";
+import { begins, moves, RESTS, type Touch } from "./thumb.ts";
 
 /** Each thing lies on a disc of its own around the middle. He points roughly its way: the whole direction counts, not the disc alone. */
 const ACROSS = 474, RIM = ACROSS / 2 - 6, MOST = 120, AIR = 10, HUB = 108, REST = 250, rem = (px: number): string => `${px / 16}rem`;
@@ -45,8 +46,8 @@ let turned = 0;
 /** The two buttons that turn the page stand at the ends of the row they turn. */
 const TURNS = "h-7! w-auto! min-w-7! text-sm!";
 const Turn = ({ action, on }: { action: string; on: boolean }) => <span className={cn("grid size-9.5 shrink-0 place-items-center rounded-full bg-card shadow-lift", !on && "invisible")}><Keys action={action} className={cn(TURNS, "border-0! bg-transparent! shadow-none!")} /></span>;
-const Hub = ({ s, says }: { s: Slot | null; says: string }) => {
-  if (!s) return <b className="text-xl font-bold tracking-tight">{says}</b>;
+const Hub = ({ s, says, hint }: { s: Slot | null; says: string; hint: boolean }) => {
+  if (!s) return <><b className="text-xl font-bold tracking-tight">{says}</b>{hint && <span className="mt-1.5 w-38 text-sm leading-4.5 text-balance text-muted-foreground">Hold one to see what it is</span>}</>;
   const wants = barred(s), facts = factsOf(s).slice(0, 3);
   return (
     <>
@@ -73,15 +74,39 @@ const useFit = (open: boolean): [RefObject<HTMLDivElement | null>, number] => {
   }, [open]);
   return [room, fit];
 };
+/** A finger on the wheel. After it looked or turned a page, letting go takes nothing. */
+const useFinger = (on: boolean, round: RefObject<HTMLDivElement | null>) => {
+  const touch = useRef<Touch | null>(null), rests = useRef(0), at = useRef([0, 0]);
+  const place = ([x, y]: number[]): [number, number] => { const r = round.current?.getBoundingClientRect(); return r ? [(x - r.left) / r.width * 2 - 1, 1 - (y - r.top) / r.height * 2] : [0, 0]; };
+  const goes = (now: number): void => {
+    if (!touch.current) return;
+    const [next, by] = moves(touch.current, at.current[0], at.current[1], now);
+    touch.current = next;
+    if (by) wheel.turn(by);
+    if (next.does === "looks") wheel.looks(...place(at.current));
+  };
+  const ends = (): void => clearTimeout(rests.current);
+  useEffect(() => ends, []);
+  return {
+    place,
+    hears: on ? {
+      onPointerDown: (e: PointerEvent) => { ends(); if (!e.isPrimary) return; at.current = [e.clientX, e.clientY]; touch.current = begins(e.clientX, e.clientY, performance.now()); rests.current = window.setTimeout(() => goes(performance.now()), RESTS + 5); },
+      onPointerMove: (e: PointerEvent) => { if (!e.isPrimary) return; at.current = [e.clientX, e.clientY]; goes(performance.now()); },
+      onPointerUp: ends, onPointerCancel: ends, onContextMenu: (e: MouseEvent) => e.preventDefault(),
+      onClickCapture: (e: MouseEvent) => { if (touch.current && touch.current.does !== "tap") e.stopPropagation(); },
+    } : { onPointerMove: (e: PointerEvent) => { if (e.pointerType === "mouse") pushed(e.movementX, e.movementY); } },
+  };
+};
 /** Held open by one button: what he has, what he rides and what he plays. */
 export const Wheel = () => {
   const now = useView("wheel"), quick = useView("quick"), pad = useView("device") === "pad", finger = useView("device") === "touch", round = useRef<HTMLDivElement>(null), [room, fit] = useFit(now !== null);
   useView("hand");
+  const { place, hears } = useFinger(finger, round);
   if (!now) return null;
   const { says } = pages[now.page], slots = slotsOf(now.page), s = now.at === null ? null : slots[now.at], { size, far } = discs(slots.length);
   return (
-    <div role="menu" aria-label="Quick wheel" className="fixed inset-0 z-30 flex cursor-none flex-col items-center justify-center gap-3 bg-black/30 text-foreground pt-[max(.75rem,env(safe-area-inset-top))] pr-[max(.75rem,var(--side-r))] pb-[max(.75rem,env(safe-area-inset-bottom))] pl-[max(.75rem,var(--side-l))] thumbs:low:flex-row backdrop-blur-md transition-opacity duration-120 starting:opacity-0" onPointerMove={(e) => { if (e.pointerType === "mouse") pushed(e.movementX, e.movementY); }}
-      onClick={(e) => { const r = finger ? round.current?.getBoundingClientRect() : null; if (!r) { wheel.take(); return; } const x = (e.clientX - r.left) / r.width * 2 - 1, y = 1 - (e.clientY - r.top) / r.height * 2, off = Math.hypot(x, y) * ACROSS / 2; if (off < HUB - 12 || off > ACROSS / 2 + 12) wheel.shut(); else wheel.tapped(x, y); }}
+    <div role="menu" aria-label="Quick wheel" className="fixed inset-0 z-30 flex touch-none select-none [-webkit-touch-callout:none] cursor-none flex-col items-center justify-center gap-3 bg-black/30 text-foreground pt-[max(.75rem,env(safe-area-inset-top))] pr-[max(.75rem,var(--side-r))] pb-[max(.75rem,env(safe-area-inset-bottom))] pl-[max(.75rem,var(--side-l))] thumbs:low:flex-row backdrop-blur-md transition-opacity duration-120 starting:opacity-0" {...hears}
+      onClick={(e) => { if (!finger) { wheel.take(); return; } const [x, y] = place([e.clientX, e.clientY]), off = Math.hypot(x, y) * ACROSS / 2; if (off < HUB - 12 && s) wheel.take(); else if (off < HUB - 12 || off > ACROSS / 2 + 12) wheel.shut(); else wheel.tapped(x, y); }}
       onWheel={(e) => { if (e.timeStamp - turned > REST && Math.abs(e.deltaY) > 2) { turned = e.timeStamp; wheel.turn(Math.sign(e.deltaY)); } }}>
       <div className="flex max-w-full shrink-0 items-center gap-2">
       {!finger && <Turn action={pad ? "wheel" : "lastpage"} on={!(pad && now.by === "wheel")} />}
@@ -109,7 +134,7 @@ export const Wheel = () => {
             </span>
           );
         })}
-        <div className="absolute inset-0 m-auto flex size-50 flex-col items-center justify-center rounded-full px-3 text-center"><Hub s={s} says={says} /></div>
+        <div className="absolute inset-0 m-auto flex size-50 flex-col items-center justify-center rounded-full px-3 text-center"><Hub s={s} says={says} hint={finger && !slots.every(sceneAt)} /></div>
       </div>
       </div></div>
       </div>
