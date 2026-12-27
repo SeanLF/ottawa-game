@@ -208,3 +208,13 @@ test("meeting clothes survive achievements and merge across tabs without adding 
   assert.deepEqual(saved.met, ["guard", "mountie"]);
   assert.deepEqual(saved.won, { one: 10 });
 });
+
+test("an achievement whose line names the hour is won in that hour only", () => {
+  const names = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven"];
+  const said = feats.flatMap((f) => {
+    const [, word] = /\bIt's (\w+) in the morning\b/i.exec(f.line) ?? [];
+    return word ? [{ id: f.id, hours: f.when.hours, hour: names.indexOf(word.toLowerCase()) + 1 }] : [];
+  });
+  assert.ok(said.length > 0);
+  for (const { id, hours, hour } of said) assert.deepEqual(hours, [hour, hour + 1], id);
+});
