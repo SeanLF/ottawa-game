@@ -31,6 +31,15 @@ export const readings: { name: string; says: string; head?: true; starts?: true;
   { name: "version", says: "Version", starts: true, of: () => version },
   { name: "felt", says: "Vibration", of: () => felt.slice(0, 1).map((f) => `${f.cause} ${Math.round((performance.now() - f.at) / 1000)} s ago`).join("") },
 ];
+/** The same for a phone, where they stand over the city: every number brings its unit and needs no name before it. */
+export const brief: { name: string; says: string; of: (n: Now) => string }[] = [
+  { name: "brief script", says: "ms script", of: (n) => n.cpu.toFixed(1) },
+  { name: "brief triangles", says: "tris", of: (n) => short.format(n.triangles) },
+  { name: "brief blocks", says: "blocks", of: (n) => `${n.blocks}${n.growing ? ` + ${n.growing}` : ""}` },
+  { name: "brief calls", says: "draws", of: (n) => whole.format(n.calls) },
+  { name: "brief built", says: "s a block", of: (n) => (n.built / 1000).toFixed(1) },
+  { name: "brief version", says: "", of: () => version },
+];
 export const stats = (renderer: WebGLRenderer, facts: () => Facts) => {
   const core = new StatsProfiler({ logsPerSecond: 4 }), frames = new Float32Array(SPAN);
   let head = 0, last = performance.now(), told = 0;
@@ -56,7 +65,7 @@ export const stats = (renderer: WebGLRenderer, facts: () => Facts) => {
   const tell = () => {
     const { fps, cpu } = core.getData(), { render, memory } = renderer.info, sorted = Float32Array.from(frames).filter((v) => v > 0).sort();
     const own = facts(), now: Now = { ...own, fps: own.finished ?? fps, cpu, worst: sorted[Math.floor(sorted.length * 0.99)] ?? 0, wide: renderer.domElement.width, high: renderer.domElement.height, triangles: render.triangles, calls: render.calls, shapes: memory.geometries, textures: memory.textures };
-    for (const r of readings) if (live.has(r.name)) say(r.name, r.of(now));
+    for (const r of [...readings, ...brief]) if (live.has(r.name)) say(r.name, r.of(now));
   };
   return {
     cycle,
