@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { attribute, cameraPosition, dot, float, mix, mod, normalize, smoothstep, step, uniform, vec3 } from "three/tsl";
 import { billboard } from "../draw/blocks/billboard.ts";
 import { now } from "../draw/blocks/now.ts";
-import { patch, uni } from "../core/core";
+import { patch } from "../core/core";
 import { GRID, LETTERS, page } from "./ink";
 import { clocks, PHASES } from "./phases";
 
@@ -99,16 +99,3 @@ const glowing = () => {
   });
 };
 export const flare = glowing();
-export const pool = new THREE.ShaderMaterial({
-  transparent: true,
-  depthWrite: false,
-  blending: THREE.AdditiveBlending,
-  polygonOffset: true,
-  polygonOffsetFactor: -6,
-  polygonOffsetUnits: -12,
-  uniforms: { uNight: uni.uNight },
-  vertexShader:
-    "attribute vec4 tone; varying vec2 p; varying vec4 hue; void main() { p = position.xz * 2.0; hue = tone; gl_Position = projectionMatrix * viewMatrix * instanceMatrix * vec4(position, 1.0); }",
-  fragmentShader:
-    "uniform float uNight; varying vec2 p; varying vec4 hue; void main() { float r = 1.0 - min(1.0, length(p)); gl_FragColor = vec4(hue.rgb * hue.a * r * r * 0.46 * uNight, 1.0); }",
-});

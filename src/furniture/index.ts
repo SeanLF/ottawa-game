@@ -181,7 +181,7 @@ export const furniture = async (
     forgets(key);
     stale = guests.delete(key) || stale;
   };
-  let last = { x: 1e9, y: 1e9, lift: 0, wave: 0, month: 0, night: false, old: false },
+  let last = { x: 1e9, y: 1e9, lift: 0, wave: 0, month: 0, old: false },
     stale = true,
     shown = 0,
     turns = 0;
@@ -234,25 +234,22 @@ export const furniture = async (
     }
     const wave = oldWave() ? -uni.uFront.value.z : Math.min(WIDEST, uni.uWave.value.z),
       { month } = world.get(),
-      night = uni.uNight.value > 0.03,
       old = past();
     if (
       !stale &&
       wave === last.wave &&
       month === last.month &&
-      night === last.night &&
       old === last.old &&
       Math.hypot(me.x - last.x, me.y - last.y, me.lift - last.lift) < MOVED
     )
       return;
-    last = { x: me.x, y: me.y, lift: me.lift, wave, month, night, old };
+    last = { x: me.x, y: me.y, lift: me.lift, wave, month, old };
     stale = false;
     shown = set.show(
       [...up.values(), ...Array.from(guests.values(), (g) => g.groups), [...lying]].flat(),
       me.x,
       me.y,
       me.lift,
-      night,
       there,
     );
   };
