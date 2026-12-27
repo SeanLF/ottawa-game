@@ -11,35 +11,42 @@ format=$(git log --format=%H --grep='^Format-Commit: yes$' "$target" | tail -1)
   echo "catch-up: commit first" >&2
   exit 1
 }
-if ! git merge-base --is-ancestor "$format" HEAD; then
-  if ! git merge-base --is-ancestor "$format^" HEAD; then
-    git merge --no-edit "$format^" || {
-      echo "catch-up: settle these real conflicts, commit, and run it again" >&2
-      exit 1
-    }
-  fi
-  sh tools/format.sh
-  git add -u
-  git diff --cached --quiet || git commit --no-verify -qm "style: format this lane, because main is formatted"
-  git merge -s ours -m "chore: count the format commit as merged, because this lane is formatted the same way" "$format"
+if git merge-base --is-ancestor "$format" HEAD; then
+  exec git merge --no-edit "$target"
 fi
+git merge-base --is-ancestor "$format^" HEAD || git merge --no-edit "$format^" || {
+  echo "catch-up: settle these real conflicts, commit, and run it again" >&2
+  exit 1
+}
 room=$(mktemp -d)
-trap 'rm -rf "$room"' EXIT
+trap 'git worktree remove --force "$room/base" 2>/dev/null || true; rm -rf "$room"' EXIT
 git show "$target:tools/move.ts" >"$room/move.ts"
 git show "$target:tools/moved.json" >"$room/moved.json"
-node "$room/move.ts"
-sh tools/format.sh
-git add -A
-git diff --cached --quiet || git commit --no-verify -qm "refactor: move this lane's files as main did, because the merge then sees the same names"
-git merge --no-edit "$target" || {
-  git checkout --theirs -- tools/comments-most.json .dependency-cruiser-known-violations.json 2>/dev/null || true
-  git add tools/comments-most.json .dependency-cruiser-known-violations.json
-  [ -z "$(git ls-files -u)" ] || {
-    echo "catch-up: settle these real conflicts and commit" >&2
-    exit 1
-  }
-  git commit --no-edit
+follow() {
+  sh tools/format.sh >/dev/null
+  git add -A
+  node "$room/move.ts"
+  sh tools/format.sh >/dev/null
+  git add -A
+  git diff --cached --quiet || git commit --no-verify -qm "refactor: format and move this lane's files as main did, because the merge then sees the same names"
 }
-node tools/move.ts
-sh tools/format.sh
-git diff --quiet HEAD || git commit -qam "refactor: follow the files that moved, because this lane still named their old places"
+modules=$(cd node_modules && pwd -P)
+git worktree add -q --detach "$room/base" "$format^"
+(cd "$room/base" && ln -s "$modules" node_modules && follow)
+base=$(git -C "$room/base" rev-parse HEAD)
+follow
+clean=0
+git merge-tree --write-tree --name-only --merge-base="$base" HEAD "$target" >"$room/said" || clean=$?
+[ "$clean" -le 1 ] || {
+  cat "$room/said" >&2
+  exit 1
+}
+git merge -q -s ours --no-commit "$target"
+git read-tree -u --reset "$(head -1 "$room/said")"
+for list in tools/comments-most.json .dependency-cruiser-known-violations.json; do git checkout -q "$target" -- "$list"; done
+left=$(git grep -l '^<<<<<<< ' || true)
+[ -z "$left" ] || {
+  printf 'catch-up: settle these real conflicts and commit:\n%s\n' "$left" >&2
+  exit 1
+}
+git commit --no-verify -qm "Merge $target, formatted and moved"
