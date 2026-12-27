@@ -13,7 +13,7 @@
   "siren-red": { "block": "billboard", "mask": "soft", "blend": "add", "day": [2.4, 0.12, 0.1], "night": [2.4, 0.12, 0.1], "opacity": 1, "least": 0, "order": 13 },
   "siren-blue": { "block": "billboard", "mask": "soft", "blend": "add", "day": [0.12, 0.4, 2.4], "night": [0.12, 0.4, 2.4], "opacity": 1, "least": 0, "order": 13 },
   "beacon": { "block": "billboard", "mask": "soft", "blend": "add", "day": [1.6, 0.7, 0.07], "night": [2.6, 1.15, 0.11], "opacity": 1, "least": 0, "order": 13 },
-  "lamp-pool": { "block": "patch", "mask": "soft", "blend": "add", "day": [0.018, 0.011, 0.005], "night": [0.42, 0.28, 0.13], "opacity": 1, "least": 0, "order": 12 },
+  "lamp-pool": { "block": "patch", "mask": "pool", "blend": "add", "day": [0, 0, 0], "night": [0.3, 0.3, 0.3], "opacity": 1, "least": 0, "order": 12 },
   "signal-glow": { "block": "billboard", "mask": "soft", "blend": "add", "day": [2, 2, 2], "night": [2, 2, 2], "opacity": 1, "least": 0, "order": 13 },
   "gas-halo": { "block": "billboard", "mask": "soft", "blend": "add", "day": [0.9, 0.9, 0.9], "night": [1.3, 1.3, 1.3], "opacity": 1, "least": 0, "order": 13 }
 }

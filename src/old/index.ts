@@ -145,7 +145,7 @@ export const old = (
     short = many(pole(false), MOST.poles, "span poles"),
     glow = new THREE.InstancedMesh(
       new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2),
-      onGround("lamp-pool", {}).material,
+      onGround("lamp-pool", { tint: vec3(1, 0.62, 0.28) }).material,
       MOST.lamps,
     ),
     hue = new THREE.Color(look.lamps.colour);

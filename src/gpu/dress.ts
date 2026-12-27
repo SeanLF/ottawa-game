@@ -29,6 +29,7 @@ import { alive } from "./rest";
 import * as shapes from "./shapes";
 import { groundSkin, houseSkins, painted, paneSkin, pavingSkin, sortOf, stoneSkin, thingSkin } from "./skins";
 import type { World } from "./skins";
+import { oldHere } from "./years";
 
 type F = Node<"float">;
 type V3 = Node<"vec3">;
@@ -148,7 +149,7 @@ const makers = (world: World) => {
             : key === "track"
               ? among(three("way").z, TRACK)
               : tar;
-      return stoneSkin(world, "asphalt", base as V3, 0.9);
+      return stoneSkin(world, "asphalt", mix(base, vec3(0.215, 0.176, 0.13), oldHere()) as unknown as V3, 0.9);
     },
     paving: (key: string) => pavingSkin(world, key.slice("paving ".length) as Pattern),
     house: (key: string) => {
@@ -191,7 +192,7 @@ const makers = (world: World) => {
       m.emissiveNode = ink.rgb
         .mul(is(code, 5))
         .mul(vec3(1, 0.78, 0.48))
-        .mul(world.night.mul(2.4));
+        .mul(world.night.mul(0.3));
       m.positionNode = shapes.unsnowed();
       return m;
     },
@@ -310,13 +311,17 @@ const makers = (world: World) => {
     line: (key: string) => {
       const m = painted(world, vec3(0.62, 0.61, 0.58), 0.75);
       Object.assign(m, { polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 });
-      if (key === "line") return m;
+      if (key === "line") {
+        m.colorNode = vec4(m.colorNode as V3, step(oldHere(), 0.5));
+        m.alphaTest = 0.5;
+        return m;
+      }
       const v = varying(four("mark")),
         kind = v.w.add(0.5).floor().mod(8),
         long = is(kind, 2).mul(step(0.333, v.z.div(9).fract())),
         short = is(kind, 5).mul(step(0.5, v.z.div(1.2).fract())),
         ink = step(v.x.abs(), v.y).mul(long.add(short).oneMinus()).mul(step(kind, 6.5));
-      m.colorNode = vec4(m.colorNode as V3, ink);
+      m.colorNode = vec4(m.colorNode as V3, ink.mul(step(oldHere(), 0.5)));
       m.alphaTest = 0.5;
       return m;
     },
@@ -337,7 +342,7 @@ const makers = (world: World) => {
         seen = ofObject.picture("uCovers", vec2(at.x.div(ACROSS), at.y.div(DOWN).oneMinus())) as unknown as V4,
         from = mix(mix(on.length(), max(on.x.abs(), on.y.abs().mul(1.32)), drain), float(0), stud),
         m = new Stuff({ roughness: 0.6, alphaTest: 0.5 });
-      m.colorNode = vec4(seen.rgb, step(from, 1));
+      m.colorNode = vec4(seen.rgb, step(from, 1).mul(step(oldHere(), 0.5)));
       Object.assign(m, { polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 });
       return m;
     },

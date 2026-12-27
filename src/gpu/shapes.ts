@@ -25,6 +25,7 @@ import {
 } from "three/tsl";
 import { uni } from "../core/core";
 import { ofObject } from "./own";
+import { oldAt } from "./years";
 
 type F = Node<"float">;
 type V2 = Node<"vec2">;
@@ -147,8 +148,9 @@ export const lifted = (): V3 =>
   placed(() => {
     const how = row("how"),
       who = row("who"),
-      when = who.y.sub(step(7.5, who.y).mul(8)),
-      gone = step(1.5, when);
+      later = step(7.5, who.y),
+      when = who.y.sub(later.mul(8)),
+      gone = step(1.5, when).max(later.mul(step(0.5, oldAt(attribute<"vec2">("mid", "vec2")))));
     return {
       at: positionGeometry.add(vec3(0, how.w.sub(gone.mul(GONE * 2)), 0)),
       up: normalGeometry,

@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { attribute, step } from "three/tsl";
+import { attribute } from "three/tsl";
 import { patch } from "../draw/blocks/patch.ts";
 import { pinned } from "../draw/blocks/billboard.ts";
 import { ink, NONE } from "./ink";
@@ -31,7 +31,10 @@ interface Bed {
 const START = 32,
   LIGHT = {
     [FLARE]: flare,
-    [POOL]: patch("lamp-pool", { shows: step(0.001, attribute<"vec4">("tone", "vec4").w) }),
+    [POOL]: patch("lamp-pool", {
+      tint: attribute<"vec4">("tone", "vec4").rgb,
+      shows: attribute<"vec4">("tone", "vec4").w.max(0),
+    }),
   } as const,
   isLight = (shape: string): shape is keyof typeof LIGHT => shape in LIGHT;
 export const stage = (scene: THREE.Scene, shapes: Map<string, Shape>) => {

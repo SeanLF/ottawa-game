@@ -17,12 +17,13 @@ import { STYLES } from "../contracts/city.ts";
 const NOW = new Date(2026, 0, 1);
 
 test("the listed cities, trait by trait", () => {
-  const has = (trait: keyof typeof CITIES.today) => LISTED.map((s) => CITIES[s][trait]);
+  const own = LISTED.filter((s) => !CITIES[s].like);
+  const has = (trait: keyof typeof CITIES.today) => own.map((s) => CITIES[s][trait]);
   assert.deepEqual(
     [STYLES, LISTED],
     [
       ["today", "solarpunk", "cyberpunk", "old", "nordic"],
-      ["today", "solarpunk", "cyberpunk", "old"],
+      ["today", "solarpunk", "cyberpunk", "old", "nordic"],
     ],
   );
   assert.deepEqual(

@@ -1,9 +1,9 @@
 import { shows } from "../cities/city";
-import { uni } from "./core";
+import { me, uni } from "./core";
 import { beforeFront } from "../draw/wave";
 import { world } from "./world";
 
-export const past = (x?: number, y?: number): boolean => {
+export const past = (x: number = me.x, y: number = me.y): boolean => {
   const { value: edge } = uni.uFront;
   if (!edge.w) return shows(world.get().style, "old");
   const { y: from, z: to } = uni.uOld.value;

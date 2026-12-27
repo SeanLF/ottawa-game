@@ -14,6 +14,7 @@ import { live } from "./shapes";
 import { air, moodOf, sky } from "./sky";
 import { standIn } from "./standin";
 import { whole } from "./whole";
+import { oldHere } from "./years";
 
 type Frame = Picture<THREE.Scene, THREE.PerspectiveCamera>;
 type City = CityView<THREE.Scene, THREE.PerspectiveCamera>;
@@ -125,7 +126,22 @@ export const begin = async (canvas: HTMLCanvasElement) => {
         busy = false;
       });
   };
+  const next: { size: readonly [number, number] | null; ratio: number | null } = { size: null, ratio: null },
+    fit = (): void => {
+      if (next.ratio !== null) real.setPixelRatio(next.ratio);
+      if (next.size) real.setSize(...next.size);
+      next.size = next.ratio = null;
+    };
+  Object.assign(renderer, {
+    setSize: (wide: number, high: number) => {
+      next.size = [wide, high];
+    },
+    setPixelRatio: (ratio: number) => {
+      next.ratio = ratio;
+    },
+  });
   const paint = (views: Frame): void => {
+    fit();
     const [{ scene, camera }] = views,
       { overrideMaterial, background } = scene,
       { mask } = camera.layers;
@@ -179,7 +195,7 @@ export const begin = async (canvas: HTMLCanvasElement) => {
   Object.assign(real.shadowMap, { enabled: true, type: THREE.PCFShadowMap });
   const heaven = sky(real),
     noise = blotches(real);
-  real.dress = dresser({ noise, land: null, night: air.night });
+  real.dress = dresser({ noise, land: null, night: air.night, snow: live.season.x, old: oldHere });
   behind();
   setTimeout(() => {
     console.info("not drawn on WebGPU:", JSON.stringify(missing()));
