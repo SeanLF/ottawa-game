@@ -4,7 +4,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { texture, uv } from "three/tsl";
 import { type Kind, plain } from "../../src/people/bodies";
 import { sheet } from "../../src/people/closet";
-import { Stuff } from "./light.ts";
+import { Stuff } from "../../src/gpu/light.ts";
 import { posed } from "./pose.ts";
 import spots from "./people.json";
 

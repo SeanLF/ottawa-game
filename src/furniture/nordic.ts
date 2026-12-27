@@ -10,7 +10,6 @@ const DARK = "#23272b",
   AMBER = 8,
   GREEN = 9,
   WALKER = 15;
-/** How high the middle of a head, of a walk head, of the bicycle head and of the button are. */
 export const HEIGHTS = { head: 3, walk: 2.45, bike: 1.5, button: 1 } as const;
 const rod = (r: number, high: number, code: string, fine: boolean): BufferGeometry =>
   painted(new CylinderGeometry(r, r, high, fine ? 14 : 6).translate(0, high / 2, 0), code);

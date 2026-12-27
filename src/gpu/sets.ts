@@ -1,17 +1,17 @@
 import * as THREE from "three/webgpu";
 import type { Node } from "three/webgpu";
 import { Fn, mx_fractal_noise_float, positionWorld, texture, uv, vec2, vec3, vec4 } from "three/tsl";
-import told from "../skins/told.json";
+import told from "./scans/told.json";
 
 export type Name = keyof typeof told.skins;
-const files = import.meta.glob<string>("../skins/*.webp", { eager: true, query: "?url", import: "default" }),
+const files = import.meta.glob<string>("./scans/*.webp", { eager: true, query: "?url", import: "default" }),
   loader = new THREE.TextureLoader(),
   had = new Map<string, Promise<THREE.Texture>>(),
   FINE = 8;
 export const picture = (name: string, colour: boolean): Promise<THREE.Texture> => {
   const was =
     had.get(name) ??
-    loader.loadAsync(files[`../skins/${name}.webp`]).then((t) =>
+    loader.loadAsync(files[`./scans/${name}.webp`]).then((t) =>
       Object.assign(t, {
         wrapS: THREE.RepeatWrapping,
         wrapT: THREE.RepeatWrapping,

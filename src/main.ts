@@ -213,6 +213,7 @@ import { PUBLIC, way } from "./core/ways.ts";
 
 const canvas = document.querySelector<HTMLCanvasElement>("#view");
 if (!canvas) throw new Error("no #view");
+const gpu = ask.has("gpu") ? await import("./gpu").then((m) => m.begin(canvas)) : null;
 const beat = pace(
     canvas,
     Number(ask.get("hz") ?? 60),
@@ -220,15 +221,17 @@ const beat = pace(
       phone && !ask.has("hz") && ["automatic", "low"].includes(detailChoice())
         ? Number(ask.get("most") ?? (ask.has("page") ? 30 : 60))
         : null,
-    (phone && !ask.has("page")) || ask.has("direct") || Number(ask.get("hz")) > 60,
+    !gpu && ((phone && !ask.has("page")) || ask.has("direct") || Number(ask.get("hz")) > 60),
     { deep: Number(ask.get("deep") ?? 3), kick: Number(ask.get("kick") ?? 0) },
   ),
-  renderer = new THREE.WebGLRenderer({
-    canvas: beat.surface,
-    antialias: true,
-    stencil: true,
-    powerPreference: "high-performance",
-  }),
+  renderer =
+    gpu?.renderer ??
+    new THREE.WebGLRenderer({
+      canvas: beat.surface,
+      antialias: true,
+      stencil: true,
+      powerPreference: "high-performance",
+    }),
   { most, low: least } = !phone
     ? { most: Math.min(devicePixelRatio, 2), low: 1 }
     : fell
@@ -259,7 +262,7 @@ const camera = new THREE.PerspectiveCamera(68, 1, 0.12, 2600),
 lifts(renderer);
 scene.add(life);
 renderer.setPixelRatio(sharp);
-const heaven = sky(renderer, scene),
+const heaven = gpu?.sky(scene) ?? sky(renderer, scene),
   flakes = snowfall(scene),
   drops = rainfall(scene),
   day = daylight(heaven, still),
@@ -410,7 +413,7 @@ const land = terrain(blocks, {
   }),
   props = standing(scene, land, () => world.get().month);
 const frost = winter(renderer, scene, land, { deck: (x, y) => deckAt(x, y), people: () => crowd.now?.people ?? [] });
-const seen = look(renderer, scene, stand, day.light);
+const seen = gpu?.look(day.light, heaven.sun) ?? look(renderer, scene, stand, day.light);
 const laid = json<{ decks: Deck[] }>(way("/bridges")).then((l) => {
   decks.push(...l.decks);
   for (const d of decks) lay(d, younger(d));
@@ -1042,8 +1045,8 @@ let paved: ReturnType<typeof import("./paving").paving> | null = null,
 const rehouse = (): void => {
   const { houses, paving } = cityOf(world.get().style);
   if (houses) market ??= HOUSES[houses]();
-  if (paving)
-    paver ??= import("./paving").then((m) => {
+  if (paving && !paver)
+    paver = import("./paving").then((m) => {
       paved = m.paving(scene, blocks);
     });
 };

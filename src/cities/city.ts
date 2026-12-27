@@ -19,10 +19,10 @@ const says = z.string().min(1);
 export const city = z.strictObject({
   /** A city whose rows it takes wherever a table has none of its own. */ like: says.optional(),
   streets: z.enum(STREETS),
-  /** The generator that rebuilds its houses; null keeps those of Ottawa. */ houses: z.enum(["nordic"]).nullable(),
-  /** Can be turned to and chosen; one that is not is reached by its address only. */ listed: z.boolean(),
+  houses: z.enum(["nordic"]).nullable(),
+  listed: z.boolean(),
   paving: plan.nullable(),
-  /** The set of its traffic lights and street signs. */ street: z.enum(["ottawa", "nordic"]),
+  street: z.enum(["ottawa", "nordic"]),
   scene: z.enum(["neon", "old"]).nullable(),
   /** The year it is; null is now. */ year: z.int().nullable(),
   engines: z.boolean(),
@@ -51,7 +51,6 @@ export const CITIES = Object.fromEntries(Object.entries(table).map(([id, row]) =
   City
 >;
 export const cityOf = (style: Id): City => CITIES[style];
-/** The cities he can turn through. */
 export const LISTED = STYLES.filter((id) => CITIES[id].listed);
 /** The row of a table that is keyed by city: its own, else that of the city it is like. */
 export const pick = <T>(rows: Partial<Record<string, T>>, style: string): T | undefined =>

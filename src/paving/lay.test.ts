@@ -15,7 +15,6 @@ const area = (at: number[] = []) => {
     sum += ((at[k + 2] - at[k]) * (at[k + 5] - at[k + 1]) - (at[k + 4] - at[k]) * (at[k + 3] - at[k + 1])) / 2;
   return sum;
 };
-/** A road up to x = 3, a sidewalk for two metres beside it, and hard ground beyond. */
 const street: Ground = (x) => [3 - x, Math.min(x - 3, 5 - x), 1];
 
 test("each surface gets its pattern, cut at the kerb and facing up", () => {

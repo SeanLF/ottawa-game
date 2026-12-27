@@ -5,12 +5,12 @@ import { light } from "../../src/sky/light";
 import { world as clock } from "../../src/core/world";
 import { area } from "../area.ts";
 import { dresser, piecesOf } from "../plain.ts";
-import { bounced, caught, hourOf, hazy, kept, mirror, sky, sunlight } from "./light.ts";
+import { bounced, caught, hourOf, hazy, kept, mirror, sky, sunlight } from "../../src/gpu/light.ts";
 import { crowd } from "./crowd.ts";
-import { pipe } from "./pipe.ts";
+import { pipe } from "../../src/gpu/pipe.ts";
 import { landOf, settle, stalls, things, town, type Town } from "./place.ts";
-import { blotches, evenly } from "./sets.ts";
-import { lightsUp, scans, type World } from "./skins.ts";
+import { blotches, evenly } from "../../src/gpu/sets.ts";
+import { lightsUp, scans, type World } from "../../src/gpu/skins.ts";
 import { grown } from "./trees.ts";
 import { fog, mix, positionLocal, vec3 } from "three/tsl";
 
@@ -265,7 +265,7 @@ for (let k = 0; k < 8; k += 1) {
   await done();
 }
 let last = performance.now();
-renderer.setAnimationLoop((now) => {
+void renderer.setAnimationLoop((now) => {
   if (ask.has("hold")) return;
   const step = Math.min(0.1, (now - last) / 1000) * (held.has("ShiftLeft") ? RUN : PACE * 1.6);
   last = now;

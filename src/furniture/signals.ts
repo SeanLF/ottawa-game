@@ -71,7 +71,6 @@ export const signalParts = ({ poles, beams, heads, names = [], dark = [] }: Sign
 };
 export const signalStands = ({ poles }: Signals): Stand[] =>
   poles.map(([x, y, size]) => ({ x, y, r: POLES[size][1], city: 1, months: ALWAYS }));
-/** Slim poles at the kerb with small heads on them: the same places and phases, and nothing over the road. */
 const slim = ({ poles, heads, names = [] }: Signals): Part[] => {
   const part = (more: Partial<Part> & Pick<Part, "shape" | "x" | "y">): Part => ({
       up: 0,
@@ -113,7 +112,6 @@ const slim = ({ poles, heads, names = [] }: Signals): Part[] => {
     }),
   ];
 };
-/** The sets of street fronts a city may ask for: how its lights are built, and what stands in for the shapes of the streets. */
 export const FRONTS: Record<"ottawa" | "nordic", { signals: (of: Signals) => Part[]; as: Record<string, string> }> = {
   ottawa: { signals: signalParts, as: {} },
   nordic: { signals: slim, as: { sign_post: "nordic_post", street_blade: "nordic_blade" } },

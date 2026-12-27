@@ -96,7 +96,6 @@ const joined = (lists: Float32Array[]): Float32Array => {
   return all;
 };
 
-/** The paving of the city he is in, over the ground of the blocks: one mesh for each pattern, however many blocks it covers. */
 export const paving = (scene: THREE.Scene, blocks: Map<string, Block>) => {
   const made = new Map<Block, Made | null>(),
     meshes = new Map<Pattern, THREE.Mesh>(),

@@ -20,8 +20,8 @@ import {
   vec2,
   vec3,
 } from "three/tsl";
-import type { Skin } from "../../src/nordic/soup.ts";
-import type { Pattern } from "../../src/paving/plan.ts";
+import type { Skin } from "../nordic/soup.ts";
+import type { Pattern } from "../paving/plan.ts";
 import { Glazing, Stuff } from "./light.ts";
 import { evenly, scan, type Scan, spots, type Name } from "./sets.ts";
 

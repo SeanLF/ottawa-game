@@ -17,7 +17,7 @@ import {
 } from "three/tsl";
 import { CSMShadowNode } from "three/addons/csm/CSMShadowNode.js";
 import { LightProbeGrid } from "three/addons/lighting/LightProbeGrid.js";
-import told from "../skins/told.json";
+import told from "./scans/told.json";
 import { picture } from "./sets.ts";
 
 export type Hour = "noon" | "evening" | "night";
@@ -86,16 +86,23 @@ class Mirror extends THREE.LightingNode {
     radiance.addAssign(pmremTexture(mirror.map, reflectVector, roughness).mul(mirror.much) as unknown as Node<"vec3">);
   }
 }
-const mirrors = <T extends new (...a: any[]) => THREE.NodeMaterial>(Base: T) =>
-  class extends Base {
-    setupEnvironment(): never {
-      return new Mirror() as never;
-    }
-  };
-export class Stuff extends mirrors(THREE.MeshStandardNodeMaterial) {}
-export class Glazing extends mirrors(THREE.MeshPhysicalNodeMaterial) {}
-export class Leaf extends mirrors(THREE.MeshSSSNodeMaterial) {}
-const saved = import.meta.glob<string>("../skins/*.light", { eager: true, query: "?url", import: "default" });
+const reflecting = (): never => new Mirror() as never;
+export class Stuff extends THREE.MeshStandardNodeMaterial {
+  override setupEnvironment(): never {
+    return reflecting();
+  }
+}
+export class Glazing extends THREE.MeshPhysicalNodeMaterial {
+  override setupEnvironment(): never {
+    return reflecting();
+  }
+}
+export class Leaf extends THREE.MeshSSSNodeMaterial {
+  override setupEnvironment(): never {
+    return reflecting();
+  }
+}
+const saved = import.meta.glob<string>("./scans/*.light", { eager: true, query: "?url", import: "default" });
 const finished = (renderer: THREE.WebGPURenderer): Promise<void> =>
   (renderer.backend as unknown as { device: GPUDevice }).device.queue.onSubmittedWorkDone();
 const volume = (
@@ -117,7 +124,7 @@ export const bounced = async (
   fresh: boolean,
   tell: (text: string) => void,
 ): Promise<LightProbeGrid[]> => {
-  const url = fresh ? undefined : saved[`../skins/${name}.light`],
+  const url = fresh ? undefined : saved[`./scans/${name}.light`],
     stored = url ? new Uint16Array(await (await fetch(url)).arrayBuffer()) : null,
     grids: LightProbeGrid[] = [];
   let from = 0;

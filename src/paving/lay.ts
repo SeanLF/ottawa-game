@@ -1,7 +1,6 @@
 import { within } from "../stone/zones.ts";
 import type { Pattern, Plan, Surface } from "./plan.ts";
 
-/** Metres from a place to the edge of the road and of the sidewalk, positive on them, and whether the ground there is hard. */
 export type Ground = (x: number, y: number) => [road: number, walk: number, hard: number];
 type Corner = [x: number, y: number, road: number, walk: number, hard: number];
 export const GUTTER = 0.45,
@@ -25,7 +24,6 @@ const CUTS: Record<Surface, ((c: Corner) => number)[]> = {
   square: [(c) => -c[2], (c) => -c[3], (c) => c[4]],
   verge: [(c) => -c[2], (c) => -c[3], (c) => -c[4]],
 };
-/** The triangles of each pattern in a square of ground, as x and y in turn, turning left. */
 export const laid = (
   { districts, rows }: Plan,
   x0: number,
