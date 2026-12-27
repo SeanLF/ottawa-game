@@ -1,7 +1,7 @@
 import * as THREE from "three/webgpu";
 import type { Node } from "three/webgpu";
 import { texture, textureLoad, uniform } from "three/tsl";
-import { pairOf } from "./kinds";
+import { pairOf } from "./kinds.ts";
 
 type Told = Record<string, { value: unknown } | undefined>;
 type Coloured = THREE.Material & { map?: THREE.Texture | null; color?: THREE.Color };
@@ -67,10 +67,10 @@ const value =
     (o.told[NAMES[name] ?? name]?.value as T | undefined) ?? or;
 export const ofObject = {
   map: (at: Node<"vec2">) =>
-    each(texture(WHITE, at), ({ of: { map } }) => (map && !map.isRenderTargetTexture ? map : WHITE)),
-  picture: (name: string, at: Node<"vec2">) => each(texture(DARK, at), value(name, DARK)),
+    each(texture(dot(255), at), ({ of: { map } }) => (map && !map.isRenderTargetTexture ? map : WHITE)),
+  picture: (name: string, at: Node<"vec2">) => each(texture(dot(0), at), value(name, DARK)),
   table: (name: string) => (at: Node<"ivec2">) =>
-    each(textureLoad(TABLE, at), value(name, TABLE)) as unknown as Node<"vec4">,
+    each(textureLoad(dot(0, THREE.FloatType), at), value(name, TABLE)) as unknown as Node<"vec4">,
   color: () => each(uniform(new THREE.Color()), (o) => o.color) as unknown as Node<"vec3">,
   pair: (name: string) =>
     each(uniform(new THREE.Vector2()), (o) => o.pairs[name] ?? value(name, NOWHERE)(o)) as unknown as Node<"vec2">,

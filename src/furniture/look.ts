@@ -91,8 +91,8 @@ const glowing = () => {
     place,
     size: far
       .mul(0.011)
-      .add(now.night.mul(0.9))
-      .add(0.55)
+      .add(now.night.mul(0.35))
+      .add(0.4)
       .mul(mix(float(1), float(0.45), walk)),
     tint: mix(lamp, sign, walk),
     shows: face.mul(smoothstep(25, 90, far).mul(0.1).add(0.03).add(lit)),

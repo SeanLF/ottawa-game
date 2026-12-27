@@ -51,6 +51,7 @@ const far = (): Node<"float"> => uv().sub(0.5).mul(2).length();
 export const masks: Record<Look["mask"], () => Node<"float">> = {
   soft: () => far().mul(far()).oneMinus().max(0).pow(2),
   pool: () => far().oneMinus().max(0).pow(2),
+  halo: () => far().oneMinus().max(0).pow(4),
   dot: () => smoothstep(0.4, 1, far()).oneMinus(),
   ring: () => smoothstep(0.5, 0.8, far()).mul(smoothstep(0.82, 0.98, far()).oneMinus()),
   cloud: () => {
