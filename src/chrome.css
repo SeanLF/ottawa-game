@@ -144,6 +144,8 @@
   color-scheme: dark;
   --foreground: #f5f5f7;
   --background: #1c1c1e;
+  --card: #2a2a2c;
+  --popover: #1c1c1e;
   --muted: #ffffff17;
   --muted-foreground: #c9c9cf;
   --border: #ffffff1f;
@@ -157,7 +159,7 @@
   --destructive: #ff7a70;
   color: var(--foreground);
 }
-:root[data-contrast="more"] .menu { --well: #0c0f12; --muted: #ffffff24; --muted-foreground: #f0f0f2; --border: #ffffff9e; --input: #ffffffb8; }
+:root[data-contrast="more"] .menu { --card: #101012; --popover: #101012; --well: #0c0f12; --muted: #ffffff24; --muted-foreground: #f0f0f2; --border: #ffffff9e; --input: #ffffffb8; }
 @keyframes springs { from { opacity: 0; scale: .4; transform: translate(calc(-1 * var(--x)), calc(-1 * var(--y))); } }
 .springs { animation: springs .17s var(--ease-sheet) var(--late) backwards; }
 @media (prefers-reduced-motion: reduce) { .springs { animation: none; } }
@@ -165,6 +167,8 @@
   color-scheme: light;
   --foreground: #1d1d1f;
   --background: #fff;
+  --card: #fff;
+  --popover: #fff;
   --muted: #0000000f;
   --muted-foreground: #56565b;
   --border: #0000001f;

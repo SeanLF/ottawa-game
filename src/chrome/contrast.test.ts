@@ -28,3 +28,7 @@ for (const [look, all] of Object.entries({ light, dark })) {
 test("in the dark a switch that is off shows where its knob is", () => {
   const back = over(shade(dark.popover), WHITE); assert.ok(contrast(shade(dark.knob), over(shade(dark.input), back)) >= 3);
 });
+for (const [name, block] of Object.entries({ menu: /\n\.menu \{([\s\S]*?)\n\}/, lit: /\n\.lit \{([\s\S]*?)\n\}/ })) test(`${name}: its panels are its own, so its text can be read on them in light and in dark`, () => {
+  const own = read(block.exec(css)?.[1]);
+  for (const panel of ["card", "popover", "background"]) for (const text of ["foreground", "muted-foreground"]) { const now = contrast(shade(own[text]), shade(own[panel] ?? assert.fail(`no --${panel}`))); assert.ok(now >= 4.5, `${text} on ${panel}: ${now.toFixed(2)}`); }
+});

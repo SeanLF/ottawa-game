@@ -26,6 +26,7 @@ import { rove, wayOf } from "./rove.ts";
 import { post } from "./toasts.ts";
 import { said, since } from "./said.ts";
 import { Palette } from "./palette";
+import { handheld } from "../detail/settings";
 import { aboutRow, EaseRows, WorldRows } from "./settings";
 import { makeSpec } from "./spec";
 import { Cap, Hint, useThumbs } from "./thumbs";
@@ -136,7 +137,7 @@ const Skills = () => {
 };
 const Helps = () => {
   const device = useView("device"), family = useView("family"), touchpad = useView("touchpad"), tab = useView("tab"), spec = useMemo(() => makeSpec(device === "touch", family, touchpad)("sheet"), [device, family, touchpad]);
-  return <>{device === "mouse" && tab === "pad" && <p className="mb-5 flex items-center gap-3 rounded-xl bg-muted px-4 py-3 text-[.9375rem] leading-5"><Sf name="gamecontroller.fill" className="size-5.5 shrink-0" />{words.pad}</p>}<Tricks /><Renderer spec={spec} registry={registry} /></>;
+  return <>{device === "mouse" && tab === "pad" && <p className="mb-5 flex items-center gap-3 rounded-xl bg-muted px-4 py-3 text-[.9375rem] leading-5"><Sf name="gamecontroller.fill" className="size-5.5 shrink-0" />{words.pad}</p>}{handheld && family === "playstation" && device === "pad" && tab === "pad" && <p className="mb-5 flex items-center gap-3 rounded-xl bg-muted px-4 py-3 text-[.9375rem] leading-5"><Sf name="speaker.slash.fill" className="size-5.5 shrink-0" />No sound from the iPad or iPhone? A cable sends it to the controller. Connect with Bluetooth instead.</p>}<Tricks /><Renderer spec={spec} registry={registry} /></>;
 };
 /** Each push in the menu may belong to the code. */
 const coded = (way: readonly [number, number]): void => { if (cheat.push(way)) post(cheat.on ? { title: "Everything, everywhere", line: "Every weapon and ride in every city. The same code takes it back.", symbol: "lock.open.fill" } : { title: "Back in its own time", line: "Each city shows only what it has.", symbol: "lock.fill" }); };
