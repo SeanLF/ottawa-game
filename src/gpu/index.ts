@@ -2,6 +2,7 @@ import * as THREE from "three/webgpu";
 import { uni } from "../core/core";
 import type { Light } from "../sky/light";
 import { dresser, missing } from "./dress";
+import { atMost, flight } from "./flight";
 import { once } from "./pipe";
 import { resting, type Inner, type Making } from "./rest";
 import { blotches } from "./sets";
@@ -22,6 +23,8 @@ class Renderer extends THREE.WebGPURenderer {
 const DEEP = 2,
   TELLS = 8000,
   AGAIN = 400,
+  PATIENCE = 1000,
+  SLOWEST = 10_000,
   PARTS = "ao traa bloom";
 export const begin = async (canvas: HTMLCanvasElement) => {
   const real = new Renderer({ canvas, antialias: false, powerPreference: "high-performance" }),
@@ -29,10 +32,16 @@ export const begin = async (canvas: HTMLCanvasElement) => {
   canvas.getContext("webgpu");
   await real.init();
   if (!("isWebGPUBackend" in real.backend)) throw new Error("this browser has no WebGPU");
-  const { queue } = (real.backend as unknown as { device: GPUDevice }).device,
+  const { device } = real.backend as unknown as { device: GPUDevice },
+    { queue } = device,
+    pictures = flight(DEEP, PATIENCE),
     renderer = standIn(real as THREE.WebGPURenderer);
-  let waiting = 0,
-    own: (ReturnType<typeof once> & { scene: THREE.Scene; camera: THREE.Camera }) | null = null,
+  void device.lost.then(({ reason, message }) => {
+    if (reason === "destroyed") return;
+    reportError(new Error(`graphics lost: ${message}`));
+    canvas.dispatchEvent(new Event("webglcontextlost"));
+  });
+  let own: (ReturnType<typeof once> & { scene: THREE.Scene; camera: THREE.Camera }) | null = null,
     busy = false,
     settled = false,
     from = 0,
@@ -81,8 +90,8 @@ export const begin = async (canvas: HTMLCanvasElement) => {
     camera.layers.enableAll();
     drawing(scene, camera).line.render();
     camera.layers.mask = mask;
-    void Promise.allSettled(coming)
-      .then(() => queue.onSubmittedWorkDone())
+    void atMost(Promise.allSettled(coming), SLOWEST)
+      .then(() => atMost(queue.onSubmittedWorkDone(), SLOWEST))
       .then(() => {
         settled = made === 0;
         busy = false;
@@ -107,17 +116,14 @@ export const begin = async (canvas: HTMLCanvasElement) => {
     },
     look: (light: () => Light, sun: THREE.DirectionalLight) => ({
       render: (scene: THREE.Scene, camera: THREE.Camera, _now: number, longer = 1): void => {
-        if (busy || waiting >= DEEP) return;
+        if (busy || pictures.full()) return;
         if (renderer.shadowMap.needsUpdate || late) sun.shadow.needsUpdate = true;
         renderer.shadowMap.needsUpdate = late = false;
         live.time.value = uni.uT.value;
         live.season.value.copy(uni.uSeason.value);
         real.toneMappingExposure = moodOf(light()).exposure * longer;
         drawing(scene, camera).line.render();
-        waiting += 1;
-        void queue.onSubmittedWorkDone().then(() => {
-          waiting -= 1;
-        });
+        pictures.send(queue.onSubmittedWorkDone());
       },
     }),
   };
