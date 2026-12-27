@@ -1,9 +1,8 @@
 import * as THREE from "three";
-import { attribute } from "three/tsl";
-import { patch } from "../draw/blocks/patch.ts";
 import { pinned } from "../draw/blocks/billboard.ts";
 import { ink, NONE } from "./ink";
 import { flare, material } from "./look";
+import { type Lit, lamps } from "./lamps";
 import { FLARE, POOL } from "./parts";
 import { castTo, levelAt } from "./pieces";
 import type { Level, Shape } from "./stock";
@@ -31,16 +30,13 @@ interface Bed {
 const START = 32,
   LIGHT = {
     [FLARE]: flare,
-    [POOL]: patch("lamp-pool", {
-      tint: attribute<"vec4">("tone", "vec4").rgb,
-      shows: attribute<"vec4">("tone", "vec4").w.max(0),
-    }),
   } as const,
   isLight = (shape: string): shape is keyof typeof LIGHT => shape in LIGHT;
 export const stage = (scene: THREE.Scene, shapes: Map<string, Shape>) => {
   const beds = new Map<string, Bed>(),
-    flat = { [FLARE]: new THREE.PlaneGeometry(1, 1), [POOL]: new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2) },
-    names = ink();
+    flat = { [FLARE]: new THREE.PlaneGeometry(1, 1) },
+    names = ink(),
+    burning = lamps(scene);
   const bed = (shape: string, level: Level, need: number): Bed | null => {
     const key = `${shape}-${level}`,
       had = beds.get(key),
@@ -90,6 +86,7 @@ export const stage = (scene: THREE.Scene, shapes: Map<string, Shape>) => {
     stands: (of: Pick<Group, "city" | "months" | "old">, x: number, y: number) => boolean,
   ): number => {
     const picks = new Map<string, { shape: string; level: Level; list: [Group, number, number][] }>();
+    const lit: Lit[] = [];
     let shown = 0;
     names.next();
     for (const g of groups) {
@@ -98,6 +95,10 @@ export const stage = (scene: THREE.Scene, shapes: Map<string, Shape>) => {
           py = -g.places[k * 16 + 14],
           far = Math.hypot(px - x, py - y, lift);
         if (far > g.reach || !stands(g, px, py)) continue;
+        if (g.shape === POOL) {
+          lit.push({ places: g.places, tones: g.tones, k, far });
+          continue;
+        }
         const level = levelAt(far, g.near, shapes.get(g.shape)?.speck !== undefined),
           key = `${g.shape}-${level}`,
           pick = picks.get(key) ?? { shape: g.shape, level, list: [] };
@@ -106,6 +107,7 @@ export const stage = (scene: THREE.Scene, shapes: Map<string, Shape>) => {
         shown += 1;
       }
     }
+    burning.place(lit);
     for (const [key, b] of beds)
       if (!picks.has(key)) {
         b.mesh.count = 0;
@@ -152,6 +154,7 @@ export const stage = (scene: THREE.Scene, shapes: Map<string, Shape>) => {
   };
   return {
     show,
+    glow: burning.glow,
     beds,
     loose,
     lights: isLight,

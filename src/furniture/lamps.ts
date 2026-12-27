@@ -1,0 +1,63 @@
+import { PointLight, type Object3D } from "three";
+import rules from "./lamps.json" with { type: "json" };
+
+export interface Lit {
+  places: Float32Array;
+  tones: Float32Array;
+  k: number;
+  far: number;
+}
+export interface Lamp {
+  at: [number, number, number];
+  colour: [number, number, number];
+  power: number;
+  reach: number;
+}
+export const nearest = (all: readonly Lit[], most = rules.most, far = rules.far): Lit[] =>
+  all
+    .filter((l) => l.far < far && l.tones[l.k * 4 + 3] > 0)
+    .sort((a, b) => a.far - b.far)
+    .slice(0, most);
+export const lampOf = ({ places, tones, k }: Lit): Lamp => {
+  const [a, b, c] = places.subarray(k * 16, k * 16 + 3),
+    [x, y, z] = places.subarray(k * 16 + 12, k * 16 + 15),
+    [red, green, blue, power] = tones.subarray(k * 4, k * 4 + 4),
+    wide = Math.hypot(a, b, c) / 2,
+    high = Math.max(rules.lowest, wide * rules.high);
+  return {
+    at: [x, y + high, z],
+    colour: [red, green, blue],
+    power: power * rules.power * (high / (8 * rules.high)) ** 2,
+    reach: wide * rules.reach,
+  };
+};
+export const lamps = (scene: Object3D) => {
+  const lights = Array.from({ length: rules.most }, () => new PointLight(0xffffff, 0, 1, 2)),
+    powers = new Float32Array(rules.most);
+  let count = 0;
+  for (const light of lights) {
+    light.visible = false;
+    scene.add(light);
+  }
+  return {
+    lights,
+    place: (all: readonly Lit[]): void => {
+      const near = nearest(all);
+      count = near.length;
+      near.forEach((one, n) => {
+        const { at, colour, power, reach } = lampOf(one),
+          light = lights[n];
+        light.position.set(...at);
+        light.color.setRGB(...colour);
+        light.distance = reach;
+        powers[n] = power;
+      });
+    },
+    glow: (night: number): void => {
+      lights.forEach((light, n) => {
+        light.visible = n < count && night > 0.02;
+        light.intensity = powers[n] * night;
+      });
+    },
+  };
+};
