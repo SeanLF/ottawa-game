@@ -1,6 +1,7 @@
 import type { Slot, Colour } from "./slots.ts";
 import { PLANKS, GRAINED } from "./slots.ts";
 import { Vector2, ShapeUtils } from "three";
+import { beveled } from "./bevel.ts";
 
 export type Point = readonly [x: number, y: number, z: number];
 export type Spot = readonly [u: number, y: number];
@@ -156,6 +157,26 @@ export class Mesh {
     const [o0, o1] = out;
     const grain = grainOf(frame, [u, y, out]);
     const put = (a: Point, b: Point, c: Point, d: Point) => this.quad(slot, tint, frame, a, b, c, d, grain);
+    const small = Math.min(u1 - u0, y1 - y0, o1 - o0);
+    const bevel =
+      (slot === "cut_stone" || slot === "granite" || slot === "wet_granite") &&
+      small >= 0.05 &&
+      new Set(faces).size > 1;
+    if (bevel) {
+      const cut = Math.min(0.012, 0.15 * small);
+      for (const poly of beveled(u, y, out, faces, cut)) {
+        if (poly.length === 4) put(poly[0], poly[1], poly[2], poly[3]);
+        else
+          this.face(
+            slot,
+            tint,
+            poly.map((p) => inFrame(frame, p[0], p[1], p[2])),
+            undefined,
+            grain,
+          );
+      }
+      return;
+    }
     if (faces.includes("f")) put([u0, y0, o1], [u1, y0, o1], [u1, y1, o1], [u0, y1, o1]);
     if (faces.includes("b")) put([u1, y0, o0], [u0, y0, o0], [u0, y1, o0], [u1, y1, o0]);
     if (faces.includes("r")) put([u1, y0, o1], [u1, y0, o0], [u1, y1, o0], [u1, y1, o1]);
