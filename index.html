@@ -42,11 +42,15 @@
     const side = angle => angle === 90 ? "left" : angle === -90 || angle === 270 ? "right" : undefined;
     const fit = () => {
       const data = document.documentElement.dataset, island = side(window.orientation ?? screen.orientation?.angle);
+      if (data.island === island) return;
       if (island) data.island = island; else delete data.island;
     };
     fit();
     addEventListener("orientationchange", fit);
     addEventListener("resize", fit);
+    screen.orientation?.addEventListener?.("change", fit);
+    /* From one side to the other the page keeps its size, and Safari may say nothing or say it too early. */
+    if (navigator.maxTouchPoints > 1) setInterval(fit, 500);
   }
 </script>
 <script>

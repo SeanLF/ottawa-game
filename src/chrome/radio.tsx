@@ -45,7 +45,7 @@ export const Player = ({ open: browse, close }: { open: () => void; close: () =>
   const glass = useView("device") === "touch" || !input.mice(), title = mute ? "No sound yet" : !on ? "Music off" : song?.title ?? "Tuning in", line = mute ? (glass ? "Tap the screen" : pad ? "Press any key on the keyboard" : "Press any key") : [on ? song?.author : null, NAMES[station]].filter(Boolean).map((one) => say(one as string)).join(" · ");
   return (
     <section ref={at} aria-label="Music" onPointerEnter={(e) => setOver(e.pointerType === "mouse")} onPointerLeave={() => setOver(false)} className={cn("relative w-10 transition-[height] duration-200 ease-sheet motion-reduce:transition-none", shown ? "h-11 touch:h-13" : small ? "h-10" : "h-0")}>
-      <Button variant="pill" size="round" aria-label={on || mute ? "Show the music" : "Music off"} onClick={browse} className={cn("absolute bottom-0 left-0 transition-opacity duration-150", !small && "pointer-events-none opacity-0")}><Sf name={mute ? "speaker.slash.fill" : "music.note"} />{!mute && !on && <i aria-hidden className="absolute h-[1.5px] w-5.5 rotate-45 rounded-full bg-current" />}</Button>
+      <Button variant="pill" size="round" aria-label={on || mute ? "Show the music" : "Music off"} aria-expanded={choosing} onClick={choosing ? close : browse} className={cn("absolute bottom-0 left-0 transition-opacity duration-150", !small && "pointer-events-none opacity-0")}><Sf name={mute ? "speaker.slash.fill" : "music.note"} />{!mute && !on && <i aria-hidden className="absolute h-[1.5px] w-5.5 rotate-45 rounded-full bg-current" />}</Button>
       <div inert={!shown} data-map={near ? "near" : "small"} className={cn(BESIDE, "absolute bottom-0 left-0 flex h-11 touch:h-13 w-max origin-bottom-left items-center gap-2 rounded-xl bg-card pr-1.5 pl-1.5 shadow-lift transition-[opacity,scale] duration-200 ease-sheet motion-reduce:transition-opacity", !shown && "pointer-events-none scale-96 opacity-0")}>
         {live && !mute && song ? <Frequency name={song.title} className="size-8 shrink-0 text-[.6875rem]" /> : scene ? <img src={scene} alt="" draggable={false} className={cn("size-8 shrink-0 rounded-md object-cover", !on && "grayscale")} /> : <span className="grid size-8 shrink-0 place-items-center rounded-md bg-muted"><Sf name={mute ? "speaker.slash.fill" : live ? "antenna.radiowaves.left.and.right" : "music.note"} className="size-4" /></span>}
         <div role="status" className="max-w-52 min-w-0 pr-1 thumbs:low:max-w-28">
@@ -60,7 +60,7 @@ export const Player = ({ open: browse, close }: { open: () => void; close: () =>
         </div>}
       </div>
       {dial && <Dial mode={dial} />}
-      <Popover open={choosing} onOpenChange={(open) => { if (!open) close(); }}>{choosing && <Choose anchor={at} />}</Popover>
+      <Popover open={choosing} onOpenChange={(open, { event }) => { /* The button beside it closes it itself, or the same tap would open it again. */ if (!open && !at.current?.contains(event.target as Node | null)) close(); }}>{choosing && <Choose anchor={at} />}</Popover>
     </section>
   );
 };

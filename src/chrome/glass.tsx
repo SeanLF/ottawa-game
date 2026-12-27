@@ -61,9 +61,11 @@ const useIdle = (): boolean => {
 };
 interface Key { action: string; says: string; symbol: string; /** One press, however long the finger stays: what holding the key would open has its own button here. */ once?: boolean; /** There is something for it right now. */ calls?: boolean }
 const Push = ({ action, says, symbol, once = false, calls = false, place }: Key & { place: string }) => {
-  const lets = () => { input.finger(action, false); };
+  const down = useRef(false), lets = () => { if (down.current) input.finger(action, false); down.current = false; };
+  /** A button that goes away under his thumb never hears that he let go. */
+  useEffect(() => () => { if (down.current) input.finger(action, false); down.current = false; }, [action]);
   return (
-    <Button variant="pill" size="round" aria-label={says} className={cn("absolute touch-none flex-col gap-0.5 opacity-90 transition-[scale,background-color,color,box-shadow] [--down:#0000] data-down:bg-tint! data-down:text-white! data-down:opacity-100 data-down:ring-10 data-down:ring-white/45", calls && "bg-tint! text-white! opacity-100", place)} onContextMenu={(e) => e.preventDefault()} onPointerDown={(e) => { taken(e); input.finger(action, true); if (once) lets(); }} onPointerUp={lets} onPointerCancel={lets}>
+    <Button variant="pill" size="round" aria-label={says} className={cn("absolute touch-none flex-col gap-0.5 opacity-90 transition-[scale,background-color,color,box-shadow] [--down:#0000] data-down:bg-tint! data-down:text-white! data-down:opacity-100 data-down:ring-10 data-down:ring-white/45", calls && "bg-tint! text-white! opacity-100", place)} onContextMenu={(e) => e.preventDefault()} onPointerDown={(e) => { taken(e); down.current = true; input.finger(action, true); if (once) lets(); }} onPointerUp={lets} onPointerCancel={lets}>
       <Sf name={symbol} className="size-5" /><span className="text-[0.6875rem] leading-none font-semibold">{says}</span>
     </Button>
   );
@@ -80,7 +82,8 @@ const PEW: Key = { action: "fire", says: "Pew", symbol: "hand.tap" };
 const keysOf = (now: { ride: Ride; high: boolean; inside: boolean; armed: boolean; joke: boolean; horn: boolean; calls: boolean; low: boolean }): Key[] => {
   const use: Key = { action: "arms", says: "Use", symbol: "hand.tap", once: true, calls: now.calls }, fire = now.armed ? [now.joke ? PEW : FIRE] : [];
   if (now.ride !== "walk") { const own = rows[now.ride]; const horn = now.horn ? [{ ...HORN, says: calls[now.ride]?.act ?? HORN.says }] : [], off = WORN.has(now.ride) ? { ...OFF, says: "Walk" } : OFF; return own.engine || own.motor ? [...fire, BRAKE, off, ...horn] : [...fire, ...horn, off, HOP]; }
-  if (now.high) return [...fire, UP, DOWN, ...(now.calls ? [use] : [])];
+  /** "Up" stands where "Fly" was, so his thumb goes on with it. */
+  if (now.high) return [...fire, DOWN, UP, ...(now.calls ? [use] : [])];
   return [...fire, use, ...(now.inside ? [] : [FLY]), ...(now.armed ? [{ ...CROUCH, calls: now.low }] : [])];
 };
 /** For a screen without keys: his left thumb walks, his right one has what the moment needs. */
@@ -97,7 +100,7 @@ export const Glass = () => {
       <div className={cn("contents *:transition-opacity *:duration-500", idle && !all.some((key) => key?.calls) && "*:opacity-70")}>
       <Stick />
       <div className="pointer-events-none! absolute right-5 bottom-5 size-52 *:pointer-events-auto touch-none">
-        {all.map((key, n) => key && <Push key={key.says} {...key} place={PLACES[n]} />)}
+        {all.map((key, n) => key && <Push key={key.action} {...key} place={PLACES[n]} />)}
         <Button variant="pill" size="round" aria-label="Quick wheel" className={cn("absolute flex-col gap-0 opacity-90 transition-[scale,background-color,color,box-shadow] [--down:#0000] data-down:bg-tint! data-down:text-white! data-down:opacity-100 data-down:ring-10 data-down:ring-white/45", PLACES[3])} onClick={wheel.open}><img src={held} alt="" draggable={false} className="h-6.5 w-9 object-contain" /><span className="text-[0.6875rem] leading-none font-semibold">Items</span></Button>
       </div>
       </div>
