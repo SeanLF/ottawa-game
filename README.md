@@ -22,7 +22,7 @@ If something reads as unfair or biased towards anybody, please say so, and say w
 
 You keep the rights to what you send in, and share it under the licence of this repository. Everybody who helps is named in the credits, whatever kind of help it was.
 
-Nobody is paid today. If money comes in, the budget will be public and paid work will be agreed in advance.
+Nobody is paid today. If money comes in, it pays for hosting and for work, including Sean's. The budget will be public, and paid work will be agreed in advance.
 
 ## Work on it
 

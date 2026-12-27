@@ -7,7 +7,7 @@ import { creditsOf, open } from "./credits.ts";
 import { closure } from "./graph.ts";
 import { headersFor, rulesOf } from "./headers.ts";
 import { OWN, PICTURES } from "./own.ts";
-import { makers } from "./makers.ts";
+import { folderOf, pageOf, wrongIn } from "./licences.ts";
 import { leaks } from "./private.ts";
 import { placeOf } from "./repo/tools/assets.ts";
 import { callsOf, namesIn, piecesOf, shapesIn } from "./wanted.ts";
@@ -143,9 +143,18 @@ test("his arms go out for every way to hold something, whoever he is", () => {
       );
 });
 
-test("scripts that make the models never count as public code, whatever their file ending", () => {
-  const bakes = makers(fileURLToPath(new URL("../", import.meta.url)));
-  for (const f of ["src/parts/sheet.ts", "src/people/source.ts", "src/people/body.ts", "src/packed/bake.ts"])
-    assert.equal(bakes(f), true, f);
-  for (const f of ["src/arrive.ts", "src/main.ts", "src/core/world.ts"]) assert.equal(bakes(f), false, f);
+test("a package goes out only with a licence from the list and the text of it", () => {
+  const good = { name: "a", version: "1.0.0", licence: "MIT", text: "MIT License" };
+  assert.deepEqual(wrongIn([good]), []);
+  assert.match(wrongIn([{ ...good, licence: "GPL-2.0-only" }])[0], /not on the list/);
+  assert.match(wrongIn([{ ...good, licence: "" }])[0], /no licence is not on the list/);
+  assert.match(wrongIn([{ ...good, text: "" }])[0], /no licence text/);
+  assert.match(pageOf([good]), /a 1\.0\.0 \(MIT\)\n\nMIT License/);
+});
+test("a bundled file belongs to the innermost package it lies in", () => {
+  assert.equal(
+    folderOf("/x/node_modules/.pnpm/a@1/node_modules/@s/a/dist/i.js"),
+    "/x/node_modules/.pnpm/a@1/node_modules/@s/a",
+  );
+  assert.equal(folderOf("/x/src/main.ts"), null);
 });

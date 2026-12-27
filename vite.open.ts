@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
+import { licences } from "./open/licences.ts";
 
 /** The runtime that puts the page into French, if tsconfig.json names one. It is ours: bundled as a dependency it would get its own copy of the words. */
 const jsxImportSource = (
@@ -12,8 +13,10 @@ const jsxImportSource = (
   own = jsxImportSource ? [`${jsxImportSource}/jsx-runtime`, `${jsxImportSource}/jsx-dev-runtime`] : [];
 /** The same two headers as in open/_headers: a page that is alone in its process gives its memory back when it is left. */
 const headers = { "Cross-Origin-Opener-Policy": "same-origin", "Cross-Origin-Embedder-Policy": "require-corp" };
+const { page, worker } = licences();
 export default defineConfig({
-  plugins: [react({ jsxImportSource }), tailwindcss()],
+  plugins: [react({ jsxImportSource }), tailwindcss(), page],
+  worker: { plugins: worker },
   resolve: { tsconfigPaths: true },
   define: {
     __PUBLIC__: "true",

@@ -6,3 +6,4 @@ out=$(mktemp -d)
 trap 'rm -rf "$out"' EXIT
 PUBLIC=1 npx vite build --logLevel error --outDir "$out/page" --emptyOutDir
 test -s "$out/page/index.html"
+test -s "$out/page/licences.txt"
