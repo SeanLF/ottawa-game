@@ -77,6 +77,19 @@ Cities differ in a rules file, never in a second generator: houses, furniture, p
 
 A lane from before 27 December 2026 joins main with `mise-tasks/catch-up main`, not a plain merge.
 
+## Where a test goes
+
+The first row that can see the mistake. A mistake found lower down gets its test higher up.
+
+| Row | Sees | Time |
+| --- | --- | --- |
+| Types, schemas, lint | wrong shape, wrong import, unknown name | seconds |
+| A pure rule beside its test | wrong decision | milliseconds |
+| The same rule over many seeds | a rare wrong decision | a second |
+| Two real modules together | an event nobody sends, a row nobody reads | a second |
+| A robot in the real game | nothing drawn, stuck, an error in the console | a minute |
+| Sean | looks, feel, fun | when he plays |
+
 ## Conflict zones
 
 One run at a time: `src/main.ts`, `src/detail/levels.json`, `src/city/`, `src/buildings/buildings.ts` with `src/houses/`, `src/green/`, `builder/`, live data in the workshop's `grow/`.
