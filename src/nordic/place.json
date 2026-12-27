@@ -1,0 +1,17 @@
+{
+ "from": [
+  2,
+  5
+ ],
+ "to": [
+  4,
+  6
+ ],
+ "lowest": 4.5,
+ "tallest": 24,
+ "near": 80,
+ "slack": 12,
+ "chunk": 64,
+ "deep": 10,
+ "storey": 3.1
+}

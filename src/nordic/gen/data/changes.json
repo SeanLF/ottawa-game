@@ -1,0 +1,21 @@
+{
+  "eras": {"quebec": [2140, 2640], "edinburgh": [2210, 2700], "gamla": [2190, 2690], "strasbourg": [2160, 2560], "ottawa": [2380, 2860]},
+  "now": 2990,
+  "fires": 0.3,
+  "materials": [
+    {"until": 2600, "wall": "brick", "colours": ["#8a4a34", "#a0623f"]},
+    {"until": 2780, "wall": "metal", "colours": ["#6f7f78", "#8a7f6c", "#7a4a3a"]},
+    {"until": 3000, "wall": "timber", "colours": ["#9a7650", "#7d6248", "#a88a62"]}
+  ],
+  "sheets": ["#8d928e", "#6b3428", "#4a6a57"],
+  "changes": {
+    "floor": {"share": 0.4, "why": ["The family grew, so a floor went on top.", "Rooms were short after the high water, so the house got one more floor.", "Three households shared the cost of a floor for their parents."]},
+    "bricked": {"share": 0.6, "why": ["The stair to the new floor runs behind this window."]},
+    "boards": {"share": 1, "why": ["The fire took the gable. Boards were at hand, stone was not."]},
+    "roof": {"share": 0.3, "why": ["The old roof leaked for years. The new one is sheet metal.", "Snow broke the rafters, so the roof was laid again in tin."]},
+    "garden": {"share": 0.7, "why": ["The residents wanted one warm room for all, so they built a glasshouse on the roof."]},
+    "arch": {"share": 0.35, "why": ["Carts no longer came through, so the carriage arch became a shop."]},
+    "anchors": {"share": 0.6, "why": ["The front leaned when the cellar next door was dug. Iron holds it to the beams."]},
+    "balcony": {"share": 0.3, "why": ["There was no yard to sit in, so the tenants put up a balcony."]}
+  }
+}

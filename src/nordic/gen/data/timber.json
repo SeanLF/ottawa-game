@@ -1,0 +1,33 @@
+{
+  "sites": [
+    { "lot": 101645, "at": [555, -125], "floors": [6, 5, 6], "why": "The coal yard closed, and nine households bought the corner together." },
+    {
+      "lot": 76639, "at": [431, -168], "floors": [5, 5, 2],
+      "look": { "boards": "oiled", "base": 1, "calm": 1 },
+      "court": { "wide": 4.6, "columns": 2, "of": 3 },
+      "why": "Two families of joiners could not agree on one house, so they built two and shared the yard, the tap and the tree."
+    },
+    {
+      "lot": 101851, "at": [629, -209], "floors": [7],
+      "look": { "boards": "charred", "base": 0, "rhythm": "stacked", "roof": "pergola", "calm": 1 },
+      "why": "The old house burnt down to its cellar. The owners charred the new boards themselves, so that fire finds nothing to do."
+    }
+  ],
+  "rules": { "floors": [5, 8], "clear": 45, "cell": 3.4, "storey": 3.2, "ground": 4.2, "built": [2790, 2925] },
+  "bases": [
+    { "wall": "stone", "colour": "#c9a468" },
+    { "wall": "brick", "colour": "#a03f22" },
+    { "wall": "brick", "colour": "#b0905f" }
+  ],
+  "boards": [
+    { "id": "larch", "grey": "#a39a8c", "honey": "#c28a50", "frame": "#c99a62" },
+    { "id": "charred", "grey": "#4a4541", "honey": "#b5763c", "frame": "#b98a55" },
+    { "id": "oiled", "grey": "#a07a55", "honey": "#c98f55", "frame": "#8f7a62" }
+  ],
+  "sashes": ["#2f4a42", "#7a2f28", "#efe4c8", "#33475a"],
+  "changes": {
+    "glazed": ["Two winters were hard, so the tenants closed some galleries with glass.", "Old Mireille grows lemons, so her gallery became a glasshouse."],
+    "mended": ["The rain side rotted first. New boards went in where the old ones let go.", "Hail split the boards on the weather side."],
+    "planted": ["The roof was gravel. The house voted for vegetables.", "The children wanted a tree, so the roof got soil."]
+  }
+}

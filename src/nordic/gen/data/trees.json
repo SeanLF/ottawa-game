@@ -1,0 +1,44 @@
+{
+  "maple_1": {
+    "species": "maple",
+    "height": 12.5,
+    "crown": 10.5,
+    "trunk": 0.67
+  },
+  "elm_1": {
+    "species": "elm",
+    "height": 13.6,
+    "crown": 6.4,
+    "trunk": 0.63
+  },
+  "beech_1": {
+    "species": "beech",
+    "height": 11.3,
+    "crown": 4.6,
+    "trunk": 0.33
+  },
+  "aspen_1": {
+    "species": "aspen",
+    "height": 12.1,
+    "crown": 2.9,
+    "trunk": 0.26
+  },
+  "cedar_1": {
+    "species": "cedar",
+    "height": 2.8,
+    "crown": 2.1,
+    "trunk": 0.79
+  },
+  "maple_wide": {
+    "species": "maple",
+    "height": 11.8,
+    "crown": 8.0,
+    "trunk": 0.32
+  },
+  "beech_wide": {
+    "species": "beech",
+    "height": 11.3,
+    "crown": 9.1,
+    "trunk": 0.31
+  }
+}

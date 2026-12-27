@@ -1,0 +1,33 @@
+{
+  "streets": {"at": [500, -310], "reach": 260},
+  "paints": {"strong": ["#c56a1f", "#0f74ad", "#345e5a", "#b02a3e", "#7f3f78", "#215690", "#532e32", "#5e7667", "#1f4a38", "#a87420", "#1d5a5b", "#1c2d47", "#c04a7c", "#8c3a20", "#6d1f24", "#3c6e8a", "#55702f", "#d08a3a"], "timber": ["#7a3325", "#1f4a38", "#9c7040"],
+    "quiet": ["#e6e0d0", "#c7c8c2", "#7c8388", "#2f3338", "#44556a", "#8d8573"]},
+  "inks": {"dark": ["#e0b85a", "#efe4c8", "#efe4c8"], "light": ["#2a211c", "#5a1c1c", "#1c2d47"]},
+  "sashes": ["#ece5d3", "#e9e6dc"],
+  "doors": ["#7a2320", "#215690", "#264a38", "#a87420", "#2a2c30", "#532e32", "#2f6f6b", "#8a4a24", "#44556a"],
+  "sectors": [
+    {"share": 4, "trades": {"bakery": "bread", "butcher": "meat", "greengrocer": "fruit", "fish": "fish", "cheese": "cheese", "corner": "pantry", "grocer": "jars"}},
+    {"share": 2, "trades": {"hardware": "tools", "tailor": "tailor", "shoes": "shoes", "bikes": "bikes", "laundry": "washers", "kitchen": "brass"}},
+    {"share": 1, "trades": {"pharmacy": "pharmacy", "clinic": "waiting", "physio": "waiting", "optician": "optician"}},
+    {"share": 1, "trades": {"cafe": "cafe", "pub": "wine", "tea": "cafe", "noodles": "noodles", "breakfast": "cafe"}},
+    {"share": 1, "trades": {"secondhand": "antiques", "books": "books", "usedbooks": "books", "records": "records", "toys": "games", "flowers": "flowers"}},
+    {"share": 1, "trades": {"daycare": "nursery", "coop": "coop", "wood": "workshop", "borrow": "things", "electronics": "workshop"}}
+  ],
+  "trades": [
+    {"id": "physio", "use": "shared", "per": 6000, "en": "Physiotherapy", "fr": "Physiothérapie", "call": ["Physio", "Physio"], "owners": ["any"], "signs": ["letters"], "letters": ["sans"], "goods": "waiting", "awake": false, "jokes": []},
+    {"id": "coop", "use": "shared", "per": 6000, "en": "Food co-op, members and neighbours", "fr": "Coop d’alimentation", "call": ["Co-op", "Coop"], "owners": ["place"], "signs": ["board"], "letters": ["slab", "hand"], "goods": "jars", "awake": false, "jokes": []},
+    {"id": "borrow", "use": "shared", "per": 9000, "en": "Library of things", "fr": "Bibliothèque d’objets", "call": ["Lending Room", "Prêt d’objets"], "owners": ["place"], "signs": ["board"], "letters": ["hand", "slab"], "goods": "tools", "awake": false, "jokes": [["The Borrowed Ladder", "L’Échelle empruntée"], ["One Good Drill", "Une bonne perceuse"], ["Bring It Back", "Rapportez-le"], ["Everybody’s Shed", "La Remise de tous"]]}
+  ],
+  "glow": 0.8,
+  "gaps": 0.4,
+  "lines": [
+    ["Since 2871", "Depuis 2871"],
+    ["We mend what we sell", "On répare ce qu’on vend"],
+    ["Bring your own jar", "Apportez votre pot"],
+    ["Third roof, same owners", "Troisième toit, mêmes patrons"],
+    ["Closed when it floods", "Fermé quand ça inonde"],
+    ["Repaired again 2996", "Encore réparé en 2996"],
+    ["Knock hard, the bell is old", "Frappez fort, la cloche est vieille"],
+    ["Paid in eggs, too", "On accepte les œufs"]
+  ]
+}
