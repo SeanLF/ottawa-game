@@ -1,3 +1,4 @@
+import type { Id } from "../cities/city";
 import { cn } from "cn";
 import { type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { byId, lists, onAir, radio } from "../sound/music.ts";
@@ -29,7 +30,7 @@ const Row = ({ at, playing, art, title, line, run }: { at: boolean; playing?: bo
   </button>
 );
 const LABELS: Record<Mode, string> = { songs: "Songs", radio: "Radio", off: "Off" };
-const art = (of: Station, style: "today" | "solarpunk" | "cyberpunk" | "old"): string | undefined => (of === "favourites" ? undefined : sceneOf(cityOf(of === "fits" || of === "live" ? style : of)));
+const art = (of: Station, style: Id): string | undefined => (of === "favourites" ? undefined : sceneOf(cityOf(of === "fits" || of === "live" ? style : of)));
 /** The quick player of the pad and the keyboard: he holds the song key, the radio plays, and the cross goes on from there while he walks. */
 export const Dial = ({ mode }: { mode: Mode }) => {
   const { song, station, tuning, dead, loved, aimed } = useView("radio"), style = useSyncExternalStore(world.on, () => world.get().style), at = mode === "radio" ? aimed : station;

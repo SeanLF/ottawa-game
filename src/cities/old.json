@@ -1,5 +1,7 @@
 {
   "streets": "today",
+  "houses": null,
+  "listed": true,
   "scene": "old",
   "year": 1893,
   "engines": false,

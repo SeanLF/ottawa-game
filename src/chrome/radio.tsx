@@ -1,3 +1,4 @@
+import type { Id } from "../cities/city";
 import { cn } from "cn";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { input } from "../controls";
@@ -19,7 +20,7 @@ import { useThumbs } from "./thumbs";
 import { useView } from "./view";
 
 export const NAMES: Record<Station, string> = { fits: "Fits the city", live: "Live", today: "Today", solarpunk: "Solarpunk", cyberpunk: "Cyberpunk", old: "1890s", favourites: "Favourites" };
-export const cityOf = (list: List): "today" | "solarpunk" | "cyberpunk" | "old" => (list === "chase" || list === "live" || list === "favourites" ? "today" : list === "oldchase" ? "old" : list);
+export const cityOf = (list: List): Id => (list === "chase" || list === "live" || list === "favourites" ? "today" : list === "oldchase" ? "old" : list);
 const Press = ({ says, symbol, action, run }: { says: string; /** Without one the words stand on the button. */ symbol?: string; action?: string; run: () => void }) => (
   <Button variant="ghost" aria-label={says} title={says} onClick={run} className="h-9 gap-0.5 rounded-lg px-1.5 touch:h-11 touch:min-w-11 touch:px-3">{action && <Mark action={action} className="size-5 *:*:size-5 *:*:min-w-5" />}{symbol ? <Sf name={symbol} className="size-4.5" /> : <span className="px-1 text-xs font-medium">{says}</span>}</Button>
 );

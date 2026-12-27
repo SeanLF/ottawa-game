@@ -1,5 +1,7 @@
 {
   "streets": "today",
+  "houses": null,
+  "listed": true,
   "scene": "neon",
   "year": null,
   "engines": true,

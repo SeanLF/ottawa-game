@@ -184,14 +184,13 @@ import { winter } from "./winter";
 import { end as waveEnd, front, mayStart, warmLimit } from "./wave";
 import type { Neon } from "./neon";
 import type { Old } from "./old";
-import { among, atPoint, cityOf, clockFor, shows, SOLAR, TODAY, type Scene } from "./cities/city";
+import { among, atPoint, cityOf, clockFor, LISTED, shows, SOLAR, TODAY, type Scene } from "./cities/city";
 import { missing } from "./old/stock";
 import { signs } from "./signs";
 import type { Town } from "./old/town";
 import { oldWave, past } from "./past";
 import { next } from "./neon/rules";
 import { lamplight } from "./neon/street";
-import { STYLES } from "./state";
 import { wallsNear } from "./room";
 import { heft, share, weightOf } from "./weight";
 import { flow, world } from "./world";
@@ -359,8 +358,13 @@ const site: Stage = { yard: (x, y, far) => gardens.now?.car(x, y, far) ?? null, 
   view: { scene, camera, breaks: { struck: (from, to, reach) => (inDoors() ? null : knocks.struck(from, to, reach)), pane: (at, to, much) => (inDoors() ? null : knocks.pane(at, to, much)), warms: () => { knocks.warms(); } }, hit: (px, py) => hit(px, py), ray: (from, way, far) => ray(from, way, far), seize: (to) => pointer.seize(to), wall, push: (dx, dy) => { if (passes(wall, me.x, me.y, me.x + dx, me.y + dy)) { me.x += dx; me.y += dy; } }, warm: async (things, room = scene) => { for (const o of things) await renderer.compileAsync(o, camera, room); } }, street: () => wheels.now, pose: walker.pose, turn: walker.turn, throws: walker.throws, pushes: walker.pushed, rises: walker.rises, machines: frost.small, lends: frost.lends, above: { top: (x, y) => (land.height(x, y) ?? 0) + Math.max(0, land.roof(x, y)), covered: () => { const { z } = walker.pose(), over = [deckAt(me.x, me.y), past() ? null : overAt(me.x, me.y)]; return inDoors() || roofAt(me.x, me.y, z) !== null || over.some((lid) => lid !== null && lid > z + 2); }, buses: () => coaches(buses.now?.rides ?? []) }, brings: (x, y) => leave(x, y), docks: (to) => { walker.binds(to !== null); if (to) { Object.assign(me, { x: to.x, y: to.y, lift: 0, indoors: to.level, tilt: 0 }); walker.stand(to.z); walker.turn(to.look); } }, rolling: () => [...(wheels.now?.rides ?? []), ...(buses.now?.rides ?? []), ...frost.small()], stands: stands(() => stuff.now?.list), ground: (x, y) => land.height(x, y) ?? me.lift, posts: land.posts }, play = games(site), takes = taking(site, (x, y) => buses.now?.offers(x, y) ?? [], { canal: () => canal.now, board: walker.sit });
 const bars = drinking({ walker, counter: () => { const at = indoor?.at()?.till(walker.eye() ?? 0); return at?.kind === "bar" && !serves(at); }, signs: () => (past() ? aged.now?.up.values() ?? [] : [...blocks.values()].filter((b) => Math.hypot(b.i * CELL + HALF - me.x, b.j * CELL + HALF - me.y) < CELL * 1.2)), ground: (x, y) => land.height(x, y), free: site.free, fade: cutting, leaves: () => takes.law.leaves() });
 let nordics: ReturnType<typeof import("./nordic").nordic> | null = null;
-const market = ask.get("nordic") === "1" ? import("./nordic").then((m) => (nordics = m.nordic(scene, (i, j) => blocks.get(name(i, j))))) : null;
+const HOUSES = { nordic: () => import("./nordic").then((m) => (nordics = m.nordic(scene, (i, j) => blocks.get(name(i, j))))) };
+let market: ReturnType<(typeof HOUSES)["nordic"]> | null = null;
+const rehouse = (): void => { const own = cityOf(world.get().style).houses; if (own) market ??= HOUSES[own](); };
+rehouse();
 const city = growth(blocks, { raise: async (i, j, was) => { const [marks, kinds] = await known; await laid.catch(() => null); return doors.block(await raise(i, j, { scene, marks: (await (await market)?.marksFor(i, j, marks)) ?? marks, kinds, books: put.books, at: (x, y) => blocks.get(`${x},${y}`), read: (lot) => homes.draws(lot) && !put.books.redone(lot.own) }, was), was !== undefined); }, raze: (b) => raze(b, scene), goal: walker.trip, speed: walker.drift, covered: () => curtain.phase !== "open" });
+
+world.on((now, old) => { if (cityOf(now.style).houses === cityOf(old.style).houses) return; rehouse(); for (const b of blocks.values()) if (nordics?.covers(b.i, b.j)) city.again(b); });
 
 const { hit, ray, wall: wallAt } = aimer(blocks, land, camera), pin = cursor(scene, camera, flooring(land)), flag = cursor(scene, camera, flooring(land), true);
 let flagged: Hit | null = null;
@@ -425,7 +429,7 @@ const layered = <K extends Scene>(id: K, now: number): void => {
   if (loading) extras[id] = late(id, loading.catch((e) => { setTimeout(() => { delete extras[id]; }, AGAIN); throw e; })) as (typeof extras)[K];
   extras[id]?.now?.step(now, uni.uNight.value);
 };
-const turn = () => { world.set({ style: next(STYLES, world.get().style) }); };
+const turn = () => { world.set({ style: next(LISTED, world.get().style) }); };
 if (!me.dream) uni.uWave.value.set(me.x, me.y, 0, 1);
 const wave = (dt: number, clock: number, now: number): void => {
   const w = uni.uWave.value, edge = uni.uFront.value;

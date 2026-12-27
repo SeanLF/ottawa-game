@@ -1,4 +1,4 @@
-import { cityOf, pick, SOLAR, STYLES, TODAY } from "../cities/city";
+import { cityOf, LISTED, pick, SOLAR, STYLES, TODAY } from "../cities/city";
 import type { Spec, StateStore } from "@json-render/core";
 import { createStoreAdapter } from "@json-render/core/store-utils";
 import { JSONUIProvider, Renderer } from "@json-render/react";
@@ -60,7 +60,8 @@ const pageOf = (fields: Field[], wide = false, pictures: Record<string, string> 
   return { rows, spec };
 };
 /** Rides are in the inventory, so the wide page leaves them out. */
-const panel = (style: State["style"], wide = false) => pageOf(fieldsOf(schema, { ...words, ...pick(said, style) }, [`/layers/${cityOf(style).streets === SOLAR ? TODAY : SOLAR}`, "/fly", "/who", ...(wide ? ["/ride"] : [])]), wide, cityOf(style).engines ? symbols : { ...symbols, cars: "figure.equestrian.sports" });
+const offered = (f: Field): Field => (f.kind === "choice" && f.path === "/style" ? { ...f, options: f.options.filter((o) => (LISTED as string[]).includes(o.value)) } : f);
+const panel = (style: State["style"], wide = false) => pageOf(fieldsOf(schema, { ...words, ...pick(said, style) }, [`/layers/${cityOf(style).streets === SOLAR ? TODAY : SOLAR}`, "/fly", "/who", ...(wide ? ["/ride"] : [])]).map(offered), wide, cityOf(style).engines ? symbols : { ...symbols, cars: "figure.equestrian.sports" });
 const each = (wide = false) => Object.fromEntries(STYLES.map((s) => [s, panel(s, wide)])) as Record<State["style"], ReturnType<typeof panel>>, narrow = each(), broad = each(true), comfort = pageOf(fieldsOf(z.toJSONSchema(easing, { io: "input" }), eased), true);
 const functions = { daylight: ({ month }: Record<string, unknown>) => {
   const up = Array.from({ length: 97 }, (_, k) => k / 4).filter((h) => sunAt(Number(month), h).altitude > 0);

@@ -22,4 +22,4 @@ export const answer = (says: "wave" | "rude", him: Spot & { look: number }, p: O
 /** The driver nearest to it in front of him, or null. */
 export const honker = <T extends Spot>(him: Spot & { look: number }, rides: readonly T[]): T | null => rides.map((r) => ({ r, ...seen(him, him.look, r) })).filter(({ far, ahead }) => far < rules.honks.far && ahead > rules.honks.ahead).sort((a, b) => a.far - b.far)[0]?.r ?? null;
 /** Every so often the first one who waves back says something. */
-export const word = (style: keyof typeof rules.words, own: number, turn: number): string | null => { const all = pick(rules.words, style)!; return luck(own, 0.5698402909) < rules.wave.word ? all[turn % all.length] : null; };
+export const word = (style: string, own: number, turn: number): string | null => { const all = pick(rules.words, style)!; return luck(own, 0.5698402909) < rules.wave.word ? all[turn % all.length] : null; };

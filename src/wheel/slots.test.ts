@@ -7,6 +7,7 @@ import flyers from "../fly/flyers.json" with { type: "json" };
 import games from "../games/games.json" with { type: "json" };
 import rides from "../player/rides.json" with { type: "json" };
 import { STYLES } from "../state.ts";
+import { LISTED } from "../cities/city.ts";
 import { aimed, all, armOf, assigned, inUse, isOn, known, pages, type Press, pressed, quicks, slow, standard, standIn } from "./slots.ts";
 
 test("every ride, every flyer and every game is on the wheel, with a picture and a name", () => {
@@ -47,7 +48,7 @@ test("one tap keeps him running until he stops, a second tap ends it, and holdin
   assert.deepEqual(run([[true, true, 0], [true, true, 2], [false, true, 2.1]]), [true, true, false]);
 });
 test("every city of the game is on the wheel, each once", () => {
-  assert.deepEqual([...all.values()].flatMap((s) => s.set?.style ?? []).sort(), [...STYLES].sort());
+  assert.deepEqual([...all.values()].flatMap((s) => s.set?.style ?? []).sort(), [...LISTED].sort());
 });
 test("on the ground no flyer is in use, and in the air walking is not", () => {
   const plane = all.get("plane")!, walk = all.get("walk")!, now = { game: "none", camera: "eyes", style: "today" } as const;

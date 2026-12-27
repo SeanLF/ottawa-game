@@ -2,16 +2,16 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { courtFor } from "../inside/justice.ts";
 import { wanted } from "../sound/songs.ts";
-import { STYLES } from "../state.ts";
+import { LISTED } from "./city.ts";
 import { callOf } from "../taking/home.ts";
 import homes from "../taking/home.json" with { type: "json" };
 import { titled } from "../taking/end.ts";
 import { armOf, all, known } from "../wheel/slots.ts";
 
-const each = <T>(of: (style: (typeof STYLES)[number]) => T): T[] => STYLES.map(of);
+const each = <T>(of: (style: (typeof LISTED)[number]) => T): T[] => LISTED.map(of);
 
 test("what each city does, city by city: today, solarpunk, cyberpunk, old", () => {
-  assert.deepEqual([...STYLES], ["today", "solarpunk", "cyberpunk", "old"]);
+  assert.deepEqual([...LISTED], ["today", "solarpunk", "cyberpunk", "old"]);
   assert.deepEqual(each((s) => wanted(s, false)), ["today", "solarpunk", "cyberpunk", "old"]);
   assert.deepEqual(each((s) => wanted(s, true)), ["chase", "chase", "chase", "oldchase"]);
   assert.deepEqual(each((s) => courtFor({ leaves: 1, style: s })), ["court", "court", "court", "county"]);

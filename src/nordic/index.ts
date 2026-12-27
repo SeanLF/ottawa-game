@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { cityOf, shows } from "../cities/city";
 import type { Block } from "../city/block";
 import type { Tile } from "../contracts/answers";
 import { CELL, floats, opaque, stands, uni } from "../core";
@@ -27,7 +28,7 @@ export const nordic = (scene: THREE.Scene, blockAt: (i: number, j: number) => Bl
   let near: ((x: number, y: number) => Kerb | null) | null = null, turn = 0;
   drives().then(({ ways }) => { near = kerbs(ways); }, (e) => { console.warn("no streets for the generated houses", String(e)); });
   const marksFor = async <M extends Marks>(i: number, j: number, marks: M): Promise<M> => {
-    if (!inside(i, j)) return marks;
+    if (!inside(i, j) || !cityOf(world.get().style).houses) { taken.delete(`${i},${j}`); return marks; }
     const tile = (await (await fetch(way(`/tile/${i}/${j}`))).json()) as Tile, sizes = areas(tile.own, floats(tile.walls)), mine = new Set(tile.own.filter((own, b) => !marks.own.has(own) && !marks.bare.has(own) && sizes[b].top >= place.lowest && sizes[b].top <= place.tallest && Math.abs(sizes[b].area) >= LEAST));
     taken.set(`${i},${j}`, mine);
     return { ...marks, own: new Set([...marks.own, ...mine]), bare: new Set([...marks.bare, ...mine]) };
@@ -95,7 +96,7 @@ export const nordic = (scene: THREE.Scene, blockAt: (i: number, j: number) => Bl
     if (!near) return;
     skins.lit.emissiveIntensity = 0.04 + uni.uNight.value * 1.6;
     skins.glow.emissiveIntensity = 0.03 + uni.uNight.value * 0.7;
-    const old = world.get().style === "old", snowy = uni.uSeason.value.x > SNOW;
+    const { style } = world.get(), own = cityOf(style).houses !== null && !shows(style, "old"), snowy = uni.uSeason.value.x > SNOW;
     for (const [key, s] of up) if (s.block.gone) { drop(s); up.delete(key); seen.delete(key); }
     for (const [key, mine] of taken) {
       const [i, j] = key.split(",").map(Number), block = blockAt(i, j);
@@ -109,10 +110,10 @@ export const nordic = (scene: THREE.Scene, blockAt: (i: number, j: number) => Bl
       break;
     }
     for (const s of up.values()) {
-      s.group.visible = !old;
+      s.group.visible = own;
       for (const o of s.group.children) if (o.name === "setts") o.visible = !snowy;
       for (const c of s.chunks) { const half = place.chunk / 2, far = Math.hypot(Math.max(0, Math.abs(x - c.x) - half), Math.max(0, Math.abs(y - c.y) - half), lift), fine = far < place.near + (c.near.visible ? place.slack : 0); c.near.visible = fine; c.far.visible = !fine; }
     }
   };
-  return { marksFor, show };
+  return { marksFor, show, covers: inside };
 };
