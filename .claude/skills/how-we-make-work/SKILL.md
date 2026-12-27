@@ -11,7 +11,8 @@ Load `delegating-runs` first.
 - **Tracker:** GitHub Issues, Project 3. One open list per area (#229 to #242); a run is a sub-issue of one.
 - **Users:** Sean tonight, on a hot iPhone 15 Pro and a Mac; players of the public page.
 - **Names:** it is "Ottawa" everywhere.
-- **Places:** the game is `~/Developer/ottawa`. `~/Developer/ottawa-workshop` holds the city builder (`grow`), worktrees (`lanes`), source models, sounds, `trials/local.sh`, `tools/release/go-lead.sh` and the old website (`first-site`).
+- **Places:** one repository, `~/Developer/ottawa-game`: the game, the city builder (`builder/`) and the scripts (`tools/`). `~/Developer/ottawa-workshop` holds what git does not: city data (`grow`), worktrees (`lanes`), source models, sounds, `trials/local.sh` and the old website (`first-site`).
+- **Checks:** `mise run gate`; a release takes only a commit that `~/Developer/_dotfiles/bin/gate` has passed.
 
 ## Score
 
@@ -51,4 +52,4 @@ Cities differ in a rules file, never in a second generator: houses, furniture, p
 
 ## Conflict zones
 
-One run at a time: `src/main.ts`, `src/detail/levels.json`, `src/city/`, `src/buildings.ts` with `src/houses/`, `src/green/`, live data in `grow/`.
+One run at a time: `src/main.ts`, `src/detail/levels.json`, `src/city/`, `src/buildings.ts` with `src/houses/`, `src/green/`, `builder/`, live data in the workshop's `grow/`.

@@ -18,7 +18,11 @@ dependencies = [
 ]
 
 [dependency-groups]
-dev = ["pytest==9.2.0", "pytest-xdist"]
+dev = [
+    "pytest==9.2.0",
+    "pytest-xdist",
+    "scikit-image==0.26.0",
+]
 
 [tool.uv]
 package = false

@@ -19,5 +19,11 @@ One area, one owner at a time. A new feature is a new file plus one line in `src
 | panels, map, search, guide         | `src/chrome/`                                                                |
 | far city                           | `src/far/`                                                                   |
 | settings record                    | `src/world.ts`                                                               |
+| city builder (Python)              | `builder/`                                                                   |
+| public page and release            | `open/`, `functions/`, `live/`                                               |
+| scripts                            | `tools/`, `checks/`                                                          |
 
 Numbers and kinds are rows in json files. Rules are pure functions with a test beside them.
+Data the builder reads or makes is live: a new version gets a new file name.
+
+`mise run fix` before a commit; `mise tasks` lists the rest. A lane from before the format commit: `mise run catch-up`.

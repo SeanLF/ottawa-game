@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+#MISE description="Tests of the Python tools"
+#MISE depends=["deps"]
+set -euo pipefail
+uv run --locked --offline --project builder python -B -m pytest -c builder/pyproject.toml --rootdir tools -n 2 tools "$@"

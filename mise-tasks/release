@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+#MISE description="Put the public page online: only with Sean's go, only a commit that passed the gate"
+#MISE depends=["deps"]
+set -euo pipefail
+gate=$HOME/Developer/_dotfiles/bin/gate
+"$gate" --passed "$(git rev-parse HEAD)" || {
+  echo "release: this commit has not passed the gate; run: $gate" >&2
+  exit 1
+}
+data=${OTTAWA_WORKSHOP:-$HOME/Developer/ottawa-workshop}/grow
+said=$(mktemp)
+trap 'rm -f "$said"' EXIT
+PUBLIC=1 npx vite build --logLevel error
+node open/pack.ts "$data" >"$said" 2>&1 || {
+  tail -20 "$said" >&2
+  exit 1
+}
+if grep STOP "$said"; then exit 1; fi
+GROW=$data sh open/release.sh
