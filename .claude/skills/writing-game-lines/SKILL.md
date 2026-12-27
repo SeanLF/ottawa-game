@@ -1,4 +1,5 @@
 ---
+
 name: writing-game-lines
 description: Use before you write, change or record words that the game says or shows - achievements, remarks, announcers, menus, notices, signs - and before a rule that decides when such words appear.
 ---
