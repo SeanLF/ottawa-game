@@ -3,5 +3,5 @@
 #MISE depends=["deps"]
 set -euo pipefail
 npx biome lint --error-on-warnings .
-ruff check --quiet .
+ruff check --no-cache --quiet .
 git ls-files '*.sh' mise-tasks | xargs shellcheck --severity=warning

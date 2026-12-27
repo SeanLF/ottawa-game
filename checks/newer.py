@@ -7,8 +7,9 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib import error, request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from page import PAD, SHELL, picture, slot
 from playwright.sync_api import sync_playwright
+
+from page import PAD, SHELL, picture, slot
 
 BACK, bad, served = os.environ.get("PAGE", "http://127.0.0.1:8332"), [], {"new": False}
 PLACE = "/?month=7&hour=13&dream=0&x=10&y=8&look=-2.61"

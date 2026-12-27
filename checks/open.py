@@ -7,8 +7,9 @@ import sys
 import time
 from urllib.parse import parse_qs, urlparse
 
-import page as P
 from playwright.sync_api import sync_playwright
+
+import page as P
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 server = subprocess.Popen(["node", os.path.join(HERE, "../open/serve.ts")], stdout=subprocess.PIPE, text=True)

@@ -6,8 +6,9 @@ import statistics
 import time
 from pathlib import Path
 
-import page as P
 from playwright.sync_api import sync_playwright
+
+import page as P
 
 parser = argparse.ArgumentParser()
 parser.add_argument("run", nargs="?", default="visit")
