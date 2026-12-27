@@ -1,12 +1,12 @@
 import json
+import os
 import pathlib
 import sys
 
 import numpy as np
 
-SPLAT = pathlib.Path(__file__).resolve()
-SPLAT = next(p for p in SPLAT.parents if (p / "grow/sleddog.py").exists())
-sys.path.insert(0, str(SPLAT / "grow"))
+SPLAT = pathlib.Path(os.environ.get("OTTAWA_WORKSHOP") or pathlib.Path.home() / "Developer/ottawa-workshop")
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "builder"))
 from sleddog import Source, coloured, grown, normals, skinned, smooth
 
 OUT, RAW = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])

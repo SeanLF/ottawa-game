@@ -119,7 +119,7 @@ test("both have a driver and a colleague in the clothes of the trade, a siren, l
   }
   assert.equal(lampsOf("guard-suv"), lampsOf("police-suv"));
 });
-const LIST = new URL("../../../../grow/page/models/rides/rescue-1.json", import.meta.url);
+const LIST = new URL("../../builder/page/models/rides/rescue-1.json", import.meta.url);
 test("the lamps sit on the models", { skip: !existsSync(LIST) }, () => {
   const all = JSON.parse(readFileSync(LIST, "utf8")) as {
     id: string;

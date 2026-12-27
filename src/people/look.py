@@ -1,4 +1,5 @@
 import json
+import os
 import pathlib
 import signal
 import sys
@@ -7,7 +8,7 @@ from playwright.sync_api import Error, sync_playwright
 from slots import slot
 
 LANE = pathlib.Path(__file__).resolve().parents[2]
-SPLAT = LANE.parents[1]
+SPLAT = pathlib.Path(os.environ.get("OTTAWA_WORKSHOP") or pathlib.Path.home() / "Developer/ottawa-workshop")
 RAW = SPLAT / "grow/raw3d"
 DRACO = LANE / "node_modules/three/examples/jsm/libs/draco/gltf"
 

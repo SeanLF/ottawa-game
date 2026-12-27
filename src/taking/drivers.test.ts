@@ -8,7 +8,7 @@ import { rides } from "./taking.ts";
 
 const all = Array.from({ length: 4096 }, (_, own) => own),
   share = (of: (own: number) => boolean): number => all.filter(of).length / all.length,
-  FOLK = new URL("../../../../grow/page/models/folk/", import.meta.url);
+  FOLK = new URL("../../builder/page/models/folk/", import.meta.url);
 test("every ride he can take has somebody who drives it, and every name in the table is known", () => {
   assert.deepEqual(
     Object.keys(rides.takes).filter((m) => m !== "horse" && !(table.drives[m] in table.who)),

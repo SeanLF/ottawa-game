@@ -21,7 +21,7 @@ const corner: Raw = {
   trips: [[0, 0, 77, 30000, 45, 70]],
 };
 const real = (): Timetable | null => {
-  const home = new URL("../../../../grow/cache/", import.meta.url);
+  const home = new URL("../../builder/cache/", import.meta.url);
   if (!existsSync(home)) return null;
   const file = readdirSync(home)
     .filter((f) => f.startsWith("buses4_"))

@@ -19,7 +19,7 @@ import { yardsOf } from "./yards.ts";
 const CELL = 128,
   HALF = 25,
   bare: Ground = { kept: () => false, wet: () => false, trunks: [] },
-  kit = new URL("../../../../grow/page/models/kit/furniture-5.json", import.meta.url);
+  kit = new URL("../../builder/page/models/kit/furniture-5.json", import.meta.url);
 const ties = tracks.flatMap((line) =>
     line.slice(1).flatMap((b, k): Spot[] => {
       const a = line[k],

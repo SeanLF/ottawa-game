@@ -6,7 +6,7 @@ import { LIMBS, type Limb, piecesOf, placed } from "../physics/body.ts";
 import { MOVES } from "./gait.ts";
 import { type Jumps, jumper, type Steps } from "./jumper.ts";
 
-const FOLK = process.env.FOLK ?? new URL("../../../../grow/page/models/folk", import.meta.url).pathname,
+const FOLK = process.env.FOLK ?? new URL("../../builder/page/models/folk", import.meta.url).pathname,
   there = existsSync(`${FOLK}/${MOVES}.bones`);
 const half = (name: string): Uint16Array => {
   const b = readFileSync(`${FOLK}/${name}`);

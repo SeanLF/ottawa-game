@@ -1,3 +1,4 @@
+import os
 import pathlib
 import signal
 import sys
@@ -5,7 +6,7 @@ import sys
 from playwright.sync_api import sync_playwright
 from slots import slot
 
-SPLAT = pathlib.Path(__file__).resolve().parents[4]
+SPLAT = pathlib.Path(os.environ.get("OTTAWA_WORKSHOP") or pathlib.Path.home() / "Developer/ottawa-workshop")
 
 
 held = slot(SPLAT)

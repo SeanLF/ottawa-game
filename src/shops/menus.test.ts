@@ -4,7 +4,7 @@ import test from "node:test";
 import { balance, type Book, fined, may, opened, table as purse } from "../purse/rules.ts";
 import { ate, bill, credit, dishOf, heals, menuOf, never, pays, table } from "./menus.ts";
 
-const PHOTOS = new URL("../../../../grow/page/models/menus/", import.meta.url);
+const PHOTOS = new URL("../../builder/page/models/menus/", import.meta.url);
 const dishes = Object.keys(table.dishes).map(dishOf),
   priced = dishes.filter((d) => d.price !== null),
   JUNE = 6,

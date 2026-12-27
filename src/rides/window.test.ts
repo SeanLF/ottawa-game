@@ -44,7 +44,7 @@ test("a window that is down keeps the dents and is made once", () => {
   assert.equal(open(hurt, 3).panes, 2);
   assert.notEqual(open(hurt, 3), first);
 });
-const FOLK = new URL("../../../../grow/page/models/folk/", import.meta.url),
+const FOLK = new URL("../../builder/page/models/folk/", import.meta.url),
   here = existsSync(new URL("me-guns-4-short.json", FOLK)),
   half = (name: string): Uint16Array => {
     const b = readFileSync(new URL(name, FOLK));

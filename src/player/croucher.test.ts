@@ -6,7 +6,7 @@ import { crouch } from "./crouch.ts";
 import { croucher, type Sheet } from "./croucher.ts";
 import type { Jumped } from "./jumper.ts";
 
-const FOLK = process.env.FOLK ?? new URL("../../../../grow/page/models/folk", import.meta.url).pathname,
+const FOLK = process.env.FOLK ?? new URL("../../builder/page/models/folk", import.meta.url).pathname,
   there = existsSync(`${FOLK}/me-crouch-3.json`),
   sheet = (): Sheet => JSON.parse(readFileSync(`${FOLK}/me-crouch-3.json`, "utf8")),
   cells = (): Uint16Array => {

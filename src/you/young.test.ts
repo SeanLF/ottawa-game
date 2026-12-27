@@ -91,7 +91,7 @@ test("the shape of every costume is there for every child", {
   assert.ok(models.size > 0);
   const own = [
     new URL("../../.try/ages/ship/", import.meta.url),
-    new URL("../../../../grow/page/models/folk/", import.meta.url),
+    new URL("../../builder/page/models/folk/", import.meta.url),
   ];
   for (const model of models)
     for (const id of [...facesAt("child", "man"), ...facesAt("child", "woman")])

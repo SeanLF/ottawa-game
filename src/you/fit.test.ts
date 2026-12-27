@@ -7,7 +7,7 @@ import { MOVES } from "../player/gait.ts";
 import { fitting, frame } from "./fit.ts";
 import { handsOf, rewrite, shiftOf } from "./fitted.ts";
 
-const FOLK = new URL("../../../../grow/page/models/folk/", import.meta.url),
+const FOLK = new URL("../../builder/page/models/folk/", import.meta.url),
   here = existsSync(new URL(`${MOVES}.bones`, FOLK)),
   armed = here && existsSync(new URL("me-guns-4-long.json", FOLK)),
   WIDE = frame.bones.length * 12,
