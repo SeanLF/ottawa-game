@@ -14,7 +14,7 @@ import { banks, offered, type Seat } from "../seats/places.ts";
 import { kit } from "../shops/kit.ts";
 import type { Sign } from "../signs";
 import { byGrave } from "../taking/grave.ts";
-import { versionOf } from "../versions";
+import { pick, versionOf } from "../cities/city";
 import { world } from "../world";
 import { before, drinks, filled, oldBar, pours, SOBER, stumbles, table } from "./rules.ts";
 import { engined, glass } from "./state.ts";
@@ -39,7 +39,7 @@ export const drinking = ({ walker, counter, signs, ground, free, fade, leaves }:
   let sleep: { at: number; does: "sinks" | "lies" | "wakes"; seat: Seat | null } | null = null;
   const mine = (): boolean => offers !== "" && see("told") && see("notice").says === offers;
   const may = (): boolean => { const { game, camera, ride } = world.get(); return see("ready") && game === "none" && camera !== "photo" && ride === "walk" && !young() && see("hand") === "empty" && !sleep && !leaves() && me.lift < 0.5 && (!walker.indoors() || counter()) && !walker.trip() && walker.speed() < door.pace && !offered.seated && !offered.now && !offered.prize && input.layers.every((l) => l === "thumb"); };
-  const pour = () => { const { says: drink, price } = table.pours[world.get().style]; return { price, says: filled(says.buy, { drink, price: money(price, past()) }) }; };
+  const pour = () => { const { says: drink, price } = pick(table.pours, world.get().style)!; return { price, says: filled(says.buy, { drink, price: money(price, past()) }) }; };
   /** Does he stand at a bar that is open? */
   const here = (): boolean => {
     const { hour, style } = world.get();
@@ -102,7 +102,7 @@ export const drinking = ({ walker, counter, signs, ground, free, fade, leaves }:
     walker.throws(Math.cos(way) * flies, Math.sin(way) * flies, up);
     trips = stumbles(had, t, Math.random());
   };
-  return { pours: () => { const { says: drink, price } = table.pours[world.get().style]; return { says: drink[0].toUpperCase() + drink.slice(1), price, take: served }; }, step: (dt) => {
+  return { pours: () => { const { says: drink, price } = pick(table.pours, world.get().style)!; return { says: drink[0].toUpperCase() + drink.slice(1), price, take: served }; }, step: (dt) => {
     const t = uni.uT.value, { ride, game } = world.get();
     glass.off = game !== "none";
     dozes(t);

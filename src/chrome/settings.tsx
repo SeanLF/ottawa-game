@@ -1,3 +1,4 @@
+import { cityOf, pick, SOLAR, STYLES, TODAY } from "../cities/city";
 import type { Spec, StateStore } from "@json-render/core";
 import { createStoreAdapter } from "@json-render/core/store-utils";
 import { JSONUIProvider, Renderer } from "@json-render/react";
@@ -59,8 +60,8 @@ const pageOf = (fields: Field[], wide = false, pictures: Record<string, string> 
   return { rows, spec };
 };
 /** Rides are in the inventory, so the wide page leaves them out. */
-const panel = (style: State["style"], wide = false) => pageOf(fieldsOf(schema, { ...words, ...said[style] }, [`/layers/${style === "solarpunk" ? "today" : "solarpunk"}`, "/fly", "/who", ...(wide ? ["/ride"] : [])]), wide, style === "old" ? { ...symbols, cars: "figure.equestrian.sports" } : symbols);
-const each = (wide = false) => ({ today: panel("today", wide), solarpunk: panel("solarpunk", wide), cyberpunk: panel("cyberpunk", wide), old: panel("old", wide) }), narrow = each(), broad = each(true), comfort = pageOf(fieldsOf(z.toJSONSchema(easing, { io: "input" }), eased), true);
+const panel = (style: State["style"], wide = false) => pageOf(fieldsOf(schema, { ...words, ...pick(said, style) }, [`/layers/${cityOf(style).streets === SOLAR ? TODAY : SOLAR}`, "/fly", "/who", ...(wide ? ["/ride"] : [])]), wide, cityOf(style).engines ? symbols : { ...symbols, cars: "figure.equestrian.sports" });
+const each = (wide = false) => Object.fromEntries(STYLES.map((s) => [s, panel(s, wide)])) as Record<State["style"], ReturnType<typeof panel>>, narrow = each(), broad = each(true), comfort = pageOf(fieldsOf(z.toJSONSchema(easing, { io: "input" }), eased), true);
 const functions = { daylight: ({ month }: Record<string, unknown>) => {
   const up = Array.from({ length: 97 }, (_, k) => k / 4).filter((h) => sunAt(Number(month), h).altitude > 0);
   return [up[0] ?? 0, up[up.length - 1] ?? 0];
@@ -116,7 +117,7 @@ export const EaseRows = () => <Rows page={comfort} store={comforts} wide />;
 const names = new Map([broad.today, broad.solarpunk, comfort].flatMap(({ rows }) => rows.flat().map((f) => [f.path, f.says] as const)));
 /** Every setting of the menu's two pages, for the search. Rows with a picture carry the name of their choice. */
 export const settings = (): Entry[] => {
-  const { style } = record.get(), of = (tab: "city" | "ease", { rows }: Page): Entry[] => rows.flat().map((f) => ({ tab, id: f.path, says: said[style]?.[f.path] ?? f.says, symbol: NAMES[tab].symbol, also: [...("options" in f ? f.options.map((o) => o.label) : []), aboutRow(f.path).line] }));
+  const { style } = record.get(), of = (tab: "city" | "ease", { rows }: Page): Entry[] => rows.flat().map((f) => ({ tab, id: f.path, says: pick(said, style)?.[f.path] ?? f.says, symbol: NAMES[tab].symbol, also: [...("options" in f ? f.options.map((o) => o.label) : []), aboutRow(f.path).line] }));
   return [...of("city", broad[style]), ...of("ease", comfort)];
 };
 /** What the row he is on is called and what it does. */

@@ -1,3 +1,4 @@
+import { cityOf } from "../cities/city.ts";
 import { type Ending, table, type Term } from "../life/rules.ts";
 import type { State } from "../world.ts";
 
@@ -25,10 +26,9 @@ export const ended = (was: End, { t, held, grips, fell, answer = null, court = "
 export const dims = (end: End, t: number): boolean => (end?.kind === "caught" && end.chose !== undefined && (end.chose !== "sorry" || termOf(end) !== null) && t - (end.at ?? t) > FALLS) || (end?.kind === "free" && t - end.since < BLINK) || (end?.kind === "caught" && (end.court === "comes" ? t - end.since > SHOWN : end.court === "hears" && !end.chose && t - end.since < BLINK));
 /** It is dark by now, so nobody sees how he gets there. */
 export const leaves = (end: End, t: number): boolean => end?.kind === "caught" && end.court === "comes" && t - end.since > SHOWN + BLINK;
-const VERSUS: Record<State["style"], string> = { today: "The King v. You", old: "The Queen v. You", solarpunk: "The Neighbours v. You", cyberpunk: "Terms of Service v. You" };
 const later = (years: number): string => `${years} year${years === 1 ? "" : "s"} later`;
 /** The large words while he lies there, and the name of his case in court. */
-export const titled = (end: End, style: State["style"] = "today"): string => (end?.kind === "free" && end.years ? later(end.years) : end?.kind !== "caught" ? "" : termOf(end)?.dies ? `Died at ${table.dies}` : termOf(end) ? later(termOf(end)?.years ?? 0) : end.hurt ? "Taken out" : end.court === "hears" ? VERSUS[style] : "Arrested");
+export const titled = (end: End, style: State["style"] = "today"): string => (end?.kind === "free" && end.years ? later(end.years) : end?.kind !== "caught" ? "" : termOf(end)?.dies ? `Died at ${table.dies}` : termOf(end) ? later(termOf(end)?.years ?? 0) : end.hurt ? "Taken out" : end.court === "hears" ? cityOf(style).versus : "Arrested");
 export const says = (end: End): string => {
   if (end?.kind === "free" && end.years) return "";
   if (end?.kind === "free") return { sorry: "Your guns stay with us for a while.", jail: "Here are your guns. Mind how you go.", up: "Mind how you go." }[end.chose];

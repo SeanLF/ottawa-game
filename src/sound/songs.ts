@@ -1,3 +1,4 @@
+import { cityOf } from "../cities/city.ts";
 import type { State } from "../world.ts";
 
 export type List = State["style"] | "chase" | "oldchase" | "live" | "favourites";
@@ -5,7 +6,7 @@ export type List = State["style"] | "chase" | "oldchase" | "live" | "favourites"
 export const STATIONS = ["fits", "live", "today", "solarpunk", "cyberpunk", "old", "favourites"] as const;
 export type Station = (typeof STATIONS)[number];
 /** A station he chose himself plays on while they chase him. */
-export const wanted = (style: State["style"], chased: boolean, station: Station = "fits"): List => (station !== "fits" ? station : !chased ? style : style === "old" ? "oldchase" : "chase");
+export const wanted = (style: State["style"], chased: boolean, station: Station = "fits"): List => (station !== "fits" ? station : (chased ? cityOf(style).chase : cityOf(style).music) as List);
 /** How often he may skip a song before it stays away, and how many of a list have to be left. */
 const ENOUGH = 2, LEFT = 3;
 export type Skips = Readonly<Record<string, number>>;

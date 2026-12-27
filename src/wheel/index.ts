@@ -1,3 +1,4 @@
+import { pick } from "../cities/city";
 import { chosen } from "../you/who";
 import { harmless, isYoung, mayFly, mayHold, mayRide, TOO_SMALL } from "../you/young.ts";
 import { cheat } from "../cheat.ts";
@@ -53,9 +54,9 @@ export const missing = (page: number): Slot[] => pages[page].slots.filter((s) =>
 /** Its number on the keyboard, 0 for none: what stands in for another has the number of that one. */
 export const numberOf = (quick: readonly string[], s: Slot): number => { const own = quick.indexOf(s.id); if (own >= 0 || !s.instead) return own + 1; const it = all.get(s.instead); return it && !shows(it) ? quick.indexOf(it.id) + 1 : 0; };
 /** His words for it in this city. */
-export const aboutOf = (s: Slot): string => s.told?.[world.get().style] ?? s.about;
+export const aboutOf = (s: Slot): string => pick(s.told ?? {}, world.get().style) ?? s.about;
 /** What it is called there. */
-export const nameOf = (s: Slot): string => { const own = s.own ?? (shelf.all(s.id).length > 1 ? shelf.of(s.id) : null); return (own && calledOf(own)) ?? s.called?.[world.get().style] ?? s.says; };
+export const nameOf = (s: Slot): string => { const own = s.own ?? (shelf.all(s.id).length > 1 ? shelf.of(s.id) : null); return (own && calledOf(own)) ?? pick(s.called ?? {}, world.get().style) ?? s.says; };
 export const seenAs = (s: Slot): string | undefined => { const own = s.own ?? shelf.of(s.id); return (own && pictureOf(pictureIdOf(own))) ?? pictureOf(s.id); };
 /** Every one of a sort by itself, as the menu shows them; the one he used last first. */
 export const eachOf = (s: Slot): Slot[] => { const has = shelf.all(s.id); return has.length > 1 ? has.toReversed().map((own) => ({ ...s, own })) : [s]; };

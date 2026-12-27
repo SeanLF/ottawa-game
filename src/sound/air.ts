@@ -1,10 +1,11 @@
+import { cityOf, type Id, shows, SOLAR } from "../cities/city.ts";
 import { sounds } from "../games/sounds.ts";
 import rules from "./air.json" with { type: "json" };
 import { type From, type Heard, recorded } from "./recorded.ts";
 
 type Spot = readonly number[];
 /** The hour, the weather and the city he is in. `people` is the share of the busiest hour. */
-export interface Here { x: number; y: number; look: number; lift: number; hour: number; month: number; snow: number; snowing: number; rain: number; bare: number; people: number; city: "today" | "solarpunk" | "cyberpunk" | "old" }
+export interface Here { x: number; y: number; look: number; lift: number; hour: number; month: number; snow: number; snowing: number; rain: number; bare: number; people: number; city: Id }
 /** What the ground says about a spot, and how far the nearest neon light is. */
 export interface Ground { wet: (x: number, y: number) => boolean; green: (x: number, y: number) => boolean; lamp: () => number }
 
@@ -58,7 +59,7 @@ export const air = (ground: Ground) => {
     if ((wait -= dt) > 0 || document.hidden) return;
     const each = EACH - wait;
     wait = EACH;
-    const { x, y, look, lift, hour, month, city, snow } = here, old = city === "old", dream = city === "solarpunk", neon = city === "cyberpunk";
+    const { x, y, look, lift, hour, month, city, snow } = here, old = shows(city, "old"), dream = cityOf(city).streets === SOLAR, neon = shows(city, "neon");
     const from = ([px, py]: Spot, less = 0): From => { const dx = px - x, dy = py - y, flat = Math.hypot(dx, dy); return { left: flat < 1 ? 0 : 0.8 * Math.sin(Math.atan2(dy, dx) - look), far: Math.hypot(Math.max(0, flat - less), lift) }; };
     const about = ([least, most]: Spot, to = Math.random() * 2 * Math.PI): From => { const far = least + (most - least) * Math.random(); return from([x + Math.cos(to) * far, y + Math.sin(to) * far]); };
     const chance = (every: number): boolean => Math.random() < each / every, up: From = { left: 0, far: lift };

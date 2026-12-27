@@ -1,3 +1,4 @@
+import { cityOf } from "./cities/city";
 import { emptied } from "./loads/bed.ts";
 import { young } from "./you/who";
 import { ram } from "./taking/ram.ts";
@@ -295,8 +296,8 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     }
   };
   const arrive = (fleet: "cars" | "bikes" | "ploughs" | "carts", early: boolean, requested?: WorkModel) => {
-    const today = settings.get().style === "today";
-    if (requested && (!today || requested === "farm-tractor" || !layers().cars)) return null;
+    const { works: serves } = cityOf(settings.get().style);
+    if (requested && (!serves || requested === "farm-tractor" || !layers().cars)) return null;
     if (requested === "garbage-truck" && (!collectionHour(day().weekday, settings.get().hour) || rides.filter((r) => r.model === requested).length >= works.garbage.most)) return null;
     const bike = fleet === "bikes", rule = rules[fleet], cart = fleet === "carts", old = past(), yard = fleet === "ploughs" ? depot : cart ? stable?.yard ?? null : street, reach = bike ? 190 : REACH, crews = fleet === "ploughs" ? rules.ploughs : null, full = fleet === "cars" || cart ? peak(much("cars", me.x, me.y)) : 0;
     for (let tries = 0; tries < 10; tries += 1) {
@@ -305,7 +306,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
       const way = [...here][Math.floor(chance() * here.size)], w = ways[way], forth = w.lanes[1] ? chance() < 0.5 : true;
       if ((requested && !workWay(requested, w)) || (bike ? !w.bike || (w.bike === 1 && chance() < 0.5) : crews ? w.rank < crews.rank : w.rank < 0 || chance() > 0.25 - 0.17 * full + w.rank * (0.2 + 0.06 * full)) || w.long < 14 || crossings.tight.has(way) || (cart && w.pace > rules.carts.fast) || (old ? lost(w) : !me.dream && stalled.has(way)) || (feast && closed(w)) || (!bike && crammed(way, forth) > THICK) || (fleet !== "ploughs" && quieter(w, cart ? "cars" : fleet))) continue;
       const count = w.lanes[forth ? 0 : 1], size = crews ? Math.min(count, Number(chosen(crews.teams, chance()))) : 1, crew: Crew | null = crews && { route: [[way, forth]], gang: [] }, along = chance() * 0.9, made: Ride[] = [];
-      const service = fleet !== "cars" || !today ? {} : {
+      const service = fleet !== "cars" || !serves ? {} : {
         "dump-truck": works.models["dump-truck"].share,
         "tow-truck": works.models["tow-truck"].share,
         "timber-truck": workWay("timber-truck", w) ? works.models["timber-truck"].share : 0,
@@ -553,14 +554,14 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     if ((want.ploughs || wished) && !asked) { asked = true; json<Vehicle[]>("/models/rides/machines-4.json").then((l) => garage(scene, loader, l, rules.ploughs.gangs * 6 + HELD, true)).then((y) => { depot = y; }).catch((e) => { console.warn("no ploughs", String(e)); }); }
     if (era && !harnessed) { harnessed = true; Promise.all([json<Vehicle[]>("/models/rides/drawn-1.json").then((l) => garage(scene, loader, l, rules.carts.most + 4 + HELD, false)), teams(scene)]).then(([yard, drives]) => { stable = { yard, drives }; eager = 160; }).catch((e) => { harnessed = false; console.warn("no horses in the street", String(e)); }); }
     if (stable) stable.yard.cars.visible = stable.yard.shade.visible = era;
-    const today = settings.get().style === "today", d = day(), shift = today && collectionHour(d.weekday, settings.get().hour);
-    if (!today) {
+    const { works: serves } = cityOf(settings.get().style), d = day(), shift = serves && collectionHour(d.weekday, settings.get().hour);
+    if (!serves) {
       tractor = null;
       for (const p of parked.slice()) if (workModel(p.model)) unpark(p);
     }
     for (let k = rides.length - 1; k >= 0; k -= 1) {
       const { model } = rides[k];
-      if (workModel(model) && (!today || (model === "garbage-truck" && !shift))) gone(k);
+      if (workModel(model) && (!serves || (model === "garbage-truck" && !shift))) gone(k);
     }
     discs.clear();
     load.fill(0);
@@ -578,7 +579,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
       if (his.halts) for (const { x, y, r } of barred(me, { ...his, halts: his.halts })) lay(x, y, NaN, r, null, null, true);
     } else lay(me.x, me.y, NaN, 0.8, null, null, true); }
     for (const p of parked) { const { x, y, z, kind, draw, yard } = p, far = Math.hypot(x - me.x, y - me.y); for (const c of parkedRounds(p)) lay(c.x, c.y, z, c.r + 0.1, null, null, false, true); yard.cars.setGeometryIdAt(draw, yard.shapeAt[kind * 2 + (far + me.lift * 0.6 < NEAR ? 0 : 1)]).setVisibleAt(draw, far < 220); yard.shade.setVisibleAt(draw, far < 140 && uni.uNight.value < 0.8); }
-    if (today && full && !tractor && !tractorTaken) {
+    if (serves && full && !tractor && !tractorTaken) {
       const { x, y, face, paint } = works.tractor, z = world.height(x, y);
       if (z !== null && Math.hypot(x - me.x, y - me.y) < REACH && !world.solid(x, y) && free(x, y, 3)) tractor = park({ model: "farm-tractor", x, y, z, paint, face, driver: 0 });
     }

@@ -1,3 +1,4 @@
+import { among, cityOf, type Id } from "../cities/city.ts";
 import MiniSearch from "minisearch";
 
 export const KINDS = ["area", "landmark", "mall", "station", "sight", "park", "school", "place", "shop", "food", "hotel", "room", "street", "address", "feast"] as const;
@@ -17,8 +18,6 @@ const loose = (term: string) => (term.length < 4 ? false : term.length < 6 ? 1 :
 
 const GROUP = (kind: Kind) => (kind === "area" ? 0 : kind === "street" ? 2 : kind === "address" ? 3 : kind === "feast" ? 4 : 1);
 const MOST = [4, 5, 4, 5, 10], TWINS = 3, OWN = -1, GUESS = 3, CLOSE = 700, CITY = 5, WIDE = 20000, NEARBY = 1000, NOTABLE = 2, WAYS = 250;
-/** The cities that keep the festivals. */
-const FEASTS = new Set(["today", "solarpunk"]);
 const away = (a: From, b: From) => Math.hypot(a.x - b.x, a.y - b.y);
 const nearest = (lines: number[][], p: From) => {
   let far = Infinity, x = 0, y = 0;
@@ -55,7 +54,7 @@ export const finder = (all: Row[]) => {
     const q = plain(text);
     if (!q) return [rows.flatMap((r, id) => (r[2] === "landmark" ? [hit(id, from, 0)] : [])).sort((a, b) => a.far - b.far).slice(0, 7)];
     const [found, guessed] = ids(text), groups: Hit[][] = [[], [], [], [], []], order = new Map(found.map((id, k) => [id, k]));
-    for (const id of found) { const { cities } = rows[id][8] ?? {}; if ((cities && from.style && !cities.includes(from.style)) || (rows[id][2] === "feast" && from.style && !FEASTS.has(from.style))) continue; const h = hit(id, from, 0); h.rank = guessed ? GUESS + Math.floor((order.get(id) ?? 0) / 4) : rankOf(id, q, h.far < NEARBY); if (from.indoors && h.level !== undefined && h.kind !== "landmark" && h.rank <= 1) h.rank = h.rank ? 0 : OWN; groups[GROUP(h.kind)].push(h); }
+    for (const id of found) { const { cities } = rows[id][8] ?? {}; if ((cities && from.style && !among(cities, from.style)) || (rows[id][2] === "feast" && from.style && !cityOf(from.style as Id).events)) continue; const h = hit(id, from, 0); h.rank = guessed ? GUESS + Math.floor((order.get(id) ?? 0) / 4) : rankOf(id, q, h.far < NEARBY); if (from.indoors && h.level !== undefined && h.kind !== "landmark" && h.rank <= 1) h.rank = h.rank ? 0 : OWN; groups[GROUP(h.kind)].push(h); }
     const lists = groups.map((g, n) => {
       const kept: (Hit & { called: string })[] = [];
       for (const h of g.sort(before)) {

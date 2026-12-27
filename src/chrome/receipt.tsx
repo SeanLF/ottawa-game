@@ -1,3 +1,4 @@
+import { cityOf, yearOf, type City } from "../cities/city";
 import { cn } from "cn";
 import type { CSSProperties, ReactNode } from "react";
 import type { Receipt as Rows } from "../games/board.ts";
@@ -105,14 +106,14 @@ const Invoice = ({ rows, aside, mailed, number }: Sheet) => {
     </div>
   );
 };
-const SHEETS: Record<Style, (s: Sheet) => ReactNode> = { today: Till, old: Billhead, solarpunk: Note, cyberpunk: Invoice };
+const SHEETS: Record<City["paper"], (s: Sheet) => ReactNode> = { till: Till, billhead: Billhead, note: Note, invoice: Invoice };
 /** What he did, on paper, in both official languages: handed over with the arrest, or sent by mail when he got away. Each city writes its bills its own way. */
 export const Receipt = ({ rows, mailed = false, className }: { rows: Rows["rows"]; mailed?: boolean; className?: string }) => {
-  const { style, month, hour } = world.get(), now = new Date(), Paper = SHEETS[style];
+  const { style, month, hour } = world.get(), now = new Date(), { paper } = cityOf(style), Paper = SHEETS[paper];
   return (
-    <div className={cn("text-left drop-shadow-[0_10px_22px_#0007] [clip-path:inset(-2rem_-2rem_-3rem_-2rem)] transition-[clip-path,translate] duration-900 starting:[clip-path:inset(-2rem_-2rem_100%_-2rem)] motion-reduce:transition-none", style === "today" ? "ease-[steps(18)]" : "ease-out", className)}>
+    <div className={cn("text-left drop-shadow-[0_10px_22px_#0007] [clip-path:inset(-2rem_-2rem_-3rem_-2rem)] transition-[clip-path,translate] duration-900 starting:[clip-path:inset(-2rem_-2rem_100%_-2rem)] motion-reduce:transition-none", paper === "till" ? "ease-[steps(18)]" : "ease-out", className)}>
       <Worn />
-      <div className="relative"><Paper rows={rows.filter((r) => !r.aside)} aside={rows.find((r) => r.aside)?.says} mailed={mailed} at={{ day: now.getDate(), month, hour, year: style === "old" ? 1893 : now.getFullYear() }} number={numbered(rows)} /></div>
+      <div className="relative"><Paper rows={rows.filter((r) => !r.aside)} aside={rows.find((r) => r.aside)?.says} mailed={mailed} at={{ day: now.getDate(), month, hour, year: yearOf(style, now) }} number={numbered(rows)} /></div>
     </div>
   );
 };

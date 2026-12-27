@@ -1,3 +1,4 @@
+import { cityOf } from "../cities/city";
 import { chosen } from "../you/who";
 import { mayHold } from "../you/young.ts";
 import type { Small } from "../rounds";
@@ -37,7 +38,7 @@ export const games = (stage: Stage) => {
   const poster = "Help a goose out of the mall";
   const fits = (): boolean => {
     const hall = stage.mall?.(), { x, y } = stage.pose();
-    return world.get().style === "today" && !!hall && hall.plan.doors.some((d) => d.to === "Rideau Street" && outOf(d, x, y) >= doorSize.front && Math.hypot(x - d.at[0], y - d.at[1]) < trial.offer);
+    return cityOf(world.get().style).goose && !!hall && hall.plan.doors.some((d) => d.to === "Rideau Street" && outOf(d, x, y) >= doorSize.front && Math.hypot(x - d.at[0], y - d.at[1]) < trial.offer);
   };
   input.on("invite", () => {
     if (world.get().game !== "none") return round?.uses?.() ?? false;
@@ -68,11 +69,11 @@ export const games = (stage: Stage) => {
   const change = (to: Game | "none"): void => { if (to !== asked) begins(to); };
   world.on(() => {
     const { game, style } = world.get();
-    if (game === "goose" && style !== "today") world.set({ game: "none" });
+    if (game === "goose" && !cityOf(style).goose) world.set({ game: "none" });
     else change(game);
   });
-  if (still && /^[123]$/.test(ask.get("gooseStep") ?? "") && world.get().style === "today") world.set({ game: "goose" });
-  else if (world.get().game === "goose" && world.get().style !== "today") world.set({ game: "none" });
+  if (still && /^[123]$/.test(ask.get("gooseStep") ?? "") && cityOf(world.get().style).goose) world.set({ game: "goose" });
+  else if (world.get().game === "goose" && !cityOf(world.get().style).goose) world.set({ game: "none" });
   else change(world.get().game);
   input.on("again", () => { if (round?.again) round.again(); else begins(asked); });
   const begin = async (load: () => Promise<Module>, crowd: () => Folk, game: Game): Promise<void> => {

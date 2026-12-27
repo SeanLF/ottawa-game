@@ -1,3 +1,4 @@
+import { cityOf } from "../cities/city";
 import { local } from "../shell/words.ts";
 import { world as city } from "../world";
 import { cn } from "cn";
@@ -38,7 +39,7 @@ const id = ({ kind, name, x, y, tab, at }: Found) => (tab ? `menu ${tab} ${at ??
 /** The pages and settings of the menu that fit what he types. */
 const pages = (text: string): Found[] => seek([...menu, ...settings()], text).slice(0, 5).map(({ tab, id: at, says, symbol }) => ({ tab, at, symbol, name: says, kind: "place", x: 0, y: 0, far: 0 }));
 const headOf = ({ tab, kind }: Found): string => (tab ? "Menu" : HEAD[kind] ?? "Places");
-const comes = (world: World): Found[][] => { const { style, month } = city.get(); return style === "today" || style === "solarpunk" ? [soon(month).map(({ name, see: [x, y] }): Found => ({ name, kind: "feast", x, y, far: away(world.me, { x, y }) }))] : []; };
+const comes = (world: World): Found[][] => { const { style, month } = city.get(); return cityOf(style).events ? [soon(month).map(({ name, see: [x, y] }): Found => ({ name, kind: "feast", x, y, far: away(world.me, { x, y }) }))] : []; };
 export const Search = ({ world, visit, clear, page }: { world: World; visit: (plan: Plan, land?: boolean) => void; clear: () => void; page: (to: Link) => void }) => {
   const field = useRef<HTMLInputElement>(null), due = useRef(false), box = useRef<HTMLDivElement>(null), /** His finger is on the list. Safari takes the field away from him before the tap counts, so the list must not go with it; and while he scrolls it needs no keyboard. */ keeps = useRef(false), open = useView("finding"), pad = useView("device") === "pad", typing = open && pad;
   const [text, setText] = useState(""), [marked, setMarked] = useState(""), answer = useSyncExternalStore(finding.on, finding.get);

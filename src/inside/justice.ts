@@ -1,3 +1,4 @@
+import { cityOf, among } from "../cities/city.ts";
 import { heightOf, placed, type Style } from "./blueprint.ts";
 import { HALLS } from "./halls.ts";
 
@@ -7,7 +8,7 @@ const HIGH = 4, LOOK_AGAIN = 100, PATIENCE = 15_000, /** Metres before the front
 
 /** Which court hears him: the Court House on Elgin Street, or the Supreme Court for what is worse; in the 1890s the court of Carleton County. */
 export const courtFor = ({ leaves, style }: { leaves: number; style: Style }): string => {
-  const wants = style === "old" ? "county" : leaves >= HIGH && style === "today" ? "supreme" : "court", there = (id: string): boolean => HALLS.some((h) => h.id === id && h.cities.includes(style));
+  const [ordinary, worse] = cityOf(style).court, wants = leaves >= HIGH ? worse : ordinary, there = (id: string): boolean => HALLS.some((h) => h.id === id && among(h.cities, style));
   return there(wants) ? wants : "court";
 };
 export interface Dock { x: number; y: number; /** The height of its floor. */ z: number; level: number; look: number }
@@ -26,7 +27,7 @@ export const stepsOf = (id: string): { x: number; y: number; face: number } | nu
   return { x, y, face: turn(-90) };
 };
 /** Whether that court sits in this city. */
-export const sits = (id: string, style: Style): boolean => HALLS.some((h) => h.id === id && !!h.dock && h.cities.includes(style));
+export const sits = (id: string, style: Style): boolean => HALLS.some((h) => h.id === id && !!h.dock && among(h.cities, style));
 /** Has a hall built, however far away he is, and tells when it can be shown. It stays until another one is asked for. It gives up after a while, so that nobody waits for ever. */
 export const ready = (id: string): Promise<void> => {
   calls.id = id;

@@ -1,3 +1,4 @@
+import { among } from "../cities/city";
 import * as THREE from "three";
 import { note } from "../chrome/view";
 import { me, uni } from "../core";
@@ -53,9 +54,9 @@ export const hunting = (site: Site) => {
     id: ID,
     /** `leaves` is 0 where the police do not follow him. */
     step: (dt: number, him: Omit<Him, "x" | "y">): typeof QUIET => {
-      const t = uni.uT.value, leaves = helis[0].cities.includes(world.get().style) ? him.leaves : 0;
+      const t = uni.uT.value, leaves = among(helis[0].cities, world.get().style) ? him.leaves : 0;
       if (!hunt.heli && leaves === 0) { if (hunt.since !== null) hunt = { ...hunt, since: null }; return QUIET; }
-      if (!helis[0].cities.includes(world.get().style)) { hunt = NONE; shows(dt); shines(him, false, t); return QUIET; }
+      if (!among(helis[0].cities, world.get().style)) { hunt = NONE; shows(dt); shines(him, false, t); return QUIET; }
       const next = hunts(hunt, { ...him, leaves, x: me.x, y: me.y }, city, t, dt, Math.random);
       hunt = next.hunt;
       if (next.came) note({ symbol: "airplane", says: "A police helicopter. A roof hides you" }, SAYS);

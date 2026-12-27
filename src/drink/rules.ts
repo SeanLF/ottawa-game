@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { pick } from "../cities/city.ts";
 import { STYLES } from "../state.ts";
 import { suit } from "../shops/rules.ts";
 import raw from "./drink.json" with { type: "json" };
@@ -6,7 +7,7 @@ import raw from "./drink.json" with { type: "json" };
 const more = z.number().positive(), from = z.number().int().positive(), text = z.string().min(1), beats = z.tuple([more, more]), pour = z.strictObject({ says: text, /** In dollars of today. */ price: z.number().int().positive() });
 export const table = z.strictObject({
   why: text, most: from, wears: more, hours: z.tuple([more, more]), door: z.strictObject({ reach: more, faces: more, pace: more }), memorial: more,
-  pours: z.record(z.enum(STYLES), pour),
+  pours: z.partialRecord(z.enum(STYLES), pour).refine((pours) => STYLES.every((style) => pick(pours, style)), "every city pours something"),
   walk: z.strictObject({ from, each: more, beats }), aim: z.strictObject({ from, each: more, beats }), steer: z.strictObject({ from, each: more }), soft: z.strictObject({ from, each: more }), sway: z.strictObject({ from, each: more, beats }),
   stumbles: z.strictObject({ from, every: beats, flies: more, up: more }),
   sleeps: z.strictObject({ after: more, lies: more, hours: more, far: more, coat: z.strictObject({ lasts: more, suit }) }),

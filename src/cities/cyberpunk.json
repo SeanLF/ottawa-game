@@ -1,0 +1,26 @@
+{
+  "streets": "today",
+  "scene": "neon",
+  "year": null,
+  "engines": true,
+  "works": false,
+  "escort": false,
+  "goose": false,
+  "cabs": false,
+  "events": false,
+  "open": false,
+  "plazas": false,
+  "gunsFound": null,
+  "police": {
+    "car": true,
+    "boat": true
+  },
+  "court": [
+    "court",
+    "court"
+  ],
+  "music": "cyberpunk",
+  "chase": "chase",
+  "paper": "invoice",
+  "versus": "Terms of Service v. You"
+}

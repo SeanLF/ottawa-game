@@ -1,3 +1,4 @@
+import { pick } from "../cities/city.ts";
 import { z } from "zod";
 import type { State } from "../world.ts";
 import raw from "./lines.json" with { type: "json" };
@@ -8,6 +9,6 @@ export type Moment = keyof typeof moments;
 /** What stands on the screen at a moment of an arrest. `roll` is from 0 to 1. After the War Memorial nobody jokes. */
 export const lineOf = (what: Moment, style: State["style"], grave: boolean, roll: number): string => {
   if (grave) return solemn[what];
-  const { any, [style]: own = [] } = moments[what], lines = [...own, ...any];
+  const { any } = moments[what], own = pick<string[]>(moments[what] as Partial<Record<string, string[]>>, style) ?? [], lines = [...own, ...any];
   return lines[Math.min(lines.length - 1, Math.floor(roll * lines.length))];
 };

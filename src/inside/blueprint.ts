@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { among, pick } from "../cities/city.ts";
 import { STYLES } from "../state.ts";
 import coats from "./coats.json" with { type: "json" };
 import { SORTS, stocked } from "./stalls.ts";
@@ -123,8 +124,8 @@ export const monthsOf = ({ uses }: Pick<Blueprint, "uses">): number[] => (uses.l
 /** A hall as it is in one of the four cities, in a month of the year. */
 export type Stage = Omit<Blueprint, "looks"> & { look: Look; style: Style };
 export const staged = ({ looks, ...h }: Blueprint, style: Style, month = 6): Stage => {
-  const now = useIn(h, month), here = (t: { in?: readonly Style[]; use?: string }): boolean => (t.in?.includes(style) ?? true) && (t.use === undefined || t.use === now);
-  return { ...h, style, look: looks[style] ?? looks.today, things: h.things.filter(here), people: h.people.filter(here), plants: h.plants.filter(here), stalls: h.stalls.filter(here), boards: h.boards.filter(here), labels: h.labels.filter(here) };
+  const now = useIn(h, month), here = (t: { in?: readonly Style[]; use?: string }): boolean => (t.in ? among(t.in, style) : true) && (t.use === undefined || t.use === now);
+  return { ...h, style, look: pick(looks, style) ?? looks.today, things: h.things.filter(here), people: h.people.filter(here), plants: h.plants.filter(here), stalls: h.stalls.filter(here), boards: h.boards.filter(here), labels: h.labels.filter(here) };
 };
 export type Box = [x0: number, y0: number, x1: number, y1: number];
 

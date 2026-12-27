@@ -1,3 +1,4 @@
+import { cityOf } from "../cities/city";
 import { strides, tiny, years, young } from "../you/who";
 import { floated, powers, rules as able, sneezed, sneezing, still as unpowered, through } from "./powers.ts";
 import { satAt, SITS, small } from "./small.ts";
@@ -936,7 +937,7 @@ export const player = ({ blocks, land, camera, mall, rides, named, yields, clash
     if (!jet.now && fly === "jet") { if (cheat.on && sky.asks === "up" && !left && !indoors()) { sky.asks = null; me.lift = Math.max(me.lift, GIVEN); jets.given(me.look, me.lift); } else world.set({ fly: "arms" }); }
     if (!jet.now || left) return;
     if (fly === "jet") sky.asks = null;
-    if (fly === "jet" && !riding() && !indoors() && !trip && !rests && !fling && style !== "old") return;
+    if (fly === "jet" && !riding() && !indoors() && !trip && !rests && !fling && cityOf(style).engines) return;
     jets.drops(dry);
     aloft = flying = me.lift > ROOM;
   };

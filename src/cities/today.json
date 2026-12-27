@@ -1,0 +1,26 @@
+{
+  "streets": "today",
+  "scene": null,
+  "year": null,
+  "engines": true,
+  "works": true,
+  "escort": true,
+  "goose": true,
+  "cabs": true,
+  "events": true,
+  "open": true,
+  "plazas": true,
+  "gunsFound": null,
+  "police": {
+    "car": true,
+    "boat": true
+  },
+  "court": [
+    "court",
+    "supreme"
+  ],
+  "music": "today",
+  "chase": "chase",
+  "paper": "till",
+  "versus": "The King v. You"
+}
