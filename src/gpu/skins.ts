@@ -16,6 +16,7 @@ import {
   positionWorld,
   smoothstep,
   texture,
+  renderGroup,
   uniform,
   uv,
   varying,
@@ -49,7 +50,7 @@ interface Coat {
 
 const CALM = 0.72,
   SOIL = vec3(0.16, 0.135, 0.105),
-  room = uniform(1);
+  room = uniform(1).setGroup(renderGroup);
 const calm = (c: V3, much = CALM): V3 => mix(vec3(evenly(c)), c, much);
 export const across = (): V2 => {
   const n = normalWorldGeometry,

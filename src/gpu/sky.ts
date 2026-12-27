@@ -1,6 +1,18 @@
 import * as THREE from "three/webgpu";
 import type { Node } from "three/webgpu";
-import { asin, atan, float, mix, positionLocal, smoothstep, texture, uniform, vec2, vec3 } from "three/tsl";
+import {
+  asin,
+  atan,
+  float,
+  mix,
+  positionLocal,
+  renderGroup,
+  smoothstep,
+  texture,
+  uniform,
+  vec2,
+  vec3,
+} from "three/tsl";
 import { sunWay } from "../core/core";
 import { quality } from "../detail/settings";
 import { type Light, strip } from "../sky/light";
@@ -8,17 +20,18 @@ import { mirror } from "./light";
 import told from "./scans/told.json";
 import { evenly, loaded, picture } from "./sets";
 
-const colour = () => uniform(new THREE.Color()) as unknown as THREE.UniformNode<"vec3", THREE.Color>;
+const colour = () =>
+  uniform(new THREE.Color()).setGroup(renderGroup) as unknown as THREE.UniformNode<"vec3", THREE.Color>;
 export const air = {
   top: colour(),
   haze: colour(),
   sun: colour(),
-  way: uniform(sunWay),
-  bright: uniform(1),
-  late: uniform(0),
-  day: uniform(1),
-  night: uniform(0),
-  turn: uniform(0),
+  way: uniform(sunWay).setGroup(renderGroup),
+  bright: uniform(1).setGroup(renderGroup),
+  late: uniform(0).setGroup(renderGroup),
+  day: uniform(1).setGroup(renderGroup),
+  night: uniform(0).setGroup(renderGroup),
+  turn: uniform(0).setGroup(renderGroup),
 };
 const CLEAR = 0.42,
   FULL = 3.1,

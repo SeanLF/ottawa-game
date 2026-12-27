@@ -10,6 +10,7 @@ import {
   roughness,
   smoothstep,
   texture,
+  renderGroup,
   uniform,
   vec2,
   vec3,
@@ -78,7 +79,7 @@ export const sunlight = (colour: THREE.Color, way: THREE.Vector3, cascades: bool
   sun.shadow.shadowNode = csm;
   return sun;
 };
-export const mirror = { map: null as THREE.Texture | null, much: uniform(1) };
+export const mirror = { map: null as THREE.Texture | null, much: uniform(1).setGroup(renderGroup) };
 class Mirror extends THREE.LightingNode {
   setup(builder: THREE.NodeBuilder): undefined {
     if (!mirror.map) return;

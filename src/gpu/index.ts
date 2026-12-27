@@ -3,6 +3,7 @@ import { uni } from "../core/core";
 import type { Light } from "../sky/light";
 import { dresser, missing } from "./dress";
 import { once } from "./pipe";
+import { resting, type Inner, type Making } from "./rest";
 import { blotches } from "./sets";
 import { live } from "./shapes";
 import { air, moodOf, sky } from "./sky";
@@ -17,10 +18,6 @@ class Renderer extends THREE.WebGPURenderer {
       : (material as THREE.NodeMaterial);
     if (mine && geometry.getAttribute("position")) super.renderObject(object, scene, camera, geometry, mine, ...rest);
   }
-}
-type Making = Promise<unknown>[];
-interface Pipelines {
-  getForRender: (object: unknown, promises?: Making | null) => unknown;
 }
 const DEEP = 2,
   TELLS = 8000,
@@ -43,9 +40,15 @@ export const begin = async (canvas: HTMLCanvasElement) => {
     late = false;
   const coming = new Set<Promise<unknown>>(),
     behind = (): void => {
-      const line = (real as unknown as { _pipelines: Pipelines })._pipelines,
-        make = line.getForRender.bind(line);
+      const { _nodes: nodes, _pipelines: line } = real as unknown as Inner,
+        make = line.getForRender.bind(line),
+        quiet = resting(nodes),
+        had = new WeakMap<object, unknown>();
       line.getForRender = (object, promises = null) => {
+        if (quiet(object)) {
+          const kept = had.get(object);
+          if (kept) return kept;
+        }
         const list: Making = promises ?? [],
           got = make(object, list);
         if (!promises)
@@ -57,6 +60,7 @@ export const begin = async (canvas: HTMLCanvasElement) => {
               if (!coming.size) late = true;
             });
           }
+        had.set(object, got);
         return got;
       };
     },
@@ -77,7 +81,7 @@ export const begin = async (canvas: HTMLCanvasElement) => {
     camera.layers.enableAll();
     drawing(scene, camera).line.render();
     camera.layers.mask = mask;
-    void Promise.all(coming)
+    void Promise.allSettled(coming)
       .then(() => queue.onSubmittedWorkDone())
       .then(() => {
         settled = made === 0;

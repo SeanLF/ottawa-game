@@ -15,6 +15,7 @@ import {
   positionLocal,
   positionPrevious,
   normalGeometry,
+  renderGroup,
   smoothstep,
   step,
   uniform,
@@ -34,9 +35,9 @@ export interface Placed {
   up: V3;
 }
 export const live = {
-  time: uniform(0),
-  me: uniform(uni.uMe.value as THREE.Vector3),
-  season: uniform(new THREE.Vector4()),
+  time: uniform(0).setGroup(renderGroup),
+  me: uniform(uni.uMe.value as THREE.Vector3).setGroup(renderGroup),
+  season: uniform(new THREE.Vector4()).setGroup(renderGroup),
 };
 export const chance = (at: V2): F => at.dot(vec2(12.9898, 78.233)).sin().mul(43758.5453).fract();
 export const placed = (shape: () => Placed): V3 =>

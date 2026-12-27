@@ -23,6 +23,7 @@ import { kindOf, type Kind } from "./kinds";
 import { Leaf, Paint, Stuff } from "./light";
 import { ofObject, ownOf } from "./own";
 import { evenly, spots } from "./sets";
+import { alive } from "./rest";
 import * as shapes from "./shapes";
 import { groundSkin, houseSkins, painted, paneSkin, pavingSkin, sortOf, stoneSkin, thingSkin } from "./skins";
 import type { World } from "./skins";
@@ -361,7 +362,8 @@ const plain = (m: Coloured, inked: boolean): THREE.NodeMaterial => {
   next.roughnessNode = ofObject.number("rough");
   return next;
 };
-const SHARED = new Set<Kind>(["piece", "glass", "folk"]);
+const SHARED = new Set<Kind>(["piece", "glass", "folk"]),
+  MOVING = new Set<Kind>(["folk", "beast", "car"]);
 export const dresser = (world: World) => {
   const make = makers(world),
     shared = new Map<string, THREE.NodeMaterial>(),
@@ -387,6 +389,7 @@ export const dresser = (world: World) => {
       kind === "plain" ? plain(m, has("color")) : kind === "leaf" && !has("color") ? make.bark() : make[kind](key);
     if (!m.colorWrite) Object.assign(fresh, { colorWrite: false, depthWrite: false });
     fresh.name ||= sort;
+    if (MOVING.has(kind)) alive.add(fresh);
     shared.set(sort, fresh);
     return fresh;
   };

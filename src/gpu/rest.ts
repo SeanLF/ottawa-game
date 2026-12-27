@@ -1,0 +1,88 @@
+import * as THREE from "three/webgpu";
+
+interface Monitor {
+  renderId: number;
+}
+interface Item {
+  object: THREE.Object3D;
+  geometry: THREE.BufferGeometry;
+  material: THREE.Material;
+  camera: THREE.Camera;
+  getMonitor: () => Monitor;
+}
+interface Nodes {
+  nodeFrame: { renderId: number };
+  needsRefresh: (item: Item) => number;
+}
+export type Making = Promise<unknown>[];
+interface Pipelines {
+  getForRender: (item: Item, promises?: Making | null) => unknown;
+}
+export interface Inner {
+  _nodes: Nodes;
+  _pipelines: Pipelines;
+}
+interface Seen {
+  matrix: THREE.Matrix4;
+  own: unknown;
+  geometry: number;
+  sum: number;
+  still: number;
+}
+const NONE = 0,
+  SHARED = 1,
+  SETTLED = 3,
+  AGAIN = 24;
+export const alive = new WeakSet<THREE.Material>();
+export const versions = (o: THREE.Object3D, g: THREE.BufferGeometry): number => {
+  let sum = g.index?.version ?? 0;
+  for (const name in g.attributes) {
+    const a = g.attributes[name];
+    sum += a instanceof THREE.InterleavedBufferAttribute ? a.data.version : (a as THREE.BufferAttribute).version;
+  }
+  if (o instanceof THREE.InstancedMesh)
+    sum += o.count * 1e4 + o.instanceMatrix.version + (o.instanceColor?.version ?? 0);
+  return sum;
+};
+export const resting = (nodes: Nodes): ((item: Item) => boolean) => {
+  const all = new WeakMap<Item, Seen>(),
+    full = nodes.needsRefresh.bind(nodes);
+  let quiet: Item | null = null;
+  const moved = (item: Item): boolean => {
+    const { object, geometry } = item;
+    if (object instanceof THREE.BatchedMesh || alive.has(item.material)) return true;
+    if (!(item.camera instanceof THREE.PerspectiveCamera)) return true;
+    const sum = versions(object, geometry),
+      own: unknown = object.userData.gpu,
+      had = all.get(item);
+    if (!had) {
+      all.set(item, {
+        matrix: object.matrixWorld.clone(),
+        own,
+        geometry: geometry.id,
+        sum,
+        still: -(object.id % AGAIN),
+      });
+      return true;
+    }
+    if (had.sum !== sum || had.own !== own || had.geometry !== geometry.id || !had.matrix.equals(object.matrixWorld)) {
+      had.matrix.copy(object.matrixWorld);
+      Object.assign(had, { own, geometry: geometry.id, sum, still: 0 });
+      return true;
+    }
+    had.still += 1;
+    if (had.still >= SETTLED + AGAIN) had.still = SETTLED - 1;
+    return had.still < SETTLED;
+  };
+  nodes.needsRefresh = (item) => {
+    quiet = null;
+    if (moved(item)) return full(item);
+    quiet = item;
+    const monitor = item.getMonitor(),
+      { renderId } = nodes.nodeFrame;
+    if (monitor.renderId === renderId) return NONE;
+    monitor.renderId = renderId;
+    return SHARED;
+  };
+  return (item) => item === quiet;
+};
