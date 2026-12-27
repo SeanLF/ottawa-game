@@ -3,9 +3,10 @@ import { type CSSProperties, type ReactNode, useEffect, useRef, useState, useSyn
 import { past } from "../core/past";
 import { purse } from "../purse";
 import { money } from "../purse/rules.ts";
-import { ease } from "./ease.ts";
+import { ease } from "../core/ease.ts";
 import { Cue, Keys, Sf } from "./glyphs";
-import { seenNow, STAYS, toneOf, type Way } from "./hud.ts";
+import { seenNow, STAYS, toneOf } from "./hud.ts";
+import type { Way } from "../contracts/ease.ts";
 import { sized } from "./map";
 import { Card } from "./ui/card";
 import { Progress } from "./ui/progress";

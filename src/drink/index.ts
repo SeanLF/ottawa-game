@@ -1,6 +1,6 @@
 import { young } from "../you/who";
-import { hush, note, see } from "../chrome/view";
-import { post } from "../chrome/toasts.ts";
+import { hush, note, see } from "../core/view.ts";
+import { post } from "../core/toasts.ts";
 import { input } from "../core/controls";
 import { me, uni } from "../core/core";
 import { useOf } from "../day/doors.ts";

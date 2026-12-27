@@ -1,4 +1,4 @@
-import { sounds } from "../games/sounds.ts";
+import { sounds } from "./sounds.ts";
 import { worn } from "./mix.ts";
 import { type Heard, recorded } from "./recorded.ts";
 

@@ -1,9 +1,9 @@
 import * as THREE from "three";
-import { note } from "../chrome/view";
+import { note } from "../core/view.ts";
 import { input } from "../core/controls";
 import { me, uni } from "../core/core";
 import type { Folk } from "../people/folk";
-import { sounds } from "../games/sounds";
+import { sounds } from "../sound/sounds.ts";
 import { happen } from "../core/happens";
 import { ahead, boards, calls, complains, guided, numbers, type Press, pressed, signed, sirens } from "../player/calls";
 import { taken } from "../player/taken";

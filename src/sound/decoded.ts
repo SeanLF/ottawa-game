@@ -1,4 +1,4 @@
-import { ease } from "../chrome/ease.ts";
+import { ease } from "../core/ease.ts";
 import { frames, type Frame } from "./frames.ts";
 import { tunes } from "./out.ts";
 import { pour as air } from "./pour.ts";

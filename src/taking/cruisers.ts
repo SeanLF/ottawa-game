@@ -1,7 +1,7 @@
 import { me, uni } from "../core/core";
-import { note } from "../chrome/view";
+import { note } from "../core/view.ts";
 import type { Folk } from "../people/folk";
-import { sounds } from "../games/sounds";
+import { sounds } from "../sound/sounds.ts";
 import type { Net } from "../player/route.ts";
 import { sirens } from "../player/calls";
 import { recorded } from "../sound/recorded";

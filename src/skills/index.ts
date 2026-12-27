@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { post } from "../chrome/toasts.ts";
+import { post } from "../core/toasts.ts";
 import { me } from "../core/core";
 import { type Event, onHappen } from "../core/happens.ts";
 import type { Feet, Ride, Wheels } from "../player/move.ts";

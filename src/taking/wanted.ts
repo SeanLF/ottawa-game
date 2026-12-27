@@ -3,7 +3,7 @@ import { lights } from "../chrome/lights";
 import { me, uni } from "../core/core";
 import { happen, onHappen } from "../core/happens.ts";
 import type { Order, Person } from "../people/folk";
-import type { Board } from "../games/board";
+import type { Board } from "../contracts/board.ts";
 import { patience } from "./chase.ts";
 import {
   type Answer,
@@ -21,11 +21,11 @@ import {
 } from "./end.ts";
 import { input } from "../core/controls.ts";
 import { lineOf, type Moment } from "./lines.ts";
-import { note, see, show } from "../chrome/view";
+import { note, see, show } from "../core/view.ts";
 import { ahead, CLEAN, did, eased, fades, pass, reason, tally, waits, witnessed } from "./leaves.ts";
 import { wide } from "./pursuit.ts";
 import { changed, follows, inside as within, type Looks, NONE, notices, pace, type Search } from "./search.ts";
-import { said } from "../chrome/said.ts";
+import { said } from "../core/said.ts";
 import { again, comes, gives, insurance, rules } from "./law.ts";
 import {
   bill,

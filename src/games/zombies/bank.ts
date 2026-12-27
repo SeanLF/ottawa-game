@@ -1,4 +1,4 @@
-import type { Way } from "../sounds.ts";
+import type { Way } from "../../sound/sounds.ts";
 import { clips, cuts, GAP, type Spoken } from "./clips.ts";
 
 const OPENS = 0.12,

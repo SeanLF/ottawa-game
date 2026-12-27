@@ -1,4 +1,4 @@
-import { sounds, type Way } from "../games/sounds.ts";
+import { sounds, type Way } from "../sound/sounds.ts";
 import { recorded } from "../sound/recorded.ts";
 
 const AWAY = 140;

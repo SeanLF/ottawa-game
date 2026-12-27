@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
-import { ease } from "../chrome/ease.ts";
+import { ease } from "../core/ease.ts";
 import * as output from "./out.ts";
 
 test("no sound goes round the volume slider", () => {

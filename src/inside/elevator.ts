@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { see } from "../chrome/view";
+import { see } from "../core/view.ts";
 import { me } from "../core/core";
 import { happen } from "../core/happens.ts";
 import { offered } from "../seats/places.ts";

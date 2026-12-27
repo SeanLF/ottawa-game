@@ -1,11 +1,11 @@
 import * as THREE from "three";
-import { note } from "../chrome/view";
+import { note } from "../core/view.ts";
 import { me, uni } from "../core/core";
 import { bodyOf, type Crashing, type Other } from "../crash/cars.ts";
 import { mended } from "../crash/rule.ts";
 import type { Throws } from "../crash/thrown.ts";
 import type { Person } from "../people/folk";
-import { sounds } from "../games/sounds";
+import { sounds } from "../sound/sounds.ts";
 import { happen } from "../core/happens";
 import { clash, type Clashing } from "../physics/clash.ts";
 import { BED } from "../physics/rides.ts";

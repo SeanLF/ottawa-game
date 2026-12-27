@@ -2,7 +2,7 @@ import { cn } from "cn";
 import { useEffect, useRef, useState } from "react";
 import { layered, mouse } from "../core/controls";
 import { Sf } from "./glyphs";
-import { say } from "../shell/words.ts";
+import { say } from "../core/words.ts";
 import { boardOf, type KeyCap } from "./keycaps.ts";
 
 const mapOnly = layered("map").filter(

@@ -1,5 +1,5 @@
 import { Vector3, type PerspectiveCamera } from "three";
-import { post } from "../chrome/toasts.ts";
+import { post } from "../core/toasts.ts";
 import { me } from "../core/core";
 import { honours } from "../feats";
 import { walled } from "../player/cover.ts";

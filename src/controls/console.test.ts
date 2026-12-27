@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { fitted } from "./console.ts";
-import { type Family, glyphs, keyOn } from "./family.ts";
+import type { Family } from "../contracts/controls.ts";
+import { glyphs, keyOn } from "./family.ts";
 import { conflicts, controlSets, resolve } from "./resolve.ts";
 import raw from "./sets.json" with { type: "json" };
 

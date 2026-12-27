@@ -1,4 +1,4 @@
-import { say, words } from "../shell/words.ts";
+import { say, words } from "../core/words.ts";
 import { filled, lineFor } from "./line.ts";
 import doing from "./doing.json";
 import lines from "./lines.json";

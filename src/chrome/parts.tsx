@@ -1,5 +1,5 @@
 import { brief } from "../page/stats";
-import { say } from "../shell/words.ts";
+import { say } from "../core/words.ts";
 import { Act } from "./act";
 import { defineRegistry, useBoundProp } from "@json-render/react";
 import { cn } from "cn";
@@ -17,14 +17,14 @@ import { type Climate, months } from "../core/calendar";
 import { input } from "../core/controls";
 import { catalog, type How } from "./catalog";
 import { Receipt } from "./receipt";
-import type { Board, End } from "../games/board.ts";
+import type { Board, End } from "../contracts/board.ts";
 import { isPadKey } from "../controls/family.ts";
 import { Keys, PadGlyph, Sf, Slot } from "./glyphs";
 import { Keyboard } from "./keyboard";
 import { Fingers } from "./fingers";
 import { Label, Side, Stage } from "./stage";
 import { partsOf } from "./guide.ts";
-import { ease } from "./ease.ts";
+import { ease } from "../core/ease.ts";
 import { Button } from "./ui/button";
 import { Card } from "./ui/card";
 import { clock, offered } from "./fields.ts";
@@ -40,7 +40,8 @@ import { Glide } from "./ui/glide";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs";
 import { Toggle } from "./ui/toggle";
 import { ToggleGroup, ToggleGroupItem } from "./ui/toggle-group";
-import { bind, note, show, useView } from "./view";
+import { bind, useView } from "./view";
+import { note, show } from "../core/view.ts";
 import { weatherNow } from "../page/feeds.ts";
 
 const One = ({ kind, name }: How) => {

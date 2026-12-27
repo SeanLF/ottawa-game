@@ -1,10 +1,10 @@
 import { cityOf } from "../cities/city";
 import * as THREE from "three";
 import { clear } from "../air/hunter.ts";
-import { note } from "../chrome/view";
+import { note } from "../core/view.ts";
 import { me, uni } from "../core/core";
 import type { Body } from "../games/zombies/gun.ts";
-import { sounds } from "../games/sounds";
+import { sounds } from "../sound/sounds.ts";
 import { WORN } from "../people/clothes.ts";
 import { sirens } from "../player/calls";
 import { offered } from "../seats/places.ts";

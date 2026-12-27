@@ -1,4 +1,4 @@
-import { note } from "../chrome/view";
+import { note } from "../core/view.ts";
 import { me, uni } from "../core/core";
 import type { Folk, Order, Person } from "../people/folk";
 import { happen } from "../core/happens.ts";

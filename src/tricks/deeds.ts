@@ -1,4 +1,4 @@
-import { note } from "../chrome/view";
+import { note } from "../core/view.ts";
 import { solemn } from "../emotes/answers";
 import { happen } from "../core/happens.ts";
 import { tricks } from "./index.ts";

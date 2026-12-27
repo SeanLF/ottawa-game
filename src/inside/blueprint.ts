@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { among, pick } from "../cities/city.ts";
-import { STYLES } from "../core/state.ts";
+import { STYLES } from "../contracts/city.ts";
 import coats from "./coats.json" with { type: "json" };
 import { SORTS, stocked } from "./stalls.ts";
 import type { Door, Plan, Plate, Point, Ramp, Room, Segment, Slab, Story } from "./plan.ts";

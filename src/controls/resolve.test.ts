@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { type Control, conflicts, controlSets, type PadKey, pressOf, resolve } from "./resolve.ts";
+import type { Control, PadKey } from "../contracts/controls.ts";
+import { conflicts, controlSets, pressOf, resolve } from "./resolve.ts";
 import raw from "./sets.json" with { type: "json" };
 
 const sets = controlSets.parse(raw);

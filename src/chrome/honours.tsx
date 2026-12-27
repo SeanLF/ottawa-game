@@ -1,4 +1,4 @@
-import { words } from "../shell/words.ts";
+import { words } from "../core/words.ts";
 import { cn } from "cn";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { feats, honours } from "../feats";
@@ -6,7 +6,7 @@ import type { Feat } from "../feats/rules.ts";
 import { again, recorded } from "../sound/told.ts";
 import { Sf } from "./glyphs";
 import { type Inside, Page, Panel } from "./page";
-import { since } from "./said.ts";
+import { since } from "../core/said.ts";
 import { Progress } from "./ui/progress";
 import { useView } from "./view";
 

@@ -1,9 +1,11 @@
+import { cap } from "../controls/caps.ts";
 import { cn } from "cn";
 import type { CSSProperties, ReactNode } from "react";
-import { layered, type PadKey } from "../core/controls";
+import { layered } from "../core/controls";
+import type { PadKey } from "../contracts/controls.ts";
 import { fitted } from "../controls/console.ts";
-import { type Family, glyphs, keyOn } from "../controls/family.ts";
-import { keyName } from "../controls/resolve.ts";
+import type { Family } from "../contracts/controls.ts";
+import { glyphs, keyOn } from "../controls/family.ts";
 import type { Side } from "./guide.ts";
 import { Kbd } from "./ui/kbd";
 import { useView } from "./view";
@@ -44,16 +46,6 @@ export const PadGlyph = ({ k, className }: { k: PadKey; className?: string }) =>
   return glyph ? <Shape url={buttonOn(glyph[0])} label={glyph[1]} className={className} /> : null;
 };
 const Cross = ({ label, className }: Picture) => <Shape url={buttonOn("dpad")} label={label} className={className} />;
-const caps: Record<string, string> = {
-  ArrowLeft: "←",
-  ArrowUp: "↑",
-  ArrowDown: "↓",
-  ArrowRight: "→",
-  ShiftLeft: "Shift",
-  ShiftRight: "Shift",
-  Escape: "Esc",
-};
-export const cap = (k: string) => caps[keyName(k)] ?? keyName(k).replace(/^(Key|Digit)/, "");
 export const Cue = ({ action, className }: { action: string; className?: string }) => {
   const device = useView("device"),
     k = keyOn(useView("family"), useView("keys").find((c) => c.action === action)?.gamepad);

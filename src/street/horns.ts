@@ -1,6 +1,6 @@
 import { workModel, works } from "./works";
 import { me } from "../core/core";
-import { sounds } from "../games/sounds";
+import { sounds } from "../sound/sounds.ts";
 import { recorded } from "../sound/recorded";
 
 interface Place {

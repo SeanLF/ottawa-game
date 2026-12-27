@@ -1,6 +1,4 @@
-import type { PadKey } from "./resolve.ts";
-
-export type Family = "playstation" | "xbox" | "nintendo" | "plain";
+import type { Family, PadKey } from "../contracts/controls.ts";
 export interface Pad {
   family: Family;
   says: string;

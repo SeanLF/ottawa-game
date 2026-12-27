@@ -1,4 +1,4 @@
-import { sounds } from "../games/sounds";
+import { sounds } from "../sound/sounds.ts";
 import { recorded } from "../sound/recorded";
 
 const { say } = recorded(sounds()),

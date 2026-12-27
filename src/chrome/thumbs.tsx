@@ -1,8 +1,10 @@
 import { useEffect, useRef } from "react";
-import { input, layered, type PadKey } from "../core/controls";
+import { input, layered } from "../core/controls";
+import type { PadKey } from "../contracts/controls.ts";
 import { native } from "../controls/console.ts";
 import { keyOn } from "../controls/family.ts";
-import { cap, PadGlyph, Sf } from "./glyphs";
+import { cap } from "../controls/caps.ts";
+import { PadGlyph, Sf } from "./glyphs";
 import type { Leads } from "./leads.ts";
 import type { Inside } from "./page";
 import { rove } from "./rove.ts";

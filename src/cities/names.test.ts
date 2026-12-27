@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
-import { STYLES } from "./city.ts";
+import { STYLES } from "../contracts/city.ts";
 
 const SRC = new URL("../", import.meta.url),
   named = new RegExp(`(===|!==|includes\\() ?"(${[...STYLES, "nordic"].join("|")})"`),

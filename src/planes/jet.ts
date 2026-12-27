@@ -1,6 +1,6 @@
 import { me } from "../core/core";
 import { alarm } from "../traffic/alarm.ts";
-import { note } from "../chrome/view";
+import { note } from "../core/view.ts";
 import { happen } from "../core/happens.ts";
 import { world } from "../core/world";
 import type { Box } from "../core/room";
@@ -10,7 +10,7 @@ import { type Blast, type Flames, type Into, sizeOf, type Soot } from "./blast.t
 import { FIGHTER, HELI, KINDS, offPlane, REACH } from "./hull.ts";
 import { aloft, parked, type Run, stands } from "./run.ts";
 import { atBridge, atPlane, dented, exits, PARTS, type Part, type Solid } from "./taxi.ts";
-import { sounds } from "../games/sounds.ts";
+import { sounds } from "../sound/sounds.ts";
 
 export interface Parked {
   id: number;

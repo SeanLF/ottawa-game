@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { ease } from "../chrome/ease.ts";
+import { ease } from "../core/ease.ts";
 import { aired } from "./aerial.ts";
 import { canDecode, decoded, keepsVolume } from "./decoded.ts";
 import { frames } from "./frames.ts";

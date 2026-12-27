@@ -1,4 +1,4 @@
-import { sounds } from "../games/sounds.ts";
+import { sounds } from "./sounds.ts";
 import { world } from "../core/world";
 import { clipOf, even, want, waveOf } from "./clips.ts";
 import { struck } from "./moments.ts";

@@ -1,4 +1,4 @@
-import { local } from "../shell/words.ts";
+import { local } from "../core/words.ts";
 import { z } from "zod";
 import { type Event, WHAT, type What } from "../core/happens.ts";
 import { restoredAs } from "../core/state.ts";

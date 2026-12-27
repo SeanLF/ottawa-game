@@ -1,9 +1,7 @@
+import { type List, type Mode, type Station, STATIONS } from "../contracts/radio.ts";
 import { cityOf } from "../cities/city.ts";
 import type { State } from "../core/world.ts";
 
-export type List = State["style"] | "chase" | "oldchase" | "live" | "favourites";
-export const STATIONS = ["fits", "live", "today", "solarpunk", "cyberpunk", "old", "favourites"] as const;
-export type Station = (typeof STATIONS)[number];
 export const wanted = (style: State["style"], chased: boolean, station: Station = "fits"): List =>
   station !== "fits" ? station : ((chased ? cityOf(style).chase : cityOf(style).music) as List);
 const ENOUGH = 2,
@@ -38,7 +36,6 @@ export const back = (played: readonly string[]): { played: string[]; asked: stri
   played: played.slice(0, -2),
   asked: played.at(-2) ?? played.at(-1) ?? null,
 });
-export type Mode = "songs" | "radio" | "off";
 export const MODES: readonly Mode[] = ["songs", "radio", "off"];
 export const around = <T>(all: readonly T[], now: T, by: number): T =>
   all[(((Math.max(0, all.indexOf(now)) + by) % all.length) + all.length) % all.length];

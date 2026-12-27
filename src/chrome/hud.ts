@@ -1,5 +1,5 @@
-export const WAYS = ["needed", "always", "never"] as const;
-export type Way = (typeof WAYS)[number];
+import type { Way } from "../contracts/ease.ts";
+
 export const STAYS = { health: 4, money: 6, song: 9 };
 export interface Facts {
   since: number;

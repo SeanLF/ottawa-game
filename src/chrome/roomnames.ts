@@ -2,7 +2,7 @@ import { among } from "../cities/city";
 import type { GeoJSONSource, Map as Chart, PointLike, SymbolLayerSpecification } from "maplibre-gl";
 import { toLngLat } from "../core/frame";
 import { type Named, ROOMS } from "../inside/rooms.ts";
-import { say, words } from "../shell/words.ts";
+import { say, words } from "../core/words.ts";
 import { world } from "../core/world";
 
 const FROM = 14.8,

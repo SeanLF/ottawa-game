@@ -1,5 +1,5 @@
-import type { Family } from "./family.ts";
-import type { Control } from "./resolve.ts";
+import type { Family } from "../contracts/controls.ts";
+import type { Control } from "../contracts/controls.ts";
 
 const MENUS: ReadonlySet<string> = new Set([
   "sheet",

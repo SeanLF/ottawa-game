@@ -3,7 +3,7 @@ import { me, uni } from "../core/core";
 import { tumbling } from "../physics/city.ts";
 import type { Order, Person } from "../people/folk";
 import { aftermath } from "../people/aftermath.ts";
-import { sounds } from "../games/sounds";
+import { sounds } from "../sound/sounds.ts";
 import { past } from "../core/past";
 import { sirens } from "../player/calls";
 import { type Jet, plume } from "../traffic/plume";

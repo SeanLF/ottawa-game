@@ -1,3 +1,4 @@
+import { type Hint, way } from "../contracts/hint.ts";
 import { z } from "zod";
 import raw from "./guide.json" with { type: "json" };
 
@@ -40,13 +41,6 @@ const devices = z.enum(["mouse", "touch", "pad"]),
   when = z.enum(situations),
   times = z.int().positive();
 export type Who = z.infer<typeof devices>;
-const way = z.strictObject({
-  action: line.optional(),
-  moves: z.enum(["side", "up", "down", "steer", "press", "hold", "tap", "click"]),
-  says: line,
-  slow: line.optional(),
-});
-export type Way = z.infer<typeof way>;
 const ways = z.partialRecord(devices, way),
   goal = { count, enough: z.number().positive() };
 const plan = z.strictObject({
@@ -256,16 +250,6 @@ export const skipped = (m: Memory): Memory => {
 };
 export const calm = (m: Memory, who: Who): boolean => !m.trouble && m.t < patience.calm && pending(m, who).length > 0;
 
-export interface Hint {
-  id: string;
-  title: string;
-  way: Way | null;
-  says: string;
-  small: boolean;
-  slow: boolean;
-  yes: boolean;
-  step: readonly [number, number] | null;
-}
 export interface Offer {
   action: string;
   says: string;
@@ -326,14 +310,3 @@ export const partsOf = (says: string): Part[] =>
         ? { kind: "action", name, ...(side && { side: SIDES[side as keyof typeof SIDES] }) }
         : { kind: "text", name: p };
     });
-
-const AGAIN = 60_000;
-export interface Told {
-  last: string;
-  when: Readonly<Record<string, number>>;
-}
-export const tell = (told: Told, device: string, now: number, typing: boolean): [Told, boolean] => {
-  if (device === told.last) return [told, false];
-  const speak = !typing && now - (told.when[device] ?? -Infinity) >= AGAIN;
-  return [{ last: device, when: speak ? { ...told.when, [device]: now } : told.when }, speak];
-};

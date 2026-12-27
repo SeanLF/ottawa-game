@@ -1,4 +1,4 @@
-import { ease } from "../chrome/ease.ts";
+import { ease } from "../core/ease.ts";
 import { beside, strength } from "./out.ts";
 import { decoded, type End, keepsVolume } from "./decoded.ts";
 import { listed, pour } from "./pour.ts";

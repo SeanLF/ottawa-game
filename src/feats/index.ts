@@ -10,7 +10,7 @@ import places from "./places.json";
 import { both, far, type Feat, type Going, raise, row, shape } from "./rules.ts";
 import { type Heckle, heckled, QUIET } from "./heckle.ts";
 import remarks from "./heckles.json";
-import { post } from "../chrome/toasts.ts";
+import { post } from "../core/toasts.ts";
 import { lasts } from "../sound/told.ts";
 import { begun, type Memory, watch } from "./watch.ts";
 import { left } from "../saves/left.ts";

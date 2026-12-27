@@ -5,7 +5,7 @@ import { toLngLat, toLocal } from "../core/frame";
 import { aside, covers, drawing } from "../inside/drawing";
 import type { Plan } from "../inside/plan";
 import type { Look } from "./look";
-import { see, show } from "./view";
+import { see, show } from "../core/view.ts";
 
 const CLOSE = 18,
   NEAR = 16.6,

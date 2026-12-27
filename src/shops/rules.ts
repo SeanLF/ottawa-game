@@ -3,7 +3,7 @@ import { z } from "zod";
 import { CUTS, type Wear, WORN } from "../people/clothes.ts";
 import { table as hours } from "../day/shape.ts";
 import { type Line, money, stands } from "../purse/rules.ts";
-import { say } from "../shell/words.ts";
+import { say } from "../core/words.ts";
 import skills from "../skills/skills.json" with { type: "json" };
 import parts from "../you/parts.json" with { type: "json" };
 import { coverOf, haircuts, keyOf, type Recipe, settled } from "../you/recipe.ts";

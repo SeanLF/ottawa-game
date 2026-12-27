@@ -1,8 +1,8 @@
-import { see, show } from "../chrome/view";
-import { post } from "../chrome/toasts.ts";
+import { see, show } from "../core/view.ts";
+import { post } from "../core/toasts.ts";
 import { input } from "../core/controls";
 import { past } from "../core/past";
-import { sounds } from "../games/sounds.ts";
+import { sounds } from "../sound/sounds.ts";
 import { clears } from "../drink/clears.ts";
 import { happen } from "../core/happens.ts";
 import { purse } from "../purse";

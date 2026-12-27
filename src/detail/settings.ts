@@ -1,4 +1,4 @@
-import { ease } from "../chrome/ease.ts";
+import { ease } from "../core/ease.ts";
 import levels from "./levels.json" with { type: "json" };
 import { watched } from "./fell.ts";
 import { type Choice, first, sample } from "./rules.ts";

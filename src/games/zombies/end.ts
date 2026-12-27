@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { End } from "../board.ts";
+import type { End } from "../../contracts/board.ts";
 
 const KNEES = 0.5,
   GROUND = 1.1,

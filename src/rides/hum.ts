@@ -1,4 +1,4 @@
-import { sounds } from "../games/sounds.ts";
+import { sounds } from "../sound/sounds.ts";
 import { onHappen } from "../core/happens.ts";
 import { type Heard, type Manner, recorded } from "../sound/recorded.ts";
 import type { Make } from "../taking/makes.ts";

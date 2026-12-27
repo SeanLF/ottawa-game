@@ -20,11 +20,10 @@ import {
   type Situation,
   skipped,
   slips,
-  tell,
-  type Told,
-  type Way,
   type Who,
 } from "./guide.ts";
+import { tell, type Told } from "../core/device-notice.ts";
+import type { Way } from "../contracts/hint.ts";
 
 const DT = 0.1,
   everyone: Who[] = ["mouse", "touch", "pad"];

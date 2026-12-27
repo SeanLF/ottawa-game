@@ -1,5 +1,6 @@
 import * as THREE from "three";
-import { ease, shift } from "../chrome/ease.ts";
+import { ease } from "../core/ease.ts";
+import { shift } from "./colour-vision.ts";
 
 const rows = ["uShiftR", "uShiftG", "uShiftB"].map((name) => ({ name, value: { x: 0, y: 0, z: 0 } }));
 const wear = (): void => {
