@@ -2,6 +2,7 @@
   "streets": "today",
   "houses": null,
   "listed": true,
+  "paving": null,
   "scene": "old",
   "year": 1893,
   "engines": false,

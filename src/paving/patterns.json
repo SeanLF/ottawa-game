@@ -1,0 +1,7 @@
+{
+  "fans": { "wide": 2.4, "tint": "#cfc8bd" },
+  "herringbone": { "wide": 1.98, "tint": "#e0c8bc" },
+  "flags": { "wide": 2.5, "tint": "#d6d2ca" },
+  "cobbles": { "wide": 1.6, "tint": "#a8a39b" },
+  "calcada": { "wide": 2.4, "tint": "#d8d4cc" }
+}

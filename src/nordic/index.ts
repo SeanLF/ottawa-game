@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { cityOf, shows } from "../cities/city";
 import type { Block } from "../city/block";
 import type { Tile } from "../contracts/answers";
-import { CELL, floats, opaque, stands, uni } from "../core";
+import { floats, stands, uni } from "../core";
 import { shutBy } from "../houses/house";
 import { whose } from "../houses/lot";
 import { outlines, type Side } from "../houses/outline";
@@ -12,9 +12,9 @@ import { world } from "../world";
 import type { Asked, Built, Site } from "./nordic.worker";
 import place from "./place.json";
 import { seedAt } from "./plots";
-import { setts, skins } from "./skins";
+import { skins } from "./skins";
 
-const LEAST = 28, LONG = 12, PATIENCE = 4000, SETTS = 2.4, OVER = 0.03, ROAD = 0.502, SNOW = 0.3, REACH = 24, STREET = 4, OPEN = 12;
+const LEAST = 28, LONG = 12, PATIENCE = 4000, REACH = 24, STREET = 4, OPEN = 12;
 const CLEAR = new Set(["glass", "lit", "shop", "glow"]);
 const ROUND = [[1, 0], [-1, 0], [0, 1], [0, -1]] as const;
 const inside = (i: number, j: number): boolean => i >= place.from[0] && i <= place.to[0] && j >= place.from[1] && j <= place.to[1];
@@ -50,20 +50,7 @@ export const nordic = (scene: THREE.Scene, blockAt: (i: number, j: number) => Bl
       return [{ sides, front, shut, feet: sides.map((s) => s.foot), base, top, seed: seedAt(...sides[0].a) }];
     });
   };
-  const pave = async (block: Block, group: THREE.Group): Promise<void> => {
-    const road = await opaque(block.pictures.drive, false, { flip: false }), data = road.image.data, n = block.n, at: number[] = [], uv: number[] = [], uv1: number[] = [], index: number[] = [], wide = road.image.width;
-    for (let k = 0; k < data.length; k += 4) data[k + 1] = data[k];
-    for (let y = 0; y < n; y += 1) for (let x = 0; x < n; x += 1) { const ex = block.i * CELL + x * 2, ey = block.j * CELL + y * 2; at.push(ex, block.ground[y * n + x] + OVER, -ey); uv.push(ex / SETTS - Math.floor((block.i * CELL) / SETTS), ey / SETTS - Math.floor((block.j * CELL) / SETTS)); uv1.push((x * 2) / CELL, (y * 2) / CELL); }
-    const size = wide / (n - 1), hard = (x: number, y: number) => { for (let q = 0; q <= size; q += 1) for (let p = 0; p <= size; p += 1) if (data[(Math.min(wide - 1, y * size + q) * wide + Math.min(wide - 1, x * size + p)) * 4] >= 127) return true; return false; };
-    for (let y = 0; y < n - 1; y += 1) for (let x = 0; x < n - 1; x += 1) if (hard(x, y)) { const o = y * n + x; index.push(o, o + 1, o + n, o + 1, o + n + 1, o + n); }
-    if (!index.length || block.gone) return;
-    const g = new THREE.BufferGeometry();
-    g.setAttribute("position", new THREE.Float32BufferAttribute(at, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute("uv1", new THREE.Float32BufferAttribute(uv1, 2)); g.setIndex(index); g.computeVertexNormals();
-    const m = new THREE.Mesh(g, setts(road, ROAD));
-    m.name = "setts"; m.receiveShadow = true; m.renderOrder = 3;
-    group.add(m);
-  };
-  const drop = (s: Stood): void => { scene.remove(s.group); s.group.traverse((o) => { if (o instanceof THREE.Mesh) { o.geometry.dispose(); if (o.name === "setts") { const m = o.material as THREE.MeshStandardMaterial; m.alphaMap?.dispose(); m.dispose(); } } }); };
+  const drop = (s: Stood): void => { scene.remove(s.group); s.group.traverse((o) => { if (o instanceof THREE.Mesh) o.geometry.dispose(); }); };
   worker.addEventListener("message", ({ data: { key, turn: of, parts, houses, ms } }: MessageEvent<Built>) => {
     const s = up.get(key);
     if (s?.turn !== of) return;
@@ -90,13 +77,12 @@ export const nordic = (scene: THREE.Scene, blockAt: (i: number, j: number) => Bl
     up.set(key, s);
     scene.add(s.group);
     worker.postMessage({ key, turn: s.turn, sites: sitesOf(block, mine) } satisfies Asked);
-    pave(block, s.group).then(() => { stands(s.group, true); }, (e) => { console.warn("no setts", key, String(e)); });
   };
   const show = (x: number, y: number, lift: number): void => {
     if (!near) return;
     skins.lit.emissiveIntensity = 0.04 + uni.uNight.value * 1.6;
     skins.glow.emissiveIntensity = 0.03 + uni.uNight.value * 0.7;
-    const { style } = world.get(), own = cityOf(style).houses !== null && !shows(style, "old"), snowy = uni.uSeason.value.x > SNOW;
+    const { style } = world.get(), own = cityOf(style).houses !== null && !shows(style, "old");
     for (const [key, s] of up) if (s.block.gone) { drop(s); up.delete(key); seen.delete(key); }
     for (const [key, mine] of taken) {
       const [i, j] = key.split(",").map(Number), block = blockAt(i, j);
@@ -111,7 +97,6 @@ export const nordic = (scene: THREE.Scene, blockAt: (i: number, j: number) => Bl
     }
     for (const s of up.values()) {
       s.group.visible = own;
-      for (const o of s.group.children) if (o.name === "setts") o.visible = !snowy;
       for (const c of s.chunks) { const half = place.chunk / 2, far = Math.hypot(Math.max(0, Math.abs(x - c.x) - half), Math.max(0, Math.abs(y - c.y) - half), lift), fine = far < place.near + (c.near.visible ? place.slack : 0); c.near.visible = fine; c.far.visible = !fine; }
     }
   };

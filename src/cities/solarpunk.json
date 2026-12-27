@@ -2,6 +2,7 @@
   "streets": "solarpunk",
   "houses": null,
   "listed": true,
+  "paving": null,
   "scene": null,
   "year": null,
   "engines": true,

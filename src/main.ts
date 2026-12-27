@@ -360,11 +360,12 @@ const bars = drinking({ walker, counter: () => { const at = indoor?.at()?.till(w
 let nordics: ReturnType<typeof import("./nordic").nordic> | null = null;
 const HOUSES = { nordic: () => import("./nordic").then((m) => (nordics = m.nordic(scene, (i, j) => blocks.get(name(i, j))))) };
 let market: ReturnType<(typeof HOUSES)["nordic"]> | null = null;
-const rehouse = (): void => { const own = cityOf(world.get().style).houses; if (own) market ??= HOUSES[own](); };
+let paved: ReturnType<typeof import("./paving").paving> | null = null, paver: Promise<unknown> | null = null;
+const rehouse = (): void => { const { houses, paving } = cityOf(world.get().style); if (houses) market ??= HOUSES[houses](); if (paving) paver ??= import("./paving").then((m) => { paved = m.paving(scene, blocks); }); };
 rehouse();
 const city = growth(blocks, { raise: async (i, j, was) => { const [marks, kinds] = await known; await laid.catch(() => null); return doors.block(await raise(i, j, { scene, marks: (await (await market)?.marksFor(i, j, marks)) ?? marks, kinds, books: put.books, at: (x, y) => blocks.get(`${x},${y}`), read: (lot) => homes.draws(lot) && !put.books.redone(lot.own) }, was), was !== undefined); }, raze: (b) => raze(b, scene), goal: walker.trip, speed: walker.drift, covered: () => curtain.phase !== "open" });
 
-world.on((now, old) => { if (cityOf(now.style).houses === cityOf(old.style).houses) return; rehouse(); for (const b of blocks.values()) if (nordics?.covers(b.i, b.j)) city.again(b); });
+world.on((now, old) => { rehouse(); if (cityOf(now.style).houses === cityOf(old.style).houses) return; for (const b of blocks.values()) if (nordics?.covers(b.i, b.j)) city.again(b); });
 
 const { hit, ray, wall: wallAt } = aimer(blocks, land, camera), pin = cursor(scene, camera, flooring(land)), flag = cursor(scene, camera, flooring(land), true);
 let flagged: Hit | null = null;
@@ -608,6 +609,7 @@ const survey = (): void => {
   sights.now?.[2].show(me.x, me.y);
   for (let k = 0; k < (curtain.phase === "open" ? 1 : 9); k += 1) { ageing(); homes.show(stand(), me.x, me.y, me.lift); }
   nordics?.show(me.x, me.y, me.lift);
+  paved?.show();
   stuff.now?.step();
   city.forget();
   const budget = { left: curtain.phase === "open" ? 1 : 4 };
