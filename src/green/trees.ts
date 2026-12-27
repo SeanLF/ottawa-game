@@ -8,6 +8,7 @@ import { once } from "../people/once";
 import { AGAIN, packed } from "../packed/packed";
 import type { Pixels } from "../pixels";
 import { Bed, hash, plain, range as ranges, parted, parting, ROW, season, shine, smooth, thinned, world, year } from "./common";
+import { liftOf, MARK, underOf } from "./trim";
 import { BARK, FORM, FRAMES, KINDS, SHAPES, type Kind, type Shape } from "./kinds";
 import { lows, underfoot, type Drift } from "./low";
 import { lightOf, trunkOf } from "./light.ts";
@@ -16,7 +17,7 @@ import { bushes, tend, type Plot } from "./shrubs";
 /** A phone goes over to the simpler models after this much of the way. */
 const HANDY = 0.8, uClose = { value: 1 };
 const range = (from: number[] | null, to: number[] | null) => Object.fromEntries(Object.entries(ranges(from, to)).map(([name, way]) => [name, `(${way} * uClose)`]));
-const NEAR = [30, 32, 34], FAR = [96, 100, 104], CAST = 60, CLEAR = 2.7, SPRUCE = KINDS.indexOf("spruce");
+const NEAR = [30, 32, 34], FAR = [96, 100, 104], CAST = 60, SPRUCE = KINDS.indexOf("spruce");
 const shapes = new Map<Kind, Shape>();
 export interface Grove { rows: Float32Array; type: Uint8Array; count: number; x: number; y: number; z: number; low: Drift | null; plot: Plot | null; /** What grows by itself on its steep slopes. */ bank?: Plot }
 
@@ -47,7 +48,7 @@ export const sow = (T: Float32Array, born: number, x0: number, y0: number, z: nu
     const [x, y, ground, high, wide, dream] = T.subarray(k * 6, k * 6 + 6), [road, shore] = edges(x - x0, y - y0), kind = KINDS[(sort[k] ?? 0) - 1] ?? pick(x, y, high, wide, shore, road);
     const over = overWater(x - x0, y - y0, (a, b) => edges(a, b)[1]);
     type[k] = KINDS.indexOf(kind);
-    rows.set([x, y, ground, high, wide, over === null || type[k] === SPRUCE ? hash(x * 3.1, y * 2.3) * 6.283 : over + TURN, type[k] * 2 + (dream > 0.5 ? 1 : 0) + (room(x - x0, y - y0) < 40 ? 0.5 : 0), born], k * ROW);
+    rows.set([x, y, ground, high, wide, over === null || type[k] === SPRUCE ? hash(x * 3.1, y * 2.3) * 6.283 : over + TURN, type[k] * 2 + (dream > 0.5 ? 1 : 0) + MARK[underOf(x - x0, y - y0, wide, road, over !== null, room)], born], k * ROW);
   }
   return { rows, type, count, x: x0 + HALF, y: y0 + HALF, z, low: null, plot: null };
 };
@@ -140,15 +141,15 @@ const hidden = (map: THREE.Texture | null, alphaTest: number) => new THREE.MeshB
 const build = async (scene: THREE.Scene): Promise<void> => {
   const gltf = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const barks = new Map<string, Promise<THREE.Texture>>(), bark = (name: string, colour: boolean) => barks.get(name) ?? barks.set(name, picture(`bark-${name}`, colour).then((t) => { t.repeat.set(2, 1); return t; })).get(name)!;
-  const four = new URLSearchParams(location.search).get("trees") === "4", sizes = await sizesOf(), loads = new Map<string, ReturnType<typeof gltf.loadAsync>>();
-  const model = (kind: Kind) => { const url = four ? `/trees/shape-${FORM[kind].shape}.glb` : `/trees/${kind}.glb`; return loads.get(url) ?? loads.set(url, modelOf(gltf, url)).get(url)!; };
+  const sizes = await sizesOf(), loads = new Map<string, ReturnType<typeof gltf.loadAsync>>();
+  const model = (kind: Kind) => { const url = `/trees/shape-${FORM[kind].shape}.glb`; return loads.get(url) ?? loads.set(url, modelOf(gltf, url)).get(url)!; };
   const pictures = Promise.all([picture("twigs", false), ...KINDS.map((kind) => Promise.all([model(kind), picture(`${kind}-leaf`, true), picture(`${kind}-clump`, true), bark(`${BARK[kind]}-color`, true), bark(`${BARK[kind]}-normal`, false)]))]);
   const [twigs, ...models] = await pictures;
   const near: Bed[] = [], middle: Bed[] = [], light: Bed[] = [], shade: Bed[] = [];
   const soft = (side: string) => ({ map_fragment: `vec2 tx = vMapUv * 512.0, ddx = dFdx(tx), ddy = dFdy(tx); diffuseColor.a *= 1.0 + 0.28 * max(0.0, 0.5 * log2(max(dot(ddx, ddx), dot(ddy, ddy)))); if (vGone > 0.5) diffuseColor.a = ${side === "0.0" ? "1.35" : "(1.5 + 0.4 * max(0.0, 0.5 * log2(max(dot(ddx, ddx), dot(ddy, ddy)))))"} * textureGrad(twigs, vec2(vMapUv.x * 0.5 + ${side}, vMapUv.y), ddx / vec2(1024.0, 512.0), ddy / vec2(1024.0, 512.0)).r;` }), stick = { ...world, uClose, twigs: { value: twigs } };
   for (const [n, kind] of KINDS.entries()) {
     await new Promise((ok) => { setTimeout(ok); });
-    const [thing, leaf, clump, skin, rough] = models[n], form = FORM[kind], across = four ? form.wide * sizes[kind].wide / sizes[SHAPES[form.shape]].wide : 1, fit = new THREE.Matrix4().makeScale(across, four ? form.high : 1, across);
+    const [thing, leaf, clump, skin, rough] = models[n], form = FORM[kind], across = form.wide * sizes[kind].wide / sizes[SHAPES[form.shape]].wide, fit = new THREE.Matrix4().makeScale(across, form.high, across);
     const part = (name: string) => { const g = plain(thing.scene.getObjectByName(name) as THREE.Mesh); g.attributes.position.applyMatrix4(fit); return g; };
     const leaves = (map: THREE.Texture, from: number[] | null, to: number[] | null, key: string) => { const m = patch(new THREE.MeshLambertMaterial({ map, side: THREE.DoubleSide, alphaTest: 0.42, alphaToCoverage: true }), `leaf-${key}`, head, body, `${tail}\n${parted}`, { map_fragment: `${parting} ${soft(key === "near" ? "0.0" : "0.5").map_fragment} diffuseColor.rgb = vGone > 0.5 ? twig() : dye(diffuseColor.rgb) * (0.30 + 0.70 * vOpen); float haze = -1.0; ${key === "near" ? "" : "if (vGone > 0.5) { haze = diffuseColor.a * 0.8; diffuseColor.a = 1.0; }"}`, alphatest_fragment: haze, normal_fragment_begin: "normal = normalize(vNormal); nonPerturbedNormal = normal; dust(diffuseColor.rgb, normal, vGone > 0.5 ? 0.25 : 0.9, vOpen, vMapUv * 7.0 + vTone * 40.0);", lights_fragment_begin: shine("1.0", "1.0 - vGone") }, stick); m.defines = { ...m.defines, LEAF: 1, SPARE: key === "near" ? "0.45" : "0.0", ...range(from, to) }; return m; };
     const wood = (from: number[] | null, to: number[] | null, key: string) => { const m = patch(new THREE.MeshLambertMaterial({ map: skin, normalMap: rough }), `wood-${key}`, head, body, `${tail}\n${parted}`, { map_fragment: `if (vReach > 0.5) { ${parting} } if (kept() < 0.5) discard; diffuseColor.rgb *= 0.8;` }, { ...world, uClose }); m.defines = { ...m.defines, ...range(from, to) }; return m; };
@@ -209,7 +210,7 @@ export const forest = (camera: THREE.PerspectiveCamera, groves: Iterable<Grove>,
     for (let k = 0; k < g.count; k += 1) {
       const s = k * ROW, x = rows[s], y = rows[s + 1], high = rows[s + 3];
       if (Math.floor(rows[s + 6]) % 2 === 1 && !dreamAt(x, y)) continue;
-      const kind = type[k], away = Math.hypot(x - eye.x, y - eye.y, rows[s + 2] + high * 0.5 - low), wide = Math.min(high * 1.3, Math.max(high / 1.3, rows[s + 4] / sizes[kind].wide)), base = sizes[kind].low, lift = rows[s + 6] % 1 && base > 0.12 ? Math.min(3.6, high * 0.34, Math.max(0, (CLEAR - base * high) / (1 - base))) : 0;
+      const kind = type[k], away = Math.hypot(x - eye.x, y - eye.y, rows[s + 2] + high * 0.5 - low), wide = Math.min(high * 1.3, Math.max(high / 1.3, rows[s + 4] / sizes[kind].wide)), base = sizes[kind].low, lift = liftOf(rows[s + 6] % 1, high, base);
       if (seen) {
         ball.center.set(x, rows[s + 2] + high * 0.5, -y);
         ball.radius = high * 0.95;
