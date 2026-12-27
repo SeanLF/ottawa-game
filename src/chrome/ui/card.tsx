@@ -21,10 +21,4 @@ function Card({
 
 export {
   Card,
-  
-  
-  
-  
-  
-  
 }

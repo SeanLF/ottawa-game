@@ -230,4 +230,3 @@ export const front = (s: Sink, f: Frame, face: Face, at: Stand) => {
   if (face.escape && at.fine) escape(s, f, face.escape, [at.u0, at.u1], plan.slice(face.escape.from - 1, face.escape.to), face.escape.from > 1 && plan.length > 1 ? plan[Math.min(plan.length, face.escape.from) - 2].v0 + 0.3 : at.ground + HANG);
   if (face.porch) porch(s, f, face.porch, at, first, plan.length ? plan[0].v1 - plan[0].v0 : 3);
 };
-;
