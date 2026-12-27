@@ -61,7 +61,7 @@ import { empty } from "./leave";
 import { look } from "./look/look";
 import { aside, buildOf, upToDate } from "./news";
 import { placed as standing } from "./placed";
-import { fineTrees, flatOnly, forest, sprout } from "./plants";
+import { fineTrees, forest, sprout } from "./plants";
 import { aimer, flooring } from "./player/aim";
 import { hands } from "./player/hands";
 import { crouched } from "./player/crouch.ts";
@@ -588,7 +588,7 @@ const survey = (): void => {
     nearby += t.group.children.length;
   }
   if (past()) aged.now?.up.forEach(hang);
-  if (!treesAsked && !flatOnly() && standingTrees()) {
+  if (!treesAsked && standingTrees()) {
     background(() => { treesAsked = true; return fineTrees(scene); });
   } else if (!pavedAsked) {
     background(() => { pavedAsked = true; return stonework(); });

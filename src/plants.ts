@@ -9,7 +9,7 @@ import { parse, plotOf } from "./green/shrubs";
 import type { Wall } from "./green/wall";
 import { turfOf } from "./green/turf";
 import { edgesOf, type Grove, sow } from "./green/trees";
-export { fineTrees, flatOnly, forest, sprout } from "./green/trees";
+export { fineTrees, forest, sprout } from "./green/trees";
 
 import { covered, type Taken, without } from "./rinks/clear";
 

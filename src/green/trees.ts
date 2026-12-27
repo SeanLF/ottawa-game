@@ -1,6 +1,6 @@
 import { modelOf } from "../packed/binary";
 import * as THREE from "three";
-import { detailLevel, fell } from "../detail/settings";
+import { detailLevel } from "../detail/settings";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { CELL, HALF, patch, uni } from "../core";
@@ -183,8 +183,6 @@ const cards = async (scene: THREE.Scene): Promise<void> => {
 };
 
 const empty: Beds = { near: [], middle: [], shade: [] };
-/** Once the graphics were lost here, pictures alone. */
-export const flatOnly = (): boolean => fell && detailLevel() === "low";
 export const fineTrees = (scene: THREE.Scene): Promise<void> => once("tree models", () => build(scene));
 export const sprout = (scene: THREE.Scene): Promise<unknown> => Promise.all([cards(scene).catch((e) => { console.error("no trees", e); }), lows(scene), bushes(scene)]);
 interface Close { d: number; kind: number; rows: Float32Array; k: number; wide: number; lift: number }
@@ -199,7 +197,7 @@ export const forest = (camera: THREE.PerspectiveCamera, groves: Iterable<Grove>,
   underfoot(view, all.map((g) => g.low));
   tend(all.flatMap((g) => [g.plot, g.bank ?? null]), shadow);
   if (!flat) return;
-  const detailed = beds !== null && !flatOnly(), nigh = uClose.value = detailLevel() === "low" ? HANDY : 1, { near, middle, shade } = beds ?? empty, every = [...near, ...middle, ...shade, flat.seen, flat.plain, flat.shade], eye = uni.uMe.value, sizes = KINDS.map((k) => shapes.get(k)!), low = eye.z;
+  const detailed = beds !== null, nigh = uClose.value = detailLevel() === "low" ? HANDY : 1, { near, middle, shade } = beds ?? empty, every = [...near, ...middle, ...shade, flat.seen, flat.plain, flat.shade], eye = uni.uMe.value, sizes = KINDS.map((k) => shapes.get(k)!), low = eye.z;
   for (const b of every) b.count = 0;
   close.length = 0;
   for (const g of all) {
