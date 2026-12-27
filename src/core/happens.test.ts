@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync } from "node:fs";
+import { globSync, readdirSync, readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { parseSync, Visitor } from "oxc-parser";
 import { test } from "node:test";
 import { WHAT, type What } from "./happens.ts";
 
-const KNOWN = new Set(["canal", "cyber-roof", "heads", "old-river", "roof", "wet"]);
 const DIR = new URL("../feats/", import.meta.url);
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null;
 const known = (name: string): name is What => Object.hasOwn(WHAT, name);
@@ -39,8 +40,34 @@ test("every event and kind the feats json names exists in WHAT", () => {
       for (const name of when.unless)
         if (typeof name !== "string" || !known(name)) missing.push({ id, says: `unless ${String(name)}` });
   }
+  assert.deepEqual(missing, []);
+});
+
+const WITHOUT_SENDER = ["pelted"] satisfies What[];
+
+test("every event in WHAT has a sender, except those still waiting for gameplay", () => {
+  const src = fileURLToPath(new URL("../", import.meta.url)),
+    sent = new Set<string>();
+  for (const path of globSync(["**/*.ts", "**/*.tsx"], {
+    cwd: src,
+    exclude: ["**/*.test.ts", "**/*.test.tsx", "**/*.d.ts"],
+  })) {
+    const file = new URL(path, new URL("../", import.meta.url));
+    const { program, errors } = parseSync(path, readFileSync(file, "utf8"));
+    assert.deepEqual(errors, [], path);
+    const visitor = new Visitor({
+      CallExpression({ callee, arguments: [what] }) {
+        if (callee.type !== "Identifier") return;
+        if (callee.name !== "happen" && !(path === "feats/watch.ts" && callee.name === "add")) return;
+        const choices = what?.type === "ConditionalExpression" ? [what.consequent, what.alternate] : [what];
+        for (const choice of choices)
+          if (choice?.type === "Literal" && typeof choice.value === "string") sent.add(choice.value);
+      },
+    });
+    visitor.visit(program);
+  }
   assert.deepEqual(
-    missing.filter(({ id }) => !KNOWN.has(id)),
-    [],
+    Object.keys(WHAT).filter((what) => !sent.has(what)),
+    WITHOUT_SENDER,
   );
 });

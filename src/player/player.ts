@@ -10,6 +10,7 @@ import { CELL, me, still, uni } from "../core/core";
 import { input } from "../core/controls";
 import type { Hit } from "../page/cursor";
 import { type Deck, deckAt, younger } from "../bridge/decks";
+import { stairAt } from "../stairs";
 import { spiralAt, tight } from "../stairs/spirals";
 import { narrows } from "../water/gates";
 import type { Inside } from "../inside";
@@ -39,6 +40,7 @@ import {
   UPRIGHT,
 } from "./crouch.ts";
 import { eyes, knees } from "./eyes.ts";
+import { fell as fallFrom, type Footing as FallFooting } from "./fell.ts";
 import { rumble } from "./feel";
 import { aims, drifts, leans, softens } from "../drink/rules.ts";
 import { glass } from "../drink/state.ts";
@@ -325,7 +327,8 @@ export const player = ({
     folk: { x: number; y: number; z?: number }[] = [];
   let touches: Contact[] = [],
     against: Held[] = [];
-  let aloft = me.lift > 0;
+  let aloft = me.lift > 0,
+    descent: ReturnType<typeof fallFrom>["from"] = null;
   const wavers = { side: 0, up: 0 };
   const heads = { nods: 0, leans: 0 };
   let flying = false,
@@ -421,6 +424,7 @@ export const player = ({
     Object.assign(me, { x, y, lift: lift ?? 0, look: face ?? me.look, tilt: tilt ?? 0.02 });
     Object.assign(m, parked(me.look));
     hop = fall = vx = vy = 0;
+    descent = null;
     drop = null;
     aloft = me.lift > 0;
     wrote = me.look;
@@ -1815,6 +1819,23 @@ export const player = ({
       };
     } else if (was) squat = gotUp({ ...squat, slide: null }, { room: headroom() });
   };
+  const footingAt = (): FallFooting | null => {
+    if (eye === null || left || trip || jet.now || indoors() || offered.carried || floats()) return null;
+    const { x, y, lift } = me,
+      z = eye + lift,
+      pond = barred() ? wet(x, y) : null,
+      roof = rest(),
+      overWater = pond !== null && roof === 0 && drowned(x, y);
+    if (overWater && z <= pond + ABOVE + 0.1) {
+      const kind = land.waterKind(x, y);
+      return kind ? { z: pond, on: kind } : null;
+    }
+    if (aloft || fall !== 0 || lift > roof + STEP.down) return { z, on: null, overWater };
+    const ground = floor(null);
+    if (z > ground + roof + STEP.down) return { z, on: null, overWater };
+    const step = roof ? null : (spiralAt(x, y, z) ?? (past(x, y) ? null : stairAt(x, y)));
+    return { z, on: roof ? "roof" : step !== null && step === ground ? "stairs" : "ground" };
+  };
   const once = (dt: number, wish: Wish, up: number, most: number): void => {
     skated = null;
     const pace0 = jet.now ? jet.run.v : Math.hypot(m.vx, m.vy),
@@ -2278,7 +2299,16 @@ export const player = ({
     else
       for (let k = 0; k < n; k += 1) {
         wish.look = me.look;
+        const was = footingAt();
         once(dt / n, wish, helpless ? 0 : up, most);
+        const now = footingAt();
+        if (!was || !now || (up > 0.1 && aloft && !drop)) {
+          descent = null;
+          continue;
+        }
+        const { from, event } = fallFrom(descent, was, now);
+        descent = from;
+        if (event) happen("fell", event.kind, event.much);
       }
     offered.within = rests !== null && rests.seat.on !== undefined && rests.way.foot === 1;
     offered.boards = rests !== null && rests.seat.on !== undefined && !rests.up && !offered.within;

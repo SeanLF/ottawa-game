@@ -16,6 +16,7 @@ import { rumble } from "../../player/feel";
 import type { Kind, Sort } from "../register";
 import { type Door, doorNear, type Nearing, nearing, SHUT } from "../shelter";
 import type { Blow, Body, Part } from "./gun";
+import { headOf } from "./head.ts";
 import { noise } from "./noise";
 import { type ArmId, isArm } from "../../melee/blades.ts";
 import { rack } from "./rack";
@@ -380,13 +381,20 @@ export const start: Module["start"] = async (stage, row) => {
     sounds.bitten();
     rumble("bite", 1, 1, 260);
   };
-  const strike = ({ b }: Target, part: Part, { push, way, side: at, soft }: Blow): void => {
-    const m = mindOf(b);
+  const strike = ({ b }: Target, part: Part, blow: Blow): void => {
+    const { push, way, side: at, soft } = blow,
+      m = mindOf(b);
     if (soft === "air") {
       if (isWell(b)) m.duck = uni.uT.value;
       return;
     }
     if (solemn(b) || (m.soul.state !== "zombie" && shielded(b))) return;
+    const kind = headOf(
+      part,
+      blow,
+      m.soul.state === "zombie" ? (m.shot ? null : "zombie") : isDog(b) || crowd.child(b) ? null : "person",
+    );
+    if (kind) happen("head", kind);
     if (m.soul.state !== "zombie") {
       wrong = uni.uT.value;
       m.shot = true;
