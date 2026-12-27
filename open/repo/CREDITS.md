@@ -12,6 +12,7 @@ These are above all:
 | --- | --- |
 | `src/embassies/embassies.json` | |
 | `src/courts/places.json` | City of Ottawa open data: tennis and pickleball courts |
+| `src/pitches/places.json` | City of Ottawa open data: sports fields, ball diamonds, basketball courts |
 | `src/rinks/places.json`, `src/rinks/pools.json` | City of Ottawa open data: outdoor rinks |
 | `src/water/skateway-1.json`, `src/stone/zones.json`, `src/steps/steps.json` | |
 | `src/placed`, `src/events`, `src/drawn` | places chosen by hand on the map |
