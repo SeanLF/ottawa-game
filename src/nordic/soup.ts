@@ -1,5 +1,6 @@
 import { ShapeUtils, Vector2 } from "three";
 import type { Side } from "../houses/outline.ts";
+import { inside } from "./interior.ts";
 import { bare, type Stretch } from "./plots.ts";
 import { openings } from "./gen/js/facade.js";
 import type { Mesh } from "./gen/mesh.ts";
@@ -8,7 +9,7 @@ import { colour, type Slot, tintOf, wallSlot } from "./gen/slots.ts";
 import table from "./gen/data/slots.json" with { type: "json" };
 import { type Dressed, pieces } from "./street.ts";
 
-export type Skin = "brick" | "ashlar" | "rubble" | "render" | "boards" | "slate" | "seam" | "paint" | "glass" | "lit";
+export type Skin = "brick" | "ashlar" | "rubble" | "render" | "boards" | "slate" | "seam" | "paint" | "glass" | "lit" | "shop" | "glow";
 export type Soup = Partial<Record<Skin, { at: number[]; tint: number[]; uv: number[] }>>;
 type Three = readonly [number, number, number];
 const LAID: Partial<Record<string, readonly [skin: Skin, across: number, up: number]>> = {
@@ -60,6 +61,11 @@ export const likeOf = ({ lot, b, style }: Dressed): Like => {
   return { x: lot.x, y: lot.y, slot, tint: tintOf(slot, b.colours.wall).map((v, j) => v * plain[j] * tone) as unknown as Three, trim: colour(b.colours.trim).map((v) => v * tone) as unknown as Three, rise: lot.base, ground: b.ground, storey: b.storey, sill: b.window.sill, width: b.window.width, height: b.window.height };
 };
 
+const tilted = (tris: Corner[][], seed: number): Corner[][] => {
+  const a = 0.05 * (chance(seed, 17) - 0.5), b = 0.05 * (chance(seed, 19) - 0.5), mid = tris[0]?.[0].p;
+  return tris.map((t) => t.map(({ p, c }): Corner => ({ p: [p[0], p[1], p[2] + (p[0] - mid[0]) * a + (p[1] - mid[1]) * b], c })));
+};
+
 export const pour = (soup: Soup, house: Dressed, near: boolean, origin: readonly [number, number]): void => {
   const { lot, b, style } = house, tone = toneOf(b.seed), front = lot.depth / 2;
   const cx = lot.x - lot.uy * front - origin[0], cy = lot.y + lot.ux * front - origin[1];
@@ -73,13 +79,13 @@ export const pour = (soup: Soup, house: Dressed, near: boolean, origin: readonly
     for (const [slot, part] of mesh.parts) {
       if (slot.startsWith("mark_")) continue;
       const glass = slot.startsWith("glass"), row = table[slot as Slot], mul = !glass && "tinted" in row && row.tinted && hex ? colour(hex) : [1, 1, 1], own = glass ? (lit ? LAMP : PANE).map((v) => v * (lit ? 1 : 0.6 + 0.6 * chance(window ?? 1, 7))) : colour(row.plain).map((v) => v * tone);
-      const skin = glass ? (lit ? "lit" : "glass") : LAID[slot] ? slot : "paint", wall = !glass && WALLS.has(LAID[slot]?.[0] ?? "");
+      const skin = slot === "glass_shop" ? "shop" : glass ? (lit ? "lit" : "glass") : LAID[slot] ? slot : "paint", wall = !glass && WALLS.has(LAID[slot]?.[0] ?? "");
       const tris: Corner[][] = [];
       for (let k = 0; k < part.index.length; k += 3) {
         const tri = [0, 1, 2].map((j): Corner => { const i = part.index[k + j]; return { p: turn([part.at[3 * i], part.at[3 * i + 1], part.at[3 * i + 2]]), c: [0, 1, 2].map((q) => own[q] * part.tint[4 * i + q] * mul[q]) as unknown as Three }; });
         if (wall && mesh === house.mesh) tris.push(...split(tri, FOOT).flatMap((t) => split(t, b.eaves - EAVES))); else tris.push(tri);
       }
-      add(soup, skin, tris, place, glass ? () => 1 : shade(wall));
+      add(soup, skin, window !== undefined && skin === "glass" ? tilted(tris, b.seed + window) : tris, place, glass ? () => 1 : shade(wall));
     }
     const pane = mesh.parts.get("glass_window");
     if (window === undefined || !pane || lit || roll > 0.65) return;
@@ -99,6 +105,19 @@ export const pour = (soup: Soup, house: Dressed, near: boolean, origin: readonly
       });
     }
     return;
+  }
+  for (const [side, { face }] of b.sides.entries()) if (face === "front") {
+    const f = sideFrame(b, side), open = openings(b, side);
+    for (const o of open) if (o.kind === "shopfront") {
+      const door = open.find((d) => d.kind === "door" && Math.abs(d.u - o.u) < o.width / 2), u0 = o.u - o.width / 2, u1 = o.u + o.width / 2;
+      const spans = door ? [[u0, door.u - door.width / 2 - 0.45], [door.u + door.width / 2 + 0.45, u1]] : [[u0, u1]];
+      for (const [from, to] of spans) for (const card of inside(b.seed + (o.shop ?? 0), from, to, o.y, o.y + o.height, b.seed + Math.round(from * 7))) {
+        const at = (u: number, y: number, out: number): Corner => ({ p: [-(f.at[0] + f.u[0] * u + f.out[0] * out), y, -(f.at[2] + f.u[2] * u + f.out[2] * out)], c: colour(card.hex) });
+        const quad = (q: Corner[], dim: number) => add(soup, card.glow ? "glow" : "paint", [[q[0], q[1], q[2]], [q[0], q[2], q[3]]], place, ([, y]) => dim * (0.6 + 0.4 * ramp(0, o.y + o.height, y)));
+        if (card.y1 > card.y0) quad([at(card.u0, card.y0, card.out), at(card.u1, card.y0, card.out), at(card.u1, card.y1, card.out), at(card.u0, card.y1, card.out)], 0.9);
+        if (card.deep) quad([at(card.u0, card.y1, card.out), at(card.u1, card.y1, card.out), at(card.u1, card.y1, card.out - card.deep), at(card.u0, card.y1, card.out - card.deep)], 1);
+      }
+    }
   }
   house.copies.forEach((c, k) => {
     const piece = pieces.get(c.mesh);

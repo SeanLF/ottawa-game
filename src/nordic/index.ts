@@ -14,6 +14,7 @@ import { seedAt } from "./plots";
 import { setts, skins } from "./skins";
 
 const LEAST = 28, LONG = 12, PATIENCE = 4000, SETTS = 2.4, OVER = 0.03, ROAD = 0.502, SNOW = 0.3, REACH = 24, STREET = 4, OPEN = 12;
+const CLEAR = new Set(["glass", "lit", "shop", "glow"]);
 const ROUND = [[1, 0], [-1, 0], [0, 1], [0, -1]] as const;
 const inside = (i: number, j: number): boolean => i >= place.from[0] && i <= place.to[0] && j >= place.from[1] && j <= place.to[1];
 const areas = (own: readonly number[], walls: Float32Array) => { const sum = own.map(() => ({ top: 0, area: 0 })); for (let k = 0; k < walls.length; k += 8) { const s = sum[walls[k + 7]]; s.top = Math.max(s.top, walls[k + 5]); if (!walls[k + 4]) s.area += (walls[k] * walls[k + 3] - walls[k + 2] * walls[k + 1]) / 2; } return sum; };
@@ -73,7 +74,7 @@ export const nordic = (scene: THREE.Scene, blockAt: (i: number, j: number) => Bl
       g.setAttribute("position", new THREE.BufferAttribute(at, 3)); g.setAttribute("color", new THREE.BufferAttribute(tint, 3, true)); g.setAttribute("uv", new THREE.BufferAttribute(uv, 2)); g.setAttribute("normal", new THREE.BufferAttribute(normal, 4, true));
       g.computeBoundingSphere();
       const m = new THREE.Mesh(g, skins[skin]);
-      m.castShadow = skin !== "glass" && skin !== "lit"; m.receiveShadow = true;
+      m.castShadow = !CLEAR.has(skin); m.receiveShadow = true;
       (fine ? had.near : had.far).add(m);
       if (fine) heavy += at.length / 9;
     }
@@ -93,6 +94,7 @@ export const nordic = (scene: THREE.Scene, blockAt: (i: number, j: number) => Bl
   const show = (x: number, y: number, lift: number): void => {
     if (!near) return;
     skins.lit.emissiveIntensity = 0.04 + uni.uNight.value * 1.6;
+    skins.glow.emissiveIntensity = 0.03 + uni.uNight.value * 0.7;
     const old = world.get().style === "old", snowy = uni.uSeason.value.x > SNOW;
     for (const [key, s] of up) if (s.block.gone) { drop(s); up.delete(key); seen.delete(key); }
     for (const [key, mine] of taken) {
