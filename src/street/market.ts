@@ -1,9 +1,10 @@
+import { TODAY } from "../cities/city.ts";
 import type { Post, Row } from "../placed/rows.ts";
 
 interface Road { at: number[]; lanes: [forth: number, back: number]; wide: number }
 const BESIDE = 1.5, FEW = 3;
 const gap = ({ x, y }: Post, [ax, ay, bx, by]: number[]): number => { const dx = bx - ax, dy = by - ay, t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(ax + dx * t - x, ay + dy * t - y); };
-export const isStall = ({ model, world }: Pick<Row, "model" | "world">): boolean => world === "today" && model.startsWith("bay_");
+export const isStall = ({ model, world }: Pick<Row, "model" | "world">): boolean => world === TODAY && model.startsWith("bay_");
 export const reaches = ({ at, lanes: [f, b], wide }: Road, stall: readonly Post[]): boolean => {
   const half = ((f + b) * wide) / 2 + BESIDE;
   for (let k = 0; k + 3 < at.length; k += 2) if (stall.some((p) => gap(p, at.slice(k, k + 4)) - p.r < half)) return true;
