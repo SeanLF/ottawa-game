@@ -1,6 +1,10 @@
 import { shows } from "../cities/city";
 import { neonStrength, neonWave } from "../neon/shader";
 import * as THREE from "three";
+import { attribute, float } from "three/tsl";
+import { billboard, each, pieces } from "../draw/blocks/billboard.ts";
+import { now } from "../draw/blocks/now.ts";
+import { hung } from "./bulbs.ts";
 import { me } from "../core/core";
 import { named, open } from "../events/on.ts";
 import { world } from "../core/world";
@@ -47,44 +51,21 @@ void main() {
 #include <colorspace_fragment>
 }`,
   });
-const strung = (): THREE.Points<THREE.BufferGeometry, THREE.ShaderMaterial> => {
-  const lots = (n: number): number => {
-      const v = Math.sin(n * 12.9898 + 4.1) * 43758.5453;
-      return v - Math.floor(v);
-    },
-    at: number[] = [],
-    dye: number[] = [];
-  trees.forEach(([x, y, z, tall, r], n) => {
-    const own = DYES[Math.floor(lots(n) * DYES.length)],
-      many = Math.round(BULBS * Math.min(5, Math.max(0.5, (tall * r) / 22)));
-    for (let k = 0; k < many; k += 1) {
-      const u = (k + lots(n * 3 + k)) / many,
-        round = k * 2.39996 + lots(n) * 6,
-        far = r * (1.02 - u) ** 0.7 * (0.72 + 0.34 * lots(n * 7 + k * 1.3)),
-        low = tall * 0.22;
-      at.push(x + Math.cos(round) * far, z + low + (tall - low) * u, -(y + Math.sin(round) * far));
-      dye.push(...own, lots(k + n * 0.7));
-    }
-  });
-  const shape = new THREE.BufferGeometry()
-    .setAttribute("position", new THREE.Float32BufferAttribute(at, 3))
-    .setAttribute("dye", new THREE.Float32BufferAttribute(dye, 4));
-  const points = new THREE.Points(
-    shape,
-    new THREE.ShaderMaterial({
-      transparent: true,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-      uniforms: { uT: { value: 0 }, uHigh: { value: 900 } },
-      vertexShader:
-        "attribute vec4 dye; uniform float uT; uniform float uHigh; varying vec3 vGlow; void main() { vec4 v = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * v; float own = 0.16 * uHigh * projectionMatrix[1][1] / max(1.0, -v.z), size = max(own, 2.2); gl_PointSize = size; vGlow = dye.rgb * min(1.0, own / size * 1.6 + 0.12) * (0.75 + 0.25 * sin(uT * (1.0 + dye.a) + dye.a * 40.0)); }",
-      fragmentShader:
-        "varying vec3 vGlow; void main() { float d = length(gl_PointCoord - 0.5) * 2.0; gl_FragColor = vec4(vGlow * (smoothstep(0.55, 0.2, d) * 1.7 + 0.35 * max(0.0, 1.0 - d)), 1.0);\n#include <colorspace_fragment>\n}",
+const strung = (): THREE.Mesh => {
+  const { at, dye } = hung(trees, BULBS, DYES),
+    seat = attribute<"vec3">("seat", "vec3"),
+    own = attribute<"vec4">("dye", "vec4");
+  const bulbs = new THREE.Mesh(pieces(at.length / 3, { seat: each(at, 3), dye: each(dye, 4) }));
+  Object.assign(
+    bulbs,
+    billboard("bulbs", {
+      place: seat,
+      size: float(0.16),
+      tint: own.rgb.mul(now.time.mul(own.a.add(1)).add(own.a.mul(40)).sin().mul(0.25).add(0.75)),
     }),
+    { name: "hill lights" },
   );
-  points.name = "hill lights";
-  points.frustumCulled = false;
-  return points;
+  return bulbs;
 };
 export const lights = (
   scene: THREE.Scene,
@@ -97,13 +78,12 @@ export const lights = (
     since = -1,
     frame = 0,
     was: Season | null = null,
-    bulbs: ReturnType<typeof strung> | null = null,
+    bulbs: THREE.Mesh | null = null,
     last = 0;
   const over = new Map<THREE.Object3D, THREE.Group>(),
     sheet = new THREE.PlaneGeometry(2, 2),
     flat = new THREE.Camera(),
-    made = new Map<string, { mesh: THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial>; ready: boolean }>(),
-    size = new THREE.Vector2();
+    made = new Map<string, { mesh: THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial>; ready: boolean }>();
   const slide = (name: string) => {
     const old = made.get(name);
     if (old) return old;
@@ -230,8 +210,6 @@ export const lights = (
         scene.add(bulbs);
       }
       bulbs.visible = true;
-      bulbs.material.uniforms.uT.value = t;
-      bulbs.material.uniforms.uHigh.value = renderer.getDrawingBufferSize(size).y / 2;
     } else if (bulbs) bulbs.visible = false;
   };
 };

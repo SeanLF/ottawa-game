@@ -1,18 +1,22 @@
 import * as THREE from "three";
+import { cameraPosition, dot, float, instanceIndex, normalize, vec2 } from "three/tsl";
 import { uni } from "../core/core";
+import { billboard, flock } from "../draw/blocks/billboard.ts";
+import { now } from "../draw/blocks/now.ts";
 
 const MOST = 48;
 export const TURN = "float turnAt(float own) { return uT * 4.2 + own * 2.4; }";
-const flare = () =>
-  new THREE.ShaderMaterial({
-    transparent: true,
-    depthWrite: false,
-    blending: THREE.AdditiveBlending,
-    uniforms: { uNight: uni.uNight, uT: uni.uT },
-    vertexShader: `uniform float uT; uniform float uNight; varying vec2 p; varying float glow; ${TURN}
-void main() { p = position.xy * 2.0; vec4 at = instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0); vec3 eye = cameraPosition - at.xyz; float a = turnAt(float(gl_InstanceID)), face = max(0.0, dot(normalize(eye.xz), vec2(cos(a), sin(a)))); glow = 0.12 + pow(face, 5.0) * 1.5; vec4 v = viewMatrix * at; v.xy += position.xy * (0.7 + 1.5 * uNight + 0.012 * length(eye)); v.z += 0.25; gl_Position = projectionMatrix * v; }`,
-    fragmentShader:
-      "uniform float uNight; varying vec2 p; varying float glow; void main() { float r = max(0.0, 1.0 - length(p)); gl_FragColor = vec4((vec3(1.0, 0.42, 0.04) * r * r + vec3(1.0, 0.8, 0.45) * pow(r, 9.0)) * glow * (0.75 + 0.5 * uNight), 1.0); }",
+const flares = () =>
+  flock(MOST, (spot) => {
+    const eye = cameraPosition.sub(spot.xyz),
+      far = eye.length(),
+      angle = now.time.mul(4.2).add(float(instanceIndex).mul(2.4)),
+      face = dot(normalize(vec2(eye.x, eye.z)), vec2(angle.cos(), angle.sin())).max(0);
+    return billboard("beacon", {
+      place: spot.xyz.add(eye.div(far).mul(0.25)),
+      size: far.mul(0.012).add(now.night.mul(1.5)).add(0.7),
+      shows: face.pow(5).mul(1.5).add(0.12).min(1),
+    });
   });
 const sweep = () =>
   new THREE.ShaderMaterial({
@@ -38,21 +42,22 @@ export const beacons = (scene: THREE.Scene, sweeps = 22) => {
     scene.add(mesh);
     return mesh;
   };
-  const flares = add(new THREE.PlaneGeometry(1, 1), flare(), 13),
+  const lamps = flares(),
     pools = add(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), sweep(), 12),
     at = new THREE.Vector3(),
     own = new THREE.Matrix4(),
     size = new THREE.Vector3(sweeps, 1, sweeps);
+  scene.add(lamps.mesh);
   return {
     begin: () => {
-      flares.count = pools.count = 0;
+      lamps.begin();
+      pools.count = 0;
     },
-    put: (place: THREE.Matrix4, lamps: [number, number, number][], pool = true) => {
-      for (const l of lamps)
-        if (flares.count < MOST) {
-          flares.setMatrixAt(flares.count, own.makeTranslation(at.set(...l).applyMatrix4(place)));
-          flares.count += 1;
-        }
+    put: (place: THREE.Matrix4, at2: [number, number, number][], pool = true) => {
+      for (const l of at2) {
+        at.set(...l).applyMatrix4(place);
+        lamps.put(at.x, at.y, at.z);
+      }
       if (pool && pools.count < MOST) {
         pools.setMatrixAt(
           pools.count,
@@ -65,10 +70,9 @@ export const beacons = (scene: THREE.Scene, sweeps = 22) => {
       }
     },
     end: () => {
-      for (const m of [flares, pools]) {
-        m.visible = m.count > 0;
-        if (m.count) m.instanceMatrix.needsUpdate = true;
-      }
+      lamps.end();
+      pools.visible = pools.count > 0;
+      if (pools.count) pools.instanceMatrix.needsUpdate = true;
     },
   };
 };

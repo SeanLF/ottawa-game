@@ -2346,7 +2346,7 @@ beat.start((now) => {
   heaven.tick();
   day.shift(dt, now);
   const { snow, snowing, rain, bare } = day.air();
-  flakes(snowing, innerHeight * sharp);
+  flakes(snowing);
   drops(rain);
   if (open)
     safe(

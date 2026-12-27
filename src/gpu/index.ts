@@ -2,6 +2,7 @@ import * as THREE from "three/webgpu";
 import { pass } from "three/tsl";
 import type { CityView, Picture } from "../contracts/picture";
 import { uni } from "../core/core";
+import { now } from "../draw/blocks/now.ts";
 import type { Light } from "../sky/light";
 import { dresser, missing } from "./dress";
 import { atMost, flight } from "./flight";
@@ -194,6 +195,9 @@ export const begin = async (canvas: HTMLCanvasElement) => {
         if (renderer.shadowMap.needsUpdate || late) sun.shadow.needsUpdate = true;
         renderer.shadowMap.needsUpdate = late = false;
         live.time.value = uni.uT.value;
+        now.time.value = uni.uT.value;
+        now.night.value = uni.uNight.value;
+        now.snow.value = uni.uSeason.value.x;
         real.toneMappingExposure = moodOf(light()).exposure * longer;
         paint(views);
         if (queue) pictures.send(queue.onSubmittedWorkDone());

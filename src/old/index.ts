@@ -1,7 +1,10 @@
 import { oldWave } from "../core/past";
 import * as THREE from "three";
+import { attribute, cameraPosition, smoothstep, vec3 } from "three/tsl";
+import { billboard, pinned } from "../draw/blocks/billboard.ts";
+import { now } from "../draw/blocks/now.ts";
 import type { Block } from "../city/block";
-import { CELL, HALF, me, patch, uni } from "../core/core";
+import { CELL, HALF, me, patch } from "../core/core";
 import { unbuilt } from "../bridge/decks";
 import { pool } from "../furniture/look";
 import { beside } from "../road/roads";
@@ -81,15 +84,18 @@ const wire = patch(
   { color_fragment: "diffuseColor.a = min(1.0, 13.0 / vFar);" },
 );
 
-const halo = new THREE.ShaderMaterial({
-  transparent: true,
-  depthWrite: false,
-  blending: THREE.AdditiveBlending,
-  uniforms: { uNight: uni.uNight, uT: uni.uT, hue: { value: new THREE.Color(look.lamps.colour) } },
-  vertexShader: `varying vec2 p; varying float weak; void main() { p = position.xy * 2.0; vec4 v = viewMatrix * instanceMatrix * vec4(0.0, ${(look.lamps.tall - 0.3).toFixed(2)}, 0.0, 1.0); weak = 1.0 - smoothstep(180.0, 380.0, -v.z); v.xy += position.xy * (${look.lamps.halo.toFixed(2)} + 0.012 * -v.z); v.z += 0.3; gl_Position = projectionMatrix * v; }`,
-  fragmentShader:
-    "uniform float uNight; uniform vec3 hue; varying vec2 p; varying float weak; void main() { float r = max(0.0, 1.0 - length(p)); gl_FragColor = vec4((hue * r * r * 0.34 + vec3(1.0, 0.80, 0.52) * pow(r, 9.0) * 1.5) * uNight * weak, 1.0); }",
-});
+const halo = () => {
+  const hue = new THREE.Color(look.lamps.colour),
+    post = attribute<"vec3">("seat", "vec3").add(vec3(0, look.lamps.tall - 0.3, 0)),
+    eye = cameraPosition.sub(post),
+    far = eye.length();
+  return billboard("gas-halo", {
+    place: post.add(eye.div(far).mul(0.3)),
+    size: far.mul(0.012).add(look.lamps.halo),
+    tint: vec3(hue.r, hue.g, hue.b),
+    shows: now.night.mul(smoothstep(180, 380, far).oneMinus()),
+  });
+};
 const poolOn = (height: (x: number, y: number) => number | null, x: number, y: number, z: number): THREE.Matrix4 => {
   const lean = (ux: number, uy: number) => {
     const all = [5, -5].flatMap((s) => {
@@ -147,14 +153,9 @@ export const old = (
     ),
   );
   Object.assign(glow, { name: "gas light", count: 0, frustumCulled: false, renderOrder: 12 });
-  const shine = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), halo, MOST.lamps);
-  Object.assign(shine, {
-    name: "gas flames",
-    count: 0,
-    frustumCulled: false,
-    renderOrder: 13,
-    instanceMatrix: lamps.instanceMatrix,
-  });
+  const shine = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), undefined, MOST.lamps);
+  Object.assign(shine, halo(), { name: "gas flames", count: 0, instanceMatrix: lamps.instanceMatrix });
+  const moved = pinned(shine);
   group.add(glow, shine);
   group.visible = false;
   scene.add(group);
@@ -317,6 +318,7 @@ export const old = (
       mesh.visible = n > 0;
     }
     for (const mesh of [lamps, glow, tall, short]) mesh.instanceMatrix.needsUpdate = true;
+    moved();
   };
   const waits = new Map<string, number>(),
     wood = lumber(scene),

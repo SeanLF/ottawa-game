@@ -27,7 +27,7 @@ import {
   Vector4,
 } from "three.quarks";
 import { uni } from "../../core/core";
-import { clouds } from "../../traffic/plume";
+import { clouds } from "../../draw/blocks/masks.ts";
 import type { Triple } from "./gun";
 
 const LONGEST = 1.7,
