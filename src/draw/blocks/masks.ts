@@ -71,6 +71,7 @@ export const masks: Record<Look["mask"], () => Node<"float">> = {
         .mul(0.1),
       body = vec2(at.x.add(sway).sub(0.5).mul(2.4), at.y.sub(0.36).mul(1.7)).length().oneMinus(),
       torn = mx_noise_float(vec2(at.x.mul(4).add(seed.mul(57)), at.y.mul(3).sub(now.time.mul(3.5)))).add(0.5);
-    return smoothstep(0, 0.3, body.sub(torn.mul(up).mul(0.55)));
+    const foot = at.y.sub(at.x.sub(0.5).abs().mul(0.5).pow(2).mul(3));
+    return smoothstep(0, 0.3, body.sub(torn.mul(up).mul(0.55))).mul(smoothstep(0, 0.16, foot));
   },
 };

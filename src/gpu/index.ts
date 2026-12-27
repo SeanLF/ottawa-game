@@ -39,7 +39,7 @@ const DEEP = 2,
   SLOWEST = 10_000;
 export const begin = async (canvas: HTMLCanvasElement) => {
   const real = new Renderer({ canvas, alpha: false, antialias: false, powerPreference: "high-performance" });
-  real.lighting = new ClusteredLighting(LAMPS, 32, 16, 16);
+  real.lighting = new ClusteredLighting(LAMPS, 32, 24, 48);
   await real.init();
   const device = (real.backend as unknown as { device?: GPUDevice }).device,
     queue = device?.queue,

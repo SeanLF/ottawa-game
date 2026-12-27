@@ -28,7 +28,7 @@
     "stairs": { "every": 30, "at": 6 },
     "huts": { "every": 30, "at": [9, 11], "back": 7.2, "clear": 10.5, "months": [11, 2] },
     "benches": { "every": 15, "at": 3, "back": 6.4, "clear": 8 },
-    "fire": { "at": 10, "back": 6.6, "round": 0.62, "seat": 2.1 },
+    "fire": { "at": 10, "back": 6.6, "round": 0.62, "foot": 0.02, "seat": 2.1 },
     "narrowest": 20,
     "alone": 90,
     "rows": {

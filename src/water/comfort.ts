@@ -108,7 +108,7 @@ export const comfort = (scene: THREE.Scene) => {
     lamps = Array.from({ length: winter.lamps }, () => new THREE.PointLight(0xffb066, 0, 9, 2));
   for (const lamp of lamps) scene.add(lamp);
   const fires = Array.from({ length: winter.fires }, () => {
-      const f = fire();
+      const f = fire({ foot: winter.fire.foot });
       f.all.visible = false;
       scene.add(f.all);
       return f;

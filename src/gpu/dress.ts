@@ -7,6 +7,7 @@ import {
   float,
   max,
   mix,
+  normalView,
   positionWorld,
   smoothstep,
   step,
@@ -85,6 +86,15 @@ const MASONRY = [
     [0.7, 0.74, 0.8],
     [0.28, 0.2, 0.12],
   ] as const,
+  PLAIN = [3, 4, 9, 10, 11, 12, 13, 15],
+  WOODEN = [2, 5, 8, 16],
+  PAINTS = [
+    [0.42, 0.075, 0.045],
+    [0.42, 0.075, 0.045],
+    [0.045, 0.165, 0.235],
+    [0.55, 0.33, 0.055],
+    [0.075, 0.2, 0.12],
+  ] as const,
   TRACK = [
     [0.26, 0.24, 0.21],
     [0.28, 0.26, 0.24],
@@ -158,14 +168,25 @@ const makers = (world: World) => {
     },
     piece: (key: string) => stoneSkin(world, key, three("color").rgb.mul(ofObject.color()), 0.7),
     masonry: (key: string) => {
-      const m = stoneSkin(
-        world,
-        "masonry",
-        varying(among(four("look").z.floor(), MASONRY)) as unknown as V3,
-        0.9,
-      ) as THREE.MeshStandardNodeMaterial;
+      const sort = four("look").z,
+        base = varying(among(sort.floor(), MASONRY)) as unknown as V3,
+        skin = (name: string, tone: V3) => stoneSkin(world, name, tone, 0.9) as THREE.MeshStandardNodeMaterial,
+        m = skin("masonry", base);
       if (key === "shore") {
-        const kind = varying(four("look").z);
+        const kind = varying(sort),
+          made = (kinds: readonly number[]) =>
+            varying(kinds.reduce<F>((sum, k) => sum.add(is(sort.floor(), k)) as unknown as F, float(0))),
+          dye = varying(among(sort.fract().mul(10).round(), PAINTS)) as unknown as V3,
+          tone = mix(base, dye, made([8])) as unknown as V3,
+          wood = skin("wood", tone),
+          plain = made(PLAIN),
+          wooden = made(WOODEN),
+          either = <T extends V3 | F>(stone: unknown, board: unknown, flat: unknown): T =>
+            mix(mix(stone as V3, board as V3, wooden), flat as V3, plain) as unknown as T;
+        m.colorNode = either<V3>(m.colorNode, wood.colorNode, tone);
+        m.normalNode = either<V3>(m.normalNode, wood.normalNode, normalView).normalize();
+        m.roughnessNode = either<F>(m.roughnessNode, wood.roughnessNode, float(0.85));
+        m.aoNode = either<F>(m.aoNode, wood.aoNode, float(1));
         m.positionNode = shapes.told();
         m.emissiveNode = vec3(1, 0.56, 0.22).mul(step(11.5, kind)).mul(step(kind, 12.5)).mul(world.night.mul(2.6));
       }

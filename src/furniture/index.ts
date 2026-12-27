@@ -219,7 +219,7 @@ export const furniture = async (
         });
       if (parts.length) stale = true;
     }
-    set.glow(uni.uNight.value);
+    set.glow(uni.uNight.value, me.x, me.y);
     const asked = FRONTS[cityOf(world.get().style).street];
     if (asked !== front) {
       for (const t of [...down.keys()]) stands(t, []);

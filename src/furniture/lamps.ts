@@ -31,10 +31,15 @@ export const lampOf = ({ places, tones, k }: Lit): Lamp => {
     reach: wide * rules.reach,
   };
 };
+export const fade = (far: number, edge: number): number => {
+  const t = Math.max(0, Math.min(1, (edge - far) / (edge * rules.fades)));
+  return t * t * (3 - 2 * t);
+};
 export const lamps = (scene: Object3D) => {
   const lights = Array.from({ length: rules.most }, () => new PointLight(0xffffff, 0, 1, 2)),
     powers = new Float32Array(rules.most);
-  let count = 0;
+  let count = 0,
+    edge: number = rules.far;
   for (const light of lights) {
     light.visible = false;
     scene.add(light);
@@ -44,6 +49,7 @@ export const lamps = (scene: Object3D) => {
     place: (all: readonly Lit[]): void => {
       const near = nearest(all);
       count = near.length;
+      edge = count < rules.most ? rules.far : near[count - 1].far;
       near.forEach((one, n) => {
         const { at, colour, power, reach } = lampOf(one),
           light = lights[n];
@@ -53,10 +59,11 @@ export const lamps = (scene: Object3D) => {
         powers[n] = power;
       });
     },
-    glow: (night: number): void => {
+    glow: (night: number, x: number, y: number): void => {
       lights.forEach((light, n) => {
-        light.visible = n < count && night > 0.02;
-        light.intensity = powers[n] * night;
+        const seen = n < count ? fade(Math.hypot(light.position.x - x, light.position.z + y), edge) : 0;
+        light.visible = seen > 0.004 && night > 0.02;
+        light.intensity = powers[n] * night * seen;
       });
     },
   };
