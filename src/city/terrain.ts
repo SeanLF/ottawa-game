@@ -57,6 +57,10 @@ export const terrain = (blocks: Map<string, Block>, put: Put) => {
     const t = at(x, y);
     return t?.wet ? t.wet(x, y) : (put.pond(x, y) ?? (waits(x, y) ? null : put.sea(x, y)));
   };
+  const waterKind: NonNullable<Block["waterKind"]> = (x, y) => {
+    const block = at(x, y);
+    return (block?.older ?? block)?.waterKind?.(x, y) ?? (put.pond(x, y) !== null ? "canal" : null);
+  };
   const cell = (t: Block, x: number, y: number) => Math.floor(y - t.j * CELL) * CELL + Math.floor(x - t.i * CELL);
   const solid = (x: number, y: number): boolean => {
     const t = at(x, y);
@@ -146,6 +150,7 @@ export const terrain = (blocks: Map<string, Block>, put: Put) => {
     coming: (x: number, y: number) => !at(x, y) && waits(x, y),
     height,
     wet,
+    waterKind,
     low,
     solid,
     track,

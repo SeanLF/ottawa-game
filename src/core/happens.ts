@@ -20,7 +20,7 @@ export const WHAT = {
     kinds: null,
   },
   jumped: { says: "he hops or jumps", kinds: [] },
-  fell: { says: "he falls into or down something; much: metres", kinds: [] },
+  fell: { says: "he falls into or down something; much: metres", kinds: ["canal", "river", "stairs", "roof"] },
   landed: {
     says: "he comes down under his parachute; much: metres he fell",
     kinds: ["tower", "roof", "canal ice", "hill lawn", "ground"],
@@ -54,7 +54,7 @@ export const WHAT = {
     kinds: ["speed", "wrong", "stop", "track", "walk"],
   },
   fined: { says: "he is arrested and gets a bill; much: dollars", kinds: [] },
-  head: { says: "his shot hits a head", kinds: [] },
+  head: { says: "his shot hits a head", kinds: ["zombie", "officer", "person"] },
   cured: { says: "somebody bitten is well again because of him", kinds: ["adult", "dog"] },
   over: {
     says: "a round ends; much: seconds it lasted",
