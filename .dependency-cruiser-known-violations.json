@@ -31977,6 +31977,873 @@
     }
   },
   {
+    "type": "dependency",
+    "from": "src/contracts/answers.ts",
+    "to": "src/beach/shore.ts",
+    "unresolvedTo": "../beach/shore",
+    "dependencyTypes": [
+      "local",
+      "import",
+      "type-only"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "contracts-stand-alone"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/contracts/answers.ts",
+    "to": "src/bridge/decks.ts",
+    "unresolvedTo": "../bridge/decks",
+    "dependencyTypes": [
+      "local",
+      "import",
+      "type-only"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "contracts-stand-alone"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/contracts/answers.ts",
+    "to": "src/buildings/landmarks.ts",
+    "unresolvedTo": "../buildings/landmarks",
+    "dependencyTypes": [
+      "local",
+      "import",
+      "type-only"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "contracts-stand-alone"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/contracts/answers.ts",
+    "to": "src/buildings/signs.ts",
+    "unresolvedTo": "../buildings/signs",
+    "dependencyTypes": [
+      "local",
+      "import",
+      "type-only"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "contracts-stand-alone"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/contracts/answers.ts",
+    "to": "src/chrome/finder.ts",
+    "unresolvedTo": "../chrome/finder.ts",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "contracts-stand-alone"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/contracts/answers.ts",
+    "to": "src/chrome/places.ts",
+    "unresolvedTo": "../chrome/places",
+    "dependencyTypes": [
+      "local",
+      "import",
+      "type-only"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "contracts-stand-alone"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/contracts/answers.ts",
+    "to": "src/core/calendar.ts",
+    "unresolvedTo": "../core/calendar",
+    "dependencyTypes": [
+      "local",
+      "import",
+      "type-only"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "contracts-stand-alone"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/contracts/answers.ts",
+    "to": "src/core/frame.ts",
+    "unresolvedTo": "../core/frame",
+    "dependencyTypes": [
+      "local",
+      "import",
+      "type-only"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "contracts-stand-alone"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/contracts/answers.ts",
+    "to": "src/day/shape.ts",
+    "unresolvedTo": "../day/shape.ts",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "contracts-stand-alone"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/contracts/answers.ts",
+    "to": "src/far/files.ts",
+    "unresolvedTo": "../far/files",
+    "dependencyTypes": [
+      "local",
+      "import",
+      "type-only"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "contracts-stand-alone"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/contracts/answers.ts",
+    "to": "src/far/pieces.ts",
+    "unresolvedTo": "../far/pieces",
+    "dependencyTypes": [
+      "local",
+      "import",
+      "type-only"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "contracts-stand-alone"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/contracts/answers.ts",
+    "to": "src/furniture/fences.ts",
+    "unresolvedTo": "../furniture/fences",
+    "dependencyTypes": [
+      "local",
+      "import",
+      "type-only"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "contracts-stand-alone"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/contracts/answers.ts",
+    "to": "src/furniture/stock.ts",
+    "unresolvedTo": "../furniture/stock",
+    "dependencyTypes": [
+      "local",
+      "import",
+      "type-only"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "contracts-stand-alone"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/contracts/answers.ts",
+    "to": "src/inside/furnish.ts",
+    "unresolvedTo": "../inside/furnish",
+    "dependencyTypes": [
+      "local",
+      "import",
+      "type-only"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "contracts-stand-alone"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/contracts/answers.ts",
+    "to": "src/inside/plan.ts",
+    "unresolvedTo": "../inside/plan",
+    "dependencyTypes": [
+      "local",
+      "import",
+      "type-only"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "contracts-stand-alone"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/contracts/answers.ts",
+    "to": "src/people/bodies.ts",
+    "unresolvedTo": "../people/bodies",
+    "dependencyTypes": [
+      "local",
+      "import",
+      "type-only"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "contracts-stand-alone"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/contracts/answers.ts",
+    "to": "src/people/faces.ts",
+    "unresolvedTo": "../people/faces",
+    "dependencyTypes": [
+      "local",
+      "import",
+      "type-only"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "contracts-stand-alone"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/contracts/answers.ts",
+    "to": "src/planes/index.ts",
+    "unresolvedTo": "../planes",
+    "dependencyTypes": [
+      "local",
+      "import",
+      "type-only"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "contracts-stand-alone"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/contracts/answers.ts",
+    "to": "src/planes/pattern.ts",
+    "unresolvedTo": "../planes/pattern",
+    "dependencyTypes": [
+      "local",
+      "import",
+      "type-only"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "contracts-stand-alone"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/contracts/answers.ts",
+    "to": "src/road/marks.ts",
+    "unresolvedTo": "../road/marks.ts",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "contracts-stand-alone"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/contracts/answers.ts",
+    "to": "src/road/roads.ts",
+    "unresolvedTo": "../road/roads",
+    "dependencyTypes": [
+      "local",
+      "import",
+      "type-only"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "contracts-stand-alone"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/contracts/answers.ts",
+    "to": "src/road/streets.ts",
+    "unresolvedTo": "../road/streets",
+    "dependencyTypes": [
+      "local",
+      "import",
+      "type-only"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "contracts-stand-alone"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/contracts/answers.ts",
+    "to": "src/stairs/flight.ts",
+    "unresolvedTo": "../stairs/flight",
+    "dependencyTypes": [
+      "local",
+      "import",
+      "type-only"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "contracts-stand-alone"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/contracts/answers.ts",
+    "to": "src/through/open.ts",
+    "unresolvedTo": "../through/open",
+    "dependencyTypes": [
+      "local",
+      "import",
+      "type-only"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "contracts-stand-alone"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/contracts/answers.ts",
+    "to": "src/traffic/plough.ts",
+    "unresolvedTo": "../traffic/plough",
+    "dependencyTypes": [
+      "local",
+      "import",
+      "type-only"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "contracts-stand-alone"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/contracts/answers.ts",
+    "to": "src/transit/coach.ts",
+    "unresolvedTo": "../transit/coach",
+    "dependencyTypes": [
+      "local",
+      "import",
+      "type-only"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "contracts-stand-alone"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/contracts/answers.ts",
+    "to": "src/transit/live.ts",
+    "unresolvedTo": "../transit/live",
+    "dependencyTypes": [
+      "local",
+      "import",
+      "type-only"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "contracts-stand-alone"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/contracts/answers.ts",
+    "to": "src/transit/timetable.ts",
+    "unresolvedTo": "../transit/timetable",
+    "dependencyTypes": [
+      "local",
+      "import",
+      "type-only"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "contracts-stand-alone"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/contracts/answers.ts",
+    "to": "src/under/dig.ts",
+    "unresolvedTo": "../under/dig",
+    "dependencyTypes": [
+      "local",
+      "import",
+      "type-only"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "contracts-stand-alone"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/contracts/answers.ts",
+    "to": "src/yards/things.ts",
+    "unresolvedTo": "../yards/things",
+    "dependencyTypes": [
+      "local",
+      "import",
+      "type-only"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "contracts-stand-alone"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/core/controls.ts",
+    "to": "src/controls/console.ts",
+    "unresolvedTo": "../controls/console.ts",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "core-is-innermost"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/core/controls.ts",
+    "to": "src/controls/family.ts",
+    "unresolvedTo": "../controls/family.ts",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "core-is-innermost"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/core/controls.ts",
+    "to": "src/controls/hand.ts",
+    "unresolvedTo": "../controls/hand.ts",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "core-is-innermost"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/core/controls.ts",
+    "to": "src/controls/holder.ts",
+    "unresolvedTo": "../controls/holder.ts",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "core-is-innermost"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/core/controls.ts",
+    "to": "src/controls/latch.ts",
+    "unresolvedTo": "../controls/latch.ts",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "core-is-innermost"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/core/controls.ts",
+    "to": "src/controls/resolve.ts",
+    "unresolvedTo": "../controls/resolve.ts",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "core-is-innermost"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/core/controls.ts",
+    "to": "src/controls/sets.json",
+    "unresolvedTo": "../controls/sets.json",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "core-is-innermost"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/core/controls.ts",
+    "to": "src/controls/touch.json",
+    "unresolvedTo": "../controls/touch.json",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "core-is-innermost"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/core/controls.ts",
+    "to": "src/games/games.json",
+    "unresolvedTo": "../games/games.json",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "core-is-innermost"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/core/core.ts",
+    "to": "src/buildings/facade.glsl.ts",
+    "unresolvedTo": "../buildings/facade.glsl.ts",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "core-is-innermost"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/core/core.ts",
+    "to": "src/crash/rule.ts",
+    "unresolvedTo": "../crash/rule.ts",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "core-is-innermost"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/core/core.ts",
+    "to": "src/detail/settings.ts",
+    "unresolvedTo": "../detail/settings",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "core-is-innermost"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/core/core.ts",
+    "to": "src/draw/nearby.ts",
+    "unresolvedTo": "../draw/nearby",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "core-is-innermost"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/core/core.ts",
+    "to": "src/draw/pixels.ts",
+    "unresolvedTo": "../draw/pixels",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "core-is-innermost"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/core/core.ts",
+    "to": "src/draw/wave.glsl.ts",
+    "unresolvedTo": "../draw/wave.glsl.ts",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "core-is-innermost"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/core/core.ts",
+    "to": "src/look/colours.ts",
+    "unresolvedTo": "../look/colours",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "core-is-innermost"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/core/core.ts",
+    "to": "src/neon/shader.ts",
+    "unresolvedTo": "../neon/shader",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "core-is-innermost"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/core/core.ts",
+    "to": "src/old/shader.ts",
+    "unresolvedTo": "../old/shader",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "core-is-innermost"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/core/core.ts",
+    "to": "src/winter/season.ts",
+    "unresolvedTo": "../winter/season",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "core-is-innermost"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/core/core.ts",
+    "to": "src/winter/slush.ts",
+    "unresolvedTo": "../winter/slush",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "core-is-innermost"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/core/past.ts",
+    "to": "src/cities/city.ts",
+    "unresolvedTo": "../cities/city",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "core-is-innermost"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/core/past.ts",
+    "to": "src/draw/wave.ts",
+    "unresolvedTo": "../draw/wave",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "core-is-innermost"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/core/state.ts",
+    "to": "src/cities/city.ts",
+    "unresolvedTo": "../cities/city.ts",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "core-is-innermost"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/core/state.ts",
+    "to": "src/fly/flyers.json",
+    "unresolvedTo": "../fly/flyers.json",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "core-is-innermost"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/core/state.ts",
+    "to": "src/games/games.json",
+    "unresolvedTo": "../games/games.json",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "core-is-innermost"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/core/state.ts",
+    "to": "src/player/rides.json",
+    "unresolvedTo": "../player/rides.json",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "core-is-innermost"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/core/state.ts",
+    "to": "src/you/recipe.ts",
+    "unresolvedTo": "../you/recipe.ts",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "core-is-innermost"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/core/world.ts",
+    "to": "src/cities/city.ts",
+    "unresolvedTo": "../cities/city",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "core-is-innermost"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/core/world.ts",
+    "to": "src/traffic/flow.json",
+    "unresolvedTo": "../traffic/flow.json",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "core-is-innermost"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/core/world.ts",
+    "to": "src/you/young.ts",
+    "unresolvedTo": "../you/young.ts",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "core-is-innermost"
+    }
+  },
+  {
     "type": "cycle",
     "from": "src/chrome/music.tsx",
     "to": "src/chrome/radio.tsx",
@@ -32173,6 +33040,121 @@
     "rule": {
       "severity": "error",
       "name": "nobody-imports-the-wiring"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/transit/day.ts",
+    "to": "src/server/days.ts",
+    "unresolvedTo": "../server/days.ts",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "page-and-server-meet-in-contracts"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/life/rules.ts",
+    "to": "src/shell/hand.ts",
+    "unresolvedTo": "../shell/hand.ts",
+    "dependencyTypes": [
+      "local",
+      "import",
+      "type-only"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "rules-are-pure"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/purse/rules.ts",
+    "to": "src/shell/words.ts",
+    "unresolvedTo": "../shell/words.ts",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "rules-are-pure"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/saves/rules.ts",
+    "to": "src/shell/hand.ts",
+    "unresolvedTo": "../shell/hand.ts",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "rules-are-pure"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/shops/rules.ts",
+    "to": "src/shell/words.ts",
+    "unresolvedTo": "../shell/words.ts",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "rules-are-pure"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/server/buses.ts",
+    "to": "src/transit/live.ts",
+    "unresolvedTo": "../transit/live",
+    "dependencyTypes": [
+      "local",
+      "import",
+      "type-only"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "server-knows-no-page"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/server/onair.ts",
+    "to": "src/sound/live.json",
+    "unresolvedTo": "../sound/live.json",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "server-knows-no-page"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/server/planes.ts",
+    "to": "src/planes/index.ts",
+    "unresolvedTo": "../planes",
+    "dependencyTypes": [
+      "local",
+      "import",
+      "type-only"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "server-knows-no-page"
     }
   }
 ]
