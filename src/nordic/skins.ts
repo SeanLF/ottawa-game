@@ -12,7 +12,3 @@ export const skins: Record<Skin, THREE.MeshStandardMaterial> = {
   glow: new THREE.MeshStandardMaterial({ name: "nordic glow", vertexColors: true, roughness: 0.9, emissive: "#ffb765", side: THREE.DoubleSide }),
   lit: new THREE.MeshStandardMaterial({ name: "nordic lit", vertexColors: true, roughness: 0.12, metalness: 0.3, emissive: "#ffb765", side: THREE.DoubleSide }),
 };
-export const setts = (road: THREE.Texture, edge: number) => {
-  road.channel = 1;
-  return new THREE.MeshStandardMaterial({ name: "nordic setts", map: picture("setts", true), normalMap: picture("setts-n", false), roughnessMap: picture("setts-r", false), roughness: 1, alphaMap: road, alphaTest: edge, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
-};

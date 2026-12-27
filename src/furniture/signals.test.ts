@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { signalParts } from "./signals.ts";
+import { FRONTS, signalParts } from "./signals.ts";
 import type { Signals } from "./stock.ts";
 
 const EAST = 0, NORTH = Math.PI / 2, corner: Signals = { poles: [[0, 0, 0], [20, 0, 0]], beams: [[0, NORTH, 6], [1, NORTH, 6]], heads: [[0, 6, NORTH, 5.8, EAST, 3, 0, 0]] };
@@ -17,3 +17,10 @@ test("a dark pole has a dark arm, and its neighbour stays silver", () => {
   assert.deepEqual([bright("signal_pole"), bright("signal_beam")], [[true, false], [true, false]]);
 });
 test("a list from before the name plates is still drawn", () => { assert.equal(signalParts(corner).filter((p) => p.shape === "arm_plate").length, 0); });
+test("the slim set stands in the same places with the same phases, and hangs nothing over the road", () => {
+  const given: Signals = { poles: [[10, 20, 0], [30, 40, 1]], beams: [[0, 0, 5]], heads: [[0, 4, 0, 5.6, 0, 1, 0, 0], [0, 0.3, 0, 4.4, 0, 1, 0, 0], [1, 0, 0, 2.8, 1.5, 1, 1, 1]] }, slim = FRONTS.nordic.signals(given), wide = FRONTS.ottawa.signals(given), of = (parts: typeof slim, shape: string) => parts.filter((p) => p.shape === shape);
+  assert.deepEqual(of(slim, "nordic_pole").map((p) => [p.x, p.y]), [[10, 20], [30, 40]]);
+  assert.equal(of(slim, "nordic_head").length, 1);
+  assert.deepEqual([of(slim, "nordic_head")[0].tone, of(slim, "nordic_walk")[0].tone], [of(wide, "signal_head")[0].tone, of(wide, "signal_walk")[0].tone]);
+  assert.ok(slim.every((p) => Math.hypot(p.x - (p.foot?.[0] ?? p.x), p.y - (p.foot?.[1] ?? p.y)) < 0.2 && !p.shape.startsWith("signal_beam")));
+});

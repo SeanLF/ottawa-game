@@ -12,7 +12,8 @@ import { barrier, type Line, panels, run, without } from "./fences";
 import { atWater, skateway } from "../water/skateway";
 import { ALWAYS, grouped, type Part, POOL, type Stand } from "./parts";
 import { inMonth, monthsOf, standing, under } from "./pieces";
-import { signalParts, signalStands } from "./signals";
+import { FRONTS, signalStands } from "./signals";
+import { cityOf } from "../cities/city";
 import { GLASS, type Met, meetsPart, type Triple } from "./aimed";
 import { absent, bared, drawnIn, inTheWay, nearestOf, spanOf, type Taken, takenOut, type Thing, WAY } from "./down";
 import { benched } from "./seats";
@@ -44,11 +45,14 @@ export const furniture = async (scene: THREE.Scene, blocks: Map<string, Block>, 
   const at = (key: string) => { const had = here.get(key); if (had) return had; const made = standing(kinds, left(key)), [i, j] = key.split(",").map(Number); here.set(key, made); for (const l of drawn && fences ? fenced(key, fences.rows[key] ?? [], fences.names).flatMap((l) => without(l, i, j, (x, y) => atWater(x, y) || BARE.some((b) => Math.hypot(x - b.x, y - b.y) < b.far && (!b.only || b.only.includes(fences.names[l[0]]))))) : []) { made.parts.push(...panels(l, i, j, fences?.names ?? [])); wall.add(run(l, i, j)); } return made; };
   /** The blocks are made a few at a time, so that a finger on the welcome card is answered in between. */
   let since = performance.now();
-  for (const key of new Set(signalParts(data.signals).map((p) => cell(...(p.foot ?? [p.x, p.y]))))) {
+  let front = FRONTS[cityOf(world.get().style).street];
+  const lights = () => Map.groupBy(front.signals(data.signals), (p) => cell(...(p.foot ?? [p.x, p.y])));
+  let signals = lights();
+  const partsOf = (key: string): Part[] => [...at(key).parts.map((p) => (front.as[p.shape] ? { ...p, shape: front.as[p.shape] } : p)), ...signals.get(key) ?? []];
+  for (const key of signals.keys()) {
     at(key);
     if (performance.now() - since > BITE) { await new Promise((go) => { setTimeout(go); }); since = performance.now(); }
   }
-  for (const p of signalParts(data.signals)) at(cell(...(p.foot ?? [p.x, p.y]))).parts.push(p);
   for (const s of signalStands(data.signals)) at(cell(s.x, s.y)).stands.push(s);
   const guests = new Map<string, { groups: Group[]; stands: Stand[]; wall: ReturnType<typeof barrier>; things: Thing[]; parts: Part[] }>();
   /** What fell, and what is asked for when something drives by. */
@@ -71,7 +75,7 @@ export const furniture = async (scene: THREE.Scene, blocks: Map<string, Block>, 
     for (const b of up.keys()) if (blocks.get(name(b.i, b.j)) !== b) { up.delete(b); forgets(name(b.i, b.j)); stale = true; }
     for (const [key, b] of blocks) {
       if (up.has(b)) continue;
-      const { parts, stands } = at(key);
+      const { stands } = at(key), parts = partsOf(key);
       const groups = grouped(parts, (x, y) => height(x, y) ?? 0), lights = groups.filter((g) => g.shape === POOL && g.city !== 2);
       up.set(b, groups);
       b.things = Float32Array.from(left(key).flatMap(([kind, x, y]) => { const what = DUG[kinds[kind].name]; return what ? [x, y, 0, what, 0, 0, 0] : []; }));
@@ -79,6 +83,15 @@ export const furniture = async (scene: THREE.Scene, blocks: Map<string, Block>, 
       b.pools = Float32Array.from(lights.flatMap((g) => [...g.places]));
       for (const s of stands) b.posts.push({ x: s.x, y: s.y, r: s.r, low: s.low, dream: false, live: () => there(s, s.x, s.y) && !gone.post(s) });
       if (parts.length) stale = true;
+    }
+    const asked = FRONTS[cityOf(world.get().style).street];
+    if (asked !== front) {
+      for (const t of [...down.keys()]) stands(t, []);
+      front = asked;
+      signals = lights();
+      upright.clear();
+      for (const b of up.keys()) up.set(b, grouped(partsOf(name(b.i, b.j)), (x, y) => height(x, y) ?? 0));
+      stale = true;
     }
     const wave = oldWave() ? -uni.uFront.value.z : Math.min(WIDEST, uni.uWave.value.z), { month } = world.get(), night = uni.uNight.value > 0.03, old = past();
     if (!stale && wave === last.wave && month === last.month && night === last.night && old === last.old && Math.hypot(me.x - last.x, me.y - last.y, me.lift - last.lift) < MOVED) return;
@@ -113,14 +126,14 @@ export const furniture = async (scene: THREE.Scene, blocks: Map<string, Block>, 
     const cells = new Set([cell(x - room, y - room), cell(x + room, y - room), cell(x - room, y + room), cell(x + room, y + room)]), out: Thing[] = [];
     for (const key of cells) {
       if (!blocks.has(key) && !guests.has(key)) continue;
-      const had = upright.get(key) ?? (() => { const { parts } = at(key), [i, j] = key.split(",").map(Number), poles = data.signals.poles.filter(([px, py]) => Math.floor(px / CELL) === i && Math.floor(py / CELL) === j); const made = [...thingsOf(key, left(key), parts), ...poles.map(([px, py, size]): Thing => ({ name: ["signal_pole", "signal_post", "signal_short"][size], x: px, y: py, cell: key, spots: [{ x: px, y: py, r: 0.15 }], of: { city: 1, months: ALWAYS } }))]; upright.set(key, made); return made; })();
+      const had = upright.get(key) ?? (() => { const parts = partsOf(key), [i, j] = key.split(",").map(Number), poles = data.signals.poles.filter(([px, py]) => Math.floor(px / CELL) === i && Math.floor(py / CELL) === j); const made = [...thingsOf(key, left(key), parts), ...poles.map(([px, py, size]): Thing => ({ name: ["signal_pole", "signal_post", "signal_short"][size], x: px, y: py, cell: key, spots: [{ x: px, y: py, r: 0.15 }], of: { city: 1, months: ALWAYS } }))]; upright.set(key, made); return made; })();
       for (const t of [...had, ...guests.get(key)?.things ?? []]) if (Math.abs(t.x - x) < room + 1.5 && Math.abs(t.y - y) < room + 1.5 && !down.has(t) && there(t.of, t.x, t.y)) out.push(t);
     }
     return out;
   };
   /** All that is drawn of a thing, with what stands on the same spot, such as the names on a post. */
   const made = (t: Thing): [parts: Part[], groups: Group[]] => {
-    const groups = [...[...up].filter(([b]) => name(b.i, b.j) === t.cell).flatMap(([, g]) => g), ...guests.get(t.cell)?.groups ?? []], on = (p: Part): boolean => (t.span ? p.x === t.x && p.y === t.y && p.shape === t.name : !p.ends && Math.hypot((p.foot?.[0] ?? p.x) - t.x, (p.foot?.[1] ?? p.y) - t.y) < 0.03), parts = [...at(t.cell).parts, ...guests.get(t.cell)?.parts ?? []].filter(on);
+    const groups = [...[...up].filter(([b]) => name(b.i, b.j) === t.cell).flatMap(([, g]) => g), ...guests.get(t.cell)?.groups ?? []], on = (p: Part): boolean => (t.span ? p.x === t.x && p.y === t.y && p.shape === t.name : !p.ends && Math.hypot((p.foot?.[0] ?? p.x) - t.x, (p.foot?.[1] ?? p.y) - t.y) < 0.03), parts = [...partsOf(t.cell), ...guests.get(t.cell)?.parts ?? []].filter(on);
     return [parts, groups];
   };
   /** Takes it out of the street. */

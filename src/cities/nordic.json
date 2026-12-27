@@ -1,0 +1,65 @@
+{
+  "like": "today",
+  "streets": "today",
+  "houses": "nordic",
+  "listed": false,
+  "scene": null,
+  "year": null,
+  "engines": true,
+  "works": true,
+  "escort": true,
+  "goose": true,
+  "cabs": true,
+  "events": true,
+  "open": true,
+  "plazas": true,
+  "gunsFound": null,
+  "police": {
+    "car": true,
+    "boat": true
+  },
+  "court": [
+    "court",
+    "supreme"
+  ],
+  "music": "today",
+  "chase": "chase",
+  "paper": "till",
+  "versus": "The King v. You",
+  "street": "nordic",
+  "paving": {
+    "districts": {
+      "market": [
+        [268, 815],
+        [345, 862],
+        [427, 715],
+        [350, 668]
+      ],
+      "front": [
+        [283, 808],
+        [306, 816],
+        [372, 722],
+        [398, 732],
+        [414, 708],
+        [358, 668],
+        [315, 674],
+        [290, 700]
+      ],
+      "quarter": [
+        [256, 640],
+        [640, 640],
+        [640, 896],
+        [256, 896]
+      ]
+    },
+    "rows": [
+      { "district": "market", "surface": "road", "pattern": "fans" },
+      { "district": "quarter", "surface": "road", "pattern": "herringbone" },
+      { "district": "quarter", "surface": "gutter", "pattern": "cobbles" },
+      { "district": "front", "surface": "walk", "pattern": "calcada" },
+      { "district": "front", "surface": "square", "pattern": "calcada" },
+      { "district": "quarter", "surface": "walk", "pattern": "flags" },
+      { "district": "quarter", "surface": "square", "pattern": "flags" }
+    ]
+  }
+}
