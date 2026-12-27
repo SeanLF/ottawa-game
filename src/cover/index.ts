@@ -1,11 +1,13 @@
 import { say, words } from "../shell/words.ts";
 import { filled, lineFor } from "./line.ts";
+import doing from "./doing.json";
 import lines from "./lines.json";
 import { way } from "../core/ways.ts";
 import { guess, keeps, kindOf, pastOf, read, recorder, seconds, stepOf, told } from "./pace.ts";
 
 const PACE = "load times",
   LOOK = 250,
+  TURN = 2800,
   AHEAD = 2000,
   KEY = "view",
   LAST = "line",
@@ -24,6 +26,7 @@ const picture = part<HTMLImageElement>("img"),
   line = part("p"),
   bar = part("[role=progressbar]"),
   eta = part("[data-eta]"),
+  busy = part("[data-doing]"),
   other = document.querySelector("#cover img + img"),
   retry = part("button");
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
@@ -86,6 +89,7 @@ const speak = ({ x, y }: { x: number; y: number }): void => {
 /** The first line may stand there before the French book has come. */
 void words.speak(document.documentElement.lang === "fr" ? "fr" : "en").then(() => {
   if (line.textContent) line.textContent = say(line.textContent);
+  if (busy.textContent) busy.textContent = say(busy.textContent);
 });
 /** Everything else waits for the data server, which is away for some 15 s when it starts again. Only this part can say so. */
 const server = async (): Promise<void> => {
@@ -179,4 +183,14 @@ if (first && past) bar.style.setProperty("--pace", `${AHEAD}ms`);
 speak(spot());
 fill();
 const ticks = setInterval(fill, LOOK);
+let job = Math.floor(Math.random() * doing.length);
+const work = (): void => {
+  job = (job + 1 + Math.floor(Math.random() * (doing.length - 1))) % doing.length;
+  if (busy.textContent && !calm.matches) busy.animate({ opacity: [0, 1] }, { duration: 300, easing: "ease-out" });
+  busy.textContent = say(doing[job]);
+};
+work();
+setInterval(() => {
+  if (document.documentElement.dataset.open === undefined) work();
+}, TURN);
 void server();

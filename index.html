@@ -34,9 +34,16 @@
   <div class="info absolute inset-x-0 bottom-0 bg-(image:--shade) pt-48 pr-[max(1.75rem,var(--side-r))] pb-[max(1.75rem,env(safe-area-inset-bottom))] pl-[max(1.75rem,var(--side-l))] select-none max-sm:px-5 low:pt-32 low:pb-[max(1rem,env(safe-area-inset-bottom))]">
     <b class="in-[body:has([data-welcome])]:invisible block min-h-9 text-3xl font-semibold tracking-tight text-balance"></b>
     <p role="status" class="in-[body:has([data-welcome])]:invisible mt-1 min-h-6 max-w-2xl text-base leading-snug text-pretty text-white/85 max-sm:min-h-11"></p>
-    <div class="mt-4 flex items-center gap-4 max-sm:flex-col-reverse max-sm:items-stretch max-sm:gap-2">
-      <div role="progressbar" aria-label="Loading the city" aria-valuemin="0" aria-valuemax="100" aria-valuenow="6" class="h-1.5 flex-1 overflow-hidden rounded-full bg-white/25 [--share:.06]"><i class="block h-full origin-left scale-x-(--share) rounded-full bg-white transition-[scale] duration-(--pace,500ms) ease-linear"></i></div>
-      <span data-eta class="min-h-5 min-w-40 text-right text-sm max-sm:text-left text-white/85 tabular-nums"></span>
+    <div class="mt-4 grid gap-2.5">
+      <div role="progressbar" aria-label="Loading the city" aria-valuemin="0" aria-valuemax="100" aria-valuenow="6" class="h-1.5 overflow-hidden rounded-full bg-white/25 [--share:.06]"><i class="block h-full origin-left scale-x-(--share) rounded-full bg-white transition-[scale] duration-(--pace,500ms) ease-linear"></i></div>
+      <div class="flex min-h-5 items-center justify-between gap-4 text-sm text-white/85">
+        <span class="flex items-center gap-2.5"><span id="season" aria-hidden="true">
+          <svg data-of="leaf" viewBox="0 0 64 64" fill="#ef3340"><path d="M32 1.5L37.6 12.2L43.6 9.2L40.9 26.4L48.6 18.8L50.6 23.2L59.4 21.4L56.4 30.6L60.8 33.2L45.6 45.2L47.6 50.8L33.3 48.6L33.1 62.5L30.9 62.5L30.7 48.6L16.4 50.8L18.4 45.2L3.2 33.2L7.6 30.6L4.6 21.4L13.4 23.2L15.4 18.8L23.1 26.4L20.4 9.2L26.4 12.2Z"/></svg>
+          <svg data-of="snow" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m10 20-1.25-2.5L6 18"/><path d="M10 4 8.75 6.5 6 6"/><path d="m14 20 1.25-2.5L18 18"/><path d="m14 4 1.25 2.5L18 6"/><path d="m17 21-3-6h-4"/><path d="m17 3-3 6 1.5 3"/><path d="M2 12h6.5L10 9"/><path d="m20 10-1.5 2 1.5 2"/><path d="M22 12h-6.5L14 15"/><path d="m4 10 1.5 2L4 14"/><path d="m7 21 3-6-1.5-3"/><path d="m7 3 3 6h4"/></svg>
+          <svg data-of="tulip" viewBox="0 0 24 24"><path fill="none" stroke="#5fb95a" stroke-width="1.8" stroke-linecap="round" d="M12 12v11M12 21.5c-3.4-.3-5.2-2.2-5.6-5.2M12 21.5c3.4-.3 5.2-2.2 5.6-5.2"/><path fill="#ff4f7b" d="M5.6 2.2 9.2 5 12 .8 14.8 5l3.6-2.8c1 5.900-.9 11.300-6.400 11.300S4.600 8.100 5.600 2.200Z"/></svg>
+        </span><span data-doing></span></span>
+        <span data-eta class="text-right tabular-nums"></span>
+      </div>
     </div>
   </div>
   <button hidden class="absolute bottom-7 left-1/2 h-9 -translate-x-1/2 rounded-full bg-white px-4 text-sm font-medium text-black shadow-lift">Try again</button>
@@ -66,6 +73,7 @@
     const part = (name) => document.querySelector(`#cover ${name}`), last = JSON.parse(sessionStorage.getItem("view") ?? "null"), kept = JSON.parse(localStorage.getItem("world") ?? "{}"), today = new Date();
     document.documentElement.lang = (JSON.parse(localStorage.getItem("ease") ?? "{}").tongue ?? navigator.language).startsWith("fr") ? "fr" : "en";
     const month = kept.now ? today.getMonth() + 1 : kept.month ?? 7, hour = kept.now ? today.getHours() : kept.hour ?? 9.6, cold = month < 4 || month > 11, dark = hour < 7 || hour >= (cold ? 17 : 21);
+    document.documentElement.dataset.season = cold ? "snow" : month === 5 ? "tulip" : "leaf";
     const start = (night) => `/covers/start-${cold ? "winter" : "summer"}-${night ? "night" : "day"}.webp`;
     part("img").src = last?.image ?? start(dark);
     if (last) part("img + img").remove(); else part("img + img").src = start(!dark);
