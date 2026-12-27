@@ -141,6 +141,7 @@ if (sea1.w > 0.0) {
   float foam1 = (1.0 - smoothstep(0.0, 0.16 + pix1, abs(sea1.x - 0.10))) * smoothstep(0.35, 0.65, noise2(vAt * 1.3 + uT * 0.3)) * sea1.y * (1.0 - ice); deep = mix(deep, vec3(0.62, 0.66, 0.64), foam1 * 0.55);
 }
 float laid1 = step(uSheet.x, vAt.x) * step(uSheet.y, vAt.y) * step(vAt.x, uSheet.z) * step(vAt.y, uSheet.w); ploughed = wet1 * (1.0 - ice * max(laid1, snowed(drifted(vAt, broad1)))); ploughed = max(ploughed, max(wood * 0.62, max(road * 0.85, walk * 0.5) * (1.0 - dr)) * (1.0 - wet1)); diffuseColor.rgb = mix(land, deep, wet1);`,
+    emissivemap_fragment: "totalEmissiveRadiance += frontLight(vAt) * (1.0 - wet1);",
     roughnessmap_fragment: "roughnessFactor = mix(mix(0.95, 0.42, damp1), mix(0.12, 0.30, ice), wet1);",
     lights_fragment_end: "if (uSeason.x >= 0.75) reflectedLight.indirectSpecular = mix(reflectedLight.indirectSpecular, min(reflectedLight.indirectSpecular, hemisphereLights[0].skyColor * 0.3), wet1);",
     normal_fragment_begin: `float e1 = clamp(off1 * 0.02, 16.0, 128.0); vec3 slope = vec3(highAt(vAt - vec2(e1, 0.0)) - highAt(vAt + vec2(e1, 0.0)), 2.0 * e1, highAt(vAt + vec2(0.0, e1)) - highAt(vAt - vec2(0.0, e1))); normal = normalize((viewMatrix * vec4(normalize(mix(slope, vec3(0.0, 1.0, 0.0), wet1)), 0.0)).xyz);`,
@@ -174,7 +175,7 @@ if (uOld.x > 0.5) skin = farOld(vWall, vWho.x, vWho.y, vWho.z, vFace.w > 0.5);
 diffuseColor.rgb = skin.col;`,
     roughnessmap_fragment: "roughnessFactor = skin.rough;",
     normal_fragment_begin: "normal = normalize(vFace.xyz);",
-    emissivemap_fragment: "totalEmissiveRadiance = skin.glow;",
+    emissivemap_fragment: "totalEmissiveRadiance = skin.glow + frontLight(vAt);",
   }, uniforms) as THREE.MeshStandardMaterial);
   const tree = finish(patch(new THREE.MeshLambertMaterial(), "farTree", `${maps}${rise}${TOWN}${PLOTS}
 ${owned}${planned} uniform sampler2D canopy; attribute vec3 node; attribute vec2 spot; varying vec3 vLeaf; flat varying vec3 vTone; flat varying float vShare; flat varying float vDeep; float vHold;

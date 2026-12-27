@@ -180,6 +180,7 @@ import { barred, frozen, iceAt } from "./rinks/ice";
 import { inPool } from "./rinks/pools";
 import { rinks } from "./rinks";
 import { winter } from "./winter";
+import { end as waveEnd, front } from "./wave";
 import { clockFor } from "./versions";
 import type { Neon } from "./neon";
 import type { Old } from "./old";
@@ -381,13 +382,18 @@ const point = (dt: number): void => {
 };
 
 world.set({ style: me.dream ? "solarpunk" : world.get().style === "solarpunk" ? "today" : world.get().style });
+let spring: { at: number; lift: number; solar: boolean } | null = null;
+const reduce = matchMedia("(prefers-reduced-motion: reduce)");
 world.on((now, old) => {
   if (now.style === old.style) return;
   const dream = now.style === "solarpunk" ? 1 : 0, clocked = clockFor(now, old);
   if (clocked) queueMicrotask(() => world.set(clocked));
-  if (dream === me.dream) return;
+  const solar = dream !== me.dream;
+  if (spring?.solar) uni.uWave.value.z = waveEnd;
+  if (solar) uni.uWave.value.set(me.x, me.y, 0, dream);
   me.dream = dream;
-  uni.uWave.value.set(me.x, me.y, 0, me.dream);
+  spring = { at: performance.now(), lift: me.lift, solar };
+  uni.uFront.value.set(me.x, me.y, 0, reduce.matches ? -1 : 1);
 });
 const AGAIN = 4000;
 let neon: { now: Neon | null } | null = null;
@@ -407,8 +413,15 @@ const olden = (now: number): void => {
 };
 const turn = () => { world.set({ style: next(STYLES, world.get().style) }); };
 if (!me.dream) uni.uWave.value.set(me.x, me.y, 0, 1);
-const wave = (dt: number, clock: number): void => {
-  const w = uni.uWave.value;
+const wave = (dt: number, clock: number, now: number): void => {
+  const w = uni.uWave.value, edge = uni.uFront.value;
+  if (spring && clock > 0.1) {
+    edge.z = front((now - spring.at) / 1000, spring.lift);
+    if (spring.solar) w.z = edge.z;
+    edge.w = edge.z === waveEnd ? 0 : reduce.matches || edge.z > camera.far * 2 + Math.hypot(me.x - edge.x, me.y - edge.y) ? -1 : 1;
+    if (edge.w === 0) spring = null;
+    return;
+  }
   if (w.z < 1e5) w.z += dt * (me.dream || clock > 0.1 ? 55 + w.z * 0.25 : 0);
   if (!me.dream && w.w === 1) w.z = 0;
 };
@@ -801,7 +814,7 @@ beat.start(renderer, (now) => {
   log.part("move");
   /** What he points with keeps its own time while the city runs slowly. */
   point(Math.min(0.05, raw / 1000));
-  wave(dt, clock);
+  wave(dt, clock, now);
   safe("neon", () => { lights(now); }, undefined);
   safe("old", () => { olden(now); }, undefined);
   const up = indoor?.aloft() ? (walker.eye() ?? 0) - (land.height(me.x, me.y) ?? 0) : 0, cast = shadows.step(now, walker.eye() ?? 0, `${bare.toFixed(1)} ${doors.tide()} ${blocks.size} ${nearby} ${roofsUp()} ${put.mark()} ${props.changed()} ${knocks.mark()} ${loads.mark()} ${gardens.now?.cells.size ?? 0} ${sands.now?.changed() ?? ""}`, up), out = indoor?.look(walker.eye() ?? 0) ?? true;
