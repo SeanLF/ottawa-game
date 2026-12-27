@@ -201,7 +201,7 @@ import { PUBLIC, way } from "./ways.ts";
 
 const canvas = document.querySelector<HTMLCanvasElement>("#view");
 if (!canvas) throw new Error("no #view");
-const beat = pace(canvas, Number(ask.get("hz") ?? 60), () => (phone && !ask.has("hz") && ["automatic", "low"].includes(detailChoice()) ? Number(ask.get("most") ?? (ask.has("page") ? 30 : 60)) : null), (phone && !ask.has("page")) || ask.has("direct") || Number(ask.get("hz")) > 60), renderer = new THREE.WebGLRenderer({ canvas: beat.surface, antialias: true, stencil: true, powerPreference: "high-performance" }), { most, low: least } = !phone ? { most: Math.min(devicePixelRatio, 2), low: 1 } : fell ? { most: 1, low: 1 } : held(innerWidth, innerHeight, devicePixelRatio);
+const beat = pace(canvas, Number(ask.get("hz") ?? 60), () => (phone && !ask.has("hz") && ["automatic", "low"].includes(detailChoice()) ? Number(ask.get("most") ?? (ask.has("page") ? 30 : 60)) : null), (phone && !ask.has("page")) || ask.has("direct") || Number(ask.get("hz")) > 60, { deep: Number(ask.get("deep") ?? 3), kick: Number(ask.get("kick") ?? 0) }), renderer = new THREE.WebGLRenderer({ canvas: beat.surface, antialias: true, stencil: true, powerPreference: "high-performance" }), { most, low: least } = !phone ? { most: Math.min(devicePixelRatio, 2), low: 1 } : fell ? { most: 1, low: 1 } : held(innerWidth, innerHeight, devicePixelRatio);
 renderer.shadowMap.enabled = true;
 renderer.debug.checkShaderErrors = still; // asking for the errors of a shader makes Safari wait for it, up to 0.6 s at a time
 renderer.shadowMap.type = THREE.PCFShadowMap;

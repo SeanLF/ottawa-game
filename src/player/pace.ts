@@ -4,10 +4,10 @@ import { extra, rateOf, turns } from "./beat.ts";
 const EARLY = 2, SECOND = 1000, KEEP = 60, /** Milliseconds after which a picture counts as done, whatever the chip says. */ LOST = 400;
 type Surface = HTMLCanvasElement | OffscreenCanvas;
 /** `most`: how many pictures a second may come now, when fewer than the screen shows. `direct`: each picture goes to the screen by itself, past the drawing of the page. When the page carries them, an iPhone runs its chip at a third of its speed after 18 seconds, however little there is to draw: 30 pictures a second and then 19. Handed over directly it held 41 to 58 for minutes. */
-export const pace = (canvas: HTMLCanvasElement, hz: number, most: () => number | null = () => null, direct = hz > 60) => {
+export const pace = (canvas: HTMLCanvasElement, hz: number, most: () => number | null = () => null, direct = hz > 60, { deep = 3, kick = 0 }: { /** Pictures that may wait for the chip at once. */ deep?: number; /** Milliseconds without a picture once the chip has fallen to its low speed: that wakes it. */ kick?: number } = {}) => {
   const own = direct && "transferControlToOffscreen" in canvas, twice = own && hz > 60, surface: Surface = own ? Object.assign(canvas.transferControlToOffscreen(), { style: canvas.style, animate: canvas.animate.bind(canvas) }) : canvas;
   const gaps: number[] = [], fences: { sync: WebGLSync; at: number }[] = [], done: number[] = [], channel = new MessageChannel();
-  let gl: WebGL2RenderingContext | null = null, job: ((now: number) => void) | null = null, turn = 0, last = 0, cost = 6, due: number | null = null, drawn = -1;
+  let gl: WebGL2RenderingContext | null = null, job: ((now: number) => void) | null = null, turn = 0, last = 0, cost = 6, due: number | null = null, drawn = -1, rest = 0, slow = 0, quick = 0;
   const settle = (): void => {
     if (!gl) return;
     const now = performance.now();
@@ -15,7 +15,13 @@ export const pace = (canvas: HTMLCanvasElement, hz: number, most: () => number |
     while (done.length && done[0] < now - SECOND) done.shift();
   };
   const run = (now: number): void => {
-    if (!job || now <= drawn) return;
+    if (!job || now <= drawn || now < rest) return;
+    /** Slow for half a second after it was quick: the chip has gone down, not the city up. */
+    if (kick && drawn > 0) {
+      const gap = now - drawn;
+      if (gap < 25) { quick += 1; slow = 0; } else if (gap < 200) slow += gap;
+      if (quick > 30 && slow > 500) { rest = now + kick; quick = slow = 0; }
+    }
     drawn = now;
     const from = performance.now();
     job(now);
@@ -38,7 +44,7 @@ export const pace = (canvas: HTMLCanvasElement, hz: number, most: () => number |
     const few = most();
     if (few !== null && !turns(now, drawn, few)) return;
     settle();
-    if (fences.length < (own ? 3 : Infinity)) run(now);
+    if (fences.length < (own ? deep : Infinity)) run(now);
     if (!twice || document.hidden) return;
     due = extra(now, performance.now(), { period: 1000 / rateOf(gaps), cost }, fences.length);
     if (due !== null) setTimeout(() => channel.port2.postMessage(0), Math.max(0, due - performance.now() - EARLY));
