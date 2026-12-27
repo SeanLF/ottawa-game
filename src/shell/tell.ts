@@ -33,19 +33,26 @@ const keep = (): void => { if (left.now) return; const { draft, pin, again, name
 const round = (v: number, by = 100): number => Math.round(v * by) / by;
 
 const readable = (id: string): string => { const model = live.get().thing[id]?.model.split("/").pop()?.replaceAll(/[-_]/g, " ") ?? id; return model.charAt(0).toUpperCase() + model.slice(1); };
+/** What the mark of the report lies on: the same ground or wall as "go here", or upright before a thing that he means. */
+let foot: Hit | null = null;
+const upright = (at: THREE.Vector3, far: number): Hit => { const { x, z } = (ways as Ways).camera.position, dx = x - at.x, dz = z - at.z, l = Math.hypot(dx, dz) || 1; return { x: at.x, y: -at.z, z: at.y, kind: "wall", normal: [dx / l, 0, dz / l], far }; };
 const pick = (px: number, py: number): Spot | null => {
   if (!ways) return null;
   const { camera, hit, things, around, street, called, bodies, room } = ways, ray = new THREE.Raycaster();
   ray.setFromCamera(new THREE.Vector2((px / innerWidth) * 2 - 1, 1 - (py / innerHeight) * 2), camera);
   const h = hit(px, py), over = me.indoors === null ? things.under(ray) : null;
+  foot = h;
+  if (over && (!h || over.far < h.far)) foot = upright(over.at, over.far);
   if (over && (!h || over.far < h.far)) return { x: round(over.at.x), y: round(-over.at.z), z: round(over.at.y), on: "ground", thing: over.id, what: readable(over.id) };
   const body = me.indoors === null ? bodyAt(ray.ray, bodies(), h?.far ?? CROWD) : null;
+  if (body) foot = upright(body.at, body.at.distanceTo(camera.position));
   if (body) return { x: round(body.at.x), y: round(-body.at.z), z: round(body.at.y), on: "ground", what: body.says };
   if (h) {
     const spot = { x: round(h.x), y: round(h.y), z: round(h.z), on: h.kind, building: h.kind === "ground" || me.indoors !== null ? null : ownerAt(around(), h.x, h.y) }, { x: ahead, z: back } = ray.ray.direction;
     return { ...spot, what: room(h.x + ahead * BEHIND, h.y - back * BEHIND, h.z) ?? nameOf(spot, { signs: [...around()].map((t) => t.signs), called, street }) };
   }
   const at = ray.ray.at(SKY, new THREE.Vector3());
+  foot = upright(at, SKY);
   return { x: round(at.x), y: round(-at.z), z: round(at.y), on: "nothing", what: "" };
 };
 const onScreen = ({ x, y, z }: Pick<Spot, "x" | "y" | "z">): { x: number; y: number; far: number } | null => {
@@ -164,12 +171,14 @@ export const tell = {
     addEventListener("pagehide", keep);
   },
   look,
+  /** Where the mark lies while he writes. A room has one of its own. */
+  foot: (): Hit | null => { const { open, pin } = state; if (!open || !pin) return null; if (!foot || Math.hypot(foot.x - pin.x, foot.y - pin.y) > 0.1) foot = { ...pin, kind: "ground", normal: [0, 1, 0], far: 10 }; return foot; },
   /** The words that go along with a note on the public page. */
   named: (name: string): void => { set({ name }); keep(); },
   adds: (adds: boolean): void => set({ adds }),
   drawn: (): void => {
     if (PUBLIC && !state.open) frame();
-    if (state.open && state.pin) lay(PIN, state.pin);
+    if (state.open && state.pin) { if (me.indoors === null) marks.get(PIN)?.style.setProperty("visibility", "hidden"); else lay(PIN, state.pin); }
     if (state.sent) lay(SENT, state.sent);
     for (const [id, w] of Object.entries(live.get().wish)) if (alive(w)) lay(id, w); else marks.get(id)?.style.setProperty("visibility", "hidden");
     for (const { id, value } of unsent.get().notes) if (alive({ state: "new", eye: { ...value.eye, indoors: value.eye.indoors ?? null } })) lay(id, value);

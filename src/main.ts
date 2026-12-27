@@ -356,7 +356,8 @@ const site: Stage = { yard: (x, y, far) => gardens.now?.car(x, y, far) ?? null, 
 const bars = drinking({ walker, counter: () => { const at = indoor?.at()?.till(walker.eye() ?? 0); return at?.kind === "bar" && !serves(at); }, signs: () => (past() ? aged.now?.up.values() ?? [] : [...blocks.values()].filter((b) => Math.hypot(b.i * CELL + HALF - me.x, b.j * CELL + HALF - me.y) < CELL * 1.2)), ground: (x, y) => land.height(x, y), free: site.free, fade: cutting, leaves: () => takes.law.leaves() });
 const city = growth(blocks, { raise: async (i, j, was) => { const [marks, kinds] = await known; await laid.catch(() => null); return doors.block(await raise(i, j, { scene, marks, kinds, books: put.books, at: (x, y) => blocks.get(`${x},${y}`), read: (lot) => homes.draws(lot) && !put.books.redone(lot.own) }, was), was !== undefined); }, raze: (b) => raze(b, scene), goal: walker.trip, speed: walker.drift, covered: () => curtain.phase !== "open" });
 
-const { hit, ray, wall: wallAt } = aimer(blocks, land, camera), pin = cursor(scene, camera, flooring(land));
+const { hit, ray, wall: wallAt } = aimer(blocks, land, camera), pin = cursor(scene, camera, flooring(land)), flag = cursor(scene, camera, flooring(land), true);
+let flagged: Hit | null = null;
 let aim: Hit | null = null;
 const pointer = hands(canvas, { glide: beat.twice, zoom: walker.closer, tap: (x, y) => {
   if (tell.tap(x, y) || world.get().camera === "photo" || world.get().game !== "none") return;
@@ -367,10 +368,13 @@ tell.start({ canvas, camera, things: put, pointer: pointer.at, hit: (x, y) => { 
   called: (own) => put.books.called(own) || (sights.now?.[0].list.find((m) => m.own.includes(own))?.name ?? ""), room: (x, y, z) => { const room = walker.indoors(); return room ? room.called(x, y, z) : null; },
   bodies: () => bodiesOf([...(wheels.now?.rides ?? []), ...frost.small()], buses.now?.rides ?? [], crowd.now?.people ?? [], (x, y) => levelAt(floor, x, y) ?? 0) });
 const point = (dt: number): void => {
-  const room = walker.indoors(), trip = walker.trip(), mark = room?.pin ?? pin, at = pointer.at();
+  const room = walker.indoors(), trip = walker.trip(), mark = room?.pin ?? pin, at = pointer.at(), told = room ? null : tell.foot();
+  if (told && told !== flagged) flag.press();
+  flagged = told;
+  flag.show(dt, told);
   if (trip && aim) { mark.show(dt, aim, Math.min(1, (1 - trip.t) * 3)); return; }
   aim = null;
-  const h = at && !trip && input.device() === "mouse" && world.get().camera !== "photo" ? (room ? room.hit(...at) : hit(...at)) : null;
+  const h = at && !trip && !told && input.device() === "mouse" && world.get().camera !== "photo" ? (room ? room.hit(...at) : hit(...at)) : null;
   mark.show(dt, h && h.far > 1.6 ? h : null);
 };
 
@@ -791,7 +795,8 @@ beat.start(renderer, (now) => {
   touched.felt([...input.down, ...input.stick("look").map((v) => v.toFixed(1))].join(), walker.speed() > 0.2);
   person.now?.(dt, !walker.indoors());
   log.part("move");
-  point(dt);
+  /** What he points with keeps its own time while the city runs slowly. */
+  point(Math.min(0.05, raw / 1000));
   wave(dt, clock);
   safe("neon", () => { lights(now); }, undefined);
   safe("old", () => { olden(now); }, undefined);
