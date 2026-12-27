@@ -5,11 +5,13 @@ import {
   attribute,
   bumpMap,
   cameraPosition,
+  cameraViewMatrix,
   float,
   max,
   min,
   mix,
   normalMap,
+  normalView,
   normalWorldGeometry,
   positionWorld,
   smoothstep,
@@ -19,19 +21,20 @@ import {
   varying,
   vec2,
   vec3,
+  vec4,
 } from "three/tsl";
 import type { Skin } from "../nordic/soup.ts";
 import type { Pattern } from "../paving/plan.ts";
 import { Glazing, Stuff } from "./light.ts";
-import { evenly, scan, type Scan, spots, type Name } from "./sets.ts";
+import { evenly, fetched, scan, type Scan, spots, type Name } from "./sets.ts";
 
 type V2 = Node<"vec2">;
 type V3 = Node<"vec3">;
 type F = Node<"float">;
 export interface World {
   noise: THREE.Texture;
-  land: { map: THREE.Texture; x: number; z: number; wide: number };
-  night: number;
+  land: { map: THREE.Texture; x: number; z: number; wide: number } | null;
+  night: F;
 }
 interface Coat {
   set: Name;
@@ -55,16 +58,43 @@ export const across = (): V2 => {
   return flat.select(positionWorld.xz, vec2(positionWorld.xz.dot(side), positionWorld.y));
 };
 export const riseOver = ({ land }: World): F =>
-  positionWorld.y.sub(texture(land.map, positionWorld.xz.sub(vec2(land.x, land.z)).div(land.wide)).level(float(0)).r);
+  land
+    ? positionWorld.y.sub(
+        texture(land.map, positionWorld.xz.sub(vec2(land.x, land.z)).div(land.wide)).level(float(0)).r,
+      )
+    : float(9);
+const sides = () => {
+  const n = normalWorldGeometry,
+    x = n.x.mul(n.x),
+    z = n.z.mul(n.z);
+  return { east: x.div(max(x.add(z), 0.0001)), flat: smoothstep(0.72, 0.8, abs(n.y)) };
+};
+export const around = (map: THREE.Texture, wide: number, high = wide): Node<"vec4"> => {
+  const { east, flat } = sides(),
+    size = vec2(wide, high),
+    p = positionWorld;
+  return mix(
+    mix(texture(map, p.xy.div(size)), texture(map, p.zy.div(size)), east),
+    texture(map, p.xz.div(size)),
+    flat,
+  ) as Node<"vec4">;
+};
+const leaning = (map: THREE.Texture, wide: number, high: number, much: number): V3 => {
+  const { east, flat } = sides(),
+    t = around(map, wide, high).xy.mul(2).sub(1).mul(much),
+    wall = vec3(t.x.mul(east.oneMinus()), t.y, t.x.mul(east));
+  return normalView
+    .add(cameraViewMatrix.mul(vec4(mix(wall, vec3(t.x, 0, t.y), flat), 0)).xyz)
+    .normalize() as unknown as V3;
+};
 const own = (): V3 => attribute<"vec3">("color", "vec3").rgb;
 
 const weathered = (world: World, colour: V3, dirt: number, foot = true): { colour: V3; rough: F } => {
-  const at = across(),
-    { noise } = world,
-    big = spots(noise, 31, at).r,
-    mid = spots(noise, 9, at.yx).g,
-    runs = spots(noise, 7, at).b,
-    fine = spots(noise, 2.2, at).a,
+  const { noise } = world,
+    big = around(noise, 31).r,
+    mid = around(noise, 9).g,
+    runs = around(noise, 7).b,
+    fine = around(noise, 2.2).a,
     rise = foot ? riseOver(world) : float(9);
   const stain = big
       .sub(0.5)
@@ -81,36 +111,36 @@ const weathered = (world: World, colour: V3, dirt: number, foot = true): { colou
 };
 
 export const scans = { on: true };
-const coat = async (
+const coat = (
   world: World,
   { set, wide, high = wide, from, bump = 1, hue = 0.55, dirt = 1, gloss = 0 }: Coat,
   base: V3 = own(),
-): Promise<Stuff> => {
+): Stuff => {
   if (!scans.on) {
     const bare = new Stuff({ side: THREE.DoubleSide, roughness: 0.85 });
     bare.colorNode = base;
     return bare;
   }
-  const s: Scan = await scan(set),
+  const s: Scan = scan(set),
     m = new Stuff({ side: THREE.DoubleSide }),
-    at = from ? uv().mul(vec2(from[0] / wide, from[1] / high)) : across().div(vec2(wide, high));
-  const cloth = texture(s.c, at).rgb.div(vec3(...(s.mean as [number, number, number]))),
-    form = texture(s.s, at),
+    at = from ? uv().mul(vec2(from[0] / wide, from[1] / high)) : null,
+    seen = (map: THREE.Texture) => (at ? texture(map, at) : around(map, wide, high));
+  const cloth = seen(s.c).rgb.div(vec3(...(s.mean as [number, number, number]))),
+    form = seen(s.s),
     { colour, rough } = weathered(world, calm(base).mul(calm(cloth, hue)), dirt);
   m.name = `scan ${set}`;
   m.colorNode = colour.mul(mix(0.55, 1, form.r));
   m.roughnessNode = form.g.add(rough).sub(gloss).clamp(0.2, 1);
   m.metalnessNode = float(0);
-  m.normalNode = normalMap(texture(s.n, at), vec2(bump));
+  m.normalNode = at ? normalMap(texture(s.n, at), vec2(bump)) : leaning(s.n, wide, high, bump * 0.8);
   m.aoNode = form.r;
   return m;
 };
 
-const painted = (world: World, base: V3 = own(), rough = 0.42): Stuff => {
+export const painted = (world: World, base: V3 = own(), rough = 0.42): Stuff => {
   const m = new Stuff({ side: THREE.DoubleSide }),
-    at = across(),
-    fine = spots(world.noise, 1.1, at).a,
-    chips = smoothstep(0.66, 0.7, spots(world.noise, 0.9, at.yx).a),
+    fine = around(world.noise, 1.1).a,
+    chips = smoothstep(0.66, 0.7, around(world.noise, 0.9).g),
     { colour, rough: more } = weathered(world, calm(base), 0.55);
   m.name = "paint";
   m.colorNode = mix(colour, mix(colour.mul(0.55), vec3(0.2, 0.16, 0.12), 0.35), chips.mul(0.5));
@@ -142,7 +172,7 @@ const behind = (): V3 => {
     );
   return wall.mul(float(1).div(depth.mul(depth).mul(0.55).add(1)));
 };
-const glass = (world: World, lit: number, open: boolean): Glazing => {
+const glass = (world: World, lit: boolean, open: boolean): Glazing => {
   const m = new Glazing({ side: THREE.DoubleSide, roughness: 0.03, metalness: 0, ior: open ? 1.6 : 1.85 }),
     fine = spots(world.noise, 6, across()).g,
     dust = smoothstep(0.45, 1, spots(world.noise, 12, across()).a);
@@ -159,37 +189,32 @@ const glass = (world: World, lit: number, open: boolean): Glazing => {
       blendDst: THREE.OneMinusSrcAlphaFactor,
     });
     m.opacityNode = float(0.16);
-  } else m.emissiveNode = mix(behind().mul(room).mul(0.16), vec3(1, 0.62, 0.28).mul(behind().mul(2.4)), lit);
+  } else
+    m.emissiveNode = mix(
+      behind().mul(room).mul(0.16),
+      vec3(1, 0.62, 0.28).mul(behind().mul(2.4)),
+      lit ? world.night : float(0),
+    );
   return m;
 };
 const glow = (world: World): Stuff => {
   const m = painted(world),
     warm = vec3(1, 0.72, 0.42);
-  m.emissiveNode = calm(own())
-    .mul(warm)
-    .mul(world.night ? 1.3 : 0.12);
+  m.emissiveNode = calm(own()).mul(warm).mul(world.night.mul(1.2).add(0.12));
   return m;
 };
 
-export const houseSkins = async (world: World): Promise<Record<Skin, THREE.Material>> => {
-  const [brick, ashlar, rubble, render, boards, slate] = await Promise.all([
+export const houseSkins = (world: World): Record<Skin, THREE.NodeMaterial> => {
+  const [brick, ashlar, rubble, render, boards, slate] = [
     coat(world, { set: "brick", wide: 2.5, from: [0.92, 0.9], bump: 1.1 }),
     coat(world, { set: "ashlar", wide: 2.05, from: [2.5, 2.5], bump: 1.2 }),
     coat(world, { set: "rubble", wide: 2.5, from: [1.9, 1.9], bump: 1.2 }),
-    coat(world, { set: "render", wide: 2, from: [2.6, 2.6], bump: 0.8, dirt: 1.15 }),
+    coat(world, { set: "render", wide: 2, bump: 0.8, dirt: 1.15 }),
     coat(world, { set: "boards", wide: 1.57, from: [1.15, 1.15], bump: 0.9, gloss: 0.15 }),
     coat(world, { set: "slate", wide: 3, from: [1.5, 1.6], bump: 1, dirt: 0.8, gloss: 0.12 }),
-  ]);
+  ];
   const seam = painted(world, own(), 0.5);
-  seam.normalNode = normalMap(
-    texture(
-      await new THREE.TextureLoader()
-        .loadAsync("/nordic/seam-n.webp")
-        .then((t) => Object.assign(t, { wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping })),
-      uv(),
-    ),
-    vec2(0.9),
-  );
+  seam.normalNode = normalMap(texture(fetched("/nordic/seam-n.webp", {}), uv()), vec2(0.9));
   seam.metalnessNode = float(0.25);
   return {
     brick,
@@ -200,9 +225,9 @@ export const houseSkins = async (world: World): Promise<Record<Skin, THREE.Mater
     slate,
     seam,
     paint: painted(world),
-    glass: glass(world, 0, false),
-    lit: glass(world, world.night, false),
-    shop: glass(world, 0, true),
+    glass: glass(world, false, false),
+    lit: glass(world, true, false),
+    shop: glass(world, false, true),
     glow: glow(world),
   };
 };
@@ -226,33 +251,30 @@ const trodden = ({ noise }: World, colour: V3, high: F): { colour: V3; rough: F 
 };
 const PALE = vec3(0.47, 0.425, 0.35),
   BASALT = vec3(0.085, 0.084, 0.086);
-const flat = async (name: string, colour: boolean) => {
-  const t = await new THREE.TextureLoader().loadAsync(`/paving/${name}.webp`);
-  return Object.assign(t, {
-    wrapS: THREE.RepeatWrapping,
-    wrapT: THREE.RepeatWrapping,
+const flat = (name: string, colour: boolean): THREE.Texture =>
+  fetched(`/paving/${name}.webp`, {
     flipY: false,
     anisotropy: 16,
     colorSpace: colour ? THREE.SRGBColorSpace : THREE.NoColorSpace,
   });
-};
-const LAID: Record<Exclude<Pattern, "calcada">, readonly [Name, number, readonly [number, number, number]]> = {
+const SETTS = 10;
+const LAID: Record<Exclude<Pattern, "calcada" | "kerb">, readonly [Name, number, readonly [number, number, number]]> = {
   fans: ["fans", 2.4, [0.3, 0.275, 0.24]],
   herringbone: ["herringbone", 1.98, [0.29, 0.19, 0.145]],
   flags: ["flags", 2.4, [0.36, 0.335, 0.29]],
   cobbles: ["cobbles", 2, [0.29, 0.265, 0.23]],
 };
-export const pavingSkin = async (world: World, pattern: Pattern): Promise<Stuff> => {
+export const pavingSkin = (world: World, pattern: Pattern): Stuff => {
   const m = new Stuff();
   m.name = `paving ${pattern}`;
   let stone: V3, form: { r: F; g: F; b: F }, way: Node;
   if (pattern === "calcada") {
-    const [c, n, r, grain] = await Promise.all([
+    const [c, n, r, grain] = [
         flat("calcada", true),
         flat("calcada-n", false),
         flat("calcada-r", false),
         scan("asphalt"),
-      ]),
+      ],
       at = uv(),
       lum = evenly(texture(c, at).rgb),
       pale = smoothstep(0.05, 0.13, evenly(texture(c, at).level(float(3)).rgb)),
@@ -263,9 +285,21 @@ export const pavingSkin = async (world: World, pattern: Pattern): Promise<Stuff>
       .mul(mix(1, speck, 0.45));
     form = { r: smoothstep(0.35, 0.85, tone), g: texture(r, at).g, b: tone.mul(0.6) };
     way = normalMap(texture(n, at), vec2(1.3));
+  } else if (pattern === "kerb") {
+    const grain = scan("asphalt"),
+      cell = uv().mul(SETTS),
+      f = cell.fract().sub(0.5).abs(),
+      edge = max(f.x, f.y),
+      one = cell.floor().dot(vec2(12.9898, 78.233)).sin().mul(43758.5453).fract(),
+      worn = around(world.noise, 0.4).a.mul(0.05),
+      block = smoothstep(0.43, 0.475, edge.add(worn)).oneMinus(),
+      speck = evenly(texture(grain.c, positionWorld.xz.div(0.8)).rgb).div(0.42);
+    stone = mix(vec3(0.035, 0.032, 0.028), vec3(0.105, 0.106, 0.112).mul(one.mul(0.5).add(0.75)).mul(speck), block);
+    form = { r: mix(0.4, 1, block), g: mix(0.95, 0.68, block), b: block };
+    way = bumpMap(smoothstep(0.36, 0.5, edge.add(worn)).oneMinus(), float(0.5));
   } else {
     const [name, wide, tint] = LAID[pattern],
-      s = await scan(name),
+      s = scan(name),
       at = positionWorld.xz.div(wide),
       got = texture(s.s, at);
     stone = vec3(...tint).mul(calm(texture(s.c, at).rgb.div(vec3(...(s.mean as [number, number, number]))), 0.9));
@@ -281,22 +315,25 @@ export const pavingSkin = async (world: World, pattern: Pattern): Promise<Stuff>
   return m;
 };
 
+type Picture = THREE.TextureNode<"vec4">;
+export type Seen = THREE.Texture | ((at: V2) => Picture);
+const look = (seen: Seen, at: V2): Picture => (typeof seen === "function" ? seen(at) : texture(seen, at)) as Picture;
 export interface Plot {
-  air: THREE.Texture;
-  drive: THREE.Texture;
-  pave: THREE.Texture | null;
-  kerb: number;
+  air: Seen;
+  drive: Seen;
+  pave: Seen | null;
+  kerb: number | F;
+  at?: V2;
 }
-export const groundSkin = async (world: World, { air, drive, pave, kerb }: Plot): Promise<Stuff> => {
-  const [tar, slab] = await Promise.all([scan("asphalt"), scan("flags")]),
+export const groundSkin = (world: World, { air, drive, pave, kerb, at = uv() }: Plot): Stuff => {
+  const [tar, slab] = [scan("asphalt"), scan("flags")],
     m = new Stuff(),
-    at = uv(),
     xz = positionWorld.xz,
-    seen = texture(air, at).rgb,
-    soft = texture(air, at).level(float(4)).rgb,
+    seen = look(air, at).rgb,
+    soft = look(air, at).level(float(4)).rgb,
     green = smoothstep(0.004, 0.03, seen.g.sub(max(seen.r, seen.b).mul(0.99)));
-  const road = smoothstep(-0.05, 0.05, texture(drive, at).r.sub(0.50196).mul(kerb)),
-    walk = pave ? smoothstep(-0.05, 0.05, texture(pave, at).r.sub(0.50196).mul(3.984)) : float(0),
+  const road = smoothstep(-0.05, 0.05, look(drive, at).r.sub(0.50196).mul(kerb)),
+    walk = pave ? smoothstep(-0.05, 0.05, look(pave, at).r.sub(0.50196).mul(3.984)) : float(0),
     light = evenly(soft).clamp(0.08, 0.4),
     stone = max(walk, green.oneMinus().mul(road.oneMinus()).mul(0.7));
   const mean = (s: Scan) => vec3(...(s.mean as [number, number, number])),
@@ -343,7 +380,7 @@ export const thingSkin = (world: World): Stuff => {
     ),
   ) as unknown as F;
   m.emissiveNode = is(CODES.glow).select(
-    plain.mul(vec3(2.6, 1.75, 0.95)).mul(world.night * 2.2),
+    plain.mul(vec3(2.6, 1.75, 0.95)).mul(world.night.mul(2.2)),
     vec3(0),
   ) as unknown as V3;
   return m;
@@ -356,6 +393,7 @@ export const stallSkin = (world: World): Stuff => {
 };
 
 const STONES: readonly [RegExp, Coat][] = [
+  [/asphalt/, { set: "asphalt", wide: 3 }],
   [/brick/, { set: "brick", wide: 2.5 }],
   [/slate|shingle|roof/i, { set: "slate", wide: 3 }],
   [/ashlar|smooth|limestone/, { set: "ashlar", wide: 2.05 }],
@@ -364,18 +402,18 @@ const STONES: readonly [RegExp, Coat][] = [
   [/^wall|housewall/, { set: "brick", wide: 2.5 }],
   [/concrete|stucco|render|plaster/, { set: "render", wide: 2 }],
 ];
-const made = new Map<string, Promise<THREE.Material>>();
-export const pieceSkin = (world: World, key: string, colour: number, rough: number): Promise<THREE.Material> => {
+const made = new Map<string, THREE.NodeMaterial>();
+export const sortOf = (key: string): number => STONES.findIndex(([word]) => word.test(key));
+export const stoneSkin = (world: World, key: string, base: V3, rough: number): THREE.NodeMaterial => {
+  const row = STONES.find(([word]) => word.test(key));
+  return row ? coat(world, row[1], base) : painted(world, base, rough);
+};
+export const paneSkin = (world: World, open = false): THREE.NodeMaterial => glass(world, false, open);
+export const pieceSkin = (world: World, key: string, colour: number, rough: number): THREE.NodeMaterial => {
   const old = made.get(key);
   if (old) return old;
   const { r, g, b } = new THREE.Color(colour),
-    base = attribute<"vec3">("color", "vec3").rgb.mul(vec3(r, g, b)),
-    row = STONES.find(([word]) => word.test(key)),
-    fresh: Promise<THREE.Material> = /glass|pane/i.test(key)
-      ? Promise.resolve(glass(world, 0, false))
-      : row
-        ? coat(world, row[1], base)
-        : Promise.resolve(painted(world, base, rough));
+    fresh = /glass|pane/i.test(key) ? paneSkin(world) : stoneSkin(world, key, own().mul(vec3(r, g, b)), rough);
   made.set(key, fresh);
   return fresh;
 };

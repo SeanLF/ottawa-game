@@ -75,7 +75,7 @@ export const settle = async (
   pieces: readonly Piece[],
   world: World,
 ): Promise<void> => {
-  const [coats] = await Promise.all([houseSkins(world)]),
+  const coats = houseSkins(world),
     named = new Map(Object.entries(before).map(([skin, m]) => [m as THREE.Material, coats[skin as Skin]]));
   for (const o of [...stand.scene.children].filter((c) => c.name === "nordic")) {
     o.traverse((p) => {
@@ -87,14 +87,11 @@ export const settle = async (
     scene.add(o);
   }
   for (const o of stand.scene.children.filter((c) => c.name === "paving")) {
-    await Promise.all(
-      o.children.map(async (p) => {
-        if (p instanceof THREE.Mesh) {
-          p.material = await pavingSkin(world, p.name.replace("paving ", "") as Pattern);
-          p.receiveShadow = true;
-        }
-      }),
-    );
+    for (const p of o.children)
+      if (p instanceof THREE.Mesh) {
+        p.material = pavingSkin(world, p.name.replace("paving ", "") as Pattern);
+        p.receiveShadow = true;
+      }
     scene.add(o);
   }
   const grounds = new Map<string, THREE.Material>(),
@@ -104,12 +101,12 @@ export const settle = async (
       opaque(b.pictures.drive, false, { flip: false }),
       b.pictures.pave ? opaque(b.pictures.pave, false, { flip: false }) : null,
     ]);
-    grounds.set(key, await groundSkin(world, { air: b.air.value, drive, pave, kerb: b.kerb }));
+    grounds.set(key, groundSkin(world, { air: b.air.value, drive, pave, kerb: b.kerb }));
   }
   for (const { key, look, geometry, matrix, block } of pieces) {
     const photo = key === "ground" || key === "roofAir2",
       material =
-        key === "ground" ? grounds.get(block) : await pieceSkin(world, key, photo ? 0x77736b : look.colour, look.rough);
+        key === "ground" ? grounds.get(block) : pieceSkin(world, key, photo ? 0x77736b : look.colour, look.rough);
     if (!material) continue;
     if (key === "roofAir2")
       geometry.setAttribute(

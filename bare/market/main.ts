@@ -9,10 +9,10 @@ import { bounced, caught, hourOf, hazy, kept, mirror, sky, sunlight } from "../.
 import { crowd } from "./crowd.ts";
 import { pipe } from "../../src/gpu/pipe.ts";
 import { landOf, settle, stalls, things, town, type Town } from "./place.ts";
-import { blotches, evenly } from "../../src/gpu/sets.ts";
+import { blotches, evenly, loaded } from "../../src/gpu/sets.ts";
 import { lightsUp, scans, type World } from "../../src/gpu/skins.ts";
 import { grown } from "./trees.ts";
-import { fog, mix, positionLocal, vec3 } from "three/tsl";
+import { fog, mix, positionLocal, uniform, vec3 } from "three/tsl";
 
 const ask = new URLSearchParams(location.search),
   off = new Set((ask.get("no") ?? "gi").split(",")),
@@ -83,9 +83,13 @@ old.forEach((o) => {
 sunWay.set(...light(month, hour, 0).way);
 const scene = new THREE.Scene(),
   camera = new THREE.PerspectiveCamera(68, innerWidth / innerHeight, 0.12, 2600),
-  heaven = await sky(mood, sunWay),
+  heaven = sky(mood, sunWay),
   middle = new THREE.Vector3(start.x, stand.height(start.x, start.y), -start.y);
-const world: World = { noise: blotches(renderer), land: landOf(stand.blocks), night: mood === "night" ? 1 : 0 };
+const world: World = {
+  noise: blotches(renderer),
+  land: landOf(stand.blocks),
+  night: uniform(mood === "night" ? 1 : 0),
+};
 lightsUp({ noon: 1, evening: 0.7, night: 0.03 }[mood]);
 const above = heaven.colour(positionLocal.normalize()),
   pale = mood === "noon" ? 0.28 : 0;
@@ -100,6 +104,7 @@ if (on.has("trees"))
   );
 if (on.has("people")) scene.add(...(await crowd(stand.height)));
 scene.add(...(await stalls(stand.height, world)));
+await loaded();
 stand.settle();
 const plain = sunlight(heaven.sun, sunWay, false);
 plain.position.copy(middle).addScaledVector(sunWay, 300);

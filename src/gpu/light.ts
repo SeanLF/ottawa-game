@@ -2,6 +2,7 @@ import * as THREE from "three/webgpu";
 import type { Node } from "three/webgpu";
 import {
   cameraPosition,
+  diffuseColor,
   float,
   pmremTexture,
   positionWorld,
@@ -12,6 +13,7 @@ import {
   uniform,
   vec2,
   vec3,
+  vec4,
   atan,
   asin,
 } from "three/tsl";
@@ -35,10 +37,10 @@ const GRIDS = [
   SHARE = 4,
   MIRROR = 2.4;
 
-export const sky = async (mood: Hour, way: THREE.Vector3) => {
+export const sky = (mood: Hour, way: THREE.Vector3) => {
   const { sky: name, dim, sun, warm, exposure } = MOODS[mood],
     row = told.skies[name],
-    map = await picture(`sky-${name}`, true),
+    map = picture(`sky-${name}`, true),
     turn = Math.atan2(way.z, way.x) / (Math.PI * 2) + 0.5 - row.turn;
   map.wrapT = THREE.ClampToEdgeWrapping;
   map.generateMipmaps = false;
@@ -95,6 +97,12 @@ export class Stuff extends THREE.MeshStandardNodeMaterial {
 export class Glazing extends THREE.MeshPhysicalNodeMaterial {
   override setupEnvironment(): never {
     return reflecting();
+  }
+}
+export class Paint extends Glazing {
+  override setupDiffuseColor(builder: THREE.NodeBuilder): void {
+    super.setupDiffuseColor(builder);
+    diffuseColor.assign(vec4(this.colorNode as Node<"vec3">, 1));
   }
 }
 export class Leaf extends THREE.MeshSSSNodeMaterial {

@@ -24,6 +24,41 @@ import { traa } from "three/addons/tsl/display/TRAANode.js";
 const CONTRAST = 0.4,
   COLOUR = 1.12;
 export type Part = "ao" | "gi" | "traa" | "bloom";
+const shown = (picture: THREE.Node<"vec4">, tone: THREE.ToneMapping): THREE.Node<"vec4"> => {
+  const seen = renderOutput(picture, tone, THREE.SRGBColorSpace) as unknown as THREE.Node<"vec4">,
+    c = seen.rgb.clamp(0, 1),
+    firm = mix(c, c.mul(c).mul(c.mul(-2).add(3)), CONTRAST);
+  return vec4(mix(vec3(firm.dot(vec3(0.2126, 0.7152, 0.0722))), firm, COLOUR), 1);
+};
+const SHADE = 0.75;
+export const once = (
+  renderer: THREE.WebGPURenderer,
+  scene: THREE.Scene,
+  camera: THREE.PerspectiveCamera,
+  on: ReadonlySet<string>,
+  tone: THREE.ToneMapping,
+): THREE.RenderPipeline => {
+  const line = new THREE.RenderPipeline(renderer),
+    steady = on.has("traa"),
+    main = pass(scene, camera, { samples: steady ? 0 : 4 }),
+    depth = main.getTextureNode("depth");
+  if (steady) main.setMRT(mrt({ output, velocity }));
+  let picture = main.getTextureNode() as unknown as THREE.Node<"vec4">;
+  if (on.has("ao")) {
+    const dark = ao(depth, null as never, camera);
+    dark.resolutionScale = 0.5;
+    dark.radius.value = 1.6;
+    dark.thickness.value = 1.2;
+    dark.scale.value = 1.25;
+    dark.useTemporalFiltering = steady;
+    picture = vec4(picture.rgb.mul(mix(1, dark.getTextureNode().sample(screenUV).r, SHADE)), 1);
+  }
+  if (steady) picture = traa(picture, depth, main.getTextureNode("velocity"), camera) as unknown as THREE.Node<"vec4">;
+  if (on.has("bloom")) picture = picture.add(bloom(picture, 0.06, 0.5, 1.6)) as THREE.Node<"vec4">;
+  line.outputColorTransform = false;
+  line.outputNode = shown(picture, tone);
+  return line;
+};
 export const pipe = (
   renderer: THREE.WebGPURenderer,
   scene: THREE.Scene,
@@ -64,9 +99,6 @@ export const pipe = (
     picture = traa(picture, depth, first.getTextureNode("velocity"), camera) as unknown as THREE.Node<"vec4">;
   if (on.has("bloom")) picture = picture.add(bloom(picture, 0.06, 0.5, 1.6)) as THREE.Node<"vec4">;
   line.outputColorTransform = false;
-  const shown = renderOutput(picture, tone, THREE.SRGBColorSpace) as unknown as THREE.Node<"vec4">,
-    c = shown.rgb.clamp(0, 1),
-    firm = mix(c, c.mul(c).mul(c.mul(-2).add(3)), CONTRAST);
-  line.outputNode = vec4(mix(vec3(firm.dot(vec3(0.2126, 0.7152, 0.0722))), firm, COLOUR), 1);
+  line.outputNode = shown(picture, tone);
   return line;
 };

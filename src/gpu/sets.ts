@@ -6,19 +6,26 @@ import told from "./scans/told.json";
 export type Name = keyof typeof told.skins;
 const files = import.meta.glob<string>("./scans/*.webp", { eager: true, query: "?url", import: "default" }),
   loader = new THREE.TextureLoader(),
-  had = new Map<string, Promise<THREE.Texture>>(),
+  had = new Map<string, THREE.Texture>(),
+  coming: Promise<unknown>[] = [],
   FINE = 8;
-export const picture = (name: string, colour: boolean): Promise<THREE.Texture> => {
+export const fetched = (url: string, more: Partial<THREE.Texture>): THREE.Texture => {
+  let t = new THREE.Texture();
+  coming.push(
+    new Promise((ok, no) => {
+      t = loader.load(url, ok, undefined, no);
+    }),
+  );
+  return Object.assign(t, { wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, ...more });
+};
+export const loaded = (): Promise<unknown> => Promise.all(coming);
+export const picture = (name: string, colour: boolean): THREE.Texture => {
   const was =
     had.get(name) ??
-    loader.loadAsync(files[`./scans/${name}.webp`]).then((t) =>
-      Object.assign(t, {
-        wrapS: THREE.RepeatWrapping,
-        wrapT: THREE.RepeatWrapping,
-        anisotropy: FINE,
-        colorSpace: colour ? THREE.SRGBColorSpace : THREE.NoColorSpace,
-      }),
-    );
+    fetched(files[`./scans/${name}.webp`], {
+      anisotropy: FINE,
+      colorSpace: colour ? THREE.SRGBColorSpace : THREE.NoColorSpace,
+    });
   had.set(name, was);
   return was;
 };
@@ -28,14 +35,12 @@ export interface Scan {
   s: THREE.Texture;
   mean: readonly number[];
 }
-export const scan = async (name: Name): Promise<Scan> => {
-  const [c, n, s] = await Promise.all([
-    picture(`${name}-c`, true),
-    picture(`${name}-n`, false),
-    picture(`${name}-s`, false),
-  ]);
-  return { c, n, s, mean: told.skins[name] };
-};
+export const scan = (name: Name): Scan => ({
+  c: picture(`${name}-c`, true),
+  n: picture(`${name}-n`, false),
+  s: picture(`${name}-s`, false),
+  mean: told.skins[name],
+});
 
 const NOISE = 512,
   SPAN = 8;

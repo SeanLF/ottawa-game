@@ -1,0 +1,32 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { kindOf, pairOf } from "./kinds.ts";
+
+const kind = (key: string, attributes: string[] = [], type = "MeshStandardMaterial") =>
+  kindOf({ key, type, has: (name) => attributes.includes(name) });
+test("game materials get a kind by their key", () => {
+  assert.deepEqual(
+    ["ground", "nordic brick", "ridetruefalsefalse", "selffalsetruetruefalse2false", "paving fans", "housewall"].map(
+      (k) => kind(k, ["color"]),
+    ),
+    ["ground", "house", "car", "folk", "paving", "piece"],
+  );
+});
+test("shadow blobs, own shaders and dream roofs are left out", () => {
+  assert.equal(kind("folktrue", [], "ShadowMaterial"), "none");
+  assert.equal(kind("mist", [], "ShaderMaterial"), "none");
+  assert.equal(kind("pitched"), "none");
+});
+test("an unknown material is plain, and a stone name without colours too", () => {
+  assert.equal(kind("MeshStandardMaterial Mesh"), "plain");
+  assert.equal(kind("sandstone_rough"), "plain");
+  assert.equal(kind("sandstone_rough", ["color"]), "piece");
+});
+test("beds that only cast a shadow stand where their plants stand", () => {
+  assert.equal(kind("MeshBasicMaterial plant", ["tree", "kind"]), "leaf");
+  assert.equal(kind("MeshBasicMaterial plant", ["tree", "kind", "part"]), "shrub");
+});
+test("a pair is read from a define", () => {
+  assert.deepEqual(pairOf("vec2(70.0, 90.5)", [0, 1]), [70, 90.5]);
+  assert.deepEqual(pairOf(undefined, [-2, -1]), [-2, -1]);
+});
