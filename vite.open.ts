@@ -14,6 +14,8 @@ const jsxImportSource = (
 /** The same two headers as in open/_headers: a page that is alone in its process gives its memory back when it is left. */
 const headers = { "Cross-Origin-Opener-Policy": "same-origin", "Cross-Origin-Embedder-Policy": "require-corp" };
 const { page, worker } = licences();
+const CITY = ["/air/", "/data/", "/face/", "/models/", "/tile/", "^/.*\\.glb\\.gz$"],
+  site = { target: process.env.SITE ?? "https://ottawa.seanfloyd.dev", changeOrigin: true };
 export default defineConfig({
   plugins: [react({ jsxImportSource }), tailwindcss(), page],
   worker: { plugins: worker },
@@ -25,7 +27,7 @@ export default defineConfig({
     ),
   },
   cacheDir: ".vite/open",
-  server: { host: "127.0.0.1", headers },
+  server: { host: "127.0.0.1", headers, proxy: Object.fromEntries(CITY.map((path) => [path, site])) },
   preview: { host: "127.0.0.1", headers },
   build: { target: "esnext", outDir: "dist-public", emptyOutDir: true },
   optimizeDeps: { exclude: ["maplibre-gl", ...own], include: ["react/jsx-runtime", "react/jsx-dev-runtime"] },

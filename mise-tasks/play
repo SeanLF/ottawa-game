@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+#MISE description="The game on your machine, with the city of the published page: needs no data (SITE)"
+#MISE depends=["deps"]
+set -euo pipefail
+PUBLIC=1 exec npx vite "$@"

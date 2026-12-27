@@ -6,10 +6,8 @@ import { fileURLToPath } from "node:url";
 import { creditsOf, open } from "./credits.ts";
 import { closure } from "./graph.ts";
 import { headersFor, rulesOf } from "./headers.ts";
-import { OWN, PICTURES } from "./own.ts";
 import { folderOf, pageOf, wrongIn } from "./licences.ts";
 import { leaks } from "./private.ts";
-import { placeOf } from "./repo/tools/assets.ts";
 import { callsOf, namesIn, piecesOf, shapesIn } from "./wanted.ts";
 import icons from "../src/chrome/icons.json" with { type: "json" };
 
@@ -75,10 +73,6 @@ test("the public credits drop what the page drops and name every photo", () => {
     assert.ok(repo.includes(`${title} (MIT)`) && repo.includes(copyright), set);
   }
   assert.ok(text.includes("copies or substantial portions of the Software"));
-});
-test("a file that the page gets from the site has a place in the copy, and what the copy makes itself is not asked for", () => {
-  for (const dir of PICTURES) assert.equal(placeOf(`source/${dir}/a.webp`), `${dir}/a.webp`);
-  for (const f of ["index.html", "hop.html", "credits.txt", "_headers", "assets/main-a.js"]) assert.ok(OWN.test(f), f);
 });
 test("names, addresses and keys are found, and words that only contain a name are not", () => {
   const who = { words: ["ada"], loose: ["ada@example.com"] };

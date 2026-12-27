@@ -26,30 +26,33 @@ You keep the rights to what you send in, and share it under the licence of this 
 
 Nobody is paid today. If money comes in, it pays for hosting and for work, including Sean's. The budget will be public, and paid work will be agreed in advance.
 
-## Work on it
+## Run it
 
-You need [mise](https://mise.jdx.dev). It brings Node, pnpm, uv and the other tools in the right versions.
+You need [mise](https://mise.jdx.dev) and a browser with WebGL 2. mise brings Node, pnpm, uv and the other tools in the right versions.
 
 ```sh
 mise install
-mise run check:types
-mise tasks
+mise run play
 ```
 
-`mise tasks` lists every command. The usual ones are `mise run fix`, which formats, and `mise run gate`, which runs every check and test. `git config --local hooks.lefthook true` turns the commit hooks on.
+Then open the address it prints. The streets, models and laser heights are not in Git, because they take 7 GB: your copy reads them from https://ottawa.seanfloyd.dev while you play. Notes, other players, planes and the weather stay off.
 
-**You cannot run the whole game from this repository yet.** The finished city data, models and laser scans take 7 GB and are not in Git, and `mise run dev` and some of the tests need them. Where the data is there, `mise run data` links it into `builder`; `OTTAWA_WORKSHOP` names its folder.
+## Work on it
+
+`mise run fix` repairs what a tool can repair, and `mise tasks` lists every other command. `git config --local hooks.lefthook true` turns the commit hooks on. GitHub runs the checks on every pull request.
+
+Some tests, `mise run dev`, `mise run gate` and `builder` need the city data itself. Where that is there, `mise run data` links it in; `OTTAWA_WORKSHOP` names its folder.
 
 ## Where things are
 
-| Folder                            | What is in it                                             |
-| --------------------------------- | --------------------------------------------------------- |
-| `src`, `public`                   | the page; [AGENTS.md](AGENTS.md) says what each area does |
-| `src/server`, `functions`, `live` | the data server at home, and the two servers online       |
-| `open`                            | what packs the page for everybody                         |
-| `builder`                         | turns maps and laser data into the city, in Python        |
-| `tools`, `checks`                 | scripts for data, pictures, sounds and measuring          |
-| `mise-tasks`                      | every command, one file each                              |
+| Folder                            | What is in it                                       |
+| --------------------------------- | --------------------------------------------------- |
+| `src`, `public`                   | the page, one folder for each thing in the city     |
+| `src/server`, `functions`, `live` | the data server at home, and the two servers online |
+| `open`                            | what packs the page for everybody                   |
+| `builder`                         | turns maps and laser data into the city, in Python  |
+| `tools`, `checks`                 | scripts for data, pictures, sounds and measuring    |
+| `mise-tasks`                      | every command, one file each                        |
 
 English is the source of all text. French is in `src/shell/fr.json`, and a line that is missing there shows in English.
 

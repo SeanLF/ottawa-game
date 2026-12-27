@@ -50,6 +50,8 @@ Cities differ in a rules file, never in a second generator: houses, furniture, p
 - Standard three.js materials beat our shader hooks (main thread plus GPU, Mac, 25 blocks: 3.35 to 1.39 ms). Sean decided 27 December 2026: move to WebGPU. New shader work is TSL nodes, first from three.js (`three/addons/tsl`), then a public library, then our own. No new GLSL.
 - Fewer triangles did not speed up the East Block; its picture per pixel cost as much.
 
+A lane from before 27 December 2026 joins main with `mise-tasks/catch-up main`, not a plain merge.
+
 ## Conflict zones
 
 One run at a time: `src/main.ts`, `src/detail/levels.json`, `src/city/`, `src/buildings/buildings.ts` with `src/houses/`, `src/green/`, `builder/`, live data in the workshop's `grow/`.

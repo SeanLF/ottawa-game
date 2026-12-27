@@ -17,8 +17,6 @@
     "src/shell/{door,put}.ts",
     "src/jsx/jsx{,-dev}-runtime.ts",
     "src/checks/unseen.ts",
-    "open/repo/**/*.test.ts",
-    "open/repo/tools/*.ts",
     "open/*.test.ts",
     "src/chrome/words.ts",
     "src/design/make.ts",
