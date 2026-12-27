@@ -7,6 +7,8 @@ HERE=pathlib.Path(__file__).resolve().parent.parent
 SPORTS={"basketball":"basketball","soccer":"soccer","american_football":"football","canadian_football":"football","baseball":"baseball","softball":"softball","beachvolleyball":"volleyball","skateboard":"skate","multi":"multi"}
 KIND={"baseball":"diamond","softball":"diamond"}
 LEAST={"basketball":(6,6),"soccer":(15,10),"football":(30,18),"volleyball":(8,6),"skate":(5,4)}
+# A square outline whose backstop stands at the other corner in the air photo.
+BACKWARDS=[(2837.52,891.75)]
 def main(pitch,grow,out):
     sys.path.insert(0,str(grow))
     from land import local,rings
@@ -105,6 +107,7 @@ def main(pitch,grow,out):
             c=corner(q)
             if isinstance(c,str): skipped[kind,c]+=1; continue
             home,a,long,short=c; said_=near(diamonds,at)
+            if any(math.dist(home,b)<5 for b in BACKWARDS): d=math.hypot(long,short); home=(home[0]+d*math.cos(a),home[1]+d*math.sin(a)); a-=math.pi
             if said_: a_=said_[1]; name=a_.get("PARKNAME") or a_.get("SCHOOL_NAME"); sport="baseball" if a_.get("DIAMOND_TYPE")=="baseball" else "softball"
             p=dict(sport=sport,at=home,turn=a,size=[long,short])
         else:

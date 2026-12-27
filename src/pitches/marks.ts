@@ -22,6 +22,12 @@ export const diamond = ({ sport, size }: Place): { home: number; reach: number; 
   const reach = Math.min(...size) - 2 * rules.margin;
   return { home: rules.margin * Math.SQRT2, reach, base: Math.min(rules.bases[sport === "baseball" ? "baseball" : "softball"], reach * 0.75) };
 };
+/** The ground a place takes in the city, so nothing grows on it. */
+export const outline = (p: Place): Point[] => {
+  const { at: [x, y], turn, size: [long, wide] } = p, c = Math.cos(turn), s = Math.sin(turn), { home, reach } = diamond(p);
+  const own: Point[] = isDiamond(p.sport) ? [[0, 0], ...[-2, -1, 0, 1, 2].map((k): Point => [home + Math.cos(k * Math.PI / 8) * reach, Math.sin(k * Math.PI / 8) * reach])] : box(long / 2, wide / 2).slice(0, 4);
+  return own.map(([u, v]) => [x + u * c - v * s, y + u * s + v * c]);
+};
 const court = (l: number, w: number, half: boolean): Point[][] => {
   const s = l / (half ? 14 : 28), end = l / 2, hoop = end - 1.575 * s, key = end - 5.8 * s, side = 6.6 * s, far = 6.75 * s, turn = Math.asin(side / far), meet = hoop - Math.cos(turn) * far;
   const one: Point[][] = [[[end, 2.45 * s], [key, 2.45 * s], [key, -2.45 * s], [end, -2.45 * s]], half ? arc(key, 0, 1.8 * s) : arc(key, 0, 1.8 * s, Math.PI / 2, 3 * Math.PI / 2), [[end, side], [meet, side]], [[end, -side], [meet, -side]], arc(hoop, 0, far, Math.PI - turn, Math.PI + turn)];
