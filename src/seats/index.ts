@@ -168,7 +168,7 @@ export const resting = (walker: Player): { step: (dt: number) => void } => {
         if (on?.open !== false && (see("hand") !== "empty" || world.get().game !== "none")) walker.sit(null);
         offered.now = false;
         if ((rested += dt) >= TELLS) {
-          if (!walker.stands()) happen("sat", "", rested);
+          if (!walker.stands()) happen("sat", undefined, rested);
           rested = 0;
         }
         return;

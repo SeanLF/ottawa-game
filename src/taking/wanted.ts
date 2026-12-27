@@ -483,7 +483,7 @@ export const wanted = (
           began = t;
           saves.marks();
         }
-        if (!sheet.has("memorial")) happen("wanted", "", law.leaves);
+        if (!sheet.has("memorial")) happen("wanted", undefined, law.leaves);
       }
       if (law.leaves) top = Math.max(top, law.leaves);
       known = law.leaves;
@@ -558,7 +558,7 @@ export const wanted = (
       if (end?.kind === "lost" && was !== "lost") {
         if (!sheet.has("memorial")) {
           if (!tooMuch(sheet)) {
-            happen("lost", "", top);
+            happen("lost", undefined, top);
             if (life.left < health.full * SCRAPES) happen("close", "health");
           }
           mail = {
@@ -571,7 +571,7 @@ export const wanted = (
         blank();
       }
       if (end?.kind === "caught" && !end.hurt && was !== "caught") {
-        if (!sheet.has("memorial") && !sheet.has("jet")) happen("caught", "", top);
+        if (!sheet.has("memorial") && !sheet.has("jet")) happen("caught", undefined, top);
         if (!sheet.has("memorial")) summons();
         end = {
           kind: "caught",
@@ -584,7 +584,7 @@ export const wanted = (
         owes = bill(sheet, prices(), again, insurance, { old: past() });
         const sum = Math.max(1, due(sheet, prices(), again, past()));
         if (sheet.has("memorial")) purse.fined(sum);
-        else happen("fined", "", sum);
+        else happen("fined", undefined, sum);
         keeps(top, t);
         lies(1, Infinity);
       }

@@ -2545,7 +2545,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     warns.end();
     if (jam >= JAM && now - jammed > 20) {
       jammed = now;
-      happen("jammed", "", jam);
+      happen("jammed", undefined, jam);
     }
     throws.end();
     beam.count = beams;

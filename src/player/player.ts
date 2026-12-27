@@ -23,7 +23,7 @@ import { world } from "../core/world";
 import { atCar, atPost, atWall, bumped, type Contact, type Held } from "./contact.ts";
 import { batter, taken, wears, worn } from "./taken.ts";
 import { shoved, turned as spun, type Twist } from "./shoved.ts";
-import { happen } from "../core/happens.ts";
+import { happen, WHAT } from "../core/happens.ts";
 import {
   crouch,
   crouched,
@@ -1536,12 +1536,13 @@ export const player = ({
     if (sinks > HARSH && !(wet && barred())) pains("landing", sinks);
     if (!hangs) return;
     if (softly(sinks)) soars = false;
-    if (!wet || !barred())
-      happen(
-        "landed",
-        spot({ high: base, ice: wet && ice(me.x, me.y) !== null, lawn: onHill() && !paved(me.x, me.y) }),
-        fell,
+    if (!wet || !barred()) {
+      const where = WHAT.landed.kinds.find(
+        (kind) =>
+          kind === spot({ high: base, ice: wet && ice(me.x, me.y) !== null, lawn: onHill() && !paved(me.x, me.y) }),
       );
+      if (where) happen("landed", where, fell);
+    }
   };
   /** A wall in the air: once in a while, however long he leans on it. */
   const crashes = (lost: number): boolean => {
@@ -2369,7 +2370,11 @@ export const player = ({
     wears(under);
     hold.mount = ride ? { ride, face: m.face, speed: Math.hypot(m.vx, m.vy) } : null;
     if (felt && model) batter(model, m.face, felt);
-    if (felt?.what) happen("bumped", felt.what, felt.into);
+    if (felt?.what) {
+      const what = felt.what,
+        onWheels = WHAT.bumped.kinds.find((kind) => kind === what);
+      if (onWheels) happen("bumped", onWheels, felt.into);
+    }
     if (ride && felt && felt.into > health.smash.from)
       smash = {
         t: uni.uT.value,

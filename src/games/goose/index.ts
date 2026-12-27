@@ -184,12 +184,11 @@ export const start: Module["start"] = async (site, _row, signal) => {
   };
   const win = () => {
     mode = "end";
-    const event = { what: "over", kind: "goose won", much: clock } as const;
     const last = Number(localStorage.getItem(KEY)),
       best = last > 0 ? Math.min(last, clock) : clock;
     localStorage.setItem(KEY, String(best));
     purse.trade({ sum: trial.reward, says: "Goose escorted" });
-    happen(event.what, event.kind, event.much);
+    happen("over", "goose won", clock);
     restore();
     site.board({
       ...empty,
