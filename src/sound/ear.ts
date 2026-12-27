@@ -69,7 +69,7 @@ export const wakes = (tells: (yes: boolean) => void): void => {
     if (does !== "none" && !pressed) heard(false);
     if (does === "none" && beat.moves) heard(true);
   };
-  const wake = (): void => { checks(true); if (nav.audioSession && !c) nav.audioSession.type = "playback"; const own = (c ??= new AudioContext()); own.onstatechange = () => { heard(own.state === "running"); }; if (own.state !== "running") own.resume().catch(() => {}); make(own); };
+  const wake = (): void => { checks(true); if (nav.audioSession && !c) nav.audioSession.type = new URLSearchParams(location.search).has("speaker") ? "play-and-record" : "playback"; const own = (c ??= new AudioContext()); own.onstatechange = () => { heard(own.state === "running"); }; if (own.state !== "running") own.resume().catch(() => {}); make(own); };
   for (const kind of WAKES) addEventListener(kind, wake, { capture: true, passive: true });
   setInterval(() => { checks(false); }, CHECKS);
   document.addEventListener("visibilitychange", () => { beat = pulse(null, beat.beats); if (!document.hidden) checks(false); });
