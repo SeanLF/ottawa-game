@@ -1,6 +1,6 @@
 import { cityOf } from "../cities/city.ts";
 import { type Ending, table, type Term } from "../life/rules.ts";
-import type { State } from "../world.ts";
+import type { State } from "../core/world.ts";
 
 /** What he says to it: sorry, not sorry, or, when he was shot, that he gets up. */
 export type Answer = "sorry" | "jail" | "up";

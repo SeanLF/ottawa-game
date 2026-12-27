@@ -1,4 +1,4 @@
-import { PUBLIC } from "../ways.ts";
+import { PUBLIC } from "../core/ways.ts";
 
 let manifest: Promise<ReadonlySet<string>> | undefined;
 const variants = (): Promise<ReadonlySet<string>> =>

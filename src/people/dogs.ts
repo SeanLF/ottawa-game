@@ -1,8 +1,8 @@
 import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { me, sunWay, uni } from "../core";
-import { sendRows } from "../rows";
+import { me, sunWay, uni } from "../core/core";
+import { sendRows } from "../draw/rows";
 import { BONE, LAID } from "./bones.glsl";
 import { shadow } from "./shadow";
 

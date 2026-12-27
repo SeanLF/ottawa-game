@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import type { Block } from "../city/block";
-import { CELL, HALF, me, onChip, patch } from "../core";
-import { toneOf } from "../signs";
+import { CELL, HALF, me, onChip, patch } from "../core/core";
+import { toneOf } from "../buildings/signs";
 import lines from "./busy.json";
 import { type Cut, screenSign, tallSign } from "./large";
 import look from "./look.json";
@@ -9,7 +9,7 @@ import { lightsOf, mirror, wallsOf } from "./mirror";
 import { advert, bright, model, quiet } from "./quiet";
 import { projections } from "./projections";
 import { piecesOf, skyline } from "./skyline";
-import { tall } from "../solids";
+import { tall } from "../core/solids";
 import { solidOf } from "./solid";
 import { bannersOf, type Tower } from "./stack";
 import symbols from "./symbols.json";

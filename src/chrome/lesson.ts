@@ -1,10 +1,10 @@
 import { jet } from "../planes/jet.ts";
-import type { World } from "../chrome";
-import { input } from "../controls";
+import type { World } from "../page/chrome";
+import { input } from "../core/controls";
 import { sky } from "../fly/sky.ts";
-import { onHappen } from "../happens.ts";
+import { onHappen } from "../core/happens.ts";
 import { doable } from "../tricks/rules.ts";
-import { world as record } from "../world";
+import { world as record } from "../core/world";
 import {
   calm,
   type Counts,

@@ -1,6 +1,6 @@
 import * as THREE from "three";
-import { CELL, me, name, patch, uni } from "../core";
-import { oneDrawing } from "../onecopy";
+import { CELL, me, name, patch, uni } from "../core/core";
+import { oneDrawing } from "../draw/onecopy";
 import { ACROSS, art, DOWN, FIRST, GRATE, IRONS, MOTIFS, STUDS } from "./covers-art";
 import { steam } from "./steam";
 

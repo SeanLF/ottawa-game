@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { Sign } from "../signs.ts";
+import type { Sign } from "../buildings/signs.ts";
 import table from "./shops.json" with { type: "json" };
 
 const point = z.tuple([z.number(), z.number()]);

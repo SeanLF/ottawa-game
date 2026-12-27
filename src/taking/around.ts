@@ -1,4 +1,4 @@
-import { CELL, name } from "../core";
+import { CELL, name } from "../core/core";
 
 interface List {
   kinds: readonly { name: string }[];

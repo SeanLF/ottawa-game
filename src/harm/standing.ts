@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import type { Yard } from "../wheels";
+import type { Yard } from "../traffic/wheels";
 import type { Car, Shell } from "./harm.ts";
 
 /** A car nobody sits in: in a driveway, or where he left it. `kind` and `draw` say where its yard keeps it, `paint` is packed as the shader wants it, `rings` is when its alarm went off. */

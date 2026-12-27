@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { note } from "../../chrome/view";
-import type { Company } from "../../bodies";
-import { lots, me } from "../../core";
+import type { Company } from "../../people/bodies";
+import { lots, me } from "../../core/core";
 import { type Aboard, banks, type Seat } from "../../seats/places.ts";
 import type { Person } from "../party";
 import { hauls } from "./hauls.ts";

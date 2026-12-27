@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { offBoxes } from "../room.ts";
+import { offBoxes } from "../core/room.ts";
 import { hullOf } from "./hull.ts";
 import { rows } from "./move.ts";
 

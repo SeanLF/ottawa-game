@@ -1,4 +1,4 @@
-import type { Folk, Person } from "../folk";
+import type { Folk, Person } from "../people/folk";
 import { WORN } from "../people/clothes.ts";
 import type { Part } from "../games/zombies/gun.ts";
 import { rules } from "./pursuit.ts";

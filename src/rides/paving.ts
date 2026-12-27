@@ -1,6 +1,6 @@
 import { type Block, maskOf } from "../city/block";
 import type { Terrain } from "../city/terrain";
-import { CELL, me } from "../core";
+import { CELL, me } from "../core/core";
 import type { Under } from "../sound/steps.ts";
 import { type Footing, pavedAt } from "./needs.ts";
 

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { contrast, type Tint } from "../signboard.ts";
+import { contrast, type Tint } from "../buildings/signboard.ts";
 import { layout, LETTERS } from "./ink.ts";
 
 const grey = (v: number): Tint => [v, v, v],

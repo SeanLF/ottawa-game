@@ -1,6 +1,6 @@
 import * as THREE from "three";
-import { patch } from "../core";
-import { sky } from "../facade.glsl.js";
+import { patch } from "../core/core";
+import { sky } from "../buildings/facade.glsl.js";
 import { grouped } from "./panes";
 
 const head = `attribute vec2 pane; varying vec2 vPane;`;

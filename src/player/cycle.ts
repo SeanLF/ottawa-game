@@ -1,21 +1,21 @@
 import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { AGAIN, company } from "../bodies";
-import { uni } from "../core";
-import { past } from "../past";
+import { AGAIN, company } from "../people/bodies";
+import { uni } from "../core/core";
+import { past } from "../core/past";
 import { actOf, start, steer, travel } from "../people/motion";
 import { type Figure, figure, MINE } from "./figure";
 import { mixture, who, years } from "../you/who";
 import { hold } from "./hold";
-import { type Cyclist, riders } from "../riders";
+import { type Cyclist, riders } from "../traffic/riders";
 import { nodded } from "../rides/knock.ts";
 import type { Drop } from "../fly/chute.ts";
 import type { Stage } from "../fly/stage.ts";
 import type { Footing } from "../rides/needs.ts";
 import { tipped, type Turned } from "../tricks/rules.ts";
 import type { Wheels } from "./move.ts";
-import { garage, packed, type Vehicle } from "../wheels";
+import { garage, packed, type Vehicle } from "../traffic/wheels";
 
 export interface Riding {
   x: number;

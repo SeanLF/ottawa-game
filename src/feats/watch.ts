@@ -1,4 +1,4 @@
-import type { Event } from "../happens.ts";
+import type { Event } from "../core/happens.ts";
 
 export interface Place {
   name: string;

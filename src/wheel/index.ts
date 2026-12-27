@@ -1,11 +1,11 @@
 import { pick } from "../cities/city";
 import { chosen } from "../you/who";
 import { harmless, isYoung, mayFly, mayHold, mayRide, TOO_SMALL } from "../you/young.ts";
-import { cheat } from "../cheat.ts";
+import { cheat } from "../core/cheat.ts";
 import { learning } from "../chrome/learning.ts";
 import { note, see, show } from "../chrome/view";
-import { input } from "../controls";
-import { uni } from "../core";
+import { input } from "../core/controls";
+import { uni } from "../core/core";
 import { waits } from "../taking/custody.ts";
 import { calledOf, pictureIdOf, same } from "../taking/garage.ts";
 import { shelf } from "../taking/shelf.ts";
@@ -20,8 +20,8 @@ import { rows } from "../player/move.ts";
 import { taken } from "../player/taken.ts";
 import { waiting } from "../rides/needs.ts";
 import { offered, taps } from "../seats/places.ts";
-import { skies } from "../skies";
-import { world } from "../world";
+import { skies } from "../sky/skies";
+import { world } from "../core/world";
 import {
   aimed,
   all,

@@ -1,6 +1,6 @@
 import * as THREE from "three";
-import type { Company } from "../bodies";
-import { lots, me } from "../core";
+import type { Company } from "../people/bodies";
+import { lots, me } from "../core/core";
 import { flags } from "./flags";
 import { tee } from "../people/clothes";
 import { CARVER } from "./ice/carver.ts";

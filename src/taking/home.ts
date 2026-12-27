@@ -1,6 +1,6 @@
 import { cityOf } from "../cities/city.ts";
 import { z } from "zod";
-import type { State } from "../world.ts";
+import type { State } from "../core/world.ts";
 import raw from "./home.json" with { type: "json" };
 
 const n = z.number().positive(),

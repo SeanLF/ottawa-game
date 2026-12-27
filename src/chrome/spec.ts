@@ -1,7 +1,7 @@
 import type { Spec } from "@json-render/core";
-import { type Control, input, layered, mouse } from "../controls";
+import { type Control, input, layered, mouse } from "../core/controls";
 import { conflicts, PARTS } from "../controls/resolve.ts";
-import { readings } from "../stats";
+import { readings } from "../page/stats";
 import { catalog, type How } from "./catalog";
 import { type Family } from "../controls/family.ts";
 import { cap } from "./glyphs";

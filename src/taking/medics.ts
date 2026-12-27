@@ -1,16 +1,16 @@
 import * as THREE from "three";
-import { me, uni } from "../core";
+import { me, uni } from "../core/core";
 import { tumbling } from "../physics/city.ts";
-import type { Order, Person } from "../folk";
+import type { Order, Person } from "../people/folk";
 import { aftermath } from "../people/aftermath.ts";
 import { sounds } from "../games/sounds";
-import { past } from "../past";
+import { past } from "../core/past";
 import { sirens } from "../player/calls";
-import { type Jet, plume } from "../plume";
+import { type Jet, plume } from "../traffic/plume";
 import { recorded } from "../sound/recorded";
 import { calledFor, type Need, placeOf, rescue, type Sort, truckFor, walksOff } from "../street/rescue.ts";
 import { sentFrom } from "../stations/stations.ts";
-import type { Ride } from "../traffic";
+import type { Ride } from "../traffic/traffic";
 import type { Site } from "./index.ts";
 
 /** Something that burns: `room` is how near a firefighter goes. */

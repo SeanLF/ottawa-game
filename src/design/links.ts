@@ -1,6 +1,6 @@
 import * as THREE from "three";
-import { gather, type Held } from "../batch";
-import { bar, beam, finish, house, quad, shell, wallDepth, wallMaterial } from "../buildings";
+import { gather, type Held } from "../draw/batch";
+import { bar, beam, finish, house, quad, shell, wallDepth, wallMaterial } from "../buildings/buildings";
 import type { Link } from "./roofplan";
 
 const KEYS: ReadonlySet<string> = new Set(["wall", "beam"]);

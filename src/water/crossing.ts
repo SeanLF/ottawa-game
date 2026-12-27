@@ -1,4 +1,4 @@
-import type { Raised } from "../raised";
+import type { Raised } from "../bridge/raised";
 import { BOARD, OAK, SLAB, WHITE } from "./kinds.ts";
 import type { Row } from "./locks";
 import rules from "./shore.json" with { type: "json" };

@@ -1,7 +1,7 @@
 import { note, see } from "../chrome/view";
 import { isArm } from "../melee/blades.ts";
-import { me, uni } from "../core";
-import type { Folk, Person } from "../folk";
+import { me, uni } from "../core/core";
+import type { Folk, Person } from "../people/folk";
 import { type Field, field } from "../games/zombies/field.ts";
 import type { Part } from "../games/zombies/gun.ts";
 import { CELL, heads } from "../inside/flight.ts";

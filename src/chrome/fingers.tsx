@@ -1,5 +1,5 @@
 import { cn } from "cn";
-import { touch } from "../controls";
+import { touch } from "../core/controls";
 import { say } from "../shell/words.ts";
 import { Sf } from "./glyphs";
 

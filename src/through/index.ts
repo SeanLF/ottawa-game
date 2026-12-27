@@ -1,6 +1,6 @@
 import * as THREE from "three";
-import { me } from "../core";
-import { past } from "../past";
+import { me } from "../core/core";
+import { past } from "../core/past";
 import { barriers, lay, nodesOf } from "../under/lay";
 import { ASHLAR, BOARD, OAK, WHITE } from "../water/kinds";
 import { built } from "../water/stone";

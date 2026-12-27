@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import kinds from "../traffic.json" with { type: "json" };
+import kinds from "../traffic/traffic.json" with { type: "json" };
 import { changes, fits, KINDS, type Stand, waiting } from "./stands.ts";
 import { rides } from "./taking.ts";
 

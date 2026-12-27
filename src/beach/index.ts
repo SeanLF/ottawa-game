@@ -1,12 +1,12 @@
 import * as THREE from "three";
-import { company } from "../bodies";
-import { me } from "../core";
-import { past } from "../past";
+import { company } from "../people/bodies";
+import { me } from "../core/core";
+import { past } from "../core/past";
 import { day } from "../day";
 import { uBeach, uEdges } from "../far/look";
-import type { Post } from "../room";
-import { skies } from "../skies";
-import { layers, world } from "../world";
+import type { Post } from "../core/room";
+import { skies } from "../sky/skies";
+import { layers, world } from "../core/world";
 import rules from "./beach.json" with { type: "json" };
 import { busy, type Plan, rally, strolling } from "./plan";
 import type { Asked } from "./sand.worker";

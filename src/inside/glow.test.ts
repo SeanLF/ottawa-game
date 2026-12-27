@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as THREE from "three";
-import { twin } from "../twin.ts";
+import { twin } from "../draw/twin.ts";
 import { glow } from "./glow.ts";
 
 const plan = {

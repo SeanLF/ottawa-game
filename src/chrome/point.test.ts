@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { bent } from "../bent.ts";
+import { bent } from "../core/bent.ts";
 import { WORLD } from "../far/cover.ts";
 import { codeOf, degreesOf, pointOf } from "./point.ts";
 

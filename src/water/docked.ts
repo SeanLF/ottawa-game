@@ -1,7 +1,7 @@
 import * as THREE from "three";
-import { me } from "../core";
-import { lay } from "../decks";
-import { past } from "../past";
+import { me } from "../core/core";
+import { lay } from "../bridge/decks";
+import { past } from "../core/past";
 import { box, coat, type Shape, solid, type Tone } from "./boats";
 import { type Berth, type Dock, docks, RETURNS } from "./dock.ts";
 

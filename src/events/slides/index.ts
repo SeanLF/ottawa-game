@@ -1,9 +1,9 @@
 import * as THREE from "three";
-import type { Company } from "../../bodies";
-import { lots, me } from "../../core";
-import { lay } from "../../decks";
+import type { Company } from "../../people/bodies";
+import { lots, me } from "../../core/core";
+import { lay } from "../../bridge/decks";
 import { icy } from "../../player/glide.ts";
-import { raise } from "../../raised";
+import { raise } from "../../bridge/raised";
 import type { Person } from "../party";
 import { type Ground, type Hill, hillAt, type Site, wallsOf } from "./hill.ts";
 import { SHEETS, sheet, snow, snowy, timber, wooden } from "./look";

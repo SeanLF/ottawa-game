@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { Sign } from "../signs.ts";
+import type { Sign } from "../buildings/signs.ts";
 import { boardsOf, doorAt, wayOut } from "./doors.ts";
 
 const front = (name: string, x: number): Sign => [x, 0, x + 4, 0, 0, 3, name, "food_and_drink/restaurant"];

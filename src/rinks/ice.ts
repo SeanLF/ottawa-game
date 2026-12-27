@@ -1,6 +1,6 @@
-import { uSeason } from "../season";
+import { uSeason } from "../winter/season";
 import rules from "./rinks.json" with { type: "json" };
-import type { Post } from "../room";
+import type { Post } from "../core/room";
 import type { Point } from "./turn";
 
 export interface Sheet {

@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { plume } from "../plume";
+import { plume } from "../traffic/plume";
 import { trail } from "./trail";
 
 import drift from "./drift.json";

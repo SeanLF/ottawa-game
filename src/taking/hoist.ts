@@ -1,7 +1,7 @@
 import { Matrix4, Quaternion, Vector3 } from "three";
 import { hallowed } from "../planes/alone.ts";
 import { powers, rules } from "../player/powers.ts";
-import type { Parked } from "../traffic.ts";
+import type { Parked } from "../traffic/traffic.ts";
 import { beside, type Spot } from "./taking.ts";
 
 type Stood = Spot & { z: number; face: number };

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { STYLES } from "../state.ts";
+import { STYLES } from "../core/state.ts";
 import { HALLS } from "./halls.ts";
 import { calls, courtFor, dockOf, ready } from "./justice.ts";
 

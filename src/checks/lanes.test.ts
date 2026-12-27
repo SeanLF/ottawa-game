@@ -1,14 +1,14 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { floorsOf, plates } from "../deckfloor.ts";
+import { floorsOf, plates } from "../bridge/deckfloor.ts";
 import { barrier, type Line, run } from "../furniture/fences.ts";
 import { standing } from "../furniture/pieces.ts";
 import type { Kind, Row } from "../furniture/stock.ts";
 import { stands } from "../people/level.ts";
 import { endsOf, railsOf } from "../player/rails.ts";
-import { beside } from "../roads.ts";
-import type { Post } from "../room.ts";
-import { type Piece, shutBy } from "../shut.ts";
+import { beside } from "../road/roads.ts";
+import type { Post } from "../core/room.ts";
+import { type Piece, shutBy } from "../road/shut.ts";
 import { type City, driven, heights, paced, type Stop } from "./lanes.ts";
 
 const flat: City = {

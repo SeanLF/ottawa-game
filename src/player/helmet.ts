@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { flat } from "../wheels";
+import { flat } from "../traffic/wheels";
 import type { Figure } from "./figure";
 
 type Style = "town" | "bowl" | "vent";

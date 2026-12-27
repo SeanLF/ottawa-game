@@ -2,11 +2,11 @@ import { useSyncExternalStore } from "react";
 import { cap, PadGlyph } from "../chrome/glyphs";
 import { Kbd } from "../chrome/ui/kbd";
 import { useView } from "../chrome/view";
-import { layered } from "../controls";
+import { layered } from "../core/controls";
 import { keyOn } from "../controls/family.ts";
 import { rows } from "../player/move.ts";
 import { say } from "../shell/words.ts";
-import { world } from "../world";
+import { world } from "../core/world";
 import { doable, type Trick } from "./rules.ts";
 
 const jump = layered().find((c) => c.action === "jump"),

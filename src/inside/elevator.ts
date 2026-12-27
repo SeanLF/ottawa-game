@@ -1,9 +1,9 @@
 import * as THREE from "three";
 import { see } from "../chrome/view";
-import { me } from "../core";
-import { happen } from "../happens.ts";
+import { me } from "../core/core";
+import { happen } from "../core/happens.ts";
 import { offered } from "../seats/places.ts";
-import { world } from "../world";
+import { world } from "../core/world";
 import { asking } from "./asks";
 import { gateOf, heightOf, placed, type Stage } from "./blueprint";
 import { Mason } from "./mason";

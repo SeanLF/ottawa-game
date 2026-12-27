@@ -1,16 +1,16 @@
-import { CELL, me, name } from "../core";
+import { CELL, me, name } from "../core/core";
 import { roofHeight } from "../design/roofs";
-import { landing } from "../landing";
-import type { Post } from "../room";
-import { past } from "../past";
-import { tall } from "../solids";
+import { landing } from "../bridge/landing";
+import type { Post } from "../core/room";
+import { past } from "../core/past";
+import { tall } from "../core/solids";
 import { stairAt } from "../stairs";
 import { overAt, passes } from "../through";
 import { below } from "../through/open";
 import { lowAt, rampAt } from "../under";
 import type { Block } from "./block";
 import { sourced } from "./sourced";
-import { flight } from "../reach";
+import { flight } from "../draw/reach";
 
 export type Terrain = ReturnType<typeof terrain>;
 export interface Put {

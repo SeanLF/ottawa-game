@@ -7,7 +7,7 @@ import { type Hint, partsOf } from "./guide.ts";
 import type { Lesson } from "./lesson";
 import { Sizing } from "./sizing";
 import { Card } from "./ui/card";
-import { input } from "../controls";
+import { input } from "../core/controls";
 import { hush, useView } from "./view";
 import { Button } from "./ui/button";
 

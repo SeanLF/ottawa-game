@@ -1,4 +1,4 @@
-import type { Sign } from "../signs.ts";
+import type { Sign } from "../buildings/signs.ts";
 import { across, CLEAR, type Large, largeOn } from "./large.ts";
 import { chance } from "./rules.ts";
 

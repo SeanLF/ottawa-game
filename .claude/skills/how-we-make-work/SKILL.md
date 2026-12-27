@@ -52,4 +52,4 @@ Cities differ in a rules file, never in a second generator: houses, furniture, p
 
 ## Conflict zones
 
-One run at a time: `src/main.ts`, `src/detail/levels.json`, `src/city/`, `src/buildings.ts` with `src/houses/`, `src/green/`, `builder/`, live data in the workshop's `grow/`.
+One run at a time: `src/main.ts`, `src/detail/levels.json`, `src/city/`, `src/buildings/buildings.ts` with `src/houses/`, `src/green/`, `builder/`, live data in the workshop's `grow/`.

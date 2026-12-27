@@ -1,5 +1,5 @@
 import { chosen } from "../people/chosen.ts";
-import street from "../traffic.json" with { type: "json" };
+import street from "../traffic/traffic.json" with { type: "json" };
 import { rides, type Spot } from "./taking.ts";
 
 /** A bike stand of the city: a ring, a hoop, a comb. */

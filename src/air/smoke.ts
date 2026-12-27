@@ -1,7 +1,7 @@
 import * as THREE from "three";
-import { uni } from "../core";
+import { uni } from "../core/core";
 import { pulled } from "../planes/look";
-import { clouds } from "../plume";
+import { clouds } from "../traffic/plume";
 import type { Point } from "./fight.ts";
 
 /** How a puff looks: its size at first and what it gains in its life in metres, how many seconds it lasts, and 0 for white smoke, 1 for dark smoke, 2 for fire. */

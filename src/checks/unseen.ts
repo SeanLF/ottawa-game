@@ -1,15 +1,15 @@
 import * as THREE from "three";
 import { FullScreenQuad } from "three/addons/postprocessing/Pass.js";
-import { CELL, me } from "../core";
-import { deckAt } from "../decks";
-import { toLocal } from "../frame";
-import { past } from "../past";
-import { beside, farFromWalls, wallsNear } from "../room";
-import { formerly, type Named } from "../streets";
-import { world } from "../world";
+import { CELL, me } from "../core/core";
+import { deckAt } from "../bridge/decks";
+import { toLocal } from "../core/frame";
+import { past } from "../core/past";
+import { beside, farFromWalls, wallsNear } from "../core/room";
+import { formerly, type Named } from "../road/streets";
+import { world } from "../core/world";
 import type { Terrain } from "../city/terrain";
 import { type Fault, patches, verdict } from "./verdict";
-import { way } from "../ways.ts";
+import { way } from "../core/ways.ts";
 
 /**
  * Things that stop or carry him without being drawn, and drawn things he walks through, on the streets round a place. For a page opened with ?still:

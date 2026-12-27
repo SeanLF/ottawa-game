@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { uni } from "../core";
+import { uni } from "../core/core";
 import { ASHLAR } from "../water/kinds";
 import { built } from "../water/stone";
 import { surface } from "../water/surface";

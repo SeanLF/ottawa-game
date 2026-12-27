@@ -1,4 +1,4 @@
-import { me } from "../core";
+import { me } from "../core/core";
 import type { Gait } from "../rides/gaits.ts";
 import type { Team } from "./teams";
 

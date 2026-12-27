@@ -1,5 +1,5 @@
 import { empty, net, type Net, route, smoothed, type Spot } from "../player/route.ts";
-import { beside, trimmed } from "../roads.ts";
+import { beside, trimmed } from "../road/roads.ts";
 
 export type { Spot };
 const STREET = 3,

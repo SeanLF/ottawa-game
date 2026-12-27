@@ -1,10 +1,10 @@
 import * as THREE from "three";
 import type { Block } from "../city/block";
 import type { Terrain } from "../city/terrain";
-import { CELL, name } from "../core";
-import type { Hit } from "../cursor";
-import { deckAt } from "../decks";
-import { beside } from "../room";
+import { CELL, name } from "../core/core";
+import type { Hit } from "../page/cursor";
+import { deckAt } from "../bridge/decks";
+import { beside } from "../core/room";
 import { type Ground, upright } from "./disc";
 
 const FAR = 900;

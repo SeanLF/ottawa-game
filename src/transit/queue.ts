@@ -1,10 +1,10 @@
-import type { Kind } from "../bodies";
-import { lots, me, uni } from "../core";
-import { past } from "../past";
+import type { Kind } from "../people/bodies";
+import { lots, me, uni } from "../core/core";
+import { past } from "../core/past";
 import { stands } from "../people/level";
 import { waiters } from "../people/waiters.ts";
-import type { Shut } from "../shut";
-import { flow, layers } from "../world";
+import type { Shut } from "../road/shut";
+import { flow, layers } from "../core/world";
 import type { Box } from "./sight";
 import rules from "./rules.json" with { type: "json" };
 import { calls, type Call, expected } from "./calls";

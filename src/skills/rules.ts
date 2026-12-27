@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { type Event, WHAT, type What } from "../happens.ts";
+import { type Event, WHAT, type What } from "../core/happens.ts";
 import raw from "./skills.json" with { type: "json" };
 
 const amount = z.number().positive(),

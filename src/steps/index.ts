@@ -1,6 +1,6 @@
-import type { Outline } from "../around";
-import { lay } from "../decks";
-import type { Edges } from "../room";
+import type { Outline } from "../core/around";
+import { lay } from "../bridge/decks";
+import type { Edges } from "../core/room";
 import type { Through } from "../through/open";
 import found from "./steps.json" with { type: "json" };
 import { laid, type Row, type Steps, under } from "./tread";

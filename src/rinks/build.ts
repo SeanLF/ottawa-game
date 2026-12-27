@@ -4,7 +4,7 @@ import { BOARD, LAMP, OAK, PAINT, PANE, SNOW, WHITE } from "../water/kinds";
 import { beam, face, FROST, heap, type Heap, ICE, type Spot } from "../water/sweep";
 import { built } from "../water/stone";
 import { hash } from "../green/chance";
-import type { Post } from "../room";
+import type { Post } from "../core/room";
 import rules from "./rinks.json" with { type: "json" };
 import { frameOf, gateOf, type Loop, outward, type Point, pointOn, topOf, world } from "./turn";
 import { sheet } from "./sheet";

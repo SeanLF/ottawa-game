@@ -1,10 +1,10 @@
 import { metBefore } from "../you/meets.ts";
-import { climate } from "../calendar";
-import { me } from "../core";
-import { type Event, happen, onHappen } from "../happens.ts";
+import { climate } from "../core/calendar";
+import { me } from "../core/core";
+import { type Event, happen, onHappen } from "../core/happens.ts";
 import { glass } from "../drink/state.ts";
-import { restoredAs } from "../state";
-import { world } from "../world";
+import { restoredAs } from "../core/state";
+import { world } from "../core/world";
 import table from "./feats.json";
 import places from "./places.json";
 import { both, far, type Feat, type Going, raise, row, shape } from "./rules.ts";

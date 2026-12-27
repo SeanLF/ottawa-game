@@ -1,10 +1,10 @@
 import * as THREE from "three";
-import { wallMaterial } from "../buildings";
-import { isOf, rowsOf } from "../batch";
+import { wallMaterial } from "../buildings/buildings";
+import { isOf, rowsOf } from "../draw/batch";
 import type { Block } from "../city/block";
-import { blank, me, uni } from "../core";
-import type { Light } from "../light";
-import { uNight, uSeason } from "../season";
+import { blank, me, uni } from "../core/core";
+import type { Light } from "../sky/light";
+import { uNight, uSeason } from "../winter/season";
 import { rowsFor, shareOf } from "./pace";
 import { EDGE, gaze, LAYERS, paint, STEP, store, sunset, trace, vertex, WIDE } from "./shaders";
 import { BLOCK, landOf, paintOf, slotOf, tallOf } from "./soak";

@@ -1,4 +1,4 @@
-import type { Post } from "../../room.ts";
+import type { Post } from "../../core/room.ts";
 import type { Triple } from "../zombies/gun.ts";
 
 export interface Met {

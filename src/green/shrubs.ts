@@ -1,6 +1,6 @@
 import { SOLAR, TODAY as PLAIN_STREETS } from "../cities/city";
 import * as THREE from "three";
-import { HALF, patch, uni } from "../core";
+import { HALF, patch, uni } from "../core/core";
 import { Bed, hash, parted, parting, ROW, season, shine, plain, thinned, world } from "./common";
 import { lean, seat, steep, unlean } from "./ground";
 import { KINDS } from "./kinds";

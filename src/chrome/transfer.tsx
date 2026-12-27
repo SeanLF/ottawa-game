@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { me } from "../core";
+import { me } from "../core/core";
 import { saves } from "../saves";
 import {
   collect,

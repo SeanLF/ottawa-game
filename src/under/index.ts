@@ -1,6 +1,6 @@
 import * as THREE from "three";
-import type { Spot } from "../drape";
-import { past } from "../past";
+import type { Spot } from "../bridge/drape";
+import { past } from "../core/past";
 import { ASHLAR, BOARD, SLAB, WHITE } from "../water/kinds";
 import { built } from "../water/stone";
 import { BOTH, DREAM, type Edge, heap, type Node, sweep, TODAY } from "../water/sweep";

@@ -1,8 +1,8 @@
 import type * as THREE from "three";
-import { still, uni } from "../core";
+import { still, uni } from "../core/core";
 import { day } from "../day";
 import { past } from "../old/shader";
-import { world } from "../world";
+import { world } from "../core/world";
 import { pastHour, secondOf, type Show } from "./clock";
 import rows from "./shows.json";
 

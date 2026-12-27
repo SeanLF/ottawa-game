@@ -1,13 +1,13 @@
 import type * as THREE from "three";
-import { company } from "../bodies";
-import { uni } from "../core";
+import { company } from "../people/bodies";
+import { uni } from "../core/core";
 import { rowOf } from "../people/clothes.ts";
 import type { Put } from "./furnish";
 import { type Guest, placing, riders } from "./guests";
 import { type Plight, panic } from "./panic.ts";
 import { due, met, type Island, type Mover, playing, where } from "./islands";
 import type { Plan } from "./plan";
-import { world } from "../world";
+import { world } from "../core/world";
 import { type Coat, coats, wearOf } from "./coats";
 import type { Work } from "./ready";
 

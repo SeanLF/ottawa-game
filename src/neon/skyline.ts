@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { patch, sunWay } from "../core";
+import { patch, sunWay } from "../core/core";
 import { AIR } from "./shader";
 import { bridgesOf, type Piece, stackOf, type Tower } from "./stack";
 import towers from "./towers.json";

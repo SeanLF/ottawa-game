@@ -1,6 +1,6 @@
 import * as THREE from "three";
-import { onChip, uni } from "../core";
-import { clouds } from "../plume";
+import { onChip, uni } from "../core/core";
+import { clouds } from "../traffic/plume";
 import { pulled } from "../planes/look";
 import { roar } from "./roar";
 import { FADES, LASTS, placeOf, PLANES } from "./snowbirds";

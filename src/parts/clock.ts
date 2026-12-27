@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { patch } from "../core";
+import { patch } from "../core/core";
 import { bars, hands, RINGS } from "./dial";
 
 /** The dials of the tower model: the height of their middle, how far they stand from the middle of the tower, their radius, and the way of the first one round the tower. */

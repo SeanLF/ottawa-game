@@ -1,6 +1,6 @@
 import * as THREE from "three";
-import { type Held, hold } from "../batch";
-import { CELL, me, name, patch, uni } from "../core";
+import { type Held, hold } from "../draw/batch";
+import { CELL, me, name, patch, uni } from "../core/core";
 import { spare, tablet } from "../detail/settings";
 import { type Field, heightIn } from "./field";
 import { inLine } from "./line";

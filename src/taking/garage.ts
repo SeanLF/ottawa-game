@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { rows, type Vehicle } from "../player/move.ts";
-import traffic from "../traffic.json" with { type: "json" };
+import traffic from "../traffic/traffic.json" with { type: "json" };
 import { all } from "../wheel/slots.ts";
 import { makeOf } from "./makes.ts";
 import { rides } from "./taking.ts";

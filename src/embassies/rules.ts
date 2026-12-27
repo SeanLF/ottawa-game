@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { Kerb } from "../roads.ts";
+import type { Kerb } from "../road/roads.ts";
 const pair = z.tuple([z.number().finite(), z.number().finite()]);
 const embassy = z.object({
   name: z.string(),

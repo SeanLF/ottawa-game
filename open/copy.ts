@@ -47,7 +47,7 @@ const tsconfig = JSON.parse(read("tsconfig.json")) as { compilerOptions: { jsxIm
   jsx = tsconfig.compilerOptions.jsxImportSource?.replace(/^@\//, "src/");
 const page = closure(root, [
     "src/arrive.ts",
-    "src/chrome.css",
+    "src/page/chrome.css",
     "live/index.ts",
     ...(jsx ? [`${jsx}/jsx-runtime.ts`, `${jsx}/jsx-dev-runtime.ts`] : []),
   ]),

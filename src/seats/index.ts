@@ -1,9 +1,9 @@
 import { hush, note, see } from "../chrome/view";
-import { happen } from "../happens.ts";
-import { input } from "../controls";
-import { me } from "../core";
+import { happen } from "../core/happens.ts";
+import { input } from "../core/controls";
+import { me } from "../core/core";
 import type { Player } from "../player/player";
-import { world } from "../world";
+import { world } from "../core/world";
 import { hails } from "./hail.ts";
 import { type Aboard, banks, offered, type Seat } from "./places.ts";
 import { AGAIN as WAITS, meant, twice } from "./rest.ts";

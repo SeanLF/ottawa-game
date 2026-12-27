@@ -3,7 +3,7 @@ import * as THREE from "three";
 import { quality } from "../detail/settings";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { CELL, HALF, patch, uni } from "../core";
+import { CELL, HALF, patch, uni } from "../core/core";
 import { packed } from "../packed/packed";
 import { LOW, type Low } from "./kinds";
 import { drawnAt, seat, steep } from "./ground";

@@ -1,4 +1,4 @@
-import { world } from "../world";
+import { world } from "../core/world";
 import { type Years, ages } from "./ages.ts";
 import type { Feet } from "../player/move.ts";
 import { isYoung } from "./young.ts";

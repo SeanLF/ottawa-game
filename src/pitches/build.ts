@@ -1,6 +1,6 @@
 import * as THREE from "three";
-import { along, type Spot as Flat } from "../drape";
-import type { Post } from "../room";
+import { along, type Spot as Flat } from "../bridge/drape";
+import type { Post } from "../core/room";
 import { boxOf } from "../rinks/ice";
 import { post } from "../rinks/build";
 import { dots } from "../courts/build";

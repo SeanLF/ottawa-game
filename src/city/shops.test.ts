@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { Sign } from "../signs.ts";
+import type { Sign } from "../buildings/signs.ts";
 import { corrected, hatches, huts } from "./shops.ts";
 
 test("the café of the note hangs on its own house, and the one of the same name on Bank Street stays", () => {

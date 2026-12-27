@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { hard } from "../crash/rule.ts";
 import { deeds, energyOf, type Harm, harmOf, mild, rises, suffers, times } from "./harm.ts";
 import law from "../taking/law.json" with { type: "json" };
-import weights from "../weights.json" with { type: "json" };
+import weights from "../traffic/weights.json" with { type: "json" };
 
 const ORDER: readonly Harm[] = ["stumbles", "falls", "hurt", "dead"],
   KMH = 1 / 3.6,

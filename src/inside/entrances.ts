@@ -1,8 +1,8 @@
 import * as THREE from "three";
-import { me, uni } from "../core";
+import { me, uni } from "../core/core";
 import { sounds } from "../games/sounds.ts";
 import { recorded } from "../sound/recorded.ts";
-import { twin } from "../twin";
+import { twin } from "../draw/twin";
 import { letters, type Sign } from "./build";
 import sizes from "./doors.json";
 import { type Lane, type Lanes, outOf, spotOf } from "./lanes";

@@ -1,6 +1,6 @@
 import * as THREE from "three";
-import { uni } from "../core";
-import { type Jet, plume } from "../plume";
+import { uni } from "../core/core";
+import { type Jet, plume } from "../traffic/plume";
 import raw from "./marks.json" with { type: "json" };
 import { type Ring, ringAt, ringsOf, riseOf, type Splash, wakeOf } from "./splash.ts";
 

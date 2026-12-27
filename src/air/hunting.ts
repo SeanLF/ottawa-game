@@ -1,14 +1,14 @@
 import { among } from "../cities/city";
 import * as THREE from "three";
 import { note } from "../chrome/view";
-import { me, uni } from "../core";
+import { me, uni } from "../core/core";
 import type { Body } from "../games/zombies/gun.ts";
 import { HELI, helis } from "../planes/hull.ts";
 import { type Guest, jet } from "../planes/jet";
 import { aside } from "../taking/chase.ts";
 import { glow, type Over } from "../taking/drones.ts";
 import type { Site } from "../taking";
-import { world } from "../world";
+import { world } from "../core/world";
 import { type Him, hit, type Hunt, hunts, NONE } from "./hunter.ts";
 
 const ID = -7001,

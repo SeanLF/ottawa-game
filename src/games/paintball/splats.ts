@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { lots, patch, uni } from "../../core";
+import { lots, patch, uni } from "../../core/core";
 
 const ROOM = 400,
   ACROSS = 4,

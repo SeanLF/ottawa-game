@@ -1,5 +1,5 @@
 import { type Map as Chart, Marker } from "maplibre-gl";
-import { northOffset, toLngLat } from "../frame";
+import { northOffset, toLngLat } from "../core/frame";
 import { lights } from "./lights";
 
 const LEAST = 22;

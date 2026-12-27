@@ -1,10 +1,10 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { CELL, HALF, me, patch } from "../core";
+import { CELL, HALF, me, patch } from "../core/core";
 import { barrier } from "../furniture/fences";
 import { roll } from "../houses/learn";
-import type { Post } from "../room";
-import { world } from "../world";
+import type { Post } from "../core/room";
+import { world } from "../core/world";
 import type { Shape, Thing } from "./yards";
 import set from "./yards.json";
 

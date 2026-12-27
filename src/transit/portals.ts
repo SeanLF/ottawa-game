@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { oneDrawing } from "../onecopy";
+import { oneDrawing } from "../draw/onecopy";
 import { OAK, WHITE } from "../water/kinds";
 import { built } from "../water/stone";
 import { beam, DREAM, heap, TODAY } from "../water/sweep";

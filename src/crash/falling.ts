@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { uni } from "../core";
+import { uni } from "../core/core";
 import { type Bit, bitAt, ends, type Spill } from "./bits.ts";
 
 const MOST = { glass: 760, letters: 120 },

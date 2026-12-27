@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { offPosts } from "../room.ts";
+import { offPosts } from "../core/room.ts";
 import { footing, spin } from "./stance.ts";
 
 const bench = { west: -0.9, east: 0.9, back: -0.3, front: 0.3 },

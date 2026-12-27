@@ -1,4 +1,4 @@
-import { newId } from "../id.ts";
+import { newId } from "../core/id.ts";
 import { left } from "./left.ts";
 import {
   added,

@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import type { Block } from "../city/block";
-import { me, patch } from "../core";
+import { me, patch } from "../core/core";
 import { packed } from "../packed/packed";
 import { low, styleAt } from "../design/compose";
 import { styles } from "../design/styles";

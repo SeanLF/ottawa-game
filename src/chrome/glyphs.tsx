@@ -1,6 +1,6 @@
 import { cn } from "cn";
 import type { CSSProperties, ReactNode } from "react";
-import { layered, type PadKey } from "../controls";
+import { layered, type PadKey } from "../core/controls";
 import { fitted } from "../controls/console.ts";
 import { type Family, glyphs, keyOn } from "../controls/family.ts";
 import { keyName } from "../controls/resolve.ts";

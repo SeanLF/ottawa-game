@@ -1,6 +1,6 @@
 import * as THREE from "three";
-import { cellOf } from "../cells";
-import { patch } from "../core";
+import { cellOf } from "../core/cells";
+import { patch } from "../core/core";
 import { hash } from "../green/common";
 import { guests, plotOf, type Spot as Plant } from "../green/shrubs";
 import { ASHLAR, BOARD, MOSSY, OAK, SLAB } from "../water/kinds";

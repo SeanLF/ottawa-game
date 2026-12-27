@@ -1,5 +1,5 @@
 import { pick } from "../cities/city.ts";
-import type { State } from "../state.ts";
+import type { State } from "../core/state.ts";
 import table from "./shouts.json" with { type: "json" };
 
 export type Call = "large" | "rare" | "level";

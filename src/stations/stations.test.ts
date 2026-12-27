@@ -5,7 +5,7 @@ import { standing } from "../furniture/pieces.ts";
 import type { Kind, Row } from "../furniture/stock.ts";
 import { roles } from "../houses/house.ts";
 import { outlines } from "../houses/outline.ts";
-import looks from "../signs.json" with { type: "json" };
+import looks from "../buildings/signs.json" with { type: "json" };
 import { table as posts } from "../taking/posts.ts";
 import { rides } from "../taking/taking.ts";
 import { BERTHS, berthsOf, poleOf, rowOf, sentFrom, stationOf, table, titleOf } from "./stations.ts";

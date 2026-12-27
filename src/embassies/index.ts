@@ -1,10 +1,10 @@
 import { modern } from "../cities/city";
 import * as THREE from "three";
 import { z } from "zod";
-import { me, uni } from "../core";
-import { keepOut } from "../around";
-import { drives, kerbs } from "../roads";
-import { world } from "../world";
+import { me, uni } from "../core/core";
+import { keepOut } from "../core/around";
+import { drives, kerbs } from "../road/roads";
+import { world } from "../core/world";
 import data from "./embassies.json";
 import atlas from "./atlas.json";
 import guard from "./security.json";

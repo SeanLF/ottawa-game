@@ -1,8 +1,8 @@
 import { Color } from "three";
-import { me, uni } from "../core";
-import type { Order, Person } from "../folk";
+import { me, uni } from "../core/core";
+import type { Order, Person } from "../people/folk";
 import { costOf, wronged } from "../harm/harm.ts";
-import type { Ride } from "../traffic";
+import type { Ride } from "../traffic/traffic";
 import type { Site } from "./index.ts";
 import type { owners } from "./owners.ts";
 import { dear } from "./makes.ts";

@@ -1,13 +1,13 @@
 import * as THREE from "three";
-import { sunWay, uni } from "../core";
+import { sunWay, uni } from "../core/core";
 import { spare, tablet } from "../detail/settings";
-import { free } from "../onecopy";
+import { free } from "../draw/onecopy";
 import list from "./coats.json" with { type: "json" };
 import table from "./found.json" with { type: "json" };
 import { shadow } from "../people/shadow";
-import { pixels } from "../pixels";
+import { pixels } from "../draw/pixels";
 import { LAMPS, lamps, LIT } from "../placed/lamps";
-import { sendRows } from "../rows";
+import { sendRows } from "../draw/rows";
 import { bodies, FOUND, PELTS, peltOf } from "./found.ts";
 import { FAR, type Grain, type Kind, LOFTED, loft, type Lofted, NEAR, OWN, ownOf, ROWS, shapes } from "./loft.ts";
 import { type Held, poseOf } from "./pose.ts";

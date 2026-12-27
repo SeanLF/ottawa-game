@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { me, patch } from "../core";
+import { me, patch } from "../core/core";
 import type { Gate } from "./build";
 import rules from "./courts.json";
 import { swing } from "./yards";

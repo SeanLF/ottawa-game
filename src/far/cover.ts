@@ -1,4 +1,4 @@
-import { cellOf } from "../cells.ts";
+import { cellOf } from "../core/cells.ts";
 
 export const CELL = 128,
   WORLD = 32768;

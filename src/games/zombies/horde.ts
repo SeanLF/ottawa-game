@@ -1,6 +1,6 @@
 import { Frustum, Matrix4, Sphere, Vector3 } from "three";
-import { me } from "../../core";
-import type { Folk, Person } from "../../folk";
+import { me } from "../../core/core";
+import type { Folk, Person } from "../../people/folk";
 import type { Stage } from "..";
 import type { Wave } from "../register";
 import type { Front } from "../shelter";

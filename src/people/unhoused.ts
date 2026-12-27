@@ -1,4 +1,4 @@
-import type { Order } from "../folk.ts";
+import type { Order } from "./folk.ts";
 import type { Hold } from "./holds.ts";
 import { KERB } from "./nightly.ts";
 import type { Body, Pose } from "./pose.ts";

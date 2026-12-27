@@ -1,9 +1,9 @@
 import { among } from "../cities/city";
 import type { GeoJSONSource, Map as Chart, PointLike, SymbolLayerSpecification } from "maplibre-gl";
-import { toLngLat } from "../frame";
+import { toLngLat } from "../core/frame";
 import { type Named, ROOMS } from "../inside/rooms.ts";
 import { say, words } from "../shell/words.ts";
-import { world } from "../world";
+import { world } from "../core/world";
 
 /** From how near they stand on the map, and how far beside a name a finger still means it, in pixels. */
 const FROM = 14.8,

@@ -1,4 +1,4 @@
-import { roomy } from "../landing";
+import { roomy } from "../bridge/landing";
 import { empty, net, type Net, route, smoothed, type Spot } from "./route.ts";
 import { clock, follow, gentle, heights, ride, type Ride, seat } from "./rush.ts";
 

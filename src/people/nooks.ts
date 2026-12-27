@@ -1,5 +1,5 @@
 import { fameOf, useOf } from "../day/doors.ts";
-import type { Sign } from "../signs";
+import type { Sign } from "../buildings/signs";
 
 /** A place at a house front. `face` is the way whoever comes first looks. */
 export interface Nook {

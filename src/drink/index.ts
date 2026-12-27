@@ -1,10 +1,10 @@
 import { young } from "../you/who";
 import { hush, note, see } from "../chrome/view";
 import { post } from "../chrome/toasts.ts";
-import { input } from "../controls";
-import { me, uni } from "../core";
+import { input } from "../core/controls";
+import { me, uni } from "../core/core";
 import { useOf } from "../day/doors.ts";
-import { past } from "../past";
+import { past } from "../core/past";
 import { jet } from "../planes/jet";
 import type { Fade } from "../player/fade.ts";
 import type { Player } from "../player/player";
@@ -12,10 +12,10 @@ import { purse } from "../purse";
 import { money } from "../purse/rules.ts";
 import { banks, offered, type Seat } from "../seats/places.ts";
 import { kit } from "../shops/kit.ts";
-import type { Sign } from "../signs";
+import type { Sign } from "../buildings/signs";
 import { byGrave } from "../taking/grave.ts";
 import { pick, versionOf } from "../cities/city";
-import { world } from "../world";
+import { world } from "../core/world";
 import { before, drinks, filled, oldBar, pours, SOBER, stumbles, table } from "./rules.ts";
 import { engined, glass } from "./state.ts";
 

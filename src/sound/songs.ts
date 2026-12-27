@@ -1,5 +1,5 @@
 import { cityOf } from "../cities/city.ts";
-import type { State } from "../world.ts";
+import type { State } from "../core/world.ts";
 
 export type List = State["style"] | "chase" | "oldchase" | "live" | "favourites";
 /** What he listens to: what fits the city, the radio of Ottawa as it is on the air, one city's songs wherever he is, or the songs he likes best. */

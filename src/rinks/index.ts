@@ -1,13 +1,13 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { company } from "../bodies";
-import { lots, me } from "../core";
-import { lay } from "../decks";
-import { uSeason } from "../season";
+import { company } from "../people/bodies";
+import { lots, me } from "../core/core";
+import { lay } from "../bridge/decks";
+import { uSeason } from "../winter/season";
 import { type Act, strideOf } from "../water/stride";
 import { shod } from "../pistes/shod";
 import { banks, SITS } from "../seats/places.ts";
-import { layers, world as settings } from "../world";
+import { layers, world as settings } from "../core/world";
 import { build, type Built, type Rink } from "./build";
 import { type Game, kickOff, play } from "./game";
 import { boxOf, frostOf, kept, type Sheet, sheets } from "./ice";

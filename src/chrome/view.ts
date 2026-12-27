@@ -2,7 +2,7 @@ import { presses } from "./pressed.ts";
 import type { Hand } from "../wheel/slots.ts";
 import { createStateStore } from "@json-render/core";
 import { useEffect, useRef, useSyncExternalStore } from "react";
-import { type Control, type Device, input } from "../controls";
+import { type Control, type Device, input } from "../core/controls";
 import { type Family, logos } from "../controls/family.ts";
 import type { Board } from "../games/board";
 import type { Duelling } from "./duel";

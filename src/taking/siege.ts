@@ -1,4 +1,4 @@
-import type { Folk } from "../folk";
+import type { Folk } from "../people/folk";
 import type { Inside } from "../inside";
 import type { Point } from "../inside/plan.ts";
 import table from "./siege.json" with { type: "json" };

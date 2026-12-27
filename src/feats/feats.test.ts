@@ -5,7 +5,7 @@ import events from "../events/events.json" with { type: "json" };
 import shows from "../events/shows.json" with { type: "json" };
 import { HALLS } from "../inside/halls.ts";
 import rides from "../player/rides.json" with { type: "json" };
-import { restoredAs } from "../state.ts";
+import { restoredAs } from "../core/state.ts";
 import table from "./feats.json" with { type: "json" };
 import places from "./places.json" with { type: "json" };
 import { both, far, type Feat, type Going, type Now, raise, row, shape } from "./rules.ts";

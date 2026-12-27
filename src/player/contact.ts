@@ -1,4 +1,4 @@
-import type { Post } from "../room.ts";
+import type { Post } from "../core/room.ts";
 
 /** What he can run into on a ride. `into` is the speed towards it, `along` the speed past it, both in m/s. `side`: the direction in which it lies from him, in radians from east. */
 export interface Contact {

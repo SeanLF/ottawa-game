@@ -1,8 +1,8 @@
-import { cheat } from "../cheat.ts";
+import { cheat } from "../core/cheat.ts";
 import { ease } from "../chrome/ease.ts";
 import { see, store } from "../chrome/view";
 import { honours, feats } from "../feats";
-import { onHappen } from "../happens.ts";
+import { onHappen } from "../core/happens.ts";
 import { cries, leaves } from "./crier.ts";
 import { best, type Moment, moment, tuned } from "./moments.ts";
 import { onRing } from "../chrome/toasts.ts";

@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { patch } from "../core";
+import { patch } from "../core/core";
 import { aloft, pulled } from "../planes/look";
 import { both, joined, leaf, PART, tube, wing } from "../planes/shapes";
 

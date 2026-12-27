@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { shutBy } from "../shut.ts";
+import { shutBy } from "../road/shut.ts";
 import { grades, may, stands } from "./level.ts";
 
 /** A highway along x on a bridge of 5.5 m over a street along y, and on the ground, seven metres up on its bank, on both sides. */

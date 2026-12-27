@@ -1,8 +1,8 @@
 import * as THREE from "three";
-import { keepOut, type Outline } from "../around";
-import { me, patch, uni } from "../core";
+import { keepOut, type Outline } from "../core/around";
+import { me, patch, uni } from "../core/core";
 import { vapour } from "../parts/vapour";
-import { oldWave, past } from "../past";
+import { oldWave, past } from "../core/past";
 import { openIce } from "../water/life";
 import drift from "./drift.json";
 import { boards as wharves } from "./harbour";

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { Event } from "../happens.ts";
+import type { Event } from "../core/happens.ts";
 import { begun, type Sight, watch } from "./watch.ts";
 
 const start: Sight = { t: 0, x: 0, y: 0, lift: 0, tilt: 0, ride: "walk", season: "winter", snowing: 0, out: true },

@@ -1,4 +1,4 @@
-import type { World } from "../chrome";
+import type { World } from "../page/chrome";
 import { away, type Room } from "./beside.ts";
 import { type Stand, together } from "../inside/rooms.ts";
 import type { Plan, Spot } from "./places";

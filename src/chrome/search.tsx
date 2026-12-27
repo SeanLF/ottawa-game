@@ -1,12 +1,12 @@
 import { cityOf } from "../cities/city";
 import { local } from "../shell/words.ts";
-import { world as city } from "../world";
+import { world as city } from "../core/world";
 import { cn } from "cn";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import type { World } from "../chrome";
-import { input } from "../controls";
-import { toLngLat, toLocal } from "../frame";
-import { happen } from "../happens.ts";
+import type { World } from "../page/chrome";
+import { input } from "../core/controls";
+import { toLngLat, toLocal } from "../core/frame";
+import { happen } from "../core/happens.ts";
 import { Board } from "./board";
 import { pages as menu, seek } from "./entries.ts";
 import { Cue, Sf } from "./glyphs";

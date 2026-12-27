@@ -1,6 +1,6 @@
 import { cn } from "cn";
 import { useEffect, useRef, useState } from "react";
-import { past } from "../past";
+import { past } from "../core/past";
 import { money } from "../purse/rules.ts";
 import { useView } from "./view";
 

@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import type { Pane } from "../crash/panes.ts";
 import type { Front } from "../crash/windows";
-import { styleOf } from "../signs";
+import { styleOf } from "../buildings/signs";
 import type { Segment } from "./plan";
 import { paged, type Premise } from "./premises";
 import table from "./premises.json";

@@ -1,4 +1,4 @@
-import type { Raised } from "../raised.ts";
+import type { Raised } from "../bridge/raised.ts";
 import { BOARD, OAK } from "../water/kinds.ts";
 import { beam, type Edge, type Heap, type Node, sweep, BOTH } from "../water/sweep.ts";
 import table from "./basin.json" with { type: "json" };

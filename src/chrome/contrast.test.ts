@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { Color, SRGBColorSpace } from "three";
 
-const css = readFileSync(new URL("../chrome.css", import.meta.url), "utf8"),
+const css = readFileSync(new URL("../page/chrome.css", import.meta.url), "utf8"),
   read = (block = "") =>
     Object.fromEntries([...block.matchAll(/--([\w-]+): (#[0-9a-f]{3,8});/g)].map(([, name, value]) => [name, value]));
 const light = read(/\n:root \{([\s\S]*?)\n\}/.exec(css)?.[1]),

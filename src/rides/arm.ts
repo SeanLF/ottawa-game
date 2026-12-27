@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { me } from "../core";
+import { me } from "../core/core";
 import type { Pane } from "../harm/harm.ts";
 import { type Figure, figure, MINE } from "../player/figure";
 import { headless } from "../player/headless.ts";

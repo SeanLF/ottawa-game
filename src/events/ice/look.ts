@@ -1,6 +1,6 @@
 import * as THREE from "three";
-import { patch } from "../../core";
-import { sky } from "../../facade.glsl.js";
+import { patch } from "../../core/core";
+import { sky } from "../../buildings/facade.glsl.js";
 import { LAMPS, SLOW } from "./lamps.ts";
 
 /** Clear ice: what is behind it shows through thin parts, thick ones are milky inside; bubbles lie below the skin and move against it as one walks by. Seen from the side every edge is bright. At night the lamps shine up through it. */

@@ -1,10 +1,10 @@
-import type { Post } from "../room";
+import type { Post } from "../core/room";
 import type * as THREE from "three";
-import { me } from "../core";
+import { me } from "../core/core";
 import { uSheet } from "../far/look";
 import { banks, beside, type Course, iceIn, stopsOf, sweptBy } from "./course";
 import { kept } from "../rinks/ice";
-import { uSeason } from "../season";
+import { uSeason } from "../winter/season";
 import { cabins, onIce, postsAt, wallsAt } from "./ice";
 import { stand } from "./huts";
 import { keep, type Stop } from "./lane";

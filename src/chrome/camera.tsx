@@ -1,8 +1,8 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
-import { input } from "../controls";
+import { input } from "../core/controls";
 import { cn } from "cn";
-import { world } from "../world";
+import { world } from "../core/world";
 import { Act } from "./act";
 import { useFrame, useView } from "./view";
 

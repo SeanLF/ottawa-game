@@ -1,11 +1,11 @@
 import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { me, uni } from "../core";
-import { type Folk, folk } from "../folk";
-import { happen } from "../happens";
+import { me, uni } from "../core/core";
+import { type Folk, folk } from "../people/folk";
+import { happen } from "../core/happens";
 import { banks, type Seat, SITS } from "../seats/places.ts";
-import { layers, world } from "../world";
+import { layers, world } from "../core/world";
 import { heightOf, type Look, partsOf, placed, planOf, type Stage } from "./blueprint";
 import { calledIn } from "./coats";
 import { comes, gait, share } from "./coming";

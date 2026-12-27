@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { hash } from "../green/chance";
 import { guests, plotOf, type Spot as Plant } from "../green/shrubs";
-import type { Post } from "../room";
+import type { Post } from "../core/room";
 import { boxOf } from "../rinks/ice";
 import { post } from "../rinks/build";
 import { bench, type Place } from "../water/ice";

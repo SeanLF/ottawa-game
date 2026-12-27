@@ -1,6 +1,6 @@
 import { cn } from "cn";
 import { useEffect } from "react";
-import { input } from "../controls";
+import { input } from "../core/controls";
 import { Cue } from "./glyphs";
 import { ToggleGroup, ToggleGroupItem } from "./ui/toggle-group";
 import { show, useView } from "./view";

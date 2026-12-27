@@ -1,4 +1,4 @@
-import { PUBLIC } from "../ways.ts";
+import { PUBLIC } from "../core/ways.ts";
 
 const FIRST = 5000,
   LAST = 600e3;

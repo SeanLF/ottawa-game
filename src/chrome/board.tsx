@@ -1,6 +1,6 @@
 import { cn } from "cn";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
-import { input } from "../controls";
+import { input } from "../core/controls";
 import { glyphs } from "../controls/family.ts";
 import { Hint, Sf } from "./glyphs";
 import { board, type Key, keyAt, push, rest, type Side, spotOf, step, wide } from "./split.ts";

@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { patch } from "../core";
+import { patch } from "../core/core";
 import { type Hull, hulls, ribs } from "./hulls.ts";
 import { cutter } from "./police.ts";
 import { boats as strokes } from "./stroke.ts";

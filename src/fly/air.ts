@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { uni } from "../core";
+import { uni } from "../core/core";
 import { purr, rumble } from "../player/feel";
 import type { Riding } from "../player/cycle";
 import { dust } from "../rides/dust";

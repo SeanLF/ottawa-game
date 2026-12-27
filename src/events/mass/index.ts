@@ -1,9 +1,9 @@
 import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { me, onChip, patch, uni } from "../../core";
+import { me, onChip, patch, uni } from "../../core/core";
 import { sheet as sheetOf } from "../../people/closet";
-import { sendRows } from "../../rows";
+import { sendRows } from "../../draw/rows";
 import plan from "./areas.json";
 import { type Bar, barriers } from "./bars";
 import { spare, tablet } from "../../detail/settings";

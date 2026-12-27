@@ -1,7 +1,7 @@
 import { createServer } from "node:http";
 import { readFileSync } from "node:fs";
 import { stripTypeScriptTypes } from "node:module";
-const code = stripTypeScriptTypes(readFileSync(new URL("../src/news.ts", import.meta.url), "utf8"));
+const code = stripTypeScriptTypes(readFileSync(new URL("../src/page/news.ts", import.meta.url), "utf8"));
 let port = 0,
   mode = "ok",
   build = "a",

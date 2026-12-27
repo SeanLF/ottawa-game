@@ -2,13 +2,13 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { chillOf, coated, oldWear, rowOf, wearOf, WORN } from "../../people/clothes";
 import { MINE } from "../../people/mine";
-import { past } from "../../past";
+import { past } from "../../core/past";
 import { frame, isHers } from "../../you/fit.ts";
 import { shiftOf } from "../../you/fitted.ts";
 import { worn } from "../../you/recipe.ts";
 import { chosen, who } from "../../you/who";
-import { skies } from "../../skies";
-import { world } from "../../world";
+import { skies } from "../../sky/skies";
+import { world } from "../../core/world";
 import { along, ring } from "./cloth.ts";
 
 /** Where the limbs lie in the model of his arms, in metres; the left ones, the right are their mirror. The joints are those of the bones clavicle, upperarm, lowerarm and hand of each side, see moves.mjs. */

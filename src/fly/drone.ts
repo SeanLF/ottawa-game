@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { uni } from "../core";
+import { uni } from "../core/core";
 import type { Drawer } from "../player/cycle";
 import { figure } from "../player/figure";
 import { about } from "../rides/board";

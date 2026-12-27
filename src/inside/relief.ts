@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { oneDrawing } from "../onecopy";
+import { oneDrawing } from "../draw/onecopy";
 import { atOnce } from "./bites.ts";
 
 type Pen = CanvasRenderingContext2D;

@@ -1,6 +1,6 @@
 import * as THREE from "three";
-import { along, facet, type Spot } from "../drape";
-import { patch } from "../core";
+import { along, facet, type Spot } from "../bridge/drape";
+import { patch } from "../core/core";
 import { marks, type Point } from "./marks";
 import rules from "./courts.json";
 import { type Court, spot, type Yard } from "./yards";

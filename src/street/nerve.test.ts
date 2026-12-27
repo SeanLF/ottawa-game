@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { Kind } from "../alarm.ts";
+import type { Kind } from "../traffic/alarm.ts";
 import { calm, type Can, type Does, type Fleet, type Nerve, next, type Now } from "./nerve.ts";
 
 const ALL: Can = { turns: true, leaves: true, stands: true },

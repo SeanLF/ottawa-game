@@ -1,8 +1,8 @@
 import * as THREE from "three";
-import { company } from "../bodies";
-import { lots, me, uni } from "../core";
-import { past } from "../past";
-import { layers, world as settings } from "../world";
+import { company } from "../people/bodies";
+import { lots, me, uni } from "../core/core";
+import { past } from "../core/past";
+import { layers, world as settings } from "../core/world";
 import { shod } from "../pistes/shod";
 import { boat, coat } from "./boats";
 import { comfort } from "./comfort";

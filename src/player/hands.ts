@@ -1,6 +1,6 @@
-import { input } from "../controls";
-import { me } from "../core";
-import { fingers } from "../fingers";
+import { input } from "../core/controls";
+import { me } from "../core/core";
+import { fingers } from "../traffic/fingers";
 
 const EASE = 90;
 /** Shares of the distance for each pixel. */

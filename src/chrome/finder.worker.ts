@@ -4,7 +4,7 @@ import type { Inside } from "../inside";
 import { alone, finder, type Found, type From, type Row } from "./finder.ts";
 import { known } from "./known.ts";
 import { atStalls, withShops } from "./shops.ts";
-import { PUBLIC, way } from "../ways.ts";
+import { PUBLIC, way } from "../core/ways.ts";
 
 export interface Ask extends From {
   text: string;

@@ -1,6 +1,6 @@
 import { hush, note } from "../chrome/view";
-import { input } from "../controls";
-import { world } from "../world";
+import { input } from "../core/controls";
+import { world } from "../core/world";
 import { dated, day, goesOn } from "./index";
 import { clock, type Opens, waitSays } from "./shut.ts";
 

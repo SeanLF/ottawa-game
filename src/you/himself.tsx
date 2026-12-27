@@ -1,6 +1,6 @@
 import { cn } from "cn";
 import { useEffect, useRef } from "react";
-import { input } from "../controls";
+import { input } from "../core/controls";
 import { Sf } from "../chrome/glyphs";
 import { Button } from "../chrome/ui/button";
 import { useFrame } from "../chrome/view";

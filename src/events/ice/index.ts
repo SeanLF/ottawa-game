@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { uni } from "../../core";
+import { uni } from "../../core/core";
 import { front, ice, shine } from "./look";
 import { plinthOf, SNOW } from "./plinths";
 

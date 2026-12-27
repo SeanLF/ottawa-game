@@ -1,11 +1,11 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { me, patch, stands, uni } from "../core";
-import { holds } from "../deckfloor";
-import { lay } from "../decks";
-import { block, face, type Heap, heap, raise } from "../masonry";
-import { oneDrawing } from "../onecopy";
-import { past } from "../past";
+import { me, patch, stands, uni } from "../core/core";
+import { holds } from "../bridge/deckfloor";
+import { lay } from "../bridge/decks";
+import { block, face, type Heap, heap, raise } from "../bridge/masonry";
+import { oneDrawing } from "../draw/onecopy";
+import { past } from "../core/past";
 import { halls, wellsOf } from "./concourse";
 import { shown, type When } from "./shown";
 import { BRIDGE, nearest, type Path, rail, spot, type Timetable, TUNNEL } from "./timetable";

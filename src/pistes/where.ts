@@ -1,4 +1,4 @@
-import { cellsWithin } from "../curtain.ts";
+import { cellsWithin } from "../page/curtain.ts";
 import limits from "../visit/limits.json" with { type: "json" };
 
 export type Cells = readonly string[];

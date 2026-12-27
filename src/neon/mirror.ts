@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { uni } from "../core";
+import { uni } from "../core/core";
 import { AIR, neonField, neonWaveUniforms, pond, pondAt } from "./shader";
 import { PANES } from "./skyline";
 import type { Lamp } from "./tubes";

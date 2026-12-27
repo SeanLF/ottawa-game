@@ -1,10 +1,10 @@
 import { shows } from "../cities/city";
 import { neonStrength, neonWave } from "../neon/shader";
 import * as THREE from "three";
-import { me } from "../core";
+import { me } from "../core/core";
 import { named, open } from "../events/on.ts";
-import { world } from "../world";
-import { past } from "../past";
+import { world } from "../core/world";
+import { past } from "../core/past";
 import { reel, type Season, seen } from "./film.ts";
 import table from "./hill.json" with { type: "json" };
 import { scenes } from "./scenes.ts";

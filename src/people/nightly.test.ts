@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Vector3 } from "three";
-import type { Sign } from "../signs.ts";
+import type { Sign } from "../buildings/signs.ts";
 import { DOORED, fits, over, party, QUIET, ROWS } from "./habits.ts";
 import { eveningOf, kindAt, type When } from "./kinds.ts";
 import { drag, KERB, MADE, nightly } from "./nightly.ts";

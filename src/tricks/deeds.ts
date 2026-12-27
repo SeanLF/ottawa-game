@@ -1,6 +1,6 @@
 import { note } from "../chrome/view";
 import { solemn } from "../emotes/answers";
-import { happen } from "../happens.ts";
+import { happen } from "../core/happens.ts";
 import { tricks } from "./index.ts";
 import { bill, lineOf, type Trick, worth } from "./rules.ts";
 import { watchers } from "./watchers.ts";

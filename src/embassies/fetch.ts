@@ -1,6 +1,6 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { z } from "zod";
-import { bent } from "../bent.ts";
+import { bent } from "../core/bent.ts";
 import { ownerAt } from "../shell/owner.ts";
 
 const base = new URL("./", import.meta.url),

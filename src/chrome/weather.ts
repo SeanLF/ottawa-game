@@ -1,4 +1,4 @@
-import type { Live } from "../calendar";
+import type { Live } from "../core/calendar";
 
 const warm = new Intl.NumberFormat("en-CA", { style: "unit", unit: "celsius", maximumFractionDigits: 0 });
 export const weatherLine = (now: Pick<Live, "says" | "degrees"> | null): string => {

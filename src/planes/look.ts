@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { patch, uni } from "../core";
+import { patch, uni } from "../core/core";
 import type { Kind } from "./shapes";
 
 /** Farther than this a thing is drawn nearer and smaller by the same share: it covers the same dots, and stays inside the camera's reach. */

@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { me } from "../core";
+import { me } from "../core/core";
 import { heightOf, placed, type Stage } from "./blueprint";
 import type { Laid } from "./fittings";
 import { Mason } from "./mason";

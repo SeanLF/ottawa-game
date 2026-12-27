@@ -1,6 +1,6 @@
 import { note } from "../chrome/view";
 import { crowdDay } from "../events/mass/areas";
-import { world } from "../world";
+import { world } from "../core/world";
 import { dressed } from "../you/feast.ts";
 import { refusal, sworn } from "./peace.ts";
 

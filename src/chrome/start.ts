@@ -1,5 +1,5 @@
 import "../contracts/watch";
-import { mount } from "../chrome";
+import { mount } from "../page/chrome";
 import { cover } from "../cover";
 import { see, show } from "./view";
 

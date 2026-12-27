@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { uni } from "../core";
+import { uni } from "../core/core";
 
 const MOST = 48,
   LONG = 1.08,

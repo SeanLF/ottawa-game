@@ -1,5 +1,5 @@
 import type { Store } from "../shell/hand.ts";
-import { newId } from "../id.ts";
+import { newId } from "../core/id.ts";
 import names from "./names.json" with { type: "json" };
 import type { Character, Shelf } from "./rules.ts";
 

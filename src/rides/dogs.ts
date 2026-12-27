@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { sunWay, uni } from "../core";
+import { sunWay, uni } from "../core/core";
 import { BONE, LAID } from "../people/bones.glsl";
 import { shadow } from "../people/shadow";
 import type { Act } from "../player/figure";

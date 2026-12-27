@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
-import { me, name, uni } from "../core";
+import { me, name, uni } from "../core/core";
 import { sourced } from "../city/sourced";
 import type { Piece } from "../far/pieces";
 import { KINDS } from "../green/kinds";
@@ -9,13 +9,13 @@ import { guests, type Plot, plotOf, type Spot } from "../green/shrubs";
 import { type Grove, sow } from "../green/trees";
 import type { Board, furniture, Lent } from "../furniture";
 import type { Harm } from "../harm/harm.ts";
-import type { Post } from "../room";
-import rules from "../traffic.json" with { type: "json" };
-import { garage, packed, type Vehicle, type Yard } from "../wheels";
+import type { Post } from "../core/room";
+import rules from "../traffic/traffic.json" with { type: "json" };
+import { garage, packed, type Vehicle, type Yard } from "../traffic/wheels";
 import { standsIn } from "../harm/standing";
 import { beside, type Car, type Garden, gardenOf, lotsOf, outside } from "./garden";
 import { keeps, wild } from "../old/country";
-import { past } from "../past";
+import { past } from "../core/past";
 import { pondAt } from "../water/skateway";
 import { CELL, crownsIn, type Names, type Square, square, squareOf, thingsIn } from "./things";
 

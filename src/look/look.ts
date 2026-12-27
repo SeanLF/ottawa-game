@@ -1,6 +1,6 @@
 import type * as THREE from "three";
 import type { Block } from "../city/block";
-import type { Light } from "../light";
+import type { Light } from "../sky/light";
 import { corners } from "./corners";
 import { install, uLook } from "./install";
 import { probes } from "./probes";

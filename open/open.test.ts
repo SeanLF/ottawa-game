@@ -114,7 +114,7 @@ test("the public code follows every way in which a file names another, and holds
     all = closure(root, ["src/arrive.ts"]);
   for (const f of [
     "src/main.ts",
-    "src/garden.glsl.js",
+    "src/green/garden.glsl.js",
     "src/old/shops.glsl.ts",
     "src/games/paintball/index.ts",
     "src/chrome/finder.worker.ts",

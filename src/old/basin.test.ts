@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { formerlyAt } from "../streets.ts";
+import { formerlyAt } from "../road/streets.ts";
 import table from "./basin.json" with { type: "json" };
 import { docked, holds, LEVEL, QUAY, quayside, ring, sides, toRing, yardAt } from "./dock.ts";
 import { netOf } from "./net.ts";

@@ -1,14 +1,14 @@
 import { sneezes } from "../player/powers";
 import type { Inside } from "../inside";
 import { chosen, tiny, young } from "../you/who";
-import { alarm } from "../alarm.ts";
+import { alarm } from "../traffic/alarm.ts";
 import { note, see, show } from "../chrome/view";
-import { input } from "../controls";
+import { input } from "../core/controls";
 import { carried } from "../controls/latch.ts";
-import { me, uni } from "../core";
-import type { Folk, Order, Person } from "../folk";
+import { me, uni } from "../core/core";
+import type { Folk, Order, Person } from "../people/folk";
 import type { Loose } from "../people/bolt.ts";
-import { happen } from "../happens.ts";
+import { happen } from "../core/happens.ts";
 import { register } from "../games/register.ts";
 import { grazed, mayHit, through } from "../games/zombies/bystander.ts";
 import type { Blow, Body, Part } from "../games/zombies/gun.ts";
@@ -20,7 +20,7 @@ import type { Rack } from "../games/zombies/rack";
 import type { Town } from "../games/zombies/shooter";
 import type { Site } from ".";
 import { onSaddle } from "../street/unseated.ts";
-import type { Ride } from "../traffic";
+import type { Ride } from "../traffic/traffic";
 import { waits } from "./custody.ts";
 import { CHILD, scold } from "./scold.ts";
 import { byGrave } from "./grave.ts";
@@ -37,7 +37,7 @@ import { long as lasts } from "../emotes/answer.ts";
 import { barOn } from "../player/arms.ts";
 import { peaceful } from "../wheel";
 import { armOf } from "../wheel/slots.ts";
-import { world } from "../world";
+import { world } from "../core/world";
 
 /** A person, or a part of a horse: its rider's, or one that stands alone. */
 type Horse = Person | Loose;

@@ -1,7 +1,7 @@
 import * as THREE from "three";
-import { appear, type Held } from "../batch";
-import { CELL, me, name, sentAt, upload } from "../core";
-import type { Phase } from "../curtain";
+import { appear, type Held } from "../draw/batch";
+import { CELL, me, name, sentAt, upload } from "../core/core";
+import type { Phase } from "../page/curtain";
 import { CROWD, eager, edge, haste, MOST, NEAR, order, paced, PHOTO, ring, slow, stalled, stuck } from "./arrival";
 import { type Circle, sightOf } from "./sight";
 import type { State } from "../houses/state";

@@ -1,6 +1,6 @@
 import { oath } from "./oath";
-import { alarm } from "../alarm.ts";
-import { me, uni } from "../core";
+import { alarm } from "../traffic/alarm.ts";
+import { me, uni } from "../core/core";
 import { grazed, through } from "../games/zombies/bystander.ts";
 import type { Blow, Body, Part } from "../games/zombies/gun.ts";
 import { marks } from "../games/zombies/marks";
@@ -14,7 +14,7 @@ import { quiet } from "./quiet.ts";
 import { CHILD, scold } from "./scold.ts";
 import type { Siege } from "./siege.ts";
 import type { Site } from ".";
-import type { Person } from "../folk";
+import type { Person } from "../people/folk";
 
 /** The police in the house. */
 export interface Guard {

@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { post } from "../rinks/build";
-import type { Post } from "../room";
+import type { Post } from "../core/room";
 import { BOARD, CANVAS, OAK, PAINT, SNOW } from "../water/kinds";
 import { built } from "../water/stone";
 import { beam, BOTH, face, heap, type Heap, type Spot } from "../water/sweep";

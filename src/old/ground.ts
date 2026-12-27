@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import type { Block } from "../city/block";
-import { CELL, opaque } from "../core";
+import { CELL, opaque } from "../core/core";
 import type { Net, Strip } from "./net";
 import { FAR, inked, relaid } from "./roadbed";
 

@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { me as self, uni } from "../core";
-import { tremble } from "../crawler.ts";
+import { me as self, uni } from "../core/core";
+import { tremble } from "../traffic/crawler.ts";
 import type { Drawer } from "../player/cycle";
 import { type Act as Clip, dark, dress, figure } from "../player/figure";
 import { helmet } from "../player/helmet";

@@ -1,5 +1,5 @@
-import { me, uni } from "../core";
-import type { Folk, Order, Person } from "../folk";
+import { me, uni } from "../core/core";
+import type { Folk, Order, Person } from "../people/folk";
 import { type Watches, watches } from "./rules.ts";
 
 const LESSON = "cheers-1",

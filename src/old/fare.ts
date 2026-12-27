@@ -1,7 +1,7 @@
-import { uni } from "../core";
+import { uni } from "../core/core";
 import { type Berth, placed } from "../seats/aboard.ts";
 import { type Aboard, offered, type Seat, type Spot } from "../seats/places.ts";
-import type { Ride } from "../traffic";
+import type { Ride } from "../traffic/traffic";
 
 /** Where a passenger sits on a carriage: metres to the left of its middle and ahead of its hind axle, and how high the floor under his feet is. */
 export interface Place {

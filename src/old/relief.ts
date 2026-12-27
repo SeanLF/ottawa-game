@@ -1,5 +1,5 @@
 import type * as THREE from "three";
-import { type Held, rowsOf } from "../batch.ts";
+import { type Held, rowsOf } from "../draw/batch.ts";
 import type { Block } from "../city/block";
 import { drops } from "../city/slope.ts";
 import { banked, levelled } from "./bank.ts";

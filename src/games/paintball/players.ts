@@ -1,10 +1,10 @@
 import { crouched } from "../../player/crouch.ts";
 import * as THREE from "three";
 import type { Module } from "..";
-import { me, patch, uni } from "../../core";
-import type { Order, Person } from "../../folk";
+import { me, patch, uni } from "../../core/core";
+import type { Order, Person } from "../../people/folk";
 import { headingTo } from "../../people/steer";
-import type { Post } from "../../room";
+import type { Post } from "../../core/room";
 import type { Body, Triple } from "../zombies/gun.ts";
 import { aimed, spread, type Team } from "./flight.ts";
 import { marker, mask } from "./kit";

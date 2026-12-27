@@ -1,8 +1,8 @@
 import type * as THREE from "three";
 import { among, atPoint } from "../cities/city";
-import { me } from "../core";
-import { world } from "../world";
-import { raise } from "../raised";
+import { me } from "../core/core";
+import { world } from "../core/world";
+import { raise } from "../bridge/raised";
 import { porched } from "../through";
 import { cheeksOf, floorsOf, standsOf } from "./approach";
 import { apart, type Blueprint, planOf, type Style, staged, useIn } from "./blueprint";

@@ -2,9 +2,9 @@ import { DurableObject } from "cloudflare:workers";
 import { Away, FEED, type Kept, planes } from "../src/server/planes.ts";
 import { placed } from "../src/server/place.ts";
 import { weather } from "../src/server/weather.ts";
-import type { Live } from "../src/calendar";
+import type { Live } from "../src/core/calendar";
 import { DAY, KEPT } from "../functions/tell.ts";
-import { assets, buildOf } from "../src/news.ts";
+import { assets, buildOf } from "../src/page/news.ts";
 import { callAll, countOf, EACH, isNews, MOST, tellAll } from "./room.ts";
 import middle from "./middle.json" with { type: "json" };
 

@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { patch } from "../core";
+import { patch } from "../core/core";
 import looks from "./looks.json" with { type: "json" };
 
 const head = "attribute vec4 _wall; varying vec4 vWallP; varying float vLookP; varying vec3 vGroundP;",

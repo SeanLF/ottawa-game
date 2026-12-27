@@ -1,8 +1,8 @@
 import { z } from "zod";
 import { ease } from "../chrome/ease.ts";
 import { note, type Radio, see, show } from "../chrome/view.ts";
-import { input } from "../controls.ts";
-import type { State } from "../world.ts";
+import { input } from "../core/controls.ts";
+import type { State } from "../core/world.ts";
 import { aired } from "./aerial.ts";
 import type { End } from "./decoded.ts";
 import { aerial, ear, type Player, player, silent } from "./ear.ts";
@@ -13,7 +13,7 @@ import { strength } from "./out.ts";
 import { listed } from "./pour.ts";
 import { live as beside } from "./stage.ts";
 import { pressed } from "../wheel/slots.ts";
-import { PUBLIC } from "../ways.ts";
+import { PUBLIC } from "../core/ways.ts";
 import { push, rest as still } from "../chrome/split.ts";
 import {
   around,

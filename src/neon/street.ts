@@ -1,9 +1,9 @@
 import { cityOf } from "../cities/city";
-import { CELL, me, uni } from "../core";
+import { CELL, me, uni } from "../core/core";
 import type { Block } from "../city/block";
-import { cellsWithin } from "../curtain";
-import { world } from "../world";
-import { oldWave } from "../past";
+import { cellsWithin } from "../page/curtain";
+import { world } from "../core/world";
+import { oldWave } from "../core/past";
 import { neonWave, streetGlow, LOW, SPAN, uNeon, uNeonBox, uStreetBox, WIDE, TEXEL } from "./shader";
 import { lampsIn, type Lamplight, painted } from "./lamplight.ts";
 

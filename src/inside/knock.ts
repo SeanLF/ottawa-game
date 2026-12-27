@@ -1,8 +1,8 @@
-import { me } from "../core";
+import { me } from "../core/core";
 import { day } from "../day/index";
 import { waits } from "../day/wait";
 import { versionOf } from "../cities/city";
-import { world } from "../world";
+import { world } from "../core/world";
 import { type Blueprint, placed } from "./blueprint";
 import { opensFor, turnedAway, type When } from "./visits";
 

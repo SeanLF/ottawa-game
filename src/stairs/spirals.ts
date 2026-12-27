@@ -1,7 +1,7 @@
 import * as THREE from "three";
-import { goes } from "../decks";
-import { past } from "../past";
-import { raise } from "../raised";
+import { goes } from "../bridge/decks";
+import { past } from "../core/past";
+import { raise } from "../bridge/raised";
 import { railings, type Spiral, stepOn, tightAt, wound } from "./spiral";
 
 const all: Spiral[] = [],

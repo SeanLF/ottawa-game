@@ -1,13 +1,13 @@
 import { pick } from "../cities/city";
 import type * as THREE from "three";
-import { alarm } from "../alarm.ts";
-import { me, uni } from "../core";
+import { alarm } from "../traffic/alarm.ts";
+import { me, uni } from "../core/core";
 import { sounds } from "../games/sounds.ts";
-import { happen } from "../happens.ts";
+import { happen } from "../core/happens.ts";
 import { iceAt } from "../rinks/ice";
 import type { Under } from "../sound/steps.ts";
 import { recorded } from "../sound/recorded.ts";
-import { world } from "../world";
+import { world } from "../core/world";
 import { fauna, type Shown } from "./draw";
 import {
   between,
@@ -28,7 +28,7 @@ import {
 } from "./flock.ts";
 import { type Bite, mountOf, type Told } from "./temper.ts";
 import table from "./wild.json" with { type: "json" };
-import type { Person } from "../folk";
+import type { Person } from "../people/folk";
 import { runaway } from "../street/runaway.ts";
 import { byGrave } from "../taking/grave.ts";
 import { awake, beasts, type Pack, prowls, type Range, settles, type Tells } from "./beasts.ts";

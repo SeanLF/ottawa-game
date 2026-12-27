@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { alarm } from "../alarm.ts";
+import { alarm } from "../traffic/alarm.ts";
 import { dread, groups } from "./dread.ts";
 import { calm, next } from "./nerve.ts";
 

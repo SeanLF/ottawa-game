@@ -1,6 +1,6 @@
 import * as THREE from "three";
-import { sunWay } from "../core";
-import { uSeason } from "../season";
+import { sunWay } from "../core/core";
+import { uSeason } from "../winter/season";
 
 export { hash, smooth } from "./chance";
 export const ROW = 8;

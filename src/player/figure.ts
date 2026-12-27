@@ -1,7 +1,7 @@
 import { bytesOf } from "../packed/binary";
 import { dressed as feasted } from "../you/feast.ts";
 import * as THREE from "three";
-import { sunWay, uni } from "../core";
+import { sunWay, uni } from "../core/core";
 import { MINE } from "../people/mine";
 import { crowdDay } from "../events/mass/areas";
 import { RED } from "../events/guests";
@@ -25,11 +25,11 @@ import {
 import { puts } from "../people/fine.ts";
 import { moved } from "../people/fine.glsl.ts";
 import { type Met, type Mood, moodOf } from "../people/mood.ts";
-import { past } from "../past";
+import { past } from "../core/past";
 import { kit } from "../shops/kit.ts";
 import { type Suit, suited } from "../shops/rules.ts";
-import { skies } from "../skies";
-import { world } from "../world";
+import { skies } from "../sky/skies";
+import { world } from "../core/world";
 import { type Build, buildFor } from "../you/fitted.ts";
 import { faced, type Head, headOf, leaves, lends } from "../people/heads.ts";
 import { type Look, library, lookOf } from "../you/look.ts";

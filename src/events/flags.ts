@@ -1,7 +1,7 @@
 import * as THREE from "three";
-import { onChip, patch } from "../core";
+import { onChip, patch } from "../core/core";
 import { LEAFED } from "../people/clothes";
-import { sendRows } from "../rows";
+import { sendRows } from "../draw/rows";
 
 const MOST = 240,
   STICK = 0.013,

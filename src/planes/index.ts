@@ -1,9 +1,9 @@
 import { among } from "../cities/city";
 import * as THREE from "three";
-import { me, uni } from "../core";
+import { me, uni } from "../core/core";
 import { hash } from "../design/compose";
 import { past } from "../old/shader";
-import { world } from "../world";
+import { world } from "../core/world";
 import { field } from "./field";
 import { colourOf } from "./coats";
 import { cockpit } from "./cockpit";
@@ -15,13 +15,13 @@ import { FIELD, jet, jets, type Parked, SMOKY } from "./jet";
 import { burnt, over as done, row } from "./blast.ts";
 import { bangs, burst } from "./burst";
 import fighters from "./fighters.json" with { type: "json" };
-import { toLocal } from "../frame";
+import { toLocal } from "../core/frame";
 import { FIGHTER, HELI, helis, NAMES } from "./hull.ts";
 import { clear, LAMPS, lamps, paint, trail, under } from "./look";
 import { type Airport, between, pattern, SOLARPUNK, type Stand, TODAY } from "./pattern";
 import { engined } from "../drink/state.ts";
 import { hold } from "../player/hold.ts";
-import { plume } from "../plume";
+import { plume } from "../traffic/plume";
 import { kinds, shared } from "./shapes";
 
 /** What the data server says: the clock of the answer, whether it is live, and how long to wait before asking again. */

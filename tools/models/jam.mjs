@@ -50,14 +50,14 @@ globalThis.createImageBitmap = async () => ({ width: 1, height: 1, close() {} })
 THREE.ImageBitmapLoader.prototype.load = function load(_, done) {
   done({ width: 1, height: 1, close() {} });
 };
-const rules = await server.ssrLoadModule("/src/traffic.json");
+const rules = await server.ssrLoadModule("/src/traffic/traffic.json");
 for (const [k, v] of Object.entries(JSON.parse(process.env.RULES ?? "{}"))) Object.assign(rules.default[k], v);
-const { me } = await server.ssrLoadModule("/src/core.ts"),
-  { traffic } = await server.ssrLoadModule("/src/traffic.ts");
-const { deckAt, lay } = await server.ssrLoadModule("/src/decks.ts"),
-  { footing } = await server.ssrLoadModule("/src/footing.ts"),
+const { me } = await server.ssrLoadModule("/src/core/core.ts"),
+  { traffic } = await server.ssrLoadModule("/src/traffic/traffic.ts");
+const { deckAt, lay } = await server.ssrLoadModule("/src/bridge/decks.ts"),
+  { footing } = await server.ssrLoadModule("/src/people/footing.ts"),
   { terrain } = await server.ssrLoadModule("/src/city/terrain.ts"),
-  { CELL, floats, name } = await server.ssrLoadModule("/src/core.ts");
+  { CELL, floats, name } = await server.ssrLoadModule("/src/core/core.ts");
 const read = async (path) => (await fetch(path)).json(),
   blocks = new Map(),
   land = terrain(blocks, { posts: () => [], gone: () => false, far: () => null });

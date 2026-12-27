@@ -1,4 +1,4 @@
-import { input } from "../../controls";
+import { input } from "../../core/controls";
 
 const SCAN = { lasts: 9, rests: 3, says: "Look through the walls" };
 /** The look through the walls: for some seconds he sees everybody who matters, then it rests. `may` says whether he can now. */

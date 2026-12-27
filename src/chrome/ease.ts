@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { CHOICES } from "../detail/rules.ts";
-import { restoredAs } from "../state.ts";
+import { restoredAs } from "../core/state.ts";
 import { TONGUES, words } from "../shell/words.ts";
 import { WAYS } from "./hud.ts";
 

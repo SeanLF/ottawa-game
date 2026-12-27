@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { aside } from "./chase.ts";
-import { me, uni } from "../core";
+import { me, uni } from "../core/core";
 import { solid } from "../fly/parts";
 import type { View } from "../games";
 import type { Body, Part } from "../games/zombies/gun.ts";

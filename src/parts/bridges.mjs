@@ -68,7 +68,7 @@ const steps = (from, to, each, ...more) =>
     ]),
   ].sort((a, b) => a - b);
 
-/** A floor for src/raised.ts: its outline with the ground under it, its heights every two metres, and the mesh of its earth and planks. */
+/** A floor for src/bridge/raised.ts: its outline with the ground under it, its heights every two metres, and the mesh of its earth and planks. */
 const floorOf = (ring, level, mesh) => {
   const shut = [...ring, ring[0]].map((p) => p.map(fix)),
     xs = ring.map((p) => p[0]),

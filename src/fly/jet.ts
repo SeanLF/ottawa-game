@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { me, uni } from "../core";
+import { me, uni } from "../core/core";
 import type { Drawer } from "../player/cycle";
 import { type Act, dark, dress, figure } from "../player/figure";
 import { ROWS } from "../seats/rest.ts";

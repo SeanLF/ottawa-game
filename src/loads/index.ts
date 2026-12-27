@@ -1,17 +1,17 @@
 import * as THREE from "three";
 import { note } from "../chrome/view";
-import { me, uni } from "../core";
+import { me, uni } from "../core/core";
 import { bodyOf, type Crashing, type Other } from "../crash/cars.ts";
 import { mended } from "../crash/rule.ts";
 import type { Throws } from "../crash/thrown.ts";
-import type { Person } from "../folk";
+import type { Person } from "../people/folk";
 import { sounds } from "../games/sounds";
-import { happen } from "../happens";
+import { happen } from "../core/happens";
 import { clash, type Clashing } from "../physics/clash.ts";
 import { BED } from "../physics/rides.ts";
 import { type Mount, taken } from "../player/taken";
 import { recorded } from "../sound/recorded";
-import { lost, weightOf } from "../weight.ts";
+import { lost, weightOf } from "../traffic/weight.ts";
 import { bed } from "./bed.ts";
 import { pile, type Pile } from "./drawn.ts";
 import {

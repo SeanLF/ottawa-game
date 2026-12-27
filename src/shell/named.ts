@@ -1,6 +1,6 @@
 import * as THREE from "three";
-import type { Box } from "../room";
-import type { Sign } from "../signs";
+import type { Box } from "../core/room";
+import type { Sign } from "../buildings/signs";
 import { offWall } from "./owner.ts";
 
 export interface Body extends Box {

@@ -1,6 +1,6 @@
 import * as THREE from "three";
-import { company } from "../bodies";
-import { uni } from "../core";
+import { company } from "../people/bodies";
+import { uni } from "../core/core";
 import type { Loose } from "../people/bolt.ts";
 import { rowOf, type Wear, WORN } from "../people/clothes";
 import { type Pace, pace, still } from "../rides/gaits.ts";

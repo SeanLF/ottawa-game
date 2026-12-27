@@ -1,5 +1,5 @@
 import { hush, note, see } from "../chrome/view";
-import { input } from "../controls";
+import { input } from "../core/controls";
 
 const SHOW = 1600,
   AGAIN = 1;

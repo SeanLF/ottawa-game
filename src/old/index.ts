@@ -1,10 +1,10 @@
-import { oldWave } from "../past";
+import { oldWave } from "../core/past";
 import * as THREE from "three";
 import type { Block } from "../city/block";
-import { CELL, HALF, me, patch, uni } from "../core";
-import { unbuilt } from "../decks";
+import { CELL, HALF, me, patch, uni } from "../core/core";
+import { unbuilt } from "../bridge/decks";
 import { pool } from "../furniture/look";
-import { beside } from "../roads";
+import { beside } from "../road/roads";
 import bridges from "./bridges.json";
 import look from "./look.json";
 import { isBare } from "./limits";

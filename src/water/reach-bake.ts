@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { inside, type Point } from "../beach/shore.ts";
-import { bent } from "../bent.ts";
-import type { Frame } from "../frame.ts";
+import { bent } from "../core/bent.ts";
+import type { Frame } from "../core/frame.ts";
 import { beyond, joined, seam, type Shape, sizeOf } from "./reach.ts";
 
 /** Carries the water on from the old edge at 2.5 km to past the last block: `node src/water/reach-bake.ts <ov_water.geojson> <water14.json> <file to write>` with the city data server up. Nothing inside the old edge changes, except that the shapes it cut off go on. The levels come from the ground of the served blocks, so those must be older than the new water: t33, where the laser's height of the river still is the ground. */

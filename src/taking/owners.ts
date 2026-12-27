@@ -1,9 +1,9 @@
-import { me, uni } from "../core";
-import type { Folk, Order, Person } from "../folk";
-import { past } from "../past";
+import { me, uni } from "../core/core";
+import type { Folk, Order, Person } from "../people/folk";
+import { past } from "../core/past";
 import { chillOf, coated, WORN } from "../people/clothes";
-import { skies } from "../skies";
-import { world } from "../world";
+import { skies } from "../sky/skies";
+import { world } from "../core/world";
 import { alongOf, driverOf, lineOf, mateOf, moans, type Phase, table, temperOf, type Who, whoOf } from "./drivers.ts";
 import { upset } from "./taking.ts";
 

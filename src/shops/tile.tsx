@@ -5,7 +5,7 @@ import { Panel } from "../chrome/page";
 import { Cap } from "../chrome/thumbs";
 import { Button } from "../chrome/ui/button";
 import { Kbd } from "../chrome/ui/kbd";
-import { past } from "../past";
+import { past } from "../core/past";
 import { post } from "../chrome/toasts.ts";
 import { purse } from "../purse";
 import { money } from "../purse/rules.ts";

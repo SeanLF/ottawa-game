@@ -1,8 +1,8 @@
 import * as THREE from "three";
-import { me, sunWay } from "../core";
-import { cursor, type Hit } from "../cursor";
+import { me, sunWay } from "../core/core";
+import { cursor, type Hit } from "../page/cursor";
 import { uLook } from "../look/install";
-import { uSeason } from "../season";
+import { uSeason } from "../winter/season";
 import sizes from "./doors.json";
 import { dry } from "./dry";
 import { type Lane, lanes, outOf, sideOf, sights, spotOf } from "./lanes";

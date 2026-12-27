@@ -5,7 +5,7 @@ import { sirens } from "../player/calls.ts";
 import { table, whoOf } from "../taking/drivers.ts";
 import { gives } from "../taking/law.ts";
 import { rides } from "../taking/taking.ts";
-import traffic from "../traffic.json" with { type: "json" };
+import traffic from "../traffic/traffic.json" with { type: "json" };
 import { calledFor, lampsOf, leads, type Need, nearest, placeOf, rescue, truckFor, walksOff } from "./rescue.ts";
 
 const HIM = { x: 0, y: 0 },

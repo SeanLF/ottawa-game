@@ -1,5 +1,5 @@
 import { post } from "../chrome/toasts.ts";
-import { uni } from "../core";
+import { uni } from "../core/core";
 import { eats, table } from "./rules.ts";
 import { glass } from "./state.ts";
 

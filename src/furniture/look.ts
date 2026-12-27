@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { patch, uni } from "../core";
+import { patch, uni } from "../core/core";
 import { GRID, LETTERS, page } from "./ink";
 import { clocks, PHASES } from "./phases";
 

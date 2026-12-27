@@ -1,5 +1,5 @@
 import { boxed, type Box, boxOf, type Part, type Triple } from "../games/zombies/gun.ts";
-import type { Edges } from "../room.ts";
+import type { Edges } from "../core/room.ts";
 import { crouched } from "./crouch.ts";
 
 /** Where a shot at a part of him goes, in metres over the feet of somebody who stands. */

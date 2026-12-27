@@ -1,4 +1,4 @@
-import { input } from "../controls";
+import { input } from "../core/controls";
 import { FIGHTER } from "../planes/hull.ts";
 import { jet } from "../planes/jet";
 import { type Asks, over, tapped, type Taps } from "../planes/stunts.ts";

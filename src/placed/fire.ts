@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { uni } from "../core";
+import { uni } from "../core/core";
 
 export const quads = (each: number, many = 1) => {
   const count = each * many;

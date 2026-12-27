@@ -1,7 +1,7 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { toasts } from "../chrome/toasts.ts";
 import { useView } from "../chrome/view";
-import { input } from "../controls";
+import { input } from "../core/controls";
 import { newer } from "./newer.ts";
 
 /** Milliseconds that the message stays by itself. After that the menu has it. */

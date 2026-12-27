@@ -1,4 +1,4 @@
-import type { Light, Rgb } from "../light";
+import type { Light, Rgb } from "../sky/light";
 
 export const luma = (c: ArrayLike<number>) => c[0] * 0.2126 + c[1] * 0.7152 + c[2] * 0.0722;
 const PALE = 0.2,

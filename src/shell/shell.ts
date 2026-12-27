@@ -5,7 +5,7 @@ import type { Block } from "../city/block";
 import { buildings } from "./buildings";
 import { reporter } from "./faults";
 import { things } from "./things";
-import { PUBLIC } from "../ways.ts";
+import { PUBLIC } from "../core/ways.ts";
 
 export const shell = (scene: THREE.Scene, blocks: Map<string, Block>) => {
   const put = things(scene),

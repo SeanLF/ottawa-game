@@ -1,4 +1,4 @@
-import type { Order } from "../folk";
+import type { Order } from "../people/folk";
 import { shore } from "../player/shore.ts";
 
 interface Swimmer {

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { World } from "../chrome";
+import type { World } from "../page/chrome";
 import { ROOMS } from "../inside/rooms.ts";
 import type { Plan } from "./places";
 

@@ -1,7 +1,7 @@
 import * as THREE from "three";
-import { me, uni } from "../core";
+import { me, uni } from "../core/core";
 import { kept } from "../rinks/ice";
-import { uSeason } from "../season";
+import { uSeason } from "../winter/season";
 import { build, type Made } from "./build";
 import rules from "./courts.json";
 import { gates } from "./gate";

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { type Edges, clearOf } from "../room.ts";
+import { type Edges, clearOf } from "../core/room.ts";
 import rules from "./rules.json" with { type: "json" };
 import found from "./steps.json" with { type: "json" };
 import { laid, type Row, type Spot, under } from "./tread.ts";

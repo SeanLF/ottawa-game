@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { uni } from "../core";
+import { uni } from "../core/core";
 import type { Airport } from "./pattern";
 
 type Ground = (x: number, y: number) => number | null;

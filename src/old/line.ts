@@ -1,5 +1,5 @@
 import { at, type Moment, open, type Path, type Timetable, type Trip } from "../transit/timetable.ts";
-import type { Net } from "../roads.ts";
+import type { Net } from "../road/roads.ts";
 import { paced, type Spot } from "./street.ts";
 import tram from "./tram.json" with { type: "json" };
 import rules from "./trams.json" with { type: "json" };

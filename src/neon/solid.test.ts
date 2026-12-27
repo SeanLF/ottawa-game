@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { clearOf, wallsNear } from "../room.ts";
+import { clearOf, wallsNear } from "../core/room.ts";
 import { solidOf } from "./solid.ts";
 import { bridgesOf, type Piece, stackOf, type Tower } from "./stack.ts";
 import towers from "./towers.json" with { type: "json" };

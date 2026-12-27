@@ -20,7 +20,7 @@ import { io, shellOf } from "../../src/people/source.mjs";
 const [rides, set = "machines"] = process.argv.slice(2);
 /** The live page reads the older files, so what is built here gets a new number whenever it changes. */
 const VERSION = 4;
-/** What a corner of a machine moves with; src/wheels.ts knows the same numbers. */
+/** What a corner of a machine moves with; src/traffic/wheels.ts knows the same numbers. */
 const GEAR = {
   wheel: 1,
   linkLeft: 9,

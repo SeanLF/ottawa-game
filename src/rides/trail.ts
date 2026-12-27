@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { patch, uni } from "../core";
+import { patch, uni } from "../core/core";
 
 const SPOTS = 200,
   LIFT = 0.055,

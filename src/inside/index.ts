@@ -1,9 +1,9 @@
 import * as THREE from "three";
 import { TODAY } from "../cities/city";
-import { me, uni } from "../core";
-import { type Folk, folk } from "../folk";
+import { me, uni } from "../core/core";
+import { type Folk, folk } from "../people/folk";
 import { banks, type Seat } from "../seats/places.ts";
-import { layers, world } from "../world";
+import { layers, world } from "../core/world";
 import { build, type Built } from "./build";
 import { comes, gait, share } from "./coming";
 import { december } from "./december";
@@ -29,7 +29,7 @@ import places from "./places.json";
 import { garden, type Goods, things } from "./things";
 import { tillAt } from "./till.ts";
 import { walkersNear } from "./walkers";
-import { way } from "../ways.ts";
+import { way } from "../core/ways.ts";
 
 /** Milliseconds of a frame for building while he is in the halls: `FIRST` as long as he sees none, `SOON` as long as they are not those of his city, `BITE` for the rest. */
 const BITE = 3,

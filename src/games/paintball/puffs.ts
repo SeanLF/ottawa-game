@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { uni } from "../../core";
+import { uni } from "../../core/core";
 
 const COUNT = 96,
   LASTS = 0.55;

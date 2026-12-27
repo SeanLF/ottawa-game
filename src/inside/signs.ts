@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { oneDrawing } from "../onecopy";
+import { oneDrawing } from "../draw/onecopy";
 import { type Blueprint, heightOf } from "./blueprint.ts";
 import type { Point } from "./plan.ts";
 import { faceOf, PROUD } from "./shaft.ts";

@@ -1,5 +1,5 @@
 /** Packs an opaque picture into blocks of 4 x 4 dots that lie in 16 bytes, as ASTC of one part with two colours of 8 bits and 8 steps between them. The page needs it for the air photos: offline they would be seven times larger to download, and the known packers for the browser are 1.5 MB of WebAssembly or need WebGPU. */
-import { free } from "../onecopy.ts";
+import { free } from "../draw/onecopy.ts";
 
 export interface Level {
   data: Uint8Array<ArrayBuffer>;

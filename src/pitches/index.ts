@@ -1,10 +1,10 @@
 import * as THREE from "three";
-import { me } from "../core";
-import { past } from "../past";
+import { me } from "../core/core";
+import { past } from "../core/past";
 import { kept } from "../rinks/ice";
 import rinks from "../rinks/rinks.json";
-import { uSeason } from "../season";
-import { world } from "../world";
+import { uSeason } from "../winter/season";
+import { world } from "../core/world";
 import { build, type Made } from "./build";
 import type { Place } from "./marks";
 import table from "./places.json";

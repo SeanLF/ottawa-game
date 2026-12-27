@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { patch } from "../core";
-import type { Person } from "../folk";
+import { patch } from "../core/core";
+import type { Person } from "../people/folk";
 import { rod, soft, tinted } from "../rides/parts";
 
 const MOST = 8,

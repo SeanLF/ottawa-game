@@ -1,5 +1,5 @@
 import { Vector3 } from "three";
-import { me, uni } from "../core";
+import { me, uni } from "../core/core";
 import { ear } from "../sound/ear.ts";
 import { out } from "../sound/out.ts";
 import { heardAt, LATE, loudness } from "./hearing.ts";

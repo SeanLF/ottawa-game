@@ -1,6 +1,6 @@
 import * as THREE from "three";
-import { oneDrawing } from "../onecopy";
-import { draw, type Sign as Drawn, styleOf } from "../signs";
+import { oneDrawing } from "../draw/onecopy";
+import { draw, type Sign as Drawn, styleOf } from "../buildings/signs";
 import { greens, stall } from "./court";
 import { doorway } from "./doorway";
 import { WASHROOMS } from "./drawing";

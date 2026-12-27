@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { me as him } from "../core";
+import { me as him } from "../core/core";
 import type { Drawer } from "../player/cycle";
 import { type Act, figure } from "../player/figure";
 import { MINE } from "../people/mine";

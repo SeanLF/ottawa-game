@@ -1,13 +1,13 @@
 import * as THREE from "three";
-import { company } from "../bodies";
-import { me, uni } from "../core";
+import { company } from "../people/bodies";
+import { me, uni } from "../core/core";
 import { day } from "../day";
 import { awaited } from "../day/wait";
 import type { Row } from "../placed/rows";
 import { past } from "../old/shader";
-import { tall } from "../solids";
-import { layers, world } from "../world";
-import { happen } from "../happens.ts";
+import { tall } from "../core/solids";
+import { layers, world } from "../core/world";
+import { happen } from "../core/happens.ts";
 import { all, attends, awaits, type Event, open, type Style, stands, moment } from "./on";
 import type { mass } from "./mass";
 import { crowdDay, rim, thronged, today } from "./mass/areas";

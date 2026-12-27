@@ -1,11 +1,11 @@
 import * as THREE from "three";
 import { note } from "../chrome/view";
-import { me, uni } from "../core";
+import { me, uni } from "../core/core";
 import { rows } from "../player/move.ts";
 import { taken } from "../player/taken.ts";
 import { shelf } from "../taking/shelf.ts";
-import type { Parked, traffic } from "../traffic";
-import { world } from "../world";
+import type { Parked, traffic } from "../traffic/traffic";
+import { world } from "../core/world";
 import { pavedAt, slopeAt } from "./approach";
 import { asking } from "./asks";
 import { placed, type Stage } from "./blueprint";

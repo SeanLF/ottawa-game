@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import type { Post } from "../room.ts";
+import type { Post } from "../core/room.ts";
 import { reach, swings } from "./reach.ts";
 import shots from "./shots.json" with { type: "json" };
 

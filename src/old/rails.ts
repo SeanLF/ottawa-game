@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import type { Block } from "../city/block";
-import { CELL, patch } from "../core";
+import { CELL, patch } from "../core/core";
 import { BOARD, IRON, OAK } from "../water/kinds.ts";
 import { built } from "../water/stone.ts";
 import { beam, heap, type Heap, type Spot } from "../water/sweep.ts";

@@ -1,7 +1,7 @@
 import { local } from "../shell/words.ts";
 import { z } from "zod";
-import { type Event, WHAT, type What } from "../happens.ts";
-import { restoredAs } from "../state.ts";
+import { type Event, WHAT, type What } from "../core/happens.ts";
+import { restoredAs } from "../core/state.ts";
 import raw from "./pays.json" with { type: "json" };
 
 const whole = z.number().int(),

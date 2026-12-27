@@ -24,3 +24,6 @@ if ! git merge-base --is-ancestor "$format" HEAD; then
   git merge -s ours -m "chore: count the format commit as merged, because this lane is formatted the same way" "$format"
 fi
 git merge --no-edit "$target"
+node tools/move.mjs
+sh tools/format.sh
+git diff --quiet HEAD || git commit -qam "refactor: follow the files that moved, because this lane still named their old places"

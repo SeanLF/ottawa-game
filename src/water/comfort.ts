@@ -1,9 +1,9 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { uni } from "../core";
+import { uni } from "../core/core";
 import { steam } from "../furniture/steam";
 import type { Cover } from "../furniture/covers";
-import { oneDrawing } from "../onecopy";
+import { oneDrawing } from "../draw/onecopy";
 import { fire } from "../placed/fire";
 import { facing } from "./ice";
 import { placed, type Stop, wide } from "./lane";

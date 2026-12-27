@@ -1,13 +1,13 @@
 import { Map as Chart, Marker, setWorkerCount, setWorkerUrl, type LngLat, type MapLibreEvent } from "maplibre-gl";
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 import "maplibre-gl/dist/maplibre-gl.css";
-import type { World } from "../chrome";
-import { input } from "../controls";
+import type { World } from "../page/chrome";
+import { input } from "../core/controls";
 import { spare, tablet } from "../detail/settings";
-import { northOffset, toLngLat, toLocal } from "../frame";
+import { northOffset, toLngLat, toLocal } from "../core/frame";
 import { covers } from "../inside/drawing";
 import { missing } from "../old/stock";
-import { past } from "../past";
+import { past } from "../core/past";
 import { beacons } from "./beacons";
 import { floors } from "./floors";
 import { dress, type Laid, type Look, lookOf, PLAIN, quiet, stages, styleUrl } from "./look";

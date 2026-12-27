@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { patch } from "../core";
+import { patch } from "../core/core";
 import { HIDE } from "../water/stone";
 import type { Spot } from "../water/sweep";
 

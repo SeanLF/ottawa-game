@@ -1,13 +1,13 @@
 import { SOLAR } from "../cities/city.ts";
 import * as THREE from "three";
-import { me, uni } from "../core";
-import type { Post } from "../room";
-import { fuse, loader, paint } from "../street";
+import { me, uni } from "../core/core";
+import type { Post } from "../core/room";
+import { fuse, loader, paint } from "../road/street";
 import type { About } from "./shelf.ts";
 import { live } from "./live";
 import type { Thing } from "./records";
 import { type Foot, footing, spin, stance } from "./stance";
-import { PUBLIC } from "../ways.ts";
+import { PUBLIC } from "../core/ways.ts";
 
 interface Part {
   shape: THREE.BufferGeometry;

@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { type Net, smoothed } from "../player/route.ts";
 import { type Motion, parked } from "../player/move.ts";
-import { share } from "../weight.ts";
+import { share } from "../traffic/weight.ts";
 import { across, type Bar, NEAR, pops, swings } from "./bar.ts";
 import { entries, onward, type Spot, wayTo } from "./lanes.ts";
 import {

@@ -1,15 +1,15 @@
 import { oath } from "../taking/oath";
-import { alarm } from "../alarm.ts";
+import { alarm } from "../traffic/alarm.ts";
 import { see } from "../chrome/view";
-import { input } from "../controls";
-import { me, uni } from "../core";
+import { input } from "../core/controls";
+import { me, uni } from "../core/core";
 import { answers } from "../emotes/answers";
 import { watching } from "../parade/watching.ts";
 import { watchers } from "../tricks/watchers.ts";
 import { remarks } from "../you/notices.ts";
-import type { Folk, Order, Person } from "../folk";
+import type { Folk, Order, Person } from "../people/folk";
 import { isBlade } from "../melee/blades.ts";
-import { world } from "../world";
+import { world } from "../core/world";
 import { next, paces, points, type Stare, unaware } from "./stare.ts";
 
 const LOOKS = 0.15,

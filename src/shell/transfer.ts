@@ -15,7 +15,7 @@ import {
   type Save,
 } from "../saves/rules.ts";
 import { character, commit, fitted } from "../saves/store.ts";
-import { newId } from "../id.ts";
+import { newId } from "../core/id.ts";
 import { spot, type Store } from "./hand.ts";
 import { local } from "./words.ts";
 import table from "./stored.json" with { type: "json" };
@@ -24,9 +24,9 @@ import limits from "./transfer.json" with { type: "json" };
 import songs from "../sound/music.json" with { type: "json" };
 import onair from "../sound/live.json" with { type: "json" };
 import { STATIONS } from "../sound/songs.ts";
-import { shape as worldShape } from "../state.ts";
+import { shape as worldShape } from "../core/state.ts";
 import { remapping } from "../controls/resolve.ts";
-import { PUBLIC } from "../ways.ts";
+import { PUBLIC } from "../core/ways.ts";
 
 export const TAG = "ottawa1:",
   LIMIT = limits.text,

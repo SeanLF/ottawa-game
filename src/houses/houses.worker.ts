@@ -2,7 +2,7 @@ import { init } from "@matthewjacobson/str8";
 import { house } from "./house";
 import { elderly, learn, teachersOf } from "./learn";
 import { offices, roomsOf, type Shop, type Site } from "./lot";
-import type { Board } from "../signboard";
+import type { Board } from "../buildings/signboard";
 import { stacks } from "../old/stack";
 import { stood } from "../old/stock";
 import { codeOf } from "../old/trades";

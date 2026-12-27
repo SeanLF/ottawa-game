@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { courtFor } from "../inside/justice.ts";
 import { wanted } from "../sound/songs.ts";
-import { STYLES } from "../state.ts";
+import { STYLES } from "../core/state.ts";
 import { callOf } from "../taking/home.ts";
 import homes from "../taking/home.json" with { type: "json" };
 import { titled } from "../taking/end.ts";

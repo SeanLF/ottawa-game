@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { patch } from "../../core";
+import { patch } from "../../core/core";
 import { flies, type Shot, type Team, thrown } from "./flight.ts";
 import type { Triple } from "../zombies/gun.ts";
 import { pellet } from "./kit";

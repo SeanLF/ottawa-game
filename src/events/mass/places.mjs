@@ -1,5 +1,5 @@
 import { mkdirSync, writeFileSync } from "node:fs";
-import { floorsOf } from "../../deckfloor.ts";
+import { floorsOf } from "../../bridge/deckfloor.ts";
 import { within } from "../../design/polygon.ts";
 import band from "../../parade/band.json" with { type: "json" };
 import { GRAVE } from "../../taking/grave.ts";

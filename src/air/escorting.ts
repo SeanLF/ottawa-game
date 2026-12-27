@@ -1,13 +1,13 @@
 import { cityOf } from "../cities/city";
 import { note } from "../chrome/view";
-import { me, uni } from "../core";
+import { me, uni } from "../core/core";
 import { sounds } from "../games/sounds";
 import { FIGHTER } from "../planes/hull.ts";
 import { FIELD, type Guest, jet, jets } from "../planes/jet";
 import { crafts } from "../planes/run.ts";
 import { aside } from "../taking/chase.ts";
 import type { Site } from "../taking";
-import { world } from "../world";
+import { world } from "../core/world";
 import { arrive, type Body, escort, type Escort, escorts, flown, NONE, type Says, slot, type Wing } from "./escort.ts";
 import { fighting } from "./fighting.ts";
 import { tracers } from "./tracers.ts";

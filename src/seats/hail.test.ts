@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { keep, type Pace } from "../transit/pace.ts";
-import { closes } from "../shut.ts";
+import { closes } from "../road/shut.ts";
 import { eases, hailed, NODS } from "./hail.ts";
 
 const car = { x: 0, y: 0, z: 70, dx: 1, dy: 0, front: 4, rear: -4 },

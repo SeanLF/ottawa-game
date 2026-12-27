@@ -2,7 +2,7 @@ import { cityOf, yearOf, type City } from "../cities/city";
 import { cn } from "cn";
 import type { CSSProperties, ReactNode } from "react";
 import type { Receipt as Rows } from "../games/board.ts";
-import { world } from "../world";
+import { world } from "../core/world";
 import { LEAF } from "./leaves";
 import papers from "./papers.json";
 

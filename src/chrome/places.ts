@@ -1,16 +1,16 @@
-import { holds } from "../deckfloor";
-import type { Deck } from "../decks";
-import type { World } from "../chrome";
-import { CELL, name, sunWay } from "../core";
+import { holds } from "../bridge/deckfloor";
+import type { Deck } from "../bridge/decks";
+import type { World } from "../page/chrome";
+import { CELL, name, sunWay } from "../core/core";
 import { away, beside, type Room, roomAt } from "./beside";
-import { front, roomy, shut } from "../landing";
+import { front, roomy, shut } from "../bridge/landing";
 import { HALLS } from "../inside/halls.ts";
 import { stepsOf } from "../inside/justice.ts";
 import { refusal } from "../inside/knock.ts";
 import { type Named, pointed, ROOMS, type Stand, STALLS } from "../inside/rooms.ts";
 import { named as feasts } from "../events/on.ts";
-import { world as city } from "../world";
-import type { Sign } from "../signs";
+import { world as city } from "../core/world";
+import type { Sign } from "../buildings/signs";
 import { type Found, plain } from "./finder.ts";
 import { known } from "./known.ts";
 

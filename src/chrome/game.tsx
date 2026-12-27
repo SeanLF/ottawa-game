@@ -25,10 +25,10 @@ import { since } from "./said.ts";
 import { Hint } from "./thumbs";
 import { Button } from "./ui/button";
 import { type Leaf, see, show, useView } from "./view";
-import { input } from "../controls";
+import { input } from "../core/controls";
 import { crowd } from "../shell/here.ts";
 import { Export, Import, Stored } from "./transfer";
-import { running } from "../news.ts";
+import { running } from "../page/news.ts";
 import { newer } from "../shell/newer.ts";
 
 const FOCUS = "outline-none in-data-[by=keys]:focus:ringing",

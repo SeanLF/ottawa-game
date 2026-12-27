@@ -1,6 +1,6 @@
 import { neonStrength, neonWave } from "../neon/shader";
 import * as THREE from "three";
-import { me, uni } from "../core";
+import { me, uni } from "../core/core";
 import { past } from "../old/shader";
 import type { Cover } from "./covers";
 

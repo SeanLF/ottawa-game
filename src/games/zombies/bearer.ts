@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { me, uni } from "../../core";
+import { me, uni } from "../../core/core";
 import { figure, MINE } from "../../player/figure";
 import { frame } from "../../you/fit.ts";
 import { refit, shiftOf } from "../../you/fitted.ts";

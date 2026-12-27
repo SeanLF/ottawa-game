@@ -1,10 +1,10 @@
-import { CELL, HALF, me, name } from "../core";
+import { CELL, HALF, me, name } from "../core/core";
 import { constrained, quality } from "../detail/settings";
 import limits from "../visit/limits.json";
-import { drops, type Eye, farFrom, flight, type Rule, type Spot, takes, worth } from "../reach";
+import { drops, type Eye, farFrom, flight, type Rule, type Spot, takes, worth } from "../draw/reach";
 import type { Block } from "./block";
 import { nearest, sourced } from "./sourced";
-import { cellsWithin, NEAR, withNeighbours } from "../curtain";
+import { cellsWithin, NEAR, withNeighbours } from "../page/curtain";
 
 const ROUND = [
     [0, 0],

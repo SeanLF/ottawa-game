@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { appear, type Held, shades } from "../batch.ts";
+import { appear, type Held, shades } from "../draw/batch.ts";
 
 export interface Circle {
   x: number;

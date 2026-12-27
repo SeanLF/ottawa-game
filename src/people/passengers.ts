@@ -1,11 +1,11 @@
 import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { company, type Company } from "../bodies";
-import { me, uni } from "../core";
+import { company, type Company } from "./bodies";
+import { me, uni } from "../core/core";
 import { sheet } from "./closet";
-import { skies } from "../skies";
-import { world } from "../world";
+import { skies } from "../sky/skies";
+import { world } from "../core/world";
 import { backOf, CUT, MORE, MOST as FULL, type Near, nigh, picked } from "./aboard";
 import { BONE } from "./bones.glsl";
 import { DULL } from "./cabin.glsl";

@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { patch } from "../core";
+import { patch } from "../core/core";
 import type { Run } from "./shore";
 import rules from "./shore.json" with { type: "json" };
 import { shallows, STRIDE } from "./shallows";

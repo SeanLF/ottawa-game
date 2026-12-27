@@ -3,10 +3,10 @@ import * as THREE from "three";
 import { detailLevel } from "../detail/settings";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { CELL, HALF, patch, uni } from "../core";
+import { CELL, HALF, patch, uni } from "../core/core";
 import { once } from "../people/once";
 import { AGAIN, packed } from "../packed/packed";
-import type { Pixels } from "../pixels";
+import type { Pixels } from "../draw/pixels";
 import {
   Bed,
   hash,

@@ -1,6 +1,6 @@
 import { drive, type Engine, locked } from "../player/drive.ts";
 import type { Motion } from "../player/move.ts";
-import { offBoxes } from "../room.ts";
+import { offBoxes } from "../core/room.ts";
 import type { Spot } from "./lanes.ts";
 
 /** Something as long and wide as a car: `dx`, `dy` is the way its nose points, `v` how fast it goes that way. */

@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { patch } from "../core";
+import { patch } from "../core/core";
 import { type Course, track } from "./course.ts";
 
 const ACROSS = 10,

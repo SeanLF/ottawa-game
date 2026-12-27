@@ -1,8 +1,8 @@
 import { trained } from "../skills";
 import { lights } from "../chrome/lights";
-import { me, uni } from "../core";
-import { happen, onHappen } from "../happens.ts";
-import type { Order, Person } from "../folk";
+import { me, uni } from "../core/core";
+import { happen, onHappen } from "../core/happens.ts";
+import type { Order, Person } from "../people/folk";
 import type { Board } from "../games/board";
 import { patience } from "./chase.ts";
 import {
@@ -19,7 +19,7 @@ import {
   termOf,
   titled,
 } from "./end.ts";
-import { input } from "../controls.ts";
+import { input } from "../core/controls.ts";
 import { lineOf, type Moment } from "./lines.ts";
 import { note, see, show } from "../chrome/view";
 import { ahead, CLEAN, did, eased, fades, pass, reason, tally, waits, witnessed } from "./leaves.ts";
@@ -50,11 +50,11 @@ import { ate, harm, health, healed, hearts, nipped, struck, WHOLE } from "./heal
 import type { Site } from ".";
 import { crouched } from "../player/crouch.ts";
 import type { whistle } from "./whistle.ts";
-import { past } from "../past";
+import { past } from "../core/past";
 import { purse } from "../purse";
 import { courtFor, type Dock, dockOf, ready, sits, stepsOf } from "../inside/justice.ts";
 import { kit } from "../shops/kit.ts";
-import { world } from "../world";
+import { world } from "../core/world";
 import { life as lives } from "../life";
 import { type Ending, sentenced, table as aging } from "../life/rules.ts";
 import { saves } from "../saves";

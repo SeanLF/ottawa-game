@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { clearOf, farFromWalls, wallsNear } from "../room.ts";
+import { clearOf, farFromWalls, wallsNear } from "../core/room.ts";
 import { bars, footway, gateOf, slim, stones, walk, WINCH } from "./crossing.ts";
 import type { Row } from "./locks.ts";
 import rules from "./shore.json" with { type: "json" };

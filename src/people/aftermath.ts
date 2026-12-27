@@ -1,11 +1,11 @@
-import { world } from "../world.ts";
+import { world } from "../core/world.ts";
 import { note } from "../chrome/view";
-import { me, uni } from "../core";
+import { me, uni } from "../core/core";
 import { solemn } from "../emotes/answers";
-import type { Folk, Order, Person } from "../folk";
+import type { Folk, Order, Person } from "./folk";
 import { long } from "../games/zombies/soul.ts";
 import { isBlade } from "../melee/blades.ts";
-import { past } from "../past";
+import { past } from "../core/past";
 import { bygone, cast, type Danger, dangerOf, type Deed, type Does, lastOf, table } from "./bystanders.ts";
 import { type Harm, harmOf, mild, rises, suffers } from "./harm.ts";
 import { utters } from "./tongue.ts";

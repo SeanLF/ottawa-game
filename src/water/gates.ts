@@ -1,5 +1,5 @@
-import { raise } from "../raised";
-import { world } from "../world";
+import { raise } from "../bridge/raised";
+import { world } from "../core/world";
 import { bars, slim, stones, walk } from "./crossing.ts";
 import type { Row } from "./locks";
 

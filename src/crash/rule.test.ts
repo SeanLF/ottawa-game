@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import weights from "../weights.json" with { type: "json" };
+import weights from "../traffic/weights.json" with { type: "json" };
 import rides from "../player/rides.json" with { type: "json" };
 import { lying, placed, rests } from "./fall.ts";
 import { again, hard, meets, mended, never, ruleOf, sacred, things } from "./rule.ts";

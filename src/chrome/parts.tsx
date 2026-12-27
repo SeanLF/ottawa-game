@@ -1,4 +1,4 @@
-import { brief } from "../stats";
+import { brief } from "../page/stats";
 import { say } from "../shell/words.ts";
 import { Act } from "./act";
 import { defineRegistry, useBoundProp } from "@json-render/react";
@@ -13,8 +13,8 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import { type Climate, months } from "../calendar";
-import { input } from "../controls";
+import { type Climate, months } from "../core/calendar";
+import { input } from "../core/controls";
 import { catalog, type How } from "./catalog";
 import { Receipt } from "./receipt";
 import type { Board, End } from "../games/board.ts";
@@ -30,7 +30,7 @@ import { Card } from "./ui/card";
 import { clock, offered } from "./fields.ts";
 import { marks } from "./sight.ts";
 import { weatherLine } from "./weather.ts";
-import { world as record } from "../world";
+import { world as record } from "../core/world";
 import { Kbd } from "./ui/kbd";
 import { Skeleton } from "./ui/skeleton";
 import { Select, SelectContent, SelectItem, SelectSeparator, SelectTrigger, SelectValue } from "./ui/select";
@@ -41,7 +41,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs";
 import { Toggle } from "./ui/toggle";
 import { ToggleGroup, ToggleGroupItem } from "./ui/toggle-group";
 import { bind, note, show, useView } from "./view";
-import { weatherNow } from "../feeds.ts";
+import { weatherNow } from "../page/feeds.ts";
 
 const One = ({ kind, name }: How) => {
   if (kind === "key") return <Kbd>{name}</Kbd>;

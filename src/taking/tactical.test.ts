@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { Person } from "../folk";
+import type { Person } from "../people/folk";
 import { CUTS } from "../people/clothes.ts";
 import wardrobe from "../people/wardrobe.json" with { type: "json" };
 import { sees } from "./chase.ts";

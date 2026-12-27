@@ -1,8 +1,8 @@
 import * as THREE from "three";
-import type { Company } from "../bodies";
-import { onChip, patch } from "../core";
+import type { Company } from "../people/bodies";
+import { onChip, patch } from "../core/core";
 import { LEAFED } from "../people/clothes";
-import { sendRows } from "../rows";
+import { sendRows } from "../draw/rows";
 import { WORN } from "./mass/look.ts";
 import { BACK, cap, cape, foam, HEAD, headOf, type Shape, sizeOf } from "./mass/shapes.ts";
 

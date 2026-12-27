@@ -1,10 +1,10 @@
-import { input } from "../controls";
+import { input } from "../core/controls";
 import { offer, see, show as tell } from "../chrome/view";
-import { uni } from "../core";
+import { uni } from "../core/core";
 import { emotes } from "../emotes";
 import { sky } from "../fly/sky.ts";
 import { fits } from "../rides/needs.ts";
-import { type State, world } from "../world";
+import { type State, world } from "../core/world";
 import { owned, rows } from "./move.ts";
 import type { Player } from "./player";
 

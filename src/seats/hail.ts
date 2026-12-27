@@ -1,5 +1,5 @@
 import pace from "../transit/rules.json" with { type: "json" };
-import { shutAt } from "../shut.ts";
+import { shutAt } from "../road/shut.ts";
 import type { Spot } from "./places.ts";
 
 /** He stands still at the side of the street with free hands, and may mean what comes there: where he is and which way he looks. Null while he walks fast, rides or does something else. */

@@ -1,4 +1,4 @@
-import { type Kerb, kerbs } from "../roads.ts";
+import { type Kerb, kerbs } from "../road/roads.ts";
 import { bygone } from "./bygone.ts";
 import { inTown } from "./limits.ts";
 import { quayside } from "./dock.ts";

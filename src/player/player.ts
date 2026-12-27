@@ -6,24 +6,24 @@ import { passes } from "./room.ts";
 import * as THREE from "three";
 import type { Block } from "../city/block";
 import type { Terrain } from "../city/terrain";
-import { CELL, me, still, uni } from "../core";
-import { input } from "../controls";
-import type { Hit } from "../cursor";
-import { type Deck, deckAt, younger } from "../decks";
+import { CELL, me, still, uni } from "../core/core";
+import { input } from "../core/controls";
+import type { Hit } from "../page/cursor";
+import { type Deck, deckAt, younger } from "../bridge/decks";
 import { spiralAt, tight } from "../stairs/spirals";
 import { narrows } from "../water/gates";
 import type { Inside } from "../inside";
-import { beside } from "../landing";
+import { beside } from "../bridge/landing";
 import { brush } from "./brush";
-import { around, type Box, clearOf, type Edges, offBoxes, offPosts, type Post, wallsNear } from "../room";
-import { cheat } from "../cheat";
+import { around, type Box, clearOf, type Edges, offBoxes, offPosts, type Post, wallsNear } from "../core/room";
+import { cheat } from "../core/cheat";
 import { hush, note, see } from "../chrome/view";
-import { past } from "../past";
-import { world } from "../world";
+import { past } from "../core/past";
+import { world } from "../core/world";
 import { atCar, atPost, atWall, bumped, type Contact, type Held } from "./contact.ts";
 import { batter, taken, wears, worn } from "./taken.ts";
 import { shoved, turned as spun, type Twist } from "./shoved.ts";
-import { happen } from "../happens.ts";
+import { happen } from "../core/happens.ts";
 import {
   crouch,
   crouched,
@@ -67,9 +67,9 @@ import {
   type Wish,
   wrap,
 } from "./move.ts";
-import { raised } from "../raised";
+import { raised } from "../bridge/raised";
 import { chute } from "../icecross/chute.ts";
-import { HEAD, tall } from "../solids";
+import { HEAD, tall } from "../core/solids";
 import { inner, lidAt } from "../through";
 import { meant } from "../controls/latch.ts";
 import { geared, type Steers } from "./gear.ts";
@@ -85,7 +85,7 @@ import { sky } from "../fly/sky.ts";
 import { HELI, KINDS as JETS } from "../planes/hull.ts";
 import { jet, jets } from "../planes/jet";
 import { breaks, crafts, type Helm, next as rolled, type Run } from "../planes/run.ts";
-import { flight, passing, borrows } from "../reach.ts";
+import { flight, passing, borrows } from "../draw/reach.ts";
 import { spare } from "../detail/settings";
 import { bursts, type Into, quakes, row as blast, sizeOf, sooted } from "../planes/blast.ts";
 import { hallowed } from "../planes/alone.ts";
@@ -114,7 +114,7 @@ import { follows as jointFollows, rearOf as jointRear } from "../transit/joint";
 import { hullOf, ON_FOOT } from "./hull";
 import { eased, limps } from "./flat.ts";
 import { glide as slipped, heads as veers, icy, SEATED as SAT_BY, slips } from "./glide.ts";
-import { lost, weightOf } from "../weight.ts";
+import { lost, weightOf } from "../traffic/weight.ts";
 import { made } from "../taking/makes";
 import { health } from "../taking/health.ts";
 import { lens, rig, type Shot } from "./rig";

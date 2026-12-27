@@ -1,6 +1,6 @@
 import * as THREE from "three";
-import { company } from "../bodies";
-import { patch, uni } from "../core";
+import { company } from "../people/bodies";
+import { patch, uni } from "../core/core";
 import { DECK, pole, ski } from "../rides/planks";
 import { goers, type Habit } from "./goers";
 import type { Piste } from "./lines.ts";

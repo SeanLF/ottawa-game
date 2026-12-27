@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { upload } from "../core";
+import { upload } from "../core/core";
 import { spare, tablet } from "../detail/settings";
 
 export interface Page {

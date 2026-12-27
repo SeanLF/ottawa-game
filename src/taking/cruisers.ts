@@ -1,11 +1,11 @@
-import { me, uni } from "../core";
+import { me, uni } from "../core/core";
 import { note } from "../chrome/view";
-import type { Folk } from "../folk";
+import type { Folk } from "../people/folk";
 import { sounds } from "../games/sounds";
 import type { Net } from "../player/route.ts";
 import { sirens } from "../player/calls";
 import { recorded } from "../sound/recorded";
-import type { Ride } from "../traffic";
+import type { Ride } from "../traffic/traffic";
 import { byGrave } from "./grave.ts";
 import { aside, sees } from "./chase.ts";
 import { table } from "./posts.ts";

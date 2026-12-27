@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { me, onChip, uni } from "../core";
+import { me, onChip, uni } from "../core/core";
 import { sounds } from "../games/sounds.ts";
 import table from "./fireworks.json";
 import { inAir, KINDS, type Shell, shines, WATER } from "./fireworks";

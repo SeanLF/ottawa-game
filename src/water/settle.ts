@@ -1,6 +1,6 @@
 import type * as THREE from "three";
 import { banks, type Seat } from "../seats/places.ts";
-import { me, uni } from "../core";
+import { me, uni } from "../core/core";
 import type { Place } from "./garden";
 
 const homes = new Set<Place[]>(),

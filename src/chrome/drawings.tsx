@@ -1,6 +1,6 @@
 import { cn } from "cn";
 import { type CSSProperties, type ReactNode, useId } from "react";
-import { input } from "../controls";
+import { input } from "../core/controls";
 import { isPadKey, keyOn } from "../controls/family.ts";
 import { keyName } from "../controls/resolve.ts";
 import { cap } from "./glyphs";

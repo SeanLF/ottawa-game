@@ -1,13 +1,13 @@
 import * as THREE from "three";
 import type { Block } from "../city/block";
-import { CELL, me, name, stands } from "../core";
+import { CELL, me, name, stands } from "../core/core";
 import { spare, tablet } from "../detail/settings";
 import { stood } from "../old/stock";
 import { type Field, heightIn } from "../design/field.ts";
-import { oneCopy } from "../onecopy";
-import { drives, type Kerb, kerbs } from "../roads";
+import { oneCopy } from "../draw/onecopy";
+import { drives, type Kerb, kerbs } from "../road/roads";
 import { stationOf } from "../stations/stations.ts";
-import type { Board } from "../signboard";
+import type { Board } from "../buildings/signboard";
 import { shutBy } from "./house";
 import type { Made, Told } from "./houses.worker";
 import { learns, type Lot, placeOf, type Site, whose } from "./lot";

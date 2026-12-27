@@ -1,4 +1,4 @@
-import type { Event } from "../happens.ts";
+import type { Event } from "../core/happens.ts";
 import { counts, type Now, type When } from "./rules.ts";
 export interface Heckle {
   id: string;

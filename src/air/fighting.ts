@@ -1,8 +1,8 @@
 import { note, show } from "../chrome/view";
 import type { Duelling } from "../chrome/duel";
-import { input } from "../controls";
-import { me, uni } from "../core";
-import { happen } from "../happens.ts";
+import { input } from "../core/controls";
+import { me, uni } from "../core/core";
+import { happen } from "../core/happens.ts";
 import { sounds } from "../games/sounds";
 import { FIGHTER } from "../planes/hull.ts";
 import { type Guest, jet, jets, SMOKY } from "../planes/jet";

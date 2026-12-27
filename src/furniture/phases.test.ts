@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { afterEach, test } from "node:test";
-import rules from "../traffic.json" with { type: "json" };
+import rules from "../traffic/traffic.json" with { type: "json" };
 import { lamp, round, side, sign, turns } from "./phases.ts";
 
 const usual = { ...rules.lights },

@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { uni } from "../../core";
+import { uni } from "../../core/core";
 
 const FAR = 0.4,
   LASTS = 4,

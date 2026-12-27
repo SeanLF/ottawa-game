@@ -1,13 +1,13 @@
 import { note, see, show } from "../chrome/view";
-import { input } from "../controls";
-import { me } from "../core";
+import { input } from "../core/controls";
+import { me } from "../core/core";
 import places from "../feats/places.json" with { type: "json" };
-import type { Folk } from "../folk";
-import { happen } from "../happens.ts";
+import type { Folk } from "../people/folk";
+import { happen } from "../core/happens.ts";
 import { hold } from "../player/hold";
 import type { Player } from "../player/player";
-import type { Ride } from "../traffic";
-import { world } from "../world";
+import type { Ride } from "../traffic/traffic";
+import { world } from "../core/world";
 import { answers, solemn } from "./answers";
 import { begun, goneAt, LEAD, type Move, next, pictureAt, type Playing, rows } from "./rows.ts";
 

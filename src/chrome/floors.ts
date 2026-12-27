@@ -1,7 +1,7 @@
 import type { FilterSpecification, GeoJSONSource, LayerSpecification, Map as Chart, Marker } from "maplibre-gl";
 import type { FeatureCollection } from "geojson";
-import type { World } from "../chrome";
-import { toLngLat, toLocal } from "../frame";
+import type { World } from "../page/chrome";
+import { toLngLat, toLocal } from "../core/frame";
 import { aside, covers, drawing } from "../inside/drawing";
 import type { Plan } from "../inside/plan";
 import type { Look } from "./look";

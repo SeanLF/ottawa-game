@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import traffic from "../traffic.json" with { type: "json" };
+import traffic from "../traffic/traffic.json" with { type: "json" };
 import { heeds, rounds } from "./heed.ts";
 
 test("a horse sees whoever stands in the road, early enough to stop", () => {

@@ -1,5 +1,5 @@
 import proj4 from "proj4";
-import type { Frame } from "../frame";
+import type { Frame } from "../core/frame";
 
 const flat = proj4("+proj=utm +zone=18 +ellps=GRS80 +units=m +no_defs");
 /** From longitude and latitude to metres east and north of the middle of the city. */

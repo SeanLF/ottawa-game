@@ -1,8 +1,8 @@
 import { z } from "zod";
-import flow from "../flow.json" with { type: "json" };
-import light from "../light.json" with { type: "json" };
-import months from "../months.json" with { type: "json" };
-import traffic from "../traffic.json" with { type: "json" };
+import flow from "../traffic/flow.json" with { type: "json" };
+import light from "../sky/light.json" with { type: "json" };
+import months from "../core/months.json" with { type: "json" };
+import traffic from "../traffic/traffic.json" with { type: "json" };
 
 const between = (low: number, high: number) => z.number().min(low).max(high),
   unit = between(0, 1),

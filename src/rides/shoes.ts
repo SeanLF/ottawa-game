@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { dark, dress, type figure } from "../player/figure";
-import { past } from "../past";
+import { past } from "../core/past";
 import { boot, HIGH } from "./boot";
 
 export type Feet = Record<"l" | "r", { bone: number; at: [number, number, number] }>;

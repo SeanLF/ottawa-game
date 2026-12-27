@@ -1,13 +1,13 @@
 import * as THREE from "three";
 import { type Block, maskOf } from "../city/block";
-import { CELL, me, patch, uni } from "../core";
+import { CELL, me, patch, uni } from "../core/core";
 import { packed } from "../packed/packed";
 import { banks } from "../seats/places.ts";
-import { skies } from "../skies";
-import { world } from "../world";
+import { skies } from "../sky/skies";
+import { world } from "../core/world";
 import { children } from "./children";
 import { crewOf, type Hand } from "./crew.ts";
-import { warm } from "../slush";
+import { warm } from "../winter/slush";
 import { benches } from "./bench";
 import { type Bench, BENCH, type Fixtures, fixturesIn } from "./fixtures.ts";
 import { DYE, ice } from "./ice";

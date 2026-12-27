@@ -26,12 +26,12 @@ const server = await createServer({
   load = (path) => server.ssrLoadModule(path);
 const THREE = await import("three");
 THREE.DefaultLoadingManager.setURLModifier((url) => (url.startsWith("/") ? SERVER + url : url));
-const { CELL, floats, me, name } = await load("/src/core.ts"),
+const { CELL, floats, me, name } = await load("/src/core/core.ts"),
   { pool } = await load("/src/player/wet.ts"),
   { terrain } = await load("/src/city/terrain.ts"),
-  { deckAt, lay } = await load("/src/decks.ts"),
-  { folk } = await load("/src/folk.ts"),
-  { walks } = await load("/src/roads.ts");
+  { deckAt, lay } = await load("/src/bridge/decks.ts"),
+  { folk } = await load("/src/people/folk.ts"),
+  { walks } = await load("/src/road/roads.ts");
 const bytes = (code) => Uint8Array.from(atob(code), (c) => c.charCodeAt(0)),
   blocks = new Map(),
   missing = new Set(),

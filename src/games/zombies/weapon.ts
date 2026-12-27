@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { uni } from "../../core";
+import { uni } from "../../core/core";
 import type { Hold } from "../../player/hold";
 import { type GunId, guns, rolled, slid, sprung } from "./guns.ts";
 import { EDGED, endsOf, gleams, SHINES } from "../../melee/edge.ts";

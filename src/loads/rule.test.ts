@@ -4,7 +4,7 @@ import * as R from "@dimforge/rapier3d-compat";
 import { tileOf } from "../physics/floor.ts";
 import type { Engine } from "../physics/groups.ts";
 import { stage } from "../physics/world.ts";
-import weights from "../weights.json" with { type: "json" };
+import weights from "../traffic/weights.json" with { type: "json" };
 import { boxOf, comes, forgotten, isLow, loads, looks, numbers, piecesOf, spares, touches, weighs } from "./rule.ts";
 
 const E = ((R as unknown as { default?: Engine }).default ?? R) as Engine;

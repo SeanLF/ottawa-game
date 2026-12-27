@@ -1,5 +1,5 @@
-import type { Outline } from "../around";
-import type { Raised } from "../raised";
+import type { Outline } from "../core/around";
+import type { Raised } from "../bridge/raised";
 import { BOARD, OAK } from "../water/kinds.ts";
 import { beam, type Heap } from "../water/sweep.ts";
 import { LEVEL, QUAY, sides, wharfAt } from "./dock.ts";

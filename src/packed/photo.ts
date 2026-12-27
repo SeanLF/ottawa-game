@@ -1,8 +1,8 @@
 import * as THREE from "three";
-import { onChip, opaque, upload } from "../core";
+import { onChip, opaque, upload } from "../core/core";
 import { spare, tablet } from "../detail/settings";
-import { free } from "../onecopy";
-import { packedLevels } from "../pixels";
+import { free } from "../draw/onecopy";
+import { packedLevels } from "../draw/pixels";
 
 /** A photo from the city's data, packed in the page when the chip can read ASTC, at a quarter of the memory. */
 export const photo = async (src: string, size = 0): Promise<THREE.Texture> => {

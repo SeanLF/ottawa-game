@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { type Shape, shapeOf } from "../modelled";
+import { type Shape, shapeOf } from "../buildings/modelled";
 
 interface Run {
   from: number;

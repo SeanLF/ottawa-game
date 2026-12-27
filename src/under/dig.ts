@@ -1,5 +1,5 @@
-import { cellOf } from "../cells.ts";
-import { facet, type Spot } from "../drape.ts";
+import { cellOf } from "../core/cells.ts";
+import { facet, type Spot } from "../bridge/drape.ts";
 
 /** One underpass of the map, as the city server gives it: floor, roof and walls, the portals, and its tunnels. */
 export interface Sheet {

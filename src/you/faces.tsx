@@ -1,7 +1,7 @@
 import { cn } from "cn";
 import { useSyncExternalStore } from "react";
 import { Sf } from "../chrome/glyphs";
-import { world } from "../world";
+import { world } from "../core/world";
 import { ones } from "./people.ts";
 import { pure, ready } from "./recipe.ts";
 

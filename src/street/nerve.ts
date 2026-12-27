@@ -1,4 +1,4 @@
-import { type Kind, SILENT } from "../alarm.ts";
+import { type Kind, SILENT } from "../traffic/alarm.ts";
 import table from "./nerves.json" with { type: "json" };
 
 /** What a driver or cyclist does: `starts` is the first fright with both brakes, `leaves` means he stops, gets off and runs, `left` is the ride without him. */

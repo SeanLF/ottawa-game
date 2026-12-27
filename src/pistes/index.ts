@@ -1,7 +1,7 @@
 import * as THREE from "three";
-import { me, patch, uni } from "../core";
-import { skies } from "../skies";
-import { world } from "../world";
+import { me, patch, uni } from "../core/core";
+import { skies } from "../sky/skies";
+import { world } from "../core/world";
 import { covered, finer, near, pieces, type Piste, sideways, unpacked } from "./lines.ts";
 import { rolls } from "./ride.ts";
 import { rollers } from "./rollers";

@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import { onChip, uni } from "../core";
+import { onChip, uni } from "../core/core";
 import { caped } from "../fly/caped.ts";
 import { wrap } from "../people/gaze.ts";
 import { MINE } from "../people/mine.ts";

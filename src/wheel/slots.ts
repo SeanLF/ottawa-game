@@ -8,7 +8,7 @@ import { GUNS, isGun } from "../games/zombies/guns.ts";
 import { MOVES } from "../emotes/rows.ts";
 import { type ArmId, BLADES, isArm } from "../melee/blades.ts";
 import rides from "../player/rides.json" with { type: "json" };
-import { shape, type State } from "../state.ts";
+import { shape, type State } from "../core/state.ts";
 import table from "./wheel.json" with { type: "json" };
 
 const HANDS = ["empty", ...GUNS, ...BLADES] as const;

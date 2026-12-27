@@ -1,4 +1,4 @@
-import { apart } from "../junction.ts";
+import { apart } from "../road/junction.ts";
 import { type Path, spot } from "./timetable.ts";
 
 /** Those that a shot or a blow can meet. */

@@ -1,4 +1,4 @@
-import type { Sign } from "../../signs.ts";
+import type { Sign } from "../../buildings/signs.ts";
 import stalls from "../stalls.json" with { type: "json" };
 import table from "./crews.json" with { type: "json" };
 

@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { patch } from "../../core";
+import { patch } from "../../core/core";
 import { toned } from "../../melee/shapes.ts";
 import { soft } from "../../rides/parts.ts";
 import { type Gift, sizeAt } from "./drops.ts";

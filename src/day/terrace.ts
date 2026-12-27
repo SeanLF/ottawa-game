@@ -1,9 +1,9 @@
 import type * as THREE from "three";
-import { company } from "../bodies";
-import { me } from "../core";
+import { company } from "../people/bodies";
+import { me } from "../core/core";
 import { banks } from "../seats/places.ts";
-import { skies } from "../skies";
-import { world } from "../world";
+import { skies } from "../sky/skies";
+import { world } from "../core/world";
 import { lingers } from "./doors";
 import { day } from "./index";
 import { type Seat, seated, type Table } from "./seated";

@@ -1,6 +1,6 @@
 import * as THREE from "three";
-import type { Edges } from "../../room.ts";
-import type { Solid } from "../../solids.ts";
+import type { Edges } from "../../core/room.ts";
+import type { Solid } from "../../core/solids.ts";
 
 const LONG = 2.4,
   HIGH = 1.05,

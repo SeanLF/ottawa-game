@@ -1,12 +1,12 @@
 import * as THREE from "three";
-import { CELL, patch } from "../core";
+import { CELL, patch } from "../core/core";
 import { fallen, lawn, mown } from "../green/lawn";
 import { WET, WETTED } from "../neon/shader";
 import { FIELDS } from "../old/fields";
 import { TOWN, townly } from "../old/limits";
 import type { Roads } from "../old/ground";
 import { EARTH, GROUND, RELIEF } from "../old/shader";
-import { slush } from "../slush";
+import { slush } from "../winter/slush";
 import { away, close } from "./near";
 import { shoulder, shoulderBody, shoulderHead } from "./shoulder";
 import { slope } from "./slope";

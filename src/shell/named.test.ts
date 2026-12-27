@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as THREE from "three";
 import { bodiesOf, bodyAt, nameOf } from "./named.ts";
-import type { Sign } from "../signs.ts";
+import type { Sign } from "../buildings/signs.ts";
 
 const signs: Sign[][] = [
   [

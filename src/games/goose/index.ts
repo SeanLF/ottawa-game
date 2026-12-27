@@ -1,13 +1,13 @@
 import * as T from "three";
-import { ask, still } from "../../core";
+import { ask, still } from "../../core/core";
 import { lights } from "../../chrome/lights";
 import { hush, offer } from "../../chrome/view";
-import { happen } from "../../happens.ts";
+import { happen } from "../../core/happens.ts";
 import doorSize from "../../inside/doors.json";
 import { openOf, outOf, sideOf, spotOf } from "../../inside/lanes";
 import { purse } from "../../purse";
 import { money } from "../../purse/rules.ts";
-import { world } from "../../world";
+import { world } from "../../core/world";
 import type { Board } from "../board";
 import type { Module } from "../index";
 import { type Goal, goals } from "../shared/goal.ts";

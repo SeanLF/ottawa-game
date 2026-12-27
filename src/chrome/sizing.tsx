@@ -1,7 +1,7 @@
 import { cn } from "cn";
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
-import { input } from "../controls";
+import { input } from "../core/controls";
 import { Act, Mark } from "./act";
 import { ease } from "./ease.ts";
 import { Card } from "./ui/card";
@@ -9,8 +9,8 @@ import { Switch } from "./ui/switch";
 import { PadGlyph, Sf } from "./glyphs";
 import { logos } from "../controls/family.ts";
 import { show, useView } from "./view";
-import { PUBLIC } from "../ways.ts";
-import { world } from "../world";
+import { PUBLIC } from "../core/ways.ts";
+import { world } from "../core/world";
 import words from "./welcome.json" with { type: "json" };
 
 const card = "pointer-events-auto gap-0 rounded-2xl shadow-lift ring-0";

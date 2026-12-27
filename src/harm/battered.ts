@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { uni } from "../core";
+import { uni } from "../core/core";
 import { type Harm, rows } from "./harm.ts";
 
 /** Row by row for each car: broken windows, open ones and count, where the loose bumpers begin, then two places for each dent. */

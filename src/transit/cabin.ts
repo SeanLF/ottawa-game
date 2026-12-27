@@ -1,8 +1,8 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { uni } from "../core";
+import { uni } from "../core/core";
 import { offered } from "../seats/places.ts";
-import { dry } from "../snowfall";
+import { dry } from "../winter/snowfall";
 import type { Section } from "./coach";
 import { type Block, type Ends, INSIDE, JOINT, LID, lining, NOSE, type Paint } from "./lining.ts";
 import { CAB, FLOOR, polesOf, TOP } from "./seats.ts";

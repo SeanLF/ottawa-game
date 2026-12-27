@@ -1,5 +1,5 @@
 import looks from "../parts/looks.json" with { type: "json" };
-import type { Board, Tint } from "../signboard.ts";
+import type { Board, Tint } from "../buildings/signboard.ts";
 import type { Hole } from "./opening.ts";
 import type { Face } from "./shape.ts";
 

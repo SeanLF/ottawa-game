@@ -1,6 +1,6 @@
-import { alarm } from "../alarm.ts";
-import type { Order, Person } from "../folk";
-import { uni } from "../core";
+import { alarm } from "../traffic/alarm.ts";
+import type { Order, Person } from "../people/folk";
+import { uni } from "../core/core";
 
 const RUNS = 3.4,
   CALMS = 25,

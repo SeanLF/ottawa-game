@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { character, commit, fitted } from "./store.ts";
-import { restored } from "../state.ts";
+import { restored } from "../core/state.ts";
 import { ready, settled } from "../you/recipe.ts";
 import {
   added,

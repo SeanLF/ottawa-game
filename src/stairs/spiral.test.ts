@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { clearOf } from "../room.ts";
+import { clearOf } from "../core/room.ts";
 import { pointAt, railings, type Spiral, stepOn, tightAt } from "./spiral.ts";
 
 const s: Spiral = {

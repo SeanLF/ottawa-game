@@ -1,10 +1,10 @@
 import * as THREE from "three";
-import type { Company } from "../bodies";
-import { patch, uni } from "../core";
+import type { Company } from "../people/bodies";
+import { patch, uni } from "../core/core";
 import { toss } from "../people/clothes";
 import table from "../people/riders.json";
 import { shellOf, skulls } from "../player/helmet";
-import { chosen } from "../riders";
+import { chosen } from "../traffic/riders";
 import { boot, HIGH } from "../rides/boot";
 import type { Clip, Spot } from "./goers";
 

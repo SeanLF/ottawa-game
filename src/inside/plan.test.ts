@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { clearOf } from "../room.ts";
+import { clearOf } from "../core/room.ts";
 import { closing, on, opened, type Plan, type Point, type Room, rules, type Segment } from "./plan.ts";
 
 const box = (x0: number, y0: number, x1: number, y1: number) => ({

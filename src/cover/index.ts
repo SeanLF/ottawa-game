@@ -1,7 +1,7 @@
 import { say, words } from "../shell/words.ts";
 import { filled, lineFor } from "./line.ts";
 import lines from "./lines.json";
-import { way } from "../ways.ts";
+import { way } from "../core/ways.ts";
 
 const KEY = "view",
   LAST = "line",

@@ -1,9 +1,9 @@
 import type * as THREE from "three";
-import { CELL, me, name, uni } from "../core";
-import { drives } from "../roads";
-import type { Post } from "../room";
-import { world } from "../world";
-import { oldWave, past } from "../past";
+import { CELL, me, name, uni } from "../core/core";
+import { drives } from "../road/roads";
+import type { Post } from "../core/room";
+import { world } from "../core/world";
+import { oldWave, past } from "../core/past";
 import { keeps } from "../old/look.json";
 import { covers } from "./covers";
 import { fenced } from "../courts/yards";

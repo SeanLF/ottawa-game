@@ -1,8 +1,8 @@
 import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { company } from "../bodies";
-import { uni } from "../core";
+import { company } from "../people/bodies";
+import { uni } from "../core/core";
 import { footed, rules } from "../old/drawn.ts";
 import { type Team, teams } from "../old/teams";
 import { MINE } from "../people/mine.ts";
@@ -12,7 +12,7 @@ import { type Figure, figure } from "../player/figure";
 import { hold } from "../player/hold";
 import { type Wheels, wrap } from "../player/move.ts";
 import { taken } from "../player/taken.ts";
-import { garage, packed, type Vehicle } from "../wheels";
+import { garage, packed, type Vehicle } from "../traffic/wheels";
 import { nodded } from "./knock.ts";
 
 const SMOOTH = 8,

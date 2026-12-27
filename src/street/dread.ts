@@ -1,4 +1,4 @@
-import { alarm } from "../alarm.ts";
+import { alarm } from "../traffic/alarm.ts";
 
 interface Spot {
   x: number;

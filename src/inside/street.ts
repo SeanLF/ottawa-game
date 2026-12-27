@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import type { Block } from "../city/block";
-import { me, uni } from "../core";
+import { me, uni } from "../core/core";
 import { draws } from "../day/busy.ts";
 import { day } from "../day/index";
 import { table as hours } from "../day/shape.ts";
@@ -11,7 +11,7 @@ import { outlines } from "../houses/outline.ts";
 import { standing } from "../houses/lot.ts";
 import { banks } from "../seats/places.ts";
 import { versionOf } from "../cities/city";
-import { layers, world } from "../world";
+import { layers, world } from "../core/world";
 import { apart } from "./blueprint";
 import type { Piece } from "./furnish";
 import { type Guest, placing, seatsOf } from "./guests";

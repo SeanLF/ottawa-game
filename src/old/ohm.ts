@@ -3,7 +3,7 @@
  * node src/old/ohm.ts <Overpass answer, "out tags geom"> <frame.json, as the city server answers /frame> <folder with the blocks of the city, t33_*.json> > src/old/ohm.json
  */
 import { existsSync, readFileSync } from "node:fs";
-import { bent } from "../bent.ts";
+import { bent } from "../core/bent.ts";
 import { pool } from "../player/wet.ts";
 import { levelled } from "./bank.ts";
 import { aside, ordered } from "./yard.ts";

@@ -1,9 +1,9 @@
-import { me } from "../core";
-import { alarm } from "../alarm.ts";
+import { me } from "../core/core";
+import { alarm } from "../traffic/alarm.ts";
 import { note } from "../chrome/view";
-import { happen } from "../happens.ts";
-import { world } from "../world";
-import type { Box } from "../room";
+import { happen } from "../core/happens.ts";
+import { world } from "../core/world";
+import type { Box } from "../core/room";
 import type { Fly } from "../fly/flight.ts";
 import { type Alone, alone } from "./alone.ts";
 import { type Blast, type Flames, type Into, sizeOf, type Soot } from "./blast.ts";

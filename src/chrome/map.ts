@@ -1,11 +1,11 @@
-import type { World } from "../chrome";
-import { input } from "../controls";
-import { northOffset } from "../frame";
+import type { World } from "../page/chrome";
+import { input } from "../core/controls";
+import { northOffset } from "../core/frame";
 import type { chart } from "./chart";
 import type { Plan } from "./places";
 import type { Travel } from "./travel";
 import { type MapSize, note, see, show } from "./view";
-import { world as playing } from "../world.ts";
+import { world as playing } from "../core/world.ts";
 
 export const sized =
   "w-(--w) h-(--h) data-[map=small]:[--w:12.25rem] data-[map=small]:[--h:8.25rem] data-[map=near]:[--w:19.5rem] data-[map=near]:[--h:13.75rem] low:data-[map=small]:[--w:9rem] low:data-[map=small]:[--h:6rem] data-[map=large]:[--w:min(55rem,var(--wide))] data-[map=large]:[--h:min(38.75rem,calc(var(--tall)-3.75rem-var(--foot)-var(--under)))] compact:data-[map=large]:[--w:100vw]! compact:data-[map=large]:[--h:100dvh]! max-sm:data-[map=small]:[--w:7.75rem] max-sm:data-[map=small]:[--h:6.5rem] max-sm:data-[map=near]:[--w:12.5rem] max-sm:data-[map=near]:[--h:10rem]";

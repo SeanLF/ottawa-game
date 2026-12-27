@@ -1,6 +1,6 @@
 import * as THREE from "three";
-import { uni } from "../core";
-import { clouds } from "../plume";
+import { uni } from "../core/core";
+import { clouds } from "../traffic/plume";
 
 const EACH = 14,
   REACH = 2600;

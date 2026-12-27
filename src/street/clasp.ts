@@ -1,4 +1,4 @@
-import type { Order } from "../folk";
+import type { Order } from "../people/folk";
 
 /** Up to this pace a parent keeps the child by the hand, in m/s. Faster than that both run side by side. */
 const HANDS = 2.4,

@@ -1,6 +1,6 @@
 import * as T from "three";
-import { company } from "../../bodies";
-import { me } from "../../core";
+import { company } from "../../people/bodies";
+import { me } from "../../core/core";
 import { WORN } from "../../people/clothes";
 import uniforms from "../../taking/drivers.json";
 import { flash } from "./flash.ts";

@@ -1,4 +1,4 @@
-import climate from "../months.json" with { type: "json" };
+import climate from "../core/months.json" with { type: "json" };
 import places from "./places.json" with { type: "json" };
 import rules from "./rinks.json" with { type: "json" };
 import { yards } from "../courts/yards.ts";

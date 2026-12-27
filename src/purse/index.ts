@@ -1,7 +1,7 @@
 import { post } from "../chrome/toasts.ts";
-import { onHappen } from "../happens.ts";
-import { newId } from "../id.ts";
-import { past } from "../past";
+import { onHappen } from "../core/happens.ts";
+import { newId } from "../core/id.ts";
+import { past } from "../core/past";
 import {
   balance,
   type Book,

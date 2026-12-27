@@ -1,8 +1,8 @@
 import { note } from "../chrome/view";
-import { me, uni } from "../core";
+import { me, uni } from "../core/core";
 import { solemn } from "../emotes/answers";
-import type { Folk, Order, Person } from "../folk";
-import { past } from "../past";
+import type { Folk, Order, Person } from "../people/folk";
+import { past } from "../core/past";
 import { utters } from "../people/tongue.ts";
 import { type Costumed, notice, notices, type Outfit, rests } from "./costumes.ts";
 import { outfitOf } from "./recipe.ts";

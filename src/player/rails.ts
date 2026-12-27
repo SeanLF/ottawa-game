@@ -1,6 +1,6 @@
-import { abutments } from "../abutment.ts";
-import type { Deck } from "../decks";
-import { across, parapets } from "../parapet.ts";
+import { abutments } from "../bridge/abutment.ts";
+import type { Deck } from "../bridge/decks";
+import { across, parapets } from "../bridge/parapet.ts";
 
 type Part = Pick<Deck, "rings" | "truss" | "roads" | "open">;
 type Spot = readonly [x: number, y: number, z: number, ...rest: number[]];

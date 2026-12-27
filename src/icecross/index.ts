@@ -1,12 +1,12 @@
 import type * as THREE from "three";
-import { me, uni } from "../core";
+import { me, uni } from "../core/core";
 import { day } from "../day";
 import { type Motion, wrap } from "../player/move.ts";
-import { input } from "../controls";
-import { past } from "../past";
+import { input } from "../core/controls";
+import { past } from "../core/past";
 import { boxOf, kept } from "../rinks/ice";
 import { openIce } from "../water/life";
-import { world } from "../world";
+import { world } from "../core/world";
 import { chute, type Lane } from "./chute.ts";
 import { track } from "./course.ts";
 import { type Racer, racer, skates } from "./skate.ts";

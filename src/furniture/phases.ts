@@ -1,4 +1,4 @@
-import rules from "../traffic.json" with { type: "json" };
+import rules from "../traffic/traffic.json" with { type: "json" };
 
 export type Lamp = "red" | "amber" | "green";
 export type Sign = "walk" | "hurry" | "wait";

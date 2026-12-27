@@ -1,4 +1,4 @@
-import type { Light, Rgb } from "../light.ts";
+import type { Light, Rgb } from "../sky/light.ts";
 
 export interface Zone {
   x: number;

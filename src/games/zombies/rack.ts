@@ -5,7 +5,7 @@ import type { Body, Part, Blow, Triple } from "./gun.ts";
 import type { noise } from "./noise.ts";
 import type { View } from "..";
 import { barOn } from "../../player/arms.ts";
-import { world } from "../../world";
+import { world } from "../../core/world";
 import { shooter, type Town } from "./shooter";
 
 interface Range<T> {

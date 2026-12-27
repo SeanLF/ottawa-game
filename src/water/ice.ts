@@ -1,6 +1,6 @@
 import { ASHLAR, BOARD, CANVAS, LAMP, OAK, PAINT } from "./kinds.ts";
 import { placed, type Stop, wide } from "./lane.ts";
-import type { Post } from "../room.ts";
+import type { Post } from "../core/room.ts";
 import rules from "./life.json" with { type: "json" };
 import { beam, BOTH, face, FROST, type Heap, ICE, ICE_TODAY, type Spot } from "./sweep.ts";
 

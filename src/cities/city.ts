@@ -1,10 +1,10 @@
 import { z } from "zod";
-import type { Climate } from "../calendar";
-import type { Light } from "../light";
+import type { Climate } from "../core/calendar";
+import type { Light } from "../sky/light";
 import type { Factors } from "../neon/rules";
 import neon from "../neon/look.json" with { type: "json" };
 import bygone from "../old/look.json" with { type: "json" };
-import type { State } from "../state";
+import type { State } from "../core/state";
 import cyberpunk from "./cyberpunk.json" with { type: "json" };
 import old from "./old.json" with { type: "json" };
 import solarpunk from "./solarpunk.json" with { type: "json" };

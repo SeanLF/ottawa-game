@@ -1,15 +1,15 @@
 import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { keepOut } from "../around";
-import { company } from "../bodies";
-import { me, patch, uni } from "../core";
+import { keepOut } from "../core/around";
+import { company } from "../people/bodies";
+import { me, patch, uni } from "../core/core";
 import { vapour } from "../parts/vapour";
-import { past } from "../past";
-import { raise } from "../raised";
+import { past } from "../core/past";
+import { raise } from "../bridge/raised";
 import { openIce } from "../water/life";
-import { garage, packed, type Vehicle } from "../wheels";
-import { world } from "../world";
+import { garage, packed, type Vehicle } from "../traffic/wheels";
+import { world } from "../core/world";
 import { footed } from "./drawn.ts";
 import { FUNNEL, type Made, shape } from "./fleet";
 import {

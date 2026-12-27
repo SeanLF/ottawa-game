@@ -12,8 +12,8 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import { cheat } from "../cheat.ts";
-import type { PadKey } from "../controls";
+import { cheat } from "../core/cheat.ts";
+import type { PadKey } from "../core/controls";
 import type { Ware } from "../shops/rules.ts";
 import { Bag, Balance, Mine } from "../shops/tile";
 import { skills } from "../skills";
@@ -37,7 +37,7 @@ import {
 } from "../wheel";
 import { reads, up } from "./credits.ts";
 import { pages, type Slot } from "../wheel/slots.ts";
-import { world } from "../world";
+import { world } from "../core/world";
 import { factsOf } from "./facts.ts";
 import { Sf } from "./glyphs";
 import { Game, You } from "./game";

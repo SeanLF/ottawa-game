@@ -1,8 +1,8 @@
 import * as THREE from "three";
-import { uni } from "../core";
+import { uni } from "../core/core";
 import { recorded } from "../sound/recorded.ts";
 import { sounds } from "../games/sounds.ts";
-import { clouds } from "../plume";
+import { clouds } from "../traffic/plume";
 import { type Blast, type Flames, piece, row, type Soot } from "./blast.ts";
 
 const MOST = 4,

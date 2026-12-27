@@ -1,4 +1,4 @@
-import type { Folk, Order, Person } from "../folk";
+import type { Folk, Order, Person } from "../people/folk";
 
 /** Whoever walks by stops, turns to the band and listens. Some film it, and when the music is over some clap. Written by the band, read by the crowd. */
 const LESSON = "cheers-1",

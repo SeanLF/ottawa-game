@@ -1,6 +1,6 @@
-import { cellOf } from "../cells.ts";
-import type { Edges } from "../room.ts";
-import { GAP, HEAD, type Solid, WAIST } from "../solids.ts";
+import { cellOf } from "../core/cells.ts";
+import type { Edges } from "../core/room.ts";
+import { GAP, HEAD, type Solid, WAIST } from "../core/solids.ts";
 import type { Piece } from "./stack.ts";
 
 const CELL = 16,

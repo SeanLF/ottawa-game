@@ -1,5 +1,5 @@
-import { alarm } from "../alarm.ts";
-import { me } from "../core";
+import { alarm } from "../traffic/alarm.ts";
+import { me } from "../core/core";
 import { sounds } from "../games/sounds.ts";
 import { type Heard, recorded } from "./recorded.ts";
 

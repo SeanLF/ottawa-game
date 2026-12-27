@@ -1,4 +1,4 @@
-import type { Post } from "../room.ts";
+import type { Post } from "../core/room.ts";
 
 export type Tree = Post & { skirt?: number };
 const PUSH = 11,

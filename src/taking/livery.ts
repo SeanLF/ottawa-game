@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { oneDrawing } from "../onecopy";
+import { oneDrawing } from "../draw/onecopy";
 import raw from "./guards.json" with { type: "json" };
 
 type Id = keyof typeof raw.cars;

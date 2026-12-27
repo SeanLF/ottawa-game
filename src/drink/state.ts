@@ -1,4 +1,4 @@
-import { uni } from "../core";
+import { uni } from "../core/core";
 import { rows, type Vehicle } from "../player/move.ts";
 import { until } from "../taking/custody.ts";
 import { filled, type Glass, late, lateBy, passed, SOBER, table } from "./rules.ts";

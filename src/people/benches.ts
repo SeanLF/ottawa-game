@@ -1,11 +1,11 @@
 import type * as THREE from "three";
-import { company } from "../bodies";
-import { me } from "../core";
+import { company } from "./bodies";
+import { me } from "../core/core";
 import { day } from "../day";
-import { past } from "../past";
+import { past } from "../core/past";
 import { banks, type Seat, SITS } from "../seats/places.ts";
-import { skies } from "../skies";
-import { layers, world } from "../world";
+import { skies } from "../sky/skies";
+import { layers, world } from "../core/world";
 import { chillOf } from "./clothes.ts";
 import { kindFor } from "./habits.ts";
 import { benchesOf, type Rester, resting } from "./resting.ts";

@@ -11,7 +11,7 @@ import { brookOf, groveOf, KERB, type Reach, type Tree, WATER } from "./grove";
 import { due, type Island, laid, search } from "./islands";
 import { planted } from "./plants";
 import { ground } from "./rounds";
-import { world } from "../world";
+import { world } from "../core/world";
 import type { Put as Lay, Work } from "./ready";
 
 const NEAR = 55,

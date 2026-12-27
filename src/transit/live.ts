@@ -1,7 +1,7 @@
 import { fits, fresh } from "./pace.ts";
 import rules from "./rules.json" with { type: "json" };
 import { nearest, type Path, type Trip, when } from "./timetable.ts";
-import { PUBLIC } from "../ways.ts";
+import { PUBLIC } from "../core/ways.ts";
 
 export interface Report {
   x: number;

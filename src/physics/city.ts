@@ -1,6 +1,6 @@
-import { me, uni } from "../core";
-import type { Folk, Person } from "../folk";
-import { heft } from "../weight.ts";
+import { me, uni } from "../core/core";
+import type { Folk, Person } from "../people/folk";
+import { heft } from "../traffic/weight.ts";
 import { his as takesOfHis, learns, takesOf } from "../getup/takes.ts";
 import { fallen, type Fallen, scene, type Thrown } from "./fallen.ts";
 import { himself } from "./himself.ts";

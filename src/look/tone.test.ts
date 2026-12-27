@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import moods from "../light.json" with { type: "json" };
-import type { Rgb } from "../light";
+import moods from "../sky/light.json" with { type: "json" };
+import type { Rgb } from "../sky/light";
 import { heavens, luma, widen } from "./tone.ts";
 
 const spots = (light: number, open = 255) =>

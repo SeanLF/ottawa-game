@@ -1,5 +1,5 @@
 import type * as THREE from "three";
-import { company } from "../bodies";
+import { company } from "../people/bodies";
 import { goers, type Habit } from "./goers";
 import type { Piste } from "./lines.ts";
 import { shod } from "./shod";

@@ -1,7 +1,7 @@
 import { among } from "../cities/city.ts";
 import { z } from "zod";
-import type { Event, What } from "../happens.ts";
-import { WHAT } from "../happens.ts";
+import type { Event, What } from "../core/happens.ts";
+import { WHAT } from "../core/happens.ts";
 
 const what = z.enum(Object.keys(WHAT) as [What, ...What[]]);
 const when = z.strictObject({

@@ -1,4 +1,4 @@
-import { cellOf } from "../cells.ts";
+import { cellOf } from "../core/cells.ts";
 import type { Sheet } from "../under/dig.ts";
 
 /** A house with a way through it, as the city server gives it: the clear room under the ceiling z, and the wider strip where nobody meets a wall. */

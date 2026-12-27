@@ -1,10 +1,10 @@
 import { Vector3, type PerspectiveCamera } from "three";
 import { post } from "../chrome/toasts.ts";
-import { me } from "../core";
+import { me } from "../core/core";
 import { honours } from "../feats";
 import { walled } from "../player/cover.ts";
-import type { Edges } from "../room.ts";
-import { layers } from "../world";
+import type { Edges } from "../core/room.ts";
+import { layers } from "../core/world";
 import { meeting, meetings } from "./costumes.ts";
 import { longEnough, looking, since, visible } from "./meets.ts";
 

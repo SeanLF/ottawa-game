@@ -1,7 +1,7 @@
 import { TODAY } from "../cities/city";
 import * as THREE from "three";
-import { patch } from "../core";
-import { sky } from "../facade.glsl.js";
+import { patch } from "../core/core";
+import { sky } from "../buildings/facade.glsl.js";
 import { LAMPS, lamps, LIT } from "./lamps";
 import type { World } from "./rows";
 

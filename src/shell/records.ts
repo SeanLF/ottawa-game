@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { STYLES } from "../state.ts";
+import { STYLES } from "../core/state.ts";
 import { apart, find, idle, isTable, shapes, type Tables, tuned } from "./tables.ts";
 
 const metre = z.number().min(-32768).max(32768),

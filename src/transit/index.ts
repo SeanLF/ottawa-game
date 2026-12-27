@@ -1,11 +1,11 @@
 import { balks } from "../taking/oath";
 import { shutToday } from "../events/mass/areas";
 import * as THREE from "three";
-import { alarm } from "../alarm.ts";
-import { me, still, uni } from "../core";
-import { apart } from "../junction";
-import { past } from "../past";
-import { flow, layers, world } from "../world";
+import { alarm } from "../traffic/alarm.ts";
+import { me, still, uni } from "../core/core";
+import { apart } from "../road/junction";
+import { past } from "../core/past";
+import { flow, layers, world } from "../core/world";
 import { blinds, lines } from "./blinds";
 import { type Coach, coach, type Look, type Section } from "./coach";
 import kinds from "./kinds.json" with { type: "json" };

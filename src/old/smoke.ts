@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { me, uni } from "../core";
+import { me, uni } from "../core/core";
 import { smoke as look } from "./look.json";
 import type { Home } from "./town";
 

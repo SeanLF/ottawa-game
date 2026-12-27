@@ -1,6 +1,6 @@
 import { pick } from "../cities/city.ts";
 import { z } from "zod";
-import type { State } from "../world.ts";
+import type { State } from "../core/world.ts";
 import raw from "./lines.json" with { type: "json" };
 
 const all = z.array(z.string().min(1).max(84)).min(1),

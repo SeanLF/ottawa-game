@@ -15,7 +15,7 @@ out, page = pathlib.Path(sys.argv[1]), sys.argv[2]
 held = slot(WORKSHOP)
 signal.alarm(88)
 READ = """async (name) => {
-  const THREE = await import('/node_modules/three/build/three.module.js').catch(() => null), { drawers } = await import('/src/rides/index.ts'), { rows } = await import('/src/player/move.ts'), { me } = await import('/src/core.ts'), { shown } = { shown: (o) => { for (let q = o; q; q = q.parent) if (!q.visible) return false; return true; } };
+  const THREE = await import('/node_modules/three/build/three.module.js').catch(() => null), { drawers } = await import('/src/rides/index.ts'), { rows } = await import('/src/player/move.ts'), { me } = await import('/src/core/core.ts'), { shown } = { shown: (o) => { for (let q = o; q; q = q.parent) if (!q.visible) return false; return true; } };
   const [ride, dream] = name.split(' '), kids = [], scene = { add: (...all) => kids.push(...all), remove() {} };
   me.dream = dream ? 1 : 0;
   const draw = await drawers[rows[ride].draw](scene, rows[ride]), pose = { x: 0, y: 0, z: 0, face: 0, lean: 0, ahead: 0, down: 0, jolt: 0, nod: 0, beat: 0, stop: 1, on: null, bend: 0, line: 0, under: () => 0 };

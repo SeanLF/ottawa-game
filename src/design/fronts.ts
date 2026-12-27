@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { CELL, HALF, lots, me, patch, uni } from "../core";
+import { CELL, HALF, lots, me, patch, uni } from "../core/core";
 import { paintingOn } from "../drawn/gables";
 import { banks, type Seat } from "../seats/places.ts";
 import { low, type Placed, street, type Wall } from "./compose";

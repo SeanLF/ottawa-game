@@ -1,4 +1,4 @@
-import { type Edges, type Post, wallsNear } from "../room.ts";
+import { type Edges, type Post, wallsNear } from "../core/room.ts";
 import { met, over, STOREY } from "../player/storey.ts";
 
 /** What the player asks the city at a place, as a list that a test or the page can fill. */

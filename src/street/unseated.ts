@@ -1,6 +1,6 @@
-import type { Folk, Person } from "../folk";
+import type { Folk, Person } from "../people/folk";
 import type { Body } from "../games/zombies/gun.ts";
-import type { Parked, Ride, Traffic } from "../traffic";
+import type { Parked, Ride, Traffic } from "../traffic/traffic";
 
 /** How much higher he sits than he would stand, how far he leans over the bars, and where the bicycle comes to lie beside him, in metres. */
 const SADDLE = 0.12,

@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { me, uni } from "../core";
+import { me, uni } from "../core/core";
 import { MINE } from "../people/mine.ts";
 import { type Act, figure } from "../player/figure";
 import { masked } from "../player/headless.ts";

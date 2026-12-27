@@ -1,8 +1,8 @@
-import { aside } from "../news";
+import { aside } from "../page/news";
 import type { Asked, Change, City } from "./records";
 import type { Fate } from "./outbox";
 import { evolve, nothing } from "./records";
-import { PUBLIC } from "../ways.ts";
+import { PUBLIC } from "../core/ways.ts";
 
 const AGAIN = 5000,
   QUIET = 40000,

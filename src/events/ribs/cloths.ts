@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { patch } from "../../core";
+import { patch } from "../../core/core";
 import { unpack } from "../../packed/packed";
 import table from "./crews.json";
 import { CLOTH, cornerOf, FACE, sheetOf } from "./face";

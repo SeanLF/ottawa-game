@@ -1,5 +1,5 @@
 import { offWall } from "../shell/owner.ts";
-import type { Sign } from "../signs.ts";
+import type { Sign } from "../buildings/signs.ts";
 
 /** Metres: the map of the roofs holds him up to 1.9 m before some of these walls. */
 const REACH = 2.5;

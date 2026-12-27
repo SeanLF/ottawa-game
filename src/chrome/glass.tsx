@@ -1,13 +1,13 @@
 import { cn } from "cn";
 import { type PointerEvent, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { input } from "../controls";
-import { me } from "../core";
+import { input } from "../core/controls";
+import { me } from "../core/core";
 import { sky } from "../fly/sky.ts";
 import { jet } from "../planes/jet.ts";
 import { calls } from "../player/calls.ts";
 import { crouched } from "../player/crouch.ts";
 import { type Ride, rows } from "../player/move.ts";
-import { world } from "../world";
+import { world } from "../core/world";
 import { slotsOf, wheel } from "../wheel";
 import { pictureOf } from "../wheel/pictures";
 import { Sf } from "./glyphs";

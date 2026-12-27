@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { uni } from "../core";
+import { uni } from "../core/core";
 import look from "./look.json";
 import { AIR, neonField, neonWaveUniforms } from "./shader";
 

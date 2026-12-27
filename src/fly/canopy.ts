@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { uni } from "../core";
+import { uni } from "../core/core";
 import type { Riding } from "../player/cycle";
 import { tinted } from "../rides/parts";
 import { spread } from "./chute.ts";

@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { sunWay } from "../core";
+import { sunWay } from "../core/core";
 import { develop, LAYERS, levels, STEP, WIDE } from "./shaders";
 import { stored } from "./probes";
 

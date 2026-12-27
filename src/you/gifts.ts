@@ -1,5 +1,5 @@
 import { honours } from "../feats";
-import { world } from "../world";
+import { world } from "../core/world";
 import { given } from "./recipe.ts";
 
 /** An outfit he has just earned goes on at once. */

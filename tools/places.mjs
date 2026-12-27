@@ -1,5 +1,5 @@
 /**
- * Puts the triangles of a landmark in the order of the place they stand at, so that src/landmarks.ts, which cuts a model up by that order,
+ * Puts the triangles of a landmark in the order of the place they stand at, so that src/buildings/landmarks.ts, which cuts a model up by that order,
  * gets pieces that stand together and can be left out when nobody looks there: node tools/places.mjs <in.glb> <out.glb> [metres of a place]
  * Nothing else changes: the same corners, colours, parts and order of the parts.
  */
@@ -10,7 +10,7 @@ import { MeshoptDecoder, MeshoptEncoder } from "meshoptimizer";
 
 const [from, to, wide = "16"] = process.argv.slice(2),
   SIDE = Number(wide),
-  /** As MOST in src/landmarks.ts. */ PIECE = 16_000;
+  /** As MOST in src/buildings/landmarks.ts. */ PIECE = 16_000;
 await Promise.all([MeshoptDecoder.ready, MeshoptEncoder.ready]);
 const io = new NodeIO()
   .registerExtensions(ALL_EXTENSIONS)

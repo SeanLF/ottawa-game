@@ -1,9 +1,9 @@
 import * as THREE from "three";
-import { type Held, rowsOf } from "../batch";
+import { type Held, rowsOf } from "../draw/batch";
 import type { Block } from "../city/block";
-import { patch } from "../core";
-import { past } from "../past";
-import { raise } from "../raised";
+import { patch } from "../core/core";
+import { past } from "../core/past";
+import { raise } from "../bridge/raised";
 import { byBlock, sheet } from "../water/sheet.ts";
 import { built } from "../water/stone.ts";
 import { surface } from "../water/surface.ts";

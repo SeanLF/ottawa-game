@@ -1,12 +1,12 @@
 import { lights } from "../chrome/lights";
 import { covered } from "../player/cover.ts";
 import { crouched } from "../player/crouch.ts";
-import { me, uni } from "../core";
-import { happen } from "../happens.ts";
+import { me, uni } from "../core/core";
+import { happen } from "../core/happens.ts";
 import { byGrave } from "./grave.ts";
 import { atPeace } from "./peace.ts";
-import type { Folk, Order, Person } from "../folk";
-import { past } from "../past";
+import type { Folk, Order, Person } from "../people/folk";
+import { past } from "../core/past";
 import { REINED } from "../people/gait.ts";
 import { headingTo } from "../people/steer";
 import table from "../people/wardrobe.json" with { type: "json" };

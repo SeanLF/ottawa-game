@@ -11,11 +11,11 @@ import { Popover, PopoverContent, PopoverTrigger } from "../chrome/ui/popover";
 import { Switch } from "../chrome/ui/switch";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../chrome/ui/tooltip";
 import { show, useFrame, useView } from "../chrome/view";
-import { input } from "../controls";
+import { input } from "../core/controls";
 import { live } from "./live";
 import { enough } from "./records";
 import { details, PIN, SENT, tell, unsent } from "./tell.ts";
-import { PUBLIC } from "../ways.ts";
+import { PUBLIC } from "../core/ways.ts";
 import { sent as gone } from "./mine.ts";
 import { since } from "../chrome/said.ts";
 

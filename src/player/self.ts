@@ -1,6 +1,6 @@
 import { bytesOf } from "../packed/binary";
 import * as THREE from "three";
-import { AGAIN } from "../bodies";
+import { AGAIN } from "../people/bodies";
 import { emotes } from "../emotes";
 import { type Mixer, mixer, type Sheet } from "../emotes/mixer.ts";
 import { much, rows as moves } from "../emotes/rows.ts";
@@ -16,7 +16,7 @@ import type { Drawer } from "./cycle";
 import { type Act, type Figure, figure } from "./figure";
 import { gait, MOVES, type Name, pace, shown as steps, STEPS } from "./gait.ts";
 import { rows, type Vehicle } from "./move.ts";
-import { me as body } from "../core";
+import { me as body } from "../core/core";
 import { crouch, crouched, slopes } from "./crouch.ts";
 import { icy } from "./glide.ts";
 import { type Croucher, croucher, type Sheet as Bent } from "./croucher.ts";
