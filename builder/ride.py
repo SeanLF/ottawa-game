@@ -14,9 +14,7 @@ from multiprocessing import get_context
 
 import numpy as np
 
-HERE = pathlib.Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE))
-ROOT = HERE.parent
+from home import HERE, ROOT
 RUNS, RIDES, META = ROOT / "runs", HERE / "rides", ROOT / "meta"
 FIRST = "sQHwy6-3hHhokMXLSBdBnQ"
 ZIP = "https://huggingface.co/datasets/deansmile123/msls/resolve/main/images_vol_2.zip"

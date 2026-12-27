@@ -243,7 +243,7 @@ def fewer(lanes,total):
     return out
 def tracked(spines,half=1.55,least=12):
     at=np.concatenate([p["at"] for p in spines]); normal=np.concatenate([p["normal"] for p in spines]); cut=np.cumsum([0]+[len(p["s"]) for p in spines]); mouth=np.concatenate([p["mouth"] for p in spines]); kerb=[np.concatenate([p["kerb"][side] for p in spines]) for side in(0,1)]; T=cKDTree(at); room=[np.full(len(at),np.inf) for _ in range(2)]
-    for e in json.loads((ROOT.parents[1]/"data/paths.json").read_text())["elements"]:
+    for e in json.loads((DATA/"paths.json").read_text())["elements"]:
         t=e.get("tags",{})
         if e["type"]!="way" or "geometry" not in e or t.get("highway")!="cycleway" or t.get("tunnel") not in(None,"no") or t.get("bridge") not in(None,"no"): continue
         q=shapely.LineString(np.array(local([[g["lon"],g["lat"]] for g in e["geometry"]]))); n=int(q.length)

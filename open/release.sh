@@ -7,7 +7,7 @@ new=$(grep -oE 'assets/index-[^"]*\.js' dist-public/index.html | head -1)
 build=$(echo "$new" | sed 's/^assets\/index-//; s/\.js$//')
 # Types, every test and one page opened in the engine of Safari: nothing goes online before all three are fine.
 [ -z "$(git status --porcelain)" ] || { echo "not committed" >&2; exit 1; }
-L=$(mktemp -d); PORT=8396; GROW=${GROW:-$(cd ../../grow && pwd)}
+L=$(mktemp -d); PORT=8396; GROW=${GROW:-${OTTAWA_WORKSHOP:-$HOME/Developer/ottawa-workshop}/grow}
 npx tsc --noEmit >"$L/tsc" 2>&1 && touch "$L/ok-tsc" &
 # The roads and stations are tested against the real city, so its data is served for as long as the tests run.
 (node src/server/serve.ts "$GROW" dist-public/index.html 8397 >"$L/city" 2>&1 & city=$!

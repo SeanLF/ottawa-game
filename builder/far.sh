@@ -1,3 +1,3 @@
 #!/bin/sh
-cd /Users/sean/Developer/ottawa-workshop/grow || exit 1
-exec uv run --no-project --offline --python 3.13 --with rasterio --with scipy --with opencv-python-headless --with shapely --with pyproj --with pillow==13.0.0 --with numpy --with overturemaps python far.py "$@"
+cd "$(dirname "$0")" || exit 1
+exec sh py.sh far.py "$@"

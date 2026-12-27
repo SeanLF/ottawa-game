@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { rolldown } from "rolldown";
 
-const CITY = process.env.CITY ?? "http://127.0.0.1:8318", GROW = new URL("../../../grow/", import.meta.url), WAYS = 250, WALK = 4;
+const CITY = process.env.CITY ?? "http://127.0.0.1:8318", GROW = new URL("../builder/", import.meta.url), WAYS = 250, WALK = 4;
 const none = { getItem: () => null, setItem() {}, removeItem() {} }, fetched = globalThis.fetch;
 const blank = () => new Proxy(function () {}, { get: (_, k) => (k === Symbol.toPrimitive ? () => "" : k === "style" || k === "dataset" ? {} : blank()), apply: () => blank(), set: () => true });
 Object.assign(globalThis, { location: { search: "", hash: "", pathname: "/", origin: CITY }, sessionStorage: none, localStorage: none, matchMedia: () => ({ matches: false, addEventListener() {} }), document: blank(), window: globalThis, addEventListener() {}, innerWidth: 1440, innerHeight: 810, devicePixelRatio: 1, fetch: (path, more) => fetched(String(path).startsWith("/") ? CITY + path : path, more) });

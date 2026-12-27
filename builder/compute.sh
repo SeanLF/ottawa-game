@@ -1,7 +1,7 @@
 #!/bin/sh
 cd "$(dirname "$0")" || exit 1
 export BRIDGES="${BRIDGES:-cache/bridges29.json}"
-P="nice -n 10 uv run --no-project --offline --python 3.13 --with rasterio --with scipy --with opencv-python-headless --with shapely --with pyproj --with pillow==13.0.0 --with numpy python"
+P="sh py.sh"
 date +%T
 $P frozen.py start || exit 1
 $P -c "import sys; sys.argv=['x','signals']; import furniture,signals; s=furniture.kept('signals',signals.signals); print('signals',{k:len(v) for k,v in s.items()})" || exit 1

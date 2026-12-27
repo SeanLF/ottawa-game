@@ -15,4 +15,5 @@ rides
 *.zip
 out/
 net/node_modules
-city/
+.venv
+city

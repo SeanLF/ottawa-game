@@ -1,7 +1,7 @@
 import collections,csv,datetime,functools,io,json,math,os,threading,time,urllib.request,zipfile,zoneinfo,numpy as np,shapely,shapely.ops
-from land import AG,HERE,local
+from land import AG,DATA,HERE,local
 import drives,trains
-REACH=2450; STEP=4.; OFFSIDE=1.7; REPO=HERE.parents[2]; ZIP=HERE/"gtfs/gtfs.zip"; moved=collections.Counter(); DAYS="monday tuesday wednesday thursday friday saturday sunday".split()
+REACH=2450; STEP=4.; OFFSIDE=1.7; ZIP=HERE/"gtfs/gtfs.zip"; moved=collections.Counter(); DAYS="monday tuesday wednesday thursday friday saturday sunday".split()
 def table(z,name): return csv.DictReader(io.TextIOWrapper(z.open(name+".txt"),"utf-8-sig"))
 def services(calendar,changes,day):
     s=day.strftime("%Y%m%d"); on={c["service_id"] for c in calendar if c["start_date"]<=s<=c["end_date"] and c[DAYS[day.weekday()]]=="1"}
@@ -19,7 +19,7 @@ def num(v,other):
 def network():
     ways=[w[:9]+[np.reshape(w[9:],(-1,2))] for w in json.loads(drives.drives())["ways"] if w[6]>=0]; seen=set()
     for name in("roads","local"):
-        for e in json.loads((REPO/f"data/{name}.json").read_text())["elements"]:
+        for e in json.loads((DATA/f"{name}.json").read_text())["elements"]:
             t=e.get("tags",{}); bus=t.get("highway")=="busway" or "yes" in(t.get("bus"),t.get("psv")) or "designated" in(t.get("bus"),t.get("psv"))
             under=t.get("tunnel") not in(None,"no")
             if e["type"]!="way" or e["id"] in seen or "geometry" not in e or not under and (not bus or t.get("access") not in("no","private") and t.get("highway") in drives.SPEED): continue

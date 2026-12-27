@@ -22,7 +22,7 @@ def main(out):
     kept = []
     for kind, x, y, r in sorted(found, key=lambda s: -s[3]):
         if np.hypot(x, y) < REACH and all(k != kind or np.hypot(x - a, y - b) > max(20, q) for k, a, b, q in kept): kept.append((kind, float(x), float(y), float(r)))
-    stalls = [(r["x"], r["y"]) for r in json.loads((HERE.parent / "lanes/lead/src/placed/rows.json").read_text()) if r["model"].startswith("stall_")]
+    stalls = [(r["x"], r["y"]) for r in json.loads((HERE.parent / "src/placed/rows.json").read_text()) if r["model"].startswith("stall_")]
     for x, y in stalls:
         if all(k != "market" or np.hypot(x - a, y - b) > 40 for k, a, b, _ in kept): kept.append(("market", x, y, 10.0))
     kept.sort(key=lambda s: (s[0], round(s[1])))

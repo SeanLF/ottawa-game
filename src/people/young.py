@@ -2,7 +2,7 @@ import json
 import pathlib
 import sys
 
-GROW = pathlib.Path(__file__).resolve().parents[4] / "grow"
+GROW = pathlib.Path(__file__).resolve().parents[2] / "builder"
 sys.path.insert(0, str(GROW))
 import folk
 

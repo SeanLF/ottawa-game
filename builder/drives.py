@@ -1,7 +1,7 @@
 import json,math,functools,collections,pickle,numpy as np,shapely
 from scipy.spatial import cKDTree
-from land import HERE,ROOT,local
-REACH=2900; REPO=ROOT.parents[1]; FILE=HERE/"cache/st1_drives.json"; SPEED={"motorway":90,"motorway_link":55,"trunk":70,"trunk_link":50,"primary":50,"primary_link":45,"secondary":50,"secondary_link":40,"tertiary":45,"tertiary_link":40,"unclassified":40,"residential":35,"living_street":15}
+from land import DATA,HERE,local
+REACH=2900; FILE=HERE/"cache/st1_drives.json"; SPEED={"motorway":90,"motorway_link":55,"trunk":70,"trunk_link":50,"primary":50,"primary_link":45,"secondary":50,"secondary_link":40,"tertiary":45,"tertiary_link":40,"unclassified":40,"residential":35,"living_street":15}
 TURNS={"left":1,"through":2,"right":4}
 RANK={"motorway":5,"motorway_link":4,"trunk":5,"trunk_link":4,"primary":4,"primary_link":3,"secondary":3,"secondary_link":2,"tertiary":2,"tertiary_link":1,"unclassified":1,"residential":1,"living_street":0}
 @functools.lru_cache(1)
@@ -13,7 +13,7 @@ def line(p,off,a,b):
     s=p["s"]; t=np.unique(np.r_[a,s[(s>a)&(s<b)],b]); v=lambda q: np.interp(t,s,q); return np.c_[v(p["at"][:,0]),v(p["at"][:,1])]+np.c_[v(p["normal"][:,0]),v(p["normal"][:,1])]*v(off)[:,None]
 def tracks(ids,head):
     ways={}; used=collections.Counter()
-    for e in json.loads((REPO/"data/paths.json").read_text())["elements"]:
+    for e in json.loads((DATA/"paths.json").read_text())["elements"]:
         t=e.get("tags",{})
         if e["type"]=="way" and "geometry" in e and t.get("tunnel") in(None,"no") and (t.get("highway")=="cycleway" or t.get("highway")=="path" and t.get("bicycle") in("designated","yes")): ways[e["id"]]=e
     keep=[]

@@ -176,7 +176,7 @@ def doors():
     return [s.coords[0] for i,t,s in known() if t.get("entrance") not in(None,"no","garage") and s.geom_type=="Point"]
 @functools.lru_cache(1)
 def others():
-    home=ROOT/"web/src/placed"; models=json.loads((home/"models.json").read_text()); out=[]
+    home=HERE.parent/"src/placed"; models=json.loads((home/"models.json").read_text()); out=[]
     for r in json.loads((home/"rows.json").read_text()):
         m=models[r["model"]]; wide,_,deep=r["size"] if isinstance(r["size"],list) else [r["size"]]*3; city={"both":0,"today":1,"solarpunk":2}[r["world"]]
         if m.get("wide"): out.append((r["x"],r["y"],m["wide"]*max(wide,deep),city)); continue
