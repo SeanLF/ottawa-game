@@ -132,7 +132,7 @@ const grain = (g, dice) => {
 };
 
 export class Piece {
-  parts = [];
+  parts: { skin: string; g: THREE.BufferGeometry }[] = [];
   dice = lots(7);
   add(skin, shape, colour = "#ffffff", at = [0, 0, 0], turn = [0, 0, 0]) {
     const g = shape.clone(),
