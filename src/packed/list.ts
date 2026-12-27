@@ -1,6 +1,22 @@
 import kinds from "../stone/kinds.json" with { type: "json" };
 import { BARK, KINDS, LOW, TILES, TWIGS } from "../green/kinds.ts";
 
+interface PackedPage {
+  file: string;
+  mask?: string;
+  top?: number;
+}
+export interface PackedRow {
+  id: string;
+  colour: boolean;
+  size?: number;
+  fine?: boolean;
+  flip?: boolean;
+  edges?: boolean;
+  tall?: number;
+  squeeze?: number;
+  pages: PackedPage[];
+}
 const TILE = 512,
   SIDE = 1024;
 const one = (file: string, colour: boolean, flip = true, fine = false) => ({
@@ -10,7 +26,7 @@ const one = (file: string, colour: boolean, flip = true, fine = false) => ({
   fine,
   pages: [{ file: `${file}.webp` }],
 });
-export const LIST = [
+export const LIST: PackedRow[] = [
   { id: "trees-page", colour: true, size: SIDE, pages: KINDS.map((k) => ({ file: `trees/${k}-page.webp` })) },
   {
     id: "trees-way",

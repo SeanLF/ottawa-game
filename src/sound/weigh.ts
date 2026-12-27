@@ -1,24 +1,38 @@
-// @ts-nocheck
 import { spawnSync } from "node:child_process";
 import bank from "./bank.json" with { type: "json" };
 import events from "./events.json" with { type: "json" };
+import { type Clip } from "./clips.ts";
 import { bytes, floats, RATE, RAW, told } from "./ff.ts";
 import table from "./moments.json" with { type: "json" };
 
-const clips = new Map(bank.map((c) => [c.id, c])),
-  waves = new Map(),
+interface MomentRow {
+  loud: number;
+  lasts: number;
+  notes: [string, number, number, number][];
+}
+const clips = new Map<string, Clip>(bank.map((c) => [c.id, c])),
+  waves = new Map<string, Float32Array>(),
   LEVEL = -18,
   FADES = 0.3,
-  AFTER = 1;
-const wave = (id) => {
+  AFTER = 1,
+  moments = table.moments as unknown as Record<string, MomentRow>,
+  NOTES: Record<string, Record<string, number>> = table.notes;
+const clipFor = (id: string): Clip => {
+  const clip = clips.get(id);
+  if (!clip) throw new Error("no clip");
+  return clip;
+};
+const wave = (id: string) => {
   if (!waves.has(id)) {
-    const w = floats(["-i", new URL(`../../public/sounds/${clips.get(id).file}`, import.meta.url).pathname]),
+    const w = floats(["-i", new URL(`../../public/sounds/${clipFor(id).file}`, import.meta.url).pathname]),
       from = Math.max(0, w.findIndex((v) => Math.abs(v) > 0.02) - 88);
     waves.set(id, w.subarray(from));
   }
-  return waves.get(id);
+  const found = waves.get(id);
+  if (!found) throw new Error("no wave");
+  return found;
 };
-export const loudest = (mix) => {
+export const loudest = (mix: Float32Array) => {
   const { stderr } = spawnSync(
     "ffmpeg",
     ["-hide_banner", "-nostats", ...RAW, "-af", "ebur128=framelog=info", "-f", "null", "-"],
@@ -31,7 +45,7 @@ for (const [name, { clips: ids, loud }] of only === undefined
   ? []
   : Object.entries(events).filter(([n]) => n.startsWith(only)))
   for (const id of ids) {
-    const { loudness, loop } = clips.get(id),
+    const { loudness, loop } = clipFor(id),
       w = wave(id),
       gain = Math.min(1, loud * 10 ** ((LEVEL - loudness) / 20)),
       by = 20 * Math.log10(gain);
@@ -43,15 +57,15 @@ for (const [name, { clips: ids, loud }] of only === undefined
       loop ? "goes round" : `${(w.length / RATE).toFixed(2)} s`,
     );
   }
-for (const [name, { loud, lasts, notes }] of only === undefined ? Object.entries(table.moments) : []) {
+for (const [name, { loud, lasts, notes }] of only === undefined ? Object.entries(moments) : []) {
   const mix = new Float32Array(Math.ceil((Math.max(...notes.map((n) => n[2])) + lasts + AFTER) * RATE));
   for (const [instrument, pitch, at, own] of notes) {
-    const [id, base] = Object.entries(table.notes[instrument]).reduce((a, b) =>
+    const [id, base] = Object.entries(NOTES[instrument]).reduce((a, b) =>
         Math.abs(b[1] - pitch) < Math.abs(a[1] - pitch) ? b : a,
       ),
       w = wave(id),
       rate = 2 ** ((pitch - base) / 12),
-      gain = loud * own * 10 ** ((LEVEL - clips.get(id).loudness) / 20),
+      gain = loud * own * 10 ** ((LEVEL - clipFor(id).loudness) / 20),
       first = Math.round(at * RATE);
     for (let k = 0; k < lasts * RATE; k += 1) {
       const p = k * rate,

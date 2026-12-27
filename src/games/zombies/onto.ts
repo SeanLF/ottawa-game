@@ -1,13 +1,22 @@
-// @ts-nocheck
 import { Quaternion, Vector3 } from "three";
-import { rig } from "../../people/pose.ts";
+import { type Body, rig } from "../../people/pose.ts";
 
+interface Joint {
+  p: Vector3;
+  q: Quaternion;
+}
+type RecordedPose = Record<string, Joint>;
 const HANGS = 0.5,
   ZERO = new Vector3();
-const hangs = (p, s) => p.chest.q.clone().invert().multiply(p[`clavicle_${s}`].q);
-export const onto = (body) => {
+const hangs = (p: RecordedPose, s: string) => p.chest.q.clone().invert().multiply(p[`clavicle_${s}`].q);
+export const onto = (body: Body) => {
   const { of, rest, arm, start, grip } = rig(body);
-  return (p, { hangs: loose, tall, sole }, middle = ZERO, lift = 0) => {
+  return (
+    p: RecordedPose,
+    { hangs: loose, tall, sole }: { hangs: RecordedPose; tall: number; sole: number },
+    middle: Vector3 = ZERO,
+    lift = 0,
+  ) => {
     const now = start(),
       scale = rest("pelvis").y / tall,
       chain = [p.pelvis.q, p.low.q, p.mid.q, p.chest.q],
@@ -22,13 +31,14 @@ export const onto = (body) => {
       return chain[k].clone().slerp(chain[k + 1], t - k);
     });
     now.head(p.head.q);
-    for (const [s, sign] of [
+    const sides: [string, number][] = [
       ["l", 1],
       ["r", -1],
-    ]) {
+    ];
+    for (const [s, sign] of sides) {
       const clavicle = of(`clavicle_${s}`),
         upper = of(`upperarm_${s}`),
-        limb = (a, b) => p[`${b}_${s}`].p.clone().sub(p[`${a}_${s}`].p).normalize(),
+        limb = (a: string, b: string) => p[`${b}_${s}`].p.clone().sub(p[`${a}_${s}`].p).normalize(),
         [high, fore] = arm(s);
       now.turn[clavicle]
         .copy(now.turn[of("spine_05")])

@@ -1,17 +1,17 @@
-// @ts-nocheck
 import { existsSync, writeFileSync } from "node:fs";
 import { bodyOf, half, keptOf } from "../people/body.ts";
 import { elder, STROLLS } from "../people/elder.ts";
 import { MINE } from "../people/mine.ts";
 
+const isStroll = (name: string): name is keyof typeof STROLLS => name in STROLLS;
 const [out] = process.argv.slice(2),
   NAME = "me-elder-1";
 for (const file of [`${NAME}.json`, `${NAME}.bones`])
   if (existsSync(`${out}/${file}`))
     throw new Error(`${file} is there already and the page may read it: choose a new name here and in self.ts`);
 const body = bodyOf(MINE.person),
-  of = (name) => body.names.indexOf(name),
-  kept = keptOf(body.names).map(of),
+  of = (name: string) => body.names.indexOf(name),
+  kept: number[] = keptOf(body.names).map(of),
   names = kept.map((b) => body.names[b]),
   above = kept.map((b) => {
     let up = body.parents[b];
@@ -19,10 +19,11 @@ const body = bodyOf(MINE.person),
     return kept.indexOf(up);
   });
 const { pose } = elder(body),
-  rows = [],
-  act = {},
-  round = (list) => list.map((q) => +q.toFixed(5));
+  rows: number[][] = [],
+  act: Record<string, number[]> = {},
+  round = (list: number[]) => list.map((q) => +q.toFixed(5));
 for (const [name, { frames, fps, speed }] of Object.entries(STROLLS)) {
+  if (!isStroll(name)) throw new Error("no walk");
   act[name] = [rows.length, frames, fps, speed];
   for (let k = 0; k < frames; k += 1) {
     const { turn, at } = pose(name, k);
@@ -31,7 +32,7 @@ for (const [name, { frames, fps, speed }] of Object.entries(STROLLS)) {
 }
 const cells = rows.flat();
 if (cells.some((q) => !Number.isFinite(q))) throw new Error("a number is missing");
-const acts = (go) => ({
+const acts = (go: string) => ({
     wait: act[`${go}-stand`],
     go: act[go],
     slide: act[`${go}-stand`],

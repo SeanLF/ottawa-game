@@ -1,24 +1,28 @@
-// @ts-nocheck
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync } from "node:fs";
 import sharp from "sharp";
 import { bleed, masked } from "../green/pixels.ts";
 import { HOME } from "./home.ts";
-import { LIST } from "./list.ts";
+import { LIST, type PackedRow } from "./list.ts";
 
+type Picture = { data: Uint8ClampedArray; wide: number; tall: number };
 const [ktx, models, ...only] = process.argv.slice(2),
   SEEN = 100,
   WHOLE = 255;
 const home = `${models}/${HOME}`;
-const pathOf = (file) => (file.startsWith("models/") ? `${models}/${file.slice("models/".length)}` : `public/${file}`);
-const read = async ({ file, top = 0 }, { size, tall = size, flip }) => {
+const pathOf = (file: string) =>
+  file.startsWith("models/") ? `${models}/${file.slice("models/".length)}` : `public/${file}`;
+const read = async (
+  { file, top = 0 }: { file: string; top?: number },
+  { size, tall = size, flip }: Pick<PackedRow, "size" | "tall" | "flip">,
+) => {
   let picture = sharp(pathOf(file)).ensureAlpha();
-  if (size) picture = picture.extract({ left: 0, top, width: size, height: tall });
+  if (size) picture = picture.extract({ left: 0, top, width: size, height: tall ?? size });
   if (flip) picture = picture.flip();
   const { data, info } = await picture.raw().toBuffer({ resolveWithObject: true });
   return { data: new Uint8ClampedArray(data), wide: info.width, tall: info.height };
 };
-const nearness = async (pages, out, work) => {
+const nearness = async (pages: Picture[], out: string, work: string) => {
   let worst = Infinity;
   for (const [k, { data }] of pages.entries()) {
     const file = `${work}/back-${k}.png`;
@@ -56,7 +60,7 @@ for (const row of LIST) {
     continue;
   }
   const work = mkdtempSync(".try/pack/"),
-    made = [];
+    made: Picture[] = [];
   for (const page of pages) {
     const one = await read(page, row);
     if (page.mask) masked(one.data, (await read({ file: page.mask }, row)).data);
@@ -92,7 +96,9 @@ for (const row of LIST) {
     ],
     { stdio: "inherit" },
   );
-  const files = [...new Set(pages.flatMap(({ file, mask }) => [file, mask].filter(Boolean)))],
+  const files = [
+      ...new Set(pages.flatMap(({ file, mask }) => [file, mask].filter((name): name is string => Boolean(name)))),
+    ],
     was = files.reduce((sum, file) => sum + readFileSync(pathOf(file)).length, 0),
     now = statSync(out).size;
   before += was;
