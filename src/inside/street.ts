@@ -10,7 +10,7 @@ import { pours, taps } from "../drink/rules.ts";
 import { outlines } from "../houses/outline.ts";
 import { standing } from "../houses/lot.ts";
 import { banks } from "../seats/places.ts";
-import { versionOf } from "../versions";
+import { versionOf } from "../cities/city";
 import { layers, world } from "../world";
 import { apart } from "./blueprint";
 import type { Piece } from "./furnish";

@@ -182,9 +182,9 @@ import { inPool } from "./rinks/pools";
 import { rinks } from "./rinks";
 import { winter } from "./winter";
 import { end as waveEnd, front, mayStart, warmLimit } from "./wave";
-import { clockFor } from "./versions";
 import type { Neon } from "./neon";
 import type { Old } from "./old";
+import { among, atPoint, cityOf, clockFor, shows, SOLAR, TODAY, type Scene } from "./cities/city";
 import { missing } from "./old/stock";
 import { signs } from "./signs";
 import type { Town } from "./old/town";
@@ -384,18 +384,18 @@ const point = (dt: number): void => {
   mark.show(dt, h && h.far > 1.6 ? h : null);
 };
 
-world.set({ style: me.dream ? "solarpunk" : world.get().style === "solarpunk" ? "today" : world.get().style });
+world.set({ style: me.dream ? SOLAR : cityOf(world.get().style).streets === SOLAR ? TODAY : world.get().style });
 let spring: { at: number | null; lift: number; solar: boolean; until: number; root: () => THREE.Object3D | null; begin: () => void } | null = null;
 const reduce = matchMedia("(prefers-reduced-motion: reduce)");
 world.on((now, old) => {
   if (now.style === old.style) return;
-  const dream = Number(now.style === "solarpunk"), was = Number(old.style === "solarpunk"), clocked = clockFor(now, old);
+  const city = cityOf(now.style), left = cityOf(old.style), dream = Number(city.streets === SOLAR), was = Number(left.streets === SOLAR), clocked = clockFor(now, old);
   if (spring?.solar) uni.uWave.value.set(me.x, me.y, waveEnd, was);
   me.dream = was;
-  uni.uNeonEnds.value.set(Number(old.style === "cyberpunk"), Number(now.style === "cyberpunk"));
-  uni.uOld.value.y = Number(old.style === "old");
-  uni.uOld.value.z = Number(now.style === "old");
-  const root = now.style === "old" ? () => bygone?.now?.group ?? null : now.style === "cyberpunk" ? () => neon?.now?.group ?? null : () => scene;
+  uni.uNeonEnds.value.set(Number(shows(old.style, "neon")), Number(shows(now.style, "neon")));
+  uni.uOld.value.y = Number(shows(old.style, "old"));
+  uni.uOld.value.z = Number(shows(now.style, "old"));
+  const extra = city.scene, root = extra ? () => extras[extra]?.now?.group ?? null : () => scene;
   const begin = (): void => {
     if (spring !== next) return;
     const edge = uni.uFront.value;
@@ -412,20 +412,18 @@ world.on((now, old) => {
   if (curtain.phase !== "open") begin();
 });
 const AGAIN = 4000;
-let neon: { now: Neon | null } | null = null;
-const lamps = lamplight(blocks, (i, j) => stuff.now?.glows(i, j, (x, y) => beyond.now?.height(x, y) ?? null) ?? []);
-/** The lights of the neon city are fetched when he first goes there. */
-const lights = (now: number): void => {
-  if (world.get().style === "cyberpunk") neon ??= late("neon", import("./neon").then((m) => m.neon(scene, blocks, land.height)).catch((e) => { setTimeout(() => { neon = null; }, AGAIN); throw e; }));
-  neon?.now?.step(now);
-  lamps(now);
+type Extras = { neon: Neon; old: Old };
+const SCENES: { [K in Scene]: () => Promise<Extras[K]> | null } = {
+  neon: () => import("./neon").then((m) => m.neon(scene, blocks, land.height)),
+  old: () => { const { list } = stuff.now ?? {}; return list ? Promise.all([import("./old"), drives(), marked.catch(() => null)]).then(([m, { ways }]) => m.old(scene, blocks, (x, y) => deckAt(x, y) ?? land.height(x, y), list, ways)) : null; },
 };
-let bygone: { now: Old | null } | null = null;
-/** So are the lamps, poles and rails of the old one. */
-const olden = (now: number): void => {
-  const { list } = stuff.now ?? {};
-  if (world.get().style === "old" && list) bygone ??= late("old", Promise.all([import("./old"), drives(), marked.catch(() => null)]).then(([m, { ways }]) => m.old(scene, blocks, (x, y) => deckAt(x, y) ?? land.height(x, y), list, ways)).catch((e) => { setTimeout(() => { bygone = null; }, AGAIN); throw e; }));
-  bygone?.now?.step(now, uni.uNight.value);
+const extras: { [K in Scene]?: { now: Extras[K] | null } } = {};
+const lamps = lamplight(blocks, (i, j) => stuff.now?.glows(i, j, (x, y) => beyond.now?.height(x, y) ?? null) ?? []);
+/** What a city adds to the streets is fetched when he first goes there. */
+const layered = <K extends Scene>(id: K, now: number): void => {
+  const loading = cityOf(world.get().style).scene === id && !extras[id] ? SCENES[id]() : null;
+  if (loading) extras[id] = late(id, loading.catch((e) => { setTimeout(() => { delete extras[id]; }, AGAIN); throw e; })) as (typeof extras)[K];
+  extras[id]?.now?.step(now, uni.uNight.value);
 };
 const turn = () => { world.set({ style: next(STYLES, world.get().style) }); };
 if (!me.dream) uni.uWave.value.set(me.x, me.y, 0, 1);
@@ -493,7 +491,7 @@ const LOST = 700, again = (): void => { if (document.hidden) document.addEventLi
 renderer.domElement.addEventListener("webglcontextlost", () => { if (handheld) blinded(); if (handheld && !document.hidden) shrinks(); window.setTimeout(again, LOST); });
 
 const paint = (now: number, longer = 1): void => {
-  if (!me.indoors && spring?.at !== null) neon?.now?.reflect(camera);
+  if (!me.indoors && spring?.at !== null) extras.neon?.now?.reflect(camera);
   const town = (eye: THREE.PerspectiveCamera) => { seen.render(scene, eye, now, longer); };
   if (indoor) indoor.draw(town); else town(camera);
 };
@@ -564,7 +562,7 @@ const optional = (ahead: { x: number; y: number }, look: (x: number, y: number) 
   const flying = slots.some(({ set, found }) => set?.fly === "jet" || found?.some((make) => aircraft.has(make)));
   const skating = slots.some(({ set }) => set?.ride === "skis" || set?.ride === "inline");
   const nearbyAir = look(...FIELD) < limits.airfieldNear || fighters.some(([x, y]) => look(x, y) < limits.helipadNear)
-    || helipads.some(({ at: [x, y], cities }) => cities.includes(style) && look(x, y) < limits.helipadNear);
+    || helipads.some(({ at: [x, y], cities }) => among(cities, style) && look(x, y) < limits.helipadNear);
   if (!past() && (jet.now || nearbyAir || me.lift > limits.cabinHeight || flying)) void flights.ask();
   if (game === "goose") void animals.ask();
   if (ride === "skis" || ride === "inline" || skating) void groomed.ask();
@@ -727,7 +725,7 @@ if (!still) discover({ me, day: () => date().day, calm: () => world.get().game =
 remarks.begin({ crowd: () => crowd.now ?? null, calm: () => world.get().game === "none" && !takes.law.leaves() && !walker.trip() && !walker.seated() && [null, "walk", "skates", "board"].includes(walker.pose().ride) && me.lift < 3 });
 aftermath.begin({ crowd: () => crowd.now ?? null, serves: takes.law.is, push: (dx, dy) => { site.view?.push(dx, dy); }, covers: () => [...(wheels.now?.parked ?? []).filter((p) => p.car), ...(wheels.now?.rides ?? []).filter((r) => r.fleet === "cars" && r.v < 0.3)], up: takes.rises, high: takes.high, falls: tumbling.falls, wakes: tumbling.wakes });
 listens();
-const talk = murmur(), band = music(), stage = stagehand(), din = rumbles(), hisOwn = own(), breath = airs({ wet: (x, y) => land.wet(x, y) !== null, green: (x, y) => soil.under(x, y) === "bare", lamp: () => neon?.now?.close(me.x, me.y) ?? Infinity }), CYCLES = new Set<string>(["bike", "ebike", "cargo"]);
+const talk = murmur(), band = music(), stage = stagehand(), din = rumbles(), hisOwn = own(), breath = airs({ wet: (x, y) => land.wet(x, y) !== null, green: (x, y) => soil.under(x, y) === "bare", lamp: () => extras.neon?.now?.close(me.x, me.y) ?? Infinity }), CYCLES = new Set<string>(["bike", "ebike", "cargo"]);
 /** What gives way to him in the streets, and the signal of his ride. */
 const knocks = crashes({ things: () => stuff.now, pose: walker.pose, body: takes.body, level: (x, y) => levelAt(floor, x, y), out: () => !inDoors() && me.lift < 1.6 && !walker.trip() && !walker.pose().fly && !walker.seated(), rams: walker.rams, dims: (spots) => { wheels.now?.dims(spots); }, scene, throws: tumbling, warm: (things) => site.view!.warm(things), blocks: stand, homes: () => homes.up, fronts: () => indoor?.glass() ?? [], ray });
 powers.blows = (from, look) => { knocks.blown(from, look); };
@@ -776,7 +774,7 @@ const LIFE: readonly { name: string; out: boolean; part: (dt: number, out: boole
   { name: "falls", out: true, part: (dt) => { if (crowd.now) tumbling.joins(crowd.now); crashed.step(); tumbling.step(dt); loads.step(dt); ripples.step(me); } },
   { name: "wild", out: true, part: (dt) => { animals.now?.step(dt); } },
   { name: "crowd", out: true, part: (dt) => { crowd.now?.step(dt); } },
-  { name: "music", out: false, part: (_, out) => { const { style, hour, month } = world.get(); stage({ x: me.x, y: me.y, look: me.look, month: Math.round(month), day: date().day, hour, style: past() || style === "cyberpunk" ? null : me.dream > 0.5 ? "solarpunk" : "today", out: out && !walker.indoors() }); band({ style, leaves: takes.law.leaves() }); } },
+  { name: "music", out: false, part: (_, out) => { const { style, hour, month } = world.get(); stage({ x: me.x, y: me.y, look: me.look, month: Math.round(month), day: date().day, hour, style: past() || !cityOf(style).events ? null : me.dream > 0.5 ? SOLAR : TODAY, out: out && !walker.indoors() }); band({ style, leaves: takes.law.leaves() }); } },
   { name: "talk", out: true, part: (dt) => { talk(dt, indoor?.aloft() ? [] : crowd.now?.people ?? [], heard(me.x, me.y)); } },
   { name: "wheels", out: true, part: (dt) => { wheels.now?.step(dt); } },
   { name: "alarms", out: true, part: () => { rung(uni.uT.value); } },
@@ -789,7 +787,7 @@ const LIFE: readonly { name: string; out: boolean; part: (dt: number, out: boole
   { name: "air", out: true, part: (dt) => {
     lies.snow = uni.uSeason.value.x;
     const { hour, month, style } = world.get(), { snow, snowing, rain, bare } = day.air();
-    breath(dt, { x: me.x, y: me.y, look: me.look, lift: me.lift, hour, month: Math.round(month), snow, snowing, rain, bare, people: flow("people"), city: me.dream > 0.5 ? "solarpunk" : past() ? "old" : style === "cyberpunk" ? "cyberpunk" : "today" });
+    breath(dt, { x: me.x, y: me.y, look: me.look, lift: me.lift, hour, month: Math.round(month), snow, snowing, rain, bare, people: flow("people"), city: me.dream > 0.5 ? SOLAR : atPoint(style, past()) });
   } },
   { name: "flights", out: true, part: (dt) => { flights.now?.step(dt); } },
 ];
@@ -847,8 +845,8 @@ beat.start(renderer, (now) => {
   /** What he points with keeps its own time while the city runs slowly. */
   point(Math.min(0.05, raw / 1000));
   wave(dt, clock, now);
-  safe("neon", () => { lights(now); }, undefined);
-  safe("old", () => { olden(now); }, undefined);
+  safe("neon", () => { layered("neon", now); lamps(now); }, undefined);
+  safe("old", () => { layered("old", now); }, undefined);
   const up = indoor?.aloft() ? (walker.eye() ?? 0) - (land.height(me.x, me.y) ?? 0) : 0, cast = shadows.step(now, walker.eye() ?? 0, `${bare.toFixed(1)} ${doors.tide()} ${blocks.size} ${nearby} ${roofsUp()} ${put.mark()} ${props.changed()} ${knocks.mark()} ${loads.mark()} ${gardens.now?.cells.size ?? 0} ${sands.now?.changed() ?? ""}`, up), out = indoor?.look(walker.eye() ?? 0) ?? true;
   if (probe.lacks("shade")) renderer.shadowMap.needsUpdate = false;
   fit();

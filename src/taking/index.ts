@@ -1,3 +1,4 @@
+import { cityOf } from "../cities/city";
 import * as THREE from "three";
 import { met as onHis } from "../player/storey.ts";
 import { signal } from "../rides/call";
@@ -133,7 +134,7 @@ export const taking = (site: Site, buses: (x: number, y: number) => Iterable<Bus
   /** Where he would get in: the nearest point of the body, for a car is long. */
   const side = (at: Spot, dx: number, dy: number, body: { front: number; rear: number; wide: number } | null): Spot => (body ? beside(at, dx, dy, body, me) : { x: at.x, y: at.y });
   const offers = (): Prize[] => {
-    const street = site.street(), open = (model: string): boolean => model in rides.takes && (!workModel(model) || world.get().style === "today");
+    const street = site.street(), open = (model: string): boolean => model in rides.takes && (!workModel(model) || cityOf(world.get().style).works);
     return [...(street?.ready(busTake.coach.id) ? Array.from(buses(me.x, me.y), (bus) => ({ x: bus.x, y: bus.y, bus })) : []), ...(street ? [...street.rides.filter((r) => open(r.model) && (r.rider ? !r.rider.child && !rowOf(street.who(r)).spared : r.yard !== null && !r.team?.gone)).map((ride) => ({ ...side(ride, ride.dx, ride.dy, ride.rider ? null : ride), ride, ...(ride.team && { reach: rides.kerb }) })), ...street.parked.filter((s) => open(s.model) && !wrecks.has(s)).map((stands) => ({ ...side(stands, Math.cos(stands.face), Math.sin(stands.face), motorOf(stands.model)), stands }))] : []), ...site.machines().filter((m) => typeof m.his !== "function" && open(m.fleet)).map((small) => ({ ...side(small, small.dx, small.dy, small), small })), ...(site.crowd()?.herd ?? []).map((loose) => ({ x: loose.x, y: loose.y, loose }))];
   };
   /** Whether taking it here and today would be a theft that is out of the question. */
@@ -355,7 +356,7 @@ export const taking = (site: Site, buses: (x: number, y: number) => Iterable<Bus
   const brings = (out: boolean): void => {
     const asks = shelf.asks, own = asks === null ? null : shelf.of(asks) ?? firstOf(asks), street = site.street(), pose = site.pose(), says = (line: string): void => { note({ symbol: "", says: line }, SHOW * 2); };
     shelf.asks = null;
-    if (!own || !street || law.held() || (workModel(own.model) && world.get().style !== "today")) return;
+    if (!own || !street || law.held() || (workModel(own.model) && !cityOf(world.get().style).works)) return;
     if (!out) { says("Go outside first"); return; }
     if (pose.sits || offered.carried) { says("Get up first"); return; }
     if (isBoat(own.model)) {
@@ -671,7 +672,7 @@ export const taking = (site: Site, buses: (x: number, y: number) => Iterable<Bus
         keeps(rules.most, uni.uT.value);
         note({ symbol: "", says: "Not here. A soldier is buried here." }, SHOW * 4);
       }, site.free, { ground: site.ground, street: site.street, buses: site.above?.buses }); }
-      if (own && workModel(own.model) && world.get().style !== "today") world.set({ ride: "walk" });
+      if (own && workModel(own.model) && !cityOf(world.get().style).works) world.set({ ride: "walk" });
       if (own && world.get().ride !== own.ride) leave();
       last = pose;
       if (shelf.asks !== null) brings(out);
@@ -706,7 +707,7 @@ export const taking = (site: Site, buses: (x: number, y: number) => Iterable<Bus
       const sails = river.step(dt, { leaves: !minded() || past() || law.held() || !out ? 0 : young() ? Number(law.tried()) : law.leaves(), z: pose.z, face: pose.face, child: young() });
       const motor = steel, hides = !out || me.lift > 6 || (offered.carried && !sails.his) || jet.now !== null;
       /** By car they come where there are cars, for whoever is on the street. */
-      const road = cops.step(dt, { leaves: minded() && !past() && world.get().style !== "solarpunk" && !law.held() ? law.leaves() : 0, also: over.seen || above.seen || sails.seen || law.sees(), z: pose.z, sits: motor ? "car" : pose.ride ? "light" : "foot", heavy: weightOf(pose.ride), body: bodyOf((pose.ride ?? "walk") as Vehicle), face: pose.face, vx: pose.goes?.x ?? 0, vy: pose.goes?.y ?? 0, gone: hides, seen: noticed }), all = { seen: over.seen || above.seen || wing.seen || sails.seen || road.seen || road.told || (gun?.known() ?? false), knows: road.knows, hits: over.hits, arrows: [...over.arrows, ...above.arrows, ...wing.arrows, ...sails.arrows, ...road.arrows], held: sails.held ?? road.held };
+      const road = cops.step(dt, { leaves: minded() && !past() && cityOf(world.get().style).police.car && !law.held() ? law.leaves() : 0, also: over.seen || above.seen || sails.seen || law.sees(), z: pose.z, sits: motor ? "car" : pose.ride ? "light" : "foot", heavy: weightOf(pose.ride), body: bodyOf((pose.ride ?? "walk") as Vehicle), face: pose.face, vx: pose.goes?.x ?? 0, vy: pose.goes?.y ?? 0, gone: hides, seen: noticed }), all = { seen: over.seen || above.seen || wing.seen || sails.seen || road.seen || road.told || (gun?.known() ?? false), knows: road.knows, hits: over.hits, arrows: [...over.arrows, ...above.arrows, ...wing.arrows, ...sails.arrows, ...road.arrows], held: sails.held ?? road.held };
       if (minded()) law.step(dt, { looks, above: all, siege: gun?.siege() ?? null, here: here !== null, speed: pose.speed, riding: pose.ride !== null, carried: offered.carried || !!pose.sits, inside: jet.now !== null || (own !== null && rows[own.ride].engine !== undefined), robbed: robbed.angry() }); else law.drop(dt);
       const spots = [...over.spots, ...above.spots, ...wing.spots, ...sails.spots, ...road.spots];
       if (spots.length || flown.length) { lights.now = [...lights.now.filter((l) => !flown.includes(l)), ...spots]; flown = spots; }

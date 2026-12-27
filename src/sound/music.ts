@@ -20,7 +20,7 @@ import { around, away, back, bans, type List, loves, type Mode, MODES, shelf, ty
 const song = z.strictObject({ id: z.string().regex(/^[a-z0-9-]+$/), title: z.string().min(1), author: z.string().min(1), /** Its rights are not sure everywhere, so it plays on this Mac only. */ home: z.literal(true).optional() }), songs = z.array(song).transform((all) => all.filter((s) => !PUBLIC || !s.home)).pipe(z.array(song).min(1));
 const AIR = z.object({ stations: z.array(z.object({ id: z.string().regex(/^[a-z0-9]+$/), name: z.string(), says: z.string(), from: z.url(), loud: z.number().positive(), /** Refuses a browser that asks it directly. */ home: z.literal(true).optional() })).min(1) }).parse(onair).stations.filter((s) => !PUBLIC || !s.home);
 type Own = Exclude<List, "live" | "favourites">;
-export const lists: Record<Own, z.infer<typeof songs>> = z.strictObject({ today: songs, solarpunk: songs, cyberpunk: songs, old: songs, chase: songs, oldchase: songs }).parse(raw);
+export const lists = z.record(z.string(), songs).parse(raw) as Record<Own, z.infer<typeof songs>>;
 export const onAir: readonly { id: string; name: string; says: string }[] = AIR;
 /** Every song by its id, with the list it came from. */
 export const byId = new Map(Object.entries(lists).flatMap(([list, all]) => all.map((s) => [s.id, { ...s, list: list as Own }] as const)));

@@ -1,3 +1,4 @@
+import { among, cityOf, SOLAR } from "./cities/city";
 import { modelOf } from "./packed/binary";
 import { laidAt } from "./city/laid";
 import * as THREE from "three";
@@ -77,7 +78,7 @@ const both = ({ cities }: Pick<Mark, "cities">) => !cities || cities.length === 
 const goneAt = (mark: Mark): number => {
   const { only } = mark, { style } = world.get();
   if (!only) return both(mark) ? 0 : dreamAt(mark.mx, mark.my);
-  return only.includes(style) && style !== "solarpunk" ? 0 : only.includes("solarpunk") ? 1 - dreamAt(mark.mx, mark.my) : 1;
+  return among(only, style) && cityOf(style).streets !== SOLAR ? 0 : only.includes(SOLAR) ? 1 - dreamAt(mark.mx, mark.my) : 1;
 };
 /** An old landmark is one of many: its fine model shows only close by, its far one is part of the flock. */
 /** With low detail the lighter form of tools/middle.mjs takes over from here; otherwise the fine one stays for as long as before. */
@@ -207,7 +208,7 @@ export const landmarks = async (scene: THREE.Scene) => {
   }
   pierceMore([...ways, ...list.flatMap((m) => m.through ?? [])]);
   quieten(list);
-  const rings = list.flatMap((m) => (m.only?.includes("old") ? [] : m.walls ?? [])), boxes = rings.map((r) => [...boxOf(r), r] as const), felled = list.flatMap((m) => m.felled ?? []), within = (x: number, y: number) => boxes.some(([x0, y0, x1, y1, r]) => x >= x0 && x <= x1 && y >= y0 && y <= y1 && inRing(r, x, y)), bare = [...list.flatMap((m): [number, number, number][] => (m.clear ? [[m.x, m.y, m.clear]] : [])), ...list.flatMap((m) => m.clears ?? [])], thin = (trees: Float32Array, sort: Float32Array): [Float32Array, Float32Array] => {
+  const rings = list.flatMap((m) => (m.only?.some((id) => cityOf(id).year !== null) ? [] : m.walls ?? [])), boxes = rings.map((r) => [...boxOf(r), r] as const), felled = list.flatMap((m) => m.felled ?? []), within = (x: number, y: number) => boxes.some(([x0, y0, x1, y1, r]) => x >= x0 && x <= x1 && y >= y0 && y <= y1 && inRing(r, x, y)), bare = [...list.flatMap((m): [number, number, number][] => (m.clear ? [[m.x, m.y, m.clear]] : [])), ...list.flatMap((m) => m.clears ?? [])], thin = (trees: Float32Array, sort: Float32Array): [Float32Array, Float32Array] => {
     const free = sort.map((_, k) => Number(!within(trees[k * 6], trees[k * 6 + 1]) && !felled.some(([x, y]) => Math.hypot(x - trees[k * 6], y - trees[k * 6 + 1]) < 1) && bare.every(([x, y, r]) => Math.hypot(x - trees[k * 6], y - trees[k * 6 + 1]) > r)));
     return free.every(Boolean) ? [trees, sort] : [trees.filter((_, k) => free[Math.floor(k / 6)]), sort.filter((_, k) => free[k])];
   };

@@ -1,3 +1,4 @@
+import { among } from "../cities/city.ts";
 import { z } from "zod";
 import type { Event, What } from "../happens.ts";
 import { WHAT } from "../happens.ts";
@@ -34,7 +35,7 @@ export const both = (mine: Kept, theirs: Kept): Kept => {
 };
 const during = ([from, to]: [number, number], hour: number): boolean => (from <= to ? hour >= from && hour < to : hour >= from || hour < to);
 export const counts = (w: When, e: Event, now: Now): boolean =>
-  w.event === e.what && (!w.kinds || w.kinds.includes(e.kind)) && e.much >= (w.least ?? 0) && (!w.months || w.months.includes(now.month)) && (!w.hours || during(w.hours, now.hour)) && (!w.cities || w.cities.includes(now.city));
+  w.event === e.what && (!w.kinds || w.kinds.includes(e.kind)) && e.much >= (w.least ?? 0) && (!w.months || w.months.includes(now.month)) && (!w.hours || during(w.hours, now.hour)) && (!w.cities || among(w.cities, now.city));
 /** Made for one city alone. */
 const own = ({ cities }: When): boolean => cities?.length === 1;
 const without = <T>(all: Readonly<Record<string, T>>, id: string): Record<string, T> => Object.fromEntries(Object.entries(all).filter(([k]) => k !== id));

@@ -1,0 +1,26 @@
+{
+  "streets": "solarpunk",
+  "scene": null,
+  "year": null,
+  "engines": true,
+  "works": false,
+  "escort": false,
+  "goose": false,
+  "cabs": false,
+  "events": true,
+  "open": false,
+  "plazas": false,
+  "gunsFound": "today",
+  "police": {
+    "car": false,
+    "boat": true
+  },
+  "court": [
+    "court",
+    "court"
+  ],
+  "music": "solarpunk",
+  "chase": "chase",
+  "paper": "note",
+  "versus": "The Neighbours v. You"
+}

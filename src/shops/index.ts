@@ -1,3 +1,4 @@
+import { among, cityOf } from "../cities/city";
 import { hush, note, see, show } from "../chrome/view";
 import { input } from "../controls";
 import { me, uni } from "../core";
@@ -40,7 +41,7 @@ interface City {
   brings: (what: Place & { model: string; paint: string }) => boolean;
 }
 /** A bar shows its menu only where it pours beer; in the other cities it has its own drink, and offers that. */
-export const serves = ({ kind, name }: { kind: string; name: string }): boolean => (kind !== "bar" || world.get().style === "today") && menuOf(name) !== null;
+export const serves = ({ kind, name }: { kind: string; name: string }): boolean => (kind !== "bar" || cityOf(world.get().style).open) && menuOf(name) !== null;
 /** Offers him the shop at whose counter he stands, and that of a shop on the street as soon as he comes in, and brings the cars he bought to the door through which he leaves. */
 export const shopping = ({ mall, room, blocks, crowd, officer: serving, pours, eye, free, brings }: City): { step: (dt: number) => void } => {
   let since = 0, said = 0, here: Shop | null = null, left = 0, spoken = "", glad = 0, /** For how long he has been in this house, and -1 outside. */ inn = -1;
@@ -74,7 +75,7 @@ export const shopping = ({ mall, room, blocks, crowd, officer: serving, pours, e
   const fronts = (): Sign[] => [...blocks()].flatMap((b) => [...b.silent, ...stepsOf(b.signs)]);
   /** Before a shop without a room he is offered its menu or its goods on the pavement, while it is open. */
   const before = (): Shop | null => {
-    const front = may() && me.indoors === null && me.lift < 1 && cities.includes(world.get().style) ? doorAt(fronts(), me.x, me.y) : null, kind = front && kindOf(front[6], front[7]);
+    const front = may() && me.indoors === null && me.lift < 1 && among(cities, world.get().style) ? doorAt(fronts(), me.x, me.y) : null, kind = front && kindOf(front[6], front[7]);
     const trade = front && !kind ? doorTrade(front[7], front[6]) : null;
     if (front && trade?.door) { const { says, open } = trade.door; return !never(front[6]) && opens({ kind: { hours: hours.rooms.find((r) => r.name === open)?.room ?? 0 } }) ? { name: front[6], trade, says, door: wayOut(front, me.x, me.y) } : null; }
     if (!front || !kind || never(front[6]) || !opens({ kind })) return null;

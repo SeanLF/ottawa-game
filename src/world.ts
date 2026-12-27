@@ -2,7 +2,7 @@ import { me } from "./core";
 import flows from "./flow.json";
 import { allowed } from "./you/young.ts";
 import { restored, shape, type State } from "./state";
-import { versionOf } from "./versions";
+import { cityOf, versionOf } from "./cities/city";
 import { climate, monthOf, type Season } from "./calendar";
 
 export { shape, type State };
@@ -33,7 +33,7 @@ export const world = {
 let whole: State["layers"]["today"] | null = null, bare = state.layers.today;
 /** In the 1890s neither buses nor trains run in the streets. */
 const railless = (today: State["layers"]["today"]): State["layers"]["today"] => { if (today !== whole) { whole = today; bare = { ...today, transit: false }; } return bare; };
-export const layers = () => (me.dream ? state.layers.solarpunk : (state.style as string) === "old" ? railless(state.layers.today) : state.layers.today);
+export const layers = () => (me.dream ? state.layers.solarpunk : cityOf(state.style).engines ? state.layers.today : railless(state.layers.today));
 export const flow = (who: keyof typeof flows.hours): number => {
   const row = flows.hours[who], h = state.hour % 24, k = Math.floor(h);
   return (row[k] + (row[(k + 1) % 24] - row[k]) * (h - k)) / 100 * flows.seasons[who][climate(state.month).season];

@@ -1,3 +1,4 @@
+import { cityOf } from "../cities/city";
 import * as THREE from "three";
 import { clear } from "../air/hunter.ts";
 import { note } from "../chrome/view";
@@ -76,7 +77,7 @@ export const launches = (site: Site, canal: () => Awaited<ReturnType<typeof wate
       const water = canal(), t = uni.uT.value, own = water?.his(), drives = own?.model === "police-boat" ? own.now().v : null, still = (): void => { hums(drives === null ? Infinity : 0, drives ?? 0); };
       if (!water || (!now.launch && !leaves)) { if (now.since !== null) now = { ...now, since: null }; still(); return QUIET; }
       const mine = water.his(), boat = mine?.now(), open = water.openWater(), level = open ? water.water(me.x, me.y) : null, afloat = mine !== null || (level !== null && z - level < AFLOAT && !offered.carried);
-      if (!open || world.get().style === "old") { now = NONE; draws(water, t); still(); return { ...QUIET, his: mine !== null }; }
+      if (!open || !cityOf(world.get().style).police.boat) { now = NONE; draws(water, t); still(); return { ...QUIET, his: mine !== null }; }
       if (!now.launch && !afloat) { now = { ...now, since: null }; still(); return QUIET; }
       if (!asked) load(water.folk);
       const allows = allowed(water.water);

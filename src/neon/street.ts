@@ -1,3 +1,4 @@
+import { cityOf } from "../cities/city";
 import { CELL, me, uni } from "../core";
 import type { Block } from "../city/block";
 import { cellsWithin } from "../curtain";
@@ -13,7 +14,7 @@ const sums = new Float32Array(WIDE * WIDE * 5);
 export const lamplight = (blocks: ReadonlyMap<string, Lit>, /** The lamps of a cell where no block stands yet, or the street would stay dark until one does. */ unbuilt: (i: number, j: number) => readonly Lamplight[]) => {
   let at = { x: Infinity, y: Infinity }, due = 0, told = "";
   return (now: number): void => {
-    const { style, hour } = world.get(), night = uni.uNight.value, mine = night > NIGHT && (neonWave() || oldWave() || (uNeon.value.x < 0.004 && style !== "old" && style !== "cyberpunk"));
+    const { style, hour } = world.get(), night = uni.uNight.value, mine = night > NIGHT && (neonWave() || oldWave() || (uNeon.value.x < 0.004 && !cityOf(style).scene));
     uNeonBox.value.w = mine ? night * (me.dream ? DIM : 1) : 0;
     if (!mine) { told = ""; return; }
     if (now < due) return;

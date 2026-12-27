@@ -1,3 +1,4 @@
+import { cityOf } from "../cities/city.ts";
 import { z } from "zod";
 import type { State } from "../world.ts";
 import raw from "./home.json" with { type: "json" };
@@ -18,6 +19,6 @@ export const walked = (was: Walk, { t, far, asks }: { t: number; far: number | n
 };
 /** What stands on the dark screen. In the 1890s nobody rings, and at the War Memorial nobody jokes. */
 export const callOf = (why: Why, style: State["style"], roll: number): string => {
-  const all = why === "solemn" ? homes.words.solemn : style === "old" ? homes.words.old : homes.words[why];
+  const all = why === "solemn" ? homes.words.solemn : cityOf(style).year !== null ? homes.words.old : homes.words[why];
   return all[Math.min(all.length - 1, Math.floor(roll * all.length))];
 };

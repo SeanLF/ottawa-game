@@ -1,3 +1,4 @@
+import { cityOf } from "../cities/city";
 import { note } from "../chrome/view";
 import { me, uni } from "../core";
 import { sounds } from "../games/sounds";
@@ -27,7 +28,7 @@ export const escorting = (site: Site, won: (leaves: number) => void) => {
     steals: (): void => { stolen = jet.now?.id ?? null; },
     /** `on`: whether anybody comes for him at all, in this city, at his age and in this game. */
     step: (dt: number, { on, z, leaves, vx, vy }: { on: boolean; z: number; leaves: number; vx: number; vy: number }): Air => {
-      const t = uni.uT.value, plane = jet.now, { run } = jet, kind = escort.kinds.find((k) => k.kind === plane?.kind), mine = on && world.get().style === "today", up = mine && plane !== null && kind !== undefined && !run.down && (plane.id === stolen || leaves >= escort.leaves);
+      const t = uni.uT.value, plane = jet.now, { run } = jet, kind = escort.kinds.find((k) => k.kind === plane?.kind), mine = on && cityOf(world.get().style).escort, up = mine && plane !== null && kind !== undefined && !run.down && (plane.id === stolen || leaves >= escort.leaves);
       const fights = up && kind.shoots, homing = Math.abs(wrap(Math.atan2(FIELD[1] - me.y, FIELD[0] - me.x) - run.face)) < escort.obeys, air = duel.step(dt, { up: fights, obeys: homing, him: { x: me.x, y: me.y, z, face: run.face, pitch: run.pitch, v: run.v, turns: Math.abs(run.bank) / crafts.fighter.air.bank, act: run.aero?.act ?? null } });
       if (fights) { state = NONE; wings = []; shots?.step(t); jet.guests = jet.guests.filter((g) => g.id > ID || g.id < ID - 1); return air; }
       if (state.phase === "none" && !up && !wings.length) { waits &&= mine && leaves > 0; if (jet.guests.length) jet.guests = jet.guests.filter((g) => g.id > ID || g.id < ID - 1); shots?.step(t); return waits ? { ...QUIET, waits } : QUIET; }

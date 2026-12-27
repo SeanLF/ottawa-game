@@ -10,7 +10,7 @@ import { missing } from "../old/stock";
 import { past } from "../past";
 import { beacons } from "./beacons";
 import { floors } from "./floors";
-import { dress, type Laid, type Look, lookOf, quiet, stages, styleUrl } from "./look";
+import { dress, type Laid, type Look, lookOf, PLAIN, quiet, stages, styleUrl } from "./look";
 import { reach } from "./reach";
 import { inRoom, type Landmark, landmarks, onPlan, type Plan, type Spot, spotOn, viewOf } from "./places";
 import { lights } from "./lights";
@@ -73,7 +73,7 @@ export const chart = (world: World, element: HTMLElement, pin: HTMLElement, hand
     for (const stage of later.splice(0)) {
       await map.once("idle");
       for (const { layer, before } of stage) map.addLayer(layer, before);
-      if (shade() !== "today") dress(map, shade());
+      if (shade() !== PLAIN) dress(map, shade());
     }
   };
   map.on("style.load", async () => {

@@ -1,3 +1,4 @@
+import { SOLAR } from "../cities/city";
 import { modelOf } from "../packed/binary";
 import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
@@ -92,7 +93,7 @@ export const placed = (scene: THREE.Scene, land: Land, month: () => number) => {
   const foot = ({ row }: Standing): number | null => {
     const ground = land.height(row.x, row.y);
     if (ground === null || !land.solid(row.x, row.y)) return ground;
-    return roofHeight(row.x, row.y, row.world === "solarpunk");
+    return roofHeight(row.x, row.y, row.world === SOLAR);
   };
   const at = new THREE.Object3D();
   let stood = 0;
@@ -147,7 +148,7 @@ export const placed = (scene: THREE.Scene, land: Land, month: () => number) => {
     }
     heat.show(warm.sort((a, b) => a.away - b.away), uni.uNight.value, uni.uSeason.value.x, uni.uT.value);
     if (changed) shown += 1;
-    for (const bed of beds.values()) bed.mesh.visible = bed.ids.size > 0 && (bed.world === "both" || moving || (bed.world === "solarpunk") === !!me.dream);
+    for (const bed of beds.values()) bed.mesh.visible = bed.ids.size > 0 && (bed.world === "both" || moving || (bed.world === SOLAR) === !!me.dream);
   };
   Promise.all([import("./rows.json"), import("./roofs.json")]).then(([street, roofs]) => { for (const row of [...(street.default as Row[]), ...unfold(roofs.default)]) if (row.model === LOANED) loan.push(row); else put(row); }, (e) => { console.warn("no placed things", String(e)); });
   const posts = (x: number, y: number, wide: number): Post[] => {

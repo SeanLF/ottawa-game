@@ -1,3 +1,4 @@
+import { pick } from "../cities/city";
 import type * as THREE from "three";
 import { alarm } from "../alarm.ts";
 import { me, uni } from "../core";
@@ -115,7 +116,7 @@ export const wild = async (scene: THREE.Group | THREE.Scene, camera: THREE.Camer
     if (!skein) {
       if (t < due) return;
       due = t + between(every, Math.random);
-      if (!months.includes(month) || !awake(hours, hour) || !geese.cities[style]) return;
+      if (!months.includes(month) || !awake(hours, hour) || !pick<number>(geese.cities, style)) return;
       const heads = (month < 6 ? 1 : -1) * Math.PI / 2 + (Math.random() - 0.5) * 0.9, off = (Math.random() - 0.5) * 2 * aside, pose = poseOf("goose", "fly");
       skein = { from: [me.x - Math.cos(heads) * from - Math.sin(heads) * off, me.y - Math.sin(heads) * from + Math.cos(heads) * off], way: heads, at: t, high: (city.height(me.x, me.y) ?? 0) + between(high, Math.random), long: (from * 2.3) / pace, calls: 0, birds: Array.from({ length: Math.round(between(many, Math.random)) }, () => ({ kind: "goose", coat: "goose", x: 0, y: 0, z: 0, face: heads, size: 1, tint: 1, phase: 0, stride: 0, flap: Math.random() * TAU, beat: 0.6, roll: 0, aloft: true, ...pose, yaw: 0, sit: 0, open: 1 })) };
     }

@@ -1,3 +1,4 @@
+import { modern } from "../cities/city";
 import * as THREE from "three";
 import { z } from "zod";
 import { me, uni } from "../core";
@@ -7,7 +8,7 @@ import { world } from "../world";
 import data from "./embassies.json";
 import atlas from "./atlas.json";
 import guard from "./security.json";
-import { catalogue, guarded, frontage, modern, type Ground } from "./rules.ts";
+import { catalogue, guarded, frontage, type Ground } from "./rules.ts";
 
 /** `more`: flags with a place of their own, such as those of the fire stations. */
 export const embassies = async (scene: THREE.Scene, land: Ground, more: readonly { x: number; y: number; country: string }[] = []) => {

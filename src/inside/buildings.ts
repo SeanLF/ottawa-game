@@ -1,4 +1,5 @@
 import type * as THREE from "three";
+import { among, atPoint } from "../cities/city";
 import { me } from "../core";
 import { world } from "../world";
 import { raise } from "../raised";
@@ -30,8 +31,8 @@ interface Site { h: Blueprint; outline: Point[][]; now: Hall | null; /** The sam
 interface City { outdoors: THREE.Scene; renderer: THREE.WebGLRenderer; camera: THREE.PerspectiveCamera; mall: () => Inside | null; /** The outline of the Rideau Centre, known long before it is built. */ centred: () => Point[][] | null; /** In the 1890s the Rideau Centre has no doors yet. */ past: (x?: number, y?: number) => boolean; /** Puts his eye on a floor. */ stand: (floor: number) => void; /** The blocks with the houses of the city he is in. */ blocks: () => ReadonlyMap<string, Block>; height: (x: number, y: number) => number | null; frees: (at: Point, out: Point) => () => void; /** The cars of the street, and where to put his own. */ cars: Street["cars"]; puts: Street["puts"] }
 /** All houses that he can walk into. Where he stands says which one is meant: there is nothing else to remember, so it can never be wrong. */
 export const buildings = ({ outdoors, renderer, camera, mall, centred, past, stand, blocks, height, frees, cars, puts }: City) => {
-  const sites: Site[] = HALLS.map((h) => ({ h, outline: planOf(h).outline, now: null, next: null })), style = (): Style => world.get().style, atStyle = (h: Blueprint): Style => past(...h.at) ? "old" : style() === "old" ? "today" : style(), stood = ({ h }: Site): boolean => h.cities.includes(atStyle(h)), use = ({ h }: Site): string | undefined => useIn(h, world.get().month), same = (s: Site, one: Hall): boolean => one.style === atStyle(s.h) && one.use === use(s), centre = (): Inside | null => (past() ? null : mall());
-  for (const { h } of sites) if (h.approach || h.forecourt) raise(floorsOf(h), [...cheeksOf(h), ...standsOf(h)], { alone: true, stands: () => h.cities.includes(atStyle(h)) });
+  const sites: Site[] = HALLS.map((h) => ({ h, outline: planOf(h).outline, now: null, next: null })), style = (): Style => world.get().style, atStyle = (h: Blueprint): Style => atPoint(style(), past(...h.at)), stood = ({ h }: Site): boolean => among(h.cities, atStyle(h)), use = ({ h }: Site): string | undefined => useIn(h, world.get().month), same = (s: Site, one: Hall): boolean => one.style === atStyle(s.h) && one.use === use(s), centre = (): Inside | null => (past() ? null : mall());
+  for (const { h } of sites) if (h.approach || h.forecourt) raise(floorsOf(h), [...cheeksOf(h), ...standsOf(h)], { alone: true, stands: () => among(h.cities, atStyle(h)) });
   for (const porch of [...HALLS.map(porchOf), ...HALLS.map(canopyOf)]) if (porch) porched(porch);
   const knocks = HALLS.filter((h) => h.visits).map(knock);
   let view: ReturnType<typeof portal> | null = null;
