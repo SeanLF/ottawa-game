@@ -126,10 +126,12 @@ const Round = () => {
     </>
   );
 };
+/** What the full statistics leave out on a phone, where they stand over the city: what does not say how fast it runs. */
+const WIDE: ReadonlySet<string> = new Set(["picture", "shapes", "speed", "at", "felt"]);
 const Stats = ({ children }: { children: ReactNode }) => {
   const large = useView("stats") === "large", busy = [useView("finding"), useView("map") === "large"].some(Boolean);
   return (
-    <Card aria-label="Statistics" role="region" data-large={large || undefined} className={cn("group/stats pointer-events-none absolute top-3.5 left-3.5 z-10 flex-row items-center gap-3 py-2 pr-3 pl-3.5 text-[0.8125rem] tabular-nums shadow-lift ring-0 max-sm:top-19.5 thumbs:[position-anchor:--chart] thumbs:top-[anchor(top,.875rem)] thumbs:left-[calc(anchor(right,9.5rem)+.5rem)] slim:thumbs:top-[calc(anchor(bottom,7.5rem)+2rem)] slim:thumbs:left-[anchor(left,.875rem)] thumbs:gap-2 thumbs:py-1 thumbs:pr-2 thumbs:pl-2.5", large && "grid w-50 grid-cols-2 items-baseline gap-x-2 gap-y-px p-2.5 text-[0.6875rem] leading-4", busy && "max-sm:hidden thumbs:hidden")}>
+    <Card aria-label="Statistics" role="region" data-large={large || undefined} className={cn("group/stats pointer-events-none absolute top-3.5 left-3.5 z-10 flex-row items-center gap-3 py-2 pr-3 pl-3.5 text-[0.8125rem] tabular-nums shadow-lift ring-0 max-sm:top-19.5 thumbs:top-3.5 thumbs:left-[13.625rem] low:thumbs:left-[10.375rem] slim:thumbs:top-38 slim:thumbs:left-3.5 thumbs:gap-2 thumbs:py-1 thumbs:pr-2 thumbs:pl-2.5", large && "grid w-50 grid-cols-2 items-baseline gap-x-2 gap-y-px p-2.5 text-[0.6875rem] leading-4 thumbs:w-42 thumbs:gap-x-2 thumbs:gap-y-0 thumbs:p-2 thumbs:text-[0.625rem] thumbs:leading-3.5", busy && "max-sm:hidden thumbs:hidden")}>
       {children}
       {large && <Button variant="ghost" aria-label="Close the statistics" onClick={() => ease.set({ stats: "off" })} className="pointer-events-auto absolute top-1.5 right-1.5 size-6 rounded-full p-0 text-muted-foreground after:absolute after:-inset-2"><Sf name="xmark" className="size-3" /></Button>}
     </Card>
@@ -255,9 +257,9 @@ export const { registry } = defineRegistry(catalog, {
     },
     Game: () => <Round />,
     Stats: ({ children }) => <Stats>{children}</Stats>,
-    Head: ({ props }) => <div className={cn("flex items-baseline gap-1 text-muted-foreground", !props.first && "justify-end gap-1.5 group-data-large/stats:mr-6")}>{props.first ? <><b className="min-w-[2ch] text-right text-base leading-5 font-semibold text-foreground group-data-large/stats:text-lg group-data-large/stats:leading-5 group-data-large/stats:tracking-tight" ref={bind(props.name)} />{props.says}</> : <>{props.says}<b className="font-semibold text-foreground" ref={bind(props.name)} /></>}</div>,
-    Frames: () => <canvas ref={bind("frames")} width={480} height={96} className="h-5 w-24 thumbs:h-4 thumbs:w-14 text-foreground group-data-large/stats:col-span-2 group-data-large/stats:my-1 group-data-large/stats:h-6 group-data-large/stats:w-full" />,
-    Copies: ({ props }) => <div className="pointer-events-auto col-span-2 -mr-1 flex flex-col items-end">{props.all.map(({ says, name }) => <button key={name} type="button" aria-label={says} title={says} ref={bind(name)} onClick={(e) => copy(e.currentTarget.textContent)} className="cursor-pointer rounded-sm px-1 outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring" />)}</div>,
-    Reading: ({ props }) => <div className={cn("col-span-2 flex justify-between gap-3 has-[b:empty]:hidden", props.starts && "mt-1 border-t pt-1")}><span className="text-muted-foreground">{props.says}</span><b className="text-right font-medium whitespace-pre-line" ref={bind(props.name)} /></div>,
+    Head: ({ props }) => <div className={cn("flex items-baseline gap-1 whitespace-nowrap text-muted-foreground", !props.first && "justify-end gap-1.5 group-data-large/stats:mr-6")}>{props.first ? <><b className="min-w-[2ch] text-right text-base leading-5 font-semibold text-foreground group-data-large/stats:text-lg group-data-large/stats:leading-5 group-data-large/stats:tracking-tight" ref={bind(props.name)} />{props.says}</> : <>{props.says}<b className="font-semibold text-foreground" ref={bind(props.name)} /></>}</div>,
+    Frames: () => <canvas ref={bind("frames")} width={480} height={96} className="h-5 w-24 thumbs:h-4 thumbs:w-14 thumbs:group-data-large/stats:h-4 thumbs:group-data-large/stats:w-full thumbs:group-data-large/stats:my-0.5 text-foreground group-data-large/stats:col-span-2 group-data-large/stats:my-1 group-data-large/stats:h-6 group-data-large/stats:w-full" />,
+    Copies: ({ props }) => <div className="pointer-events-auto col-span-2 -mr-1 flex thumbs:hidden flex-col items-end">{props.all.map(({ says, name }) => <button key={name} type="button" aria-label={says} title={says} ref={bind(name)} onClick={(e) => copy(e.currentTarget.textContent)} className="cursor-pointer rounded-sm px-1 outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring" />)}</div>,
+    Reading: ({ props }) => <div className={cn("col-span-2 flex justify-between gap-3 has-[b:empty]:hidden", props.starts && "mt-1 border-t pt-1 thumbs:mt-0 thumbs:border-0 thumbs:pt-0", WIDE.has(props.name) && "thumbs:hidden")}><span className="text-muted-foreground">{props.says}</span><b className="text-right font-medium whitespace-pre-line" ref={bind(props.name)} /></div>,
   },
 });
