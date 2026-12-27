@@ -126,6 +126,7 @@ export const old = (scene: THREE.Scene, blocks: ReadonlyMap<string, Block>, heig
   const waits = new Map<string, number>(), wood = lumber(scene), port = harbour(scene);
   let due = 0;
   return {
+    group,
     /** Every frame. Looks round only a few times a second and makes at most one block each time. */
     step: (now: number, night: number): void => {
       group.visible = past() || oldWave();

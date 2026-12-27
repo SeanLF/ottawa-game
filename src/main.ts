@@ -181,7 +181,7 @@ import { barred, frozen, iceAt } from "./rinks/ice";
 import { inPool } from "./rinks/pools";
 import { rinks } from "./rinks";
 import { winter } from "./winter";
-import { end as waveEnd, front, warmed, warmLimit } from "./wave";
+import { end as waveEnd, front, mayStart, warmLimit } from "./wave";
 import { clockFor } from "./versions";
 import type { Neon } from "./neon";
 import type { Old } from "./old";
@@ -383,7 +383,7 @@ const point = (dt: number): void => {
 };
 
 world.set({ style: me.dream ? "solarpunk" : world.get().style === "solarpunk" ? "today" : world.get().style });
-let spring: { at: number | null; lift: number; solar: boolean } | null = null;
+let spring: { at: number | null; lift: number; solar: boolean; until: number; root: () => THREE.Object3D | null; begin: () => void } | null = null;
 const reduce = matchMedia("(prefers-reduced-motion: reduce)");
 world.on((now, old) => {
   if (now.style === old.style) return;
@@ -393,9 +393,7 @@ world.on((now, old) => {
   uni.uNeonEnds.value.set(Number(old.style === "cyberpunk"), Number(now.style === "cyberpunk"));
   uni.uOld.value.y = Number(old.style === "old");
   uni.uOld.value.z = Number(now.style === "old");
-  const next: NonNullable<typeof spring> = { at: null, lift: me.lift, solar: dream !== was };
-  spring = next;
-  uni.uFront.value.set(me.x, me.y, -1, -1);
+  const root = now.style === "old" ? () => bygone?.now?.group ?? null : now.style === "cyberpunk" ? () => neon?.now?.group ?? null : () => scene;
   const begin = (): void => {
     if (spring !== next) return;
     const edge = uni.uFront.value;
@@ -406,36 +404,36 @@ world.on((now, old) => {
     next.at = performance.now();
     if (clocked) queueMicrotask(() => { if (world.get().style === now.style) world.set(clocked); });
   };
-  if (curtain.phase !== "open") { begin(); return; }
-  const compile = Promise.resolve().then(async () => {
-    if (now.style === "old") { olden(performance.now()); await oldLoad; }
-    if (now.style === "cyberpunk") { lights(performance.now()); await neonLoad; if (spring === next && next.at === null) neon?.now?.step(performance.now()); }
-    if (spring !== next || next.at !== null) return;
-    await Promise.all([renderer.compileAsync(scene, camera), renderer.compileAsync(life, camera, scene)]);
-  });
-  void warmed(compile, wait(warmLimit)).then(begin);
+  const next: NonNullable<typeof spring> = { at: null, lift: me.lift, solar: dream !== was, until: performance.now() + warmLimit, root, begin };
+  spring = next;
+  uni.uFront.value.set(me.x, me.y, -1, -1);
+  if (curtain.phase !== "open") begin();
 });
 const AGAIN = 4000;
-let neon: { now: Neon | null } | null = null, neonLoad: Promise<Neon> | null = null;
+let neon: { now: Neon | null } | null = null;
 const lamps = lamplight(blocks, (i, j) => stuff.now?.glows(i, j, (x, y) => beyond.now?.height(x, y) ?? null) ?? []);
 /** The lights of the neon city are fetched when he first goes there. */
 const lights = (now: number): void => {
-  if (world.get().style === "cyberpunk") neon ??= late("neon", neonLoad = import("./neon").then((m) => m.neon(scene, blocks, land.height)).catch((e) => { setTimeout(() => { neon = null; }, AGAIN); throw e; }));
+  if (world.get().style === "cyberpunk") neon ??= late("neon", import("./neon").then((m) => m.neon(scene, blocks, land.height)).catch((e) => { setTimeout(() => { neon = null; }, AGAIN); throw e; }));
   neon?.now?.step(now);
   lamps(now);
 };
-let bygone: { now: Old | null } | null = null, oldLoad: Promise<Old> | null = null;
+let bygone: { now: Old | null } | null = null;
 /** So are the lamps, poles and rails of the old one. */
 const olden = (now: number): void => {
   const { list } = stuff.now ?? {};
-  if (world.get().style === "old" && list) bygone ??= late("old", oldLoad = Promise.all([import("./old"), drives(), marked.catch(() => null)]).then(([m, { ways }]) => m.old(scene, blocks, (x, y) => deckAt(x, y) ?? land.height(x, y), list, ways)).catch((e) => { setTimeout(() => { bygone = null; }, AGAIN); throw e; }));
+  if (world.get().style === "old" && list) bygone ??= late("old", Promise.all([import("./old"), drives(), marked.catch(() => null)]).then(([m, { ways }]) => m.old(scene, blocks, (x, y) => deckAt(x, y) ?? land.height(x, y), list, ways)).catch((e) => { setTimeout(() => { bygone = null; }, AGAIN); throw e; }));
   bygone?.now?.step(now, uni.uNight.value);
 };
 const turn = () => { world.set({ style: next(STYLES, world.get().style) }); };
 if (!me.dream) uni.uWave.value.set(me.x, me.y, 0, 1);
 const wave = (dt: number, clock: number, now: number): void => {
   const w = uni.uWave.value, edge = uni.uFront.value;
-  if (spring?.at === null) return;
+  if (spring?.at === null) {
+    const root = spring.root();
+    if (mayStart(root !== null && (root === scene || doors.admitted(root)), now, spring.until)) spring.begin();
+    return;
+  }
   if (spring && clock > 0.1) {
     edge.z = front((now - spring.at) / 1000, spring.lift);
     if (spring.solar) w.z = edge.z;
@@ -493,7 +491,7 @@ const LOST = 700, again = (): void => { if (document.hidden) document.addEventLi
 renderer.domElement.addEventListener("webglcontextlost", () => { if (handheld) blinded(); if (handheld && !document.hidden) shrinks(); window.setTimeout(again, LOST); });
 
 const paint = (now: number, longer = 1): void => {
-  if (!me.indoors) neon?.now?.reflect(camera);
+  if (!me.indoors && spring?.at !== null) neon?.now?.reflect(camera);
   const town = (eye: THREE.PerspectiveCamera) => { seen.render(scene, eye, now, longer); };
   if (indoor) indoor.draw(town); else town(camera);
 };

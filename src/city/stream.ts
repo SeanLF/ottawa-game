@@ -200,6 +200,7 @@ export const gate = (renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: 
   return {
     step, watch, late,
     open: () => opened !== null,
+    admitted: (root: THREE.Object3D) => !waiting.some((a) => a.root === root),
     room,
     /** Milliseconds for sending pictures in one frame. An aerial picture takes 3 to 9 in Safari, so once the city is open one or two are enough, and none while the view turns. */
     time: (rests: boolean) => (phase() !== "open" ? Infinity : hasty ? BRISK : rests ? 2 : 0),
