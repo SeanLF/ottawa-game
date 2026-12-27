@@ -1,3 +1,4 @@
+import { type CityId, STYLES } from "../contracts/city.ts";
 import { z } from "zod";
 import type { Climate } from "../core/calendar";
 import type { Light } from "../sky/light";
@@ -43,9 +44,8 @@ export const city = z.strictObject({
 });
 export type City = z.infer<typeof city>;
 export type Scene = NonNullable<City["scene"]>;
-const table = { today, solarpunk, cyberpunk, old, nordic };
-export type Id = keyof typeof table;
-export const STYLES = Object.keys(table) as [Id, ...Id[]];
+const table = { today, solarpunk, cyberpunk, old, nordic } satisfies Record<CityId, unknown>;
+export type Id = CityId;
 export const CITIES = Object.fromEntries(Object.entries(table).map(([id, row]) => [id, city.parse(row)])) as Record<
   Id,
   City

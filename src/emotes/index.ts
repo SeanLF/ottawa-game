@@ -1,4 +1,4 @@
-import { note, see, show } from "../chrome/view";
+import { note, see, show } from "../core/view.ts";
 import { input } from "../core/controls";
 import { me } from "../core/core";
 import places from "../feats/places.json" with { type: "json" };

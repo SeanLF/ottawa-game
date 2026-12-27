@@ -1,5 +1,5 @@
 import { recorded } from "../../sound/recorded.ts";
-import { sounds, type Way } from "../sounds.ts";
+import { sounds, type Way } from "../../sound/sounds.ts";
 
 const NEAR: Way = { left: 0, far: 0 };
 export const noise = () => {

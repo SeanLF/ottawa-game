@@ -1,4 +1,4 @@
-import { sounds } from "../games/sounds.ts";
+import { sounds } from "../sound/sounds.ts";
 
 const BEEPS = 3,
   ROUND = 4,

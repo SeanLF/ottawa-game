@@ -3,7 +3,7 @@ import { guns } from "../zombies/guns.ts";
 import * as THREE from "three";
 import { z } from "zod";
 import type { Module } from "..";
-import type { Board } from "../board";
+import type { Board } from "../../contracts/board.ts";
 import { lights } from "../../chrome/lights";
 import { input } from "../../core/controls";
 import { me, uni } from "../../core/core";
@@ -26,7 +26,7 @@ import { choosePlace, distance, type Place, solemn, shielded } from "../places.t
 import { placeRules } from "../register.ts";
 import { field, type Field } from "../zombies/field.ts";
 import { marker } from "../marker.ts";
-import { note, see } from "../../chrome/view";
+import { note, see } from "../../core/view.ts";
 
 const amount = z.number().positive(),
   numbers = z.strictObject({

@@ -1,4 +1,4 @@
-import { say, words } from "../shell/words.ts";
+import { say, words } from "../core/words.ts";
 
 const SPOKEN = ["aria-label", "title", "placeholder", "alt"];
 type Props = Record<string, unknown>;

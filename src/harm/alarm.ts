@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { me } from "../core/core";
-import { sounds } from "../games/sounds";
+import { sounds } from "../sound/sounds.ts";
 import { recorded } from "../sound/recorded.ts";
 import { horns } from "../street/horns";
 import { type Signals, signals } from "../street/signals";

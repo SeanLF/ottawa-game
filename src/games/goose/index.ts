@@ -1,20 +1,20 @@
 import * as T from "three";
 import { ask, still } from "../../core/core";
 import { lights } from "../../chrome/lights";
-import { hush, offer } from "../../chrome/view";
+import { hush, offer } from "../../core/view.ts";
 import { happen } from "../../core/happens.ts";
 import doorSize from "../../inside/doors.json";
 import { openOf, outOf, sideOf, spotOf } from "../../inside/lanes";
 import { purse } from "../../purse";
 import { money } from "../../purse/rules.ts";
 import { world } from "../../core/world";
-import type { Board } from "../board";
+import type { Board } from "../../contracts/board.ts";
 import type { Module } from "../index";
 import { type Goal, goals } from "../shared/goal.ts";
 import { guards as watch } from "../shared/guards.ts";
 import { scan } from "../shared/scan.ts";
 import type { Spot as Place } from "../shared/watch.ts";
-import { sounds } from "../sounds";
+import { sounds } from "../../sound/sounds.ts";
 import { birdModel, dispose, tray } from "./props";
 import { type Bird, finished, nextBird, objective, type Step, trial } from "./rules";
 

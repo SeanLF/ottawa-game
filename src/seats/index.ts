@@ -1,4 +1,4 @@
-import { hush, note, see } from "../chrome/view";
+import { hush, note, see } from "../core/view.ts";
 import { happen } from "../core/happens.ts";
 import { input } from "../core/controls";
 import { me } from "../core/core";

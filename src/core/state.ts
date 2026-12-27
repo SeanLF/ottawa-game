@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { STYLES } from "../cities/city.ts";
+import { STYLES } from "../contracts/city.ts";
 import table from "../games/games.json" with { type: "json" };
 import flyers from "../fly/flyers.json" with { type: "json" };
 import rides from "../player/rides.json" with { type: "json" };
@@ -12,7 +12,6 @@ const shown = z.object({
   bikes: z.boolean(),
   people: z.boolean(),
 });
-export { STYLES };
 export const shape = z.object({
   style: z.enum(STYLES).default("today"),
   now: z.boolean().default(false),

@@ -1,6 +1,7 @@
 import { z } from "zod";
-import { ease } from "../chrome/ease.ts";
-import { note, type Radio, see, show } from "../chrome/view.ts";
+import { ease } from "../core/ease.ts";
+import { note, see, show } from "../core/view.ts";
+import type { Radio } from "../contracts/view.ts";
 import { input } from "../core/controls.ts";
 import type { State } from "../core/world.ts";
 import { aired } from "./aerial.ts";
@@ -15,23 +16,8 @@ import { live as beside } from "./stage.ts";
 import { pressed } from "../wheel/slots.ts";
 import { PUBLIC } from "../core/ways.ts";
 import { push, rest as still } from "../chrome/split.ts";
-import {
-  around,
-  away,
-  back,
-  bans,
-  type List,
-  loves,
-  type Mode,
-  MODES,
-  shelf,
-  type Skips,
-  skipped,
-  type Station,
-  STATIONS,
-  upcoming,
-  wanted,
-} from "./songs.ts";
+import { around, away, back, bans, loves, MODES, shelf, type Skips, skipped, upcoming, wanted } from "./songs.ts";
+import { type List, type Mode, type Station, STATIONS } from "../contracts/radio.ts";
 
 const song = z.strictObject({
     id: z.string().regex(/^[a-z0-9-]+$/),

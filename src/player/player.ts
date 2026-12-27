@@ -18,7 +18,7 @@ import { beside } from "../bridge/landing";
 import { brush } from "./brush";
 import { around, type Box, clearOf, type Edges, offBoxes, offPosts, type Post, wallsNear } from "../core/room";
 import { cheat } from "../core/cheat";
-import { hush, note, see } from "../chrome/view";
+import { hush, note, see } from "../core/view.ts";
 import { past } from "../core/past";
 import { world } from "../core/world";
 import { atCar, atPost, atWall, bumped, type Contact, type Held } from "./contact.ts";

@@ -1,5 +1,5 @@
-import { post } from "../chrome/toasts.ts";
-import { note } from "../chrome/view";
+import { post } from "../core/toasts.ts";
+import { note } from "../core/view.ts";
 import { me } from "../core/core";
 import type { Folk } from "../people/folk";
 import { utters } from "../people/tongue.ts";

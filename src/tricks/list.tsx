@@ -1,11 +1,12 @@
 import { useSyncExternalStore } from "react";
-import { cap, PadGlyph } from "../chrome/glyphs";
+import { cap } from "../controls/caps.ts";
+import { PadGlyph } from "../chrome/glyphs";
 import { Kbd } from "../chrome/ui/kbd";
 import { useView } from "../chrome/view";
 import { layered } from "../core/controls";
 import { keyOn } from "../controls/family.ts";
 import { rows } from "../player/move.ts";
-import { say } from "../shell/words.ts";
+import { say } from "../core/words.ts";
 import { world } from "../core/world";
 import { doable, type Trick } from "./rules.ts";
 

@@ -1,14 +1,16 @@
-import { say } from "../shell/words.ts";
+import { say } from "../core/words.ts";
 import { Act } from "./act";
 import { cn } from "cn";
 import { Drawing } from "./drawings";
 import { Sf, Slot } from "./glyphs";
-import { type Hint, partsOf } from "./guide.ts";
+import type { Hint } from "../contracts/hint.ts";
+import { partsOf } from "./guide.ts";
 import type { Lesson } from "./lesson";
 import { Sizing } from "./sizing";
 import { Card } from "./ui/card";
 import { input } from "../core/controls";
-import { hush, useView } from "./view";
+import { hush } from "../core/view.ts";
+import { useView } from "./view";
 import { Button } from "./ui/button";
 
 const Words = ({ says }: { says: string }) => (

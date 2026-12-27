@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import book from "./fr.json" with { type: "json" };
-import { reader } from "./words.ts";
+import book from "../shell/fr.json" with { type: "json" };
+import { frenchFrom, reader, say, words } from "./words.ts";
 
 const read = reader({
   Load: "Charger",
@@ -30,4 +30,22 @@ test("every gap and every key of an English line stands in the French one too", 
       .map(([en]) => en),
     [],
   );
+});
+
+test("the supplied French book loads on demand and the latest language choice wins", async () => {
+  const loaded = Promise.withResolvers<{ Load: string }>();
+  let loads = 0;
+  frenchFrom(() => {
+    loads++;
+    return loaded.promise;
+  });
+  assert.equal(loads, 0);
+  const first = words.speak("fr");
+  await words.speak("en");
+  loaded.resolve({ Load: "Charger" });
+  await first;
+  assert.deepEqual([words.get(), say("Load"), loads], ["en", "Load", 1]);
+  await words.speak("fr");
+  assert.deepEqual([words.get(), say("Load"), loads], ["fr", "Charger", 2]);
+  await words.speak("en");
 });

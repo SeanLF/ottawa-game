@@ -1,12 +1,12 @@
 import { plagued } from "../../people/clothes";
 import { chosen } from "../../you/who";
 import { crouched } from "../../player/crouch.ts";
-import { note, see } from "../../chrome/view";
+import { note, see } from "../../core/view.ts";
 import { alarm } from "../../traffic/alarm.ts";
 import { dread } from "../../street/dread.ts";
 import { aside } from "../../taking/chase.ts";
 import { z } from "zod";
-import type { Board, End } from "../board";
+import type { Board, End } from "../../contracts/board.ts";
 import type { Module, Spot } from "..";
 import { input } from "../../core/controls";
 import { me, uni } from "../../core/core";

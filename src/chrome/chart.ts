@@ -16,7 +16,7 @@ import { inRoom, type Landmark, landmarks, onPlan, type Plan, type Spot, spotOn,
 import { lights } from "./lights";
 import { roomNames } from "./roomnames";
 import { then } from "./then";
-import { see, show } from "./view";
+import { see, show } from "../core/view.ts";
 
 setWorkerUrl(workerUrl);
 if (spare) setWorkerCount(tablet.workers);

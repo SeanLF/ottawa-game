@@ -1,4 +1,4 @@
-import { note } from "../chrome/view";
+import { note } from "../core/view.ts";
 import { tiny } from "../you/who";
 import { rules } from "./powers.ts";
 import { small } from "./small.ts";

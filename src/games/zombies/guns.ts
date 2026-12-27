@@ -1,3 +1,4 @@
+import { GUN_IDS } from "../../contracts/hand.ts";
 import { z } from "zod";
 import raw from "./guns.json" with { type: "json" };
 
@@ -43,22 +44,7 @@ const row = z.strictObject({
   draws: z.strictObject({ far: amount, high: amount, snap: amount, takes: amount, until: amount }).optional(),
 });
 export type Piece = z.infer<typeof row>;
-export const guns = z
-  .strictObject({
-    pistol: row,
-    sawn: row,
-    shotgun: row,
-    fast: row,
-    rifle: row,
-    revolver: row,
-    lever: row,
-    sling: row,
-    seeder: row,
-    edge: row,
-    pulse: row,
-    fingergun: row,
-  })
-  .parse(raw);
+export const guns = z.record(z.enum(GUN_IDS), row).parse(raw);
 export type GunId = keyof typeof guns;
 export const GUNS = Object.keys(guns) as GunId[];
 export const isGun = (id: string): id is GunId => id in guns;

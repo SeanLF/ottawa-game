@@ -1,7 +1,7 @@
 import { cityOf } from "../cities/city";
-import { note } from "../chrome/view";
+import { note } from "../core/view.ts";
 import { me, uni } from "../core/core";
-import { sounds } from "../games/sounds";
+import { sounds } from "../sound/sounds.ts";
 import { FIGHTER } from "../planes/hull.ts";
 import { FIELD, type Guest, jet, jets } from "../planes/jet";
 import { crafts } from "../planes/run.ts";

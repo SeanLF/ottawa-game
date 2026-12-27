@@ -1,8 +1,8 @@
 import { me, uni } from "../core/core";
 import type { Order, Person } from "../people/folk";
-import type { Board } from "../games/board";
+import type { Board } from "../contracts/board.ts";
 import { small } from "../player/small.ts";
-import { note } from "../chrome/view";
+import { note } from "../core/view.ts";
 import { world } from "../core/world";
 import { callOf, homes, walked, type Walk, type Why } from "./home.ts";
 import type { Site } from ".";

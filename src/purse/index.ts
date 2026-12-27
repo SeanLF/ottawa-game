@@ -1,4 +1,4 @@
-import { post } from "../chrome/toasts.ts";
+import { post } from "../core/toasts.ts";
 import { onHappen } from "../core/happens.ts";
 import { newId } from "../core/id.ts";
 import { past } from "../core/past";

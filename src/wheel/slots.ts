@@ -1,3 +1,4 @@
+import type { Hand } from "../contracts/hand.ts";
 import { among, cityOf } from "../cities/city.ts";
 import type { Age } from "../you/ages.ts";
 import { isYoung } from "../you/young.ts";
@@ -12,7 +13,7 @@ import { gameOf, shape, type State } from "../core/state.ts";
 import table from "./wheel.json" with { type: "json" };
 
 const HANDS = ["empty", ...GUNS, ...BLADES] as const;
-export type Hand = (typeof HANDS)[number];
+
 const slot = z
   .strictObject({
     id: z.string().min(1),

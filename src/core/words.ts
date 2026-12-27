@@ -1,5 +1,5 @@
-export const TONGUES = ["en", "fr"] as const;
-export type Tongue = (typeof TONGUES)[number];
+import type { Tongue } from "../contracts/ease.ts";
+
 export type Book = Readonly<Record<string, string>>;
 const GAP = /\{(\d)\}/g,
   MOST = 4000,
@@ -39,6 +39,10 @@ let tongue: Tongue = "en",
   asked: Tongue = "en";
 const all = new Set<() => void>();
 const misses = new Set<string>();
+let french: (() => Promise<Book>) | undefined;
+export const frenchFrom = (load: () => Promise<Book>): void => {
+  french = load;
+};
 export const say = (text: string): string => (read ? read(text) : text);
 export const words = {
   get: (): Tongue => tongue,
@@ -50,11 +54,11 @@ export const words = {
   },
   speak: async (to: Tongue): Promise<void> => {
     asked = to;
-    const next = to === "fr" ? reader((await import("./fr.json")).default, misses) : null;
+    const next = to === "fr" && french ? reader(await french(), misses) : null;
+    if (to === "fr" && !next) return;
     if (asked !== to || tongue === to) return;
     tongue = to;
     read = next;
-    if (typeof document !== "undefined") document.documentElement.lang = to;
     for (const f of all) f();
   },
 };

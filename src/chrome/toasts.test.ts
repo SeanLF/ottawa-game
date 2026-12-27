@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { mock, test } from "node:test";
-import { busy, onRing, post, toasts } from "./toasts.ts";
+import { busy, onRing, post } from "../core/toasts.ts";
+import { toasts } from "./toasts.ts";
 
 let clock = 0;
 mock.timers.enable({ apis: ["setTimeout"] });

@@ -6,7 +6,7 @@ import sets from "../controls/sets.json" with { type: "json" };
 import flyers from "../fly/flyers.json" with { type: "json" };
 import games from "../games/games.json" with { type: "json" };
 import rides from "../player/rides.json" with { type: "json" };
-import { STYLES } from "../core/state.ts";
+import { STYLES } from "../contracts/city.ts";
 import { LISTED } from "../cities/city.ts";
 import {
   aimed,

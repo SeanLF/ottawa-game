@@ -1,4 +1,4 @@
-import { note } from "../chrome/view";
+import { note } from "../core/view.ts";
 import { crowdDay } from "../events/mass/areas";
 import { world } from "../core/world";
 import { dressed } from "../you/feast.ts";

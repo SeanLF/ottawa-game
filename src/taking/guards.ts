@@ -1,4 +1,4 @@
-import { see } from "../chrome/view";
+import { see } from "../core/view.ts";
 import { input } from "../core/controls";
 import { me, uni } from "../core/core";
 import { answers } from "../emotes/answers";

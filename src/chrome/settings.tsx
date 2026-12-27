@@ -1,4 +1,5 @@
-import { cityOf, LISTED, pick, SOLAR, STYLES, TODAY } from "../cities/city";
+import { cityOf, LISTED, pick, SOLAR, TODAY } from "../cities/city";
+import { STYLES } from "../contracts/city.ts";
 import type { Spec, StateStore } from "@json-render/core";
 import { createStoreAdapter } from "@json-render/core/store-utils";
 import { JSONUIProvider, Renderer } from "@json-render/react";
@@ -12,7 +13,8 @@ import { all, known } from "../wheel/slots.ts";
 import { waiting as unmet } from "../rides/needs.ts";
 import { skies } from "../sky/skies";
 import { shape, type State, world as record } from "../core/world";
-import { ease, type Ease, shape as easing } from "./ease.ts";
+import { type Ease, shape as easing } from "../contracts/ease.ts";
+import { ease } from "../core/ease.ts";
 import { register } from "../games/register";
 import about from "./about.json";
 import { catalog } from "./catalog";
@@ -23,7 +25,8 @@ import { NAMES } from "./tabs.ts";
 import { wayOf } from "./rove.ts";
 import { push, rest, type Way } from "./split.ts";
 import { Popover, PopoverContent } from "./ui/popover";
-import { see, show, useFrame, useView } from "./view";
+import { see, show } from "../core/view.ts";
+import { useFrame, useView } from "./view";
 
 const words = {
     "/style": "Ottawa",

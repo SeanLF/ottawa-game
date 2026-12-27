@@ -1,13 +1,13 @@
-import { words } from "../shell/words.ts";
+import { words } from "../core/words.ts";
 import "./chrome.css";
 import { reads, up } from "../chrome/credits.ts";
-import "../chrome/ease.ts";
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { createRoot } from "react-dom/client";
 import { Here, Behind, Rows, useRows } from "../chrome/game";
 import { rove, wayOf } from "../chrome/rove.ts";
 import { useThumbs } from "../chrome/thumbs";
-import { see, show, useFrame, useView } from "../chrome/view";
+import { see, show } from "../core/view.ts";
+import { useFrame, useView } from "../chrome/view";
 import { input } from "../core/controls";
 import { saves } from "../saves";
 

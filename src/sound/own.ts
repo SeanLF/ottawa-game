@@ -1,4 +1,4 @@
-import { sounds } from "../games/sounds.ts";
+import { sounds } from "./sounds.ts";
 import type { Ramp } from "../inside/plan.ts";
 import rows from "./own.json" with { type: "json" };
 import { worn } from "./mix.ts";

@@ -1,6 +1,6 @@
 import { cn } from "cn";
 import { touch } from "../core/controls";
-import { say } from "../shell/words.ts";
+import { say } from "../core/words.ts";
 import { Sf } from "./glyphs";
 
 const Part = ({ says, rows, round = false }: { says: string; rows: typeof touch.moves; round?: boolean }) => (

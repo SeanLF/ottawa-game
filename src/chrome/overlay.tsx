@@ -1,5 +1,5 @@
 import { Duel } from "./duel";
-import { words } from "../shell/words.ts";
+import { words } from "../core/words.ts";
 import { JSONUIProvider, Renderer } from "@json-render/react";
 import { cn } from "cn";
 import { input } from "../core/controls";
@@ -11,7 +11,7 @@ import { streetView } from "./streetview.ts";
 import { whenOf } from "./when.ts";
 import { type ReactElement, useRef, useSyncExternalStore } from "react";
 import type { World } from "../page/chrome";
-import { ease } from "./ease.ts";
+import { ease } from "../core/ease.ts";
 import { Cues, Keys, Sf, Sign } from "./glyphs";
 import { Glass } from "./glass";
 import { Keep } from "./keep";
@@ -32,13 +32,16 @@ import { makeSpec } from "./spec";
 import { Button } from "./ui/button";
 import { Menu, stands } from "./menu";
 import { Toaster } from "./toaster";
-import { leads } from "./toasts.ts";
+import { leads } from "../core/toasts.ts";
 import { Card } from "./ui/card";
 import { Skeleton } from "./ui/skeleton";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./ui/tooltip";
 import { Till } from "../shops/till";
 import { Wheel } from "../wheel/wheel";
-import { bind, type Link, see, type SheetName, store, TABS, useView } from "./view";
+import { bind, useView } from "./view";
+import { type Link, TABS } from "../contracts/tabs.ts";
+import { see, store } from "../core/view.ts";
+import type { SheetName } from "../contracts/view.ts";
 
 const first = makeSpec(false, "playstation", false),
   statsSpec = first("stats"),

@@ -4,7 +4,7 @@ import { wallMaterial } from "../buildings/buildings";
 import type { Block } from "../city/block";
 import { CELL, me, name, uni } from "../core/core";
 import type { Triple } from "../furniture/aimed.ts";
-import { sounds } from "../games/sounds";
+import { sounds } from "../sound/sounds.ts";
 import { happen } from "../core/happens";
 import { rings, tells } from "../harm/ringing.ts";
 import type { houses } from "../houses";

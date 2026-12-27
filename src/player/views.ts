@@ -1,5 +1,5 @@
 import { input } from "../core/controls";
-import { offer, see, show as tell } from "../chrome/view";
+import { offer, see, show as tell } from "../core/view.ts";
 import { uni } from "../core/core";
 import { emotes } from "../emotes";
 import { sky } from "../fly/sky.ts";

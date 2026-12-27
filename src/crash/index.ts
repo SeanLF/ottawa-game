@@ -10,7 +10,7 @@ import { me, uni } from "../core/core";
 import type { Taken, Thing } from "../furniture/down";
 import { nearestOf } from "../furniture/down";
 import type { furniture } from "../furniture";
-import { sounds } from "../games/sounds";
+import { sounds } from "../sound/sounds.ts";
 import { alarm } from "../traffic/alarm";
 import { happen, onHappen } from "../core/happens";
 import type { Bearer } from "../games/zombies/marks";

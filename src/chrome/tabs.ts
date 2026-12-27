@@ -1,5 +1,5 @@
-export const TABS = ["game", "you", "things", "skills", "words", "feats", "music", "city", "ease", "help"] as const;
-export type Tab = (typeof TABS)[number];
+import type { Tab } from "../contracts/tabs.ts";
+
 export const NAMES: Record<Tab, { says: string; symbol: string }> = {
   game: { says: "Game", symbol: "play.fill" },
   you: { says: "Character", symbol: "person.fill" },
@@ -12,7 +12,3 @@ export const NAMES: Record<Tab, { says: string; symbol: string }> = {
   ease: { says: "Comfort", symbol: "textformat.size" },
   help: { says: "Controls", symbol: "gamecontroller.fill" },
 };
-export interface Link {
-  tab: Tab;
-  id?: string;
-}

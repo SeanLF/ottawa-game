@@ -2,7 +2,7 @@ import { sneezes } from "../player/powers";
 import type { Inside } from "../inside";
 import { chosen, tiny, young } from "../you/who";
 import { alarm } from "../traffic/alarm.ts";
-import { note, see, show } from "../chrome/view";
+import { note, see, show } from "../core/view.ts";
 import { input } from "../core/controls";
 import { carried } from "../controls/latch.ts";
 import { me, uni } from "../core/core";

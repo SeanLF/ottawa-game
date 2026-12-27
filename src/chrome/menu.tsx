@@ -13,7 +13,7 @@ import {
   useSyncExternalStore,
 } from "react";
 import { cheat } from "../core/cheat.ts";
-import type { PadKey } from "../core/controls";
+import type { PadKey } from "../contracts/controls.ts";
 import type { Ware } from "../shops/rules.ts";
 import { Bag, Balance, Mine } from "../shops/tile";
 import { skills } from "../skills";
@@ -48,8 +48,8 @@ import type { Deeds } from "./overlay";
 import { type Inside as InsidePage, Page, Panel } from "./page";
 import { registry, sceneOf } from "./parts";
 import { rove, wayOf } from "./rove.ts";
-import { post } from "./toasts.ts";
-import { said, since } from "./said.ts";
+import { post } from "../core/toasts.ts";
+import { said, since } from "../core/said.ts";
 import { Palette } from "./palette";
 import { handheld } from "../detail/settings";
 import { aboutRow, EaseRows, WorldRows } from "./settings";
@@ -62,7 +62,9 @@ import { Progress } from "./ui/progress";
 import { Glide } from "./ui/glide";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs";
 import { NAMES } from "./tabs.ts";
-import { bind, show, type Tab, TABS, useView } from "./view";
+import { bind, useView } from "./view";
+import { show } from "../core/view.ts";
+import { type Tab, TABS } from "../contracts/tabs.ts";
 import { Tricks } from "../tricks/list";
 
 const LEADS: Record<Tab, Leads> = {

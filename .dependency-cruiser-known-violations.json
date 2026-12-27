@@ -757,20 +757,6 @@
   },
   {
     "type": "dependency",
-    "from": "src/detail/settings.ts",
-    "to": "src/chrome/ease.ts",
-    "unresolvedTo": "../chrome/ease.ts",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "base-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
     "from": "src/draw/nearby.ts",
     "to": "src/city/sourced.ts",
     "unresolvedTo": "../city/sourced.ts",
@@ -792,20 +778,6 @@
       "local",
       "import",
       "type-only"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "base-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/jsx/told.ts",
-    "to": "src/shell/words.ts",
-    "unresolvedTo": "../shell/words.ts",
-    "dependencyTypes": [
-      "local",
-      "import"
     ],
     "rule": {
       "severity": "error",
@@ -870,149 +842,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/sound/aerial.ts",
-    "to": "src/chrome/ease.ts",
-    "unresolvedTo": "../chrome/ease.ts",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "base-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/sound/air.ts",
-    "to": "src/games/sounds.ts",
-    "unresolvedTo": "../games/sounds.ts",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "base-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/sound/clips.ts",
-    "to": "src/games/sounds.ts",
-    "unresolvedTo": "../games/sounds.ts",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "base-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/sound/crier.ts",
-    "to": "src/games/sounds.ts",
-    "unresolvedTo": "../games/sounds.ts",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "base-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/sound/decoded.ts",
-    "to": "src/chrome/ease.ts",
-    "unresolvedTo": "../chrome/ease.ts",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "base-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/sound/listens.ts",
-    "to": "src/chrome/ease.ts",
-    "unresolvedTo": "../chrome/ease.ts",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "base-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/sound/listens.ts",
-    "to": "src/chrome/toasts.ts",
-    "unresolvedTo": "../chrome/toasts.ts",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "base-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/sound/listens.ts",
-    "to": "src/chrome/view.ts",
-    "unresolvedTo": "../chrome/view",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "base-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
     "from": "src/sound/listens.ts",
     "to": "src/feats/index.ts",
     "unresolvedTo": "../feats",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "base-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/sound/moments.ts",
-    "to": "src/games/sounds.ts",
-    "unresolvedTo": "../games/sounds.ts",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "base-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/sound/murmur.ts",
-    "to": "src/games/sounds.ts",
-    "unresolvedTo": "../games/sounds.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -1039,36 +871,8 @@
   {
     "type": "dependency",
     "from": "src/sound/music.ts",
-    "to": "src/chrome/ease.ts",
-    "unresolvedTo": "../chrome/ease.ts",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "base-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/sound/music.ts",
     "to": "src/chrome/split.ts",
     "unresolvedTo": "../chrome/split.ts",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "base-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/sound/music.ts",
-    "to": "src/chrome/view.ts",
-    "unresolvedTo": "../chrome/view.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -1094,52 +898,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/sound/out.ts",
-    "to": "src/chrome/ease.ts",
-    "unresolvedTo": "../chrome/ease.ts",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "base-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/sound/own.ts",
-    "to": "src/games/sounds.ts",
-    "unresolvedTo": "../games/sounds.ts",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "base-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
     "from": "src/sound/own.ts",
     "to": "src/inside/plan.ts",
     "unresolvedTo": "../inside/plan.ts",
-    "dependencyTypes": [
-      "local",
-      "import",
-      "type-only"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "base-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/sound/recorded.ts",
-    "to": "src/games/sounds.ts",
-    "unresolvedTo": "../games/sounds.ts",
     "dependencyTypes": [
       "local",
       "import",
@@ -1167,68 +928,12 @@
   {
     "type": "dependency",
     "from": "src/sound/steps.ts",
-    "to": "src/games/sounds.ts",
-    "unresolvedTo": "../games/sounds.ts",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "base-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/sound/steps.ts",
     "to": "src/player/leaps.ts",
     "unresolvedTo": "../player/leaps.ts",
     "dependencyTypes": [
       "local",
       "import",
       "type-only"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "base-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/sound/street.ts",
-    "to": "src/games/sounds.ts",
-    "unresolvedTo": "../games/sounds.ts",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "base-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/sound/told.ts",
-    "to": "src/chrome/ease.ts",
-    "unresolvedTo": "../chrome/ease.ts",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "base-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/sound/told.ts",
-    "to": "src/games/sounds.ts",
-    "unresolvedTo": "../games/sounds.ts",
-    "dependencyTypes": [
-      "local",
-      "import"
     ],
     "rule": {
       "severity": "error",
@@ -1993,20 +1698,6 @@
   {
     "type": "dependency",
     "from": "src/core/state.ts",
-    "to": "src/cities/city.ts",
-    "unresolvedTo": "../cities/city.ts",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "core-is-innermost"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/core/state.ts",
     "to": "src/fly/flyers.json",
     "unresolvedTo": "../fly/flyers.json",
     "dependencyTypes": [
@@ -2104,20 +1795,6 @@
   },
   {
     "type": "dependency",
-    "from": "src/crash/bangs.ts",
-    "to": "src/games/sounds.ts",
-    "unresolvedTo": "../games/sounds",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "life-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
     "from": "src/crash/cars.ts",
     "to": "src/taking/pilot.ts",
     "unresolvedTo": "../taking/pilot.ts",
@@ -2135,20 +1812,6 @@
     "from": "src/crash/cars.ts",
     "to": "src/taking/ram.ts",
     "unresolvedTo": "../taking/ram.ts",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "life-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/crash/index.ts",
-    "to": "src/games/sounds.ts",
-    "unresolvedTo": "../games/sounds",
     "dependencyTypes": [
       "local",
       "import"
@@ -2192,20 +1855,6 @@
     "from": "src/crash/index.ts",
     "to": "src/taking/ram.ts",
     "unresolvedTo": "../taking/ram",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "life-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/crash/windows.ts",
-    "to": "src/games/sounds.ts",
-    "unresolvedTo": "../games/sounds",
     "dependencyTypes": [
       "local",
       "import"
@@ -2316,20 +1965,6 @@
   },
   {
     "type": "dependency",
-    "from": "src/events/sparks.ts",
-    "to": "src/games/sounds.ts",
-    "unresolvedTo": "../games/sounds.ts",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "life-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
     "from": "src/events/tug/himself.ts",
     "to": "src/player/cycle.ts",
     "unresolvedTo": "../../player/cycle",
@@ -2373,20 +2008,6 @@
   },
   {
     "type": "dependency",
-    "from": "src/events/tug/index.ts",
-    "to": "src/chrome/view.ts",
-    "unresolvedTo": "../../chrome/view",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "life-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
     "from": "src/getup/bake.ts",
     "to": "src/games/zombies/onto.ts",
     "unresolvedTo": "../games/zombies/onto.ts",
@@ -2404,20 +2025,6 @@
     "from": "src/getup/bake.ts",
     "to": "src/games/zombies/recorded.ts",
     "unresolvedTo": "../games/zombies/recorded.ts",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "life-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/harm/alarm.ts",
-    "to": "src/games/sounds.ts",
-    "unresolvedTo": "../games/sounds",
     "dependencyTypes": [
       "local",
       "import"
@@ -2518,34 +2125,6 @@
     "from": "src/parade/index.ts",
     "to": "src/taking/left.ts",
     "unresolvedTo": "../taking/left.ts",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "life-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/parade/tune.ts",
-    "to": "src/games/sounds.ts",
-    "unresolvedTo": "../games/sounds.ts",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "life-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/people/aftermath.ts",
-    "to": "src/chrome/view.ts",
-    "unresolvedTo": "../chrome/view",
     "dependencyTypes": [
       "local",
       "import"
@@ -2754,20 +2333,6 @@
   },
   {
     "type": "dependency",
-    "from": "src/planes/burst.ts",
-    "to": "src/games/sounds.ts",
-    "unresolvedTo": "../games/sounds.ts",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "life-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
     "from": "src/planes/index.ts",
     "to": "src/drink/state.ts",
     "unresolvedTo": "../drink/state.ts",
@@ -2797,40 +2362,12 @@
   {
     "type": "dependency",
     "from": "src/planes/jet.ts",
-    "to": "src/chrome/view.ts",
-    "unresolvedTo": "../chrome/view",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "life-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/planes/jet.ts",
     "to": "src/fly/flight.ts",
     "unresolvedTo": "../fly/flight.ts",
     "dependencyTypes": [
       "local",
       "import",
       "type-only"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "life-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/planes/jet.ts",
-    "to": "src/games/sounds.ts",
-    "unresolvedTo": "../games/sounds.ts",
-    "dependencyTypes": [
-      "local",
-      "import"
     ],
     "rule": {
       "severity": "error",
@@ -2980,34 +2517,6 @@
   {
     "type": "dependency",
     "from": "src/transit/trains.ts",
-    "to": "src/chrome/view.ts",
-    "unresolvedTo": "../chrome/view",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "life-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/transit/trains.ts",
-    "to": "src/games/sounds.ts",
-    "unresolvedTo": "../games/sounds",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "life-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/transit/trains.ts",
     "to": "src/taking/oath.ts",
     "unresolvedTo": "../taking/oath",
     "dependencyTypes": [
@@ -3038,20 +2547,6 @@
     "from": "src/transit/trains.ts",
     "to": "src/you/young.ts",
     "unresolvedTo": "../you/young",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "life-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/wild/index.ts",
-    "to": "src/games/sounds.ts",
-    "unresolvedTo": "../games/sounds.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -3475,20 +2970,6 @@
   {
     "type": "dependency",
     "from": "src/courts/players.ts",
-    "to": "src/chrome/view.ts",
-    "unresolvedTo": "../chrome/view",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "place-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/courts/players.ts",
     "to": "src/people/bodies.ts",
     "unresolvedTo": "../people/bodies",
     "dependencyTypes": [
@@ -3562,20 +3043,6 @@
     "from": "src/day/terrace.ts",
     "to": "src/people/bodies.ts",
     "unresolvedTo": "../people/bodies",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "place-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/day/wait.ts",
-    "to": "src/chrome/view.ts",
-    "unresolvedTo": "../chrome/view",
     "dependencyTypes": [
       "local",
       "import"
@@ -3700,20 +3167,6 @@
   },
   {
     "type": "dependency",
-    "from": "src/inside/asks.ts",
-    "to": "src/chrome/view.ts",
-    "unresolvedTo": "../chrome/view",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "place-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
     "from": "src/inside/coats.ts",
     "to": "src/people/clothes.ts",
     "unresolvedTo": "../people/clothes.ts",
@@ -3728,51 +3181,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/inside/elevator.ts",
-    "to": "src/chrome/view.ts",
-    "unresolvedTo": "../chrome/view",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "place-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/inside/entrances.ts",
-    "to": "src/games/sounds.ts",
-    "unresolvedTo": "../games/sounds.ts",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "place-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
     "from": "src/inside/flight.ts",
     "to": "src/games/zombies/field.ts",
     "unresolvedTo": "../games/zombies/field.ts",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "place-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/inside/forecourt.ts",
-    "to": "src/chrome/view.ts",
-    "unresolvedTo": "../chrome/view",
     "dependencyTypes": [
       "local",
       "import"
@@ -3998,20 +3409,6 @@
   },
   {
     "type": "dependency",
-    "from": "src/look/colours.ts",
-    "to": "src/chrome/ease.ts",
-    "unresolvedTo": "../chrome/ease.ts",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "place-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
     "from": "src/neon/street.ts",
     "to": "src/page/curtain.ts",
     "unresolvedTo": "../page/curtain",
@@ -4172,20 +3569,6 @@
     "from": "src/old/teams.ts",
     "to": "src/rides/gaits.ts",
     "unresolvedTo": "../rides/gaits.ts",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "place-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/old/trams.ts",
-    "to": "src/games/sounds.ts",
-    "unresolvedTo": "../games/sounds",
     "dependencyTypes": [
       "local",
       "import"
@@ -4649,20 +4032,6 @@
   {
     "type": "dependency",
     "from": "src/seats/index.ts",
-    "to": "src/chrome/view.ts",
-    "unresolvedTo": "../chrome/view",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "place-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/seats/index.ts",
     "to": "src/player/player.ts",
     "unresolvedTo": "../player/player",
     "dependencyTypes": [
@@ -4738,20 +4107,6 @@
     "from": "src/street/dread.ts",
     "to": "src/traffic/alarm.ts",
     "unresolvedTo": "../traffic/alarm.ts",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "place-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/street/horns.ts",
-    "to": "src/games/sounds.ts",
-    "unresolvedTo": "../games/sounds",
     "dependencyTypes": [
       "local",
       "import"
@@ -4843,20 +4198,6 @@
       "local",
       "import",
       "type-only"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "place-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/street/witness.ts",
-    "to": "src/chrome/view.ts",
-    "unresolvedTo": "../chrome/view",
-    "dependencyTypes": [
-      "local",
-      "import"
     ],
     "rule": {
       "severity": "error",
@@ -5009,20 +4350,6 @@
     "from": "src/water/bake-paddling.ts",
     "to": "src/people/pose.ts",
     "unresolvedTo": "../people/pose.ts",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "place-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/water/life.ts",
-    "to": "src/games/sounds.ts",
-    "unresolvedTo": "../games/sounds",
     "dependencyTypes": [
       "local",
       "import"
@@ -5275,63 +4602,6 @@
   },
   {
     "type": "dependency",
-    "from": "src/air/escorting.ts",
-    "to": "src/chrome/view.ts",
-    "unresolvedTo": "../chrome/view",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "play-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/air/fighting.ts",
-    "to": "src/chrome/duel.tsx",
-    "unresolvedTo": "../chrome/duel",
-    "dependencyTypes": [
-      "local",
-      "import",
-      "type-only"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "play-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/air/fighting.ts",
-    "to": "src/chrome/view.ts",
-    "unresolvedTo": "../chrome/view",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "play-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/air/hunting.ts",
-    "to": "src/chrome/view.ts",
-    "unresolvedTo": "../chrome/view",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "play-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
     "from": "src/air/marks.ts",
     "to": "src/chrome/view.ts",
     "unresolvedTo": "../chrome/view",
@@ -5346,177 +4616,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/discover/index.ts",
-    "to": "src/chrome/glyphs.tsx",
-    "unresolvedTo": "../chrome/glyphs",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "play-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/discover/index.ts",
-    "to": "src/chrome/toasts.ts",
-    "unresolvedTo": "../chrome/toasts.ts",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "play-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/discover/index.ts",
-    "to": "src/chrome/view.ts",
-    "unresolvedTo": "../chrome/view",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "play-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/discover/index.ts",
-    "to": "src/shell/words.ts",
-    "unresolvedTo": "../shell/words.ts",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "play-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/drink/clears.ts",
-    "to": "src/chrome/toasts.ts",
-    "unresolvedTo": "../chrome/toasts.ts",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "play-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/drink/index.ts",
-    "to": "src/chrome/toasts.ts",
-    "unresolvedTo": "../chrome/toasts.ts",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "play-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/drink/index.ts",
-    "to": "src/chrome/view.ts",
-    "unresolvedTo": "../chrome/view",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "play-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/emotes/answers.ts",
-    "to": "src/chrome/view.ts",
-    "unresolvedTo": "../chrome/view",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "play-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/emotes/index.ts",
-    "to": "src/chrome/view.ts",
-    "unresolvedTo": "../chrome/view",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "play-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/feats/index.ts",
-    "to": "src/chrome/toasts.ts",
-    "unresolvedTo": "../chrome/toasts.ts",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "play-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
     "from": "src/games/goose/index.ts",
     "to": "src/chrome/lights.ts",
     "unresolvedTo": "../../chrome/lights",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "play-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/games/goose/index.ts",
-    "to": "src/chrome/view.ts",
-    "unresolvedTo": "../../chrome/view",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "play-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/games/index.ts",
-    "to": "src/chrome/view.ts",
-    "unresolvedTo": "../chrome/view",
     "dependencyTypes": [
       "local",
       "import"
@@ -5543,20 +4645,6 @@
   },
   {
     "type": "dependency",
-    "from": "src/games/marker.ts",
-    "to": "src/shell/words.ts",
-    "unresolvedTo": "../shell/words.ts",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "play-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
     "from": "src/games/paintball/index.ts",
     "to": "src/chrome/lights.ts",
     "unresolvedTo": "../../chrome/lights",
@@ -5571,51 +4659,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/games/paintball/index.ts",
-    "to": "src/chrome/view.ts",
-    "unresolvedTo": "../../chrome/view",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "play-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/games/shared/goal.ts",
-    "to": "src/shell/words.ts",
-    "unresolvedTo": "../../shell/words.ts",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "play-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
     "from": "src/games/zombies/index.ts",
     "to": "src/chrome/lights.ts",
     "unresolvedTo": "../../chrome/lights",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "play-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/games/zombies/index.ts",
-    "to": "src/chrome/view.ts",
-    "unresolvedTo": "../../chrome/view",
     "dependencyTypes": [
       "local",
       "import"
@@ -5671,96 +4717,12 @@
   {
     "type": "dependency",
     "from": "src/player/player.ts",
-    "to": "src/chrome/view.ts",
-    "unresolvedTo": "../chrome/view",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "play-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/player/player.ts",
     "to": "src/page/cursor.ts",
     "unresolvedTo": "../page/cursor",
     "dependencyTypes": [
       "local",
       "import",
       "type-only"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "play-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/player/told.ts",
-    "to": "src/chrome/view.ts",
-    "unresolvedTo": "../chrome/view",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "play-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/player/views.ts",
-    "to": "src/chrome/view.ts",
-    "unresolvedTo": "../chrome/view",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "play-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/purse/index.ts",
-    "to": "src/chrome/toasts.ts",
-    "unresolvedTo": "../chrome/toasts.ts",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "play-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/purse/rules.ts",
-    "to": "src/shell/words.ts",
-    "unresolvedTo": "../shell/words.ts",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "play-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/rides/call.ts",
-    "to": "src/chrome/view.ts",
-    "unresolvedTo": "../chrome/view",
-    "dependencyTypes": [
-      "local",
-      "import"
     ],
     "rule": {
       "severity": "error",
@@ -5840,65 +4802,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/shops/counter.ts",
-    "to": "src/chrome/toasts.ts",
-    "unresolvedTo": "../chrome/toasts.ts",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "play-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/shops/counter.ts",
-    "to": "src/chrome/view.ts",
-    "unresolvedTo": "../chrome/view",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "play-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
     "from": "src/shops/doors.ts",
     "to": "src/shell/owner.ts",
     "unresolvedTo": "../shell/owner.ts",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "play-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/shops/index.ts",
-    "to": "src/chrome/view.ts",
-    "unresolvedTo": "../chrome/view",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "play-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/shops/menus.ts",
-    "to": "src/shell/words.ts",
-    "unresolvedTo": "../shell/words.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -6036,20 +4942,6 @@
   },
   {
     "type": "dependency",
-    "from": "src/shops/rules.ts",
-    "to": "src/shell/words.ts",
-    "unresolvedTo": "../shell/words.ts",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "play-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
     "from": "src/shops/tile.tsx",
     "to": "src/chrome/glyphs.tsx",
     "unresolvedTo": "../chrome/glyphs",
@@ -6093,20 +4985,6 @@
   {
     "type": "dependency",
     "from": "src/shops/tile.tsx",
-    "to": "src/chrome/toasts.ts",
-    "unresolvedTo": "../chrome/toasts.ts",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "play-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/shops/tile.tsx",
     "to": "src/chrome/ui/button.tsx",
     "unresolvedTo": "../chrome/ui/button",
     "dependencyTypes": [
@@ -6123,20 +5001,6 @@
     "from": "src/shops/tile.tsx",
     "to": "src/chrome/ui/kbd.tsx",
     "unresolvedTo": "../chrome/ui/kbd",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "play-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/shops/tile.tsx",
-    "to": "src/shell/words.ts",
-    "unresolvedTo": "../shell/words.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -6274,34 +5138,6 @@
   },
   {
     "type": "dependency",
-    "from": "src/skills/index.ts",
-    "to": "src/chrome/toasts.ts",
-    "unresolvedTo": "../chrome/toasts.ts",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "play-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/taking/armed.ts",
-    "to": "src/chrome/view.ts",
-    "unresolvedTo": "../chrome/view",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "play-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
     "from": "src/taking/armed.ts",
     "to": "src/wheel/index.ts",
     "unresolvedTo": "../wheel",
@@ -6330,51 +5166,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/taking/cruisers.ts",
-    "to": "src/chrome/view.ts",
-    "unresolvedTo": "../chrome/view",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "play-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/taking/fetch.ts",
-    "to": "src/chrome/view.ts",
-    "unresolvedTo": "../chrome/view",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "play-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
     "from": "src/taking/garage.ts",
     "to": "src/wheel/slots.ts",
     "unresolvedTo": "../wheel/slots.ts",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "play-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/taking/guards.ts",
-    "to": "src/chrome/view.ts",
-    "unresolvedTo": "../chrome/view",
     "dependencyTypes": [
       "local",
       "import"
@@ -6414,62 +5208,6 @@
   },
   {
     "type": "dependency",
-    "from": "src/taking/index.ts",
-    "to": "src/chrome/toasts.ts",
-    "unresolvedTo": "../chrome/toasts.ts",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "play-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/taking/index.ts",
-    "to": "src/chrome/view.ts",
-    "unresolvedTo": "../chrome/view",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "play-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/taking/launch.ts",
-    "to": "src/chrome/view.ts",
-    "unresolvedTo": "../chrome/view",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "play-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/taking/oath.ts",
-    "to": "src/chrome/view.ts",
-    "unresolvedTo": "../chrome/view",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "play-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
     "from": "src/taking/officers.ts",
     "to": "src/chrome/lights.ts",
     "unresolvedTo": "../chrome/lights",
@@ -6484,93 +5222,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/taking/raid.ts",
-    "to": "src/chrome/view.ts",
-    "unresolvedTo": "../chrome/view",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "play-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/taking/scold.ts",
-    "to": "src/chrome/toasts.ts",
-    "unresolvedTo": "../chrome/toasts.ts",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "play-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/taking/scold.ts",
-    "to": "src/chrome/view.ts",
-    "unresolvedTo": "../chrome/view",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "play-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
     "from": "src/taking/wanted.ts",
     "to": "src/chrome/lights.ts",
     "unresolvedTo": "../chrome/lights",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "play-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/taking/wanted.ts",
-    "to": "src/chrome/said.ts",
-    "unresolvedTo": "../chrome/said.ts",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "play-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/taking/wanted.ts",
-    "to": "src/chrome/view.ts",
-    "unresolvedTo": "../chrome/view",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "play-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/tricks/deeds.ts",
-    "to": "src/chrome/view.ts",
-    "unresolvedTo": "../chrome/view",
     "dependencyTypes": [
       "local",
       "import"
@@ -6613,20 +5267,6 @@
     "from": "src/tricks/list.tsx",
     "to": "src/chrome/view.ts",
     "unresolvedTo": "../chrome/view",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "play-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/tricks/list.tsx",
-    "to": "src/shell/words.ts",
-    "unresolvedTo": "../shell/words.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -6779,34 +5419,6 @@
   },
   {
     "type": "dependency",
-    "from": "src/you/meeting.ts",
-    "to": "src/chrome/toasts.ts",
-    "unresolvedTo": "../chrome/toasts.ts",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "play-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/you/notices.ts",
-    "to": "src/chrome/view.ts",
-    "unresolvedTo": "../chrome/view",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "play-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
     "from": "src/you/sections.ts",
     "to": "src/chrome/entries.ts",
     "unresolvedTo": "../chrome/entries.ts",
@@ -6837,37 +5449,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/purse/rules.ts",
-    "to": "src/shell/words.ts",
-    "unresolvedTo": "../shell/words.ts",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "rules-are-pure"
-    }
-  },
-  {
-    "type": "dependency",
     "from": "src/saves/rules.ts",
     "to": "src/shell/hand.ts",
     "unresolvedTo": "../shell/hand.ts",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "rules-are-pure"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/shops/rules.ts",
-    "to": "src/shell/words.ts",
-    "unresolvedTo": "../shell/words.ts",
     "dependencyTypes": [
       "local",
       "import"
