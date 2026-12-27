@@ -84,6 +84,29 @@
       "javascript": {
         "globals": ["WebSocketPair", "WebSocketRequestResponsePair"]
       }
+    },
+    {
+      "includes": ["src/**/rules.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedGlobals": {
+              "level": "error",
+              "options": {
+                "deniedGlobals": {
+                  "window": "a rules.ts gets this as a value",
+                  "document": "a rules.ts gets this as a value",
+                  "localStorage": "a rules.ts gets this as a value",
+                  "sessionStorage": "a rules.ts gets this as a value",
+                  "fetch": "a rules.ts gets this as a value",
+                  "performance": "a rules.ts gets this as a value",
+                  "Date": "a rules.ts gets this as a value"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   ],
   "linter": {

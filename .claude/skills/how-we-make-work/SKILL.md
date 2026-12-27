@@ -22,7 +22,8 @@ A session forgets; the issue does not. Before the next step starts, the issue ha
 
 - Each run leaves one thing that makes the next one cheaper: a row instead of a branch in the code, a check, a tool, a line here.
 - The second time a mistake happens, its check ships in the same change, with a row in `docs/mistakes.yaml`.
-- `mise run together` shows files that always change together: bring them together, or put data between them.
+- Files that always change together (change coupling: Code Maat, `-a coupling`) belong together, or need data between them.
+- Before a new script, checker or page: name the maintained tool that was looked for, on the card or the issue.
 
 ## Shape
 
