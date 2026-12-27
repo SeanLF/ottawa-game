@@ -22,5 +22,13 @@
     "jammed": { "turns": 3, "leaves": 4 },
     "sees": { "turns": 4, "flees": 6 },
     "pace": 1.8, "top": 9.5, "pull": 2.6, "close": 0.6
+  },
+  "officers": {
+    "starts": [0.5, 1.2], "calms": [30, 60], "eases": [8, 14], "stuck": 2.5, "safe": 150, "near": 60,
+    "ahead": { "stands": 1 },
+    "behind": { "stands": 1 },
+    "jammed": { "stands": 1 },
+    "sees": { "stands": 1 },
+    "pace": 1.7, "top": 18, "pull": 2.3, "close": 0.45
   }
 }

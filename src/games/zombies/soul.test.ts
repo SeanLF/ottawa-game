@@ -95,3 +95,14 @@ test("a child turns only from a bite and recovers upright on the first hit", () 
     assert.equal(posed(cured, cured.since), null);
   }
 });
+
+test("one who stands their ground is not made to flee and is calm from it at once", () => {
+  const bold = { ...quiet, steady: true };
+  assert.equal(next(CALM, { ...bold, fear: true }).state, "calm");
+  const runs = next(CALM, { ...quiet, fear: true });
+  assert.equal(next(runs, { ...bold, t: 0.1 }).state, "calm");
+  const bitten = next(CALM, { ...bold, t: 1, bite: true }),
+    turning = next(bitten, { ...bold, t: bitten.until }),
+    zombie = next(turning, { ...bold, t: turning.until });
+  assert.deepEqual([bitten.state, turning.state, zombie.state], ["bitten", "turning", "zombie"]);
+});

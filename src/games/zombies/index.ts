@@ -4,6 +4,7 @@ import { crouched } from "../../player/crouch.ts";
 import { note, see } from "../../core/view.ts";
 import { alarm } from "../../traffic/alarm.ts";
 import { clearDanger, endDanger, warnOf } from "../../street/mood-live.ts";
+import { standsGround } from "../../street/nerve.ts";
 import { dread } from "../../street/dread.ts";
 import { aside } from "../../taking/chase.ts";
 import { z } from "zod";
@@ -19,6 +20,7 @@ import { type Door, doorNear, type Nearing, nearing, SHUT } from "../shelter";
 import type { Blow, Body, Part } from "./gun";
 import { headOf } from "./head.ts";
 import { noise } from "./noise";
+import { isOfficer, ready, targetOf } from "./officers.ts";
 import { type ArmId, isArm } from "../../melee/blades.ts";
 import { rack } from "./rack";
 import { kit } from "../../shops/kit.ts";
@@ -84,6 +86,9 @@ const amount = z.number().positive(),
     gives: amount,
     stays: amount,
     picks: amount,
+    officerReach: amount,
+    officerEvery: amount,
+    officerBlow: amount,
   });
 const kinds = z.strictObject({
   adults: z.custom<Kind>(Boolean),
@@ -100,6 +105,7 @@ interface Mind {
   lunge: number;
   threat: Spot | null;
   fear: boolean;
+  hitting: number;
   bite: boolean;
   shot: boolean;
   hits: number;
@@ -295,8 +301,9 @@ export const start: Module["start"] = async (stage, row) => {
     hit = (): number => Object.values(downs).reduce((a, n) => a + n, 0);
   const paceOf = (b: Being, kind: Kind, sort: string): number =>
     kind.pace * (isDog(b) ? rules.walks : sorts[sort].pace) * (0.85 + 0.3 * roll(b, 0.618));
-  const safe = (b: Being, kind: Kind): boolean =>
-    !kind.bitten || (!isDog(b) && (crowd.spared(b) || crowd.parts.get(b)?.shown === "pram"));
+  const officerOf = (b: Being): boolean => !isDog(b) && isOfficer(crowd.parts.get(b)?.habit),
+    safe = (b: Being, kind: Kind): boolean =>
+      !kind.bitten || (!isDog(b) && ((crowd.spared(b) && !officerOf(b)) || crowd.parts.get(b)?.shown === "pram"));
   const mindOf = (b: Being): Mind => {
     let m = minds.get(b);
     if (!m) {
@@ -310,6 +317,7 @@ export const start: Module["start"] = async (stage, row) => {
         lunge: -9,
         threat: null,
         fear: false,
+        hitting: -9,
         bite: false,
         shot: false,
         hits: 0,
@@ -731,7 +739,9 @@ export const start: Module["start"] = async (stage, row) => {
       prey = all.filter(([b]) => hunted(b)).map(([b]) => b),
       running = all.filter(([, m]) => m.soul.state === "flees" && t - m.soul.since > 0.4),
       you = stage.player();
-    const present = new Set<Being>(all.map(([b]) => b));
+    const present = new Set<Being>(all.map(([b]) => b)),
+      undeadNow = ill.map(([b]) => b),
+      stands = standsGround("officers");
     for (const b of previous) if (!present.has(b) && mindOf(b).soul.state === "zombie") coming.back();
     previous = new Set(ill.filter(([, m]) => m.sent).map(([b]) => b));
     undead = ill.map(([b]) => b);
@@ -844,6 +854,7 @@ export const start: Module["start"] = async (stage, row) => {
       }
       const part = isDog(b) ? undefined : crowd.parts.get(b),
         child = !isDog(b) && crowd.child(b),
+        officer = !isDog(b) && isOfficer(part?.habit),
         parent = part?.lead && minds.get(part.lead);
       if (child && part?.lead && !m.safe && (m.bite || parent?.soul.state === "zombie")) {
         if (!m.bite && isWell(b)) {
@@ -860,10 +871,39 @@ export const start: Module["start"] = async (stage, row) => {
         shot: m.shot,
         cures: m.kind.hit === "cured",
         gentle: child,
+        steady: officer && stands,
         spared: m.safe || m.healed,
         calms: rules.calms * (0.7 + 0.6 * roll(b, 0.33)),
         turns: rules.turns + rules.longer * roll(b, 0.41),
       });
+      if (officer && isWell(b) && ready(m.hitting, t, rules.officerEvery)) {
+        const victim = targetOf(b, undeadNow, (q) => !isDog(q) && crowd.child(q), rules.officerReach);
+        if (victim) {
+          m.hitting = t;
+          m.threat = { x: victim.x, y: victim.y };
+          const dx = victim.x - b.x,
+            dy = victim.y - b.y,
+            far = Math.hypot(dx, dy) || 1;
+          strike(
+            {
+              x: victim.x,
+              y: victim.y,
+              z: victim.z,
+              face: victim.face,
+              size: victim.size,
+              wide: isDog(victim) ? 2 : 1,
+              b: victim,
+            },
+            "chest",
+            {
+              way: { x: dx / far, y: dy / far, z: 0.1 },
+              high: 1.2,
+              side: "middle",
+              push: rules.officerBlow,
+            },
+          );
+        }
+      }
       if (state === "turning" && m.soul.state === "zombie") {
         m.heading = b.face;
         m.sort = wave > 0 && roll(b, 0.9241) < RUNNERS ? "runner" : plain;
@@ -886,7 +926,16 @@ export const start: Module["start"] = async (stage, row) => {
       t = uni.uT.value;
     const own = minds.get(p);
     if (own && isWell(p) && t - own.duck < long("duck")) return { act: "duck", since: own.duck };
-    if (!m || m.soul.state === "calm") return null;
+    if (!m) return null;
+    if (m.soul.state === "calm") {
+      const part = crowd.parts.get(p);
+      if (isOfficer(part?.habit) && m.threat) {
+        const to: [number, number] = [m.threat.x - p.x, m.threat.y - p.y],
+          hit = t - m.hitting < rules.officerEvery;
+        return { act: hit ? "fist" : "stand", ...(hit && { since: m.hitting }), pace: STILL, to, keep: true };
+      }
+      return null;
+    }
     if (m.left) return { act: m.walk, ill: 1, gone: true };
     if (m.soul.upright) return { act: "stand", ill: 0 };
     if (m.soul.state === "flees" && !m.healed && t - m.soul.since < FROZEN && roll(p, 0.3247) < rules.freezes)
