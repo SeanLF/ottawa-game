@@ -1,1 +1,1 @@
-{ "seconds": 3, "near": 600, "high": 12, "far": 5000, "end": 100000, "blend": 45, "glow": { "width": 22, "spread": 0.014, "most": 95, "light": [0.88, 0.66, 0.46], "core": 0.22 } }
+{ "seconds": 3, "warm": 1500, "near": 600, "high": 12, "far": 5000, "end": 100000, "blend": 45, "glow": { "width": 22, "spread": 0.014, "most": 95, "light": [0.88, 0.66, 0.46], "core": 0.22 } }
