@@ -54,7 +54,8 @@ Equal sums: F first, then the smaller size.
 1. Open and closed issues: `gh issue list --state all --search "<word>"`.
 2. The game: `git log -i --grep`, then `src/`. A shape, material or rule has one home; add a row there.
 3. The Unreal branches `u-city` and `u-ship`: generators for houses, street furniture, public buildings and stalls.
-4. three.js examples and installed packages.
+4. The three.js examples named `webgpu_*` at our version, `three/addons`, installed packages, then free code and models (MIT, CC0). A run names the one it looked at.
+5. Old code that fits badly: a fresh piece with the lessons kept as tests, and the old one deleted in the same change. Adapt only when that is clearly cheaper.
 
 Name the hits on the card. A second home for the same thing needs a reason in the commit.
 
