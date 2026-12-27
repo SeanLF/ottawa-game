@@ -28,7 +28,7 @@ const DEEP = 2,
   SLOWEST = 10_000,
   PARTS = "ao traa bloom";
 export const begin = async (canvas: HTMLCanvasElement) => {
-  const real = new Renderer({ canvas, antialias: false, powerPreference: "high-performance" }),
+  const real = new Renderer({ canvas, alpha: false, antialias: false, powerPreference: "high-performance" }),
     parts = new Set((new URLSearchParams(location.search).get("gpu") || PARTS).split(/[ ,]/));
   canvas.getContext("webgpu");
   await real.init();
