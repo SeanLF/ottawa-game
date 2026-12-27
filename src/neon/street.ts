@@ -2,7 +2,8 @@ import { CELL, me, uni } from "../core";
 import type { Block } from "../city/block";
 import { cellsWithin } from "../curtain";
 import { world } from "../world";
-import { glow, LOW, SPAN, uNeon, uNeonBox, WIDE, TEXEL } from "./shader";
+import { oldWave } from "../past";
+import { neonWave, streetGlow, LOW, SPAN, uNeon, uNeonBox, uStreetBox, WIDE, TEXEL } from "./shader";
 import { lampsIn, type Lamplight, painted } from "./lamplight.ts";
 
 type Lit = Block & { lamps?: Lamplight[] };
@@ -12,7 +13,7 @@ const sums = new Float32Array(WIDE * WIDE * 5);
 export const lamplight = (blocks: ReadonlyMap<string, Lit>, /** The lamps of a cell where no block stands yet, or the street would stay dark until one does. */ unbuilt: (i: number, j: number) => readonly Lamplight[]) => {
   let at = { x: Infinity, y: Infinity }, due = 0, told = "";
   return (now: number): void => {
-    const { style, hour } = world.get(), night = uni.uNight.value, mine = night > NIGHT && uNeon.value.x < 0.004 && style !== "old" && style !== "cyberpunk";
+    const { style, hour } = world.get(), night = uni.uNight.value, mine = night > NIGHT && (neonWave() || oldWave() || (uNeon.value.x < 0.004 && style !== "old" && style !== "cyberpunk"));
     uNeonBox.value.w = mine ? night * (me.dream ? DIM : 1) : 0;
     if (!mine) { told = ""; return; }
     if (now < due) return;
@@ -22,9 +23,9 @@ export const lamplight = (blocks: ReadonlyMap<string, Lit>, /** The lamps of a c
     told = key;
     at = { x: me.x, y: me.y };
     const x0 = Math.round(me.x / STEP) * STEP - WIDE * TEXEL / 2, y0 = Math.round(me.y / STEP) * STEP - WIDE * TEXEL / 2;
-    painted([...lampsIn(rest, me.dream ? 2 : 1, []), ...ready.flatMap((b) => lampsIn(b.lamps ?? [], me.dream ? 2 : 1, me.dream ? [] : b.signs.filter(([, , , , , , , sort]) => !late || ALL_NIGHT.test(sort))))], { x0, y0, wide: WIDE, texel: TEXEL, low: LOW, span: SPAN }, sums, glow.image.data as Uint8Array);
-    Object.assign(uNeonBox.value, { x: x0, y: y0 });
-    glow.needsUpdate = true;
+    painted([...lampsIn(rest, me.dream ? 2 : 1, []), ...ready.flatMap((b) => lampsIn(b.lamps ?? [], me.dream ? 2 : 1, me.dream ? [] : b.signs.filter(([, , , , , , , sort]) => !late || ALL_NIGHT.test(sort))))], { x0, y0, wide: WIDE, texel: TEXEL, low: LOW, span: SPAN }, sums, streetGlow.image.data as Uint8Array);
+    uStreetBox.value.x = x0; uStreetBox.value.y = y0;
+    streetGlow.needsUpdate = true;
   };
 };
 

@@ -16,7 +16,7 @@ import symbols from "./symbols.json";
 import rows from "./towers.json";
 import { facing } from "./rules";
 import { lampsUnder, type Span, spansOf, strung } from "./overhead";
-import { AIR, glow, LOW, SPAN, FULL, TEXEL, uNeonBox, uNeon, WIDE } from "./shader";
+import { AIR, glow, LOW, SPAN, FULL, TEXEL, uNeonBox, uNeon, uNeonFull, neonWave, neonStrength, WIDE } from "./shader";
 import { frontsOf, HUES, type Lamp, lampsOf, postsOf, type Tube, tubesOf } from "./tubes";
 
 type Lit = Block & { pools?: Float32Array };
@@ -52,7 +52,7 @@ const words = () => {
 export const neon = (scene: THREE.Scene, blocks: ReadonlyMap<string, Lit>, height: (x: number, y: number) => number | null) => {
   const { t, cuts } = words(), chip = onChip(), group = new THREE.Group(), built = new Map<string, { block: Lit; mesh: THREE.Mesh | null; lamps: Lamp[]; below: THREE.Object3D[] }>();
   if (!chip) throw new Error("no chip");
-  const under = mirror(chip), pieces = piecesOf(), [towers, sunk] = skyline(pieces), solid = solidOf(pieces);
+  const under = mirror(chip), pieces = piecesOf(), [towers, sunk] = skyline(pieces), solid = solidOf(pieces, ({ anchors: [ax, ay, bx, by] }) => Math.min(neonStrength(ax, ay, "w"), neonStrength(bx, by, "w")) > GROWN);
   const [material, twin] = [0, 1].map(() => patch(new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, fog: false }), "neon-tube", "attribute vec4 cell; attribute vec4 lit; varying vec4 vCell; varying vec4 vLit; varying float vHere; varying vec3 vAir;", "vAir = position; vCell = cell; vLit = lit; vHere = 1.0 - dreamAt(vec2(position.x, -position.z)); if (lit.y > 2.5) transformed.xz += 0.7 * cell.w * sin(uT * 1.1 + cell.z);", `varying vec4 vCell; varying vec4 vLit; varying float vHere; varying vec3 vAir; uniform sampler2D says;\n${AIR}`, {
     color_fragment: `
 vec3 hueT = hueOf(vLit.x); float kindT = vLit.y, ownT = vLit.z, blinkT = 1.0 - 0.8 * step(0.94, fract(ownT * 7.0 + floor(uT * 9.0) * 0.618)) * step(0.82, fract(ownT * 31.0)); vec2 uvT = vCell.xy, stepT = fwidth(uvT); float crispT = clamp(length(stepT * vec2(${LONG * ACROSS}.0, ${TALL}.0)) * 0.5, 0.10, 0.5), wideT = max(stepT.x, stepT.y);
@@ -70,7 +70,7 @@ else if (vLit.w > 0.5) {
 else { float lineT = 0.75 + 0.25 * sin(vCell.w * 90.0), slideT = fract(ownT * 5.0 + uT * 0.05); vec3 otherT = hueOf(vLit.x + 2.0); vec2 q = vec2(vCell.z, vCell.w);
   float waveT = 0.5 + 0.5 * sin(q.x * 9.0 + sin(q.y * 6.0 + uT * 0.6 + ownT * 40.0) * 2.0 + uT * 0.5), sunT = smoothstep(0.30, 0.28, distance(q, vec2(0.5 + 0.2 * sin(ownT * 60.0), 0.62)) + 0.03 * step(0.5, fract(q.y * 14.0)) * step(q.y, 0.62));
   vec3 backT = mix(hueT * 0.22, otherT * 0.30, waveT * q.y) + otherT * sunT * 0.55; diffuseColor.rgb = (backT * 1.25 + vec3(0.10) * step(0.985, fract(q.y - slideT))) * lineT; }
-if (vHere < 0.98) discard; diffuseColor.rgb = neonAir(diffuseColor.rgb, vAir) * uNeon.x;`,
+float shine = neonHere(vec2(vAir.x, -vAir.z)).x; if (vHere < 0.98 || shine <= 0.004) discard; diffuseColor.rgb = neonAir(diffuseColor.rgb, vAir) * shine;`,
   }, { says: { value: t } }));
   const shapeOf = (n: number): number => (cuts[n][2] * LONG * ACROSS) / (cuts[n][3] * TALL), markAt = (k: number): Cut => [k * MARK / (LONG * ACROSS), ROWS * HIGH / TALL, MARK / (LONG * ACROSS), MARK / TALL];
   const shops = look.says.flatMap(([, , mark], says) => (mark ? [{ says, ratio: shapeOf(says), mark: names.indexOf(mark) }] : []));
@@ -155,16 +155,17 @@ if (vHere < 0.98) discard; diffuseColor.rgb = neonAir(diffuseColor.rgb, vAir) * 
   group.add(shown);
   under.all.add(drowned);
   scene.add(group);
-  tall.add(solid, () => uNeon.value.w > GROWN);
+  tall.add(solid, () => neonWave() || uNeon.value.w > GROWN);
   return {
     /** Draws the reflection for the wet streets, just before the picture itself. */
-    reflect: (eye: THREE.PerspectiveCamera): void => { if (uNeon.value.y > 0.01) under.draw(eye, height(me.x, me.y) ?? 60); else under.off(); },
+    reflect: (eye: THREE.PerspectiveCamera): void => { if ((neonWave() ? uNeonFull.value.y : uNeon.value.y) > 0.01) under.draw(eye, height(me.x, me.y) ?? 60); else under.off(); },
     lamps: () => [...built.values()].reduce((n, b) => n + b.lamps.length, 0),
     /** Metres to the nearest light, for its hum. */
     close: (x: number, y: number): number => { let far = Infinity; for (const { lamps } of built.values()) for (const l of lamps) far = Math.min(far, Math.hypot(l.x - x, l.y - y)); return far; },
     step: (now: number): void => {
-      const on = uNeon.value.x > 0.004;
+      const on = neonWave() || uNeon.value.x > 0.004;
       group.visible = on;
+      solid.refresh(neonWave());
       if (!on) { if (built.size) for (const key of [...built.keys()]) drop(key); return; }
       for (const [key, had] of built) if (blocks.get(key) !== had.block) drop(key);
       let near: { key: string; block: Lit; far: number } | null = null;

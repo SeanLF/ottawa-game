@@ -17,13 +17,13 @@ const block = () => {
   g.setIndex(index);
   return g;
 };
-const head = "attribute vec2 inward; attribute vec4 spot; attribute vec4 size; attribute vec4 kind; varying vec4 vKind; varying vec2 vWall; varying vec3 vOut; varying vec3 vAir; varying float vHigh;";
+const head = "attribute vec2 inward; attribute vec4 spot; attribute vec4 anchors; attribute vec4 size; attribute vec4 kind; varying vec4 vKind; varying vec2 vWall; varying vec3 vOut; varying vec3 vAir; varying float vHigh;";
 const body = `vec2 flatT = position.xz * size.xy + inward * size.w, wayT = vec2(cos(spot.w), sin(spot.w));
 vec3 outT = vec3(normal.x * wayT.x - normal.z * wayT.y, normal.y, -(normal.x * wayT.y + normal.z * wayT.x));
-float growT = uNeon.w * uNeon.w * (3.0 - 2.0 * uNeon.w), upT = spot.z + position.y * size.z; upT = uStreet + (upT - uStreet) * growT;
+float strengthT = min(neonHere(anchors.xy).w, neonHere(anchors.zw).w), growT = strengthT * strengthT * (3.0 - 2.0 * strengthT), upT = spot.z + position.y * size.z; upT = uStreet + (upT - uStreet) * growT;
 transformed = vec3(spot.x + flatT.x * wayT.x - flatT.y * wayT.y, upT, -(spot.y + flatT.x * wayT.y + flatT.y * wayT.x));
 vKind = kind; vWall = abs(normal.y) > 0.5 ? flatT : vec2(dot(flatT, vec2(-normal.z, normal.x)) + 400.0, position.y * size.z); vOut = outT; vAir = transformed; vHigh = size.z;
-if (uNeon.w < 0.004) transformed = vec3(0.0, -900.0, 0.0);`;
+if (strengthT < 0.004) transformed = vec3(0.0, -900.0, 0.0);`;
 /** Lit windows on a wall, in metres along and up it: near ones one by one, far ones as a mean, so nothing glitters. */
 export const PANES = `
 vec3 neonPanes(vec2 wall, float own, float kind, float lit) {
@@ -44,13 +44,14 @@ else {
   if (spanT > 0.5 && vOut.y < -0.5) diffuseColor.rgb += mix(vec3(1.0, 0.50, 0.16), vec3(0.25, 0.95, 0.90), step(0.5, vKind.x)) * (0.10 + 1.6 * mix(clamp((0.07 - abs(fract(barsT) - 0.5)) / thinT + 0.5, 0.0, 1.0), 0.14, smoothstep(0.3, 0.9, thinT)) * (0.35 + 0.65 * pow(fract(vWall.x / 60.0 - uT * 0.10 + vKind.x), 3.0)));
   if (frontT < 2.5) diffuseColor.rgb += (neonPanes(vWall, vKind.x, frontT, vKind.z) * mix(1.0, 0.25, dayT) + vec3(0.18, 0.76, 0.72) * smoothstep(0.9, 0.5, vHigh - vWall.y) * step(0.78, vKind.x)) * sideT;
 }
-diffuseColor.rgb = neonAir(diffuseColor.rgb, vAir);`;
+diffuseColor.rgb = neonAir(diffuseColor.rgb, vAir) + frontLight(vec2(vAir.x, -vAir.z));`;
 /** Every block of the towers and their bridges: what is drawn, and what stops him in the air. */
 export const piecesOf = (): Piece[] => [...(towers as Tower[]).flatMap(stackOf), ...bridgesOf(towers as Tower[])];
 /** The towers of the city, and the same once more for the wet ground: one draw call each. */
 export const skyline = (pieces: readonly Piece[]): [seen: THREE.Mesh, mirrored: THREE.Mesh] => {
   const g = block(), many = (of: (p: Piece) => number[]) => new THREE.InstancedBufferAttribute(Float32Array.from(pieces.flatMap(of)), 4);
   g.setAttribute("spot", many((p) => [p.x, p.y, p.z, p.turn]));
+  g.setAttribute("anchors", many((p) => p.anchors));
   g.setAttribute("size", many((p) => [p.w, p.d, p.h, p.cut]));
   g.setAttribute("kind", many((p) => [p.seed, p.front, p.lit, p.tone]));
   g.instanceCount = pieces.length;

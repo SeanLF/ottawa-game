@@ -390,6 +390,7 @@ world.on((now, old) => {
   const dream = Number(now.style === "solarpunk"), was = Number(old.style === "solarpunk"), clocked = clockFor(now, old);
   if (spring?.solar) uni.uWave.value.set(me.x, me.y, waveEnd, was);
   me.dream = was;
+  uni.uNeonEnds.value.set(Number(old.style === "cyberpunk"), Number(now.style === "cyberpunk"));
   uni.uOld.value.y = Number(old.style === "old");
   uni.uOld.value.z = Number(now.style === "old");
   const next: NonNullable<typeof spring> = { at: null, lift: me.lift, solar: dream !== was };
@@ -408,7 +409,7 @@ world.on((now, old) => {
   if (curtain.phase !== "open") { begin(); return; }
   const compile = Promise.resolve().then(async () => {
     if (now.style === "old") { olden(performance.now()); await oldLoad; }
-    if (now.style === "cyberpunk") { lights(performance.now()); await neonLoad; }
+    if (now.style === "cyberpunk") { lights(performance.now()); await neonLoad; if (spring === next && next.at === null) neon?.now?.step(performance.now()); }
     if (spring !== next || next.at !== null) return;
     await Promise.all([renderer.compileAsync(scene, camera), renderer.compileAsync(life, camera, scene)]);
   });

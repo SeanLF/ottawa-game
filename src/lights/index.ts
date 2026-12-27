@@ -1,3 +1,4 @@
+import { neonStrength, neonWave } from "../neon/shader";
 import * as THREE from "three";
 import { me } from "../core";
 import { named, open } from "../events/on.ts";
@@ -76,7 +77,7 @@ export const lights = (scene: THREE.Scene, renderer: THREE.WebGLRenderer, shown:
   };
   const off = (): void => { for (const g of over.values()) g.visible = false; if (bulbs) bulbs.visible = false; since = -1; was = null; };
   return (t: number): void => {
-    const { month, hour, style } = world.get(), m = Math.round(month), here = !past() && style !== "cyberpunk" && me.indoors === null && seen(me.x, me.y, me.lift), season = here ? SEASONS.find(([, { id }]) => { const e = named.find((o) => o.id === id); return e?.months.includes(m) && open(e, hour); })?.[0] ?? null : null;
+    const { month, hour, style } = world.get(), m = Math.round(month), here = !past(mid[0], mid[1]) && (neonWave() ? neonStrength(mid[0], mid[1], "w") < 0.5 : style !== "cyberpunk") && me.indoors === null && seen(me.x, me.y, me.lift), season = here ? SEASONS.find(([, { id }]) => { const e = named.find((o) => o.id === id); return e?.months.includes(m) && open(e, hour); })?.[0] ?? null : null;
     if (season === null) { if (was) off(); return; }
     if (!film) { film = new THREE.WebGLRenderTarget(dots[0], dots[1], { type: THREE.HalfFloatType, depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }); stone = thrown(film.texture, false); glass = thrown(film.texture, true); }
     if (was !== season) { was = season; since = t; }

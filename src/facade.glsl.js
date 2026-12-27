@@ -1,19 +1,16 @@
+import { waveField } from "./wave.glsl.js";
 import wave from "./wave.json";
 import { shatters } from "./crash/panes.glsl.ts";
 import { rooms } from "./design/rooms.glsl.js";
 import { garden } from "./garden.glsl.js";
 export const shared = `
-uniform float uT; uniform vec4 uWave; uniform vec4 uFront; uniform vec3 uMe; uniform float uStyles; uniform float uTimber[32]; uniform vec4 uDoors[8];
+${waveField}
+uniform float uT; uniform vec4 uWave; uniform vec3 uMe; uniform float uStyles; uniform float uTimber[32]; uniform vec4 uDoors[8];
 float hash1(float n) { return fract(sin(n * 91.3458) * 47453.5453); }
 float hash2(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 float noise2(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hash2(i), hash2(i + vec2(1, 0)), f.x), mix(hash2(i + vec2(0, 1)), hash2(i + vec2(1, 1)), f.x), f.y); }
 float fbm(vec2 p) { return noise2(p) * 0.5 + noise2(p * 2.1 + 7.3) * 0.3 + noise2(p * 4.3 + 1.7) * 0.2; }
 float dreamAt(vec2 p) { float w = clamp((uWave.z - distance(p, uWave.xy)) / ${wave.blend.toFixed(1)}, 0.0, 1.0); w = w * w * (3.0 - 2.0 * w); return uWave.w > 0.5 ? w : 1.0 - w; }
-float cityMix(vec2 p, vec3 strengths) {
-  if (uFront.w == 0.0) return strengths.x;
-  if (strengths.y == strengths.z) return strengths.y;
-  return mix(strengths.y, strengths.z, smoothstep(0.0, ${wave.blend.toFixed(1)}, uFront.z - distance(p, uFront.xy)));
-}
 vec3 frontLight(vec2 p) {
   if (uFront.w < 0.5) return vec3(0.0);
   float width = min(${wave.glow.most.toFixed(1)}, ${wave.glow.width.toFixed(1)} + uFront.z * ${wave.glow.spread});
@@ -48,7 +45,7 @@ ${sky}vec3 based(vec3 col, vec2 q) {
   return mix(col, stone, smoothstep(0.0, py, down));
 }
 /* The part of kind behind the point says that nobody sells anything here: 0.15 with a low ground floor, 0.35 with one as high as the shops beside it. */
-Skin today(vec2 q, float len, float top, float seed, float kind, vec3 ray, float old) {
+Skin today(vec2 q, float len, float top, float seed, float kind, vec3 ray, float old, vec2 at) {
   float h1 = hash1(seed + 3.0), h2 = hash1(seed + 5.0), h3 = hash1(seed + 8.0), px = fwidth(q.x) + 0.004, py = fwidth(q.y) + 0.004, wide1 = max(px, py), fine = 1.0 - smoothstep(0.012, 0.05, wide1), mid1 = 1.0 - smoothstep(0.35, 1.3, wide1);
   bool home = kind > 0.5 && kind < 1.5, campus = kind > 6.5, glassy = kind > 1.5 && kind < 2.5 || kind > 8.5, slab = kind > 2.5 && kind < 3.5 || campus && kind < 7.5, row = kind > 3.5 && kind < 4.5, civic = kind > 4.5 && !glassy && !slab, lived = fract(kind) > 0.1 && fract(kind) < 0.4;
   float under1 = home ? 3.0 : civic ? 4.6 : lived && fract(kind) < 0.25 ? 3.3 : 4.2;
@@ -104,7 +101,7 @@ Skin today(vec2 q, float len, float top, float seed, float kind, vec3 ray, float
   if (glassy && !low1 && !crown) { float sp = 1.0 - box1(w.z, w.w, b, py); k.glow += sp * mid1 * seen * 0.16; }
   if (mid1 < 1.0 && !crown) { float share1 = clamp((w.y - w.x) * (w.w - w.z) / (wide * tall), 0.0, 0.9) * step(1.7, len); col = mix(col, wall * (1.0 - share1) + share1 * dark * 0.4, 1.0 - mid1); k.glow += (1.0 - mid1) * share1 * seen * (glassy ? 0.45 : 0.22);
     if (uNight > 0.0) { float l1 = max(0.0, log2(wide1 * 2.2 / min(wide, tall))), l0 = exp2(floor(l1)), least = shop ? mix(1.01, 0.1, open1) : dark1; vec2 at1 = vec2(bay, level); k.glow += (1.0 - mid1) * uNight * share1 * mix(step(least, hash2(floor(at1 / l0) + seed)), step(least, hash2(floor(at1 / l0 / 2.0) + seed)), fract(l1)) * (glassy ? vec3(0.11, 0.078, 0.045) : vec3(0.205, 0.165, 0.12)); } }
-  if (!shop) k.glow = neonPane(k.glow, fract(one * 13.7)); k.glow = flameLit(k.glow, old); col = mix(col, trim, bar); if (leafy1) { float leaf1 = box1(w.x + 0.05, w.y - 0.05, g.x, px) * box1(0.1, 2.1, g.y, py) * pane; col = mix(col, h3 < 0.5 ? vec3(0.22, 0.05, 0.04) : vec3(0.05, 0.11, 0.10), leaf1); k.glow *= 1.0 - leaf1; }
+  if (!shop) k.glow = neonPane(k.glow, fract(one * 13.7), neonHere(at).x); k.glow = flameLit(k.glow, old); col = mix(col, trim, bar); if (leafy1) { float leaf1 = box1(w.x + 0.05, w.y - 0.05, g.x, px) * box1(0.1, 2.1, g.y, py) * pane; col = mix(col, h3 < 0.5 ? vec3(0.22, 0.05, 0.04) : vec3(0.05, 0.11, 0.10), leaf1); k.glow *= 1.0 - leaf1; }
   k.glow += burst.y * pane * (1.0 - bar) * vec3(0.50, 0.56, 0.57) * mix(1.0, 0.12, uNight); k.col = based(col, q); k.rough = mix(rough, mix(0.2, 0.95, burst.x), pane * (1.0 - bar)); return k;
 }
 Skin timber(vec2 q, float len, float top, float seed, vec3 ray, float old) {

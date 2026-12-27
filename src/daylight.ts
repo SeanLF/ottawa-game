@@ -1,14 +1,14 @@
 import { type Light, light, veil } from "./light";
 import { uGarden, uNight, uSeason, uWet } from "./season";
 import { dressed, tinted } from "./neon/rules";
-import { uNeon } from "./neon/shader";
+import { uNeon, uNeonFull } from "./neon/shader";
 import { uOld } from "./old/shader";
 import { edition } from "./shell/tables";
 import { skies } from "./skies";
 import { type Version, versionOf } from "./versions";
 import { world } from "./world";
 
-const QUICK = 2.6, MIRROR = 300, THIN = 0.55;
+const cyber = versionOf("cyberpunk")!, QUICK = 2.6, MIRROR = 300, THIN = 0.55;
 export interface Weather { snow: number; autumn: number; spring: number; bare: number; lawn: number; beds: number; boxes: number; vines: number; snowing: number; rain: number; cloud: number; mist: number }
 const NAMES = ["snow", "autumn", "spring", "bare", "lawn", "beds", "boxes", "vines", "snowing", "rain", "cloud", "mist"] as const;
 interface Sky { apply: (l: Light, milky: number, cloud: number) => void; reflect: () => void }
@@ -34,6 +34,8 @@ export const daylight = ({ apply, reflect }: Sky, still: boolean) => {
       Object.assign(uGarden.value, { x: air.lawn, y: air.beds, z: air.boxes, w: air.vines });
       uWet.value = Math.min(1, air.rain * 2 + air.snow * (1 - air.snow) * THIN);
       uNight.value = glow.night;
+      const full = cyber.day + (1 - cyber.day) * glow.night;
+      uNeonFull.value.set(full, full * (cyber.wet ?? 0), full * (cyber.haze ?? 0), 1);
       neon = ease(neon, style === "cyberpunk" ? 1 : 0);
       old = ease(old, style === "old" ? 1 : 0);
       uOld.value.x = old;
