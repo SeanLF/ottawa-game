@@ -25,7 +25,7 @@ import { Camera } from "./camera";
 import { Waits } from "../shell/newer.tsx";
 import { Tell } from "../shell/tell.tsx";
 import { PUBLIC } from "../ways.ts";
-import { Player } from "./radio";
+import { Player, Tune } from "./radio";
 import { Cash, Corner, Held, Life, useShown } from "./status";
 import { Settings } from "./settings";
 import { Guide } from "./teach";
@@ -120,7 +120,7 @@ const MapCard = ({ chart, north }: { chart: MiniMap; north: () => void }) => {
 const kept = (on: boolean): string => cn("relative flex transition-opacity duration-150 motion-reduce:transition-none", !on && "pointer-events-none! opacity-0");
 export const Overlay = ({ world, chart, deeds }: { world: World; chart: MiniMap; deeds: Deeds }) => {
   useSyncExternalStore(words.on, words.get);
-  const bare = useBare(), sun = useRef<HTMLButtonElement>(null), pad = useView("device") === "pad", sheet = useView("sheet"), away = sheet === "shop" || TABS.some((one) => one === sheet), finds = useView("finding"), large = useView("map") === "large", off = finds || large;
+  const bare = useBare(), sun = useRef<HTMLButtonElement>(null), device = useView("device"), pad = device === "pad", glass = device === "touch", sheet = useView("sheet"), away = sheet === "shop" || TABS.some((one) => one === sheet), finds = useView("finding"), large = useView("map") === "large", off = finds || large;
   return (
     <JSONUIProvider registry={registry} store={store}>
       <TooltipProvider delay={500}>
@@ -145,13 +145,14 @@ export const Overlay = ({ world, chart, deeds }: { world: World; chart: MiniMap;
           <div className={cn("pointer-events-none! absolute top-3.5 right-3.5 z-20 flex items-start gap-2 *:pointer-events-auto", large && "compact:right-15.5 compact:[&>div:not(:first-child)]:hidden", finds && !pad && "touch:slim:[&>div:not(:first-child)]:hidden touch:low:[&>div:not(:first-child)]:hidden")}>
             <div aria-hidden={pad && !finds} className={kept(!pad || finds)}><Tip says="Search" action="search" side="bottom" off={finds}><div><Keep><Search world={world} visit={chart.visit} clear={() => deeds.sheet("none")} page={(to) => stands(deeds, to)} /></Keep></div></Tip><Sign action="search" off={off} className="left-4.5" /></div>
             <div inert={pad} className={cn(kept(!pad), "thumbs:max-lg:hidden")}><Keep><Tell /></Keep></div>
+            {glass && <div className={kept(true)}><Keep><Tune open={() => deeds.sheet("player")} close={() => deeds.sheet("none")} /></Keep></div>}
             <div inert={pad && sheet !== "world"} className={kept(!pad || sheet === "world")}><Tip says="World" action="world" side="bottom"><Button ref={sun} variant="pill" size="round" aria-label="World" aria-expanded={useView("sheet") === "world"} onClick={() => deeds.sheet(see("sheet") === "world" ? "none" : "world")}><Sf name="sun.max" /></Button></Tip></div>
             <div className="relative flex"><Tip says="Menu" action="menu" side="bottom"><Button variant="pill" size="round" aria-label="Menu" onClick={() => deeds.open(leads() ?? { tab: "game" })}><Sf name="line.3.horizontal" /></Button></Tip><Keep><Waits /></Keep><Sign action="menu" off={off} beside="line.3.horizontal" /></div>
           </div>
           <Keep><Settings button={sun} close={() => deeds.sheet("none")} /></Keep>
           </div>
           <Keep><Wheel /></Keep>
-          <Corner away={away}><div className="mb-2 empty:hidden"><Held /></div><Keep><Player open={() => deeds.sheet("player")} close={() => deeds.sheet("none")} /></Keep></Corner>
+          <Corner away={away}><div className="mb-2 empty:hidden"><Held /></div>{!glass && <Keep><Player open={() => deeds.sheet("player")} close={() => deeds.sheet("none")} /></Keep>}</Corner>
           <Keep><Menu deeds={deeds} /></Keep>
           <Keep><Camera /></Keep>
           <Keep><Till /></Keep>
