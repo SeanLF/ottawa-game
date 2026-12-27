@@ -114,7 +114,7 @@ export const Glass = () => {
       <Stick />
       <div className="pointer-events-none! absolute right-5 bottom-5 size-52 *:pointer-events-auto touch-none">
         {all.map((key, n) => key && <Push key={key.action} {...key} place={PLACES[n]} />)}
-        <Button variant="pill" size="round" aria-label="Quick wheel" className={cn("absolute flex-col gap-0.5 opacity-90 transition-[scale,background-color,color,box-shadow] [--down:#0000] data-down:bg-tint! data-down:text-white! data-down:opacity-100 data-down:ring-10 data-down:ring-white/45", PLACES[3])} onClick={wheel.open}><Sf name="bag.fill" className="size-5" /><span className="text-[0.6875rem] leading-none font-semibold">Items</span></Button>
+        <Button variant="pill" size="round" aria-label="Quick wheel" className={cn("absolute flex-col gap-0.5 opacity-90 transition-[scale,background-color,color,box-shadow] [--down:#0000] data-down:bg-tint! data-down:text-white! data-down:opacity-100 data-down:ring-10 data-down:ring-white/45", PLACES[3])} onClick={wheel.open}><Sf name="backpack.fill" className="size-5" /><span className="text-[0.6875rem] leading-none font-semibold">Items</span></Button>
       </div>
       </div>
     </>

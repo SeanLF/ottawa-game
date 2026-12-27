@@ -2,7 +2,6 @@ import { say, words } from "../shell/words.ts";
 import { filled, lineFor } from "./line.ts";
 import lines from "./lines.json";
 import { way } from "../ways.ts";
-import { tellsInto } from "./tells.ts";
 
 const KEY = "view", LAST = "line", SLOW = 3000, AGAIN = 500, GONE = 1300, READ = 6500, FINE = 0.7;
 const part = <E extends Element = HTMLElement>(name: string): E => {
@@ -10,7 +9,8 @@ const part = <E extends Element = HTMLElement>(name: string): E => {
   if (!found) throw new Error(`no ${name} on the cover`);
   return found;
 };
-const picture = part<HTMLImageElement>("img"), place = part("b"), line = part("p"), bar = part("[role=progressbar]"), other = document.querySelector("#cover img + img"), retry = part("button"), tells = part("[data-tells]");
+const picture = part<HTMLImageElement>("img"), place = part("b"), line = part("p"), bar = part("[role=progressbar]"), other = document.querySelector("#cover img + img"), retry = part("button");
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
 let turns = 0, served = false, city = 0, most = 0, clearing = 0;
 const fill = (): void => {
   most = Math.max(most, filled(served, city));
@@ -25,12 +25,13 @@ const WAITS = "Waiting for the server";
 const speak = ({ x, y }: { x: number; y: number }): void => {
   const says = lineFor(lines, x, y, sessionStorage.getItem(LAST) ?? "", Math.random());
   sessionStorage.setItem(LAST, says);
+  if (line.textContent && !calm.matches) line.animate({ opacity: [0, 1] }, { duration: 400, easing: "ease-out" });
   line.textContent = say(says);
   clearTimeout(turns);
   turns = window.setTimeout(() => speak({ x, y }), READ);
 };
 /** The first line may stand there before the French book has come. */
-void words.speak(document.documentElement.lang === "fr" ? "fr" : "en").then(() => { if (localStorage.getItem("welcomed") !== null) tellsInto(tells); if (line.textContent) line.textContent = say(line.textContent); });
+void words.speak(document.documentElement.lang === "fr" ? "fr" : "en").then(() => { if (line.textContent) line.textContent = say(line.textContent); });
 /** Everything else waits for the data server, which is away for some 15 s when it starts again. Only this part can say so. */
 const server = async (): Promise<void> => {
   const slow = setTimeout(() => { clearTimeout(turns); line.textContent = say(WAITS); }, SLOW);
@@ -58,7 +59,6 @@ export const cover = {
   /** Before a long jump: the picture he sees now stays while the next place is made. */
   close: (now: HTMLCanvasElement, to: { x: number; y: number }): void => {
     clearTimeout(clearing);
-    tells.hidden = true;
     city = most = 0;
     picture.src = now.toDataURL(type, FINE);
     speak(to);

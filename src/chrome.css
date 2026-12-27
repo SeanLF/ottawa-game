@@ -226,6 +226,8 @@
   @media (prefers-reduced-motion: reduce) { [data-drawing] :is([data-moves], [data-glow]) { animation: none; } }
   #view { width: 100vw; height: 100dvh; cursor: grab; touch-action: none; }
   #cover { position: fixed; inset: 0; overflow: hidden; background: #171b20; mask-image: radial-gradient(circle farthest-corner, transparent var(--hole), #000 calc(var(--hole) + 45%)); }
+  /** A shade in even steps to the eye: a plain fade to black shows a band where it starts. */
+  #cover { --shade: linear-gradient(to top, rgb(0 0 0 / .78), rgb(0 0 0 / .72) 14%, rgb(0 0 0 / .57) 30%, rgb(0 0 0 / .37) 48%, rgb(0 0 0 / .18) 66%, rgb(0 0 0 / .06) 83%, transparent); }
   #cover img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.05) translate(-1.5%, -.8%); transition: transform 20s linear; @starting-style { transform: none; } }
   /** On a first visit the light over Parliament turns to the hour of his game while the city loads. */
   #cover img + img { position: absolute; inset: 0; opacity: calc(1 - 1.15 * var(--share, 0)); transition: opacity 1.2s linear, transform 20s linear; }

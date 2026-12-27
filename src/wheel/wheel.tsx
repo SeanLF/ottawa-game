@@ -1,7 +1,8 @@
 import { cn } from "cn";
-import { type CSSProperties, type MouseEvent, type PointerEvent, type RefObject, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { type ComponentProps, type CSSProperties, type MouseEvent, type PointerEvent, type RefObject, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { factsOf } from "../chrome/facts.ts";
 import { Keys, Sf } from "../chrome/glyphs";
+import { Badge } from "../chrome/ui/badge";
 import { Kbd } from "../chrome/ui/kbd";
 import { useView } from "../chrome/view";
 import { say } from "../shell/words.ts";
@@ -31,16 +32,18 @@ const Scenes = ({ slots, at }: { slots: readonly Slot[]; at: number | null }) =>
           </g>
         ))}
       </svg>
-      {all.map(({ one, name }) => <span key={one.id} role="menuitem" aria-label={nameOf(one)} aria-current={lit(one) || undefined} className="absolute flex -translate-1/2 items-center gap-1.5 rounded-full bg-card px-2.5 py-1 text-sm font-semibold whitespace-nowrap shadow-lift" style={{ left: rem(ACROSS / 2 + name.x), top: rem(ACROSS / 2 + name.y) }}>{lit(one) && <i className="grid size-4 place-items-center rounded-full bg-[#34c759] text-white"><Sf name="checkmark" className="size-2.5" /></i>}{nameOf(one)}</span>)}
+      {all.map(({ one, name }) => <Badge key={one.id} variant="raised" size="lg" role="menuitem" aria-label={nameOf(one)} aria-current={lit(one) || undefined} className="absolute -translate-1/2" style={{ left: rem(ACROSS / 2 + name.x), top: rem(ACROSS / 2 + name.y) }}>{lit(one) && <Tick data-icon="inline-start" />}{nameOf(one)}</Badge>)}
     </>
   );
 };
+/** In use. */
+const Tick = (props: ComponentProps<"i">) => <i {...props} className="grid size-4 place-items-center rounded-full bg-[#34c759] text-white"><Sf name="checkmark" className="size-2.5" /></i>;
 /** What is left in a gun, where rounds are counted. */
 const Left = ({ s, long = false, className }: { s: Slot; long?: boolean; className?: string }) => {
   const [left, magazine] = useView("game")?.ammo?.[s.hand ?? ""] ?? [];
   if (left === undefined || magazine === undefined) return null;
   const out = left === 0, low = left <= magazine;
-  return <span className={cn("rounded-full px-1.5 py-0.5 text-xs leading-4 font-semibold whitespace-nowrap tabular-nums", out ? "bg-[#d70015] text-white" : low ? "bg-[#ffb340] text-black" : long ? "bg-foreground/10" : "bg-card shadow-lift", className)}>{out ? say("Out") : low ? say(`${left} left`) : long ? say(`${left} rounds`) : left}</span>;
+  return <Badge size="sm" variant={out ? "out" : low ? "low" : long ? "default" : "raised"} className={className}>{out ? say("Out") : low ? say(`${left} left`) : long ? say(`${left} rounds`) : left}</Badge>;
 };
 let turned = 0;
 /** The two buttons that turn the page stand at the ends of the row they turn. */
@@ -57,7 +60,7 @@ const Hub = ({ s, says, hint }: { s: Slot | null; says: string; hint: boolean })
         : facts.length ? <dl className="mt-2 grid w-34 grid-cols-[auto_1fr] items-center gap-x-2.5 gap-y-1.5 text-left text-xs text-muted-foreground">{facts.map((f) => <div key={f.says} className="contents"><dt>{f.says}</dt><dd className="h-1 overflow-hidden rounded-full bg-foreground/18"><i className="block h-full rounded-full bg-foreground transition-[width] duration-200 ease-sheet" style={{ width: `${Math.round(f.share * 100)}%` }} /></dd></div>)}</dl>
           : <span className="mt-1.5 w-38 text-xs leading-4 text-balance text-muted-foreground">{aboutOf(s)}</span>}
       {shelf.all(s.id).length > 1 && <span className="mt-2 flex items-center gap-1.5 text-xs font-medium"><Keys action="nextmake" className={TURNS} />{say(`${shelf.all(s.id).length} of these`)}</span>}
-      {lit(s) && <span className="mt-2 flex items-center gap-1 text-xs font-medium"><i className="grid size-4 place-items-center rounded-full bg-[#34c759] text-white"><Sf name="checkmark" className="size-2.5" /></i>In use</span>}
+      {lit(s) && <span className="mt-2 flex items-center gap-1 text-xs font-medium"><Tick />In use</span>}
     </>
   );
 };

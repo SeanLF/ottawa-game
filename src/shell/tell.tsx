@@ -5,6 +5,7 @@ import { Cue, Hint, Keys, Sf } from "../chrome/glyphs";
 import { Board } from "../chrome/board";
 import { english } from "../chrome/places";
 import { learned, suggest, taken } from "../chrome/suggest.ts";
+import { Badge } from "../chrome/ui/badge";
 import { Button } from "../chrome/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "../chrome/ui/popover";
 import { Switch } from "../chrome/ui/switch";
@@ -51,7 +52,7 @@ const useOffers = (draft: string, names: readonly string[], on: boolean) => {
 };
 const Offers = ({ list, at }: { list: readonly string[]; at: number }) => (
   <div aria-live="off" className="mx-auto mt-2 flex h-9 items-center justify-center gap-2">
-    {list.map((word, n) => <span key={word} className={cn("flex h-9 items-center gap-2 rounded-full px-4 text-[0.9375rem] font-medium", n === at ? "bg-ring text-white" : "bg-muted")}>{word}{n === at && <Cue action="accept" className="size-5.5" />}</span>)}
+    {list.map((word, n) => <Badge key={word} size="xl" variant={n === at ? "chosen" : "default"}>{word}{n === at && <Cue action="accept" className="size-5.5" />}</Badge>)}
     {list.length > 1 && <Cue action="another" className="size-6" />}
   </div>
 );
@@ -135,7 +136,7 @@ export const Tell = () => {
         <div className="pointer-events-none fixed inset-0 overflow-hidden text-sm text-foreground select-none *:[div]:pointer-events-auto">
           {open && <div hidden={covered}>{wishes.map(([id, wish]) => <Dot key={id} id={id} wish={wish} />)}</div>}
           {open && <div ref={tell.mark(PIN)} className="invisible pointer-events-none! absolute top-0 left-0"><i className="absolute bottom-0 left-0 h-4 w-0.75 -translate-x-1/2 rounded-full bg-white shadow-raise" /><i className="absolute bottom-3.5 left-0 size-6 -translate-x-1/2 rounded-full border-3 border-white bg-[#ff9500] shadow-raise" /></div>}
-          {sent && <div ref={tell.mark(SENT)} role="status" className="invisible pointer-events-none! absolute top-0 left-0"><span className="absolute bottom-4 left-0 -translate-x-1/2 rounded-full bg-popover px-3 py-1.5 text-xs font-semibold whitespace-nowrap shadow-raise">Sent</span></div>}
+          {sent && <div ref={tell.mark(SENT)} role="status" className="invisible pointer-events-none! absolute top-0 left-0"><Badge variant="raised" size="lg" className="absolute bottom-4 left-0 -translate-x-1/2">Sent</Badge></div>}
           {open && <Field />}
         </div>, document.body)}
     </>

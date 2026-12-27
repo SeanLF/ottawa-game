@@ -10,7 +10,7 @@
     { "symbol": "arrowshape.up.fill", "says": "Jump", "how": "Hops over what is in the way." },
     { "symbol": "bird.fill", "says": "Fly", "how": "One tap takes off. Then hold Up or Down." },
     { "symbol": "hand.tap", "says": "Use", "how": "Comes when something next to you can be used." },
-    { "symbol": "bag.fill", "says": "Items", "how": "Rides, things to hold and more." },
+    { "symbol": "backpack.fill", "says": "Items", "how": "Rides, things to hold and more." },
     { "symbol": "scope", "says": "Fire", "how": "Comes with something in your hand, and shows what it is." }
   ]
 }

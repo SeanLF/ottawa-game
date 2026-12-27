@@ -5,6 +5,7 @@ import { Sf } from "../chrome/glyphs";
 import { toneOf } from "../chrome/hud.ts";
 import { type Inside, Page } from "../chrome/page";
 import { Cap, useThumbs } from "../chrome/thumbs";
+import { Badge } from "../chrome/ui/badge";
 import { Button } from "../chrome/ui/button";
 import { DialogTitle } from "../chrome/ui/dialog";
 import { useView } from "../chrome/view";
@@ -33,7 +34,7 @@ const Plate = ({ d, old, leaf, way, enjoyed, take }: { d: Served; old: boolean; 
     <span className="relative block aspect-4/3 w-full overflow-hidden rounded-xl bg-muted @min-[54rem]:max-h-(--most) in-data-[by=keys]:group-focus/plate:ringing">
       <img src={`/models/menus/${d.id}.webp`} alt="" loading="lazy" decoding="async" draggable={false} className={cn("size-full object-cover transition-[scale,opacity] duration-300 ease-sheet group-hover/plate:scale-103 motion-reduce:transition-none", !way && "opacity-40 grayscale")} />
       <span aria-live="polite" className={cn("absolute inset-0 grid place-items-center bg-black/50 text-xl font-semibold text-white transition-opacity duration-200", !enjoyed && "opacity-0")}>{enjoyed && <span className="flex items-center gap-2"><Sf name="checkmark" className="size-5" />{d.price === null ? "Cheers" : "Enjoy"}</span>}</span>
-      {d.gives > 0 && <span role="img" aria-label={`Gives ${d.gives} health`} className="absolute bottom-1.5 left-1.5 flex h-6 items-center gap-1 rounded-full bg-black/60 px-2 text-[.9375rem] font-semibold text-white tabular-nums"><Sf name="heart.fill" className="size-3 text-[#ff5a50]" />{`+${d.gives}`}</span>}
+      {d.gives > 0 && <Badge variant="glass" role="img" aria-label={`Gives ${d.gives} health`} className="absolute bottom-1.5 left-1.5 text-[.9375rem]"><Sf data-icon="inline-start" name="heart.fill" className="size-3 text-[#ff5a50]" />{`+${d.gives}`}</Badge>}
     </span>
     <span className={cn("mt-1.5 flex w-full items-baseline justify-between gap-3 text-base leading-5 font-semibold", !way && "text-muted-foreground")}><span className="inline-flex items-center gap-1.5">{d.says}{leaf && d.veg && <Sf name="leaf.fill" label="Vegetarian" className="size-3.5 shrink-0 text-[#5fc27e]" />}</span><span className="shrink-0 tabular-nums">{d.cost ? money(d.cost, old) : "Free"}</span></span>
     <span className="mt-0.5 text-[.9375rem] leading-4.75 text-pretty text-muted-foreground">{d.line}</span>
