@@ -122,6 +122,7 @@ import { health } from "../taking/health.ts";
 import { lens, rig, type Shot } from "./rig";
 import shots from "./shots.json" with { type: "json" };
 import { sinks, settling, shore } from "./shore.ts";
+import { depthOf, mayEnter, mayLeave, sinkRate, swimPace } from "./swim.ts";
 
 type Gate = NonNullable<ReturnType<Inside["porch"]>>;
 interface Trip {
@@ -620,7 +621,9 @@ export const player = ({
     }
     if (h.kind === "ground") {
       const spot = beside(solid, h.x, h.y);
-      go(...(barred() && drowned(...spot) ? (shore(...spot, drowned, dry) ?? spot) : spot));
+      go(
+        ...(drowned(...spot) && !mayEnter(riding() === null, barred()) ? (shore(...spot, drowned, dry) ?? spot) : spot),
+      );
       return;
     }
     const nx = h.normal[0],
@@ -661,7 +664,7 @@ export const player = ({
     if (room) return room.ground(x, y, eye ?? 0) !== null && clear(room.posts(x, y, eye ?? 0));
     return (
       !solid(x, y) &&
-      !(barred() && drowned(x, y)) &&
+      !(barred() && drowned(x, y) && !mayEnter(riding() === null, barred())) &&
       Math.abs(surface(x, y, (eye ?? 0) + me.lift) - (eye ?? 0)) < STEP_UP &&
       clear(posts(x, y, 1))
     );
@@ -1197,7 +1200,14 @@ export const player = ({
   const dry = (x: number, y: number): boolean =>
     (at(x, y) !== undefined || (!coming(x, y) && far(x, y) !== null)) && !solid(x, y) && roof(x, y) === 0;
   const floating = (dt: number, up: number): void => {
-    if (trip || !barred() || me.lift > ABOVE + 0.4 || up > 0.1 || !drowned(me.x, me.y)) {
+    if (
+      trip ||
+      !barred() ||
+      (riding() === null && !flying) ||
+      me.lift > ABOVE + 0.4 ||
+      up > 0.1 ||
+      !drowned(me.x, me.y)
+    ) {
       afloat = 0;
       return;
     }
@@ -1251,8 +1261,16 @@ export const player = ({
     if (mall()?.lane(a, b, (eye ?? 0) + me.lift) ?? (room ? null : chute.lane(a, b, (eye ?? 0) + me.lift))) return true;
     if (room) return room.ground(a, b, eye ?? 0) !== null;
     if (coming(a, b)) return false;
-    const ride = riding();
-    if (me.lift < (ride ? own(ride).leap : 1) && barred() && drowned(a, b) && !drowned(me.x, me.y)) return false;
+    const ride = riding(),
+      onFoot = ride === null;
+    if (
+      me.lift < (ride ? own(ride).leap : 1) &&
+      drowned(a, b) &&
+      !drowned(me.x, me.y) &&
+      !mayEnter(onFoot && !flying, barred())
+    )
+      return false;
+    if (onFoot && !flying && drowned(me.x, me.y) && !drowned(a, b) && !mayLeave(onFoot, dry(a, b))) return false;
     const jumps = room || ride ? 0 : hop,
       lift = me.lift + jumps,
       top = (eye ?? 0) + lift;
@@ -1440,8 +1458,10 @@ export const player = ({
       else falls(dt, base);
       return;
     }
-    if (!trip && !indoors() && barred() && me.lift < 12 && drowned(me.x, me.y)) {
-      const soft = settling(me.lift, ABOVE, Math.max(0, -up) * (10 + me.lift * 0.5), dt);
+    if (!trip && !indoors() && barred() && me.lift < 12 && drowned(me.x, me.y) && (riding() !== null || !flying)) {
+      const wading = riding() === null,
+        deep = wading ? depthOf(years().size) : ABOVE,
+        soft = settling(me.lift, deep, wading ? sinkRate(-up, me.lift) : Math.max(0, -up) * (10 + me.lift * 0.5), dt);
       me.lift = Math.min(HIGH, up > 0 ? Math.max(to, soft) : soft);
       return;
     }
@@ -1547,7 +1567,12 @@ export const player = ({
         roof(x, y) > over(height(x, y), deckAt(x, y), top, me.lift) && !down(x, y, top),
       meets = (nose: number): boolean => walled(me.x + Math.cos(way) * nose, me.y + Math.sin(way) * nose);
     if (walled(me.x, me.y) || ![0.8, 1.2, 1.6, 2].some(meets)) return;
-    const far = through(walled, (x, y) => (drowned(x, y) || coming(x, y) ? null : foots(x, y)), me, way);
+    const far = through(
+      walled,
+      (x, y) => ((drowned(x, y) && !mayEnter(riding() === null, barred())) || coming(x, y) ? null : foots(x, y)),
+      me,
+      way,
+    );
     if (far === null) return;
     trip = {
       x0: me.x,
@@ -1590,7 +1615,7 @@ export const player = ({
         const a = m.face + Math.PI + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * (Math.PI / 6),
           x = me.x + Math.cos(a) * d,
           y = me.y + Math.sin(a) * d;
-        if (dry(x, y) && !(barred() && drowned(x, y))) {
+        if (dry(x, y) && !(barred() && drowned(x, y) && !mayEnter(riding() === null, barred()))) {
           me.x = x;
           me.y = y;
           return;
@@ -1930,7 +1955,8 @@ export const player = ({
       me.look += turned;
       me.lift = THREE.MathUtils.clamp(me.lift + climbed, base, HIGH);
     } else {
-      const high = !room && !perch && aloft && me.lift > 0.5,
+      const swims = ride === null && !room && !flying && !aloft && barred() && me.lift <= 0 && drowned(me.x, me.y),
+        high = !room && !perch && aloft && me.lift > 0.5,
         airs = !room && !aloft && fall !== 0,
         top = airs
           ? Math.max(pace, Math.hypot(m.vx, m.vy))
@@ -1949,7 +1975,7 @@ export const player = ({
           high ? GLIDE : airs ? AIRS : rows.walk,
           m,
           kneels(stage) ? { ...wish, ahead: 0, side: 0 } : wish,
-          top * (powers.holds ? able.lifts.pace : 1),
+          swims ? swimPace(wish.hurry) : top * (powers.holds ? able.lifts.pace : 1),
           view.away() > 0.5,
           dt,
         );
