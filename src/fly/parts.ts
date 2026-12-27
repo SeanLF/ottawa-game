@@ -10,7 +10,6 @@ interface About {
   frames: number;
   acts: Record<"broom", Act>;
 }
-/** His own body in the poses that `poses.ts` baked, turned to x ahead. */
 export const flying = async (floor: THREE.IUniform<number>) => {
   const { id, poses, bones, frames, acts }: About = await fetch("/models/folk/me-fly-1.json").then((r) => {
       if (!r.ok) throw new Error(`me-fly-1.json ${r.status}`);
@@ -20,7 +19,6 @@ export const flying = async (floor: THREE.IUniform<number>) => {
   me.whole.rotation.y = Math.PI / 2;
   return { me, acts };
 };
-/** A solid thing with its shadow on the ground below. */
 export const solid = (
   g: THREE.BufferGeometry,
   floor: THREE.IUniform<number>,
@@ -47,7 +45,6 @@ const up = new THREE.Vector3(0, 1, 0),
   ahead = new THREE.Vector3(1, 0, 0),
   nose = new THREE.Quaternion(),
   roll = new THREE.Quaternion();
-/** Puts a thing into the air: the nose up by so many radians, and leaned into the bend. */
 export const aloft = (all: THREE.Object3D, p: Riding, tip: number, lean: number, bob: number): void => {
   all.scale.setScalar(years().size);
   all.position.set(p.x, p.z + bob, -p.y);
@@ -56,7 +53,6 @@ export const aloft = (all: THREE.Object3D, p: Riding, tip: number, lean: number,
     .multiply(nose.setFromAxisAngle(side, tip))
     .multiply(roll.setFromAxisAngle(ahead, lean));
 };
-/** The slope of his way, in radians. */
 export const slope = ({ rise = 0, ahead: v }: Riding, least: number): number =>
   Math.atan2(rise, Math.max(least, Math.abs(v)));
 export const eased = (rate: number, dt: number): number => 1 - Math.exp(-rate * dt);

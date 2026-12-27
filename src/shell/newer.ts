@@ -1,16 +1,14 @@
 export interface Moment {
   hidden: boolean;
-  quiet: number /** In a game, on a ride or with the police after him. */;
-  playing: boolean /** He has said that it can wait. */;
-  later?: boolean /** On a phone or a tablet, once the city is open. */;
+  quiet: number;
+  playing: boolean;
+  later?: boolean;
   held?: boolean;
 }
 const QUIET = 90;
-/** A new version may replace the page by itself only when nobody can mind: the tab is hidden, or nobody has touched it for a while. Never while he is playing, and never once he has said later. On a phone he comes back to the loading screen and takes it for a crash, so there it waits until he asks or opens the game again. */
 export const unseen = ({ hidden, quiet, playing, later = false, held = false }: Moment): boolean =>
   !playing && !later && !held && (hidden || quiet >= QUIET);
 
-/** Seconds since the last touch. Of a controller only a change counts, because some report a trigger as pressed that nobody holds. */
 export const touches = (now = () => performance.now()) => {
   let last = now(),
     before = "";
@@ -27,7 +25,6 @@ export const touches = (now = () => performance.now()) => {
   };
 };
 
-/** A page that was left open asks for a newer version when he comes back to it, but not at every glance. */
 export const seldom = (ask: () => void, every: number, now = () => performance.now()) => {
   let last = now();
   return (): void => {
@@ -39,8 +36,8 @@ export const seldom = (ask: () => void, every: number, now = () => performance.n
 
 interface State {
   waits: boolean;
-  asked: boolean /** The notice has gone to the menu. */;
-  later: boolean /** Nothing is on that a notice would disturb. */;
+  asked: boolean;
+  later: boolean;
   calm: boolean;
 }
 let state: State = { waits: false, asked: false, later: false, calm: true };

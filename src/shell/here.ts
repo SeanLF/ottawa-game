@@ -16,7 +16,6 @@ const says = (n: number): void => {
     });
   }
 };
-/** Only a page that somebody looks at counts. It sends nothing, and hears one number, and when a new version is out. */
 const joins = (): void => {
   clearTimeout(timer);
   if (document.hidden || line) return;
@@ -53,7 +52,6 @@ if (PUBLIC && typeof document !== "undefined") {
     else joins();
   });
 }
-/** How many people have the game open now, with him. 0 when nobody knows. */
 export const crowd = {
   get: (): number => here,
   on: (f: () => void) => {
@@ -63,7 +61,6 @@ export const crowd = {
     };
   },
 };
-/** Calls when the server says that a new version is out. */
 export const onRelease = (f: () => void): void => {
   released.add(f);
 };

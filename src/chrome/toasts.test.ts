@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import { mock, test } from "node:test";
 import { busy, onRing, post, toasts } from "./toasts.ts";
 
-/** One clock for the whole file, as the page has: the line remembers when the last card goes. */
 let clock = 0;
 mock.timers.enable({ apis: ["setTimeout"] });
 mock.method(performance, "now", () => clock);

@@ -19,17 +19,14 @@ const {
   MID = -OUT - DEEP / 2 + 0.03;
 const paint = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6 }),
   LEAST = 0.03;
-/** The timber of its frame and its door: always the same for the same shop. */
 export const timberOf = ({ seed }: Pick<Premise, "seed">): Tint => {
   const { r, g, b } = new THREE.Color(table.timber[(seed >>> 11) % table.timber.length]);
   return [r, g, b];
 };
-/** The colour of its board; a black one gets a little light, so that the frame has edges. */
 const toneOf = (p: Pick<Premise, "sort" | "name">): Tint => {
   const [r, g, b] = styleOf(p.sort, p.name).board as unknown as Tint;
   return [Math.max(LEAST, r), Math.max(LEAST, g), Math.max(LEAST, b)];
 };
-/** Its glass, in metres of the city: all of it with the door, and each pane between two posts. */
 export const glassOf = (p: Premise): Front => {
   const c = Math.cos(p.facing),
     s = Math.sin(p.facing),
@@ -50,7 +47,6 @@ export const glassOf = (p: Premise): Front => {
     ),
   };
 };
-/** What stands before the wall of a shop that he can walk into: posts, the panel under the glass and the bar over the door, as one shape. The board with its name stays that of the house. */
 export const storefront = (p: Premise, material: THREE.Material = paint): THREE.Mesh => {
   const { half: H, street, head } = p,
     s = new Shell(),

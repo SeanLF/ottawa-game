@@ -21,7 +21,6 @@ const REACH = 40,
 const taken = (e: PointerEvent<HTMLElement>) => {
   e.currentTarget.setPointerCapture(e.pointerId);
 };
-/** The stick stands where his thumb comes down. Pushed over its edge he runs, or whatever he rides goes faster. */
 const Stick = () => {
   const base = useRef<HTMLDivElement>(null),
     knob = useRef<HTMLElement>(null),
@@ -71,7 +70,6 @@ const Stick = () => {
     </div>
   );
 };
-/** From the thumb outward: what he needs most lies under it, the rest in a ring around it. */
 const PLACES = [
     "right-0 bottom-0 size-16!",
     "right-18 bottom-0 size-13!",
@@ -81,7 +79,6 @@ const PLACES = [
     "right-29 bottom-14.5 size-13!",
   ] as const,
   IDLE = 3000;
-/** His thumbs have rested for a while: what lies on the glass steps back, and the city shows. */
 const useIdle = (): boolean => {
   const [idle, rest] = useState(false);
   useEffect(() => {
@@ -110,10 +107,10 @@ const useIdle = (): boolean => {
 interface Key {
   action: string;
   says: string;
-  symbol: string /** One press, however long the finger stays: what holding the key would open has its own button here. */;
-  once?: boolean /** There is something for it right now. */;
-  calls?: boolean /** What he holds, where a picture says more than a symbol. */;
-  picture?: string | undefined /** One tap takes him off the ground, as the wheel does. */;
+  symbol: string;
+  once?: boolean;
+  calls?: boolean;
+  picture?: string | undefined;
   lifts?: boolean;
 }
 const Push = ({
@@ -131,7 +128,6 @@ const Push = ({
       if (down.current) input.finger(action, false);
       down.current = false;
     };
-  /** A button that goes away under his thumb never hears that he let go. */
   useEffect(
     () => () => {
       if (down.current) input.finger(action, false);
@@ -179,12 +175,9 @@ const UP: Key = { action: "rise", says: "Up", symbol: "arrowshape.up.fill" },
 const CROUCH: Key = { action: "crouch", says: "Crouch", symbol: "arrow.down.to.line" };
 const THROW: Key = { action: "throw", says: "Throw", symbol: "flame.fill", once: true };
 const HOP: Key = { action: "jump", says: "Jump", symbol: "arrowshape.up.fill", once: true };
-/** What he wears on his feet: nobody gets off his skates, and nobody has a horn on them. */
 const WORN = new Set<Ride>(["skates", "inline", "skis"]);
-/** Nothing is fired with a finger. */
 const PEW: Key = { action: "fire", says: "Pew", symbol: "hand.tap" };
 const LOAD: Key = { action: "arms", says: "Reload", symbol: "arrow.counterclockwise", once: true };
-/** What he can do here, in words, at the foot of the picture between his thumbs: it says what happens and is what he presses. */
 const Deed = ({ action, says }: { action: string; says: string }) => (
   <Button
     variant="pill"
@@ -199,7 +192,6 @@ const Deed = ({ action, says }: { action: string; says: string }) => (
   </Button>
 );
 type Keys = readonly (Key | undefined)[];
-/** The buttons of the moment, by their places. On foot each has a place of its own, so nothing moves under his thumb when another comes or goes. What he holds is on the button that fires it. "Up" stands where "Fly" was. The hand is there only while there is something for it, or a gun to load. Nobody ducks behind a finger gun. */
 const keysOf = (now: {
   ride: Ride;
   high: boolean;
@@ -234,11 +226,9 @@ const keysOf = (now: {
     now.throws ? THROW : (gun && jumps) || undefined,
   ];
 };
-/** Metres that he may step away from what offered itself. */
 const NEAR = 4,
-  /** Something is here that nobody has put into words. */ HERE = { says: "Use", action: "arms" },
-  /** What stays offered as long as he stands there. */ STAYS = new Set(["arms", "board"]);
-/** For a screen without keys: his left thumb walks, his right one has what the moment needs. */
+  HERE = { says: "Use", action: "arms" },
+  STAYS = new Set(["arms", "board"]);
 export const Glass = () => {
   const lobs = useView("game")?.counts.some(({ says }) => says.startsWith("grenade")) ?? false;
   const device = useView("device"),
@@ -294,9 +284,7 @@ export const Glass = () => {
     fresh = told && notice.action !== undefined,
     { says, action = "arms", other } = fresh ? notice : deed.current,
     all = [first, second, third, undefined, fourth, fifth],
-    /** On a ride he has a button of its own to get off. */ here = fresh
-      ? !all.some((key) => key?.says === says)
-      : air.near && ride === "walk";
+    here = fresh ? !all.some((key) => key?.says === says) : air.near && ride === "walk";
   return (
     <>
       <div

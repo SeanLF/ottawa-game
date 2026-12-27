@@ -12,7 +12,6 @@ const kind = z.strictObject({
   pace: z.number().positive(),
   reach: z.number().positive(),
 });
-/** One sort of undead: how it walks and how many of it do so, its pace, how much faster the last metres go, how many hits it takes, what a hit in the head counts, and how hard it throws him back. `calls`: it screams and draws the others from so far, and `brings` more. */
 const sort = z.strictObject({
   says: z.string().min(1),
   one: z.string().min(1),
@@ -26,7 +25,6 @@ const sort = z.strictObject({
   calls: z.number().positive().optional(),
   brings: z.number().int().positive().optional(),
 });
-/** One wave: what it says when it begins, how many may be there at once, the seconds from one to the next, and how many of each sort come. */
 const wave = z.strictObject({
   says: z.string(),
   together: z.number().int().positive(),

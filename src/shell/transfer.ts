@@ -57,7 +57,6 @@ const shapes: Record<string, z.ZodType> = {
   "under him": object,
 };
 const clipped = (long: number) => z.string().transform((s) => s.slice(0, long));
-/** A save from somewhere else: what would break a page later, such as a date that no calendar has, does not come in. */
 const travels = oldSave
   .extend({
     id: z.string().min(1).max(64),
@@ -82,11 +81,10 @@ export interface Game {
   v: 1;
   current: Save;
   keys: Record<string, string>;
-  pictures: boolean /** Something did not fit and was left out. */;
+  pictures: boolean;
   lost: boolean;
 }
 const json = (text: string): unknown => JSON.parse(text);
-/** The existing readers own their inner settings. Check their JSON here; they validate individual choices on reload. */
 const checked = (key: string, text: string, drop: () => void = () => {}): string => {
   if (key === "saves") {
     const all = new Map<string, z.infer<typeof travels>>();
@@ -103,7 +101,6 @@ const checked = (key: string, text: string, drop: () => void = () => {}): string
   if (key === "goose best" || key === "dialled") z.number().nonnegative().parse(Number(text));
   return z.string().max(OPENED).parse(text);
 };
-/** The values under these names that can be read. One that cannot be read stays behind, and the rest of the game still comes. */
 const readable = (all: Record<string, unknown>, names: readonly string[], drop: () => void): Record<string, string> =>
   Object.fromEntries(
     names.flatMap((k) => {
@@ -120,7 +117,6 @@ const cleanSave = <T extends Pick<Save, "kept">>(one: T, drop: () => void): T =>
   ...one,
   kept: readable(one.kept, Object.keys(one.kept), drop),
 });
-/** Unknown names never cross the boundary, including inside saved games. */
 const validated = (value: unknown): Game => {
   const got = document.parse(value);
   let lost = got.lost;
@@ -161,7 +157,6 @@ const validated = (value: unknown): Game => {
   const { saves, ...meta } = records(shelf);
   return { v: 1, current, keys: { ...keys, ...meta, ...(keys.saves && { saves }) }, pictures: got.pictures, lost };
 };
-/** Carry the source's effective crime choice, even on an older home game that never wrote its default. */
 export const fromSource = (input: Game, publicBuild = PUBLIC): Game => {
   const game = validated(input);
   const explicit = (text: string): string => JSON.stringify({ crime: !publicBuild, ...object.parse(json(text)) });
@@ -191,7 +186,6 @@ export const collect = (store: Store, current: Save): Game =>
     }),
   );
 
-/** Fit the receiving edition. Keep independent valid choices, never substitute the receiver's crime default. */
 export const prepare = (incoming: Game, publicBuild = PUBLIC): { game: Game; omitted: string[] } => {
   const game = validated(incoming),
     omitted = new Set<string>(game.lost ? [UNREAD] : []),
@@ -265,7 +259,6 @@ export const prepare = (incoming: Game, publicBuild = PUBLIC): { game: Game; omi
   return { game: { ...game, current: fitSave(game.current), keys }, omitted: [...omitted] };
 };
 
-/** Native gzip, with a running count so an expanded file never has to fit in memory first. */
 const bytesOf = async (stream: ReadableStream<Uint8Array>, limit: number): Promise<Uint8Array<ArrayBuffer>> => {
   const reader = stream.getReader(),
     parts: Uint8Array[] = [];
@@ -348,7 +341,6 @@ export const decodeGame = async (text: string): Promise<Game> => {
     throw new Error(DAMAGED);
   }
 };
-/** Higher points, earliest wins, furthest partial progress, and every distinct kind. Never add the same progress twice. */
 export const joined = (key: string, mine: string | null, theirs: string | undefined): string | undefined => {
   if (!["skills", "feats", "goose best", "zombies"].includes(key)) return theirs;
   if (!mine) return theirs;
@@ -448,7 +440,6 @@ export const applyGame = (store: Store, incoming: Game, backup: Save): void => {
     commit(store, next);
   });
 };
-/** Start the clipboard write during the gesture. Safari accepts the compressed text as a promise. */
 export const copyGame = (
   game: Game,
   report: (pictures: boolean) => void,

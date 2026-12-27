@@ -73,7 +73,6 @@ export const poseOf = ({ x, key: [a, b] }: Spot, seed: number): Pose => {
           : "right"
         : "sit";
 };
-/** The place for somebody who rides along: a free one at a window, nearest to the door he comes in by. In a full bus none is free. */
 export const windowSeat = (seats: readonly Spot[], seed: number, load: number, door: number): number => {
   let best = -1,
     least = Infinity;

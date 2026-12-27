@@ -44,14 +44,12 @@ const halve = (t: THREE.CompressedTexture): void => {
   const depth = (t.image as { depth?: number }).depth;
   t.image = Object.assign({ width: next.width, height: next.height }, depth !== undefined && { depth });
 };
-/** The unpackers hold 17 MB each and more after a large sheet, so they go when nobody has asked for a while. */
 const leave = (): void => {
   if (!busy) {
     loader?.dispose();
     loader = null;
   }
 };
-/** A picture that stays packed on the chip, at a quarter of the memory. Nothing of it stays in the page. */
 export const unpack = async (url: string, look: Partial<THREE.Texture> = {}): Promise<THREE.Texture> => {
   loader ??= make();
   clearTimeout(rest);
@@ -74,7 +72,6 @@ export const unpack = async (url: string, look: Partial<THREE.Texture> = {}): Pr
     rest = window.setTimeout(leave, REST);
   }
 };
-/** A picture of list.ts. Everybody who asks for the same one gets the same one. */
 export const packed = <T extends THREE.Texture = THREE.Texture>(
   id: string,
   colour: boolean,

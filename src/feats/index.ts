@@ -46,7 +46,7 @@ const ears = new Set<() => void>(),
 const keep = (): void => {
   if (!left.now) localStorage.setItem(KEY, JSON.stringify(both(going.kept, restoredAs(shape, saved()))));
 };
-/** Said at once, so that a new player who leaves early is not taken for an old one, who has these clothes already. */ keep();
+keep();
 const heard = (e: Event): void => {
   if (glass.drove()) return;
   const { month, hour, style } = world.get(),

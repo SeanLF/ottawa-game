@@ -1,7 +1,6 @@
 import type { Body, Pose } from "./pose.ts";
 import { type Arm, ease, facing, flat, type Stance, stances, STILL } from "./stance.ts";
 
-/** Somebody who gets a load of seeds in the face sits down, brushes them out of the hair, and goes on after a while. */
 export const ACTS = {
   sits: { frames: 18, fps: 16, speed: 0, once: true },
   brushes: { frames: 36, fps: 9, speed: 0, once: false },
@@ -11,7 +10,6 @@ export type Act = keyof typeof ACTS;
 const long = (act: Act): number => (ACTS[act].frames - 1) / ACTS[act].fps,
   LEAST = 9,
   MORE = 6;
-/** What they do so many seconds after they were hit; `own` tells people apart, so that not everybody gets up at once. */
 export const rests = (since: number, own: number, t: number): { act: Act; since: number } | null => {
   const age = t - since,
     up = LEAST + MORE * (own % 1);
@@ -22,7 +20,6 @@ export const rests = (since: number, own: number, t: number): { act: Act; since:
       ? { act: "brushes", since: since + long("sits") }
       : { act: "stands", since: since + up };
 };
-/** Hit once more: whoever sits already stays down longer and does not sit down twice. */
 export const again = (since: number | undefined, own: number, t: number): number => {
   const now = since === undefined ? null : rests(since, own, t);
   return now && now.act !== "stands" ? Math.max(since!, t - long("sits") - 0.001) : t;

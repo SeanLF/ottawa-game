@@ -1,5 +1,4 @@
 // @ts-nocheck
-/** node src/neon/busy.ts [SERVER] : writes the middle lines of the streets that look.json calls busy into busy.json, in whole metres. */
 import { writeFileSync } from "node:fs";
 import look from "./look.json" with { type: "json" };
 

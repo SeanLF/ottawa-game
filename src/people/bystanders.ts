@@ -23,21 +23,20 @@ export type Deed = "accident" | "attack";
 const amount = z.number().nonnegative(),
   weights = z.partialRecord(z.enum(DOES), amount),
   row = z.strictObject({
-    /** So many do this, if anybody is near enough, whatever their luck says. */ sure: weights,
+    sure: weights,
     careful: weights,
     curious: weights,
     helpful: weights,
     brave: weights,
   }),
   lines = z.array(z.string()).min(1);
-/** Who does what when somebody is hurt before his eyes: by his temper, by whether it was an accident or an attack, and by how dangerous it is. */
 export const table = z
   .strictObject({
     sources: z.array(z.string()),
     tempers: z.record(z.enum(TEMPERS), amount),
-    /** What a ride counts as; all others are a bicycle. */ rides: z.record(z.string(), z.enum(DANGERS)),
-    /** From how far away they notice. */ far: z.record(z.enum(DANGERS), amount),
-    /** How far everybody runs, whether he saw it or not. */ panics: z.strictObject({
+    rides: z.record(z.string(), z.enum(DANGERS)),
+    far: z.record(z.enum(DANGERS), amount),
+    panics: z.strictObject({
       fist: amount,
       blade: amount,
       gun: amount,
@@ -59,10 +58,8 @@ const pick = <T extends string>(all: Partial<Record<T, number>>, luck: number): 
   for (const [what, w] of list) if ((left -= w) < 0) return what;
   return list.at(-1)?.[0] ?? null;
 };
-/** Everybody has one temper and keeps it. */
 export const temperOf = (own: number): Temper => pick(table.tempers, toss(own, 3)) ?? "careful";
 export const dangerOf = (ride: string): Danger => table.rides[ride] ?? "bicycle";
-/** What one person wants to do. `salt` is the deed: the same person does not do the same every time. */
 export const wants = (temper: Temper, deed: Deed, danger: Danger, own: number, salt: number): Does => {
   const { sure: _, ...of } = (deed === "accident" ? table.accident[danger] : undefined) ?? table.attack[danger];
   return pick(of[temper], toss(own, salt)) ?? "walks";
@@ -77,13 +74,12 @@ const INSTEAD: Partial<Record<Does, Does>> = {
   hides: "flees",
   looks: "walks",
 };
-/** Who does what, the nearest first: nobody does what enough others do already, and what somebody surely does falls to those whose temper fits best. */
 export const cast = (
   near: readonly { own: number }[],
   deed: Deed,
   danger: Danger,
   salt: number,
-  /** What some do already. */ had: Partial<Record<Does, number>> = {},
+  had: Partial<Record<Does, number>> = {},
 ): Does[] => {
   const many: Partial<Record<Does, number>> = { ...had },
     room = (d: Does): boolean => (many[d] ?? 0) < table.most[d],
@@ -117,5 +113,4 @@ export const lastOf = (d: Does, own: number): number => {
   const [a, b] = table.lasts[d];
   return a + (b - a) * toss(own, 9);
 };
-/** In the 1890s nobody has a telephone in his pocket. */
 export const bygone = (d: Does): Does => (d === "films" || d === "calls" ? "looks" : d);

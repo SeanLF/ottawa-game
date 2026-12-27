@@ -1,9 +1,4 @@
 // @ts-nocheck
-/**
- * A lighter form of every heavy landmark, for 70 to 260 m with low detail: node tools/middle.ts <models folder> <out folder> [error in metres]
- * Then `"mid": true` goes to these in index.json. Single stones lose their own colour: with it hardly a corner can go (2.96 M triangles to 2.2 M, without it to 0.83 M).
- * It takes the -near model, keeps its parts and their order (the names of the parts go by it) and writes -mid.glb.
- */
 import { readFileSync } from "node:fs";
 import { NodeIO } from "@gltf-transform/core";
 import { ALL_EXTENSIONS } from "@gltf-transform/extensions";

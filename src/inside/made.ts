@@ -122,7 +122,6 @@ const basket = (
     pick(LINENS, Math.round((ahead + left) * 7) + 9),
   );
 };
-/** What lies on one board of a shelf: folded linen, vases, books or a basket. */
 const goods = (t: Tools, k: number, ahead: number, left: number, foot: number): void => {
   const { box, round } = t;
   if (k % 4 === 0)
@@ -164,7 +163,6 @@ const goods = (t: Tools, k: number, ahead: number, left: number, foot: number): 
     }
   else for (const q of [-0.22, 0.22]) basket(t, ahead, left + q, foot, 0.12, 0.34, 0.17);
 };
-/** Pieces for large shops that no model of ours has yet. Each one is a single shape, so it costs one draw call however many there are. */
 const SHAPES: Record<string, (t: Tools) => void> = {
   ...CANTEEN,
   ...BASINS,
@@ -419,7 +417,6 @@ const SHAPES: Record<string, (t: Tools) => void> = {
         }
     }
   },
-  /** A cook's table: boards, bowls and pots on it, boxes under it. */
   prep: (t) => {
     const { box, round } = t;
     box([-0.42, 0.42], [-0.9, 0.9], [0.86, 0.91], [0.6, 0.58, 0.54]);
@@ -488,7 +485,6 @@ const SHAPES: Record<string, (t: Tools) => void> = {
       12,
     );
   },
-  /** A length of a bar with two stools before it, its front to the guests. */
   bar: ({ box, round }) => {
     box([-0.3, 0.22], [-0.9, 0.9], [0, 0.1], DARK);
     box([-0.3, 0.26], [-0.9, 0.9], [0.1, 1.04], WOOD);
@@ -568,7 +564,6 @@ const SHAPES: Record<string, (t: Tools) => void> = {
       );
     }
   },
-  /** Shelves of bottles before a mirror. */
   bottles: ({ s, box, at, round }) => {
     box([-0.2, 0.2], [-0.6, 0.6], [0, 0.92], WOOD);
     box([-0.2, 0.23], [-0.6, 0.6], [0.92, 0.96], tone(OAK, 0.95));
@@ -618,7 +613,6 @@ const SHAPES: Record<string, (t: Tools) => void> = {
       }
     }
   },
-  /** A place at a hairdresser's: a mirror over a shelf, and a chair that looks at it. */
   salon: ({ s, box, at, round }) => {
     box([-0.72, -0.68], [-0.62, 0.62], [0, 2.2], tone(PALE, 1.05));
     const [a, b] = [at(-0.665, 0.42), at(-0.665, -0.42)];
@@ -675,7 +669,6 @@ const SHAPES: Record<string, (t: Tools) => void> = {
     for (const e of [-1, 1]) box([0.1, 0.54], [e * 0.29 - 0.035, e * 0.29 + 0.035], [0.62, 0.68], WOOD);
     box([-0.16, 0.02], [-0.18, 0.18], [0.16, 0.19], tone(PALE, 0.55));
   },
-  /** A tall print: a red sun over dark hills. */
   poster: ({ s, box, at }) => {
     const disc = (out: number, b: number, up: number, r: number, c: Tint): void => {
       const p = (k: number): Spot => {
@@ -703,7 +696,6 @@ const SHAPES: Record<string, (t: Tools) => void> = {
     box([0.02, 0.026], [-0.41, 0.1], [0.36, 0.47], [0.1, 0.19, 0.17]);
     box([0.02, 0.028], [-0.41, 0.41], [0.13, 0.16], [0.7, 0.5, 0.24]);
   },
-  /** The menu on a black board, too far away to read. */
   chalk: ({ box }) => {
     box([-0.03, 0.02], [-0.95, 0.95], [0, 0.56], OAK);
     box([0.018, 0.024], [-0.91, 0.91], [0.04, 0.52], [0.03, 0.035, 0.034]);
@@ -716,7 +708,6 @@ const SHAPES: Record<string, (t: Tools) => void> = {
       }
     }
   },
-  /** A painting on the wall: hills, water and a low sun. */
   picture: ({ box }) => {
     box([-0.03, 0.02], [-0.72, 0.72], [1.02, 2.02], WOOD);
     box([0.018, 0.024], [-0.66, 0.66], [1.08, 1.96], [0.86, 0.72, 0.5]);
@@ -766,7 +757,6 @@ const SHAPES: Record<string, (t: Tools) => void> = {
 };
 export const MADE = "made:";
 let paint: THREE.MeshStandardMaterial | null = null;
-/** One piece, standing at the origin like a model from a file, with its front to the south. */
 export const pieceOf = (id: string): Mason => {
   const s = new Mason(),
     at = (ahead: number, left: number): Point => [left, -ahead];

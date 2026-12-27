@@ -4,7 +4,6 @@ import { Quaternion } from "three";
 import { bodyOf, keptOf, PEOPLE } from "../people/body.ts";
 import { MINE } from "../people/mine.ts";
 
-/** The resting skeletons of the grown men and the grown women, the girls and the boys: each of the four sorts shares one. Run: node src/you/bake-frame.ts */
 const HERS = "Female_Adult_08",
   KIDS = { girl: "Female_Child_01", boy: "Male_Child_01" },
   round = (list) => list.map((v) => +v.toFixed(5));
@@ -30,7 +29,6 @@ const above = names.map((n) => {
   while (up >= 0 && !names.includes(his.names[up])) up = his.parents[up];
   return names.indexOf(his.names[up]);
 });
-/** The files count x, depth, height; the page x, height, depth. That mirrors a turn. */
 const turned = (b) => (n) => {
   const q = his.turn[of(his, n)].clone().multiply(b.turn[of(b, n)].clone().invert());
   return round([-q.x, -q.z, -q.y, q.w]);

@@ -4,7 +4,6 @@ import rows from "./strikes.json" with { type: "json" };
 const share = z.number().min(0).max(1),
   tone = z.tuple([share, share, share]),
   many = z.int().min(0).max(24);
-/** What flies off when something is hit, by what it is made of: chips, dust and sparks in pieces, the mark that stays in metres across. */
 const strike = z.strictObject({
   tone,
   chips: many,

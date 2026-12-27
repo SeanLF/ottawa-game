@@ -28,7 +28,6 @@ const bar = (b, y, z, wide) => {
   if (b.fine)
     for (let x = -wide / 2 + 0.2; x < wide / 2 - 0.1; x += 0.2) b.box(0.012, 0.122, 0.284, "#5d666c", x, y + 0.08, z);
 };
-/** The raised roof over the stretcher, lamps before and behind it, and one plain band around the sides and the back. */
 const ambulance = (b) => {
   b.add(new RoundedBoxGeometry(1.38, 0.5, 3, b.fine ? 4 : 1, 0.1), "#ffffff", { ...painted, m: b.at(0, 2.19, -0.72) });
   bar(b, 2.09, 1.12, 1.24);
@@ -40,7 +39,6 @@ const ambulance = (b) => {
   }
   b.box(1.5, 0.17, 0.03, BLUE, 0, 1.03, -2.47);
 };
-/** Lockers with shutters on both sides, a white band, the hose bed and the ladder on top. */
 const engine = (b) => {
   b.box(2.5, 1.42, 4.96, "#ffffff", 0, 1.97, -0.6, painted);
   b.box(2.3, 0.2, 4.96, BLACK, 0, 1.2, -0.6);

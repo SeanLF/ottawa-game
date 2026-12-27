@@ -2,13 +2,11 @@ import { boxed, type Box, boxOf, type Part, type Triple } from "../games/zombies
 import type { Edges } from "../core/room.ts";
 import { crouched } from "./crouch.ts";
 
-/** Where a shot at a part of him goes, in metres over the feet of somebody who stands. */
 const AT: Record<Part, number> = { head: 1.6, chest: 1.3, belly: 1, leg: 0.5 },
-  /** What touches him does not cover him. */ BY = 0.2,
+  BY = 0.2,
   DEEP = 9,
   NEAR = 50,
-  /** A bus that does not say how high it is. */ TALL = 3;
-/** Whether a wall stands between two points: the line between them has to pass it below its top. */
+  TALL = 3;
 export const walled = (list: Iterable<Edges | undefined>, from: Triple, to: Triple): boolean => {
   const vx = to[0] - from[0],
     vy = to[1] - from[1],
@@ -39,7 +37,6 @@ export const walled = (list: Iterable<Edges | undefined>, from: Triple, to: Trip
   }
   return false;
 };
-/** What can stand between him and a shot. `struck`: how far away the first thing of the street is that a line meets. */
 export interface Between {
   walls: Iterable<Edges | undefined>;
   cars: Iterable<Box>;
@@ -54,23 +51,19 @@ export const hides = ({ walls, cars, struck }: Between, from: Triple, to: Triple
     end: Triple = [from[0] + way[0] * reach, from[1] + way[1] * reach, from[2] + way[2] * reach];
   return walled(walls, from, end) || boxed(from, way, cars, reach) !== null || struck(from, way, reach) !== null;
 };
-/** Where that part of him is now. */
 export const partAt = (him: { x: number; y: number; z: number }, part: Part, high: number): Triple => [
   him.x,
   him.y,
   him.z + AT[part] * high,
 ];
-/** The boxes of the cars and buses that are near enough to stand in a shot at him. */
 export const boxesOf = (
   cars: Iterable<Omit<Parameters<typeof boxOf>[0], "tall"> & { tall?: number }>,
   { x, y }: { x: number; y: number },
 ): Box[] =>
   [...cars].filter((c) => Math.hypot(c.x - x, c.y - y) < NEAR).map((c) => boxOf({ ...c, tall: c.tall ?? TALL }));
-/** Set once by the page: what stands around him, and where his feet are. Null for the first while he sits on or in something. */
 export const around: { now: (() => { him: { x: number; y: number; z: number }; between: Between } | null) | null } = {
   now: null,
 };
-/** Whether a shot from there at this part of him ends in a wall, a car or a thing of the street. */
 export const covered = (from: Triple, part: Part): boolean => {
   const now = around.now?.();
   return now ? hides(now.between, from, partAt(now.him, part, crouched().high)) : false;

@@ -10,7 +10,6 @@ export const shape = z.object({
     z.object({ name: z.string(), pattern: named, ring: z.array(z.tuple([z.number(), z.number()])).min(3) }),
   ),
 });
-/** So many patterns may lie over the base in one block. */
 export const MOST = 4;
 const FAR = 8,
   book = shape.parse(data),
@@ -26,7 +25,6 @@ const FAR = 8,
     ]),
   );
 export const kindOf = (name: string) => kinds.findIndex((k) => k.name === name);
-/** Metres to the edge of a ring, positive inside. */
 export const within = (ring: readonly (readonly [number, number])[], x: number, y: number): number => {
   let inside = false,
     best = Infinity;
@@ -47,11 +45,9 @@ const near = (x0: number, y0: number, wide: number) =>
     const [a, b, c, d] = boxes.get(q)!;
     return a < x0 + wide + FAR && c > x0 - FAR && b < y0 + wide + FAR && d > y0 - FAR;
   });
-/** All patterns that lie over the base in a square. */
 export const patternsIn = (x0: number, y0: number, wide: number): number[] => [
   ...new Set(near(x0, y0, wide).map((q) => kindOf(q.pattern))),
 ];
-/** The patterns over the base in a block, later ones on top, and for each point of its grid the metres inside each of them. */
 export const zonesIn = (x0: number, y0: number, n: number, step: number): { over: number[]; side: Float32Array } => {
   const side = new Float32Array(n * n * MOST).fill(-FAR),
     wide = (n - 1) * step,

@@ -1,4 +1,3 @@
-/** The same runs in the form the player's collisions use. */
 export const barriers = (runs: number[][]): number[] =>
   runs.flatMap((n) =>
     Array.from({ length: n.length / 6 - 1 }, (_, k) => k * 6).flatMap((k) => {

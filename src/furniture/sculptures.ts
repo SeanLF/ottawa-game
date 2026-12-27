@@ -30,7 +30,6 @@ const dancing_bear = (fine: boolean): BufferGeometry => {
 };
 const TOP = 9.75,
   JOINTS = [2.7, 4.1, 5.5, 6.9, 8.6];
-/** Its wings are one level plank across the column, longest at the upper edge. */
 const wing = (s: number): BufferGeometry =>
   sheet(
     (
@@ -187,7 +186,6 @@ const FEATHERS = [
   [-0.24, 1.42],
   [-0.16, 1.62],
 ] as const;
-/** One wing spreads to the side, the other lies back behind her. */
 const wing_of = (size: number, turn: number, flip: 1 | -1): BufferGeometry[] =>
   [0, 1, 2].map((k) => {
     const less = size * (1 - k * 0.24);

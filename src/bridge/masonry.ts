@@ -2,7 +2,6 @@ import * as THREE from "three";
 import { patch } from "../core/core";
 
 type Spot = [x: number, y: number, z: number];
-/** The kind of the underside of a bridge: poured like kind 1, and lit in the neon city. */
 export const BELLY = 1.25;
 export const heap = () => ({ at: [] as number[], look: [] as number[], up: [] as number[], index: [] as number[] });
 export type Heap = ReturnType<typeof heap>;

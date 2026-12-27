@@ -69,7 +69,6 @@ export const STILL: Stance = {
   feet: { l: flat(0.1, 0.03), r: flat(-0.1, -0.02) },
 };
 
-/** Puts a described stance on a body: hips, trunk and head turned, hands and feet to their places. */
 export const stances = (body: Body) => {
   const { of, rest, leg, arm, foot, start, grip } = rig(body),
     [thigh, shin] = leg("l"),

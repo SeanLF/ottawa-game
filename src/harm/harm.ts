@@ -2,7 +2,6 @@ import { z } from "zod";
 import raw from "./harm.json" with { type: "json" };
 
 const amount = z.number().positive();
-/** What a blow does to a car. Speeds in m/s, lengths in metres; a thin thing is a post or a trunk. */
 export const rows = z
   .strictObject({
     least: amount,
@@ -17,7 +16,7 @@ export const rows = z
     glass: z.strictObject({ from: amount, reach: amount, each: amount, high: amount }),
     shot: amount,
     bumper: z.strictObject({ at: amount, third: amount, times: amount.int() }),
-    /** In dollars. */ costs: z.strictObject({
+    costs: z.strictObject({
       least: amount,
       most: amount,
       dent: amount,
@@ -28,9 +27,7 @@ export const rows = z
     }),
   })
   .parse(raw);
-/** A place on the car as its model has it: to its left, up, ahead. */
 export type Spot = readonly [left: number, up: number, ahead: number];
-/** Where it is pushed in, which way and how far, how wide that is, and how much of the paint is gone there. */
 interface Dent {
   at: Spot;
   push: Spot;
@@ -41,7 +38,6 @@ export interface Pane {
   low: Spot;
   high: Spot;
 }
-/** What a car has suffered. It is never changed, only replaced, so whoever draws it sees at once that it is another. `panes`: one bit for each broken window. `loose`: the bumper hangs, and still holds on its left (1) or right (-1). `open`: one bit for each window that is down. */
 export interface Harm {
   dents: readonly Dent[];
   panes: number;
@@ -55,7 +51,6 @@ export interface Shell {
   wide: number;
   tall: number;
 }
-/** `from`: the side it comes from, in radians to the left of where the car points. */
 export interface Blow {
   from: number;
   into: number;
@@ -66,7 +61,6 @@ const PANES = 23;
 
 const length = (a: Spot): number => Math.hypot(...a),
   off = ({ low, high }: Pane, p: Spot): number => Math.hypot(...p.map((v, k) => Math.max(low[k] - v, 0, v - high[k])));
-/** Where a blow from that side meets the outline of the car. */
 export const rim = (
   { front, rear, wide }: Shell,
   from: number,
@@ -79,7 +73,6 @@ export const rim = (
     far = Math.min(lengthways, across);
   return { left: s * far, ahead: c * far, end: lengthways <= across ? (c > 0 ? "front" : "rear") : null };
 };
-/** A second blow to the same place pushes it in further; the smallest dent goes when there are too many. */
 const dented = (dents: readonly Dent[], one: Dent): Dent[] => {
   const k = dents.findIndex((d) => Math.hypot(...d.at.map((v, q) => v - one.at[q])) < rows.joins);
   if (k < 0) return [...dents, one].sort((a, b) => length(b.push) - length(a.push)).slice(0, rows.most);
@@ -152,7 +145,6 @@ export const struck = (
     blows: knocks,
   };
 };
-/** A bullet or a bat on a window breaks that one. Elsewhere it leaves the mark that others draw. */
 export const pierced = (
   had: Harm | undefined,
   panes: readonly Pane[],
@@ -164,7 +156,6 @@ export const pierced = (
   return now === was ? had : { ...(had ?? WHOLE), panes: now };
 };
 
-/** The windows of a model: pieces of glass that hang together. Each corner gets the number of its window from 1 on, 0 where there is no glass. */
 export const glazed = (
   places: ArrayLike<number>,
   glass: (corner: number) => boolean,
@@ -207,16 +198,13 @@ export const glazed = (
   return { panes: all.map(({ low, high }) => ({ low: low as unknown as Spot, high: high as unknown as Spot })), of };
 };
 const middle = ({ low, high }: Pane): Spot => [0, 1, 2].map((k) => (low[k] + high[k]) / 2) as unknown as Spot;
-/** The same window in the rougher model of the car that is drawn from afar. */
 export const nearest = (panes: readonly Pane[], to: Pane): number => {
   const at = middle(to),
     far = panes.map((p) => Math.hypot(...middle(p).map((v, k) => v - at[k])));
   return far.indexOf(Math.min(...far));
 };
-/** Laminated glass only cracks and stays where it is: the one in front of the driver. */
 export const cracks = (pane: Pane): boolean => pane.high[0] - pane.low[0] > 0.6 && middle(pane)[2] > 0;
 
-/** A car somewhere in the city. Its way is a direction or an angle, as its owner keeps it. */
 export interface Car {
   x: number;
   y: number;
@@ -227,14 +215,11 @@ export interface Car {
   face?: number;
   harm?: Harm;
 }
-/** The outline and the windows of each model, filled in when it is loaded. */
 export const models = new Map<string, { shell: Shell; panes: readonly Pane[] }>();
-/** Where a window has just broken, null for his own car: whoever makes the sounds takes them out. */
 export const shards: ({ x: number; y: number } | null)[] = [];
 export const splinters = (had: Harm | undefined, now: Harm | undefined, at: { x: number; y: number } | null): void => {
   if ((had?.panes ?? 0) !== (now?.panes ?? 0)) shards.push(at);
 };
-/** What it costs to make it good again, with so many bullet holes in the paint. */
 export const costOf = (harm: Harm | undefined, holes: number): number => {
   const { least, most, dent, deep, pane, bumper, hole } = rows.costs,
     { dents, panes, loose } = harm ?? WHOLE;
@@ -247,10 +232,8 @@ export const costOf = (harm: Harm | undefined, holes: number): number => {
     holes * hole;
   return Math.round(Math.min(most, Math.max(least, sum)) / 50) * 50;
 };
-/** The vehicles he has harmed since somebody last asked, for the bill. */
 export const wronged: { car: Car; by: "shot" | "blow" | "crash" }[] = [];
 const wayOf = ({ dx, dy, face = 0 }: Car): number => (dx === undefined || dy === undefined ? face : Math.atan2(dy, dx));
-/** Something drove into this car from where `by` is. */
 export const dents = (car: Car, by: { x: number; y: number }, into: number, thin = false): void => {
   const model = models.get(car.model),
     had = car.harm;
@@ -262,7 +245,6 @@ export const dents = (car: Car, by: { x: number; y: number }, into: number, thin
   });
   splinters(had, car.harm, { x: car.x, y: car.y });
 };
-/** Something hit it at this place: east, north, up. True when a window broke. */
 export const breaks = (car: Car, [x, y, z]: readonly [number, number, number], reach?: number): boolean => {
   const model = models.get(car.model),
     had = car.harm,

@@ -1,4 +1,3 @@
-/** Somebody shot with a finger plays along: most of the grown throw themselves down, hold the spot, get up and laugh; the others and the old put their hands up first. Children cheer. An officer only shakes the head. */
 export interface Played {
   act: "struck" | "holds" | "wake" | "yields" | "paint-laugh" | "paint-cheer" | "refuses";
   since: number;
@@ -19,7 +18,6 @@ const DROPS = 0.65,
   LIES = [1.4, 3.2] as const,
   YIELDS = 1.8,
   LAUGHS = 1.8;
-/** The lessons in which people learn all of it. */
 export const LESSONS = ["undead-4", "alarmed-1", "paintball-1", "manners-1"] as const;
 export const pretends = (
   { own, child, old, officer }: Player,

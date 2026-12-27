@@ -22,7 +22,6 @@ const gridOf = (e: Float32Array): Map<number, number[]> => {
   grids.set(e, made);
   return made;
 };
-/** Whether a wall stands at this height: a wall over a way through ends at its ceiling. */
 export const beside = (e: Float32Array, k: number, z: number): boolean => {
   const from = e[k + 4],
     base = e[k + 6];
@@ -100,11 +99,11 @@ export const around = <T>(tiles: Map<string, T>, cell: number, x: number, y: num
 export interface Post {
   x: number;
   y: number;
-  r: number /** The height of its foot, when that is known. */;
-  z?: number /** Not as high as his head when he sits, such as a bench: the camera looks over it. */;
+  r: number;
+  z?: number;
   low?: boolean;
-  skirt?: number /** The nearest spot of a fence, and not a thing that stands alone. */;
-  fence?: boolean /** What on wheels it is, if it is. */;
+  skirt?: number;
+  fence?: boolean;
   what?: string;
 }
 export const offPosts = (posts: Iterable<Post>, x: number, y: number, me = 0.32): [number, number] => {
@@ -123,7 +122,7 @@ export const offPosts = (posts: Iterable<Post>, x: number, y: number, me = 0.32)
 };
 export interface Box {
   x: number;
-  y: number /** The height of the road under it, when that is known. */;
+  y: number;
   z?: number;
   dx: number;
   dy: number;

@@ -4,7 +4,6 @@ import { spare, tablet } from "../detail/settings";
 import { free } from "../draw/onecopy";
 import { packedLevels } from "../draw/pixels";
 
-/** A photo from the city's data, packed in the page when the chip can read ASTC, at a quarter of the memory. */
 export const photo = async (src: string, size = 0): Promise<THREE.Texture> => {
   if (!onChip()?.extensions.has("WEBGL_compressed_texture_astc")) return opaque(src, true, { size });
   const levels = await packedLevels(src, { size, flip: true }),

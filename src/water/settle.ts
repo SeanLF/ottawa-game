@@ -22,7 +22,6 @@ export const settle = (group: THREE.Group, list: Place[], seats: Seat[]) => {
 export const settled = function* (): Generator<Place> {
   for (const list of homes) yield* list;
 };
-/** The wooden steps stand only in Solarpunk. */
 banks.set("steps", {
   near: () => (me.dream ? [...steps].flat() : []),
   sat: () => (uni.uSeason.value.x < MELTED ? [...settled()].filter((p) => p.does === "sit") : []),

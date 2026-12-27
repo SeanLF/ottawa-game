@@ -16,13 +16,10 @@ const EACH = 0.3,
   FEW = 3,
   APART = 5,
   SOON = 0.35;
-/** From how many talking people on each recording is right: nothing, full, full, gone. Nobody may be understood in one, or he hears the same sentence every half minute; a few people make no sound. */
 const SIZES: readonly (readonly [Heard, number, number, number, number])[] = [["crowd", 9, 30, 1e9, 1e9]];
 const GASPS = { shot: 1, blast: 1, glass: 0.5, weapon: 0.6, blade: 0.5, zombie: 0.8, scream: 0 };
-/** How much of a recording belongs to `n` people. */
 const share = (n: number, [none, full, still, gone]: readonly [number, number, number, number]): number =>
   Math.max(0, Math.min(1, (n - none) / (full - none), gone > still ? (gone - n) / (gone - still) : 1));
-/** The talk of the people round him, by how many there are, and the breath they all take when something frightens them. */
 export const murmur = () => {
   const own = sounds(),
     kept = recorded(own),
@@ -38,7 +35,6 @@ export const murmur = () => {
     last = t;
     kept.say("gasps", { left: side, far: 6 }, { much, after: SOON });
   });
-  /** `beside`: how many more talk round him in a great crowd that is not made of people of the street. */
   return (dt: number, people: readonly Body[], beside = 0): void => {
     if ((wait -= dt) > 0 || document.hidden) return;
     wait = EACH;

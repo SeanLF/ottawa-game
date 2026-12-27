@@ -4,13 +4,11 @@ const AWAY = -900,
   HALVES = 7,
   RIM = 0.4;
 const within = (x: number, y: number): boolean => holds(x, y) || toRing(x, y) < RIM;
-/** Moves the corners of the faces that stand in the canal basin of 1893 out of sight. A face that reaches into it ends at its edge. `at` holds the corners as three.js has them, `index` the triangles; the faces are those of src/water/sweep.ts: four corners, of which the first two and the last two are its long sides. Says whether anything changed. */
 export const unwalled = (at: Float32Array, index: readonly number[]): boolean => {
   const inside = (k: number): boolean => within(at[k * 3], -at[k * 3 + 2]),
     sink = (some: readonly number[]): void => {
       for (const k of some) at[k * 3 + 1] = AWAY;
     };
-  /** Brings the corner inside to where the line to the one outside crosses the edge. */
   const drawn = (dry: number, wet: number): void => {
     let [low, high] = [0, 1];
     const from = [0, 1, 2].map((q) => at[dry * 3 + q]),

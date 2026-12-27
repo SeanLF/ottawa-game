@@ -14,7 +14,6 @@ const STEP = 0.5,
   SETTLES = 3,
   ENOUGH = 2,
   BACK = 5;
-/** Whether somebody who runs gets anywhere. Without headway for half a second they go round, first to one side, then to the other; after that their way is shut. */
 export const track = (was: Track | undefined, x: number, y: number, t: number, own: number): Track => {
   if (!was || t - was.since > SETTLES)
     return { x, y, since: t, until: 0, side: own % 2 ? 1 : -1, tries: 0, shut: was?.shut ?? -Infinity };
@@ -34,5 +33,4 @@ export const track = (was: Track | undefined, x: number, y: number, t: number, o
 };
 export const veer = ({ until, side }: Track, t: number): number => (t < until ? side * ASIDE : 0);
 export const closed = ({ shut }: Track, t: number): boolean => shut === t;
-/** After a closed way the only way out leads back, past whatever they flee from. */
 export const passing = (way: Track | undefined, t: number): boolean => !!way && t < way.shut + BACK;

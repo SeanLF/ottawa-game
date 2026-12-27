@@ -1,13 +1,10 @@
-/** His walk, his three runs and his turns on the spot, see runs.ts. Whoever draws him from these rows reads this file. */
 export const MOVES = "me-4";
 export const STEPS = ["walk", "run", "swift", "sprint"] as const;
 type Step = (typeof STEPS)[number];
 export type Side = "left" | "right";
-/** On one spot: he stands, looks around, or steps round to a side. */
 type Still = "stand" | "look" | Side;
 export type Name = Step | Still;
 export type Acts = Record<Name, readonly number[]>;
-/** `rung` is where he is between the four ways to go, and `phase` how much of a round of two steps is done: all four are recorded in step, so it holds for each. `mix` is how much of `old` is still seen. */
 export interface Gait {
   now: "go" | Still;
   old: "go" | Still;
@@ -17,7 +14,6 @@ export interface Gait {
   at: Record<Still, number>;
   idle: number;
 }
-/** Two acts, the picture each is at, and the share of the second. */
 export interface Shown {
   a: Name;
   x: number;
@@ -28,10 +24,9 @@ export interface Shown {
 
 const FADE = 0.22,
   IDLE = 9,
-  /** Rungs a second. */ CLIMB = 6.5,
-  /** Rounds a second; faster than that no legs go. */ MOST = 2.6,
-  /** His feet are side by side, and one swings ahead. */ BEGINS = 0.31;
-/** At which speed in m/s he is on which rung. Between a brisk walk and a jog little is mixed, because half a walk and half a jog is neither. */
+  CLIMB = 6.5,
+  MOST = 2.6,
+  BEGINS = 0.31;
 const LADDER = [
   [2, 0],
   [2.8, 1],
@@ -63,7 +58,6 @@ const metres = (acts: Acts, step: Step): number => {
   const [, count, fps, own] = acts[step];
   return (own * count) / fps;
 };
-/** How far a round of two steps takes him. */
 const round = (g: Gait, acts: Acts): number => {
   const low = Math.floor(g.rung),
     k = g.rung - low,
@@ -71,7 +65,6 @@ const round = (g: Gait, acts: Acts): number => {
   return k ? a + (metres(acts, STEPS[low + 1]) - a) * k : a;
 };
 const towards = (from: number, to: number, most: number): number => from + Math.min(most, Math.max(-most, to - from));
-/** `top` is the highest rung that whoever draws him has pictures of, `turn` a step round while he stands. */
 export const pace = (
   g: Gait,
   acts: Acts,
@@ -88,7 +81,6 @@ export const pace = (
   const goes = !high && speed >= (g.now === "go" ? 0.25 : 0.45),
     goal = Math.min(top, rungOf(speed)),
     still: Still = turn?.side ?? (g.idle > IDLE ? "look" : "stand");
-  /** Only two acts are ever seen at once, so he comes to a whole rung before he begins to stand. */
   const next = goes || (g.now === "go" && !whole(g.rung)) ? "go" : still;
   if (next !== g.now) {
     if (next !== "go") g.at[next] = 0;
@@ -109,7 +101,6 @@ export const pace = (
   }
   if (turn) g.at[turn.side] = turn.t * (acts[turn.side][1] - 1);
 };
-/** What is seen of it: while he starts or stops one act goes over into the other, and on his way two neighbours on the ladder are mixed. */
 export const shown = (g: Gait, acts: Acts): Shown => {
   const one = (name: "go" | Still): [Name, number] => {
     const act = name === "go" ? near(g) : name;

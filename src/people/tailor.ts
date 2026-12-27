@@ -59,7 +59,6 @@ export const hull = (points: Vector2[]): Vector2[] => {
     };
   return [...half(line), ...half(line.reverse())];
 };
-/** How far a tight band round these points is from the middle, in `n` directions. */
 export const band = (dots: Vector2[], n: number): number[] | null => {
   if (dots.length < 3) return null;
   const ring = hull(dots);
@@ -163,7 +162,6 @@ export const skirt = (
     [right, s * (1 - side)],
   ];
 };
-/** Part of one and part of the other, no more than three bones. */
 export const mixed = (a: Shares, b: Shares, t: number): Shares => {
   if (t <= 0 || t >= 1) return t <= 0 ? a : b;
   const sum = new Map<number, number>();
@@ -176,7 +174,6 @@ export const mixed = (a: Shares, b: Shares, t: number): Shares => {
     all = top.reduce((n, [, s]) => n + s, 0);
   return top.map(([bone, s]) => [bone, s / all]);
 };
-/** Inside a long coat the legs are thin just above its hem, so that no knee comes through it, and full again where they meet, at `fork`. */
 export const slimmed = (p: Vector3, hem: number, [top, end]: [Vector3, Vector3], fork = hem): Vector3 => {
   const t = Math.min(1, Math.max(0, (p.y - hem + 0.015) / 0.08)),
     up = fork - hem > 0.1 ? Math.min(1, Math.max(0, (p.y - hem - 0.065) / (fork - hem - 0.065))) : 0,

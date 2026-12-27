@@ -31,14 +31,12 @@ import { tillAt } from "./till.ts";
 import { walkersNear } from "./walkers";
 import { way } from "../core/ways.ts";
 
-/** Milliseconds of a frame for building while he is in the halls: `FIRST` as long as he sees none, `SOON` as long as they are not those of his city, `BITE` for the rest. */
 const BITE = 3,
   FIRST = 22,
   SOON = 4,
-  /** Milliseconds that all of it takes on a slow day until the doors can open. */ WORK = 1500,
+  WORK = 1500,
   PATIENCE = 600,
   DENSE = 9;
-/** Metres to the nearest door beyond which nobody moves or is drawn in the halls: behind its glass they are 30 pixels tall there. */
 const STIR = 45;
 interface Crowd {
   level: number;
@@ -56,7 +54,6 @@ interface Dress {
   shown: boolean;
 }
 const nameOf = (r: Room | null): string => r?.name || (r?.fitted ? WASHROOMS : "");
-/** The Rideau Centre. `holds` says whether he is in it when he is indoors, and not in another house. */
 export const inside = async (
   outdoors: THREE.Scene,
   renderer: THREE.WebGLRenderer,
@@ -86,7 +83,7 @@ export const inside = async (
   let afterHours = false,
     stirred = false,
     clock = 0,
-    /** What had been spent before the halls that are built now. */ paid = 0;
+    paid = 0;
   const city = (): City => (me.dream ? "dream" : "today"),
     now = (): Dress => {
       const own = sets[city()],
@@ -259,7 +256,6 @@ export const inside = async (
     mark("all");
     document.body.dataset[first ? "hallFull" : "hallBoth"] = `${Math.round(performance.now())}`;
   };
-  /** Builds the halls as they are in one city. Those of the other one come only when he is in the halls or in that city. */
   const begin = (which: City) => {
     const first = !begun.size;
     begun.add(which);
@@ -312,7 +308,6 @@ export const inside = async (
         tree = feast?.all.visible && z < plan.stories[0].floor + 1 ? feast.posts : [];
       return folk.length || tree.length ? [...stuff, ...folk, ...tree] : stuff;
     },
-    /** The shop at whose counter he stands, when somebody is behind it. In a shop on the street he can also ask from `anywhere` in the room; here there are too many counters for that. */
     till: (z: number, anywhere = false): Room | null => {
       const { goods, standers } = now(),
         who =
@@ -324,7 +319,6 @@ export const inside = async (
           tillAt(goods.puts, standers.here(), { x: me.x, y: me.y, z, look: me.look });
       return who ? room(who.x, who.y, who.z) : null;
     },
-    /** Everybody who is in the halls now, for the checks. */
     seen: (): [x: number, y: number, z: number][] => [
       ...(now().standers?.here() ?? []).map((g): [number, number, number] => [g.x, g.y, g.z]),
       ...crowds.flatMap((c) =>
@@ -405,5 +399,4 @@ export const inside = async (
   };
 };
 type Mall = Awaited<ReturnType<typeof inside>>;
-/** `hall` and `shop` are for the tables that have a row for each hall or each kind of shop. */
 export type Inside = Omit<Mall, "afterHours" | "hall"> & Partial<Pick<Mall, "afterHours" | "hall">> & { shop?: string };

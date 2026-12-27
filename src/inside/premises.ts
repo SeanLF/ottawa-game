@@ -3,7 +3,6 @@ import { atOnce } from "./bites.ts";
 import table from "./premises.json" with { type: "json" };
 import type { Point, Segment } from "./plan.ts";
 
-/** A name on a front of the city: from a to b with the street on its right, the ground at its foot, the top of its wall over that. */
 export type Front = readonly [
   ax: number,
   ay: number,
@@ -14,7 +13,6 @@ export type Front = readonly [
   name: string,
   sort: string,
 ];
-/** All walls of a house on the ground, each with the outside on its right. */
 export interface House {
   own: number;
   sides: readonly { a: readonly [number, number]; b: readonly [number, number] }[];
@@ -33,40 +31,34 @@ export interface Kind {
   rows: string[];
   counter: string[];
   behind: string[];
-  window: string[] /** What hangs over the tables along the walls, and over the shelves behind the counter. */;
+  window: string[];
   art?: string[];
   over?: string;
 }
 export const kinds = table.kinds as readonly Kind[];
-/** The cities whose shops have rooms. The houses of the others have fronts and doors of their own, which these rooms do not know yet. */
 export const cities = table.cities as readonly string[];
 type Outline = Point[][];
-/** The ground that the shops of the streets leave alone; null while that is not known, and in a city whose shops have no rooms. It asks for the outline of the Rideau Centre and never for the centre: that one is built only when he comes near it, and a shop across the city must not wait for it. */
 export const claimed = (style: string, centre: Outline | null, halls: readonly Outline[]): readonly Outline[] | null =>
   centre && among(cities, style) ? [centre, ...halls] : null;
-/** The room behind a shop front. Its own frame: x to the right as he comes in, y into the house from the wall. */
 export interface Premise {
   id: string;
   name: string;
   sort: string;
   kind: Kind;
   own: number;
-  at: Point /** The way in, in radians. */;
+  at: Point;
   facing: number;
   street: number;
   half: number;
   deep: number;
-  high: number /** The top of its window over the street. */;
+  high: number;
   head: number;
   seed: number;
 }
 export interface City {
   fronts: readonly Front[];
-  houses: readonly House[] /** The height of the ground, or null where nothing is known. */;
-  ground: (
-    x: number,
-    y: number,
-  ) => number | null /** Whether a place is taken: another house stands there, or a hall that has its own doors. */;
+  houses: readonly House[];
+  ground: (x: number, y: number) => number | null;
   shut: (x: number, y: number, but: number) => boolean;
 }
 
@@ -96,7 +88,6 @@ const hash = (s: string): number => {
   h = Math.imul(h, 2246822519);
   return (h ^ (h >>> 13)) >>> 0;
 };
-/** What a front sells, or null when he cannot go in there. A place that serves food is never a shop because of its name: the Mayflower is a pub. */
 export const kindOf = (name: string, sort: string): Kind | null => {
   const last = sort.split("/").pop() ?? "",
     called = name.toLowerCase(),
@@ -111,7 +102,6 @@ export const kindOf = (name: string, sort: string): Kind | null => {
     ) ?? null
   );
 };
-/** The same shop is the same for ever: by its name and by where it stands, to a metre. */
 export const idOf = ([ax, ay, bx, by, , , name]: Front): string =>
   `${name.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-")} ${Math.round((ax + bx) / 2)} ${Math.round((ay + by) / 2)}`;
 
@@ -124,13 +114,11 @@ const into = ({ at, ux, uy }: Frame, [x, y]: readonly [number, number]): Point =
   (x - at[0]) * ux + (y - at[1]) * uy,
   -(x - at[0]) * uy + (y - at[1]) * ux,
 ];
-/** From the frame of a room to the city. */
 export const paged = ({ at, facing }: Pick<Premise, "at" | "facing">, x: number, y: number): Point => {
   const c = Math.cos(facing),
     s = Math.sin(facing);
   return [at[0] + s * x + c * y, at[1] - c * x + s * y];
 };
-/** The way before a door: open ground, though the map of the roofs, a metre coarse, has the house stand on it. */
 export const before = (p: Pick<Premise, "at" | "facing">, x: number, y: number): boolean => {
   const c = Math.cos(p.facing),
     s = Math.sin(p.facing),
@@ -139,14 +127,12 @@ export const before = (p: Pick<Premise, "at" | "facing">, x: number, y: number):
     out = -(c * dx + s * dy);
   return out > 0 && out < BEFORE && Math.abs(s * dx - c * dy) < table.door.way;
 };
-/** The ground a room covers, with some more round it. */
 export const boxOf = (p: Pick<Premise, "at" | "facing" | "half" | "deep">, more = 0): Point[] => [
   paged(p, -p.half - more, 0),
   paged(p, p.half + more, 0),
   paged(p, p.half + more, p.deep + more),
   paged(p, -p.half - more, p.deep + more),
 ];
-/** Whether two rectangles share ground: no line along a side of one of them lies between them. */
 export const crosses = (a: readonly Point[], b: readonly Point[]): boolean =>
   [a, b].every((r) =>
     [0, 1].every((k) => {
@@ -162,7 +148,6 @@ export const crosses = (a: readonly Point[], b: readonly Point[]): boolean =>
       return a1 > b0 + SLACK && b1 > a0 + SLACK;
     }),
   );
-/** The side of a house that a front hangs on. */
 const wallOf = ([ax, ay, bx, by]: Front, houses: readonly House[]): { house: House; line: Segment } | null => {
   const x = (ax + bx) / 2,
     y = (ay + by) / 2,
@@ -182,7 +167,6 @@ const wallOf = ([ax, ay, bx, by]: Front, houses: readonly House[]): { house: Hou
     }
   return best;
 };
-/** How far a room so wide can go straight in before a wall of its house comes. */
 const depth = (frame: Frame, half: number, { sides }: House): number => {
   let least = Infinity;
   for (const { a, b } of sides) {
@@ -205,9 +189,7 @@ interface Asked {
   half: number;
   most: number;
 }
-/** All shops of some fronts that he can walk into. Each room lies in its house and in no other room: of two that would cross, the later one by name keeps clear of all that the other could have, so the answer for a shop needs only its neighbours. */
 export const premises = (city: City): Premise[] => atOnce(premisesOf(city));
-/** The same, but it pauses after every shop. */
 export const premisesOf = function* ({ fronts, houses, ground, shut }: City): Generator<"more", Premise[]> {
   const asks = (front: Front): Asked[] => {
       const kind = kindOf(front[6], front[7]),

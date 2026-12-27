@@ -5,7 +5,6 @@ export interface Way {
   x: number;
   y: number;
 }
-/** How far he leans over his feet, in radians, and to which side: against whatever would tip him over, so ahead when he speeds up, back when he brakes and into a bend. Only a share of what a stiff pole would need, since a body also bends. */
 export const leant = (was: Way, now: Way, dt: number): Way => {
   if (dt <= 0) return { x: 0, y: 0 };
   const x = (now.x - was.x) / dt,

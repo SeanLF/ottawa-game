@@ -6,7 +6,6 @@ import { useView } from "./view";
 
 export const LEAF =
   "M32 1.5L37.6 12.2L43.6 9.2L40.9 26.4L48.6 18.8L50.6 23.2L59.4 21.4L56.4 30.6L60.8 33.2L45.6 45.2L47.6 50.8L33.3 48.6L33.1 62.5L30.9 62.5L30.7 48.6L16.4 50.8L18.4 45.2L3.2 33.2L7.6 30.6L4.6 21.4L13.4 23.2L15.4 18.8L23.1 26.4L20.4 9.2L26.4 12.2Z";
-/** From the first leaf of autumn to the last, and the green a lost one turns back to. */
 const TONES = ["#e6d5ab", "#dcae46", "#f1591d", "#e8222b", "#7a1f2b"],
   GREEN = "var(--lost)",
   WIDE = 32,
@@ -22,7 +21,6 @@ const Leaf = ({ tone, right, className }: { tone: string; right: number; classNa
   </svg>
 );
 let count = 0;
-/** What the Mounties hold against him, on one card: how much they want him, one leaf over the other, and what it will cost. A lost leaf turns green again and falls. */
 export const Leaves = ({ className }: { className: string }) => {
   const game = useView("game"),
     leaves = game?.leaves,

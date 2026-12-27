@@ -1,9 +1,7 @@
 export type Edge = readonly [x: number, y: number, z: number, ground: number];
-/** Pieces of a deck's edge where a road goes on, as metres along the edge from its first point. */
 export type Open = readonly (readonly [from: number, to: number])[];
 const TALL_ENOUGH = 1.6;
 const SHORT = 0.05;
-/** The pieces of a deck's edge that carry a wall: high over the ground, and never across the end where a road goes on. */
 export const parapets = (ring: readonly Edge[], open: Open = []): [Edge, Edge][] => {
   const out: [Edge, Edge][] = [];
   let far = 0;
@@ -44,7 +42,6 @@ interface Span {
   roads: readonly Lanes[];
   open?: Open;
 }
-/** The way of the road that a piece of a deck's edge cuts off, or null for a wall at the side. Two parts of a bridge meet at such a piece, so no wall belongs there. The decks of paths keep all their walls. */
 export const across = (
   roads: readonly Lanes[],
   [ax, ay, az]: Edge,
@@ -69,7 +66,6 @@ export const across = (
     }
   return null;
 };
-/** Plates that carry the road on where a deck ends in the middle of its lanes, high over the ground. */
 export const joints = (
   { rings, roads, open }: Span,
   holds: (rings: Span["rings"], x: number, y: number) => boolean,
@@ -87,7 +83,6 @@ export const joints = (
       return [{ ring: [[a[0], a[1], z, a[3]], [b[0], b[1], z, b[3]], far(b), far(a), [a[0], a[1], z, a[3]]], z }];
     }),
   );
-/** Does this corner of a deck's edge lie inside an end where a road goes on? */
 export const within = (ring: readonly Edge[], open: Open, p: Edge): boolean => {
   let far = 0;
   for (let k = 0; k < ring.length; k += 1) {

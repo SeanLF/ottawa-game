@@ -1,7 +1,6 @@
 import { cellOf } from "../core/cells.ts";
 import type { Sheet } from "../under/dig.ts";
 
-/** A house with a way through it, as the city server gives it: the clear room under the ceiling z, and the wider strip where nobody meets a wall. */
 export interface Through {
   ways: number[];
   house: number;
@@ -40,7 +39,6 @@ const crossings = (rings: number[][], ax: number, ay: number, dx: number, dy: nu
     }
     return out;
   });
-/** Whether a spot lies in a shape of closed rings; a ring inside another is a hole. */
 export const within = (rings: number[][], x: number, y: number): boolean => {
   let odd = false;
   for (const r of rings)
@@ -49,7 +47,6 @@ export const within = (rings: number[][], x: number, y: number): boolean => {
         odd = !odd;
   return odd;
 };
-/** The stretches of a wall, from 0 to 1, that have the way through behind them. The house lies to the left of its walls. */
 export const stretches = (rings: number[][], ax: number, ay: number, bx: number, by: number): [number, number][] => {
   const dx = bx - ax,
     dy = by - ay,
@@ -67,7 +64,6 @@ export const stretches = (rings: number[][], ax: number, ay: number, bx: number,
   }
   return out;
 };
-/** The walls of a block with the ways through it left open: a wall stops above the way, and stays as it was beside it. */
 export const opened = (given: Walls, own: readonly number[], list: readonly Through[]): Walls => {
   const mine = new Map<number, Through[]>();
   for (const t of list) {
@@ -117,10 +113,8 @@ export const opened = (given: Walls, own: readonly number[], list: readonly Thro
   }
   return { walls: Float32Array.from(walls), feet: Float32Array.from(feet), low: given.low && Float32Array.from(low) };
 };
-/** Whether something that far above the ground has the way under a house over it, and not the house itself: its roof is no roof for whoever is below. */
 export const below = (lid: number | null, foot: number | null, up: number): boolean =>
   lid !== null && (foot === null || foot + up < lid);
-/** Finds the first shape at a spot, without asking all of them. */
 export const finder = <T>(list: readonly T[], shape: (one: T) => number[][]) => {
   const cells = new Map<number, T[]>(),
     cell = (v: number) => Math.floor(v / CELL);

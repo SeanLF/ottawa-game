@@ -23,14 +23,14 @@ import { left } from "../saves/left.ts";
 type Wished = Extract<Asked, { kind: "wish" }>["value"] & object;
 type Spot = Pick<Wished, "x" | "y" | "z" | "on" | "building" | "thing"> & { what: string };
 interface State {
-  open: boolean /** With a controller he first puts the pin where it belongs, and writes then: both sticks belong to the keyboard. */;
+  open: boolean;
   aims: boolean;
   pin: Spot | null;
   busy: boolean;
   wrong: string;
   draft: string;
   again: boolean;
-  sent: Spot | null /** Only on the public page: the name for the credits, whether the technical details go along, and the number of a note that did not arrive, so that it is never kept twice. */;
+  sent: Spot | null;
   name: string;
   adds: boolean;
   id: string;
@@ -113,7 +113,6 @@ const readable = (id: string): string => {
   const model = live.get().thing[id]?.model.split("/").pop()?.replaceAll(/[-_]/g, " ") ?? id;
   return model.charAt(0).toUpperCase() + model.slice(1);
 };
-/** What the mark of the report lies on: the same ground or wall as "go here", or upright before a thing that he means. */
 let foot: Hit | null = null;
 const upright = (at: THREE.Vector3, far: number): Hit => {
   const { x, z } = (ways as Ways).camera.position,
@@ -172,9 +171,7 @@ const onScreen = ({ x, y, z }: Pick<Spot, "x" | "y" | "z">): { x: number; y: num
     ? null
     : { x: ((u + 1) / 2) * innerWidth, y: ((1 - v) / 2) * innerHeight, far };
 };
-/** What the box in the form would add, as it reads now. */
 export const details = (): string => (ways ? listed(machine(ways.canvas)) : "");
-/** On the public page a note goes to a list that only the maker reads, because GitHub takes none from people without an account. */
 const mail = async (at: Spot, text: string): Promise<Fate> => {
   const { month, hour, style } = world.get(),
     street = ways?.street(at.x, at.y) ?? "",
@@ -267,7 +264,6 @@ export const unsent = outbox({
       }
   },
 });
-/** In a building only the notes of that building. */
 const alive = (w: Pick<Wish, "state" | "eye">): boolean =>
   w.state !== "seen" &&
   (w.eye.indoors === null) === (me.indoors === null) &&
@@ -349,7 +345,6 @@ export const tell = {
     if (state.open) set({ pin: pick(x, y) ?? state.pin });
     return state.open;
   },
-  /** A light push moves it finely. A pin that left the picture comes back to the middle. */
   nudge: ([x, y]: readonly [number, number], dt: number): void => {
     if (!x && !y) return;
     const at = (state.pin && onScreen(state.pin)) ?? { x: innerWidth / 2, y: innerHeight / 2 },
@@ -358,7 +353,6 @@ export const tell = {
     const pin = pick(inside(at.x + x * much, innerWidth), inside(at.y - y * much, innerHeight));
     if (pin) set({ pin });
   },
-  /** He looks round while the city stands still. The pin stays where it is in the city. */
   turn: ([x, y]: readonly [number, number], dt: number): void => {
     me.look -= x * Math.abs(x) * TURN * dt;
     me.tilt = Math.max(-1.2, Math.min(1.2, me.tilt + y * Math.abs(y) * TURN * 0.6 * dt));
@@ -430,7 +424,6 @@ export const tell = {
     addEventListener("pagehide", keep);
   },
   look,
-  /** Where the mark lies while he writes. A room has one of its own. */
   foot: (): Hit | null => {
     const { open, pin } = state;
     if (!open || !pin) return null;
@@ -438,7 +431,6 @@ export const tell = {
       foot = { ...pin, kind: "ground", normal: [0, 1, 0], far: 10 };
     return foot;
   },
-  /** The words that go along with a note on the public page. */
   named: (name: string): void => {
     set({ name });
     keep();

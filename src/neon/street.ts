@@ -11,17 +11,13 @@ type Lit = Block & { lamps?: Lamplight[] };
 const STEP = 24,
   PAUSE = 250,
   NIGHT = 0.03,
-  /** Solarpunk keeps its nights dark. */ DIM = 0.5,
+  DIM = 0.5,
   LATE = [23, 6] as const,
   ALL_NIGHT = /bar|pub|brew|club|lounge|night|pizza|shawarma|convenience|hotel/;
 const sums = new Float32Array(WIDE * WIDE * 5);
-/** The street lamps and the shop windows of the city as it is, painted into the picture of lights that the neon city uses too: people, cars, trees and walls stand in their light, and not the ground alone. */
 export const lamplight = (
   blocks: ReadonlyMap<string, Lit>,
-  /** The lamps of a cell where no block stands yet, or the street would stay dark until one does. */ unbuilt: (
-    i: number,
-    j: number,
-  ) => readonly Lamplight[],
+  unbuilt: (i: number, j: number) => readonly Lamplight[],
 ) => {
   let at = { x: Infinity, y: Infinity },
     due = 0,

@@ -10,8 +10,7 @@ const MOST = 8,
   BEND = 0.16,
   BLACK = 0x16181a,
   GREY = 0x3a3e42,
-  /** Before his left side, and so high over the ground. */ HELD = new THREE.Vector3(0.1, 1.08, 0.42);
-/** A shield of clear plastic with a black rim, bent a little towards him, and a plain bar across it to hold it by. */
+  HELD = new THREE.Vector3(0.1, 1.08, 0.42);
 const shape = (): { rim: THREE.BufferGeometry; pane: THREE.BufferGeometry } => {
   const bent = (g: THREE.BufferGeometry): THREE.BufferGeometry => {
     const at = g.getAttribute("position");
@@ -34,7 +33,6 @@ const shape = (): { rim: THREE.BufferGeometry; pane: THREE.BufferGeometry } => {
   ].map((g) => (g.index ? g.toNonIndexed() : g));
   return { rim: mergeGeometries(parts), pane: bent(new THREE.PlaneGeometry(WIDE, HIGH, 8, 1)) };
 };
-/** The shields in the hands of those who carry one. */
 export const shields = (scene: THREE.Scene): ((all: readonly Person[]) => void) => {
   const { rim, pane } = shape(),
     many = (g: THREE.BufferGeometry, m: THREE.Material, name: string) => {

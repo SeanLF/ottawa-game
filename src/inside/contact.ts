@@ -2,7 +2,6 @@ import * as THREE from "three";
 import type { Put } from "./furnish";
 
 const MORE = 0.32;
-/** A soft shadow under everything that stands on the floor. */
 export const contact = (puts: readonly Put[]) => {
   const plane = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2),
     size = new Float32Array(puts.length * 2),

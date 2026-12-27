@@ -23,7 +23,7 @@ const HEAD = 2.85,
   SKY = 2.6,
   NAMES = 12,
   BEAMED = 130,
-  /** So many equal parts are built in one bite. */ MANY = 40;
+  MANY = 40;
 const DARK: Tint = [0.035, 0.036, 0.038];
 
 const paint = (size: number, metres: number, how: (g: CanvasRenderingContext2D) => void, colour = true) => {
@@ -289,7 +289,7 @@ export interface Sign {
   kind: string;
   pale?: boolean;
   plain?: boolean;
-  lift?: number /** The most that its letters are tall. */;
+  lift?: number;
   size?: number;
 }
 export const letters = (signs: Sign[]) => {
@@ -357,7 +357,6 @@ const PARTS = [
     "glass",
   ] as const,
   ORDER: Partial<Record<(typeof PARTS)[number], number>> = { glass: 3 };
-/** Builds the floors in the order of the plan. The first one is furnished before the next begins, so that nobody stands in an empty hall. */
 export interface Built {
   roll: (t: number) => void;
   day: (c: THREE.Color) => void;

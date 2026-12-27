@@ -4,7 +4,6 @@ export interface Run {
   low: number;
   high: number;
 }
-/** Cuts a list of triangles into runs of at most `most` triangles, each with the stretch of corners it needs. The files keep triangles that share corners next to each other, so the stretches hardly overlap. */
 export const runs = (index: ArrayLike<number>, most: number): Run[] => {
   const out: Run[] = [],
     step = most * 3;

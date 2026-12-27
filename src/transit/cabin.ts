@@ -35,7 +35,6 @@ const built = (blocks: Block[], more: THREE.BufferGeometry[] = []): THREE.Buffer
     ...more,
   ]);
 const OUTSIDE = dry.value.clone();
-/** The one cabin that he sits in, drawn only while he looks out of it, and nothing falls in there. */
 export const cabins = (scene: THREE.Scene) => {
   const made = new Map<string, { group: THREE.Group; right: THREE.Mesh; left: THREE.Mesh; unit: THREE.Matrix4 }>(),
     paint = new THREE.MeshBasicMaterial({ vertexColors: true }),
@@ -100,7 +99,6 @@ export const cabins = (scene: THREE.Scene) => {
       if (dark) dry.value.makeScale(0, 0, 0);
       else dry.value.multiplyMatrices(unit, size.copy(place).invert());
     },
-    /** After everything has been shown in this frame. */
     step: (): void => {
       if (!asked && shown) {
         shown.visible = false;

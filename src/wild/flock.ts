@@ -15,35 +15,34 @@ export interface Home {
   at: Pair;
   r: number;
   many: Pair;
-  months?: readonly number[] /** Where they cross a road, in single file. */;
+  months?: readonly number[];
   path?: readonly Pair[];
 }
 export interface Look {
   kind: Kind;
   coat: Coat;
   size: Pair;
-  share: number /** When some look so, as antlers are not there all year; always, if not said. */;
+  share: number;
   months?: readonly number[];
 }
 type Does = Readonly<Record<string, Pair>>;
-/** How the birds of one sort live: when, how many, how shy, how fast and what they do where. */
 export interface Habits {
-  /** How near he must be for them to be there at all. */ reach: number;
+  reach: number;
   looks: readonly Look[];
   months: readonly number[];
   hours: Pair;
   cities: Readonly<Record<string, number>>;
-  most: number /** So few may be alone; two, if not said. */;
-  least?: number /** It does not swim but stands in the water, so deep. */;
-  wades?: number /** How far a flock spreads for each of them, and how near two may stand. */;
+  most: number;
+  least?: number;
+  wades?: number;
   wide: number;
   apart: number;
   shy: {
     heads: number;
     walks: number;
-    hisses: number /** Faster than so on foot, or on something light, he frightens them; the first has to be more than his walk. */;
+    hisses: number;
     runs: number;
-    light: number /** One he walks at so near flutters a few metres on. */;
+    light: number;
     bursts: number;
     flees: number;
     rolls: number;
@@ -60,20 +59,20 @@ export interface Habits {
     gives: number;
     stops: number;
     counts: number;
-    rests: number /** With goslings she is angry from so much farther off and goes so much farther. */;
-    family: number /** So many times slower to anger in winter. */;
-    cold: number /** From how much farther off they mind a bike. */;
-    light: number /** How near somebody of the crowd may come, when he runs, and how long she is after him. */;
+    rests: number;
+    family: number;
+    cold: number;
+    light: number;
     folk: number;
     scares: number;
     nips: number;
     peck: {
       near: number;
-      every: number /** Of his health, out of a hundred. */;
-      takes: number /** On a bike faster than so he falls. */;
+      every: number;
+      takes: number;
       throws: number;
     };
-    joins: { most: number; after: number; near: number } /** Where they come down when he shot at them: near him. */;
+    joins: { most: number; after: number; near: number };
     back: { from: number; to: number; keeps: number };
   } | null;
   pace: {
@@ -86,9 +85,7 @@ export interface Habits {
     file: number;
     young: number;
   };
-  /** What they do on each ground; where there is none they never go. */ does: Readonly<
-    Partial<Record<On, Does>> & { night: Does }
-  >;
+  does: Readonly<Partial<Record<On, Does>> & { night: Does }>;
   file: { gap: number; every: Pair; near: number } | null;
   swims: { gap: number; every: Pair } | null;
   flight: {
@@ -125,7 +122,7 @@ export interface Habits {
     back: number;
     side: number;
   } | null;
-  /** Some of them sail in circles over the place. */ soar?: { many: Pair; round: Pair; high: Pair; speed: number };
+  soar?: { many: Pair; round: Pair; high: Pair; speed: number };
   sound: "geese" | "gull" | null;
 }
 const { ducks, gulls, pigeons, herons, crows, roosts, jays, cardinals, robins, chickadees } = table;
@@ -144,19 +141,15 @@ export const birds = {
 } as unknown as Readonly<Record<string, Habits>>;
 const looksOf = (of: string): readonly { kind: string }[] =>
   (table.beasts as Partial<Record<string, { looks: { kind: string }[] }>>)[of]?.looks ?? [{ kind: of }];
-/** The homes of those that are there. */
 export const { geese } = birds,
   homes = (table.homes as unknown as readonly Home[]).filter(
     ({ of }) => present(looksOf(of), (l) => l.kind).length > 0,
   );
-/** What the birds ask the city. `clear` is the highest roof on the way, `fits` whether one may stand or swim there. */
 export interface Ground {
   fits: (x: number, y: number, on: On) => boolean;
   height: (x: number, y: number, on: On) => number | null;
   clear: (ax: number, ay: number, bx: number, by: number) => number;
 }
-/** He, or a noise: how far off, how fast and whether on something with wheels. */
-/** Somebody of the crowd. `shy` lets him step out of her way. */
 export interface Passer {
   x: number;
   y: number;
@@ -187,19 +180,19 @@ export interface Bird extends Shown {
   parent: Bird | null;
   family: boolean;
   flight: Flight | null;
-  still: number /** How far it went since somebody looked at the ground before it. */;
-  trod: number /** When it pecked. */;
+  still: number;
+  trod: number;
   bit: number;
 }
 export interface Flock {
   home: Home;
   on: On;
-  birds: Bird[] /** The line they go in, one behind the other, and how far the first has come. */;
+  birds: Bird[];
   line: { path: readonly Pair[]; s: number; long: number; road: boolean } | null;
-  next: number /** The one that goes for him, since when, and when it has had enough. */;
-  angry: Angry | null /** He shot at them: they come back at him, once. */;
+  next: number;
+  angry: Angry | null;
   grudge: "none" | "comes" | "had";
-  cold: boolean /** Who of the crowd is near, and which of them are no children. */;
+  cold: boolean;
   folk: readonly Passer[];
   adults: readonly Passer[];
   rests: number;
@@ -211,8 +204,8 @@ export interface Him extends Near {
   y: number;
   lift: number;
   vx?: number;
-  vy?: number /** Where he is no animal goes for him: indoors, and by the War Memorial. */;
-  calm?: boolean /** He was thrown and is not up again: she stands over him and waits. */;
+  vy?: number;
+  calm?: boolean;
   lies?: boolean;
 }
 type Luck = () => number;
@@ -220,7 +213,6 @@ type Spot = Pick<Him, "x" | "y">;
 const NEVER: Pair = [600, 900];
 
 export const between = ([a, b]: Pair, luck: Luck): number => a + (b - a) * luck();
-/** How afraid they are of him: a slow walker may come near, a runner less, wheels least. */
 export const fearOf = (
   {
     heads,
@@ -237,7 +229,6 @@ export const fearOf = (
     rides && rides !== "light" ? (speed > rolls ? wheels : walks * 0.5) : speed > (rides ? light : runs) ? flees : 0;
   return far < flies ? "fly" : far < walks ? "walk" : far < Math.max(heads, flies * 1.5) ? "heads" : "none";
 };
-/** How many live at a place in this month and this city; none when it is not their time. */
 export const manyAt = (
   g: Pick<Habits, "months" | "cities" | "most" | "least">,
   { many, months }: Pick<Home, "many" | "months">,
@@ -250,7 +241,6 @@ export const manyAt = (
     ? Math.min(g.most, Math.max(g.least ?? 2, Math.round((many[0] + (many[1] - many[0]) * luck) * share)))
     : 0;
 };
-/** What one does next, by the shares of a table, and for how long. */
 export const next = (does: Readonly<Record<string, Pair>>, luck: Luck): { mood: Mood; long: number } => {
   const all = Object.entries(does);
   let left = luck() * all.reduce((a, [, [share]]) => a + share, 0);
@@ -259,7 +249,6 @@ export const next = (does: Readonly<Record<string, Pair>>, luck: Luck): { mood: 
   const [mood, [, ...long]] = all[all.length - 1];
   return { mood: mood as Mood, long: between(long, luck) };
 };
-/** A place `s` metres along a line; before its beginning and after its end it goes straight on. */
 export const along = (path: readonly Pair[], s: number): { x: number; y: number; face: number } => {
   let left = s;
   for (let k = 1; ; k += 1) {
@@ -279,7 +268,6 @@ const ELSE: Record<On, readonly On[]> = {
   ice: ["ice"],
   square: ["square", "lawn"],
 };
-/** Where they come down again: for geese 60 to 150 m off, rather away from him than past him. */
 export const landing = (
   g: Habits,
   [x, y]: Pair,
@@ -300,7 +288,6 @@ export const landing = (
   }
   return null;
 };
-/** Where one is in the air, `u` from 0 to 1 of its way: it climbs steeply, goes level and comes down slowly. */
 export const flown = (
   { from, to, high }: Pick<Flight, "from" | "to" | "high">,
   u: number,
@@ -314,7 +301,6 @@ export const flown = (
     z: from[2] + (to[2] - from[2]) * t + high * Math.max(0, up),
   };
 };
-/** The place of the k-th in a V: how far behind the first and how far to the side. */
 export const slot = (k: number, { back, side }: { back: number; side: number }): { back: number; side: number } => {
   const rank = Math.ceil(k / 2);
   return { back: rank * back, side: (k % 2 ? 1 : -1) * rank * side };
@@ -324,7 +310,7 @@ const TAU = Math.PI * 2,
   TURNS = 3,
   LOOKS = 0.15,
   AHEAD = 0.3,
-  /** A line goes off when so many stand ready; the others catch up. */ FIRST = 4,
+  FIRST = 4,
   HELD: Held = { turns: [0, 0, 0], yaw: 0, pitch: 0, sit: 0, open: 0, tail: [0, 0, 0] };
 const wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
 const hatch = (kind: Kind, coat: Coat, size: number, x: number, y: number, z: number, luck: Luck): Bird => ({
@@ -355,15 +341,12 @@ const hatch = (kind: Kind, coat: Coat, size: number, x: number, y: number, z: nu
   trod: 1,
   bit: -Infinity,
 });
-/** Those of this month. */
 export const inMonth = (looks: readonly Look[], month: number): Look[] =>
   present(looks, (l) => l.kind).filter(({ months }) => !months || months.includes(month));
-/** One of the looks of a sort, by their shares. */
 export const lookOf = (looks: readonly Look[], luck: number): Look => {
   let left = luck * looks.reduce((a, l) => a + l.share, 0);
   return looks.find((l) => (left -= l.share) <= 0) ?? looks[0];
 };
-/** Sets a flock down round a place of its home, with families in spring; null when there is no room, or the ground is not there yet. */
 export const settle = (
   g: Habits,
   home: Home,
@@ -468,7 +451,6 @@ const STANCES: Record<Mood, Stance> = {
   dabble: "dabble",
   soar: "fly",
 };
-/** One step of a flock: what frightens it, what it does as a whole, then each bird. `told` hears what others want to know. */
 export const steps = (
   g: Habits,
   f: Flock,
@@ -630,11 +612,10 @@ export const steps = (
   for (const b of f.birds) if (b.mood === "soar") sails(g, f, b, dt, t);
   for (const [k, b] of down.entries()) one(g, f, b, k, gap, dt, t, him, fear, night, ground, luck, flees);
 };
-const /** How quickly a heron stabs at a fish. */ STAB = 13,
+const STAB = 13,
   FLAT_SAIL = 0.05,
-  /** So near him her wings are open and beat. */ WINGS = 3,
+  WINGS = 3,
   FEET = 0.6;
-/** Round and round on still wings, with a few beats now and then. */
 const sails = (g: Habits, f: Flock, b: Bird, dt: number, t: number): void => {
   if (!g.soar) return;
   const [round, high] = b.goal,
@@ -655,7 +636,6 @@ const sails = (g: Habits, f: Flock, b: Bird, dt: number, t: number): void => {
     eased(b, { ...HELD, ...poseOf(b.kind, "fly"), open: 1 }, 6, dt),
   );
 };
-/** He walks right at one: it flutters a few metres out of his way. One with goslings runs. */
 const hops = (g: Habits, f: Flock, b: Bird, t: number, him: Him, ground: Ground, luck: Luck): boolean => {
   if (b.family) return false;
   const off = Math.atan2(b.y - him.y, b.x - him.x);
@@ -774,7 +754,7 @@ const one = (
     hold: Held = { ...HELD, ...poseOf(b.kind, STANCES[mood]), sit: afloat || mood === "sit" ? 1 : 0 };
   let want = 0,
     way = b.face,
-    /** She stops before his feet, however fast she came. */ most = Infinity;
+    most = Infinity;
   if (mood === "file" && f.line) {
     const p = along(f.line.path, f.line.s - k * gap),
       d = Math.hypot(p.x - b.x, p.y - b.y);

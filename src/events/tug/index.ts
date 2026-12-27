@@ -12,9 +12,9 @@ const PEOPLE = 95,
   TEAMS = [4, 1] as const,
   SIDES = [1, -1] as const,
   LONG = 8.8,
-  /** After the last pair of hands the rope hangs down to the grass. */ HANGS = [7.2, 8.2],
+  HANGS = [7.2, 8.2],
   THICK = 0.016,
-  /** His own place, with room enough that the last head is not before his eyes. */ LAST = TUG.side + 0.4,
+  LAST = TUG.side + 0.4,
   RED = [0.62, 0.03, 0.03],
   HEMP = [0.55, 0.42, 0.25],
   CHALK = [0.82, 0.82, 0.78],
@@ -27,7 +27,6 @@ type Guests = {
 };
 const high = (along: number): number =>
   THICK + (TUG.high - THICK) * (1 - THREE.MathUtils.smoothstep(Math.abs(along), HANGS[0], HANGS[1]));
-/** A tube along the rope as the lawn lies under it, with a red cloth in the middle; the lines on the grass that decide it are drawn the same way. */
 const rope = (z: (along: number) => number): THREE.BufferGeometry => {
   const line = new THREE.CatmullRomCurve3(
       Array.from({ length: STEPS + 1 }, (_, k) => {
@@ -71,7 +70,6 @@ const marks = (z: (along: number, aside: number) => number): THREE.BufferGeometr
     ),
   );
 };
-/** Two teams at one rope, again and again. There is a place free at each end: he takes it like a seat and pulls with the other key. */
 export const tug = (
   scene: THREE.Object3D,
   [x0, y0, turn]: readonly [number, number, number],
@@ -113,7 +111,6 @@ export const tug = (
   let on: 1 | -1 | 0 = 0,
     told = "",
     last = 0;
-  /** Everybody stands beside the rope, by turns on this side of it and on that. */
   const place = (side: 1 | -1, k: number): { along: number; aside: number } => ({
     along: spotOf(side, k, m.at),
     aside: (k > TUG.side ? side : k % 2 ? 1 : -1) * TUG.aside,
@@ -165,7 +162,6 @@ export const tug = (
   banks.set(`tug ${x0} ${y0}`, {
     near: (x, y) => (open && m.phase !== "won" ? seats.filter((q) => Math.hypot(q.x - x, q.y - y) < 1.8) : []),
   });
-  /** The one line that he needs, and who won. */
   const tells = (): void => {
     const now = !on
       ? ""
@@ -180,7 +176,6 @@ export const tug = (
     told = now;
   };
   return {
-    /** `there`: the rope lies there, `out`: the people are there. */
     step: (dt: number, there: boolean, people: boolean): void => {
       const far = Math.hypot(x0 - me.x, y0 - me.y);
       group.visible = there && far < 260;
@@ -210,8 +205,7 @@ export const tug = (
       for (const { side, k, p } of teams) {
         const { along, aside } = place(side, k),
           [x, y] = out(along, aside),
-          /** The rope is at his left when he looks along it from the one side of it. */ hand =
-            aside * side > 0 ? "l" : "r";
+          hand = aside * side > 0 ? "l" : "r";
         Object.assign(p, {
           x,
           y,
@@ -230,7 +224,6 @@ export const tug = (
                   : `tug-hold-${hand}`,
         });
         guests.put(p);
-        /** A team leans back together, and the other one a moment later. */
         if (p.now.startsWith("tug-pull")) p.act[3] = side > 0 ? 0 : p.act[1] / 2;
       }
     },

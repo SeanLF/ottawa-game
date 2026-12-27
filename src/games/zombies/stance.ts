@@ -1,4 +1,3 @@
-/** How he has the gun, each from 0 to 1: out of his belt, raised, being loaded, and whether his feet stand. */
 export interface Stance {
   out: number;
   aim: number;
@@ -14,7 +13,7 @@ export interface Shot {
 }
 export interface Wish {
   on: boolean;
-  aims: boolean /** How far the loading is, 0 when he does not. */;
+  aims: boolean;
   loads: number;
   speed: number;
 }
@@ -42,7 +41,6 @@ export const eased = (t: number): number => {
   const u = Math.max(0, Math.min(1, t));
   return u * u * (3 - 2 * u);
 };
-/** The next moment. A shot raises the gun quickly and keeps it up for a while; otherwise he lets it sink. */
 export const next = (s: Stance, { on, aims, loads, speed }: Wish, t: number, dt: number): Stance => {
   const fresh = t - s.last < KEEPS,
     raised = on && s.out > READY && (aims || fresh),
@@ -57,16 +55,13 @@ export const next = (s: Stance, { on, aims, loads, speed }: Wish, t: number, dt:
     shots: s.shots.filter((q) => t - q.at < FELT),
   };
 };
-/** What earlier shots still do to him takes some of the next one, so that fast fire does not throw his arms over his head. */
 export const fired = (s: Stance, much: number, t: number): Stance => {
   const left = s.shots.reduce((a, q) => a + q.much * Math.max(0, 1 - (t - q.at) / FELT), 0);
   return { ...s, last: t, shots: [...s.shots, { at: t, much: much * (1 - Math.min(0.85, left * 0.6)) }] };
 };
-/** The trigger was pulled: the gun has to come up first. */
 export const pulled = (s: Stance, t: number): Stance => ({ ...s, last: t });
 export const ready = (s: Stance): boolean => s.out > 0.85 && s.aim > UP;
 export const wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
-/** Where his feet point while his arms stay on the target: along his way, or against it when he goes backwards. */
 export const footing = (
   { look, way, speed }: { look: number; way: number; speed: number },
   aims: boolean,

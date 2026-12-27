@@ -1,22 +1,19 @@
 import type { Does } from "./ranks.ts";
 
-/** Where the hands of a bandsman are, and what they hold, at every part of the bar. The bake puts the arms there and the page draws sticks and mace from the same rows, so no hand can leave them. Metres before the chest of somebody of the usual size: x to the left, y up from the shoulders, z ahead. */
 export type Three = readonly [number, number, number];
 export interface Hand {
   spot: Three;
   fingers: Three;
   palm: Three;
-  elbow: Three /** Which way the stick, the beater or the mace points from this hand. */;
+  elbow: Three;
   way?: Three;
 }
 export type Side = 1 | -1;
-/** The drums: the middle of the upper head, or of the whole one when it hangs on its side. */
 export const DRUMS = {
   side: { at: [0, -0.44, 0.36], round: 0.18, deep: 0.3 },
   tenor: { at: [0, -0.46, 0.38], round: 0.22, deep: 0.3 },
   bass: { at: [0, -0.3, 0.47], round: 0.33, deep: 0.34 },
 } as const satisfies Partial<Record<Does, { at: Three; round: number; deep: number }>>;
-/** How far each reaches from the hand to its tip, and behind the hand. */
 export const STICKS = {
   side: { long: 0.27, behind: 0.08 },
   tenor: { long: 0.25, behind: 0.05 },
@@ -34,10 +31,8 @@ const mix = (a: Three, b: Three, t: number): Three => [
   };
 const to = (a: Three, b: Three): Three => unit([b[0] - a[0], b[1] - a[1], b[2] - a[2]]),
   turned = (side: Side, [x, y, z]: Three): Three => [x * side, y, z];
-/** 0 when a stick lies on the drum, 1 when it is highest: `every` beats, the first at `from`. */
 const liftAt = (beat: number, every: number, from: number): number =>
   Math.abs(Math.sin((Math.PI * (beat - from)) / every)) ** 0.8;
-/** When each hand strikes: the side drums twice a beat, the other two once in turn. */
 export const STRIKES = {
   side: { every: 1, left: 0.5, right: 0 },
   tenor: { every: 2, left: 1, right: 0 },
@@ -47,7 +42,6 @@ const lifts = (does: "side" | "tenor" | "bass", side: Side, beat: number): numbe
   const { every, left, right } = STRIKES[does];
   return liftAt(beat, every, side > 0 ? left : right);
 };
-/** `beat` runs from 0 to 4. Without a row the arm swings as in the recorded walk, as with the guard: they carry nothing. */
 export const handAt = (does: Does, side: Side, beat: number): Hand | null => {
   if (does === "guard") return null;
   if (does === "mace") {

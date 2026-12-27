@@ -1,11 +1,9 @@
 import { rules, type Rules, wide } from "./pursuit.ts";
 
-/** What they can tell about him from afar: what he rides, and what he wears where one can see it. */
 export interface Looks {
   ride: string;
   suit: string | null;
 }
-/** Where he was last seen, when, and as whom they look for him. */
 export interface Search {
   x: number;
   y: number;
@@ -13,7 +11,6 @@ export interface Search {
   looks: Looks | null;
 }
 export const NONE: Search = { x: 0, y: 0, since: -Infinity, looks: null };
-/** `knows`: they do not see him, but they saw which way he turned. */
 export const follows = (
   was: Search,
   { x, y, looks }: { x: number; y: number; looks: Looks },
@@ -31,12 +28,9 @@ export const inside = (
   t: number,
   r: Rules = rules,
 ): boolean => Math.hypot(him.x - s.x, him.y - s.y) < wide(s.since, leaves, t, r);
-/** How much of him is not what they look for: 0, 1 or 2. */
 export const changed = ({ looks: was }: Search, now: Looks): number =>
   was ? Number(was.ride !== now.ride) + Number(was.suit !== null && now.suit !== null && was.suit !== now.suit) : 0;
-/** The share of the distance from which somebody still knows him. */
 export const notices = (s: Search, now: Looks, { search }: Rules = rules): number => search.notices[changed(s, now)];
-/** How fast the leaves fall while nobody sees him. */
 export const pace = (
   s: Search,
   him: { x: number; y: number; looks: Looks },

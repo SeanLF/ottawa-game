@@ -18,7 +18,6 @@ const box = (
   const g = new THREE.BoxGeometry(w, h, d).rotateX(lean).translate(x, y, z);
   return g.setAttribute("slat", new THREE.BufferAttribute(new Float32Array(g.attributes.position.count).fill(slat), 1));
 };
-/** Snow nobody has swept off: a cushion with round edges, as thick as told. Slat -2; it grows with the winter. */
 const heap = (w: number, d: number, y: number, z: number, thick: number): THREE.BufferGeometry => {
   const g = new THREE.BoxGeometry(w, 1, d, 26, 1, 6),
     at = g.attributes.position,
@@ -41,7 +40,6 @@ const heap = (w: number, d: number, y: number, z: number, thick: number): THREE.
   g.computeVertexNormals();
   return g.translate(0, y, z).setAttribute("slat", new THREE.BufferAttribute(new Float32Array(at.count).fill(-2), 1));
 };
-/** A park bench whose slats the neighbours painted, each slat by someone else: one draw call for all of them. */
 export const benches = (scene: THREE.Scene) => {
   const seat = [0, 1, 2, 3].map((k) => box(LONG, 0.032, 0.092, 0, 0.45 - 0.006 * k, 0.2 - 0.106 * k, 0, k)),
     back = [0, 1, 2].map((k) => box(LONG, 0.1, 0.028, 0, 0.6 + 0.125 * k, -0.225 - 0.028 * k, -0.22, 4 + k));

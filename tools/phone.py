@@ -35,7 +35,6 @@ CLI, KIT, MB = (
     2**20,
 )
 READ = "JSON.stringify({...document.body.dataset,wide:document.querySelector('#view')?.width,seen:document.visibilityState,build:[...document.scripts].map(s=>s.src.split('/').pop()).find(s=>s.startsWith('index-'))})"
-# Counts drawn pictures of the city, not turns of the screen: a held game turns 60 times and draws 30. The map has a canvas of its own.
 FRAMES = "(()=>{const f=globalThis.__d??={n:0,t:performance.now(),on:0,new:1};if(!f.on){f.on=1;const p=WebGL2RenderingContext.prototype,was=p.drawElements;p.drawElements=function(...a){if(f.new&&!this.canvas.closest?.('.chart')){f.new=0;f.n++}return was.apply(this,a)};const g=()=>{f.new=1;requestAnimationFrame(g)};g()}const n=f.n,s=(performance.now()-f.t)/1000;f.n=0;f.t=performance.now();return s>0.5?n/s:0})()"
 
 STAY = "(()=>{const go=()=>{if(document.visibilityState==='visible')navigator.wakeLock.request('screen').then(()=>{globalThis.__awake='the screen stays on'},e=>{globalThis.__awake=String(e)})};if(!globalThis.__awake)document.addEventListener('visibilitychange',go);go()})()"

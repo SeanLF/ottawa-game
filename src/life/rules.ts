@@ -32,11 +32,9 @@ export const table = z
       .min(1),
   })
   .parse(raw);
-/** His age in years, how many of them he spent in jail, and how often they got him. */
 const shape = z.object({ age: n.max(table.dies), inside: z.number().nonnegative(), arrests: z.number().nonnegative() });
 export type Life = z.infer<typeof shape>;
 const stageOf = (age: number): "teen" | "adult" | "older" => (age >= 60 ? "older" : age >= 20 ? "adult" : "teen");
-/** What was saved. Whoever chose another age for himself has the years of that age. */
 export const lived = (text: string | null, now: Age): Life => {
   let was: Life | undefined;
   try {
@@ -48,10 +46,9 @@ export const lived = (text: string | null, now: Age): Life => {
   return was && stageOf(was.age) === stage ? was : { inside: 0, arrests: 0, ...was, age: table.starts[stage] };
 };
 export interface Term {
-  years: number /** He does not come out again. */;
+  years: number;
   dies: boolean;
 }
-/** What he gets for what is on his sheet, for the one who is sorry and the one who is not. Null: a fine is enough. At the War Memorial and with an airliner nobody plays with it. */
 export const sentenced = (sheet: Sheet, { age }: Life): { sorry: Term; jail: Term } | null => {
   const years =
       sheet.has("memorial") || sheet.has("jet")
@@ -65,7 +62,6 @@ export const served = (was: Life, years: number): Life => ({
   inside: was.inside + years,
   arrests: was.arrests + 1,
 });
-/** The same person after so many years: in the clothes he went in with, grey first, then old, then with a cane. */
 export const aged = (who: Recipe, to: number): Recipe => {
   if (ages[who.age].young) return who;
   const next = stageOf(to),
@@ -76,7 +72,6 @@ export const aged = (who: Recipe, to: number): Recipe => {
     ...(to >= table.cane && { cane: true }),
   };
 };
-/** Who goes on after him keeps the city as it is, and has a share of what he had. Debts die with him. */
 export const passed = (store: Store, id: Ending, at: number, random: () => number = Math.random): void => {
   const keeps = table.endings.find((e) => e.id === id)?.keeps;
   if (!keeps || keeps === "all") return;

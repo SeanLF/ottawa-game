@@ -27,7 +27,6 @@ interface Ski {
   heel: number;
   nose: number;
 }
-/** One ski by the ball of the foot: it glides from before to under him, kicks back with the heel up and swings ahead just above the track. */
 const skiAt = (u: number, sign: number): Ski => {
   if (u < 0.5) return { at: v(sign * 0.1, 0, 0.44 - 0.32 * (u / 0.5) ** 1.3), heel: 0, nose: 0 };
   if (u < 0.68) {
@@ -41,7 +40,6 @@ const skiAt = (u: number, sign: number): Ski => {
     nose: 0.09 * Math.sin(Math.PI * k),
   };
 };
-/** The hand plants its pole well ahead and pushes until it is behind the hip; the tip stands still on the snow meanwhile. */
 const handAt = (u: number, sign: number): { at: Vector3; lift: number } => {
   if (u < PUSH) {
     const k = u / PUSH,

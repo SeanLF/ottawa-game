@@ -6,7 +6,6 @@ import { pellet } from "./kit";
 
 const ROOM = 64,
   LASTS = 3;
-/** The balls in the air. Each flies a piece per frame, and `meets` says whether it hit something on that piece. */
 export const balls = (scene: THREE.Scene, tones: readonly number[], speed: number) => {
   const mesh = new THREE.InstancedMesh(
       pellet(),

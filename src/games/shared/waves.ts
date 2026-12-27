@@ -1,4 +1,3 @@
-/** Waves of whoever comes, with quiet between them. `n` counts from 0; `comes` is true in the one moment in which the next one starts. */
 export interface Waves {
   n: number;
   phase: "fight" | "rest" | "won";
@@ -7,7 +6,7 @@ export interface Waves {
 export const first = (t: number): Waves => ({ n: 0, phase: "fight", since: t });
 export const waves = (
   was: Waves,
-  /** How many of this one are still there. */ left: number,
+  left: number,
   t: number,
   { many, rests }: { many: number; rests: number },
 ): { now: Waves; comes: boolean } => {

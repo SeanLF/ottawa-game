@@ -4,7 +4,6 @@ import { out } from "../sound/out.ts";
 
 const LOUD = 0.22,
   REACH = 60;
-/** The sound of a ball on strings, on a paddle or on the ground. The browser allows sound only after a key or a click. */
 export const pock = () => {
   return (x: number, y: number, what: "strings" | "paddle" | "ground"): void => {
     const far = Math.hypot(x - me.x, y - me.y),

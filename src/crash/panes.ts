@@ -1,6 +1,5 @@
 import { windows } from "./rule.ts";
 
-/** One window somewhere in the city: its middle (east, north, up), the way along its wall as whoever stands before it sees it from left to right, and half of its width and height, in metres. */
 export interface Pane {
   x: number;
   y: number;
@@ -10,9 +9,8 @@ export interface Pane {
   wide: number;
   high: number;
 }
-/** `u`, `v`: where it was hit first, from its middle. `had`: the kilojoules it took. */
 export interface Broken extends Pane {
-  /** It is the glass before a shop with a room, not that of its house. */ front?: boolean;
+  front?: boolean;
   u: number;
   v: number;
   had: number;
@@ -23,7 +21,6 @@ export interface Broken extends Pane {
 const SAME = 0.25;
 export const isSame = (a: Pane, b: Pane): boolean =>
   Math.abs(a.x - b.x) + Math.abs(a.y - b.y) + Math.abs(a.z - b.z) < SAME;
-/** Where a line that ends at `at` on its way `way` goes through the plane of a window: how far from there, and where on it from its middle. */
 export const through = (
   { x, y, z, ax, ay }: Pane,
   at: readonly [number, number, number],
@@ -36,7 +33,6 @@ export const through = (
   const far = (dx * ay - dy * ax) / faces;
   return { far, u: way[0] * far * ax + way[1] * far * ay - dx * ax - dy * ay, v: way[2] * far - (z - at[2]) };
 };
-/** The first hit cracks it, enough of them bring it down, and a hole takes nothing any more. */
 export const broken = (
   was: Broken | undefined,
   pane: Pane,
@@ -56,7 +52,6 @@ export const broken = (
     salt: was?.salt ?? Math.abs(Math.sin(pane.x * 12.9898 + pane.y * 78.233 + pane.z * 3.7) * 43.5453) % 1,
   };
 };
-/** The numbers for the shader, three times four for each pane, in the axes of the scene: see src/crash/panes.glsl.ts. */
 export const packed = ({ x, y, z, ax, ay, wide, high, u, v, open, salt }: Broken): number[] => [
   x,
   z,
@@ -72,7 +67,6 @@ export const packed = ({ x, y, z, ax, ay, wide, high, u, v, open, salt }: Broken
   0,
 ];
 
-/** A plain wall as src/city/block.ts hands it to its shader: how long, how high its top lies, the ground at its foot and its part, all over the base of its house. */
 export interface Plain {
   long: number;
   top: number;
@@ -89,14 +83,12 @@ export interface Hole {
 }
 const { floor, max, min, fround } = Math,
   fract = (v: number): number => v - floor(v);
-/** hash2 of src/buildings/facade.glsl.ts, close enough for a door. */
 const toss = (x: number, y: number): number => {
   const p = [x, y, x].map((v) => fract(fround(v * 0.1031))),
     d = p[0] * (p[1] + 33.33) + p[1] * (p[2] + 33.33) + p[2] * (p[0] + 33.33),
     [a, b, c] = p.map((v) => v + d);
   return fract((a + b) * c);
 };
-/** The window of a plain wall at a place on it, `u` along and `v` over the base. `today` in src/buildings/facade.glsl.ts draws them by the same rule. Null on the wall, at the wooden doors of homes, and in the upper storeys whose windows only the shader can know, because their numbers come out of the sine of the graphics card. */
 export const plainPane = ({ long, top, foot, part, seed, kind }: Plain, u: number, v: number): Hole | null => {
   const home = kind === 1,
     campus = kind > 6,

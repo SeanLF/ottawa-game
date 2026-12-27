@@ -1,8 +1,4 @@
 // @ts-nocheck
-/**
- * Finds the outside steps of the landmark models by walking up them: from the ground round each model, cell by cell, to every floor that is one step higher or lower, has room for a head over it and no wall before it. What he reaches over the ground is a stair, a landing or a terrace. Its treads, the walls beside it and the piece of the house it lies on go to src/steps/steps.json.
- * Run again after a bake that changes steps: node src/steps/find.ts <folder grow> [part of a file name] > src/steps/steps.json
- */
 import { readdirSync, readFileSync } from "node:fs";
 import { NodeIO } from "@gltf-transform/core";
 import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
@@ -25,9 +21,7 @@ const {
   BLOCK = 128,
   LEVEL = 0.25,
   LEVELS = 64,
-  /** A person needs three cells of width, or it is a ledge. */ FEET = [-1, 0, 1].flatMap((j) =>
-    [-1, 0, 1].map((i) => [i, j]),
-  );
+  FEET = [-1, 0, 1].flatMap((j) => [-1, 0, 1].map((i) => [i, j]));
 const [grow, only] = process.argv.slice(2),
   read = (p) => JSON.parse(readFileSync(p, "utf8")),
   floats = (c) => new Float32Array(Uint8Array.from(Buffer.from(c, "base64")).buffer),
@@ -241,7 +235,6 @@ const walk = async (m) => {
       .filter((r) => r[0])
       .map(([, ...r]) => r);
   };
-  /** The floor beside this one that he can step to, or null. */
   const next = (z, q, edge) =>
     floorsAt(q).find((w) => Math.abs(w - z) <= STEP && !walled(edge, Math.max(z, w))) ?? null;
   const seen = new Map(),
@@ -292,7 +285,6 @@ const walk = async (m) => {
       near = new Set([...near, ...[...near].flatMap((k) => sides(k).map(([q]) => q)).filter((q) => seen.has(q))]);
     out.push({ group, near, top });
   }
-  /** Floors of one height, as few boxes as rows of cells allow. */
   const boxes = (cells, zOf) => {
     const left = new Set(cells),
       list = [];

@@ -5,7 +5,6 @@ import { bodyOf, half, keptOf } from "../people/body.ts";
 import { cell, rig } from "../people/pose.ts";
 import { GRIP, PEG, SEAT } from "./astride.ts";
 
-/** Bakes how he sits on the motorcycle: `node src/rides/bake-motorcycle.ts <folk folder>`. Metres in his own frame: x to his left, y up, z ahead. The fall is the one of the monowheel. */
 const [folk] = process.argv.slice(2),
   TAKE = 1,
   NAME = `me-motorcycle-${TAKE}`,

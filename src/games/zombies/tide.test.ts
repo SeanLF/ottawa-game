@@ -6,7 +6,6 @@ import { begins, countOf, due, flows, sent, type Tide, waveAt, waveCenter, which
 const waves = register.zombies.waves ?? assert.fail(),
   sorts = register.zombies.sorts ?? assert.fail(),
   rest = register.zombies.numbers.rest;
-/** A round of so many waves in which every one of them lives for `lives` seconds. */
 const round = (lives: number, many: number) => {
   const came: { t: number; wave: number }[] = [],
     log: { t: number; left: number; now: Tide }[] = [];

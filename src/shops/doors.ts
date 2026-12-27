@@ -1,9 +1,7 @@
 import { offWall } from "../shell/owner.ts";
 import type { Sign } from "../buildings/signs.ts";
 
-/** Metres: the map of the roofs holds him up to 1.9 m before some of these walls. */
 const REACH = 2.5;
-/** The shop front that he stands before, of those in houses nobody can go into. */
 export const doorAt = (fronts: Iterable<Sign>, x: number, y: number): Sign | null => {
   let best: Sign | null = null,
     least = REACH;
@@ -16,7 +14,6 @@ export const doorAt = (fronts: Iterable<Sign>, x: number, y: number): Sign | nul
   }
   return best;
 };
-/** The middle of a front, and the way out of it to where he stands. */
 export const wayOut = (
   [ax, ay, bx, by]: Sign,
   x: number,
@@ -29,11 +26,10 @@ export const wayOut = (
   return { at, out: [n[0] * side, n[1] * side] };
 };
 interface Houses {
-  /** Some houses of this block are not there. */ gone: boolean /** No boards hang on this one. */;
-  nameless: (own: number) => boolean /** Those whose model has no room for boards. */;
+  gone: boolean;
+  nameless: (own: number) => boolean;
   bare: ReadonlySet<number>;
 }
-/** Whose board hangs on the wall, and which shops are `silent`: open, but in a house without boards. */
 export const boardsOf = (
   signs: readonly Sign[],
   ownerOf: (x: number, y: number) => number | null,

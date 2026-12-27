@@ -5,14 +5,12 @@ import { flight } from "./crawler.ts";
 const EACH = 84,
   REST = 0.7,
   CELL = 64;
-/** Where on a machine something comes out, and how fast; metres and metres per second in the machine's own axes: left, up, ahead. A jet out of a chute turns with it about a point so far ahead. */
 export interface Jet {
   at: number[];
   to: number[];
   fume?: boolean;
   chute?: number;
 }
-/** One soft picture with four torn clouds, shared by snow and smoke. */
 export const clouds = (): THREE.DataTexture => {
   const side = CELL * 2,
     data = new Uint8Array(side * side),
@@ -52,7 +50,6 @@ export const clouds = (): THREE.DataTexture => {
   });
   return picture;
 };
-/** Snow thrown off a blade, a brush or out of a blower, and the breath of a diesel in the cold. Each grain follows its own throw, worked out from the clock alone, and lies beside the way for a moment; one draw call for all machines. */
 export const plume = (scene: THREE.Scene, most = 12) => {
   const puff = new THREE.InstancedBufferGeometry(),
     sheet = new THREE.PlaneGeometry(1, 1),
@@ -106,7 +103,6 @@ vec3 snow = mix(mix(vec3(0.80, 0.86, 0.95), vec3(0.97, 0.98, 1.0), c), vec3(0.24
     begin: (): void => {
       count = 0;
     },
-    /** One jet of the machine that stands at `place` on ground of this height, drives with this velocity (east, north) and points its chute from 0 (right) to 1 (left). */
     put: (place: THREE.Matrix4, jet: Jet, strength: number, floor: number, vx: number, vy: number, chute = 0): void => {
       if (count >= most || strength < 0.02) return;
       at.fromArray(jet.at);

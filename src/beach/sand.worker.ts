@@ -1,7 +1,6 @@
 import { planOf } from "./plan";
 import { type Beach, edges } from "./shore";
 
-/** The plan of a beach and the map of its water take up to a second, so they are made beside the page. */
 export interface Asked {
   beach: Beach;
   around: Beach[];

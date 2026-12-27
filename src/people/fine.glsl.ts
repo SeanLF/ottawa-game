@@ -1,14 +1,9 @@
 import rules from "./fine.json" with { type: "json" };
 
-/** The table of how the corners go: so wide, and two cells for each movement of a corner, its way and what that does to the way it looks. */
 export const WIDE = 1024,
   MOVES = Object.keys(rules.moves),
   EACH = MOVES.length * 2;
 const at = (name: string): number => MOVES.indexOf(name);
-/**
- * Moves a corner of the fine face before the bones do. `mood` is how far the lids are closed, the corners of the mouth up or down, the jaw open and the lips round; `mien` the brows up or down, and where the eyes look: to his left and up, in radians.
- * `moods` says where these come from: a row for each body, or one for all of it.
- */
 export const moved = (moods: "attribute" | "uniform"): string => `
 #ifdef FINE
 attribute vec2 kind; ${moods} vec4 mood; ${moods} vec4 mien; uniform highp sampler2D uGoes; uniform int uFrom; uniform vec4 uBalls[2]; uniform vec4 uBrow;
@@ -31,7 +26,6 @@ vec3 pressed(vec3 p, vec3 mid) {
 #else
 void goes(inout vec3 p, inout vec3 n) {}
 #endif`;
-/** Where the eyes look, in the picture: \`pose\` is what the bones do. */
 export const EYED = `
 #ifdef FINE
 if (kind.x > 1.5) {

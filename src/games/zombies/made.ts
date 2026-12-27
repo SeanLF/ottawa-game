@@ -4,7 +4,6 @@ import { plate, toned, turned } from "../../melee/shapes.ts";
 import { EDGE } from "../../melee/edge.ts";
 import type { GunId } from "./guns.ts";
 
-/** Guns that no pack had, made in code: metres, the grip at the middle, the muzzle along +z. `uv.x` says how much of a corner is metal, `uv.y` which moving part it belongs to: 1 slides back, 2 turns on its pin, 3 is the drum. */
 const DULL = 0x565b5e,
   DARK = 0x3a3e41,
   BORE = 0x060606,
@@ -16,7 +15,6 @@ const part = (g: THREE.BufferGeometry, is = 0): THREE.BufferGeometry => {
   return g;
 };
 const all = (list: THREE.BufferGeometry[]): THREE.BufferGeometry => mergeGeometries(list);
-/** A tube along the gun with an open mouth. */
 const tube = (r: number, from: number, to: number, y: number, tone = DULL, bore = 0): THREE.BufferGeometry =>
   all([
     turned(
@@ -69,7 +67,6 @@ const tube = (r: number, from: number, to: number, y: number, tone = DULL, bore 
   ])
     .rotateX(Math.PI / 2)
     .translate(0, y, 0);
-/** A thin bow of steel under the gun, such as the one round a trigger. */
 const bow = (line: [ahead: number, high: number][], thick: number, tone = DULL): THREE.BufferGeometry =>
   toned(
     new THREE.TubeGeometry(
@@ -96,7 +93,6 @@ const trigger = (z: number, y: number): THREE.BufferGeometry =>
     { shine: 1, edge: 0.0008 },
   );
 
-/** Six rounds in a drum, one hammer that has to be drawn back for each of them, and a plain walnut grip. */
 const revolver = (): THREE.BufferGeometry => {
   const AXIS = 0.064,
     FAR = 0.0135,
@@ -239,7 +235,6 @@ const revolver = (): THREE.BufferGeometry => {
     ...mouths.map((g) => part(g, 3)),
   ]);
 };
-/** A rifle that is loaded by the bow under its grip, with the rounds one behind the other in a tube under the barrel. */
 const lever = (): THREE.BufferGeometry =>
   all([
     ...[
@@ -400,7 +395,6 @@ const lever = (): THREE.BufferGeometry =>
       2,
     ),
   ]);
-/** A forked branch, two bands of rubber and a leather pouch with a stone in it. The pouch and its ends of the bands are the part that goes ahead. */
 const sling = (): THREE.BufferGeometry => {
   const BARK = 0x7a5534,
     HIDE = 0x4a2f20,
@@ -496,7 +490,6 @@ const sling = (): THREE.BufferGeometry => {
     part(ball(0, 0.111, POUCH + 0.005, 0.0072, 0x8b8f8c), 1),
   ]);
 };
-/** It blows seeds out of a brass horn: a tin of them on top, a wooden sleeve under it that pumps the air. */
 const seeder = (): THREE.BufferGeometry => {
   const BRASS = 0xa98443,
     TIN = 0x7f9a86,
@@ -632,7 +625,6 @@ const POLY = 0x23272b,
   UNLIT = 0x040506,
   line = (at: [number, number][], thick: number): THREE.BufferGeometry =>
     plate(at, thick, UNLIT, { shine: EDGE, edge: 0.0004 });
-/** A plain pistol with a line of light along its slide and its rail. */
 const edge = (): THREE.BufferGeometry =>
   all([
     ...[
@@ -786,7 +778,6 @@ const edge = (): THREE.BufferGeometry =>
       ),
     ].map((g) => part(g, 1)),
   ]);
-/** The same for the submachine gun: stock, grip and magazine in one flat body, and an open frame to look through. */
 const pulse = (): THREE.BufferGeometry =>
   all(
     [
@@ -957,7 +948,6 @@ const pulse = (): THREE.BufferGeometry =>
       ),
     ].map((g) => part(g)),
   );
-/** His own finger is all of it: there is nothing else to draw. */
 const fingergun = (): THREE.BufferGeometry => toned(new THREE.PlaneGeometry(1e-5, 1e-5), DARK);
 export const made: Partial<Record<GunId, () => THREE.BufferGeometry>> = {
   revolver,
@@ -968,6 +958,5 @@ export const made: Partial<Record<GunId, () => THREE.BufferGeometry>> = {
   pulse,
   fingergun,
 };
-/** Wood and steel of a made gun, told apart by `uv.x`. */
 export const metal = (): THREE.MeshStandardMaterial =>
   new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0, side: THREE.DoubleSide });

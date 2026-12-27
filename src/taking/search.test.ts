@@ -58,7 +58,6 @@ test("in the circle the leaves fall more slowly, outside faster, and faster stil
   assert.ok(falls(10, red) > falls(500, red) * 1.8);
   assert.ok(falls(500, grey) < falls(500, red) * 0.6);
 });
-/** The rule was written into `balance` before anything was measured: the middle one of these drivers. */
 test("a driver who takes every second corner at speed loses them in the time that `balance` gives", () => {
   const runs = (leaves: number, many: number, hides?: number) =>
     Array.from({ length: many }, (_, n) =>

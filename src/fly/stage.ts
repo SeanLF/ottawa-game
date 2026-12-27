@@ -1,6 +1,5 @@
 import type { Drop } from "./chute.ts";
 
-/** Everything he can look like in the air, baked by `stances.ts`. */
 export const STANCES = [
   "stands",
   "hovers",
@@ -16,7 +15,6 @@ export const STANCES = [
   "flails",
 ] as const;
 export type Stance = (typeof STANCES)[number];
-/** Going up and coming down take a moment of their own: he crouches, he is off, he lands on one knee. `hard` from 0 to 1. */
 export interface Stage {
   act: "crouch" | "off" | "lands";
   t: number;
@@ -37,36 +35,30 @@ const ramp = (v: number, a: number, b: number): number => {
   return k * k * (3 - 2 * k);
 };
 export const lands = (sink: number): Stage => ({ act: "lands", t: 0, hard: Math.min(1, Math.max(0.35, sink / 12)) });
-/** The same stage a moment later, or none. A crouch waits for the push that ends it; when he wants to walk he is up sooner. */
 export const later = (s: Stage | null, walks: boolean, dt: number): Stage | null => {
   if (!s) return null;
   const t = s.t + dt * (s.act === "lands" && walks && s.t > HOLDS * s.hard ? HURRIES : 1);
   return s.act !== "crouch" && t >= (s.act === "off" ? OFF : LANDS) ? null : { ...s, t };
 };
-/** How much lower his eyes are then, in metres. */
 export const dips = (s: Stage | null): number =>
   s?.act === "crouch"
     ? 0.42 * ramp(s.t, 0, CROUCH)
     : s?.act === "lands"
       ? 0.75 * s.hard * ramp(s.t, 0, 0.1) * (1 - ramp(s.t, HOLDS * s.hard, LANDS))
       : 0;
-/** While he kneels he goes nowhere. */
 export const kneels = (s: Stage | null): boolean => s?.act === "lands" && s.t < HOLDS * s.hard;
 export interface Going {
-  /** Forward and up, in m/s. */ ahead: number;
-  rise: number /** How hard he slows down, in m/s². */;
-  slows: number /** Metres to whatever is below. */;
+  ahead: number;
+  rise: number;
+  slows: number;
   over: number;
   falls: boolean;
   stage: Stage | null;
   clock: number;
   drop?: Pick<Drop, "act" | "pitch"> | null;
 }
-/** So far from his eyes the picture begins, in metres: further when he is high up, or far roofs would flicker. */
 export const begins = (lift: number): number => Math.min(2.5, 0.12 + lift * 0.012);
-/** So large his own body is drawn round his eyes then: it looks the same, and nothing of his arms is cut off. */
 export const nearer = (lift: number): number => Math.max(1, begins(lift) / 0.06);
-/** How much of each stance there is at once. Together they are always 1, and none of them comes at a stroke. For his `own` eyes the fists are lower, so that he sees them past his sleeves: one ahead, both at full speed. */
 export const shares = (
   { ahead, rise, slows, over, falls, stage, clock, drop }: Going,
   own = false,
@@ -88,7 +80,6 @@ export const shares = (
     part(left, "stands", 1);
     return all;
   }
-  /** Flat with his arms out, the arms back when he goes head down. Under the canopy he holds the lines, and pulls them down to brake. */
   if (drop?.act === "falls") {
     left = part(left, "drifts", 0.75 * Math.max(0, drop.pitch));
     part(left, "brakes", 1);
@@ -115,7 +106,6 @@ export const shares = (
   part(left, "hovers", 1);
   return all;
 };
-/** How far he lies over, in radians: 0 upright, a quarter turn flat along his way, less when he slows down. */
 export const leans = ({ ahead, rise, slows, stage, falls, drop }: Going): number => {
   if (stage?.act === "crouch" || stage?.act === "lands") return 0;
   if (drop)

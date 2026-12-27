@@ -1,7 +1,6 @@
 import type { Tools } from "./made.ts";
 import type { Tint } from "./shell.ts";
 
-/** The colours of an eating hall: its tables, their legs, the cloth of its benches, and what stands on them. */
 interface Wear {
   top: Tint;
   leg: Tint;
@@ -38,7 +37,6 @@ const SEAT = 0.45,
   HIGH = 0.75,
   EARTH: Tint = [0.62, 0.55, 0.46],
   dim = (t: Tint, k: number): Tint => [t[0] * k, t[1] * k, t[2] * k];
-/** A wooden chair at a table: `ahead` is the middle of its seat, its back is on the far side. */
 const chair = ({ box }: Tools, ahead: number, left: number, w: Wear): void => {
   const e = Math.sign(ahead);
   box([ahead - 0.2, ahead + 0.2], [left - 0.2, left + 0.2], [SEAT - 0.035, SEAT], w.top);
@@ -150,7 +148,6 @@ const quad =
         5,
       );
   };
-/** Two benches with high backs that look at each other over a table. */
 const booth =
   (w: Wear) =>
   (t: Tools): void => {
@@ -175,7 +172,6 @@ const booth =
     lunch(t, 0.19, -0.3, w);
     lunch(t, -0.19, 0.28, w);
   };
-/** A high counter on both sides of a trough of plants, four stools along each. */
 const perch =
   (w: Wear) =>
   (t: Tools): void => {
@@ -232,7 +228,6 @@ const perch =
     }
     box([-0.13, 0.13], [-1.2, 1.2], [1.02, 1.045], w.soil);
   };
-/** Where he brings his tray back: three flaps for what is left, and the trays on top. */
 const returns =
   (w: Wear) =>
   (t: Tools): void => {
@@ -273,7 +268,6 @@ const highchair =
     }
     box([0.06, 0.28], [-0.22, 0.22], [0.73, 0.75], w.top);
   };
-/** What fills an eating hall besides the tables that come from a file, in the wood of Today and of the winter garden. */
 export const CANTEEN: Record<string, (t: Tools) => void> = {
   duo: duo(TODAY),
   booth: booth(TODAY),

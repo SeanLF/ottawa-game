@@ -7,7 +7,7 @@ import { LEAF } from "./leaves";
 import papers from "./papers.json";
 
 interface Sheet {
-  rows: Rows["rows"] /** What the insurance had to say, in place of the pleasantries at the foot. */;
+  rows: Rows["rows"];
   aside?: string;
   mailed: boolean;
   at: { day: number; month: number; hour: number; year: number };
@@ -32,10 +32,8 @@ const TWO = (n: number): string => String(n).padStart(2, "0"),
 const time = (hour: number): string => `${TWO(Math.floor(hour))}:${TWO(Math.floor((hour % 1) * 60))}`;
 const ordinal = (n: number): string =>
   `${n}${n % 100 > 10 && n % 100 < 14 ? "th" : (["th", "st", "nd", "rd"][n % 10] ?? "th")}`;
-/** The same deeds give the same number, so the one on the paper does not jump when he says sorry. */
 const numbered = (rows: Rows["rows"]): number =>
   [...(rows[0]?.says ?? "")].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 90_000, 7) + 10_000;
-/** Paper torn off on a serrated edge, at the top and at the bottom. */
 const TEETH =
   "conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / 0.5rem 51% repeat-x, conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 0.5rem 51% repeat-x";
 const Leaf = ({ className }: { className?: string }) => (
@@ -43,7 +41,6 @@ const Leaf = ({ className }: { className?: string }) => (
     <path d={LEAF} />
   </svg>
 );
-/** Ink that did not take everywhere, as from a rubber stamp in a hurry. */
 const Worn = () => (
   <svg aria-hidden className="absolute size-0">
     <filter id="worn">
@@ -160,7 +157,6 @@ const Till = ({ rows, aside, mailed, at, number }: Sheet) => {
     </div>
   );
 };
-/** Three cents took a letter anywhere in the country then. The post office struck its ring over the stamp. */
 const Postage = ({ at }: Pick<Sheet, "at">) => (
   <svg viewBox="0 0 150 84" aria-hidden className="absolute top-4 right-4 w-36 -rotate-2 overflow-visible">
     <g transform="translate(86 4)">
@@ -206,7 +202,6 @@ const Postage = ({ at }: Pick<Sheet, "at">) => (
     </g>
   </svg>
 );
-/** What the clerk filled in, on a typewriter: script was too hard to read. */
 const TYPED = "[font-family:American_Typewriter,Courier_New,monospace] font-semibold text-[#1c2750]";
 const Billhead = ({ rows, mailed, at, number }: Sheet) => {
   const p = papers.old;
@@ -353,7 +348,6 @@ const SHEETS: Record<City["paper"], (s: Sheet) => ReactNode> = {
   note: Note,
   invoice: Invoice,
 };
-/** What he did, on paper, in both official languages: handed over with the arrest, or sent by mail when he got away. Each city writes its bills its own way. */
 export const Receipt = ({
   rows,
   mailed = false,

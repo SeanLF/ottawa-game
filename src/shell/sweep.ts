@@ -1,12 +1,11 @@
 interface Ways {
-  /** Asks for one empty WebAssembly memory. False when the browser refused. */ ask: () => boolean /** Starts watching for the next whole collection. */;
+  ask: () => boolean;
   watch: (whole: () => void) => void;
   every?: number;
   first?: number;
   most?: number;
   gap?: number;
 }
-/** WebKit collects its garbage only when the heap has about doubled, counted from the busiest moment, so this page stood at 11 GB with 1.5 GB in use, and at that size every frame takes three times as long. A new WebAssembly memory makes it collect everything at once: 0.13 s in the background and no frame above 41 ms. Large empty buffers did not: they only bring the small collection that looks at what is new. */
 export const sweeper = ({ ask, watch, every = 25_000, first = 12_000, most = 6, gap = 100 }: Ways) => {
   let next = first,
     last = 0,
@@ -41,7 +40,6 @@ export const sweeper = ({ ask, watch, every = 25_000, first = 12_000, most = 6, 
 };
 export const sweep = (every?: number) => {
   if (!/AppleWebKit/.test(navigator.userAgent) || /Chrome/.test(navigator.userAgent)) return null;
-  /** The mark is let go when we ask, never before: by then it is old, and only a whole collection finds it. */
   const hold: { mark: object | null } = { mark: null },
     seen = new FinalizationRegistry<() => void>((gone) => {
       gone();

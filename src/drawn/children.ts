@@ -5,7 +5,6 @@ import type { Hand } from "./crew.ts";
 
 const NEAR = 75,
   SLIP = "Female_Child_02";
-/** Children at their drawings and the grown-up with them, drawn with the people of the street. */
 export const children = async (scene: THREE.Scene, height: (x: number, y: number) => number | null) => {
   const crowd = await company(scene),
     { all, grown } = crowd,

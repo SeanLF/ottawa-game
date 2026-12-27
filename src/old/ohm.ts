@@ -1,7 +1,3 @@
-/**
- * Turns an extract of OpenHistoricalMap into what stood here in one year, in metres of the page. Run once, its output is committed:
- * node src/old/ohm.ts <Overpass answer, "out tags geom"> <frame.json, as the city server answers /frame> <folder with the blocks of the city, t33_*.json> > src/old/ohm.json
- */
 import { existsSync, readFileSync } from "node:fs";
 import { bent } from "../core/bent.ts";
 import { pool } from "../player/wet.ts";
@@ -19,7 +15,7 @@ interface Way {
 const YEAR = 1893,
   FAR = 9500,
   BENDS = 0.4,
-  /** Rails are drawn finer than streets. */ EXACT = 0.05,
+  EXACT = 0.05,
   CELL = 128,
   PACE = 10,
   TIED = 7,
@@ -27,18 +23,15 @@ const YEAR = 1893,
   ROUNDS = 600,
   STEEPEST = 0.02,
   NARROW = new Set(["service", "footway", "path", "track"]);
-/** The year of a date such as 1872-07-03, or null for one that nobody knows. */
 const yearOf = (date: string | undefined): number | null => {
   const m = /^(\d{4})/.exec(date ?? "");
   return m ? Number(m[1]) : null;
 };
-/** Did it stand in that year? What has no date of birth does not count. */
 const alive = ({ start_date, end_date }: Record<string, string>): boolean => {
   const from = yearOf(start_date),
     to = yearOf(end_date);
   return from !== null && from <= YEAR && (to === null ? !end_date : to >= YEAR);
 };
-/** The line with fewer points, nowhere further from the old one than `most` (Douglas and Peucker). */
 const thinned = (line: Spot[], most: number): Spot[] => {
   const [a, b] = [line[0], line[line.length - 1]],
     ex = b[0] - a[0],
@@ -62,7 +55,6 @@ const area = (ring: Spot[]): number =>
     const [u, v] = ring[(k + 1) % ring.length];
     return s + (x * v - u * y) / 2;
   }, 0);
-/** The smallest rectangle round a footprint: a corner and its two sides. Our houses of the time are rectangles, so a wing is lost here. */
 const boxOf = (ring: Spot[]): { at: Spot; e: Spot; wide: number; deep: number } => {
   let best = { at: ring[0], e: [1, 0] as Spot, wide: Infinity, deep: Infinity };
   ring.forEach(([x, y], k) => {
@@ -82,7 +74,6 @@ const boxOf = (ring: Spot[]): { at: Spot; e: Spot; wide: number; deep: number } 
 const [source, frame] = process.argv.slice(2, 4).map((path) => JSON.parse(readFileSync(path, "utf8"))),
   folder = process.argv[4],
   { toLocal } = bent(frame);
-/** The ground of today, without the bank of the highway, and its water. Null beyond the city. */
 const blocks = new Map<string, { n: number; ground: Float32Array; wet: ReturnType<typeof pool> } | null>(),
   floats = (code: string): Float32Array => new Float32Array(Uint8Array.from(Buffer.from(code, "base64")).buffer);
 const blockAt = (x: number, y: number) => {
@@ -104,7 +95,6 @@ const ground = levelled((x, y) => {
     v = Math.round((y - Math.floor(y / CELL) * CELL) / 2);
   return b.ground[v * b.n + u];
 });
-/** Rails cannot follow every bump. Each place on a line takes the height of the ground, evened out with its neighbours and with the tracks beside it, and no line climbs more than 2 metres in a hundred; over water it hangs between the shores. */
 const graded = (lines: Spot[][]): number[][] => {
   const at: { x: number; y: number; z: number; own: number | null; near: number[] }[] = [],
     cells = new Map<string, number[]>(),
@@ -173,7 +163,6 @@ const ways = (source.elements as Way[])
   .filter(({ line }) => line.some(([x, y]) => Math.hypot(x, y) < FAR));
 const flat = (line: Spot[]): number[] => thinned(line, BENDS).flat().map(round),
   of = (key: string) => ways.filter(({ tags }) => key in tags);
-/** The bridges stay: rails that pass under one are in nobody's way. */
 const yard = ordered(of("railway").map(({ line }) => thinned(line, BENDS))),
   drawn = of("highway").map(({ tags, line }) => ({
     name: tags.name ?? "",
@@ -203,7 +192,6 @@ const toStreet = (x: number, y: number): number =>
       return Math.hypot(ax + ex * t - x, ay + ey * t - y);
     }),
   );
-/** A footprint as a plot: its front from a to b, with the street on the right, and how far it reaches back. */
 const houses = of("building").map(({ tags, line }) => {
   const ring = line.slice(0, -1),
     {

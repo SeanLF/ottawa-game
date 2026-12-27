@@ -18,7 +18,6 @@ vec4 stones(vec2 q, vec2 size, vec2 px, float close) {
 vec4 coursed(vec2 q, vec2 px, float close) { float v = q.y / 0.35 + 0.22 * sin(q.y * 1.9), row = floor(v), wide = mix(0.5, 0.9, hash2(vec2(row, 2.0))), u = q.x / wide + hash2(vec2(row, 5.0)); return stoneP(vec2(fract(u) * wide, fract(v) * 0.35), vec2(wide, 0.35), vec2(floor(u), row), q, px, close); }
 float drawn(float d, float half1, float each, float s) { float sharp = clamp((half1 + s * 0.5 - d) / max(s, 1e-4), 0.0, 1.0); return mix(sharp, 2.0 * half1 / each, smoothstep(0.25, 0.7, s / each)); }`;
 
-/** What the panes show of the world: sky with clouds above, trees and ground below. */
 const mirror = `
 vec3 mirrorP(vec3 r) {
   vec3 c = mix(vec3(0.60, 0.70, 0.78), vec3(0.13, 0.30, 0.56), pow(max(r.y, 0.0), 0.6)); vec2 cl = r.xz / (abs(r.y) + 0.2) * 1.3;
@@ -27,7 +26,6 @@ vec3 mirrorP(vec3 r) {
   return mix(mix(vec3(0.10, 0.15, 0.08), vec3(0.20, 0.21, 0.19), smoothstep(0.0, -0.3, r.y)), c, smoothstep(edge - 0.03, edge + 0.03, r.y)) * (1.0 - 0.965 * uNight);
 }`;
 
-/** One pane: a dim room with its ceiling, a blind or curtains, and the sky on the glass. g runs from -1 to 1 across and from 0 to 1 up; at night a share of the rooms is lit, by the hour: offices, or homes where lit is negative. */
 const pane = `
 vec3 nP, eyeP;
 vec2 windowP(vec2 q, vec2 g) {
@@ -46,7 +44,6 @@ vec3 behindP(vec2 g, vec2 id, float lit) {
   return behind * (1.0 - fres) * 0.8 + mirrorP(normalize((vec4(back, 0.0) * viewMatrix).xyz)) * fres * 0.9 + flameLit(mix(vec3(1.0, 0.60, 0.27), vec3(1.0, 0.72, 0.44), a), oldAt(vec2(vGroundP.x, -vGroundP.z))) * uNight * on * mix(0.30 + 0.62 * smoothstep(-0.2, 1.0, into.y), 0.85, cloth);
 }`;
 
-/** Stone, posts, steel and roofs of a building made of its parts. _wall: metres along the wall, height, length and top of the wall; on a slope the last is negative. A wall whose storeys are known has a thousand added to its top for each. */
 export const solid = (): THREE.MeshStandardMaterial =>
   patch(
     new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.85 }),
@@ -168,7 +165,6 @@ diffuseColor.rgb = cP * shadeP; glowP *= shadeP;`,
     },
   );
 
-/** Glass you look through: steel bars, a lighter frame that stands behind the panes, and what the sky puts on them. At night the hall behind it glows. Look 3 is a single clear pane without any of it. */
 export const glassy = (): THREE.MeshStandardMaterial =>
   patch(
     new THREE.MeshStandardMaterial({

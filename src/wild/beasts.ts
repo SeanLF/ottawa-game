@@ -9,20 +9,19 @@ type Luck = () => number;
 type Spot = Readonly<{ x: number; y: number }>;
 type Act =
   "walk" | "graze" | "look" | "sit" | "rummage" | "swim" | "float" | "flee" | "warn" | "dive" | "huff" | "leave";
-/** How the beasts of one sort live: when, how many, how shy, how fast and what they do. */
 export interface Habits {
   reach: number;
   looks: readonly Look[];
-  months: readonly number[] /** From and to; over midnight when the first is the later one. */;
+  months: readonly number[];
   hours: Pair;
   cities: Readonly<Record<string, number>>;
   most: number;
-  least: number /** Where they walk, and how far from each other they keep together. */;
+  least: number;
   on: readonly ("lawn" | "square" | "water")[];
   wide: number;
   shy: {
     looks: number;
-    flees: number /** So many times farther off from a runner or from wheels. */;
+    flees: number;
     runs: number;
     fast: number;
     folk: number;
@@ -30,28 +29,26 @@ export interface Habits {
     crash: number;
     lift: number;
   };
-  pace: { walk: number; flee: number } /** How far one runs before it looks round. */;
-  runs: Pair /** How high it leaps, walking and running, in metres, and how far it swings to the sides as it runs. */;
+  pace: { walk: number; flee: number };
+  runs: Pair;
   hops: Pair;
   swings: number;
-  does: Readonly<Record<string, Pair>> /** So often it goes to a bin near by, when it goes anywhere. */;
-  bins?: number /** It turns its back on him with its tail up, and stays. */;
-  warns?: boolean /** It stays down so long. */;
-  dives?: Pair /** It stands up, looks at him and huffs so long, then it walks off; nearer than this share of its distance it runs. */;
+  does: Readonly<Record<string, Pair>>;
+  bins?: number;
+  warns?: boolean;
+  dives?: Pair;
   huffs?: {
     long: Pair;
     near: number;
-  } /** Beside so many of those with this coat goes a small one, and stays so near. */;
+  };
   young?: { of: string; share: number; size: Pair; near: number };
 }
 export const beasts = table.beasts as unknown as Readonly<Record<string, Habits>>;
-/** What they ask the city: whether one may stand or swim there, how high it is, and which bins are near. */
 export interface Range {
   fits: (x: number, y: number) => boolean;
   height: (x: number, y: number) => number | null;
   bins: (x: number, y: number, room: number) => readonly Spot[];
 }
-/** `deep`: how far under water it is, from 0 to 1. */
 export interface Beast extends Shown {
   tail: Held["tail"];
   act: Act;
@@ -74,7 +71,7 @@ export type Tells = (what: "slap" | "rummage" | "huff", x: number, y: number) =>
 
 const TAU = Math.PI * 2,
   HELD: Held = { turns: [0, 0, 0], yaw: 0, pitch: 0, sit: 0, open: 0, tail: [0, 0, 0] },
-  /** None appears so near him. */ CLEAR = 14,
+  CLEAR = 14,
   STRIDE = 2.5,
   LOOKS = 0.2,
   NEAR = 16,
@@ -83,7 +80,7 @@ const TAU = Math.PI * 2,
   FATHOM = 0.9,
   REACH = 0.32,
   SWAY = 5,
-  /** It does not dawdle when it leaves. */ HASTE = 1.7;
+  HASTE = 1.7;
 const STANCES: Record<Act, Stance> = {
   walk: "walk",
   graze: "graze",
@@ -102,16 +99,13 @@ const wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a)),
   afar = (a: Spot, b: Spot): number => Math.hypot(a.x - b.x, a.y - b.y);
 export const awake = ([from, to]: Pair, hour: number): boolean =>
   from <= to ? hour >= from && hour < to : hour >= from || hour < to;
-/** How near he may come before it goes. */
 export const shyOf = ({ shy }: Habits, him: Him): number =>
   him.lift > shy.lift ? 0 : shy.flees * (him.speed > shy.fast || (him.rides && him.speed > 1) ? shy.runs : 1);
-/** How far it can run that way, up to `far` metres. */
 const opens = ({ fits }: Pick<Range, "fits">, { x, y }: Spot, way: number, far: number): number => {
   for (let d = STRIDE; d <= far; d += STRIDE)
     if (!fits(x + Math.cos(way) * d, y + Math.sin(way) * d)) return d - STRIDE;
   return far;
 };
-/** The way out: as far as possible, and rather straight away from what frightens it. */
 export const escape = (
   ground: Pick<Range, "fits">,
   s: Spot,
@@ -132,7 +126,6 @@ export const escape = (
   }
   return best;
 };
-/** Puts one more into a family, of a look by chance if none is named. */
 export const birth =
   (h: Habits, ground: Range, all: Beast[], luck: Luck) =>
   (look: Look | null, p: Spot | null, mother: Beast | null = null): void => {
@@ -168,7 +161,6 @@ export const birth =
         mother,
       });
   };
-/** A family set down in its place; none where nothing fits, and none right before him. */
 export const settles = (h: Habits, home: Home, many: number, ground: Range, him: Spot, luck: Luck): Pack | null => {
   const all: Beast[] = [],
     some = (cx: number, cy: number, r: number, tries: number): Spot | null => {
@@ -227,7 +219,6 @@ const goes = (h: Habits, p: Pack, s: Beast, t: number, him: Him, ground: Range, 
   }
   s.act = act === "swim" ? "float" : "look";
 };
-/** One step of a family. When one of them runs, all of them do. `loud` is how far off a bang was. */
 export const prowls = (
   h: Habits,
   p: Pack,

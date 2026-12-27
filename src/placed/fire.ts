@@ -18,7 +18,6 @@ export const quads = (each: number, many = 1) => {
 };
 const noise =
   "float h2(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); } float n2(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h2(i), h2(i + vec2(1, 0)), f.x), mix(h2(i + vec2(0, 1)), h2(i + vec2(1, 1)), f.x), f.y); }";
-/** One great fire stands where its mesh stands; many small ones carry their place and size in `spot`. */
 const from = (many: boolean) => (many ? "attribute vec4 spot;" : ""),
   rooted = (many: boolean, size = "1.0") =>
     many ? "vec3 root = spot.xyz; float sized = spot.w;" : `vec3 root = modelMatrix[3].xyz; float sized = ${size};`;
@@ -41,7 +40,6 @@ vec3 c = mix(vec3(1.0, 0.20, 0.02), vec3(1.0, 0.56, 0.08), smoothstep(0.05, 0.4,
 #include <colorspace_fragment>
 }`,
   });
-/** Steam shows in the cold only; the smoke of a grill is greyer and shows all year. */
 export const steam = (many = false, smoke = false) =>
   new THREE.ShaderMaterial({
     transparent: true,
@@ -67,7 +65,6 @@ export const pool = (many = false) =>
       : "varying vec2 p; void main() { p = uv - 0.5; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
     fragmentShader: `uniform float uT; uniform float uNight; varying vec2 p; ${noise} void main() { float r = length(p) * 2.0, live = 0.82 + 0.3 * n2(vec2(uT * 3.0, 1.0)); gl_FragColor = vec4(vec3(1.0, 0.46, 0.13) * pow(max(0.0, 1.0 - r), 2.2) * uNight * 0.5 * live, 1.0); }`,
   });
-/** A fire of a size, standing foot metres above its place; ground is where its light falls, below that place, and only a fire in water steams. */
 export const fire = ({ size = 1, foot = 0.76, ground = 0.5, steams = true } = {}) => {
   const all = new THREE.Group(),
     blaze = new THREE.Mesh(quads(13), flames(size, foot)),

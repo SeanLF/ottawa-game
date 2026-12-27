@@ -2,7 +2,6 @@
 import { execFileSync, spawnSync } from "node:child_process";
 
 export const RATE = 44100;
-/** A sound file, or raw samples, as one channel. */
 export const floats = (args, input) => {
   const b = execFileSync("ffmpeg", ["-v", "error", ...args, "-ar", `${RATE}`, "-ac", "1", "-f", "f32le", "-"], {
     input,
@@ -12,7 +11,6 @@ export const floats = (args, input) => {
 };
 export const RAW = ["-f", "f32le", "-ar", `${RATE}`, "-ac", "1", "-i", "-"],
   bytes = (w) => Buffer.from(w.buffer, w.byteOffset, w.byteLength);
-/** The loudness of a clip after EBU R128. A short one is measured several times over, because the measure needs three seconds. */
 export const told = (wave) => {
   const n = Math.max(1, Math.ceil((3.2 * RATE) / wave.length)),
     many = new Float32Array(n * wave.length);

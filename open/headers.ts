@@ -3,7 +3,6 @@ export interface Rule {
   set: [name: string, value: string][];
   drop: string[];
 }
-/** Reads the _headers file of Cloudflare: an address, then its headers, each on a line of its own. A "!" takes one away again. */
 export const rulesOf = (text: string): Rule[] => {
   const rules: Rule[] = [];
   for (const line of text.split("\n")) {

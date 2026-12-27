@@ -1,4 +1,3 @@
-/** The scenes of the light show. Each is a program of its own, `vec3 scene(vec2 p, float t)`: p in metres on the front, 0 under the tower and at the ground, t in seconds since it began. The block is about 22 m high, the tower 5.5 m to each side and 92 m high. */
 const NOISE = `
 float h1(float n) { return fract(sin(n * 91.345) * 47453.5453); }
 float h2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -12,7 +11,6 @@ const vec2 L[13] = vec2[13](vec2(0.0, -0.5), vec2(0.015, -0.21), vec2(0.29, -0.2
 /** Metres to the edge of a maple leaf one metre high, below 0 inside. */
 float leaf(vec2 p) { p.x = abs(p.x); if (max(p.x, abs(p.y)) > 0.7) return 0.3; float d = 9.0; bool in1 = false; for (int k = 0; k < 13; k++) { vec2 a = L[k], b = L[k == 12 ? 0 : k + 1], e = b - a, w = p - a; if (k < 12) { vec2 g = w - e * clamp(dot(w, e) / dot(e, e), 0.0, 1.0); d = min(d, dot(g, g)); } if ((a.y > p.y) != (b.y > p.y) && p.x < (b.x - a.x) * (p.y - a.y) / (b.y - a.y) + a.x) in1 = !in1; } return in1 ? -sqrt(d) : sqrt(d); }`;
 export const scenes: Record<string, string> = {
-  // the building wakes: light runs along storeys and pointed arches, from the door outwards and up the tower
   arches: `${NOISE}
 float gothic(vec2 q, float w, float h) { q.x = abs(q.x); return q.y < h ? length(vec2(q.x - w, min(q.y, 0.0))) : abs(length(q - vec2(-w, h)) - 2.0 * w); }
 float row(vec2 p, float foot, float every, float w, float h, float t, float late) { float k = floor(p.x / every + 0.5); vec2 q = vec2(p.x - k * every, p.y - foot); if (q.y < -0.6 || q.y > h + 2.2 * w) return 0.0; float at = abs(k * every) * 0.05 + late, up = smoothstep(at, at + 2.5, t) * (h + 2.0 * w); float d = gothic(q, w, h); return step(q.y, up) * (exp(-d * 6.5) + 0.05 * exp(-d * 1.2)) + exp(-abs(q.y - up) * 3.0) * exp(-d * 2.0) * step(at, t) * step(t, at + 2.6) * 2.5; }
@@ -31,7 +29,6 @@ vec3 scene(vec2 p, float t) {
     c += mix(vec3(0.05, 1.0, 0.42), mix(vec3(0.05, 0.55, 0.95), vec3(0.75, 0.12, 0.85), q * 0.5), clamp(up / 24.0 + q * 0.16, 0.0, 1.0)) * veil * rays * much * 1.25; }
   return c * smoothstep(0.0, 2.5, t);
 }`,
-  // the river climbs the walls; a canoe crosses on it, and fish pass below
   river: `${NOISE}
 float level(float x, float t) { return -2.0 + 21.0 * smoothstep(0.0, 12.0, t) + 0.55 * sin(x * 0.17 + t * 1.3) + 0.3 * sin(x * 0.41 - t * 1.9); }
 float fish(vec2 q, float t) { q.y += 0.13 * sin(q.x * 2.2 + t * 7.0) * smoothstep(0.4, -1.2, q.x); float body = length(q * vec2(0.72, 2.1)) - 0.8; vec2 f = q - vec2(-1.35, 0.0); float fin = max(abs(f.y) - 0.10 - (-f.x) * 0.75, max(f.x - 0.35, -f.x - 0.62)); return min(body, fin); }
@@ -47,14 +44,12 @@ vec3 scene(vec2 p, float t) {
   for (int k = 0; k < 9; k++) { float q = float(k), way = k % 3 == 0 ? -1.0 : 1.0, size = 2.2 + 2.2 * h1(q + 2.0); vec2 at = vec2(way * (mod(t * (3.0 + 2.5 * h1(q)) + h1(q + 5.0) * 200.0, 200.0) - 100.0), 2.5 + 12.0 * h1(q + 8.0) + sin(t * 0.7 + q) * 0.8), f = (p - at) / size; f.x *= way; if (abs(f.x) < 2.2 && abs(f.y) < 1.0) c = mix(c, mix(vec3(1.0, 0.42, 0.10), vec3(0.75, 0.95, 1.0), step(0.5, h1(q + 11.0))), smoothstep(0.08, -0.05, fish(f, t + q * 2.0)) * 0.92 * step(at.y + 1.0, level(at.x, t))); }
   return c;
 }`,
-  // a summer's green turns to gold and red, and the leaves come down
   leaves: `${NOISE}${LEAF}
 vec3 scene(vec2 p, float t) {
   float turns = smoothstep(4.0, 24.0, t + 6.0 * (n2(p * 0.07) - 0.5) - p.y * 0.08), light = fbm(p * 0.5 + vec2(t * 0.12, 0.0)), dabs = n2(p * 1.5); vec3 c = mix(mix(vec3(0.015, 0.16, 0.03), vec3(0.75, 0.36, 0.02), smoothstep(0.0, 0.5, turns)), vec3(0.62, 0.035, 0.015), smoothstep(0.45, 1.0, turns)) * (0.25 + 1.1 * light) * (0.7 + 0.5 * dabs);
   for (int k = 0; k < 3; k++) { float q = float(k), size = 13.5 - q * 3.6, falls = t * (2.6 + q * 0.8); vec2 g = vec2(p.x + 1.6 * sin(p.y * 0.12 + t * 0.6 + q), p.y + falls) / size, cell = floor(g); float own = h2(cell + q * 17.0); if (own < 0.36) continue; vec2 f = fract(g) - 0.5 - (vec2(h2(cell + 3.0), h2(cell + 6.0)) - 0.5) * 0.34; f = turn(sin(t * (0.7 + own) + own * 30.0) * 1.3 + own * 6.28) * f; float flip = 0.55 + 0.45 * abs(cos(t * (0.8 + own) + own * 12.0)); f.x /= flip; float d = leaf(f * 1.5); vec3 dye = mix(vec3(1.0, 0.62, 0.05), vec3(1.0, 0.07, 0.03), clamp(turns * 1.2 - 0.2 + (own - 0.7) * 1.2, 0.0, 1.0)); dye = mix(vec3(0.25, 0.85, 0.12), dye, smoothstep(0.1, 0.45, turns)); c = mix(c, dye * (0.75 + 0.5 * flip), smoothstep(0.02, -0.02, d)); }
   return c * smoothstep(0.0, 2.0, t);
 }`,
-  // an evening on the prairie: the sun goes down behind the tower and geese cross in a wedge
   wheat: `${NOISE}
 float goose(vec2 q, float beat) { float wing = abs(q.y - 0.55 * abs(q.x) * beat + 0.16 * q.x * q.x * beat) - 0.13 * (1.35 - abs(q.x)); wing = max(wing, abs(q.x) - 1.3); return min(wing, length(q * vec2(1.0, 1.6) - vec2(0.0, 0.0)) - 0.24); }
 vec3 scene(vec2 p, float t) {
@@ -63,7 +58,6 @@ vec3 scene(vec2 p, float t) {
   for (int k = 0; k < 3; k++) { float q = float(k), wind = sin(p.x * 0.06 - t * 1.1 + q) * 0.9 + 0.4 * sin(p.x * 0.23 - t * 2.0), high = 8.6 - q * 2.2, x = (p.x - wind * p.y * 0.13) / (0.62 + q * 0.2), cell = floor(x), own = h2(vec2(cell, q)), f = abs(fract(x) - 0.5), tall = high * (0.78 + 0.3 * own), ear = tall - 2.0; if (p.y > tall) continue; float w = p.y > ear ? 0.36 * sin(3.14 * clamp((p.y - ear) / 2.0, 0.0, 1.0)) * (0.75 + 0.25 * sin(p.y * 13.0)) : 0.09; c = mix(c, mix(vec3(0.35, 0.13, 0.015), vec3(1.0, 0.66, 0.16), (0.35 + 0.65 * own) * (0.4 + 0.6 * p.y / tall)) * (1.0 - 0.18 * q), smoothstep(w + 0.05, w - 0.02, f)); }
   return c * 0.95;
 }`,
-  // the flag in the wind across the whole front, and at the end sparks
   flag: `${NOISE}${LEAF}
 vec3 scene(vec2 p, float t) {
   float swell = sin(p.x * 0.07 - t * 1.7 + p.y * 0.05) + 0.5 * sin(p.x * 0.16 - t * 2.6 - p.y * 0.09), open = smoothstep(0.0, 4.0, t) * 90.0; if (abs(p.x) > open) return vec3(0.0); vec2 q = p + vec2(0.0, swell * 0.45); const vec3 RED = vec3(0.86, 0.015, 0.02), WHITE = vec3(0.92, 0.90, 0.86); vec3 c = abs(q.x + swell * 0.4) > 34.0 ? RED : WHITE;
@@ -81,7 +75,6 @@ vec3 scene(vec2 p, float t) {
   vec2 g = vec2(p.x + sin(p.y * 0.3 + t) * 0.5, p.y + t * 4.0) / 1.5, cell = floor(g); c += vec3(0.9, 0.97, 1.0) * step(0.6, h2(cell)) * smoothstep(0.16, 0.05, length(fract(g) - 0.5 - (vec2(h2(cell + 4.0), h2(cell + 8.0)) - 0.5) * 0.6)) * 0.8;
   return c * smoothstep(0.0, 2.0, t);
 }`,
-  // strings of coloured bulbs along every storey, and the tower as the tree
   bulbs: `${NOISE}
 vec3 dye(float n) { float k = floor(h1(n) * 5.0); return k < 1.0 ? vec3(1.0, 0.06, 0.03) : k < 2.0 ? vec3(0.05, 0.85, 0.12) : k < 3.0 ? vec3(0.08, 0.28, 1.0) : k < 4.0 ? vec3(1.0, 0.55, 0.05) : vec3(0.95, 0.12, 0.75); }
 vec3 line(vec2 p, float foot, float t, float n, float wide) { float k = floor(p.x / wide), u = fract(p.x / wide), y = foot - 7.0 * u * (1.0 - u); if (abs(p.y - y) > 2.2) return vec3(0.0); vec3 c = vec3(0.0); for (int s = -1; s < 2; s++) { float b = floor(p.x / 1.25) + float(s), x = (b + 0.5) * 1.25, v = fract(x / wide), own = b + n * 57.0; vec2 q = p - vec2(x, foot - 7.0 * v * (1.0 - v) - 0.45); float on = 0.25 + 0.75 * smoothstep(-0.2, 0.3, sin(t * 2.4 + h1(own + 2.0) * 6.28 + step(16.0, t) * (x * 0.4 - t * 5.0))), r = length(q * vec2(1.35, 1.0)); c += dye(own) * on * (smoothstep(0.42, 0.30, r) * 1.5 + 0.30 * exp(-r * 1.7)); } return c + vec3(0.02, 0.05, 0.02) * smoothstep(0.12, 0.04, abs(p.y - y)); }
@@ -91,7 +84,6 @@ vec3 scene(vec2 p, float t) {
   if (abs(p.x) < on) c += line(p, 8.6, t, 1.0, 10.7) + line(p + vec2(5.0, 0.0), 14.6, t, 2.0, 10.7) + line(p, 21.0, t, 3.0, 10.7) + line(p + vec2(3.0, 0.0), 26.5, t, 4.0, 10.7);
   return c;
 }`,
-  // a sweater for the building, knitted row by row
   knit: `${NOISE}
 float art(vec2 c) { float y = mod(c.y, 48.0), x; if (y < 2.0 || (y > 16.0 && y < 18.0) || (y > 30.0 && y < 32.0)) return mod(c.x + floor(y), 4.0) < 2.0 ? 1.0 : 0.0; if (y > 3.0 && y < 16.0) { x = abs(mod(c.x, 18.0) - 9.0); float k = y - 4.0; return k < 2.0 ? step(x, 0.9) : step(x, 7.0 - mod(k - 2.0, 4.0) * 1.6 - floor((k - 2.0) / 4.0) * 1.5); } if (y > 18.0 && y < 30.0) { vec2 q = vec2(mod(c.x, 22.0) - 11.0, y - 18.5); float body = step(abs(q.x), 4.5) * step(4.0, q.y) * step(q.y, 7.0), legs = step(q.y, 4.0) * (step(abs(abs(q.x) - 4.0), 0.6) + step(abs(abs(q.x) - 2.5), 0.6)), neck = step(abs(q.x - 5.5), 1.1) * step(5.0, q.y) * step(q.y, 9.0), head = step(abs(q.x - 7.0), 1.6) * step(7.6, q.y) * step(q.y, 9.4), horn = step(9.4, q.y) * step(q.y, 11.6) * step(abs(abs(q.x - 5.6) - 1.4 - (q.y - 9.4) * 0.5), 0.65); return clamp(body + legs + neck + head + horn, 0.0, 1.0); } if (y > 33.0) { vec2 q = vec2(mod(c.x + 8.0, 16.0) - 8.0, y - 40.0); q = abs(q); return (min(q.x, q.y) < 0.8 && max(q.x, q.y) < 6.5) || (abs(q.x - q.y) < 0.9 && max(q.x, q.y) < 4.6) ? 1.0 : 0.0; } return 0.0; }
 vec3 scene(vec2 p, float t) {

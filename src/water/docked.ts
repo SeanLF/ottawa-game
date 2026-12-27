@@ -18,7 +18,6 @@ const BOARDS: Tone[] = [
   BEAM: Tone = [0.24, 0.16, 0.1],
   FLOAT: Tone = [0.09, 0.13, 0.16],
   CAP: Tone = [0.7, 0.2, 0.08];
-/** Planks across two beams on floats, and round posts it is held by. */
 const built =
   ({ long, wide, z, berths: [first] }: Dock) =>
   (h: Shape): void => {
@@ -40,7 +39,6 @@ const built =
         box(h, [x - 0.11, s * (w - 0.1) - 0.11, 0.62], [x + 0.11, s * (w - 0.1) + 0.11, 0.7], CAP);
       }
   };
-/** Lays the docks out and says which boats lie at them now. `open`: it is the season of the boats. */
 export const docked = (scene: THREE.Scene, open: () => boolean) => {
   const stands = (x?: number, y?: number): boolean => open() && !past(x, y),
     gone = new Set<Berth>();
@@ -71,7 +69,6 @@ export const docked = (scene: THREE.Scene, open: () => boolean) => {
   });
   return {
     stands,
-    /** Once a frame: far docks are not drawn, and what he took is back when he has been away. */
     step: (): void => {
       for (const { dock, mesh } of parts) {
         const far = Math.hypot(dock.x - me.x, dock.y - me.y);

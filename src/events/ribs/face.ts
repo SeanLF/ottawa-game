@@ -1,4 +1,3 @@
-/** The front of a rib stand in metres: `wide` from end to end, the banners from `foot` up to `top`, of which the last `wing` on either side is turned to the street. Below hangs the cloth of the counter. The drawn sheet holds one such front for every crew, `across` in a row. */
 export const FACE = {
   wide: 12,
   foot: 2.75,
@@ -10,23 +9,19 @@ export const FACE = {
 } as const;
 export type Box = readonly [x: number, y: number, wide: number, tall: number];
 const CELL = { wide: 2048, tall: 1068 };
-/** How large the sheet is for so many crews, in dots. */
 export const sheetOf = (many: number): { wide: number; tall: number } => ({
   wide: CELL.wide * FACE.across,
   tall: CELL.tall * Math.ceil(many / FACE.across),
 });
-/** Where the front of a crew begins on the sheet, in dots from its upper left corner. */
 export const cornerOf = (crew: number): [number, number] => [
   (crew % FACE.across) * CELL.wide,
   Math.floor(crew / FACE.across) * CELL.tall,
 ];
-/** The cloth of the counter lies under the banners. */
 export const CLOTH: Box = [0, FACE.tall + 0.01, FACE.cloth.wide, FACE.cloth.tall];
 const GAP = 0.07,
   LEFT = 0.95,
   SIDE = 2.6,
   MID = FACE.wide - 2 * (LEFT + SIDE + GAP);
-/** Heights shared out so that a column is full, with a gap between the rows. */
 const rows = (from: number, to: number, shares: readonly number[]): [number, number][] => {
   const all = shares.reduce((a, b) => a + b, 0),
     room = to - from - GAP * (shares.length - 1);
@@ -41,7 +36,7 @@ const rows = (from: number, to: number, shares: readonly number[]): [number, num
 type Sort = "side" | "strip" | "name" | "beast" | "price" | "wide" | "tall" | "joke";
 export interface Cloth {
   sort: Sort;
-  at: Box /** Counts the cloths of one sort on this front. */;
+  at: Box;
   nth: number;
 }
 const COLUMNS: Record<string, readonly (readonly Sort[])[]> = {
@@ -60,7 +55,6 @@ const COLUMNS: Record<string, readonly (readonly Sort[])[]> = {
 };
 const SHARE: Partial<Record<Sort, number>> = { wide: 0.6, tall: 1.25, joke: 0.66 };
 export type Plan = "beside" | "over" | "tall";
-/** All cloths of a front, from the upper left corner, in metres. */
 export const cloths = (plan: Plan): Cloth[] => {
   const all: Omit<Cloth, "nth">[] = [
     { sort: "side", at: [0, 0.75, FACE.wing - 0.05, 4.5] },

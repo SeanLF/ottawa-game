@@ -1,14 +1,12 @@
 import { type Edges, type Post, wallsNear } from "../core/room.ts";
 import { met, over, STOREY } from "../player/storey.ts";
 
-/** What the player asks the city at a place, as a list that a test or the page can fill. */
 export interface City {
   ground: (x: number, y: number) => number | null;
   deck: (x: number, y: number) => number | null;
   walls: (x: number, y: number) => Iterable<Edges | undefined>;
   posts: (x: number, y: number, room: number) => readonly Post[];
   foots: (x: number, y: number) => number | null;
-  /** The height of the house of the map here, over the ground. */
   roof: (x: number, y: number) => number;
 }
 type Cause = "wall" | "post" | "house" | "step";
@@ -19,7 +17,6 @@ export interface Stop {
   z: number;
   says: string;
 }
-/** Every 2 m, a car a little wider than the widest one he can take, the eyes as high as the player's, and what the player's `follow` still smooths. */
 const EACH = 2,
   HALF = 1.05,
   EYES = 1.6,
@@ -33,7 +30,6 @@ export const paced = (line: readonly number[], each = EACH): [number, number][] 
   }
   return out;
 };
-/** The road under a car that was at height `was`: a bridge when it is on it, and the street when it is below. */
 const under = ({ ground, deck }: Pick<City, "ground" | "deck">, x: number, y: number, was: number): number | null => {
   const z = ground(x, y),
     d = deck(x, y);
@@ -45,7 +41,6 @@ const far = (x: number, y: number, ax: number, ay: number, bx: number, by: numbe
     u = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
   return Math.hypot(x - ax - dx * u, y - ay - dy * u);
 };
-/** The height of the road at each crossing, as a car has it that comes there along the roads: a piece of road that begins in the middle of a bridge begins on it. */
 export const heights = (
   city: Pick<City, "ground" | "deck">,
   ways: readonly { ends: readonly [number, number]; line: readonly number[] }[],
@@ -81,7 +76,6 @@ export const heights = (
   }
   return known;
 };
-/** Drives along a line from this height and names all that would stop a car there. Where the built city ends nothing is asked. */
 export const driven = (city: City, line: readonly number[], from: number | null): Stop[] => {
   const out: Stop[] = [],
     near: number[] = [],

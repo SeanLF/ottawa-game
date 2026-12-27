@@ -8,7 +8,7 @@ export interface Hand<A> {
 interface Rules<A, P> {
   hire: (says: (p: P) => void, breaks: (why: string) => void) => Hand<A>;
   silent: number;
-  tries: number /** So many ms after the last answer the worker is let go. */;
+  tries: number;
   rest?: number;
   tell: (key: string, why: string) => void;
   later?: (f: () => void, ms: number) => () => void;
@@ -17,7 +17,6 @@ const wait = (f: () => void, ms: number) => {
   const id = setTimeout(f, ms);
   return () => clearTimeout(id);
 };
-/** One worker takes the requests one after the other. If it breaks, or says nothing for `silent` ms, the request it is on goes to the end of the line and a new worker takes over. After `tries` such ends the answer is null. */
 export const inLine = <A extends Keyed, P extends Keyed>({
   hire,
   silent,

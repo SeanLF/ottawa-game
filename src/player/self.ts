@@ -52,14 +52,13 @@ const EMOTES = "me-emotes-1",
   SOON = 4,
   NEAR = 1.0,
   OWN = 0.15,
-  /** Flatter than this he lies, or is on his hands and knees. */ DOWN = 0.2,
+  DOWN = 0.2,
   NOD = 16,
   FLAT = 1.5,
   THICK = 0.16,
-  /** Further than this in one picture he was put somewhere. */ PUT = 3,
-  /** From this part of the way down he lies, and holds a gun as he does on a ride. */ PRONE = 0.3,
-  /** How far that body is tipped over forward for his arm: with the gun at his side, and with it pointing ahead. */ TIPPED =
-    [Math.PI / 2, 0.6] as const;
+  PUT = 3,
+  PRONE = 0.3,
+  TIPPED = [Math.PI / 2, 0.6] as const;
 const get = async (file: string): Promise<Response> => {
   const r = await fetch(`/models/folk/${file}`);
   if (!r.ok) throw new Error(`${file} ${r.status}`);
@@ -81,7 +80,6 @@ const bent = async (): Promise<Croucher> => {
   ]);
   return croucher(about, own);
 };
-/** His waves, bows and cartwheels. */
 const aging = async (whole: THREE.Object3D): Promise<Aged> => {
   const [about, own] = await Promise.all([get(`${AGED}.json`).then((r) => r.json()), half(`${AGED}.bones`)]);
   return aged(about, own, whole);
@@ -123,7 +121,7 @@ export const self = async (scene: THREE.Scene, player: Player) => {
   let cuts: ReturnType<typeof headless> | null = null,
     head = -1,
     behind = false,
-    /** Where his feet were to point, and where he was. */ aimed = 0,
+    aimed = 0,
     turn: Feet["turn"] = null,
     stood: { x: number; y: number } | null = null;
   const lies = { ahead: 0, aside: 0, aims: 0 },
@@ -132,7 +130,6 @@ export const self = async (scene: THREE.Scene, player: Player) => {
     AHEAD = new THREE.Vector3(0, 0, 1),
     tipped = new THREE.Matrix4(),
     cell = new THREE.Matrix4();
-  /** The same pose for a body that is tipped over, so that an arm made for somebody upright finds its place. */
   const tipsOver = (cells: Float32Array, by: number): void => {
     tipped.makeRotationX(-by);
     for (let o = 0; o < cells.length; o += 12) {
@@ -175,8 +172,7 @@ export const self = async (scene: THREE.Scene, player: Player) => {
     posed = false,
     high = false,
     flung: Thrown | null = null,
-    /** The ice skates with covers on the blades, from the first time he leaves the ice in them. */ boots: Shoes | null =
-      null,
+    boots: Shoes | null = null,
     asked = false;
   const cloak = caped(scene, me);
   jumps()
@@ -208,7 +204,6 @@ export const self = async (scene: THREE.Scene, player: Player) => {
       made.set(name, d);
       cold.set(d, WARMS);
     };
-  /** What did not come is asked for once more a little later. */
   const again = (name: string): void => {
     setTimeout(() => {
       if (!made.get(name)) made.delete(name);
@@ -300,9 +295,9 @@ export const self = async (scene: THREE.Scene, player: Player) => {
     cloak.gone();
     nod += (now.jolt - nod) * (1 - Math.exp(-NOD * dt));
     const p = { ...now, nod },
-      /** He has the rope of a tug of war in his hands. */ pulls = hauls.now !== null && offered.within,
+      pulls = hauls.now !== null && offered.within,
       seen = outside && p.known && p.far > NEAR,
-      /** The basket is round him when he looks with his own eyes, and in flight he sees himself. */ within =
+      within =
         !seen &&
         outside &&
         p.known &&
@@ -336,7 +331,6 @@ export const self = async (scene: THREE.Scene, player: Player) => {
     }
     for (const draw of made.values()) {
       const left = draw && cold.get(draw);
-      /** The first pictures of something new do not reach the screen, so it is drawn deep under the street before it takes over. */
       if (draw && left && p.known) {
         draw(dt, { ...p, z: p.z - DEEP });
         if (left > 1) cold.set(draw, left - 1);
@@ -373,8 +367,7 @@ export const self = async (scene: THREE.Scene, player: Player) => {
       squat = crouched(),
       lower = squat.much > 0 && afoot && bends && leaps ? bends : null,
       prone = lower !== null && squat.lies > PRONE,
-      /** What he has in his hands on his belly. */ grips = prone && held && !held.swings ? held : null;
-    /** On foot he sees himself when he looks down: the same body without its head, and without its arms when what he holds has some of its own. */
+      grips = prone && held && !held.swings ? held : null;
     const own =
         !seen &&
         outside &&
@@ -389,8 +382,7 @@ export const self = async (scene: THREE.Scene, player: Player) => {
         cuts
           ? p.eyes
           : null,
-      /** Whoever is drawn in his place because he holds something; for his own eyes it is always himself. */ bears =
-        own || prone ? null : held,
+      bears = own || prone ? null : held,
       whole = bears?.figure.whole ?? all;
     all.visible = (shown && (!held || prone)) || own !== null;
     shade.visible = !own;
@@ -410,19 +402,16 @@ export const self = async (scene: THREE.Scene, player: Player) => {
     const put = !stood || Math.hypot(p.x - stood.x, p.y - stood.y) > PUT,
       soft = Math.exp((prone ? -6 : -14) * dt);
     stood = { x: p.x, y: p.y };
-    /** On a tram his feet turn with its floor. */
     if (afoot && !prone && !put && !p.air && !p.high && !offered.within && !emotes.outside() && g.now !== "go")
       ({ faces, turn } = planted({ faces, turn }, feet.to, bears && !bears.turns ? FIRM : LOOSE, !g.mix, curves, dt));
     else {
       turn = null;
-      /** With something in his hands and for his own eyes he comes round softly; else he points where he goes, and only what was left over from standing fades. */
       const lag = put || !afoot ? 0 : wrap((bears || own || prone ? feet.to : aimed) - faces) * soft;
       faces = wrap(feet.to - lag);
     }
     aimed = feet.to;
-    /** His steps wait while he is in the air, and go on with the foot he lands on. */
     const { size: tall, old } = years(),
-      /** What his speed is for legs as long as his. */ quick = p.speed / tall;
+      quick = p.speed / tall;
     if (old && !ages) {
       ages = true;
       aging(all)
@@ -568,7 +557,6 @@ export const self = async (scene: THREE.Scene, player: Player) => {
       if (p.gets) faces = fallen.face;
       (bears?.figure ?? me).play(a, goes.x, b, goes.y, goes.k, { ...leaps.stands(walk), cells: fallen.cells });
     } else if (p.flat) {
-      /** His head goes where he flies, so he turns over about the line across that way. */
       whole.quaternion.premultiply(
         over.setFromAxisAngle(across.set(Math.sin(p.way), 0, Math.cos(p.way)), -p.flat * FLAT),
       );
@@ -587,7 +575,6 @@ export const self = async (scene: THREE.Scene, player: Player) => {
     }
     if (!own && !p.flat && me.caped()) cloak.step(dt, p.goes, bears?.figure);
     if (!own) return;
-    /** He stands on the ground, and his eyes are over where the camera is. */
     whole.updateWorldMatrix(false, false);
     eye.copy(EYE).applyMatrix4(me.joint(head, joint)).applyMatrix4(whole.matrixWorld).sub(own);
     whole.position.x -= eye.x;

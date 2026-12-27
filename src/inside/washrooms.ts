@@ -2,7 +2,6 @@ import type { Put } from "./furnish.ts";
 import { on, type Plan, type Point, type Room, type Segment, type Story } from "./plan.ts";
 import table from "./washrooms.json" with { type: "json" };
 
-/** What a room has that no shop has: walls that hold him but are drawn with a thing, doorways without a leaf, and mirrors. */
 export interface Fitted {
   holds: Segment[];
   ways: Segment[];
@@ -28,10 +27,9 @@ const {
   } = table,
   STEP = 0.25,
   INNER = 0.08,
-  /** With fewer places than this the men's side has stalls only. */ FEW = 3;
+  FEW = 3;
 const long = ([ax, ay, bx, by]: Segment): number => Math.hypot(bx - ax, by - ay);
 
-/** The largest box behind the door that lies in the room: from where to where along the front, and how deep. */
 const boxOf = (r: Room, at: (u: number, v: number) => Point): { from: number; to: number; deep: number } | null => {
   const reach = (v: number, way: 1 | -1): number => {
     let u = 0;
@@ -53,7 +51,6 @@ const boxOf = (r: Room, at: (u: number, v: number) => Point): { from: number; to
   return best;
 };
 
-/** One washroom: a lobby behind an open entrance, a side for women and one for men with a wide stall each, and a family room between them. */
 const fitted = (r: Room, s: Story): { room: Room; story: Pick<Story, "walls" | "labels"> } | null => {
   const front = r.front.reduce<Segment | null>((a, b) => (!a || long(b) > long(a) ? b : a), null);
   if (!front || !r.door) return null;
@@ -211,7 +208,6 @@ const fitted = (r: Room, s: Story): { room: Room; story: Pick<Story, "walls" | "
   };
 };
 
-/** The plan with rooms behind the signs that say "Washrooms". One that is too small for them stays shut. */
 export const washed = (plan: Plan): Plan => ({
   ...plan,
   stories: plan.stories.map((s) => {

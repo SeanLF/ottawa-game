@@ -13,7 +13,6 @@ function ToastViewport({ className, ...props }: ToastPrimitive.Viewport.Props) {
   );
 }
 
-/** All of them lie open one over the other, because a controller has no pointer to spread a pile with. */
 function Toast({ className, ...props }: ToastPrimitive.Root.Props) {
   return (
     <ToastPrimitive.Root

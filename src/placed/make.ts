@@ -1,5 +1,4 @@
 // @ts-nocheck
-/** Small models for the streets out of models.json: node src/placed/make.ts .work/splat/source/build/unreal .work/splat/grow/page/models/kit [name ...], both as full paths. A changed model gets a new name, because open pages read the old file. */
 import { mkdirSync, readFileSync, statSync } from "node:fs";
 import { Document, Logger, NodeIO } from "@gltf-transform/core";
 import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
@@ -125,7 +124,6 @@ const write = async (file, g, list) => {
   await io.write(file, doc);
   return [list.length / 3, statSync(file).size];
 };
-/** Turned and knitted things on top of a reduced frame; below `dry` metres nothing gets snow (leaves and glass keep their own look). */
 const laden = (g, list, form, dry) => {
   const { position, normal, color } = g.attributes,
     kept = new Map(),

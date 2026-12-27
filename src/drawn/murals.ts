@@ -14,7 +14,6 @@ const MOST = 48,
   AGAIN = 0.5,
   SHEET = "/models/drawn-murals-1",
   PACKED = "models-drawn-murals-1";
-/** The neighbours' paintings on blind walls, one draw call for all. They come and go with the fronts of their block. */
 export const murals = async (
   scene: THREE.Scene,
   blocks: ReadonlyMap<string, Block>,

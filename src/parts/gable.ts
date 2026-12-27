@@ -1,6 +1,4 @@
 // @ts-nocheck
-/** Gables that stand on the edge of a roof: a pointed one with its own small roof and white boards, or a round-headed piece of wall that rises above the front. */
-/** at is the middle on the wall, face the way it looks in degrees, eaves the height where it starts to narrow, back how far its ridge runs into the roof behind it. */
 export const gable = (
   s,
   { at: [x, y], face, wide, from, eaves, rise, back = 4, shape = "point" },
@@ -126,7 +124,6 @@ export const gable = (
       trim,
     );
 };
-/** The ends of the wings of a house: walls that stand out with a corner on both sides. Each gets a gable. */
 export const ends = ({ ring, eaves, peak }) => {
   const count = ring.length,
     at = (k) => ring[(k + count) % count],

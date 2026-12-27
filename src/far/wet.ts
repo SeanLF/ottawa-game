@@ -9,7 +9,7 @@ const PLOT = 64,
   WATER = 3,
   WIDTH = 40,
   TREE = 4,
-  /** So far from the middle of a trunk one can stand. */ TRUNK = 0.9;
+  TRUNK = 0.9;
 interface Plot {
   faces: number[];
   lines: number[];
@@ -17,7 +17,6 @@ interface Plot {
 }
 type Plots = Map<number, Plot>;
 const key = (i: number, j: number): number => (j + EDGE) * ROW + i + EDGE;
-/** Sorts the painted faces and lines of a piece once into plots of 64 m. A line that is water is a brook, too shallow to matter. */
 const sorted = ({ hard, lines, trees }: Piece): Plots => {
   const out: Plots = new Map(),
     put = (kind: keyof Plot, k: number, xs: number[], ys: number[], room: number): void => {
@@ -73,7 +72,6 @@ const across = (t: Uint16Array, k: number, u: number, v: number): number => {
     part = Math.max(0, Math.min(1, ((u - t[k]) * x + (v - t[k + 1]) * y) / (x * x + y * y || 1)));
   return Math.hypot(u - t[k] - x * part, v - t[k + 1] - y * part);
 };
-/** What the pieces show at a point: the painted faces there, the lines over it and the trunks beside it. Null where no piece is. */
 export const surface = (at: (x: number, y: number) => Piece | undefined) => {
   const plots = new WeakMap<Piece, Plots>();
   return (x: number, y: number): { faces: number[]; lines: number[]; trunk: boolean } | null => {
@@ -95,14 +93,12 @@ export const surface = (at: (x: number, y: number) => Piece | undefined) => {
   };
 };
 type Looks = ReturnType<typeof surface>;
-/** Whether the far city shows water at a point: inside a painted water, and under no road or path that crosses it. */
 export const watered =
   (look: Looks) =>
   (x: number, y: number): boolean => {
     const here = look(x, y);
     return !!here && here.faces.length > 0 && here.faces.every((kind) => kind === WATER) && !here.lines.length;
   };
-/** Whether it is grass or the floor of a wood: nothing painted, no road, at most a path, and no trunk in the way. */
 export const wild =
   (look: Looks) =>
   (x: number, y: number): boolean => {

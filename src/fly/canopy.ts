@@ -22,15 +22,12 @@ const CELLS = 9,
   SINKS = 1.2,
   DEEP = 400,
   TIPS = SPAN / 2 / REACH;
-/** The upper side of a wing: thickest a third of the way back, closed at the tail. */
 const thick = (k: number): number => 0.46 * Math.sqrt(Math.min(1, k * 5 + 0.25)) * (1 - k ** 1.7);
-/** Where a point of the wing lies: `k` from nose to tail, `a` the angle from the middle, `up` over the lower side. The highest line of the arc is at 0. */
 const place = (k: number, a: number, up: number): [number, number, number] => {
   const r = REACH + up,
     x = CHORD * (0.38 - k);
   return [x, r * Math.cos(a) - REACH - k * k * 0.32, r * Math.sin(a)];
 };
-/** One of the nine cells: an upper and a lower side that belly out between their seams, open at the nose. */
 const cell = (n: number): THREE.BufferGeometry => {
   const from = -TIPS + (2 * TIPS * n) / CELLS,
     wide = (2 * TIPS) / CELLS,
@@ -58,7 +55,6 @@ const cell = (n: number): THREE.BufferGeometry => {
   g.computeVertexNormals();
   return tinted(g, n % 2 ? WHITE : RED);
 };
-/** From every seam three lines run to the straps on his shoulders. */
 const cords = (): THREE.BufferGeometry => {
   const at: number[] = [];
   for (let n = 0; n <= CELLS; n += 1)
@@ -86,11 +82,10 @@ interface Wing {
   all: THREE.Group;
   cloth: THREE.Group;
   lines: THREE.LineSegments;
-  floor: { value: number } /** Since he let go of it. */;
+  floor: { value: number };
   cast: number;
   low: number;
 }
-/** The parachute over him, and the last one, which falls down behind him. */
 export const canopy = (scene: THREE.Scene) => {
   let cloths: THREE.BufferGeometry | null = null,
     strings: THREE.BufferGeometry | null = null,
@@ -156,7 +151,6 @@ export const canopy = (scene: THREE.Scene) => {
       k = open < 1 ? 1 - (1 - open) ** 2 : 1,
       t = uni.uT.value;
     all.visible = lines.visible = true;
-    /** While he still falls it is drawn deep under the street, so that it opens without a halt. */
     his.cast = open ? 0 : -1;
     bumps += ((open > 0 && open < 1 ? 1 : 0) - bumps) * eased(open < 1 ? 20 : 3, dt);
     all.position.set(p.x, p.z - (open ? 0 : DEEP), -p.y);

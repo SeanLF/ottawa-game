@@ -6,7 +6,6 @@ import uniforms from "../../taking/drivers.json";
 import { flash } from "./flash.ts";
 import { called, type Guard, type Him, posted, type Round, senses, type Spot, watches } from "./watch.ts";
 
-/** What stands in the way, and how high the floors are. */
 export interface Ground {
   meet: (
     from: [number, number, number],
@@ -15,7 +14,6 @@ export interface Ground {
   ) => { t: number; kind?: string } | null;
   story: (level: number) => { floor: number };
 }
-/** A dot on the small map. With a face it shows where it looks. */
 export interface Light {
   x: number;
   y: number;
@@ -26,11 +24,10 @@ export interface Light {
 const CALM = "#e08600",
   ALERT = "#d52b1e",
   ELSEWHERE = "#8a8f98",
-  /** From here on an arrow at the edge of the screen says where he is. */ TELLS = 0.12,
+  TELLS = 0.12,
   TURN = Math.PI / 2;
 const hex = (v: string): number => Number.parseInt(v.slice(1), 16);
 
-/** Guards on their rounds, for every game and quest that has some: they see, they hear, they come and look, and `step` says when one has him. */
 export const guards = async (scene: T.Scene, ground: Ground, rounds: readonly Round[]) => {
   const draw = await company(scene, true),
     { bodies, coat, second, leather } = uniforms.clothes.guard,
@@ -54,18 +51,15 @@ export const guards = async (scene: T.Scene, ground: Ground, rounds: readonly Ro
     again: (): void => {
       list = fresh();
     },
-    /** Whether one of them has him now. */
     step: (dt: number, now: number, him: Him): boolean => {
       list = list.map((g) => watches(g, him, now, dt, clear));
       return list.some((g) => g.sure >= 1);
     },
-    /** The nearest one goes to look what was there. */
     calls: (there: Spot, now: number): void => {
       const far = (g: Guard): number => Math.hypot(g.x - there.x, g.y - there.y, 3 * (g.z - there.z)),
         first = list.reduce((a, b) => (far(b) < far(a) ? b : a));
       list = list.map((g) => (g === first ? called(g, there, now) : g));
     },
-    /** `through`: they shine through the walls. */
     draw: (through: boolean): void => {
       draw.begin();
       list.forEach((g, k) => {
@@ -84,7 +78,6 @@ export const guards = async (scene: T.Scene, ground: Ground, rounds: readonly Ro
             senses.beam) / senses.beam;
       });
     },
-    /** Those on his floor, or all of them. */
     lights: (level: number | null, all: boolean): Light[] =>
       list
         .filter((g) => all || g.level === level)
@@ -94,7 +87,6 @@ export const guards = async (scene: T.Scene, ground: Ground, rounds: readonly Ro
           face: g.face,
           tone: g.level !== level ? ELSEWHERE : g.sure > 0 ? ALERT : CALM,
         })),
-    /** Where the ones are who are about to have him, clockwise from ahead. */
     arrows: ({ x, y }: { x: number; y: number }): number[] =>
       list.filter((g) => g.sure > TELLS).map((g) => me.look - Math.atan2(g.y - y, g.x - x)),
     stop: (): void => {

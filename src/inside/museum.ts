@@ -26,7 +26,6 @@ const spin = (k: number): number => {
     a[1] + (b[1] - a[1]) * u,
     a[2] + (b[2] - a[2]) * u,
   ];
-/** The body of a moose that looks to the right, from its hind foot round over its back; one across from chest to tail. */
 const MOOSE: Point[] = [
   [-0.62, -0.92],
   [-0.5, -0.92],
@@ -61,7 +60,6 @@ const MOOSE: Point[] = [
   [-0.6, -0.2],
   [-0.68, -0.46],
 ];
-/** One antler: a broad shovel with points. */
 const ANTLER: Point[] = [
   [0.78, 0.46],
   [0.84, 0.58],
@@ -77,7 +75,6 @@ const ANTLER: Point[] = [
   [0.7, 0.78],
   [0.72, 0.6],
 ];
-/** One spiral shell that lies on its side, as wide as `r` twice. */
 const ammonite = ({ kit, spot, z }: Tools, left: number, ahead: number, up: number, r: number, tint: Tint): void => {
   const STEPS = 26,
     TURNS = 2.4;
@@ -98,10 +95,8 @@ const ammonite = ({ kit, spot, z }: Tools, left: number, ahead: number, up: numb
     true,
   );
 };
-/** What the Museum of Nature is furnished with, besides its skeletons. */
 export const MUSEUM: Record<string, (k: Tools) => void> = {
   ...BONES,
-  /** A low stage of dark sand for a skeleton, with a rim of wood. */
   stage: ({ kit, put, half, t, spot, z }) => {
     const deep = (t.size[1] ?? 3) / 2,
       high = 0.24,
@@ -136,7 +131,6 @@ export const MUSEUM: Record<string, (k: Tools) => void> = {
       (j, k) => shade(ROCK, 0.72 + 0.4 * spin(j * 5 + k * 17)),
     );
   },
-  /** A round column of white steel. */
   steel: ({ kit, t, z }) => {
     const r = t.wide / 2,
       high = t.size[1] ?? 5;
@@ -153,13 +147,11 @@ export const MUSEUM: Record<string, (k: Tools) => void> = {
       14,
     );
   },
-  /** A desk for reading a name: a dark board on two legs. The name itself is a label. */
   caption: ({ put, half }) => {
     for (const e of [-1, 1])
       put("metal", [-0.05, -0.02], [e * (half - 0.14) - 0.02, e * (half - 0.14) + 0.02], [0, 0.72], GREY(0.35));
     put("wood", [-0.05, -0.01], [-half - 0.03, half + 0.03], [0.7, 0.72 + ((half * 2) / 4) * 2 + 0.06], GREY(0.35));
   },
-  /** A moose of dark and light stone in a round of the floor. */
   moose: ({ kit, spot, z, half: r }) => {
     const disc = (a: number, b: number, up: number, tint: (k: number) => Tint, n = 48): void => {
       for (let k = 0; k < n; k += 1) {
@@ -209,7 +201,6 @@ export const MUSEUM: Record<string, (k: Tools) => void> = {
     lay(MOOSE, 0.008, [0.085, 0.042, 0.026]);
     lay(ANTLER, 0.009, [0.52, 0.34, 0.17]);
   },
-  /** Lamps on a rail under the ceiling that shine on what stands below. */
   track: ({ put, half, t, kit, spot, z }) => {
     const up = t.size[1] ?? 4.4;
     put("paint", [-0.025, 0.025], [-half, half], [up, up + 0.04], DARK);
@@ -240,7 +231,6 @@ export const MUSEUM: Record<string, (k: Tools) => void> = {
       );
     }
   },
-  /** A painted wall: a warm coast of long ago, with water, hills and trees with cones. It is ours, no picture of the museum. */
   mural: ({ kit, half, spot, z, t }) => {
     const wide = half * 2,
       high = t.size[1] ?? 3,
@@ -331,7 +321,6 @@ export const MUSEUM: Record<string, (k: Tools) => void> = {
         GREY(0.45),
       );
   },
-  /** A table under glass with shells, teeth and leaves in stone. */
   showcase: (k) => {
     const { put, half, kit, spot, z, t } = k,
       seed = Math.round(t.at[0] * 7 + t.at[1] * 13);
@@ -372,7 +361,6 @@ export const MUSEUM: Record<string, (k: Tools) => void> = {
         );
     }
   },
-  /** One great shell on a foot of wood. */
   shell: (k) => {
     const { kit, spot, z, put } = k;
     put("wood", [-0.32, 0.32], [-0.32, 0.32], [0, 0.78], GREY(0.45));
@@ -395,7 +383,6 @@ export const MUSEUM: Record<string, (k: Tools) => void> = {
       true,
     );
   },
-  /** A low pane before a stage, so that nobody climbs on it. */
   pane: ({ kit, half, spot, z, put }) => {
     kit.frost.quad(
       [

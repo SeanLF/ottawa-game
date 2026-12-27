@@ -10,7 +10,6 @@ const area = (p: readonly Point[]): number =>
     const [u, v] = p[(k + 1) % p.length];
     return sum + (x * v - u * y) / 2;
   }, 0);
-/** The part of a convex shape to the left (side 1) or to the right (side -1) of a line. */
 const half = (p: readonly Point[], [ax, ay]: Point, [bx, by]: Point, side: 1 | -1): Point[] => {
   const off = ([x, y]: Point): number => side * ((bx - ax) * (y - ay) - (by - ay) * (x - ax));
   return p.flatMap((a, k): Point[] => {
@@ -22,7 +21,6 @@ const half = (p: readonly Point[], [ax, ay]: Point, [bx, by]: Point, side: 1 | -
     return u > 0 ? [a, ...cut] : cut;
   });
 };
-/** What is left of a convex shape around a convex hole whose corners run anticlockwise, in convex pieces; null when the hole misses it. */
 export const around = (shape: readonly Point[], hole: readonly Point[]): Point[][] | null => {
   const out: Point[][] = [];
   let rest: Point[] = [...shape];
@@ -37,7 +35,6 @@ export const around = (shape: readonly Point[], hole: readonly Point[]): Point[]
   return out;
 };
 const fan = (p: readonly Point[]): Point[][] => p.slice(2).map((c, k) => [p[0], p[k + 1], c]);
-/** Opens the ground of the blocks under a convex hole, also where the city had opened it before. The city server does this for the ways of the map; this is for what the page adds. */
 export const carve = (ground: Readonly<Record<string, Opening>>, hole: readonly Point[]): Record<string, Opening> => {
   const out = { ...ground },
     xs = hole.map((p) => p[0]),

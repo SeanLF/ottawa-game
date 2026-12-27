@@ -1,6 +1,5 @@
 import { useEffect } from "react";
 
-/** The keyboard of a phone lies over the page and does not make it smaller, so a list under a field would go on behind it. `--seen` is the height that is left. Nothing in CSS says it: Safari has neither `interactive-widget` nor `env(keyboard-inset-height)`. */
 export const useSeen = (on: boolean): void => {
   useEffect(() => {
     const seen = window.visualViewport,

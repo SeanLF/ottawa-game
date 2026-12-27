@@ -124,7 +124,6 @@ export const dress = <M extends THREE.Material>(
   return material;
 };
 export const HEAD = 8;
-/** Adds the share of a bone, twelve numbers, as it stands at a moment of an act. */
 const posed = (
   table: Uint16Array,
   bones: number,
@@ -143,7 +142,6 @@ const posed = (
       for (let q = 0, o = (frame * bones + bone) * 12; q < 12; q += 1)
         into[q] += THREE.DataUtils.fromHalfFloat(table[o + q]) * part * share;
 };
-/** The player's own body. `poses` is a file, or rows that somebody writes himself. After the rows of a file there is one more, for a jump and for what he does with a gun on a ride. With `helmeted` he leaves his hat at home, with `free` his hands hold nothing in these rows, and `indoors` he wears no coat and holds nothing. The rows are always those of the men; whoever has another body is drawn from her own, made of them here. A body of another size is as large as a grown one in them and is drawn smaller: `sized` says whether it is drawn so here, or whatever he rides with him by `scaled`, or whether he keeps his size in the rows because what he sits in does not shrink. */
 export const figure = async (
   id: string,
   bones: number,
@@ -174,15 +172,14 @@ export const figure = async (
     mixed = new Float32Array(wide),
     before = new THREE.Vector2(),
     feel = {
-      /** His feet are in skating boots: his own shoes and the ends of his trousers go inside them. */ uShod: {
+      uShod: {
         value: 0,
       },
       uFists: { value: new THREE.Vector2() },
-      /** A hand that is closed but for its middle finger, and how far its thumb is turned out, in radians. */ uUp: {
+      uUp: {
         value: new THREE.Vector2(),
       },
-      /** So far beside the middle finger of the right hand the one lies that stays out: the first one points. */ uPoint:
-        { value: 0 },
+      uPoint: { value: 0 },
       uThumb: { value: new THREE.Vector2() },
       uThumbs: { value: Array.from({ length: 6 }, () => new THREE.Vector3()) },
       uGust: { value: new THREE.Vector2() },
@@ -211,7 +208,6 @@ export const figure = async (
       uCut: { value: CUTS.indexOf(body.row.cut as (typeof CUTS)[number]) },
     },
     cutOf = (name: string): number => CUTS.indexOf(name as (typeof CUTS)[number]);
-  /** What is drawn: his own rows, or hers beside them. */
   let drawn = cells,
     palms = feel.uHands.value,
     thumbs = feel.uThumbs.value,
@@ -270,7 +266,6 @@ export const figure = async (
   skinned.receiveShadow = shade.receiveShadow = true;
   skinned.frustumCulled = shade.frustumCulled = false;
   whole.add(skinned, shade);
-  /** His fine face, which hangs on the skin: `bare` while it is drawn, so that the old skin under it is not. */
   const mien = { mood: { value: new THREE.Vector4() }, mien: { value: new THREE.Vector4() } },
     mood: Mood = { lids: 0, mouth: 0, jaw: 0, round: 0, brow: 0, aside: 0, up: 0 },
     fine = new THREE.Mesh(
@@ -315,7 +310,7 @@ export const figure = async (
     era = false,
     armed = false,
     suit: Suit | null = null,
-    /** 1 July, when he has chosen no costume. */ feast = false,
+    feast = false,
     heroic = false;
   const weather = (): void => {
     const { month } = world.get(),
@@ -367,14 +362,12 @@ export const figure = async (
       });
     else put(summer);
   };
-  /** What he wears in this season and time: the name of its model, or null for his own clothes alone. */
   const wears = ({ person, row, costume }: Look): string | null => {
     if (costume && (indoors || !kit.lent())) return costume.model;
     if (indoors) return null;
     const now = chillOf(world.get().month, skies().snow);
     return past() ? (olden(person, row, now)?.model ?? null) : kit.suit() || coated(row, now) ? "coat-3" : null;
   };
-  /** He has chosen to look otherwise: what is new is fetched, with the coat that goes over it, and then all of it changes in one picture. */
   const changes = (): void => {
     const next = bodyFor();
     if (next === asked) return;
@@ -410,7 +403,6 @@ export const figure = async (
       hands.uThumbs.value = build?.handsOf(thumbs) ?? thumbs;
     }
   };
-  /** Where a bone stands now, after `play`: takes a point of his resting body to its place in `whole`, whoever is drawn. */
   const joint = (bone: number, m: THREE.Matrix4): THREE.Matrix4 => {
     const e = twelve.fill(0);
     posed(drawn, bones, bone, one.value, 1 - mix.value, e);
@@ -419,7 +411,6 @@ export const figure = async (
     if (build) m.multiply(build.shiftOf(bone));
     return tall.x === 1 && tall.y === 1 ? m : m.premultiply(shrinks.makeScale(tall.x, tall.y, tall.z));
   };
-  /** Draws him from the row after those of his file. */
   const spare = (from: Float32Array, holds: boolean): void => {
     for (let q = 0; q < wide; q += 1) cells[frames * wide + q] = THREE.DataUtils.toHalfFloat(from[q]);
     tell(frames, 1, holds);
@@ -427,7 +418,6 @@ export const figure = async (
     two.value.copy(one.value);
     mix.value = 0;
   };
-  /** On a ride, or on his belly, with something in his hand: the pose goes through whatever he holds, and is drawn from the spare row. */
   const holding = (given: Jumped | null): boolean => {
     const rides = live || indoors || id !== MINE.body ? undefined : hold.astride?.rides;
     if (rides) {
@@ -453,7 +443,7 @@ export const figure = async (
     return false;
   };
   return {
-    /** Whether he flies as the captain today, who has a cape. Asked once, he does so whenever it is 1 July. */ hero: (): boolean => {
+    hero: (): boolean => {
       if (!heroic) {
         heroic = true;
         cold = -1;
@@ -461,27 +451,20 @@ export const figure = async (
       }
       return feast || body.costume?.id === "captain";
     },
-    /** Whether he has a cape on the ground too. */ caped: (): boolean => body.costume?.id === "captain",
+    caped: (): boolean => body.costume?.id === "captain",
     whole,
-    /** Whom his eyes may meet: seen from his head. */ sees: (who: Met | null): void => {
+    sees: (who: Met | null): void => {
       met = who;
     },
-    /** Whatever he rides with him is drawn so large, when he was made with `ride`. */ scaled: (): number => body.tall,
-    /** The middle of the head, on his resting body as `joint` takes it. */ skull: crown,
-    /** Half the width, height and depth of his head. */ size,
+    scaled: (): number => body.tall,
+    skull: crown,
+    size,
     joint,
-    /** How far each hand is closed, and how the wind pulls at his clothes. */ feel,
-    /** After the rows that he was given have changed. */ fresh: () => {
+    feel,
+    fresh: () => {
       tell(0, frames, !free);
     },
-    /** Two acts, or in a jump the body that somebody mixed for this moment. */ play: (
-      a: Act,
-      at: number,
-      b: Act = a,
-      bt = at,
-      k = 0,
-      jump: Jumped | null = null,
-    ) => {
+    play: (a: Act, at: number, b: Act = a, bt = at, k = 0, jump: Jumped | null = null) => {
       if (mine) {
         changes();
         weather();

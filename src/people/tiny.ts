@@ -5,7 +5,6 @@ import { holdsWith, type Side } from "./little.ts";
 import { type Body, type Pose, rig } from "./pose.ts";
 import { ease, facing, wrap } from "./stance.ts";
 
-/** What a toddler does. `speed` is in metres a second of a grown one, since in the poses it is as large as that. */
 export const TINY = {
   stand: { frames: 36, fps: 12, speed: 0 },
   waddle: { frames: 28, fps: 28, speed: 0.9 },
@@ -23,14 +22,12 @@ const SIDES = [
     ["l", 1],
     ["r", -1],
   ] as const,
-  /** His feet go wide apart, and it rolls from one to the other. */ WIDE = 0.12,
+  WIDE = 0.12,
   ROLLS = 10,
   CONTACT = 0.62;
 const TURN = Math.PI * 2,
-  /** Where the held hand goes, from the middle of him at his shoulder: he has to reach high up. */ HELD = [
-    -0.27, 0.24, 0.12,
-  ] as const,
-  /** The hands under a car, over his shoulders. */ UNDER = [0.24, 0.52, 0.02] as const;
+  HELD = [-0.27, 0.24, 0.12] as const,
+  UNDER = [0.24, 0.52, 0.02] as const;
 export const tiny = (body: Body) => {
   const made = rig(body),
     { of, rest, leg, foot, start } = made,
@@ -54,7 +51,6 @@ export const tiny = (body: Body) => {
       now.step(s, v(sign * WIDE, frame.sole + y * 1.8, z).sub(sole), out.multiply(base.turn), v(sign * 0.25, 0.25, 1));
     }
   };
-  /** The belly goes first, the arms are out for balance, and the whole of it rolls over the foot that stands. */
   const goes = (name: Act, u: number): Now => {
     const { frames, fps, speed } = TINY[name],
       reach = (((speed * frames) / fps) * CONTACT) / 2,
@@ -94,7 +90,6 @@ export const tiny = (body: Body) => {
     );
     return now.pose;
   };
-  /** A car lies on its two hands, and it looks quite pleased. */
   const holds = (u: number, walks: boolean): Pose => {
     const now = goes(walks ? "carries" : "holds", u);
     now.head(facing([0, -8, 0]));
@@ -106,7 +101,6 @@ export const tiny = (body: Body) => {
     ]);
     return now.pose;
   };
-  /** Hands on the belly, head back, and the legs kick at nothing. */
   const giggle = (u: number): Pose => {
     const now = start(),
       shakes = Math.sin(u * TURN * 8),
@@ -131,7 +125,6 @@ export const tiny = (body: Body) => {
     ]);
     return now.pose;
   };
-  /** The breath before it, and what comes out. */
   const sneeze = (u: number, out: boolean): Pose => {
     const now = start(),
       jerks = out ? 0 : 0.5 + 0.5 * Math.sin(u * TURN * 3),

@@ -8,7 +8,6 @@ import { builder, KIND, LEATHER, p3 } from "./shapes.ts";
 import { SEAT } from "./sitting.ts";
 import { io } from "./source.ts";
 
-/** The electric tram of the 1890s: an open car with benches across it, and a closed, heated one for the snow: `node src/people/tramcar.ts <models>`. Both ends are alike, so that it can go back the way it came. The middle of the car is the origin; it runs towards +z with its pole behind it. */
 const [to] = process.argv.slice(2),
   write = writer(io, true),
   NAME = "tram-1",

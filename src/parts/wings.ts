@@ -1,9 +1,4 @@
 // @ts-nocheck
-/**
- * The first Centre Block of 1866 without its tower (centre.ts has that, and the sources): two storeys over a high basement, a steep slate roof with small pointed dormers, a court in each wing, and pavilions with a third storey and a curved roof with an iron crest.
- * Behind the front stand the two chambers, each with four aired turrets on its hall, the tall air shaft between them, and the passage to the Library of 1876, which is the one of today.
- * Everything is written for the west half and mirrored; e is -1 in the west and 1 in the east. What nobody sees from the ground stays plain.
- */
 import { FRAME, IRON, RUBBLE, SASH, SLATE, STONE, TRIM } from "./centre.ts";
 import { pen, sidesOf } from "./classic.ts";
 import { panel, pointed, spot, storey } from "./gothic.ts";
@@ -28,7 +23,6 @@ const box = (u0, u1, v0, v1) => [
   [u1, v1],
   [u0, v1],
 ];
-/** A box or a wall of the west half on the side it is asked for; the outside stays on the right of it. */
 const boxOn = (e, [u0, u1, v0, v1]) => (e < 0 ? [u0, u1, v0, v1] : [-u1, -u0, v0, v1]),
   wallOn = (e, a, b) =>
     sidesOf(
@@ -53,7 +47,6 @@ const WING = [-70.8, -37.2, -0.8, 31.2],
   BACK = [-33, -11, 59.3, 67.5],
   SIDE = [-41, -33, 31.2, 59];
 
-/** A row of openings, one or more to a bay. */
 const every = (long, bays, shape, offs = [0], skip = () => false) =>
   Array.from({ length: bays }, (_, k) =>
     skip(k) ? [] : offs.map((o) => ({ ...shape, mid: ((k + 0.5) * long) / bays + o })),
@@ -69,7 +62,6 @@ const corbels = (d, w, z0, z1, out, each) => {
     d.block(w, u - 0.15, u + 0.15, z0, z1, 0, out, DRESSED, TRIM, { under: true });
   }
 };
-/** The two storeys of a range over its basement. */
 const range = (d, w, low, high, detail) => {
   storey(d, w, [0, w.long, LOW, FIRST], low, STONE, detail);
   storey(d, w, [0, w.long, FIRST, EAVES], high, STONE, detail);
@@ -84,7 +76,6 @@ const range = (d, w, low, high, detail) => {
   );
   if (detail) corbels(d, w, 12.35, 12.75, 0.28, 0.66);
 };
-/** A pointed dormer: a gable in the roof with its window. */
 const dormer = (d, w, u, { half, z, high, out, run }, detail) => {
   const at = (o, y, e) => spot(w, u + o, y, e),
     slope = [half, high];
@@ -117,7 +108,6 @@ const dormer = (d, w, u, { half, z, high, out, run }, detail) => {
     );
   }
 };
-/** A steep roof over a box with a flat top. */
 export const hip = (d, [u0, u1, v0, v1], z0, z1, inU, inV, tone = SLATE) => {
   const low = box(u0, u1, v0, v1),
     top = box(u0 + inU, u1 - inU, v0 + inV, v1 - inV);
@@ -144,7 +134,6 @@ export const hip = (d, [u0, u1, v0, v1], z0, z1, inU, inV, tone = SLATE) => {
   });
   d.lid(top, z1, "metal", LEAD);
 };
-/** A plain wall whose windows the shader draws: for what only a bird sees. */
 const plain = (d, w, z0, z1, look, floors, tone = RUBBLE) => {
   const h = z1 - z0 + 1000 * floors,
     foot = z0 > 0 ? 0 : -3;
@@ -161,7 +150,6 @@ const plain = (d, w, z0, z1, look, floors, tone = RUBBLE) => {
     ],
   );
 };
-/** An iron crest: a rail on spikes. */
 export const crest = (d, a, b, z, high, each, detail) => {
   const { s, place } = d,
     long = Math.hypot(b[0] - a[0], b[1] - a[1]),
@@ -307,7 +295,6 @@ const chimney = (d, p, z0, z1, detail) => {
       false,
     );
 };
-/** A turret that lets the air out of a chamber: eight sides with louvres, small spikes and a cap. */
 const turret = (d, [u, v], detail) => {
   d.turned(
     [u, v],
@@ -366,7 +353,6 @@ const turret = (d, [u, v], detail) => {
       );
   }
 };
-/** The way up to a door over the basement: a landing with a flight to each side along the wall, down to the ground at foot. */
 const flights = (d, w, mid, high, foot, detail) => {
   const deep = 1.8,
     half = 1.3,
@@ -640,7 +626,6 @@ export const wings = (s, x, y, detail) => {
         ([u, z]) => [z, u, 1, 1],
       );
 };
-/** Its footprint, in pieces, where people cannot go. */
 const piece = ([u0, u1, v0, v1]) => box(u0, u1, v0, v1).map((p) => FRAME.place(p).slice(0, 2));
 export const WINGS_WALLS = [
   ...[-1, 1].flatMap((e) =>

@@ -37,7 +37,6 @@ const sewn = z.strictObject({
   });
 export type Earn = NonNullable<z.infer<typeof earn>>;
 const dress = z.strictObject({ top: text, topColour: text, trousers: text, trousersColour: text });
-/** Own clothes that go together, put on with one press. */
 export const outfits = z
   .record(z.string(), z.strictObject({ says: text, earn, man: dress, woman: dress, heard }))
   .parse(raw.outfits) as Record<
@@ -80,16 +79,14 @@ const metres = z.number().positive(),
     .parse(raw),
   table = costumes as Record<Costumed, z.infer<typeof sewn> | z.infer<typeof painted>>;
 export const COSTUMES = Object.keys(raw.costumes) as [Costumed, ...Costumed[]];
-/** What gives him an outfit, or null for what everybody may wear. */
 export const earns = (id: Costumed | Outfit): Earn | null =>
   (id in outfits ? outfits[id as Outfit] : table[id as Costumed]).earn ?? null;
-/** What he wears from head to foot instead of his own clothes: whose model in the library, how it is painted, and which of its pieces he has on. What is painted on his own body has no model, no other person and no cut. */
 export interface Costume {
   id: Costumed;
   model: string | null;
   person: string | null;
   cut: (typeof CUTS)[number] | null;
-  wear: Wear /** The hat that decides how low his hair is pressed down. */;
+  wear: Wear;
   hat: string | false;
 }
 const of = <T>(v: T | { man: T; woman: T }, body: Body): T =>
@@ -128,7 +125,7 @@ interface Seer {
   x: number;
   y: number;
   face: number;
-  own: number /** Children, and people in religious dress, have nothing to do with it. */;
+  own: number;
   child: boolean;
   spared: boolean;
   mountie: boolean;
@@ -138,7 +135,6 @@ const lot = (own: number, salt: number): number => {
   const v = Math.sin(own * 12.9898 + salt * 78.233) * 43758.5453;
   return v - Math.floor(v);
 };
-/** What somebody close by does about his costume: a Mountie salutes another one, and now and then somebody has a question. */
 export const notice = (
   id: Costumed | Outfit,
   old: boolean,
@@ -157,7 +153,6 @@ export const notice = (
   if (p.officer || !all.length || far > notices.far || sees < notices.sees || lot(p.own, 3) > notices.some) return null;
   return { does: "asks", says: all[turn % all.length] };
 };
-/** Seconds until the next one says something. */
 export const rests = (turn: number): number =>
   notices.rests[0] + (notices.rests[1] - notices.rests[0]) * lot(turn + 1, 7);
 export const meetings = COSTUMES.flatMap((id) => {

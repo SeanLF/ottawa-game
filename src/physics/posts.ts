@@ -2,10 +2,8 @@ import type * as Rapier from "@dimforge/rapier3d-compat";
 import { type Engine, POST } from "./groups.ts";
 import numbers from "./numbers.json" with { type: "json" };
 
-/** One of them in the list that is sent: x, y, z of its foot and how thick it is. */
 const POST_ROW = 4;
 const { high, grip } = numbers.posts;
-/** What stands near a flying thing and holds: trees, poles, planters. Who is not in the list any more has given way or is far off. */
 export const posts = (R: Engine, world: Rapier.World) => {
   const all = new Map<string, { body: Rapier.RigidBody; seen: number }>();
   let round = 0;

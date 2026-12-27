@@ -25,13 +25,11 @@ const stairs = (h: Heap, put: Place) => {
     beam(h, put(-2.2, -k * 0.42, 0.02), put(2.2, -k * 0.42, 0.02), 0.42, 0.78 - k * 0.16, BOARD, -9, ICE_TODAY);
   for (const s of [-2.45, 2.45]) beam(h, put(s, 0.3, 0.02), put(s, -1.9, 0.02), 0.26, 0.46, OAK, -9, ICE_TODAY);
 };
-/** How high the seat of such a bench is over its floor. */
 export const BENCH = 0.47;
 export const bench = (h: Heap, put: Place, show = ICE) => {
   beam(h, put(-1.3, 0, 0.4), put(1.3, 0, 0.4), 0.44, 0.07, BOARD, -9, show);
   for (const s of [-1, 1]) beam(h, put(s, -0.18, 0.02), put(s, 0.18, 0.02), 0.14, 0.38, OAK, -9, show);
 };
-/** A hut stands before the ice does: on legs in the water, with its shutters closed until people skate. */
 const hut = (h: Heap, put: Place, tone: number, open: boolean) => {
   const [long, deep, high] = rules.winter.hut,
     l = long / 2,
@@ -165,7 +163,6 @@ const pole = (h: Heap, put: Place) => {
   const { along, high } = rules.winter.flag;
   beam(h, put(along - 0.05, 0, 0), put(along + 0.05, 0, 0), 0.1, high, OAK, -9, FROST);
 };
-/** What one bumps into at a hut. */
 export const wallsAt = (n: Stop): Post[] => {
   const {
       huts,
@@ -179,7 +176,6 @@ export const wallsAt = (n: Stop): Post[] => {
     return { x, y, r: deep / 2 };
   });
 };
-/** And on the ice around it: fires with their seats, and benches. */
 export const postsAt = (n: Stop): Post[] => {
   const { benches, fire } = rules.winter,
     p = placed(n),

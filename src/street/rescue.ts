@@ -5,7 +5,6 @@ export type Truck = keyof typeof rescue.kinds;
 export type Sort = "hurt" | "fire";
 type Lamps = readonly [number, number, number][];
 const rows = Object.entries(rescue.kinds) as [Truck, (typeof rescue.kinds)[Truck]][];
-/** The lamps on the roof of anything with a siren. */
 export const lampsOf = (model: string): Lamps =>
   ((rescue.kinds as Partial<Record<string, { lamps: number[][] }>>)[model] ?? manners.patrol).lamps as unknown as Lamps;
 export const truckFor = (sort: Sort): Truck => rows.find(([, row]) => row.for === sort)![0];
@@ -14,13 +13,11 @@ interface Spot {
   x: number;
   y: number;
 }
-/** Somebody who lies there, or something that burns. */
 export interface Need extends Spot {
   of: object;
   sort: Sort;
   since: number;
 }
-/** For whom somebody is called now: whoever has waited longest, when nobody is on the way there already and not too many are out. */
 export const calledFor = <N extends Need>(
   needs: readonly N[],
   out: readonly (Spot & { sort: Sort })[],
@@ -47,7 +44,6 @@ interface Road {
   at: readonly number[];
   rank: number;
 }
-/** The nearest place on a road, how far along it lies, and on which side of the road the spot is: 1 on its left. */
 export const nearest = (
   ways: readonly Road[],
   ids: Iterable<number>,
@@ -79,7 +75,6 @@ export const nearest = (
 const SHARP = -0.75,
   WRONG = 25,
   STEP = 20;
-/** The streets that lead to a place, and how far along the first of them one starts: at least `from` metres away and where `starts` allows it. Nobody turns round on the way. */
 export const leads = (
   ways: readonly Road[],
   arms: ReadonlyMap<number, readonly number[]>,
@@ -152,7 +147,6 @@ export const leads = (
 const LIES = 0.9,
   BESIDE = 0.72,
   APART = 0.42;
-/** Where a helper works and what he looks at: on both sides of whoever lies there, or before a fire on the side where the truck stands, `room` metres from it. */
 export const placeOf = (
   { x, y, face, room }: Spot & { face: number; room: number },
   sort: Sort,
@@ -167,5 +161,4 @@ export const placeOf = (
   const way = Math.atan2(from.y - y, from.x - x) + (k % 2 ? -APART : APART);
   return { at: { x: x + Math.cos(way) * room, y: y + Math.sin(way) * room }, sees: { x, y } };
 };
-/** Half of them can walk again; the others go along in the ambulance. */
 export const walksOff = (own: number): boolean => (own * 0.7548776662) % 1 < 0.5;

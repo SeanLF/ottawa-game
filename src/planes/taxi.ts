@@ -9,7 +9,6 @@ interface Pose {
   face: number;
   lift: number;
 }
-/** Whether something solid is at a place, so many metres over the ground and so wide around it. */
 export type Solid = (x: number, y: number, high: number, round: number) => boolean;
 export type Part = "nose" | "left wing" | "right wing" | "tail";
 export const PARTS: readonly Part[] = ["nose", "left wing", "right wing", "tail"];
@@ -39,7 +38,6 @@ const line = (
     return { ahead, aside, high, round, part: part(ahead) };
   });
 };
-/** What of each kind can touch something: nose, both sides of the body, tail, and the wings to their tips. */
 export const OUTLINES: readonly (readonly Point[])[] = KINDS.map(({ long, wing: [root, tip] }) => {
   const end = (ahead: number): Part => (ahead > 0 ? "nose" : "tail"),
     side = BODY - BLADE;
@@ -54,7 +52,6 @@ export const OUTLINES: readonly (readonly Point[])[] = KINDS.map(({ long, wing: 
     ]),
   ];
 });
-/** The bridges for the passengers, as the model of the terminal has them: from their free end to the house. */
 export const atBridge: Solid = (x, y, high, round) =>
   high < DECK &&
   bridges.some(([ax, ay, bx, by]) => {
@@ -63,7 +60,6 @@ export const atBridge: Solid = (x, y, high, round) =>
       k = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy)));
     return Math.hypot(x - ax - k * dx, y - ay - k * dy) < BRIDGE + round;
   });
-/** Another plane on the ground, body and wings. */
 export const atPlane =
   ({ kind, x, y, way }: { kind: number; x: number; y: number; way: number }): Solid =>
   (a, b, high, round) => {
@@ -80,10 +76,8 @@ const touches = ({ ahead, aside, high, round }: Point, { x, y, face, lift }: Pos
     s = Math.sin(face);
   return solid(x + c * ahead - s * aside, y + s * ahead + c * aside, lift + high, round);
 };
-/** The first part that would touch something in the new place and did not in the old one: what stands in something already may always get out. */
 const meets = (kind: number, from: Pose, to: Pose, solid: Solid): Part | null =>
   OUTLINES[kind].find((p) => touches(p, to, solid) && !touches(p, from, solid))?.part ?? null;
-/** One step along the ground or through the air. What meets something stays where it was, and stands. */
 export const taxied = (
   kind: number,
   x: number,
@@ -105,12 +99,10 @@ export const taxied = (
 const GENTLE = 1.5,
   LEAST = 0.12,
   MUCH = 0.6;
-/** How broken it is after a touch, from 0 to 1. Slower than a man walks it leaves no mark; from `CRASH` on it is a wreck at once, and dents add up to one. */
 export const dented = (had: number, v: number): number => {
   const fast = Math.abs(v);
   return fast < GENTLE ? had : fast >= CRASH ? 1 : Math.min(1, had + LEAST + (fast / CRASH) ** 2 * MUCH);
 };
-/** Where he can stand beside it when he gets out, the door first. */
 export const exits = (kind: number, x: number, y: number, face: number): { x: number; y: number }[] => {
   const c = Math.cos(face),
     s = Math.sin(face),

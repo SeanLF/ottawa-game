@@ -28,10 +28,10 @@ interface Stood {
   form: Form | null;
   asked: boolean;
   boards: Board[] | null;
-  tops: Field | null /** What its houses cover: large ones reach into the next block. */;
+  tops: Field | null;
   over: Box;
   now: THREE.Group | null;
-  next: THREE.Group | null /** Neighbour blocks that were not there yet when its houses were read: a side towards them counted as free. */;
+  next: THREE.Group | null;
   lacks: Map<string, [i: number, j: number]>;
 }
 const meshed = ({ index, parts }: Packed, material: THREE.Material, shadow: boolean) => {
@@ -46,7 +46,6 @@ const meshed = ({ index, parts }: Packed, material: THREE.Material, shadow: bool
   m.receiveShadow = true;
   return m;
 };
-/** Metres from the middle of a side to the street in front of it, or null when there is none or another house stands between. */
 const streetAt = (
   { a, b }: Side,
   near: (x: number, y: number) => Kerb | null,
@@ -79,7 +78,6 @@ const alike = (a: Site[], b: Site[]): boolean =>
   a.length === b.length &&
   a.every((s, k) => String(s.shut) === String(b[k].shut) && String(s.street) === String(b[k].street));
 
-/** Houses in the manner of photographs: in Today they stand in place of the plain walls of their block. `together` lets the parts of one group appear in the same moment. */
 export const houses = (
   scene: THREE.Scene,
   {
@@ -183,7 +181,6 @@ export const houses = (
     up.set(key, s);
     tell({ key, turn: s.turn, sites: s.sites, shops: block.signs, aged: "homes" in block });
   };
-  /** A neighbour has come: the houses beside it are read once more, and built again only when a side of them is no longer free. */
   const late = ({ lacks }: Stood): boolean => {
     for (const [i, j] of lacks.values()) if (blockAt(i, j)) return true;
     return false;
@@ -198,7 +195,6 @@ export const houses = (
         return;
       }
   };
-  /** Every frame: at most one new block is read and at most one is ordered from the worker, the nearest first. */
   const show = (blocks: ReadonlyMap<string, Block>, x: number, y: number, lift = 0) => {
     for (const [key, s] of up)
       if (emptied(s.block, blocks.get(key))) {
@@ -240,7 +236,6 @@ export const houses = (
       tell({ key, turn: s.turn, form });
     }
   };
-  /** Is this a place at the front of such a house? Its awnings are the ones in its row, so the signs hang none. */
   const at = (x: number, y: number) => {
     return [...up.values()].some(
       ({ over, sites }) =>
@@ -256,7 +251,6 @@ export const houses = (
         ),
     );
   };
-  /** Where the names of a block can stand on its houses, or null while that is not known yet. */
   const boards = (i: number, j: number) => {
     const b = blockAt(i, j),
       s = up.get(`${i},${j}`);
@@ -275,7 +269,6 @@ export const houses = (
       spare ? (tablet.housesMax as Form) : "deep",
     );
   };
-  /** The height of the roof that is drawn at a place, over the sea, or null where none of these houses is. */
   const top = (x: number, y: number): number | null => {
     let best: number | null = null;
     for (const { over, tops } of up.values()) {
@@ -284,7 +277,6 @@ export const houses = (
     }
     return best;
   };
-  /** The house in whose outline a place is, of any kind, by its number in OpenStreetMap, or null. */
   const here = (x: number, y: number): number | null => {
     const i = Math.floor(x / CELL),
       j = Math.floor(y / CELL);
@@ -301,10 +293,9 @@ export const houses = (
     boards,
     top,
     here,
-    /** Are the houses of this block in the scene in the version for the player's distance, shown or not? Not while they still have to be read again beside a neighbour that has come. */ state,
-    /** Was this house read off a photograph? */ has: (own: number) => byOwn.has(own) || stationOf(own) !== null,
-    /** Is this house drawn here, from its own photograph or from those of its neighbours? */ draws: (lot: Lot) =>
-      lot.row !== undefined || byOwn.has(lot.own) || learns(lot, taught, stood(lot.own)),
+    state,
+    has: (own: number) => byOwn.has(own) || stationOf(own) !== null,
+    draws: (lot: Lot) => lot.row !== undefined || byOwn.has(lot.own) || learns(lot, taught, stood(lot.own)),
     up,
     list,
   };

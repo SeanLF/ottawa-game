@@ -29,7 +29,6 @@ export interface Rails extends Pick<Raw, "routes" | "signs" | "stops" | "paths" 
   edges: number[];
   stations: Station[];
 }
-/** What the buses have for the trains: the clock of the next step, and the cabin he sits in. */
 interface Shared {
   clockIn: (dt: number) => number;
   cabin: Cabins;
@@ -45,12 +44,11 @@ interface Train {
   seen: number;
   seed: number;
   load: number;
-  boxes: Box[] /** It has moved already in this frame. */;
+  boxes: Box[];
   moved: boolean;
 }
 const { train: how } = rules,
   { tyre } = kinds.train;
-/** How high a platform is over the rails, and how long he may need to get in. */
 const STAGE = 0.35,
   BOARDS = 3.5;
 const PLACES: Place[] = [],
@@ -139,7 +137,6 @@ export const trains = async (
   const tunnels = tubes(scene),
     names = raw.stops.map(([, , name]) => said(name)),
     shut = raw.stops.map(([, , name]) => raw.stations.some((s) => s.name === name && s.under));
-  /** The stop where it stands, unless it is underground: there is no platform to go to yet, so its doors stay shut. */
   const doorOf = ({ trip, now }: Train): number =>
     now.stop < 0 || shut[trip.stops[now.stop]] ? 0 : now.door * (Math.sign(raw.edges[trip.stops[now.stop]]) || 1);
   const moves = (t: Train, now: number, dt: number): void => {
@@ -173,7 +170,6 @@ export const trains = async (
         : Math.max(0, t.brake - dt * 5);
   };
   const HIS: Place[] = [];
-  /** A train as he rides along on it. */
   const carrier = (t: Train): Carrier => {
     const { trip, path, seed, load } = t,
       stops = trip.stops,

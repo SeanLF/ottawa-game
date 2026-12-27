@@ -6,7 +6,6 @@ import { bodyOf, half, keptOf } from "../people/body.ts";
 import { MINE } from "../people/mine.ts";
 import takes from "./jumps.json" with { type: "json" };
 
-/** Recorded jumps, falls and landings put on his body: how each bone is turned in every picture and where his hips are, so that jumper.ts can mix them. Run: node src/player/jumps.ts <folder of the models> <folder of the recordings> */
 const [out, from] = process.argv.slice(2),
   NAME = "me-jumps-1";
 for (const file of [`${NAME}.json`, `${NAME}.bones`])
@@ -24,7 +23,6 @@ const body = bodyOf(MINE.person),
   });
 const round = (list) => list.map((q) => +q.toFixed(4));
 const put = onto(body);
-/** One picture on his body. */
 const posed = (p, own, middle, lift) => {
   const now = put(p, own, middle, lift);
   return {

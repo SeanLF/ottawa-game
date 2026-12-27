@@ -7,7 +7,6 @@ import { cell } from "./pose.ts";
 import { facing } from "./stance.ts";
 
 const flat = ({ elements: e }) => [e[0], e[4], e[8], e[12], e[1], e[5], e[9], e[13], e[2], e[6], e[10], e[14]];
-/** How much of a bow a bone takes part in; the legs do not. */
 const UPPER = [
   [/^spine_01/, 0.3],
   [/^spine_02/, 0.5],
@@ -20,7 +19,6 @@ const at = (row, k) => new Matrix4().set(...row.slice(k * 12, k * 12 + 12), 0, 0
       .makeTranslation(spot)
       .multiply(new Matrix4().makeRotationFromQuaternion(turn))
       .multiply(new Matrix4().makeTranslation(spot.clone().negate()));
-/** The same step with the body bent from the hips up. `u` runs from 0 to 1 over the clip. */
 const bowed = (row, body, kept, { nod, roll, sways, head }, u) => {
   const names = kept.map((k) => body.names[k]),
     joint = (name) => body.rest[body.names.indexOf(name)].clone().applyMatrix4(at(row, names.indexOf(name))),
@@ -44,7 +42,6 @@ const bowed = (row, body, kept, { nod, roll, sways, head }, u) => {
   });
   return out;
 };
-/** Writes a lesson of movements for each sort of skeleton. Grown people keep their own walk and stand and only the arms change; a walk that is `turned` runs from its end to its beginning, for whoever goes backwards. What `made` lists is drawn anew, frame by frame, for the children or for the grown people. */
 export const lesson = (name, folk, out, holds, made = {}, drawn = null, who = "children") => {
   const read = (file) => JSON.parse(readFileSync(`${folk}/${file}.json`, "utf8")),
     sorts = {},

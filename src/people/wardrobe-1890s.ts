@@ -5,11 +5,9 @@ import { lighter, winter } from "./coats.ts";
 import { io } from "./source.ts";
 import table from "./wardrobe.json" with { type: "json" };
 
-/** Everybody's clothes in the 1890s, light and for the cold: `node src/people/wardrobe-1890s.ts <grow/folk> <models/folk> [id…]`. */
 const [to, ...only] = process.argv.slice(3),
   write = writer(io, true),
   { people } = table.olden;
-/** The row for the tailor. */
 export const outfit = (id, cold) => {
   const own = people[id],
     child = /Child/.test(id);

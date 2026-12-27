@@ -4,7 +4,6 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { KINDS } from "../green/kinds.ts";
 
-/** node src/wild/trunks-bake.ts: follows the trunk of each tree model upwards and writes where its middle is and how thick it is, for squirrels to cling to. Again whenever a tree model changes. */
 const STEP = 0.05,
   TOP = 0.35,
   SLICE = 0.03,

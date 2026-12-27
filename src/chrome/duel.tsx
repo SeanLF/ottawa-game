@@ -2,13 +2,12 @@ import { cn } from "cn";
 import { Keys, Sf } from "./glyphs";
 import { bind, useView } from "./view";
 
-/** What the fight in the air shows. Where the marks stand moves with every frame, so it does not go through here (see air/marks.ts). */
 export interface Duelling {
   lock: "none" | "takes" | "on";
   missiles: readonly [now: number, of: number];
-  flares: readonly [now: number, of: number] /** Which wave of how many, when there is more than one. */;
-  wave: readonly [now: number, of: number] | null /** One is after him. */;
-  warned: boolean /** Nobody may shoot here. */;
+  flares: readonly [now: number, of: number];
+  wave: readonly [now: number, of: number] | null;
+  warned: boolean;
   quiet: boolean;
 }
 const Row = ({

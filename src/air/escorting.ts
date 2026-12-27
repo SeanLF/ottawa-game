@@ -43,11 +43,10 @@ const guns = (far: number): void =>
 export interface Air {
   seen: boolean;
   arrows: number[];
-  spots: { x: number; y: number }[] /** He came down at the airport with them beside him: the police wait there. */;
+  spots: { x: number; y: number }[];
   waits: boolean;
 }
 const QUIET: Air = { seen: false, arrows: [], spots: [], waits: false };
-/** The two fighters that come after a stolen plane. The planes draw them and give them their sound. */
 export const escorting = (site: Site, won: (leaves: number) => void) => {
   const { scene } = site.view ?? {},
     top = site.above?.top ?? site.ground,
@@ -60,11 +59,9 @@ export const escorting = (site: Site, won: (leaves: number) => void) => {
     waits = false;
   const duel = fighting(site, () => (scene ? (shots ??= tracers(scene)) : null), won);
   return {
-    /** He has just taken the plane that he sits in, and it is not his. */
     steals: (): void => {
       stolen = jet.now?.id ?? null;
     },
-    /** `on`: whether anybody comes for him at all, in this city, at his age and in this game. */
     step: (
       dt: number,
       { on, z, leaves, vx, vy }: { on: boolean; z: number; leaves: number; vx: number; vy: number },
@@ -232,7 +229,6 @@ export const escorting = (site: Site, won: (leaves: number) => void) => {
       };
     },
     hint: duel.hint,
-    /** For whoever checks it. */
     duel: duel.now,
     now: (): { state: Escort; wings: readonly Wing[]; stolen: number | null } => ({ state, wings, stolen }),
   };

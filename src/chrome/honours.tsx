@@ -74,7 +74,6 @@ const About = ({ f, at }: { f: Feat; at?: number }) => {
     </Panel>
   );
 };
-/** Everything there is to earn, by what it is about. What he has is in colour. */
 export const Honours = ({ inside }: { inside: Inside }) => {
   const won = useWon(),
     about = useView("about"),

@@ -2,7 +2,6 @@ import * as THREE from "three";
 import { LEAF } from "../taking/livery.ts";
 import { box, hull, quad, type Shape, type Tone } from "./boats";
 
-/** How deep it lies in the water, and where its two lights are: ahead, up and to the right. */
 export const DEEP = 0.2,
   LAMPS: [number, number, number][] = [
     [-1.95, 2.02, -0.32],
@@ -15,7 +14,6 @@ const NAVY: Tone = [0.012, 0.03, 0.095],
   GLASS: Tone = [0.12, 0.17, 0.2],
   SIDES = 8,
   ROUND = 0.27;
-/** One inflated side, from the stern to the bow, with a yellow stripe under the letters. */
 const tube = (h: Shape, side: number): void => {
   const line = [-2.75, -1.5, -0.25, ...Array.from({ length: 10 }, (_, k) => k)].map(
     (v, n): [number, number, number] => {
@@ -47,7 +45,6 @@ const tube = (h: Shape, side: number): void => {
       );
   quad(h, rings[0], NAVY);
 };
-/** The open boat of the police, from its keel up. */
 export const cutter = (h: Shape): void => {
   hull(h, { long: 5.3, wide: 1.6, deep: 0.38, lift: 0.22, blunt: 0.8, full: 3 }, COAL, GREY, COAL);
   tube(h, 1);
@@ -75,7 +72,6 @@ export const cutter = (h: Shape): void => {
   box(h, [-3.15, -0.19, 0.55], [-2.68, 0.19, 1.12], COAL);
   box(h, [-3.02, -0.07, -0.3], [-2.84, 0.07, 0.55], COAL);
 };
-/** The word and a plain maple leaf, for both sides. */
 export const letters = (): THREE.Mesh => {
   const c = document.createElement("canvas"),
     g = c.getContext("2d"),

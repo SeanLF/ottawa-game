@@ -6,7 +6,6 @@ import models from "../placed/models.json" with { type: "json" };
 import placed from "../placed/rows.json" with { type: "json" };
 import { postsOf } from "../placed/rows.ts";
 
-/** The real street as a festival has to know it: walls, everything that stands there as circles, what is paved, and the height of the ground. */
 export const CELL = 128;
 const floats = (text) => {
   const b = Buffer.from(text, "base64"),

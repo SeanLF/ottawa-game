@@ -3,7 +3,6 @@ import type { Triple } from "./gun";
 
 const MOST = 64,
   OFF = 0.006;
-/** What a mark sticks to when that moves on or falls: a car or a thing of the street, by its place and its way. */
 export interface Bearer {
   x: number;
   y: number;
@@ -12,7 +11,6 @@ export interface Bearer {
   dy: number;
   gone?: () => boolean;
 }
-/** Marks that stay where something was hit; the oldest goes when there are too many. Places are east, north, up. */
 export const marks = (scene: THREE.Scene) => {
   const sheet = new THREE.PlaneGeometry(1, 1),
     paint = new THREE.ShaderMaterial({
@@ -64,14 +62,7 @@ if (chip < 0.01) discard; gl_FragColor = vec4(mix(vTint.rgb * 1.9 + 0.08, vTint.
   };
   return {
     all,
-    put: (
-      place: Triple,
-      normal: Triple,
-      wide: number,
-      [r, g, b]: Triple,
-      to: Bearer | null = null,
-      /** Seconds until it is as wide as that. */ slow = 0,
-    ): void => {
+    put: (place: Triple, normal: Triple, wide: number, [r, g, b]: Triple, to: Bearer | null = null, slow = 0): void => {
       if (wide <= 0) return;
       const k = next,
         spin = Math.random() * 6.28,
@@ -98,7 +89,6 @@ if (chip < 0.01) discard; gl_FragColor = vec4(mix(vTint.rgb * 1.9 + 0.08, vTint.
         });
       }
     },
-    /** What spreads, by the clock of the page. */
     spread: (t: number): void => {
       for (let q = grows.length - 1; q >= 0; q -= 1) {
         const o = grows[q];

@@ -39,7 +39,7 @@ export const box = (
 };
 export const hull = (h: Shape, form: Hull, out: Tone, inner: Tone, rim: Tone) => {
   const r = ribs(form);
-  if (form.blunt) quad(h, r[0], out); // a stern that is cut off is closed with a board
+  if (form.blunt) quad(h, r[0], out);
   for (let i = 1; i < r.length; i += 1)
     for (let j = 1; j < r[i].length; j += 1) {
       const [a, b, c, d] = [r[i - 1][j - 1], r[i][j - 1], r[i][j], r[i - 1][j]],
@@ -99,7 +99,6 @@ export const floor = (h: Shape, form: Hull, z: number, tone: Tone) => {
       );
   }
 };
-/** How far a bench at a place and height reaches to each side without going through the hull. */
 const inside = (form: Hull, x: number, z: number): number => {
   const all = ribs(form, 60),
     r = all.reduce((a, b) => (Math.abs(b[0][0] - x) < Math.abs(a[0][0] - x) ? b : a)),
@@ -114,7 +113,6 @@ const CEDAR: Tone = [0.36, 0.19, 0.085],
   YELLOW: Tone = [0.62, 0.36, 0.06],
   GLASS: Tone = [0.1, 0.15, 0.16],
   DARK: Tone = [0.06, 0.06, 0.06];
-/** Where the locks of the rowboat are, from the same rows as its oars. */
 const oars = { at: strokes.rowing.seat[0] - strokes.rowing.rest[0][6], lock: strokes.rowing.rest[0][4] };
 const shapes: Record<string, (h: Shape) => void> = {
   "police-boat": (h) => {
@@ -195,7 +193,6 @@ const shapes: Record<string, (h: Shape) => void> = {
       }
   },
 };
-/** The coat of everything here that is made of `box` and `quad`. */
 export const coat = patch(
   new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, side: THREE.DoubleSide }),
   "boat",
@@ -204,7 +201,6 @@ export const coat = patch(
   "",
   { color_fragment: "ploughed = 1.0;" },
 );
-/** A shape as a geometry of flat faces, each with its colour. */
 export const solid = (draw: (h: Shape) => void): THREE.BufferGeometry => {
   const h: Shape = { at: [], tone: [], index: [] };
   draw(h);

@@ -4,7 +4,6 @@ import { Matrix4, Quaternion, Vector3 } from "three";
 import { bodyOf, keptOf } from "../people/body.ts";
 import { rig } from "../people/pose.ts";
 
-/** Writes how he holds himself in the air, as the turn of each joint, so that `limbs.ts` can mix them: `node src/fly/stances.ts <folk folder>`. Metres in his own frame: x to his left, y up along his body, z out of his chest. */
 const [folk] = process.argv.slice(2),
   body = bodyOf("Male_Adult_08"),
   { rest, start, grip, foot, arm } = rig(body),
@@ -23,16 +22,11 @@ const v = (x, y, z) => new Vector3(x, y, z),
   },
   pitch = (deg) => about(deg, 0, 0),
   of = (name) => body.names.indexOf(name);
-/** The kept bone that carries this one. */
 const above = (k) => {
     for (let p = body.parents[k]; p >= 0; p = body.parents[p]) if (ids.includes(p)) return ids.indexOf(p);
     return -1;
   },
   parents = ids.map(above);
-/**
- * One stance. `hips`: where they are; `low` and `chest`: how the pelvis and the top of the back are turned, in degrees about x, y, z; `gaze`: the head, against the whole body.
- * An arm: `way` from the shoulder and how far it is stretched, `fingers`, `thumb` side and `elbow`; `shrug` lifts the shoulder. A leg: where the ankle is against the hip, `toes` down in degrees, `knee`.
- */
 const stance = ({ hips = [0, 0.895, 0], low = [0, 0, 0], chest, gaze, l, r, fists = [0, 0] }) => {
   const now = start(),
     from = about(...low),
@@ -81,7 +75,6 @@ const taken = (turn, hips) => ({
     (parents[k] < 0 ? turn[b].clone() : turn[ids[parents[k]]].clone().invert().multiply(turn[b])).normalize().toArray(),
   ),
 });
-/** The first moment in which he simply stands, from the file that the page walks with. */
 const standing = () => {
   const {
       acts: {
@@ -139,7 +132,6 @@ const all = {
     },
     r: { arm: { ...up, way: [-0.1, 1, 0.2], reach: 0.98 }, leg: { ankle: [0.02, -0.9, -0.24], toes: 64 } },
   }),
-  /** The same for his own eyes: the elbow out to the side and the fist low in front of him, where he sees it past the sleeve. */
   leads: stance({
     low: [2, 0, -3],
     chest: [-17, -10, -10],
@@ -154,7 +146,6 @@ const all = {
       leg: { ankle: [0.02, -0.9, -0.24], toes: 64 },
     },
   }),
-  /** Both fists for his own eyes, at full speed. */
   pierces: stance({
     low: [2, 0, 0],
     chest: [-13, 0, 0],
@@ -297,7 +288,6 @@ const all = {
     },
   }),
 };
-/** Where the fingers begin, which way they point and where the palm looks, for each hand of the resting body: with it the shader closes a fist. */
 const hands = SIDES.flatMap(([s, sign]) => {
   const at = rest(`middle_01_${s}`),
     f = rest(`middle_03_${s}`).clone().sub(at).normalize(),

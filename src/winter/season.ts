@@ -4,7 +4,6 @@ export const uSeason = { value: { x: 0, y: 0, z: 0, w: 0 } },
   uGarden = { value: { x: 0, y: 0, z: 0, w: 0 } },
   uNight = { value: 0 },
   uWet = { value: 0 };
-/** Set by src/day: hours each kind of shop still stays open (below 0: shut since), and the share of offices and of homes with a light on. */
 export const uShut = { value: new Float32Array(12).fill(12) },
   uLit = { value: new Float32Array([1, 1]) };
 export const install = () => {

@@ -1,6 +1,5 @@
 import type { Lie, Motion, Wish } from "./move.ts";
 
-/** What makes a car a car. `launch`: the most its tyres push, m/s². `power`: watts for each kilogram. `grip`: the most a tyre holds sideways, m/s². `base`: metres from axle to axle. `lock`: how far the front wheels turn, in radians. */
 export interface Engine {
   launch: number;
   power: number;
@@ -25,17 +24,13 @@ const G = 9.81,
   WASH = 0.1,
   CRAWL = 0.4,
   STUNNED = 0.55;
-/** A slide that the hand brake began goes on while he keeps his foot down and steers: from this much slide, at this gas and this speed. `ANGLE`: how far the nose may point into the bend, in radians; there it stops turning in, so he drifts and does not spin. */
 const SLIDE = { from: 0.16, gas: 0.4, speed: 6, side: 0.12, hold: 2.7, turns: 2.3 },
   ANGLE = 0.85;
 const share = (rate: number, dt: number): number => 1 - Math.exp(-rate * dt),
   within = (v: number, most: number): number => Math.max(-most, Math.min(most, v));
-/** Near its top speed the same stick bends less, or a highway would feel like ice skates. */
 const calm = (top: number, v: number): number => 1 - STEADY * Math.min(1, Math.abs(v) / top) ** 2;
-/** How far the wheels turn with the stick fully over: all the way at a walk, and at speed as far as the tyres can hold. */
 export const locked = ({ lock, base, grip, top }: Engine, v: number): number =>
   Math.min(lock, Math.atan((base * grip * OVER * calm(top, v)) / Math.max(v * v, 0.01)));
-/** The single-track model of racing games: two axles, front wheels that steer, and tyres that hold only so much. What they cannot hold slides. */
 export const drive = (e: Engine, m: Motion, w: Wish, { slope }: Lie, dt: number): void => {
   m.jolt = Math.max(0, m.jolt - dt / STUNNED);
   const c = Math.cos(m.face),
@@ -48,7 +43,6 @@ export const drive = (e: Engine, m: Motion, w: Wish, { slope }: Lie, dt: number)
     gas = dead ? 0 : w.go,
     stop = w.brake,
     air = e.power / e.top ** 3;
-  /** How much of the tyres the bend uses: what it takes, the engine does not get. */
   const bend = m.drift > SLIDE.from ? 0 : Math.min(1, Math.abs(m.sway * was) / e.grip);
   let v = was;
   if (gas > 0 && v > -0.2) v += gas * (1 - BENT * bend) * Math.min(e.launch, e.power / Math.max(fast, 1)) * dt;

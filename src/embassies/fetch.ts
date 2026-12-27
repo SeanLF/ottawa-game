@@ -27,7 +27,6 @@ const frame = z
     toLngLat: z.tuple([z.number(), z.number(), z.number(), z.number()]),
   })
   .parse(await (await fetch(`${backend}/frame`)).json());
-// Replay the captured response without spending another Overpass request.
 const raw: unknown = process.argv.includes("--replay")
   ? JSON.parse(await readFile(new URL("osm.json", base), "utf8"))
   : await (

@@ -27,12 +27,7 @@ interface Baked {
 export interface Passengers {
   name: (pose: Place, seed: number) => string;
   begin: () => void;
-  put: (
-    place: THREE.Matrix4,
-    pose: Place,
-    seed: number,
-    /** It is what he rides along in himself. */ mine: boolean,
-  ) => void;
+  put: (place: THREE.Matrix4, pose: Place, seed: number, mine: boolean) => void;
   end: () => void;
 }
 const MOST = 420,
@@ -93,7 +88,6 @@ if (vGarb > ${PIECE.screen - 0.5}) diffuseColor.rgb = vec3(0.30, 0.42, 0.55) * (
   };
   return m;
 };
-/** Somebody of the full crowd on his seat: which body, in which pose, and what he wears. */
 interface Rider extends Near {
   place: THREE.Matrix4;
   who: number;
@@ -171,7 +165,6 @@ export const passengers = async (scene: THREE.Scene): Promise<Passengers> => {
     cold = 0,
     asked = "",
     folk: { crowd: Company; kinds: number[]; first: number[]; held: ReturnType<typeof phones> } | null = null;
-  /** Everybody close by, in entries that are used again and again; `full` are those who were drawn as people of the street in the frame before. */
   const pool: Rider[] = [],
     near: Rider[] = [],
     act = [0, 1, 0, 0],
@@ -211,7 +204,6 @@ export const passengers = async (scene: THREE.Scene): Promise<Passengers> => {
     );
     used += 1;
   };
-  /** He breathes a little and looks about, as the baked one does. */
   const real = (r: Rider, fine: boolean, { crowd: people, kinds, first, held }: NonNullable<typeof folk>): void => {
     const t = uni.uT.value,
       still = r.pose === "drive" ? 0 : 1,
@@ -290,7 +282,6 @@ export const passengers = async (scene: THREE.Scene): Promise<Passengers> => {
       else plain(r);
     },
     end: () => {
-      // every kind of bus says when it is done, and the first one speaks for all
       if (folk && open) {
         folk.held.begin();
         next.clear();

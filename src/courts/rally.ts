@@ -93,7 +93,6 @@ export const placeOf = ({ from, to, at, go, roll }: Arc, t: number): Three => {
     q = roll ? s - (s * s) / (2 * long) : s;
   return [at[0] + go[0] * q, at[1] + go[1] * q, roll ? at[2] : at[2] + go[2] * s - (G * s * s) / 2];
 };
-/** The flight of a ball that goes over the net, bounces once in the court and comes down to the next contact. The flattest one that clears. */
 const flight = (
   from: Three,
   to: Three,
@@ -133,7 +132,6 @@ const flight = (
   }
   return null;
 };
-/** What a ball does when nobody hits it: it bounces lower and lower, comes back from the fence and rolls out. */
 const settle = (from: Arc, { ends, sides }: Court, { ball, bounce, slide }: Ball): Arc[] => {
   const out: Arc[] = [];
   let at = placeOf(from, from.to),
@@ -171,7 +169,6 @@ const settle = (from: Arc, { ends, sides }: Court, { ball, bounce, slide }: Ball
   return out;
 };
 const turned = (side: number, [left, ahead]: Point): Point => [-side * ahead, -side * left];
-/** Where the feet stand at the contact, when the ball is met at this place. */
 const feet = ({ side, swings }: Player, how: Swing, spot: Three): Point => {
   const { at } = swings[how],
     [u, v] = turned(side, [at[0], at[2]]);
@@ -350,7 +347,6 @@ const closes = (m: Match, from: number, chance: () => number): void => {
 };
 const nearest = (p: Player, at: Point, spot: [number, number]): Swing =>
   (spot[1] - at[1]) * -p.side < 0.1 ? "forehand" : "backhand";
-/** A ball for the person at the keys: a slow one that comes down a step to the side of where they stand. */
 const meets = (m: Match, hit: Hit, you: Player, chance: () => number): void => {
   const { court, ball, ways } = m,
     half = court.wide / 2,
@@ -372,7 +368,6 @@ const meets = (m: Match, hit: Hit, you: Player, chance: () => number): void => {
   }
   throw new Error("no way to the player");
 };
-/** One stroke: the hitter sends the ball, somebody on the other side runs to meet it, or the point ends. */
 const stroke = (m: Match, chance: () => number, aim?: number): void => {
   const { court, ball, ways, next: hit } = m,
     hitter = m.players[hit.who],
@@ -517,12 +512,10 @@ export const advance = (m: Match, t: number, chance: () => number): void => {
     if (k > 0) p.legs.splice(0, k);
   }
 };
-/** The ball in play now, or the last one where it came to rest. */
 export const ballAt = (m: Match, t: number): Three | null => {
   const arc = m.arcs.findLast((a) => a.from <= t);
   return arc ? placeOf(arc, t) : null;
 };
-/** How many of the courts are played on at this time, from 0 to 1. */
 export const share = (
   { months, hours, dark, wet }: { months: number[]; hours: number[]; dark: number; wet: number },
   month: number,
@@ -537,7 +530,6 @@ export const share = (
   return hours[k] + (hours[(k + 1) % 24] - hours[k]) * t;
 };
 
-/** Somebody at the keys takes one side of the court. Whoever stood there leaves it, and the others feed the balls. */
 export const joins = (m: Match, side: 1 | -1, at: Point, t: number): void => {
   const others = m.players.filter((p) => p.side !== side),
     half = m.court.wide / 2;
@@ -553,7 +545,6 @@ export const joins = (m: Match, side: 1 | -1, at: Point, t: number): void => {
 };
 const REACH = 1.9,
   SOON = 0.26;
-/** A swing of the person at the keys: it meets the ball when that comes within reach in the next quarter of a second. Gives the moment, or null for a swing at the air. */
 export const swings = (m: Match, t: number, aim: number, chance: () => number): Hit | null => {
   const who = m.players.findIndex((p) => p.you),
     you = m.players[who];

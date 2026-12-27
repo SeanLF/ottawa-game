@@ -5,7 +5,6 @@ import type { Spot, Tint } from "./shell.ts";
 const ROWS = 3,
   THICK = 0.07,
   GREY = (v: number): Tint => [v, v, v];
-/** A roof of glass over a room, like that of a winter garden: ribs climb from all four walls to a ridge along the middle, `bay` metres apart, with bars across them and the sky behind. */
 export const glasshouse = (
   kit: Kit,
   [x0, y0, x1, y1]: readonly [number, number, number, number],

@@ -7,12 +7,12 @@ import { lookOf, type Style } from "./style.ts";
 import type { Tint } from "./shell.ts";
 
 const SIDE = 768,
-  /** Rows of a picture that are read in one bite. */ ROWS = 96,
+  ROWS = 96,
   FULL = 2.4,
   GRID = 3,
   SHOP = 0.46,
   UNDER = 0.24,
-  /** So many pools are painted in one bite. */ MANY = 24;
+  MANY = 24;
 const css = (t: Tint, a: number) => `rgba(${t.map((v) => Math.round(v * 255)).join(",")},${a})`;
 const read = `
 uniform highp sampler2DArray uGlow; uniform vec4 uGlowBox; uniform vec2 uGlowRise; uniform vec3 uGlowDay; uniform float uAfterHours;
@@ -24,7 +24,6 @@ vec3 glowAt(vec3 at, vec3 n) {
   float pool = smoothstep(0.22, 0.65, g.r);
   return mix(normal, vec3(0.14, 0.13, 0.12) + pool * vec3(0.34, 0.24, 0.14), uAfterHours);
 }`;
-/** The light of the halls, painted once per floor: pools under the lamps, light from the shop windows, daylight under the skylights, darker edges. */
 export const glow = (plan: Plan) => {
   const xs = plan.outline.flat().map((p) => p[0]),
     ys = plan.outline.flat().map((p) => p[1]),
@@ -99,7 +98,6 @@ export const glow = (plan: Plan) => {
       g.stroke();
     }
   };
-  /** A canvas draws only when it is read, and then all at once. */
   const dried = (g: CanvasRenderingContext2D): void => {
     g.getImageData(0, 0, 1, 1);
   };

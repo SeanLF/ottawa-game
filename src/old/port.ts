@@ -55,7 +55,6 @@ const many = (name: Made, list: readonly THREE.Matrix4[]): THREE.InstancedMesh =
   m.computeBoundingSphere();
   return Object.assign(m, { name: `harbour ${name}`, receiveShadow: true });
 };
-/** Where a man is who goes to and fro over `long` metres and waits a moment at each end. */
 const pacing = (long: number, now: number, from: number): { off: number; back: boolean; walks: boolean } => {
   const each = long / STEP + REST,
     t = (now + from * each * 2) % (each * 2),
@@ -63,7 +62,6 @@ const pacing = (long: number, now: number, from: number): { off: number; back: b
     part = Math.min(long, (t % each) * STEP);
   return { off: back ? long - part : part, back, walks: part < long };
 };
-/** The carts and the men at the wharves: loaded when he first comes near. */
 const crew = async (scene: THREE.Scene) => {
   const list = await fetch("/models/rides/drawn-1.json").then((r) => {
       if (!r.ok) throw new Error(`drawn-1.json ${r.status}`);
@@ -134,7 +132,6 @@ const crew = async (scene: THREE.Scene) => {
     });
   };
 };
-/** The trade of the canal basin in the 1890s: boats at the wharves, what they bring and take, and who works there. Made on his first visit to that time, hidden in the others. */
 export const harbour = (scene: THREE.Scene): ((now: number) => void) => {
   keepOut(
     solids.map((ring) => [...ring]),

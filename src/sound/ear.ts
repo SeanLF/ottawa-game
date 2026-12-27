@@ -1,7 +1,6 @@
 import { heard, out, tunes } from "./out.ts";
 import { CHECKS, pulse } from "./pulse.ts";
 
-/** What plays the songs: made once, because Safari lets only those play later that began inside a key press. */
 export interface Player {
   own: HTMLAudioElement;
   gain: GainNode;
@@ -15,19 +14,12 @@ let listens: ((heard: (yes: boolean) => void) => void) | null = null,
   players: Player[] = [],
   air: HTMLAudioElement | null = null,
   band: (Player & { side: StereoPannerNode }) | null = null;
-/** With `?still` in the address nothing sounds. */
 export const silent = (): boolean => new URLSearchParams(location.search).has("still");
-/** The one context of the page (each one costs a thread of its own), or `null` while the browser keeps it silent. What is asked for until then is dropped, or all of it would sound at once later. */
 export const ear = (): AudioContext | null => (c?.state === "running" ? c : null);
-/** A player that no song needs. */
 export const player = (): Player | null => (ear() && players.find(({ free }) => free)) || null;
-/** The live radio's element fallback; decoded streams use the context directly. */
 export const aerial = (): HTMLAudioElement | null => (ear() ? air : null);
-/** What plays the music of a stage in the city: a sound of the street, not of his radio. */
 export const stand = () => (ear() ? band : null);
-/** The page is hidden: nothing new begins. */
 export const away = (): boolean => document.hidden;
-/** A second of nothing. As a `data:` address of a few samples it stops the whole page in Safari 27, so it is a file of its own. */
 const nothing = (): string => {
   const rate = 8000,
     b = new ArrayBuffer(44 + rate),
@@ -52,9 +44,7 @@ const nothing = (): string => {
   new Uint8Array(b, 44).fill(128);
   return URL.createObjectURL(new Blob([b], { type: "audio/wav" }));
 };
-/** Without the type "playback" an iPhone keeps the whole page silent while it stands on silent, as it does with a ringtone. */
 const nav: Navigator & { audioSession?: { type: string } } = navigator;
-/** A finger that comes down allows no sound yet, only one that is lifted. So each element is asked again at every press until it has played once. */
 const asked = (): void => {
   for (const one of waiting)
     one.own
@@ -105,7 +95,6 @@ const make = (into: AudioContext): void => {
   });
   asked();
 };
-/** A browser lets a page sound only from inside a key press, a click or a tap. The loop of the game is too late for it, and a button of a controller does not count (WebKit 217675), but the moment it connects does (WebKit 286259). On a computer it is called when the city is open: while it loads, the part of the browser that sounds is busy with the shaders. On a phone or a tablet the first script calls it: the tap on the welcome card may be the only one before he takes a controller. The game calls it again to be told. */
 export const wakes = (tells: (yes: boolean) => void): void => {
   if (silent()) return;
   if (listens) {
@@ -119,7 +108,6 @@ export const wakes = (tells: (yes: boolean) => void): void => {
   };
   let beat = pulse();
   const own = (): AudioContext | null => c;
-  /** An iPhone that comes back from another app may call the context running while its clock stands still and nothing sounds. Only stopping it and starting it again helps. */
   const checks = (pressed: boolean): void => {
     const now = own();
     if (!now || document.hidden) return;
@@ -153,6 +141,5 @@ export const wakes = (tells: (yes: boolean) => void): void => {
     if (!document.hidden) checks(false);
   });
 };
-/** Whether the browser still keeps the page silent. */
 export const deaf = (): boolean => !silent() && !ear();
 export const state = (): string => (!c ? "waits for a tap" : c.state === "running" ? heard(c) : c.state);

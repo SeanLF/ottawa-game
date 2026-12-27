@@ -19,7 +19,6 @@ const SMOOTH = 8,
   STEEP = 0.3,
   SLOWEST = 0.8,
   LEADS = 0.9;
-/** A cart, wagon or carriage that he drives: the horse that stood before it when he took it, he himself on the box, and runners under it as soon as snow lies. */
 export const carriage = async (
   scene: THREE.Scene,
   { model = "cart", paint = "#ffffff", knock }: Wheels,
@@ -55,7 +54,6 @@ export const carriage = async (
     colour = new THREE.Color();
   let his: Figure | null = null,
     asked = false;
-  /** In the crowd he cannot hold anything, and nobody there has a face that he put together: then he is drawn by himself, on the same poses. */
   const alone = (): void => {
     asked = true;
     figure(MINE.body, 25, sits[1], floor, "driver-1-Male_Adult.pose", false, false, false, "real")

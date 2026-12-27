@@ -12,7 +12,6 @@ export interface Nearing {
 const EDGE = 0.2,
   GAIN = 0.25;
 export const SHUT = 3;
-/** How long somebody has come no nearer to their door; after `SHUT` seconds they give it up. */
 export const nearing = (was: Nearing | null, far: number, t: number): Nearing =>
   !was || far < was.far - GAIN ? { far, since: t } : was;
 export const doorNear = (

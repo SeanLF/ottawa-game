@@ -1,9 +1,4 @@
 // @ts-nocheck
-/**
- * The Post Office of Ottawa between Sappers' Bridge and Dufferin Bridge, about 1876 to 1938.
- * Two tall storeys of pale sandstone, a low third one under a mansard roof, a pavilion at every corner, and in the middle the clock under its gable before a curved slate tower. Shapes after photos of 1877 to 1896 (Topley Studio and others, Wikimedia Commons, public domain), only looked at: how many windows stand in the two fronts away from the water, and what the back looked like, is a guess.
- * Points are [along the front to the north, behind it], from the middle of the front.
- */
 import { WALL } from "../old/quay.ts";
 import { wallOf } from "./bridges.ts";
 import { frameOf, pen, sidesOf } from "./classic.ts";
@@ -66,7 +61,6 @@ const LOW = { half: 0.58, from: 1.1, spring: 3.35, rise: 0.58, rim: 0.2 },
   DOOR = { half: 1.1, from: -0.02, spring: 3.05, rise: 1.1, rim: 0.36, look: "arch:1", tone: OAK },
   SMALL = { half: 0.42, from: 12.15, spring: 13.1, rise: 0.42, rim: 0.16 },
   ROUND = { half: 0.72, from: 11.9, spring: 13.0, rise: 0.72, rim: 0.24 };
-/** The windows of a piece of wall, by its length: a corner, a range, the middle. */
 const holes = (long, front) => {
   if (long < 1.5) return [[], [], []];
   if (long < 5) return [row(long, 1, BIG), row(long, 1, WIDE), row(long, 1, ROUND)];
@@ -81,7 +75,6 @@ const holes = (long, front) => {
   return [row(long, n, LOW, 0.5), row(long, n, HIGH, 0.5), row(long, n, SMALL, 0.5)];
 };
 const MIDDLE = 1.05;
-/** The dial in the gable: the other three of the clock lie inside the stone. */
 export const CLOCK = {
     up: FLOOR + FACE,
     out: MIDDLE + 0.5 + 0.03,
@@ -106,7 +99,6 @@ export const POST_WALLS = [
   ].map(place2),
 ];
 
-/** The gable over the door with the clock, and the block behind it. */
 const gable = (d, detail) => {
   const box = [
       [-MID, -0.5],
@@ -177,7 +169,6 @@ const gable = (d, detail) => {
       d.s.bar(at(1.08, t - 0.14), at(1.08, t + 0.14), 0.2, CUT, [...FRAME.way(w.n)].slice(0, 2).concat(0), 0.14, TRIM);
     }
 };
-/** The slate tower: a stone foot with round windows, a curved mansard, an open lantern and the staff. */
 const tower = (d, detail) => {
   const mid = [0, 8],
     h = 4.5,
@@ -318,7 +309,6 @@ export const office = (s, x, y, detail) => {
     up = (p) => [p[0], p[1], (p[2] ?? 0) + FLOOR],
     d = pen(s, { ...FRAME, place: (p) => up(FRAME.place(p)) });
   d.s = s;
-  /** turned() takes its heights as they are, so it gets them over the sea. */
   d.turned = (p, list, ...more) =>
     base.turned(
       p,
@@ -333,7 +323,6 @@ export const office = (s, x, y, detail) => {
     d.plate(w, 0, L, FRIEZE, ATTIC, 0, CUT, STONE);
     if (k !== 4) storey(d, w, [0, L, ATTIC, EAVES], small, STYLE, detail);
     if (!detail || L < 1.5) return;
-    /** Flat pillars between the windows, two storeys of them, and small blocks under the great cornice. */
     const cuts =
       L < 5
         ? [0.3, L - 0.3]
@@ -389,7 +378,6 @@ export const office = (s, x, y, detail) => {
   d.belt(OUTLINE, FRIEZE, FRIEZE + 0.3, 0.16, CUT, TRIM);
   d.belt(OUTLINE, 11.05, ATTIC, 0.72, CUT, TRIM);
   d.belt(OUTLINE, EAVES - 0.35, EAVES + 0.05, 0.4, CUT, TRIM, (k) => k !== 4);
-  /** The mansard: steep slate with a flat top, and four stacks of chimneys. */
   hip(d, [-H + 0.9, H - 0.9, 0.9, DEEP - 0.9], EAVES, 18.3, 1.35, 1.35, SLATE);
   const ridge = [
     [-H + 2.3, 2.3],

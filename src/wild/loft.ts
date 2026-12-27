@@ -17,7 +17,6 @@ export interface Neck {
   long: V3;
   rings: Row[];
 }
-/** `beat`: when the right and the left one step, as a part of the round of 6.28. Fore legs rise with the body when it sits up. */
 interface Leg {
   hip: [number, number];
   side: number;
@@ -33,7 +32,6 @@ interface Ears {
   out: number;
   back: number;
 }
-/** A bird has wings, a beast ears and a tail that bends as the neck does. */
 export interface Shape {
   body: Row[];
   tail?: Neck;
@@ -41,16 +39,14 @@ export interface Shape {
   head: Row[];
   legs: Leg[];
   wing?: Wing;
-  ears?: Ears /** How far it sinks when it sits. */;
-  drop: number /** How high the water stands on it. */;
-  floats: number /** Metres that all its legs make in one round. */;
+  ears?: Ears;
+  drop: number;
+  floats: number;
   stride: number;
 }
 export const shapes = table as unknown as Record<Kind, Shape>;
 export const KINDS = Object.keys(table) as Kind[];
-/** Those that are made here. The others only have bones in shapes.json, their bodies are in found.json. */
 export const LOFTED = KINDS.filter((kind) => shapes[kind].neck.rings.length > 0);
-/** How many rings and sides there are, near and far. */
 export interface Grain {
   tail: number;
   body: number;
@@ -61,7 +57,7 @@ export interface Grain {
   foot: number;
   legs: number;
   span: number;
-  chord: number /** How much farther the folded wing stands off, where few corners would cut into it. */;
+  chord: number;
   off: number;
 }
 export const NEAR: Grain = {
@@ -90,14 +86,11 @@ export const NEAR: Grain = {
     chord: 3,
     off: 0.012,
   };
-/** Which way a corner moves. */
 export const PART = { body: 0, neck: 1, leg: 2, wing: 3, tail: 4 } as const;
-/** Rows of the table on the graphics chip for each kind: place and s, normal and part, picture and side, the other place, the other normal. The last two cells of a row hold the kind's own numbers. */
 export const ROWS = 5,
   OWN = 2;
 const RAD = Math.PI / 180;
 
-/** A smooth line through rows whose first number grows. */
 export const through = (rows: readonly Row[], at: number, column = 1): number => {
   const n = rows.length;
   if (at <= rows[0][0]) return rows[0][column];
@@ -122,7 +115,6 @@ export const through = (rows: readonly Row[], at: number, column = 1): number =>
     (t ** 3 - t ** 2) * h * slope(k + 1)
   );
 };
-/** The middle of a neck of three arcs, so far along it, and which way it points there. Turns are in radians; draw.ts does the same on the graphics chip. */
 export const curl = ({ at, way, long }: Neck, turns: Row, s: number): { x: number; y: number; a: number } => {
   let x = at[0],
     y = at[1],
@@ -144,7 +136,6 @@ export const curl = ({ at, way, long }: Neck, turns: Row, s: number): { x: numbe
   return { x, y, a };
 };
 export const longOf = ({ long }: Neck): number => long[0] + long[1] + long[2];
-/** Where the end of its bill is over its feet, for a neck bent so and a body tipped so. */
 export const tipOf = (kind: Kind, turns: Row, pitch: number): { x: number; y: number } => {
   const {
       neck,
@@ -172,7 +163,6 @@ const cross = (a: V3, b: V3): V3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[
     return [v[0] / l, v[1] / l, v[2] / l];
   },
   minus = (a: V3, b: V3): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
-/** The bend under the skull is short and sharp, so a third of the rings lie in it. */
 const bends = (n: number, [a, b, c]: V3): number[] => {
   const last = Math.max(1, Math.round(n / 3));
   return [...spread(n - last, 0, a + b), ...Array.from({ length: last }, (_, k) => a + b + (c * (k + 1)) / last)];
@@ -180,7 +170,6 @@ const bends = (n: number, [a, b, c]: V3): number[] => {
 const spread = (n: number, a: number, b: number): number[] =>
   Array.from({ length: n }, (_, k) => a + ((b - a) * k) / (n - 1));
 
-/** One animal as a smooth net: all kinds have the same corners in the same order, so all of them are one draw call. `upright` bends the neck the way the normals are worked out. */
 export const loft = (kind: Kind, g: Grain, upright: Row, tailUp: Row = [0, 0, 0]): Lofted => {
   const { body, tail: brush, neck, head, legs, wing, ears } = shapes[kind],
     out: number[] = [],
@@ -445,7 +434,6 @@ export const loft = (kind: Kind, g: Grain, upright: Row, tailUp: Row = [0, 0, 0]
     }
   return { cells: new Float32Array(out), index, count };
 };
-/** Where along the picture a ring lies: a third for the body, a quarter for the neck, the rest for the head, whose eyes and cheeks need it most. */
 export const BANDS = { tail: 0.18, body: 0.4, neck: 0.62 };
 const uOf = (kind: Kind, part: number, s: number): number => {
   const { body, neck, head, tail } = shapes[kind],
@@ -461,7 +449,6 @@ const uOf = (kind: Kind, part: number, s: number): number => {
       ? BANDS.body + ((BANDS.neck - BANDS.body) * s) / whole
       : BANDS.neck + ((1 - BANDS.neck) * (s - whole)) / tip;
 };
-/** The numbers of a kind that the shader needs, one column of cells after the other: neck, legs, wings and tail. */
 export const ownOf = (kind: Kind): number[] => {
   const {
       neck,

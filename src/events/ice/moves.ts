@@ -6,7 +6,6 @@ import { rig } from "../../people/pose.ts";
 import { facing } from "../../people/stance.ts";
 import { CARVER, swung } from "./carver.ts";
 
-/** The one who carves: the chisel stays on the ice in the left hand, the mallet in the right hand swings back and strikes it. Run: node src/events/ice/moves.ts <folder of the models> <out folder> */
 const [folk, out] = process.argv.slice(2),
   v = (x, y, z) => new Vector3(x, y, z),
   { frames, fps } = CARVER;

@@ -12,7 +12,6 @@ const HIPS = LIMBS.indexOf("pelvis"),
   TALL = frame("Male_Adult").holds[HIPS].y,
   SPOT = { x: 40, y: 12, z: 60, face: 0.7 },
   blow = {} as Thrown;
-/** A stiff body on its back that is raised to its feet, from 0 to 1. */
 const film = (up: number): Float32Array => {
   const all = placed(),
     out = new Float32Array(WIDE);
@@ -27,7 +26,6 @@ const takes = takesFrom(
   { fps: 10, takes: { back: { first: 0, count: 9, lies: 2 } } },
   Float32Array.from(Array.from({ length: 9 }, (_, k) => [...film(Math.max(0, (k - 2) / 6))]).flat()),
 );
-/** The physics as he sees it: it is told where he begins, and says where he lies. */
 const street = () => {
   const told: { at: { x: number; y: number; z: number }; cells: Float32Array }[] = [],
     tells: ((p: Pose) => void)[] = [];

@@ -2,19 +2,17 @@ import type * as Rapier from "@dimforge/rapier3d-compat";
 import { type Engine, FLOOR, WALL } from "./groups.ts";
 import numbers from "./numbers.json" with { type: "json" };
 
-/** A square of ground: the heights at its corners and inside, column after column from west to east, and the walls that stand there as x, z, x, z. Scene metres. */
 export interface Tile {
   i: number;
   j: number;
   heights: Float32Array;
-  walls: Float32Array /** The height of the water at the same spots, where there is any in this square, and NaN where it is dry. The ground there is its bed. */;
+  walls: Float32Array;
   water?: Float32Array;
 }
 const { side, cells, grip, wall, high, near, keeps } = numbers.floor,
   ROW = cells + 1;
 export const SIDE = side,
   tileKey = (i: number, j: number): string => `${i},${j}`;
-/** Fills in a square from whoever knows the ground, one column of heights at a time, so that nobody has to wait for all of it. */
 export const filling = (
   i: number,
   j: number,
@@ -43,7 +41,6 @@ export const tileOf = (...from: Parameters<typeof filling>): Tile => {
   while (!tile) tile = next();
   return tile;
 };
-/** The squares that somebody can touch soon who is there and moves so, the one under him first. */
 export const reached = (x: number, z: number, vx = 0, vz = 0): [number, number][] => {
   const out: [number, number][] = [],
     x1 = Math.max(x, x + vx) + near,
@@ -53,7 +50,6 @@ export const reached = (x: number, z: number, vx = 0, vz = 0): [number, number][
   const off = ([i, j]: [number, number]): number => Math.hypot((i + 0.5) * side - x, (j + 0.5) * side - z);
   return out.sort((a, b) => off(a) - off(b));
 };
-/** The ground and its walls, as far as somebody has told of them. */
 export const floors = (R: Engine, world: Rapier.World) => {
   const known = new Map<string, Tile & { body: Rapier.RigidBody }>(),
     wants = new Map<string, [number, number]>();
@@ -91,7 +87,6 @@ export const floors = (R: Engine, world: Rapier.World) => {
       }
       known.set(key, { ...tile, body });
     },
-    /** Asks for what is not known yet round a spot. */
     needs: (x: number, z: number, vx: number, vz: number): void => {
       for (const [i, j] of reached(x, z, vx, vz)) {
         const key = tileKey(i, j);
@@ -113,7 +108,6 @@ export const floors = (R: Engine, world: Rapier.World) => {
         o = c * ROW + r;
       return (h[o] * (1 - b) + h[o + 1] * b) * (1 - a) + (h[o + ROW] * (1 - b) + h[o + ROW + 1] * b) * a;
     },
-    /** The height of the water at a spot, or null where it is dry or nobody has told. */
     water: (x: number, z: number): number | null => {
       const i = Math.floor(x / side),
         j = Math.floor(z / side),
@@ -122,7 +116,6 @@ export const floors = (R: Engine, world: Rapier.World) => {
       const level = had[Math.round((x / side - i) * cells) * ROW + Math.round((z / side - j) * cells)];
       return Number.isNaN(level) ? null : level;
     },
-    /** Forgets the ground where nobody is any more. */
     clears: (spots: readonly { x: number; z: number }[]): void => {
       for (const [key, t] of known)
         if (!spots.some((s) => Math.hypot((t.i + 0.5) * side - s.x, (t.j + 0.5) * side - s.z) < keeps)) {

@@ -2,7 +2,6 @@ import { toLngLat } from "../core/frame";
 import { bearing } from "./bearing.ts";
 
 const AHEAD = 20;
-/** The real street at this place, seen the way he looks: https://developers.google.com/maps/documentation/urls/get-started */
 export const streetView = (x: number, y: number, look: number): string => {
   const here = toLngLat(x, y),
     url = new URL("https://www.google.com/maps/@");

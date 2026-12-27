@@ -21,13 +21,12 @@ export interface Room {
   door: Segment | null;
   shut: boolean;
   goods?: string[];
-  once?: string[] /** What stands in it, when a rule of its own has decided that. */;
-  puts?: readonly Put[] /** The most people in line at its till. */;
-  line?: number /** The tiles, doorways and mirrors of a washroom. */;
-  fitted?: Fitted /** It was shut before: in the winter garden the others keep the uses they had, and it takes one that is left. */;
+  once?: string[];
+  puts?: readonly Put[];
+  line?: number;
+  fitted?: Fitted;
   late?: boolean;
 }
-/** Words on a board: where it hangs, the side they are read from, and its lower and upper edge over the floor. */
 export interface Label {
   seg: Segment;
   out: Point;
@@ -53,13 +52,12 @@ export interface Story {
 export interface Ramp {
   levels: [number, number];
   low: Point;
-  high: Point /** Half its width, where it is not an escalator of the usual size. */;
-  half?: number /** A stair that does not move and has no belt in the middle. */;
-  still?: boolean /** One can walk round it, and under it as far as there is room for his head. */;
-  free?: boolean /** It is a block down to the floor that it starts from. */;
+  high: Point;
+  half?: number;
+  still?: boolean;
+  free?: boolean;
   block?: boolean;
 }
-/** A flat floor that may slope: its box, and its height at the near left corner, the near right one and the far left one. */
 export interface Slab {
   box: [number, number, number, number];
   up: readonly [number, number, number];
@@ -73,17 +71,14 @@ export interface Door {
   street: number;
   to: string;
   half: number;
-  run: number /** Half the width between the posts and the height of the doorway, where it is not a glass door of the usual size. */;
+  run: number;
   open?: number;
-  high?: number /** The roofed way before it, on which the walls of the city do not hold him: metres deep, half its width, and the ground at its edge. */;
+  high?: number;
   porch?: {
     deep: number;
     half: number;
-    foot: number /** Where the way out bends, as on a flight of steps: metres out from the door, and the height there over the street of the door. */;
-    bends?: (readonly [
-      number,
-      number,
-    ])[] /** Steps and landings that lead to it, and what holds him on them, in the frame of the house: to the right of who walks in, and into the house from the door. Heights over the street of the door. */;
+    foot: number;
+    bends?: (readonly [number, number])[];
     floors?: readonly Slab[];
     walls?: readonly Segment[];
   };
@@ -120,7 +115,6 @@ const boxes = new WeakMap<Point[], Box>(),
     boxes.set(ring, box);
     return box;
   };
-/** Everybody in the halls asks this several times a frame, so it makes nothing new and looks at the box of the ring first. */
 const crosses = (ring: Point[], x: number, y: number) => {
   const box = boxOf(ring);
   if (x < box.west || x > box.east || y < box.south || y > box.north) return false;
@@ -136,7 +130,6 @@ export const on = (plates: Plate[], x: number, y: number) =>
   plates.some((p) => crosses(p.outer, x, y) && !p.holes.some((h) => crosses(h, x, y)));
 
 const HIGH = 3.5;
-/** The plan with the ceilings at the height of a real hall, and that of the top floor cut open above the openings in its floor, so that daylight falls down to the lowest hall. */
 export const opened = (plan: Plan): Plan => {
   const top = Math.max(...plan.stories.map((s) => s.level)),
     within = (outer: Point[], h: Point[]) => h.filter(([x, y]) => crosses(outer, x, y)).length > h.length / 2;
@@ -163,7 +156,6 @@ export const opened = (plan: Plan): Plan => {
   };
 };
 
-/** Short walls between loose wall ends that nearly meet, also with the corners of a door bay, so that nobody looks out through a crack. */
 export const closing = (walls: readonly Segment[], corners: readonly Point[], most = 0.6): Segment[] => {
   const ends = [
       ...walls.flatMap(([ax, ay, bx, by]): Point[] => [

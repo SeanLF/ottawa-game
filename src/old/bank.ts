@@ -2,7 +2,7 @@ import bank from "./bank.json" with { type: "json" };
 
 type Height = (x: number, y: number) => number | null;
 interface Side {
-  /** Metres from the line, above 0 on its left. */ off: number /** The nearest place on it, and the way to the left. */;
+  off: number;
   px: number;
   py: number;
   nx: number;
@@ -36,9 +36,7 @@ const beside = (x: number, y: number): Side | null => {
   }
   return best;
 };
-/** Does the bank reach into this block? */
 export const banked = (i: number, j: number): boolean => cells.has(`${i},${j}`);
-/** The ground without the bank of the highway: as high as its two sides, and even between them. */
 export const levelled =
   (height: Height): Height =>
   (x, y) => {

@@ -8,7 +8,6 @@ import { MINE } from "../people/mine.ts";
 import { MADE, poser, REPLIES } from "./poses.ts";
 import { rows as table } from "./rows.ts";
 
-/** His moves: the recorded ones (Mesh2Motion, CC0) and those that poses.ts draws, as turns of his bones for mixer.ts, and the answers of the people as a lesson. Run: node src/emotes/bake.ts <folder of the models> <folder of the recordings> <out folder> */
 const [folk, from, out] = process.argv.slice(2),
   NAME = "me-emotes-1",
   FPS = 30,
@@ -60,7 +59,6 @@ for (const [id, { take }] of Object.entries(table)) {
 }
 const cells = rows.flatMap((p) => [...p.turns.flatMap((q) => q.toArray()), ...p.hips.toArray()]);
 if (cells.some((q) => !Number.isFinite(q))) throw new Error("a number is missing");
-/** The thumb of each hand: where it begins, where it points, and the line about which it turns away from the fingers. */
 const thumbs = ["l", "r"].flatMap((s) => {
   const at = rest(`thumb_01_${s}`),
     w = rest(`thumb_03_${s}`).clone().sub(at).normalize(),

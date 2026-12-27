@@ -40,7 +40,6 @@ const devices = z.enum(["mouse", "touch", "pad"]),
   when = z.enum(situations),
   times = z.int().positive();
 export type Who = z.infer<typeof devices>;
-/** How to do it on one device: the control that is lit, how the hand moves, and the words. Without a control it is the mouse or the finger itself. */
 const way = z.strictObject({
   action: line.optional(),
   moves: z.enum(["side", "up", "down", "steer", "press", "hold", "tap", "click"]),
@@ -68,7 +67,7 @@ const plan = z.strictObject({
       id: line,
       title: line,
       when,
-      /** Whoever has learnt this lesson does not make the mistake. */ until: line.optional(),
+      until: line.optional(),
       times,
       ways,
     }),
@@ -79,7 +78,7 @@ const plan = z.strictObject({
       title: z.string(),
       when,
       urgent: z.literal(true).optional(),
-      /** The city says it itself, in a small line. */ offered: z.literal(true).optional(),
+      offered: z.literal(true).optional(),
       times,
       lasts: seconds,
       ...goal,
@@ -98,7 +97,6 @@ type Row = (typeof lessons)[number] | (typeof slips)[number] | (typeof needs)[nu
 const rows = new Map<string, Row>([...lessons, ...slips, ...needs].map((r) => [r.id, r]));
 
 const none = (): Counts => Object.fromEntries(counted.map((k) => [k, 0])) as Counts;
-/** What he did and where he stands, one frame of it. */
 export interface Facts {
   dt: number;
   who: Who;
@@ -112,9 +110,7 @@ export interface Memory {
   known: readonly string[];
   told: Readonly<Record<string, number>>;
   counts: Readonly<Record<Who, Counts>>;
-  /** He knows his way: no lessons, only small lines. */
   quick: boolean;
-  /** He asked for it, so everything is shown, whatever he knows. */
   asked: boolean;
   first: number | null;
   last: number;
@@ -141,7 +137,6 @@ export const fresh = (more: Partial<Memory> = {}): Memory => ({
   ...more,
 });
 
-/** The hands learn a device, the head learns the city: a lesson is known for one device, the rest for all. */
 const nameOf = (who: Who, r: Row): string => (lessons.includes(r as never) ? `${who} ${r.id}` : r.id);
 const pending = (m: Memory, who: Who) =>
   m.quick
@@ -169,7 +164,6 @@ const learnt = (m: Memory, who: Who): Memory => {
       .filter((n) => !m.known.includes(n));
   return all3.length ? { ...m, known: [...m.known, ...all3], gained: m.t } : m;
 };
-/** Whoever does it all in the first seconds, before anything was said, needs no lessons. */
 const sized = (m: Memory, who: Who): Memory => {
   const c = m.counts[who],
     did = (k: keyof Counts): boolean => c[k] >= (lessons.find((l) => l.count === k)?.enough ?? SLOWEST);
@@ -196,7 +190,6 @@ const going = (m: Memory, f: Facts): Memory => {
   if ("count" in r ? m.known.includes(nameOf(f.who, r)) : !here) return { ...m, now: { ...now, yes: m.t } };
   if (r.when && !here) return rests(m);
   if ("lasts" in r && m.t - now.since > r.lasts) return rests(m);
-  /** He is busy with something else, and does not want this one. */
   if (!("times" in r) && !m.asked && m.t - now.since > patience.leaves && m.t - m.last < patience.still)
     return { ...m, now: null, rested: m.t + patience.gap };
   return m;
@@ -223,10 +216,8 @@ const chosen = (m: Memory, f: Facts): string | null => {
     waited = m.t - m.last > patience.still || m.t - Math.max(m.gained, m.first ?? m.t) > patience.tries;
   if (lesson && (m.helped || m.asked || waited)) return lesson.id;
   if (!left.length && !m.quick && !m.told[ALL]) return ALL;
-  /** First his hands, then the city. */
   return lesson ? null : (needs.find((r) => need(r) && (r.offered || since > patience.gap))?.id ?? null);
 };
-/** One frame further: what he did is learnt without a word, what he does not manage is shown, one thing at a time. */
 export const next = (was: Memory, f: Facts): Memory => {
   const t = was.t + f.dt,
     mine = was.counts[f.who],
@@ -263,7 +254,6 @@ export const skipped = (m: Memory): Memory => {
     rested: m.t,
   };
 };
-/** While he learns, nothing hits him and nobody comes for him, unless he starts it. */
 export const calm = (m: Memory, who: Who): boolean => !m.trouble && m.t < patience.calm && pending(m, who).length > 0;
 
 export interface Hint {
@@ -280,12 +270,7 @@ export interface Offer {
   action: string;
   says: string;
 }
-export const hintOf = (
-  m: Memory,
-  who: Who,
-  offer: Offer | null = null,
-  /** Keys, but nothing to point with: there a finger looks around. */ bare = false,
-): Hint | null => {
+export const hintOf = (m: Memory, who: Who, offer: Offer | null = null, bare = false): Hint | null => {
   const { now } = m,
     r = now && rows.get(now.id);
   if (!now) return null;
@@ -314,7 +299,6 @@ const kept = z.strictObject({ known: z.array(z.string()), told: z.record(z.strin
   older = z.array(z.string()),
   OLD = ["look", "walk", "fly", "swap", "world", "find"];
 export const saved = ({ known, told, quick: his }: Memory): string => JSON.stringify({ known, told, quick: his });
-/** The guide before this one kept a list of its steps. Whoever had them all, or had stopped it, knows his way. */
 export const restored = (text: string | null): Memory => {
   try {
     const was: unknown = JSON.parse(text ?? "null"),
@@ -332,7 +316,6 @@ export const restored = (text: string | null): Memory => {
 const SIDES = { up: "+y", down: "-y", left: "-x", right: "+x" } as const;
 export type Side = (typeof SIDES)[keyof typeof SIDES];
 export type Part = { kind: "text" | "action"; name: string; side?: Side };
-/** "Press {jump}" and "Hold {walk.up}": an action is drawn as its key or button. */
 export const partsOf = (says: string): Part[] =>
   says
     .split(/(\{\w+(?:\.\w+)?\})/)

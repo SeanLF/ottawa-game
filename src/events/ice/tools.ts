@@ -13,7 +13,6 @@ const painted = (g: THREE.BufferGeometry, [r, green, b]: number[], y: number): T
     new THREE.Float32BufferAttribute(Array.from({ length: n }, () => [r, green, b]).flat(), 3),
   );
 };
-/** A chisel for the left hand and a wooden mallet for the right one; y runs along the handles. */
 export const tools = (scene: THREE.Object3D) => {
   const stuff = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6 }),
     make = (parts: THREE.BufferGeometry[]) =>
@@ -39,7 +38,6 @@ export const tools = (scene: THREE.Object3D) => {
     none: (): void => {
       chisel.visible = mallet.visible = false;
     },
-    /** Both palms in the world, which way he looks, and where in his round he is. */
     put: (left: THREE.Vector3, right: THREE.Vector3, turn: number, share: number): void => {
       const b = swung(share);
       ahead.set(Math.cos(turn), CHISEL.down, -Math.sin(turn)).normalize();

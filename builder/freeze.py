@@ -61,7 +61,7 @@ if __name__ == "__main__":
         b"".join((land.HERE / f).read_bytes() for f in ("buses.py", "cache/st1_drives.json", "gtfs/gtfs.zip"))
     ).hexdigest()
     if not mark.exists() or mark.read_text() != made:
-        os.environ["AGAIN"] = "1"  # other streets or another timetable: every day anew
+        os.environ["AGAIN"] = "1"
     today = datetime.datetime.now(zoneinfo.ZoneInfo("America/Toronto")).date()
     want = sys.argv[1:] or [
         "frame",

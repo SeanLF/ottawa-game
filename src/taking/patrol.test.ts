@@ -7,7 +7,6 @@ import { allowed, gap, type Him, NONE, type Out, type Patrol, patrol, patrols, s
 
 const DT = 1 / 30,
   LEVEL = 64;
-/** A canal 24 m wide with a sharp bend, far from the War Memorial: 300 m to the east, then 300 m to the north. */
 const canal: Water = (x, y) =>
   (Math.abs(y - 3000) < 12 && x > 2700 && x < 3012) || (Math.abs(x - 3000) < 12 && y > 2988 && y < 3300) ? LEVEL : null;
 const lake: Water = (x, y) => (Math.hypot(x - 3000, y - 3000) < 220 ? LEVEL : null);
@@ -134,7 +133,6 @@ test("nobody wanted, nobody comes; near the War Memorial it never does", () => {
     if (out.patrol.launch)
       assert.ok(Math.hypot(out.patrol.launch.at.x - GRAVE.x, out.patrol.launch.at.y - GRAVE.y) >= 70);
 });
-/** A pier with three fingers on a bank, like the one at Dow's Lake. */
 const pier: Water = (x, y) =>
   y < 3000 ||
   (Math.abs(x - 3000) < 1.5 && y < 3040) ||

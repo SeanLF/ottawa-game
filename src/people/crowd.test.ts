@@ -29,7 +29,6 @@ const who = (x: number, y: number, way: number, own = 0): Body => ({
 });
 const inside = (p: { x: number; y: number }, rounds: readonly Round[], by = 0): boolean =>
   rounds.some((q) => Math.hypot(q.x - p.x, q.y - p.y) < q.r + by);
-/** Everybody takes one step among the others and among what stands or rolls there. */
 const step = (all: Body[], rounds: readonly Round[], t: number, shy: Shy | null = null): void => {
   for (const p of all) {
     const wish = p.way;

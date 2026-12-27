@@ -4,7 +4,6 @@ import { Matrix4, Vector3 } from "three";
 import { io } from "../../people/source.ts";
 import { writer } from "../../../tools/models/glb.ts";
 
-/** Packs the weapons of the gun pack for the page: metres, the grip at the middle, the muzzle along +z. The second number of `uv` says whether a corner belongs to what slides back at a shot. */
 const [from, out] = process.argv.slice(2),
   ROWS = {
     pistol: { file: "pistol-1", by: 0.1126, grip: [-0.02, -0.02], slides: ([, low]) => low >= 0.41 },

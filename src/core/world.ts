@@ -63,7 +63,6 @@ export const world = {
 };
 let whole: State["layers"]["today"] | null = null,
   bare = state.layers.today;
-/** In the 1890s neither buses nor trains run in the streets. */
 const railless = (today: State["layers"]["today"]): State["layers"]["today"] => {
   if (today !== whole) {
     whole = today;

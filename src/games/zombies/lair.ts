@@ -18,7 +18,6 @@ const CONE = 0.5,
   TRIES = 60,
   OUT = 0.9,
   TURN = Math.PI * 2;
-/** Whether a house stands between him and a place; a fence or a post hides nobody. */
 export const hidden = (map: Pick<Field, "open">, { x, y }: Eye, px: number, py: number): boolean => {
   const long = Math.hypot(px - x, py - y),
     n = Math.ceil(long);
@@ -29,7 +28,6 @@ export const hidden = (map: Pick<Field, "open">, { x, y }: Eye, px: number, py: 
   }
   return false;
 };
-/** Whether he would see somebody turn up there. */
 export const sees = (map: Pick<Field, "open">, eye: Eye, px: number, py: number): boolean => {
   const dx = px - eye.x,
     dy = py - eye.y,
@@ -40,7 +38,6 @@ const apart = (a: number, b: number): number => {
   const d = Math.abs(a - b) % TURN;
   return Math.min(d, TURN - d) / Math.PI;
 };
-/** Where the next one comes from: a shop door, round a corner or behind his back, never before his eyes, and from another side than the last few did. `lot` gives numbers from 0 to 1. */
 export const lair = (
   map: Field,
   eye: Eye,

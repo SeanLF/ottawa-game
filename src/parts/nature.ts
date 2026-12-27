@@ -1,5 +1,4 @@
 // @ts-nocheck
-/** The Canadian Museum of Nature: a long castle of 1911 with a tower on every corner and a round back, and the glass lantern of 2010 over its door, that one looks into from the street. nature.json says where each measure is from. */
 import place from "./nature.json" with { type: "json" };
 import { frameOf, pen, sidesOf } from "./classic.ts";
 import { hood, pierced, spot } from "./walls.ts";
@@ -12,7 +11,7 @@ const FRAME = frameOf(place.turn, place.middle),
   LEAF = [0.13, 0.075, 0.045],
   WHITE = [0.7, 0.7, 0.67],
   SLATE = [0.13, 0.135, 0.14],
-  /** What shines behind the glass at night. */ LIT = "welcome-light",
+  LIT = "welcome-light",
   LAMP = [0.56, 0.5, 0.41],
   WALL = [0.32, 0.27, 0.2],
   FLOOR = place.floor;
@@ -37,7 +36,6 @@ const SKINS = [
 ];
 const cut = (d, w, u0, u1, z0, z1, out, tone = TRIM, more = {}) =>
   d.block(w, u0, u1, z0, z1, 0, out, "masonry:3", tone, { top: out > 0.12, ...more });
-/** Notches along the top of a wall: a stone, a gap, a stone. */
 const notches = (d, w, top, detail) => {
   if (!detail) {
     d.plate(w, 0, w.long, top - 0.9, top - 0.35, 0.1, "masonry:0", STONE);
@@ -51,7 +49,6 @@ const notches = (d, w, top, detail) => {
     d.block(w, u - 0.72, u + 0.72, top, top + 0.12, -0.46, 0.18, "masonry:3", TRIM, { top: true });
   }
 };
-/** A wall of the castle: a battered foot, four rows of windows with stone bars, panels between them, bands and buttresses. */
 const wall = (
   d,
   w,
@@ -123,7 +120,6 @@ const wall = (
         d.block(w, u - e, u + e, z0 - (z0 ? 0 : 3), z1, 0, out, "masonry:0", z0 ? STONE : FOOT, { top: true });
     }
 };
-/** A tower of eight sides on a corner of a wing. `inside` says which of its sides the wing hides. */
 const tower = (d, [u, v], inside, detail) => {
   const { half, top } = place.tower,
     at = (r) =>
@@ -153,7 +149,6 @@ const tower = (d, [u, v], inside, detail) => {
   if (detail) d.belt(high, top - 1.35, top - 1.1, 0.12, "masonry:3", TRIM);
   d.lid(high, top - 1, "flat", SLATE);
 };
-/** The two ends: a wing with a tower on its outer corners, a flat roof and two chimneys. */
 const wings = (d, detail) => {
   for (const { ring, top, sides } of place.wings) {
     const all = sidesOf(ringOf(ring)),
@@ -211,7 +206,6 @@ const wings = (d, detail) => {
       }
   }
 };
-/** The long walls between them, and the dark roofs that climb to a ridge behind the notches. */
 const arms = (d, detail) => {
   const { top, ridge } = place.arm;
   for (const { from, to, bays } of place.arms) {
@@ -281,7 +275,6 @@ const arms = (d, detail) => {
     d.lid(ring, to, "flat", SLATE);
   }
 };
-/** The round back with a small tower on each side of it. */
 const rotunda = (d, detail) => {
   const { ring, top } = place.round,
     all = sidesOf(ring).slice(0, -1);
@@ -377,7 +370,6 @@ const porches = (d, detail) => {
     d.lid(ringOf(ring), top - 1, "flat", SLATE);
   }
 };
-/** The block of stone before the house: three doors under one row of slim windows, heavy piers on its corners. */
 const entrance = (d, detail) => {
   const { ring, top, doors, corners } = place.entrance,
     slim = (u) => ({
@@ -505,7 +497,6 @@ const entrance = (d, detail) => {
           );
     }
 };
-/** What one sees through the glass: the old wall behind, white columns, and the stair that goes out and in like a butterfly. The same places as in halls/nature.json. */
 const within = (d, detail) => {
   const own = (x, y) => [0.3 - x, 27 - y],
     lay = (x0, y0, x1, y1, z0, z1, along) => {
@@ -554,7 +545,6 @@ const within = (d, detail) => {
   lay(-7.2, 12.6, 7.2, 15.9, 11.6 + FLOOR, 11.6 + FLOOR, true);
   lay(-7.2, 12.6, 7.2, 15.9, 17.4 + FLOOR, 17.4 + FLOOR, true);
 };
-/** Clear glass from the stone block up to a white roof, with slim fins. */
 const lantern = (d, detail) => {
   const { ring, from, to, roof } = place.lantern,
     own = ringOf(ring),

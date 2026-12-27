@@ -9,11 +9,9 @@ const { play } = sounds(),
   CALLS: Partial<Record<string, Call>> = { large: "large", rare: "rare", fifth: "level" };
 let shouted: { id: string; at: number } | null = null,
   quiet = 0;
-/** Somebody else speaks for so many seconds. */
 export const leaves = (seconds: number): void => {
   quiet = performance.now() / 1000 + seconds;
 };
-/** Somebody calls it out, over the last notes. */
 const shout = (what: Call): void => {
   const { style } = world.get(),
     now = performance.now() / 1000,
@@ -34,7 +32,6 @@ const shout = (what: Call): void => {
     shouted = { id, at: now };
   });
 };
-/** Loads the voice of this city and lets it call out what is rare. */
 export const cries = (): void => {
   const load = (): void => {
     const { style } = world.get();

@@ -2,7 +2,7 @@ import TinyQueue from "tinyqueue";
 
 export interface Spot {
   x: number;
-  y: number /** Which way it looks: turning round costs it. */;
+  y: number;
   face?: number | null;
 }
 interface Edge {
@@ -28,7 +28,7 @@ interface Step {
 export interface Net {
   edges: Edge[];
   meets: number[][];
-  near: Map<string, number[]> /** Lanes: each is only driven from its first point to its last. */;
+  near: Map<string, number[]>;
   lanes?: boolean;
 }
 const GRID = 64,
@@ -129,7 +129,6 @@ const part = ({ at, long }: Edge, from: number, to: number): number[] => {
   for (let k = out.length - 2; k >= 0; k -= 2) back.push(out[k], out[k + 1]);
   return back;
 };
-/** The way through the streets from one place to another, as x, y, x, y, or null when no path comes near one of them. */
 export const route = (
   streets: Net,
   from: Spot,
@@ -237,7 +236,6 @@ export const route = (
   add([to.x, to.y]);
   return out;
 };
-/** The same way with round corners and a point every two metres. Corners are cut on the inside only, so the line never leaves the street further than the corner itself. */
 export const smoothed = (way: readonly number[], round = ROUND, every = EVERY): Spot[] => {
   const p: Spot[] = [],
     fine: Spot[] = [],

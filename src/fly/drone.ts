@@ -77,7 +77,6 @@ const metal = (): THREE.BufferGeometry[] => [
     ];
   }),
 ];
-/** Three wooden blades and the blur they make. */
 const rotor = (floor: THREE.IUniform<number>) => {
   const whole = new THREE.Group(),
     blades = solid(
@@ -107,7 +106,6 @@ const rotor = (floor: THREE.IUniform<number>) => {
   whole.add(blades, blur);
   return { whole, blades };
 };
-/** A round wooden deck that four rotors in canvas rings carry. He stands on it as on the board. */
 export const drone = async (scene: THREE.Scene, row: Flyer): Promise<Drawer> => {
   const floor = { value: 0 },
     {

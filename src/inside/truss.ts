@@ -6,7 +6,6 @@ const GREY = (v: number): Tint => [v, v, v],
   ROWS = 3,
   BEAM = 0.24,
   SLIM = 0.15;
-/** The end wall under such a roof. */
 export const under = (long: number, low: number, high: number): Point[] => [
   [0, 0],
   [long, 0],
@@ -14,7 +13,6 @@ export const under = (long: number, low: number, high: number): Point[] => [
   [long / 2, high],
   [0, low],
 ];
-/** A roof of boards that climbs from both long sides of a room to a ridge along it, on trusses of timber: `bays` spaces between them. */
 export const trusses = (
   kit: Kit,
   [x0, y0, x1, y1]: readonly [number, number, number, number],

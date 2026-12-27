@@ -1,10 +1,8 @@
 import { money } from "../purse/rules.ts";
 import type { gives } from "./law.ts";
 type Deed = keyof typeof gives;
-/** What he did since his sheet was last clean, and how often. */
 export type Sheet = ReadonlyMap<Deed, number>;
 export const BLANK: Sheet = new Map();
-/** The deeds of whoever wrecks a plane, by the kinds of planes/hull.ts: the airliner, the one with propellers, the small one and the fighter. */
 const PLANES = ["wreckedliner", "wrecked", "wrecked", "wreckedfighter"] as const satisfies readonly Deed[];
 export const wreckOf = (kind = 1): (typeof PLANES)[number] => PLANES[kind] ?? "wrecked";
 export const wreck = (sheet: Sheet): boolean => PLANES.some((what) => sheet.has(what));
@@ -15,28 +13,22 @@ export const charged = (sheet: Sheet, what: Deed): Sheet => {
 };
 const LINES = 4,
   SORRY = 20;
-/** Some things have no price; they stand first. */
 const NONE = "No price / Sans prix";
-/** The second time costs more than the first, and the third more than that. */
 export const owed = (fine: number, many: number, again: number): number =>
   Math.round(fine * (many + (again * many * (many - 1)) / 2));
 type Rule = {
   fine: number;
   charge: string;
   accuse: string;
-  covered?:
-    | "all"
-    | "once" /** What all of them cost, when each has its own price, and how much of that the insurance pays. */;
+  covered?: "all" | "once";
   sum?: number;
   pays?: number;
 };
 const costs = ({ fine, sum }: Rule, many: number, again: number): number => sum ?? owed(fine, many, again);
-/** One price for each vehicle. What he did to it on purpose, the insurance does not pay. */
 export const summed = (all: readonly { cost: number; meant: boolean }[]): { sum: number; pays: number } => ({
   sum: all.reduce((n, { cost }) => n + cost, 0),
   pays: all.reduce((n, { cost, meant }) => n + (meant ? 0 : cost), 0),
 });
-/** This deed is the last one again, and not one more. */
 export const recalled = (sheet: Sheet, what: Deed): Sheet => {
   const next = new Map(sheet),
     many = next.get(what);
@@ -47,12 +39,11 @@ export const recalled = (sheet: Sheet, what: Deed): Sheet => {
   return next;
 };
 export type Row = {
-  says: string /** The same in French. */;
+  says: string;
   dit?: string;
-  value: string /** A remark, over the whole width. */;
+  value: string;
   aside?: boolean;
 };
-/** What the insurance pays for one kind of deed. It believes in one accident with a person, not in two. */
 const paid = ({ fine, covered, sum, pays = 0 }: Rule, many: number, again: number): number =>
   sum !== undefined
     ? pays
@@ -61,13 +52,7 @@ const paid = ({ fine, covered, sum, pays = 0 }: Rule, many: number, again: numbe
       : covered === "once"
         ? owed(fine, Math.min(many, 1), again)
         : 0;
-/** What is left for him to pay. */
-export const due = (
-  sheet: Sheet,
-  all: Readonly<Record<Deed, Rule>>,
-  again: number,
-  /** Nobody was insured against himself in the 1890s. */ old = false,
-): number =>
+export const due = (sheet: Sheet, all: Readonly<Record<Deed, Rule>>, again: number, old = false): number =>
   [...sheet].reduce(
     (n, [what, many]) => n + costs(all[what], many, again) - (old ? 0 : paid(all[what], many, again)),
     0,
@@ -75,13 +60,11 @@ export const due = (
 const MEANT: readonly Deed[] = ["shot", "blow", "mountie", "child"],
   HARMS: readonly Deed[] = ["ran", "shot", "child", "blow", "mountie", "knocked"],
   MANY = 3;
-/** So much harm that nobody praises him for getting away with it. */
 export const tooMuch = (sheet: Sheet): boolean =>
   sheet.has("killed") ||
   sheet.has("memorial") ||
   sheet.has("jet") ||
   HARMS.reduce((n, what) => n + (sheet.get(what) ?? 0), 0) >= MANY;
-/** The bill: the dearest lines first, the rest in one, what the insurance pays, and a little off when he said sorry. Whoever did it on purpose hears what the insurance thinks of it. */
 export const bill = (
   sheet: Sheet,
   all: Readonly<Record<Deed, Rule>>,
@@ -96,7 +79,7 @@ export const bill = (
     sent = 0,
   }: {
     regrets?: boolean;
-    old?: boolean /** What it costs to send it, in dollars of today: a bill for nothing makes no sense. */;
+    old?: boolean;
     sent?: number;
   } = {},
 ): Row[] => {

@@ -8,7 +8,6 @@ const DEG = Math.PI / 180,
   FAST = 5,
   HIGH = 1.1,
   WIDE = 0.34;
-/** How far a shot may go astray, in radians: less through the sights, more at a walk, and more after each shot. `bloom` is 0 to 1, `shakes` what the pace of a ride adds, half of it through the sights. */
 export const spread = ({
   aim,
   speed,
@@ -26,7 +25,6 @@ export const spread = ({
   OPENS * bloom * (1 - 0.6 * aim);
 export const bloomed = (bloom: number, dt: number, shots: number): number =>
   Math.min(1, bloom * Math.exp(-5 * dt) + 0.34 * shots);
-/** A way that strays from the one he points, evenly over the round spot of the spread. */
 export const strayed = ([x, y, z]: Triple, wide: number, chance: () => number): Triple => {
   const a = chance() * Math.PI * 2,
     r = Math.tan(wide) * Math.sqrt(chance()),
@@ -41,7 +39,6 @@ export const strayed = ([x, y, z]: Triple, wide: number, chance: () => number): 
     l = Math.hypot(...(to as [number, number, number]));
   return [to[0] / l, to[1] / l, to[2] / l];
 };
-/** The target nearest to where he points: how far off it is to the left and up, in radians, and how near to being hit, 1 on it and 0 at the edge of the help. */
 export const nearest = (
   from: Triple,
   look: number,
@@ -67,8 +64,6 @@ export const nearest = (
 };
 const SLOWS = 0.55,
   PULLS = 1.9;
-/** On a controller the view turns slower over a target, so that he does not slide past it. */
 export const dragged = (near: number): number => 1 - SLOWS * Math.min(1, near);
-/** The gentle pull: only while he moves a stick himself, and never faster than he can feel as his own. */
 export const pulled = ({ left, near }: { left: number; near: number }, moving: number, dt: number): number =>
   Math.max(-0.5, Math.min(0.5, left * PULLS)) * near * Math.min(1, moving) * dt;

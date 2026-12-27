@@ -3,7 +3,6 @@ import { onto } from "../games/zombies/onto.ts";
 import { library } from "../games/zombies/recorded.ts";
 import { bake } from "../people/bakes.ts";
 
-/** A Mountie who salutes: the recorded take (Mesh2Motion, CC0) on every body of the crowd, its slow end played faster. Run: node src/you/hails.ts <folder of the models> <folder of the recordings> <out folder> */
 const [folk, from, out] = process.argv.slice(2),
   UP = 40,
   LAST = 112,

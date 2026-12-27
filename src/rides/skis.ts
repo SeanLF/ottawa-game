@@ -118,7 +118,6 @@ export const skis = async (scene: THREE.Scene, row: Wheels): Promise<Drawer> => 
     for (const side of sides) {
       const { hand, sign } = side,
         g = side.now;
-      /** His right hand has something else. */
       side.pole.visible = hand === 0 || hold.astride === null;
       g.splice(0, g.length, ...Array.from({ length: 11 }, () => 0));
       between(gear, acts[now], spot(now), hand, g, 1 - k);

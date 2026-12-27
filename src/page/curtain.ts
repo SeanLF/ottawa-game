@@ -4,7 +4,6 @@ export interface Part {
   all: number;
   essential?: boolean;
 }
-/** "work": the city is covered and nothing is drawn. "rehearse": still covered, but drawn, so that the first frames he sees are not the first ones. */
 export type Phase = "work" | "rehearse" | "open";
 export interface Curtain {
   phase: Phase;
@@ -12,11 +11,10 @@ export interface Curtain {
   turned: number;
   calm: number;
   share: number;
-  missing: string[] /** How much stood at the last look, and since when. */;
+  missing: string[];
   stood: number;
   grew: number;
 }
-/** After LATEST it opens as it is, unless something still arrives every few seconds: then it may take until LAST. A new version is slow the first time, because the browser makes its shaders again. */
 export const NEAR = 250,
   LATEST = 20_000,
   LAST = 45_000,
@@ -62,7 +60,6 @@ export const step = (c: Curtain, now: number, frame: number, parts: readonly Par
     phase: !essential && (calm >= STEADY || now - c.turned > REHEARSAL || late > LAST) ? "open" : "rehearse",
   };
 };
-/** These cells and all that touch them: a house next to a cell that is not loaded yet would get windows on a side where a neighbour stands. */
 export const withNeighbours = (cells: readonly [number, number][]): [i: number, j: number][] => {
   const out = new Map<string, [number, number]>();
   for (const [i, j] of cells)
@@ -72,7 +69,6 @@ export const withNeighbours = (cells: readonly [number, number][]): [i: number, 
   }
   return [...cells, ...out.values()];
 };
-/** The cells of a grid that begin within `far` metres of a place, the nearest first. */
 export const cellsWithin = (x: number, y: number, far: number, size: number): [i: number, j: number][] => {
   const out: [number, number, number][] = [],
     gap = (v: number, k: number) => Math.max(k * size - v, 0, v - (k + 1) * size);

@@ -1,4 +1,3 @@
-/** One ring of a sleeve: `u` along the arm from 0 at the shoulder to 1 at the wrist, its radius in metres, how light it is, whether it is smooth, whether it is of the shirt, and whether a new piece of cloth begins after it. */
 export interface Row {
   u: number;
   r: number;
@@ -24,13 +23,11 @@ const radius = (u: number): number => {
   return b === a ? r : r + (s - r) * Math.max(0, Math.min(1, (u - a) / (b - a)));
 };
 const near = (u: number, at: number, wide: number): number => Math.exp(-(((u - at) / wide) ** 2));
-/** How far a fold pushes the cloth out there: many at the elbow, a few long ones above the cuff. */
 export const ring = (u: number, a: number): number =>
   1 +
   0.085 * near(u, 0.5, 0.12) * Math.sin(u * 95 + Math.sin(a) * 2.2) +
   0.045 * near(u, 0.78, 0.09) * Math.sin(u * 120 + Math.cos(a) * 2.6) +
   0.03 * Math.sin(a * 3 + u * 9);
-/** All rings of a sleeve from the shoulder to the hand. The cuff lies on top and is folded in at its mouth, so that nobody looks into an empty tube. */
 export const along = (shirt: boolean): Row[] => {
   const cloth = Array.from({ length: STEPS + 1 }, (_, k): Row => {
       const u = (k / STEPS) * (CUFF + 0.01);

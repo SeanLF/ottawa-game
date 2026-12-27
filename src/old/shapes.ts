@@ -10,7 +10,6 @@ const IRON: Tone = [0.028, 0.036, 0.032],
   WOOD: Tone = [0.185, 0.145, 0.105],
   ARM: Tone = [0.24, 0.195, 0.145],
   CHINA: Tone = [0.62, 0.62, 0.57];
-/** Gives a shape one colour and says how much of it shines by night. */
 const dyed = (g: THREE.BufferGeometry, tone: Tone, shine = 0): THREE.BufferGeometry => {
   const n = g.attributes.position.count;
   g.deleteAttribute("uv");
@@ -28,7 +27,6 @@ const rod = (low: number, high: number, from: number, to: number, sides: number,
   dyed(new THREE.CylinderGeometry(high, low, to - from, sides, 1, open).translate(0, (from + to) / 2, 0), tone, shine);
 const box = (x: number, y: number, z: number, w: number, h: number, d: number, tone: Tone) =>
   dyed(new THREE.BoxGeometry(w, h, d).translate(x, y, z), tone);
-/** A gas lamp: a cast iron post, a bar for the ladder of the lamplighter, a lantern of four panes and the flame in it. */
 export const gasLamp = (): THREE.BufferGeometry => {
   const h = look.lamps.tall,
     foot = h - 0.62,
@@ -55,7 +53,6 @@ export const gasLamp = (): THREE.BufferGeometry => {
     }),
   ]);
 };
-/** A pole for the wires: the tall one carries two arms, the plain one across the street only the wire over the tracks. The arms lie along x. */
 export const pole = (arms: boolean): THREE.BufferGeometry => {
   const tall = arms ? look.poles.tall : 6.6,
     parts = [rod(0.17, 0.105, -0.4, tall, 7, WOOD), rod(0.105, 0.02, tall, tall + 0.09, 7, WOOD)];
@@ -66,6 +63,5 @@ export const pole = (arms: boolean): THREE.BufferGeometry => {
   }
   return mergeGeometries(parts);
 };
-/** Where the wires sit on the arms of the tall pole: metres to the side and up. */
 export const pins = (tall: number): [out: number, up: number][] =>
   [0.55, 1.35].flatMap((down): [number, number][] => [-1.02, -0.52, 0.52, 1.02].map((x) => [x, tall - down + 0.17]));

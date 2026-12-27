@@ -3,22 +3,19 @@ import raw from "./frame.json" with { type: "json" };
 
 type Three = [number, number, number];
 interface Side {
-  rest: Three[] /** Where a hand holds something, left and right. */;
+  rest: Three[];
   palm: Three[];
   eye: Three;
 }
 export interface Frame {
-  bones: string[] /** The bone that each one hangs on, -1 for the hips. */;
-  above: number[] /** Her resting pose against his, bone by bone. */;
+  bones: string[];
+  above: number[];
   turn: [number, number, number, number][];
   his: Side;
   hers: Side;
 }
-/** The children have the same bones too, a girl and a boy, each with its own resting pose against his. */
 export const frame = raw as unknown as Frame & Record<"girl" | "boy", Side & Pick<Frame, "turn">>;
-/** Every table of poses was made for the men, who all share one skeleton. The women share another, with shorter arms and a shorter back. */
 export const isHers = (person: string): boolean => person.startsWith("Female");
-/** How far she leans so that her hands arrive, how far a shoulder comes forward for it, and what is left of an arm that is quite straight. */
 const LEANS = 0.46,
   SHRUGS = 0.3,
   STRAIGHT = 0.995,
@@ -29,7 +26,6 @@ const point = (p: readonly number[]): Vector3 => new Vector3(p[0], p[1], p[2]),
     const t = Math.min(1, Math.max(0, (v - a) / (b - a)));
     return t * t * (3 - 2 * t);
   };
-/** Puts one row of his poses on her: every bone is turned as his is, her feet stand where his stand, and with `holds` her hands are where his are. Both rows are twelve numbers a bone, as in the tables. With `grown` her body is made so many times larger on the way. */
 export const fitting = ({ bones, above, turn, his, hers }: Frame, grown = 1) => {
   const at = (n: string): number => bones.indexOf(n),
     a = his.rest.map(point),
@@ -74,7 +70,6 @@ export const fitting = ({ bones, above, turn, his, hers }: Frame, grown = 1) => 
       r[k].premultiply(q);
     }
   };
-  /** Bends the middle of a limb until its end can be at `to`, and then turns the whole limb there. */
   const reaches = ([top, mid, end]: readonly [number, number, number], to: Vector3): void => {
     u.copy(p[mid]).sub(p[top]);
     v.copy(p[end]).sub(p[mid]);
@@ -95,7 +90,6 @@ export const fitting = ({ bones, above, turn, his, hers }: Frame, grown = 1) => 
     p[mid].copy(p[top]).add(u.applyQuaternion(spin));
     p[end].copy(p[mid]).add(v.applyQuaternion(spin));
   };
-  /** How much is missing until this hand arrives. */
   const lacks = (k: number): number => p[arms[k].limb[0]].distanceTo(targets[k]) - long(b, arms[k].limb) * STRAIGHT;
   return (from: ArrayLike<number>, into: Float32Array, holds: boolean, start = 0): void => {
     for (let k = 0; k < bones.length; k += 1) {
@@ -120,7 +114,6 @@ export const fitting = ({ bones, above, turn, his, hers }: Frame, grown = 1) => 
       );
       r[k].setFromRotationMatrix(was[k]).normalize().multiply(fix[k]);
     }
-    /** Her legs are longer: she stands higher on straight ones, and sits where he sits. */
     let straight = 0;
     hip.set(0, 0, 0);
     for (const leg of legs) {

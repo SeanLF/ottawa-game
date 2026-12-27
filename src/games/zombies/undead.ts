@@ -3,7 +3,6 @@ import { z } from "zod";
 import type { Fall } from "./falls.ts";
 import table from "./undead.json" with { type: "json" };
 
-/** One take. `every`: how many pictures of the recording one step takes; `fps`: steps a second as it is played, without it as it was recorded; `lies`: the body stays as the last picture leaves it, under `<name>-lies`; `edit`: what the recording has otherwise; `slides`: the share of the recorded way that is kept; `lift`: metres it is raised by its end, so that nobody lies in the ground; `head`: where the middle of the head is on the way, metres ahead of the feet and above them. */
 const take = z.strictObject({
   take: z.string(),
   first: z.number().int().default(0),
@@ -27,7 +26,6 @@ interface Played {
   once: boolean;
 }
 export const TAKES = z.record(z.string(), take).parse(table) as Record<Recorded, z.infer<typeof take>>;
-/** The recorded movements as the page plays them. A loop leaves its last picture out, for it is its first. */
 export const RECORDED = Object.fromEntries(
   Object.entries(TAKES).flatMap(
     ([name, { first, last, every, fps = 30 / every, speed, once, lies }]): [string, Played][] => [

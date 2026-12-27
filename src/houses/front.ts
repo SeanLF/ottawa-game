@@ -7,7 +7,6 @@ import type { Face, Storey, Unit } from "./shape.ts";
 import { pillar, shopfront } from "../old/shopfront.ts";
 import { box, dim, dyed, flat, type Frame, named, pane, rect, type Sink, type Tone } from "./sink.ts";
 
-/** Where a face stands in its front: along the wall, the ground at its foot, the top of the wall, and whether it ends at a corner of the house. */
 export interface Stand {
   u0: number;
   u1: number;
@@ -16,11 +15,10 @@ export interface Stand {
   seed: number;
   room: number;
   corners: readonly [boolean, boolean];
-  fine: boolean /** What is behind the shop windows, by metres along the wall. */;
-  rooms: readonly Room[] /** Does it stand in the 1890s? */;
+  fine: boolean;
+  rooms: readonly Room[];
   aged?: boolean;
 }
-/** From the street nobody sees how deep a window sits above this height. */
 const HIGH = 32;
 const DEEP = 0.22,
   SHOP = 3.05,
@@ -29,7 +27,6 @@ const roll = (a: number, b = 0) => {
   const s = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453;
   return s - Math.floor(s);
 };
-/** The storeys from the first floor up, each with its height, so that they fill the wall between the ground floor and the cornice. */
 export const storeys = (face: Face, from: number, to: number): { rule: Storey; v0: number; v1: number }[] => {
   const all = face.floors.flatMap((rule) => Array.from({ length: rule.n }, () => rule)),
     sum = all.reduce((n, r) => n + r.tall, 0),
@@ -41,7 +38,6 @@ export const storeys = (face: Face, from: number, to: number): { rule: Storey; v
     return { rule, v0, v1: v };
   });
 };
-/** The openings of one bay in one storey. */
 export const holes = (rule: Storey, c0: number, c1: number, v0: number, v1: number): Hole[] => {
   if (rule.shape === "none") return [];
   const { shape, lights } = rule,
@@ -230,7 +226,6 @@ const door = (s: Sink, f: Frame, u0: number, u1: number, g: number, high: number
   box(s, f, u1 - 0.24, u1 - 0.2, g + 0.85, g + 1.25, z, z + 0.06, dyed("#b8a888", "metal"));
   shopGlass(s, f, u0, u1, g, high, at);
 };
-/** The front door of a home: a panelled leaf with a light over it, so nobody looks through it into a shop. */
 const leaf = (s: Sink, f: Frame, u0: number, u1: number, g: number, high: number, at: Stand, tone: Tone) => {
   const z = -DEEP + 0.05,
     top = Math.min(high - 0.3, g + 2.2),
@@ -331,7 +326,6 @@ const shop = (
   }
 };
 const PANEL = 0.62;
-/** A door that a truck drives out of: panels that fold up under the roof, and panes in the third row. */
 const lifts = (s: Sink, f: Frame, { u0, u1, v0, v1 }: Hole, tone: Tone, seed: number) => {
   const n = Math.max(3, Math.round((v1 - v0) / PANEL)),
     one = (v1 - v0) / n,
@@ -359,7 +353,6 @@ const lifts = (s: Sink, f: Frame, { u0, u1, v0, v1 }: Hole, tone: Tone, seed: nu
         );
   }
 };
-/** The units of a ground floor with their widths in metres. One window stands for as many as its stretch of wall has room for, in the rhythm of the storeys above. */
 export const along = (units: readonly Unit[], long: number, each: number): { unit: Unit; wide: number }[] => {
   const sum = units.reduce((n, u) => n + u.wide * u.n, 0);
   return units.flatMap((unit) => {
@@ -537,7 +530,6 @@ const ground = (s: Sink, f: Frame, face: Face, at: Stand, wall: Tone, trim: Tone
             rect(s, f, x0, x1, y0, y1, z + 0.02, own);
       }
       hood(s, f, h, 0.02, 0.26, 0.07, 0, trim);
-      /** A shop under an arch has its name on the wall above it. */
       if (g + tall - h.v1 > 0.55 && wide > 2)
         named(s, f, h.u0 + 0.3, h.u1 - 0.3, h.v1 + 0.08, g + tall - 0.03, 0.1, null);
     }
@@ -569,7 +561,6 @@ const cornice = (s: Sink, f: Frame, face: Face, at: Stand, trim: Tone) => {
   if (c.on === "dentils" || c.on === "both") row(0.3, 0.14, 0.42, 0.62, c.deep * 0.4);
 };
 
-/** Garlands in flat relief: a band with a hanging curve and a disc where two curves meet. */
 const swags = (s: Sink, f: Frame, { tall, each, tone: hex }: NonNullable<Face["swags"]>, at: Stand, v: number) => {
   const tone = dyed(hex, "plaster"),
     n = Math.max(1, Math.round((at.u1 - at.u0) / each)),
@@ -606,7 +597,6 @@ const swags = (s: Sink, f: Frame, { tall, each, tone: hex }: NonNullable<Face["s
       box(s, f, u - 0.1, u + 0.1, v + tall * 0.3, v + tall * 0.86, 0, 0.08, tone);
   }
 };
-/** Posts, decks and a low roof before the house, as most old houses here have them. */
 const porch = (s: Sink, f: Frame, p: NonNullable<Face["porch"]>, at: Stand, first: number, each: number) => {
   const tone = dyed(p.tone, "plaster"),
     floor = dim(dyed(p.tone, "boards"), 0.8),
@@ -669,7 +659,6 @@ const porch = (s: Sink, f: Frame, p: NonNullable<Face["porch"]>, at: Stand, firs
   );
 };
 
-/** One face of a house: ground floor, storeys, piers and cornice. */
 export const front = (s: Sink, f: Frame, face: Face, at: Stand) => {
   const wall = dyed(face.wall.tone, face.wall.made),
     trim = dyed(face.trim, "plaster"),

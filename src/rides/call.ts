@@ -26,22 +26,20 @@ interface Site {
     face: number;
     speed: number;
     ride: string | null;
-  } /** What he drives from its seat and what has a gong of its own. */;
-  gong: () => (() => void) | null /** The police boat, while he is at its wheel. */;
+  };
+  gong: () => (() => void) | null;
   boat: () => { model: string; x: number; y: number; z: number; face: number } | null;
   crowd: () => Folk | null;
-  street: () => Traffic | null /** What his truck lets go when he holds the signal, and what the button says then. */;
+  street: () => Traffic | null;
   load: () => { says: string; goes: () => void } | null;
 }
-/** What his signal is called now, nothing without one, and since when, so that the screen can say which button it is. */
 export const signal = {
   says: "",
   siren: false,
-  /** The siren is on. */ wails: false,
-  /** How many metres of the road beside him his stop sign shuts; 0 while it is in. */ halts: 0,
+  wails: false,
+  halts: 0,
   since: 0,
 };
-/** The signal of whatever he rides: people on the way step aside, a driver ahead goes on, horses shy, and too much of it is a noise complaint. */
 export const calling = (site: Site) => {
   const { say, wants, runs } = recorded(sounds()),
     sings = { "siren wail": runs("siren wail"), "siren yelp": runs("siren yelp") },
@@ -117,7 +115,6 @@ export const calling = (site: Site) => {
     lights.end();
     lit = on;
   };
-  /** The stop sign of a school bus with its red lights. It comes in by itself when he drives off. */
   const boarded = (dt: number, on: boolean): void => {
     const board = on ? boards[model() ?? ""] : undefined;
     if (!board && !sign) return;
@@ -167,7 +164,6 @@ export const calling = (site: Site) => {
       } else if (does === "long" && load) load.goes();
       else if (does && on) calls2(ride, does === "long");
       if (!police) wails = false;
-      /** The siren goes round for as long as it is on, and ends with it. */
       for (const [name, sing] of Object.entries(sings)) sing(wails && own?.sound === name ? 1 : 0);
       if (wails && t - wailed > own.each) {
         wailed = t;

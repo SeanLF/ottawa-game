@@ -71,7 +71,6 @@ const play = rules.play,
   HEADS = play.most + 4,
   SMALL = 0.05,
   TOLD = 9;
-/** The people on the courts near the player: two or four at a net, and some who watch from the bench. */
 export const players = async (scene: THREE.Scene, rain: () => number, stage: Stage) => {
   const [folk, table] = await Promise.all([
     company(scene),

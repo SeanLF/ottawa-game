@@ -4,10 +4,7 @@ export interface Shore {
 }
 export interface Land extends Shore {
   height: (x: number, y: number) => number | null;
-  low?: (
-    x: number,
-    y: number,
-  ) => number | null /** The step of a stair that winds over itself, under feet at this height. */;
+  low?: (x: number, y: number) => number | null;
   on?: (x: number, y: number, z: number) => number | null;
 }
 const HEAD = 2.4,
@@ -25,7 +22,6 @@ const tread = (land: Land, x: number, y: number, z: number): number | null => {
     deck = land.deck(x, y);
   return deck !== null && (ground === null || z > deck - HEAD || wet(land, x, y)) ? deck : ground;
 };
-/** What is under feet at this height. */
 export const feet = (land: Land, x: number, y: number, z: number): number | null =>
   land.on?.(x, y, z) ?? tread(land, x, y, z);
 export const footfall = (

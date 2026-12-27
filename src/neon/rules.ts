@@ -12,7 +12,6 @@ interface Named {
   r: number;
 }
 const mix = (a: number, b: number, t: number): number => a + (b - a) * t;
-/** The light of a version, worn as far as it is night. By day a share `least` of it is left. */
 export const dressed = (l: Light, worn: Partial<Omit<Light, "way">>, least: number): Light => {
   const t = mix(least, 1, l.night),
     out = { ...l } as unknown as Record<string, number | number[]>;
@@ -23,7 +22,6 @@ export const dressed = (l: Light, worn: Partial<Omit<Light, "way">>, least: numb
   return { ...(out as unknown as Light), night: l.night };
 };
 export type Factors = Partial<Record<Exclude<keyof Light, "way" | "night" | "exposure">, number | readonly number[]>>;
-/** The light with the factors of a version on it: those of the day and those of the night, mixed by how dark it is. */
 export const tinted = (l: Light, day: Factors, night: Factors): Light => {
   const out = { ...l } as unknown as Record<string, number | number[]>,
     by = (f: Factors, n: string, k: number): number => {
@@ -38,12 +36,10 @@ export const tinted = (l: Light, day: Factors, night: Factors): Light => {
   return out as unknown as Light;
 };
 export const next = <T>(all: readonly T[], now: T): T => all[(all.indexOf(now) + 1) % all.length];
-/** Memorials, places of worship and Indigenous works, and the ground round them: no neon and no advert there. */
 export const zonesOf = (marks: readonly Named[], names: string): Zone[] =>
   marks.filter((m) => new RegExp(names, "i").test(m.name)).map(({ mx: x, my: y, r }) => ({ x, y, r }));
 export const mayGlow = (zones: readonly Zone[], metres: number, x: number, y: number): boolean =>
   zones.every((z) => Math.hypot(z.x - x, z.y - y) - z.r > metres);
-/** Wipes the quiet places, with their ground, out of the picture of the lights: four bytes for each texel, which starts at x0, y0. A texel that is all nought is quiet, so the ground draws no lit kerb there. */
 export const hush = (
   picture: Uint8Array,
   wide: number,
@@ -63,7 +59,6 @@ export const hush = (
           picture.fill(0, (j * wide + i) * 4, (j * wide + i) * 4 + 4);
   }
 };
-/** Which walls look at a busy street: the street lies before them, not beside or behind them. The lines are cut down to those near x, y first, so that asking is cheap. */
 export const facing = (
   lines: readonly (readonly number[])[],
   x: number,

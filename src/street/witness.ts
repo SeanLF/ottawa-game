@@ -19,14 +19,13 @@ const LOOKS = 0.15,
   FACES = 0.02;
 interface Site {
   crowd: () => Folk | null;
-  solid: (x: number, y: number) => unknown /** Mounties and sentries do their own work. */;
+  solid: (x: number, y: number) => unknown;
   serves: (p: Person) => boolean;
 }
 interface Seen {
   stare: Stare;
   asked: number;
 }
-/** Who is with him: a child, somebody who has one along, or somebody in religious dress never holds the hands up and is never aimed at. */
 interface Who {
   child: boolean;
   spared: boolean;
@@ -39,7 +38,6 @@ let site: Site | null = null,
   knows: boolean | null = null,
   told = -99;
 const all = new WeakMap<Person, Seen>();
-/** Whether a grown person has seen the weapon since he took it out. */
 const watched = { now: false };
 const open = (p: Person): boolean => {
   const dx = me.x - p.x,
@@ -72,7 +70,6 @@ const orderOf = ({ does, since }: Stare, p: Person): Order | null => {
       return { act: "jog", pace: paces.run, from };
   }
 };
-/** People on foot who see a weapon in his hand in the ordinary city. A game has its own rules for that. */
 export const witness = {
   begin: (to: Site): void => {
     site = to;

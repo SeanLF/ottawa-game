@@ -22,7 +22,6 @@ export const dig = ({ passages: list, ground }: Dug): Passage[] => {
   return list;
 };
 const ROOMS = 2;
-/** Opens the walls of the ramps where a stair comes down to them, and those of the passages where a door is. */
 export const part = (
   step: (x: number, y: number) => number | null,
   door: (x: number, y: number) => number | null,
@@ -30,25 +29,19 @@ export const part = (
   for (const p of all) p.walls = parted(parted(p.walls, step), door, ROOMS);
   return all;
 };
-/** The floor of a way down under the open sky, or null. */
 export const rampAt = (x: number, y: number): number | null => (roofs(x, y) === null ? floors(x, y) : null);
-/** The floor of a passage under the ground, or null. */
 export const lowAt = (x: number, y: number): number | null => (roofs(x, y) === null ? null : floors(x, y));
 export const opening = (i: number, j: number): Opening | null => holes[`${i},${j}`] ?? null;
-/** Height of a piece of a painted path on the way down or in the passage; null for a path on the ground, also for one that crosses above. */
 export const beneath = (a: Spot, b: Spot): ((x: number, y: number) => number | null) | null => {
   const x = (a[0] + b[0]) / 2,
     y = (a[1] + b[1]) / 2;
   return floors(x, y) !== null && (roofs(x, y) === null || all.some((p) => follows(p.ways, a, b))) ? floors : null;
 };
-/** Walls that hold a walker inside, in the form the player's collisions use. Nobody had dug here in the 1890s, so there are none then, and no floor below the ground. */
 export const held = (): number[] => (past() ? [] : all).flatMap((p) => barriers(p.walls.map(([, n]) => n)));
-/** Whether somebody at this height is down on the floor of a ramp or a passage. Only its own walls count there, and not the houses above. */
 export const down = (x: number, y: number, z: number): boolean => {
   const floor = past() ? null : floors(x, y);
   return floor !== null && z < floor + ROOM;
 };
-/** The ceiling over somebody inside a passage, or null for one who stands on the ground above it. */
 export const roofAt = (x: number, y: number, z: number): number | null => {
   const top = past() ? null : roofs(x, y);
   return top !== null && z < top ? top : null;
@@ -64,8 +57,7 @@ const HOLDS: Edge[] = [
     { a: [0, "level", 0], b: [0, "top", 0.05], kind: ASHLAR },
     { a: [0, "top", 0.05], b: [shade, "top", 0.05], kind: SLAB },
   ],
-  /** The wall of a room with a stair right behind it: without the slab that keeps the light out, because that would hang over the stair. */ PLAIN =
-    INNER.slice(0, 1),
+  PLAIN = INNER.slice(0, 1),
   LOOKS: Record<number, Edge[]> = { 2: INNER, 3: PLAIN };
 const lights = (runs: Node[][]): THREE.Matrix4[] =>
   runs.flatMap((nodes) => {

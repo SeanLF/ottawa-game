@@ -1,9 +1,4 @@
 // @ts-nocheck
-/**
- * The two bridges over the canal beside the old Post Office as they stood about 1893: Sappers' Bridge of 1827 with its stone arch and the walk that hangs on iron on its south side, and Dufferin Bridge of 1872 with three flat iron arches between stone piers. Between them the ground is open down to the water; a low round wall closes the corner in the east.
- * Shapes after photos of 1877 to 1896 (Topley Studio and others, Wikimedia Commons, public domain), only looked at. Line, width and the quay between them are in src/old/bridges.json. How long the arches were, how high the parapets and what the iron looked like close by is measured by eye on those photos.
- * A bridge is drawn in metres along it from its west end and to the left of it.
- */
 import { readFileSync } from "node:fs";
 import { ShapeUtils, Vector2 } from "three";
 import { DUFFERIN, dug, HALF, SAPPERS, WALL } from "../old/quay.ts";
@@ -12,7 +7,6 @@ import { frameOf, pen } from "./classic.ts";
 import { spot, storey } from "./gothic.ts";
 
 const { x: GX, y: GY, n: GN, z: GZ } = JSON.parse(readFileSync(new URL("./gorge.json", import.meta.url)));
-/** The ground of today as the page draws it, the higher one of the two ways to cut a square into triangles. */
 const today = (x, y) => {
   const u = Math.max(0, Math.min(GN - 1.001, (x - GX) / 2)),
     v = Math.max(0, Math.min(GZ.length / GN - 1.001, (y - GY) / 2)),
@@ -44,13 +38,11 @@ const DECK = 8.75,
     return s * s * (3 - 2 * s);
   },
   fix = (v) => +v.toFixed(2);
-/** Where the stone piers of Dufferin Bridge stand, and the arch of Sappers' Bridge: both ends, where it begins and its crown under the road. */
 const PIERS = [23, 37.5, 52, 66.5],
   ARCH = { from: 26.8, to: 52.8, spring: 66, under: 0.85 },
   WALK = -6.2,
   CORNER = [69, 55.5],
   GATE = 6.6;
-/** The road is a straight slope, nowhere below the ground it leaves, and lies down on it at both ends. */
 const roadOn = (frame, slope) => (s, left) => {
   const a = clamp(s, 0, frame.long),
     z = today(...frame.at(a, clamp(left, -DECK, DECK)));
@@ -69,7 +61,6 @@ const steps = (from, to, each, ...more) =>
     ]),
   ].sort((a, b) => a - b);
 
-/** A floor for src/bridge/raised.ts: its outline with the ground under it, its heights every two metres, and the mesh of its earth and planks. */
 const floorOf = (ring, level, mesh) => {
   const shut = [...ring, ring[0]].map((p) => p.map(fix)),
     xs = ring.map((p) => p[0]),
@@ -90,7 +81,6 @@ const floorOf = (ring, level, mesh) => {
     t: mesh.t,
   };
 };
-/** Rows of points, each [x, y, z, metres from the edge], woven into a sheet that looks up. */
 const woven = (rows) => {
   const n = rows[0].length,
     t = [];
@@ -156,7 +146,6 @@ export const UPPER = way(DUFFERIN, upper, [
     [],
   ]);
 
-/** The round wall in the corner, from Dufferin Bridge to Sappers' Bridge. */
 const ENDS = [DUFFERIN.at(CORNER[0], -RAIL), SAPPERS.at(CORNER[1], RAIL)],
   BEND = Array.from({ length: 13 }, (_, k) => {
     const t = k / 12,
@@ -195,7 +184,6 @@ export const CORNERS = (() => {
   return floorOf(ring, between, { v: flat.flatMap((p) => [...p, 1.2]), t });
 })();
 
-/** The terrace of the Post Office: out from its wall over the quay, back to the house. It joins the walks of both bridges. */
 const TOP = [upper(PIERS[0], -DECK), lower(GATE, DECK)],
   BACK = -11;
 const terrace = (over) => (out, t) => {
@@ -245,7 +233,6 @@ export const TERRACE = (() => {
   );
 })();
 
-/** What stops a walker: rows of [from, to, over the foot, height, foot]. */
 const stop = ([ax, ay], [bx, by], low, high) => [ax, ay, bx, by, 0.01, high - low, low, -1].map(fix);
 const block = (frame, a, b, p, q, low, high) => {
   const c = [
@@ -283,7 +270,6 @@ export const LOWER_EDGES = [
 ];
 export const TERRACE_EDGES = stop(WALL.at(0, 0), WALL.at(WALL.long, 0), 64, 73.8);
 
-/** One side of a bridge as a wall that looks away from it. on() turns metres along the bridge into metres along the wall. */
 const sideOf = (frame, left, a, b) => {
   const e = left > 0 ? 1 : -1,
     w = {
@@ -294,7 +280,6 @@ const sideOf = (frame, left, a, b) => {
     };
   return { ...w, on: (s) => (e > 0 ? b - s : s - a) };
 };
-/** A wall that stands across the bridge. face 1 looks east, -1 west. */
 const cross = (frame, s, p, q, face) => {
   const from = face > 0 ? p : q,
     turn = face > 0 ? 1 : -1;
@@ -318,7 +303,6 @@ const poly = (d, w, ring, look, tone, out = 0) => {
       t.map((k) => [ring[k][0], ring[k][1], w.long, 1]),
     );
 };
-/** The bare side of a bridge from its road down into the ground. */
 const skirt = (d, frame, level, left, a, b, look = RUBBLE, tone = ROCK) => {
   const w = sideOf(frame, left, a, b),
     at = steps(a, b, 3);
@@ -333,7 +317,6 @@ const skirt = (d, frame, level, left, a, b, look = RUBBLE, tone = ROCK) => {
     tone,
   );
 };
-/** A square stone post with a cap, from the ground up over the railing. */
 const post = (d, frame, s, left, z0, z1, size, detail) => {
   const p = frame.at(s, left),
     turn = (Math.atan2(frame.way[1], frame.way[0]) * 180) / Math.PI,
@@ -353,7 +336,6 @@ const post = (d, frame, s, left, z0, z1, size, detail) => {
     false,
   );
 };
-/** A slab along a bridge from one side to the other. */
 const slab = (d, frame, level, [a, b], [p, q], [z0, z1], look, tone, each = 6) => {
   const at = steps(a, b, each),
     v = (s, left, z) => [...frame.at(s, left), level(s, left) + z],
@@ -397,7 +379,6 @@ const slab = (d, frame, level, [a, b], [p, q], [z0, z1], look, tone, each = 6) =
   ])
     d.face([v(s, p, z0), v(s, q, z0), v(s, q, z1), v(s, p, z1)], [frame.way[0] * w, frame.way[1] * w, 0], look, tone);
 };
-/** A flat bar in the plane of a side, from one place [s, z over the road] to another. */
 const flat = (d, frame, level, left, [s0, z0], [s1, z1], wide, tone) => {
   const l = Math.hypot(s1 - s0, z1 - z0) || 1,
     ds = ((-(z1 - z0) / l) * wide) / 2,
@@ -410,7 +391,6 @@ const flat = (d, frame, level, left, [s0, z0], [s1, z1], wide, tone) => {
     tone,
   );
 };
-/** An iron railing: crossed laths between two rails, or upright ones, and a post every few metres. */
 const railing = (d, frame, level, left, a, b, { crossed, high = 1.12, tone = IRON }, detail) => {
   slab(d, frame, level, [a, b], [left - 0.05, left + 0.05], [high - 0.07, high], "bronze", tone);
   slab(d, frame, level, [a, b], [left - 0.035, left + 0.035], [0.08, 0.15], "bronze", tone);
@@ -452,13 +432,11 @@ const railing = (d, frame, level, left, a, b, { crossed, high = 1.12, tone = IRO
       );
     }
 };
-/** A stone parapet with a coping. */
 const parapet = (d, frame, level, left, a, b) => {
   slab(d, frame, level, [a, b], [left - 0.22, left + 0.22], [-0.3, 0.92], RUBBLE, ROCK, 4);
   slab(d, frame, level, [a, b], [left - 0.32, left + 0.32], [0.92, 1.1], CUT, DRESSED, 4);
 };
 
-/** Sappers' Bridge: one round of stone from bank to bank. */
 export const sappers = (s, x, y, detail) => {
   const d = { ...penOf(s), s },
     L = SAPPERS.long,
@@ -547,7 +525,6 @@ export const sappers = (s, x, y, detail) => {
   if (detail)
     for (const left of [HALF, WALK])
       slab(d, SAPPERS, lower, [0, L], [left - 0.1, left + 0.14 * Math.sign(left)], [-0.42, -0.2], CUT, DRESSED);
-  /** The walk in the south hangs on iron beside the stone, on posts over the banks and on short struts over the water. */
   slab(d, SAPPERS, lower, [0, L], [-HALF, WALK], [-0.22, -0.03], "boards", OAK);
   slab(d, SAPPERS, lower, [0, L], [-HALF, -HALF + 0.14], [-0.62, 0.02], "bronze", IRON);
   for (let v = 3.8; v < L - 1; v += 6) {
@@ -611,7 +588,6 @@ export const sappers = (s, x, y, detail) => {
   post(d, SAPPERS, GATE, RAIL, 66, lower(GATE, RAIL) + 1.5, 0.95, detail);
 };
 
-/** Dufferin Bridge: three iron arches between stone piers, a wall of stone at each end. */
 export const dufferin = (s, x, y, detail) => {
   const d = { ...penOf(s), s },
     L = DUFFERIN.long,
@@ -708,7 +684,6 @@ export const dufferin = (s, x, y, detail) => {
           );
       }
       if (!outer) continue;
-      /** Between the arch and the road: a beam, uprights, and rings that get smaller towards the crown. */
       const over = (v) => {
         const u = clamp(v, a, b) - mid;
         return low + Math.sqrt((R + 0.42) ** 2 - u * u) - upper(v, left);
@@ -764,7 +739,6 @@ export const dufferin = (s, x, y, detail) => {
   post(d, D, L - 0.2, RAIL, upper(L, RAIL) - 1, upper(L, RAIL) + 1.6, 1.1, detail);
   corner(d, detail);
 };
-/** The low round wall between the bridges, with a drum of stone at both ends and a larger one in the middle that carries the lamp. */
 const corner = (d, detail) => {
   const line = detail ? BEND : BEND.filter((_, k) => k % 3 === 0),
     foot = Math.min(...BEND.map((p) => ground(...p))) - 1.4,
@@ -842,7 +816,6 @@ const corner = (d, detail) => {
   }
 };
 
-/** The wall under the terrace with its vaults, and the railing on it. */
 export const wallOf = (s, detail) => {
   const d = { ...penOf(s), s },
     L = WALL.long,

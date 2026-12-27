@@ -18,7 +18,6 @@ const solid = (near: Edges, holds: Solid["holds"]): Solid => ({
   near: () => near,
   holds,
 });
-/** What stops everybody: the barrier itself. */
 export const barsOf = (bars: readonly Bar[]): Solid =>
   solid(
     walls(
@@ -32,13 +31,11 @@ export const barsOf = (bars: readonly Bar[]): Solid =>
     ),
     () => false,
   );
-/** What stops only wheels and hooves: the edge of the crowd. */
 export const edgeOf = (rim: readonly (readonly number[])[], holds: Solid["holds"]): Solid =>
   solid(
     walls(rim, OFF, () => 0),
     holds,
   );
-/** Timber trestles with two red and white boards, where a street comes to the crowd. */
 export const barriers = (bars: readonly Bar[]): THREE.InstancedMesh => {
   const at: number[] = [],
     up: number[] = [],

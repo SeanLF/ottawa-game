@@ -16,8 +16,7 @@ const FAR = 62,
   SPEED = 0.5,
   BESIDE = 0.52,
   SORT = 400,
-  /** So much more or fewer people and he sees it without a step: the clock was turned. */ TURNED = 0.25;
-/** Somebody who has a place in a house, where he is now. */
+  TURNED = 0.25;
 interface Soul {
   who: object;
   x: number;
@@ -32,25 +31,13 @@ interface Soul {
   high: boolean;
 }
 export interface Public {
-  /** Everybody near him, also those who run or lie there. */ souls: () => Soul[] /** Brings movements that only a few houses ever need. */;
+  souls: () => Soul[];
   learn: (name: string) => Promise<void>;
   here: () => readonly Guest[];
-  step: (
-    dt: number,
-    x: number,
-    y: number,
-    z: number,
-    share: number,
-    /** The same for those who are there to eat. */ meals?: number,
-  ) => void;
+  step: (dt: number, x: number, y: number, z: number, share: number, meals?: number) => void;
   posts: (x: number, y: number, z: number) => Guest[];
 }
-/** Draws the people who do not walk. They leave when you come too close to their place, as far as the rules say. */
-export const visitors = async (
-  scene: THREE.Scene,
-  roofed = true,
-  /** Who of them works there and wears a coat of the house. */ staff: readonly Coat[] = [],
-) => {
+export const visitors = async (scene: THREE.Scene, roofed = true, staff: readonly Coat[] = []) => {
   const draw = await company(scene, roofed);
   await Promise.all(
     staff.map((c) => draw.hire(coats[c].body, coats[c].model, { cut: coats[c].cut, wear: wearOf(c) }, c)),
@@ -61,7 +48,6 @@ export const visitors = async (
         [first, count, fps] = acts[name] ?? acts.stand;
       return [first, count, fps * (0.9 + (seed % 7) * 0.03), (seed * 37) % count];
     };
-  /** The row for somebody in fright; it takes over from the one before it. */
   const posed = (g: { kind: number; size: number; moves: number[] }, p: Plight, dt: number): number[] => {
     if (!p.row || p.shown !== p.act) {
       const { acts } = everybody[g.kind],

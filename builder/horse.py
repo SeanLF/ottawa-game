@@ -10,7 +10,7 @@ from PIL import Image, ImageDraw, ImageFilter
 
 NAME, OUT = "horse", __import__("pathlib").Path(__file__).parent / "folk"
 COUNT = {"stand": (48, 8), "walk": (24, 24), "trot": (24, 24), "gallop": (24, 24)}
-GAITS = {  # metres a stride, share on the ground, when each hoof lands, how high it swings, how the trunk moves
+GAITS = {
     "walk": dict(
         stride=1.62,
         duty=0.63,
@@ -260,7 +260,6 @@ def skinned(v, w, cells):
     return np.einsum("vk,kij,vj->vi", w, cells[:, :, :3], v) + np.einsum("vk,ki->vi", w, cells[:, :, 3])
 
 
-# --- coat, hair and tack: one sheet of 1536 x 1024, the coat on the left, small swatches on the right
 BOX = {
     "cloth": (1040, 16, 480, 224),
     "leather": (1040, 256, 224, 224),
@@ -467,7 +466,6 @@ def dressed(horse):
             ]
         )
         p.grid(iron, "iron", weights=stiff(iron, 1.0))
-    # bridle: bands around the head, laid on from inside
     poll, nose = horse.p["head"], horse.ends["head"]
     ahead = (nose - poll) / np.linalg.norm(nose - poll)
     over = np.array([-ahead[1], ahead[0], 0])
@@ -515,7 +513,6 @@ def dressed(horse):
         share = np.repeat(u, 2)
         rein = one({"head": 1.0}, 30) * (1 - share)[:, None] + seat * share[:, None]
         p.grid(v, "strap", weights=rein)
-    # mane, forelock and tail: soft cards of painted strands
     rng = np.random.default_rng(3)
     crest = []
     for x in np.linspace(0.52, 1.37, 40):
@@ -611,9 +608,7 @@ def dressed(horse):
     side_of = np.abs(body[:, 2])
     ball = (w[:, AT["head"]] > 0.99) & (np.linalg.norm(np.c_[body[:, :2], side_of] - EYE, axis=1) < 0.036)
     _, piece = pieces(len(body), r["tri"])
-    for k in np.unique(
-        piece[ball]
-    ):  # the eyeballs point at the tongue in the maker's sheet; they get its dark eye instead
+    for k in np.unique(piece[ball]):
         own = piece == k
         if own.sum() < 700 and np.linalg.norm(np.c_[body[own, :2], side_of[own]].mean(0) - EYE) < 0.03:
             coat[own] = (np.array([527, 326]) + (body[own, :2] - body[own, :2].mean(0)) * [1, -1] / 0.03 * 20) / 1024
@@ -633,7 +628,6 @@ def normals(v, t):
     return out / np.maximum(np.linalg.norm(out, axis=1, keepdims=True), 1e-9)
 
 
-# --- the rider, in the figure's own space: centimetres, y ahead, x to the left, z up
 raw = lambda v: np.array([-v[2], v[0], v[1]]) * 100
 
 

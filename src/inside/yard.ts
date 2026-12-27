@@ -6,7 +6,6 @@ import type { Spot, Tint } from "./shell.ts";
 
 export type Yard = NonNullable<Blueprint["yard"]>;
 type Side = Yard["windows"][number]["side"];
-/** One wall of the yard: metres along it, metres out from it into the yard, and where a place on the plan lies along it. */
 interface Face extends Plane {
   at: (x: number) => number;
 }
@@ -42,7 +41,6 @@ const round = (at: number, up: number, r: number, n = 20): Point[] =>
     at + r * Math.cos((2 * Math.PI * k) / n),
     up + r * Math.sin((2 * Math.PI * k) / n),
   ]);
-/** The height of the glass over a place of the yard: a low cushion on its rim. */
 const glassOver = (
   { box: [x0, y0, x1, y1], back, rim, crown }: Pick<Yard, "box" | "back" | "rim" | "crown">,
   x: number,
@@ -53,7 +51,6 @@ const glassOver = (
   return rim + (crown - rim) * (1 - u * u) * (1 - v * v);
 };
 
-/** Dressed stone round an opening that stands out from the wall. */
 const surround = (
   kit: Kit,
   f: Face,
@@ -366,7 +363,6 @@ const roof = (kit: Kit, y: Yard): void => {
     for (let i = 0; i < nx; i += 1)
       kit.paint.beam(low(at(i, j), 0.1), low(at(i + 1, j), 0.1), j % 2 ? 0.1 : 0.2, STEEL);
 };
-/** Trees of steel: a post, four arms with a strip of light on each, and twigs that carry the glass. */
 const trees = (kit: Kit, y: Yard): void => {
   for (const [x, q] of y.trees) {
     const fork: Spot = [x, q, y.fork],
@@ -393,7 +389,6 @@ const trees = (kit: Kit, y: Yard): void => {
       }
   }
 };
-/** An old courtyard under a new roof of glass, round the rooms that stand in it and over them. */
 export const yardUp = function* (kit: Kit, y: Yard): Generator<"frame", void> {
   const [x0, y0, x1, y1] = y.box,
     [a, b, c, d] = y.over,

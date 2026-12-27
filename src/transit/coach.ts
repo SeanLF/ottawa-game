@@ -28,8 +28,8 @@ export interface Look {
   turn: number;
   seen: number;
   seed: number;
-  load: number /** The seat he sits on himself. */;
-  kept?: number /** He rides along in it, here or in another part of it. */;
+  load: number;
+  kept?: number;
   mine?: boolean;
 }
 type Blind = ReturnType<typeof blinds>;

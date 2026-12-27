@@ -1,10 +1,8 @@
 // @ts-nocheck
 import { ball, both, box, cut, drum, hoop, limb, plate, set } from "./solid.ts";
 
-/** The carvings of the ice garden, in metres: x along the front, y up from the plinth, z to whoever looks at them. All are drawn for this game after nobody's work. */
 const slab = (x, z, high = 0.22) => box([0, high / 2, 0], [x, high / 2, z], { round: 0.03, k: 0.05 });
 const fan = (n, make) => Array.from({ length: n }, (_, k) => make(k / (n - 1), k));
-/** A long leaf from the middle outwards: a feather, a fin ray, a blade of grass. */
 const blade = (long, wide, tip = 0.35) => [
   [0, -wide * 0.35],
   [long * 0.35, -wide * 0.5],
@@ -18,7 +16,6 @@ const way = (deg) => {
   const a = (deg * Math.PI) / 180;
   return [Math.cos(a), Math.sin(a), 0];
 };
-/** A curl of water that rises and rolls over. */
 const curl = (x, z, high, s = 1, r = 0.09) =>
   limb(
     [
@@ -1006,7 +1003,6 @@ const harp = () => [
     ),
   ),
 ];
-/** The strings of the harp are thinner than the ice can be cut from the block here: they are laid in as rods. */
 const strings = () =>
   fan(13, (u) => {
     const x = -0.6 + 0.78 * u,
@@ -1166,7 +1162,6 @@ const bear = () => {
     ...set(one(true), [0.42, 0.12, 0.4], 14, 0.42),
   ];
 };
-/** Two posts and a round arch to walk under, with a snowflake on top and icicles. */
 const gate = () => {
   const flake = (y, r) =>
     fan(7, (u, k) => k)
@@ -1260,7 +1255,6 @@ const gate = () => {
     }),
   ];
 };
-/** A block that is still being worked on: a horse's head comes out of it, the lower half is raw. */
 const begun = () => [
   box([0, 0.55, 0], [0.62, 0.55, 0.4], { round: 0.015, k: 0.015 }),
   box([-0.3, 1.25, 0], [0.32, 0.4, 0.36], { round: 0.02, k: 0.06 }),
@@ -1314,7 +1308,6 @@ const begun = () => [
   ].map(([x, y, z], k) => cut(box([x, y, z], [0.12, 0.05, 0.035], { round: 0.02, turn: [0, 0, 25 + 40 * k] }), 0.01)),
 ];
 
-/** The harp's strings come as rods. How large the plinths are stands in plinths.json. */
 export const carvings = {
   salmon: { parts: salmon },
   owl: { parts: owl },

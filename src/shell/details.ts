@@ -20,7 +20,6 @@ if (PUBLIC && typeof addEventListener === "function") {
   );
   addEventListener("unhandledrejection", ({ reason }) => add(reason));
 }
-/** Every drawn frame, so that a note about a slow place can say how slow it was. */
 export const frame = (now = performance.now()): void => {
   const ms = now - last;
   last = now;
@@ -41,7 +40,6 @@ const paces = (ms: readonly number[]): string => {
     per = (v: number): number => Math.round(1000 / Math.max(1, v));
   return `${per(s[Math.floor(s.length / 2)])} per second, slowest ${per(s[Math.floor(s.length * 0.99)])}`;
 };
-/** What the box in the form adds, word for word as he reads it there. */
 export const written = (
   { build, browser, chip, screen, pad }: Machine,
   ms: readonly number[] = frames,

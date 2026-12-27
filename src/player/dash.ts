@@ -128,7 +128,6 @@ export const dash = (walks: Promise<number[][]>, land: Ground) => {
       [-1, 1],
       [1, 1],
     ].every(([a, b]) => land.ready(x + a * ASIDE, y + b * ASIDE));
-  /** A place in a house or in a gap between two houses is no place to stand: we stop in the street before it and look at it. */
   const halt = (r: Rush, goal: Spot): Spot | null => {
     if (r.street || !settled(goal.x, goal.y) || roomy(land.solid, goal.x, goal.y)) return null;
     r.street = true;
@@ -209,7 +208,6 @@ export const dash = (walks: Promise<number[][]>, land: Ground) => {
       face: p.face,
     };
   };
-  /** The place itself moved a little, because its block arrived and the free spot there is known now. */
   const shift = (r: Rush, t: number, was: Spot, to: Spot, face: number | null, tilt: number | null): void => {
     if (r.street) return;
     r.dx += to.x - was.x;
@@ -230,7 +228,6 @@ export const dash = (walks: Promise<number[][]>, land: Ground) => {
     full: (r: Rush): number => Math.min(1, r.speed / FULL) ** 0.6,
   };
 };
-/** True once somebody touches a key, the pointer, a stick or a pad button after the rush began. */
 export const wake = () => {
   let at = 0,
     clear = false;

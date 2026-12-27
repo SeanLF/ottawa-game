@@ -17,7 +17,6 @@ const loud = (tone: string) => {
   const [r, g, b] = [1, 3, 5].map((k) => Number.parseInt(tone.slice(k, k + 2), 16));
   return Math.max(r, g, b) - Math.min(r, g, b) > 70;
 };
-/** Photographed houses that others may look like. One-offs stay out: garlands, painted walls in a strong colour, storeys as high as two, and houses whose picture shows no entrance. */
 export const teachersOf = (rows: readonly Row[]): Teacher[] =>
   rows.flatMap((row) => {
     const [face] = row.faces,
@@ -50,7 +49,6 @@ export const teachersOf = (rows: readonly Row[]): Teacher[] =>
 
 const OLD: ReadonlySet<string> = new Set(["brick", "stone", "boards"]),
   HIGHEST = 5;
-/** May a house that stood in 1893 look like this one? Not like a wall of concrete, metal or render, and not like a bare one without a cornice or a gable. */
 export const elderly = ({ row, face, class: kind, storeys }: Teacher): boolean =>
   OLD.has(face.wall.made) &&
   kind !== "flats" &&
@@ -60,7 +58,6 @@ export const roll = (a: number, b = 0) => {
   const s = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453;
   return s - Math.floor(s);
 };
-/** Do two fronts stand at the same street? They run the same way and lie at most a street's width apart. */
 export const sameStreet = ([ax, ay, bx, by]: readonly number[], [cx, cy, dx, dy]: readonly number[]): boolean => {
   const l = Math.hypot(bx - ax, by - ay),
     m = Math.hypot(dx - cx, dy - cy),
@@ -71,7 +68,6 @@ export const sameStreet = ([ax, ay, bx, by]: readonly number[], [cx, cy, dx, dy]
     Math.abs(((cx + dx) / 2 - ax) * uy - ((cy + dy) / 2 - ay) * ux) < 45
   );
 };
-/** The photographed houses a house looks up to, best first: near, at the same street, about as high. */
 export const elders = (
   teachers: readonly Teacher[],
   want: Class,
@@ -95,7 +91,6 @@ export const elders = (
     .map(([, t]) => t);
 };
 
-/** The sides that show a front, the one with the door first. A shop looks at every street, a house at the nearest one and at whatever lies in line with that. A block of flats has its door in a long side at a street rather than in a short one a little nearer to another street, and windows at every street, or all round when it is `high`. */
 export const frontsOf = (
   sides: readonly Side[],
   shut: readonly boolean[],
@@ -131,7 +126,6 @@ export const frontsOf = (
     .sort((a, b) => (a === first.k ? -1 : b === first.k ? 1 : a - b));
 };
 
-/** So many storeys in the manner of others: the first and the last keep their look, the middle repeats. */
 export const stacked = (floors: readonly Storey[], n: number): Storey[] => {
   const all = floors.flatMap((f) => Array.from({ length: f.n }, () => ({ ...f, n: 1 })));
   if (!all.length || n < 1) return [];
@@ -144,13 +138,11 @@ const hex = (v: number) =>
   Math.round(Math.min(255, Math.max(0, v)))
     .toString(16)
     .padStart(2, "0");
-/** The same colour, a little lighter or darker and warmer or cooler, as no two walls are laid from one oven. */
 export const shifted = (tone: string, light: number, warm: number): string => {
   const [r, g, b] = [1, 3, 5].map((k) => Number.parseInt(tone.slice(k, k + 2), 16));
   return `#${hex(r * light * (1 + warm))}${hex(g * light)}${hex(b * light * (1 - warm))}`;
 };
 
-/** The same front with left and right changed. */
 const mirrored = (face: Face): Face => ({
   ...face,
   ground: { ...face.ground, units: [...face.ground.units].reverse() },
@@ -217,7 +209,6 @@ const unitsFor = (
   ).flat();
 };
 
-/** What a house nobody photographed is taken for. Signs make a shop of it; without them only a low, large building that is known to be no home has shop glass. */
 export const wants = (lot: Lot, signed: boolean): Class => {
   const { kind, top } = lot;
   return signed
@@ -234,7 +225,6 @@ export const wants = (lot: Lot, signed: boolean): Class => {
             : "home"
           : "flats";
 };
-/** A row for a house nobody photographed. The street gives the manner, the height gives the storeys, the signs of the city data give the shops. */
 export const learn = (site: Site, teachers: readonly Teacher[], shops: readonly (readonly Room[])[]): Row => {
   const {
       rings: [{ sides, top }],

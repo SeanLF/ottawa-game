@@ -4,10 +4,8 @@ import type { Lantern } from "./lanterns.ts";
 
 const MOST = 128,
   SIDES = 22;
-/** What a spoon of dye does to a bucket of ice: rose, amber, a little green, pale blue, and one left clear. */
 export const DYE =
   "vec3 dye(float k) { return k < 0.5 ? vec3(0.92, 0.42, 0.44) : k < 1.5 ? vec3(0.96, 0.62, 0.24) : k < 2.5 ? vec3(0.48, 0.76, 0.52) : k < 3.5 ? vec3(0.36, 0.60, 0.92) : vec3(0.74, 0.84, 0.92); }";
-/** A bucket of coloured ice, hollow, with a candle in it: one draw call for all of them. Drawn after the street lamps' pools of light (order 12), which would otherwise lie over its foot, and from the candle outwards, so that the flame shows through the ice. */
 export const ice = (scene: THREE.Scene) => {
   const cup = new THREE.LatheGeometry(
       [

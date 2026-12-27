@@ -6,7 +6,6 @@ import { enter, leave, type Voice } from "./voices.ts";
 
 export type Heard = keyof typeof events;
 export type From = Pick<Way, "left" | "far">;
-/** `after`: seconds from now. `much`: a share of its loudness. `rate`: how much faster and higher than recorded. `made` stands in until a recording is there. */
 export interface Manner {
   after?: number;
   much?: number;
@@ -21,17 +20,14 @@ const CLEAR = 20000,
   FORGETS = 1.2,
   FAINT = 0.0015,
   CUT = 0.02;
-/** How loud a clip is from there: every clip is brought to one loudness, then the event and the distance count. */
 export const level = (
   { loud, reach }: { loud: number; reach: number },
   loudness: number,
   much: number,
   far: number,
 ): number => Math.min(1, loud * much * even(loudness)) / (1 + (far / reach) ** 2);
-/** Plays the recordings of bank.json by the events of events.json, through the `sounds()` of whoever asks, so with his switch, his distances and his dullness. */
 export const recorded = ({ play, into }: Pick<ReturnType<typeof sounds>, "play" | "into">) => {
   const said = new Map<Heard, string>();
-  /** What far sounds lose first is their high part. */
   const from = (
     c: AudioContext,
     { left, far }: From,
@@ -46,11 +42,9 @@ export const recorded = ({ play, into }: Pick<ReturnType<typeof sounds>, "play" 
     return { air, gain, pan };
   };
   return {
-    /** Loads what will be needed soon, as soon as he has pressed something. */
     wants: (...all: Heard[]): void => {
       want(all.flatMap((e) => events[e].clips));
     },
-    /** One of the clips of an event, never the same twice in a row. */
     say: (event: Heard, way: From = { left: 0, far: 0 }, { after = 0, much = 1, rate = 1, made }: Manner = {}): void =>
       play((c) => {
         const row = events[event],
@@ -89,7 +83,6 @@ export const recorded = ({ play, into }: Pick<ReturnType<typeof sounds>, "play" 
         };
         s.start(at, file.from);
       }),
-    /** A clip that goes round. It is told again and again how loud it is and how fast it turns; when nobody tells it any more, it fades by itself. */
     runs: (event: Heard) => {
       const row = events[event],
         id = row.clips[0],

@@ -73,7 +73,6 @@ for (const h of HALLS.flatMap((one) =>
       ...roundsOf(things),
       ...h.columns.flatMap((c) => c.at.map((at) => ({ level: c.level, at: at as Point, r: c.thick * 0.68 }))),
     ];
-  /** Everywhere he can get to from just inside the front door, by small steps. */
   const reached = (() => {
     for (const e of gates.flat()) walk.edges[e + 5] = 0;
     const first: [number, number, number] = [0, h.door.thick + 1, h.street + heightOf(h, h.door.level)],

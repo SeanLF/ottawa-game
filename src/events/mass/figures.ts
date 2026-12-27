@@ -9,7 +9,6 @@ import heads from "../../people/heads.json" with { type: "json" };
 import { BODIES } from "./look.ts";
 import { BACK, cap, cape, foam, HEAD, headOf, sizeOf, tent } from "./shapes.ts";
 
-/** Cuts the plain figures of a great crowd from our people: each in six poses at once and with five numbers of triangles, with a flag in the hand, a cap, a foam hat and a flag over the shoulders that the page shows or not, and their pictures on one sheet; the finest takes the sheet of its own person. node src/events/mass/figures.ts <models/folk> <folder with the lesson feasts-1> <out folder> */
 const [folk, lessons, out] = process.argv.slice(2),
   NAME = "figures-2",
   WIDE = 768,
@@ -43,7 +42,6 @@ const linear = (v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4),
     const t = Math.max(0, Math.min(1, (v - a) / (b - a)));
     return t * t * (3 - 2 * t);
   };
-/** The same paler skin that the page gives our people, see PALE in src/people/clothes.ts. */
 const paler = ([r, g, b]) => {
   const wide = r - b,
     hue = (g - b) / Math.max(wide, 1e-4),
@@ -67,7 +65,6 @@ const sheetOf = async (id) => {
     const c = paler([0, 1, 2].map((q) => linear(data[o + q] / 255)));
     for (let q = 0; q < 3; q += 1) data[o + q] = Math.round(shown(Math.min(1, c[q])) * 255);
   }
-  /** Where the picture is clear, the nearest colour goes on: a figure without holes is drawn twice as fast. */
   const queue = [];
   for (let k = 0; k < data.length / 4; k += 1) if (data[k * 4 + 3] >= CLEAR) queue.push(k);
   for (let q = 0; q < queue.length; q += 1) {
@@ -256,7 +253,6 @@ const cut = (id, place) =>
           all.rest.push(p[k * 3], (p[k * 3 + 1] / tall) * 1.65);
           all.dye.push(...dyes.subarray(k * 4, k * 4 + 4));
         }
-        /** The small flag: a stick from the palm upwards and a cloth on it, in every pose where the hand is. */
         const [LONG, HIGH, STICK] = level < FINE ? [0.3, 0.15, 0.42] : [0.36, 0.2, 0.4],
           cloth = level === 0 ? 5 : level === 1 ? 3 : 1,
           hung = [],

@@ -19,7 +19,6 @@ import { Balance, usePurse } from "./tile";
 const ENJOY = 1400,
   FULL = 100,
   stays = (): void => {};
-/** How he is, and what he ate that waits until he is hurt. */
 const Health = () => {
   const [left, of] = useView("game")?.hearts ?? [FULL, FULL],
     fed = useView("fed");
@@ -119,7 +118,6 @@ const Plate = ({
     <span className="mt-0.5 text-[.9375rem] leading-4.75 text-pretty text-muted-foreground">{d.line}</span>
   </button>
 );
-/** The menu of a place where one eats. One press on a dish and he has it. */
 export const Order = ({ shop: { name, pours }, menu, inside }: { shop: Shop; menu: Menu; inside: Inside }) => {
   const { money: cash } = usePurse(),
     old = past(),
@@ -139,7 +137,6 @@ export const Order = ({ shop: { name, pours }, menu, inside }: { shop: Shop; men
     enjoy(d.id);
     ends.current = window.setTimeout(() => enjoy(null), ENJOY);
   };
-  /** The bar pours for money and not on the tab. */
   const way = (d: Served) => (d.price === null ? (cash >= d.cost ? "cash" : null) : pays(d.cost, cash));
   return (
     <div className="mx-auto flex h-full w-full max-w-[70rem] flex-col px-9 max-sm:px-4">

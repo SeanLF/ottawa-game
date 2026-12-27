@@ -20,8 +20,8 @@ const { solemn, ...moments } = z
     sorry: moment,
     jail: moment,
     up: moment,
-    /** After he hurt or killed people nobody makes light of it. */ hurt: moment,
-    /** After a wreck that he pays for nobody says that it cost nothing. */ plane: moment,
+    hurt: moment,
+    plane: moment,
     solemn: z.strictObject({
       arrest: z.string(),
       broke: z.string(),
@@ -36,7 +36,6 @@ const { solemn, ...moments } = z
   })
   .parse(raw);
 export type Moment = keyof typeof moments;
-/** What stands on the screen at a moment of an arrest. `roll` is from 0 to 1. After the War Memorial nobody jokes. */
 export const lineOf = (what: Moment, style: State["style"], grave: boolean, roll: number): string => {
   if (grave) return solemn[what];
   const { any } = moments[what],

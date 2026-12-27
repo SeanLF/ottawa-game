@@ -2,7 +2,6 @@ import { chosen } from "../people/chosen.ts";
 import street from "../traffic/traffic.json" with { type: "json" };
 import { rides, type Spot } from "./taking.ts";
 
-/** A bike stand of the city: a ring, a hoop, a comb. */
 export interface Stand extends Spot {
   kind: string;
   face: number;
@@ -20,16 +19,12 @@ const { share, room, most, shared, motors } = rides.stands,
   LONG = 0.85,
   CLOSE = 0.2;
 const part = (seed: number, salt: number): number => ((((seed + 1) * salt) % 1) + 1) % 1;
-/** How a bike stands at each kind: turned, beside it, and with its front wheel in it when it has a nose. */
 const at: Record<string, { turn: number; out: number; side: number; nose?: number }> = rides.stands.at;
-/** Some stands without a bike have a motorcycle beside them, on its own stand. */
 const motored = (s: Stand, dream: boolean): boolean => {
   const k = part(s.seed, 0.61803);
   return !dream && s.kind in motors.at && k >= share && k < share + motors.share;
 };
-/** The kinds of stand a bike can lean on. */
 export const KINDS: readonly string[] = Object.keys(at);
-/** The bikes that stand there: always the same ones at the same stand, the nearest first. In Solarpunk they are everybody's and look alike. */
 export const waiting = (stands: readonly Stand[], me: Spot, dream: boolean): Waiting[] =>
   stands
     .filter((s) => (s.kind === "rack_way" || s.kind === "cargo") === dream)
@@ -66,7 +61,6 @@ export const waiting = (stands: readonly Stand[], me: Spot, dream: boolean): Wai
                 }),
       };
     });
-/** Whether a bike has room from its back wheel to its front wheel: no house and no fence. The stand it leans on is no hindrance. */
 export const fits = (
   { x, y, face, model }: Spot & { face: number; model?: string },
   free: (x: number, y: number) => boolean,
@@ -78,7 +72,6 @@ export const fits = (
       b = y + Math.sin(face) * long * t;
     return free(a, b) && !posts(a, b, CLOSE).some((p) => p.fence);
   });
-/** What to put there and what to take away when he has moved on. */
 export const changes = (
   now: ReadonlyMap<string, unknown>,
   want: readonly Waiting[],

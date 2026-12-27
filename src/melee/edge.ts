@@ -1,6 +1,5 @@
 import * as THREE from "three";
 
-/** A line of light on something in his hand, in the colour of the lamps of the street where he stands (see neon/shader.ts), and cold blue where there are none. What of a shape shines has 2 where the share of metal stands. */
 export const EDGE = 2;
 export const EDGED = `
 vec3 edgeHue() {
@@ -9,10 +8,8 @@ vec3 edgeHue() {
   float most = max(c.r, max(c.g, c.b));
   return mix(vec3(0.08, 0.72, 1.0), c / max(most, 1e-4), smoothstep(0.004, 0.05, most));
 }`;
-/** Goes where three.js adds what shines by itself. */
 export const SHINES = "#include <emissivemap_fragment>\ntotalEmissiveRadiance += step(1.5, vSteel) * edgeHue() * 2.4;";
 type Ends = [THREE.Vector3, THREE.Vector3];
-/** Where the light of a shape begins and ends, or null when nothing of it shines. `channel` of its `uv` holds the share of metal. */
 export const endsOf = (g: THREE.BufferGeometry, channel: 0 | 1): Ends | null => {
   const at = g.getAttribute("position"),
     uv = g.getAttribute("uv"),
@@ -30,7 +27,6 @@ export const endsOf = (g: THREE.BufferGeometry, channel: 0 | 1): Ends | null => 
   high[axis] = room.max[axis];
   return [low, high];
 };
-/** Lets a line of light shine on his hands. `follow` says where the thing is now. */
 export const gleams = (skin: THREE.MeshStandardMaterial, ends: Ends | null): ((place: THREE.Matrix4) => void) => {
   if (!ends) return () => {};
   const now: Ends = [new THREE.Vector3(), new THREE.Vector3()],

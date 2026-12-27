@@ -1,5 +1,4 @@
 // @ts-nocheck
-/** Takes boxes out of the outer city where a model of ours stands: node src/far/clear.ts /full/path/grow. It writes new files beside the old ones, because the live page reads those. */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { gunzipSync, gzipSync } from "node:zlib";
 import cleared from "./cleared.json" with { type: "json" };

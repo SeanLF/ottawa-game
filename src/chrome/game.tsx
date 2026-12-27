@@ -34,7 +34,6 @@ import { newer } from "../shell/newer.ts";
 const FOCUS = "outline-none in-data-[by=keys]:focus:ringing",
   SAID = 2500,
   URL_IN = /(https?:\/\/[^\s,)]+[^\s,).])/;
-/** The choice he made last on each page, so that he stands on it again when he comes back. */
 const stood = new Map<string, string>();
 const go = (to: Leaf): void => {
   stood.set(see("page"), to);
@@ -58,7 +57,6 @@ const Back = ({ says }: { says: string }) => (
     <Hint action="close" />
   </div>
 );
-/** One saved game. Choosing it asks what to do with it, on the picture itself. */
 const Card = ({
   s,
   label,
@@ -244,7 +242,6 @@ const Told = ({ line }: { line: string }) => (
     )}
   </>
 );
-/** One work in a long list: its name leads to where it lies. */
 const Made = ({ title, author, from, licence }: Work) => (
   <li className="min-w-0 text-sm leading-5">
     <a
@@ -268,7 +265,6 @@ const Made = ({ title, author, from, licence }: Work) => (
   </li>
 );
 const LONG = 12;
-/** A card for each part. A long list of works takes the whole width. */
 const Section = ({ title, lines, alone }: Part & { alone: boolean }) => {
   const works = lines.flatMap((l) => workOf(l) ?? []),
     long = works.length >= LONG;
@@ -301,7 +297,6 @@ interface Way {
   symbol: string;
   run: () => void;
 }
-/** Where a page leads on to. */
 const Ways = ({ ways, className }: { ways: Way[]; className?: string }) => {
   const last = stood.get(see("page"));
   return (
@@ -333,7 +328,6 @@ const Ways = ({ ways, className }: { ways: Way[]; className?: string }) => {
     </ul>
   );
 };
-/** Whoever made something that is in here, with the licence: first the groups, then one of them. The text is the file that lies beside the page. */
 const Credits = ({ at }: { at: string }) => {
   const [text, read] = useState("");
   useEffect(() => {
@@ -371,7 +365,6 @@ const Credits = ({ at }: { at: string }) => {
     </>
   );
 };
-/** For whoever never reads a README. */
 const About = () => {
   const city = useView("sheet") !== "none";
   return (
@@ -464,14 +457,13 @@ interface Row {
   says: string;
   symbol: string;
   line: string;
-  off?: boolean /** Only where the menu has no foot, which has the same. */;
+  off?: boolean;
   low?: boolean;
   run: () => void;
 }
 const bare = (): boolean =>
   (navigator as Navigator & { standalone?: boolean }).standalone === true ||
   matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches;
-/** What can be done with the game itself, in the city and on the first page. */
 export const useRows = (on: () => void, inside: boolean): Row[] => {
   const { waits, asked } = useSyncExternalStore(newer.on, newer.get),
     all = useSaves(),
@@ -622,7 +614,6 @@ const Pill = ({ says, run, className }: { says: string; run: () => void; classNa
     {says}
   </Button>
 );
-/** How many have the game open now. Nothing while nobody knows. */
 export const Here = ({ className }: { className?: string }) => {
   const n = useSyncExternalStore(crowd.on, crowd.get);
   return n ? (
@@ -632,7 +623,6 @@ export const Here = ({ className }: { className?: string }) => {
     </p>
   ) : null;
 };
-/** Who he is, in every detail. */
 export const You = ({ inside }: { inside: Inside }) => (
   <Maker
     inside={inside}
@@ -648,7 +638,6 @@ export const You = ({ inside }: { inside: Inside }) => (
     }
   />
 );
-/** The first page of the menu. */
 export const Game = ({ go, around, link }: { go: () => void; around: () => void; link: () => void }) => {
   const page = useView("page"),
     place = useView("place"),

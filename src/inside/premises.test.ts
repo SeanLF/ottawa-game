@@ -46,7 +46,6 @@ const CITY = process.env.CITY ?? "http://127.0.0.1:8318",
     () => false,
   ),
   skip = up ? false : "the data server is away";
-/** The long tests before a question outlast the server's patience with an idle connection: the second try opens a new one. */
 const ask = async <T>(path: string): Promise<T> =>
     (await fetch(CITY + path).catch(() => fetch(CITY + path))).json() as Promise<T>,
   floats = (s: string): Float32Array => {
@@ -94,7 +93,6 @@ const read = (t: Raw) => {
       .filter((h) => h.sides.length),
   };
 };
-/** Every block of the city with a shop on it, and one more on each side. */
 const blocks = up
   ? await (async () => {
       const out: ReturnType<typeof read>[] = [],

@@ -1,7 +1,6 @@
 import { CubicInterpolant, Vector3 } from "three";
 import show from "./snowbirds.json" with { type: "json" };
 
-/** Where a plane is, in metres east, north and up, which way its nose and its roof point, and whether it lets out smoke. */
 export interface Placed {
   at: Vector3;
   ahead: Vector3;
@@ -10,7 +9,7 @@ export interface Placed {
 }
 export const PLANES = 9,
   LASTS = show.lasts,
-  /** So long the last smoke still hangs there. */ FADES = show.fades;
+  FADES = show.fades;
 const G = 9.81,
   SEEN = 0.15,
   FELT = 1.2,
@@ -42,7 +41,6 @@ const way = (points: number[][]): ((t: number, into: Vector3) => Vector3) => {
 };
 const lead = way(show.lead),
   solos = new Map(show.solos.map(({ plane, own, path }) => [plane, { own, path: way(path) }]));
-/** Nose and roof of whatever flies this way: a plane leans so far that its wings carry it round the turn, and in a loop it hangs with its roof to the middle. */
 const frame = (where: (t: number, into: Vector3) => Vector3, t: number): { ahead: Vector3; up: Vector3 } => {
   const a = where(t - FELT, new Vector3()),
     b = where(t, new Vector3()),
@@ -57,7 +55,6 @@ const frame = (where: (t: number, into: Vector3) => Vector3, t: number): { ahead
     .normalize();
   return { ahead, up: up.addScaledVector(ahead, -up.dot(ahead)).normalize() };
 };
-/** While they change places each has a height of its own, so that nobody comes near another. */
 const slot = (plane: number, t: number): number[] => {
   const k = Math.max(
       0,
@@ -75,7 +72,6 @@ const { at: BREAK, fan, turns: TURNS } = show.burst,
   last = frame(lead, BREAK),
   aside0 = new Vector3().crossVectors(last.ahead, last.up),
   SPEED = lead(BREAK + 1, new Vector3()).distanceTo(lead(BREAK, new Vector3()));
-/** Up to the burst the form hangs on the frame of the first plane, afterwards each turns away from the one it had then. */
 const formed = (plane: number, t: number): { at: Vector3; up: Vector3 } => {
   const [back, aside, over] = slot(plane, t),
     { ahead, up } = t < BREAK ? frame(lead, t) : { ahead: last.ahead.clone(), up: last.up.clone() },
@@ -99,7 +95,6 @@ const formed = (plane: number, t: number): { at: Vector3; up: Vector3 } => {
 };
 const smoking = (plane: number, t: number): boolean =>
   smokes.some(([who, from, to]) => t >= from && t < to && who.includes(plane));
-/** Where it is and how it leans: in the form as all of them do, alone by its own way. */
 const spot = (plane: number, t: number): { at: Vector3; up: Vector3 } => {
   const { at, up } = formed(plane, t),
     solo = solos.get(plane),
@@ -108,7 +103,6 @@ const spot = (plane: number, t: number): { at: Vector3; up: Vector3 } => {
     ? { at: at.lerp(solo.path(t, new Vector3()), own), up: up.lerp(frame(solo.path, t).up, own) }
     : { at, up };
 };
-/** The whole show, the same for everybody: where this plane is so many seconds after it began. */
 export const placeOf = (plane: number, t: number): Placed => {
   const { at, up } = spot(plane, t),
     ahead = spot(plane, t + SEEN)
@@ -120,5 +114,4 @@ export const placeOf = (plane: number, t: number): Placed => {
       up.applyAxisAngle(ahead, soft((t - from) / lasts) * turns * Math.PI * 2);
   return { at, ahead, up, smoke: smoking(plane, t) };
 };
-/** Only the place, for the sound. */
 export const whereIs = (plane: number, t: number): Vector3 => spot(plane, t).at;

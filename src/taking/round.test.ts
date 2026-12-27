@@ -13,7 +13,6 @@ const stands: Middle = { x: 3, y: -2, way: 0.4, lies: false, side: 1 },
   lies: Middle = { ...stands, lies: true };
 const gaps = (all: readonly { x: number; y: number }[]) =>
   Math.min(...all.flatMap((p, k) => all.slice(k + 1).map((o) => off(p, o))));
-/** Eight of them come down the same street, one behind the other, and walk to their places. */
 const come = (him: Middle, free = open) => {
   const who: One[] = Array.from({ length: 8 }, (_, k) => ({
       x: him.x - 4 - k * 0.3,

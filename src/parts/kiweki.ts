@@ -1,8 +1,4 @@
 // @ts-nocheck
-/**
- * Kiweki Point, once Nepean Point, as it opened again in May 2025: the round lookout on timber ribs (Whispering Point), the walk under its rim, the paths and the steps, the long seats. By Patkau Architects and Janet Rosenberg & Studio.
- * Lines from OpenStreetMap laid on the ground of the page (kiweki.py), shapes after photos by zzptichka of 19 November 2026 (Fotoshi, CC BY 4.0) and one from the air by Harleyd613 of 22 July 2024 (Wikimedia Commons, CC BY-SA 4.0). No drawing with heights is public: how high the rim stands over the walk is a guess from the photos.
- */
 import { readFileSync } from "node:fs";
 import { band, boulder, penOf } from "./bands.ts";
 import { lathe } from "./old.ts";
@@ -10,7 +6,6 @@ import { lathe } from "./old.ts";
 const { floor, south, north, back, steps, under, rim, top, works } = JSON.parse(
   readFileSync(new URL("./kiweki.json", import.meta.url)),
 );
-/** Where each work stands; what stands beside the walk keeps clear of its paving. */
 export const PLACES = Object.fromEntries(
   Object.entries(works).map(([name, [x, y, z, a, b]]) => {
     if (a === undefined) return [name, [x, y, z]];
@@ -43,10 +38,8 @@ const angle = (k) => (k / TURN) * Math.PI * 2,
       k = Math.floor(u);
     return list[k % TURN] + (list[(k + 1) % TURN] - list[k % TURN]) * (u - k);
   };
-/** Where the lookout stands free of the hill, so that somebody can walk under its rim. */
 const free = (k) => TOP - under[(k + TURN) % TURN] > 3.2,
   loose = (k) => TOP - rim[(k + TURN) % TURN] > 0.6;
-/** The height of the lookout's floor: paving round a low round lawn. */
 const surface = (x, y) => {
   const r = Math.hypot(x - LAWN[0], y - LAWN[1]);
   return r > INNER ? TOP : r > 3.4 ? TOP + 0.47 + 0.4 * (1 - (r - 3.4) / (INNER - 3.4)) : TOP + 0.7;
@@ -82,7 +75,6 @@ const chord = (r, to) =>
     .flatMap((k) =>
       sides([spot(MIDDLE, r, angle(k), under[k]), spot(MIDDLE, r, angle(k + 1), under[(k + 1) % TURN])], to),
     );
-/** What stops a walker: the timber wall under the rim, and the seats. */
 export const EDGES = [
   ...chord(FOOT - 0.1, 3),
   ...chord(FOOT + 0.85, 0.25),
@@ -91,7 +83,6 @@ export const EDGES = [
   ...sides(back, 0.25),
 ];
 const along = (line, each) => line.filter((_, k) => k % each === 0).map(([x, y]) => [+x.toFixed(1), +y.toFixed(1)]);
-/** Circles without trees and other people's things: the lookout, the seats, the steps and the paving. */
 export const CLEARS = [
   [...MIDDLE, RIM + 0.6],
   ...[...along(south, 3), ...along(north, 3), ...along(back, 3), ...along(steps, 5)].map(([x, y]) => [x, y, 1.9]),
@@ -103,7 +94,6 @@ export const CLEARS = [
     }),
 ];
 
-/** One timber rib: up behind the seat, then out under the rim. [distance from the middle, share of the height]. */
 const CURVE = [
   [13.95, 0],
   [13.86, 0.24],
@@ -169,7 +159,6 @@ const lookout = (s, detail) => {
         d.face(p, n, "plaster", detail ? DARK : TIMBER.map((v, i) => v * 0.6 + DARK[i] * 0.4));
       }
   }
-  /** The ribs themselves, each a board on edge. */
   const each = detail ? 0.56 / FOOT : 2.2 / FOOT,
     many = Math.floor((Math.PI * 2) / each),
     half = detail ? 0.055 : 0.16;
@@ -194,7 +183,6 @@ const lookout = (s, detail) => {
       d.face([move(p[0], -half), move(p[0], half), move(r[0], half), move(r[0], -half)], n, "plaster", warm);
     }
   }
-  /** The pale edge, leaning outwards, with a slim rail on it. */
   for (let k = 0; k < TURN; k += 1) {
     if (!loose(k) && !loose(k + 1)) continue;
     const [a, b] = [angle(k), angle(k + 1)],
@@ -283,7 +271,6 @@ const lookout = (s, detail) => {
     "flat",
     GRAVEL,
   );
-  /** The stones of the old foot of Champlain, now seats in a round. */
   for (let k = 0; k < 11; k += 1) {
     const a = (k / 11) * Math.PI * 2 + 0.2,
       r = 2.7 + (k % 3) * 0.35,
@@ -311,7 +298,6 @@ const lookout = (s, detail) => {
         seed: k,
         turn: k * 40,
       });
-  /** The long seat of concrete at the foot of the ribs. */
   const arc = [];
   for (let k = 0; k <= TURN * 2; k += 1)
     if (free(k) && k < TURN + 40 && k > 0) arc.push(k);
@@ -361,7 +347,6 @@ const paving = (s, detail) => {
         );
       }
 };
-/** Wide flat treads down the hill, as the path of 1988 by Cornelia Hahn Oberlander has them. */
 const stair = (s) => {
   let from = 0;
   steps.forEach((p, k) => {

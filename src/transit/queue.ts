@@ -52,13 +52,13 @@ export interface Plan {
   line: number;
   people: number;
   inside: boolean;
-  dream: boolean /** The trams of the 1890s. */;
+  dream: boolean;
   old?: boolean;
   place: (path: Path, s: number, k: number, stop: number) => { x: number; y: number; face: number } | null;
   door: (ride: Ride, x: number, y: number, stop: number) => [x: number, y: number];
 }
 const { wait } = rules,
-  /** Seconds nobody new comes to a stop from which people ran. */ HUSH = 60,
+  HUSH = 60,
   DOOR = 1.42,
   KERB = 2.9;
 const kerbside = (book: Timetable): Plan => ({

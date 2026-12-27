@@ -1,6 +1,5 @@
 import { hash } from "../design/compose.ts";
 
-/** The airport as `airport.py` cuts it out of the open map: runway directions, stands, and the ways between them as flat lists of x and y. */
 export interface Airport {
   runways: [ax: number, ay: number, dx: number, dy: number, leave: number][];
   seats: Stand[];
@@ -8,7 +7,6 @@ export interface Airport {
   ways: [into: number[], away: number[]][][];
 }
 export type Stand = [x: number, y: number, turn: number];
-/** `up` is metres above the runway, null while the wheels are on the ground. */
 export interface Pose {
   id: number;
   kind: number;
@@ -21,7 +19,6 @@ export interface Pose {
   bank: number;
   speed: number;
 }
-/** Seconds from one visit to the next, the share of propeller planes, and the seconds between two that only fly over: a small one low, and a large one high up. */
 export interface Beat {
   every: number;
   share: number;
@@ -63,7 +60,6 @@ const spot = (w: readonly number[], s: number): [number, number] => {
   }
   return [w[w.length - 2], w[w.length - 1]];
 };
-/** A place on a way and its direction, with the corners rounded: the nose wheel is ahead of the main wheels. */
 const along = (w: readonly number[], s: number): { x: number; y: number; way: number } => {
   const h = Math.max(0.5, Math.min(12, s, lengthOf(w) - s)),
     [ax, ay] = spot(w, s - h),
@@ -77,7 +73,6 @@ const gone = (v0: number, v1: number, long: number, t: number): number => {
   return v0 * t + (((v1 - v0) / all) * t * t) / 2;
 };
 
-/** One plane from the far approach to its stand and out again, by the seconds since it came into sight. */
 export const visit = (
   port: Airport,
   dir: number,
@@ -199,7 +194,6 @@ export const visit = (
     speed,
   };
 };
-/** A plane that crosses the town in a straight line and is gone after `all` seconds. */
 const over = (
   k: number,
   t: number,
@@ -221,7 +215,6 @@ const over = (
     speed,
   };
 };
-/** The planes in the air and on the way when nothing is heard: the same for everybody at the same second. */
 export const pattern = (port: Airport, now: number, { every, share, tour, high }: Beat): Pose[] => {
   const out: Pose[] = [],
     newest = Math.floor(now / every),

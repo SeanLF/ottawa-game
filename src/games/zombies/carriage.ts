@@ -4,7 +4,6 @@ import type { Jumped } from "../../player/jumper.ts";
 import { eased, type Shot } from "./stance.ts";
 
 export type Name = "aim" | "steps" | "low" | "draw" | "shoot" | "reload" | "rest";
-/** What moves.ts wrote: a row holds the turns of all bones, where the hips are, and where the left hand is on the gun. */
 export interface Sheet {
   fps: number;
   wide: number;
@@ -17,16 +16,14 @@ export interface Sheet {
   hands: number[][];
 }
 export type Act = readonly [first: number, count: number, fps: number, speed: number];
-/** Two acts of his walk and how far the second one has come in. */
 export interface Walk {
   a: Act;
   x: number;
   b: Act;
   y: number;
-  k: number /** He jumps, falls or lands: then his legs are these. */;
+  k: number;
   jump?: Jumped | null;
 }
-/** All shares go from 0 to 1. `aside` and `tilt` lead from where his feet point to where he looks; `sways` is how much he breathes with the gun. */
 export interface Now {
   out: number;
   aim: number;
@@ -37,8 +34,8 @@ export interface Now {
   t: number;
   aside: number;
   tilt: number;
-  sways: number /** How far his left hand has drawn back the pump, in metres. */;
-  pump: number /** And how far it has gone up with the pouch of a slingshot. */;
+  sways: number;
+  pump: number;
   lift?: number;
   walk: Walk;
 }
@@ -48,7 +45,6 @@ interface Pose {
   left: Vector3;
   roll: Quaternion;
 }
-/** The part of the drawing in which his hand goes to the belt, before the gun is seen. */
 export const REACHES = 0.3;
 const UP = new Vector3(0, 1, 0),
   LEFT = new Vector3(1, 0, 0),
@@ -56,11 +52,10 @@ const UP = new Vector3(0, 1, 0),
   TWIST = 0.3,
   GLANCE = 1.1,
   FOLLOWS = 0.35,
-  /** On a ride: how far his chest turns to the target, how straight his arm is, and how long a shot throws his hand up. */ LEANS = 0.8,
+  LEANS = 0.8,
   STRAIGHT = 0.9,
   JOLT = 0.035;
 const floats = (half: Uint16Array): Float32Array => Float32Array.from(half, (v) => DataUtils.fromHalfFloat(v));
-/** His body with a gun, mixed from recorded motion in every picture: each bone is turned as seen from the ground, so the arms stay on the target while the hips walk. */
 export const carriage = (sheet: Sheet, moves: Uint16Array, walks: Uint16Array) => {
   const { bones, above, acts, fps, wide } = sheet,
     n = bones.length,
@@ -97,7 +92,6 @@ export const carriage = (sheet: Sheet, moves: Uint16Array, walks: Uint16Array) =
       "lowerarm_r",
     ].map(of),
     head = of("head");
-  /** His walk is kept as places of bones; here it becomes turns, like the rest. */
   const m = new Matrix4(),
     steps = Array.from({ length: walks.length / (n * 12) }, (_, r) => {
       const cell = (b: number): number[] =>
@@ -131,7 +125,6 @@ export const carriage = (sheet: Sheet, moves: Uint16Array, walks: Uint16Array) =
       };
     });
   const leads = new Map<number, number>();
-  /** Where in this act the left foot is furthest ahead: there the recorded steps begin. */
   const lead = ([first, count]: Act): number => {
     let best = leads.get(first);
     if (best === undefined) {
@@ -168,7 +161,6 @@ export const carriage = (sheet: Sheet, moves: Uint16Array, walks: Uint16Array) =
     set(into.left, o + n * 4 + 3);
     put(into.roll, o + n * 4 + 6);
   };
-  /** A recorded act at a picture between two; one that goes round has no last one. */
   const act = (into: Pose, name: Name, x: number, round: boolean): Pose => {
     const [first, count] = acts[name],
       t = round ? ((x % count) + count) % count : Math.max(0, Math.min(count - 1, x)),
@@ -212,7 +204,6 @@ export const carriage = (sheet: Sheet, moves: Uint16Array, walks: Uint16Array) =
     bend = new Quaternion(),
     gun = new Quaternion(),
     hand = new Vector3();
-  /** Turns a pose from straight ahead to where he looks: the whole way for the arms, less for what is below them. */
   const faces = (into: Pose, aside: number, tilt: number, arms: number, body: number, head: number): void =>
     into.turns.forEach((to, k) => {
       if (isLeg[k]) return;
@@ -231,7 +222,6 @@ export const carriage = (sheet: Sheet, moves: Uint16Array, walks: Uint16Array) =
     at[pelvis].copy(all.hips);
     for (let k = 1; k < n; k += 1) at[k].copy(gaps[k]).applyQuaternion(all.turns[above[k]]).add(at[above[k]]);
   };
-  /** Bends an arm so that its hand comes to `to`. The elbow keeps to the side where it is, or goes where `towards` points. */
   const reaches = (top: number, mid: number, end: number, to: Vector3, towards: Vector3 | null): void => {
     way.copy(to).sub(at[top]).normalize();
     pole.copy(towards ?? was.copy(at[mid]).sub(at[top]));
@@ -303,7 +293,6 @@ export const carriage = (sheet: Sheet, moves: Uint16Array, walks: Uint16Array) =
       faces(one, aside, tilt, 0.35, 0.3, 0.5);
       mix(all, one, loading);
     }
-    /** The legs are those of his walk, and standing with the gun up those of the man who stood there. */
     bend.copy(all.turns[pelvis]).invert();
     legs.turns[pelvis].premultiply(yaw.setFromAxisAngle(UP, aside * TWIST * raised));
     if (stands > 0) act(two, "aim", 0, true);
@@ -321,7 +310,6 @@ export const carriage = (sheet: Sheet, moves: Uint16Array, walks: Uint16Array) =
     gun.copy(all.turns[right]).multiply(hold);
     hand.copy(grip).applyQuaternion(all.turns[right]).add(at[right]);
     if (had <= 0) return;
-    /** The left hand finds its place on the gun, whatever has been mixed above it. */
     all.left.z -= pump * (1 - loading);
     all.left.y += lift * (1 - loading);
     goal.copy(all.left).applyQuaternion(gun).add(hand);
@@ -350,7 +338,6 @@ export const carriage = (sheet: Sheet, moves: Uint16Array, walks: Uint16Array) =
     over.crossVectors(to, side);
     return into.setFromRotationMatrix(basis.makeBasis(side, over, to));
   };
-  /** On a ride: whatever it makes of him stays, and only the right arm leaves it for the gun. `cells` are his bones, twelve numbers each, and are written over; `look` is where he looks, in the space of his figure. */
   const astride = (
     cells: Float32Array,
     look: Vector3,
@@ -408,7 +395,6 @@ export const carriage = (sheet: Sheet, moves: Uint16Array, walks: Uint16Array) =
     }
     all.hips.copy(at[pelvis]);
     chained();
-    /** From the belt to beside his leg, and from there to the end of his arm. */
     const long = gaps[fore].length() + gaps[right].length(),
       put = (x: number, y: number, z: number): Vector3 => three.set(x, y, z).applyQuaternion(facing);
     spot
@@ -460,7 +446,6 @@ export const carriage = (sheet: Sheet, moves: Uint16Array, walks: Uint16Array) =
     astride,
     cell,
     at,
-    /** The bones as the figure wants them, twelve numbers each. */
     cells: (into: Uint16Array): void => {
       for (let k = 0; k < n; k += 1) {
         const e = cell(k, m).elements;
@@ -468,7 +453,6 @@ export const carriage = (sheet: Sheet, moves: Uint16Array, walks: Uint16Array) =
           for (let c = 0; c < 4; c += 1) into[k * 12 + row * 4 + c] = DataUtils.toHalfFloat(e[c * 4 + row]);
       }
     },
-    /** Where the gun is, from the ground under him. */
     gun: (into: Matrix4): Matrix4 => into.makeRotationFromQuaternion(gun).setPosition(hand),
   };
 };

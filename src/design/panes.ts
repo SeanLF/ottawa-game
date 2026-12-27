@@ -8,7 +8,6 @@ const hash = (n: number): number => {
   return s - Math.floor(s);
 };
 
-/** For every corner of the glass: a number of its window (0 to 1) and how high in that window it sits (0 to 1). The corners of a triangle always belong together, and panes closer than GAP are one window. */
 export const grouped = (spots: Float32Array, index: ArrayLike<number>): Float32Array => {
   const n = spots.length / 3,
     cells = new Map<number, number>(),
@@ -62,7 +61,6 @@ export interface Part {
   name: string;
   white: boolean;
 }
-/** The reduced files lost the names of all parts without a colour of their own. Their order is still that of the full model, so the names come back from there. */
 export const named = (parts: readonly Part[], names: readonly string[]): string[] => {
   let next = 0;
   return parts.map(({ name, white }) => {

@@ -8,7 +8,6 @@ const FAR = 0.4,
     [0.15, -0.02, 0.15, 2],
     [0.02, 0.1, 0.12, 1],
   ] as const;
-/** Paint on his own goggles: it runs down and is wiped off after a few seconds. */
 export const goggles = (scene: THREE.Scene, map: THREE.Texture) => {
   const paint = new THREE.ShaderMaterial({
     transparent: true,

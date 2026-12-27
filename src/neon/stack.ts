@@ -1,8 +1,6 @@
 import { chance } from "./rules.ts";
 
-/** x, y, turn, width, depth, foot, height of the street, height over the street. */
 export type Tower = number[];
-/** A block of a tower: middle, foot, turn; width, depth, height, cut corners; seed, kind of front, share of lit windows, warmth. */
 export interface Piece {
   anchors: [number, number, number, number];
   x: number;
@@ -25,7 +23,6 @@ const local = (t: Tower, u: number, v: number): [number, number] => [
   t[0] + u * Math.cos(t[2]) - v * Math.sin(t[2]),
   t[1] + u * Math.sin(t[2]) + v * Math.cos(t[2]),
 ];
-/** A tower as blocks stacked on a real roof: each higher block is smaller or pushed aside, with a dark joint and at times a band of light between. No block reaches beyond the footprint by more than an eighth. */
 export const stackOf = (t: Tower): Piece[] => {
   const [, , turn, w, d, foot, street, high] = t,
     out: Piece[] = [],
@@ -102,7 +99,6 @@ export const stackOf = (t: Tower): Piece[] => {
   } else add(u + a * 0.4, v + b * 0.4, z, 1.8, 1.8, 1.8, FRONT.beacon, { cut: 0 });
   return out;
 };
-/** Bridges between towers that stand near each other: few, high, and never more than two at one tower. */
 export const bridgesOf = (towers: readonly Tower[], most = 95): Piece[] => {
   const used = new Map<Tower, number>(),
     out: Piece[] = [];
@@ -135,7 +131,6 @@ export const bridgesOf = (towers: readonly Tower[], most = 95): Piece[] => {
   });
   return out;
 };
-/** Upright signs as tall as many floors, on the lowest block of some towers: middle of the wall, how wide and tall, and which word. ratio says how long a word is for its height. */
 export const bannersOf = (
   towers: readonly Tower[],
   ratios: readonly number[],

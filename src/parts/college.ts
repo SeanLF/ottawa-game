@@ -1,10 +1,4 @@
 // @ts-nocheck
-/**
- * The College of Ottawa between Waller and Cumberland Street, as it stood from 1885 until it burned on 2 December 1903: three wings that run south from Wilbrod Street and two links between them. Tabaret Hall of 1905 stands behind it.
- * Known: the newspaper of the day after gives the wings (150 by 40 feet in the west, 170 by 50 in the middle), the four storeys, and that it filled the block; storeys, windows, stone, mansards, dormers, porches and cupolas are after photographs of 1886 and about 1900 (University of Ottawa archives), only looked at.
- * Guessed: how long the links and the east wing were, how far it stood from the street, every height, the sides to the yards, and the small tower of the middle wing.
- * Points are [along the front to the west, behind it], from the middle of the front.
- */
 import { frameOf, pen, sidesOf } from "./classic.ts";
 import { mason } from "./county.ts";
 import { pierced, spot } from "./walls.ts";
@@ -64,7 +58,6 @@ const onMap = (p) =>
     .map((v) => +v.toFixed(2));
 export const COLLEGE = onMap([0, 22]),
   COLLEGE_WALLS = WINGS.map(({ at }) => box(...at).map(onMap));
-/** The low wall on Wilbrod Street with a gate before each porch. */
 const STREET = -6.2,
   GATES = [WINGS[0].at[0] + WINGS[0].door, WINGS[1].at[0] + WINGS[1].door, WINGS[2].at[0] + WINGS[2].door].sort(
     (a, b) => a - b,
@@ -106,7 +99,6 @@ const dormer = (d, w, u, z, detail) => {
   d.plate(w, u - 0.03, u + 0.03, z + 0.22, z + 1.72, -0.06, "plaster", WHITE);
   d.plate(w, u - 0.48, u + 0.48, z + 0.95, z + 1.01, -0.06, "plaster", WHITE);
 };
-/** An open bell house: a drum, posts with a ring over them, a dome and a staff. */
 export const cupola = (d, [u, v, r, sides], z, detail, [wood, cap] = [WHITE, TIN]) => {
   const up = r * 1.9,
     round = detail ? sides : Math.min(sides, 6),
@@ -175,7 +167,6 @@ export const cupola = (d, [u, v, r, sides], z, detail, [wood, cap] = [WHITE, TIN
     wood,
   );
 };
-/** A timber porch before a door, with a flight of steps down to each side along the wall. */
 const porch = (d, w, mid, detail) => {
   const half = 1.5,
     deep = 2.1,
@@ -190,7 +181,6 @@ const porch = (d, w, mid, detail) => {
       const [a, b] = [run(k), run(k + 1)].sort((p, q) => p - q);
       d.block(w, a, b, -1, DOOR - (k + 1) * (DOOR / (n + 1)), 0.1, deep - 0.1, "boards", BOARD, { top: true });
     }
-    /** The closed side of the flight, as high as a hand rail. */
     const p = spot(w),
       out = [
         [run(0), DOOR + 0.9],
@@ -348,7 +338,6 @@ export const college = (s, x, y, detail) => {
     [-49.9, 30, 15.5],
   ])
     stack(d, u, v, z - 1, z + 2.4);
-  /** The open shed behind the middle wing, where they played when it rained. */
   const [wall] = sidesOf([
       [7.6, 51.8],
       [-7.6, 51.8],

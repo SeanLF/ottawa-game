@@ -17,7 +17,6 @@ import { photoOf } from "./pictures.ts";
 import { type Looks, many, owned, type Ware } from "./rules.ts";
 
 export const usePurse = () => useSyncExternalStore(purse.on, purse.get);
-/** What he has, or owes. It stands in the menu and in a shop, not on the screen. */
 export const Balance = () => {
   const has = usePurse().money;
   return (
@@ -32,20 +31,8 @@ const dyes: Readonly<Record<string, string>> = parts.hairColours,
     const cloth = topColour ?? trousersColour;
     return hairColour ? dyes[hairColour] : cloth && cloths[cloth];
   };
-/** A white symbol would not be seen on it. */
 const pale = (c: string): boolean => [1, 3, 5].reduce((n, k) => n + Number.parseInt(c.slice(k, k + 2), 16), 0) > 540;
-/** Its symbol, on its own colour when it has one, so that three coats do not look the same. */
-const Art = ({
-  w,
-  className,
-  symbol,
-  whole,
-}: {
-  w: Ware;
-  className: string;
-  symbol: string /** The size of a picture, which needs no ground of its own. */;
-  whole: string;
-}) => {
+const Art = ({ w, className, symbol, whole }: { w: Ware; className: string; symbol: string; whole: string }) => {
   const tone = w.gives.wears?.coat ?? w.gives.ride?.paint ?? (w.gives.looks && dyed(w.gives.looks)),
     photo = photoOf(w);
   return photo ? (
@@ -74,7 +61,7 @@ export const WareTile = ({
   take,
 }: {
   w: Ware;
-  at: boolean /** It is his, or he has it on. */;
+  at: boolean;
   on?: boolean;
   muted?: boolean;
   count?: number;
@@ -123,18 +110,7 @@ export const WareTile = ({
 export const Tiles = ({ children }: { children: ReactNode }) => (
   <div className="grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-2.5">{children}</div>
 );
-/** Beside the tiles: what it does, and the one thing he can do with it here. */
-export const About = ({
-  w,
-  says,
-  act,
-  why,
-}: {
-  w: Ware;
-  says?: string;
-  act?: () => void /** Why not, in one sentence. */;
-  why?: string | null;
-}) => (
+export const About = ({ w, says, act, why }: { w: Ware; says?: string; act?: () => void; why?: string | null }) => (
   <Panel
     title={w.says}
     line={w.about}
@@ -161,7 +137,6 @@ export const About = ({
     )}
   </Panel>
 );
-/** Puts bought clothes on and off, opens a book, gives away a gift; everything else helps by itself. */
 const change = (w: Ware): void => {
   if (w.gives.wears) {
     kit.dress(kit.wears(w) ? null : w);
@@ -172,7 +147,6 @@ const change = (w: Ware): void => {
 };
 const doing = ({ gives: g }: Ware, on: boolean): string | null =>
   g.wears ? (on ? "Take off" : "Put on") : g.reads ? "Read" : g.inks ? "Look at it" : g.gift ? "Give" : null;
-/** What he bought, for the inventory. */
 export const Bag = ({ at, look }: { at: Ware | null; look: (w: Ware) => void }) => {
   const { goods } = usePurse(),
     mine = owned(goods);

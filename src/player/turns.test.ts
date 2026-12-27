@@ -6,7 +6,6 @@ const even = Array.from({ length: 25 }, (_, k) => k / 24),
   curves: Curves = { left: even, right: even },
   DT = 1 / 120,
   wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
-/** Where his feet point in every picture while he looks as `goal` says. */
 const stood = (goal: (t: number) => number, seconds: number, loose = LOOSE): Feet[] => {
   const all: Feet[] = [];
   let now: Feet = { faces: 0, turn: null };

@@ -1,4 +1,3 @@
-/** What the weapon in his hands tells the mark in the middle of the picture: how far a shot may stray there in pixels, whether it goes out as a cone, and whether something he should hit is under it. Written in every picture, so it goes past React. */
 let mark: HTMLElement | SVGElement | null = null,
   was = "";
 const LEAST = 4,

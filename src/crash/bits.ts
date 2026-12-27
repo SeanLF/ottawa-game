@@ -1,4 +1,3 @@
-/** What falls out when something breaks: glass, or the letters of a mailbox. It starts anywhere in a field round a place (east, north, up) and falls to `floor`. `ax`, `ay`: along the field; `out`: the way it flies, east and north; `push`: how fast. */
 export interface Spill {
   of: "glass" | "letters";
   x: number;
@@ -15,7 +14,6 @@ export interface Spill {
   many: number;
   size: number;
 }
-/** Where a piece is. `turn` round the upright axis, `tip` out of the flat: 0 when it lies. */
 export interface Bit {
   x: number;
   y: number;
@@ -33,12 +31,10 @@ const G = 9.81,
     const s = Math.sin(k * 91.345 + n * 47.853) * 47453.5453;
     return s - Math.floor(s);
   };
-/** Seconds until the last piece of it lies still. */
 export const ends = ({ of, z, high, floor }: Spill): number => {
   const far = Math.max(0.1, z + high - floor);
   return of === "glass" ? 0.35 + Math.sqrt((2 * far) / G) + SETTLES : 1.2 + (far + 1.2) / SINKS;
 };
-/** Where piece `k` is so many seconds after it: glass falls straight and stays, a letter is thrown up and comes down slowly from side to side. */
 export const bitAt = (k: number, s: Spill, since: number): Bit => {
   const u = (dice(k, 1) * 2 - 1) * s.wide,
     v = (dice(k, 2) * 2 - 1) * s.high,

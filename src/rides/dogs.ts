@@ -19,7 +19,6 @@ mat4 poseAt(float row) { return boneAt(joints.x, row) * shares.x + boneAt(joints
 mat4 actAt(vec3 a) { float i = floor(a.z); return poseAt(a.x + mod(i, a.y)) * (1.0 - a.z + i) + poseAt(a.x + mod(i + 1.0, a.y)) * (a.z - i); }`;
 const FUR = `float grain(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); vec4 a = vec4(0.0, 1.0, 57.0, 58.0) + dot(i, vec3(1.0, 57.0, 113.0)), h = fract(sin(a) * 43758.5453), g = fract(sin(a + 113.0) * 43758.5453); return mix(mix(mix(h.x, h.y, f.x), mix(h.z, h.w, f.x), f.y), mix(mix(g.x, g.y, f.x), mix(g.z, g.w, f.x), f.y), f.z); }
 float strap(float d, float wide) { float e = fwidth(d) + 0.0006; return 1.0 - smoothstep(wide - e, wide + e, abs(d)); }`;
-/** Fur with darker roots and paler tips, and over it the harness: a collar, a girth and a strap along each side to the root of the tail. */
 const DRESSED = `diffuseColor = vec4(mix(vColor.rgb, vCoat, vColor.a), 1.0);
 float hair = grain(vRest * vec3(150.0, 90.0, 34.0)) * 0.6 + grain(vRest * vec3(330.0, 210.0, 80.0)) * 0.4, soft = 1.0 - smoothstep(0.002, 0.012, fwidth(vRest.z) + fwidth(vRest.y));
 diffuseColor.rgb *= mix(1.0, 0.72 + 0.5 * hair, soft * step(0.05, vColor.r + vColor.a));
@@ -52,7 +51,6 @@ const got = async <T>(url: string, as: (r: Response) => Promise<T>): Promise<T> 
   if (!r.ok) throw new Error(`${url} ${r.status}`);
   return as(r);
 };
-/** The packed numbers of a model as plain floats, so that the shader can name them. */
 const loose = ({ scene }: { scene: THREE.Group }): THREE.BufferGeometry => {
   const mesh = scene.getObjectByProperty("isMesh", true) as THREE.Mesh,
     out = new THREE.BufferGeometry(),
@@ -73,7 +71,6 @@ const loose = ({ scene }: { scene: THREE.Group }): THREE.BufferGeometry => {
   out.getAttribute("position").applyMatrix4(mesh.matrixWorld);
   return out.setIndex(from.index);
 };
-/** Sled dogs, all drawn at once: Quaternius' husky (CC0) with a smooth winter coat. */
 export const sledDogs = async (coats: readonly number[]) => {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),
     many = coats.length,
@@ -126,7 +123,6 @@ export const sledDogs = async (coats: readonly number[]) => {
     size = new THREE.Vector3();
   return {
     whole,
-    /** Places one dog and moves its legs on: `slope` is how steep it climbs, `big` its size. */
     put: (
       dog: number,
       x: number,

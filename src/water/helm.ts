@@ -17,10 +17,8 @@ export const boatRow = z
       drag: n,
       floor: n,
       shot: z.enum(["boat", "launch", "cutter"]),
-      /** How far ahead of its middle he sits. */ sits: z.number().optional(),
-      /** With no more than so many metres of water across it goes slower. */ narrow: z
-        .strictObject({ wide: n, pace: n })
-        .optional(),
+      sits: z.number().optional(),
+      narrow: z.strictObject({ wide: n, pace: n }).optional(),
     }),
   )
   .parse(rows.helm.kinds);
@@ -31,7 +29,6 @@ export const navigable = (month: number, snow: number): boolean =>
   snow < 0.05 && month >= rows.boats.months[0] && month <= rows.boats.months[1];
 export const isBoat = (model: string): model is BoatKind => Object.hasOwn(boatRow, model);
 
-/** What `fits` and `paddle` have to know of a boat. The police boat brings its own. */
 export type Craft = Pick<(typeof boatRow)[BoatKind], "long" | "wide" | "pace" | "push" | "turn" | "drag">;
 const craftOf = (kind: BoatKind | Craft): Craft => (typeof kind === "string" ? boatRow[kind] : kind);
 
@@ -64,7 +61,6 @@ export const fits = ({ x, y, z, face }: Helm, kind: BoatKind | Craft, water: Wat
 };
 
 const CAST = 2.5;
-/** So fast it may go here. A fast boat slows down where both banks are near, as on the canal. */
 export const paceAt = (
   { x, y, face }: Pick<Helm, "x" | "y" | "face">,
   { pace, narrow }: Pick<(typeof boatRow)[BoatKind], "pace" | "narrow">,

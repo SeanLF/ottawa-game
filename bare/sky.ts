@@ -28,7 +28,6 @@ void main() {
   gl_FragColor = vec4(c, 1.0);
   #include <colorspace_fragment>
 }`;
-/** The shadow map as three would make it, but with half the depth bits and a colour side of one byte a dot, which nobody reads. The steps of the depth are 8 mm at 519 m, the bias is 20 cm. */
 const shades = (side: number): THREE.WebGLRenderTarget => {
   const map = new THREE.WebGLRenderTarget(side, side, {
     format: THREE.RedFormat,

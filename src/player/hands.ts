@@ -3,11 +3,9 @@ import { me } from "../core/core";
 import { fingers } from "../traffic/fingers";
 
 const EASE = 90;
-/** Shares of the distance for each pixel. */
 const SPREADS = 0.006,
   SCROLLS = 0.005,
-  /** A browser sends a pinch as a scroll with much smaller steps. */ PINCHES = 4;
-/** Radians for each pixel: a mouse button pulls the picture along, a finger turns his head its own way, as in games on phones. */
+  PINCHES = 4;
 const PULLS = 0.003,
   TURNS = -0.003;
 export interface Grab {
@@ -16,7 +14,7 @@ export interface Grab {
   calm: () => number;
 }
 interface Ways {
-  glide: boolean /** Above zero is further away. */;
+  glide: boolean;
   zoom: (out: number) => void;
   tap: (x: number, y: number) => void;
 }
@@ -94,7 +92,6 @@ export const hands = (canvas: HTMLElement, { glide, zoom, tap }: Ways) => {
     },
     { passive: false },
   );
-  /** Safari on a computer tells of a pinch in its own way; on a touch screen the fingers above have told already. */
   let was = 1;
   if (!navigator.maxTouchPoints)
     for (const kind of ["gesturestart", "gesturechange"])

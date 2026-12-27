@@ -2,7 +2,6 @@ import { DataUtils, Matrix4, Quaternion, Vector3 } from "three";
 import type { Jumped, Moved } from "../player/jumper.ts";
 import { type Move, much, pictureAt, type Playing, rows } from "./rows.ts";
 
-/** What bake.ts wrote: a row holds the turns of all bones as seen from the ground, and where his hips are. */
 export interface Sheet {
   fps: number;
   wide: number;
@@ -14,7 +13,6 @@ export interface Sheet {
   hands: number[][];
   thumbs: number[][];
 }
-/** `aside` and `tilt` lead from where his feet point to where he looks; `own`: he sees it with his own eyes. */
 export interface Seen {
   aside: number;
   tilt: number;
@@ -23,7 +21,7 @@ export interface Seen {
 const UP = new Vector3(0, 1, 0),
   LEFT = new Vector3(1, 0, 0),
   RAD = Math.PI / 180,
-  /** His arm follows his look only so far, and not at all when he looks at himself from ahead. */ REACHES = 1.1,
+  REACHES = 1.1,
   HALF = 0.5;
 const followed = (aside: number): number => {
   const far = Math.abs(aside);
@@ -36,7 +34,6 @@ const ARM = "(clavicle|upperarm|lowerarm|hand)",
     upper: new RegExp(`^(${ARM}|spine|neck|head|lid)`),
     whole: /./,
   } as const;
-/** Lays a move over his walk, or over a jump: the bones that it needs follow it, the rest go on. */
 export const mixer = ({ fps, wide, acts, bones, above, rest: places }: Sheet, moves: Uint16Array) => {
   const n = bones.length,
     own = Float32Array.from(moves, (v) => DataUtils.fromHalfFloat(v)),

@@ -3,14 +3,12 @@ import frame from "./bikes.json" with { type: "json" };
 import { type Body, type Pose, rig } from "./pose.ts";
 import { ease, facing, mix, wrap } from "./stance.ts";
 
-/** Old people who lean on a cane or push a walker with wheels: short steps, a bent back, both feet on the ground for most of the time. */
 export const ACTS = {
   cane: { frames: 24, fps: 20, speed: 0.62 },
   "cane-stand": { frames: 32, fps: 7, speed: 0 },
   rolls: { frames: 24, fps: 20, speed: 0.62 },
   "rolls-stand": { frames: 32, fps: 7, speed: 0 },
 } as const;
-/** The player when he is old: the same back, but steps that get him somewhere, with a cane or without. */
 export const STROLLS = {
   strolls: { frames: 24, fps: 22, speed: 1.2 },
   "strolls-stand": { frames: 32, fps: 7, speed: 0 },
@@ -20,34 +18,27 @@ export const STROLLS = {
 const ALL = { ...ACTS, ...STROLLS };
 export type Act = keyof typeof ALL;
 type Side = "l" | "r";
-/** The share of a step that a foot stands, and how far to its side it goes. */
 const STANDS = 0.68,
   WIDE = 0.085,
   SIDES = [
     ["l", 1],
     ["r", -1],
   ] as const;
-/** The cane: how long it is, how far to the right and ahead of the left foot its tip comes down. It goes with the left foot. */
 export const CANE = { long: 0.87, side: -0.24, ahead: 0.14 } as const;
-/** The bars of the walker: half their distance, their height, and how far ahead of him they are. */
 export const BARS = { side: 0.235, high: 0.87, ahead: 0.33 } as const;
 const reachOf = (act: Act): number => (((ALL[act].speed * ALL[act].frames) / ALL[act].fps) * STANDS) / 2,
   REACH = reachOf("cane");
-/** Half of the way that a foot stands, with the cane of the player. */
 export const STRIDE = reachOf("canes");
-/** Where a foot is at the moment `u` of its own step, from 0 when it comes down: metres ahead, above the ground, and how far the heel is up. */
 export const treads = (u: number, reach = REACH): { z: number; y: number; tip: number } => {
   if (u < STANDS) return { z: reach - 2 * reach * (u / STANDS), y: 0, tip: 14 * ease(0.52, STANDS, u) };
   const w = (u - STANDS) / (1 - STANDS);
   return { z: mix(-reach, reach, ease(0, 1, w)), y: 0.045 * Math.sin(Math.PI * w), tip: 14 * (1 - ease(0, 0.6, w)) };
 };
-/** The tip of the cane beside him. Standing, `u` below 0, it is a little ahead. */
 export const tipAt = (u: number, reach = REACH): [x: number, y: number, z: number] => {
   if (u < 0) return [CANE.side, 0, 0.2];
   const { z, y } = treads(wrap(u), reach);
   return [CANE.side, y * 1.3, z + CANE.ahead];
 };
-/** The top of the cane, where the hand is: over the tip, but it goes only a third as far. */
 export const gripAt = (u: number, reach = REACH): [x: number, y: number, z: number] => {
   const [x, y, z] = tipAt(u, reach),
     hz = 0.14 + (z - CANE.ahead) * 0.35,

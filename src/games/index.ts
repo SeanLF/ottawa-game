@@ -41,16 +41,13 @@ export interface View {
   seize: (to: Grab | null) => void;
   wall: (x: number, y: number) => boolean;
   push: (dx: number, dy: number) => void;
-  warm: (
-    things: readonly THREE.Object3D[],
-    /** The room they are in, when it is not the street. */ room?: THREE.Scene,
-  ) => Promise<void> /** What can be broken in the street: src/crash. Places and ways are east, north, up. */;
+  warm: (things: readonly THREE.Object3D[], room?: THREE.Scene) => Promise<void>;
   breaks?: Breaks;
 }
 export interface Stage {
-  /** The parked car in a yard that is nearest. */ yard?: import("../taking/hoist").Yard["yard"] /** What the ground is made of here; null while its picture is on the way. */;
+  yard?: import("../taking/hoist").Yard["yard"];
   under?: (x: number, y: number) => string | null;
-  mall?: () => import("../inside").Inside | null /** The house he is in, whichever it is. */;
+  mall?: () => import("../inside").Inside | null;
   house?: () => import("../inside").Inside | null;
   floorLevel?: () => number | null;
   howLow?: () => number;
@@ -58,7 +55,7 @@ export interface Stage {
   roads: () => import("../road/streets").Named[];
   water: (x: number, y: number) => boolean;
   highway: (x: number, y: number) => boolean;
-  crowd: () => Folk | null /** Is this part of the city there already? Before that nobody knows how high its ground is. */;
+  crowd: () => Folk | null;
   built: (x: number, y: number) => boolean;
   player: () => (Spot & { still: boolean; rides: boolean }) | null;
   free: (x: number, y: number) => boolean;
@@ -68,39 +65,30 @@ export interface Stage {
   pose: () => Spot & {
     z: number;
     face: number;
-    speed: number /** Along its nose, below 0 backwards. */;
-    ahead: number /** The way he goes, metres a second east and north. */;
+    speed: number;
+    ahead: number;
     goes?: { x: number; y: number };
-    drift: number /** His feet are on the street, a deck or a roof. */;
-    stands: boolean /** How fast he scrapes along a wall. */;
-    grinds?: number /** Taken somewhere by the map, not by himself. */;
+    drift: number;
+    stands: boolean;
+    grinds?: number;
     trips?: boolean;
     ride: string | null;
-    sits?: object | null /** Off the ground on his own legs, and how high. */;
+    sits?: object | null;
     air?: { over: number } | null;
   };
-  turn: (face: number) => void /** What comes along the streets and rails now, and how it throws him. */;
+  turn: (face: number) => void;
   rolling: () => readonly Rolling[];
-  throws: (
-    vx: number,
-    vy: number,
-    up: number,
-    lies?: number,
-    /** It pushes him by its own shape. */ shaped?: boolean,
-  ) => boolean;
-  rises: () => void /** Another car pushes his: more speed that way, and a turn in radians a second. */;
-  pushes?: (vx: number, vy: number, spin: number) => void /** The small snow machines at work around him. */;
-  machines: () => readonly Small[] /** What is over the street: how high the ground or the roof is at a place, whether a roof is over him, and the buses. */;
+  throws: (vx: number, vy: number, up: number, lies?: number, shaped?: boolean) => boolean;
+  rises: () => void;
+  pushes?: (vx: number, vy: number, spin: number) => void;
+  machines: () => readonly Small[];
   above?: {
     top: (x: number, y: number) => number;
     covered: () => boolean;
     buses: () => readonly Coach[];
-  } /** One more snow machine, that is his. */;
-  lends?: (
-    fleet: string,
-    at: Spot & { face: number },
-  ) => Small | null /** To a place far away, behind the loading screen if it does not stand yet. */;
-  brings: (x: number, y: number) => void /** Before a judge, where he may look round and not walk; null lets him go. */;
+  };
+  lends?: (fleet: string, at: Spot & { face: number }) => Small | null;
+  brings: (x: number, y: number) => void;
   docks: (to: { x: number; y: number; z: number; level: number | null; look: number } | null) => void;
   stands: (
     kinds: readonly string[],
@@ -114,7 +102,7 @@ export interface Stage {
 interface Round {
   step: (dt: number, out: boolean) => void;
   stop: () => void;
-  again?: () => void /** He takes or uses what the game offers him at this spot; false when there is nothing. */;
+  again?: () => void;
   uses?: () => boolean;
   eyes?: (camera: THREE.PerspectiveCamera) => void;
 }

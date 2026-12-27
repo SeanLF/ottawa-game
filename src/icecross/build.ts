@@ -8,7 +8,6 @@ import type { Course } from "./course.ts";
 import ground from "./ground.json";
 import { ice } from "./look";
 
-/** The deck lies so far under the ice, and its beams so far. */
 const DECK = 0.32,
   UNDER = 0.72,
   THICK = 0.12,
@@ -17,14 +16,12 @@ const DECK = 0.32,
   GREEN = PAINT + 0.4,
   OCHRE = PAINT + 0.3,
   FLOOR = 2.6;
-/** The ground under one edge of the track: 1 is the left one, 0 the middle, -1 the right one. */
 const under = (s: number, side: number): number => {
   const k = Math.min(ground.length - 2, Math.max(0, Math.floor(s / 2))),
     t = Math.min(1, Math.max(0, s / 2 - k)),
     n = 1 - side;
   return ground[k][n] * (1 - t) + ground[k + 1][n] * t;
 };
-/** The trestles stand clear of the gates of the locks. */
 const trestles = (c: Course): number[] => {
   const { first, each, bays } = c.plan.locks,
     bay = each / bays,
@@ -37,7 +34,6 @@ const trestles = (c: Course): number[] => {
       out.push(s);
   return out;
 };
-/** Whether the boards leave a way out here. */
 const gap = (c: Course, s: number, side: number): boolean =>
   c.plan.open.some(([from, to, on]) => on === side && s >= from && s <= to);
 const spotOf =
@@ -47,7 +43,6 @@ const spotOf =
       { half } = c.at(s);
     return [x, y, c.top(s, Math.max(-half, Math.min(half, d))) + up];
   };
-/** What stands of the track between two places on the way. */
 const timber = (c: Course, from: number, to: number): Heap => {
   const h = heap(),
     at = spotOf(c),
@@ -297,12 +292,10 @@ const timber = (c: Course, from: number, to: number): Heap => {
   }
   return h;
 };
-/** Everything of the track, one piece at a time, the ice first. */
 export const pieces = function* (c: Course): Generator<THREE.Mesh> {
   yield ice(c, FLOOR);
   for (let s = 0; s < c.long; s += PART) yield built(timber(c, s, Math.min(c.long, s + PART)));
 };
-/** What stops whoever walks beside or under it: the boards at the height of the ice, the legs from the ground. */
 export const bars = (c: Course): Post[] => {
   const out: Post[] = [],
     put = (s: number, d: number, z: number, r: number): void => {

@@ -34,7 +34,6 @@ import { swings } from "./swing";
 import { type Goods, things } from "./things";
 import { greets, tillAt } from "./till";
 
-/** Metres to a door within which its shop is built, beyond which it goes again, and within which one looks in through the glass. */
 const NEAR = 32,
   FAR = 46,
   SHOWS = 15,
@@ -42,7 +41,7 @@ const NEAR = 32,
   CLOSER = 5,
   REACH = 3,
   SCAN = 0.4,
-  /** Metres to a door before which he waits for its room. */ STANDS = 4,
+  STANDS = 4,
   WAKE = 2.4,
   CELL = 128,
   PATIENCE = 600,
@@ -50,49 +49,41 @@ const NEAR = 32,
   SUN = 0.95,
   QUIET = 0.2,
   PEOPLE = 9973,
-  /** Metres to a shut door at which it says when it opens, and for how long. */ DOOR = 2.2,
-  /** From where on it would say so again. */ LEAVES = 9;
+  DOOR = 2.2,
+  LEAVES = 9;
 interface City {
   outdoors: THREE.Scene;
   renderer: THREE.WebGLRenderer;
   camera: THREE.PerspectiveCamera;
   view: () => Portal;
-  /** The blocks with the houses of the city he is in. */ blocks: () => ReadonlyMap<string, Block>;
+  blocks: () => ReadonlyMap<string, Block>;
   height: (x: number, y: number) => number | null;
-  /** The outlines of the houses that have doors of their own; null while they are not known yet, and in a city whose shops have no rooms. */ taken: () =>
-    | readonly Point[][][]
-    | null;
-  /** Takes tables and the like out of the way to a door, and gives back what puts them there again. */ frees: (
-    at: Point,
-    out: Point,
-  ) => () => void;
-  /** The house he is in. */ now: () => Inside | null;
+  taken: () => readonly Point[][][] | null;
+  frees: (at: Point, out: Point) => () => void;
+  now: () => Inside | null;
 }
 type Shop = Inside & {
   premise: Premise;
   far: () => number;
   built: () => boolean;
   all: THREE.Group;
-  people: () => readonly Guest[] /** Its frame and leaves, before the wall of the house. */;
+  people: () => readonly Guest[];
   front: THREE.Object3D;
-  glass: ReturnType<typeof glassOf> /** Whether its room was in a picture already. */;
+  glass: ReturnType<typeof glassOf>;
   drawn: boolean;
   sights: () => readonly Seen[];
   room: World;
   drop: () => void;
 };
-/** Is it open at this hour? A bar keeps the hours at which it pours, and in a city that never sleeps everything is open. */
 export const opens = ({ kind }: { kind: Pick<Premise["kind"], "hours"> }): boolean => {
   const { hour, style } = world.get(),
     row = hours.rooms.find((r) => r.room === kind.hours);
   return versionOf(style)?.open === true || (kind.hours ? !row || margin(row, day(), hour) > 0 : pours(hour));
 };
-/** When a shop that is shut now opens next; null when not within a week. */
 const opensAt = ({ kind }: Pick<Premise, "kind">): Opens | null => {
   const row = hours.rooms.find((r) => r.room === kind.hours);
   return kind.hours ? (row ? opensNext(row, day(), world.get().hour) : null) : { days: 0, hour: taps };
 };
-/** The shops along the streets. Nothing about one is written down: its room follows from its front and its house, and only the nearest few exist at a time. They share one scene with one set of lights and people. */
 export const street = ({ outdoors, renderer, camera, view, blocks, height, taken, frees, now }: City) => {
   const scene = new THREE.Scene(),
     prep = ready(renderer, scene, () => {}),
@@ -150,7 +141,6 @@ export const street = ({ outdoors, renderer, camera, view, blocks, height, taken
     );
     yield* prep.warm();
   };
-  /** Everybody in all shops that exist: one list, because they are drawn together. */
   const gather = (): void => {
     if (!stands) return;
     const all = live.flatMap((s) => s.people()),
@@ -326,7 +316,6 @@ export const street = ({ outdoors, renderer, camera, view, blocks, height, taken
     s.drop();
     gather();
   };
-  /** Finds the shops of a block that one can walk into, once. A block waits until all its neighbours are there, so that it has the same shops for whoever comes. */
   const read = (b: Block, others: readonly Point[][][]): void => {
     const all = blocks(),
       round = [-1, 0, 1].flatMap((p) => [-1, 0, 1].flatMap((q) => all.get(`${b.i + p},${b.j + q}`) ?? []));
@@ -366,7 +355,6 @@ export const street = ({ outdoors, renderer, camera, view, blocks, height, taken
     );
   };
   const away = (p: Premise): number => Math.hypot(p.at[0] - me.x, p.at[1] - me.y);
-  /** Which shops exist: the nearest open ones. At most one shop is begun each time, and none for somebody who only `passes` over the street or races along it. */
   const tend = (passes: boolean): void => {
     const others = taken(),
       i = Math.floor(me.x / CELL),
@@ -418,7 +406,6 @@ export const street = ({ outdoors, renderer, camera, view, blocks, height, taken
   };
   const inn = (): boolean => me.indoors !== null && me.indoors !== undefined;
   return {
-    /** The shop at a place or just before it, and how far its room is. */
     at: (x: number, y: number): { house: Inside; far: number } | null => {
       let best: { house: Shop; far: number } | null = null;
       for (const s of live) {
@@ -429,27 +416,22 @@ export const street = ({ outdoors, renderer, camera, view, blocks, height, taken
       return best;
     },
     holds: (): boolean => live.some((s) => s.holds()),
-    /** Finds the doors in view, from the street or from the shop he is in. */
     look: (z: number): void => {
       for (const s of live)
         if (inn()) {
           if (!s.holds()) s.rest();
         } else s.look(z);
     },
-    /** Says which fronts stand in the picture of the city that is drawn next: his own when he is in a shop, else those whose rooms `peek` gives to it, and only after the room was there once. Nothing else shows a front, so none is ever without its room. */
     fronts: (): void => {
       for (const s of live) s.front.visible = s.holds() || (!inn() && s.drawn && s.sights().length > 0);
     },
-    /** The glass of the fronts that are in the picture. */
     glass: () => live.filter((s) => s.front.visible).map((s) => s.glass),
-    /** The rooms behind the glass, for the picture of the city that is drawn now. */
     peek: (): Look[] => {
       const seen = live.filter((s) => (s.all.visible = s.sights().length > 0));
       if (!seen.length || !room) return [];
       for (const s of seen) s.drawn = true;
       return [{ seen: seen.flatMap((s) => s.sights()), back: WARM, world: room }];
     },
-    /** Whether a place is the way before the door of a shop that is there. */
     before: (x: number, y: number): boolean => live.some((s) => s.built() && before(s.premise, x, y)),
     step: (dt: number, z: number, pace: number): void => {
       since += dt;
@@ -478,7 +460,6 @@ export const street = ({ outdoors, renderer, camera, view, blocks, height, taken
       if (layers().people && standers && live.some((s) => s.holds() || s.sights().length))
         standers.step(dt, me.x, me.y, live.find((s) => s.holds() || s.sights().length)?.premise.street ?? z, 1);
     },
-    /** The shops that exist now, for the checks. */
     live: (): readonly {
       id: string;
       at: Point;

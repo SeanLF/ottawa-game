@@ -13,7 +13,7 @@ import { FLOATS, type Tells, type Told } from "./wire.ts";
 import { stage } from "./world.ts";
 
 const E = ((R as unknown as { default?: Engine }).default ?? R) as Engine,
-  /** As far as a joint may dip in for an instant when he lands: less than the leg around it. */ DIPS = -0.06;
+  DIPS = -0.06;
 await E.init();
 type Height = (x: number, z: number) => number;
 const FLAT: Height = () => 0,
@@ -36,13 +36,12 @@ interface Seen {
   y: number;
   z: number;
   nose: number;
-  low: number /** How high the lowest of him is at the end. */;
+  low: number;
   lies: number;
   high: number;
   rests: number | null;
   most: number;
 }
-/** One person and what drives into him, until he lies still or ten seconds are over. */
 const falls = (
   start: Start,
   {
@@ -53,7 +52,7 @@ const falls = (
     height = FLAT,
     walls = [],
   }: {
-    hull?: Hull /** How deep its nose is in him already. */;
+    hull?: Hull;
     inside?: number;
     speed?: number;
     brakes?: number;
@@ -193,7 +192,6 @@ test("getting up begins where he lies and ends in the pose that was asked for", 
   assert.ok(Math.abs(x) < 0.02, `his hips are still where he lay: ${x}`);
 });
 
-/** A worker that answers at once, in the same thread. */
 const near = () => {
   const s = stage(E),
     told: Told[] = [],

@@ -65,7 +65,6 @@ import { NAMES } from "./tabs.ts";
 import { bind, show, type Tab, TABS, useView } from "./view";
 import { Tricks } from "../tricks/list";
 
-/** The two with settings choose by rows and change a value to the side, so they steer themselves. */
 const LEADS: Record<Tab, Leads> = {
     game: "tiles",
     you: "tiles",
@@ -275,7 +274,6 @@ const Detail = ({ s, take, visit }: { s: Slot; take: (s: Slot) => void; visit: D
   );
 };
 const usual = pages.flatMap(({ slots }) => slots);
-/** "Skates", "Skates and Skis", "Skates, Skis and Dogsled". */
 const listed = (all: string[]): string =>
   all.length < 2 ? all.join("") : `${all.slice(0, -1).join(", ")} and ${all.at(-1)?.toLowerCase()}`;
 const Things = ({ inside, take, visit }: { inside: InsidePage; take: (s: Slot) => void; visit: Deeds["visit"] }) => {
@@ -354,7 +352,6 @@ const SIGNS: Record<string, string> = {
   radio: "music.note",
   tongue: "bubble.left.fill",
 };
-/** Beside the settings: what the row he is on does. */
 const AboutRow = () => {
   const { says, line, last } = aboutRow(useView("row")),
     scene = sceneOf(last);
@@ -500,7 +497,6 @@ const Helps = () => {
     </>
   );
 };
-/** Each push in the menu may belong to the code. */
 const coded = (way: readonly [number, number]): void => {
   if (cheat.push(way))
     post(
@@ -548,7 +544,6 @@ const Foot = ({ tab, inside, deeds }: { tab: Tab; inside: InsidePage; deeds: Dee
     </footer>
   );
 };
-/** Opens the page and stands on the row, in the middle of what he sees. */
 export const stands = (deeds: Deeds, { tab, id }: { tab: Tab; id?: string }): void => {
   deeds.sheet(tab);
   if (!id) return;
@@ -672,7 +667,6 @@ const Inside = ({ tab, inside, deeds }: { tab: Tab; inside: InsidePage; deeds: D
   );
 };
 const DUSK = bind("dusk");
-/** The one menu: what he has, what he was told, and everything that can be set. */
 export const Menu = ({ deeds }: { deeds: Deeds }) => {
   const sheet = useView("sheet"),
     popup = useRef<HTMLDivElement>(null),
@@ -683,7 +677,6 @@ export const Menu = ({ deeds }: { deeds: Deeds }) => {
   useEffect(() => {
     if (tab) last.current = tab;
   }, [tab]);
-  /** Rows and scrolling answer for themselves; this leads the arrows in from anywhere else, and between the tiles. */
   const keys = (e: KeyboardEvent): void => {
     const way = wayOf(e.nativeEvent),
       all = inside.current,

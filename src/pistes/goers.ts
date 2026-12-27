@@ -14,7 +14,6 @@ export interface Goer {
   seed: number;
   calm: boolean;
 }
-/** Who goes along these lines: one for so many metres near the player, at most so many, how fast in m/s, and how far to the right of the line on the way there and back. */
 export interface Habit {
   every: number;
   most: number;
@@ -37,7 +36,6 @@ const REACH = 240,
   APART = 6;
 const wanted = (metres: number, { every, most }: Pick<Habit, "every" | "most">): number =>
   Math.min(most, Math.round(metres / every));
-/** People who go along lines near the player, one way or the other, and never leave them. */
 export const goers = (
   net: readonly Piste[],
   folk: Pick<Company, "list">,

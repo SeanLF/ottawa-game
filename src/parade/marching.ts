@@ -6,7 +6,6 @@ import { cell, rig } from "../people/pose.ts";
 import { handAt } from "./hold.ts";
 import { DOES } from "./ranks.ts";
 
-/** Bakes how a band marches: node src/parade/marching.ts <folder of the people> <out folder> <name> <who> [who ...]. Three acts for each: `-stands`, `-marks` on the spot, and `-walks`, the recorded walk with its left heel down at the first frame. The arms hang on the chest. `fits.json` says where that chest is. */
 const [folk, out, name, ...who] = process.argv.slice(2),
   ROUND = 24,
   SORTS = { Male_Adult: "Male_Adult_08", Female_Adult: "Female_Adult_09" },

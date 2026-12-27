@@ -1,14 +1,12 @@
 import list from "./coats.json" with { type: "json" };
 import { BANDS, type Kind, longOf, shapes } from "./loft.ts";
 
-/** Paints the picture of each kind for bake.ts; the page only loads the picture. */
 export type Rgb = readonly [number, number, number];
 const TAU = Math.PI * 2;
-/** Where a dot lies on the animal: `along` in metres on the part, `down` from the back (0) to the belly (1). On a wing `along` is the share of its span and `down` goes from the front edge to the back one; on an ear likewise. On a leg `along` is the share from the hip to the toes. */
 interface Spot {
   part: "tail" | "body" | "neck" | "head" | "over" | "under" | "leg";
   along: number;
-  down: number /** The same in dots, for the grain. */;
+  down: number;
   px: number;
   py: number;
 }
@@ -35,7 +33,6 @@ export const noise = (x: number, y: number): number => {
     (hash(i, j) * (1 - u) + hash(i + 1, j) * u) * (1 - v) + (hash(i, j + 1) * (1 - u) + hash(i + 1, j + 1) * u) * v
   );
 };
-/** Rows of feathers that lie over each other from the head to the tail: how near this dot is to the pale rim of its own feather, and a number of that feather. */
 const feathers = (
   along: number,
   across: number,
@@ -142,7 +139,6 @@ const gosling = ({ part, along, down, px, py }: Spot): Rgb => {
 };
 type Paint = (s: Spot) => Rgb;
 export const shaded = (rgb: Rgb, by: number): Rgb => rgb.map((v) => v * (1 + by)) as unknown as Rgb;
-/** Vanes of the long feathers of a wing, dark between their pale edges. */
 const vanes = (along: number, down: number, many: number): number =>
   soft(0.82, 1, Math.abs(((along * many + down * 1.5) % 1) - 0.5) * 2);
 
@@ -164,7 +160,6 @@ const M = {
   orange: hex("b9782f"),
   quill: hex("4e463d"),
 };
-/** The blue mirror on the wing of a mallard, between two white bars. */
 const mirror = (along: number, down: number, rgb: Rgb): Rgb => {
   const on = soft(0.14, 0.17, along) * (1 - soft(0.5, 0.53, along)),
     bar = soft(0.56, 0.6, down);
@@ -676,7 +671,6 @@ export const E = {
   ear: hex("d6c6b2"),
   ring: hex("dccbb0"),
 };
-/** The big ones: their colours, how dark the neck is, where the eye sits and where the nose begins. */
 interface Hide {
   back: Rgb;
   side: Rgb;
@@ -690,7 +684,7 @@ interface Hide {
   ear: Rgb;
   eye: readonly [along: number, down: number, r: number];
   muzzles: number;
-  noses: number /** Behind this a pale rump begins. */;
+  noses: number;
   rump?: readonly [at: number, rgb: Rgb];
   coarse: number;
 }
@@ -749,7 +743,6 @@ const hides: Record<"bear", Hide> = {
     coarse: 1.5,
   },
 };
-/** Small birds and the crow: above, below, on the wing and at the head, in metres from the back of the skull. */
 interface Plumes {
   back: Rgb;
   belly: Rgb;
@@ -933,7 +926,6 @@ const coats: Record<keyof typeof list, Paint> = {
   robin: plumed(plumes.robin),
   chickadee: plumed(plumes.chickadee),
 };
-/** What lies at a dot of the picture. */
 const spotAt = (kind: Kind, u: number, v: number, px: number, py: number): Spot => {
   const { body, neck, head, tail } = shapes[kind],
     from = body[0][0],

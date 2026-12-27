@@ -13,7 +13,6 @@ await E.init();
 const LEVEL = -1,
   wet = (x: number): number | null => (x >= 0 ? LEVEL : null),
   BED = LEVEL - numbers.water.deep;
-/** A quay on the west side and water a metre below it on the east side. */
 const pool = () => {
   const s = stage(E),
     tells = (i: number, j: number): void => {

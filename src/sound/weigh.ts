@@ -1,8 +1,4 @@
 // @ts-nocheck
-// Mixes every moment of moments.json as the page does and prints how loud it is at its loudest, its peak and when it has died away. Nothing is played.
-// node src/sound/weigh.ts
-// With the beginning of a name it tells the same of the events of events.json that begin so, each clip as he hears it right beside it.
-// node src/sound/weigh.ts "step "
 import { spawnSync } from "node:child_process";
 import bank from "./bank.json" with { type: "json" };
 import events from "./events.json" with { type: "json" };
@@ -22,7 +18,6 @@ const wave = (id) => {
   }
   return waves.get(id);
 };
-/** The loudest 400 ms after EBU R128. */
 export const loudest = (mix) => {
   const { stderr } = spawnSync(
     "ffmpeg",

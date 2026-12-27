@@ -1,11 +1,9 @@
-/** The ring round the hub cut into equal parts, one for each picture: a disc cuts too much of a street away. */
 export interface Part {
   d: string;
   box: { x: number; y: number; width: number; height: number };
   name: { x: number; y: number };
 }
 const at = (r: number, a: number): [number, number] => [r * Math.sin(a), -r * Math.cos(a)];
-/** Part `n` of `of`, clockwise from the top, between two radii. Its sides run parallel to those of its neighbours, `air` apart. `soft` is drawn round it later as a stroke, which makes its corners round. */
 export const partOf = (
   n: number,
   of: number,

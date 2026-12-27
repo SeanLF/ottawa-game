@@ -9,7 +9,6 @@ interface Spot {
   y: number;
   z: number;
 }
-/** Whether somebody may stand here: not in water, and not on a road for cars alone. Whoever is on one already may leave it. */
 export const may = (land: Ground, x: number, y: number, z: number, was?: Spot): boolean => {
   if (!dry(land, x, y)) return false;
   if (!land.shut) return true;
@@ -18,7 +17,6 @@ export const may = (land: Ground, x: number, y: number, z: number, was?: Spot): 
     (was !== undefined && land.shut(was.x, was.y, was.z))
   );
 };
-/** Where a thing or somebody who waits stands, of whom nobody knows more than the place: on a bridge, but never on one for cars alone. */
 export const stands = (land: Pick<Ground, "deck" | "height" | "shut">, x: number, y: number): number | null => {
   const deck = land.deck(x, y);
   return deck !== null && !land.shut?.(x, y, deck) ? deck : land.height(x, y);
@@ -29,7 +27,6 @@ interface Way {
 }
 const FAR = 5,
   ROOM = 1.5;
-/** No bridge here and none right beside it: somebody at the railing of a bridge is not beside it on the ground. */
 const sky = (land: Ground, x: number, y: number): boolean =>
   (land.on?.(x, y, Infinity) ?? null) === null &&
   [
@@ -39,7 +36,6 @@ const sky = (land: Ground, x: number, y: number): boolean =>
     [0, ROOM],
     [0, -ROOM],
   ].every(([a, b]) => land.deck(x + a, y + b) === null);
-/** The height of a way at every metre, as somebody has it who comes walking from the open sky: under a bridge he is under it, and on it on it. Null while the ground is not there yet. */
 export const grades = (
   land: Ground,
   ways: readonly Way[],

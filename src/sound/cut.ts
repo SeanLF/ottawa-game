@@ -1,6 +1,4 @@
 // @ts-nocheck
-// Cuts the clips of cuts.json out of the recordings with ffmpeg, brings them to one loudness and writes bank.json with the licence and the author of each, and the section of public/credits.txt. A file that is there already is never written again: a changed cut needs a new number.
-// node src/sound/cut.ts <folder with raw/, firearm/, vsco/ and fsd/> <out folder>
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { bytes, floats, RATE, RAW, told } from "./ff.ts";
@@ -21,7 +19,6 @@ const info = Object.assign(
   {},
   ...["dev", "eval"].map((s) => JSON.parse(readFileSync(`${raw}/fsd/FSD50K.metadata/${s}_clips_info_FSD50K.json`))),
 );
-/** Who asked to be named in another way. */
 const CALLED = { saeho90: "SAE HO OH" },
   HEAD = "Recorded sounds";
 const kind = (url) => {
@@ -65,7 +62,6 @@ const source = (take) => {
   if (take.startsWith("nps/")) return park(take.slice(4));
   return take.includes("/") ? { ...VSCO, file: `${raw}/${take}.wav` } : { ...FIREARM, file: FIREARM.file(take) };
 };
-/** The sound library of Yellowstone, which is in the public domain. */
 const PARK = {
   americanrobins: "American robins",
   redwingedblackbird: "Red-winged blackbird",
@@ -81,7 +77,6 @@ const park = (name) => {
     title: PARK[name],
   };
 };
-/** How far after `long` seconds the clip is most like its beginning. */
 const fits = (w, a, long) => {
   const n = Math.round(0.08 * RATE),
     mid = Math.round(long * RATE),
@@ -108,7 +103,6 @@ const fits = (w, a, long) => {
   }
   return { lag: best, like: top };
 };
-/** An engine that was recorded while it rose and fell comes to one strength, or its ring is heard going round. */
 const level = (w) => {
   const n = Math.round(RATE / 4),
     sum = new Float64Array(w.length + 1);

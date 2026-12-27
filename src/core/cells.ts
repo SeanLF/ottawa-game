@@ -6,8 +6,6 @@ interface Laid {
 export const cellOf = (i: number, j: number): number => ((i + 4096) << 13) | (j + 4096);
 const slotOf = (cell: number): number => ((cell >> 13) * 67 + (cell & 8191)) & (SLOTS - 1);
 
-/** What is in the street in this frame, found by its cell of `size` metres. It is laid out anew every frame into the same pieces, so nothing is thrown away.
- * To visit a cell: for (let q = c.first(i, j); q >= 0; q = c.next(q)) c.all[q]. */
 export const cells = <T extends object>(size: number, blank: () => T) => {
   const all: (T & Laid)[] = [],
     heads = new Int32Array(SLOTS).fill(-1),

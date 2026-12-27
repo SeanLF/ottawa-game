@@ -2,7 +2,6 @@ import pace from "../transit/rules.json" with { type: "json" };
 import { shutAt } from "../road/shut.ts";
 import type { Spot } from "./places.ts";
 
-/** He stands still at the side of the street with free hands, and may mean what comes there: where he is and which way he looks. Null while he walks fast, rides or does something else. */
 type Him = Spot & { z: number; look: number };
 export const hails: { him: Him | null } = { him: null };
 interface Body extends Spot {
@@ -12,7 +11,6 @@ interface Body extends Spot {
   front: number;
   rear: number;
 }
-/** Once a driver has seen him look, he stops also when it comes past him and out of his view, unless he turns his back on it. */
 export const NODS = -0.3;
 const FAR = 45,
   BESIDE = 0.9,
@@ -20,7 +18,6 @@ const FAR = 45,
   PARTS = 6,
   LEVEL = 2,
   FIRM = 1.25;
-/** How many metres it still has to go until its point `at` is beside him, or null when he does not hail it, or stands on a highway, where nothing stops for anybody: he looks at some part of it, it comes towards him or is beside him, and is no more than `away` metres to the side. With `side` only somebody on that side counts, 1 for its left. `sees` is how straight he has to look. */
 export const hailed = (
   him: Him | null,
   { x, y, z, dx, dy, front, rear }: Body,
@@ -46,6 +43,5 @@ export const hailed = (
   }
   return null;
 };
-/** The free road that makes the pace stop it there, or as soon as it can when he is already beside it: a little less than it needs at this speed, for else it would never slow down. */
 export const eases = (v: number, left: number): number =>
   Math.max(left, (v * v) / (2 * FIRM * pace.ride.brake)) + pace.ride.gap;

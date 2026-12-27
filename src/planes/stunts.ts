@@ -44,9 +44,7 @@ export const stunts = z
     "the brake is not over before the next one",
   )
   .parse(raw);
-/** `rights`: it rolls upright out of half a loop. */
 export type Act = "loop" | "rights" | "roll" | "brake";
-/** What the fighter does besides flying. `roll` and `nose` are how it lies in the air on top of its bank and its way, `flaps` how far they are out, `side` 1 to the right. `rests`: seconds until it can brake again, `wants`: the speed that it had before. */
 export interface Aero {
   act: Act | null;
   t: number;
@@ -73,13 +71,11 @@ const LEVEL: Aero = {
   wants: null,
   since: 9,
 };
-/** What he asks for: how hard he pulls, 0 to 1, a roll to the right (1) or the left (-1), and the brake. */
 export interface Asks {
   pull: number;
   roll: -1 | 0 | 1;
   brake: boolean;
 }
-/** Whether it may be there: so far ahead of here along the nose, and so high over what is below here. */
 export type Clear = (ahead: number, lift: number) => boolean;
 const G = 9.81,
   PULLS = 0.3,
@@ -116,7 +112,6 @@ const looped = (r: Run, h: Helm, pull: number, dt: number): Run => {
     aero: { ...a, rate },
   };
 };
-/** Whether the rest of a loop up to this pitch goes where it may be. */
 export const fits = (r: Run, h: Helm, to: number, clear: Clear): boolean => {
   let s = r,
     ahead = 0;
@@ -127,14 +122,12 @@ export const fits = (r: Run, h: Helm, to: number, clear: Clear): boolean => {
   }
   return true;
 };
-/** Seen from the other side: a plane on its back that goes one way is an upright one that goes the other way, rolled by half a turn. */
 const turnedOver = (r: Run, a: Aero): Run => ({
   ...r,
   face: wrap(r.face + Math.PI),
   pitch: TOP - r.pitch,
   aero: { ...a, act: "rights", t: 0, roll: a.side * Math.PI, rate: 0, pulled: 0 },
 });
-/** What lies over the way of a normal flight fades away, and the time runs on. */
 const settles = (a: Aero, dt: number): Aero => ({
   ...a,
   flaps: toward(a.flaps, 0, dt / 0.6),
@@ -148,7 +141,6 @@ const pace = (v: number, a: Aero, h: Helm, dt: number): { v: number; wants: numb
   const back = Math.min(a.wants, v + ((a.wants - stunts.brake.to) / stunts.brake.back) * dt);
   return back >= a.wants ? { v, wants: null } : { v: Math.max(v, back), wants: a.wants };
 };
-/** The next moment of the fighter. `began` is what starts now, for its sound; `over` says that he looks along the plane and not where he likes. */
 export const aerobatic = (
   was: Run,
   h: Helm,
@@ -247,9 +239,7 @@ export const aerobatic = (
     return begins("loop", { rate: 0 });
   return base;
 };
-/** Whether his eyes go with the plane now, over the top and round. */
 export const over = ({ aero }: Run): boolean => aero?.act === "loop" || aero?.act === "rights";
-/** The stick to one side, to the middle and to the same side again soon after. */
 export interface Taps {
   on: -1 | 0 | 1;
   last: -1 | 0 | 1;

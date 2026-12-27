@@ -19,7 +19,7 @@ export const busTake = z
     }),
     curb: z.strictObject({ first: metres, step: metres, across: metres, grace: metres }),
     says: z.literal("Steal the bus"),
-    /** To whoever sits in it. */ inside: z.literal("Take the wheel"),
+    inside: z.literal("Take the wheel"),
   })
   .parse(raw);
 export const busModels = [busTake.coach, bendy];
@@ -50,7 +50,6 @@ export interface BusOffer {
     passengers: string[];
   } | null;
 }
-/** The bus whose wheel he took from his seat, until src/taking/index.ts puts him behind it. */
 export const helmed: { asks: BusOffer | null } = { asks: null };
 export const cabSide = (bus: BusSide, door: number, at: { x: number; y: number }, seen: number) => {
   if (Math.abs(bus.v) > busTake.pace || seen < 0.9) return null;

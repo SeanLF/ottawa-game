@@ -10,13 +10,11 @@ const KEY = "under him",
     own: z.boolean(),
     bare: z.boolean().optional(),
   });
-/** What needs a horse that is not saved, or stands in the city by itself. */
 const WITHOUT = ["carriage", "horse"];
 export interface Under {
   mount: Mount;
   own: boolean;
 }
-/** What he sat in when the page went away, if the settings still say that he rides one of those. Anything else is as good as nothing. */
 export const read = (text: string | null, ride: string, known: (model: string) => string | undefined): Under | null => {
   try {
     const { data } = row.safeParse(JSON.parse(text ?? "null"));

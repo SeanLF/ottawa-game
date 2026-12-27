@@ -1,9 +1,7 @@
 import type * as Rapier from "@dimforge/rapier3d-compat";
 import numbers from "./numbers.json" with { type: "json" };
 
-/** The spots of a body where water lifts it, five numbers each: where it is from the origin of the body, how high the part round it is, and how much water it pushes away in kilograms. */
 export type Dips = Float32Array;
-/** The height of the water at a spot, or null on dry land. */
 export type Level = (x: number, z: number) => number | null;
 const own = numbers.water,
   G = numbers.world.gravity,
@@ -29,7 +27,6 @@ const turned = (
     g = 2 * (a * y - b * x);
   return [x + w * e + b * g - c * f, y + w * f + c * e - a * g, z + w * g + a * f - b * e];
 };
-/** Eight spots in each block, where eight equal parts of it push as the whole block does. `dense` is its weight as a share of that of the water it pushes away: under one it floats. */
 export const dipsOf = (blocks: readonly Block[], dense: number): Dips =>
   Float32Array.from(
     blocks.flatMap(({ at, half, turn, kilos }) =>
@@ -43,9 +40,7 @@ export const dipsOf = (blocks: readonly Block[], dense: number): Dips =>
       ),
     ),
   );
-/** How much of a part so high is under water when its middle is so deep. */
 const under = (deep: number, tall: number): number => Math.max(0, Math.min(1, deep / tall + 0.5));
-/** What the water does to a body in one small step: it lifts every part by what that part pushes away, and holds it back the more the faster it goes, but never turns it round. `full` says how full of water it is at a spot, from 0 to 1. Gives back which share of it is under water. */
 export const buoys = (
   body: Rapier.RigidBody,
   dips: Dips,

@@ -3,7 +3,6 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { bodyOf, half, keptOf } from "./body.ts";
 import { cell } from "./pose.ts";
 
-/** Movements that a game brings along: one table for each skeleton, in new files, because the page may read the old ones. */
 export const bake = (name, acts, poser, folk, out = folk) => {
   if (existsSync(`${out}/${name}.json`))
     throw new Error(`${name} is there already and the page may read it: choose a new name here and in the game`);

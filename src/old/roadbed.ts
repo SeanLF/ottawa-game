@@ -1,14 +1,12 @@
 import type { Strip } from "./net.ts";
 
-/** What the ground of a block knows of its roads, as its two pictures hold it: metres into the road, and metres into a walk beside one. */
 export interface Bed {
-  /** Metres into a road, below 0 beside it. */ lane: Float32Array /** Metres into a walk. */;
+  lane: Float32Array;
   side: Float32Array;
 }
 const CELL = 128;
 export const FAR = -9;
 const WALK = { from: 0.2, to: 2.9 };
-/** Metres into the nearest of some strips, for each point of a picture of `n` by `n` over a block. Further than nine metres off nobody asks. */
 export const inked = (strips: readonly Strip[], x0: number, y0: number, n: number): Float32Array => {
   const out = new Float32Array(n * n).fill(FAR),
     step = CELL / n;
@@ -34,7 +32,6 @@ export const inked = (strips: readonly Strip[], x0: number, y0: number, n: numbe
   return out;
 };
 const band = (lane: number): number => Math.min(-lane - WALK.from, lane + WALK.to);
-/** The roads of a block as they were: today's where they stood already, grass where a road came later, and the streets that are gone. `today` is what its pictures say now. */
 export const relaid = (today: Bed, kept: Float32Array, gone: Float32Array, lost: Float32Array): Bed => {
   const lane = Float32Array.from(today.lane),
     side = Float32Array.from(today.side);

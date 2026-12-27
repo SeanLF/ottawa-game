@@ -7,7 +7,6 @@ interface List {
     readonly (readonly [kind: number, x: number, y: number, face: number, seed: number, ...rest: unknown[]])[]
   >;
 }
-/** Furniture of some kinds around a place, from the list the streets are furnished with. */
 export const stands =
   (list: () => List | undefined) =>
   (

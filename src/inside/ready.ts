@@ -4,7 +4,6 @@ import { stage, type Work } from "./stage";
 
 export type { Work };
 export type Put = (o: THREE.Object3D) => Work;
-/** Does heavy work in small bites between frames. Nothing enters the scene before it has been drawn once out of sight. */
 export const ready = (renderer: THREE.WebGLRenderer, scene: THREE.Scene, dress: (m: THREE.Material) => void) => {
   const jobs: Work[] = [],
     known = new WeakSet<THREE.Object3D>(),
@@ -45,7 +44,6 @@ export const ready = (renderer: THREE.WebGLRenderer, scene: THREE.Scene, dress: 
   };
   let left = 0,
     spent = 0;
-  /** One piece cannot be cut, so it may take longer than there is time. What it took too much is paid back in the next frames: on average it is never more than `ms` a frame. */
   const run = (ms: number, hurry = false): void => {
     left = Math.min(ms, left + ms);
     if (left <= 0) return;
@@ -74,6 +72,6 @@ export const ready = (renderer: THREE.WebGLRenderer, scene: THREE.Scene, dress: 
     warm,
     run,
     busy: () => jobs.length > 0,
-    /** Milliseconds that all of it took until now. */ spent: () => spent,
+    spent: () => spent,
   };
 };

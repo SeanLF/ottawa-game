@@ -1,7 +1,6 @@
 import { toss } from "./clothes.ts";
 import rows from "./mood.json" with { type: "json" };
 
-/** What a face does at one moment: `lids` closed, `mouth` up or down at its corners, `jaw` open, lips `round`, `brow` up or down, and the eyes `aside` (to the left of the one who looks) and `up`, in radians. */
 export interface Mood {
   lids: number;
   mouth: number;
@@ -11,7 +10,6 @@ export interface Mood {
   aside: number;
   up: number;
 }
-/** Somebody to look at: how far, how far to the left of where the head points, and how much higher his eyes are, both in radians. */
 export interface Met {
   far: number;
   aside: number;
@@ -30,7 +28,6 @@ const shut = (since: number): number =>
     : since < blink.shuts
       ? ease(since / blink.shuts)
       : 1 - ease((since - blink.shuts - blink.stays) / blink.opens);
-/** How far the lids are down for a blink. Everybody has a rhythm of his own, and now and then blinks twice. */
 export const blinks = (t: number, seed: number): number => {
   const every = between(blink.every, toss(seed, 21)),
     at = t / every + toss(seed, 22),
@@ -38,7 +35,6 @@ export const blinks = (t: number, seed: number): number => {
     since = (at - beat - 0.1 - 0.7 * toss(seed + beat * 17, 23)) * every;
   return Math.max(shut(since), toss(seed + beat * 17, 24) < blink.twice ? shut(since - blink.again) : 0);
 };
-/** Small jumps of the eyes: they rest on one thing, and are on the next at once. */
 const dart = (t: number, seed: number, which: number, most1: number): number => {
   const every = between(darts.every, toss(seed, 25)),
     at = t / every + toss(seed, 26),
@@ -47,7 +43,6 @@ const dart = (t: number, seed: number, which: number, most1: number): number => 
       toss(seed + n * 13, 27) < darts.rests ? 0 : (toss(seed + n * 13, which) - 0.5) * 2 * most1;
   return spot(beat - 1) + (spot(beat) - spot(beat - 1)) * ease(((at - beat) * every) / darts.takes);
 };
-/** How much somebody attends to whoever is before him: he looks for a while, and then away again. */
 export const attends = (t: number, seed: number, met: Met | null): boolean =>
   Boolean(
     met &&
@@ -60,7 +55,6 @@ export const moodOf = (t: number, seed: number, met: Met | null, talks: number, 
     smiles = sees && toss(seed, 32) < meets.smiles ? 0.35 * ease(1 - sees.far / meets.far) : 0;
   into.aside = sees ? most(sees.aside, meets.most) + dart(t, seed, 28, 0.02) : dart(t, seed, 28, darts.aside);
   into.up = sees ? most(sees.up, meets.high) : dart(t, seed, 29, darts.up);
-  // the lids go with the eyes, down and up, or the one who looks up shows nothing but white
   into.lids = Math.min(1, Math.max(rows.wide, between(rows.lids, toss(seed, 33)) - 0.8 * into.up) + blinks(t, seed));
   into.mouth = between(rows.mouth, toss(seed, 34)) + smiles;
   into.brow = between(rows.brow, toss(seed, 35)) + 0.15 * talks * Math.sin(t * 1.7 + seed);

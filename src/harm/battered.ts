@@ -2,7 +2,6 @@ import * as THREE from "three";
 import { uni } from "../core/core";
 import { type Harm, rows } from "./harm.ts";
 
-/** Row by row for each car: broken windows, open ones and count, where the loose bumpers begin, then two places for each dent. */
 const HEAD = 2,
   WIDE = HEAD + rows.most * 2,
   DEPTH = 0.32,
@@ -10,7 +9,6 @@ const HEAD = 2,
   NONE = 99,
   OUT = 0.12,
   SHAKES = 0.035;
-/** Read only for a car whose paint is negative, so a whole one costs one comparison. */
 export const HARMED = {
   vertex: `
 uniform highp sampler2D uHarm;
@@ -47,7 +45,6 @@ float harmed(float kind, inout vec3 tone) {
   tone = mix(tone * (1.0 - 0.25 * hurt), vec3(0.27, 0.28, 0.29), bare);
   return max(bare, 0.4 * hurt);
 }`,
-  /** Bent metal catches the light in facets. */
   normal:
     "if (vHarm.w > 0.5 && vHarm.x > 0.02 && vHarm.z == 0.0) normal = normalize(mix(normal, normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition))), min(0.85, vHarm.x * 1.4)));",
 };
@@ -73,7 +70,6 @@ interface Entry {
   x: number;
   z: number;
 }
-/** Draws what has happened to the cars of one yard. `near` finds the good model of a kind of car, from which its bumper is cut. */
 export const battered = (
   scene: THREE.Scene,
   cars: THREE.BatchedMesh,
@@ -115,7 +111,6 @@ export const battered = (
     zones.set(key, made);
     return made;
   };
-  /** The skin of the bumper, cut out of the car it belongs to. */
   const cut = (id: number, end: number, side: number, paint: number): Loose | null => {
     const { limit, low, high, half } = ends(id, end),
       { indexStart, indexCount } = cars.getGeometryRangeAt(id) as { indexStart: number; indexCount: number },
@@ -195,7 +190,6 @@ export const battered = (
     entries.delete(slot);
   };
   return {
-    /** The paint of the car in this slot as the shader wants it; `place` is where it is drawn in this picture. */
     stain: (slot: number, kind: number, paint: number, harm: Harm | undefined, place: THREE.Matrix4): number => {
       if (!harm) {
         if (entries.size) clean(slot);
@@ -238,7 +232,6 @@ export const battered = (
           );
       return -1 - paint;
     },
-    /** Nothing is drawn in this slot any more. */
     clean,
   };
 };

@@ -145,7 +145,6 @@ export const chalk = async (scene: THREE.Scene, blocks: ReadonlyMap<string, Bloc
       console.warn("no children", String(e));
     },
   );
-  /** A stall or a parasol table reaches further than the post people walk round: its roof and legs do. */
   const BIG = 0.55,
     free = (x: number, y: number, room: number): boolean => {
       for (let k = 0; k < 8; k += 1)

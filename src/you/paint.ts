@@ -4,7 +4,6 @@ import { GAP, OVAL } from "./join.ts";
 import rows from "./parts.json" with { type: "json" };
 import type { Inks } from "./inks.ts";
 
-/** His sheet in pixels. Two bodies, a neck and a head share it, so it is wider than those of the library. */
 const WIDE = 3072,
   TALL = 1024;
 const {
@@ -24,7 +23,6 @@ const {
   STRIP = Math.round(LOW * 512) - Math.round(HIGH * 512);
 const f = (v: number): string => v.toFixed(6),
   v2 = (a: number, b: number): string => `vec2(${f(a)}, ${f(b)})`;
-/** One picture of a file that holds several side by side: where it begins and how large it is, in shares of the file. */
 const pane = (wide: number, tall: number, x: number, y: number, w: number, h: number): string =>
   `${v2(x / wide, y / tall)}, ${v2(w / wide, h / tall)}, ${v2(0.5 / w, 0.5 / h)}`;
 const FACES = 2 * fx + eye,
@@ -85,7 +83,6 @@ void main() {
 }`;
 export const FILES = ["face", "hair", "top", "trousers", "iris", "beard"] as const;
 export type Pictures = Record<(typeof FILES)[number], THREE.Texture>;
-/** Paints his sheet on the graphics chip: one small pass for a change, and nothing in a frame after that. It is the same texture every time. */
 export const painter = (renderer: THREE.WebGLRenderer) => {
   const one = <T>(value: T): { value: T } => ({ value }),
     vec = (): THREE.Vector3 => new THREE.Vector3(),
@@ -150,7 +147,7 @@ export const painter = (renderer: THREE.WebGLRenderer) => {
   const ready = onto(() => renderer.compileAsync(quad, eyes));
   return {
     texture: sheet.texture,
-    /** Before the first time, so that no frame waits for the shader. */ ready,
+    ready,
     paint: (pictures: Pictures, i: Inks): void => {
       for (const k of FILES) uniforms[`u${k[0].toUpperCase()}${k.slice(1)}` as "uFace"].value = pictures[k];
       uniforms.uSkin.value.fromArray(i.skin);

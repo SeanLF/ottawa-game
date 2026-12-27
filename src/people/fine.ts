@@ -6,15 +6,13 @@ import rules from "./fine.json" with { type: "json" };
 import { EACH, MOVES, WIDE } from "./fine.glsl.ts";
 import { once } from "./once.ts";
 
-/** The fine face of somebody, from bake-fine.ts: skin with real lids, lips and nose, two eyeballs, and where every corner goes when the face moves. */
 export interface Fine {
   geometry: THREE.BufferGeometry;
-  goes: THREE.DataTexture /** The middle of each eyeball and its size, in metres. */;
-  balls: THREE.Vector4[] /** Which part of each row and each column of the picture it covers. */;
+  goes: THREE.DataTexture;
+  balls: THREE.Vector4[];
   spans: THREE.DataTexture;
 }
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-/** Every head has the same net, so a corner of one is that corner of another. */
 export const fineOf = (id: string): Promise<Fine> =>
   once(`fine ${id}`, async () => {
     const { scene } = await modelOf(loader, `/models/folk/${rules.files}-${id}.glb`),
@@ -74,12 +72,11 @@ export const fineUniforms = () => ({
   uSpan: { value: none as THREE.Texture },
   uFrom: { value: 0 },
   uBalls: { value: [new THREE.Vector4(), new THREE.Vector4()] },
-  /** Half the width, height and depth of the head, and the kind of hat. */ uBrow: {
+  uBrow: {
     value: new THREE.Vector4(0.08, 0.1, 0.1, 0),
   },
 });
 export type FineUniforms = ReturnType<typeof fineUniforms>;
-/** One face with the edge of another head: every corner lies between the two as `share` says, 1 for the face, and the eyes are its own. Their nets are the same, so nothing slides. */
 export const blended = (face: Fine, head: Fine, share: (u: number, v: number) => number): Fine => {
   const geometry = new THREE.BufferGeometry(),
     kind = face.geometry.getAttribute("kind"),

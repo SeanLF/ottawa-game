@@ -1,9 +1,7 @@
 // @ts-nocheck
-/** Statues of people in bronze or stone. The bodies come from statues-made.ts; what they carry is added here in the same space: y up, looks along +z, its left hand at +x. */
 import { existsSync, readFileSync } from "node:fs";
 import { cross, unit } from "./sheet.ts";
 
-/** way each limb points, the turn of the head in degrees (to its left, down) and how far each joint of the fingers bends. */
 export const POSES = {
   sentry: {
     body: "Military_Male_01",
@@ -94,7 +92,6 @@ export const POSES = {
 };
 const file = new URL("./statues.json", import.meta.url),
   shapes = existsSync(file) ? JSON.parse(readFileSync(file)) : {};
-/** A baked shape in one metal or stone; way turns it, to puts it on the map. */
 export const cast = (s, { v, n, t }, way, to, look, tone) => {
   const of = (l, i) => [l[i * 3], l[i * 3 + 1], l[i * 3 + 2]];
   for (let i = 0; i < t.length; i += 3) {
@@ -120,7 +117,6 @@ export const cast = (s, { v, n, t }, way, to, look, tone) => {
     );
   }
 };
-/** One figure with its feet at place, looking along face (degrees on the map), so many metres for each metre of a man. */
 export const statue = (s, name, place, face, scale, look, tone, detail, held = () => {}) => {
   const a = (face * Math.PI) / 180,
     [c, k] = [Math.cos(a), Math.sin(a)],

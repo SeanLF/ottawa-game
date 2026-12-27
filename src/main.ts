@@ -226,7 +226,6 @@ const beat = pace(
     : fell
       ? { most: 1, low: 1 }
       : held(innerWidth, innerHeight, devicePixelRatio);
-/** On a phone the level says how much of the city stands, and not how sharp it is: its chip draws well, its memory is small. */
 const pixels = () =>
   detailChoice() === "automatic"
     ? phone
@@ -266,7 +265,6 @@ const lab: Record<string, unknown> = {},
       .finally(() => systems.set(name, true));
     return it;
   };
-/** These systems have no work until the player approaches them or asks for them. */
 const demand = <T>(name: string, make: () => Promise<T>) => {
   const it = {
     now: null as T | null,
@@ -298,12 +296,10 @@ const wait = (ms: number) =>
   opened = async () => {
     while (curtain.phase !== "open") await wait(200);
   };
-/** The middle of the shopping centre, at least 270 m from every door: nothing behind its glass is seen from there, and the 50 MB of its halls come before he does. */
 const HALLS = { x: 410, y: 505, near: 430 },
   comes = async ({ x, y, near }: typeof HALLS) => {
     while (!gameOf(world.get().game).needs.includes("halls") && Math.hypot(me.x - x, me.y - y) > near) await wait(500);
   };
-/** Comes only when the page is open. The curtain waits for everything that is `late`, so these must not be: each would wait for the other. */
 const afterwards = <T>(name: string, make: () => Promise<T>): { now: T | null } => {
   const it: { now: T | null } = { now: null };
   opened()
@@ -318,11 +314,9 @@ const afterwards = <T>(name: string, make: () => Promise<T>): { now: T | null } 
   return it;
 };
 
-/** The outline of the Rideau Centre, from its plan alone: the shops of all streets ask for it, and the centre itself comes only when he is near. */
 const centred = afterwards("centred", () =>
   json<{ outline: [x: number, y: number][][] }>(way("/indoor")).then((plan) => plan.outline),
 );
-/** Adds the later lists to the first one, which its maker made for this call. */
 const joined = <T>(all: T[], ...more: (Iterable<T> | undefined)[]): T[] => {
   for (const l of more) if (l) for (const p of l) all.push(p);
   return all;
@@ -332,15 +326,13 @@ const decks: Deck[] = [],
 const put = shell(scene, blocks),
   aged: {
     now: Town | null;
-    asked: boolean /** They come after the land that asks them for their roofs. */;
+    asked: boolean;
     homes: ReturnType<typeof houses> | null;
     models: { own: ReadonlySet<number>; today: ReadonlySet<number> } | null;
   } = { now: null, asked: false, homes: null, models: null },
   nowhere = () => false,
   hang = (t: Block): void => signs(t, me.x, me.y, nowhere, homes);
-/** The blocks with the houses of the version he is in. */
 const stand = (): ReadonlyMap<string, Block> => ((past() || oldWave()) && aged.now?.all.size ? aged.now.all : blocks);
-/** In the 1890s each block gets the houses of that time, one block a call. */
 const ageing = (): void => {
   bridging();
   if (!past() && !oldWave()) {
@@ -444,7 +436,6 @@ void laid.then(async () => {
   }
 });
 let roads: Named[] = [];
-/** The streets by their names, of the time he is in. */
 const ways = (): Named[] => (past() ? formerly(toLocal) : roads);
 void json<Named[]>(way("/names")).then((l) => {
   roads = l;
@@ -473,7 +464,6 @@ let mall: { now: Inside | null } = { now: null },
 void sprout(scene).then(() => {
   grown = true;
 });
-/** The Rideau Centre with its doors, which nobody had built in the 1890s. */
 const halls = (): Inside | null => (past() ? null : mall.now);
 const inDoors = () => me.indoors !== null && me.indoors !== undefined,
   shown = () => [...blocks.values()].filter(doors.shown),
@@ -613,9 +603,7 @@ const painted = late(
     .then(() => (lean && !me.dream ? dreamt() : pause(900)))
     .then(() => murals(scene, blocks, land.height)),
 );
-/** What water shows of what falls in and what drives on it. */
 const ripples = onWater(scene);
-/** Open water that somebody can fall into: not the ice of winter, and not the river under a bridge that he stands on. */
 const openWater = (x: number, y: number): number | null => {
   if (uni.uSeason.value.x >= 0.5) return null;
   const at = land.wet(x, y);
@@ -735,9 +723,7 @@ const flights = demand("planes", () =>
     planes(scene, camera, land.height, (x, y) => beyond.now?.there(x, y) ?? false),
   ),
 );
-/** Beaches and volleyball nets, also only after the page is open. */
 const sands = demand("beaches", () => outskirts.then((out) => beaches(life, out.height, coast.now!)));
-/** Trees, lamps and gardens along the streets outside the detailed blocks. Nothing of it is asked for before the page is open. */
 const rung = alarms(scene);
 const gardens = demand("yards", () =>
   outskirts.then((out) =>
@@ -867,7 +853,6 @@ void walks().then(
   },
   () => {},
 );
-/** Cars that a crash has torn off their way, and what they meet. */
 const crashed = (() => {
   const heavy = (box: object): number => {
     const { fleet = "cars", model = fleet } = box as { fleet?: string; model?: string };
@@ -905,7 +890,6 @@ const crashed = (() => {
       if (p) tumbling.soaks(p);
     },
   });
-  /** For something as heavy as a truck a car is no hindrance, and nothing else notes that it was hit. */
   const met = (
     box: object,
     him: { vx: number; vy: number; face: number; spin: number },
@@ -1196,7 +1180,6 @@ const SCENES: { [K in Scene]: () => Promise<Extras[K]> | null } = {
 };
 const extras: { [K in Scene]?: { now: Extras[K] | null } } = {};
 const lamps = lamplight(blocks, (i, j) => stuff.now?.glows(i, j, (x, y) => beyond.now?.height(x, y) ?? null) ?? []);
-/** What a city adds to the streets is fetched when he first goes there. */
 const layered = <K extends Scene>(id: K, now: number): void => {
   const loading = cityOf(world.get().style).scene === id && !extras[id] ? SCENES[id]() : null;
   if (loading)
@@ -1325,7 +1308,6 @@ if (!still) {
   });
   listen();
   setInterval(check, PUBLIC ? SELDOM : 5000);
-  /** Not all at once, and a moment later, because a release takes some seconds to be everywhere. */
   onRelease(() => {
     setTimeout(check, 5000 + Math.random() * 25000);
   });
@@ -1353,7 +1335,6 @@ addEventListener(
 addEventListener("pageshow", ({ persisted }) => {
   if (persisted) location.reload();
 });
-/** When the browser takes the graphics back, the pictures are gone for good: they were let go once they lay on the chip, and all would stand there as dark shapes. So the page opens again where he was, and if he was looking at it, with a smaller city. */
 const LOST = 700,
   again = (): void => {
     if (document.hidden) document.addEventListener("visibilitychange", () => location.reload(), { once: true });
@@ -1377,10 +1358,9 @@ const small = document.createElement("canvas"),
   pen = small.getContext("2d"),
   WIDE = 1600,
   KEPT = 20_000,
-  /** Metres from where the last picture was taken: reading it back holds Safari up for 100 ms, so standing still needs no second one. */ ELSEWHERE = 60;
+  ELSEWHERE = 60;
 let shoot = Infinity,
   stood = { x: Infinity, y: 0 };
-/** The frame that has just been drawn, as a small picture for the loading screen. */
 const shot = (): HTMLCanvasElement => {
   const { width, height } = canvas;
   Object.assign(small, { width: WIDE, height: Math.round((WIDE * height) / width) });
@@ -1411,9 +1391,8 @@ let rest = true,
   slow = 0;
 const townAt = (x: number, y: number) =>
   cellsWithin(x, y, NEAR, CELL).every(([i, j]) => !sourced(i, j) || city.failed(i, j) || doors.ready(i, j) > 0);
-/** Metres from which a jump to a place that does not stand yet goes behind the loading screen. */
 const LONG = 500,
-  /** So far from the walls of the hall he is not in it, whatever brought him there. */ STRAYS = 20;
+  STRAYS = 20;
 const hide = (to: { x: number; y: number }): void => {
   if (curtain.phase !== "open") return;
   paint(performance.now());
@@ -1431,7 +1410,6 @@ const leave: typeof walker.leave = (x, y, down = true, more = {}) => {
   me.indoors = null;
   walker.put(x, y, { ...more, lift: more.lift ?? (down ? 0 : me.lift) });
 };
-/** Into a room of a hall, however far away: behind the loading screen he comes to its front door, and from there into the room. */
 const arrive = (to: Stand): void => {
   const { x, y } = justice.stepsOf(to.hall) ?? to;
   hide({ x, y });
@@ -1535,8 +1513,6 @@ if (still)
     }),
   });
 
-/** What has to stand around him before the city is shown. Everything else may still arrive, but farther away. */
-/** Parts whose absence would look broken near him. Everything else comes when it is ready. */
 const HOLD: ReadonlySet<string> = new Set(
   lean && !me.dream
     ? ["beyond", "sights", "stuff", "canal", "rinks", "crowd", "wheels"]
@@ -1804,11 +1780,9 @@ const rounds = new URLSearchParams(location.search).get("sweep"),
   broom = rounds === "off" ? null : sweep(Number(rounds) * 1000 || undefined);
 if (broom) Object.assign(window, { broom });
 city.grow();
-/** Seconds that pass at once behind the curtain, so that nothing is still rising or fading when it opens. */
 const SETTLED = 4,
   AT_ONCE = 10,
   UPLOAD = 18;
-/** Safari allows sound only after a finger, a click or a key, and never after a button of a controller. On a tablet the one tap may come while the city loads, so it counts from the start. */
 const hears = (): void =>
   wakes((yes) => {
     if (see("mute") === yes && (yes || curtain.phase === "open")) show("mute", !yes);
@@ -1915,7 +1889,6 @@ const talk = murmur(),
     lamp: () => extras.neon?.now?.close(me.x, me.y) ?? Infinity,
   }),
   CYCLES = new Set<string>(["bike", "ebike", "cargo"]);
-/** What gives way to him in the streets, and the signal of his ride. */
 const knocks = crashes({
   things: () => stuff.now,
   pose: walker.pose,
@@ -1953,7 +1926,6 @@ shelter.now = () => {
         },
       };
 };
-/** What the working trucks let go when he holds the signal. */
 const loads = loading({
   scene,
   pose: walker.pose,
@@ -1989,7 +1961,6 @@ const calls = calling({
   street: () => wheels.now,
   load: loads.load,
 });
-/** What falls is reckoned by the physics, which is fetched when the city stands. */
 tumbling.begins({
   height: (x, y) => levelAt(floor, x, y) ?? 0,
   walls: (x, y) => wallsNear(walker.walls(), x, y, (levelAt(floor, x, y) ?? 0) + 0.5),
@@ -2018,7 +1989,6 @@ tumbling.begins({
       : null;
   },
 });
-/** Everything that lives, in the order it moves. What is `out` of doors rests while he is inside. */
 const LIFE: readonly { name: string; out: boolean; part: (dt: number, out: boolean) => void }[] = [
   {
     name: "mall",
@@ -2336,9 +2306,7 @@ world.on(() => {
 });
 beat.start((now) => {
   const paged = curtain.phase === "open" && !PAGES.includes(see("sheet"));
-  /** Behind the wheel the world nearly stands still, and a band that plays at that speed is no music. */
   behindDoor(paged || see("wheel") !== null);
-  /** His hands are read in every picture, also while the city stands still: else a short press on a controller is lost. */
   if (!(paged && dusk.wants()) && backdrop.rests(now, paged, dusk.pictured())) {
     before = now;
     input.read(still);
@@ -2411,7 +2379,6 @@ beat.start((now) => {
   touched.felt([...input.down, ...input.stick("look").map((v) => v.toFixed(1))].join(), walker.speed() > 0.2);
   person.now?.(dt, !walker.indoors());
   log.part("move");
-  /** What he points with keeps its own time while the city runs slowly. */
   point(Math.min(0.05, raw / 1000));
   wave(dt, clock, now);
   safe(
@@ -2465,7 +2432,7 @@ beat.start((now) => {
         },
         undefined,
       );
-    const eye = (walker.indoors() && !up) || lab.whole ? null : camera; // a check asks for the whole city, also what lies behind him
+    const eye = (walker.indoors() && !up) || lab.whole ? null : camera;
     doors.look(eye, cast);
     props.look(eye, cast);
     if (out)

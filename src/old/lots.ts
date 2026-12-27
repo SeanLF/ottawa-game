@@ -10,12 +10,10 @@ import stock from "./stock.json" with { type: "json" };
 import type { Net } from "./net.ts";
 import type { Kerbs } from "./street.ts";
 
-/** A piece of ground at a street, from its front line to its back fence. The house on it is smaller, except in a row of shops. */
 export interface Lot extends Plot {
-  rank: number /** Metres from the front line to the walk. */;
+  rank: number;
   walk: number;
 }
-/** What stands in the way of a new house: buildings that stayed, water, trunks. */
 export interface Ground {
   kept: (x: number, y: number) => boolean;
   wet: (x: number, y: number) => boolean;
@@ -45,7 +43,6 @@ const meet = (p: Plot, q: Plot): boolean =>
   Math.hypot(p.a[0] - q.a[0], p.a[1] - q.a[1]) < WIDEST * 1.6 &&
   (corners(p).some(([x, y]) => on(q, x, y, 0.2)) || corners(q).some(([x, y]) => on(p, x, y, 0.2)));
 
-/** Cuts the left side of a stretch of street into lots. A place in the line of another street, in the open or beyond the town stays free. */
 const cut = (name: string, a: Spot, b: Spot, near: Kerbs): Lot[] => {
   const l = Math.hypot(b[0] - a[0], b[1] - a[1]),
     out: Lot[] = [];
@@ -103,7 +100,6 @@ const cut = (name: string, a: Spot, b: Spot, near: Kerbs): Lot[] => {
     }
   }
 };
-/** All lots of the town. Each street is cut once, when somebody first comes near it. */
 export const laidOut = ({ streets, near }: Pick<Net, "streets" | "near">) => {
   const pieces = new Map<string, [name: string, a: Spot, b: Spot][]>(),
     done = new Map<string, Lot[]>();
@@ -131,7 +127,6 @@ export const laidOut = ({ streets, near }: Pick<Net, "streets" | "near">) => {
     done.set(at, had);
     return had;
   };
-  /** The lots whose front lies in this block. Where two overlap, the one of lower rank gives way. */
   return (i: number, j: number): Lot[] => {
     const all: Lot[] = [];
     for (let v = j - 1; v <= j + 1; v += 1) for (let u = i - 1; u <= i + 1; u += 1) all.push(...cell(u, v));
@@ -151,7 +146,6 @@ export const clear = (p: Plot, { kept, wet, trunks }: Ground): boolean =>
   corners(p).every(([x, y]) => !kept(x, y) && !wet(x, y) && !onYard(x, y)) &&
   !railwayIn(corners(p).slice(0, 4)) &&
   !trunks.some(({ x, y, r }) => on(p, x, y, -r - 0.7));
-/** A house at the tracks stands as near as a train allows: the drawing of it, a rectangle, is made smaller until it is off the cinders. */
 const beside = (p: Plot): Plot => {
   const l = Math.hypot(p.b[0] - p.a[0], p.b[1] - p.a[1]),
     ux = (p.b[0] - p.a[0]) / l,
@@ -164,7 +158,6 @@ const beside = (p: Plot): Plot => {
     });
   return GIVES.map(less).find((q) => !railwayIn(corners(q).slice(0, 4), BED)) ?? p;
 };
-/** The houses of 1893 that are known to have stood here and stand no more. The outline of a church is often that of its whole ground, so the nave is no wider than NAVE, and a tower stands before it. */
 const known = lasting.gone
   .flatMap(({ use, plot: [ax, ay, bx, by, deep] }): Plot[] => {
     const seed = Math.abs(ax * 0.7311 + ay * 1.3173) % 97,
@@ -184,25 +177,20 @@ const known = lasting.gone
   })
   .map(beside)
   .concat(sheds);
-/** Those whose middle lies in this block. A building that is still there comes first. */
 export const knownIn = (i: number, j: number, kept: Ground["kept"]): Plot[] =>
   known.filter((p) => {
     const spots = corners(p),
       [x, y] = spots[8];
     return Math.floor(x / CELL) === i && Math.floor(y / CELL) === j && !spots.some(([u, v]) => kept(u, v));
   });
-/** The yards of landmarks that stood here: nothing is made up on them. */
 const grounds = stock.grounds.map(
   ({ plot: [ax, ay, bx, by, deep] }): Plot => ({ a: [ax, ay], b: [bx, by], deep, use: "hall", seed: 0, like: 0 }),
 );
-/** Does one of them stand on this ground, or is it the yard of a landmark? */
 export const taken = (p: Plot): boolean =>
   [...known, ...grounds].some(
     (q) => corners(p).some(([x, y]) => on(q, x, y, ROOM)) || corners(q).some(([x, y]) => on(p, x, y, ROOM)),
   );
-/** Is this a lot that somebody built on? */
 export const housed = ({ a, seed, use }: Lot): boolean => use === "shop" || roll(seed, 9) <= builtAt(...a);
-/** What stands on a lot: a shop from side to side, or a house in its yard with a shed behind it, or nothing. */
 export const settled = (lot: Lot, ground: Ground): Plot[] => {
   const { a, b, seed, use, like } = lot,
     l = Math.hypot(b[0] - a[0], b[1] - a[1]),

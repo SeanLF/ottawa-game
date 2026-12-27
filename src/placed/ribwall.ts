@@ -4,7 +4,6 @@ import { FACE } from "../events/ribs/face.ts";
 import { bulb, can, drum } from "./events.ts";
 import { cross, Form, GLOW, LARCH, less, MATTE, METAL, pick, tint, unit, WOOD } from "./made.ts";
 
-/** The rib stands of a festival without their cloths: scaffold, kitchen, counter, buckets and lights. Its front looks along z, x runs along the street. src/events/ribs hangs the drawn cloths on it. */
 const { crews } = JSON.parse(readFileSync(new URL("../events/ribs/crews.json", import.meta.url), "utf8"));
 const linear = (hex) =>
   [1, 3, 5].map((k) => {
@@ -21,7 +20,6 @@ const STEEL = [0.36, 0.37, 0.38],
   SAUCE = [0.16, 0.025, 0.012],
   CLOTH = 4,
   AMBER = [0.95, 0.7, 0.38];
-/** Where the ends turn to the street. */
 const BEND = 0.6;
 const FRONT = 1.89,
   REAR = 0.75,
@@ -92,7 +90,6 @@ const scaffold = (f, level) => {
         0.019,
       );
 };
-/** A grill full of ribs, its coals glowing below them. */
 const grill = (f, level, x0, x1, z0, z1) => {
   const close = level === "close",
     y = 0.98,
@@ -125,7 +122,6 @@ const grill = (f, level, x0, x1, z0, z1) => {
       }
   }
 };
-/** A cup for the best ribs, on a black foot. */
 const trophy = (f, [x, y, z], high, n) => {
   f.box([x - 0.07, y, z - 0.07], [x + 0.07, y + 0.07, z + 0.07], IRON, MATTE, "b");
   can(f, [x, y + 0.07, z], 0.018, high * 0.35, n, GOLD, GOLD, METAL);

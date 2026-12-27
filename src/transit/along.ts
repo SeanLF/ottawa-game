@@ -4,7 +4,6 @@ import type { Section } from "./coach";
 import { type BusOffer, busTake, helmed } from "./take.ts";
 import { FLOOR, seatsOf, windowSeat } from "./seats.ts";
 
-/** A bus or a train, as somebody who rides along needs it. */
 export interface Carrier {
   id: object;
   helm?: {
@@ -14,30 +13,28 @@ export interface Carrier {
     rings: () => void;
     berth: Pick<Berth, "x" | "z" | "floor" | "turn">;
   };
-  /** A bus that he can drive himself: its driver brakes first, and it is his when it stands. */ gives?: {
-    /** He is not to have it now, and was told so. */ balks: () => boolean;
+  gives?: {
+    balks: () => boolean;
     brakes: () => void;
     now: () => (BusOffer & { z: number }) | null;
   };
   what: "bus" | "train";
-  /** Brings it to where it is in this frame. It says no when it runs no more. */ goes: (dt: number) => boolean;
-  /** One of its parts, as it stands now. */ part: (k: number) => Car;
-  /** Writes down whether its doors are open, and its stops. */ tells: (on: Aboard) => void;
+  goes: (dt: number) => boolean;
+  part: (k: number) => Car;
+  tells: (on: Aboard) => void;
   parts: { section: Section; nose: boolean }[];
-  /** Where its doors open: 1 to the left of its way, -1 to the right. */ side: 1 | -1;
-  /** How high the ground at the door is over its wheels. */ road: number;
+  side: 1 | -1;
+  road: number;
   seed: number;
   load: number;
-  /** It is offered to him, so it waits. */ holds?: () => void;
+  holds?: () => void;
 }
-/** What he rides along on: which part of it, and the seat that nobody else gets. */
 export const his: { id: object | null; part: number; kept: number; live: boolean } = {
   id: null,
   part: 0,
   kept: -1,
   live: false,
 };
-/** At the end of a frame: whoever did not go along in it has got off. */
 export const settled = (): void => {
   if (!his.live) {
     his.id = null;
@@ -45,7 +42,6 @@ export const settled = (): void => {
   }
   his.live = false;
 };
-/** For how long it is offered to him while it waits, and for how long it counts that it was. */
 export const OFFERS = 10,
   HEARD = 0.5;
 const STEP = 1.6,
@@ -53,7 +49,6 @@ const STEP = 1.6,
   NEXT = 0.9,
   AWAY = 8,
   ENDS = 3;
-/** Whether somebody stands on that side of it, from close by to where people wait: on the pavement, at a sign or in a shelter. */
 export const besides = (
   { x, y, dx, dy, front, rear }: { x: number; y: number; dx: number; dy: number; front: number; rear: number },
   side: number,
@@ -65,7 +60,6 @@ export const besides = (
     off = ((py - y) * dx - (px - x) * dy) * side;
   return off > NEXT && off < away && along > rear - ENDS && along < front + ENDS;
 };
-/** The door nearest to somebody who waits there. */
 const doorBy = (
   { parts, part, side }: Pick<Carrier, "parts" | "part" | "side">,
   x: number,
@@ -86,7 +80,6 @@ const doorBy = (
   });
   return best;
 };
-/** A free seat at a window near the door, or when all are taken the place opposite the door, where he stands and looks out. */
 export const berthIn = (
   { section, nose }: Carrier["parts"][number],
   { side, road, seed, load }: Pick<Carrier, "side" | "road" | "seed" | "load">,
@@ -185,7 +178,6 @@ export const seatOn = (c: Carrier, x: number, y: number): Seat | null => {
   c.tells(on);
   return seat;
 };
-/** "SOMERSET W / KING EDWARD" as one says it. */
 export const said = (name: string): string =>
   name === name.toUpperCase()
     ? name

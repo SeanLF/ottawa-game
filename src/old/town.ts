@@ -29,19 +29,16 @@ import { smoke } from "./smoke";
 import { type Held, shade, yardsOf } from "./yards";
 import { houseOf, on, type Plot, shopOf, type Stack, wallsOf } from "./stock";
 
-/** `modern` says for each house of the block whether it makes room in the 1890s. */
 type Known = Block & { readonly modern: readonly boolean[] };
 type Height = (x: number, y: number) => number | null;
-/** A house of the 1890s: where it stands, its height over its base, its base over the sea and its chimneys. */
 export interface Home extends Plot {
   top: number;
   base: number;
   stacks: Stack[];
   row: Row;
 }
-/** A block as it was: the same ground, but other houses, other names and other heights. All that asks a block for its houses can ask this one. */
 export type Aged = Older & {
-  homes: readonly Home[] /** What stands in its yards and fields, made after the houses, and how to make it. */;
+  homes: readonly Home[];
   yard: Yard | null;
   lay: () => Yard;
 };
@@ -57,14 +54,12 @@ const REACH = 45,
   );
 const middle = ([a, b]: readonly [Spot, Spot]): Spot => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
 const lasting = new WeakMap<Known, (x: number, y: number, but: number) => boolean>();
-/** The houses of a block that stood in the 1890s already: does one of them stand at a place? */
 const standingIn = (b: Known): ((x: number, y: number, but: number) => boolean) => {
   const had = lasting.get(b) ?? standing(b.whole.filter((_, k) => !b.modern[b.whole[(k >> 3) * 8 + 7]]));
   lasting.set(b, had);
   return had;
 };
 
-/** The rows of a list that stay. */
 const those = (rows: Float32Array, stays: (at: number) => boolean): number[] => {
   const out: number[] = [];
   for (let k = 0; k < rows.length / ROW; k += 1) if (stays(k * ROW)) out.push(k);
@@ -77,7 +72,6 @@ const only = (rows: Float32Array, list: readonly number[], more = 0): Float32Arr
   });
   return out;
 };
-/** The trees and shrubs of a block: those of today that stood there, and the bush. One that leans over the water has grown there long. */
 const wooded = (
   g: Grove,
   trees: readonly { x: number; y: number; z: number; high: number; wide: number; kind: number }[],
@@ -121,7 +115,6 @@ const wooded = (
   };
 };
 
-/** `around` is this block and its neighbours, as far as they are there. */
 export const aged = (block: Known, stands: Height, lots: readonly Lot[], around: readonly Known[]): Aged => {
   const ground0 = groundOf(around.map((b) => (b.unlaid ? { ...b, ground: b.unlaid } : b))),
     flat = altered(block.i, block.j) ? earlier(ground0) : null,
@@ -226,7 +219,6 @@ export const aged = (block: Known, stands: Height, lots: readonly Lot[], around:
   });
   const tops = new Uint8Array(CELL * CELL);
   for (const { whole, modern: gone } of around) {
-    // a house belongs to one block, but it may reach into the next
     const cuts = new Map<number, number[]>();
     for (let k = 0; k < whole.length; k += 8) {
       const [ax, ay, bx, by] = [whole[k], whole[k + 1] - y0, whole[k + 2], whole[k + 3] - y0],
@@ -253,7 +245,7 @@ export const aged = (block: Known, stands: Height, lots: readonly Lot[], around:
   }
   const reaching = around
     .flatMap((b) => (b === block ? [] : knownIn(b.i, b.j, ground.kept)))
-    .map((p) => ({ ...p, top: houseOf(p).top })); // a long shed of the next block
+    .map((p) => ({ ...p, top: houseOf(p).top }));
   const inside = [...homes, ...reaching];
   for (const h of inside) {
     const spots = wallsOf(h).map(([a]) => a),
@@ -325,7 +317,6 @@ export const aged = (block: Known, stands: Height, lots: readonly Lot[], around:
   ) as Aged;
 };
 
-/** The blocks of the old city, made one a call while he is there, the nearest first. A block still shows its houses of today until its older ones are ready. */
 export const town = (
   scene: THREE.Scene,
   blocks: ReadonlyMap<string, Known>,
@@ -395,7 +386,6 @@ export const town = (
       best = b;
     }
   };
-  /** A block made before its neighbours were there may have put a house into an old building of theirs. It is made again then. */
   const joined = (key: string): void => {
     const b = of.get(key),
       olds = b ? round(b) : [];
@@ -421,7 +411,6 @@ export const town = (
     )
       best = b;
   };
-  /** Yards come last: one block a call, the nearest first, and only while no houses are missing. */
   const furnish = (): void => {
     let far = YARDS,
       bare: Aged | undefined;
@@ -437,8 +426,8 @@ export const town = (
     bare.posts.push(...bare.yard.posts);
   };
   return {
-    /** The blocks that have their older houses. */ up: up as ReadonlyMap<string, Aged>,
-    /** All blocks, each as old as it is by now. */ all: all as ReadonlyMap<string, Block>,
+    up: up as ReadonlyMap<string, Aged>,
+    all: all as ReadonlyMap<string, Block>,
     step: (): void => {
       fumes.step(performance.now());
       best = null;

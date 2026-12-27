@@ -46,7 +46,6 @@ export const packed = <T extends Omit<z.infer<typeof oldSave>, "kept">>(
     }),
   ),
 });
-/** Puts a saved game back; what it did not hold goes. */
 export const unpacked = (store: Store, { kept }: Pick<Save, "kept">): void => {
   for (const k of GAME) {
     const v = kept[k];
@@ -63,7 +62,6 @@ export const read = <T>(text: string | null, shape: z.ZodType<T>): T | undefined
 };
 const newest = (a: { at: number }, b: { at: number }): number => b.at - a.at;
 const entries = (text: string | null): unknown[] => read(text, z.array(z.unknown())) ?? [];
-/** The saves of a store, the newest first. One that does not fit any more is left out, and the others stay. */
 export const listed = (text: string | null): Save[] =>
   entries(text)
     .flatMap((s) => save.safeParse(s).data ?? [])

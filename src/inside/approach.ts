@@ -5,13 +5,11 @@ import { riseOf } from "./plan.ts";
 type Site = Pick<Blueprint, "at" | "facing" | "street" | "approach" | "forecourt">;
 type Court = NonNullable<Blueprint["forecourt"]>;
 type Slope = Court["slopes"][number];
-/** How high a slope lies there over the street; beside it, as if it went on. */
 export const slopeAt = ({ box: [x0, y0, x1, y1], down, falls: [a, b] }: Slope, x: number, y: number): number => {
   const [t, u] =
     down === "front" ? [(y1 - y) / (y1 - y0), (x - x0) / (x1 - x0)] : [(x - x0) / (x1 - x0), (y - y0) / (y1 - y0)];
   return -t * (a + (b - a) * u);
 };
-/** How high the paving before a hotel lies there over the street, or nothing where the ground of the city is. */
 export const pavedAt = ({ floor, slopes }: Court, x: number, y: number): number | null => {
   const on = ([x0, y0, x1, y1]: Slope["box"]): boolean => x >= x0 && x <= x1 && y >= y0 && y <= y1;
   if (on(floor)) return 0;
@@ -21,9 +19,8 @@ export const pavedAt = ({ floor, slopes }: Court, x: number, y: number): number 
 const CELL = 2,
   FIRST = 0.5,
   THIN = 0.01,
-  /** Half as wide as somebody who stands there, and how high. */ ROOM = 0.22,
+  ROOM = 0.22,
   TALL = 1.7;
-/** The steps and terraces before the door of a house as floors of the city: they are drawn with the house, but the ground under them is flat. */
 export const floorsOf = (h: Site): Raised[] =>
   [
     ...(h.approach && !h.approach.within ? h.approach.floors : []).map((f) => ({
@@ -59,7 +56,6 @@ export const floorsOf = (h: Site): Raised[] =>
       },
     };
   });
-/** What stands before a hotel, and who works there, as small squares that he walks round. */
 export const standsOf = (h: Pick<Blueprint, "at" | "facing" | "street" | "forecourt" | "fronts">): number[] => {
   if (!h.forecourt) return [];
   const { page } = placed(h);
@@ -74,7 +70,6 @@ export const standsOf = (h: Pick<Blueprint, "at" | "facing" | "street" | "foreco
     ]),
   );
 };
-/** What holds him beside those steps, in the form of the walls of the city. */
 export const cheeksOf = (h: Site): number[] => {
   const { page } = placed(h);
   return (h.approach && !h.approach.within ? h.approach.walls : []).flatMap(

@@ -1,7 +1,6 @@
 import * as THREE from "three";
 
 const LEAST = 0.02;
-/** Streaks at the edges of the picture while we rush. The middle is not drawn over, so it stays as sharp as it was. */
 export const smear = (renderer: THREE.WebGLRenderer) => {
   const eye = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1),
     scene = new THREE.Scene(),

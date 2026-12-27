@@ -1,8 +1,4 @@
 // @ts-nocheck
-/**
- * The curatorial wing of the National Gallery of Canada (Moshe Safdie, 1988): slabs of pale pink granite with few windows to the south, bands of north light at the back, a lower house with the loading docks behind it, and a glass bridge to the Gallery one storey up. Under the bridge the path from Sussex Drive goes through to the lawn and Kiweki Point.
- * Outlines, heights and the storey of the bridge from OpenStreetMap; shapes after photos by Jeangagnon (Wikimedia Commons, CC BY-SA 4.0). Where single windows sit is a guess.
- */
 import { frameOf, pen, sidesOf } from "./classic.ts";
 
 const BASE = 61.4,
@@ -84,7 +80,6 @@ export const wing = (s, _x, _y, detail) => {
     const n = Math.floor((w.long - 2) / every);
     for (let k = 0; k < n; k += 1) window(w, w.long / 2 + (k - (n - 1) / 2) * every, z, size, size);
   };
-  /** A band of north light: panes side by side under a white strip. */
   const band = (w, z, high) => {
     const from = 1.4,
       to = w.long - 1.4,
@@ -141,7 +136,6 @@ export const wing = (s, _x, _y, detail) => {
       }
     }
   });
-  /** The lantern over the bend: eight panes that lean in to a small flat top. */
   const mid = LANTERN.reduce((m, p) => [m[0] + p[0] / 8, m[1] + p[1] / 8], [0, 0]),
     small = LANTERN.map(([x, y]) => [mid[0] + (x - mid[0]) * 0.45, mid[1] + (y - mid[1]) * 0.45]),
     side = (ring, k) => [ring[k], ring[(k + 1) % 8]];
@@ -176,7 +170,6 @@ export const wing = (s, _x, _y, detail) => {
     s.bar([...a, TOP], [...b, TOP], 0.3, "plaster", [0, 0, 1], 1.0, TRIM);
   });
   d.lid(small, TOP + 3.42, "plaster", METAL);
-  /** The glass bridge, open below. */
   const [a, b, c, e] = BRIDGE,
     over = sidesOf(BRIDGE),
     high = TOP - 0.4;
@@ -208,7 +201,6 @@ export const wing = (s, _x, _y, detail) => {
     [0.4, 0.29, 0.19],
   );
   for (const z of [UNDER + 0.42, 68.7, 72.0, 75.3]) d.lid(BRIDGE, z, "floor", [0.44, 0.4, 0.35]);
-  /** Its roof is glass with a ridge along the middle. */
   const m0 = [(b[0] + c[0]) / 2, (b[1] + c[1]) / 2, TOP + 1.5],
     m1 = [(a[0] + e[0]) / 2, (a[1] + e[1]) / 2, TOP + 1.5];
   for (const [q, r, w] of [
@@ -231,7 +223,6 @@ export const wing = (s, _x, _y, detail) => {
     );
   }
   s.bar(m0, m1, 0.14, "steel");
-  /** Setts on the ground below, as the path has them. */
   d.face(
     BRIDGE.map(([x, y], k) => [x, y, [61.36, 61.76, 61.76, 61.34][k]]),
     [0, 0, 1],
@@ -246,7 +237,6 @@ const flat = (p) => p.flat().map((v) => +v.toFixed(2)),
   F = [-E[1], E[0]];
 const beside = ([x, y], e, f) => [x + E[0] * e + F[0] * f, y + E[1] * e + F[1] * f];
 const run = (p, q, n) => [...p, ...n, BASE - 0.4, UNDER, ...q, ...n, BASE - 0.4, UNDER].map((v) => +v.toFixed(3));
-/** The way under the bridge, in the form of src/through: its room, the strip where nobody meets a wall, and the walls at both ends of the room. */
 export const THROUGH = [
   {
     ways: [1272556114],

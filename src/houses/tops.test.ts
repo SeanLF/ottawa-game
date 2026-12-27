@@ -7,7 +7,6 @@ import { topsOf } from "./tops.ts";
 const BASE = 70,
   tone = [0.5, 0.5, 0.5, 0] as unknown as Parameters<typeof flat>[3],
   f: Frame = { ax: 100, ay: 50, dx: 1, dy: 0, base: BASE, long: 10, top: 9 };
-/** A house of 10 by 8 m whose roof rises from 6 to 9 m, with its front wall and a sill as narrow as a hand. */
 const house = () => {
   const s = sink();
   rect(s, f, 0, 10, 0, 6, 0, tone);

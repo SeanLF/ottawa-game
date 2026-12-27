@@ -16,7 +16,6 @@ import {
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { DRUMS, STICKS, type Three } from "./hold.ts";
 
-/** What the band carries, in one shape for each sort. Pipes and drums hang on the chest, with the shoulders as their origin as in hold.ts; sticks and mace lie along y with the hand at 0. No badge and no letters on anything. */
 const BLACK = 0x121113,
   SILVER = 0xa4a9b2,
   IVORY = 0xe9e3d2,
@@ -36,7 +35,6 @@ const v = ([x, y, z]: Three): Vector3 => new Vector3(x, y, z),
     for (let k = 0; k < n; k += 1) c.toArray(all, k * 3);
     return g.setAttribute("color", new BufferAttribute(all, 3));
   };
-/** A turned piece from one point to another. */
 const rod = (from: Three, to: Three, thick: number, colour: number, end = thick, sides = 8): BufferGeometry => {
   const a = v(from),
     way = v(to).sub(a),
@@ -54,7 +52,6 @@ const along = (from: Three, to: Three, t: number): Three => [
   from[1] + (to[1] - from[1]) * t,
   from[2] + (to[2] - from[2]) * t,
 ];
-/** A pipe: its wood, a slide of silver, and rings at `rings` parts of its length. */
 const pipe = (from: Three, to: Three, thick: number, rings: readonly number[]): BufferGeometry[] => {
   const long = Math.hypot(to[0] - from[0], to[1] - from[1], to[2] - from[2]);
   return [
@@ -71,7 +68,6 @@ const pipes = (): BufferGeometry[] => {
   const stock: Three = [0.17, -0.13, 0.06],
     bass: Three = [0.175, 0.72, -0.24],
     head: Three = [0.17, -0.11, 0.06];
-  /** The cloth hangs from the long drone and falls behind the shoulder: red on both sides, on a larger golden one whose edge is the fringe. */
   const cloth = (colour: number, rim: number, out: number): BufferGeometry => {
     const g = inked(new PlaneGeometry(1, 1, 6, 6), colour),
       at = g.getAttribute("position");
@@ -181,7 +177,6 @@ const made = {
 } as const;
 export type Gear = keyof typeof made;
 export const GEAR = Object.keys(made) as Gear[];
-/** One shape with its colours in its corners. */
 export const shapeOf = (of: Gear): BufferGeometry => {
   const all = made[of]().map((g) => {
       const one = g.index ? g.toNonIndexed() : g;

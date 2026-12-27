@@ -73,8 +73,8 @@ interface Afloat {
 type Ashore = { x: number; y: number; z: number };
 export interface BoatOffer {
   key: object;
-  model: BoatKind /** What it costs at a dock, where it is for rent. */;
-  rent?: number | null /** He brought it here. */;
+  model: BoatKind;
+  rent?: number | null;
   his?: boolean;
   x: number;
   y: number;
@@ -92,7 +92,6 @@ const LESSON = "paddle-2",
   chance = lots(4177),
   between = ([a, b]: number[]) => a + (b - a) * chance();
 const anyone = () => Math.floor(chance() * 4096);
-/** Nobody is in the rowboat: its oars lie on the benches, along the boat. */
 const SHIPPED = [0.27, -0.27].map((x) => ({
   ...holds(),
   at: [x, paddled.rowing.seat[1] + 0.02, -1.25] as [number, number, number],
@@ -103,14 +102,7 @@ const wanted = (metres: number, every: number, most: number) => Math.min(most, M
 export const waterside = async (
   scene: THREE.Scene,
   world: Ground & {
-    /** A boat drives there. */ wake?: (
-      x: number,
-      y: number,
-      z: number,
-      face: number,
-      pace: number,
-      long: number,
-    ) => void /** A blade goes into the water there. */;
+    wake?: (x: number, y: number, z: number, face: number, pace: number, long: number) => void;
     ring?: (s: Splash) => void;
   },
 ) => {
@@ -122,7 +114,6 @@ export const waterside = async (
     skaters: Skater[] = [],
     afloat: Afloat[] = [];
   for (const m of fleet) scene.add(m);
-  /** The letters of the police boats lie where the boats lie. */
   const cutters = fleet[rules.kinds.findIndex((k) => k.name === "police-boat")],
     word = letters(),
     words = new THREE.InstancedMesh(word.geometry, word.material, rules.room);
@@ -155,7 +146,6 @@ export const waterside = async (
     .catch((e: unknown) => {
       console.warn("nobody paddles", String(e));
     });
-  /** The ring where a blade goes in, for whoever sits at x, y and looks along `face`. */
   const rings = (kind: Paddled, of: Side, u: number, x: number, y: number, z: number, face: number): void => {
     for (const side of inHands(kind, of)) {
       heldAt(kind, "pulls", side, u, held);
@@ -169,14 +159,13 @@ export const waterside = async (
     tended = 0,
     his: {
       model: BoatKind;
-      now: () => Helm /** So fast it can go here. */;
+      now: () => Helm;
       pace: () => number;
       shoves: (x: number, y: number, spin: number) => void;
     } | null = null;
   const water = (x: number, y: number): number | null =>
     narrows(x, y) || world.solid(x, y) || (pier.stands() && dockAt(x, y)) ? null : world.wet(x, y);
   const share = (k: (typeof rules.kinds)[number]) => (past() ? k.then : me.dream ? k.dream : k.today);
-  /** A boat without seats for others only lies at its dock. */
   const drifts = (k: (typeof rules.kinds)[number]): number => (k.seats.length ? share(k) : 0);
   const openWater = (): boolean => navigable(world.month(), world.snow());
   const pier = docked(scene, openWater);
@@ -211,7 +200,6 @@ export const waterside = async (
         ...(its && { sits: paddled[its].seat[1] - paddled[its].floor }),
       },
       stroke = idle();
-    /** Whoever rows looks back at his hands with his own eyes; from outside the view goes with the boat. */
     const back = its !== null && paddled[its].back === true,
       inside = (): boolean => settings.get().camera === "eyes";
     let eyes = inside();
@@ -459,9 +447,7 @@ export const waterside = async (
           what,
           pace: rules.kinds[what].pace * (0.8 + chance() * 0.4),
           crew: rules.kinds[what].seats.map((_, n) => {
-            /** Whoever sits behind is grown: somebody has to paddle. */ const kind = Math.floor(
-              chance() * (n ? list.length : folk.grown),
-            );
+            const kind = Math.floor(chance() * (n ? list.length : folk.grown));
             return { kind, act: pose(kind, "sit"), seed: anyone() };
           }),
         });
@@ -498,7 +484,6 @@ export const waterside = async (
             y = at.y + Math.sin(at.face) * s,
             [first, count, fps] = list[who.kind].acts[lessonOf(name, n)],
             beat = crewBeat(b.pace / boatRow[name].pace);
-          /** Both of a crew go in together, so they share one clock. */
           who.act[0] = first;
           who.act[1] = count;
           who.act[2] = fps * beat;
@@ -508,7 +493,6 @@ export const waterside = async (
           if (Math.hypot(x - me.x, y - me.y) > crews.seen) return;
           strokeAt(name, n, (now * who.act[2] + who.act[3]) / count, when);
           seated.compose(at3.set(x, z, -y), turn.setFromAxisAngle(up, face + Math.PI / 2), one);
-          /** Oars lie in the locks of the boat, whoever rows. */
           const size = tool === "oars" ? 1 : (sizes[list[who.kind].id.replace(/_\d+$/, "")] ?? 1);
           for (const side of inHands(name, when.side))
             if (m.count < rules.room * 2)
@@ -638,6 +622,6 @@ export const waterside = async (
     folk,
     sizes: boatRow,
     wake: world.wake,
-    /** The boat that he sits in. */ his: () => (active ? his : null),
+    his: () => (active ? his : null),
   });
 };

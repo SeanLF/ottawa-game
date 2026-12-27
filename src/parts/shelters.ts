@@ -1,8 +1,4 @@
 // @ts-nocheck
-/**
- * Shelters of the map, each from its own footprint in shelters.json (made by shelters.py): at a stop a slim dark frame with clear panes on three sides, open to the kerb, with a flat roof and a bench; in a park a roof on timber posts with benches.
- * Two have a shape of their own, after photos by zzptichka (Fotoshi, CC BY 4.0): the Summer Pavilion on Parliament Hill and the green dome beside the Museum of History.
- */
 import { ShapeUtils, Vector2 } from "three";
 import { penOf } from "./bands.ts";
 import list from "./shelters.json" with { type: "json" };
@@ -28,7 +24,6 @@ const OWN = {
   },
   780983010: { dome: 3.4, post: [0.47, 0.46, 0.43], tile: [0.075, 0.235, 0.205], eave: 2.9 },
 };
-/** Metres along the long side, towards the kerb and up, from the middle of the footprint. */
 const frame = ({ at: [x, y], z, turn }) => {
   const t = (turn * Math.PI) / 180,
     [c, k] = [Math.cos(t), Math.sin(t)];
@@ -119,7 +114,6 @@ const glass = (s, row, detail) => {
         ]
       : [[-L + 0.5, Math.min(L - 1.1, -L + 3.4)]];
   for (const q of seats) if (q[1] - q[0] > 0.8) bench(s, f, q, -W + 0.32, WOOD, detail);
-  /** The timetable hangs inside one end. */
   const m = [L - 0.05, Math.min(W - 0.15, 0.4)],
     sheet = (e0, e1, z0, z1, off, look, tone) =>
       d.face(
@@ -132,7 +126,6 @@ const glass = (s, row, detail) => {
   sheet(m[1] - 0.7, m[1] - 0.05, 0.9, 1.72, 0.01, "plaster", [0.62, 0.61, 0.57]);
   sheet(m[1] - 0.7, m[1] - 0.05, 1.76, 1.9, 0.01, "plaster", [0.4, 0.03, 0.03]);
 };
-/** Corners moved outwards by some metres, for a ring that runs against the clock. */
 const wider = (ring, by) =>
   ring.map((q, k) => {
     const [a, b] = [ring.at(k - 1), ring[(k + 1) % ring.length]],
@@ -147,7 +140,6 @@ const wider = (ring, by) =>
       f = by / Math.max(0.5, 1 + n[0][0] * n[1][0] + n[0][1] * n[1][1]);
     return [q[0] + m[0] * f, q[1] + m[1] * f];
   });
-/** Where posts stand: at the corners that count and in between, a little inside the edge. */
 const feet = (row) => {
   const own = OWN[row.own] ?? {};
   if (own.dome)
@@ -320,7 +312,6 @@ const roofed = (s, row, detail) => {
           detail,
         );
 };
-/** A strip on the ground, as thin as a pane. */
 const strip = ([a, b], r = 0.09) => {
   const l = Math.hypot(b[0] - a[0], b[1] - a[1]),
     n = [((b[1] - a[1]) / l) * r, ((a[0] - b[0]) / l) * r];
@@ -338,7 +329,6 @@ const block = ([x, y], r) =>
     [x + r, y + r],
     [x - r, y + r],
   ].map((p) => p.map((v) => +v.toFixed(2)));
-/** Free ground in the footprint: spots along its long side. */
 const spots = (row) => {
   const f = frame(row),
     n = Math.max(1, Math.ceil(row.long / Math.max(1.5, row.wide))),
@@ -359,7 +349,6 @@ const walls = (row) => {
     [p(L, -W, 0), p(L, W, 0)],
   ].map((e) => strip(e));
 };
-/** Rows for the list of things. A glass one takes the place of the kit's own shelter at the same stop. */
 export const SHELTERS = list.map((row) => ({
   name: row.kind === "glass" ? "Bus shelter" : (OWN[row.own]?.name ?? "Shelter"),
   file: `shelter-${row.own}`,

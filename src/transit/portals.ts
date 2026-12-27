@@ -26,7 +26,6 @@ const drawn = (wide: number, high: number, draw: (pen: OffscreenCanvasRenderingC
     emissiveIntensity: 0.3,
   });
 };
-/** The round mark of the trains: a red ring on white. */
 const mark = (pen: OffscreenCanvasRenderingContext2D, x: number, y: number, r: number): void => {
   pen.fillStyle = PAPER;
   pen.beginPath();
@@ -52,7 +51,6 @@ const board = (text: string, marked: boolean): THREE.Material =>
 const RATIO = 200 / 1024,
   plate = new THREE.PlaneGeometry(1, RATIO),
   disc = new THREE.CylinderGeometry(DISC, DISC, 0.05, 40).rotateX(Math.PI / 2);
-/** Puts a flat thing where people read it: its front looks along (nx, ny). */
 const facing = (m: THREE.Mesh, [x, y]: readonly number[], z: number, nx: number, ny: number): THREE.Mesh => {
   m.position.set(x, z, -y);
   m.rotation.y = Math.atan2(nx, -ny);
@@ -106,7 +104,6 @@ const signs = (h: Hall): THREE.Object3D[] => {
     ),
   ];
 };
-/** What tells him that a hall is there: the beam over its door, the mark and the name on it, the way to each platform, and the posts at the top of the stairs. */
 export const portals = (scene: THREE.Object3D): THREE.Group => {
   const group = new THREE.Group(),
     h = heap();

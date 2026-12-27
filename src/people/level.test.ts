@@ -3,7 +3,6 @@ import { test } from "node:test";
 import { shutBy } from "../road/shut.ts";
 import { grades, may, stands } from "./level.ts";
 
-/** A highway along x on a bridge of 5.5 m over a street along y, and on the ground, seven metres up on its bank, on both sides. */
 const bank = (x: number): number => (Math.abs(x) < 12 ? 66 : 71.5),
   land = {
     height: (x: number, _y: number) => bank(x),

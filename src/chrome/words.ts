@@ -1,12 +1,10 @@
 // @ts-nocheck
-// Writes the words the keyboard on the screen suggests. node src/chrome/words.ts <folder with subtlex-word-frequencies and cuss> <out>
 import { readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 const [from, out] = process.argv.slice(2),
   KEEPS = 9000;
 const all = JSON.parse(readFileSync(`${from}/package/index.json`, "utf8")),
   { cuss } = await import(pathToFileURL(`${from}/cuss/package/index.js`).href);
-/** Canadian spelling: the list comes from American subtitles. */
 const spelled = (w) =>
   w
     .replace(/^(neighb|col|hon|fav|flav|harb|hum|lab|rum|behavi|od|vap|arm|sav|endeav)or/, "$1our")

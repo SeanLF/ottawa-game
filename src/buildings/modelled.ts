@@ -13,7 +13,6 @@ import { area, within } from "../design/polygon.ts";
 import type { Edges } from "../core/room.ts";
 import { type Box, GAP, HEAD, type Solid, WAIST } from "../core/solids.ts";
 
-/** Triangles, nine numbers each: corners as x east, y north, z over the sea. */
 export type Shape = Float32Array;
 interface Drawn {
   position: BufferAttribute | InterleavedBufferAttribute;
@@ -34,13 +33,11 @@ export const shapeOf = (parts: readonly Drawn[]): Shape => {
     }
   return at;
 };
-/** What is known of a model besides its shape: the outlines it fills from the ground up, the floors it brings along, and the ground. */
 export interface Stands {
   rings: readonly Outline[];
   floors: readonly Outline[][];
   ground: (x: number, y: number) => number | null;
 }
-/** Metres between two rays: COARSE, or finer over a small model, which gets ACROSS of them. PIECE: the longest piece of wall with one top. */
 const ACROSS = 80,
   FINE = 0.25,
   COARSE = 0.5,
@@ -49,12 +46,10 @@ const ACROSS = 80,
   EVEN = 1.3,
   DEEP = 1,
   BITE = 96;
-/** On the ground the posts of around.ts hold him off, up to his feet at 3.5 m: roofs begin at LEAST over it, walls where his eyes are at EYES. */
 const LEAST = 3.5,
   EYES = 5,
   DOWN = new Vector3(0, 0, -1),
   UP = new Vector3(0, 0, 1);
-/** For each spot the roof, the lowest thing over the ground, and from which height of his feet on it is there for him. */
 interface Grid {
   min: Vector3;
   max: Vector3;
@@ -65,7 +60,6 @@ interface Grid {
   foot: Float32Array;
   from: Float32Array;
 }
-/** Rays from above, once, give the roof, and rays from below what hangs over free ground. */
 function* rays(at: Shape, { rings, floors, ground }: Stands): Generator<void, Grid | null> {
   const g = new BufferGeometry().setAttribute("position", new BufferAttribute(at, 3));
   g.computeBoundingBox();
@@ -106,7 +100,6 @@ function* rays(at: Shape, { rings, floors, ground }: Stands): Generator<void, Gr
   }
   return { min, max, step, wide, deep, top, foot, from };
 }
-/** A model as a solid thing. It stops after every bite of rays, so that whoever asks can draw a picture in between. */
 export function* modelled(at: Shape, stands: Stands): Generator<void, { solid: Solid; box: Box } | null> {
   const grid = yield* rays(at, stands);
   return grid && firmed(grid, stands);
@@ -120,7 +113,6 @@ const firmed = (
       j = Math.floor((y - min.y) / step);
     return i < 0 || j < 0 || i >= wide || j >= deep ? -1 : j * wide + i;
   };
-  /** Between the rays a slope is a slope, and the edge of a tower stays an edge. */
   const roofAt = (x: number, y: number, k: number): number => {
     const u = (x - min.x) / step - 0.5,
       v = (y - min.y) / step - 0.5,

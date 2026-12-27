@@ -2,11 +2,9 @@ import { quiet } from "./quiet";
 import { ear } from "../sound/ear.ts";
 import { out } from "../sound/out.ts";
 
-/** Two blades at 390 turns a minute, and how loud it is beside the hum of a jet. */
 const BEATS = 13,
   MUCH = 1.5,
   SOON = 0.35;
-/** The beat of a rotor: deep noise that swells with every blade, and the thin whine of the engine over it. It begins with the first one near him, like the hum of the planes. */
 export const chop = () => {
   let gain: GainNode | null = null,
     tone: BiquadFilterNode | null = null;
@@ -34,7 +32,6 @@ export const chop = () => {
     whine.connect(thin).connect(gain);
     for (const one of [source, blade, whine]) one.start();
   };
-  /** `away` is the distance to the nearest rotor that turns. */
   return (away: number): void => {
     const much = document.hidden ? 0 : quiet(away) * MUCH,
       c = ear();

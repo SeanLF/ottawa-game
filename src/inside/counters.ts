@@ -5,7 +5,6 @@ import type { Room } from "./plan.ts";
 import { tillOf } from "./stalls.ts";
 import { type Stands, tillAt } from "./till.ts";
 
-/** The till of a stall, in the city, and the shop that it belongs to. */
 export interface Counter extends Put {
   shop: Room;
 }
@@ -37,7 +36,6 @@ export const countersOf = (h: Pick<Blueprint, "stalls" | "levels" | "street" | "
     };
   });
 };
-/** The shop at whose counter he stands, when somebody is there to serve him. */
 export const servedAt = (counters: readonly Counter[], people: readonly Guest[], me: Stands): Room | null => {
   const who = counters.length ? tillAt(counters, people, me) : null;
   return who

@@ -1,4 +1,3 @@
-/** One metre of a bridge end: two points on the deck's edge with their distance to its sidewalk's edge, each with its foot in the street. */
 export type Apron = [
   ax: number,
   ay: number,

@@ -3,18 +3,17 @@ import { me } from "../core/core";
 import { say } from "../shell/words.ts";
 import type { Place } from "./places";
 
-/** A free place is nobody's colour. The sign keeps its size on the screen, shows through houses, and goes when he stands before it. */
 const FREE = "#f4f1ea",
   TALL = 0.042,
   NEAR = 9,
   STEP = 10,
-  /** Nearer than this every metre counts. */ CLOSE = 20;
+  CLOSE = 20;
 
 export const marker = (
   scene: THREE.Scene,
   color = FREE,
   flag = true,
-  /** How close it goes, and whether it stands on a pole. */ { near = NEAR, stands = true, high = 3.2 } = {},
+  { near = NEAR, stands = true, high = 3.2 } = {},
 ) => {
   const group = new THREE.Group(),
     canvas = document.createElement("canvas");

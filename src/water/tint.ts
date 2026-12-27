@@ -1,4 +1,3 @@
-/** The colours of open water, its ice and its snow. The sheets in the blocks and the ground of the far city both take them from here, so that a river has no line where the one ends and the other begins. `seen` fades a pattern that is finer than a pixel to its middle: 1 shows it, 0 hides it. */
 export const TINT = `
 vec3 murky(float dream) { return mix(vec3(0.020, 0.040, 0.040), vec3(0.020, 0.046, 0.044), dream); }
 float ruffled(vec2 at, float seen) { return 0.85 + 0.35 * mix(0.5, noise2(at * 0.07 + uT * 0.01), seen); }

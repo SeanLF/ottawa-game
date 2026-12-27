@@ -2,7 +2,6 @@ import { DataUtils, Matrix4, Quaternion, Vector3 } from "three";
 import type { Act } from "./figure";
 import { type Air, type Drawn, joined, type Leap, next, pictures, share, sinks, type Take } from "./leaps.ts";
 
-/** What jumps.ts wrote: a row holds the turns of all bones as seen from the ground, and where his hips are. */
 export interface Jumps {
   wide: number;
   acts: Record<Take, [first: number, count: number]>;
@@ -10,7 +9,6 @@ export interface Jumps {
   above: number[];
   rest: number[];
 }
-/** Two acts of his walk and how far the second one has come in. */
 export interface Steps {
   a: Act;
   x: number;
@@ -23,11 +21,9 @@ interface Pose {
   hips: Vector3;
 }
 export type Jumped = Drawn<Quaternion, Vector3>;
-/** How he moves, before it is written out for the picture. */
 export type Moved = Omit<Jumped, "cells">;
 const FEET = ["foot_l", "foot_r"] as const;
 const floats = (half: Uint16Array): Float32Array => Float32Array.from(half, (v) => DataUtils.fromHalfFloat(v));
-/** Mixes his recorded jumps with his walk, bone by bone, so that no limb gets shorter on the way from one to the other. */
 export const jumper = ({ wide, acts, bones, above, rest: places }: Jumps, jumps: Uint16Array, walks: Uint16Array) => {
   const n = bones.length,
     own = floats(jumps),
@@ -77,7 +73,6 @@ export const jumper = ({ wide, acts, bones, above, rest: places }: Jumps, jumps:
     const s = into.dot(from) < 0 ? -much : much;
     into.set(into.x + from.x * s, into.y + from.y * s, into.z + from.z * s, into.w + from.w * s);
   };
-  /** Both rows a picture between two lies on. */
   const between = (
     first: number,
     count: number,
@@ -113,13 +108,11 @@ export const jumper = ({ wide, acts, bones, above, rest: places }: Jumps, jumps:
       });
     }
   };
-  /** The same picture with left and right changed over. */
   const mirrored = (from: Pose, into: Pose): Pose => {
     from.turns.forEach((t, k) => into.turns[twin[k]].set(t.x, -t.y, -t.z, t.w));
     into.hips.set(-from.hips.x, from.hips.y, from.hips.z);
     return into;
   };
-  /** How far his left foot is ahead of the right one in a row of his walk. */
   const apart = (row: number): number => {
     const [l, r] = feet.map((f) => p.copy(rest[f]).applyMatrix4(placed(row, f)).z);
     return l - r;
@@ -129,7 +122,6 @@ export const jumper = ({ wide, acts, bones, above, rest: places }: Jumps, jumps:
     for (let k = 1; k < count; k += 1) if (apart(first + k) * side > apart(first + best) * side) best = k;
     return best;
   };
-  /** The leg that swings ahead when he pushes off leads in the air. */
   const swings = ({ a, x }: Steps): boolean => {
     if (!a[3]) return true;
     const [first, count] = a,
@@ -138,7 +130,6 @@ export const jumper = ({ wide, acts, bones, above, rest: places }: Jumps, jumps:
     return ahead(2) >= ahead(0);
   };
   const sole = Math.min(...feet.map((f) => rest[f].y));
-  /** Mixed knees leave the feet a little under the ground or over it, so he is moved until the lower one stands. `over` is how high the ground is under him, `stands` how much he is on it. */
   const chained = (over: number, stands: number): void => {
     at[pelvis].copy(now.hips);
     for (let k = 0; k < n; k += 1)
@@ -170,9 +161,7 @@ export const jumper = ({ wide, acts, bones, above, rest: places }: Jumps, jumps:
     return out;
   };
   return {
-    /** Which foot is ahead when he comes down running, as the picture of the act to go on with. */
     lands: (act: Act): number => leads(act, left ? 1 : -1),
-    /** His body for this moment, or null while he only walks. */
     step: (dt: number, air: Air | null, speed: number, walk: Steps): Jumped | null => {
       const was: Leap | null = leap;
       leap = next(was, air, speed, dt);
@@ -201,9 +190,7 @@ export const jumper = ({ wide, acts, bones, above, rest: places }: Jumps, jumps:
       written();
       return out;
     },
-    /** The same for a moment of his walk alone, for whoever lays something over it. */
     walks: strides,
-    /** And written out, for whoever needs his whole body: the physics that throws him and gets him up again. */
     stands: (walk: Steps): Jumped => {
       strides(walk);
       chained(0, 0);

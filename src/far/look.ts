@@ -26,7 +26,6 @@ float highAt(vec2 p) {
   return mix(inner < 1.0 ? textureLod(wide, uvOf(p, 32768.0), 0.0).r : 0.0, textureLod(high, q, 0.0).r + ${LEVEL.toFixed(1)}, inner);
 }`;
 const here = "vec2 home1 = vec2(modelMatrix[3].x, -modelMatrix[3].z);";
-/** A block is only ever near him, so the small ring of owners is read as if it repeated. */
 const owned = `vec4 ownerAt(vec2 p) { vec2 d = abs(p - uMe.xy); return max(d.x, d.y) < 3000.0 ? texelFetch(cells, ivec2(mod(floor(p / 128.0), 128.0)), 0) : vec4(0.0); }`;
 const planned = `
 precision highp sampler2DArray; uniform sampler2DArray plans; uniform sampler2DArray lands; uniform vec3 uWin[${HALVES.length}];
@@ -52,7 +51,6 @@ const finish = (m: THREE.MeshStandardMaterial): THREE.MeshStandardMaterial => {
   };
   return m;
 };
-/** Walls that no house in the city has: a hall of light ribbed metal with one large door, and the open decks of a parking garage. */
 const works = `
 Skin hall(vec2 q, float len, float top, float seed) {
   float h1 = hash1(seed + 3.0), h2 = hash1(seed + 5.0), px = fwidth(q.x) + 0.004, py = fwidth(q.y) + 0.004, fine = 1.0 - smoothstep(0.05, 0.22, px);
@@ -92,11 +90,9 @@ Skin plain(vec2 q, float len, float top, float seed, bool flats, vec3 ray) {
   pane *= 1.0 - rim; vec3 mirror = reflect(ray, vec3(0.0, 0.0, 1.0)); mirror.xy += (one - 0.5) * 0.04; float fres = 0.14 + 0.6 * pow(1.0 - clamp(-ray.z, 0.0, 1.0), 4.0);
   return Skin(mix(col, front, rim * hole), mix(0.92, 0.18, pane), pane * (uNight * lit * vec3(1.0, 0.82, 0.56) * 0.32 + skyIn(normalize(mirror), seed) * fres * 0.85));
 }`;
-/** The edge of the water at the nearest beach: metres to the water and to the sand in a square window (src/beach). */
 export const uBeach = { value: new THREE.Vector4(0, 0, 512, 0) },
   uEdges = { value: new THREE.DataTexture(new Uint8Array(8), 2, 2, THREE.RGFormat) };
 uEdges.value.needsUpdate = true;
-/** Where the ice has a sheet of its own (src/water): what this ground still shows of the water there lies under snow. */
 export const uSheet = { value: new THREE.Vector4(1, 1, 0, 0) };
 const strand = `
 uniform vec4 uBeach; uniform vec4 uSheet; uniform sampler2D uEdges;
@@ -107,7 +103,6 @@ vec4 strand(vec2 p, float pix) {
   float sand = max(smoothstep(-0.9, 0.9, e.y + (noise2(p * 0.4) - 0.5) * 3.4), smoothstep(-6.5, -4.5, e.x) * smoothstep(-9.0, -6.0, e.y));
   return vec4(sea, here, sand, max(here, step(-1.0, e.y)));
 }`;
-/** Kinds of walls from 10 on are these; a building of kind 13 has a model of its own, so its walls only stop him. */
 const WALKUP = 14,
   LOW = 4,
   HALL = 10,

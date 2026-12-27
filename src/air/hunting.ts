@@ -18,14 +18,13 @@ const ID = -7001,
   SAYS = 5200,
   NODS = 0.006,
   LEANS = 0.3,
-  /** The middle of its body over its skids, and so much of it a shot can meet. */ MIDDLE = 1.3,
+  MIDDLE = 1.3,
   BROAD = 5,
   SWEEPS = 0.5,
   WANDERS = 26,
   LOW = 6,
-  /** How wide the glare is for whoever looks into the lamp. */ GLARE = 5;
+  GLARE = 5;
 const QUIET: Pick<Over, "seen" | "arrows" | "spots"> = { seen: false, arrows: [], spots: [] };
-/** The police helicopter over him. The planes draw it and give it its sound, here are its eyes and its searchlight. */
 export const hunting = (site: Site) => {
   const scene = site.view?.scene,
     city = {
@@ -117,7 +116,6 @@ export const hunting = (site: Site) => {
   };
   return {
     id: ID,
-    /** `leaves` is 0 where the police do not follow him. */
     step: (dt: number, him: Omit<Him, "x" | "y">): typeof QUIET => {
       const t = uni.uT.value,
         leaves = among(helis[0].cities, world.get().style) ? him.leaves : 0;
@@ -144,20 +142,17 @@ export const hunting = (site: Site) => {
         spots: h && after ? [{ x: h.x, y: h.y }] : [],
       };
     },
-    /** What a shot can meet. */
     bodies: (): (Body & { flyer: number })[] => {
       const h = hunt.heli;
       return h && (h.does === "circles" || h.does === "comes")
         ? [{ flyer: ID, x: h.x, y: h.y, z: h.z + MIDDLE - 0.78, face: h.face, size: 2, wide: BROAD }]
         : [];
     },
-    /** It is hit. Says whether that sent it away: once it does, it goes on the bill. */
     down: (): boolean => {
       const was = hunt.heli?.does;
       hunt = hit(hunt, me, city, uni.uT.value);
       return hunt.heli?.does === "hurt" && was !== "hurt";
     },
-    /** For whoever checks it. */
     now: (): Hunt => hunt,
   };
 };

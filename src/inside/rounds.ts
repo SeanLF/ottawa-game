@@ -2,7 +2,6 @@ import type { Put } from "./furnish.ts";
 
 const SLENDER = 1.35,
   LONG = 1.95;
-/** The circles that keep people out of a thing: several for a long one. */
 export const ground = (p: Put): Put[] => {
   if (p.hangs) return [];
   const long = Math.max(p.w, p.d),

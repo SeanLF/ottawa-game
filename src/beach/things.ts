@@ -1,7 +1,6 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
-/** Beach things as plain shapes. `dyed` parts take the colour of their canvas, `raw` parts keep their own: timber, white panels, rope. */
 const WHITE = "#f0ebe0",
   TIMBER = "#b08a5a",
   DARK = "#7d5f3c",
@@ -81,7 +80,6 @@ const panels = (odd: 0 | 1, tone: string): THREE.BufferGeometry[] =>
   });
 const stripes = (odd: 0 | 1, tone: string): THREE.BufferGeometry[] =>
   Array.from({ length: odd ? 3 : 4 }, (_, k) => box(0.92, 0.024, 0.27, 0, 0.022, (k * 2 + odd - 3) * 0.27, tone));
-/** Local axes: x to the side, y up, z towards the water. */
 export const shapes = () => ({
   parasol: [
     one(panels(0, "#ffffff")),
@@ -157,7 +155,6 @@ export const shapes = () => ({
 export type Shape = keyof ReturnType<typeof shapes>;
 export const canvas = (): THREE.MeshStandardMaterial =>
   new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, side: THREE.DoubleSide });
-/** The mesh of a net: threads close by, a pale veil from afar, so that it never flickers. */
 export const mesh = (): THREE.MeshStandardMaterial => {
   const m = new THREE.MeshStandardMaterial({
     color: "#e9e4d6",

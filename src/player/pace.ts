@@ -12,7 +12,6 @@ export const pace = (most: () => number | null, kick: number) => {
     quick = 0;
   const run = (now: number): void => {
     if (!job || now <= drawn || now < rest) return;
-    /** Slow for half a second after it was quick: the chip has gone down, not the city up. */
     if (kick && drawn > 0) {
       const gap = now - drawn;
       if (gap < 25) {

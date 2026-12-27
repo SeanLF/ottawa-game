@@ -18,7 +18,6 @@ import { kit } from "./kit.ts";
 import { ate, bill, type Dish, heals, type Menu, pays, table } from "./menus.ts";
 import { bars, buys, looked, receipt, sells, type Trade, type Ware } from "./rules.ts";
 
-/** What the bar pours, for how much, and the glass itself: false when he cannot pay. */
 export interface Pour {
   says: string;
   price: number;
@@ -26,17 +25,16 @@ export interface Pour {
 }
 export interface Shop {
   name: string;
-  trade: Trade | null /** The word at its door, if not the usual one. */;
-  says?: string /** Of a shop on the pavement. */;
+  trade: Trade | null;
+  says?: string;
   door?: {
     at: readonly [number, number];
     out: readonly [number, number];
-  } /** Where one eats: this instead of the wares. */;
+  };
   menu?: Menu | null;
-  pours?: () => Pour /** Begins a ride for some minutes, once it is paid. */;
+  pours?: () => Pour;
   rents?: (what: NonNullable<Ware["gives"]["rents"]>) => void;
 }
-/** Without a door he bought it in the Rideau Centre, and it comes to the one through which he leaves. */
 export interface Due {
   car: Own;
   door?: Shop["door"];
@@ -56,10 +54,9 @@ const trades = (line: Line): boolean => {
   done = [...done, line];
   return true;
 };
-/** The shop he stands in, with its panel. Any place with a trade or a kitchen can open it. */
 export const counter = {
   get: () => shop,
-  /** Cars he has paid for and that are not at the door yet. */ due: [] as readonly Due[],
+  due: [] as readonly Due[],
   on: (f: () => void) => {
     ears.add(f);
     return () => {
@@ -112,7 +109,6 @@ export const counter = {
       counter.due = counter.due.filter((d) => d.car !== ride);
     }
   },
-  /** He eats or drinks it at once. False when neither he nor the tab can pay for it. */
   order: (d: Dish): boolean => {
     if (d.price === null) return shop?.pours?.().take() ?? false;
     const way = pays(d.price, purse.get().money);
@@ -127,7 +123,6 @@ export const counter = {
     show("sheet", "none");
     input.layer("sheet", false);
   },
-  /** He has left the counter: one note for all of it. */
   left: (): void => {
     const has = purse.get().money,
       notes = [receipt(done, has, past()), bill(had, has, past())];

@@ -13,7 +13,6 @@ import type { Asked } from "./sand.worker";
 import { type Beach, type Sands, WIDE } from "./shore";
 import { canvas, mesh, NET, type Shape, shapes } from "./things";
 
-/** The beaches of both cities and the volleyball nets: things and people by month, hour and weekday, and the edge of the water for the ground. Only the nearest beach is out, and only its map is kept. */
 const NEAR = 1200,
   SEEN = 130,
   NETS = 260,
@@ -193,7 +192,6 @@ export const beaches = async (
       .filter((b) => b.kind >= 0),
     dressed = rules.dressed.map(kindOf).filter((k) => k >= 0),
     suits = rules.suits.map((c) => Number.parseInt(c.slice(1), 16));
-  /** Somebody in swimwear. Children stay near the edge of the water and never lie about. */
   const bather = (seed: number, grown: boolean): { kind: number; suit: ReturnType<typeof folk.swimsuit> } => {
     const list = grown ? bathers.filter((b) => b.kind < folk.grown) : bathers,
       { kind, whole } = list[seed % list.length];
@@ -219,7 +217,6 @@ export const beaches = async (
     },
     tall = (seed: number): number => 0.94 + 0.1 * ((seed % 13) / 12),
     seen = (x: number, y: number): boolean => Math.hypot(x - me.x, y - me.y) < SEEN;
-  /** Flat on the towel: the standing pose laid back, or on the front with the head towards the water. */
   const lie = (x: number, y: number, face: number, seed: number): void => {
     const { kind, suit } = bather(seed, true),
       high = folk.all[kind].tall * tall(seed),

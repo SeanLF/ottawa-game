@@ -34,7 +34,6 @@ export const heated = (share: number, way: number): boolean => {
   const s = Math.sin(way * 78.233 + 3.1) * 43758.5453;
   return s - Math.floor(s) < share;
 };
-/** The room people leave a machine, as discs along its length and, while it drives, along the next two seconds of its way: [metres ahead, radius]. */
 export const room = ({
   rear,
   front,

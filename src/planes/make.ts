@@ -1,5 +1,4 @@
 // @ts-nocheck
-/** Turns the downloaded planes into ours: ahead is x, up is y, metres, wheels on the ground, one picture, one mesh each. Run by hand: node src/planes/make.ts <folder with the originals> <folder for the results>. */
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { Document, NodeIO, VertexLayout } from "@gltf-transform/core";
 import { ALL_EXTENSIONS, EXTTextureWebP } from "@gltf-transform/extensions";
@@ -17,7 +16,6 @@ const [from, to] = process.argv.slice(2),
   io = new NodeIO().registerExtensions(ALL_EXTENSIONS).setVertexLayout(VertexLayout.SEPARATE);
 await MeshoptEncoder.ready;
 const any = (list, name) => list.some((p) => new RegExp(p).test(name));
-/** All pictures of a plane side by side in one, each with its edge drawn out, and a white field for what has none. */
 const sheet = async (used) => {
   const all = [];
   for (const { image, half } of used) {

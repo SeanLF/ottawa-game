@@ -4,7 +4,6 @@ import type { Drawer } from "./cycle";
 import { type Act, figure } from "./figure";
 
 const STILL: Act = [0, 1, 0, 0];
-/** He on a seat: his poses are made for five heights, with the seat itself as the floor of them, so he comes down on it from where he stood. */
 export const sits = async (scene: THREE.Scene, id: string, bones: number): Promise<Drawer> => {
   const floor = { value: 0 },
     me = await figure(id, bones, ROWS, floor, "me-sits-2", false, false, false, "real"),

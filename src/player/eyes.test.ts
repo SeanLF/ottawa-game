@@ -41,7 +41,6 @@ test("his eyes never jump: starting, speeding up, slowing down and stopping", ()
   }
   assert.ok(Math.hypot(was.up, was.left) < 1e-9);
 });
-/** His eyes over the ground from the push until a second after he is down, 120 times a second. */
 const leapt = (
   up: number,
   from: number,

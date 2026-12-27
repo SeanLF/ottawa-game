@@ -177,7 +177,6 @@ export const plant = (group: THREE.Group, h: Heap, runs: Run[]) => {
     guests.delete(plot);
   });
 };
-/** Everywhere on the steps of the canal where one can sit, with the feet on the step below. */
 export const benched = (runs: Run[]): Seat[] =>
   runs.flatMap(({ kind, nodes }) =>
     kind !== "steps" || nodes.length < 2

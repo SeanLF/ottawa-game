@@ -1,9 +1,4 @@
 // @ts-nocheck
-/**
- * Cliff Energy Centre, the heating and cooling plant of the federal buildings, built into the cliff west of the Supreme Court: a curtain of bronze mesh in soft folds along the river, two chimneys of mirror steel on the park over it, and a stack of dark boxes with great windows at its west end.
- * Outline and place from the map (OSM way 1282487454, ground of the site way 838327445). Levels from our own ground: the yard 46 m, the park 66.95 m, as high as the plateau of the court. Shapes after pictures of the designers and of the finished site, only looked at.
- * Guessed: how many folds, where the three arches stand, the height of the chimneys (31 m, by the court beside them in a picture), planters and lawns, and all that lies behind the glass.
- */
 import { against, body, clear, draped, facing, level, range, showcase, shrub, smooth, upright } from "./shell.ts";
 
 export const YARD = 46,
@@ -23,11 +18,8 @@ const MESH = [0.4, 0.325, 0.24],
   RAW = [0.42, 0.4, 0.36],
   SEAT = [0.36, 0.24, 0.14];
 const fix = (p) => p.map((v) => +v.toFixed(2));
-/** along: metres eastward on the line of the curtain from its west end; out: metres towards the river. */
 export const along = (u, v) => [-867 + C * u - S * v, 104.6 + S * u + C * v];
-/** The same for the great box in the west, which stands turned: westward along its window, and out towards the river. */
 const west = (a, o) => [-889.6 - 0.694 * a - 0.7198 * o, 98.1 - 0.7198 * a + 0.694 * o];
-/** The curtain at a place along it: t is 0 at its foot and 1 at its upper edge. */
 const fold = (u, t) => {
   const w = u + 1.5 * Math.sin(u * 0.21) + 3.4 * (1 - t) * Math.sin(u * 0.05 + 0.6);
   const deep = 3.7 + 1.3 * Math.sin(u * 0.13 + 1),
@@ -63,7 +55,6 @@ const OUT = 0.35,
     return [a[0] + (x / l) * by, a[1] + (y / l) * by];
   },
   RIM = PATH(0.9).map((p) => outer(p, OUT));
-/** The skirt of mesh under the great box: along its front, round its corner and up the slope. */
 const SKIRT = (each, t) => {
   const wave = (q) =>
       3.8 * (1 - t) ** 1.6 + (0.5 + 1.1 * (1 - t)) * Math.abs(Math.sin(q * 0.32 + t * 0.9)) ** 0.7 - 1.9,
@@ -83,7 +74,6 @@ const SKIRT = (each, t) => {
       .map((o) => west(13 + R + wave(24 - o), o)),
   ];
 };
-/** The edge of the park and of the roofs that belong to it. */
 const TOP = against(
   [
     ...RIM,
@@ -179,7 +169,6 @@ const GREEN = against(
     [107.4, -28],
   ].map(([u, v]) => fix(along(u, v))),
 );
-/** Paths that wind through the lawn: places on them and how wide they are. */
 const PATHS = [
   [
     [
@@ -279,7 +268,6 @@ const BENCH = range(13).map((k) => {
   return west(10 + Math.sin(t) * 13, -21 + Math.cos(t) * 13);
 });
 
-/** For the page: a level floor, walls and rails with the height each of them has, and the ground cleared. */
 export const CLIFF_DECKS = [
   {
     rings: [TOP.map(([x, y]) => [x, y, 0, 0])],
@@ -305,7 +293,6 @@ export const CLIFF_EDGES = [
   ...[...BEDS, ...ROOF_BEDS].flatMap((r) => stops(r, 0.55, PARK, true)),
   ...stops(BENCH, 0.5, PARK),
 ];
-/** Trees of the map that stand in the yard, on the terrace or in a chimney. */
 export const CLIFF_CLEARS = [
   ...range(14).map((k) => [...along(104 - k * 8, 6), 8.5]),
   ...range(14).map((k) => [...along(104 - k * 8, -5), 8]),
@@ -458,7 +445,6 @@ export const cliff = (s, _x, _y, fine) => {
       PAVE,
     );
   }
-  /** Between the curtain and the great box: glass, floors and columns in the shade. */
   const inner = [along(-1.5, -7.2), along(-21.5, -8.4)];
   upright(s, inner, LOW, PARK - 1.2, "curtain:7", undefined, { each: true });
   for (const [z, v] of [
@@ -507,7 +493,6 @@ export const cliff = (s, _x, _y, fine) => {
     "mesh",
     MESH,
   );
-  /** The stair that comes down over the skirt in two flights. */
   for (const [a, b, z0, z1, o] of [
     [1.5, 9.5, 57.6, 52.2, 3.4],
     [9.5, 11.5, 52.2, 52.2, 3.4],
@@ -527,7 +512,6 @@ export const cliff = (s, _x, _y, fine) => {
         h,
         tone,
       );
-  /** The lift: glass to the river, mesh to the park, and two thin roofs of glass held by it. */
   const shaft = against(LIFT),
     half = (on) =>
       shaft

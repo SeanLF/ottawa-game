@@ -4,14 +4,12 @@ import { AIR, neonField, neonWaveUniforms, pond, pondAt } from "./shader";
 import { PANES } from "./skyline";
 import type { Lamp } from "./tubes";
 
-/** One pixel of the reflection for so many of the picture, each way; how far the walls that stand in it reach. */
 const COARSE = 4,
   NEAR = 330,
   NONE = new THREE.Color(0.004, 0.012, 0.014);
 const uniforms = { uT: uni.uT, ...neonWaveUniforms };
 const noise =
   "float snowH(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); } float snowN(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(snowH(i), snowH(i + vec2(1, 0)), f.x), mix(snowH(i + vec2(0, 1)), snowH(i + vec2(1, 1)), f.x), f.y); }";
-/** Today's houses as bare walls: in the reflection they hide what stands behind them, and show their lit windows and shop fronts. */
 const walls = new THREE.ShaderMaterial({
   uniforms,
   side: THREE.DoubleSide,
@@ -20,7 +18,6 @@ const walls = new THREE.ShaderMaterial({
   fragmentShader: `uniform float uT; ${neonField} varying vec3 vWall; varying vec3 vAir; ${noise} ${AIR} ${PANES}
 void main() { float strength = neonHere(vec2(vAir.x, -vAir.z)).x; if (strength <= 0.004) discard; vec3 c = neonPanes(vWall.xy, vWall.z, 0.0, 0.5); if (vWall.y < 4.0) { vec2 q = vec2(vWall.x / 4.2, vWall.y / 4.0); c = mix(vec3(1.0, 0.50, 0.17), vec3(1.0, 0.72, 0.42), snowH(floor(q.xx) + vWall.z)) * step(snowH(floor(q.xx) * 1.7 + vWall.z), 0.55) * step(0.12, fract(q.x)) * step(0.12, q.y) * step(q.y, 0.8) * 0.8; } gl_FragColor = vec4((c + vec3(0.003, 0.006, 0.007)) * strength, 1.0); }`,
 });
-/** Lamps and signs as round lights: what draws the long streaks. */
 const lights = new THREE.ShaderMaterial({
   uniforms: { ...neonWaveUniforms, uHigh: { value: 300 } },
   vertexShader:
@@ -81,7 +78,6 @@ export const lightsOf = (lamps: readonly Lamp[], colours: readonly THREE.Color[]
   );
   return new THREE.Points(g, lights);
 };
-/** What a wet street shows: the light things of the city once more, upside down under the ground at his feet, drawn small and without the rest of the city. */
 export const mirror = (renderer: THREE.WebGLRenderer) => {
   const all = new THREE.Group(),
     near = new THREE.Group(),

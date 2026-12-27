@@ -1,8 +1,4 @@
 // @ts-nocheck
-/**
- * National Holocaust Monument, 2017, by Daniel Libeskind with Gail Lord, Claude Cormier, Edward Burtynsky and Doris Bergen: six triangles of concrete round a sunken place, laid out as a star.
- * Lines of the walls from the map, their heights, the leaning wall, the slopes and the floor from the laser scan of 2020 (holocaust.json), material from photos on Wikimedia Commons (HolocaustMonumentOverview.jpg, Ntl Holocaust Monument 1.jpg and 2.jpg). The photographs and words on the walls inside are left out.
- */
 import { readFileSync } from "node:fs";
 import { letters } from "./extras.ts";
 import { frameOf, pen } from "./classic.ts";
@@ -26,7 +22,6 @@ const VOID = [
     [-1376.4, -391.5, 5.9],
   ],
   PILLAR = [-1364.3, -382.3, 3.0, 1.6];
-/** Each wall: its two ends and its height at both. */
 const LINES = [
   [[-1424.6, -396.3], [-1404.5, -399.9], -4.6, -3.7],
   [[-1404.5, -399.9], [-1413.6, -404.2], -3.6, -3.4],

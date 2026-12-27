@@ -17,7 +17,6 @@ export interface Kerb {
 const ROOM = 0.25,
   ENDS = 5,
   STEPS = [0, 6, -6, 12, -12, 18, -18];
-/** The places at the side of the nearest road for a ride this wide, on his side of it and pointing the way that side drives: the nearest first. `on`: he stands on the road himself. */
 export const kerbs = (
   ways: readonly Road[],
   ids: Iterable<number>,

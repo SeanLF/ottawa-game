@@ -9,7 +9,6 @@ import { boards as wharves } from "./harbour";
 import falls from "./lumber.json";
 import { car, chain, HEARTH, log, pile, raft } from "./timber";
 
-/** The wood at the falls and the wood that floats on from there. */
 const data = {
   ...falls,
   piles: [...falls.piles, ...wharves],
@@ -26,7 +25,6 @@ const WIDE = 3.7,
   PLANK = 0.4,
   WAY = 1.15,
   UP = new THREE.Vector3(0, 1, 0);
-/** Boards lie in thin layers with air between them; on the short sides one sees their ends. From afar the lines run together. Fresh boards are yellow, old ones grey. */
 const boards = patch(
   new THREE.MeshStandardMaterial({ roughness: 0.92 }),
   "old-boards",
@@ -58,7 +56,6 @@ const wood = patch(new THREE.MeshStandardMaterial({ vertexColors: true, roughnes
     "",
     {},
   );
-/** Wood in the water: it rides on the small waves, and its lower half is wet and dark. */
 const afloat = patch(
   new THREE.MeshStandardMaterial({ roughness: 0.6 }),
   "old-afloat",
@@ -108,7 +105,6 @@ const piles = (
     "lumber",
   );
 };
-/** The light rails of a yard as one mesh: two strips of iron on a way of planks. */
 const laid = (runs: readonly number[][]): THREE.Mesh => {
   const at: number[] = [],
     tone: number[] = [],
@@ -211,7 +207,6 @@ const floating = (): THREE.Object3D[] => {
     return [wild, chains];
   });
 };
-/** The lumber of about 1893 round the falls: the yards with their rails and push cars, and on the open river the booms, their logs and the timber rafts. It is made on his first visit to that time, one yard at a time, and hidden in the others. */
 export const lumber = (scene: THREE.Scene) => {
   const land = new THREE.Group(),
     river = new THREE.Group(),
@@ -286,7 +281,6 @@ export const lumber = (scene: THREE.Scene) => {
     ready = true;
   };
   return {
-    /** Every frame. */
     step: (now: number): void => {
       const here = past() || oldWave(),
         open = here && !openIce(uni.uSeason.value.x);

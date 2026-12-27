@@ -16,13 +16,13 @@ interface Spot {
   y: number;
 }
 interface Site {
-  crowd: () => Folk | null /** Mounties, guards and sentries do their own work. */;
-  serves: (p: Person) => boolean /** Moves him a little. */;
-  push: (dx: number, dy: number) => void /** What is big enough to hide behind. */;
-  covers: () => Iterable<Spot> /** He stands again and may fall again. */;
-  up: (p: Person) => void /** How high he is thrown just now. */;
-  high: (p: Person) => number /** He is thrown and has not come to rest: what he does afterwards begins then. */;
-  falls: (p: Person) => boolean /** Seconds that he needs to get up, once he has begun. */;
+  crowd: () => Folk | null;
+  serves: (p: Person) => boolean;
+  push: (dx: number, dy: number) => void;
+  covers: () => Iterable<Spot>;
+  up: (p: Person) => void;
+  high: (p: Person) => number;
+  falls: (p: Person) => boolean;
   wakes: (p: Person) => number | null;
 }
 interface Victim {
@@ -31,8 +31,8 @@ interface Victim {
   harm: Harm;
   since: number;
   helped: number | null;
-  up: number | null /** He lies by the rules of src/taking, not by these. */;
-  theirs: boolean /** An ambulance is on its way to him, or it has been there for somebody who died. */;
+  up: number | null;
+  theirs: boolean;
   medics?: "come" | "came";
 }
 interface Case extends Spot {
@@ -47,7 +47,7 @@ interface Role {
   does: Does;
   case: Case;
   since: number;
-  ends: number /** The side of the hurt one he kneels at. */;
+  ends: number;
   slot: 1 | -1;
   there: number | null;
   hide: Spot | null;
@@ -69,7 +69,7 @@ const AGAIN = 20,
   SAFE = 14,
   GOES = 70,
   SHAKES = 2.6,
-  /** How fast they get up: who is hurt takes his time. */ RATES: Partial<Record<Harm, number>> = {
+  RATES: Partial<Record<Harm, number>> = {
     falls: 1.2,
     hurt: 0.85,
   };
@@ -80,7 +80,6 @@ const victims = new Map<Person, Victim>(),
   ran: number[] = [];
 const far = (a: Spot, b: Spot): number => Math.hypot(a.x - b.x, a.y - b.y),
   to = (p: Spot, q: Spot): [number, number] => [q.x - p.x, q.y - p.y];
-/** Where the chest of somebody is who lies on his back: behind his feet. */
 const chest = (p: Person): Spot => ({ x: p.x - Math.cos(p.face) * CHEST, y: p.y - Math.sin(p.face) * CHEST });
 const teach = (crowd: Folk): void => {
   for (const name of ["street-1", "alarmed-1"])
@@ -101,7 +100,6 @@ const hideout = (p: Person, from: Spot): Spot | null => {
   }
   return best;
 };
-/** Whoever is near enough and free to do something gets a part. */
 const sees = (one: Case): void => {
   const crowd = site?.crowd();
   if (!crowd) return;
@@ -279,12 +277,10 @@ const plays = (p: Person, r: Role): Order | null => {
     }
   }
 };
-/** What comes after somebody was hurt in the ordinary city: what he does himself, and what those do who saw it. */
 export const aftermath = {
   begin: (at: Site): void => {
     site = at;
   },
-  /** A ride met him. Says how bad it is; who runs over three in a row did not do it by accident. */
   ran: (p: Person, ride: string, speed: number): Harm => {
     const crowd = site?.crowd(),
       t = uni.uT.value;
@@ -303,7 +299,6 @@ export const aftermath = {
     if (harm !== "stumbles") sees(one);
     return harm;
   },
-  /** He struck or shot somebody. Says how far everybody runs. */
   attacked: (p: Person, by?: string): number => {
     const crowd = site?.crowd(),
       danger = by === undefined ? "gun" : isBlade(by) ? "blade" : "fist";
@@ -315,20 +310,16 @@ export const aftermath = {
     sees(one);
     return table.panics[danger];
   },
-  /** He is down or not himself again yet, and nothing meets him twice. */
   suffers: (p: Person): boolean => victims.has(p),
   dead: (p: Person): boolean => victims.get(p)?.harm === "dead",
-  /** The ambulance is called for him: he stays down until it comes. */
   awaits: (p: Person, on: boolean): void => {
     const v = victims.get(p);
     if (v) v.medics = on ? "come" : undefined;
   },
-  /** They kneel beside him now, so whoever did makes room. */
   relieves: (p: Person): void => {
     const v = victims.get(p);
     for (const [, r] of roles) if (r.does === "kneels" && r.case === v?.case) r.ends = 0;
   },
-  /** They have done what they could. Whoever died is gone when he looks away; the others stand up again by their rules. */
   helped: (p: Person): void => {
     const v = victims.get(p);
     if (v?.harm === "dead") v.medics = "came";
@@ -341,7 +332,6 @@ export const aftermath = {
       r = v ? undefined : roles.get(p);
     return v ? lying(v, crowd) : r ? plays(p, r) : null;
   },
-  /** Forgets who has gone away. */
   step: (people: readonly Person[]): void => {
     if (!victims.size && !roles.size) return;
     const here = new Set(people);

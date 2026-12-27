@@ -3,13 +3,12 @@ import type { Mason } from "./mason.ts";
 import type { Point } from "./plan.ts";
 import type { Spot, Tint } from "./shell.ts";
 
-/** One half of a curved roof, from the wall to the ridge: metres from its middle, and height over the floor. */
 type Half = readonly Point[];
 export interface Arches {
-  /** The roof from the wall up to a band of windows, and from their top to the ridge. */ line: Half;
-  crest: Half /** The lower edge of an arch, from the floor to the ridge. */;
-  chord: Half /** Where along the hall the arches stand. */;
-  at: readonly number[] /** How wide a window of the band is. */;
+  line: Half;
+  crest: Half;
+  chord: Half;
+  at: readonly number[];
   pane: number;
 }
 const GREY = (v: number): Tint => [v, v, v],
@@ -19,14 +18,13 @@ const GREY = (v: number): Tint => [v, v, v],
     [1, 1],
     [0, 1],
   ],
-  /** Bars in a half of an arch, and how many of them are over the foot of the windows, how far it hangs under the roof, and how thick and wide its edges and its bars are. */ BARS = 15,
+  BARS = 15,
   OVER = 4,
   UNDER = 0.24,
   EDGE = 0.2,
   WIDE = 0.34,
   BAR = 0.09;
 export const halfOf = ({ line, crest }: Pick<Arches, "line" | "crest">): Half => [...line, ...crest];
-/** A line cut into pieces of one length. */
 export const evenly = (line: Half, many: number): Point[] => {
   const steps = line.slice(1).map(([x, y], k) => Math.hypot(x - line[k][0], y - line[k][1])),
     whole = steps.reduce((a, b) => a + b, 0);
@@ -42,7 +40,6 @@ export const evenly = (line: Half, many: number): Point[] => {
     return [a[0] + (b[0] - a[0]) * s, a[1] + (b[1] - a[1]) * s];
   });
 };
-/** A curved roof of boards on arches of steel lattice, with a band of windows on both sides of its ridge. */
 export const arches = (
   kit: Kit,
   [x0, y0, x1, y1]: readonly [number, number, number, number],
@@ -54,7 +51,6 @@ export const arches = (
     each = (x1 - x0) / n,
     low = line[line.length - 1],
     high = crest[0];
-  /** A bar of an arch that stands at x. */
   const bar = (m: Mason, x: number, [a, b]: Point, [c, d]: Point, thick: number, wide: number, tint: Tint): void => {
     const l = Math.hypot(c - a, d - b) || 1,
       p = ((-(d - b) / l) * thick) / 2,

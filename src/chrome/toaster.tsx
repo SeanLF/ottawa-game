@@ -12,8 +12,6 @@ import { useNewer } from "../shell/newer.tsx";
 import { Button } from "./ui/button";
 import { useView } from "./view";
 
-/** An achievement or a new level: what it is, the joke over the whole width, and what it brings him. Under his thumbs it is small, and a tap shows the rest in the menu. The line at the foot runs out when the card goes, and stops while he points at it, as the clock of the card does. */
-/** On a phone the card is a pill with the name when a voice reads the rest, and for a level. Nobody can ask a phone how loud it is, only whether the game itself makes a sound. */
 const useBrief = (news: News | undefined): boolean => {
   const mute = useView("mute"),
     loud = useSyncExternalStore(ease.on, () => ease.get().loud);
@@ -68,13 +66,10 @@ const Honour = ({ news, brief }: { news: News; brief: boolean }) => (
     />
   </>
 );
-/** On a phone a card of one line is a slim pill: its picture has no tile, and he sends it away with a swipe. */
 const LINE =
   "low:min-h-9 low:items-center low:gap-2 low:px-3 low:py-1.5 slim:min-h-9 slim:items-center slim:gap-2 slim:px-3 slim:py-1.5 thumbs:min-h-10";
-/** One with a second line is as low as a pill of two lines, and as wide as its words. */
 const PAIR =
   "low:items-center low:gap-2.5 low:py-1.5 low:pr-4 low:pl-1.5 slim:items-center slim:gap-2.5 slim:py-1.5 slim:pr-4 slim:pl-1.5";
-/** When it goes back up. What a voice reads out needs only its name. Under a finger the notice of a new version covers buttons, and the menu keeps its dot. */
 const leavesAt = (news: News | undefined, brief: boolean, glass: boolean): number =>
   brief && (news?.feat || news?.level)
     ? 5000
@@ -186,7 +181,6 @@ const Pile = ({ open }: { open: (to: Link) => void }) => {
     </Toast>
   ));
 };
-/** What the city tells him, top right under the buttons, as a computer or a phone shows its messages. */
 export const Toaster = ({ open }: { open: (to: Link) => void }) => {
   const game = useView("game"),
     busy = [

@@ -29,17 +29,13 @@ const LOOKS = 0.25,
   { says, door, sleeps } = table;
 interface City {
   walker: Player;
-  /** Does he stand at the bar inside, with somebody behind it? */
   counter: () => boolean;
-  /** The boards of the houses around him, as they hang in the city he is in. */
   signs: () => Iterable<{ signs?: Sign[] }>;
   ground: (x: number, y: number) => number | null;
   free: (x: number, y: number) => boolean;
   fade: Fade;
-  /** The maple leaves he has. */
   leaves: () => number;
 }
-/** Offers him a drink at the door of an open bar, and does with him what it does. */
 export const drinking = ({
   walker,
   counter,
@@ -55,7 +51,6 @@ export const drinking = ({
     trips = Infinity,
     carried = false,
     coat = Infinity;
-  /** On his way into sleep: when the next thing happens, and the seat he will wake up on. */
   let sleep: { at: number; does: "sinks" | "lies" | "wakes"; seat: Seat | null } | null = null;
   const mine = (): boolean => offers !== "" && see("told") && see("notice").says === offers;
   const may = (): boolean => {
@@ -83,7 +78,6 @@ export const drinking = ({
     const { says: drink, price } = pick(table.pours, world.get().style)!;
     return { price, says: filled(says.buy, { drink, price: money(price, past()) }) };
   };
-  /** Does he stand at a bar that is open? */
   const here = (): boolean => {
     const { hour, style } = world.get();
     if (!may() || !(versionOf(style)?.open || pours(hour)) || byGrave(me, table.memorial)) return false;
@@ -93,7 +87,6 @@ export const drinking = ({
         if (before(s, me) < Infinity && (past() ? oldBar(s[6], s[7]) : useOf(s[7]) === "night")) return true;
     return false;
   };
-  /** He pays, and it shows. */
   const served = (): boolean => {
     const { price, says: line } = pour(),
       has = purse.get().money;
@@ -117,7 +110,6 @@ export const drinking = ({
     served();
     return true;
   });
-  /** The nearest bench where nobody sits and his feet have room. */
   const bench = (): Seat | null => {
     const all = [...banks.values()],
       taken = all.flatMap((b) => [...(b.sat?.() ?? [])]),

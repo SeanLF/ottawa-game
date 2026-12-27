@@ -4,12 +4,11 @@ import { chosen, type Manner, type Start } from "./choose.ts";
 
 export interface Take {
   first: number;
-  count: number /** Pictures in which he still lies. */;
+  count: number;
   lies: number;
   old?: true;
   quick?: true;
 }
-/** Takes of one skeleton: `cells` has twelve numbers for each bone of each picture. */
 export interface Takes {
   fps: number;
   takes: Readonly<Record<string, Take>>;
@@ -17,28 +16,25 @@ export interface Takes {
   starts: readonly Start[];
 }
 export interface Getup {
-  /** Where he will stand, and how he is drawn from now on. */ root: Root;
-  take: string /** Seconds until he stands. */;
-  lasts: number /** Seconds in which he goes over into the take. */;
-  over: number /** How far the take is from how he lay, in radians, and how far he rolls over. */;
+  root: Root;
+  take: string;
+  lasts: number;
+  over: number;
   off: number;
   rolls: number;
   at: (age: number, out: Float32Array) => void;
 }
 interface Way {
-  manner?: Manner /** How fast he does it: 1 is as recorded. */;
+  manner?: Manner;
   rate?: number;
   free?: (x: number, z: number) => boolean;
 }
 export const WIDE = 300;
 const HERE: Root = { x: 0, y: 0, z: 0, turn: 0, size: 1 },
-  /** Seconds that he takes to lie as in the take, and so many more for each radian that he rolls over. */ OVER = 0.3,
+  OVER = 0.3,
   ROLLS = 0.22,
   EACH = 3,
-  /** How fast somebody does it who has a manner of his own but has to do it like the others. */ PACES: Record<
-    Manner,
-    number
-  > = { old: 0.65, quick: 1.6 };
+  PACES: Record<Manner, number> = { old: 0.65, quick: 1.6 };
 export const takesFrom = (
   sort: Sort,
   table: { fps: number; takes: Record<string, Take> },
@@ -55,7 +51,6 @@ export const takesFrom = (
   );
   return { ...table, cells, starts };
 };
-/** The takes of two files of one skeleton as one. */
 export const joined = (sort: Sort, a: Takes, b: Takes): Takes => {
   const cells = new Float32Array(a.cells.length + b.cells.length),
     pictures = a.cells.length / WIDE;
@@ -73,7 +68,6 @@ export const joined = (sort: Sort, a: Takes, b: Takes): Takes => {
     cells,
   );
 };
-/** How somebody gets up who lies there, from the bones as they are drawn: null when no take is there. `lay` is what they are drawn from. */
 export const getup = (
   sort: Sort,
   { fps, takes, cells, starts }: Takes,

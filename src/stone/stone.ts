@@ -20,7 +20,6 @@ const f = (v: number) => v.toFixed(4),
   list = (v: number[]) => `float[${v.length}](${v.map(f).join(", ")})`,
   vec = (v: number[]) => `vec3(${v.map(f).join(", ")})`;
 let asked = false;
-/** Loads the paving once. Until it is here the streets show each pattern's plain colour. */
 export const stonework = async () => {
   if (asked) return;
   asked = true;
@@ -41,7 +40,6 @@ export const stonework = async () => {
   [uStone.value, uStoneForm.value, uStoneParts.value] = [color, form, parts];
   uStoneHere.value = 1;
 };
-/** What a block of ground needs for its paving: the patterns that lie in it and how far each point is inside them. */
 export const pavingOf = (x0: number, y0: number, n: number, step: number) => {
   const { over, side } = zonesIn(x0, y0, n, step);
   return {
@@ -52,7 +50,6 @@ export const pavingOf = (x0: number, y0: number, n: number, step: number) => {
 export const uniforms = { uStone, uStoneForm, uStoneParts, uStoneHere };
 export const vertexHead = "attribute vec4 side; varying vec4 vSide;",
   vertexBody = "vSide = side;";
-/** `stoneOn` says how the paving looks at a place. `edge` is the metres to the side of the way, `slabs` 1 for the ground around houses, `shore` the metres to the water. */
 export const stone = `
 varying vec4 vSide; uniform vec4 uOver; uniform float uStoneHere; uniform highp sampler2DArray uStone; uniform highp sampler2DArray uStoneForm; uniform highp sampler2DArray uStoneParts;
 const float stoneWide[${kinds.length}] = ${list(kinds.map((k) => k.wide))}; const float stoneSize[${kinds.length}] = ${list(kinds.map((k) => (k.wide * k.stone) / SIDE))}; const float stoneMoss[${kinds.length}] = ${list(kinds.map((k) => k.moss))};
@@ -76,6 +73,5 @@ Stone stoneOn(vec2 at, float edge, float slabs, float shore) {
   if (uSeason.x > 0.05) { float lies = smoothstep(0.05, 0.6, uSeason.x) * (1.0 - smoothstep(0.35, 0.6, warmAt(at))); rgb = mix(rgb, vec3(0.74, 0.79, 0.86) * (0.92 + 0.12 * fine), lies * mix(0.35, smoothstep(high - 0.12, high + 0.12, 0.52 + 0.22 * (mid - 0.5) + 0.25 * side1), near)); }
   vec2 n = (form.xy * 2.0 - 1.0 - vec2(0.0039)) * (1.0 - 0.7 * grown); return Stone(rgb, high, transpose(lie) * n, mix(0.92, ${f(rules.rough)} + 0.12 * one, smoothstep(0.4, 0.8, high) * (1.0 - grown)), near);
 }`;
-/** Turns the ground's normal with the stones, and lets water stand between them after rain. Goes after the shared snow and rain. */
 export const relief =
   "if (laying > 0.01) { normal = normalize(normal + (viewMatrix * vec4(laid.lean.x, 0.0, -laid.lean.y, 0.0)).xyz * laying * mix(1.0, smoothstep(0.55, 0.95, ploughed), smoothstep(0.02, 0.3, uSeason.x))); if (uWet > 0.004) { float low1 = (1.0 - smoothstep(0.35, 0.7, laid.high)) * laid.near; float soaked = smoothstep(0.0, 0.5, uWet) * laying * (1.0 - uSeason.x); roughnessFactor = mix(roughnessFactor, mix(0.24, 0.06, low1), soaked); diffuseColor.rgb *= 1.0 - (0.30 + 0.20 * low1) * soaked; } }";

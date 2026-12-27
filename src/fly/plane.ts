@@ -6,10 +6,8 @@ import { kinds, shared } from "../planes/shapes";
 import type { Flyer } from "./flight.ts";
 import { aloft, eased, slope } from "./parts";
 
-/** Red wings and tail on a white hull; the last number says that the wheels are out and the engine runs, see `look.ts`. */
 const RED = new THREE.Color(0xc4281c),
   STATE = 3;
-/** The small high-wing plane of the airport, with him inside. */
 export const plane = async (scene: THREE.Scene, _row: Flyer): Promise<Drawer> => {
   const floor = { value: 0 },
     kind = (await kinds())[2],

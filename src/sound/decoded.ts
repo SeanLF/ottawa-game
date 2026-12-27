@@ -7,7 +7,6 @@ export type End = (() => void) & { update: () => void };
 const START = 2,
   AHEAD = 10,
   TICK = 25;
-/** Tests a fresh element, never the one that is playing. An iPhone says 0.5 at first and goes back to 1 after 4 ms, so it is asked again later. */
 const SETTLES = 60;
 export const keepsVolume = async (own: Pick<HTMLAudioElement, "volume"> = new Audio()): Promise<boolean> => {
   own.volume = 0.5;
@@ -28,7 +27,6 @@ export const canDecode = async (
     return false;
   }
 };
-/** Decodes the air into the music graph, with a bounded lead and a fresh clock after starvation. */
 export const decoded = async (
   ctx: AudioContext,
   address: string,

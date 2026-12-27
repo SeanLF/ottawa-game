@@ -8,25 +8,22 @@ import more from "./streets.json" with { type: "json" };
 import { BED, lines as tracks } from "./railway.ts";
 import { alongside, SLANT } from "./yard.ts";
 
-/** A piece of street of 1893 with the name it had: half its width, and its line. */
 interface Street {
   name: string;
   half: number;
   line: number[];
 }
-/** Two ends and half the width. */
 export type Strip = readonly [ax: number, ay: number, bx: number, by: number, half: number];
 type Test = (x: number, y: number, dx: number, dy: number) => Found | null;
 interface Found {
   name: string;
   off: number;
 }
-/** `near` answers for the streets of 1893 as kerbs() does for those of today. */
 export interface Net {
   near: (x: number, y: number) => Kerb | null;
-  streets: Street[] /** Roads of today that were there. */;
-  kept: Strip[] /** Roads of today that were not there. */;
-  gone: Strip[] /** Streets that are no road today. */;
+  streets: Street[];
+  kept: Strip[];
+  gone: Strip[];
   lost: Strip[];
   stood: (line: readonly number[]) => boolean;
 }
@@ -47,7 +44,6 @@ const strips = (line: readonly number[], half: number): Strip[] => {
   for (let k = 2; k < line.length; k += 2) out.push([line[k - 2], line[k - 1], line[k], line[k + 1], half]);
   return out;
 };
-/** Asks a set of lines whether one of them runs past a place in the same direction, not further off than `most`. */
 const beside = (lines: readonly { name: string; line: readonly number[] }[], most: number): Test => {
   const cells = new Map<string, { name: string; s: Strip }[]>();
   for (const { name, line } of lines)
@@ -83,7 +79,6 @@ const beside = (lines: readonly { name: string; line: readonly number[] }[], mos
     return best;
   };
 };
-/** Cuts a line where the answer of `test` changes between there and not there. One lone answer in between does not cut it. */
 const parted = (line: readonly number[], test: Test): { line: number[]; found: Found | null }[] => {
   const bits: { a: [number, number]; b: [number, number]; of: number; found: Found | null }[] = [];
   for (const [of, [ax, ay, bx, by]] of strips(line, 0).entries()) {
@@ -113,7 +108,6 @@ const parted = (line: readonly number[], test: Test): { line: number[]; found: F
 };
 const long = (line: readonly number[]): number =>
   strips(line, 0).reduce((s, [ax, ay, bx, by]) => s + Math.hypot(bx - ax, by - ay), 0);
-/** Cuts out of a road of today what lies along a track of 1893: it was laid on the old railway later. A street that ran beside the track is drawn as the map of the time has it. Where a road only crosses a track it stays. */
 const offRails = (line: readonly number[], half: number, then: Test): { line: number[]; found: boolean }[] => {
   const bits = parted(line, (x, y, dx, dy) => {
       const off = near(x, y, dx, dy);
@@ -129,13 +123,11 @@ const offRails = (line: readonly number[], half: number, then: Test): { line: nu
       return out;
     }, []);
 };
-/** What of a line is dry land: a street ends at the quay of the canal basin. */
 const ashore = (line: readonly number[]): { line: number[]; found: boolean }[] =>
   parted(line, (x, y) => (quayside(x, y, ENDS) ? { name: "", off: 0 } : null)).map((b) => ({
     line: b.line,
     found: b.found !== null,
   }));
-/** The streets of 1893 out of the roads of today and the map of the time. A street that is on both stays where today's road lies, so that ground, kerbs and tram lines fit. Beyond the town nothing changes: src/old/fields.ts has the roads there. */
 export const netOf = (ways: readonly (readonly number[])[]): Net => {
   if (bygone.net) return bygone.net;
   const then = [

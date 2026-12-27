@@ -57,9 +57,7 @@ const box = (x0: number, y0: number, x1: number, y1: number): Room => {
     shut: false,
   };
 };
-/** How much floor there is for each thing. What covers more than a square metre counts for each metre that it covers. */
 const share = (r: Room, puts: readonly Put[]): number => r.area / puts.reduce((n, p) => n + Math.max(1, p.w * p.d), 0);
-/** The widest bare spot of a floor, apart from the doorway: how far it is to the nearest thing, wall or window. */
 const bare = (r: Room, puts: readonly Put[], gates: readonly Point[]): { most: number; at: Point } => {
   const ring = r.floor.flatMap((p) => p.outer),
     xs = ring.map((p) => p[0]),

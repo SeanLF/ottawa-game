@@ -1,8 +1,4 @@
 // @ts-nocheck
-/**
- * Pidaban ("dawn"), the footbridge of 2025 from Major's Hill Park over the way to Alexandra Bridge to Kiweki Point, by Patkau Architects: a slender curved deck of 104 m on a box of steel, with rails of flat bars that lean outwards more and less along the way.
- * Line and width from OpenStreetMap, shapes after photos by zzptichka of 19 November 2026 (Fotoshi, CC BY 4.0) and one from the air by Harleyd613 (Wikimedia Commons, CC BY-SA 4.0). Where its two pairs of legs stand is a guess: clear of the streets below. The drawings by Jay Odjick on them are not shown, because no open photo of them was found.
- */
 import { readFileSync } from "node:fs";
 import { band, lengths, penOf, sideways } from "./bands.ts";
 
@@ -70,7 +66,6 @@ const under = ([x, y]) => {
   );
   return k;
 };
-/** Outlines round the feet of the legs. */
 export const WALLS = LEGS.map(([x, y]) => [
   [x - 1.5, y - 1.5],
   [x + 1.5, y - 1.5],
@@ -102,7 +97,6 @@ export const pidaban = (s, x, y, detail) => {
     strip(e * (HALF - 0.02), 0, e * (HALF - 0.02), 0.14, [-e, 0], "plaster", KERB);
     strip(e * (HALF + 0.24), -0.34, e * (HALF + 0.24), 0.14, [e, 0], "plaster", KERB);
     strip(e * (HALF + 0.24), -0.34, e * 1.25, -1.25, [e, -2], "plaster", STEEL);
-    /** The lean of the rail swings from nearly upright to well outwards and back. */
     const lean = (u) => e * (0.12 + 0.3 * Math.sin((u / long) * Math.PI * (e > 0 ? 1 : 1.6)) ** 2),
       rail = (u, z) => {
         const k = Math.min(last - 1, Math.max(0, far.findIndex((v) => v > u) - 1)),
@@ -173,7 +167,6 @@ export const pidaban = (s, x, y, detail) => {
       }
     s.bar([leg[0], leg[1], low - 0.4], [leg[0], leg[1], foot[k] + 0.28], 2.3, "concrete", [...n[k], 0], 2.0, KERB);
   }
-  /** Both ends rest on a wall of concrete in the slope. */
   const high = foot.map((v, k) => line[k][2] - v > 1.9);
   for (const k of [high.indexOf(true), high.lastIndexOf(true)])
     band(s, [at(k, -HALF - 0.2, -0.3), at(k, HALF + 0.2, -0.3)], [-0.5, 0.5], [-4.5, 0], "concrete", KERB);

@@ -31,7 +31,6 @@ const box = (
   const g = soft(x, y, z, r).translate(ax, ay, az);
   return toned(g.index ? g.toNonIndexed() : g, tone);
 };
-/** A first-aid tin: green with a white cross on the lid and on the front. */
 const aid = (): THREE.BufferGeometry =>
   mergeGeometries([
     box(0.34, 0.15, 0.24, [0, 0.075, 0], GREEN, 0.02),
@@ -40,7 +39,6 @@ const aid = (): THREE.BufferGeometry =>
     box(0.1, 0.034, 0.006, [0, 0.075, 0.121], WHITE, 0.002),
     box(0.034, 0.1, 0.006, [0, 0.075, 0.121], WHITE, 0.002),
   ]);
-/** A steel box for rounds, open, with the brass in it to be seen. */
 const rounds = (): THREE.BufferGeometry =>
   mergeGeometries([
     box(0.32, 0.18, 0.17, [0, 0.09, 0], OLIVE, 0.012),
@@ -61,7 +59,6 @@ const crate = (): THREE.BufferGeometry =>
     box(0.16, 0.013, 0.048, [0, 0.316, 0], WHITE),
     box(0.048, 0.013, 0.16, [0, 0.316, 0], WHITE),
   ]);
-/** What some of them leave on the ground: two boxes and a ring each stands in, one draw call for each visible kind and one for the rings and none while there is nothing. */
 export const tins = (scene: THREE.Scene, stays: number) => {
   const paint = patch(
       new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55 }),

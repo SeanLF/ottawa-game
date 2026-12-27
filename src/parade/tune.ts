@@ -5,7 +5,6 @@ import { type From, level } from "../sound/recorded.ts";
 import { enter, leave, type Voice } from "../sound/voices.ts";
 import { pieces, type Piece } from "./ranks.ts";
 
-/** Plays the recordings of the band from the place where the band is in them, so that a foot comes down with the beat however late he arrives. */
 const LOUD = { loud: 0.55, reach: 30 },
   AIR = 90,
   CLEAR = 20000,
@@ -57,7 +56,6 @@ export const tunes = () => {
     s.start(0, Math.min(at, wave.duration - 0.01));
     on = { piece, zero: c.currentTime - at, s, air, gain, pan, voice };
   };
-  /** Says how many seconds the music is ahead of the band, or null when nothing sounds: the band goes by the music. */
   return (
     list: readonly Piece[],
     now: { piece: number; into: number; plays: boolean },

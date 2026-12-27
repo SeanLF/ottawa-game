@@ -11,7 +11,6 @@ const all: Spiral[] = [],
     metalness: 0.25,
     side: THREE.DoubleSide,
   });
-/** The step of a winding stair under feet at this height, or null. Those of today were not there in the 1890s. */
 export const spiralAt = (x: number, y: number, z: number): number | null => {
   if (all.length && !past())
     for (const s of all) {

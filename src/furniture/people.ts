@@ -31,7 +31,6 @@ const CURLS: readonly (readonly [x: number, y: number, z: number])[] = [
   [0.095, 1.66, 0.05],
   [0, 1.66, -0.01],
 ];
-/** Terry Fox as he pushes off from his artificial right leg: the tapered socket with its strap, the knee block, the flat shank, sock and shoe. The face is left plain. */
 const terry_fox = (fine: boolean): BufferGeometry => {
   const made = (dye: string, near: boolean, ...beads: Bead[]) =>
       limb(
@@ -123,7 +122,6 @@ const terry_fox = (fine: boolean): BufferGeometry => {
     made(SKIN, false, [0.25, 1.03, 0.18, 0.05], [0.22, 1.03, 0.25, 0.046]),
   ]);
 };
-/** Two young people on a bench, arm in arm; the other half of the bench is free. */
 const secret_bench = (fine: boolean): BufferGeometry => {
   const part = (...beads: Bead[]) => limb(beads, GREEN, fine),
     plank = (size: [number, number, number], at: [number, number, number]) => block(size, at, GREEN);

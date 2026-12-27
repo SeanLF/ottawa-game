@@ -21,7 +21,6 @@ const hides = (name: string): void => {
   const e = live.get(name);
   if (e && e.style.opacity !== "0") e.style.opacity = "0";
 };
-/** Puts the marks of the fight where they belong on the screen, straight on their elements. */
 export const marks = (camera: THREE.PerspectiveCamera) => {
   const seen = (p: Point): { x: number; y: number; far: number } | null => {
     at.set(p.x, p.z, -p.y).applyMatrix4(camera.matrixWorldInverse);
@@ -38,7 +37,7 @@ export const marks = (camera: THREE.PerspectiveCamera) => {
       missile,
       far,
     }: {
-      aim: Point /** What he locks, and how far that is. */;
+      aim: Point;
       target: Point | null;
       share: number;
       missile: Point | null;
@@ -60,7 +59,6 @@ export const marks = (camera: THREE.PerspectiveCamera) => {
         hides("duel arrow");
         return;
       }
-      /** What is behind him comes in at the lower edge. */
       at.set(missile.x, missile.z, -missile.y).applyMatrix4(camera.matrixWorldInverse);
       const a = Math.atan2(at.y - Math.max(0, at.z) * 0.5, at.x),
         r = Math.min(innerWidth, innerHeight) * RING,

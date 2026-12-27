@@ -1,15 +1,10 @@
 // @ts-nocheck
-/**
- * Memorial to the Victims of Communism, Canada, a Land of Refuge, 2024, by Paul Raff Studio: two bent walls of upright fins with rows of bronze rods, each rod pointing to a place of the sun, and a low slab of stone beside them.
- * Lines of the walls and of the slab from the map, 21 m long and up to 4 m high after canada.ca; the lean of the rods from photos on Wikimedia Commons (Ahunt, CC0). The slab carries no words here: the photos do not show them.
- */
 import { frameOf, pen } from "./classic.ts";
 
 const BRONZE = [0.082, 0.068, 0.057],
   FRAME = [0.05, 0.043, 0.037],
   ROWS = 14,
   STEP = 0.285;
-/** Each wall from its low end to its high end: its line, the ground under it and its height along it. */
 const ARCS = [
   {
     line: [
@@ -96,7 +91,6 @@ export const refuge = (s, x, y, detail) => {
           ],
         );
       d.face([at(a, -0.08, top), at(b, -0.08, top), at(b, 0.08, top), at(a, 0.08, top)], [0, 0, 1], "bronze", FRAME);
-      /** The rods of one row lie side by side as a bent sheet through the wall: down on one side, up on the other. */
       for (let r = 1; r < ROWS; r += detail ? 1 : 3) {
         if (r * STEP > top - 0.05) continue;
         const lean = (u) => {

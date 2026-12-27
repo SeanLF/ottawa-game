@@ -6,7 +6,6 @@ export interface Crowd {
 }
 const NEAR = 2,
   BODY = 0.24;
-/** The people who walk on his floor and are close enough to stop him; `out` is filled and given back, because this is asked in every frame. */
 export const walkersNear = (
   crowds: readonly Crowd[],
   level: number,

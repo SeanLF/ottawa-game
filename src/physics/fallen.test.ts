@@ -20,7 +20,6 @@ interface Says {
   pace?: number;
   row?: number;
 }
-/** One take: he lies for a picture and stands in the second, a second later. */
 const takes = takesFrom(
   "Male_Adult",
   { fps: 1, takes: { back: { first: 0, count: 2, lies: 0 } } },

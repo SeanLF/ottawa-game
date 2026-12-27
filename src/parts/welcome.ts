@@ -94,7 +94,6 @@ export const welcome = (s, x, y, fine) => {
         );
       s.bar([a[0], a[1], a[2]], [b[0], b[1], b[2]], 2.1, "granite", [0, 0, 1], 0.28, trim);
     });
-  // Two shallow segmental arches, extrados filled to the coping; glazed doors stay closed.
   const openings = [
     [1, 5.4],
     [7.55, 10.65],
@@ -134,7 +133,6 @@ export const welcome = (s, x, y, fine) => {
       );
       s.bar(at(p, 0.91, head(p)), at(q, 0.91, head(q)), 0.34, "granite", [0, 0, 1], 0.24, trim);
     }
-    // Recessed lit vestibule, with clear glazing and a bright back wall.
     d.face(
       [at(u, -1.8, 81), at(v, -1.8, 81), at(v, -1.8, 84.5), at(u, -1.8, 84.5)],
       normal,
@@ -192,7 +190,6 @@ export const welcome = (s, x, y, fine) => {
       s.bar(at(p, 0.96, 81.15), at(p, 0.96, 83.55), 0.065, "bronze", [0, 0, 1], 0.065, bronze);
     s.bar(at(u, 0.97, 83.45), at(v, 0.97, 83.45), 0.1, "bronze", [0, 0, 1], 0.1, bronze);
   }
-  // Unadorned round bastion with stone bands, no crest.
   d.turned(
     [-305, 389.7],
     [
@@ -208,7 +205,6 @@ export const welcome = (s, x, y, fine) => {
     "masonry:3",
     stone,
   );
-  // The accessible south-east approach and adjacent low stone wall.
 
   standing(
     d,
@@ -236,7 +232,6 @@ export const welcome = (s, x, y, fine) => {
         word(text, 0.2),
         false,
       );
-  // Recessed warm glazing uses the established night-emissive pane look.
   for (const u of [0.6, 6.4, 11.2])
     d.face(
       [at(u - 0.12, 0.94, 82.4), at(u + 0.12, 0.94, 82.4), at(u + 0.12, 0.94, 83.2), at(u - 0.12, 0.94, 83.2)],

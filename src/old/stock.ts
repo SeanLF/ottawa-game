@@ -6,24 +6,19 @@ import stock from "./stock.json" with { type: "json" };
 import { boards } from "./trades.ts";
 
 export type Use = "shop" | "home" | "hall" | "church" | "tower" | "barn" | "back";
-/** A piece of ground for one house: its front from a to b with the street on the right, and how far it reaches back. */
 export interface Plot {
   a: Spot;
   b: Spot;
   deep: number;
   use: Use;
-  seed: number /** Which kind of house, 0 to 1: neighbours lie far apart. */;
+  seed: number;
   like: number;
 }
-/** Where chimneys stand on a house: metres along its front, metres behind it, and how high over its base they reach. */
 export type Stack = readonly [along: number, behind: number, top: number];
 const proven = new Set(Object.keys(lasting.stood).map(Number));
-/** Did a building of today stand in 1893? Only one that is proven, see src/old/lasting.ts. */
 export const stood = (own: number): boolean => proven.has(own);
-/** A landmark that is not there in the 1890s. Those without a footprint of their own, such as a statue or a station door, go unless they are named. */
 export const missing = ({ own, file }: { own: readonly number[]; file: string }): boolean =>
   own.length ? !own.some(stood) : !stock.stands.some((s) => file.endsWith(s));
-/** Is a place on a plot, `less` metres inside its edge? */
 export const on = ({ a, b, deep }: Plot, x: number, y: number, less = 0): boolean => {
   const l = Math.hypot(b[0] - a[0], b[1] - a[1]),
     ux = (b[0] - a[0]) / l,
@@ -83,7 +78,6 @@ const fronts = (wide: number, tone: string, dice: number): Unit[] => {
         : [up, shop("middle")]
       : [shop(wide > 5 ? "middle" : dice < 0.5 ? "left" : "right")];
 };
-/** The house for a plot, as src/houses reads one off a photograph, with its height and its chimneys. */
 export const houseOf = ({ a, b, deep, use, seed, like }: Plot): { row: Row; top: number; stacks: Stack[] } => {
   const wide = Math.hypot(b[0] - a[0], b[1] - a[1]),
     model = byMany(models[use], like),
@@ -133,13 +127,11 @@ export const houseOf = ({ a, b, deep, use, seed, like }: Plot): { row: Row; top:
     );
   return { row, top, stacks };
 };
-/** An invented shop: the words on its board and its trade. */
 export const shopOf = (seed: number): { name: string; sort: string } => {
   const who = one(stock.names.of, roll(seed, 42)),
     { what, sort } = one(boards, roll(seed, 41));
   return { name: roll(seed, 44) < 0.7 ? `${who}  ${what}` : what, sort };
 };
-/** The four walls of a house on its plot, eight numbers a piece as the city data has them. */
 export const wallsOf = ({ a, b, deep }: Plot): [Spot, Spot][] => {
   const l = Math.hypot(b[0] - a[0], b[1] - a[1]),
     nx = -((b[1] - a[1]) / l) * deep,

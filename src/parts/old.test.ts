@@ -57,7 +57,6 @@ test("every kind of tower top reaches its height, near and far, and the foot goe
       );
     }
 });
-/** Triangles whose winding and normal disagree: the skin turns their normal round, so they are lit from the wrong side. */
 const turned = ({ at, up, index }: ReturnType<typeof sheet>["heap"]["solid"]) => {
   let bad = 0;
   for (let k = 0; k < index.length; k += 3) {

@@ -22,7 +22,6 @@ const near = ([ax, ay, bx, by]: Segment, x: number, y: number): number => {
 };
 const BODY = 0.42,
   STEP = 0.2;
-/** Whether he gets from one place of a floor to another without leaving it. */
 const walks = (plan: Plan, level: number, from: Point, to: Point): boolean => {
   const { edges, ground, ramp, story } = rules(plan),
     z = story(level).floor,

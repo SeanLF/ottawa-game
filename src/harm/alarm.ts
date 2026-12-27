@@ -9,7 +9,6 @@ import { rings, tells } from "./ringing.ts";
 import { standing } from "./standing";
 
 const SEEN = 200;
-/** Breaking windows, and the alarms of parked cars: all lamps flash, and the horn sounds until it gives up. Nothing is made before the first one goes off. */
 export const alarms = (scene: THREE.Scene) => {
   const noise = horns(),
     kept = recorded(sounds()),

@@ -15,7 +15,6 @@ const when = z.strictObject({
   unless: z.array(what).min(1).optional(),
   months: z.array(z.number().int().min(1).max(12)).min(1).optional(),
   hours: z.tuple([z.number().min(0).max(24), z.number().min(0).max(24)]).optional(),
-  /** Where it can be won. What names a phone or a pickup truck has no place in the 1890s. */
   cities: z.array(z.enum(STYLES)).min(1).optional(),
 });
 export const row = z.strictObject({
@@ -23,7 +22,7 @@ export const row = z.strictObject({
   group: z.enum(["Trouble", "Getting around", "Places and weather", "Accidents", "Games", "Small things"]),
   symbol: z.string().min(1),
   title: z.string().min(1).max(44),
-  /** What he did for it, plainly. */ did: z.string().min(1).max(48),
+  did: z.string().min(1).max(48),
   line: z.string().min(1).max(215),
   reward: z.string().min(1).max(95),
   rare: z.enum(["common", "rare", "very rare"]),
@@ -42,9 +41,7 @@ export const shape = z.object({
   met: z.array(z.string()).optional(),
   won: z.record(z.string(), z.number()).default({}),
   had: z.record(z.string(), progress).default({}),
-  /** Which of them he has heard as they are told now: an old one is told once more. */ told: z
-    .array(z.string())
-    .default([]),
+  told: z.array(z.string()).default([]),
 });
 export type Kept = z.infer<typeof shape>;
 export interface Going {
@@ -52,7 +49,6 @@ export interface Going {
   times: Readonly<Record<string, readonly number[]>>;
 }
 
-/** Another tab may have won something in the meantime; the first time counts. */
 export const both = (mine: Kept, theirs: Kept): Kept => {
   const won = { ...mine.won };
   for (const [id, at] of Object.entries(theirs.won)) won[id] = Math.min(at, won[id] ?? Infinity);
@@ -72,12 +68,10 @@ export const counts = (w: When, e: Event, now: Now): boolean =>
   (!w.months || w.months.includes(now.month)) &&
   (!w.hours || during(w.hours, now.hour)) &&
   (!w.cities || among(w.cities, now.city));
-/** Made for one city alone. */
 const own = ({ cities }: When): boolean => cities?.length === 1;
 const without = <T>(all: Readonly<Record<string, T>>, id: string): Record<string, T> =>
   Object.fromEntries(Object.entries(all).filter(([k]) => k !== id));
 const NONE = { n: 0, sum: 0, kinds: [] as string[] };
-/** How far he is with one that asks for more than one thing, in what is counted and how many of it. What must happen within a short time says nothing. */
 export const far = ({ id, when: w }: Feat, { had }: Kept): { have: number; of: number; metres: boolean } | null => {
   if (w.within !== undefined) return null;
   const { n, sum, kinds } = had[id] ?? NONE;

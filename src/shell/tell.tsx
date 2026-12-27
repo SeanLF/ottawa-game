@@ -71,10 +71,8 @@ const Dot = ({ id, wish }: { id: string; wish: Told }) => {
     </div>
   );
 };
-/** Asked here by its own name, because only then does the build leave the list out of the public page: its licence does not let it go out. */
 declare const __PUBLIC__: boolean;
 let words: readonly string[] = [];
-/** The words for the one he types: the place at the pin, his own from earlier notes, and the common ones. */
 const useOffers = (draft: string, names: readonly string[], on: boolean) => {
   const [known, setKnown] = useState(words),
     [at, move] = useState(0),
@@ -110,7 +108,6 @@ const Offers = ({ list, at }: { list: readonly string[]; at: number }) => (
     {list.length > 1 && <Cue action="another" className="size-6" />}
   </div>
 );
-/** What somebody sent from this browser: the way back to each place, and a way to take a note back. */
 const Mine = () => {
   const all = useSyncExternalStore(gone.on, gone.get),
     [wrong, tellWrong] = useState("");
@@ -157,7 +154,6 @@ const Mine = () => {
     </details>
   );
 };
-/** What a visitor of the public page may add. He can read the details before they go anywhere, in a box of their own, so that the form keeps its size. */
 const Extras = ({ send }: { send: () => void }) => {
   const { name, adds } = useSyncExternalStore(tell.on, tell.get),
     [words, tellWords] = useState("");
@@ -368,8 +364,7 @@ export const Tell = () => {
     wheel = useView("wheel"),
     sheet = useView("sheet"),
     sizing = useView("sizing"),
-    /** The pins of earlier notes show only while he writes one: then he sees what is asked already. */ covered =
-      map === "large" || wheel !== null || sheet !== "none" || sizing;
+    covered = map === "large" || wheel !== null || sheet !== "none" || sizing;
   const { open, draft, sent } = useSyncExternalStore(tell.on, tell.get),
     rests = !open && draft.trim() !== "",
     city = useSyncExternalStore(live.on, live.get),

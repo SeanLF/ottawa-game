@@ -30,7 +30,6 @@ interface Seen {
   near: number;
   far: number;
 }
-/** So many seconds of it, with the nearest and the farthest of those that see him in the last third. */
 const run = (
   secs: number,
   who: (t: number) => Him,

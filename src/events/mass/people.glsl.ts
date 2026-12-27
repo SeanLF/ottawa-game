@@ -3,7 +3,6 @@ import { DYES, LEAST, LOW, ROOM, SPARSEST, STEP, WAYS } from "./look.ts";
 
 const f = (v: number): string => v.toFixed(4),
   rgb = (hex: number): string => `vec3(${[16, 8, 0].map((s) => f((((hex >> s) & 255) / 255) ** 2.2)).join(", ")})`;
-/** Where somebody of the crowd stands just now, and whether another drawing has him: within `uHim.z` metres the finer figure, within `uHim.w` one of our people. In all three he makes room for the visitor and for the lens behind him, as `aside` in look.ts does. */
 export const PLACE = `attribute vec4 who; uniform vec2 uFrom; uniform vec4 uHim;
 vec2 asideOf(vec2 p, vec2 from) { vec2 d = p - from; float far = length(d); return far >= ${f(ROOM)} || far < 0.0001 ? p : from + d * (${f(LEAST)} + far * ${f(1 - LEAST / ROOM)}) / far; }
 vec2 placeOf(out float ground, out bool real) {
@@ -18,7 +17,6 @@ vec2 placeOf(out float ground, out bool real) {
   p = asideOf(p, uHim.xy);
   return abs(cameraPosition.y - ground - 1.6) < 1.6 ? asideOf(p, vec2(cameraPosition.x, -cameraPosition.z)) : p;
 }`;
-/** Everybody stands, and now and then waves the flag, claps or throws both arms up; together with those round him, and more of them while there is something to see. */
 export const HEAD = `attribute vec3 one; attribute vec3 two; attribute vec3 claps; attribute vec3 both; attribute vec3 films; attribute vec4 bent; attribute vec2 spot; attribute vec2 rest; attribute vec4 dye;
 uniform vec3 uShow; uniform float uCheer; uniform float uWhole;
 varying vec2 vSpot; varying vec2 vRest; varying vec3 vDye; flat varying vec4 vSay;
@@ -56,7 +54,6 @@ export const PAINT = `uniform sampler2D uSheet;
 ${PALE} varying vec2 vSpot; varying vec2 vRest; varying vec3 vDye; flat varying vec4 vSay;
 const vec3 DYES[${DYES.length}] = vec3[${DYES.length}](${DYES.map(rgb).join(", ")});
 ${LEAFED}`;
-/** The shirts are cut as in SWIM of src/people/clothes.ts, so that somebody looks the same when he comes close and is drawn as one of our people. */
 export const COLOUR = `
 const vec3 RED1 = vec3(0.56, 0.008, 0.014), WHITE1 = vec3(0.84, 0.83, 0.80);
 if (vSay.w > 4.5) diffuseColor.rgb = abs(vRest.x - 0.5) > 0.36 || leafAt(vec2((vRest.x - 0.5) * 27.0, 11.5 - (vRest.y - 0.5) * 37.0)) ? RED1 : WHITE1;

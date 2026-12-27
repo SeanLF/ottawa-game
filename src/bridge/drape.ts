@@ -61,7 +61,6 @@ const area = (s: Spot[]) =>
       return sum + p[0] * q[1] - q[0] * p[1];
     }, 0),
   ) / 2;
-/** Cuts a shape along the lines of the ground mesh, so that every part lies on one of its triangles. */
 export const along = (shape: Spot[]): Spot[][] =>
   [(p: Spot) => p[0], (p: Spot) => p[1], (p: Spot) => p[0] + p[1]].reduce<Spot[][]>(
     (parts, rule) =>
@@ -78,7 +77,6 @@ export const along = (shape: Spot[]): Spot[][] =>
       }),
     [shape],
   );
-/** Height of the ground as its mesh draws it: two flat triangles to a square, not a curved one. Past the edge the last triangle goes on. */
 export const facet = (G: ArrayLike<number>, n: number, x: number, y: number): number => {
   const u = x / STEP,
     v = y / STEP,

@@ -12,26 +12,25 @@ export interface Flyer extends At {
   vx: number;
   vy: number;
   vz: number;
-  face: number /** Its own place on the ring round him, as an angle. */;
+  face: number;
   ring: number;
-  sees: boolean /** Seconds until it looks again. */;
-  looks: number /** When it shoots next. */;
-  fires: number /** It is called back. */;
-  home: boolean /** Since when it falls, and since when it lies there broken. */;
+  sees: boolean;
+  looks: number;
+  fires: number;
+  home: boolean;
   fell: number | null;
   lies: number | null;
 }
 export interface Him extends At {
   vx: number;
-  vy: number /** None in a city without drones, near the War Memorial, or when he is caught. */;
-  leaves: number /** So high over the ground. */;
-  lift: number /** Indoors or under a roof. */;
-  covered: boolean /** The share of the distance from which he is noticed, less than 1 when he crouches. */;
-  seen?: number /** The share of the shots that would meet him, less than 1 when he is low. */;
-  hit?: number /** Whether a wall, a car or a thing of the street stops a shot from there at that part of him. */;
+  vy: number;
+  leaves: number;
+  lift: number;
+  covered: boolean;
+  seen?: number;
+  hit?: number;
   hides?: (from: At, part: Part) => boolean;
 }
-/** `up`: since when he is high enough for them. `seen` and `last`: when and where one of them saw him last. */
 export interface Hunt {
   up: number | null;
   called: boolean;
@@ -42,14 +41,13 @@ export interface Hunt {
   all: readonly Flyer[];
 }
 export const NONE: Hunt = { up: null, called: false, seen: 0, last: { x: 0, y: 0, z: 0 }, next: 0, made: 0, all: [] };
-/** How high the highest thing at a place is: the ground, or the roof on it. */
 export type Top = (x: number, y: number) => number;
 const LOOKS = 0.25,
   PACE = 3,
   HEAD = 1.2,
   TURNS = 0.16,
   ROUND = Math.PI * 2,
-  /** So much higher than he it flies, and how high over a roof. */ RISES = 3.6,
+  RISES = 3.6,
   CLEAR = 2,
   OVER = 10.5,
   WIDE = 20,
@@ -58,14 +56,12 @@ const LOOKS = 0.25,
   BESIDE = [0, 0.5, -0.5, 1, -1, 1.6, -1.6, 2.4, -2.4];
 export const paceAt = (leaves: number): number => rules.pace + rules.more * leaves;
 const off = (a: At, b: At): number => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
-/** No roof stands between the two. */
 export const clear = (a: At, b: At, top: Top): boolean => {
   const n = Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / PACE);
   for (let k = 1; k < n; k += 1)
     if (top(a.x + ((b.x - a.x) * k) / n, a.y + ((b.y - a.y) * k) / n) > a.z + ((b.z - a.z) * k) / n) return false;
   return true;
 };
-/** Its place on the ring, the next free one beside it, or right over him where houses stand all round. */
 const slot = (d: Flyer, him: Him, top: Top): At => {
   const wide = (rules.near + rules.far) / 2 - 0.5;
   for (const by of BESIDE) {
@@ -74,7 +70,6 @@ const slot = (d: Flyer, him: Him, top: Top): At => {
   }
   return { x: him.x, y: him.y, z: him.z + OVER };
 };
-/** Without him in view it circles over the place where he was. */
 const goal = (d: Flyer, him: Him, last: At, top: Top): At => {
   if (d.home) return { x: d.x + (d.x - last.x || 1) * 9, y: d.y + (d.y - last.y) * 9, z: d.z + 40 };
   if (d.sees) return slot(d, him, top);
@@ -88,8 +83,7 @@ const flown = (d: Flyer, him: Him, last: At, top: Top, dt: number): Flyer => {
     to = goal(d, him, last, top),
     fast = Math.hypot(him.vx, him.vy),
     far = Math.hypot(d.x - him.x, d.y - him.y) || 1,
-    /** Whoever darts at it can reach it with a bat. */ meets =
-      far < rules.near - 1 && (him.vx * (d.x - him.x) + him.vy * (d.y - him.y)) / far > fast * 0.7,
+    meets = far < rules.near - 1 && (him.vx * (d.x - him.x) + him.vy * (d.y - him.y)) / far > fast * 0.7,
     with2 = d.sees && !d.home && !meets ? 1 : 0;
   let wx = (to.x - d.x) * PULLS + him.vx * with2,
     wy = (to.y - d.y) * PULLS + him.vy * with2,
@@ -149,7 +143,6 @@ const fallen = (d: Flyer, top: Top, t: number, dt: number): Flyer => {
     ? { ...d, x, y, z, vz, ...(stops && { vx: 0, vy: 0 }) }
     : { ...d, x, y, z: low, vx: 0, vy: 0, vz: 0, lies: t };
 };
-/** One goes down, thrown the way the blow went, and nobody sends another at once. Whatever it falls on is not hurt. */
 export const downed = (h: Hunt, id: number, way: { x: number; y: number }, push: number, t: number): Hunt => ({
   ...h,
   next: Math.max(h.next, t + rules.again),
@@ -166,7 +159,6 @@ export const downed = (h: Hunt, id: number, way: { x: number; y: number }, push:
       : d,
   ),
 });
-/** The police in the air, one step on: who comes, who sees him, who shoots and who is gone. */
 export const hunted = (
   h: Hunt,
   him: Him,

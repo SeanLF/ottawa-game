@@ -20,7 +20,7 @@ import { type Blade, type BladeId, couched, dealt, frameAt, heavy, lands, STILL,
 import { body } from "./body";
 import { shapes, stuff } from "./shapes";
 
-const /** Seconds after the last thrust before a lance goes up again, and how long it takes to lower it. */ RESTS = 1.2,
+const RESTS = 1.2,
   LOWERS = 0.35,
   EYES = 0.6,
   EARLY = 0.3,
@@ -29,14 +29,13 @@ const /** Seconds after the last thrust before a lance goes up again, and how lo
   HIPS = -0.42,
   KICK = 0.02,
   KICKS = 0.055,
-  /** How near a window has to be to break, and what a blow is to the metal, as metres a second of a crash. */ BREAKS = 0.35,
+  BREAKS = 0.35,
   DINTS = 3.4,
-  /** Below his chest, where a blow at nothing still finds a bin. */ LOWER = 0.55;
+  LOWER = 0.55;
 const bearing = (x: number, y: number) => ({
   left: Math.sin(Math.atan2(y - me.y, x - me.x) - me.look),
   far: Math.hypot(x - me.x, y - me.y),
 });
-/** Something he swings. It has the same outside as a gun, so the rack does not mind which one it holds. */
 export const club = async <T extends Body>(
   view: View,
   make: Blade & { id: BladeId },
@@ -47,7 +46,7 @@ export const club = async <T extends Body>(
   bleeds: (body: T) => boolean = () => false,
 ) => {
   let thrust = 0,
-    /** Like the Musical Ride: upright at a walk, and low from the pace at which its point meets somebody. */ stands = 1;
+    stands = 1;
   const own = await body(view.scene, shapes[make.id](), stuff(), make.hands === 2 ? [1, 1] : [0.45, 1], () =>
       make.low && hold.mount ? { thrust, stands: stands * stands * (3 - 2 * stands) } : null,
     ),
@@ -90,7 +89,6 @@ export const club = async <T extends Body>(
     }
     view.seize(on ? grab : null);
   };
-  /** The blow lands: on people, else on what stands before him. */
   const strikesNow = (targets: readonly T[], pierced: readonly T[] | null = null): void => {
     const now = pierced ? make : dealt(make, stroke);
     camera.getWorldDirection(way);
@@ -212,7 +210,6 @@ export const club = async <T extends Body>(
       if (up) {
         if (pad && !held) pressed = t;
         let jumps = false;
-        /** On his belly he has no room for it. */
         const flat = crouched().flat;
         if (flat) {
           pressed = -9;
@@ -228,7 +225,6 @@ export const club = async <T extends Body>(
           }
         }
         if (lands(stroke, dealt(make, stroke), time, t)) strikesNow(targets);
-        /** On a ride the other hand stays on the bar or the reins. */
         const tail = make.hands === 1 || hold.mount ? "-one" : "",
           ready = own.table.acts[`ready${tail}`],
           act = own.table.acts[`${stroke.how}${tail}`],

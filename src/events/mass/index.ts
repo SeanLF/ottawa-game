@@ -14,23 +14,20 @@ const HOME = "/models/feasts",
   FIGURES = "figures-2",
   PLACES = "places-2",
   STRIDE = 4;
-/** From these distances on, in metres, a square is drawn with the next plainer figures; and how far it is drawn at all. */
 const PLAINER = spare ? tablet.crowdPlainer : [5, 24, 66],
   WHOLE = spare ? tablet.crowdWhole : 1e9,
   FARTHEST = 1500,
   ROUND = 14,
   STEADY = 1.5;
-/** Within `RING` metres each has the finest figure and the whole picture of its person. So many of the nearest that he sees, not farther off than `BESIDE`, are our real people. Who is near is looked up now and then. */
 const RING = spare ? tablet.crowdRing : 9,
   REAL = spare ? tablet.crowdReal : 80,
   BESIDE = spare ? tablet.crowdBeside : 7,
   AHEAD = 1.2,
   MOST = 90,
   LOOKS = 0.2,
-  /** What he sees at his sides: from so far behind the lens, the cosine of half the angle. */ BACK = 1,
+  BACK = 1,
   SIDE = 0.45,
-  /** Between two amounts of people nobody notices the step. */ FINER = 48;
-/** Somebody of the crowd near enough to be one of our people: where he stands now, and what he looks like. */
+  FINER = 48;
 export interface Close extends Guest {
   seed: number;
   body: string;
@@ -65,7 +62,6 @@ const NAMES = {
   _rest: "rest",
   _dye: "dye",
 } as const;
-/** The sea of red on Canada Day: tens of thousands on the squares, streets and lawns of areas.json. Where each of them stands and how he looks lies in one table; everything he does is done by the chip. */
 export const mass = async (scene: THREE.Object3D, camera: THREE.PerspectiveCamera) => {
   const [table, figures, sheet] = await Promise.all([
     fetch(`${HOME}/${PLACES}.bin`).then((r) => {
@@ -163,7 +159,6 @@ export const mass = async (scene: THREE.Object3D, camera: THREE.PerspectiveCamer
         defines: { SHADE: "" },
         uniforms: { ...own, uNight: uni.uNight },
         vertexShader: `varying vec2 p; varying float far2; ${PLACE}\nvoid main() { float ground; bool real; vec2 at = placeOf(ground, real); p = position.xz * 2.0; far2 = smoothstep(18.0, 70.0, distance(cameraPosition, vec3(at.x, ground, -at.y))); float wide = 1.15 + 0.75 * far2; gl_Position = real ? vec4(0.0, 0.0, 2.0, 1.0) : projectionMatrix * viewMatrix * vec4(at.x + position.x * wide - 0.12, ground + 0.03, -at.y + position.z * wide - 0.14, 1.0); }`,
-        /** From far off nobody sees the ground between people who stand close, only the dark between them and the red that shines on it. */
         fragmentShader:
           "uniform float uNight; varying vec2 p; varying float far2; void main() { gl_FragColor = vec4(vec3(0.045, 0.008, 0.007) * far2 * (1.0 - uNight), (0.5 + 0.35 * far2) * (1.0 - 0.5 * uNight) * (1.0 - smoothstep(0.25, 1.0, length(p)))); }",
       }),
@@ -194,7 +189,6 @@ export const mass = async (scene: THREE.Object3D, camera: THREE.PerspectiveCamer
   };
   const shown = (s: Square, b: number): number => Math.ceil(s.many[b] * shares[s.area]),
     drawnOf = (s: Square, b: number): number => Math.ceil(shown(s, b) * s.part);
-  /** Which squares he can see, and how plain; the lists are written again only when that changes. */
   const looks = (fresh: boolean): boolean => {
     let changed = fresh;
     view.setFromProjectionMatrix(eye.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
@@ -247,7 +241,6 @@ export const mass = async (scene: THREE.Object3D, camera: THREE.PerspectiveCamer
     });
     send(spots, shades);
   };
-  /** Writes the list of the finest figures, and tells how far round him our real people stand. */
   const nears = (): number => {
     close = [];
     for (const s of squares) {
@@ -293,7 +286,6 @@ export const mass = async (scene: THREE.Object3D, camera: THREE.PerspectiveCamer
     });
     return Math.min(BESIDE, close.filter(({ x, y }) => ahead(x, y))[REAL]?.far ?? BESIDE);
   };
-  /** Whoever stands behind the lens is not drawn at all. */
   const ahead = (x: number, y: number): boolean => {
     const c = Math.cos(me.look),
       s = Math.sin(me.look),
@@ -305,9 +297,7 @@ export const mass = async (scene: THREE.Object3D, camera: THREE.PerspectiveCamer
     real: Close[] = [];
   return {
     bars,
-    /** Whether anybody of it is there now. */
     stands: (): boolean => group.visible,
-    /** Once a frame. `above`: over which place there is something to see, and for how many seconds. It gives those who are to be drawn as our people, without `folk` nobody. */
     step: (
       now: number,
       hour: number,
@@ -350,7 +340,6 @@ export const mass = async (scene: THREE.Object3D, camera: THREE.PerspectiveCamer
       }
       return real;
     },
-    /** For looking at it: how many are drawn just now, and how many of them are our people. */
     count: () => ({ drawn, real: real.length, total }),
   };
 };

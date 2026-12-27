@@ -19,7 +19,6 @@ const ONLY: Act = [0, 1, 0, 0],
   SWINGS = 0.012,
   GLOWS = 0.5,
   DAY = 0.3;
-/** How the fire lights the cloth from inside: brightest at the mouth. */
 const lights = (): THREE.DataTexture => {
   const n = 32,
     map = new THREE.DataTexture(
@@ -32,7 +31,6 @@ const lights = (): THREE.DataTexture => {
   Object.assign(map, { magFilter: THREE.LinearFilter, minFilter: THREE.LinearFilter, needsUpdate: true });
   return map;
 };
-/** A balloon of canvas over a basket of willow. He stands in it, turns to where he looks, and reaches for the handle of the burner while it burns. */
 export const balloon = async (scene: THREE.Scene, row: Flyer): Promise<Drawer> => {
   const about: Limbs & { hands: [number, number, number][]; stances: Record<Stance, Held> } = await fetch(
     "/models/folk/me-stances-3.json",

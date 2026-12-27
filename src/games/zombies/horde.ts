@@ -18,7 +18,6 @@ const STALE = 2.5,
   FIRST = 3,
   AGAIN = 0.4,
   BLOCK = 30;
-/** A plain grown body; nobody in a uniform. */
 const PLAIN = /^(Fem|M)ale_Adult_\d+$/i;
 interface Rules {
   rest: number;
@@ -36,12 +35,11 @@ interface Site {
   crowd: Folk;
   rules: Rules;
   waves: readonly Wave[];
-  first: number /** Begins with the pause, for a look at it. */;
-  quiet?: boolean /** Grown people who can still turn. */;
-  well: () => Person[] /** One more of them is there, of this sort. */;
+  first: number;
+  quiet?: boolean;
+  well: () => Person[];
   enters: (p: Person, sort: string) => void;
 }
-/** Brings them on: which wave it is, who comes next, from where, and the way each of them takes to him. */
 export const horde = ({ stage, crowd, rules, waves, first, quiet, well, enters }: Site) => {
   const lately: number[] = [],
     ground = kept((x, y) => stage.built(x, y) && stage.free(x, y) && !stage.highway(x, y) && !solemn({ x, y })),
@@ -151,7 +149,6 @@ export const horde = ({ stage, crowd, rules, waves, first, quiet, well, enters }
     return true;
   };
   return {
-    /** `left`: how many of them are about or about to turn. */
     step: (t: number, you: Spot | null, left: number): void => {
       if (!you) return;
       now ??= quiet ? { ...begins(t, 1), phase: "rests" } : begins(t, first);

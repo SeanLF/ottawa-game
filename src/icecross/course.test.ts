@@ -8,7 +8,6 @@ import ground from "./ground.json" with { type: "json" };
 const { plan } = track,
   DECK = 0.35,
   ice = Array.from({ length: Math.floor(track.long) - 3 }, (_, k) => k + 3);
-/** The gates that the track crosses, as the served blocks have them. */
 const GATES = (
   [
     [-21.68, 565.85, -15.65, 573.45, 54.26, 51.26, 54.76, 51.76],

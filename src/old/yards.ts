@@ -6,7 +6,6 @@ import { on, type Plot } from "./stock.ts";
 import set from "./yards.json" with { type: "json" };
 
 export type Shape = keyof typeof set.most;
-/** One thing in a yard or a field. It runs from a to b; `deep` is its size across that line. */
 export interface Thing {
   shape: Shape;
   a: Spot;
@@ -15,7 +14,6 @@ export interface Thing {
   deep: number;
   seed: number;
 }
-/** A lot with what was built on it: the house first, then its shed. */
 export interface Held {
   lot: Lot;
   stands: readonly Plot[];
@@ -32,7 +30,6 @@ const frame = ({ a, b }: Plot): { l: number; at: On; along: (p: Spot) => Spot } 
     along: ([x, y]) => [(x - a[0]) * ux + (y - a[1]) * uy, (y - a[1]) * ux - (x - a[0]) * uy],
   };
 };
-/** A round thing: its line is as long as it is wide. */
 const round = (shape: Shape, [x, y]: Spot, r: number, tall: number, seed: number): Thing => ({
   shape,
   a: [x - r, y],
@@ -41,7 +38,6 @@ const round = (shape: Shape, [x, y]: Spot, r: number, tall: number, seed: number
   deep: r * 2,
   seed,
 });
-/** A fence from one place to another, in panels. */
 const fence = (shape: "boards" | "pickets" | "rails", a: Spot, b: Spot, seed: number): Thing[] => {
   const far = Math.hypot(b[0] - a[0], b[1] - a[1]),
     n = Math.round(far / set.panel),
@@ -58,7 +54,6 @@ const fence = (shape: "boards" | "pickets" | "rails", a: Spot, b: Spot, seed: nu
     }),
   );
 };
-/** A line between two lots is asked by both of them, so its place decides and not the lot. */
 const edge = ([x, y]: Spot): number => Math.round(x) * 0.317 + Math.round(y) * 0.731;
 
 const yard = ({ lot, stands: [house, shed] }: Held): Thing[] => {
@@ -124,7 +119,6 @@ const yard = ({ lot, stands: [house, shed] }: Held): Thing[] => {
     out.push(round("barrel", at(left ? u1 + 0.42 : u0 - 0.42, back - 0.9), set.barrel.r, set.barrel.tall, seed));
   return out;
 };
-/** The tree in a yard, if it has one. */
 export const shade = ({ lot, stands }: Held): Tree[] => {
   const { seed, deep } = lot,
     { l, at } = frame(lot);
@@ -133,7 +127,6 @@ export const shade = ({ lot, stands }: Held): Tree[] => {
     name = set.tree.kinds[Math.floor(roll(seed, 55) * set.tree.kinds.length)];
   return stands.some((p) => on(p, x, y, -1.6)) ? [] : [treeOf(name, x, y, between(set.tree.high, roll(seed, 56)))];
 };
-/** All that stands on the ground of a block besides its houses. `free` says whether a place is open ground. */
 export const yardsOf = (
   held: readonly Held[],
   farms: readonly Plot[],

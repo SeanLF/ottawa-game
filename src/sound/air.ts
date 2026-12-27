@@ -4,7 +4,6 @@ import rules from "./air.json" with { type: "json" };
 import { type From, type Heard, recorded } from "./recorded.ts";
 
 type Spot = readonly number[];
-/** The hour, the weather and the city he is in. `people` is the share of the busiest hour. */
 export interface Here {
   x: number;
   y: number;
@@ -19,7 +18,6 @@ export interface Here {
   people: number;
   city: Id;
 }
-/** What the ground says about a spot, and how far the nearest neon light is. */
 export interface Ground {
   wet: (x: number, y: number) => boolean;
   green: (x: number, y: number) => boolean;
@@ -37,18 +35,15 @@ const EACH = 0.1,
   HUSH = 45,
   HEARS = 900,
   SOON = 0.1;
-/** How much it is `hour` between two hours, also over midnight, with half an hour to begin and to end. */
 export const during = (hour: number, [from, to]: Spot, soft = 0.5): number => {
   const long = (to - from + 24) % 24 || 24,
     on = (hour - from + 24) % 24;
   return on > long ? 0 : Math.min(1, on / soft, (long - on) / soft);
 };
-/** How often a bell strikes now: only when the clock has just gone over the hour by itself, not when somebody has set it. */
 export const struck = (was: number, now: number): number => {
   const went = (now - was + 24) % 24;
   return went > 0 && went < SOON && Math.floor(now) !== Math.floor(was) ? Math.floor(now) % 12 || 12 : 0;
 };
-/** The nearest of some places, and how far it is. */
 export const closest = <T extends { at: Spot }>(all: readonly T[], x: number, y: number): { one: T; far: number } => {
   let one = all[0],
     far = Infinity;
@@ -61,10 +56,8 @@ export const closest = <T extends { at: Spot }>(all: readonly T[], x: number, y:
   }
   return { one, far };
 };
-/** Between 0.3 and 1, never twice the same way. */
 const gusts = (t: number): number =>
   0.65 + 0.2 * Math.sin(t * 0.37) + 0.15 * Math.sin(t * 0.91 + 1.3 * Math.sin(t * 0.13));
-/** The chance that a bird calls in `dt` seconds: twice as often in the first two hours of its day, seldom in the rain. */
 export const calls = (
   { months, hours, every }: { months: readonly number[]; hours: Spot; every: number },
   { hour, month, rain }: Pick<Here, "hour" | "month" | "rain">,
@@ -77,11 +70,9 @@ export const calls = (
       (1 - 0.85 * Math.min(1, rain))
     : 0;
 
-/** The air of a place: water, birds, wind, rain, bells and what else belongs to that hour of the year and to that city. */
 export const air = (ground: Ground) => {
   const { say, runs, wants } = recorded(sounds()),
     mills = rules.mills.at.map((at, k) => ({ at, rate: 0.52 + 0.035 * k }));
-  /** A recording is fetched when it is wanted for the first time. */
   const run = (event: Heard): ReturnType<typeof runs> => {
     let on: ReturnType<typeof runs> | null = null;
     return (much, way, rate) => {
@@ -113,7 +104,6 @@ export const air = (ground: Ground) => {
     green = 0,
     shore = WIDE,
     side: Spot = [0, 1];
-  /** Two spots each time, one at his feet and one farther off, on a spiral that comes to every side. */
   const looks = (x: number, y: number): void => {
     turn += 1;
     for (const close of [true, false]) {

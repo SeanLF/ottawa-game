@@ -11,7 +11,6 @@ import { joined, wrapped } from "./join.ts";
 import rows from "./parts.json" with { type: "json" };
 import { coverOf, fileOf, ready, settled, shodAs, tailor } from "./recipe.ts";
 
-/** Bodies and sheets for the passers-by of people/attire.json, out of what the maker puts on him. The sheet is what the maker paints, taken on the shooting page: `shoot.sheet(who)`, saved as <model>.png. Run: node src/you/bake-attire.ts <ktx> <folder of the models> <folder with the sheets> <new folder> */
 const [ktx, folk, sheets, to] = process.argv.slice(2),
   WIDE = 2048,
   TALL = 1024,
@@ -41,7 +40,6 @@ const shape = (p, by = 1) => ({
   shares: numbers(p, "WEIGHTS_0", 4),
   index: p.getIndices()?.getArray() ?? [],
 });
-/** One object for each: whoever wears a whole dress has the same one for top and trousers, and join.ts looks at that. */
 const people1 = new Map(),
   person = (id) => people1.get(id) ?? people1.set(id, opened(id)).get(id);
 const opened = async (id) =>
@@ -59,7 +57,6 @@ const opened = async (id) =>
         ];
       }),
   );
-/** The coat of somebody in the library, its spots where the file puts them. */
 const coat = async (id) => {
   const node = (await io.read(`${folk}/${id}-coat-3-near.glb`))
       .getRoot()

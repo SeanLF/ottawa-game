@@ -91,7 +91,6 @@ const THINGS = {
 };
 const heights = ({ at }: { at: number[] }) => at.filter((_, k) => k % 3 === 1);
 
-/** Triangles that cost nothing even far away. */
 const SMALL = 1000;
 test("no face of a thing is wound against its normal, and its far model is much smaller", () => {
   for (const [name, make] of Object.entries(THINGS))

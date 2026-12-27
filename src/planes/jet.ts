@@ -12,7 +12,6 @@ import { aloft, parked, type Run, stands } from "./run.ts";
 import { atBridge, atPlane, dented, exits, PARTS, type Part, type Solid } from "./taxi.ts";
 import { sounds } from "../games/sounds.ts";
 
-/** An airliner on the ground. `mine`: he has had it, so it is no theft any more. */
 export interface Parked {
   id: number;
   kind: number;
@@ -22,25 +21,23 @@ export interface Parked {
   z: number;
   way: number;
   mine?: boolean;
-  wreck?: boolean /** How much of a wreck still burns, from 1 to 0. */;
-  burns?: number /** It is taking off or has just landed: solid, but too fast to get in. */;
-  rolls?: boolean /** The stand it came from. */;
-  stand?: number /** How broken it is, from 0 to 1. */;
-  harm?: number /** On a roof, so many metres over the ground. */;
-  perch?: number /** Which parts have dents: 1, 2, 4 and 8 in the order of `PARTS`. */;
+  wreck?: boolean;
+  burns?: number;
+  rolls?: boolean;
+  stand?: number;
+  harm?: number;
+  perch?: number;
   marks?: number;
 }
-/** A plane that he jumped out of. `tops`: the highest thing at a place, from the sea up. */
 export interface Empty extends Alone {
   id: number;
   kind: number;
   coat: number;
-  marks?: number /** It was shot at. */;
-  smokes?: boolean /** It was not his. */;
+  marks?: number;
+  smokes?: boolean;
   others?: boolean;
   tops: (x: number, y: number) => number | null;
 }
-/** Somebody else's in the air that comes because of him: the police, or the Air Force. `z` from the sea up. */
 export interface Guest {
   id: number;
   kind: number;
@@ -54,23 +51,19 @@ export interface Guest {
   flies: boolean;
   smokes?: boolean;
 }
-/** Where one went into the water, and since when. */
 export interface Fumes {
   x: number;
   y: number;
   z: number;
   t: number;
 }
-/** The middle of the airport. */
 export const FIELD = [2060, -10924] as const;
-/** From here on it smokes. */
 export const SMOKY = 0.5;
 const KEEPS = 4,
-  /** So many fly on without anybody. */ EMPTIES = 10,
+  EMPTIES = 10,
   SHOW = 2600,
   LEARNS = 6000,
   NEW: Parked = { id: -1, kind: 0, coat: 0.3, x: 0, y: 0, z: 0, way: 0, mine: true };
-/** The one he has, those he could take, those he left behind and the stands that are empty since. `inside` while the camera is in the cockpit. */
 export const jet: {
   now: Parked | null;
   run: Run;
@@ -81,9 +74,9 @@ export const jet: {
   empty: Empty[];
   fumes: Fumes[];
   blasts: Blast[];
-  soots: Soot[] /** The rides that burn. */;
-  flames: Flames[] /** Who follows him in the air. */;
-  guests: Guest[] /** How hard the engines work, 0 to 1. */;
+  soots: Soot[];
+  flames: Flames[];
+  guests: Guest[];
   works: number;
 } = {
   now: null,
@@ -114,11 +107,9 @@ const knock = (much: number): void =>
     rush(c, 0.5 * much, 0.35, 1900, 240);
     rush(c, 0.22 * much, 0.7, 3200, 900, undefined, 0.06, "bandpass");
   });
-/** The nearest one whose body or wing he stands beside or under. */
 const meant = (): Parked | null => {
   let best: Parked | null = null,
     least = Infinity;
-  /** Only a helicopter can stand on a roof, and he has to be up there too. */
   const level = (p: Parked): boolean => Math.abs(me.lift - (p.perch ?? 0)) < STOREY;
   for (const p of [...jet.near, ...jet.left]) {
     if (p.wreck || p.rolls || !level(p)) continue;
@@ -147,7 +138,6 @@ const lets = (): void => {
   if (world.get().fly === "jet") world.set({ fly: had });
 };
 export const jets = {
-  /** What of the planes near him he cannot walk through. */
   solid: (): Box[] =>
     [...jet.near, ...jet.left]
       .filter((p) => Math.abs(p.x - me.x) < NEAR && Math.abs(p.y - me.y) < NEAR)
@@ -164,7 +154,6 @@ export const jets = {
           wide,
         }));
       }),
-  /** Everything that a plane can run into: `walls`, the bridges at the terminal and the other planes. */
   blocks: (walls: Solid): Solid => {
     const own = jet.now,
       others = [...jet.near, ...jet.left]
@@ -173,7 +162,6 @@ export const jets = {
     return (x, y, high, round) =>
       walls(x, y, high, round) || atBridge(x, y, high, round) || others.some((is) => is(x, y, high, round));
   },
-  /** It has touched something at a speed. Says whether that was the end of it. */
   touched: (part: Part, v: number): boolean => {
     const p = jet.now,
       had = p?.harm ?? 0,
@@ -185,7 +173,6 @@ export const jets = {
       note({ symbol: "", says: `A dent in the ${p.kind >= HELI && part.endsWith("wing") ? "rotor" : part}` }, SHOW);
     return harm >= 1;
   },
-  /** Shots have met it in the air. With 1 its engine is dead: it still glides, and he can land it or jump. */
   worn: (much: number): void => {
     const p = jet.now;
     if (!p) return;
@@ -197,7 +184,6 @@ export const jets = {
       harm < 1 ? SHOW : LEARNS,
     );
   },
-  /** Up in the air at once, for whoever has the code that gives everything, and for a plane that is his. */
   given: (face: number, lift: number, kind = 0): void =>
     gets(
       { ...NEW, kind },
@@ -208,7 +194,6 @@ export const jets = {
     const p = meant();
     return p && `Take the ${KINDS[p.kind].says}`;
   },
-  /** The key for taking and leaving. Says whether it was somebody else's, and null when there is nothing here for it. */
   use: (free: (x: number, y: number) => boolean): "took" | "own" | null => {
     if (jet.now) {
       if (!jet.run.down) return null;
@@ -237,7 +222,6 @@ export const jets = {
     );
     return p.mine ? "own" : "took";
   },
-  /** It stays where it is, and he stands beside the door. */
   leaves: (free: (x: number, y: number) => boolean, wreck = false): void => {
     const p = jet.now;
     if (!p) return;
@@ -249,7 +233,6 @@ export const jets = {
     if (at) Object.assign(me, at);
     lets();
   },
-  /** He is out of it in the air, and it flies on without him. */
   flees: (
     as: Pick<Alone, "x" | "y" | "z" | "v" | "face" | "pitch" | "bank">,
     { kind, coat, marks, harm = 0 }: Pick<Parked, "kind" | "coat" | "marks" | "harm"> = NEW,
@@ -263,7 +246,6 @@ export const jets = {
     ].slice(-EMPTIES);
     if (jet.now) lets();
   },
-  /** Somebody else is out of his, and it goes down by itself, smoking. */
   falls: (
     as: Pick<Alone, "x" | "y" | "z" | "v" | "face" | "pitch" | "bank">,
     kind: number,
@@ -274,7 +256,6 @@ export const jets = {
       { ...alone(as), id: (last -= 1), kind, coat: 0, smokes: true, others: true, tops },
     ].slice(-EMPTIES);
   },
-  /** It has come down where nobody is: pieces and smoke in the field, or nothing but smoke over the water. */
   ends: (e: Empty, t: number): void => {
     const { kind, coat, x, y, z, face: way } = e;
     jet.empty = jet.empty.filter((o) => o !== e);
@@ -285,17 +266,15 @@ export const jets = {
     );
     if (e.goal[3] === "water") jet.fumes = [...jet.fumes, { x, y, z, t }].slice(-KEEPS);
   },
-  /** It blows up with him in it, or without him. Nothing stays but pieces, and its stand gets another one later. */
   bursts: (
     at: Pick<Blast, "x" | "y" | "z" | "floor" | "t" | "face" | "v"> & { into: Into },
     { kind, coat, stand }: Pick<Parked, "kind" | "coat" | "stand"> = jet.now ?? NEW,
-    /** It goes on his bill. */ his = true,
+    his = true,
   ): void => {
     jet.blasts = [...jet.blasts, { ...at, kind, coat, stand, size: sizeOf(KINDS[kind].long) }];
     alarm.raise({ kind: "blast", x: at.x, y: at.y, by: "player", t: at.t });
     if (his) happen("burst", at.into, at.v);
   },
-  /** He is gone from it all at once, somewhere else or on something else. What still flies is back on its stand. */
   drops: (free: (x: number, y: number) => boolean): void => {
     if (!jet.now) return;
     if (jet.run.down) {
@@ -307,7 +286,6 @@ export const jets = {
       lets();
     }
   },
-  /** Nothing is left of it, for it lies in the river. */
   sinks: lets,
   says,
 };

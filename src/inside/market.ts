@@ -65,14 +65,13 @@ const FRUIT: Tint[] = [
     [0.7, 0.66, 0.58],
     [0.16, 0.3, 0.2],
   ];
-/** How thick its sides are, where the back shelf ends, where the counter begins and ends, and how high its top is. */
 const WALL = 0.07,
   BACK = -1.02,
   INNER = 0.62,
   OUTER = 1.3,
   TOP = 0.96,
   SIGN: Range = [2.72, 3.24],
-  /** The board that the guests of the kitchen eat at. */ BAR = 0.76;
+  BAR = 0.76;
 
 const ball = ({ kit, spot, z }: Tools, left: number, ahead: number, up: number, r: number, tint: Tint, n = 6): void => {
   kit.paint.turned(
@@ -99,7 +98,6 @@ const round = (
 ): void => {
   kit[stuff].turned(spot(left, ahead), z + up, section, tint, n);
 };
-/** A lamp with a shade of enamel on a long cord. */
 const shade = (k: Tools, left: number, ahead: number, up: number, cord: number): void => {
   round(
     k,
@@ -141,7 +139,6 @@ const shade = (k: Tools, left: number, ahead: number, up: number, cord: number):
     "glow",
   );
 };
-/** A box of slats, tipped to the front, with what lies in it. */
 const crate = (
   k: Tools,
   left: number,
@@ -173,7 +170,6 @@ const crate = (
         i + j * across,
       );
 };
-/** A counter with panels, its top proud to the front. */
 const counter = ({ put, half }: Tools, tint: Tint, stuff: Stuff = "paint", top: Tint = GREY(1.1)): void => {
   const n = Math.max(2, Math.round((half * 2) / 0.7)),
     end = half - WALL,
@@ -190,7 +186,6 @@ const counter = ({ put, half }: Tools, tint: Tint, stuff: Stuff = "paint", top: 
     );
   put("wood", [INNER - 0.04, OUTER + 0.06], [-end, end], [TOP - 0.05, TOP], top);
 };
-/** A case of glass on the counter, `boards` shelves over each other. */
 const vitrine = ({ put }: Tools, [from, to]: Range, high = 0.44): void => {
   const mid = (from + to) / 2,
     half = (to - from) / 2;
@@ -207,7 +202,6 @@ const till = ({ put }: Tools, left: number): void => {
   put("paint", about(INNER + 0.2, 0.02), about(left, 0.15), [TOP + 0.09, TOP + 0.31], SLATE);
   put("glow", [INNER + 0.172, INNER + 0.18], about(left, 0.13), [TOP + 0.11, TOP + 0.29], tone(CASE, 0.6));
 };
-/** A cloth in stripes that comes out over the counter, with a fringe. */
 const awning = ({ kit, half, spot, z }: Tools, tint: Tint): void => {
   const n = Math.max(5, Math.round((half * 2) / 0.42) | 1),
     each = (half * 2) / n,
@@ -243,7 +237,6 @@ const awning = ({ kit, half, spot, z }: Tools, tint: Tint): void => {
     );
   }
 };
-/** The shop round its goods: a wall of boards behind, posts, a board for its name, shelves on the back wall and lamps over the counter. */
 const shop = (
   k: Tools,
   { paint, cloth, shelves = 3 }: { paint: Tint; cloth?: Tint; shelves?: number },
@@ -298,7 +291,6 @@ const jar = (k: Tools, left: number, up: number, tint: Tint, r = 0.06, high = 0.
     8,
   );
 };
-/** A fish on its side: from its nose to its tail. */
 const fish = ({ kit, spot, z }: Tools, left: number, ahead: number, up: number, long: number, tint: Tint): void => {
   const rows = [
     [0, 0.01, 0.01],
@@ -320,7 +312,6 @@ const fish = ({ kit, spot, z }: Tools, left: number, ahead: number, up: number, 
     (_, c) => tone(tint, c % 3 ? 1 : 0.55),
   );
 };
-/** Trays on three steps before the counter, for what one chooses oneself. */
 const steps = (
   k: Tools,
   each: number,
@@ -398,9 +389,7 @@ const chalk = ({ put }: Tools, left: number, up: number): void => {
   }
 };
 
-/** The shops of a covered market, each one a single thing: its front looks into the passage, 1.5 m before its middle. */
 export const MARKET: Record<string, (k: Tools) => void> = {
-  /** Draws nothing: what a model from a file stands on, so that it keeps him out. */
   space: () => {},
   shop_cheese: (k) => {
     const wheel = (left: number, ahead: number, up: number, r: number, h: number, n: number): void => {
@@ -934,7 +923,6 @@ export const MARKET: Record<string, (k: Tools) => void> = {
           put("paint", about(1, 0.15), about(s, 0.13), [TOP + j * 0.05, TOP + j * 0.05 + 0.042], of(WOOLS, i + j));
     }
   },
-  /** A kitchen with a long bar and stools before it. */
   shop_grill: (k) => {
     const { put, half } = k;
     shop(k, { paint: [0.5, 0.12, 0.03], shelves: 1 }, (left, up, n) => {
@@ -1045,11 +1033,9 @@ export const MARKET: Record<string, (k: Tools) => void> = {
       );
     }
   },
-  /** A lamp of enamel that hangs from the roof, `size[1]` metres of cord over it. */
   enamel: (k) => {
     shade(k, 0, 0, 0, k.t.size[1] ?? 3);
   },
-  /** A long cloth in three colours that hangs from a beam. */
   banner: ({ put, half, t }) => {
     const high = t.size[1] ?? 2.2,
       n = Math.abs(Math.round(t.at[0] * 3 + t.at[1])),
@@ -1071,7 +1057,6 @@ export const MARKET: Record<string, (k: Tools) => void> = {
       put("paint", about(0, 0.006), [-half, half], [high * a, high * b], of(inks, n + j * 2));
     put("paint", about(0, 0.008), about(0, half * 0.45), about(high * 0.48, half * 0.45), CREAM);
   },
-  /** Boxes of the day's goods on top of each other. */
   crates: (k) => {
     const what = Math.abs(Math.round(k.t.at[0] * 5 + k.t.at[1] * 3));
     for (const [left, ahead, up, n] of [
@@ -1084,7 +1069,6 @@ export const MARKET: Record<string, (k: Tools) => void> = {
       crate(k, left, ahead, up, 0.52, 0.4, n > 1 ? plain(of(what % 2 ? FRUIT : ROOTS, n + what), 0.055)(k) : () => {});
   },
 };
-/** Where the stools of a bar stand along it. */
 const stools = (wide: number): number[] => {
   const n = Math.floor((wide - 1) / 0.72);
   return Array.from({ length: n }, (_, k) => -wide / 2 + 0.5 + k * 0.72);

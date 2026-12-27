@@ -26,7 +26,6 @@ const near = ([ax, ay, bx, by]: Segment, x: number, y: number) => {
     u = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
   return Math.hypot(x - ax - dx * u, y - ay - dy * u);
 };
-/** What hangs and stands along the walls of a hall that have no shop: display cases, benches in timber niches, paintings, plants. */
 export const panels = (s: Story, plan: Plan): Panel[] => {
   const out: Panel[] = [],
     shut = s.rooms.filter((r) => r.shut),
@@ -76,7 +75,6 @@ export const panels = (s: Story, plan: Plan): Panel[] => {
   }
   return out;
 };
-/** The things that stand in front of those walls. */
 export const beside = (s: Story, list: readonly Panel[]): Put[] =>
   list.flatMap(({ kind, seg: [ax, ay, bx, by], out, number, deep }) => {
     const long = Math.hypot(bx - ax, by - ay),

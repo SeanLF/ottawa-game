@@ -11,12 +11,11 @@ import { type Seat, seated, type Table } from "./seated";
 const FAR = 70,
   MOST = 24,
   MOVED = 6;
-/** People on the chairs of the terraces while the kitchens and bars are open and it is dry; the nearest `MOST` are drawn, together with the people of the street. */
 export const terrace = async (
   scene: THREE.Scene,
   tables: () => Table[],
   height: (x: number, y: number) => number | null,
-  /** Another number whenever a table went or came back. */ turns: () => number = () => 0,
+  turns: () => number = () => 0,
 ) => {
   const crowd = await company(scene),
     { all, grown } = crowd;

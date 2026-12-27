@@ -3,15 +3,7 @@ import { touch } from "../core/controls";
 import { say } from "../shell/words.ts";
 import { Sf } from "./glyphs";
 
-const Part = ({
-  says,
-  rows,
-  round = false,
-}: {
-  says: string;
-  rows: typeof touch.moves /** They look as they do on the glass. */;
-  round?: boolean;
-}) => (
+const Part = ({ says, rows, round = false }: { says: string; rows: typeof touch.moves; round?: boolean }) => (
   <section className="min-w-0">
     <h3 className="mb-1.5 px-3.5 text-sm low:mb-1 font-semibold text-muted-foreground">{say(says)}</h3>
     <ul className="divide-y divide-white/8 overflow-hidden rounded-2xl bg-white/8">
@@ -36,7 +28,6 @@ const Part = ({
     </ul>
   </section>
 );
-/** What the fingers do on the glass, and what each button there is for. */
 export const Fingers = () => (
   <div className="mx-auto grid max-w-4xl items-start gap-5 md:grid-cols-2 low:grid-cols-2 low:gap-3.5">
     <Part says="Gestures" rows={touch.moves} />

@@ -1,7 +1,6 @@
 import type { LayerSpecification, Map as Chart } from "maplibre-gl";
 import { hatched, looks } from "./look";
 
-/** Puts the streets, railways, waters and houses of 1893 on his map, under its names. They stay hidden until `dress` shows them. */
 export const then = async (map: Chart): Promise<void> => {
   const parts = (await import("../old/map.json")).default as unknown as Record<
     "street" | "rail" | "house" | "water",
@@ -29,7 +28,6 @@ export const then = async (map: Chart): Promise<void> => {
         17 + more * 1.5,
       ],
     });
-  /** Lines along the shore, each fainter than the one before: so the engravers drew water. */
   const lake = map.getStyle().layers.find(({ id }) => id === "water"),
     shores: LayerSpecification[] = [
       ["then", { source: "then-water" }] as const,

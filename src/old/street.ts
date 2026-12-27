@@ -8,7 +8,6 @@ const CURVE = 14,
   CELL = 128;
 export const keyAt = (x: number, y: number): string => `${Math.floor(x / CELL)},${Math.floor(y / CELL)}`;
 const between = ([ax, ay]: Spot, [bx, by]: Spot, t: number): Spot => [ax + (bx - ax) * t, ay + (by - ay) * t];
-/** The same line with round corners, as rails lie. The cars run on it too. */
 export const bent = (line: readonly Spot[]): Spot[] =>
   line.flatMap((p, k): Spot[] => {
     if (!k || k === line.length - 1) return [p];
@@ -23,7 +22,6 @@ export const bent = (line: readonly Spot[]): Spot[] =>
       return between(between(from, p, t), between(p, to, t), t);
     });
   });
-/** Points on a line, so many metres apart, each with the way the line runs there. */
 export const paced = (
   line: readonly Spot[],
   step: number,
@@ -44,19 +42,16 @@ export const paced = (
   }
   return out;
 };
-/** The lines and what pulls their cars. Only the electric ones have wires. */
 export const lines: readonly { name: string; by: "electric" | "horse"; line: Spot[] }[] = tram.lines.map(
   ({ name, by, line }) => ({ name, by: by === "horse" ? by : "electric", line: bent(line as Spot[]) }),
 );
 const LEAST = 3.5,
   MOST = 17,
   ASIDE = 0.55;
-/** Metres from the middle of the tracks to the first place beside the road, or null in a crossing. */
 const besides = (x: number, y: number, nx: number, ny: number, near: Kerbs): number | null => {
   for (let d = LEAST; d < MOST; d += 0.5) if ((near(x + nx * d, y + ny * d)?.off ?? Infinity) > ASIDE) return d;
   return null;
 };
-/** Two poles that face each other across the tracks, with the wire between them. */
 export interface Pair {
   x: number;
   y: number;
@@ -65,7 +60,6 @@ export interface Pair {
   left: number;
   right: number;
 }
-/** The pairs of poles of one line, in order; null where a crossing leaves no room. */
 export const pairsOf = (line: readonly Spot[], near: Kerbs): (Pair | null)[] =>
   paced(line, look.poles.apart, look.poles.apart / 2).map(({ x, y, dx, dy }) => {
     const right = besides(x, y, dy, -dx, near),
@@ -76,7 +70,6 @@ const share = (x: number, y: number): number => {
   const v = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453;
   return v - Math.floor(v);
 };
-/** One of today's lamp posts in each square of so many metres becomes a gas lamp. */
 export const lampsAmong = (posts: readonly Spot[], apart: number): Spot[] => {
   const best = new Map<string, Spot>();
   for (const p of posts) {
@@ -88,5 +81,4 @@ export const lampsAmong = (posts: readonly Spot[], apart: number): Spot[] => {
     all.every((q, n) => n >= k || Math.hypot(p[0] - q[0], p[1] - q[1]) > apart * 0.55),
   );
 };
-/** How far a wire hangs through at the share `t` of its length. */
 export const sag = (t: number, deep: number): number => 4 * deep * t * (1 - t);

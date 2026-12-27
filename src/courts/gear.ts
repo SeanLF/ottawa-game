@@ -21,7 +21,6 @@ const rod = (a: THREE.Vector3, b: THREE.Vector3, r: number, tone: number, sides 
   );
 };
 const v = (x: number, y: number, z = 0) => new THREE.Vector3(x, y, z);
-/** A racket with the end of its handle at the origin, its head up and its strings across z. */
 export const racket = (): THREE.BufferGeometry => {
   const { high, tall, wide } = HEAD.racket,
     parts = [

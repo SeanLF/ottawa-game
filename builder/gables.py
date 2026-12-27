@@ -16,7 +16,7 @@ from PIL import Image
 CELL, REACH, SIDE = 128, 11, 2 * 11 * 128
 HOME = REACH * CELL
 WIDE, TALL, FAR, APART, SAME, MOST = (6.0, 15.0), 7.5, 42, 130, 330, 40
-FIRST = [(8, 10), (310, 760)]  # where people arrive, and the market: murals belong here first
+FIRST = [(8, 10), (310, 760)]
 PICTURES = ["canoe", "swifts", "hands", "tulips", "heron"]
 
 

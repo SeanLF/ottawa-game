@@ -11,7 +11,6 @@ const MOST = 12,
   CELL = 0.43,
   COUNTER = { left: -5.76, right: 2.44, top: 1.06, out: 1.965 },
   HINGE = FACE.wide / 2 - FACE.wing;
-/** The front with its turned ends and the cloths of the counter. `face` is where on the front a corner lies: metres from the left and from the top; `hung` says how freely it moves. */
 const front = (): THREE.BufferGeometry => {
   const at: number[] = [],
     up: number[] = [],
@@ -95,7 +94,6 @@ export interface Hung {
   turn: number;
   crew: number;
 }
-/** The drawn cloths of all rib stands in one draw, from one packed sheet. */
 export const cloths = async (scene: THREE.Object3D) => {
   const sheet = await unpack(SHEET, { colorSpace: THREE.SRGBColorSpace }),
     { wide, tall } = sheetOf(table.crews.length),
@@ -142,5 +140,4 @@ transformed.z += face.z * 0.022 * sin(position.x * 2.1 + uT * 1.3 + corner.x) * 
     },
   };
 };
-/** Where the flags stand on the scaffold: metres along the front, and how high. */
 export const POLES = { along: [-HINGE, -2.415, 2.415, HINGE], ahead: 1.89, up: FACE.foot + FACE.tall + 0.75 } as const;

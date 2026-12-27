@@ -3,7 +3,6 @@ import { block, disc, joined, PAINT, painted, WOOD } from "./forms.ts";
 
 type Spot = readonly [x: number, y: number, z: number];
 const UP = new Vector3(0, 1, 0);
-/** A square beam from one point to another. */
 const beam = (from: Spot, to: Spot, thick: number, code: string, look = PAINT): BufferGeometry => {
   const a = new Vector3(...from),
     b = new Vector3(...to),
@@ -22,7 +21,6 @@ const BRONZE = "#6f7874",
   RED = "#8f3329",
   DEEP = "#7c2b24",
   PAVED = "#b3a894";
-/** Eight beams on one another, 40 feet high, that lean over to one side. */
 const EIGHT: readonly (readonly [Spot, Spot])[] = [
   [
     [0, -0.3, 0],
@@ -62,7 +60,6 @@ const PLANKS = 54,
   LONG = 2.9,
   ACROSS = 3,
   FOOT = 0.28;
-/** Planks that turn about a level axis, one and a half half-turns from the first to the last. */
 const twist = (fine: boolean): BufferGeometry => {
   const middle = FOOT + ACROSS / 2,
     along = (part: number) => LONG * (0.5 - part);

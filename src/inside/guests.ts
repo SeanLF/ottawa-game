@@ -13,9 +13,9 @@ export interface Guest {
   r: number;
   who?: "child";
   month?: number;
-  always?: boolean /** Which of the people it is. */;
-  body?: string /** The same number is always the same person, whoever else is there. */;
-  seed?: number /** He is there to eat, so he comes at the hours of the meals. */;
+  always?: boolean;
+  body?: string;
+  seed?: number;
   eats?: boolean;
 }
 export interface Rider {
@@ -38,7 +38,6 @@ const EVERY = 8,
   LINE = 0.72,
   LOOK = 0.85,
   WORK = new Set(["workbench", "sewing", "bed"]);
-/** Which of the people stands at the desk of a guarded door. */
 const KEEPER = "Male_Adult_08";
 const near = ([ax, ay, bx, by]: Segment, x: number, y: number) => {
   const dx = bx - ax,
@@ -49,8 +48,8 @@ const near = ([ax, ay, bx, by]: Segment, x: number, y: number) => {
 const SEATS: Record<
   string,
   {
-    spots: [a: number, b: number, turn?: number, /** Higher than a chair. */ up?: number][];
-    often: number /** On how many of them, from the first, somebody may sit: before the others there is no food. */;
+    spots: [a: number, b: number, turn?: number, up?: number][];
+    often: number;
     fed?: number;
   }
 > = {
@@ -158,7 +157,6 @@ const SEATS: Record<
   armchair: { spots: [[0, 0.05]], often: 0.55 },
 };
 for (const id of ["duo", "booth", "perch"]) SEATS[`${id}_garden`] = SEATS[id];
-/** Everywhere in the halls where a piece of furniture has a seat, whoever sits there. */
 export const seatsOf = (puts: readonly Put[]): Seat[] =>
   puts.flatMap((p) => {
     const at = (a: number, b: number, face: number | null, up = 0): Seat => {
@@ -173,7 +171,6 @@ export const seatsOf = (puts: readonly Put[]): Seat[] =>
   });
 const busy = (r: Room) => (r.group === "food" ? 0.8 : r.group === "market" ? 0.6 : 0.35);
 
-/** Everybody in the halls who is not walking: on seats, at the till, in line, at the shelves, before the windows. Pauses after each room. */
 export function* placing(s: Story, puts: readonly Put[], plan: Plan, seed = s.level + 1): Generator<"more", Guest[]> {
   const chance = lots(seed * 5381 + 29),
     out: Guest[] = [],
@@ -303,7 +300,6 @@ export function* placing(s: Story, puts: readonly Put[], plan: Plan, seed = s.le
   return out;
 }
 export const guests = (...of: Parameters<typeof placing>): Guest[] => atOnce(placing(...of));
-/** People on the escalators: alone or in pairs, by the rail, turned to each other, looking down or around. */
 export const riders = (plan: Plan): Rider[] => {
   const chance = lots(4711),
     out: Rider[] = [];

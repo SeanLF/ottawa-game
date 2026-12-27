@@ -1,4 +1,3 @@
-/** Half a metre of room on each side. A step may not come closer to a wall, but whoever already stands too close may always step along it or away. */
 const ROOM = 0.5,
   SIDES = [
     [1, 0],

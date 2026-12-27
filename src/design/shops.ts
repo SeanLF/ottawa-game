@@ -20,7 +20,7 @@ export interface Wall {
   seed: number;
 }
 export interface Fitted extends Stretch {
-  plan: number /** Does the city data have a shop here? */;
+  plan: number;
   signed: boolean;
 }
 export const PLANS = 4;
@@ -40,11 +40,9 @@ export const roomOf = (kind: string, name = ""): number => {
     )?.room ?? OFFICE
   );
 };
-/** The width of one shop window with its pier; facade.glsl.ts divides the wall in the same way. */
 export const bayOf = (long: number, seed: number): number =>
   long / Math.max(1, Math.floor(long / (4.2 + (seed % 1)) + 0.5));
 
-/** A wall cut where one shop ends and the next begins, always at a pier. Room 0 is a stretch without a shop of its own, at most MOST windows long. */
 export const stretches = (
   [ax, ay, bx, by]: readonly number[] | Float32Array,
   shops: readonly Shop[],
@@ -83,9 +81,7 @@ export const stretches = (
   }
   return out;
 };
-/** In Solarpunk an office or a bank becomes a shop or a cafe. rooms.glsl.ts knows the same rule. */
 export const inDream = (room: number, plan: number): number => (room < 3 ? 3 + (room - 1) * PLANS + plan : room);
-/** Gives every stretch of a block its arrangement: of those its seed offers, the first that nobody within APART metres has, else the one whose twin is farthest away. */
 export const fitted = (walls: readonly Wall[], shops: readonly Shop[]): Fitted[][] => {
   const seen = new Map<string, [number, number][]>();
   return walls.map(({ line, seed }) =>
@@ -118,5 +114,4 @@ export const fitted = (walls: readonly Wall[], shops: readonly Shop[]): Fitted[]
     }),
   );
 };
-/** The number of the wall part, the room behind its shop window and the arrangement in one number, as rooms.glsl.ts reads it. */
 export const packed = (part: number, room = 0, plan = 0): number => part + (room + plan / PLANS) / ROOMS;

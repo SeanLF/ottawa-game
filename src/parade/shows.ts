@@ -16,7 +16,6 @@ import {
   table,
 } from "./ranks.ts";
 
-/** The parades of the summer, each made of units that march to one music. */
 const metres = z.number().positive(),
   spot = z.tuple([z.number(), z.number()]),
   beats = z.int().nonnegative(),
@@ -64,7 +63,7 @@ export const drill = z
     ),
   })
   .parse(raw);
-export type One = Marcher & { /** The model of his uniform. */ suit: string; goes?: readonly Goes[] };
+export type One = Marcher & { suit: string; goes?: readonly Goes[] };
 export interface Unit {
   march: March;
   people: readonly One[];
@@ -72,16 +71,15 @@ export interface Unit {
 export interface Show {
   units: Unit[];
   list: readonly Piece[];
-  over: number /** Within so many metres nobody comes or goes while he looks. */;
-  sees: number /** Whoever has just come finds the first of them so many metres off, on their way. */;
-  near: number /** Somebody stops and claps when the music is over. */;
+  over: number;
+  sees: number;
+  near: number;
   claps: boolean;
 }
 const RAD = Math.PI / 180,
   turned = drill.turn * RAD,
   c = Math.cos(turned),
   s = Math.sin(turned);
-/** From the frame of the lawn to the map. */
 export const onMap = ([u, v]: Spot): Spot => [drill.at[0] + c * u - s * v, drill.at[1] + s * u + c * v];
 const pipers: readonly One[] = table.people.map((p) => ({ ...p, suit: "band-1" }));
 const band = (way: string): Show => {
@@ -95,7 +93,6 @@ const band = (way: string): Show => {
     claps: true,
   };
 };
-/** How far along a way a place lies that is on it. */
 const upTo = (march: March, [x, y]: Spot): number => {
   let best = 0,
     near = Infinity;
@@ -171,7 +168,6 @@ export const GUARD = "guard",
     made.set(name, had);
     return had;
   };
-/** Where everybody of a unit is: `now` must be the unit's own. */
 export const placeOf = ({ march }: Unit, now: Now, one: One, out?: Place): Place => {
   const place = stand(march, now, one, out);
   return one.goes ? alone(place, one.goes, now.beats, march.plan.step) : place;

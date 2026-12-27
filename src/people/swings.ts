@@ -193,7 +193,6 @@ const mix = (a: Parts, b: Parts, t: number): Parts => {
     face: face.addScaledVector(axis, -face.dot(axis)).normalize(),
   };
 };
-/** One frame of an act. A swing comes out of the ready stance and goes back into it. */
 export const parts = (act: Act, k: number): Parts => {
   if (act === "raise") return mix(resting(), waiting(0), smooth(k / (ACTS.raise.frames - 1)));
   if (act !== "forehand" && act !== "backhand")

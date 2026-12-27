@@ -13,7 +13,6 @@ const FOLK = process.env.FOLK ?? new URL("../../builder/page/models/folk", impor
     const b = readFileSync(`${FOLK}/me-crouch-3.bones`);
     return new Uint16Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength));
   };
-/** He stands with all bones as they rest, or hangs in the air. */
 const base = ({ bones, rest }: Sheet, share = 0): Jumped => ({
   cells: new Float32Array(bones.length * 12),
   turns: bones.map(() => new Quaternion()),
@@ -21,7 +20,6 @@ const base = ({ bones, rest }: Sheet, share = 0): Jumped => ({
   share,
   sinks: 0,
 });
-/** Where everything that can touch the ground is in a pose, less how thick he is there. First the balls of his feet. */
 const parts = ({ rest, touches }: Sheet, { cells: c }: Jumped): Vector3[] =>
   touches.map(([b, x, y, z, thick]) => {
     const o = b * 12,

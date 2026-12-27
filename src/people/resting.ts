@@ -3,7 +3,6 @@ import raw from "./resting.json" with { type: "json" };
 
 const share = z.number().min(0).max(1),
   role = z.enum(["old", "adult", "student", "office"]);
-/** How many of the benches are taken, by the hour on a mild working day; how much more on a free day; what is left of it in the cold; and who sits there. */
 const table = z
   .strictObject({
     hours: z.array(z.tuple([z.number(), z.number(), share])),
@@ -28,7 +27,6 @@ const NEXT = 1.1,
     const v = Math.sin(Math.round(x * 4) * 12.9898 + Math.round(y * 4) * 78.233 + k * 37.719) * 43758.5453;
     return v - Math.floor(v);
   };
-/** Seats that lie side by side and look the same way are one bench. */
 export const benchesOf = (seats: readonly Place[]): Place[][] => {
   const out: Place[][] = [];
   for (const s of seats) {
@@ -40,7 +38,6 @@ export const benchesOf = (seats: readonly Place[]): Place[][] => {
   }
   return out;
 };
-/** Who sits there now. A bench that is taken stays taken while the share grows, and always by the same people. */
 export const resting = (
   benches: readonly Place[][],
   { hour, chill, free }: { hour: number; chill: number; free: boolean },

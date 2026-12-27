@@ -17,10 +17,9 @@ const GREY = (v: number): Tint => [v, v, v],
   LIGHTS = [-1.12, 0, 1.12],
   SLIT = 0.43,
   SILL = 0.35,
-  /** Half the width and the height of the lit niches in its side walls. */ BAY = 0.78,
+  BAY = 0.78,
   NICHE = 3.4;
 
-/** The vault of a long hall: the higher one of a pointed vault along it and one across it in every bay. `x` from its middle line, `s` from its beginning. */
 export const vaulted = (
   { half, spring, side, bays }: Nave,
   crown: number,
@@ -32,7 +31,6 @@ export const vaulted = (
     u = ((s / bay) % 1) * 2 - 1;
   return spring + Math.max(lancet(x / half) * (crown - spring), lancet(u) * (side - spring));
 };
-/** The outline of its end walls: low over the aisles, pointed in the middle. */
 export const gable = (long: number, { half, low, spring }: Nave, crown: number): Point[] => {
   const mid = long / 2,
     n = 16;
@@ -63,14 +61,12 @@ const IVORY: Tint = [0.92, 0.82, 0.6],
     [0.12, 0.28, 0.16],
   ],
   LEAD: Tint = [0.05, 0.045, 0.04];
-/** A round window of four lobes. */
 const rose = (at: number, up: number, r: number, n = 16): Point[] =>
   Array.from({ length: n }, (_, k): Point => {
     const a = (2 * Math.PI * k) / n,
       q = r * (0.66 + 0.34 * Math.abs(Math.sin(2 * a)));
     return [at + q * Math.cos(a), up + q * Math.sin(a)];
   });
-/** A window of leaded glass in a niche: two pointed lights and a rose in one frame of stone. */
 const pane = (kit: Kit, line: ReturnType<typeof planeOf>["line"], z: number): void => {
   const { low, straight, rose: up, r } = WINDOW,
     lights = [-APART, APART].map((q) => pointed(2 + q, LIGHT, low, straight, 4)),
@@ -124,13 +120,12 @@ const pane = (kit: Kit, line: ReturnType<typeof planeOf>["line"], z: number): vo
     0.09,
   );
 };
-/** Arches with shafts between them on both sides, windows over them, and a vault with ribs. */
 export const nave = function* (
   kit: Kit,
   r: Room,
   z: number,
   c: Nave,
-  /** The doorways in its side walls: there is no niche where one walks through. */ ways: readonly {
+  ways: readonly {
     box: readonly number[];
   }[] = [],
 ): Generator<"frame", void> {

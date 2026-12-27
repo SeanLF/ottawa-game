@@ -1,4 +1,3 @@
-/** Planes around the airport, asked from adsb.lol (ODbL 1.0, no key, 500 requests a day per address). Without an answer the page flies its own timetable. */
 import { createHash } from "node:crypto";
 import { z } from "zod";
 import type { Heard } from "../planes";
@@ -35,7 +34,6 @@ const craft = z.looseObject({
 export const answer = z.object({ ac: z.array(craft).nullish() });
 type Craft = z.infer<typeof craft>;
 type Row = Heard["planes"][number];
-/** Seconds between two questions, so that the free share lasts about four hours a day; null when it is used up. */
 export const pace = (used: number): number | null => rules.pace.find(([upto]) => used < upto)?.[1] ?? null;
 const kind = (a: Craft): Row[1] | null =>
   (rules.rotor.includes(a.category ?? "")
@@ -45,7 +43,6 @@ const kind = (a: Craft): Row[1] | null =>
       : rules.small.includes(a.category ?? "")
         ? 2
         : 0) as Row[1] | null;
-/** One row a plane: number, kind, east, north, height above the sea or null on the ground, speed east, speed north, climb, turn in radians a second, seconds since it was heard. */
 export const pack = ({ ac }: z.infer<typeof answer>, salt: number, place: Placed): Row[] =>
   (ac ?? []).flatMap((a): Row[] => {
     const k = kind(a),
@@ -94,7 +91,6 @@ export class Away extends Error {
     this.again = again;
   }
 }
-/** What it has to remember when it is put away between two questions, so that a day stays a day. */
 export interface Kept {
   asked: number;
   rest: number;

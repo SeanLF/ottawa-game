@@ -12,7 +12,6 @@ const LONG = 2.6,
   SIDE = 9,
   STEP = 1,
   APART = 6;
-/** Where cars stand by a door: along the street, as near as they have room, and never on one another. */
 export const porch = (
   door: Spot,
   out: readonly [number, number],

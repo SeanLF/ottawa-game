@@ -1,12 +1,9 @@
-/** Three words for the one being typed, as the keyboard of a phone gives them. */
 const MOST = 3;
 const LETTERS = /[\p{L}\p{M}\p{Nd}'’]*$/u,
   AGAIN = 2,
   NAMED = 2;
 const plain = (w: string): string => w.replaceAll("’", "'").toLowerCase();
-/** What stands before the cursor of the word that is not finished, or null where no word goes on. */
 export const partial = (text: string): string => (LETTERS.exec(text)?.[0] ?? "").replace(/^['’]+/, "");
-/** The words he writes himself. Written once it may be a slip, so it counts from the second time. */
 export const learned = (texts: Iterable<string>): string[] => {
   const seen = new Map<string, { word: string; n: number }>();
   for (const text of texts)
@@ -21,7 +18,6 @@ export const learned = (texts: Iterable<string>): string[] => {
     .sort((a, b) => b.n - a.n)
     .map(({ word }) => word);
 };
-/** `names`: what is here, such as the street, offered from its second letter. `known`: the commonest word first. */
 export const suggest = (
   text: string,
   { names, own, known }: { names: readonly string[]; own: readonly string[]; known: readonly string[] },
@@ -44,6 +40,5 @@ export const suggest = (
     }
   return [...found.values()];
 };
-/** The text after he took the word: the unfinished one is replaced, and a space follows. */
 export const taken = (text: string, word: string): string =>
   `${text.slice(0, text.length - partial(text).length)}${word} `;

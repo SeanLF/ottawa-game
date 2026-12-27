@@ -1,4 +1,3 @@
-/** Packs an opaque picture into blocks of 4 x 4 dots that lie in 16 bytes, as ASTC of one part with two colours of 8 bits and 8 steps between them. The page needs it for the air photos: offline they would be seven times larger to download, and the known packers for the browser are 1.5 MB of WebAssembly or need WebGPU. */
 import { free } from "../draw/onecopy.ts";
 
 export interface Level {
@@ -17,7 +16,6 @@ const red = new Float32Array(DOTS),
   ends = new Float32Array(6),
   whole = new Int32Array(6);
 const byte = (v: number): number => (v < 0 ? 0 : v > 255 ? 255 : (v + 0.5) | 0);
-/** The two colours that lie best on the steps chosen before, by least squares. */
 const refit = (): boolean => {
   let aa = 0,
     ab = 0,
@@ -178,7 +176,6 @@ const FINE = 4095,
     const c = (k / FINE) ** 2;
     return Math.round(255 * (c <= 0.0031308 ? c * 12.92 : 1.055 * c ** (1 / 2.4) - 0.055));
   });
-/** The picture at half the size, mixed as light and not as numbers, which is what the chip does for a plain one. */
 const half = (rgba: Uint8Array<ArrayBuffer>, width: number, height: number): Uint8Array<ArrayBuffer> => {
   const w = Math.max(1, width >> 1),
     h = Math.max(1, height >> 1),
@@ -207,7 +204,6 @@ const half = (rgba: Uint8Array<ArrayBuffer>, width: number, height: number): Uin
     }
   return out;
 };
-/** The packed picture with all its smaller ones, down to one dot. The plain picture is gone afterwards. */
 export const levels = (rgba: Uint8Array<ArrayBuffer>, width: number, height: number): Level[] => {
   const all: Level[] = [];
   for (let from = rgba, w = width, h = height; ; ) {

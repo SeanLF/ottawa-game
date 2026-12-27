@@ -6,9 +6,7 @@ const GREY = (v: number): Tint => [v, v, v],
   SCREEN: Tint = [0.02, 0.02, 0.025],
   LIT: Tint = [0.24, 0.4, 0.5],
   RAW: Tint = [0.42, 0.4, 0.355];
-/** What stands in a hall where one waits for a train or a plane. */
 export const STATION: Record<string, (k: Tools) => void> = {
-  /** A round booth for tickets: a counter all round, a core in its middle, and a broad ring over both. */
   kiosk: ({ kit, t, z, half: r }) => {
     const spot = (a: number, far: number): Point => [t.at[0] + far * Math.cos(a), t.at[1] + far * Math.sin(a)];
     kit.wood.turned(
@@ -112,7 +110,6 @@ export const STATION: Record<string, (k: Tools) => void> = {
       on("paint", [-0.05, 0.05], [-0.05, 0.05], [1.08, 1.17], SCREEN);
     }
   },
-  /** A pillar of raw concrete that gets slimmer, with four arms of steel which carry the roof. `size`: its foot, the height of the arms' ends, and how far they reach. */
   pylon: ({ kit, t, z }) => {
     const [foot, , high = 7.1, reach = 7] = t.size,
       neck = high * 0.57,

@@ -4,7 +4,6 @@ import { bodyOf, half, keptOf } from "./body.ts";
 import { cell } from "./pose.ts";
 import { SEAT, sitter } from "./sitting.ts";
 
-/** How he sits himself, for seats of several heights, with one moment of standing before them: `node src/people/sits.ts <folk folder>`. */
 const [folk] = process.argv.slice(2),
   HEIGHTS = [0.32, 0.38, SEAT, 0.52, 0.6],
   KINDS = ["sit", "sit", "sit", "phone"],

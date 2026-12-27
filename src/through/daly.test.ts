@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { type Through, within } from "./open.ts";
 
-/** The middle of Daly Avenue from Colonel By Drive to Nicholas Street, below the Rideau Centre. */
 const LINE = [
     [382.9, 429],
     [398.9, 442.6],

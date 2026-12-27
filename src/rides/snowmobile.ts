@@ -131,7 +131,6 @@ const bar = (): THREE.BufferGeometry =>
     ]),
     tinted(soft(0.07, 0.07, 0.2, 0.025), BLACK),
   ]);
-/** A runner that turns on its spindle: x ahead, the tip bent up. */
 const runner = (paint: Paint): THREE.BufferGeometry => {
   const side = new THREE.Shape(),
     low = (x: number) => 0.28 * Math.max(0, (x - 0.25) / 0.35) ** 2 + 0.05 * Math.max(0, (-0.4 - x) / 0.12) ** 2,

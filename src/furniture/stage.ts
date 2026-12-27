@@ -127,7 +127,6 @@ export const stage = (scene: THREE.Scene, shapes: Map<string, Shape>) => {
     }
     return shown;
   };
-  /** One part on its own, for as long as it moves. */
   const loose = (shape: string, tone: Float32Array): THREE.InstancedMesh | null => {
     const from = isLight(shape) ? undefined : shapes.get(shape)?.near;
     if (!from) return null;
@@ -145,8 +144,6 @@ export const stage = (scene: THREE.Scene, shapes: Map<string, Shape>) => {
     beds,
     loose,
     lights: isLight,
-    /** The shape as it is seen from near by; null for mere light. */ skin: (
-      shape: string,
-    ): THREE.BufferGeometry | null => (isLight(shape) ? null : (shapes.get(shape)?.near ?? null)),
+    skin: (shape: string): THREE.BufferGeometry | null => (isLight(shape) ? null : (shapes.get(shape)?.near ?? null)),
   };
 };

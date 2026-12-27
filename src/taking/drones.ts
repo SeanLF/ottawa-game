@@ -33,13 +33,12 @@ const WHITE = 0xe9ebec,
   TUMBLES = 5,
   SCATTERS = 0.5,
   BEAM = 0.13,
-  /** Farther than this over the ground there is no pool of light under him. */ LOW = 4,
+  LOW = 4,
   SWEEPS = 0.7,
   HALF = 0.5,
   JUMPS = 400,
-  /** Half of what a body is high, so that a shot at the middle of it counts. */ MIDDLE = 0.78,
+  MIDDLE = 0.78,
   BROAD = 2;
-/** The plain maple leaf of the flag, so many metres high, facing z. */
 const leaf = (tall: number): THREE.BufferGeometry => {
   const s = tall / 19,
     half = LEAF.map(([a, b]) => new THREE.Vector2(a * s, (11.5 - b) * s));
@@ -99,7 +98,6 @@ const blades = (): THREE.BufferGeometry =>
       ),
     ),
   );
-/** Light in the air, brightest at its lens, and the pool of it on the ground. */
 export const glow = (fragment: string): THREE.ShaderMaterial =>
   new THREE.ShaderMaterial({
     transparent: true,
@@ -124,7 +122,6 @@ interface Unit {
   beam: THREE.Mesh;
   pool: THREE.Mesh;
 }
-/** How a police drone looks: white with a red leaf, four arms, red and blue on its back, and a lamp under it at night. */
 const looks = (scene: THREE.Scene) => {
   const parts = {
     hull: hull(),
@@ -254,7 +251,6 @@ export interface Over {
   spots: readonly { x: number; y: number }[];
 }
 const QUIET: Over = { seen: false, hits: [], arrows: [], spots: [] };
-/** The drones of the police, for whoever thinks that nobody can follow him in the air. They are built with the first one. */
 export const drones = (view: View | null, top: Top, sound: { shot: (way: { left: number; far: number }) => void }) => {
   const { say, wants } = recorded(sounds()),
     { sound: siren, each } = sirens["police-suv"],
@@ -280,7 +276,6 @@ export const drones = (view: View | null, top: Top, sound: { shot: (way: { left:
       });
   };
   return {
-    /** `leaves` is 0 wherever they do not come. */
     step: (
       dt: number,
       { z, leaves, covered, seen: noticed = 1 }: Pick<Him, "z" | "leaves" | "covered" | "seen">,
@@ -335,7 +330,6 @@ export const drones = (view: View | null, top: Top, sound: { shot: (way: { left:
         spots: there,
       };
     },
-    /** What a shot or a blow can meet. */
     bodies: (): (Body & { flyer: number })[] =>
       hunt.all
         .filter((d) => d.fell === null)

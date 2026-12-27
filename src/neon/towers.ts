@@ -1,5 +1,4 @@
 // @ts-nocheck
-/** node src/neon/towers.ts [SERVER] : picks the real buildings on which a tower grows, and writes towers.json. The largest upright rectangle inside a footprint carries the tower, from above the lowest roof, so nothing changes for somebody on foot. */
 import { writeFileSync } from "node:fs";
 import look from "./look.json" with { type: "json" };
 import plan from "./skyline.json" with { type: "json" };
@@ -58,7 +57,6 @@ await Promise.all(
     }
   }),
 );
-/** The largest rectangle of free squares: how many on each side, and where. */
 const largest = (rows, wide) => {
   let best = { area: 0 };
   const up = new Array(wide).fill(0);

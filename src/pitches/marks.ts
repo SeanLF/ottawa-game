@@ -36,7 +36,6 @@ const spot = (x: number, y: number): Point[] => [
   [x + 0.12, y],
 ];
 export const isDiamond = (sport: Sport): boolean => sport === "baseball" || sport === "softball";
-/** The painted field, long and wide, inside its place with the margin. */
 export const fit = ({ sport, size, half }: Place): [number, number] => {
   const l = size[0] - 2 * rules.margin,
     w = size[1] - 2 * rules.margin;
@@ -50,7 +49,6 @@ export const fit = ({ sport, size, half }: Place): [number, number] => {
     s = Math.min(1, l / a, w / b);
   return [a * s, b * s];
 };
-/** A diamond from its home corner: how far home lies along the middle, the length of the foul lines and between bases. */
 export const diamond = ({ sport, size }: Place): { home: number; reach: number; base: number } => {
   const reach = Math.min(...size) - 2 * rules.margin;
   return {
@@ -59,7 +57,6 @@ export const diamond = ({ sport, size }: Place): { home: number; reach: number; 
     base: Math.min(rules.bases[sport === "baseball" ? "baseball" : "softball"], reach * 0.75),
   };
 };
-/** The ground a place takes in the city, so nothing grows on it. */
 export const outline = (p: Place): Point[] => {
   const {
       at: [x, y],
@@ -176,7 +173,6 @@ const bases = (p: Place): Stroke[] => {
     ].map(([a, b]): Stroke => ({ at: [at(a - 0.2, b), at(a + 0.2, b)], wide: 0.4 })),
   ];
 };
-/** The painted lines, in metres from the middle, the first number along the place; on a diamond from the home corner. */
 export const marks = (p: Place): Stroke[] => {
   if (p.sport === "skate") return [];
   if (p.sport === "baseball" || p.sport === "softball") return bases(p);

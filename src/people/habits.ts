@@ -7,10 +7,10 @@ export interface Air {
   hour: number;
   chill: number;
   rain: number;
-  inside?: boolean /** The 1890s: nobody jogs, and there are no phones, paper cups or backpacks. */;
-  past?: boolean /** Only habits of this kind of people. */;
-  of?: string /** Only what people do who stand before a door anywhere. */;
-  door?: boolean /** Habits there may be only one of, and is. */;
+  inside?: boolean;
+  past?: boolean;
+  of?: string;
+  door?: boolean;
   had?: ReadonlySet<string>;
 }
 export interface Member {
@@ -22,15 +22,15 @@ export interface Member {
   size: number;
   brolly: boolean;
   dog: boolean;
-  pack?: boolean /** With headphones. */;
+  pack?: boolean;
   ears?: boolean;
 }
 export interface Party {
   id: string;
   stand: boolean;
-  pace: number /** Metres from the edge of the path, for those who stand. */;
-  off: number /** At a place of this sort at a house front. */;
-  by?: Sort /** How far from their middle they stand, when it is not close together. */;
+  pace: number;
+  off: number;
+  by?: Sort;
   apart?: number;
   members: Member[];
 }
@@ -65,9 +65,7 @@ const table = z
       cart: inks,
       cigarette: inks,
     }),
-    /** Movements that not every body knows from the start, and the lesson each of them is in. */
     learnt: z.record(z.string(), z.string()),
-    /** Who leans on something goes no faster than this, whatever happens. */
     slowed: z.record(z.string(), z.number().positive()),
     old: ids,
     sporty: ids,
@@ -78,13 +76,12 @@ const table = z
     rows: z.array(
       z.strictObject({
         id: z.string(),
-        /** Only for this kind of people, see kinds.json. */ of: z.string().optional(),
-        /** Never two of these about him at a time. */ once: z.boolean().optional(),
-        /** They sit or lie at the wall of a house and not beside a path. */ wall: z.boolean().optional(),
-        /** They come together at a place of this sort, see nooks.ts. */ by: z.enum(SORTS).optional(),
-        /** When their hours are over they walk off. */ ends: z.boolean().optional(),
-        /** What happens to them is never a joke: the law counts it as with anybody, and no achievement and no remark follows. */ quiet:
-          z.boolean().optional(),
+        of: z.string().optional(),
+        once: z.boolean().optional(),
+        wall: z.boolean().optional(),
+        by: z.enum(SORTS).optional(),
+        ends: z.boolean().optional(),
+        quiet: z.boolean().optional(),
         off: span2.optional(),
         stand: z.boolean().optional(),
         apart: z.number().positive().optional(),
@@ -104,7 +101,7 @@ const table = z
               carry: z.record(z.string(), share).optional(),
               size: span2.optional(),
               dog: z.boolean().optional(),
-              /** The share of them with a backpack, and with headphones. */ pack: share.optional(),
+              pack: share.optional(),
               ears: share.optional(),
             }),
           )
@@ -123,12 +120,10 @@ export const ROWS: readonly Row[] = table.rows,
 const WET = table.wet;
 const ends = new Map(ROWS.flatMap((r) => (r.ends && r.hours ? [[r.id, r.hours] as const] : []))),
   free = (r: Row): boolean => r.stand === true && !r.wall && !r.by;
-/** The bar shuts, or the queue is let in no more: whoever stood there goes. */
 export const over = (id: string, hour: number): boolean => {
   const hours = ends.get(id);
   return hours !== undefined && !hours.some((h) => hour >= h[0] && hour <= h[1]);
 };
-/** The kinds of people who also stand before doors anywhere, and not only at places of their own. */
 export const DOORED: ReadonlySet<string> = new Set(ROWS.flatMap((r) => (r.of && free(r) ? [r.of] : [])));
 const within = (v: number, range?: number[]): boolean => !range || (v >= range[0] && v <= range[1]),
   pick = <T>(list: readonly T[], share: (t: T) => number, at: number): T => {
@@ -144,7 +139,6 @@ export const fits = (row: Row, { hour, chill, rain, inside, of, past, door }: Ai
   (!row.hours || row.hours.some((h) => within(hour, h))) &&
   within(chill, row.chill) &&
   within(rain, row.rain);
-/** The same person without what came after the 1890s. */
 export const dated = (m: Member): Member => ({
   ...m,
   act: (table.later.acts as Record<string, string>)[m.act] ?? m.act,
@@ -181,7 +175,6 @@ export const party = (stand: boolean, air: Air, chance: () => number): Party => 
       .map((m) => (air.past ? dated(m) : m)),
   };
 };
-/** Held before the chest like an umbrella, and kept in the rain. */
 export const HELD: readonly string[] = ["cup", "phone", "mic"];
 export const doing = (
   { act, brolly }: Pick<Member, "act" | "brolly">,
@@ -195,7 +188,6 @@ export const doing = (
     : rain > WET && brolly && (act === "walk" || act === "stand")
       ? { act: act === "walk" ? "umbrella" : "umbrella-stand", carry: "umbrella" }
       : { act: carry === "bag" && act === "walk" ? "bag" : act, carry: carry === "bag" && act !== "walk" ? "" : carry };
-/** One of them whom nobody near has, else one whom nobody in the party has. */
 export const freeOf = (
   all: readonly number[],
   taken: ReadonlySet<number>,
@@ -213,7 +205,7 @@ export const kindFor = (
   grown: number,
   taken: ReadonlySet<number>,
   at: number,
-  /** Who is in the same party already: no twins there, however many are about. */ mine: ReadonlySet<number> = taken,
+  mine: ReadonlySet<number> = taken,
   ready?: (kind: number) => boolean,
 ): number => {
   const fit = (id: string, k: number) =>

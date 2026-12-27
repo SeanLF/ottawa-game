@@ -1,7 +1,6 @@
 import book from "../src/shell/fr.json" with { type: "json" };
 import intro from "../src/chrome/intro.json" with { type: "json" };
 
-/** The page about privacy, for whoever wants to read it without the game. Its text is that of the page About, so there is one to keep right. */
 const french = (says: string): string => (book as Record<string, string>)[says] ?? says;
 const safe = (says: string): string => says.replace(/&/g, "&amp;").replace(/</g, "&lt;"),
   part = (lang: string, says: (s: string) => string): string =>

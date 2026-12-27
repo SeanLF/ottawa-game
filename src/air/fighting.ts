@@ -16,7 +16,6 @@ import { marks } from "./marks.ts";
 import { type Puff, smoke } from "./smoke.ts";
 import type { tracers } from "./tracers.ts";
 
-/** Layers over the flight in which the buttons of the fight stay his. */
 const BESIDE = new Set(["riding", "fighter", "newer", "dogfight"]),
   FIRST = -7200,
   MANY = 80,
@@ -25,10 +24,10 @@ const BESIDE = new Set(["riding", "fighter", "newer", "dogfight"]),
   AIM = 900,
   GONE = 7000,
   NEAR = 1500,
-  /** So far up goes the nose of one that brakes. */ REARS = 0.7,
+  REARS = 0.7,
   HINTS = 12,
   LOWS = 100,
-  /** A puff every so many metres of a missile's way, and no more at once. */ EVERY = 13,
+  EVERY = 13,
   MOST = 6,
   FLARED = 0.045,
   DARK = 0.07,
@@ -73,7 +72,6 @@ const heard = {
       rush(c, 0.9, 1.5, 900, 70, { left: 0, far, reach: REACH });
       tone(c, 0.6, 0.7, 70, 28, "sine", { left: 0, far, reach: REACH });
     }),
-  /** While it looks for the lock, and once it has it. */
   looks: (): void =>
     play((c) => {
       tone(c, 0.07, 0.06, 760, 760, "triangle");
@@ -97,12 +95,7 @@ input.on("flares", () => {
   pressed.flares = true;
   return true;
 });
-/** The fight that begins by itself when the Air Force comes after a stolen fighter. */
-export const fighting = (
-  site: Site,
-  shots: () => ReturnType<typeof tracers> | null,
-  /** All waves are down: so many leaves fewer. */ won: (leaves: number) => void,
-) => {
+export const fighting = (site: Site, shots: () => ReturnType<typeof tracers> | null, won: (leaves: number) => void) => {
   const { scene, camera } = site.view ?? {},
     top = site.above?.top ?? site.ground,
     low = (x: number, y: number): number => site.ground(x, y) ?? 0,
@@ -191,7 +184,6 @@ export const fighting = (
     }
   };
   return {
-    /** `up`: he flies a stolen fighter and they come for him; `obeys`: he turns to the airport, and they wait with the fight. */
     step: (dt: number, { up, obeys, him: his }: { up: boolean; obeys: boolean; him: Omit<Him, "yaw"> }): Air => {
       if (dt > 0) {
         const by = Math.atan2(Math.sin(his.face - faced), Math.cos(his.face - faced)) / dt;
@@ -344,7 +336,6 @@ export const fighting = (
         waits: false,
       };
     },
-    /** The buttons of the fight, for its first seconds. */
     hint: (): { action: string; says: string }[] | null =>
       duel && begins !== null && uni.uT.value - begins < HINTS && me.lift > LOWS
         ? [
@@ -353,7 +344,6 @@ export const fighting = (
             { action: "flares", says: "Flares" },
           ]
         : null,
-    /** For whoever checks it. */
     now: () => ({ duel, begins, home, over, pilots: drawn?.air.pilots() ?? [] }),
   };
 };

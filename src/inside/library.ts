@@ -18,13 +18,12 @@ const GREY = (v: number): Tint => [v, v, v],
 const ROUND = 96,
   UP = 12,
   SHELF = 0.42,
-  /** The foot of a bookcase, and how high its books go. */ FOOT = 0.25,
+  FOOT = 0.25,
   BOOKS = 2.56,
   WALK = 1.35,
   GAP = 0.8,
   RODS = 0.27;
 
-/** The dome: the higher one of a round vault up to its ring, and a pointed one over every window. */
 export const domed = (
   { spring, side, ring, rim }: Dome,
   wall: number,
@@ -37,7 +36,6 @@ export const domed = (
     u = Math.max(0, Math.min(1, (r - ring) / (wall - ring)));
   return Math.max(spring + (rim - spring) * Math.sqrt(1 - u * u), spring + (side - spring) * lancet(off / (step / 2)));
 };
-/** Bookcases on three floors with their galleries, all round the room. */
 const cases = (kit: Kit, mid: Point, wall: number, z: number, sides: number, c: Dome): void => {
   const step = (2 * Math.PI) / sides,
     near = wall - SHELF,
@@ -308,7 +306,6 @@ const lantern = (kit: Kit, [x, y]: Point, z: number, { ring, rim }: Dome): void 
     14,
   );
 };
-/** A round reading room under a dome with ribs that cross, and a lantern of gold in its middle. */
 export const dome = function* (kit: Kit, r: Room, z: number, c: Dome): Generator<"frame", void> {
   const mid: Point = [(r.box[0] + r.box[2]) / 2, (r.box[1] + r.box[3]) / 2],
     wall = (r.box[2] - r.box[0]) / 2,

@@ -1,8 +1,4 @@
 // @ts-nocheck
-/**
- * Works that stand outside round the National Gallery of Canada, from its collection: One Hundred Foot Line by Roxy Paine (2010, stainless steel, 30.5 m), Black Nest (1989 to 1991) and Water Planet (2001) by Bill Vazan, Nature Will Reclaim You by Nicholas Galanin (2013, engraved limestone, about 3.7 by 5.5 m), Majestic by Michel de Broin (2011).
- * Places from OpenStreetMap, sizes from the Gallery where it gives them, shapes after photos by zzptichka (Fotoshi, CC BY 4.0) and Jeangagnon (Wikimedia Commons, CC BY-SA 4.0). The engraving of Nature Will Reclaim You is not drawn: no open photo shows it closely.
- */
 import { band, boulder, groove, skin } from "./bands.ts";
 import { PLACES } from "./kiweki.ts";
 import { curve, tube } from "./maman.ts";
@@ -13,7 +9,6 @@ const SHINE = [0.5, 0.52, 0.54],
   GLOBE = [0.72, 0.7, 0.62],
   CUT = [0.13, 0.115, 0.105];
 const pipe = (s, points, sides, tone, look = "bronze") => s.mesh({ ...tube(points, sides), look, tone }, 0, 0);
-/** A bare trunk without branches: it leans, bends and thins out to nothing. [height, east, north, radius]. */
 const TRUNK = [
   [-0.6, 0, 0, 0.5],
   [0, 0, 0, 0.46],
@@ -192,7 +187,6 @@ export const reclaim = (s, _x, _y, detail) => {
       sunk: 0.3,
     });
 };
-/** Majestic: old street lamps as the rays of a star. [east, north, up from the middle, what sits at the end]. */
 const HUB = 3.4,
   RAYS = [
     [-0.4, 0.6, 4.5, "globe"],

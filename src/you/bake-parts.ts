@@ -5,10 +5,7 @@ import rules from "./parts.json" with { type: "json" };
 import { packs } from "./packed.ts";
 import { closes } from "./sewn.ts";
 
-/** Packs what bake-parts.py made. Whoever comes later is cut alone, with the table of the others in that folder as measured.json, and `table` gets a new name. Run: node src/you/bake-parts.ts <its folder> <folder of the models> [person ...]. The pictures are copied from its folder by hand. */
-/** Whose clothes are finished here, on whose body: the shapes of that one, from another run of bake-parts.py, lie in the same folder. */
 const SEWN = { Female_Adult_06: ["Female_Adult_08", closes] };
-/** A hat that went round all of this hair would hang about the ears: more than this is pressed in under it. */
 const MOST = [0.1, 0.1, 0.105];
 const [from, to, ...only] = process.argv.slice(2);
 const measured = JSON.parse(readFileSync(`${from}/measured.json`, "utf8"));

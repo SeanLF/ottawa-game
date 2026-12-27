@@ -24,6 +24,5 @@ export const shore = (x: number, y: number, wet: At, fits: At, most = FAR): [num
 };
 const NEAR = 2.5,
   DOWN = 4;
-/** On foot nobody hangs a step above the street: whoever stops rising that low comes down again. Higher up he stays where he is. In metres. */
 export const sinks = (lift: number, base: number, rises: boolean, dt: number): number =>
   rises || lift <= base || lift - base >= NEAR ? lift : Math.max(base, lift - DOWN * dt);

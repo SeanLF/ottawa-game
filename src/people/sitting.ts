@@ -45,7 +45,6 @@ const LOOK: Record<Place, [yaw: number, nod: number][]> = {
   ],
   drive: [[0, 5]],
 };
-/** How far the head is turned to the left, in radians. */
 export const headed = (place: Place, k: number): number => LOOK[place][k][0] * RAD;
 export const phoneIn = (k: number): Hold => ({
   spot: v(-0.06 - k * 0.03, 0.36 + k * 0.04, 0.3),
@@ -64,7 +63,6 @@ export const chosen = (place: Place, seed: number, people: number): { who: numbe
     phase: Math.floor(toss(2) * 16) / 16,
   };
 };
-/** `sinks` lowers the hands onto thinner thighs. */
 export const sitter = (body: Body, seat = SEAT, sinks = 0) => {
   const { of, rest, arm, foot, start, grip } = rig(body),
     thigh = rest("pelvis").y - rest("thigh_l").y;

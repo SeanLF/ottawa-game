@@ -6,9 +6,7 @@ const phone = {
   get volume() {
     return 1;
   },
-  set volume(_: number) {
-    /* an iPhone forgets it */
-  },
+  set volume(_: number) {},
   muted: false,
 };
 test("a voice is heard over the live radio, also on an iPhone, where a page cannot turn a player down", () => {

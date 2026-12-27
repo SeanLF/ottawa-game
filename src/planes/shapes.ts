@@ -5,7 +5,6 @@ import { helis } from "./hull.ts";
 
 type Spot = readonly [x: number, y: number, z: number];
 type Ring = readonly [x: number, y: number, tall: number, wide: number, z?: number];
-/** What a corner belongs to; the paint in `look.ts` goes by it. */
 export const PART = {
   hull: 0,
   coat: 1,
@@ -22,22 +21,16 @@ export interface Kind {
   body: THREE.BufferGeometry;
   long: number;
   span: number;
-  /** Left wing, right wing, tail, top, and the two landing lights. */
   lamps: readonly Spot[];
-  /** The row of windows: height, half its height, first and last metre, metres from one to the next. The cockpit begins at `nose`, the painted tail ends at `tail`. */
   row: readonly [number, number, number, number];
   pitch: number;
   nose: readonly [number, number];
   tail: number;
-  /** The picture of a downloaded plane, and from which height up its fin takes the coat. */
   skin?: THREE.Texture;
   fin?: number;
-  /** A plane with its third wheel at the tail stands nose up: how far, in radians, and how far down its middle comes with that. */
   sits?: readonly [number, number];
-  /** A clear canopy, and where the fire comes out of the engines and how wide. */
   glass?: THREE.BufferGeometry;
   fires?: readonly (readonly [x: number, y: number, z: number, r: number])[];
-  /** A helicopter: its two paints. */
   heli?: { hull: string; coat: string };
 }
 const parted = (
@@ -74,7 +67,6 @@ export const tube = (rings: readonly Ring[], part: number): THREE.BufferGeometry
   g.computeVertexNormals();
   return parted(g, part);
 };
-/** A wing from its root to its tip, both given by the front edge and the depth; `up` says that it stands like a fin. */
 export const wing = (
   root: Spot,
   deep: number,
@@ -125,7 +117,6 @@ const airscrew = (x: number, y: number, z: number, r: number, blades: number): T
       [y, z],
     ),
   );
-/** The wings come out mirrored on one side, so both sides are drawn. */
 export const joined = (all: THREE.BufferGeometry[]): THREE.BufferGeometry => {
   const g = mergeGeometries(all);
   for (const one of all) one.dispose();
@@ -183,7 +174,6 @@ const turboprop = (): Kind => ({
     ...both((s) => joined(wheel(-0.6, s * 4.4, 0.52, 0.6, 3.2))),
   ]),
 });
-/** A plain maple leaf, half of its outline from the stem to the top, one unit high. */
 const LEAF: readonly (readonly [number, number])[] = [
   [0.02, -0.5],
   [0.015, -0.21],
@@ -209,7 +199,6 @@ export const leaf = (x: number, y: number, z: number, size: number, flat: boolea
     g = new THREE.ShapeGeometry(new THREE.Shape(line));
   return parted((flat ? g.rotateX(-Math.PI / 2).rotateY(turn) : g).translate(x, y, z), PART.leaf);
 };
-/** What `make.ts` made of a downloaded plane: all of it in one mesh with one picture, and a clear canopy if it has one. */
 const files = new GLTFLoader(),
   VERSION = 1;
 const model = async (
@@ -230,7 +219,6 @@ const model = async (
   body.geometry.computeBoundingSphere();
   return { body: body.geometry, skin, glass: mesh("glass")?.geometry };
 };
-/** Adds parts of our own to a model: they take their tone from `tint`, on the white field of its picture. */
 const added = (
   g: THREE.BufferGeometry,
   more: readonly (readonly [THREE.BufferGeometry[], Spot])[],
@@ -249,7 +237,6 @@ const added = (
     );
   return joined([g, ...all]);
 };
-/** The left and the right wing tip, and the end of the tail, read off the shape itself. */
 const ends = (g: THREE.BufferGeometry): [Spot, Spot, Spot] => {
   const at = g.attributes.position,
     far = (of: (k: number) => number): Spot => {
@@ -287,7 +274,6 @@ const small = async (): Promise<Kind> => {
     lamps: [...ends(m.body), [-3.7, 3.8, 0], [2.6, 2.75, -2.4], [2.6, 2.75, 2.4]],
   };
 };
-/** The model shows it in the air, so the wheels are ours, and so is the maple leaf on each wing. */
 const fighter = async (): Promise<Kind> => {
   const m = await model("fighter");
   return {
@@ -312,7 +298,6 @@ const fighter = async (): Promise<Kind> => {
     ]),
   };
 };
-/** The word on both sides of the tail, on the row of the picture where heli.ts wrote it: white on the paint. */
 const ROWS = { POLICE: 0, AMBULANCE: 1 },
   HIGH = 288,
   TALL = 128,
@@ -380,7 +365,6 @@ const helicopters = async (): Promise<Kind[]> => {
   );
 };
 let all: Promise<readonly Kind[]> | null = null;
-/** All kinds in the order of KINDS in hull.ts, loaded once: the airliner, the one with propellers, the small one, the fighter and the helicopters. */
 export const kinds = (): Promise<readonly Kind[]> =>
   (all ??= Promise.all([airliner(), turboprop(), small(), fighter(), helicopters()]).then(([a, b, c, d, more]) => [
     a,
@@ -389,7 +373,6 @@ export const kinds = (): Promise<readonly Kind[]> =>
     d,
     ...more,
   ]));
-/** The same corners in a geometry of its own, for whoever adds a `coat` to it. */
 export const shared = (g: THREE.BufferGeometry): THREE.BufferGeometry => {
   const own = new THREE.BufferGeometry().setIndex(g.index);
   for (const [name, a] of Object.entries(g.attributes)) own.setAttribute(name, a);
