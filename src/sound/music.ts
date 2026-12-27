@@ -10,6 +10,7 @@ import onair from "./live.json" with { type: "json" };
 import raw from "./music.json" with { type: "json" };
 import { first, rest, under } from "./mix.ts";
 import { strength } from "./out.ts";
+import { listed } from "./pour.ts";
 import { live as beside } from "./stage.ts";
 import { pressed } from "../wheel/slots.ts";
 import { PUBLIC } from "../ways.ts";
@@ -67,7 +68,7 @@ export const music = () => {
     tuning = { id, drop };
     tells({ tuning: id });
     try {
-      const end = await aired(own, PUBLIC ? stream : `/live/${id}`, () => loud() * much, () => { if (one && now === one) { stop(one); now = null; rests = LOST; } }, drop.signal, ear() ?? undefined);
+      const end = await aired(own, PUBLIC || listed(stream) ? stream : `/live/${id}`, () => loud() * much, () => { if (one && now === one) { stop(one); now = null; rests = LOST; } }, drop.signal, ear() ?? undefined);
       if (drop.signal.aborted) { end(); return; }
       one = { list: "live", id, by: null, url: "", ends: false, end };
     } catch (e) {

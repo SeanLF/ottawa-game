@@ -41,10 +41,12 @@ test("invalid and incomplete headers stay bounded or are skipped", () => {
   assert.equal(frames(join(free, free)).whole.length, 0);
 });
 test("only an element that forgets volume and a supported decoder choose the graph", async () => {
-  const phone = { get volume() { return 1; }, set volume(_: number) {} }, desktop = { volume: 1 }, config = { codec: "mp3", sampleRate: 44100, numberOfChannels: 2 };
+  let said = 1;
+  /** As measured on an iPhone 15 Pro: it says what it was told, and 4 ms later 1 again. */
+  const phone = { get volume() { return said; }, set volume(v: number) { said = v; setTimeout(() => { said = 1; }, 4); } }, desktop = { volume: 1 }, config = { codec: "mp3", sampleRate: 44100, numberOfChannels: 2 };
   let probes = 0;
   const yes = { isConfigSupported: async () => { probes++; return { supported: true, config }; } };
-  assert.equal(keepsVolume(phone), false); assert.equal(keepsVolume(desktop), true);
+  assert.equal(await keepsVolume(phone), false); assert.equal(await keepsVolume(desktop), true);
   assert.equal(await canDecode(true, config, yes), false); assert.equal(probes, 0);
   assert.equal(await canDecode(false, config, yes), true); assert.equal(probes, 1);
   assert.equal(await canDecode(false, config), false);
@@ -146,10 +148,9 @@ for (const reason of ["timeout", "abort", "unsupported", "decoder"] as const) te
   assert.equal(aborted, true); assert.equal(disconnected, 1); assert.equal(closed, reason === "decoder" || reason === "abort" ? 1 : 0);
 });
 
-test("a running decoder falls back to the element once, and its returned end owns the replacement", async (t) => {
+test("on a phone that forgets the volume a failed decoder never reaches the element, which would play at full strength", async (t) => {
   t.mock.timers.enable({ apis: ["setInterval", "setTimeout"] });
-  let currentTime = 0, requests = 0, lost = 0, paused = 0, closed = 0, released = 0, failed: (e: Error) => void = () => {};
-  let elementStream: ReadableStreamDefaultController<Uint8Array>;
+  let currentTime = 0, requests = 0, lost = 0, played = 0, closed = 0, failed: (e: Error) => void = () => {};
   const ctx = {
     state: "running", get currentTime() { return currentTime; }, destination: {},
     createGain: () => ({ gain: { value: 1, setTargetAtTime() {} }, connect(to: unknown) { return to; }, disconnect() {} }),
@@ -164,30 +165,22 @@ test("a running decoder falls back to the element once, and its returned end own
     decode() { this.output({ numberOfChannels: 2, numberOfFrames: 4410, sampleRate: 44100, copyTo() {}, close() {} }); }
     close() { this.state = "closed"; closed++; }
   }
-  class Source extends EventTarget {
-    constructor() { super(); queueMicrotask(() => this.dispatchEvent(new Event("sourceopen"))); }
-    addSourceBuffer() { const buffer = new EventTarget(); return Object.assign(buffer, { buffered: { length: 0 }, appendBuffer() { queueMicrotask(() => buffer.dispatchEvent(new Event("updateend"))); } }); }
-  }
-  for (const [name, value] of Object.entries({ AudioDecoder: Decoder, EncodedAudioChunk: class {}, Audio: class { get volume() { return 1; } set volume(_: number) {} }, MediaSource: Source })) {
+  for (const [name, value] of Object.entries({ AudioDecoder: Decoder, EncodedAudioChunk: class {}, Audio: class { said = 1; get volume() { return this.said; } set volume(v: number) { this.said = v; setTimeout(() => { this.said = 1; }, 4); } } })) {
     Object.defineProperty(globalThis, name, { configurable: true, value });
     t.after(() => { Reflect.deleteProperty(globalThis, name); });
   }
-  t.mock.method(URL, "createObjectURL", () => "blob:fixture"); t.mock.method(URL, "revokeObjectURL", () => { released++; });
   t.mock.method(console, "warn", () => {});
   t.mock.method(globalThis, "fetch", async () => {
     requests++;
-    return { ok: true, headers: new Headers({ "content-type": "audio/mpeg" }), body: requests === 1 ? new ReadableStream({ pull(controller) { controller.enqueue(join(...Array.from({ length: 100 }, mp3))); } }, { highWaterMark: 0 }) : new ReadableStream({ start(controller) { elementStream = controller; controller.enqueue(mp3()); } }) };
+    return { ok: true, headers: new Headers({ "content-type": "audio/mpeg" }), body: new ReadableStream({ pull(controller) { controller.enqueue(join(...Array.from({ length: 100 }, mp3))); } }, { highWaterMark: 0 }) };
   });
-  const own = { volume: 1, muted: false, currentTime: 0, paused: false, play: async () => {}, pause() { paused++; }, removeAttribute() {}, load() {} }, drop = new AbortController();
+  const own = { volume: 1, muted: false, currentTime: 0, paused: false, play: async () => { played++; }, pause() {}, removeAttribute() {}, load() {} }, drop = new AbortController();
   const settle = async () => { for (let n = 0; n < 1000; n++) await Promise.resolve(); };
   const promise = aired(own as unknown as HTMLAudioElement, "fixture", () => 0.2, () => { lost++; }, drop.signal, ctx as unknown as AudioContext);
-  await settle(); currentTime = 0.1; t.mock.timers.tick(100); await settle();
+  await settle(); t.mock.timers.tick(4); t.mock.timers.tick(56); await settle(); currentTime = 0.1; t.mock.timers.tick(100); await settle();
   const end = await promise;
-  assert.equal(requests, 1);
+  assert.equal(requests, 1); assert.equal(played, 0);
   failed(new Error("decoder failed")); await settle();
-  assert.equal(requests, 2); assert.equal(closed, 1); assert.equal(lost, 0);
-  failed(new Error("again")); await settle(); assert.equal(requests, 2);
-  elementStream!.error(new Error("element failed")); await settle();
-  assert.equal(lost, 1); assert.equal(requests, 2);
-  end(); end(); assert.equal(paused, 1); assert.equal(released, 1);
+  assert.equal(requests, 1); assert.equal(played, 0); assert.equal(closed, 1); assert.equal(lost, 1);
+  end(); assert.equal(lost, 1);
 });

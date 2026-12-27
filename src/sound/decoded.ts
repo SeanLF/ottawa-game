@@ -1,11 +1,13 @@
 import { ease } from "../chrome/ease.ts";
 import { frames, type Frame } from "./frames.ts";
 import { tunes } from "./out.ts";
+import { pour as air } from "./pour.ts";
 
 export type End = (() => void) & { update: () => void };
 const START = 2, AHEAD = 10, TICK = 25;
-/** Tests a fresh element, never the one that is playing. */
-export const keepsVolume = (own: Pick<HTMLAudioElement, "volume"> = new Audio()): boolean => { own.volume = 0.5; return Math.abs(own.volume - 0.5) < 0.01; };
+/** Tests a fresh element, never the one that is playing. An iPhone says 0.5 at first and goes back to 1 after 4 ms, so it is asked again later. */
+const SETTLES = 60;
+export const keepsVolume = async (own: Pick<HTMLAudioElement, "volume"> = new Audio()): Promise<boolean> => { own.volume = 0.5; await new Promise((go) => { setTimeout(go, SETTLES); }); return Math.abs(own.volume - 0.5) < 0.01; };
 export const canDecode = async (kept: boolean, config: AudioDecoderConfig, decoder: Pick<typeof AudioDecoder, "isConfigSupported"> | undefined = globalThis.AudioDecoder): Promise<boolean> => {
   if (kept || !decoder) return false;
   try { return (await decoder.isConfigSupported(config)).supported === true; } catch { return false; }
@@ -67,9 +69,7 @@ export const decoded = async (ctx: AudioContext, address: string, much: () => nu
     } catch (e) { fail(e); } finally { data.close(); }
   };
   const pour = async (): Promise<void> => {
-    const response = await fetch(address, { signal: off.signal, referrerPolicy: "no-referrer" });
-    if (!response.ok || !response.body) throw new Error(`${address} ${response.status}`);
-    reader = response.body.getReader();
+    reader = (await air(address, off.signal)).body.getReader();
     let rest: Uint8Array = new Uint8Array();
     for (;;) {
       await room();

@@ -2,7 +2,7 @@
   "why": "Radio of Ottawa and Gatineau as it is on the air now. At home the Mac that serves the page passes it on, see src/server/onair.ts. On the public page the browser of the listener asks the station itself, so nothing is passed on; home: that station refuses a browser, so the public page leaves it out. loud: how much of the usual strength, because some send much louder than others.",
   "stations": [
     { "id": "ckcu", "name": "CKCU 93.1", "says": "Carleton's campus and community radio", "from": "https://stream2.statsradio.com:8124/stream", "loud": 0.9 },
-    { "id": "cbc", "name": "CBC Radio One 91.5", "says": "News and talk", "from": "https://playerservices.streamtheworld.com/api/livestream-redirect/CBOFM_CBC.mp3", "loud": 0.7 },
+    { "id": "cbc", "name": "CBC Radio One 91.5", "says": "News and talk", "from": "https://cbcradiolive.akamaized.net/hls/live/2041037/ES_R1ETT/adaptive_96/chunklist_ao.m3u8", "loud": 0.7 },
     { "id": "unique", "name": "Unique FM 94.5", "says": "Ottawa's French community radio", "from": "https://stream2.statsradio.com:8038/stream", "loud": 0.9 },
     { "id": "live885", "name": "Live 88.5", "says": "Rock", "from": "https://newcap.leanstream.co/CILVFM-MP3", "loud": 0.35 },
     { "id": "chez", "name": "CHEZ 106.1", "says": "Classic rock", "from": "https://rogers.leanstream.co/rogers/ott1061.stream/icy", "loud": 0.8 },
