@@ -4,7 +4,7 @@
   "name": "bytown",
   "compatibility_date": "2026-12-25",
   "pages_build_output_dir": "./dist-public",
-  // The notes of visitors, which nobody but the maker can read. `npm run notes` lists the new ones; functions/schema.sql makes the table.
+  // The notes of visitors, which nobody but the maker can read. `mise run notes` lists the new ones; functions/schema.sql makes the table.
   // One room that every open page shares: it counts them and asks for the planes, see live/.
   "durable_objects": { "bindings": [{ "name": "ROOM", "class_name": "Room", "script_name": "ottawa-live" }] },
   "d1_databases": [

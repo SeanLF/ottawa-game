@@ -1,7 +1,7 @@
 ---
 
 name: how-we-make-work
-description: Use with delegating-runs before you write a run brief, pick the next item, open or close a GitHub issue on SeanLF/ottawa, or release the Ottawa game. Its board, scores, what already exists, and how Sean judges.
+description: Use with delegating-runs before you write a run brief, pick the next item, open or close a GitHub issue on SeanLF/ottawa-game, or release the Ottawa game. Its board, scores, what already exists, and how Sean judges.
 ---
 
 # Ottawa

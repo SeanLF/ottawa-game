@@ -36,7 +36,11 @@ for k in tsc test smoke; do [ -e "$L/ok-$k" ] || {
   grep -E '^✖|^test at|rror TS' "$L/$k" | head >&2; exit 1
 }; done
 cat "$L/smoke"
-WRANGLER_HIDE_BANNER=true npx --yes wrangler@4 pages deploy dist-public --project-name bytown --branch main --commit-message Ottawa --commit-dirty=true | grep -E 'Uploaded|complete'
+WRANGLER_HIDE_BANNER=true npx --yes wrangler@4 pages deploy dist-public --project-name bytown --branch main --commit-message Ottawa --commit-dirty=true >"$L/deploy" 2>&1 || {
+  echo "NOT ONLINE: deploy" >&2
+  tail -20 "$L/deploy" >&2; exit 1
+}
+grep -E 'Uploaded|complete' "$L/deploy" || true
 for _ in $(seq 20); do
   # The live server may read the page from a place that still has the old one, so it is asked until it names the new build.
   if curl -s "$SITE/" | grep -q "$new" && curl -s -X POST "$SITE/released" | grep -qF "$build"; then
