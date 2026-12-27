@@ -24,6 +24,12 @@ const dot = (value: number, type: THREE.TextureDataType = THREE.UnsignedByteType
   );
 const DARK = dot(0),
   WHITE = dot(255);
+const blanks = new Map<string, THREE.DataTexture>(),
+  blank = (name: string, type?: THREE.TextureDataType): THREE.DataTexture => {
+    const made = blanks.get(name) ?? dot(0, type);
+    blanks.set(name, made);
+    return made;
+  };
 const TABLE = dot(0, THREE.FloatType),
   NOWHERE = new THREE.Vector2(),
   NOTHING = new THREE.Vector3(),
@@ -67,10 +73,10 @@ const value =
     (o.told[NAMES[name] ?? name]?.value as T | undefined) ?? or;
 export const ofObject = {
   map: (at: Node<"vec2">) =>
-    each(texture(dot(255), at), ({ of: { map } }) => (map && !map.isRenderTargetTexture ? map : WHITE)),
-  picture: (name: string, at: Node<"vec2">) => each(texture(dot(0), at), value(name, DARK)),
+    each(texture(WHITE, at), ({ of: { map } }) => (map && !map.isRenderTargetTexture ? map : WHITE)),
+  picture: (name: string, at: Node<"vec2">) => each(texture(blank(name), at), value(name, DARK)),
   table: (name: string) => (at: Node<"ivec2">) =>
-    each(textureLoad(dot(0, THREE.FloatType), at), value(name, TABLE)) as unknown as Node<"vec4">,
+    each(textureLoad(blank(name, THREE.FloatType), at), value(name, TABLE)) as unknown as Node<"vec4">,
   color: () => each(uniform(new THREE.Color()), (o) => o.color) as unknown as Node<"vec3">,
   pair: (name: string) =>
     each(uniform(new THREE.Vector2()), (o) => o.pairs[name] ?? value(name, NOWHERE)(o)) as unknown as Node<"vec2">,
