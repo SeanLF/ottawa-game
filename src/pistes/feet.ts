@@ -3,7 +3,8 @@ import { Quaternion, Vector3 } from "three";
 import { bodyOf } from "../people/body.ts";
 import frame from "../people/bikes.json" with { type: "json" };
 import { MOVES, type Move, mover } from "../people/moves.ts";
-import type { Pose } from "../people/pose.ts";
+
+type Pose = ReturnType<ReturnType<typeof mover>["pose"]>;
 
 const [folk, out = folk] = process.argv.slice(2),
   NAME = "shod-2",
