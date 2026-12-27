@@ -1,8 +1,11 @@
 import base64
 import json
 import math
+import os
 import pathlib
 import sys
+
+WORKSHOP = pathlib.Path(os.environ.get("OTTAWA_WORKSHOP") or pathlib.Path.home() / "Developer/ottawa-workshop")
 
 import numpy as np
 import pycolmap
@@ -66,5 +69,5 @@ json.dump(
             for i in im
         ],
     },
-    open(f"page/{t}.json", "w"),
+    open(WORKSHOP / f"grow/page/{t}.json", "w"),
 )

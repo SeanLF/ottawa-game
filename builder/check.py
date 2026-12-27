@@ -944,7 +944,7 @@ def part(name):
 def look(home=HERE, hands=2, only=None):
     city = City(home, only)
     city.counts = {}
-    city.covered
+    _ = city.covered
     found = {}
     with (
         tempfile.TemporaryDirectory(dir=HERE / "cache", prefix="tmp_check_") as room,

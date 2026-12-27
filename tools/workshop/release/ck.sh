@@ -1,4 +1,5 @@
-cd /Users/sean/Developer/ottawa-workshop/lanes/edges
+#!/bin/sh
+cd /Users/sean/Developer/ottawa-workshop/lanes/edges || exit 1
 (
   npx tsc --noEmit >/tmp/tsc.log 2>&1
   echo "tsc $?" >>/tmp/tsc.log

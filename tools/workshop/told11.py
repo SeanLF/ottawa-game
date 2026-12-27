@@ -2,11 +2,13 @@
 
 import json
 import os
+import pathlib
 import re
 import subprocess
 import sys
 
-W = "/Users/sean/Developer/ottawa-workshop/"
+WORKSHOP = pathlib.Path(os.environ.get("OTTAWA_WORKSHOP") or pathlib.Path.home() / "Developer/ottawa-workshop")
+W = str(WORKSHOP) + "/"
 B = W + "bank/told11/"
 S = W + "lanes/lead/src/"
 O = W + "lanes/lead/public/sounds/"

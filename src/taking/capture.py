@@ -1,4 +1,5 @@
 import json
+import os
 import pathlib
 import signal
 import sys
@@ -9,8 +10,9 @@ HERE = pathlib.Path(__file__).resolve()
 sys.path.insert(0, str(HERE.parent.parent / "people"))
 from slots import slot
 
+WORKSHOP = pathlib.Path(os.environ.get("OTTAWA_WORKSHOP") or pathlib.Path.home() / "Developer/ottawa-workshop")
 out, page = pathlib.Path(sys.argv[1]), sys.argv[2]
-held = slot(pathlib.Path("/Users/sean/Developer/ottawa-workshop"))
+held = slot(WORKSHOP)
 signal.alarm(88)
 READ = """async (name) => {
   const THREE = await import('/node_modules/three/build/three.module.js').catch(() => null), { drawers } = await import('/src/rides/index.ts'), { rows } = await import('/src/player/move.ts'), { me } = await import('/src/core.ts'), { shown } = { shown: (o) => { for (let q = o; q; q = q.parent) if (!q.visible) return false; return true; } };
@@ -32,7 +34,10 @@ READ = """async (name) => {
 with sync_playwright() as p:
     b = p.chromium.launch(
         headless=True,
-        executable_path="/Users/sean/Library/Caches/ms-playwright/chromium_headless_shell-1259/chrome-headless-shell-mac-arm64/chrome-headless-shell",
+        executable_path=str(
+            pathlib.Path.home()
+            / "Library/Caches/ms-playwright/chromium_headless_shell-1259/chrome-headless-shell-mac-arm64/chrome-headless-shell"
+        ),
         args=["--use-angle=metal", "--mute-audio"],
     )
     g = b.new_page()

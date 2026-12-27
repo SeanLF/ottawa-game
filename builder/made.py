@@ -1,7 +1,8 @@
-import pathlib
 import sys
 
-W = pathlib.Path("/Users/sean/Developer/ottawa-workshop/source")
+from home import ROOT
+
+W = ROOT / "source"
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(W / "unreal/models"))
 import mesh as _mesh

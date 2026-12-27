@@ -1,3 +1,4 @@
+import pathlib
 import subprocess
 import sys
 import time
@@ -5,7 +6,7 @@ import urllib.request
 
 from playwright.sync_api import sync_playwright
 
-WEBKIT = "/Users/sean/Library/Caches/ms-playwright/webkit-2405/pw_run.sh"
+WEBKIT = str(pathlib.Path.home() / "Library/Caches/ms-playwright/webkit-2405/pw_run.sh")
 WAYS = (
     ("a plain reload", "ok", ""),
     ("a reload that is refused", "cut", ""),

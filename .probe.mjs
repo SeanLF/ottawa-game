@@ -1,9 +1,12 @@
 import { NodeIO } from "@gltf-transform/core";
 import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
 import { MeshoptDecoder } from "meshoptimizer";
+import { homedir } from "node:os";
+import { join } from "node:path";
 await MeshoptDecoder.ready;
-const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ "meshopt.decoder": MeshoptDecoder }),
-  D = "/Users/sean/Developer/ottawa-workshop/grow/page/models/folk/";
+const WORKSHOP = process.env.OTTAWA_WORKSHOP ?? join(homedir(), "Developer/ottawa-workshop"),
+  io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ "meshopt.decoder": MeshoptDecoder }),
+  D = join(WORKSHOP, "grow/page/models/folk/");
 for (const f of process.argv.slice(2)) {
   const d = await io.read(D + f);
   const p = d.getRoot().listMeshes()[0].listPrimitives()[0],

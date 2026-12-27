@@ -3,7 +3,7 @@ import math
 import pathlib
 import sys
 
-sys.path.insert(0, "grow")
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[3] / "builder"))
 import numpy as np
 import pycolmap
 import shapely

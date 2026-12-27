@@ -1,11 +1,14 @@
 import json
+import os
+import pathlib
 import re
 import subprocess
 
 import numpy as np
 from scipy import signal
 
-SPLAT = "/Users/sean/Developer/ottawa-workshop"
+WORKSHOP = pathlib.Path(os.environ.get("OTTAWA_WORKSHOP") or pathlib.Path.home() / "Developer/ottawa-workshop")
+SPLAT = str(WORKSHOP)
 OUT = SPLAT + "/bank/better-sounds-2"
 GAME = OUT + "/raw/"
 NEAR = SPLAT + "/bank/better-sounds/raw/"

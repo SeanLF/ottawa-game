@@ -97,7 +97,9 @@ class Horse:
             self.sole[n], self.flat[n] = S[0][k][low].mean(0), self.swing[n][f]
         self.level = {n: self.swing[n][6] for n in ("neck", "crest", "head")}
 
-    def chain(self, turn, root, glide={}):
+    def chain(self, turn, root, glide=None):
+        if glide is None:
+            glide = {}
         R, P = {}, {}
         for n in NAMES:
             _, _, up = BONES[n]

@@ -1,8 +1,11 @@
 import json
 import math
+import os
+import pathlib
 import sys
 
-rows = json.load(open("/Users/sean/Developer/ottawa-workshop/lanes/furniture-grow/cache/rows.json"))
+WORKSHOP = pathlib.Path(os.environ.get("OTTAWA_WORKSHOP") or pathlib.Path.home() / "Developer/ottawa-workshop")
+rows = json.load(open(WORKSHOP / "lanes/furniture-grow/cache/rows.json"))
 
 
 def view(name, x, y, n=0, away=4.0, side=1.2, front=1):

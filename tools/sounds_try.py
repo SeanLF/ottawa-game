@@ -1,5 +1,7 @@
 import html
 import json
+import os
+import pathlib
 import re
 import subprocess
 import sys
@@ -8,7 +10,8 @@ import numpy as np
 from scipy import signal
 from scipy.ndimage import minimum_filter1d, uniform_filter1d
 
-SPLAT = "/Users/sean/Developer/ottawa-workshop"
+WORKSHOP = pathlib.Path(os.environ.get("OTTAWA_WORKSHOP") or pathlib.Path.home() / "Developer/ottawa-workshop")
+SPLAT = str(WORKSHOP)
 BANK = SPLAT + "/bank/sounds"
 OUT = SPLAT + "/bank/better-sounds"
 sys.path.append(BANK)

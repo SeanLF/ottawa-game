@@ -7,6 +7,7 @@ and the whole is measured again before and after, so a chip that warms up does n
 """
 
 import os
+import pathlib
 import sys
 
 from playwright.sync_api import sync_playwright
@@ -14,7 +15,10 @@ from playwright.sync_api import sync_playwright
 PORT, WHERE, DETAIL = os.environ.get("LOOK", "8395"), sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else "low"
 CHROME = os.environ.get(
     "CHROME",
-    "/Users/sean/Library/Caches/ms-playwright/chromium_headless_shell-1259/chrome-headless-shell-mac-arm64/chrome-headless-shell",
+    str(
+        pathlib.Path.home()
+        / "Library/Caches/ms-playwright/chromium_headless_shell-1259/chrome-headless-shell-mac-arm64/chrome-headless-shell"
+    ),
 )
 JS = """async()=>{const {renderer:r,scene,camera:cam,THREE}=window.lab,gl=r.getContext(),px=new Uint8Array(4);
 r.setAnimationLoop(null);r.setPixelRatio(4);await new Promise(d=>setTimeout(d,400));

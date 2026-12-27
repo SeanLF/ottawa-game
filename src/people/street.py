@@ -1,3 +1,4 @@
+import os
 import pathlib
 import signal
 import sys
@@ -5,7 +6,8 @@ import sys
 from playwright.sync_api import sync_playwright
 from slots import slot
 
-SPLAT = pathlib.Path(__file__).resolve().parents[4]
+WORKSHOP = pathlib.Path(os.environ.get("OTTAWA_WORKSHOP") or pathlib.Path.home() / "Developer/ottawa-workshop")
+SPLAT = WORKSHOP
 
 
 held = slot(SPLAT)
@@ -47,7 +49,10 @@ ALONE = """() => {
 with sync_playwright() as p:
     b = p.chromium.launch(
         headless=True,
-        executable_path="/Users/sean/Library/Caches/ms-playwright/chromium_headless_shell-1259/chrome-headless-shell-mac-arm64/chrome-headless-shell",
+        executable_path=str(
+            pathlib.Path.home()
+            / "Library/Caches/ms-playwright/chromium_headless_shell-1259/chrome-headless-shell-mac-arm64/chrome-headless-shell"
+        ),
         args=["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"],
     )
     g = b.new_page(viewport={"width": 1280, "height": 720})
