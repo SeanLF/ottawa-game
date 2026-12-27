@@ -119,18 +119,19 @@ export const dressed = (pieces: readonly Piece[], blocks: ReadonlyMap<string, Bl
   return [m];
 });
 
-export const woods = async (blocks: Iterable<Block>, mode: Mode, { skin, fit }: ReturnType<typeof dresser>): Promise<THREE.Mesh[]> => {
+export const woods = async (blocks: Iterable<Block>, mode: Mode, { skin, fit }: ReturnType<typeof dresser>, close: (x: number, y: number) => boolean = () => false): Promise<THREE.Mesh[]> => {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), sizes = await (await fetch("/trees/shapes.json")).json() as Record<Kind, Shape>;
   const models = await Promise.all(KINDS.map(async (kind) => {
-    const [{ scene }, clump, bark] = await Promise.all([modelOf(loader, `/trees/${kind}.glb`), packed(`trees-${kind}-clump`, true, AGAIN), packed(`trees-bark-${BARK[kind]}-color`, true, AGAIN)]);
+    const [{ scene }, clump, bark, leaf] = await Promise.all([modelOf(loader, `/trees/${kind}.glb`), packed(`trees-${kind}-clump`, true, AGAIN), packed(`trees-bark-${BARK[kind]}-color`, true, AGAIN), packed(`trees-${kind}-leaf`, true, AGAIN)]);
     const part = (name: string) => { const g = plain(scene.getObjectByName(name) as THREE.Mesh).clone(); g.deleteAttribute("color"); g.setIndex(new THREE.BufferAttribute(Uint32Array.from(g.index!.array), 1)); for (const [n, a] of Object.entries(g.attributes)) g.setAttribute(n, new THREE.BufferAttribute(listOf(g, n, 0, a.count)!, a.itemSize)); return fit(g, name === "middle"); };
-    return [[part("middle"), skin(`leaf ${kind}`, { colour: LEAF, rough: 0.9, map: clump, cut: 0.42 })], [part("thick"), skin(`bark ${kind}`, { colour: 0xcccccc, rough: 0.95, map: bark })]] as const;
+    const wood = skin(`bark ${kind}`, { colour: 0xcccccc, rough: 0.95, map: bark });
+    return { far: [[part("middle"), skin(`leaf ${kind}`, { colour: LEAF, rough: 0.9, map: clump, cut: 0.42 })], [part("thick"), wood]], near: [[part("near"), skin(`leaf ${kind} near`, { colour: LEAF, rough: 0.9, map: leaf, cut: 0.42 })], [part("bark"), wood]] } as const;
   }));
   const out: THREE.Mesh[] = [], up = new THREE.Vector3(0, 1, 0), turn = new THREE.Quaternion(), at = new THREE.Matrix4(), Many = mode === "gl" ? THREE.InstancedMesh : InstancedMesh;
-  for (const { grove: { rows, type, count }, i, j } of blocks) for (const [n, kind] of KINDS.entries()) {
-    const mine = Array.from({ length: count }, (_, k) => k).filter((k) => type[k] === n && Math.floor(rows[k * ROW + 6]) % 2 === 0);
+  for (const { grove: { rows, type, count }, i, j } of blocks) for (const [n, kind] of KINDS.entries()) for (const level of ["near", "far"] as const) {
+    const mine = Array.from({ length: count }, (_, k) => k).filter((k) => type[k] === n && close(rows[k * ROW], rows[k * ROW + 1]) === (level === "near") && Math.floor(rows[k * ROW + 6]) % 2 === 0);
     if (!mine.length) continue;
-    for (const [geometry, material] of models[n]) {
+    for (const [geometry, material] of models[n][level]) {
       const m = new Many(geometry, material, mine.length) as THREE.InstancedMesh;
       mine.forEach((k, slot) => { const [x, y, z, high, broad, way] = rows.subarray(k * ROW), wide = Math.min(high * GROWN, Math.max(high / GROWN, broad / sizes[kind].wide)); m.setMatrixAt(slot, at.compose(new THREE.Vector3(x, z - SUNK, -y), turn.setFromAxisAngle(up, -way), new THREE.Vector3(wide, high, wide))); });
       m.name = `tree ${kind} ${i},${j}`;

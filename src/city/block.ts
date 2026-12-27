@@ -79,7 +79,7 @@ const tried = async <T>(job: () => Promise<T>, left = TRIES): Promise<T> => {
     return tried(job, left - 1);
   }
 };
-const aerial = (tile: Pick<Block, "i" | "j" | "air" | "haveAir" | "fine" | "gone" | "plain">, size: number) => {
+export const aerial = (tile: Pick<Block, "i" | "j" | "air" | "haveAir" | "fine" | "gone" | "plain">, size: number) => {
   tile.fine = size;
   tried(() => photo(way(`/air/${tile.i}/${tile.j}`), size === 1024 ? 0 : size)).then((t) => {
     const old = tile.air.value;

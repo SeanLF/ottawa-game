@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>ByWard Market on WebGPU</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, viewport-fit=cover">
+<style>
+html, body { margin: 0; height: 100%; overflow: hidden; background: #000 }
+canvas { display: block }
+#out { position: fixed; left: 12px; top: max(12px, env(safe-area-inset-top)); padding: 8px 10px; border-radius: 8px; background: #000a; color: #fff; font: 13px/1.5 ui-monospace, monospace; white-space: pre }
+</style>
+<body>
+<div id="out" role="status">loading</div>
+<script>{ const at = new URL(location.href), given = { style: "nordic", still: "", x: 352, y: 705, look: 2.6, hour: 13, month: 7 }; for (const [name, value] of Object.entries(given)) if (!at.searchParams.has(name)) at.searchParams.set(name, value); history.replaceState(null, "", at); }</script>
+<script type="module" src="./market/main.ts"></script>
+</body>
+</html>
