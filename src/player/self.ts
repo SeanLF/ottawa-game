@@ -1,5 +1,6 @@
 import { bytesOf } from "../packed/binary";
 import * as THREE from "three";
+import { AGAIN } from "../bodies";
 import { emotes } from "../emotes";
 import { type Mixer, mixer, type Sheet } from "../emotes/mixer.ts";
 import { much, rows as moves } from "../emotes/rows.ts";
@@ -76,14 +77,16 @@ export const self = async (scene: THREE.Scene, player: Player) => {
   manners(me.feel).then((m) => { mixes = m; }).catch((e) => { console.warn("he cannot wave", String(e)); });
   bent().then((b) => { bends = b; }).catch((e) => { console.warn("he cannot crouch", String(e)); });
   const keep = (name: string) => (d: Drawer): void => { made.set(name, d); cold.set(d, WARMS); };
+  /** What did not come is asked for once more a little later. */
+  const again = (name: string): void => { setTimeout(() => { if (!made.get(name)) made.delete(name); }, AGAIN); };
   const fetched = (ride: Vehicle, other: Mount | null): Drawer | null => {
     const { draw } = rows[ride], name = other ? nameOf(other) : ride;
-    if (!made.has(name)) { made.set(name, null); (drawers[draw]?.(scene, other ? { ...rows[ride], model: other.model } : rows[ride]) ?? Promise.reject(new Error(`nobody draws ${draw}`))).then(keep(name)).catch((e) => { console.warn(`no ${name}`, String(e)); }); }
+    if (!made.has(name)) { made.set(name, null); (drawers[draw]?.(scene, other ? { ...rows[ride], model: other.model } : rows[ride]) ?? Promise.reject(new Error(`nobody draws ${draw}`))).then(keep(name)).catch((e) => { console.warn(`no ${name}`, String(e)); again(name); }); }
     return made.get(name) ?? null;
   };
   const flew = (fly: Fly): Drawer | null => {
     const name = `fly ${fly}`;
-    if (!made.has(name)) { made.set(name, null); flights[fly](scene, flyers[fly]).then(keep(name)).catch((e) => { console.warn(`no ${name}`, String(e)); }); }
+    if (!made.has(name)) { made.set(name, null); flights[fly](scene, flyers[fly]).then(keep(name)).catch((e) => { console.warn(`no ${name}`, String(e)); again(name); }); }
     return made.get(name) ?? null;
   };
   const seated = (): Drawer | null => { if (!made.has("sits")) { made.set("sits", null); sits(scene, id, bones).then(keep("sits")).catch((e) => { console.warn("he cannot sit", String(e)); }); } return made.get("sits") ?? null; };

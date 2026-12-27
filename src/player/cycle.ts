@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { company } from "../bodies";
+import { AGAIN, company } from "../bodies";
 import { uni } from "../core";
 import { past } from "../past";
 import { actOf, start, steer, travel } from "../people/motion";
@@ -29,7 +29,7 @@ export const cycle = async (scene: THREE.Scene, { model = "bike-hybrid", paint =
   let shown = false, pull = 0, his: Figure | null = null, asked = false, base = baseOf(make);
   const floor = { value: 0 }, { rows, people: seated } = people.seats, bendsOf = (v: Vehicle) => rows[(v.fit ?? "upright") as keyof typeof rows], poses = Math.max(...Object.values(rows).flatMap(({ ride, stop }) => [ride[0] + ride[1], stop[0] + stop[1]]));
   /** In the crowd he cannot hold a gun, and nobody there has a face that he put together: then he is drawn by himself, on the same poses. */
-  const alone = (): void => { asked = true; figure(MINE.body, 25, poses, floor, `seat-${seated[MINE.person].table}.pose`, false, false, false, "ride").then((made) => { his = made; made.whole.matrixAutoUpdate = false; made.whole.visible = false; scene.add(made.whole); }).catch((e: unknown) => { console.warn("no gun on the bike", String(e)); }); };
+  const alone = (): void => { asked = true; figure(MINE.body, 25, poses, floor, `seat-${seated[MINE.person].table}.pose`, false, false, false, "ride").then((made) => { his = made; made.whole.matrixAutoUpdate = false; made.whole.visible = false; scene.add(made.whole); }).catch((e: unknown) => { console.warn("no gun on the bike", String(e)); setTimeout(() => { asked = false; }, AGAIN); }); };
   let bends = bendsOf(make);
   /** In the 1890s he rides a bicycle of that time. */
   const mounts = (kind: number): void => { const v = yard.list[kind]; me.kind = kind; base = baseOf(v); bends = bendsOf(v); cars.setGeometryIdAt(0, shapeAt[kind * 2]); shade.setGeometryIdAt(0, shadeAt[kind * 2 + 1]); };
@@ -59,7 +59,7 @@ export const cycle = async (scene: THREE.Scene, { model = "bike-hybrid", paint =
     if (arms && !asked) alone();
     if (his) his.whole.visible = arms;
     if (p.empty) return;
-    if (!arms || !his) { if (years().size === 1) crew.show(me, place); return; }
+    if (!arms || !his) { crew.show(me, place); return; }
     const [first, count, , phase] = actOf(me.move, bends);
     floor.value = p.z;
     his.whole.matrix.copy(place);

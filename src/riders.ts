@@ -9,6 +9,7 @@ import { toss } from "./people/clothes";
 import { past } from "./past";
 import { HELD } from "./street/parking.ts";
 import { world as town } from "./world";
+import { standIn } from "./people/standin.ts";
 
 interface Child { who: number; own: number; size: number; slot: number; shell: number }
 export interface Rider { child?: Child; glance?: number; who: number; own: number; slot: number; shape: number; shell: number }
@@ -17,9 +18,11 @@ export { chosen };
 type Style = keyof typeof table.bare;
 const RAISED = 0.6, NEAR = 32;
 export const riders = async (scene: THREE.Scene) => {
-  const { all, list, grown, seats, perched, begin, set } = await company(scene), small = table.child.people.map((id) => all.findIndex((k) => k.id === id)), rows = list.map(({ frames }) => Object.fromEntries(Object.entries(seats.rows).map(([fit, { ride, stop }]) => [fit, { ride: [ride[0] + frames, ride[1]], stop: [stop[0] + frames, stop[1]] } satisfies Rows])));
+  const { all, list, grown, seats, perched, begin, set, there } = await company(scene), small = table.child.people.map((id) => all.findIndex((k) => k.id === id)), rows = list.map(({ frames }) => Object.fromEntries(Object.entries(seats.rows).map(([fit, { ride, stop }]) => [fit, { ride: [ride[0] + frames, ride[1]], stop: [stop[0] + frames, stop[1]] } satisfies Rows])));
   const tilt = new THREE.Matrix4(), cap = new THREE.Matrix4(), at = new THREE.Vector3(), turn = new THREE.Quaternion(), size = new THREE.Vector3(), across = new THREE.Vector3(1, 0, 0), up = new THREE.Vector3(0, 1, 0), bent = new THREE.Quaternion(), tone = new THREE.Vector4(), seated = new THREE.Matrix4(), bowl = (yard: Yard) => yard.list.findIndex((v) => v.id === "helmet-bowl");
   const seatOf = (who: number, bike: Vehicle) => { const seat = seats.people[list[who].id], fit = bike.fit ?? "upright"; return { seat, fit, raise: seat.raise[fit] - RAISED }; };
+  /** Nobody rides without a body: until the one that was meant has come, somebody of the same build who is there takes the saddle. */
+  const present = (who: number): number => { if (there(who)) return who; const other = standIn(list, who, there); return other < 0 ? who : other; };
   const mount = (r: Cyclist, others: Iterable<Cyclist>, chance: () => number): void => {
     if (!r.yard) return;
     const taken = new Set<number>(), style = r.yard.list[r.kind].id.slice(5) as Style, who = (() => { for (const o of others) if (o.rider && Math.hypot(o.x - r.x, o.y - r.y) < table.apart) taken.add(o.rider.who); const sort = (table.seats as Record<string, string>)[style]; if (sort) list.forEach(({ id }, k) => { if (!id.startsWith(sort)) taken.add(k); }); return pickOther(list.length, taken, chance()); })();
@@ -39,7 +42,7 @@ export const riders = async (scene: THREE.Scene) => {
   };
   const step = (r: Cyclist, pull: number, dt: number): void => { if (r.yard && r.rider) r.move = pedal(r.move, r.v, pull, r.yard.list[r.kind].gear ?? 5, seats.stop, dt); };
   const tip = (r: Cyclist, place: THREE.Matrix4): THREE.Matrix4 => place.multiply(tilt.makeRotationZ(-lean(r.move, r.v) - r.move.down * 0.06));
-  const wind = (r: Cyclist): number => (r.yard && r.rider ? drive(r.move.crank, seatOf(r.rider.who, r.yard.list[r.kind]).raise) : 0);
+  const wind = (r: Cyclist): number => (r.yard && r.rider ? drive(r.move.crank, seatOf(present(r.rider.who), r.yard.list[r.kind]).raise) : 0);
   const wear = (r: Cyclist, slot: number, shape: number, shell: number, [x, y, z, nod]: readonly number[], skull: Seat["skull"], place: THREE.Matrix4, glance = 0): void => {
     if (!r.yard) return;
     const { cars, shapeAt } = r.yard;
@@ -51,7 +54,8 @@ export const riders = async (scene: THREE.Scene) => {
   };
   const show = (r: Cyclist, place: THREE.Matrix4, peek = 0, dt = 1): void => {
     if (!r.rider || !r.yard) return;
-    const { who, slot, shape, shell, child } = r.rider, glance = r.rider.glance = (r.rider.glance ?? 0) + (peek - (r.rider.glance ?? 0)) * Math.min(1, dt * 9), { seat, fit } = seatOf(who, r.yard.list[r.kind]);
+    const { who: meant, slot, shape, shell, child } = r.rider, who = present(meant), glance = r.rider.glance = (r.rider.glance ?? 0) + (peek - (r.rider.glance ?? 0)) * Math.min(1, dt * 9), { seat, fit } = seatOf(who, r.yard.list[r.kind]);
+    if (who !== meant) set(meant, r.x, r.y, place, actOf(r.move, rows[meant][fit]), r.rider.own);
     set(who, r.x, r.y, place, actOf(r.move, rows[who][fit]), r.rider.own, slot >= 0, glance);
     if (child) {
       const { acts, id } = all[child.who], [first] = acts.perch, { head, skull } = perched[id];

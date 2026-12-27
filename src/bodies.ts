@@ -221,7 +221,7 @@ const bodies = (scene: THREE.Scene, grown: Kind[], young: Kind[], seats: Seats, 
     }).catch((e: unknown) => { console.warn("a face stays coarse", all[k].id, String(e)); });
   };
   weather();
-  const dressing = new Map<number, Promise<void>>(), failed = new Set<number>();
+  const dressing = new Map<number, Promise<void>>(), /** When whoever did not come is asked for again: a phone loses its network for a moment. */ failed = new Map<number, number>();
   const fit = (k: number): Promise<void> => {
     if (looks[k]) return Promise.resolve();
     const waiting = dressing.get(k);
@@ -231,8 +231,8 @@ const bodies = (scene: THREE.Scene, grown: Kind[], young: Kind[], seats: Seats, 
     return next;
   };
   const ask = (k: number): boolean => {
-    if (!all[k] || looks[k] || dressing.has(k) || dressing.size >= limits.peopleRequests || failed.has(k)) return false;
-    void fit(k).catch((e) => { failed.add(k); console.warn("no person", all[k].id, String(e)); });
+    if (!all[k] || looks[k] || dressing.has(k) || dressing.size >= limits.peopleRequests || performance.now() < (failed.get(k) ?? 0)) return false;
+    void fit(k).catch((e) => { failed.set(k, performance.now() + AGAIN); console.warn("no person", all[k].id, String(e)); });
     return true;
   };
   // The standalone model previews still paint the full catalogue.
@@ -341,9 +341,11 @@ const bodies = (scene: THREE.Scene, grown: Kind[], young: Kind[], seats: Seats, 
   return { all, swimsuit, born, hire, beast, ask, first, list: all.slice(0, grown.length), grown: grown.length, seats, perched: moves.perched, /** The joint of the head, and how the skull lies on it. */ neck: (kind: number): readonly [number, number, number] | undefined => moves.necks[own(all[kind])], skull: (kind: number): Seat["skull"] | undefined => seats.people[own(all[kind])]?.skull, learn, lend, /** Whether a body has come and can be drawn. */ there: (kind: number): boolean => Boolean(looks[kind]), /** More poses for the skeleton of this body, and the row where they begin. */ adds: (name: string, kind: number, rows: ArrayBuffer): Promise<number> => longer(name, all[kind], () => Promise.resolve(rows)), begin, set, shine, palm, bone, coated: (kind: number): boolean => Boolean(looks[kind]?.worn), put: (kind: number, x: number, y: number, z: number, face: number, tall: number, act: ArrayLike<number>, seed = 0, look = 0, ill = 0, grey = false) => { return set(kind, x, y, place.compose(at.set(x, z, -y), turn.setFromAxisAngle(up, face + Math.PI / 2), size.setScalar(tall)), act, seed, false, look, ill, null, true, grey); } };
 };
 export type Company = ReturnType<typeof bodies>;
+export const AGAIN = 8000;
 const known = new WeakMap<THREE.Scene, Promise<Company>>(), json = <T,>(url: string): Promise<T> => fetch(url).then((r) => { if (!r.ok) throw new Error(`${url} ${r.status}`); return r.json() as Promise<T>; });
 export const company = (scene: THREE.Scene, roofed = false): Promise<Company> => {
   const made = known.get(scene) ?? Promise.all([json<Kind[]>("/models/folk/index.json"), json<Kind[]>("/models/folk/young.json"), json<Seats>("/models/folk/seats.json"), json<Coats>("/models/folk/coat-3.json"), json<Moves>(`/models/folk/${MOVES}.json`)]).then((all) => bodies(scene, ...all, roofed));
+  if (!known.has(scene)) made.catch(() => { known.delete(scene); });
   known.set(scene, made);
   return made;
 };
