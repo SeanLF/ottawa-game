@@ -159,7 +159,7 @@ export const copy = (text: string, says = `Copied ${text}`): void => {
     const wait = owed = new AbortController(), again = (): void => { wait.abort(); write().catch(lost); };
     for (const kind of ["pointerup", "keydown"]) addEventListener(kind, again, { capture: true, signal: wait.signal });
     setTimeout(() => wait.abort(), TOUCHES);
-    note({ symbol: "hand.tap", says: matchMedia("(pointer: coarse)").matches ? "Tap the screen to copy" : "Click to copy" });
+    note({ symbol: "hand.tap", says: matchMedia("(pointer: coarse)").matches ? "Tap to copy" : "Click to copy" });
   });
 };
 const Pill = ({ says, path, symbol, on, set }: { says: string; path: string; symbol: string; on: boolean; set: (on: boolean) => void }) => (
