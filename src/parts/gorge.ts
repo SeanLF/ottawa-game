@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { readFileSync, writeFileSync } from "node:fs";
 
 const [grow, out] = process.argv.slice(2),
@@ -8,17 +7,19 @@ const [grow, out] = process.argv.slice(2),
   Y0 = 366,
   N = 58,
   M = 62,
-  blocks = new Map();
-const block = (i, j) => {
+  blocks = new Map<string, { n: number; z: (k: number) => number }>();
+const block = (i: number, j: number) => {
   const key = `${i}_${j}`;
   if (!blocks.has(key)) {
     const d = JSON.parse(readFileSync(`${grow}/cache/t35_${key}.json`, "utf8")),
       raw = Buffer.from(d.ground, "base64");
-    blocks.set(key, { n: d.n, z: (k) => raw.readFloatLE(k * 4) });
+    blocks.set(key, { n: d.n, z: (k: number) => raw.readFloatLE(k * 4) });
   }
-  return blocks.get(key);
+  const found = blocks.get(key);
+  if (!found) throw new Error("no block");
+  return found;
 };
-const corner = (x, y) => {
+const corner = (x: number, y: number) => {
   const i = Math.floor(x / CELL),
     j = Math.floor(y / CELL),
     { n, z } = block(i, j);

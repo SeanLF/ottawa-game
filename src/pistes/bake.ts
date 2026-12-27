@@ -1,19 +1,18 @@
-// @ts-nocheck
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { bodyOf, half, keptOf } from "../people/body.ts";
 import { cell } from "../people/pose.ts";
-import { FPS, FRAMES, skier, SPEED } from "./poses.ts";
+import { FPS, FRAMES, type Held, skier, SPEED } from "./poses.ts";
 
 const [folk, out = folk] = process.argv.slice(2),
   NAME = "skiing-1",
-  tables = {},
-  sorts = {},
-  gear = {};
+  tables: Record<string, number[]> = {},
+  sorts: Record<string, { ski: number[] }> = {},
+  gear: Record<string, Held[][]> = {};
 if (existsSync(`${out}/${NAME}.json`))
   throw new Error(`${NAME} is there already and the page may read it: choose a new name here and in skiers.ts`);
 for (const { id } of JSON.parse(readFileSync(`${folk}/index.json`, "utf8"))) {
   const body = bodyOf(id),
-    kept = keptOf(body.names).map((n) => body.names.indexOf(n)),
+    kept: number[] = keptOf(body.names).map((n: string) => body.names.indexOf(n)),
     { pose, held } = skier(body),
     sort = id.replace(/_\d+$/, ""),
     rounds = Array.from({ length: FRAMES }, (_, k) => k),

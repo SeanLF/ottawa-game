@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { lesson } from "./lesson.ts";
 import { ABOVE, BELOW, rider } from "./parents.ts";
 

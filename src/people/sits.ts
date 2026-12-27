@@ -1,12 +1,11 @@
-// @ts-nocheck
 import { readFileSync, writeFileSync } from "node:fs";
 import { bodyOf, half, keptOf } from "./body.ts";
 import { cell } from "./pose.ts";
-import { SEAT, sitter } from "./sitting.ts";
+import { type Place, SEAT, sitter } from "./sitting.ts";
 
 const [folk] = process.argv.slice(2),
   HEIGHTS = [0.32, 0.38, SEAT, 0.52, 0.6],
-  KINDS = ["sit", "sit", "sit", "phone"],
+  KINDS: Place[] = ["sit", "sit", "sit", "phone"],
   WAYS = [0, 1, 2, 0],
   {
     acts: {
@@ -15,7 +14,7 @@ const [folk] = process.argv.slice(2),
     bones,
   } = JSON.parse(readFileSync(`${folk}/me.json`, "utf8")),
   body = bodyOf("Male_Adult_08"),
-  kept = keptOf(body.names).map((n) => body.names.indexOf(n)),
+  kept: number[] = keptOf(body.names).map((n: string) => body.names.indexOf(n)),
   raw = readFileSync(`${folk}/me.bones`),
   cells = new Uint16Array(raw.buffer, raw.byteOffset, raw.byteLength / 2),
   wide = kept.length * 12;

@@ -1,5 +1,4 @@
-// @ts-nocheck
-import { Document, NodeIO } from "@gltf-transform/core";
+import { Document, NodeIO, type GLTF, type TypedArray } from "@gltf-transform/core";
 import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
 import { MeshoptEncoder, MeshoptSimplifier as S } from "meshoptimizer";
 import { readFileSync } from "node:fs";
@@ -9,7 +8,7 @@ await Promise.all([MeshoptEncoder.ready, S.ready]);
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ "meshopt.encoder": MeshoptEncoder }),
   say = [];
 for (const { id } of list) {
-  const raw = (k, T) => {
+  const raw = <T extends Float32Array | Uint32Array | Uint8Array>(k: string, T: new (buffer: ArrayBufferLike) => T) => {
     const b = readFileSync(`${from}/${id}.${k}`);
     return new T(b.buffer.slice(b.byteOffset, b.byteOffset + b.length));
   };
@@ -22,10 +21,11 @@ for (const { id } of list) {
     n = at.length / 3,
     soft = new Float32Array(n * 5);
   for (let k = 0; k < n; k += 1) soft.set([up[k * 3], up[k * 3 + 1], up[k * 3 + 2], uv[k * 2], uv[k * 2 + 1]], k * 5);
-  for (const [tag, goal] of [
+  const goals: [string, number][] = [
     ["near", 5200],
     ["far", 900],
-  ]) {
+  ];
+  for (const [tag, goal] of goals) {
     let [index] = S.simplifyWithAttributes(
       t,
       at,
@@ -40,7 +40,7 @@ for (const { id } of list) {
     );
     if (tag === "far" && index.length > goal * 4.5) [index] = S.simplifySloppy(t, at, 3, null, goal * 3, 0.2);
     const [remap, count] = MeshoptEncoder.reorderMesh(new Uint32Array(index), true, true),
-      pick = (src, size, T) => {
+      pick = <T extends TypedArray>(src: TypedArray, size: number, T: new (length: number) => T) => {
         const out = new T(count * size);
         for (let k = 0; k < n; k += 1)
           if (remap[k] !== 0xffffffff) for (let q = 0; q < size; q += 1) out[remap[k] * size + q] = src[k * size + q];
@@ -50,7 +50,8 @@ for (const { id } of list) {
     for (let k = 0; k < tri.length; k += 1) tri[k] = remap[tri[k]];
     const doc = new Document(),
       buffer = doc.createBuffer(),
-      acc = (type, array) => doc.createAccessor().setType(type).setArray(array).setBuffer(buffer);
+      acc = (type: GLTF.AccessorType, array: TypedArray) =>
+        doc.createAccessor().setType(type).setArray(array).setBuffer(buffer);
     const four = new Uint8Array(count * 4),
       b3 = pick(bone, 3, Uint8Array),
       w3 = pick(share, 3, Float32Array),
