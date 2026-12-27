@@ -38,6 +38,8 @@ export const better = (was: Best | null, now: Best): Best =>
   !was || (now.wave - was.wave || now.lasts - was.lasts || now.hits - was.hits) > 0 ? now : was;
 export const minutes = (seconds: number): string =>
   `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
+export const reunites = <T>(lost: T | undefined, here: readonly T[], zombie: (one: T) => boolean): T | undefined =>
+  lost !== undefined && here.includes(lost) && !zombie(lost) ? lost : undefined;
 interface Told {
   now: Best;
   was: Best | null;

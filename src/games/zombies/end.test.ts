@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { better, type Best, ending, falls, minutes, waveOver } from "./end.ts";
+import { better, type Best, ending, falls, minutes, reunites, waveOver } from "./end.ts";
 import { rate } from "../tempo.ts";
 
 const ages = Array.from({ length: 400 }, (_, k) => k / 100);
@@ -58,6 +58,27 @@ test("the card says what got him and what he put down, and names his best only w
 });
 test("a time reads as minutes and two digits of seconds", () => {
   assert.deepEqual([0, 9.9, 60, 754].map(minutes), ["0:00", "0:09", "1:00", "12:34"]);
+});
+test("a child gets the same parent back at the end only while both are here and the parent is no zombie", () => {
+  const child = {},
+    parent = {},
+    other = {};
+  assert.equal(
+    reunites(parent, [child, parent], () => false),
+    parent,
+  );
+  assert.equal(
+    reunites(parent, [child, other], () => false),
+    undefined,
+  );
+  assert.equal(
+    reunites(parent, [child, parent], (one) => one === parent),
+    undefined,
+  );
+  assert.equal(
+    reunites(undefined, [child, parent], () => false),
+    undefined,
+  );
 });
 test("the clock never stands still or runs backwards, and always comes back to its own pace", () => {
   const own = { stops: 1, until: 2, share: 0.3 };
