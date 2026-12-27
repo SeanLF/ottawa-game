@@ -4,9 +4,9 @@ import { attribute, cameraPosition, smoothstep, vec3 } from "three/tsl";
 import { billboard, pinned } from "../draw/blocks/billboard.ts";
 import { now } from "../draw/blocks/now.ts";
 import type { Block } from "../city/block";
-import { CELL, HALF, me } from "../core/core";
+import { CELL, HALF, me, patch } from "../core/core";
 import { unbuilt } from "../bridge/decks";
-import { patch } from "../draw/blocks/patch.ts";
+import { patch as onGround } from "../draw/blocks/patch.ts";
 import { beside } from "../road/roads";
 import bridges from "./bridges.json";
 import look from "./look.json";
@@ -145,7 +145,7 @@ export const old = (
     short = many(pole(false), MOST.poles, "span poles"),
     glow = new THREE.InstancedMesh(
       new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2),
-      patch("lamp-pool", {}).material,
+      onGround("lamp-pool", {}).material,
       MOST.lamps,
     ),
     hue = new THREE.Color(look.lamps.colour);

@@ -11,6 +11,8 @@ gate=$HOME/Developer/_dotfiles/bin/gate
   echo "release: GitHub has not passed this commit yet; see: gh run list --workflow ci.yml" >&2
   exit 1
 }
+mise run test:game
+mise run --force test:builder
 data=${OTTAWA_WORKSHOP:-$HOME/Developer/ottawa-workshop}/grow
 said=$(mktemp)
 trap 'rm -f "$said"' EXIT
