@@ -3,11 +3,11 @@ export interface Ride { act: "waits" | "shuts" | "goes"; stop: 0 | 1; from: 0 | 
 /** Seconds that the doors take, and that it is on its way with its doors shut. */
 export const TIMES = { door: 0.9, goes: 4.4 };
 /** From how far open on one can walk through its doors. */
-export const PASSES = 0.75;
+const PASSES = 0.75;
 export const rests = (stop: 0 | 1): Ride => ({ act: "waits", stop, from: stop, open: 0, t: 0 });
 export const barred = ({ act, open }: Ride): boolean => act !== "waits" || open < PASSES;
 /** How far it has come, from 0 to 1: it starts and stops softly. */
-export const gone = ({ act, t }: Ride): number => { if (act !== "goes") return 1; const u = Math.min(1, t / TIMES.goes); return u * u * (3 - 2 * u); };
+const gone = ({ act, t }: Ride): number => { if (act !== "goes") return 1; const u = Math.min(1, t / TIMES.goes); return u * u * (3 - 2 * u); };
 /** The height that its display shows. */
 export const height = (r: Ride, stops: readonly [number, number]): number => stops[r.from] + (stops[r.stop] - stops[r.from]) * gone(r);
 /** One step of it. `near`: somebody stands before its doors or in it. `within`: he is in it, clear of the doors. `asked`: he wants to ride. */

@@ -5,7 +5,7 @@ import { type Heard, recorded } from "./recorded.ts";
 /** Whatever rolls: a car, a bus, a train, a tram or a cart. `door` is how far its doors stand open, 0 to 1, where they are heard. */
 export interface Rolls { x: number; y: number; v: number; dx: number; dy: number; fleet?: string; tall?: number; team?: unknown; id?: string; door?: number }
 export interface Him { x: number; y: number; look: number; past: boolean; dream: boolean; /** Depth of snow from 0 to 1. */ snow: number; /** The bike he rides and whether he pedals. */ bike: { speed: number; pedals: boolean } | null; /** The cart he drives. */ cart: Rolls | null; paved: (x: number, y: number) => boolean }
-export const SORTS = ["car", "heavy", "train", "tram", "cart", "bike"] as const;
+const SORTS = ["car", "heavy", "train", "tram", "cart", "bike"] as const;
 export type Sort = (typeof SORTS)[number];
 const TALL = 2.7;
 /** By what it is told apart: in the 1890s whatever comes without a fleet runs on rails. A door below 0 marks a part of a bus that has its voice already. */

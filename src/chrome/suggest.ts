@@ -1,5 +1,5 @@
 /** Three words for the one being typed, as the keyboard of a phone gives them. */
-export const MOST = 3;
+const MOST = 3;
 const LETTERS = /[\p{L}\p{M}\p{Nd}'’]*$/u, AGAIN = 2, NAMED = 2;
 const plain = (w: string): string => w.replaceAll("’", "'").toLowerCase();
 /** What stands before the cursor of the word that is not finished, or null where no word goes on. */

@@ -32,7 +32,7 @@ export const bends = (line: readonly Spot[], k: number, v: number, { grip, brake
   return Math.min(least, Math.sqrt(end * end + 2 * stop * 0.6 * Math.max(0, left - 1)));
 };
 /** How far it has to turn the wheel to meet a place: pure pursuit, the arc from its hind axle through that place. */
-export const steers = (e: Engine, p: Spot, m: Motion, to: Spot): number => {
+const steers = (e: Engine, p: Spot, m: Motion, to: Spot): number => {
   const v = paceOf(m), dx = to.x - p.x, dy = to.y - p.y, far = Math.max(3, Math.hypot(dx, dy)), turn = Math.atan2(dy, dx) - m.face, side = Math.sin(turn), sharp = Math.cos(turn) < 0 ? Math.sign(side || 1) : side;
   return within((-Math.atan((2 * sharp * e.base) / far) / locked(e, v)) * Math.sign(v < -0.3 ? -1 : 1), -1, 1);
 };

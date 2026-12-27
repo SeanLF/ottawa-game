@@ -13,7 +13,7 @@ import type { Ride, Traffic } from "../../traffic";
 import { tempo } from "../tempo";
 import { echoes } from "./bank";
 import { glare } from "./glare";
-import { type Blow, type Body, boxed, boxOf, broken, fire, given, handsAt, HANDS, helped, loaded, type Make, type Part, pushed, reload, REST, settle, sprung, stepped, struck, type Triple } from "./gun";
+import { type Blow, type Body, boxed, boxOf, broken, fire, given, handsAt, HANDS, helped, loaded, type Part, pushed, reload, REST, settle, sprung, stepped, struck, type Triple } from "./gun";
 import { type Bearer, marks } from "./marks";
 import type { noise } from "./noise";
 import { blooms, PETALS } from "./blooms.ts";

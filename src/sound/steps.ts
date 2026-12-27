@@ -2,7 +2,7 @@ import { sounds } from "../games/sounds.ts";
 import type { Air } from "../player/leaps.ts";
 import { recorded } from "./recorded.ts";
 
-export const GROUNDS = ["stone", "asphalt", "inside", "wood", "gravel", "grass", "snow", "earth"] as const;
+const GROUNDS = ["stone", "asphalt", "inside", "wood", "gravel", "grass", "snow", "earth"] as const;
 export type Ground = (typeof GROUNDS)[number];
 /** What lies under his feet. `on` comes from the pictures of the ground, see paving.ts; null while they are still on their way. */
 export interface Under { room: boolean; ice: boolean; deck: boolean; roof: boolean; on: "road" | "slab" | "way" | "water" | "bare" | null; snow: number; dream: boolean; past: boolean }

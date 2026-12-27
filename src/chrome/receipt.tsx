@@ -2,12 +2,10 @@ import { cityOf, yearOf, type City } from "../cities/city";
 import { cn } from "cn";
 import type { CSSProperties, ReactNode } from "react";
 import type { Receipt as Rows } from "../games/board.ts";
-import type { State } from "../state";
 import { world } from "../world";
 import { LEAF } from "./leaves";
 import papers from "./papers.json";
 
-type Style = State["style"];
 interface Sheet { rows: Rows["rows"]; /** What the insurance had to say, in place of the pleasantries at the foot. */ aside?: string; mailed: boolean; at: { day: number; month: number; hour: number; year: number }; number: number }
 const TWO = (n: number): string => String(n).padStart(2, "0"), MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"], SHORT = ["JA", "FE", "MR", "AP", "MY", "JU", "JY", "AU", "SE", "OC", "NO", "DE"];
 const time = (hour: number): string => `${TWO(Math.floor(hour))}:${TWO(Math.floor((hour % 1) * 60))}`;

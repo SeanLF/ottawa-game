@@ -14,8 +14,8 @@ export const patrol = z.strictObject({
 }).refine((p) => p.from[0] < p.from[1] && p.from[1] < p.flood.reach && p.gone < p.flood.reach, "it starts and leaves on the water that is known").parse(raw);
 interface Spot { x: number; y: number }
 /** `comes` until he is caught, `waits` at the bank while he is ashore, `home` when nobody needs it, `drifts` with a dead motor. */
-export type Does = "comes" | "waits" | "home" | "drifts";
-export interface Launch { at: Helm; does: Does; since: number; hits: number; /** When it last saw him, and where. */ saw: number; last: Spot; /** Since when it lies beside him. */ near: number | null; /** For how long it has not come on; which way out it takes, and until when. */ stuck: number; how: number; way: number; backs: number }
+type Does = "comes" | "waits" | "home" | "drifts";
+interface Launch { at: Helm; does: Does; since: number; hits: number; /** When it last saw him, and where. */ saw: number; last: Spot; /** Since when it lies beside him. */ near: number | null; /** For how long it has not come on; which way out it takes, and until when. */ stuck: number; how: number; way: number; backs: number }
 export interface Patrol { /** Since when he is wanted on the water. */ since: number | null; /** Before that no other one comes. */ next: number; launch: Launch | null }
 export const NONE: Patrol = { since: null, next: -Infinity, launch: null };
 /** `heavy`: what he and his boat weigh; `long` and `wide` are 0 for a swimmer. */
@@ -28,7 +28,7 @@ export const allowed = (water: Water): Water => (x, y) => (byGrave({ x, y }, pat
 /** How far a place is from its hull. */
 export const gap = ({ x, y, face }: Pick<Helm, "x" | "y" | "face">, p: Spot): number => { const c = Math.cos(face), s = Math.sin(face), dx = p.x - x, dy = p.y - y; return Math.hypot(Math.max(0, Math.abs(dx * c + dy * s) - SIZE.front), Math.max(0, Math.abs(dy * c - dx * s) - SIZE.wide / 2)); };
 /** Where it begins: rather far than near, and never where he would see it appear. */
-export const starts = ({ flood, inView, water }: River, him: Him, toss: () => number): Helm | null => {
+const starts = ({ flood, inView, water }: River, him: Him, toss: () => number): Helm | null => {
   const all = flood.between(...patrol.from).filter((p) => off(p, GRAVE) > patrol.grave && !inView(p));
   for (let k = 0; k < 6 && all.length; k += 1) {
     const [p] = all.splice(Math.floor(toss() * all.length), 1), level = water(p.x, p.y), at = level === null ? null : { x: p.x, y: p.y, z: level, face: p.face, v: patrol.boat.pace * 0.6 };

@@ -1,6 +1,6 @@
 import { z } from "zod";
 import raw from "./guard.json" with { type: "json" };
-import { alone, type Goes, type March, type Marcher, marchOf, type Now, nowOf, now0, pieces, type Piece, type Place, restOf, type Spot, stand, table } from "./ranks.ts";
+import { alone, type Goes, type March, type Marcher, marchOf, type Now, pieces, type Piece, type Place, restOf, type Spot, stand, table } from "./ranks.ts";
 
 /** The parades of the summer, each made of units that march to one music. */
 const metres = z.number().positive(), spot = z.tuple([z.number(), z.number()]), beats = z.int().nonnegative(), date = z.tuple([z.int().min(1).max(12), z.int().min(1).max(31)]), who = z.enum(["band", "old", "new"]);
@@ -35,4 +35,3 @@ const made = new Map<string, Show>();
 export const GUARD = "guard", showOf = (name: string): Show => { const had = made.get(name) ?? (name === GUARD ? guard() : band(name)); made.set(name, had); return had; };
 /** Where everybody of a unit is: `now` must be the unit's own. */
 export const placeOf = ({ march }: Unit, now: Now, one: One, out?: Place): Place => { const place = stand(march, now, one, out); return one.goes ? alone(place, one.goes, now.beats, march.plan.step) : place; };
-export { now0, nowOf };

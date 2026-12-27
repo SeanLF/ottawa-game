@@ -6,7 +6,7 @@ export interface Contact { frame: number; frames: number; fps: number; at: Three
 export interface Ball { ball: number; bounce: number; slide: number; loft: number[]; over: number; deep: number[] }
 export interface Ways { pace: number; walk: number; react: number; rest: number[]; end: number }
 export interface Arc { from: number; to: number; at: Three; go: Three; roll: boolean }
-export interface Leg { from: number; to: number; act: "rest" | "raise" | "lower" | "ready" | "step" | Swing; a: Point; b: Point }
+interface Leg { from: number; to: number; act: "rest" | "raise" | "lower" | "ready" | "step" | Swing; a: Point; b: Point }
 export interface Player { side: 1 | -1; home: Point; lane: [number, number]; swings: Record<Swing, Contact>; legs: Leg[]; you?: boolean }
 export interface Hit { at: number; who: number; how: Swing; spot: Three }
 export interface Court { long: number; wide: number; net: number; ends: number; sides: number }
@@ -17,7 +17,7 @@ const ease = (t: number) => { const u = Math.max(0, Math.min(1, t)); return u * 
 const between = ([a, b]: number[], chance: () => number) => a + (b - a) * chance();
 export const placeOf = ({ from, to, at, go, roll }: Arc, t: number): Three => { const s = Math.max(0, Math.min(to - from, t - from)), long = to - from, q = roll ? s - s * s / (2 * long) : s; return [at[0] + go[0] * q, at[1] + go[1] * q, roll ? at[2] : at[2] + go[2] * s - G * s * s / 2]; };
 /** The flight of a ball that goes over the net, bounces once in the court and comes down to the next contact. The flattest one that clears. */
-export const flight = (from: Three, to: Three, at: number, { long, net }: Court, { ball, bounce, slide, loft, over }: Ball, more = 0): Arc[] | null => {
+const flight = (from: Three, to: Three, at: number, { long, net }: Court, { ball, bounce, slide, loft, over }: Ball, more = 0): Arc[] | null => {
   const way = Math.sign(to[0] - from[0]), far = Math.abs(to[0] - from[0]), dv = to[1] - from[1], clear = net + ball + over;
   for (let s = loft[0] + more; s < 2.6; s += 0.02) {
     const low = from[2] - ball, vz = G * s / 2 - low / s, up = bounce * (G * s / 2 + low / s), left = up * up - 2 * G * (to[2] - ball);
@@ -30,7 +30,7 @@ export const flight = (from: Three, to: Three, at: number, { long, net }: Court,
   return null;
 };
 /** What a ball does when nobody hits it: it bounces lower and lower, comes back from the fence and rolls out. */
-export const settle = (from: Arc, { ends, sides }: Court, { ball, bounce, slide }: Ball): Arc[] => {
+const settle = (from: Arc, { ends, sides }: Court, { ball, bounce, slide }: Ball): Arc[] => {
   const out: Arc[] = [];
   let at = placeOf(from, from.to), go: Three = [from.go[0], from.go[1], from.go[2] - G * (from.to - from.from)], t = from.to;
   for (let k = 0; k < 9; k += 1) {
@@ -50,8 +50,8 @@ export const settle = (from: Arc, { ends, sides }: Court, { ball, bounce, slide 
 };
 const turned = (side: number, [left, ahead]: Point): Point => [-side * ahead, -side * left];
 /** Where the feet stand at the contact, when the ball is met at this place. */
-export const feet = ({ side, swings }: Player, how: Swing, spot: Three): Point => { const { at } = swings[how], [u, v] = turned(side, [at[0], at[2]]); return [spot[0] - u, spot[1] - v]; };
-export const spotOf = ({ side, swings }: Player, how: Swing, [x, y]: Point): Three => { const { at } = swings[how], [u, v] = turned(side, [at[0], at[2]]); return [x + u, y + v, at[1]]; };
+const feet = ({ side, swings }: Player, how: Swing, spot: Three): Point => { const { at } = swings[how], [u, v] = turned(side, [at[0], at[2]]); return [spot[0] - u, spot[1] - v]; };
+const spotOf = ({ side, swings }: Player, how: Swing, [x, y]: Point): Three => { const { at } = swings[how], [u, v] = turned(side, [at[0], at[2]]); return [x + u, y + v, at[1]]; };
 const pathOf = ({ side, swings }: Player, how: Swing, k: number): Point => { const { path } = swings[how], q = Math.max(0, Math.min(path.length - 1, k)), i = Math.floor(q), a = path[i], b = path[Math.min(path.length - 1, i + 1)], t = q - i; return turned(side, [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); };
 const add = (a: Point, b: Point): Point => [a[0] + b[0], a[1] + b[1]], gap = (a: Point, b: Point) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const begins = (p: Player, how: Swing) => p.swings[how].frame / p.swings[how].fps, ends = (p: Player, how: Swing) => (p.swings[how].frames - 1 - p.swings[how].frame) / p.swings[how].fps;
@@ -71,7 +71,7 @@ const goes = (p: Player, to: Point, from: number, by: number): void => {
 };
 const strikes = (p: Player, { how, at, spot }: Hit): void => { const stand = feet(p, how, spot), from = at - begins(p, how), { at: last, t } = endOf(p); if (from > t + 1e-6) p.legs.push({ from: t, to: from, act: "ready", a: last, b: last }); p.legs.push({ from, to: at + ends(p, how), act: how, a: stand, b: stand }); };
 const homes = (p: Player, by: number, { walk }: Ways): void => { if (p.you) return; const { at, t } = endOf(p), far = gap(at, p.home), time = Math.min(by - t, Math.max(0.45, far / walk)); if (far < 0.25 || time < 0.3) return; const share = Math.min(1, time * walk * 1.5 / far); goes(p, [at[0] + (p.home[0] - at[0]) * share, at[1] + (p.home[1] - at[1]) * share], t, t + time); };
-export const serves = (m: Match, who: number, at: number): Hit => {
+const serves = (m: Match, who: number, at: number): Hit => {
   const p = m.players[who], spot = spotOf(p, "forehand", p.home), ground = m.ball.ball, [u, v] = add(p.home, turned(p.side, [0.24, 0.42])), hand: Three = [u, v, 1.05];
   let up = 2, left = -1, down = 0, back = 0;
   for (; left < 0 && up < 6; up += 0.1) { down = (up + Math.sqrt(up * up + 2 * G * (hand[2] - ground))) / G; back = (G * down - up) * m.ball.bounce; left = back * back - 2 * G * (spot[2] - ground); }
@@ -128,7 +128,7 @@ const meets = (m: Match, hit: Hit, you: Player, chance: () => number): void => {
   throw new Error("no way to the player");
 };
 /** One stroke: the hitter sends the ball, somebody on the other side runs to meet it, or the point ends. */
-export const stroke = (m: Match, chance: () => number, aim?: number): void => {
+const stroke = (m: Match, chance: () => number, aim?: number): void => {
   const { court, ball, ways, next: hit } = m, hitter = m.players[hit.who], side = -hitter.side as 1 | -1, half = court.wide / 2, others = m.players.flatMap((p, k) => (p.side === side ? [k] : [])), fate = m.strokes > 1 && aim === undefined && chance() < ways.end ? chance() : -1;
   m.hits.push(hit);
   m.strokes += 1;

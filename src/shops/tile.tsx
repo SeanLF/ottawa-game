@@ -42,7 +42,7 @@ export const About = ({ w, says, act, why }: { w: Ware; says?: string; act?: () 
   </Panel>
 );
 /** Puts bought clothes on and off, opens a book, gives away a gift; everything else helps by itself. */
-export const change = (w: Ware): void => {
+const change = (w: Ware): void => {
   if (w.gives.wears) { kit.dress(kit.wears(w) ? null : w); undress(); }
   if (w.line) post({ title: w.says, line: w.line, symbol: w.symbol });
   if (w.gives.gift) kit.gives(w);

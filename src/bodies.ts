@@ -26,14 +26,14 @@ import limits from "./visit/limits.json";
 
 export interface Seat { table: number; raise: Record<string, number>; heads: Record<string, [x: number, y: number, z: number, tilt: number][]>; skull: { at: [number, number, number]; size: [number, number, number] } }
 export interface Seats { rows: Record<string, Rows>; stop: number; people: Record<string, Seat> }
-export interface Perched { head: [x: number, y: number, z: number, tilt: number]; skull: Seat["skull"] }
+interface Perched { head: [x: number, y: number, z: number, tilt: number]; skull: Seat["skull"] }
 interface Moves { tables: Kind["acts"][]; people: Record<string, number>; palms: Record<string, [left: Palm, right: Palm]>; necks: Record<string, [number, number, number]>; perched: Record<string, Perched> }
 type Palm = [bone: number, x: number, y: number, z: number];
 type Coats = Record<string, { skull: [number, number, number] }>;
 interface Look { shines: () => THREE.InstancedMesh; glow: THREE.InstancedMesh | null; near: THREE.InstancedMesh; /** The fine face, for whoever stands close. */ fine: THREE.InstancedMesh | null; far: THREE.InstancedMesh; shade: THREE.InstancedMesh; /** Which clothes it has on. */ worn: string | null; cut: { value: number }; /** What its face shows from close by. */ head: Head | null; skull: THREE.Vector3; neck: THREE.Vector3 }
 export interface Kind { id: string; bones: number; frames: number; acts: Record<string, [first: number, count: number, fps: number, speed: number]>; tall: number; body?: string; suit?: string; /** His own sheet, when it is not that of the body. */ sheet?: string; beast?: true; /** It has a plainer shape for far away. */ far?: boolean }
 /** Empty pose rows on loan, for bodies that no recording moves. `now` gives the bones of an act at a time, twelve numbers for each bone. */
-export interface Loan { sort: (kind: number) => string | null; take: (kind: number) => number | null; give: (kind: number, row: number) => void; now: (kind: number, act: ArrayLike<number>, t: number) => Float32Array | null; write: (kind: number, row: number, cells: Float32Array) => void }
+interface Loan { sort: (kind: number) => string | null; take: (kind: number) => number | null; give: (kind: number, row: number) => void; now: (kind: number, act: ArrayLike<number>, t: number) => Float32Array | null; write: (kind: number, row: number, cells: Float32Array) => void }
 const { crowd: rows1 } = heads;
 const mayFace = (): boolean => !document.getElementById("cover") || document.documentElement.dataset.open !== undefined;
 const own = (kind: Kind): string => kind.body ?? kind.id;

@@ -43,7 +43,7 @@ export const stepped = (before: number, now: number): (typeof STEPS)[number][0][
 export type Triple = readonly [number, number, number];
 export interface Body { x: number; y: number; z: number; face: number; size: number; wide?: number; lean?: number; /** Where the middle of the head is, for a body of 1 in size: metres ahead of the feet, and above them. */ head?: readonly [ahead: number, high: number] }
 export type Part = "head" | "chest" | "belly" | "leg";
-export type Side = "left" | "middle" | "right";
+type Side = "left" | "middle" | "right";
 /** How a shot came in: its way as a unit vector (east, north, up), how high above his feet it hit, on which side as he sees it, and how hard; 1 is the pistol. */
 export interface Blow { way: { x: number; y: number; z: number }; high: number; side: Side; push: number; /** What he struck with, when it was no shot. */ by?: string; /** A stone or seeds, which hurt nobody. */ soft?: "stone" | "seeds" | "air" }
 const LEAN = 0.24, HEAD = { high: 1.52, wide: 0.17 }, TRUNK = { low: 0.25, high: 1.3, wide: 0.27 }, FLAT = 0.7, GAP = 0.2;

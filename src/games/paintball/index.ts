@@ -29,7 +29,7 @@ import { marker } from "../marker.ts";
 import { note, see } from "../../chrome/view";
 
 const amount = z.number().positive(), numbers = z.strictObject({ each: amount.int(), places: z.union([z.literal(3), z.literal(5)]), firstRange: amount, placeNear: amount, placeFar: amount, radius: amount, capture: amount, keep: amount, routeAttempts: amount.int(), least: amount, starts: amount, near: amount, far: amount, pace: amount, runs: amount, out: amount, safe: amount, hidesLeast: amount, hidesMost: amount, aimsLeast: amount, aimsMost: amount, peeks: amount.int(), settles: amount, everyLeast: amount, everyMost: amount, miss: amount, speed: amount, rounds: amount.int(), every: amount, reloads: amount, helps: amount, reaches: amount, waits: amount });
-const TEAMS = ["Blue", "Orange"] as const, TONES = [0x1677d2, 0xf2641a] as const, DOTS = ["#1677d2", "#f2641a"] as const, HELLO = 9, MOVED = 1.6, ASIDE = 3.2, AGAIN = 9, SMALL = 0.82, POSTS = 2.5, HINT = { mouse: "The left mouse button fires.", touch: "Tap to fire.", pad: "{fire} fires." } as const;
+const TEAMS = ["Blue", "Orange"] as const, TONES = [0x1677d2, 0xf2641a] as const, DOTS = ["#1677d2", "#f2641a"] as const, HELLO = 9, MOVED = 1.6, ASIDE = 3.2, AGAIN = 9, POSTS = 2.5, HINT = { mouse: "The left mouse button fires.", touch: "Tap to fire.", pad: "{fire} fires." } as const;
 interface Fun { act: string; since: number; from: { x: number; y: number }; lasts: number }
 interface Passer extends Body { p: Person }
 export const start: Module["start"] = async (stage, row) => {

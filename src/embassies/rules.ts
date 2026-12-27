@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { Kerb } from "../roads.ts";
 const pair = z.tuple([z.number().finite(), z.number().finite()]);
-export const embassy = z.object({ name: z.string(), country: z.string().regex(/^[a-z]{2}$/), x: z.number().finite(), y: z.number().finite(), own: z.number().int().nullable(), ring: z.array(pair).min(4), source: z.url(), decision: z.string() });
+const embassy = z.object({ name: z.string(), country: z.string().regex(/^[a-z]{2}$/), x: z.number().finite(), y: z.number().finite(), own: z.number().int().nullable(), ring: z.array(pair).min(4), source: z.url(), decision: z.string() });
 export const catalogue = z.object({ included: z.array(embassy), excluded: z.array(z.object({ name: z.string(), source: z.url(), reason: z.string() })) });
 export type Embassy = z.infer<typeof embassy>;
 export interface Ground { solid: (x: number, y: number) => boolean; height: (x: number, y: number) => number | null; wet: (x: number, y: number) => number | null; track: (x: number, y: number, r: number) => boolean; posts: (x: number, y: number, r: number) => readonly { x: number; y: number; r: number }[] }
@@ -15,7 +15,7 @@ export const clear = (x: number, y: number, land: Ground, kerb: (x: number, y: n
   return land.posts(x, y, room + 3).some((p) => Math.hypot(p.x - x, p.y - y) < p.r + room) ? null : z;
 };
 /** A pole needs a reviewed entrance, not a guess at a building's front. */
-export const place = (e: Embassy, entrance: readonly [number, number], land: Ground, kerb: (x: number, y: number) => Kerb | null) => {
+const place = (e: Embassy, entrance: readonly [number, number], land: Ground, kerb: (x: number, y: number) => Kerb | null) => {
   const [x, y] = entrance, z = clear(x, y, land, kerb);
   return z === null ? null : { x, y, z, country: e.country };
 };

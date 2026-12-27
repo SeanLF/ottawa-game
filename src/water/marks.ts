@@ -73,4 +73,3 @@ void main() {
     now: (): { rings: number; sprays: number } => ({ rings: rings.length, sprays: up.length }),
   };
 };
-export type Marks = ReturnType<typeof marks>;

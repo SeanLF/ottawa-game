@@ -1,6 +1,6 @@
 /** What sounds now: how loud it is where he stands, until when, and how to end it. */
 export interface Voice { loud: number; until: number; end: () => void }
-export const MOST = 16;
+const MOST = 16;
 const CLEARLY = 1.4;
 /** Which voice has to go so that one more can be heard: null when there is room, false when the new one is too quiet to push another out. */
 export const gives = (voices: readonly Voice[], loud: number, most = MOST): Voice | null | false => {

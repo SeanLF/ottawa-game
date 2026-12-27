@@ -8,8 +8,8 @@ export const heap = (): Heap => ({ at: [], up: [], look: [], tell: [], index: []
 export const BOTH = 0, DREAM = 1, TODAY = 2, ICE = 3, ICE_TODAY = 4, FROST = 5, WARM_DREAM = 6, WARM = 7;
 export type Spot = [x: number, y: number, z: number];
 
-export const height = (n: Node, [, from, more]: Point) => n[from] + more;
-export const place = (n: Node, p: Point, scale = 1): Spot => [n.x + n.ox * p[0] * scale, n.y + n.oy * p[0] * scale, height(n, p)];
+const height = (n: Node, [, from, more]: Point) => n[from] + more;
+const place = (n: Node, p: Point, scale = 1): Spot => [n.x + n.ox * p[0] * scale, n.y + n.oy * p[0] * scale, height(n, p)];
 export const face = (h: Heap, p: Spot[], look: [number, number][], kind: number, level: number, show: number) => {
   const o = h.at.length / 3, n = new THREE.Vector3(), [a, b, c] = p.map((q) => new THREE.Vector3(q[0], q[2], -q[1])), d = p[3] ? new THREE.Vector3(p[3][0], p[3][2], -p[3][1]) : a;
   n.crossVectors(c.clone().sub(a), d.clone().sub(b).lengthSq() ? d.clone().sub(b) : c.clone().sub(b));

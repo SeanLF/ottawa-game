@@ -32,7 +32,7 @@ type Land = Parameters<typeof queue>[2] & { cars: () => Box[] };
 type Walker = Person & { shy?: Shy };
 interface Post { x: number; y: number; r: number; moving: boolean }
 interface Pair extends Guided { teams: [Team, Team]; slot: number }
-export type Coach = Box & { team?: Team };
+type Coach = Box & { team?: Team };
 interface Tram extends Car { by: "electric" | "horse"; rule: Rule; nose: number; pair: Pair | null; trip: Trip | null; now: Moment; pace: Pace; gap: number; held: number; bold: number; load: number; full: number; roll: number; slot: number; paint: number; crew: number; boxes: Coach[]; rung: number; /** How it climbs, and -1 while its front end goes last: the people stay where they are when it goes back. */ rise: number; flip: 1 | -1; /** When it was last offered to him, and for how long while it stood. */ called: number; told: number; /** He took it from its driver, and how fast it goes. It keeps no timetable until he has left it far behind. */ own: { v: number } | null; /** Its driver has seen him. */ nods: boolean; /** It has moved already in this frame. */ moved: boolean }
 /** How far beside the rails somebody is still in its way, and how far one hears that it means him. */
 const BODY = 1.6, HEARS = 1.9, NOWHERE: readonly Post[] = [];

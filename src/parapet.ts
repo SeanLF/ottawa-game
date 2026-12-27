@@ -1,7 +1,7 @@
 export type Edge = readonly [x: number, y: number, z: number, ground: number];
 /** Pieces of a deck's edge where a road goes on, as metres along the edge from its first point. */
 export type Open = readonly (readonly [from: number, to: number])[];
-export const TALL_ENOUGH = 1.6;
+const TALL_ENOUGH = 1.6;
 const SHORT = 0.05;
 /** The pieces of a deck's edge that carry a wall: high over the ground, and never across the end where a road goes on. */
 export const parapets = (ring: readonly Edge[], open: Open = []): [Edge, Edge][] => {

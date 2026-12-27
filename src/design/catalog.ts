@@ -1,8 +1,8 @@
 import { defineCatalog, defineSchema } from "@json-render/core";
 import { z } from "zod";
 
-export const timbers = ["larch", "cedar", "ash", "silver", "char", "red"] as const;
-export const cloths = ["ochre", "brick", "pine", "cream", "teal", "plum"] as const;
+const timbers = ["larch", "cedar", "ash", "silver", "char", "red"] as const;
+const cloths = ["ochre", "brick", "pine", "cream", "teal", "plum"] as const;
 const share = { weight: z.number().min(0.1).max(10).describe("how often it is picked next to its neighbours"), plants: z.number().min(0).max(1).describe("chance that it carries plants") };
 const module = (description: string) => ({ props: z.object(share), description });
 export const parts = {
@@ -26,7 +26,7 @@ export const schema = defineSchema((s) => ({
   spec: s.object({ root: s.string(), elements: s.record(s.object({ type: s.ref("catalog.components"), props: s.propsOf("catalog.components"), children: s.array(s.string()) })) }),
   catalog: s.object({ components: s.map({ props: s.zod(), description: s.string() }) }),
 }));
-export const catalog = defineCatalog(schema, {
+const catalog = defineCatalog(schema, {
   components: {
     House: { props: z.object({ name: z.string(), bay: z.tuple([z.number().min(2.6).max(4.5), z.number().min(2.8).max(5)]).describe("narrowest and widest bay in metres"), timber: z.enum(timbers), cloth: z.enum(cloths), eave: z.number().min(0.2).max(1.4).describe("how far the roof reaches out, metres") }), description: "a whole building; its children are Rows from the ground up" },
     Row: { props: z.object({ floors: z.enum(["ground", "middle", "top"]), rhythm: z.enum(["repeat", "alternate", "scatter"]).describe("repeat: same part in a column; alternate: parts take turns; scatter: picked by weight") }), description: "a band of floors; its children are the bays to pick from" },

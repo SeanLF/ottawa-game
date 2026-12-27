@@ -50,7 +50,7 @@ const hex = (v: number) => Math.round(Math.min(255, Math.max(0, v))).toString(16
 export const shifted = (tone: string, light: number, warm: number): string => { const [r, g, b] = [1, 3, 5].map((k) => Number.parseInt(tone.slice(k, k + 2), 16)); return `#${hex(r * light * (1 + warm))}${hex(g * light)}${hex(b * light * (1 - warm))}`; };
 
 /** The same front with left and right changed. */
-export const mirrored = (face: Face): Face => ({ ...face, ground: { ...face.ground, units: [...face.ground.units].reverse() }, porch: face.porch && { ...face.porch, span: [1 - face.porch.span[1], 1 - face.porch.span[0]] }, bays: face.bays?.map((b) => ({ ...b, at: 1 - b.at })) });
+const mirrored = (face: Face): Face => ({ ...face, ground: { ...face.ground, units: [...face.ground.units].reverse() }, porch: face.porch && { ...face.porch, span: [1 - face.porch.span[1], 1 - face.porch.span[0]] }, bays: face.bays?.map((b) => ({ ...b, at: 1 - b.at })) });
 const TILE = 7.5, STEEP = 3.6;
 const unitsFor = (face: Face, want: Class, lot: Lot, wide: number, shops: readonly Room[], tones: readonly Unit[], seed: number, main: boolean): Unit[] => {
   if (want === "shop") return shops.flatMap((s, k): Unit[] => {

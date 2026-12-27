@@ -3,8 +3,8 @@ import { say } from "../shell/words.ts";
 import { Act } from "./act";
 import { defineRegistry, useBoundProp } from "@json-render/react";
 import { cn } from "cn";
-import { Children, type CSSProperties, lazy, type ReactNode, Suspense, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { type Climate, type Live, months } from "../calendar";
+import { Children, type CSSProperties, lazy, type ReactNode, Suspense, useEffect, useState, useSyncExternalStore } from "react";
+import { type Climate, months } from "../calendar";
 import { input } from "../controls";
 import { catalog, type How } from "./catalog";
 import { Receipt } from "./receipt";
@@ -31,7 +31,7 @@ import { Glide } from "./ui/glide";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs";
 import { Toggle } from "./ui/toggle";
 import { ToggleGroup, ToggleGroupItem } from "./ui/toggle-group";
-import { bind, note, show, useFrame, useView } from "./view";
+import { bind, note, show, useView } from "./view";
 import { weatherNow } from "../feeds.ts";
 
 const One = ({ kind, name }: How) => {

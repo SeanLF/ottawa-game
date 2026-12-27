@@ -2,7 +2,7 @@ import { Euler, Quaternion, Vector3 } from "three";
 import { SHAPES } from "./ict.mjs";
 
 /** Least squares for a small full table, by Cholesky; three has nothing for this and no library here does. */
-export const solve = (A, b, n) => {
+const solve = (A, b, n) => {
   const L = Float64Array.from(A), x = Float64Array.from(b);
   for (let i = 0; i < n; i += 1) for (let j = 0; j <= i; j += 1) { let s = L[i * n + j]; for (let k = 0; k < j; k += 1) s -= L[i * n + k] * L[j * n + k]; L[i * n + j] = i === j ? Math.sqrt(Math.max(s, 1e-12)) : s / L[j * n + j]; }
   for (let i = 0; i < n; i += 1) { let s = x[i]; for (let k = 0; k < i; k += 1) s -= L[i * n + k] * x[k]; x[i] = s / L[i * n + i]; }

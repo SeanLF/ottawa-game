@@ -4,7 +4,6 @@ import data from "./zones.json" with { type: "json" };
 
 const named = z.enum(kinds.map((k) => k.name) as [string, ...string[]]);
 export const shape = z.object({ turn: z.number(), base: named, zones: z.array(z.object({ name: z.string(), pattern: named, ring: z.array(z.tuple([z.number(), z.number()])).min(3) })) });
-export type Paving = z.infer<typeof shape>;
 /** So many patterns may lie over the base in one block. */
 export const MOST = 4;
 const FAR = 8, book = shape.parse(data), boxes = new Map(book.zones.map((q) => [q, [Math.min(...q.ring.map((p) => p[0])), Math.min(...q.ring.map((p) => p[1])), Math.max(...q.ring.map((p) => p[0])), Math.max(...q.ring.map((p) => p[1]))]]));

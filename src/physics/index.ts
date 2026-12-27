@@ -3,7 +3,7 @@ import { STATES } from "./dolls.ts";
 import { filling, reached, SIDE, type Tile, tileKey } from "./floor.ts";
 import { PEOPLE, THINGS } from "./groups.ts";
 import numbers from "./numbers.json" with { type: "json" };
-import { formOf, RIDE_ROW } from "./rides.ts";
+import { formOf } from "./rides.ts";
 import type { Kick, Skid } from "./skids.ts";
 import { longOf, type Thrown, under } from "./things.ts";
 import type { Splash } from "../water/splash.ts";

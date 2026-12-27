@@ -73,7 +73,7 @@ const glow = (): THREE.BufferGeometry => {
 const lance = (): THREE.BufferGeometry => {
   const POLE = 0xc9a05c, KNOT = 0x9a7238, RED = 0xb3202b, WHITE = 0xf3efe6, foot = -0.62, top = 1.94, knots = Array.from({ length: 9 }, (_, k): number => foot + 0.2 + k * 0.27);
   const cloth = (low: number, high: number, tone: number): THREE.BufferGeometry => {
-    const n = 10, at: number[] = [], long = 0.62, mid = (low + high) / 2, wave = (u: number): number => Math.sin(u * 7) * 0.035 * u, edge = (u: number, side: number): number => { const y = side ? high : low, inner = tone === RED ? low : high; return tone === RED ? (side ? high - 0.03 * u : inner + 0 * mid) : (side ? inner : low + 0.03 * u); };
+    const n = 10, at: number[] = [], long = 0.62, mid = (low + high) / 2, wave = (u: number): number => Math.sin(u * 7) * 0.035 * u, edge = (u: number, side: number): number => { const inner = tone === RED ? low : high; return tone === RED ? (side ? high - 0.03 * u : inner + 0 * mid) : (side ? inner : low + 0.03 * u); };
     for (let k = 0; k < n; k += 1) { const [a, b] = [k / n, (k + 1) / n], cut = (u: number): number => Math.max(0, u - 0.62) / 0.38 * (high - low) * 0.86, lo = (u: number): number => edge(u, 0) + (tone === RED ? cut(u) : 0), hi = (u: number): number => edge(u, 1) - (tone === RED ? 0 : cut(u)); const p = (u: number, y: number): [number, number, number] => [wave(u), y, -0.014 - u * long]; at.push(...p(a, lo(a)), ...p(b, lo(b)), ...p(b, hi(b)), ...p(a, lo(a)), ...p(b, hi(b)), ...p(a, hi(a))); }
     const g = new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(at, 3));
     g.computeVertexNormals();

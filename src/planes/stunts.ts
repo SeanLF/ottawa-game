@@ -14,7 +14,7 @@ export const stunts = z.strictObject({
 export type Act = "loop" | "rights" | "roll" | "brake";
 /** What the fighter does besides flying. `roll` and `nose` are how it lies in the air on top of its bank and its way, `flaps` how far they are out, `side` 1 to the right. `rests`: seconds until it can brake again, `wants`: the speed that it had before. */
 export interface Aero { act: Act | null; t: number; roll: number; nose: number; flaps: number; side: 1 | -1; rate: number; pulled: number; rests: number; wants: number | null; since: number }
-export const LEVEL: Aero = { act: null, t: 0, roll: 0, nose: 0, flaps: 0, side: 1, rate: 0, pulled: 0, rests: 0, wants: null, since: 9 };
+const LEVEL: Aero = { act: null, t: 0, roll: 0, nose: 0, flaps: 0, side: 1, rate: 0, pulled: 0, rests: 0, wants: null, since: 9 };
 /** What he asks for: how hard he pulls, 0 to 1, a roll to the right (1) or the left (-1), and the brake. */
 export interface Asks { pull: number; roll: -1 | 0 | 1; brake: boolean }
 /** Whether it may be there: so far ahead of here along the nose, and so high over what is below here. */

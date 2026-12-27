@@ -43,7 +43,7 @@ export interface Chase { cars: Car[]; made: number; level: number; /** How many 
 export const begun = (): Chase => ({ cars: [], made: 0, level: 0, had: 0, rose: 0, lost: -99, sent: -99, barred: -99, bar: null, met: false, last: null, trail: [], still: null });
 export interface City { lanes: Net; solid: (x: number, y: number) => boolean; /** What drives and stands near a place, without him and without this car. */ things: (car: Car) => readonly Hull[]; people: () => readonly Spot[]; sees: (from: Spot, to: Spot, far: number) => boolean; /** Whether he would see it appear there. */ inView: (p: Spot) => boolean; /** Whether that is a street, where they drive. Paths, stairs, grass and ice are not. Everywhere when nobody says. */ street?: (p: Spot) => boolean; /** Near the War Memorial nobody closes the street and no tactical unit comes. */ solemn?: (p: Spot) => boolean; /** Puts one in the street. False when there is no room. */ enters: (car: Car) => boolean; leaves: (car: Car) => void }
 /** What a blow does to him: more speed this way, and so much turn a second to the left. `into`: how hard. */
-export interface Shove { vx: number; vy: number; spin: number; into: number; car: Car }
+interface Shove { vx: number; vy: number; spin: number; into: number; car: Car }
 export interface Out { seen: boolean; /** They are on their way, and people in the street tell them where he is: nothing is forgotten yet. */ told: boolean; /** They have just lost him from view and saw which way he turned. */ knows: boolean; /** Since when he is as good as arrested. */ held: number | null; shoves: Shove[]; /** An officer gets out of these. */ gets: Car[]; /** He drove over the spikes. */ popped: boolean; /** What they ran into. */ hits: { car: Car; hull: Hull; vx: number; vy: number }[]; says: keyof Rules["says"] | null }
 
 /** Along a wall it scrapes on: so far to the side it still finds room in one step. */
@@ -82,7 +82,7 @@ export const next = (was: Does, f: Facts, { ram, box, beside }: Rules = rules): 
 /** A place beside him that goes along with him: so far ahead of his middle and to his left. */
 const by = (him: Him, a: number, l: number, t = 0): Spot => ({ x: him.x + him.vx * t + him.dx * a - him.dy * l, y: him.y + him.vy * t + him.dy * a + him.dx * l });
 /** Where each of them stands when he is slow: before him, behind him, and one on each side. */
-export const places = (him: Him, size: Size): Spot[] => { const w = (him.wide + size.wide) / 2 + 0.9; return [by(him, him.front - size.rear + 0.6, 0.6), by(him, him.rear - size.front - 0.6, 0), by(him, 0.6, w), by(him, 0.6, -w), by(him, him.rear - size.front - 6.5, 1)]; };
+const places = (him: Him, size: Size): Spot[] => { const w = (him.wide + size.wide) / 2 + 0.9; return [by(him, him.front - size.rear + 0.6, 0.6), by(him, him.rear - size.front - 0.6, 0), by(him, 0.6, w), by(him, 0.6, -w), by(him, him.rear - size.front - 6.5, 1)]; };
 /** What a blow gives each of the two. `n` is the way from the car to him, `at` how far ahead of his middle it lands. */
 export const blow = (closing: number, n: Spot, at: number, him: Him, { hit }: Rules = rules): { his: Spot; own: Spot; spin: number } => {
   const mine = share(him.heavy, HEAVY), push = Math.max(0, closing) * (1 + hit.bounce), jx = n.x * push * mine, jy = n.y * push * mine, turn = at * (him.dx * jy - him.dy * jx);

@@ -5,7 +5,7 @@ export type Entry = [a: number, b: number, lines: number, streets: number, land:
 /** `wide` is the view: land, water, main roads and large houses. `near` is where he is: every street, garden and small house. */
 export type Kind = "wide" | "near";
 export type Index = Record<Kind, Entry[]> & { rows: number };
-export const SIDES: Record<Kind, number> = { wide: 4096, near: 2048 };
+const SIDES: Record<Kind, number> = { wide: 4096, near: 2048 };
 export interface Piece { kind: Kind; a: number; b: number; side: number; x: number; y: number; streets: number; houses: number; start: number; top: number; cells: Uint16Array; lines: Uint16Array; land: Uint16Array; tones: Uint8Array; hard: Uint16Array; table: Uint16Array; trees: Uint16Array; crowns: Uint8Array; high: Float32Array }
 /** The ground of a piece, one height every 16 m, kept as steps from west to east. */
 const levels = (steps: Int16Array): Float32Array => {

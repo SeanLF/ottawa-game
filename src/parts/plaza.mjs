@@ -7,7 +7,7 @@ import { frameOf, pen } from "./classic.mjs";
 import { cross, unit } from "./sheet.mjs";
 import { word } from "./word.mjs";
 
-export const BASE = 72;
+const BASE = 72;
 const GRANITE = [0.19, 0.19, 0.195], BLACK = [0.045, 0.045, 0.05], FIN = [0.05, 0.036, 0.028], GREEN = [0.085, 0.15, 0.04], PURPLE = [0.11, 0.03, 0.17], FLOOR = 0.6;
 const minus = (a, b) => a.map((v, k) => v - b[k]), mix = (a, b, t) => a.map((v, k) => v + (b[k] - v) * t), long = (a, b) => Math.hypot(...minus(b, a));
 /** The corners of the slopes: the foot on the plaza first, then the high side. */

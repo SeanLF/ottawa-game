@@ -10,7 +10,7 @@ export interface Goer { run: Run; pace: number; kind: number; size: number; act:
 export interface Habit { every: number; most: number; pace: readonly [number, number]; right: number; left: number; acts: readonly [quick: string, calm: string]; seed: number }
 export interface Spot { x: number; y: number; z: number; face: number; rise: number }
 const REACH = 240, SIZE = [0.95, 1.04] as const, HIDDEN = 0.6, APART = 6;
-export const wanted = (metres: number, { every, most }: Pick<Habit, "every" | "most">): number => Math.min(most, Math.round(metres / every));
+const wanted = (metres: number, { every, most }: Pick<Habit, "every" | "most">): number => Math.min(most, Math.round(metres / every));
 /** People who go along lines near the player, one way or the other, and never leave them. */
 export const goers = (net: readonly Piste[], folk: Pick<Company, "list">, habit: Habit, height: (x: number, y: number) => number | null, draw: (p: Goer, at: Spot) => void) => {
   const chance = lots(habit.seed), between = ([a, b]: readonly [number, number]) => a + (b - a) * chance(), can = folk.list.flatMap((k, n) => (k.acts[habit.acts[0]] ? [n] : [])), out: Goer[] = [];

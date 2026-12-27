@@ -34,7 +34,7 @@ const PLAINLY: Tone = [1, 1, 1], WORN: Tone = [0.82, 0.8, 0.78], picket = (x: nu
 const pole = (y: number, z: number, r: number, tilt: number, tone: Tone): THREE.BufferGeometry => made(new THREE.CylinderGeometry(r, r * 0.86, 1.1, 4, 1, true).rotateZ(Math.PI / 2 + tilt).translate(0, y, z), tone);
 const stack = (): THREE.BufferGeometry => { const g = new THREE.BoxGeometry(1, 1, 1, 5, 1, 1).translate(0, 0.5, 0), p = g.attributes.position; for (let k = 0; k < p.count; k += 1) if (p.getY(k) > 0.9) p.setY(k, 0.9 + 0.12 * roll(Math.round(p.getX(k) * 5), 3)); g.computeVertexNormals(); return made(g, PLAINLY, ENDS); };
 /** Each shape is one metre long along x and as high as its matrix says. */
-export const shapes: Record<Shape, () => THREE.BufferGeometry> = {
+const shapes: Record<Shape, () => THREE.BufferGeometry> = {
   boards: () => mergeGeometries([box([1, 0.98, 0.026], [0, 0.51, 0], PLAINLY, UPRIGHT), box([1, 0.055, 0.05], [0, 0.22, -0.04], WORN), box([1, 0.055, 0.05], [0, 0.8, -0.04], WORN), box([0.045, 0.94, 0.1], [-0.5, 0.47, -0.07], WORN)]),
   pickets: () => mergeGeometries([...Array.from({ length: 13 }, (_, k) => picket((k + 0.5) / 13 - 0.5)), ...[0.26, 0.76].map((y) => box([1, 0.07, 0.035], [0, y, 0], WORN)), box([0.042, 0.98, 0.1], [-0.5, 0.49, -0.02], WORN)]),
   rails: () => mergeGeometries([[0.1, 0.03, 0.056, 0.02], [0.31, -0.03, 0.05, -0.025], [0.52, 0.03, 0.054, 0.03], [0.73, -0.02, 0.048, -0.015], [0.94, 0.02, 0.058, 0.02]].map(([y, z, r, tilt], k) => pole(y, z, r, tilt, k % 2 ? WORN : PLAINLY))),
@@ -65,7 +65,7 @@ export const raised = (things: readonly Thing[], height: Height): Yard => {
   }
   return { no: (count += 1), rows: new Map([...lists].map(([shape, at]) => [shape, { at: Float32Array.from(at), tone: Float32Array.from(hues.get(shape) ?? []) }])), posts, fenced: wall.posts };
 };
-export const material = (): THREE.MeshStandardMaterial => patch(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.93, side: THREE.DoubleSide }), "old-yard", "attribute float made; varying float vMade; varying vec3 vSpan; varying vec3 vFace; varying vec2 vOwn;", "vMade = made; vSpan = position * vec3(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz), length(instanceMatrix[2].xyz)); vFace = normal; vOwn = vec2(fract(instanceMatrix[3].x * 0.731 + instanceMatrix[3].z * 0.317), length(instanceMatrix[1].xyz));", "varying float vMade; varying vec3 vSpan; varying vec3 vFace; varying vec2 vOwn;", { color_fragment: LOOK });
+const material = (): THREE.MeshStandardMaterial => patch(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.93, side: THREE.DoubleSide }), "old-yard", "attribute float made; varying float vMade; varying vec3 vSpan; varying vec3 vFace; varying vec2 vOwn;", "vMade = made; vSpan = position * vec3(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz), length(instanceMatrix[2].xyz)); vFace = normal; vOwn = vec2(fract(instanceMatrix[3].x * 0.731 + instanceMatrix[3].z * 0.317), length(instanceMatrix[1].xyz));", "varying float vMade; varying vec3 vSpan; varying vec3 vFace; varying vec2 vOwn;", { color_fragment: LOOK });
 /** Upright boards with uneven tops, the ends of stacked stove wood, hay and earth, and boards laid across a path. From afar each turns into its mean. */
 const LOOK = `
 float grainY = noise2(vec2(vSpan.x * 17.0 + vOwn.x * 90.0, vSpan.y * 1.7)), rowY = vSpan.x / (vMade > 3.5 ? 0.21 : 0.18) + vOwn.x * 61.0, softY = fwidth(rowY), closeY = 1.0 - smoothstep(0.25, 0.8, softY);

@@ -198,7 +198,7 @@ export const partsOf = <H extends Omit<Blueprint, "looks">>(h: H): H[] => [h.lev
   return { ...h, levels, rooms, ways: h.ways.filter((w) => here(w.level)), stairs: h.stairs.filter((s) => here(s.levels[0])), decks: h.decks.filter((d) => here(d.level)), lights: here(h.door.level) ? h.lights : [], windows: h.windows.filter((w) => rooms.some((r) => r.id === w.room)), columns: h.columns.filter((c) => here(c.level)), things: h.things.filter((t) => here(t.level)), yard: here(h.door.level) ? h.yard : undefined };
 });
 /** The outside of the shaft where one can walk round it, with the gap of its door, and the two sides of that door. */
-export const shaftOf = (h: Pick<Blueprint, "lift" | "levels">, level: number): Segment[] => {
+const shaftOf = (h: Pick<Blueprint, "lift" | "levels">, level: number): Segment[] => {
   const stop = h.lift?.stops.find((s) => s.level === level);
   if (!h.lift || !stop || h.levels.find((l) => l.level === level)?.clear === undefined) return [];
   const { shaft: r, half, door } = h.lift, [x, y] = stop.at;

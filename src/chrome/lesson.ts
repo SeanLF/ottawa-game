@@ -6,7 +6,6 @@ import { onHappen } from "../happens.ts";
 import { doable } from "../tricks/rules.ts";
 import { world as record } from "../world";
 import { calm, type Counts, type Facts, fresh, hintOf, next, type Offer, restored, saved, type Situation, skipped } from "./guide.ts";
-import { ease } from "./ease.ts";
 import { learning } from "./learning.ts";
 import { away } from "./places";
 import { see, show } from "./view";

@@ -8,7 +8,7 @@ const open = z.tuple([z.number().min(0).max(24), z.number().min(0).max(30)]).ref
 const fixed = z.strictObject({ name: z.string(), month: z.int().min(1).max(12), day: z.int().min(1).max(31) }), nth = z.strictObject({ name: z.string(), month: z.int().min(1).max(12), weekday: z.int().min(0).max(6), nth: z.int().min(1).max(5) });
 const before = z.strictObject({ name: z.string(), month: z.int().min(1).max(12), weekday: z.int().min(0).max(6), before: z.int().min(8).max(31) }), easter = z.strictObject({ name: z.string(), easter: z.int().min(-50).max(60) });
 const dated = z.tuple([z.int().min(1).max(12), z.int().min(1).max(31)]);
-export const shape = z.strictObject({
+const shape = z.strictObject({
   people: z.record(z.enum(USES), curve),
   /** Which use lives by the night, and how lively each evening of the week is, Sunday first. The hours before `until` belong to the evening before; `pull` counts how much longer people stay than in a shop. */
   nights: z.strictObject({ of: z.enum(USES), until: z.number().min(0).max(12), from: z.number().min(12).max(24), week: z.array(share).length(7), pull: z.number().min(0.5).max(5) }),

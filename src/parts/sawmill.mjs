@@ -8,7 +8,7 @@ import { panel, spot, storey } from "./gothic.mjs";
 
 const GREY = [0.36, 0.335, 0.29], PALE = [0.50, 0.47, 0.39], WORN = [0.255, 0.215, 0.165], RED = [0.24, 0.085, 0.055], TRIM = [0.56, 0.53, 0.45], SHINGLE = [0.17, 0.15, 0.125], DARK = [0.028, 0.026, 0.024], TIMBER = [0.20, 0.155, 0.105], FRESH = [0.50, 0.375, 0.215], BRICK = [0.28, 0.115, 0.07], RUST = [0.105, 0.065, 0.045];
 /** turn: which way the shed runs. slide: the side its logs come up on, the metres from the wall to the water, and the height of the water over the ground. yard: the side of the boiler house, -1 or 1. deck: where the deck for the boards begins, when a path runs by. */
-export const MILLS = [
+const MILLS = [
   { file: "sawmill-channel", at: [-1693, -135], turn: 30, z: 54.1, long: 40, wide: 18, tone: PALE, slide: { side: -1, run: 7, down: -1.5 }, yard: 1, turret: true, deck: 10 },
   { file: "sawmill-cove", at: [-1477, -81], turn: 45, z: 52.2, long: 40, wide: 18, tone: WORN, slide: { side: 1, run: 27, down: -10.6 }, yard: -1 },
   { file: "sawmill-bridge", at: [-1759, 333], turn: 0, z: 51.3, long: 40, wide: 18, tone: RED, yard: 1, burner: true },

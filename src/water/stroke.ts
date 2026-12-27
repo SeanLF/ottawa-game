@@ -57,7 +57,7 @@ export interface Stroke { act: Act; side: Side; u: number; made: number }
 export const idle = (): Stroke => ({ act: "rest", side: 1, u: 0, made: 0 });
 const EASES = 0.1;
 /** The side for the next stroke: the outer one of a bend, for that is what turns the boat, the inner one when he goes back, and else the other one after a few strokes. */
-export const sideFor = (kind: Paddled, { side, made: count }: Pick<Stroke, "side" | "made">, go: number, turn: number): Side => {
+const sideFor = (kind: Paddled, { side, made: count }: Pick<Stroke, "side" | "made">, go: number, turn: number): Side => {
   const { tool, stays } = boats[kind];
   if (tool === "double") return -side as Side;
   if (tool === "oars") return side;

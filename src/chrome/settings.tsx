@@ -9,7 +9,6 @@ import { sunAt } from "../light";
 import { cheat } from "../cheat.ts";
 import { owned, rows } from "../player/move.ts";
 import { all, known } from "../wheel/slots.ts";
-import { past } from "../past";
 import { waiting as unmet } from "../rides/needs.ts";
 import { skies } from "../skies";
 import { shape, type State, world as record } from "../world";

@@ -6,7 +6,6 @@ const row = z.strictObject({ holds: amount, does: z.enum(DOES), deed: z.enum(["s
 /** What stands in the streets and how much it takes: `holds` in kilojoules. What has no row here never gives. */
 export const { things, hard, never, sacred, again, shots, windows } = z.strictObject({ sources: z.array(z.string()), chosen: z.string(), hard: z.record(z.string(), z.number().positive().max(1)), never: z.array(z.string()), sacred: z.strictObject({ why: z.string(), x: z.number(), y: z.number(), far: amount }), again: z.strictObject({ after: amount, far: amount, behind: amount }), shots: z.strictObject({ why: z.string(), thin: amount, rests: amount }), windows: z.strictObject({ why: z.string(), falls: amount, most: amount.int().max(16), rammed: amount, quiet: amount, shards: amount.int(), lies: amount, rings: z.array(z.string()) }), things: z.record(z.string(), row) }).parse(raw);
 export type Does = (typeof DOES)[number];
-export type Deed = z.infer<typeof row>["deed"];
 export type Rule = z.infer<typeof row>;
 /** Null for what never gives, and for everything round the War Memorial. */
 export const ruleOf = (name: string, x: number, y: number): Rule | null => (Math.hypot(x - sacred.x, y - sacred.y) < sacred.far ? null : things[name] ?? null);

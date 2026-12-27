@@ -1,7 +1,7 @@
 import table from "./fireworks.json" with { type: "json" };
 
 export type Kind = keyof typeof table.kinds;
-export type Colour = readonly [number, number, number];
+type Colour = readonly [number, number, number];
 /** One shell: `leaves` the water, opens at `opens`, both in seconds of the show, at x, y and `high` metres over the sea. The stars begin in one colour and end in the other. */
 export interface Shell { leaves: number; opens: number; x: number; y: number; high: number; kind: Kind; from: Colour; to: Colour; size: number; seed: number }
 export const LASTS = table.lasts, WATER = table.water, KINDS = Object.keys(table.kinds) as Kind[], LONGEST = Math.max(...Object.values(table.kinds).map((k) => k.burns));

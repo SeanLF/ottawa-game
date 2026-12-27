@@ -22,7 +22,7 @@ export interface Kind {
   /** A helicopter: its two paints. */
   heli?: { hull: string; coat: string };
 }
-export const parted = (g: THREE.BufferGeometry, part: number, hub: readonly [number, number] = [0, 0]): THREE.BufferGeometry => {
+const parted = (g: THREE.BufferGeometry, part: number, hub: readonly [number, number] = [0, 0]): THREE.BufferGeometry => {
   const flat = g.index ? g.toNonIndexed() : g, n = flat.attributes.position.count;
   for (const name of Object.keys(flat.attributes)) if (name !== "position" && name !== "normal") flat.deleteAttribute(name);
   flat.setAttribute("part", new THREE.Float32BufferAttribute(new Float32Array(n).fill(part), 1));

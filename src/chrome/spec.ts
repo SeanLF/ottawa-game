@@ -3,7 +3,7 @@ import { type Control, input, layered, mouse } from "../controls";
 import { conflicts, PARTS } from "../controls/resolve.ts";
 import { readings } from "../stats";
 import { catalog, type How } from "./catalog";
-import { type Family, isPadKey } from "../controls/family.ts";
+import { type Family } from "../controls/family.ts";
 import { cap } from "./glyphs";
 import { padOf, outlineOf } from "./pads.ts";
 

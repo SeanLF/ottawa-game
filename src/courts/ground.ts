@@ -1,6 +1,5 @@
 import * as THREE from "three";
 import { along, facet, type Spot } from "../drape";
-import { hash } from "../green/chance";
 import { patch } from "../core";
 import { marks, type Point } from "./marks";
 import rules from "./courts.json";
@@ -73,4 +72,3 @@ export const ground = (yard: Yard, height: Height, glow: Glow): THREE.Mesh[] | n
   if (!whole) return null;
   return [sheet(S, [["tone", S.tone, 3], ["later", S.later, 3], ["on1", S.on1, 4]], surface, 3), sheet(L, [["tone", L.tone, 3], ["lie", L.lie, 3]], paint, 5)];
 };
-export const chance = (yard: Yard, k: number): number => hash(yard.ring[0][0] + k * 1.7, yard.ring[0][1]);

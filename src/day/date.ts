@@ -1,10 +1,10 @@
 import { type Table, table } from "./shape.ts";
 
-export type Kind = "work" | "saturday" | "sunday" | "feast";
+type Kind = "work" | "saturday" | "sunday" | "feast";
 export interface Date3 { year: number; month: number; day: number }
 export interface Day extends Date3 { weekday: number; kind: Kind; name: string | null; school: boolean; shut: number | null }
 const at = ({ year, month, day }: Date3): number => Date.UTC(year, month - 1, day), back = (ms: number): Date3 => { const d = new Date(ms); return { year: d.getUTCFullYear(), month: d.getUTCMonth() + 1, day: d.getUTCDate() }; }, DAY = 864e5;
-export const weekday = (d: Date3): number => new Date(at(d)).getUTCDay();
+const weekday = (d: Date3): number => new Date(at(d)).getUTCDay();
 export const move = (d: Date3, days: number): Date3 => back(at(d) + days * DAY);
 /** Easter Sunday, after the anonymous Gregorian rule (Meeus). */
 export const easter = (year: number): Date3 => {

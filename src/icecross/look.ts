@@ -4,7 +4,6 @@ import { type Course, track } from "./course.ts";
 
 const ACROSS = 10, vary = "varying vec2 vOn; varying vec2 vAt; varying float vHalf;", uFlood = { value: 0 };
 /** 1 while the floodlights burn. */
-export const flood = uFlood;
 const material = patch(new THREE.MeshStandardMaterial({ roughness: 0.2 }), "icecross", `attribute vec3 on1; ${vary}`, "vOn = on1.xy; vHalf = on1.z; vAt = vec2(position.x, -position.z);", `${vary} uniform float uFlood;`, {
   color_fragment: `
 vec2 p = vOn; float px = max(fwidth(p.x), fwidth(p.y)) + 0.004, near = 1.0 - smoothstep(0.02, 0.09, px), cloud = fbm(vAt * 0.35), cuts = 0.0, rim = abs(p.x) - vHalf;

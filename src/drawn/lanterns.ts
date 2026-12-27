@@ -1,7 +1,7 @@
 import type { Group, Paving } from "./places.ts";
 
 export interface Lantern { x: number; y: number; up: number; hue: number; luck: number }
-export const HUES = 5;
+const HUES = 5;
 const EDGE = -0.32, STEP = 1.15, WALK = 5, TALL = 0.2, PILE = 0.115;
 const uphill = (stone: Paving["stone"], x: number, y: number): [number, number] => { const e = 0.4, a = stone(x + e, y) - stone(x - e, y), b = stone(x, y + e) - stone(x, y - e), l = Math.hypot(a, b) || 1; return [a / l, b / l]; };
 /** Ice lanterns the children froze in buckets: a row along the edge of the path, and a small pile of four behind the last one that has room. */

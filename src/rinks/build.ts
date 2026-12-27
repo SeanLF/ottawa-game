@@ -10,7 +10,7 @@ import { frameOf, gateOf, type Loop, outward, type Point, pointOn, topOf, world 
 import { sheet } from "./sheet";
 
 export interface Rink { name: string; kind: keyof typeof rules.kinds; change: string; light: boolean; world: string; spread: number; ring: [number, number][] }
-export interface Seat { x: number; y: number; z: number; face: number }
+interface Seat { x: number; y: number; z: number; face: number }
 export interface Built { group: THREE.Group; level: number; seats: Seat[]; posts: Post[] }
 type Height = (x: number, y: number) => number | null;
 const facing = (loop: Loop, s: number, level: number): Place => { const [x, y] = pointOn(loop, s), [nx, ny] = outward(loop, s); return (along, over, high) => [x - ny * along + nx * over, y + nx * along + ny * over, level + high]; };

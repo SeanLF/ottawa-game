@@ -1,7 +1,7 @@
 import rules from "./rinks.json" with { type: "json" };
 
-export interface Player { u: number; v: number; du: number; dv: number; side: 1 | -1; post: number }
-export interface Puck { u: number; v: number; du: number; dv: number }
+interface Player { u: number; v: number; du: number; dv: number; side: 1 | -1; post: number }
+interface Puck { u: number; v: number; du: number; dv: number }
 export interface Game { players: Player[]; puck: Puck; long: number; wide: number }
 const { speed, push, apart, shot, slow, behind, goal } = rules.game, EDGE = 0.9;
 export const kickOff = (long: number, wide: number, many: number): Game => {

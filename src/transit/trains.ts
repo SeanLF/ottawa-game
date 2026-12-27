@@ -174,4 +174,3 @@ export const trains = async (scene: THREE.Scene, raw: Rails, sections: Section[]
   };
   return { step, models: [...models.values()], rides, fleet, book, stations: raw.stations, edges: raw.edges, pieces: way.pieces, waiting: waiting.here };
 };
-export type Trains = Awaited<ReturnType<typeof trains>>;

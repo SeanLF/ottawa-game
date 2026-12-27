@@ -3,7 +3,7 @@ import { glengarry } from "./highland.ts";
 import { outline, type Shares, type Spot } from "./tailor.ts";
 
 /** Shapes for the clothes of the 1890s. Metres of the resting body; an angle of 0 looks ahead, and rings run from the lowest to the highest, as in the tailor's sheets. */
-export interface Build { hip: number; waist: number; neck: number; shoulder: number }
+interface Build { hip: number; waist: number; neck: number; shoulder: number }
 interface Hat { crown: Vector3; wide: number; high: number; deep: number }
 const TURN = Math.PI * 2, AROUND = 40, way = (a: number): Vector3 => new Vector3(Math.sin(a), 0, Math.cos(a)), mix = (a: number, b: number, t: number): number => a + (b - a) * t, soft = (t: number): number => { const s = Math.min(1, Math.max(0, t)); return s * s * (3 - 2 * s); };
 const round = <T>(n: number, at: (a: number, k: number) => T): T[] => Array.from({ length: n + 1 }, (_, k) => at((k / n) * TURN - Math.PI, k));

@@ -128,7 +128,7 @@ export const aftermath = {
   /** The ambulance is called for him: he stays down until it comes. */
   awaits: (p: Person, on: boolean): void => { const v = victims.get(p); if (v) v.medics = on ? "come" : undefined; },
   /** They kneel beside him now, so whoever did makes room. */
-  relieves: (p: Person): void => { const v = victims.get(p); for (const [q, r] of roles) if (r.does === "kneels" && r.case === v?.case) r.ends = 0; },
+  relieves: (p: Person): void => { const v = victims.get(p); for (const [, r] of roles) if (r.does === "kneels" && r.case === v?.case) r.ends = 0; },
   /** They have done what they could. Whoever died is gone when he looks away; the others stand up again by their rules. */
   helped: (p: Person): void => { const v = victims.get(p); if (v?.harm === "dead") v.medics = "came"; else victims.delete(p); },
   of: (p: Person): Order | null => {

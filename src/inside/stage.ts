@@ -2,7 +2,7 @@ import * as THREE from "three";
 
 /** A piece of work that pauses: "more" goes on at once if there is time, "frame" spreads the load over frames, "wait" is for something that is not there yet. */
 export type Work = Generator<"more" | "frame" | "wait", void>;
-const LAYER = 9, EVERY = 20, LONGEST = 600;
+const LAYER = 9, LONGEST = 600;
 interface Known { isReady: () => boolean }
 /** A world where a thing can be compiled and drawn once, one pixel large, before anybody looks at it. */
 export const stage = (renderer: THREE.WebGLRenderer, scene: THREE.Scene) => {

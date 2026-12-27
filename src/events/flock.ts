@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { onChip, uni } from "../core";
 import { clouds } from "../plume";
-import { aloft, pulled } from "../planes/look";
+import { pulled } from "../planes/look";
 import { roar } from "./roar";
 import { FADES, LASTS, placeOf, PLANES } from "./snowbirds";
 import { livery, TAIL, tutor } from "./tutor";

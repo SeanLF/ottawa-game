@@ -3,7 +3,7 @@ import * as THREE from "three";
 const WIDE = 1024, TALL = 2560, ACROSS = 2, HIGH = 100, ROOM = 14, KEEP = 0.88;
 export const SLOTS = ACROSS * Math.floor(TALL / HIGH), GRID = new THREE.Vector3(ACROSS, HIGH / TALL, 0), NONE = -1;
 export const LETTERS = { from: 0.2, dark: [0.008, 0.03, 0.1], pale: [0.86, 0.84, 0.77] } as const;
-export const shelf = (size: number, draw: (word: string, slot: number) => void) => {
+const shelf = (size: number, draw: (word: string, slot: number) => void) => {
   const at = new Map<string, number>(), used = new Map<string, number>();
   let round = 0;
   return {
