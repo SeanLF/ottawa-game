@@ -25,7 +25,7 @@ type Lined = Blueprint["lined"];
 const SIDES: Edge[] = ["front", "right", "back", "left"], GREY = (v: number): Tint => [v, v, v], DEEP = 0.38, PANEL = 4.3, CURVE = 18;
 const longOf = ([ax, ay, bx, by]: Segment): number => Math.hypot(bx - ax, by - ay);
 /** The mouldings, out from the wall and up, their top at nothing. */
-const CORNICE: Side[] = [[0, -1.7], [0.07, -1.7], [0.07, -1.42], [0.11, -1.4], [0.11, -1.12], [0.17, -1.06], [0.1, -1], [0.1, -0.62], [0.2, -0.52], [0.2, -0.36], [0.5, -0.32], [0.5, -0.18], [0.6, -0.04], [0.6, 0], [0, 0.03]], FOOT: Side[] = [[0.09, 0], [0.09, 0.2], [0.05, 0.27], [0, 0.3]], FRAME: Side[] = [[0, 0], [0.09, 0], [0.12, 0.05], [0.12, 0.16], [0.06, 0.2], [0, 0.2]];
+const CORNICE: Side[] = [[0, -1.7], [0.07, -1.7], [0.07, -1.42], [0.11, -1.4], [0.11, -1.12], [0.17, -1.06], [0.1, -1], [0.1, -0.62], [0.2, -0.52], [0.2, -0.36], [0.5, -0.32], [0.5, -0.18], [0.6, -0.04], [0.6, 0], [0, 0.03]], FOOT: Side[] = [[0.09, 0], [0.09, 0.2], [0.05, 0.27], [0, 0.3]];
 const lifted = (s: readonly Side[], up: number, high = 1): Side[] => s.map(([a, b]) => [a, up + b * high]);
 /** A row of small blocks under a cornice. */
 const teeth = (m: Mason, [ax, ay, bx, by]: Segment, up: number, tint: Tint, step = 0.34): void => { const l = Math.hypot(bx - ax, by - ay), ux = (bx - ax) / l, uy = (by - ay) / l, turn = Math.atan2(uy, ux); for (let s = step / 2; s < l; s += step) m.block([ax + ux * s, ay + uy * s], turn, [-step * 0.3, step * 0.3], [-0.36, -0.08], [up - 0.52, up - 0.35], tint); };

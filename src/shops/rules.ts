@@ -6,7 +6,7 @@ import { type Line, money, stands } from "../purse/rules.ts";
 import { say } from "../shell/words.ts";
 import skills from "../skills/skills.json" with { type: "json" };
 import parts from "../you/parts.json" with { type: "json" };
-import { choices, coverOf, haircuts, keyOf, type Recipe, settled } from "../you/recipe.ts";
+import { coverOf, haircuts, keyOf, type Recipe, settled } from "../you/recipe.ts";
 import raw from "./wares.json" with { type: "json" };
 
 const few = z.number().int().positive(), names = z.array(z.string().min(1)).min(1), colour = z.string().regex(/^#[0-9a-f]{6}$/);

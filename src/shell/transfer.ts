@@ -2,7 +2,7 @@ import { z } from "zod";
 import { both, shape as feats } from "../feats/rules.ts";
 import { better, record as round } from "../games/zombies/end.ts";
 import { most } from "../skills/rules.ts";
-import { AUTO, added, branch, characters, limited, migrated, oldSave, read, records, save, type Save } from "../saves/rules.ts";
+import { added, branch, characters, limited, migrated, oldSave, read, records, save, type Save } from "../saves/rules.ts";
 import { character, commit, fitted } from "../saves/store.ts";
 import { newId } from "../id.ts";
 import { spot, type Store } from "./hand.ts";

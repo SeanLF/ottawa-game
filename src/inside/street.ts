@@ -82,7 +82,7 @@ export const street = ({ outdoors, renderer, camera, view, blocks, height, taken
     const puts = layout(premise, pieces), plan = planOf(premise, puts), [story] = plan.stories, [gate] = plan.doors, all = new THREE.Group(), frame = storefront(premise), back = frees(premise.at, gate.out);
     let built = false, gone = false, goods: Goods | null = null, guests: Guest[] = [];
     const far = (): number => Math.hypot(gate.at[0] - me.x, gate.at[1] - me.y), shown = (): boolean => built && (far() < SHOWS || now() === own);
-    const { doors, within, base, room: inner, peeked, sights } = house({ outdoors, scene, renderer, camera, plan, view: view(), holds: () => now() === own, shown, leaves: swings(outdoors, all, { door: { leaves: "glass" }, at: premise.at, facing: premise.facing, street: premise.street, tall: table.door.high, tint: timberOf(premise), sheet: gate.half, wake: WAKE }) }), { walk } = base;
+    const { doors, within, base, room: inner, peeked, sights } = house({ outdoors, scene, renderer, camera, plan, view: view(), holds: () => now() === own, shown, leaves: swings(outdoors, all, { door: { leaves: "glass" }, at: premise.at, facing: premise.facing, street: premise.street, tall: table.door.high, tint: timberOf(premise), sheet: gate.half, wake: WAKE }) });
     const seats = seatsOf(puts), hoursOf = (): number => Math.max(QUIET, Math.min(1, draws(premise.kind.use, day(), world.get().hour)));
     room ??= inner;
     doors.own.add(frame);
@@ -215,4 +215,3 @@ export const street = ({ outdoors, renderer, camera, view, blocks, height, taken
     live: (): readonly { id: string; at: Point; facing: number; built: boolean; front: boolean; seen: boolean; far: number }[] => live.map((s) => ({ id: s.premise.id, at: s.premise.at, facing: s.premise.facing, built: s.built(), front: s.front.visible, seen: s.sights().length > 0, far: s.far() })),
   };
 };
-type Street = ReturnType<typeof street>;

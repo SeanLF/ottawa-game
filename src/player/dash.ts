@@ -62,7 +62,6 @@ export const dash = (walks: Promise<number[][]>, land: Ground) => {
   const shift = (r: Rush, t: number, was: Spot, to: Spot, face: number | null, tilt: number | null): void => { if (r.street) return; r.dx += to.x - was.x; r.dy += to.y - was.y; r.from = Math.min(t, 0.95); r.face = face ?? r.face; r.rise = tilt ?? r.rise; };
   return { plan, begin, move, shift, halt, settled, ground, known: () => streets !== null, full: (r: Rush): number => Math.min(1, r.speed / FULL) ** 0.6 };
 };
-type Dash = ReturnType<typeof dash>;
 /** True once somebody touches a key, the pointer, a stick or a pad button after the rush began. */
 export const wake = () => {
   let at = 0, clear = false;

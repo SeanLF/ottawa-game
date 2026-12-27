@@ -7,7 +7,7 @@ import { CELL, HALF, patch, uni } from "../core";
 import { once } from "../people/once";
 import { AGAIN, packed } from "../packed/packed";
 import type { Pixels } from "../pixels";
-import { Bed, hash, plain, range as ranges, parted, parting, ROW, season, shine, smooth, thinned, world, year } from "./common";
+import { Bed, hash, plain, range as ranges, parted, parting, ROW, season, shine, smooth, thinned, world } from "./common";
 import { liftOf, MARK, underOf } from "./trim";
 import { BARK, FORM, FRAMES, KINDS, SHAPES, type Kind, type Shape } from "./kinds";
 import { lows, underfoot, type Drift } from "./low";

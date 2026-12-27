@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { CELL, HALF, patch, uni } from "./core";
+import { patch } from "./core";
 import { along, facet, ribbons, type Spot } from "./drape";
 import { laidAs, LATER } from "./lane";
 import { EARTH } from "./old/shader";

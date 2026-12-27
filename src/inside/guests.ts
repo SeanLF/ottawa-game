@@ -7,7 +7,7 @@ import { on, type Plan, type Point, type Room, type Segment, type Story } from "
 export interface Guest { x: number; y: number; z: number; face: number; act: "stand" | "talk" | "hear" | "phone" | "sit"; r: number; who?: "child"; month?: number; always?: boolean; /** Which of the people it is. */ body?: string; /** The same number is always the same person, whoever else is there. */ seed?: number; /** He is there to eat, so he comes at the hours of the meals. */ eats?: boolean }
 export interface Rider { ramp: number; side: -1 | 1; at: number; act: string; turn: number; off: number; look: number }
 const lots = (seed: number) => () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
-const EVERY = 8, ROUND = [0.4, 0.4 + Math.PI / 2 + 0.12, 0.4 + Math.PI - 0.1, 0.4 + Math.PI * 1.5 + 0.06], CHAIR = 0.6, BODY = 0.27, LINE = 0.72, LOOK = 0.85, SOME = 40, WORK = new Set(["workbench", "sewing", "bed"]);
+const EVERY = 8, ROUND = [0.4, 0.4 + Math.PI / 2 + 0.12, 0.4 + Math.PI - 0.1, 0.4 + Math.PI * 1.5 + 0.06], CHAIR = 0.6, BODY = 0.27, LINE = 0.72, LOOK = 0.85, WORK = new Set(["workbench", "sewing", "bed"]);
 /** Which of the people stands at the desk of a guarded door. */
 const KEEPER = "Male_Adult_08";
 const near = ([ax, ay, bx, by]: Segment, x: number, y: number) => { const dx = bx - ax, dy = by - ay, u = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(x - ax - dx * u, y - ay - dy * u); };

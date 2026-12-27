@@ -73,7 +73,6 @@ export const stage = (R: Engine) => {
     },
   };
 };
-type Stage = ReturnType<typeof stage>;
 /** Lets somebody fall whom nobody sees: the engine is slow the first time, and that must not be the first hit. */
 export const warmed = (R: Engine): void => {
   const s = stage(R), cells = new Float32Array(BONES * 12);

@@ -27,7 +27,7 @@ import { type DogAct, type Dogs, dogs } from "./people/dogs";
 import { AMBLES, bolt, grazes, type Loose } from "./people/bolt.ts";
 import { type Fear, frighten, type Nerves, posture } from "./people/fright";
 import { gaze, sight, wrap } from "./people/gaze";
-import { type Air, COLOURS, dated, doing, freeOf, HELD, kindFor, DOORED, LEARNT, ONCE, over, QUIET, SLOWED, type Member, type Party, party, WET } from "./people/habits";
+import { type Air, COLOURS, dated, doing, freeOf, HELD, kindFor, DOORED, LEARNT, ONCE, over, QUIET, SLOWED, type Member, type Party, party } from "./people/habits";
 import { type Prop, type Props, props } from "./people/props";
 import { headingTo } from "./people/steer";
 import { closed, passing, type Track, track, veer } from "./people/veer";

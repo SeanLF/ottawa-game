@@ -10,7 +10,6 @@ const SERVES = new Set(["fast_food", "kitchen", "cafe", "restaurant", "food_cour
 const near = ([ax, ay, bx, by]: Segment, x: number, y: number) => { const dx = bx - ax, dy = by - ay, u = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(x - ax - dx * u, y - ay - dy * u); };
 const least = (list: readonly number[]) => list.reduce((a, b) => Math.min(a, b), 99);
 const middle = ([ax, ay, bx, by]: Segment): Point => [(ax + bx) / 2, (ay + by) / 2];
-const mean = (list: readonly number[]) => list.reduce((a, b) => a + b, 0) / (list.length || 1);
 export const serves = (r: Room): boolean => r.group === "food" && !r.shut && SERVES.has(r.kind);
 /** A food room so small that its whole front is the counter. */
 export const stall = (r: Room): boolean => r.group === "food" && r.area < STALL;

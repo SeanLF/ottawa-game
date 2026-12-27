@@ -1,4 +1,4 @@
-import { drive, type Engine } from "../player/drive.ts";
+import { type Engine } from "../player/drive.ts";
 import { type Motion, parked, rows } from "../player/move.ts";
 import { smoothed } from "../player/route.ts";
 import { shoved, turned, type Twist } from "../player/shoved.ts";

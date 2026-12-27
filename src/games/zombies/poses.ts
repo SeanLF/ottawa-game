@@ -1,5 +1,5 @@
 import type { Body, Pose } from "../../people/pose.ts";
-import { type Arm, ease, facing, flat, type Foot, mix, type Solved, type Stance, stances, STILL, wrap } from "../../people/stance.ts";
+import { type Arm, ease, facing, flat, type Foot, mix, type Stance, stances, STILL, wrap } from "../../people/stance.ts";
 
 export const ACTS = {
   lurch: { frames: 28, fps: 20, speed: 0.9, once: false },

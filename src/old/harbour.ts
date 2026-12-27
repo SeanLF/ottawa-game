@@ -29,7 +29,6 @@ const lain = (load: Load): (Stands & { boat: Boat })[] => moored.filter((b) => b
 
 /** The sheds of the wharves as plots for a house, with their gates to the water. */
 export const sheds: readonly Plot[] = houses.map(({ side, from, to, out, deep }, k) => ({ a: at(side, to, out), b: at(side, from, out), deep, use: "back", seed: 11 + k * 7.3, like: 0.1 + 0.05 * k }));
-const inShed = (x: number, y: number, more: number): boolean => houses.some(({ side, from, to, out, deep }) => { const [s, left] = sides[side].of(x, y); return s > from - more && s < to + more && -left > out - more && -left < out + deep + more; });
 const dice = (a: number, b: number): number => Math.abs(Math.sin(a * 12.9898 + b * 78.233) * 43758.5453) % 1;
 const stacked = lumber.flatMap(({ side, from, to, each, outs, gap }) => outs.flatMap((out, row) => Array.from({ length: Math.floor((to - from) / each) + 1 }, (_, k) => ({ side, s: from + k * each, out, row, k })).filter(({ k }) => (k + row * 2) % gap !== gap - 1)));
 /** Piles of boards in the yard and on the barges, as src/old/lumber.ts wants them: x, y, z, how high, how old, which way the lid slopes. One list for each way they lie. */

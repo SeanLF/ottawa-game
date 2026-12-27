@@ -1,5 +1,5 @@
 import { hash } from "../green/chance.ts";
-import { MARGIN, UNIT, WORDS } from "../far/pieces.ts";
+import { UNIT, WORDS } from "../far/pieces.ts";
 
 /** What follows from a house and its driveway by rule, because no map tells it: the parked car, the shrubs at the front wall, a tree before and behind the house (the City lists only its own), the seats and flower boxes of Solarpunk. */
 export interface Home { x: number; y: number; long: number; wide: number; turn: number; seed: number }

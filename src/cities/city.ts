@@ -12,7 +12,6 @@ import today from "./today.json" with { type: "json" };
 
 export const TODAY = "today", SOLAR = "solarpunk";
 const STREETS = [TODAY, SOLAR] as const;
-type Streets = (typeof STREETS)[number];
 const says = z.string().min(1);
 export const city = z.strictObject({
   /** A city whose rows it takes wherever a table has none of its own. */ like: says.optional(),

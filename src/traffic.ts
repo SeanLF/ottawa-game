@@ -13,7 +13,7 @@ import { lots, me, uni } from "./core";
 import { type Motion, pitch, start, steer as wheelTurn, sway, travel } from "./people/motion";
 import { beat, lamp, side } from "./furniture/phases";
 import { type Gear, geared, lever, still, tremble } from "./crawler.ts";
-import { berth, due, hold, type Machine } from "./plough";
+import { berth, due, hold } from "./plough";
 import { plume } from "./plume";
 import type { Model, Row } from "./placed/rows";
 import { beside, drives, trimmed } from "./roads";

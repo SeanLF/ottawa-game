@@ -6,7 +6,6 @@ export interface Body { names: string[]; parents: number[]; rest: Vector3[] }
 export interface Pose { at: Vector3[]; turn: Quaternion[]; raise: number; bend: { knee: number; elbow: number } }
 const UP = new Vector3(0, 1, 0), AHEAD = new Vector3(0, 0, 1), LEFT = new Vector3(1, 0, 0), RAD = Math.PI / 180;
 const SIT = new Vector3(0, -0.098, 0.04), KNEE = 30 * RAD, SPINE = ["spine_01", "spine_02", "spine_03", "spine_04", "spine_05"], SIDES = [["l", 1], ["r", -1]] as const;
-const v = (a: readonly number[]) => new Vector3(a[0], a[1], a[2]);
 const basis = (way: Vector3, hint: Vector3) => { const z = way.clone().normalize(), x = hint.clone().addScaledVector(z, -hint.dot(z)).normalize(); return new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(x, z.clone().cross(x), z)); };
 const turnTo = (from: Vector3, hint: Vector3, to: Vector3, pole: Vector3) => basis(to, pole).multiply(basis(from, hint).invert());
 const pitch = (a: number) => new Quaternion().setFromAxisAngle(LEFT, a);

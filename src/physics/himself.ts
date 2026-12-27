@@ -65,4 +65,3 @@ export const himself = (world: () => Physics | null, takes: () => Takes | null) 
     ends,
   };
 };
-type Himself = ReturnType<typeof himself>;

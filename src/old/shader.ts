@@ -1,5 +1,4 @@
 import * as THREE from "three";
-import look from "./look.json";
 
 /** x: how much of the old city stands, 0 to 1. */
 export const uOld = { value: { x: 0, y: 0, z: 0, w: 0 } };

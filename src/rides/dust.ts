@@ -28,4 +28,3 @@ export const dust = (scene: THREE.Scene, colour = 0xf4f7fb, big = 1) => {
     step: (): void => { cloud.visible = uni.uT.value < last; },
   };
 };
-type Dust = ReturnType<typeof dust>;

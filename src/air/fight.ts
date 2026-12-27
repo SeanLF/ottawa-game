@@ -117,4 +117,3 @@ export const lured = (m: Missile, him: Him, flares: readonly Flare[]): Missile =
 export const burns = (f: Flare, dt: number): Flare => { const slow = Math.exp(-0.7 * dt); return { ...f, x: f.x + f.vx * dt, y: f.y + f.vy * dt, z: f.z + f.vz * dt, vx: f.vx * slow, vy: f.vy * slow, vz: f.vz * slow - 7 * dt }; };
 /** Which one his cannon meets now, if any. */
 export const struck = (him: Him, foes: readonly Foe[]): Foe | null => { const way = nose(him.face, him.pitch), { far, cone } = fight.cannon; return foes.reduce<Foe | null>((best, f) => { const d = apart(him, f); return d < far && beside(him, way, f) < Math.max(cone, 9 / d) && (!best || d < apart(him, best)) ? f : best; }, null); };
-const kindOf = (kind: number): boolean => escort.kinds.some((k) => k.kind === kind && k.shoots);

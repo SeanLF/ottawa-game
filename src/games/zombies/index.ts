@@ -60,7 +60,7 @@ export const start: Module["start"] = async (stage, row) => {
   /** The street where it goes on while he stands beside the Tomb. */
   let exit: Place | null = null, asked = -9;
   let supply: Place | null = null, offered: Place | null = null, stockedAt = 0, occupied = 0, previous = new Set<Being>();
-  let bitten = 0, extra = 0, mends = Infinity, stopped = false, undead: Being[] = [], well = 0, sick = 0, loud: (Spot & { t: number; far: number; sure: boolean }) | null = null, wrong = -99, unhurt = 0, begun = -1, over: "" | "bitten" | "won" = "", shove = { x: 0, y: 0 }, told = "", groans = 0, run = NONE, wave = first, held = false, by = "", saved = 0, side = 1, ends: { since: number; bitten: boolean; end: End } | null = null, lay = { x: 0, y: 0 };
+  let bitten = 0, extra = 0, mends = Infinity, stopped = false, undead: Being[] = [], sick = 0, loud: (Spot & { t: number; far: number; sure: boolean }) | null = null, wrong = -99, unhurt = 0, begun = -1, over: "" | "bitten" | "won" = "", shove = { x: 0, y: 0 }, told = "", groans = 0, run = NONE, wave = first, held = false, by = "", saved = 0, side = 1, ends: { since: number; bitten: boolean; end: End } | null = null, lay = { x: 0, y: 0 };
   const free = (x: number, y: number): boolean => stage.free(x, y) && !solemn({ x, y });
   const kindOf = (b: Being): Kind => (isDog(b) ? who.dogs : crowd.child(b) ? who.children : who.adults);
   const walkOf = (sort: string, lot: number): Act => { const all = Object.entries(sorts[sort].acts); let left = lot * all.reduce((a, [, n]) => a + n, 0); return (all.find(([, n]) => (left -= n) < 0) ?? all[0])[0] as Act; };
@@ -228,7 +228,6 @@ export const start: Module["start"] = async (stage, row) => {
     previous = new Set(ill.filter(([, m]) => m.sent).map(([b]) => b));
     undead = ill.map(([b]) => b);
     sick = all.filter(([, m]) => m.soul.state === "bitten" || m.soul.state === "turning").length;
-    well = people.filter((p) => isWell(p) || minds.get(p)?.healed).length;
     occupied = ill.length + sick + all.filter(([, m]) => m.bite).length;
     coming.step(t, you && !over ? you : null, occupied);
     const nextPlace = coming.goal();

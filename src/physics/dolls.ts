@@ -140,4 +140,3 @@ export const dolls = (R: Engine, world: Rapier.World, floor: (x: number, z: numb
     fastest: (): number => { let most = 0; for (const d of all.values()) for (const body of d.bodies) { const s = body.linvel(); most = Math.max(most, Math.hypot(s.x, s.y, s.z)); } return most; },
   };
 };
-type Dolls = ReturnType<typeof dolls>;

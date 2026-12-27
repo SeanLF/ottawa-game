@@ -86,7 +86,7 @@ import { changes, fits, KINDS, type Stand, waiting } from "./stands.ts";
 import { lineOf, whoOf } from "./drivers.ts";
 import { damage } from "./damage.ts";
 import { cruisers } from "./cruisers.ts";
-import { drones, type Over } from "./drones.ts";
+import { drones } from "./drones.ts";
 import { type Fire, medics } from "./medics.ts";
 import { owners } from "./owners.ts";
 import { beside, headway, landing, meant, rides, type Spot } from "./taking.ts";
