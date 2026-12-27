@@ -285,7 +285,7 @@ export const start: Module["start"] = async (stage, row) => {
         got.hurts += 1;
         glass.hit(TONES[1]);
         sounds.ouch();
-        rumble("bite", 0.8, 0.6, 180);
+        rumble("hit", 0.8, 0.6, 180);
       };
     }
     const passers: Passer[] = crowd.people

@@ -254,7 +254,7 @@ export const wanted = (
       }
     }
     sound.hurt();
-    rumble("bite", 0.7, 0.5, 170);
+    rumble("hit", 0.7, 0.5, 170);
   };
   const keepsMeal = (): void => {
     const fed = Math.round(life.fed);

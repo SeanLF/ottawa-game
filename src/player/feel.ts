@@ -4,7 +4,7 @@ import { happen } from "../core/happens.ts";
 import { world } from "../core/world";
 import type { Contact } from "./contact.ts";
 
-export type Cause = Contact["cause"] | "landing" | "jump" | "tip" | "shot" | "bite" | "wind";
+export type Cause = Contact["cause"] | "landing" | "jump" | "tip" | "shot" | "hit" | "bite" | "wind";
 const GAP = 140,
   KEPT = 10,
   QUIET = 420;

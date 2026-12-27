@@ -87,6 +87,7 @@ const Pile = ({ open }: { open: (to: Link) => void }) => {
     glass = device === "touch",
     { toasts: shown } = ToastPrimitive.useToastManager<News>(),
     brief = useBrief(shown.find((one) => one.data?.feat || one.data?.level)?.data);
+  const asks = (news: News | undefined, title: unknown): boolean => pad && !!news?.renews && title !== "Loading";
   return shown.map((toast) => (
     <Toast
       key={toast.id}
@@ -128,7 +129,7 @@ const Pile = ({ open }: { open: (to: Link) => void }) => {
         <ToastContent
           className={cn(Boolean(toast.description) ? [PAIR, !toast.data?.symbol && "low:pl-4 slim:pl-4"] : LINE)}
         >
-          {toast.data?.symbol && (
+          {toast.data?.symbol && !asks(toast.data, toast.title) && (
             <span
               className={cn(
                 "grid size-8 shrink-0 place-items-center rounded-lg low:rounded-full slim:rounded-full",
@@ -142,12 +143,7 @@ const Pile = ({ open }: { open: (to: Link) => void }) => {
               <Sf name={toast.data.symbol} className={cn("size-4.5", !toast.description && "low:size-4 slim:size-4")} />
             </span>
           )}
-          <div
-            className={cn(
-              "min-w-0 flex-1 self-center",
-              /** The arrow and the button to press say it already. */ pad && toast.data?.renews && "sr-only",
-            )}
-          >
+          <div className={cn("min-w-0 flex-1 self-center", asks(toast.data, toast.title) && "sr-only")}>
             <ToastTitle
               className={cn(
                 Boolean(toast.description)
@@ -164,8 +160,11 @@ const Pile = ({ open }: { open: (to: Link) => void }) => {
           )}
           {toast.data?.renews && (
             <>
-              <span className="flex self-center">
-                <Keys action="renew" className="size-6 low:size-5 slim:size-5" />
+              <span className="flex items-center gap-2 self-center text-sm">
+                {(!pad || asks(toast.data, toast.title)) && (
+                  <Keys action="renew" className="size-6 low:size-5 slim:size-5" />
+                )}
+                {asks(toast.data, toast.title) && <span aria-hidden>to update</span>}
               </span>
               <Button
                 variant="ghost"
@@ -176,7 +175,7 @@ const Pile = ({ open }: { open: (to: Link) => void }) => {
                   e.stopPropagation();
                   toasts.close(toast.id);
                 }}
-                className="-mr-1.5 self-center thumbs:hidden low:hidden slim:hidden"
+                className={cn("-mr-1.5 self-center thumbs:hidden low:hidden slim:hidden", pad && "hidden")}
               >
                 <Sf name="xmark" className="size-3" />
               </Button>

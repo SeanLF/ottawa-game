@@ -44,10 +44,11 @@ void main() {
   );
 };
 /** A ring of mist that he bursts out of: round his way, wider and thinner until it is gone. */
-const mist = (): THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial> =>
+export const mist = (): THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial> =>
   new THREE.Mesh(
     new THREE.PlaneGeometry(2, 2),
     new THREE.ShaderMaterial({
+      name: "burst",
       transparent: true,
       depthWrite: false,
       side: THREE.DoubleSide,

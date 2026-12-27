@@ -19,6 +19,8 @@ import {
 import type { Pattern } from "../paving/plan.ts";
 import { CELL } from "../core/core";
 import { ACROSS, DOWN, GRATE, STUDS } from "../furniture/covers-art";
+import { effects } from "./effects";
+import type { Told } from "./effects/told";
 import { kindOf, type Kind } from "./kinds";
 import { Leaf, Paint, Stuff } from "./light";
 import { ofObject, ownOf } from "./own";
@@ -368,7 +370,9 @@ export const dresser = (world: World) => {
   const make = makers(world),
     shared = new Map<string, THREE.NodeMaterial>(),
     chosen = new WeakMap<THREE.Material, THREE.NodeMaterial | null>();
-  const choose = (m: Coloured, o: THREE.Mesh): THREE.NodeMaterial | null => {
+  const choose = (m: Coloured, o: THREE.Mesh | THREE.LineSegments): THREE.NodeMaterial | null => {
+    const effect = effects[m.name];
+    if (effect && "uniforms" in m) return effect((m as unknown as { uniforms: Told }).uniforms);
     const key = nameOf(m, o),
       has = (name: string) => o.geometry.hasAttribute(name),
       kind = kindOf({ key, type: m.type, has });
@@ -412,7 +416,7 @@ export const dresser = (world: World) => {
     if ("isNodeMaterial" in m) return m as THREE.NodeMaterial;
     let mine = chosen.get(m);
     if (mine === undefined) {
-      mine = o instanceof THREE.Mesh ? choose(m, o) : null;
+      mine = o instanceof THREE.Mesh || o instanceof THREE.LineSegments ? choose(m, o) : null;
       chosen.set(m, mine);
     }
     if (mine) {
