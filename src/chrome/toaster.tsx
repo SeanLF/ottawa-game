@@ -25,16 +25,18 @@ const Honour = ({ news }: { news: News }) => (
     <i aria-hidden style={{ animationDuration: `${news.stays ?? 0}ms` }} className="absolute bottom-0 left-0 h-0.75 w-full origin-left animate-runs bg-[#f1591d] in-[[data-slot=toast-viewport]:hover]:[animation-play-state:paused]" />
   </>
 );
+/** On a phone a card of one line is a slim pill: its picture has no tile, and he sends it away with a swipe. */
+const LINE = "low:min-h-9 low:items-center low:gap-2 low:px-3 low:py-1.5 slim:min-h-9 slim:items-center slim:gap-2 slim:px-3 slim:py-1.5 thumbs:min-h-10";
 const Pile = ({ open }: { open: (to: Link) => void }) => ToastPrimitive.useToastManager<News>().toasts.map((toast) => (
-  <Toast key={toast.id} toast={toast} className={cn((toast.data?.to || toast.data?.renews) && "cursor-pointer", !toast.description && !toast.data?.feat && !toast.data?.level && "w-max max-w-full")} onClick={() => { if (toast.data?.renews) { newer.ask(); return; } const to = toast.data?.to; if (to) { toasts.close(toast.id); leads(); open(to); } }}>
-    {toast.data?.feat || toast.data?.level ? <ToastContent className="relative block overflow-hidden rounded-[inherit] p-0"><Honour news={toast.data} /></ToastContent> : <ToastContent>
-      {toast.data?.symbol && <span className={cn("grid size-8 shrink-0 place-items-center rounded-lg", toast.data.rings ? "bg-[#f1591d] text-white" : "bg-muted")}><Sf name={toast.data.symbol} className="size-4.5" /></span>}
+  <Toast key={toast.id} toast={toast} className={cn((toast.data?.to || toast.data?.renews) && "cursor-pointer", !toast.description && !toast.data?.feat && !toast.data?.level && "w-max max-w-full low:rounded-full slim:rounded-full")} onClick={() => { if (toast.data?.renews) { newer.ask(); return; } const to = toast.data?.to; if (to) { toasts.close(toast.id); leads(); open(to); } }}>
+    {toast.data?.feat || toast.data?.level ? <ToastContent className="relative block overflow-hidden rounded-[inherit] p-0"><Honour news={toast.data} /></ToastContent> : <ToastContent className={cn(!toast.description && LINE)}>
+      {toast.data?.symbol && <span className={cn("grid size-8 shrink-0 place-items-center rounded-lg", toast.data.rings ? "bg-[#f1591d] text-white" : "bg-muted", !toast.description && ["low:size-5 slim:size-5", !toast.data.rings && "low:bg-transparent slim:bg-transparent"])}><Sf name={toast.data.symbol} className={cn("size-4.5", !toast.description && "low:size-4 slim:size-4")} /></span>}
       <div className="min-w-0 flex-1 self-center">
-        <ToastTitle className={cn(!toast.description && "text-sm leading-4.5 font-normal")} />
+        <ToastTitle className={cn(!toast.description && "text-sm leading-4.5 font-normal low:text-[0.8125rem] slim:text-[0.8125rem]")} />
         <ToastDescription />
       </div>
       {toast.data?.to && <span className="flex self-center"><Keys action="menu" className="size-6" /></span>}
-      {toast.data?.renews && <><span className="flex self-center"><Keys action="renew" className="size-6" /></span><Button variant="ghost" size="icon-sm" aria-label="Later" title="Later" onClick={(e) => { e.stopPropagation(); toasts.close(toast.id); }} className="-mr-1.5 self-center thumbs:hidden"><Sf name="xmark" className="size-3" /></Button></>}
+      {toast.data?.renews && <><span className="flex self-center"><Keys action="renew" className="size-6 low:size-5 slim:size-5" /></span><Button variant="ghost" size="icon-sm" aria-label="Later" title="Later" onClick={(e) => { e.stopPropagation(); toasts.close(toast.id); }} className="-mr-1.5 self-center thumbs:hidden low:hidden slim:hidden"><Sf name="xmark" className="size-3" /></Button></>}
     </ToastContent>}
   </Toast>
 ));
