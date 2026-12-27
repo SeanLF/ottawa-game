@@ -14,6 +14,29 @@ Load `delegating-runs` first.
 - **Places:** one repository, `~/Developer/ottawa-game`: the game, the city builder (`builder/`) and the scripts (`tools/`). `~/Developer/ottawa-workshop` holds what git does not: city data (`grow`), worktrees (`lanes`), source models, sounds, `trials/local.sh` and the old website (`first-site`).
 - **Checks:** `mise run gate`; a release takes only a commit that `~/Developer/_dotfiles/bin/gate` has passed.
 
+## The board remembers
+
+A session forgets; the issue does not. Before the next step starts, the issue has what Sean decided (his words, short), what was measured and how, and the open steps as a checklist. A job for another model names its issue; its result goes there before its lane goes. The repository is public: no private links, home network or names.
+
+## What stays when the work is done
+
+- Each run leaves one thing that makes the next one cheaper: a row instead of a branch in the code, a check, a tool, a line here.
+- The second time a mistake happens, its check ships in the same change, with a row in `docs/mistakes.yaml`.
+- `mise run together` shows files that always change together: bring them together, or put data between them.
+
+## Shape
+
+| Part                                                   | Form                                                               |
+| ------------------------------------------------------ | ------------------------------------------------------------------ |
+| What there is: cities, games, items, effects, controls | rows in json, a schema beside them                                 |
+| What follows from it: damage, prices, who hears what   | pure functions with a test, no clock, chance or page inside        |
+| What goes on over time: a chase, a round, an arrest    | a state and a step: `next(state, event)`                           |
+| What happened                                          | an event (`src/core/happens.ts`); a listener never asks the sender |
+| Drawing, sound, storage, network                       | at the edge, fed by the above                                      |
+
+- Code outside the folder of a city, a look or a game never asks for it by name. It reads a field of its row.
+- A new effect, game or city is a row or a folder. If it needs a change in `src/main.ts` beyond one line, the seam is missing: make the seam first.
+
 ## Score
 
 Four scores from 0 to 3; the sum orders the board.
@@ -47,7 +70,7 @@ Cities differ in a rules file, never in a second generator: houses, furniture, p
 
 ## Known results
 
-- Standard three.js materials beat our shader hooks (main thread plus GPU, Mac, 25 blocks: 3.35 to 1.39 ms). Sean decided 27 December 2026: move to WebGPU. New shader work is TSL nodes, first from three.js (`three/addons/tsl`), then a public library, then our own. No new GLSL.
+- Standard three.js materials beat our shader hooks (main thread plus GPU, Mac, 25 blocks: 3.35 to 1.39 ms). Sean decided 27 December 2026: move to WebGPU. New shader work is TSL nodes, first from three.js (`three/addons/tsl`), then a public library, then our own. No new GLSL, and old shaders are not converted: they go.
 - Fewer triangles did not speed up the East Block; its picture per pixel cost as much.
 
 A lane from before 27 December 2026 joins main with `mise-tasks/catch-up main`, not a plain merge.

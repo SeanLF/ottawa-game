@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+#MISE description="Files of different areas that nearly always change together, out of the history (how many commits)"
+set -euo pipefail
+exec node tools/together.ts "$@"
