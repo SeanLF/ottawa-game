@@ -6,7 +6,7 @@ import { GRAVE } from "../../taking/grave.ts";
 import shows from "../shows.json" with { type: "json" };
 import plan from "./areas.json" with { type: "json" };
 import { areas, inCrowd, offCrowd, rim, shutToday, thronged, today } from "./areas.ts";
-import { aside, BODIES, DYES, LEAST, muchAt, packed, ROOM, unpacked, WORN, wornBy } from "./look.ts";
+import { aside, BODIES, DYES, LEAST, muchAt, packed, ROOM, shareAt, stepOf, unpacked, WORN, wornBy } from "./look.ts";
 
 const point = z.tuple([z.number(), z.number()]), share = z.number().min(0).max(1);
 test("every area is an outline or a street, and its hours rise from the opening to midnight", () => {
@@ -47,4 +47,13 @@ test("nothing on wheels gets into the crowd: whoever drives in from anywhere mee
 test("hats and flags are red and white, and three of five wear something", () => {
   assert.equal(WORN.reduce((n, w) => n + w.share, 0), 100);
   assert.ok(Array.from({ length: 1000 }, (_, k) => wornBy(k / 1000)).filter((w) => w > 0).length >= 600);
+});
+test("on a phone the far crowd is drawn by fewer, never by none, and does not flicker at an edge", () => {
+  assert.equal(shareAt(60, 80), 1); assert.equal(stepOf(60, 80, 0.4), 1);
+  let was = 1;
+  for (let far = 0; far < 1500; far += 1) { const now = stepOf(far, 80, was); assert.ok(now >= 0.2 && now <= was, String(far)); was = now; }
+  assert.equal(was, 0.2);
+  const at = stepOf(200, 80), back = stepOf(196, 80, at), again = stepOf(204, 80, back);
+  assert.deepEqual([back, again], [at, at]);
+  assert.equal(stepOf(1500, 1e9), 1);
 });

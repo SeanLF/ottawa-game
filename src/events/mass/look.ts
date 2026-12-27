@@ -25,3 +25,6 @@ export const aside = (x: number, y: number, from: { x: number; y: number }): [x:
   const to = (LEAST + far * (1 - LEAST / ROOM)) / far;
   return [from.x + dx * to, from.y + dy * to];
 };
+export const SPARSEST = 0.2, SHARES = 10;
+export const shareAt = (far: number, whole: number): number => Math.max(SPARSEST, Math.min(1, whole / Math.max(1, far)));
+export const stepOf = (far: number, whole: number, was = 1): number => { const share = shareAt(far, whole) * SHARES; return Math.abs(share - was * SHARES) < 0.8 && share < SHARES ? was : Math.ceil(share) / SHARES; };

@@ -1,5 +1,5 @@
 import { LEAFED, PALE } from "../../people/clothes";
-import { DYES, LEAST, LOW, ROOM, STEP, WAYS } from "./look.ts";
+import { DYES, LEAST, LOW, ROOM, SPARSEST, STEP, WAYS } from "./look.ts";
 
 const f = (v: number): string => v.toFixed(4), rgb = (hex: number): string => `vec3(${[16, 8, 0].map((s) => f((((hex >> s) & 255) / 255) ** 2.2)).join(", ")})`;
 /** Where somebody of the crowd stands just now, and whether another drawing has him: within `uHim.z` metres the finer figure, within `uHim.w` one of our people. In all three he makes room for the visitor and for the lens behind him, as `aside` in look.ts does. */
@@ -19,7 +19,7 @@ vec2 placeOf(out float ground, out bool real) {
 }`;
 /** Everybody stands, and now and then waves the flag, claps or throws both arms up; together with those round him, and more of them while there is something to see. */
 export const HEAD = `attribute vec3 one; attribute vec3 two; attribute vec3 claps; attribute vec3 both; attribute vec3 films; attribute vec4 bent; attribute vec2 spot; attribute vec2 rest; attribute vec4 dye;
-uniform vec3 uShow; uniform float uCheer;
+uniform vec3 uShow; uniform float uCheer; uniform float uWhole;
 varying vec2 vSpot; varying vec2 vRest; varying vec3 vDye; flat varying vec4 vSay;
 ${PLACE}
 float tossed(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }`;
@@ -44,7 +44,7 @@ bool bare1 = part > 0.5 && (part < 2.5 ? flagged < 0.5 : part > 4.5 ? caped < 0.
   if (part > 2.5 && part < 3.5 && hat1 > 2.5) bare1 = true;
 #else
   if (part > 2.5 && part < 3.5 && hat1 > 2.5) transformed.y += 0.24 * rest.x;
-  transformed.xz *= 1.0 + 0.35 * smoothstep(40.0, 110.0, distance(cameraPosition, vec3(stands.x, ground, -stands.y)));
+  float away1 = distance(cameraPosition, vec3(stands.x, ground, -stands.y)); transformed.xz *= (1.0 + 0.35 * smoothstep(40.0, 110.0, away1)) * pow(clamp(uWhole / max(away1, 1.0), ${f(SPARSEST)}, 1.0), -0.75);
 #endif
 float c1 = cos(way1), s1 = sin(way1), size1 = 0.93 + 0.11 * own;
 transformed = vec3(stands.x + (transformed.x * c1 + transformed.z * s1) * size1, ground + transformed.y * size1 + hop, -stands.y + (transformed.z * c1 - transformed.x * s1) * size1);

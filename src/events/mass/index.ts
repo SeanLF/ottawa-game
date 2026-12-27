@@ -6,17 +6,18 @@ import { sheet as sheetOf } from "../../people/closet";
 import { sendRows } from "../../rows";
 import plan from "./areas.json";
 import { type Bar, barriers } from "./bars";
-import { aside, BODIES, type Guest, LOW, muchAt, STEP, unpacked } from "./look.ts";
+import { spare, tablet } from "../../detail/settings";
+import { aside, BODIES, type Guest, LOW, muchAt, STEP, stepOf, unpacked } from "./look.ts";
 import { BODY, COLOUR, HEAD, PAINT, PLACE } from "./people.glsl.ts";
 
 const HOME = "/models/feasts", FIGURES = "figures-2", PLACES = "places-2", STRIDE = 4;
 /** From these distances on, in metres, a square is drawn with the next plainer figures; and how far it is drawn at all. */
-const PLAINER = [5, 24, 66], FARTHEST = 1500, ROUND = 14, STEADY = 1.5;
+const PLAINER = spare ? tablet.crowdPlainer : [5, 24, 66], WHOLE = spare ? tablet.crowdWhole : 1e9, FARTHEST = 1500, ROUND = 14, STEADY = 1.5;
 /** Within `RING` metres each has the finest figure and the whole picture of its person. So many of the nearest that he sees, not farther off than `BESIDE`, are our real people. Who is near is looked up now and then. */
-const RING = 9, REAL = 80, BESIDE = 7, AHEAD = 1.2, MOST = 90, LOOKS = 0.2, /** What he sees at his sides: from so far behind the lens, the cosine of half the angle. */ BACK = 1, SIDE = 0.45, /** Between two amounts of people nobody notices the step. */ FINER = 48;
+const RING = spare ? tablet.crowdRing : 9, REAL = spare ? tablet.crowdReal : 80, BESIDE = spare ? tablet.crowdBeside : 7, AHEAD = 1.2, MOST = 90, LOOKS = 0.2, /** What he sees at his sides: from so far behind the lens, the cosine of half the angle. */ BACK = 1, SIDE = 0.45, /** Between two amounts of people nobody notices the step. */ FINER = 48;
 /** Somebody of the crowd near enough to be one of our people: where he stands now, and what he looks like. */
 export interface Close extends Guest { seed: number; body: string; x: number; y: number; z: number }
-interface Square { x: number; y: number; z: number; area: number; at: number; many: number[]; level: number; far: number }
+interface Square { x: number; y: number; z: number; area: number; at: number; many: number[]; level: number; far: number; part: number }
 interface Shape { mesh: THREE.Mesh<THREE.InstancedBufferGeometry>; who: THREE.InstancedBufferAttribute }
 const NAMES = { position: "position", _one: "one", _two: "two", _claps: "claps", _both: "both", _films: "films", _flat: "bent", _spot: "spot", _rest: "rest", _dye: "dye" } as const;
 /** The sea of red on Canada Day: tens of thousands on the squares, streets and lawns of areas.json. Where each of them stands and how he looks lies in one table; everything he does is done by the chip. */
@@ -28,8 +29,8 @@ export const mass = async (scene: THREE.Object3D, camera: THREE.PerspectiveCamer
   ]);
   Object.assign(sheet, { colorSpace: THREE.SRGBColorSpace, flipY: false, anisotropy: 4 });
   const long = new DataView(table).getUint32(0, true), { from, cells, bars } = JSON.parse(new TextDecoder().decode(new Uint8Array(table, 4, long))) as { from: [number, number]; cells: number[][]; bars: Bar[] }, rows = new Uint16Array(table, 4 + long), total = rows.length / STRIDE;
-  const squares: Square[] = cells.map(([x, y, z, area, at, ...many]) => ({ x, y, z, area, at, many, level: -1, far: 0 })), whole = BODIES.map((_, b) => squares.reduce((n, s) => n + s.many[b], 0));
-  const own = { uFrom: { value: new THREE.Vector2(...from) }, uHim: { value: new THREE.Vector4() }, uShow: { value: new THREE.Vector3() }, uCheer: { value: 0 }, };
+  const squares: Square[] = cells.map(([x, y, z, area, at, ...many]) => ({ x, y, z, area, at, many, level: -1, far: 0, part: 1 })), whole = BODIES.map((_, b) => squares.reduce((n, s) => n + s.many[b], 0));
+  const own = { uFrom: { value: new THREE.Vector2(...from) }, uHim: { value: new THREE.Vector4() }, uShow: { value: new THREE.Vector3() }, uCheer: { value: 0 }, uWhole: { value: WHOLE } };
   const paint = (map: THREE.Texture, ...how: string[]): THREE.Material => { const m = patch(new THREE.MeshStandardMaterial({ roughness: 0.86, side: THREE.DoubleSide }), `crowd ${how.join(" ")}`, HEAD, BODY, PAINT, { map_fragment: COLOUR }, { ...own, uSheet: { value: map } }); m.defines = { ...m.defines, ...Object.fromEntries(how.map((d) => [d, ""])) }; return m; }, fine = paint(sheet, "FINE"), plain = paint(sheet), finest = (await Promise.all(BODIES.map((id) => sheetOf(id)))).map((own) => paint(own, "FINE", "CLOSE"));
   const group = new THREE.Group(), add = (geometry: THREE.InstancedBufferGeometry, material: THREE.Material, most: number, name: string): Shape => {
     const who = new THREE.InstancedBufferAttribute(new Uint16Array(most * STRIDE), STRIDE).setUsage(THREE.DynamicDrawUsage), mesh = Object.assign(new THREE.Mesh(geometry.setAttribute("who", who), material), { frustumCulled: false, visible: false, name });
@@ -59,7 +60,7 @@ export const mass = async (scene: THREE.Object3D, camera: THREE.PerspectiveCamer
   const view = new THREE.Frustum(), eye = new THREE.Matrix4(), ball = new THREE.Sphere(new THREE.Vector3(), ROUND), shares = plan.areas.map(() => 0), people = new Map<number, Close>();
   let looked = -LOOKS, close: { k: number; x: number; y: number; far: number }[] = [], seen: Square[] = [], drawn = 0, ring = 0;
   const send = ({ mesh, who }: Shape, many: number): void => { mesh.geometry.instanceCount = many; mesh.visible = many > 0; if (many) sendRows(who, many); };
-  const shown = (s: Square, b: number): number => Math.ceil(s.many[b] * shares[s.area]);
+  const shown = (s: Square, b: number): number => Math.ceil(s.many[b] * shares[s.area]), drawnOf = (s: Square, b: number): number => Math.ceil(shown(s, b) * s.part);
   /** Which squares he can see, and how plain; the lists are written again only when that changes. */
   const looks = (fresh: boolean): boolean => {
     let changed = fresh;
@@ -68,7 +69,8 @@ export const mass = async (scene: THREE.Object3D, camera: THREE.PerspectiveCamer
       ball.center.set(s.x, s.z + 1, -s.y);
       s.far = ball.center.distanceTo(camera.position);
       const near = Math.max(0, s.far - ROUND), wanted = s.far > FARTHEST || !shares[s.area] || !view.intersectsSphere(ball) ? -1 : PLAINER.filter((d) => near > d).length, level = wanted < 0 || s.level < 0 || wanted === s.level || Math.abs(near - PLAINER[Math.min(wanted, s.level)]) > STEADY ? wanted : s.level;
-      if (level !== s.level) { s.level = level; changed = true; }
+      const part = level < 0 ? s.part : stepOf(near, WHOLE, s.part);
+      if (level !== s.level || part !== s.part) { s.level = level; s.part = part; changed = true; }
     }
     return changed;
   };
@@ -80,7 +82,7 @@ export const mass = async (scene: THREE.Object3D, camera: THREE.PerspectiveCamer
     for (const s of seen) {
       let at = s.at;
       for (let b = 0; b < BODIES.length; b += 1) {
-        const many = shown(s, b), mine = rows.subarray(at * STRIDE, (at + many) * STRIDE);
+        const many = drawnOf(s, b), mine = rows.subarray(at * STRIDE, (at + many) * STRIDE);
         shapes[s.level][b].who.array.set(mine, counts[s.level][b] * STRIDE);
         counts[s.level][b] += many;
         spots.who.array.set(mine, shades * STRIDE);
