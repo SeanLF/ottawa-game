@@ -1,0 +1,29 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      patch-and-minor:
+        update-types: [patch, minor]
+  - package-ecosystem: uv
+    directory: /builder
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      builder:
+        patterns: ["*"]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]

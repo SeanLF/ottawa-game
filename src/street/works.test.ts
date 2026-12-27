@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { NodeIO } from "@gltf-transform/core";
 import { EXTMeshoptCompression, KHRMeshQuantization } from "@gltf-transform/extensions";
@@ -82,7 +82,9 @@ test("each work vehicle is heavy, has a deep horn, and has a Today-only Garage s
   }
 });
 
-test("the published near and far meshes fit the budgets, carry wheel parts, and have a row for whatever else moves", async () => {
+test("the published near and far meshes fit the budgets, carry wheel parts, and have a row for whatever else moves", {
+  skip: existsSync(new URL("../../builder/page/", import.meta.url)) ? false : "needs the city data",
+}, async () => {
   await MeshoptDecoder.ready;
   const reader = new NodeIO()
     .registerExtensions([EXTMeshoptCompression, KHRMeshQuantization])
