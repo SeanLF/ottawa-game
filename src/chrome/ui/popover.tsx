@@ -1,3 +1,4 @@
+import { clear } from "../clear.ts";
 import { Popover as PopoverPrimitive } from "@base-ui/react/popover"
 import { cn } from "cn"
 
@@ -20,7 +21,7 @@ function PopoverContent({
   Pick<PopoverPrimitive.Positioner.Props, "align" | "side" | "sideOffset" | "anchor">) {
   return (
     <PopoverPrimitive.Portal>
-      <PopoverPrimitive.Positioner align={align} side={side} sideOffset={sideOffset} anchor={anchor} collisionPadding={14} className="isolate z-30">
+      <PopoverPrimitive.Positioner align={align} side={side} sideOffset={sideOffset} anchor={anchor} collisionBoundary={clear()} collisionPadding={14} className="isolate z-30">
         <PopoverPrimitive.Popup
           data-slot="popover-content"
           className={cn(

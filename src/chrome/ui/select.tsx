@@ -1,3 +1,4 @@
+import { clear } from "../clear.ts";
 import { Select as SelectPrimitive } from "@base-ui/react/select"
 import { cn } from "cn"
 import { Sf } from "@/chrome/glyphs"
@@ -31,7 +32,7 @@ function SelectValue({ ...props }: SelectPrimitive.Value.Props) {
 function SelectContent({ className, children, ...props }: SelectPrimitive.Popup.Props) {
   return (
     <SelectPrimitive.Portal>
-      <SelectPrimitive.Positioner side="bottom" align="end" sideOffset={4} collisionPadding={14} alignItemWithTrigger={false} className="isolate z-40">
+      <SelectPrimitive.Positioner side="bottom" align="end" sideOffset={4} collisionBoundary={clear()} collisionPadding={14} alignItemWithTrigger={false} className="isolate z-40">
         <SelectPrimitive.Popup
           data-slot="select-content"
           className={cn(

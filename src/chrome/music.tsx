@@ -36,7 +36,7 @@ export const Dial = ({ mode }: { mode: Mode }) => {
   const list = useRef<HTMLDivElement>(null);
   useEffect(() => { list.current?.querySelector("[aria-current]")?.scrollIntoView({ block: "nearest" }); }, [at, mode]);
   return (
-    <div role="group" aria-label="Music" className="absolute bottom-0 left-0 z-20 flex max-h-[60dvh] w-88 max-w-[calc(100vw-1.75rem)] flex-col rounded-2xl bg-popover p-2 text-popover-foreground shadow-sheet">
+    <div role="group" aria-label="Music" className="absolute bottom-0 left-0 z-20 flex max-h-[60dvh] w-88 max-w-(--across) flex-col rounded-2xl bg-popover p-2 text-popover-foreground shadow-sheet">
       <ToggleGroup value={[mode]} onValueChange={(v) => { if (v[0]) radio.dial(v[0] as Mode); }} className="w-full">
         {MODES.map((m) => <ToggleGroupItem key={m} value={m} className="h-11 flex-1">{LABELS[m]}</ToggleGroupItem>)}
       </ToggleGroup>
