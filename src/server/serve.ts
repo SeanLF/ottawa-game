@@ -48,7 +48,8 @@ const ways: [RegExp, (hit: RegExpExecArray) => string, RequestHandler][] = [
   [/^\/buses$/, () => `/buses/${dayFor(readdirSync(join(CITY, "buses")), new Date())}`, city],
   [/^\/[a-z]+$/, ([all]) => all, city],
 ];
-const server = createServer(async (from, to) => {
+/** An idle connection stays open: a test that computed for seconds met one that had just been closed. */
+const server = createServer({ keepAliveTimeout: 0 }, async (from, to) => {
   const { method, url = "/" } = from, path = url.split("?")[0], lost = () => { say(to, { why: "not here" }, 404); };
   try {
     if (method === "POST" && path === "/perf") {
