@@ -10,13 +10,13 @@ const cardsOf = (index: ArrayLike<number>, corners: number): number[][] => {
   return [...cards.values()];
 };
 /** The crown of a tree far away: a share of the cards of the nearer one, spread over all of its height and grown about their own middles, so that it covers as much. */
-export const lightOf = (from: THREE.BufferGeometry): THREE.BufferGeometry => {
+export const lightOf = (from: THREE.BufferGeometry, oneOf = ONE_OF, grows = GROWS): THREE.BufferGeometry => {
   const g = from.clone(), at = from.attributes.position, to = new Float32Array(at.count * 3), order: number[] = [];
   const cards = cardsOf(from.index!.array, at.count).map((list) => { const own = [...new Set(list)], mid = [0, 1, 2].map((a) => own.reduce((sum, k) => sum + at.getComponent(k, a), 0) / own.length); return { list, own, mid }; }).sort((a, b) => a.mid[1] - b.mid[1]);
-  for (let n = 0; n < cards.length; n += ONE_OF) {
-    const some = cards.slice(n, n + ONE_OF), { list, own, mid } = some[Math.floor(n / ONE_OF) % some.length];
+  for (let n = 0; n < cards.length; n += oneOf) {
+    const some = cards.slice(n, n + oneOf), { list, own, mid } = some[Math.floor(n / oneOf) % some.length];
     order.push(...list);
-    for (const k of own) for (let a = 0; a < 3; a += 1) to[k * 3 + a] = mid[a] + (at.getComponent(k, a) - mid[a]) * GROWS;
+    for (const k of own) for (let a = 0; a < 3; a += 1) to[k * 3 + a] = mid[a] + (at.getComponent(k, a) - mid[a]) * grows;
   }
   g.setAttribute("position", new THREE.BufferAttribute(to, 3));
   g.setIndex(order);
