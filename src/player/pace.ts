@@ -1,9 +1,10 @@
 import type { WebGLRenderer } from "three";
-import { extra, rateOf } from "./beat.ts";
+import { extra, rateOf, turns } from "./beat.ts";
 
 const EARLY = 2, SECOND = 1000, KEEP = 60;
 type Surface = HTMLCanvasElement | OffscreenCanvas;
-export const pace = (canvas: HTMLCanvasElement, hz: number) => {
+/** `most`: how many pictures a second may come now, when fewer than the screen shows. A phone at full load slows its chip down: 17 a second on Parliament Hill, and 53 after three seconds of rest. */
+export const pace = (canvas: HTMLCanvasElement, hz: number, most: () => number | null = () => null) => {
   const twice = hz > 60 && "transferControlToOffscreen" in canvas, surface: Surface = twice ? Object.assign(canvas.transferControlToOffscreen(), { style: canvas.style, animate: canvas.animate.bind(canvas) }) : canvas;
   const gaps: number[] = [], fences: WebGLSync[] = [], done: number[] = [], channel = new MessageChannel();
   let gl: WebGL2RenderingContext | null = null, job: ((now: number) => void) | null = null, turn = 0, last = 0, cost = 6, due: number | null = null, drawn = -1;
@@ -34,6 +35,8 @@ export const pace = (canvas: HTMLCanvasElement, hz: number) => {
     if (last) { gaps.push(now - last); if (gaps.length > KEEP) gaps.shift(); }
     last = now;
     due = null;
+    const few = most();
+    if (few !== null && !turns(now, drawn, few)) return;
     settle();
     run(now);
     if (!twice || document.hidden) return;
@@ -51,7 +54,8 @@ export const pace = (canvas: HTMLCanvasElement, hz: number) => {
       turn = requestAnimationFrame(frame);
     },
     stop: (): void => { job = due = null; cancelAnimationFrame(turn); channel.port1.close(); },
-    rate: (): number => twice ? 120 : rateOf(gaps),
+    rate: (): number => most() ?? (twice ? 120 : rateOf(gaps)),
+    held: (): boolean => most() !== null,
     finished: (): number | null => twice ? done.length : null,
   };
 };

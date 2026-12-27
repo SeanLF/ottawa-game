@@ -3,10 +3,13 @@
     uvx --python 3.13 --from pymobiledevice3 python tools/phone.py [seconds]
     uvx --python 3.13 --from pymobiledevice3 python tools/phone.py sweep
     uvx --python 3.13 --from pymobiledevice3 python tools/phone.py kinds
+    uvx --python 3.13 --from pymobiledevice3 python tools/phone.py pairs [part ...]
 
 The device is paired with this Mac, has Developer Mode and the Web Inspector on, and shows the Ottawa page.
 `sweep` leaves out one part of the city after the other, so the picture changes for half a minute.
 `kinds` leaves out one kind of material after the other, those with the most triangles first, for a minute.
+`pairs` has the whole picture before and after every part it leaves out, because a warm phone gets slower by itself
+and a sweep blames that on the parts. The last column is what the part costs: milliseconds of the chip for one frame.
 It reads the Ottawa page and the two processes of WebKit, and nothing else of the device.
 """
 import asyncio, json, logging, statistics as st, sys, time
@@ -15,6 +18,7 @@ from pymobiledevice3.lockdown import create_using_usbmux
 from pymobiledevice3.services.webinspector import WebinspectorService
 
 STEPS = ["all", "half", "shade", "crowd", "wheels", "life", "city", "paint", "flat", "all"]
+PARTS = ["flat", "tiny", "shade", "crowd", "wheels", "life", "city", "paint"]
 CLI, KIT, MB = [sys.executable, "-m", "pymobiledevice3", "developer", "dvt"], {"com.apple.WebKit.WebContent": "page", "com.apple.WebKit.GPU": "graphics"}, 2**20
 READ = "JSON.stringify({...document.body.dataset,wide:document.querySelector('#view')?.width,seen:document.visibilityState,build:[...document.scripts].map(s=>s.src.split('/').pop()).find(s=>s.startsWith('index-'))})"
 FRAMES = "(()=>{const f=globalThis.__f??={n:0,t:performance.now(),on:0};if(!f.on){f.on=1;const g=()=>{f.n++;requestAnimationFrame(g)};g()}const n=f.n,s=(performance.now()-f.t)/1000;f.n=0;f.t=performance.now();return s>0.5?n/s:0})()"
@@ -35,7 +39,7 @@ async def processes():
     return sorted(((KIT[r["name"]], round((r["physFootprint"] or 0) / MB)) for r in rows if r.get("name") in KIT), key=lambda r: -r[1])
 
 async def main():
-    kinds = "kinds" in sys.argv; sweep = kinds or "sweep" in sys.argv; secs = next((int(a) for a in sys.argv[1:] if a.isdigit()), 20); rows = []
+    kinds = "kinds" in sys.argv; pairs = "pairs" in sys.argv; sweep = kinds or pairs or "sweep" in sys.argv; cost = []; secs = next((int(a) for a in sys.argv[1:] if a.isdigit()), 20); rows = []
     try: lockdown = await create_using_usbmux(autopair=False)
     except Exception: lockdown = await create_using_usbmux(connection_type="Network", autopair=False)
     inspector = WebinspectorService(lockdown=lockdown); await inspector.connect()
@@ -59,12 +63,16 @@ async def main():
             await ask("dispatchEvent(new CustomEvent('lacks',{detail:'kinds'}))"); await asyncio.sleep(0.3)
             top = json.loads(await ask("document.body.dataset.kinds")); print("triangles:", ", ".join(f"{n} {t // 1000}k x{c}" for n, c, t in top[:20]))
             steps = ["all", "tiny", *[f"kind {n}" for n, _, _ in top[:6]], "all", *[f"kind {n}" for n, _, _ in top[6:12]], "all"]
+        if pairs: steps = ["all", *[s for part in (sys.argv[sys.argv.index("pairs") + 1:] or PARTS) for s in (part, "all")]]
         for step in steps if sweep else ["now"] * max(1, secs // 5):
             if sweep: await ask(f"dispatchEvent(new CustomEvent('lacks',{{detail:{json.dumps(step)}}}))"); await asyncio.sleep(1.2)
-            await ask(FRAMES); since = time.time(); await asyncio.sleep(3.2 if sweep else 5)
+            await ask(FRAMES); since = time.time(); await asyncio.sleep(2.2 if pairs else 3.2 if sweep else 5)
             fps, d = await ask(FRAMES), json.loads(await ask(READ)); mine = [r for t, r in rows if t > since] or [rows[-1][1]]
             mid = lambda k: st.median(r[k] for r in mine)
             print(f"{step[:24]:24}{fps:6.1f}{mid('Device Utilization %'):8.0f}{mid('In use system memory') / MB:11.0f}{mid('Alloc system memory') / MB:10.0f}{d.get('calls', '-'):>7}{int(d.get('tris', 0)) / 1e6:8.2f}{d['wide']:>6}{d.get('tiles', '-'):>6}{d.get('shapes', '-'):>8}{d.get('pictures', '-'):>9}", flush=True)
+            cost.append((step, mid('Device Utilization %') * 10 / max(fps, 1)))
+        if pairs:
+            for k in range(1, len(cost) - 1, 2): whole = (cost[k - 1][1] + cost[k + 1][1]) / 2; print(f"{cost[k][0]:12} whole {whole:5.1f} ms  without {cost[k][1]:5.1f} ms  costs {whole - cost[k][1]:5.1f} ms")
         print("detail", d.get("detail"), "| build", d["build"], "| page", d["seen"], "| processes MB", await processes())
     finally:
         if sweep: await ask("dispatchEvent(new CustomEvent('lacks',{detail:'all'}))")

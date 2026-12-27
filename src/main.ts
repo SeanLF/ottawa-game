@@ -200,7 +200,7 @@ import { PUBLIC, way } from "./ways.ts";
 
 const canvas = document.querySelector<HTMLCanvasElement>("#view");
 if (!canvas) throw new Error("no #view");
-const beat = pace(canvas, Number(ask.get("hz") ?? 60)), renderer = new THREE.WebGLRenderer({ canvas: beat.surface, antialias: true, stencil: true, powerPreference: "high-performance" }), { most, low: least } = !phone ? { most: Math.min(devicePixelRatio, 2), low: 1 } : fell ? { most: 1, low: 1 } : held(innerWidth, innerHeight, devicePixelRatio);
+const beat = pace(canvas, Number(ask.get("hz") ?? 60), () => (phone && !ask.has("hz") && ["automatic", "low"].includes(detailChoice()) ? 30 : null)), renderer = new THREE.WebGLRenderer({ canvas: beat.surface, antialias: true, stencil: true, powerPreference: "high-performance" }), { most, low: least } = !phone ? { most: Math.min(devicePixelRatio, 2), low: 1 } : fell ? { most: 1, low: 1 } : held(innerWidth, innerHeight, devicePixelRatio);
 renderer.shadowMap.enabled = true;
 renderer.debug.checkShaderErrors = still; // asking for the errors of a shader makes Safari wait for it, up to 0.6 s at a time
 renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -617,7 +617,7 @@ const measure = (raw: number): void => {
     slow += raw;
     if (raw > spikeAt(beat.rate())) spikes += 1;
     if (count === 45) {
-      const fps = 45000 / slow, rate = fair(fps, beat.rate());
+      const fps = 45000 / slow, rate = fair(fps, beat.rate(), beat.held());
       if (!still && choice === "automatic") {
         watching(rate, slow / 1000);
         eyes = judge(eyes, rate, slow / 1000, most, least);
