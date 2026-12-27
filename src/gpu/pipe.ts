@@ -35,26 +35,22 @@ export const once = (
   renderer: THREE.WebGPURenderer,
   scene: THREE.Scene,
   camera: THREE.PerspectiveCamera,
-  on: ReadonlySet<string>,
   tone: THREE.ToneMapping,
 ): { line: THREE.RenderPipeline; main: THREE.PassNode } => {
   const line = new THREE.RenderPipeline(renderer),
-    steady = on.has("traa"),
-    main = pass(scene, camera, { samples: steady ? 0 : 4 }),
-    depth = main.getTextureNode("depth");
-  if (steady) main.setMRT(mrt({ output, velocity }));
-  let picture = main.getTextureNode() as unknown as THREE.Node<"vec4">;
-  if (on.has("ao")) {
-    const dark = ao(depth, null as never, camera);
-    dark.resolutionScale = 0.5;
-    dark.radius.value = 1.6;
-    dark.thickness.value = 1.2;
-    dark.scale.value = 1.25;
-    dark.useTemporalFiltering = steady;
-    picture = vec4(picture.rgb.mul(mix(1, dark.getTextureNode().sample(screenUV).r, SHADE)), 1);
-  }
-  if (steady) picture = traa(picture, depth, main.getTextureNode("velocity"), camera) as unknown as THREE.Node<"vec4">;
-  if (on.has("bloom")) picture = picture.add(bloom(picture, 0.06, 0.5, 1.6)) as THREE.Node<"vec4">;
+    main = pass(scene, camera, { samples: 0 }),
+    depth = main.getTextureNode("depth"),
+    dark = ao(depth, null as never, camera);
+  main.setMRT(mrt({ output, velocity }));
+  dark.resolutionScale = 0.5;
+  dark.radius.value = 1.6;
+  dark.thickness.value = 1.2;
+  dark.scale.value = 1.25;
+  dark.useTemporalFiltering = true;
+  const raw = main.getTextureNode() as unknown as THREE.Node<"vec4">,
+    shaded = vec4(raw.rgb.mul(mix(1, dark.getTextureNode().sample(screenUV).r, SHADE)), 1),
+    steady = traa(shaded, depth, main.getTextureNode("velocity"), camera) as unknown as THREE.Node<"vec4">,
+    picture = steady.add(bloom(steady, 0.06, 0.5, 1.6)) as THREE.Node<"vec4">;
   line.outputColorTransform = false;
   line.outputNode = shown(picture, tone);
   return { line, main };

@@ -58,7 +58,6 @@ import { around } from "./core/around";
 import { landmarks } from "./buildings/landmarks";
 import { lights as projections } from "./lights";
 import { empty } from "./core/leave";
-import { look } from "./look/look";
 import { aside, buildOf, upToDate } from "./page/news";
 import { placed as standing } from "./placed";
 import { fineTrees, forest, sprout } from "./green/plants";
@@ -141,7 +140,6 @@ import { blinded, renewed, small as shrinks } from "./detail/fell.ts";
 import { type Frames, history as frameHistory, needsOffer, spikeAt } from "./detail/rules";
 import { quietWork } from "./visit/idle";
 import limits from "./visit/limits.json";
-import { sky } from "./sky/sky";
 import { clockwork } from "./sky/skies";
 import { rainfall, snowfall } from "./winter/snowfall";
 import { stats } from "./page/stats";
@@ -214,37 +212,20 @@ import { PUBLIC, way } from "./core/ways.ts";
 
 const canvas = document.querySelector<HTMLCanvasElement>("#view");
 if (!canvas) throw new Error("no #view");
-const gpu = ask.has("gpu") ? await import("./gpu").then((m) => m.begin(canvas)) : null;
+const gpu = await import("./gpu").then((m) => m.begin(canvas));
 const beat = pace(
-    canvas,
-    Number(ask.get("hz") ?? 60),
     () =>
       phone && !ask.has("hz") && ["automatic", "low"].includes(detailChoice())
         ? Number(ask.get("most") ?? (ask.has("page") ? 30 : 60))
         : null,
-    !gpu && ((phone && !ask.has("page")) || ask.has("direct") || Number(ask.get("hz")) > 60),
-    { deep: Number(ask.get("deep") ?? 3), kick: Number(ask.get("kick") ?? 0) },
+    Number(ask.get("kick") ?? 0),
   ),
-  renderer =
-    gpu?.renderer ??
-    new THREE.WebGLRenderer({
-      canvas: beat.surface,
-      antialias: true,
-      stencil: true,
-      powerPreference: "high-performance",
-    }),
+  { renderer } = gpu,
   { most, low: least } = !phone
     ? { most: Math.min(devicePixelRatio, 2), low: 1 }
     : fell
       ? { most: 1, low: 1 }
       : held(innerWidth, innerHeight, devicePixelRatio);
-renderer.shadowMap.enabled = true;
-renderer.debug.checkShaderErrors = still;
-renderer.shadowMap.type = THREE.PCFShadowMap;
-renderer.shadowMap.autoUpdate = false;
-const flats = renderer.getContext().getExtension("WEBGL_provoking_vertex");
-flats?.provokingVertexWEBGL(flats.FIRST_VERTEX_CONVENTION_WEBGL);
-renderer.toneMapping = THREE.NeutralToneMapping;
 const pixels = () =>
   detailChoice() === "automatic"
     ? phone
@@ -262,7 +243,7 @@ const camera = new THREE.PerspectiveCamera(68, 1, 0.12, 2600),
 lifts(renderer);
 scene.add(life);
 renderer.setPixelRatio(sharp);
-const heaven = gpu?.sky(scene) ?? sky(renderer, scene),
+const heaven = gpu.sky(scene),
   flakes = snowfall(scene),
   drops = rainfall(scene),
   day = daylight(heaven, still),
@@ -406,7 +387,7 @@ const land = terrain(blocks, {
   }),
   props = standing(scene, land, () => world.get().month);
 const frost = winter(renderer, scene, land, { deck: (x, y) => deckAt(x, y), people: () => crowd.now?.people ?? [] });
-const seen = gpu?.look(day.light, heaven.sun) ?? look(renderer, scene, stand, day.light);
+const seen = gpu.look(day.light, heaven.sun);
 const laid = json<{ decks: Deck[] }>(way("/bridges")).then((l) => {
   decks.push(...l.decks);
   for (const d of decks) lay(d, younger(d));
@@ -755,7 +736,7 @@ const gardens = demand("yards", () =>
     }),
   ),
 );
-const cutting = fade(canvas, beat.surface),
+const cutting = fade(canvas),
   streaks = smear(renderer);
 const soil = paving(land);
 const walker = player({
@@ -1075,7 +1056,7 @@ const { hit, ray, wall: wallAt } = aimer(blocks, land, camera),
 let flagged: Hit | null = null;
 let aim: Hit | null = null;
 const pointer = hands(canvas, {
-  glide: beat.twice,
+  glide: false,
   zoom: walker.closer,
   tap: (x, y) => {
     if (tell.tap(x, y) || world.get().camera === "photo" || world.get().game !== "none") return;
@@ -1089,7 +1070,7 @@ const pointer = hands(canvas, {
   },
 });
 tell.start({
-  canvas: beat.surface,
+  canvas: canvas,
   camera,
   things: put,
   pointer: pointer.at,
@@ -1347,7 +1328,7 @@ addEventListener(
     empty([blocks, [...scene.children]], (o) => ("isMaterial" in o ? renderer.properties.get(o) : null));
     scene.clear();
     renderer.dispose();
-    beat.surface.width = beat.surface.height = 1;
+    canvas.width = canvas.height = 1;
   },
   { once: true },
 );
@@ -1381,9 +1362,9 @@ const small = document.createElement("canvas"),
 let shoot = Infinity,
   stood = { x: Infinity, y: 0 };
 const shot = (): HTMLCanvasElement => {
-  const { width, height } = beat.surface;
+  const { width, height } = canvas;
   Object.assign(small, { width: WIDE, height: Math.round((WIDE * height) / width) });
-  pen?.drawImage(beat.surface, 0, 0, small.width, small.height);
+  pen?.drawImage(canvas, 0, 0, small.width, small.height);
   return small;
 };
 saves.sees({
@@ -1475,7 +1456,7 @@ addEventListener("lacks", (e) => {
   sorts.leave(step.startsWith("kind ") ? step.slice(5) : "");
   if (step === "kinds") document.body.dataset.kinds = JSON.stringify(sorts.list().slice(0, 40));
 });
-const nerd = stats(renderer, () => ({
+const nerd = stats(renderer, gpu.real, () => ({
     blocks: blocks.size,
     growing: city.busy.size,
     built: city.took(),
@@ -1485,7 +1466,6 @@ const nerd = stats(renderer, () => ({
     height: (walker.eye() ?? 0) + me.lift,
     speed: walker.speed(),
     scale: sharp,
-    finished: beat.finished(),
   })),
   log = report(renderer, still, buildOf(mine), probe.told),
   start = performance.now();
@@ -1570,7 +1550,7 @@ const needed = (): Part[] => {
       })),
     ...(indoor?.elsewhere() ? [{ name: "hall", all: 1, done: Number(indoor.at()?.ready() ?? false) }] : []),
     { name: "plants", all: 1, done: Number(grown) },
-    ...(gpu ? [gpu.shaders(scene, camera)] : []),
+    gpu.shaders(scene, camera),
     { name: "last pieces", all: 1, done: Number(doors.coming(NEAR) === 0) },
   ];
 };
@@ -1832,7 +1812,7 @@ const prepare = (raw: number, dt: number, now: number): void => {
   const from = performance.now();
   while (drain(1, Infinity) && performance.now() - from < UPLOAD);
   log.part("load");
-  heaven.tick(uni.uT.value);
+  heaven.tick();
   day.shift(dt, now);
   input.read(still);
   walker.step(dt);
@@ -2324,7 +2304,7 @@ gifts();
 world.on(() => {
   backdrop.stirs(performance.now());
 });
-beat.start(renderer, (now) => {
+beat.start((now) => {
   const paged = curtain.phase === "open" && !PAGES.includes(see("sheet"));
   behindDoor(paged || see("wheel") !== null);
   if (!(paged && dusk.wants()) && backdrop.rests(now, paged, dusk.pictured())) {
@@ -2360,7 +2340,7 @@ beat.start(renderer, (now) => {
   rest = calmly(now, me.look);
   drain(24, doors.room(), doors.time(rest));
   log.part("load");
-  heaven.tick(uni.uT.value);
+  heaven.tick();
   day.shift(dt, now);
   const { snow, snowing, rain, bare } = day.air();
   flakes(snowing, innerHeight * sharp);

@@ -1,4 +1,5 @@
 import type { WebGLRenderer } from "three";
+import type { WebGPURenderer } from "three/webgpu";
 import { StatsProfiler } from "stats-gl";
 import { toLngLat, toLocal } from "../core/frame";
 import { codeOf, degreesOf } from "../chrome/point.ts";
@@ -18,7 +19,6 @@ export interface Facts {
   height: number;
   speed: number;
   scale: number;
-  finished: number | null;
 }
 interface Now extends Facts {
   fps: number;
@@ -94,13 +94,13 @@ export const brief: { name: string; says: string; of: (n: Now) => string }[] = [
   { name: "brief built", says: "s a block", of: (n) => (n.built / 1000).toFixed(1) },
   { name: "brief version", says: "", of: () => version },
 ];
-export const stats = (renderer: WebGLRenderer, facts: () => Facts) => {
+export const stats = (renderer: WebGLRenderer, real: WebGPURenderer, facts: () => Facts) => {
   const core = new StatsProfiler({ logsPerSecond: 4 }),
     frames = new Float32Array(SPAN);
   let head = 0,
     last = performance.now(),
     told = 0;
-  void core.init(renderer.domElement);
+  void core.init(real);
   const wears = (): void => {
     if (see("stats") === ease.get().stats) return;
     show("stats", ease.get().stats);
@@ -136,7 +136,7 @@ export const stats = (renderer: WebGLRenderer, facts: () => Facts) => {
     const own = facts(),
       now: Now = {
         ...own,
-        fps: own.finished ?? fps,
+        fps,
         cpu,
         worst: sorted[Math.floor(sorted.length * 0.99)] ?? 0,
         wide: renderer.domElement.width,

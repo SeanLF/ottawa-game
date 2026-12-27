@@ -1,6 +1,7 @@
 """Draws each named effect with its old shader and on WebGPU, and fails when they are too far apart: check.py PORT NAME..."""
 
 import json
+import os
 import sys
 
 from playwright.sync_api import sync_playwright
@@ -10,7 +11,9 @@ port, *names = sys.argv[1:]
 bad = 0
 with sync_playwright() as p:
     b = p.chromium.launch(
-        channel="chromium", headless=True, args=["--use-angle=metal", "--enable-gpu", "--enable-unsafe-webgpu"]
+        executable_path=os.environ.get("CHROME"),
+        headless=True,
+        args=["--use-angle=metal", "--enable-gpu", "--enable-unsafe-webgpu"],
     )
     for name in names:
         g = b.new_page(viewport={"width": 540, "height": 270})

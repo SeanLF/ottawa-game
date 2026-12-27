@@ -109,7 +109,6 @@ export const rowsOf = ({ bed, geometry }: Held, name: string): THREE.TypedArray 
     { vertexStart, vertexCount } = bed.getGeometryRangeAt(geometry)!;
   return array.subarray(vertexStart * itemSize, (vertexStart + vertexCount) * itemSize);
 };
-export const isOf = ({ bed }: Held, m: THREE.Material): boolean => beds.get(m) === bed;
 const GONE = -1;
 export const release = (h: Held) => {
   if (h.instance === GONE) return;

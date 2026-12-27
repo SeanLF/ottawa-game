@@ -3,10 +3,6 @@ import { lean, me } from "../core/core";
 import { felt } from "../player/feel";
 import { PUBLIC } from "../core/ways.ts";
 
-interface Timer {
-  TIME_ELAPSED_EXT: number;
-  GPU_DISJOINT_EXT: number;
-}
 const EVERY = 5000;
 const fetched = (): { files: number; mb: number; last: number; opened: number } | undefined => {
   const [open] = performance.getEntriesByName("open");
@@ -29,19 +25,13 @@ export const report = (
   build: string,
   probed: () => Record<string, [number, number]> | undefined,
 ) => {
-  const gl = renderer.getContext() as WebGL2RenderingContext,
-    timer = gl.getExtension("EXT_disjoint_timer_query_webgl2") as Timer | null,
-    waiting: WebGLQuery[] = [],
-    spent = new Map<string, [sum: number, most: number]>(),
+  const spent = new Map<string, [sum: number, most: number]>(),
     frames: number[] = [],
-    chips: number[] = [],
     slow: { ms: number; most: string; at: number }[] = [];
   let last = performance.now(),
     since = last,
     begun = last,
     now = new Map<string, number>(),
-    asked: WebGLQuery | null = null,
-    turn = 0,
     shadows = 0,
     net: ReturnType<typeof fetched>;
   const pick = (list: number[], share: number) => {
@@ -50,7 +40,7 @@ export const report = (
   };
   const clear = (t: number): void => {
     spent.clear();
-    frames.length = chips.length = slow.length = shadows = 0;
+    frames.length = slow.length = shadows = 0;
     since = t;
   };
   const send = (t: number) => {
@@ -90,7 +80,7 @@ export const report = (
       script: Object.fromEntries(
         [...spent].map(([k, [sum, most]]) => [k, [+(sum / frames.length).toFixed(2), +most.toFixed(1)]]),
       ),
-      chip: chips.length ? { mid: pick(chips, 0.5), slow5: pick(chips, 0.95) } : null,
+      chip: null,
       shadows,
       calls: renderer.info.render.calls,
       triangles: renderer.info.render.triangles,
@@ -120,12 +110,6 @@ export const report = (
       }
       now = new Map();
       last = begun = t;
-      while (timer && waiting.length && gl.getQueryParameter(waiting[0], gl.QUERY_RESULT_AVAILABLE)) {
-        const q = waiting.shift() as WebGLQuery;
-        if (!gl.getParameter(timer.GPU_DISJOINT_EXT)) chips.push(gl.getQueryParameter(q, gl.QUERY_RESULT) / 1e6);
-        gl.deleteQuery(q);
-      }
-      turn += 1;
       if (t - since > EVERY && !document.hidden) send(t);
     },
     part: (name: string) => {
@@ -138,16 +122,7 @@ export const report = (
     },
     draw: (work: () => void) => {
       if (renderer.shadowMap.needsUpdate) shadows += 1;
-      if (timer && turn % 6 === 0 && waiting.length < 4) {
-        asked = gl.createQuery();
-        if (asked) gl.beginQuery(timer.TIME_ELAPSED_EXT, asked);
-      }
       work();
-      if (timer && asked) {
-        gl.endQuery(timer.TIME_ELAPSED_EXT);
-        waiting.push(asked);
-        asked = null;
-      }
     },
   };
 };

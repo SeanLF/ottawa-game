@@ -1,7 +1,7 @@
 const SOFT = 0.35,
   HOLD = 2500,
   LEAST = 3;
-export const fade = (view: HTMLCanvasElement, source: HTMLCanvasElement | OffscreenCanvas) => {
+export const fade = (view: HTMLCanvasElement) => {
   const over = document.createElement("canvas"),
     pen = over.getContext("2d");
   Object.assign(over.style, {
@@ -32,9 +32,9 @@ export const fade = (view: HTMLCanvasElement, source: HTMLCanvasElement | Offscr
     busy: () => move !== null || ready !== null,
     drawn: (now: number): void => {
       if (move) {
-        over.width = source.width;
-        over.height = source.height;
-        pen?.drawImage(source, 0, 0);
+        over.width = view.width;
+        over.height = view.height;
+        pen?.drawImage(view, 0, 0);
         Object.assign(over.style, { transition: "none", opacity: "1", visibility: "visible" });
         move();
         move = null;

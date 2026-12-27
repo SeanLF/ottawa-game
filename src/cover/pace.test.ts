@@ -36,14 +36,15 @@ test("the seconds count down and do not flicker upwards", () => {
 });
 test("a new version is timed apart, and anything unreadable counts as a first visit", () => {
   const made = run(4000, (ms) => ms / 4000),
-    one = keeps(null, "a", kindOf(null, "a", false), made);
-  assert.equal(kindOf(one, "a", false), "gl same");
-  assert.equal(kindOf(one, "b", false), "gl new");
-  assert.equal(kindOf(one, "a", true), "gpu same");
-  const two = keeps(one, "a", "gl same", made);
-  assert.deepEqual(Object.keys(two.runs), ["gl new", "gl same"]);
-  assert.equal(pastOf(one, "gl same"), made);
-  assert.equal(pastOf(one, "gpu new"), null);
+    one = keeps(null, "a", kindOf(null, "a"), made);
+  assert.equal(kindOf(one, "a"), "same");
+  assert.equal(kindOf(one, "b"), "new");
+  const two = keeps(one, "a", "same", made);
+  assert.deepEqual(Object.keys(two.runs), ["new", "same"]);
+  assert.equal(pastOf(one, "same"), made);
+  assert.equal(pastOf({ build: "a", runs: {} }, "new"), null);
+  assert.deepEqual(read(JSON.stringify({ build: "a", runs: { "gpu new": made } })), one);
+  assert.equal(read(JSON.stringify({ build: "a", runs: { "gl new": made } })), null);
   assert.deepEqual(read(JSON.stringify(two)), two);
   for (const bad of [null, "", "{", "[]", '{"build":"a","runs":{"gl new":[1,2]}}']) assert.equal(read(bad), null);
 });
