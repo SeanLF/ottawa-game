@@ -5,6 +5,7 @@ import {
   batchColor,
   cameraViewMatrix,
   float,
+  max,
   mix,
   positionWorld,
   smoothstep,
@@ -17,6 +18,7 @@ import {
 } from "three/tsl";
 import type { Pattern } from "../paving/plan.ts";
 import { CELL } from "../core/core";
+import { ACROSS, DOWN, GRATE, STUDS } from "../furniture/covers-art";
 import { kindOf, type Kind } from "./kinds";
 import { Leaf, Paint, Stuff } from "./light";
 import { ofObject, ownOf } from "./own";
@@ -117,6 +119,7 @@ const paneOn = (world: World, m: THREE.MeshStandardNodeMaterial, how: V4, seed: 
   m.roughnessNode = mix(m.roughnessNode as F, float(0.08), pane);
   m.emissiveNode = vec3(1, 0.62, 0.28).mul(lit).mul(pane).mul(0.9);
 };
+const holes = new WeakMap<THREE.Material, F>();
 const makers = (world: World) => {
   const coats = houseSkins(world);
   return {
@@ -251,6 +254,7 @@ const makers = (world: World) => {
         own = mix(green, gold, fall) as unknown as V3,
         m = new Leaf({ side: THREE.DoubleSide, roughness: 0.55, alphaTest: 0.42 });
       m.colorNode = vec4(own, seen.a);
+      holes.set(m, seen.a);
       m.thicknessColorNode = own.mul(vec3(1.5, 1.7, 0.5)) as never;
       Object.assign(m, {
         thicknessDistortionNode: float(0.25),
@@ -281,7 +285,9 @@ const makers = (world: World) => {
         green = mix(vec3(0.045, 0.085, 0.02), vec3(0.12, 0.17, 0.05), tone.mul(0.5).add(speck.mul(0.5))).mul(
           open.mul(0.75).add(0.35),
         );
-      m.colorNode = vec4(mix(green, vec3(0.16, 0.12, 0.09), stick), mix(float(1), round, leaf));
+      const whole = mix(float(1), round, leaf) as unknown as F;
+      m.colorNode = vec4(mix(green, vec3(0.16, 0.12, 0.09), stick), whole);
+      holes.set(m, whole);
       m.thicknessColorNode = green.mul(vec3(1.5, 1.7, 0.5)) as never;
       m.positionNode = shapes.shrub();
       return m;
@@ -311,6 +317,27 @@ const makers = (world: World) => {
       m.alphaTest = 0.5;
       return m;
     },
+    cover: () => {
+      const row = varying(four("mark")),
+        stud = step(3.5, row.z),
+        drain = step(0.5, row.z.mod(2)).mul(stud.oneMinus()),
+        on = uv()
+          .sub(0.5)
+          .mul(2)
+          .mul(mix(float(2.6), float(1), stud)),
+        flat = vec2(on.x, on.y.negate()),
+        slot = mix(mix(row.x, float(GRATE), drain), float(STUDS), stud)
+          .add(0.5)
+          .floor(),
+        spot = flat.mul(0.5).add(0.5).clamp(0.004, 0.996),
+        at = vec2(slot.mod(ACROSS), slot.div(ACROSS).floor()).add(vec2(spot.x, spot.y.oneMinus())),
+        seen = ofObject.picture("uCovers", vec2(at.x.div(ACROSS), at.y.div(DOWN).oneMinus())) as unknown as V4,
+        from = mix(mix(on.length(), max(on.x.abs(), on.y.abs().mul(1.32)), drain), float(0), stud),
+        m = new Stuff({ roughness: 0.6, alphaTest: 0.5 });
+      m.colorNode = vec4(seen.rgb, step(from, 1));
+      Object.assign(m, { polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 });
+      return m;
+    },
     sign: () => {
       const cell = varying(three("cell")),
         ink = (ofObject.picture("names", cell.xy) as unknown as V4).r.mul(step(0.5, cell.z)),
@@ -330,6 +357,7 @@ const plain = (m: Coloured, inked: boolean): THREE.NodeMaterial => {
   const seen = ofObject.map(uv()) as unknown as V4,
     base = inked && m.vertexColors ? ofObject.color().mul(three("color").rgb) : ofObject.color();
   next.colorNode = m.map ? vec4(base.mul(seen.rgb), seen.a) : base;
+  if (m.map && m.alphaTest > 0) holes.set(next, seen.a);
   next.roughnessNode = ofObject.number("rough");
   return next;
 };
@@ -362,7 +390,22 @@ export const dresser = (world: World) => {
     shared.set(sort, fresh);
     return fresh;
   };
-  return (m: THREE.Material, o: THREE.Object3D): THREE.NodeMaterial | null => {
+  const casters = new Map<string, THREE.NodeMaterial>(),
+    cast = (m: THREE.NodeMaterial): THREE.NodeMaterial => {
+      const seen = holes.get(m),
+        key = [m.side, m.shadowSide, m.positionNode?.id ?? 0, seen?.id ?? 0].join(),
+        had = casters.get(key);
+      if (had) return had;
+      const fresh = new THREE.MeshBasicNodeMaterial({ side: m.side, shadowSide: m.shadowSide });
+      fresh.positionNode = m.positionNode;
+      if (seen) {
+        fresh.colorNode = vec4(0, 0, 0, seen);
+        fresh.alphaTest = m.alphaTest;
+      }
+      casters.set(key, fresh);
+      return fresh;
+    };
+  const dress = (m: THREE.Material, o: THREE.Object3D): THREE.NodeMaterial | null => {
     if ("isNodeMaterial" in m) return m as THREE.NodeMaterial;
     let mine = chosen.get(m);
     if (mine === undefined) {
@@ -374,5 +417,9 @@ export const dresser = (world: World) => {
       if (o.userData.gpu !== own) o.userData.gpu = own;
     }
     return mine;
+  };
+  return (m: THREE.Material, o: THREE.Object3D, casts: boolean): THREE.NodeMaterial | null => {
+    const mine = dress(m, o);
+    return mine && casts ? cast(mine) : mine;
   };
 };

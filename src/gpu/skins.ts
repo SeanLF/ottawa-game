@@ -140,10 +140,10 @@ const coat = (
 export const painted = (world: World, base: V3 = own(), rough = 0.42): Stuff => {
   const m = new Stuff({ side: THREE.DoubleSide }),
     fine = around(world.noise, 1.1).a,
-    chips = smoothstep(0.66, 0.7, around(world.noise, 0.9).g),
+    chips = smoothstep(0.72, 0.76, around(world.noise, 0.24).g),
     { colour, rough: more } = weathered(world, calm(base), 0.55);
   m.name = "paint";
-  m.colorNode = mix(colour, mix(colour.mul(0.55), vec3(0.2, 0.16, 0.12), 0.35), chips.mul(0.5));
+  m.colorNode = mix(colour, mix(colour.mul(0.55), vec3(0.2, 0.16, 0.12), 0.25), chips.mul(0.3));
   m.roughnessNode = float(rough).add(fine.sub(0.5).mul(0.5)).add(more).add(chips.mul(0.3)).clamp(0.18, 0.95);
   m.normalNode = bumpMap(fine, float(0.12));
   return m;

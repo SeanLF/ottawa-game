@@ -20,6 +20,7 @@ export type Kind =
   | "water"
   | "line"
   | "sign"
+  | "cover"
   | "none"
   | "plain";
 export interface Known {
@@ -49,6 +50,7 @@ const ROWS: readonly (readonly [RegExp, Kind])[] = [
   [/^water$/, "water"],
   [/^(line|mark)$/, "line"],
   [/^sign$/, "sign"],
+  [/^covers$/, "cover"],
 ];
 const SHADER = /^(Raw)?ShaderMaterial$/,
   STONY =

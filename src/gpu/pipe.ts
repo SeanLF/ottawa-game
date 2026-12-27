@@ -37,7 +37,7 @@ export const once = (
   camera: THREE.PerspectiveCamera,
   on: ReadonlySet<string>,
   tone: THREE.ToneMapping,
-): THREE.RenderPipeline => {
+): { line: THREE.RenderPipeline; main: THREE.PassNode } => {
   const line = new THREE.RenderPipeline(renderer),
     steady = on.has("traa"),
     main = pass(scene, camera, { samples: steady ? 0 : 4 }),
@@ -57,7 +57,7 @@ export const once = (
   if (on.has("bloom")) picture = picture.add(bloom(picture, 0.06, 0.5, 1.6)) as THREE.Node<"vec4">;
   line.outputColorTransform = false;
   line.outputNode = shown(picture, tone);
-  return line;
+  return { line, main };
 };
 export const pipe = (
   renderer: THREE.WebGPURenderer,

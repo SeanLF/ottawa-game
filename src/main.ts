@@ -1581,6 +1581,7 @@ const needed = (): Part[] => {
     { name: "blocks", all, done: standing.length },
     count("shown", (b) => doors.ready(b.i, b.j) > 0),
     count("houses", (b) => homes.state(b.i, b.j) !== "making"),
+    count("paving", (b) => paved?.ready(b.i, b.j) ?? !cityOf(world.get().style).paving),
     count("shop fronts", (b) => !lacksFronts(b, me.x, me.y)),
     ...[...systems]
       .filter(([name]) => HOLD.has(name) || (name === "mall" && inDoors() && !indoor?.elsewhere()))
@@ -1592,6 +1593,7 @@ const needed = (): Part[] => {
       })),
     ...(indoor?.elsewhere() ? [{ name: "hall", all: 1, done: Number(indoor.at()?.ready() ?? false) }] : []),
     { name: "plants", all: 1, done: Number(grown) },
+    ...(gpu ? [gpu.shaders(scene, camera)] : []),
     { name: "last pieces", all: 1, done: Number(doors.coming(NEAR) === 0) },
   ];
 };

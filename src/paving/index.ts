@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { cityOf, shows } from "../cities/city";
 import type { Block } from "../city/block";
-import { CELL, opaque, uni } from "../core/core";
+import { CELL, me, opaque, uni } from "../core/core";
 import { facet } from "../bridge/drape";
 import { within } from "../stone/zones";
 import { world } from "../core/world";
@@ -150,9 +150,12 @@ export const paving = (scene: THREE.Scene, blocks: Map<string, Block>) => {
         made.delete(block);
         stale = true;
       }
-    const next = busy
-      ? undefined
-      : [...blocks.values()].find((b) => !b.gone && !made.has(b) && reaches(own, b.i * CELL, b.j * CELL));
+    const away = (b: Block) => Math.hypot((b.i + 0.5) * CELL - me.x, (b.j + 0.5) * CELL - me.y),
+      next = busy
+        ? undefined
+        : [...blocks.values()]
+            .filter((b) => !b.gone && !made.has(b) && reaches(own, b.i * CELL, b.j * CELL))
+            .sort((a, b) => away(a) - away(b))[0];
     if (next) {
       busy = true;
       lay(own, next)
@@ -173,5 +176,12 @@ export const paving = (scene: THREE.Scene, blocks: Map<string, Block>) => {
         });
     } else if (stale && !busy) build();
   };
-  return { show };
+  const ready = (i: number, j: number): boolean => {
+    const { style } = world.get(),
+      own = shows(style, "old") ? null : cityOf(style).paving,
+      block = blocks.get(`${i},${j}`);
+    if (!own || !block || !reaches(own, i * CELL, j * CELL)) return true;
+    return own === plan && made.has(block) && !stale;
+  };
+  return { show, ready };
 };

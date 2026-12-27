@@ -2,7 +2,7 @@ import * as THREE from "three/webgpu";
 import { uni } from "../core/core";
 import type { Light } from "../sky/light";
 import { dresser, missing } from "./dress";
-import { once, pipe } from "./pipe";
+import { once } from "./pipe";
 import { blotches } from "./sets";
 import { live } from "./shapes";
 import { air, moodOf, sky } from "./sky";
@@ -12,12 +12,19 @@ type Draw = Parameters<THREE.WebGPURenderer["renderObject"]>;
 class Renderer extends THREE.WebGPURenderer {
   dress: ReturnType<typeof dresser> | null = null;
   override renderObject(...[object, scene, camera, geometry, material, ...rest]: Draw): void {
-    const mine = this.dress ? this.dress(material, object) : (material as THREE.NodeMaterial);
+    const mine = this.dress
+      ? this.dress(material, object, scene.overrideMaterial !== null)
+      : (material as THREE.NodeMaterial);
     if (mine && geometry.getAttribute("position")) super.renderObject(object, scene, camera, geometry, mine, ...rest);
   }
 }
+type Making = Promise<unknown>[];
+interface Pipelines {
+  getForRender: (object: unknown, promises?: Making | null) => unknown;
+}
 const DEEP = 2,
   TELLS = 8000,
+  AGAIN = 400,
   PARTS = "ao traa bloom";
 export const begin = async (canvas: HTMLCanvasElement) => {
   const real = new Renderer({ canvas, antialias: false, powerPreference: "high-performance" }),
@@ -28,11 +35,61 @@ export const begin = async (canvas: HTMLCanvasElement) => {
   const { queue } = (real.backend as unknown as { device: GPUDevice }).device,
     renderer = standIn(real as THREE.WebGPURenderer);
   let waiting = 0,
-    line: { scene: THREE.Scene; camera: THREE.Camera; pipe: THREE.RenderPipeline } | null = null;
+    own: (ReturnType<typeof once> & { scene: THREE.Scene; camera: THREE.Camera }) | null = null,
+    busy = false,
+    settled = false,
+    from = 0,
+    made = 0,
+    late = false;
+  const coming = new Set<Promise<unknown>>(),
+    behind = (): void => {
+      const line = (real as unknown as { _pipelines: Pipelines })._pipelines,
+        make = line.getForRender.bind(line);
+      line.getForRender = (object, promises = null) => {
+        const list: Making = promises ?? [],
+          got = make(object, list);
+        if (!promises)
+          for (const one of list) {
+            made += 1;
+            coming.add(one);
+            void one.finally(() => {
+              coming.delete(one);
+              if (!coming.size) late = true;
+            });
+          }
+        return got;
+      };
+    },
+    shade = (scene: THREE.Scene): void => {
+      for (const o of scene.children) if (o instanceof THREE.DirectionalLight) o.shadow.needsUpdate = true;
+    };
+  const drawing = (scene: THREE.Scene, camera: THREE.Camera) => {
+    if (own?.scene === scene && own.camera === camera) return own;
+    own?.line.dispose();
+    own = { scene, camera, ...once(real, scene, camera as THREE.PerspectiveCamera, parts, THREE.AgXToneMapping) };
+    return own;
+  };
+  const ready = (scene: THREE.Scene, camera: THREE.Camera): void => {
+    const { mask } = camera.layers;
+    busy = true;
+    made = 0;
+    shade(scene);
+    camera.layers.enableAll();
+    drawing(scene, camera).line.render();
+    camera.layers.mask = mask;
+    void Promise.all(coming)
+      .then(() => queue.onSubmittedWorkDone())
+      .then(() => {
+        settled = made === 0;
+        busy = false;
+        from = performance.now();
+      });
+  };
   Object.assign(real.shadowMap, { enabled: true, type: THREE.PCFShadowMap });
   const heaven = sky(real),
     noise = blotches(real);
   real.dress = dresser({ noise, land: null, night: air.night });
+  behind();
   setTimeout(() => {
     console.info("not drawn on WebGPU:", JSON.stringify(missing()));
   }, TELLS);
@@ -40,29 +97,19 @@ export const begin = async (canvas: HTMLCanvasElement) => {
     real,
     renderer,
     sky: heaven,
+    shaders: (scene: THREE.Scene, camera: THREE.Camera) => {
+      if (!busy && !settled && performance.now() - from > AGAIN) ready(scene, camera);
+      return { name: "shaders", all: 1, done: Number(settled) };
+    },
     look: (light: () => Light, sun: THREE.DirectionalLight) => ({
       render: (scene: THREE.Scene, camera: THREE.Camera, _now: number, longer = 1): void => {
-        if (waiting >= DEEP) return;
-        if (renderer.shadowMap.needsUpdate) sun.shadow.needsUpdate = true;
-        renderer.shadowMap.needsUpdate = false;
+        if (busy || waiting >= DEEP) return;
+        if (renderer.shadowMap.needsUpdate || late) sun.shadow.needsUpdate = true;
+        renderer.shadowMap.needsUpdate = late = false;
         live.time.value = uni.uT.value;
         live.season.value.copy(uni.uSeason.value);
         real.toneMappingExposure = moodOf(light()).exposure * longer;
-        if (line?.scene !== scene || line.camera !== camera) {
-          line?.pipe.dispose();
-          line = {
-            scene,
-            camera,
-            pipe: (parts.has("twice") ? pipe : once)(
-              real,
-              scene,
-              camera as THREE.PerspectiveCamera,
-              parts,
-              THREE.AgXToneMapping,
-            ),
-          };
-        }
-        line.pipe.render();
+        drawing(scene, camera).line.render();
         waiting += 1;
         void queue.onSubmittedWorkDone().then(() => {
           waiting -= 1;
