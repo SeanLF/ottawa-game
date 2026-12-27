@@ -1,13 +1,12 @@
-// @ts-nocheck
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, normalize, relative } from "node:path";
 
-const git = (...args) => execFileSync("git", args, { encoding: "utf8", maxBuffer: 1e8 });
-const moves = JSON.parse(readFileSync(new URL("moved.json", import.meta.url), "utf8"));
-const back = Object.fromEntries(Object.entries(moves).map(([from, to]) => [to, from]));
+const git = (...args: string[]): string => execFileSync("git", args, { encoding: "utf8", maxBuffer: 1e8 });
+const moves: Record<string, string> = JSON.parse(readFileSync(new URL("moved.json", import.meta.url), "utf8"));
+const back: Record<string, string> = Object.fromEntries(Object.entries(moves).map(([from, to]) => [to, from]));
 const ends = ["", ".ts", ".tsx", ".js", ".json", "/index.ts", "/index.tsx"];
-const listed = new Set(git("ls-files").split("\n"));
+const listed = new Set<string>(git("ls-files").split("\n"));
 
 const before = new Set([...listed].map((path) => back[path] ?? path));
 for (const [from, to] of Object.entries(moves)) {
@@ -17,10 +16,10 @@ for (const [from, to] of Object.entries(moves)) {
   git("mv", from, to);
 }
 
-const found = (path) => ends.find((end) => before.has(path + end));
-const dotted = (path) => (path.startsWith(".") ? path : `./${path}`);
+const found = (path: string) => ends.find((end) => before.has(path + end));
+const dotted = (path: string) => (path.startsWith(".") ? path : `./${path}`);
 
-const relinked = (file, text) => {
+const relinked = (file: string, text: string) => {
   const old = back[file] ?? file;
   return text.replace(
     /(["'`])(\.{1,2}\/[^"'`\s?$]+|@\/[^"'`\s?$]+)(\?[^"'`\s]*)?\1/g,
@@ -38,7 +37,7 @@ const relinked = (file, text) => {
   );
 };
 
-const named = (text) =>
+const named = (text: string) =>
   text.replace(
     /(?<![\w.-])(\/?)((?:src|tools|checks|open|mirror)\/[\w./-]*\.(?:worker\.ts|test\.ts|glsl\.js|tsx?|mjs|js|json|css))(?![\w-])/g,
     (all, slash, path) => (moves[path] ? slash + moves[path] : all),

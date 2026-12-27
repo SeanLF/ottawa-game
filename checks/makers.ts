@@ -1,14 +1,33 @@
-// @ts-nocheck
-import { SourceMap } from "node:module";
+import { type SourceMapping, SourceMap } from "node:module";
 import { json } from "node:stream/consumers";
 
+interface CallFrame {
+  functionName: string;
+  url: string;
+  lineNumber: number;
+  columnNumber: number;
+}
+interface ProfileNode {
+  id: number;
+  callFrame: CallFrame;
+  children: ProfileNode[];
+}
+interface Profile {
+  head: ProfileNode;
+  samples: { size: number; nodeId: number }[];
+}
+interface Input {
+  profile: Profile;
+  minutes: number;
+  top?: number;
+}
 const BOXED = 12 * Math.round(1 / (1 - Math.exp(-12 / 8192)));
-const { profile, minutes, top = 5 } = await json(process.stdin),
-  made = new Map(),
-  maps = new Map(),
-  frames = new Map(),
-  kept = new Map();
-const mapOf = (url) => {
+const { profile, minutes, top = 5 } = (await json(process.stdin)) as Input,
+  made = new Map<string, number>(),
+  maps = new Map<string, Promise<SourceMap | null>>(),
+  frames = new Map<number, CallFrame>(),
+  kept = new Map<number, number>();
+const mapOf = (url: string) => {
   if (!maps.has(url))
     maps.set(
       url,
@@ -21,20 +40,25 @@ const mapOf = (url) => {
     );
   return maps.get(url);
 };
-const placeOf = async ({ functionName, url, lineNumber, columnNumber }) => {
-  const at = url.startsWith("http") ? (await mapOf(url))?.findEntry(lineNumber, columnNumber) : null;
+const placeOf = async ({ functionName, url, lineNumber, columnNumber }: CallFrame) => {
+  const at = (url.startsWith("http") ? (await mapOf(url))?.findEntry(lineNumber, columnNumber) : null) as
+    | (SourceMapping & { name?: string })
+    | null
+    | undefined;
   return at?.originalSource
     ? `${at.name ?? functionName} ${at.originalSource.replace(/^(\.\.\/)+/, "")}:${at.originalLine + 1}`
     : `${functionName || "?"} ${url.split("/").at(-1)}:${lineNumber + 1}`;
 };
-const walk = ({ id, callFrame, children }) => {
+const walk = ({ id, callFrame, children }: ProfileNode) => {
   frames.set(id, callFrame);
   children.forEach(walk);
 };
 walk(profile.head);
 for (const { size, nodeId } of profile.samples) if (size !== BOXED) kept.set(nodeId, (kept.get(nodeId) ?? 0) + size);
 for (const [id, bytes] of kept) {
-  const at = await placeOf(frames.get(id));
+  const frame = frames.get(id);
+  if (!frame) throw new Error("no frame");
+  const at = await placeOf(frame);
   made.set(at, (made.get(at) ?? 0) + bytes);
 }
 console.log(

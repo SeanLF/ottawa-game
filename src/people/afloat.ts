@@ -1,13 +1,16 @@
-// @ts-nocheck
 import { createServer } from "vite";
+import type { Person } from "./folk.ts";
 
 const SERVER = process.env.DATA ?? "http://127.0.0.1:8318",
   MINUTES = 2,
   DT = 0.1,
   SPOTS = { locks: [-20, 590], bank: [-750, 1230], falls: [30, 2220] };
 const store = () => {
-  const kept = new Map();
-  return { getItem: (k) => kept.get(k) ?? null, setItem: (k, v) => kept.set(k, v) };
+  const kept = new Map<string, string>();
+  return {
+    getItem: (k: string) => kept.get(k) ?? null,
+    setItem: (k: string, v: string) => kept.set(k, v),
+  };
 };
 Object.assign(globalThis, {
   location: { search: "?still&hour=13", href: SERVER },
@@ -24,7 +27,7 @@ const server = await createServer({
     appType: "custom",
     logLevel: "error",
   }),
-  load = (path) => server.ssrLoadModule(path);
+  load = (path: string) => server.ssrLoadModule(path);
 const THREE = await import("three");
 THREE.DefaultLoadingManager.setURLModifier((url) => (url.startsWith("/") ? SERVER + url : url));
 const { CELL, floats, me, name } = await load("/src/core/core.ts"),
@@ -33,11 +36,11 @@ const { CELL, floats, me, name } = await load("/src/core/core.ts"),
   { deckAt, lay } = await load("/src/bridge/decks.ts"),
   { folk } = await load("/src/people/folk.ts"),
   { walks } = await load("/src/road/roads.ts");
-const bytes = (code) => Uint8Array.from(atob(code), (c) => c.charCodeAt(0)),
+const bytes = (code: string) => Uint8Array.from(atob(code), (c) => c.charCodeAt(0)),
   blocks = new Map(),
   missing = new Set(),
   land = terrain(blocks, { posts: () => [], gone: () => false });
-const bring = async (x, y, reach) => {
+const bring = async (x: number, y: number, reach: number) => {
   const jobs = [];
   for (let i = Math.floor((x - reach) / CELL); i <= Math.floor((x + reach) / CELL); i += 1)
     for (let j = Math.floor((y - reach) / CELL); j <= Math.floor((y + reach) / CELL); j += 1)
@@ -62,8 +65,8 @@ const bring = async (x, y, reach) => {
         );
   while (jobs.length) await Promise.all(jobs.splice(0, 10).map((job) => job()));
 };
-const wet = (x, y) => land.at(x, y)?.wet?.(x, y) ?? null,
-  afloat = (x, y) => wet(x, y) !== null && deckAt(x, y) === null;
+const wet = (x: number, y: number) => land.at(x, y)?.wet?.(x, y) ?? null,
+  afloat = (x: number, y: number) => wet(x, y) !== null && deckAt(x, y) === null;
 for (const d of (await (await fetch("/bridges")).json()).decks) lay(d);
 if (process.argv[2] === "scan") {
   const [x0, y0, far] = process.argv.slice(3).map(Number),
@@ -101,7 +104,7 @@ if (process.argv[2] === "scan") {
       crowd.step(DT);
       if (k % 5) continue;
       seen.people += crowd.people.length;
-      seen.wet += crowd.people.filter((p) => afloat(p.x, p.y)).length;
+      seen.wet += crowd.people.filter((p: Person) => afloat(p.x, p.y)).length;
     }
     console.log(
       spot,
