@@ -2,7 +2,15 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { railRoom, railSpeed, rule } from "./drive.ts";
 import type { Path } from "./timetable.ts";
-const track: Path = { at: new Float64Array([0, 0, 200, 0]), far: new Float64Array([0, 200]), ease: new Float64Array([0, 200]), kind: new Uint8Array(2), long: 200, z: null, low: null };
+const track: Path = {
+  at: new Float64Array([0, 0, 200, 0]),
+  far: new Float64Array([0, 200]),
+  ease: new Float64Array([0, 200]),
+  kind: new Uint8Array(2),
+  long: 200,
+  z: null,
+  low: null,
+};
 
 test("a rail driver can accelerate and brake but cannot drive past the stop point", () => {
   assert.ok(railSpeed(track, 0, 0, 1, Infinity, 1) > 0);

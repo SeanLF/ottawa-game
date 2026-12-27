@@ -5,10 +5,30 @@ import { addresses, find, idle, live, settle, shapes, type Table, usual } from "
 
 const known: Known = { models: new Set(["kit/bench"]), tables: usual };
 const bench = { kind: "thing", id: "b1", value: { model: "kit/bench", x: 10, y: 8 } };
-const asked = { text: "A tree here", x: 1, y: 2, z: 70, on: "ground", eye: { x: 0, y: 0, look: 0, tilt: 0, lift: 0 }, world: "today", month: 7, hour: 12 };
-const wish = (more: object = {}) => ({ kind: "wish", id: "w1", value: { ...asked, ...more } }), tune = (id: string, to: unknown) => ({ kind: "tune", id, value: { to } });
-const after = (...all: unknown[]) => all.reduce<City>((city, a) => { const v = admit(city, a, known); assert.ok(v.ok, JSON.stringify(v)); return v.city; }, nothing);
-const no = (a: unknown, city: City = nothing) => { const v = admit(city, a, known); assert.equal(v.ok, false, JSON.stringify(a)); return v.ok ? "" : v.why.join(); };
+const asked = {
+  text: "A tree here",
+  x: 1,
+  y: 2,
+  z: 70,
+  on: "ground",
+  eye: { x: 0, y: 0, look: 0, tilt: 0, lift: 0 },
+  world: "today",
+  month: 7,
+  hour: 12,
+};
+const wish = (more: object = {}) => ({ kind: "wish", id: "w1", value: { ...asked, ...more } }),
+  tune = (id: string, to: unknown) => ({ kind: "tune", id, value: { to } });
+const after = (...all: unknown[]) =>
+  all.reduce<City>((city, a) => {
+    const v = admit(city, a, known);
+    assert.ok(v.ok, JSON.stringify(v));
+    return v.city;
+  }, nothing);
+const no = (a: unknown, city: City = nothing) => {
+  const v = admit(city, a, known);
+  assert.equal(v.ok, false, JSON.stringify(a));
+  return v.ok ? "" : v.why.join();
+};
 
 test("a bench is put down, moved and taken away again", () => {
   assert.equal(after(bench).thing.b1.size, 1);
@@ -27,7 +47,10 @@ test("what would break the city is refused with a reason", () => {
 });
 test("a wish goes from new to answered to seen, and its words stay his", () => {
   const done = after(wish(), wish({ state: "doing" }), wish({ state: "done", answer: "Planted" }));
-  assert.equal(after(wish(), wish({ state: "done", answer: "Planted" }), wish({ state: "seen", answer: "Planted" })).wish.w1.state, "seen");
+  assert.equal(
+    after(wish(), wish({ state: "done", answer: "Planted" }), wish({ state: "seen", answer: "Planted" })).wish.w1.state,
+    "seen",
+  );
   assert.match(no(wish({ state: "done" }), after(wish())), /needs an answer/);
   assert.match(no(wish({ state: "seen" }), after(wish())), /cannot become seen/);
   assert.match(no(wish({ text: "A bush here", state: "doing" }), done), /words/);
@@ -46,35 +69,50 @@ test("a number changes by its address, inside what the table allows", () => {
   assert.match(no(tune("light.0.up", 80)), /in order/);
 });
 test("a list keeps its length: only the rows it has can be named", () => {
-  for (const at of ["light", "light.0.sun", "flow.hours.cars", "months"]) for (const key of ["length", "-1", "1e9", "01", "99", "__proto__", "constructor"]) for (const to of [0, 3, 1e9]) assert.match(no(tune(`${at}.${key}`, to)), /no value/, `${at}.${key}`);
-  for (const key of ["length", "-1", "1e9", "__proto__"]) assert.match(no(tune(`light.${key}.power`, 1)), /no value/, key);
+  for (const at of ["light", "light.0.sun", "flow.hours.cars", "months"])
+    for (const key of ["length", "-1", "1e9", "01", "99", "__proto__", "constructor"])
+      for (const to of [0, 3, 1e9]) assert.match(no(tune(`${at}.${key}`, to)), /no value/, `${at}.${key}`);
+  for (const key of ["length", "-1", "1e9", "__proto__"])
+    assert.match(no(tune(`light.${key}.power`, 1)), /no value/, key);
   assert.equal(shapes.light.safeParse((usual.light as unknown[]).slice(1)).success, false);
 });
 test("two tunes that are each fine may not break the table together", () => {
-  const kinds = Object.keys((usual.traffic as typeof live.traffic).ploughs.teams).map((k) => tune(`traffic.ploughs.teams.${k}`, 0)), last = kinds.pop();
+  const kinds = Object.keys((usual.traffic as typeof live.traffic).ploughs.teams).map((k) =>
+      tune(`traffic.ploughs.teams.${k}`, 0),
+    ),
+    last = kinds.pop();
   assert.match(no(last, after(...kinds)), /above 0/);
 });
 test("every table fits its own shape and every number in it can be named", () => {
   for (const name of Object.keys(shapes) as Table[]) assert.ok(shapes[name].safeParse(usual[name]).success, name);
-  for (const [name, table] of Object.entries(usual)) for (const at of addresses(table)) {
-    if (idle(`${name}.${at}`)) continue;
-    const found = find(table, at.split("."));
-    after(tune(`${name}.${at}`, found?.holder[found.key]));
-  }
+  for (const [name, table] of Object.entries(usual))
+    for (const at of addresses(table)) {
+      if (idle(`${name}.${at}`)) continue;
+      const found = find(table, at.split("."));
+      after(tune(`${name}.${at}`, found?.holder[found.key]));
+    }
 });
 test("a number settles into the table the page reads, and goes back when the tune is dropped", () => {
-  const { cars } = live.traffic, was = cars.most;
+  const { cars } = live.traffic,
+    was = cars.most;
   settle({ "traffic.cars.most": { to: 3 }, "months.July.rain": { to: 1 } });
   assert.deepEqual([cars.most, live.months[6].rain], [3, 1]);
   settle({});
   assert.deepEqual([cars.most, live.months[6].rain], [was, 0]);
 });
 test("the log alone gives the city back, and a line cut short by a crash does not lose the rest", () => {
-  const lines = [JSON.stringify({ at: "2026-12-24T20:00:00Z", ...bench }), JSON.stringify({ kind: "old", id: "x", value: 1 }), "", '{"kind":"thi'];
+  const lines = [
+    JSON.stringify({ at: "2026-12-24T20:00:00Z", ...bench }),
+    JSON.stringify({ kind: "old", id: "x", value: 1 }),
+    "",
+    '{"kind":"thi',
+  ];
   assert.equal(replay(lines).thing.b1.x, 10);
 });
 test("no number in the tables can be set without bounds, and one that nothing reads is refused with the reason", () => {
-  for (const [name, table] of Object.entries(usual)) for (const at of addresses(table)) for (const to of [-1e12, 1e12]) assert.ok(no(tune(`${name}.${at}`, to)), `${name}.${at}`);
+  for (const [name, table] of Object.entries(usual))
+    for (const at of addresses(table))
+      for (const to of [-1e12, 1e12]) assert.ok(no(tune(`${name}.${at}`, to)), `${name}.${at}`);
   assert.match(no(tune("traffic.buses.gap", 3)), /nothing reads it/);
 });
 test("thumbs that slip on the controller are not a wish, but an old one can still be answered", () => {

@@ -15,5 +15,8 @@ test("tracing rests while he turns, and while he runs except for untraced blocks
 test("a block goes from its old light to the new one in even steps", () => {
   let now = 2;
   const seen = Array.from({ length: 4 }, (_, k) => (now += (10 - now) * shareOf(k, 4)));
-  assert.deepEqual(seen.map((v) => Math.round(v * 1e6) / 1e6), [4, 6, 8, 10]);
+  assert.deepEqual(
+    seen.map((v) => Math.round(v * 1e6) / 1e6),
+    [4, 6, 8, 10],
+  );
 });

@@ -2,7 +2,16 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { away, loose } from "./runaway.ts";
 
-const run = (fps: number, seconds = 3.3) => { const b = loose(0, 0, 16.5, 0), home = { x: 15, y: 2 }, path: [t: number, x: number, high: number, pitch: number][] = []; for (let k = 1; k <= seconds * fps; k += 1) { away(b, k / fps, home, 1 / fps); path.push([k / fps, b.x, b.high, b.pitch]); } return { b, path }; };
+const run = (fps: number, seconds = 3.3) => {
+  const b = loose(0, 0, 16.5, 0),
+    home = { x: 15, y: 2 },
+    path: [t: number, x: number, high: number, pitch: number][] = [];
+  for (let k = 1; k <= seconds * fps; k += 1) {
+    away(b, k / fps, home, 1 / fps);
+    path.push([k / fps, b.x, b.high, b.pitch]);
+  }
+  return { b, path };
+};
 test("the board digs in its nose, stays behind its rider and comes back to his feet before he is up", () => {
   for (const fps of [30, 60, 120]) {
     const { b, path } = run(fps);

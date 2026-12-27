@@ -1,4 +1,5 @@
 """Keeps Sean's own window smooth: closes test slots while it stutters, and lets test browsers give way to it. Opens the slots again when it is smooth or idle."""
+
 import datetime, fcntl, json, os, statistics, subprocess, threading, time
 
 home = "/Users/sean/Developer/ottawa-workshop"
@@ -17,7 +18,13 @@ def frames():
         try:
             d = json.loads(line)
             age = (now - datetime.datetime.fromisoformat(d["at"].replace("Z", "+00:00"))).total_seconds()
-            if d.get("still") is False and d.get("driven") is False and d.get("browser") == "safari" and d.get("build") != "dev" and age < 25:
+            if (
+                d.get("still") is False
+                and d.get("driven") is False
+                and d.get("browser") == "safari"
+                and d.get("build") != "dev"
+                and age < 25
+            ):
                 found.append((d["fps"], d["frame"]["slow1"]))
         except (ValueError, KeyError, TypeError):
             continue
@@ -37,7 +44,9 @@ def take(name):
 
 
 def give_way():
-    for row in subprocess.run(["ps", "-axo", "pid=,nice=,command="], capture_output=True, text=True).stdout.splitlines():
+    for row in subprocess.run(
+        ["ps", "-axo", "pid=,nice=,command="], capture_output=True, text=True
+    ).stdout.splitlines():
         pid, nice, command = row.split(None, 2)
         if "/ms-playwright/" in command and int(nice) < 12:
             try:

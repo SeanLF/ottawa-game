@@ -8,4 +8,11 @@ import type { Fly, Flyer } from "./flight.ts";
 import { jet } from "./jet";
 import { plane } from "./plane";
 
-export const drawers: Record<Fly, (scene: THREE.Scene, row: Flyer) => Promise<Drawer>> = { arms, broom, drone, plane, jet, balloon };
+export const drawers: Record<Fly, (scene: THREE.Scene, row: Flyer) => Promise<Drawer>> = {
+  arms,
+  broom,
+  drone,
+  plane,
+  jet,
+  balloon,
+};

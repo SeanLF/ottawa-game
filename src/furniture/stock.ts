@@ -8,19 +8,76 @@ import { forms, withWorks } from "./works";
 
 export type Level = "near" | "far" | "speck";
 export type Shape = Record<"near" | "far", THREE.BufferGeometry> & { speck?: THREE.BufferGeometry };
-export interface Signals { poles: [x: number, y: number, size: number, high?: number][]; beams: [pole: number, turn: number, long: number][]; heads: [pole: number, out: number, turn: number, up: number, face: number, crossing: number, way: 0 | 1, walk: 0 | 1][]; names?: [pole: number, out: number, turn: number, up: number, face: number, wide: number, name: string][]; dark?: number[] }
+export interface Signals {
+  poles: [x: number, y: number, size: number, high?: number][];
+  beams: [pole: number, turn: number, long: number][];
+  heads: [
+    pole: number,
+    out: number,
+    turn: number,
+    up: number,
+    face: number,
+    crossing: number,
+    way: 0 | 1,
+    walk: 0 | 1,
+  ][];
+  names?: [pole: number, out: number, turn: number, up: number, face: number, wide: number, name: string][];
+  dark?: number[];
+}
 type Piece = [shape: string, out?: number, side?: number, up?: number, turn?: number, paint?: number];
-export interface Kind { name: string; city: 0 | 1 | 2; see: number; near: number; looks: { share?: number; parts: Piece[] }[]; tints?: (string | string[])[]; wear?: [number, number]; size?: [number, number]; solid: [out: number, side: number, r: number][]; /** All of it is lower than somebody who sits. */ low?: boolean; months?: [from: number, to: number]; /** It stood in the streets of the 1890s too. */ old?: boolean; rest?: number; glow?: [out: number, reach: number, power: number, colour: string] }
-export type Row = [kind: number, x: number, y: number, face: number, seed: number, high?: number | null, size?: number, ...words: string[]];
-export interface Stock { pack: string; signals: Signals; kinds?: Kind[]; rows?: Record<string, Row[]>; covers?: Record<string, Cover[]> }
-const HOME = "/models/kit/", NOW = "furniture-7.json", BEFORE = "furniture-5.json";
-const listed = async (): Promise<Stock> => { for (const name of [NOW, BEFORE]) { const r = await fetch(HOME + name); if (r.ok) return r.json() as Promise<Stock>; } throw new Error("the list of furniture is missing"); };
-export const lines = async (): Promise<Fences | null> => { const r = await fetch(`${HOME}fences-3.json`); return r.ok ? r.json() as Promise<Fences> : null; };
+export interface Kind {
+  name: string;
+  city: 0 | 1 | 2;
+  see: number;
+  near: number;
+  looks: { share?: number; parts: Piece[] }[];
+  tints?: (string | string[])[];
+  wear?: [number, number];
+  size?: [number, number];
+  solid: [out: number, side: number, r: number][] /** All of it is lower than somebody who sits. */;
+  low?: boolean;
+  months?: [from: number, to: number] /** It stood in the streets of the 1890s too. */;
+  old?: boolean;
+  rest?: number;
+  glow?: [out: number, reach: number, power: number, colour: string];
+}
+export type Row = [
+  kind: number,
+  x: number,
+  y: number,
+  face: number,
+  seed: number,
+  high?: number | null,
+  size?: number,
+  ...words: string[],
+];
+export interface Stock {
+  pack: string;
+  signals: Signals;
+  kinds?: Kind[];
+  rows?: Record<string, Row[]>;
+  covers?: Record<string, Cover[]>;
+}
+const HOME = "/models/kit/",
+  NOW = "furniture-7.json",
+  BEFORE = "furniture-5.json";
+const listed = async (): Promise<Stock> => {
+  for (const name of [NOW, BEFORE]) {
+    const r = await fetch(HOME + name);
+    if (r.ok) return r.json() as Promise<Stock>;
+  }
+  throw new Error("the list of furniture is missing");
+};
+export const lines = async (): Promise<Fences | null> => {
+  const r = await fetch(`${HOME}fences-3.json`);
+  return r.ok ? (r.json() as Promise<Fences>) : null;
+};
 const SIZES = { position: 3, normal: 3, uv: 2, color: 4 } as const;
 const plain = (from: THREE.BufferGeometry, at: THREE.Matrix4): THREE.BufferGeometry => {
   const g = new THREE.BufferGeometry();
   for (const [name, size] of Object.entries(SIZES)) {
-    const a = from.getAttribute(name), own = new Float32Array(a.count * size);
+    const a = from.getAttribute(name),
+      own = new Float32Array(a.count * size);
     for (let k = 0; k < a.count; k += 1) for (let q = 0; q < size; q += 1) own[k * size + q] = a.getComponent(k, q);
     g.setAttribute(name === "color" ? "dye" : name, new THREE.BufferAttribute(own, size));
   }
@@ -28,10 +85,13 @@ const plain = (from: THREE.BufferGeometry, at: THREE.Matrix4): THREE.BufferGeome
   return g.applyMatrix4(at);
 };
 export const stock = async (): Promise<{ data: Stock; shapes: Map<string, Shape> }> => {
-  const data = await listed(), { scene } = await modelOf(new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), HOME + data.pack), found = new Map<string, Partial<Shape>>();
+  const data = await listed(),
+    { scene } = await modelOf(new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), HOME + data.pack),
+    found = new Map<string, Partial<Shape>>();
   scene.updateMatrixWorld(true);
   scene.traverse((o) => {
-    const m = o as THREE.Mesh, cut = o.name.lastIndexOf("-");
+    const m = o as THREE.Mesh,
+      cut = o.name.lastIndexOf("-");
     if (!m.isMesh) return;
     const name = o.name.slice(0, cut);
     found.set(name, { ...found.get(name), [o.name.slice(cut + 1)]: plain(m.geometry, m.matrixWorld) });

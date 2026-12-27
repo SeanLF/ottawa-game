@@ -1,13 +1,13 @@
-import { Mesh, KIT } from './mesh.ts';
-import { ENDS } from './arch-ends.ts';
-import type { Spot } from './mesh.ts';
-import type { Slot, Colour } from './slots.ts';
-import { wedge } from './bow.ts';
-import { shaded, tintOf } from './slots.ts';
-import type { EndName } from './arch-ends.ts';
+import { Mesh, KIT } from "./mesh.ts";
+import { ENDS } from "./arch-ends.ts";
+import type { Spot } from "./mesh.ts";
+import type { Slot, Colour } from "./slots.ts";
+import { wedge } from "./bow.ts";
+import { shaded, tintOf } from "./slots.ts";
+import type { EndName } from "./arch-ends.ts";
 
 const FOOT = -0.6;
-const chalk = tintOf('cut_stone', '#d9c9a8');
+const chalk = tintOf("cut_stone", "#d9c9a8");
 const sides = [-1, 1] as const;
 const span = (way: 1 | -1, from: number, to: number): Spot => (way > 0 ? [from, to] : [-to, -from]);
 type Course = { slot: Slot; tint: Colour };
@@ -39,13 +39,13 @@ function roman() {
   const middle = (stones - 1) / 2;
   voussoirs(mesh, {
     ...{ line, tall: 0.4, out: [0, 0.07] },
-    stone: (k) => ({ slot: 'cut_stone', tint: shaded(chalk, k === middle ? 1.04 : k % 2 ? 0.92 : 1) }),
+    stone: (k) => ({ slot: "cut_stone", tint: shaded(chalk, k === middle ? 1.04 : k % 2 ? 0.92 : 1) }),
   });
   for (const way of sides) {
-    mesh.block('cut_stone', chalk, KIT, span(way, half - 0.05, half + jamb + 0.05), [spring - 0.16, spring], [0, 0.13]);
+    mesh.block("cut_stone", chalk, KIT, span(way, half - 0.05, half + jamb + 0.05), [spring - 0.16, spring], [0, 0.13]);
     for (let k = 0, top = spring - 0.16; top > FOOT; k++, top -= 0.36)
       mesh.block(
-        'cut_stone',
+        "cut_stone",
         shaded(chalk, k % 2 ? 0.93 : 1),
         KIT,
         span(way, half, half + jamb),

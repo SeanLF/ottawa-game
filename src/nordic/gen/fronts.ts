@@ -1,18 +1,18 @@
-import { useStyles, FABRICS, FAMILIES } from './style.ts';
-import type { Lots } from './js/lots.js';
-import type { Fabric } from './js/facade.js';
-import type { Style, Variant, Gable } from './style.ts';
-import { USES } from './js/facade.js';
-import { chance, choose } from './js/lots.js';
-import { builtIn, fireIn, folded, changesFor } from './history.ts';
-import streets from './data/chain.json' with { type: 'json' };
+import { useStyles, FABRICS, FAMILIES } from "./style.ts";
+import type { Lots } from "./js/lots.js";
+import type { Fabric } from "./js/facade.js";
+import type { Style, Variant, Gable } from "./style.ts";
+import { USES } from "./js/facade.js";
+import { chance, choose } from "./js/lots.js";
+import { builtIn, fireIn, folded, changesFor } from "./history.ts";
+import streets from "./data/chain.json" with { type: "json" };
 
 let plots: any, rules: any, quarters: any[], corners: string[];
 export function useRules(table: any) {
   ({ plots, row: rules, quarters, corners } = table);
   useStyles(table);
 }
-export const PUBLIC = new Set(['school', 'station', 'lobby', 'shared']);
+export const PUBLIC = new Set(["school", "station", "lobby", "shared"]);
 export const [LEFT, RIGHT] = [16, 32];
 const BACK = 64;
 const CAP = 0.28;
@@ -71,10 +71,10 @@ export function splitLots(lots: Lots, stays: (i: number) => boolean, cut = parts
   from.sort((p, q) => key(p.of) - key(q.of));
   const partValue = (name: string, { of: i, px, pz, l, d, turn, front }: Part) => {
     const [sin, cos] = [lots.sin[i], lots.cos[i]];
-    if (name === 'x') return lots.x[i] + px * cos - pz * sin;
-    if (name === 'z') return lots.z[i] + px * sin + pz * cos;
-    if (name === 'sin') return turn ? turn * cos : sin;
-    if (name === 'cos') return turn ? -turn * sin : cos;
+    if (name === "x") return lots.x[i] + px * cos - pz * sin;
+    if (name === "z") return lots.z[i] + px * sin + pz * cos;
+    if (name === "sin") return turn ? turn * cos : sin;
+    if (name === "cos") return turn ? -turn * sin : cos;
     return { l, d, front }[name];
   };
   const n = lots.n + from.length;
@@ -86,7 +86,7 @@ export function splitLots(lots: Lots, stays: (i: number) => boolean, cut = parts
     for (const [i, one] of first) made[i] = partValue(name, one) ?? column[i];
     for (const [k, one] of from.entries())
       made[lots.n + k] =
-        name === 'seed' ? (column[one.of] + 41 * (k + 1)) % 251 : (partValue(name, one) ?? column[one.of]);
+        name === "seed" ? (column[one.of] + 41 * (k + 1)) % 251 : (partValue(name, one) ?? column[one.of]);
     return [name, made];
   });
   const cells = [...lots.cells];
@@ -179,7 +179,7 @@ function styleFor(lot: Lot, family: string, variant: Variant, before: Before[]):
     .map((one, k) => ({ ...one, cost: 2 * used(null, one.wall) + used(one.gable, null) + roll(700 + k) / one.share }))
     .toSorted((p, q) => p.cost - q.cost)[0];
   if (!look) return null;
-  const cap = look.gable === 'flat' ? FLAT_CAP : CAP;
+  const cap = look.gable === "flat" ? FLAT_CAP : CAP;
   const ground = GROUND[0] + 0.1 + roll(720) * 0.4;
   const from = near[0]?.eaves;
   const both = (list: number[], salt: number) =>
@@ -200,14 +200,14 @@ function styleFor(lot: Lot, family: string, variant: Variant, before: Before[]):
     .find(({ sizes }) => sizes && (low === null || sizes.floors === low));
   if (!best?.sizes) return null;
   const free = near.slice(0, 2).every(({ style }) => !style.piece);
-  const pieces = variant.pieces.filter((one) => one !== 'turret' || corner);
+  const pieces = variant.pieces.filter((one) => one !== "turret" || corner);
   const calm = roll(752) < rules.calm;
   const shown = free && !calm && roll(750) < (corner ? 0.8 : 1.8 / rules.showpiece);
   const last = near.find(({ style }) => style.piece)?.style.piece;
   const other = pieces.filter((one) => one !== last);
   const piece = shown
-    ? corner && pieces.includes('turret')
-      ? 'turret'
+    ? corner && pieces.includes("turret")
+      ? "turret"
       : other[Math.floor(roll(751) * other.length)]
     : null;
   const one = <T>(list: readonly T[], salt: number) => list[Math.floor(roll(salt) * list.length)];
@@ -223,7 +223,7 @@ function styleFor(lot: Lot, family: string, variant: Variant, before: Before[]):
     .map(({ name }) => name);
   const style: Style = {
     ...{ family, variant: variant.id, gable: look.gable, wall: look.wall, ...best.sizes, piece },
-    ...{ trim: one(variant.trims, 761), sash: one(variant.sashes, 762), roof, roofing: sheet as Style['roofing'] },
+    ...{ trim: one(variant.trims, 761), sash: one(variant.sashes, 762), roof, roofing: sheet as Style["roofing"] },
     ...{ pitch: variant.pitch + 0.12 * (roll(763) - 0.5), rows: variant.rows, surround: variant.surround },
     window: {
       share: variant.size[0],
@@ -234,7 +234,7 @@ function styleFor(lot: Lot, family: string, variant: Variant, before: Before[]):
       roll(766) < variant.shutters
         ? { paint: one(variant.paints, 767), closed: Math.floor(roll(753) * 9), missing: Math.floor(roll(754) * 14) }
         : null,
-    boxes: extras.includes('boxes')
+    boxes: extras.includes("boxes")
       ? {
           bloom: Math.floor(roll(769) * 3),
           level: Math.floor(roll(755) * 2),
@@ -242,14 +242,14 @@ function styleFor(lot: Lot, family: string, variant: Variant, before: Before[]):
           count: 2,
         }
       : null,
-    balcony: extras.includes('balcony'),
+    balcony: extras.includes("balcony"),
     anchors: null,
     stacks: roll(773) < variant.stacks,
-    hoist: extras.includes('hoist'),
-    frame: variant.frame ? one(['cross', 'diamond', 'brace'] as const, 775) : null,
+    hoist: extras.includes("hoist"),
+    frame: variant.frame ? one(["cross", "diamond", "brace"] as const, 775) : null,
     jut: variant.jut ?? 0,
     band: variant.band ?? null,
-    courses: variant.courses === 'each' && !variant.band && roll(777) < 0.5 ? 'first' : (variant.courses ?? 'none'),
+    courses: variant.courses === "each" && !variant.band && roll(777) < 0.5 ? "first" : (variant.courses ?? "none"),
     ...(low === null ? {} : { low: true }),
     ...{ calm, built: builtIn(family, roll(776)), changes: [] },
   };

@@ -1,16 +1,16 @@
-import { Mesh, KIT, inFrame } from './mesh.ts';
-import type { Slot } from './slots.ts';
-import { shaded, WHITE } from './slots.ts';
-import type { Spot } from './mesh.ts';
+import { Mesh, KIT, inFrame } from "./mesh.ts";
+import type { Slot } from "./slots.ts";
+import { shaded, WHITE } from "./slots.ts";
+import type { Spot } from "./mesh.ts";
 
 export const SNOW_DOOR = { wide: 1.9, deep: 1.5, low: 2.25, high: 2.85, way: 1.05, head: 2.1 };
 export const FLY_PORCH = { bays: 3, bay: 0.95, deep: 1.9, sill: 0.55, head: 2.35 };
-export const PATTERNS = ['net', 'saw', 'basket', 'barley'] as const;
+export const PATTERNS = ["net", "saw", "basket", "barley"] as const;
 export type Pattern = (typeof PATTERNS)[number];
 const FOOT = -0.95;
 export const STEP = { riser: 0.17, tread: 0.28 };
-const PAINT: Slot = 'shop_wood';
-const RAW: Slot = 'larch';
+const PAINT: Slot = "shop_wood";
+const RAW: Slot = "larch";
 const sides = [-1, 1] as const;
 const about = (at: number, by: number): Spot => [at - by, at + by];
 const upright = (from: number, to: number): Spot => [Math.min(from, to), Math.max(from, to)];
@@ -21,7 +21,7 @@ function roofs(mesh: Mesh, half: number, deep: number, [low, high]: Spot, lap: n
     const [near, far, reach] = [-0.02, deep + lap, half + lap];
     const four = [edge(0, far, 0.07), edge(reach, far, 0.07), edge(reach, near, 0.07), edge(0, near, 0.07)];
     const [a, b, c, d] = way > 0 ? four : four.toReversed();
-    mesh.face('metal_seam', WHITE, [a, b, c, d]);
+    mesh.face("metal_seam", WHITE, [a, b, c, d]);
     const under = [edge(0, near, 0), edge(reach, near, 0), edge(reach, far, 0), edge(0, far, 0)];
     mesh.face(RAW, shaded(WHITE, 0.8), way > 0 ? under : under.toReversed());
     const [top, foot] = [
@@ -39,7 +39,7 @@ export function snowDoorLeaf() {
   for (const side of sides) {
     const face = upright(side * 0.022, side * 0.042);
     for (const y of [0.35, 1.05, 1.75]) mesh.block(RAW, WHITE, KIT, face, about(y, 0.05), [0.1, way - 0.08]);
-    mesh.block('brass', WHITE, KIT, upright(side * 0.022, side * 0.07), [0.98, 1.12], [way - 0.14, way - 0.1]);
+    mesh.block("brass", WHITE, KIT, upright(side * 0.022, side * 0.07), [0.98, 1.12], [way - 0.14, way - 0.1]);
   }
   return mesh;
 }
@@ -56,10 +56,10 @@ export function snowDoor() {
       mesh.block(PAINT, WHITE, KIT, wall, [1.05, 1.95], about(out, 0.06));
     mesh.block(PAINT, WHITE, KIT, wall, [1.48, 1.52], [0.1, deep - 0.1]);
     const pane = side * (half - 0.025);
-    mesh.box('glass_clear', WHITE, KIT, [pane, pane], [1.05, 1.95], [0.1, deep - 0.1], 'lr');
+    mesh.box("glass_clear", WHITE, KIT, [pane, pane], [1.05, 1.95], [0.1, deep - 0.1], "lr");
     for (let k = 0; k < 5; k++) {
       const batten = upright(side * half, side * (half + 0.018));
-      mesh.box(PAINT, shaded(WHITE, 0.9), KIT, batten, [FOOT, 1.05], about(0.15 + k * 0.3, 0.02), 'fblrt');
+      mesh.box(PAINT, shaded(WHITE, 0.9), KIT, batten, [FOOT, 1.05], about(0.15 + k * 0.3, 0.02), "fblrt");
     }
     mesh.block(PAINT, WHITE, KIT, upright(side * door, side * (half - 0.05)), [FOOT, low], [front, deep]);
     mesh.block(
@@ -88,7 +88,7 @@ export function snowDoor() {
   mesh.block(RAW, shaded(WHITE, 0.75), KIT, [-half + 0.05, half - 0.05], [-0.02, 0.012], [0, deep]);
   mesh.block(RAW, WHITE, KIT, [-half + 0.05, -half + 0.32], [0.42, 0.46], [0.12, deep - 0.15]);
   for (const out of [0.2, 0.45, 0.7, 0.95])
-    mesh.box('iron', WHITE, KIT, [-half + 0.05, -half + 0.13], [2.02, 2.04], about(out, 0.01));
+    mesh.box("iron", WHITE, KIT, [-half + 0.05, -half + 0.13], [2.02, 2.04], about(out, 0.01));
   return mesh;
 }
 export function flyPorch() {
@@ -115,7 +115,7 @@ export function flyPorch() {
   mesh.block(RAW, shaded(WHITE, 0.8), KIT, [-half, half], [-0.04, 0.012], [0, deep]);
   const eave = (u: number, out: number, y: number) => inFrame(KIT, u, y, out);
   const [near, far, reach] = [head + 0.55, head + 0.12, half + 0.2];
-  mesh.face('metal_seam', WHITE, [
+  mesh.face("metal_seam", WHITE, [
     eave(-reach, deep + 0.3, far),
     eave(reach, deep + 0.3, far),
     eave(reach, 0, near),
@@ -186,7 +186,7 @@ export function ramp(drop: number) {
     for (let k = 0; k < posts; k++) {
       const u = 0.04 + ((long - 0.08) * k) / (posts - 1);
       const foot = -u / run;
-      mesh.box('iron', WHITE, KIT, about(u, 0.018), [foot, foot + 0.9], about(out, 0.018), 'fblr');
+      mesh.box("iron", WHITE, KIT, about(u, 0.018), [foot, foot + 0.9], about(out, 0.018), "fblr");
     }
     mesh.bar(RAW, WHITE, [at(0, 0.88, out), at(long, 0.88, out)], [0, 1, 0], [0.06, 0.04]);
   }
@@ -209,19 +209,19 @@ export function flyDoor() {
   mesh.block(PAINT, WHITE, KIT, [-half, half], [0.03, sill + 0.05], about(0, 0.016));
   for (const side of sides)
     mesh.block(RAW, WHITE, KIT, upright(side * half, side * (half - 0.05)), [0.03, head - 0.02], about(0, 0.024));
-  mesh.block('brass', WHITE, KIT, upright(half - 0.12, half - 0.06), [1, 1.14], [0.02, 0.07]);
+  mesh.block("brass", WHITE, KIT, upright(half - 0.12, half - 0.06), [1, 1.14], [0.02, 0.07]);
   return mesh;
 }
 export function linen() {
   const mesh = new Mesh();
-  mesh.box('sheet', WHITE, KIT, [-WIDE / 2 + 0.03, WIDE / 2 - 0.03], [0.03, TALL - 0.03], [-0.03, -0.024]);
+  mesh.box("sheet", WHITE, KIT, [-WIDE / 2 + 0.03, WIDE / 2 - 0.03], [0.03, TALL - 0.03], [-0.03, -0.024]);
   return mesh;
 }
 export const STACK = { wide: 1.5, tall: 2.15, deep: 0.36 };
 export function snowDoorStacked() {
   const mesh = new Mesh();
   const [half, tall] = [STACK.wide / 2, STACK.tall];
-  mesh.block('metal_seam', WHITE, KIT, [-half, half], [0.02, tall], [0.02, 0.08]);
+  mesh.block("metal_seam", WHITE, KIT, [-half, half], [0.02, tall], [0.02, 0.08]);
   const leaves: [from: number, to: number, high: number, glazed: boolean][] = [
     [-half + 0.05, half - 0.1, 2.05, true],
     [-half, half - 0.2, 1.95, true],
@@ -232,7 +232,7 @@ export function snowDoorStacked() {
     const tint = shaded(WHITE, 1 - k * 0.07);
     if (!glazed) {
       mesh.block(PAINT, tint, KIT, [from, to], [0.02, high], out);
-      mesh.block('brass', WHITE, KIT, [to - 0.12, to - 0.07], [0.98, 1.12], [out[1], out[1] + 0.04]);
+      mesh.block("brass", WHITE, KIT, [to - 0.12, to - 0.07], [0.98, 1.12], [out[1], out[1] + 0.04]);
       continue;
     }
     mesh.block(PAINT, tint, KIT, [from, to], [0.02, 1], out);
@@ -241,7 +241,7 @@ export function snowDoorStacked() {
       mesh.block(PAINT, tint, KIT, [u, u + 0.08], [1, high - 0.12], out);
   }
   for (const y of [0.5, 1.5])
-    mesh.block('leather', WHITE, KIT, [-half - 0.02, half - 0.02], about(y, 0.02), [0.3, 0.33]);
+    mesh.block("leather", WHITE, KIT, [-half - 0.02, half - 0.02], about(y, 0.02), [0.3, 0.33]);
   return mesh;
 }
 type Stroke = [Spot, Spot];

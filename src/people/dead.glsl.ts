@@ -1,6 +1,7 @@
 /** How one of the undead looks. Everything is painted by where a spot of the body is before it moves, so it needs no picture, no other model and no more drawing: `vSpot` in metres on a body of 1.7 m to the eyes, `vFace` in metres from the middle of the skull, `vFate` what tells one from the next, and whether it is a grown one. */
 export const SPOTS = "varying vec3 vSpot; varying vec3 vFace; flat varying vec3 vFate;";
-export const PLACED = "vSpot = position * (1.7 / uSkull.y); vFace = position - uSkull; vFate = vec3(fract(sin(dot(wear.xyz, vec3(0.0127, 0.0311, 0.0719))) * 4375.85), fract(sin(dot(wear.xyz, vec3(0.0269, 0.0183, 0.0243))) * 2751.32), step(1.5, uSkull.y));";
+export const PLACED =
+  "vSpot = position * (1.7 / uSkull.y); vFace = position - uSkull; vFate = vec3(fract(sin(dot(wear.xyz, vec3(0.0127, 0.0311, 0.0719))) * 4375.85), fract(sin(dot(wear.xyz, vec3(0.0269, 0.0183, 0.0243))) * 2751.32), step(1.5, uSkull.y));";
 export const DEAD = `
 ${SPOTS} float shines = 0.0;
 const vec3 TONES = vec3(0.3, 0.59, 0.11);
@@ -53,7 +54,9 @@ vec3 deadAt(vec3 had, vec3 cheek, float about) {
   return mix(had, c, vIll);
 }`;
 /** The hem of a long skirt hangs in rags. */
-const RAGS = "if (vIll > 0.6 && vGarb > 3.5 && vGarb < 4.5 && uCut > 13.5 && vSpot.y < 0.05 + 0.17 * mottle(vec3(vSpot.x * 26.0, vFate.x * 7.0, vSpot.z * 26.0))) discard;";
+const RAGS =
+  "if (vIll > 0.6 && vGarb > 3.5 && vGarb < 4.5 && uCut > 13.5 && vSpot.y < 0.05 + 0.17 * mottle(vec3(vSpot.x * 26.0, vFate.x * 7.0, vSpot.z * 26.0))) discard;";
 export const DIES = `if (vIll > 0.0 && (uCut < 7.5 || uCut > 8.5)) { diffuseColor.rgb = deadAt(diffuseColor.rgb, textureLod(map, vec2(0.835, 0.235), 5.0).rgb, dot(textureLod(map, vMapUv, 4.0).rgb, TONES)); ${RAGS} }`;
 /** The eyes give back the light of the night. */
-export const SHINES = "if (vIll > 0.5) totalEmissiveRadiance += vec3(0.95, 0.88, 0.46) * shines * (0.10 + 1.5 * uNight);";
+export const SHINES =
+  "if (vIll > 0.5) totalEmissiveRadiance += vec3(0.95, 0.88, 0.46) * shines * (0.10 + 1.5 * uNight);";

@@ -54,21 +54,13 @@
   },
   "overrides": [
     {
-      "includes": [
-        "src/**/*.json",
-        "builder/**/*.json",
-        "tools/**/*.json",
-        "live/**/*.json",
-        "public/**"
-      ],
+      "includes": ["src/**/*.json", "builder/**/*.json", "tools/**/*.json", "live/**/*.json", "public/**"],
       "formatter": {
         "enabled": false
       }
     },
     {
-      "includes": [
-        "src/**/*.tsx"
-      ],
+      "includes": ["src/**/*.tsx"],
       "linter": {
         "rules": {
           "correctness": {
@@ -78,9 +70,7 @@
       }
     },
     {
-      "includes": [
-        "src/inside/relief.ts"
-      ],
+      "includes": ["src/inside/relief.ts"],
       "linter": {
         "rules": {
           "correctness": {
@@ -90,14 +80,9 @@
       }
     },
     {
-      "includes": [
-        "live/**"
-      ],
+      "includes": ["live/**"],
       "javascript": {
-        "globals": [
-          "WebSocketPair",
-          "WebSocketRequestResponsePair"
-        ]
+        "globals": ["WebSocketPair", "WebSocketRequestResponsePair"]
       }
     }
   ],

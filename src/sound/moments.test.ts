@@ -16,14 +16,26 @@ test("the volume never covers what the game tells him", () => {
   assert.equal(heardNow(busy, rowOf("choose").rank, 10), true);
 });
 test("no note is bent so far that the wood no longer sounds like itself", () => {
-  for (const [name, { notes }] of Object.entries(table.moments)) for (const [instrument, pitch] of notes) assert.ok(Math.abs(12 * Math.log2(nearest(String(instrument), Number(pitch)).rate)) <= (instrument === "wood" ? 5 : 12), `${name} ${instrument} ${pitch}`);
+  for (const [name, { notes }] of Object.entries(table.moments))
+    for (const [instrument, pitch] of notes)
+      assert.ok(
+        Math.abs(12 * Math.log2(nearest(String(instrument), Number(pitch)).rate)) <= (instrument === "wood" ? 5 : 12),
+        `${name} ${instrument} ${pitch}`,
+      );
 });
 test("a larger achievement holds longer and counts more", () => {
   const sizes: Moment[] = ["small", "large", "rare"];
-  for (let k = 1; k < 3; k += 1) { assert.ok(rowOf(sizes[k]).rank > rowOf(sizes[k - 1]).rank); assert.ok(rowOf(sizes[k]).holds > rowOf(sizes[k - 1]).holds); }
+  for (let k = 1; k < 3; k += 1) {
+    assert.ok(rowOf(sizes[k]).rank > rowOf(sizes[k - 1]).rank);
+    assert.ok(rowOf(sizes[k]).holds > rowOf(sizes[k - 1]).holds);
+  }
 });
 test("when all voices are taken only a clearly louder one gets in, and the quietest goes", () => {
-  const end = (): void => {}, two = [{ loud: 0.2, until: 9, end }, { loud: 0.05, until: 9, end }];
+  const end = (): void => {},
+    two = [
+      { loud: 0.2, until: 9, end },
+      { loud: 0.05, until: 9, end },
+    ];
   assert.equal(gives(two, 0.01, 3), null);
   assert.equal(gives(two, 0.06, 2), false);
   assert.equal(gives(two, 0.1, 2), two[1]);

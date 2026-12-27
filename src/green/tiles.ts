@@ -5,5 +5,5 @@ import { TILES, TWIGS } from "./kinds";
 export { TILES, TWIGS };
 export type Tile = (typeof TILES)[number];
 export const SIZE = 512;
-/** The tiles first and then the leaves of TWIGS, packed by src/packed/list.mjs. */
+/** The tiles first and then the leaves of TWIGS, packed by src/packed/list.ts. */
 export const tiles = () => packed<THREE.CompressedArrayTexture>("leaf-tiles", true, { ...AGAIN, anisotropy: 4 });

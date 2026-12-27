@@ -9,7 +9,11 @@ with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "
     new, at = {"__metadata__": notes}, 0
     for name, q in rows:
         long = (q["data_offsets"][1] - q["data_offsets"][0]) // (2 if q["dtype"] == "F32" else 1)
-        new[name] = {"dtype": "F16" if q["dtype"] == "F32" else q["dtype"], "shape": q["shape"], "data_offsets": [at, at + long]}
+        new[name] = {
+            "dtype": "F16" if q["dtype"] == "F32" else q["dtype"],
+            "shape": q["shape"],
+            "data_offsets": [at, at + long],
+        }
         at += long
     text = json.dumps(new).encode()
     text += b" " * (-len(text) % 8)

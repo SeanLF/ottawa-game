@@ -1,10 +1,18 @@
 import * as THREE from "three";
-import { sunWay } from "../core";
+import { sunWay } from "../core/core";
 import { develop, LAYERS, levels, STEP, WIDE } from "./shaders";
 import { stored } from "./probes";
 
 export const uLook = { value: { x: 0, y: 0.5, z: 860, w: 940 } };
-const uniforms = { uLook, uLand: { value: stored.land }, uSunset: { value: stored.hidden }, uV0: { value: stored.volume[0] }, uV1: { value: stored.volume[1] }, uV2: { value: stored.volume[2] }, uSunWay: { value: sunWay } };
+const uniforms = {
+  uLook,
+  uLand: { value: stored.land },
+  uSunset: { value: stored.hidden },
+  uV0: { value: stored.volume[0] },
+  uV1: { value: stored.volume[1] },
+  uV2: { value: stored.volume[2] },
+  uSunWay: { value: sunWay },
+};
 const read = `
 uniform vec4 uLook; uniform highp sampler2D uLand; uniform highp sampler2D uSunset; uniform highp sampler3D uV0; uniform highp sampler3D uV1; uniform highp sampler3D uV2; uniform vec3 uSunWay;
 struct Traced { vec3 even; mat3 lean; };
@@ -19,9 +27,12 @@ float sunFar(vec3 at, vec3 n, vec3 seat) {
   vec3 p = at + n * 1.2; vec2 s = textureLod(uSunset, vec2(p.x, -p.z) / ${WIDE}.0, 0.0).rg; float open = smoothstep(s.r - 0.3, s.r + 0.7, p.y + 0.5) * mix(0.35, 1.0, smoothstep(s.g - 1.0, s.g + 1.0, p.y));
   return mix(1.0, open, out1 * (1.0 - smoothstep(uLook.z, uLook.w, distance(at.xz, cameraPosition.xz))));
 }`;
-const LIT = "#if defined( STANDARD ) || defined( LAMBERT )", SHADOW = /(directLight\.color \*= \( directLight\.visible && receiveShadow \) \? getShadow\( directionalShadowMap\[ i \][^;]+;)/;
+const LIT = "#if defined( STANDARD ) || defined( LAMBERT )",
+  SHADOW =
+    /(directLight\.color \*= \( directLight\.visible && receiveShadow \) \? getShadow\( directionalShadowMap\[ i \][^;]+;)/;
 export const install = () => {
-  for (const s of [THREE.ShaderLib.standard, THREE.ShaderLib.physical, THREE.ShaderLib.lambert]) Object.assign(s.uniforms, uniforms);
+  for (const s of [THREE.ShaderLib.standard, THREE.ShaderLib.physical, THREE.ShaderLib.lambert])
+    Object.assign(s.uniforms, uniforms);
   const chunk = THREE.ShaderChunk;
   if (!SHADOW.test(chunk.lights_fragment_begin)) throw new Error("three moved its shadow line");
   chunk.lights_pars_begin += `\n${LIT}\n${read}\n#endif`;

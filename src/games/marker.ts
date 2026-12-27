@@ -1,25 +1,50 @@
 import * as THREE from "three";
-import { me } from "../core";
+import { me } from "../core/core";
 import { say } from "../shell/words.ts";
 import type { Place } from "./places";
 
 /** A free place is nobody's colour. The sign keeps its size on the screen, shows through houses, and goes when he stands before it. */
-const FREE = "#f4f1ea", TALL = 0.042, NEAR = 9, STEP = 10, /** Nearer than this every metre counts. */ CLOSE = 20;
+const FREE = "#f4f1ea",
+  TALL = 0.042,
+  NEAR = 9,
+  STEP = 10,
+  /** Nearer than this every metre counts. */ CLOSE = 20;
 
-export const marker = (scene: THREE.Scene, color = FREE, flag = true, /** How close it goes, and whether it stands on a pole. */ { near = NEAR, stands = true, high = 3.2 } = {}) => {
-  const group = new THREE.Group(), canvas = document.createElement("canvas");
+export const marker = (
+  scene: THREE.Scene,
+  color = FREE,
+  flag = true,
+  /** How close it goes, and whether it stands on a pole. */ { near = NEAR, stands = true, high = 3.2 } = {},
+) => {
+  const group = new THREE.Group(),
+    canvas = document.createElement("canvas");
   canvas.width = 768;
   canvas.height = 96;
   const context = canvas.getContext("2d")!;
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
-  const label = new THREE.Sprite(new THREE.SpriteMaterial({ map: texture, depthWrite: false, depthTest: false, toneMapped: false, sizeAttenuation: false, fog: false }));
+  const label = new THREE.Sprite(
+    new THREE.SpriteMaterial({
+      map: texture,
+      depthWrite: false,
+      depthTest: false,
+      toneMapped: false,
+      sizeAttenuation: false,
+      fog: false,
+    }),
+  );
   label.renderOrder = 9;
   label.position.y = high;
-  label.scale.set(TALL * canvas.width / canvas.height, TALL, 1);
-  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 2.5, 8), new THREE.MeshBasicMaterial({ color: "#d8cbb8" }));
+  label.scale.set((TALL * canvas.width) / canvas.height, TALL, 1);
+  const pole = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.035, 0.035, 2.5, 8),
+    new THREE.MeshBasicMaterial({ color: "#d8cbb8" }),
+  );
   pole.position.y = 1.25;
-  const cloth = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 0.6), new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide }));
+  const cloth = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.95, 0.6),
+    new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide }),
+  );
   cloth.position.set(0.48, 2.2, 0);
   group.add(label, pole, cloth);
   pole.visible = stands;
@@ -33,7 +58,8 @@ export const marker = (scene: THREE.Scene, color = FREE, flag = true, /** How cl
       if (!at) return;
       group.position.set(at.x, ground(at.x, at.y), -at.y);
       cloth.material.color.set(tone);
-      const far = Math.hypot(at.x - me.x, at.y - me.y), says = `${say(at.name)}, ${far < CLOSE ? Math.ceil(far) : Math.ceil(far / STEP) * STEP} m`;
+      const far = Math.hypot(at.x - me.x, at.y - me.y),
+        says = `${say(at.name)}, ${far < CLOSE ? Math.ceil(far) : Math.ceil(far / STEP) * STEP} m`;
       label.visible = far > near;
       if (says === last) return;
       last = says;
@@ -51,6 +77,14 @@ export const marker = (scene: THREE.Scene, color = FREE, flag = true, /** How cl
       texture.needsUpdate = true;
       cloth.visible = flag;
     },
-    stop: (): void => { scene.remove(group); pole.geometry.dispose(); pole.material.dispose(); cloth.geometry.dispose(); cloth.material.dispose(); label.material.dispose(); texture.dispose(); },
+    stop: (): void => {
+      scene.remove(group);
+      pole.geometry.dispose();
+      pole.material.dispose();
+      cloth.geometry.dispose();
+      cloth.material.dispose();
+      label.material.dispose();
+      texture.dispose();
+    },
   };
 };

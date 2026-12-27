@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { frighten, type Nerves, posture } from "./fright.ts";
 
-const calm: Nerves = { scare: null, calm: {} }, long = () => 2;
+const calm: Nerves = { scare: null, calm: {} },
+  long = () => 2;
 test("a fright that runs is not started again while the ride is near", () => {
   const first = frighten(calm, "startle", "walk", false, 10, long);
   assert.equal(first.scare?.since, 10);
@@ -23,4 +24,7 @@ test("whoever steps aside keeps the hands up until out of the way", () => {
   assert.equal(frighten(first, undefined, "walk", true, 13, long), first);
   assert.equal(frighten(first, undefined, "walk", false, 13, long).scare, null);
 });
-test("nobody lets go of a pram, an umbrella or a dog", () => { for (const shown of ["pram", "umbrella", "leash", "bag", "jog"]) assert.equal(frighten(calm, "startle", shown, false, 1, long), calm); });
+test("nobody lets go of a pram, an umbrella or a dog", () => {
+  for (const shown of ["pram", "umbrella", "leash", "bag", "jog"])
+    assert.equal(frighten(calm, "startle", shown, false, 1, long), calm);
+});

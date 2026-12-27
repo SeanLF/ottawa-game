@@ -15,4 +15,18 @@ import { snowmobile } from "./snowmobile";
 
 /** The snow machines are drawn with the rest of their fleet. */
 const none = (): Promise<Drawer> => Promise.resolve(() => {});
-export const drawers: Record<string, (scene: THREE.Scene, row: Wheels) => Promise<Drawer>> = { none, carriage, cycle, board, monowheel, motor, motorcycle, dogsled, horse, scooter, skates, skis, snowmobile };
+export const drawers: Record<string, (scene: THREE.Scene, row: Wheels) => Promise<Drawer>> = {
+  none,
+  carriage,
+  cycle,
+  board,
+  monowheel,
+  motor,
+  motorcycle,
+  dogsled,
+  horse,
+  scooter,
+  skates,
+  skis,
+  snowmobile,
+};

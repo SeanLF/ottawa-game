@@ -12,14 +12,18 @@ test("only a nearby person in the picture, with no wall between, counts", () => 
   assert.ok(!visible(1, 0, 0, 0, 0, 2));
 });
 test("a glimpse, a different person or a gap cannot finish a meeting", () => {
-  const one = {}, two = {};
-  assert.equal(since(one, one, 0, .75, 1), 0);
-  assert.equal(since(one, two, 0, .75, 1), 1);
-  assert.equal(since(one, one, 0, .25, 1), 1);
-  assert.equal(since(null, one, 0, .75, 1), 1);
+  const one = {},
+    two = {};
+  assert.equal(since(one, one, 0, 0.75, 1), 0);
+  assert.equal(since(one, two, 0, 0.75, 1), 1);
+  assert.equal(since(one, one, 0, 0.25, 1), 1);
+  assert.equal(since(null, one, 0, 0.75, 1), 1);
 });
 test("old saves keep every formerly free costume and an empty new save stays empty", () => {
-  assert.deepEqual(metBefore(undefined, true), meetings.map(m => m.id));
+  assert.deepEqual(
+    metBefore(undefined, true),
+    meetings.map((m) => m.id),
+  );
   assert.deepEqual(metBefore(undefined, false), []);
   assert.deepEqual(metBefore([], true), []);
   assert.deepEqual(metBefore(["guard"], true), ["guard"]);

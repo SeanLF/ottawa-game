@@ -1,11 +1,11 @@
-import { Mesh, KIT, inFrame } from './mesh.ts';
-import type { Spot, Point } from './mesh.ts';
-import { colour, shaded, WHITE } from './slots.ts';
-import type { Colour } from './slots.ts';
-import { write } from './row/letters.ts';
+import { Mesh, KIT, inFrame } from "./mesh.ts";
+import type { Spot, Point } from "./mesh.ts";
+import { colour, shaded, WHITE } from "./slots.ts";
+import type { Colour } from "./slots.ts";
+import { write } from "./row/letters.ts";
 
-const wood = 'larch';
-const OAK: Colour = colour('#c4905a');
+const wood = "larch";
+const OAK: Colour = colour("#c4905a");
 export const GATE = { wide: 4.6, high: 3.3 };
 export const LEAF = { wide: 0.85, low: 0.12, high: 2.15, thick: 0.07 };
 const HERON: Spot[] = [
@@ -184,7 +184,7 @@ export function gate() {
   const [half, high] = [GATE.wide / 2, GATE.high];
   for (const way of [-1, 1]) {
     const span = (from: number, to: number): Spot => (way > 0 ? [half - to, half - from] : [from - half, to - half]);
-    mesh.block('cut_stone', colour('#cdbb98'), KIT, span(0, 0.42), [-0.5, 0.55], [-0.2, 0.2], 0.02);
+    mesh.block("cut_stone", colour("#cdbb98"), KIT, span(0, 0.42), [-0.5, 0.55], [-0.2, 0.2], 0.02);
     mesh.block(wood, OAK, KIT, span(0.06, 0.34), [0.55, high], [-0.13, 0.13], 0.02);
     const foot = inFrame(KIT, way * (half - 0.3), 2.25, 0);
     const head = inFrame(KIT, way * (half - 1.05), high, 0);
@@ -192,7 +192,7 @@ export function gate() {
   }
   return mesh;
 }
-export function gateLeaf(kind: 'heron' | 'squirrel') {
+export function gateLeaf(kind: "heron" | "squirrel") {
   const mesh = new Mesh();
   const { wide, low, high, thick } = LEAF;
   const boards = 6;
@@ -230,7 +230,7 @@ export function gateLeaf(kind: 'heron' | 'squirrel') {
     mesh.block(wood, OAK, KIT, u, y, [thick * 0.5, thick + 0.02], 0.008);
   const face = thick * 0.6;
   const middle = wide / 2;
-  if (kind === 'heron') {
+  if (kind === "heron") {
     carved(mesh, rounded(HERON), { at: [middle, 1.37], size: 0.76 }, face);
     for (const [a, b, c] of [
       [0.03, 0.06, 0.02],
@@ -250,7 +250,7 @@ export function gateLeaf(kind: 'heron' | 'squirrel') {
   ])
     carved(mesh, MAPLE, { at: [u, 0.45], size: 0.24, tilt }, face);
   for (const y of [0.68, high - 0.08])
-    mesh.box('iron', WHITE, KIT, [0, 0.42], [y - 0.025, y + 0.025], [thick + 0.02, thick + 0.028], 'flrtd');
+    mesh.box("iron", WHITE, KIT, [0, 0.42], [y - 0.025, y + 0.025], [thick + 0.02, thick + 0.028], "flrtd");
   return mesh;
 }
 export function gateHead() {
@@ -292,17 +292,17 @@ export function treeRing() {
   };
   for (let k = 0; k < count; k++) {
     const [from, to] = [k + 0.06, k + 0.94];
-    const tint = shaded(colour('#9a5a42'), 0.85 + 0.07 * ((k * 7) % 4));
+    const tint = shaded(colour("#9a5a42"), 0.85 + 0.07 * ((k * 7) % 4));
     const top = [spot(inner, from, 0.02), spot(inner, to, 0.02), spot(outer, to, 0.02), spot(outer, from, 0.02)];
-    mesh.face('cut_stone', tint, top);
-    mesh.face('mud', WHITE, [spot(0, 0, 0.012), spot(inner, k, 0.012), spot(inner, k + 1, 0.012)].toReversed());
+    mesh.face("cut_stone", tint, top);
+    mesh.face("mud", WHITE, [spot(0, 0, 0.012), spot(inner, k, 0.012), spot(inner, k + 1, 0.012)].toReversed());
   }
   return mesh;
 }
 export function yardSign() {
   const mesh = new Mesh();
-  const paint = { slot: 'sign_paint' as const, tint: colour('#e4d6b4'), room: 3.2 };
-  write(mesh, KIT, { ...paint, text: 'SIT, DRINK, STAY', letters: 'slab', at: [0, 0.42, 0.004], high: 0.34 });
-  write(mesh, KIT, { ...paint, text: "L'eau est à tous", letters: 'script', at: [0, 0, 0.004], high: 0.26 });
+  const paint = { slot: "sign_paint" as const, tint: colour("#e4d6b4"), room: 3.2 };
+  write(mesh, KIT, { ...paint, text: "SIT, DRINK, STAY", letters: "slab", at: [0, 0.42, 0.004], high: 0.34 });
+  write(mesh, KIT, { ...paint, text: "L'eau est à tous", letters: "script", at: [0, 0, 0.004], high: 0.26 });
   return mesh;
 }

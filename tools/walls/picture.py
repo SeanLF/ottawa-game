@@ -32,14 +32,18 @@ for k in range(0, many, 2):
         first = int(np.ceil((left + shift) * side / WIDE - 0.5))
         cols = np.arange(first, int(np.ceil((right + shift) * side / WIDE - 0.5)))
         x, y = (cols + 0.5) * WIDE / side - shift, at[rows]
-        away = np.stack(np.broadcast_arrays((x - left)[None], (right - x)[None], (y - low)[:, None], (high - y)[:, None]), -1)
+        away = np.stack(
+            np.broadcast_arrays((x - left)[None], (right - x)[None], (y - low)[:, None], (high - y)[:, None]), -1
+        )
         near = np.clip(1 - away / BEVEL, 0, 1)
         rim = near.max(-1)
-        block = palette[rng.choice(len(palette), p=share)] / mean * rng.uniform(0.9, 1.07) * (1 + 0.045 * np.sin(k * 2.4))
+        block = (
+            palette[rng.choice(len(palette), p=share)] / mean * rng.uniform(0.9, 1.07) * (1 + 0.045 * np.sin(k * 2.4))
+        )
         shade = np.where(away.min(-1) < JOINT, 0.5, 1 - 0.4 * rim)
         lean = rng.normal(0, 0.05, 2)
         spot = np.ix_(rows, cols % side)
-        colour[spot] = (block * shade[..., None])
+        colour[spot] = block * shade[..., None]
         slope[spot] = np.stack([near[..., 1] - near[..., 0], near[..., 3] - near[..., 2]], -1) * 0.75 + lean
 
 colour *= BRIGHT / colour.mean((0, 1))

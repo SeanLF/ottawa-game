@@ -1,5 +1,5 @@
 import { left } from "../saves/left.ts";
-import { world } from "../world";
+import { world } from "../core/world";
 import { aged, type Life, lived, served, type Term } from "./rules.ts";
 
 const KEY = "life";

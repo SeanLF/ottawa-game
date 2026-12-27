@@ -1,20 +1,20 @@
-import type { House } from './style.ts';
-import type { Spot, Mesh } from './mesh.ts';
-import type { Skin } from './site.ts';
-import { sideFrame } from './roof.ts';
-import { tintOf } from './slots.ts';
-import { inFrame } from './mesh.ts';
+import type { House } from "./style.ts";
+import type { Spot, Mesh } from "./mesh.ts";
+import type { Skin } from "./site.ts";
+import { sideFrame } from "./roof.ts";
+import { tintOf } from "./slots.ts";
+import { inFrame } from "./mesh.ts";
 
 const THICK = 0.34;
 const TREAD = 0.62;
 const PROUD = 0.07;
 const LIP = 0.13;
-const SHAPED = new Set(['crow', 'curved', 'parapet']);
+const SHAPED = new Set(["crow", "curved", "parapet"]);
 export const isShaped = (b: House, side: number, slopes: number[]) =>
-  SHAPED.has(b.style?.gable ?? '') && !slopes.includes(side) && b.sides[side].face === 'front' && slopes.length > 0;
+  SHAPED.has(b.style?.gable ?? "") && !slopes.includes(side) && b.sides[side].face === "front" && slopes.length > 0;
 function half(b: House, wide: number, rise: number): Spot[] {
   const [low, reach] = [b.eaves, wide / 2];
-  if (b.style?.gable === 'crow') {
+  if (b.style?.gable === "crow") {
     const count = Math.max(4, Math.round((reach - 0.3) / TREAD));
     const tread = (reach - 0.3) / count;
     return Array.from({ length: count + 1 }, (_, k): Spot[] => {
@@ -25,7 +25,7 @@ function half(b: House, wide: number, rise: number): Spot[] {
       ];
     }).flat();
   }
-  if (b.style?.gable === 'curved') {
+  if (b.style?.gable === "curved") {
     const at = (t: number) => {
       if (t <= 0.12) return 0.2;
       if (t <= 0.45) return 0.2 + 0.52 * ((t - 0.12) / 0.33) ** 0.62;
@@ -52,10 +52,10 @@ export function addGable(b: House, mesh: Mesh, side: number, skin: Skin, trim: s
   const frame = sideFrame(b, side);
   const line = gableLine(b, side);
   const wide = b.sides[side].width;
-  const stone = tintOf('cut_stone', trim);
+  const stone = tintOf("cut_stone", trim);
   const inner: Spot[] = [[0, b.eaves - 0.3], ...line, [wide, b.eaves - 0.3]];
   mesh.plate(skin.slot, skin.tint, inner, [], ([u, y]) => inFrame(frame, u, y, -THICK));
-  const cap = mesh.quad.bind(mesh, 'cut_stone', stone, frame);
+  const cap = mesh.quad.bind(mesh, "cut_stone", stone, frame);
   for (const [k, [u0, y0]] of line.slice(0, -1).entries()) {
     const [u1, y1] = line[k + 1];
     const steep = Math.abs(y1 - y0) > 6 * Math.abs(u1 - u0);

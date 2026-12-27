@@ -1,6 +1,6 @@
 import * as THREE from "three";
-import { type Held, hold } from "../batch";
-import { CELL, me, name, patch, uni } from "../core";
+import { type Held, hold } from "../draw/batch";
+import { CELL, me, name, patch, uni } from "../core/core";
 import { spare, tablet } from "../detail/settings";
 import { type Field, heightIn } from "./field";
 import { inLine } from "./line";
@@ -9,13 +9,28 @@ import type { Ask, Broken, Plan, Roof } from "./roofplan";
 import { styles } from "./styles";
 import { WOOD } from "./wood.glsl";
 
-interface Roofed { i: number; j: number; own: number[]; held?: Held[]; gone?: boolean; roof?: Roof | null }
-const head = "attribute vec4 face; attribute vec4 kind; attribute vec2 mid; varying vec4 vFace; varying vec4 vKind; varying vec2 vAt; varying float vDream;", body = `
+interface Roofed {
+  i: number;
+  j: number;
+  own: number[];
+  held?: Held[];
+  gone?: boolean;
+  roof?: Roof | null;
+}
+const head =
+    "attribute vec4 face; attribute vec4 kind; attribute vec2 mid; varying vec4 vFace; varying vec4 vKind; varying vec2 vAt; varying float vDream;",
+  body = `
 vDream = dreamAt(mid); vFace = face; vKind = kind; vAt = vec2(position.x, -position.z); float rose = risen(mid, kind.w, 0.0, 1.1), up = nearBy(mid);
 transformed.y = position.y + mix(face.z, low(face.z), vDream) * up + face.w * vDream * rose; if (vDream < 0.02 || up <= 0.0) transformed = vec3(0.0, -900.0, 0.0);`;
-const roofSkin = patch(new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.9 }), "pitched", head, body, `varying vec4 vFace; varying vec4 vKind; varying vec2 vAt; varying float vDream; ${WOOD}
-vec3 shakes(float k) { return k < 0.5 ? vec3(0.35, 0.215, 0.125) : k < 1.5 ? vec3(0.40, 0.33, 0.25) : k < 2.5 ? vec3(0.20, 0.155, 0.125) : vec3(0.41, 0.275, 0.155); }`, {
-  color_fragment: `float slotR = vKind.y, seedR = vKind.x, roughR = 0.9; vec2 qR = vFace.xy; float pxR = max(fwidth(qR.x), fwidth(qR.y)), fineR = 1.0 - smoothstep(0.03, 0.12, pxR), midR = 1.0 - smoothstep(0.12, 0.5, pxR); vec3 c;
+const roofSkin = patch(
+  new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.9 }),
+  "pitched",
+  head,
+  body,
+  `varying vec4 vFace; varying vec4 vKind; varying vec2 vAt; varying float vDream; ${WOOD}
+vec3 shakes(float k) { return k < 0.5 ? vec3(0.35, 0.215, 0.125) : k < 1.5 ? vec3(0.40, 0.33, 0.25) : k < 2.5 ? vec3(0.20, 0.155, 0.125) : vec3(0.41, 0.275, 0.155); }`,
+  {
+    color_fragment: `float slotR = vKind.y, seedR = vKind.x, roughR = 0.9; vec2 qR = vFace.xy; float pxR = max(fwidth(qR.x), fwidth(qR.y)), fineR = 1.0 - smoothstep(0.03, 0.12, pxR), midR = 1.0 - smoothstep(0.12, 0.5, pxR); vec3 c;
 if (slotR < 0.5) {
   float row = floor(qR.y / 0.24), upR = fract(qR.y / 0.24), alongR = qR.x / (0.13 + 0.07 * hash1(row * 1.7 + 3.0)) + hash1(row + floor(seedR)) * 7.0, one = hash2(vec2(floor(alongR), row) + floor(seedR)), edgeR = 1.0 - box1(0.05, 0.95, fract(alongR), pxR / 0.21);
   c = shakes(vKind.z) * (0.80 + 0.40 * mix(0.5, one, midR)) * (0.90 + 0.2 * fbm(vAt * 0.35)); c *= 1.0 - 0.26 * fineR * edgeR - 0.40 * midR * (1.0 - smoothstep(0.0, 0.10 + 0.16 * hash2(vec2(floor(alongR), row + 5.0)), upR)); c *= 0.94 + 0.12 * upR; c *= 0.92 + 0.16 * noise2(vec2(qR.x * 26.0, qR.y * 2.0)) * fineR;
@@ -29,26 +44,65 @@ if (slotR < 0.5) {
   vec2 cellR = fract(qR), smallR = fract(qR * vec2(6.0, 10.0)); float pR = max(fwidth(qR.x), fwidth(qR.y)), rimR = 1.0 - box1(0.025, 0.975, cellR.x, pR) * box1(0.018, 0.982, cellR.y, pR), wireR = (1.0 - box1(0.04, 0.96, smallR.x, pR * 6.0) * box1(0.04, 0.96, smallR.y, pR * 10.0)) * (1.0 - smoothstep(0.01, 0.05, pR)); c = mix(vec3(0.016, 0.026, 0.055), vec3(0.06, 0.08, 0.12), wireR * 0.6); c = mix(c, vec3(0.20, 0.20, 0.205), rimR); roughR = mix(0.16, 0.5, rimR);
 }
 diffuseColor.rgb = c;`,
-  roughnessmap_fragment: "roughnessFactor = roughR;",
-});
-const cast = patch(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide }), "pitchedDepth", head, body, "", {});
+    roughnessmap_fragment: "roughnessFactor = roughR;",
+  },
+);
+const cast = patch(
+  new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide }),
+  "pitchedDepth",
+  head,
+  body,
+  "",
+  {},
+);
 
 const plans = new Map<string, Roof>();
 let count = 0;
 const ask = inLine<Ask, Plan>({
-  silent: 10_000, tries: 2, rest: spare ? tablet.workerRestMs : 8000, tell: (key, why) => console.warn("no roofs in block", key, why),
+  silent: 10_000,
+  tries: 2,
+  rest: spare ? tablet.workerRestMs : 8000,
+  tell: (key, why) => console.warn("no roofs in block", key, why),
   hire: (says, breaks) => {
     const worker = new Worker(new URL("./roof.worker.ts", import.meta.url), { type: "module" });
-    worker.addEventListener("message", ({ data }: MessageEvent<Plan | Broken>) => { if ("broke" in data) breaks(data.broke); else says(data); });
-    worker.addEventListener("error", (e) => { breaks(e.message || "the planner did not load"); });
-    return { give: (what) => { worker.postMessage(what); }, end: () => { worker.terminate(); } };
+    worker.addEventListener("message", ({ data }: MessageEvent<Plan | Broken>) => {
+      if ("broke" in data) breaks(data.broke);
+      else says(data);
+    });
+    worker.addEventListener("error", (e) => {
+      breaks(e.message || "the planner did not load");
+    });
+    return {
+      give: (what) => {
+        worker.postMessage(what);
+      },
+      end: () => {
+        worker.terminate();
+      },
+    };
   },
 });
 export const roofsUp = () => count;
-export const roofs = async (scene: THREE.Scene, tile: Roofed, data: Pick<Ask, "walls" | "roofs" | "links">, seed: (own: number) => number, skip: (id: number) => boolean) => {
-  const key = `${tile.i},${tile.j}`, made = await ask({ key, ...data, seeds: Float64Array.from(tile.own, (_, k) => seed(k)), skip: Uint8Array.from(tile.own, (id) => (skip(id) ? 1 : 0)), styles: styles.map(({ timber, eave }) => ({ timber, eave })) });
+export const roofs = async (
+  scene: THREE.Scene,
+  tile: Roofed,
+  data: Pick<Ask, "walls" | "roofs" | "links">,
+  seed: (own: number) => number,
+  skip: (id: number) => boolean,
+) => {
+  const key = `${tile.i},${tile.j}`,
+    made = await ask({
+      key,
+      ...data,
+      seeds: Float64Array.from(tile.own, (_, k) => seed(k)),
+      skip: Uint8Array.from(tile.own, (id) => (skip(id) ? 1 : 0)),
+      styles: styles.map(({ timber, eave }) => ({ timber, eave })),
+    });
   if (tile.gone) return;
-  if (!made) { tile.roof = null; return; }
+  if (!made) {
+    tile.roof = null;
+    return;
+  }
   const { at, normal, face, kind, mid, index, ...roof } = made;
   tile.roof = roof;
   plans.set(key, roof);
@@ -57,7 +111,14 @@ export const roofs = async (scene: THREE.Scene, tile: Roofed, data: Pick<Ask, "w
   if (!index.length) return;
   for (let k = 3; k < kind.length; k += 4) kind[k] = uni.uT.value;
   const g = new THREE.BufferGeometry();
-  for (const [name, list, n] of [["position", at, 3], ["normal", normal, 3], ["face", face, 4], ["kind", kind, 4], ["mid", mid, 2]] as const) g.setAttribute(name, new THREE.BufferAttribute(list, n));
+  for (const [name, list, n] of [
+    ["position", at, 3],
+    ["normal", normal, 3],
+    ["face", face, 4],
+    ["kind", kind, 4],
+    ["mid", mid, 2],
+  ] as const)
+    g.setAttribute(name, new THREE.BufferAttribute(list, n));
   g.setIndex(new THREE.BufferAttribute(index, 1));
   g.computeBoundingSphere();
   if (g.boundingSphere) g.boundingSphere.radius += 40;
@@ -66,13 +127,19 @@ export const roofs = async (scene: THREE.Scene, tile: Roofed, data: Pick<Ask, "w
   m.castShadow = m.receiveShadow = true;
   tile.held?.push(hold(scene, m));
 };
-export const forgetRoofs = (tile: Roofed) => { plans.delete(`${tile.i},${tile.j}`); };
+export const forgetRoofs = (tile: Roofed) => {
+  plans.delete(`${tile.i},${tile.j}`);
+};
 export const roofHeight = (x: number, y: number, dream = !!me.dream): number | null => {
-  const i = Math.floor(x / CELL), j = Math.floor(y / CELL);
+  const i = Math.floor(x / CELL),
+    j = Math.floor(y / CELL);
   let best: number | null = null;
-  for (let a = i - 1; a <= i + 1; a += 1) for (let b = j - 1; b <= j + 1; b += 1) {
-    const p = plans.get(name(a, b)), f: Field | undefined = dream ? p?.dream : p?.today, z = f ? heightIn(f, x, y) : null;
-    if (z !== null && (best === null || z > best)) best = z;
-  }
+  for (let a = i - 1; a <= i + 1; a += 1)
+    for (let b = j - 1; b <= j + 1; b += 1) {
+      const p = plans.get(name(a, b)),
+        f: Field | undefined = dream ? p?.dream : p?.today,
+        z = f ? heightIn(f, x, y) : null;
+      if (z !== null && (best === null || z > best)) best = z;
+    }
   return best;
 };

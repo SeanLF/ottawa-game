@@ -1,4 +1,4 @@
-import type { Opening } from './js/facade.js';
+import type { Opening } from "./js/facade.js";
 
 const PIER = 0.28;
 const REACH = 1.4;
@@ -19,7 +19,7 @@ export type Flank = {
 export function flankGround({ side, width, margin, bay, windows, doors, front, frontWidth, seed }: Flank): Opening[] {
   const off = (u: number) => (side === 1 ? width - u : u);
   const gap = ({ u, width: w }: Opening) => (side === 1 ? u : frontWidth - u) - w / 2;
-  const shop = front.find((o) => o.kind === 'shopfront' && gap(o) < REACH);
+  const shop = front.find((o) => o.kind === "shopfront" && gap(o) < REACH);
   const turns = !!shop && width >= LEAST && seed % OFTEN > 0;
   const bays = Math.ceil((BAY - margin) / bay);
   const reach = margin + bays * bay;

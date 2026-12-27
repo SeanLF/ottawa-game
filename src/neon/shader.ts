@@ -1,24 +1,39 @@
-import { blend } from "../wave";
-import { uFront, waveField } from "../wave.glsl.js";
+import { blend } from "../draw/wave";
+import { uFront, waveField } from "../draw/wave.glsl.ts";
 import * as THREE from "three";
 import look from "./look.json";
 
 /** x: how much the neon city shines, which is less by day, y: how wet, z: how much its haze glows, w: how much of it stands, at any hour. */
 export const uNeon = { value: { x: 0, y: 0, z: 0, w: 0 } };
-export const WIDE = 256, TEXEL = 3, LOW = 20, SPAN = 120, FULL = 3;
+export const WIDE = 256,
+  TEXEL = 3,
+  LOW = 20,
+  SPAN = 120,
+  FULL = 3;
 /** The lights of the streets seen from above, one texel for 3 m: the root of their colour, and how high they hang. */
 const lightMap = (): THREE.DataTexture => {
   const map = new THREE.DataTexture(new Uint8Array(WIDE * WIDE * 4), WIDE, WIDE, THREE.RGBAFormat);
-  return Object.assign(map, { magFilter: THREE.LinearFilter, minFilter: THREE.LinearMipmapLinearFilter, generateMipmaps: true, needsUpdate: true, clone: () => map });
+  return Object.assign(map, {
+    magFilter: THREE.LinearFilter,
+    minFilter: THREE.LinearMipmapLinearFilter,
+    generateMipmaps: true,
+    needsUpdate: true,
+    clone: () => map,
+  });
 };
-export const glow = lightMap(), streetGlow = lightMap();
+export const glow = lightMap(),
+  streetGlow = lightMap();
 /** x, y: the corner of that picture, z: one metre of it, w: how much the lamps of an ordinary street shine on what stands in it, 0 by day and in the neon city, which has its own light. It is a record because three copies a plain number into each material when it is compiled. */
-export const uNeonMap = { value: glow }, uNeonBox = { value: { x: 0, y: 0, z: 1 / (WIDE * TEXEL), w: 0 } };
+export const uNeonMap = { value: glow },
+  uNeonBox = { value: { x: 0, y: 0, z: 1 / (WIDE * TEXEL), w: 0 } };
 /** The reflection in the wet ground (see mirror.ts), and one pixel of the picture as a share of it; z: whether there is one. */
-export const pond: { value: THREE.Texture | null } = { value: null }, pondAt = { value: { x: 0, y: 0, z: 0, w: 0 } };
+export const pond: { value: THREE.Texture | null } = { value: null },
+  pondAt = { value: { x: 0, y: 0, z: 0, w: 0 } };
 /** A ground that the rain makes a mirror: give the material WET as defines and WETTED as uniforms. */
-export const WET = { STANDARD: "", WETGROUND: "" }, WETTED = { uPond: pond, uPondAt: pondAt };
-export const uNeonEnds = { value: new THREE.Vector2() }, uNeonFull = { value: new THREE.Vector4() };
+export const WET = { STANDARD: "", WETGROUND: "" },
+  WETTED = { uPond: pond, uPondAt: pondAt };
+export const uNeonEnds = { value: new THREE.Vector2() },
+  uNeonFull = { value: new THREE.Vector4() };
 export const neonWaveUniforms = { uFront, uNeon, uNeonEnds, uNeonFull };
 export const uStreetBox = { value: new THREE.Vector4(0, 0, 1 / (WIDE * TEXEL), 0) };
 export const neons = { ...neonWaveUniforms, uNeonMap, uNeonBox, uStreetBox, uStreetMap: { value: streetGlow } };
@@ -26,7 +41,8 @@ export const neonWave = (): boolean => uFront.value.w !== 0 && uNeonEnds.value.x
 export const neonStrength = (x: number, y: number, channel: "x" | "w"): number => {
   if (!uFront.value.w) return uNeon.value[channel];
   const { x: from, y: to } = uNeonEnds.value;
-  const edge = uFront.value, share = THREE.MathUtils.smoothstep(edge.z - Math.hypot(x - edge.x, y - edge.y), 0, blend);
+  const edge = uFront.value,
+    share = THREE.MathUtils.smoothstep(edge.z - Math.hypot(x - edge.x, y - edge.y), 0, blend);
   return uNeonFull.value[channel] * THREE.MathUtils.lerp(from, to, share);
 };
 export const neonField = `${waveField}
@@ -35,7 +51,10 @@ vec4 neonHere(vec2 p) {
   if (uFront.w == 0.0) return uNeon;
   return uNeonFull * cityMix(p, vec3(0.0, uNeonEnds));
 }`;
-const vec = (c: string) => { const { r, g, b } = new THREE.Color(c); return `vec3(${[r, g, b].map((v) => v.toFixed(4)).join(", ")})`; };
+const vec = (c: string) => {
+  const { r, g, b } = new THREE.Color(c);
+  return `vec3(${[r, g, b].map((v) => v.toFixed(4)).join(", ")})`;
+};
 const hues = `vec3 hueOf(float k) { int n = int(mod(k, ${look.colours.length}.0) + 0.01); ${look.colours.map((c, k) => `if (n == ${k}) return ${vec(c)};`).join(" ")} return vec3(1.0); }`;
 /** The air of the neon city between the eye and a tower: thick and lit from below at the foot, a cloud round the highest tops. */
 export const AIR = `vec3 neonAir(vec3 c, vec3 at) {
@@ -46,7 +65,8 @@ export const AIR = `vec3 neonAir(vec3 c, vec3 at) {
 }
 `;
 export const install = (): void => {
-  for (const s of [THREE.ShaderLib.standard, THREE.ShaderLib.physical, THREE.ShaderLib.lambert]) Object.assign(s.uniforms, neons);
+  for (const s of [THREE.ShaderLib.standard, THREE.ShaderLib.physical, THREE.ShaderLib.lambert])
+    Object.assign(s.uniforms, neons);
   THREE.ShaderChunk.common += `
 ${neonField}
 uniform vec4 uNeonBox; uniform sampler2D uNeonMap; uniform vec4 uStreetBox; uniform sampler2D uStreetMap;

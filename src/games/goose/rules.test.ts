@@ -17,7 +17,10 @@ test("a goose eats, browses, bolts when rushed or jumped beside, and comes back 
   const following = nextBird(eating, eating.until, 1, 0, false, true, false);
   assert.equal(following.mood, "following");
   assert.equal(nextBird(following, 2, 1, 0, false, true, true).mood, "browsing");
-  for (const [pace, jump] of [[trial.sprint, false], [0, true]] as const) {
+  for (const [pace, jump] of [
+    [trial.sprint, false],
+    [0, true],
+  ] as const) {
     const fleeing = nextBird(following, 3, 1, pace, jump, true, false);
     assert.equal(fleeing.mood, "fleeing");
     assert.equal(nextBird(fleeing, 3.1, 1, 0, false, true, false), fleeing);

@@ -3,5 +3,7 @@
 #MISE depends=["deps"]
 set -euo pipefail
 npx biome format .
-ruff format --check --quiet . || { ruff format --check .; exit 1; }
+ruff format --check --quiet . || {
+  ruff format --check .; exit 1
+}
 git ls-files '*.sh' mise-tasks | xargs shfmt -i 2 -ci -d

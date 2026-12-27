@@ -36,7 +36,9 @@ def plain(made, region, seed=0, palette=None, shade=1.0, slot=mesh.ROUGH, buried
     a = np.random.default_rng(seed)
 
     def tone(x, y, _):
-        soiled = shade * gothic.stains(x, y, np.random.default_rng(a.bit_generator.seed_seq)) * (wet(x, y) if wet else 1.0)
+        soiled = (
+            shade * gothic.stains(x, y, np.random.default_rng(a.bit_generator.seed_seq)) * (wet(x, y) if wet else 1.0)
+        )
         return np.clip(own * np.reshape(soiled, (-1, 1)), 0, 1)
 
     return made.sheet(COURSED, mesh.corners(cells(region, STEP))[0], 0.0, tone)

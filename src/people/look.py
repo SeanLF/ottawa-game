@@ -16,9 +16,16 @@ held = slot(SPLAT)
 signal.alarm(80)
 wide, tall, *jobs = sys.argv[1:]
 with sync_playwright() as p:
-    b = p.chromium.launch(headless=True, executable_path="/Users/sean/Library/Caches/ms-playwright/chromium_headless_shell-1259/chrome-headless-shell-mac-arm64/chrome-headless-shell", args=["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"])
+    b = p.chromium.launch(
+        headless=True,
+        executable_path="/Users/sean/Library/Caches/ms-playwright/chromium_headless_shell-1259/chrome-headless-shell-mac-arm64/chrome-headless-shell",
+        args=["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"],
+    )
     g = b.new_page(viewport={"width": int(wide), "height": int(tall)})
-    g.on("console", lambda m: print(m.type, m.text[:900]) if m.type in ("error", "warning") and "GPU stall" not in m.text else None)
+    g.on(
+        "console",
+        lambda m: print(m.type, m.text[:900]) if m.type in ("error", "warning") and "GPU stall" not in m.text else None,
+    )
     g.on("pageerror", lambda e: print("ERROR", str(e)[:600]))
     g.route("**/raw3d/**", lambda r: r.fulfill(path=RAW / r.request.url.split("/raw3d/")[1]))
     g.route("**/draco/**", lambda r: r.fulfill(path=DRACO / r.request.url.split("/draco/")[1]))

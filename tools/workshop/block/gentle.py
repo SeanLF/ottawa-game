@@ -14,7 +14,10 @@ def his():
         except ValueError:
             continue
         if d.get("browser") == "safari" and d.get("still") is False and d.get("driven") is False:
-            return d["fps"], (datetime.datetime.now(datetime.timezone.utc) - datetime.datetime.fromisoformat(d["at"].replace("Z", "+00:00"))).total_seconds()
+            return d["fps"], (
+                datetime.datetime.now(datetime.timezone.utc)
+                - datetime.datetime.fromisoformat(d["at"].replace("Z", "+00:00"))
+            ).total_seconds()
     return 60, 1e9
 
 

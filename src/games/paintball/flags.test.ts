@@ -2,8 +2,10 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { flags, holdFlag, type Contestant } from "./flags.ts";
 
-const flag = { x: 0, y: 0 }, rules = { radius: 12, capture: 20, places: 3 };
-const blue: Contestant = { x: 12, y: 0, team: 0, alive: true }, orange: Contestant = { x: 0, y: 0, team: 1, alive: true };
+const flag = { x: 0, y: 0 },
+  rules = { radius: 12, capture: 20, places: 3 };
+const blue: Contestant = { x: 12, y: 0, team: 0, alive: true },
+  orange: Contestant = { x: 0, y: 0, team: 1, alive: true };
 test("only living players within twelve metres count; a tie breaks the hold", () => {
   const first = holdFlag(flags(), flag, [blue, { ...orange, x: 12.01 }, { ...orange, alive: false }], 19, rules);
   assert.equal(first.held, 19);

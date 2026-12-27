@@ -2,7 +2,11 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { turfOf } from "./turf.ts";
 
-const FINE = 255 / 32, open = () => new Uint8Array(16).fill(80), even = (red: number) => new Uint8Array(64).fill(red), flat = (red: number) => new Uint8Array(16).fill(red), metres = (m: number, per: number) => Math.round((m / per + 0.50196) * 255);
+const FINE = 255 / 32,
+  open = () => new Uint8Array(16).fill(80),
+  even = (red: number) => new Uint8Array(64).fill(red),
+  flat = (red: number) => new Uint8Array(16).fill(red),
+  metres = (m: number, per: number) => Math.round((m / per + 0.50196) * 255);
 
 test("no grass on a paved square, though the map of ways calls it open ground", () => {
   assert.ok(turfOf(open(), flat(255), even(0), FINE).every((room) => room === 0));

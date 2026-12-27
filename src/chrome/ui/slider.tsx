@@ -1,6 +1,6 @@
-import { Slider as SliderPrimitive } from "@base-ui/react/slider"
-import { cn } from "cn"
-import type { ReactNode } from "react"
+import { Slider as SliderPrimitive } from "@base-ui/react/slider";
+import { cn } from "cn";
+import type { ReactNode } from "react";
 
 function Slider({
   className,
@@ -12,11 +12,7 @@ function Slider({
   thumb,
   ...props
 }: SliderPrimitive.Root.Props & { track?: string; thumb?: ReactNode }) {
-  const _values = Array.isArray(value)
-    ? value
-    : Array.isArray(defaultValue)
-      ? defaultValue
-      : [min, max]
+  const _values = Array.isArray(value) ? value : Array.isArray(defaultValue) ? defaultValue : [min, max];
 
   return (
     <SliderPrimitive.Root
@@ -35,21 +31,25 @@ function Slider({
           style={{ background: track }}
           className="relative grow overflow-hidden rounded-full bg-muted select-none data-horizontal:h-1.25 data-horizontal:w-full data-vertical:h-full data-vertical:w-1"
         >
-          {!track && <SliderPrimitive.Indicator
-            data-slot="slider-range"
-            className="bg-primary select-none data-horizontal:h-full data-vertical:w-full"
-          />}
+          {!track && (
+            <SliderPrimitive.Indicator
+              data-slot="slider-range"
+              className="bg-primary select-none data-horizontal:h-full data-vertical:w-full"
+            />
+          )}
         </SliderPrimitive.Track>
         {Array.from({ length: _values.length }, (_, index) => (
           <SliderPrimitive.Thumb
             data-slot="slider-thumb"
             key={index}
             className="relative grid size-6 place-items-center shrink-0 rounded-full bg-(--knob) shadow-lift ring-ring/50 transition-[color,box-shadow] select-none after:absolute after:-inset-2 hover:ring-3 has-focus-visible:shadow-aim focus-visible:outline-hidden active:ring-3 disabled:pointer-events-none disabled:opacity-50"
-          >{thumb}</SliderPrimitive.Thumb>
+          >
+            {thumb}
+          </SliderPrimitive.Thumb>
         ))}
       </SliderPrimitive.Control>
     </SliderPrimitive.Root>
-  )
+  );
 }
 
-export { Slider }
+export { Slider };

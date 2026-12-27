@@ -1,6 +1,25 @@
-export interface Lists { position: Float32Array; how?: Float32Array; who?: Float32Array; tell?: Float32Array; rest?: Float32Array; color?: Float32Array; look?: Float32Array }
-const DREAMT = 1.5, LATER = 7.5, DYED = -0.5, BYTE = 255, GAMMA = 2.2;
-const BRICKS = [[0.33, 0.16, 0.11], [0.40, 0.24, 0.17], [0.46, 0.41, 0.34], [0.36, 0.34, 0.32], [0.52, 0.48, 0.41], [0.29, 0.19, 0.15]] as const;
+export interface Lists {
+  position: Float32Array;
+  how?: Float32Array;
+  who?: Float32Array;
+  tell?: Float32Array;
+  rest?: Float32Array;
+  color?: Float32Array;
+  look?: Float32Array;
+}
+const DREAMT = 1.5,
+  LATER = 7.5,
+  DYED = -0.5,
+  BYTE = 255,
+  GAMMA = 2.2;
+const BRICKS = [
+  [0.33, 0.16, 0.11],
+  [0.4, 0.24, 0.17],
+  [0.46, 0.41, 0.34],
+  [0.36, 0.34, 0.32],
+  [0.52, 0.48, 0.41],
+  [0.29, 0.19, 0.15],
+] as const;
 export const shown = ({ who, tell }: Lists, corner: number): boolean => {
   if (who) return who[corner * 4 + 1] - (who[corner * 4 + 1] >= LATER ? 8 : 0) <= DREAMT;
   if (!tell) return true;
@@ -21,6 +40,7 @@ export const wallTint = (seed: number, paint: number): readonly number[] => {
 export const twoSided = (index: Uint32Array, corners: number): Uint32Array<ArrayBuffer> => {
   const both = new Uint32Array(index.length * 2);
   both.set(index);
-  for (let k = 0; k < index.length; k += 3) both.set([index[k] + corners, index[k + 2] + corners, index[k + 1] + corners], index.length + k);
+  for (let k = 0; k < index.length; k += 3)
+    both.set([index[k] + corners, index[k + 2] + corners, index[k + 1] + corners], index.length + k);
   return both;
 };

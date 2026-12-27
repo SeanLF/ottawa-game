@@ -1,25 +1,54 @@
-import { aside } from "../news";
+import { aside } from "../page/news";
 import type { Asked, Change, City } from "./records";
 import type { Fate } from "./outbox";
 import { evolve, nothing } from "./records";
-import { PUBLIC } from "../ways.ts";
+import { PUBLIC } from "../core/ways.ts";
 
-const AGAIN = 5000, QUIET = 40000, CLOSED = 2, REFUSED = 422, ears = new Set<(now: City, old: City, whole: boolean) => void>();
-let city = nothing, hush = (): void => {};
-const take = (next: City, whole = false): void => { const old = city; city = next; ears.forEach((f) => { f(next, old, whole); }); };
-const post = (path: string, type: string, body: BodyInit) => fetch(path, { method: "POST", headers: { "content-type": type }, body });
+const AGAIN = 5000,
+  QUIET = 40000,
+  CLOSED = 2,
+  REFUSED = 422,
+  ears = new Set<(now: City, old: City, whole: boolean) => void>();
+let city = nothing,
+  hush = (): void => {};
+const take = (next: City, whole = false): void => {
+  const old = city;
+  city = next;
+  ears.forEach((f) => {
+    f(next, old, whole);
+  });
+};
+const post = (path: string, type: string, body: BodyInit) =>
+  fetch(path, { method: "POST", headers: { "content-type": type }, body });
 export const live = {
   get: (): City => city,
-  on: (f: (now: City, old: City, whole: boolean) => void) => { ears.add(f); return () => { ears.delete(f); }; },
+  on: (f: (now: City, old: City, whole: boolean) => void) => {
+    ears.add(f);
+    return () => {
+      ears.delete(f);
+    };
+  },
   follow: (): void => {
     if (PUBLIC) return;
     hush();
-    const line = new EventSource(aside("/city/news", location)), guard = setInterval(() => { if (line.readyState === CLOSED || performance.now() - heard > QUIET) live.follow(); }, AGAIN);
+    const line = new EventSource(aside("/city/news", location)),
+      guard = setInterval(() => {
+        if (line.readyState === CLOSED || performance.now() - heard > QUIET) live.follow();
+      }, AGAIN);
     let heard = performance.now();
-    hush = () => { clearInterval(guard); line.close(); };
-    for (const name of ["city", "change", "here"]) line.addEventListener(name, () => { heard = performance.now(); });
+    hush = () => {
+      clearInterval(guard);
+      line.close();
+    };
+    for (const name of ["city", "change", "here"])
+      line.addEventListener(name, () => {
+        heard = performance.now();
+      });
     line.addEventListener("city", (e) => take({ ...nothing, ...(JSON.parse(e.data) as City) }, true));
-    line.addEventListener("change", (e) => { const c = JSON.parse(e.data) as Change; if (c.kind in city) take(evolve(city, c)); });
+    line.addEventListener("change", (e) => {
+      const c = JSON.parse(e.data) as Change;
+      if (c.kind in city) take(evolve(city, c));
+    });
   },
   send: async (asked: Asked): Promise<Fate> => {
     if (PUBLIC) return "refused";

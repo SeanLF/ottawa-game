@@ -2,8 +2,13 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { felt, type Flight, flown, grenades, hidden, thrown } from "./grenades.ts";
 
-const flat = () => 0, open = () => false;
-const flies = (wall: (x: number, y: number) => boolean, dt = 1 / 60): Flight => { let f = thrown(0, 0, 1.6, [1, 0, 0]); while (f.age < grenades.fuse - 1e-6) f = flown(f, dt, flat, wall); return f; };
+const flat = () => 0,
+  open = () => false;
+const flies = (wall: (x: number, y: number) => boolean, dt = 1 / 60): Flight => {
+  let f = thrown(0, 0, 1.6, [1, 0, 0]);
+  while (f.age < grenades.fuse - 1e-6) f = flown(f, dt, flat, wall);
+  return f;
+};
 test("thrown level it lies on the ground when it goes off, well outside of what hurts him", () => {
   const end = flies(open);
   assert.ok(end.z < 0.4 && end.x > grenades.reaches && end.x < 25, JSON.stringify(end));
@@ -21,5 +26,8 @@ test("near it everybody goes down, at the edge nobody feels it, and in between i
 });
 test("a wall covers whoever stands behind it", () => {
   const wall = (x: number) => x > 2 && x < 2.6;
-  assert.deepEqual([hidden({ x: 0, y: 0 }, { x: 5, y: 0 }, wall), hidden({ x: 0, y: 0 }, { x: 1.5, y: 0 }, wall)], [true, false]);
+  assert.deepEqual(
+    [hidden({ x: 0, y: 0 }, { x: 5, y: 0 }, wall), hidden({ x: 0, y: 0 }, { x: 1.5, y: 0 }, wall)],
+    [true, false],
+  );
 });

@@ -8,9 +8,17 @@ from PIL import Image
 
 RAW, OUT, SIDE, EVEN, WHITE, PEAK = Path(sys.argv[1]), Path(__file__).parent, 1024, 40, 0.42, 6.0
 SETS = {
-    "brick": "market/red_bricks_04", "ashlar": "market/stone_wall_05", "rubble": "market/stone_brick_wall_001", "render": "market/painted_plaster_wall",
-    "boards": "market/weathered_plank_siding", "slate": "market/roof_slates_03", "asphalt": "market/asphalt_02",
-    "flags": "paving/rock_tile_floor", "cobbles": "paving/cobblestone_floor_08", "fans": "paving/floor_pattern_02", "herringbone": "paving/herringbone_brick_03",
+    "brick": "market/red_bricks_04",
+    "ashlar": "market/stone_wall_05",
+    "rubble": "market/stone_brick_wall_001",
+    "render": "market/painted_plaster_wall",
+    "boards": "market/weathered_plank_siding",
+    "slate": "market/roof_slates_03",
+    "asphalt": "market/asphalt_02",
+    "flags": "paving/rock_tile_floor",
+    "cobbles": "paving/cobblestone_floor_08",
+    "fans": "paving/floor_pattern_02",
+    "herringbone": "paving/herringbone_brick_03",
 }
 SKIES = {"noon": "market/kloofendal_48d_partly_cloudy_puresky", "evening": "market/qwantani_late_afternoon_puresky"}
 
@@ -34,7 +42,9 @@ def spread(a, sigma):
 
 
 def save(a, name, quality):
-    Image.fromarray((np.clip(a, 0, 1) * 255 + 0.5).astype(np.uint8)).save(OUT / f"{name}.webp", quality=quality, method=6)
+    Image.fromarray((np.clip(a, 0, 1) * 255 + 0.5).astype(np.uint8)).save(
+        OUT / f"{name}.webp", quality=quality, method=6
+    )
 
 
 def skin(name, folder):
@@ -87,7 +97,8 @@ def sky(name, folder):
     sun = np.where((light > PEAK)[..., None], v, 0)
     rest = np.where((light > PEAK)[..., None], v * (PEAK / np.maximum(light, 1e-6))[..., None], v)
     told = {
-        "turn": round(float((x + 0.5) / wide), 5), "up": round(float(np.degrees(up[y])), 2),
+        "turn": round(float((x + 0.5) / wide), 5),
+        "up": round(float(np.degrees(up[y])), 2),
         "sun": [round(float(c), 3) for c in (sun * solid).sum((0, 1))],
         "sky": [round(float(c), 4) for c in (rest * solid * np.maximum(np.sin(up), 0)[:, None, None]).sum((0, 1))],
     }

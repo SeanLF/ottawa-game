@@ -19,7 +19,8 @@ test("a bell counts the hour when the clock goes over it, and is silent when som
   assert.equal(struck(15.01, 14.99), 0);
 });
 test("a bird calls in its months and hours only, most in the first two hours, and less in the rain", () => {
-  const robin = { months: [5], hours: [4, 21], every: 10 }, at = { hour: 12, month: 5, rain: 0 };
+  const robin = { months: [5], hours: [4, 21], every: 10 },
+    at = { hour: 12, month: 5, rain: 0 };
   assert.equal(calls(robin, at, 1), 0.1);
   assert.equal(calls(robin, { ...at, month: 1 }, 1), 0);
   assert.equal(calls(robin, { ...at, hour: 2 }, 1), 0);

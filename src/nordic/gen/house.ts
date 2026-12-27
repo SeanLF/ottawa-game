@@ -1,33 +1,33 @@
-import type { House } from './style.ts';
-import type { Unit } from './chain.ts';
-import type { Arch } from './arch-plan.ts';
-import type { Hung } from './signs.ts';
-import type { Site, Hole, Placed } from './site.ts';
-import type { Opening, Layout } from './js/facade.js';
-import type { Kit } from './kit.ts';
-import { Mesh } from './mesh.ts';
-import { fittingsOf, spotOf } from './fittings.ts';
-import type { Fittings } from './fittings.ts';
-import { roofOf, sideFrame, wallTop, heightAt, sawLights, addRoof } from './roof.ts';
-import { dormersOf } from './dormers.ts';
-import { bandsOf, addWall } from './walls.ts';
-import type { Spot, Frame } from './mesh.ts';
-import { addTimber } from './timber.ts';
-import { addArch } from './arch.ts';
-import type { Roof } from './roof.ts';
-import { takenBy, loftsOf, raised, addJetties, addOrnament } from './ornament.ts';
-import { openings, fasciasOf } from './js/facade.js';
-import { rounded, fitted } from './kit.ts';
-import { isWooden, addHead, addCourses, addQuoins, addDownpipe } from './trim.ts';
-import { hexOf, surroundOf, trimSlot, tintOf, shaded, colour, STONE, ROOF_SLOT, wallSlot } from './slots.ts';
-import { DRESSED } from './ornament-pieces.ts';
-import { addShopfront, addSign } from './shop.ts';
-import { addLoggias } from './loggia.ts';
-import type { Dormer } from './dormers.ts';
-import { DORMER } from './trim-pieces.ts';
-import { addCornice } from './cornice.ts';
-import { addStands, addHut, addYard, addStacks } from './rooftop.ts';
-import { FELTED, addFelt } from './felt.ts';
+import type { House } from "./style.ts";
+import type { Unit } from "./chain.ts";
+import type { Arch } from "./arch-plan.ts";
+import type { Hung } from "./signs.ts";
+import type { Site, Hole, Placed } from "./site.ts";
+import type { Opening, Layout } from "./js/facade.js";
+import type { Kit } from "./kit.ts";
+import { Mesh } from "./mesh.ts";
+import { fittingsOf, spotOf } from "./fittings.ts";
+import type { Fittings } from "./fittings.ts";
+import { roofOf, sideFrame, wallTop, heightAt, sawLights, addRoof } from "./roof.ts";
+import { dormersOf } from "./dormers.ts";
+import { bandsOf, addWall } from "./walls.ts";
+import type { Spot, Frame } from "./mesh.ts";
+import { addTimber } from "./timber.ts";
+import { addArch } from "./arch.ts";
+import type { Roof } from "./roof.ts";
+import { takenBy, loftsOf, raised, addJetties, addOrnament } from "./ornament.ts";
+import { openings, fasciasOf } from "./js/facade.js";
+import { rounded, fitted } from "./kit.ts";
+import { isWooden, addHead, addCourses, addQuoins, addDownpipe } from "./trim.ts";
+import { hexOf, surroundOf, trimSlot, tintOf, shaded, colour, STONE, ROOF_SLOT, wallSlot } from "./slots.ts";
+import { DRESSED } from "./ornament-pieces.ts";
+import { addShopfront, addSign } from "./shop.ts";
+import { addLoggias } from "./loggia.ts";
+import type { Dormer } from "./dormers.ts";
+import { DORMER } from "./trim-pieces.ts";
+import { addCornice } from "./cornice.ts";
+import { addStands, addHut, addYard, addStacks } from "./rooftop.ts";
+import { FELTED, addFelt } from "./felt.ts";
 
 type Built = { mesh: Mesh; placed: Placed[] };
 type Plot = {
@@ -44,16 +44,16 @@ type Plot = {
   ground?: (site: Site) => { holes: Hole[]; taken: (o: Opening) => boolean };
   walled?: (site: Site, holes: Hole[]) => void;
 };
-const DARK = '#34383a';
-const WHITE_PAINT = '#ffffff';
-const CHIMNEY = '#7a4a3a';
-const POT = '#a5694a';
+const DARK = "#34383a";
+const WHITE_PAINT = "#ffffff";
+const CHIMNEY = "#7a4a3a";
+const POT = "#a5694a";
 export const MOST = 1500;
 const PLAINER = [2, 1, 3, 0];
 const STEP = 0.17;
 const OVER_STREET = 0.25;
 const LEAST_WINDOW = 0.6;
-const WOODEN = new Set(['clapboard', 'board', 'timber', 'metal', 'glass']);
+const WOODEN = new Set(["clapboard", "board", "timber", "metal", "glass"]);
 const CLOTH_STEP = 0.4;
 const PANE = -0.072;
 const depthOf = (b: Layout) => (WOODEN.has(b.walls.body) ? 0.12 : 0.18);
@@ -61,10 +61,10 @@ const trimOf = ({ colours: { trim } }: Layout) => {
   const slot = trimSlot(trim);
   return { slot, tint: hexOf(tintOf(slot, trim)) };
 };
-const sillOf = ({ colours: { trim } }: Layout) => ({ slot: 'cut_stone', tint: hexOf(surroundOf(trim)) }) as const;
+const sillOf = ({ colours: { trim } }: Layout) => ({ slot: "cut_stone", tint: hexOf(surroundOf(trim)) }) as const;
 const stepsOf = (b: Layout) => {
   const { slot, tint } = trimOf(b);
-  return slot === 'cut_stone' ? tint : hexOf(tintOf('cut_stone', STONE));
+  return slot === "cut_stone" ? tint : hexOf(tintOf("cut_stone", STONE));
 };
 const holeAt = ({ u, width: w }: Opening, y: number, h: number, rest: Partial<Hole> = {}): Hole => ({
   u: [u - rounded(w) / 2, u + rounded(w) / 2],
@@ -79,30 +79,30 @@ function addWindow(site: Site, o: Opening): Hole | null {
   const y = Math.max(o.y, street(o.u, 0.1) + OVER_STREET);
   const [w, h] = [rounded(o.width), rounded(o.y + o.height - y)];
   if (h < LEAST_WINDOW) return null;
-  const blind = o.kind === 'blind';
-  const surround = b.style && !blind && !isWooden(site.wallAt(y).slot) && !b.style.shutters ? b.style.surround : 'none';
-  const dressed = surround !== 'none' && w >= LEAST_WINDOW;
+  const blind = o.kind === "blind";
+  const surround = b.style && !blind && !isWooden(site.wallAt(y).slot) && !b.style.shutters ? b.style.surround : "none";
+  const dressed = surround !== "none" && w >= LEAST_WINDOW;
   const head = dressed ? { deep: 0 } : blind && isWooden(site.wallAt(y).slot) ? {} : addHead(site, o.u, [y, y + h], w);
   const trim = b.style && !isWooden(site.wallAt(y).slot) ? sillOf(b) : trimOf(b);
   if (dressed) {
     const stone = hexOf(surroundOf(b.colours.trim));
     put(kit.dressing(w, h, surround), [o.u, y, 0], stone);
-    put(kit.sill(rounded(w + 2 * DRESSED[surround] - 0.1), 'cut_stone'), [o.u, y, 0], stone);
+    put(kit.sill(rounded(w + 2 * DRESSED[surround] - 0.1), "cut_stone"), [o.u, y, 0], stone);
   } else if (head.deep !== 0) put(kit.sill(w, trim.slot), [o.u, y, 0], trim.tint);
   if (blind) return holeAt(o, y, h, { deep: 0.08, back: true, ...head });
   const deep = plain ? 0 : depthOf(b);
-  const old = site.fittings.sashes[side] === 'trim' ? hexOf(shaded(colour(b.colours.trim), 0.85)) : DARK;
+  const old = site.fittings.sashes[side] === "trim" ? hexOf(shaded(colour(b.colours.trim), 0.85)) : DARK;
   const paint = b.style ? hexOf(colour(b.style.sash)) : old;
-  const front = b.sides[side].face === 'front';
+  const front = b.sides[side].face === "front";
   const clear = front && site.clear;
   put(kit.window(b.window.kind, w, h, b.window.bars, clear), [o.u, y, -deep], paint);
   if (clear)
-    put('pane_upper', [o.u, y + 0.03, PANE - deep], WHITE_PAINT, { kind: 'upper', scale: [w - 0.08, h - 0.06, 1] });
+    put("pane_upper", [o.u, y + 0.03, PANE - deep], WHITE_PAINT, { kind: "upper", scale: [w - 0.08, h - 0.06, 1] });
   const { curtain, cloth, size, lamp } = site.fittings.rooms[spotOf(side, o)];
   if (clear && lamp) put(kit.pendant(), [o.u, y + h - 0.5, -deep - 0.75], WHITE_PAINT);
   if (curtain) {
     const [[cw, sx], [ch, sy]] = [w, h].map((v) => fitted(v, CLOTH_STEP));
-    put(kit.curtain(cw, ch, curtain, size), [o.u, y, -deep], hexOf(tintOf('curtain', cloth)), {
+    put(kit.curtain(cw, ch, curtain, size), [o.u, y, -deep], hexOf(tintOf("curtain", cloth)), {
       scale: [sx, sy, 1],
     });
   }
@@ -110,7 +110,7 @@ function addWindow(site: Site, o: Opening): Hole | null {
 }
 function addDoor({ b, side, kit, street, put, fittings }: Site, o: Opening): Hole {
   const floor = street(o.u, 0.4);
-  const y = b.use === 'home' ? Math.max(o.y, floor + 0.03) : floor + 0.02;
+  const y = b.use === "home" ? Math.max(o.y, floor + 0.03) : floor + 0.02;
   const [w, h] = [rounded(o.width), rounded(Math.min(o.height, b.ground - 0.2 - y))];
   const climb = y - floor;
   const steps = Math.max(1, Math.round(climb / STEP));
@@ -134,20 +134,20 @@ function openingsIn(site: Site, roof: Roof, trading: number, taken: (o: Opening)
   const rankOf = (shop: number | undefined) => {
     const known = b.sides.flatMap((_, s) =>
       openings(b, s)
-        .filter((o) => o.kind === 'shopfront' && o.shop === shop)
+        .filter((o) => o.kind === "shopfront" && o.shop === shop)
         .flatMap((o) => fascias.filter((f) => f.side === s && Math.abs(f.u - o.u) < 1e-6)),
     );
     return known[0]?.rank ?? 0;
   };
   const inFront = (door: Opening, front: Opening) => Math.abs(door.u - front.u) < front.width / 2;
-  const fronts = all.filter(({ kind }) => kind === 'shopfront');
+  const fronts = all.filter(({ kind }) => kind === "shopfront");
   return [
     ...all.flatMap((o): (Hole | null)[] => {
-      if (o.kind === 'window' || o.kind === 'attic' || o.kind === 'blind') return [addWindow(site, o)];
-      if (o.kind === 'gate') return [addGate(site, o)];
-      if (o.kind === 'door') return fronts.some((front) => inFront(o, front)) ? [] : [addDoor(site, o)];
-      if (o.kind !== 'shopfront') return [];
-      const door = all.find((d) => d.kind === 'door' && inFront(d, o));
+      if (o.kind === "window" || o.kind === "attic" || o.kind === "blind") return [addWindow(site, o)];
+      if (o.kind === "gate") return [addGate(site, o)];
+      if (o.kind === "door") return fronts.some((front) => inFront(o, front)) ? [] : [addDoor(site, o)];
+      if (o.kind !== "shopfront") return [];
+      const door = all.find((d) => d.kind === "door" && inFront(d, o));
       const rank = rankOf(o.shop);
       return [addShopfront(site, o, door, rank, rank < trading)];
     }),
@@ -157,24 +157,24 @@ function openingsIn(site: Site, roof: Roof, trading: number, taken: (o: Opening)
 function addTopper(site: Site, roof: Roof, fabric: string) {
   const { b, mesh, kit, put } = site;
   const { x, z, width: w, depth: d, height: h, masonry } = b.topper;
-  if (!h || (b.roof.kind === 'saw' && !masonry)) return;
+  if (!h || (b.roof.kind === "saw" && !masonry)) return;
   const buried = roof.slopes.length ? 0.7 : 0;
   const foot = heightAt(b, roof, x, z) - buried;
   if (!masonry) return addHut(site, foot, fabric);
   const top = foot + h + buried;
   const frame: Frame = { at: [x, 0, z], u: [-1, 0, 0], out: [0, 0, -1] };
-  const tint = tintOf('brick_red', CHIMNEY);
-  mesh.box('brick_red', tint, frame, [-w / 2, w / 2], [foot, top], [-d / 2, d / 2], 'fblr');
+  const tint = tintOf("brick_red", CHIMNEY);
+  mesh.box("brick_red", tint, frame, [-w / 2, w / 2], [foot, top], [-d / 2, d / 2], "fblr");
   const spot = [b.width / 2 - x, top, -b.depth / 2 - z] as const;
   put(kit.chimneyHead(w, d), spot, hexOf(tint));
-  put(kit.chimneyPots(site.fittings.roof.pots), spot, hexOf(tintOf('cut_stone', POT)));
+  put(kit.chimneyPots(site.fittings.roof.pots), spot, hexOf(tintOf("cut_stone", POT)));
 }
 function addDormer({ b, kit, put }: Site, { at, sill, height: h, out }: Dormer) {
   const trim = colour(b.colours.trim);
   const slot = ROOF_SLOT[b.roof.roofing];
   put(kit.dormer(h), [at, sill, out], b.style ? hexOf(colour(b.style.sash)) : hexOf(trim));
   put(kit.dormerRoof(slot), [at, sill + h + 0.12, out], hexOf(tintOf(slot, b.colours.roof)));
-  put(kit.window('sash', DORMER.half * 2, h, b.window.bars), [at, sill, out - 0.1], hexOf(shaded(trim, 0.85)));
+  put(kit.window("sash", DORMER.half * 2, h, b.window.bars), [at, sill, out - 0.1], hexOf(shaded(trim, 0.85)));
 }
 export function buildHouse(plot: Plot, kit: Kit): Built {
   const fittings = plot.b.fittings ?? fittingsOf(plot.b);
@@ -198,7 +198,7 @@ function builtWith(plot: Plot, fittings: Fittings, kit: Kit, thrifty: Set<number
       (_, k): Spot => [b.ground + k * b.storey, (k + 1) * jut],
     );
     const liftAt = (y: number) =>
-      y < b.eaves - 0.01 || b.roof.kind === 'facing' ? (lifts.findLast(([from]) => y >= from - 0.01)?.[1] ?? 0) : 0;
+      y < b.eaves - 0.01 || b.roof.kind === "facing" ? (lifts.findLast(([from]) => y >= from - 0.01)?.[1] ?? 0) : 0;
     const site: Site = {
       ...{ b, side, mesh, kit, frame, plain: thrifty.has(side), clear: plot.clear ?? false, fittings },
       street: (u, out) => street(side, u, out),
@@ -206,8 +206,8 @@ function builtWith(plot: Plot, fittings: Fittings, kit: Kit, thrifty: Set<number
       put: (name, [u, y, out], tint, more) =>
         placed.push({ mesh: name, side, at: [u, y, out > -0.5 ? out + liftAt(y) : out], tint, ...more }),
     };
-    const own = plot.fronts?.(site) ?? (b.sides[side].face === 'front' ? plot.ground?.(site) : null);
-    const grown = b.style?.timber && b.sides[side].face === 'front' ? addTimber(site) : null;
+    const own = plot.fronts?.(site) ?? (b.sides[side].face === "front" ? plot.ground?.(site) : null);
+    const grown = b.style?.timber && b.sides[side].face === "front" ? addTimber(site) : null;
     const taken = (o: Opening) => own?.taken(o) || grown?.taken(o) || way?.taken(o) || false;
     const way = plot.arch ? addArch(site, plot.arch) : null;
     const holes = [
@@ -241,11 +241,11 @@ function builtWith(plot: Plot, fittings: Fittings, kit: Kit, thrifty: Set<number
     }
     if (side === 1)
       for (const { u, y, out, width: w, height: h } of sawLights(b))
-        site.put(kit.window('factory', w, h, 0), [u, y, out - 0.05], DARK);
+        site.put(kit.window("factory", w, h, 0), [u, y, out - 0.05], DARK);
   }
   const slot = wallSlot(b.walls.top, b.colours.top, fabric);
   const bare = thrifty.size === PLAINER.length;
   addRoof(b, roof, mesh, dormers, { slot, tint: tintOf(slot, b.colours.top) }, bare);
-  if (!roof.slopes.length && b.roof.kind !== 'saw' && mesh.triangles < MOST - FELTED) addFelt(b, mesh, fittings.felt);
+  if (!roof.slopes.length && b.roof.kind !== "saw" && mesh.triangles < MOST - FELTED) addFelt(b, mesh, fittings.felt);
   return { mesh, placed };
 }

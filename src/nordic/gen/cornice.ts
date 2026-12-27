@@ -1,9 +1,9 @@
-import type { Site } from './site.ts';
-import type { Roof } from './roof.ts';
-import { trimSlot, tintOf, shaded, hexOf } from './slots.ts';
-import type { Spot } from './mesh.ts';
-import { COPING, eavesDrop } from './roof.ts';
-import { DENTILS, BRACKET } from './trim-pieces.ts';
+import type { Site } from "./site.ts";
+import type { Roof } from "./roof.ts";
+import { trimSlot, tintOf, shaded, hexOf } from "./slots.ts";
+import type { Spot } from "./mesh.ts";
+import { COPING, eavesDrop } from "./roof.ts";
+import { DENTILS, BRACKET } from "./trim-pieces.ts";
 
 const RICH = 0.2;
 const MANSARD = 0.32;
@@ -33,7 +33,7 @@ const crownOf = (o: number): Spot[] =>
       ];
 function ends(site: Site, level: (side: number) => boolean) {
   const [low, high] = neighbours(site.side).map(level);
-  return { mitre: [low ? 1 : 0, high ? 1 : 0] as Spot, caps: `${low ? '' : 'l'}${high ? '' : 'r'}` };
+  return { mitre: [low ? 1 : 0, high ? 1 : 0] as Spot, caps: `${low ? "" : "l"}${high ? "" : "r"}` };
 }
 function frieze(site: Site, y: number, tall: number, joined: (side: number) => boolean) {
   const { b, side, mesh, frame } = site;
@@ -59,13 +59,13 @@ function ornaments(site: Site, y: number, reach: number) {
   const { slot, tint } = trimOf(site);
   const paint = hexOf(shaded(tint, 0.92));
   const { width } = b.sides[side];
-  if (b.detail.cap === 'dentils') {
+  if (b.detail.cap === "dentils") {
     const run = DENTILS.count * DENTILS.pitch;
     const count = Math.max(1, Math.round(width / run));
     for (let k = 0; k < count; k++)
       put(kit.dentils(slot), [((k + 0.5) * width) / count, y, 0], paint, { scale: [width / count / run, 1, 1] });
   }
-  if (b.detail.cap !== 'brackets') return;
+  if (b.detail.cap !== "brackets") return;
   const deep = (reach - SOFFIT - 0.03) / BRACKET;
   if (deep < 0.3) return;
   const count = Math.max(1, Math.round((width - 2 * END) / PITCH));
@@ -79,18 +79,18 @@ function flat(site: Site, over: number[]) {
   const { slot, tint } = trimOf(site);
   const { mitre, caps } = ends(site, (s) => over[s] > 0);
   const profile = crownOf(o).map(([out, y]): Spot => [out, b.eaves + y]);
-  mesh.extrude(slot, tint, frame, profile, [0, width], '', mitre);
+  mesh.extrude(slot, tint, frame, profile, [0, width], "", mitre);
   if (o > 0.02) {
     const closed: Spot[] = [...profile, [0, b.eaves + COPING]];
-    if (caps.includes('l')) mesh.cap(slot, tint, frame, closed, 0, -1);
-    if (caps.includes('r')) mesh.cap(slot, tint, frame, closed, width, 1);
+    if (caps.includes("l")) mesh.cap(slot, tint, frame, closed, 0, -1);
+    if (caps.includes("r")) mesh.cap(slot, tint, frame, closed, width, 1);
   }
-  if (face !== 'front') return;
-  const joined = (s: number) => b.sides[s].face === 'front';
+  if (face !== "front") return;
+  const joined = (s: number) => b.sides[s].face === "front";
   if (o > RICH) {
     frieze(site, b.eaves, FRIEZE, joined);
     ornaments(site, b.eaves, o);
-  } else if (b.detail.cap === 'bands') {
+  } else if (b.detail.cap === "bands") {
     const wall = wallAt(b.eaves);
     const run = ends(site, joined);
     const y = b.eaves;
@@ -116,10 +116,10 @@ function flat(site: Site, over: number[]) {
 function eaves(site: Site, roof: Roof) {
   const { b, side, mesh, frame } = site;
   const { width, face } = b.sides[side];
-  const mansard = b.roof.kind === 'mansard';
+  const mansard = b.roof.kind === "mansard";
   const o = mansard ? MANSARD : roof.over[side];
   const soffit = b.eaves - (mansard ? 0 : eavesDrop(roof, side));
-  const wood = 'painted_wood';
+  const wood = "painted_wood";
   const paint = tintOf(wood, b.colours.trim);
   const round = (s: number) => roof.slopes.includes(s);
   const { mitre, caps } = ends(site, round);
@@ -137,7 +137,7 @@ function eaves(site: Site, roof: Roof) {
         [o, soffit],
       ],
       [0, width],
-      '',
+      "",
       mitre,
     );
     const end: Spot[] = [
@@ -145,10 +145,10 @@ function eaves(site: Site, roof: Roof) {
       [o, soffit],
       [0, b.eaves],
     ];
-    if (caps.includes('l')) mesh.cap(wood, paint, frame, end, 0, -1);
-    if (caps.includes('r')) mesh.cap(wood, paint, frame, end, width, 1);
+    if (caps.includes("l")) mesh.cap(wood, paint, frame, end, 0, -1);
+    if (caps.includes("r")) mesh.cap(wood, paint, frame, end, width, 1);
   }
-  if (face !== 'front') return;
+  if (face !== "front") return;
   if (!mansard) {
     const y = soffit + 0.03;
     const spread = neighbours(side).map((s) => (round(s) ? 0 : roof.over[s]));
@@ -168,18 +168,18 @@ function eaves(site: Site, roof: Roof) {
       mitre,
     );
   }
-  frieze(site, soffit, mansard ? FRIEZE : SHORT_FRIEZE, (s) => round(s) && b.sides[s].face === 'front');
+  frieze(site, soffit, mansard ? FRIEZE : SHORT_FRIEZE, (s) => round(s) && b.sides[s].face === "front");
   ornaments(site, soffit, o);
 }
 export function addCornice(site: Site, roof: Roof) {
-  if (site.b.roof.kind === 'saw') return;
+  if (site.b.roof.kind === "saw") return;
   if (!roof.slopes.length) flat(site, roof.over);
   else if (roof.slopes.includes(site.side)) eaves(site, roof);
 }
 export function underCornice({ b, side }: Site, roof: Roof) {
-  const mansard = b.roof.kind === 'mansard';
+  const mansard = b.roof.kind === "mansard";
   if (roof.slopes.includes(side)) return b.eaves - (mansard ? FRIEZE : eavesDrop(roof, side) + SHORT_FRIEZE);
   if (roof.slopes.length)
     return b.eaves - (mansard ? MANSARD : Math.max(...roof.slopes.map((s) => eavesDrop(roof, s))));
-  return b.eaves - (roof.over[side] > RICH ? FRIEZE : b.detail.cap === 'bands' ? 0.62 : 0.02);
+  return b.eaves - (roof.over[side] > RICH ? FRIEZE : b.detail.cap === "bands" ? 0.62 : 0.02);
 }

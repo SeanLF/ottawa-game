@@ -8,6 +8,19 @@ test("a shut door says what time it is and when it opens", () => {
   assert.equal(waitSays({ days: 3, hour: 10 }, 12), "It's 12:00. Wait 3 days until it opens at 10:00");
 });
 test("a film ends after midnight on the next day, and whoever sleeps wakes up at the next morning", () => {
-  assert.deepEqual([later(20, { hours: 2 }), later(23, { hours: 2.5 })], [{ days: 0, hour: 22 }, { days: 1, hour: 1.5 }]);
-  assert.deepEqual([later(22, { until: 7.5 }), later(2, { until: 7.5 }), later(7.5, { until: 7.5 })], [{ days: 1, hour: 7.5 }, { days: 0, hour: 7.5 }, { days: 1, hour: 7.5 }]);
+  assert.deepEqual(
+    [later(20, { hours: 2 }), later(23, { hours: 2.5 })],
+    [
+      { days: 0, hour: 22 },
+      { days: 1, hour: 1.5 },
+    ],
+  );
+  assert.deepEqual(
+    [later(22, { until: 7.5 }), later(2, { until: 7.5 }), later(7.5, { until: 7.5 })],
+    [
+      { days: 1, hour: 7.5 },
+      { days: 0, hour: 7.5 },
+      { days: 1, hour: 7.5 },
+    ],
+  );
 });

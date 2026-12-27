@@ -1,11 +1,14 @@
 import * as THREE from "three";
-import { patch } from "../core";
+import { patch } from "../core/core";
 import type { Run } from "./shore";
 import rules from "./shore.json" with { type: "json" };
 import { shallows, STRIDE } from "./shallows";
 import { TINT } from "./tint";
 
-export const RIVER = 0, CANAL = 1, LOCK = 2, POND = 3;
+export const RIVER = 0,
+  CANAL = 1,
+  LOCK = 2,
+  POND = 3;
 const vary = "varying vec4 vRest; varying vec4 vBank; varying vec2 vAt; varying float vDream;";
 const banks = `
 struct Seen { vec3 rgb; float hid; };
@@ -49,15 +52,27 @@ if (uSeason.x < 0.75) {
   reflectedLight.indirectSpecular = mix(reflectedLight.indirectSpecular * 1.15, b1.rgb * lit * fres * 1.5, b1.hid * (1.0 - ice)); reflectedLight.directSpecular *= 1.0 - 0.8 * b1.hid;
   if (uNight > 0.05) reflectedLight.indirectSpecular += lampsIn(vAt, ray1, way, vBank.xy) * uNight * (0.25 + fres * 2.2) * 0.55 * (1.0 - ice) * mix(0.6, 1.0, narrow);
 } else reflectedLight.indirectSpecular = min(reflectedLight.indirectSpecular, hemisphereLights[0].skyColor * 0.3);`;
-const material = patch(new THREE.MeshStandardMaterial({ roughness: 0.06, color: 0xffffff }), "water", "attribute vec4 rest; attribute vec4 bank; varying vec4 vRest; varying vec4 vBank; varying vec2 vAt; varying float vDream;", `vRest = rest; vBank = bank; vAt = vec2(position.x, -position.z); vDream = dreamAt(vAt); transformed.y -= step(3.5, rest.y) * (1.0 - vDream) * 0.5; if (rest.y > 1.5 && rest.y < 2.5) transformed.y -= smoothstep(0.35, 0.75, uSeason.x) * ${rules.gate.winter.toFixed(2)};`, `${vary} ${TINT} ${banks}`, {
-  color_fragment: colour,
-  roughnessmap_fragment: "roughnessFactor = mix(mix(0.05, 0.13, smoothstep(40.0, 400.0, away)), 0.30, ice);",
-  normal_fragment_maps: "normal = normalize(normal - (viewMatrix * vec4(lean.x, 0.0, -lean.y, 0.0)).xyz * step(uSeason.x, 0.75));",
-  lights_fragment_end: mirror,
-});
+const material = patch(
+  new THREE.MeshStandardMaterial({ roughness: 0.06, color: 0xffffff }),
+  "water",
+  "attribute vec4 rest; attribute vec4 bank; varying vec4 vRest; varying vec4 vBank; varying vec2 vAt; varying float vDream;",
+  `vRest = rest; vBank = bank; vAt = vec2(position.x, -position.z); vDream = dreamAt(vAt); transformed.y -= step(3.5, rest.y) * (1.0 - vDream) * 0.5; if (rest.y > 1.5 && rest.y < 2.5) transformed.y -= smoothstep(0.35, 0.75, uSeason.x) * ${rules.gate.winter.toFixed(2)};`,
+  `${vary} ${TINT} ${banks}`,
+  {
+    color_fragment: colour,
+    roughnessmap_fragment: "roughnessFactor = mix(mix(0.05, 0.13, smoothstep(40.0, 400.0, away)), 0.30, ice);",
+    normal_fragment_maps:
+      "normal = normalize(normal - (viewMatrix * vec4(lean.x, 0.0, -lean.y, 0.0)).xyz * step(uSeason.x, 0.75));",
+    lights_fragment_end: mirror,
+  },
+);
 export const surface = (pond: Float32Array, faces: Float32Array, runs: Run[]): THREE.Mesh => {
   const [rows, index] = shallows(pond, faces, runs);
-  const n = rows.length / STRIDE, at = new Float32Array(n * 3), up = new Float32Array(n * 3), rest = new Float32Array(n * 4), bank = new Float32Array(n * 4);
+  const n = rows.length / STRIDE,
+    at = new Float32Array(n * 3),
+    up = new Float32Array(n * 3),
+    rest = new Float32Array(n * 4),
+    bank = new Float32Array(n * 4);
   for (let k = 0; k < n; k += 1) {
     const [x, y, z, far, sort, turn, left, right, wall] = rows.subarray(k * STRIDE, k * STRIDE + STRIDE);
     at.set([x, z, -y], k * 3);
@@ -66,7 +81,13 @@ export const surface = (pond: Float32Array, faces: Float32Array, runs: Run[]): T
     bank.set([left, right, wall, z], k * 4);
   }
   const g = new THREE.BufferGeometry();
-  for (const [name, list, size] of [["position", at, 3], ["normal", up, 3], ["rest", rest, 4], ["bank", bank, 4]] as const) g.setAttribute(name, new THREE.BufferAttribute(list, size));
+  for (const [name, list, size] of [
+    ["position", at, 3],
+    ["normal", up, 3],
+    ["rest", rest, 4],
+    ["bank", bank, 4],
+  ] as const)
+    g.setAttribute(name, new THREE.BufferAttribute(list, size));
   g.setIndex(Array.from(index));
   const m = new THREE.Mesh(g, material);
   m.receiveShadow = true;

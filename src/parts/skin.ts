@@ -1,8 +1,10 @@
 import * as THREE from "three";
-import { patch } from "../core";
+import { patch } from "../core/core";
 import looks from "./looks.json" with { type: "json" };
 
-const head = "attribute vec4 _wall; varying vec4 vWallP; varying float vLookP; varying vec3 vGroundP;", body = `vWallP = _wall; vLookP = color.a * ${looks.steps.toFixed(1)}; vGroundP = (modelMatrix * vec4(position, 1.0)).xyz;`, told = "varying vec4 vWallP; varying float vLookP; varying vec3 vGroundP;";
+const head = "attribute vec4 _wall; varying vec4 vWallP; varying float vLookP; varying vec3 vGroundP;",
+  body = `vWallP = _wall; vLookP = color.a * ${looks.steps.toFixed(1)}; vGroundP = (modelMatrix * vec4(position, 1.0)).xyz;`,
+  told = "varying vec4 vWallP; varying float vLookP; varying vec3 vGroundP;";
 const line = `
 float near1(float x, float each) { return abs(fract(x / each + 0.5) - 0.5) * each; }
 vec4 stoneP(vec2 f, vec2 size, vec2 id, vec2 q, vec2 px, float close) {
@@ -45,8 +47,15 @@ vec3 behindP(vec2 g, vec2 id, float lit) {
 }`;
 
 /** Stone, posts, steel and roofs of a building made of its parts. _wall: metres along the wall, height, length and top of the wall; on a slope the last is negative. A wall whose storeys are known has a thousand added to its top for each. */
-export const solid = (): THREE.MeshStandardMaterial => patch(new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.85 }), "partsolid", head, body, `${told} ${line} ${mirror} ${pane}`, {
-  color_fragment: `eyeP = -normalize(vViewPosition); nP = normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition))); if (dot(nP, eyeP) > 0.0) nP = -nP; float lookP = floor(vLookP + 0.03), styleP = floor((vLookP - lookP) * 8.0 + 0.5), roughP = 0.85, metalP = 0.0; vec3 cP = diffuseColor.rgb, glowP = vec3(0.0); vec2 q = vWallP.xy; float sx = fwidth(q.x) + 1e-4, sy = fwidth(q.y) + 1e-4, grain = noise2(vec2(vGroundP.x * 0.8 + vGroundP.z * 0.6, vGroundP.y) * 23.0 + vec2(0.0, vGroundP.z)) * (1.0 - smoothstep(0.02, 0.09, max(sx, sy))), closeP = 1.0 - smoothstep(0.004, 0.03, max(sx, sy)), streakP = noise2(vec2(q.x * 1.7, q.y * 0.10)); vec2 tiltP = vec2(0.0), pxP = vec2(sx, sy); vec4 stP; float shadeP = 1.0;
+export const solid = (): THREE.MeshStandardMaterial =>
+  patch(
+    new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.85 }),
+    "partsolid",
+    head,
+    body,
+    `${told} ${line} ${mirror} ${pane}`,
+    {
+      color_fragment: `eyeP = -normalize(vViewPosition); nP = normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition))); if (dot(nP, eyeP) > 0.0) nP = -nP; float lookP = floor(vLookP + 0.03), styleP = floor((vLookP - lookP) * 8.0 + 0.5), roughP = 0.85, metalP = 0.0; vec3 cP = diffuseColor.rgb, glowP = vec3(0.0); vec2 q = vWallP.xy; float sx = fwidth(q.x) + 1e-4, sy = fwidth(q.y) + 1e-4, grain = noise2(vec2(vGroundP.x * 0.8 + vGroundP.z * 0.6, vGroundP.y) * 23.0 + vec2(0.0, vGroundP.z)) * (1.0 - smoothstep(0.02, 0.09, max(sx, sy))), closeP = 1.0 - smoothstep(0.004, 0.03, max(sx, sy)), streakP = noise2(vec2(q.x * 1.7, q.y * 0.10)); vec2 tiltP = vec2(0.0), pxP = vec2(sx, sy); vec4 stP; float shadeP = 1.0;
 if (lookP > 36.5) { float rodP = near1(q.x, 0.0575), openP = drawn(abs(rodP - 0.02875), 0.021, 0.0575, sx), roundP = clamp(rodP / 0.018, 0.0, 1.0); cP *= mix(1.0, 0.16, openP) * (1.25 - 0.45 * roundP * (1.0 - smoothstep(0.01, 0.03, sx))) * (0.9 + 0.2 * hash2(vec2(floor(q.x / 0.0575 + 0.5), floor(vWallP.w)))); roughP = 0.5; }
 else if (lookP > 34.5) { ploughed = 1.0; vec3 outS = normalize((vec4(nP, 0.0) * viewMatrix).xyz), rayS = normalize(vGroundP - cameraPosition);
   if (lookP < 35.5) { float sF = max(sx, sy), webF = 0.9 * max(drawn(near1(q.y, 0.364), 0.028, 0.364, sF), max(drawn(near1(dot(q, vec2(0.866, 0.5)), 0.364), 0.028, 0.364, sF), drawn(near1(dot(q, vec2(0.866, -0.5)), 0.364), 0.028, 0.364, sF))), jointF = max(drawn(near1(q.x, 3.0), 0.03, 3.0, sx), drawn(near1(q.y, 1.9), 0.03, 1.9, sy)), clearF = (1.0 - webF) * (1.0 - jointF); cP = vec3(0.035); roughP = 0.3; glowP = clearF * (mirrorP(reflect(rayS, outS)) * vec3(0.86, 0.94, 1.0) * 0.82 + vec3(1.0, 0.74, 0.46) * 0.34 * uNight); }
@@ -150,16 +159,32 @@ if (abs(vLookP - ${looks.looks.indexOf("mirror").toFixed(1)}) < 0.4) {
 if (abs(vLookP - ${looks.looks.indexOf("mesh").toFixed(1)}) < 0.4) { float rodS = drawn(near1(q.x, 0.12), 0.02, 0.12, sx), seamS = max(drawn(near1(q.y, 1.83), 0.02, 1.83, sy), 0.6 * drawn(near1(q.x, 2.4), 0.015, 2.4, sx)); cP = diffuseColor.rgb * (1.0 - 0.45 * rodS) * (1.0 - 0.28 * seamS) * (0.82 + 0.36 * noise2(vec2(q.x * 0.8, q.y * 0.07))) * (0.94 + 0.12 * hash2(floor(q / vec2(2.4, 1.83)))); roughP = 0.52; metalP = 0.28; shadeP = 1.0; glowP = vec3(0.0); }
 if (abs(vLookP - ${looks.looks.indexOf("welcome-light").toFixed(1)}) < 0.4) { cP = diffuseColor.rgb; glowP = diffuseColor.rgb * (0.15 + 1.8 * uNight); shadeP = 1.0; }
 diffuseColor.rgb = cP * shadeP; glowP *= shadeP;`,
-  normal_fragment_begin: "{ vec3 upV = (viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz, alongV = cross(upV, normal); if (length(alongV) > 0.3) { alongV = normalize(alongV); normal = normalize(normal + alongV * tiltP.x + cross(normal, alongV) * tiltP.y); } }",
-  roughnessmap_fragment: "roughnessFactor = roughP;",
-  metalnessmap_fragment: "metalnessFactor = metalP;",
-  emissivemap_fragment: "totalEmissiveRadiance += neonPane(glowP, snowH(floor(vec2(vGroundP.x + vGroundP.z, vGroundP.y) / 3.4)), neonHere(vec2(vGroundP.x, -vGroundP.z)).x);",
-});
+      normal_fragment_begin:
+        "{ vec3 upV = (viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz, alongV = cross(upV, normal); if (length(alongV) > 0.3) { alongV = normalize(alongV); normal = normalize(normal + alongV * tiltP.x + cross(normal, alongV) * tiltP.y); } }",
+      roughnessmap_fragment: "roughnessFactor = roughP;",
+      metalnessmap_fragment: "metalnessFactor = metalP;",
+      emissivemap_fragment:
+        "totalEmissiveRadiance += neonPane(glowP, snowH(floor(vec2(vGroundP.x + vGroundP.z, vGroundP.y) / 3.4)), neonHere(vec2(vGroundP.x, -vGroundP.z)).x);",
+    },
+  );
 
 /** Glass you look through: steel bars, a lighter frame that stands behind the panes, and what the sky puts on them. At night the hall behind it glows. Look 3 is a single clear pane without any of it. */
-export const glassy = (): THREE.MeshStandardMaterial => patch(new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.4, transparent: true, depthWrite: false, vertexColors: true }), "partglass", head, body, `${told} ${line} ${mirror}`, {
-  normal_fragment_begin: "if (dot(normal, vViewPosition) < 0.0) normal = -normal;",
-  emissivemap_fragment: `{ ploughed = 1.0; vec3 upV = (viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz, eyeV = -normalize(vViewPosition), alongV = cross(upV, normal); alongV = length(alongV) < 0.01 ? vec3(1.0, 0.0, 0.0) : normalize(alongV); vec3 riseV = cross(normal, alongV), backV = reflect(eyeV, normal);
+export const glassy = (): THREE.MeshStandardMaterial =>
+  patch(
+    new THREE.MeshStandardMaterial({
+      side: THREE.DoubleSide,
+      roughness: 0.4,
+      transparent: true,
+      depthWrite: false,
+      vertexColors: true,
+    }),
+    "partglass",
+    head,
+    body,
+    `${told} ${line} ${mirror}`,
+    {
+      normal_fragment_begin: "if (dot(normal, vViewPosition) < 0.0) normal = -normal;",
+      emissivemap_fragment: `{ ploughed = 1.0; vec3 upV = (viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz, eyeV = -normalize(vViewPosition), alongV = cross(upV, normal); alongV = length(alongV) < 0.01 ? vec3(1.0, 0.0, 0.0) : normalize(alongV); vec3 riseV = cross(normal, alongV), backV = reflect(eyeV, normal);
   bool slopeP = vWallP.w < 0.0; float wide = max(vWallP.z, 0.5), tall = slopeP ? max(-vWallP.w, 0.5) : 1.55, eachX = wide / max(1.0, floor(wide / 1.45 + 0.5)), eachY = slopeP ? tall / max(1.0, floor(tall / 1.5 + 0.5)) : tall; vec2 q = vWallP.xy; float sx = fwidth(q.x) + 1e-4, sy = fwidth(q.y) + 1e-4;
   float barP = max(drawn(near1(q.x, eachX), 0.035, eachX, sx), drawn(near1(q.y, eachY), 0.035, eachY, sy)); if (!slopeP) barP = max(barP, drawn(near1(q.y, eachY * 3.0), 0.11, eachY * 3.0, sy));
   float intoP = max(-dot(eyeV, normal), 0.15), fresP = 0.10 + 0.72 * pow(1.0 - clamp(-dot(eyeV, normal), 0.0, 1.0), 3.0); vec2 r = q + vec2(dot(eyeV, alongV), dot(eyeV, riseV)) / intoP * 0.8; float truss = max(drawn(near1(r.x / 3.2 + r.y / 3.6, 1.0) * 2.4, 0.055, 2.4, max(sx, sy)), drawn(near1(r.x / 3.2 - r.y / 3.6, 1.0) * 2.4, 0.055, 2.4, max(sx, sy))) * (slopeP ? 0.85 : 0.0);
@@ -168,4 +193,5 @@ export const glassy = (): THREE.MeshStandardMaterial => patch(new THREE.MeshStan
   float a = paneA + truss * (1.0 - paneA); vec3 c = paneC * paneA + (vec3(0.40, 0.43, 0.43) * dayP * 0.6 + warmP * 0.12) * truss * (1.0 - paneA);
   if (vLookP > 2.5) { barP = 0.0; a = clamp(0.10 + fresP * 0.55, 0.0, 0.8) * mix(1.0, 0.45, uNight); c = skyP * a; }
   c = c * (1.0 - barP); a = mix(a, 1.0, barP); diffuseColor = vec4(vec3(0.11, 0.13, 0.14) * barP / max(a, 0.02), a); totalEmissiveRadiance = c / max(a, 0.02); }`,
-});
+    },
+  );

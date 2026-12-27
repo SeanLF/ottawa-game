@@ -1,5 +1,5 @@
 import { Matrix4 } from "three";
-import { laden } from "../wheels";
+import { laden } from "../traffic/wheels";
 import { loads } from "./rule.ts";
 
 /** The truck under him, for whoever draws it: how far it is open and how much of its load is gone, and back from there where it was drawn last. */

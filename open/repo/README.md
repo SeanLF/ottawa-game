@@ -34,26 +34,26 @@ npm run dev
 
 The page is then at the address that Vite prints. The keys W, A, S and D walk, the arrows look around, Shift runs, and I opens the menu, where all other keys are listed. A game controller works too.
 
-| Command | What it does |
-| --- | --- |
-| `npm run check` | checks the types |
-| `npm test` | runs the tests |
-| `npm run build` | writes the page into `dist-public` |
-| `npm run preview` | serves that folder |
+| Command           | What it does                       |
+| ----------------- | ---------------------------------- |
+| `npm run check`   | checks the types                   |
+| `npm test`        | runs the tests                     |
+| `npm run build`   | writes the page into `dist-public` |
+| `npm run preview` | serves that folder                 |
 
 ## Where things are
 
-| Folder | What is in it |
-| --- | --- |
-| `src/main.ts` | puts everything together, once for each frame |
-| `src/city` | loads the blocks around you and draws them |
-| `src/people`, `src/traffic.ts`, `src/transit` | who walks, drives and rides |
-| `src/player` | how you move |
-| `src/chrome` | buttons, menus and the map, in React |
-| `src/controls` | keys and controller buttons, all in `sets.json` |
-| `src/games` | the modes |
-| `src/old`, `src/neon` | what only the 1890s and the neon city have |
-| `src/**/*.json` | the numbers and texts. Change these first |
+| Folder                                                | What is in it                                   |
+| ----------------------------------------------------- | ----------------------------------------------- |
+| `src/main.ts`                                         | puts everything together, once for each frame   |
+| `src/city`                                            | loads the blocks around you and draws them      |
+| `src/people`, `src/traffic/traffic.ts`, `src/transit` | who walks, drives and rides                     |
+| `src/player`                                          | how you move                                    |
+| `src/chrome`                                          | buttons, menus and the map, in React            |
+| `src/controls`                                        | keys and controller buttons, all in `sets.json` |
+| `src/games`                                           | the modes                                       |
+| `src/old`, `src/neon`                                 | what only the 1890s and the neon city have      |
+| `src/**/*.json`                                       | the numbers and texts. Change these first       |
 
 English is the source of all text. French is in `src/shell/fr.json`, and a line that is missing there shows in English.
 
@@ -73,7 +73,7 @@ A mode is a game inside the city, such as the zombies.
 
 A city is another look on the same ground.
 
-1. Add its name to `STYLES` in `src/state.ts`.
+1. Add its name to `STYLES` in `src/core/state.ts`.
 2. Run `npm run check`. It names every table that needs a row for the new city: music, voices, receipts, rooms and more.
 3. Add it to the wheel in `src/wheel/wheel.json`.
 4. Give it its own look. `src/neon` is an example: its folder is loaded only when somebody goes there.

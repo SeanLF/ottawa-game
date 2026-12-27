@@ -1,10 +1,10 @@
-import { Mesh, KIT, inFrame } from './mesh.ts';
-import type { Spot, Point, Frame } from './mesh.ts';
-import { shaded, WHITE } from './slots.ts';
-import type { Colour, Slot } from './slots.ts';
-import { cap } from './cap-lamp.ts';
+import { Mesh, KIT, inFrame } from "./mesh.ts";
+import type { Spot, Point, Frame } from "./mesh.ts";
+import { shaded, WHITE } from "./slots.ts";
+import type { Colour, Slot } from "./slots.ts";
+import { cap } from "./cap-lamp.ts";
 
-const tin = 'painted_metal';
+const tin = "painted_metal";
 const DARK: Colour = [0.05, 0.05, 0.055];
 const POT: Colour = [1, 0.62, 0.42];
 const HUT = { wide: 3.2, deep: 2.6, high: 2.4 };
@@ -33,7 +33,7 @@ export function hatch() {
   mesh.block(tin, WHITE, KIT, [-0.55, 0.55], [0.27, 0.34], [-0.45, 0.45], 0.012);
   mesh.block(tin, shaded(WHITE, 0.9), KIT, [-0.42, 0.42], [0.34, 0.36], [-0.32, 0.32], 0.01);
   mesh.tube(
-    'iron',
+    "iron",
     WHITE,
     KIT,
     [
@@ -66,7 +66,7 @@ export function roofWindow() {
     mesh.block(tin, frame, KIT, beside, [0, 0.095], [-long, long], 0.006);
     mesh.block(tin, frame, KIT, [-half + 0.07, half - 0.07], [0, 0.092], across, 0.006);
   }
-  mesh.box('glass_window', WHITE, KIT, [-half + 0.06, half - 0.06], [0.07, 0.078], [-long + 0.07, long - 0.07], 't');
+  mesh.box("glass_window", WHITE, KIT, [-half + 0.06, half - 0.06], [0.07, 0.078], [-long + 0.07, long - 0.07], "t");
   return mesh;
 }
 export function louvre() {
@@ -213,7 +213,7 @@ export function skylight() {
   skirt(mesh, [0.7, 0.7], 0.3);
   mesh.block(tin, WHITE, KIT, [-0.73, 0.73], [0.29, foot], [-0.73, 0.73], 0.01);
   for (const frame of quarters) {
-    mesh.face('glass_window', WHITE, [
+    mesh.face("glass_window", WHITE, [
       inFrame(frame, -half, foot, half),
       inFrame(frame, half, foot, half),
       inFrame(frame, 0, top, 0),
@@ -252,8 +252,8 @@ export function unit() {
     [quarters[0], 1],
     [quarters[2], 1],
   ] as const) {
-    for (const u of [-0.34, 0.33]) mesh.box(tin, DARK, frame, [u - 0.004, u + 0.004], [0.2, 1.16], [0.6, 0.602], 'f');
-    mesh.box(tin, DARK, frame, [-0.9 * wide, -0.42], [0.34, 1.06], [0.6, 0.603], 'f');
+    for (const u of [-0.34, 0.33]) mesh.box(tin, DARK, frame, [u - 0.004, u + 0.004], [0.2, 1.16], [0.6, 0.602], "f");
+    mesh.box(tin, DARK, frame, [-0.9 * wide, -0.42], [0.34, 1.06], [0.6, 0.603], "f");
     for (let k = 0; k < 9; k++) {
       const y = 0.36 + k * 0.077;
       mesh.extrude(
@@ -305,7 +305,7 @@ export function unit() {
     );
     for (const r of [0.12, 0.24, 0.35])
       mesh.lathe(
-        'iron',
+        "iron",
         WHITE,
         KIT,
         [u, 1.28, 0],
@@ -317,7 +317,7 @@ export function unit() {
         20,
       );
     for (const frame of quarters.slice(0, 2))
-      mesh.box('iron', WHITE, { ...frame, at: inFrame(KIT, u, 1.284, 0) }, [-0.4, 0.4], [0, 0.006], [-0.008, 0.008]);
+      mesh.box("iron", WHITE, { ...frame, at: inFrame(KIT, u, 1.284, 0) }, [-0.4, 0.4], [0, 0.006], [-0.008, 0.008]);
     mesh.lathe(
       tin,
       shaded(WHITE, 0.3),
@@ -352,12 +352,12 @@ export function gasPipe() {
     8,
   );
   for (const u of [-1.2, 0, 1.2])
-    mesh.block('timber', shaded(WHITE, 0.6), KIT, [u - 0.05, u + 0.05], [0, y - 0.02], [-0.15, 0.15], 0.006);
+    mesh.block("timber", shaded(WHITE, 0.6), KIT, [u - 0.05, u + 0.05], [0, y - 0.02], [-0.15, 0.15], 0.006);
   return mesh;
 }
 export function aerial() {
   const mesh = new Mesh();
-  const iron = 'iron';
+  const iron = "iron";
   mesh.tube(
     iron,
     WHITE,
@@ -411,7 +411,7 @@ export function aerial() {
 export function mast() {
   const mesh = new Mesh();
   mesh.tube(
-    'iron',
+    "iron",
     WHITE,
     KIT,
     [
@@ -422,14 +422,14 @@ export function mast() {
     6,
   );
   for (const y of [-0.95, -0.3])
-    mesh.block('iron', WHITE, KIT, [-0.09, 0.09], [y, y + 0.05], [-MAST.off, 0.028], 0.004);
+    mesh.block("iron", WHITE, KIT, [-0.09, 0.09], [y, y + 0.05], [-MAST.off, 0.028], 0.004);
   return mesh;
 }
 export function yagi() {
   const mesh = new Mesh();
   const rod = (half: number, y: number, at: number) =>
     mesh.tube(
-      'iron',
+      "iron",
       WHITE,
       KIT,
       [
@@ -439,7 +439,7 @@ export function yagi() {
       0.009,
       4,
     );
-  mesh.box('iron', WHITE, KIT, [-0.012, 0.012], [-0.012, 0.012], [-0.2, 1.05]);
+  mesh.box("iron", WHITE, KIT, [-0.012, 0.012], [-0.012, 0.012], [-0.2, 1.05]);
   for (let k = 0; k < 8; k++) rod(0.17 - 0.008 * k, 0, 0.12 + k * 0.125);
   for (const way of [-1, 1]) for (const by of [0.09, 0.18, 0.27]) rod(0.24, way * by, 0.55 * by - 0.16);
   return mesh;
@@ -491,9 +491,9 @@ export function dish() {
     8,
   );
   for (const at of [-0.24, 0.24]) {
-    mesh.block('iron', WHITE, KIT, [at - 0.02, at + 0.02], [0.02, 0.05], [-0.34, 0.34], 0.004);
-    mesh.block('iron', WHITE, KIT, [-0.34, 0.34], [0.02, 0.045], [at - 0.02, at + 0.02], 0.004);
-    mesh.block('concrete', WHITE, KIT, [-0.2, 0.2], [0.05, 0.13], [at - 0.1, at + 0.1], 0.012);
+    mesh.block("iron", WHITE, KIT, [at - 0.02, at + 0.02], [0.02, 0.05], [-0.34, 0.34], 0.004);
+    mesh.block("iron", WHITE, KIT, [-0.34, 0.34], [0.02, 0.045], [at - 0.02, at + 0.02], 0.004);
+    mesh.block("concrete", WHITE, KIT, [-0.2, 0.2], [0.05, 0.13], [at - 0.1, at + 0.1], 0.012);
   }
   return mesh.smoothed(40);
 }
@@ -543,17 +543,17 @@ export function clothesPosts() {
       const share = k / 4 - 1;
       return [(share * long) / 2, high - 0.12 * (1 - share * share), at];
     });
-    mesh.tube('sign_paint', shaded(WHITE, 0.7), KIT, line, 0.004, 3);
+    mesh.tube("sign_paint", shaded(WHITE, 0.7), KIT, line, 0.004, 3);
   }
   return mesh;
 }
 export function duct() {
   const mesh = new Mesh();
-  const zinc = 'tin';
+  const zinc = "tin";
   const [low, high, half] = [0.36, 0.84, 0.24];
   mesh.block(tin, shaded(WHITE, 0.5), KIT, [-1.6, -0.9], [0, 0.16], [-half - 0.1, half + 0.1], 0.012);
-  mesh.box(zinc, WHITE, KIT, [-1.49, -1.01], [0.16, high], [-half, half], 'fblrt');
-  mesh.box(zinc, WHITE, KIT, [-1.01, 1.45], [low, high], [-half, half], 'fbrtd');
+  mesh.box(zinc, WHITE, KIT, [-1.49, -1.01], [0.16, high], [-half, half], "fblrt");
+  mesh.box(zinc, WHITE, KIT, [-1.01, 1.45], [low, high], [-half, half], "fbrtd");
   for (const u of [-0.95, -0.15, 0.65, 1.43])
     mesh.block(
       zinc,
@@ -566,8 +566,8 @@ export function duct() {
     );
   for (const u of [-0.55, 1.05]) {
     for (const at of [-half - 0.02, half + 0.02])
-      mesh.box('iron', WHITE, KIT, [u - 0.02, u + 0.02], [0, low], [at - 0.02, at + 0.02], 'fblr');
-    mesh.box('iron', WHITE, KIT, [u - 0.02, u + 0.02], [low - 0.04, low], [-half - 0.04, half + 0.04]);
+      mesh.box("iron", WHITE, KIT, [u - 0.02, u + 0.02], [0, low], [at - 0.02, at + 0.02], "fblr");
+    mesh.box("iron", WHITE, KIT, [u - 0.02, u + 0.02], [low - 0.04, low], [-half - 0.04, half + 0.04]);
   }
   const at: Point = [1.12, 0, 0];
   mesh.lathe(
@@ -601,35 +601,35 @@ export function duct() {
     16,
   );
   for (const frame of quarters)
-    mesh.box('iron', WHITE, { ...frame, at: inFrame(KIT, ...at) }, [-0.012, 0.012], [2.1, 2.36], [0.2, 0.206]);
+    mesh.box("iron", WHITE, { ...frame, at: inFrame(KIT, ...at) }, [-0.012, 0.012], [2.1, 2.36], [0.2, 0.206]);
   return mesh.smoothed(40);
 }
 export function terrace() {
   const mesh = new Mesh();
   const { wide, deep, floor } = TERRACE;
-  const [w, d, wood] = [wide / 2, deep / 2, 'raw_wood' as const];
+  const [w, d, wood] = [wide / 2, deep / 2, "raw_wood" as const];
   const boards = 20;
   for (let k = 0; k < boards; k++) {
     const [from, to] = [k, k + 1].map((n) => -d + (n * deep) / boards);
     const tone = shaded([0.42, 0.33, 0.25], 0.86 + 0.28 * ((k * 0.618) % 1));
-    mesh.box(wood, tone, KIT, [-w, w], [floor - 0.03, floor], [from + 0.004, to - 0.004], 'tlr');
+    mesh.box(wood, tone, KIT, [-w, w], [floor - 0.03, floor], [from + 0.004, to - 0.004], "tlr");
   }
-  mesh.box(wood, [0.16, 0.13, 0.1], KIT, [-w + 0.02, w - 0.02], [0, floor - 0.012], [-d + 0.02, d - 0.02], 'fblrt');
-  const paint = 'painted_wood';
+  mesh.box(wood, [0.16, 0.13, 0.1], KIT, [-w + 0.02, w - 0.02], [0, floor - 0.012], [-d + 0.02, d - 0.02], "fblrt");
+  const paint = "painted_wood";
   const [low, high] = [floor + 0.06, floor + 1.02];
   for (const [k, frame] of quarters.entries()) {
     const [half, away] = k % 2 ? [d, w] : [w, d];
     const side = { ...frame, at: inFrame(frame, 0, 0, away - 0.05) };
     const from = k === 2 ? -half + 0.95 : -half;
-    mesh.box(paint, WHITE, side, [-half - 0.04, -half + 0.04], [0, high + 0.05], [-0.04, 0.04], 'fblrt');
-    if (k === 2) mesh.box(paint, WHITE, side, [from - 0.04, from + 0.04], [0, high + 0.05], [-0.04, 0.04], 'fblrt');
+    mesh.box(paint, WHITE, side, [-half - 0.04, -half + 0.04], [0, high + 0.05], [-0.04, 0.04], "fblrt");
+    if (k === 2) mesh.box(paint, WHITE, side, [from - 0.04, from + 0.04], [0, high + 0.05], [-0.04, 0.04], "fblrt");
     for (const y of [low + 0.16, high - 0.22])
-      mesh.box(paint, shaded(WHITE, 0.8), side, [from, half], [y, y + 0.08], [-0.03, 0.005], 'fbtd');
+      mesh.box(paint, shaded(WHITE, 0.8), side, [from, half], [y, y + 0.08], [-0.03, 0.005], "fbtd");
     const many = Math.round((half - from) / 0.145);
     for (let n = 1; n < many; n++) {
       const u = from + ((half - from) * n) / many;
       const tone = shaded(WHITE, 0.88 + 0.2 * ((n * 0.618 + k * 0.3) % 1));
-      mesh.box(paint, tone, side, [u - 0.045, u + 0.045], [low, high], [0.006, 0.026], 'fblrt');
+      mesh.box(paint, tone, side, [u - 0.045, u + 0.045], [low, high], [0.006, 0.026], "fblrt");
     }
   }
   return mesh;
@@ -641,10 +641,10 @@ export function stack(slot: Slot) {
     [-0.29, 0.29],
   ];
   const grown = ([a, b]: Spot, by: number): Spot => [a - by, b + by];
-  mesh.box(slot, WHITE, KIT, u, [-1.4, 1.42], out, 'fblr');
+  mesh.box(slot, WHITE, KIT, u, [-1.4, 1.42], out, "fblr");
   for (const [k, by] of [0.03, 0.06, 0.03].entries())
-    mesh.box(slot, WHITE, KIT, grown(u, by), [1.42 + k * 0.076, 1.496 + k * 0.076], grown(out, by), 'fblrtd');
-  mesh.block('cut_stone', shaded(WHITE, 0.7), KIT, grown(u, 0.05), [1.648, 1.72], grown(out, 0.05), 0.02);
+    mesh.box(slot, WHITE, KIT, grown(u, by), [1.42 + k * 0.076, 1.496 + k * 0.076], grown(out, by), "fblrtd");
+  mesh.block("cut_stone", shaded(WHITE, 0.7), KIT, grown(u, 0.05), [1.648, 1.72], grown(out, 0.05), 0.02);
   for (const at of [-0.24, 0.2]) {
     const pot: Spot[] = [
       [0.13, 1.72],
@@ -654,7 +654,7 @@ export function stack(slot: Slot) {
       [0.085, 2.06],
       [0.085, 1.9],
     ];
-    mesh.lathe('cut_stone', POT, KIT, [at, 0, 0], pot, 12);
+    mesh.lathe("cut_stone", POT, KIT, [at, 0, 0], pot, 12);
   }
   return mesh;
 }
@@ -663,7 +663,7 @@ export function hut(slot: Slot) {
   const { wide, deep, high } = HUT;
   const [w, d] = [wide / 2, deep / 2];
   const door: Spot = [-0.95, 0];
-  mesh.box(slot, WHITE, KIT, [-w, w], [0, high - 0.3], [-d, d], 'blr');
+  mesh.box(slot, WHITE, KIT, [-w, w], [0, high - 0.3], [-d, d], "blr");
   mesh.sheet(
     slot,
     WHITE,
@@ -680,7 +680,7 @@ export function hut(slot: Slot) {
     ],
     [],
   );
-  mesh.box(tin, shaded(WHITE, 0.55), KIT, door, [0, 2.08], [d - 0.09, d - 0.05], 'f');
+  mesh.box(tin, shaded(WHITE, 0.55), KIT, door, [0, 2.08], [d - 0.09, d - 0.05], "f");
   for (const u of door)
     mesh.block(tin, shaded(WHITE, 0.4), KIT, [u - 0.03, u + 0.03], [0, 2.1], [d - 0.09, d + 0.012], 0.004);
   mesh.block(
@@ -693,7 +693,7 @@ export function hut(slot: Slot) {
     0.004,
   );
   mesh.block(
-    'cut_stone',
+    "cut_stone",
     shaded(WHITE, 0.6),
     KIT,
     [door[0] - 0.05, door[1] + 0.05],
@@ -701,11 +701,11 @@ export function hut(slot: Slot) {
     [d - 0.08, d + 0.1],
     0.01,
   );
-  mesh.block('iron', WHITE, KIT, [door[1] - 0.12, door[1] - 0.08], [0.98, 1.1], [d - 0.05, d - 0.01], 0.004);
+  mesh.block("iron", WHITE, KIT, [door[1] - 0.12, door[1] - 0.08], [0.98, 1.1], [d - 0.05, d - 0.01], 0.004);
   mesh.block(tin, WHITE, KIT, [0.5, 1.1], [1.35, 1.85], [d, d + 0.03], 0.006);
   for (let k = 0; k < 6; k++)
-    mesh.box(tin, DARK, KIT, [0.55, 1.05], [1.41 + k * 0.07, 1.44 + k * 0.07], [d + 0.03, d + 0.031], 'f');
-  mesh.box('iron', WHITE, KIT, [-0.48, -0.46], [2.36, 2.38], [d, d + 0.17], 'flrtd');
+    mesh.box(tin, DARK, KIT, [0.55, 1.05], [1.41 + k * 0.07, 1.44 + k * 0.07], [d + 0.03, d + 0.031], "f");
+  mesh.box("iron", WHITE, KIT, [-0.48, -0.46], [2.36, 2.38], [d, d + 0.17], "flrtd");
   cap(mesh, KIT, [-0.47, 2.2, d + 0.16]);
   const rim: Spot[] = [
     [0, high - 0.32],
@@ -723,18 +723,18 @@ export function hut(slot: Slot) {
       { ...frame, at: inFrame(frame, 0, 0, away) },
       rim,
       [-half, half],
-      '',
+      "",
       [1, 1],
     );
   }
   mesh.box(
-    'gravel_roof',
+    "gravel_roof",
     shaded(WHITE, 0.6),
     KIT,
     [-w + 0.1, w - 0.1],
     [high - 0.05, high - 0.04],
     [-d + 0.1, d - 0.1],
-    't',
+    "t",
   );
   return mesh;
 }
@@ -744,12 +744,12 @@ export function tank() {
   const wood = shaded(WHITE, 0.55);
   for (const x of [-0.7, 0.7]) {
     for (const z of [-0.7, 0.7])
-      mesh.block('iron', WHITE, KIT, [x - 0.05, x + 0.05], [0, low - 0.12], [z - 0.05, z + 0.05], 0.004);
-    mesh.block('iron', WHITE, KIT, [x - 0.06, x + 0.06], [low - 0.24, low - 0.1], [-1, 1], 0.004);
+      mesh.block("iron", WHITE, KIT, [x - 0.05, x + 0.05], [0, low - 0.12], [z - 0.05, z + 0.05], 0.004);
+    mesh.block("iron", WHITE, KIT, [x - 0.06, x + 0.06], [low - 0.24, low - 0.1], [-1, 1], 0.004);
   }
   for (const frame of quarters)
     mesh.tube(
-      'iron',
+      "iron",
       WHITE,
       frame,
       [
@@ -759,7 +759,7 @@ export function tank() {
       0.016,
       5,
     );
-  mesh.box('timber', wood, KIT, [-1, 1], [low - 0.1, low], [-1, 1], 'fblrtd');
+  mesh.box("timber", wood, KIT, [-1, 1], [low - 0.1, low], [-1, 1], "fblrtd");
   const sides = 28;
   for (let n = 0; n < sides; n++) {
     const [a, b] = [n, n + 1].map((k) => (k / sides) * 2 * Math.PI);
@@ -771,11 +771,11 @@ export function tank() {
       [(n + 1) * arc, low - high],
       [n * arc, low - high],
     ];
-    mesh.face('timber', shaded(wood, n % 3 ? 1 : 0.82), [at(a, low), at(b, low), at(b, high), at(a, high)], uv);
+    mesh.face("timber", shaded(wood, n % 3 ? 1 : 0.82), [at(a, low), at(b, low), at(b, high), at(a, high)], uv);
   }
   for (const y of [1.2, 1.45, 1.75, 2.1, 2.5])
     mesh.lathe(
-      'iron',
+      "iron",
       WHITE,
       KIT,
       [0, y, 0],
@@ -788,7 +788,7 @@ export function tank() {
       sides,
     );
   mesh.lathe(
-    'metal_seam',
+    "metal_seam",
     shaded(WHITE, 0.8),
     KIT,
     [0, high, 0],

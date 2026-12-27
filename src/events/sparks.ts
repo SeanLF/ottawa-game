@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { me, onChip, uni } from "../core";
+import { me, onChip, uni } from "../core/core";
 import { sounds } from "../games/sounds.ts";
 import table from "./fireworks.json";
 import { inAir, KINDS, type Shell, shines, WATER } from "./fireworks";
@@ -9,13 +9,41 @@ import type { Spot } from "./shows";
 import { whole } from "./whole";
 
 /** Everybody looks at the site nearer to the visitor. */
-const SITES: readonly Spot[] = Object.values(table.sites).map((site) => (([x, y]) => ({ x, y }))(site[2])), over = (): Spot => SITES.reduce((a, b) => (Math.hypot(a.x - me.x, a.y - me.y) < Math.hypot(b.x - me.x, b.y - me.y) ? a : b));
-const SPEED = 343, SWARM = SLOTS * STARS, LEAF = [[0, -0.5], [0.015, -0.21], [0.29, -0.25], [0.25, -0.14], [0.46, 0.04], [0.4, 0.07], [0.45, 0.24], [0.29, 0.2], [0.26, 0.27], [0.13, 0.12], [0.19, 0.4], [0.1, 0.35], [0, 0.5]];
-const f = (v: number): string => v.toFixed(4), kinds = Object.values(table.kinds), index = (name: string): string => `(kind > ${f(KINDS.indexOf(name as Shell["kind"]) - 0.5)} && kind < ${f(KINDS.indexOf(name as Shell["kind"]) + 0.5)})`;
+const SITES: readonly Spot[] = Object.values(table.sites).map((site) => (([x, y]) => ({ x, y }))(site[2])),
+  over = (): Spot =>
+    SITES.reduce((a, b) => (Math.hypot(a.x - me.x, a.y - me.y) < Math.hypot(b.x - me.x, b.y - me.y) ? a : b));
+const SPEED = 343,
+  SWARM = SLOTS * STARS,
+  LEAF = [
+    [0, -0.5],
+    [0.015, -0.21],
+    [0.29, -0.25],
+    [0.25, -0.14],
+    [0.46, 0.04],
+    [0.4, 0.07],
+    [0.45, 0.24],
+    [0.29, 0.2],
+    [0.26, 0.27],
+    [0.13, 0.12],
+    [0.19, 0.4],
+    [0.1, 0.35],
+    [0, 0.5],
+  ];
+const f = (v: number): string => v.toFixed(4),
+  kinds = Object.values(table.kinds),
+  index = (name: string): string =>
+    `(kind > ${f(KINDS.indexOf(name as Shell["kind"]) - 0.5)} && kind < ${f(KINDS.indexOf(name as Shell["kind"]) + 0.5)})`;
 /** Every star is one quad along the way it has just flown. The last star of a shell is its flash. Mirrored, the same stars lie in the river: they are drawn at the depth of the water in which they are seen, so only water shows them. */
-const stars = (mirrored: boolean, shared: Record<string, THREE.IUniform>): THREE.ShaderMaterial => new THREE.ShaderMaterial({
-  transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, uniforms: shared, defines: mirrored ? { MIRROR: 1 } : {},
-  vertexShader: `uniform float uShow; uniform float uDot; attribute vec4 spot; attribute vec4 look; attribute vec3 from; attribute vec3 to; varying vec2 vAt; varying vec3 vGlow; varying float vFlash;
+const stars = (mirrored: boolean, shared: Record<string, THREE.IUniform>): THREE.ShaderMaterial =>
+  new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.CustomBlending,
+    blendSrc: THREE.OneFactor,
+    blendDst: THREE.OneMinusSrcAlphaFactor,
+    uniforms: shared,
+    defines: mirrored ? { MIRROR: 1 } : {},
+    vertexShader: `uniform float uShow; uniform float uDot; attribute vec4 spot; attribute vec4 look; attribute vec3 from; attribute vec3 to; varying vec2 vAt; varying vec3 vGlow; varying float vFlash;
 const vec4 WAYS[${kinds.length}] = vec4[](${kinds.map((k) => `vec4(${[k.brakes, k.falls, k.trail, k.burns].map(f).join()})`).join()});
 const vec2 LOOKS[${kinds.length}] = vec2[](${kinds.map((k) => `vec2(${[k.opens, k.wide].map(f).join()})`).join()});
 const vec2 LEAF[${LEAF.length}] = vec2[](${LEAF.map(([x, y]) => `vec2(${f(x)},${f(y)})`).join()});
@@ -55,18 +83,25 @@ void main() {
 #endif
   vGlow = tint * much * min(1.0, 0.55 + 0.45 * wide / fine);
 }`,
-  fragmentShader: `varying vec2 vAt; varying vec3 vGlow; varying float vFlash;
+    fragmentShader: `varying vec2 vAt; varying vec3 vGlow; varying float vFlash;
 void main() { float d = abs(vAt.x), side = max(0.0, 1.0 - d), round1 = max(0.0, 1.0 - dot(vAt, vAt)), s = vAt.y * 0.5 + 0.5, trail = side * side * mix(0.12, 1.0, s * s) * (1.0 - smoothstep(0.86, 1.0, s)) * smoothstep(0.0, 0.1, s); float r4 = round1 * round1 * round1 * round1; vec3 c = vGlow * mix(trail * 2.2, r4 * 0.45, vFlash); float a = (1.0 - vFlash) * min(1.0, max(c.r, max(c.g, c.b)) * 2.5); if (a + vFlash * r4 < 0.002) discard; gl_FragColor = vec4(c, 1.0);
 #include <colorspace_fragment>
   gl_FragColor.a = a;
 }`,
-});
+  });
 /** The hemisphere light of the city, brighter by a flash. Whatever else sets it in the meantime is the new ground on which the flash is laid. */
 const lights = (scene: THREE.Object3D) => {
-  const fill = whole(scene).getObjectByProperty("isHemisphereLight", true) as THREE.HemisphereLight | undefined, base = new THREE.Color(), low = new THREE.Color(), laid = new THREE.Color(-1, -1, -1), sum = new THREE.Color();
+  const fill = whole(scene).getObjectByProperty("isHemisphereLight", true) as THREE.HemisphereLight | undefined,
+    base = new THREE.Color(),
+    low = new THREE.Color(),
+    laid = new THREE.Color(-1, -1, -1),
+    sum = new THREE.Color();
   return (flash: THREE.Color): void => {
     if (!fill) return;
-    if (!fill.color.equals(laid)) { base.copy(fill.color); low.copy(fill.groundColor); }
+    if (!fill.color.equals(laid)) {
+      base.copy(fill.color);
+      low.copy(fill.groundColor);
+    }
     const much = 1 / Math.max(0.05, fill.intensity);
     fill.color.copy(base).add(sum.copy(flash).multiplyScalar(much));
     fill.groundColor.copy(low).add(sum.multiplyScalar(0.35));
@@ -75,32 +110,77 @@ const lights = (scene: THREE.Object3D) => {
 };
 /** A shell is heard three seconds later for every kilometre: the thump when it leaves, the bang when it opens, and its echo from the city. */
 const booms = () => {
-  const own = sounds(), heard = new Set<string>(), { play, tone, rush } = own;
-  const from = (s: Shell, high: number): { left: number; far: number; reach: number } => { const { x, y, z } = uni.uMe.value; return { left: Math.sin(Math.atan2(s.y - y, s.x - x) - me.look), far: Math.hypot(s.x - x, s.y - y, high - z), reach: 520 }; };
-  const once = (key: string, job: () => void): void => { if (!heard.has(key)) { heard.add(key); job(); } };
+  const own = sounds(),
+    heard = new Set<string>(),
+    { play, tone, rush } = own;
+  const from = (s: Shell, high: number): { left: number; far: number; reach: number } => {
+    const { x, y, z } = uni.uMe.value;
+    return {
+      left: Math.sin(Math.atan2(s.y - y, s.x - x) - me.look),
+      far: Math.hypot(s.x - x, s.y - y, high - z),
+      reach: 520,
+    };
+  };
+  const once = (key: string, job: () => void): void => {
+    if (!heard.has(key)) {
+      heard.add(key);
+      job();
+    }
+  };
   return {
-    begins: (): void => { heard.clear(); },
+    begins: (): void => {
+      heard.clear();
+    },
     hears: (s: Shell, t: number): void => {
-      once(`${s.leaves} ${s.x}`, () => { const way = from(s, WATER), late = way.far / SPEED; if (way.far < FAR && t - s.leaves < 0.5) play((c) => { tone(c, 0.5, 0.25, 90, 42, "sine", way, late); rush(c, 0.3, 0.22, 700, 160, way, late); }); });
+      once(`${s.leaves} ${s.x}`, () => {
+        const way = from(s, WATER),
+          late = way.far / SPEED;
+        if (way.far < FAR && t - s.leaves < 0.5)
+          play((c) => {
+            tone(c, 0.5, 0.25, 90, 42, "sine", way, late);
+            rush(c, 0.3, 0.22, 700, 160, way, late);
+          });
+      });
       if (t < s.opens) return;
       once(`${s.opens} ${s.x}`, () => {
-        const way = from(s, s.high), late = way.far / SPEED;
+        const way = from(s, s.high),
+          late = way.far / SPEED;
         if (way.far > FAR * 2 || t - s.opens > 0.5) return;
         play((c) => {
           tone(c, 1.2 * s.size, 0.9, 74, 26, "sine", way, late);
           rush(c, 1.3 * s.size, 0.75, 1500, 70, way, late);
           rush(c, 0.4 * s.size, 1.6, 320, 50, way, late + 0.42 + s.seed * 0.3);
-          if (s.kind === "crackle") for (let k = 0; k < 16; k += 1) rush(c, 0.22, 0.05, 7000, 2600, way, late + 1.3 + ((k * 0.618 + s.seed) % 1) * 1.5);
+          if (s.kind === "crackle")
+            for (let k = 0; k < 16; k += 1)
+              rush(c, 0.22, 0.05, 7000, 2600, way, late + 1.3 + ((k * 0.618 + s.seed) % 1) * 1.5);
         });
       });
     },
   };
 };
 export const fireworks = async (scene: THREE.Object3D) => {
-  const g = new THREE.InstancedBufferGeometry(), sheet = new THREE.PlaneGeometry(1, 1), row = (name: string, size: number): THREE.InstancedBufferAttribute => { const a = new THREE.InstancedBufferAttribute(new Float32Array(SLOTS * size), size, false, STARS).setUsage(THREE.DynamicDrawUsage); g.setAttribute(name, a); return a; };
+  const g = new THREE.InstancedBufferGeometry(),
+    sheet = new THREE.PlaneGeometry(1, 1),
+    row = (name: string, size: number): THREE.InstancedBufferAttribute => {
+      const a = new THREE.InstancedBufferAttribute(new Float32Array(SLOTS * size), size, false, STARS).setUsage(
+        THREE.DynamicDrawUsage,
+      );
+      g.setAttribute(name, a);
+      return a;
+    };
   g.index = sheet.index;
   g.setAttribute("position", sheet.attributes.position);
-  const spot = row("spot", 4), look = row("look", 4), from = row("from", 3), to = row("to", 3), shared = { uShow: { value: 0 }, uDot: { value: 0.0017 } }, above = new THREE.Mesh(g, stars(false, shared)), below = new THREE.Mesh(g, stars(true, shared)), flash = new THREE.Color(), tint = new THREE.Color(), lit = lights(scene), sound = booms();
+  const spot = row("spot", 4),
+    look = row("look", 4),
+    from = row("from", 3),
+    to = row("to", 3),
+    shared = { uShow: { value: 0 }, uDot: { value: 0.0017 } },
+    above = new THREE.Mesh(g, stars(false, shared)),
+    below = new THREE.Mesh(g, stars(true, shared)),
+    flash = new THREE.Color(),
+    tint = new THREE.Color(),
+    lit = lights(scene),
+    sound = booms();
   Object.assign(above, { frustumCulled: false, visible: false, renderOrder: 9.8, name: "fireworks" });
   Object.assign(below, { frustumCulled: false, visible: false, renderOrder: 9.7, name: "fireworks in the water" });
   g.instanceCount = SWARM;
@@ -113,9 +193,12 @@ export const fireworks = async (scene: THREE.Object3D) => {
     flash.setRGB(0, 0, 0);
     if (t !== null && !on) sound.begins();
     all.forEach((s, k) => {
-      spot.setXYZW(k, s.x, s.high, -s.y, s.opens); look.setXYZW(k, KINDS.indexOf(s.kind), s.size, s.seed, s.opens - s.leaves); from.setXYZ(k, ...s.from); to.setXYZ(k, ...s.to);
+      spot.setXYZW(k, s.x, s.high, -s.y, s.opens);
+      look.setXYZW(k, KINDS.indexOf(s.kind), s.size, s.seed, s.opens - s.leaves);
+      from.setXYZ(k, ...s.from);
+      to.setXYZ(k, ...s.to);
       const far = Math.hypot(s.x - uni.uMe.value.x, s.y - uni.uMe.value.y);
-      flash.add(tint.setRGB(...s.from).multiplyScalar(0.9 * shines(s, t!) / (1 + (far / 900) ** 2)));
+      flash.add(tint.setRGB(...s.from).multiplyScalar((0.9 * shines(s, t!)) / (1 + (far / 900) ** 2)));
       sound.hears(s, t!);
     });
     if (t !== null || on) lit(flash.multiplyScalar(1 / (1 + 0.5 * Math.max(flash.r, flash.g, flash.b))));

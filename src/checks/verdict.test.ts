@@ -21,6 +21,18 @@ test("a drawn body that nothing holds is found, but not beside a wall, a rail or
   assert.equal(verdict({ ...body, least: 70.2 }), null);
 });
 test("squares that touch are one place, and other faults beside them another", () => {
-  const found = patches([{ x: 0, y: 0, key: "a" }, { x: 1, y: 1, key: "a" }, { x: 2, y: 1, key: "b" }, { x: 9, y: 9, key: "a" }]);
-  assert.deepEqual(found.map(({ key, squares }) => [key, squares]), [["a", 2], ["b", 1], ["a", 1]]);
+  const found = patches([
+    { x: 0, y: 0, key: "a" },
+    { x: 1, y: 1, key: "a" },
+    { x: 2, y: 1, key: "b" },
+    { x: 9, y: 9, key: "a" },
+  ]);
+  assert.deepEqual(
+    found.map(({ key, squares }) => [key, squares]),
+    [
+      ["a", 2],
+      ["b", 1],
+      ["a", 1],
+    ],
+  );
 });

@@ -1,7 +1,8 @@
 import { LEAFED, PALE } from "../../people/clothes";
 import { DYES, LEAST, LOW, ROOM, SPARSEST, STEP, WAYS } from "./look.ts";
 
-const f = (v: number): string => v.toFixed(4), rgb = (hex: number): string => `vec3(${[16, 8, 0].map((s) => f((((hex >> s) & 255) / 255) ** 2.2)).join(", ")})`;
+const f = (v: number): string => v.toFixed(4),
+  rgb = (hex: number): string => `vec3(${[16, 8, 0].map((s) => f((((hex >> s) & 255) / 255) ** 2.2)).join(", ")})`;
 /** Where somebody of the crowd stands just now, and whether another drawing has him: within `uHim.z` metres the finer figure, within `uHim.w` one of our people. In all three he makes room for the visitor and for the lens behind him, as `aside` in look.ts does. */
 export const PLACE = `attribute vec4 who; uniform vec2 uFrom; uniform vec4 uHim;
 vec2 asideOf(vec2 p, vec2 from) { vec2 d = p - from; float far = length(d); return far >= ${f(ROOM)} || far < 0.0001 ? p : from + d * (${f(LEAST)} + far * ${f(1 - LEAST / ROOM)}) / far; }

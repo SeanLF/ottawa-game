@@ -9,4 +9,6 @@ test("goods stand between the glass and a back wall under a metre in, within the
     assert.ok(cards.every((c) => c.u0 >= 1 && c.u1 <= 4 && c.out >= BACK && c.out < -0.1 && c.y1 <= 2.8));
   }
 });
-test("a sliver of glass beside a door stays empty", () => { assert.deepEqual(inside(0, 1, 1.3, 0.7, 2.8, 1), []); });
+test("a sliver of glass beside a door stays empty", () => {
+  assert.deepEqual(inside(0, 1, 1.3, 0.7, 2.8, 1), []);
+});

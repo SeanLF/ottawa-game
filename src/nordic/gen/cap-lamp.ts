@@ -1,10 +1,10 @@
-import { Mesh, KIT, inFrame } from './mesh.ts';
-import type { Frame, Point, Spot } from './mesh.ts';
-import { tintOf, WHITE } from './slots.ts';
+import { Mesh, KIT, inFrame } from "./mesh.ts";
+import type { Frame, Point, Spot } from "./mesh.ts";
+import { tintOf, WHITE } from "./slots.ts";
 
 const HEM = 0.135;
-const enamel = (hex: string) => tintOf('painted_metal', hex);
-const [OXIDE, CREAM] = [enamel('#742a20'), enamel('#e8dfc8')];
+const enamel = (hex: string) => tintOf("painted_metal", hex);
+const [OXIDE, CREAM] = [enamel("#742a20"), enamel("#e8dfc8")];
 const OUTSIDE: Spot[] = [
   [HEM, 0],
   [0.131, 0.027],
@@ -33,20 +33,20 @@ const GLASS: Spot[] = [
   [0.052, 0.07],
 ];
 export function cap(mesh: Mesh, frame: Frame, at: Point, sides = 28) {
-  mesh.lathe('painted_metal', OXIDE, frame, at, OUTSIDE, sides);
-  mesh.lathe('painted_metal', CREAM, frame, at, INSIDE, sides);
-  mesh.lathe('brass', WHITE, frame, at, JOINT, sides / 2);
-  mesh.lathe('opal', WHITE, frame, at, GLASS, sides / 2);
+  mesh.lathe("painted_metal", OXIDE, frame, at, OUTSIDE, sides);
+  mesh.lathe("painted_metal", CREAM, frame, at, INSIDE, sides);
+  mesh.lathe("brass", WHITE, frame, at, JOINT, sides / 2);
+  mesh.lathe("opal", WHITE, frame, at, GLASS, sides / 2);
 }
 export function capLamp() {
   const mesh = new Mesh();
   const out = 0.24;
-  mesh.block('brass', WHITE, KIT, [-0.035, 0.035], [-0.05, 0.05], [0, 0.012], 0.003);
+  mesh.block("brass", WHITE, KIT, [-0.035, 0.035], [-0.05, 0.05], [0, 0.012], 0.003);
   const bend = Array.from({ length: 9 }, (_, k): Point => {
     const a = Math.PI * (1 - k / 8);
     return [0, 0.03 + 0.07 * Math.sin(a), out - 0.07 + 0.07 * Math.cos(a)];
   });
-  mesh.tube('painted_metal', OXIDE, KIT, [[0, 0, 0.01], [0, 0.005, 0.07], ...bend, [0, -0.01, out]], 0.009, 10);
+  mesh.tube("painted_metal", OXIDE, KIT, [[0, 0, 0.01], [0, 0.005, 0.07], ...bend, [0, -0.01, out]], 0.009, 10);
   cap(mesh, { ...KIT, at: inFrame(KIT, 0, -0.17, out) }, [0, 0, 0]);
   return mesh.smoothed(50);
 }

@@ -1,6 +1,6 @@
-import type { Spot, Mesh, Frame } from './mesh.ts';
-import type { Slot, Colour } from './slots.ts';
-import { inFrame, sub } from './mesh.ts';
+import type { Spot, Mesh, Frame } from "./mesh.ts";
+import type { Slot, Colour } from "./slots.ts";
+import { inFrame, sub } from "./mesh.ts";
 
 export type Bow = { u: Spot; y: Spot; rise?: number };
 export type Loop = { line: Spot[]; out: number };

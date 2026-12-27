@@ -1,14 +1,14 @@
-import type { Site, Hole } from './site.ts';
-import type { Opening, Layout } from './js/facade.js';
-import type { Colour } from './slots.ts';
-import { colour, mixed, shaded, hexOf, tintOf, STONE, WHITE } from './slots.ts';
-import { fitted } from './kit.ts';
-import type { Spot, Frame, Point } from './mesh.ts';
-import { inFrame, behind, edgeOn } from './mesh.ts';
-import { openings } from './js/facade.js';
-import { FASCIA } from './shop-pieces.ts';
-import type { Awning } from './shop-look.ts';
-import type { Hung } from './signs.ts';
+import type { Site, Hole } from "./site.ts";
+import type { Opening, Layout } from "./js/facade.js";
+import type { Colour } from "./slots.ts";
+import { colour, mixed, shaded, hexOf, tintOf, STONE, WHITE } from "./slots.ts";
+import { fitted } from "./kit.ts";
+import type { Spot, Frame, Point } from "./mesh.ts";
+import { inFrame, behind, edgeOn } from "./mesh.ts";
+import { openings } from "./js/facade.js";
+import { FASCIA } from "./shop-pieces.ts";
+import type { Awning } from "./shop-look.ts";
+import type { Hung } from "./signs.ts";
 
 type Line = { from: Spot; to: Spot; floor?: number };
 const PIER = 0.28;
@@ -21,9 +21,9 @@ const CORNER = 1.4;
 const LEAST = 1.3;
 const LONGEST = 3.6;
 const COARSE = 0.2;
-const IRON = '#2c2e30';
-const PALE = '#d3c8b0';
-const GLOOM = '#33383a';
+const IRON = "#2c2e30";
+const PALE = "#d3c8b0";
+const GLOOM = "#33383a";
 const cut = (from: number, to: number, count: number) =>
   Array.from({ length: count }, (_, k) => ({
     at: from + ((to - from) * (k + 0.5)) / count,
@@ -67,7 +67,7 @@ export function addShopfront(site: Site, front: Opening, door: Opening | undefin
   const sill = Math.min(Math.max(b.shop.riser, high + 0.25), head - LEAST);
   const paint = paintIn(b, look.paint, trading);
   const tint = hexOf(paint);
-  const pavement = tintOf('cut_stone', STONE);
+  const pavement = tintOf("cut_stone", STONE);
   const step = door && { u: door.u, wide: fitted(door.width)[0], floor: street(door.u, 0.05) + 0.02 };
   const { lines, mouth } = linesOf([u0, u1], step ?? null);
 
@@ -82,7 +82,7 @@ export function addShopfront(site: Site, front: Opening, door: Opening | undefin
       put(kit.pane(w, h, style), [u, sill, out], tint, { turn, scale: [sx, sy, 1] });
       const foot = floor ?? street(u, 0.05);
       const [rise, sr] = fitted(sill - foot, COARSE);
-      const skin = riser === 'panel' ? tint : riser === 'stone' ? hexOf(pavement) : hexOf(shaded(paint, 1.4));
+      const skin = riser === "panel" ? tint : riser === "stone" ? hexOf(pavement) : hexOf(shaded(paint, 1.4));
       put(kit.riser(w, rise, riser), [u, foot, out], skin, { turn, scale: [sx, sr, 1] });
     }
   }
@@ -90,9 +90,9 @@ export function addShopfront(site: Site, front: Opening, door: Opening | undefin
     const [h, sy] = fitted(head - step.floor);
     put(kit.shopDoor(step.wide, h), [step.u, step.floor, -SET - RECESS], tint, { scale: [1, sy, 1] });
     const lay = (y: number, list: Spot[]) => list.map(([u, out]) => inFrame(frame, u, y, out));
-    mesh.face('cut_stone', pavement, lay(step.floor, mouth));
+    mesh.face("cut_stone", pavement, lay(step.floor, mouth));
     mesh.quad(
-      'cut_stone',
+      "cut_stone",
       pavement,
       frame,
       [mouth[0][0], step.floor - 0.4, 0.02],
@@ -100,7 +100,7 @@ export function addShopfront(site: Site, front: Opening, door: Opening | undefin
       [mouth[1][0], step.floor, 0.02],
       [mouth[0][0], step.floor, 0.02],
     );
-    mesh.face('shop_wood', shaded(WHITE, 0.8), lay(head - 0.03, mouth).toReversed());
+    mesh.face("shop_wood", shaded(WHITE, 0.8), lay(head - 0.03, mouth).toReversed());
   }
 
   const foot = low - 0.15;
@@ -108,7 +108,7 @@ export function addShopfront(site: Site, front: Opening, door: Opening | undefin
   for (const { from, to, floor } of lines)
     if (floor === undefined)
       mesh.quad(
-        'timber',
+        "timber",
         WHITE,
         frame,
         [from[0], sill - 0.02, -SET - 0.05],
@@ -131,23 +131,23 @@ export function addShopfront(site: Site, front: Opening, door: Opening | undefin
   if (awning && trading) addAwning(site, [start + PIER, end - PIER], head - 0.03, awning);
   return { u: [u0, u1], y: [foot, head], deep: JAMB, bottom: false, back: false } as Hole;
 }
-function meetsShop({ b, side }: Site, [u0, u1]: Spot, end: 'low' | 'high') {
-  const next = (side + (end === 'low' ? 1 : 3)) % 4;
+function meetsShop({ b, side }: Site, [u0, u1]: Spot, end: "low" | "high") {
+  const next = (side + (end === "low" ? 1 : 3)) % 4;
   const [own, other] = [b.sides[side].width, b.sides[next].width];
-  const gap = end === 'low' ? u0 : own - u1;
+  const gap = end === "low" ? u0 : own - u1;
   return openings(b, next).some(({ kind, u, width }) => {
-    const theirs = end === 'low' ? other - u - width / 2 : u - width / 2;
-    return kind === 'shopfront' && Math.max(gap, theirs) < CORNER;
+    const theirs = end === "low" ? other - u - width / 2 : u - width / 2;
+    return kind === "shopfront" && Math.max(gap, theirs) < CORNER;
   });
 }
 function addRoom(site: Site, { u: [u0, u1], y: [foot, head] }: { u: Spot; y: Spot }) {
   const { b, side, mesh, frame } = site;
   const { width } = b.sides[side];
   const back = SET + RECESS + ROOM;
-  const [low, high] = (['low', 'high'] as const).map((end) => meetsShop(site, [u0, u1], end));
+  const [low, high] = (["low", "high"] as const).map((end) => meetsShop(site, [u0, u1], end));
   const wall = (at: Frame, from: number, to: number, out: number) => {
     if (to - from > 0.05)
-      mesh.quad('room', WHITE, at, [from, foot, out], [to, foot, out], [to, head, out], [from, head, out]);
+      mesh.quad("room", WHITE, at, [from, foot, out], [to, foot, out], [to, head, out], [from, head, out]);
   };
   wall(frame, low ? back : u0, high ? width - back : u1, -back);
   if (low) wall(behind(frame, -JAMB), -u0, -JAMB, 0);
@@ -156,7 +156,7 @@ function addRoom(site: Site, { u: [u0, u1], y: [foot, head] }: { u: Spot; y: Spo
   else wall(edgeOn(frame, u1, -1), -back, -JAMB, 0);
   const inset = side % 2 ? back : JAMB;
   const [from, to] = [low ? inset : u0, high ? width - inset : u1];
-  const put = mesh.quad.bind(mesh, 'room', WHITE, frame);
+  const put = mesh.quad.bind(mesh, "room", WHITE, frame);
   put([from, foot, -JAMB], [to, foot, -JAMB], [to, foot, -back], [from, foot, -back]);
   put([from, head, -back], [to, head, -back], [to, head, -JAMB], [from, head, -JAMB]);
 }
@@ -168,9 +168,9 @@ export function addAwning({ kit, put }: Site, [from, to]: Spot, y: number, { sha
     const spot: Point = [at, y, 0.06];
     put(kit.awningFrame(w), spot, IRON, more);
     if (striped) {
-      put(kit.awning(w, 'dark'), spot, shade, more);
-      put(kit.awning(w, 'light'), spot, PALE, more);
-    } else put(kit.awning(w, 'whole'), spot, shade, more);
+      put(kit.awning(w, "dark"), spot, shade, more);
+      put(kit.awning(w, "light"), spot, PALE, more);
+    } else put(kit.awning(w, "whole"), spot, shade, more);
   }
 }
 export function addSign({ mesh, kit, frame, put }: Site, sign: Hung) {
@@ -179,7 +179,7 @@ export function addSign({ mesh, kit, frame, put }: Site, sign: Hung) {
   const spread = ([u, v]: Spot): Spot => [s0 + (s1 - s0) * u, t1 + (t0 - t1) * v];
   const show = (at: Frame, outline: Spot[]) =>
     mesh.face(
-      'sign',
+      "sign",
       WHITE,
       outline.map(([p, q]) => inFrame(at, (p - 0.5) * w, y + q * h, 0)),
       outline.map(spread),
@@ -190,20 +190,20 @@ export function addSign({ mesh, kit, frame, put }: Site, sign: Hung) {
     [1, 1],
     [0, 1],
   ];
-  const rim = tintOf('shop_wood', sign.ink);
-  if (shape === 'notice') {
+  const rim = tintOf("shop_wood", sign.ink);
+  if (shape === "notice") {
     show({ ...frame, at: inFrame(frame, u, 0, -SET - 0.03) }, square);
     return;
   }
-  if (shape === 'fascia') {
+  if (shape === "fascia") {
     show({ ...frame, at: inFrame(frame, u, 0, 0.075) }, square);
-    mesh.box('shop_wood', rim, frame, [u - w / 2, u + w / 2], [y, y + h], [FASCIA.field, 0.075], 'lrtd');
+    mesh.box("shop_wood", rim, frame, [u - w / 2, u + w / 2], [y, y + h], [FASCIA.field, 0.075], "lrtd");
     return;
   }
   const outline: Spot[] =
-    shape === 'square'
+    shape === "square"
       ? square
-      : shape === 'flag'
+      : shape === "flag"
         ? [
             [0, 0],
             [0.5, 0.18],
@@ -215,11 +215,11 @@ export function addSign({ mesh, kit, frame, put }: Site, sign: Hung) {
             const a = (k / 20) * 2 * Math.PI;
             return [0.5 + Math.cos(a) / 2, 0.5 + Math.sin(a) / 2];
           });
-  const thick = shape === 'flag' ? 0.004 : 0.022;
+  const thick = shape === "flag" ? 0.004 : 0.022;
   const middle: Frame = { ...frame, at: inFrame(frame, u, 0, 0.16 + w / 2) };
   for (const way of [-1, 1] as const) {
     const at = edgeOn({ ...middle, at: inFrame(middle, way * thick, 0, 0) }, 0, way);
-    if (shape === 'flag')
+    if (shape === "flag")
       for (const half of [
         [outline[0], outline[1], [0.5, 1], outline[4]],
         [outline[1], outline[2], outline[3], [0.5, 1]],
@@ -227,12 +227,12 @@ export function addSign({ mesh, kit, frame, put }: Site, sign: Hung) {
         show(at, half);
     else show(at, outline);
   }
-  if (shape !== 'flag') {
+  if (shape !== "flag") {
     const face = edgeOn(middle, 0, 1);
     outline.forEach(([p, q], k) => {
       const [p1, q1] = outline[(k + 1) % outline.length];
       const at = (a: number, c: number, out: number) => inFrame(face, (a - 0.5) * w, y + c * h, out);
-      mesh.face('painted_metal', colour(IRON), [
+      mesh.face("painted_metal", colour(IRON), [
         at(p, q, -thick),
         at(p1, q1, -thick),
         at(p1, q1, thick),
@@ -240,5 +240,5 @@ export function addSign({ mesh, kit, frame, put }: Site, sign: Hung) {
       ]);
     });
   }
-  put(kit.signArm(), [u, y + h + 0.05, 0], hexOf(tintOf('iron', IRON)));
+  put(kit.signArm(), [u, y + h + 0.05, 0], hexOf(tintOf("iron", IRON)));
 }

@@ -1,25 +1,25 @@
-import type { Layout, Fabric } from './js/facade.js';
-import type { Timber } from './timber-plan.ts';
-import type { Change } from './history.ts';
-import type { ArchWish } from './arch-plan.ts';
-import type { Fittings } from './fittings.ts';
+import type { Layout, Fabric } from "./js/facade.js";
+import type { Timber } from "./timber-plan.ts";
+import type { Change } from "./history.ts";
+import type { ArchWish } from "./arch-plan.ts";
+import type { Fittings } from "./fittings.ts";
 
-export type Gable = 'eaves' | 'deep' | 'flat' | 'facing' | 'crow' | 'curved' | 'parapet';
-type Showpiece = 'oriel' | 'turret' | 'clock' | 'balcony' | 'portal';
-type Surround = 'none' | 'band' | 'blocks' | 'keyed';
-type Courses = 'none' | 'first' | 'each';
-type Sheet = 'seam' | 'plates' | 'slate';
+export type Gable = "eaves" | "deep" | "flat" | "facing" | "crow" | "curved" | "parapet";
+type Showpiece = "oriel" | "turret" | "clock" | "balcony" | "portal";
+type Surround = "none" | "band" | "blocks" | "keyed";
+type Courses = "none" | "first" | "each";
+type Sheet = "seam" | "plates" | "slate";
 export type Variant = {
   id: string;
   share: number;
-  wall: Layout['walls']['body'];
+  wall: Layout["walls"]["body"];
   colours: string[];
   trims: string[];
   sashes: string[];
   paints: string[];
   storey: number;
   bay: number;
-  window: Layout['window']['kind'];
+  window: Layout["window"]["kind"];
   size: [share: number, tall: number];
   gables: Partial<Record<Gable, number>>;
   pitch: number;
@@ -57,23 +57,23 @@ export type Style = {
   shutters: { paint: string; closed: number; missing: number } | null;
   boxes: { bloom: number; level: number; from: number; count: number } | null;
   balcony: boolean;
-  anchors: { kind: 'x' | 's' | 'bar'; level: number } | null;
+  anchors: { kind: "x" | "s" | "bar"; level: number } | null;
   stacks: boolean;
   hoist: boolean;
-  frame: 'cross' | 'diamond' | 'brace' | null;
+  frame: "cross" | "diamond" | "brace" | null;
   jut: number;
   band: string | null;
   piece: Showpiece | null;
   calm: boolean;
   low?: boolean;
   lean?: number;
-  base?: { wall: Layout['walls']['body']; colour: string };
+  base?: { wall: Layout["walls"]["body"]; colour: string };
   timber?: Timber;
-  party?: { slot: 'brick_red' | 'stucco'; colour: string };
+  party?: { slot: "brick_red" | "stucco"; colour: string };
   built: number;
   changes: Change[];
-  top?: { wall: Layout['walls']['top']; colour: string };
-  bricked?: { end: 'first' | 'last'; level: number };
+  top?: { wall: Layout["walls"]["top"]; colour: string };
+  bricked?: { end: "first" | "last"; level: number };
   boards?: string;
   garden?: boolean;
   arch?: boolean;
@@ -85,12 +85,14 @@ export let FABRICS: Fabric[] = [];
 export let STONES = new Set<string>();
 export function useStyles(table: { families: unknown; stones: string[] }) {
   FAMILIES = table.families as Record<string, Variant[]>;
-  FABRICS = Object.values(FAMILIES).flat().map(
-    ({ id, storey, wall, colours, trims, window, bay }): Fabric => ({
-      ...{ id, storey, wall, colours, trims, window, bay },
-      ...{ trim: trims[0], glass: 0.3, roof: { gable: 1 }, roofing: ['#8f8a80'], wear: 0.3, has: {} },
-    }),
-  );
+  FABRICS = Object.values(FAMILIES)
+    .flat()
+    .map(
+      ({ id, storey, wall, colours, trims, window, bay }): Fabric => ({
+        ...{ id, storey, wall, colours, trims, window, bay },
+        ...{ trim: trims[0], glass: 0.3, roof: { gable: 1 }, roofing: ["#8f8a80"], wear: 0.3, has: {} },
+      }),
+    );
   STONES = new Set(table.stones);
 }
-export const RUBBLE = new Set(['rubble', 'quebec-rubble']);
+export const RUBBLE = new Set(["rubble", "quebec-rubble"]);

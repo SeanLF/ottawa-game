@@ -1,24 +1,39 @@
 import * as THREE from "three";
-import { me } from "../core";
-import { past } from "../past";
+import { me } from "../core/core";
+import { past } from "../core/past";
 import { kept } from "../rinks/ice";
 import rinks from "../rinks/rinks.json";
-import { uSeason } from "../season";
-import { world } from "../world";
+import { uSeason } from "../winter/season";
+import { world } from "../core/world";
 import { build, type Made } from "./build";
 import type { Place } from "./marks";
 import table from "./places.json";
 import rules from "./pitches.json";
 
-interface Known { place: Place; made: Made | null; wait: number }
+interface Known {
+  place: Place;
+  made: Made | null;
+  wait: number;
+}
 const MILD = 0.3;
 export const pitches = (scene: THREE.Scene, height: (x: number, y: number) => number | null) => {
-  const all: Known[] = (table.places as unknown as Place[]).map((place) => ({ place, made: null, wait: 0 })), far = ({ place: { at: [x, y] } }: Known) => Math.hypot(x - me.x, y - me.y);
+  const all: Known[] = (table.places as unknown as Place[]).map((place) => ({ place, made: null, wait: 0 })),
+    far = ({
+      place: {
+        at: [x, y],
+      },
+    }: Known) => Math.hypot(x - me.x, y - me.y);
   const shown = ({ rink }: Place) => !past() && !(rink && uSeason.value.x >= rinks.frost.early);
-  const summer = () => { const { month } = world.get(); return month >= 5 && month <= 10; };
+  const summer = () => {
+    const { month } = world.get();
+    return month >= 5 && month <= 10;
+  };
   const start = (known: Known, k: number, now: number): void => {
     const made = build(known.place, height);
-    if (!made) { known.wait = now + rules.again; return; }
+    if (!made) {
+      known.wait = now + rules.again;
+      return;
+    }
     made.group.name = "pitch";
     scene.add(made.group);
     known.made = made;
@@ -26,16 +41,37 @@ export const pitches = (scene: THREE.Scene, height: (x: number, y: number) => nu
     kept.set(`pitch ${k}`, { box, posts, when: () => shown(known.place) && !(spare && summer()) });
     kept.set(`pitch net ${k}`, { box, posts: nets, when: () => shown(known.place) && uSeason.value.x < MILD });
   };
-  const stop = (known: Known, k: number): void => { if (!known.made) return; scene.remove(known.made.group); known.made.group.traverse((o) => { if (o instanceof THREE.Mesh) o.geometry.dispose(); }); known.made = null; kept.delete(`pitch ${k}`); kept.delete(`pitch net ${k}`); };
+  const stop = (known: Known, k: number): void => {
+    if (!known.made) return;
+    scene.remove(known.made.group);
+    known.made.group.traverse((o) => {
+      if (o instanceof THREE.Mesh) o.geometry.dispose();
+    });
+    known.made = null;
+    kept.delete(`pitch ${k}`);
+    kept.delete(`pitch net ${k}`);
+  };
   let asked = -9;
   return (_: number, now: number): void => {
-    for (const { place, made } of all) if (made) { made.group.visible = shown(place); if (made.spare) made.spare.visible = !summer(); }
+    for (const { place, made } of all)
+      if (made) {
+        made.group.visible = shown(place);
+        if (made.spare) made.spare.visible = !summer();
+      }
     if (now - asked <= rules.every && now >= asked) return;
     asked = now;
     let next = -1;
     for (const [k, known] of all.entries()) {
       const d = far(known);
-      if (known.made) { if (d > rules.drop || past()) stop(known, k); } else if (d < rules.reach && !past() && (now >= known.wait || now < known.wait - rules.again) && (next < 0 || d < far(all[next]))) next = k;
+      if (known.made) {
+        if (d > rules.drop || past()) stop(known, k);
+      } else if (
+        d < rules.reach &&
+        !past() &&
+        (now >= known.wait || now < known.wait - rules.again) &&
+        (next < 0 || d < far(all[next]))
+      )
+        next = k;
     }
     if (next >= 0) start(all[next], next, now);
   };

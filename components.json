@@ -3,7 +3,19 @@
   "style": "base-nova",
   "rsc": false,
   "tsx": true,
-  "tailwind": { "config": "", "css": "src/chrome.css", "baseColor": "neutral", "cssVariables": true, "prefix": "" },
-  "aliases": { "components": "@/chrome", "ui": "@/chrome/ui", "utils": "@/chrome/cn", "lib": "@/chrome", "hooks": "@/chrome" },
+  "tailwind": {
+    "config": "",
+    "css": "src/page/chrome.css",
+    "baseColor": "neutral",
+    "cssVariables": true,
+    "prefix": ""
+  },
+  "aliases": {
+    "components": "@/chrome",
+    "ui": "@/chrome/ui",
+    "utils": "@/chrome/cn",
+    "lib": "@/chrome",
+    "hooks": "@/chrome"
+  },
   "iconLibrary": "lucide"
 }

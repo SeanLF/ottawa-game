@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { porch } from "./porch.ts";
 
-const door = { x: 0, y: 0 }, out = [0, 1] as const;
+const door = { x: 0, y: 0 },
+  out = [0, 1] as const;
 test("two cars stand along the street, near the door, beside it and not on one another", () => {
   const all = porch(door, out, 2, (_, y) => y > 1);
   assert.equal(all.length, 2);
@@ -12,5 +13,8 @@ test("two cars stand along the street, near the door, beside it and not on one a
 test("a car goes past a wall or a post to the first free place, and nowhere when there is none", () => {
   const [one] = porch(door, out, 1, (x, y) => y > 8 && Math.hypot(x - 3, y - 12) > 1);
   assert.ok(one && one.y - 1.2 > 8);
-  assert.deepEqual(porch(door, out, 1, () => false), []);
+  assert.deepEqual(
+    porch(door, out, 1, () => false),
+    [],
+  );
 });

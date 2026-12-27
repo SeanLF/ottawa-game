@@ -1,14 +1,14 @@
-import type { Slot } from './slots.ts';
-import { Mesh, inFrame, KIT } from './mesh.ts';
-import type { Spot, Point } from './mesh.ts';
-import { WHITE } from './slots.ts';
-import type { Trim } from './pieces.ts';
-import { ring } from './joinery.ts';
+import type { Slot } from "./slots.ts";
+import { Mesh, inFrame, KIT } from "./mesh.ts";
+import type { Spot, Point } from "./mesh.ts";
+import { WHITE } from "./slots.ts";
+import type { Trim } from "./pieces.ts";
+import { ring } from "./joinery.ts";
 
-export type LintelKind = 'flat' | 'hood' | 'soldier' | 'arch';
-export type Hand = 'low' | 'high';
-export type RailKind = 'iron' | 'wood';
-export type SurroundKind = 'pilasters' | 'canopy';
+export type LintelKind = "flat" | "hood" | "soldier" | "arch";
+export type Hand = "low" | "high";
+export type RailKind = "iron" | "wood";
+export type SurroundKind = "pilasters" | "canopy";
 const DEEP = -0.2;
 const JAMB = -0.14;
 const BRICK = 0.23;
@@ -46,11 +46,11 @@ function voussoirs(mesh: Mesh, slot: Slot, w: number, rise: number) {
 }
 export function lintel(kind: LintelKind, w: number, slot: Slot) {
   const mesh = new Mesh();
-  if (kind === 'arch') {
+  if (kind === "arch") {
     voussoirs(mesh, slot, w, Math.min(w * 0.16, 0.22));
     return mesh;
   }
-  if (kind === 'soldier') {
+  if (kind === "soldier") {
     const u: Spot = [-w / 2 - 0.1, w / 2 + 0.1];
     const corners: Spot[] = [
       [u[0], 0],
@@ -66,11 +66,11 @@ export function lintel(kind: LintelKind, w: number, slot: Slot) {
       corners.map(([a, y]) => [y, a]),
       [0, 1, 0],
     );
-    mesh.box(slot, WHITE, KIT, u, [0, BRICK], [DEEP, PROUD], 'd');
+    mesh.box(slot, WHITE, KIT, u, [0, BRICK], [DEEP, PROUD], "d");
     return mesh;
   }
   mesh.box(slot, WHITE, KIT, [-w / 2 - 0.16, w / 2 + 0.11], [0, 0.24], [DEEP, 0.03]);
-  if (kind === 'hood')
+  if (kind === "hood")
     mesh.extrude(
       slot,
       WHITE,
@@ -87,16 +87,16 @@ export function lintel(kind: LintelKind, w: number, slot: Slot) {
 }
 export function casing(w: number, h: number) {
   const mesh = new Mesh();
-  const wood = 'shop_wood';
+  const wood = "shop_wood";
   const [a, b] = [w / 2, w / 2 + 0.11];
   const front = 0.028;
-  mesh.box(wood, WHITE, KIT, [-b, -a], [0, h], [0, front], 'fl');
-  mesh.box(wood, WHITE, KIT, [a, b], [0, h], [0, front], 'fr');
-  mesh.box(wood, WHITE, KIT, [-b, -a], [0, h], [JAMB, front], 'r');
-  mesh.box(wood, WHITE, KIT, [a, b], [0, h], [JAMB, front], 'l');
+  mesh.box(wood, WHITE, KIT, [-b, -a], [0, h], [0, front], "fl");
+  mesh.box(wood, WHITE, KIT, [a, b], [0, h], [0, front], "fr");
+  mesh.box(wood, WHITE, KIT, [-b, -a], [0, h], [JAMB, front], "r");
+  mesh.box(wood, WHITE, KIT, [a, b], [0, h], [JAMB, front], "l");
   mesh.box(wood, WHITE, KIT, [-b - 0.02, b + 0.02], [-0.07, 0], [JAMB, 0.07]);
-  mesh.box(wood, WHITE, KIT, [-b, b], [h, h + 0.13], [0, front], 'flr');
-  mesh.box(wood, WHITE, KIT, [-b, b], [h, h + 0.13], [JAMB, front], 'd');
+  mesh.box(wood, WHITE, KIT, [-b, b], [h, h + 0.13], [0, front], "flr");
+  mesh.box(wood, WHITE, KIT, [-b, b], [h, h + 0.13], [JAMB, front], "d");
   mesh.extrude(
     wood,
     WHITE,
@@ -116,7 +116,7 @@ export function dentils(slot: Trim) {
   const { count, pitch } = DENTILS;
   for (let k = 0; k < count; k++) {
     const u = (k + 0.5 - count / 2) * pitch;
-    mesh.box(slot, WHITE, KIT, [u - 0.075, u + 0.075], [-0.24, -0.08], [0.02, 0.14], 'flrd');
+    mesh.box(slot, WHITE, KIT, [u - 0.075, u + 0.075], [-0.24, -0.08], [0.02, 0.14], "flrd");
   }
   return mesh;
 }
@@ -152,38 +152,38 @@ export function quoins(hand: Hand) {
   const mesh = new Mesh();
   const { rows, row, proud, long: most } = QUOINS;
   for (let k = 0; k < rows; k++) {
-    const long = k % 2 === (hand === 'low' ? 0 : 1) ? most : 0.34;
+    const long = k % 2 === (hand === "low" ? 0 : 1) ? most : 0.34;
     const y: Spot = [k * row + 0.012, (k + 1) * row - 0.012];
-    mesh.box('cut_stone', WHITE, KIT, hand === 'low' ? [-proud, long] : [-long, proud], y, [0, proud + 0.001]);
+    mesh.box("cut_stone", WHITE, KIT, hand === "low" ? [-proud, long] : [-long, proud], y, [0, proud + 0.001]);
   }
   return mesh;
 }
 export function railing(w: number, kind: RailKind) {
   const mesh = new Mesh();
-  const slot: Slot = kind === 'iron' ? 'iron' : 'painted_wood';
-  const half = kind === 'iron' ? 0.009 : 0.024;
+  const slot: Slot = kind === "iron" ? "iron" : "painted_wood";
+  const half = kind === "iron" ? 0.009 : 0.024;
   const u: Spot = [-w / 2, w / 2];
-  mesh.box(slot, WHITE, KIT, u, [0.98, 1.04], [-0.035, 0.035], 'fbtd');
-  mesh.box(slot, WHITE, KIT, u, [0.1, 0.14], [-0.02, 0.02], 'fbtd');
+  mesh.box(slot, WHITE, KIT, u, [0.98, 1.04], [-0.035, 0.035], "fbtd");
+  mesh.box(slot, WHITE, KIT, u, [0.1, 0.14], [-0.02, 0.02], "fbtd");
   const count = Math.max(2, Math.round(w / 0.13));
   for (let k = 0; k < count; k++) {
     const at = u[0] + ((k + 0.5) * w) / count;
-    mesh.box(slot, WHITE, KIT, [at - half, at + half], [0.14, 0.98], [-0.009, 0.009], 'flr');
+    mesh.box(slot, WHITE, KIT, [at - half, at + half], [0.14, 0.98], [-0.009, 0.009], "flr");
   }
   return mesh;
 }
 export function surround(w: number, h: number, kind: SurroundKind) {
   const mesh = new Mesh();
-  const wood = 'painted_wood';
+  const wood = "painted_wood";
   const [a, b] = [w / 2, w / 2 + 0.16];
-  const front = kind === 'pilasters' ? 0.06 : 0.03;
+  const front = kind === "pilasters" ? 0.06 : 0.03;
   for (const [u, inner, outer] of [
-    [[-b, -a], 'r', 'l'],
-    [[a, b], 'l', 'r'],
+    [[-b, -a], "r", "l"],
+    [[a, b], "l", "r"],
   ] as [Spot, string, string][]) {
     mesh.box(wood, WHITE, KIT, u, [-0.6, h], [0, front], `f${outer}`);
     mesh.box(wood, WHITE, KIT, u, [-0.6, h], [0, front], inner);
-    if (kind === 'canopy') {
+    if (kind === "canopy") {
       const at = (u[0] + u[1]) / 2;
       mesh.extrude(
         wood,
@@ -200,16 +200,16 @@ export function surround(w: number, h: number, kind: SurroundKind) {
         [at - 0.045, at + 0.045],
       );
     } else {
-      mesh.box(wood, WHITE, KIT, [u[0] - 0.015, u[1] + 0.015], [-0.6, 0.24], [0, front + 0.02], 'flrt');
-      mesh.box(wood, WHITE, KIT, [u[0] - 0.015, u[1] + 0.015], [h - 0.08, h], [0, front + 0.02], 'flrd');
+      mesh.box(wood, WHITE, KIT, [u[0] - 0.015, u[1] + 0.015], [-0.6, 0.24], [0, front + 0.02], "flrt");
+      mesh.box(wood, WHITE, KIT, [u[0] - 0.015, u[1] + 0.015], [h - 0.08, h], [0, front + 0.02], "flrd");
     }
   }
-  mesh.box(wood, WHITE, KIT, [-b, b], [h, h + 0.14], [0, front], 'fdlr');
+  mesh.box(wood, WHITE, KIT, [-b, b], [h, h + 0.14], [0, front], "fdlr");
   mesh.extrude(
     wood,
     WHITE,
     KIT,
-    kind === 'canopy'
+    kind === "canopy"
       ? [
           [0, h + 0.14],
           [0.5, h + 0.14],
@@ -224,7 +224,7 @@ export function surround(w: number, h: number, kind: SurroundKind) {
           [0.17, h + 0.28],
           [0, h + 0.33],
         ],
-    kind === 'canopy' ? [-b - 0.08, b + 0.08] : [-b - 0.06, b + 0.06],
+    kind === "canopy" ? [-b - 0.08, b + 0.08] : [-b - 0.06, b + 0.06],
   );
   return mesh;
 }
@@ -238,7 +238,7 @@ function tube(mesh: Mesh, slot: Slot, [u, out]: Spot, [r0, r1]: Spot, [y0, y1]: 
 }
 export function downpipe(h: number) {
   const mesh = new Mesh();
-  const metal = 'painted_metal';
+  const metal = "painted_metal";
   tube(mesh, metal, [0, 0.08], [0.045, 0.045], [0.1, h - 0.2], 6);
   mesh.box(metal, WHITE, KIT, [-0.1, 0.1], [h - 0.22, h], [0, 0.18]);
   mesh.box(metal, WHITE, KIT, [-0.055, 0.055], [0.02, 0.14], [0, 0.2]);
@@ -256,7 +256,7 @@ export function chimneyHead(w: number, d: number) {
   for (const [at, u, out, wide] of sides) {
     const frame = { at, u, out };
     mesh.extrude(
-      'brick_red',
+      "brick_red",
       WHITE,
       frame,
       [
@@ -267,11 +267,11 @@ export function chimneyHead(w: number, d: number) {
         [0.1, -0.06],
       ],
       [0, wide],
-      '',
+      "",
       [1, 1],
     );
     mesh.extrude(
-      'cut_stone',
+      "cut_stone",
       WHITE,
       frame,
       [
@@ -281,7 +281,7 @@ export function chimneyHead(w: number, d: number) {
         [-d / 2, 0.05],
       ],
       [0, wide],
-      '',
+      "",
       [1, 1],
     );
   }
@@ -291,15 +291,15 @@ export function chimneyPots(count: number) {
   const mesh = new Mesh();
   for (let k = 0; k < count; k++) {
     const u = (k + 0.5 - count / 2) * 0.34;
-    tube(mesh, 'cut_stone', [u, 0], [0.12, 0.09], [0, 0.36], 8);
-    tube(mesh, 'cut_stone', [u, 0], [0.115, 0.115], [0.36, 0.44], 8);
-    mesh.box('cut_stone', WHITE, KIT, [u - 0.09, u + 0.09], [0.4, 0.42], [-0.09, 0.09], 't');
+    tube(mesh, "cut_stone", [u, 0], [0.12, 0.09], [0, 0.36], 8);
+    tube(mesh, "cut_stone", [u, 0], [0.115, 0.115], [0.36, 0.44], 8);
+    mesh.box("cut_stone", WHITE, KIT, [u - 0.09, u + 0.09], [0.4, 0.42], [-0.09, 0.09], "t");
   }
   return mesh;
 }
 export function dormer(h: number) {
   const mesh = new Mesh();
-  const wood = 'painted_wood';
+  const wood = "painted_wood";
   const { half, frame, deep, gable } = DORMER;
   const wide = half + frame;
   const eaves = h + 0.12;
@@ -321,7 +321,7 @@ export function dormer(h: number) {
 }
 export function dormerRoof(slot: Slot) {
   const mesh = new Mesh();
-  const wood = 'painted_wood';
+  const wood = "painted_wood";
   const { half, frame, deep, gable } = DORMER;
   const wide = half + frame + 0.12;
   const [front, back] = [0.14, -deep];
@@ -371,9 +371,9 @@ export function dormerRoof(slot: Slot) {
 }
 export function post(h: number) {
   const mesh = new Mesh();
-  const wood = 'painted_wood';
-  mesh.box(wood, WHITE, KIT, [-0.06, 0.06], [0, h], [-0.06, 0.06], 'fblr');
-  mesh.box(wood, WHITE, KIT, [-0.085, 0.085], [h - 0.16, h], [-0.085, 0.085], 'fblrd');
-  mesh.box(wood, WHITE, KIT, [-0.085, 0.085], [0, 0.2], [-0.085, 0.085], 'fblrt');
+  const wood = "painted_wood";
+  mesh.box(wood, WHITE, KIT, [-0.06, 0.06], [0, h], [-0.06, 0.06], "fblr");
+  mesh.box(wood, WHITE, KIT, [-0.085, 0.085], [h - 0.16, h], [-0.085, 0.085], "fblrd");
+  mesh.box(wood, WHITE, KIT, [-0.085, 0.085], [0, 0.2], [-0.085, 0.085], "fblrt");
   return mesh;
 }

@@ -1,13 +1,15 @@
 import json, pathlib, signal, sys
 from playwright.sync_api import sync_playwright
+
 HERE = pathlib.Path(__file__).resolve()
 sys.path.insert(0, str(HERE.parent.parent / "people"))
 from slots import slot
+
 out, page = pathlib.Path(sys.argv[1]), sys.argv[2]
 held = slot(pathlib.Path("/Users/sean/Developer/ottawa-workshop"))
 signal.alarm(88)
 READ = """async (name) => {
-  const THREE = await import('/node_modules/three/build/three.module.js').catch(() => null), { drawers } = await import('/src/rides/index.ts'), { rows } = await import('/src/player/move.ts'), { me } = await import('/src/core.ts'), { shown } = { shown: (o) => { for (let q = o; q; q = q.parent) if (!q.visible) return false; return true; } };
+  const THREE = await import('/node_modules/three/build/three.module.js').catch(() => null), { drawers } = await import('/src/rides/index.ts'), { rows } = await import('/src/player/move.ts'), { me } = await import('/src/core/core.ts'), { shown } = { shown: (o) => { for (let q = o; q; q = q.parent) if (!q.visible) return false; return true; } };
   const [ride, dream] = name.split(' '), kids = [], scene = { add: (...all) => kids.push(...all), remove() {} };
   me.dream = dream ? 1 : 0;
   const draw = await drawers[rows[ride].draw](scene, rows[ride]), pose = { x: 0, y: 0, z: 0, face: 0, lean: 0, ahead: 0, down: 0, jolt: 0, nod: 0, beat: 0, stop: 1, on: null, bend: 0, line: 0, under: () => 0 };
@@ -24,14 +26,32 @@ READ = """async (name) => {
   return { names: kids.map((k) => k.name), parts };
 }"""
 with sync_playwright() as p:
-    b = p.chromium.launch(headless=True, executable_path="/Users/sean/Library/Caches/ms-playwright/chromium_headless_shell-1259/chrome-headless-shell-mac-arm64/chrome-headless-shell", args=["--use-angle=metal", "--mute-audio"])
+    b = p.chromium.launch(
+        headless=True,
+        executable_path="/Users/sean/Library/Caches/ms-playwright/chromium_headless_shell-1259/chrome-headless-shell-mac-arm64/chrome-headless-shell",
+        args=["--use-angle=metal", "--mute-audio"],
+    )
     g = b.new_page()
     g.on("pageerror", lambda e: print("ERROR", str(e)[:300]))
-    g.route("**/empty.html", lambda r: r.fulfill(content_type="text/html", body="<!doctype html><title>x</title><body></body>"))
+    g.route(
+        "**/empty.html",
+        lambda r: r.fulfill(content_type="text/html", body="<!doctype html><title>x</title><body></body>"),
+    )
     g.goto(f"{page}/empty.html")
     for name in sys.argv[3:]:
-        try: got = g.evaluate(READ, name)
-        except Exception as e: print(name, "failed", str(e)[:400]); continue
+        try:
+            got = g.evaluate(READ, name)
+        except Exception as e:
+            print(name, "failed", str(e)[:400])
+            continue
         (out / f"{name.replace(' ', '-')}.json").write_text(json.dumps(got["parts"]))
-        print(name, got["names"], len(got["parts"]), "parts", sum(len(q["index"]) for q in got["parts"]) // 3, "triangles", [len(q["index"]) // 3 for q in got["parts"]][:12])
+        print(
+            name,
+            got["names"],
+            len(got["parts"]),
+            "parts",
+            sum(len(q["index"]) for q in got["parts"]) // 3,
+            "triangles",
+            [len(q["index"]) // 3 for q in got["parts"]][:12],
+        )
     b.close()

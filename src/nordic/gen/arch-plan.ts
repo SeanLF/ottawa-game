@@ -1,23 +1,23 @@
-import type { EndName } from './arch-ends.ts';
-import type { Spot } from './mesh.ts';
-import type { Layout } from './js/facade.js';
-import type { Hole } from './site.ts';
-import { endOf } from './arch-ends.ts';
+import type { EndName } from "./arch-ends.ts";
+import type { Spot } from "./mesh.ts";
+import type { Layout } from "./js/facade.js";
+import type { Hole } from "./site.ts";
+import { endOf } from "./arch-ends.ts";
 
-export type ArchWish = { u: number; end: EndName; inside: 'door' | 'window' };
+export type ArchWish = { u: number; end: EndName; inside: "door" | "window" };
 export type Arch = ArchWish & { floors: Spot; edges: [street: Spot, court: Spot] };
 export const ARCH = { rise: 0.42, beam: 0.16, pier: 0.5, step: 0.4 };
 export function archHoles(b: Layout, { u, end, floors: [street, court] }: Arch): Hole[] {
   const { wide, crown, roof, mouth } = endOf(end);
   const foot = Math.min(street, court) - 0.6;
   const floor = Math.max(street, court);
-  const top = floor + crown + (roof === 'beams' ? ARCH.beam : 0);
+  const top = floor + crown + (roof === "beams" ? ARCH.beam : 0);
   const hole = (middle: number, deep: number): Hole => {
     const plain = { y: [foot, top] as Spot, bottom: false, back: false };
     if (!mouth)
       return {
         ...{ ...plain, deep, u: [middle - wide / 2, middle + wide / 2] },
-        ...(roof === 'vault' ? { rise: ARCH.rise } : {}),
+        ...(roof === "vault" ? { rise: ARCH.rise } : {}),
       };
     const line = mouth.line.map(([at, y], k): Spot => {
       const last = k === 0 || k === mouth.line.length - 1;

@@ -1,9 +1,9 @@
-import type { House } from './style.ts';
-import type { Roof } from './roof.ts';
-import type { Spot } from './mesh.ts';
-import { DORMER } from './trim-pieces.ts';
-import { reachAt } from './roof.ts';
-import { rounded } from './kit.ts';
+import type { House } from "./style.ts";
+import type { Roof } from "./roof.ts";
+import type { Spot } from "./mesh.ts";
+import { DORMER } from "./trim-pieces.ts";
+import { reachAt } from "./roof.ts";
+import { rounded } from "./kit.ts";
 
 export type Dormer = { side: number; at: number; sill: number; height: number; out: number; u: Spot; reach: Spot };
 const PITCH = 2.7;
@@ -18,7 +18,7 @@ function inRows(b: House, roof: Roof): Dormer[] {
   const half = roof.knots[roof.knots.length - 1][0];
   if (rise / half < STEEP) return [];
   return roof.slopes
-    .filter((side) => b.sides[side].face === 'front' || b.roof.kind === 'gable')
+    .filter((side) => b.sides[side].face === "front" || b.roof.kind === "gable")
     .flatMap((side) =>
       Array.from({ length: b.style?.rows ?? 0 }, (_, row): Dormer[] => {
         const height = row ? SMALL : LARGE;
@@ -38,9 +38,9 @@ function inRows(b: House, roof: Roof): Dormer[] {
 }
 export function dormersOf(b: House, roof: Roof): Dormer[] {
   const { kind, rise } = b.roof;
-  if (b.style && (kind === 'gable' || kind === 'facing')) return inRows(b, roof);
-  if (kind !== 'mansard' && kind !== 'bellcast') return [];
-  const sill = kind === 'mansard' ? 0.35 : rise * 0.34;
+  if (b.style && (kind === "gable" || kind === "facing")) return inRows(b, roof);
+  if (kind !== "mansard" && kind !== "bellcast") return [];
+  const sill = kind === "mansard" ? 0.35 : rise * 0.34;
   const height = rounded(Math.min(rise * 0.5, TALLEST));
   const reach: Spot = [reachAt(roof, sill + 0.02), reachAt(roof, sill + height)];
   const out = Math.min(0, PROUD - reach[0]);

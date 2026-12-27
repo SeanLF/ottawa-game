@@ -1,17 +1,28 @@
 import { TODAY } from "../cities/city";
 import * as THREE from "three";
-import { patch } from "../core";
-import { sky } from "../facade.glsl.js";
+import { patch } from "../core/core";
+import { sky } from "../buildings/facade.glsl.ts";
 import { LAMPS, lamps, LIT } from "./lamps";
 import type { World } from "./rows";
 
-const come: Record<World, string> = { today: "1.0 - smoothstep(0.35, 0.95, dreamAt(rootP))", solarpunk: "smoothstep(0.35, 0.95, dreamAt(rootP))", both: "1.0" };
-export const skin = (world: World) => patch(new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.85 }), `placed ${world}`, "varying vec3 vAtP; varying float vSeedP; varying float vLookP;", `
-vec2 rootP = vec2(batchingMatrix[3].x, -batchingMatrix[3].z); transformed *= max(0.0001, ${come[world]}); vAtP = position; vSeedP = hash2(floor(rootP * 4.0)); vLookP = color.a * 10.0; if (vLookP > 9.12 && vLookP < 9.4) transformed = mix(transformed, vec3(0.0, 0.5, 0.0), wintered(uGarden.w, vSeedP));`, `
+const come: Record<World, string> = {
+  today: "1.0 - smoothstep(0.35, 0.95, dreamAt(rootP))",
+  solarpunk: "smoothstep(0.35, 0.95, dreamAt(rootP))",
+  both: "1.0",
+};
+export const skin = (world: World) =>
+  patch(
+    new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.85 }),
+    `placed ${world}`,
+    "varying vec3 vAtP; varying float vSeedP; varying float vLookP;",
+    `
+vec2 rootP = vec2(batchingMatrix[3].x, -batchingMatrix[3].z); transformed *= max(0.0001, ${come[world]}); vAtP = position; vSeedP = hash2(floor(rootP * 4.0)); vLookP = color.a * 10.0; if (vLookP > 9.12 && vLookP < 9.4) transformed = mix(transformed, vec3(0.0, 0.5, 0.0), wintered(uGarden.w, vSeedP));`,
+    `
 varying vec3 vAtP; varying float vSeedP; varying float vLookP;
 ${LAMPS}
-${sky} vec3 clothP(float k) { return k < 0.17 ? vec3(0.62, 0.36, 0.07) : k < 0.34 ? vec3(0.50, 0.15, 0.08) : k < 0.5 ? vec3(0.07, 0.24, 0.16) : k < 0.67 ? vec3(0.70, 0.62, 0.46) : k < 0.84 ? vec3(0.06, 0.24, 0.27) : vec3(0.30, 0.11, 0.19); }`, {
-  color_fragment: `float lookP = floor(vLookP + 0.5), roughP = 0.85, metalP = 0.0; vec3 glowP = vec3(0.0); vec3 cP = diffuseColor.rgb; if (lookP < 8.5 && vLookP - lookP > 0.12) ploughed = 1.0;
+${sky} vec3 clothP(float k) { return k < 0.17 ? vec3(0.62, 0.36, 0.07) : k < 0.34 ? vec3(0.50, 0.15, 0.08) : k < 0.5 ? vec3(0.07, 0.24, 0.16) : k < 0.67 ? vec3(0.70, 0.62, 0.46) : k < 0.84 ? vec3(0.06, 0.24, 0.27) : vec3(0.30, 0.11, 0.19); }`,
+    {
+      color_fragment: `float lookP = floor(vLookP + 0.5), roughP = 0.85, metalP = 0.0; vec3 glowP = vec3(0.0); vec3 cP = diffuseColor.rgb; if (lookP < 8.5 && vLookP - lookP > 0.12) ploughed = 1.0;
 if (lookP < 0.5) roughP = 0.6;
 else if (lookP < 1.5) cP *= 0.86 + 0.28 * noise2(vAtP.xy * 9.0 + vAtP.z * 7.0) * (0.6 + 0.4 * noise2(vAtP.zy * 31.0));
 else if (lookP < 2.5) { roughP = 0.46; metalP = 0.55; }
@@ -27,9 +38,11 @@ else { roughP = 0.12; vec3 upP = (viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz, ou
   vec3 insideP = mix(vec3(0.30, 0.31, 0.27), mix(vec3(0.05, 0.13, 0.03), vec3(0.20, 0.34, 0.08), noise2(inP * 9.0)), rowP); insideP = mix(insideP, vec3(0.55, 0.10, 0.05), rowP * step(0.80, noise2(inP * 14.0 + 5.0)));
   float fresP = 0.16 + 0.6 * pow(1.0 + rayP.z, 4.0); cP = insideP * (1.0 - fresP) * 0.5; glowP = insideP * 0.35 * (1.0 - fresP) * mix(1.0, 0.03, uNight) + insideP * vec3(1.2, 0.85, 0.45) * uNight * step(0.55, vSeedP) + skyIn(normalize(backP), vSeedP * 97.0) * fresP * 0.85; }
 diffuseColor.rgb = cP;`,
-  normal_fragment_begin: `{ vec3 toP = normalize(vNormal); if (dot(toP, vViewPosition) < 0.0) toP = -toP; bool leafP = lookP > 8.5 && lookP < 9.5 || lookP < 0.5 && cP.g > cP.r * 1.15 && cP.g > cP.b * 1.2;
+      normal_fragment_begin: `{ vec3 toP = normalize(vNormal); if (dot(toP, vViewPosition) < 0.0) toP = -toP; bool leafP = lookP > 8.5 && lookP < 9.5 || lookP < 0.5 && cP.g > cP.r * 1.15 && cP.g > cP.b * 1.2;
   normal = leafP ? normalize(toP + 1.1 * (viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz) : toP; }`,
-  roughnessmap_fragment: "roughnessFactor = roughP;",
-  metalnessmap_fragment: "metalnessFactor = metalP;",
-  emissivemap_fragment: `totalEmissiveRadiance += glowP; ${LIT}`,
-}, { uLamps: lamps });
+      roughnessmap_fragment: "roughnessFactor = roughP;",
+      metalnessmap_fragment: "metalnessFactor = metalP;",
+      emissivemap_fragment: `totalEmissiveRadiance += glowP; ${LIT}`,
+    },
+    { uLamps: lamps },
+  );

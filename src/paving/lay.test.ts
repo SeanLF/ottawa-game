@@ -3,22 +3,73 @@ import { test } from "node:test";
 import { GUTTER, type Ground, laid } from "./lay.ts";
 import { plan } from "./plan.ts";
 
-const ring = [[-10, -10], [20, -10], [20, 20], [-10, 20]];
-const area = (at: number[] = []) => { let sum = 0; for (let k = 0; k < at.length; k += 6) sum += ((at[k + 2] - at[k]) * (at[k + 5] - at[k + 1]) - (at[k + 4] - at[k]) * (at[k + 3] - at[k + 1])) / 2; return sum; };
+const ring = [
+  [-10, -10],
+  [20, -10],
+  [20, 20],
+  [-10, 20],
+];
+const area = (at: number[] = []) => {
+  let sum = 0;
+  for (let k = 0; k < at.length; k += 6)
+    sum += ((at[k + 2] - at[k]) * (at[k + 5] - at[k + 1]) - (at[k + 4] - at[k]) * (at[k + 3] - at[k + 1])) / 2;
+  return sum;
+};
 /** A road up to x = 3, a sidewalk for two metres beside it, and hard ground beyond. */
 const street: Ground = (x) => [3 - x, Math.min(x - 3, 5 - x), 1];
 
 test("each surface gets its pattern, cut at the kerb and facing up", () => {
-  const made = laid(plan.parse({ districts: { all: ring }, rows: [{ district: "all", surface: "road", pattern: "fans" }, { district: "all", surface: "gutter", pattern: "cobbles" }, { district: "all", surface: "walk", pattern: "calcada" }, { district: "all", surface: "square", pattern: "flags" }] }), 0, 0, 8, street);
-  for (const [pattern, wide] of [["fans", 3 - GUTTER], ["cobbles", GUTTER], ["calcada", 2], ["flags", 3]] as const) assert.ok(Math.abs(area(made.get(pattern)) - wide * 8) < 1e-6, `${pattern} ${area(made.get(pattern))}`);
+  const made = laid(
+    plan.parse({
+      districts: { all: ring },
+      rows: [
+        { district: "all", surface: "road", pattern: "fans" },
+        { district: "all", surface: "gutter", pattern: "cobbles" },
+        { district: "all", surface: "walk", pattern: "calcada" },
+        { district: "all", surface: "square", pattern: "flags" },
+      ],
+    }),
+    0,
+    0,
+    8,
+    street,
+  );
+  for (const [pattern, wide] of [
+    ["fans", 3 - GUTTER],
+    ["cobbles", GUTTER],
+    ["calcada", 2],
+    ["flags", 3],
+  ] as const)
+    assert.ok(Math.abs(area(made.get(pattern)) - wide * 8) < 1e-6, `${pattern} ${area(made.get(pattern))}`);
 });
 test("without a gutter row the road runs to the kerb, and nothing lies outside its district", () => {
-  const made = laid(plan.parse({ districts: { all: ring, far: [[90, 90], [91, 90], [91, 91]] }, rows: [{ district: "all", surface: "road", pattern: "fans" }, { district: "far", surface: "walk", pattern: "flags" }] }), 0, 0, 8, street);
+  const made = laid(
+    plan.parse({
+      districts: {
+        all: ring,
+        far: [
+          [90, 90],
+          [91, 90],
+          [91, 91],
+        ],
+      },
+      rows: [
+        { district: "all", surface: "road", pattern: "fans" },
+        { district: "far", surface: "walk", pattern: "flags" },
+      ],
+    }),
+    0,
+    0,
+    8,
+    street,
+  );
   assert.deepEqual([...made.keys()], ["fans"]);
   assert.ok(Math.abs(area(made.get("fans")) - 24) < 1e-6);
 });
 test("a verge is paved only where a city says so", () => {
-  const grass: Ground = (x) => [3 - x, Math.min(x - 3, 5 - x), 6.5 - x], rows = [{ district: "all", surface: "square", pattern: "flags" }], made = (more: object[]) => laid(plan.parse({ districts: { all: ring }, rows: [...rows, ...more] }), 0, 0, 8, grass);
+  const grass: Ground = (x) => [3 - x, Math.min(x - 3, 5 - x), 6.5 - x],
+    rows = [{ district: "all", surface: "square", pattern: "flags" }],
+    made = (more: object[]) => laid(plan.parse({ districts: { all: ring }, rows: [...rows, ...more] }), 0, 0, 8, grass);
   assert.deepEqual([...made([]).keys()], ["flags"]);
   const both = made([{ district: "all", surface: "verge", pattern: "calcada" }]);
   assert.ok(Math.abs(area(both.get("flags")) - 1.5 * 8) < 1e-6);

@@ -1,10 +1,10 @@
-import type { Site, Hole } from './site.ts';
-import type { Opening } from './js/facade.js';
-import { isWooden } from './trim.ts';
-import { hexOf, shaded, colour, tintOf, STONE } from './slots.ts';
-import { inFrame } from './mesh.ts';
-import { rounded, fitted } from './kit.ts';
-import type { Spot } from './mesh.ts';
+import type { Site, Hole } from "./site.ts";
+import type { Opening } from "./js/facade.js";
+import { isWooden } from "./trim.ts";
+import { hexOf, shaded, colour, tintOf, STONE } from "./slots.ts";
+import { inFrame } from "./mesh.ts";
+import { rounded, fitted } from "./kit.ts";
+import type { Spot } from "./mesh.ts";
 
 export const DEEP = 1.35;
 const SLAB = 0.2;
@@ -12,8 +12,8 @@ const CEILING = 0.01;
 export const DOOR = { share: 0.62, height: 2.1 };
 const RAIL = 0.4;
 const RAIL_IN = -0.05;
-const IRON = '#3a3d3f';
-const WOOD = '#93704b';
+const IRON = "#3a3d3f";
+const WOOD = "#93704b";
 function runsIn(row: Opening[]) {
   return row
     .toSorted((p, q) => p.u - q.u)
@@ -27,12 +27,12 @@ function runsIn(row: Opening[]) {
 function addRun(site: Site, run: Opening[], levels: number[], top: number): Hole[] {
   const { b, mesh, kit, frame, put, wallAt } = site;
   const [u0, u1] = [run[0].u - run[0].width / 2, run[run.length - 1].u + run[0].width / 2];
-  const timbered = b.ribs.kind === 'gallery' || isWooden(wallAt(b.ground).slot);
-  const kind = timbered ? 'wood' : 'iron';
-  const rail = timbered ? hexOf(shaded(colour(WOOD), 1.25)) : hexOf(tintOf('iron', IRON));
+  const timbered = b.ribs.kind === "gallery" || isWooden(wallAt(b.ground).slot);
+  const kind = timbered ? "wood" : "iron";
+  const rail = timbered ? hexOf(shaded(colour(WOOD), 1.25)) : hexOf(tintOf("iron", IRON));
   const trim = hexOf(colour(b.colours.trim));
   const back = { ...frame, at: inFrame(frame, 0, 0, -DEEP) };
-  const stone = tintOf('cut_stone', STONE);
+  const stone = tintOf("cut_stone", STONE);
   const [w, h] = [rounded(run[0].width * DOOR.share), DOOR.height];
   return levels.map((y, k) => {
     const roof = (levels[k + 1] ?? top) - CEILING;
@@ -50,10 +50,10 @@ function addRun(site: Site, run: Opening[], levels: number[], top: number): Hole
       [u0, roof],
     ];
     mesh.sheet(skin.slot, shaded(skin.tint, 0.95), back, outline, doors);
-    mesh.box('cut_stone', stone, frame, [u0, u1], [y, y + SLAB], [-DEEP, 0.04], 'ft');
-    mesh.box('cut_stone', stone, frame, [u0, u1], [y, y + SLAB], [0, 0.04], 'd');
+    mesh.box("cut_stone", stone, frame, [u0, u1], [y, y + SLAB], [-DEEP, 0.04], "ft");
+    mesh.box("cut_stone", stone, frame, [u0, u1], [y, y + SLAB], [0, 0.04], "d");
     for (const { u, width } of run) {
-      put(kit.window('casement', w, h, 1), [u, y + SLAB, -DEEP], trim);
+      put(kit.window("casement", w, h, 1), [u, y + SLAB, -DEEP], trim);
       const [wide, sx] = fitted(width, RAIL);
       put(kit.railing(wide, kind), [u, y + SLAB, RAIL_IN], rail, { scale: [sx, 1, 1] });
     }
@@ -66,7 +66,7 @@ function addRun(site: Site, run: Opening[], levels: number[], top: number): Hole
   });
 }
 export function addLoggias(site: Site, all: Opening[]): Hole[] {
-  const open = all.filter(({ kind }) => kind === 'loggia');
+  const open = all.filter(({ kind }) => kind === "loggia");
   if (!open.length) return [];
   const levels = [...new Set(open.map(({ y }) => y))].toSorted((p, q) => p - q);
   const top = levels[levels.length - 1] + open[0].height;

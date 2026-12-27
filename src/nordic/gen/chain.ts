@@ -1,5 +1,5 @@
-import type { UnitLook } from './shop-look.ts';
-import type { Lettering } from './js/names.js';
+import type { UnitLook } from "./shop-look.ts";
+import type { Lettering } from "./js/names.js";
 
 type Shop = {
   trade: string;
@@ -12,9 +12,9 @@ type Shop = {
   line: string;
   letters: Lettering;
 };
-type Hand = 'low' | 'high' | 'middle';
+type Hand = "low" | "high" | "middle";
 type Lot = { side: number; u: number; wide: number; floor: number; high: number; band: number; look: UnitLook };
 export type Unit =
-  | (Lot & { kind: 'shop'; hand: Hand; shop: Shop; rank: number; deep: number })
-  | (Lot & { kind: 'show'; shop: Shop; rank: number })
-  | (Lot & { kind: 'stairs'; paint: string; number: number });
+  | (Lot & { kind: "shop"; hand: Hand; shop: Shop; rank: number; deep: number })
+  | (Lot & { kind: "show"; shop: Shop; rank: number })
+  | (Lot & { kind: "stairs"; paint: string; number: number });

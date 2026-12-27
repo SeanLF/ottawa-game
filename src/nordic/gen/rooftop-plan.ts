@@ -1,14 +1,14 @@
-import type { Point } from './mesh.ts';
-import type { House } from './style.ts';
-import { roofOf, floorOf, sideFrame, facetsOf, planeOf, heightAt } from './roof.ts';
-import { dormersOf } from './dormers.ts';
-import { timberRoof } from './timber-plan.ts';
-import type { Roof } from './roof.ts';
-import { chance } from './js/lots.js';
-import { LINES, TERRACE } from './roof-pieces.ts';
-import type { Dormer } from './dormers.ts';
-import { inFrame } from './mesh.ts';
-import { ROOF_SLOT } from './slots.ts';
+import type { Point } from "./mesh.ts";
+import type { House } from "./style.ts";
+import { roofOf, floorOf, sideFrame, facetsOf, planeOf, heightAt } from "./roof.ts";
+import { dormersOf } from "./dormers.ts";
+import { timberRoof } from "./timber-plan.ts";
+import type { Roof } from "./roof.ts";
+import { chance } from "./js/lots.js";
+import { LINES, TERRACE } from "./roof-pieces.ts";
+import type { Dormer } from "./dormers.ts";
+import { inFrame } from "./mesh.ts";
+import { ROOF_SLOT } from "./slots.ts";
 
 export type Stand = {
   piece: string;
@@ -40,21 +40,21 @@ type Want = {
 type Box = { x: number; z: number; w: number; d: number };
 const [EDGE, FRONT, APART] = [0.25, 1.2, 0.35];
 const STEEP = 1.3;
-const TINS = ['#a7aaa6', '#8f938f', '#b9b8b0', '#73787a'];
-const GAS = '#b08f2c';
-const BRICKS = ['#8f4f3b', '#7a4a3a', '#a06a4c'];
-const DISHES = ['#d4d4cf', '#b4b6b3', '#77797a'];
-const FENCES = ['#7a2f28', '#3f4a44', '#8a7f70', '#d8d3c6'];
-const CLOTHS = ['#7a2f28', '#2f4f43', '#d9cfb8', '#33475a'];
+const TINS = ["#a7aaa6", "#8f938f", "#b9b8b0", "#73787a"];
+const GAS = "#b08f2c";
+const BRICKS = ["#8f4f3b", "#7a4a3a", "#a06a4c"];
+const DISHES = ["#d4d4cf", "#b4b6b3", "#77797a"];
+const FENCES = ["#7a2f28", "#3f4a44", "#8a7f70", "#d8d3c6"];
+const CLOTHS = ["#7a2f28", "#2f4f43", "#d9cfb8", "#33475a"];
 const SATELLITES = [189, 201, 223];
 const CAMP_FORTUNE = 304;
-const COOKING = new Set(['food', 'late', 'workshop']);
+const COOKING = new Set(["food", "late", "workshop"]);
 export const turned = ([u, , out]: Point, degrees: number) => {
   const [sin, cos] = [Math.sin, Math.cos].map((wave) => wave((degrees * Math.PI) / 180));
   return [out * sin - u * cos, -u * sin - out * cos] as const;
 };
 function flatOf(b: House, roof: Roof): Stand[] {
-  if (roof.slopes.length || b.roof.kind === 'saw' || b.style?.garden) return [];
+  if (roof.slopes.length || b.roof.kind === "saw" || b.style?.garden) return [];
   const all: Stand[] = [];
   let salt = 300;
   const roll = () => chance(b.seed, salt++);
@@ -68,7 +68,7 @@ function flatOf(b: House, roof: Roof): Stand[] {
   if (height && !masonry) taken.push({ x, z, w: width / 2 + 0.6, d: depth / 2 + 0.9 });
 
   const area = b.width * b.depth;
-  const trade = b.use !== 'home' && b.use !== 'shared';
+  const trade = b.use !== "home" && b.use !== "shared";
   const cooks = COOKING.has(b.use);
   const washing = (k: number): Beside => ({
     mesh: `washing_${Math.floor(roll() * 2)}`,
@@ -81,34 +81,34 @@ function flatOf(b: House, roof: Roof): Stand[] {
   };
   if (area > 60)
     more(trade ? 0.1 : 0.15, () => ({
-      ...{ mesh: 'terrace', size: [TERRACE.wide + 0.2, TERRACE.deep + 0.2], tint: one(FENCES), square: true },
+      ...{ mesh: "terrace", size: [TERRACE.wide + 0.2, TERRACE.deep + 0.2], tint: one(FENCES), square: true },
       beside: [
-        { mesh: 'chair_muskoka', at: [0.75, TERRACE.floor, 0.35], turn: 24, tint: one(CLOTHS) },
-        { mesh: 'chair_muskoka', at: [-0.75, TERRACE.floor, 0.3], turn: -22, tint: one(CLOTHS) },
-        { mesh: 'table_muskoka', at: [0, TERRACE.floor, 0.55], tint: '#d8d3c6' },
-        ...(roll() < 0.6 ? [{ mesh: 'parasol', at: [0, TERRACE.floor, -0.55] as Point, tint: one(CLOTHS) }] : []),
+        { mesh: "chair_muskoka", at: [0.75, TERRACE.floor, 0.35], turn: 24, tint: one(CLOTHS) },
+        { mesh: "chair_muskoka", at: [-0.75, TERRACE.floor, 0.3], turn: -22, tint: one(CLOTHS) },
+        { mesh: "table_muskoka", at: [0, TERRACE.floor, 0.55], tint: "#d8d3c6" },
+        ...(roll() < 0.6 ? [{ mesh: "parasol", at: [0, TERRACE.floor, -0.55] as Point, tint: one(CLOTHS) }] : []),
       ],
     }));
   more(trade ? 0.1 : 0.28, () => ({
-    ...{ mesh: 'clothesPosts', size: [LINES.long + 0.4, 1.4], tint: '#8d918e', square: true },
+    ...{ mesh: "clothesPosts", size: [LINES.long + 0.4, 1.4], tint: "#8d918e", square: true },
     beside: roll() < 0.7 ? [washing(0), washing(1)] : [washing(1)],
   }));
-  if (!height) more(0.9, () => ({ mesh: 'hatch', size: [1.1, 0.9] }));
-  more(cooks ? 0.65 : 0.05, () => ({ mesh: 'duct', size: [3.2, 0.9], tint: '#ffffff' }));
-  more(trade ? 0.7 + area / 220 : area / 900, () => ({ mesh: 'unit', size: [2.1, 1.9] }));
-  more(0.35 + area / 400, () => ({ mesh: 'skylight', size: [1.5, 1.5], tint: '#7d8280', square: true }));
-  more(b.use === 'food' ? 1.3 : 0.15, () => ({ mesh: 'fan', size: [1.1, 1.1] }));
+  if (!height) more(0.9, () => ({ mesh: "hatch", size: [1.1, 0.9] }));
+  more(cooks ? 0.65 : 0.05, () => ({ mesh: "duct", size: [3.2, 0.9], tint: "#ffffff" }));
+  more(trade ? 0.7 + area / 220 : area / 900, () => ({ mesh: "unit", size: [2.1, 1.9] }));
+  more(0.35 + area / 400, () => ({ mesh: "skylight", size: [1.5, 1.5], tint: "#7d8280", square: true }));
+  more(b.use === "food" ? 1.3 : 0.15, () => ({ mesh: "fan", size: [1.1, 1.1] }));
   more(0.8, () => ({
-    mesh: roll() < 0.6 ? 'exterior_aircon_unit' : 'exterior_aircon_unit_rusted',
+    mesh: roll() < 0.6 ? "exterior_aircon_unit" : "exterior_aircon_unit_rusted",
     size: [0.9, 0.7],
-    tint: '#ffffff',
+    tint: "#ffffff",
   }));
-  more(trade ? 0.7 : 0.2, () => ({ mesh: 'gasPipe', size: [3.2, 0.4], tint: roll() < 0.6 ? GAS : '#7f8280' }));
-  more(0.35, () => ({ mesh: 'turbine', size: [0.6, 0.6] }));
-  more(0.6 + area / 200, () => ({ mesh: 'ventCap', size: [0.5, 0.5] }));
-  more(0.8 + area / 90, () => ({ mesh: roll() < 0.7 ? 'ventLow' : 'ventHigh', size: [0.35, 0.35] }));
-  more(0.42, () => ({ mesh: 'aerial', size: [1.4, 1.4], yaw: CAMP_FORTUNE + 8 * roll() - 4 }));
-  more(trade ? 0.3 : 0.45, () => ({ mesh: 'dish', size: [0.9, 0.9], yaw: one(SATELLITES), tint: one(DISHES) }));
+  more(trade ? 0.7 : 0.2, () => ({ mesh: "gasPipe", size: [3.2, 0.4], tint: roll() < 0.6 ? GAS : "#7f8280" }));
+  more(0.35, () => ({ mesh: "turbine", size: [0.6, 0.6] }));
+  more(0.6 + area / 200, () => ({ mesh: "ventCap", size: [0.5, 0.5] }));
+  more(0.8 + area / 90, () => ({ mesh: roll() < 0.7 ? "ventLow" : "ventHigh", size: [0.35, 0.35] }));
+  more(0.42, () => ({ mesh: "aerial", size: [1.4, 1.4], yaw: CAMP_FORTUNE + 8 * roll() - 4 }));
+  more(trade ? 0.3 : 0.45, () => ({ mesh: "dish", size: [0.9, 0.9], yaw: one(SATELLITES), tint: one(DISHES) }));
 
   for (const { mesh, size, tint = one(TINS), square, yaw, beside = [] } of wants)
     for (let n = 0; n < 8; n++) {
@@ -123,7 +123,7 @@ function flatOf(b: House, roof: Roof): Stand[] {
       if (!taken.every(free)) continue;
       taken.push(spot);
       stand(mesh, [spot.x, 0, spot.z], tint, yaw ? { yaw } : { turn: turn + (square ? 0 : 3 * roll() - 1.5) });
-      for (const { mesh: other, at, turn: way = 0, tint: paint = '#ffffff' } of beside) {
+      for (const { mesh: other, at, turn: way = 0, tint: paint = "#ffffff" } of beside) {
         const [dx, dz] = turned(at, turn);
         stand(other, [spot.x + dx, at[1], spot.z + dz], paint, { turn: turn + way });
       }
@@ -134,7 +134,7 @@ function flatOf(b: House, roof: Roof): Stand[] {
 const swing = (roll: () => number) => CAMP_FORTUNE + 8 * roll() - 4;
 function stacksOf(b: House, roof: Roof): Stack[] {
   if (b.style && !b.style.stacks) return [];
-  if (b.roof.kind === 'saw' || (!b.style && b.walls.body !== 'brick' && b.walls.body !== 'stone')) return [];
+  if (b.roof.kind === "saw" || (!b.style && b.walls.body !== "brick" && b.walls.body !== "stone")) return [];
   let salt = 3100;
   const roll = () => chance(b.seed, salt++);
   const [w, d] = [b.width / 2, b.depth / 2];
@@ -146,24 +146,24 @@ function stacksOf(b: House, roof: Roof): Stack[] {
     const back = flat ? (roll() - 0.4) * d : (roll() - 0.5) * 0.3 * d;
     const there =
       (roll() < share || (b.style && roof.slopes.length > 0)) &&
-      b.sides[side].face === 'party' &&
+      b.sides[side].face === "party" &&
       !roof.slopes.includes(side);
     if (!there || Math.hypot(at - x, back - z) < 1.6) return [];
     return [{ side, at, back, foot: flat ? b.eaves : heightAt(b, roof, at, back), aerial: null }];
   });
 }
 function chimneysOf(b: House, roof: Roof): Chimneys {
-  if (b.roof.kind === 'saw') return { aerial: null, brick: null, stacks: [] };
+  if (b.roof.kind === "saw") return { aerial: null, brick: null, stacks: [] };
   let salt = 3000;
   const roll = () => chance(b.seed, salt++);
   const { height, masonry } = b.topper;
   const aerial = height && masonry && roll() < 0.35 ? swing(roll) : null;
-  const brick = b.walls.body === 'stone' ? BRICKS[Math.floor(roll() * BRICKS.length)] : null;
+  const brick = b.walls.body === "stone" ? BRICKS[Math.floor(roll() * BRICKS.length)] : null;
   const stacks = stacksOf(b, roof).map((one) => ({ ...one, aerial: roll() < 0.22 ? swing(roll) : null }));
   return { aerial, brick, stacks };
 }
 function pitchedOf(b: House, roof: Roof, side: number, dormers: Dormer[]): Stand[] {
-  if (!roof.slopes.includes(side) || b.roof.kind === 'saw') return [];
+  if (!roof.slopes.includes(side) || b.roof.kind === "saw") return [];
   const all: Stand[] = [];
   const frame = sideFrame(b, side);
   let salt = 340 + side * 40;
@@ -193,17 +193,17 @@ function pitchedOf(b: House, roof: Roof, side: number, dormers: Dormer[]): Stand
       if (where) all.push({ piece, at: [where[0], where[1] - sunk, where[2]], tint: paint, ...more });
     };
     const { width } = b.sides[side];
-    if (ROOF_SLOT[b.roof.roofing] === 'slate' && (rear || roll() < 0.3)) {
+    if (ROOF_SLOT[b.roof.roofing] === "slate" && (rear || roll() < 0.3)) {
       const many = Math.max(1, Math.round(width / 6.5));
-      for (let k = 0; k < many; k++) add('louvre', many > 1 ? k / (many - 1) : 0.5, high - 0.85, tint, flat);
+      for (let k = 0; k < many; k++) add("louvre", many > 1 ? k / (many - 1) : 0.5, high - 0.85, tint, flat);
     }
     if (slope > 0.25 && roll() < (rear ? 0.5 : 0.28)) {
       const [many, first, reach] = [1 + Math.floor(roll() * 2.4), 0.1 + 0.5 * roll(), low + (high - low) * 0.52];
-      for (let k = 0; k < many; k++) add('roofWindow', first + (k * 1.7) / width, reach, '#7d8280', flat);
+      for (let k = 0; k < many; k++) add("roofWindow", first + (k * 1.7) / width, reach, "#7d8280", flat);
     }
     if (roll() < (rear ? 0.9 : 0.35))
-      add('ventHigh', roll(), low + (high - low) * (0.6 + 0.2 * roll()), tint, undefined, 0.12 + 0.1 * slope);
-    if (rear && roll() < 0.5) add('ventCap', roll(), low + (high - low) * 0.72, tint, undefined, 0.02 + 0.24 * slope);
+      add("ventHigh", roll(), low + (high - low) * (0.6 + 0.2 * roll()), tint, undefined, 0.12 + 0.1 * slope);
+    if (rear && roll() < 0.5) add("ventCap", roll(), low + (high - low) * 0.72, tint, undefined, 0.02 + 0.24 * slope);
   }
   return all;
 }

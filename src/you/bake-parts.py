@@ -1,6 +1,7 @@
 """The parts that he is put together from: a head, its face alone, a top and trousers of each person of the library.
 Run: uv run --with pillow --with numpy python src/you/bake-parts.py <folder of the people> <folder for the pictures and raw shapes> [person ...]
-Afterwards src/you/bake-parts.mjs packs the shapes. The rules of putting them together are in recipe.ts, join.ts, inks.ts and paint.ts."""
+Afterwards src/you/bake-parts.ts packs the shapes. The rules of putting them together are in recipe.ts, join.ts, inks.ts and paint.ts."""
+
 import json
 import os
 import sys
@@ -14,9 +15,21 @@ NAME = RULES["files"]
 IDS = [f[:-5] for f in sorted(os.listdir(f"{SOURCE}/bound")) if "_Adult_" in f and f[:-5] not in RULES["left"]]
 KEPT = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "frame.json")))["bones"]
 T, FINE, GRID, NEAR = 768, 1024, RULES["grid"], 256
-FRINGE, BEARD, DONOR = set(RULES["fringe"]), set(RULES["beards"]) | {"Male_Adult_15"}, {"F": "Female_Adult_13", "M": "Male_Adult_02"}
+FRINGE, BEARD, DONOR = (
+    set(RULES["fringe"]),
+    set(RULES["beards"]) | {"Male_Adult_15"},
+    {"F": "Female_Adult_13", "M": "Male_Adult_02"},
+)
 UNMARKED = {"Male_Adult_14": 0.42, "Male_Adult_01": 0.245}
-BLIND = {"Female_Adult_05": (53.0, 0), "Female_Adult_14": (55.5, 0), "Male_Adult_02": (61.0, 0), "Male_Adult_12": (61.0, 0), "Male_Adult_04": (0, 1), "Male_Adult_14": (0, 1), "Male_Adult_01": (0, 1)}
+BLIND = {
+    "Female_Adult_05": (53.0, 0),
+    "Female_Adult_14": (55.5, 0),
+    "Male_Adult_02": (61.0, 0),
+    "Male_Adult_12": (61.0, 0),
+    "Male_Adult_04": (0, 1),
+    "Male_Adult_14": (0, 1),
+    "Male_Adult_01": (0, 1),
+}
 LONG = {"Female_Adult_08"}
 HANGS = set(RULES["hangs"])
 STUBBLE = {"Male_Adult_08"}
@@ -61,7 +74,15 @@ def load(i):
                     sums[x] = sums.get(x, 0) + y
                 for q, (x, y) in enumerate(sorted(sums.items(), key=lambda e: -e[1])[:3]):
                     j[k, q], s[k, q] = (x, y) if y > 0 else (0, 0)
-            out[p["slot"].split("_")[1]] = {"slot": p["slot"], "v": np.array(p["v"], float)[:, [0, 2, 1]], "n": np.array(p["n"], float)[:, [0, 2, 1]], "uv": np.clip(np.array(p["uv"], float), 0.001, 0.999), "t": np.array(p["t"]), "j": j, "w": s / s.sum(1, keepdims=True)}
+            out[p["slot"].split("_")[1]] = {
+                "slot": p["slot"],
+                "v": np.array(p["v"], float)[:, [0, 2, 1]],
+                "n": np.array(p["n"], float)[:, [0, 2, 1]],
+                "uv": np.clip(np.array(p["uv"], float), 0.001, 0.999),
+                "t": np.array(p["t"]),
+                "j": j,
+                "w": s / s.sum(1, keepdims=True),
+            }
         known[i] = out
     return known[i]
 
@@ -71,7 +92,12 @@ def picture(slot, size, kind="color"):
         f = f"{SOURCE}/extras/{slot}_{kind}.{e}"
         if os.path.exists(f):
             im = Image.open(f)
-            return np.asarray(im.convert("RGBA" if im.mode == "RGBA" else "RGB").resize((size, size), Image.LANCZOS)).astype(np.float64) / 255
+            return (
+                np.asarray(
+                    im.convert("RGBA" if im.mode == "RGBA" else "RGB").resize((size, size), Image.LANCZOS)
+                ).astype(np.float64)
+                / 255
+            )
 
 
 def raster(size, xy, t, attrs):
@@ -125,7 +151,11 @@ def grown(mask, n):
 def sized(x, size):
     a = np.asarray(x, float)
     if a.ndim == 2:
-        return np.asarray(Image.fromarray(a.astype(np.float32)).resize((size, size) if isinstance(size, int) else size, Image.BILINEAR)).astype(float)
+        return np.asarray(
+            Image.fromarray(a.astype(np.float32)).resize(
+                (size, size) if isinstance(size, int) else size, Image.BILINEAR
+            )
+        ).astype(float)
     return np.stack([sized(a[..., q], size) for q in range(a.shape[-1])], -1)
 
 
@@ -174,10 +204,14 @@ def head(i):
     ears = 1 - smooth(0.85, 1.1, np.minimum(oval(0.225, 0.385, 0.05, 0.075), oval(0.775, 0.385, 0.05, 0.075)))
     face = oval(0.5, 0.36, 0.165, 0.19)
     hair = smooth(0.25, 0.6, t) if fair else smooth(0.38, 0.72, t)
-    hair = np.maximum(hair, smooth(0.18, 0.5, t) * smooth(1.05, 1.2, face) * (1 - smooth(0.40, 0.45, V)) * (i not in BALD))
+    hair = np.maximum(
+        hair, smooth(0.18, 0.5, t) * smooth(1.05, 1.2, face) * (1 - smooth(0.40, 0.45, V)) * (i not in BALD)
+    )
     hair *= (1 - throat) * (1 - ears * (1 - smooth(0.75, 1.0, t) * (not fair)))
     if i == "Male_Adult_03":
-        hair = np.maximum(hair, smooth(0.15, 0.18, np.abs(U - 0.5)) * smooth(0.04, 0.10, V) * (1 - ears) * (1 - smooth(0.31, 0.36, V)))
+        hair = np.maximum(
+            hair, smooth(0.15, 0.18, np.abs(U - 0.5)) * smooth(0.04, 0.10, V) * (1 - ears) * (1 - smooth(0.31, 0.36, V))
+        )
     if fair and i not in BALD:
         wide = soft(np.clip(hair, 0, 1), 9)
         hair = np.maximum(hair, smooth(0.3, 0.5, wide) * (1 - throat) * (1 - ears) * smooth(1.05, 1.35, face))
@@ -187,7 +221,17 @@ def head(i):
     _, land = raster(T, h["uv"] * T, tri, np.ones((len(h["v"]), 1)))
     low = (U < 0.36) & (V > 0.62)
     hair = np.where(~land & ~low, 1, hair)
-    heads[i] = {"p": p, "s": s, "tint": tint, "hair": np.clip(hair, 0, 1), "main": main, "at": at, "cov": cov, "land": land, "fair": fair}
+    heads[i] = {
+        "p": p,
+        "s": s,
+        "tint": tint,
+        "hair": np.clip(hair, 0, 1),
+        "main": main,
+        "at": at,
+        "cov": cov,
+        "land": land,
+        "fair": fair,
+    }
     return heads[i]
 
 
@@ -198,7 +242,18 @@ def scarfed(i, h, p):
     at, cov = raster(NEAR, h["uv"] * NEAR, tri, np.concatenate([h["v"], h["n"]], 1))
     land = raster(T, h["uv"] * T, tri, np.ones((len(h["v"]), 1)))[1]
     s = np.median(p[(np.abs(U - 0.5) > 0.035) & (np.abs(U - 0.5) < 0.085) & (V > 0.355) & (V < 0.40)], 0)
-    heads[i] = {"p": filled(p, grown(land, -5).astype(float), (2, 5, 12, 30, 80, 200)), "s": s, "tint": s, "hair": np.zeros((T, T)), "main": main, "at": at, "cov": cov, "land": np.ones((T, T), bool), "skin": land, "fair": False}
+    heads[i] = {
+        "p": filled(p, grown(land, -5).astype(float), (2, 5, 12, 30, 80, 200)),
+        "s": s,
+        "tint": s,
+        "hair": np.zeros((T, T)),
+        "main": main,
+        "at": at,
+        "cov": cov,
+        "land": np.ones((T, T), bool),
+        "skin": land,
+        "fair": False,
+    }
     return heads[i]
 
 
@@ -225,7 +280,9 @@ def nape(i):
     share = soft(free, 14)
     low = soft(h["p"] * free[..., None], 14) / np.maximum(share, 1e-3)[..., None]
     even = h["p"] * np.clip(aim / np.maximum(low, 1e-3), 0.6, 3)
-    much = (free * smooth(0.05, 0.4, share) * (1 if i not in LONG else 1 - smooth(0.25, 0.32, np.abs(U - 0.5))))[..., None]
+    much = (free * smooth(0.05, 0.4, share) * (1 if i not in LONG else 1 - smooth(0.25, 0.32, np.abs(U - 0.5))))[
+        ..., None
+    ]
     return aim * (1 - much) + even * much, smooth(0.42, 0.45, V) * smooth(0.16, 0.22, np.abs(U - 0.5))
 
 
@@ -240,7 +297,13 @@ def whole(i):
         return out
     mid = lent["uv"][lent["t"]].mean(1)
     px = np.clip((mid * NEAR).astype(int), 0, NEAR - 1)
-    take = d["main"][lent["t"][:, 0]] & (mid[:, 1] > 0.42) & (np.abs(mid[:, 0] - 0.5) > 0.18) & ~has[px[:, 1], px[:, 0]] & (mid[:, 1] < 0.66)
+    take = (
+        d["main"][lent["t"][:, 0]]
+        & (mid[:, 1] > 0.42)
+        & (np.abs(mid[:, 0] - 0.5) > 0.18)
+        & ~has[px[:, 1], px[:, 0]]
+        & (mid[:, 1] < 0.66)
+    )
     if take.sum() < 12:
         return out
     off, way = [MAPS[i][q] - MAPS[DONOR[i[0]]][q] for q in (0, 1)]
@@ -251,7 +314,13 @@ def whole(i):
     base = len(out["v"])
     spot = np.zeros(len(lent["v"]), int)
     spot[use] = base + np.arange(len(use))
-    for k, add in (("v", lent["v"][use] + move - (1.0 if i in HANGS else 0.1) * look), ("n", look), ("uv", lent["uv"][use]), ("j", lent["j"][use]), ("w", lent["w"][use])):
+    for k, add in (
+        ("v", lent["v"][use] + move - (1.0 if i in HANGS else 0.1) * look),
+        ("n", look),
+        ("uv", lent["uv"][use]),
+        ("j", lent["j"][use]),
+        ("w", lent["w"][use]),
+    ):
         out[k] = np.concatenate([out[k], add])
     out["main"] = np.concatenate([out["main"], np.ones(len(use), bool)])
     out["t"] = np.concatenate([out["t"], spot[lent["t"][take]]])
@@ -273,7 +342,9 @@ def maps():
     for sex in "FM":
         ids = [i for i in IDS if i[0] == sex]
         cov = np.stack([head(i)["cov"] for i in ids if i not in COVERS])
-        mean = (np.stack([head(i)["at"] for i in ids if i not in COVERS]) * cov[..., None]).sum(0) / np.maximum(cov.sum(0), 1)[..., None]
+        mean = (np.stack([head(i)["at"] for i in ids if i not in COVERS]) * cov[..., None]).sum(0) / np.maximum(
+            cov.sum(0), 1
+        )[..., None]
         for i in ids:
             h = head(i)
             d = h["at"] - mean
@@ -336,7 +407,15 @@ def labels(i):
         up, label = bits(b), np.zeros(len(b["t"]), int)
         for q in np.unique(up):
             one, tri = b["v"][up == q], up[b["t"][:, 0]] == q
-            label[tri] = 2 if np.abs(one[:, 0]).min() > 50 else 3 if one[:, 1].max() < 14 else 1 if one[:, 1].max() < 104 and one[:, 1].min() < 12 else 0
+            label[tri] = (
+                2
+                if np.abs(one[:, 0]).min() > 50
+                else 3
+                if one[:, 1].max() < 14
+                else 1
+                if one[:, 1].max() < 104 and one[:, 1].min() < 12
+                else 0
+            )
         return label, b["v"][b["t"]].mean(1)
     dye, mid = picture(b["slot"], 512, "dye"), b["uv"][b["t"]].mean(1)
     px = np.clip((mid * 512).astype(int), 0, 511)
@@ -344,14 +423,26 @@ def labels(i):
     red, arm = (d[:, 0] > 0.25) & (d[:, 0] >= d[:, 1]), np.abs(at[:, 0]) > 26
     green = (d[:, 1] > 0.25) & ~red
     torso, side = (np.abs(at[:, 0]) < 26) & (at[:, 1] > 70) & (at[:, 1] < 118), np.abs(mid[:, 0] - 0.5)
-    corner = (side > 0.19) & (mid[:, 1] < UNMARKED.get(i, 0.42) if i == "Male_Adult_01" else mid[:, 1] < 0.42) if i[0] == "M" else (side > 0.17) & (mid[:, 1] > 0.53)
+    corner = (
+        (side > 0.19) & (mid[:, 1] < UNMARKED.get(i, 0.42) if i == "Male_Adult_01" else mid[:, 1] < 0.42)
+        if i[0] == "M"
+        else (side > 0.17) & (mid[:, 1] > 0.53)
+    )
     red, green = np.where(torso, ~corner & (side < 0.3), red), np.where(torso, corner | (side >= 0.3), green)
     if i in UNMARKED:
         green = green | (corner & (at[:, 1] <= 70))
-    label, far, piece = np.where(red & (at[:, 1] > 60), 0, np.where(green & ~arm, 1, np.where((at[:, 1] > 98) | arm, 2, 3))), np.abs(b["v"][b["t"]][:, :, 0]), bits(b)[b["t"][:, 0]]
+    label, far, piece = (
+        np.where(red & (at[:, 1] > 60), 0, np.where(green & ~arm, 1, np.where((at[:, 1] > 98) | arm, 2, 3))),
+        np.abs(b["v"][b["t"]][:, :, 0]),
+        bits(b)[b["t"][:, 0]],
+    )
     for k in np.unique(piece[arm]):
         one = piece == k
-        if far[one].min() < 30 and far[one].max() > 45 and (i in BLIND and BLIND[i][0] or (label[one & arm] == 0).mean() > 0.5):
+        if (
+            far[one].min() < 30
+            and far[one].max() > 45
+            and (i in BLIND and BLIND[i][0] or (label[one & arm] == 0).mean() > 0.5)
+        ):
             label[one & arm] = 0
     for k in [] if i in RULES["bare"] else np.unique(piece[label == 1]):
         one = piece == k
@@ -369,10 +460,22 @@ def seeing(i):
         out, up = np.zeros(len(own["v"]), bool), bits(own)
         for q in np.unique(up[~head(i)["main"]]):
             one = own["v"][up == q]
-            out[up == q] = np.abs(one[:, 0]).max() < 5.2 and one[:, 2].min() > -1.5 and one[:, 1].min() > 153 and one[:, 1].max() < 171
+            out[up == q] = (
+                np.abs(one[:, 0]).max() < 5.2
+                and one[:, 2].min() > -1.5
+                and one[:, 1].min() > 153
+                and one[:, 1].max() < 171
+            )
         return out
     y, uv = own["v"][:, 1], own["uv"]
-    return ~head(i)["main"] & (own["v"][:, 2] > 1) & (y > (148 if hers else 154)) & (y < (168 if hers else 175)) & (uv[:, 0] < 0.36) & (uv[:, 1] > 0.62)
+    return (
+        ~head(i)["main"]
+        & (own["v"][:, 2] > 1)
+        & (y > (148 if hers else 154))
+        & (y < (168 if hers else 175))
+        & (uv[:, 0] < 0.36)
+        & (uv[:, 1] > 0.62)
+    )
 
 
 def followed(m, i, free):
@@ -412,18 +515,29 @@ def cloth(i):
     if i in HANGS:
         dye[area(between(at), 3)] = 0
     if i in SHADED:
-        near = area((at[:, 1] > 118) & (np.abs(at[:, 0]) < 17) & (label == (2 if i in HANGS else 0)) & ((at[:, 2] < 0) | (i not in HANGS)), 7)
+        near = area(
+            (at[:, 1] > 118)
+            & (np.abs(at[:, 0]) < 17)
+            & (label == (2 if i in HANGS else 0))
+            & ((at[:, 2] < 0) | (i not in HANGS)),
+            7,
+        )
         value = soft((p @ LUM), 4)
         lit = np.median(value[near & (value > np.quantile(value[near], 0.6))])
         dark = near & (value < SHADED[i] * lit)
         zone, lift = soft(grown(dark, 31).astype(float), 6), np.clip(lit / np.maximum(value, 1e-3), 1, 4)
         if i in HANGS:
-            bare, zone = np.median(p[near & (value > lit * 0.95)], 0), zone * (1 - soft(grown(area(label == 0, 1), 3).astype(float), 1))
+            bare, zone = (
+                np.median(p[near & (value > lit * 0.95)], 0),
+                zone * (1 - soft(grown(area(label == 0, 1), 3).astype(float), 1)),
+            )
             p = p * (1 - zone[..., None]) + zone[..., None] * bare * np.clip(p / np.maximum(soft(p, 6), 1e-3), 0.8, 1.2)
         else:
             p = p * (1 + (lift - 1) * zone)[..., None]
         print("  hair shadow on the top taken away, times", round(float(np.median(lift[dark])), 2))
-    hand = raster(FINE, b["uv"] * FINE, b["t"][np.abs(b["v"][b["t"]][:, :, 0]).min(1) > 54], np.ones((len(b["v"]), 1)))[1]
+    hand = raster(FINE, b["uv"] * FINE, b["t"][np.abs(b["v"][b["t"]][:, :, 0]).min(1) > 54], np.ones((len(b["v"]), 1)))[
+        1
+    ]
     q = p[hand]
     s = np.median(q[q[:, 0] > q[:, 2] * 1.25], 0)
     d = np.log(p + 0.004) - np.log(s + 0.004)
@@ -456,7 +570,9 @@ def cloth(i):
     marked = np.maximum(marked, area((label == 1) & (at[:, 1] < 18), 3))
     top, low = marked * zones[0], marked * zones[1]
     if wide:
-        top = area((label == 0) | (label == 2) & (across < 26)) * (1.0 if i == "Male_Adult_02" else 1 - skin * area((at[:, 1] > (126 if i[0] == "F" else 140)) & (across < 14)))
+        top = area((label == 0) | (label == 2) & (across < 26)) * (
+            1.0 if i == "Male_Adult_02" else 1 - skin * area((at[:, 1] > (126 if i[0] == "F" else 140)) & (across < 14))
+        )
     if trousers:
         low = zones[1].astype(float)
     if i == VEST:
@@ -464,41 +580,82 @@ def cloth(i):
     skin = skin * (1 - np.maximum(top if wide else 0, zones[1]))
     if i in COVERS:
         top, low = area(label == 0).astype(float), area(label == 1).astype(float)
-        skin = area(label >= 2) * (1 - smooth(0.34, 0.55, hue)) * (1 - smooth(1.3, 1.9, np.abs(light))) * (1 - np.maximum(top, low))
+        skin = (
+            area(label >= 2)
+            * (1 - smooth(0.34, 0.55, hue))
+            * (1 - smooth(1.3, 1.9, np.abs(light)))
+            * (1 - np.maximum(top, low))
+        )
     if i in THROAT:
         """The opening of her dress has cloth too, for what sewn.mjs closes it with."""
         hole = (np.abs(u - 0.5) < 0.2) & (v > 0.36) & (v < 0.76) & ~area(label == 0, -3)
-        p, top = np.where(hole[..., None], filled(p, area(label == 0, -3).astype(float), (3, 8, 20, 50)), p), np.maximum(top, hole)
+        p, top = (
+            np.where(hole[..., None], filled(p, area(label == 0, -3).astype(float), (3, 8, 20, 50)), p),
+            np.maximum(top, hole),
+        )
     refs = [float(np.median(p[m > 0.5] @ LUM)) if (m > 0.5).sum() > 400 else None for m in (top, low)]
     own = [np.median(p[m > 0.5], 0) if (m > 0.5).sum() > 400 else None for m in (top, low)]
-    return {"p": p, "sign": 0.5 + 0.5 * np.maximum(top, 0) - 0.5 * low * (top < 0.01), "skin": skin, "s": s, "refs": refs, "own": own, "label": label, "at": at}
+    return {
+        "p": p,
+        "sign": 0.5 + 0.5 * np.maximum(top, 0) - 0.5 * low * (top < 0.01),
+        "skin": skin,
+        "s": s,
+        "refs": refs,
+        "own": own,
+        "label": label,
+        "at": at,
+    }
 
 
 def patched(b):
     """The back of the grey T-shirt was left open where long hair hides it: cloth from the edge below up to a collar behind the neck."""
     spots, rows, wide = [], 6, 8
     near = lambda p: int(np.argmin(((b["v"] - p) ** 2).sum(1)))
-    foot, head_ = [near(p) for p in ((-8.37, 141.06, -13.86), (0, 141.11, -14.16), (8.37, 141.06, -13.86))], [near(p) for p in ((-3.98, 146.67, -11.64), (3.98, 146.67, -11.64))]
+    foot, head_ = (
+        [near(p) for p in ((-8.37, 141.06, -13.86), (0, 141.11, -14.16), (8.37, 141.06, -13.86))],
+        [near(p) for p in ((-3.98, 146.67, -11.64), (3.98, 146.67, -11.64))],
+    )
     for r in range(rows + 2):
         s = min(1, r / rows)
         y, back = 141.06 + 5.7 * s - (0.5 if r > rows else 0), -14.16 + 2.25 * s**1.6 + (0.45 if r > rows else 0)
-        x1, side = np.interp(y, (141.06, 145.1, 146.67), (8.37, 5.82, 3.98)), np.interp(y, (141.06, 145.1, 146.67), (-13.86, -12.35, -11.64)) + (0.45 if r > rows else 0)
+        x1, side = (
+            np.interp(y, (141.06, 145.1, 146.67), (8.37, 5.82, 3.98)),
+            np.interp(y, (141.06, 145.1, 146.67), (-13.86, -12.35, -11.64)) + (0.45 if r > rows else 0),
+        )
         for c in range(wide + 1):
             q = 2 * c / wide - 1
-            spots.append(((x1 + 0.35) * q, y + 1.5 * s * s * (1 - q * q), back + (side + 0.15 - back) * abs(q) ** 2.4, s, q))
+            spots.append(
+                ((x1 + 0.35) * q, y + 1.5 * s * s * (1 - q * q), back + (side + 0.15 - back) * abs(q) ** 2.4, s, q)
+            )
     spots = np.array(spots)
     s, q = spots[:, 3], spots[:, 4]
     v = spots[:, :3]
     j, w = np.zeros((len(v), 4), int), np.zeros((len(v), 4))
     for k in range(len(v)):
         sums = {}
-        for at, much in ((foot[0], (1 - s[k]) * max(0, -q[k])), (foot[1], (1 - s[k]) * (1 - abs(q[k]))), (foot[2], (1 - s[k]) * max(0, q[k])), (head_[0], s[k] * (1 - q[k]) / 2), (head_[1], s[k] * (1 + q[k]) / 2)):
+        for at, much in (
+            (foot[0], (1 - s[k]) * max(0, -q[k])),
+            (foot[1], (1 - s[k]) * (1 - abs(q[k]))),
+            (foot[2], (1 - s[k]) * max(0, q[k])),
+            (head_[0], s[k] * (1 - q[k]) / 2),
+            (head_[1], s[k] * (1 + q[k]) / 2),
+        ):
             for a, h in zip(b["j"][at], b["w"][at]):
                 sums[a] = sums.get(a, 0) + h * much
         for n, (a, h) in enumerate(sorted(sums.items(), key=lambda e: -e[1])[:3]):
             j[k, n], w[k, n] = a, h
     cell = lambda r, c: r * (wide + 1) + c
-    tri = np.array([t for r in range(rows + 1) for c in range(wide) for t in ((cell(r, c), cell(r + 1, c), cell(r, c + 1)), (cell(r + 1, c), cell(r + 1, c + 1), cell(r, c + 1)))])
+    tri = np.array(
+        [
+            t
+            for r in range(rows + 1)
+            for c in range(wide)
+            for t in (
+                (cell(r, c), cell(r + 1, c), cell(r, c + 1)),
+                (cell(r + 1, c), cell(r + 1, c + 1), cell(r, c + 1)),
+            )
+        ]
+    )
     e = np.cross(v[tri[:, 1]] - v[tri[:, 0]], v[tri[:, 2]] - v[tri[:, 0]])
     if e[:, 2].sum() > 0:
         tri, e = tri[:, [0, 2, 1]], -e
@@ -507,7 +664,14 @@ def patched(b):
         np.add.at(n, tri[:, c], e)
     base = len(b["v"])
     uv = np.stack([0.5 + spots[:, 0] * 0.0068, 0.346 - 0.045 * s], 1)
-    more = {"v": v, "n": n / np.linalg.norm(n, axis=1, keepdims=True), "uv": uv, "j": j, "w": w / w.sum(1, keepdims=True), "t": tri + base}
+    more = {
+        "v": v,
+        "n": n / np.linalg.norm(n, axis=1, keepdims=True),
+        "uv": uv,
+        "j": j,
+        "w": w / w.sum(1, keepdims=True),
+        "t": tri + base,
+    }
     return dict(b, **{k: np.concatenate([b[k], a]) for k, a in more.items()})
 
 
@@ -532,7 +696,10 @@ def face(i):
     p = h["p"].copy()
     if i in FRINGE:
         over = soft(grown(h["hair"] * (1 - CORE * smooth(0.27, 0.30, V)) > 0.5, 15).astype(float), 5)
-        hang = np.maximum(np.maximum(h["hair"] * (1 - smooth(0.26, 0.30, V)), over * (1 - smooth(0.27, 0.31, V))), 1 - smooth(0.235, 0.265, V))
+        hang = np.maximum(
+            np.maximum(h["hair"] * (1 - smooth(0.26, 0.30, V)), over * (1 - smooth(0.27, 0.31, V))),
+            1 - smooth(0.235, 0.265, V),
+        )
         free = (1 - h["hair"]) * (oval(0.5, 0.36, 0.16, 0.19) < 1)
         low = soft(p * free[..., None], 16) / np.maximum(soft(free, 16), 1e-3)[..., None]
         p = p * np.clip(np.maximum(low, low[:, ::-1]) / np.maximum(low, 1e-3), 1, 1.7)
@@ -543,7 +710,13 @@ def face(i):
     if i in BEARD:
         d = np.log(h["p"] + 0.004) - np.log(h["s"] + 0.004)
         grey = np.linalg.norm(d - d.mean(-1)[..., None], axis=-1)
-        jaw = smooth(0.352, 0.366, V) * (1 - smooth(0.85, 1.0, oval(0.5, 0.40, 0.17, 0.15))) * smooth(0.95, 1.2, oval(0.5, 0.401, 0.052, 0.0165)) * smooth(0.9, 1.1, oval(0.5, 0.343, 0.05, 0.02)) * (1 - smooth(0.076, 0.092, np.abs(U - 0.5)) if i == "Male_Adult_17" else 1)
+        jaw = (
+            smooth(0.352, 0.366, V)
+            * (1 - smooth(0.85, 1.0, oval(0.5, 0.40, 0.17, 0.15)))
+            * smooth(0.95, 1.2, oval(0.5, 0.401, 0.052, 0.0165))
+            * smooth(0.9, 1.1, oval(0.5, 0.343, 0.05, 0.02))
+            * (1 - smooth(0.076, 0.092, np.abs(U - 0.5)) if i == "Male_Adult_17" else 1)
+        )
         beard = soft(np.clip(np.maximum(smooth(0.22, 0.6, -d.mean(-1)), smooth(0.12, 0.3, grey)), 0, 1), 1.2) * jaw
     return p, beard
 
@@ -557,13 +730,18 @@ def hair(i):
     if i in FAIR:
         matte = matte * (1 - smooth(0.435, 0.455, V) * (V < 0.6))
     if i == "Female_Adult_13":
-        matte = np.maximum(matte, smooth(0.165, 0.18, np.abs(U - 0.5)) * (1 - smooth(0.29, 0.31, V)) * smooth(0.12, 0.16, V))
+        matte = np.maximum(
+            matte, smooth(0.165, 0.18, np.abs(U - 0.5)) * (1 - smooth(0.29, 0.31, V)) * smooth(0.12, 0.16, V)
+        )
     if i in BEARD:
         jaw = smooth(0.355, 0.385, V) * (1 - smooth(0.215, 0.235, np.abs(U - 0.5)))
         p, matte = p * (1 - jaw[..., None]) + h["s"] * jaw[..., None], matte * (1 - jaw)
     own = load(i)["head"]
     apart = own["t"][~h["main"][own["t"][:, 0]]]
-    used, locks = [grown(raster(T, own["uv"] * T, t, np.ones((len(own["v"]), 1)))[1], 5) for t in (apart, apart[~seeing(i)[apart[:, 0]]])]
+    used, locks = [
+        grown(raster(T, own["uv"] * T, t, np.ones((len(own["v"]), 1)))[1], 5)
+        for t in (apart, apart[~seeing(i)[apart[:, 0]]])
+    ]
     locks &= oval(0.5, 0.36, 0.165, 0.19) > 1
     corner = (U < 0.34) & (V > 0.68)
     if i in COVERS:
@@ -578,7 +756,11 @@ def hair(i):
     if i in HANGS:
         behind = smooth(0.24, 0.30, np.abs(U - 0.5)) * smooth(0.33, 0.37, V)
         gone, matte = gone * (1 - behind), np.maximum(matte, behind * h["land"])
-    matte = np.where(h["land"] | (locks > 0), matte, filled(matte[..., None], grown(h["land"], -3).astype(float), (2, 5, 12, 30))[..., 0])
+    matte = np.where(
+        h["land"] | (locks > 0),
+        matte,
+        filled(matte[..., None], grown(h["land"], -3).astype(float), (2, 5, 12, 30))[..., 0],
+    )
     p = np.where((h["land"] | used)[..., None], p, filled(p, grown(h["land"], -3).astype(float), (2, 5, 12, 30)))
     if i in STUBBLE:
         matte = matte * (1 - 0.3 * smooth(0.15, 0.22, V) * h["land"])
@@ -648,14 +830,30 @@ for i in ONLY or IDS:
     lift = lambda low, full: sized(low, full.shape[0])
     raw = linear(picture(load(i)["head"]["slot"], FINE)[..., :3])
     near = h.get("skin", h["land"]) | wound(i) if i in COVERS else h["land"]
-    detail = np.clip((raw + 0.002) / (sized(linear(picture(load(i)["head"]["slot"], T)[..., :3]) if i in COVERS else h["p"], FINE) + 0.002), 0.4, 2.5)
+    detail = np.clip(
+        (raw + 0.002)
+        / (sized(linear(picture(load(i)["head"]["slot"], T)[..., :3]) if i in COVERS else h["p"], FINE) + 0.002),
+        0.4,
+        2.5,
+    )
     detail = np.where(sized(grown(near, -5).astype(float), FINE)[..., None] > 0.5, detail, 1)
     fine = lambda p: coded(np.clip(lift(p, raw) * detail, 0, 1))
     x0, y0, x1, y1 = [round(q * FINE) for q in box]
     w, tall = x1 - x0, y1 - y0
     iris = RULES["iris"]
     ix, iy, ir = round((iris[0] - iris[2]) * FINE), round((iris[1] - iris[2]) * FINE), round(2 * iris[2] * FINE)
-    size = [saved(f"{i}-face", [(0, 0, fine(fp)[y0:y1, x0:x1]), (w, 0, sized(beard, FINE)[y0:y1, x0:x1]), (2 * w, 0, coded(raw)[iy : iy + ir, ix : ix + ir])], 2 * w + ir, tall)]
+    size = [
+        saved(
+            f"{i}-face",
+            [
+                (0, 0, fine(fp)[y0:y1, x0:x1]),
+                (w, 0, sized(beard, FINE)[y0:y1, x0:x1]),
+                (2 * w, 0, coded(raw)[iy : iy + ir, ix : ix + ir]),
+            ],
+            2 * w + ir,
+            tall,
+        )
+    ]
     if i in COVERS:
         weave = linear(picture(load(i)["head"]["slot"], T)[..., :3])[grown(wound(i), -5)]
         weave = np.median(weave[weave @ LUM >= np.quantile(weave @ LUM, 0.5 if COVERS[i] == "all" else 0)], 0)
@@ -666,7 +864,10 @@ for i in ONLY or IDS:
         q = picture(strands["slot"], FINE)
         solid = q[..., 3] > 0.5
         rgb = filled(sized(linear(q[..., :3]), 256), sized(solid.astype(float), 256) > 0.9, (2, 5, 12, 30))
-        tiles += [(FINE + 512, 0, coded(np.where((q[..., 3] > 0.1)[..., None], linear(q[..., :3]), sized(rgb, FINE)))), (FINE, 512, sized(q[..., 3], 512))]
+        tiles += [
+            (FINE + 512, 0, coded(np.where((q[..., 3] > 0.1)[..., None], linear(q[..., :3]), sized(rgb, FINE)))),
+            (FINE, 512, sized(q[..., 3], 512)),
+        ]
         shade = float(np.median(linear(q[..., :3])[solid] @ LUM))
         if i in COVERS:
             """As light as the outside of the scarf that it hangs on."""
@@ -677,7 +878,19 @@ for i in ONLY or IDS:
     size.append(saved(f"{i}-hair", tiles, 2 * FINE + 512 if strands else FINE + 512, FINE))
     c = cloth(i)
     y0, y1 = round(RULES["neck"][0] * 512), round(RULES["neck"][1] * 512)
-    size.append(saved(f"{i}-body", [(0, 0, coded(np.clip(c["p"], 0, 1))), (FINE, 0, sized(c["sign"], 512)), (FINE, 512, sized(c["skin"], 512)), (0, FINE, coded(np.clip(sized(np_, 512), 0, 1))[y0:y1])], FINE + 512, FINE + y1 - y0))
+    size.append(
+        saved(
+            f"{i}-body",
+            [
+                (0, 0, coded(np.clip(c["p"], 0, 1))),
+                (FINE, 0, sized(c["sign"], 512)),
+                (FINE, 512, sized(c["skin"], 512)),
+                (0, FINE, coded(np.clip(sized(np_, 512), 0, 1))[y0:y1]),
+            ],
+            FINE + 512,
+            FINE + y1 - y0,
+        )
+    )
     m = whole(i) if i not in THROAT else dict(load(i)["head"], main=h["main"])
     cut = cut_at(hers, m["uv"][:, 0])
     main, free, lent = m["t"][m["main"][m["t"][:, 0]]], m["t"][~m["main"][m["t"][:, 0]]], None
@@ -687,7 +900,13 @@ for i in ONLY or IDS:
     above = cut_at(hers, m["uv"][np.unique(main), 0]) + 0.012 - m["uv"][np.unique(main), 1]
     if i in HANGS:
         above = np.maximum(above, sample(matte[..., None], m["uv"][np.unique(main)])[:, 0] - 0.5)
-    shape = {"hair": clipped(picked(m, main), above), "loose": picked(m, free), "neck": clipped(picked(m, main), m["uv"][np.unique(main), 1] - cut_at(hers, m["uv"][np.unique(main), 0]) + 0.004)}
+    shape = {
+        "hair": clipped(picked(m, main), above),
+        "loose": picked(m, free),
+        "neck": clipped(
+            picked(m, main), m["uv"][np.unique(main), 1] - cut_at(hers, m["uv"][np.unique(main), 0]) + 0.004
+        ),
+    }
     if i in THROAT:
         d = THROAT[i]
         q = whole(d)
@@ -697,12 +916,23 @@ for i in ONLY or IDS:
         shape["neck"] = q
     if i in HANGS:
         q = shape["hair"]
-        q["v"] = q["v"] + q["n"] * (0.7 * smooth(-0.05, 0.0, q["uv"][:, 1] - cut_at(hers, q["uv"][:, 0])) * smooth(0.2, 0.4, np.abs(q["uv"][:, 0] - 0.5)))[:, None]
+        q["v"] = (
+            q["v"]
+            + q["n"]
+            * (
+                0.7
+                * smooth(-0.05, 0.0, q["uv"][:, 1] - cut_at(hers, q["uv"][:, 0]))
+                * smooth(0.2, 0.4, np.abs(q["uv"][:, 0] - 0.5))
+            )[:, None]
+        )
     if i in LONG:
         lent = (main >= len(load(i)["head"]["v"])).any(1)
         use = [np.unique(q) for q in (main[~lent], main[lent])]
         upper = lambda q: cut_at(hers, m["uv"][q, 0]) + 0.012 - m["uv"][q, 1]
-        shape["hair"], shape["nape"] = clipped(picked(m, main[~lent]), upper(use[0])), clipped(picked(m, main[lent]), upper(use[1]))
+        shape["hair"], shape["nape"] = (
+            clipped(picked(m, main[~lent]), upper(use[0])),
+            clipped(picked(m, main[lent]), upper(use[1])),
+        )
     shape["loose"]["to"], shape["neck"]["to"] = followed(m, i, free), faded(shape["neck"], THROAT.get(i, i))
     if strands and i in COVERS:
         own = load(i)["head"]
@@ -716,14 +946,34 @@ for i in ONLY or IDS:
     for k, name in enumerate(("top", "trousers", "arms", "legs")):
         if (label == k).any():
             shape[name] = picked(b, b["t"][label == k])
-    json.dump({"shapes": {k: {q: np.round(m2[q], 5).tolist() if q != "t" else m2[q].tolist() for q in ("v", "n", "uv", "j", "w", "t", "to") if q in m2} for k, m2 in shape.items()}, "off": np.round(MAPS[i][0], 4).tolist(), "way": np.round(MAPS[i][1], 4).tolist()}, open(f"{OUT}/{i}.json", "w"))
+    json.dump(
+        {
+            "shapes": {
+                k: {
+                    q: np.round(m2[q], 5).tolist() if q != "t" else m2[q].tolist()
+                    for q in ("v", "n", "uv", "j", "w", "t", "to")
+                    if q in m2
+                }
+                for k, m2 in shape.items()
+            },
+            "off": np.round(MAPS[i][0], 4).tolist(),
+            "way": np.round(MAPS[i][1], 4).tolist(),
+        },
+        open(f"{OUT}/{i}.json", "w"),
+    )
     measured[i] = {
-        "skin": hexed(h["s"]), "hand": hexed(c["s"]), "hair": hexed(h["tint"]), "strands": shade and round(shade, 4),
-        "top": c["own"][0] is not None and hexed(c["own"][0]), "low": c["own"][1] is not None and hexed(c["own"][1]),
+        "skin": hexed(h["s"]),
+        "hand": hexed(c["s"]),
+        "hair": hexed(h["tint"]),
+        "strands": shade and round(shade, 4),
+        "top": c["own"][0] is not None and hexed(c["own"][0]),
+        "low": c["own"][1] is not None and hexed(c["own"][1]),
         **({"cloth": hexed(weave)} if i in COVERS else {}),
         "beard": round(float(np.median((fp @ LUM)[beard > 0.7])), 4) if (beard > 0.7).sum() > 50 else None,
         "refs": [r and round(r, 4) for r in c["refs"]],
-        "over": band(hp, h["s"], 1 - matte, hers, True), "front": band(fp, h["s"], np.ones((T, T)), hers, True), "under": band(np_, h["s"], np.ones((T, T)), hers, False),
+        "over": band(hp, h["s"], 1 - matte, hers, True),
+        "front": band(fp, h["s"], np.ones((T, T)), hers, True),
+        "under": band(np_, h["s"], np.ones((T, T)), hers, False),
     }
     print("  bytes", size, {k: len(m2["t"]) for k, m2 in shape.items()}, flush=True)
     json.dump(measured, open(f"{OUT}/measured.json", "w"))

@@ -18,11 +18,23 @@ test("houses are in the making until the block is read and the form for this dis
   assert.equal(stateOf(3, { far: 400, form: "bare" }, false), "made");
 });
 test("on the edge between two rings houses keep the form they have, so that a step back and forth builds nothing", () => {
-  for (const [far, forms] of [[85, ["deep", "plain"]], [260, ["plain", "bare"]]] as const) for (const form of forms) assert.equal(stateOf(1, { far, form }, false), "made", `${form} at ${far}`);
+  for (const [far, forms] of [
+    [85, ["deep", "plain"]],
+    [260, ["plain", "bare"]],
+  ] as const)
+    for (const form of forms) assert.equal(stateOf(1, { far, form }, false), "made", `${form} at ${far}`);
 });
 test("the farther away, the less a house shows, whatever it had", () => {
   const steps: Form[] = ["deep", "plain", "bare"];
-  for (const had of [null, ...steps]) { let last = 0; for (let far = 0; far < 600; far += 5) { const now = steps.indexOf(fits(far, had)); assert.ok(now >= last); last = now; } assert.equal(last, 2); }
+  for (const had of [null, ...steps]) {
+    let last = 0;
+    for (let far = 0; far < 600; far += 5) {
+      const now = steps.indexOf(fits(far, had));
+      assert.ok(now >= last);
+      last = now;
+    }
+    assert.equal(last, 2);
+  }
 });
 test("when the worker is gone nothing is in the making: what stands stays, the rest never comes", () => {
   assert.equal(stateOf(3, null, true), "none");
@@ -31,7 +43,9 @@ test("when the worker is gone nothing is in the making: what stands stays, the r
 });
 
 test("back in the city of today no house of 1893 stays on a block that has none today", () => {
-  const old = { lots: [1, 2] }, lawn = { lots: [] }, street = { lots: [3] };
+  const old = { lots: [1, 2] },
+    lawn = { lots: [] },
+    street = { lots: [3] };
   assert.equal(emptied(old, lawn), true);
   assert.equal(emptied(old, undefined), true);
   assert.equal(emptied(old, old), false);

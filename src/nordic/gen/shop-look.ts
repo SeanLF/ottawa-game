@@ -1,9 +1,9 @@
-import type { RiserKind } from './shop-pieces.ts';
-import type { Layout } from './js/facade.js';
-import { fasciasOf } from './js/facade.js';
-import { chance } from './js/lots.js';
-import { paintOf } from './js/looks.js';
-import { DOORS } from './street-doors.ts';
+import type { RiserKind } from "./shop-pieces.ts";
+import type { Layout } from "./js/facade.js";
+import { fasciasOf } from "./js/facade.js";
+import { chance } from "./js/lots.js";
+import { paintOf } from "./js/looks.js";
+import { DOORS } from "./street-doors.ts";
 
 export type Awning = { shade: string; striped: boolean };
 export type ShopLook = { paint: string; riser: RiserKind; style: number; pitch: number; awning: Awning | null };
@@ -16,8 +16,8 @@ export type UnitLook = {
   awning: Awning | null;
   lit: boolean;
 };
-const SHADES = ['#8a3a2a', '#3f5d46', '#b07a33', '#2f4a5e', '#a5502f'];
-const RISERS: RiserKind[] = ['panel', 'panel', 'panel', 'stone', 'tile'];
+const SHADES = ["#8a3a2a", "#3f5d46", "#b07a33", "#2f4a5e", "#a5502f"];
+const RISERS: RiserKind[] = ["panel", "panel", "panel", "stone", "tile"];
 const awningOf = (roll: (salt: number) => number): Awning => ({
   shade: SHADES[Math.floor(roll(505) * SHADES.length)],
   striped: roll(506) < 0.5,

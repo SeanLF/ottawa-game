@@ -9,4 +9,7 @@ test("the clock over the map never shows a 60th minute and turns with midnight",
   assert.match(whenOf(boxing, 9.1, false), /, 09:06$/);
   assert.match(whenOf(boxing, 24, false), /, 00:00$/);
 });
-test("in the 1890s it says the year", () => { assert.match(whenOf(boxing, 8, true), /1893/); assert.doesNotMatch(whenOf(boxing, 8, false), /1893|2026/); });
+test("in the 1890s it says the year", () => {
+  assert.match(whenOf(boxing, 8, true), /1893/);
+  assert.doesNotMatch(whenOf(boxing, 8, false), /1893|2026/);
+});

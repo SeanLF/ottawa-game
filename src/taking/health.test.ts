@@ -2,7 +2,16 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ate, harm, health, healed, hearts, nipped, odds, struck, WHOLE, where } from "./health.ts";
 
-const { him, mountie, full, rests, heals } = health, hits = (blow: number) => { let life = WHOLE, n = 0; while (life.left > 0) { life = struck(life, blow, 0); n += 1; } return n; };
+const { him, mountie, full, rests, heals } = health,
+  hits = (blow: number) => {
+    let life = WHOLE,
+      n = 0;
+    while (life.left > 0) {
+      life = struck(life, blow, 0);
+      n += 1;
+    }
+    return n;
+  };
 test("he stands about five shots and two to the head, a Mountie three and one to the head", () => {
   assert.deepEqual([hits(him.chest), hits(him.head), hits(mountie.chest), hits(mountie.head)], [5, 2, 3, 1]);
 });
@@ -11,7 +20,10 @@ test("he gets well by himself, but only after a while out of fire, and then the 
   assert.equal(healed(hurt, 10 + rests - 0.1, 1), hurt);
   assert.equal(healed(hurt, 10 + rests, 0.5).left, full - him.chest + heals / 2);
   assert.equal(healed(hurt, 60, 60).left, full);
-  assert.deepEqual([hearts(WHOLE), hearts(hurt), hearts(struck(hurt, full, 11))], [null, [Math.ceil((full - him.chest) / full * 100), 100], [0, 100]]);
+  assert.deepEqual(
+    [hearts(WHOLE), hearts(hurt), hearts(struck(hurt, full, 11))],
+    [null, [Math.ceil(((full - him.chest) / full) * 100), 100], [0, 100]],
+  );
 });
 test("near and still he is hit more often than far away or fast, and never surely", () => {
   assert.ok(odds(5, 0) > odds(24, 0) && odds(5, 0) > odds(5, 12) && odds(1, 0) < 0.75 && odds(500, 30) > 0);
@@ -24,9 +36,11 @@ test("a hop off a wall costs nothing, a roof of three floors hurts, and ten floo
   assert.ok(harm("crash", 7) === 0 && harm("crash", 16) > 20 && harm("crash", 32) * health.shield < full);
 });
 test("a meal helps at once with what he lacks, and the rest waits until he is hurt", () => {
-  const hurt = struck(WHOLE, 30, 0), well = ate(hurt, 50);
+  const hurt = struck(WHOLE, 30, 0),
+    well = ate(hurt, 50);
   assert.deepEqual([well.left, well.fed], [full, 20]);
-  const again = struck(well, 40, 1), soon = healed(again, 1.1, 0.1);
+  const again = struck(well, 40, 1),
+    soon = healed(again, 1.1, 0.1);
   assert.ok(soon.left > again.left, "it does not wait like his own healing");
   let life = again;
   for (let t = 1; t < 3; t += 0.1) life = healed(life, t, 0.1);

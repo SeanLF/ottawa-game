@@ -22,7 +22,22 @@ from looks import LENSES, PHOTOS, RAYS, WORK, Town, kinds
 OUT, INDEX = HERE / "cache/faces", HERE / "cache/faces.json"
 DENSE, WIDE, NEAR, ROUGH = 40, 1024, 32, 0.7
 RULE = {"miss": 0.6, "free": 0.6, "straight": 0.7}
-STREETS = ("Rideau Street", "Mackenzie Avenue", "Wellington Street", "Elgin Street", "O'Connor Street", "Bank Street", "Metcalfe Street", "Slater Street", "Sparks Street", "William Street", "George Street", "York Street", "Clarence Street", "Dalhousie Street")
+STREETS = (
+    "Rideau Street",
+    "Mackenzie Avenue",
+    "Wellington Street",
+    "Elgin Street",
+    "O'Connor Street",
+    "Bank Street",
+    "Metcalfe Street",
+    "Slater Street",
+    "Sparks Street",
+    "William Street",
+    "George Street",
+    "York Street",
+    "Clarence Street",
+    "Dalhousie Street",
+)
 
 
 def project(P, pose, lens, w, h):
@@ -57,7 +72,9 @@ def unproject(u, v, lens, w, h):
     p, q = (u - w / 2) / (lens[0] * side), (v - h / 2) / (lens[1] * side)
     r = np.hypot(p, q)
     table = np.linspace(0, 1.3, 1300)
-    s = np.where(r > 1e-6, np.tan(np.interp(r, np.maximum.accumulate(bend(table, lens)), table)) / np.maximum(r, 1e-6), 1)
+    s = np.where(
+        r > 1e-6, np.tan(np.interp(r, np.maximum.accumulate(bend(table, lens)), table)) / np.maximum(r, 1e-6), 1
+    )
     d = np.stack([np.ones_like(p), -p * s, -q * s], -1)
     return d / np.linalg.norm(d, axis=-1, keepdims=True)
 
@@ -97,7 +114,13 @@ def outline(view, x, y, z):
             low = max(0.0, min(view["sky"][i], view["sky"][j]))
             if ok[m]:
                 e = np.linspace(low, view["sky"][m], max(3, int((view["sky"][m] - low) / 0.012)))
-                sides.append(np.c_[np.full(len(e), x + way[m, 0] * far[m]), np.full(len(e), y + way[m, 1] * far[m]), z + np.tan(e) * far[m]])
+                sides.append(
+                    np.c_[
+                        np.full(len(e), x + way[m, 0] * far[m]),
+                        np.full(len(e), y + way[m, 1] * far[m]),
+                        z + np.tan(e) * far[m],
+                    ]
+                )
     if sides:
         s = np.concatenate(sides)
         return np.concatenate([top, s]), np.r_[tag, np.ones(len(s))]
@@ -128,7 +151,7 @@ def refine(world, row, lens, rough, free=False):
     if len(lines) < 15:
         return None
     heavy = np.sqrt(np.hypot(lines[:, 2] - lines[:, 0], lines[:, 3] - lines[:, 1]).clip(0, 120 * w / 640))
-    heavy /= math.sqrt((heavy ** 2).sum())
+    heavy /= math.sqrt((heavy**2).sum())
     pose = np.array([x, y, z, look, pitch, 0.0, 0.0, 0.0])
     scale = np.array([1, 1, 0.2, 0.02, 0.02, 0.01, 0.04, 0.03])
     loose = np.r_[np.ones(6), [1.0, 1.0] if free else [1e3, 1e3]]
@@ -169,6 +192,7 @@ def refine(world, row, lens, rough, free=False):
             ok &= (u > 2) & (u < w - 3) & (v > 2) & (v < h - 3)
             ok[ok] &= ~hidden[v[ok].astype(int), u[ok].astype(int)]
             return ok
+
         use, use_foot = P[seen(pose, P)], feet[seen(pose, feet)]
         if len(use) < 15:
             return None
@@ -177,11 +201,21 @@ def refine(world, row, lens, rough, free=False):
         def cost(q):
             p = base + q * scale
             u, v, _ = project(use, p, glass(p), w, h)
-            out = [np.minimum(map_coordinates(near, [v.clip(0, h - 1), u.clip(0, w - 1)], order=1) * 640 / w, 25) / math.sqrt(len(use))]
+            out = [
+                np.minimum(map_coordinates(near, [v.clip(0, h - 1), u.clip(0, w - 1)], order=1) * 640 / w, 25)
+                / math.sqrt(len(use))
+            ]
             if near_foot is not None and len(use_foot) > 10:
                 u, v, _ = project(use_foot, p, glass(p), w, h)
-                out.append(0.5 * np.minimum(map_coordinates(near_foot, [v.clip(0, h - 1), u.clip(0, w - 1)], order=1) * 640 / w, 25) / math.sqrt(len(use_foot)))
+                out.append(
+                    0.5
+                    * np.minimum(
+                        map_coordinates(near_foot, [v.clip(0, h - 1), u.clip(0, w - 1)], order=1) * 640 / w, 25
+                    )
+                    / math.sqrt(len(use_foot))
+                )
             return np.r_[np.concatenate(out), 3 * heavy * np.minimum(lean(p), 8), 0.12 * q * loose]
+
         q = least_squares(cost, (pose - base) / scale, loss="soft_l1", f_scale=0.3, diff_step=1e-3, max_nfev=40).x
         pose = base + q * scale
     u, v, _ = project(use, pose, glass(pose), w, h)
@@ -197,15 +231,34 @@ def refine(world, row, lens, rough, free=False):
     if ok.sum() < 15:
         return None
     rim = np.argwhere(roof & ~hidden)[:, ::-1]
-    back = float((cKDTree(np.c_[a[ok], b[ok]]).query(rim[::max(1, len(rim) // 1500)])[0] * 640 / w < 14).mean()) if len(rim) else 0.0
-    return {"back": back, "pose": pose[:6].tolist(), "bend": pose[6:].tolist(), "lens": list(glass(pose)), "lean": float(np.median(tilt)), "true": float((heavy ** 2)[tilt < 1.5].sum()), "px": float(np.median(miss)), "px80": float(np.percentile(miss, 80)), "n": int(len(use))}
+    back = (
+        float((cKDTree(np.c_[a[ok], b[ok]]).query(rim[:: max(1, len(rim) // 1500)])[0] * 640 / w < 14).mean())
+        if len(rim)
+        else 0.0
+    )
+    return {
+        "back": back,
+        "pose": pose[:6].tolist(),
+        "bend": pose[6:].tolist(),
+        "lens": list(glass(pose)),
+        "lean": float(np.median(tilt)),
+        "true": float((heavy**2)[tilt < 1.5].sum()),
+        "px": float(np.median(miss)),
+        "px80": float(np.percentile(miss, 80)),
+        "n": int(len(use)),
+    }
 
 
 def walls(world):
     from land import world as town
     import shapely
+
     _, _, L, _, *_ = town()
-    named = [(l, t["name"]) for l, t in L if t.get("name") and t["highway"] not in ("footway", "path", "cycleway", "steps", "service")]
+    named = [
+        (l, t["name"])
+        for l, t in L
+        if t.get("name") and t["highway"] not in ("footway", "path", "cycleway", "steps", "service")
+    ]
     tree = shapely.STRtree([l for l, _ in named])
     F, own = world.F, world.own
     count, out = {}, []
@@ -219,7 +272,21 @@ def walls(world):
         n = np.array([(b - a)[1], -(b - a)[0]]) / size
         mid = (a + b) / 2 + n * 3
         road = tree.nearest(shapely.Point(mid))
-        out.append({"k": k, "own": o, "wall": count[o], "a": a, "b": b, "n": n, "size": size, "z0": F[k, 4], "z1": F[k, 5], "street": named[road][1], "far": named[road][0].distance(shapely.Point(mid))})
+        out.append(
+            {
+                "k": k,
+                "own": o,
+                "wall": count[o],
+                "a": a,
+                "b": b,
+                "n": n,
+                "size": size,
+                "z0": F[k, 4],
+                "z1": F[k, 5],
+                "street": named[road][1],
+                "far": named[road][0].distance(shapely.Point(mid)),
+            }
+        )
     return out
 
 
@@ -255,14 +322,16 @@ def flatten(row, lens, pose, wall, blockers, ground):
     solid = (kind >= 2) & (kind <= 4)
     thin = ((kind >= 5) & (kind <= 7)) | (kind >= 11)
     wide = int(0.3 * px) // 2 * 2 + 1
-    bad = (cv2.dilate((~solid).astype(np.uint8), np.ones((3, 3), np.uint8)) > 0) | (cv2.dilate(thin.astype(np.uint8), np.ones((wide, wide), np.uint8)) > 0)
+    bad = (cv2.dilate((~solid).astype(np.uint8), np.ones((3, 3), np.uint8)) > 0) | (
+        cv2.dilate(thin.astype(np.uint8), np.ones((wide, wide), np.uint8)) > 0
+    )
     grey = cv2.GaussianBlur(cv2.cvtColor(flat, cv2.COLOR_RGB2GRAY).astype(np.float32), (0, 0), 0.06 * px + 0.5)
     gx = np.abs(cv2.Sobel(grey, cv2.CV_32F, 1, 0))
     n, shifts = int(px), []
     for x in (pad, size + pad):
         c = int(x * px)
-        zone = ok[:, max(0, c - n):c + n + 1]
-        strip = np.where(zone, gx[:, max(0, c - n):c + n + 1], np.nan)
+        zone = ok[:, max(0, c - n) : c + n + 1]
+        strip = np.where(zone, gx[:, max(0, c - n) : c + n + 1], np.nan)
         enough = np.isfinite(strip).mean(0)
         if strip.shape[1] == 2 * n + 1 and enough.min() > 0.3:
             shifts.append(edge_shift(np.nanmean(strip, 0), px))
@@ -274,11 +343,20 @@ def flatten(row, lens, pose, wall, blockers, ground):
     cols = slice(int((pad + 0.3) * px), int((pad + size - 0.3) * px))
     if c > 2:
         lower = np.where(ok[:, cols] & solid[:, cols], np.arange(h)[:, None], h).min(0)
-        above = sky[:max(1, c + 2 * n), cols].any(0) & (lower < h)
+        above = sky[: max(1, c + 2 * n), cols].any(0) & (lower < h)
         if above.mean() > 0.25:
             top = float(np.median(lower[above]) / px - pad)
     inner = (slice(int(pad * px), int((pad + tall) * px)), slice(int(pad * px), int((pad + size) * px)))
-    return {"rgb": flat[inner], "free": (ok & ~bad)[inner], "reach": ok[inner], "px": px, "z0": z0, "left": shifts[0], "right": shifts[1], "top": top}
+    return {
+        "rgb": flat[inner],
+        "free": (ok & ~bad)[inner],
+        "reach": ok[inner],
+        "px": px,
+        "z0": z0,
+        "left": shifts[0],
+        "right": shifts[1],
+        "top": top,
+    }
 
 
 def blockers(world, wall, eye):
@@ -361,7 +439,11 @@ def judge(row, lens, pose, wall, world):
     flat, tall_ = np.abs((turn + 90) % 180 - 90), np.abs(turn % 180 - 90)
     if size[(flat < 25) | (tall_ < 25)].sum() < 1.5 * sum(grey.shape):
         return None, "nothing to check"
-    straight = [size[d < 3].sum() / max(size[d < 25].sum(), 1e-6) for d in (flat, tall_) if size[d < 25].sum() > 0.25 * size.sum()]
+    straight = [
+        size[d < 3].sum() / max(size[d < 25].sum(), 1e-6)
+        for d in (flat, tall_)
+        if size[d < 25].sum() > 0.25 * size.sum()
+    ]
     if min(straight) < RULE["straight"]:
         return None, "leans"
     miss = [pose["px"] * out / focal]
@@ -376,10 +458,20 @@ def judge(row, lens, pose, wall, world):
     worst = max(miss)
     score = float(np.clip(cover * (1 - 0.5 * worst / RULE["miss"]) * min(1, focal / max(out, 6) / 28) ** 0.5, 0, 1))
     whole = min(1.0, wide / wall["size"]) * min(1.0, tall / max(wall["z1"] - f["z0"], 1))
-    score *= whole ** 0.5
+    score *= whole**0.5
     if worst > RULE["miss"]:
         return None, "edges off"
-    return {"f": f, "span": span, "cover": cover, "whole": whole, "score": score, "miss": worst, "checks": len(sure), "straight": float(min(straight)), "out": out}, ""
+    return {
+        "f": f,
+        "span": span,
+        "cover": cover,
+        "whole": whole,
+        "score": score,
+        "miss": worst,
+        "checks": len(sure),
+        "straight": float(min(straight)),
+        "out": out,
+    }, ""
 
 
 def save(name, got, wall, credit):
@@ -399,8 +491,23 @@ def save(name, got, wall, credit):
     t, px = (wall["b"] - wall["a"]) / wall["size"], f["px"]
     a, b = wall["a"] + t * lo / px, wall["a"] + t * hi / px
     r = lambda v: round(float(v), 2)
-    return {"ax": r(a[0]), "ay": r(a[1]), "bx": r(b[0]), "by": r(b[1]), "z0": r(f["z0"]), "z1": r(f["z0"] + (f["rgb"].shape[0] - top) / px), "file": f"{name}.webp",
-            "cover": r(got["cover"]), "score": r(got["score"]), "miss": r(got["miss"]), "whole": r(got["whole"]), "size": r(wall["size"]), "checks": got["checks"], "straight": r(got["straight"]), "credit": credit}
+    return {
+        "ax": r(a[0]),
+        "ay": r(a[1]),
+        "bx": r(b[0]),
+        "by": r(b[1]),
+        "z0": r(f["z0"]),
+        "z1": r(f["z0"] + (f["rgb"].shape[0] - top) / px),
+        "file": f"{name}.webp",
+        "cover": r(got["cover"]),
+        "score": r(got["score"]),
+        "miss": r(got["miss"]),
+        "whole": r(got["whole"]),
+        "size": r(wall["size"]),
+        "checks": got["checks"],
+        "straight": r(got["straight"]),
+        "credit": credit,
+    }
 
 
 def mark(fit):
@@ -408,7 +515,10 @@ def mark(fit):
 
 
 def differs(f, g):
-    return math.dist(f["pose"][:2], g["pose"][:2]) > 5 or abs((f["pose"][3] - g["pose"][3] + math.pi) % (2 * math.pi) - math.pi) > 0.15
+    return (
+        math.dist(f["pose"][:2], g["pose"][:2]) > 5
+        or abs((f["pose"][3] - g["pose"][3] + math.pi) % (2 * math.pi) - math.pi) > 0.15
+    )
 
 
 def tune(jobs):
@@ -424,7 +534,11 @@ def tune(jobs):
                 fits = [(refine(world, row, lens, r, True), r) for r in rough if r[0] >= max(ROUGH, rough[0][0] - 0.08)]
                 fits = sorted(((mark(f), f) for f, r in fits if f and "pose" in f), key=lambda e: e[0])
                 others = [m for m, f in fits[1:] if differs(f, fits[0][1])]
-                got = fits[0][1] | {"rival": others[0] / fits[0][0] if others else 9.0, "rough": rough[0][0]} if fits else None
+                got = (
+                    fits[0][1] | {"rival": others[0] / fits[0][0] if others else 9.0, "rough": rough[0][0]}
+                    if fits
+                    else None
+                )
             else:
                 got = refine(world, row, lens, rough, free) if rough and rough[0] >= ROUGH else None
         except Exception as e:
@@ -455,7 +569,7 @@ def make(jobs):
 
 def shared(work, jobs, n=2):
     with ProcessPoolExecutor(n, mp_context=get_context("spawn")) as pool:
-        yield from pool.map(work, [jobs[i:i + 24] for i in range(0, len(jobs), 24)])
+        yield from pool.map(work, [jobs[i : i + 24] for i in range(0, len(jobs), 24)])
 
 
 def main():
@@ -463,7 +577,12 @@ def main():
     rows = {r["key"]: r for r in looks.shots()}
     keep = WORK / "fine.json"
     fine = json.loads(keep.read_text()) if keep.exists() else {}
-    log = [p for f in sorted(WORK.glob("poses*.json")) for p in json.loads(f.read_text()) if p["pose"] and p["pose"][0] >= ROUGH and p["key"] in rows and not rows[p["key"]]["snow"]]
+    log = [
+        p
+        for f in sorted(WORK.glob("poses*.json"))
+        for p in json.loads(f.read_text())
+        if p["pose"] and p["pose"][0] >= ROUGH and p["key"] in rows and not rows[p["key"]]["snow"]
+    ]
     lens = {p["key"]: full(LENSES[p["lens"]] if isinstance(p["lens"], str) else p["lens"]) for p in log}
     kept = WORK / "lens.json"
     glass = {k: v for k, v in (json.loads(kept.read_text()) if kept.exists() else {}).items()}
@@ -480,14 +599,41 @@ def main():
     glass |= {q: np.median(v, 0).tolist() for q, v in tried.items() if len(v) >= 3}
     kept.write_text(json.dumps(glass))
     lens = {p["key"]: tuple(glass.get(p["seq"], lens[p["key"]])) for p in log}
-    moved = {p["key"] for p in log if p["seq"] in glass and (p["lens"] != "gopro" or abs(glass[p["seq"]][0] / LENSES["gopro"][0] - 1) > 0.08)}
-    todo = [(rows[p["key"]], lens[p["key"]], p["tries"] if "tries" in p else None if p["key"] in moved else p["pose"], False) for p in log if p["key"] not in fine]
+    moved = {
+        p["key"]
+        for p in log
+        if p["seq"] in glass and (p["lens"] != "gopro" or abs(glass[p["seq"]][0] / LENSES["gopro"][0] - 1) > 0.08)
+    }
+    todo = [
+        (
+            rows[p["key"]],
+            lens[p["key"]],
+            p["tries"] if "tries" in p else None if p["key"] in moved else p["pose"],
+            False,
+        )
+        for p in log
+        if p["key"] not in fine
+    ]
     for part in shared(tune, todo):
         fine |= dict(part)
         keep.write_text(json.dumps(fine))
-    good = {k: v for k, v in fine.items() if v and "pose" in v and v["px"] < (5 if "rival" in v else 6) and v["true"] > (0.75 if "rival" in v else 0.5) and v["back"] > 0.5 and v.get("rival", 9) > 1.4 and k in rows and k in lens}
+    good = {
+        k: v
+        for k, v in fine.items()
+        if v
+        and "pose" in v
+        and v["px"] < (5 if "rival" in v else 6)
+        and v["true"] > (0.75 if "rival" in v else 0.5)
+        and v["back"] > 0.5
+        and v.get("rival", 9) > 1.4
+        and k in rows
+        and k in lens
+    }
     lens = {k: tuple(fine[k]["lens"]) if k in good else v for k, v in lens.items()}
-    print(f"{len(log)} photos pass the outline, {len(good)} pass the roof line and the straight lines, {time.time() - t:.0f} s", flush=True)
+    print(
+        f"{len(log)} photos pass the outline, {len(good)} pass the roof line and the straight lines, {time.time() - t:.0f} s",
+        flush=True,
+    )
     marks = {o for m in json.loads((HERE / "page/models/index.json").read_text()) for o in m["own"]}
     spots = np.array([v["pose"][:2] for v in good.values()])
     keys, jobs = list(good), []
@@ -495,7 +641,9 @@ def main():
         if wall["own"] in marks:
             continue
         near = np.where(np.linalg.norm(spots - (wall["a"] + wall["b"]) / 2, axis=1) < NEAR + wall["size"] / 2)[0]
-        value = sorted(((worth(wall, good[keys[i]]["pose"]) / (1 + good[keys[i]]["px"]), keys[i]) for i in near), reverse=True)[:6]
+        value = sorted(
+            ((worth(wall, good[keys[i]]["pose"]) / (1 + good[keys[i]]["px"]), keys[i]) for i in near), reverse=True
+        )[:6]
         picks = [(rows[k], lens[k], good[k]) for v, k in value if v > 0.02]
         if picks:
             jobs.append((wall, picks))
@@ -516,7 +664,10 @@ def main():
             print(f"{n} facades on {len(faces)} buildings, {time.time() - t:.0f} s", flush=True)
     for f in before - {OUT / f["file"] for v in faces.values() for f in v}:
         f.unlink()
-    print(f"done: {sum(map(len, faces.values()))} facades on {len(faces)} buildings from {len(jobs)} walls with a photo; first reason for the rest {bad}; {time.time() - t:.0f} s", flush=True)
+    print(
+        f"done: {sum(map(len, faces.values()))} facades on {len(faces)} buildings from {len(jobs)} walls with a photo; first reason for the rest {bad}; {time.time() - t:.0f} s",
+        flush=True,
+    )
 
 
 if __name__ == "__main__":

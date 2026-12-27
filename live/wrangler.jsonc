@@ -9,5 +9,7 @@
   "durable_objects": { "bindings": [{ "name": "ROOM", "class_name": "Room" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }],
   "triggers": { "crons": ["17 8 * * *"] },
-  "d1_databases": [{ "binding": "NOTES", "database_name": "bytown-notes", "database_id": "98fb7f1e-4abc-4be7-89dd-ce1ac9e3cb2b" }]
+  "d1_databases": [
+    { "binding": "NOTES", "database_name": "bytown-notes", "database_id": "98fb7f1e-4abc-4be7-89dd-ce1ac9e3cb2b" }
+  ]
 }

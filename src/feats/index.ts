@@ -1,10 +1,10 @@
 import { metBefore } from "../you/meets.ts";
-import { climate } from "../calendar";
-import { me } from "../core";
-import { type Event, happen, onHappen } from "../happens.ts";
+import { climate } from "../core/calendar";
+import { me } from "../core/core";
+import { type Event, happen, onHappen } from "../core/happens.ts";
 import { glass } from "../drink/state.ts";
-import { restoredAs } from "../state";
-import { world } from "../world";
+import { restoredAs } from "../core/state";
+import { world } from "../core/world";
 import table from "./feats.json";
 import places from "./places.json";
 import { both, far, type Feat, type Going, raise, row, shape } from "./rules.ts";
@@ -15,19 +15,43 @@ import { lasts } from "../sound/told.ts";
 import { begun, type Memory, watch } from "./watch.ts";
 import { left } from "../saves/left.ts";
 
-const KEY = "feats", EVERY = 0.1, RINGS = 8, REMARK = 5000, HONOUR = 7000;
+const KEY = "feats",
+  EVERY = 0.1,
+  RINGS = 8,
+  REMARK = 5000,
+  HONOUR = 7000;
 export const feats: readonly Feat[] = table.map((r) => row.parse(r));
-const saved = (): object => { try { return JSON.parse(localStorage.getItem(KEY) ?? "{}") ?? {}; } catch { return {}; } };
+const saved = (): object => {
+  try {
+    return JSON.parse(localStorage.getItem(KEY) ?? "{}") ?? {};
+  } catch {
+    return {};
+  }
+};
 const initial = restoredAs(shape, saved());
 initial.met = metBefore(initial.met, localStorage.getItem(KEY) !== null || localStorage.getItem("world") !== null);
-let going: Going = { kept: initial, times: {} }, memory: Memory | null = null, rang = -RINGS, tongue = QUIET, view = { won: going.kept.won, met: going.kept.met ?? [] };
+let going: Going = { kept: initial, times: {} },
+  memory: Memory | null = null,
+  rang = -RINGS,
+  tongue = QUIET,
+  view = { won: going.kept.won, met: going.kept.met ?? [] };
 const heckles: Heckle[] = remarks.map(({ id, when, says }) => ({ id, says, when: row.shape.when.parse(when) }));
-const ears = new Set<() => void>(), told = (): void => { view = { won: going.kept.won, met: going.kept.met ?? [] }; ears.forEach((f) => { f(); }); };
-const keep = (): void => { if (!left.now) localStorage.setItem(KEY, JSON.stringify(both(going.kept, restoredAs(shape, saved())))); };
+const ears = new Set<() => void>(),
+  told = (): void => {
+    view = { won: going.kept.won, met: going.kept.met ?? [] };
+    ears.forEach((f) => {
+      f();
+    });
+  };
+const keep = (): void => {
+  if (!left.now) localStorage.setItem(KEY, JSON.stringify(both(going.kept, restoredAs(shape, saved()))));
+};
 /** Said at once, so that a new player who leaves early is not taken for an old one, who has these clothes already. */ keep();
 const heard = (e: Event): void => {
   if (glass.drove()) return;
-  const { month, hour, style } = world.get(), now = { t: performance.now() / 1000, month, hour, city: style }, next = raise(feats, going, e, now, Date.now());
+  const { month, hour, style } = world.get(),
+    now = { t: performance.now() / 1000, month, hour, city: style },
+    next = raise(feats, going, e, now, Date.now());
   going = next.going;
   if (!next.won.length) {
     if (now.t - rang < RINGS) return;
@@ -37,7 +61,17 @@ const heard = (e: Event): void => {
     return;
   }
   rang = now.t;
-  for (const f of next.won) post({ title: f.title, did: f.did, line: f.line, reward: f.reward, symbol: "trophy.fill", least: Math.max(HONOUR, (lasts(f.id) + 1.5) * 1000), feat: f.id, to: { tab: "feats", id: f.id } });
+  for (const f of next.won)
+    post({
+      title: f.title,
+      did: f.did,
+      line: f.line,
+      reward: f.reward,
+      symbol: "trophy.fill",
+      least: Math.max(HONOUR, (lasts(f.id) + 1.5) * 1000),
+      feat: f.id,
+      to: { tab: "feats", id: f.id },
+    });
   keep();
   told();
 };
@@ -52,11 +86,20 @@ export const honours = {
   },
   far: (f: Feat) => far(f, going.kept),
   get: () => view,
-  on: (f: () => void) => { ears.add(f); return () => { ears.delete(f); }; },
+  on: (f: () => void) => {
+    ears.add(f);
+    return () => {
+      ears.delete(f);
+    };
+  },
   step: (t: number, { out, snowing }: { out: boolean; snowing: number }): void => {
     if (memory && t - memory.t < EVERY) return;
-    const { ride, month } = world.get(), sight = { t, x: me.x, y: me.y, lift: me.lift, tilt: me.tilt, ride, season: climate(month).season, snowing, out }, next = watch(memory ?? begun(sight), sight, places);
+    const { ride, month } = world.get(),
+      sight = { t, x: me.x, y: me.y, lift: me.lift, tilt: me.tilt, ride, season: climate(month).season, snowing, out },
+      next = watch(memory ?? begun(sight), sight, places);
     memory = next.memory;
-    next.events.forEach(({ what, kind, much }) => { happen(what, kind, much); });
+    next.events.forEach(({ what, kind, much }) => {
+      happen(what, kind, much);
+    });
   },
 };

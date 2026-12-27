@@ -1,6 +1,6 @@
-import type { Slot, Colour } from './slots.ts';
-import { PLANKS, GRAINED } from './slots.ts';
-import { Vector2, ShapeUtils } from 'three';
+import type { Slot, Colour } from "./slots.ts";
+import { PLANKS, GRAINED } from "./slots.ts";
+import { Vector2, ShapeUtils } from "three";
 
 export type Point = readonly [x: number, y: number, z: number];
 export type Spot = readonly [u: number, y: number];
@@ -92,7 +92,7 @@ function boarded(
   return { along, uv: corners.map((at, k): Spot => [dot(at, along) + shift, seams[pick] + beside + down[k] - low]) };
 }
 export type Paint = Colour | readonly Colour[];
-const isOne = (tint: Paint): tint is Colour => typeof tint[0] === 'number';
+const isOne = (tint: Paint): tint is Colour => typeof tint[0] === "number";
 function lengths(steps: number, spot: (step: number) => Point) {
   const sums = [0];
   for (let k = 0; k < steps; k++) sums.push(sums[k] + Math.hypot(...sub(spot(k + 1), spot(k))));
@@ -150,18 +150,18 @@ export class Mesh {
     this.face(slot, tint, corners, undefined, grain);
   }
 
-  box(slot: Stuff, tint: Colour, frame: Frame, u: Spot, y: Spot, out: Spot, faces = 'frltd') {
+  box(slot: Stuff, tint: Colour, frame: Frame, u: Spot, y: Spot, out: Spot, faces = "frltd") {
     const [u0, u1] = u;
     const [y0, y1] = y;
     const [o0, o1] = out;
     const grain = grainOf(frame, [u, y, out]);
     const put = (a: Point, b: Point, c: Point, d: Point) => this.quad(slot, tint, frame, a, b, c, d, grain);
-    if (faces.includes('f')) put([u0, y0, o1], [u1, y0, o1], [u1, y1, o1], [u0, y1, o1]);
-    if (faces.includes('b')) put([u1, y0, o0], [u0, y0, o0], [u0, y1, o0], [u1, y1, o0]);
-    if (faces.includes('r')) put([u1, y0, o1], [u1, y0, o0], [u1, y1, o0], [u1, y1, o1]);
-    if (faces.includes('l')) put([u0, y0, o0], [u0, y0, o1], [u0, y1, o1], [u0, y1, o0]);
-    if (faces.includes('t')) put([u0, y1, o1], [u1, y1, o1], [u1, y1, o0], [u0, y1, o0]);
-    if (faces.includes('d')) put([u0, y0, o0], [u1, y0, o0], [u1, y0, o1], [u0, y0, o1]);
+    if (faces.includes("f")) put([u0, y0, o1], [u1, y0, o1], [u1, y1, o1], [u0, y1, o1]);
+    if (faces.includes("b")) put([u1, y0, o0], [u0, y0, o0], [u0, y1, o0], [u1, y1, o0]);
+    if (faces.includes("r")) put([u1, y0, o1], [u1, y0, o0], [u1, y1, o0], [u1, y1, o1]);
+    if (faces.includes("l")) put([u0, y0, o0], [u0, y0, o1], [u0, y1, o1], [u0, y1, o0]);
+    if (faces.includes("t")) put([u0, y1, o1], [u1, y1, o1], [u1, y1, o0], [u0, y1, o0]);
+    if (faces.includes("d")) put([u0, y0, o0], [u1, y0, o0], [u1, y0, o1], [u0, y0, o1]);
   }
 
   plate(slot: Stuff, tint: Colour, outline: Spot[], holes: Spot[][], to: (spot: Spot) => Point, uv?: Spot[]) {
@@ -181,7 +181,7 @@ export class Mesh {
     frame: Frame,
     profile: Spot[],
     [u0, u1]: Spot,
-    caps = 'lr',
+    caps = "lr",
     [m0, m1]: Spot = [0, 0],
   ) {
     for (const [k, [o0, y0]] of profile.slice(0, -1).entries()) {
@@ -197,8 +197,8 @@ export class Mesh {
         frame.u,
       );
     }
-    if (caps.includes('l')) this.cap(slot, tint, frame, profile, u0, -1);
-    if (caps.includes('r')) this.cap(slot, tint, frame, profile, u1, 1);
+    if (caps.includes("l")) this.cap(slot, tint, frame, profile, u0, -1);
+    if (caps.includes("r")) this.cap(slot, tint, frame, profile, u1, 1);
   }
 
   cap(slot: Slot, tint: Colour, frame: Frame, profile: Spot[], u: number, way: 1 | -1) {
@@ -251,7 +251,7 @@ export class Mesh {
 
   tube(slot: Slot, tint: Colour, frame: Frame, path: Point[], radius: number | number[], sides = 8, open = false) {
     const line = path.map(([u, y, out]) => inFrame(frame, u, y, out));
-    const wide = (k: number) => (typeof radius === 'number' ? radius : radius[k]);
+    const wide = (k: number) => (typeof radius === "number" ? radius : radius[k]);
     let side: Point = [0, 0, 0];
     const rings = line.map((spot, k) => {
       const along = unit(sub(line[Math.min(k + 1, line.length - 1)], line[Math.max(k - 1, 0)]));
@@ -304,7 +304,14 @@ export class Mesh {
                 [along(n + 1), -high[1]],
                 [along(n), -high[1]],
               ];
-        this.face(slot, tint, [at(low, n), at(low, n + 1), at(high, n + 1), at(high, n)], uv, undefined, wound !== undefined);
+        this.face(
+          slot,
+          tint,
+          [at(low, n), at(low, n + 1), at(high, n + 1), at(high, n)],
+          uv,
+          undefined,
+          wound !== undefined,
+        );
       }
     }
   }
@@ -424,7 +431,7 @@ export class Mesh {
       const mine = this.part(slot);
       const first = mine.at.length / 3;
       for (const [k, v] of part.at.entries()) mine.at.push(v + by[k % 3]);
-      for (const name of ['normal', 'tangent', 'uv', 'tint'] as const) for (const v of part[name]) mine[name].push(v);
+      for (const name of ["normal", "tangent", "uv", "tint"] as const) for (const v of part[name]) mine[name].push(v);
       for (const k of part.index) mine.index.push(first + k);
     }
   }

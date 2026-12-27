@@ -1,13 +1,13 @@
-import type { House } from './style.ts';
-import type { Layout } from './js/facade.js';
-import { isShaped, gableLine, addGable } from './gable.ts';
-import type { Frame, Point, Spot, Mesh } from './mesh.ts';
-import type { Dormer } from './dormers.ts';
-import type { Skin } from './site.ts';
-import { trimSlot, shaded, ROOF_SLOT, tintOf, WHITE, STONE } from './slots.ts';
-import type { Colour, Slot } from './slots.ts';
-import { inFrame } from './mesh.ts';
-import { partySkin } from './walls.ts';
+import type { House } from "./style.ts";
+import type { Layout } from "./js/facade.js";
+import { isShaped, gableLine, addGable } from "./gable.ts";
+import type { Frame, Point, Spot, Mesh } from "./mesh.ts";
+import type { Dormer } from "./dormers.ts";
+import type { Skin } from "./site.ts";
+import { trimSlot, shaded, ROOF_SLOT, tintOf, WHITE, STONE } from "./slots.ts";
+import type { Colour, Slot } from "./slots.ts";
+import { inFrame } from "./mesh.ts";
+import { partySkin } from "./walls.ts";
 
 export type Flat = readonly [x: number, z: number];
 type Knot = readonly [reach: number, height: number];
@@ -25,7 +25,7 @@ const TAR: Colour = [0.045, 0.045, 0.047];
 const ALLOY: Colour = [0.36, 0.37, 0.38];
 const PARTING = { high: 0.36, wide: 0.2 };
 const PANE = { sill: 0.4, room: 1.35, wide: 1.6, pitch: 2 };
-const FALLS: Partial<Record<Layout['roof']['kind'], number[]>> = {
+const FALLS: Partial<Record<Layout["roof"]["kind"], number[]>> = {
   gable: [0, 2],
   facing: [1, 3],
   hip: [0, 1, 2, 3],
@@ -63,11 +63,11 @@ function areaOf(shape: Flat[]) {
 }
 export function roofOf(b: House): Roof {
   const { kind, rise, overhang, lean } = b.roof;
-  const open = (s: number) => b.sides[s].face !== 'party';
-  const crowned = (s: number) => (kind === 'flat' ? b.sides[s].face === 'front' : open(s));
+  const open = (s: number) => b.sides[s].face !== "party";
+  const crowned = (s: number) => (kind === "flat" ? b.sides[s].face === "front" : open(s));
   const falling = FALLS[kind] ?? [];
   const over = [0, 1, 2, 3].map((s) => (isShaped(b, s, falling) ? BEHIND : crowned(s) ? overhang : 0));
-  if (kind === 'shed') {
+  if (kind === "shed") {
     const low = lean > 0 ? 0 : 2;
     return {
       slopes: [low],
@@ -83,10 +83,10 @@ export function roofOf(b: House): Roof {
   const slopes = round ? falling.filter(open) : falling;
   const half = Math.min(...[0, 1].map((k) => reachOf(b, slopes, k)));
   const knots: Knot[] = [[0, 0]];
-  if (kind === 'mansard') knots.push([Math.min(half * 0.45, rise * 0.32), rise * 0.86]);
-  if (kind === 'bellcast') knots.push([half * 0.3, rise * 0.2], [half * 0.6, rise]);
+  if (kind === "mansard") knots.push([Math.min(half * 0.45, rise * 0.32), rise * 0.86]);
+  if (kind === "bellcast") knots.push([half * 0.3, rise * 0.2], [half * 0.6, rise]);
   knots.push([half, rise]);
-  return { slopes, knots, over: kind === 'mansard' ? [0, 0, 0, 0] : over, thick: THICK };
+  return { slopes, knots, over: kind === "mansard" ? [0, 0, 0, 0] : over, thick: THICK };
 }
 function reachOf(b: Layout, slopes: number[], axis: number) {
   const pair = slopes.filter((s) => s % 2 === axis).length;
@@ -96,7 +96,7 @@ function reachOf(b: Layout, slopes: number[], axis: number) {
 const deckOf = ({ eaves, ground, floors, storey, roof }: Layout) =>
   Math.max(eaves - roof.rise, ground + (floors - 1) * storey + LOFT);
 export function floorOf(b: Layout) {
-  const planted = b.roof.roofing === 'garden';
+  const planted = b.roof.roofing === "garden";
   return { planted, inset: PARAPET + (planted ? BARE : 0), y: deckOf(b) + (planted ? BED : 0) };
 }
 export function eavesDrop({ over, knots }: Roof, side: number) {
@@ -129,7 +129,7 @@ export function wallTop(b: House, roof: Roof, side: number): Spot[] {
     const spot: Flat = [at[0] + u[0] * along, at[2] + u[2] * along];
     return rise(roof.knots, Math.min(...roof.slopes.map((s) => Math.max(0, inward(b, s, spot)))));
   };
-  if (b.roof.kind === 'saw') return sawLine(b, side);
+  if (b.roof.kind === "saw") return sawLine(b, side);
   if (!roof.slopes.length || roof.slopes.includes(side))
     return [
       [0, b.eaves],
@@ -158,7 +158,7 @@ function sawLine({ width: w, eaves, roof: { rise: high, teeth }, sides }: Layout
 type Light = { u: number; y: number; out: number; width: number; height: number };
 export function sawLights(b: Layout): Light[] {
   const { kind, rise: high, teeth } = b.roof;
-  if (kind !== 'saw') return [];
+  if (kind !== "saw") return [];
   const count = Math.max(1, Math.floor((b.depth - 0.6) / PANE.pitch));
   const height = Math.floor((high * (1 - (PANE.room * teeth) / b.width) - PANE.sill) * 10) / 10;
   if (height < 0.4) return [];
@@ -189,7 +189,7 @@ function sawtooth(b: Layout, mesh: Mesh, skin: Skin, trim: Colour) {
     ]);
     const out = (-k * b.width) / teeth;
     const rim = { ...right, at: inFrame(right, 0, 0, out) };
-    mesh.box('painted_wood', trim, rim, [0, b.depth], [top - 0.12, top + 0.05], [-0.05, 0.08], 'flrtdb');
+    mesh.box("painted_wood", trim, rim, [0, b.depth], [top - 0.12, top + 0.05], [-0.05, 0.08], "flrtdb");
     if (!k) continue;
     const holes = lights.filter((light) => light.out === out);
     mesh.sheet(
@@ -216,7 +216,7 @@ function parting(b: Layout, roof: Roof, mesh: Mesh, side: number, skin: Skin) {
   const frame = sideFrame(b, side);
   const { high, wide } = PARTING;
   const [low, far] = [(side + 1) % 4, (side + 3) % 4].map((s) => ({
-    out: roof.slopes.includes(s) && b.sides[s].face === 'front' ? roof.over[s] : 0,
+    out: roof.slopes.includes(s) && b.sides[s].face === "front" ? roof.over[s] : 0,
     foot: b.eaves - eavesDrop(roof, s) - 0.04,
   }));
   const wall = wallTop(b, roof, side);
@@ -225,9 +225,9 @@ function parting(b: Layout, roof: Roof, mesh: Mesh, side: number, skin: Skin) {
     ...wall,
     ...(far.out ? [[width + far.out, far.foot + 0.04] as Spot] : []),
   ];
-  const stone = tintOf('cut_stone', STONE);
+  const stone = tintOf("cut_stone", STONE);
   const put = mesh.quad.bind(mesh, skin.slot, skin.tint, frame);
-  const cap = mesh.quad.bind(mesh, 'cut_stone', stone, frame);
+  const cap = mesh.quad.bind(mesh, "cut_stone", stone, frame);
   for (let k = 1; k < line.length; k++) {
     const [[u0, y0], [u1, y1]] = [line[k - 1], line[k]];
     const beyond = u1 <= 0 ? low : u0 >= width ? far : null;
@@ -272,7 +272,7 @@ export function facetsOf(b: Layout, { slopes, knots, over }: Roof): Facet[] {
     });
   });
 }
-export function planeOf(b: Layout, { thick }: Roof, { side, from: [r0, h0], to: [r1, h1] }: Omit<Facet, 'shape'>) {
+export function planeOf(b: Layout, { thick }: Roof, { side, from: [r0, h0], to: [r1, h1] }: Omit<Facet, "shape">) {
   const slope = (h1 - h0) / (r1 - r0);
   const { out } = sideFrame(b, side);
   const long = Math.hypot(slope, 1);
@@ -298,7 +298,7 @@ function ridges(b: Layout, roof: Roof, mesh: Mesh, facets: Facet[], slot: Slot, 
       ]);
     }
   }
-  if (b.roof.kind !== 'mansard' || last < 2) return;
+  if (b.roof.kind !== "mansard" || last < 2) return;
   const [reach, high] = roof.knots[1];
   const y = b.eaves + high + roof.thick;
   for (const side of roof.slopes) {
@@ -312,7 +312,7 @@ function ridges(b: Layout, roof: Roof, mesh: Mesh, facets: Facet[], slot: Slot, 
       [-0.12, y + 0.05],
     ].map(([o, v]): Spot => [o - reach, v]);
     const frame = sideFrame(b, side);
-    const caps = `${beside[0] ? '' : 'l'}${beside[1] ? '' : 'r'}`;
+    const caps = `${beside[0] ? "" : "l"}${beside[1] ? "" : "r"}`;
     const run: Spot = [beside[0] ? 0 : -LAP, b.sides[side].width + (beside[1] ? 0 : LAP)];
     mesh.extrude(slot, tint, frame, mould, run, caps, beside.map(Number) as [number, number]);
   }
@@ -323,7 +323,7 @@ function pitched(b: House, roof: Roof, mesh: Mesh, dormers: Dormer[], trim: Colo
   const tint = tintOf(slot, b.colours.roof);
   const reach = (s: number, p: Flat) => inward(b, s, p);
   const facets = facetsOf(b, roof);
-  const walled = (o: number) => b.roof.kind === 'gable' && b.sides[o].face === 'party';
+  const walled = (o: number) => b.roof.kind === "gable" && b.sides[o].face === "party";
   for (const facet of facets) {
     const { side: s, shape, from, to } = facet;
     const { at } = planeOf(b, roof, facet);
@@ -356,7 +356,7 @@ function pitched(b: House, roof: Roof, mesh: Mesh, dormers: Dormer[], trim: Colo
     shape.forEach((p, n) => {
       const q = shape[(n + 1) % shape.length];
       const edge = [0, 1, 2, 3].some((o) => !walled(o) && [p, q].every((v) => Math.abs(reach(o, v) + over[o]) < 1e-6));
-      if (edge) mesh.face('painted_wood', trim, [at(p, thick), at(p, 0), at(q, 0), at(q, thick)]);
+      if (edge) mesh.face("painted_wood", trim, [at(p, thick), at(p, 0), at(q, 0), at(q, thick)]);
     });
     let left = shape;
     for (const o of [0, 1, 2, 3]) {
@@ -364,7 +364,7 @@ function pitched(b: House, roof: Roof, mesh: Mesh, dormers: Dormer[], trim: Colo
       const under = cut(left, (p) => -reach(o, p));
       left = cut(left, (p) => reach(o, p));
       if (under.length > 2 && areaOf(under) > 1e-4)
-        mesh.face('painted_wood', shaded(trim, 0.8), under.map((p) => at(p, 0)).reverse());
+        mesh.face("painted_wood", shaded(trim, 0.8), under.map((p) => at(p, 0)).reverse());
       if (left.length < 3) break;
     }
   }
@@ -394,7 +394,7 @@ function level(b: Layout, over: number[], mesh: Mesh, skin: Skin, trim: Skin, ba
     if (planted) {
       const [j0, j1] = [i0 + BARE, i1 - BARE];
       mesh.quad(
-        'gravel_roof',
+        "gravel_roof",
         WHITE,
         frame,
         [i0, deck, -PARAPET],
@@ -403,7 +403,7 @@ function level(b: Layout, over: number[], mesh: Mesh, skin: Skin, trim: Skin, ba
         [j0, deck, -inset],
       );
       mesh.quad(
-        'painted_metal',
+        "painted_metal",
         ALLOY,
         frame,
         [j0, deck, -inset],
@@ -413,7 +413,7 @@ function level(b: Layout, over: number[], mesh: Mesh, skin: Skin, trim: Skin, ba
       );
     }
     if (bare) continue;
-    const [lap, tar] = [-PARAPET - 0.01, mesh.quad.bind(mesh, 'painted_metal', TAR, frame)];
+    const [lap, tar] = [-PARAPET - 0.01, mesh.quad.bind(mesh, "painted_metal", TAR, frame)];
     const high = deck + Math.min(0.24, (top - deck) * 0.6);
     tar([i1, deck, lap], [i0, deck, lap], [i0, high, lap], [i1, high, lap]);
   }
@@ -421,12 +421,12 @@ function level(b: Layout, over: number[], mesh: Mesh, skin: Skin, trim: Skin, ba
 export function addRoof(b: House, roof: Roof, mesh: Mesh, dormers: Dormer[], skin: Skin, bare: boolean) {
   const slot = trimSlot(b.colours.trim);
   const inner = { slot: skin.slot, tint: shaded(skin.tint, 0.75) };
-  if (b.roof.kind === 'saw') sawtooth(b, mesh, skin, tintOf('painted_wood', b.colours.trim));
+  if (b.roof.kind === "saw") sawtooth(b, mesh, skin, tintOf("painted_wood", b.colours.trim));
   else if (!roof.slopes.length) level(b, roof.over, mesh, inner, { slot, tint: tintOf(slot, b.colours.trim) }, bare);
   else {
-    pitched(b, roof, mesh, dormers, tintOf('painted_wood', b.colours.trim), bare);
+    pitched(b, roof, mesh, dormers, tintOf("painted_wood", b.colours.trim), bare);
     for (const [side, { face }] of b.sides.entries())
-      if (face === 'party' && b.roof.kind === 'gable') parting(b, roof, mesh, side, partySkin(b, inner));
+      if (face === "party" && b.roof.kind === "gable") parting(b, roof, mesh, side, partySkin(b, inner));
       else if (isShaped(b, side, roof.slopes)) addGable(b, mesh, side, inner, b.colours.trim);
   }
 }

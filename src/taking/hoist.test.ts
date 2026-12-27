@@ -1,16 +1,51 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { powers } from "../player/powers.ts";
-import type { Parked } from "../traffic.ts";
+import type { Parked } from "../traffic/traffic.ts";
 import { before, fitted, hoist } from "./hoist.ts";
 
-const car = { front: 2.3, rear: -2.3, wide: 1.85 }, him = { x: 500, y: 900, z: 0, face: 0 }, anywhere = () => true;
+const car = { front: 2.3, rear: -2.3, wide: 1.85 },
+  him = { x: 500, y: 900, z: 0, face: 0 },
+  anywhere = () => true;
 const town = (people: { x: number; y: number }[] = [], free: (x: number, y: number) => boolean = anywhere) => {
-  const one = { model: "sedan", x: 500, y: 901.6, z: 0, face: 0, car: {} } as unknown as Parked, parked = [one], stays: Parked[] = [];
-  const street = { parked, rides: [], make: () => car, park: () => null, lifts: (p: Parked) => { parked.splice(parked.indexOf(p), 1); return { at: () => {}, down: (to: object) => { parked.push(Object.assign(p, to)); } }; } };
-  return { one, parked, stays, strong: hoist({ street: () => street, yard: () => null, free, ground: () => 0, people: () => people, may: () => true, stays: (p) => { stays.push(p); } }) };
+  const one = { model: "sedan", x: 500, y: 901.6, z: 0, face: 0, car: {} } as unknown as Parked,
+    parked = [one],
+    stays: Parked[] = [];
+  const street = {
+    parked,
+    rides: [],
+    make: () => car,
+    park: () => null,
+    lifts: (p: Parked) => {
+      parked.splice(parked.indexOf(p), 1);
+      return {
+        at: () => {},
+        down: (to: object) => {
+          parked.push(Object.assign(p, to));
+        },
+      };
+    },
+  };
+  return {
+    one,
+    parked,
+    stays,
+    strong: hoist({
+      street: () => street,
+      yard: () => null,
+      free,
+      ground: () => 0,
+      people: () => people,
+      may: () => true,
+      stays: (p) => {
+        stays.push(p);
+      },
+    }),
+  };
 };
-const holds = (strong: ReturnType<typeof hoist>, seconds: number, keeps = true): void => { for (let t = 0; t < seconds; t += 1 / 60) strong.step(1 / 60, him, 0.53, keeps, t); };
+const holds = (strong: ReturnType<typeof hoist>, seconds: number, keeps = true): void => {
+  for (let t = 0; t < seconds; t += 1 / 60) strong.step(1 / 60, him, 0.53, keeps, t);
+};
 test("up with the first press, down before him with the second, and never on him", () => {
   const { one, parked, stays, strong } = town();
   assert.equal(strong.press(him), true);
@@ -35,5 +70,14 @@ test("no car comes down on somebody, on a wall or on another car", () => {
   assert.equal(strong.holds(), true);
   holds(strong, 0.1, false);
 });
-test("when he may not hold it any longer it stands where it stood", () => { const { one, strong } = town(); strong.press(him); holds(strong, 1); holds(strong, 0.1, false); assert.deepEqual([one.x, one.y, strong.holds()], [500, 901.6, false]); });
-test("nothing is lifted at the War Memorial", () => { const { strong } = town(); assert.equal(strong.near({ x: 95, y: 374 }), null); });
+test("when he may not hold it any longer it stands where it stood", () => {
+  const { one, strong } = town();
+  strong.press(him);
+  holds(strong, 1);
+  holds(strong, 0.1, false);
+  assert.deepEqual([one.x, one.y, strong.holds()], [500, 901.6, false]);
+});
+test("nothing is lifted at the War Memorial", () => {
+  const { strong } = town();
+  assert.equal(strong.near({ x: 95, y: 374 }), null);
+});

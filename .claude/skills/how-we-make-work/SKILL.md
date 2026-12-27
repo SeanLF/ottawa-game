@@ -1,4 +1,5 @@
 ---
+
 name: how-we-make-work
 description: Use with delegating-runs before you write a run brief, pick the next item, open or close a GitHub issue on SeanLF/ottawa, or release the Ottawa game. Its board, scores, what already exists, and how Sean judges.
 ---
@@ -50,4 +51,4 @@ Cities differ in a rules file, never in a second generator: houses, furniture, p
 
 ## Conflict zones
 
-One run at a time: `src/main.ts`, `src/detail/levels.json`, `src/city/`, `src/buildings.ts` with `src/houses/`, `src/green/`, live data in `grow/`.
+One run at a time: `src/main.ts`, `src/detail/levels.json`, `src/city/`, `src/buildings/buildings.ts` with `src/houses/`, `src/green/`, live data in `grow/`.

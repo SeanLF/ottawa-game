@@ -1,13 +1,13 @@
 import * as T from "three";
-import { ask, still } from "../../core";
+import { ask, still } from "../../core/core";
 import { lights } from "../../chrome/lights";
 import { hush, offer } from "../../chrome/view";
-import { happen } from "../../happens.ts";
+import { happen } from "../../core/happens.ts";
 import doorSize from "../../inside/doors.json";
 import { openOf, outOf, sideOf, spotOf } from "../../inside/lanes";
 import { purse } from "../../purse";
 import { money } from "../../purse/rules.ts";
-import { world } from "../../world";
+import { world } from "../../core/world";
 import type { Board } from "../board";
 import type { Module } from "../index";
 import { type Goal, goals } from "../shared/goal.ts";
@@ -19,7 +19,9 @@ import { birdModel, dispose, tray } from "./props";
 import { type Bird, finished, nextBird, objective, type Step, trial } from "./rules";
 
 const KEY = "goose best";
-const TITLE = "Goose on the Loose", CLOSED = "Hey! We're closed!", LINE = "The goose declined to comment.";
+const TITLE = "Goose on the Loose",
+  CLOSED = "Hey! We're closed!",
+  LINE = "The goose declined to comment.";
 const INTRO = [
   "Get fries, feed the goose, lead it out to Rideau Street. The sign shows the way.",
   "Guards walk about with flashlights. They hear you run, and they look round.",
@@ -31,38 +33,79 @@ const stamp = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.fl
 export const start: Module["start"] = async (site, _row, signal) => {
   const hall = site.mall?.();
   if (!hall || !site.view) throw new Error("Rideau Centre is unavailable");
-  const { scene, walk, plan } = hall, outdoor = site.view.scene;
+  const { scene, walk, plan } = hall,
+    outdoor = site.view.scene;
   const doors = plan.doors.filter((d) => d.to === "Rideau Street");
-  const [x, y, level] = trial.bird, at = (x: number, y: number, level: number): Place => ({ x, y, z: walk.story(level).floor, level });
-  const spawn = at(x, y, level), dining = plan.stories.find((s) => s.court?.settings.some(({ id }) => id === "duo"));
+  const [x, y, level] = trial.bird,
+    at = (x: number, y: number, level: number): Place => ({ x, y, z: walk.story(level).floor, level });
+  const spawn = at(x, y, level),
+    dining = plan.stories.find((s) => s.court?.settings.some(({ id }) => id === "duo"));
   const food = dining?.court?.settings.find(({ id }) => id === "duo");
   if (!doors.length || !food || !dining) throw new Error("The goose needs a food court and a Rideau Street door");
-  const fries = at(food.x, food.y, dining.level), player = site.pose();
-  const distance = (door: (typeof doors)[number], point: { x: number; y: number }) => Math.hypot(door.at[0] - point.x, door.at[1] - point.y);
+  const fries = at(food.x, food.y, dining.level),
+    player = site.pose();
+  const distance = (door: (typeof doors)[number], point: { x: number; y: number }) =>
+    Math.hypot(door.at[0] - point.x, door.at[1] - point.y);
   const streetDoor = doors.find((d) => distance(d, player) < trial.offer);
-  const door = streetDoor ?? doors.reduce((a, b) => distance(a, spawn) < distance(b, spawn) ? a : b);
+  const door = streetDoor ?? doors.reduce((a, b) => (distance(a, spawn) < distance(b, spawn) ? a : b));
   const atDoor = (out: number): Place => {
     const [x, y] = spotOf(door, 0, out);
     return out > doorSize.front ? { x, y, z: door.street, level: null } : at(x, y, door.level);
   };
   const empty: Board = { sight: "off", counts: [], hits: 0, hurts: 0, line: "", again: false };
   const [bird, guards] = await Promise.all([birdModel(scene), watch(scene, walk, trial.loops)]);
-  if (signal?.aborted) { bird.end(); guards.stop(); return { stop: () => {}, step: () => {} }; }
+  if (signal?.aborted) {
+    bird.end();
+    guards.stop();
+    return { stop: () => {}, step: () => {} };
+  }
 
-  const plate = tray(), noise = sounds();
+  const plate = tray(),
+    noise = sounds();
   const fill = new T.HemisphereLight(0xffe1b0, 0xb89875, 0.42);
   scene.add(plate, fill);
   plate.position.set(fries.x, fries.z + 0.78, -fries.y);
-  const way = goals(scene, plan.ramps), look = scan(() => clock, () => mode === "play");
+  const way = goals(scene, plan.ramps),
+    look = scan(
+      () => clock,
+      () => mode === "play",
+    );
   const atFries = (p: Place): boolean => !hasFries && p.level === dining.level && far(p, fries) < trial.take;
-  const next = (): Goal => (step === 1 ? { ...fries, name: "Fries" } : step === 2 ? { ...goose, name: "Goose" } : { ...atDoor(0), name: "Way out" });
-  const before = world.get(), stop = () => world.set({ game: "none" });
+  const next = (): Goal =>
+    step === 1
+      ? { ...fries, name: "Fries" }
+      : step === 2
+        ? { ...goose, name: "Goose" }
+        : { ...atDoor(0), name: "Way out" };
+  const before = world.get(),
+    stop = () => world.set({ game: "none" });
   let shortcut = still ? Number(ask.get("gooseStep")) : 0;
-  let clock = 0, offered = -Infinity, seen = 0, step: Step = 1, hasFries = false, fed = false, mode: "intro" | "play" | "escort" | "retry" | "end" = shortcut ? "play" : "intro";
-  let mood: Bird = { mood: "waiting", until: 0 }, goose = { ...spawn }, face = 0, gait = 0, honked = -Infinity, nextHonk = 1, nextBrowse = trial.browseEvery;
-  let crossed = false, escortAt = 0, escortFrom: Place | null = null, bound = false, trail: Place[] = [];
-  let walkingFrom: Place[] = [], lastFrame = -Infinity, restored = false;
-  const night = () => { hall.afterHours?.(true); world.set({ hour: trial.hour, ride: "walk" }); };
+  let clock = 0,
+    offered = -Infinity,
+    seen = 0,
+    step: Step = 1,
+    hasFries = false,
+    fed = false,
+    mode: "intro" | "play" | "escort" | "retry" | "end" = shortcut ? "play" : "intro";
+  let mood: Bird = { mood: "waiting", until: 0 },
+    goose = { ...spawn },
+    face = 0,
+    gait = 0,
+    honked = -Infinity,
+    nextHonk = 1,
+    nextBrowse = trial.browseEvery;
+  let crossed = false,
+    escortAt = 0,
+    escortFrom: Place | null = null,
+    bound = false,
+    trail: Place[] = [];
+  let walkingFrom: Place[] = [],
+    lastFrame = -Infinity,
+    restored = false;
+  const night = () => {
+    hall.afterHours?.(true);
+    world.set({ hour: trial.hour, ride: "walk" });
+  };
   const restore = () => {
     if (restored) return;
     restored = true;
@@ -102,14 +145,20 @@ export const start: Module["start"] = async (site, _row, signal) => {
     nextHonk = clock + 1;
     nextBrowse = clock + trial.browseEvery;
   };
-  if (shortcut === 2 || shortcut === 3) { hasFries = true; fed = shortcut === 3; }
+  if (shortcut === 2 || shortcut === 3) {
+    hasFries = true;
+    fed = shortcut === 3;
+  }
   step = objective(hasFries, fed);
   night();
   startStep();
 
   const show = (p?: Place) => {
     const task = { says: trial.says[step - 1], time: stamp(clock), leave: stop };
-    const dot = p && step > 1 && goose.level !== null && (look.on() || far(p, goose) < trial.map) ? { ...goose, level: goose.level } : undefined;
+    const dot =
+      p && step > 1 && goose.level !== null && (look.on() || far(p, goose) < trial.map)
+        ? { ...goose, level: goose.level }
+        : undefined;
     if (mode === "intro") site.board({ ...empty, again: true, intro: { title: TITLE, lines: INTRO, done: stop } });
     else if (mode === "escort") site.board({ ...empty, line: CLOSED, dims: clock - escortAt > trial.escort * 0.65 });
     else if (mode === "retry") site.board({ ...empty, task, again: true, line: "Please try the door again." });
@@ -119,29 +168,54 @@ export const start: Module["start"] = async (site, _row, signal) => {
   };
   show();
   const again = () => {
-    if (mode === "end") { stop(); return; }
+    if (mode === "end") {
+      stop();
+      return;
+    }
     if (mode !== "intro" && mode !== "retry") return;
     mode = "play";
-    if (bound) { site.docks(null); bound = false; }
+    if (bound) {
+      site.docks(null);
+      bound = false;
+    }
     startStep();
     show();
   };
   const win = () => {
     mode = "end";
     const event = { what: "over", kind: "goose won", much: clock } as const;
-    const last = Number(localStorage.getItem(KEY)), best = last > 0 ? Math.min(last, clock) : clock;
+    const last = Number(localStorage.getItem(KEY)),
+      best = last > 0 ? Math.min(last, clock) : clock;
     localStorage.setItem(KEY, String(best));
     purse.trade({ sum: trial.reward, says: "Goose escorted" });
     happen(event.what, event.kind, event.much);
     restore();
-    site.board({ ...empty, again: true, end: { title: "Goose escorted", note: LINE, extra: !seen && clock < trial.bonus ? "The guards kept their coffee warm." : undefined, done: stop, facts: [
-      { says: "Time", value: stamp(clock) }, { says: "Best time", value: stamp(best) },
-      { says: "Seen by the guards", value: String(seen) }, { says: "Reward", value: money(trial.reward) },
-    ] } });
+    site.board({
+      ...empty,
+      again: true,
+      end: {
+        title: "Goose escorted",
+        note: LINE,
+        extra: !seen && clock < trial.bonus ? "The guards kept their coffee warm." : undefined,
+        done: stop,
+        facts: [
+          { says: "Time", value: stamp(clock) },
+          { says: "Best time", value: stamp(best) },
+          { says: "Seen by the guards", value: String(seen) },
+          { says: "Reward", value: money(trial.reward) },
+        ],
+      },
+    });
   };
-  const crossing = (a: Place, b: Place) => doors.some((d) =>
-    a.level === d.level && b.level === null && outOf(d, a.x, a.y) < doorSize.front &&
-    outOf(d, b.x, b.y) >= doorSize.front && Math.abs(sideOf(d, b.x, b.y)) < openOf(d));
+  const crossing = (a: Place, b: Place) =>
+    doors.some(
+      (d) =>
+        a.level === d.level &&
+        b.level === null &&
+        outOf(d, a.x, a.y) < doorSize.front &&
+        outOf(d, b.x, b.y) >= doorSize.front &&
+        Math.abs(sideOf(d, b.x, b.y)) < openOf(d),
+    );
   let past: Place | null = null;
   const honk = (p: Place, scared: boolean) => {
     honked = clock;
@@ -152,8 +226,14 @@ export const start: Module["start"] = async (site, _row, signal) => {
     if (scared) guards.calls(goose, clock);
   };
   const travel = (a: Place, b: Place, speed: number, dt: number): Place => {
-    const length = far(a, b), share = length ? Math.min(1, dt * speed / length) : 1;
-    return { x: T.MathUtils.lerp(a.x, b.x, share), y: T.MathUtils.lerp(a.y, b.y, share), z: T.MathUtils.lerp(a.z, b.z, share), level: share === 1 ? b.level : a.level };
+    const length = far(a, b),
+      share = length ? Math.min(1, (dt * speed) / length) : 1;
+    return {
+      x: T.MathUtils.lerp(a.x, b.x, share),
+      y: T.MathUtils.lerp(a.y, b.y, share),
+      z: T.MathUtils.lerp(a.z, b.z, share),
+      level: share === 1 ? b.level : a.level,
+    };
   };
   const render = (dt: number, moved = 0) => {
     if (goose.level === null && bird.root.parent !== outdoor) outdoor.add(bird.root);
@@ -174,7 +254,10 @@ export const start: Module["start"] = async (site, _row, signal) => {
     step: (dt, live) => {
       if (mode === "end") return;
       const p = { ...site.pose(), level: site.floorLevel?.() ?? null };
-      if (mode === "intro" || mode === "retry" || !live || !hall.ready()) { render(dt); return; }
+      if (mode === "intro" || mode === "retry" || !live || !hall.ready()) {
+        render(dt);
+        return;
+      }
       clock += dt;
       if (mode === "escort") {
         if (clock - escortAt >= trial.escort) {
@@ -195,20 +278,28 @@ export const start: Module["start"] = async (site, _row, signal) => {
       if (p.level !== null) crossed = false;
       past = p;
       const near = Math.abs(p.z - goose.z) < 1.35 && guards.clear(goose, p, 0.55) ? far(p, goose) : Infinity;
-      if (atFries(p) && clock - offered > 1) { offered = clock; offer("arms", "Take the fries"); }
-      const was = mood.mood, browse = clock >= nextBrowse && near < trial.startle;
+      if (atFries(p) && clock - offered > 1) {
+        offered = clock;
+        offer("arms", "Take the fries");
+      }
+      const was = mood.mood,
+        browse = clock >= nextBrowse && near < trial.startle;
       mood = nextBird(mood, clock, near, p.speed, !!p.air, hasFries, browse);
       if (mood.mood === "eating") fed = true;
       step = objective(hasFries, fed);
       if (mood.mood === "browsing") nextBrowse = clock + trial.browseEvery;
-      if (was !== "fleeing" && mood.mood === "fleeing") { trail = []; honk(p, true); }
-      else if (clock >= nextHonk && near > trial.reach && step < 3) honk(p, false);
+      if (was !== "fleeing" && mood.mood === "fleeing") {
+        trail = [];
+        honk(p, true);
+      } else if (clock >= nextHonk && near > trial.reach && step < 3) honk(p, false);
 
       const from = goose;
       if (mood.mood === "fleeing") {
         const away = to(p, goose);
         for (const turn of [0, 0.8, -0.8, 1.6, -1.6]) {
-          const heading = away + turn, x = goose.x + Math.cos(heading) * dt * trial.run, y = goose.y + Math.sin(heading) * dt * trial.run;
+          const heading = away + turn,
+            x = goose.x + Math.cos(heading) * dt * trial.run,
+            y = goose.y + Math.sin(heading) * dt * trial.run;
           const z = walk.ground(x, y, goose.z);
           if (z === null || Math.abs(z - goose.z) > 0.3) continue;
           goose = { ...goose, x, y, z };
@@ -221,12 +312,19 @@ export const start: Module["start"] = async (site, _row, signal) => {
         const goal = trail[0];
         if (goal && (trail.length > 2 || far(goose, goal) > trial.gap || crossed)) {
           if (far(goose, goal) < 0.08 && Math.abs(goal.z - goose.z) > 1.35) goose = { ...goal };
-          else { face = to(goose, goal); goose = travel(goose, goal, trial.walk, dt); }
+          else {
+            face = to(goose, goal);
+            goose = travel(goose, goal, trial.walk, dt);
+          }
           if (far(goose, goal) < 0.04) trail.shift();
         }
       } else if (near < trial.reach && mood.mood === "eating") face = to(goose, p);
 
-      if (finished(step, crossed && p.level === null, goose.level === null)) { render(dt, far(from, goose)); win(); return; }
+      if (finished(step, crossed && p.level === null, goose.level === null)) {
+        render(dt, far(from, goose));
+        win();
+        return;
+      }
       if (guards.step(dt, clock, { ...p, low: site.howLow?.() ?? 0, jumps: !!p.air })) {
         seen += 1;
         mode = "escort";
@@ -235,7 +333,10 @@ export const start: Module["start"] = async (site, _row, signal) => {
         dock(p, to(p, walkingFrom.at(-2) ?? atDoor(0)), true);
         show(p);
       }
-      if (clock - lastFrame > 0.16) { lastFrame = clock; show(p); }
+      if (clock - lastFrame > 0.16) {
+        lastFrame = clock;
+        show(p);
+      }
       render(dt, far(from, goose));
     },
     stop: () => {

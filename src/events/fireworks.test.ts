@@ -6,7 +6,8 @@ import table from "./fireworks.json" with { type: "json" };
 import { SLOTS } from "./slots.ts";
 import rows from "./shows.json" with { type: "json" };
 
-const MEMORIAL = [95.5, 375.5], LAND = { stage: [-1671, -533], island: [-1314, -7] };
+const MEMORIAL = [95.5, 375.5],
+  LAND = { stage: [-1671, -533], island: [-1314, -7] };
 test("the fireworks last six minutes and end with the most", () => {
   assert.equal(LASTS, 360);
   assert.equal(rows.fireworks.lasts, LASTS);

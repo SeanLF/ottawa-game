@@ -5,16 +5,27 @@ import { pages } from "../wheel/slots.ts";
 import { answer, honker, type Other } from "./answer.ts";
 import { begun, goneAt, LEAD, LEAVE, type Move, much, next, pictureAt, type Playing, rows } from "./rows.ts";
 
-const DT = 1 / 60, calm = { stops: false, off: false };
-const run = (from: Playing, seconds: number, now = calm): Playing | null => { let p: Playing | null = from; for (let t = 0; p && t < seconds; t += DT) p = next(p, DT, now); return p; };
-const him = { x: 0, y: 0, look: 0 }, grown: Other = { x: 5, y: 0, face: Math.PI, own: 0.3, child: false, spared: false, officer: false }, many = Array.from({ length: 300 }, (_, k) => ({ ...grown, own: k * 1.37 + 0.11 }));
+const DT = 1 / 60,
+  calm = { stops: false, off: false };
+const run = (from: Playing, seconds: number, now = calm): Playing | null => {
+  let p: Playing | null = from;
+  for (let t = 0; p && t < seconds; t += DT) p = next(p, DT, now);
+  return p;
+};
+const him = { x: 0, y: 0, look: 0 },
+  grown: Other = { x: 5, y: 0, face: Math.PI, own: 0.3, child: false, spared: false, officer: false },
+  many = Array.from({ length: 300 }, (_, k) => ({ ...grown, own: k * 1.37 + 0.11 }));
 
 test("a move comes in and goes out softly and ends by itself, a dance goes on", () => {
   for (const [id, { lasts }] of Object.entries(rows) as [Move, (typeof rows)[Move]][]) {
     assert.equal(much(begun(id)), 0, id);
     assert.equal(run(begun(id), (lasts ?? 60) + LEAVE + 0.1) === null, lasts !== undefined, id);
     let was = 0;
-    for (let p: Playing | null = begun(id); p && p.t < 5; p = next(p, DT, calm)) { const now = much(p); assert.ok(Math.abs(now - was) < 0.15, `${id} jumps at ${p.t}`); was = now; }
+    for (let p: Playing | null = begun(id); p && p.t < 5; p = next(p, DT, calm)) {
+      const now = much(p);
+      assert.ok(Math.abs(now - was) < 0.15, `${id} jumps at ${p.t}`);
+      was = now;
+    }
   }
 });
 test("a stick ends what takes his whole body and leaves a wave alone", () => {
@@ -35,23 +46,36 @@ test("a cartwheel never plays past its last picture, a dance goes round", () => 
 test("grown people in front of him wave back, not everybody", () => {
   const back = many.filter((p) => answer("wave", him, p)?.does === "greets").length;
   assert.ok(back > 200 && back < 300, `${back}`);
-  for (const p of many) for (const no of [{ x: -5 }, { x: 40 }, { face: 0 }, { child: true }]) assert.equal(answer("wave", him, { ...p, ...no }), null);
+  for (const p of many)
+    for (const no of [{ x: -5 }, { x: 40 }, { face: 0 }, { child: true }])
+      assert.equal(answer("wave", him, { ...p, ...no }), null);
 });
 test("a finger gets all three answers from people, and only a shake of the head from an officer", () => {
   assert.deepEqual([...new Set(many.map((p) => answer("rude", him, p)?.does))].sort(), ["fist", "looks", "shocked"]);
   for (const p of many) assert.equal(answer("rude", him, { ...p, officer: true })?.does, "refuses");
 });
 test("a child and somebody in religious dress never react to a finger", () => {
-  for (const p of many) for (const who of [{ child: true }, { spared: true }]) assert.equal(answer("rude", him, { ...p, ...who }), null);
+  for (const p of many)
+    for (const who of [{ child: true }, { spared: true }]) assert.equal(answer("rude", him, { ...p, ...who }), null);
 });
 test("the nearest driver in front of him honks", () => {
-  const near = { x: 9, y: 1 }, far = { x: 20, y: 0 }, behind = { x: -3, y: 0 };
+  const near = { x: 9, y: 1 },
+    far = { x: 20, y: 0 },
+    behind = { x: -3, y: 0 };
   assert.equal(honker(him, [far, behind, near]), near);
   assert.equal(honker(him, [behind, { x: 60, y: 0 }]), null);
 });
 test("the wheel has every move that is not a second part of another, each once", () => {
-  assert.deepEqual(pages.flatMap(({ slots }) => slots.flatMap((s) => s.move ?? [])).sort(), Object.entries(rows).filter(([, r]) => !r.hidden).map(([id]) => id).sort());
+  assert.deepEqual(
+    pages.flatMap(({ slots }) => slots.flatMap((s) => s.move ?? [])).sort(),
+    Object.entries(rows)
+      .filter(([, r]) => !r.hidden)
+      .map(([id]) => id)
+      .sort(),
+  );
 });
 test("no achievement asks for a finger at anybody but an officer", () => {
-  for (const { id, when } of feats) if (when.event === "gestured") assert.ok("kinds" in when && when.kinds?.every((k) => ["officer", "cartwheel hill"].includes(k)), id);
+  for (const { id, when } of feats)
+    if (when.event === "gestured")
+      assert.ok("kinds" in when && when.kinds?.every((k) => ["officer", "cartwheel hill"].includes(k)), id);
 });

@@ -1,10 +1,10 @@
-import type { House } from './style.ts';
-import type { Skin, Hole } from './site.ts';
-import { wallSlot, tintOf, fireSkin, hexOf } from './slots.ts';
-import type { Mesh, Frame, Spot } from './mesh.ts';
-import { outline, loft } from './bow.ts';
-import type { Slot, Colour } from './slots.ts';
-import { inFrame } from './mesh.ts';
+import type { House } from "./style.ts";
+import type { Skin, Hole } from "./site.ts";
+import { wallSlot, tintOf, fireSkin, hexOf } from "./slots.ts";
+import type { Mesh, Frame, Spot } from "./mesh.ts";
+import { outline, loft } from "./bow.ts";
+import type { Slot, Colour } from "./slots.ts";
+import { inFrame } from "./mesh.ts";
 
 export function partySkin({ style }: House, own: Skin): Skin {
   if (style?.party) return { slot: style.party.slot, tint: tintOf(style.party.slot, style.party.colour) };
@@ -12,25 +12,25 @@ export function partySkin({ style }: House, own: Skin): Skin {
 }
 export type Band = Skin & { from: number; to: number };
 export function bandsOf(b: House, side: number, fabric: string, foot: number): Band[] {
-  const skin = (part: 'body' | 'base' | 'top'): Skin => {
-    const hex = b.colours[part === 'body' ? 'wall' : part];
+  const skin = (part: "body" | "base" | "top"): Skin => {
+    const hex = b.colours[part === "body" ? "wall" : part];
     const slot = wallSlot(b.walls[part], hex, fabric);
     const own = { slot, tint: tintOf(slot, hex) };
-    return b.sides[side].face === 'party' ? partySkin(b, own) : own;
+    return b.sides[side].face === "party" ? partySkin(b, own) : own;
   };
-  const [body, base, top] = [skin('body'), skin('base'), skin('top')];
+  const [body, base, top] = [skin("body"), skin("base"), skin("top")];
   const last = b.ground + (b.floors - 2) * b.storey;
   const raised = b.floors > 2 && (b.walls.top !== b.walls.body || b.colours.top !== b.colours.wall);
-  const party = b.sides[side].face === 'party';
+  const party = b.sides[side].face === "party";
   const bands: Band[] = [
     { ...(party ? body : base), from: foot, to: b.ground },
     { ...body, from: b.ground, to: raised ? last : Number.POSITIVE_INFINITY },
   ];
   if (raised) bands.push({ ...top, from: last, to: Number.POSITIVE_INFINITY });
-  if (b.style?.boards && b.sides[side].face === 'front') {
+  if (b.style?.boards && b.sides[side].face === "front") {
     const under = bands[bands.length - 1];
     under.to = b.eaves;
-    bands.push({ slot: 'timber', tint: tintOf('timber', b.style.boards), from: b.eaves, to: Number.POSITIVE_INFINITY });
+    bands.push({ slot: "timber", tint: tintOf("timber", b.style.boards), from: b.eaves, to: Number.POSITIVE_INFINITY });
   }
   return bands.reduce<Band[]>((kept, band) => {
     const under = kept.at(-1);

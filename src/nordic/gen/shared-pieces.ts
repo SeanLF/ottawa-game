@@ -1,16 +1,16 @@
-import { Mesh, inFrame, KIT } from './mesh.ts';
-import type { Frame, Point, Spot } from './mesh.ts';
-import { shaded, colour, WHITE, tintOf } from './slots.ts';
-import { chance } from './js/lots.js';
-import type { Slot } from './slots.ts';
-import { cap } from './cap-lamp.ts';
+import { Mesh, inFrame, KIT } from "./mesh.ts";
+import type { Frame, Point, Spot } from "./mesh.ts";
+import { shaded, colour, WHITE, tintOf } from "./slots.ts";
+import { chance } from "./js/lots.js";
+import type { Slot } from "./slots.ts";
+import { cap } from "./cap-lamp.ts";
 
-const OAK = colour('#7d5a38');
-const DARK = colour('#4a3626');
-const wood = 'raw_wood';
-const ALL = 'frltdb';
-const LEG = 'frlb';
-const stone = tintOf('granite', '#b8ab92');
+const OAK = colour("#7d5a38");
+const DARK = colour("#4a3626");
+const wood = "raw_wood";
+const ALL = "frltdb";
+const LEG = "frlb";
+const stone = tintOf("granite", "#b8ab92");
 const turnedTo = (degrees: number, at: Point = [0, 0, 0]): Frame => {
   const a = (degrees * Math.PI) / 180;
   return { at, u: [-Math.cos(a), 0, -Math.sin(a)], out: [Math.sin(a), 0, -Math.cos(a)] };
@@ -35,10 +35,10 @@ function seatWithBack(mesh: Mesh, frame: Frame, long: number) {
   const legs = Math.max(2, Math.round(long / 1.5) + 1);
   for (let k = 0; k < legs; k++) {
     const u = -half + 0.18 + (k * (long - 0.36)) / (legs - 1);
-    mesh.box('iron', WHITE, frame, [u - 0.03, u + 0.03], [0, 0.41], [-0.24, -0.18], LEG);
-    mesh.box('iron', WHITE, frame, [u - 0.03, u + 0.03], [0, 0.41], [0.1, 0.16], LEG);
-    mesh.box('iron', WHITE, frame, [u - 0.03, u + 0.03], [0.36, 0.41], [-0.24, 0.16], 'lrd');
-    mesh.bar('iron', WHITE, [inFrame(frame, u, 0.4, -0.23), inFrame(frame, u, 0.98, -0.36)], frame.out, [0.05, 0.02]);
+    mesh.box("iron", WHITE, frame, [u - 0.03, u + 0.03], [0, 0.41], [-0.24, -0.18], LEG);
+    mesh.box("iron", WHITE, frame, [u - 0.03, u + 0.03], [0, 0.41], [0.1, 0.16], LEG);
+    mesh.box("iron", WHITE, frame, [u - 0.03, u + 0.03], [0.36, 0.41], [-0.24, 0.16], "lrd");
+    mesh.bar("iron", WHITE, [inFrame(frame, u, 0.4, -0.23), inFrame(frame, u, 0.98, -0.36)], frame.out, [0.05, 0.02]);
   }
 }
 export function backBench() {
@@ -46,7 +46,7 @@ export function backBench() {
   seatWithBack(mesh, KIT, 3);
   for (const u of [-1.46, 0, 1.46]) {
     mesh.block(wood, DARK, KIT, [u - 0.035, u + 0.035], [0.64, 0.69], [-0.3, 0.17], 0.01);
-    mesh.block('iron', WHITE, KIT, [u - 0.02, u + 0.02], [0.45, 0.64], [0.1, 0.14], 0.004);
+    mesh.block("iron", WHITE, KIT, [u - 0.02, u + 0.02], [0.45, 0.64], [0.1, 0.14], 0.004);
   }
   return mesh;
 }
@@ -55,7 +55,7 @@ export function longTable() {
   const half = 3;
   for (let k = 0; k < 5; k++) {
     const out = -0.4 + k * 0.2;
-    const tint = k === 3 ? colour('#a98458') : shaded(OAK, 0.92 + chance(k, 5) * 0.2);
+    const tint = k === 3 ? colour("#a98458") : shaded(OAK, 0.92 + chance(k, 5) * 0.2);
     mesh.box(wood, tint, KIT, [-half, half], [0.7, 0.755], [out - 0.095, out + 0.095], ALL);
   }
   for (const u of [-2.4, 0, 2.4]) {
@@ -69,9 +69,9 @@ export function longTable() {
 }
 export function clockPost() {
   const mesh = new Mesh();
-  const iron = 'painted_metal';
-  const green = colour('#24443a');
-  mesh.block('granite', stone, KIT, [-0.42, 0.42], [-0.3, 0.3], [-0.42, 0.42], 0.03);
+  const iron = "painted_metal";
+  const green = colour("#24443a");
+  mesh.block("granite", stone, KIT, [-0.42, 0.42], [-0.3, 0.3], [-0.42, 0.42], 0.03);
   mesh.lathe(
     iron,
     green,
@@ -108,7 +108,7 @@ export function clockPost() {
     12,
   );
   mesh.lathe(
-    'brass',
+    "brass",
     WHITE,
     KIT,
     [0, 4.98, 0],
@@ -126,12 +126,12 @@ export function clockPost() {
         const a = (k / n) * 2 * Math.PI;
         return inFrame(side, Math.cos(a) * r, 3.96 + Math.sin(a) * r, out);
       });
-    mesh.face('brass', WHITE, disc(0.42, 0.468));
-    mesh.face('cut_stone', WHITE, disc(0.38, 0.474));
+    mesh.face("brass", WHITE, disc(0.42, 0.468));
+    mesh.face("cut_stone", WHITE, disc(0.38, 0.474));
     const hand = (turn: number, from: number, to: number, wide: number) => {
       const [s, c] = [Math.sin(turn), Math.cos(turn)];
       const at = (p: number, q: number) => inFrame(side, p * s + q * c, 3.96 + p * c - q * s, 0.48);
-      mesh.face('iron', WHITE, [at(from, -wide), at(from, wide), at(to, wide * 0.5), at(to, -wide * 0.5)]);
+      mesh.face("iron", WHITE, [at(from, -wide), at(from, wide), at(to, wide * 0.5), at(to, -wide * 0.5)]);
     };
     hand(-1.05, -0.06, 0.2, 0.022);
     hand(0.95, -0.08, 0.31, 0.015);
@@ -154,10 +154,10 @@ export function climbingStones() {
   for (const [k, [u, out, wide, deep, high, turn]] of list.entries()) {
     const frame = turnedTo(turn, inFrame(KIT, u, 0, out));
     const tint = shaded(stone, 0.85 + chance(k, 71) * 0.25);
-    mesh.block('granite', tint, frame, [-wide / 2, wide / 2], [-0.4, high], [-deep / 2, deep / 2], 0.05);
+    mesh.block("granite", tint, frame, [-wide / 2, wide / 2], [-0.4, high], [-deep / 2, deep / 2], 0.05);
   }
   mesh.tube(
-    'brass',
+    "brass",
     WHITE,
     KIT,
     [
@@ -186,7 +186,7 @@ export function passage() {
     for (const way of [-1, 1]) {
       const u = way * (half - 0.02);
       mesh.box(wood, DARK, KIT, [u - 0.08, u + 0.08], [0.42, foot + 0.05], [out - 0.08, out + 0.08], LEG);
-      mesh.box('granite', stone, KIT, [u - 0.13, u + 0.13], [-0.3, 0.42], [out - 0.13, out + 0.13], 'frltb');
+      mesh.box("granite", stone, KIT, [u - 0.13, u + 0.13], [-0.3, 0.42], [out - 0.13, out + 0.13], "frltb");
     }
     for (let k = 0; k < steps; k++) {
       const [a, b, c, d] = [arc(k, -0.09), arc(k + 1, -0.09), arc(k + 1, 0.06), arc(k, 0.06)];
@@ -224,15 +224,15 @@ export function passage() {
       );
     }
   };
-  glazed('glass_clear', 0.075, 2, steps - 2);
-  glazed('copper_green', 0.08, 0, 2);
-  glazed('copper_green', 0.08, steps - 2, steps);
+  glazed("glass_clear", 0.075, 2, steps - 2);
+  glazed("copper_green", 0.08, 0, 2);
+  glazed("copper_green", 0.08, steps - 2, steps);
   for (const k of [2, 5, steps - 2]) {
     const [u, y] = arc(k, 0.05);
-    mesh.box('brass', WHITE, KIT, [u - 0.025, u + 0.025], [y, y + 0.07], [-deep / 2 - 0.15, deep / 2 + 0.15], ALL);
+    mesh.box("brass", WHITE, KIT, [u - 0.025, u + 0.025], [y, y + 0.07], [-deep / 2 - 0.15, deep / 2 + 0.15], ALL);
   }
   for (const out of [-deep / 4, deep / 4]) {
-    mesh.box('iron', WHITE, KIT, [-0.012, 0.012], [3.2, crown - 0.05], [out - 0.012, out + 0.012], 'fblr');
+    mesh.box("iron", WHITE, KIT, [-0.012, 0.012], [3.2, crown - 0.05], [out - 0.012, out + 0.012], "fblr");
     cap(mesh, KIT, [0, 3.03, out], 10);
   }
   for (const way of [-1, 1]) {

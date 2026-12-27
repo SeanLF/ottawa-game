@@ -6,4 +6,4 @@ import { wakes } from "./sound/ear";
 
 if (handheld) wakes(() => undefined);
 
-if (await arrive()) await (sessionStorage.getItem(TITLE) ? import("./title") : import("./chrome/start"));
+if (await arrive()) await (sessionStorage.getItem(TITLE) ? import("./page/title") : import("./chrome/start"));

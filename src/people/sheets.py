@@ -40,7 +40,23 @@ for path in sorted(folk.glob("*.webp")):
     with tempfile.TemporaryDirectory(dir=pathlib.Path(__file__).parents[2] / ".try") as work:
         flat = pathlib.Path(work) / "sheet.png"
         bled(path).save(flat)
-        subprocess.run([ktx, "create", "--format", "R8G8B8A8_SRGB", "--assign-tf", "srgb", "--assign-primaries", "bt709", "--generate-mipmap", *(CLEAR if path.stem in PLAIN else SMALL), str(flat), str(out)], check=True)
+        subprocess.run(
+            [
+                ktx,
+                "create",
+                "--format",
+                "R8G8B8A8_SRGB",
+                "--assign-tf",
+                "srgb",
+                "--assign-primaries",
+                "bt709",
+                "--generate-mipmap",
+                *(CLEAR if path.stem in PLAIN else SMALL),
+                str(flat),
+                str(out),
+            ],
+            check=True,
+        )
     before += path.stat().st_size
     after += out.stat().st_size
     print(out.name, f"{path.stat().st_size / 1e3:.0f} KB > {out.stat().st_size / 1e3:.0f} KB", flush=True)

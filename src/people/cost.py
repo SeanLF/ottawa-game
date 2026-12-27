@@ -24,12 +24,18 @@ COST = """async () => {
   return { bikes: wheels.rides.filter((r) => r.fleet === "bikes").length, rides: wheels.rides.length, people: crowd.people.length, wheelsMs: mid(spent.wheels), crowdMs: mid(spent.crowd), drawMs: mid(a.map((v) => v[0])), withoutMs: mid(b.map((v) => v[0])), calls: a[0][1] - b[0][1], triangles: a[0][2] - b[0][2], all: a[0][1] };
 }"""
 with sync_playwright() as p:
-    b = p.chromium.launch(headless=True, executable_path="/Users/sean/Library/Caches/ms-playwright/chromium_headless_shell-1259/chrome-headless-shell-mac-arm64/chrome-headless-shell", args=["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"])
+    b = p.chromium.launch(
+        headless=True,
+        executable_path="/Users/sean/Library/Caches/ms-playwright/chromium_headless_shell-1259/chrome-headless-shell-mac-arm64/chrome-headless-shell",
+        args=["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"],
+    )
     for port in ports:
         g = b.new_page(viewport={"width": 1728, "height": 1032})
         g.on("pageerror", lambda e: print("ERROR", str(e)[:600]))
         g.goto(f"http://127.0.0.1:{port}/?still&{query}", wait_until="domcontentloaded")
-        g.wait_for_function("window.lab && lab.tiles.size>40 && lab.wheels && lab.wheels.rides.length>10 && lab.crowd", timeout=60000)
+        g.wait_for_function(
+            "window.lab && lab.tiles.size>40 && lab.wheels && lab.wheels.rides.length>10 && lab.crowd", timeout=60000
+        )
         g.wait_for_timeout(5000)
         print(port, json.dumps(g.evaluate(COST)))
         g.close()

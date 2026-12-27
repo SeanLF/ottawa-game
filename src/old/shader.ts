@@ -3,10 +3,12 @@ import * as THREE from "three";
 /** x: how much of the old city stands, 0 to 1. */
 export const uOld = { value: { x: 0, y: 0, z: 0, w: 0 } };
 /** Whether he is in the old city, for everything that is either there or not. */
-export { past } from "../past";
+export { past } from "../core/past";
 export const install = (): void => {
-  for (const s of [THREE.ShaderLib.standard, THREE.ShaderLib.physical, THREE.ShaderLib.lambert]) Object.assign(s.uniforms, { uOld });
-  THREE.ShaderChunk.common += "\nuniform vec4 uOld;\n/* An oil lamp or a gas flame behind a window, in place of the light of today. */ vec3 flameLit(vec3 c) { return mix(c, c * vec3(0.66, 0.44, 0.24), uOld.x * uNight); }";
+  for (const s of [THREE.ShaderLib.standard, THREE.ShaderLib.physical, THREE.ShaderLib.lambert])
+    Object.assign(s.uniforms, { uOld });
+  THREE.ShaderChunk.common +=
+    "\nuniform vec4 uOld;\n/* An oil lamp or a gas flame behind a window, in place of the light of today. */ vec3 flameLit(vec3 c) { return mix(c, c * vec3(0.66, 0.44, 0.24), uOld.x * uNight); }";
 };
 /** Earth and planks. `lane` is the metres from the kerb into the road, below 0 beside it; `out1` points from the road to the houses; `px` is one pixel in metres. `oldRise` keeps the height in metres for the relief. */
 export const EARTH = `
@@ -57,8 +59,9 @@ Skin farOld(vec2 q, float len, float top, float seed, bool roof) {
   float lit = pane * uNight * step(0.62, hash1(seed + cell * 5.7)); return Skin(mix(mix(wall, wall * 0.62 + 0.05, max(rim, 0.0)), vec3(0.035, 0.038, 0.040), pane * (1.0 - 0.6 * max(bars, 0.0))), mix(0.92, 0.25, pane), lit * vec3(1.0, 0.62, 0.28) * 0.55);
 }`;
 /** Bends the normal by \`oldRise\`. Goes where the normal maps end. */
-export const RELIEF = "if (oldAt(vAt) > 0.004) { vec3 axO = -dFdx(vViewPosition), ayO = -dFdy(vViewPosition), r1O = cross(ayO, normal), r2O = cross(normal, axO); float dtO = dot(axO, r1O); vec3 bentO = abs(dtO) * normal - sign(dtO) * (dFdx(oldRise) * r1O + dFdy(oldRise) * r2O); if (dot(bentO, bentO) > 0.0) normal = normalize(mix(normal, normalize(bentO), oldAt(vAt))); }";
-/** A road in winter before there were ploughs and salt: snow trodden hard, pairs of runner tracks, a brown path where the horses go. It asks for the struct Ice of src/slush.ts. */
+export const RELIEF =
+  "if (oldAt(vAt) > 0.004) { vec3 axO = -dFdx(vViewPosition), ayO = -dFdy(vViewPosition), r1O = cross(ayO, normal), r2O = cross(normal, axO); float dtO = dot(axO, r1O); vec3 bentO = abs(dtO) * normal - sign(dtO) * (dFdx(oldRise) * r1O + dFdy(oldRise) * r2O); if (dot(bentO, bentO) > 0.0) normal = normalize(mix(normal, normalize(bentO), oldAt(vAt))); }";
+/** A road in winter before there were ploughs and salt: snow trodden hard, pairs of runner tracks, a brown path where the horses go. It asks for the struct Ice of src/winter/slush.ts. */
 export const SLEIGHS = `
 Ice packedOn(vec2 at, float rim, float lane, float laned, float foot, float fine, float mid, float slow) {
   float across = laned > 0.5 ? fract(lane) * 3.3 : rim, px = fwidth(at.x) + fwidth(at.y), wander = 0.62 * (noise2(at * 0.045) - 0.5) + 0.10 * (noise2(at * 0.31 + 9.0) - 0.5), runs = 0.0, hoofs = 0.0;

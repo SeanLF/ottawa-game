@@ -5,6 +5,9 @@ import { MINE } from "./mine.ts";
 import table from "./wardrobe.json" with { type: "json" };
 
 test("no officer has the face of the player, nor of the two people the games leave alone", () => {
-  for (const id of table.officers) { assert.notEqual(id, MINE.person); assert.ok(id in table.people && !rowOf(id).spared, id); }
+  for (const id of table.officers) {
+    assert.notEqual(id, MINE.person);
+    assert.ok(id in table.people && !rowOf(id).spared, id);
+  }
   assert.ok(new Set(table.officers).size >= 3);
 });

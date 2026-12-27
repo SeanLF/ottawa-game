@@ -9,8 +9,14 @@ test("the tennis court does not take the goose's key: an action has one place th
   const at = new Map<string, Set<string>>();
   for (const file of globSync("src/**/*.{ts,tsx}")) {
     if (file.endsWith(".test.ts")) continue;
-    for (const [, action] of readFileSync(file, "utf8").matchAll(/input\.on\("(\w+)"/g)) at.set(action, (at.get(action) ?? new Set()).add(file));
+    for (const [, action] of readFileSync(file, "utf8").matchAll(/input\.on\("(\w+)"/g))
+      at.set(action, (at.get(action) ?? new Set()).add(file));
   }
   assert.ok(at.size > 30);
-  assert.deepEqual([...at].filter(([action, files]) => files.size > 1 && !TURNS.includes(action)).map(([action, files]) => [action, ...files]), []);
+  assert.deepEqual(
+    [...at]
+      .filter(([action, files]) => files.size > 1 && !TURNS.includes(action))
+      .map(([action, files]) => [action, ...files]),
+    [],
+  );
 });

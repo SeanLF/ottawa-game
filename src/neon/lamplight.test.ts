@@ -2,9 +2,20 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { FULLEST, lampsIn, painted } from "./lamplight.ts";
 
-const lamp = (x: number, y: number, z: number, reach: number): number[] => { const s = reach * 2; return [s, 0, 0, 0, 0, s, 0, 0, 0, 0, s, 0, x, z, -y, 1]; };
-const group = { city: 1, places: [...lamp(60, 60, 70, 10), ...lamp(20, 60, 70, 10)], tones: [1, 0.8, 0.5, 1, 1, 0.8, 0.5, 0] };
-const sheet = { x0: 0, y0: 0, wide: 40, texel: 3, low: 20, span: 120 }, read = (into: Uint8Array, x: number, y: number) => { const o = (Math.floor(y / 3) * 40 + Math.floor(x / 3)) * 4; return { light: (into[o] / 255) ** 2 * FULLEST, high: 20 + into[o + 3] / 255 * 120 }; };
+const lamp = (x: number, y: number, z: number, reach: number): number[] => {
+  const s = reach * 2;
+  return [s, 0, 0, 0, 0, s, 0, 0, 0, 0, s, 0, x, z, -y, 1];
+};
+const group = {
+  city: 1,
+  places: [...lamp(60, 60, 70, 10), ...lamp(20, 60, 70, 10)],
+  tones: [1, 0.8, 0.5, 1, 1, 0.8, 0.5, 0],
+};
+const sheet = { x0: 0, y0: 0, wide: 40, texel: 3, low: 20, span: 120 },
+  read = (into: Uint8Array, x: number, y: number) => {
+    const o = (Math.floor(y / 3) * 40 + Math.floor(x / 3)) * 4;
+    return { light: (into[o] / 255) ** 2 * FULLEST, high: 20 + (into[o + 3] / 255) * 120 };
+  };
 test("somebody under a lamp stands in its light, and further on it fades", () => {
   const into = new Uint8Array(40 * 40 * 4);
   painted(lampsIn([group], 1, []), sheet, new Float32Array(40 * 40 * 5), into);
