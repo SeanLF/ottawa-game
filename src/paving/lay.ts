@@ -25,7 +25,7 @@ const CUTS: Record<Surface, ((c: Corner) => number)[]> = {
   verge: [(c) => -c[2], (c) => -c[3], (c) => -c[4]],
 };
 export const laid = (
-  { districts, rows }: Plan,
+  { districts, rows, edge }: Plan,
   x0: number,
   y0: number,
   wide: number,
@@ -36,6 +36,50 @@ export const laid = (
     corner = (x: number, y: number): Corner => [x, y, ...ground(x, y)];
   const rowAt = (surface: Surface, x: number, y: number) =>
     rows.find((r) => r.surface === surface && within(districts[r.district], x, y) >= 0);
+  const put = (pattern: Pattern, poly: Corner[]): void => {
+    if (poly.length < 3) return;
+    const list = out.get(pattern) ?? [];
+    out.set(pattern, list);
+    for (let k = 1; k < poly.length - 1; k += 1)
+      list.push(poly[0][0], poly[0][1], poly[k][0], poly[k][1], poly[k + 1][0], poly[k + 1][1]);
+  };
+  const share = (poly: Corner[], [row, ...others]: Plan["rows"], mx: number, my: number, size: number): void => {
+    if (!row || poly.length < 3) return;
+    const depth = (c: readonly number[]) => within(districts[row.district], c[0], c[1]),
+      middle = depth([mx, my]),
+      near = size * Math.SQRT2;
+    if (middle < -near) {
+      share(poly, others, mx, my, size);
+      return;
+    }
+    const wide = edge?.wide ?? 0,
+      meets =
+        edge !== undefined &&
+        middle < near + wide &&
+        others.some((r) => r.pattern !== row.pattern && within(districts[r.district], mx, my) > -near);
+    if (middle > near + wide) {
+      put(row.pattern, poly);
+      return;
+    }
+    const mine = keep(poly, depth);
+    if (edge && meets) {
+      put(
+        row.pattern,
+        keep(mine, (c) => depth(c) - wide),
+      );
+      put(
+        edge.pattern,
+        keep(mine, (c) => wide - depth(c)),
+      );
+    } else put(row.pattern, mine);
+    share(
+      keep(poly, (c) => -depth(c)),
+      others,
+      mx,
+      my,
+      size,
+    );
+  };
   const cell = (x: number, y: number, size: number): void => {
     const [a, b, c, d] = [corner(x, y), corner(x + size, y), corner(x, y + size), corner(x + size, y + size)];
     if (size === CELL) {
@@ -71,16 +115,15 @@ export const laid = (
       const mx = (tri[0][0] + tri[1][0] + tri[2][0]) / 3,
         my = (tri[0][1] + tri[1][1] + tri[2][1]) / 3;
       for (const surface of Object.keys(CUTS) as Surface[]) {
-        const row = rowAt(surface, mx, my);
-        if (!row) continue;
         const cuts =
-            surface === "road" && !(gutters && rowAt("gutter", mx, my)) ? [(q: Corner) => q[2]] : CUTS[surface],
-          poly = cuts.reduce(keep, tri);
-        if (poly.length < 3) continue;
-        const list = out.get(row.pattern) ?? [];
-        out.set(row.pattern, list);
-        for (let k = 1; k < poly.length - 1; k += 1)
-          list.push(poly[0][0], poly[0][1], poly[k][0], poly[k][1], poly[k + 1][0], poly[k + 1][1]);
+          surface === "road" && !(gutters && rowAt("gutter", mx, my)) ? [(q: Corner) => q[2]] : CUTS[surface];
+        share(
+          cuts.reduce(keep, tri),
+          rows.filter((r) => r.surface === surface),
+          mx,
+          my,
+          size,
+        );
       }
     }
   };

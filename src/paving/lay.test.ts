@@ -74,3 +74,41 @@ test("a verge is paved only where a city says so", () => {
   assert.ok(Math.abs(area(both.get("flags")) - 1.5 * 8) < 1e-6);
   assert.ok(Math.abs(area(both.get("calcada")) - 1.5 * 8) < 1e-6);
 });
+test("where two patterns meet, a straight strip of the edge pattern lies between them, without holes or overlap", () => {
+  const road: Ground = () => [5, -5, 5],
+    half = [
+      [-20, -20],
+      [3.3, -20],
+      [3.3, 28],
+      [-20, 28],
+    ],
+    rows = [
+      { district: "half", surface: "road", pattern: "fans" },
+      { district: "all", surface: "road", pattern: "herringbone" },
+    ],
+    made = laid(
+      plan.parse({ districts: { all: ring, half }, rows, edge: { pattern: "flags", wide: 0.3 } }),
+      0,
+      0,
+      8,
+      road,
+    );
+  for (const [pattern, wide] of [
+    ["fans", 3],
+    ["flags", 0.3],
+    ["herringbone", 4.7],
+  ] as const)
+    assert.ok(Math.abs(area(made.get(pattern)) - wide * 8) < 1e-6, `${pattern} ${area(made.get(pattern))}`);
+  const same = laid(
+    plan.parse({
+      districts: { all: ring, half },
+      rows: rows.map((r) => ({ ...r, pattern: "fans" })),
+      edge: { pattern: "flags", wide: 0.3 },
+    }),
+    0,
+    0,
+    8,
+    road,
+  );
+  assert.deepEqual([...same.keys()], ["fans"]);
+});

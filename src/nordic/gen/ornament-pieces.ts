@@ -208,30 +208,33 @@ export function orielCap(slot: Slot) {
 }
 const ROUND = 40;
 const CREASE = 35;
-const CUSHION = 5;
-const cushion = ([r0, y0]: Spot, [r1, y1]: Spot): Spot[] =>
-  Array.from({ length: CUSHION + 1 }, (_, k): Spot => {
-    const a = ((k / CUSHION) * Math.PI) / 2;
-    return [r0 + (r1 - r0) * Math.sin(a), y1 - (y1 - y0) * Math.cos(a)];
+const BELL = 14;
+const bell = ([r0, y0]: Spot, [r1, y1]: Spot): Spot[] =>
+  Array.from({ length: BELL + 1 }, (_, k): Spot => {
+    const t = k / BELL;
+    return [r0 + (r1 - r0) * t ** 1.35 * (1.25 - 0.25 * t), y0 + (y1 - y0) * t];
+  });
+const bead = (r: number, y: number, high: number, out: number): Spot[] =>
+  Array.from({ length: 7 }, (_, k): Spot => {
+    const a = (k / 6) * Math.PI;
+    return [r + out * Math.sin(a), y - (high / 2) * Math.cos(a)];
   });
 export function turretFoot() {
   const mesh = new Mesh();
   const r = TURRET;
   mesh.lathe(
-    stone,
+    "stucco",
     WHITE,
     KIT,
     [0, 0, 0],
     [
-      ...cushion([0.02, -1.5], [0.26, -1.22]),
-      [0.26, -1.16],
-      ...cushion([0.32, -1.16], [0.56, -0.88]),
-      [0.56, -0.8],
-      ...cushion([0.62, -0.8], [0.88, -0.5]),
-      [0.88, -0.42],
-      ...cushion([0.94, -0.42], [r + 0.05, -0.16]),
-      [r + 0.05, 0],
-      [r, 0.03],
+      [0.01, -1.62],
+      ...bead(0.05, -1.55, 0.12, 0.05),
+      ...bell([0.06, -1.49], [r - 0.02, -0.2]),
+      ...bead(r - 0.02, -0.15, 0.1, 0.05),
+      [r + 0.02, -0.08],
+      [r + 0.02, 0],
+      [r, 0.02],
     ],
     ROUND,
     TURRET,
