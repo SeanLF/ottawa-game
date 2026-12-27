@@ -1,7 +1,6 @@
 import * as THREE from "three";
 import { me, sunWay } from "../core/core";
 import { cursor, type Hit } from "../page/cursor";
-import { uLook } from "../look/install";
 import { uSeason } from "../winter/season";
 import sizes from "./doors.json";
 import { dry } from "./dry";
@@ -112,18 +111,15 @@ export const house = ({
     );
   const room: World = (eye) => {
     const snow = { ...uSeason.value },
-      traced = uLook.value.x,
       light = renderer.toneMappingExposure,
       sun = way.copy(sunWay);
     Object.assign(uSeason.value, { x: 0, y: 0, z: 0, w: 0 });
-    uLook.value.x = 0;
     sunWay.set(0.1, 1, 0.06);
     renderer.toneMappingExposure = 1;
     dry(() => {
       renderer.render(scene, eye);
     });
     Object.assign(uSeason.value, snow);
-    uLook.value.x = traced;
     sunWay.copy(sun);
     renderer.toneMappingExposure = light;
   };

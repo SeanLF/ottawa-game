@@ -12,13 +12,18 @@ export const kept = z.object({ build: z.string(), runs: z.record(z.string(), cur
 export type Kept = z.infer<typeof kept>;
 export const read = (text: string | null): Kept | null => {
   try {
-    return kept.parse(JSON.parse(text ?? "null"));
+    const { build, runs } = kept.parse(JSON.parse(text ?? "null")),
+      next: Kept = { build, runs: {} };
+    for (const kind of ["same", "new"]) {
+      const run = runs[kind] ?? runs[`gpu ${kind}`];
+      if (run) next.runs[kind] = run;
+    }
+    return Object.keys(next.runs).length ? next : null;
   } catch {
     return null;
   }
 };
-export const kindOf = (was: Kept | null, build: string, gpu: boolean): string =>
-  `${gpu ? "gpu" : "gl"} ${was?.build === build ? "same" : "new"}`;
+export const kindOf = (was: Kept | null, build: string): string => (was?.build === build ? "same" : "new");
 export const pastOf = (was: Kept | null, kind: string): Curve | null =>
   was?.runs[kind] ?? (kind.endsWith("same") ? (was?.runs[kind.replace("same", "new")] ?? null) : null);
 export const stepOf = (share: number): number => Math.min(STEPS - 1, Math.floor(share * STEPS));

@@ -25,19 +25,15 @@ const DEEP = 2,
   TELLS = 8000,
   AGAIN = 400,
   PATIENCE = 1000,
-  SLOWEST = 10_000,
-  PARTS = "ao traa bloom";
+  SLOWEST = 10_000;
 export const begin = async (canvas: HTMLCanvasElement) => {
-  const real = new Renderer({ canvas, alpha: false, antialias: false, powerPreference: "high-performance" }),
-    parts = new Set((new URLSearchParams(location.search).get("gpu") || PARTS).split(/[ ,]/));
-  canvas.getContext("webgpu");
+  const real = new Renderer({ canvas, alpha: false, antialias: false, powerPreference: "high-performance" });
   await real.init();
-  if (!("isWebGPUBackend" in real.backend)) throw new Error("this browser has no WebGPU");
-  const { device } = real.backend as unknown as { device: GPUDevice },
-    { queue } = device,
+  const device = (real.backend as unknown as { device?: GPUDevice }).device,
+    queue = device?.queue,
     pictures = flight(DEEP, PATIENCE),
     renderer = standIn(real as THREE.WebGPURenderer);
-  void device.lost.then(({ reason, message }) => {
+  void device?.lost.then(({ reason, message }) => {
     if (reason === "destroyed") return;
     reportError(new Error(`graphics lost: ${message}`));
     canvas.dispatchEvent(new Event("webglcontextlost"));
@@ -80,7 +76,7 @@ export const begin = async (canvas: HTMLCanvasElement) => {
   const drawing = (scene: THREE.Scene, camera: THREE.Camera) => {
     if (own?.scene === scene && own.camera === camera) return own;
     own?.line.dispose();
-    own = { scene, camera, ...once(real, scene, camera as THREE.PerspectiveCamera, parts, THREE.AgXToneMapping) };
+    own = { scene, camera, ...once(real, scene, camera as THREE.PerspectiveCamera, THREE.AgXToneMapping) };
     return own;
   };
   const paint = (scene: THREE.Scene, camera: THREE.Camera): void => {
@@ -115,7 +111,7 @@ export const begin = async (canvas: HTMLCanvasElement) => {
     }
     busy = true;
     void atMost(Promise.allSettled(coming), SLOWEST)
-      .then(() => atMost(queue.onSubmittedWorkDone(), SLOWEST))
+      .then(() => atMost(queue?.onSubmittedWorkDone() ?? Promise.resolve(), SLOWEST))
       .then(() => {
         settled = made === 0;
         busy = false;
@@ -147,7 +143,7 @@ export const begin = async (canvas: HTMLCanvasElement) => {
         live.season.value.copy(uni.uSeason.value);
         real.toneMappingExposure = moodOf(light()).exposure * longer;
         paint(scene, camera);
-        pictures.send(queue.onSubmittedWorkDone());
+        if (queue) pictures.send(queue.onSubmittedWorkDone());
       },
     }),
   };

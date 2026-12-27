@@ -8,7 +8,7 @@ import { light } from "../src/sky/light";
 import { fineTrees, forest, sprout } from "../src/green/plants";
 import { shade } from "../src/sky/shade";
 import { held } from "../src/draw/sharp";
-import { sky } from "../src/sky/sky";
+import { sky } from "./sky";
 import { world } from "../src/core/world";
 import { area } from "./area.ts";
 import { dressed, dresser, type Mode, piecesOf, woods } from "./plain.ts";

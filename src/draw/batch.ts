@@ -112,7 +112,6 @@ export const rowsOf = ({ bed, geometry }: Held, name: string): THREE.TypedArray 
     { vertexStart, vertexCount } = bed.getGeometryRangeAt(geometry)!;
   return array.subarray(vertexStart * itemSize, (vertexStart + vertexCount) * itemSize);
 };
-export const isOf = ({ bed }: Held, m: THREE.Material): boolean => beds.get(m) === bed;
 const GONE = -1;
 /** three gives a freed number to the next piece, so a released piece forgets its own and can no longer hide someone else's. */
 export const release = (h: Held) => {
