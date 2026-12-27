@@ -8,6 +8,7 @@ export interface Site {
   sides: Side[];
   front: boolean[];
   shut: boolean[];
+  free: boolean[];
   feet: number[];
   base: number;
   top: number;
@@ -50,9 +51,9 @@ self.addEventListener("message", ({ data: { key, turn, sites } }: MessageEvent<A
     return had;
   };
   let houses = 0;
-  for (const { sides, front, shut, feet, base, top } of sites) {
+  for (const { sides, front, shut, free, feet, base, top } of sites) {
     const rows = new Map<string, Lot[]>();
-    for (const p of plotsOf(sides, front, place.deep)) {
+    for (const p of plotsOf(sides, front, place.deep, free)) {
       const side = sides.findIndex(
           (s) =>
             Math.abs((p.x - s.a[0]) * p.uy - (p.y - s.a[1]) * p.ux) < 0.01 &&

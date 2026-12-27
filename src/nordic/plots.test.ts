@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import type { Side } from "../houses/outline.ts";
-import { bare, coveredBy, NARROW, plotsOf, seedAt, split, WIDE } from "./plots.ts";
+import { bare, coveredBy, freeCorners, NARROW, plotsOf, seedAt, split, WIDE } from "./plots.ts";
 
 const box = (w: number, d: number): Side[] =>
   (
@@ -98,4 +98,15 @@ test("a free building with one street front has no corner", () => {
   assert.equal(plots.length, 1);
   assert.equal(plots[0].end, true);
   assert.equal(plots[0].corner, false);
+});
+test("a shallow house that touches only the corner takes the corner away", () => {
+  const sides = box(30, 40),
+    shed = (x: number, y: number) => x > 30 && x < 36 && y > 0 && y < 4,
+    corners = (solid: (x: number, y: number) => boolean) =>
+      plotsOf(sides, [true, true, false, false], 10, freeCorners(sides, solid)).filter((p) => p.corner).length;
+  assert.equal(
+    corners(() => false),
+    1,
+  );
+  assert.equal(corners(shed), 0);
 });

@@ -66,7 +66,23 @@ const across = (sides: readonly Side[], from: number): { far: number; side: numb
   return { far, side };
 };
 
-export const plotsOf = (sides: readonly Side[], front: readonly boolean[], most: number): Plot[] => {
+const BESIDE = [0.9, 3],
+  ALONG = [0.5, 2.5];
+export const freeCorners = (sides: readonly Side[], solid: (x: number, y: number) => boolean): boolean[] =>
+  sides.map((_, k) => {
+    const { a, b } = sides[(k + 1) % sides.length],
+      l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1,
+      ux = (b[0] - a[0]) / l,
+      uy = (b[1] - a[1]) / l;
+    return !BESIDE.some((out) => ALONG.some((on) => solid(a[0] + ux * on + uy * out, a[1] + uy * on - ux * out)));
+  });
+
+export const plotsOf = (
+  sides: readonly Side[],
+  front: readonly boolean[],
+  most: number,
+  free: readonly boolean[] = sides.map(() => true),
+): Plot[] => {
   const n = sides.length,
     deep = sides.map((_, k) => {
       const { far, side } = across(sides, k),
@@ -110,7 +126,7 @@ export const plotsOf = (sides: readonly Side[], front: readonly boolean[], most:
         seed: seedAt(x, y),
         start: m === 0 && cut === 0 && flush(p, deep[k]),
         end: last,
-        corner: last && front[(k + 1) % n],
+        corner: last && front[(k + 1) % n] && free[k],
       };
     });
   });

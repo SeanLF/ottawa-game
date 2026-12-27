@@ -11,7 +11,7 @@ import { way } from "../core/ways";
 import { world } from "../core/world";
 import type { Asked, Built, Site } from "./nordic.worker";
 import place from "./place.json";
-import { seedAt } from "./plots";
+import { freeCorners, seedAt } from "./plots.ts";
 import { skins } from "./skins";
 
 const LEAST = 28,
@@ -124,7 +124,18 @@ export const nordic = (scene: THREE.Scene, blockAt: (i: number, j: number) => Bl
         const long = sides.map(({ a, b }, n) => (shut[n] ? 0 : Math.hypot(b[0] - a[0], b[1] - a[1])));
         front[long.indexOf(Math.max(...long))] = true;
       }
-      return [{ sides, front, shut, feet: sides.map((s) => s.foot), base, top, seed: seedAt(...sides[0].a) }];
+      return [
+        {
+          sides,
+          front,
+          shut,
+          free: freeCorners(sides, solid),
+          feet: sides.map((s) => s.foot),
+          base,
+          top,
+          seed: seedAt(...sides[0].a),
+        },
+      ];
     });
   };
   const drop = (s: Stood): void => {
