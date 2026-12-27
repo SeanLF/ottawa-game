@@ -1,6 +1,6 @@
 import { existsSync, statSync, writeFileSync } from "node:fs";
 import { CylinderGeometry, LatheGeometry, SphereGeometry, TorusGeometry, Vector2 } from "three";
-import { writer } from "../../glb.mjs";
+import { writer } from "../../tools/models/glb.mjs";
 import { REINS } from "./driving.ts";
 import { builder, DARK, IRON, KIND, LEATHER, p3, prism, runners, shell } from "./shapes.mjs";
 import { SEAT } from "./sitting.ts";

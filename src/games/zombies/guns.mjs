@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { Matrix4, Vector3 } from "three";
 import { io } from "../../people/source.mjs";
-import { writer } from "../../../glb.mjs";
+import { writer } from "../../../tools/models/glb.mjs";
 
 /** Packs the weapons of the gun pack for the page: metres, the grip at the middle, the muzzle along +z. The second number of `uv` says whether a corner belongs to what slides back at a shot. */
 const [from, out] = process.argv.slice(2), ROWS = {

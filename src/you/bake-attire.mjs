@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, rmSync, statSync } from "node:fs";
 import sharp from "sharp";
-import { writer } from "../../glb.mjs";
+import { writer } from "../../tools/models/glb.mjs";
 import { bleed } from "../green/pixels.ts";
 import attire from "../people/attire.json" with { type: "json" };
 import { lighter } from "../people/coats.mjs";

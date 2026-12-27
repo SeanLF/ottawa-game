@@ -4,7 +4,7 @@ HERE = pathlib.Path(__file__).resolve()
 sys.path.insert(0, str(HERE.parent.parent / "people"))
 from slots import slot
 out, page = pathlib.Path(sys.argv[1]), sys.argv[2]
-held = slot(pathlib.Path("/Users/sean/Developer/ottawa-3000/.work/splat"))
+held = slot(pathlib.Path("/Users/sean/Developer/ottawa-workshop"))
 signal.alarm(88)
 READ = """async (name) => {
   const THREE = await import('/node_modules/three/build/three.module.js').catch(() => null), { drawers } = await import('/src/rides/index.ts'), { rows } = await import('/src/player/move.ts'), { me } = await import('/src/core.ts'), { shown } = { shown: (o) => { for (let q = o; q; q = q.parent) if (!q.visible) return false; return true; } };

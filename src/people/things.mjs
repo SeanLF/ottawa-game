@@ -2,7 +2,7 @@ import { existsSync, statSync } from "node:fs";
 import { BufferAttribute, BufferGeometry, CylinderGeometry, SphereGeometry, TorusGeometry } from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
-import { writer } from "../../glb.mjs";
+import { writer } from "../../tools/models/glb.mjs";
 import { TILT } from "./press.ts";
 import { builder, DARK, KIND, p3, RUBBER, STEEL } from "./shapes.mjs";
 import { io } from "./source.mjs";

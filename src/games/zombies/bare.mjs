@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { Box3, Matrix4, Vector3 } from "three";
-import { writer } from "../../../glb.mjs";
+import { writer } from "../../../tools/models/glb.mjs";
 import { bodyOf, keptOf, PEOPLE } from "../../people/body.mjs";
 import { io } from "../../people/source.mjs";
 import { armed } from "./grip.ts";

@@ -3,7 +3,7 @@ import numpy as np
 from scipy import signal
 from scipy.ndimage import minimum_filter1d, uniform_filter1d
 
-SPLAT = '/Users/sean/Developer/ottawa-3000/.work/splat'
+SPLAT = '/Users/sean/Developer/ottawa-workshop'
 BANK = SPLAT + '/bank/sounds'
 OUT = SPLAT + '/bank/better-sounds'
 sys.path.append(BANK)

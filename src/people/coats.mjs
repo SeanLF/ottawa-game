@@ -2,7 +2,7 @@ import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { MeshoptSimplifier } from "meshoptimizer";
 import { BufferAttribute, BufferGeometry, Vector2, Vector3 } from "three";
 import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
-import { writer } from "../../glb.mjs";
+import { writer } from "../../tools/models/glb.mjs";
 import { bodyOf, keptOf, skullOf } from "./body.mjs";
 import { io } from "./source.mjs";
 import { band, caster, closest, cloth, evened, mixed, outline, patches, PIECE, skirt, slimmed } from "./tailor.ts";

@@ -36,4 +36,4 @@ One pole InstancedMesh and one cloth InstancedMesh, no shadow passes, double-sid
 
 Not verified: every entrance, present diplomatic status of every OSM building, measured draw-call counts, actual car/player contact in the browser, appearance in each style or at the 400 m boundary.
 
-A second preview, explicitly authorised by the owner, reached Search. Two nearby flag instances were present; the captured console had no Shader Error, with one unidentified resource 404. Saved `/Users/sean/Developer/ottawa-3000/.work/splat/bank/flags.png`. The requested camera faces away from the two flags; the picture does not visibly verify a flag. Browser closed and Vite stopped. No additional browser openings were made.
+A second preview, explicitly authorised by the owner, reached Search. Two nearby flag instances were present; the captured console had no Shader Error, with one unidentified resource 404. Saved `/Users/sean/Developer/ottawa-workshop/bank/flags.png`. The requested camera faces away from the two flags; the picture does not visibly verify a flag. Browser closed and Vite stopped. No additional browser openings were made.

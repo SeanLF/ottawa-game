@@ -1,7 +1,7 @@
 import { CircleGeometry, CylinderGeometry } from "three";
 import { existsSync, writeFileSync } from "node:fs";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
-import { writer } from "../../glb.mjs";
+import { writer } from "../../tools/models/glb.mjs";
 import { builder, DARK, KIND, p3, prism, RUBBER } from "./shapes.mjs";
 import { io } from "./source.mjs";
 import spec from "../street/works.json" with { type: "json" };

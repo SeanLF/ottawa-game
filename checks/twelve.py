@@ -2,7 +2,7 @@ import fcntl, json, os, signal, subprocess, sys
 from playwright.sync_api import sync_playwright
 from PIL import Image, ImageDraw
 HERE = os.path.dirname(os.path.abspath(__file__))
-BANK = "/Users/sean/Developer/ottawa-3000/.work/splat/bank/"
+BANK = "/Users/sean/Developer/ottawa-workshop/bank/"
 SHELL = "/Users/sean/Library/Caches/ms-playwright/chromium_headless_shell-1259/chrome-headless-shell-mac-arm64/chrome-headless-shell"
 BASE, HOURS = os.environ.get("PAGE", "http://127.0.0.1:8337"), [10, 12, 15, 17, 19, 13]
 seed, name = int(sys.argv[1]) if len(sys.argv) > 1 else 1, sys.argv[2] if len(sys.argv) > 2 else "mall-twelve"
