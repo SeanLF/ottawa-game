@@ -5,7 +5,7 @@ import { BANDS, type Kind, longOf, shapes } from "./loft.ts";
 export type Rgb = readonly [number, number, number];
 const TAU = Math.PI * 2;
 /** Where a dot lies on the animal: `along` in metres on the part, `down` from the back (0) to the belly (1). On a wing `along` is the share of its span and `down` goes from the front edge to the back one; on an ear likewise. On a leg `along` is the share from the hip to the toes. */
-export interface Spot {
+interface Spot {
   part: "tail" | "body" | "neck" | "head" | "over" | "under" | "leg";
   along: number;
   down: number /** The same in dots, for the grain. */;
@@ -934,7 +934,7 @@ const coats: Record<keyof typeof list, Paint> = {
   chickadee: plumed(plumes.chickadee),
 };
 /** What lies at a dot of the picture. */
-export const spotAt = (kind: Kind, u: number, v: number, px: number, py: number): Spot => {
+const spotAt = (kind: Kind, u: number, v: number, px: number, py: number): Spot => {
   const { body, neck, head, tail } = shapes[kind],
     from = body[0][0],
     to = body[body.length - 1][0],

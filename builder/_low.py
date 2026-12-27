@@ -1,6 +1,8 @@
-import sys, json, base64, numpy as np
-from land import *
+import sys
+
+import numpy as np
 import tile
+from land import CHUNK, PAD, heights
 
 P, T, *_ = tile.world()
 X, Y = float(sys.argv[1]), float(sys.argv[2])

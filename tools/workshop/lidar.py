@@ -1,5 +1,10 @@
-import json, re, time, urllib.request, numpy as np
+import json
+import re
+import time
+import urllib.request
 from concurrent.futures import ThreadPoolExecutor
+
+import numpy as np
 from laspy import CopcReader
 from laspy.copc import Bounds
 from pyproj import Transformer

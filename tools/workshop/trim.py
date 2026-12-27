@@ -1,4 +1,6 @@
-import pycolmap, pathlib
+import pathlib
+
+import pycolmap
 
 W = pathlib.Path("winter")
 r = pycolmap.Reconstruction(W / "sparse/2")

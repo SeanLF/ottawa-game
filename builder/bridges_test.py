@@ -1,5 +1,9 @@
-import unittest, numpy as np, shapely
-import bridges, soil
+import unittest
+
+import bridges
+import numpy as np
+import shapely
+import soil
 
 
 class Through(unittest.TestCase):

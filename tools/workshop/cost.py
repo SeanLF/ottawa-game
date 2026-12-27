@@ -1,4 +1,6 @@
-import os, sys
+import os
+import sys
+
 from playwright.sync_api import sync_playwright
 
 port = os.environ.get("LOOK", "8323")

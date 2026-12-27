@@ -1,7 +1,11 @@
-import sys, json, base64, glob, numpy as np
+import base64
+import json
+import sys
+
+import numpy as np
 
 sys.path.insert(0, "/Users/sean/Developer/ottawa-workshop/grow")
-from land import *
+from land import CHUNK, PAD, heights
 
 bad = []
 n = 0

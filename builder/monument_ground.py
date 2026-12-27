@@ -1,8 +1,12 @@
 """The planted slopes and the sunken floor of the National Holocaust Monument, from the laser scan: triangles over the map, heights over 60 m. usage: monument_ground.py out.json"""
 
-import json, sys, numpy as np, shapely
-from scipy.ndimage import gaussian_filter, minimum_filter, map_coordinates
+import json
+import sys
+
 import landmarks as L
+import numpy as np
+import shapely
+from scipy.ndimage import gaussian_filter, map_coordinates, minimum_filter
 
 OUT = [
     (-1338.1, -369.8),

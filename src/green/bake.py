@@ -1,4 +1,9 @@
-import base64, json, pathlib, subprocess, sys
+import base64
+import json
+import pathlib
+import subprocess
+import sys
+
 from playwright.sync_api import sync_playwright
 
 here = pathlib.Path(__file__).resolve().parent

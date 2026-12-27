@@ -1,6 +1,12 @@
 """Planes around the airport, asked from adsb.lol (ODbL 1.0, no key, 500 requests a day per address). Without an answer the page flies its own timetable."""
 
-import json, math, threading, time, urllib.error, urllib.request
+import json
+import math
+import threading
+import time
+import urllib.error
+import urllib.request
+
 from land import local
 
 YOW = 45.32, -75.67

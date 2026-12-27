@@ -1,8 +1,15 @@
 """Trees of Parliament Hill where the 2020 laser scan has them (tools/scanfetch.py). It reads the finished blocks and writes changed copies, never the originals.
 python -I scantrees.py <hill.npz> <grow folder> <originals folder> <new out folder> <src folder>"""
 
-import base64, csv, json, pathlib, sys
-import cv2, numpy as np, shapely
+import base64
+import csv
+import json
+import pathlib
+import sys
+
+import cv2
+import numpy as np
+import shapely
 from scipy import ndimage as nd
 from scipy.optimize import linear_sum_assignment
 from scipy.spatial import cKDTree

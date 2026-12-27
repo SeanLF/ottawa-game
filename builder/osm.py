@@ -1,5 +1,9 @@
-import json, subprocess, functools, os
+import functools
+import json
+import os
+import subprocess
 from xml.sax.saxutils import quoteattr as q
+
 from land import DATA, HERE, MX, MY, back
 
 RAW = HERE / "cache/osm_inner.json"

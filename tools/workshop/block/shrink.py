@@ -1,6 +1,9 @@
-import base64, pathlib, sys
+import base64
+import pathlib
+import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from threading import Thread
+
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path("/Users/sean/Developer/ottawa-workshop")

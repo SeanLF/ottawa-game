@@ -1,4 +1,6 @@
-import json, numpy as np
+import json
+
+import numpy as np
 import walks
 
 W = json.loads(walks.walks()[0])

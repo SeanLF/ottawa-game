@@ -2,12 +2,19 @@
 
 landmarks.json is the table: name, map id, style, storeys, and towers, porticos and raised boxes as fractions of the outline. The outline is ours, by the same map id. Heights and the exact place of a tower come from the laser scan; the numbers of the table stand only where the scan shows nothing. Local metres: u to the right of the front, w out of the front, heights from the ground round the house."""
 
-import json, math, re, sys, collections, unicodedata
+import collections
+import json
+import math
+import re
+import sys
+import unicodedata
 from itertools import pairwise
-import numpy as np, shapely
+
+import numpy as np
+import shapely
+from land import CHUNK, HERE, MX, MY, PAD, heights, number, to
 from shapely.geometry import LineString, Polygon, box
 from shapely.ops import split, unary_union
-from land import CHUNK, PAD, HERE, DATA, MX, MY, to, heights, number
 
 STEP = 0.5
 PITCH = {"chateau": (1.55, 6.5), "hip": (0.62, 40), "low": (0.3, 40), "glass": (0.35, 40)}

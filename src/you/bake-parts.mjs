@@ -1,9 +1,5 @@
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
-import { Document, Logger } from "@gltf-transform/core";
-import { EXTMeshoptCompression } from "@gltf-transform/extensions";
-import { MeshoptEncoder } from "meshoptimizer";
 import { bodyOf, skullOf } from "../people/body.mjs";
-import { io } from "../people/source.mjs";
 import rules from "./parts.json" with { type: "json" };
 import { closes } from "./sewn.mjs";
 

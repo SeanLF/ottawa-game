@@ -1,5 +1,9 @@
-import json, sys, numpy as np, shapely
+import json
+import sys
+
 import bridges
+import numpy as np
+import shapely
 
 KEPT = {"Pont de la Chaudière"}  # its side branch has no road in the data, and nobody knows whether cars use it
 WALK, TURN, THIN, ROOM, SPECK, THORN, GUTTER, FINE = 2.5, 5.0, 1.5, 3.0, 1.2, 1.5, 0.5, 1.6

@@ -1,4 +1,7 @@
-import fcntl, os, sys, time
+import fcntl
+import os
+import sys
+import time
 
 BANK = "/Users/sean/Developer/ottawa-workshop/bank/"
 

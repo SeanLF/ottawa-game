@@ -1,4 +1,6 @@
-import fcntl, json, os, sys
+import fcntl
+import os
+import sys
 
 ONLY = [n for n in os.environ.get("ONLY", "").split(",") if n]
 bank = "/Users/sean/Developer/ottawa-workshop/bank/"

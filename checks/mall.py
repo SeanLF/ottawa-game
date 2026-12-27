@@ -1,4 +1,13 @@
-import contextlib, fcntl, json, math, os, random, signal, sys, urllib.request
+import contextlib
+import fcntl
+import json
+import math
+import os
+import random
+import signal
+import sys
+import urllib.request
+
 from playwright.sync_api import sync_playwright
 
 BANK = "/Users/sean/Developer/ottawa-workshop/bank/"

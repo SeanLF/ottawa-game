@@ -250,8 +250,8 @@ def refine(world, row, lens, rough, free=False):
 
 
 def walls(world):
-    from land import world as town
     import shapely
+    from land import world as town
 
     _, _, L, _, *_ = town()
     named = [

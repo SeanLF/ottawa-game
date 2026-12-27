@@ -1,16 +1,3 @@
-/** Parliament Visitor Welcome Centre (2019), IBI Group / Moriyama & Teshima.
- * Sources (look only; no image textures):
- * https://www.canada.ca/en/public-services-procurement/services/infrastructure-buildings/parliamentary-precinct/projects-in-parliamentary-precinct/west-block-project.html
- * https://library-biblio.parl.ca/sites/Visit/default/en_CA/HOC
- * https://media.arcadis.com/en-gb/projects/north-america/canada/visitor-welcome-centre
- * https://commons.wikimedia.org/wiki/File:Canadian_Parliament_Visitor_Welcome_Centre_on_a_rainy_day.jpg
- * RandomKatze, CC0, 1280 px reference. Sean's post-opening air photo vplan.jpg
- * and game vwc.png supply measured lines and levels, about 1 m accuracy.
- * Door line on the final west-wall segment is Sean's guess, not a survey.
- * Arch proportions, steps, ramp interpolation and lighting intensity are estimates.
- * No construction site, heraldry, flag or photographic texture is reproduced.
- */
-import { ShapeUtils, Vector2 } from "three";
 import { inside } from "./shape.mjs";
 import { frameOf, pen } from "./classic.mjs";
 import { standing } from "./standing.mjs";

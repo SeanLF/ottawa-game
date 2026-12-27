@@ -1,4 +1,6 @@
-import water, shapely, numpy as np
+import shapely
+
+import water
 
 Q, V, T = water.water()[:3]
 for k in T.query(shapely.box(60, 360, 210, 520), predicate="intersects"):

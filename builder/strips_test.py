@@ -1,4 +1,6 @@
-import unittest, strips
+import unittest
+
+import strips
 
 
 class Shares(unittest.TestCase):

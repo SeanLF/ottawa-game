@@ -1,5 +1,8 @@
 import base64
-import numpy as np, drawn
+
+import numpy as np
+
+import drawn
 
 
 def test_the_road_is_read_where_cars_drive():

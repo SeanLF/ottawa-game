@@ -1,4 +1,10 @@
-import base64, json, pathlib, subprocess, sys, urllib.request
+import base64
+import json
+import pathlib
+import subprocess
+import sys
+import urllib.request
+
 from playwright.sync_api import sync_playwright
 
 MODELS = [

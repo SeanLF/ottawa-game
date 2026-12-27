@@ -1,6 +1,9 @@
-import json, pickle, re, numpy as np
-from scipy.ndimage import gaussian_filter1d
+import pickle
+import re
+
+import numpy as np
 from land import HERE
+from scipy.ndimage import gaussian_filter1d
 
 STRIPS = HERE / "cache/st1_strips.pkl"
 RAIL = 10
@@ -45,7 +48,6 @@ def chained(way, pieces):
             mine.append((min(s0, s1), max(s0, s1), a if s1 > s0 else a[::-1], s1 > s0))
     mine.sort(key=lambda m: m[0])
     out = []
-    open_ = []
     end = -1e9
     turned = sum(far(a)[-1] * (1 if on else -1) for *_, a, on in mine)
     for s0, s1, a, on in mine:

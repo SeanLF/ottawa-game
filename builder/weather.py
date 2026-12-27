@@ -1,4 +1,9 @@
-import json, re, time, threading, datetime, urllib.request
+import datetime
+import json
+import re
+import threading
+import time
+import urllib.request
 
 BASE = "https://api.weather.gc.ca/collections/"
 KEEP = 600
@@ -49,7 +54,7 @@ def read(text):
 
 
 def depth():
-    now = datetime.datetime.now(datetime.timezone.utc)
+    now = datetime.datetime.now(datetime.UTC)
     try:
         p = get("swob-realtime/items?f=json&limit=1&clim_id-value=6105978&sortby=-date_tm-value")["features"][0][
             "properties"

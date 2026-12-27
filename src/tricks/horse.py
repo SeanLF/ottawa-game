@@ -1,14 +1,16 @@
 """The horse's tricks, keyed on the rig that its gaits were made with, and its rider with it. Writes the old takes and the new ones together: horse-tricks-2.* in the folder that is given."""
 
-import json, sys
+import json
+import sys
 from pathlib import Path
+
 import numpy as np
 
 GROW = Path(__file__).resolve().parents[2] / "builder"
 sys.path.insert(0, str(GROW))
 from folk import AX, PAGE
 from horse import SEAT, Horse, rider, smooth, tailed, wave
-from horse_rig import AT, NAMES, rig
+from horse_rig import NAMES, rig
 from monowheel import Body, skeleton
 
 NAME, FPS = "horse-tricks-2", 24

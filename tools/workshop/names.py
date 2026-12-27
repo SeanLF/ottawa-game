@@ -1,4 +1,6 @@
-import sys, json
+import json
+import sys
+
 from remotezip import RemoteZip
 
 v = sys.argv[1]

@@ -1,4 +1,8 @@
-import json, numpy as np, shapely, shapely.ops
+import json
+
+import numpy as np
+import shapely
+import shapely.ops
 
 FAR = 3.3
 JOIN = 2.5

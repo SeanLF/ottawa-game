@@ -1,4 +1,13 @@
-import sys, json, math, pathlib, base64, io, time, numpy as np, pycolmap
+import base64
+import io
+import json
+import math
+import pathlib
+import sys
+import time
+
+import numpy as np
+import pycolmap
 from PIL import Image, ImageFilter
 
 t, flat = sys.argv[1:3]

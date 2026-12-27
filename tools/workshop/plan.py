@@ -1,4 +1,7 @@
-import sys, numpy as np, cv2
+import sys
+
+import cv2
+import numpy as np
 
 z = np.load(sys.argv[1])
 c = z["G"].mean(0)

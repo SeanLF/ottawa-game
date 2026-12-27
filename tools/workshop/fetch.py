@@ -1,5 +1,8 @@
-import json, sys, math, os
+import json
+import math
+import os
 from concurrent.futures import ThreadPoolExecutor
+
 from remotezip import RemoteZip
 
 W = "/Users/sean/Developer/ottawa-workshop/"

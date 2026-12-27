@@ -1,4 +1,8 @@
-import atexit, os, socket, subprocess, time
+import atexit
+import os
+import socket
+import subprocess
+import time
 
 S = "/Users/sean/Developer/ottawa-workshop"
 LANE = S + "/lanes/furniture"

@@ -1,6 +1,10 @@
 """Picked songs -> the game: even loudness, m4a, and the list in music.json."""
 
-import json, re, subprocess, unicodedata, os
+import json
+import os
+import re
+import subprocess
+import unicodedata
 from concurrent.futures import ThreadPoolExecutor as P
 
 W = "/Users/sean/Developer/ottawa-workshop/"

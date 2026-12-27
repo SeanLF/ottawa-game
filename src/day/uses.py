@@ -1,6 +1,13 @@
 """What the houses are used for, once: visits a day per use on a grid of 64 m, from Overture's places, buildings and school grounds. Run: uv run --no-project --offline --python 3.13 --with pyarrow --with shapely --with numpy python src/day/uses.py <region folder> <new file>"""
 
-import sys, json, pathlib, collections, numpy as np, shapely, pyarrow.parquet as pq
+import collections
+import json
+import pathlib
+import sys
+
+import numpy as np
+import pyarrow.parquet as pq
+import shapely
 
 CELL = 64
 USES = ["work", "home", "food", "night", "shop", "school", "sight", "stay"]

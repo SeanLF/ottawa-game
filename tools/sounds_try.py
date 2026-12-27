@@ -1,4 +1,9 @@
-import json, re, subprocess, sys, html
+import html
+import json
+import re
+import subprocess
+import sys
+
 import numpy as np
 from scipy import signal
 from scipy.ndimage import minimum_filter1d, uniform_filter1d
@@ -7,7 +12,7 @@ SPLAT = "/Users/sean/Developer/ottawa-workshop"
 BANK = SPLAT + "/bank/sounds"
 OUT = SPLAT + "/bank/better-sounds"
 sys.path.append(BANK)
-from find import rows, lic
+from find import rows
 
 R = 44100
 rng = np.random.default_rng(3000)

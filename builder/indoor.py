@@ -6,9 +6,8 @@ from functools import cache
 
 import numpy as np
 import shapely
-from shapely.ops import polygonize, unary_union
-
 from land import CHUNK, PAD, heights, local, world
+from shapely.ops import polygonize, unary_union
 
 HERE = pathlib.Path(__file__).resolve().parent
 MALL = 68588424
@@ -235,7 +234,7 @@ def build():
             )
     for e in links:
         if e["type"] == "escalator" and not e["sure"]:
-            low_hall, high_hall = halls[e["levels"][0]], halls[e["levels"][1]]
+            _low_hall, _high_hall = halls[e["levels"][0]], halls[e["levels"][1]]
             rival = [o for o in links if o is not e and o["type"] == "escalator" and o["levels"][1] == e["levels"][0]]
             if any(math.dist(e["high"], o["high"]) < 1 for o in rival):
                 e["low"], e["high"], e["line"] = e["high"], e["low"], e["line"][::-1]

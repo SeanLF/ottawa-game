@@ -1,4 +1,6 @@
-import json, math, sys
+import json
+import math
+import sys
 
 rows = json.load(open("/Users/sean/Developer/ottawa-workshop/lanes/furniture-grow/cache/rows.json"))
 

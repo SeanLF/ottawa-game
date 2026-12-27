@@ -1,5 +1,9 @@
-import unittest, gzip, json, numpy as np, squares
-from squares import OUT, ROAD, WALK, LOOSE, CELL, TABLE, LARGE, SIDE, UNIT, EDGE, street
+import gzip
+import json
+import unittest
+
+import numpy as np
+from squares import CELL, EDGE, LARGE, LOOSE, OUT, ROAD, SIDE, TABLE, UNIT, WALK, street
 
 INDEX = json.loads((OUT / "pieces.json").read_text())
 SIDES = {"wide": SIDE, "near": SIDE // 2}

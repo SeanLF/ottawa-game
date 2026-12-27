@@ -1,8 +1,12 @@
-import argparse, json, pathlib, sys, time
+import argparse
+import json
+import pathlib
+import sys
+import time
 
 sys.path.insert(0, "tools/block")
-import numpy as np, torch
-from PIL import Image
+import numpy as np
+import torch
 from gentle import Gentle, cap
 from metalsplat import Gaussian2DModel, render_2dgs
 from metalsplat.camera import Camera
@@ -11,6 +15,7 @@ from metalsplat.export2dgs import save_ply
 from metalsplat.losses import normal_consistency_loss, ssim
 from metalsplat.optim import SparseAdam, sh_lr_scale
 from metalsplat.training import GaussianTrainingState, save_image
+from PIL import Image
 
 a = argparse.ArgumentParser()
 a.add_argument("home", type=pathlib.Path)

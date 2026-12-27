@@ -1,4 +1,6 @@
-import json, pathlib, sys
+import json
+import pathlib
+import sys
 
 import numpy as np
 

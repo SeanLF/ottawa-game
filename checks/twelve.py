@@ -1,6 +1,12 @@
-import fcntl, json, os, signal, subprocess, sys
-from playwright.sync_api import sync_playwright
+import fcntl
+import json
+import os
+import signal
+import subprocess
+import sys
+
 from PIL import Image, ImageDraw
+from playwright.sync_api import sync_playwright
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 BANK = "/Users/sean/Developer/ottawa-workshop/bank/"

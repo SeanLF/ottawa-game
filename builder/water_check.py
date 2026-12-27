@@ -1,5 +1,11 @@
-import base64, json, sys, numpy as np, shapely
-import land, water
+import base64
+import json
+import sys
+
+import land
+import numpy as np
+
+import water
 
 CELL = land.CELL
 floats = lambda s, n: np.frombuffer(base64.b64decode(s), "<f4").reshape(-1, n)

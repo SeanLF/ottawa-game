@@ -6,7 +6,9 @@ One still picture is drawn so large that shading is nearly all of the work. Then
 and the whole is measured again before and after, so a chip that warms up does not count against anybody.
 """
 
-import os, sys
+import os
+import sys
+
 from playwright.sync_api import sync_playwright
 
 PORT, WHERE, DETAIL = os.environ.get("LOOK", "8395"), sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else "low"

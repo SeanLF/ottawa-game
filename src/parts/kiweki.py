@@ -4,7 +4,13 @@ usage: python kiweki.py <osm.json> <grow> <kiweki.json>
 osm.json: the answer of the Overpass API for 45.4275,-75.7060,45.4330,-75.6950 (OpenStreetMap contributors, ODbL, 25 December 2026), out geom.
 """
 
-import base64, json, pathlib, sys, numpy as np, shapely
+import base64
+import json
+import pathlib
+import sys
+
+import numpy as np
+import shapely
 
 sys.path.insert(0, sys.argv[2])
 from land import local

@@ -1,6 +1,10 @@
-import json, base64, numpy as np, shapely
-from land import *
+import base64
+import json
+
 import bridges
+import numpy as np
+from home import HERE
+from land import CELL, world
 
 B, G, T = bridges.cover()
 L, Lt = world()[2:4]

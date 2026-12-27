@@ -1,4 +1,5 @@
-import fcntl, sys
+import fcntl
+import sys
 
 f = open("/Users/sean/Developer/ottawa-workshop/bank/browser-3.lock", "w")
 fcntl.flock(f, fcntl.LOCK_EX)

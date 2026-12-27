@@ -1,6 +1,10 @@
-import json, math, unittest, numpy as np
-from airport import BRIDGES, DOOR, LONG, berths, stands
+import json
+import math
+import unittest
+
+import numpy as np
 import shapely
+from airport import BRIDGES, DOOR, LONG, berths, stands
 
 HALL = shapely.box(-60, 0, 60, 30)
 APRON = shapely.box(-200, -200, 200, 0)

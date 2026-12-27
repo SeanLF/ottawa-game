@@ -1,4 +1,8 @@
-import unittest, numpy as np, shapely, ends
+import unittest
+
+import ends
+import numpy as np
+import shapely
 
 L = shapely.LineString
 ROAD = shapely.box(-100, 0, 200, 14)

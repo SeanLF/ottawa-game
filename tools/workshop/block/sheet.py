@@ -1,4 +1,8 @@
-import json, math, pathlib, sys
+import json
+import math
+import pathlib
+import sys
+
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 

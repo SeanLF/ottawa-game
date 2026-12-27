@@ -1,4 +1,8 @@
-import subprocess, sys, time, urllib.request
+import subprocess
+import sys
+import time
+import urllib.request
+
 from playwright.sync_api import sync_playwright
 
 WEBKIT = "/Users/sean/Library/Caches/ms-playwright/webkit-2405/pw_run.sh"

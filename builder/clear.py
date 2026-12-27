@@ -1,4 +1,8 @@
-import functools, cv2, numpy as np, shapely
+import functools
+
+import cv2
+import numpy as np
+import shapely
 from scipy.spatial import cKDTree
 
 GAP, FOOT, SHIFT, KERB, SPREAD = 0.6, 1.35, 1.8, 0.25, 1.08
@@ -31,7 +35,8 @@ def drawn(way, x0, y0):
 
 @functools.lru_cache(8)
 def lines(i, j):
-    import land, things
+    import land
+    import things
 
     box = shapely.box(i * land.CELL - 6, j * land.CELL - 6, (i + 1) * land.CELL + 6, (j + 1) * land.CELL + 6)
     L, T = land.world()[2:4]

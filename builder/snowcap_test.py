@@ -1,4 +1,5 @@
-import numpy as np, snowcap
+import numpy as np
+import snowcap
 
 
 def plate(x, z, y, thick=0.04):

@@ -1,4 +1,9 @@
-import sys, pathlib, time, numpy as np, torch
+import pathlib
+import sys
+import time
+
+import numpy as np
+import torch
 from PIL import Image
 from transformers import SegformerForSemanticSegmentation as S
 

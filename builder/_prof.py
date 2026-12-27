@@ -1,6 +1,9 @@
-import json, sys, numpy as np, shapely
-from land import *
+import sys
+
 import bridges
+import numpy as np
+import shapely
+from land import CHUNK, PAD, heights
 
 B, G, T = bridges.cover()
 print(B[0].keys())

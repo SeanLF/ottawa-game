@@ -16,7 +16,12 @@ and a sweep blames that on the parts. The last column is what the part costs: mi
 It reads the Ottawa page and the two processes of WebKit, and nothing else of the device.
 """
 
-import asyncio, json, logging, statistics as st, sys, time
+import asyncio
+import json
+import logging
+import statistics as st
+import sys
+import time
 
 logging.disable(logging.CRITICAL)
 from pymobiledevice3.lockdown import create_using_usbmux

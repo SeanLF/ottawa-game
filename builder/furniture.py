@@ -1,7 +1,19 @@
-import collections, json, math, os, sys, numpy as np, shapely
+import collections
+import json
+import math
+import os
+import sys
+
+import bridges
+import covers
+import numpy as np
+import place
+import shapely
+import signals
 from drives import drives
-from land import HERE, ROOT, CELL
-import bridges, covers, drawn, place, signals
+from land import CELL, HERE
+
+import drawn
 
 NAME = "furniture-5.json"
 WAS = "furniture-4.json"

@@ -1,9 +1,18 @@
-import functools, hashlib, io, json, math, os, time, urllib.parse, urllib.request, pathlib, numpy as np, cv2, shapely
+import functools
+import hashlib
+import json
+import math
+import os
+import time
+import urllib.parse
+import urllib.request
 from functools import cache
-from PIL import Image
-from pyproj import Transformer
-from scipy.ndimage import distance_transform_edt, gaussian_filter, median_filter, maximum_filter, map_coordinates
+
+import numpy as np
+import shapely
 from home import DATA, HERE, ROOT
+from pyproj import Transformer
+from scipy.ndimage import distance_transform_edt
 
 MX, MY = np.load(ROOT / "lidar/block.npz")["mid"]
 CELL, CHUNK, PAD = 128, 512, 24
@@ -30,9 +39,9 @@ OPEN = "https://canelevation-dem.s3.ca-central-1.amazonaws.com/hrdem-mosaic-1m/9
 
 def cut(kind, west, south, n):
     import rasterio
-    from rasterio.vrt import WarpedVRT
-    from rasterio.transform import from_origin
     from rasterio.enums import Resampling
+    from rasterio.transform import from_origin
+    from rasterio.vrt import WarpedVRT
 
     with (
         rasterio.Env(

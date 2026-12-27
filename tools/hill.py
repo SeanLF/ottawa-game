@@ -1,5 +1,10 @@
-import base64, json, pathlib, re
-import cv2, numpy as np
+import base64
+import json
+import pathlib
+import re
+
+import cv2
+import numpy as np
 from scipy import ndimage as nd
 from scipy.spatial import cKDTree
 from skimage.restoration import inpaint_biharmonic

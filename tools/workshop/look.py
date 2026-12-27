@@ -1,7 +1,9 @@
 import os
 
 os.nice(10)
-import os, sys, time
+import os
+import sys
+import time
 
 PORT = os.environ.get("LOOK", "8317")
 from playwright.sync_api import sync_playwright

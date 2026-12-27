@@ -1,4 +1,9 @@
-import sys, json, math, pathlib, numpy as np, pycolmap
+import json
+import pathlib
+import sys
+
+import numpy as np
+import pycolmap
 from pyproj import Transformer
 
 d = pathlib.Path(sys.argv[1])

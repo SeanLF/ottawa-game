@@ -3,9 +3,9 @@
  * Behind the front stand the two chambers, each with four aired turrets on its hall, the tall air shaft between them, and the passage to the Library of 1876, which is the one of today.
  * Everything is written for the west half and mirrored; e is -1 in the west and 1 in the east. What nobody sees from the ground stays plain.
  */
-import { FRAME, IRON, RED, RUBBLE, SASH, SLATE, STONE, TRIM } from "./centre.mjs";
+import { FRAME, IRON, RUBBLE, SASH, SLATE, STONE, TRIM } from "./centre.mjs";
 import { pen, sidesOf } from "./classic.mjs";
-import { pane, panel, pointed, spot, storey } from "./gothic.mjs";
+import { panel, pointed, spot, storey } from "./gothic.mjs";
 
 const DRESSED = "masonry:3",
   LOW = -4,

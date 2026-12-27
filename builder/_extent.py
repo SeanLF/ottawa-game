@@ -1,5 +1,8 @@
-import json, numpy as np
-from land import *
+import json
+
+import numpy as np
+from home import HERE
+from land import MX, MY, to
 
 for n in ("building", "segment", "land"):
     x = []

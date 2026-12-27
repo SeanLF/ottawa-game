@@ -1,8 +1,14 @@
 """Which missing figures Sean passes first: those within 60 m of a main street downtown, the highest first; what stands within 12 m of each other counts as one. usage: art_first.py art.json out.tsv"""
 
-import json, re, sys, numpy as np, osmium, shapely
-from land import MX, MY, to
+import json
+import re
+import sys
+
+import numpy as np
+import osmium
+import shapely
 from art import SRC
+from land import MX, MY, to
 
 MAIN = re.compile(
     r"^(Wellington|Rideau|Elgin|Sparks|Bank|Metcalfe|O'Connor|Queen|Albert|Slater|York|George|Dalhousie|Murray|Clarence|Booth|Kent|Lyon) Street|^(Laurier|Sussex|Mackenzie|King Edward|Nicholas|Colonel By|Queen Elizabeth|Saint Patrick)|Rue (Rideau|Sparks|Bank)"

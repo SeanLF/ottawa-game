@@ -1,30 +1,11 @@
-import sys, pathlib
+import pathlib
+import sys
 
 W = pathlib.Path("/Users/sean/Developer/ottawa-workshop/source")
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(W / "unreal/models"))
-import mesh as _mesh, solids as _solids
-from mesh import Mesh
-from solids import (
-    about,
-    bars,
-    bent,
-    blocks,
-    block,
-    cloth,
-    ground_light,
-    lathe,
-    mixed,
-    paint,
-    put,
-    sawn,
-    scatter,
-    skin,
-    slab,
-    tube,
-    unit,
-    varied,
-)
+import mesh as _mesh
+import solids as _solids
 
 PAINT, STEEL, WOOD, TINT, CLOTH, LEAF, GLASS, GLOW = (
     "painted_metal",

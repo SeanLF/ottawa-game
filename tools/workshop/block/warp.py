@@ -1,5 +1,8 @@
-import pathlib, sys
-import cv2, numpy as np
+import pathlib
+import sys
+
+import cv2
+import numpy as np
 
 cv2.setNumThreads(2)
 home = pathlib.Path(sys.argv[1])

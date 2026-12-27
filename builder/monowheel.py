@@ -1,6 +1,7 @@
 import json
+
 import numpy as np
-from folk import AX, P, PAGE, matrix, whole
+from folk import AX, PAGE, P, matrix, whole
 from me import WHO, about, chain
 
 NAME, LEANS, RUSHES, MOST, FPS = "me-monowheel", 7, 3, 16, 24

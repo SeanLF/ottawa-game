@@ -127,7 +127,7 @@ const Welcome = ({ done }: { done: () => void }) => {
                     seanfloyd.dev
                   </a>
                 </span>
-                <a href="/privacy" target="_blank" className={link}>
+                <a href="/privacy" target="_blank" className={link} rel="noopener">
                   Privacy
                 </a>
                 {REPO && (

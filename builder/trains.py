@@ -1,7 +1,17 @@
-import collections, cv2, functools, heapq, json, math, numpy as np, shapely, shapely.affinity, shapely.ops
-from scipy.spatial import cKDTree
-from scipy.ndimage import gaussian_filter1d, grey_closing, grey_opening, maximum_filter1d, percentile_filter
+import collections
+import functools
+import heapq
+import json
+import math
+
+import cv2
+import numpy as np
+import shapely
+import shapely.affinity
+import shapely.ops
 from land import CHUNK, DATA, HERE, PAD, heights, local
+from scipy.ndimage import gaussian_filter1d, grey_closing, grey_opening, maximum_filter1d, percentile_filter
+from scipy.spatial import cKDTree
 
 LINE = "Confederation Line"
 WEST, EAST = -3110.0, 3760.0
@@ -251,7 +261,7 @@ def build(z, table, on, clock, spot):
     south, north = tracks()
     lines = [south, tuple(a[::-1] for a in north)]
     shape = [shapely.LineString(l[0]) for l in lines]
-    far = [along(l[0]) for l in lines]
+    [along(l[0]) for l in lines]
     plates, halls = platforms()
     plates = [r for r in plates if not any(l.intersects(shapely.Polygon(r)) for l in shape)]
     plates = [snug(r, shape) for r in plates]
@@ -317,7 +327,7 @@ def build(z, table, on, clock, spot):
             if np.hypot(*(r.mean(0) - c)) < 75
             and min(shapely.LineString(l[0]).distance(shapely.Polygon(r)) for l in lines) < 4
         ]
-        k = int(np.hypot(*(south[0] - c).T).argmin())
+        int(np.hypot(*(south[0] - c).T).argmin())
         stations.append(
             {
                 "name": name,

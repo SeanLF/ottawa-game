@@ -1,4 +1,8 @@
-import unittest, numpy as np, water
+import unittest
+
+import numpy as np
+
+import water
 
 
 class Levels(unittest.TestCase):

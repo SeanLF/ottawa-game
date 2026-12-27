@@ -1,8 +1,10 @@
-import numpy as np, shapely
-from made import *
-from made import _mesh
-from shapes_today import BLACK, IRON, ASH, CEDAR, DARKWOOD, FLAT
+import numpy as np
+import shapely
+from made import GLOW, LEAF, PAINT, PRINT, WOOD, _mesh
+from mesh import Mesh
 from shapes_more import GALV, foot
+from shapes_today import ASH, BLACK, CEDAR, DARKWOOD
+from solids import about, bent, blocks, ground_light, lathe, sawn, skin, slab, tube, unit, varied
 
 LONG = 2.4
 HALF = LONG / 2
@@ -633,7 +635,7 @@ def timber_post():
 def planter_fir():
     m = Mesh()
     dice = np.random.default_rng(12)
-    W, D, H = 1.3, 0.56, 0.56
+    W, D, _H = 1.3, 0.56, 0.56
     n = 5
     for z in (-1, 1):
         blocks(

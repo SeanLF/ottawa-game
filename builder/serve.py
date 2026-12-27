@@ -1,9 +1,32 @@
-import functools, hashlib, json, os, queue, re, signal, sys, threading, time, traceback
+import functools
+import hashlib
+import json
+import os
+import queue
+import re
+import signal
+import threading
+import time
+import traceback
 from concurrent.futures import ProcessPoolExecutor
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-import tile, land, bridges, names, faces, campus
-import walks, drives, inside, weather, buses, stairs, under, through
+
+import bridges
+import buses
+import campus
+import drives
+import faces
+import land
+import names
+import tile
+import walks
+import weather
+
+import inside
 import planes
+import stairs
+import through
+import under
 
 PAGE = land.HERE / "page"
 RIDES = land.HERE / "rides"
@@ -42,7 +65,7 @@ def ahead():
 def frame():
     import numpy as np
 
-    E, N = land.back.transform, land.to.transform
+    E, _N = land.back.transform, land.to.transform
     o = E(land.MX, land.MY)
     a = E(land.MX + 1000, land.MY)
     b = E(land.MX, land.MY + 1000)

@@ -5,11 +5,14 @@ uv run --offline --with playwright python checks/move.py paste
 uv run --offline --with playwright python checks/move.py home
 """
 
-import json, os, re, sys, time
+import json
+import re
+import sys
 from pathlib import Path
-from urllib.parse import urlparse, unquote
-from playwright.sync_api import sync_playwright
+from urllib.parse import unquote, urlparse
+
 import page as P
+from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / ".scratch" / "move"

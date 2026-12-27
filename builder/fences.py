@@ -1,6 +1,16 @@
-import collections, functools, json, math, os, sys, numpy as np, shapely
-from land import HERE, ROOT, MX, MY, CELL, world
-import bridges, drawn, place
+import collections
+import functools
+import json
+import math
+import os
+
+import bridges
+import numpy as np
+import place
+import shapely
+from land import CELL, HERE, MX, MY, world
+
+import drawn
 
 STEP = 0.4
 LEAST = 1.6

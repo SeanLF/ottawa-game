@@ -1,4 +1,9 @@
-import unittest, numpy as np, shapely, under
+import unittest
+
+import numpy as np
+import shapely
+
+import under
 
 turn = lambda a, b: a[:, 0] * b[:, 1] - a[:, 1] * b[:, 0]
 

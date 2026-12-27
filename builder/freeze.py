@@ -1,7 +1,14 @@
 """Writes every answer of the city as a file, so that the server needs no Python. Run it after the data has changed."""
 
-import datetime, hashlib, json, os, sys, time, zoneinfo
+import datetime
+import hashlib
+import json
+import os
+import sys
+import time
+import zoneinfo
 from concurrent.futures import ProcessPoolExecutor
+
 import land
 
 OUT = land.HERE / "cache/city"
@@ -20,7 +27,9 @@ def put(name, data):
 
 
 def one(name):
-    import serve, faces, buses
+    import buses
+    import faces
+    import serve
 
     t = time.time()
     if name.startswith("buses/"):
@@ -43,7 +52,9 @@ def one(name):
 
 
 if __name__ == "__main__":
-    import re, serve
+    import re
+
+    import serve
 
     mark = OUT / "buses/made.txt"
     made = hashlib.sha1(

@@ -1,5 +1,10 @@
-import json, math, pathlib, sys
-import cv2, numpy as np, pycolmap
+import math
+import pathlib
+import sys
+
+import cv2
+import numpy as np
+import pycolmap
 
 cv2.setNumThreads(3)
 home, wide, high, focal = pathlib.Path(sys.argv[1]), 1600, 1200, float(sys.argv[2])

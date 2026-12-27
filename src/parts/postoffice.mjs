@@ -6,7 +6,7 @@
 import { WALL } from "../old/quay.ts";
 import { wallOf } from "./bridges.mjs";
 import { frameOf, pen, sidesOf } from "./classic.mjs";
-import { pointed, spot, storey } from "./gothic.mjs";
+import { spot, storey } from "./gothic.mjs";
 import { crest, hip } from "./wings.mjs";
 
 const TURN = (Math.atan2(-WALL.way[1], -WALL.way[0]) * 180) / Math.PI,

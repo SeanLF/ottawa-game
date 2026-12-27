@@ -1,6 +1,11 @@
 """Runs a command while our own heavy runs wait: takes every browser and heavy slot, pauses block builders, lets them go on afterwards (at most five minutes)."""
 
-import fcntl, os, signal, subprocess, sys, time
+import fcntl
+import os
+import signal
+import subprocess
+import sys
+import time
 
 BANK = "/Users/sean/Developer/ottawa-workshop/bank/"
 held = [

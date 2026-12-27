@@ -1,7 +1,15 @@
-import json, math, collections, numpy as np, shapely
+import collections
+import json
+import math
+
+import bridges
+import kerbs
+import numpy as np
+import shapely
 from drives import drives
 from land import world
-import bridges, drawn, kerbs
+
+import drawn
 
 OUT_ARM = (2.4, 10.5)
 JOIN = 3.2
@@ -137,7 +145,7 @@ def plan(net, k):
         if key in done:
             continue
         done.add(key)
-        ray = shapely.LineString([mid - h * 2, mid + h * 44])
+        shapely.LineString([mid - h * 2, mid + h * 44])
         over = [b for b in A if abs(b["u"] @ right) > 0.45]
         far = max([(b["at"] - mid) @ h + b["half"] / abs(b["u"] @ right) for b in over] or [4.0])
         goes = [b for b in A if b["u"] @ h > 0.7]

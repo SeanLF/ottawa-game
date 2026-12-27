@@ -1,4 +1,8 @@
-import json, struct, sys, urllib.request
+import json
+import struct
+import sys
+import urllib.request
+
 import numpy as np
 
 url, out = sys.argv[1:3]

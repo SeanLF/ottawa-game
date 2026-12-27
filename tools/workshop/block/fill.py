@@ -1,10 +1,12 @@
 import sys
 
 sys.path[:0] = ["grow", "tools/block"]
-import cv2, numpy as np, shapely
-from scipy.spatial import cKDTree
-from rule import F, home, level, mid, top
+import cv2
+import numpy as np
+import shapely
 from land import world
+from rule import F, home, level, mid, top
+from scipy.spatial import cKDTree
 
 box = [float(q) for q in sys.argv[2:6]]
 s = dict(np.load(home / "start.npz"))

@@ -1,10 +1,12 @@
-import io, json, sys
+import io
+import json
+
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter
 from folk import AX, PAGE
 from horse_rig import AT, BONES, FRAMES, NAMES, UP, rig
 from me import about
 from monowheel import Body, skeleton
+from PIL import Image, ImageDraw, ImageFilter
 
 NAME, OUT = "horse", __import__("pathlib").Path(__file__).parent / "folk"
 COUNT = {"stand": (48, 8), "walk": (24, 24), "trot": (24, 24), "gallop": (24, 24)}
@@ -432,7 +434,7 @@ def dressed(horse):
     saddle = p.round(
         np.linspace(-0.24, 0.30, 19), np.linspace(-88, 88, 35), leather, lambda a: 0.05 * np.sin(min(a, 1.6))
     )
-    edge = saddle.copy()
+    saddle.copy()
     p.grid(saddle.transpose(1, 0, 2), "leather", weights=stiff(saddle.transpose(1, 0, 2)))
     skin = lambda x, a: 0.012 + 0 * x
     for row in (0, -1):
@@ -548,7 +550,7 @@ def dressed(horse):
             s = 1
             mid = c + np.outer(u * fall, down * 0.75 + [0, -0.35, 0]) + np.outer(0.10 * u**1.4 * 0.7, back)
             z0 = 0.018 + 0.012 * layer
-            high = np.interp(mid[:, 1], np.sort(body[:, 1])[::60], np.sort(body[:, 1])[::60])
+            np.interp(mid[:, 1], np.sort(body[:, 1])[::60], np.sort(body[:, 1])[::60])
             wide = []
             for q in mid:
                 near = (np.abs(body[:, 0] - q[0]) < 0.05) & (np.abs(body[:, 1] - q[1]) < 0.05)

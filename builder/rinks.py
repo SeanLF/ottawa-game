@@ -1,5 +1,14 @@
-import base64, json, math, os, pathlib, re, sys
-import cv2, numpy as np, shapely
+import base64
+import json
+import math
+import os
+import pathlib
+import re
+import sys
+
+import cv2
+import numpy as np
+import shapely
 from land import local
 
 HERE = pathlib.Path(__file__).resolve().parent

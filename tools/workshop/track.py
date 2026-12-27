@@ -1,4 +1,11 @@
-import sys, json, math, pathlib, base64, numpy as np, pycolmap
+import base64
+import json
+import math
+import pathlib
+import sys
+
+import numpy as np
+import pycolmap
 
 t = sys.argv[1]
 d = pathlib.Path(t)

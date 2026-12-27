@@ -1,4 +1,7 @@
-import csv, math, collections, json
+import collections
+import csv
+import json
+import math
 
 M = "meta/"
 pos = json.load(open("summer/pos.json"))

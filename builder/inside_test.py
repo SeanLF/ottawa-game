@@ -1,10 +1,14 @@
-import contextlib, io, json, math, unittest
+import contextlib
+import io
+import json
+import math
+import unittest
 
+import indoor
 import numpy as np
 from shapely.geometry import MultiPolygon, Point, box
 from shapely.ops import unary_union
 
-import indoor
 import inside
 
 ME = 0.42

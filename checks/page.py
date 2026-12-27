@@ -1,4 +1,8 @@
-import contextlib, fcntl, os, time
+import contextlib
+import fcntl
+import os
+import time
+
 from playwright.sync_api import sync_playwright
 
 BANK = "/Users/sean/Developer/ottawa-workshop/bank/"

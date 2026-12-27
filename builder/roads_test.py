@@ -1,4 +1,7 @@
-import unittest, numpy as np, roads
+import unittest
+
+import numpy as np
+import roads
 
 
 class Level(unittest.TestCase):
@@ -49,7 +52,7 @@ class Footed(unittest.TestCase):
         self.assertEqual(pits, [])
 
     def test_plants_go_from_the_sidewalk_and_solarpunk_plants_only_from_paths_away_from_streets(self):
-        import bushes, shapely
+        import bushes
 
         walk, path = roads.paving(0, 0)
         at = np.array([[10, 1.0], [10, 1.0], [10, 2.1], [30, 23.9], [10, 1.0]])

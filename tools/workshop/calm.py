@@ -1,4 +1,8 @@
-import fcntl, os, subprocess, sys, time
+import fcntl
+import os
+import subprocess
+import sys
+import time
 
 if sys.argv[1:] in (["npm", "test"], ["npx", "tsc", "--noEmit"]) or sys.argv[1:4] == ["npx", "vite", "build"]:
     os.nice(15)

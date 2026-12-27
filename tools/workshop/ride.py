@@ -1,4 +1,7 @@
-import csv, math, collections, json
+import collections
+import csv
+import json
+import math
 
 
 def far(a, b, lat, lon):

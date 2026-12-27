@@ -1,5 +1,7 @@
-import numpy as np, cv2, shapely
-from land import HERE, ROOT, CELL
+import cv2
+import numpy as np
+import shapely
+from land import CELL, HERE, ROOT
 
 
 def photo(x0, y0, size, px):

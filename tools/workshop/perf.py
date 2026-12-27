@@ -1,4 +1,6 @@
-import json, sys, pathlib
+import json
+import pathlib
+import sys
 
 rows = [
     json.loads(l) for l in (pathlib.Path(__file__).parent.parent / "grow/cache/perf.jsonl").read_text().splitlines()

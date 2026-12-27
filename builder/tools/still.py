@@ -1,4 +1,6 @@
-import fcntl, sys
+import fcntl
+import sys
+
 from playwright.sync_api import sync_playwright
 
 lock = open("/Users/sean/Developer/ottawa-workshop/bank/browser-3.lock", "w")

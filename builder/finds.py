@@ -1,4 +1,9 @@
-import collections, json, pathlib, re, sys, unicodedata
+import collections
+import json
+import pathlib
+import re
+import sys
+import unicodedata
 
 HERE = pathlib.Path(__file__).resolve().parent
 KEEP = HERE / "cache/finds"
@@ -20,7 +25,8 @@ def table(kind):
     f = KEEP / f"{kind}.parquet"
     if f.exists():
         return pq.read_table(f)
-    import pyarrow.dataset as ds, pyarrow.compute as pc
+    import pyarrow.compute as pc
+    import pyarrow.dataset as ds
     from overturemaps import core
 
     theme, cols = WANT[kind]
@@ -187,8 +193,9 @@ def clusters(cells):
 
 
 def build():
-    import numpy as np, shapely
-    from land import to, MX, MY
+    import numpy as np
+    import shapely
+    from land import MX, MY, to
 
     def local(g):
         return shapely.transform(g, lambda c: np.stack(to.transform(c[:, 0], c[:, 1]), 1) - [MX, MY])
@@ -347,9 +354,10 @@ def written(s):
 
 
 def homes():
-    import numpy as np, shapely
-    from land import to, MX, MY
+    import numpy as np
+    import shapely
     from addresses import tidy
+    from land import MX, MY, to
 
     t = table("address")
     g = shapely.get_coordinates(shapely.from_wkb(t.column("geometry").to_numpy(zero_copy_only=False)))

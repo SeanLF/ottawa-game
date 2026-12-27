@@ -1,4 +1,11 @@
-import json, math, os, re, subprocess, sys, time, urllib.request
+import json
+import math
+import os
+import re
+import subprocess
+import sys
+import time
+import urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from page import page, picture

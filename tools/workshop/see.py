@@ -1,7 +1,13 @@
-import sys, pathlib, time, numpy as np, torch
+import pathlib
+import sys
+import time
 from concurrent.futures import ThreadPoolExecutor
+
+import numpy as np
+import torch
 from PIL import Image
-from transformers import AutoModelForDepthEstimation as M, SegformerForSemanticSegmentation as S
+from transformers import AutoModelForDepthEstimation as M
+from transformers import SegformerForSemanticSegmentation as S
 
 t0 = time.time()
 src = pathlib.Path(sys.argv[1])

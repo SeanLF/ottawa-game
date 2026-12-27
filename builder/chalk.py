@@ -3,7 +3,10 @@
 sh py.sh chalk.py <out folder>   writes chalk-N.webp and chalk-N.json; N is VERSION, because a page may be reading the old one.
 """
 
-import json, pathlib, sys
+import json
+import pathlib
+import sys
+
 import numpy as np
 from PIL import Image, ImageDraw
 from scipy.ndimage import gaussian_filter
@@ -11,7 +14,7 @@ from scipy.ndimage import gaussian_filter
 HERE = pathlib.Path(__file__).resolve().parent
 OLD = HERE.parent / "source/unreal/export"
 sys.path.insert(0, str(OLD))
-import chalk  # noqa: E402
+import chalk
 
 MORE = HERE / "chalk-more.json"
 VERSION, PER, EDGE = 6, 164, 6

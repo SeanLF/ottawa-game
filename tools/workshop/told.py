@@ -1,6 +1,9 @@
 """Recordings of the announcer -> the game: loudness measured, a little room round the voice, m4a."""
 
-import json, re, subprocess, sys
+import json
+import re
+import subprocess
+import sys
 
 W = "/Users/sean/Developer/ottawa-workshop/"
 B = W + "bank/told/"

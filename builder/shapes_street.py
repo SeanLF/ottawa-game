@@ -1,5 +1,8 @@
-import numpy as np, shapely
-from made import *
+import numpy as np
+import shapely
+from made import AMBER, GREEN, PAINT, RED, STEEL, WALK
+from mesh import Mesh
+from solids import about, bent, lathe, paint, sawn, skin, slab, tube
 
 YELLOW, DARK, POLE, GREY = "#f0ab10", "#15181a", "#39423e", "#8d9291"
 
@@ -134,7 +137,6 @@ def signal_walk():
         [[(-0.185, -0.165, 0.0835), (0.185, -0.165, 0.0835), (0.185, 0.165, 0.0835), (-0.185, 0.165, 0.0835)]],
         1.0,
     )
-    top = [(-0.225, 0.19), (-0.215, 0.212), (0.215, 0.212), (0.225, 0.19)]
     for s in (-1, 1):
         m.faces(
             PAINT,

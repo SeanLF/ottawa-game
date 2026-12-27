@@ -1,8 +1,16 @@
 """What really stands along the streets of the region, for the ground near him: trees one by one, lamps, benches, mailboxes, playgrounds, mapped fences and hedges. One small file per 2 km piece, in cells of 128 m; what follows from a house by rule (garage door, parked car, shrubs) is not here but in the page."""
 
-import csv, gzip, json, math, sys, time, numpy as np
-from far import OUT
+import csv
+import gzip
+import json
+import math
+import sys
+import time
+
+import numpy as np
 from region import KEEP
+
+from far import OUT
 
 SIDE, CELL, FINE = 2048, 128, 16
 EDITION = 1

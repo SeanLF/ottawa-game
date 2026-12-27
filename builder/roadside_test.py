@@ -1,5 +1,11 @@
-import collections, numpy as np, pytest
-import drawn, place, roadside
+import collections
+
+import numpy as np
+import place
+import pytest
+import roadside
+
+import drawn
 
 
 @pytest.fixture

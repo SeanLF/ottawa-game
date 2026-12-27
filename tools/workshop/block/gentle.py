@@ -1,4 +1,8 @@
-import datetime, json, shutil, sys, time
+import datetime
+import json
+import shutil
+import sys
+import time
 
 LOG = "/Users/sean/Developer/ottawa-workshop/grow/cache/perf.jsonl"
 
@@ -15,8 +19,7 @@ def his():
             continue
         if d.get("browser") == "safari" and d.get("still") is False and d.get("driven") is False:
             return d["fps"], (
-                datetime.datetime.now(datetime.timezone.utc)
-                - datetime.datetime.fromisoformat(d["at"].replace("Z", "+00:00"))
+                datetime.datetime.now(datetime.UTC) - datetime.datetime.fromisoformat(d["at"].replace("Z", "+00:00"))
             ).total_seconds()
     return 60, 1e9
 

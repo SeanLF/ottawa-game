@@ -17,10 +17,13 @@
     "src/old/{lasting,ohm}.ts",
     "src/shell/{door,put}.ts",
     "src/jsx/jsx{,-dev}-runtime.ts",
-    "src/checks/unseen.ts"
+    "src/checks/unseen.ts",
+    "open/repo/**/*.test.ts",
+    "open/repo/tools/*.ts",
+    "open/*.test.ts"
   ],
-  "project": ["{src,open,functions,live,checks,mirror,tools}/**/*.{ts,tsx,mjs}", "src/**/*.css"],
+  "project": ["{src,open,functions,live,checks,mirror,tools}/**/*.{ts,tsx,mjs,js}", "src/**/*.css"],
   "ignoreBinaries": ["ffmpeg"],
-  "ignoreDependencies": ["@swc/core", "@biomejs/biome", "dependency-cruiser", "knip"],
+  "ignoreDependencies": ["@swc/core", "@biomejs/biome", "dependency-cruiser"],
   "ignoreUnresolved": ["@/jsx"]
 }

@@ -1,4 +1,9 @@
-import sys, pathlib, pycolmap, shutil, numpy as np
+import pathlib
+import shutil
+import sys
+
+import numpy as np
+import pycolmap
 from PIL import Image
 
 t, model = sys.argv[1:]

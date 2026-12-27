@@ -1,5 +1,15 @@
-import collections, json, pickle, sys, time
-import streets as S, marks, drives, network, walks, strips
+import collections
+import json
+import pickle
+import sys
+import time
+
+import drives
+import marks
+import network
+import streets as S
+import strips
+import walks
 from land import HERE
 
 STEPS = ("net", "lanes", "ground", "marks", "rides", "drives", "export", "walks", "strips")
@@ -64,7 +74,12 @@ def main(steps):
             dict(collections.Counter(control.values())),
         )
     if "rides" in steps:
-        import functools, ends, roads, yards
+        import functools
+
+        import ends
+        import roads
+
+        import yards
 
         say(*yards.built(roads.mapped))
         around = functools.lru_cache(None)(lambda i, j: ends.whole(roads.wide(i, j, 1, roads.mapped)))

@@ -1,5 +1,10 @@
-import json, pathlib, sys, time
-import numpy as np, pycolmap
+import json
+import pathlib
+import sys
+import time
+
+import numpy as np
+import pycolmap
 from PIL import Image
 
 home = pathlib.Path(sys.argv[1])

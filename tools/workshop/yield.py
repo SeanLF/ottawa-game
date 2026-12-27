@@ -1,6 +1,13 @@
 """Keeps Sean's own window smooth: closes test slots while it stutters, and lets test browsers give way to it. Opens the slots again when it is smooth or idle."""
 
-import datetime, fcntl, json, os, statistics, subprocess, threading, time
+import datetime
+import fcntl
+import json
+import os
+import statistics
+import subprocess
+import threading
+import time
 
 home = "/Users/sean/Developer/ottawa-workshop"
 order = ["browser-3", "browser-2"]
@@ -13,7 +20,7 @@ def frames():
         f.seek(0, 2)
         f.seek(max(0, f.tell() - 60000))
         lines = f.read().decode(errors="ignore").splitlines()[1:]
-    now, found = datetime.datetime.now(datetime.timezone.utc), []
+    now, found = datetime.datetime.now(datetime.UTC), []
     for line in lines:
         try:
             d = json.loads(line)

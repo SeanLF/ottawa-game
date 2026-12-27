@@ -1,4 +1,8 @@
-import pathlib, re, sys, urllib.request
+import pathlib
+import re
+import sys
+import urllib.request
+
 import numpy as np
 from laspy import CopcReader
 from laspy.copc import Bounds

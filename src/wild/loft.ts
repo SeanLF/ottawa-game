@@ -3,7 +3,7 @@ import table from "./shapes.json" with { type: "json" };
 type Row = readonly number[];
 type V3 = [number, number, number];
 export type Kind = keyof typeof table;
-export interface Wing {
+interface Wing {
   at: V3;
   half: number;
   chord: Row[];
@@ -18,7 +18,7 @@ export interface Neck {
   rings: Row[];
 }
 /** `beat`: when the right and the left one step, as a part of the round of 6.28. Fore legs rise with the body when it sits up. */
-export interface Leg {
+interface Leg {
   hip: [number, number];
   side: number;
   beat: [number, number];
@@ -26,7 +26,7 @@ export interface Leg {
   rings: Row[];
   foot: Row[];
 }
-export interface Ears {
+interface Ears {
   at: V3;
   tall: number;
   wide: number;
@@ -447,7 +447,7 @@ export const loft = (kind: Kind, g: Grain, upright: Row, tailUp: Row = [0, 0, 0]
 };
 /** Where along the picture a ring lies: a third for the body, a quarter for the neck, the rest for the head, whose eyes and cheeks need it most. */
 export const BANDS = { tail: 0.18, body: 0.4, neck: 0.62 };
-export const uOf = (kind: Kind, part: number, s: number): number => {
+const uOf = (kind: Kind, part: number, s: number): number => {
   const { body, neck, head, tail } = shapes[kind],
     whole = longOf(neck),
     a = body[0][0],

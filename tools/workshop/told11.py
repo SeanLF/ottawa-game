@@ -1,14 +1,19 @@
 """The announcers' recordings and their words -> the game: feats.json, told.json and the clips."""
 
-import json, re, subprocess, sys, os
+import json
+import os
+import re
+import subprocess
+import sys
 
 W = "/Users/sean/Developer/ottawa-workshop/"
 B = W + "bank/told11/"
 S = W + "lanes/lead/src/"
 O = W + "lanes/lead/public/sounds/"
 sys.path.insert(0, B + "all")
-from write import L, strip
 from concurrent.futures import ThreadPoolExecutor as P
+
+from write import L, strip
 
 NEW = {  # what is not in the list yet: group, symbol, how rare, when
     "caught-again": ("Trouble", "caught", "common", {"event": "caught", "count": 2}),

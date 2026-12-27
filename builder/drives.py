@@ -1,6 +1,13 @@
-import json, math, functools, collections, pickle, numpy as np, shapely
-from scipy.spatial import cKDTree
+import collections
+import functools
+import json
+import math
+import pickle
+
+import numpy as np
+import shapely
 from land import DATA, HERE, local
+from scipy.spatial import cKDTree
 
 REACH = 2900
 FILE = HERE / "cache/st1_drives.json"
@@ -173,7 +180,7 @@ def merged(out, ids, trims):
                 r.setdefault("cuts", []).append((r["lo"] + s * whole / max(lines[o].length, 0.1), n))
                 trims[n] += [3.0, 3.0]
             q = out[m][0]
-            was = q["ends"][em]
+            q["ends"][em]
             q["ends"] = [last[1] if k == em else e for k, e in enumerate(q["ends"])]
             q["halts"], q["turns"] = (
                 [None if k == em else h for k, h in enumerate(q[key])] for key in ("halts", "turns")

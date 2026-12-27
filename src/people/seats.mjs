@@ -1,5 +1,5 @@
 import { readFileSync, writeFileSync } from "node:fs";
-import { Euler, Vector3 } from "three";
+import { Euler } from "three";
 import frame from "./bikes.json" with { type: "json" };
 import { bodyOf, half, keptOf, skullOf } from "./body.mjs";
 import { cell, skeleton, STOP } from "./pose.ts";

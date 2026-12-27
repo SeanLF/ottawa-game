@@ -1,6 +1,8 @@
-import json, shutil, sys
+import json
+import shutil
+
 import numpy as np
-from folk import AX, P, PAGE, matrix, whole
+from folk import AX, PAGE, P, matrix, whole
 
 HERE, WHO, NAME = __import__("pathlib").Path(__file__).parent, "Male_Adult_08", "me"
 ACTS = {
@@ -38,7 +40,7 @@ def main():
     turn = matrix([p[3:7] for p in b["poses"]])
     rr, rt = whole(parents, turn, place)
     at, hips = names.index, names.index("pelvis")
-    foot, table, acts = {}, [], {}
+    _foot, table, acts = {}, [], {}
 
     def cells(r, t):
         m = r @ np.swapaxes(rr, 1, 2)

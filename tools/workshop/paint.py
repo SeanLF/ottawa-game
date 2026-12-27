@@ -1,6 +1,14 @@
-import sys, json, math, time, pathlib, base64, io, numpy as np, torch
-from scipy.ndimage import distance_transform_edt
+import base64
+import io
+import json
+import pathlib
+import sys
+import time
+
+import numpy as np
+import torch
 from PIL import Image
+from scipy.ndimage import distance_transform_edt
 
 t0 = time.time()
 d = pathlib.Path(sys.argv[1])

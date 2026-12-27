@@ -1,4 +1,8 @@
-import json, pathlib, signal, sys
+import json
+import pathlib
+import signal
+import sys
+
 from playwright.sync_api import sync_playwright
 
 HERE = pathlib.Path(__file__).resolve()

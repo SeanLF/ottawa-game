@@ -1,4 +1,8 @@
-import unittest, shapely, yards
+import unittest
+
+import shapely
+
+import yards
 
 L = shapely.LineString
 NONE = shapely.Polygon()

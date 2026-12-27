@@ -1,4 +1,8 @@
-import sys, pathlib, pycolmap, time
+import pathlib
+import sys
+import time
+
+import pycolmap
 
 d = pathlib.Path(sys.argv[1])
 t = time.time()

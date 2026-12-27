@@ -1,6 +1,8 @@
 """Outlines of the animals for tenasco.mjs, traced by eye from photos by zzptichka (Fotoshi, CC BY 4.0), in points of the pictures. Writes tenasco.json. usage: python tenasco.py"""
 
-import json, math, pathlib
+import json
+import math
+import pathlib
 
 
 def shrunk(ring, about, sx, sy):

@@ -1,6 +1,13 @@
-import collections, json, math, numpy as np, shapely
-from land import HERE, local, world
-import bridges, drawn, osm, place
+import collections
+import math
+
+import numpy as np
+import osm
+import place
+import shapely
+from land import local, world
+
+import drawn
 
 SIGNALS = 26.0
 WIDE = 15.0

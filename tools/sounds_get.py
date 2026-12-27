@@ -1,7 +1,10 @@
-import sys, os, time, urllib.request, json
+import os
+import sys
+import time
+import urllib.request
 
 sys.path.append("/Users/sean/Developer/ottawa-workshop/bank/sounds")
-from find import rows, lic
+from find import lic, rows
 
 O = "/Users/sean/Developer/ottawa-workshop/bank/better-sounds/raw/"
 have = "/Users/sean/Developer/ottawa-workshop/bank/sounds/raw/"

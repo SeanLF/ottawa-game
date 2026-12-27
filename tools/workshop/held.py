@@ -1,4 +1,7 @@
-import sys, glob, os
+import glob
+import os
+import sys
+
 from PIL import Image
 
 t, it, out = sys.argv[1:4]

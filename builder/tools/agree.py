@@ -1,4 +1,6 @@
-import fcntl, json, sys, time
+import fcntl
+import json
+import sys
 
 L = open("/Users/sean/Developer/ottawa-workshop/bank/browser-3.lock", "w")
 fcntl.flock(L, fcntl.LOCK_EX)

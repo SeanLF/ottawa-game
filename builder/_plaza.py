@@ -1,6 +1,7 @@
-import numpy as np, shapely
-from land import *
 import bridges
+import numpy as np
+import shapely
+from land import world
 
 B, G, T = bridges.cover()
 for k, b in enumerate(B):

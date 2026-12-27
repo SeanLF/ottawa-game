@@ -1,6 +1,15 @@
-import base64, io, json, math, pickle, sys, numpy as np, cv2, shapely
+import base64
+import json
+import math
+import pickle
+import sys
+
+import cv2
+import numpy as np
+import shapely
+from home import HERE
+from land import CELL, local, world
 from scipy.ndimage import map_coordinates
-from land import *
 
 R = 8
 LIMIT = {
@@ -108,7 +117,6 @@ def worst(v, at, n=5):
 
 
 def shops():
-    from walks import PULL
 
     out = []
     for f in json.loads((HERE / "cache/ov_place.geojson").read_text())["features"]:
@@ -143,7 +151,9 @@ def decks(N):
 
 
 def paths(new):
-    import drives, runpy
+    import runpy
+
+    import drives
 
     return json.loads(drives.drives() if new else runpy.run_path(str(HERE / "cache/st1_drives_old.py"))["drives"]())
 
@@ -233,7 +243,7 @@ def report(C, N, new, name):
     )
     S = shops()
     wide = []
-    W = N["walks"] if not new else None
+    N["walks"] if not new else None
     B = [p for _, p, _ in world()[0]]
     near = S.query(at)[0] < 16
     for s in (0, 1):

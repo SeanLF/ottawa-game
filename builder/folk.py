@@ -1,5 +1,8 @@
-import json, pathlib, sys, numpy as np
+import json
+import pathlib
 from concurrent.futures import ProcessPoolExecutor
+
+import numpy as np
 from PIL import Image
 
 P = pathlib.Path("/Users/sean/Developer/ottawa-workshop/source/build/unreal/people")

@@ -1,6 +1,5 @@
 import { Document, NodeIO } from "@gltf-transform/core";
 import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
-import { meshopt } from "@gltf-transform/functions";
 import { MeshoptEncoder, MeshoptSimplifier as S } from "meshoptimizer";
 import { readFileSync } from "node:fs";
 const [from, to] = process.argv.slice(2),

@@ -1,6 +1,18 @@
-import collections, functools, json, math, sys, time, zlib, numpy as np, shapely
-from land import HERE, ROOT, local, rings, world
-import bridges, drawn, walks
+import collections
+import functools
+import json
+import math
+import sys
+import time
+import zlib
+
+import bridges
+import numpy as np
+import shapely
+import walks
+from land import HERE, local, rings, world
+
+import drawn
 
 MORE = {
     "highway": ("stop", "give_way", "speed_display"),

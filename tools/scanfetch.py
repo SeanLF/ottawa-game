@@ -1,6 +1,10 @@
 """Ground and crowns of Parliament Hill out of the open laser scan of Ottawa-Gatineau 2020 (NRCan CanElevation, Open Government Licence - Canada). python -I scanfetch.py <new folder>"""
 
-import json, pathlib, sys, numpy as np
+import json
+import pathlib
+import sys
+
+import numpy as np
 from laspy import Bounds, CopcReader
 
 HOME = "https://canelevation-lidar-point-clouds.s3.ca-central-1.amazonaws.com/pointclouds_nuagespoints/VILLE_OTTAWA/Ottawa_Gatineau_2020/"

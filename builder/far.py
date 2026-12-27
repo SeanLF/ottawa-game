@@ -1,4 +1,12 @@
-import sys, time, math, json, gzip, pathlib, re, numpy as np
+import gzip
+import json
+import math
+import pathlib
+import re
+import sys
+import time
+
+import numpy as np
 
 KEEP = pathlib.Path(__file__).parent / "cache/far"
 OUT = pathlib.Path(__file__).parent / "page/models/far"
@@ -15,9 +23,11 @@ def fetch(kind):
     f = KEEP / f"{kind}.parquet"
     if f.exists():
         return f
-    import pyarrow.dataset as ds, pyarrow.compute as pc, pyarrow.parquet as pq
+    import pyarrow.compute as pc
+    import pyarrow.dataset as ds
+    import pyarrow.parquet as pq
+    from land import MX, MY, back
     from overturemaps import core
-    from land import back, MX, MY
 
     c = [back.transform(MX + x, MY + y) for x in (-MID, MID) for y in (-MID, MID)]
     box = (min(p[0] for p in c), min(p[1] for p in c), max(p[0] for p in c), max(p[1] for p in c))
@@ -49,7 +59,7 @@ PHOTOS = {"near": (NEAR, 1536, 2), "mid": (MID, 2048, 1), "wide": (49152, 1024, 
 
 def photo(name):
     import cv2
-    from land import get, MX, MY
+    from land import MX, MY, get
 
     half, px, cut = PHOTOS[name]
     f = KEEP / f"photo_{name}.png"
@@ -98,7 +108,8 @@ def spent():
 
 def relay(url, ready):
     """Stands between GDAL and the lidar server: writes down every byte before it is fetched and refuses to pass the limit."""
-    import urllib.request, threading
+    import threading
+    import urllib.request
     from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
     one = threading.Lock()
@@ -159,9 +170,12 @@ AGENT = {"User-Agent": "map-sketch/1.0"}
 
 def lidar(kind, half=10240):
     """Fetches the 8 m overview block by block: every block once, saved at once, so a stop loses nothing."""
-    import rasterio, rasterio.warp, multiprocessing as mp
-    from rasterio.windows import Window
+    import multiprocessing as mp
+
+    import rasterio
+    import rasterio.warp
     from land import MX, MY
+    from rasterio.windows import Window
 
     home = KEEP / kind
     home.mkdir(exist_ok=True)
@@ -199,7 +213,9 @@ def lidar(kind, half=10240):
 
 
 def grids():
-    import cv2, re
+    import re
+
+    import cv2
     from scipy.ndimage import distance_transform_edt
 
     k = re.compile(r"h_(-?\d+)_(-?\d+)$")
@@ -258,8 +274,9 @@ def ground():
 
 
 def shapes(kind, keep):
-    import pyarrow.parquet as pq, shapely
-    from land import to, MX, MY
+    import pyarrow.parquet as pq
+    import shapely
+    from land import MX, MY, to
 
     t = pq.read_table(fetch(kind))
     g = shapely.from_wkb(t["geometry"].to_numpy(zero_copy_only=False))
@@ -312,8 +329,8 @@ def mask(W, L, half, n):
 def surface(half, step):
     """The lidar's top surface on our own grid, read from the saved blocks."""
     import cv2
-    from pyproj import Transformer
     from land import MX, MY
+    from pyproj import Transformer
 
     a, x0, y0, w = json.loads((KEEP / "dsm/grid.json").read_text())
     B = {tuple(map(int, f.stem.split("_"))): np.load(f) for f in (KEEP / "dsm").glob("*_*.npy")}
@@ -376,7 +393,9 @@ def ground_at(half, step):
 
 def own_trees(half, step):
     """Trees of the near blocks as discs, so that far and near trees stand in the same places."""
-    import cv2, base64
+    import base64
+
+    import cv2
 
     f = newest()
     n = int(2 * half / step)
@@ -413,7 +432,8 @@ LEVELS = (0, 60, 110, 155, 200, 245)
 
 def growth(half, step):
     """Tree height on a fine grid, where nothing may grow, and where that is known."""
-    import cv2, shapely
+    import cv2
+    import shapely
 
     n = int(2 * half / step)
     high = surface(half, step) - ground_at(half, step)
@@ -452,7 +472,8 @@ def growth(half, step):
 
 def canopy():
     """One byte per 12 m: 0 where nothing may grow, 60 open land, then four heights of trees."""
-    import cv2, airport
+    import airport
+    import cv2
     from PIL import Image
 
     tree, shut, known, rgb = growth(MID, 4)
@@ -588,7 +609,7 @@ def largest(m):
 def boxes(rings, most=7, plain=False):
     import cv2
 
-    P = np.vstack(rings)
+    np.vstack(rings)
     e = np.vstack([np.diff(r, axis=0) for r in rings])
     l = np.hypot(*e.T)
     turn = np.angle(np.sum(l * np.exp(4j * np.arctan2(e[:, 1], e[:, 0])))) / 4

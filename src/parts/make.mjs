@@ -68,7 +68,7 @@ import { nature, queens } from "./nature.mjs";
 import { refuge, WALLS as REFUGE } from "./refuge.mjs";
 import { BASE, garage } from "./garage.mjs";
 import { folly, PLACE as FOLLY_PLACE, WALLS as FOLLY_WALLS } from "./folly.mjs";
-import { welcome, WALLS as WELCOME_WALLS, DECKS as WELCOME_DECKS, FREE as WELCOME_FREE } from "./welcome.mjs";
+import { welcome, WALLS as WELCOME_WALLS, DECKS as WELCOME_DECKS } from "./welcome.mjs";
 import { maman } from "./maman.mjs";
 import { FOOT, FRAME, registry, RING as OFFICE } from "./registry.mjs";
 import { rideau, RINGS as WINGS } from "./rideau.mjs";

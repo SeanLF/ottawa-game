@@ -1,9 +1,10 @@
 import sys
 
 sys.path[:0] = ["grow", "tools/block"]
-import cv2, numpy as np
-from scipy.spatial import cKDTree
+import cv2
+import numpy as np
 from rule import K, R, at, flat, high, home, level, mid, names, t, wide
+from scipy.spatial import cKDTree
 
 run, out = sys.argv[2], sys.argv[3]
 raw = open(home / "runs" / run / "splat.ply", "rb").read()

@@ -1,7 +1,11 @@
-import os, pathlib, sys, time
+import os
+import pathlib
+import sys
+import time
 
 os.environ.update(HF_HOME="/Users/sean/Developer/ottawa-workshop/models", HF_HUB_OFFLINE="1")
-import numpy as np, torch
+import numpy as np
+import torch
 from PIL import Image
 from transformers import SegformerForSemanticSegmentation
 

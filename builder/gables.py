@@ -3,7 +3,13 @@
 sh py.sh gables.py <out.json> [data server]      rows [x, y, picture]: the middle of the wall's foot; the page looks the wall up again by that place.
 """
 
-import base64, io, json, pathlib, sys, urllib.request
+import base64
+import io
+import json
+import pathlib
+import sys
+import urllib.request
+
 import numpy as np
 from PIL import Image
 
@@ -19,7 +25,7 @@ def low(h):
 
 
 def city(server):
-    solid, paved, walls, trees, sills = np.zeros((SIDE, SIDE), bool), np.full((SIDE, SIDE), -8.0, "f4"), [], [], []
+    solid, paved, walls, trees, _sills = np.zeros((SIDE, SIDE), bool), np.full((SIDE, SIDE), -8.0, "f4"), [], [], []
     for i in range(-REACH, REACH):
         for j in range(-REACH, REACH):
             d = json.load(urllib.request.urlopen(f"{server}/tile/{i}/{j}"))

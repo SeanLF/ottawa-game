@@ -1,9 +1,16 @@
-import json, functools, os, numpy as np, shapely, shapely.ops
-from scipy.ndimage import percentile_filter, gaussian_filter, distance_transform_edt, median_filter
+import functools
+import json
+import os
+
+import land
+import numpy as np
+import shapely
+import shapely.ops
+from home import HERE
+from land import CHUNK, PAD, heights, local, rings
+from scipy.ndimage import distance_transform_edt, gaussian_filter, median_filter, percentile_filter
 from scipy.signal import find_peaks
 from scipy.spatial import cKDTree
-import land
-from land import *
 from shapes import fill
 
 KINDS = (
@@ -1020,7 +1027,8 @@ def served():
 
 
 if __name__ == "__main__":
-    import sys, time
+    import sys
+    import time
 
     if sys.argv[1:2] == ["mend"]:
         d = json.loads((HERE / sys.argv[2]).read_bytes())

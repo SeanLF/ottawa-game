@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { loft, lots, pick, Piece, rod, slab, soft } from "./kit.mjs";
-import { bay, cushion, goods, jar, leaf, legs, stack } from "./pieces.mjs";
+import { cushion, jar, leaf, legs, stack } from "./pieces.mjs";
 
 const Q = Math.PI / 2,
   DARK = "#3b2c20",

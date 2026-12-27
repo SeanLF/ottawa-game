@@ -1,5 +1,3 @@
-import re
-
 src = open("tile.py").read()
 a = src.index("    mine=[(o,p,t) for o,p,t in near if")
 body = (
@@ -8,7 +6,6 @@ body = (
 )
 ns = {}
 exec(compile(body, "tile_dbg", "exec"), ns)
-import numpy as np
 
 d = ns["build"](1, 3)
 print("M", d["M"], "x0", d["x0"], d["y0"])

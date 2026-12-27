@@ -1,8 +1,16 @@
-import sys, json, math, time, pathlib, numpy as np, cv2, shapely
-from scipy.optimize import least_squares
-from scipy.ndimage import distance_transform_edt, gaussian_filter, median_filter
-from scipy.spatial.transform import Rotation as Ro
+import json
+import math
+import pathlib
+import sys
+import time
+
+import cv2
+import numpy as np
+import shapely
 from pyproj import Transformer
+from scipy.ndimage import distance_transform_edt, gaussian_filter, median_filter
+from scipy.optimize import least_squares
+from scipy.spatial.transform import Rotation as Ro
 
 t0 = time.time()
 d = pathlib.Path(sys.argv[1])

@@ -1,8 +1,13 @@
 """The beaches of both cities and every volleyball net: the sand and its name from OpenStreetMap, the waterline from the water that the page draws. A lifeguard's chair and nets that no map places are marked as a guess."""
 
-import json, math, numpy as np, shapely
+import json
+import math
+
+import numpy as np
+import shapely
 from region import KEEP
 from squares import flat, shapes
+
 from far import OUT
 
 NAME = "beaches-1.json"

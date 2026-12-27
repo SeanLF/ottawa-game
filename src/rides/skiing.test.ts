@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { type Motion, parked, roll, rows } from "../player/move.ts";
 import { act, between, type Gear } from "./skiing.ts";

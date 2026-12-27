@@ -1,6 +1,8 @@
-import functools, numpy as np, shapely
+import numpy as np
+import roads
+import shapely
+import things
 from land import world
-import roads, things
 
 SOFT = {"footway", "path", "cycleway", "steps", "pedestrian", "corridor", "elevator"}
 USUAL = {"motorway": 3, "trunk": 3, "primary": 3, "secondary": 3, "tertiary": 2, "service": 1.4}

@@ -1,6 +1,14 @@
-import json, math, os, pathlib, sys
-import cv2, numpy as np, shapely
+import json
+import math
+import os
+import pathlib
+import sys
+
+import cv2
+import numpy as np
+import shapely
 from land import local
+
 from rinks import CELL, around, look
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -341,7 +349,6 @@ def main(osm, city, fences, out):
         groups.append(g)
     yards = []
     lines_ = {}
-    gone = []
     for g in groups:
         courts = [tennis[k] for k in g]
         x, y = np.mean([c[:2] for c in courts], 0)

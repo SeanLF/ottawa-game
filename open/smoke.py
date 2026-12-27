@@ -1,6 +1,7 @@
 """Opens the packed page in the engine of Safari: it has to start, open its menu and draw its icons, without an error."""
 
 import sys
+
 from playwright.sync_api import sync_playwright
 
 bad = []

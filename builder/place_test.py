@@ -1,4 +1,9 @@
-import math, pytest, shapely, check_furniture, place
+import math
+
+import check_furniture
+import place
+import pytest
+import shapely
 
 LOST = pytest.mark.xfail(
     raises=FileNotFoundError,

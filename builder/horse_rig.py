@@ -1,5 +1,7 @@
-import json, struct
+import json
+import struct
 from pathlib import Path
+
 import numpy as np
 
 SRC = Path("/Users/sean/Developer/ottawa-workshop/source/things/elk/8451f03c.glb")
@@ -136,7 +138,6 @@ def rigid(a, b, w):
 def fitted(shapes, joints, rounds=9):
     """Skinning decomposition: rigid bones to the points they hold, then at most three weights a point, and again."""
     from scipy.optimize import nnls
-    from scipy.sparse import coo_matrix, diags
 
     rest = shapes[0]
     n = len(rest)
@@ -243,7 +244,8 @@ def rig():
 
 
 if __name__ == "__main__":
-    import pickle, sys
+    import pickle
+    import sys
 
     r = rig()
     pickle.dump(r, open(sys.argv[1], "wb"))

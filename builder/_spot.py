@@ -1,6 +1,13 @@
-import json, base64, sys, numpy as np, tile, re
-from land import *
+import base64
+import json
+import re
+import sys
+
 import bridges
+import numpy as np
+import tile
+from home import HERE
+from land import CELL
 
 V = re.search(r"cache/(t\d+)_", open(tile.__file__).read())[1]
 x, y = map(float, sys.argv[1:3])

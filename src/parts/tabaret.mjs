@@ -3,7 +3,6 @@
  * Points are [out, along]: metres in front of the main portico, and along the front from the south to the north.
  */
 import { column, cornices, front, frameOf, pen, sidesOf } from "./classic.mjs";
-import { cross, unit } from "./sheet.mjs";
 
 const STONE = [0.47, 0.425, 0.35],
   BASE = [0.4, 0.395, 0.38],

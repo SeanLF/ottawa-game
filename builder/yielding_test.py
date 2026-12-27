@@ -1,4 +1,5 @@
-import numpy as np, shapely
+import numpy as np
+import shapely
 from streets import yielding
 
 

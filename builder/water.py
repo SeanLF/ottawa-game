@@ -1,9 +1,17 @@
-import json, functools, os, numpy as np, shapely, shapely.ops
+import functools
+import json
+import os
 from types import SimpleNamespace as Bag
-from land import *
-from bridges import sample, feet as cover
-from shapes import fill
+
+import numpy as np
+import shapely
+import shapely.ops
+from bridges import feet as cover
+from bridges import sample
+from home import HERE
+from land import CELL, local, world
 from scipy.ndimage import binary_propagation, distance_transform_edt, gaussian_filter1d, label, median_filter
+from shapes import fill
 
 REACH = 2500
 RULES = json.loads((HERE / "water.json").read_text())
@@ -163,7 +171,7 @@ def make():
             weirs.append([*a, *b, -ux, -uy, round(hi, 2), round(lo, 2), x, y])
     rest = whole.difference(shapely.unary_union(cuts))
     pieces = []
-    head = stand(F[0].walls, 0.0)[-1] if F else None
+    stand(F[0].walls, 0.0)[-1] if F else None
     zone = lines.buffer(RULES["wall"]["reach"])
     todo = [(q, True) for q in getattr(rest, "geoms", [rest]) if q.area >= 4]
     for q, first in todo:
@@ -357,7 +365,7 @@ def heights_of(c, n, lev, sort):
 def runs():
     w = water()
     out = []
-    f = w.flights[0] if w.flights else None
+    w.flights[0] if w.flights else None
     for q, v in zip(w.Q, w.V):
         for hole, ring in enumerate((q.exterior, *q.interiors)):
             if not ring.intersects(w.canal):
@@ -539,7 +547,6 @@ def pool(cell):
     w = water()
     at, tri = [], []
     n = 0
-    lines = w.lines
     for k in w.tree.query(cell.buffer(2), predicate="intersects"):
         whole = w.Q[k]
         soft = not whole.representative_point().within(w.canal) or whole.area > 1e6
@@ -722,7 +729,9 @@ def standing(trees, i, j):
 
 
 def gaps(code, i, j):
-    import base64, bushes
+    import base64
+
+    import bushes
 
     rows = bushes.read(code)
     open_ = kept(i, j)

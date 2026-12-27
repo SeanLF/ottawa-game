@@ -1,7 +1,12 @@
-import functools, pathlib, sys, time, types
+import functools
+import pathlib
+import sys
+import time
+import types
 
 sys.path[:0] = ["tools/da3/repo/src", "tools/block"]
-import numpy as np, torch
+import numpy as np
+import torch
 
 torch.jit.script = getattr(torch.jit, "script", lambda f: f)
 from PIL import Image

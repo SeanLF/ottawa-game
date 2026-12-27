@@ -1,7 +1,11 @@
-import json, pathlib, sys
+import json
+import pathlib
+import sys
 
 sys.path[:0] = ["grow", "tools/block"]
-import cv2, numpy as np, pycolmap, shapely
+import cv2
+import numpy as np
+import pycolmap
 from gentle import Gentle
 from rule import F, fronts, ground, level
 

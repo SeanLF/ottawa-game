@@ -1,4 +1,8 @@
-import json, math, pathlib, numpy as np, pycolmap
+import json
+import pathlib
+
+import numpy as np
+import pycolmap
 
 W = pathlib.Path("winter")
 pos = {p[0]: p for p in json.load(open(W / "pos.json"))}

@@ -1,5 +1,10 @@
-import collections, os, subprocess, sys, time
+import collections
+import os
+import subprocess
+import sys
+import time
 from concurrent.futures import ProcessPoolExecutor
+
 import tile
 
 

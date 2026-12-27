@@ -1,12 +1,14 @@
-import functools, itertools, json, math, sys
-
-import numpy as np
-import shapely
-from shapely.geometry import LineString, MultiPolygon, Point, Polygon
-from shapely.ops import linemerge, polylabel, unary_union
+import functools
+import itertools
+import json
+import math
+import sys
 
 import indoor
+import numpy as np
 from land import world
+from shapely.geometry import LineString, MultiPolygon, Point, Polygon
+from shapely.ops import linemerge, polylabel, unary_union
 
 CLOSED = {"back", "toilets", "empty"}
 STREETS = {"street"}
