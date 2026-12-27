@@ -1,3 +1,4 @@
+import { BLADE_IDS } from "../contracts/hand.ts";
 import { z } from "zod";
 import { type GunId, isGun } from "../games/zombies/guns.ts";
 import raw from "./blades.json" with { type: "json" };
@@ -24,9 +25,7 @@ const row = z.strictObject({
   low: z.strictObject({ from: amount, reaches: amount, wide: amount, every: amount }).optional(),
 });
 export type Blade = z.infer<typeof row>;
-export const blades = z
-  .strictObject({ bat: row, sword: row, axe: row, pike: row, spade: row, glow: row, lance: row })
-  .parse(raw);
+export const blades = z.record(z.enum(BLADE_IDS), row).parse(raw);
 export type BladeId = keyof typeof blades;
 export const BLADES = Object.keys(blades) as BladeId[];
 export const isBlade = (id: string): id is BladeId => id in blades;

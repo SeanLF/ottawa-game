@@ -44,7 +44,7 @@ import { lips } from "../under/brink";
 import { flight } from "../draw/reach";
 import { cut, upright } from "../under/dig";
 import { facet } from "../bridge/drape";
-import { pool, type Wet } from "../player/wet.ts";
+import { pool, type WaterKind, type Wet } from "../player/wet.ts";
 import { pondAt, skateway } from "../water/skateway";
 import { water } from "../water/water";
 import { ASHLAR } from "../water/kinds";
@@ -80,6 +80,7 @@ export interface Block {
   posts: (Post & { dream: boolean; live?: () => boolean })[];
   tracks?: Float32Array;
   wet?: Wet;
+  waterKind?: (x: number, y: number) => WaterKind | null;
   things: Float32Array;
   feet: Float32Array;
   air: { value: THREE.Texture };
@@ -624,6 +625,7 @@ export const raise = async (
     posts,
     tracks,
     wet: wetIn(pond),
+    waterKind: pond.kind,
     things,
     unlaid,
     ground: G,

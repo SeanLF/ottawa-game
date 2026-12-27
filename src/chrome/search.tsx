@@ -1,5 +1,5 @@
 import { cityOf } from "../cities/city";
-import { local } from "../shell/words.ts";
+import { local } from "../core/words.ts";
 import { world as city } from "../core/world";
 import { cn } from "cn";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
@@ -27,11 +27,13 @@ import {
   CommandShortcut,
 } from "./ui/command";
 import { Skeleton } from "./ui/skeleton";
-import { say } from "../shell/words.ts";
-import { type Link, NAMES, type Tab, TABS } from "./tabs.ts";
+import { say } from "../core/words.ts";
+import { type Link, type Tab, TABS } from "../contracts/tabs.ts";
+import { NAMES } from "./tabs.ts";
 import { useSeen } from "./seen.ts";
 import { Button } from "./ui/button";
-import { see, show, useView } from "./view";
+import { see, show } from "../core/view.ts";
+import { useView } from "./view";
 
 const metres = local((locale) => new Intl.NumberFormat(locale, { style: "unit", unit: "meter" })),
   kilometres = local(

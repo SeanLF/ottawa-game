@@ -1,14 +1,14 @@
 import { cityOf } from "../cities/city";
 import { z } from "zod";
-import { see } from "../chrome/view";
-import { post } from "../chrome/toasts.ts";
+import { see } from "../core/view.ts";
+import { post } from "../core/toasts.ts";
 import { on } from "../events/on.ts";
 import { world } from "../core/world";
-import { cap } from "../chrome/glyphs";
+import { cap } from "../controls/caps.ts";
 import { glyphs, keyOn } from "../controls/family.ts";
 import { onHappen } from "../core/happens.ts";
 import { driving, driftHint } from "../rides/drift.ts";
-import { say } from "../shell/words.ts";
+import { say } from "../core/words.ts";
 import hints from "./hints.json";
 import { line } from "./rules.ts";
 

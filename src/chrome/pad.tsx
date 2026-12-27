@@ -1,8 +1,10 @@
 import { cn } from "cn";
 import { useId, useRef } from "react";
-import { input, type PadKey } from "../core/controls";
-import { type Family, isPadKey } from "../controls/family.ts";
-import type { Way } from "./guide.ts";
+import { input } from "../core/controls";
+import type { PadKey } from "../contracts/controls.ts";
+import type { Family } from "../contracts/controls.ts";
+import { isPadKey } from "../controls/family.ts";
+import type { Way } from "../contracts/hint.ts";
 import { padOf, type Part, partOf, RISE } from "./pads.ts";
 import { useFrame, useView } from "./view";
 

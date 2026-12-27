@@ -3,7 +3,8 @@ import { useEffect } from "react";
 import { input } from "../core/controls";
 import { Cue } from "./glyphs";
 import { ToggleGroup, ToggleGroupItem } from "./ui/toggle-group";
-import { show, useView } from "./view";
+import { show } from "../core/view.ts";
+import { useView } from "./view";
 
 export const Levels = ({ className }: { className?: string }) => {
   const floor = useView("floor"),

@@ -1,7 +1,8 @@
 import { cn } from "cn";
 import type { ComponentProps, ReactNode } from "react";
 import { keyOn } from "../controls/family.ts";
-import { cap, PadGlyph, Shown } from "./glyphs";
+import { cap } from "../controls/caps.ts";
+import { PadGlyph, Shown } from "./glyphs";
 import { Button } from "./ui/button";
 import { Kbd } from "./ui/kbd";
 import { useView } from "./view";

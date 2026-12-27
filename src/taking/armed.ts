@@ -2,7 +2,7 @@ import { sneezes } from "../player/powers";
 import type { Inside } from "../inside";
 import { chosen, tiny, young } from "../you/who";
 import { alarm } from "../traffic/alarm.ts";
-import { note, see, show } from "../chrome/view";
+import { note, see, show } from "../core/view.ts";
 import { input } from "../core/controls";
 import { carried } from "../controls/latch.ts";
 import { me, uni } from "../core/core";
@@ -12,6 +12,7 @@ import { happen } from "../core/happens.ts";
 import { register } from "../games/register.ts";
 import { grazed, mayHit, through } from "../games/zombies/bystander.ts";
 import type { Blow, Body, Part } from "../games/zombies/gun.ts";
+import { headOf } from "../games/zombies/head.ts";
 import { type ArmId, isArm, isBlade } from "../melee/blades.ts";
 import { marks } from "../games/zombies/marks";
 import { noise } from "../games/zombies/noise.ts";
@@ -304,8 +305,10 @@ export const armed = (
       return;
     }
     const mountie = law.is(p),
+      head = headOf(part, blow, grave() || crowd.child(p) || crowd.quiet(p) ? null : mountie ? "officer" : "person"),
       flat = Math.hypot(way.x, way.y) || 1,
       hard = Math.min(3, push) * THROWS;
+    if (head) happen("head", head);
     if (push > 1)
       flung.set(p, {
         vx: (way.x / flat) * hard,

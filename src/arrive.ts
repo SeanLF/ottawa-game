@@ -1,4 +1,6 @@
+import "./page/words.ts";
 import "./cover";
+import "./chrome/ease.ts";
 import { handheld } from "./detail/settings";
 import { TITLE } from "./saves";
 import { arrive } from "./shell/move";

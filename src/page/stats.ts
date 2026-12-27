@@ -6,8 +6,10 @@ import { codeOf, degreesOf } from "../chrome/point.ts";
 import { running } from "./news.ts";
 import { felt } from "../player/feel";
 import { state } from "../sound/ear.ts";
-import { ease } from "../chrome/ease.ts";
-import { live, say, see, show, type StatsSize } from "../chrome/view";
+import { ease } from "../core/ease.ts";
+import { live } from "../chrome/view";
+import { say, see, show } from "../core/view.ts";
+import type { StatsSize } from "../contracts/view.ts";
 
 export interface Facts {
   blocks: number;

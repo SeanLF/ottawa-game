@@ -1,5 +1,5 @@
 import { cityOf, type Id, shows, SOLAR } from "../cities/city.ts";
-import { sounds } from "../games/sounds.ts";
+import { sounds } from "./sounds.ts";
 import rules from "./air.json" with { type: "json" };
 import { type From, type Heard, recorded } from "./recorded.ts";
 

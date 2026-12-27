@@ -1,16 +1,13 @@
 import {
   type Control,
-  controlSets,
+  type Device,
   type PadButton,
   padButtons,
   type PadKey,
   type PadStick,
   padSticks,
-  pressOf,
-  type Remapping,
-  remapping,
-  resolve,
-} from "../controls/resolve.ts";
+} from "../contracts/controls.ts";
+import { controlSets, pressOf, type Remapping, remapping, resolve } from "../controls/resolve.ts";
 import { fitted } from "../controls/console.ts";
 import { padOf } from "../controls/family.ts";
 import { type Spot, stirred, taken } from "../controls/hand.ts";
@@ -20,7 +17,6 @@ import raw from "../controls/sets.json" with { type: "json" };
 import glass from "../controls/touch.json" with { type: "json" };
 import games from "../games/games.json" with { type: "json" };
 
-export type { Control, PadKey };
 export const mouse = [
   { symbol: "cursorarrow.click", says: "Go there", how: "Click" },
   { symbol: "cursorarrow.motionlines", says: "Look around", how: "Drag" },
@@ -71,7 +67,6 @@ const own = (): Remapping => {
 const mine = own();
 export const layered = (...layers: string[]) => resolve(sets, ROOM, layers, mine);
 
-export type Device = "mouse" | "touch" | "pad";
 type Pair = [number, number];
 const down = new Set<PadKey>(),
   stale = new Set<PadButton>(),

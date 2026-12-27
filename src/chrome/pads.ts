@@ -1,5 +1,5 @@
-import type { Family } from "../controls/family.ts";
-import type { PadKey } from "../controls/resolve.ts";
+import type { Family } from "../contracts/controls.ts";
+import type { PadKey } from "../contracts/controls.ts";
 import raw from "./pads.json" with { type: "json" };
 
 export type Point = readonly [number, number];

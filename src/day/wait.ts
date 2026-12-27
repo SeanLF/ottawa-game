@@ -1,4 +1,4 @@
-import { hush, note } from "../chrome/view";
+import { hush, note } from "../core/view.ts";
 import { input } from "../core/controls";
 import { world } from "../core/world";
 import { dated, day, goesOn } from "./index";

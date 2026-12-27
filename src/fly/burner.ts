@@ -1,4 +1,4 @@
-import { sounds } from "../games/sounds.ts";
+import { sounds } from "../sound/sounds.ts";
 
 const LOUD = 0.34;
 export const burner = () => {

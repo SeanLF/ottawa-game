@@ -1,4 +1,5 @@
-import { type Control, keyName } from "../controls/resolve.ts";
+import type { Control } from "../contracts/controls.ts";
+import { keyName } from "../controls/resolve.ts";
 import raw from "./keycaps.json" with { type: "json" };
 
 interface Told {

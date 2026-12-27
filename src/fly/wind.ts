@@ -1,4 +1,4 @@
-import { sounds } from "../games/sounds.ts";
+import { sounds } from "../sound/sounds.ts";
 
 const LOUD = 0.3;
 export const wind = () => {

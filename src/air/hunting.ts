@@ -1,6 +1,6 @@
 import { among } from "../cities/city";
 import * as THREE from "three";
-import { note } from "../chrome/view";
+import { note } from "../core/view.ts";
 import { me, uni } from "../core/core";
 import type { Body } from "../games/zombies/gun.ts";
 import { HELI, helis } from "../planes/hull.ts";

@@ -5,7 +5,7 @@ import { me, uni } from "../core/core";
 import { solid } from "../fly/parts";
 import type { View } from "../games";
 import type { Body, Part } from "../games/zombies/gun.ts";
-import { sounds } from "../games/sounds";
+import { sounds } from "../sound/sounds.ts";
 import { sirens } from "../player/calls";
 import { covered as covers } from "../player/cover.ts";
 import { crouched } from "../player/crouch.ts";

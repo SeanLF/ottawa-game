@@ -26,7 +26,7 @@ import {
   type Helm,
 } from "./helm";
 import { recorded } from "../sound/recorded";
-import { sounds } from "../games/sounds";
+import { sounds } from "../sound/sounds.ts";
 import rules from "./life.json" with { type: "json" };
 import type { Place } from "./garden";
 import { rowed } from "./rowed.ts";

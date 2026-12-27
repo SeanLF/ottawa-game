@@ -1,4 +1,4 @@
-import type { sounds, Way } from "../games/sounds.ts";
+import type { sounds, Way } from "./sounds.ts";
 import { bring, clipOf, even, want, waveOf } from "./clips.ts";
 import events from "./events.json" with { type: "json" };
 import { carried } from "./mix.ts";

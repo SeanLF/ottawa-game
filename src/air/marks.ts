@@ -1,5 +1,6 @@
 import * as THREE from "three";
-import { live, say } from "../chrome/view";
+import { live } from "../chrome/view";
+import { say } from "../core/view.ts";
 import type { Point } from "./fight.ts";
 
 const RING = 0.2,

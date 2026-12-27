@@ -1,5 +1,5 @@
 import { among, cityOf } from "../cities/city";
-import { hush, note, see, show } from "../chrome/view";
+import { hush, note, see, show } from "../core/view.ts";
 import { input } from "../core/controls";
 import { me, uni } from "../core/core";
 import { answers } from "../emotes/answers";

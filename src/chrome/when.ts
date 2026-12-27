@@ -1,4 +1,4 @@
-import { local } from "../shell/words.ts";
+import { local } from "../core/words.ts";
 
 const day = local(
   (locale) => new Intl.DateTimeFormat(locale, { timeZone: "UTC", weekday: "short", month: "short", day: "numeric" }),

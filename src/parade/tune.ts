@@ -1,4 +1,4 @@
-import { sounds } from "../games/sounds.ts";
+import { sounds } from "../sound/sounds.ts";
 import { clipOf, waveOf, want } from "../sound/clips.ts";
 import { carried } from "../sound/mix.ts";
 import { type From, level } from "../sound/recorded.ts";

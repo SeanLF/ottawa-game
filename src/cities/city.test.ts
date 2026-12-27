@@ -11,20 +11,8 @@ import { callOf } from "../taking/home.ts";
 import { lineOf, type Moment } from "../taking/lines.ts";
 import lines from "../taking/lines.json" with { type: "json" };
 import { all, armOf, known } from "../wheel/slots.ts";
-import {
-  among,
-  atPoint,
-  CITIES,
-  city,
-  clockFor,
-  type Id,
-  LISTED,
-  modern,
-  pick,
-  STYLES,
-  versionOf,
-  yearOf,
-} from "./city.ts";
+import { among, atPoint, CITIES, city, clockFor, type Id, LISTED, modern, pick, versionOf, yearOf } from "./city.ts";
+import { STYLES } from "../contracts/city.ts";
 
 const NOW = new Date(2026, 0, 1);
 

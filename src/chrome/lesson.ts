@@ -20,7 +20,7 @@ import {
 } from "./guide.ts";
 import { learning } from "./learning.ts";
 import { away } from "./places";
-import { see, show } from "./view";
+import { see, show } from "../core/view.ts";
 
 const KEY = "guide",
   TRIP = 5,

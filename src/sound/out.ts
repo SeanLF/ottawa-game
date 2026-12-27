@@ -1,4 +1,4 @@
-import { ease } from "../chrome/ease.ts";
+import { ease } from "../core/ease.ts";
 
 interface Door {
   city: GainNode;

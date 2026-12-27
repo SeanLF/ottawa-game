@@ -4,9 +4,10 @@ import { type ReactNode, useEffect, useRef, useState, useSyncExternalStore } fro
 import { byId, lists, onAir, radio } from "../sound/music.ts";
 import { listening } from "../sound/out.ts";
 import { called, Frequency } from "./frequency";
-import { type Mode, MODES, shelf, type Station } from "../sound/songs.ts";
+import type { Mode, Station } from "../contracts/radio.ts";
+import { MODES, shelf } from "../sound/songs.ts";
 import { world } from "../core/world.ts";
-import { ease } from "./ease.ts";
+import { ease } from "../core/ease.ts";
 import { Cues, Sf } from "./glyphs";
 import type { Inside } from "./page";
 import { sceneOf } from "./parts";

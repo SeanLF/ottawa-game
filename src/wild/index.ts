@@ -2,7 +2,7 @@ import { pick } from "../cities/city";
 import type * as THREE from "three";
 import { alarm } from "../traffic/alarm.ts";
 import { me, uni } from "../core/core";
-import { sounds } from "../games/sounds.ts";
+import { sounds } from "../sound/sounds.ts";
 import { happen } from "../core/happens.ts";
 import { iceAt } from "../rinks/ice";
 import type { Under } from "../sound/steps.ts";

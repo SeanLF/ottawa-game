@@ -1,4 +1,4 @@
-import { post } from "../chrome/toasts.ts";
+import { post } from "../core/toasts.ts";
 import { uni } from "../core/core";
 import { eats, table } from "./rules.ts";
 import { glass } from "./state.ts";

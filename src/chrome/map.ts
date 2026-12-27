@@ -4,7 +4,8 @@ import { northOffset } from "../core/frame";
 import type { chart } from "./chart";
 import type { Plan } from "./places";
 import type { Travel } from "./travel";
-import { type MapSize, note, see, show } from "./view";
+import type { MapSize } from "../contracts/view.ts";
+import { note, see, show } from "../core/view.ts";
 import { world as playing } from "../core/world.ts";
 
 export const sized =

@@ -13,8 +13,10 @@ import { pictureOf } from "../wheel/pictures";
 import { Sf } from "./glyphs";
 import { Button } from "./ui/button";
 import { offered } from "../seats/places.ts";
-import { say } from "../shell/words.ts";
-import { type Notice, reach, see, useFrame, useView } from "./view";
+import { say } from "../core/words.ts";
+import type { Notice } from "../contracts/view.ts";
+import { reach, see } from "../core/view.ts";
+import { useFrame, useView } from "./view";
 
 const REACH = 40,
   EDGE = 1.35;

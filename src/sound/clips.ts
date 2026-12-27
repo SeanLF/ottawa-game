@@ -1,4 +1,4 @@
-import { silent } from "../games/sounds.ts";
+import { silent } from "./sounds.ts";
 import bank from "./bank.json" with { type: "json" };
 import shouts from "./shouts.json" with { type: "json" };
 import told from "./told.json" with { type: "json" };

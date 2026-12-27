@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { company } from "../people/bodies";
-import { offer, see, show } from "../chrome/view";
+import { offer, see, show } from "../core/view.ts";
 import { input } from "../core/controls";
 import { lots, me, patch, uni } from "../core/core";
 import { hash } from "../green/chance";

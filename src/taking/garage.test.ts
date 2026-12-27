@@ -5,7 +5,7 @@ import { KINDS } from "../planes/hull.ts";
 import { packed, unpacked } from "../saves/rules.ts";
 import { isBoat } from "../water/helm.ts";
 import { workModel } from "../street/works.ts";
-import { STYLES } from "../core/state.ts";
+import { STYLES } from "../contracts/city.ts";
 import { all, known, pages } from "../wheel/slots.ts";
 import { firstOf, gained, keptAt, lost, opened, slotOf } from "./garage.ts";
 import { rides } from "./taking.ts";

@@ -22,12 +22,14 @@ import { away, deckName, english, type Landmark, landmarks, lookingAt, type Road
 import { travel } from "../chrome/travel";
 import { cover } from "../cover";
 import { copy } from "../chrome/parts";
-import { leads } from "../chrome/toasts.ts";
+import { leads } from "../core/toasts.ts";
 import { happen } from "../core/happens.ts";
 import { over, posted } from "../street/posted.ts";
 import { addressOf } from "../shell/link.ts";
 import { tell } from "../shell/tell";
-import { live, say, see, type SheetName, show, store } from "../chrome/view";
+import { live } from "../chrome/view";
+import { say, see, show, store } from "../core/view.ts";
+import type { SheetName } from "../contracts/view.ts";
 
 interface Me {
   x: number;

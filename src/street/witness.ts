@@ -1,6 +1,6 @@
 import { oath } from "../taking/oath";
 import { alarm } from "../traffic/alarm.ts";
-import { see } from "../chrome/view";
+import { see } from "../core/view.ts";
 import { input } from "../core/controls";
 import { me, uni } from "../core/core";
 import { answers } from "../emotes/answers";

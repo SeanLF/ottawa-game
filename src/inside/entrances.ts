@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { me, uni } from "../core/core";
-import { sounds } from "../games/sounds.ts";
+import { sounds } from "../sound/sounds.ts";
 import { recorded } from "../sound/recorded.ts";
 import { twin } from "../draw/twin";
 import { letters, type Sign } from "./build";

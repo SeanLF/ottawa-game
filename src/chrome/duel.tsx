@@ -2,14 +2,6 @@ import { cn } from "cn";
 import { Keys, Sf } from "./glyphs";
 import { bind, useView } from "./view";
 
-export interface Duelling {
-  lock: "none" | "takes" | "on";
-  missiles: readonly [now: number, of: number];
-  flares: readonly [now: number, of: number];
-  wave: readonly [now: number, of: number] | null;
-  warned: boolean;
-  quiet: boolean;
-}
 const Row = ({
   says,
   action,

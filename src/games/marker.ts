@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { me } from "../core/core";
-import { say } from "../shell/words.ts";
+import { say } from "../core/words.ts";
 import type { Place } from "./places";
 
 const FREE = "#f4f1ea",

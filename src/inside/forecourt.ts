@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { note } from "../chrome/view";
+import { note } from "../core/view.ts";
 import { me, uni } from "../core/core";
 import { rows } from "../player/move.ts";
 import { taken } from "../player/taken.ts";

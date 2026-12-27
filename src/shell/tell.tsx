@@ -10,14 +10,15 @@ import { Button } from "../chrome/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "../chrome/ui/popover";
 import { Switch } from "../chrome/ui/switch";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../chrome/ui/tooltip";
-import { show, useFrame, useView } from "../chrome/view";
+import { show } from "../core/view.ts";
+import { useFrame, useView } from "../chrome/view";
 import { input } from "../core/controls";
 import { live } from "./live";
 import { enough } from "./records";
 import { details, PIN, SENT, tell, unsent } from "./tell.ts";
 import { PUBLIC } from "../core/ways.ts";
 import { sent as gone } from "./mine.ts";
-import { since } from "../chrome/said.ts";
+import { since } from "../core/said.ts";
 
 const MOVE = { mouse: "Click in the city to move the pin.", touch: "Tap in the city to move the pin.", pad: "" },
   READ = 700,

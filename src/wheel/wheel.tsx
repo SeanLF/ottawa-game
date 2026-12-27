@@ -15,7 +15,7 @@ import { Keys, Sf } from "../chrome/glyphs";
 import { Badge } from "../chrome/ui/badge";
 import { Kbd } from "../chrome/ui/kbd";
 import { useView } from "../chrome/view";
-import { say } from "../shell/words.ts";
+import { say } from "../core/words.ts";
 import { shelf } from "../taking/shelf.ts";
 import { aboutOf, barred, lit, nameOf, numberOf, open, pushed, seenAs, slotsOf, wants as wanted, wheel } from ".";
 import { partOf } from "./quarters.ts";

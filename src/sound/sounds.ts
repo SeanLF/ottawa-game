@@ -1,5 +1,5 @@
-import { ear, silent } from "../sound/ear.ts";
-import { out as door } from "../sound/out.ts";
+import { ear, silent } from "./ear.ts";
+import { out as door } from "./out.ts";
 const LOUD = 0.5,
   CLEAR = 20000;
 export interface Way {

@@ -1,4 +1,5 @@
-import { among, STYLES, type Id } from "../cities/city.ts";
+import { among, type Id } from "../cities/city.ts";
+import { STYLES } from "../contracts/city.ts";
 import { z } from "zod";
 import type { Event, What } from "../core/happens.ts";
 import { WHAT } from "../core/happens.ts";

@@ -1,4 +1,4 @@
-import { sounds } from "../games/sounds.ts";
+import { sounds } from "./sounds.ts";
 import type { Air } from "../player/leaps.ts";
 import { recorded } from "./recorded.ts";
 

@@ -5,7 +5,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { company } from "../people/bodies";
 import { me, uni } from "../core/core";
 import type { Shy } from "../people/beside.ts";
-import { sounds } from "../games/sounds";
+import { sounds } from "../sound/sounds.ts";
 import { recorded } from "../sound/recorded";
 import { oldWave, past } from "../core/past";
 import { drives as ways, kerbs } from "../road/roads";

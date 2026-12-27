@@ -1,4 +1,4 @@
-import { sounds } from "../games/sounds.ts";
+import { sounds } from "./sounds.ts";
 import { clipOf, even, want, waveOf } from "./clips.ts";
 import table from "./moments.json" with { type: "json" };
 import { above, hush } from "./out.ts";

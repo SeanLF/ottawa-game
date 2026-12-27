@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { COLOURS, ease, seen, shape, shift } from "./ease.ts";
+import { COLOURS, shape } from "../contracts/ease.ts";
+import { ease } from "../core/ease.ts";
+import { seen, shift } from "../look/colour-vision.ts";
 
 const add = (colours: (typeof COLOURS)[number], rgb: readonly number[]) => {
   const m = shift(colours);

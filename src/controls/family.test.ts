@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { type Family, glyphs, keyOn, padOf } from "./family.ts";
+import type { Family } from "../contracts/controls.ts";
+import { glyphs, keyOn, padOf } from "./family.ts";
 
 const ids: [string, Family, string][] = [
   ["DualSense Wireless Controller (STANDARD GAMEPAD Vendor: 054c Product: 0ce6)", "playstation", "DualSense"],

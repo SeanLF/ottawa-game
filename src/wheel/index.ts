@@ -3,7 +3,7 @@ import { chosen } from "../you/who";
 import { harmless, isYoung, mayFly, mayHold, mayRide, TOO_SMALL } from "../you/young.ts";
 import { cheat } from "../core/cheat.ts";
 import { learning } from "../chrome/learning.ts";
-import { note, see, show } from "../chrome/view";
+import { note, see, show } from "../core/view.ts";
 import { input } from "../core/controls";
 import { uni } from "../core/core";
 import { waits } from "../taking/custody.ts";

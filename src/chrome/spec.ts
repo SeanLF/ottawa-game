@@ -1,10 +1,12 @@
 import type { Spec } from "@json-render/core";
-import { type Control, input, layered, mouse } from "../core/controls";
-import { conflicts, PARTS } from "../controls/resolve.ts";
+import type { Control } from "../contracts/controls.ts";
+import { input, layered, mouse } from "../core/controls";
+import { conflicts } from "../controls/resolve.ts";
+import { PARTS } from "../contracts/controls.ts";
 import { readings } from "../page/stats";
 import { catalog, type How } from "./catalog";
-import { type Family } from "../controls/family.ts";
-import { cap } from "./glyphs";
+import type { Family } from "../contracts/controls.ts";
+import { cap } from "../controls/caps.ts";
 import { padOf, outlineOf } from "./pads.ts";
 
 const low = (s: string) => s[0].toLowerCase() + s.slice(1);
