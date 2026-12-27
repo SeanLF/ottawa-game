@@ -1,5 +1,5 @@
 import { existsSync, statSync, writeFileSync } from "node:fs";
-import { writer } from "../../glb.mjs";
+import { writer } from "../../tools/models/glb.mjs";
 import { lighter, winter } from "./coats.mjs";
 import { io } from "./source.mjs";
 import table from "./wardrobe.json" with { type: "json" };

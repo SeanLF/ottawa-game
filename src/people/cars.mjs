@@ -1,7 +1,7 @@
 import { readFileSync, statSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { Vector3 } from "three";
-import { writer } from "../../glb.mjs";
+import { writer } from "../../tools/models/glb.mjs";
 import { holes, seen, smears, worst } from "./hull.ts";
 import { islands, wheelAt, wheelsOf } from "./islands.ts";
 import { looksOf, plainer } from "./plainer.mjs";

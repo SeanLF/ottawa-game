@@ -3,9 +3,9 @@ import { BoxGeometry, Color, CylinderGeometry, Euler, ExtrudeGeometry, Icosahedr
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
 import { writer } from "./glb.mjs";
-import { holes, smears, worst } from "./src/people/hull.ts";
-import { looksOf, plainer } from "./src/people/plainer.mjs";
-import { io, shellOf } from "./src/people/source.mjs";
+import { holes, smears, worst } from "../../src/people/hull.ts";
+import { looksOf, plainer } from "../../src/people/plainer.mjs";
+import { io, shellOf } from "../../src/people/source.mjs";
 const [rides, set = "machines"] = process.argv.slice(2);
 /** The live page reads the older files, so what is built here gets a new number whenever it changes. */
 const VERSION = 4;

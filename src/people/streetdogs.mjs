@@ -1,5 +1,5 @@
 import { existsSync, readFileSync, statSync } from "node:fs";
-import { writer } from "../../glb.mjs";
+import { writer } from "../../tools/models/glb.mjs";
 import { io } from "./source.mjs";
 
 const [from, to] = process.argv.slice(2), write = writer(io, true);

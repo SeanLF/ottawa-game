@@ -1,6 +1,6 @@
 import { copyFileSync, existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { Vector3 } from "three";
-import { slim, writer } from "../../glb.mjs";
+import { slim, writer } from "../../tools/models/glb.mjs";
 import { io } from "./source.mjs";
 import { caster, patches } from "./tailor.ts";
 

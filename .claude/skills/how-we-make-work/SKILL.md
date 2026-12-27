@@ -1,0 +1,53 @@
+---
+name: how-we-make-work
+description: Use with delegating-runs before you write a run brief, pick the next item, open or close a GitHub issue on SeanLF/ottawa, or release the Ottawa game. Its board, scores, what already exists, and how Sean judges.
+---
+
+# Ottawa
+
+Load `delegating-runs` first.
+
+- **Tracker:** GitHub Issues, Project 3. One open list per area (#229 to #242); a run is a sub-issue of one.
+- **Users:** Sean tonight, on a hot iPhone 15 Pro and a Mac; players of the public page.
+- **Names:** it is "Ottawa" everywhere.
+- **Places:** the game is `~/Developer/ottawa`. `~/Developer/ottawa-workshop` holds the city builder (`grow`), worktrees (`lanes`), source models, sounds, `trials/local.sh`, `tools/release/go-lead.sh` and the old website (`first-site`).
+
+## Score
+
+Four scores from 0 to 3; the sum orders the board.
+
+- **T, tonight:** Sean sees or plays something better tonight.
+- **F, foundations:** the next change gets cheaper or safer. One tool for every city counts, a one-off for one place does not.
+- **P, phone:** faster frames or a shorter first load.
+- **R, reach:** every city and season gains, not one corner.
+
+Equal sums: F first, then the smaller size.
+
+## Before a run: does it exist?
+
+1. Open and closed issues: `gh issue list --state all --search "<word>"`.
+2. The game: `git log -i --grep`, then `src/`. A shape, material or rule has one home; add a row there.
+3. The Unreal branches `u-city` and `u-ship`: generators for houses, street furniture, public buildings and stalls.
+4. three.js examples and installed packages.
+
+Name the hits on the card. A second home for the same thing needs a reason in the commit.
+
+## Style is data
+
+Cities differ in a rules file, never in a second generator: houses, furniture, paving, trees.
+
+## Judging
+
+- Rough prototype first, behind a URL switch, on the one private link. `trials/local.sh` builds it.
+- Sean judges looks and play. A run looks once that nothing is broken and lists its flaws.
+- Numbers stay ours: triangles, frame time, bytes of a first visit.
+- After a yes, the switch and the old way go in the same change.
+
+## Known results
+
+- Standard three.js materials beat our shader hooks (main thread plus GPU, Mac, 25 blocks: 3.35 to 1.39 ms). Sean decided 27 December 2026: move to WebGPU. New shader work is TSL nodes, first from three.js (`three/addons/tsl`), then a public library, then our own. No new GLSL.
+- Fewer triangles did not speed up the East Block; its picture per pixel cost as much.
+
+## Conflict zones
+
+One run at a time: `src/main.ts`, `src/detail/levels.json`, `src/city/`, `src/buildings.ts` with `src/houses/`, `src/green/`, live data in `grow/`.

@@ -1,6 +1,6 @@
 import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
-import { writer } from "../../glb.mjs";
+import { writer } from "../../tools/models/glb.mjs";
 import { builder, KIND, p3 } from "./shapes.mjs";
 import { io, shellOf } from "./source.mjs";
 

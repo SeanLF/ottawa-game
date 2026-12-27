@@ -1,6 +1,6 @@
 import { statSync, writeFileSync } from "node:fs";
 import { BoxGeometry, ExtrudeGeometry, Matrix4, Quaternion, Shape, SphereGeometry, TorusGeometry } from "three";
-import { writer } from "../../glb.mjs";
+import { writer } from "../../tools/models/glb.mjs";
 import frame from "./bikes.json" with { type: "json" };
 import { builder, DARK, KIND, LEATHER, p3, PART, RUBBER, STEEL, WICKER, WOOD } from "./shapes.mjs";
 import { io } from "./source.mjs";

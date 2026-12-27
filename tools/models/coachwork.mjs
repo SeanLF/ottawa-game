@@ -4,8 +4,8 @@ import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
 import { MeshoptEncoder } from "meshoptimizer";
 import { BoxGeometry, Color, Euler, Matrix4, Quaternion, Vector3 } from "three";
 import { writer } from "./glb.mjs";
-import { holes, smears } from "./src/people/hull.ts";
-import { shellOf } from "./src/people/source.mjs";
+import { holes, smears } from "../../src/people/hull.ts";
+import { shellOf } from "../../src/people/source.mjs";
 const [rides] = process.argv.slice(2), io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ "meshopt.encoder": MeshoptEncoder }), write = writer(io, true);
 export const KIND = { plain: 0, sign: 32, glass: 64, inside: 80, turn: 96, paint: 128, chrome: 150, lamp: 191, brake: 255 }, PART = { still: 0, wheel: 1, steer: 2, leaf: 3, sign: 4, fold: 5 };
 export const heap = () => {

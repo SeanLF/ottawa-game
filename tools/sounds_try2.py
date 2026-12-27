@@ -2,7 +2,7 @@ import json, re, subprocess
 import numpy as np
 from scipy import signal
 
-SPLAT = '/Users/sean/Developer/ottawa-3000/.work/splat'
+SPLAT = '/Users/sean/Developer/ottawa-workshop'
 OUT = SPLAT + '/bank/better-sounds-2'
 GAME = OUT + '/raw/'
 NEAR = SPLAT + '/bank/better-sounds/raw/'

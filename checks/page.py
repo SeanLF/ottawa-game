@@ -1,6 +1,6 @@
 import contextlib, fcntl, os, time
 from playwright.sync_api import sync_playwright
-BANK = "/Users/sean/Developer/ottawa-3000/.work/splat/bank/"
+BANK = "/Users/sean/Developer/ottawa-workshop/bank/"
 SHELL = "/Users/sean/Library/Caches/ms-playwright/chromium_headless_shell-1259/chrome-headless-shell-mac-arm64/chrome-headless-shell"
 BASE = os.environ.get("PAGE", "http://127.0.0.1:8332")
 PAD = """window.pad = { id: "DualSense Wireless Controller", index: 0, connected: true, mapping: "standard", axes: [0, 0, 0, 0], buttons: Array.from({ length: 18 }, () => ({ pressed: false, value: 0 })) }; navigator.getGamepads = () => [window.pad];"""

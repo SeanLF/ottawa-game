@@ -2,7 +2,7 @@ import { readFileSync, statSync, writeFileSync } from "node:fs";
 import { MeshoptSimplifier } from "meshoptimizer";
 import sharp from "sharp";
 import { Matrix4, Quaternion, Vector3 } from "three";
-import { writer } from "../../glb.mjs";
+import { writer } from "../../tools/models/glb.mjs";
 import { bodyOf, half, keptOf } from "./body.mjs";
 import { winter } from "./coats.mjs";
 import { CUTS } from "./clothes.ts";

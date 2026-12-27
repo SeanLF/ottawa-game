@@ -1,6 +1,6 @@
 import { BufferAttribute, BufferGeometry, Color, SphereGeometry, TubeGeometry, CatmullRomCurve3, TorusGeometry, Matrix4, Vector3 } from "three";
 import { statSync, writeFileSync } from "node:fs";
-import { writer } from "../../glb.mjs";
+import { writer } from "../../tools/models/glb.mjs";
 import { heap, io } from "./source.mjs";
 
 const [to] = process.argv.slice(2), write = writer(io, true), DARK = "#17191c", PAINT = 128, PLAIN = 0;

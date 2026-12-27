@@ -1,6 +1,6 @@
 import { existsSync, statSync, writeFileSync } from "node:fs";
 import { CylinderGeometry, ExtrudeGeometry, Matrix4, Shape, Vector2 } from "three";
-import { writer } from "../../glb.mjs";
+import { writer } from "../../tools/models/glb.mjs";
 import rules from "../old/trams.json" with { type: "json" };
 import wires from "../old/tram.json" with { type: "json" };
 import { builder, KIND, LEATHER, p3 } from "./shapes.mjs";

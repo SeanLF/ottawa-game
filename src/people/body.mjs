@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { Quaternion, Vector3 } from "three";
 
-export const PEOPLE = "/Users/sean/Developer/ottawa-3000/.work/splat/source/build/unreal/people";
+export const PEOPLE = "/Users/sean/Developer/ottawa-workshop/source/build/unreal/people";
 const LOOSE = ["thumb", "index", "middle", "ring", "pinky", "metacarpal", "twist", "eye", "jaw", "ball", "lid"];
 export const bodyOf = (id) => {
   const { bones: names, parents, poses } = JSON.parse(readFileSync(`${PEOPLE}/bound/${id}.json`, "utf8")), at = [], turn = [];

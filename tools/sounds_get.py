@@ -1,8 +1,8 @@
 import sys,os,time,urllib.request,json
-sys.path.append('/Users/sean/Developer/ottawa-3000/.work/splat/bank/sounds')
+sys.path.append('/Users/sean/Developer/ottawa-workshop/bank/sounds')
 from find import rows,lic
-O='/Users/sean/Developer/ottawa-3000/.work/splat/bank/better-sounds/raw/'
-have='/Users/sean/Developer/ottawa-3000/.work/splat/bank/sounds/raw/'
+O='/Users/sean/Developer/ottawa-workshop/bank/better-sounds/raw/'
+have='/Users/sean/Developer/ottawa-workshop/bank/sounds/raw/'
 for k in sys.argv[1:]:
     s,l,i=rows[k]
     print(k,lic(i['license']),i['uploader'],'|',i['title'])

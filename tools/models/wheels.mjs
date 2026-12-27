@@ -5,7 +5,7 @@ import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
 import { MeshoptEncoder } from "meshoptimizer";
 import { Matrix4, Quaternion, Vector3 } from "three";
 import { slim, writer } from "./glb.mjs";
-const [from, to] = process.argv.slice(2), here = createRequire(import.meta.url), lib = new URL("./node_modules/three/examples/jsm/libs/draco/gltf/", import.meta.url).pathname, box = { exports: {} };
+const [from, to] = process.argv.slice(2), here = createRequire(import.meta.url), lib = new URL("../../node_modules/three/examples/jsm/libs/draco/gltf/", import.meta.url).pathname, box = { exports: {} };
 new Function("module", "exports", "require", "__dirname", "__filename", readFileSync(`${lib}draco_decoder.js`, "utf8"))(box, box.exports, here, lib, "");
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ "draco3d.decoder": await box.exports(), "meshopt.encoder": MeshoptEncoder });
 mkdirSync(`${to}/rides`, { recursive: true });

@@ -1,6 +1,6 @@
 import contextlib, fcntl, json, math, os, random, signal, sys, urllib.request
 from playwright.sync_api import sync_playwright
-BANK = "/Users/sean/Developer/ottawa-3000/.work/splat/bank/"
+BANK = "/Users/sean/Developer/ottawa-workshop/bank/"
 SHELL = "/Users/sean/Library/Caches/ms-playwright/chromium_headless_shell-1259/chrome-headless-shell-mac-arm64/chrome-headless-shell"
 BASE = os.environ.get("PAGE", "http://127.0.0.1:8337")
 LIMIT = 25
