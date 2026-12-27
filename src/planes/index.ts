@@ -1,3 +1,4 @@
+import { among } from "../cities/city";
 import * as THREE from "three";
 import { me, uni } from "../core";
 import { hash } from "../design/compose";
@@ -61,7 +62,7 @@ export const planes = async (scene: THREE.Scene, camera: THREE.PerspectiveCamera
   const guests = (dream: boolean): Seen[] => (dream ? [] : fighters.flatMap(([x, y, way], k) => { const z = Math.hypot(me.x - x, me.y - y) < NEAR && !jet.gone.has(GUEST + k) ? ground(x, y) : null; return z === null ? [] : [{ id: GUEST + k, kind: FIGHTER, coat: 0, x, y, z, way, pitch: 0, bank: 0, speed: 0, flies: false }]; }));
   /** The helicopters on their pads, where this city has them. */
   const pads = helis.flatMap(({ places, cities }, k) => places.map(([lng, lat, way], n) => { const [x, y] = toLocal(lng, lat); return { id: PADS + k * 100 + n, kind: HELI + k, cities, x, y, way }; }));
-  const perched = (): Seen[] => { const { style } = world.get(); return pads.flatMap(({ cities, ...p }) => { const z = cities.includes(style) && Math.hypot(me.x - p.x, me.y - p.y) < NEAR && !jet.gone.has(p.id) ? ground(p.x, p.y) : null; return z === null ? [] : [{ ...p, z, coat: 0, pitch: 0, bank: 0, speed: 0, flies: false }]; }); };
+  const perched = (): Seen[] => { const { style } = world.get(); return pads.flatMap(({ cities, ...p }) => { const z = among(cities, style) && Math.hypot(me.x - p.x, me.y - p.y) < NEAR && !jet.gone.has(p.id) ? ground(p.x, p.y) : null; return z === null ? [] : [{ ...p, z, coat: 0, pitch: 0, bank: 0, speed: 0, flies: false }]; }); };
   const heard = (now: number, dt: number): Seen[] => [...tracks].flatMap(([id, t]) => {
     if (lost(t, now)) { tracks.delete(id); turned.delete(id); return []; }
     const p = where(t, now), q = where(t, now + 0.5), speed = Math.hypot(p.vx, p.vy), flies = p.z !== null, had = turned.get(id) ?? { way: speed > 1 ? Math.atan2(p.vy, p.vx) : hash(id % 1e5, 3) * 6.28, bank: 0 }, turning = flies && now - t.last.at < 20 ? t.last.turn : 0;

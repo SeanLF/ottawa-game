@@ -1,3 +1,4 @@
+import { among } from "../cities/city";
 import type { GeoJSONSource, Map as Chart, PointLike, SymbolLayerSpecification } from "maplibre-gl";
 import { toLngLat } from "../frame";
 import { type Named, ROOMS } from "../inside/rooms.ts";
@@ -22,7 +23,7 @@ export const roomNames = (map: Chart, marks: ReadonlySet<string>) => {
       const { style } = world.get(), next = `${style} ${house} ${level} ${large}`;
       if (next === worn) return;
       worn = next;
-      map.setFilter("rooms", ["in", ["get", "id"], ["literal", own.filter((r) => large && r.cities.includes(style) && !(r.house === house && r.level === level)).map((r) => r.id)]]);
+      map.setFilter("rooms", ["in", ["get", "id"], ["literal", own.filter((r) => large && among(r.cities, style) && !(r.house === house && r.level === level)).map((r) => r.id)]]);
     },
     /** The room whose name is at a point of the map. */
     at: ({ x, y }: { x: number; y: number }): Named | null => {
@@ -30,6 +31,6 @@ export const roomNames = (map: Chart, marks: ReadonlySet<string>) => {
       return own.find((r) => r.id === hit?.properties.id) ?? null;
     },
     /** The room that has the name of a house on the map, in his city. */
-    called: (name: string): Named | null => ROOMS.find((r) => r.name === name && marks.has(name) && r.cities.includes(world.get().style)) ?? null,
+    called: (name: string): Named | null => ROOMS.find((r) => r.name === name && marks.has(name) && among(r.cities, world.get().style)) ?? null,
   };
 };

@@ -184,7 +184,7 @@ import { winter } from "./winter";
 import { end as waveEnd, front, mayStart, warmLimit } from "./wave";
 import type { Neon } from "./neon";
 import type { Old } from "./old";
-import { atPoint, cityOf, clockFor, shows, SOLAR, TODAY, type Scene } from "./cities/city";
+import { among, atPoint, cityOf, clockFor, shows, SOLAR, TODAY, type Scene } from "./cities/city";
 import { missing } from "./old/stock";
 import { signs } from "./signs";
 import type { Town } from "./old/town";
@@ -560,7 +560,7 @@ const optional = (ahead: { x: number; y: number }, look: (x: number, y: number) 
   const flying = slots.some(({ set, found }) => set?.fly === "jet" || found?.some((make) => aircraft.has(make)));
   const skating = slots.some(({ set }) => set?.ride === "skis" || set?.ride === "inline");
   const nearbyAir = look(...FIELD) < limits.airfieldNear || fighters.some(([x, y]) => look(x, y) < limits.helipadNear)
-    || helipads.some(({ at: [x, y], cities }) => cities.includes(style) && look(x, y) < limits.helipadNear);
+    || helipads.some(({ at: [x, y], cities }) => among(cities, style) && look(x, y) < limits.helipadNear);
   if (!past() && (jet.now || nearbyAir || me.lift > limits.cabinHeight || flying)) void flights.ask();
   if (game === "goose") void animals.ask();
   if (ride === "skis" || ride === "inline" || skating) void groomed.ask();

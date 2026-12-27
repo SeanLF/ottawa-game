@@ -39,7 +39,7 @@ export const discover = ({ me, calm, day }: { me: { x: number; y: number; indoor
       post({ title: say(hints.drift.says).replace("{brake}", button ? `${brake} (${button})` : brake), symbol: hints.drift.symbol, least: STAYS });
       return;
     }
-    const { events, streets, beer } = cityOf(style), [event] = events ? on(Math.round(month), hour, streets, day()) : [], one = line(told, { t, last, x: me.x, y: me.y, open: beer && hour >= OPENS && hour < SHUTS, event: event?.name ?? null });
+    const { events, streets, open } = cityOf(style), [event] = events ? on(Math.round(month), hour, streets, day()) : [], one = line(told, { t, last, x: me.x, y: me.y, open: open && hour >= OPENS && hour < SHUTS, event: event?.name ?? null });
     if (!one) return;
     last = t;
     knows(one.id);

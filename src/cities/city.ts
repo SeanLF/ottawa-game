@@ -17,7 +17,7 @@ const says = z.string().min(1);
 export const city = z.strictObject({
   /** A city whose rows it takes wherever a table has none of its own. */ like: says.optional(),
   streets: z.enum(STREETS), scene: z.enum(["neon", "old"]).nullable(), /** The year it is; null is now. */ year: z.int().nullable(),
-  engines: z.boolean(), works: z.boolean(), escort: z.boolean(), goose: z.boolean(), cabs: z.boolean(), events: z.boolean(), beer: z.boolean(), plazas: z.boolean(),
+  engines: z.boolean(), works: z.boolean(), escort: z.boolean(), goose: z.boolean(), cabs: z.boolean(), events: z.boolean(), /** Its bars and houses are open as they are today. */ open: z.boolean(), plazas: z.boolean(),
   /** Whose guns turn up while the zombies are loose. */ gunsFound: says.nullable(),
   police: z.strictObject({ car: z.boolean(), boat: z.boolean() }), /** Who hears him, and who hears what is worse. */ court: z.tuple([says, says]),
   music: says, chase: says, paper: z.enum(["till", "billhead", "note", "invoice"]), versus: says,

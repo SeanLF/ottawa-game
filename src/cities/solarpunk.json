@@ -8,7 +8,7 @@
   "goose": false,
   "cabs": false,
   "events": true,
-  "beer": false,
+  "open": false,
   "plazas": false,
   "gunsFound": "today",
   "police": {

@@ -1,3 +1,4 @@
+import { among } from "../cities/city.ts";
 import { type Blueprint, heightOf, placed, type Style } from "./blueprint.ts";
 import { HALLS } from "./halls.ts";
 import { customerAt } from "./stalls.ts";
@@ -5,7 +6,7 @@ import { customerAt } from "./stalls.ts";
 export interface Stand { /** Its hall, and the name that the plan of that hall has. */ hall: string; house: string; level: number; x: number; y: number; /** The height of the floor. */ z: number; /** Which way he looks, or nothing when he keeps his own way. */ look: number | null; tilt: number }
 /** A room of a hall with a name of its own: he comes to it from the map and from the search. */
 export interface Named extends Stand { id: string; name: string; /** Other words that find it. */ also: readonly string[]; /** Where its name stands on the map. */ at: readonly [number, number]; cities: readonly Style[]; look: number }
-const standsIn = (h: Blueprint, style: Style): boolean => h.cities.includes(style);
+const standsIn = (h: Blueprint, style: Style): boolean => among(h.cities, style);
 /** All of them, made from the blueprints. A floor high over the city is also found under the name on its elevator. */
 export const ROOMS: readonly Named[] = HALLS.flatMap((h) => {
   const { page, turn } = placed(h);

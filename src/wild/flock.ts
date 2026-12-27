@@ -1,3 +1,4 @@
+import { pick } from "../cities/city.ts";
 import type { Coat, Shown } from "./draw";
 import { type Kind, shapes } from "./loft.ts";
 import { eased, type Held, poseOf, type Stance } from "./pose.ts";
@@ -53,7 +54,7 @@ export const fearOf = ({ heads, walks, runs, light, flees, rolls, wheels }: Pick
 };
 /** How many live at a place in this month and this city; none when it is not their time. */
 export const manyAt = (g: Pick<Habits, "months" | "cities" | "most" | "least">, { many, months }: Pick<Home, "many" | "months">, month: number, city: string, luck: number): number => {
-  const share = (months ? (months.includes(month) ? 1 : 0) : g.months[month - 1]) * (g.cities[city] ?? 0);
+  const share = (months ? (months.includes(month) ? 1 : 0) : g.months[month - 1]) * (pick<number>(g.cities, city) ?? 0);
   return share > 0 ? Math.min(g.most, Math.max(g.least ?? 2, Math.round((many[0] + (many[1] - many[0]) * luck) * share))) : 0;
 };
 /** What one does next, by the shares of a table, and for how long. */

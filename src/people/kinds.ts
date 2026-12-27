@@ -1,3 +1,4 @@
+import { among } from "../cities/city.ts";
 import { z } from "zod";
 import raw from "./kinds.json" with { type: "json" };
 
@@ -22,7 +23,7 @@ type Kind = (typeof table.kinds)[number];
 /** Which share of the parties at this spot this kind is now; 0 when it is not there. */
 const shareOf = (k: Kind, x: number, y: number, { month, hour, kind, past, evening = 3, style = "today" }: When): number => {
   const now = k.hours.find(([from, to]) => hour >= from && hour < to);
-  return !now || (past && !k.past) || (k.days && !k.days.includes(kind)) || (k.evenings && !k.evenings.includes(evening)) || (k.in && !k.in.includes(style)) || !k.at.some((name) => within(table.places[name], x, y)) ? 0 : now[2] * (k.months?.[month - 1] ?? 1);
+  return !now || (past && !k.past) || (k.days && !k.days.includes(kind)) || (k.evenings && !k.evenings.includes(evening)) || (k.in && !among(k.in, style)) || !k.at.some((name) => within(table.places[name], x, y)) ? 0 : now[2] * (k.months?.[month - 1] ?? 1);
 };
 /** How many people come to this spot for what is there, whatever houses stand around. */
 export const drawsAt = (x: number, y: number, when: When): number => { let most = 0; for (const k of table.kinds) if (k.draws && shareOf(k, x, y, when)) most = Math.max(most, Math.min(k.most ?? Infinity, k.draws * (k.months?.[when.month - 1] ?? 1))); return most; };
