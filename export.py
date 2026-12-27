@@ -1,11 +1,11 @@
 import json,sys,time,os,pathlib,numpy as np
-W=pathlib.Path("/Users/sean/Developer/ottawa-3000/.work/splat/source"); sys.dont_write_bytecode=True; sys.path.insert(0,str(W/"unreal/models"))
+W=pathlib.Path("/Users/sean/Developer/ottawa-workshop/source"); sys.dont_write_bytecode=True; sys.path.insert(0,str(W/"unreal/models"))
 import mesh; keep=mesh.write
 import build,town
 from importlib import import_module
 sys.path.append(str(pathlib.Path(__file__).parent)); from land import MX,MY,LAT,LON,KX,KZ,to,heights,CHUNK,PAD
 known={}
-for l in json.loads(pathlib.Path("/Users/sean/Developer/ottawa-3000/site/data/landmarks.json").read_text())["landmarks"]: known.setdefault(l["name"],l)
+for l in json.loads(pathlib.Path("/Users/sean/Developer/ottawa-workshop/first-site/site/data/landmarks.json").read_text())["landmarks"]: known.setdefault(l["name"],l)
 def spot(x,z): e,n=to.transform(LON+x/KX,LAT-z/KZ); return e-MX,n-MY
 def ground(x,y): a,b=int(np.floor(x/CHUNK)),int(np.floor(y/CHUNK)); g,_=heights(a,b); return float(g[int(y-b*CHUNK+PAD),int(x-a*CHUNK+PAD)])
 out=pathlib.Path(__file__).parent/"models"

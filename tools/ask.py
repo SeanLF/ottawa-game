@@ -1,9 +1,9 @@
 import fcntl,os,sys,time
-BANK="/Users/sean/Developer/ottawa-3000/.work/splat/bank/"
+BANK="/Users/sean/Developer/ottawa-workshop/bank/"
 def slot(since=time.time()):
     while True:
         for n in("browser-3.lock","browser-2.lock","browser.lock"):
-            f=open("/Users/sean/Developer/ottawa-3000/.work/splat/bank/"+n,"w")
+            f=open("/Users/sean/Developer/ottawa-workshop/bank/"+n,"w")
             try: fcntl.flock(f,fcntl.LOCK_EX|fcntl.LOCK_NB); return f
             except OSError: f.close()
         if time.time()-since>5: f=open(BANK+("browser-3.lock","browser-2.lock")[os.getpid()%2],"w"); fcntl.flock(f,fcntl.LOCK_EX); return f

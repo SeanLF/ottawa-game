@@ -1,7 +1,7 @@
 import json,pathlib,sys,numpy as np
 from concurrent.futures import ProcessPoolExecutor
 from PIL import Image
-P=pathlib.Path("/Users/sean/Developer/ottawa-3000/.work/splat/source/build/unreal/people"); OUT=pathlib.Path(__file__).parent/"folk"; PAGE=pathlib.Path(__file__).parent/"page/models/folk"
+P=pathlib.Path("/Users/sean/Developer/ottawa-workshop/source/build/unreal/people"); OUT=pathlib.Path(__file__).parent/"folk"; PAGE=pathlib.Path(__file__).parent/"page/models/folk"
 WHO="Female_Adult_01 Female_Adult_02 Female_Adult_03 Female_Adult_05 Female_Adult_06 Female_Adult_07 Female_Adult_08 Female_Adult_09 Female_Adult_12 Female_Adult_14 Female_Adult_15 Male_Adult_01 Male_Adult_02 Male_Adult_03 Male_Adult_05 Male_Adult_06 Male_Adult_08 Male_Adult_10 Male_Adult_12 Male_Adult_15".split()
 ACTS={"walk":("walk_neutral",20),"stand":("idle_neutral_01",8),"talk":("gestic_talk_relaxed_01",10),"hear":("gestic_listen_relaxed_01",8),"phone":("cell_phone_textmessage",8),"sit":("sit_chair_idle_relaxed_01",8)}; LONGEST=9.
 def matrix(q):

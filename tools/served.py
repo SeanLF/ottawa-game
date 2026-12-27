@@ -1,5 +1,5 @@
 import atexit,os,socket,subprocess,time
-S="/Users/sean/Developer/ottawa-3000/.work/splat"; LANE=S+"/lanes/furniture"
+S="/Users/sean/Developer/ottawa-workshop"; LANE=S+"/lanes/furniture"
 def taken(port):
     with socket.socket() as s: return s.connect_ex(("127.0.0.1",port))==0
 def start():

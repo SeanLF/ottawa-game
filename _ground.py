@@ -1,5 +1,5 @@
 import sys,numpy as np
-sys.path.insert(0,"/Users/sean/Developer/ottawa-3000/.work/splat/grow")
+sys.path.insert(0,"/Users/sean/Developer/ottawa-workshop/grow")
 from land import *
 x0,y0,x1,y1=[float(v) for v in sys.argv[1:5]]; n=int(max(abs(x1-x0),abs(y1-y0))//4)+1
 for k in range(n):

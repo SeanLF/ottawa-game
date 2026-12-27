@@ -1,10 +1,10 @@
 import sys,json,base64,glob,numpy as np
-sys.path.insert(0,"/Users/sean/Developer/ottawa-3000/.work/splat/grow")
+sys.path.insert(0,"/Users/sean/Developer/ottawa-workshop/grow")
 from land import *
 bad=[];n=0
 for i in range(-3,4):
     for j in range(-3,6):
-        try: d=json.load(open(f"/Users/sean/Developer/ottawa-3000/.work/splat/grow/cache/t19_{i}_{j}.json"))
+        try: d=json.load(open(f"/Users/sean/Developer/ottawa-workshop/grow/cache/t19_{i}_{j}.json"))
         except FileNotFoundError: continue
         w=np.frombuffer(base64.b64decode(d["walls"]),"<f4").reshape(-1,8).copy(); f=np.frombuffer(base64.b64decode(d["feet"]),"<f4").reshape(-1,2); w[:,6]+=np.where(w[:,4]==0,f[:,0],0)
         for r in w[w[:,4]==0]:

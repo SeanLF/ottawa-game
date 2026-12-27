@@ -1,5 +1,5 @@
 import fcntl,json,sys,time
-L=open("/Users/sean/Developer/ottawa-3000/.work/splat/bank/browser-3.lock","w"); fcntl.flock(L,fcntl.LOCK_EX)
+L=open("/Users/sean/Developer/ottawa-workshop/bank/browser-3.lock","w"); fcntl.flock(L,fcntl.LOCK_EX)
 from playwright.sync_api import sync_playwright
 JS="""async (tune) => {
   const { live } = await import('/src/shell/tables.ts'), P = await import('/src/furniture/phases.ts'), { wheels, stuff, renderer } = lab, rules = live.traffic.lights;
@@ -19,5 +19,5 @@ with sync_playwright() as p:
             r=g.evaluate(JS,tune); bad+=len(r["wrong"])+(not r["same"])+(abs(r["beat"]-r["shaderBeat"])>1e-6)
             for k,v in r["seen"].items(): seen[k]=seen.get(k,0)+v
             g.wait_for_timeout(1200)
-        print(json.dumps(r)); g.screenshot(path=f"/Users/sean/Developer/ottawa-3000/.work/splat/bank/furn_tune{0 if not tune else tune['main']}.png")
+        print(json.dumps(r)); g.screenshot(path=f"/Users/sean/Developer/ottawa-workshop/bank/furn_tune{0 if not tune else tune['main']}.png")
     print("faults:",bad,"lamps seen:",seen); [print("!",e) for e in sorted(set(errs))[:4]]; b.close(); sys.exit(bad>0 or len(seen)<3)

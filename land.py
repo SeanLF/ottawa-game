@@ -3,7 +3,7 @@ from functools import cache
 from PIL import Image
 from pyproj import Transformer
 from scipy.ndimage import distance_transform_edt,gaussian_filter,median_filter,maximum_filter,map_coordinates
-HERE=pathlib.Path(__file__).resolve().parent; ROOT=next(p for p in HERE.parents if (p/"lidar/block.npz").exists()); DATA=pathlib.Path("/Users/sean/Developer/ottawa-3000/data"); MX,MY=np.load(ROOT/"lidar/block.npz")["mid"]; CELL,CHUNK,PAD=128,512,24
+HERE=pathlib.Path(__file__).resolve().parent; ROOT=next(p for p in HERE.parents if (p/"lidar/block.npz").exists()); DATA=pathlib.Path("/Users/sean/Developer/ottawa-workshop/first-site/data"); MX,MY=np.load(ROOT/"lidar/block.npz")["mid"]; CELL,CHUNK,PAD=128,512,24
 to=Transformer.from_crs(4326,2959,always_xy=True); back=Transformer.from_crs(2959,4326,always_xy=True); LAT,LON=45.4248,-75.6990; KX,KZ=math.cos(math.radians(45.42))*111320,111132; AG={"User-Agent":"map-sketch/1.0"}
 def get(url,tries=3):
     for k in range(tries):

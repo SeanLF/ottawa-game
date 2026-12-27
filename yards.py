@@ -38,8 +38,11 @@ def built(area):
     FILE.write_bytes(pickle.dumps(out)); return len(ways),"ways",len(P),"car parks",len(out),"blocks; m2 of asphalt, slabs, car park",*full.round().astype(int).tolist()
 @functools.lru_cache(1)
 def kept(): return pickle.loads(FILE.read_bytes()) if FILE.exists() else {}
+@functools.lru_cache(1)
+def plazas(): return [shapely.Polygon(p["ring"]) for p in json.loads((HERE/"plazas.json").read_text())]
 def add(i,j,k,shape):
     got=kept().get((i,j))
+    if k==2: shape=shapely.union_all([shape,*(p.intersection(shapely.box(i*CELL-16,j*CELL-16,(i+1)*CELL+16,(j+1)*CELL+16)) for p in plazas())])
     if not got or k not in(1,2): return shape
     return shapely.union_all([shape,*(shapely.from_wkb(got[n]) for n in((0,2) if k==1 else (1,)))])
 def rooted(trees,i,j,turn=0.):
