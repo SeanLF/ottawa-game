@@ -53,8 +53,15 @@ const add = (soup: Soup, slot: string, tris: Corner[][], place: Place, shade: (p
   }
 };
 
+const toneOf = (seed: number): number => 0.92 + 0.16 * chance(seed, 3);
+export interface Like { x: number; y: number; slot: Slot; tint: Three; trim: Three; rise: number; ground: number; storey: number; sill: number; width: number; height: number }
+export const likeOf = ({ lot, b, style }: Dressed): Like => {
+  const slot = wallSlot(b.walls.body, b.colours.wall, style.variant), plain = colour(table[slot].plain), tone = toneOf(b.seed);
+  return { x: lot.x, y: lot.y, slot, tint: tintOf(slot, b.colours.wall).map((v, j) => v * plain[j] * tone) as unknown as Three, trim: colour(b.colours.trim).map((v) => v * tone) as unknown as Three, rise: lot.base, ground: b.ground, storey: b.storey, sill: b.window.sill, width: b.window.width, height: b.window.height };
+};
+
 export const pour = (soup: Soup, house: Dressed, near: boolean, origin: readonly [number, number]): void => {
-  const { lot, b, style } = house, tone = 0.92 + 0.16 * chance(b.seed, 3), front = lot.depth / 2;
+  const { lot, b, style } = house, tone = toneOf(b.seed), front = lot.depth / 2;
   const cx = lot.x - lot.uy * front - origin[0], cy = lot.y + lot.ux * front - origin[1];
   const place: Place = (x, y, z) => [cx + lot.ux * x + lot.uy * z, lot.base + y, -(cy + lot.uy * x - lot.ux * z)];
   const shade = (wall: boolean) => ([, y, z]: Three): number => {
@@ -99,7 +106,7 @@ export const pour = (soup: Soup, house: Dressed, near: boolean, origin: readonly
     const { frame: f } = c, [u, y, out] = c.at, spot = [f.at[0] + f.u[0] * u + f.out[0] * out, f.at[1] + y, f.at[2] + f.u[2] * u + f.out[2] * out], turn = Math.atan2(f.out[0], -f.out[2]) + ((c.turn ?? 0) * Math.PI) / 180, cos = Math.cos(turn), sin = Math.sin(turn), [sx, sy, sz] = c.scale ?? [1, 1, 1];
     put(piece, ([px, py, pz]) => [-(spot[0] + px * sx * cos - pz * sz * sin), spot[1] + py * sy, -(spot[2] + px * sx * sin + pz * sz * cos)], c.tint, /^(window|shop_pane|shop_door)/.test(c.mesh) ? k + 1 : undefined);
   });
-  const slot = wallSlot(b.walls.body, b.colours.wall, style.variant), plain = colour(table[slot].plain), body = tintOf(slot, b.colours.wall).map((v, j) => v * plain[j] * tone) as unknown as Three;
+  const { slot, tint: body } = likeOf(house);
   if (!style.jut) for (const [side, { face }] of b.sides.entries()) if (face === "front") {
     const f = sideFrame(b, side);
     for (const o of openings(b, side)) if (o.kind === "window" && o.y >= b.ground) {
@@ -110,20 +117,24 @@ export const pour = (soup: Soup, house: Dressed, near: boolean, origin: readonly
   }
 };
 
-const INSET = 2.4, SKIN = 0.04, BAY = 3.1, STOREY = 2.9, PALE = ["#cfc8b8", "#b9ab8f", "#a9886d", "#c7c5bd"].map(colour), TRIM = colour("#ddd8cc"), GRAVEL = colour("#77736b");
-export const core = (soup: Soup, sides: readonly Side[], covered: readonly Stretch[], shut: readonly boolean[], base: number, top: number, seed: number, origin: readonly [number, number]): void => {
-  const place: Place = (x, y, z) => [x, base + y, z], tint = PALE[seed % PALE.length], spot = ([x, y]: Side["a"]): [number, number] => [x - origin[0], origin[1] - y];
-  const rect = (slot: string, a: readonly number[], b: readonly number[], y0: number, y1: number, c: Three, shade: (p: Three) => number) => { const q = ([[a[0], y0, a[1]], [b[0], y0, b[1]], [b[0], y1, b[1]], [a[0], y1, a[1]]] as Three[]).map((p): Corner => ({ p, c })), whole = [[q[0], q[1], q[2]], [q[0], q[2], q[3]]]; add(soup, slot, slot === "stucco" ? whole.flatMap((t) => split(t, FOOT)) : whole, place, shade); };
+const INSET = 2.4, SKIN = 0.04, BAY = 3.1, PALE = colour("#b9ab8f"), GRAVEL = colour("#77736b");
+export const core = (soup: Soup, sides: readonly Side[], covered: readonly Stretch[], likes: readonly Like[], shut: readonly boolean[], base: number, top: number, origin: readonly [number, number]): void => {
+  const place: Place = (x, y, z) => [x, base + y, z], spot = ([x, y]: Side["a"]): [number, number] => [x - origin[0], origin[1] - y];
+  const rect = (slot: string, a: readonly number[], b: readonly number[], y0: number, y1: number, c: Three, shade: (p: Three) => number) => { const q = ([[a[0], y0, a[1]], [b[0], y0, b[1]], [b[0], y1, b[1]], [a[0], y1, a[1]]] as Three[]).map((p): Corner => ({ p, c })), whole = [[q[0], q[1], q[2]], [q[0], q[2], q[3]]]; add(soup, slot, WALLS.has(LAID[slot]?.[0] ?? "") ? whole.flatMap((t) => split(t, FOOT)) : whole, place, shade); };
+  const near = (x: number, y: number): Like => likes.reduce<Like | undefined>((best, h) => (best && Math.hypot(best.x - x, best.y - y) <= Math.hypot(h.x - x, h.y - y) ? best : h), undefined) ?? { x, y, slot: "stucco", tint: PALE, trim: PALE, rise: base, ground: 4, storey: 2.9, sill: 0.9, width: 1, height: 1.5 };
   sides.forEach((s, k) => {
-    const l = Math.hypot(s.b[0] - s.a[0], s.b[1] - s.a[1]), a = spot(s.a), b = spot(s.b), ux = (b[0] - a[0]) / l, uz = (b[1] - a[1]) / l, at = (u: number, out: number) => [a[0] + ux * u - uz * out, a[1] + uz * u + ux * out], taken = covered.filter((c) => c.side === k), foot = ([, y]: Three) => 0.6 + 0.4 * ramp(-0.1, FOOT, y);
-    for (const { from, to, row } of taken) rect("stucco", at(from, row ? -INSET : -SKIN), at(to, row ? -INSET : -SKIN), -1, row ? top : Math.min(top, 0), tint, foot);
+    const l = Math.hypot(s.b[0] - s.a[0], s.b[1] - s.a[1]), a = spot(s.a), b = spot(s.b), ux = (b[0] - a[0]) / l, uz = (b[1] - a[1]) / l, at = (u: number, out: number) => [a[0] + ux * u - uz * out, a[1] + uz * u + ux * out], taken = covered.filter((c) => c.side === k), foot = ([, y]: Three) => 0.62 + 0.38 * ramp(-0.1, FOOT, y);
+    const like = (u: number) => near(s.a[0] + ((s.b[0] - s.a[0]) * u) / l, s.a[1] + ((s.b[1] - s.a[1]) * u) / l);
+    for (const { from, to, row } of taken) { const h = like((from + to) / 2); rect(h.slot, at(from, row ? -INSET : -SKIN), at(to, row ? -INSET : -SKIN), -1, row ? top : Math.min(top, 0), h.tint, foot); }
     for (const [from, to] of bare(l, taken)) {
-      rect("stucco", at(from, SKIN), at(to, SKIN), -1, top, tint, foot);
-      const n = shut[k] ? 0 : Math.floor((to - from) / BAY);
-      for (let y = 0.9; y + 1.7 < top; y += STOREY) for (let m = 0; m < n; m += 1) {
-        const u = from + ((m + 0.5) * (to - from)) / n;
-        rect("paint", at(u - 0.6, 0.07), at(u + 0.6, 0.07), y - 0.1, y + 1.6, TRIM, () => 1);
-        rect("glass", at(u - 0.48, 0.085), at(u + 0.48, 0.085), y, y + 1.5, PANE, () => 1);
+      const h = like((from + to) / 2), rise = h.rise - base, shade = (p: Three) => foot(p) * (1 - 0.3 * ramp(top - EAVES, top, p[1]));
+      rect(h.slot, at(from, SKIN), at(to, SKIN), -1, top, h.tint, shade);
+      const n = shut[k] ? 0 : Math.floor((to - from) / BAY), wide = h.width / 2;
+      for (let storey = 0; n && rise + h.ground + (storey - 1) * h.storey + h.sill + h.height < top - 0.2; storey += 1) for (let m = 0; m < n; m += 1) {
+        const u = from + ((m + 0.5) * (to - from)) / n, y = rise + h.ground + (storey - 1) * h.storey + h.sill;
+        rect("paint", at(u - wide - 0.09, 0.07), at(u + wide + 0.09, 0.07), y - 0.08, y + h.height + 0.12, h.trim, () => 1);
+        rect("glass", at(u - wide, 0.085), at(u + wide, 0.085), y, y + h.height, PANE, () => 1);
+        rect("paint", at(u - wide - 0.14, 0.11), at(u + wide + 0.14, 0.11), y - 0.14, y - 0.04, h.trim, () => 0.85);
       }
     }
   });
