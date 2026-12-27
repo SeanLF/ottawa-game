@@ -2,7 +2,9 @@ import { z } from "zod";
 import { both, shape as feats } from "../feats/rules.ts";
 import { better, record as round } from "../games/zombies/end.ts";
 import { most } from "../skills/rules.ts";
-import { AUTO, listed, MOST, save, type Save } from "../saves/rules.ts";
+import { AUTO, added, branch, characters, limited, migrated, oldSave, read, records, save, type Save } from "../saves/rules.ts";
+import { character, commit, fitted } from "../saves/store.ts";
+import { newId } from "../id.ts";
 import { spot, type Store } from "./hand.ts";
 import { local } from "./words.ts";
 import table from "./stored.json" with { type: "json" };
@@ -16,8 +18,6 @@ import { remapping } from "../controls/resolve.ts";
 import { PUBLIC } from "../ways.ts";
 
 export const TAG = "ottawa1:", LIMIT = limits.text, OPENED = limits.opened;
-/** An import joins two shelves, so one game may hold more saves than the page lets him make. */
-const HOLDS = 5 * MOST;
 export const DAMAGED = "This game is damaged or cut short. Copy it again.";
 export const NEWER = "This game is from a newer version. Update the game, then import again.";
 export const LARGE = "This text is too large to be a game.";
@@ -28,21 +28,21 @@ const object = z.record(z.string(), z.json()), strings = z.array(z.string());
 const shapes: Record<string, z.ZodType> = { feats, skills: points, zombies: round, world: object, purse: object, garage: object, life: object, controls: object, ease: object, guide: object, skipped: z.record(z.string(), z.number()), favourites: strings, quick: strings, discovered: strings, "under him": object };
 const clipped = (long: number) => z.string().transform((s) => s.slice(0, long));
 /** A save from somewhere else: what would break a page later, such as a date that no calendar has, does not come in. */
-const travels = save.extend({ id: z.string().min(1).max(64), at: z.number().min(0).max(8.64e15), place: clipped(200), money: clipped(40), picture: z.string().regex(/^(data:image\/jpeg;base64,[A-Za-z0-9+/]*={0,2})?$/).catch(""), me: z.object(spot.shape) });
+const travels = oldSave.extend({ id: z.string().min(1).max(64), at: z.number().min(0).max(8.64e15), place: clipped(200), money: clipped(40), picture: z.string().regex(/^(data:image\/jpeg;base64,[A-Za-z0-9+/]*={0,2})?$/).catch(""), me: z.object(spot.shape) }).extend(save.pick({ game: true, from: true, auto: true }).partial().shape);
 const document = z.object({ v: z.literal(1), current: travels, keys: z.record(z.string(), z.unknown()), pictures: z.boolean(), lost: z.boolean().default(false) });
 export interface Game { v: 1; current: Save; keys: Record<string, string>; pictures: boolean; /** Something did not fit and was left out. */ lost: boolean }
 const json = (text: string): unknown => JSON.parse(text);
 /** The existing readers own their inner settings. Check their JSON here; they validate individual choices on reload. */
 const checked = (key: string, text: string, drop: () => void = () => {}): string => {
   if (key === "saves") {
-    const all = new Map<string, Save>();
+    const all = new Map<string, z.infer<typeof travels>>();
     for (const one of z.array(z.unknown()).parse(json(text))) {
       const got = travels.safeParse(one).data;
-      if (got && !all.has(got.id) && (got.id === AUTO || [...all.keys()].filter((id) => id !== AUTO).length < HOLDS)) all.set(got.id, cleanSave(got, drop)); else drop();
+      if (got && !all.has(got.id)) all.set(got.id, cleanSave(got, drop)); else drop();
     }
     return JSON.stringify([...all.values()]);
   }
-  const shape = shapes[key];
+  const shape = key === "games" ? characters : key === "branch" ? branch : Object.hasOwn(shapes, key) ? shapes[key] : undefined;
   if (shape) return JSON.stringify(shape.parse(json(text)));
   if (key === "goose best" || key === "dialled") z.number().nonnegative().parse(Number(text));
   return z.string().max(OPENED).parse(text);
@@ -52,17 +52,23 @@ const readable = (all: Record<string, unknown>, names: readonly string[], drop: 
   if (!Object.hasOwn(all, k) || all[k] === undefined) return [];
   try { return [[k, checked(k, z.string().parse(all[k]), drop)]]; } catch { drop(); return []; }
 }));
-const cleanSave = (one: Save, drop: () => void): Save => ({ ...one, kept: readable(one.kept, Object.keys(one.kept), drop) });
+const cleanSave = <T extends Pick<Save, "kept">>(one: T, drop: () => void): T => ({ ...one, kept: readable(one.kept, Object.keys(one.kept), drop) });
 /** Unknown names never cross the boundary, including inside saved games. */
 export const validated = (value: unknown): Game => {
   const got = document.parse(value);
   let lost = got.lost;
   const drop = (): void => { lost = true; };
-  const current = cleanSave(got.current, drop), keys = readable(got.keys, CARRIED, drop);
-  return { v: 1, current, keys, pictures: got.pictures, lost };
+  const one = cleanSave(got.current, drop), keys = readable(got.keys, CARRIED, drop);
+  const parsed = save.safeParse(one).data, active = read(keys.branch ?? null, branch), games = read(keys.games ?? null, characters);
+  if (parsed && active && games?.some((g) => g.id === active.game) && parsed.game === active.game && parsed.id === active.tip && parsed.auto) return { v: 1, current: parsed, keys, pictures: got.pictures, lost };
+  const shelf = migrated({ getItem: (k) => k === "branch" || k === "games" ? null : keys[k] ?? null }, character(), newId());
+  const current: Save = { ...one, game: shelf.branch.game, id: shelf.branch.tip, from: null, auto: true, kept: { ...one.kept, ...(keys.feats !== undefined && { feats: keys.feats }), ...(keys.discovered !== undefined && { discovered: keys.discovered }) } };
+  const { saves, ...meta } = records(shelf);
+  return { v: 1, current, keys: { ...keys, ...meta, ...(keys.saves && { saves }) }, pictures: got.pictures, lost };
 };
 /** Carry the source's effective crime choice, even on an older home game that never wrote its default. */
-export const fromSource = (game: Game, publicBuild = PUBLIC): Game => {
+export const fromSource = (input: Game, publicBuild = PUBLIC): Game => {
+  const game = validated(input);
   const explicit = (text: string): string => JSON.stringify({ crime: !publicBuild, ...object.parse(json(text)) });
   const saved = (s: Save): Save => ({ ...s, kept: { ...s.kept, world: explicit(s.kept.world ?? "{}") } });
   return { ...game, current: saved(game.current), keys: { ...game.keys, world: explicit(game.keys.world ?? "{}"), ...(game.keys.saves && { saves: JSON.stringify(z.array(save).parse(json(game.keys.saves)).map(saved)) }) } };
@@ -173,25 +179,50 @@ export const joined = (key: string, mine: string | null, theirs: string | undefi
     return JSON.stringify(better(round.parse(json(a)), round.parse(json(b))));
   } catch { return theirs ?? mine; }
 };
-/** The saves of both, the newer one where both have it. The game he was in stays among them under a name of its own, because the automatic one is soon written over. */
-export const shelved = (mine: string | null, theirs: string | undefined, backup: Save): Save[] => {
-  const all = new Map<string, Save>([[`before ${backup.at}`, { ...backup, id: `before ${backup.at}` }]]);
-  for (const s of [...listed(mine), ...listed(theirs ?? null)]) if (s.id !== AUTO && (all.get(s.id)?.at ?? -Infinity) < s.at) all.set(s.id, s);
-  return [...all.values()];
-};
-/** Stage every value before writing. A full browser restores the original values instead of leaving half a game. */
 export const applyGame = (store: Store, incoming: Game, backup: Save): void => {
-  const game = validated(incoming), was = new Map(CARRIED.map((k) => [k, store.getItem(k)]));
-  const next = new Map(CARRIED.map((k) => [k, joined(k, was.get(k) ?? null, game.keys[k])]));
-  next.set("saves", JSON.stringify(shelved(was.get("saves") ?? null, game.keys.saves, backup)));
-  /** All of them go first, so that the new ones have all the room there is. */
-  const put = (all: ReadonlyMap<string, string | null | undefined>): void => {
-    for (const k of all.keys()) store.removeItem(k);
-    for (const [k, v] of all) if (v !== null && v !== undefined) store.setItem(k, v);
-  };
-  try { put(next); } catch (e) { put(was); throw e; }
+  const game = validated(incoming), source = (k: string) => game.keys[k] ?? null;
+  const mine = migrated(store, { ...character(), id: backup.game }, backup.id), theirs = migrated({ getItem: source }, character(), newId());
+  const games = new Map(mine.games.map((g) => [g.id, g])), ids = new Map<string, string>();
+  const same = new Set<string>();
+  for (const who of theirs.games) {
+    const local = games.get(who.id);
+    if (local?.begun === who.begun) { same.add(who.id); continue; }
+    const id = local ? newId() : who.id;
+    ids.set(who.id, id);
+    games.set(id, { ...who, id });
+  }
+  const all = new Map(added(mine.all, { ...backup, game: mine.branch.game, from: mine.branch.from, id: mine.branch.tip, auto: true }).map((s) => [s.id, s]));
+  const saves = new Map<string, string>(), incomingSaves = added(theirs.all, game.current);
+  for (const s of incomingSaves) {
+    const local = all.get(s.id);
+    if (local && (!same.has(s.game) || local.game !== s.game || local.auto !== s.auto)) saves.set(s.id, newId());
+  }
+  const saveId = (id: string): string => saves.get(id) ?? id;
+  const from = (id: string | null): string | null => id === null ? null : saveId(id);
+  for (const s of incomingSaves) {
+    const id = saveId(s.id), local = all.get(id);
+    if (!local || local.at <= s.at) all.set(id, { ...s, id, game: ids.get(s.game) ?? s.game, from: from(s.from) });
+  }
+  const active = { game: ids.get(theirs.branch.game) ?? theirs.branch.game, tip: saveId(theirs.branch.tip), from: from(theirs.branch.from) };
+  const sameGame = active.game === mine.branch.game;
+  const next = new Map(CARRIED.map((k): [string, string | null] => {
+    const theirs = game.keys[k];
+    const mine = !sameGame && k === "feats" ? null : store.getItem(k);
+    return [k, joined(k, mine, theirs) ?? null];
+  }));
+  for (const k of ["feats", "discovered"] as const) {
+    const incoming = game.current.kept[k] ?? game.keys[k];
+    const local = sameGame ? store.getItem(k) : null;
+    const value = k === "feats" ? joined(k, local, incoming) : local && incoming
+      ? JSON.stringify([...new Set([...(read(local, strings) ?? []), ...strings.parse(json(incoming))])])
+      : incoming ?? local;
+    next.set(k, value ?? null);
+  }
+  fitted({ all: limited([...all.values()], active.tip), games: [...games.values()], branch: active }, (shelf) => {
+    for (const [k, v] of Object.entries(records(shelf))) next.set(k, v);
+    commit(store, next);
+  });
 };
-
 /** Start the clipboard write during the gesture. Safari accepts the compressed text as a promise. */
 export const copyGame = (game: Game, report: (pictures: boolean) => void, clipboard = navigator.clipboard): Promise<void> => {
   const text = encodeGame(game).then((r) => { report(r.pictures); return r.text; });

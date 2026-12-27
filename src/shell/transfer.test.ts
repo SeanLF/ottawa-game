@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
 import { gzipSync } from "node:zlib";
 import { test } from "node:test";
-import { type Save } from "../saves/rules.ts";
+import { type Save, full, listed, records } from "../saves/rules.ts";
 import { type Store } from "./hand.ts";
 import { applyGame, CARRIED, collect, copyGame, DAMAGED, decodeGame, encodeGame, fromSource, type Game, joined, LARGE, LIMIT, NEWER, OPENED, prepare, storedGroups, TAG, UNREAD } from "./transfer.ts";
 import table from "./stored.json" with { type: "json" };
@@ -11,7 +11,7 @@ const shelf = (values: Record<string, string> = {}) => {
   const all = new Map(Object.entries(values));
   return { all, getItem: (k: string) => all.get(k) ?? null, setItem: (k: string, v: string) => { all.set(k, v); }, removeItem: (k: string) => { all.delete(k); } };
 };
-const current: Save = { id: "auto", at: 1, place: "Rideau Street", picture: "", money: "$20", me: { x: 30, y: 70, look: 1, tilt: 0, lift: 0, dream: 0, indoors: null }, kept: { world: '{"month":7,"crime":true}', skills: '{"points":{"walk":12}}' } };
+const current: Save = { id: "auto", game: "character", from: null, auto: true, at: 1, place: "Rideau Street", picture: "", money: "$20", me: { x: 30, y: 70, look: 1, tilt: 0, lift: 0, dream: 0, indoors: null }, kept: { world: '{"month":7,"crime":true}', skills: '{"points":{"walk":12}}' } };
 const game = (keys: Record<string, string> = {}): Game => ({ v: 1, current, keys, pictures: true, lost: false });
 const raw = (value: unknown) => TAG + gzipSync(typeof value === "string" ? value : JSON.stringify(value)).toString("base64");
 
@@ -38,7 +38,7 @@ test("the limit is checked before decoding and while expanding a gzip bomb", asy
 test("a value that cannot be read stays behind and the rest of the game still comes", async () => {
   const odd = { ...current, id: "odd", at: 1e300 }, plain = { ...current, id: "one", picture: 'data:image/jpeg;base64,x") url(//elsewhere', place: "x".repeat(5000) };
   const got = await decodeGame(raw({ ...game(), current: { ...current, me: { ...current.me, wings: 2 } }, keys: { feats: "{broken", skills: 7, worn: "coat", saves: JSON.stringify([odd, plain, plain]) } }));
-  assert.deepEqual(Object.keys(got.keys).sort(), ["saves", "worn"]);
+  assert.deepEqual(Object.keys(got.keys).sort(), ["branch", "games", "saves", "worn"]);
   const [kept, ...more] = JSON.parse(got.keys.saves);
   assert.equal(more.length, 0); assert.equal(kept.picture, ""); assert.equal(kept.place.length, 200);
   assert.ok(prepare(got, true).omitted.includes(UNREAD));
@@ -49,7 +49,7 @@ test("unknown names are ignored at every write boundary, including saved games",
   const got = await decodeGame(raw({ ...game({ world: "{}", token: "bad", "sent notes": "bad", saves: JSON.stringify([unknown]) }), current: unknown, token: "bad" }));
   assert.equal(got.keys.token, undefined);
   assert.equal(got.keys["sent notes"], undefined);
-  assert.deepEqual((await decodeGame(raw({ ...game(), keys: { token: { arbitrary: true } } }))).keys, {});
+  assert.deepEqual(Object.keys((await decodeGame(raw({ ...game(), keys: { token: { arbitrary: true } } }))).keys).sort(), ["branch", "games"]);
   assert.equal("token" in got.current.kept, false);
   const store = shelf({ token: "untouched", "sent notes": "untouched" });
   applyGame(store, got, current);
@@ -80,21 +80,43 @@ test("joining skills and achievements is idempotent and keeps both computers' fu
   assert.deepEqual(JSON.parse(joined("zombies", '{"wave":4,"lasts":10,"hits":1}', '{"wave":3,"lasts":100,"hits":5}')!), { wave: 4, lasts: 10, hits: 1, run: 0 });
 });
 test("an import takes the choices, keeps notes, and joins the saves with the game he was in", () => {
-  const store = shelf({ world: '{"month":1}', worn: "old coat", skills: '{"points":{"walk":50}}', ease: '{"size":1.2}', "unsent notes": "mine", saves: JSON.stringify([{ ...current, id: "mine" }, { ...current, id: "one", at: 2 }]) });
-  applyGame(store, game({ world: '{"month":7}', skills: '{"points":{"walk":12}}', saves: JSON.stringify([{ ...current, id: "one", at: 9, place: "newer" }, current]) }), { ...current, kept: { world: '{"month":1}' } });
+  const who = { id: current.game, name: "Alex", begun: 4 };
+  const hand = (id: string, at: number, place = "Rideau Street"): Save => ({ ...current, auto: false, id, at, place });
+  const local = records({ games: [who], all: [hand("mine", 3), hand("one", 2)], branch: { game: who.id, tip: "local", from: null } });
+  const store = shelf({ ...local, world: '{"month":1}', worn: "old coat", skills: '{"points":{"walk":50}}', ease: '{"size":1.2}', "unsent notes": "mine" });
+  const imported = (one: Save, tip: Save) => ({ ...game({ ...records({ games: [who], all: [one], branch: { game: who.id, tip: tip.id, from: null } }), world: '{"month":7}', skills: '{"points":{"walk":12}}' }), current: tip });
+  applyGame(store, imported(hand("one", 9, "newer"), current), { ...current, id: "local", kept: { world: '{"month":1}' } });
   assert.equal(store.getItem("world"), '{"month":7}');
   assert.equal(store.getItem("worn"), null);
   assert.equal(store.getItem("ease"), null);
   assert.equal(store.getItem("unsent notes"), "mine");
   assert.equal(store.getItem("skills"), '{"points":{"walk":50}}');
-  const saves = JSON.parse(store.getItem("saves")!);
-  assert.equal(saves[0].kept.world, '{"month":1}');
-  assert.deepEqual(saves.map((s: Save) => s.id).sort(), [`before ${current.at}`, "mine", "one"]);
-  assert.equal(saves.find((s: Save) => s.id === "one").place, "newer");
-  applyGame(store, game({ saves: JSON.stringify([{ ...current, id: "one", at: 1 }]) }), { ...current, at: current.at + 5 });
-  const twice = JSON.parse(store.getItem("saves")!);
-  assert.deepEqual(twice.map((s: Save) => s.id).sort(), [`before ${current.at}`, `before ${current.at + 5}`, "mine", "one"].sort());
-  assert.equal(twice.find((s: Save) => s.id === "one").place, "newer");
+  const saves = listed(store.getItem("saves"));
+  assert.equal(saves.find((s) => s.id === "local")?.kept.world, '{"month":1}');
+  assert.deepEqual(saves.map((s) => s.id).sort(), ["auto", "local", "mine", "one"]);
+  assert.equal(saves.find((s) => s.id === "one")?.place, "newer");
+  applyGame(store, imported(hand("one", 1), { ...current, id: "new-tip" }), { ...current, at: current.at + 5 });
+  const twice = listed(store.getItem("saves"));
+  assert.deepEqual(twice.map((s) => s.id).sort(), ["auto", "local", "mine", "new-tip", "one"]);
+  assert.equal(twice.find((s) => s.id === "one")?.place, "newer");
+});
+test("an import with a colliding character and save id keeps both and remaps the incoming links", () => {
+  const local = { id: current.game, name: "Alex", begun: 4 }, remote = { ...local, name: "Sam", begun: 5 };
+  const node = { ...current, id: "hand", auto: false };
+  const branch = { game: local.id, tip: current.id, from: node.id };
+  const store = shelf({ ...records({ games: [local], all: [node], branch }), feats: '{"won":{"local":1}}' });
+  const copy = { ...game({ ...records({ games: [remote], all: [node], branch }), feats: '{"won":{"remote":2}}' }), current: { ...current, from: node.id } };
+  applyGame(store, copy, { ...current, kept: { feats: '{"won":{"local":1}}' } });
+  const all = listed(store.getItem("saves")), active = JSON.parse(store.getItem("branch")!);
+  assert.deepEqual(JSON.parse(store.getItem("games")!).map((g: { name: string }) => g.name), ["Alex", "Sam"]);
+  assert.equal(all.length, 4);
+  assert.notEqual(active.game, local.id);
+  assert.notEqual(active.tip, current.id);
+  assert.notEqual(active.from, node.id);
+  assert.equal(all.find((s) => s.id === active.tip)?.from, active.from);
+  assert.equal(all.find((s) => s.id === active.from)?.game, active.game);
+  assert.deepEqual(JSON.parse(store.getItem("feats")!).won, { remote: 2 });
+  assert.deepEqual(JSON.parse(all.find((s) => s.id === current.id)!.kept.feats!).won, { local: 1 });
 });
 test("a full browser rolls back every key instead of applying half a game", () => {
   const store = shelf({ world: '{"month":1}', skills: '{"points":{"walk":50}}' }), before = new Map(store.all);
@@ -136,4 +158,33 @@ test("clipboard writing starts synchronously with a promise for Safari", async (
     await job;
     assert.ok((await (await item!["text/plain"]).text()).startsWith(TAG));
   } finally { Object.assign(globalThis, { ClipboardItem: old }); }
+});
+
+test("an older export gives its current game and every old save the exported achievements", async () => {
+  const old = { id: "auto", at: current.at, place: current.place, picture: current.picture, money: current.money, me: current.me, kept: current.kept };
+  const progress = '{"won":{"sky":5}}';
+  const got = await decodeGame(raw({ ...game({ feats: progress, discovered: '["cities"]', saves: JSON.stringify([{ ...old, id: "hand" }, old]) }), current: old }));
+  const [character] = JSON.parse(got.keys.games);
+  assert.equal(got.current.game, character.id);
+  assert.equal(JSON.parse(got.keys.branch).tip, got.current.id);
+  assert.deepEqual(JSON.parse(got.current.kept.feats!).won, { sky: 5 });
+  for (const s of JSON.parse(got.keys.saves)) {
+    assert.equal(s.game, character.id);
+    assert.deepEqual(JSON.parse(s.kept.feats).won, { sky: 5 });
+    assert.equal(s.kept.discovered, '["cities"]');
+  }
+});
+
+test("an import preserves manual saves above the limit and blocks new manual saves", () => {
+  const local = { id: "local", name: "", begun: 4 }, remote = { id: current.game, name: "", begun: 5 };
+  const hand = (game: string, tip: string) => records({
+    games: [{ id: game, name: "", begun: game === local.id ? local.begun : remote.begun }],
+    branch: { game, tip, from: null },
+    all: Array.from({ length: 9 }, (_, at) => ({ ...current, id: `${game}-${at}`, at, game, auto: false })),
+  });
+  const store = shelf(hand(local.id, "local-tip"));
+  applyGame(store, game(hand(remote.id, current.id)), { ...current, game: local.id, id: "local-tip" });
+  const all = listed(store.getItem("saves"));
+  assert.equal(all.filter((s) => !s.auto).length, 18);
+  assert.equal(full(all), true);
 });

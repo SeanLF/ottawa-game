@@ -1,7 +1,7 @@
 [
  { "id": "game", "says": "Your current game", "what": "Your city, money, clothes and garage." },
- { "id": "saves", "says": "Saved games", "what": "Your saved games and their pictures." },
- { "id": "progress", "says": "Your progress", "what": "Your achievements, best rounds and skills." },
+ { "id": "saves", "says": "Saved games", "what": "Your saved games, character names and pictures." },
+ { "id": "progress", "says": "Your progress", "what": "Your achievements, discoveries, best rounds and skills." },
  { "id": "choices", "says": "Your choices", "what": "Your comfort, controls and guide." },
  { "id": "music", "says": "Your music", "what": "Your favourites, stations and skipped songs." },
  { "id": "notes", "says": "Your notes", "what": "Your draft, unsent notes and sent notes. These stay on this computer." },
