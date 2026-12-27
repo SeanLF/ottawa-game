@@ -1,10 +1,15 @@
 import * as THREE from "three";
 
-export const uSeason = { value: { x: 0, y: 0, z: 0, w: 0 } }, uGarden = { value: { x: 0, y: 0, z: 0, w: 0 } }, uNight = { value: 0 }, uWet = { value: 0 };
+export const uSeason = { value: { x: 0, y: 0, z: 0, w: 0 } },
+  uGarden = { value: { x: 0, y: 0, z: 0, w: 0 } },
+  uNight = { value: 0 },
+  uWet = { value: 0 };
 /** Set by src/day: hours each kind of shop still stays open (below 0: shut since), and the share of offices and of homes with a light on. */
-export const uShut = { value: new Float32Array(12).fill(12) }, uLit = { value: new Float32Array([1, 1]) };
+export const uShut = { value: new Float32Array(12).fill(12) },
+  uLit = { value: new Float32Array([1, 1]) };
 export const install = () => {
-  for (const s of [THREE.ShaderLib.standard, THREE.ShaderLib.physical]) Object.assign(s.uniforms, { uSeason, uNight, uWet, uShut, uLit });
+  for (const s of [THREE.ShaderLib.standard, THREE.ShaderLib.physical])
+    Object.assign(s.uniforms, { uSeason, uNight, uWet, uShut, uLit });
   THREE.ShaderChunk.common += `
 uniform vec4 uSeason; uniform float uNight; uniform float uWet; uniform float uShut[12]; uniform float uLit[2]; float ploughed = 0.0;
 /** 1 while the shop of this room code is open, 0 when it is shut; own, 0 to 1, lets neighbours differ by half an hour. */

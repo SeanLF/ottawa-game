@@ -4,12 +4,20 @@ import { barrier, type Line, panels, run, without } from "./fences.ts";
 
 const bent: Line = [0, 150, 40, 11000, 100, 1000, 0, 0, 500];
 test("a line is told from the corner of its block, each point from the one before", () => {
-  assert.deepEqual(run(bent, -1, 2), [[-18, 257], [-8, 257], [-8, 262]]);
+  assert.deepEqual(run(bent, -1, 2), [
+    [-18, 257],
+    [-8, 257],
+    [-8, 262],
+  ]);
 });
 test("panels join without a gap, reach both ends and are stretched by less than a third", () => {
-  const list = panels(bent, -1, 2, ["fence_board"]), ends = list.map((p) => p.ends ?? assert.fail("no ends"));
+  const list = panels(bent, -1, 2, ["fence_board"]),
+    ends = list.map((p) => p.ends ?? assert.fail("no ends"));
   assert.deepEqual(ends[0].slice(0, 2), [-18, 257]);
-  assert.deepEqual(ends[ends.length - 1].slice(2).map((v) => Math.round(v * 100) / 100), [-8, 262]);
+  assert.deepEqual(
+    ends[ends.length - 1].slice(2).map((v) => Math.round(v * 100) / 100),
+    [-8, 262],
+  );
   ends.slice(1).forEach((e, k) => assert.ok(Math.hypot(e[0] - ends[k][2], e[1] - ends[k][3]) < 1e-9));
   for (const p of list) assert.ok(p.long > 0.7 && p.long < 1.34, `${p.long}`);
 });
@@ -19,13 +27,31 @@ test("a panel that touches the border of its block asks its own block for the gr
 });
 test("nobody gets through a fence, wherever they come from", () => {
   const b = barrier();
-  b.add([[0, 0], [30, 7], [30, 60]]);
-  for (let k = 0; k <= 100; k += 1) for (const side of [-1, 1]) {
-    const x = 30 * k / 100, y = 7 * k / 100, l = Math.hypot(30, 7), q = b.posts(x - 7 / l * 0.3 * side, y + 30 / l * 0.3 * side, 1.6);
-    assert.ok(q.some((p) => Math.hypot(p.x - x, p.y - y) < 0.31), `open at ${x}`);
-  }
+  b.add([
+    [0, 0],
+    [30, 7],
+    [30, 60],
+  ]);
+  for (let k = 0; k <= 100; k += 1)
+    for (const side of [-1, 1]) {
+      const x = (30 * k) / 100,
+        y = (7 * k) / 100,
+        l = Math.hypot(30, 7),
+        q = b.posts(x - (7 / l) * 0.3 * side, y + (30 / l) * 0.3 * side, 1.6);
+      assert.ok(
+        q.some((p) => Math.hypot(p.x - x, p.y - y) < 0.31),
+        `open at ${x}`,
+      );
+    }
 });
-test("a fence out of reach is not told", () => { const b = barrier(); b.add([[0, 0], [30, 0]]); assert.equal(b.posts(15, 3, 1.6).length, 0); });
+test("a fence out of reach is not told", () => {
+  const b = barrier();
+  b.add([
+    [0, 0],
+    [30, 0],
+  ]);
+  assert.equal(b.posts(15, 3, 1.6).length, 0);
+});
 test("a gate is one stiff leaf that stands on the ground of its hinge", () => {
   const list = panels([0, 100, 7, 500, 500, 0, 190], 0, 0, ["gate_bars"]);
   assert.equal(list.length, 1);
@@ -33,6 +59,15 @@ test("a gate is one stiff leaf that stands on the ground of its hinge", () => {
   assert.ok(Math.abs(list[0].long - 1.9 / 1.2) < 1e-9);
 });
 test("a fence goes where it runs along the water and stays where it leaves it", () => {
-  const line: Line = [2, 180, 5, 100, 100, 1000, 0, 1000, 0, 0, 1000], left = without(line, 0, 0, (x, y) => x < 11.5 && y < 5);
-  assert.deepEqual(left, [[2, 180, 5, 1100, 100, 1000, 0, 0, 1000]]); assert.deepEqual(without(line, 0, 0, () => false), [line]); assert.deepEqual(without(line, 0, 0, () => true), []);
+  const line: Line = [2, 180, 5, 100, 100, 1000, 0, 1000, 0, 0, 1000],
+    left = without(line, 0, 0, (x, y) => x < 11.5 && y < 5);
+  assert.deepEqual(left, [[2, 180, 5, 1100, 100, 1000, 0, 0, 1000]]);
+  assert.deepEqual(
+    without(line, 0, 0, () => false),
+    [line],
+  );
+  assert.deepEqual(
+    without(line, 0, 0, () => true),
+    [],
+  );
 });

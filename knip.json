@@ -19,20 +19,8 @@
     "src/jsx/jsx{,-dev}-runtime.ts",
     "src/checks/unseen.ts"
   ],
-  "project": [
-    "{src,open,functions,live,checks,mirror,tools}/**/*.{ts,tsx,mjs}",
-    "src/**/*.css"
-  ],
-  "ignoreBinaries": [
-    "ffmpeg"
-  ],
-  "ignoreDependencies": [
-    "@swc/core",
-    "@biomejs/biome",
-    "dependency-cruiser",
-    "knip"
-  ],
-  "ignoreUnresolved": [
-    "@/jsx"
-  ]
+  "project": ["{src,open,functions,live,checks,mirror,tools}/**/*.{ts,tsx,mjs}", "src/**/*.css"],
+  "ignoreBinaries": ["ffmpeg"],
+  "ignoreDependencies": ["@swc/core", "@biomejs/biome", "dependency-cruiser", "knip"],
+  "ignoreUnresolved": ["@/jsx"]
 }

@@ -4,5 +4,12 @@ import { cover } from "../cover";
 import { see, show } from "./view";
 
 mount();
-if (see("sizing")) await new Promise<void>((shown) => { requestAnimationFrame(() => requestAnimationFrame(() => shown())); });
-import("../main").catch((e: unknown) => { console.error("no city", e); show("broken", true); cover.broken(); });
+if (see("sizing"))
+  await new Promise<void>((shown) => {
+    requestAnimationFrame(() => requestAnimationFrame(() => shown()));
+  });
+import("../main").catch((e: unknown) => {
+  console.error("no city", e);
+  show("broken", true);
+  cover.broken();
+});

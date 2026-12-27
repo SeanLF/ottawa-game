@@ -1,15 +1,28 @@
 import * as THREE from "three";
 
-const WIDE = 384, TALL = 48, ACROSS = 5;
+const WIDE = 384,
+  TALL = 48,
+  ACROSS = 5;
 export const DOTS = [176, 22] as const;
-export const lines = (route: string, sign: string): string[] => sign.split("~").map((s) => s.trim().replace(/\s*\/\s*/g, "/")).filter(Boolean).slice(0, 2).map((s) => `${route}\t${s}`);
+export const lines = (route: string, sign: string): string[] =>
+  sign
+    .split("~")
+    .map((s) => s.trim().replace(/\s*\/\s*/g, "/"))
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((s) => `${route}\t${s}`);
 export const blinds = (texts: string[]) => {
-  const rows = Math.ceil(texts.length / ACROSS), canvas = new OffscreenCanvas(ACROSS * WIDE, rows * TALL), pen = canvas.getContext("2d");
+  const rows = Math.ceil(texts.length / ACROSS),
+    canvas = new OffscreenCanvas(ACROSS * WIDE, rows * TALL),
+    pen = canvas.getContext("2d");
   if (!pen) throw new Error("no canvas for the bus signs");
   pen.fillStyle = "#fff";
   pen.textBaseline = "middle";
   texts.forEach((text, k) => {
-    const x = (k % ACROSS) * WIDE, y = Math.floor(k / ACROSS) * TALL, [route, place = ""] = text.split("\t"), middle = y + TALL / 2 + 3;
+    const x = (k % ACROSS) * WIDE,
+      y = Math.floor(k / ACROSS) * TALL,
+      [route, place = ""] = text.split("\t"),
+      middle = y + TALL / 2 + 3;
     pen.save();
     pen.beginPath();
     pen.rect(x, y, WIDE, TALL);
@@ -23,6 +36,11 @@ export const blinds = (texts: string[]) => {
     pen.restore();
   });
   const map = new THREE.CanvasTexture(canvas);
-  Object.assign(map, { format: THREE.RedFormat, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, anisotropy: 4 });
+  Object.assign(map, {
+    format: THREE.RedFormat,
+    generateMipmaps: true,
+    minFilter: THREE.LinearMipmapLinearFilter,
+    anisotropy: 4,
+  });
   return { map, cells: new THREE.Vector2(ACROSS, rows) };
 };

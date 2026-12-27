@@ -1,7 +1,10 @@
 import type { Motion, Wish } from "../player/move.ts";
 
 /** A place that holds him: he stays within its boards and stands on its floor. */
-export interface Lane { hold: (x: number, y: number) => [number, number]; floor: (x: number, y: number) => number }
+export interface Lane {
+  hold: (x: number, y: number) => [number, number];
+  floor: (x: number, y: number) => number;
+}
 /** What the ice track does with him while it stands. Without it nothing here answers. */
 export const chute: {
   /** The track around him, for feet at this height. */

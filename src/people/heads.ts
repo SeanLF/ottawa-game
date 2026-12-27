@@ -4,17 +4,31 @@ import { type FineUniforms, fineUniforms } from "./fine";
 import rows from "./heads.json";
 
 /** What a head shows from close by: `uHead` holds slope, shine and the light that the sheet of the person has lost, `uClose` is 0 until it is there. With `uOval` it goes only as far as the face, because the hair around it may be somebody else's. */
-export interface Head { uHead: THREE.IUniform<THREE.Texture | null>; uClose: THREE.IUniform<number>; uOval: THREE.IUniform<number>; /** The fine face, see fine.ts. */ fine: FineUniforms; /** It is his own, which nobody may take back. */ kept: boolean }
+export interface Head {
+  uHead: THREE.IUniform<THREE.Texture | null>;
+  uClose: THREE.IUniform<number>;
+  uOval: THREE.IUniform<number> /** The fine face, see fine.ts. */;
+  fine: FineUniforms /** It is his own, which nobody may take back. */;
+  kept: boolean;
+}
 export const REACH = rows.reach;
-const f = (v: number): string => v.toFixed(5), [x0, y0, x1, y1] = rows.window;
+const f = (v: number): string => v.toFixed(5),
+  [x0, y0, x1, y1] = rows.window;
 const blank = new THREE.DataTexture(new Uint8Array([128, 128, 0, 128]), 1, 1);
 blank.needsUpdate = true;
-export const headOf = (kept = false): Head => ({ uHead: { value: blank }, uClose: { value: 0 }, uOval: { value: 0 }, fine: fineUniforms(), kept });
+export const headOf = (kept = false): Head => ({
+  uHead: { value: blank },
+  uClose: { value: 0 },
+  uOval: { value: 0 },
+  fine: fineUniforms(),
+  kept,
+});
 
 const held = new Map<string, { head: Promise<THREE.Texture>; users: Set<Head>; at: number; there: boolean }>();
 /** Lends the picture of a face, and takes back the one that nobody has come close to for longest. None goes while it is on its way or in sight: asked for again too soon it would come twice, and in a full room every one of them all the time. */
 export const lends = (id: string, to: Head): void => {
-  const now = performance.now(), had = held.get(id);
+  const now = performance.now(),
+    had = held.get(id);
   let spare: string | null = null;
   if (!had && !to.kept) {
     const loose = [...held].filter(([, h]) => ![...h.users].some((u) => u.kept));
@@ -24,21 +38,49 @@ export const lends = (id: string, to: Head): void => {
       [spare] = idle.reduce((a, b) => (b[1].at < a[1].at ? b : a));
     }
   }
-  const one = had ?? { head: unpack(`/models/folk/${rows.files}-${id}.ktx2`), users: new Set<Head>(), at: 0, there: false };
+  const one = had ?? {
+    head: unpack(`/models/folk/${rows.files}-${id}.ktx2`),
+    users: new Set<Head>(),
+    at: 0,
+    there: false,
+  };
   one.at = now;
   if (one.users.has(to)) return;
   one.users.add(to);
   held.set(id, one);
-  one.head.then((t) => { one.there = true; if (one.users.has(to)) { to.uHead.value = t; to.uClose.value = 1; } }, (e: unknown) => { console.warn("a face stays plain", id, String(e)); });
+  one.head.then(
+    (t) => {
+      one.there = true;
+      if (one.users.has(to)) {
+        to.uHead.value = t;
+        to.uClose.value = 1;
+      }
+    },
+    (e: unknown) => {
+      console.warn("a face stays plain", id, String(e));
+    },
+  );
   const gone = spare === null ? undefined : held.get(spare);
   if (spare === null || !gone) return;
   held.delete(spare);
-  for (const u of gone.users) { u.uHead.value = blank; u.uClose.value = 0; }
+  for (const u of gone.users) {
+    u.uHead.value = blank;
+    u.uClose.value = 0;
+  }
   gone.users.clear();
-  gone.head.then((t) => { t.dispose(); }, () => undefined);
+  gone.head.then(
+    (t) => {
+      t.dispose();
+    },
+    () => undefined,
+  );
 };
 /** He has another face now. */
-export const leaves = (id: string, from: Head): void => { held.get(id)?.users.delete(from); from.uHead.value = blank; from.uClose.value = 0; };
+export const leaves = (id: string, from: Head): void => {
+  held.get(id)?.users.delete(from);
+  from.uHead.value = blank;
+  from.uClose.value = 0;
+};
 
 const PARTS = `uniform sampler2D uHead, uSpan; uniform float uClose, uOval; flat varying float vBare;
 #ifdef FINE
@@ -139,6 +181,12 @@ if (diffuseColor.a < 0.1) discard;
 /** Adds all that to the picture of a person, after his clothes. */
 export const faced = (s: { fragmentShader: string; uniforms: Record<string, THREE.IUniform> }, head: Head): void => {
   Object.assign(s.uniforms, { uHead: head.uHead, uClose: head.uClose, uOval: head.uOval }, head.fine);
-  s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>\n${PARTS}`).replace("#include <map_fragment>", `#include <map_fragment>${COLOUR}`)
-    .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>${SLOPE}`).replace("#include <roughnessmap_fragment>", `#include <roughnessmap_fragment>${SHINE}`).replace("#include <lights_fragment_begin>", `#include <lights_fragment_begin>${GLOW}`).replace("#include <aomap_fragment>", `#include <aomap_fragment>${SHADED}`).replace("#include <alphatest_fragment>", TIPS);
+  s.fragmentShader = s.fragmentShader
+    .replace("#include <common>", `#include <common>\n${PARTS}`)
+    .replace("#include <map_fragment>", `#include <map_fragment>${COLOUR}`)
+    .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>${SLOPE}`)
+    .replace("#include <roughnessmap_fragment>", `#include <roughnessmap_fragment>${SHINE}`)
+    .replace("#include <lights_fragment_begin>", `#include <lights_fragment_begin>${GLOW}`)
+    .replace("#include <aomap_fragment>", `#include <aomap_fragment>${SHADED}`)
+    .replace("#include <alphatest_fragment>", TIPS);
 };

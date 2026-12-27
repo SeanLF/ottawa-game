@@ -11,7 +11,8 @@ export const deeds = {
   landed: (row: Trick, t: number): void => {
     const much = worth(row, t);
     if (solemn() || !much) return;
-    const { combo, pays } = tricks.counts(row, much), says = lineOf(combo, pays);
+    const { combo, pays } = tricks.counts(row, much),
+      says = lineOf(combo, pays);
     happen("trick", row.id, pays);
     if (!says) return;
     note({ symbol: "", says }, SAYS);

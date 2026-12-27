@@ -2,21 +2,63 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { controlSets, resolve } from "../controls/resolve.ts";
 import sets from "../controls/sets.json" with { type: "json" };
-import { all, calm, type Counts, type Facts, fresh, hintOf, lessons, type Memory, needs, next, partsOf, patience, restored, saved, type Situation, skipped, slips, tell, type Told, type Way, type Who } from "./guide.ts";
+import {
+  all,
+  calm,
+  type Counts,
+  type Facts,
+  fresh,
+  hintOf,
+  lessons,
+  type Memory,
+  needs,
+  next,
+  partsOf,
+  patience,
+  restored,
+  saved,
+  type Situation,
+  skipped,
+  slips,
+  tell,
+  type Told,
+  type Way,
+  type Who,
+} from "./guide.ts";
 
-const DT = 0.1, everyone: Who[] = ["mouse", "touch", "pad"];
-interface Does { who?: Who; did?: Partial<Counts>; when?: Situation[]; idle?: boolean; trouble?: boolean }
+const DT = 0.1,
+  everyone: Who[] = ["mouse", "touch", "pad"];
+interface Does {
+  who?: Who;
+  did?: Partial<Counts>;
+  when?: Situation[];
+  idle?: boolean;
+  trouble?: boolean;
+}
 /** Lets some seconds pass while he does one thing all the time; what he did is given per second. */
-const pass = (m: Memory, seconds: number, { who = "pad", did = {}, when = ["foot"], idle = !Object.keys(did).length, trouble }: Does = {}, seen: string[] = []): Memory => {
+const pass = (
+  m: Memory,
+  seconds: number,
+  { who = "pad", did = {}, when = ["foot"], idle = !Object.keys(did).length, trouble }: Does = {},
+  seen: string[] = [],
+): Memory => {
   for (let k = 0; k < Math.round(seconds / DT); k += 1) {
-    const f: Facts = { dt: DT, who, did: Object.fromEntries(Object.entries(did).map(([c, v]) => [c, v * DT])), active: !idle, when, trouble };
+    const f: Facts = {
+      dt: DT,
+      who,
+      did: Object.fromEntries(Object.entries(did).map(([c, v]) => [c, v * DT])),
+      active: !idle,
+      when,
+      trouble,
+    };
     m = next(m, f);
     const id = hintOf(m, who)?.id;
     if (id && seen.at(-1) !== id) seen.push(id);
   }
   return m;
 };
-const looks = { did: { turned: 1 } }, walks = { did: { walked: 3 } };
+const looks = { did: { turned: 1 } },
+  walks = { did: { walked: 3 } };
 const at = (m: Memory, who: Who = "pad") => hintOf(m, who)?.id ?? null;
 
 test("a power user sees one small line with where the controls are, and then nothing", () => {
@@ -48,14 +90,16 @@ test("somebody who never held a controller is shown one thing after the other, e
   assert.equal(calm(m, "pad"), false);
 });
 test("what he already does is ticked off without a word", () => {
-  const seen: string[] = [], m = pass(pass(fresh(), 2, walks, seen), 5, { idle: true }, seen);
+  const seen: string[] = [],
+    m = pass(pass(fresh(), 2, walks, seen), 5, { idle: true }, seen);
   assert.deepEqual(m.known, ["pad walk"]);
   assert.deepEqual(seen, ["look"]);
 });
 test("another device in the middle changes the drawing and the words in the same frame, and keeps the step", () => {
   const m = pass(pass(pass(fresh(), 4), 1, looks), 4);
   assert.equal(at(m), "walk");
-  const pad = hintOf(m, "pad"), keys = next(m, { dt: DT, who: "mouse", did: {}, active: true, when: ["foot"] });
+  const pad = hintOf(m, "pad"),
+    keys = next(m, { dt: DT, who: "mouse", did: {}, active: true, when: ["foot"] });
   assert.equal(at(keys, "mouse"), "walk");
   assert.notEqual(hintOf(keys, "mouse")?.says, pad?.says);
   assert.deepEqual(hintOf(keys, "mouse")?.way?.action, "walk");
@@ -65,12 +109,17 @@ test("what the hands learnt on the keyboard they still learn on the controller",
   assert.equal(at(m), "look");
 });
 test("a step this device cannot do is left out", () => {
-  let m = pass(pass(pass(pass(fresh(), 4, { who: "touch" }), 1, { ...looks, who: "touch" }), 4, { who: "touch" }), 2, { ...walks, who: "touch" });
+  let m = pass(pass(pass(pass(fresh(), 4, { who: "touch" }), 1, { ...looks, who: "touch" }), 4, { who: "touch" }), 2, {
+    ...walks,
+    who: "touch",
+  });
   m = pass(m, 4, { who: "touch" });
   assert.equal(at(m, "touch"), "all");
 });
 test("somebody who does nothing keeps the picture, which gets slower and says more", () => {
-  const m = pass(fresh(), 5), first = hintOf(m, "pad"), later = hintOf(pass(m, 60), "pad");
+  const m = pass(fresh(), 5),
+    first = hintOf(m, "pad"),
+    later = hintOf(pass(m, 60), "pad");
   assert.equal(first?.slow, false);
   assert.equal(later?.id, "look");
   assert.equal(later?.slow, true);
@@ -81,7 +130,11 @@ test("somebody who is busy with something else is asked twice at most", () => {
   assert.deepEqual([m.told["pad look"], m.told["pad walk"], at(m)], [2, 2, null]);
 });
 test("three usual mistakes get their own words, and right is right again", () => {
-  for (const [when, id] of [["one hand", "one hand"], ["sky", "sky"], ["wall", "wall"]] as const) {
+  for (const [when, id] of [
+    ["one hand", "one hand"],
+    ["sky", "sky"],
+    ["wall", "wall"],
+  ] as const) {
     let m = pass(fresh(), 3, { did: { walked: 0.1 }, when: ["foot", when] });
     assert.equal(at(m), id);
     m = pass(m, 0.2, { idle: true });
@@ -91,7 +144,9 @@ test("three usual mistakes get their own words, and right is right again", () =>
   assert.notEqual(at(pass(fresh({ known: ["pad look"] }), 5, { when: ["foot", "one hand"], idle: false })), "one hand");
 });
 test("what the city asks of him comes when he is there, twice at most, and never again once he did it", () => {
-  const start = fresh({ known: lessons.map((l) => `pad ${l.id}`), told: { all: 1 } }), flying: Does = { when: ["air"], idle: false }, seen: string[] = [];
+  const start = fresh({ known: lessons.map((l) => `pad ${l.id}`), told: { all: 1 } }),
+    flying: Does = { when: ["air"], idle: false },
+    seen: string[] = [];
   let m = start;
   for (let k = 0; k < 5; k += 1) m = pass(pass(m, 20, flying, seen), 5, { when: [] }, seen);
   assert.equal(m.told.air, 2);
@@ -105,8 +160,12 @@ test("being hunted cannot wait for a lesson to end", () => {
   assert.equal(at(pass(m, 0.2, { when: ["foot", "hunted"] })), "hunted");
 });
 test("what the city offers itself becomes a picture for a beginner and stays a small line for everybody else", () => {
-  const offers: Does = { when: ["foot", "offer"] }, offer = { action: "arms", says: "Take the bike" };
-  assert.equal(hintOf(pass(fresh({ known: lessons.map((l) => `pad ${l.id}`), told: { all: 1 } }), 3, offers), "pad", offer)?.title, "Take the bike");
+  const offers: Does = { when: ["foot", "offer"] },
+    offer = { action: "arms", says: "Take the bike" };
+  assert.equal(
+    hintOf(pass(fresh({ known: lessons.map((l) => `pad ${l.id}`), told: { all: 1 } }), 3, offers), "pad", offer)?.title,
+    "Take the bike",
+  );
   assert.equal(at(pass(fresh({ quick: true }), 3, offers)), null);
   assert.equal(at(pass(fresh(), 2.5, offers)), null);
 });
@@ -137,21 +196,36 @@ test("what he knows is there again after a reload, and whoever finished the old 
   assert.deepEqual(restored("{"), fresh());
 });
 test("every control a hint draws or names exists on that device", () => {
-  const known = resolve(controlSets.parse(sets), "base"), has = (who: Who, action: string) => known.some((c) => c.action === action && (who === "pad" ? c.gamepad : c.keyboard).length);
+  const known = resolve(controlSets.parse(sets), "base"),
+    has = (who: Who, action: string) =>
+      known.some((c) => c.action === action && (who === "pad" ? c.gamepad : c.keyboard).length);
   const every: [Who, Way][] = [...lessons, ...slips, ...needs].flatMap((r) => Object.entries(r.ways) as [Who, Way][]);
   for (const [who, way] of every) {
     if (way.action) assert.ok(who !== "touch" && has(who, way.action), `${way.action} for ${who}`);
-    for (const says of [way.says, way.slow ?? ""]) for (const p of partsOf(says)) if (p.kind === "action" && p.name !== "offer") assert.ok(who !== "touch" && has(who, p.name), `${p.name} for ${who}`);
+    for (const says of [way.says, way.slow ?? ""])
+      for (const p of partsOf(says))
+        if (p.kind === "action" && p.name !== "offer")
+          assert.ok(who !== "touch" && has(who, p.name), `${p.name} for ${who}`);
   }
-  for (const who of everyone) for (const p of partsOf(all.says[who])) if (p.kind === "action") assert.ok(has(who, p.name), `${p.name} for ${who}`);
+  for (const who of everyone)
+    for (const p of partsOf(all.says[who]))
+      if (p.kind === "action") assert.ok(has(who, p.name), `${p.name} for ${who}`);
 });
 test("a sentence is cut into words and controls, with one side of a stick when it asks for it", () => {
-  assert.deepEqual(partsOf("Hold {walk.up} to go"), [{ kind: "text", name: "Hold " }, { kind: "action", name: "walk", side: "+y" }, { kind: "text", name: " to go" }]);
+  assert.deepEqual(partsOf("Hold {walk.up} to go"), [
+    { kind: "text", name: "Hold " },
+    { kind: "action", name: "walk", side: "+y" },
+    { kind: "text", name: " to go" },
+  ]);
   assert.deepEqual(partsOf("{jump}"), [{ kind: "action", name: "jump" }]);
 });
 test("a device is named when it changes, once a minute at most, and never while typing", () => {
-  let told: Told = { last: "mouse", when: {} }, says = false;
-  const use = (device: string, at: number, typing = false) => { [told, says] = tell(told, device, at, typing); return says; };
+  let told: Told = { last: "mouse", when: {} },
+    says = false;
+  const use = (device: string, at: number, typing = false) => {
+    [told, says] = tell(told, device, at, typing);
+    return says;
+  };
   assert.equal(use("mouse", 0), false);
   assert.equal(use("xbox", 1000), true);
   assert.equal(use("xbox", 2000), false);

@@ -38,11 +38,17 @@ LINE = """async ([away, seed, plain]) => {
   return { riders: made.map((r) => folk.list[r.rider.who].id), walkers: names };
 }"""
 with sync_playwright() as p:
-    b = p.chromium.launch(headless=True, executable_path="/Users/sean/Library/Caches/ms-playwright/chromium_headless_shell-1259/chrome-headless-shell-mac-arm64/chrome-headless-shell", args=["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"])
+    b = p.chromium.launch(
+        headless=True,
+        executable_path="/Users/sean/Library/Caches/ms-playwright/chromium_headless_shell-1259/chrome-headless-shell-mac-arm64/chrome-headless-shell",
+        args=["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"],
+    )
     g = b.new_page(viewport={"width": 1728, "height": 1032})
     g.on("pageerror", lambda e: print("ERROR", str(e)[:600]))
     g.goto(f"http://127.0.0.1:8330/?still&{query}", wait_until="domcontentloaded")
-    g.wait_for_function("window.lab && lab.tiles.size>40 && lab.wheels && lab.wheels.rides.length>10 && lab.crowd", timeout=60000)
+    g.wait_for_function(
+        "window.lab && lab.tiles.size>40 && lab.wheels && lab.wheels.rides.length>10 && lab.crowd", timeout=60000
+    )
     g.wait_for_timeout(5000)
     print(json.dumps(g.evaluate(LINE, [float(away), int(rest[0]) if rest else 7, False])))
     g.wait_for_timeout(900)

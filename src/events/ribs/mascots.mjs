@@ -1,10 +1,14 @@
 /** The animals of the rib crews, each in a square of 200, drawn for this game. */
 const both = (s) => `${s}<g transform="matrix(-1 0 0 1 200 0)">${s}</g>`;
-const line = (d, colour, wide = 6, more = "") => `<path d="${d}" fill="none" stroke="${colour}" stroke-width="${wide}" stroke-linecap="round" stroke-linejoin="round" ${more}/>`;
-const shape = (d, fill, ink, wide = 5) => `<path d="${d}" fill="${fill}" stroke="${ink}" stroke-width="${wide}" stroke-linejoin="round"/>`;
-const oval = (x, y, rx, ry, fill, ink = "none", wide = 0, more = "") => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${fill}" stroke="${ink}" stroke-width="${wide}" ${more}/>`;
+const line = (d, colour, wide = 6, more = "") =>
+  `<path d="${d}" fill="none" stroke="${colour}" stroke-width="${wide}" stroke-linecap="round" stroke-linejoin="round" ${more}/>`;
+const shape = (d, fill, ink, wide = 5) =>
+  `<path d="${d}" fill="${fill}" stroke="${ink}" stroke-width="${wide}" stroke-linejoin="round"/>`;
+const oval = (x, y, rx, ry, fill, ink = "none", wide = 0, more = "") =>
+  `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${fill}" stroke="${ink}" stroke-width="${wide}" ${more}/>`;
 /** A rib with its meat, lying from left to right, 60 long. */
-const rib = (x, y, turn, size, ink) => `<g transform="translate(${x} ${y}) rotate(${turn}) scale(${size})">${shape("M-34 -5 C-42 -14 -50 -4 -44 1 C-50 8 -40 14 -34 6 L34 6 C40 14 50 8 44 1 C50 -4 42 -14 34 -5 Z", "#f7ecd4", ink, 4)}${shape("M-22 -11 C-8 -17 12 -16 24 -10 C28 -2 27 8 21 13 C6 18 -10 17 -23 12 C-28 4 -27 -5 -22 -11 Z", "#8a3216", ink, 4)}${line("M-12 -7 L-6 9 M2 -9 L8 9", "#c8622c", 4)}</g>`;
+const rib = (x, y, turn, size, ink) =>
+  `<g transform="translate(${x} ${y}) rotate(${turn}) scale(${size})">${shape("M-34 -5 C-42 -14 -50 -4 -44 1 C-50 8 -40 14 -34 6 L34 6 C40 14 50 8 44 1 C50 -4 42 -14 34 -5 Z", "#f7ecd4", ink, 4)}${shape("M-22 -11 C-8 -17 12 -16 24 -10 C28 -2 27 8 21 13 C6 18 -10 17 -23 12 C-28 4 -27 -5 -22 -11 Z", "#8a3216", ink, 4)}${line("M-12 -7 L-6 9 M2 -9 L8 9", "#c8622c", 4)}</g>`;
 export const mascots = {
   moose: ({ ink, main, more, pale }) => `
     ${both(shape("M84 62 C70 66 56 62 48 52 C36 58 18 54 8 40 C14 42 20 41 23 38 C12 34 6 22 8 8 C13 17 20 22 27 22 C24 14 26 6 32 1 C33 11 38 18 45 21 C45 13 49 7 55 4 C55 16 59 26 66 32 C72 38 80 44 88 46 Z", "#d9a552", ink))}
@@ -19,7 +23,21 @@ export const mascots = {
     ${shape("M22 138 C26 108 64 96 104 102 C122 104 130 96 128 78 C126 52 146 38 164 46 C176 50 180 60 178 70 L176 74 C172 84 164 88 160 96 C156 112 170 124 168 142 C164 162 60 168 34 156 C24 150 20 146 22 138 Z", ink, pale, 4)}
     ${shape("M160 98 C156 114 170 124 168 142 C166 154 140 160 118 160 C132 146 126 120 138 104 C146 104 154 102 160 98 Z", "#ffffff", ink, 3)}
     ${[0, 1, 2, 3, 4].map((k) => `<rect x="${134 + k * 6}" y="${84 + (k % 2)}" width="3.4" height="13" fill="#fff"/>`).join("")}
-    ${[[44, 124], [58, 116], [74, 112], [90, 112], [50, 138], [66, 130], [82, 126], [98, 126], [62, 146], [78, 142], [94, 142]].map(([x, y]) => `<rect x="${x}" y="${y}" width="9" height="7" rx="1.5" fill="#fff"/>`).join("")}
+    ${[
+      [44, 124],
+      [58, 116],
+      [74, 112],
+      [90, 112],
+      [50, 138],
+      [66, 130],
+      [82, 126],
+      [98, 126],
+      [62, 146],
+      [78, 142],
+      [94, 142],
+    ]
+      .map(([x, y]) => `<rect x="${x}" y="${y}" width="9" height="7" rx="1.5" fill="#fff"/>`)
+      .join("")}
     ${shape("M176 58 L199 66 L176 74 Z", "#5b6a70", pale, 3)}${oval(160, 61, 7, 7, "#d3302a", pale, 3)}${oval(160, 61, 2.6, 2.6, "#000")}
     ${line("M8 160 C22 150 34 170 50 160 C66 150 78 170 94 160 C110 150 122 170 138 160 C154 150 166 170 182 160 L194 158", pale, 7)}${line("M26 180 C40 170 52 190 68 180 C84 170 96 190 112 180 C128 170 140 190 156 180 L172 178", pale, 6, 'opacity="0.6"')}`,
   goose: ({ ink, main, pale }) => `

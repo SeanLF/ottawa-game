@@ -3,7 +3,13 @@ import { test } from "node:test";
 import { beforeFront, front, mayStart } from "./wave.ts";
 
 test("the front covers the height-adjusted reach in three seconds", () => {
-  for (const [lift, reach] of [[-5, 600], [0, 600], [150, 2400], [1000, 5000]]) assert.equal(front(3, lift), reach);
+  for (const [lift, reach] of [
+    [-5, 600],
+    [0, 600],
+    [150, 2400],
+    [1000, 5000],
+  ])
+    assert.equal(front(3, lift), reach);
 });
 
 test("the front starts gently and accelerates until it runs out", () => {

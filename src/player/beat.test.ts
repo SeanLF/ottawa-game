@@ -22,9 +22,19 @@ test("a display of 120 does not push the picture sharper until it falls under 12
   assert.equal(fair(44, 120), 44);
 });
 test("a phone gets every second turn of 60 and every fourth of 120, also when a turn comes a little early", () => {
-  for (const [hz, many] of [[60, 30], [120, 30]]) {
-    let drawn = -1, n = 0;
-    for (let k = 0; k < hz; k += 1) { const now = 100 + k * 1000 / hz + (k % 3 - 1) * 0.7; if (turns(now, drawn, 30)) { drawn = now; n += 1; } }
+  for (const [hz, many] of [
+    [60, 30],
+    [120, 30],
+  ]) {
+    let drawn = -1,
+      n = 0;
+    for (let k = 0; k < hz; k += 1) {
+      const now = 100 + (k * 1000) / hz + ((k % 3) - 1) * 0.7;
+      if (turns(now, drawn, 30)) {
+        drawn = now;
+        n += 1;
+      }
+    }
     assert.equal(n, many, `${hz}`);
   }
 });

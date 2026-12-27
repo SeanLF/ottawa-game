@@ -1,4 +1,5 @@
 import json, math, pathlib, sys
+
 sys.path.insert(0, "grow")
 import numpy as np, pycolmap, shapely
 from PIL import Image
@@ -23,7 +24,10 @@ for i in shots:
     what = np.asarray(Image.open(home / "what" / f"{i.name[:-4]}.png"))
     for p in i.points2D:
         if p.has_point3D() and p.point3D_id in at:
-            votes[at[p.point3D_id], what[min(719, int(p.xy[1] / size.height * 720)), min(959, int(p.xy[0] / size.width * 960))]] += 1
+            votes[
+                at[p.point3D_id],
+                what[min(719, int(p.xy[1] / size.height * 720)), min(959, int(p.xy[0] / size.width * 960))],
+            ] += 1
 kind = votes.argmax(1)
 
 up = -np.mean([i.cam_from_world().rotation.matrix()[1] for i in shots], 0)
@@ -38,7 +42,16 @@ for _ in range(5):
     off = b[ok].mean(0) - s * turn @ a[ok].mean(0)
     miss = np.linalg.norm(s * a @ turn.T + off - b, axis=1)
     ok = miss < max(2.5 * np.median(miss), 1)
-print("gps miss median", round(float(np.median(miss)), 2), "m, worst", round(float(miss.max()), 1), "m, kept", ok.sum(), "of", len(ok))
+print(
+    "gps miss median",
+    round(float(np.median(miss)), 2),
+    "m, worst",
+    round(float(miss.max()), 1),
+    "m, kept",
+    ok.sum(),
+    "of",
+    len(ok),
+)
 R = np.block([[turn, np.zeros((2, 1))], [np.zeros((1, 2)), np.ones((1, 1))]]) @ Q
 t = np.r_[G.mean(0) + off - s * turn @ c[:, :2].mean(0), 0]
 
@@ -76,7 +89,7 @@ def move(k, x):
 
 def lines(x):
     v = E[:, 1] - E[:, 0]
-    u = (((x[:, None] - E[:, 0]) * v).sum(2) / (v ** 2).sum(1)).clip(0, 1)
+    u = (((x[:, None] - E[:, 0]) * v).sum(2) / (v**2).sum(1)).clip(0, 1)
     return np.linalg.norm(x[:, None] - (E[:, 0] + u[..., None] * v), axis=2).min(1)
 
 
@@ -85,12 +98,27 @@ fl, wl = X[floor][:: max(1, floor.sum() // 3000)], X[wall][:: max(1, wall.sum() 
 
 def cost(k):
     f, w, c = move(k, fl), move(k, wl), move(k, C)
-    return np.r_[(f[:, 2] - ground(f[:, 0], f[:, 1])) / .1 / len(fl) ** .5, lines(w[:, :2]) / .3 / len(wl) ** .5, tree.query(w)[0].clip(0, 3) / .5 / len(wl) ** .5, (c[:, :2] - G)[ok].ravel() / 4 / ok.sum() ** .5]
+    return np.r_[
+        (f[:, 2] - ground(f[:, 0], f[:, 1])) / 0.1 / len(fl) ** 0.5,
+        lines(w[:, :2]) / 0.3 / len(wl) ** 0.5,
+        tree.query(w)[0].clip(0, 3) / 0.5 / len(wl) ** 0.5,
+        (c[:, :2] - G)[ok].ravel() / 4 / ok.sum() ** 0.5,
+    ]
 
 
 def tell(k, name):
     f, w = move(k, fl), move(k, wl)
-    print(name, "ground miss", round(float(np.median(np.abs(f[:, 2] - ground(f[:, 0], f[:, 1])))), 3), "m, wall to outline", round(float(np.median(lines(w[:, :2]))), 2), "m, wall to lidar", round(float(np.median(tree.query(w)[0])), 2), "m", flush=True)
+    print(
+        name,
+        "ground miss",
+        round(float(np.median(np.abs(f[:, 2] - ground(f[:, 0], f[:, 1])))), 3),
+        "m, wall to outline",
+        round(float(np.median(lines(w[:, :2]))), 2),
+        "m, wall to lidar",
+        round(float(np.median(tree.query(w)[0])), 2),
+        "m",
+        flush=True,
+    )
 
 
 tell(np.zeros(7), "before:")
@@ -98,14 +126,29 @@ best = None
 for dx in (-3, 0, 3):
     for dy in (-3, 0, 3):
         k = np.array([0, 0, 0, dx, dy, 0, 0.0])
-        for f in (.08, .02):
-            z = least_squares(cost, k, loss="soft_l1", f_scale=f, diff_step=1e-3, x_scale=[.02, .02, .02, 1, 1, .3, .02], max_nfev=20)
+        for f in (0.08, 0.02):
+            z = least_squares(
+                cost,
+                k,
+                loss="soft_l1",
+                f_scale=f,
+                diff_step=1e-3,
+                x_scale=[0.02, 0.02, 0.02, 1, 1, 0.3, 0.02],
+                max_nfev=20,
+            )
             k = z.x
         if best is None or z.cost < best.cost:
             best = z
 k = best.x
 tell(k, "after: ")
-print("moved", k[3:6].round(2).tolist(), "m, turned", round(math.degrees(np.linalg.norm(k[:3])), 2), "deg, scale", round(math.exp(k[6]), 4))
+print(
+    "moved",
+    k[3:6].round(2).tolist(),
+    "m, turned",
+    round(math.degrees(np.linalg.norm(k[:3])), 2),
+    "deg, scale",
+    round(math.exp(k[6]), 4),
+)
 M = Rotation.from_rotvec(k[:3]).as_matrix() @ R
 scale = s * math.exp(k[6])
 shift = -scale * M @ pivot + s * R @ pivot + t + k[3:6]
@@ -116,5 +159,15 @@ out.mkdir(exist_ok=True)
 r.write(out)
 (home / "mid.json").write_text(json.dumps(mid.tolist()))
 walk = np.array([i.projection_center() for i in shots]) + mid
-print("camera height over ground: median", round(float(np.median(walk[:, 2] - ground(walk[:, 0], walk[:, 1]))), 2), "m, spread", np.percentile(walk[:, 2] - ground(walk[:, 0], walk[:, 1]), [5, 95]).round(2).tolist())
-np.savez(home / "walk.npz", names=[i.name for i in shots], at=walk, look=np.array([i.cam_from_world().rotation.matrix()[2] for i in shots]))
+print(
+    "camera height over ground: median",
+    round(float(np.median(walk[:, 2] - ground(walk[:, 0], walk[:, 1]))), 2),
+    "m, spread",
+    np.percentile(walk[:, 2] - ground(walk[:, 0], walk[:, 1]), [5, 95]).round(2).tolist(),
+)
+np.savez(
+    home / "walk.npz",
+    names=[i.name for i in shots],
+    at=walk,
+    look=np.array([i.cam_from_world().rotation.matrix()[2] for i in shots]),
+)

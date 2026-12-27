@@ -10,12 +10,23 @@ export type Arms = "hand" | "window";
 export type Bar = "Both hands" | "Room to swing" | "A free hand";
 const RAD = Math.PI / 180;
 /** `window`: what his arm reaches out of it, in degrees to the left from straight ahead. `unsteady`: how many degrees more a shot may stray for each m/s. `harder`: how much more a blow pushes for each m/s, until the rule of mass and speed for crashes is there to be asked. */
-const { window: arc, unsteady, harder } = z.strictObject({ window: z.strictObject({ from: z.number(), to: z.number() }), unsteady: z.number().min(0), harder: z.number().min(0) }).parse(raw);
+const {
+  window: arc,
+  unsteady,
+  harder,
+} = z
+  .strictObject({
+    window: z.strictObject({ from: z.number(), to: z.number() }),
+    unsteady: z.number().min(0),
+    harder: z.number().min(0),
+  })
+  .parse(raw);
 const armsOn = (ride: Ride): Arms | undefined => (ride === "walk" ? undefined : rows[ride].arms);
 /** Why he cannot use this weapon on this ride, or null when he can. On his feet he can use everything. */
 export const barOn = (ride: Ride, weapon: ArmId): Bar | null => {
   if (ride === "walk") return null;
-  const arms = armsOn(ride), blade = isBlade(weapon);
+  const arms = armsOn(ride),
+    blade = isBlade(weapon);
   if (!arms) return "A free hand";
   if (blade && arms === "window") return "Room to swing";
   return (blade ? blades[weapon] : guns[weapon]).rides ? null : "Both hands";

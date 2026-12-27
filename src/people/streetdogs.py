@@ -8,16 +8,32 @@ sys.path.insert(0, str(SPLAT / "grow"))
 from sleddog import Source, coloured, grown, normals, skinned, smooth
 
 OUT, RAW = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
-CLIPS = {"stand": ("Idle", 12), "sniff": ("Idle_2_HeadLow", 12), "walk": ("Walk", 24), "run": ("Gallop", 30), "bite": ("Attack", 24), "jolt": ("Idle_HitReact_Left", 24), "fall": ("Death", 20)}
+CLIPS = {
+    "stand": ("Idle", 12),
+    "sniff": ("Idle_2_HeadLow", 12),
+    "walk": ("Walk", 24),
+    "run": ("Gallop", 30),
+    "bite": ("Attack", 24),
+    "jolt": ("Idle_HitReact_Left", 24),
+    "fall": ("Death", 20),
+}
 ONCE, STRIDE = ("bite", "jolt", "fall"), {"walk": 2.0, "run": 3.4}
-BREEDS = {"husky": (SPLAT / "lanes/people/.try/dog/husky/husky.gltf", 0.86, 1.0), "shiba": (SPLAT / "lanes/people/.try/dog/shibainu/ShibaInu.gltf", 0.62, 0.35)}
+BREEDS = {
+    "husky": (SPLAT / "lanes/people/.try/dog/husky/husky.gltf", 0.86, 1.0),
+    "shiba": (SPLAT / "lanes/people/.try/dog/shibainu/ShibaInu.gltf", 0.62, 0.35),
+}
 
 
 def furred(src, at, tri, share):
     if "Tail4" in src.names:
         return grown(src, at, tri, share)
     of = lambda *w: share[:, [k for k, n in enumerate(src.names) if n.startswith(w)]].sum(1)
-    hair = 0.05 * of("Torso", "Back", "Neck1", "Neck2") + 0.03 * of("Neck3") + 0.02 * of("Front", "BackL", "BackU", "IK", "FF") + 0.07 * of("Tail")
+    hair = (
+        0.05 * of("Torso", "Back", "Neck1", "Neck2")
+        + 0.03 * of("Neck3")
+        + 0.02 * of("Front", "BackL", "BackU", "IK", "FF")
+        + 0.07 * of("Tail")
+    )
     hair[of("Head", "Ear") > 0.4] = 0.004
     return at + normals(at, tri) * hair[:, None]
 
@@ -59,13 +75,17 @@ def dog(name, source, tall, thick):
     paw = np.where((near[0][:, 0] > 0.02) & (near[0][:, 2] > 0.9) & (near[0][:, 1] < 0.12))[0]
     for act, more in STRIDE.items():
         first, many, fps, _ = acts[act]
-        reach = np.ptp([skinned(near[0][paw], near[3][paw], c)[:, 2].mean() for c in frames[first:first + many]]) * size * more
+        reach = (
+            np.ptp([skinned(near[0][paw], near[3][paw], c)[:, 2].mean() for c in frames[first : first + many]])
+            * size
+            * more
+        )
         acts[act][3] = round(float(reach * fps / many), 3)
     nape = np.where(near[3][:, src.names.index("Neck1")] > 0.5)[0]
     neck = {}
     for act in ("stand", "sniff", "walk", "run"):
         first, many, *_ = acts[act]
-        ring = np.mean([skinned(near[0][nape], near[3][nape], c) for c in frames[first:first + many]], 0)
+        ring = np.mean([skinned(near[0][nape], near[3][nape], c) for c in frames[first : first + many]], 0)
         top = ring[ring[:, 1] > np.quantile(ring[:, 1], 0.8)].mean(0) * size
         neck[act] = [0, *(round(float(v), 3) for v in top[1:])]
     for tail, (v, t, p, s) in (("near", near), ("far", low)):
@@ -82,20 +102,33 @@ def dog(name, source, tall, thick):
             T[mask] = idx.reshape(-1, 3) + base
             c = np.zeros((len(own), 4))
             c[:, :3] = colour or [0.03, 0.025, 0.02]
-            V.append(v[own]); C.append(c); S.append(s[own]); U.append(n[own])
+            V.append(v[own])
+            C.append(c)
+            S.append(s[own])
+            U.append(n[own])
             base += len(own)
         v, c, s, n = np.concatenate(V), np.concatenate(C), np.concatenate(S)[:, used], np.concatenate(U)
         top = np.argsort(-s, 1)[:, :3]
         q = np.take_along_axis(s, top, 1)
         q /= q.sum(1, keepdims=True)
-        ends = {"v": (v * size).astype("<f4"), "n": n.astype("<f4"), "c": np.round(np.clip(c, 0, 1) * 255).astype("u1"), "t": T.astype("<u4"), "b": np.c_[top, np.zeros(len(top))].astype("u1"), "w": np.c_[q, np.zeros(len(top))].astype("<f4")}
+        ends = {
+            "v": (v * size).astype("<f4"),
+            "n": n.astype("<f4"),
+            "c": np.round(np.clip(c, 0, 1) * 255).astype("u1"),
+            "t": T.astype("<u4"),
+            "b": np.c_[top, np.zeros(len(top))].astype("u1"),
+            "w": np.c_[q, np.zeros(len(top))].astype("<f4"),
+        }
         for end, a in ends.items():
             a.tofile(RAW / f"dog-2-{name}-{tail}.{end}")
         print(name, tail, len(v), "points", len(T), "triangles", names)
     cells = np.array(frames)[:, used]
     cells[:, :, :, 3] *= size
     (OUT / f"dog-2-{name}.pose").write_bytes(cells.astype("<f2").reshape(len(frames), -1).tobytes())
-    lows = {a: round(float(min(skinned(near[0], near[3], c)[:, 1].min() for c in frames[f:f + n]) * size), 3) for a, (f, n, *_) in acts.items()}
+    lows = {
+        a: round(float(min(skinned(near[0], near[3], c)[:, 1].min() for c in frames[f : f + n]) * size), 3)
+        for a, (f, n, *_) in acts.items()
+    }
     print(name, acts, "lowest", lows, "neck", neck)
     return {"id": name, "bones": len(used), "rows": len(frames), "acts": acts, "tall": tall, "neck": neck}
 

@@ -5,54 +5,125 @@ import { FLARE, POOL } from "./parts";
 import { castTo, levelAt } from "./pieces";
 import type { Level, Shape } from "./stock";
 
-export interface Group { shape: string; reach: number; near: number; places: Float32Array; tones: Float32Array; count: number; city: 0 | 1 | 2; months: number; old?: boolean; words?: string[] }
-interface Bed { mesh: THREE.InstancedMesh; tone: THREE.InstancedBufferAttribute; room: number; cast: number; high: number }
-const START = 32, LIGHT = { [FLARE]: { look: flare, order: 13 }, [POOL]: { look: pool, order: 12 } } as const, isLight = (shape: string): shape is keyof typeof LIGHT => shape in LIGHT;
+export interface Group {
+  shape: string;
+  reach: number;
+  near: number;
+  places: Float32Array;
+  tones: Float32Array;
+  count: number;
+  city: 0 | 1 | 2;
+  months: number;
+  old?: boolean;
+  words?: string[];
+}
+interface Bed {
+  mesh: THREE.InstancedMesh;
+  tone: THREE.InstancedBufferAttribute;
+  room: number;
+  cast: number;
+  high: number;
+}
+const START = 32,
+  LIGHT = { [FLARE]: { look: flare, order: 13 }, [POOL]: { look: pool, order: 12 } } as const,
+  isLight = (shape: string): shape is keyof typeof LIGHT => shape in LIGHT;
 export const stage = (scene: THREE.Scene, shapes: Map<string, Shape>) => {
-  const beds = new Map<string, Bed>(), flat = { [FLARE]: new THREE.PlaneGeometry(1, 1), [POOL]: new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2) }, names = ink();
+  const beds = new Map<string, Bed>(),
+    flat = { [FLARE]: new THREE.PlaneGeometry(1, 1), [POOL]: new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2) },
+    names = ink();
   const bed = (shape: string, level: Level, need: number): Bed | null => {
-    const key = `${shape}-${level}`, had = beds.get(key), light = isLight(shape) ? LIGHT[shape] : null, from = isLight(shape) ? flat[shape] : shapes.get(shape)?.[level];
+    const key = `${shape}-${level}`,
+      had = beds.get(key),
+      light = isLight(shape) ? LIGHT[shape] : null,
+      from = isLight(shape) ? flat[shape] : shapes.get(shape)?.[level];
     if (!from || (had && had.room >= need)) return had ?? null;
-    if (had) { scene.remove(had.mesh); had.mesh.geometry.dispose(); had.mesh.dispose(); }
-    const room = Math.max(START, Math.ceil(need * 1.5)), g = new THREE.BufferGeometry(), tone = new THREE.InstancedBufferAttribute(new Float32Array(room * 4), 4), mesh = new THREE.InstancedMesh(g, light?.look ?? material, room);
+    if (had) {
+      scene.remove(had.mesh);
+      had.mesh.geometry.dispose();
+      had.mesh.dispose();
+    }
+    const room = Math.max(START, Math.ceil(need * 1.5)),
+      g = new THREE.BufferGeometry(),
+      tone = new THREE.InstancedBufferAttribute(new Float32Array(room * 4), 4),
+      mesh = new THREE.InstancedMesh(g, light?.look ?? material, room);
     for (const [name, a] of Object.entries(from.attributes)) g.setAttribute(name, a);
     g.setIndex(from.index);
     g.setAttribute("tone", tone);
-    Object.assign(mesh, { matrixAutoUpdate: false, matrixWorldAutoUpdate: false, frustumCulled: false, receiveShadow: !light, renderOrder: light?.order ?? 0, name: key });
+    Object.assign(mesh, {
+      matrixAutoUpdate: false,
+      matrixWorldAutoUpdate: false,
+      frustumCulled: false,
+      receiveShadow: !light,
+      renderOrder: light?.order ?? 0,
+      name: key,
+    });
     scene.add(mesh);
     from.computeBoundingBox();
     const made: Bed = { mesh, tone, room, cast: 0, high: from.boundingBox?.max.y ?? 0 };
     let all = 0;
-    mesh.onBeforeShadow = () => { all = mesh.count; mesh.count = made.cast; };
-    mesh.onAfterShadow = () => { mesh.count = all; };
+    mesh.onBeforeShadow = () => {
+      all = mesh.count;
+      mesh.count = made.cast;
+    };
+    mesh.onAfterShadow = () => {
+      mesh.count = all;
+    };
     beds.set(key, made);
     return made;
   };
-  const show = (groups: Iterable<Group>, x: number, y: number, lift: number, night: boolean, stands: (of: Pick<Group, "city" | "months" | "old">, x: number, y: number) => boolean): number => {
+  const show = (
+    groups: Iterable<Group>,
+    x: number,
+    y: number,
+    lift: number,
+    night: boolean,
+    stands: (of: Pick<Group, "city" | "months" | "old">, x: number, y: number) => boolean,
+  ): number => {
     const picks = new Map<string, { shape: string; level: Level; list: [Group, number, number][] }>();
     let shown = 0;
     names.next();
     for (const g of groups) {
       for (let k = 0; k < g.count; k += 1) {
-        const px = g.places[k * 16 + 12], py = -g.places[k * 16 + 14], far = Math.hypot(px - x, py - y, lift);
+        const px = g.places[k * 16 + 12],
+          py = -g.places[k * 16 + 14],
+          far = Math.hypot(px - x, py - y, lift);
         if (far > g.reach || (g.shape === POOL && !night) || !stands(g, px, py)) continue;
-        const level = levelAt(far, g.near, shapes.get(g.shape)?.speck !== undefined), key = `${g.shape}-${level}`, pick = picks.get(key) ?? { shape: g.shape, level, list: [] };
+        const level = levelAt(far, g.near, shapes.get(g.shape)?.speck !== undefined),
+          key = `${g.shape}-${level}`,
+          pick = picks.get(key) ?? { shape: g.shape, level, list: [] };
         if (!pick.list.length) picks.set(key, pick);
         pick.list.push([g, k, far]);
         shown += 1;
       }
     }
-    for (const [key, b] of beds) if (!picks.has(key)) { b.mesh.count = 0; b.mesh.visible = false; }
+    for (const [key, b] of beds)
+      if (!picks.has(key)) {
+        b.mesh.count = 0;
+        b.mesh.visible = false;
+      }
     for (const { shape, level, list } of picks.values()) {
-      const near = level === "near", b = bed(shape, level, list.length);
+      const near = level === "near",
+        b = bed(shape, level, list.length);
       if (!b) continue;
-      const at = b.mesh.instanceMatrix.array, tone = b.tone.array, to = castTo(b.high), casts = near && !isLight(shape) ? list.filter(([, , far]) => far < to) : [], rest = casts.length ? list.filter(([, , far]) => far >= to) : list;
+      const at = b.mesh.instanceMatrix.array,
+        tone = b.tone.array,
+        to = castTo(b.high),
+        casts = near && !isLight(shape) ? list.filter(([, , far]) => far < to) : [],
+        rest = casts.length ? list.filter(([, , far]) => far >= to) : list;
       b.cast = casts.length;
       b.mesh.castShadow = casts.length > 0;
-      [...casts, ...rest].forEach(([g, k], n) => { at.set(g.places.subarray(k * 16, k * 16 + 16), n * 16); tone.set(g.tones.subarray(k * 4, k * 4 + 4), n * 4); if (g.words) tone[n * 4] = near ? names.slot(g.words[k]) : NONE; });
+      [...casts, ...rest].forEach(([g, k], n) => {
+        at.set(g.places.subarray(k * 16, k * 16 + 16), n * 16);
+        tone.set(g.tones.subarray(k * 4, k * 4 + 4), n * 4);
+        if (g.words) tone[n * 4] = near ? names.slot(g.words[k]) : NONE;
+      });
       b.mesh.count = list.length;
       b.mesh.visible = true;
-      for (const a of [b.mesh.instanceMatrix, b.tone]) { a.clearUpdateRanges(); a.addUpdateRange(0, list.length * a.itemSize); a.needsUpdate = true; }
+      for (const a of [b.mesh.instanceMatrix, b.tone]) {
+        a.clearUpdateRanges();
+        a.addUpdateRange(0, list.length * a.itemSize);
+        a.needsUpdate = true;
+      }
     }
     return shown;
   };
@@ -60,7 +131,8 @@ export const stage = (scene: THREE.Scene, shapes: Map<string, Shape>) => {
   const loose = (shape: string, tone: Float32Array): THREE.InstancedMesh | null => {
     const from = isLight(shape) ? undefined : shapes.get(shape)?.near;
     if (!from) return null;
-    const g = new THREE.BufferGeometry(), mesh = new THREE.InstancedMesh(g, material, 1);
+    const g = new THREE.BufferGeometry(),
+      mesh = new THREE.InstancedMesh(g, material, 1);
     for (const [name, a] of Object.entries(from.attributes)) g.setAttribute(name, a);
     g.setIndex(from.index);
     g.setAttribute("tone", new THREE.InstancedBufferAttribute(tone.slice(), 4));
@@ -68,5 +140,13 @@ export const stage = (scene: THREE.Scene, shapes: Map<string, Shape>) => {
     scene.add(mesh);
     return mesh;
   };
-  return { show, beds, loose, lights: isLight, /** The shape as it is seen from near by; null for mere light. */ skin: (shape: string): THREE.BufferGeometry | null => (isLight(shape) ? null : shapes.get(shape)?.near ?? null) };
+  return {
+    show,
+    beds,
+    loose,
+    lights: isLight,
+    /** The shape as it is seen from near by; null for mere light. */ skin: (
+      shape: string,
+    ): THREE.BufferGeometry | null => (isLight(shape) ? null : (shapes.get(shape)?.near ?? null)),
+  };
 };

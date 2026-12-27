@@ -7,10 +7,16 @@ import type { Flyer } from "./flight.ts";
 import { aloft, eased, slope } from "./parts";
 
 /** Red wings and tail on a white hull; the last number says that the wheels are out and the engine runs, see `look.ts`. */
-const RED = new THREE.Color(0xc4281c), STATE = 3;
+const RED = new THREE.Color(0xc4281c),
+  STATE = 3;
 /** The small high-wing plane of the airport, with him inside. */
 export const plane = async (scene: THREE.Scene, _row: Flyer): Promise<Drawer> => {
-  const floor = { value: 0 }, kind = (await kinds())[2], shape = shared(kind.body), all = new THREE.Group(), body = new THREE.InstancedMesh(shape, paint(kind, "small"), 1), shade = new THREE.Mesh(shape, dress(dark(), true, { uFloor: floor }, false));
+  const floor = { value: 0 },
+    kind = (await kinds())[2],
+    shape = shared(kind.body),
+    all = new THREE.Group(),
+    body = new THREE.InstancedMesh(shape, paint(kind, "small"), 1),
+    shade = new THREE.Mesh(shape, dress(dark(), true, { uFloor: floor }, false));
   shape.setAttribute("coat", new THREE.InstancedBufferAttribute(new Float32Array([RED.r, RED.g, RED.b, STATE]), 4));
   body.setMatrixAt(0, new THREE.Matrix4());
   body.frustumCulled = shade.frustumCulled = false;
@@ -20,7 +26,8 @@ export const plane = async (scene: THREE.Scene, _row: Flyer): Promise<Drawer> =>
   all.visible = false;
   scene.add(all);
   const { sits = [0, 0] } = kind;
-  let tip = 0, sat = 0;
+  let tip = 0,
+    sat = 0;
   return (dt, p) => {
     all.visible = p !== null;
     if (!p) return;

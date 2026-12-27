@@ -3,7 +3,16 @@ import { sunWay } from "./core";
 import { quality, spare, tablet } from "./detail/settings";
 import { type Light, strip } from "./light";
 
-const uniforms = { sun: { value: sunWay }, top: { value: new THREE.Color() }, haze: { value: new THREE.Color() }, tint: { value: new THREE.Color() }, night: { value: 0 }, cover: { value: 0 }, uT: { value: 0 }, plain: { value: 0 } };
+const uniforms = {
+  sun: { value: sunWay },
+  top: { value: new THREE.Color() },
+  haze: { value: new THREE.Color() },
+  tint: { value: new THREE.Color() },
+  night: { value: 0 },
+  cover: { value: 0 },
+  uT: { value: 0 },
+  plain: { value: 0 },
+};
 const paint = `varying vec3 d; uniform vec3 sun; uniform vec3 top; uniform vec3 haze; uniform vec3 tint; uniform float night; uniform float uT; uniform float plain; uniform float cover;
 float h(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 float n(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
@@ -21,19 +30,47 @@ void main() {
 }`;
 /** The shadow map as three would make it, but with half the depth bits and a colour side of one byte a dot, which nobody reads. The steps of the depth are 8 mm at 519 m, the bias is 20 cm. */
 const shades = (side: number): THREE.WebGLRenderTarget => {
-  const map = new THREE.WebGLRenderTarget(side, side, { format: THREE.RedFormat, depthTexture: new THREE.DepthTexture(side, side, THREE.UnsignedShortType) });
-  return Object.assign(map.depthTexture as THREE.DepthTexture, { name: "shadowMap", format: THREE.DepthFormat, compareFunction: THREE.LessEqualCompare, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter }), map;
+  const map = new THREE.WebGLRenderTarget(side, side, {
+    format: THREE.RedFormat,
+    depthTexture: new THREE.DepthTexture(side, side, THREE.UnsignedShortType),
+  });
+  return (
+    Object.assign(map.depthTexture as THREE.DepthTexture, {
+      name: "shadowMap",
+      format: THREE.DepthFormat,
+      compareFunction: THREE.LessEqualCompare,
+      minFilter: THREE.LinearFilter,
+      magFilter: THREE.LinearFilter,
+    }),
+    map
+  );
 };
 export const sky = (renderer: THREE.WebGLRenderer, scene: THREE.Scene) => {
   renderer.domElement.style.background = "#000";
-  const make = (plain: number) => new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, depthFunc: THREE.LessEqualDepth, fog: false, uniforms: { ...uniforms, plain: { value: plain } }, vertexShader: `varying vec3 d; void main() { d = position; vec4 p = projectionMatrix * mat4(mat3(viewMatrix)) * vec4(position, 1.0); gl_Position = p.xyww; }`, fragmentShader: paint });
-  const ball = new THREE.SphereGeometry(10, 32, 20), dome = new THREE.Mesh(ball, make(0)), room = new THREE.Scene(), maker = new THREE.PMREMGenerator(renderer), sun = new THREE.DirectionalLight(0xffffff, 3.4), fill = new THREE.HemisphereLight(0xffffff, 0xffffff, 1.25), fog = new THREE.Fog(0xffffff, 260, 1050);
+  const make = (plain: number) =>
+    new THREE.ShaderMaterial({
+      side: THREE.BackSide,
+      depthWrite: false,
+      depthFunc: THREE.LessEqualDepth,
+      fog: false,
+      uniforms: { ...uniforms, plain: { value: plain } },
+      vertexShader: `varying vec3 d; void main() { d = position; vec4 p = projectionMatrix * mat4(mat3(viewMatrix)) * vec4(position, 1.0); gl_Position = p.xyww; }`,
+      fragmentShader: paint,
+    });
+  const ball = new THREE.SphereGeometry(10, 32, 20),
+    dome = new THREE.Mesh(ball, make(0)),
+    room = new THREE.Scene(),
+    maker = new THREE.PMREMGenerator(renderer),
+    sun = new THREE.DirectionalLight(0xffffff, 3.4),
+    fill = new THREE.HemisphereLight(0xffffff, 0xffffff, 1.25),
+    fog = new THREE.Fog(0xffffff, 260, 1050);
   dome.frustumCulled = false;
   dome.renderOrder = 9;
   room.add(new THREE.Mesh(ball, make(1)));
   scene.fog = fog;
   sun.castShadow = true;
-  const { shadows: levelShadows } = quality(), shadowSize = spare ? Math.min(levelShadows, tablet.shadows) : levelShadows;
+  const { shadows: levelShadows } = quality(),
+    shadowSize = spare ? Math.min(levelShadows, tablet.shadows) : levelShadows;
   sun.shadow.mapSize.set(shadowSize, shadowSize);
   Object.assign(sun.shadow.camera, { left: -120, right: 120, top: 120, bottom: -120, near: 1, far: 520 });
   sun.shadow.bias = -0.0004;
@@ -44,7 +81,12 @@ export const sky = (renderer: THREE.WebGLRenderer, scene: THREE.Scene) => {
   renderer.initRenderTarget(shadows);
   scene.add(dome, sun, sun.target, fill);
   let mirror: THREE.WebGLRenderTarget | null = null;
-  const reflect = () => { const old = mirror; mirror = maker.fromScene(room, 0, 0.1, 100); scene.environment = mirror.texture; old?.dispose(); };
+  const reflect = () => {
+    const old = mirror;
+    mirror = maker.fromScene(room, 0, 0.1, 100);
+    scene.environment = mirror.texture;
+    old?.dispose();
+  };
   const apply = (l: Light, milky: number, cloud: number) => {
     uniforms.cover.value = cloud;
     sunWay.set(...l.way);
@@ -64,5 +106,12 @@ export const sky = (renderer: THREE.WebGLRenderer, scene: THREE.Scene) => {
     renderer.toneMappingExposure = l.exposure;
     document.documentElement.style.setProperty("--strip", strip(l));
   };
-  return { sun, apply, reflect, tick: (t: number) => { uniforms.uT.value = t; } };
+  return {
+    sun,
+    apply,
+    reflect,
+    tick: (t: number) => {
+      uniforms.uT.value = t;
+    },
+  };
 };

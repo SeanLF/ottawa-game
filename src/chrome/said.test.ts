@@ -4,7 +4,11 @@ import feats from "../feats/feats.json" with { type: "json" };
 import { added, reads, since, type Word } from "./said.ts";
 
 test("every achievement stays long enough to read it at a calm 200 words a minute", () => {
-  for (const { title, line, reward } of feats) { const text = `${title} ${line} ${reward}`, words = text.split(/\s+/).length; assert.ok(reads(text) >= words / 200 * 60_000, title); }
+  for (const { title, line, reward } of feats) {
+    const text = `${title} ${line} ${reward}`,
+      words = text.split(/\s+/).length;
+    assert.ok(reads(text) >= (words / 200) * 60_000, title);
+  }
 });
 test("the newest stands first, the same words stand there once, and the list does not grow for ever", () => {
   let all: Word[] = [];
@@ -14,5 +18,8 @@ test("the newest stands first, the same words stand there once, and the list doe
   assert.equal(new Set(all.map((w) => w.title)).size, 40);
 });
 test("how long ago it was", () => {
-  assert.deepEqual([5000, 61_000, 7_300_000].map((ms) => since(0, ms)), ["now", "1 min ago", "2 hrs ago"]);
+  assert.deepEqual(
+    [5000, 61_000, 7_300_000].map((ms) => since(0, ms)),
+    ["now", "1 min ago", "2 hrs ago"],
+  );
 });

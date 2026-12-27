@@ -2,10 +2,36 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { type Fate, type Note, outbox } from "./outbox.ts";
 
-const note = (id: string): Note => ({ id, jpeg: null, value: { text: id, x: 0, y: 0, z: 0, on: "ground", eye: { x: 0, y: 0, look: 0, tilt: 0, lift: 0 }, world: "today", month: 7, hour: 12 } });
+const note = (id: string): Note => ({
+  id,
+  jpeg: null,
+  value: {
+    text: id,
+    x: 0,
+    y: 0,
+    z: 0,
+    on: "ground",
+    eye: { x: 0, y: 0, look: 0, tilt: 0, lift: 0 },
+    world: "today",
+    month: 7,
+    hour: 12,
+  },
+});
 const desk = (kept: Note[] = []) => {
   const door = { fate: "sent" as Fate, got: [] as string[], kept };
-  return { door, box: outbox({ send: async (n) => { if (door.fate === "sent") door.got.push(n.id); return door.fate; }, read: () => door.kept, write: (n) => { door.kept = n; } }) };
+  return {
+    door,
+    box: outbox({
+      send: async (n) => {
+        if (door.fate === "sent") door.got.push(n.id);
+        return door.fate;
+      },
+      read: () => door.kept,
+      write: (n) => {
+        door.kept = n;
+      },
+    }),
+  };
 };
 const none = () => false;
 test("a note the door does not take is kept, survives a reload and goes out once, in order", async () => {

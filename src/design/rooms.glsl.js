@@ -1,8 +1,18 @@
 import { shopsThen } from "../old/shops.glsl.ts";
 import told from "./rooms.json" with { type: "json" };
 
-const of = (list, name) => { const k = list.indexOf(name); if (name && k < 0) throw new Error(`no such thing in a shop: ${name}`); return `${k + 1}.0`; };
-const rows = Array.from({ length: 16 }, (_, room) => told.rooms.find((r) => r.room === room) ?? told.rooms[0]).flatMap(({ plans }) => plans.map(([back, middle, front, light]) => `vec4(${of(told.backs, back)}, ${of(told.middles, middle)}, ${of(told.fronts, front)}, ${of(told.lights, light)})`));
+const of = (list, name) => {
+  const k = list.indexOf(name);
+  if (name && k < 0) throw new Error(`no such thing in a shop: ${name}`);
+  return `${k + 1}.0`;
+};
+const rows = Array.from({ length: 16 }, (_, room) => told.rooms.find((r) => r.room === room) ?? told.rooms[0]).flatMap(
+  ({ plans }) =>
+    plans.map(
+      ([back, middle, front, light]) =>
+        `vec4(${of(told.backs, back)}, ${of(told.middles, middle)}, ${of(told.fronts, front)}, ${of(told.lights, light)})`,
+    ),
+);
 export const rooms = `
 const vec4 PLANS[64] = vec4[64](${rows.join(", ")});
 float partOf(float foot) { return floor(foot + 0.005); }

@@ -21,19 +21,28 @@ test("they do not all jump in the same frame: the delays spread from 0.2 to 1 s"
 });
 test("a shot he reacted to already is no news, the next one is", () => {
   const { raise, heard } = alarms();
-  raise(shot(10)); raise(shot(14, 3));
+  raise(shot(10));
+  raise(shot(14, 3));
   assert.equal(heard({ x: 5, y: 0, own: 1 }, 0, 20)?.t, 14);
   assert.equal(heard({ x: 5, y: 0, own: 1 }, 14, 20), null);
 });
 test("a gun he cannot see does not hide the shot he heard", () => {
   const { raise, heard } = alarms();
-  raise(shot(10)); raise({ ...shot(10.5), kind: "weapon" });
+  raise(shot(10));
+  raise({ ...shot(10.5), kind: "weapon" });
   assert.equal(heard({ x: 5, y: 0, own: 1 }, 0, 12, () => false)?.kind, "shot");
   assert.equal(heard({ x: 5, y: 0, own: 1 }, 0, 12, () => true)?.kind, "weapon");
 });
 test("every shot is told at once to whoever listens, a scream at the same place once a second", () => {
-  const { raise, on } = alarms(), told: string[] = [], off = on((a) => told.push(a.kind));
-  raise(shot(1)); raise(shot(1.2)); raise({ ...shot(1.3), kind: "scream" }); raise({ ...shot(1.5), kind: "scream" }); raise({ ...shot(2.6), kind: "scream" });
-  off(); raise(shot(3));
+  const { raise, on } = alarms(),
+    told: string[] = [],
+    off = on((a) => told.push(a.kind));
+  raise(shot(1));
+  raise(shot(1.2));
+  raise({ ...shot(1.3), kind: "scream" });
+  raise({ ...shot(1.5), kind: "scream" });
+  raise({ ...shot(2.6), kind: "scream" });
+  off();
+  raise(shot(3));
   assert.deepEqual(told, ["shot", "shot", "scream", "scream"]);
 });

@@ -2,7 +2,10 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { cellsWithin, closed, LAST, LATEST, REHEARSAL, step, STEADY, withNeighbours } from "./curtain.ts";
 
-const parts = (done: number) => [{ name: "streets", done, all: 4 }, { name: "people", done: 1, all: 1 }];
+const parts = (done: number) => [
+  { name: "streets", done, all: 4 },
+  { name: "people", done: 1, all: 1 },
+];
 test("the city stays covered while something near him is missing, and says what", () => {
   const c = step(closed(0), 9000, 50, parts(3));
   assert.equal(c.phase, "work");
@@ -13,19 +16,33 @@ test("it opens only after a few smooth frames were drawn behind the cover", () =
   let c = step(closed(0), 5000, 50, parts(4));
   assert.equal(c.phase, "rehearse");
   c = step(c, 5300, 300, parts(4));
-  for (let k = 1; k < STEADY; k += 1) { c = step(c, 5300 + k * 17, 17, parts(4)); assert.equal(c.phase, "rehearse"); }
+  for (let k = 1; k < STEADY; k += 1) {
+    c = step(c, 5300 + k * 17, 17, parts(4));
+    assert.equal(c.phase, "rehearse");
+  }
   assert.equal(step(c, 5400, 17, parts(4)).phase, "open");
 });
 test("a machine that never gets smooth, or a part that hangs, opens it all the same", () => {
   const slow = step(closed(0), 5000, 90, parts(4));
   assert.equal(step(slow, 5001 + REHEARSAL, 90, parts(4)).phase, "open");
-  let c = closed(0), opened = 0;
-  for (let now = 0; now < 60_000 && !opened; now += 50) { c = step(c, now, 50, parts(2)); if (c.phase === "open") opened = now; }
+  let c = closed(0),
+    opened = 0;
+  for (let now = 0; now < 60_000 && !opened; now += 50) {
+    c = step(c, now, 50, parts(2));
+    if (c.phase === "open") opened = now;
+  }
   assert.ok(opened > 0 && opened <= LATEST + 50, String(opened));
   assert.deepEqual(c.missing, ["streets 2/4"]);
 });
 test("while houses still arrive the city stays covered longer, but not for ever", () => {
-  const opens = (every: number): number => { let c = closed(0); for (let now = 0; now < 90_000; now += 50) { c = step(c, now, 50, [{ name: "houses", done: Math.floor(now / every), all: 1000 }]); if (c.phase === "open") return now; } return Infinity; };
+  const opens = (every: number): number => {
+    let c = closed(0);
+    for (let now = 0; now < 90_000; now += 50) {
+      c = step(c, now, 50, [{ name: "houses", done: Math.floor(now / every), all: 1000 }]);
+      if (c.phase === "open") return now;
+    }
+    return Infinity;
+  };
   assert.ok(opens(2000) > LATEST + 5000 && opens(2000) <= LAST + 50, String(opens(2000)));
   assert.ok(opens(30_000) <= LATEST + 50, String(opens(30_000)));
 });
@@ -40,10 +57,19 @@ test("every cell that begins within 250 m is asked for, the one he stands in fir
   assert.ok(!cells.some(([i]) => i === -3 || i === 3));
 });
 test("the cells around the near ones are asked for as well, each once and after the near ones", () => {
-  const near = cellsWithin(10, 8, 250, 128), all = withNeighbours(near), names = all.map(String);
+  const near = cellsWithin(10, 8, 250, 128),
+    all = withNeighbours(near),
+    names = all.map(String);
   assert.deepEqual(all.slice(0, near.length), near);
   assert.equal(new Set(names).size, names.length);
-  for (const [i, j] of near) for (const [a, b] of [[-1, -1], [1, 0], [0, 1], [1, 1]]) assert.ok(names.includes(`${i + a},${j + b}`));
+  for (const [i, j] of near)
+    for (const [a, b] of [
+      [-1, -1],
+      [1, 0],
+      [0, 1],
+      [1, 1],
+    ])
+      assert.ok(names.includes(`${i + a},${j + b}`));
 });
 
 test("a reader cannot leave the cover while the street they will enter is missing", () => {

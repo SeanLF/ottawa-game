@@ -12,7 +12,8 @@ vec3 moved(vec3 p, float solid) {
   if (code > 4.5) { p.zx = spun(p.zx, own.w * _part.y); return p; }
   return p;
 }`;
-export const varyings = "varying vec3 vAt; varying vec3 vEye; varying vec4 vSign; varying vec4 vLamp; varying vec2 vSelf;";
+export const varyings =
+  "varying vec3 vAt; varying vec3 vEye; varying vec4 vSign; varying vec4 vLamp; varying vec2 vSelf;";
 export const livery = `vec3 livery(vec3 p, vec2 span) {
   float q = span.x - p.z, edge = max(1.0 - 0.44 * smoothstep(0.7, 3.6, q), 0.56 + 2.7 * pow(smoothstep(span.y - 6.2, span.y + 0.4, q), 1.5)), w = fwidth(p.y - edge) + 0.004, red = 1.0 - smoothstep(-w, w, p.y - edge), line = smoothstep(-w, w, p.y - edge - 0.07) * (1.0 - smoothstep(-w, w, p.y - edge - 0.115));
   return mix(vec3(0.80, 0.81, 0.80), vec3(0.56, 0.018, 0.014), max(red, line));

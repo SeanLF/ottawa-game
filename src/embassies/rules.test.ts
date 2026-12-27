@@ -3,15 +3,32 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { clear, catalogue, type Ground } from "./rules.ts";
 import { readFileSync } from "node:fs";
-const ground: Ground = { solid: () => false, height: () => 10, wet: () => null, track: () => false, posts: () => [] }, kerb = () => ({ off: 5, dx: 1, dy: 0, nx: 0, ny: 1 });
+const ground: Ground = { solid: () => false, height: () => 10, wet: () => null, track: () => false, posts: () => [] },
+  kerb = () => ({ off: 5, dx: 1, dy: 0, nx: 0, ny: 1 });
 test("flags stand on clear ground, never on a wall, tree, bike lane or road", () => {
   assert.equal(clear(0, 0, ground, kerb), 10);
-  for (const changed of [{ solid: () => true }, { wet: () => 10 }, { track: () => true }, { height: () => null }, { posts: () => [{ x: 0, y: 0, r: 1 }] }]) assert.equal(clear(0, 0, { ...ground, ...changed }, kerb), null);
-  assert.equal(clear(0, 0, ground, () => ({ ...kerb(), off: 2 })), null);
-  assert.equal(clear(0, 0, ground, () => null), null);
+  for (const changed of [
+    { solid: () => true },
+    { wet: () => 10 },
+    { track: () => true },
+    { height: () => null },
+    { posts: () => [{ x: 0, y: 0, r: 1 }] },
+  ])
+    assert.equal(clear(0, 0, { ...ground, ...changed }, kerb), null);
+  assert.equal(
+    clear(0, 0, ground, () => ({ ...kerb(), off: 2 })),
+    null,
+  );
+  assert.equal(
+    clear(0, 0, ground, () => null),
+    null,
+  );
 });
 test("national flags disappear in the 1890s and solarpunk", () => {
-  assert.deepEqual((["today", "cyberpunk", "old", "solarpunk"] as const).map((s) => modern(s)), [true, true, false, false]);
+  assert.deepEqual(
+    (["today", "cyberpunk", "old", "solarpunk"] as const).map((s) => modern(s)),
+    [true, true, false, false],
+  );
 });
 test("suite offices and unproven grounds do not receive building flags", () => {
   const data = catalogue.parse(JSON.parse(readFileSync(new URL("embassies.json", import.meta.url), "utf8")));
@@ -22,10 +39,27 @@ test("suite offices and unproven grounds do not receive building flags", () => {
 });
 test("the pole stays beside the embassy on the street side", async () => {
   const { frontage } = await import("./rules.ts");
-  const e = { name: "Test embassy", country: "gr", x: 0, y: 0, own: 1, ring: [[-5, -5], [5, -5], [5, 5], [-5, 5], [-5, -5]] as [number, number][], source: "https://www.openstreetmap.org/way/1", decision: "building tags" };
+  const e = {
+    name: "Test embassy",
+    country: "gr",
+    x: 0,
+    y: 0,
+    own: 1,
+    ring: [
+      [-5, -5],
+      [5, -5],
+      [5, 5],
+      [-5, 5],
+      [-5, -5],
+    ] as [number, number][],
+    source: "https://www.openstreetmap.org/way/1",
+    decision: "building tags",
+  };
   const land = { ...ground, solid: (x: number, y: number) => Math.abs(x) <= 5 && Math.abs(y) <= 5 };
   const p = frontage(e, land, (x, y) => ({ ...kerb(), off: 15 - y, nx: 0, ny: 1 }));
-  assert.ok(p); assert.ok(p.y > 5); assert.ok(p.y <= 10);
+  assert.ok(p);
+  assert.ok(p.y > 5);
+  assert.ok(p.y <= 10);
   assert.equal(frontage(e, { ...ground, solid: () => true }, kerb), null);
 });
 test("security bollards leave the road and obstacles clear", async () => {
@@ -33,6 +67,7 @@ test("security bollards leave the road and obstacles clear", async () => {
   const row = { start: [0, 0], stride: [3, 0], count: 5, setback: 3.5 };
   const near = (x: number, y: number) => ({ ...kerb(), off: 10 - y, nx: 0, ny: 1 });
   const posts = guarded(row, ground, near);
-  assert.equal(posts.length, 5); assert.ok(posts.every((p) => p.y === 6.5));
+  assert.equal(posts.length, 5);
+  assert.ok(posts.every((p) => p.y === 6.5));
   assert.equal(guarded(row, { ...ground, track: () => true }, near).length, 0);
 });

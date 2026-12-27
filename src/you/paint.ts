@@ -5,12 +5,30 @@ import rows from "./parts.json" with { type: "json" };
 import type { Inks } from "./inks.ts";
 
 /** His sheet in pixels. Two bodies, a neck and a head share it, so it is wider than those of the library. */
-const WIDE = 3072, TALL = 1024;
-const { cells, neck: [HIGH, LOW], face: FACE, iris: IRIS, cut: CUT, columns } = rows, FINE = 1024, [fx, fy] = [Math.round(FACE[2] * FINE) - Math.round(FACE[0] * FINE), Math.round(FACE[3] * FINE) - Math.round(FACE[1] * FINE)], eye = Math.round(2 * IRIS[2] * FINE), STRIP = Math.round(LOW * 512) - Math.round(HIGH * 512);
-const f = (v: number): string => v.toFixed(6), v2 = (a: number, b: number): string => `vec2(${f(a)}, ${f(b)})`;
+const WIDE = 3072,
+  TALL = 1024;
+const {
+    cells,
+    neck: [HIGH, LOW],
+    face: FACE,
+    iris: IRIS,
+    cut: CUT,
+    columns,
+  } = rows,
+  FINE = 1024,
+  [fx, fy] = [
+    Math.round(FACE[2] * FINE) - Math.round(FACE[0] * FINE),
+    Math.round(FACE[3] * FINE) - Math.round(FACE[1] * FINE),
+  ],
+  eye = Math.round(2 * IRIS[2] * FINE),
+  STRIP = Math.round(LOW * 512) - Math.round(HIGH * 512);
+const f = (v: number): string => v.toFixed(6),
+  v2 = (a: number, b: number): string => `vec2(${f(a)}, ${f(b)})`;
 /** One picture of a file that holds several side by side: where it begins and how large it is, in shares of the file. */
-const pane = (wide: number, tall: number, x: number, y: number, w: number, h: number): string => `${v2(x / wide, y / tall)}, ${v2(w / wide, h / tall)}, ${v2(0.5 / w, 0.5 / h)}`;
-const FACES = 2 * fx + eye, BODY = [1536, FINE + STRIP] as const;
+const pane = (wide: number, tall: number, x: number, y: number, w: number, h: number): string =>
+  `${v2(x / wide, y / tall)}, ${v2(w / wide, h / tall)}, ${v2(0.5 / w, 0.5 / h)}`;
+const FACES = 2 * fx + eye,
+  BODY = [1536, FINE + STRIP] as const;
 const fragment = `
 precision highp float;
 uniform sampler2D uFace, uHair, uTop, uTrousers, uIris, uBeard; uniform vec3 uSkin, uCheeks[3], uPalms[2], uHairInk, uLocks, uTopInk, uTrousersInk; uniform vec4 uRefs; uniform vec3 uDyes; uniform vec2 uStrands, uBrown; uniform float uBeardRef, uCovers; uniform vec4 uCloth; uniform vec3 uMeets[${columns}];
@@ -69,12 +87,66 @@ export const FILES = ["face", "hair", "top", "trousers", "iris", "beard"] as con
 export type Pictures = Record<(typeof FILES)[number], THREE.Texture>;
 /** Paints his sheet on the graphics chip: one small pass for a change, and nothing in a frame after that. It is the same texture every time. */
 export const painter = (renderer: THREE.WebGLRenderer) => {
-  const one = <T,>(value: T): { value: T } => ({ value }), vec = (): THREE.Vector3 => new THREE.Vector3(), none = new THREE.Texture();
-  const uniforms = { uFace: one(none), uHair: one(none), uTop: one(none), uTrousers: one(none), uIris: one(none), uBeard: one(none), uSkin: one(vec()), uCheeks: one([vec(), vec(), vec()]), uPalms: one([vec(), vec()]), uHairInk: one(vec()), uLocks: one(vec()), uTopInk: one(vec()), uTrousersInk: one(vec()), uRefs: one(new THREE.Vector4()), uDyes: one(vec()), uStrands: one(new THREE.Vector2()), uBrown: one(new THREE.Vector2()), uBeardRef: one(0), uCovers: one(0), uCloth: one(new THREE.Vector4()), uMeets: one(Array.from({ length: columns }, vec)) };
-  const scale = spare ? tablet.paintScale : 1, sheet = new THREE.WebGLRenderTarget(Math.round(WIDE * scale), Math.round(TALL * scale), { colorSpace: THREE.SRGBColorSpace, depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, anisotropy: spare ? tablet.anisotropy : 8 }), eyes = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-  const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms, fragmentShader: fragment, vertexShader: "varying vec2 vAt; void main() { vAt = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }", depthTest: false, depthWrite: false, toneMapped: false }));
+  const one = <T>(value: T): { value: T } => ({ value }),
+    vec = (): THREE.Vector3 => new THREE.Vector3(),
+    none = new THREE.Texture();
+  const uniforms = {
+    uFace: one(none),
+    uHair: one(none),
+    uTop: one(none),
+    uTrousers: one(none),
+    uIris: one(none),
+    uBeard: one(none),
+    uSkin: one(vec()),
+    uCheeks: one([vec(), vec(), vec()]),
+    uPalms: one([vec(), vec()]),
+    uHairInk: one(vec()),
+    uLocks: one(vec()),
+    uTopInk: one(vec()),
+    uTrousersInk: one(vec()),
+    uRefs: one(new THREE.Vector4()),
+    uDyes: one(vec()),
+    uStrands: one(new THREE.Vector2()),
+    uBrown: one(new THREE.Vector2()),
+    uBeardRef: one(0),
+    uCovers: one(0),
+    uCloth: one(new THREE.Vector4()),
+    uMeets: one(Array.from({ length: columns }, vec)),
+  };
+  const scale = spare ? tablet.paintScale : 1,
+    sheet = new THREE.WebGLRenderTarget(Math.round(WIDE * scale), Math.round(TALL * scale), {
+      colorSpace: THREE.SRGBColorSpace,
+      depthBuffer: false,
+      generateMipmaps: true,
+      minFilter: THREE.LinearMipmapLinearFilter,
+      magFilter: THREE.LinearFilter,
+      anisotropy: spare ? tablet.anisotropy : 8,
+    }),
+    eyes = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  const quad = new THREE.Mesh(
+    new THREE.PlaneGeometry(2, 2),
+    new THREE.ShaderMaterial({
+      uniforms,
+      fragmentShader: fragment,
+      vertexShader: "varying vec2 vAt; void main() { vAt = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }",
+      depthTest: false,
+      depthWrite: false,
+      toneMapped: false,
+    }),
+  );
   quad.frustumCulled = false;
-  const onto = <T,>(work: () => T): T => { const was = renderer.getRenderTarget(), clears = renderer.autoClear; renderer.setRenderTarget(sheet); renderer.autoClear = false; try { return work(); } finally { renderer.setRenderTarget(was); renderer.autoClear = clears; } };
+  const onto = <T>(work: () => T): T => {
+    const was = renderer.getRenderTarget(),
+      clears = renderer.autoClear;
+    renderer.setRenderTarget(sheet);
+    renderer.autoClear = false;
+    try {
+      return work();
+    } finally {
+      renderer.setRenderTarget(was);
+      renderer.autoClear = clears;
+    }
+  };
   const ready = onto(() => renderer.compileAsync(quad, eyes));
   return {
     texture: sheet.texture,
@@ -82,9 +154,15 @@ export const painter = (renderer: THREE.WebGLRenderer) => {
     paint: (pictures: Pictures, i: Inks): void => {
       for (const k of FILES) uniforms[`u${k[0].toUpperCase()}${k.slice(1)}` as "uFace"].value = pictures[k];
       uniforms.uSkin.value.fromArray(i.skin);
-      i.cheeks.forEach((c, k) => { uniforms.uCheeks.value[k].fromArray(c); });
-      i.palms.forEach((c, k) => { uniforms.uPalms.value[k].fromArray(c); });
-      i.meets.forEach((c, k) => { uniforms.uMeets.value[k].fromArray(c); });
+      i.cheeks.forEach((c, k) => {
+        uniforms.uCheeks.value[k].fromArray(c);
+      });
+      i.palms.forEach((c, k) => {
+        uniforms.uPalms.value[k].fromArray(c);
+      });
+      i.meets.forEach((c, k) => {
+        uniforms.uMeets.value[k].fromArray(c);
+      });
       uniforms.uHairInk.value.fromArray(i.hair ?? [0, 0, 0]);
       uniforms.uLocks.value.fromArray(i.locks);
       uniforms.uTopInk.value.fromArray(i.top?.ink ?? [0, 0, 0]);
@@ -95,8 +173,10 @@ export const painter = (renderer: THREE.WebGLRenderer) => {
       uniforms.uBrown.value.set(i.brown ? 1 : 0, i.eyes);
       uniforms.uBeardRef.value = i.beardWas;
       uniforms.uCovers.value = i.covers;
-      uniforms.uCloth.value.set(...(i.cloth?.ink ?? [0, 0, 0] as const), i.cloth?.was ?? 0);
-      onto(() => { renderer.render(quad, eyes); });
+      uniforms.uCloth.value.set(...(i.cloth?.ink ?? ([0, 0, 0] as const)), i.cloth?.was ?? 0);
+      onto(() => {
+        renderer.render(quad, eyes);
+      });
       for (const k of FILES) uniforms[`u${k[0].toUpperCase()}${k.slice(1)}` as "uFace"].value = none;
     },
   };

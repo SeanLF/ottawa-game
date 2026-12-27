@@ -3,4 +3,5 @@ import { told } from "./told.ts";
 
 export type { JSX } from "react/jsx-runtime";
 export { Fragment };
-export const jsxDEV: typeof make = (type, props, ...rest) => make(type, told(props as Record<string, unknown>), ...rest);
+export const jsxDEV: typeof make = (type, props, ...rest) =>
+  make(type, told(props as Record<string, unknown>), ...rest);

@@ -4,9 +4,21 @@ import { all, named } from "../events/on.ts";
 import songs1 from "./music.json" with { type: "json" };
 import { nearest, share, stages, yields } from "./stage.ts";
 
-const known = new Set(Object.values(songs1).flat().map(({ id }) => id));
+const known = new Set(
+  Object.values(songs1)
+    .flat()
+    .map(({ id }) => id),
+);
 test("every stage belongs to an event and plays songs that exist", () => {
-  for (const { id, songs, full, reach } of stages) { assert.ok([...named, ...all].some((e) => e.id === id), id); assert.ok(full < reach); assert.ok(songs.length > 2); for (const s of songs) assert.ok(known.has(s), s); }
+  for (const { id, songs, full, reach } of stages) {
+    assert.ok(
+      [...named, ...all].some((e) => e.id === id),
+      id,
+    );
+    assert.ok(full < reach);
+    assert.ok(songs.length > 2);
+    for (const s of songs) assert.ok(known.has(s), s);
+  }
 });
 test("the jazz sounds in the park on a June evening, and neither in July nor at noon nor across town", () => {
   assert.equal(nearest(426, 184, 6, 20, "today")?.stage.id, "park-jazz");
@@ -18,5 +30,15 @@ test("on 1 July the band of Canada Day has the stage at LeBreton, on the other e
   assert.equal(nearest(-1663, -523, 7, 20, "today", 1)?.stage.id, "canada-day");
   assert.equal(nearest(-1663, -523, 7, 20, "today", 9)?.stage.id, "lebreton-blues");
 });
-test("nearer is louder, up to the front row", () => { const s = { full: 14, reach: 95 }; assert.equal(share(5, s), 1); assert.ok(share(30, s) > share(60, s)); assert.equal(share(95, s), 0); });
-test("the radio does not flicker at the edge: it goes silent nearer than it comes back", () => { assert.ok(!yields(false, 0.1)); assert.ok(yields(true, 0.1)); assert.ok(yields(false, 0.2)); assert.ok(!yields(true, 0.05)); });
+test("nearer is louder, up to the front row", () => {
+  const s = { full: 14, reach: 95 };
+  assert.equal(share(5, s), 1);
+  assert.ok(share(30, s) > share(60, s));
+  assert.equal(share(95, s), 0);
+});
+test("the radio does not flicker at the edge: it goes silent nearer than it comes back", () => {
+  assert.ok(!yields(false, 0.1));
+  assert.ok(yields(true, 0.1));
+  assert.ok(yields(false, 0.2));
+  assert.ok(!yields(true, 0.05));
+});

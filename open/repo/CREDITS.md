@@ -8,28 +8,28 @@ The tables that say where something stands in Ottawa come from OpenStreetMap. Th
 
 These are above all:
 
-| Table | Also from |
-| --- | --- |
-| `src/embassies/embassies.json` | |
-| `src/courts/places.json` | City of Ottawa open data: tennis and pickleball courts |
-| `src/pitches/places.json` | City of Ottawa open data: sports fields, ball diamonds, basketball courts |
-| `src/rinks/places.json`, `src/rinks/pools.json` | City of Ottawa open data: outdoor rinks |
-| `src/water/skateway-1.json`, `src/stone/zones.json`, `src/steps/steps.json` | |
-| `src/placed`, `src/events`, `src/drawn` | places chosen by hand on the map |
-| `src/neon/towers.json`, `src/neon/busy.json`, `src/planes/bridges.json` | |
-| `src/old/map.json`, `src/old/bank.json`, `src/old/fields.json` | |
-| `src/old/lumber.json`, `src/old/drift.json`, `src/old/limits.json`, `src/old/harbour.json` | Ottawa, Wagner & Debes, in Baedeker's Canada, 1894 (public domain) |
-| `src/houses/rows.json` | read off photos on Wikimedia Commons; each row names its photo, author and licence |
-| `src/inside/halls` | drawn after photos; each file names them |
+| Table                                                                                      | Also from                                                                          |
+| ------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------- |
+| `src/embassies/embassies.json`                                                             |                                                                                    |
+| `src/courts/places.json`                                                                   | City of Ottawa open data: tennis and pickleball courts                             |
+| `src/pitches/places.json`                                                                  | City of Ottawa open data: sports fields, ball diamonds, basketball courts          |
+| `src/rinks/places.json`, `src/rinks/pools.json`                                            | City of Ottawa open data: outdoor rinks                                            |
+| `src/water/skateway-1.json`, `src/stone/zones.json`, `src/steps/steps.json`                |                                                                                    |
+| `src/placed`, `src/events`, `src/drawn`                                                    | places chosen by hand on the map                                                   |
+| `src/neon/towers.json`, `src/neon/busy.json`, `src/planes/bridges.json`                    |                                                                                    |
+| `src/old/map.json`, `src/old/bank.json`, `src/old/fields.json`                             |                                                                                    |
+| `src/old/lumber.json`, `src/old/drift.json`, `src/old/limits.json`, `src/old/harbour.json` | Ottawa, Wagner & Debes, in Baedeker's Canada, 1894 (public domain)                 |
+| `src/houses/rows.json`                                                                     | read off photos on Wikimedia Commons; each row names its photo, author and licence |
+| `src/inside/halls`                                                                         | drawn after photos; each file names them                                           |
 
 Heights in these tables come from the High Resolution Digital Elevation Model, Natural Resources Canada, under the [Open Government Licence, Canada](https://open.canada.ca/en/open-government-licence-canada).
 
-| Table | Source | Licence |
-| --- | --- | --- |
-| `src/old/ohm.json`, `src/old/lasting.json` | OpenHistoricalMap contributors, Wikidata | CC0 |
-| `src/years.json` | Wikidata | CC0 |
-| `src/sound/music.json`, `src/sound/bank.json` | names of works by others, see `public/credits.txt` | each its own |
-| `src/chrome/words.txt` | SUBTLEXus word counts, Brysbaert and New, Ghent University, through [subtlex-word-frequencies](https://github.com/words/subtlex-word-frequencies) | ISC for the package |
+| Table                                         | Source                                                                                                                                            | Licence             |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
+| `src/old/ohm.json`, `src/old/lasting.json`    | OpenHistoricalMap contributors, Wikidata                                                                                                          | CC0                 |
+| `src/years.json`                              | Wikidata                                                                                                                                          | CC0                 |
+| `src/sound/music.json`, `src/sound/bank.json` | names of works by others, see `public/credits.txt`                                                                                                | each its own        |
+| `src/chrome/words.txt`                        | SUBTLEXus word counts, Brysbaert and New, Ghent University, through [subtlex-word-frequencies](https://github.com/words/subtlex-word-frequencies) | ISC for the package |
 
 The other tables hold our own numbers and texts and are under the MIT licence.
 

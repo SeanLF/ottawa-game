@@ -8,26 +8,93 @@ import { skies } from "./skies";
 import { LOOKS, shows, type Version, versionOf } from "./cities/city";
 import { world } from "./world";
 
-const cyber = LOOKS.neon, QUICK = 2.6, MIRROR = 300, THIN = 0.55;
-export interface Weather { snow: number; autumn: number; spring: number; bare: number; lawn: number; beds: number; boxes: number; vines: number; snowing: number; rain: number; cloud: number; mist: number }
-const NAMES = ["snow", "autumn", "spring", "bare", "lawn", "beds", "boxes", "vines", "snowing", "rain", "cloud", "mist"] as const;
-interface Sky { apply: (l: Light, milky: number, cloud: number) => void; reflect: () => void }
+const cyber = LOOKS.neon,
+  QUICK = 2.6,
+  MIRROR = 300,
+  THIN = 0.55;
+export interface Weather {
+  snow: number;
+  autumn: number;
+  spring: number;
+  bare: number;
+  lawn: number;
+  beds: number;
+  boxes: number;
+  vines: number;
+  snowing: number;
+  rain: number;
+  cloud: number;
+  mist: number;
+}
+const NAMES = [
+  "snow",
+  "autumn",
+  "spring",
+  "bare",
+  "lawn",
+  "beds",
+  "boxes",
+  "vines",
+  "snowing",
+  "rain",
+  "cloud",
+  "mist",
+] as const;
+interface Sky {
+  apply: (l: Light, milky: number, cloud: number) => void;
+  reflect: () => void;
+}
 type Loose = Record<string, number | number[]>;
-const worn = (l: Light, { times }: Version): Light => (times ? tinted(l, times.day, times.night) : l), COAL = LOOKS.old.coal ?? 0;
+const worn = (l: Light, { times }: Version): Light => (times ? tinted(l, times.day, times.night) : l),
+  COAL = LOOKS.old.coal ?? 0;
 export const daylight = ({ apply, reflect }: Sky, still: boolean) => {
-  const aimed = () => { const { month, hour, style } = world.get(), air = skies(), own = versionOf(style), plain = light(month, hour, air.snow); return { air, own, style, sun: own ? worn(dressed(plain, own.light, own.day), own) : plain, key: `${style} ${edition.now} ${month} ${hour} ${NAMES.map((n) => air[n]).join(" ")}` }; };
-  let { air: goal, sun: glow, own: first, style: was } = aimed(), neon = Number(shows(was, "neon")), old = Number(shows(was, "old")), air: Weather = { ...goal }, mirrored = -1e9, settled = false, lit = "", drawn = glow;
+  const aimed = () => {
+    const { month, hour, style } = world.get(),
+      air = skies(),
+      own = versionOf(style),
+      plain = light(month, hour, air.snow);
+    return {
+      air,
+      own,
+      style,
+      sun: own ? worn(dressed(plain, own.light, own.day), own) : plain,
+      key: `${style} ${edition.now} ${month} ${hour} ${NAMES.map((n) => air[n]).join(" ")}`,
+    };
+  };
+  let { air: goal, sun: glow, own: first, style: was } = aimed(),
+    neon = Number(shows(was, "neon")),
+    old = Number(shows(was, "old")),
+    air: Weather = { ...goal },
+    mirrored = -1e9,
+    settled = false,
+    lit = "",
+    drawn = glow;
   return {
     air: (): Weather => air,
     light: () => drawn,
     shift: (dt: number, now: number): void => {
-      const { air: next, sun: aim, own, style, key } = aimed(), k = still ? 1 : 1 - Math.exp(-dt * QUICK);
+      const { air: next, sun: aim, own, style, key } = aimed(),
+        k = still ? 1 : 1 - Math.exp(-dt * QUICK);
       if (settled && lit === key) return;
       let gap = 0;
-      const ease = (a: number, b: number) => { gap = Math.max(gap, Math.abs(b - a)); return a + (b - a) * k; }, before = glow as unknown as Loose;
+      const ease = (a: number, b: number) => {
+          gap = Math.max(gap, Math.abs(b - a));
+          return a + (b - a) * k;
+        },
+        before = glow as unknown as Loose;
       goal = next;
       air = Object.fromEntries(NAMES.map((n) => [n, ease(air[n], goal[n])])) as unknown as Weather;
-      glow = Object.fromEntries(Object.entries(aim).map(([n, v]) => { const from = before[n]; return [n, Array.isArray(v) && Array.isArray(from) ? v.map((q: number, i: number) => ease(from[i], q)) : ease(from as number, v as number)]; })) as unknown as Light;
+      glow = Object.fromEntries(
+        Object.entries(aim).map(([n, v]) => {
+          const from = before[n];
+          return [
+            n,
+            Array.isArray(v) && Array.isArray(from)
+              ? v.map((q: number, i: number) => ease(from[i], q))
+              : ease(from as number, v as number),
+          ];
+        }),
+      ) as unknown as Light;
       const l = Math.hypot(...glow.way) || 1;
       glow.way = glow.way.map((v) => v / l) as Light["way"];
       Object.assign(uSeason.value, { x: air.snow, y: air.autumn, z: air.spring, w: air.bare });
@@ -47,7 +114,10 @@ export const daylight = ({ apply, reflect }: Sky, still: boolean) => {
       apply(drawn, milky, air.cloud);
       settled = gap < 0.004;
       lit = key;
-      if (settled || now - mirrored > MIRROR) { mirrored = now; reflect(); }
+      if (settled || now - mirrored > MIRROR) {
+        mirrored = now;
+        reflect();
+      }
     },
   };
 };

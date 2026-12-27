@@ -11,130 +11,472 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { holdOn, type Wall } from "./wall";
 import { TILES, TWIGS, type Tile, tiles } from "./tiles";
 
-export const SHRUBS = ["shrub", "lilac", "dogwood", "column", "mound", "cedar", "box", "plume", "reed", "bloom", "cover", "climber", "sapling", "willow", "planter"] as const;
-const at = (name: (typeof SHRUBS)[number]) => SHRUBS.indexOf(name), BYTES = 9, DREAM = 1, TODAY = 2, HOME = 0.3, CIVIC = 0.4;
-const SWAP = [11, 13, 15], AFAR = [60, 64, 68], EDGE = 200, SEEN = [70, 65], CAST = 48, STEP = 1.2, YOUNG = ["birch", "maple", "bloom", "linden", "spruce", "bloom"] as const;
-export interface Plot { rows: Float32Array; count: number; x: number; y: number }
-export interface Spot { kind: (typeof SHRUBS)[number]; x: number; y: number; z: number; high: number; wide: number; deep?: number; turn?: number; only?: "solarpunk" | "today"; gx?: number; gy?: number }
+export const SHRUBS = [
+  "shrub",
+  "lilac",
+  "dogwood",
+  "column",
+  "mound",
+  "cedar",
+  "box",
+  "plume",
+  "reed",
+  "bloom",
+  "cover",
+  "climber",
+  "sapling",
+  "willow",
+  "planter",
+] as const;
+const at = (name: (typeof SHRUBS)[number]) => SHRUBS.indexOf(name),
+  BYTES = 9,
+  DREAM = 1,
+  TODAY = 2,
+  HOME = 0.3,
+  CIVIC = 0.4;
+const SWAP = [11, 13, 15],
+  AFAR = [60, 64, 68],
+  EDGE = 200,
+  SEEN = [70, 65],
+  CAST = 48,
+  STEP = 1.2,
+  YOUNG = ["birch", "maple", "bloom", "linden", "spruce", "bloom"] as const;
+export interface Plot {
+  rows: Float32Array;
+  count: number;
+  x: number;
+  y: number;
+}
+export interface Spot {
+  kind: (typeof SHRUBS)[number];
+  x: number;
+  y: number;
+  z: number;
+  high: number;
+  wide: number;
+  deep?: number;
+  turn?: number;
+  only?: "solarpunk" | "today";
+  gx?: number;
+  gy?: number;
+}
 export const guests = new Set<Plot>();
-const row = (s: Spot, born: number) => [s.x, s.y, s.z, s.high, s.wide, lean(-(s.turn ?? 0), s.gx ?? 0, s.gy ?? 0), at(s.kind) + (s.only === SOLAR ? 16 : s.only === PLAIN_STREETS ? 32 : 0) + Math.min(0.99, (s.deep ?? s.wide) / 8), born];
-export const plotOf = (x: number, y: number, spots: Spot[], born = 0): Plot => ({ x, y, count: spots.length, rows: new Float32Array(spots.flatMap((s) => row(s, born))) });
+const row = (s: Spot, born: number) => [
+  s.x,
+  s.y,
+  s.z,
+  s.high,
+  s.wide,
+  lean(-(s.turn ?? 0), s.gx ?? 0, s.gy ?? 0),
+  at(s.kind) + (s.only === SOLAR ? 16 : s.only === PLAIN_STREETS ? 32 : 0) + Math.min(0.99, (s.deep ?? s.wide) / 8),
+  born,
+];
+export const plotOf = (x: number, y: number, spots: Spot[], born = 0): Plot => ({
+  x,
+  y,
+  count: spots.length,
+  rows: new Float32Array(spots.flatMap((s) => row(s, born))),
+});
 
-export const parse = (code: string, born: number, x0: number, y0: number, sod: Sod, walls: readonly Wall[] = []): { plot: Plot; trees: number[]; sort: number[] } => {
-  const bytes = Uint8Array.from(atob(code), (c) => c.charCodeAt(0)), many = Math.floor(bytes.length / BYTES), view = new DataView(bytes.buffer), rows = new Float32Array(many * ROW), trees: number[] = [], sort: number[] = [];
+export const parse = (
+  code: string,
+  born: number,
+  x0: number,
+  y0: number,
+  sod: Sod,
+  walls: readonly Wall[] = [],
+): { plot: Plot; trees: number[]; sort: number[] } => {
+  const bytes = Uint8Array.from(atob(code), (c) => c.charCodeAt(0)),
+    many = Math.floor(bytes.length / BYTES),
+    view = new DataView(bytes.buffer),
+    rows = new Float32Array(many * ROW),
+    trees: number[] = [],
+    sort: number[] = [];
   let used = 0;
   for (let k = 0; k < many; k += 1) {
-    const o = k * BYTES, u = view.getUint16(o, true) / 512, v = view.getUint16(o + 2, true) / 512, high = bytes[o + 4] / 28, wide = bytes[o + 5] / 24, deep = bytes[o + 6] / 24, turn = bytes[o + 7] / 256 * Math.PI * 2, kind = bytes[o + 8] & 31, when = bytes[o + 8] >> 5, x = x0 + u, y = y0 + v, tree = kind === at("sapling") || kind === at("willow"), sit = seat(sod, u, v, tree ? 0.3 : wide * 0.45), ground = sit.z;
+    const o = k * BYTES,
+      u = view.getUint16(o, true) / 512,
+      v = view.getUint16(o + 2, true) / 512,
+      high = bytes[o + 4] / 28,
+      wide = bytes[o + 5] / 24,
+      deep = bytes[o + 6] / 24,
+      turn = (bytes[o + 7] / 256) * Math.PI * 2,
+      kind = bytes[o + 8] & 31,
+      when = bytes[o + 8] >> 5,
+      x = x0 + u,
+      y = y0 + v,
+      tree = kind === at("sapling") || kind === at("willow"),
+      sit = seat(sod, u, v, tree ? 0.3 : wide * 0.45),
+      ground = sit.z;
     if (steep(sit)) continue;
     if (kind === at("climber")) {
       const hold = when === DREAM ? null : holdOn(walls, x, y, wide, high);
-      if (hold) rows.set([hold.x, hold.y, ground, hold.high, hold.wide, lean(-hold.turn, (hold.bay - 3) / 1.6, (hold.storey - 3.5) / 1.6), kind + TODAY * 16 + (hold.civic ? CIVIC : HOME) / 8, born], used++ * ROW);
+      if (hold)
+        rows.set(
+          [
+            hold.x,
+            hold.y,
+            ground,
+            hold.high,
+            hold.wide,
+            lean(-hold.turn, (hold.bay - 3) / 1.6, (hold.storey - 3.5) / 1.6),
+            kind + TODAY * 16 + (hold.civic ? CIVIC : HOME) / 8,
+            born,
+          ],
+          used++ * ROW,
+        );
       continue;
     }
-    if (tree) { trees.push(x, y, ground, high, wide, when === DREAM ? 1 : 0); sort.push(KINDS.indexOf(kind === at("willow") ? "willow" : YOUNG[Math.floor(hash(x * 1.9, y * 2.7) * YOUNG.length)]) + 1); continue; }
-    rows.set([x, y, ground, high, wide, lean(-turn, sit.gx, sit.gy), kind + when * 16 + Math.min(0.99, deep / 8), born], used * ROW);
+    if (tree) {
+      trees.push(x, y, ground, high, wide, when === DREAM ? 1 : 0);
+      sort.push(
+        KINDS.indexOf(kind === at("willow") ? "willow" : YOUNG[Math.floor(hash(x * 1.9, y * 2.7) * YOUNG.length)]) + 1,
+      );
+      continue;
+    }
+    rows.set(
+      [x, y, ground, high, wide, lean(-turn, sit.gx, sit.gy), kind + when * 16 + Math.min(0.99, deep / 8), born],
+      used * ROW,
+    );
     used += 1;
   }
   return { plot: { rows: rows.slice(0, used * ROW), count: used, x: x0 + HALF, y: y0 + HALF }, trees, sort };
 };
 
 const lots = (s: number) => () => (s = (s * 16807 + 11) % 2147483647) / 2147483647;
-const CORE = 0, CARD = 1, SPRAY = 1.25, STEM = 2, BLADE = 3;
+const CORE = 0,
+  CARD = 1,
+  SPRAY = 1.25,
+  STEM = 2,
+  BLADE = 3;
 class Shape {
-  spot: number[] = []; normal: number[] = []; uv: number[] = []; part: number[] = []; index: number[] = [];
-  corner(p: THREE.Vector3, n: THREE.Vector3, u: number, v: number, part: [kind: number, open: number, sway: number, phase: number]) { this.spot.push(...p.toArray()); this.normal.push(...n.toArray()); this.uv.push(u, v); this.part.push(...part); return this.spot.length / 3 - 1; }
-  card(mid: THREE.Vector3, side: THREE.Vector3, up: THREE.Vector3, out: THREE.Vector3, open: (p: THREE.Vector3) => number, sway: number, phase: number) {
-    const [a, b, c, d] = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, y]) => { const p = mid.clone().addScaledVector(side, x).addScaledVector(up, y), n = p.clone().sub(new THREE.Vector3(0, 0.3, 0)).normalize().lerp(out, 0.5).normalize(); return this.corner(p, n, (x + 1) / 2, (y + 1) / 2, [CARD, open(p), sway, phase]); });
+  spot: number[] = [];
+  normal: number[] = [];
+  uv: number[] = [];
+  part: number[] = [];
+  index: number[] = [];
+  corner(
+    p: THREE.Vector3,
+    n: THREE.Vector3,
+    u: number,
+    v: number,
+    part: [kind: number, open: number, sway: number, phase: number],
+  ) {
+    this.spot.push(...p.toArray());
+    this.normal.push(...n.toArray());
+    this.uv.push(u, v);
+    this.part.push(...part);
+    return this.spot.length / 3 - 1;
+  }
+  card(
+    mid: THREE.Vector3,
+    side: THREE.Vector3,
+    up: THREE.Vector3,
+    out: THREE.Vector3,
+    open: (p: THREE.Vector3) => number,
+    sway: number,
+    phase: number,
+  ) {
+    const [a, b, c, d] = [
+      [-1, -1],
+      [1, -1],
+      [1, 1],
+      [-1, 1],
+    ].map(([x, y]) => {
+      const p = mid.clone().addScaledVector(side, x).addScaledVector(up, y),
+        n = p
+          .clone()
+          .sub(new THREE.Vector3(0, 0.3, 0))
+          .normalize()
+          .lerp(out, 0.5)
+          .normalize();
+      return this.corner(p, n, (x + 1) / 2, (y + 1) / 2, [CARD, open(p), sway, phase]);
+    });
     this.index.push(a, b, c, a, c, d);
   }
   done() {
     const g = new THREE.BufferGeometry();
-    for (const [name, list, n] of [["position", this.spot, 3], ["normal", this.normal, 3], ["uv", this.uv, 2], ["part", this.part, 4]] as const) g.setAttribute(name, new THREE.Float32BufferAttribute(list, n));
+    for (const [name, list, n] of [
+      ["position", this.spot, 3],
+      ["normal", this.normal, 3],
+      ["uv", this.uv, 2],
+      ["part", this.part, 4],
+    ] as const)
+      g.setAttribute(name, new THREE.Float32BufferAttribute(list, n));
     return g.setIndex(this.index);
   }
 }
-const LOBES = [[0.02, 0.0, 0.31, 1], [0.21, 0.09, 0.26, 0.76], [-0.18, 0.17, 0.27, 0.86], [0.05, -0.23, 0.25, 0.66], [-0.23, -0.12, 0.24, 0.56]];
-const within = ([x, z, r, h]: number[], p: THREE.Vector3) => Math.hypot((p.x - x) / r, (p.z - z) / r, (p.y - h * 0.46) / (h * 0.54));
+const LOBES = [
+  [0.02, 0.0, 0.31, 1],
+  [0.21, 0.09, 0.26, 0.76],
+  [-0.18, 0.17, 0.27, 0.86],
+  [0.05, -0.23, 0.25, 0.66],
+  [-0.23, -0.12, 0.24, 0.56],
+];
+const within = ([x, z, r, h]: number[], p: THREE.Vector3) =>
+  Math.hypot((p.x - x) / r, (p.z - z) / r, (p.y - h * 0.46) / (h * 0.54));
 const ROUND = [[0.0, 0.0, 0.42, 0.96]];
 const bush = (set: number[][], cards: number, size: number, around: number, up: number, stems: number) => {
-  const s = new Shape(), r = lots(around * 7 + cards), total = set.reduce((n, l) => n + l[2] * l[3], 0);
-  const skin = ([x, z, wide, h]: number[], a: number, t: number, k: number) => { const lump = 1 + 0.1 * Math.sin(a * 3 + t * 5 + x * 40) + 0.07 * Math.sin(a * 5 - t * 9), e = t * 2.55 - 0.98; return new THREE.Vector3(x + Math.cos(a) * Math.cos(e) * wide * lump * k, Math.max(0, h * 0.46 + Math.sin(e) * h * 0.54 * k), z + Math.sin(a) * Math.cos(e) * wide * lump * k); };
-  const dim = (p: THREE.Vector3, own: number) => { const crease = set.reduce((d, l, k) => k === own ? d : Math.min(d, within(l, p)), 9); return THREE.MathUtils.clamp(0.26 + 0.78 * p.y + 0.3 * Math.hypot(p.x, p.z), 0.2, 1) * (0.55 + 0.45 * THREE.MathUtils.smoothstep(crease, 0.95, 1.4)); };
-  const face = (p: THREE.Vector3, l: number[]) => p.clone().sub(new THREE.Vector3(l[0] * 0.75, l[3] * 0.3, l[1] * 0.75)).normalize();
+  const s = new Shape(),
+    r = lots(around * 7 + cards),
+    total = set.reduce((n, l) => n + l[2] * l[3], 0);
+  const skin = ([x, z, wide, h]: number[], a: number, t: number, k: number) => {
+    const lump = 1 + 0.1 * Math.sin(a * 3 + t * 5 + x * 40) + 0.07 * Math.sin(a * 5 - t * 9),
+      e = t * 2.55 - 0.98;
+    return new THREE.Vector3(
+      x + Math.cos(a) * Math.cos(e) * wide * lump * k,
+      Math.max(0, h * 0.46 + Math.sin(e) * h * 0.54 * k),
+      z + Math.sin(a) * Math.cos(e) * wide * lump * k,
+    );
+  };
+  const dim = (p: THREE.Vector3, own: number) => {
+    const crease = set.reduce((d, l, k) => (k === own ? d : Math.min(d, within(l, p))), 9);
+    return (
+      THREE.MathUtils.clamp(0.26 + 0.78 * p.y + 0.3 * Math.hypot(p.x, p.z), 0.2, 1) *
+      (0.55 + 0.45 * THREE.MathUtils.smoothstep(crease, 0.95, 1.4))
+    );
+  };
+  const face = (p: THREE.Vector3, l: number[]) =>
+    p
+      .clone()
+      .sub(new THREE.Vector3(l[0] * 0.75, l[3] * 0.3, l[1] * 0.75))
+      .normalize();
   set.forEach((l, own) => {
     const from = s.spot.length / 3;
-    for (let j = 0; j <= up; j += 1) for (let i = 0; i <= around; i += 1) { const p = skin(l, i / around * Math.PI * 2, j / up, 0.8); s.corner(p, face(p, l), i / around * l[2] * 2, j / up * l[3], [CORE, dim(p, own) * 0.62, 0, 0]); }
-    for (let j = 0; j < up; j += 1) for (let i = 0; i < around; i += 1) { const o = from + j * (around + 1) + i; s.index.push(o, o + around + 1, o + 1, o + 1, o + around + 1, o + around + 2); }
-    const many = Math.round(cards * l[2] * l[3] / total);
+    for (let j = 0; j <= up; j += 1)
+      for (let i = 0; i <= around; i += 1) {
+        const p = skin(l, (i / around) * Math.PI * 2, j / up, 0.8);
+        s.corner(p, face(p, l), (i / around) * l[2] * 2, (j / up) * l[3], [CORE, dim(p, own) * 0.62, 0, 0]);
+      }
+    for (let j = 0; j < up; j += 1)
+      for (let i = 0; i < around; i += 1) {
+        const o = from + j * (around + 1) + i;
+        s.index.push(o, o + around + 1, o + 1, o + 1, o + around + 1, o + around + 2);
+      }
+    const many = Math.round((cards * l[2] * l[3]) / total);
     for (let k = 0; k < many; k += 1) {
-      const t = 0.1 + 0.88 * Math.pow((k + 0.5) / many, 0.85), mid = skin(l, k * 2.39996 + own, t, 0.9);
+      const t = 0.1 + 0.88 * Math.pow((k + 0.5) / many, 0.85),
+        mid = skin(l, k * 2.39996 + own, t, 0.9);
       if (set.some((q, n) => n !== own && within(q, mid) < 0.8)) continue;
-      const out = face(mid, l), shoot = r() < 0.22 ? 1.35 : 1, flat = out.clone().add(new THREE.Vector3(r() - 0.5, r() * 0.7, r() - 0.5).multiplyScalar(1.3)).normalize(), side = new THREE.Vector3(0, 1, 0).cross(flat).normalize(), lift = flat.clone().cross(side), big = size * (0.7 + 0.6 * r());
+      const out = face(mid, l),
+        shoot = r() < 0.22 ? 1.35 : 1,
+        flat = out
+          .clone()
+          .add(new THREE.Vector3(r() - 0.5, r() * 0.7, r() - 0.5).multiplyScalar(1.3))
+          .normalize(),
+        side = new THREE.Vector3(0, 1, 0).cross(flat).normalize(),
+        lift = flat.clone().cross(side),
+        big = size * (0.7 + 0.6 * r());
       if (shoot > 1) mid.addScaledVector(out, size * 0.45);
-      s.card(mid, side.multiplyScalar(big), lift.multiplyScalar(big * shoot), out, (p) => dim(p, own), 0.4 + 0.6 * t, r());
+      s.card(
+        mid,
+        side.multiplyScalar(big),
+        lift.multiplyScalar(big * shoot),
+        out,
+        (p) => dim(p, own),
+        0.4 + 0.6 * t,
+        r(),
+      );
     }
   });
   for (let k = 0; k < stems; k += 1) {
-    const a = k * 2.39996 + r(), lean = 0.12 + 0.36 * Math.sqrt((k + 0.5) / stems), tall = 0.72 + 0.32 * r() - lean * 0.3, foot = new THREE.Vector3(Math.cos(a) * 0.09, 0, Math.sin(a) * 0.09), knee = new THREE.Vector3(Math.cos(a) * lean * 0.45, tall * 0.5, Math.sin(a) * lean * 0.45), tip = new THREE.Vector3(Math.cos(a + 0.2) * lean, tall, Math.sin(a + 0.2) * lean);
-    const paths = [[foot, knee, tip], ...(stems > 8 ? [[knee, knee.clone().lerp(tip, 0.6).add(new THREE.Vector3(Math.cos(a + 1.6) * 0.09, 0.04, Math.sin(a + 1.6) * 0.09)), tip.clone().add(new THREE.Vector3(Math.cos(a + 1.5) * 0.15, -0.06 - 0.1 * r(), Math.sin(a + 1.5) * 0.15))]] : [])];
-    for (const line of paths) for (const turn of stems > 8 ? [0, 1.571] : [0.8]) {
-      const side = new THREE.Vector3(Math.cos(a + turn), 0, Math.sin(a + turn)), face = new THREE.Vector3(-side.z, 0.35, side.x).normalize(), o = s.spot.length / 3;
-      line.forEach((p, j) => { for (const x of [-1, 1]) s.corner(p, face, x, j / 2, [STEM, 0.55 + 0.45 * p.y, 0.3 * p.y, 0]); });
-      for (let j = 0; j < 2; j += 1) s.index.push(o + j * 2, o + j * 2 + 1, o + j * 2 + 2, o + j * 2 + 1, o + j * 2 + 3, o + j * 2 + 2);
-    }
+    const a = k * 2.39996 + r(),
+      lean = 0.12 + 0.36 * Math.sqrt((k + 0.5) / stems),
+      tall = 0.72 + 0.32 * r() - lean * 0.3,
+      foot = new THREE.Vector3(Math.cos(a) * 0.09, 0, Math.sin(a) * 0.09),
+      knee = new THREE.Vector3(Math.cos(a) * lean * 0.45, tall * 0.5, Math.sin(a) * lean * 0.45),
+      tip = new THREE.Vector3(Math.cos(a + 0.2) * lean, tall, Math.sin(a + 0.2) * lean);
+    const paths = [
+      [foot, knee, tip],
+      ...(stems > 8
+        ? [
+            [
+              knee,
+              knee
+                .clone()
+                .lerp(tip, 0.6)
+                .add(new THREE.Vector3(Math.cos(a + 1.6) * 0.09, 0.04, Math.sin(a + 1.6) * 0.09)),
+              tip.clone().add(new THREE.Vector3(Math.cos(a + 1.5) * 0.15, -0.06 - 0.1 * r(), Math.sin(a + 1.5) * 0.15)),
+            ],
+          ]
+        : []),
+    ];
+    for (const line of paths)
+      for (const turn of stems > 8 ? [0, 1.571] : [0.8]) {
+        const side = new THREE.Vector3(Math.cos(a + turn), 0, Math.sin(a + turn)),
+          face = new THREE.Vector3(-side.z, 0.35, side.x).normalize(),
+          o = s.spot.length / 3;
+        line.forEach((p, j) => {
+          for (const x of [-1, 1]) s.corner(p, face, x, j / 2, [STEM, 0.55 + 0.45 * p.y, 0.3 * p.y, 0]);
+        });
+        for (let j = 0; j < 2; j += 1)
+          s.index.push(o + j * 2, o + j * 2 + 1, o + j * 2 + 2, o + j * 2 + 1, o + j * 2 + 3, o + j * 2 + 2);
+      }
   }
   return s.done();
 };
 const grown = async () => {
-  const { scene } = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync("/trees/bush.glb"), piece = (name: string, kind: number) => {
-    const g = plain(scene.getObjectByName(name) as THREE.Mesh), { position: p, normal: n, color: c } = g.attributes, many = p.count, part = new Float32Array(many * 4), uv = new Float32Array(many * 2), way = new Float32Array(many * 3);
-    for (let k = 0; k < many; k += 1) { const y = p.getY(k); way.set([n.getX(k), n.getY(k), n.getZ(k)], k * 3); if (kind !== STEM) uv.set([g.attributes.uv.getX(k), g.attributes.uv.getY(k)], k * 2); part.set(kind === STEM ? [STEM, 0.35 + 0.5 * y, 0.3 * y, 0] : [kind, c.getX(k), 0.25 + 0.5 * y, c.getZ(k)], k * 4); }
-    g.setAttribute("part", new THREE.BufferAttribute(part, 4)); g.setAttribute("uv", new THREE.BufferAttribute(uv, 2)); g.setAttribute("normal", new THREE.BufferAttribute(way, 3)); g.deleteAttribute("color");
-    return g;
+  const { scene } = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync("/trees/bush.glb"),
+    piece = (name: string, kind: number) => {
+      const g = plain(scene.getObjectByName(name) as THREE.Mesh),
+        { position: p, normal: n, color: c } = g.attributes,
+        many = p.count,
+        part = new Float32Array(many * 4),
+        uv = new Float32Array(many * 2),
+        way = new Float32Array(many * 3);
+      for (let k = 0; k < many; k += 1) {
+        const y = p.getY(k);
+        way.set([n.getX(k), n.getY(k), n.getZ(k)], k * 3);
+        if (kind !== STEM) uv.set([g.attributes.uv.getX(k), g.attributes.uv.getY(k)], k * 2);
+        part.set(
+          kind === STEM ? [STEM, 0.35 + 0.5 * y, 0.3 * y, 0] : [kind, c.getX(k), 0.25 + 0.5 * y, c.getZ(k)],
+          k * 4,
+        );
+      }
+      g.setAttribute("part", new THREE.BufferAttribute(part, 4));
+      g.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
+      g.setAttribute("normal", new THREE.BufferAttribute(way, 3));
+      g.deleteAttribute("color");
+      return g;
+    };
+  return {
+    near: mergeGeometries([bush(LOBES.slice(0, 3), 0, 0.1, 6, 3, 0), piece("near", SPRAY), piece("bark", STEM)]),
+    middle: mergeGeometries([bush(ROUND, 0, 0.1, 6, 3, 4), piece("middle", CARD)]),
   };
-  return { near: mergeGeometries([bush(LOBES.slice(0, 3), 0, 0.1, 6, 3, 0), piece("near", SPRAY), piece("bark", STEM)]), middle: mergeGeometries([bush(ROUND, 0, 0.1, 6, 3, 4), piece("middle", CARD)]) };
 };
 const hedge = (cards: number, size: number, cuts: number) => {
-  const s = new Shape(), r = lots(cards + 3), face = (o: THREE.Vector3, u: THREE.Vector3, w: THREE.Vector3, n: THREE.Vector3, nu: number, nw: number) => {
-    const from = s.spot.length / 3;
-    for (let j = 0; j <= nw; j += 1) for (let i = 0; i <= nu; i += 1) { const p = o.clone().addScaledVector(u, i / nu).addScaledVector(w, j / nw); s.corner(p, n.clone().add(new THREE.Vector3(p.x * 0.3 * Math.abs(n.y), (p.y - 0.5) * 0.5, p.z * 0.6)).normalize(), 0, 0, [CORE, 0.3 + 0.7 * p.y, 0, Math.abs(n.y) > 0.5 ? 3 : Math.abs(n.x) > 0.5 ? 2 : 1]); }
-    for (let j = 0; j < nw; j += 1) for (let i = 0; i < nu; i += 1) { const a = from + j * (nu + 1) + i; s.index.push(a, a + 1, a + nu + 2, a, a + nu + 2, a + nu + 1); }
-  }, V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
-  face(V(-0.5, 0, 0.5), V(1, 0, 0), V(0, 1, 0), V(0, 0, 1), cuts, 2); face(V(0.5, 0, -0.5), V(-1, 0, 0), V(0, 1, 0), V(0, 0, -1), cuts, 2);
-  face(V(0.5, 0, 0.5), V(0, 0, -1), V(0, 1, 0), V(1, 0, 0), 1, 2); face(V(-0.5, 0, -0.5), V(0, 0, 1), V(0, 1, 0), V(-1, 0, 0), 1, 2); face(V(-0.5, 1, 0.5), V(1, 0, 0), V(0, 0, -1), V(0, 1, 0), cuts, 1);
+  const s = new Shape(),
+    r = lots(cards + 3),
+    face = (o: THREE.Vector3, u: THREE.Vector3, w: THREE.Vector3, n: THREE.Vector3, nu: number, nw: number) => {
+      const from = s.spot.length / 3;
+      for (let j = 0; j <= nw; j += 1)
+        for (let i = 0; i <= nu; i += 1) {
+          const p = o
+            .clone()
+            .addScaledVector(u, i / nu)
+            .addScaledVector(w, j / nw);
+          s.corner(
+            p,
+            n
+              .clone()
+              .add(new THREE.Vector3(p.x * 0.3 * Math.abs(n.y), (p.y - 0.5) * 0.5, p.z * 0.6))
+              .normalize(),
+            0,
+            0,
+            [CORE, 0.3 + 0.7 * p.y, 0, Math.abs(n.y) > 0.5 ? 3 : Math.abs(n.x) > 0.5 ? 2 : 1],
+          );
+        }
+      for (let j = 0; j < nw; j += 1)
+        for (let i = 0; i < nu; i += 1) {
+          const a = from + j * (nu + 1) + i;
+          s.index.push(a, a + 1, a + nu + 2, a, a + nu + 2, a + nu + 1);
+        }
+    },
+    V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
+  face(V(-0.5, 0, 0.5), V(1, 0, 0), V(0, 1, 0), V(0, 0, 1), cuts, 2);
+  face(V(0.5, 0, -0.5), V(-1, 0, 0), V(0, 1, 0), V(0, 0, -1), cuts, 2);
+  face(V(0.5, 0, 0.5), V(0, 0, -1), V(0, 1, 0), V(1, 0, 0), 1, 2);
+  face(V(-0.5, 0, -0.5), V(0, 0, 1), V(0, 1, 0), V(-1, 0, 0), 1, 2);
+  face(V(-0.5, 1, 0.5), V(1, 0, 0), V(0, 0, -1), V(0, 1, 0), cuts, 1);
   for (let k = 0; k < cards; k += 1) {
-    const x = (k + 0.5 * r()) / cards - 0.48, which = k % 4, mid = which < 2 ? V(x, 0.96, (r() - 0.5) * 0.9) : V(x, 0.2 + 0.7 * r(), which === 2 ? 0.5 : -0.5), out = which < 2 ? V(0, 1, 0) : V(0, 0.2, which === 2 ? 1 : -1), a = r() * 6.283;
-    s.card(mid, V(Math.cos(a), 0, Math.sin(a)).multiplyScalar(size), V(0, 1, 0).multiplyScalar(size), out, () => 0.9, 0.3, r());
+    const x = (k + 0.5 * r()) / cards - 0.48,
+      which = k % 4,
+      mid = which < 2 ? V(x, 0.96, (r() - 0.5) * 0.9) : V(x, 0.2 + 0.7 * r(), which === 2 ? 0.5 : -0.5),
+      out = which < 2 ? V(0, 1, 0) : V(0, 0.2, which === 2 ? 1 : -1),
+      a = r() * 6.283;
+    s.card(
+      mid,
+      V(Math.cos(a), 0, Math.sin(a)).multiplyScalar(size),
+      V(0, 1, 0).multiplyScalar(size),
+      out,
+      () => 0.9,
+      0.3,
+      r(),
+    );
   }
   return s.done();
 };
 const tuft = () => {
   const s = new Shape();
   for (let k = 0; k < 5; k += 1) {
-    const a = k * 1.2566 + 0.3, side = new THREE.Vector3(Math.cos(a), 0, Math.sin(a)), out = new THREE.Vector3(-Math.sin(a), 0, Math.cos(a)), o = s.spot.length / 3;
-    for (const [h, lean] of [[0, 0], [0.55, 0.03], [1, 0.14]]) for (const x of [-1, 1]) s.corner(side.clone().multiplyScalar(x * 0.5).addScaledVector(out, lean).setY(h), new THREE.Vector3(side.x * x * 0.4 + out.x * 0.3, 0.85, side.z * x * 0.4 + out.z * 0.3).normalize(), (k % 2 ? -x : x) / 2 + 0.5, h, [BLADE, 0.32 + 0.75 * h, h * h, 0]);
-    for (let j = 0; j < 2; j += 1) s.index.push(o + j * 2, o + j * 2 + 1, o + j * 2 + 3, o + j * 2, o + j * 2 + 3, o + j * 2 + 2);
+    const a = k * 1.2566 + 0.3,
+      side = new THREE.Vector3(Math.cos(a), 0, Math.sin(a)),
+      out = new THREE.Vector3(-Math.sin(a), 0, Math.cos(a)),
+      o = s.spot.length / 3;
+    for (const [h, lean] of [
+      [0, 0],
+      [0.55, 0.03],
+      [1, 0.14],
+    ])
+      for (const x of [-1, 1])
+        s.corner(
+          side
+            .clone()
+            .multiplyScalar(x * 0.5)
+            .addScaledVector(out, lean)
+            .setY(h),
+          new THREE.Vector3(side.x * x * 0.4 + out.x * 0.3, 0.85, side.z * x * 0.4 + out.z * 0.3).normalize(),
+          (k % 2 ? -x : x) / 2 + 0.5,
+          h,
+          [BLADE, 0.32 + 0.75 * h, h * h, 0],
+        );
+    for (let j = 0; j < 2; j += 1)
+      s.index.push(o + j * 2, o + j * 2 + 1, o + j * 2 + 3, o + j * 2, o + j * 2 + 3, o + j * 2 + 2);
   }
   return s.done();
 };
 const panel = () => {
-  const s = new Shape(), r = lots(91), out = new THREE.Vector3(0, 0.25, 1).normalize(), tops = Array.from({ length: 9 }, (_, k) => (k % 2 ? 0.42 : 0.76) + 0.24 * r() - 0.03 * Math.abs(k - 4)), along = (k: number, h: number) => (k - 4) / 4 * (0.05 + 0.40 * Math.sqrt(h / tops[k]) * (1 - 0.45 * h * h)) + 0.03 * Math.sin(h * 11 + k * 1.7);
+  const s = new Shape(),
+    r = lots(91),
+    out = new THREE.Vector3(0, 0.25, 1).normalize(),
+    tops = Array.from({ length: 9 }, (_, k) => (k % 2 ? 0.42 : 0.76) + 0.24 * r() - 0.03 * Math.abs(k - 4)),
+    along = (k: number, h: number) =>
+      ((k - 4) / 4) * (0.05 + 0.4 * Math.sqrt(h / tops[k]) * (1 - 0.45 * h * h)) + 0.03 * Math.sin(h * 11 + k * 1.7);
   for (let k = 0; k < 9; k += 1) {
-    const top = tops[k], o = s.spot.length / 3;
-    for (let j = 0; j <= 5; j += 1) { const h = j / 5 * top, x = along(k, h); for (const e of [-1, 1]) s.corner(new THREE.Vector3(x, h, 0.12), out, e, j / 5, [STEM, 0.8, 0, 0]); }
-    for (let j = 0; j < 5; j += 1) s.index.push(o + j * 2, o + j * 2 + 1, o + j * 2 + 2, o + j * 2 + 1, o + j * 2 + 3, o + j * 2 + 2);
+    const top = tops[k],
+      o = s.spot.length / 3;
+    for (let j = 0; j <= 5; j += 1) {
+      const h = (j / 5) * top,
+        x = along(k, h);
+      for (const e of [-1, 1]) s.corner(new THREE.Vector3(x, h, 0.12), out, e, j / 5, [STEM, 0.8, 0, 0]);
+    }
+    for (let j = 0; j < 5; j += 1)
+      s.index.push(o + j * 2, o + j * 2 + 1, o + j * 2 + 2, o + j * 2 + 1, o + j * 2 + 3, o + j * 2 + 2);
   }
   for (let k = 0; k < 216; k += 1) {
-    const own = k % 9, up1 = (Math.floor(k / 9) + 0.2 + 0.7 * r()) / 24, h = tops[own] * up1, leaf = 0.072 - 0.042 * up1, x = along(own, h) + (r() - 0.5) * (0.15 - 0.09 * up1), a = (r() - 0.5) * 2.4, tilt = (r() - 0.5) * 0.35, side = new THREE.Vector3(Math.cos(a), Math.sin(a) * 0.55, tilt), up = new THREE.Vector3(-Math.sin(a), Math.cos(a) * 0.55, 0.12);
-    s.card(new THREE.Vector3(x, h, 0.15 + 0.7 * r()), side.multiplyScalar(leaf), up.multiplyScalar(leaf), out, () => 0.62 + 0.4 * r(), 0.2, r());
+    const own = k % 9,
+      up1 = (Math.floor(k / 9) + 0.2 + 0.7 * r()) / 24,
+      h = tops[own] * up1,
+      leaf = 0.072 - 0.042 * up1,
+      x = along(own, h) + (r() - 0.5) * (0.15 - 0.09 * up1),
+      a = (r() - 0.5) * 2.4,
+      tilt = (r() - 0.5) * 0.35,
+      side = new THREE.Vector3(Math.cos(a), Math.sin(a) * 0.55, tilt),
+      up = new THREE.Vector3(-Math.sin(a), Math.cos(a) * 0.55, 0.12);
+    s.card(
+      new THREE.Vector3(x, h, 0.15 + 0.7 * r()),
+      side.multiplyScalar(leaf),
+      up.multiplyScalar(leaf),
+      out,
+      () => 0.62 + 0.4 * r(),
+      0.2,
+      r(),
+    );
   }
   return s.done();
 };
 
 const tile = (name: Tile) => TILES.indexOf(name).toFixed(1);
-const table = (pick: Partial<Record<(typeof SHRUBS)[number], Tile>>, rest: Tile) => SHRUBS.slice(0, 12).map((k) => tile(pick[k] ?? rest)).join(", ");
-const twig = (pick: Partial<Record<(typeof SHRUBS)[number], (typeof TWIGS)[number]>>) => SHRUBS.slice(0, 12).map((k) => (pick[k] ? TILES.length + TWIGS.indexOf(pick[k]) : -1).toFixed(1)).join(", ");
-const vary = "varying float vKind; varying float vTone; varying float vWarm; varying float vFar; varying float vOpen; varying float vBare; varying float vPart; varying float vPot; varying vec2 vWall; flat varying vec3 vBay; varying vec2 vAt; flat varying float vTile;";
+const table = (pick: Partial<Record<(typeof SHRUBS)[number], Tile>>, rest: Tile) =>
+  SHRUBS.slice(0, 12)
+    .map((k) => tile(pick[k] ?? rest))
+    .join(", ");
+const twig = (pick: Partial<Record<(typeof SHRUBS)[number], (typeof TWIGS)[number]>>) =>
+  SHRUBS.slice(0, 12)
+    .map((k) => (pick[k] ? TILES.length + TWIGS.indexOf(pick[k]) : -1).toFixed(1))
+    .join(", ");
+const vary =
+  "varying float vKind; varying float vTone; varying float vWarm; varying float vFar; varying float vOpen; varying float vBare; varying float vPart; varying float vPot; varying vec2 vWall; flat varying vec3 vBay; varying vec2 vAt; flat varying float vTile;";
 const head = `attribute vec4 tree; attribute vec4 kind; attribute vec4 part; ${vary}
 const float LEAF[12] = float[12](${table({ dogwood: "elm", lilac: "petals", column: "cedar", cedar: "cedar", mound: "needle", plume: "plume", reed: "reed", bloom: "heads", cover: "feather", climber: "creeper" }, "broad")});
 const float BARE[12] = float[12](${table({ plume: "plume", reed: "reed", bloom: "dry", column: "cedar", cedar: "cedar", mound: "needle", box: "broad" }, "twig")});
@@ -197,45 +539,164 @@ if (vPart > 1.5 && vPart < 2.5) { diffuseColor = vec4(stick() * (0.4 + 0.6 * vOp
 else if (vPot < 0.46) { float board = vPot * 7.0, seam = smoothstep(0.0, 0.10, fract(board)) * smoothstep(1.0, 0.94, fract(board)); diffuseColor = vec4(mix(vec3(0.36, 0.21, 0.105), vec3(0.45, 0.29, 0.16), hash2(vec2(floor(board), vTone * 40.0))) * (0.84 + 0.3 * noise2(vec2(vAt.x * 5.0, vPot * 90.0))) * mix(0.38, 1.0, seam), 1.0); }
 else { diffuseColor.a = leaf4.a; diffuseColor.rgb = (vBare > 0.5 && vPart > 0.5 && vTile == ${tile("twig")} ? stick() * 1.1 : dye(leaf4.rgb) * (vPart < 0.5 ? vec3(0.95) : vPart > 1.1 && vKind > 1.5 && vKind < 2.5 ? vec3(0.72, 0.80, 0.60) : vec3(1.0))) * (vPart > 1.1 ? mix(0.12, 1.04, smoothstep(0.08, 0.80, vOpen)) : 0.22 + 0.78 * vOpen); }`;
 const material = (leaves: { value: THREE.Texture }, key: string, from: number[] | null, to: number[] | null) => {
-  const m = patch(new THREE.MeshLambertMaterial({ side: THREE.DoubleSide, alphaTest: 0.4, alphaToCoverage: true }), "shrub", head, body, `${tail}\n${parted}`, {
-    map_fragment: `${parting} ${paint}`,
-    normal_fragment_begin: "normal = normalize(vNormal); nonPerturbedNormal = normal; dust(diffuseColor.rgb, normal, vPart > 1.5 && vPart < 2.5 || vPot < 0.46 ? 0.12 : vPart > 2.5 ? 0.42 * smoothstep(0.55, 1.0, vOpen) : vBare > 0.5 ? 0.2 : 0.95, vOpen, vAt * 5.0 + vTone * 40.0);",
-    lights_fragment_begin: shine("1.0", "vBare > 0.5 || vPart < 0.5 ? 0.0 : 1.0"),
-  }, { ...world, leaves });
+  const m = patch(
+    new THREE.MeshLambertMaterial({ side: THREE.DoubleSide, alphaTest: 0.4, alphaToCoverage: true }),
+    "shrub",
+    head,
+    body,
+    `${tail}\n${parted}`,
+    {
+      map_fragment: `${parting} ${paint}`,
+      normal_fragment_begin:
+        "normal = normalize(vNormal); nonPerturbedNormal = normal; dust(diffuseColor.rgb, normal, vPart > 1.5 && vPart < 2.5 || vPot < 0.46 ? 0.12 : vPart > 2.5 ? 0.42 * smoothstep(0.55, 1.0, vOpen) : vBare > 0.5 ? 0.2 : 0.95, vOpen, vAt * 5.0 + vTone * 40.0);",
+      lights_fragment_begin: shine("1.0", "vBare > 0.5 || vPart < 0.5 ? 0.0 : 1.0"),
+    },
+    { ...world, leaves },
+  );
   m.name = key;
-  m.defines = { ...m.defines, NEARBY: from ? "0.0" : "1.0", WARP: from ? "vec2(2.7, 0.36)" : "vec2(1.3, 0.22)", FADE_IN: from ? `vec2(${from[0].toFixed(1)}, ${from[1].toFixed(1)})` : "vec2(-2.0, -1.0)", FADE_OUT: to ? `vec2(${to[1].toFixed(1)}, ${to[2].toFixed(1)})` : "vec2(1e6, 2e6)" };
+  m.defines = {
+    ...m.defines,
+    NEARBY: from ? "0.0" : "1.0",
+    WARP: from ? "vec2(2.7, 0.36)" : "vec2(1.3, 0.22)",
+    FADE_IN: from ? `vec2(${from[0].toFixed(1)}, ${from[1].toFixed(1)})` : "vec2(-2.0, -1.0)",
+    FADE_OUT: to ? `vec2(${to[1].toFixed(1)}, ${to[2].toFixed(1)})` : "vec2(1e6, 2e6)",
+  };
   return m;
 };
-interface Beds { near: Bed; far: Bed; wall: Bed; wallFar: Bed; speck: Bed; blades: Bed; vines: Bed; shade: Bed; wallShade: Bed }
+interface Beds {
+  near: Bed;
+  far: Bed;
+  wall: Bed;
+  wallFar: Bed;
+  speck: Bed;
+  blades: Bed;
+  vines: Bed;
+  shade: Bed;
+  wallShade: Bed;
+}
 const build = async (scene: THREE.Scene): Promise<Beds> => {
-  const leaves = { value: await tiles() as THREE.Texture }, near = material(leaves, "shrub near", null, SWAP), far = material(leaves, "shrub far", SWAP, null), middle = material(leaves, "shrub middle", SWAP, AFAR), speck = material(leaves, "shrub speck", AFAR, null), all = material(leaves, "shrub", null, null), simple = bush(LOBES.slice(0, 3), 24, 0.17, 5, 2, 5), { near: twigs, middle: clumps } = await grown(), block = hedge(9, 0.17, 1);
-  const dark = patch(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, alphaTest: 0.4, side: THREE.DoubleSide }), "shrub-shade", head, body.replace("vNormal = normalize(normalMatrix * vec3(normal.x * cs - normal.z * sn, normal.y, normal.x * sn + normal.z * cs));", ""), tail, { map_fragment: "diffuseColor.a = vPart > 1.5 && vPart < 2.5 ? 1.0 : leafAt().a;" }, { ...world, leaves });
+  const leaves = { value: (await tiles()) as THREE.Texture },
+    near = material(leaves, "shrub near", null, SWAP),
+    far = material(leaves, "shrub far", SWAP, null),
+    middle = material(leaves, "shrub middle", SWAP, AFAR),
+    speck = material(leaves, "shrub speck", AFAR, null),
+    all = material(leaves, "shrub", null, null),
+    simple = bush(LOBES.slice(0, 3), 24, 0.17, 5, 2, 5),
+    { near: twigs, middle: clumps } = await grown(),
+    block = hedge(9, 0.17, 1);
+  const dark = patch(
+    new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, alphaTest: 0.4, side: THREE.DoubleSide }),
+    "shrub-shade",
+    head,
+    body.replace(
+      "vNormal = normalize(normalMatrix * vec3(normal.x * cs - normal.z * sn, normal.y, normal.x * sn + normal.z * cs));",
+      "",
+    ),
+    tail,
+    { map_fragment: "diffuseColor.a = vPart > 1.5 && vPart < 2.5 ? 1.0 : leafAt().a;" },
+    { ...world, leaves },
+  );
   dark.defines = { NEARBY: "0.0", WARP: "vec2(2.7, 0.36)", FADE_IN: "vec2(-2.0, -1.0)", FADE_OUT: "vec2(1e6, 2e6)" };
-  const hidden = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }), seen = (room: number, g: THREE.BufferGeometry, m: THREE.Material) => new Bed(scene, room, [[g, m, null]], "seen", true), cast = (room: number, g: THREE.BufferGeometry) => new Bed(scene, room, [[g, hidden, dark]], "shadow", false);
-  return { near: seen(900, twigs, near), far: seen(4000, clumps, middle), speck: seen(9000, bush(ROUND, 10, 0.27, 5, 2, 2), speck), wall: seen(400, hedge(64, 0.11, 5), near), wallFar: seen(2500, block, far), blades: seen(6000, tuft(), all), vines: seen(900, panel(), all), shade: cast(2600, simple), wallShade: cast(700, block) };
+  const hidden = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }),
+    seen = (room: number, g: THREE.BufferGeometry, m: THREE.Material) =>
+      new Bed(scene, room, [[g, m, null]], "seen", true),
+    cast = (room: number, g: THREE.BufferGeometry) => new Bed(scene, room, [[g, hidden, dark]], "shadow", false);
+  return {
+    near: seen(900, twigs, near),
+    far: seen(4000, clumps, middle),
+    speck: seen(9000, bush(ROUND, 10, 0.27, 5, 2, 2), speck),
+    wall: seen(400, hedge(64, 0.11, 5), near),
+    wallFar: seen(2500, block, far),
+    blades: seen(6000, tuft(), all),
+    vines: seen(900, panel(), all),
+    shade: cast(2600, simple),
+    wallShade: cast(700, block),
+  };
 };
 
-let beds: Beds | null = null, last: { x: number; y: number; z: number; sx: number; sy: number; plots: Plot[] } = { x: 1e9, y: 1e9, z: 0, sx: 1e9, sy: 1e9, plots: [] };
-export const bushes = (scene: THREE.Scene) => build(scene).then((b) => { beds = b; }).catch((e) => { console.error("no shrubs", e); });
+let beds: Beds | null = null,
+  last: { x: number; y: number; z: number; sx: number; sy: number; plots: Plot[] } = {
+    x: 1e9,
+    y: 1e9,
+    z: 0,
+    sx: 1e9,
+    sy: 1e9,
+    plots: [],
+  };
+export const bushes = (scene: THREE.Scene) =>
+  build(scene)
+    .then((b) => {
+      beds = b;
+    })
+    .catch((e) => {
+      console.error("no shrubs", e);
+    });
 export const tend = (plots: Iterable<Plot | null>, shadow: { x: number; y: number; r: number }) => {
   if (!beds) return;
-  const eye = uni.uMe.value, close = last.plots;
-  let n = 0, same = true;
-  const take = (p: Plot | null): void => { if (!p || Math.hypot(p.x - eye.x, p.y - eye.y) >= EDGE + 92) return; if (close[n] !== p) { close[n] = p; same = false; } n += 1; };
+  const eye = uni.uMe.value,
+    close = last.plots;
+  let n = 0,
+    same = true;
+  const take = (p: Plot | null): void => {
+    if (!p || Math.hypot(p.x - eye.x, p.y - eye.y) >= EDGE + 92) return;
+    if (close[n] !== p) {
+      close[n] = p;
+      same = false;
+    }
+    n += 1;
+  };
   for (const p of plots) take(p);
   guests.forEach(take);
-  if (close.length !== n) { close.length = n; same = false; }
-  if (Math.hypot(eye.x - last.x, eye.y - last.y, eye.z - last.z) < STEP && Math.hypot(shadow.x - last.sx, shadow.y - last.sy) < 4 && same) return;
-  last = { x: eye.x, y: eye.y, z: eye.z, sx: shadow.x, sy: shadow.y, plots: close };
-  const all = Object.values(beds) as Bed[], { near, far, wall, wallFar, speck, blades, vines, shade, wallShade } = beds, CEDAR = at("cedar"), BOX = at("box"), PLUME = at("plume"), REED = at("reed"), CLIMBER = at("climber"), PLANTER = at("planter");
-  for (const b of all) b.count = 0;
-  for (const p of close) for (let k = 0; k < p.count; k += 1) {
-    const s = k * ROW, r = p.rows, high = r[s + 3], d = Math.hypot(r[s] - eye.x, r[s + 1] - eye.y, r[s + 2] + high * 0.5 - eye.z);
-    if (d > Math.min(EDGE, SEEN[0] + SEEN[1] * high) + STEP) continue;
-    const kind = Math.floor(r[s + 6]) % 16, straight = kind === CEDAR || kind === BOX || kind === PLANTER, put = (b: Bed) => { if (b.count < b.data.length / ROW) { b.data.set(r.subarray(s, s + ROW), b.count * ROW); b.count += 1; } };
-    if (kind === PLUME || kind === REED) put(blades); else if (kind === CLIMBER) put(vines);
-    else { if (d < SWAP[2] + STEP) put(straight ? wall : near); if (d > SWAP[0] - STEP && (straight || d < AFAR[2] + STEP)) put(straight ? wallFar : far); if (!straight && d > AFAR[0] - STEP) put(speck); }
-    if (d < CAST && kind !== CLIMBER && kind !== PLUME && kind !== REED && Math.hypot(r[s] - shadow.x, r[s + 1] - shadow.y) < shadow.r + 6) put(straight ? wallShade : shade);
+  if (close.length !== n) {
+    close.length = n;
+    same = false;
   }
+  if (
+    Math.hypot(eye.x - last.x, eye.y - last.y, eye.z - last.z) < STEP &&
+    Math.hypot(shadow.x - last.sx, shadow.y - last.sy) < 4 &&
+    same
+  )
+    return;
+  last = { x: eye.x, y: eye.y, z: eye.z, sx: shadow.x, sy: shadow.y, plots: close };
+  const all = Object.values(beds) as Bed[],
+    { near, far, wall, wallFar, speck, blades, vines, shade, wallShade } = beds,
+    CEDAR = at("cedar"),
+    BOX = at("box"),
+    PLUME = at("plume"),
+    REED = at("reed"),
+    CLIMBER = at("climber"),
+    PLANTER = at("planter");
+  for (const b of all) b.count = 0;
+  for (const p of close)
+    for (let k = 0; k < p.count; k += 1) {
+      const s = k * ROW,
+        r = p.rows,
+        high = r[s + 3],
+        d = Math.hypot(r[s] - eye.x, r[s + 1] - eye.y, r[s + 2] + high * 0.5 - eye.z);
+      if (d > Math.min(EDGE, SEEN[0] + SEEN[1] * high) + STEP) continue;
+      const kind = Math.floor(r[s + 6]) % 16,
+        straight = kind === CEDAR || kind === BOX || kind === PLANTER,
+        put = (b: Bed) => {
+          if (b.count < b.data.length / ROW) {
+            b.data.set(r.subarray(s, s + ROW), b.count * ROW);
+            b.count += 1;
+          }
+        };
+      if (kind === PLUME || kind === REED) put(blades);
+      else if (kind === CLIMBER) put(vines);
+      else {
+        if (d < SWAP[2] + STEP) put(straight ? wall : near);
+        if (d > SWAP[0] - STEP && (straight || d < AFAR[2] + STEP)) put(straight ? wallFar : far);
+        if (!straight && d > AFAR[0] - STEP) put(speck);
+      }
+      if (
+        d < CAST &&
+        kind !== CLIMBER &&
+        kind !== PLUME &&
+        kind !== REED &&
+        Math.hypot(r[s] - shadow.x, r[s + 1] - shadow.y) < shadow.r + 6
+      )
+        put(straight ? wallShade : shade);
+    }
   for (const b of all) b.close();
 };

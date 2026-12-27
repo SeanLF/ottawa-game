@@ -2,7 +2,9 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { type Far, zooms } from "./far.ts";
 
-const NOTCH = 0.15, turn = (from: Far, out: number, times: number): Far => Array.from({ length: times }).reduce<Far>((now) => zooms(now, out), from);
+const NOTCH = 0.15,
+  turn = (from: Far, out: number, times: number): Far =>
+    Array.from({ length: times }).reduce<Far>((now) => zooms(now, out), from);
 const behind: Far = { far: 1, owed: 0, eyes: false };
 test("in a few notches he looks out of his own eyes, and one notch back he is seen from behind", () => {
   const inside = turn(behind, -NOTCH, 5);
@@ -17,4 +19,7 @@ test("a slow finger on a trackpad gets there too, and the camera never goes past
   assert.ok(most.far > 2 && most.far < 2.5);
   assert.ok(zooms(most, -NOTCH).far < most.far);
 });
-test("in his eyes more of the same changes nothing", () => { const inside = { ...behind, eyes: true }; assert.deepEqual(turn(inside, -NOTCH, 20), inside); });
+test("in his eyes more of the same changes nothing", () => {
+  const inside = { ...behind, eyes: true };
+  assert.deepEqual(turn(inside, -NOTCH, 20), inside);
+});

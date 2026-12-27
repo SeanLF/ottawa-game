@@ -24,5 +24,8 @@ test("low speed invalidates the slide and leaving the vehicle cancels it", () =>
   assert.deepEqual(run([car, car, car, car, { ...car, speed: 6 }, car, car, car, stopped]), []);
   assert.deepEqual(run([car, car, car, car, null, stopped]), []);
   assert.deepEqual(run([car, car, car, car, { ...stopped, kind: "bus" }]), []);
-  assert.deepEqual(run([car, car, car, car, stopped, car, car, car, car, stopped]), [{ kind: "car", much: 15 }, { kind: "car", much: 15 }]);
+  assert.deepEqual(run([car, car, car, car, stopped, car, car, car, car, stopped]), [
+    { kind: "car", much: 15 },
+    { kind: "car", much: 15 },
+  ]);
 });

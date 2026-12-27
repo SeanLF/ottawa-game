@@ -4,13 +4,24 @@ import { out } from "../sound/out.ts";
 
 /** A low, soft rumble of engines: brown noise without its highs. The browser allows sound only after a key or a click, so it begins with the first plane near him after that. */
 export const hum = () => {
-  let gain: GainNode | null = null, tone: BiquadFilterNode | null = null, on: AudioContext | null = null;
+  let gain: GainNode | null = null,
+    tone: BiquadFilterNode | null = null,
+    on: AudioContext | null = null;
   const begin = (c: AudioContext): void => {
     on = c;
-    const long = on.sampleRate * 4, noise = on.createBuffer(1, long, on.sampleRate), wave = noise.getChannelData(0), source = on.createBufferSource();
+    const long = on.sampleRate * 4,
+      noise = on.createBuffer(1, long, on.sampleRate),
+      wave = noise.getChannelData(0),
+      source = on.createBufferSource();
     let low = 0;
-    for (let k = 0; k < long; k += 1) { low = low * 0.985 + (Math.random() * 2 - 1) * 0.015; wave[k] = low * 9; }
-    for (let k = 0; k < 4000; k += 1) { const s = k / 4000; wave[long - 4000 + k] = wave[long - 4000 + k] * (1 - s) + wave[k] * s; }
+    for (let k = 0; k < long; k += 1) {
+      low = low * 0.985 + (Math.random() * 2 - 1) * 0.015;
+      wave[k] = low * 9;
+    }
+    for (let k = 0; k < 4000; k += 1) {
+      const s = k / 4000;
+      wave[long - 4000 + k] = wave[long - 4000 + k] * (1 - s) + wave[k] * s;
+    }
     source.buffer = noise;
     source.loop = true;
     source.loopStart = 4000 / on.sampleRate;

@@ -3,7 +3,13 @@ import { uni } from "../core";
 import { type Harm, rows } from "./harm.ts";
 
 /** Row by row for each car: broken windows, open ones and count, where the loose bumpers begin, then two places for each dent. */
-const HEAD = 2, WIDE = HEAD + rows.most * 2, DEPTH = 0.32, HIGH = 0.36, NONE = 99, OUT = 0.12, SHAKES = 0.035;
+const HEAD = 2,
+  WIDE = HEAD + rows.most * 2,
+  DEPTH = 0.32,
+  HIGH = 0.36,
+  NONE = 99,
+  OUT = 0.12,
+  SHAKES = 0.035;
 /** Read only for a car whose paint is negative, so a whole one costs one comparison. */
 export const HARMED = {
   vertex: `
@@ -42,70 +48,194 @@ float harmed(float kind, inout vec3 tone) {
   return max(bare, 0.4 * hurt);
 }`,
   /** Bent metal catches the light in facets. */
-  normal: "if (vHarm.w > 0.5 && vHarm.x > 0.02 && vHarm.z == 0.0) normal = normalize(mix(normal, normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition))), min(0.85, vHarm.x * 1.4)));",
+  normal:
+    "if (vHarm.w > 0.5 && vHarm.x > 0.02 && vHarm.z == 0.0) normal = normalize(mix(normal, normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition))), min(0.85, vHarm.x * 1.4)));",
 };
-export const harmUniform = (): { value: THREE.DataTexture } => ({ value: new THREE.DataTexture(new Float32Array(4), 1, 1, THREE.RGBAFormat, THREE.FloatType) });
-interface Zone { limit: number; high: number; low: number; half: number }
-interface Loose { mesh: THREE.Mesh; at: THREE.Vector3; side: number; end: number; tilt: number }
-interface Entry { harm: Harm; loose: Loose[]; x: number; z: number }
+export const harmUniform = (): { value: THREE.DataTexture } => ({
+  value: new THREE.DataTexture(new Float32Array(4), 1, 1, THREE.RGBAFormat, THREE.FloatType),
+});
+interface Zone {
+  limit: number;
+  high: number;
+  low: number;
+  half: number;
+}
+interface Loose {
+  mesh: THREE.Mesh;
+  at: THREE.Vector3;
+  side: number;
+  end: number;
+  tilt: number;
+}
+interface Entry {
+  harm: Harm;
+  loose: Loose[];
+  x: number;
+  z: number;
+}
 /** Draws what has happened to the cars of one yard. `near` finds the good model of a kind of car, from which its bumper is cut. */
-export const battered = (scene: THREE.Scene, cars: THREE.BatchedMesh, table: ReturnType<typeof harmUniform>, most: number, near: (kind: number) => number) => {
-  const entries = new Map<number, Entry>(), zones = new Map<string, Zone>(), move = new THREE.Matrix4(), turn = new THREE.Matrix4(), tip = new THREE.Euler();
-  let cells: Float32Array | null = null, skin: THREE.MeshStandardMaterial | null = null;
+export const battered = (
+  scene: THREE.Scene,
+  cars: THREE.BatchedMesh,
+  table: ReturnType<typeof harmUniform>,
+  most: number,
+  near: (kind: number) => number,
+) => {
+  const entries = new Map<number, Entry>(),
+    zones = new Map<string, Zone>(),
+    move = new THREE.Matrix4(),
+    turn = new THREE.Matrix4(),
+    tip = new THREE.Euler();
+  let cells: Float32Array | null = null,
+    skin: THREE.MeshStandardMaterial | null = null;
   const corner = (name: string): THREE.BufferAttribute => cars.geometry.getAttribute(name) as THREE.BufferAttribute;
   const ends = (id: number, end: number): Zone => {
-    const key = `${id} ${end}`, known = zones.get(key);
+    const key = `${id} ${end}`,
+      known = zones.get(key);
     if (known) return known;
-    const { vertexStart, vertexCount } = cars.getGeometryRangeAt(id) as { vertexStart: number; vertexCount: number }, at = corner("position"), gear = corner("gear"), all: number[] = [];
+    const { vertexStart, vertexCount } = cars.getGeometryRangeAt(id) as { vertexStart: number; vertexCount: number },
+      at = corner("position"),
+      gear = corner("gear"),
+      all: number[] = [];
     let far = 0;
-    for (let k = vertexStart; k < vertexStart + vertexCount; k += 1) if (gear.getX(k) < 0.5) { all.push(k); far = Math.max(far, at.getZ(k) * end); }
-    const limit = far - DEPTH, zone = all.filter((k) => at.getZ(k) * end > limit), low = Math.min(...zone.map((k) => at.getY(k))), made = { limit, low, high: low + HIGH, half: Math.max(...zone.filter((k) => at.getY(k) < low + HIGH).map((k) => Math.abs(at.getX(k)))) };
+    for (let k = vertexStart; k < vertexStart + vertexCount; k += 1)
+      if (gear.getX(k) < 0.5) {
+        all.push(k);
+        far = Math.max(far, at.getZ(k) * end);
+      }
+    const limit = far - DEPTH,
+      zone = all.filter((k) => at.getZ(k) * end > limit),
+      low = Math.min(...zone.map((k) => at.getY(k))),
+      made = {
+        limit,
+        low,
+        high: low + HIGH,
+        half: Math.max(...zone.filter((k) => at.getY(k) < low + HIGH).map((k) => Math.abs(at.getX(k)))),
+      };
     zones.set(key, made);
     return made;
   };
   /** The skin of the bumper, cut out of the car it belongs to. */
   const cut = (id: number, end: number, side: number, paint: number): Loose | null => {
-    const { limit, low, high, half } = ends(id, end), { indexStart, indexCount } = cars.getGeometryRangeAt(id) as { indexStart: number; indexCount: number }, index = cars.geometry.getIndex(), at = corner("position"), normal = corner("normal"), color = corner("color"), gear = corner("gear"), pivot = new THREE.Vector3(side * half * 0.92, high - 0.06, end * (limit + DEPTH * 0.5)), places: number[] = [], ways: number[] = [], tones: number[] = [], own = [paint >> 16, (paint >> 8) & 255, paint & 255].map((v) => (v / 255) ** 2);
+    const { limit, low, high, half } = ends(id, end),
+      { indexStart, indexCount } = cars.getGeometryRangeAt(id) as { indexStart: number; indexCount: number },
+      index = cars.geometry.getIndex(),
+      at = corner("position"),
+      normal = corner("normal"),
+      color = corner("color"),
+      gear = corner("gear"),
+      pivot = new THREE.Vector3(side * half * 0.92, high - 0.06, end * (limit + DEPTH * 0.5)),
+      places: number[] = [],
+      ways: number[] = [],
+      tones: number[] = [],
+      own = [paint >> 16, (paint >> 8) & 255, paint & 255].map((v) => (v / 255) ** 2);
     if (!index) return null;
     for (let k = indexStart; k < indexStart + indexCount; k += 3) {
       const three = [0, 1, 2].map((q) => index.getX(k + q));
       if (!three.every((v) => gear.getX(v) < 0.5 && at.getZ(v) * end > limit && at.getY(v) < high)) continue;
-      for (const v of three) { const painted = Math.abs(color.getW(v) - 0.5) < 0.1; places.push(at.getX(v) - pivot.x, at.getY(v) - pivot.y, at.getZ(v) - pivot.z); ways.push(normal.getX(v), normal.getY(v), normal.getZ(v)); tones.push(...[color.getX(v), color.getY(v), color.getZ(v)].map((c, q) => (painted ? c * own[q] : c))); }
+      for (const v of three) {
+        const painted = Math.abs(color.getW(v) - 0.5) < 0.1;
+        places.push(at.getX(v) - pivot.x, at.getY(v) - pivot.y, at.getZ(v) - pivot.z);
+        ways.push(normal.getX(v), normal.getY(v), normal.getZ(v));
+        tones.push(...[color.getX(v), color.getY(v), color.getZ(v)].map((c, q) => (painted ? c * own[q] : c)));
+      }
     }
     if (!places.length) return null;
-    skin ??= new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, metalness: 0.05, side: THREE.DoubleSide });
-    const shape = new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(places, 3)).setAttribute("normal", new THREE.Float32BufferAttribute(ways, 3)).setAttribute("color", new THREE.Float32BufferAttribute(tones, 3)), mesh = new THREE.Mesh(shape, skin);
+    skin ??= new THREE.MeshStandardMaterial({
+      vertexColors: true,
+      roughness: 0.5,
+      metalness: 0.05,
+      side: THREE.DoubleSide,
+    });
+    const shape = new THREE.BufferGeometry()
+        .setAttribute("position", new THREE.Float32BufferAttribute(places, 3))
+        .setAttribute("normal", new THREE.Float32BufferAttribute(ways, 3))
+        .setAttribute("color", new THREE.Float32BufferAttribute(tones, 3)),
+      mesh = new THREE.Mesh(shape, skin);
     mesh.matrixAutoUpdate = false;
     scene.add(mesh);
     return { mesh, at: pivot, side, end, tilt: Math.asin(Math.min(0.5, Math.max(0.05, (low - 0.03) / (half * 1.84)))) };
   };
-  const drop = (entry: Entry): void => { for (const { mesh } of entry.loose) { scene.remove(mesh); mesh.geometry.dispose(); } };
+  const drop = (entry: Entry): void => {
+    for (const { mesh } of entry.loose) {
+      scene.remove(mesh);
+      mesh.geometry.dispose();
+    }
+  };
   const write = (slot: number, id: number, { dents, panes, open = 0, loose }: Harm): void => {
-    if (!cells) { cells = new Float32Array(WIDE * most * 4); table.value.dispose(); table.value = new THREE.DataTexture(cells, WIDE, most, THREE.RGBAFormat, THREE.FloatType); }
-    const o = slot * WIDE * 4, front = loose.front ? ends(id, 1) : null, rear = loose.rear ? ends(id, -1) : null;
+    if (!cells) {
+      cells = new Float32Array(WIDE * most * 4);
+      table.value.dispose();
+      table.value = new THREE.DataTexture(cells, WIDE, most, THREE.RGBAFormat, THREE.FloatType);
+    }
+    const o = slot * WIDE * 4,
+      front = loose.front ? ends(id, 1) : null,
+      rear = loose.rear ? ends(id, -1) : null;
     cells.fill(0, o, o + WIDE * 4);
-    cells.set([panes, open, 0, dents.length, front?.limit ?? NONE, front?.high ?? 0, rear ? -rear.limit : -NONE, rear?.high ?? 0], o);
+    cells.set(
+      [
+        panes,
+        open,
+        0,
+        dents.length,
+        front?.limit ?? NONE,
+        front?.high ?? 0,
+        rear ? -rear.limit : -NONE,
+        rear?.high ?? 0,
+      ],
+      o,
+    );
     dents.forEach(({ at, push, wide, bare }, k) => cells?.set([...at, wide, ...push, bare], o + (HEAD + k * 2) * 4));
     table.value.needsUpdate = true;
   };
-  const clean = (slot: number): void => { const had = entries.get(slot); if (!had) return; drop(had); entries.delete(slot); };
+  const clean = (slot: number): void => {
+    const had = entries.get(slot);
+    if (!had) return;
+    drop(had);
+    entries.delete(slot);
+  };
   return {
     /** The paint of the car in this slot as the shader wants it; `place` is where it is drawn in this picture. */
     stain: (slot: number, kind: number, paint: number, harm: Harm | undefined, place: THREE.Matrix4): number => {
-      if (!harm) { if (entries.size) clean(slot); return paint; }
-      const id = near(kind), e = place.elements;
+      if (!harm) {
+        if (entries.size) clean(slot);
+        return paint;
+      }
+      const id = near(kind),
+        e = place.elements;
       let entry = entries.get(slot);
       if (entry?.harm !== harm) {
         const same = entry && entry.harm.loose.front === harm.loose.front && entry.harm.loose.rear === harm.loose.rear;
         if (entry && !same) drop(entry);
-        entry = { harm, x: e[12], z: e[14], loose: entry && same ? entry.loose : ([[harm.loose.front, 1], [harm.loose.rear, -1]] as const).flatMap(([side, end]) => (side ? cut(id, end, side, paint) ?? [] : [])) };
+        entry = {
+          harm,
+          x: e[12],
+          z: e[14],
+          loose:
+            entry && same
+              ? entry.loose
+              : (
+                  [
+                    [harm.loose.front, 1],
+                    [harm.loose.rear, -1],
+                  ] as const
+                ).flatMap(([side, end]) => (side ? (cut(id, end, side, paint) ?? []) : [])),
+        };
         entries.set(slot, entry);
         write(slot, id, harm);
       }
       const shakes = Math.min(1, Math.hypot(e[12] - entry.x, e[14] - entry.z) * 12) * SHAKES;
       entry.x = e[12];
       entry.z = e[14];
-      for (const { mesh, at, side, end, tilt } of entry.loose) mesh.matrix.copy(place).multiply(move.makeTranslation(at)).multiply(turn.makeRotationFromEuler(tip.set(0, side * end * OUT, side * (tilt + Math.sin(uni.uT.value * 19 + slot) * shakes))));
+      for (const { mesh, at, side, end, tilt } of entry.loose)
+        mesh.matrix
+          .copy(place)
+          .multiply(move.makeTranslation(at))
+          .multiply(
+            turn.makeRotationFromEuler(
+              tip.set(0, side * end * OUT, side * (tilt + Math.sin(uni.uT.value * 19 + slot) * shakes)),
+            ),
+          );
       return -1 - paint;
     },
     /** Nothing is drawn in this slot any more. */

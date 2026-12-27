@@ -5,12 +5,32 @@ import { glyphs, logos } from "../controls/family.ts";
 import icons from "./icons.json" with { type: "json" };
 import { buttonOf, isDrawn, pictureOf } from "./open.ts";
 
-const SYMBOLS = new URL("./symbols/", import.meta.url), here = existsSync(SYMBOLS), names = here ? readdirSync(SYMBOLS).filter((f) => f.endsWith(".webp")).map((f) => f.slice(0, -5)) : [];
-test("every symbol of the page has a free twin, and every twin a symbol", { skip: here ? false : "the symbols are not in the public code" }, () => {
-  assert.deepEqual(names.filter((n) => !isDrawn(n)), []);
-  assert.deepEqual(Object.entries(icons).filter(([n, { set }]) => set !== "simple" && !names.includes(n)).map(([n]) => n), []);
+const SYMBOLS = new URL("./symbols/", import.meta.url),
+  here = existsSync(SYMBOLS),
+  names = here
+    ? readdirSync(SYMBOLS)
+        .filter((f) => f.endsWith(".webp"))
+        .map((f) => f.slice(0, -5))
+    : [];
+test("every symbol of the page has a free twin, and every twin a symbol", {
+  skip: here ? false : "the symbols are not in the public code",
+}, () => {
+  assert.deepEqual(
+    names.filter((n) => !isDrawn(n)),
+    [],
+  );
+  assert.deepEqual(
+    Object.entries(icons)
+      .filter(([n, { set }]) => set !== "simple" && !names.includes(n))
+      .map(([n]) => n),
+    [],
+  );
 });
-test("every button of every controller is drawn", () => { for (const [symbol] of Object.values(glyphs).flatMap((g) => Object.values(g))) assert.ok(symbol === "hand.tap" || buttonOf(symbol), symbol); for (const symbol of Object.values(logos)) assert.ok(isDrawn(symbol), symbol); });
+test("every button of every controller is drawn", () => {
+  for (const [symbol] of Object.values(glyphs).flatMap((g) => Object.values(g)))
+    assert.ok(symbol === "hand.tap" || buttonOf(symbol), symbol);
+  for (const symbol of Object.values(logos)) assert.ok(isDrawn(symbol), symbol);
+});
 test("every stored drawing names its licensed source and its coordinate box", () => {
   for (const [name, icon] of Object.entries(icons)) {
     assert.ok(["framework7", "fluent", "tabler", "simple"].includes(icon.set), name);

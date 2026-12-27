@@ -1,4 +1,5 @@
 """Bakes the paving of Solarpunk: python bake.py <materials> <out>. Needs numpy, scipy, scikit-image, opencv and pillow."""
+
 import json, pathlib, sys
 import cv2, numpy as np
 from PIL import Image
@@ -9,7 +10,15 @@ from skimage.segmentation import watershed
 SIZE, SMALL = 1024, 512
 source, out = map(pathlib.Path, sys.argv[1:3])
 kinds = json.loads((pathlib.Path(__file__).parent / "kinds.json").read_text())
-read = lambda kind, name: np.asarray(Image.open(source / kind["from"] / f"{name}.jpg").convert("RGB" if name in ("diff", "nor_gl") else "L").resize((SIZE, SIZE), Image.LANCZOS), np.float32) / 255
+read = lambda kind, name: (
+    np.asarray(
+        Image.open(source / kind["from"] / f"{name}.jpg")
+        .convert("RGB" if name in ("diff", "nor_gl") else "L")
+        .resize((SIZE, SIZE), Image.LANCZOS),
+        np.float32,
+    )
+    / 255
+)
 soft = lambda a, s: nd.gaussian_filter(a, (s, s, 0)[: a.ndim], mode="wrap")
 linear = lambda a: np.where(a <= 0.04045, a / 12.92, ((a + 0.055) / 1.055) ** 2.4)
 screen = lambda a: np.where(a <= 0.0031308, a * 12.92, 1.055 * np.clip(a, 0, None) ** (1 / 2.4) - 0.055)
@@ -29,7 +38,10 @@ def raised(kind, high, dark):
 def joined(lab, top, least):
     """Neighbours without a joint between them are one stone."""
     wide, pairs, sums = lab.max() + 1, [], []
-    for a, b, h in ((lab[1:], lab[:-1], np.minimum(top[1:], top[:-1])), (lab[:, 1:], lab[:, :-1], np.minimum(top[:, 1:], top[:, :-1]))):
+    for a, b, h in (
+        (lab[1:], lab[:-1], np.minimum(top[1:], top[:-1])),
+        (lab[:, 1:], lab[:, :-1], np.minimum(top[:, 1:], top[:, :-1])),
+    ):
         edge = a != b
         pairs.append(np.minimum(a, b)[edge] * wide + np.maximum(a, b)[edge])
         sums.append(h[edge])
@@ -78,7 +90,12 @@ def stones(kind, top):
             a, b = (lab[line, core], lab[line - 1, core]) if axis == 0 else (lab[core, line], lab[core, line - 1])
             crossing[axis] |= {int(p) for p, q in zip(a, b) if p == q}
     mid = lab[core, core]
-    for near, far in ((lab[core, :pad], lab[core, SIZE : SIZE + pad]), (lab[core, pad : 2 * pad], lab[core, pad + SIZE :]), (lab[:pad, core], lab[SIZE : SIZE + pad, core]), (lab[pad : 2 * pad, core], lab[pad + SIZE :, core])):
+    for near, far in (
+        (lab[core, :pad], lab[core, SIZE : SIZE + pad]),
+        (lab[core, pad : 2 * pad], lab[core, pad + SIZE :]),
+        (lab[:pad, core], lab[SIZE : SIZE + pad, core]),
+        (lab[pad : 2 * pad, core], lab[pad + SIZE :, core]),
+    ):
         pairs, count = np.unique(np.stack([near.ravel(), far.ravel()]), axis=1, return_counts=True)
         for (p, q), n in zip(pairs.T, count):
             if n > 0.3 * min((near == p).sum(), (far == q).sum()):
@@ -98,7 +115,11 @@ def stones(kind, top):
         gap |= same != np.roll(same, 1, axis)
     whole &= ~nd.binary_dilation(gap, iterations=2)
     inner = [n for n in names if n not in over[0] and n not in over[1]]
-    rects = [cv2.minAreaRect(np.argwhere(whole & (same == n)).astype(np.float32))[1] for n in inner if (whole & (same == n)).sum() > 60]
+    rects = [
+        cv2.minAreaRect(np.argwhere(whole & (same == n)).astype(np.float32))[1]
+        for n in inner
+        if (whole & (same == n)).sum() > 60
+    ]
     long = np.sort([max(r) for r in rects] or [SIZE]) * kind["wide"] / SIZE
     return number[same], sides[same], len(names), whole, [round(float(np.quantile(long, q)), 3) for q in (0.5, 0.95)]
 
@@ -122,7 +143,14 @@ for kind in kinds:
     form.append(np.clip(np.dstack([n[..., :2] / 2 + 0.5, high_ * 0.8 + top * 0.2]), 0, 1))
     step = SIZE // SMALL
     parts.append(np.dstack([number, sides, np.zeros_like(number)])[step // 2 :: step, step // 2 :: step])
-    print(kind["name"], many, "stones, joints", round(float((top < 0.35).mean()), 2), "median and long stones in metres", long)
+    print(
+        kind["name"],
+        many,
+        "stones, joints",
+        round(float((top < 0.35).mean()), 2),
+        "median and long stones in metres",
+        long,
+    )
 out.mkdir(parents=True, exist_ok=True)
 strip = lambda pages: Image.fromarray((np.concatenate(pages) * 255 + 0.5).astype(np.uint8))
 strip(colour).save(out / "color.webp", quality=74, method=6)
@@ -130,6 +158,20 @@ strip(form).save(out / "form.webp", quality=74, method=6)
 Image.fromarray(np.concatenate(parts)).save(out / "parts.webp", lossless=True, method=6)
 (pathlib.Path(__file__).parent / "lengths.json").write_text(json.dumps(lengths) + "\n")
 rng = np.random.default_rng(1).integers(60, 255, (256, 3))
-rows = [np.concatenate([(np.array(c) * 255).astype(np.uint8)[::2, ::2], (np.repeat(np.clip((f[..., :1] - 0.5) * 1.1 - (f[..., 1:2] - 0.5) * 1.1 + 0.5, 0, 1), 3, 2) * 255).astype(np.uint8)[::2, ::2], (rng[p[..., 0]] * (0.25 + 0.75 * f[::2, ::2, 2:])).astype(np.uint8)], 1) for c, f, p in zip(colour, form, parts)]
-Image.fromarray(np.concatenate([np.concatenate(rows[:4]), np.concatenate(rows[4:] + [np.zeros_like(rows[0])])], 1)).resize((1536, 1024), Image.LANCZOS).save(out / "look.png")
+rows = [
+    np.concatenate(
+        [
+            (np.array(c) * 255).astype(np.uint8)[::2, ::2],
+            (np.repeat(np.clip((f[..., :1] - 0.5) * 1.1 - (f[..., 1:2] - 0.5) * 1.1 + 0.5, 0, 1), 3, 2) * 255).astype(
+                np.uint8
+            )[::2, ::2],
+            (rng[p[..., 0]] * (0.25 + 0.75 * f[::2, ::2, 2:])).astype(np.uint8),
+        ],
+        1,
+    )
+    for c, f, p in zip(colour, form, parts)
+]
+Image.fromarray(
+    np.concatenate([np.concatenate(rows[:4]), np.concatenate(rows[4:] + [np.zeros_like(rows[0])])], 1)
+).resize((1536, 1024), Image.LANCZOS).save(out / "look.png")
 print({f.name: round(f.stat().st_size / 1e6, 2) for f in out.glob("*.webp")})

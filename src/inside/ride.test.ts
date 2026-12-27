@@ -2,11 +2,27 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { barred, height, type Ride, rests, step, TIMES } from "./ride.ts";
 
-const DT = 1 / 60, him = { near: true, within: true, asked: false };
-const until = (r: Ride, done: (r: Ride) => boolean, asked = false): { ride: Ride; seconds: number; moved: number[] } => { const moved: number[] = []; let seconds = 0; for (; !done(r) && seconds < 20; seconds += DT) { const next = step(r, DT, { ...him, asked }); if (next.moves) moved.push(r.open); r = next.ride; } return { ride: r, seconds, moved }; };
+const DT = 1 / 60,
+  him = { near: true, within: true, asked: false };
+const until = (
+  r: Ride,
+  done: (r: Ride) => boolean,
+  asked = false,
+): { ride: Ride; seconds: number; moved: number[] } => {
+  const moved: number[] = [];
+  let seconds = 0;
+  for (; !done(r) && seconds < 20; seconds += DT) {
+    const next = step(r, DT, { ...him, asked });
+    if (next.moves) moved.push(r.open);
+    r = next.ride;
+  }
+  return { ride: r, seconds, moved };
+};
 
 test("he is put on the other floor once, and only behind doors that are quite shut", () => {
-  const open = until(rests(0), (r) => r.open === 1).ride, shuts = step(open, DT, { ...him, asked: true }).ride, up = until(shuts, (r) => r.act === "waits" && r.open === 1);
+  const open = until(rests(0), (r) => r.open === 1).ride,
+    shuts = step(open, DT, { ...him, asked: true }).ride,
+    up = until(shuts, (r) => r.act === "waits" && r.open === 1);
   assert.equal(up.moved.length, 1);
   assert.ok(up.moved[0] <= DT / TIMES.door);
   assert.equal(up.ride.stop, 1);
@@ -37,8 +53,14 @@ test("it does not leave without him, whatever he presses outside", () => {
   assert.deepEqual(r, { ...rests(0), open: 1 });
 });
 test("the display counts from one height to the other and never jumps", () => {
-  let r = step({ ...rests(0), act: "shuts" }, DT, him).ride, was = height(r, [0, 60]);
+  let r = step({ ...rests(0), act: "shuts" }, DT, him).ride,
+    was = height(r, [0, 60]);
   assert.equal(was, 0);
-  while (r.act === "goes") { r = step(r, DT, him).ride; const now = height(r, [0, 60]); assert.ok(now >= was && now - was < 0.6, `${was} to ${now}`); was = now; }
+  while (r.act === "goes") {
+    r = step(r, DT, him).ride;
+    const now = height(r, [0, 60]);
+    assert.ok(now >= was && now - was < 0.6, `${was} to ${now}`);
+    was = now;
+  }
   assert.equal(was, 60);
 });

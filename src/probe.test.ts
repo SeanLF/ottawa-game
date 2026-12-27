@@ -9,9 +9,20 @@ test("it waits until the city has settled, leaves out each part twice, and then 
   assert.equal(seen.filter((s, k) => s !== seen[k - 1]).length, STEPS.length * 2);
   assert.equal(stepAt(119), null);
 });
-test("one slow frame does not move the middle", () => { assert.deepEqual(sums([10, 11, 900].map((ms) => ({ step: "all", ms }))), { all: [11, 900] }); });
+test("one slow frame does not move the middle", () => {
+  assert.deepEqual(sums([10, 11, 900].map((ms) => ({ step: "all", ms }))), { all: [11, 900] });
+});
 test("a tablet that runs well is left alone, a slow one tells once what costs what", () => {
-  const runs = (ms: number) => { const p = probing({ asked: false, minds: true }), told = []; for (let t = 0; t < 120; t += ms / 1000) { p.step(t, ms, true); const one = p.told(); if (one) told.push(one); } return told; };
+  const runs = (ms: number) => {
+    const p = probing({ asked: false, minds: true }),
+      told = [];
+    for (let t = 0; t < 120; t += ms / 1000) {
+      p.step(t, ms, true);
+      const one = p.told();
+      if (one) told.push(one);
+    }
+    return told;
+  };
   assert.equal(runs(16).length, 0);
   assert.equal(runs(200).length, 1);
   assert.deepEqual(Object.keys(runs(200)[0]).sort(), [...STEPS].sort());

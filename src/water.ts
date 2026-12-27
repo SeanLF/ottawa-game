@@ -9,13 +9,22 @@ import { built } from "./water/stone";
 import { surface } from "./water/surface";
 import { heap } from "./water/sweep";
 
-interface Data { pond?: string; pondIndex?: string; shore?: string; locks?: number[][] }
+interface Data {
+  pond?: string;
+  pondIndex?: string;
+  shore?: string;
+  locks?: number[][];
+}
 export const water = (group: THREE.Group, d: Data) => {
-  const h = heap(), runs = parse(d.shore ? floats(d.shore) : new Float32Array());
+  const h = heap(),
+    runs = parse(d.shore ? floats(d.shore) : new Float32Array());
   if (d.pond && d.pondIndex) group.add(surface(floats(d.pond), floats(d.pondIndex), runs));
   for (const run of runs) raise(h, run);
   plant(group, h, runs);
   settle(group, places(runs), benched(runs));
-  for (const row of d.locks ?? []) { lock(h, row as Row); meet(row as Row); }
+  for (const row of d.locks ?? []) {
+    lock(h, row as Row);
+    meet(row as Row);
+  }
   if (h.index.length) group.add(built(h));
 };

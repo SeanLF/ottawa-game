@@ -17,4 +17,6 @@ test("a row leads to its part, and any other row to none", () => {
   assert.equal(partOf("part:hair"), "hair");
   assert.equal(partOf("/loud"), null);
 });
-test("every row has its own id", () => { assert.equal(new Set(sections.map((e) => e.id)).size, sections.length); });
+test("every row has its own id", () => {
+  assert.equal(new Set(sections.map((e) => e.id)).size, sections.length);
+});

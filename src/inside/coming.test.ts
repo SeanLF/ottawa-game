@@ -2,11 +2,14 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { CALM, comes, type Gait, gait, HASTE, share } from "./coming.ts";
 
-const FRAME = 1 / 60, stands = (far: number, more: Partial<Gait> = {}): Gait => ({ far, nears: 0, speed: 0, lift: 0, ...more });
+const FRAME = 1 / 60,
+  stands = (far: number, more: Partial<Gait> = {}): Gait => ({ far, nears: 0, speed: 0, lift: 0, ...more });
 /** Somebody who goes straight to a door at `speed`, from `from` metres, and what is built for him on the way. */
 const goes = (speed: number, from: number, work: number): { left: number; most: number } => {
   const step = gait();
-  let left = work, most = 0, begun = false;
+  let left = work,
+    most = 0,
+    begun = false;
   for (let far = from; far > 4; far -= speed * FRAME) {
     const g = step(FRAME, far, 0, 0, far);
     begun ||= comes(g);
@@ -27,7 +30,11 @@ test("nothing is built for somebody who flies by, races by or stands far away", 
 });
 
 test("whoever goes straight to the door finds it ready with the first frame there, and no frame before gives more than a little", () => {
-  for (const speed of [1.7, 5, 12]) { const { left, most } = goes(speed, 200, 720); assert.ok(left <= share(stands(3), left).ms, `${speed} m/s: ${left} ms left`); assert.ok(most <= HASTE); }
+  for (const speed of [1.7, 5, 12]) {
+    const { left, most } = goes(speed, 200, 720);
+    assert.ok(left <= share(stands(3), left).ms, `${speed} m/s: ${left} ms left`);
+    assert.ok(most <= HASTE);
+  }
 });
 
 test("before the shut door he waits no longer than he must, and far from it building takes hardly anything", () => {

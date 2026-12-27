@@ -1,5 +1,10 @@
-export const WIDE = 2048, STEP = 4, LAYERS = 8, EDGE = 32, SINK = { from: 13.2, keep: 0.2 };
-const CURVE = 5 / 7, number = (n: number) => n.toFixed(6);
+export const WIDE = 2048,
+  STEP = 4,
+  LAYERS = 8,
+  EDGE = 32,
+  SINK = { from: 13.2, keep: 0.2 };
+const CURVE = 5 / 7,
+  number = (n: number) => n.toFixed(6);
 export const levels = `float levelOf(float above) { return log2(max(above - 0.4, 0.0) * 0.5 + 1.0) / ${number(CURVE)}; }
 float aboveOf(float level) { return 2.0 * (exp2(level * ${number(CURVE)}) - 1.0) + 0.4; }`;
 export const develop = `vec3 develop(vec3 light, float sky) { return light * inversesqrt(clamp(dot(light, vec3(0.2126, 0.7152, 0.0722)) / max(sky, 1e-4), 0.02, 1.0)); }`;

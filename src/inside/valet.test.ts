@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { asked, type Before, type Car, IDLE, offerOf, onward, type Valet } from "./valet.ts";
 
-const CAR: Car = { model: "sedan", paint: "#8E1F22" }, at = (more: Partial<Before>): Before => ({ t: 0, stops: null, drives: null, beside: false, sees: false, ...more });
+const CAR: Car = { model: "sedan", paint: "#8E1F22" },
+  at = (more: Partial<Before>): Before => ({ t: 0, stops: null, drives: null, beside: false, sees: false, ...more });
 test("the valet takes a car that stands before the door, keeps it, and brings it back when he is asked", () => {
   let v: Valet = IDLE;
   const gives = at({ stops: CAR, drives: CAR });
@@ -26,7 +27,8 @@ test("while he looks at it the car does not vanish or appear at once", () => {
   assert.equal(onward(v, at({ t: 8, sees: true })).puts, "lot");
 });
 test("whoever gets into his car again has it back, wherever it stands", () => {
-  const paint = "#8e1f22", takes = asked(IDLE, at({ stops: CAR, drives: CAR }));
+  const paint = "#8e1f22",
+    takes = asked(IDLE, at({ stops: CAR, drives: CAR }));
   assert.deepEqual(onward(takes, at({ t: 3, drives: { ...CAR, paint } })), { now: IDLE, puts: null });
   assert.deepEqual(onward({ does: "keeps", car: CAR }, at({ t: 90, drives: CAR })), { now: IDLE, puts: null });
   assert.equal(onward({ does: "keeps", car: CAR }, at({ t: 90, drives: { model: "van", paint } })).now.does, "keeps");

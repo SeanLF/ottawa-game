@@ -1,25 +1,56 @@
 """The landmarks of the earlier game as rows for the parts system of the page: sh py.sh landmarks.py /full/path/out.json
 
 landmarks.json is the table: name, map id, style, storeys, and towers, porticos and raised boxes as fractions of the outline. The outline is ours, by the same map id. Heights and the exact place of a tower come from the laser scan; the numbers of the table stand only where the scan shows nothing. Local metres: u to the right of the front, w out of the front, heights from the ground round the house."""
-import json,math,re,sys,collections,unicodedata
+
+import json, math, re, sys, collections, unicodedata
 from itertools import pairwise
-import numpy as np,shapely
-from shapely.geometry import LineString,Polygon,box
-from shapely.ops import split,unary_union
-from land import CHUNK,PAD,HERE,DATA,MX,MY,to,heights,number
-STEP=0.5
-PITCH={"chateau":(1.55,6.5),"hip":(0.62,40),"low":(0.3,40),"glass":(0.35,40)}
-MODELLED={"Tabaret Hall","Peace Tower","Library of Parliament","Centre Block","East Block","West Block","Confederation Building","Justice Building","Supreme Court of Canada","Château Laurier","Union Station","Notre-Dame Cathedral Basilica","National Gallery of Canada","Canadian Museum of History","Museum of History, curators’ wing","National War Memorial","Victoria Memorial Museum","Connaught Building","Commissariat, Bytown Museum","National Arts Centre","Canadian War Museum","ByWard Market Building","Lord Elgin Hotel","Maman"}
+import numpy as np, shapely
+from shapely.geometry import LineString, Polygon, box
+from shapely.ops import split, unary_union
+from land import CHUNK, PAD, HERE, DATA, MX, MY, to, heights, number
+
+STEP = 0.5
+PITCH = {"chateau": (1.55, 6.5), "hip": (0.62, 40), "low": (0.3, 40), "glass": (0.35, 40)}
+MODELLED = {
+    "Tabaret Hall",
+    "Peace Tower",
+    "Library of Parliament",
+    "Centre Block",
+    "East Block",
+    "West Block",
+    "Confederation Building",
+    "Justice Building",
+    "Supreme Court of Canada",
+    "Château Laurier",
+    "Union Station",
+    "Notre-Dame Cathedral Basilica",
+    "National Gallery of Canada",
+    "Canadian Museum of History",
+    "Museum of History, curators’ wing",
+    "National War Memorial",
+    "Victoria Memorial Museum",
+    "Connaught Building",
+    "Commissariat, Bytown Museum",
+    "National Arts Centre",
+    "Canadian War Museum",
+    "ByWard Market Building",
+    "Lord Elgin Hotel",
+    "Maman",
+}
+
 
 def largest(shape):
     return max((g for g in getattr(shape, "geoms", [shape]) if g.geom_type == "Polygon"), key=lambda g: g.area)
 
+
 def polygons(shape):
     return [g for g in getattr(shape, "geoms", [shape]) if g.geom_type == "Polygon" and g.area > 0.5]
+
 
 def tidy(shape, tolerance):
     shape = largest(shapely.make_valid(largest(shape).simplify(tolerance)))
     return shapely.orient_polygons(Polygon(shape.exterior, [h for h in shape.interiors if Polygon(h).area > 25]))
+
 
 class Frame:
     """Local metres: u to the right of the front, w out of the front."""
@@ -49,6 +80,7 @@ class Frame:
             return np.column_stack([x * self.fz - z * self.fx, x * self.fx + z * self.fz])
 
         return shapely.transform(shape, turn)
+
 
 class Mesh:
     def __init__(self, material):
@@ -85,11 +117,14 @@ class Mesh:
             "faces": [i for f in self.faces for i in f],
         }
 
+
 def inset(shape, distance):
     return shape.buffer(-distance, join_style="mitre", mitre_limit=4) if distance else shape
 
+
 def signature(shape):
     return len(polygons(shape)), shapely.get_num_coordinates(shape)
+
 
 def stepped(shape, levels, mesh, deck=None):
     rings = [(inset(shape, d), h) for d, h in levels]
@@ -104,6 +139,7 @@ def stepped(shape, levels, mesh, deck=None):
     crown, height = [ring for ring in rings if not ring[0].is_empty][-1]
     (deck if deck and crown.area > 80 else mesh).cap(crown, lambda p: height)
 
+
 def pitched(shape, eaves, slope, limit, mesh, deck=None):
     kept, distance = [0.0], STEP
     while distance <= limit and not inset(shape, distance).is_empty:
@@ -115,12 +151,14 @@ def pitched(shape, eaves, slope, limit, mesh, deck=None):
     rise = slope if callable(slope) else lambda d: d * slope
     stepped(shape, [(d, eaves + rise(d)) for d in kept], mesh, deck)
 
+
 def cut(shape, axis, at):
     pieces = polygons(shape)
     for c in at:
         line = LineString([(c, -999), (c, 999)] if axis == 0 else [(-999, c), (999, c)])
         pieces = [g for p in pieces for g in polygons(split(p, line))]
     return pieces
+
 
 def folded(shape, eaves, axis, at, height, roof, gable, inner):
     """A roof whose height depends on one axis, with folds at the given places and walls under its open ends."""
@@ -140,6 +178,7 @@ def folded(shape, eaves, axis, at, height, roof, gable, inner):
             elif inner:
                 inner.upright(a, b, eaves, h)
 
+
 def wall_line(shape, axis, middle):
     """How far from the ridge most of the long walls stand."""
     sides = {}
@@ -149,6 +188,7 @@ def wall_line(shape, axis, middle):
             sides[round(off)] = sides.get(round(off), 0) + run
     widest = max(sides)
     return max((k for k in sides if k > widest * 0.6), key=sides.get)
+
 
 def ridge(shape, eaves, profile, meshes, axis=None):
     u0, w0, u1, w1 = shape.bounds
@@ -169,6 +209,7 @@ def ridge(shape, eaves, profile, meshes, axis=None):
         None,
     )
 
+
 def saw(shape, eaves, meshes):
     w0, w1 = shape.bounds[1], shape.bounds[3]
     count = max(2, round((w1 - w0) / 9))
@@ -183,6 +224,7 @@ def saw(shape, eaves, meshes):
         meshes["gable"],
         meshes["glass"],
     )
+
 
 def cover(shape, eaves, kind, slant=(1, 0, 0)):
     """The roof of one body, as meshes by material."""
@@ -237,6 +279,7 @@ def cover(shape, eaves, kind, slant=(1, 0, 0)):
         meshes["deck"].cap(inside, lambda p: eaves - lip)
     return [m.packed() for m in meshes.values() if m.faces]
 
+
 def find_nave(shape):
     """The best long rectangle from front to back that fits inside a church."""
     u0, w0, u1, w1 = shape.bounds
@@ -254,160 +297,404 @@ def find_nave(shape):
                         break
     return best[1]
 
-def scan(x,y,which=1):
-    a,b=np.floor(np.asarray(x)/CHUNK).astype(int),np.floor(np.asarray(y)/CHUNK).astype(int); out=np.zeros(len(a))
-    for i,j in set(zip(a.tolist(),b.tolist())):
-        s=(a==i)&(b==j); out[s]=heights(i,j)[which][(np.asarray(y)[s]-j*CHUNK+PAD).astype(int),(np.asarray(x)[s]-i*CHUNK+PAD).astype(int)]
+
+def scan(x, y, which=1):
+    a, b = np.floor(np.asarray(x) / CHUNK).astype(int), np.floor(np.asarray(y) / CHUNK).astype(int)
+    out = np.zeros(len(a))
+    for i, j in set(zip(a.tolist(), b.tolist())):
+        s = (a == i) & (b == j)
+        out[s] = heights(i, j)[which][
+            (np.asarray(y)[s] - j * CHUNK + PAD).astype(int), (np.asarray(x)[s] - i * CHUNK + PAD).astype(int)
+        ]
     return out
 
 
-def grid(shape,step=1.0):
-    x0,y0,x1,y1=shape.bounds; X,Y=np.meshgrid(np.arange(x0+step/2,x1,step),np.arange(y0+step/2,y1,step)); k=shapely.contains_xy(shape,X,Y); return X[k],Y[k]
+def grid(shape, step=1.0):
+    x0, y0, x1, y1 = shape.bounds
+    X, Y = np.meshgrid(np.arange(x0 + step / 2, x1, step), np.arange(y0 + step / 2, y1, step))
+    k = shapely.contains_xy(shape, X, Y)
+    return X[k], Y[k]
 
 
 class Place:
     """One building in its own axes, with the laser scan read in them."""
 
-    def __init__(self,shape,front):
-        self.frame=Frame(shape,front); self.shape=self.frame.local(shape); rim=self.shape.buffer(4).difference(self.shape.buffer(1)); self.base=float(np.median(self.read(*grid(rim),0)+0))
+    def __init__(self, shape, front):
+        self.frame = Frame(shape, front)
+        self.shape = self.frame.local(shape)
+        rim = self.shape.buffer(4).difference(self.shape.buffer(1))
+        self.base = float(np.median(self.read(*grid(rim), 0) + 0))
 
-    def world(self,u,w):
-        f=self.frame; return f.x+np.asarray(u)*f.fz+np.asarray(w)*f.fx,-(f.z-np.asarray(u)*f.fx+np.asarray(w)*f.fz)
+    def world(self, u, w):
+        f = self.frame
+        return f.x + np.asarray(u) * f.fz + np.asarray(w) * f.fx, -(f.z - np.asarray(u) * f.fx + np.asarray(w) * f.fz)
 
-    def local(self,x,y): f=self.frame; a,b=x-f.x,-y-f.z; return a*f.fz-b*f.fx,a*f.fx+b*f.fz
+    def local(self, x, y):
+        f = self.frame
+        a, b = x - f.x, -y - f.z
+        return a * f.fz - b * f.fx, a * f.fx + b * f.fz
 
-    def read(self,u,w,which=1): return scan(*self.world(u,w),which)
+    def read(self, u, w, which=1):
+        return scan(*self.world(u, w), which)
 
-    def high(self,u,w): return self.read(u,w)-self.base
+    def high(self, u, w):
+        return self.read(u, w) - self.base
 
-    def ground(self,u,w): return float(self.read(np.array([u]),np.array([w]),0)[0])-self.base
+    def ground(self, u, w):
+        return float(self.read(np.array([u]), np.array([w]), 0)[0]) - self.base
 
-    def ring(self,shape):
-        out=[np.round(np.c_[self.world(*np.array(r.coords)[:-1].T)],2) for r in[shape.exterior,*shape.interiors]]
-        return [(r if (np.roll(r[:,0],-1)*r[:,1]-r[:,0]*np.roll(r[:,1],-1)).sum()*(-1 if k else 1)<0 else r[::-1]).tolist() for k,r in enumerate(out)]
+    def ring(self, shape):
+        out = [np.round(np.c_[self.world(*np.array(r.coords)[:-1].T)], 2) for r in [shape.exterior, *shape.interiors]]
+        return [
+            (
+                r
+                if (np.roll(r[:, 0], -1) * r[:, 1] - r[:, 0] * np.roll(r[:, 1], -1)).sum() * (-1 if k else 1) < 0
+                else r[::-1]
+            ).tolist()
+            for k, r in enumerate(out)
+        ]
 
 
-def measured(place,shape,kind,towers):
+def measured(place, shape, kind, towers):
     """Eaves and ridge of one body from the scan, without the towers that stand in it; nothing where the scan has too few points."""
-    free=shape.buffer(-0.7).difference(unary_union([box(u-s/2-1,w-s/2-1,u+s/2+1,w+s/2+1) for u,w,s in towers]) if towers else Polygon())
-    if free.is_empty: return None
-    u,w=grid(free); h=place.high(u,w) if len(u) else np.zeros(0)
-    if len(h)<12 or np.median(h)<2.2: return None
-    if kind in("flat","crenel","none","mansard"):
-        deck=float(np.median(h[h>np.percentile(h,30)-.01])); return deck-(float(np.clip(.27*deck,2.4,6.5)) if kind=="mansard" else 0),float(np.percentile(h,97))
-    d=shapely.distance(shape.boundary,shapely.points(u,w)); near=h[d<2.2] if (d<2.2).sum()>8 else h
-    return float(np.percentile(near,45)),float(np.percentile(h,96))
+    free = shape.buffer(-0.7).difference(
+        unary_union([box(u - s / 2 - 1, w - s / 2 - 1, u + s / 2 + 1, w + s / 2 + 1) for u, w, s in towers])
+        if towers
+        else Polygon()
+    )
+    if free.is_empty:
+        return None
+    u, w = grid(free)
+    h = place.high(u, w) if len(u) else np.zeros(0)
+    if len(h) < 12 or np.median(h) < 2.2:
+        return None
+    if kind in ("flat", "crenel", "none", "mansard"):
+        deck = float(np.median(h[h > np.percentile(h, 30) - 0.01]))
+        return deck - (float(np.clip(0.27 * deck, 2.4, 6.5)) if kind == "mansard" else 0), float(np.percentile(h, 97))
+    d = shapely.distance(shape.boundary, shapely.points(u, w))
+    near = h[d < 2.2] if (d < 2.2).sum() > 8 else h
+    return float(np.percentile(near, 45)), float(np.percentile(h, 96))
 
 
-def body(place,shape,low,eaves,kind,part,towers,slant=(1,0,0),like=None):
-    out=[]
+def body(place, shape, low, eaves, kind, part, towers, slant=(1, 0, 0), like=None):
+    out = []
     for g in polygons(shapely.orient_polygons(shape)):
-        if g.area<4: continue
-        got=measured(place,g,kind,towers) if like is None else None; e=eaves; source="table"
-        if got and .45*eaves<got[0]<2.2*eaves: e,source=got[0],"scan"
-        if like is not None: e=like
-        e=round(float(e),2)
-        meshes={m["material"]:m for m in cover(g,e,kind,slant)}; top=max((v for m in meshes.values() for v in m["points"][1::3]),default=e); stretch=1.0
-        if source=="scan" and kind not in("flat","crenel","none") and top>e+.5: stretch=float(np.clip((max(got[1],e+.8)-e)/(top-e),.35,1.7))
+        if g.area < 4:
+            continue
+        got = measured(place, g, kind, towers) if like is None else None
+        e = eaves
+        source = "table"
+        if got and 0.45 * eaves < got[0] < 2.2 * eaves:
+            e, source = got[0], "scan"
+        if like is not None:
+            e = like
+        e = round(float(e), 2)
+        meshes = {m["material"]: m for m in cover(g, e, kind, slant)}
+        top = max((v for m in meshes.values() for v in m["points"][1::3]), default=e)
+        stretch = 1.0
+        if source == "scan" and kind not in ("flat", "crenel", "none") and top > e + 0.5:
+            stretch = float(np.clip((max(got[1], e + 0.8) - e) / (top - e), 0.35, 1.7))
+
         def tris(name):
-            m=meshes.get(name)
-            if not m: return []
-            p=np.array(m["points"]).reshape(-1,3); x,y=place.world(p[:,0],p[:,2]); z=np.where(p[:,1]>e,e+(p[:,1]-e)*stretch,p[:,1]); q=np.round(np.c_[x,y,z],2); return q[np.array(m["faces"]).reshape(-1,3)].tolist()
-        rings=place.ring(g); out.append({"ring":rings[0],"holes":rings[1:],"min":round(low,2),"eaves":round(e,2),"top":round(e+(top-e)*stretch,2),"kind":kind,"part":part,"from":source,"tris":tris("roof"),"deck":tris("deck"),"glass":tris("glass") if kind=="glass" else [],"panes":tris("glass") if kind=="saw" else [],"lip":tris("gable") if kind in("flat","crenel","none") else []})
+            m = meshes.get(name)
+            if not m:
+                return []
+            p = np.array(m["points"]).reshape(-1, 3)
+            x, y = place.world(p[:, 0], p[:, 2])
+            z = np.where(p[:, 1] > e, e + (p[:, 1] - e) * stretch, p[:, 1])
+            q = np.round(np.c_[x, y, z], 2)
+            return q[np.array(m["faces"]).reshape(-1, 3)].tolist()
+
+        rings = place.ring(g)
+        out.append(
+            {
+                "ring": rings[0],
+                "holes": rings[1:],
+                "min": round(low, 2),
+                "eaves": round(e, 2),
+                "top": round(e + (top - e) * stretch, 2),
+                "kind": kind,
+                "part": part,
+                "from": source,
+                "tris": tris("roof"),
+                "deck": tris("deck"),
+                "glass": tris("glass") if kind == "glass" else [],
+                "panes": tris("glass") if kind == "saw" else [],
+                "lip": tris("gable") if kind in ("flat", "crenel", "none") else [],
+            }
+        )
     return out
 
 
-def settle(place,t,taken):
+def settle(place, t, taken):
     """Where the tower of the table really stands: the square nearby that rises most above what is round it, and if none does, the best one anywhere on the outline."""
-    half=place.frame.half; s=t["size"]; u0,w0=place.local(*t["place"]) if "place" in t else (t["at"][0]*half[0],t["at"][1]*half[1]); total=t["eaves"]+t["rise"]; best=None
-    inner=np.array([(a,b) for a in np.linspace(-.35,.35,5) for b in np.linspace(-.35,.35,5)])*s; ring=np.array([(a*q,b*q) for q in(.9,1.1) for a,b in[(-1,0),(1,0),(0,-1),(0,1),(-.7,-.7),(.7,-.7),(-.7,.7),(.7,.7)]])*s
-    def search(spots,pull):
-        found=None
-        for u,w in spots:
-            if any(math.hypot(u-a,w-b)<.45*(s+c) for a,b,c in taken): continue
-            a=place.high(inner[:,0]+u,inner[:,1]+w); b=place.high(ring[:,0]+u,ring[:,1]+w); lift=float(np.median(a)-np.median(b)); score=lift-pull*math.hypot(u-u0,w-w0)
-            if found is None or score>found[0]: found=(score,u,w,float(a.max()),float(np.median(a)),lift)
-        return found or (0,u0,w0,0.,0.,0.)
-    near=np.arange(-7,7.1,1); good=lambda b:b[5]>2 and b[3]>.55*total
-    best=search([(u0+a,w0+b) for a in near for b in near],.25)
+    half = place.frame.half
+    s = t["size"]
+    u0, w0 = place.local(*t["place"]) if "place" in t else (t["at"][0] * half[0], t["at"][1] * half[1])
+    total = t["eaves"] + t["rise"]
+    best = None
+    inner = np.array([(a, b) for a in np.linspace(-0.35, 0.35, 5) for b in np.linspace(-0.35, 0.35, 5)]) * s
+    ring = (
+        np.array(
+            [
+                (a * q, b * q)
+                for q in (0.9, 1.1)
+                for a, b in [(-1, 0), (1, 0), (0, -1), (0, 1), (-0.7, -0.7), (0.7, -0.7), (-0.7, 0.7), (0.7, 0.7)]
+            ]
+        )
+        * s
+    )
+
+    def search(spots, pull):
+        found = None
+        for u, w in spots:
+            if any(math.hypot(u - a, w - b) < 0.45 * (s + c) for a, b, c in taken):
+                continue
+            a = place.high(inner[:, 0] + u, inner[:, 1] + w)
+            b = place.high(ring[:, 0] + u, ring[:, 1] + w)
+            lift = float(np.median(a) - np.median(b))
+            score = lift - pull * math.hypot(u - u0, w - w0)
+            if found is None or score > found[0]:
+                found = (score, u, w, float(a.max()), float(np.median(a)), lift)
+        return found or (0, u0, w0, 0.0, 0.0, 0.0)
+
+    near = np.arange(-7, 7.1, 1)
+    good = lambda b: b[5] > 2 and b[3] > 0.55 * total
+    best = search([(u0 + a, w0 + b) for a in near for b in near], 0.25)
     if not good(best):
-        wide=search(list(zip(*[v.tolist() for v in grid(place.shape,2.0)])),.06)
-        if good(wide): best=wide
-    _,u,w,top,middle,lift=best
-    if t["top"]=="mansard": top=float(np.percentile(place.high(inner[:,0]+u,inner[:,1]+w),75))
-    flat=t["top"] in("crenel","flat","lantern-glass","glass-hex","chimney"); eaves,rise,source=t["eaves"],t["rise"],"table"
+        wide = search(list(zip(*[v.tolist() for v in grid(place.shape, 2.0)])), 0.06)
+        if good(wide):
+            best = wide
+    _, u, w, top, middle, lift = best
+    if t["top"] == "mansard":
+        top = float(np.percentile(place.high(inner[:, 0] + u, inner[:, 1] + w), 75))
+    flat = t["top"] in ("crenel", "flat", "lantern-glass", "glass-hex", "chimney")
+    eaves, rise, source = t["eaves"], t["rise"], "table"
     if good(best):
-        source="scan"
-        if flat: eaves=middle
-        elif top>.72*total and top<total and t["top"] in("spire","tin-spire","cone","pyramid","chateau") and s<11: k=max(top/total,.92); eaves,rise=eaves*k,rise*k
-        else: k=min(top/total,1.35); eaves,rise=eaves*k,rise*k
-    else: u,w=u0,w0
-    x,y=place.world(u,w); return (u,w,s),{**{k:t[k] for k in("size","top","roof","mast") if k in t},"sides":t.get("sides",4),"at":[round(float(x),2),round(float(y),2)],"eaves":round(eaves,2),"rise":round(rise,2),"from":source,"seen":round(top,1),"told":round(total,1)}
+        source = "scan"
+        if flat:
+            eaves = middle
+        elif (
+            top > 0.72 * total
+            and top < total
+            and t["top"] in ("spire", "tin-spire", "cone", "pyramid", "chateau")
+            and s < 11
+        ):
+            k = max(top / total, 0.92)
+            eaves, rise = eaves * k, rise * k
+        else:
+            k = min(top / total, 1.35)
+            eaves, rise = eaves * k, rise * k
+    else:
+        u, w = u0, w0
+    x, y = place.world(u, w)
+    return (u, w, s), {
+        **{k: t[k] for k in ("size", "top", "roof", "mast") if k in t},
+        "sides": t.get("sides", 4),
+        "at": [round(float(x), 2), round(float(y), 2)],
+        "eaves": round(eaves, 2),
+        "rise": round(rise, 2),
+        "from": source,
+        "seen": round(top, 1),
+        "told": round(total, 1),
+    }
 
 
-def face_of(place,u,inward=True):
+def face_of(place, u, inward=True):
     """The outermost wall towards the front at u."""
-    w0,w1=place.shape.bounds[1],place.shape.bounds[3]; hit=place.shape.intersection(LineString([(u,w0-1),(u,w1+1)])); return hit.bounds[3] if not hit.is_empty else w1
+    w0, w1 = place.shape.bounds[1], place.shape.bounds[3]
+    hit = place.shape.intersection(LineString([(u, w0 - 1), (u, w1 + 1)]))
+    return hit.bounds[3] if not hit.is_empty else w1
 
 
-def door(place,u,wide,high):
-    w=face_of(place,u); x,y=place.world(u,w); f=place.frame; z=max(place.ground(u,w+1.5),place.ground(u,w+.8)); return {"at":[round(float(x),2),round(float(y),2)],"face":round(math.degrees(math.atan2(-f.fz,f.fx)),2),"wide":wide,"from":round(z+.05,2),"to":round(z+.05+high,2),"ground":round(place.ground(u,w+1.5),2)}
+def door(place, u, wide, high):
+    w = face_of(place, u)
+    x, y = place.world(u, w)
+    f = place.frame
+    z = max(place.ground(u, w + 1.5), place.ground(u, w + 0.8))
+    return {
+        "at": [round(float(x), 2), round(float(y), 2)],
+        "face": round(math.degrees(math.atan2(-f.fz, f.fx)), 2),
+        "wide": wide,
+        "from": round(z + 0.05, 2),
+        "to": round(z + 0.05 + high, 2),
+        "ground": round(place.ground(u, w + 1.5), 2),
+    }
 
 
-def record(row,shape,own):
-    place=Place(shapely.transform(shape,lambda p:p*[1,-1]),row["front"]); local=place.shape; f=place.frame; form,kind,eaves=row.get("shape"),row["roof"],row["eaves"]; spots,towers=[],[]
-    for t in row.get("towers",[]): s,o=settle(place,t,spots); spots.append(s); towers.append(o)
-    main=[]; mid=0.0
-    if kind=="nave":
-        nave=find_nave(local); mid=(nave.bounds[0]+nave.bounds[2])/2; main=body(place,nave,-4,eaves,"nave","nave",spots); top=main[0]["eaves"]
-        main+=[b for g in polygons(local.difference(nave.buffer(-.3))) if g.area>25 for b in body(place,tidy(g,.2),-4,top*.58,"low","aisle",spots)]
-    elif form=="aberdeen": main=body(place,local,-4,eaves,"barrel","main",spots)
-    elif kind=="tilt": main=body(place,local,-4,eaves,"tilt","main",spots,(1,9,0))
-    else: main=body(place,local,-4,eaves,"flat" if kind=="crenel" else kind,"main",spots)
-    crenel=kind=="crenel"
-    for r in row.get("rises",[]):
-        (u0,u1,w0,w1),(hu,hw)=r["box"],f.half; piece=inset(local.intersection(box(u0*hu,w0*hw,u1*hu,w1*hw)),.15)
-        if not piece.is_empty: main+=[b for b in body(place,piece,max(0,main[0]["eaves"]-1),r["eaves"],"flat" if r["roof"]=="crenel" else r["roof"],"rise",spots) if b["eaves"]>main[0]["eaves"]+.8]
-    porticos=[]
-    for p in row.get("porticos",[]):
-        side=p.get("side"); a,b=[v*f.half[1 if side else 0] for v in p["at"][:2]]; half=f.half[0 if side else 1]; reach=min(p["at"][2]*half,half); m=(a+b)/2
-        if not side: reach=min(reach,face_of(place,m))
-        x,y=place.world(*((reach,-m) if side else (m,reach))); turn=math.degrees(math.atan2(-f.fz,f.fx))+(-90 if side else 0); g=place.ground(*((reach+3,-m) if side else (m,reach+3)))
-        porticos.append({"at":[round(float(x),2),round(float(y),2)],"face":round(turn,2),"wide":round(b-a,2),"columns":p["columns"],"high":round(min(p["height"],main[0]["eaves"]),2),"pediment":p["pediment"],"square":p.get("square",False),"ground":round(g,2)})
-    gables=row.get("gables")
-    if isinstance(gables,list):
-        done=[]
+def record(row, shape, own):
+    place = Place(shapely.transform(shape, lambda p: p * [1, -1]), row["front"])
+    local = place.shape
+    f = place.frame
+    form, kind, eaves = row.get("shape"), row["roof"], row["eaves"]
+    spots, towers = [], []
+    for t in row.get("towers", []):
+        s, o = settle(place, t, spots)
+        spots.append(s)
+        towers.append(o)
+    main = []
+    mid = 0.0
+    if kind == "nave":
+        nave = find_nave(local)
+        mid = (nave.bounds[0] + nave.bounds[2]) / 2
+        main = body(place, nave, -4, eaves, "nave", "nave", spots)
+        top = main[0]["eaves"]
+        main += [
+            b
+            for g in polygons(local.difference(nave.buffer(-0.3)))
+            if g.area > 25
+            for b in body(place, tidy(g, 0.2), -4, top * 0.58, "low", "aisle", spots)
+        ]
+    elif form == "aberdeen":
+        main = body(place, local, -4, eaves, "barrel", "main", spots)
+    elif kind == "tilt":
+        main = body(place, local, -4, eaves, "tilt", "main", spots, (1, 9, 0))
+    else:
+        main = body(place, local, -4, eaves, "flat" if kind == "crenel" else kind, "main", spots)
+    crenel = kind == "crenel"
+    for r in row.get("rises", []):
+        (u0, u1, w0, w1), (hu, hw) = r["box"], f.half
+        piece = inset(local.intersection(box(u0 * hu, w0 * hw, u1 * hu, w1 * hw)), 0.15)
+        if not piece.is_empty:
+            main += [
+                b
+                for b in body(
+                    place,
+                    piece,
+                    max(0, main[0]["eaves"] - 1),
+                    r["eaves"],
+                    "flat" if r["roof"] == "crenel" else r["roof"],
+                    "rise",
+                    spots,
+                )
+                if b["eaves"] > main[0]["eaves"] + 0.8
+            ]
+    porticos = []
+    for p in row.get("porticos", []):
+        side = p.get("side")
+        a, b = [v * f.half[1 if side else 0] for v in p["at"][:2]]
+        half = f.half[0 if side else 1]
+        reach = min(p["at"][2] * half, half)
+        m = (a + b) / 2
+        if not side:
+            reach = min(reach, face_of(place, m))
+        x, y = place.world(*((reach, -m) if side else (m, reach)))
+        turn = math.degrees(math.atan2(-f.fz, f.fx)) + (-90 if side else 0)
+        g = place.ground(*((reach + 3, -m) if side else (m, reach + 3)))
+        porticos.append(
+            {
+                "at": [round(float(x), 2), round(float(y), 2)],
+                "face": round(turn, 2),
+                "wide": round(b - a, 2),
+                "columns": p["columns"],
+                "high": round(min(p["height"], main[0]["eaves"]), 2),
+                "pediment": p["pediment"],
+                "square": p.get("square", False),
+                "ground": round(g, 2),
+            }
+        )
+    gables = row.get("gables")
+    if isinstance(gables, list):
+        done = []
         for g in gables:
-            u=g["at"]*f.half[0]; x,y=place.world(u,face_of(place,u)); done.append({**g,"at":[round(float(x),2),round(float(y),2)],"face":round(math.degrees(math.atan2(-f.fz,f.fx)),2)})
-        gables=done
-    first=next(((u,w) for u,w,s in spots if abs(u)<.25*f.half[0] and w>.5*f.half[1]),None); church="church" in row["style"]
-    doors=[door(place,first[0] if first else mid,2.2 if church else 1.9,3.4 if church else 2.9)] if form not in("war-memorial","spider") else []
-    name=unicodedata.normalize("NFKD",re.sub("[’']","",row["name"])).encode("ascii","ignore").decode().lower(); slug=re.sub("[^a-z0-9]+","-",name).strip("-")
-    x,y=shape.centroid.coords[0]
-    return {"own":own,"name":row["name"],"file":slug,"style":row["style"],"dress":row.get("dress",{}),"floors":row["floors"],"kind":row["kind"],"shape":form,**({"porch":row["porch"]} if "porch" in row else {}),**({"gables":gables} if gables else {}),"base":round(place.base,2),"x":round(x,1),"y":round(y,1),"crenel":crenel,"turn":round(math.degrees(math.atan2(f.fx,f.fz)),2),"parts":main,"towers":towers,"porticos":porticos,"doors":doors,"asked":{"towers":len(row.get("towers",[])),"porticos":len(row.get("porticos",[])),"rises":len(row.get("rises",[])),"roof":kind}}
+            u = g["at"] * f.half[0]
+            x, y = place.world(u, face_of(place, u))
+            done.append(
+                {
+                    **g,
+                    "at": [round(float(x), 2), round(float(y), 2)],
+                    "face": round(math.degrees(math.atan2(-f.fz, f.fx)), 2),
+                }
+            )
+        gables = done
+    first = next(((u, w) for u, w, s in spots if abs(u) < 0.25 * f.half[0] and w > 0.5 * f.half[1]), None)
+    church = "church" in row["style"]
+    doors = (
+        [door(place, first[0] if first else mid, 2.2 if church else 1.9, 3.4 if church else 2.9)]
+        if form not in ("war-memorial", "spider")
+        else []
+    )
+    name = unicodedata.normalize("NFKD", re.sub("[’']", "", row["name"])).encode("ascii", "ignore").decode().lower()
+    slug = re.sub("[^a-z0-9]+", "-", name).strip("-")
+    x, y = shape.centroid.coords[0]
+    return {
+        "own": own,
+        "name": row["name"],
+        "file": slug,
+        "style": row["style"],
+        "dress": row.get("dress", {}),
+        "floors": row["floors"],
+        "kind": row["kind"],
+        "shape": form,
+        **({"porch": row["porch"]} if "porch" in row else {}),
+        **({"gables": gables} if gables else {}),
+        "base": round(place.base, 2),
+        "x": round(x, 1),
+        "y": round(y, 1),
+        "crenel": crenel,
+        "turn": round(math.degrees(math.atan2(f.fx, f.fz)), 2),
+        "parts": main,
+        "towers": towers,
+        "porticos": porticos,
+        "doors": doors,
+        "asked": {
+            "towers": len(row.get("towers", [])),
+            "porticos": len(row.get("porticos", [])),
+            "rises": len(row.get("rises", [])),
+            "roof": kind,
+        },
+    }
 
 
 def ours():
-    B=collections.defaultdict(list)
-    for f in json.loads((HERE/"cache/ov_building.geojson").read_text())["features"]: B[number(f)].append(f)
+    B = collections.defaultdict(list)
+    for f in json.loads((HERE / "cache/ov_building.geojson").read_text())["features"]:
+        B[number(f)].append(f)
     return B
 
 
-def made(rows,B):
-    out,left=[],[]; flat=lambda f:shapely.transform(shapely.from_geojson(json.dumps(f["geometry"])),lambda p:np.stack(to.transform(p[:,0],p[:,1]),1)-[MX,MY])
+def made(rows, B):
+    out, left = [], []
+    flat = lambda f: shapely.transform(
+        shapely.from_geojson(json.dumps(f["geometry"])),
+        lambda p: np.stack(to.transform(p[:, 0], p[:, 1]), 1) - [MX, MY],
+    )
     for row in rows:
-        if row["name"] in MODELLED: continue
-        if row.get("wait"): left.append([row["name"],row.get("osm"),row["wait"]]); continue
-        n=int(row["osm"].split("/")[1]) if "osm" in row else 0
-        if n not in B: left.append([row["name"],row.get("osm"),"lost" if row.get("lost") else "no outline"]); continue
-        out.append(record(row,tidy(unary_union([flat(f) for f in B[n]]),.3),n))
-    return out,left
+        if row["name"] in MODELLED:
+            continue
+        if row.get("wait"):
+            left.append([row["name"], row.get("osm"), row["wait"]])
+            continue
+        n = int(row["osm"].split("/")[1]) if "osm" in row else 0
+        if n not in B:
+            left.append([row["name"], row.get("osm"), "lost" if row.get("lost") else "no outline"])
+            continue
+        out.append(record(row, tidy(unary_union([flat(f) for f in B[n]]), 0.3), n))
+    return out, left
 
 
 def main():
-    out,left=made(json.loads((HERE/"landmarks.json").read_text())["landmarks"],ours())
-    json.dump({"rows":out,"left":left},open(sys.argv[1],"w"),ensure_ascii=False); T=[t for r in out for t in r["towers"]]; P=[p for r in out for p in r["parts"]]
-    print(len(out),"buildings,",len(left),"left;",len(T),"towers,",sum(t["from"]=="scan" for t in T),"from the scan;",len(P),"bodies,",sum(p["from"]=="scan" for p in P),"from the scan;",sum(len(r["porticos"]) for r in out),"porticos")
+    out, left = made(json.loads((HERE / "landmarks.json").read_text())["landmarks"], ours())
+    json.dump({"rows": out, "left": left}, open(sys.argv[1], "w"), ensure_ascii=False)
+    T = [t for r in out for t in r["towers"]]
+    P = [p for r in out for p in r["parts"]]
+    print(
+        len(out),
+        "buildings,",
+        len(left),
+        "left;",
+        len(T),
+        "towers,",
+        sum(t["from"] == "scan" for t in T),
+        "from the scan;",
+        len(P),
+        "bodies,",
+        sum(p["from"] == "scan" for p in P),
+        "from the scan;",
+        sum(len(r["porticos"]) for r in out),
+        "porticos",
+    )
 
 
-if __name__=="__main__": main()
+if __name__ == "__main__":
+    main()

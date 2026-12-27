@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { met, over } from "./storey.ts";
 
-const BRIDGE = 72.6, STREET = 66.9;
+const BRIDGE = 72.6,
+  STREET = 66.9;
 test("a car on the street under a bridge is no wall for whoever drives over it, and the other way round", () => {
   assert.equal(met(BRIDGE, STREET), false);
   assert.equal(met(STREET, BRIDGE), false);

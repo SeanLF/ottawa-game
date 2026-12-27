@@ -3,17 +3,42 @@ import { test } from "node:test";
 import { leads } from "./route.ts";
 import { called, exposure, type Guard, hears, type Him, posted, sees, watches } from "./watch.ts";
 
-const ROUND = { level: 0, path: [[0, 0], [10, 0]] as [number, number][] }, gone: Him = { x: 500, y: 500, z: 0, level: 0, speed: 0, low: 0, jumps: false };
-const passes = (g: Guard, him: Him, seconds: number, from = 0, clear = () => true): Guard => { for (let t = 0; t < seconds; t += 0.05) g = watches(g, him, from + t, 0.05, clear); return g; };
+const ROUND = {
+    level: 0,
+    path: [
+      [0, 0],
+      [10, 0],
+    ] as [number, number][],
+  },
+  gone: Him = { x: 500, y: 500, z: 0, level: 0, speed: 0, low: 0, jumps: false };
+const passes = (g: Guard, him: Him, seconds: number, from = 0, clear = () => true): Guard => {
+  for (let t = 0; t < seconds; t += 0.05) g = watches(g, him, from + t, 0.05, clear);
+  return g;
+};
 
 test("a guard gets sure of him in the light, faster the closer he is, and beside the light only close by", () => {
   assert.ok(sees(10, 0, 0, 0) > 0 && sees(2, 0, 0, 0) > sees(10, 0, 0, 0));
-  for (const [dx, dy, low] of [[10, 0, 1], [10, 4, 0], [-2, 0, 0], [3, 3, 1]] as const) assert.equal(sees(dx, dy, 0, low), 0, `${dx} ${dy} ${low}`);
+  for (const [dx, dy, low] of [
+    [10, 0, 1],
+    [10, 4, 0],
+    [-2, 0, 0],
+    [3, 3, 1],
+  ] as const)
+    assert.equal(sees(dx, dy, 0, low), 0, `${dx} ${dy} ${low}`);
   assert.ok(sees(3, 3, 0, 0) > 0, "he passes close beside the light");
   assert.ok(exposure(0.5, 0.5, 0) < 0.5 && exposure(0.5, 0.5, 0) > 0, "he does not forget him at once");
 });
 test("guards hear him run and walk behind them, and not when he is low", () => {
-  assert.deepEqual([hears(10, 9, 0, false), hears(10, 4, 0, false), hears(4, 4, 0, false), hears(4, 4, 1, false), hears(2, 0, 0, false)], [true, false, true, false, false]);
+  assert.deepEqual(
+    [
+      hears(10, 9, 0, false),
+      hears(10, 4, 0, false),
+      hears(4, 4, 0, false),
+      hears(4, 4, 1, false),
+      hears(2, 0, 0, false),
+    ],
+    [true, false, true, false, false],
+  );
 });
 test("a guard goes his round, for ever", () => {
   const xs = Array.from({ length: 5 }, (_, k) => passes(posted(ROUND, 0), gone, 7.5 * k).x);
@@ -36,7 +61,11 @@ test("a noise draws a guard there, and then he goes back to his round", () => {
   assert.ok(Math.abs(passes(at, gone, 14, 5).y) < 0.3);
 });
 test("the way to another floor leads to the escalator that makes it shortest", () => {
-  const rises = [{ levels: [0, 1], low: [10, 0], high: [14, 0] }, { levels: [0, 1], low: [90, 0], high: [94, 0] }, { levels: [1, 2], low: [100, 0], high: [104, 0] }] as const;
+  const rises = [
+    { levels: [0, 1], low: [10, 0], high: [14, 0] },
+    { levels: [0, 1], low: [90, 0], high: [94, 0] },
+    { levels: [1, 2], low: [100, 0], high: [104, 0] },
+  ] as const;
   assert.deepEqual(leads({ x: 0, y: 0, level: 0 }, { x: 20, y: 5, level: 1 }, rises), { x: 10, y: 0, up: true });
   assert.deepEqual(leads({ x: 80, y: 0, level: 0 }, { x: 110, y: 0, level: 2 }, rises), { x: 90, y: 0, up: true });
   assert.deepEqual(leads({ x: 20, y: 0, level: 1 }, { x: 0, y: 0, level: 0 }, rises), { x: 14, y: 0, up: false });

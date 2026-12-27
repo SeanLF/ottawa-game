@@ -1,21 +1,58 @@
 import { type Edge, joints } from "./parapet.ts";
 
 type Rings = readonly (readonly (readonly number[])[])[];
-interface Grid { x: number; y: number; n: number; z: number[] }
-export interface Floor { rings: Rings; grid: Grid; closed?: number }
+interface Grid {
+  x: number;
+  y: number;
+  n: number;
+  z: number[];
+}
+export interface Floor {
+  rings: Rings;
+  grid: Grid;
+  closed?: number;
+}
 export const holds = (rings: Rings, x: number, y: number): boolean => {
   let inside = false;
-  for (const r of rings) for (let k = 1; k < r.length; k += 1) { const a = r[k - 1], b = r[k]; if (a[1] > y !== b[1] > y && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) inside = !inside; }
+  for (const r of rings)
+    for (let k = 1; k < r.length; k += 1) {
+      const a = r[k - 1],
+        b = r[k];
+      if (a[1] > y !== b[1] > y && x < ((b[0] - a[0]) * (y - a[1])) / (b[1] - a[1]) + a[0]) inside = !inside;
+    }
   return inside;
 };
 export const level = ({ x: x0, y: y0, n, z }: Grid, x: number, y: number): number => {
-  const u = Math.max(0, (x - x0 - 0.5) / 2), v = Math.max(0, (y - y0 - 0.5) / 2), a = Math.min(n - 2, Math.floor(u)), b = Math.min(z.length / n - 2, Math.floor(v)), p = Math.min(1, u - a), q = Math.min(1, v - b), o = b * n + a;
+  const u = Math.max(0, (x - x0 - 0.5) / 2),
+    v = Math.max(0, (y - y0 - 0.5) / 2),
+    a = Math.min(n - 2, Math.floor(u)),
+    b = Math.min(z.length / n - 2, Math.floor(v)),
+    p = Math.min(1, u - a),
+    q = Math.min(1, v - b),
+    o = b * n + a;
   return (z[o] * (1 - p) + z[o + 1] * p) * (1 - q) + (z[o + n] * (1 - p) + z[o + n + 1] * p) * q;
 };
 /** The plates that carry a road on over the end of a deck, as floors. */
-export const plates = (d: Parameters<typeof joints>[0]): { rings: Edge[][]; grid: Grid }[] => joints(d, holds).map(({ ring, z }) => ({ rings: [ring], grid: { x: ring[0][0], y: ring[0][1], n: 2, z: [z, z, z, z] } }));
+export const plates = (d: Parameters<typeof joints>[0]): { rings: Edge[][]; grid: Grid }[] =>
+  joints(d, holds).map(({ ring, z }) => ({
+    rings: [ring],
+    grid: { x: ring[0][0], y: ring[0][1], n: 2, z: [z, z, z, z] },
+  }));
 /** The highest of these floors at a place, or null where there is none. */
 export const floorsOf = (all: readonly Floor[]) => {
-  const boxed = all.filter((d) => !d.closed).map((d) => { const xs = d.rings[0].map((p) => p[0]), ys = d.rings[0].map((p) => p[1]); return { d, box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] }; });
-  return (x: number, y: number): number | null => boxed.reduce((best: number | null, { d, box }) => (x < box[0] || y < box[1] || x > box[2] || y > box[3] || !holds(d.rings, x, y) ? best : Math.max(best ?? -Infinity, level(d.grid, x, y))), null);
+  const boxed = all
+    .filter((d) => !d.closed)
+    .map((d) => {
+      const xs = d.rings[0].map((p) => p[0]),
+        ys = d.rings[0].map((p) => p[1]);
+      return { d, box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] };
+    });
+  return (x: number, y: number): number | null =>
+    boxed.reduce(
+      (best: number | null, { d, box }) =>
+        x < box[0] || y < box[1] || x > box[2] || y > box[3] || !holds(d.rings, x, y)
+          ? best
+          : Math.max(best ?? -Infinity, level(d.grid, x, y)),
+      null,
+    );
 };

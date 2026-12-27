@@ -1,8 +1,10 @@
 import json, pathlib, signal, sys
 from playwright.sync_api import sync_playwright
+
 HERE = pathlib.Path(__file__).resolve()
 sys.path.insert(0, str(HERE.parent.parent / "people"))
 from slots import slot
+
 out, page = pathlib.Path(sys.argv[1]), sys.argv[2]
 held = slot(pathlib.Path("/Users/sean/Developer/ottawa-workshop"))
 signal.alarm(88)
@@ -24,14 +26,32 @@ READ = """async (name) => {
   return { names: kids.map((k) => k.name), parts };
 }"""
 with sync_playwright() as p:
-    b = p.chromium.launch(headless=True, executable_path="/Users/sean/Library/Caches/ms-playwright/chromium_headless_shell-1259/chrome-headless-shell-mac-arm64/chrome-headless-shell", args=["--use-angle=metal", "--mute-audio"])
+    b = p.chromium.launch(
+        headless=True,
+        executable_path="/Users/sean/Library/Caches/ms-playwright/chromium_headless_shell-1259/chrome-headless-shell-mac-arm64/chrome-headless-shell",
+        args=["--use-angle=metal", "--mute-audio"],
+    )
     g = b.new_page()
     g.on("pageerror", lambda e: print("ERROR", str(e)[:300]))
-    g.route("**/empty.html", lambda r: r.fulfill(content_type="text/html", body="<!doctype html><title>x</title><body></body>"))
+    g.route(
+        "**/empty.html",
+        lambda r: r.fulfill(content_type="text/html", body="<!doctype html><title>x</title><body></body>"),
+    )
     g.goto(f"{page}/empty.html")
     for name in sys.argv[3:]:
-        try: got = g.evaluate(READ, name)
-        except Exception as e: print(name, "failed", str(e)[:400]); continue
+        try:
+            got = g.evaluate(READ, name)
+        except Exception as e:
+            print(name, "failed", str(e)[:400])
+            continue
         (out / f"{name.replace(' ', '-')}.json").write_text(json.dumps(got["parts"]))
-        print(name, got["names"], len(got["parts"]), "parts", sum(len(q["index"]) for q in got["parts"]) // 3, "triangles", [len(q["index"]) // 3 for q in got["parts"]][:12])
+        print(
+            name,
+            got["names"],
+            len(got["parts"]),
+            "parts",
+            sum(len(q["index"]) for q in got["parts"]) // 3,
+            "triangles",
+            [len(q["index"]) // 3 for q in got["parts"]][:12],
+        )
     b.close()

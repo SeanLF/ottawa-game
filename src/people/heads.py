@@ -1,6 +1,7 @@
 """What the skin of a head has beyond the sheet of its person: the finest colour, pores and shine, for whoever stands close.
 Run: uv run --with pillow --with numpy python src/people/heads.py <folder of the people> <folder for the pictures> [person ...]
 Then pack them with ktx, as in the last line of each run. Red and green are the slope of the skin, blue is its shine, alpha the light that the smaller sheet has lost."""
+
 import json
 import os
 import sys
@@ -36,4 +37,13 @@ for i in ONLY or sorted(f[:-5] for f in os.listdir(f"{SOURCE}/bound") if "_Adult
     lost = np.clip(np.log2((fine + 0.004) / (coarse + 0.004)) / RULES["stops"] / 2 + 0.5, 0, 1)
     out = np.dstack([slope[..., 0], slope[..., 1], shine @ LUM, lost])
     Image.fromarray((out * 255).round().astype(np.uint8), "RGBA").save(f"{OUT}/{i}.png")
-    print(i, slot, out.shape, "shine", round(float((shine @ LUM).mean()), 3), "lost", round(float(np.abs(lost - 0.5).mean()), 4), flush=True)
+    print(
+        i,
+        slot,
+        out.shape,
+        "shine",
+        round(float((shine @ LUM).mean()), 3),
+        "lost",
+        round(float(np.abs(lost - 0.5).mean()), 4),
+        flush=True,
+    )

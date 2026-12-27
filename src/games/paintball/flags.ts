@@ -9,11 +9,20 @@ export interface FlagMatch {
   held: number;
   winner: Team | null;
 }
-export interface Contestant extends Spot { team: Team; alive: boolean }
+export interface Contestant extends Spot {
+  team: Team;
+  alive: boolean;
+}
 
 export const flags = (place = 0): FlagMatch => ({ place, score: [0, 0], team: null, held: 0, winner: null });
 
-export const holdFlag = (state: FlagMatch, flag: Spot, players: readonly Contestant[], dt: number, rules: { radius: number; capture: number; places: number }): FlagMatch => {
+export const holdFlag = (
+  state: FlagMatch,
+  flag: Spot,
+  players: readonly Contestant[],
+  dt: number,
+  rules: { radius: number; capture: number; places: number },
+): FlagMatch => {
   if (state.winner !== null) return state;
   const count = [0, 0];
   for (const p of players) if (p.alive && distance(p, flag) <= rules.radius) count[p.team] += 1;
@@ -24,6 +33,7 @@ export const holdFlag = (state: FlagMatch, flag: Spot, players: readonly Contest
   const score: [number, number] = [...state.score];
   score[team] += 1;
   const place = state.place + 1;
-  if (place === rules.places) return { ...state, score, team, held: rules.capture, winner: score[0] > score[1] ? 0 : 1 };
+  if (place === rules.places)
+    return { ...state, score, team, held: rules.capture, winner: score[0] > score[1] ? 0 : 1 };
   return { place, score, team: null, held: 0, winner: null };
 };

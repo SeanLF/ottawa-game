@@ -3,7 +3,8 @@ import { test } from "node:test";
 import { all, pages } from "../wheel/slots.ts";
 import { factsOf } from "./facts.ts";
 
-const of = (id: string) => factsOf(all.get(id) ?? assert.fail(id)), share = (id: string, says: string) => of(id).find((f) => f.says === says)?.share ?? assert.fail(`${id} ${says}`);
+const of = (id: string) => factsOf(all.get(id) ?? assert.fail(id)),
+  share = (id: string, says: string) => of(id).find((f) => f.says === says)?.share ?? assert.fail(`${id} ${says}`);
 test("every weapon, ride and flyer has bars that fit their frame, and one of each kind fills it", () => {
   for (const { says, slots } of pages.slice(0, 3)) {
     const rows = slots.map((s) => factsOf(s)).filter((f) => f.length);
@@ -17,4 +18,6 @@ test("the bars rank as he feels it: the rifle reaches furthest, the motorcycle i
   assert.ok(share("sawn", "Power") > share("pistol", "Power"));
   assert.ok(share("skis", "Top speed") < share("bike", "Top speed"));
 });
-test("a game or a tool has nothing to measure", () => { assert.deepEqual([of("zombies"), of("map"), of("hands")], [[], [], []]); });
+test("a game or a tool has nothing to measure", () => {
+  assert.deepEqual([of("zombies"), of("map"), of("hands")], [[], [], []]);
+});

@@ -45,17 +45,39 @@ ALONE = """() => {
   return `${seen.length} bikes in view, ${seen.filter((r) => !bodies.some(([x, y]) => Math.hypot(x - r.x, y - r.y) < 0.6)).length} without a rider`;
 }"""
 with sync_playwright() as p:
-    b = p.chromium.launch(headless=True, executable_path="/Users/sean/Library/Caches/ms-playwright/chromium_headless_shell-1259/chrome-headless-shell-mac-arm64/chrome-headless-shell", args=["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"])
+    b = p.chromium.launch(
+        headless=True,
+        executable_path="/Users/sean/Library/Caches/ms-playwright/chromium_headless_shell-1259/chrome-headless-shell-mac-arm64/chrome-headless-shell",
+        args=["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"],
+    )
     g = b.new_page(viewport={"width": 1280, "height": 720})
-    g.on("console", lambda m: print(m.type, m.text[:300]) if m.type in ("error", "warning") and not any(q in m.text for q in ("GPU stall", "breaks its contract", "descendant of", "nested")) else None)
+    g.on(
+        "console",
+        lambda m: (
+            print(m.type, m.text[:300])
+            if m.type in ("error", "warning")
+            and not any(q in m.text for q in ("GPU stall", "breaks its contract", "descendant of", "nested"))
+            else None
+        ),
+    )
     g.on("pageerror", lambda e: print("ERROR", str(e)[:600]))
     g.add_init_script("window.WebSocket = class extends EventTarget { send() {} close() {} }")
     g.goto(f"http://127.0.0.1:8330/?still&{query}", wait_until="domcontentloaded")
-    g.wait_for_function("window.lab && lab.tiles.size>40 && lab.wheels && lab.wheels.rides.length>10" + (" && lab.buses && lab.buses.fleet.size>3" if fleet == "buses" else ""), timeout=60000)
+    g.wait_for_function(
+        "window.lab && lab.tiles.size>40 && lab.wheels && lab.wheels.rides.length>10"
+        + (" && lab.buses && lab.buses.fleet.size>3" if fleet == "buses" else ""),
+        timeout=60000,
+    )
     g.wait_for_timeout(5000)
     for k, turn in enumerate(turns):
         told = g.evaluate(AIM, [fleet, want, float(away), float(turn)])
         g.wait_for_timeout(9000 if fleet == "buses" and k == 0 else 3500 if fleet == "me" else 900)
         g.screenshot(path=SPLAT / "bank" / f"{name}-{k}.png")
-        print(name, k, told, g.evaluate("[lab.renderer.info.render.calls, lab.renderer.info.render.triangles]"), g.evaluate(ALONE))
+        print(
+            name,
+            k,
+            told,
+            g.evaluate("[lab.renderer.info.render.calls, lab.renderer.info.render.triangles]"),
+            g.evaluate(ALONE),
+        )
     b.close()

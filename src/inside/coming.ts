@@ -1,10 +1,19 @@
 import sizes from "./doors.json" with { type: "json" };
 
 /** How he moves, seen from the nearest door of a house. */
-export interface Gait { /** Metres to it. */ far: number; /** Metres a second that he comes nearer. */ nears: number; speed: number; /** Metres over the ground. */ lift: number }
+export interface Gait {
+  /** Metres to it. */ far: number /** Metres a second that he comes nearer. */;
+  nears: number;
+  speed: number /** Metres over the ground. */;
+  lift: number;
+}
 /** Milliseconds of a frame for building: while he only might come, and while he is about to. */
 export const { calm: CALM, haste: HASTE } = sizes;
-const { wake: WAKE, around: AROUND, ahead: AHEAD, fast: FAST, low: LOW, first: FIRST } = sizes, EASE = 0.3, TOP = 60, FRAMES = 60, STILL = 0.5;
+const { wake: WAKE, around: AROUND, ahead: AHEAD, fast: FAST, low: LOW, first: FIRST } = sizes,
+  EASE = 0.3,
+  TOP = 60,
+  FRAMES = 60,
+  STILL = 0.5;
 const within = (v: number, most: number): number => Math.max(-most, Math.min(most, v));
 /** Follows him from step to step. */
 export const gait = () => {
@@ -31,5 +40,7 @@ export const comes = (g: Gait): boolean => slow(g) && down(g) && (g.far < AROUND
 export const share = (g: Gait, left: number): { ms: number; hurry: boolean } => {
   if (g.far < WAKE && down(g)) return { ms: FIRST, hurry: true };
   const time = secs(g);
-  return time < AHEAD && slow(g) && down(g) ? { ms: Math.max(CALM, Math.min(HASTE, left / ((g.far - WAKE) / g.nears * FRAMES))), hurry: true } : { ms: CALM, hurry: false };
+  return time < AHEAD && slow(g) && down(g)
+    ? { ms: Math.max(CALM, Math.min(HASTE, left / (((g.far - WAKE) / g.nears) * FRAMES))), hurry: true }
+    : { ms: CALM, hurry: false };
 };

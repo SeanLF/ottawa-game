@@ -9,7 +9,9 @@ test("a quick push to the left shows the next page, to the right the one before,
   assert.equal(moves(next, 0, 104, 120)[1], 0);
   assert.equal(moves(start, 150, 96, 90)[1], -1);
 });
-test("a finger that trembles still taps", () => { assert.equal(moves(start, 104, 97, 120)[0].does, "tap"); });
+test("a finger that trembles still taps", () => {
+  assert.equal(moves(start, 104, 97, 120)[0].does, "tap");
+});
 test("a finger that rests looks, and then slides over the ring without a page turning", () => {
   const [looks] = moves(start, 100, 100, 230);
   assert.equal(looks.does, "looks");

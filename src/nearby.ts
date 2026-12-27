@@ -1,6 +1,11 @@
 import { areas } from "./city/sourced.ts";
 
-const built = areas.map((p) => `at.x >= ${p.west.toFixed(1)} && at.x < ${p.east.toFixed(1)} && at.y >= ${p.south.toFixed(1)} && at.y < ${p.north.toFixed(1)}`).join(" || ");
+const built = areas
+  .map(
+    (p) =>
+      `at.x >= ${p.west.toFixed(1)} && at.x < ${p.east.toFixed(1)} && at.y >= ${p.south.toFixed(1)} && at.y < ${p.north.toFixed(1)}`,
+  )
+  .join(" || ");
 
 export const EVERYWHERE = 100000;
 export const uNear = { value: { x: 0, y: 0, z: EVERYWHERE, w: 40 } };

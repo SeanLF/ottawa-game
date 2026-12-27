@@ -1,8 +1,17 @@
 import told from "./shops.json" with { type: "json" };
 import { nowadays, THEN } from "./trades.ts";
 
-const of = (list: readonly string[], name: string): string => { const k = list.indexOf(name); if (name && k < 0) throw new Error(`no such thing in an old shop: ${name}`); return `${k + 1}.0`; };
-const plans = told.trades.flatMap(({ plans: all }) => all.map(([back, middle, sill, hang]) => `vec4(${of(told.backs, back)}, ${of(told.middles, middle)}, ${of(told.sills, sill)}, ${of(told.hangs, hang)})`));
+const of = (list: readonly string[], name: string): string => {
+  const k = list.indexOf(name);
+  if (name && k < 0) throw new Error(`no such thing in an old shop: ${name}`);
+  return `${k + 1}.0`;
+};
+const plans = told.trades.flatMap(({ plans: all }) =>
+  all.map(
+    ([back, middle, sill, hang]) =>
+      `vec4(${of(told.backs, back)}, ${of(told.middles, middle)}, ${of(told.sills, sill)}, ${of(told.hangs, hang)})`,
+  ),
+);
 /** Shops of the 1890s behind their panes: boards, a wooden counter, goods of the trade close behind the glass, gas flames. Needs the words of src/design/rooms.glsl.js. */
 export const shopsThen = `
 const vec4 PLANSO[${plans.length}] = vec4[${plans.length}](${plans.join(", ")}); const float NOWO[${nowadays.length}] = float[${nowadays.length}](${nowadays.map((n) => `${n}.0`).join(", ")});

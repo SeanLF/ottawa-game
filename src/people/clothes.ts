@@ -3,45 +3,146 @@ import { EYED } from "./fine.glsl.ts";
 import heads from "./heads.json" with { type: "json" };
 import table from "./wardrobe.json" with { type: "json" };
 
-export interface Row { cut: string; light?: boolean; trousers?: boolean; hat?: boolean; scarf?: boolean; boots?: boolean; bare?: boolean; spared?: boolean }
+export interface Row {
+  cut: string;
+  light?: boolean;
+  trousers?: boolean;
+  hat?: boolean;
+  scarf?: boolean;
+  boots?: boolean;
+  bare?: boolean;
+  spared?: boolean;
+}
 export type Wear = readonly [coat: number, accent: number, leather: number, pieces: number];
 export const WORN = { hat: 1, scarf: 2, gloves: 4, boots: 8 } as const;
-export const CUTS = ["parka", "puffer", "wool", "serge", "guard", "dress", "duty", "hill", "hide", "sack", "work", "frock", "ulster", "reefer", "bodice", "mantle", "suit", "bright", "vest", "hockey", "turnout", "tactical", "band", "field", "stripes"] as const;
+export const CUTS = [
+  "parka",
+  "puffer",
+  "wool",
+  "serge",
+  "guard",
+  "dress",
+  "duty",
+  "hill",
+  "hide",
+  "sack",
+  "work",
+  "frock",
+  "ulster",
+  "reefer",
+  "bodice",
+  "mantle",
+  "suit",
+  "bright",
+  "vest",
+  "hockey",
+  "turnout",
+  "tactical",
+  "band",
+  "field",
+  "stripes",
+] as const;
 /** Red serge, felt hat, brown leather, dark blue breeches. */
 export const SERGE: Wear = [0x9e1218, 0x8a6b45, 0x4a2a18, WORN.hat + WORN.gloves + WORN.boots + 16];
-const { chill, deep, needs, pieces, coats, accents, leather, legs } = table, people: Record<string, Row> = table.people;
-export const toss = (seed: number, k: number): number => { const v = Math.sin(seed * 12.9898 + k * 78.233) * 43758.5453; return v - Math.floor(v); };
-const one = (of: Record<string, number>, at: number): number => { const all = Object.entries(of); let left = at * all.reduce((a, [, n]) => a + n, 0); return Number.parseInt((all.find(([, n]) => (left -= n) <= 0) ?? all[0])[0].slice(1), 16); };
+const { chill, deep, needs, pieces, coats, accents, leather, legs } = table,
+  people: Record<string, Row> = table.people;
+export const toss = (seed: number, k: number): number => {
+  const v = Math.sin(seed * 12.9898 + k * 78.233) * 43758.5453;
+  return v - Math.floor(v);
+};
+const one = (of: Record<string, number>, at: number): number => {
+  const all = Object.entries(of);
+  let left = at * all.reduce((a, [, n]) => a + n, 0);
+  return Number.parseInt((all.find(([, n]) => (left -= n) <= 0) ?? all[0])[0].slice(1), 16);
+};
 /** Whoever is hired for his dress is called after his body and that. */
 const attire: Readonly<Record<string, Row | undefined>> = table.attire;
 export const rowOf = (id: string): Row => people[id] ?? attire[id.split("-")[1]] ?? { cut: "parka" };
-export const chillOf = (month: number, snow: number): number => (snow > deep ? 1 : chill[Math.min(11, Math.max(0, Math.round(month) - 1))]);
+export const chillOf = (month: number, snow: number): number =>
+  snow > deep ? 1 : chill[Math.min(11, Math.max(0, Math.round(month) - 1))];
 export const coated = (row: Row, cold: number): boolean => cold >= (row.light ? needs.light : needs.warm);
 export const wearOf = (row: Row, cold: number, seed: number): Wear => {
-  const on = (piece: keyof typeof WORN, k: number) => { const [from, to] = pieces[piece]; return coated(row, cold) && (row as unknown as Record<string, boolean | undefined>)[piece] !== false && ((piece === "boots" && row.bare) || toss(seed, k) < (cold - from) / (to - from)) ? WORN[piece] : 0; };
-  return [one(coats, toss(seed, 1)), one(accents, toss(seed, 2)), one(leather, toss(seed, 3)), on("hat", 4) + on("scarf", 5) + on("gloves", 6) + on("boots", 7) + 16 * Math.floor(toss(seed, 8) * legs.length)];
+  const on = (piece: keyof typeof WORN, k: number) => {
+    const [from, to] = pieces[piece];
+    return coated(row, cold) &&
+      (row as unknown as Record<string, boolean | undefined>)[piece] !== false &&
+      ((piece === "boots" && row.bare) || toss(seed, k) < (cold - from) / (to - from))
+      ? WORN[piece]
+      : 0;
+  };
+  return [
+    one(coats, toss(seed, 1)),
+    one(accents, toss(seed, 2)),
+    one(leather, toss(seed, 3)),
+    on("hat", 4) + on("scarf", 5) + on("gloves", 6) + on("boots", 7) + 16 * Math.floor(toss(seed, 8) * legs.length),
+  ];
 };
-const older = table.olden, once = older.people as Record<string, { cut?: string; cold?: string; hat: string | false; shawled?: boolean }>;
+const older = table.olden,
+  once = older.people as Record<string, { cut?: string; cold?: string; hat: string | false; shawled?: boolean }>;
 /** What somebody wears in the 1890s: which model, and how it is painted. Nobody goes out without a hat and boots. */
-export const olden = (id: string, row: Row, cold: number): { model: "old-3" | "old-4"; cut: string } => { const own = once[id], winter = coated(row, cold); return { model: winter ? "old-4" : "old-3", cut: (winter ? own?.cold ?? "mantle" : own?.cut) ?? "bodice" }; };
+export const olden = (id: string, row: Row, cold: number): { model: "old-3" | "old-4"; cut: string } => {
+  const own = once[id],
+    winter = coated(row, cold);
+  return { model: winter ? "old-4" : "old-3", cut: (winter ? (own?.cold ?? "mantle") : own?.cut) ?? "bodice" };
+};
 /** Coat or blouse, what is worn at the neck, trousers or skirt, and the pieces with the number of the hat's colour. */
 export const oldWear = (id: string, row: Row, cold: number, seed: number): Wear => {
-  const own = once[id], hers = !own?.cut, winter = coated(row, cold), [from, to] = hers ? older.shawl : older.muffler, lower = one(hers ? older.gowns : older.lowers, toss(seed, 2)), matched = hers && toss(seed, 6) < older.matched, wraps = hers && !own?.shawled ? 0 : (cold - from) / (to - from);
-  return [matched ? lower : one(hers && !winter ? older.blouses : older.coats, toss(seed, 1)), one(older.wraps, toss(seed, 3)), lower, (own?.hat === false ? 0 : WORN.hat) + (toss(seed, 5) < wraps ? WORN.scarf : 0) + (winter && toss(seed, 7) < older.gloves + cold * 0.4 ? WORN.gloves : 0) + WORN.boots + 16 * Math.floor(toss(seed, 8) * older.hats.length)];
+  const own = once[id],
+    hers = !own?.cut,
+    winter = coated(row, cold),
+    [from, to] = hers ? older.shawl : older.muffler,
+    lower = one(hers ? older.gowns : older.lowers, toss(seed, 2)),
+    matched = hers && toss(seed, 6) < older.matched,
+    wraps = hers && !own?.shawled ? 0 : (cold - from) / (to - from);
+  return [
+    matched ? lower : one(hers && !winter ? older.blouses : older.coats, toss(seed, 1)),
+    one(older.wraps, toss(seed, 3)),
+    lower,
+    (own?.hat === false ? 0 : WORN.hat) +
+      (toss(seed, 5) < wraps ? WORN.scarf : 0) +
+      (winter && toss(seed, 7) < older.gloves + cold * 0.4 ? WORN.gloves : 0) +
+      WORN.boots +
+      16 * Math.floor(toss(seed, 8) * older.hats.length),
+  ];
 };
 /** In the 1890s a man takes his hat off in a house, a woman keeps hers on. */
-export const received = (id: string, [coat, wrap, lower, on]: Wear): Wear => [coat, wrap, lower, once[id]?.cut ? on & ~WORN.hat : on];
+export const received = (id: string, [coat, wrap, lower, on]: Wear): Wear => [
+  coat,
+  wrap,
+  lower,
+  once[id]?.cut ? on & ~WORN.hat : on,
+];
 /** What is left of it under a roof: no gloves, and half of the hats and scarves in a pocket. */
-export const indoors = ([coat, accent, trousers, on]: Wear, seed: number): Wear => [coat, accent, trousers, on & ~(WORN.gloves | (toss(seed, 9) < 0.55 ? WORN.hat : 0) | (toss(seed, 10) < 0.5 ? WORN.scarf : 0))];
+export const indoors = ([coat, accent, trousers, on]: Wear, seed: number): Wear => [
+  coat,
+  accent,
+  trousers,
+  on & ~(WORN.gloves | (toss(seed, 9) < 0.55 ? WORN.hat : 0) | (toss(seed, 10) < 0.5 ? WORN.scarf : 0)),
+];
 /** Swimwear is told by a coat below zero: its colour is that of the trunks, and the accent says whether it reaches the chest. The whole body below the head is painted, so no other model is needed. */
 export const swimsuit = (colour: number, whole: boolean): Wear => [-1 - colour, whole ? 1 : 0, 0, 0];
 /** A T-shirt over what somebody wears anyway, told like swimwear: its colour, whether it has a maple leaf in the other colour, and whether a leaf is painted on both cheeks too. */
-export const tee = (colour: number, leafed: boolean, painted: boolean): Wear => [-1 - colour, 2 + (leafed ? 1 : 0) + (painted ? 2 : 0), 0, 0];
+export const tee = (colour: number, leafed: boolean, painted: boolean): Wear => [
+  -1 - colour,
+  2 + (leafed ? 1 : 0) + (painted ? 2 : 0),
+  0,
+  0,
+];
 /** The suit that he flies in on 1 July, painted over what he wears: white boots, gloves and belt, and a leaf on the chest. */
 export const captain = (colour: number): Wear => [-1 - colour, 7, 0, 0];
-const inks = (list: readonly string[]): string => list.map((c) => `vec3(${[1, 3, 5].map((k) => ((Number.parseInt(c.slice(k, k + 2), 16) / 255) ** 2.2).toFixed(4)).join()})`).join(), LEGS = inks(legs);
+const inks = (list: readonly string[]): string =>
+    list
+      .map(
+        (c) =>
+          `vec3(${[1, 3, 5].map((k) => ((Number.parseInt(c.slice(k, k + 2), 16) / 255) ** 2.2).toFixed(4)).join()})`,
+      )
+      .join(),
+  LEGS = inks(legs);
 /** Added to the pieces somebody wears: 128 for each of the seven steps of an illness, and grey hair. */
-export const ILL = 128, GREY = 1024, /** And one more when the fine face is drawn, so that the old skin under it is not. */ BARE = 2048, /** And one more for whoever sits in a bus or a train, where it is dull. */ ABOARD = 4096;
+export const ILL = 128,
+  GREY = 1024,
+  /** And one more when the fine face is drawn, so that the old skin under it is not. */ BARE = 2048,
+  /** And one more for whoever sits in a bus or a train, where it is dull. */ ABOARD = 4096;
 /** Hair of any colour goes grey and keeps its locks. Loose strands have a sheet of their own; the rest is painted round the face, where it is what is dark outside the oval of eyes and mouth, and not the eyeballs in the lower corner. */
 const AGED = `if (vGarb > 0.03 && vGarb < 0.1 || vGarb > 0.3 && vGarb < 0.5) {
   const vec3 TONES3 = vec3(0.3, 0.59, 0.11); float light = dot(diffuseColor.rgb, TONES3), lock = light / max(0.004, dot(textureLod(map, vMapUv, 4.0).rgb, TONES3)), share = 1.0; vec2 q = vec2((vMapUv.x - 0.6667) * 3.0, vMapUv.y * 2.0);
@@ -50,7 +151,16 @@ const AGED = `if (vGarb > 0.03 && vGarb < 0.1 || vGarb > 0.3 && vGarb < 0.5) {
 }`;
 const AGED_MODEL = "old";
 /** How the hat of this model sits on the brow: 0 a knitted one, 1 one with a brim, 2 a bonnet, 3 the helmet of a skater. As in coats.mjs. */
-export const rimOf = (id: string, model: string): number => (model.includes(AGED_MODEL) ? ((table.olden.people as Record<string, { hat?: string | false } | undefined>)[id]?.hat === "bonnet" ? 2 : 1) : model === "" || model.includes("coat") ? 0 : (table.suits as Record<string, { row: { hat: string | false } } | undefined>)[model]?.row.hat === "helmet" ? 3 : 1);
+export const rimOf = (id: string, model: string): number =>
+  model.includes(AGED_MODEL)
+    ? (table.olden.people as Record<string, { hat?: string | false } | undefined>)[id]?.hat === "bonnet"
+      ? 2
+      : 1
+    : model === "" || model.includes("coat")
+      ? 0
+      : (table.suits as Record<string, { row: { hat: string | false } } | undefined>)[model]?.row.hat === "helmet"
+        ? 3
+        : 1;
 /** In the 1890s the third colour is that of the skirt or the trousers, the second that of what is worn at the neck. */
 const OLDER = `if (uCut > 8.5) { float g = floor(garb + 0.5); if (g == 4.0 || g == 10.0) vDye = dyeOf(wear.z); else if (g == 5.0) vDye = vTwo.rgb; }`;
 /** The fringe of a scarf has the place of loose hair on the sheet, but its garb is -1, so it is lit as cloth. */
@@ -422,7 +532,8 @@ vec3 clothAt(vec2 at) {
 }`;
 /** The library gives all its skin too much orange. Whatever has the hue of skin gets more blue and a little more green, and stays as light as it was: by its hue, so that face, neck and hands change together. Brown eyes have that hue too and keep theirs. */
 export const PALE = `vec3 paler(vec3 c) { float wide = c.r - c.b, hue = (c.g - c.b) / max(wide, 0.0001), much = ${heads.paler.toFixed(3)} * smoothstep(0.02, 0.14, hue) * (1.0 - smoothstep(0.45, 0.7, hue)) * smoothstep(0.25, 0.5, wide / max(c.r, 0.001)); vec3 to = c * exp2(much * vec3(0.0, 0.35, 1.0)); const vec3 L = vec3(0.2126, 0.7152, 0.0722); return to * dot(c, L) / max(dot(to, L), 0.0001); }`;
-const PALER = "bool sees = false;\n#ifdef FINE\nsees = vKind > 1.5;\n#endif\nif (vGarb < 0.5 && !sees) diffuseColor.rgb = paler(diffuseColor.rgb);";
+const PALER =
+  "bool sees = false;\n#ifdef FINE\nsees = vKind > 1.5;\n#endif\nif (vGarb < 0.5 && !sees) diffuseColor.rgb = paler(diffuseColor.rgb);";
 /** The head keeps the right third of the picture, the body the rest. Skin takes the tone of the cheek and the folds of the cloth that was there. */
 const SWIM = `if (vSwim > 7.5 && vGarb < 0.1 && vMapUv.x < 0.6667) {
   float x = vRest.x, y = vRest.y * 1.65, soft1 = fwidth(y) + 0.003, sleeve = (x - 0.21) * 0.72 - (y - 1.43) * 0.69; bool arm1 = x > 0.24 && y > 0.70; vec3 around1 = textureLod(map, vMapUv, 5.0).rgb, dye = vDye; float fold = clamp(dot(diffuseColor.rgb, vec3(0.33)) / max(dot(around1, vec3(0.33)), 0.01), 0.72, 1.2);
@@ -440,23 +551,47 @@ const SWIM = `if (vSwim > 7.5 && vGarb < 0.1 && vMapUv.x < 0.6667) {
   float trunks = smoothstep(0.375 - soft1, 0.375 + soft1, vRest.y) * (1.0 - smoothstep(0.605 - soft1, 0.605 + soft1, vRest.y)), whole = smoothstep(0.505 - soft1, 0.505 + soft1, vRest.y + vRest.x * -0.25) * (1.0 - smoothstep(0.80 - soft1, 0.80 + soft1, vRest.y)) * (1.0 - smoothstep(0.185 - wide1, 0.185 + wide1, vRest.x)), on1 = vSwim > 1.5 ? whole : trunks * (1.0 - smoothstep(0.29, 0.30, vRest.x));
   diffuseColor = vec4(mix(cheek * fold, vDye * (0.7 + 0.3 * fold), on1), 1.0);
 }`;
-const dressed = new Set<{ needsUpdate: boolean }>(), /** The cut of an animal. What is ill in a person is in a horse how dark its legs are, so it always reads that number and no plague changes it. */ HIDE = 8;
+const dressed = new Set<{ needsUpdate: boolean }>(),
+  /** The cut of an animal. What is ill in a person is in a horse how dark its legs are, so it always reads that number and no plague changes it. */ HIDE = 8;
 let plague = false;
 /** From now on somebody may be ill: the paint of the dead goes into every program. Until then nobody pays for it. */
-export const plagued = (): void => { if (!plague) { plague = true; for (const m of dressed) m.needsUpdate = true; } };
+export const plagued = (): void => {
+  if (!plague) {
+    plague = true;
+    for (const m of dressed) m.needsUpdate = true;
+  }
+};
 /** What sets one program for people apart from the next: its cut, and whether there is a plague. */
 export const sewn = (cut: number): string => (cut === HIDE ? `${cut}` : `${cut}${plague}`);
 /** A program knows only the cut it is for. With all two dozen in it, whoever stood close cost the chip four times as much (75 ms a frame against 18 with 80 people at a concert). */
-export const tailored = (s: { vertexShader: string; fragmentShader: string }, cut: number, material: { needsUpdate: boolean }): void => {
+export const tailored = (
+  s: { vertexShader: string; fragmentShader: string },
+  cut: number,
+  material: { needsUpdate: boolean },
+): void => {
   if (cut !== HIDE) dressed.add(material);
   const own = (code: string): string => code.replace("uniform float uCut;", `const float uCut = ${cut.toFixed(1)};`);
   s.vertexShader = own(s.vertexShader);
   s.fragmentShader = own(s.fragmentShader);
-  if (!plague && cut !== HIDE) s.fragmentShader = s.fragmentShader.replace("flat varying float vIll;", "const float vIll = 0.0;");
+  if (!plague && cut !== HIDE)
+    s.fragmentShader = s.fragmentShader.replace("flat varying float vIll;", "const float vIll = 0.0;");
 };
 export const clad = (s: { vertexShader: string; fragmentShader: string }, flat: boolean): void => {
-  s.vertexShader = s.vertexShader.replace("#include <project_vertex>", `#include <project_vertex>\n${OLDER}\n${EYED}\n${HIDDEN}`).replace(/mat3\(pose\) \* (normal|lies)/, "mat3(pose) * combed($1)");
-  if (!flat) s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>\n${PALE}\n${CLOTH}`).replace("#include <uv_pars_fragment>", `#include <uv_pars_fragment>\n${DEAD}`).replace("#include <map_fragment>", "#include <map_fragment>\nif (uCut > 7.5 && uCut < 8.5) diffuseColor.rgb = hideOf(diffuseColor.rgb);\nelse if (vGarb > 0.5) diffuseColor = vec4(clothAt(vMapUv), 1.0);\n" + `${AGED}\n${PALER}\n${DIES}\n${SWIM}`)
-    .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>\n${SHINES}`)
-    .replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>\nif (vGarb > 0.1 && vGarb < 0.5) normal = normalize(vNormal);\nif (vGarb > 0.5) { float quilt = quiltAt(vMapUv); if (quilt >= 0.0) normal = normalize(normal + (viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz * (fract(vMapUv.y * 2.0 / 0.068) - 0.5) * 0.9); }");
+  s.vertexShader = s.vertexShader
+    .replace("#include <project_vertex>", `#include <project_vertex>\n${OLDER}\n${EYED}\n${HIDDEN}`)
+    .replace(/mat3\(pose\) \* (normal|lies)/, "mat3(pose) * combed($1)");
+  if (!flat)
+    s.fragmentShader = s.fragmentShader
+      .replace("#include <common>", `#include <common>\n${PALE}\n${CLOTH}`)
+      .replace("#include <uv_pars_fragment>", `#include <uv_pars_fragment>\n${DEAD}`)
+      .replace(
+        "#include <map_fragment>",
+        "#include <map_fragment>\nif (uCut > 7.5 && uCut < 8.5) diffuseColor.rgb = hideOf(diffuseColor.rgb);\nelse if (vGarb > 0.5) diffuseColor = vec4(clothAt(vMapUv), 1.0);\n" +
+          `${AGED}\n${PALER}\n${DIES}\n${SWIM}`,
+      )
+      .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>\n${SHINES}`)
+      .replace(
+        "#include <normal_fragment_maps>",
+        "#include <normal_fragment_maps>\nif (vGarb > 0.1 && vGarb < 0.5) normal = normalize(vNormal);\nif (vGarb > 0.5) { float quilt = quiltAt(vMapUv); if (quilt >= 0.0) normal = normalize(normal + (viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz * (fract(vMapUv.y * 2.0 / 0.068) - 0.5) * 0.9); }",
+      );
 };

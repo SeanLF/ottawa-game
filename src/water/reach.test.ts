@@ -3,10 +3,18 @@ import { test } from "node:test";
 import type { Point } from "../beach/shore.ts";
 import { beyond, joined, seam, type Shape, sizeOf } from "./reach.ts";
 
-const box = (x0: number, y0: number, x1: number, y1: number): Point[] => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], LINES = [-300, -100, 100, 300];
+const box = (x0: number, y0: number, x1: number, y1: number): Point[] => [
+    [x0, y0],
+    [x1, y0],
+    [x1, y1],
+    [x0, y1],
+  ],
+  LINES = [-300, -100, 100, 300];
 
 test("a river that was cut off at the old edge goes on as one shape, and loses and gains no ground", () => {
-  const known: Shape = [box(-100, -20, 40, 20)], [more, ...none] = beyond([box(-900, -20, 40, 20)], 100, 300), [whole, ...rest] = joined([known, more], LINES);
+  const known: Shape = [box(-100, -20, 40, 20)],
+    [more, ...none] = beyond([box(-900, -20, 40, 20)], 100, 300),
+    [whole, ...rest] = joined([known, more], LINES);
   assert.equal(none.length + rest.length, 0);
   assert.equal(sizeOf(more), 200 * 40);
   assert.equal(sizeOf(whole), sizeOf(known) + sizeOf(more));
@@ -15,7 +23,9 @@ test("a river that was cut off at the old edge goes on as one shape, and loses a
 });
 
 test("the two sides of the old edge may be a few centimetres apart", () => {
-  const known: Shape = [box(-100, -25, 40, 25)], [more] = beyond([box(-900, -20, 40, 20)], 100, 300), all = joined([known, more], LINES);
+  const known: Shape = [box(-100, -25, 40, 25)],
+    [more] = beyond([box(-900, -20, 40, 20)], 100, 300),
+    all = joined([known, more], LINES);
   assert.equal(all.length, 1);
   assert.equal(sizeOf(all[0]), 140 * 50 + 200 * 40);
 });
@@ -34,7 +44,16 @@ test("a lake round the corner of the old square is one shape and not one for eve
 });
 
 test("two arms that a straight cut would tie together along the edge are two shapes", () => {
-  const fork: Point[] = [[0, -50], [250, -50], [250, -30], [90, -30], [90, 30], [250, 30], [250, 50], [0, 50]];
+  const fork: Point[] = [
+    [0, -50],
+    [250, -50],
+    [250, -30],
+    [90, -30],
+    [90, 30],
+    [250, 30],
+    [250, 50],
+    [0, 50],
+  ];
   assert.deepEqual(beyond([fork], 100, 300).map(sizeOf), [150 * 20, 150 * 20]);
 });
 

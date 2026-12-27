@@ -1,4 +1,5 @@
 import fcntl, os, subprocess, sys, time
+
 if sys.argv[1:] in (["npm", "test"], ["npx", "tsc", "--noEmit"]) or sys.argv[1:4] == ["npx", "vite", "build"]:
     os.nice(15)
     os.execvp("taskpolicy", ["taskpolicy", "-c", "utility", *sys.argv[1:]])

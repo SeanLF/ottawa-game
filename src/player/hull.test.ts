@@ -4,7 +4,11 @@ import { offBoxes } from "../room.ts";
 import { hullOf } from "./hull.ts";
 import { rows } from "./move.ts";
 
-const meets = (ride: "truck" | "car" | "bike", ahead: number, aside: number): boolean => hullOf(rows[ride]).some(([nose, wide]) => { const [x, y] = offBoxes([{ x: ahead, y: aside, dx: 1, dy: 0, front: 2.3, rear: -2.3, wide: 1.6 }], nose, 0, wide); return x !== nose || y !== 0; });
+const meets = (ride: "truck" | "car" | "bike", ahead: number, aside: number): boolean =>
+  hullOf(rows[ride]).some(([nose, wide]) => {
+    const [x, y] = offBoxes([{ x: ahead, y: aside, dx: 1, dy: 0, front: 2.3, rear: -2.3, wide: 1.6 }], nose, 0, wide);
+    return x !== nose || y !== 0;
+  });
 test("the corner of a fire truck hits the car beside its middle line, which it used to drive through", () => {
   assert.ok(meets("truck", 5.4, 1.4) && meets("truck", 5.4, -1.4) && meets("truck", 5.8, 0));
   assert.ok(meets("truck", -5.4, 1.2), "its tail too");

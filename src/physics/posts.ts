@@ -14,13 +14,27 @@ export const posts = (R: Engine, world: Rapier.World) => {
     stand: (list: ArrayLike<number>): void => {
       round += 1;
       for (let k = 0; k < list.length; k += POST_ROW) {
-        const [x, y, z, r] = [list[k], list[k + 1], list[k + 2], list[k + 3]], key = `${x.toFixed(2)},${z.toFixed(2)}`, had = all.get(key);
-        if (had) { had.seen = round; continue; }
+        const [x, y, z, r] = [list[k], list[k + 1], list[k + 2], list[k + 3]],
+          key = `${x.toFixed(2)},${z.toFixed(2)}`,
+          had = all.get(key);
+        if (had) {
+          had.seen = round;
+          continue;
+        }
         const body = world.createRigidBody(R.RigidBodyDesc.fixed().setTranslation(x, y + high / 2, z));
-        world.createCollider(R.ColliderDesc.cylinder(high / 2, r).setFriction(grip).setCollisionGroups(POST), body);
+        world.createCollider(
+          R.ColliderDesc.cylinder(high / 2, r)
+            .setFriction(grip)
+            .setCollisionGroups(POST),
+          body,
+        );
         all.set(key, { body, seen: round });
       }
-      for (const [key, { body, seen }] of all) if (seen !== round) { world.removeRigidBody(body); all.delete(key); }
+      for (const [key, { body, seen }] of all)
+        if (seen !== round) {
+          world.removeRigidBody(body);
+          all.delete(key);
+        }
     },
   };
 };

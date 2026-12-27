@@ -26,7 +26,8 @@ test("the maker's number wins over the name", () => {
   assert.equal(padOf("Xbox style pad (Vendor: 057e Product: 2009)").family, "nintendo");
 });
 test("Nintendo swaps the letters, not the places", () => {
-  const face = (f: Family) => (["Bottom", "Right", "Left", "Top"] as const).map((k) => glyphs[f][`Gamepad_FaceButton_${k}`]?.[1]).join("");
+  const face = (f: Family) =>
+    (["Bottom", "Right", "Left", "Top"] as const).map((k) => glyphs[f][`Gamepad_FaceButton_${k}`]?.[1]).join("");
   assert.equal(face("xbox"), "ABXY");
   assert.equal(face("nintendo"), "BAYX");
 });

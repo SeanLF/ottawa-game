@@ -1,13 +1,35 @@
-const SOFT = 0.35, HOLD = 2500, LEAST = 3;
+const SOFT = 0.35,
+  HOLD = 2500,
+  LEAST = 3;
 /** A short cross-fade: the last picture stays on top while the place below it changes, and goes away when the new place is there. */
 export const fade = (view: HTMLCanvasElement, source: HTMLCanvasElement | OffscreenCanvas) => {
-  const over = document.createElement("canvas"), pen = over.getContext("2d");
-  Object.assign(over.style, { position: "fixed", inset: "0", width: "100vw", height: "100dvh", pointerEvents: "none", opacity: "0", visibility: "hidden" });
+  const over = document.createElement("canvas"),
+    pen = over.getContext("2d");
+  Object.assign(over.style, {
+    position: "fixed",
+    inset: "0",
+    width: "100vw",
+    height: "100dvh",
+    pointerEvents: "none",
+    opacity: "0",
+    visibility: "hidden",
+  });
   view.after(over);
-  let move: (() => void) | null = null, ready: (() => boolean) | null = null, since = 0, count = 0;
-  over.addEventListener("transitionend", () => { if (!ready) { over.style.visibility = "hidden"; over.width = over.height = 1; } });
+  let move: (() => void) | null = null,
+    ready: (() => boolean) | null = null,
+    since = 0,
+    count = 0;
+  over.addEventListener("transitionend", () => {
+    if (!ready) {
+      over.style.visibility = "hidden";
+      over.width = over.height = 1;
+    }
+  });
   return {
-    to: (go: () => void, there: () => boolean): void => { move = go; ready = there; },
+    to: (go: () => void, there: () => boolean): void => {
+      move = go;
+      ready = there;
+    },
     busy: () => move !== null || ready !== null,
     /** Call this right after a frame is drawn, while its picture can still be read. */
     drawn: (now: number): void => {

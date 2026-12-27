@@ -25,6 +25,7 @@ LENSES = {"gopro": LENS, **{f"flat {f}": f for f in (0.5, 0.62, 0.75, 0.9)}}
 
 def shots():
     from land import MX, MY, to
+
     out = []
     for part in ("database", "query"):
         with open(META / f"{part}-seq_info.csv") as f:
@@ -36,7 +37,19 @@ def shots():
                 x, y = to.transform(float(r["lon"]), float(r["lat"]))
                 far = math.dist((x - MX, y - MY), PARLIAMENT)
                 if far < REACH:
-                    out.append({"credit": f"Mapillary {r['key']}, CC BY-SA", "key": r["key"], "file": f"train_val/ottawa/{part}/images/{r['key']}.jpg", "x": x - MX, "y": y - MY, "look": math.radians(90 - float(r["ca"])), "seq": seq[r["key"]] + r["captured_at"], "far": far, "snow": r["captured_at"][5:7] in ("12", "01", "02", "03")})
+                    out.append(
+                        {
+                            "credit": f"Mapillary {r['key']}, CC BY-SA",
+                            "key": r["key"],
+                            "file": f"train_val/ottawa/{part}/images/{r['key']}.jpg",
+                            "x": x - MX,
+                            "y": y - MY,
+                            "look": math.radians(90 - float(r["ca"])),
+                            "seq": seq[r["key"]] + r["captured_at"],
+                            "far": far,
+                            "snow": r["captured_at"][5:7] in ("12", "01", "02", "03"),
+                        }
+                    )
     listed = RUNS / "commons_pages.json"
     for k, p in json.loads(listed.read_text()).items() if listed.exists() else []:
         glass = str((p or {}).get("exif", {}).get("FocalLengthIn35mmFilm", ""))
@@ -47,7 +60,18 @@ def shots():
         far = math.dist((x - MX, y - MY), PARLIAMENT)
         if far < REACH:
             many = "Mapillary" in p["title"]
-            row = {"credit": f"{p['artist'].strip()}, {p['license']}, Wikimedia Commons {p['title'][5:]}", "key": f"c{k}", "file": "", "x": x - MX, "y": y - MY, "look": None if p["heading"] is None else math.radians(90 - p["heading"]), "seq": p["title"][5:48] if many else f"c{k}", "far": far, "snow": not many and any(str(p["date"])[4:8] == f"-{m}-" for m in ("12", "01", "02", "03")), "title": p["title"][5:]}
+            row = {
+                "credit": f"{p['artist'].strip()}, {p['license']}, Wikimedia Commons {p['title'][5:]}",
+                "key": f"c{k}",
+                "file": "",
+                "x": x - MX,
+                "y": y - MY,
+                "look": None if p["heading"] is None else math.radians(90 - p["heading"]),
+                "seq": p["title"][5:48] if many else f"c{k}",
+                "far": far,
+                "snow": not many and any(str(p["date"])[4:8] == f"-{m}-" for m in ("12", "01", "02", "03")),
+                "title": p["title"][5:],
+            }
             if row["look"] is None:
                 row["lens"] = glass / 43.27 * math.hypot(p["w"], p["h"]) / max(p["w"], p["h"])
             out.append(row)
@@ -56,6 +80,7 @@ def shots():
 
 def fetch(rows):
     from remotezip import RemoteZip
+
     PHOTOS.mkdir(parents=True, exist_ok=True)
     todo = [r for r in rows if not (PHOTOS / f"{r['key']}.jpg").exists()]
     for r in todo:
@@ -70,6 +95,7 @@ def fetch(rows):
                     tmp = PHOTOS / f"{r['key']}.part"
                     tmp.write_bytes(z.read(r["file"]))
                     os.replace(tmp, tmp.with_suffix(".jpg"))
+
     with ThreadPoolExecutor(4) as pool:
         list(pool.map(some, [todo[i::4] for i in range(4)]))
 
@@ -79,6 +105,7 @@ def label(keys):
     import torch
     from PIL import Image
     from transformers import SegformerForSemanticSegmentation
+
     net = SegformerForSemanticSegmentation.from_pretrained(NET, dtype=torch.float16).to("mps").eval()
     mean, std = (torch.tensor(v, device="mps").view(1, 3, 1, 1) for v in ([0.485, 0.456, 0.406], [0.229, 0.224, 0.225]))
     WORK.mkdir(parents=True, exist_ok=True)
@@ -87,10 +114,18 @@ def label(keys):
             out = WORK / f"{key}.png"
             if out.exists() or not (PHOTOS / f"{key}.jpg").exists():
                 continue
-            x = torch.from_numpy(np.asarray(Image.open(PHOTOS / f"{key}.jpg").convert("RGB")).copy()).permute(2, 0, 1)[None].to("mps").float() / 255
+            x = (
+                torch.from_numpy(np.asarray(Image.open(PHOTOS / f"{key}.jpg").convert("RGB")).copy())
+                .permute(2, 0, 1)[None]
+                .to("mps")
+                .float()
+                / 255
+            )
             h, w = x.shape[2:]
             size = (768, round(768 * w / h / 32) * 32) if w >= h else (round(768 * h / w / 32) * 32, 768)
-            y = net(pixel_values=torch.nn.functional.interpolate((x - mean) / std, size, mode="bicubic").half()).logits.float()
+            y = net(
+                pixel_values=torch.nn.functional.interpolate((x - mean) / std, size, mode="bicubic").half()
+            ).logits.float()
             k = torch.nn.functional.interpolate(y, (h, w), mode="bilinear").argmax(1)[0].to(torch.uint8).cpu().numpy()
             tmp = WORK / f"{key}.tmp.png"
             Image.fromarray(k).save(tmp)
@@ -101,6 +136,7 @@ def town():
     f = WORK / "walls.npz"
     if not f.exists():
         import tile
+
         WORK.mkdir(parents=True, exist_ok=True)
         F, own, n = [], [], math.ceil((REACH + 200) / 128)
         for i in range(-n, n + 1):
@@ -115,7 +151,7 @@ def town():
 
 
 def rays(w, h, lens, step):
-    v, u = np.mgrid[step // 2:h:step, step // 2:w:step]
+    v, u = np.mgrid[step // 2 : h : step, step // 2 : w : step]
     side = max(w, h)
     if isinstance(lens, tuple):
         a, b = (u - w / 2) / (lens[0] * side), (v - h / 2) / (lens[1] * side)
@@ -141,10 +177,13 @@ def turn(d, pitch):
 class Town:
     def __init__(self):
         from land import CHUNK, PAD, heights
+
         self.F, self.own = town()
         self.mid = (self.F[:, :2] + self.F[:, 2:4]) / 2
         self.half = np.linalg.norm(self.F[:, 2:4] - self.F[:, :2], axis=1) / 2
-        self.ground = lambda x, y: float(heights(math.floor(x / CHUNK), math.floor(y / CHUNK))[0][int(y % CHUNK) + PAD, int(x % CHUNK) + PAD])
+        self.ground = lambda x, y: float(
+            heights(math.floor(x / CHUNK), math.floor(y / CHUNK))[0][int(y % CHUNK) + PAD, int(x % CHUNK) + PAD]
+        )
         self.way = np.stack([np.cos(np.arange(RAYS) * 2 * np.pi / RAYS), np.sin(np.arange(RAYS) * 2 * np.pi / RAYS)], 1)
 
     def around(self, x, y, z):
@@ -165,8 +204,19 @@ class Town:
         far = np.take_along_axis(t, near, 1)
         top = np.where(np.isfinite(far), np.arctan2(F[near, 5] - z, np.where(np.isfinite(far), far, 1)), -2)
         rise = np.maximum.accumulate(top, 1)
-        slope = np.abs((e[near] * np.stack([-self.way[:, 1], self.way[:, 0]], 1)[:, None]).sum(2)) / np.maximum(np.linalg.norm(e[near], axis=2), 1e-6)
-        return {"rise": rise, "far": far, "id": self.own[pick][near], "slope": slope, "sky": rise[:, -1], "floor": np.where(np.isfinite(far[:, 0]), np.arctan2(-1.5, np.where(np.isfinite(far[:, 0]), far[:, 0], 1)), 0.0)}
+        slope = np.abs((e[near] * np.stack([-self.way[:, 1], self.way[:, 0]], 1)[:, None]).sum(2)) / np.maximum(
+            np.linalg.norm(e[near], axis=2), 1e-6
+        )
+        return {
+            "rise": rise,
+            "far": far,
+            "id": self.own[pick][near],
+            "slope": slope,
+            "sky": rise[:, -1],
+            "floor": np.where(
+                np.isfinite(far[:, 0]), np.arctan2(-1.5, np.where(np.isfinite(far[:, 0]), far[:, 0], 1)), 0.0
+            ),
+        }
 
 
 def agree(view, az, el, kind, looks):
@@ -190,7 +240,10 @@ def kinds(what):
 
 def night(key):
     from PIL import Image
-    sky = np.asarray(Image.open(PHOTOS / f"{key}.jpg").convert("RGB"))[np.asarray(Image.open(WORK / f"{key}.png")) == 10]
+
+    sky = np.asarray(Image.open(PHOTOS / f"{key}.jpg").convert("RGB"))[
+        np.asarray(Image.open(WORK / f"{key}.png")) == 10
+    ]
     if len(sky) < 500:
         return False
     m = np.median(sky, 0)
@@ -199,6 +252,7 @@ def night(key):
 
 def solve(world, r, lens, quick=False):
     from PIL import Image
+
     what = np.asarray(Image.open(WORK / f"{r['key']}.png"))
     h, w = what.shape
     u, v, d = rays(w, h, lens, max(1, round(10 * w / 640)))
@@ -210,7 +264,11 @@ def solve(world, r, lens, quick=False):
     if len(kind) < 300 or (kind == 0).sum() < 120 or not (sky or (kind == 2).sum() >= 200 and not quick):
         return None
     best = (-1,)
-    spots = [(0.0, 0.0)] if quick else [(0.0, 0.0), (3, 0), (-3, 0), (0, 3), (0, -3), (2.5, 2.5), (2.5, -2.5), (-2.5, 2.5), (-2.5, -2.5)]
+    spots = (
+        [(0.0, 0.0)]
+        if quick
+        else [(0.0, 0.0), (3, 0), (-3, 0), (0, 3), (0, -3), (2.5, 2.5), (2.5, -2.5), (-2.5, 2.5), (-2.5, -2.5)]
+    )
     first = None
     for dx, dy in spots:
         x, y = r["x"] + dx, r["y"] + dy
@@ -218,7 +276,11 @@ def solve(world, r, lens, quick=False):
         view = world.around(x, y, z)
         if view is None:
             continue
-        looks = np.radians(np.arange(-28, 29, 2) if sky else np.arange(-8, 9, 2)) + r["look"] if first is None else np.radians(np.arange(-6, 6.1, 1)) + first[1]
+        looks = (
+            np.radians(np.arange(-28, 29, 2) if sky else np.arange(-8, 9, 2)) + r["look"]
+            if first is None
+            else np.radians(np.arange(-6, 6.1, 1)) + first[1]
+        )
         for pitch in np.radians(np.arange(-10, 26, 3)) if first is None else first[2] + np.radians([-2, -1, 0, 1, 2]):
             az, el = turn(d, pitch)
             s = agree(view, az, el, kind, looks) - 0.004 * math.hypot(dx, dy)
@@ -240,6 +302,7 @@ def inside(view):
 
 def scan(world, r, reach=12, best=6):
     from PIL import Image
+
     what = np.asarray(Image.open(WORK / f"{r['key']}.png"))
     h, w = what.shape
     u, v, d = rays(w, h, r["lens"], max(1, round(max(h, w) / 56)))
@@ -267,15 +330,28 @@ def scan(world, r, reach=12, best=6):
             if all(abs((f[1] - g[1] + math.pi) % (2 * math.pi) - math.pi) > wide for g in out):
                 out.append(f)
         return out
+
     for dx in range(-reach, reach + 1, 4):
         for dy in range(-reach, reach + 1, 4):
             if math.hypot(dx, dy) <= reach * 1.1:
-                look_from(r["x"] + dx, r["y"] + dy, np.radians(np.arange(0, 360, 3)), np.radians(np.arange(-4, 29, 4)), math.hypot(dx, dy))
+                look_from(
+                    r["x"] + dx,
+                    r["y"] + dy,
+                    np.radians(np.arange(0, 360, 3)),
+                    np.radians(np.arange(-4, 29, 4)),
+                    math.hypot(dx, dy),
+                )
     first, found = apart(found, math.radians(12))[:best], []
     for _, look, pitch, x, y, _ in first:
         for dx in (-2, 0, 2):
             for dy in (-2, 0, 2):
-                look_from(x + dx, y + dy, look + np.radians(np.arange(-4, 5)), pitch + np.radians([-2, -1, 0, 1, 2]), math.dist((x + dx, y + dy), (r["x"], r["y"])))
+                look_from(
+                    x + dx,
+                    y + dy,
+                    look + np.radians(np.arange(-4, 5)),
+                    pitch + np.radians([-2, -1, 0, 1, 2]),
+                    math.dist((x + dx, y + dy), (r["x"], r["y"])),
+                )
     return [(*f, True) for f in apart(found, math.radians(12))[:best]]
 
 
@@ -287,6 +363,7 @@ def straight(rgb):
 def read(world, r, lens, pose):
     from PIL import Image
     from scipy.ndimage import binary_erosion
+
     score, look, pitch, x, y, z, sky = pose
     if night(r["key"]):
         return []
@@ -329,18 +406,48 @@ def read(world, r, lens, pose):
         if len(c) < 100:
             continue
         rows, cols = np.where(area & solid)
-        box = [int(u[0, cols.min()]) - 2, int(v[rows.min(), 0]) - 2, int(u[0, cols.max()]) + 3, int(v[rows.max(), 0]) + 3]
+        box = [
+            int(u[0, cols.min()]) - 2,
+            int(v[rows.min(), 0]) - 2,
+            int(u[0, cols.max()]) + 3,
+            int(v[rows.max(), 0]) + 3,
+        ]
         open_share = n / max(1, int(inner.sum()))
         edge = float(np.mean([box[0] <= 4, box[2] >= w - 4, box[1] <= 4]))
-        out.append({"own": int(o), "n": n, "far": float(far[good].mean()), "slope": float(slope[good].mean()), "c": c[np.linspace(0, len(c) - 1, min(len(c), 1500)).astype(int)], "light": sure_light, "score": score, "base": base, "house": np.median(colour[solid], 0), "seq": r["seq"], "snow": r["snow"],
-                    "key": r["key"], "box": box, "worth": n * min(1, (box[3] - box[1]) / (0.6 * (box[2] - box[0]))) * open_share ** 2 * float(slope[good].mean()) * (1 - 0.35 * edge)})
+        out.append(
+            {
+                "own": int(o),
+                "n": n,
+                "far": float(far[good].mean()),
+                "slope": float(slope[good].mean()),
+                "c": c[np.linspace(0, len(c) - 1, min(len(c), 1500)).astype(int)],
+                "light": sure_light,
+                "score": score,
+                "base": base,
+                "house": np.median(colour[solid], 0),
+                "seq": r["seq"],
+                "snow": r["snow"],
+                "key": r["key"],
+                "box": box,
+                "worth": n
+                * min(1, (box[3] - box[1]) / (0.6 * (box[2] - box[0])))
+                * open_share**2
+                * float(slope[good].mean())
+                * (1 - 0.35 * edge),
+            }
+        )
     return out
 
 
 def groups(c):
     from scipy.cluster.vq import kmeans2
+
     lum = c.mean(1)
-    f = np.c_[np.log(lum.clip(1e-3)) * 0.8, 1.6 * np.log((c[:, 0] / c[:, 1].clip(1e-4)).clip(0.2, 5)), 1.6 * np.log((c[:, 2] / c[:, 1].clip(1e-4)).clip(0.2, 5))]
+    f = np.c_[
+        np.log(lum.clip(1e-3)) * 0.8,
+        1.6 * np.log((c[:, 0] / c[:, 1].clip(1e-4)).clip(0.2, 5)),
+        1.6 * np.log((c[:, 2] / c[:, 1].clip(1e-4)).clip(0.2, 5)),
+    ]
     mid, tag = kmeans2(f, 4, seed=1, minit="++")
     out = []
     for k in range(4):
@@ -373,7 +480,11 @@ def middle(v, w):
 
 
 def lab(c):
-    x = np.clip(c, 1e-4, 2) @ np.array([[.4124, .2126, .0193], [.3576, .7152, .1192], [.1805, .0722, .9505]]) / np.array([.9505, 1, 1.089])
+    x = (
+        np.clip(c, 1e-4, 2)
+        @ np.array([[0.4124, 0.2126, 0.0193], [0.3576, 0.7152, 0.1192], [0.1805, 0.0722, 0.9505]])
+        / np.array([0.9505, 1, 1.089])
+    )
     f = np.cbrt(x)
     return np.stack([116 * f[..., 1] - 16, 500 * (f[..., 0] - f[..., 1]), 200 * (f[..., 1] - f[..., 2])], -1)
 
@@ -383,13 +494,22 @@ def told(ones):
     for o in ones:
         raw = o["c"] * o["base"]
         wall, trim, glass = judge(o | {"c": raw / (o["house"] / o["house"].mean()) ** 0.6})
-        seen.append((wall / wall.mean(), trim / trim.mean(), trim.mean() / wall.mean(), glass, float(np.median(o["c"], 0).mean())))
+        seen.append(
+            (
+                wall / wall.mean(),
+                trim / trim.mean(),
+                trim.mean() / wall.mean(),
+                glass,
+                float(np.median(o["c"], 0).mean()),
+            )
+        )
     w = np.array([min(o["n"], 4000) ** 0.5 * o["light"] * o["slope"] for o in ones])
     return [middle([s[k] if k < 2 else [s[k]] for s in seen], w) for k in range(5)]
 
 
 def write(found):
     from PIL import Image
+
     by = collections.defaultdict(list)
     for one in found:
         if not one["snow"]:
@@ -409,10 +529,17 @@ def write(found):
             apart = [np.linalg.norm(hue(a[0]) - hue(b[0])) for i, a in enumerate(each) for b in each[:i]]
             sure = 0.95 * math.exp(-float(np.median(apart)) / 9)
         else:
-            sure = 0.4 * (1 - 0.6 ** many)
+            sure = 0.4 * (1 - 0.6**many)
         sure *= 1 if close else 0.5
         wall, trim, glass = wall / wall.mean() * light, trim / trim.mean() * light * step.clip(0.5, 2), float(glass[0])
-        ready[own] = {"wall": wall, "trim": trim, "glass": glass, "photos": many, "runs": len(each), "sure": round(float(sure), 2)}
+        ready[own] = {
+            "wall": wall,
+            "trim": trim,
+            "glass": glass,
+            "photos": many,
+            "runs": len(each),
+            "sure": round(float(sure), 2),
+        }
     if not ready:
         return 0, 0
     sound = [r["wall"].mean() for r in ready.values() if r["sure"] >= 0.5] or [r["wall"].mean() for r in ready.values()]
@@ -420,7 +547,9 @@ def write(found):
     light = {own: r["wall"].mean() for own, r in ready.items()}
     for own, r in ready.items():
         for part in ("wall", "trim"):
-            r[part] = [round(float(v), 3) for v in (r[part] * scale * (light[own] * scale / 0.30) ** -0.6).clip(0.02, 0.8)]
+            r[part] = [
+                round(float(v), 3) for v in (r[part] * scale * (light[own] * scale / 0.30) ** -0.6).clip(0.02, 0.8)
+            ]
         r["glass"] = round(r["glass"], 2)
     tmp = WORK / "looks.tmp"
     tmp.write_text(json.dumps({str(k): v for k, v in sorted(ready.items(), key=lambda e: -e[1]["sure"])}))
@@ -455,7 +584,15 @@ def work(rows):
                 choice[r["seq"]] = max(marks, key=lambda n: np.mean(marks[n]))
             lens = LENSES[choice[r["seq"]]]
             pose = solve(world, r, lens)
-            out.append((r["key"], r["seq"], choice[r["seq"]], pose, read(world, r, lens, pose) if pose and pose[0] >= GOOD else []))
+            out.append(
+                (
+                    r["key"],
+                    r["seq"],
+                    choice[r["seq"]],
+                    pose,
+                    read(world, r, lens, pose) if pose and pose[0] >= GOOD else [],
+                )
+            )
         except Exception as e:
             out.append((r["key"], r["seq"], "failed " + repr(e)[:100], None, []))
     return out
@@ -473,7 +610,7 @@ if __name__ == "__main__":
     found, log, size = [], [], 400
     with alone(1) as gpu, alone(2) as cpu:
         for a in range(0, len(rows), size):
-            some = rows[a:a + size]
+            some = rows[a : a + size]
             fetch(some)
             gpu.submit(label, [r["key"] for r in some]).result()
             by = collections.defaultdict(list)
@@ -484,11 +621,18 @@ if __name__ == "__main__":
                 min(halves, key=len).extend(g)
             for out in cpu.map(work, halves):
                 for key, seq, lens, pose, seen in out:
-                    log.append({"key": key, "seq": seq, "lens": lens, "pose": pose} if not isinstance(pose, list) else {"key": key, "seq": seq, "lens": lens, "pose": pose[0] if pose else None, "tries": pose})
+                    log.append(
+                        {"key": key, "seq": seq, "lens": lens, "pose": pose}
+                        if not isinstance(pose, list)
+                        else {"key": key, "seq": seq, "lens": lens, "pose": pose[0] if pose else None, "tries": pose}
+                    )
                     found += seen
             (WORK / f"poses{tag}.json").write_text(json.dumps(log))
             (WORK / f"found{tag}.pkl").write_bytes(pickle.dumps(found))
             other = WORK / ("found.pkl" if tag else "foundcommons.pkl")
             n, sure = write(found + (pickle.loads(other.read_bytes()) if other.exists() else []))
             scores = [p["pose"][0] for p in log if p["pose"]]
-            print(f"{a + len(some)} of {len(rows)} photos, {len(scores)} solved, {sum(s >= GOOD for s in scores)} good, {n} buildings, {sure} sure, {time.time() - t:.0f} s", flush=True)
+            print(
+                f"{a + len(some)} of {len(rows)} photos, {len(scores)} solved, {sum(s >= GOOD for s in scores)} good, {n} buildings, {sure} sure, {time.time() - t:.0f} s",
+                flush=True,
+            )

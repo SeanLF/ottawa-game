@@ -3,7 +3,9 @@ import intro from "../src/chrome/intro.json" with { type: "json" };
 
 /** The page about privacy, for whoever wants to read it without the game. Its text is that of the page About, so there is one to keep right. */
 const french = (says: string): string => (book as Record<string, string>)[says] ?? says;
-const safe = (says: string): string => says.replace(/&/g, "&amp;").replace(/</g, "&lt;"), part = (lang: string, says: (s: string) => string): string => `<section lang="${lang}"><h1>${safe(says("Privacy"))}</h1>${intro.privacy.map((s) => `<h2>${safe(says(s.title))}</h2>${s.says.map((l) => `<p>${safe(says(l)).replace(/https:\/\/[^\s,]+/g, (to) => `<a href="${to}">${to.slice(8)}</a>`)}</p>`).join("")}`).join("")}</section>`;
+const safe = (says: string): string => says.replace(/&/g, "&amp;").replace(/</g, "&lt;"),
+  part = (lang: string, says: (s: string) => string): string =>
+    `<section lang="${lang}"><h1>${safe(says("Privacy"))}</h1>${intro.privacy.map((s) => `<h2>${safe(says(s.title))}</h2>${s.says.map((l) => `<p>${safe(says(l)).replace(/https:\/\/[^\s,]+/g, (to) => `<a href="${to}">${to.slice(8)}</a>`)}</p>`).join("")}`).join("")}</section>`;
 export const privacyPage = (): string => `<!doctype html>
 <html lang="en">
 <meta charset="utf-8">

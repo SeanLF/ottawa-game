@@ -15,8 +15,14 @@ test("whatever rolls is told apart by what it is, in both times", () => {
 });
 test("only the nearest are heard, the nearest first", () => {
   const all = [30, 5, 60, 12, 20].map((x) => ({ x, y: 0 }));
-  assert.deepEqual(nearest(all, 0, 0, 3, 45).map(({ x }) => x), [5, 12, 20]);
-  assert.deepEqual(nearest(all, 0, 0, 9, 25).map(({ x }) => x), [5, 12, 20]);
+  assert.deepEqual(
+    nearest(all, 0, 0, 3, 45).map(({ x }) => x),
+    [5, 12, 20],
+  );
+  assert.deepEqual(
+    nearest(all, 0, 0, 9, 25).map(({ x }) => x),
+    [5, 12, 20],
+  );
 });
 test("a car sounds higher while it comes and lower when it goes", () => {
   assert.ok(doppler(at, { x: 20, y: 0 }) > 1.02 && doppler(at, { x: -20, y: 0 }) < 0.98);
