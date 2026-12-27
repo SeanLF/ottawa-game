@@ -47,7 +47,7 @@ Cities differ in a rules file, never in a second generator: houses, furniture, p
 
 ## Known results
 
-- Standard three.js materials beat our shader hooks (main thread plus GPU, Mac, 25 blocks: 3.35 to 1.39 ms). Sean decided 27 December 2026: move to WebGPU. New shader work is TSL nodes, first from three.js (`three/addons/tsl`), then a public library, then our own. No new GLSL.
+- Standard three.js materials beat our shader hooks (main thread plus GPU, Mac, 25 blocks: 3.35 to 1.39 ms). Sean decided 27 December 2026: move to WebGPU. New shader work is TSL nodes, first from three.js (`three/addons/tsl`), then a public library, then our own. No new GLSL. Old shaders are thrown away, not converted: game rules, data and models stay, looks are rebuilt from standard node materials and three.js blocks, and an effect without a new block is absent until it has one.
 - Fewer triangles did not speed up the East Block; its picture per pixel cost as much.
 
 ## Conflict zones
