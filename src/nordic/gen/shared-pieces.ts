@@ -89,7 +89,7 @@ export function clockPost() {
       [0.15, 3.2],
       [0.08, 3.26],
     ],
-    12,
+    24,
   );
   mesh.block(iron, green, KIT, [-0.46, 0.46], [3.5, 4.42], [-0.46, 0.46], 0.04);
   mesh.lathe(
@@ -105,7 +105,7 @@ export function clockPost() {
       [0.03, 0.8],
       [0, 0.82],
     ],
-    12,
+    24,
   );
   mesh.lathe(
     "brass",
@@ -137,7 +137,7 @@ export function clockPost() {
     hand(0.95, -0.08, 0.31, 0.015);
     for (let k = 0; k < 12; k++) hand((k / 12) * 2 * Math.PI, 0.31, 0.36, k % 3 ? 0.007 : 0.013);
   }
-  return mesh;
+  return mesh.smoothed(35);
 }
 export function climbingStones() {
   const mesh = new Mesh();

@@ -87,8 +87,8 @@ export function ventPipe(high: number) {
     [0.043, high],
     [0.043, high - 0.2],
   ];
-  mesh.lathe(tin, WHITE, KIT, [0, 0, 0], profile, 12);
-  return mesh;
+  mesh.lathe(tin, WHITE, KIT, [0, 0, 0], profile, 24);
+  return mesh.smoothed(35);
 }
 export function ventCap() {
   const mesh = new Mesh();
@@ -104,7 +104,7 @@ export function ventCap() {
       [0.12, 0.1],
       [0.11, 0.62],
     ],
-    14,
+    24,
   );
   mesh.lathe(
     tin,
@@ -115,7 +115,7 @@ export function ventCap() {
       [0.11, 0.62],
       [0.001, 0.62],
     ],
-    14,
+    24,
   );
   mesh.lathe(
     tin,
@@ -129,10 +129,10 @@ export function ventCap() {
       [0.03, 0.85],
       [0.001, 0.85],
     ],
-    14,
+    24,
   );
   for (const frame of quarters) mesh.block(tin, WHITE, frame, [-0.012, 0.012], [0.55, 0.74], [0.108, 0.114], 0.001);
-  return mesh;
+  return mesh.smoothed(35);
 }
 export function turbine() {
   const mesh = new Mesh();
@@ -151,7 +151,7 @@ export function turbine() {
       [0.19, 0.33],
       [0.001, 0.33],
     ],
-    16,
+    24,
   );
   const ribs: Spot[] = [
     [0.17, 0.33],
@@ -185,9 +185,9 @@ export function turbine() {
       [0.13, 0.68],
       [0.001, 0.71],
     ],
-    16,
+    24,
   );
-  return mesh;
+  return mesh.smoothed(35);
 }
 export function fan() {
   const mesh = new Mesh();
@@ -204,7 +204,7 @@ export function fan() {
     [0.14, 0.89],
     [0.001, 0.89],
   ];
-  mesh.lathe(tin, WHITE, KIT, [0, 0, 0], profile, 20);
+  mesh.lathe(tin, WHITE, KIT, [0, 0, 0], profile, 24);
   return mesh.smoothed(50);
 }
 export function skylight() {
@@ -290,7 +290,7 @@ export function unit() {
         [0.38, 0.09],
         [0.38, 0.01],
       ],
-      20,
+      24,
     );
     mesh.lathe(
       tin,
@@ -301,7 +301,7 @@ export function unit() {
         [0.38, 0],
         [0.001, 0],
       ],
-      20,
+      24,
     );
     for (const r of [0.12, 0.24, 0.35])
       mesh.lathe(
@@ -314,7 +314,7 @@ export function unit() {
           [r, 0.006],
           [r - 0.006, 0],
         ],
-        20,
+        24,
       );
     for (const frame of quarters.slice(0, 2))
       mesh.box("iron", WHITE, { ...frame, at: inFrame(KIT, u, 1.284, 0) }, [-0.4, 0.4], [0, 0.006], [-0.008, 0.008]);
@@ -328,10 +328,10 @@ export function unit() {
         [0.08, 0.05],
         [0.001, 0.055],
       ],
-      10,
+      24,
     );
   }
-  return mesh;
+  return mesh.smoothed(35);
 }
 export function gasPipe() {
   const mesh = new Mesh();
@@ -585,7 +585,7 @@ export function duct() {
       [0.17, 2.2],
       [0.17, 1.9],
     ],
-    16,
+    24,
   );
   mesh.lathe(
     zinc,
@@ -598,7 +598,7 @@ export function duct() {
       [0.33, 2.33],
       [0.001, 2.52],
     ],
-    16,
+    24,
   );
   for (const frame of quarters)
     mesh.box("iron", WHITE, { ...frame, at: inFrame(KIT, ...at) }, [-0.012, 0.012], [2.1, 2.36], [0.2, 0.206]);
@@ -799,7 +799,7 @@ export function tank() {
       [0.08, 0.52],
       [0.001, 0.54],
     ],
-    20,
+    24,
   );
-  return mesh;
+  return mesh.smoothed(35);
 }

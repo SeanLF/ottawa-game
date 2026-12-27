@@ -35,22 +35,6 @@ export interface Built {
   ms: number;
 }
 
-const normals = (at: Float32Array): Int8Array<ArrayBuffer> => {
-  const out = new Int8Array((at.length / 3) * 4);
-  for (let k = 0; k < at.length; k += 9) {
-    const ex = at[k + 3] - at[k],
-      ey = at[k + 4] - at[k + 1],
-      ez = at[k + 5] - at[k + 2],
-      fx = at[k + 6] - at[k],
-      fy = at[k + 7] - at[k + 1],
-      fz = at[k + 8] - at[k + 2],
-      n = [ey * fz - ez * fy, ez * fx - ex * fz, ex * fy - ey * fx],
-      l = Math.hypot(...n) || 1;
-    for (let j = 0; j < 3; j += 1)
-      for (let q = 0; q < 3; q += 1) out[(k / 3 + j) * 4 + q] = Math.round((n[q] / l) * 127);
-  }
-  return out;
-};
 const nameOf = (x: number, y: number): string => `${Math.floor(x / place.chunk)},${Math.floor(y / place.chunk)}`;
 const originOf = (chunk: string): [number, number] => {
   const [i, j] = chunk.split(",").map(Number);
@@ -113,7 +97,14 @@ self.addEventListener("message", ({ data: { key, turn, sites } }: MessageEvent<A
   const parts = [...soups].flatMap(([chunk, both]) =>
     ([true, false] as const).flatMap((near) =>
       Object.entries(both[near ? "near" : "far"]).map(([skin, s]): Part => {
-        const at = new Float32Array(s.at);
+        const at = new Float32Array(s.at),
+          normal = new Int8Array((s.at.length / 3) * 4);
+        for (let k = 0; k < s.normal.length; k += 3) {
+          const i = (k / 3) * 4;
+          normal[i] = Math.round(s.normal[k] * 127);
+          normal[i + 1] = Math.round(s.normal[k + 1] * 127);
+          normal[i + 2] = Math.round(s.normal[k + 2] * 127);
+        }
         return {
           chunk,
           near,
@@ -121,7 +112,7 @@ self.addEventListener("message", ({ data: { key, turn, sites } }: MessageEvent<A
           at,
           tint: Uint16Array.from(s.tint, (v) => v * 65535),
           uv: new Float32Array(s.uv),
-          normal: normals(at),
+          normal,
         };
       }),
     ),

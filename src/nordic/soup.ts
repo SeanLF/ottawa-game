@@ -12,7 +12,7 @@ import { type Dressed, pieces } from "./street.ts";
 
 export type Skin =
   "brick" | "ashlar" | "rubble" | "render" | "boards" | "slate" | "seam" | "paint" | "glass" | "lit" | "shop" | "glow";
-export type Soup = Partial<Record<Skin, { at: number[]; tint: number[]; uv: number[] }>>;
+export type Soup = Partial<Record<Skin, { at: number[]; tint: number[]; uv: number[]; normal: number[] }>>;
 type Three = readonly [number, number, number];
 const LAID: Partial<Record<string, readonly [skin: Skin, across: number, up: number]>> = {
   brick_red: ["brick", 0.92, 0.9],
@@ -51,7 +51,13 @@ const ramp = (from: number, to: number, v: number): number => {
 interface Corner {
   p: Three;
   c: Three;
+  n: Three;
 }
+const unit = ([x, y, z]: Three): Three => {
+  const l = Math.hypot(x, y, z) || 1;
+  return [x / l, y / l, z / l];
+};
+const dot = (a: Three, b: Three): number => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const split = (tri: Corner[], y: number): Corner[][] => {
   const above = tri.filter((v) => v.p[1] > y + 1e-4).length,
     below = tri.filter((v) => v.p[1] < y - 1e-4).length;
@@ -64,7 +70,11 @@ const split = (tri: Corner[], y: number): Corner[][] => {
     (up ? top : low).push(v);
     if (up === w.p[1] >= y) return;
     const t = (y - v.p[1]) / (w.p[1] - v.p[1]),
-      mid: Corner = { p: [v.p[0] + (w.p[0] - v.p[0]) * t, y, v.p[2] + (w.p[2] - v.p[2]) * t], c: v.c };
+      mid: Corner = {
+        p: [v.p[0] + (w.p[0] - v.p[0]) * t, y, v.p[2] + (w.p[2] - v.p[2]) * t],
+        c: v.c,
+        n: [v.n[0] + (w.n[0] - v.n[0]) * t, v.n[1] + (w.n[1] - v.n[1]) * t, v.n[2] + (w.n[2] - v.n[2]) * t],
+      };
     top.push(mid);
     low.push(mid);
   });
@@ -73,7 +83,8 @@ const split = (tri: Corner[], y: number): Corner[][] => {
 type Place = (x: number, y: number, z: number) => Three;
 const add = (soup: Soup, slot: string, tris: Corner[][], place: Place, shade: (p: Three) => number): void => {
   const [skin, su, sv] = LAID[slot] ?? [slot as Skin, 1, 1],
-    out = (soup[skin] ??= { at: [], tint: [], uv: [] });
+    out = (soup[skin] ??= { at: [], tint: [], uv: [], normal: [] }),
+    origin = place(0, 0, 0);
   for (const tri of tris) {
     const [a, b, c] = tri.map((v) => v.p),
       e = [b[0] - a[0], b[1] - a[1], b[2] - a[2]],
@@ -83,6 +94,10 @@ const add = (soup: Soup, slot: string, tris: Corner[][], place: Place, shade: (p
       nz = e[0] * f[1] - e[1] * f[0];
     const n = Math.hypot(nx, ny, nz);
     if (n < 1e-8) continue;
+    const [pa, pb, pc] = tri.map((v) => place(...v.p)),
+      ex = [pb[0] - pa[0], pb[1] - pa[1], pb[2] - pa[2]],
+      fx = [pc[0] - pa[0], pc[1] - pa[1], pc[2] - pa[2]];
+    const finalN = unit([ex[1] * fx[2] - ex[2] * fx[1], ex[2] * fx[0] - ex[0] * fx[2], ex[0] * fx[1] - ex[1] * fx[0]]);
     const s = ny < 0 ? -1 / n : 1 / n;
     nx *= s;
     ny *= s;
@@ -93,11 +108,18 @@ const add = (soup: Soup, slot: string, tris: Corner[][], place: Place, shade: (p
       ux = ny * tz,
       uy = nz * tx - nx * tz,
       uz = -ny * tx;
-    for (const { p, c: own } of tri) {
+    for (const { p, c: own, n: carried } of tri) {
       const dark = shade(p);
       out.at.push(...place(...p));
       out.uv.push((p[0] * tx + p[2] * tz) / su, (p[0] * ux + p[1] * uy + p[2] * uz) / sv);
       for (const v of own) out.tint.push(Math.min(1, v * dark));
+      let made = finalN;
+      if (carried[0] || carried[1] || carried[2]) {
+        const q = place(...carried),
+          spun = unit([q[0] - origin[0], q[1] - origin[1], q[2] - origin[2]]);
+        made = dot(spun, finalN) < 0 ? [-spun[0], -spun[1], -spun[2]] : spun;
+      }
+      out.normal.push(...made);
     }
   }
 };
@@ -140,7 +162,9 @@ const tilted = (tris: Corner[][], seed: number): Corner[][] => {
     b = 0.05 * (chance(seed, 19) - 0.5),
     mid = tris[0]?.[0].p;
   return tris.map((t) =>
-    t.map(({ p, c }): Corner => ({ p: [p[0], p[1], p[2] + (p[0] - mid[0]) * a + (p[1] - mid[1]) * b], c })),
+    t.map(
+      ({ p, c }): Corner => ({ p: [p[0], p[1], p[2] + (p[0] - mid[0]) * a + (p[1] - mid[1]) * b], c, n: [0, 0, 0] }),
+    ),
   );
 };
 
@@ -165,7 +189,14 @@ export const pour = (soup: Soup, house: Dressed, near: boolean, origin: readonly
           : 0.8 + 0.2 * ramp(0, 0.5, y))
       );
     };
-  const put = (mesh: Mesh, turn: (p: Three) => Three, hex?: string, window?: number): void => {
+  const put = (
+    mesh: Mesh,
+    turn: (p: Three) => Three,
+    hex?: string,
+    window?: number,
+    scale: Three = [1, 1, 1],
+    nturn: (p: Three) => Three = turn,
+  ): void => {
     const roll = window === undefined ? 1 : chance(b.seed, window),
       lit = roll < LIT;
     for (const [slot, part] of mesh.parts) {
@@ -182,10 +213,13 @@ export const pour = (soup: Soup, house: Dressed, near: boolean, origin: readonly
       const tris: Corner[][] = [];
       for (let k = 0; k < part.index.length; k += 3) {
         const tri = [0, 1, 2].map((j): Corner => {
-          const i = part.index[k + j];
+          const i = part.index[k + j],
+            p: Three = [part.at[3 * i], part.at[3 * i + 1], part.at[3 * i + 2]],
+            raw: Three = [part.normal[3 * i], part.normal[3 * i + 1], part.normal[3 * i + 2]];
           return {
-            p: turn([part.at[3 * i], part.at[3 * i + 1], part.at[3 * i + 2]]),
+            p: turn(p),
             c: [0, 1, 2].map((q) => worn[q] * part.tint[4 * i + q]) as unknown as Three,
+            n: unit(nturn([raw[0] / scale[0], raw[1] / scale[1], raw[2] / scale[2]])),
           };
         });
         if (wall && mesh === house.mesh)
@@ -226,7 +260,7 @@ export const pour = (soup: Soup, house: Dressed, near: boolean, origin: readonly
         [r, d],
         [r, u],
         [l, u],
-      ].map(([x, y]): Corner => ({ p: turn([x, y, z]), c }));
+      ].map(([x, y]): Corner => ({ p: turn([x, y, z]), c, n: [0, 0, 0] }));
       add(
         soup,
         "paint",
@@ -256,6 +290,7 @@ export const pour = (soup: Soup, house: Dressed, near: boolean, origin: readonly
               ([u, y]): Corner => ({
                 p: [-(f.at[0] + f.u[0] * u - f.out[0] * 0.08), f.at[1] + y, -(f.at[2] + f.u[2] * u - f.out[2] * 0.08)],
                 c: PANE.map((v) => v * (0.6 + 0.6 * chance(k, 7))) as unknown as Three,
+                n: [0, 0, 0],
               }),
             );
           add(
@@ -299,6 +334,7 @@ export const pour = (soup: Soup, house: Dressed, near: boolean, origin: readonly
               const at = (u: number, y: number, out: number): Corner => ({
                 p: [-(f.at[0] + f.u[0] * u + f.out[0] * out), y, -(f.at[2] + f.u[2] * u + f.out[2] * out)],
                 c: colour(card.hex),
+                n: [0, 0, 0],
               });
               const quad = (q: Corner[], dim: number) =>
                 add(
@@ -353,6 +389,8 @@ export const pour = (soup: Soup, house: Dressed, near: boolean, origin: readonly
       ],
       c.tint,
       /^(window|shop_pane|shop_door)/.test(c.mesh) ? k + 1 : undefined,
+      [sx, sy, sz],
+      ([px, py, pz]) => [-px * cos + pz * sin, py, -px * sin - pz * cos],
     );
   });
   const { slot, tint: body } = likeOf(house);
@@ -376,6 +414,7 @@ export const pour = (soup: Soup, house: Dressed, near: boolean, origin: readonly
               ([u, y, c]): Corner => ({
                 p: [-(f.at[0] + f.u[0] * u + f.out[0] * 0.006), y, -(f.at[2] + f.u[2] * u + f.out[2] * 0.006)],
                 c,
+                n: [0, 0, 0],
               }),
             );
             add(
@@ -425,7 +464,7 @@ export const core = (
           [b[0], y1, b[1]],
           [a[0], y1, a[1]],
         ] as Three[]
-      ).map((p): Corner => ({ p, c })),
+      ).map((p): Corner => ({ p, c, n: [0, 0, 0] })),
       whole = [
         [q[0], q[1], q[2]],
         [q[0], q[2], q[3]],
@@ -510,7 +549,7 @@ export const core = (
     soup,
     "gravel_roof",
     ShapeUtils.triangulateShape(ring, []).map((t) =>
-      t.map((k): Corner => ({ p: [ring[k].x, top, ring[k].y], c: GRAVEL })),
+      t.map((k): Corner => ({ p: [ring[k].x, top, ring[k].y], c: GRAVEL, n: [0, 0, 0] })),
     ),
     place,
     () => 1,
