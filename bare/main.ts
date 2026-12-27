@@ -13,8 +13,8 @@ import { world } from "../src/world";
 import { area } from "./area.ts";
 import { dressed, dresser, type Mode, piecesOf, woods } from "./plain.ts";
 
-const ask = new URLSearchParams(location.search), way = (ask.get("way") ?? "clusters") as Mode | "game", old = way === "game" || way === "gl", EYES = 1.7, FRAMES = 300, TICK = 1000 / 60, WARM = 40;
-const ROUTE: readonly [x: number, y: number, lift: number][] = [[-160, 330, 0], [-190, 372, 0], [-150, 405, 3], [-80, 380, 12], [-20, 330, 25], [-60, 250, 32], [-140, 215, 14], [-190, 250, 2], [-205, 300, 0]], AIM = new THREE.Vector3(-215, 95, -450);
+const ask = new URLSearchParams(location.search), way = (ask.get("way") ?? "game") as Mode | "game", old = way === "game" || way === "gl", EYES = 1.7, FRAMES = 300, TICK = 1000 / 60, WARM = 40;
+const ROUTE: readonly [x: number, y: number, lift: number][] = [[-255, 365, 0], [-222, 295, 0], [-150, 330, 3], [-82, 372, 8], [-105, 415, 5], [-175, 412, 1], [-245, 393, 0]], AIM = new THREE.Vector3(-235, 95, -500);
 const PLACES: Record<string, [x: number, y: number, lift: number, look: number, tilt: number]> = { lawn: [-160, 348, 0, 2.1, 0.12], air: [-60, 250, 45, 2.1, -0.1], street: [-150, 235, 0, 0.45, 0.04] };
 const out = document.querySelector<HTMLElement>("#out")!, errors: string[] = [], say = (text: string) => { out.textContent = text; };
 addEventListener("error", (e) => { errors.push(e.message); say(e.message); });
