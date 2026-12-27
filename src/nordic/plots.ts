@@ -10,6 +10,7 @@ export interface Plot {
   seed: number;
   start: boolean;
   end: boolean;
+  corner: boolean;
 }
 export const NARROW = 5,
   WIDE = 9;
@@ -98,6 +99,7 @@ export const plotsOf = (sides: readonly Side[], front: readonly boolean[], most:
       const x = s.a[0] + ux * (at + width / 2),
         y = s.a[1] + uy * (at + width / 2);
       at += width;
+      const last = m === widths.length - 1 && flush(k, deep[k]);
       return {
         x,
         y,
@@ -107,7 +109,8 @@ export const plotsOf = (sides: readonly Side[], front: readonly boolean[], most:
         depth: deep[k],
         seed: seedAt(x, y),
         start: m === 0 && cut === 0 && flush(p, deep[k]),
-        end: m === widths.length - 1 && flush(k, deep[k]),
+        end: last,
+        corner: last && front[(k + 1) % n],
       };
     });
   });

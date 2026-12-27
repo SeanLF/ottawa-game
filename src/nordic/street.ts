@@ -1,7 +1,7 @@
 import { layoutOf, USES } from "./gen/js/facade.js";
 import { dressed } from "./gen/dress.ts";
 import { fittingsOf } from "./gen/fittings.ts";
-import { dressLots, LEFT, RIGHT, useRules } from "./gen/fronts.ts";
+import { CORNER, dressLots, LEFT, RIGHT, useRules } from "./gen/fronts.ts";
 import { buildHouse } from "./gen/house.ts";
 import { Kit } from "./gen/kit.ts";
 import { sideFrame } from "./gen/side.ts";
@@ -41,7 +41,7 @@ export const dress = (row: readonly Lot[]) => {
     floors: bytes((p) => p.floors),
     fabric: new Uint8Array(n),
     use: bytes((p) => USES.indexOf(p.seed % 4 ? "shop" : "home")),
-    front: bytes((p) => (p.start ? RIGHT : 0) | (p.end ? LEFT : 0)),
+    front: bytes((p) => (p.start ? RIGHT : 0) | (p.end ? LEFT : 0) | (p.corner ? CORNER : 0)),
     seed: bytes((p) => p.seed),
     block: new Uint16Array(n),
     cells: [],

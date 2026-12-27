@@ -24,7 +24,7 @@ function middleBay(b: House, side: number, lean: number) {
   return room.length ? room[Math.min(room.length - 1, Math.floor((room.length - 1) / 2) + lean)] : null;
 }
 const shownOn = (b: House) => (b.sides[0].face === "front" ? 0 : 2);
-const cornerOf = ({ sides }: House) => (sides[1].face === "front" ? 1 : 3);
+const cornerOf = ({ sides }: House) => (sides[3].face === "front" ? 3 : 1);
 export function takenBy(b: House, side: number): (o: Opening) => boolean {
   const { piece } = b.style ?? {};
   if (piece === "oriel" && side === shownOn(b)) {

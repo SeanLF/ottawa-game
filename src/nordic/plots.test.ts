@@ -80,3 +80,22 @@ test("at a blunt corner the house keeps no side, so the wall there is drawn", ()
   ).map(([a, b]) => ({ a, b, foot: 0 }));
   assert.equal(plotsOf(sides, [true, false, false, false], 10).at(-1)!.end, false);
 });
+test("a building in a row whose neighbours shut both flanks has no corner", () => {
+  const plots = plotsOf(box(30, 40), [true, false, false, false], 10);
+  assert.ok(plots.length > 1);
+  assert.ok(plots.some((p) => p.start) && plots.some((p) => p.end));
+  for (const p of plots) assert.equal(p.corner, false);
+});
+test("the last house at a crossing of two streets has a corner and the first has none", () => {
+  const plots = plotsOf(box(30, 40), [true, true, false, false], 10).filter((p) => p.ux === 1);
+  assert.equal(plots.at(-1)?.end, true);
+  assert.equal(plots.at(-1)?.corner, true);
+  assert.equal(plots[0].start, true);
+  assert.equal(plots[0].corner, false);
+});
+test("a free building with one street front has no corner", () => {
+  const plots = plotsOf(box(7.5, 7.5), [true, false, false, false], 10);
+  assert.equal(plots.length, 1);
+  assert.equal(plots[0].end, true);
+  assert.equal(plots[0].corner, false);
+});

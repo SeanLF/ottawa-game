@@ -22,6 +22,7 @@ export function useRules(table: Rules): void {
 }
 const PUBLIC = new Set(["school", "station", "lobby", "shared"]);
 export const [LEFT, RIGHT] = [16, 32];
+export const CORNER = 128;
 const BACK = 64;
 const CAP = 0.28;
 const FLAT_CAP = 0.9;
@@ -44,15 +45,17 @@ function partsOf(lots: Lots, i: number): Part[] {
     const px = at - l / 2;
     at -= l;
     const [right, left] = [k ? 0 : flags & RIGHT, k < count - 1 ? 0 : flags & LEFT];
-    const front = (flags & ~(LEFT | RIGHT)) | right | left;
-    if (deep < plots.corner || !(right || left)) return [{ of: i, px, pz: 0, l, d: deep, turn: 0, front }];
+    const corner = flags & CORNER;
+    const front = (flags & ~(LEFT | RIGHT | CORNER)) | right | left;
+    const keep = (value: number) => value | (value & LEFT ? corner : 0);
+    if (deep < plots.corner || !(right || left)) return [{ of: i, px, pz: 0, l, d: deep, turn: 0, front: keep(front) }];
     const own = Math.max(plots.narrow, Math.min(8, deep - plots.narrow - (lots.seed[i] % 5) / 4));
     const rest = deep - own;
     const turn = right ? 1 : -1;
     const end = flags & BACK ? (right ? RIGHT : LEFT) : 0;
     const through = right && left ? BACK : 0;
     return [
-      { of: i, px, pz: (own - deep) / 2, l, d: own, turn: 0, front: front & ~BACK },
+      { of: i, px, pz: (own - deep) / 2, l, d: own, turn: 0, front: keep(front & ~BACK) },
       {
         of: i,
         px,
@@ -60,7 +63,7 @@ function partsOf(lots: Lots, i: number): Part[] {
         l: rest,
         d: l,
         turn,
-        front: (front & ~(LEFT | RIGHT | BACK)) | end | through,
+        front: keep((front & ~(LEFT | RIGHT | BACK)) | end | through),
       },
     ];
   }).flat();
@@ -299,7 +302,7 @@ export function dressLots(
     const before: Before[] = [];
     for (const i of row) {
       const seed = seedAt(parts, i);
-      const corner = (parts.front[i] & (LEFT | RIGHT)) > 0;
+      const corner = (parts.front[i] & CORNER) > 0;
       const { main, guests } = familiesOf(parts.x[i], parts.z[i], streetOf(parts, row[0]));
       const open = guests.filter((one) => corner || !corners.includes(one));
       const roll = chance(seed, 801);
