@@ -1,5 +1,5 @@
 """Trees of Parliament Hill where the 2020 laser scan has them (tools/scanfetch.py). It reads the finished blocks and writes changed copies, never the originals.
-python -I scantrees.py <hill.npz> <grow folder> <new out folder>"""
+python -I scantrees.py <hill.npz> <grow folder> <originals folder> <new out folder>"""
 import base64,csv,json,pathlib,sys
 import cv2,numpy as np,shapely
 from scipy import ndimage as nd
@@ -7,11 +7,13 @@ from scipy.optimize import linear_sum_assignment
 from scipy.spatial import cKDTree
 from skimage.feature import peak_local_max
 from skimage.segmentation import watershed
+sys.path.append(str(pathlib.Path(__file__).parent))
+import hill as lawns
 
 X0,Y0,X1,Y1,C=-520.,230.,60.,690.,.5
 CELL,MID=128,(445492.77988908,5029917.85523479)
 HILL=[(-332,230),(-231,274),(26,428),(60,453),(60,469),(-146,660),(-160,668),(-297,656),(-359,623),(-418,572),(-434,502),(-442,421),(-458,381),(-480,362),(-453,343),(-407,332),(-385,300),(-348,233)]
-PLATEAU,MOST,SNAP,NEAR=80.,150,3.,4.
+PLATEAU,MOST,SNAP,NEAR=80.,450,3.,3.5
 KINDS=("maple","oak","linden","locust","elm","birch","spruce","willow","bloom")
 MIX={"maple":40,"linden":20,"locust":15,"elm":10,"oak":10,"birch":5}
 
@@ -64,9 +66,10 @@ def packed(a): return base64.b64encode(np.asarray(a,"<f4").tobytes()).decode()
 
 class Blocks:
     """The finished 128 m blocks of the city, as the page gets them."""
-    def __init__(self,grow):
-        self.home=grow/"cache"; self.prefix=json.loads((self.home/"city/tiles.json").read_text())["prefix"]; self.got={}
-    def path(self,i,j): return self.home/f"{self.prefix}_{i}_{j}.json"
+    def __init__(self,grow,originals=None):
+        self.home=grow/"cache"; self.first=originals/"cache" if originals else self.home; self.prefix=json.loads((self.home/"city/tiles.json").read_text())["prefix"]; self.got={}
+    def path(self,i,j):
+        name=f"{self.prefix}_{i}_{j}.json"; return self.first/name if (self.first/name).exists() else self.home/name
     def __call__(self,i,j):
         if (i,j) not in self.got:
             f=self.path(i,j); b=None
@@ -121,11 +124,12 @@ def city(grow,kind_of):
     at=np.array([(float(r[1])-MID[0],float(r[2])-MID[1]) for r in rows])
     return cKDTree(at),[KINDS.index(kind_of(r[3])[0]) for r in rows]
 
-def main(scan,grow,out):
-    grow,out=pathlib.Path(grow),pathlib.Path(out); sys.dont_write_bytecode=True; sys.path.append(str(grow))
+def main(scan,grow,originals,out):
+    grow,originals,out=(pathlib.Path(p) for p in (grow,originals,out)); sys.dont_write_bytecode=True; sys.path.append(str(grow))
     from kerbside import species
-    blocks=Blocks(grow); ground,chm,other,seen=grids(scan); H,W=chm.shape
+    blocks=Blocks(grow,originals); ground,chm,other,seen=grids(scan); H,W=chm.shape
     hill=shapely.Polygon(HILL); shapely.prepare(hill); inside=lambda p: shapely.contains_xy(hill,p[:,0],p[:,1])
+    every,_,note=lawns.lay(blocks); lawn=shapely.Polygon(lawns.game(lawns.PLAN["lawns_and_drives"])); shapely.prepare(lawn); mown=lambda p: shapely.contains_xy(lawn,p[:,0],p[:,1])
     X,Y=np.meshgrid(X0+(np.arange(W)+.5)*C,Y0+(np.arange(H)+.5)*C)
     keys=sorted({(int(x//CELL),int(y//CELL)) for x,y in HILL}|{(int(x//CELL),int(y//CELL)) for x,y in zip(X[::40,::40].ravel(),Y[::40,::40].ravel()) if shapely.contains_xy(hill,x,y)})
     keys=[k for k in keys if blocks(*k)]
@@ -148,8 +152,10 @@ def main(scan,grow,out):
         miss=tree.query(peaks)[0]>5; slope=np.array([ground[cell(*p)]<PLATEAU for p in peaks])
         return {"tops":len(peaks),"tops_without_tree_5m":int(miss.sum()),"slope_tops":int(slope.sum()),"slope_tops_without_tree_5m":int((miss&slope).sum()),"trees":len(here),"trees_without_canopy_3m":int(lost.sum())}
     before=measure()
-    gone=[r for r,p in zip(real,at) if goes(p,bare(*p),canopy_far[cell(*p)],built_far[cell(*p)],works=ground[cell(*p)]>=PLATEAU)]
-    pairs=snapped(at,tops); used=set(); moved=0
+    flat=mown(at) if len(at) else np.zeros(0,bool)
+    gone=[r for r,p,m in zip(real,at,flat) if m or goes(p,bare(*p),canopy_far[cell(*p)],built_far[cell(*p)],works=ground[cell(*p)]>=PLATEAU)]
+    k=~mown(tops); tops,high,wide=tops[k],high[k],wide[k]
+    pairs=[(i,j) for i,j in snapped(at,tops) if not flat[i]]; used=set(); moved=0
     for i,j in pairs:
         key,n=real[i]; t=blocks(*key)["trees"][n]; x,y=tops[j]
         if blocks.legal(x,y) and (int(x//CELL),int(y//CELL))==key: t[0],t[1],t[2]=x,y,blocks.height(x,y); moved+=1
@@ -157,18 +163,25 @@ def main(scan,grow,out):
     standing=[blocks(*key)["trees"][n,:2] for key in keys for n,t in enumerate(blocks(*key)["trees"]) if t[5]<.5 and (key,n) not in gone]
     free=np.array([k for k in range(len(tops)) if k not in used and blocks.legal(*tops[k])],int)
     first=np.array([ground[cell(*tops[k])]<PLATEAU for k in free],bool)
-    new=[int(free[k]) for k in chosen(tops[free],wide[free],first,standing)]
+    hand=[(*lawns.game([[px,py]])[0],h,w) for px,py,h,w in lawns.PLAN["trees"]]
+    hand=[t for t in hand if blocks.legal(t[0],t[1])]
+    room=MOST-len(hand)-int(inside(np.array(standing).reshape(-1,2)).sum())
+    new=[int(free[k]) for k in chosen(tops[free],wide[free],first,standing,most=max(0,room))]
     listed,kinds=city(grow,species); added={k:0 for k in keys}; woken=set(); fresh={k:[] for k in keys}; source={"city list":0,"mix":0}
     def kind(x,y):
         d,n=listed.query((x,y)); source["city list" if d<=3 else "mix"]+=1
         return kinds[n] if d<=3 else KINDS.index(mixed(x,y))
-    for k in new:
-        x,y=tops[k]; key=(int(x//CELL),int(y//CELL)); b=blocks(*key); added[key]+=1
-        row=[x,y,blocks.height(x,y),high[k],wide[k],0]; T=b["trees"]
+    for x,y,tall,broad in [(*tops[k],high[k],wide[k]) for k in new]+hand:
+        key=(int(x//CELL),int(y//CELL)); b=blocks(*key); added.setdefault(key,0); added[key]+=1; fresh.setdefault(key,[])
+        row=[x,y,blocks.height(x,y),tall,broad,0]; T=b["trees"]
         dream=[n for n in np.flatnonzero(T[:,5]>=.5) if np.hypot(*(T[n,:2]-(x,y)))<3 and (key,n) not in woken]
         if dream:
             n=min(dream,key=lambda n: np.hypot(*(T[n,:2]-(x,y)))); T[n]=row; woken.add((key,n)); b["sort"][n]=kind(x,y)+1
         else: fresh[key].append((row,kind(x,y)+1))
+    for key in every:
+        b=blocks(*key)
+        for t in b["trees"]:
+            if not np.array_equal(b["was"],b["ground"],equal_nan=True) and t[0]//CELL==key[0] and t[1]//CELL==key[1]: t[2]=blocks.height(t[0],t[1])
     for key in keys:
         b=blocks(*key); keep=np.array([(key,n) not in gone for n in range(len(b["trees"]))],bool)
         T,S=b["trees"][keep],b["sort"][keep]
@@ -176,15 +189,18 @@ def main(scan,grow,out):
         b["trees"],b["sort"]=T.astype("f4"),S.astype("f4")
     after=measure()
     (out/"blocks").mkdir(parents=True,exist_ok=True); report={}
-    for key in keys:
-        b=blocks(*key); trees,sort=packed(b["trees"]),packed(b["sort"])
-        if trees==b["d"]["trees"] and sort==b["d"]["sort"]: continue
-        name=blocks.path(*key).name; text=json.dumps({**b["d"],"trees":trees,"sort":sort}).encode(); (out/"blocks"/name).write_bytes(text)
-        was=blocks.path(*key).read_bytes(); zipped=lambda s: len(__import__("gzip").compress(s,5))
-        report[name]={"added":added[key],"gone":sum(g[0]==key for g in gone),"gzip_before":zipped(was),"gzip_after":zipped(text)}
-    summary={"before":before,"after":after,"added":len(new),"of_them_woken_from_solarpunk":len(woken),"snapped":len(pairs),"moved":moved,"gone":len(gone),"species":source,"blocks":report}
+    (out/"air").mkdir(exist_ok=True)
+    for key in every:
+        b=blocks(*key)
+        if b["air"]: (out/"air"/f"a_{key[0]}_{key[1]}.jpg").write_bytes(b["air"])
+        d={**b["new"],"trees":packed(b["trees"]),"sort":packed(b["sort"])}
+        if all(d[k]==b["d"][k] for k in d): continue
+        name=blocks.path(*key).name; text=json.dumps(d).encode(); (out/"blocks"/name).write_bytes(text)
+        was=blocks.path(*key).read_bytes(); zipped=lambda s: len(__import__("gzip").compress(s,5,mtime=0))
+        report[name]={"added":added.get(key,0),"gone":sum(g[0]==key for g in gone),"gzip_before":zipped(was),"gzip_after":zipped(text)}
+    summary={"before":before,"after":after,"ground":note,"added":len(new),"by_hand":len(hand),"trees_on_the_hill":int(inside(np.array([t[:2] for k in keys for t in blocks(*k)["trees"] if t[5]<.5])).sum()),"of_them_woken_from_solarpunk":len(woken),"snapped":len(pairs),"moved":moved,"gone":len(gone),"species":source,"blocks":report}
     (out/"report.json").write_text(json.dumps(summary,indent=1)); print(json.dumps(summary,indent=1))
-    far(blocks,keys,grow,out)
+    far(blocks,keys,grow,originals,out)
 
 LEVELS=(0,60,110,155,200,245)
 def canopy_patch(codes,was,now,first):
@@ -200,14 +216,14 @@ def canopy_patch(codes,was,now,first):
     change=(a!=b).any(-1)&(count>1)&(codes>0)&(made>codes)
     return np.where(change,made,codes).astype("u1"),int(change.sum())
 
-def far(blocks,keys,grow,out):
+def far(blocks,keys,grow,originals,out):
     from PIL import Image
     home=grow/"page/models/far"; half,name=json.loads((home/"index-6.json").read_text())["canopy"]
-    codes=np.array(Image.open(home/f"{name}.webp"))[...,0]
+    first=originals/"far"/f"{name}.webp"; codes=np.array(Image.open(first if first.exists() else home/f"{name}.webp"))[...,0]
     read=lambda T: [(t[0],t[1],t[3],t[4]) for t in T if t[5]<.5]
     was=[r for k in keys for r in read(floats(blocks(*k)["d"]["trees"]).reshape(-1,6))]
     now=[r for k in keys for r in read(blocks(*k)["trees"])]
     made,cells=canopy_patch(codes,was,now,half)
     (out/"far").mkdir(exist_ok=True); Image.fromarray(np.dstack([made]*3)).save(out/"far"/f"{name}.webp",lossless=True,quality=100,method=6); print("far canopy cells changed",cells)
 
-if __name__=="__main__": main(*sys.argv[1:4])
+if __name__=="__main__": main(*sys.argv[1:5])
