@@ -11,8 +11,9 @@ import sys
 from pathlib import Path
 from urllib.parse import unquote, urlparse
 
-import page as P
 from playwright.sync_api import sync_playwright
+
+import page as P
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / ".scratch" / "move"

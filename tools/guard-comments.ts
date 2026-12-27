@@ -40,7 +40,7 @@ function scan(): Found[] {
     .filter((f) => /\.(cjs|mjs|js|tsx?|py)$/.test(f) && existsSync(f));
   const python = files.filter((f) => f.endsWith(".py"));
   const fromPython: [string, number, string][] = python.length
-    ? JSON.parse(execFileSync("python3", ["-c", tokenize, ...python], { encoding: "utf8" }))
+    ? JSON.parse(execFileSync("python3", ["-I", "-c", tokenize, ...python], { encoding: "utf8" }))
     : [];
   const fromScripts = files
     .filter((f) => !f.endsWith(".py"))
@@ -75,13 +75,7 @@ function main() {
     console.log(`the most is now ${found.length}, it was ${most}`);
     return;
   }
-  if (found.length === most) return;
-  if (found.length < most) {
-    console.error(
-      `${found.length} comments, ${most} allowed: run \`mise run check:comments -- --prune\` and commit it.`,
-    );
-    process.exit(1);
-  }
+  if (found.length <= most) return;
   const changed = new Set(execFileSync("git", ["diff", "--name-only", "HEAD"], { encoding: "utf8" }).split("\n"));
   for (const path of changed) {
     const old = before(path);

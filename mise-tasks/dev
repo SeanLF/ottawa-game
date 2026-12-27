@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-#MISE description="The page while you work on it (PORT, BACK)"
+#MISE description="The page with your own city data and server (PORT, BACK); without them: mise run play"
 #MISE depends=["deps"]
 set -euo pipefail
 exec npx vite "$@"

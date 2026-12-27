@@ -6,10 +6,8 @@ import { fileURLToPath } from "node:url";
 import { creditsOf, open } from "./credits.ts";
 import { closure } from "./graph.ts";
 import { headersFor, rulesOf } from "./headers.ts";
-import { OWN, PICTURES } from "./own.ts";
-import { makers } from "./makers.ts";
+import { folderOf, pageOf, wrongIn } from "./licences.ts";
 import { leaks } from "./private.ts";
-import { placeOf } from "./repo/tools/assets.ts";
 import { callsOf, namesIn, piecesOf, shapesIn } from "./wanted.ts";
 import icons from "../src/chrome/icons.json" with { type: "json" };
 
@@ -64,7 +62,7 @@ test("the public credits drop what the page drops and name every photo", () => {
   assert.ok(text.includes("Map: OpenStreetMap") && text.includes(commons.credit) && text.includes("Tabler Icons"));
   assert.ok(!text.includes("Mapillary") && text.includes("adsb"));
   const used = new Set(Object.values(icons).map((icon) => icon.set));
-  const repo = readFileSync(new URL("repo/CREDITS.md", import.meta.url), "utf8");
+  const repo = readFileSync(new URL("../CREDITS.md", import.meta.url), "utf8");
   for (const [set, title, copyright] of [
     ["framework7", "Framework7 Icons 5.0.5", "Copyright (c) 2016 Vladimir Kharlampidi"],
     ["fluent", "Fluent System Icons", "Copyright (c) 2020 Microsoft Corporation"],
@@ -75,10 +73,6 @@ test("the public credits drop what the page drops and name every photo", () => {
     assert.ok(repo.includes(`${title} (MIT)`) && repo.includes(copyright), set);
   }
   assert.ok(text.includes("copies or substantial portions of the Software"));
-});
-test("a file that the page gets from the site has a place in the copy, and what the copy makes itself is not asked for", () => {
-  for (const dir of PICTURES) assert.equal(placeOf(`source/${dir}/a.webp`), `${dir}/a.webp`);
-  for (const f of ["index.html", "hop.html", "credits.txt", "_headers", "assets/main-a.js"]) assert.ok(OWN.test(f), f);
 });
 test("names, addresses and keys are found, and words that only contain a name are not", () => {
   const who = { words: ["ada"], loose: ["ada@example.com"] };
@@ -143,9 +137,18 @@ test("his arms go out for every way to hold something, whoever he is", () => {
       );
 });
 
-test("scripts that make the models never count as public code, whatever their file ending", () => {
-  const bakes = makers(fileURLToPath(new URL("../", import.meta.url)));
-  for (const f of ["src/parts/sheet.ts", "src/people/source.ts", "src/people/body.ts", "src/packed/bake.ts"])
-    assert.equal(bakes(f), true, f);
-  for (const f of ["src/arrive.ts", "src/main.ts", "src/core/world.ts"]) assert.equal(bakes(f), false, f);
+test("a package goes out only with a licence from the list and the text of it", () => {
+  const good = { name: "a", version: "1.0.0", licence: "MIT", text: "MIT License" };
+  assert.deepEqual(wrongIn([good]), []);
+  assert.match(wrongIn([{ ...good, licence: "GPL-2.0-only" }])[0], /not on the list/);
+  assert.match(wrongIn([{ ...good, licence: "" }])[0], /no licence is not on the list/);
+  assert.match(wrongIn([{ ...good, text: "" }])[0], /no licence text/);
+  assert.match(pageOf([good]), /a 1\.0\.0 \(MIT\)\n\nMIT License/);
+});
+test("a bundled file belongs to the innermost package it lies in", () => {
+  assert.equal(
+    folderOf("/x/node_modules/.pnpm/a@1/node_modules/@s/a/dist/i.js"),
+    "/x/node_modules/.pnpm/a@1/node_modules/@s/a",
+  );
+  assert.equal(folderOf("/x/src/main.ts"), null);
 });

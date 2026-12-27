@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+#MISE description="The workflows of GitHub: valid (actionlint) and safe (zizmor)"
+set -euo pipefail
+actionlint
+zizmor --quiet --min-severity medium --offline .github

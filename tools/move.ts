@@ -47,7 +47,7 @@ const named = (text) =>
 let changed = 0;
 for (const file of git("ls-files").split("\n")) {
   if (!/\.(tsx?|mjs|cjs|js|css|html|py|sh|md|json|jsonc)$/.test(file)) continue;
-  if (/^(package-lock|\.dependency-cruiser-known|tools\/moved)/.test(file) || !existsSync(file)) continue;
+  if (/^(package-lock|pnpm-lock|\.dependency-cruiser-known|tools\/moved)/.test(file) || !existsSync(file)) continue;
   const text = readFileSync(file, "utf8");
   const next = named(/\.(tsx?|mjs|js|css|html)$/.test(file) ? relinked(file, text) : text);
   if (next === text) continue;

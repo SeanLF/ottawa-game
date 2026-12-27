@@ -1,7 +1,7 @@
 ---
 
 name: how-we-make-work
-description: Use with delegating-runs before you write a run brief, pick the next item, open or close a GitHub issue on SeanLF/ottawa, or release the Ottawa game. Its board, scores, what already exists, and how Sean judges.
+description: Use with delegating-runs before you write a run brief, pick the next item, open or close a GitHub issue on SeanLF/ottawa-game, or release the Ottawa game. Its board, scores, what already exists, and how Sean judges.
 ---
 
 # Ottawa
@@ -49,6 +49,8 @@ Cities differ in a rules file, never in a second generator: houses, furniture, p
 
 - Standard three.js materials beat our shader hooks (main thread plus GPU, Mac, 25 blocks: 3.35 to 1.39 ms). Sean decided 27 December 2026: move to WebGPU. New shader work is TSL nodes, first from three.js (`three/addons/tsl`), then a public library, then our own. No new GLSL. Old shaders are thrown away, not converted: game rules, data and models stay, looks are rebuilt from standard node materials and three.js blocks, and an effect without a new block is absent until it has one.
 - Fewer triangles did not speed up the East Block; its picture per pixel cost as much.
+
+A lane from before 27 December 2026 joins main with `mise-tasks/catch-up main`, not a plain merge.
 
 ## Conflict zones
 

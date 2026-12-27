@@ -1,0 +1,54 @@
+name: Dependencies
+on:
+  schedule:
+    - cron: "17 6 * * 1"
+  push:
+    branches: [main]
+    paths: [pnpm-lock.yaml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deps-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  still-active:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d # v5.7.1
+      - run: pnpm sbom --sbom-format cyclonedx --lockfile-only --prod --out shipped.json
+      - run: pnpm sbom --sbom-format cyclonedx --lockfile-only --out all.json
+      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
+        with:
+          ruby-version: "4.0"
+      - name: What ships
+        uses: SeanLF/still_active-action@03e85060785c8769c7e71de7a592719bf41813ea # v0.5.0
+        with:
+          github-token: ${{ github.token }}
+          sbom: shipped.json
+          output-format: markdown
+          fail-if-critical: "true"
+          fail-if-vulnerable: "true"
+          fail-if-deprecated: "true"
+      - name: Everything, build tools too (reported only)
+        uses: SeanLF/still_active-action@03e85060785c8769c7e71de7a592719bf41813ea # v0.5.0
+        with:
+          github-token: ${{ github.token }}
+          sbom: all.json
+          output-format: markdown
+
+  report:
+    needs: still-active
+    if: (success() || failure()) && github.event_name == 'schedule'
+    permissions:
+      contents: read
+      issues: write
+    uses: ./.github/workflows/report-scheduled.yml
+    with:
+      failed: ${{ needs.still-active.result == 'failure' }}

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
 import { test } from "node:test";
-import { bodyOf } from "../people/body.ts";
+import { bodyOf, PEOPLE } from "../people/body.ts";
 import rows from "./life.json" with { type: "json" };
 import { hulls, ribs } from "./hulls.ts";
 import { paddler } from "./paddling.ts";
@@ -81,7 +82,8 @@ test("the shaft never goes through the side of the boat", () => {
         }
   }
 });
-test("both hands of a man and of a woman reach the shaft all the time, and no elbow breaks", () => {
+const AWAY = process.env.CITY || existsSync(PEOPLE) ? false : "needs the models of the people";
+test("both hands of a man and of a woman reach the shaft all the time, and no elbow breaks", { skip: AWAY }, () => {
   for (const id of ["Male_Adult_08", "Female_Adult_01"]) {
     const draw = paddler(bodyOf(id));
     for (const kind of kinds)
@@ -180,7 +182,7 @@ test("oars go through their locks all the time, both alike, and lie over the wat
   for (const side of sides) assert.ok(tip("rowing", side, 0, "rest")[1] > water("rowing") + 0.05);
   assert.deepEqual([inHands("rowing", 1).length, inHands("canoe", 1).length, inHands("kayak", -1)[0]], [2, 1, -1]);
 });
-test("his hands pass over his knees when he rows, and his back moves with them", () => {
+test("his hands pass over his knees when he rows, and his back moves with them", { skip: AWAY }, () => {
   const draw = paddler(bodyOf("Male_Adult_08")),
     names = bodyOf("Male_Adult_08").names,
     at = (u: number, bone: string) => draw("rowing", "pulls", 1, u).pose.at[names.indexOf(bone)];

@@ -10,7 +10,7 @@ gate=$HOME/Developer/_dotfiles/bin/gate
 data=${OTTAWA_WORKSHOP:-$HOME/Developer/ottawa-workshop}/grow
 said=$(mktemp)
 trap 'rm -f "$said"' EXIT
-PUBLIC=1 npx vite build --logLevel error
+REPO=https://github.com/SeanLF/ottawa-game PUBLIC=1 npx vite build --logLevel error
 node open/pack.ts "$data" >"$said" 2>&1 || {
   tail -20 "$said" >&2
   exit 1

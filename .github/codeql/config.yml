@@ -1,0 +1,4 @@
+name: Ottawa CodeQL
+paths-ignore:
+  - "**/*.test.ts"
+  - public

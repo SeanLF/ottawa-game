@@ -1,6 +1,6 @@
 # Credits
 
-The code of this repository is under the MIT licence, see [LICENSE](LICENSE). What it holds from others is listed here. Models, sounds, music and pictures are not in the repository; they are credited in [public/credits.txt](public/credits.txt).
+The code of this repository is under the GNU Affero General Public License, version 3 or later, see [LICENSE](LICENSE). What it holds from others is listed here and keeps its own terms. The models, sounds, music and pictures in `public` are credited in [public/credits.txt](public/credits.txt); some of the songs and sounds may not be used for money.
 
 ## Data tables
 
@@ -31,15 +31,20 @@ Heights in these tables come from the High Resolution Digital Elevation Model, N
 | `src/sound/music.json`, `src/sound/bank.json` | names of works by others, see `public/credits.txt`                                                                                                | each its own        |
 | `src/chrome/words.txt`                        | SUBTLEXus word counts, Brysbaert and New, Ghent University, through [subtlex-word-frequencies](https://github.com/words/subtlex-word-frequencies) | ISC for the package |
 
-The other tables hold our own numbers and texts and are under the MIT licence.
+The other tables hold our own numbers and texts and are under the licence of this repository.
+
+## Symbols of Apple
+
+The pictures in `src/chrome/symbols` are SF Symbols, Copyright (c) Apple Inc., https://developer.apple.com/sf-symbols/. They are not under the licence of this repository, and Apple's own terms say where they may be used. If you build something else from this code, replace them.
 
 ## Code and drawings of others
 
-The same MIT text as in [LICENSE](LICENSE) goes with these, with their own copyright lines:
+The text of [LICENSES/MIT.txt](LICENSES/MIT.txt) goes with these, with their own copyright lines:
 
 - Icons in `src/chrome/icons.json` name their source set and glyph. Selected, combined where needed, and scaled to a common optical size:
   - Framework7 Icons 5.0.5 (MIT), https://framework7.io/icons/. Copyright (c) 2016 Vladimir Kharlampidi
   - Fluent System Icons (MIT), https://github.com/microsoft/fluentui-system-icons. Copyright (c) 2020 Microsoft Corporation
   - Tabler Icons (MIT), https://github.com/tabler/tabler-icons. Copyright (c) 2020-2026 Paweł Kuna
   - Simple Icons 11.0.0 (CC0), https://simpleicons.org: the logos of PlayStation, Xbox and Nintendo Switch, which belong to their owners
+- Flags in `src/embassies/flags`: flag-icons 7.5.0 (MIT), https://github.com/lipis/flag-icons. Their licence is in that folder
 - Parts in `src/chrome/ui`: shadcn/ui, https://github.com/shadcn-ui/ui. Copyright (c) 2023 shadcn

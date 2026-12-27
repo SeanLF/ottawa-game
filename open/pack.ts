@@ -20,7 +20,6 @@ import songs from "../src/sound/music.json" with { type: "json" };
 import rows from "../src/houses/rows.json" with { type: "json" };
 import { creditsOf, open, type Photo } from "./credits.ts";
 import { HOME as PACKED } from "../src/packed/home.ts";
-import { PICTURES } from "./own.ts";
 import { unpacked } from "../src/pistes/lines.ts";
 import { type TrailCells, trailCells } from "../src/pistes/where.ts";
 import { leaks, secrets } from "./private.ts";
@@ -154,7 +153,6 @@ write(
 );
 writeFileSync(join(out, "privacy.html"), privacyPage());
 for (const f of ["_headers", "_routes.json", "404.html"]) link(join(here, "open", f), f);
-for (const dir of PICTURES) for (const f of files(join(here, dir))) link(join(here, dir, f), `source/${dir}/${f}`);
 
 /** Whoever is playing while a new version goes out still asks for scripts of the old one, so those stay beside the data for two weeks, but never more than MANY of them, the newest: a day of twenty releases left 5,121, and the host takes 20,000 files in all. */
 const kept = join(grow, "../kept"),

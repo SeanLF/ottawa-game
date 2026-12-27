@@ -1,5 +1,6 @@
 Acknowledgements
 This game uses freely shared maps, models, sounds, songs and code, credited below.
+Code packages and their licences: https://ottawa.seanfloyd.dev/licences.txt
 The achievement humour is inspired by Dungeon Crawler Carl by Matt Dinniman, who is not involved with this game.
 
 The city
