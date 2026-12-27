@@ -1,6 +1,9 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { cameraPosition } from "three/tsl";
 import { uni } from "../core/core";
+import { billboard, flock } from "../draw/blocks/billboard.ts";
+import { now } from "../draw/blocks/now.ts";
 
 const MOST = 48,
   LONG = 1.08,
@@ -28,20 +31,6 @@ const leaf = (): THREE.BufferGeometry =>
     tinted(slab(0.02, WINDOW, LONG * 0.74, [0, WAIST + WINDOW / 2, -LONG * 0.58]), 0x46525a, 0),
   ]);
 export const signals = (scene: THREE.Scene) => {
-  const glow = (rim: string, core: string): THREE.ShaderMaterial =>
-      new THREE.ShaderMaterial({
-        transparent: true,
-        depthWrite: false,
-        blending: THREE.AdditiveBlending,
-        uniforms: { uNight: uni.uNight },
-        vertexShader:
-          "uniform float uNight; varying vec2 p; void main() { p = position.xy * 2.0; vec4 v = viewMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0); v.xy += position.xy * (0.42 + 0.5 * uNight + 0.006 * length(v.xyz)); v.z += 0.12; gl_Position = projectionMatrix * v; }",
-        fragmentShader: `varying vec2 p; void main() { float r = max(0.0, 1.0 - length(p)); gl_FragColor = vec4(vec3(${rim}) * r * r * 1.6 + vec3(${core}) * pow(r, 7.0), 1.0); }`,
-      }),
-    lamp = glow("1.0, 0.45, 0.03", "1.0, 0.75, 0.35"),
-    white = glow("0.95, 0.97, 1.0", "2.0, 2.0, 2.0"),
-    red = glow("1.0, 0.05, 0.04", "1.0, 0.5, 0.45"),
-    blue = glow("0.05, 0.16, 1.0", "0.5, 0.65, 1.0");
   const paint = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.45, metalness: 0.1 });
   paint.onBeforeCompile = (s) => {
     s.vertexShader = s.vertexShader
@@ -63,22 +52,38 @@ export const signals = (scene: THREE.Scene) => {
     scene.add(mesh);
     return mesh;
   };
-  const lamps = add(new THREE.PlaneGeometry(1, 1), lamp, MOST * 4, 13),
+  const glow = (name: "hazard" | "headlight" | "siren-red" | "siren-blue", wide: number, most: number) => {
+    const lamps = flock(most, (spot) => {
+      const eye = cameraPosition.sub(spot.xyz),
+        far = eye.length();
+      return billboard(name, {
+        place: spot.xyz.add(eye.div(far).mul(0.12)),
+        size: far.mul(0.006).add(now.night.mul(0.5)).add(0.42).mul(wide),
+      });
+    });
+    scene.add(lamps.mesh);
+    return lamps;
+  };
+  const lamps = glow("hazard", 1, MOST * 4),
     doors = add(leaf(), paint, MOST),
     holes = add(
       new THREE.PlaneGeometry(LONG, WAIST + WINDOW).rotateY(Math.PI / 2).translate(0, (WAIST + WINDOW) / 2, -LONG / 2),
       new THREE.MeshBasicMaterial({ color: 0x0b0c0e }),
       MOST,
     ),
-    beams = add(new THREE.PlaneGeometry(1.7, 1.7), white, MOST * 2, 13),
-    reds = add(new THREE.PlaneGeometry(1.8, 1.8), red, MOST, 13),
-    blues = add(new THREE.PlaneGeometry(1.8, 1.8), blue, MOST, 13),
-    all = [lamps, beams, reds, blues, doors, holes];
+    beams = glow("headlight", 1.7, MOST * 2),
+    reds = glow("siren-red", 1.8, MOST),
+    blues = glow("siren-blue", 1.8, MOST),
+    glows = [lamps, beams, reds, blues],
+    all = [doors, holes];
   doors.setColorAt(0, new THREE.Color(1, 1, 1));
   const at = new THREE.Vector3(),
     own = new THREE.Matrix4(),
     turn = new THREE.Matrix4(),
     size = new THREE.Vector3();
+  const light = (to: typeof lamps, { x, y, z }: THREE.Vector3): void => {
+    to.put(x, y, z);
+  };
   const put = (mesh: THREE.InstancedMesh, m: THREE.Matrix4): void => {
     mesh.setMatrixAt(mesh.count, m);
     mesh.count += 1;
@@ -86,6 +91,7 @@ export const signals = (scene: THREE.Scene) => {
   return {
     begin: (): void => {
       for (const m of all) m.count = 0;
+      for (const g of glows) g.begin();
     },
     hazard: (
       place: THREE.Matrix4,
@@ -97,8 +103,7 @@ export const signals = (scene: THREE.Scene) => {
         [front - 0.12, 0.42],
         [rear + 0.08, 0.52],
       ])
-        for (const side of [-1, 1])
-          put(lamps, own.makeTranslation(at.set(side * wide * 0.42, tall * y, z).applyMatrix4(place)));
+        for (const side of [-1, 1]) light(lamps, at.set(side * wide * 0.42, tall * y, z).applyMatrix4(place));
     },
     flash: (
       place: THREE.Matrix4,
@@ -107,23 +112,18 @@ export const signals = (scene: THREE.Scene) => {
     ): void => {
       if ((since * 3.4) % 1 > 0.55 || beams.count > MOST * 2 - 2) return;
       for (const side of [-1, 1])
-        put(
-          beams,
-          own.makeTranslation(at.set(side * wide * 0.4, Math.min(0.72, tall * 0.42), front + 0.04).applyMatrix4(place)),
-        );
+        light(beams, at.set(side * wide * 0.4, Math.min(0.72, tall * 0.42), front + 0.04).applyMatrix4(place));
     },
     siren: (place: THREE.Matrix4, at2: readonly [number, number, number][]): void => {
       at2.forEach((l, k) => {
         const t = (uni.uT.value * 1.5 + k * 0.5) % 1,
-          mesh = k % 2 ? blues : reds;
-        if ((t < 0.16 || (t > 0.24 && t < 0.4)) && mesh.count < MOST)
-          put(mesh, own.makeTranslation(at.set(...l).applyMatrix4(place)));
+          lamp = k % 2 ? blues : reds;
+        if (t < 0.16 || (t > 0.24 && t < 0.4)) light(lamp, at.set(...l).applyMatrix4(place));
       });
     },
     warns: (place: THREE.Matrix4, at2: readonly (readonly [number, number, number])[]): void => {
       at2.forEach((l, k) => {
-        if ((uni.uT.value * 1.1 + k * 0.5) % 1 < 0.5 && reds.count < MOST)
-          put(reds, own.makeTranslation(at.set(...l).applyMatrix4(place)));
+        if ((uni.uT.value * 1.1 + k * 0.5) % 1 < 0.5) light(reds, at.set(...l).applyMatrix4(place));
       });
     },
     door: (
@@ -143,6 +143,7 @@ export const signals = (scene: THREE.Scene) => {
       put(doors, own.multiply(turn.makeRotationY(-OPEN * open)));
     },
     end: (): void => {
+      for (const g of glows) g.end();
       for (const m of all) {
         m.visible = m.count > 0;
         if (m.count) {

@@ -1,7 +1,8 @@
 import * as THREE from "three/webgpu";
 import type { Node } from "three/webgpu";
-import { floor, hash, instanceIndex, smoothstep, texture, uv, varying, vec2 } from "three/tsl";
+import { floor, hash, instanceIndex, mx_noise_float, smoothstep, texture, uv, varying, vec2 } from "three/tsl";
 import type { Look } from "./looks.ts";
+import { now } from "./now.ts";
 
 const CELL = 64;
 let made: THREE.DataTexture | null = null;
@@ -55,5 +56,20 @@ export const masks: Record<Look["mask"], () => Node<"float">> = {
     const pick = varying(floor(hash(instanceIndex).mul(4))),
       cell = vec2(pick.mod(2), floor(pick.div(2)));
     return texture(clouds(), cell.add(uv().mul(0.96).add(0.02)).mul(0.5)).r;
+  },
+  flame: () => {
+    const seed = varying(hash(instanceIndex)),
+      at = uv(),
+      up = smoothstep(0, 1, at.y),
+      sway = now.time
+        .mul(10)
+        .sub(at.y.mul(Math.PI * 4))
+        .add(seed.mul(6.3))
+        .sin()
+        .mul(up)
+        .mul(0.1),
+      body = vec2(at.x.add(sway).sub(0.5).mul(2.4), at.y.sub(0.36).mul(1.7)).length().oneMinus(),
+      torn = mx_noise_float(vec2(at.x.mul(4).add(seed.mul(57)), at.y.mul(3).sub(now.time.mul(3.5)))).add(0.5);
+    return smoothstep(0, 0.3, body.sub(torn.mul(up).mul(0.55)));
   },
 };

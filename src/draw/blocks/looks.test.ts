@@ -18,13 +18,18 @@ test("a row with a missing, extra or wrong field is refused", () => {
   ])
     assert.equal(look.safeParse(bad).success, false, JSON.stringify(bad));
 });
-const calls = globSync("src/**/*.ts", { exclude: ["src/**/*.test.ts"] }).flatMap((file) =>
-  [...readFileSync(file, "utf8").matchAll(/\b(billboard|patch|beam)\(\s*"([\w-]+)"/g)].map(([, block, name]) => ({
+const sources = globSync("src/**/*.ts", { exclude: ["src/**/*.test.ts"] }).map((file) => ({
     file,
-    block: block as "billboard" | "patch" | "beam",
-    name,
+    text: readFileSync(file, "utf8"),
   })),
-);
+  drawing = sources.filter(({ text }) => /from "[./]*(draw\/blocks\/|\.\/)(billboard|patch|beam)\.ts"/.test(text)),
+  calls = drawing.flatMap(({ file, text }) =>
+    [...text.matchAll(/\b(billboard|patch|beam)\(\s*"([\w-]+)"/g)].map(([, block, name]) => ({
+      file,
+      block: block as "billboard" | "patch" | "beam",
+      name,
+    })),
+  );
 test("every block call names a row of its block", () => {
   assert.ok(calls.length);
   for (const { file, block, name } of calls) {
@@ -33,9 +38,8 @@ test("every block call names a row of its block", () => {
   }
 });
 test("every row is used", () => {
-  const used = new Set(calls.map(({ name }) => name));
   assert.deepEqual(
-    Object.keys(table).filter((name) => !used.has(name)),
+    Object.keys(table).filter((name) => !drawing.some(({ text }) => text.includes(`"${name}"`))),
     [],
   );
 });

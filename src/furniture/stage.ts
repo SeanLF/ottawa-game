@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { pinned } from "../draw/blocks/billboard.ts";
 import { ink, NONE } from "./ink";
 import { flare, material, pool } from "./look";
 import { FLARE, POOL } from "./parts";
@@ -23,9 +24,10 @@ interface Bed {
   room: number;
   cast: number;
   high: number;
+  moved: () => void;
 }
 const START = 32,
-  LIGHT = { [FLARE]: { look: flare, order: 13 }, [POOL]: { look: pool, order: 12 } } as const,
+  LIGHT = { [FLARE]: flare, [POOL]: { material: pool, renderOrder: 12 } } as const,
   isLight = (shape: string): shape is keyof typeof LIGHT => shape in LIGHT;
 export const stage = (scene: THREE.Scene, shapes: Map<string, Shape>) => {
   const beds = new Map<string, Bed>(),
@@ -45,7 +47,7 @@ export const stage = (scene: THREE.Scene, shapes: Map<string, Shape>) => {
     const room = Math.max(START, Math.ceil(need * 1.5)),
       g = new THREE.BufferGeometry(),
       tone = new THREE.InstancedBufferAttribute(new Float32Array(room * 4), 4),
-      mesh = new THREE.InstancedMesh(g, light?.look ?? material, room);
+      mesh = new THREE.InstancedMesh(g, material, room);
     for (const [name, a] of Object.entries(from.attributes)) g.setAttribute(name, a);
     g.setIndex(from.index);
     g.setAttribute("tone", tone);
@@ -54,12 +56,13 @@ export const stage = (scene: THREE.Scene, shapes: Map<string, Shape>) => {
       matrixWorldAutoUpdate: false,
       frustumCulled: false,
       receiveShadow: !light,
-      renderOrder: light?.order ?? 0,
       name: key,
+      ...light,
     });
+    const moved = shape === FLARE ? pinned(mesh) : () => {};
     scene.add(mesh);
     from.computeBoundingBox();
-    const made: Bed = { mesh, tone, room, cast: 0, high: from.boundingBox?.max.y ?? 0 };
+    const made: Bed = { mesh, tone, room, cast: 0, high: from.boundingBox?.max.y ?? 0, moved };
     let all = 0;
     mesh.onBeforeShadow = () => {
       all = mesh.count;
@@ -118,6 +121,7 @@ export const stage = (scene: THREE.Scene, shapes: Map<string, Shape>) => {
         if (g.words) tone[n * 4] = near ? names.slot(g.words[k]) : NONE;
       });
       b.mesh.count = list.length;
+      b.moved();
       b.mesh.visible = true;
       for (const a of [b.mesh.instanceMatrix, b.tone]) {
         a.clearUpdateRanges();
