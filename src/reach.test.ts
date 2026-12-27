@@ -64,7 +64,7 @@ test("a walk round corners keeps to the lid, builds little again and leaves no h
   assert.ok(ahead / steps > 950, `full blocks end ${Math.round(ahead / steps)} m ahead`);
   assert.ok(built / walked * 1000 < 150, `${Math.round(built / walked * 1000)} blocks built a kilometre`);
 });
-test("a fast plane flies over the far city; low or slow it gets the real blocks", () => { assert.ok(passing(470, 1000)); assert.ok(passing(305, 130)); assert.ok(!passing(305, 8)); assert.ok(!passing(120, 1000)); });
+test("a fast plane flies over the far city; low or slow it gets the real blocks", () => { assert.ok(passing(470, 1000)); assert.ok(passing(305, 130)); assert.ok(!passing(305, 8)); assert.ok(!passing(120, 1000)); assert.ok(passing(60, 60, "handheld")); assert.ok(!passing(30, 60, "handheld")); assert.ok(!passing(60, 8, "handheld")); });
 test("a plane never hangs in the air for a missing block, unless it comes in slowly to land", () => { assert.ok(borrows(305, 5)); assert.ok(borrows(80, 60)); assert.ok(!borrows(78, 5)); });
 
 test("whoever stands still gets every block once, wherever he stands and at every level of detail", () => {

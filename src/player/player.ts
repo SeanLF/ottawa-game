@@ -57,6 +57,7 @@ import { HELI, KINDS as JETS } from "../planes/hull.ts";
 import { jet, jets } from "../planes/jet";
 import { breaks, crafts, type Helm, next as rolled, type Run } from "../planes/run.ts";
 import { flight, passing, borrows } from "../reach.ts";
+import { spare } from "../detail/settings";
 import { bursts, type Into, quakes, row as blast, sizeOf, sooted } from "../planes/blast.ts";
 import { hallowed } from "../planes/alone.ts";
 import { back as home, open as airy, turned as kept } from "../planes/closed.ts";
@@ -808,7 +809,8 @@ export const player = ({ blocks, land, camera, mall, rides, named, yields, clash
   };
   const once = (dt: number, wish: Wish, up: number, most: number): void => {
     skated = null;
-    Object.assign(flight, { far: jet.now !== null && !jet.run.down && borrows(jet.run.v, me.lift), swift: jet.now !== null && passing(jet.run.v, me.lift) });
+    const pace0 = jet.now ? jet.run.v : Math.hypot(m.vx, m.vy), airborne = jet.now ? !jet.run.down : spare && aloft;
+    Object.assign(flight, { far: airborne && borrows(pace0, me.lift), swift: airborne && passing(pace0, me.lift, spare ? "handheld" : "strong") });
     if (blown !== null) { watches(); return; }
     if (jet.now && !left) { jetted(dt, wish, up); return; }
     const room = indoors(), ride = riding(), articulated = ride === "articulated" ? taken.now : null, from = articulated ? { x: me.x, y: me.y, face: m.face } : null, going = Math.min(1, Math.hypot(wish.ahead, wish.side)), lift0 = me.lift;
