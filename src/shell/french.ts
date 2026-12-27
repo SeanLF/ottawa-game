@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { execSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 
@@ -31,8 +30,8 @@ const files = execSync("git ls-files 'src/*.json'", { encoding: "utf8" })
         f,
       ),
   );
-const missing = new Map(),
-  walk = (v, key, spoken, f) => {
+const missing = new Map<string, string>(),
+  walk = (v: unknown, key: string, spoken: boolean, f: string) => {
     if (typeof v === "string") {
       if ((spoken || SPOKEN.has(key)) && /\p{L}{2}/u.test(v) && !(v in book) && !/^https?:|^[a-z-]+$/.test(v))
         missing.set(v, f);

@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -8,7 +7,7 @@ const here = dirname(fileURLToPath(import.meta.url)),
   models = process.argv[2],
   { tablet } = JSON.parse(readFileSync(join(here, "../detail/levels.json"), "utf8"));
 if (!models) throw new Error("node src/packed/lean-bake.ts <folder of the models>");
-const made = [],
+const made: [string, number, number][] = [],
   WIDTH = 20,
   LEVELS = 40,
   INDEX = 80,
@@ -32,7 +31,7 @@ for (const folder of ["packed-1", "folk", "feasts"]) {
     )
       continue;
     const levels = sheet.levels.length,
-      at = (n) => Number(from.readBigUInt64LE(INDEX + n * ENTRY)),
+      at = (n: number) => Number(from.readBigUInt64LE(INDEX + n * ENTRY)),
       ends = at(0);
     if (sheet.levels.some((_, n) => n && at(n) >= ends))
       throw new Error(`${name} does not keep its largest picture last`);

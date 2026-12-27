@@ -1,21 +1,21 @@
-// @ts-nocheck
 import { readFileSync } from "node:fs";
 import { lathe } from "./old.ts";
 import { cast } from "./statues.ts";
+import type { sheet } from "./sheet.ts";
 
-const shapes = JSON.parse(readFileSync(new URL("./watchmen.json", import.meta.url))),
+const shapes = JSON.parse(readFileSync(new URL("./watchmen.json", import.meta.url), "utf8")),
   GREEN = [0.135, 0.165, 0.085],
   STONE = [0.11, 0.105, 0.1],
   FOOT = 0.42,
   FACE = Math.PI / 3;
-export const watchmen = (s, x, y, detail) => {
+export const watchmen = (s: ReturnType<typeof sheet>, x: number, y: number, detail: boolean) => {
   const [c, k] = [Math.cos(FACE), Math.sin(FACE)],
-    way = ([a, b, z]) => [a * c - b * k, a * k + b * c, z];
+    way = ([a, b, z]: [number, number, number]) => [a * c - b * k, a * k + b * c, z];
   cast(
     s,
     shapes[detail ? "near" : "far"],
     way,
-    (p) => {
+    (p: [number, number, number]) => {
       const q = way(p);
       return [q[0] + x, q[1] + y, q[2] + FOOT];
     },

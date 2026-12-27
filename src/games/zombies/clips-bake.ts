@@ -1,7 +1,6 @@
-// @ts-nocheck
 import { execFileSync } from "node:child_process";
 import { existsSync, statSync } from "node:fs";
-import { clips, GAP } from "./clips.ts";
+import { type Clip, clips, GAP } from "./clips.ts";
 
 const [, , raw, out] = process.argv,
   RATE = 44100,
@@ -9,8 +8,8 @@ const [, , raw, out] = process.argv,
   OPENS = 0.002,
   CLOSES = 0.3,
   PRESS = 4;
-const pressed = (v, much) => Math.tanh(v * much) / Math.tanh(much);
-const cut = ({ is, from, at, long, loud }) => {
+const pressed = (v: number, much: number) => Math.tanh(v * much) / Math.tanh(much);
+const cut = ({ is, from, at, long, loud }: Clip) => {
   const bytes = execFileSync(
       "ffmpeg",
       [

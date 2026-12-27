@@ -1,8 +1,7 @@
-// @ts-nocheck
 import { existsSync, readFileSync } from "node:fs";
 
-const points = (file) => {
-  const out = [];
+const points = (file: string) => {
+  const out: number[] = [];
   for (const line of readFileSync(file, "utf8").split("\n"))
     if (line.startsWith("v ")) {
       const p = line.split(/\s+/);
@@ -24,11 +23,11 @@ export const BALLS = [
   { from: 21451, to: 22221, at: [3.07, 3.63, 8.13], r: 1.505 },
   { from: 23021, to: 23791, at: [-3.07, 3.63, 8.13], r: 1.505 },
 ];
-export const model = (folder) => {
+export const model = (folder: string) => {
   const base = `${folder}/FaceXModel/generic_neutral_mesh.obj`,
     at = points(base),
-    known = new Map();
-  const shape = (name) => {
+    known = new Map<string, Float64Array>();
+  const shape = (name: string): Float64Array => {
     if (!known.has(name)) {
       const v = points(`${folder}/FaceXModel/${name}.obj`);
       known.set(
@@ -36,9 +35,11 @@ export const model = (folder) => {
         v.map((q, k) => q - at[k]),
       );
     }
-    return known.get(name);
+    const found = known.get(name);
+    if (!found) throw new Error("no shape");
+    return found;
   };
-  const move = (parts) => {
+  const move = (parts: Record<string, number>) => {
     const out = new Float64Array(at.length);
     for (const [name, much] of Object.entries(parts))
       for (const own of existsSync(`${folder}/FaceXModel/${name}.obj`) ? [name] : [`${name}_L`, `${name}_R`])
