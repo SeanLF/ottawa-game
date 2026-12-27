@@ -6,7 +6,6 @@ import { bill, lineOf, type Trick, worth } from "./rules.ts";
 import { watchers } from "./watchers.ts";
 
 const SAYS = 1900;
-/** What a trick brings him. At the War Memorial it brings nothing: no word, no points, and nobody claps. */
 export const deeds = {
   landed: (row: Trick, t: number): void => {
     const much = worth(row, t);

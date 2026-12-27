@@ -13,7 +13,6 @@ const GREY = (v: number): Tint => [v, v, v],
   ROUND = 96,
   RINGS = 12,
   THICK = 0.45;
-/** The arches on one side of it: a wide one between two narrow ones. */
 const ARCHES = [
     { off: -2.18, half: 0.62 },
     { off: 0, half: 1.22 },
@@ -23,14 +22,12 @@ const ARCHES = [
 const LIGHTS = [-1.68, -0.56, 0.56, 1.68],
   SILL = 5.75;
 
-/** The corners where its outer piers stand. */
 export const cornersAt = ([x, y]: Point, inner: number, sides: number): Point[] =>
   Array.from({ length: sides }, (_, k): Point => {
     const a = -Math.PI / 2 - Math.PI / sides + (2 * Math.PI * k) / sides,
       r = inner / Math.cos(Math.PI / sides);
     return [x + r * Math.cos(a), y + r * Math.sin(a)];
   });
-/** A fan vault: it climbs away from every pier like a trumpet, until two of them meet. */
 export const fanned = (
   { spring, core, reach }: Fan,
   crown: number,
@@ -100,7 +97,6 @@ const inlay = (kit: Kit, [x, y]: Point, z: number): void => {
     INK,
   );
 };
-/** An eight-sided hall with one column in its middle, arches with a gallery over them all round, and a fan vault. */
 export const fan = function* (kit: Kit, r: Room, z: number, c: Fan): Generator<"frame", void> {
   const mid: Point = [(r.box[0] + r.box[2]) / 2, (r.box[1] + r.box[3]) / 2],
     outer = (r.box[2] - r.box[0]) / 2,

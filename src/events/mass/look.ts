@@ -1,4 +1,3 @@
-/** Our people whose plain figures make the crowd; the last two are children. */
 export const BODIES = [
   "Female_Adult_01",
   "Female_Adult_05",
@@ -9,24 +8,21 @@ export const BODIES = [
   "Female_Child_01",
   "Male_Child_01",
 ] as const;
-/** Shirts of Canada Day: ten in red, three in white, three in what people have. */
 export const DYES = [
   0xc4141c, 0xc4141c, 0xc4141c, 0xb81219, 0xb81219, 0xd01a22, 0xd01a22, 0xa81018, 0xc91c20, 0xbc161e, 0xeceae4,
   0xe6e4dc, 0xf0eee9, 0x2a3a5c, 0x8fa3b0, 0x3b3b3d,
 ] as const;
-/** What the four numbers of somebody in the crowd say: 4 cm steps from `from`, centimetres over `low`, and his looks. */
 export const STEP = 0.04,
   LOW = 40,
   WAYS = 64;
 export interface Guest {
-  /** Which way he looks, radians from the east. */ face: number;
+  face: number;
   dye: number;
   leafed: boolean;
   flag: boolean;
-  painted: boolean /** A row of `WORN`. */;
+  painted: boolean;
   worn: number;
 }
-/** What somebody wears over it: 1 a red cap, 2 a white one, 3 a tall foam hat, and perhaps a flag over the shoulders. `share`: how many of a hundred. */
 export const WORN = [
   { hat: 0, cape: false, share: 38 },
   { hat: 1, cape: false, share: 30 },
@@ -57,7 +53,6 @@ export const unpacked = (bits: number): Guest => {
     worn: look >> 7,
   };
 };
-/** How much of a crowd is there at an hour: straight between the hours of its table, nobody before the first and after the last. */
 export const muchAt = (table: readonly (readonly number[])[], hour: number): number => {
   const next = table.findIndex(([h]) => h > hour);
   if (next < 1) return 0;
@@ -65,7 +60,6 @@ export const muchAt = (table: readonly (readonly number[])[], hour: number): num
     [b, to] = table[next];
   return from + ((to - from) * (hour - a)) / (b - a);
 };
-/** He never stands inside anybody: whoever is nearer than `ROOM` stands at least `LEAST` away, on the same side, and nobody overtakes his neighbour. */
 export const LEAST = 1.15,
   ROOM = 2.7;
 export const aside = (x: number, y: number, from: { x: number; y: number }): [x: number, y: number] => {

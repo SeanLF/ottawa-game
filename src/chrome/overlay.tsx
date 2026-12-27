@@ -44,10 +44,7 @@ const first = makeSpec(false, "playstation", false),
   statsSpec = first("stats"),
   gameSpec = first("game");
 export interface Deeds {
-  /** Takes him to something that stands somewhere. */ visit: (
-    x: number,
-    y: number,
-  ) => void /** A place in the menu. */;
+  visit: (x: number, y: number) => void;
   open: (to: Link) => void;
   sheet: (name: SheetName) => void;
   tell: () => void;
@@ -77,16 +74,13 @@ const Tip = ({
   </Tooltip>
 );
 
-/** On a small map under a finger, or in a narrow window, the only button is the one that makes it large. */
 const BARE = "thumbs:hidden touch:hidden max-sm:hidden";
-/** The small map can be switched off in Comfort; the large one always opens. */
 const useBare = (): boolean => {
   const kept = useSyncExternalStore(ease.on, () => ease.get().chart),
     large = useView("map") === "large";
   return kept === "never" && !large;
 };
 const NEWS = 4;
-/** How fast he is, beside the map, yellow when he is too fast. The limit comes in at the right edge, where the signs of a street stand, for a moment when it changes and when he gets too fast. */
 const Dial = () => {
   const limit = useView("limit"),
     over = useView("over"),
@@ -171,7 +165,6 @@ const Where = () => {
     </div>
   );
 };
-/** What the Mounties hold against him stands over the map, where their dots are. */
 const Hunted = () => {
   const size = useView("map"),
     bare = useBare();
@@ -189,7 +182,6 @@ const Hunted = () => {
     </div>
   );
 };
-/** With a mouse the buttons of the small map come when he points at it. They keep their places and only fade, so nothing moves. The needle stays: a compass in a game is read and not pressed. On the large map it is a button, as on every map. */
 const POINTED =
   "opacity-0 transition-[opacity,scale,background-color,color,box-shadow] duration-150 group-hover/map:opacity-100 group-has-focus-visible/map:opacity-100 touch:opacity-100";
 const MapCard = ({ chart, north }: { chart: MiniMap; north: () => void }) => {
@@ -199,8 +191,7 @@ const MapCard = ({ chart, north }: { chart: MiniMap; north: () => void }) => {
     finds = useView("finding"),
     pad = useView("device") === "pad",
     large = size === "large",
-    /** On a full screen map its buttons are those of the rest of the screen. */ knob =
-      large && "compact:size-10! compact:rounded-full!",
+    knob = large && "compact:size-10! compact:rounded-full!",
     drawn = useView("drawn");
   return (
     <Card
@@ -373,7 +364,6 @@ const MapCard = ({ chart, north }: { chart: MiniMap; north: () => void }) => {
     </Card>
   );
 };
-/** With a controller nobody clicks these. They keep their places, so nothing jumps when he takes the mouse again. */
 const kept = (on: boolean): string =>
   cn(
     "relative flex transition-opacity duration-150 motion-reduce:transition-none",
@@ -418,8 +408,7 @@ export const Overlay = ({ world, chart, deeds }: { world: World; chart: MiniMap;
             <div
               className={cn(
                 "pointer-events-none! absolute top-14.5 right-3.5 z-10 flex flex-col items-end *:pointer-events-auto touch:top-15.5 low:inset-x-0 low:top-3.5 low:items-center slim:inset-x-0 slim:top-3.5 slim:items-center",
-                /** It lies over the buttons for the moment that it is there, as a banner of the phone does. */ glass &&
-                  "z-30",
+                glass && "z-30",
               )}
             >
               <Keep>

@@ -5,7 +5,6 @@ import { AIR, neonField, neonWaveUniforms } from "./shader";
 
 const noise =
   "float snowH(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); } float snowN(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(snowH(i), snowH(i + vec2(1, 0)), f.x), mix(snowH(i + vec2(0, 1)), snowH(i + vec2(1, 1)), f.x), f.y); }";
-/** Pictures of light as large as a house, that hang between towers and move slowly: two moons, a fish, rain on water. Each has its word under it. */
 const material = (says: THREE.Texture) =>
   new THREE.ShaderMaterial({
     transparent: true,

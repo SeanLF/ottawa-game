@@ -31,7 +31,6 @@ test("a customer in line is not the one who serves", () => {
     null,
   );
 });
-/** A till with three pieces of a bar to its left, and somebody behind the till alone. */
 const bar = (turn: number, gap = 0.08): Put[] => [
   till(turn),
   ...[1, 2, 3].map(

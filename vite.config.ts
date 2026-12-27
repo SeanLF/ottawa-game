@@ -48,9 +48,7 @@ const proxy = Object.fromEntries(
     ])
     .concat([["/city", through(door)]]),
 );
-/** They make the page cross-origin isolated, and Safari then ends its process when it is left instead of keeping it for 30 minutes. See renew in src/shell/move.ts. */
 const headers = { "Cross-Origin-Opener-Policy": "same-origin", "Cross-Origin-Embedder-Policy": "require-corp" };
-/** The preview server's own `headers` are left out of a "not modified" answer, and Safari then blocks every worker that comes from its cache. hop.html goes without them: a step from an isolated page to one that is not, and back, is what gives the tab a new process under one name. Only under the https name: over plain http Safari asks him before each of these steps. */
 const always: Plugin = {
   name: "headers-always",
   configureServer: (server) => {
@@ -72,7 +70,6 @@ const always: Plugin = {
     });
   },
 };
-/** PUBLIC=1 builds the page for everybody into dist-public. */
 export default process.env.PUBLIC
   ? open
   : defineConfig({
@@ -89,7 +86,6 @@ export default process.env.PUBLIC
       },
       preview: { host: "127.0.0.1", port, strictPort: true, allowedHosts: also ? [also] : [], headers: {}, proxy },
       build: { target: "esnext", sourcemap: "hidden", emptyOutDir: false },
-      /** The jsx runtime is ours: bundled as a dependency it would get its own copy of the words, always in English. */
       optimizeDeps: {
         exclude: ["maplibre-gl", "@/jsx/jsx-runtime", "@/jsx/jsx-dev-runtime"],
         include: ["react/jsx-runtime", "react/jsx-dev-runtime", "earcut"],

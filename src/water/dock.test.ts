@@ -13,7 +13,6 @@ const corners = ({ x, y, face }: Helm, long: number, wide: number): [number, num
     x + (Math.cos(face) * u * long) / 2 - (Math.sin(face) * v * wide) / 2,
     y + (Math.sin(face) * u * long) / 2 + (Math.cos(face) * v * wide) / 2,
   ]);
-/** Whether two boxes touch: they do not when an edge of one of them parts them. */
 const touch = (a: [number, number][], b: [number, number][]): boolean =>
   ![a, b].some((c) =>
     c.some(([x, y], k) => {

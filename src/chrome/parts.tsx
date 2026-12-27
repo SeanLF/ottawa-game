@@ -73,7 +73,6 @@ const Row = ({ says, also, how }: { says: string; also: string | null; how: How[
   </li>
 );
 
-/** The quiet card at the end of a round: one title, a few numbers, one button. */
 const Ending = ({ title, facts, note, extra, done }: End) => (
   <Card
     role="dialog"
@@ -105,7 +104,6 @@ const Ending = ({ title, facts, note, extra, done }: End) => (
   </Card>
 );
 const Portrait = lazy(() => import("../you/himself").then((m) => ({ default: m.Portrait })));
-/** Arrested, or taken out: the word, one sentence, the bill beside it, and at the bottom one panel with what he can answer. */
 const Verdict = ({
   title,
   words,
@@ -469,7 +467,6 @@ const Weather = () => {
     </div>
   );
 };
-/** The row he is on, by controller, arrows or Tab. Its light shows only while he does not use the mouse. */
 const useHere = (path: string) => ({
   "data-row": true,
   "data-here": useView("row") === path || undefined,
@@ -490,7 +487,6 @@ const Field = ({ says, path, bare, children }: { says: string; path: string; bar
 );
 const TOUCHES = 8000;
 let owed: AbortController | null = null;
-/** Safari copies only right after a touch, a click or a key, and a button of a controller is none of these. So the copy waits a moment for one. */
 export const copy = (text: string, says = `Copied ${text}`): void => {
   owed?.abort();
   const write = async (): Promise<void> => {
@@ -541,7 +537,6 @@ const Pill = ({
   </div>
 );
 const scenes = import.meta.glob<string>("./scenes/*.webp", { query: "?url", import: "default", eager: true });
-/** The picture of a world, or nothing when the row is no world. */
 export const sceneOf = (name: string): string | undefined => scenes[`./scenes/${name}.webp`];
 const Scene = ({
   says,
@@ -579,7 +574,6 @@ const Scene = ({
   </div>
 );
 const percent = new Intl.NumberFormat("en", { style: "percent" });
-/** It takes hold when it is let go: the slider itself grows with the page, and would run away under the pointer. */
 const Share = ({
   says,
   low,

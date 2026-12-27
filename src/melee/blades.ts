@@ -5,7 +5,6 @@ import raw from "./blades.json" with { type: "json" };
 const amount = z.number().positive(),
   swing = z.enum(["forehand", "backhand"]);
 export type Swing = z.infer<typeof swing>;
-/** What he swings: the blows in turn, the seconds until one lands, until it is over and until the next may begin, how far it reaches in metres, how wide in degrees to each side, and how many it can hit. `push` is as with the guns, where 1 is a shot of the pistol, and `breaks` what a blow does to things in the street, in the kilojoules of src/crash/things.json. */
 const row = z.strictObject({
   says: z.string().min(1),
   sound: z.enum(["wood", "steel"]),
@@ -21,10 +20,8 @@ const row = z.strictObject({
   breaks: amount,
   halts: amount,
   shakes: amount.max(1),
-  /** One hand is enough for it on a ride. */ rides: z.boolean().default(false),
-  /** On a ride he holds it low and straight ahead. From this pace on, in m/s, its point hits whoever it meets, so far ahead and so many degrees to each side, and the same one again only after `every` seconds. */ low: z
-    .strictObject({ from: amount, reaches: amount, wide: amount, every: amount })
-    .optional(),
+  rides: z.boolean().default(false),
+  low: z.strictObject({ from: amount, reaches: amount, wide: amount, every: amount }).optional(),
 });
 export type Blade = z.infer<typeof row>;
 export const blades = z
@@ -33,11 +30,9 @@ export const blades = z
 export type BladeId = keyof typeof blades;
 export const BLADES = Object.keys(blades) as BladeId[];
 export const isBlade = (id: string): id is BladeId => id in blades;
-/** Everything he can hold to hurt somebody with. */
 export type ArmId = GunId | BladeId;
 export const isArm = (id: string): id is ArmId => isGun(id) || isBlade(id);
 
-/** `chain`: which blow of three without a pause it is. The third is the heavy one, and after it they begin again. */
 export interface Stroke {
   how: Swing;
   since: number;
@@ -46,9 +41,8 @@ export interface Stroke {
 }
 export const STILL: Stroke = { how: "backhand", since: -9, turn: -1, chain: 0 };
 const LAST = 3,
-  /** So many seconds after the next blow may begin it still belongs to the last one. */ BEAT = 0.4,
+  BEAT = 0.4,
   THIRD = { winds: 1.35, follows: 1.2, next: 1.5, reaches: 1.15, wide: 1.25, push: 1.9, breaks: 2.2, halts: 1.9 };
-/** The blade as it is in this blow. */
 export const dealt = (b: Blade, { chain }: Stroke): Blade =>
   chain < LAST
     ? b
@@ -66,14 +60,12 @@ export const dealt = (b: Blade, { chain }: Stroke): Blade =>
         shakes: 1,
       };
 export const heavy = ({ chain }: Stroke): boolean => chain >= LAST;
-/** Another blow, from the other side than the last one. A press that comes early waits for `next`. */
 export const swung = (was: Stroke, blade: Blade, t: number): Stroke => {
   const { swings, next, winds } = dealt(blade, was);
   if (t - was.since < winds + next) return was;
   const turn = t - was.since > winds + next * 3 ? 0 : (was.turn + 1) % swings.length;
   return { how: swings[turn], since: t, turn, chain: t - was.since > winds + next + BEAT ? 1 : (was.chain % LAST) + 1 };
 };
-/** Whom the point of a lance meets at this pace. `met` says when it met somebody last, and is brought up to date. */
 export const couched = <T extends Spot & { wide?: number }>(
   him: Spot & { look: number },
   pace: number,
@@ -91,10 +83,8 @@ export const couched = <T extends Spot & { wide?: number }>(
   for (const b of now) met.set(b, t);
   return now;
 };
-/** Did the blow land between two moments? */
 export const lands = ({ since }: Stroke, { winds }: Blade, before: number, now: number): boolean =>
   since + winds > before && since + winds <= now;
-/** The picture of the recorded swing at a moment, or null when he only holds it. The way to the blow is quick at its end. */
 export const frameAt = (
   { since }: Stroke,
   { winds, follows }: Blade,
@@ -112,7 +102,6 @@ interface Spot {
   x: number;
   y: number;
 }
-/** Whom a blow meets: in reach and before him, the nearest first. */
 export const swept = <T extends Spot & { wide?: number }>(
   him: Spot & { look: number },
   all: Iterable<T>,

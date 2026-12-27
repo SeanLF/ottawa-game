@@ -27,22 +27,15 @@ export interface Deck {
   name: string;
   dry: number;
   closed?: number;
-  rings: [number, number, number, number][][] /** Where its first ring has no wall, because a road goes on there. */;
-  open?: Open /** Stairs that wind up to it. */;
+  rings: [number, number, number, number][][];
+  open?: Open;
   spirals?: Spiral[];
   v: number[];
-  t: number[] /** For each corner the distance from the edge of the deck, where a square on it makes the distance from the kerb another one. Solarpunk and the 1890s have no square there. */;
+  t: number[];
   edge?: number[];
   grid: { x: number; y: number; n: number; z: number[] };
   roads: Road[];
-  truss: [
-    ax: number,
-    ay: number,
-    bx: number,
-    by: number,
-    low: number,
-    high: number,
-  ][] /** Its floor, when it is made of treads and not of a grid. */;
+  truss: [ax: number, ay: number, bx: number, by: number, low: number, high: number][];
   top?: (x: number, y: number) => number | null;
   piers?: [x: number, y: number, ex: number, ey: number, wide: number, high: number, low: number, stone?: number][];
   aprons?: Apron[];
@@ -50,26 +43,25 @@ export interface Deck {
 }
 const THICK = 1.15,
   CAP = 0.9,
-  /** So far from the edge that it is asphalt and no sidewalk. */ LANES = 9,
-  /** Asphalt, paving and kerb are as dark as those of src/city/look.ts under the usual air photo at the end of a bridge. */ top =
-    patch(
-      Object.assign(new THREE.MeshStandardMaterial({ roughness: 0.95 }), { defines: { ...WET } }),
-      "deck",
-      "attribute float rim, edge; varying float vRim; varying float vEdge; varying vec2 vAt; varying float vDream;",
-      "vRim = rim; vEdge = edge; vAt = vec2(position.x, -position.z); vDream = dreamAt(vAt);",
-      `varying float vRim; varying float vEdge; varying vec2 vAt; varying float vDream; float glaze = 0.95;${EARTH}${slush}`,
-      {
-        color_fragment: `float grit = noise2(vAt * 34.0) * 0.5 + noise2(vAt * 90.0) * 0.5; vec3 tar = vec3(0.204, 0.196, 0.183) * (0.86 + 0.26 * grit) * (0.9 + 0.2 * noise2(vAt * 0.4));
+  LANES = 9,
+  top = patch(
+    Object.assign(new THREE.MeshStandardMaterial({ roughness: 0.95 }), { defines: { ...WET } }),
+    "deck",
+    "attribute float rim, edge; varying float vRim; varying float vEdge; varying vec2 vAt; varying float vDream;",
+    "vRim = rim; vEdge = edge; vAt = vec2(position.x, -position.z); vDream = dreamAt(vAt);",
+    `varying float vRim; varying float vEdge; varying vec2 vAt; varying float vDream; float glaze = 0.95;${EARTH}${slush}`,
+    {
+      color_fragment: `float grit = noise2(vAt * 34.0) * 0.5 + noise2(vAt * 90.0) * 0.5; vec3 tar = vec3(0.204, 0.196, 0.183) * (0.86 + 0.26 * grit) * (0.9 + 0.2 * noise2(vAt * 0.4));
 vec2 p = vAt / 1.5, f = fract(p); float w = fwidth(p.x) + 0.006, joint = 1.0 - box1(0.012, 0.988, f.x, w) * box1(0.012, 0.988, f.y, w); vec3 pave = vec3(0.326, 0.316, 0.297) * (0.9 + 0.14 * hash2(floor(p)) + 0.1 * (grit - 0.5)); pave = mix(pave, vec3(0.14), joint * 0.6);
 float soft = fwidth(vRim) + 0.02, walk = 1.0 - smoothstep(2.5 - soft, 2.5 + soft, vRim), kerb = walk * smoothstep(2.3 - soft, 2.3 + soft, vRim); vec3 now = mix(mix(tar, pave, walk), vec3(0.40, 0.39, 0.37), kerb); if (oldAt(vAt) > 0.004) { float pxO = max(length(dFdx(vAt)), length(dFdy(vAt))); now = mix(now, mix(oldRoad(vAt, vEdge - 2.5, vec2(0.0), pxO), oldPlanks(vAt, vEdge - 2.5, vec2(0.0), vec2(0.86, 0.51), pxO), 1.0 - smoothstep(2.5 - soft, 2.5 + soft, vEdge)), oldAt(vAt)); }
 float g1 = fbm(vAt * 0.9), g2 = noise2(vAt * 7.0), g3 = noise2(vAt * 19.0); vec3 lawn = mix(vec3(0.075, 0.135, 0.03), vec3(0.24, 0.31, 0.085), g1 * 0.55 + g2 * 0.25 + g3 * 0.25); lawn = mix(lawn, mix(vec3(0.60, 0.46, 0.14), vec3(0.48, 0.24, 0.40), step(0.5, noise2(vAt * 0.4))), step(0.88, g3) * step(0.45, g1) * 0.8);
 vec2 b = vAt * mat2(0.86, 0.51, -0.51, 0.86) * vec2(5.5, 0.45); b.y += hash2(vec2(floor(b.x), 1.0)); float seam = 1.0 - box1(0.05, 0.95, fract(b.x), fwidth(b.x) + 0.03); vec3 board = mix(vec3(0.34, 0.22, 0.12), vec3(0.52, 0.36, 0.21), hash2(floor(b))) * (0.85 + 0.25 * noise2(vAt * vec2(3.0, 30.0))); board = mix(board, vec3(0.08), seam * 0.6 * (1.0 - smoothstep(0.3, 0.9, fwidth(b.x))));
 if (uSeason.x > 0.1) { Ice ice = iceOn(vAt, tar, vRim - 2.5); float icy = (1.0 - walk) * (1.0 - vDream) * smoothstep(0.1, 0.7, uSeason.x); now = mix(now, ice.rgb, icy); glaze = mix(glaze, ice.rough, icy); ploughed = icy; } float bed = smoothstep(0.35, 0.45, vEdge) * (1.0 - smoothstep(2.2, 2.5, vEdge + 1.2 * noise2(vAt * 0.35))); diffuseColor.rgb = mix(now, mix(board, lawn, bed), smoothstep(0.2, 0.8, vDream));`,
-        roughnessmap_fragment: "roughnessFactor = glaze;",
-        normal_fragment_maps: RELIEF,
-      },
-      { ...WETTED },
-    ),
+      roughnessmap_fragment: "roughnessFactor = glaze;",
+      normal_fragment_maps: RELIEF,
+    },
+    { ...WETTED },
+  ),
   line = patch(
     new THREE.MeshStandardMaterial({
       roughness: 0.8,
@@ -93,14 +85,11 @@ const all: {
   }[] = [],
   named = new Set(bridges.later),
   lost: { held: readonly Held[]; group: THREE.Object3D; at?: readonly [number, number, ...number[]] }[] = [];
-/** The floors that touch each square of 128 m. Heights are asked thousands of times a frame, and nearly all of the city has no bridge. */
 const SQUARE = 128,
   near = new Map<number, typeof all>(),
   squareOf = (x: number, y: number): number => Math.floor(x / SQUARE) * 65536 + Math.floor(y / SQUARE),
   none: typeof all = [];
-/** Was this bridge not there in the 1890s? */
 export const younger = (d: Pick<Deck, "dry" | "name">): boolean => d.dry === 1 || named.has(d.name);
-/** Remembers what is drawn of a bridge that was not there then. */
 export const goes = (
   held: readonly Held[],
   group: THREE.Object3D,
@@ -108,7 +97,6 @@ export const goes = (
 ): void => {
   lost.push({ held, group, at });
 };
-/** Every frame: the later bridges are there in every version but the 1890s. */
 export const bridging = (): void => {
   for (const { held, group, at } of lost) {
     const on = !past(at?.[0], at?.[1]);
@@ -153,7 +141,6 @@ const highest = (some: typeof all, x: number, y: number, old = false): number | 
 };
 export const deckAt = (x: number, y: number): number | null =>
   highest(near.get(squareOf(x, y)) ?? none, x, y, past(x, y));
-/** A floor with its distance from the kerb, and from the edge where that is another one. */
 const paved = (v: number[], t: number[], edge?: number[]): THREE.Mesh => {
   const m = sheet(v, t, 4, "rim", top);
   m.geometry.setAttribute(
@@ -162,15 +149,12 @@ const paved = (v: number[], t: number[], edge?: number[]): THREE.Mesh => {
   );
   return m;
 };
-/** The earth and planks of a floor that lies on a model of its own. */
 export const surface = (v: number[], t: number[]): THREE.Mesh => paved(v, t);
-/** Does the way over this place lead over a bridge that was not there in the 1890s, and over none that stood in its place? */
 export const unbuilt = (x: number, y: number): boolean =>
   !onBridge(x, y) &&
   all.some((d) => d.later && x >= d.box[0] && y >= d.box[1] && x <= d.box[2] && y <= d.box[3] && holds(d.rings, x, y));
 const standing = (x0: number, y0: number, size: number) =>
   all.filter(({ box: [ax, ay, bx, by], when }) => !when && ax < x0 + size && bx > x0 && ay < y0 + size && by > y0);
-/** Whether a bridge stands over a place of this block. Nothing grows up through its road. */
 export const spanned = (x0: number, y0: number, size: number): ((x: number, y: number) => boolean) => {
   const some = standing(x0, y0, size);
   return some.length ? (x, y) => highest(some, x, y) !== null : () => false;
@@ -250,7 +234,6 @@ const pane = new THREE.MeshStandardMaterial({
   }),
   lid = new THREE.MeshStandardMaterial({ color: 0x8a8d8c, roughness: 0.85, side: THREE.DoubleSide }),
   HALL = 3.7;
-/** A covered way over a street. Those are of the 1980s, so none hangs there in the 1890s. */
 const hall = (scene: THREE.Object3D, d: Deck) => {
   const group = new THREE.Group(),
     glass: number[] = [],
@@ -294,7 +277,7 @@ const hall = (scene: THREE.Object3D, d: Deck) => {
     m.castShadow = m.receiveShadow = true;
     group.add(m);
   }
-  let asked = false; // the shaders are made while it is shown for a moment
+  let asked = false;
   Object.defineProperty(group, "visible", {
     get: () => asked || !past(),
     set: (on: boolean) => {

@@ -6,7 +6,6 @@ export const UNIT = 8,
   MARGIN = 2048;
 const HOME = "/models/far/",
   SEEN = 64;
-/** One line of the index: where the piece lies, how many rows of each kind it holds, its first row in the table of houses, its height, and which edition of the file it is when it was made anew. */
 export type Entry = [
   a: number,
   b: number,
@@ -21,7 +20,6 @@ export type Entry = [
   top: number,
   edition?: number,
 ];
-/** `wide` is the view: land, water, main roads and large houses. `near` is where he is: every street, garden and small house. */
 export type Kind = "wide" | "near";
 export type Index = Record<Kind, Entry[]> & { rows: number };
 const SIDES: Record<Kind, number> = { wide: 4096, near: 2048 };
@@ -46,7 +44,6 @@ export interface Piece {
   crowns: Uint8Array;
   high: Float32Array;
 }
-/** The ground of a piece, one height every 16 m, kept as steps from west to east. */
 const levels = (steps: Int16Array): Float32Array => {
   const out = new Float32Array(steps.length);
   for (let k = 0, sum = 0; k < steps.length; k += 1) {
@@ -101,7 +98,6 @@ const split = (
     crowns: bytes(crowns),
   };
 };
-/** The pieces of one kind around him, nearest first; those far behind him are given back. */
 export const pieces = (
   kind: Kind,
   index: Promise<Entry[]>,
@@ -130,7 +126,6 @@ export const pieces = (
     all.set(key, p);
     came(p);
   };
-  /** Asks for the nearest piece that is missing, one at a time, and says whether there is still something to come. */
   const step = (x: number, y: number): boolean => {
     if (busy.size || !list.length) return true;
     if (Math.hypot(x - done.x, y - done.y) < SEEN) return false;
@@ -166,12 +161,10 @@ export const pieces = (
     list.length > 0 && !list.some(({ key, e }) => !all.has(key) && away(e[0], e[1], x, y) === 0);
   return { all, known, step, there, at };
 };
-/** How large a house looks: its length counts a third of its height. */
 export const sizeOf = (t: Uint16Array, k: number): number => {
   const o = k * WORDS;
   return Math.max(Math.max(t[o + 2], t[o + 3]) * 0.0035, (t[o + 5] - t[o + 4]) * 0.02);
 };
-/** In a cell the houses come largest first: how many of them are larger than this. */
 export const larger = (t: Uint16Array, from: number, count: number, than: number): number => {
   let low = 0,
     high = count;
@@ -184,7 +177,6 @@ export const larger = (t: Uint16Array, from: number, count: number, than: number
 };
 const PLOT = 64,
   PAD = 8;
-/** Which simple house stands at a point: the houses of a piece are sorted once into plots of 64 m. */
 export const standing = (
   at: (x: number, y: number) => Piece | undefined,
   gone: (p: Piece, k: number) => boolean = () => false,
@@ -207,7 +199,6 @@ export const standing = (
     }
     return out;
   };
-  /** Height of the roof above the ground, or 0 where no house stands. */
   return (x: number, y: number): number => {
     const p = at(x, y);
     if (!p) return 0;

@@ -13,11 +13,9 @@ const FRAME = 0,
   GOODS = 7,
   DECK = 8,
   STONE = 9;
-/** From about 80 m a front is drawn plain: flat boards, panes and awnings, only the boxes and faces that show. Both forms lie in one buffer, the plain one first. */
 const BOTH = 3,
   CLOSE = 1,
   PLAIN = 2;
-/** The faces of a box that still show from far: its front, and the others where it stands out by half a metre. */
 const shown = (wide: number, tall: number, deep: number) =>
   Math.min(wide, tall) < 0.075 && Math.max(wide, tall) < 3 && deep < 0.5 ? CLOSE : BOTH;
 class Shape {

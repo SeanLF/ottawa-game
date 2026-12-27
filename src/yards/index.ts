@@ -19,7 +19,6 @@ import { past } from "../core/past";
 import { pondAt } from "../water/skateway";
 import { CELL, crownsIn, type Names, type Square, square, squareOf, thingsIn } from "./things";
 
-/** Life along the streets where no detailed block stands: real trees, lamps and benches, and what a house brings with it. Only near him, one cell of 128 m at a time. */
 const HOME = "/models/far/",
   NEAR = 300,
   DROP = 384,
@@ -54,7 +53,7 @@ interface Cell {
     z: number;
     face: number;
     kind: number;
-    paint: number /** The same paint as its name in colours.json or a hex. */;
+    paint: number;
     tint: string;
     harm?: Harm;
     rings?: number;
@@ -146,7 +145,6 @@ export const yards = async (scene: THREE.Scene, { height, near, hide, stuff, clo
       sort.push(kind + 1);
       if (!dream) posts.push({ x, y, r: 0.28 });
     };
-    /** A garden gets a tree by rule only where no real one is near. */
     const alone = (x: number, y: number): boolean => {
       for (let k = 0; k < rows.length; k += 6) if (Math.hypot(rows[k] - x, rows[k + 1] - y) < GAP) return false;
       return true;
@@ -155,8 +153,7 @@ export const yards = async (scene: THREE.Scene, { height, near, hide, stuff, clo
       const kind = names.indexOf(t.name);
       if (kind < trees) {
         if (free(t.x, t.y, 1)) tree(t.x, t.y, t.a / 8, t.b / 8, KINDS.indexOf(t.name as (typeof KINDS)[number]), false);
-      } else if (era)
-        continue; // no garden of today
+      } else if (era) continue;
       else if (t.name === "fence" || t.name === "hedge") {
         const long = t.a / 16,
           ux = Math.cos(t.turn),
@@ -224,7 +221,6 @@ export const yards = async (scene: THREE.Scene, { height, near, hide, stuff, clo
     place = new THREE.Matrix4(),
     tone = new THREE.Vector4();
   const carless = (): boolean => Boolean(me.dream) || past();
-  /** The parked cars nearest to him, in Today only: in Solarpunk nobody keeps one, and in the 1890s there is none. */
   const show = (yard: Yard): void => {
     const near1 =
       carless() || me.lift > BIG * 40
@@ -368,7 +364,6 @@ export const yards = async (scene: THREE.Scene, { height, near, hide, stuff, clo
       }
     return out;
   };
-  /** The parked car that is nearest to a spot. Who takes it has it for good, until the yard is made anew. */
   const car = (
     x: number,
     y: number,

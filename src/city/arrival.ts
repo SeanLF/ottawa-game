@@ -19,9 +19,7 @@ export const paced = (pace: Pace, frame: number): Pace => {
 };
 export const stuck = (since: number, opened: number | null, now: number) =>
   opened !== null && now - Math.max(since, opened) > PATIENCE;
-/** How long a block that is otherwise finished waits for its air photo. It only colours the ground, so after this it fades in later. */
 export const PHOTO = 1500;
-/** Behind the loading screen nothing is shown half done, unless no piece has moved for this long. */
 export const stalled = (moved: number, now: number) => now - moved > PATIENCE;
 export const ring = (i: number, j: number, x: number, y: number) => Math.max(Math.abs(i - x), Math.abs(j - y));
 export const NEAR = 1,
@@ -32,12 +30,10 @@ export const order = (dx: number, dy: number, look: number) => {
   const d = Math.hypot(dx, dy);
   return d + (dx * Math.cos(look) + dy * Math.sin(look) < d * 0.5 ? BEHIND : 0);
 };
-/** Radians a second from which the view counts as turning, how long it must rest after that, and after how much turning without a pause the work goes on all the same (all in ms). */
 const FAST = 0.35,
   RESTS = 180,
   ENOUGH = 6000,
   FULL_TURN = Math.PI * 2;
-/** Says in every frame whether the view rests. What comes from far away waits for that: a turn shows a direction in which blocks reach only half as far, and building them in the middle of the turn made it stutter. */
 export const rests = () => {
   let look = Number.NaN,
     at = 0,

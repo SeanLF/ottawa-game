@@ -1,10 +1,8 @@
 import * as THREE from "three";
 
-/** Of so many cards of leaves one stays, and so much larger is it. A tree beyond the simpler models then costs about as much as a lamp post. */
 const ONE_OF = 4,
   GROWS = 1.85,
   SIDES = 4;
-/** Which corners belong to one card: those that share triangles. */
 const cardsOf = (index: ArrayLike<number>, corners: number): number[][] => {
   const top = Array.from({ length: corners }, (_, k) => k),
     find = (k: number): number => {
@@ -23,7 +21,6 @@ const cardsOf = (index: ArrayLike<number>, corners: number): number[][] => {
   }
   return [...cards.values()];
 };
-/** The crown of a tree far away: a share of the cards of the nearer one, spread over all of its height and grown about their own middles, so that it covers as much. */
 export const lightOf = (from: THREE.BufferGeometry, oneOf = ONE_OF, grows = GROWS): THREE.BufferGeometry => {
   const g = from.clone(),
     at = from.attributes.position,
@@ -47,7 +44,6 @@ export const lightOf = (from: THREE.BufferGeometry, oneOf = ONE_OF, grows = GROW
   g.setIndex(order);
   return g;
 };
-/** A plain stem as thick as the real one is at its foot. */
 export const trunkOf = (from: THREE.BufferGeometry): THREE.BufferGeometry => {
   const at = from.attributes.position,
     high = 0.62;

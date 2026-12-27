@@ -1,14 +1,12 @@
 import type { Icy } from "../../player/glide.ts";
 
 export const isHill = (model: string): boolean => model === "snow_slides";
-/** Where a hill stands: the middle of its upper edge, and which way the slides go down. */
 export interface Site {
   x: number;
   y: number;
   turn: number;
 }
 export type Ground = (x: number, y: number) => number | null;
-/** In metres: `u` runs down the slides from their upper edge, `v` to the left of that. Four lanes side by side, and to their right the steps back up. */
 export const HILL = {
   high: 5,
   lanes: [-3.75, -1.25, 1.25, 3.75],
@@ -51,9 +49,8 @@ export const hillAt = ({ x: x0, y: y0, turn }: Site, ground: Ground) => {
       half,
       steps,
     } = HILL,
-    /** The border itself belongs to it, however the numbers round. */ rimmed = edge + 1e-4;
+    rimmed = edge + 1e-4;
   const lane = (u: number, g: number): number => mix(peak - falls(u), g + 0.12, soft(JOINS[0], JOINS[1], u));
-  /** How high the snow is there, over the sea like the ground. */
   const snow = (u: number, v: number, g: number): number => {
     const d = Math.abs(v - near(v)),
       berm = wall * soft(half - 0.42, half - 0.06, d) * soft(0, 1.5, u) * (1 - soft(27, 30, u)),
@@ -77,7 +74,6 @@ export const hillAt = ({ x: x0, y: y0, turn }: Site, ground: Ground) => {
       h = Math.max(g + 0.02, snow(a, b, g));
     return mix(h, g - 0.05, off);
   };
-  /** The ice of the lane there. */
   const ice = (x: number, y: number): Icy | null => {
     const [u, v] = into(x, y),
       mid = near(v);
@@ -98,7 +94,6 @@ export const hillAt = ({ x: x0, y: y0, turn }: Site, ground: Ground) => {
   return { peak, out, into, top, ice };
 };
 export type Hill = NonNullable<ReturnType<typeof hillAt>>;
-/** Walls along its high sides, as the player asks for them: from, to, how thick, how high, from where, and that they are no fence. Nobody walks into the snow or steps off the top. */
 export const wallsOf = ({ out, top }: Hill, ground: Ground): number[] => {
   const {
       back,

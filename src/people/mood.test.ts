@@ -6,7 +6,6 @@ import { attends, blinks, type Met, type Mood, moodOf } from "./mood.ts";
 const seeds = Array.from({ length: 200 }, (_, k) => k * 7 + 1),
   mood = (t: number, seed: number, met: Met | null = null, talks = 0): Mood =>
     moodOf(t, seed, met, talks, { lids: 0, mouth: 0, jaw: 0, round: 0, brow: 0, aside: 0, up: 0 });
-/** When the lids of somebody go down past the half, over a minute. */
 const shuts = (seed: number): number[] => {
   const at: number[] = [];
   for (let t = 0, was = 0; t < 60; t += 0.01) {

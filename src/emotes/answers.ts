@@ -9,8 +9,7 @@ import { answer, type Does, honker, long, word } from "./answer.ts";
 
 const LESSON = "manners-1",
   FACES = 0.02,
-  /** A driver who had not looked yet sees him now. */ FRESH = { since: -Infinity, last: -Infinity, slow: 0.6 };
-/** Round the War Memorial nobody makes a joke of anything. */
+  FRESH = { since: -Infinity, last: -Infinity, slow: 0.6 };
 const GRAVE = { x: 95, y: 374, far: 42 };
 export const solemn = (): boolean => Math.hypot(me.x - GRAVE.x, me.y - GRAVE.y) < GRAVE.far;
 interface Said {
@@ -47,11 +46,9 @@ const learns = (crowd: Folk): void => {
     });
 };
 export const answers = {
-  /** They learn it while he lifts his hand. */
   ready: (crowd: Folk | null): void => {
     if (crowd) learns(crowd);
   },
-  /** He waves, or shows them a finger. */
   shown: (says: "wave" | "rude", crowd: Folk | null, rides: readonly Ride[]): void => {
     answers.ready(crowd);
     if (says === "rude" && solemn()) {
@@ -68,13 +65,11 @@ export const answers = {
         : null;
     if (r) r.eyes = { ...(r.eyes ?? FRESH), honks: true };
   },
-  /** Somebody got a present from him. */
   thanks: (p: Person, crowd: Folk): void => {
     answers.ready(crowd);
     last = { says: "wave", t: uni.uT.value, x: Infinity, y: Infinity, look: 0 };
     if (knows) all.set(p, { said: last, reply: { said: last, does: "greets", since: last.t, told: true } });
   },
-  /** What this one does about it now. */
   of: (p: Person, { child, spared, officer }: { child: boolean; spared: boolean; officer: boolean }): Order | null => {
     const t = uni.uT.value;
     if (!last || t - last.t > 6) return null;

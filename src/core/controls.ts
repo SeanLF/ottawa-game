@@ -101,7 +101,6 @@ const press = (key: string, fits: (c: Control) => boolean) => {
   return c;
 };
 const counting = (key: string) => (counts.get(key) ?? Infinity) <= performance.now();
-/** A shortcut of the Mac, a screenshot above all, is not a hand on the keyboard. */
 addEventListener(
   "keydown",
   (e) => {
@@ -120,7 +119,6 @@ addEventListener("keydown", (e) => {
   const c = press(e.code, (one) => one.keyboard.some((k) => (k.length === 1 ? e.key === k : e.code === k)));
   if (c && (FIELDS.includes(c.action) || /^F\d/.test(e.code))) e.preventDefault();
 });
-/** A key let go stays down for one whole frame, so the shortest tap is seen even when a frame takes long. */
 const ended = new Map<string, number>();
 let frames = 0;
 addEventListener("keyup", (e) => {
@@ -133,7 +131,6 @@ addEventListener("blur", () => {
   thumb.at = [0, 0];
   thumb.far = false;
 });
-/** Who has a keyboard or a controller at a tablet still looks around and taps with a finger. That alone does not bring the buttons for the thumbs back: only a finger where the stick lies does, or one after a while without a key. */
 const KEYS = 20_000;
 let keyed = -Infinity,
   mice = matchMedia("(hover: hover)").matches;
@@ -180,7 +177,6 @@ const level = (k: string) => (k in padButtons ? (held?.buttons[padButtons[k as P
 const LET_GO = 0.05;
 const soft = (v: number) => (Math.abs(v) > 0.15 ? v : 0),
   clip = (v: number) => Math.max(-1, Math.min(1, v));
-/** On a screen without keys: the stick under his left thumb, whether he pushes it over its edge, and the buttons he holds, each with the key it stands for. */
 const thumb = { at: [0, 0] as Pair, far: false, on: new Map<string, string | null>() };
 const stick = (action: string): Pair => {
   const c = active.find((one) => one.action === action),
@@ -206,18 +202,14 @@ const hold = (action: string) => {
 let running = loose;
 export const input = {
   device: () => device,
-  /** Whether there is a mouse or a trackpad. A tablet with only a keyboard turns him by finger. */
   mice: () => mice,
-  /** Whether he runs: a tap of the key keeps him running until he stops. */
   hurries: () => running.on,
-  /** He runs no more, until he presses the key again. */
   walks: (): void => {
     running = loose;
   },
   family: () => pad.family,
   pad: () => pad.says,
   touchpad: () => (held?.buttons.length ?? 0) > padButtons.Touchpad,
-  /** The controller that gave the last input, or null when that came from keys, mouse or touch. */
   holder: () => (device === "pad" ? held : null),
   get active(): readonly Control[] {
     return active;
@@ -230,17 +222,14 @@ export const input = {
   },
   stick,
   hold,
-  /** Whether its key or button is down at this moment, however short that is: `hold` waits until it is no tap any more. */
   pushed: (action: string): boolean => {
     const c = active.find((one) => one.action === action);
     return thumb.on.has(action) || (c !== undefined && [...c.keyboard, ...c.gamepad].some((k) => counts.has(k)));
   },
-  /** The stick on the glass. */
   thumb: (at: Pair, far: boolean): void => {
     thumb.at = at;
     thumb.far = far;
   },
-  /** A button on the glass is the key of its action, so everything behind it is the same. An action without a key is held as it is. */
   finger: (action: string, on: boolean): void => {
     const was = thumb.on.get(action),
       key = active.find((one) => one.action === action)?.keyboard[0] ?? null;

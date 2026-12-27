@@ -7,7 +7,6 @@ const { after, loud, rests } = table;
 export { after, loud };
 export const callsOf = (style: State["style"], what: Call): readonly string[] =>
   pick(table as unknown as Record<string, Record<Call, string[]>>, style)![what];
-/** What he calls out now, or null while it is too soon. Never the same twice in a row, as long as there is another. */
 export const called = (
   {
     style,

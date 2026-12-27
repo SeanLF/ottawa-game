@@ -1,9 +1,4 @@
 // @ts-nocheck
-/**
- * The first Centre Block of Parliament, 1866 to 1916, by Thomas Fuller and Chilion Jones, with the Victoria Tower of 1878. It burned on 3 February 1916.
- * It stood where the block of today stands and was as long (472 feet, 143.9 m), so the front of today gives the place and the scale: heights are measured on a photo straight from the front (Topley Studio, 1877 to 1880), the plan on the printed one of 1867 (G. E. Desbarats), colours after a photochrom of about 1900 (Detroit Photographic Company). All in the public domain.
- * Points are [along the front to the east, behind it], from the foot of the tower.
- */
 import { frameOf, pen, sidesOf } from "./classic.ts";
 import { hood, panel, pane, pointed, reveal, spot, storey } from "./gothic.ts";
 
@@ -24,7 +19,6 @@ const DRESSED = "masonry:3",
     [h, v1],
     [-h, v1],
   ];
-/** The tower: half its width, where it begins and ends, and the middles of its four piers. */
 const HALF = 4.7,
   DEEP = 9.4,
   WALL = 1,
@@ -139,7 +133,6 @@ const pinnacle = (d, p, detail) => {
       );
     }
 };
-/** The great pair of arches with the louvres of the bell stage. */
 const bells = (d, w, detail) => {
   const each = [-1.72, 1.72].map((u) => ({ mid: HALF + u, half: 1.5, from: 21.3, spring: 28.2, rise: 3.3 })),
     slits = ({ mid }) => [-0.42, 0.42].map((u) => ({ mid: mid + u, half: 0.27, from: 23.8, spring: 27.6, rise: 0.6 }));
@@ -214,7 +207,6 @@ const bells = (d, w, detail) => {
     d.block(w, u, u + 0.3, 32.7, 33.95, 0, 0.16, DRESSED, TRIM, { under: true });
   d.block(w, 0.9, w.long - 0.9, 32.35, 32.6, 0, 0.14, DRESSED, TRIM, { top: true, under: true });
 };
-/** The gable of the clock with the slates behind it. */
 const gable = (d, w, detail) => {
   const { s, face, place } = d,
     m = HALF,
@@ -298,7 +290,6 @@ const gable = (d, w, detail) => {
       TRIM,
     );
 };
-/** The roof with its louvred head, the iron crown and the staff. */
 const crown = (d, detail) => {
   const { s, turned, place } = d,
     mid = [0, DEEP / 2],
@@ -379,7 +370,6 @@ const crown = (d, detail) => {
   }
   s.bar(place([...mid, 60.6]), place([...mid, 72.6]), 0.17, "plaster", [1, 0, 0], 0.17, [0.55, 0.53, 0.48]);
 };
-/** The dials: height of their middle over the foot, metres before the middle of the tower, radius, and the way of the first one. */
 export const DIAL = { up: 37.4, out: HALF - 0.24, r: 1, turn: ((90 - 30.457) * Math.PI) / 180 },
   TOWER = FRAME.place([0, DEEP / 2]).slice(0, 2);
 export const victoria = (s, x, y, detail) => {
@@ -499,7 +489,6 @@ export const victoria = (s, x, y, detail) => {
   for (const p of PIERS) pinnacle(d, p, detail);
   crown(d, detail);
 };
-/** Where the tower keeps people out: one walks through its arches, as the carriages did. */
 const piece = (u0, u1, v0, v1) =>
     [
       [u0, v0],

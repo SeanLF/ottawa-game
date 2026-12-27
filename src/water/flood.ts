@@ -5,10 +5,7 @@ interface Spot {
   y: number;
 }
 export interface Flooded {
-  /** Where to steer from here to come nearer to him, or away from him: a place on the water that lies ahead without a corner between. */ toward: (
-    from: Spot,
-    away?: boolean,
-  ) => Spot | null /** The places that lie so far from him along the water, each with the way that leads to him. */;
+  toward: (from: Spot, away?: boolean) => Spot | null;
   between: (least: number, most: number) => (Spot & { face: number; far: number })[];
 }
 const AROUND = [
@@ -21,7 +18,6 @@ const AROUND = [
   KEPT = 160000,
   AHEAD = 14,
   NEAR = 5;
-/** How far every place on the water around him is, along the water. It is found a few places at a time, so that no picture waits for it. */
 export const flooding = (
   water: Water,
   {
@@ -30,9 +26,9 @@ export const flooding = (
     each,
     again,
   }: {
-    /** Metres between two places. */ cell: number;
-    reach: number /** So many places are asked for in one step. */;
-    each: number /** Seconds until it is found anew. */;
+    cell: number;
+    reach: number;
+    each: number;
     again: number;
   },
 ) => {
@@ -43,7 +39,6 @@ export const flooding = (
     ready: Map<number, number> | null = null,
     work: { far: Map<number, number>; queue: [number, number][]; at: number; from: [number, number] } | null = null,
     found = -Infinity;
-  /** In half places, so that a pier that lies between two of them is not overlooked. */
   const open = (i: number, k: number): boolean => {
     const id = key(i, k),
       had = known.get(id);
@@ -66,7 +61,6 @@ export const flooding = (
       return was;
     };
   const wet = once(new Map(), (i, k) => open(i * 2, k * 2) && AROUND.every(([a, b]) => open(i * 2 + a, k * 2 + b)));
-  /** Room for a boat on every side. Only there does a way go. */
   const wide = once(new Map(), (i, k) => CORNERS.every(([a, b]) => wet(i + a, k + b)));
   const nearest = ({ x, y }: Spot, is: (i: number, k: number) => boolean, most: number): [number, number] | null => {
     const i = on(x),
@@ -127,7 +121,6 @@ export const flooding = (
   };
   return {
     field,
-    /** One step of the search from where he is. */
     step: (him: Spot, t: number): void => {
       if (!work) {
         if (t - found < again) return;

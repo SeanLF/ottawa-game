@@ -4,9 +4,7 @@ import raw from "./guards.json" with { type: "json" };
 
 type Id = keyof typeof raw.cars;
 type Point = readonly [z: number, h: number];
-/** The liveries in the order of their rows in the sheet. A car wears one when it has exactly its paint, so the livery stays with the car when he takes it. */
 const LIVERIES = (Object.keys(raw.cars) as Id[]).map((id) => ({ id, paint: raw.cars[id].paint }));
-/** The sheet in dots: a row for each livery with its left and its right side, and below them a rear and a front for each. `ahead` and `top` say which spot of the car lies in the corner of a side. */
 const WIDE = 2048,
   HIGH = 1536,
   ROW = 384,
@@ -38,7 +36,6 @@ export const LEAF: readonly Point[] = [
   [1, 21],
   [0, 21],
 ];
-/** Draws in metres of the car, z to the front and h above the ground; words read from left to right on both sides. */
 const pen = (c: CanvasRenderingContext2D, x: (z: number) => number, y: (h: number) => number, dots: number) => {
   const shape = (colour: string, points: readonly Point[]): void => {
     c.fillStyle = colour;
@@ -52,7 +49,6 @@ const pen = (c: CanvasRenderingContext2D, x: (z: number) => number, y: (h: numbe
   };
   return {
     shape,
-    /** `tall` is the height of a capital letter, `rise` how much the line climbs in a metre to the back. */
     word: (
       text: string,
       z: number,
@@ -102,7 +98,6 @@ const plate = (p: Pen, h: number, text: string): void => {
   ]);
   p.word(text, 0, h, 0.085, "#1d3f8f", { most: 0.4 });
 };
-/** Of a photo of the side: 173 dots to the metre, the front wheel at 220 and the ground at 520; squeezed onto the painted part of our body. */
 const seen = ([a, b]: Point): Point => [1.5 - (a - 220) / 173, 0.47 + ((520 - b) / 173 - 0.347) * 0.891];
 const RED = "#c1272d",
   GOLD = "#b7a13d";
@@ -260,7 +255,6 @@ const ART: Record<Id, { side: (p: Pen) => void; rear?: (p: Pen) => void; plate: 
     },
   },
 };
-/** Draws the sheet once, when the first car with one of these paints comes near. */
 export const dressed = (coat: string): void => {
   if (drawn || !LIVERIES.some(({ paint }) => paint === coat)) return;
   drawn = true;
@@ -306,11 +300,9 @@ export const dressed = (coat: string): void => {
   Object.assign(map, { colorSpace: THREE.SRGBColorSpace, anisotropy: 8 });
   uCoats.value = map;
 };
-/** For the shader of all cars. `packed` is how it is told a paint. */
 export const coated = (packed: (c: THREE.Color) => number) => ({
   uniforms: { uCoats },
   vertexHead: "flat varying float vCoat; varying vec3 vSpot; varying vec3 vFlank; varying float vTone;",
-  /** Needs `mine`, `placed` and `upward`. */
   vertex: `vCoat = ${LIVERIES.map(({ paint }, k) => `mine.x == ${packed(new THREE.Color(paint))}.0 ? ${k + 1}.0 : `).join("")}0.0; vSpot = placed; vFlank = upward; vTone = color.r;`,
   fragmentHead: `uniform sampler2D uCoats; flat varying float vCoat; varying vec3 vSpot; varying vec3 vFlank; varying float vTone;
 vec3 coatOf(vec3 plain, vec3 gx, vec3 gy) {

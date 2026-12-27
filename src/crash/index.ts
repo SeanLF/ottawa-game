@@ -32,29 +32,28 @@ interface Pose {
 }
 interface Site {
   things: () => Awaited<ReturnType<typeof furniture>> | null;
-  pose: () => Pose /** How big he is on this ride, and whether it has a body of steel. */;
+  pose: () => Pose;
   body: (ride: string | null) => Body & { steel: boolean };
   level: (x: number, y: number) => number | null;
   out: () => boolean;
-  rams: (keeps: number, into: number, side: number) => void /** These posts of traffic lights are down. */;
+  rams: (keeps: number, into: number, side: number) => void;
   dims: (spots: readonly { x: number; y: number }[]) => void;
-  scene: THREE.Scene /** Who lets things fly. */;
+  scene: THREE.Scene;
   throws: Throws;
   warm: (things: readonly THREE.Object3D[]) => Promise<void>;
   blocks: () => ReadonlyMap<string, Block>;
   fronts: () => readonly Front[];
-  homes: () => ReturnType<typeof houses>["up"] /** What a straight line meets first. */;
+  homes: () => ReturnType<typeof houses>["up"];
   ray: (
     from: THREE.Vector3,
     way: THREE.Vector3,
     far: number,
   ) => { x: number; y: number; z: number; kind: string } | null;
 }
-/** What a shot or a blow meets in the street: how far off, which way it looks, what it is made of, and what comes of so many kilojoules. */
 export interface Struck {
   far: number;
   normal: Triple;
-  stuff: "glass" | "wood" | "metal" /** What a mark on it sticks to, as long as it stands. */;
+  stuff: "glass" | "wood" | "metal";
   on: Bearer;
   strikes: (much: number) => void;
 }
@@ -67,9 +66,9 @@ interface Fallen {
   at: number;
   parts: Taken[];
   loose: (THREE.InstancedMesh | null)[] | null;
-  laid: ReturnType<Awaited<ReturnType<typeof furniture>>["lies"]> /** While it flies, and which of its parts do. */;
+  laid: ReturnType<Awaited<ReturnType<typeof furniture>>["lies"]>;
   flight: Flight | null;
-  flies: number[] /** Where each part is or was left; null as long as it only fell as recorded. */;
+  flies: number[];
   places: Float32Array[] | null;
   since: number;
   innocent: boolean;
@@ -79,17 +78,16 @@ const { sneezes } = able,
   STOREY = 1.3,
   BACK = -0.12,
   STOPS = 2,
-  /** What flies for longer than this, in seconds, has been forgotten. */ FORGOT = 15,
-  /** How far round itself a flying thing meets others, and round a lying part a ride meets it, in metres. */ BRUSHES = 0.55,
-  /** It is seen so many seconds before it touches, for the worker is a picture or two ahead. */ SOON = 0.05,
+  FORGOT = 15,
+  BRUSHES = 0.55,
+  SOON = 0.05,
   LIES = 0.35,
   AGAIN = 0.5,
   EDGE = 0.7,
-  /** How fast something falls that he shot down, in m/s. */ TIPS = 2.5,
-  /** How high the nose of a ride meets a wall, and how far before it. */ RAMS = 1.1,
+  TIPS = 2.5,
+  RAMS = 1.1,
   REACHES = 2.5,
   SOUND = { metal: ["blow metal", "dent"], wood: ["axe wall", "dent"], glass: ["glass", "crash"] } as const;
-/** What stands in the streets gives way to a ride that is heavy and fast enough, lies there, and stands again when he has been away. */
 export const crashes = (site: Site) => {
   const fallen: Fallen[] = [],
     spare = new Map<string, THREE.InstancedMesh[]>(),
@@ -109,7 +107,6 @@ export const crashes = (site: Site) => {
   let changed = 0,
     bumped = -9,
     warmed = false;
-  /** Everything that falls is made ready once, before the first thing breaks. */
   const warms = (): void => {
     if (warmed) return;
     warmed = true;
@@ -123,7 +120,6 @@ export const crashes = (site: Site) => {
     left: Math.sin(Math.atan2(y - me.y, x - me.x) - me.look),
     far: Math.hypot(x - me.x, y - me.y),
   });
-  /** The glass of a thing goes at once, or its lamp goes out; the rest of it stands. */
   const shatters = (stuff: NonNullable<ReturnType<Site["things"]>>, thing: Thing, at: Triple, way: number): void => {
     if (stuff.isBare(thing)) return;
     const z = site.level(thing.x, thing.y) ?? at[2],
@@ -182,7 +178,6 @@ export const crashes = (site: Site) => {
     if (!had) skins.set(shape, made);
     return made;
   };
-  /** The physics takes these parts of it. Without room there it falls as recorded, or stays where it lies. */
   const flies = (
     stuff: NonNullable<ReturnType<Site["things"]>>,
     f: Fallen,
@@ -235,7 +230,7 @@ export const crashes = (site: Site) => {
       innocent = false,
       heavy = Infinity,
     }: {
-      /** Nobody can be blamed for it. */ innocent?: boolean /** How heavy what hits it is; a push has no weight. */;
+      innocent?: boolean;
       heavy?: number;
     } = {},
   ): void => {
@@ -290,7 +285,6 @@ export const crashes = (site: Site) => {
     dims();
     changed += 1;
   };
-  /** A flying thing brings down what stands in its way, as far as its speed is good for. */
   const knocks = (stuff: NonNullable<ReturnType<Site["things"]>>, f: Fallen): void => {
     const { now } = f.flight!,
       speed = Math.hypot(now.vx, now.vy),
@@ -307,7 +301,6 @@ export const crashes = (site: Site) => {
       }
     }
   };
-  /** What lies in the way of a ride is hit once more. */
   const again = (
     stuff: NonNullable<ReturnType<Site["things"]>>,
     on: (p: { x: number; y: number }) => boolean,
@@ -380,7 +373,6 @@ export const crashes = (site: Site) => {
     if (hard2) bumped = uni.uT.value;
     site.rams(speed > STOPS ? BACK : 0, hard2 ? speed : 0, way);
   };
-  /** Whether he drove backwards in the frame before: after a crash the ride already rolls the other way. */
   let backed = false;
   onHappen(({ what, kind, much }) => {
     if (what !== "hurt" || kind !== "crash" || much < windows.rammed || !site.out()) return;
@@ -397,7 +389,6 @@ export const crashes = (site: Site) => {
   });
   return {
     glass: glass.all,
-    /** A toddler sneezes: what stands before it and is light enough falls over. Returns how much did. */
     blown: (from: { x: number; y: number }, look: number): number => {
       const stuff = site.things();
       if (!stuff || !site.out()) return 0;
@@ -409,7 +400,6 @@ export const crashes = (site: Site) => {
       happen("power", "sneeze", all.length);
       return all.length;
     },
-    /** What a shot or a blow meets first, of all that stands in the streets. */
     struck: (from: Triple, way: Triple, reach: number): Struck | null => {
       const stuff = site.things(),
         met = stuff?.aimed(from, way, reach);
@@ -434,11 +424,8 @@ export const crashes = (site: Site) => {
         },
       };
     },
-    /** The same for a wall: whether there is a window, and what is left of it. */
     pane: glass.meets,
-    /** He takes something in his hand that can break things. */
     warms,
-    /** Counts what fell and what was put up again, for whoever keeps a picture of the street. */
     mark: (): number => changed,
     fallen: (): readonly Fallen[] => fallen,
     step: (dt: number): void => {

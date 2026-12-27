@@ -1,32 +1,30 @@
 import table from "./found.json" with { type: "json" };
 import { type Kind, type Lofted, ROWS } from "./loft.ts";
 
-/** One body that somebody else made: which file, how it lies in it, and where neck, legs and antlers begin, in metres. */
 export interface Found {
   file: string;
   ahead: string;
   up: string;
   size: number;
   middle: readonly number[];
-  /** The line from the back of the jaw to the crown: before it all is head. `melts`: over how much of the neck it goes over. */
   jaw: readonly number[];
   crown: readonly number[];
   melts: number;
-  coat: string /** Which corners are antlers: pieces of their own, or whatever lies over a line that climbs with the way from the middle, in a corner of the picture. */;
+  coat: string;
   horns: {
     shells?: boolean;
     box?: readonly number[];
     over?: number;
     from?: number;
     slope?: number;
-  } /** Where in the picture its eyes get their colour, if they are pieces of their own. */;
-  eyes?: readonly number[] /** Without its antlers. */;
-  bare?: boolean /** How much of its tail is left. */;
+  };
+  eyes?: readonly number[];
+  bare?: boolean;
   dock?: number;
-  /** Before which x, how near the middle and over which height the tail lies. */ tail: readonly number[] /** Rounds off what its maker left with edges. */;
+  tail: readonly number[];
   smooth?: boolean;
   legs: readonly { low: number; high: number; ankle: readonly number[]; line: readonly (readonly number[])[] }[];
-  /** How its maker bent it, in degrees, where that is not the way it stands here. */ made?: {
+  made?: {
     neck?: number[];
     tail?: number[];
   };
@@ -40,7 +38,6 @@ const COATS = [...new Set(FOUND.map((kind) => found[kind]!.coat))],
 export const PELTS = { file: `${FILE}.webp`, size: 1024, many: COATS.length };
 export const peltOf = (kind: Kind): number => COATS.indexOf(found[kind]!.coat);
 
-/** Near and far net of each kind, one after the other: how many corners and indices, then the cells in steps of a seventh of a millimetre, then the indices. */
 export const pack = (nets: readonly { cells: Float32Array; index: readonly number[] }[]): Uint8Array => {
   const parts = [new Uint8Array(new Uint32Array(nets.flatMap((n) => [n.cells.length / WIDE, n.index.length])).buffer)];
   for (const n of nets) {

@@ -8,7 +8,6 @@ import type { Met } from "../people/mood.ts";
 import { type Act, figure, HEAD } from "../player/figure";
 import { MOVES } from "../player/gait.ts";
 
-/** How much of him is seen: the height of the picture in metres, and its middle, from the floor or from the middle of his head. */
 const views = {
   all: { tall: 2.02, floor: 0.93 },
   bust: { tall: 0.94, head: -0.27 },
@@ -23,7 +22,6 @@ const LENS = 20,
   TURNED = 0.42,
   NONE = new THREE.Color(0),
   AT_REST = { x: 0, y: 0 };
-/** Whoever looks at his picture stands before it, and his eyes may meet theirs however he is turned. */
 const viewer = (turned: number): Met => ({ far: 2, aside: -wrap(turned), up: 0 });
 const spot = (): THREE.Mesh => {
   const g = new THREE.CircleGeometry(SPOT, 40),
@@ -42,7 +40,6 @@ const spot = (): THREE.Mesh => {
   m.position.y = 0.002;
   return m;
 };
-/** He stands in a room of his own, in his own clothes, whatever the season is outside. */
 const build = async (chip: THREE.WebGLRenderer) => {
   const { bones, frames, acts } = await fetch(`/models/folk/${MOVES}.json`).then((r) => {
     if (!r.ok) throw new Error(`${MOVES}.json ${r.status}`);
@@ -61,10 +58,6 @@ const build = async (chip: THREE.WebGLRenderer) => {
   return { scene, him, stand: acts.stand, cloak: caped(scene, him) };
 };
 let made: ReturnType<typeof build> | null = null;
-/**
- * Draws him into a canvas of the page. The city has the one renderer and all his pictures are on it, so it draws him too, beside the city's own frames, and the finished picture is read back while the next one is made.
- * The rows come from the bottom up, so the canvas stands on its head in the page.
- */
 export const portrait = async (canvas: HTMLCanvasElement) => {
   const chip = onChip(),
     paper = canvas.getContext("2d");
@@ -99,7 +92,7 @@ export const portrait = async (canvas: HTMLCanvasElement) => {
     paper.putImageData(picture, 0, 0);
   };
   return {
-    /** Turns him by so much, in radians. */ turn: (by: number): void => {
+    turn: (by: number): void => {
       aim += by;
     },
     step: (dt: number, sight: Sight): void => {

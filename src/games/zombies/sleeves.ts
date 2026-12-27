@@ -11,7 +11,6 @@ import { skies } from "../../sky/skies";
 import { world } from "../../core/world";
 import { along, ring } from "./cloth.ts";
 
-/** Where the limbs lie in the model of his arms, in metres; the left ones, the right are their mirror. The joints are those of the bones clavicle, upperarm, lowerarm and hand of each side, see moves.ts. */
 export const WRIST = [0.575, 1.055, 0.076] as const;
 const SHOULDER = [0.215, 1.378, 0.012] as const,
   ELBOW = [0.418, 1.22, -0.04] as const,
@@ -24,7 +23,6 @@ const SHIRT = new THREE.Color("#e9e4d8"),
   white = new THREE.Color(1, 1, 1);
 const handy =
   "float handed = 0.0; for (int q = 0; q < 4; q += 1) handed += skinWeight[q] * step(2.5, mod(skinIndex[q], 4.0));";
-/** One arm of a coat: wide at the elbow, with folds where it bends, a cuff that is turned back, and in the 1890s a finger of shirt that looks out. `side` is 0 for the left. */
 const arm = (side: 0 | 1, shirt: boolean, hers: boolean): THREE.BufferGeometry => {
   const flip = side ? -1 : 1,
     at = (p: readonly number[], bone: string): THREE.Vector3 => {
@@ -83,7 +81,6 @@ const arm = (side: 0 | 1, shirt: boolean, hers: boolean): THREE.BufferGeometry =
   g.computeVertexNormals();
   return g;
 };
-/** The clothes on the arms that he sees before his own eyes: the same coat and gloves that others see on him. */
 export const sleeves = (
   arms: THREE.SkinnedMesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>,
 ): { mesh: THREE.SkinnedMesh; step: (night: number) => void; stow: () => void } => {

@@ -6,7 +6,7 @@ import { above, hush } from "./out.ts";
 export type Moment = keyof typeof table.moments;
 interface Row {
   rank: number;
-  holds: number /** Seconds in which the same one is not heard again. */;
+  holds: number;
   rests?: number;
   loud: number;
   lasts: number;
@@ -24,16 +24,13 @@ const BREATH = 40,
   all: Record<Moment, Row> = table.moments,
   notes: Record<string, Record<string, number>> = table.notes;
 export const rowOf = (name: Moment): Row => all[name];
-/** The clip whose own pitch lies nearest to a note, and how much faster it has to run to become it. */
 export const nearest = (instrument: string, pitch: number): { id: string; rate: number } => {
   const [id, own] = Object.entries(notes[instrument]).reduce((a, b) =>
     Math.abs(b[1] - pitch) < Math.abs(a[1] - pitch) ? b : a,
   );
   return { id, rate: 2 ** ((pitch - own) / 12) };
 };
-/** Whether a moment of this rank is heard now, while another one may still hold. */
 export const heardNow = ({ rank, until }: Busy, wanted: number, now: number): boolean => now >= until || wanted > rank;
-/** Of all that is asked for in one breath, the one that counts most. */
 export const best = (asked: readonly Moment[]): Moment | null =>
   asked.reduce<Moment | null>((a, b) => (a && all[a].rank >= all[b].rank ? a : b), null);
 
@@ -43,9 +40,7 @@ let busy: Busy = { rank: -1, until: 0 },
   last: { gain: GainNode; c: AudioContext } | null = null,
   asked: Moment[] = [],
   higher = 0;
-/** Loads the notes, as soon as he has pressed something. */
 export const tuned = (): void => want(Object.values(notes).flatMap((n) => Object.keys(n)));
-/** Told of every moment that is heard, as it begins. */
 export const struck = new Set<(name: Moment) => void>();
 const strike = (name: Moment, by: number): void => {
   const row = all[name],
@@ -81,7 +76,6 @@ const strike = (name: Moment, by: number): void => {
     }
   });
 };
-/** Lets him hear that something happened. The sounds of the menu come at once; of the others only the one that counts most, a breath later. `by` moves it up by so many half tones. */
 export const moment = (name: Moment, by = 0): void => {
   if (all[name].rank <= ATONCE) {
     strike(name, by);

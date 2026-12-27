@@ -1,4 +1,3 @@
-/** What the day dresses him in, over whatever he had on: until he chooses something else that same day. */
 export const feasts = () => {
   let was: string | null = null,
     chose = false;

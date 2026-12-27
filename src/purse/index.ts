@@ -36,11 +36,8 @@ const write = (line: Line): void => {
   tell(folded(joined([...book, { id: newId(), at: Date.now(), ...line }], book)));
   localStorage.setItem(KEY, closed(book));
 };
-/** What another window wrote meanwhile counts as well. */
 const fresh = (): Book => (book = joined(book, saved()));
-/** His money and what he bought. */
 export const purse = {
-  /** The tile of every note about money. */
   news: NEWS,
   get: () => view,
   on: (f: () => void) => {
@@ -49,7 +46,6 @@ export const purse = {
       ears.delete(f);
     };
   },
-  /** Buys, sells or uses up; says whether that was possible. */
   trade: (line: Line, floor = 0): boolean => {
     if (may(fresh(), line, floor)) {
       write(line);
@@ -58,7 +54,6 @@ export const purse = {
     tell(book);
     return false;
   },
-  /** A fine that nobody says a word about. */
   fined: (sum: number): void => {
     const line = fined(balance(fresh()), sum);
     if (line.sum) write(line);

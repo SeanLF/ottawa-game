@@ -1,7 +1,6 @@
 import { type Kind, SILENT } from "../traffic/alarm.ts";
 import table from "./nerves.json" with { type: "json" };
 
-/** What a driver or cyclist does: `starts` is the first fright with both brakes, `leaves` means he stops, gets off and runs, `left` is the ride without him. */
 export type Does = "rides" | "starts" | "flees" | "turns" | "stands" | "leaves" | "left";
 export type Fleet = keyof typeof table;
 type Choice = Exclude<Does, "rides" | "starts" | "left">;
@@ -11,10 +10,9 @@ export interface Nerve {
   heard: number;
   x: number;
   y: number;
-  stuck: number /** He only saw a gun, nobody fired: then he does not leave his car, and calms down sooner. */;
+  stuck: number;
   mild: boolean;
 }
-/** What he can do here and now. Nobody leaves a school bus or a child, and nobody stays in the middle of a junction. */
 export interface Can {
   turns: boolean;
   leaves: boolean;
@@ -30,7 +28,7 @@ export interface Now {
   dx: number;
   dy: number;
   v: number;
-  can: () => Can /** The turn or the getting off is over. */;
+  can: () => Can;
   done: boolean;
 }
 type Weights = Partial<Record<Choice, number>>;
@@ -51,7 +49,6 @@ const pick = (weights: Weights, can: Can, near: boolean, toss: number): Choice =
   }
   return all.at(-1)?.[0] ?? "flees";
 };
-/** Whether the danger lies before him. Right beside him it counts as behind: then he gets away forward. */
 const before = (n: Pick<Nerve, "x" | "y">, { x, y, dx, dy }: Pick<Now, "x" | "y" | "dx" | "dy">): boolean => {
   const ex = n.x - x,
     ey = n.y - y,
@@ -106,7 +103,6 @@ export const next = (was: Nerve, fleet: Fleet, now: Now): Nerve => {
       return n;
   }
 };
-/** How the fright changes the way he drives. `null` stands for the ordinary numbers. */
 export const drives = (
   { does }: Pick<Nerve, "does">,
   fleet: Fleet,

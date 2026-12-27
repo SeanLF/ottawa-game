@@ -4,7 +4,6 @@ import { treads } from "./elder.ts";
 import { type Body, type Pose, rig } from "./pose.ts";
 import { facing, wrap } from "./stance.ts";
 
-/** What a child does that no grown person does: it sits on the ground after a fall, and walks with one hand up in somebody else's. */
 export const LITTLE = {
   sits: { frames: 32, fps: 8, speed: 0 },
   led: { frames: 24, fps: 26, speed: 1.2 },
@@ -13,7 +12,6 @@ export const LITTLE = {
 export type Act = keyof typeof LITTLE;
 export type Side = "l" | "r";
 export type Rigged = ReturnType<typeof rig>;
-/** Puts a palm at a spot, with its fingers one way and its face the other. */
 export const holdsWith =
   ({ grip }: Rigged) =>
   (now: ReturnType<Rigged["start"]>, s: Side, sign: 1 | -1) =>
@@ -28,10 +26,9 @@ const WIDE = 0.075,
     ["l", 1],
     ["r", -1],
   ] as const,
-  /** His hips over the ground when he sits, and how far behind the point that the game moves. */ SEAT = 0.12,
+  SEAT = 0.12,
   BEHIND = -0.3,
-  /** Where the hand that is held goes, from the middle of him at the height of his shoulder, as for the children of the crowd in holds.ts. */ HELD =
-    [-0.27, -0.25, 0.1] as const;
+  HELD = [-0.27, -0.25, 0.1] as const;
 export const little = (body: Body) => {
   const made = rig(body),
     { of, rest, leg, foot, start } = made,
@@ -39,7 +36,6 @@ export const little = (body: Body) => {
     long = leg("l")[0] + leg("l")[1],
     ankle = rest("foot_l").y,
     v = (x: number, y: number, z: number) => new Vector3(x, y, z);
-  /** His legs lie apart before him, his hands are on the ground, and he looks up at whoever stands there. */
   const sits = (u: number): Pose => {
     const now = start(),
       rocks = Math.sin(u * Math.PI * 2),

@@ -1,20 +1,17 @@
 import type * as THREE from "three";
 
 export type Triple = readonly [number, number, number];
-/** Where a straight line meets a drawn part: how far along, which way that face looks, and the look of it, which is the number in src/furniture/look.ts. */
 export interface Met {
   far: number;
   normal: Triple;
   look: number;
 }
-/** What the looks are made of, for the sound and the chips. All others are metal. */
 export const GLASS = 5;
 const LAMP = 6;
 const WOOD: ReadonlySet<number> = new Set([1, 2, 12]),
   SNOW = 13;
 export const stuffOf = (look: number): "glass" | "wood" | "metal" =>
   look === GLASS || look === LAMP ? "glass" : WOOD.has(look) ? "wood" : "metal";
-/** `place` puts the part into the scene: a matrix without a skew, its columns one after the other. Places and ways are those of the scene, y up. */
 export const meetsPart = (
   g: Pick<THREE.BufferGeometry, "index" | "getAttribute">,
   place: ArrayLike<number>,

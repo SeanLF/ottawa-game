@@ -31,14 +31,13 @@ export const rules = z
   .strictObject({
     why: z.string(),
     balance: z.record(z.string(), z.tuple([some, some]).nullable()),
-    /** By leaves: how many cars come, after how many seconds the first is with him, and how many more stand across the road before him. */
     response: z.array(z.strictObject({ cars: z.int().min(0), after: any, blocks: z.int().min(0) })).length(5),
-    /** Until another one comes for one that is broken. */ again: some,
+    again: some,
     comes: z.strictObject({
       from: some,
       to: some,
-      /** Seconds of the way that count as driving. */ drives: some,
-      /** Seconds between two. */ apart: some,
+      drives: some,
+      apart: some,
     }),
     near: z.strictObject({
       far: some,
@@ -57,14 +56,13 @@ export const rules = z
       quick: some,
       loose: some,
     }),
-    /** The share of the grip that they dare to use in a bend. */ care: some,
+    care: some,
     pace: some,
-    /** While they look for him. */ looks: some,
+    looks: some,
     eyes: some,
-    /** So long after they lost sight they still know where he went. */ knows: some,
-    /** So long people in the street tell them where he is, until one of them has seen him. */ tells: some,
+    knows: some,
+    tells: some,
     plans: some,
-    /** Nobody sees him: they look in a circle round the place where he was last seen, which grows by so many metres a second, by leaves up to `most`. In it the leaves fall more slowly, `inside`, and faster, `other`, when he does not look like the one they saw. `notices`: the share of the distance from which they still know him, as he was, with one thing changed, and with two. */
     search: z.strictObject({
       from: some,
       grows: some,
@@ -75,18 +73,16 @@ export const rules = z
     }),
     trail: z.strictObject({ each: some, most: z.int().positive(), joins: some }),
     crew: z.int().positive(),
-    /** Two cars across the street, so far ahead of him. The second stands `apart` behind the first and a `lane` beside it; the spikes lie `before` them. */
     bar: z.strictObject({
       from: some,
       apart: some,
       lane: some,
       turned: some,
       before: some,
-      /** The second stands so far to the edge. */ in: some,
+      in: some,
       long: some,
       lasts: some,
     }),
-    /** The tactical unit in one dark van: from so many leaves, so long after them. It stops between `least` and `stops` metres from him when he is slower than `slow`, and one after the other gets out. `vest`: the share of a blow that goes through. */
     tactical: z.strictObject({
       leaves: z.int().min(1),
       after: any,
@@ -111,10 +107,10 @@ export const rules = z
       from: some,
       again: some,
       lasts: some,
-      /** How far into his rear quarter it steers. */ lies: some,
+      lies: some,
       faster: some,
-      /** How many push at the same time. */ cars: z.int().positive(),
-      /** Nobody pushes so near the War Memorial. */ quiet: some,
+      cars: z.int().positive(),
+      quiet: some,
     }),
     box: z.strictObject({
       slow: some,
@@ -122,15 +118,14 @@ export const rules = z
       still: some,
       near: some,
       holds: some,
-      /** With a single car beside him it takes longer. */ alone: some,
+      alone: some,
     }),
-    /** Somebody on foot, on a bike or a board: they stop beside him and never touch him. */
     beside: z.strictObject({
       ahead: some,
       left: some,
       room: some,
       stops: some,
-      /** So far they go on foot where no car can. */ walks: some,
+      walks: some,
       again: some,
     }),
     hit: z.strictObject({ bounce: any, spins: some, most: some, stuns: some, breaks: some }),
@@ -140,22 +135,21 @@ export const rules = z
 export type Rules = typeof rules;
 export type Livery = (typeof CARS)[number];
 
-/** `comes`: on its way to where he was last seen. `chases`: behind him. `rams`: at his rear quarter. `boxes`: he is slow, it stands round him. `beside`: he is on foot or on a bike. `blocks`: across the road before him. `searches`: nobody sees him. `leaves`: it is over. `broken`: it stands and steams. */
 export type Does = "comes" | "chases" | "rams" | "boxes" | "beside" | "blocks" | "searches" | "leaves" | "broken";
 export interface Him extends Hull {
   face: number;
   vx: number;
   vy: number;
-  speed: number /** Behind steel, on something light, or on foot. */;
+  speed: number;
   sits: "car" | "light" | "foot";
-  heavy: number /** So high that nobody in a car sees him, or indoors. */;
-  gone: boolean /** So near the War Memorial that nobody pushes. */;
-  calm: boolean /** The share of the distance from which he is noticed. */;
-  seen: number /** A child or a toddler: no tactical unit comes for one. */;
+  heavy: number;
+  gone: boolean;
+  calm: boolean;
+  seen: number;
   small?: boolean;
 }
 export interface Car extends Spot {
-  id: number /** How high it stands, where that is known: on a bridge it does not meet who is under it. */;
+  id: number;
   z?: number;
   m: Motion;
   size: Size;
@@ -175,13 +169,13 @@ export interface Car extends Spot {
   pushed: number;
   lunged: number;
   stuck: number;
-  backs: number /** For how long somebody has stood in its way. */;
+  backs: number;
   waits: number;
   worn: number;
-  blocks: boolean /** Its place in the road block, and whether it stands there. */;
+  blocks: boolean;
   post: number;
-  stands: boolean /** The van of the tactical unit. */;
-  squad: boolean /** He is past its road block: it has had its turn. */;
+  stands: boolean;
+  squad: boolean;
   spent: boolean;
   side: 1 | -1;
 }
@@ -193,13 +187,13 @@ interface Seen extends Spot {
 export interface Chase {
   cars: Car[];
   made: number;
-  level: number /** How many leaves he had before the last ones. */;
+  level: number;
   had: number;
   rose: number;
   lost: number;
-  sent: number /** When the last road block went up. */;
+  sent: number;
   barred: number;
-  bar: Bar | null /** One of them has had him in view since it began. */;
+  bar: Bar | null;
   met: boolean;
   last: Seen | null;
   trail: Spot[];
@@ -222,22 +216,16 @@ export const begun = (): Chase => ({
 });
 export interface City {
   lanes: Net;
-  solid: (
-    x: number,
-    y: number,
-  ) => boolean /** What drives and stands near a place, without him and without this car. */;
+  solid: (x: number, y: number) => boolean;
   things: (car: Car) => readonly Hull[];
   people: () => readonly Spot[];
-  sees: (from: Spot, to: Spot, far: number) => boolean /** Whether he would see it appear there. */;
-  inView: (
-    p: Spot,
-  ) => boolean /** Whether that is a street, where they drive. Paths, stairs, grass and ice are not. Everywhere when nobody says. */;
-  street?: (p: Spot) => boolean /** Near the War Memorial nobody closes the street and no tactical unit comes. */;
-  solemn?: (p: Spot) => boolean /** Puts one in the street. False when there is no room. */;
+  sees: (from: Spot, to: Spot, far: number) => boolean;
+  inView: (p: Spot) => boolean;
+  street?: (p: Spot) => boolean;
+  solemn?: (p: Spot) => boolean;
   enters: (car: Car) => boolean;
   leaves: (car: Car) => void;
 }
-/** What a blow does to him: more speed this way, and so much turn a second to the left. `into`: how hard. */
 interface Shove {
   vx: number;
   vy: number;
@@ -246,18 +234,17 @@ interface Shove {
   car: Car;
 }
 export interface Out {
-  seen: boolean /** They are on their way, and people in the street tell them where he is: nothing is forgotten yet. */;
-  told: boolean /** They have just lost him from view and saw which way he turned. */;
-  knows: boolean /** Since when he is as good as arrested. */;
+  seen: boolean;
+  told: boolean;
+  knows: boolean;
   held: number | null;
-  shoves: Shove[] /** An officer gets out of these. */;
-  gets: Car[] /** He drove over the spikes. */;
-  popped: boolean /** What they ran into. */;
+  shoves: Shove[];
+  gets: Car[];
+  popped: boolean;
   hits: { car: Car; hull: Hull; vx: number; vy: number }[];
   says: keyof Rules["says"] | null;
 }
 
-/** Along a wall it scrapes on: so far to the side it still finds room in one step. */
 const SLIPS = [0, 0.12, -0.12, 0.3, -0.3];
 const SIZE: Size = { front: 2.53, rear: -2.44, wide: 2.1 },
   LOOKS = 0.2,
@@ -268,15 +255,13 @@ const SIZE: Size = { front: 2.53, rear: -2.44, wide: 2.1 },
   TIRED = 60,
   HEAVY = 2400,
   WALL = 0.7,
-  /** How far down its line it looks: a little, or it cuts the corners. */ LOOK = { least: 4, each: 0.3 },
+  LOOK = { least: 4, each: 0.3 },
   BEHIND = 250,
   LATE = 10,
   WHOLE = 1600,
   LEAD = 0.55;
-/** One is on a bridge and the other under it. */
 const apart = (car: Car, him: Him): boolean => Math.abs((car.z ?? him.z) - him.z) > 3;
 const off = (a: Spot, b: Spot): number => Math.hypot(a.x - b.x, a.y - b.y);
-/** Whether it can drive straight to a place: no wall between here and there. */
 export const open = (from: Spot, to: Spot, solid: City["solid"]): boolean => {
   const far = off(from, to),
     n = Math.ceil(far / 1.5);
@@ -284,12 +269,10 @@ export const open = (from: Spot, to: Spot, solid: City["solid"]): boolean => {
     if (solid(from.x + ((to.x - from.x) * k) / n, from.y + ((to.y - from.y) * k) / n)) return false;
   return true;
 };
-/** The same for a police car, which does not cut over the grass either, unless it stands on it already. */
 const clears =
   (city: City) =>
   (from: Spot, to: Spot): boolean =>
     open(from, to, city.solid) && (!city.street?.(from) || open(from, to, (x, y) => city.street?.({ x, y }) === false));
-/** Which police comes, and how much sooner than elsewhere: near the Hill and the stations they are quick. */
 export const nearest = (p: Spot, { near }: Rules = rules): { livery: Livery; sooner: number } => {
   const one = near.places
     .map((q) => ({ q, far: Math.hypot(q.at[0] - p.x, q.at[1] - p.y) }))
@@ -297,7 +280,6 @@ export const nearest = (p: Spot, { near }: Rules = rules): { livery: Livery; soo
   return one && one.far < near.far ? { livery: one.q.car, sooner: near.share } : { livery: "ops", sooner: 1 };
 };
 const NOBODY = { cars: 0, blocks: 0 };
-/** How many should be on their way or with him now: those of this many leaves once their time has come, before that those of the leaves he had. */
 export const due = (
   leaves: number,
   had: number,
@@ -309,13 +291,13 @@ export const due = (
   return leaves <= had || since >= Math.max(0, row.after * sooner - comes.drives) ? row : (response[had - 1] ?? NOBODY);
 };
 export interface Facts {
-  leaves: number /** Somebody sees him, or did a moment ago. */;
+  leaves: number;
   known: boolean;
   sees: boolean;
   far: number;
   speed: number;
   sits: Him["sits"];
-  calm: boolean /** He comes towards it. */;
+  calm: boolean;
   meets: boolean;
   rests: boolean;
   ramming: number;
@@ -323,7 +305,6 @@ export interface Facts {
   past: boolean;
   broken: boolean;
 }
-/** What one of them does next. */
 export const next = (was: Does, f: Facts, { ram, box, beside }: Rules = rules): Does => {
   if (f.broken) return "broken";
   if (!f.leaves) return "leaves";
@@ -339,12 +320,10 @@ export const next = (was: Does, f: Facts, { ram, box, beside }: Rules = rules): 
     return "rams";
   return f.sees || was === "chases" || was === "rams" || was === "boxes" ? "chases" : "comes";
 };
-/** A place beside him that goes along with him: so far ahead of his middle and to his left. */
 const by = (him: Him, a: number, l: number, t = 0): Spot => ({
   x: him.x + him.vx * t + him.dx * a - him.dy * l,
   y: him.y + him.vy * t + him.dy * a + him.dx * l,
 });
-/** Where each of them stands when he is slow: before him, behind him, and one on each side. */
 const places = (him: Him, size: Size): Spot[] => {
   const w = (him.wide + size.wide) / 2 + 0.9;
   return [
@@ -355,7 +334,6 @@ const places = (him: Him, size: Size): Spot[] => {
     by(him, him.rear - size.front - 6.5, 1),
   ];
 };
-/** What a blow gives each of the two. `n` is the way from the car to him, `at` how far ahead of his middle it lands. */
 export const blow = (
   closing: number,
   n: Spot,
@@ -374,13 +352,11 @@ export const blow = (
     spin: Math.max(-hit.most, Math.min(hit.most, turn / hit.spins)),
   };
 };
-/** So far round the place where he was last seen they look for him. */
 export const wide = (since: number, leaves: number, t: number, { search }: Rules = rules): number =>
   Math.min(
     search.most[Math.max(1, Math.min(leaves, search.most.length)) - 1],
     search.from + search.grows * Math.max(0, t - since),
   );
-/** The place to which a car drives now, and how fast it may be there: null when it follows its line. */
 const aims = (
   car: Car,
   rank: number,
@@ -436,7 +412,6 @@ const aims = (
         : null;
   }
 };
-/** Its line to where it wants to go: his own tracks where it is on them, else the lanes of the streets. */
 const plans = (chase: Chase, car: Car, him: Him, known: boolean, city: City, { trail }: Rules): Spot[] | null => {
   const reach = Math.max(9, paceOf(car.m) * 0.9);
   if (known && him.sits === "car" && (car.does === "chases" || car.does === "rams")) {
@@ -454,7 +429,6 @@ const plans = (chase: Chase, car: Car, him: Him, known: boolean, city: City, { t
       return smoothed([car.x, car.y, ...chase.trail.slice(joins).flatMap(({ x, y }) => [x, y])], trail.each / 2);
   }
   const line = wayTo(city.lanes, { x: car.x, y: car.y, face: car.m.face }, car.goal, clears(city), reach);
-  /** Where the street ends, it stops. */
   if (line && city.street) while (line.length > 2 && !city.street(line[line.length - 1])) line.pop();
   return line;
 };
@@ -497,7 +471,6 @@ const fresh = (
   spent: false,
   side: id % 2 ? 1 : -1,
 });
-/** One more comes, out of a street that he does not see, and rather from where he drives to than from behind. */
 const calls = (
   chase: Chase,
   him: Him,
@@ -549,14 +522,12 @@ const calls = (
     return;
   }
 };
-/** Where it can cut him off: on his street ahead of him, half as far as it is away itself. */
 const meetsHim = (lanes: Net, last: Seen, far: number): Spot => {
   const v = Math.hypot(last.vx, last.vy);
   return (
     (v > 6 ? onward(lanes, { ...last, face: Math.atan2(last.vy, last.vx) }, Math.min(110, far * 0.5)) : null) ?? last
   );
 };
-/** Whether the tactical unit stops here and gets out: he is near, in view and slow, and somebody is still in the van. */
 const opens = (car: Car, him: Him, { tactical }: Rules): boolean =>
   car.squad &&
   car.crew > 1 &&
@@ -569,7 +540,6 @@ const opens = (car: Car, him: Him, { tactical }: Rules): boolean =>
   him.speed < tactical.slow &&
   off(car, him) < tactical.stops &&
   !apart(car, him);
-/** One of them for one step. */
 const drives = (
   chase: Chase,
   car: Car,
@@ -613,7 +583,6 @@ const drives = (
       }
     }
     car.k = along(car.line, car.k, car);
-    /** Those who are not after him right now go round him too. */
     const inWay =
         him.sits === "car" &&
         !him.gone &&
@@ -667,7 +636,6 @@ const drives = (
           ),
           behind(car.clear, size.front, e.brake),
         );
-        /** He is where no car goes: it waits at the end of the street. */
         if (city.street?.(car.goal) === false)
           want = Math.min(want, Math.sqrt(2 * 5 * Math.max(0, off(car, car.line[car.line.length - 1]) - 2)));
       }
@@ -687,7 +655,6 @@ const drives = (
       spares(car, m, size, to, city.people(), e.brake),
       light ? spares(car, m, size, to, [him], e.brake, r.beside.room, r.beside.room) : Infinity,
     );
-    /** Wedged against something it goes back a little and turns the other way. */
     car.stuck = Math.abs(v) < 0.4 && want > 2 ? car.stuck + dt : Math.max(0, car.stuck - dt);
     if (car.stuck > STUCK || car.waits > WAITS) {
       car.stuck = car.waits = 0;
@@ -762,7 +729,6 @@ const drives = (
   if (closing < 0.3) return;
   m.vx += own.x;
   m.vy += own.y;
-  /** Only what he drives into it with counts as his blow. */
   const mine = Math.max(0, him.vx * met.x + him.vy * met.y);
   if (mine > r.hit.stuns) {
     car.worn += mine * Math.min(2.5, him.heavy / WHOLE);
@@ -772,7 +738,6 @@ const drives = (
   car.lunged = -99;
   out.shoves.push({ vx: his.x, vy: his.y, spin, into: closing, car });
 };
-/** The whole chase for one step. `also`: whether an officer or a drone sees him. */
 export const pursued = (
   chase: Chase,
   him: Him,
@@ -820,7 +785,6 @@ export const pursued = (
   out.told = !chase.met && !him.gone && due(leaves, leaves, 0, 1, r).cars > 0 && t - chase.rose < r.tells;
   if (leaves && (seen || out.told || !chase.last)) chase.last = { x: him.x, y: him.y, vx: him.vx, vy: him.vy, t };
   const known = chase.last !== null && t - chase.last.t < r.knows;
-  /** For a moment they know which way he turned; after that only where he was. */
   if (known && chase.last && !seen) Object.assign(chase.last, { x: him.x, y: him.y, vx: him.vx, vy: him.vy });
   out.knows = leaves > 0 && known;
   if (known) {
@@ -932,7 +896,6 @@ export const pursued = (
     } else if (does === "comes" && t - last.t < r.knows && t - car.planned > r.plans)
       car.goal = meetsHim(city.lanes, last, off(car, last));
     else if (does !== "blocks" && does !== "comes") car.goal = last;
-    /** Left behind for good: somebody nearer takes over. */
     const late = does === "comes" && far > r.comes.to && t - car.since > LATE && !city.inView(car);
     if (late || far > FAR * 1.2 || (does === "broken" && t - car.since > TIRED && !city.inView(car))) {
       chase.cars.splice(chase.cars.indexOf(car), 1);
@@ -991,7 +954,6 @@ export const pursued = (
   }
   return out;
 };
-/** Takes one out of it, because he drives it now or because it is gone. */
 export const drops = (chase: Chase, car: Car): void => {
   const k = chase.cars.indexOf(car);
   if (k >= 0) chase.cars.splice(k, 1);

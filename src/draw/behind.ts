@@ -2,7 +2,6 @@ const SHARE = 6,
   LEAST = 60,
   SETTLES = 500,
   STIRS = 4000;
-/** Behind a page that lets some of the city through, the city takes at most one part in seven of the time, so that a slow machine has the rest for the page. Behind the menu, which has a still picture of it, it stands still, but for a while after something about it was changed. */
 export const behind = () => {
   let due = 0,
     stirred = -STIRS;

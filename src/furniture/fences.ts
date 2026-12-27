@@ -23,7 +23,6 @@ export const run = (line: Line, i: number, j: number): Point[] => {
   }
   return out;
 };
-/** The parts of a fence that stay where `gone` holds for some others. A piece goes when both its ends and its middle do. */
 export const without = (line: Line, i: number, j: number, gone: (x: number, y: number) => boolean): Line[] => {
   const [shape, tall, seed] = line,
     at: Point[] = [],

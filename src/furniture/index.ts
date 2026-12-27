@@ -28,17 +28,15 @@ interface Block {
   lamps?: Pick<Group, "city" | "places" | "tones">[];
   things?: Float32Array;
 }
-/** What the streets outside the built blocks hand in: things by name, and board fences from end to end with their height. */
 export type Lent = [name: string, x: number, y: number, face: number, seed: number];
 export type Board = [ax: number, ay: number, bx: number, by: number, high: number];
-/** Places where a survey shows fences that do not stand there. */
 const BARE: readonly {
   x: number;
   y: number;
-  far: number /** Only these kinds go, all of them when it is missing. */;
+  far: number;
   only?: string[];
 }[] = bare;
-const /** A shot looks for things in steps of this many metres, and this far to each side of its way. */ STRIDE = 6,
+const STRIDE = 6,
   BROAD = 2.6,
   MOVED = 5,
   WIDEST = 1500,
@@ -52,7 +50,6 @@ const there = ({ city, months, old }: Pick<Group, "city" | "months" | "old">, x:
   return (city === 2) === (w.w > 0.5 ? inside : !inside);
 };
 const cell = (x: number, y: number) => name(Math.floor(x / CELL), Math.floor(y / CELL));
-/** Milliseconds of work before the page may answer. */
 const BITE = 8;
 export const furniture = async (
   scene: THREE.Scene,
@@ -109,7 +106,6 @@ export const furniture = async (
     }
     return made;
   };
-  /** The blocks are made a few at a time, so that a finger on the welcome card is answered in between. */
   let since = performance.now();
   let front = FRONTS[cityOf(world.get().style).street];
   const lights = () => Map.groupBy(front.signals(data.signals), (p) => cell(...(p.foot ?? [p.x, p.y])));
@@ -132,11 +128,10 @@ export const furniture = async (
     string,
     { groups: Group[]; stands: Stand[]; wall: ReturnType<typeof barrier>; things: Thing[]; parts: Part[] }
   >();
-  /** What fell, and what is asked for when something drives by. */
   const gone = absent(),
     lying = new Set<Group>(),
     down = new Map<Thing, Taken[]>(),
-    /** Those whose glass is broken, and what makes it whole. */ bare2 = new Map<Thing, () => void>(),
+    bare2 = new Map<Thing, () => void>(),
     upright = new Map<string, Thing[]>();
   const thingsOf = (cell: string, rows: readonly Row[], parts: readonly Part[]): Thing[] => [
     ...rows.flatMap((row): Thing[] => {
@@ -262,7 +257,6 @@ export const furniture = async (
     );
   };
   const glowing = new Map<string, Group[]>();
-  /** The street lamps of a cell, whether its block stands or not. Kept only once the ground under all of them is known. */
   const glows = (i: number, j: number, ground: (x: number, y: number) => number | null): Group[] => {
     const key = name(i, j),
       had = glowing.get(key);
@@ -299,7 +293,6 @@ export const furniture = async (
         .concat([...guests.values()].flatMap((g) => g.groups)),
     there,
   );
-  /** The terrace tables that stand on the shown blocks this month. */
   const patios = (): { x: number; y: number; face: number; seed: number }[] =>
     [...up.keys()].flatMap((b) =>
       (rows[name(b.i, b.j)] ?? [])
@@ -315,7 +308,6 @@ export const furniture = async (
         )
         .map(([, x, y, face, seed]) => ({ x, y, face, seed })),
     );
-  /** What stands within reach of a place and can be asked whether it holds. */
   const near = (x: number, y: number, room: number): Thing[] => {
     const cells = new Set([
         cell(x - room, y - room),
@@ -354,7 +346,6 @@ export const furniture = async (
     }
     return out;
   };
-  /** All that is drawn of a thing, with what stands on the same spot, such as the names on a post. */
   const made = (t: Thing): [parts: Part[], groups: Group[]] => {
     const groups = [
         ...[...up].filter(([b]) => name(b.i, b.j) === t.cell).flatMap(([, g]) => g),
@@ -367,7 +358,6 @@ export const furniture = async (
       parts = [...partsOf(t.cell), ...(guests.get(t.cell)?.parts ?? [])].filter(on);
     return [parts, groups];
   };
-  /** Takes it out of the street. */
   const fells = (t: Thing): Taken[] => {
     turns += 1;
     const taken = takenOut(...made(t));
@@ -376,7 +366,6 @@ export const furniture = async (
     stale = true;
     return taken;
   };
-  /** Its glass is out and its lamp is dark, and it goes on standing. */
   const bares = (t: Thing): void => {
     if (bare2.has(t)) return;
     bare2.set(t, bared(...made(t)));
@@ -387,7 +376,6 @@ export const furniture = async (
     bare2.delete(t);
     stale = true;
   };
-  /** The first thing that a straight line meets: `from` and `way` are east, north, up. */
   const aimed = (from: Triple, way: Triple, reach: number): (Met & { thing: Thing }) | null => {
     const eye: Triple = [from[0], from[2], -from[1]],
       to: Triple = [way[0], way[2], -way[1]],
@@ -413,7 +401,6 @@ export const furniture = async (
     }
     return best;
   };
-  /** It lies still from now on. */
   const lies = (t: Thing, parts: readonly Taken[], places: readonly Float32Array[]): Group[] => {
     const made = parts.flatMap(({ shape, tone }, k): Group[] =>
       set.lights(shape) ? [] : [{ shape, reach: 220, near: 40, places: places[k], tones: tone, count: 1, ...t.of }],
@@ -422,7 +409,6 @@ export const furniture = async (
     stale = true;
     return made;
   };
-  /** What lay still moves again. */
   const lifts = (groups: readonly Group[]): void => {
     for (const g of groups) lying.delete(g);
     stale = true;
@@ -435,7 +421,6 @@ export const furniture = async (
     gone.drop(t);
     stale = true;
   };
-  /** A block that leaves takes along what fell in it. */
   const forgets = (key: string): void => {
     for (const t of [...down.keys()])
       if (t.cell === key) {
@@ -444,7 +429,6 @@ export const furniture = async (
       }
     for (const t of [...bare2.keys()]) if (t.cell === key) bare2.delete(t);
   };
-  /** Takes what is in the way to a door out of it, `out` being the way out of it, and gives back what puts them there again. */
   const frees = (door: readonly [number, number], out: readonly [number, number]): (() => void) => {
     const all = near(...door, WAY).filter((t) => inTheWay(t, door, out));
     for (const t of all) fells(t);
@@ -468,7 +452,7 @@ export const furniture = async (
     stands,
     frees,
     skin: set.skin,
-    /** Another number whenever something went or came back. */ turns: () => turns,
+    turns: () => turns,
     isDown: (t: Thing) => down.has(t),
     loose: set.loose,
     lend,

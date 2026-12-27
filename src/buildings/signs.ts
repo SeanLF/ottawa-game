@@ -24,7 +24,6 @@ interface Holder {
   sign: THREE.Mesh | null;
   group: THREE.Group;
 }
-/** The houses of src/houses: whether one stands here, and where names can stand on them. */
 export interface Fronts {
   at: At;
   boards: (i: number, j: number) => readonly Board[] | null;
@@ -40,7 +39,6 @@ const count = (s: string) => {
   for (const c of s) h = (h * 31 + (c.codePointAt(0) ?? 0)) % 99991;
   return h;
 };
-/** The boards of the 1890s have hands of their own. */
 const OLD = "1890";
 export const toneOf = (name: string): number => count(name) % 97;
 export const styleOf = (sort: string, name: string) => {
@@ -301,7 +299,6 @@ const build = (list: Sign[], fronts: Fronts, boards: readonly Board[]) => {
   };
   return m;
 };
-/** Hangs the names of a block when the player is near. A name on its board needs no second one; where no board is, it hangs across the pavement. */
 export const signs = (tile: Holder, x: number, y: number, covers: At, fronts: Fronts, shown = true) => {
   if (!tile.signs?.length && !tile.titles?.length) return;
   const far = Math.hypot(

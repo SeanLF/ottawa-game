@@ -1,7 +1,6 @@
 import { inside, type Point } from "../beach/shore.ts";
 import { keep } from "../city/cut.ts";
 
-/** The outer ring first, then its holes. In whole centimetres, so that two edges are either the same or not. */
 export type Shape = Point[][];
 type Edge = [a: Point, b: Point];
 interface Step {
@@ -16,7 +15,6 @@ const area = (ring: readonly Point[]): number =>
   }, 0);
 export const sizeOf = (shape: Shape): number =>
   shape.reduce((sum, ring, k) => sum + Math.abs(area(ring)) * (k ? -1 : 1), 0);
-/** The water lies on the left of every edge: outer rings run against the clock, holes with it. */
 const turned = (shape: Shape): Shape =>
   shape.map((ring, k) => (area(ring) > 0 === (k === 0) ? ring : ring.toReversed()));
 const edges = (rings: Point[][]): Edge[] =>
@@ -27,7 +25,6 @@ const lineOf = ([a, b]: Edge, lines: readonly number[]): string => {
   for (const axis of [0, 1] as const) if (a[axis] === b[axis] && lines.includes(a[axis])) return `${axis} ${a[axis]}`;
   return "";
 };
-/** The edges on one line, cut at every point that any of them has, and which way the water lies: 0 where it lies on both sides. */
 const steps = (some: readonly Edge[], along: 0 | 1): Step[] => {
   const cuts = [...new Set(some.flatMap(([a, b]) => [a[along], b[along]]))].sort((p, q) => p - q);
   return cuts.slice(1).map((to, k) => ({
@@ -43,7 +40,6 @@ const steps = (some: readonly Edge[], along: 0 | 1): Step[] => {
     ),
   }));
 };
-/** Makes shapes of rings that run the right way round. An edge with water on both sides is none; on the given lines the two sides may be cut in different places. */
 const knit = (rings: Point[][], lines: readonly number[]): Shape[] => {
   const sorted = Map.groupBy(edges(rings), (e) => lineOf(e, lines)),
     free = new Map<string, { edge: Edge; sum: number }>(),
@@ -75,7 +71,6 @@ const knit = (rings: Point[][], lines: readonly number[]): Shape[] => {
     for (const { from, to, sum } of steps(some, axis === 0 ? 1 : 0))
       if (sum) put(...((sum > 0 ? [spot(from), spot(to)] : [spot(to), spot(from)]) as Edge));
   }
-  /** Where rings touch in one point, the sharpest turn to the left stays with the same water. */
   const next = ([a, b]: Edge): Edge => {
     const some = left.get(b.join()) ?? [],
       turn = ([, c]: Edge): number =>
@@ -103,10 +98,8 @@ const knit = (rings: Point[][], lines: readonly number[]): Shape[] => {
     shapes.find(([r]) => hole.filter(([x, y]) => inside(r, x, y)).length * 2 > hole.length)?.push(hole);
   return shapes;
 };
-/** Shapes that meet edge to edge become one. */
 export const joined = (shapes: readonly Shape[], lines: readonly number[]): Shape[] =>
   knit(shapes.flatMap(turned), lines);
-/** What of a shape lies outside the square of half width `from` and inside the one of half width `to`. */
 export const beyond = (shape: Shape, from: number, to: number): Shape[] => {
   const strips = [
     [-to, -to, -from, to],
@@ -127,7 +120,6 @@ export const beyond = (shape: Shape, from: number, to: number): Shape[] => {
     [-to, -from, from, to],
   );
 };
-/** Over how many centimetres of the given lines two shapes touch, one on either side. */
 export const seam = (one: Shape, two: Shape, lines: readonly number[]): number => {
   const [a, b] = [one, two].map((s) => Map.groupBy(edges(turned(s)), (e) => lineOf(e, lines))),
     long = (some: Edge[], name: string): number =>

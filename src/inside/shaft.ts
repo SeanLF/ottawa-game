@@ -10,7 +10,6 @@ const GREY = (v: number): Tint => [v, v, v],
   GAP = 0.13,
   LAMP: Tint = [1, 0.93, 0.8],
   OAK = (v: number): Tint => [0.92 * v, 1.05 * v, 1.4 * v];
-/** One leaf of its doors, with its middle at nothing: a plain board in a frame, the same from both sides. */
 export const leafUp = (m: Mason, long: number, high: number): void => {
   const half = long / 2,
     line = (x: number): Segment => [x, -half, x, half],
@@ -38,11 +37,8 @@ export const leafUp = (m: Mason, long: number, high: number): void => {
   ])
     m.block([0, 0], 0, [-thick, thick], [a, b], [low, top], OAK(0.72));
 };
-/** How thick a leaf is. */
 export const LEAF = 0.05;
-/** Metres before the wall of its door that the signs over it are. */
 export const PROUD = 0.05;
-/** The outer side of its door on a floor, and the height of the ceiling there. */
 export const faceOf = (
   h: Pick<Blueprint, "lift" | "ways" | "rooms">,
   level: number,
@@ -59,7 +55,6 @@ export const faceOf = (
       );
   return way ? { x: way.box[2], y: (way.box[1] + way.box[3]) / 2, high: way.high } : null;
 };
-/** What stands still of the elevator: the frame round each door, the light and the buttons in the car, and slats of wood round the shaft where one walks round it. */
 export const shaftUp = (kit: Kit, h: Pick<Blueprint, "lift" | "levels" | "ways" | "rooms">): void => {
   const { lift } = h;
   if (!lift) return;

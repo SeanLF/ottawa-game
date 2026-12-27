@@ -30,17 +30,7 @@ export const NAMES: Record<Station, string> = {
 };
 export const cityOf = (list: List): Id =>
   list === "chase" || list === "live" || list === "favourites" ? "today" : list === "oldchase" ? "old" : list;
-const Press = ({
-  says,
-  symbol,
-  action,
-  run,
-}: {
-  says: string /** Without one the words stand on the button. */;
-  symbol?: string;
-  action?: string;
-  run: () => void;
-}) => (
+const Press = ({ says, symbol, action, run }: { says: string; symbol?: string; action?: string; run: () => void }) => (
   <Button
     variant="ghost"
     aria-label={says}
@@ -84,7 +74,6 @@ const Note = ({ mute, on }: { mute: boolean; on: boolean }) => (
     {!mute && !on && <i aria-hidden className="absolute h-[1.5px] w-5.5 rotate-45 rounded-full bg-current" />}
   </>
 );
-/** On glass the music is one of the round buttons at the top. While there is no sound, any tap starts it, this one too. */
 export const Tune = ({ open: browse, close }: Opens) => {
   const at = useRef<HTMLElement>(null),
     choosing = useView("sheet") === "player",
@@ -112,10 +101,8 @@ export const Tune = ({ open: browse, close }: Opens) => {
     </section>
   );
 };
-/** Never wider than the room beside the small map, whose widths are in map.ts. On a touch screen the map lies above. */
 const BESIDE =
   "max-w-[calc(100vw-var(--map)-2.5rem)] data-[map=small]:[--map:12.25rem] data-[map=near]:[--map:19.5rem] max-sm:data-[map=small]:[--map:7.75rem] max-sm:data-[map=near]:[--map:12.5rem] thumbs:[--map:0rem]!";
-/** What plays, bottom left, and whether there is any sound at all. It comes with each song and each press and then makes itself small, so the city stays in view. */
 export const Player = ({ open: browse, close }: Opens) => {
   const at = useRef<HTMLElement>(null),
     choosing = useView("sheet") === "player";
@@ -240,11 +227,7 @@ export const Player = ({ open: browse, close }: Opens) => {
       <Popover
         open={choosing}
         onOpenChange={(open, { event }) => {
-          /* The button beside it closes it itself, or the same tap would open it again. */ if (
-            !open &&
-            !at.current?.contains(event.target as Node | null)
-          )
-            close();
+          if (!open && !at.current?.contains(event.target as Node | null)) close();
         }}
       >
         {choosing && <Choose anchor={at} />}

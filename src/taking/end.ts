@@ -2,38 +2,34 @@ import { cityOf } from "../cities/city.ts";
 import { type Ending, table, type Term } from "../life/rules.ts";
 import type { State } from "../core/world.ts";
 
-/** What he says to it: sorry, not sorry, or, when he was shot, that he gets up. */
 export type Answer = "sorry" | "jail" | "up";
 export type End =
   | {
       kind: "caught";
       since: number;
-      ride: string /** Not by a hand but by a shot. */;
+      ride: string;
       hurt?: boolean;
       chose?: Answer;
-      at?: number /** He is on his way to a judge, or stands before one. */;
-      court?: "comes" | "hears" /** What he did costs years: so many when he is sorry, and so many when he is not. */;
+      at?: number;
+      court?: "comes" | "hears";
       terms?: { sorry: Term; jail: Term } | null;
     }
-  | { kind: "free"; since: number; chose: Answer /** So many years have passed. */; years?: number }
+  | { kind: "free"; since: number; chose: Answer; years?: number }
   | { kind: "lost"; since: number }
   | null;
-/** Seconds: before the first answer counts, before the next press goes on, how long the words after it stay, and when it is answered for him. */
 const LEAST = 1.2,
   NEXT = 0.8,
   READS = 8,
   WAITS = 60,
   FALLS = 0.4,
   TELLS = 3.5,
-  /** The years that passed are large on the screen for so long. */ LATER = 5,
+  LATER = 5,
   BLINK = 0.35,
-  /** Before he can choose what comes after his death. */ READY = 1.5,
-  /** How long he lies there before it gets dark, and how long a court may take to open. */ SHOWN = 2.4,
+  READY = 1.5,
+  SHOWN = 2.4,
   PATIENCE = 9;
-/** The years he has chosen, once he has answered. */
 export const termOf = (end: End): Term | null =>
   end?.kind === "caught" && end.chose && end.chose !== "up" ? (end.terms?.[end.chose] ?? null) : null;
-/** How a chase ends. Caught: he lies there until he has answered, reads what comes of it, and then stands free. Lost: the last leaf fell. */
 export const ended = (
   was: End,
   {
@@ -48,7 +44,7 @@ export const ended = (
     held: number | null;
     grips: number;
     fell: boolean;
-    answer?: Answer | null /** Whether he is before the judge, or no court hears him. */;
+    answer?: Answer | null;
     court?: "due" | "there" | "none";
   },
 ): End => {
@@ -73,7 +69,6 @@ export const ended = (
   if (fell) return { kind: "lost", since: t };
   return was && t - was.since > (was.kind === "free" && was.years ? LATER : TELLS) ? null : was;
 };
-/** It is dark while he sleeps or lies at the doctor, and for a moment while he gets up. */
 export const dims = (end: End, t: number): boolean =>
   (end?.kind === "caught" &&
     end.chose !== undefined &&
@@ -82,11 +77,9 @@ export const dims = (end: End, t: number): boolean =>
   (end?.kind === "free" && t - end.since < BLINK) ||
   (end?.kind === "caught" &&
     (end.court === "comes" ? t - end.since > SHOWN : end.court === "hears" && !end.chose && t - end.since < BLINK));
-/** It is dark by now, so nobody sees how he gets there. */
 export const leaves = (end: End, t: number): boolean =>
   end?.kind === "caught" && end.court === "comes" && t - end.since > SHOWN + BLINK;
 const later = (years: number): string => `${years} year${years === 1 ? "" : "s"} later`;
-/** The large words while he lies there, and the name of his case in court. */
 export const titled = (end: End, style: State["style"] = "today"): string =>
   end?.kind === "free" && end.years
     ? later(end.years)
@@ -116,7 +109,6 @@ export interface Asks {
   says: string;
   note?: string;
 }
-/** The buttons under it. After the answer one of them goes on. */
 export const asks = (end: End, t: number): Asks[] => {
   if (end?.kind !== "caught" || end.court === "comes") return [];
   if (termOf(end)?.dies)
@@ -146,7 +138,6 @@ export const asks = (end: End, t: number): Asks[] => {
         { action: "jail", says: "Not sorry", note: "A night in jail. You keep your guns." },
       ];
 };
-/** The word beside the leaves: how to get away, and that it works. `inside`: in the circle where they look for him. `changed`: he does not look like the one they saw. */
 export const hint = ({
   leaves,
   hidden,
@@ -180,7 +171,6 @@ const BEHIND = 2.5,
   BROAD = 0.9,
   STEP = 0.5,
   ASIDE = 1.2;
-/** Where somebody walks he can stand too: with the street before him, never a wall. Null where neither way along it is open. */
 export const outlook = (
   { x, y, face }: Spot & { face: number },
   open: (x: number, y: number) => boolean,
@@ -197,7 +187,6 @@ export const outlook = (
     }
   return null;
 };
-/** Where he stands free again: some streets away, and as near as that and an open place allow. */
 export const release = <T extends Spot, P>(
   places: readonly T[],
   from: Spot,

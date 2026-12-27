@@ -1,9 +1,4 @@
 // @ts-nocheck
-/**
- * The paper mill beside the Museum of History, in two states.
- * mill: the plant that stands today at 20 Laurier Street (Kruger Products), once of E. B. Eddy: long halls behind a red front with a blue and green band, grey sheet metal, old buff brick towards the river, a silo and the tall chimney. Rings from OpenStreetMap, every height from the laser scan (HRDEM, Natural Resources Canada), looks after photos by Oaktree b and Andrijko Z. (Wikimedia Commons).
- * sulphite: the sulphite department of the E. B. Eddy works that stood against the digester tower and went with the rest after 1972: after a photo of 1910 (Archives Le Droit, public domain). Its sizes are measured on that photo against the tower. It is as deep as the paths of today leave room.
- */
 import { frameOf, pen, sidesOf } from "./classic.ts";
 import { letters } from "./extras.ts";
 import { lathe } from "./old.ts";
@@ -38,7 +33,6 @@ const OLD = west([
   [-953.26, 795.64],
   [-1007, 802.45],
 ]);
-/** The other bodies: ring, height of the roof, look and tone of the walls, and the rows of small windows as [height, how far apart]. */
 const BODIES = [
   {
     ring: [
@@ -173,7 +167,6 @@ const BODIES = [
     rows: [[48.2, 4.2]],
   },
 ].map((b) => ({ ...b, ring: west(b.ring) }));
-/** Air plants on the hall's roof, each with its middle and half its sides, as the scan has them. */
 const PLANTS = [
   [-1032, 760, 4, 8],
   [-1017, 744, 4, 6],
@@ -191,7 +184,6 @@ const VENTS = [
   [-968, 778, 65.1, 0.7],
   [-994, 770, 65.1, 0.7],
 ];
-/** Where vapour comes out: place, height and size. */
 export const VAPOUR = [
   [-976, 735, 67.6, 1.1],
   [-962, 741, 67.8, 1.3],
@@ -230,7 +222,6 @@ export const mill = (s, _x, _y, detail) => {
     });
     d.lid(ring, top, "flat", ROOF);
   }
-  /** The hall on Laurier Street. */
   const TOP = 66.8,
     hall = sidesOf(HALL),
     front = hall[3],
@@ -282,7 +273,6 @@ export const mill = (s, _x, _y, detail) => {
   d.block(back, back.long - 25, back.long - 16.5, 56.2, 56.6, 0, 2, "plaster", PALE, { top: true, under: true });
   d.plate(back, back.long - 21, back.long - 17.6, 56.6, 61, 0.05, "plaster", [0.4, 0.47, 0.55]);
   for (const u of [5, 14, 19]) window(back, u, 51.4, 1.1, 1.5);
-  /** The old mill in buff brick, four rows of small windows. */
   const old = sidesOf(OLD);
   old.forEach((w, k) => {
     d.plate(w, 0, w.long, FOOT, 65.1, 0, "brick", BUFF);
@@ -389,7 +379,6 @@ const HOUSE = [
     { at: spot(-10.6, -1), high: 37, r: 1.9 },
     { at: spot(27.5, 4), high: 24, r: 1.5 },
   ];
-/** People meet its walls and its two chimneys. */
 export const SULPHITE_WALLS = [
   HOUSE,
   ...STACKS.map(({ at: [x, y], r }) =>
@@ -437,7 +426,6 @@ export const sulphite = (s, _x, _y, detail) => {
   pane(east, 7.6, GROUND + 1.1, 1.3, 2.5);
   for (const u of [3, 7, 11]) pane(south, u, GROUND + 1.3, 1.3, 2.5);
   d.plate(north, 2.6, 3.9, GROUND - 0.2, GROUND + 3, 0.04, "boards", [0.1, 0.065, 0.04]);
-  /** The painted name, as it was read from the road. */
   const face = (Math.atan2(north.n[1], north.n[0]) * 180) / Math.PI,
     at = (u) => [north.a[0] + north.way[0] * u, north.a[1] + north.way[1] * u];
   for (const [text, high, u, up] of [
@@ -453,7 +441,6 @@ export const sulphite = (s, _x, _y, detail) => {
       word(text, high),
       false,
     );
-  /** On the roof the blow tank, its vents and a stove pipe. */
   const roof = (u, v) => spot(u, v),
     pot = (u, v, r, high, tone = RUST) =>
       lathe(
@@ -479,7 +466,6 @@ export const sulphite = (s, _x, _y, detail) => {
     pot(15, 2.2, 0.36, 1.3);
     pot(9.8, 6.2, 0.45, 1.1);
   }
-  /** The covered gallery that brought the chips, on posts. */
   const [g0, g1] = [spot(21.4, 5), spot(27.4, 9.4)],
     dir = Math.atan2(g1[1] - g0[1], g1[0] - g0[0]),
     side = [-Math.sin(dir), Math.cos(dir)],
@@ -541,7 +527,6 @@ export const sulphite = (s, _x, _y, detail) => {
       high > 30 ? CREAM : SOOT,
     );
   }
-  /** The water tank that stood on the digester tower. */
   const [tx, ty] = spot(0.6, 0);
   lathe(
     s,

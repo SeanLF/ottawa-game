@@ -2,7 +2,6 @@ import { across } from "./large.ts";
 import { chance } from "./rules.ts";
 import type { Lamp, Spot } from "./tubes.ts";
 
-/** A cable from one front to the one opposite, with so many lanterns on it. */
 export interface Span {
   from: Spot;
   to: Spot;
@@ -25,7 +24,6 @@ const APART = 10,
   JOINTS = 10,
   THIN = 0.02,
   SWAY = 0.07;
-/** Cables and strings of lanterns across the narrow busy streets, between the places where large signs hang. Only one of two opposite walls asks, so none hangs twice. */
 export const spansOf = (
   walls: ArrayLike<number>,
   may: (x: number, y: number) => boolean,
@@ -101,7 +99,6 @@ type Four = (
   look: readonly (readonly number[])[],
   lit: readonly number[],
 ) => void;
-/** Half the width of a lantern at each height below its cable, for a lantern of size 1. */
 const BODY = [
     [0.05, 0.11],
     [0.16, 0.24],
@@ -109,7 +106,6 @@ const BODY = [
     [0.5, 0.11],
   ],
   SIDES = 6;
-/** Draws a cable as two crossed ribbons, and its lanterns as small six-sided bodies. All of it swings a little: the last two numbers of a corner are when and how far. */
 export const strung = (four: Four, span: Span): void => {
   const { from, to, lanterns, hue, own } = span,
     long = Math.hypot(to[0] - from[0], to[1] - from[1]),

@@ -25,7 +25,6 @@ export const wallDepth = patch(
   "",
   {},
 );
-/** The air photos of the four blocks beside this one, for roofs that reach over the line. */
 export interface Beside {
   photos: { value: THREE.Texture[] };
   have: { value: number[] };

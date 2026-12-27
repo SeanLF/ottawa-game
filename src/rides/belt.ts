@@ -2,7 +2,6 @@ export interface Loop {
   length: number;
   at: (s: number) => { x: number; y: number; turn: number };
 }
-/** A belt round wheels, given as x, y and radius in the order it runs: straight between them and round along them. `turn` is its direction in radians. */
 export const loop = (wheels: readonly (readonly [x: number, y: number, r: number])[]): Loop => {
   const n = wheels.length,
     runs: { x: number; y: number; a: number; long: number; r: number; round: boolean }[] = [],

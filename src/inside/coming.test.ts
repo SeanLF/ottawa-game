@@ -4,7 +4,6 @@ import { CALM, comes, type Gait, gait, HASTE, share } from "./coming.ts";
 
 const FRAME = 1 / 60,
   stands = (far: number, more: Partial<Gait> = {}): Gait => ({ far, nears: 0, speed: 0, lift: 0, ...more });
-/** Somebody who goes straight to a door at `speed`, from `from` metres, and what is built for him on the way. */
 const goes = (speed: number, from: number, work: number): { left: number; most: number } => {
   const step = gait();
   let left = work,

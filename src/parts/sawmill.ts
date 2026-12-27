@@ -1,9 +1,4 @@
 // @ts-nocheck
-/**
- * The sawmills at the Chaudiere Falls in the 1890s: long timber sheds on stone foundations, with diamond windows in the gable, a bell turret, slides on which the logs come up from the river, a boiler house with its stack, and an iron burner for the waste.
- * After photos: PerleyPatteeSawmill23 (Notman, about 1890: the gable, its windows and the two slides), Tail race and saw mills (William Notman, 1872: the stone channels under the mills) and E.B. Eddy, 1901 (the stack), all public domain. They stand on level ground beside the water that is free today, not on the exact lots of the time, and carry no names. The sizes are read off doors and people in the photos.
- * Points are [along the shed, across it], from its middle and the ground there.
- */
 import { frameOf, pen, sidesOf } from "./classic.ts";
 import { panel, spot, storey } from "./gothic.ts";
 
@@ -18,7 +13,6 @@ const GREY = [0.36, 0.335, 0.29],
   FRESH = [0.5, 0.375, 0.215],
   BRICK = [0.28, 0.115, 0.07],
   RUST = [0.105, 0.065, 0.045];
-/** turn: which way the shed runs. slide: the side its logs come up on, the metres from the wall to the water, and the height of the water over the ground. yard: the side of the boiler house, -1 or 1. deck: where the deck for the boards begins, when a path runs by. */
 const MILLS = [
   {
     file: "sawmill-channel",
@@ -88,7 +82,6 @@ const FLOOR = 1.5,
     [u1, v1],
     [u0, v1],
   ];
-/** Where the boiler house, its stack and the burner stand. */
 const plan = ({ long, wide, yard, burner }) => {
   const v = wide / 2,
     boiler = [long / 2 - 11, long / 2 - 2, ...(yard > 0 ? [v, v + 7] : [-v - 7, -v])];
@@ -168,7 +161,6 @@ const gable = (d, w, { wide, tone }, eaves, knee, ridge, doors, detail) => {
     ])
       d.s.bar(d.place(spot(w, ...a, 0.3)), d.place(spot(w, ...b, 0.3)), 0.12, "plaster", [0, 0, 1], 0.34, TRIM);
 };
-/** Two troughs on trestles from the water up to the floor of the mill, with logs on their way. */
 const slides = (d, w, { run, down }, detail) => {
   const { s, place } = d,
     m = w.long / 2,

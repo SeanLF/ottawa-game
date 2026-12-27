@@ -59,7 +59,6 @@ test("what stands on the street under a bridge stops nobody on it", () => {
 const HOME = process.env.CITY ?? "http://127.0.0.1:8318",
   CELL = 128,
   HIGHWAY = 5;
-/** A block that is not there is a gap in the city. A line that broke is not: it is asked for again, or the test would see walls and steps that nobody has. */
 const ask = async <T>(path: string, left = 4): Promise<T | null> => {
   try {
     const r = await fetch(HOME + path);
@@ -183,7 +182,6 @@ const cityOf = async (): Promise<City> => {
     },
   };
 };
-/** Stops of one cause close together are one place. */
 const places = (all: readonly (Stop & { way: string })[]): (Stop & { way: string; many: number })[] => {
   const out: (Stop & { way: string; many: number })[] = [];
   for (const s of all) {

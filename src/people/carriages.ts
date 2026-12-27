@@ -7,7 +7,6 @@ import { builder, IRON, KIND, LEATHER, p3, prism, runners, shell } from "./shape
 import { SEAT } from "./sitting.ts";
 import { io } from "./source.ts";
 
-/** What horses pull in the 1890s, on wheels and, under the same body, on runners for the snow: `node src/people/carriages.ts <models>`. The middle of the hind axle is the origin; the horse stands `horse` metres before it. */
 const [to] = process.argv.slice(2),
   write = writer(io, true),
   NAME = "drawn-1",
@@ -23,7 +22,6 @@ const [to] = process.argv.slice(2),
   NOSE = 1.9,
   RING = [0.1, 1.71, 0.13],
   TIP = [0.44, 1.12, 0.72];
-/** The parts that move: hind wheels, front wheels with their axle, what turns with the horse, the shafts, the reins. */
 const PART = { hind: 1, fore: 2, turns: 3, shafts: 4, reins: 5 };
 if (existsSync(`${to}/rides/${NAME}.json`))
   throw new Error(`${NAME} is there already and the page may read it: choose a new name here and in the traffic`);
@@ -149,7 +147,6 @@ const sack = (b, x, y, z, turn) =>
     m: b.at(x, y + 0.15, z, 0, turn, 0, [1.35, 0.66, 0.9]),
   });
 
-/** `sinks`: how much lower the body lies on runners. `seat`: the height under his feet and the middle of the seat. `pin`: about which point the front axle turns; without it the shafts are fixed. */
 const KINDS = {
   cart: {
     horse: 2.6,

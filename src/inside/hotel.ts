@@ -35,14 +35,12 @@ const BAGS: Tint[] = [
     [0.8, 0.5, 0.56],
     [0.86, 0.82, 0.74],
   ];
-/** One of a row, by where a thing stands, so that two side by side differ. */
 const pick = <T>(all: readonly T[], [x, y]: Point, more = 0): T =>
   all[Math.abs(Math.round(x * 7 + y * 13) + more) % all.length];
 const tone = (t: Tint, k: number): Tint => [t[0] * k, t[1] * k, t[2] * k];
 type Range = [number, number];
 const about = (mid: number, half: number): Range => [mid - half, mid + half];
 
-/** A lamp for a table: a foot of brass and a shade with light in it. */
 const lamp = ({ kit }: Tools, at: Point, z: number, size = 1): void => {
   kit.metal.turned(
     at,
@@ -69,7 +67,6 @@ const lamp = ({ kit }: Tools, at: Point, z: number, size = 1): void => {
     16,
   );
 };
-/** A suitcase with two straps and a handle, its broad side to the front. */
 const bag = (
   { put }: Tools,
   left: number,
@@ -91,7 +88,6 @@ const bag = (
   for (const e of [-1, 1])
     put("metal", about(ahead, 0.012), about(left + e * 0.085, 0.01), [up + high, up + high + 0.045], GREY(0.8));
 };
-/** A seat with rolled arms and a cushion for everybody on it. */
 const padded = ({ put, half }: Tools, stuff: "cloth" | "ruby"): void => {
   const seats = Math.max(1, Math.round((half * 2 - 0.44) / 0.6)),
     each = (half * 2 - 0.44) / seats,
@@ -110,9 +106,7 @@ const padded = ({ put, half }: Tools, stuff: "cloth" | "ruby"): void => {
     for (const q of [-0.36, 0.32]) put("wood", about(q, 0.035), about(e * leg, 0.035), [0, 0.12], GREY(0.4));
   }
 };
-/** What stands in the lobby of a hotel, made so that the next one needs only data. */
 export const HOTEL: Record<string, (k: Tools) => void> = {
-  /** The desk where guests arrive: panels of oak under a top of marble, screens and a lower table on the side of the staff, a bell, a lamp at each end. */
   reception: (k) => {
     const { kit, put, half, t, z, spot } = k,
       n = Math.max(2, Math.round(t.wide / 0.95)),
@@ -154,7 +148,6 @@ export const HOTEL: Record<string, (k: Tools) => void> = {
       14,
     );
   },
-  /** A rack of pigeonholes on the wall behind the desk, with a key or a letter in most of them. */
   keys: ({ put, half, t }) => {
     const high = t.size[1] ?? 1.7,
       across = Math.round(t.wide / 0.27),
@@ -179,7 +172,6 @@ export const HOTEL: Record<string, (k: Tools) => void> = {
     ] as Range[])
       put("wood", [0, 0.2], [-half - 0.05, half + 0.05], [a, b], GREY(0.7));
   },
-  /** The round case of a door that turns, of wood and glass. Its wings are drawn in revolving.ts. */
   revolving: ({ kit, t, z, half: r }) => {
     const [x, y] = t.at,
       high = 2.35,
@@ -241,7 +233,6 @@ export const HOTEL: Record<string, (k: Tools) => void> = {
         }
       }
   },
-  /** A fireplace on a wall: a stone front with a shelf, and logs that burn in it. */
   hearth: ({ kit, put, half, spot, z }) => {
     const gap = half * 0.5,
       high = 0.82,
@@ -289,7 +280,6 @@ export const HOTEL: Record<string, (k: Tools) => void> = {
     }
     put("glow", [-0.2, 0.06], [-gap * 0.7, gap * 0.7], [0.045, 0.07], [0.9, 0.22, 0.04]);
   },
-  /** A cart of brass for the luggage, with three cases on it. */
   cart: (k) => {
     const { kit, put, spot, t, z } = k,
       l = 0.5,
@@ -333,7 +323,6 @@ export const HOTEL: Record<string, (k: Tools) => void> = {
     bag(k, 0.36, 0, 0.225, [0.26, 0.56, 0.4], pick(BAGS, t.at, 2));
     bag(k, -0.2, -0.05, 0.72, [0.46, 0.3, 0.2], pick(BAGS, t.at, 3));
   },
-  /** A suitcase on wheels with its handle pulled out. */
   suitcase: (k) => {
     const { put, t } = k,
       tint = pick(BAGS, t.at);
@@ -347,11 +336,9 @@ export const HOTEL: Record<string, (k: Tools) => void> = {
   sofa: (k) => {
     padded(k, "cloth");
   },
-  /** A deep chair of the same make, in the red of the hall. */
   club: (k) => {
     padded(k, "ruby");
   },
-  /** The door of an elevator in a frame of stone: two leaves of brass, and a half round dial over them. */
   cars: ({ kit, put, line, half, t, z }) => {
     const high = t.size[1] ?? 2.25,
       face = line(0.1, half),
@@ -390,7 +377,6 @@ export const HOTEL: Record<string, (k: Tools) => void> = {
       0.05,
     );
   },
-  /** An opening high in a wall with a railing of iron, and a warm lit gallery behind it. `up` is its floor. */
   loge: ({ kit, put, line, half, t, z }) => {
     const high = t.size[1] ?? 2.3,
       wall = line(0.012, half);
@@ -454,7 +440,6 @@ export const HOTEL: Record<string, (k: Tools) => void> = {
         IRON,
       );
   },
-  /** A bookcase against a wall, full from end to end. */
   books: ({ put, half, t }) => {
     const high = t.size[1] ?? 2.5,
       rows = Math.round((high - 0.3) / 0.36),
@@ -480,7 +465,6 @@ export const HOTEL: Record<string, (k: Tools) => void> = {
         s += wide;
       }
   },
-  /** A small round table with a lamp on it. */
   lamp_table: (k) => {
     const { kit, t, z } = k;
     kit.wood.turned(
@@ -500,7 +484,6 @@ export const HOTEL: Record<string, (k: Tools) => void> = {
     );
     lamp(k, t.at, z + 0.6, 1.25);
   },
-  /** An open newspaper in the hands of who sits there: it stands on the same place and looks the same way. */
   paper: ({ kit, spot, z }) => {
     for (const e of [-1, 1]) {
       const p = (left: number, ahead: number, up: number): Spot => {
@@ -537,7 +520,6 @@ export const HOTEL: Record<string, (k: Tools) => void> = {
       }
     }
   },
-  /** A tall vase with a round bunch of flowers. */
   bouquet: ({ kit, t, z }) => {
     const r = t.wide / 2,
       [x, y] = t.at;
@@ -598,7 +580,6 @@ export const HOTEL: Record<string, (k: Tools) => void> = {
       );
     }
   },
-  /** A grand piano with its lid up. Who plays sits before the keys. */
   piano: ({ kit, put, spot, z }) => {
     const curve: Point[] = [
         [-0.74, 0.5],

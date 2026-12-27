@@ -1,4 +1,3 @@
-/** Everything that can happen to him. A game or a part of the city says so with `happen`; whoever wants to know listens with `onHappen`. A child is never the kind of a hit, a head or a cure. */
 export const WHAT = {
   felt: {
     says: "his controller had a reason to shake; much: how hard, 0 to 1",

@@ -15,9 +15,7 @@ interface Moving {
   vy: number;
   face: number;
 }
-/** How wide a tree is for a person: its trunk, or the thick lower branches of a spruce. */
 export const girth = ({ r, skirt = 0 }: Tree): number => Math.max(r, Math.min(MOST, skirt * THICK));
-/** Trunks are hard. Thick low branches push back softly: they take the speed towards the tree and a little of the rest. Whoever rides is steered to the nearer side, so we slow down and slide round. */
 export const brush = (trees: Iterable<Tree>, { x, y, vx, vy, face }: Moving, dt: number): Moving => {
   const give = 1 - Math.exp(-PUSH * dt);
   for (const p of trees) {

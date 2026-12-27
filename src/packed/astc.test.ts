@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { astc, levels } from "./astc.ts";
 
-/** Reads a block as the format's description says: two colours of 8 bits a channel, and 16 weights of 3 bits from the far end. */
 const read = (bytes: Uint8Array): number[][] => {
   const all = bytes.reduce((sum, v, k) => sum | (BigInt(v) << BigInt(8 * k)), 0n),
     bits = (from: number, many: number): number => Number((all >> BigInt(from)) & ((1n << BigInt(many)) - 1n)),

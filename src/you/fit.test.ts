@@ -51,7 +51,6 @@ const fit = fitting(frame),
     ["upperarm_", "lowerarm_"],
     ["lowerarm_", "hand_"],
   ] as const;
-/** The worst of one row: feet and hands in metres, limbs as a share. */
 const worst = (his: ArrayLike<number>, holds: boolean): { feet: number; hands: number; limbs: number } => {
   fit(his, hers, holds);
   const out = { feet: 0, hands: 0, limbs: 0 },

@@ -47,7 +47,6 @@ onHappen((e: Event) => {
   keep();
 });
 addEventListener("pagehide", keep);
-/** What he has learned by doing. */
 export const skills = {
   keep,
   all: table.skills,
@@ -70,10 +69,8 @@ const again = <R extends object>(name: string, from: R, make: () => R): R => {
   rows.set(name, { turned, from, row });
   return row;
 };
-/** His feet as they are after all that running. */
 export const feet = (row: Feet): Feet =>
   again("walk", row, () => ({ ...row, hurry: row.hurry * factor("running", "pace") }));
-/** A ride as he has learned to ride it: it goes faster and holds better in a bend, and throws him off later. */
 export const ridden = (ride: Ride, row: Wheels): Wheels => {
   const id = skillOf(ride);
   if (!id) return row;

@@ -66,7 +66,6 @@ test("invalid and incomplete headers stay bounded or are skipped", () => {
 });
 test("only an element that forgets volume and a supported decoder choose the graph", async () => {
   let said = 1;
-  /** As measured on an iPhone 15 Pro: it says what it was told, and 4 ms later 1 again. */
   const phone = {
       get volume() {
         return said;

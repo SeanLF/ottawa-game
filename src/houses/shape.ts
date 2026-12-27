@@ -4,7 +4,6 @@ const tone = z.string().regex(/^#[0-9a-f]{6}$/),
   share = z.number().min(0).max(1);
 const MADE = ["brick", "stone", "block", "boards", "plaster", "metal", "concrete"] as const;
 
-/** The windows of one or more storeys. Widths are shares of a bay, heights shares of the storey, as read off the picture. */
 const storey = z.strictObject({
   n: z.int().min(1).default(1),
   tall: z.number().positive().default(1),
@@ -26,7 +25,6 @@ const storey = z.strictObject({
   wall: tone.optional(),
   trim: tone.optional(),
 });
-/** One thing on the ground floor. Its width is a weight against its neighbours. */
 const unit = z.strictObject({
   kind: z.enum(["shop", "door", "arch", "window", "wall", "gate"]),
   wide: z.number().positive().default(1),
@@ -34,12 +32,9 @@ const unit = z.strictObject({
   tone: tone.optional(),
   sign: tone.optional(),
   awning: tone.optional(),
-  /** `wood`: closed wooden doors under the round of an arch. */ door: z
-    .enum(["none", "left", "middle", "right", "wood"])
-    .default("none"),
-  /** A gate this high is a door for vehicles, in panels with a row of panes. */ tall: z.number().positive().optional(),
+  door: z.enum(["none", "left", "middle", "right", "wood"]).default("none"),
+  tall: z.number().positive().optional(),
 });
-/** A bay window over the storeys `from` to `to`, the ground floor being 0. `at` is its middle as a share of the front, `cut` how much its side walls lean: 0 is a box. */
 const bay = z.strictObject({
   at: share,
   wide: z.number().min(1.4).max(6).default(2.8),
@@ -56,7 +51,6 @@ const bay = z.strictObject({
   h: share.default(0.6),
   bars: z.tuple([z.int().min(1), z.int().min(1)]).default([1, 2]),
 });
-/** An iron fire escape with its middle at the share `at` of the front, from the storey `from` up to `to`, the first floor being 1. */
 const escape = z.strictObject({
   at: share.default(0.5),
   wide: z.number().min(2).max(8).default(3.6),
@@ -64,7 +58,6 @@ const escape = z.strictObject({
   to: z.int().min(1).default(9),
   tone: tone.default("#2b2a2a"),
 });
-/** One front, or the stretch `span` of it when one house number holds several houses. `on` is the number of the picture. `ground.sign` is one board across all shops, `swags` a band of garlands under the cornice, `porch` posts and decks before the lowest `up` storeys. */
 export const face = z.strictObject({
   on: z.int().optional(),
   span: z.tuple([share, share]).default([0, 1]),
@@ -99,13 +92,13 @@ export const face = z.strictObject({
   swags: z.strictObject({ tall: z.number().positive(), each: z.number().positive().default(2), tone }).optional(),
   bays: z.array(bay).max(4).optional(),
   escape: escape.optional(),
-  /** From before there were electric meters and vents. */ aged: z.boolean().optional(),
+  aged: z.boolean().optional(),
   porch: z
     .strictObject({
       tone,
       span: z.tuple([share, share]).default([0, 1]),
       deep: z.number().min(0.8).max(3.5).default(1.8),
-      /** Without posts it is a small roof over the door. */ posts: z.boolean().default(true),
+      posts: z.boolean().default(true),
       up: z.int().min(1).max(3).default(1),
       roof: tone.default("#4a4744"),
     })
@@ -113,9 +106,7 @@ export const face = z.strictObject({
 });
 const roof = z.strictObject({
   form: z.enum(["flat", "mansard", "gable", "hip"]).default("flat"),
-  /** A gable shows its triangle to the pictured street ("across") or runs along it. */ ridge: z
-    .enum(["across", "along"])
-    .default("along"),
+  ridge: z.enum(["across", "along"]).default("along"),
   tone: tone.default("#4a4744"),
   tall: z.number().min(0).default(0),
   dormers: z
@@ -141,7 +132,6 @@ export const row = z.strictObject({
   pictures: z.array(picture).min(1),
 });
 export const rows = z.array(row);
-/** Below this the picture showed too little to build from. */
 export const SURE = 0.4;
 export type Row = z.infer<typeof row>;
 export type Face = z.infer<typeof face>;

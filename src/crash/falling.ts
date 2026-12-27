@@ -6,7 +6,6 @@ const MOST = { glass: 760, letters: 120 },
   UP = new THREE.Vector3(0, 1, 0),
   EAST = new THREE.Vector3(1, 0, 0),
   OFF = 0.012;
-/** A splinter with four corners, as long and as broad as 1. */
 const splinter = (): THREE.BufferGeometry => {
   const g = new THREE.BufferGeometry();
   g.setAttribute(
@@ -17,7 +16,6 @@ const splinter = (): THREE.BufferGeometry => {
   g.setIndex([0, 2, 1, 0, 3, 2]);
   return g;
 };
-/** Everything that has fallen out of broken things: one draw call for glass and one for letters. It is worked out again only while something still moves. */
 export const falling = (scene: THREE.Scene) => {
   const make = (g: THREE.BufferGeometry, look: THREE.Material, most: number, name: string): THREE.InstancedMesh => {
     const mesh = new THREE.InstancedMesh(g, look, most);
@@ -78,7 +76,6 @@ export const falling = (scene: THREE.Scene) => {
         all.splice(all.indexOf(old), 1);
       }
     },
-    /** Drops what is older than so many seconds, if nobody looks at it. */
     clears: (lies: number, seen: (s: Spill) => boolean): void => {
       const had = all.length;
       all = all.filter((s) => uni.uT.value - s.t < lies || seen(s));

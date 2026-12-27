@@ -4,7 +4,7 @@ export type Field = { path: string; says: string } & (
   | { kind: "choice"; options: { label: string; value: string }[] }
   | { kind: "amount"; low: number; high: number; step: number }
   | { kind: "toggle" }
-  | { /** One answer of a choice that stands there as a picture of its own. */ kind: "one"; of: string; value: string }
+  | { kind: "one"; of: string; value: string }
 );
 const STEPS = 96;
 const title = (s: string) => s[0].toUpperCase() + s.slice(1);

@@ -9,7 +9,6 @@ import { PadPicture } from "./pad";
 import { useView } from "./view";
 
 type Moves = Way["moves"];
-/** How far a drawn part goes, in the units of its drawing, and which arrows stand beside it. */
 const far = (px: number): CSSProperties => ({ "--far": `${px}px` }) as CSSProperties;
 const arrows: Record<Moves, readonly number[]> = {
   side: [90, 270],
@@ -90,7 +89,6 @@ const Keyboard = ({ way: { action, moves } }: { way: Way }) => {
         <Key x={18} y={10} wide={44} high={40} says={cap([...lit.keys()][0] ?? "")} moves={moves} />
       </svg>
     );
-  /** Only the part of the keyboard around the keys, so that they can be read. */
   const at = BOARD.flatMap((row) => {
       let x = 0;
       return row.flatMap(([code, wide]) => {
@@ -168,7 +166,6 @@ const Key = ({
   </g>
 );
 
-/** Seen from above, with a cable, a light from the left and a wheel, so that it is a thing on a desk and not a pill. */
 const Mouse = ({ way: { moves } }: { way: Way }) => {
   const id = CSS.escape(useId()),
     body = "M110 16C132 16 141 31 142.500 54C144 78 141 114 110 114C79 114 76 78 77.500 54C79 31 88 16 110 16Z";
@@ -230,7 +227,6 @@ const Finger = ({ way: { moves } }: { way: Way }) => (
     </g>
   </svg>
 );
-/** His own device with the one part lit, moving as the hand moves. */
 export const Drawing = ({
   way,
   slow,

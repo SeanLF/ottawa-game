@@ -6,7 +6,7 @@ export interface Net {
   trim: number[];
   lights: [x: number, y: number, r: number, axis: number][];
   stops?: [way: number, end: number, light: number, metres: number][];
-  turns?: [way: number, end: number, lanes: number[]][] /** Roads for cars alone. */;
+  turns?: [way: number, end: number, lanes: number[]][];
   shut?: Piece[];
 }
 const kept = new Map<string, Promise<unknown>>();

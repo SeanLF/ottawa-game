@@ -116,7 +116,6 @@ test("the table names only places and rides that exist, and no two rows share a 
       for (const k of when.kinds ?? []) assert.ok(k in rides, `${id}: ${k}`);
     }
   }
-  /** The voice says twelve. Skates for the ice and for the street are one of them to it. */
   assert.equal(feats.find((f) => f.id === "every-ride")?.when.different, all - 1);
   assert.equal(feats.find((f) => f.id === "every-place")?.when.different, places.length);
   for (const key of ["id", "title"] as const) assert.equal(new Set(feats.map((f) => f[key])).size, feats.length);

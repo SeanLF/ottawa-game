@@ -16,7 +16,6 @@ interface Walk {
   dt: number;
   heading: number;
 }
-/** Walks one way until `done`, and says how long it took. Each step has to keep him off the case and the wings. */
 const walks = (
   door: Turning,
   at: Point,

@@ -21,7 +21,6 @@ export interface Model {
   hearth?: [Heat, x: number, up: number, z: number, size: number][];
 }
 export type Heat = "fire" | "steam" | "smoke" | "lamp";
-/** What a thing turns into in some months, or when at least so much snow lies; null is put away. The row's own name decides which one it gets. */
 export interface Cold {
   months?: number[];
   snow?: number;
@@ -31,7 +30,6 @@ export interface Folded {
   models: string[];
   roofs: Record<string, number[][]>;
 }
-/** The things on the big roofs are stored per roof, without the words every row repeats. */
 export const unfold = ({ models, roofs }: Folded): Row[] =>
   Object.entries(roofs).flatMap(([roof, list]) =>
     list.map(
@@ -54,7 +52,6 @@ export interface Post {
 }
 export const LEVELS: Level[] = ["close", "near", "far"];
 export const spread = (size: Size): [number, number, number] => (typeof size === "number" ? [size, size, size] : size);
-/** Beyond this nothing placed is drawn, however large it is. */
 export const FARTHEST = 700;
 export const levelAt = (away: number, radius: number): Level | null =>
   away < 10 + radius * 8
@@ -64,7 +61,6 @@ export const levelAt = (away: number, radius: number): Level | null =>
       : away < Math.min(FARTHEST, 80 + radius * 160)
         ? "far"
         : null;
-/** The walls and iron fences round Parliament stand since the 1870s, the rest of what is placed is younger. */
 const AGED = "hill_";
 export const here = (row: Row, dream: boolean, old = false): boolean =>
   (row.world === "both" || (row.world === SOLAR) === dream) && (!old || row.model.startsWith(AGED));
@@ -87,7 +83,6 @@ const lot = (id: string): number => {
   h = Math.imul(h, 2246822519);
   return ((h ^ (h >>> 13)) >>> 0) / 4294967296;
 };
-/** The model a row shows this month under this much snow; null when it is put away. */
 export const dressed = (row: Row, { cold }: Model, month: number, snow: number): string | null => {
   if (!cold || (cold.months && !cold.months.includes(month)) || snow < (cold.snow ?? 0)) return row.model;
   return cold.as[Math.floor(lot(row.id) * cold.as.length)];

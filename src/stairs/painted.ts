@@ -2,14 +2,12 @@ import { type Flight, flatAt } from "./flight.ts";
 import raw from "./painted.json" with { type: "json" };
 
 type Spot = [x: number, y: number, z: number];
-/** A flat piece of a riser, its corners from the lower left when he looks up the stair. */
 export interface Band {
   corners: [Spot, Spot, Spot, Spot];
   tone: string;
   step: number;
 }
 const PROUD = 0.012;
-/** The painted fronts of the steps of one work: bands of colour in the middle, its ground on both sides, from the lowest flight to the highest. */
 export const bandsOf = (
   flights: readonly Flight[],
   { stairs, ground, tones, share }: Pick<(typeof raw)[number], "stairs" | "ground" | "tones" | "share"> = raw[0],

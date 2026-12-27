@@ -32,7 +32,6 @@ const MESH = {
     ),
   ),
 };
-/** Plays a clip on its skeleton with three's own mixer, and reads where every bone is. */
 const reader = (root, clip, names, scale) => {
   const mixer = new AnimationMixer(root),
     action = mixer.clipAction(clip),
@@ -87,14 +86,12 @@ const mesh = async (file) => {
   });
   return reader(root, new AnimationClip("take", -1, tracks), MESH, 1);
 };
-/** Which way a body faces on the ground, from its hips. */
 export const facing = (p) => {
   const side = p.thigh_l.p.clone().sub(p.thigh_r.p).setY(0).normalize(),
     ahead = side.clone().cross(UP);
   return Math.atan2(ahead.x, ahead.z);
 };
 export const yaw = (a) => new Quaternion().setFromAxisAngle(UP, a);
-/** Mesh2Motion's takes: how each bone is turned from a body that stands with its arms out, and where its joints are, in metres. */
 export const library = (folder) => {
   const open = new Map(),
     get = (take) => {

@@ -21,7 +21,6 @@ const at = ({ year, month, day }: Date3): number => Date.UTC(year, month - 1, da
   DAY = 864e5;
 const weekday = (d: Date3): number => new Date(at(d)).getUTCDay();
 export const move = (d: Date3, days: number): Date3 => back(at(d) + days * DAY);
-/** Easter Sunday, after the anonymous Gregorian rule (Meeus). */
 export const easter = (year: number): Date3 => {
   const a = year % 19,
     b = Math.floor(year / 100),
@@ -37,7 +36,6 @@ export const easter = (year: number): Date3 => {
     n = h + l - 7 * m + 114;
   return { year, month: Math.floor(n / 31), day: (n % 31) + 1 };
 };
-/** The day of a public holiday in one year, from its row in day.json. */
 export const falls = (row: Table["holidays"][number], year: number): Date3 => {
   if ("easter" in row) return move(easter(year), row.easter);
   if ("nth" in row) {
@@ -50,7 +48,6 @@ export const falls = (row: Table["holidays"][number], year: number): Date3 => {
   }
   return { year, month: row.month, day: row.day };
 };
-/** Ontario's school year: from the day after Labour Day to the last week of June, without Christmas, two weeks, and the week in the middle of March. */
 const term = (d: Date3): boolean => {
   const labour = move(falls({ name: "", month: 9, weekday: 1, nth: 1 }, d.year), 1),
     monday = (month: number, day: number, year = d.year): number => {
@@ -77,16 +74,13 @@ export const about = (d: Date3): Day => {
     shut: table.eves.find((e) => e.month === d.month && e.day === d.day)?.shut ?? null,
   };
 };
-/** In a reading week of the universities, from its Monday to its Friday. */
 export const away = (d: Date3): boolean =>
   table.campus.breaks.some((row) => {
     const past = at(d) - at(falls(row, d.year));
     return past >= 0 && past < 5 * DAY;
   });
-/** How many school buses belong among the cars just now, as one more weight beside the kinds in traffic.json. */
 export const schoolbus = (d: Day, hour: number): number =>
   d.school && table.bus.hours.some(([a, b]) => hour >= a && hour < b) ? table.bus.share : 0;
-/** An ordinary Wednesday in the middle of a month, or the one before when that is in a reading week: the day when somebody only chose a month. */
 export const ordinary = (year: number, month: number): Date3 => {
   const mid = { year, month, day: 12 };
   const day = move(mid, (10 - weekday(mid)) % 7);

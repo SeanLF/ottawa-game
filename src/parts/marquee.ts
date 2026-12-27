@@ -7,7 +7,6 @@ const GOLD = [0.62, 0.36, 0.03],
   RED = [0.36, 0.02, 0.025],
   INK = [0.02, 0.02, 0.022],
   CREAM = [0.62, 0.52, 0.36];
-/** The front of an old cinema: a canopy with lit boards over the doors, a tall sign with the name in letters one above the other, and a pale ground floor. */
 export const marquee = (s, { at: [x, y], face, name, high, wide }, detail) => {
   const t = (face * Math.PI) / 180,
     n = [Math.cos(t), Math.sin(t)],

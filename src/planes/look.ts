@@ -2,13 +2,11 @@ import * as THREE from "three";
 import { patch, uni } from "../core/core";
 import type { Kind } from "./shapes";
 
-/** Farther than this a thing is drawn nearer and smaller by the same share: it covers the same dots, and stays inside the camera's reach. */
 const REACH = 24000;
 export const pulled = `vec3 pulled(vec3 seen) { return seen * min(1.0, ${REACH.toFixed(1)} / length(seen)); }
 float hazed(vec3 at) { vec3 to = at - cameraPosition; float far = length(to); return far * (1.0 - 0.82 * smoothstep(0.015, 0.22, to.y / far)); }`;
 const vec = (...v: number[]): string => `vec${v.length}(${v.map((x) => x.toFixed(3)).join(", ")})`;
 const rgb = (hex: string): string => vec(...new THREE.Color(hex).toArray());
-/** Draws what flies far away inside the camera's reach, and with less haze the higher it is. */
 export const aloft = <M extends THREE.Material>(m: M): M => {
   const first = m.onBeforeCompile;
   m.onBeforeCompile = (s, r) => {
@@ -26,7 +24,6 @@ export const aloft = <M extends THREE.Material>(m: M): M => {
   };
   return m;
 };
-/** White hulls with a painted tail, or the picture a downloaded plane came with. `coat` is the paint, its fourth number says whether the wheels are out (1) and the engines run (2), and then, four times over, which parts have dents, see `PARTS` in taxi.ts. */
 export const paint = (
   { row, pitch, nose, tail, long, span, skin, fin = 100, heli }: Kind,
   name: string,
@@ -75,7 +72,6 @@ diffuseColor.rgb = c;`,
   );
   return aloft(m);
 };
-/** What a canopy is made of. */
 export const clear = (): THREE.MeshStandardMaterial =>
   new THREE.MeshStandardMaterial({
     color: 0x8fa6b4,
@@ -86,7 +82,6 @@ export const clear = (): THREE.MeshStandardMaterial =>
     depthWrite: false,
     side: THREE.DoubleSide,
   });
-/** Red on the left, green on the right, white behind, a red beat on top, and the two landing lights that shine ahead. `who`: kind, wheels out, lights on, its own beat. */
 export const LAMPS = 6;
 export const lamps = (all: readonly Kind[]): THREE.ShaderMaterial =>
   new THREE.ShaderMaterial({
@@ -109,7 +104,6 @@ void main() {
     fragmentShader:
       "varying vec2 p; varying vec3 glow; void main() { float r = max(0.0, 1.0 - length(p)); gl_FragColor = vec4(glow * (r * r * 0.5 + pow(r, 5.0) * 1.6), 1.0); }",
   });
-/** The white line behind a plane that flies high enough for its breath to freeze: `tip` is its place and the length of the line, `back` the way it came. */
 export const trail = (): THREE.ShaderMaterial =>
   new THREE.ShaderMaterial({
     transparent: true,
@@ -127,7 +121,6 @@ void main() { float s = q.x * seed / 90.0, puff = 0.6 + 0.4 * n1(s) * n1(s * 2.7
 #include <colorspace_fragment>
 }`,
   });
-/** The soft dark under a plane that stands or rolls. */
 export const under = (): THREE.ShaderMaterial =>
   new THREE.ShaderMaterial({
     transparent: true,

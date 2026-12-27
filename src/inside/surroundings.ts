@@ -2,7 +2,6 @@ import * as THREE from "three";
 import type { Work } from "./stage";
 
 let made: THREE.Texture | null = null;
-/** The soft light of a large room around everything shiny. It is made once, and every house uses the same. */
 export const surroundings = function* (renderer: THREE.WebGLRenderer, scene: THREE.Scene): Work {
   scene.environmentIntensity = 0.45;
   if (made) {

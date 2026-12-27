@@ -49,40 +49,34 @@ export interface Mark {
   r: number;
   mx: number;
   my: number;
-  levels?: Level[] /** Has a lighter form between near and far. */;
+  levels?: Level[];
   mid?: boolean;
   clear?: number;
-  cities?: City[] /** Shops have their boards and awnings on its walls. */;
+  cities?: City[];
   shops?: boolean;
   flock?: string;
   fire?: [number, number];
-  clears?: [number, number, number][] /** Where it keeps people out, when the map has no house there. */;
-  walls?: Outline[] /** Trees of the map that neither the laser scan nor a photo shows any more. */;
-  felled?: [number, number][] /** Who made it, for the credit line. */;
-  by?: string /** Not drawn for whoever is inside the house: the hall has its own. */;
-  outside?: boolean /** Floors to walk on, and the walls and rails that go with them. */;
+  clears?: [number, number, number][];
+  walls?: Outline[];
+  felled?: [number, number][];
+  by?: string;
+  outside?: boolean;
   decks?: Raised[];
-  edges?: number[] /** Spots of [x, y, metres] where no street furniture stands, such as in front of a door. */;
-  free?: [
-    number,
-    number,
-    number,
-  ][] /** It stands in the place of this kind of street furniture: none within so many metres of it. */;
-  instead?: [string, number] /** Ways through it that people walk, under a part of it that hangs in the air. */;
-  through?: Through[] /** The only versions of the city it stands in. */;
-  only?: State["style"][] /** Its clock, when it has one of our own. */;
-  dial?: Dial /** Vents with white vapour: place on the map, height over the sea, size. */;
+  edges?: number[];
+  free?: [number, number, number][];
+  instead?: [string, number];
+  through?: Through[];
+  only?: State["style"][];
+  dial?: Dial;
   vapour?: number[][];
 }
 interface Placed extends Mark {
   made: Partial<Record<Level, THREE.Object3D>>;
-  asked: Set<Level> /** Half of the far model's corners lie below this height over its foot. */;
+  asked: Set<Level>;
   body: number;
 }
 type Part = THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>;
-/** Triangles of one piece. tools/places.ts lays the models out so that such a piece stands together, and one behind his back is not drawn. */
 const MOST = 16_000;
-/** Works that our own model of the real thing replaces. */
 const SHAPED = /^(art|statue|bust|fountain)/;
 const LEVELS: [Level, number][] = [
     ["close", 45],
@@ -106,7 +100,6 @@ const special: Record<string, () => THREE.MeshStandardMaterial> = {
   parts_glass: glassy,
   sandstone_coursed: coursed,
 };
-/** One part as pieces of at most MOST triangles, so that no single frame has to send a whole building to the graphics card. */
 const pieces = ({ geometry: g, matrixWorld }: Part, material: THREE.Material): (() => THREE.Mesh)[] =>
   runs(g.index?.array ?? Uint32Array.from({ length: g.attributes.position.count }, (_, k) => k), MOST).map(
     ({ from, to, low, high }) =>
@@ -143,15 +136,12 @@ const pieces = ({ geometry: g, matrixWorld }: Part, material: THREE.Material): (
         return m;
       },
   );
-/** How much of the solarpunk city stands at a place, 0 to 1, as dreamAt in the shaders says it. */
 const dreamAt = (x: number, y: number) => {
   const { x: a, y: b, z: r, w: on } = uni.uWave.value,
     w = THREE.MathUtils.smoothstep(r - Math.hypot(x - a, y - b), 0, 45);
   return on > 0.5 ? w : 1 - w;
 };
-/** The block keeps the walls of a building whose model stands in only one city: it shows them in the other one. */
 const both = ({ cities }: Pick<Mark, "cities">) => !cities || cities.length === 2;
-/** How much of a model is gone here, 0 to 1. */
 const goneAt = (mark: Mark): number => {
   const { only } = mark,
     { style } = world.get();
@@ -162,8 +152,6 @@ const goneAt = (mark: Mark): number => {
       ? 1 - dreamAt(mark.mx, mark.my)
       : 1;
 };
-/** An old landmark is one of many: its fine model shows only close by, its far one is part of the flock. */
-/** With low detail the lighter form of tools/middle.ts takes over from here; otherwise the fine one stays for as long as before. */
 const LIGHT = phone ? 8 : 70;
 const reach = (mark: Mark, to: number) => (mark.flock ? Math.min(to, 190) : to);
 const middle = (parts: THREE.Mesh[]): number => {
@@ -176,7 +164,6 @@ const middle = (parts: THREE.Mesh[]): number => {
       .sort((a, b) => a - b);
   return all[all.length >> 1] ?? 0;
 };
-/** A large model is cut up over several frames: after so many milliseconds of work the page draws first. */
 const BITE = 5,
   rest = () =>
     new Promise<void>((go) => {
@@ -259,7 +246,6 @@ export const landmarks = async (scene: THREE.Scene) => {
       mark.made.far = stand;
     }
   };
-  /** Its far form in the city, for the rays: the drawn one gives its numbers away to the graphics card. */
   const shape = async (mark: Placed): Promise<Shape | null> => {
     if (mark.flock) return herd?.shape(mark.flock) ?? null;
     const { scene: whole } = await modelOf(loader, `/models/${mark.file}-far.glb`),
@@ -405,7 +391,6 @@ export const landmarks = async (scene: THREE.Scene) => {
   };
   const ways: Parameters<typeof pierceMore>[0] = [];
   for (const m of list) {
-    // what is not to be seen holds nobody off
     const later = !m.only && missing(m),
       stands = m.only ? () => goneAt(m) < 0.5 : later ? () => !past(m.mx, m.my) : () => true;
     const { walls, through } = climb(m.file, m.walls ?? [], stands);
@@ -447,7 +432,6 @@ export const landmarks = async (scene: THREE.Scene) => {
     };
   const swept = list.flatMap((m) => m.free ?? []),
     instead = list.flatMap((m) => (m.instead ? [{ what: m.instead[0], x: m.mx, y: m.my, r: m.instead[1] + m.r }] : []));
-  /** Whether a piece of street furniture has to go here, because one of these models stands there or stands for it. */
   const holds = (x: number, y: number, what: string) =>
     !!laidAt(x, y, world.get().style) ||
     swept.some(([a, b, r]) => Math.hypot(a - x, b - y) < r) ||
@@ -468,9 +452,7 @@ export const landmarks = async (scene: THREE.Scene) => {
     today: new Set(list.filter((m) => !both(m)).flatMap((m) => m.own)),
     list,
     show,
-    /** What stands there now of a model, in the form that is drawn. */ shown: (
-      file: string,
-    ): THREE.Object3D | null => {
+    shown: (file: string): THREE.Object3D | null => {
       const mark = list.find((m) => m.file === file);
       return mark ? (LEVELS.map(([tag]) => mark.made[tag]).find((o) => o?.visible) ?? null) : null;
     },

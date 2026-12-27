@@ -10,9 +10,8 @@ import set from "./yards.json";
 
 type Tone = readonly [r: number, g: number, b: number];
 type Height = (x: number, y: number) => number | null;
-/** The things of one block, ready to draw, and what of them stops him. */
 export interface Yard {
-  /** Tells a yard made again from the one before it. */ no: number;
+  no: number;
   rows: Map<Shape, { at: Float32Array; tone: Float32Array }>;
   posts: (Post & { dream: boolean; live: () => boolean })[];
   fenced: (x: number, y: number, room: number) => Post[];
@@ -25,7 +24,6 @@ const SHAPES = Object.keys(set.most) as Shape[],
   HAY = 3,
   ACROSS = 4,
   SINK: Partial<Record<Shape, number>> = { cock: 0.08, stump: 0.06, barrel: 0.02 };
-/** Haymaking and what grows in a garden have their months. */
 const MONTHS: Partial<Record<Shape, readonly number[]>> = { cock: [6, 9], bed: set.beds.months };
 const inSeason = (shape: Shape): boolean => {
   const months = MONTHS[shape],
@@ -86,7 +84,6 @@ const PLAINLY: Tone = [1, 1, 1],
     g.computeVertexNormals();
     return made(g, PLAINLY);
   };
-/** A length of wood along x, four sides and no ends. */
 const pole = (y: number, z: number, r: number, tilt: number, tone: Tone): THREE.BufferGeometry =>
   made(new THREE.CylinderGeometry(r, r * 0.86, 1.1, 4, 1, true).rotateZ(Math.PI / 2 + tilt).translate(0, y, z), tone);
 const stack = (): THREE.BufferGeometry => {
@@ -96,7 +93,6 @@ const stack = (): THREE.BufferGeometry => {
   g.computeVertexNormals();
   return made(g, PLAINLY, ENDS);
 };
-/** Each shape is one metre long along x and as high as its matrix says. */
 const shapes: Record<Shape, () => THREE.BufferGeometry> = {
   boards: () =>
     mergeGeometries([
@@ -206,7 +202,6 @@ const TONES: Record<Shape, (s: number) => Tone> = {
   stump: (s) => [0.19 + 0.05 * s, 0.165 + 0.04 * s, 0.13],
 };
 let count = 0;
-/** Gives the things of a block their height. What has no ground under it stays away. */
 export const raised = (things: readonly Thing[], height: Height): Yard => {
   const lists = new Map<Shape, number[]>(),
     hues = new Map<Shape, number[]>(),
@@ -275,7 +270,6 @@ const material = (): THREE.MeshStandardMaterial =>
     "varying float vMade; varying vec3 vSpan; varying vec3 vFace; varying vec2 vOwn;",
     { color_fragment: LOOK },
   );
-/** Upright boards with uneven tops, the ends of stacked stove wood, hay and earth, and boards laid across a path. From afar each turns into its mean. */
 const LOOK = `
 float grainY = noise2(vec2(vSpan.x * 17.0 + vOwn.x * 90.0, vSpan.y * 1.7)), rowY = vSpan.x / (vMade > 3.5 ? 0.21 : 0.18) + vOwn.x * 61.0, softY = fwidth(rowY), closeY = 1.0 - smoothstep(0.25, 0.8, softY);
 if (vMade < 0.5) diffuseColor.rgb *= 0.86 + 0.28 * grainY;
@@ -292,7 +286,6 @@ else if (vMade < 1.5 || vMade > 3.5) {
   else { float barkY = abs(fract(qY.x + vOwn.x * 31.0) - 0.5); diffuseColor.rgb *= mix(vec3(0.155, 0.125, 0.095), vec3(0.19, 0.15, 0.11) * (0.7 + 0.6 * hash2(vec2(floor(qY.x + vOwn.x * 31.0), 3.0))) * (1.0 - 0.8 * smoothstep(0.32, 0.5, barkY)), nearY); }
 } else diffuseColor.rgb *= 0.70 + 0.34 * noise2(vec2((vSpan.x + vSpan.z) * 9.0 + vOwn.x * 40.0, vSpan.y * 4.0 + vSpan.x * 3.0)) + 0.30 * noise2(vSpan.xz * 23.0 + vSpan.y * 17.0);`;
 
-/** Draws the yards of the blocks near him. Its lists change only when he comes to another block, or one gets its yards. */
 export const heaps = (scene: THREE.Scene, blocks: ReadonlyMap<string, { i: number; j: number; yard: Yard | null }>) => {
   const group = new THREE.Group(),
     skin = material();

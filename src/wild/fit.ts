@@ -8,7 +8,6 @@ import { curl, type Kind, longOf, PART, ROWS, shapes } from "./loft.ts";
 import { found, pack } from "./found.ts";
 import { poseOf } from "./pose.ts";
 
-/** node src/wild/fit.ts <folder with the originals> public/wild/found-1: cuts bodies that others made into the bones of loft.ts, so that they stand and walk as the lofted ones do. The joints are the ones in shapes.json, the rest is a row of found.json. Changed bodies get a new file name, which goes into found.ts. */
 type V3 = [number, number, number];
 interface Corner {
   at: V3;
@@ -64,7 +63,6 @@ const thinned = (corners: Corner[], index: Uint32Array, many: number): { corners
     place = new Map(kept.map((v, k) => [v, k]));
   return { corners: kept.map((v) => corners[v]), index: [...left].map((v) => place.get(v)!) };
 };
-/** The corners of the pieces that hang on nothing, tall ones or small ones: antlers that were only stuck into the head, or eyes. */
 const shellsOf = (corners: readonly Corner[], index: ArrayLike<number>, tall: boolean): Set<Corner> => {
   const first = new Map<string, number>(),
     same = corners.map((c, k) => {
@@ -128,7 +126,6 @@ for (const [name, row] of Object.entries(found)) {
     way = [Math.cos(neck.way * RAD), Math.sin(neck.way * RAD)];
   const face = [row.crown[1] - row.jaw[1], row.jaw[0] - row.crown[0]],
     long = Math.hypot(face[0], face[1]);
-  /** The middle of its tail, as its maker bent it. */
   const line = whip
     ? Array.from({ length: 41 }, (_, k) => {
         const s = (longOf(whip) * k) / 40;
@@ -160,7 +157,6 @@ for (const [name, row] of Object.entries(found)) {
       c.up = [n[0] / l, n[1] / l, n[2] / l];
     }
   }
-  /** How a corner hangs on the bones. */
   const point = (c: Corner): Point => {
     const [x, y, z] = c.at,
       d = ((x - row.jaw[0]) * face[0] + (y - row.jaw[1]) * face[1]) / long,

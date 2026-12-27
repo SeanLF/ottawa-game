@@ -26,10 +26,8 @@ const table = z
     why: z.string(),
     frames: z.strictObject({ pulls: whole, takes: whole, lays: whole, over: whole }),
     bends: amount,
-    /** How large a paddle is for each sort of people. */ sizes: z.record(z.string(), amount),
-    /** How fast the crew of a boat that hardly moves paddles against his own beat, and how far away their paddles are still drawn. */ crew: z.strictObject(
-      { least: amount.max(1), seen: amount },
-    ),
+    sizes: z.record(z.string(), amount),
+    crew: z.strictObject({ least: amount.max(1), seen: amount }),
     boats: z.record(z.enum(["canoe", "kayak", "rowing"]), boat),
     tools: z.record(
       z.enum(["single", "double", "oars"]),
@@ -48,10 +46,8 @@ export const { frames, boats, tools, sizes, crew } = table;
 export type Paddled = keyof typeof boats;
 export type Tool = keyof typeof tools;
 export type Side = 1 | -1;
-/** `stows` is `takes` from its end to its beginning: after he went back, the blade comes out ahead of him. */
 export type Act = "rest" | "takes" | "pulls" | "lays" | "over" | "stows";
 export const isPaddled = (model: string): model is Paddled => Object.hasOwn(boats, model);
-/** Where a paddle is and how he holds it, in metres from the top of his seat: a point of its shaft, the way it goes from there, which way the flat of the blade looks, where each hand is on it, and how his back is. */
 export interface Held {
   at: [number, number, number];
   way: [number, number, number];
@@ -78,7 +74,6 @@ const STRIDE = 12,
   PAIR: readonly Side[] = [1, -1],
   LEFT: readonly Side[] = [1],
   RIGHT: readonly Side[] = [-1];
-/** The same key on his other side: what was left is right, and the hands have changed. */
 const mirrored = ([x, y, z1, px, py, pz, turn, left, right, lift, lean, twist]: readonly number[]): number[] => [
   -x,
   y,
@@ -93,7 +88,6 @@ const mirrored = ([x, y, z1, px, py, pz, turn, left, right, lift, lean, twist]: 
   lean,
   -twist,
 ];
-/** The hands of a double blade are on both sides of its middle, and its shaft points to the left in every key. */
 const crossed = ([x, y, z1, px, py, pz, turn, left, right, lift, lean, twist]: readonly number[]): number[] => [
   -x,
   y,
@@ -125,7 +119,6 @@ const made = Object.fromEntries(
       flip = ([u, ...r]: readonly number[]): number[] => [u, ...other(r)],
       start = row.pulls[0].slice(1),
       rest = row.rest[0].slice(1);
-    /** A double blade goes on to the other side at the end of a stroke; a single one begins again where it began. */
     const pulls =
         row.tool === "double"
           ? curve([...row.pulls, ...row.pulls.map(flip).map(([u, ...r]) => [u + 1, ...r]), [2, ...start]], true)
@@ -164,7 +157,6 @@ const made = Object.fromEntries(
   }),
 ) as Record<Paddled, { acts: Record<Exclude<Act, "stows">, CubicInterpolant> }>;
 
-/** Where the paddle is at a moment of an act. It writes into `out`, so that nothing is made in a frame. */
 export const heldAt = (kind: Paddled, act: Act, side: Side, u: number, out: Held): Held => {
   const got = made[kind].acts[act === "stows" ? "takes" : act].evaluate(
       Math.max(0, Math.min(1, act === "stows" ? 1 - u : u)),
@@ -208,16 +200,13 @@ export const heldAt = (kind: Paddled, act: Act, side: Side, u: number, out: Held
   out.twist = got[11] * side;
   return out;
 };
-/** The end of a blade: of the one that works on this side. */
 export const tipOf = (kind: Paddled, { at, way }: Held, side: Side): [number, number, number] => {
   const { long, ends } = tools[boats[kind].tool],
     s = ends === 2 ? side * long : long;
   return [at[0] + way[0] * s, at[1] + way[1] * s, at[2] + way[2] * s];
 };
-/** How high the water is against the top of the seat. */
 export const waterAt = (kind: Paddled, deep: number): number => deep - boats[kind].seat[1];
 
-/** What he does with the paddle now, how far in it he is, and how many strokes he has made on this side. */
 export interface Stroke {
   act: Act;
   side: Side;
@@ -226,7 +215,6 @@ export interface Stroke {
 }
 export const idle = (): Stroke => ({ act: "rest", side: 1, u: 0, made: 0 });
 const EASES = 0.1;
-/** The side for the next stroke: the outer one of a bend, for that is what turns the boat, the inner one when he goes back, and else the other one after a few strokes. */
 const sideFor = (
   kind: Paddled,
   { side, made: count }: Pick<Stroke, "side" | "made">,
@@ -239,7 +227,6 @@ const sideFor = (
   if (Math.abs(turn) > bends) return (Math.sign(turn) * (go < 0 ? -1 : 1)) as Side;
   return count >= stays ? (-side as Side) : side;
 };
-/** Goes on with the stroke for `dt` seconds. `go`: he pushes ahead or back, `turn`: he steers to the right (more than 0) or left. A stroke that has begun is finished. Says whether a blade went into the water. */
 export const stroked = (was: Stroke, kind: Paddled, go: number, turn: number, dt: number): boolean => {
   const { beat, out, long, tool } = boats[kind],
     busy = Math.abs(go) > EASES,
@@ -268,14 +255,12 @@ export const stroked = (was: Stroke, kind: Paddled, go: number, turn: number, dt
         to("rest", 0);
         continue;
       }
-      /** Back from its beginning, a stroke of a double blade is the end of the one before it, on the other side. */
       const next = was.act === "over" || (double && way < 0) ? (-was.side as Side) : was.side;
       to("pulls", way > 0 ? 0 : 1, next);
       was.made = 0;
       dips ||= way > 0;
       continue;
     }
-    /** Ahead he may stop, or change sides, as soon as the blade is out; back he puts it in there. */
     const before = was.u,
       end = way > 0 ? (before < out ? out : 1) : before > out ? out : 0,
       goes = Math.min(left, Math.abs(end - before) * beat);
@@ -318,13 +303,10 @@ export const stroked = (was: Stroke, kind: Paddled, go: number, turn: number, dt
   return dips;
 };
 
-/** The tools somebody has in his hands: one, or an oar on each side. */
 export const inHands = (kind: Paddled, side: Side): readonly Side[] =>
   boats[kind].tool === "oars" ? PAIR : side > 0 ? LEFT : RIGHT;
-/** The rows of a sheet that somebody of the crew goes through again and again. In a rowboat only one rows. In a canoe the one behind works on the left and the one before him on the right. */
 export const lessonOf = (kind: Paddled, n: number): string =>
   boats[kind].tool !== "single" ? kind : `${kind}-${n % 2 ? "right" : "left"}`;
-/** Where somebody of the crew is in the stroke, when `round` of his rows are done: from 0 to 1. */
 export const strokeAt = (
   kind: Paddled,
   n: number,
@@ -341,5 +323,4 @@ export const strokeAt = (
   }
   return out;
 };
-/** How many strokes a crew makes against his own when its boat goes at this share of full speed. */
 export const crewBeat = (share: number): number => crew.least + (1 - crew.least) * Math.max(0, Math.min(1, share));

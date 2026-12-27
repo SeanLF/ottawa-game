@@ -10,14 +10,11 @@ import { type Plan, type Point, rules, type Segment } from "./plan";
 import type { Look, Opening, Portal } from "./portal";
 
 export type World = (eye: THREE.PerspectiveCamera) => void;
-/** What moves in the doorways: the leaves, and a bright sheet for the street while the city is not drawn. */
 export interface Leaves {
   day: THREE.MeshBasicMaterial;
   street: THREE.Object3D;
-  own: THREE.Object3D /** Whether one cannot look through this door now: the city behind it is not drawn. */;
-  closed?: (
-    l: Lane,
-  ) => boolean /** Metres that the opening stands before the wall for whoever looks in: an old model can have a painted door right in the wall. */;
+  own: THREE.Object3D;
+  closed?: (l: Lane) => boolean;
   proud?: number;
   step: (
     dt: number,
@@ -25,19 +22,14 @@ export interface Leaves {
     x: number,
     y: number,
     pace: number,
-    /** Whether there is a room behind them already. */ open: boolean,
-  ) => void /** Tells which doors one looks through now. */;
+    open: boolean,
+  ) => void;
   sees?: (open: ReadonlySet<Lane>) => void;
 }
 export type Seen = { o: Opening; box: NonNullable<ReturnType<Portal["boxOf"]>> };
-/** A wall of glass to the city, in line with the front of the doors beside it. */
 export interface View {
   o: Opening;
-  sees: (
-    x: number,
-    y: number,
-    z: number,
-  ) => boolean /** It meets another one at a corner: the city behind them is one picture, and nothing of the house may stand before it in the city. */;
+  sees: (x: number, y: number, z: number) => boolean;
   corner?: boolean;
 }
 interface Walls {
@@ -47,11 +39,11 @@ interface Walls {
   camera: THREE.PerspectiveCamera;
   plan: Plan;
   view: Portal;
-  leaves: (gates: ReturnType<typeof lanes>) => Leaves /** Whether his eye may look in already. */;
-  shown: () => boolean /** Whether it lets visitors in at this hour; always when it does not say. */;
-  welcome?: () => boolean /** Whether he is in this house, not in another one. */;
-  holds: () => boolean /** Its walls of glass, and who stands where he sees the city through them. */;
-  views?: readonly View[] /** Its floors high over the city, and how many metres round him nothing of the city is drawn there: the outside of the house stands in the city too. */;
+  leaves: (gates: ReturnType<typeof lanes>) => Leaves;
+  shown: () => boolean;
+  welcome?: () => boolean;
+  holds: () => boolean;
+  views?: readonly View[];
   over?: ReadonlyMap<number, number>;
 }
 const BEFORE = 0.7,
@@ -59,14 +51,11 @@ const BEFORE = 0.7,
   HOLD = 4,
   SETTLE = 900;
 const NONE: ReadonlySet<Lane> = new Set();
-/** Whether a door stands in the same wall as a wall of glass, so that both show the same picture. */
 const inLine = (a: Opening, b: Opening): boolean =>
   Math.abs((a.at[0] - b.at[0]) * b.out[0] + (a.at[1] - b.at[1]) * b.out[1]) < 0.1 &&
   a.out[0] * b.out[0] + a.out[1] * b.out[1] > 0.99;
-/** What one sees through an open door before the room is drawn. */
 export const WARM = new THREE.Color(0.72, 0.64, 0.52);
 
-/** One house with doors on the street: the one rule for whether he is in it, which walls hold him, what the floor is, and how one world shows through the doors of the other. */
 export const house = ({
   outdoors,
   scene,
@@ -127,7 +116,6 @@ export const house = ({
     sunWay.copy(sun);
     renderer.toneMappingExposure = light;
   };
-  /** From high up he sees the whole city at once: it is drawn first and in one go, and then the room before it, which is nearer than all of it. */
   const above = (city: World, clear: number): void => {
     const { near } = camera,
       auto = renderer.autoClear;
@@ -147,7 +135,6 @@ export const house = ({
       renderer.autoClear = auto;
     }
   };
-  /** The city is drawn very small now and then, so that it is not cold when he comes to a door. */
   const trickle = (city: World): void => {
     const { door } = nearest(me.x, me.y),
       z = door.street + 1.7,
@@ -161,7 +148,6 @@ export const house = ({
     renderer.getSize(size);
     renderer.setViewport(0, 0, size.x, size.y);
   };
-  /** While the room behind a door is not built yet, or the house is closed, its leaves stay shut and he stops before them. Whoever is inside can always leave. */
   const open = (): boolean => within() || (shown() && welcome());
   const lane: typeof gates.lane = (x, y, z) => {
     const l = gates.lane(x, y, z);
@@ -186,7 +172,6 @@ export const house = ({
     outline: plan.outline,
     lane,
     porch: gates.porch,
-    /** Whether he is in this house. */
     holds: within,
     pass: (z: number): void => {
       const now = gates.within(me.x, me.y, z);
@@ -235,13 +220,10 @@ export const house = ({
       me.x += r.ux * pace * dt;
       me.y += r.uy * pace * dt;
     },
-    /** Its doors on the street are there, or not. */
     stands: (yes: boolean): void => {
       doors.own.visible = yes;
     },
-    /** Whether he looks down on the city from a floor high over it. */
     aloft: (): boolean => high !== null,
-    /** Finds the doors in view. Says whether the city has to be drawn and kept moving. */
     look: (z: number): boolean => {
       const inn = within();
       seen = [];
@@ -289,13 +271,11 @@ export const house = ({
       if (settling > 0) settling -= 1;
       return !inn || seen.length > 0 || settling > 0;
     },
-    /** Another house is nearer: nobody looks into this one. */
     rest: (): void => {
       seen = [];
       high = null;
       doors.sees?.(NONE);
     },
-    /** `more` are the rooms of other houses that one sees from the street: they go into the picture with its own, in one go. */
     draw: (city: World, more: readonly Look[] = []): void => {
       doors.street.visible = within();
       if (!within()) {
@@ -322,7 +302,7 @@ export const house = ({
     base,
     room,
     open,
-    /** Its doors that are in view now. */ sights: (): readonly Seen[] => seen,
-    /** Whether one looks through a door of it now. */ peeked: () => seen.length > 0,
+    sights: (): readonly Seen[] => seen,
+    peeked: () => seen.length > 0,
   };
 };

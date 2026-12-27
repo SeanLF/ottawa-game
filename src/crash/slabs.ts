@@ -1,4 +1,3 @@
-/** The corners of a box round a part of a shape, in the metres of the shape. */
 export interface Slab {
   low: readonly [number, number, number];
   high: readonly [number, number, number];
@@ -6,7 +5,6 @@ export interface Slab {
 const CUTS = 3,
   FULL = 0.6,
   room = ({ low, high }: Slab): number => (high[0] - low[0]) * (high[1] - low[1]) * (high[2] - low[2]);
-/** Boxes that fill a shape: one for what is compact, and three along its longest side where one would be mostly air, as with a lamp and its arm. */
 export const slabs = (at: ArrayLike<number>, index: ArrayLike<number> | null): Slab[] => {
   const low = [Infinity, Infinity, Infinity],
     high = [-Infinity, -Infinity, -Infinity],

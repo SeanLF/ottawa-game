@@ -8,7 +8,6 @@ import { on, type Plan, type Point, type Room, rules, type Segment, type Story }
 import { washed } from "./washrooms.ts";
 import table from "./washrooms.json" with { type: "json" };
 
-/** The six rooms of the Rideau Centre: the outline, its front, and the door that was painted on it. */
 const SIX: [name: string, outer: Point[], front: Segment, door: Segment][] = [
   [
     "level 0 west",
@@ -129,7 +128,6 @@ const near = ([ax, ay, bx, by]: Segment, x: number, y: number): number => {
 };
 const BODY = 0.42,
   STEP = 0.1;
-/** Everywhere he gets to from before the entrance, with his body's width from every wall and thing that holds him. */
 const walked = (plan: Plan): Set<string> => {
   const { edges, ground } = rules(plan),
     walls: Segment[] = [],

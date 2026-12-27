@@ -1,16 +1,13 @@
 import { Quaternion, Vector3 } from "three";
 import { type Limb, LIMBS, type Placed, type Root } from "../physics/body.ts";
 
-/** Whose way it is: that of old people, or the brisk one of the player. */
 export type Manner = "old" | "quick";
-/** One picture of a take in which he still lies: the pieces of a body of size 1, seen from where he will stand. */
 export interface Start {
   take: string;
   picture: number;
   manner?: Manner;
   pieces: readonly Placed[];
 }
-/** From there he gets up: `root` is where he will stand, `off` how far the pose is from his own, as an angle in radians, and `rolls` how far his chest has to turn over. */
 export interface Choice {
   start: Start;
   root: Root;
@@ -31,21 +28,19 @@ const WEIGHS: Partial<Record<Limb, number>> = {
   HIPS = LIMBS.indexOf("pelvis"),
   CHEST = LIMBS.indexOf("chest"),
   UP = new Vector3(0, 1, 0),
-  /** So much worse is a start from which he would stand up inside a wall. */ WALLED = 1.2,
-  /** Whoever has a manner of his own gets up as the others do only when he lies so much more like them; nobody else does it in his. */ COMMON = 0.5,
+  WALLED = 1.2,
+  COMMON = 0.5,
   STRANGE = 9;
 const v = new Vector3(),
   w = new Vector3(),
   q = new Quaternion(),
   r = new Quaternion();
-/** Which way he lies on the ground, from his hips to his shoulders, as a turn about the vertical. */
 const lengthwise = (pieces: readonly Placed[]): number => {
   v.copy(pieces[CHEST].at).sub(pieces[HIPS].at);
   w.set(0, 1, 0).applyQuaternion(pieces[HIPS].turn);
   v.addScaledVector(w, 0.1);
   return Math.atan2(v.x, v.z);
 };
-/** Picks the moment of all takes that is most like how he lies, whichever way he lies on the ground, and puts it so that his hips stay where they are. Nobody slides or spins: only his limbs go over into it. */
 export const chosen = (
   lies: readonly Placed[],
   size: number,

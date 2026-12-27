@@ -21,26 +21,24 @@ export interface Assist {
   until: number;
   fade: number;
 }
-/** How sharp it bends with the stick fully over: the radius in metres at cruise and in a hurry. The pace in the bend follows from it. */
 interface Tight {
   cruise: number;
   hurry: number;
 }
-/** What brake and stick together do: the grip that is left, and how fast the back comes round, in rad/s. */
 interface Drift {
   grip: number;
   spin: number;
 }
 export interface Wheels {
-  label: string /** Not built yet in the 1890s. */;
-  later?: true /** What it is in the 1890s. */;
-  then?: { model: string; paint: string } /** Nobody owns one: he takes it from the street. */;
-  found?: boolean /** It drives as a car does and not as a bike. */;
-  engine?: Engine /** However steep it is, he still gathers way up to this speed, with at least this push. */;
-  climbs?: { at: number; push: number } /** Forward twice whips it up, as the run button does. */;
-  whip?: true /** How the ones he can take differ from each other: a loaded wagon pulls away more slowly than a buggy. */;
-  models?: Record<string, Partial<Wheels>> /** An engine turns it, but it rides as a bike does. */;
-  motor?: true /** What he can hold on it: something for one hand while the other stays on the bar or the reins, or a gun out of the window on his side. */;
+  label: string;
+  later?: true;
+  then?: { model: string; paint: string };
+  found?: boolean;
+  engine?: Engine;
+  climbs?: { at: number; push: number };
+  whip?: true;
+  models?: Record<string, Partial<Wheels>>;
+  motor?: true;
   arms?: Arms;
   draw: string;
   shot: string;
@@ -74,14 +72,14 @@ export interface Wheels {
   knock: Knock;
   dread: number;
   berth?: Berth;
-  needs?: Need[] /** The only ground it runs on. Off it he is on foot. */;
-  ground?: Ground /** How fast he walks in them beside the ice, with covers on the blades. */;
+  needs?: Need[];
+  ground?: Ground;
   guards?: Pick<Feet, "cruise" | "hurry">;
   stroke?: Stroke;
   team?: Team;
   quiet?: number;
   bend?: Tight;
-  drift?: Drift /** What changes on setts. */;
+  drift?: Drift;
   rough?: Partial<Wheels>;
 }
 export type Ride = keyof typeof table;
@@ -97,13 +95,11 @@ const kinds = new Map(
     Object.entries(models ?? {}).map(([id, own]): [string, Wheels] => [id, { ...row, ...own }]),
   ),
 );
-/** Wheels are slower on setts. A sleigh pulls as the wagon does that it was before the snow. */
 export const rowOn = (ride: Vehicle, on: Footing | null, model?: string): Wheels =>
   (on === "rough" && setts.get(ride)) ||
   (model !== undefined && rows[ride].models && kinds.get(model.replace(/-snow$/, ""))) ||
   rows[ride];
 export const vehicles = (Object.keys(table) as Ride[]).filter((r): r is Vehicle => r !== "walk");
-/** What stands in the menus and on the wheel: everything he need not take from somebody. */
 export const owned = (id: string): boolean => !(id in rows) || !("found" in rows[id as Ride]);
 export const STEP = 1 / 120,
   G = 9.81;
@@ -115,16 +111,16 @@ export interface Motion {
   lean: number;
   down: number;
   sway: number;
-  jolt: number /** Where in a stride a skater is, 0 to 1. */;
-  beat: number /** How hard skates or a sled brake, 0 to 1. */;
-  stop: number /** How the line of a team bends, in 1/m to the left. */;
-  bend: number /** How far the back has come round, 0 to 1. */;
-  drift: number /** The speed a bend took, in m/s, which comes back when it opens. */;
-  due: number /** Where the front wheels of a car point, in radians to the right. */;
+  jolt: number;
+  beat: number;
+  stop: number;
+  bend: number;
+  drift: number;
+  due: number;
   wheel: number;
 }
 export interface Wish {
-  /** The hand brake. */ hand?: boolean;
+  hand?: boolean;
   ahead: number;
   side: number;
   go: number;
@@ -166,9 +162,7 @@ const FULL = 0.7,
   SLIDES = 3,
   SLIP_BRAKE = 0.55,
   HAND = 0.6;
-/** A stick that is pushed forward and over at once reaches 0.7 to the side, so that is a full turn already. Half a stick stays gentle. */
 export const steered = (side: number): number => Math.sign(side) * Math.min(1, Math.abs(side) / FULL) ** SOFTLY;
-/** The pace at which this much stick bends as tightly as the row says. A rider brakes for a bend by himself; up to about half a stick there is no limit. */
 export const bendPace = (row: Wheels, side: number, hurry: boolean): number => {
   const over = Math.min(1, (Math.abs(side) - BENDS) / (1 - BENDS)),
     top = hurry ? row.hurry : row.cruise;

@@ -2,7 +2,6 @@ import { cn } from "cn";
 import type { ReactNode, RefObject } from "react";
 
 export type Inside = RefObject<HTMLDivElement | null>;
-/** One page: what there is to choose on the left, and on the right, large, what he is on. */
 export const Page = ({
   inside,
   aside,
@@ -10,7 +9,7 @@ export const Page = ({
   children,
 }: {
   inside: Inside;
-  aside?: ReactNode /** With little room below the last row, for a page that should be seen whole. */;
+  aside?: ReactNode;
   snug?: boolean;
   children: ReactNode;
 }) => (

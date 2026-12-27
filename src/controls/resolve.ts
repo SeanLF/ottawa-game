@@ -31,7 +31,6 @@ const ways = z.templateLiteral([
 ]);
 const padKeys = [...Object.keys(padButtons), ...Object.keys(padSticks)] as [PadKey, ...PadKey[]];
 
-/** Under which heading the list of controls shows it. */
 export const PARTS = ["Moving", "Hands and rides", "Map and camera", "World", "Menu"] as const;
 const control = z.strictObject({
   action: z.string().regex(/^[a-z]+$/),
@@ -39,15 +38,10 @@ const control = z.strictObject({
   says: z.string().min(1),
   keyboard: z.array(z.string().min(1)),
   gamepad: z.array(z.union([z.enum(padKeys), ways])),
-  /** What the picture of the controller says, when its button does more than the key. */ pad: z
-    .string()
-    .min(1)
-    .optional(),
+  pad: z.string().min(1).optional(),
   hidden: z.literal(true).optional(),
-  /** Its keys do nothing else in this layer, not even when held. */ alone: z.literal(true).optional(),
-  /** The press on the same key that a short tap of it means; it waits until the key is let go. */ taps: z
-    .string()
-    .optional(),
+  alone: z.literal(true).optional(),
+  taps: z.string().optional(),
   part: z.enum(PARTS).optional(),
 });
 const controlSet = z.strictObject({
@@ -65,7 +59,6 @@ export const keyName = (k: string) => (k.length > 1 ? k.split(":")[0] : k);
 const claims = (c: Control, k: string) =>
   (c.is === "stick" || c.alone ? ["press", "hold"] : [c.is]).map((kind) => `${kind} ${keyName(k)}`);
 const claimed = (c: Control) => [...c.keyboard, ...c.gamepad].flatMap((k) => claims(c, k));
-/** What a key does when it goes down. `waits`: a longer press of it means something else, so whoever minds that one does this when the key is let go. */
 export const pressOf = (
   active: readonly Control[],
   fits: (c: Control) => boolean,

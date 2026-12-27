@@ -42,7 +42,7 @@ def tell(kind, data):
 
 def ahead():
     if os.environ.get("PORT") != "8318":
-        return  # only the live server prepares the whole city
+        return
     from concurrent.futures import ProcessPoolExecutor as E
 
     time.sleep(8)
@@ -304,7 +304,7 @@ if __name__ == "__main__":
     early = [threading.Thread(target=once, args=(p,), daemon=True) for p in SLOW]
     [t.start() for t in early]
     if ready_file := os.environ.get("READY"):
-        [t.join() for t in early]  # another server still answers: take over only when nothing is left to compute
+        [t.join() for t in early]
     ThreadingHTTPServer.request_queue_size = 256
     ThreadingHTTPServer.allow_reuse_port = True
     print("computed", flush=True)
@@ -312,7 +312,7 @@ if __name__ == "__main__":
         try:
             server = ThreadingHTTPServer(("127.0.0.1", int(os.environ.get("PORT", "8317"))), H)
             break
-        except OSError:  # held by a server that does not share the port
+        except OSError:
             if tries == 599:
                 raise
             time.sleep(0.1)
@@ -323,4 +323,4 @@ if __name__ == "__main__":
     server.serve_forever()
     server.server_close()
     time.sleep(3)
-    os._exit(0)  # whoever is being served gets the rest of the answer
+    os._exit(0)

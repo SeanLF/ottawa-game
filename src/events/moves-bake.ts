@@ -8,7 +8,6 @@ import { rig } from "../people/pose.ts";
 import { facing } from "../people/stance.ts";
 import { MOVES } from "./moves.ts";
 
-/** What people do at a festival: look up, wave a flag, sway and dance (two recorded takes, Mesh2Motion, CC0). Run: node src/events/moves-bake.ts <folder of the models> <folder of the recordings> <out folder> */
 const [folk, from, out] = process.argv.slice(2),
   v = (x, y, z) => new Vector3(x, y, z),
   wave = (u, k = 1) => Math.sin(u * Math.PI * 2 * k),
@@ -19,7 +18,6 @@ const HUNG = (sign) => ({
   palm: v(-sign, 0, 0),
   elbow: v(sign * 0.5, -0.6, -0.6),
 });
-/** Where the body is at a share of its round: hips aside and down, the head turned and back, the chest, and hands that do something, from the shoulder. */
 const STANCES = {
   "looks-up": (u) => ({ head: [7 * wave(u), -30 + 2 * wave(u, 2), 0], chest: [3 * wave(u), -5, 0] }),
   waves: (u) => {

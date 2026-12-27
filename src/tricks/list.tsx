@@ -44,7 +44,6 @@ const Press = ({ row }: { row: Trick }) => {
     </span>
   );
 };
-/** What he can do on the ride that he is on, for the page of the controls. On his feet there is nothing to say. */
 export const Tricks = () => {
   const { ride } = useSyncExternalStore(world.on, world.get),
     touch = useView("device") === "touch",

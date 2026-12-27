@@ -36,14 +36,12 @@ const BEHIND = 5,
   BRAKE = 0.3,
   EASE = 5;
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
-/** Septic smoothstep: speed, push and the change of push are all zero at both ends. */
 export const gentle = (t: number): number => {
   const u = clamp(t, 0, 1);
   return u ** 4 * (35 - 84 * u + 70 * u * u - 20 * u ** 3);
 };
 export const lasting = (long: number, turned = 0): number =>
   clamp(USUAL + 0.55 * Math.log(Math.max(1, long) / FROM) + TWIST * turned, SHORT, LONG);
-/** Ground or bridge deck for every point, so that the whole way climbs and falls as little as possible. */
 export const heights = (levels: readonly Level[], from: number | null = null): number[] => {
   const sums: number[][] = [],
     came: number[][] = [],
@@ -86,7 +84,6 @@ const levelled = (all: readonly number[], behind: number, ahead: number): number
     return (sums[b + 1] - sums[a]) / (b - a + 1);
   });
 };
-/** The view looks where the street goes on average from just behind to well ahead, so it turns before the corner. Time is shared out along the way: every metre gets some, and every bit of turning gets more. */
 export const ride = (at: Spot[], z: readonly number[]): Ride => {
   const n = at.length,
     far = new Float64Array(n),
@@ -125,7 +122,6 @@ const find = (all: Float64Array, v: number): [number, number] => {
   }
   return [lo, clamp((v - all[lo]) / (all[hi] - all[lo] || 1), 0, 1)];
 };
-/** Where we are at a moment of the ride. With `trim` the ride ends earlier: decided at `from` metres, what is left of the way shrinks so that it ends at `end`. */
 export const seat = (
   { at, z, far, when, face, lasts }: Ride,
   t: number,
@@ -152,12 +148,10 @@ export const seat = (
     s,
   };
 };
-/** The view follows the street, but never faster than an eye can. */
 export const follow = (now: number, want: number, dt: number): number => {
   const off = Math.atan2(Math.sin(want - now), Math.cos(want - now));
   return now + clamp(off, -SPIN * dt, SPIN * dt);
 };
-/** How fast the clock of the ride runs: it slows down on the last part while the place we go to is not there yet, and never stops. */
 export const clock = (
   t: number,
   pace: number,

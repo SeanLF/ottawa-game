@@ -1,11 +1,9 @@
 // @ts-nocheck
-/** Things drawn along a line: seat walls, rails, stairs, and stones without a straight edge. Lines are [x, y, z] in metres on the map. */
 import { frameOf, pen } from "./classic.ts";
 import { unit } from "./sheet.ts";
 
 const FLAT = frameOf(0, [0, 0]);
 export const penOf = (s) => pen(s, FLAT);
-/** The way to the right of the line at each of its points, long enough that a band keeps its width in a bend. */
 export const sideways = (line) =>
   line.map((p, k) => {
     const [a, b] = [line[Math.max(0, k - 1)], line[Math.min(line.length - 1, k + 1)]],
@@ -25,7 +23,6 @@ export const lengths = (line) =>
     out.push(k ? out[k - 1] + Math.hypot(p[0] - line[k - 1][0], p[1] - line[k - 1][1]) : 0);
     return out;
   }, []);
-/** A wall or a slab along a line, from e0 to e1 sideways and z0 to z1 above the line. closed: the line comes back to its start. */
 export const band = (
   s,
   line,
@@ -87,7 +84,6 @@ const noise = (seed) => (a, b) => {
   const v = Math.sin(a * 12.9898 + b * 78.233 + seed * 37.719) * 43758.5453;
   return v - Math.floor(v);
 };
-/** The skin of a boulder: a point and its way out for a turn round it (0 to 1) and a height (0 to 1). peak makes it pointed, rough breaks its faces. */
 export const skin = (
   [x, y, z],
   [long, deep, high],
@@ -159,7 +155,6 @@ export const boulder = (s, place, size, tone, detail, { look = "plaster", ...how
       tri([p[0], p[2], p[3]]);
     }
 };
-/** A line cut into a stone: a dark strip that lies on its skin. path gives [u, v] on the skin. */
 export const groove = (s, { at, out }, path, wide, look, tone, lift = 0.006) => {
   const d = penOf(s),
     p = path.map(([u, v]) => {

@@ -1,6 +1,5 @@
 import type { Folk, Order, Person } from "../people/folk";
 
-/** Whoever walks by stops, turns to the band and listens. Some film it, and when the music is over some clap. Written by the band, read by the crowd. */
 const LESSON = "cheers-1",
   NEAR = 20,
   LANE = 5,
@@ -9,11 +8,10 @@ const LESSON = "cheers-1",
 export interface Band {
   x: number;
   y: number;
-  face: number /** Metres from its middle to its first and its last. */;
+  face: number;
   half: number;
   quiet: boolean;
 }
-/** What somebody does with this luck, 0 to 1, who stands there: nobody stops in the lane before them. */
 export const minds = (
   { x, y, face, half, quiet }: Band,
   p: { x: number; y: number },

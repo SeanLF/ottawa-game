@@ -1,4 +1,3 @@
-/** The Mac draws the game, another screen at home shows it: node mirror.ts. A hidden browser of its own plays the read-only page; its picture goes out over WebRTC, touches and keys come back. Nothing else of this Mac can be reached. */
 import { spawn } from "node:child_process";
 import { openSync, readFileSync, statSync } from "node:fs";
 import { homedir } from "node:os";
@@ -88,7 +87,6 @@ const cdp = (method: string, params: object = {}): Promise<CdpReply> =>
 const num = (v: unknown, most: number): number => Math.max(0, Math.min(most, Number(v) || 0));
 let size = { w: 1180, h: 820 },
   edges: number[] = [0, 0];
-/** What the other screen lays over its edges, a clock above and a bar below, stays free of buttons. */
 const clears = (): Promise<unknown> =>
   cdp("Runtime.evaluate", {
     expression: `document.documentElement?.style.setProperty("--far-top", "${edges[0] ?? 0}px"); document.documentElement?.style.setProperty("--far-foot", "${edges[1] ?? 0}px")`,
@@ -163,9 +161,7 @@ ws.onmessage = ({ data }) => {
   } else if (m.method === "Runtime.bindingCalled" && m.params.name === "fromTheScreen")
     try {
       hand(m.params.payload);
-    } catch {
-      /* not one of our messages: dropped */
-    }
+    } catch {}
 };
 await cdp("Page.enable");
 await cdp("Runtime.enable");
@@ -199,7 +195,6 @@ const began = Date.now();
 let awake = false,
   alone = 0,
   seen: object | null = null;
-/** Is the page of the game still the one that is there now? */
 const fresh = async (): Promise<boolean> =>
   (
     await cdp("Runtime.evaluate", {
@@ -216,7 +211,6 @@ const wakes = async (first: boolean): Promise<void> => {
   await new Promise((d) => setTimeout(d, 1500));
   await fresh();
 };
-/** Nobody watching for a minute: the city goes, so that it takes nothing from the game on the Mac. */
 setInterval(async () => {
   if (!awake) return;
   const v = await cdp("Runtime.evaluate", { expression: "globalThis.wire?.connectionState", returnByValue: true });
@@ -277,7 +271,7 @@ const server = createSecureServer(
     if (!own.includes(String(req.headers.origin))) {
       say(403, "text/plain", "");
       return;
-    } // no other page may start a picture
+    }
     try {
       let text = "";
       for await (const part of req) {
@@ -288,7 +282,6 @@ const server = createSecureServer(
         }
       }
       const { sdp, w, h, dpr, first, edges: free } = JSON.parse(text);
-      /** A page that was just opened may as well wait for a newer sender: the loop around this one starts it. */
       if (first && statSync(import.meta.filename).mtimeMs > began) {
         say(503, "text/plain", "");
         console.log("newer");
@@ -309,7 +302,7 @@ const server = createSecureServer(
         say(500, "text/plain", "");
         return;
       }
-      await fits(size.w, size.h, 2); // the browser's own "sharing this tab" bar has just taken its strip
+      await fits(size.w, size.h, 2);
       await clears();
       say(
         200,

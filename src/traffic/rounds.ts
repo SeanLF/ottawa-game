@@ -34,7 +34,6 @@ interface Seen {
   paint: number;
   gear: Gear;
 }
-/** Where a machine of another area is just now: the canal's blower on the ice, for example. `aim` is the side its chute throws to, 0 right or 1 left; `clear` is false while somebody stands there. */
 export interface Visit {
   x: number;
   y: number;
@@ -55,7 +54,7 @@ export interface Small extends Box, Seen {
   wait: number;
   aim: number;
   clear: boolean;
-  looked: number /** Where he drives it, or that he has left it standing. */;
+  looked: number;
   his?: (() => Visit) | "stands" | "goes";
 }
 export interface Around {
@@ -68,7 +67,7 @@ const GRID = 64,
   LOOK = 1.5,
   TURN = 1.3,
   NEAR = 32,
-  /** What he left standing has its lamps out. */ DARK = 2,
+  DARK = 2,
   TRAIL = 36,
   VISITORS = 4,
   { reach, first, apart, crossing } = rules.beat;
@@ -294,7 +293,6 @@ export const rounds = async (
     if (works)
       sweep(m, m.x + m.dx * m.row.reachOut, m.y + m.dy * m.row.reachOut, m.dx, m.dy, m.row.blade, uni.uT.value);
   };
-  /** He sits in it: it goes where he goes, and clears the way as it does for the city. */
   const driven = (m: Small, now: Visit, dt: number): void => {
     const turn = Math.atan2(Math.sin(now.face - m.face), Math.cos(now.face - m.face)),
       works = now.v > 0.2;
@@ -385,7 +383,6 @@ export const rounds = async (
     early = 240;
   return {
     boxes: (): readonly Small[] => out2.filter((m) => typeof m.his !== "function"),
-    /** Another area drives a machine of this fleet: it says every frame where, and gets belts, brush, chute, lamp and flying snow for it. */
     invite: (id: string, paint: string, pose: () => Visit | null): void => {
       const kind = yard.list.findIndex((m) => m.id === id),
         slot = callers.length < VISITORS ? yard.slots.pop() : undefined;
@@ -408,7 +405,6 @@ export const rounds = async (
         here: false,
       });
     },
-    /** One more of this fleet, that stands there and is his; null when all are out. */
     lends: (fleet: string, { x, y, face }: { x: number; y: number; face: number }): Small | null => {
       const row = rows.find((r) => r.id === fleet),
         kind = yard.list.findIndex((m) => m.id === fleet),

@@ -8,7 +8,6 @@ const tile = (column: number, row: number): Box => ({
   right: column * 110 + 100,
   bottom: row * 110 + 100,
 });
-/** Three rows of tiles, as in the inventory: six weapons, thirteen rides on two rows. */
 const tiles = [
   ...[0, 1, 2, 3, 4, 5].map((c) => tile(c, 0)),
   ...[0, 1, 2, 3, 4, 5, 6].map((c) => tile(c, 1)),

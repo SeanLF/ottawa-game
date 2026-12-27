@@ -2,14 +2,14 @@ export interface Gun {
   rounds: number;
   ready: number;
   filled: number | null;
-  shot: number /** What he carries besides; without it there is no end. */;
-  spare?: number /** How many are in it once it is loaded. */;
+  shot: number;
+  spare?: number;
   to?: number;
 }
 export interface Make {
   rounds: number;
   every: number;
-  reloads: number /** Round by round, each of them taking `reloads`. */;
+  reloads: number;
   one?: boolean;
 }
 export const loaded = ({ rounds }: Make, spare?: number): Gun => ({
@@ -37,12 +37,10 @@ export const reload = (gun: Gun, make: Make, t: number): Gun => {
     ? gun
     : { ...gun, to: gun.rounds + more, filled: t + make.reloads * (make.one ? more : 1) };
 };
-/** A box of rounds: two magazines more to carry, or in the gun at once where nobody counts them. */
 export const given = (gun: Gun, make: Make): Gun =>
   gun.spare === undefined
     ? { ...gun, rounds: make.rounds * 2, filled: null }
     : { ...gun, spare: gun.spare + make.rounds * 2 };
-/** He runs off while loading: the magazine stays as it was, and he has to begin again. */
 export const broken = (gun: Gun): Gun => (gun.filled === null ? gun : { ...gun, filled: null });
 export const fire = (gun: Gun, make: Make, t: number): { gun: Gun; bang: boolean } => {
   const now = settle(gun, make, t);
@@ -54,24 +52,20 @@ export const fire = (gun: Gun, make: Make, t: number): { gun: Gun; bang: boolean
   return { gun: next.rounds ? next : reload(next, make, t + make.every), bang: true };
 };
 
-/** A gun that is loaded round by round can be closed and fired before it is full; so long that takes. */
 const SHUTS = 0.08,
-  /** Between these shares of the recorded loading his hand goes from his belt to the gun. */ BELT = 0.3,
+  BELT = 0.3,
   GATE = 0.5;
-/** Where his hands are in the recorded loading, from 0 to 1. Round by round they go to and fro, and are at the gun when a round goes in. */
 export const handsAt = ({ filled }: Gun, make: Make, t: number): number => {
   if (filled === null) return 0;
   const left = (filled - t) / make.reloads;
   if (!make.one) return Math.min(1, 1 - left);
   return left > make.rounds ? 0 : BELT + (GATE - BELT) * (0.5 + 0.5 * Math.cos(2 * Math.PI * left));
 };
-/** The steps of loading, by the share of its time that has passed. */
 export const STEPS = [
   ["out", 0.12],
   ["in", 0.52],
   ["slide", 0.84],
 ] as const;
-/** The steps that came between two moments of loading. */
 export const stepped = (before: number, now: number): (typeof STEPS)[number][0][] =>
   STEPS.filter(([, at]) => before < at && now >= at).map(([is]) => is);
 
@@ -83,18 +77,17 @@ export interface Body {
   face: number;
   size: number;
   wide?: number;
-  lean?: number /** Where the middle of the head is, for a body of 1 in size: metres ahead of the feet, and above them. */;
+  lean?: number;
   head?: readonly [ahead: number, high: number];
 }
 export type Part = "head" | "chest" | "belly" | "leg";
 type Side = "left" | "middle" | "right";
-/** How a shot came in: its way as a unit vector (east, north, up), how high above his feet it hit, on which side as he sees it, and how hard; 1 is the pistol. */
 export interface Blow {
   way: { x: number; y: number; z: number };
   high: number;
   side: Side;
-  push: number /** What he struck with, when it was no shot. */;
-  by?: string /** A stone or seeds, which hurt nobody. */;
+  push: number;
+  by?: string;
   soft?: "stone" | "seeds" | "air";
 }
 const LEAN = 0.24,
@@ -102,7 +95,6 @@ const LEAN = 0.24,
   TRUNK = { low: 0.25, high: 1.3, wide: 0.27 },
   FLAT = 0.7,
   GAP = 0.2;
-/** Where head and trunk of a body are now. Whoever crawls has the trunk along the ground. */
 const shape = ({ face, size, wide = 1, lean = LEAN, head: [ahead, up] = [lean, HEAD.high] }: Body) => {
   const flat = up < FLAT,
     dx = Math.cos(face) * ahead * size,
@@ -184,7 +176,6 @@ export const struck = <T extends Body>(
     far,
   };
 };
-/** A box that stands along its own way: a car or a bus, in metres from its middle. */
 export interface Box {
   x: number;
   y: number;
@@ -206,10 +197,9 @@ interface Car {
   front: number;
   rear: number;
   wide: number;
-  tall: number /** It is as wide as its walls, so a mark lies on them. */;
+  tall: number;
   flush?: boolean;
 }
-/** The box round a car, a little larger than it is, because its rides know their width without the mirrors. */
 export const boxOf = <T extends Car>(car: T): Box & { car: T } => {
   const { x, y, z, dx, dy, front, rear, wide, tall, flush = false } = car;
   return {
@@ -226,7 +216,6 @@ export const boxOf = <T extends Car>(car: T): Box & { car: T } => {
     car,
   };
 };
-/** Where a shot meets the nearest of these boxes, and the side of it that it hits. */
 export const boxed = <T extends Box>(
   from: Triple,
   way: Triple,
@@ -299,7 +288,6 @@ export interface Coil {
   stiff: number;
   damp: number;
 }
-/** The view comes back without swinging; what he holds in his hands swings once past its rest. */
 export const HANDS: Coil = { stiff: 520, damp: 25 };
 const VIEW: Coil = { stiff: 230, damp: 25 };
 export const REST: Spring = { at: 0, speed: 0 };

@@ -4,10 +4,9 @@ import type { Point } from "./plan.ts";
 import type { Porch } from "./porches.ts";
 
 const DOWN = 0.5,
-  /** How far outside its roof nobody meets a wall. */ OUT = 1.2,
+  OUT = 1.2,
   SAME = 0.02;
 type House = Pick<Blueprint, "at" | "facing" | "street" | "door" | "gates" | "canopy">;
-/** The outline of the house on the ground, with a recess before each door: from the front left corner round to the right. */
 export const bodyOf = (h: House): Point[] => {
   if (!h.canopy) return [];
   const {
@@ -41,7 +40,6 @@ export const bodyOf = (h: House): Point[] => {
     ];
   });
 };
-/** A house whose map outline is that of the roof round it: under that roof he walks up to its real walls, and the doors in them are open. */
 export const canopyOf = (h: House): Porch | null => {
   if (!h.canopy) return null;
   const { page } = placed(h),

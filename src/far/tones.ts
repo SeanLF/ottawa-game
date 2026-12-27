@@ -3,7 +3,6 @@ import { told } from "../houses/known.ts";
 import { teachersOf } from "../houses/learn.ts";
 import type { Row } from "../houses/shape.ts";
 
-/** The walls of the photographed houses that the detailed houses learn their colour from, as lists for the shader: brick by itself, and what is pale by nature (stone, concrete, render). */
 const listed = (name: string, tones: readonly string[]): string =>
   `const vec3 ${name}[${tones.length}] = vec3[](${tones
     .map(

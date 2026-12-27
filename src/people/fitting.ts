@@ -2,7 +2,6 @@
 import { Euler, Quaternion, Vector3 } from "three";
 import { SHAPES } from "./ict.ts";
 
-/** Least squares for a small full table, by Cholesky; three has nothing for this and no library here does. */
 const solve = (A, b, n) => {
   const L = Float64Array.from(A),
     x = Float64Array.from(b);
@@ -24,7 +23,6 @@ const solve = (A, b, n) => {
   }
   return x;
 };
-/** Place, turn, size and the shares of the shapes that bring the model nearest to `spots` (corner, place, weight). `strict` keeps the head an ordinary one. */
 export const fitted = ({ at, heads }, spots, strict) => {
   const n = 7 + SHAPES,
     w = new Float64Array(SHAPES),
@@ -85,14 +83,12 @@ export const fitted = ({ at, heads }, spots, strict) => {
     size *= 1 + d[6];
     for (let i = 0; i < SHAPES; i += 1) w[i] += d[7 + i];
   }
-  /** Out of the model into the place of that head: a spot, or only a way. */
   const out = (p, way = false) => {
     v.fromArray(p).applyQuaternion(turn).multiplyScalar(size);
     return (way ? v : v.add(move)).toArray();
   };
   return { size, out, corner: (k) => out(shaped(k)), shaped };
 };
-/** Bends a net towards where some corners want to be, as evenly as it can (its Laplacian), by conjugate gradients. */
 export const bent = (from, near, wants, stiff) => {
   const n = near.length,
     size = n * 3,

@@ -2,7 +2,6 @@ import { Vector3 } from "three";
 import type { Body, Pose } from "../people/pose.ts";
 import { ease, facing, flat, type Solved, type Stance, stances, STILL } from "../people/stance.ts";
 
-/** A Mountie jumps at somebody who runs, lies there when he missed, gets up again, or kneels over whom he has caught. The place itself moves in the city, never in the movement. */
 export const ACTS = {
   dives: { frames: 18, fps: 30, speed: 0 },
   sprawls: { frames: 24, fps: 7, speed: 0 },
@@ -58,7 +57,6 @@ export const diver = (body: Body) => {
     kneels = solve(KNEELS, "knees"),
     crouch = solve(CROUCH),
     leg = still.hips.y;
-  /** Stretched out with the chest down, `high` metres above the ground, the legs `long` of their length behind him. */
   const flatOut = (high: number, nod: number, long: number, feet: number): Solved => ({
     hips: new Vector3(0, high * size, 0),
     low: facing([0, nod, 0]),
@@ -77,7 +75,6 @@ export const diver = (body: Body) => {
   });
   const air = flatOut(0.62, 66, 0.86, 0.42),
     ground = flatOut(0.135, 87, 0.93, 0.085);
-  /** The hips go up until no knee is in the ground. */
   const clear = (s: Solved): Pose => {
     for (let tries = 0; ; tries += 1) {
       const p = show(s),

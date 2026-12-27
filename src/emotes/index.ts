@@ -13,7 +13,7 @@ import { begun, goneAt, LEAD, type Move, next, pictureAt, type Playing, rows } f
 
 interface Site {
   pose: Player["pose"];
-  turn: Player["turn"] /** Moves him, unless a wall is there. */;
+  turn: Player["turn"];
   push: (dx: number, dy: number) => void;
   crowd: () => Folk | null | undefined;
   rides: () => readonly Ride[];
@@ -25,7 +25,6 @@ const FPS = 30,
   BEHIND = 1.1,
   HILL = places.find((p) => p.name === "Parliament Hill");
 const STICKS = ["walk", "look"] as const;
-/** The stick that chose the move on the wheel is still pushed when it begins, and he may be walking: each one ends it only after it has been let go. */
 const free = { walk: false, look: false };
 let site: Site | null = null,
   now: Playing | null = null,
@@ -44,20 +43,15 @@ export const emotes = {
   begin: (to: Site): void => {
     site = to;
   },
-  /** What he does now, for whoever draws him. */
   now: (): Playing | null => now,
-  /** Whether it takes his whole body, so that it is seen from outside. */
   outside: (): boolean => now !== null && rows[now.id].body === "whole",
-  /** Whoever moves the camera asks again when this is said. */
   heard: (f: () => void): void => {
     heard = f;
   },
-  /** What he lacks for it, or null when he can do it. */
   able: (): boolean => {
     const p = site?.pose();
     return p !== undefined && !(p.ride || p.fly || p.sits || p.high || p.flat || hold.down);
   },
-  /** He does it where he stands, so his legs do not listen. */
   stands: (): boolean => now !== null && rows[now.id].body === "whole" && now.t < now.ends,
   travels: (to: readonly number[]): void => {
     way = to;
@@ -83,11 +77,9 @@ export const emotes = {
     for (const s of STICKS) free[s] = !pushed(s);
     heard();
   },
-  /** The same once more, a wave the first time. */
   again: (): void => emotes.start(last),
   step: (dt: number): void => {
     if (!now || !site) return;
-    /** The gun goes back to his belt first. */
     if (hold.now && see("hand") === "empty" && now.t <= 0 && (waits += dt) < PATIENCE) return;
     for (const s of STICKS) free[s] ||= !pushed(s);
     const pose = site.pose(),

@@ -2,7 +2,6 @@ import { quiet } from "./quiet";
 import { ear } from "../sound/ear.ts";
 import { out } from "../sound/out.ts";
 
-/** A low, soft rumble of engines: brown noise without its highs. The browser allows sound only after a key or a click, so it begins with the first plane near him after that. */
 export const hum = () => {
   let gain: GainNode | null = null,
     tone: BiquadFilterNode | null = null,
@@ -30,7 +29,6 @@ export const hum = () => {
     source.connect(tone).connect(gain).connect(out(on));
     source.start();
   };
-  /** `away` is the distance to the nearest plane whose engines run; an electric one is quieter and brighter. */
   return (away: number, electric: boolean): void => {
     const much = document.hidden ? 0 : quiet(away) * (electric ? 0.35 : 1);
     const c = ear();

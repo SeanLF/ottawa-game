@@ -3,7 +3,6 @@ import type { Stack } from "./stock.ts";
 
 const HALF = 0.36,
   BRICK = dyed("#7a4634", "brick");
-/** Brick chimneys on a house whose front runs from a to b, open to the sky on no side. From afar they have no cap. */
 export const stacks = (
   s: Sink,
   [ax, ay]: readonly number[],

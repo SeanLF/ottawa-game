@@ -16,7 +16,6 @@ const NONE: Pick<Board, "arrows" | "counts" | "sight" | "hits" | "hurts" | "titl
   title: "",
   again: false,
 };
-/** The officer who brings a child home. He walks, he holds a hand, and he has neither a bill nor a court for it. */
 export const fetches = (site: Site, able: (p: Person) => boolean) => {
   let now: Walk = null,
     asks: Why | null = null,
@@ -36,7 +35,6 @@ export const fetches = (site: Site, able: (p: Person) => boolean) => {
     small.led = null;
   };
   return {
-    /** The child did something that a grown person would answer for. */
     tries: (why: Why): void => {
       if (!now) asks = why;
     },
@@ -82,7 +80,6 @@ export const fetches = (site: Site, able: (p: Person) => boolean) => {
       }
       return now.does === "calls" ? { ...NONE, line: words, dims: true } : null;
     },
-    /** What the officer does meanwhile. */
     order: (p: Person): Order | null => {
       if (p !== who || !now) return null;
       if (now.does === "comes") {

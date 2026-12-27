@@ -2,7 +2,6 @@ import { box, dim, flat, type Frame, pane, rect, type Sink, type Tone } from "./
 import type { Storey } from "./shape.ts";
 
 type Point = readonly [u: number, v: number];
-/** A hole in a wall. `v1` is its highest point. */
 export interface Hole {
   u0: number;
   u1: number;
@@ -11,10 +10,8 @@ export interface Hole {
   shape: Exclude<Storey["shape"], "none">;
 }
 const ARCH = 8;
-/** How far the top of the opening rises above the point where its curve starts. */
 const rise = ({ u0, u1, v0, v1, shape }: Hole) =>
   Math.min((v1 - v0) * 0.8, (u1 - u0) * { flat: 0, low: 0.16, round: 0.5, point: 0.75 }[shape]);
-/** The top edge from left to right, `more` metres outside the opening. An ogee ends in a tip. */
 export const crown = (hole: Hole, more = 0, ogee = 0): Point[] => {
   const { u0, u1, v1, shape } = hole,
     r = rise(hole),
@@ -42,7 +39,6 @@ export const crown = (hole: Hole, more = 0, ogee = 0): Point[] => {
     ];
   });
 };
-/** The whole outline, counter-clockwise from the lower left corner, `less` metres inside the opening. */
 export const outline = (hole: Hole, less = 0): Point[] => {
   const top = crown(hole, -less),
     { u0, u1, v0 } = hole;
@@ -57,7 +53,6 @@ export const topAt = (hole: Hole, u: number): number => {
     }
   return line[line.length - 1][1];
 };
-/** The wall between c0 and c1, b0 and b1, around the holes that stand in it from left to right. */
 export const pierced = (
   s: Sink,
   f: Frame,
@@ -90,7 +85,6 @@ export const pierced = (
   }
   rect(s, f, from, c1, b0, b1, d, tone);
 };
-/** The sides of the hole: how deep the window sits in the wall. */
 export const reveal = (s: Sink, f: Frame, hole: Hole, deep: number, tone: Tone, d = 0) => {
   const line = outline(hole);
   line.forEach((a, k) => {
@@ -110,7 +104,6 @@ export const reveal = (s: Sink, f: Frame, hole: Hole, deep: number, tone: Tone, 
 };
 const FRAME = 0.07,
   BAR = 0.022;
-/** Frame, bars and glass. */
 export const window = (
   s: Sink,
   f: Frame,
@@ -153,7 +146,6 @@ export const window = (
   }
   pane(s, f, outline(hole, FRAME * 0.5), d - deep, -1, seed, v0);
 };
-/** A raised band that follows the top of the opening, from `near` to `far` metres outside it. */
 export const hood = (
   s: Sink,
   f: Frame,

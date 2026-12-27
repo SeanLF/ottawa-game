@@ -2,7 +2,6 @@ import { say, words } from "../shell/words.ts";
 
 const SPOKEN = ["aria-label", "title", "placeholder", "alt"];
 type Props = Record<string, unknown>;
-/** The props of an element as the page says them: its text and its spoken names, in French while the page speaks French. */
 export const told = (props: Props): Props => {
   if (words.get() === "en" || !props) return props;
   const { children } = props,

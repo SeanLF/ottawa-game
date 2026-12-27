@@ -1,16 +1,14 @@
 import { DataUtils, Matrix4, Quaternion, Vector3 } from "three";
 import type { Jumped, Moved } from "./jumper.ts";
 
-/** What crouch-bake.ts wrote: a row holds the turns of all bones as seen from the ground, and where his hips are. An act has its first row, how many, pictures a second and metres a second. */
 export interface Sheet {
   wide: number;
   acts: Record<"wait" | "go" | "slide" | "lies" | "creeps", [first: number, count: number, fps: number, speed: number]>;
   bones: string[];
   above: number[];
-  rest: number[] /** What of him can touch the ground: a bone, from its joint to there, and how thick he is there. First the balls of his feet. */;
+  rest: number[];
   touches: [bone: number, x: number, y: number, z: number, thick: number][];
 }
-/** `much`: how far down he is, `lies`: how far from there to flat on the ground, `slides`: how much of that is the slide, which began `since` seconds ago. */
 export interface Low {
   much: number;
   lies: number;
@@ -21,10 +19,9 @@ export interface Low {
 }
 const STARTS = 0.25,
   MIXES = 0.18,
-  /** His steps are no quicker than at this pace in m/s. */ MOST = 2.4,
-  /** Already at a small part of the way he is lifted out of the ground. */ SOON = 8;
+  MOST = 2.4,
+  SOON = 8;
 const eased = (t: number): number => t * t * (3 - 2 * t);
-/** Lays the crouch, and the crawl over that, over whatever his body does, bone by bone. The result is a pose like that of a jump, so whoever draws him with something in his hands takes it as it is. */
 export const croucher = (
   { wide, acts, bones, above, rest: places, touches }: Sheet,
   given: Uint16Array,
@@ -54,7 +51,6 @@ export const croucher = (
     for (let k = 0; k < n; k += 1) turns[k].slerp(q.fromArray(own, o + k * 4), share);
     hips.lerp(p.fromArray(own, o + n * 4), share);
   };
-  /** The picture between two rows of an act comes in with this share over what there is. */
   const act = (name: keyof typeof acts, x: number, round: boolean, share: number): void => {
     if (share <= 0) return;
     const [first, count] = acts[name],
@@ -70,11 +66,10 @@ export const croucher = (
     goes = 0,
     creep = 0;
   return {
-    /** Which part of a round of two steps is done, for the sound of his feet, or of two pushes when he crawls. */
     phase: (crawls: boolean): number => (crawls ? creep : phase),
     step: (dt: number, base: Moved, { much, lies, slides, since, speed, back }: Low): Jumped => {
       const [, all, , pace] = acts.go,
-        /** An act that goes nowhere has no steps to count. */ metres = (pace * all) / acts.go[2] || Infinity,
+        metres = (pace * all) / acts.go[2] || Infinity,
         round = (acts.creeps[3] * acts.creeps[1]) / acts.creeps[2] || Infinity,
         still = 1 - Math.min(1, base.share);
       goes = Math.min(1, Math.max(0, goes + (speed > STARTS && !slides ? dt : -dt) / MIXES));
@@ -91,7 +86,6 @@ export const croucher = (
       out.hips.copy(base.hips).lerp(hips, much);
       at[0].copy(out.hips);
       for (let k = 1; k < n; k += 1) at[k].copy(gaps[k]).applyQuaternion(out.turns[above[k]]).add(at[above[k]]);
-      /** What is mixed leaves him over the ground or in it, so he is moved until the lowest of his feet, knees, hands and elbows touches it. In a slide he sits, and in a jump he hangs. */
       let low = Infinity;
       for (const { bone, off, thick } of tips)
         low = Math.min(low, p.copy(off).applyQuaternion(out.turns[bone]).add(at[bone]).y - thick);

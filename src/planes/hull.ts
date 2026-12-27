@@ -23,19 +23,15 @@ export const helis = z
   .parse(table).kinds;
 
 interface Kind {
-  says: string /** Which numbers of run.json it flies by. */;
-  craft: Craft /** How far behind and above it the camera is. */;
-  view: readonly [number, number] /** Half its length, and how close he has to come. */;
-  long: number /** Where he sits: ahead and up from the ground, in metres. */;
-  seat: readonly [number, number] /** The door on the left. */;
-  door: readonly [number, number] /** From the root of a wing to its tip, ahead and aside. */;
-  wing: readonly [
-    readonly [number, number],
-    readonly [number, number],
-  ] /** What stands so low that he runs into it: its middle ahead and aside, half its length and its width. */;
+  says: string;
+  craft: Craft;
+  view: readonly [number, number];
+  long: number;
+  seat: readonly [number, number];
+  door: readonly [number, number];
+  wing: readonly [readonly [number, number], readonly [number, number]];
   low: readonly (readonly [ahead: number, aside: number, half: number, wide: number])[];
 }
-/** By the kinds of shapes.ts: the airliner, the one with propellers and the small one. */
 export const KINDS: readonly Kind[] = [
   {
     says: "jet",
@@ -119,9 +115,8 @@ export const KINDS: readonly Kind[] = [
   ),
 ];
 export const FIGHTER = 3,
-  /** The first of the helicopters, in the order of helis.json. */ HELI = 4;
+  HELI = 4;
 export const heliOf = (kind: number): (typeof helis)[number] | null => helis[kind - HELI] ?? null;
-/** What the paint of each kind is called. */
 export const NAMES: readonly string[] = [
   "airliner",
   "turboprop",
@@ -129,7 +124,6 @@ export const NAMES: readonly string[] = [
   "fighter",
   ...helis.map((h) => h.says.replaceAll(" ", "-")),
 ];
-/** From so near its outline he can take it. */
 export const REACH = 6;
 const offLine = (
   x: number,
@@ -142,7 +136,6 @@ const offLine = (
     k = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy)));
   return Math.hypot(x - ax - k * dx, y - ay - k * dy);
 };
-/** How far a place is from the middle line of the body, and from the line of the nearer wing, in the plane's own metres ahead and aside. */
 export const offBody = (kind: number, along: number, aside: number): number =>
   offLine(along, aside, [-KINDS[kind].long, 0], [KINDS[kind].long, 0]);
 export const offWing = (kind: number, along: number, aside: number): number =>

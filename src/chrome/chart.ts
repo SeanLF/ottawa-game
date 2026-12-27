@@ -85,7 +85,6 @@ export const chart = (world: World, element: HTMLElement, pin: HTMLElement, hand
   const back = () => {
     if (mode === "hold") home();
   };
-  /** The small map is close, for the next corner. A whole screen is for finding the way, so it opens from farther up. */
   const wide = () => {
     if (map.getZoom() > OPENS) map.jumpTo({ zoom: OPENS });
   };
@@ -132,7 +131,6 @@ export const chart = (world: World, element: HTMLElement, pin: HTMLElement, hand
     py = me.y,
     pl = NaN;
   const dark = matchMedia("(prefers-color-scheme: dark)");
-  /** The map is part of the panels around it and not of the city: it is dark when they are, whatever the time in the game. */
   const shade = () => lookOf(!!me.dream, dark.matches, past()),
     colour = () => {
       const next = shade();
@@ -199,7 +197,6 @@ export const chart = (world: World, element: HTMLElement, pin: HTMLElement, hand
     choose(map.getCenter());
   });
   if (world.still) Object.assign(element, { map });
-  /** The small map follows him 20 times a second: each move draws the whole map again. */
   const BEAT = 0.048;
   let late = 0;
   const step = (dt: number) => {

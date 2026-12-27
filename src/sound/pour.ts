@@ -1,8 +1,6 @@
-/** Milliseconds until a list is read again that had nothing new. */
 const AGAIN = 3000,
-  /** So many pieces of the past he starts with: 20 s of sound in hand. */ BEHIND = 2;
+  BEHIND = 2;
 export const listed = (address: string): boolean => new URL(address, "https://here.invalid").pathname.endsWith(".m3u8");
-/** The pieces of a list with their numbers, the oldest first. */
 export const piecesOf = (list: string, address: string): { n: number; url: string }[] => {
   const from = Number(/#EXT-X-MEDIA-SEQUENCE:(\d+)/.exec(list)?.[1] ?? 0);
   return list
@@ -11,7 +9,6 @@ export const piecesOf = (list: string, address: string): { n: number; url: strin
     .filter((l) => l && !l.startsWith("#"))
     .map((l, k) => ({ n: from + k, url: new URL(l, address).href }));
 };
-/** A piece begins with a note about its time, and between two pieces it would cost the last frame. */
 export const bare = (piece: Uint8Array): Uint8Array =>
   piece[0] === 0x49 && piece[1] === 0x44 && piece[2] === 0x33
     ? piece.subarray(10 + ((piece[6] << 21) | (piece[7] << 14) | (piece[8] << 7) | piece[9]))
@@ -33,7 +30,6 @@ const rests = (ms: number, signal: AbortSignal): Promise<void> =>
       { once: true },
     );
   });
-/** The air of a station as one stream without an end, also where it comes as a list of pieces: CBC cuts every browser off after 32,768 bytes of its plain stream. */
 export const pour = async (
   address: string,
   signal: AbortSignal,

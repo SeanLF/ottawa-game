@@ -20,7 +20,6 @@ const uphill = (stone: Paving["stone"], x: number, y: number): [number, number] 
     l = Math.hypot(a, b) || 1;
   return [a / l, b / l];
 };
-/** Ice lanterns the children froze in buckets: a row along the edge of the path, and a small pile of four behind the last one that has room. */
 export const lanternsOf = ({ x, y, rank }: Pick<Group, "x" | "y" | "rank">, { stone, free }: Paving): Lantern[] => {
   const luck = (k: number) => (rank * 6991 * (k + 1)) % 1,
     out: Lantern[] = [],

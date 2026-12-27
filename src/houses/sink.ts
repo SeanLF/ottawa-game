@@ -5,7 +5,6 @@ import type { Face } from "./shape.ts";
 
 type Spot = readonly [u: number, v: number, d: number];
 export type Tone = readonly [r: number, g: number, b: number, look: number];
-/** Where a front stands: u runs along the wall, v up from the base, d out of the wall. */
 export interface Frame {
   ax: number;
   ay: number;
@@ -22,7 +21,6 @@ export interface Heap {
   wall: number[];
   index: number[];
 }
-/** `room` is what the glass shader wants: metres along, height over the floor, room code, seed. A code below 0 is a window upstairs, then height is its share from 0 to 1. */
 export interface Glass {
   at: number[];
   up: number[];
@@ -31,8 +29,8 @@ export interface Glass {
 }
 export interface Sink {
   solid: Heap;
-  glass: Glass /** What the side just drawn has cut out of the dark wall behind it: doors that stand back. */;
-  cuts: Hole[] /** Where names can stand. */;
+  glass: Glass;
+  cuts: Hole[];
   boards: Board[];
 }
 
@@ -52,7 +50,6 @@ const look = (names: string[]) => {
   return k / steps;
 };
 const linear = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
-/** Colour of a wall or a piece of trim, and what it is made of, as the wall shader reads it. */
 export const dyed = (hex: string, made: Face["wall"]["made"] | "cloth"): Tone => {
   const n = Number.parseInt(hex.slice(1), 16);
   return [
@@ -63,7 +60,6 @@ export const dyed = (hex: string, made: Face["wall"]["made"] | "cloth"): Tone =>
   ];
 };
 export const dim = ([r, g, b, l]: Tone, by: number): Tone => [r * by, g * by, b * by, l];
-/** Says that the windows upstairs belong to offices: their room code goes from -1 to -2. */
 export const worked = (s: Sink): Sink => {
   const { room } = s.glass;
   for (let k = 2; k < room.length; k += 4) if (room[k] < 0) room[k] = -2;
@@ -79,7 +75,6 @@ export const sink = (): Sink => ({
 const place = (f: Frame, [u, v, d]: Spot) =>
   [f.ax + f.dx * u + f.dy * d, f.base + v, -(f.ay + f.dy * u - f.dx * d)] as const;
 const aim = (f: Frame, [u, v, d]: Spot) => [f.dx * u + f.dy * d, v, -(f.dy * u - f.dx * d)] as const;
-/** Keeps the wall between u0 and u1, v0 and v1 for a name. */
 export const named = (
   s: Sink,
   f: Frame,
@@ -109,7 +104,6 @@ const facing = (p: readonly Spot[]): Spot => {
     l = Math.hypot(n[0], n[1], n[2]) || 1;
   return [n[0] / l, n[1] / l, n[2] / l];
 };
-/** A flat piece with its corners counter-clockwise as seen from outside. */
 export const flat = ({ solid: s }: Sink, f: Frame, p: readonly Spot[], tone: Tone, slope = false) => {
   const o = s.at.length / 3,
     n = aim(f, facing(p));
@@ -135,7 +129,6 @@ export const rect = (s: Sink, f: Frame, u0: number, u1: number, v0: number, v1: 
       tone,
     );
 };
-/** A block that stands on the wall. The side towards the wall is left out. */
 export const box = (
   s: Sink,
   f: Frame,
@@ -193,7 +186,6 @@ export const box = (
     tone,
   );
 };
-/** Glass over the outline of an opening. */
 export const pane = (
   { glass: g }: Sink,
   f: Frame,

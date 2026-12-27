@@ -1,20 +1,19 @@
 import type { Spot } from "./chase.ts";
 
 export interface Tackling {
-  /** From how near he jumps, in metres. */ from: number /** How fast and how long he flies. */;
+  from: number;
   flies: number;
-  lasts: number /** Before that he has his arms not out yet, so whoever sees it coming can still turn away. */;
-  opens: number /** How far before him his arms are, and how near they must come. */;
+  lasts: number;
+  opens: number;
   arms: number;
-  grasp: number /** He must run at least this fast to be jumped at; else it is a hand on the shoulder. */;
-  least: number /** Over this height he jumps clear of it. */;
-  clears: number /** After a miss: on the ground, and until he is on his feet. */;
+  grasp: number;
+  least: number;
+  clears: number;
   down: number;
-  rises: number /** Seconds until the same one, and until anybody else, jumps again. */;
+  rises: number;
   again: number;
   next: number;
 }
-/** Where somebody at `pace` meets whoever goes on as he goes now, at most `most` seconds ahead. If he cannot reach him he runs to where he will be then. */
 export const meets = (from: Spot, to: Spot, vx: number, vy: number, pace: number, most = 2.5): Spot => {
   const dx = to.x - from.x,
     dy = to.y - from.y,
@@ -35,10 +34,9 @@ export const meets = (from: Spot, to: Spot, vx: number, vy: number, pace: number
 };
 export interface Dive {
   since: number;
-  way: number /** When he got hold of him, `null` while he flies or when he missed. */;
+  way: number;
   got: number | null;
 }
-/** Whether he jumps now, and which way: at the place where they meet if nothing changes. From then on he cannot steer. */
 export const jumps = (
   from: Spot,
   to: Spot,
@@ -51,7 +49,6 @@ export const jumps = (
     far = Math.hypot(to.x - from.x, to.y - from.y);
   return far < near ? Math.atan2(at.y - from.y, at.x - from.x) : null;
 };
-/** Whether his arms reach him now. Who has turned away or is in the air gets clear. */
 export const grabs = (
   d: Dive,
   p: Spot,
@@ -65,7 +62,6 @@ export const grabs = (
   t - d.since < lasts &&
   high < clears &&
   Math.hypot(p.x + Math.cos(d.way) * arms - to.x, p.y + Math.sin(d.way) * arms - to.y) < grasp;
-/** From the saddle he jumps from farther away, and only at somebody who runs; beside whoever stands or walks he gets off. */
 export const SADDLE = { from: 2.9, least: 3.5, high: 0.95, near: 4.5, slow: 2.6, takes: 0.45, aside: 1.1 };
 export type Lying = "flies" | "holds" | "down" | "rises" | null;
 export const lying = (d: Dive | undefined, t: number, { lasts, down, rises }: Tackling): Lying => {
@@ -79,9 +75,7 @@ type Task = "follows" | "beside" | "passes" | "blocks" | "clears";
 export interface Riding {
   does: Task;
   since: number;
-  side:
-    | 1
-    | -1 /** Where he stands across the street, which way the horse looks there, and whether he has come to it. */;
+  side: 1 | -1;
   x: number;
   y: number;
   way: number;
@@ -95,9 +89,7 @@ const BESIDE = { along: 5, off: 7, stays: 2.4 },
   COMES = 1.5,
   BRAKES = 5,
   PULL = 0.9;
-/** How far before him a rider stands across the street: far enough to see it and to stop. */
 export const before = (speed: number): number => 7 + speed * 2.2;
-/** What a rider does about somebody who rides himself: beside him for a while, then past him, and across his way. Whoever drives on at him has a free street, for the horse gets clear. `along` and `off` are where the rider is, ahead of him and to his left; `stops` is how many metres his horse needs to stand. */
 export const tasks = (
   was: Riding,
   {
@@ -118,7 +110,7 @@ export const tasks = (
     gallops: number;
     along: number;
     off: number;
-    stops: number /** Somebody else is before him already, or he may not. */;
+    stops: number;
     taken: boolean;
     me: Spot;
     way: number;
@@ -163,7 +155,6 @@ export const tasks = (
       return t - was.since > CLEARS.takes ? go("follows") : was;
   }
 };
-/** How a rider gets there: the way he wants to go and how fast. `p` is where he is now. */
 export const rein = (
   { does, side, x, y, way: across, there }: Riding,
   p: Spot,

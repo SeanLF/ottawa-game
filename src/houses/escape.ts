@@ -11,9 +11,7 @@ const BAR = 0.035,
   RAIL = 0.95,
   STEP = 0.24,
   LEAN = 1.15;
-/** The last flight hangs this high over the pavement. */
 export const HANG = 2.7;
-/** Where the landings and the flights of a fire escape are: a landing under the windows of each storey, flights that turn back on themselves, and a last one that ends at `low`. */
 export const flights = (
   e: Escape,
   levels: readonly Level[],
@@ -38,7 +36,6 @@ export const flights = (
     });
   return { landings, stairs };
 };
-/** Thin dark iron in front of a front, drawn only near the player. */
 export const escape = (
   s: Sink,
   f: Frame,

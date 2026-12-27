@@ -35,7 +35,6 @@ const LONGEST = 1.7,
   TRACE = 240,
   DOWN = new Vector3(0, -1, 0),
   AHEAD = new Vector3(0, 0, 1);
-/** The torn clouds of the snow blower as white with a soft edge. */
 const torn = (): THREE.DataTexture => {
   const from = clouds(),
     { data, width, height } = from.image as { data: Uint8Array; width: number; height: number },
@@ -64,12 +63,7 @@ const picture = (data: Uint8Array<ArrayBuffer>, wide: number, high: number): THR
     needsUpdate: true,
   });
 const curve = (a: number, b: number, c: number, d: number) => new PiecewiseBezier([[new Bezier(a, b, c, d), 0]]);
-/** Everything that flies when a weapon is fired or something is hit: three.quarks moves and draws it, here stand only the kinds. Places are east, north, up. */
-export const sparks = (
-  scene: THREE.Scene,
-  ground: (x: number, y: number) => number,
-  /** It can also show something blow up. */ blows = false,
-) => {
+export const sparks = (scene: THREE.Scene, ground: (x: number, y: number) => number, blows = false) => {
   const all = new BatchedRenderer(),
     place = new Matrix4(),
     turn = new Quaternion(),
@@ -120,7 +114,6 @@ export const sparks = (
     owned.push(more.material);
     all.addSystem(system);
     all.add(system.emitter);
-    /** Lets `many` go from a place, along a way. */
     return (from: Triple, [x, y, z]: Triple, many: number, light: Vector4, dark = light): void => {
       if (many < 1) return;
       const range = system.startColor as ColorRange;
@@ -321,11 +314,9 @@ export const sparks = (
   scene.add(all);
   return {
     all,
-    /** Where the next chips come down. */
     over: (x: number, y: number): void => {
       floor.chips = ground(x, y);
     },
-    /** The smoke at the muzzle; the first cloud is lit by the flash. */
     smoke: (from: Triple, to: Triple, many: number, thick = 0.34): void => {
       smoke(from, to, many, lit(0.9, 0.84, 0.76, thick, 0.5), lit(0.62, 0.63, 0.66, thick * 0.6, 0.15));
     },
@@ -337,7 +328,6 @@ export const sparks = (
       flies.value = Math.max(0.02, far / TRACE);
       trace(from, to, 1, new Vector4(1, 0.84, 0.55, 0.85));
     },
-    /** A stone, or a handful of seeds, on its way: `fast` in metres a second. */
     throws: (from: Triple, to: Triple, [r, g, b]: Triple, many: number, fast: number): void => {
       pace.a = fast * 0.75;
       pace.b = fast * 1.15;
@@ -352,7 +342,6 @@ export const sparks = (
     glints: (from: Triple, to: Triple, many: number): void => {
       glints(from, to, many, new Vector4(1, 0.86, 0.5, 1), new Vector4(1, 0.5, 0.18, 1));
     },
-    /** Fire, a cloud, earth and splinters, all at once. */
     blast: (from: Triple): void => {
       const up: Triple = [0, 0, 1];
       billow?.(from, up, 26, lit(0.36, 0.34, 0.32, 0.85), lit(0.2, 0.19, 0.18, 0.7));

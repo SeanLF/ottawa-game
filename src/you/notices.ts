@@ -11,9 +11,9 @@ import { chosen } from "./who";
 const LESSON = "hails-1",
   FACES = 0.02,
   MOUNTIE = "serge-3",
-  /** Whoever has something in his hands goes on with it. */ FREE = new Set(["walk", "stand", "talk", "hear"]);
+  FREE = new Set(["walk", "stand", "talk", "hear"]);
 interface Site {
-  crowd: () => Folk | null /** He is in no trouble, on no fast ride and not in a game. */;
+  crowd: () => Folk | null;
   calm: () => boolean;
 }
 let site: Site | null = null,
@@ -37,7 +37,6 @@ const learns = (crowd: Folk): void => {
       console.warn("nobody salutes", String(e));
     });
 };
-/** Once a frame: which costume they may say something about, or null. */
 const shown = (t: number): Costumed | Outfit | null => {
   if (now.t === t) return now.id;
   const dt = t - was.t;
@@ -48,7 +47,6 @@ const shown = (t: number): Costumed | Outfit | null => {
   now.id = wears === null || !site?.calm() || solemn() || was.quick > notices.slow ? null : wears;
   return now.id;
 };
-/** People near him react to his costume, each of them once. */
 export const remarks = {
   begin: (to: Site): void => {
     site = to;

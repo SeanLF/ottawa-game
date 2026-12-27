@@ -7,7 +7,6 @@ import { builder, IRON, KIND, LEATHER, p3, runners, shell } from "./shapes.ts";
 import { SEAT } from "./sitting.ts";
 import { io } from "./source.ts";
 
-/** The horse tram after the photograph of car 4 of the Ottawa City Passenger Railway (about 1871, public domain): a closed car with a bench along each side, a platform at each end, a raised strip of small windows along the roof, and two horses at a pole. `node src/people/horsecar.ts <models>`. The car is alike at both ends and its middle is the origin. The pole with its bars, traces and reins is a shape of its own, whose origin lies between the horses; `led` is the same with the reins in the hand of somebody who walks behind. */
 const [to] = process.argv.slice(2),
   write = writer(io, true),
   NAME = "horsecar-1",
@@ -65,7 +64,6 @@ const sled = (b) => {
   runners(b, 0.62, -2.15, -0.35, FLOOR - 0.12, 0, OAK, 0.4);
   runners(b, 0.62, 0.35, 2.15, FLOOR - 0.12, 0, OAK, 0.4);
 };
-/** The side wall below the windows: it comes in towards the floor, as the old bodies do. */
 const wall = (b) =>
   sides(b, (s) => {
     const line = [
@@ -203,7 +201,6 @@ const car = (under) => (b) => {
   ends(b);
   above(b);
 };
-/** What lies between the horses and the car. */
 const yoke = (hand) => (b) => {
   const back = -1.66;
   b.tube([p3(0, 0.62, HALF - TEAM - 0.02), p3(0, 0.8, -0.6), p3(0, 1.02, 0.98)], 0.036, ASH);

@@ -6,7 +6,6 @@ const RUNS = 3.4,
   CALMS = 25,
   SAFE = 95;
 const all = new WeakMap<Person, { x: number; y: number; t: number }>();
-/** Somebody who left his car or bicycle in fright: he runs from the place until he is far off or it has been quiet for a while. */
 export const runaway = {
   from: (p: Person, { x, y }: { x: number; y: number }): void => {
     all.set(p, { x, y, t: uni.uT.value });

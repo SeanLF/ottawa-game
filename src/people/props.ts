@@ -32,7 +32,6 @@ const NEAR = 20,
   PACKED = 130,
   AXLES = ["vec2(0.15, 0.3)", "vec2(0.11, 0.98)"];
 const uPacks = { value: new THREE.DataTexture(new Float32Array(16), 4, 1, THREE.RGBAFormat, THREE.FloatType) };
-/** A backpack is bent around the body it hangs on. Its row in the table holds the middle of the back (height and depth), how far beside it the straps lie, the size of the bag, how far the back and the side reach, and then the reach of the body in ten steps from the chest over the shoulder to the back. */
 const HUNG = `uniform sampler2D uPacks;
 float packAt(int k) { vec4 four = texelFetch(uPacks, ivec2(k / 4, int(own.w + 0.5)), 0); return four[k % 4]; }
 void hung(inout vec3 p, inout vec3 n) {
@@ -155,7 +154,6 @@ const made = async (scene: THREE.Scene) => {
       sendRows(mesh.instanceMatrix, mesh.count);
     };
   return {
-    /** The bone a backpack hangs on, and the row of a body in the table: with a coat it is wider. */
     bone,
     rowOf: (id: string, coat: boolean): number => {
       const k = who.indexOf(id);

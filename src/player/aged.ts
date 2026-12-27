@@ -5,19 +5,13 @@ import { type Croucher, croucher, type Sheet } from "./croucher.ts";
 import type { Figure } from "./figure.ts";
 import type { Jumped, Moved } from "./jumper.ts";
 
-/** What elder.ts wrote: his bent walk without a cane and with one. */
 type Table = Omit<Sheet, "acts"> & Record<"plain" | "cane", Sheet["acts"]>;
-/** Up to this pace in m/s he walks like an old man, and from that one on he runs like everybody else. */
 const WALKS = 2.4,
   RUNS = 3.2,
   TURNS = 6,
   HAND = frame.bones.indexOf("hand_r"),
   PALM = new Vector3(...frame.his.palm[1]),
-  /** Which way the cane points while he runs with it: a little down and ahead. */ CARRIED = new Vector3(
-    -0.08,
-    -0.45,
-    0.89,
-  ).normalize(),
+  CARRIED = new Vector3(-0.08, -0.45, 0.89).normalize(),
   DOWN = new Vector3(0, -1, 0);
 const share = (speed: number): number => Math.min(1, Math.max(0, (RUNS - speed) / (RUNS - WALKS)));
 const stick = (): Mesh => {
@@ -43,7 +37,6 @@ const stick = (): Mesh => {
   made.visible = false;
   return made;
 };
-/** The bent back and the short steps of an old man, laid over his own walk. He straightens up when he runs, and his cane goes with him in his hand. */
 export const aged = ({ plain, cane, ...rest }: Table, cells: Uint16Array, whole: Object3D) => {
   const walks: Record<"plain" | "cane", Croucher> = {
       plain: croucher({ ...rest, acts: plain }, cells),
@@ -59,7 +52,6 @@ export const aged = ({ plain, cane, ...rest }: Table, cells: Uint16Array, whole:
     goes = false;
   whole.add(wood);
   return {
-    /** Which part of a round of two steps is done, or null while he walks like everybody else. */
     phase: (): number | null => (much > 0.5 ? walks[now].phase(false) : null),
     step: (dt: number, base: Moved, speed: number, back: boolean, holds: boolean): Jumped => {
       much += (share(speed) - much) * (1 - Math.exp(-TURNS * dt));
@@ -69,7 +61,6 @@ export const aged = ({ plain, cane, ...rest }: Table, cells: Uint16Array, whole:
       out.share = base.share;
       return out;
     },
-    /** After he has been posed: the cane between his hand and the ground. */
     leans: (me: Figure, tall: number, shown: boolean): void => {
       wood.visible = shown;
       if (!shown) return;

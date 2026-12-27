@@ -5,7 +5,7 @@ import { type Duel, begun, fights, type Presses, type Told, warns } from "./duel
 import { apart, beside, fight, free, type Him, nose, quiet } from "./fight.ts";
 
 const DT = 1 / 60,
-  /** What the fighter can, see planes/run.json. */ TURN = crafts.fighter.air.turn,
+  TURN = crafts.fighter.air.turn,
   NOTHING: Presses = { cannon: false, missile: false, flares: false },
   wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a)),
   clamp = (v: number, a: number, b: number): number => Math.min(b, Math.max(a, v));
@@ -15,7 +15,6 @@ interface Seen {
   him: Him;
   told: Told[];
 }
-/** He flies as `hands` says: how hard he turns to the left or right, his nose up or down, his speed and his buttons. */
 const flown = (
   seconds: number,
   hands: (
@@ -53,7 +52,6 @@ const times = (all: Seen[], what: Told["what"]): number[] =>
     all.filter((s) => s.told.some((e) => e.what === what)).map((s) => s.t),
   sent = (all: Seen[], mine: boolean): number =>
     all.filter((s) => s.told.some((e) => e.what === "launched" && e.missile.mine === mine)).length;
-/** He turns his nose to the one he sees best, as somebody does who plays. */
 const chases = (_: number, d: Duel, him: Him): { turn: number; pitch: number } => {
   const w = nose(him.face, him.pitch),
     f = [...d.foes].sort((a, b) => beside(him, w, a) - beside(him, w, b))[0];

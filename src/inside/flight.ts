@@ -1,7 +1,6 @@
 import { type Field, field } from "../games/zombies/field.ts";
 import type { Point, Segment } from "./plan.ts";
 
-/** Half a metre: a doorway is two to four squares wide. */
 export const CELL = 0.5;
 const SAMPLE = 2,
   REACH = 40,
@@ -9,13 +8,11 @@ const SAMPLE = 2,
   LEAST = 0.3,
   SLICE = 60,
   THICK = 0.12;
-/** One floor of a house, as somebody who runs knows it. */
 export interface Floor {
   ground: (x: number, y: number) => boolean;
   walls: readonly Segment[];
   posts: (x: number, y: number) => Iterable<{ x: number; y: number; r: number }>;
 }
-/** A way out: the last place in the room, where nobody sees him any more, and how much higher that is. */
 export interface Exit {
   at: Point;
   out: Point;
@@ -32,7 +29,6 @@ export interface Map {
   open: (x: number, y: number) => boolean;
 }
 
-/** Finds out what is open round a place, a little at a time, and then the ways to every exit. */
 export function* mapped(
   x: number,
   y: number,
@@ -98,7 +94,6 @@ const PAST = 14,
   FARTHEST = 70,
   LOWS = 0.3,
   BESIDE = 1.5;
-/** The nearest way out for somebody; one that leads past the one with the weapon counts as farther. Null when none leads out from there. */
 export const nearest = (
   ways: readonly Way[],
   who: { x: number; y: number },
@@ -116,7 +111,6 @@ export const nearest = (
   }
   return best;
 };
-/** Whoever works there goes down behind his counter, children run, and of the others some duck. Without a way out everybody ducks. */
 export const reacts = ({
   staff,
   child,
@@ -128,7 +122,6 @@ export const reacts = ({
   leaves: boolean;
   own: number;
 }): "runs" | "ducks" => (staff || !leaves || (!child && (own * 0.618) % 1 < LOWS) ? "ducks" : "runs");
-/** The open place nearest to somebody who sits at a table or stands among the shelves. */
 export const steps = (open: Map["open"], { x, y }: { x: number; y: number }): Point | null => {
   if (open(x, y)) return [x, y];
   for (let r = CELL; r <= BESIDE; r += CELL)
@@ -140,12 +133,10 @@ export const steps = (open: Map["open"], { x, y }: { x: number; y: number }): Po
     }
   return null;
 };
-/** Where to go next on a way out, as a direction. Whoever stands on a closed square, at a table or against a corner, gets off it first. */
 export const heads = ({ field, open }: Pick<Way, "field" | "open">, x: number, y: number): number | null => {
   const spot = open(x, y) ? null : steps(open, { x, y });
   return spot ? Math.atan2(spot[1] - y, spot[0] - x) : field.way(x, y);
 };
-/** Behind the nearest piece of furniture, seen from the one with the weapon. */
 export const cover = (
   posts: Iterable<{ x: number; y: number; r: number }>,
   open: Map["open"],

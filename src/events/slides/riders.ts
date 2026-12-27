@@ -1,7 +1,6 @@
 import { glide } from "../../player/glide.ts";
 import { HILL, type Hill, near } from "./hill.ts";
 
-/** Somebody on the hill, in its own metres. `way`: the corners he still has to walk to. `face` is measured from down the slides. */
 export interface Rider {
   lane: number;
   phase: "waits" | "slides" | "rests" | "walks";
@@ -23,7 +22,6 @@ const TOP = -0.55,
   LATE = 0.25;
 type Chance = () => number;
 const waits = (chance: Chance): number => WAITS[0] + (WAITS[1] - WAITS[0]) * chance();
-/** Back up: out of the lanes at the end, along beside them, up the steps, and over the top to a lane where nobody waits. */
 const back = (v: number, to: number): Rider["way"] => [
   [OUT, v],
   [OUT, HILL.steps.mid],
@@ -51,7 +49,6 @@ export const riders = (count: number, chance: Chance): Rider[] =>
       [u, w] = way.shift() ?? [OUT, v];
     return { ...one, phase: "walks", u: u + (k % 2) * 2, v: w, way };
   });
-/** A lane is free when nobody slides or sits in it, and he does not either. */
 const free = (all: readonly Rider[], lane: number, taken: number | null): boolean =>
   lane !== taken &&
   !all.some(
@@ -112,7 +109,6 @@ export const goes = (
     }
   }
 };
-/** The lane in which somebody is, if he is in one. */
 export const laneAt = (u: number, v: number): number | null => {
   const mid = near(v);
   return u > -0.3 && u < OUT && Math.abs(v - mid) < HILL.half ? HILL.lanes.findIndex((m) => m === mid) : null;

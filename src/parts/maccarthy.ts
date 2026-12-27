@@ -1,8 +1,4 @@
 // @ts-nocheck
-/**
- * Two bronzes by Hamilton MacCarthy, as they stand on Kiweki Point since 2025: Samuel de Champlain of 1915, who holds up his astrolabe, on a low block of granite, and Kichi Zibi Innini, the kneeling scout, who was made for the foot of Champlain and looks over the river.
- * Places from OpenStreetMap, shapes after photos by zzptichka of 19 November 2026 (Fotoshi, CC BY 4.0) and by Michel Rathwell (Wikimedia Commons, CC BY 2.0). The bodies are Microsoft Rocketbox figures (MIT) in the pose of the statues; hats, cloth, hair and what they hold are added here. Sizes are estimates from the photos.
- */
 import { boulder } from "./bands.ts";
 import { PLACES } from "./kiweki.ts";
 import { curve, tube } from "./maman.ts";
@@ -11,13 +7,11 @@ import { statue } from "./statues.ts";
 const BRONZE = [0.055, 0.045, 0.036],
   GRANITE = [0.37, 0.35, 0.32],
   LIMESTONE = [0.47, 0.455, 0.42];
-/** Cloth and tools in the space of a figure: x to its left, y up, z ahead. */
 const kit = (s, { to, way }, detail) => {
   const put = ({ at, up, index }) =>
     s.mesh({ at: at.map(to), up: up.map(way), index, look: "bronze", tone: BRONZE }, 0, 0);
   return {
     rope: (points, sides = 6) => put(tube(detail ? curve(points, 4) : points, detail ? sides : 4)),
-    /** Rings of [height, half width, half depth, middle x, middle z, share of the turn that is closed] from the foot up. */
     coat: (rings, { from = 0, turn = Math.PI * 2, folds = 0, deep = 0 } = {}) => {
       const n = detail ? 24 : 10,
         at = [],
@@ -41,7 +35,6 @@ const kit = (s, { to, way }, detail) => {
     },
   };
 };
-/** A bent disc or ring that looks along z, such as an astrolabe. */
 const wheel = ({ rope }, [x, y, z], r, thick) => {
   rope(
     Array.from({ length: 13 }, (_, k) => {

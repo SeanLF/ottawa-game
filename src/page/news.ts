@@ -12,7 +12,6 @@ const ASSET = /(?:src|href)="(\/assets\/[^"]+)"/g,
 export const assets = (html: string): string[] => [...html.matchAll(ASSET)].map(([, path]) => path);
 export const buildOf = (paths: Iterable<string>): string =>
   [...paths].map((path) => ENTRY.exec(path)?.[1]).find(Boolean) ?? "dev";
-/** The build that this page runs, by the name that a release and a note carry too. */
 export const running = (): string =>
   buildOf([...document.querySelectorAll("script[src]")].map((e) => e.getAttribute("src") ?? ""));
 interface Ways {

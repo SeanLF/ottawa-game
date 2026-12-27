@@ -1,6 +1,5 @@
 import type { Does } from "./rule.ts";
 
-/** How something lies `t` seconds after the blow: `lean` in radians away from the blow, `slid` in metres that way, `turned` round itself. */
 export interface Lying {
   lean: number;
   slid: number;
@@ -15,9 +14,7 @@ const FLAT: Record<Does, number> = { bends: 1.18, falls: 1.53, breaks: 1.5 },
   SPREAD = 0.7,
   SPINS = 1.6;
 const lasts = (speed: number): number => Math.max(QUICK, SLOW - speed * 0.036);
-/** The whole of it, with its bounce, is over after this many seconds. */
 export const rests = (speed: number): number => lasts(speed) * 2.4;
-/** `part` counts the pieces of what breaks: each goes its own way a little. */
 export const lying = (does: Does, speed: number, t: number, part = 0): Lying => {
   const whole = lasts(speed),
     over = Math.max(0, t - whole),
@@ -36,7 +33,6 @@ export const lying = (does: Does, speed: number, t: number, part = 0): Lying => 
   };
 };
 type Sixteen = Float32Array;
-/** The matrix of a part (columns, y up) after its thing leaned over its foot, away from the blow, and slid. `dx`, `dy`: the way of the blow on the map. */
 export const placed = (
   was: ArrayLike<number>,
   foot: readonly [x: number, y: number, z: number],

@@ -5,7 +5,6 @@ import { type Course, track } from "./course.ts";
 const ACROSS = 10,
   vary = "varying vec2 vOn; varying vec2 vAt; varying float vHalf;",
   uFlood = { value: 0 };
-/** 1 while the floodlights burn. */
 const material = patch(
   new THREE.MeshStandardMaterial({ roughness: 0.2 }),
   "icecross",
@@ -30,7 +29,6 @@ diffuseColor.rgb = c; ploughed = 1.0; float lamp = mod(p.y, 16.2) - 8.1, lit = e
   },
   { uFlood },
 );
-/** The ice from the start to the end, with its bumps and banks. */
 export const ice = (c: Course, from: number): THREE.Mesh => {
   const at: number[] = [],
     up: number[] = [],

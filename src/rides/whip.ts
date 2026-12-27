@@ -1,4 +1,3 @@
-/** He lets the stick go for a moment and pushes it forward again: the horse gallops until he lets go for longer. */
 export interface Whip {
   on: boolean;
   pushed: boolean;

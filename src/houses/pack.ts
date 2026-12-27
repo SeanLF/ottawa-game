@@ -1,13 +1,12 @@
 import type { Glass, Heap, Sink } from "./sink.ts";
 
 type List = Float32Array | Uint16Array | Uint32Array | Int8Array;
-/** One mesh as plain arrays, so that the worker can hand it over without a copy. */
 export interface Packed {
   index: Uint16Array | Uint32Array;
   parts: { name: string; list: List; width: number; share: boolean }[];
 }
 export interface Built {
-  sink: Sink /** Its middle and its base. */;
+  sink: Sink;
   home: readonly [number, number, number];
 }
 const fill = <T extends List>(
@@ -87,11 +86,10 @@ const one = (heaps: readonly (Heap | Glass)[], homes: readonly Built["home"][]):
 };
 export interface Pack {
   solid: Packed | null;
-  glass: Packed | null /** Every window of it, SIZE numbers each, for whoever breaks one: the graphics card has the glass, nobody else. */;
+  glass: Packed | null;
   panes: Float32Array;
 }
 export const SIZE = 7;
-/** The windows in a heap of glass, each a fan round its first corner: its middle (east, north, up), the way along the wall as one sees it from the street, and half of its width and height. */
 export const glazing = ({ at, up, index }: Pick<Glass, "at" | "up" | "index">): number[] => {
   const out: number[] = [];
   for (let k = 0; k < index.length; ) {
@@ -129,7 +127,6 @@ export const glazing = ({ at, up, index }: Pick<Glass, "at" | "up" | "index">): 
   return out;
 };
 const MOST = 60000;
-/** Neighbouring houses as few meshes, none much above MOST corners, so that no single frame has to send a whole street. */
 export const packs = (built: readonly Built[]): Pack[] => {
   const heaps: Built[][] = [[]];
   let sum = 0;

@@ -91,7 +91,6 @@ const straight = (ring: Point[], loose: number): Point[] => {
   }
   return out;
 };
-/** str8 computes exactly: a corner with a long binary fraction can keep it busy for ever, one on a grid of a millimetre takes milliseconds. */
 export const snapped = (rings: Rings): Rings =>
   rings.map((r) =>
     r

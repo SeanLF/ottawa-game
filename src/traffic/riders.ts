@@ -71,7 +71,6 @@ export const riders = async (scene: THREE.Scene) => {
       fit = bike.fit ?? "upright";
     return { seat, fit, raise: seat.raise[fit] - RAISED };
   };
-  /** Nobody rides without a body: until the one that was meant has come, somebody of the same build who is there takes the saddle. */
   const present = (who: number): number => {
     if (there(who)) return who;
     const other = standIn(list, who, there);

@@ -1,5 +1,4 @@
 // @ts-nocheck
-/** The animals of the rib crews, each in a square of 200, drawn for this game. */
 const both = (s) => `${s}<g transform="matrix(-1 0 0 1 200 0)">${s}</g>`;
 const line = (d, colour, wide = 6, more = "") =>
   `<path d="${d}" fill="none" stroke="${colour}" stroke-width="${wide}" stroke-linecap="round" stroke-linejoin="round" ${more}/>`;
@@ -7,7 +6,6 @@ const shape = (d, fill, ink, wide = 5) =>
   `<path d="${d}" fill="${fill}" stroke="${ink}" stroke-width="${wide}" stroke-linejoin="round"/>`;
 const oval = (x, y, rx, ry, fill, ink = "none", wide = 0, more = "") =>
   `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${fill}" stroke="${ink}" stroke-width="${wide}" ${more}/>`;
-/** A rib with its meat, lying from left to right, 60 long. */
 const rib = (x, y, turn, size, ink) =>
   `<g transform="translate(${x} ${y}) rotate(${turn}) scale(${size})">${shape("M-34 -5 C-42 -14 -50 -4 -44 1 C-50 8 -40 14 -34 6 L34 6 C40 14 50 8 44 1 C50 -4 42 -14 34 -5 Z", "#f7ecd4", ink, 4)}${shape("M-22 -11 C-8 -17 12 -16 24 -10 C28 -2 27 8 21 13 C6 18 -10 17 -23 12 C-28 4 -27 -5 -22 -11 Z", "#8a3216", ink, 4)}${line("M-12 -7 L-6 9 M2 -9 L8 9", "#c8622c", 4)}</g>`;
 export const mascots = {

@@ -1,7 +1,6 @@
 import { hash } from "../green/chance.ts";
 import { UNIT, WORDS } from "../far/pieces.ts";
 
-/** What follows from a house and its driveway by rule, because no map tells it: the parked car, the shrubs at the front wall, a tree before and behind the house (the City lists only its own), the seats and flower boxes of Solarpunk. */
 export interface Home {
   x: number;
   y: number;
@@ -55,7 +54,6 @@ export interface Garden {
   seats: Seat[];
   trees: Sapling[];
 }
-/** A street, path or driveway: from end to end, and half its width. */
 export interface Way {
   ax: number;
   ay: number;
@@ -84,7 +82,6 @@ const HOME = 1,
   LENGTH = 5,
   STEP = 2.7,
   CELL = 128;
-/** Homes and driveways of a piece whose middle lies in one cell. Only lines after the streets can be driveways. */
 export const lotsOf = (
   { x: ox, y: oy, table: t, houses, lines, streets }: Rows,
   i: number,
@@ -146,7 +143,6 @@ export const lotsOf = (
   }
   return { homes, drives, ways };
 };
-/** How far a point lies outside the walls; below zero it is inside. */
 export const outside = ({ x, y, long, wide, turn }: Home, px: number, py: number): number => {
   const c = Math.cos(turn),
     s = Math.sin(turn),
@@ -154,7 +150,6 @@ export const outside = ({ x, y, long, wide, turn }: Home, px: number, py: number
     dy = Math.abs((py - y) * c - (px - x) * s) - wide / 2;
   return Math.max(dx, dy) < 0 ? Math.max(dx, dy) : Math.hypot(Math.max(dx, 0), Math.max(dy, 0));
 };
-/** Whether something with this room fits beside every street, path and driveway. */
 export const beside = (ways: readonly Way[], x: number, y: number, room: number): boolean =>
   ways.every(({ ax, ay, bx, by, half }) => {
     const dx = bx - ax,
@@ -162,7 +157,6 @@ export const beside = (ways: readonly Way[], x: number, y: number, room: number)
       u = Math.min(1, Math.max(0, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
     return Math.hypot(x - ax - dx * u, y - ay - dy * u) > half + room;
   });
-/** The driveway that ends at this house, seen from the house. */
 export const driveOf = (home: Home, drives: readonly Drive[]): Drive | null => {
   let best: Drive | null = null,
     least = 2.6;
@@ -172,7 +166,6 @@ export const driveOf = (home: Home, drives: readonly Drive[]): Drive | null => {
   }
   return best;
 };
-/** The wall that looks along a direction: its middle, the way out, the way along it, and half its length. */
 const front = ({ x, y, long, wide, turn }: Home, ux: number, uy: number) => {
   const c = Math.cos(turn),
     s = Math.sin(turn),

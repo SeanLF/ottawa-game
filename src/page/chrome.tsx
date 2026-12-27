@@ -49,19 +49,16 @@ export interface World {
   solid(x: number, y: number): unknown;
   turn(): void;
   tour(): { x: number; y: number; rush?: unknown } | null;
-  speed(): number /** The speed limit here for what he drives, in metres a second. */;
+  speed(): number;
   limit(): number | null;
   street(): string;
   roads(): Road[];
   shown(): boolean;
   share(): number;
   there(x: number, y: number): boolean;
-  mall(): Pick<
-    Inside,
-    "plan" | "nearest" | "outside" | "ready"
-  > | null /** The house he is in, the shopping centre or another one. */;
+  mall(): Pick<Inside, "plan" | "nearest" | "outside" | "ready"> | null;
   house(): Pick<Inside, "plan"> | null;
-  enter(x: number, y: number, level: number): void /** Into a hall, however far away. */;
+  enter(x: number, y: number, level: number): void;
   arrive(to: Stand): void;
 }
 const world: World = {

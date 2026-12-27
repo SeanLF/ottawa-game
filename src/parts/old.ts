@@ -1,5 +1,4 @@
 // @ts-nocheck
-/** The old landmarks: towers with their tops, porticos, buttresses, chimneys and copings, after the builder of the earlier game (site/js/render/landmarks/parts.js), on the sheet of make.ts. Heights count from the ground round the house. */
 import { ends, gable } from "./gable.ts";
 import styles from "./styles.json" with { type: "json" };
 
@@ -8,7 +7,6 @@ const unit = (v) => {
   return v.map((q) => q / l);
 };
 const none = [0, 0, 1e6, 0];
-/** A regular ring: its middle, half its width from face to face, and the way its first face looks in degrees. */
 const ringOf = ([x, y], half, sides, turn) => {
   const r = half / Math.cos(Math.PI / sides),
     t = (turn * Math.PI) / 180;
@@ -18,7 +16,6 @@ const ringOf = ([x, y], half, sides, turn) => {
   });
 };
 const pairs = (ring) => ring.map((a, k) => [a, ring[(k + 1) % ring.length]]);
-/** A body turned round an upright line: rings of [half width, height] from the foot up. */
 export const lathe = (s, at, steps, sides, turn, look, tone, smooth = sides > 8) => {
   for (let k = 1; k < steps.length; k += 1) {
     const [[r0, z0], [r1, z1]] = [steps[k - 1], steps[k]],
@@ -95,7 +92,6 @@ const stage = (s, ring, z0, z1, look, tone, foot = z0, floors = 0) => {
     );
   }
 };
-/** A band round a ring: it stands out by a little and has a lid. */
 const band = (s, at, half, sides, turn, z0, z1, out, look, tone) => {
   const inner = ringOf(at, half, sides, turn),
     outer = ringOf(at, half + out, sides, turn);
@@ -384,7 +380,6 @@ const TOPS = {
     cross(s, at, z + rise - 0.3, 2.4, turn);
   },
 };
-/** A tower from the ground: a plain foot, a stage with tall windows, under the top the belfry with its louvres, and one of the tops. */
 export const tower = (
   s,
   { at, size, turn, sides, eaves: z, rise, top, mast = 0, floors = 0 },
@@ -408,7 +403,6 @@ export const tower = (
   band(s, at, h, sides, turn, z - 0.5, z, 0.32, plain, trim);
   TOPS[top]({ s, at, h, z, rise, sides, turn, roof, trim, plain, detail, belfry, dome, tone, mast });
 };
-/** Columns on a step under a beam, and a gable over them when the house has one. */
 export const portico = (
   s,
   { at: [x, y], face, wide, columns, high, pediment, square, ground },
@@ -502,7 +496,6 @@ export const portico = (
       s.bar(at(e * (out + 0.3), deep + 0.7, top + 0.05), at(0, deep + 0.7, peak + 0.3), 0.3, "plaster", n, 0.35, trim);
   }
 };
-/** The great window of a gable, pointed or round, with a stone edge and thin stone bars. at is its middle on the wall, slope the pitch of the roof over it: it never cuts the edge of the gable. */
 export const greatWindow = (s, { at: [x, y], n, half, high, peak, low }, { trim, round }, detail) => {
   const slope = (peak - high) / half,
     h = Math.min(3.2, half * 0.42),
@@ -569,7 +562,6 @@ export const greatWindow = (s, { at: [x, y], n, half, high, peak, low }, { trim,
   }
   return true;
 };
-/** Piers between the windows of a tall wall, in two steps; flat ones are pilasters with a head. */
 export const buttresses = (s, w, { every, plain, tone, trim, flat = false }) => {
   const long = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]),
     n = Math.max(1, Math.floor(long / every + 0.4)),
@@ -598,7 +590,6 @@ export const buttresses = (s, w, { every, plain, tone, trim, flat = false }) => 
     );
   }
 };
-/** The edge under a roof: a moulding on a level wall, a coping on the slope of a gable. */
 export const coping = (s, w, { out, tall, look, trim }) => {
   if (Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]) < 0.8) return;
   const level = Math.abs(w.a[2] - w.b[2]) < 0.05,
@@ -622,7 +613,6 @@ const chimneys = (s, { ring, high, peak }, count, turn, { tone, trim, plain }) =
     s.bar([...p, z], [...p, z + 0.25], 1.8, plain, n, 1.15, trim);
   }
 };
-/** Paint of a photo seen under our sun: the light adds warmth, so the paint gives some back. */
 const calm = (c) => {
   const grey = c[0] * 0.2126 + c[1] * 0.7152 + c[2] * 0.0722;
   return c.map((v) => +(v + (grey - v) * 0.35).toFixed(4));
@@ -635,7 +625,6 @@ const linear = (hex) =>
 const GREEN = linear("#6f9c86"),
   TIN = linear("#c3c6c8");
 const GLASS = { curtain: "curtain:0", silver: "silver" };
-/** A row of grow/landmarks.py with the looks and tones of its style: the walls, the roofs and what stands on them. A stable number per building picks among the tones; the tone a street photo gave goes before them, and dress in the table before everything. */
 export const dressed = (r, photo) => {
   const st = { ...styles[r.style], ...(photo && { paint: [photo] }), ...r.dress },
     pick = (l, k) => l[Math.floor(((r.own * 0.61803 + k * 0.37) % 1) * l.length)],
@@ -704,10 +693,8 @@ export const dressed = (r, photo) => {
     parts,
   };
 };
-/** The roof of a tower that is not the roof of its house: green copper, or tin. */
 const capped = (roof, kit) =>
   roof === "tin" ? ["metal", TIN] : ["copper", kit.roof[0] === "copper" ? kit.roof[1] : GREEN];
-/** What a dressed row has beyond walls and roofs. */
 export const finish = (s, { old, kit, parts, stacks }, detail) => {
   for (const t of old.towers)
     tower(
@@ -751,7 +738,6 @@ const normalOf = ([a, b, c]) => {
     w = c.map((v, k) => v - a[k]);
   return unit([u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]]);
 };
-/** What of a dressed row really stands in its triangles, as [found, asked]: a tower reaches its height at its place, a portico has its beam in front of the wall, a body has a roof at its height. */
 export const stands = ({ old, parts }, { at }, [ox, oy]) => {
   const high = ([x, y], r) => {
     let z = -Infinity;

@@ -9,7 +9,7 @@ from land import HERE, MX, MY, to
 
 CLASSES = {"university", "college"}
 MODERN, OLD, GLASS = 7, 8, 9
-SMALL, LOW = 420, 14  # an old house covers less than SMALL square metres and stands less than LOW metres high
+SMALL, LOW = 420, 14
 
 
 @functools.lru_cache(1)

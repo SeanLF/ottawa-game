@@ -31,7 +31,6 @@ const covers = ({ p, c, s }: Shape, x: number, y: number, deep: number): boolean
     v = Math.abs(dy * c - dx * s);
   return u < p.w / 2 - deep && v < p.d / 2 - deep && u + v < (p.w + p.d) / 2 - p.cut - deep * Math.SQRT2;
 };
-/** The eight sides of a block, or four when its corners are not cut, with the inside on their left as at a house. */
 const sidesOf = ({ p, c, s, top }: Shape): number[] => {
   const at = RING.map(([a, b, i, j]) => {
     const u = (a * p.w) / 2 + i * p.cut,
@@ -43,7 +42,6 @@ const sidesOf = ({ p, c, s, top }: Shape): number[] => {
     return Math.hypot(b[0] - a[0], b[1] - a[1]) < 0.1 ? [] : [a[0], a[1], b[0], b[1], p.z, top, 0, 0];
   });
 };
-/** The drawn blocks of the towers as solid things, in the same terms as the houses: a roof for each spot, and walls with a foot and a top. */
 export const solidOf = (
   pieces: readonly Piece[],
   stands: (piece: Piece) => boolean = () => true,

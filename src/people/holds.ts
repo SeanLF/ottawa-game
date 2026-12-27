@@ -9,7 +9,7 @@ export interface Hold {
         spot: [number, number, number],
         fingers: [number, number, number],
         palm: [number, number, number],
-        /** Where the elbow points, when it is not down and back. */ elbow?: [number, number, number],
+        elbow?: [number, number, number],
       ]
     >
   >;

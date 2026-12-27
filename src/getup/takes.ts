@@ -21,7 +21,6 @@ const taught = async (name: string, sort: Sort): Promise<Takes> => {
   ]);
   return takesFrom(sort, table, Float32Array.from(new Uint16Array(poses), DataUtils.fromHalfFloat));
 };
-/** Fetches how grown people get up, and how he does. Only the page's own memory holds it: whoever gets up is drawn from a row that is written for him. */
 export const learns = (): Promise<void> =>
   (asked ??= Promise.all([taught(ALL, MAN), taught(ALL, "Female_Adult"), taught(HIS, MAN)])
     .then(([men, women, his]) => {
@@ -33,5 +32,4 @@ export const learns = (): Promise<void> =>
       console.warn("nobody knows how to get up", String(e));
     }));
 export const takesOf = (sort: Sort): Takes | null => known.get(sort) ?? null;
-/** He himself, on the skeleton of a man: brisk ways of his own beside those of everybody. */
 export const his = (): Takes | null => own;

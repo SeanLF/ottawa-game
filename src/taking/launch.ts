@@ -37,7 +37,6 @@ const SEATS: readonly [ahead: number, high: number][] = [
   [-0.78, 0.7],
   [1.05, 0.6],
 ];
-/** The hum of the small motor. */
 const motor = () => {
   let gain: GainNode | null = null,
     tone: OscillatorNode | null = null;
@@ -65,11 +64,10 @@ export interface Afloat {
     y: number;
     face: number;
     tone: string;
-  }[] /** He sits in a boat: they follow him along the bank as well. */;
+  }[];
   his: boolean;
 }
 const QUIET: Afloat = { seen: false, held: null, arrows: [], spots: [], his: false };
-/** The police on the water: they come where he is afloat, lie beside him and have him. */
 export const launches = (site: Site, canal: () => Awaited<ReturnType<typeof waterside>> | null) => {
   const scene = site.view?.scene,
     { say, wants } = recorded(sounds()),
@@ -160,7 +158,6 @@ export const launches = (site: Site, canal: () => Awaited<ReturnType<typeof wate
   };
   return {
     id: ID,
-    /** `leaves` is 0 where nobody comes for him. `child`: it is only brought to the bank. */
     step: (
       dt: number,
       { leaves, z, face, child }: { leaves: number; z: number; face: number; child: boolean },
@@ -256,14 +253,12 @@ export const launches = (site: Site, canal: () => Awaited<ReturnType<typeof wate
         his: mine !== null,
       };
     },
-    /** What a shot can meet: the motor and the hull, not those who sit in it. */
     bodies: (): (Body & { flyer: number })[] => {
       const l = now.launch;
       return l && l.does !== "drifts"
         ? [{ flyer: ID, x: l.at.x, y: l.at.y, z: l.at.z - 0.5, face: l.at.face, size: 1, wide: BROAD }]
         : [];
     },
-    /** It is hit. Says whether that stopped its motor. */
     down: (): boolean => {
       const was = now.launch?.does;
       now = struck(now, uni.uT.value);

@@ -88,7 +88,6 @@ export const miniMap = (world: World, travel: Travel) => {
   });
   const toggle = () => large(see("map") !== "large");
   let news = "";
-  /** He is told about a place when he can see it. */
   const tells = () => {
     if (!news || !world.shown() || world.tour()) return;
     note({ symbol: "door.left.hand.closed", says: news });

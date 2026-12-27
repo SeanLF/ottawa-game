@@ -1,5 +1,4 @@
 // @ts-nocheck
-/** Draws the cloths of all rib stands on one sheet: `PANGOCAIRO_BACKEND=fontconfig FONTCONFIG_FILE=<file that names the folder with the fonts> node src/events/ribs/sheet.ts <picture.png>`, then packed for the chip with `ktx create --format R8G8B8A8_SRGB --assign-tf srgb --assign-primaries bt709 --generate-mipmap --encode uastc --uastc-quality 2 --uastc-rdo --uastc-rdo-l 1.5 --zstd 18 <picture.png> ribs-1.ktx2`. The fonts are Anton, Alfa Slab One and Lilita One, all under the SIL Open Font License. */
 import { readFileSync } from "node:fs";
 import sharp from "sharp";
 import { CLOTH, cloths, cornerOf, FACE, sheetOf } from "./face.ts";
@@ -13,7 +12,6 @@ const MEDAL = { 1: ["#e8b530", "#a8761a"], 2: ["#c9cdd1", "#7d858c"], 3: ["#c582
   dice = (s) => () => (s = (s * 16807 + 11) % 2147483647) / 2147483647,
   sizes = new Map(),
   plain = (t) => t.replaceAll("&amp;", "&");
-/** How wide a line is and how high its capitals are at a size of 100 dots. */
 const sized = async (text, font) => {
   const key = `${font} ${text}`,
     had = sizes.get(key);
@@ -25,7 +23,6 @@ const sized = async (text, font) => {
   return info.width;
 };
 const CAPITAL = { Anton: 0.86, "Alfa Slab One": 0.7, "Lilita One": 0.69 };
-/** Lines that fill a box as large as they can, each as wide as the box where `full`, else all of one size. */
 const fitted = async (lines, [x, y, w, h], font, colour, { full = false, ink = "", gap = 0.22 } = {}) => {
   const wide = await Promise.all(lines.map((t) => sized(t, font))),
     cap = CAPITAL[font],

@@ -7,7 +7,6 @@ import { bodyOf, half, keptOf } from "../people/body.ts";
 import { MINE } from "../people/mine.ts";
 import { MOVES as NAME } from "./gait.ts";
 
-/** Gives him two faster runs after the rows he has: a recorded sprint, and one half way between that and his jog, both in step with the jog. After them come two recorded turns on the spot, and how far his hips are round in each picture. Run: node src/player/runs.ts <folder of the models> <folder of the sprint> <folder of the turns> */
 const [out, from, spots] = process.argv.slice(2),
   TAKE = "sprint",
   ROWS = 24;
@@ -86,7 +85,6 @@ const taken = Array.from({ length: frames + 1 }, (_, k) => {
     now = put(p, take, middle, 0);
   return { turns: kept.map((b) => now.turn[b].clone().normalize()), hips: now.at[of("pelvis")].clone() };
 });
-/** The last picture is not quite the first one again, so the difference is spread over the whole round. */
 const last = taken[frames],
   off = taken[0].turns.map((q, b) => q.clone().multiply(last.turns[b].clone().invert())),
   drift = taken[0].hips.clone().sub(last.hips),
@@ -103,12 +101,10 @@ const alike = (shift) => {
   return a.reduce((sum, v, k) => sum + v * b[k], 0) / Math.hypot(...a) / Math.hypot(...b);
 };
 const shift = SHARES.reduce((best, s) => (alike(s) > alike(best) ? s : best));
-/** How fast the ground goes by under the ball of the foot that stands, in metres for a round. The ankle would tell too little: it rolls over the toes. */
 const balls = ["l", "r"].map((side, f) => {
   const at = body.rest[of(`ball_${side}`)].clone().sub(rest[feet[f]]);
   return (p) => at.clone().applyQuaternion(p.turns[feet[f]]).add(p.at[feet[f]]);
 });
-/** The ball of the lower foot touches the ground and does not go under it. */
 const lowered = (at) => {
   const down = Math.min(...SHARES.flatMap((s) => balls.map((b) => b(at(s)).y)));
   return (s) => {
@@ -116,7 +112,6 @@ const lowered = (at) => {
     return chained(p.turns, p.hips.clone().setY(p.hips.y - down));
   };
 };
-/** Half of it is its own mirror image half a round later: the runner came down lower on his left foot. */
 const twin = names.map((b) => names.indexOf(b.replace(/_([lr])$/, (_, s) => (s === "l" ? "_r" : "_l")))),
   mirrored = ({ turns, hips }) => ({
     turns: twin.map((k) => {
@@ -129,7 +124,6 @@ const twin = names.map((b) => names.indexOf(b.replace(/_([lr])$/, (_, s) => (s =
     const p = mixed(at(s), mirrored(at(s + 0.5)), 0.5);
     return chained(p.turns, p.hips);
   };
-/** His chest turns while he leans far ahead, which swung his head a hand to either side. His back bends against it until little is left, and he looks where he runs. */
 const HEAD = names.indexOf("head"),
   SPINE = [1, 2, 3, 4, 5].map((k) => names.indexOf(`spine_0${k}`)),
   SWINGS = 0.2,
@@ -209,7 +203,6 @@ for (const [name, at, seconds] of [
     Math.max(...rows.slice(-ROWS).map((p) => p.hips.y)).toFixed(2),
   );
 }
-/** A turn: the ground under him turns with his hips, so that a foot that stands stays where it is. `first` and `last` leave out what is only waiting. */
 const TURNS = {
     left: { take: "turn-left-90", first: 3, last: 57 },
     right: { take: "turn-right-90", first: 9, last: 60 },

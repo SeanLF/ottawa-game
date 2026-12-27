@@ -10,7 +10,6 @@ interface Line {
   d: string;
   end: Point;
 }
-/** A picture in the middle, what each part of it does on both sides, and a line from the words to the part. */
 export const Stage = ({ children }: { children: ReactNode }) => {
   const family = useView("family"),
     pad = padOf(family),
@@ -18,7 +17,6 @@ export const Stage = ({ children }: { children: ReactNode }) => {
     picture = useRef<HTMLDivElement>(null),
     [size, setSize] = useState([1, 1]),
     [lines, setLines] = useState<Line[]>([]);
-  /** A browser tells of a controller only once a button on it was pressed. */
   const alone = useView("device") !== "pad" && !navigator.getGamepads().some(Boolean);
   const x0 = -16,
     y0 = -RISE - 14,
@@ -42,7 +40,6 @@ export const Stage = ({ children }: { children: ReactNode }) => {
               side === "top"
                 ? [r.left + r.width / 2, r.bottom + 2]
                 : [side === "left" ? r.right + 8 : r.left - 8, r.top + r.height / 2];
-          /** Back in the units of the picture, to find the side of the button that looks this way. */
           const from: Point = [(x - p.left) / k + x0, (y - p.top) / k + y0],
             end = on(rim(JSON.parse(points) as number[], way.at(-1) ?? from));
           return {

@@ -158,7 +158,6 @@ export const streets = async (renderer: THREE.WebGLRenderer) => {
       });
     }
   };
-  /** Channel b holds the seconds of a sweep (2 and more) and, below that, how surely this is road: 1 on it, falling to 0 over the last `FADE` metres. All roads are drawn together by their maximum, so only the outer edge fades, not the seams between them. */
   const share = (n: number) => Math.max(0, Math.min(1, n));
   const draw = (x: number, y: number) => {
     const hard = heap(),

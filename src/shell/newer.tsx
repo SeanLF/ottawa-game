@@ -4,10 +4,8 @@ import { useView } from "../chrome/view";
 import { input } from "../core/controls";
 import { newer } from "./newer.ts";
 
-/** Milliseconds that the message stays by itself. After that the menu has it. */
 const STAYS = 20_000,
   ID = "renew";
-/** Says that a new version is there, once, when nothing is on, as a message like the others. He can take it, send it away, or leave it: then a point on the menu button and a row in the menu keep it. */
 export const useNewer = (): void => {
   const { waits, asked, later, calm } = useSyncExternalStore(newer.on, newer.get),
     busy = [useView("finding"), useView("telling"), useView("sheet") !== "none", useView("map") === "large"].some(
@@ -41,7 +39,6 @@ export const useNewer = (): void => {
     if (here && asked) toasts.update(ID, { title: "Loading", timeout: 0 });
   }, [here, asked]);
 };
-/** The point on the menu button while a new version waits there. */
 export const Waits = () => {
   const { waits, later, calm } = useSyncExternalStore(newer.on, newer.get);
   return waits && (later || !calm) ? (

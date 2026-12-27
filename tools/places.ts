@@ -1,9 +1,4 @@
 // @ts-nocheck
-/**
- * Puts the triangles of a landmark in the order of the place they stand at, so that src/buildings/landmarks.ts, which cuts a model up by that order,
- * gets pieces that stand together and can be left out when nobody looks there: node tools/places.ts <in.glb> <out.glb> [metres of a place]
- * Nothing else changes: the same corners, colours, parts and order of the parts.
- */
 import { NodeIO } from "@gltf-transform/core";
 import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
 import { prune } from "@gltf-transform/functions";
@@ -11,14 +6,13 @@ import { MeshoptDecoder, MeshoptEncoder } from "meshoptimizer";
 
 const [from, to, wide = "16"] = process.argv.slice(2),
   SIDE = Number(wide),
-  /** As MOST in src/buildings/landmarks.ts. */ PIECE = 16_000;
+  PIECE = 16_000;
 await Promise.all([MeshoptDecoder.ready, MeshoptEncoder.ready]);
 const io = new NodeIO()
   .registerExtensions(ALL_EXTENSIONS)
   .registerDependencies({ "meshopt.decoder": MeshoptDecoder, "meshopt.encoder": MeshoptEncoder });
 const doc = await io.read(from),
   one = [];
-/** The Z-order of a place: neighbours in it are neighbours on the ground. */
 const spread = (v) => {
   let n = v & 1023;
   n = (n | (n << 8)) & 0x00ff00ff;
@@ -57,7 +51,6 @@ for (const node of doc
     order.forEach((t, k) => {
       next.set([index[t * 3], index[t * 3 + 1], index[t * 3 + 2]], k * 3);
     });
-    /** Every piece has its own corners, in the order it uses them: a corner shared with a piece far off would stretch both. */
     const kept = [];
     let place = new Map();
     for (let k = 0; k < next.length; k += 1) {
@@ -82,6 +75,5 @@ for (const node of doc
     }
     p.setIndices(doc.createAccessor().setType("SCALAR").setArray(next).setBuffer(at.getBuffer()));
   }
-/** Written as it came, without meshopt()'s own reordering: that would undo the places. */
 await doc.transform(prune());
 await io.write(to, doc);

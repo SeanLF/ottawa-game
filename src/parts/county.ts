@@ -1,9 +1,4 @@
 // @ts-nocheck
-/**
- * The two county houses at Nicholas Street and Daly Avenue: the Carleton County Court House of 1870 (Robert Surtees), today Arts Court, with the stone hall of the 1980s beside it, and the Carleton County Gaol of 1862 (Henry Horsey), today a hostel. The gaol's wings, cells and gable at the back stand behind their yard walls.
- * Outlines and roof heights are from the laser scan and the map; windows, stones and porches from photos on Wikimedia Commons: Ottawa Arts Court - 01 to 10 and 75 Nicholas Street (Jeangagnon, CC BY-SA 4.0), Arts Court (Dickpenn), Carleton County Gaol (Suwannee.payne, CC BY-SA 3.0), Nicholas Street Gaol (SimonP and Jc128842), and William James Topley's pictures of the 1870s. The chimneys are higher than in the scan, which rounds them off.
- * Points are [out, along]: metres before the front of the court house on Nicholas Street, and along the street from Daly Avenue to the gaol.
- */
 import { column, frameOf, grown, pen, sidesOf } from "./classic.ts";
 import { letters } from "./extras.ts";
 import { arch, hood, pierced, spot } from "./walls.ts";
@@ -38,9 +33,7 @@ const pane = (mid, wide, z0, z1, more = {}) => ({
   tone: SASH,
   ...more,
 });
-/** What both houses are put together from, and other stone houses with a pen of their own. */
 export const mason = (s, detail, d = pen(s, COUNTY)) => {
-  /** Stones round the corner between a side and the next one. */
   const quoin = (sides, k, z0, z1, tone, wide = 0.9, high = 0.56) => {
     if (!detail) return;
     const a = sides[k],
@@ -54,7 +47,6 @@ export const mason = (s, detail, d = pen(s, COUNTY)) => {
       d.block(b, 0, r, z + 0.05, z + step, 0, 0.12, "masonry:3", tone, { top: true, under: true });
     }
   };
-  /** The dressed stones round a window. */
   const surround = (w, h, tone, out = 0) => {
     if (!detail) return;
     const { u0, u1, z0, z1, rise = 0 } = h;
@@ -68,7 +60,6 @@ export const mason = (s, detail, d = pen(s, COUNTY)) => {
       d.block(w, u0 - 0.24, u1 + 0.24, z1, z1 + 0.34, out, out + 0.09, "masonry:3", tone, { top: true, under: true });
     d.block(w, u0 - 0.3, u1 + 0.3, z0 - 0.2, z0, out, out + 0.14, "masonry:3", tone, { top: true, under: true });
   };
-  /** A roof with two slopes; its ridge runs along v or along u. */
   const saddle = (along, [a0, a1], mid, half, eave, ridge, wall = [a0, a1], edge = 0.32) => {
     const p = (a, c, z) => (along === "v" ? [mid + c, a, z] : [a, mid + c, z]),
       n = (a, c, z = 0) => (along === "v" ? [c, a, z] : [a, c, z]),
@@ -141,7 +132,6 @@ export const mason = (s, detail, d = pen(s, COUNTY)) => {
       p.map(([u, q]) => [u, q, w.long, 1]),
     );
   };
-  /** The raised stone edges of a gable. */
   const rake = (w, z, high, wide, out, tone) => {
     const p = spot(w),
       m = w.long / 2,
@@ -197,7 +187,6 @@ const WEST = box(-12, 0, 1, 21.5),
     [-12, 24.1],
     [-12, 26.3],
   ];
-/** The bay, the stairs before it and the porch are not in the outline of the map. */
 export const STEPS = [box(-24.6, -17.6, -10.2, -3.6), BAY, box(0, 2.7, 8.6, 13.9)];
 export const court = (s, x, y, detail) => {
   const { d, quoin, surround, saddle, gable, rake, stack, steps } = mason(s, detail),
@@ -260,7 +249,6 @@ export const court = (s, x, y, detail) => {
     [7.42, 11.55],
   ])
     quoin(e, 2, z0, z1, SMOOTH);
-  /** The wings lean on the middle with three slopes. */
   const lean = (ring, z, u, top, v0, v1) => {
     const o = grown(ring, 0.62),
       side = Math.sign(o[0][0] - u) === 1 && Math.abs(o[0][0] - u) > Math.abs(o[2][0] - u) ? 0 : 2,
@@ -535,7 +523,6 @@ const HEAD = box(-14, 0.2, 45.3, 61),
   CELLS = box(-41, -14, 46.2, 61.6),
   ATTIC = box(-41, -14, 47, 60.8),
   END = box(-50.5, -41, 49.2, 59.2);
-/** The yard wall as it is mapped, from the corner at the back round the yard to the front of the gaol; its gate is in the last piece but one. */
 const YARD = [
     [676.6, 497.3],
     [685, 484.4],
@@ -673,7 +660,6 @@ export const gaol = (s, x, y, detail) => {
     ],
   ])
     d.face(p, n, "metal", ROOF);
-  /** A dormer of stone; the one in the middle of the front is larger and round. */
   const dormer = (w, u, great = false) => {
     const wide = great ? 1.7 : 1.25,
       z = great ? 15.95 : 15.6,

@@ -5,7 +5,6 @@ const SAYS = /(?:from\s*|import\s*\(?\s*|new URL\(\s*)["'](\.[^"']+)["']/g,
   GLOBS = /import\.meta\.glob(?:<[^>]*>)?\("(\.[^"]+)"/g,
   ENDS = ["", ".ts", ".tsx", "/index.ts", "/index.tsx"],
   CODE = /\.(?:[jt]sx?|mjs)$/;
-/** The files a file speaks of: what it imports, types too, its workers, and what it reads from beside itself. */
 const nextOf = (root: string, file: string): string[] => {
   if (!CODE.test(file)) return [];
   const out = new Set<string>(),

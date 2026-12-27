@@ -44,7 +44,6 @@ const offOf = (name: string, number: string, whole: number): number => {
   return off + (off % 2 ? 1.5 : 1);
 };
 export const numbered = (text: string): boolean => /^\s*\d/.test(text);
-/** Each row holds the homes of one street in one place: number, x, y, each x and y counted from the home before. */
 export const homes = (rows: Row[]) => {
   const streets = rows.map(([street]) => parts(street)),
     index = new MiniSearch<{ id: number; text: string }>({

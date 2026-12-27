@@ -9,7 +9,6 @@ import type { Held } from "./poses.ts";
 const LESSON = "skiing-1",
   SPARE = 1.28,
   HABIT: Habit = { every: 90, most: 12, pace: [2.1, 3.2], right: 1.08, left: -1.2, acts: ["ski", "ski"], seed: 6121 };
-/** People who ski on the groomed trails near the player while snow lies. */
 export const skiers = async (
   scene: THREE.Scene,
   trails: readonly Piste[],

@@ -35,7 +35,6 @@ const corners = (p: Put): Point[] => {
     [-1, 1],
   ].map(([i, j]): Point => [p.x - (q * i * p.w) / 2 + (c * j * p.d) / 2, p.y + (c * i * p.w) / 2 + (q * j * p.d) / 2]);
 };
-/** Whether two boxes on the floor lie apart: some side of one of them has all of the other before it. */
 const parted = (a: Point[], b: Point[]): boolean =>
   [a, b].some((r) =>
     r.some(([x, y], k) => {

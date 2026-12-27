@@ -4,7 +4,6 @@ import { patch, uni } from "../core/core";
 const SPOTS = 200,
   LIFT = 0.055,
   FADES = 40;
-/** Lines that runners or blades leave behind: a band that forgets its oldest piece, so it never grows. `wide` in metres, `every` the length of a piece, `broken` how much shows at vSpot or after vRun metres, as GLSL. */
 export const trail = (
   scene: THREE.Scene,
   lines: number,
@@ -87,7 +86,6 @@ export const trail = (
     last[line] = [x, y, z];
   };
   return {
-    /** The band of a line goes on to this place; with `on` false, or after a jump, it starts anew there. */
     draw: (line: number, x: number, y: number, z: number, on: boolean): void => {
       const [ox, oy, oz] = last[line],
         far = Math.hypot(x - ox, y - oy);

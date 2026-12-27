@@ -23,7 +23,6 @@ const cloth = patch(
       "vec2 g = vOn / vKnit.x, w = fwidth(g), d = abs(fract(g - 0.5) - 0.5); float t = vKnit.y / vKnit.x, blur = smoothstep(0.35, 1.0, max(w.x, w.y)), one = max(1.0 - smoothstep(t, t + w.x, d.x), 1.0 - smoothstep(t, t + w.y, d.y)); diffuseColor.rgb = mix(vec3(0.02, 0.022, 0.022), vec3(0.72), vKnit.z); diffuseColor.a = mix(one, min(0.6, 4.0 * t), blur); ploughed = 1.0;",
   },
 );
-/** One piece of net with four corners. Mesh and thread in metres, pale from 0 to 1. */
 export const hang = (
   n: Netting,
   p: [Spot, Spot, Spot, Spot],

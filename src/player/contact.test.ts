@@ -4,7 +4,6 @@ import { atCar, atPost, atWall, bumped, type Contact, type Held } from "./contac
 
 const wall = [0, -50, 0, 50],
   hit = (more: Partial<Contact> = {}): Contact => ({ cause: "wall", into: 6, along: 0, side: 0, ...more });
-/** Goes through moments of 1/60 s and says at which of them it rumbled. */
 const ride = (
   seconds: number,
   at: (t: number) => { x: number; y: number; touch: Contact[] },

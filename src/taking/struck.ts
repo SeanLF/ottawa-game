@@ -5,7 +5,6 @@ interface Spot {
   x: number;
   y: number;
 }
-/** Something with wheels that comes along the street or the rails. */
 export interface Rolling extends Spot {
   z: number;
   dx: number;
@@ -25,7 +24,6 @@ export interface Blow {
   up: number;
 }
 const { least, nose, body, graze, carries, aside, up } = ram.struck;
-/** What a vehicle does to him on foot: full on with its front, a graze and a push with its flank, nothing when it only creeps. */
 export const struck = (b: Rolling, him: Spot & { vx: number; vy: number }): Blow | null => {
   const ex = him.x - b.x,
     ey = him.y - b.y,
@@ -45,10 +43,8 @@ export const struck = (b: Rolling, him: Spot & { vx: number; vy: number }): Blow
     up: Math.min(up.most, up.from + speed * up.each),
   };
 };
-/** How long a driver has, in seconds, before he meets a child: from there on he stands, and the metres that he leaves in any case. */
 const SEEN = 0.55,
   ROOM = 1.1;
-/** Whether something is so near before a child that it has to stand this moment. */
 export const halts = (b: Rolling, him: Spot): boolean => {
   const ex = him.x - b.x,
     ey = him.y - b.y,
@@ -56,7 +52,6 @@ export const halts = (b: Rolling, him: Spot): boolean => {
     l = Math.abs(ey * b.dx - ex * b.dy);
   return a > b.rear - body && a < b.front + ROOM + b.v * SEEN && l < b.wide / 2 + body + 0.25;
 };
-/** Where a child stands beside it, the nearer side first. */
 export const jumps = (b: Rolling, him: Spot): Spot[] => {
   const ex = him.x - b.x,
     ey = him.y - b.y,

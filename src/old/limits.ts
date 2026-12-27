@@ -24,23 +24,17 @@ const { shops, built } = limits,
   rings = boxed(limits.rings as Record<string, Line>),
   streets = new Set(shops.streets),
   off = (x: number, y: number): number => Math.hypot(x - shops.at[0], y - shops.at[1]);
-/** Is a place inside the town of about 1893? */
 export const inTown = among(rings);
-/** Ground inside the town on which no house stood. */
 export const isOpen = among(
   boxed({ ...limits.open, bare: limits.bare["Post Office and the bridges"] } as Record<string, Line>),
 );
-/** Ground inside the town that was paved or built over: no tree of today stood there. */
 export const isBare = among(boxed({ bare: limits.bare["Post Office and the bridges"] } as Record<string, Line>));
-/** Do shops stand wall to wall on this street here? */
 export const trades = (street: string, x: number, y: number): boolean => streets.has(street) && off(x, y) < shops.reach;
-/** The share of the lots with a house on them. */
 export const builtAt = (x: number, y: number): number =>
   built.near + (built.edge - built.near) * Math.max(0, Math.min(1, (off(x, y) - built.from) / (built.to - built.from)));
 const CELL = 128,
   WANDERS = 20,
   SEEN = 13;
-/** Whether a block lies in the town: 1 wholly, 0 not at all, and between them where the edge runs through it. */
 export const townly = (i: number, j: number): number => {
   let n = 0;
   for (let v = 0; v < SEEN; v += 1)
@@ -70,7 +64,6 @@ const box = rings.reduce(
   ],
   [Infinity, Infinity, -Infinity, -Infinity],
 );
-/** The same for a shader: 1 in the town, 0 in the fields. The edge wanders a little, as gardens end. */
 export const TOWN = `
 const vec4 sidesO[${sides.length}] = vec4[${sides.length}](${sides.join()});
 float townO(vec2 p) {

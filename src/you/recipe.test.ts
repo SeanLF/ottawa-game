@@ -261,7 +261,6 @@ test("face and hands have one skin, whatever they come from, and the neck meets 
     assert.ok(meets.length === rows.columns && meets.flat().every((v) => v >= 0.5 && v <= 2), keyOf(r));
   }
 });
-/** Where hair hangs over the nape in the picture that it comes from, it stands off the neck. Under a headscarf nobody sees it. */
 test("every head sits on every neck without a gap", { skip: !here }, async () => {
   for (const body of bodies)
     for (const hair of choices.hairs[body].filter((id) => coverOf(id) !== "all")) {
@@ -286,7 +285,6 @@ test("every head sits on every neck without a gap", { skip: !here }, async () =>
       }
     }
 });
-/** Two corners may: an open jacket has no inner side where it is open. */
 test("no trousers come through another's top above its hem", { skip: !here }, async () => {
   for (const body of bodies)
     for (const top of choices.tops[body].filter((id) => !isWhole(id))) {

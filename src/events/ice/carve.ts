@@ -1,5 +1,4 @@
 // @ts-nocheck
-/** Cuts the carvings of carvings.ts out of a grid and writes them as one file: `node src/events/ice/carve.ts <folder> [name ...]`. A changed set gets a new file name, because open pages read the old one. */
 import { mkdirSync, statSync } from "node:fs";
 import { Document, Logger, NodeIO } from "@gltf-transform/core";
 import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
@@ -31,7 +30,6 @@ const span = (parts) => {
       }
   return [low, high];
 };
-/** The grid is a cube, but only blocks near the skin are looked at closely. */
 const surface = (parts, step) => {
   const skin = whole(parts),
     [low, high] = span(parts);
@@ -72,7 +70,6 @@ const slope = (skin, x, y, z, e = 0.007) => {
     l = Math.hypot(...g) || 1;
   return g.map((v) => v / l);
 };
-/** How much ice lies behind a point of the skin, up to MOST metres. */
 const deep = (skin, p, n) => {
   for (let s = 0.02; s < MOST; s += 0.02) if (skin(p[0] - n[0] * s, p[1] - n[1] * s, p[2] - n[2] * s) > 0) return s;
   return MOST;

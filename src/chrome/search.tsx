@@ -62,7 +62,6 @@ const HEAD: Partial<Record<Kind, string>> = {
   address: "Addresses",
   feast: "Festivals",
 };
-/** The months of a festival, or its day. */
 const monthly = local((locale) => {
   const long = new Intl.DateTimeFormat(locale, { timeZone: "UTC", month: "long" }),
     exact = new Intl.DateTimeFormat(locale, { timeZone: "UTC", month: "long", day: "numeric" }),
@@ -79,14 +78,12 @@ const monthly = local((locale) => {
   };
 });
 const WIDE = [112, 168, 144, 88, 128, 104, 152];
-/** A place, or a page or a setting of the menu. */
 interface Found extends Place {
   tab?: Tab;
   at?: string;
   symbol?: string;
 }
 const id = ({ kind, name, x, y, tab, at }: Found) => (tab ? `menu ${tab} ${at ?? ""}` : `${kind} ${name} ${x} ${y}`);
-/** The pages and settings of the menu that fit what he types. */
 const pages = (text: string): Found[] =>
   seek([...menu, ...settings()], text)
     .slice(0, 5)
@@ -116,8 +113,7 @@ export const Search = ({
   const field = useRef<HTMLInputElement>(null),
     due = useRef(false),
     box = useRef<HTMLDivElement>(null),
-    /** His finger is on the list. Safari takes the field away from him before the tap counts, so the list must not go with it; and while he scrolls it needs no keyboard. */ keeps =
-      useRef(false),
+    keeps = useRef(false),
     open = useView("finding"),
     pad = useView("device") === "pad",
     typing = open && pad;
@@ -214,7 +210,6 @@ export const Search = ({
     addEventListener("pointerdown", away, true);
     return () => removeEventListener("pointerdown", away, true);
   });
-  /** The key that opens a search in most apps. In the field itself it closes it, and the menu has a search of its own (`palette.tsx`). */
   useEffect(() => {
     const keys = (e: KeyboardEvent): void => {
       if (
@@ -268,7 +263,7 @@ export const Search = ({
         !open &&
           "w-9 touch:w-10 rounded-full [&_input]:opacity-0 [&_label]:cursor-pointer touch:[&_label]:pl-2.75 hover:bg-hover hover:shadow-raise",
         open && !typing && "w-72 ring-2 ring-ring touch:w-104 touch:bg-popover touch:ring-0 touch:slim:w-(--across)",
-        /** The keyboard leaves a third of a phone that lies on its side, so there the search is the whole page. */ open &&
+        open &&
           !typing &&
           "touch:low:fixed touch:low:inset-0 touch:low:z-40 touch:low:h-dvh touch:low:w-screen touch:low:rounded-none touch:low:pr-(--side-r) touch:low:pl-(--side-l) touch:low:shadow-none touch:low:transition-none touch:low:[&_[cmdk-group-items]]:grid touch:low:[&_[cmdk-group-items]]:grid-cols-2 touch:low:[&_[cmdk-item]]:h-9",
         typing &&

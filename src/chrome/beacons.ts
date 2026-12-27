@@ -3,7 +3,6 @@ import { northOffset, toLngLat } from "../core/frame";
 import { lights } from "./lights";
 
 const LEAST = 22;
-/** Draws the lights of a game on the small map. */
 export const beacons = (map: Chart) => {
   const all: Marker[] = [];
   const more = (): Marker => {
@@ -23,7 +22,6 @@ export const beacons = (map: Chart) => {
   circle.setAttribute("aria-hidden", "true");
   let shown = 0,
     around = false;
-  /** Whoever stands in the street has a face too: only a light with a colour of its own shows which way it looks. */
   return (): void => {
     const { now } = lights;
     for (; all.length < now.length; ) all.push(more());

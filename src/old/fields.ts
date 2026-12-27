@@ -2,13 +2,12 @@ import type { Spot } from "../houses/outline.ts";
 import fields from "./fields.json" with { type: "json" };
 
 export type Crop = "pasture" | "hay" | "oats" | "earth" | "wood" | "stumps";
-/** One field: its column and row, its size, what grows there, and where in it a place lies, in metres from its low corner. */
 export interface Field {
   i: number;
   j: number;
   long: number;
   deep: number;
-  crop: Crop /** Is its hay cut? */;
+  crop: Crop;
   mown: boolean;
   u: number;
   v: number;
@@ -25,7 +24,6 @@ const { along, pair: PAIR, split, wide, every, half, bush, kinds } = fields,
   AXES = [C * X0 + S * Y0, C * Y0 - S * X0];
 const part = (v: number): number => v - Math.floor(v),
   crops = (["pasture", "hay", "oats", "earth"] as const).map((name): [Crop, number] => [name, kinds[name]]);
-/** hash2 and noise2 of src/buildings/facade.glsl.ts, near enough that both sides come to the same bush. */
 const hash2 = (x: number, y: number): number => {
   const a = part(x * 0.1031),
     b = part(y * 0.1031),
@@ -54,7 +52,6 @@ const rowOf = (j: number) => {
     shift: 1000 * part(j * SHIFT),
   };
 };
-/** Shares spread evenly by multiples of a fraction, not by a sine: the chip and the processor must come to the same field. */
 const grown = (i: number, j: number): { crop: Crop; mown: boolean } => {
   const { from, deep, long, shift } = rowOf(j),
     dice = part(i * SPREAD[0] + j * SPREAD[1] + 0.1),
@@ -82,20 +79,17 @@ export const fieldAt = (x: number, y: number): Field => {
     i = Math.floor((qx + shift) / long);
   return { i, j, long, deep, ...grown(i, j), u: qx + shift - i * long, v: qy - from };
 };
-/** A place in a field, on the map. */
 export const placeIn = (i: number, j: number, u: number, v: number): Spot => {
   const { from, long, shift } = rowOf(j),
     qx = i * long + u - shift,
     qy = from + v;
   return [C * qx - S * qy, S * qx + C * qy];
 };
-/** Does a road run along the low side or the high side of a row? */
 export const beside = (j: number, high: boolean): boolean => {
   const k = Math.floor(j / 2);
   return high ? j - k * 2 === 1 && (k + 1) % every === 0 : j === k * 2 && k % every === 0;
 };
 const roads = Object.values(fields.roads).filter((r): r is number[][] => Array.isArray(r));
-/** Metres from the edge of the nearest country road, above 0 on it. */
 export const roadAt = (x: number, y: number): number => {
   const { j, v, deep } = fieldAt(x, y);
   let best = Math.max(beside(j, false) ? half - v : -Infinity, beside(j, true) ? half - (deep - v) : -Infinity);
@@ -109,7 +103,6 @@ export const roadAt = (x: number, y: number): number => {
     }
   return best;
 };
-/** Which fields hold a farm: a house and a barn at the road. */
 export const isFarm = (i: number, j: number): boolean =>
   (beside(j, false) || beside(j, true)) &&
   part(i * FARM[0] + j * FARM[1]) < fields.farms &&
@@ -119,7 +112,6 @@ const n = (v: number): string => {
     return /[.e]/.test(t) ? t : `${t}.0`;
   },
   pieces = roads.flatMap((line) => line.slice(1).map((b, k) => `vec4(${[...line[k], ...b].map(n).join()})`));
-/** Which field a place is in, for a shader: metres in it, its size, its share, how much bush, its row; and whether that field is bush. */
 export const PLOTS = `
 struct PlotF { vec2 at; vec2 size; float dice; float bush; float side; };
 PlotF plotF(vec2 p) {
@@ -129,7 +121,6 @@ PlotF plotF(vec2 p) {
   return PlotF(vec2(u - i * size.x, v), size, fract(dice * 7.3), thick, odd < 0.5 ? (mod(k, ${n(every)}) < 0.5 ? -1.0 : 0.0) : mod(k + 1.0, ${n(every)}) < 0.5 ? 1.0 : 0.0);
 }
 bool woodF(vec2 p) { return plotF(p).bush > ${n(bush.wood)}; }`;
-/** The same fields for a shader. Needs EARTH of src/old/shader.ts. \`laneF\` is the metres from the edge into a road, below 0 beside it. */
 export const FIELDS = `
 const vec4 roadsF[${pieces.length}] = vec4[${pieces.length}](${pieces.join()});
 ${PLOTS}

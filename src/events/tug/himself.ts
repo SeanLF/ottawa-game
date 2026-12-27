@@ -11,9 +11,7 @@ interface About {
   hands: [number, number, number][];
 }
 const SHUT = 0.9,
-  /** He leans back so far that his eyes would be over his own collar, so they look from so many metres farther ahead and higher. */ PAST =
-    [0.2, 0.06];
-/** He at the rope, seen from behind or down along his own arms. */
+  PAST = [0.2, 0.06];
 export const hauler = async (scene: THREE.Scene): Promise<Drawer> => {
   const { bones, frames, acts, hands }: About = await fetch(`/models/folk/${HIS}.json`).then((r) => {
       if (!r.ok) throw new Error(`${HIS}.json ${r.status}`);

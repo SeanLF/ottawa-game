@@ -11,9 +11,7 @@ export interface Place extends Spot {
 }
 const hill = [limits.open["Parliament Hill"] as [number, number][]];
 
-/** Beside the Tomb no game is played. */
 export const solemn = (at: Spot): boolean => byGrave(at);
-/** Round the memorial and on the Hill a game goes on, but no shot of his touches a passer-by. */
 export const shielded = (at: Spot): boolean => byGrave(at, placeRules.memorial) || within(hill, at.x, at.y);
 
 export const distance = (a: Spot, b: Spot): number => Math.hypot(a.x - b.x, a.y - b.y);
@@ -28,7 +26,6 @@ export interface Streets {
 }
 
 const REACHES = [60, 120, 240, 480, 960];
-/** Where a game goes on, for somebody who stands beside the Tomb: about the nearest street outside it. */
 export const wayOut = (site: Streets, from: Spot): Place | null => {
   for (const far of REACHES) {
     const at = choosePlace(site, from, [0, far]);

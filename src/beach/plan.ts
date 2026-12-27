@@ -2,7 +2,6 @@ import { hash } from "../green/chance.ts";
 import rules from "./beach.json" with { type: "json" };
 import { type Beach, inside, type Point, toWater } from "./shore.ts";
 
-/** Who and what is on a beach, worked out from its outline alone. Everything has a `luck`: it is there as soon as the beach is busier than that. */
 interface Towel {
   x: number;
   y: number;
@@ -46,7 +45,6 @@ const GRID = 6.2,
   WADE = [1.6, 13],
   hours = rules.hours,
   months: Record<string, number> = rules.months;
-/** How full the beach is, 0 to 1. */
 export const busy = (month: number, hour: number, free: boolean, rain: number): number => {
   const h = ((hour % 24) + 24) % 24,
     k = Math.floor(h),
@@ -156,7 +154,6 @@ export const planOf = (beach: Beach, taken: readonly { x: number; y: number; r: 
     strolls: first(strolls, most.walkers),
   };
 };
-/** Someone who walks up and down at the edge of the water, on the wet sand. */
 export const strolling = ({ line, long, from, pace }: Stroll, now: number): { x: number; y: number; face: number } => {
   const s = (from + pace * now) % (2 * long),
     back = s > long,
@@ -164,7 +161,6 @@ export const strolling = ({ line, long, from, pace }: Stroll, now: number): { x:
     [ux, uy] = back ? [-at.ux, -at.uy] : [at.ux, at.uy];
   return { x: at.x + at.uy * 1.6, y: at.y - at.ux * 1.6, face: Math.atan2(uy, ux) };
 };
-/** Four players and a ball at one net: the ball goes to and fro, each flight takes `beat` seconds. Places are in metres along and across the net. */
 export const rally = (
   seed: number,
   now: number,

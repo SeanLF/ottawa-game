@@ -39,68 +39,59 @@ import { peaceful } from "../wheel";
 import { armOf } from "../wheel/slots.ts";
 import { world } from "../core/world";
 
-/** A person, or a part of a horse: its rider's, or one that stands alone. */
 type Horse = Person | Loose;
 interface Target extends Body {
   p: Person;
-  horse?: Horse /** A drone of the police, by its number. */;
-  flyer?: number /** He sits on this bicycle, and is nobody on foot yet. */;
+  horse?: Horse;
+  flyer?: number;
   ride?: Ride;
 }
 const REFUSES = 4000,
   SMALL = 0.82,
-  /** A blade reaches so far up. */ REACHES = 2.2,
+  REACHES = 2.2,
   SCREAMS = 3,
   PANICS = 45,
   STARTLES = 30,
-  /** From this near everybody runs from a burning plane. */ FLEES_FIRE = 170,
-  /** From this near they duck when a window comes down. */ DUCKS = 11,
+  FLEES_FIRE = 170,
+  DUCKS = 11,
   FLEES = 3.1,
   LOWERS = 1.5,
-  /** How much higher a rider sits than he stands. */ SADDLE = 0.95,
+  SADDLE = 0.95,
   THROWS = 1.9,
   SLOWS = 5,
-  /** Where on the ground the chest of somebody fallen is, from their feet, and when they lie still. */ LIES = 0.9,
+  LIES = 0.9,
   STILL = 1.6,
   SPREADS = 7,
   RED: [number, number, number] = [0.1, 0.002, 0.002],
   ALONG = [-0.6, 0.1, 0.8],
   { kinds } = register.zombies;
 const grave = (): boolean => byGrave(me);
-/** The pistol in the city: put away at first, and nothing of it is loaded before he takes it out. `did` hears of every shot and of everybody hit. */
 export const armed = (
   crowd: Folk,
   view: Site["view"],
   law: {
-    /** The same for those who came into a house after him. */ inner: Guard;
+    inner: Guard;
     is: (p: Person) => boolean;
     riders: () => Person[];
     down: (p: Person) => void;
     bolts: (p: Person, way: number) => void;
-    hurt: (p: Person, part: Part, much?: number) => boolean /** The horses before carts. */;
+    hurt: (p: Person, part: Part, much?: number) => boolean;
     drawn: () => Loose[];
-    frees: (
-      horse: object,
-      way: number,
-    ) => boolean /** What of the police flies near him, and one of them comes down. */;
+    frees: (horse: object, way: number) => boolean;
     flyers: () => (Body & { flyer: number })[];
-    grounds: (
-      flyer: number,
-      way: { x: number; y: number },
-      push: number,
-    ) => void /** Cyclists who may be hit, and one of them comes off. */;
+    grounds: (flyer: number, way: { x: number; y: number }, push: number) => void;
     cyclists: () => Ride[];
     unseats: (ride: Ride, way: { x: number; y: number }) => Person | null;
   },
   did: (what: "bang" | "shot" | "blow" | "mountie" | "memorial" | "child" | "indoors") => void,
   free: Site["free"],
-  /** The ground and the cars that drive, which shots and blows meet. */ town: Town,
+  town: Town,
 ) => {
   const sounds = noise(),
     hit = new Map<Person, number>(),
     ducked = new Map<Person, number>(),
-    /** Who got a stone or a load of seeds, and sits. */ wet = new Map<Person, number>(),
-    /** Who plays along with a finger, and since when. */ plays = new Map<Person, number>();
+    wet = new Map<Person, number>(),
+    plays = new Map<Person, number>();
   const inner = view
     ? indoors(
         view,
@@ -111,15 +102,13 @@ export const armed = (
       )
     : null;
   let last: ArmId = "pistol",
-    /** The house he is in. */ room: Inside | null = null;
-  /** Indoors a weapon stays away in a quiet place, and always for a child. Outside it does where peace.json says so. */
+    room: Inside | null = null;
   const hushed = (): boolean =>
     mine() === "fingergun"
       ? noJoke(me) || (room !== null && !inner)
       : room !== null
         ? young() || !inner || inner.quiet(room)
         : atPeace(me);
-  /** Whatever he holds goes back into his belt, and he is told why. */
   const refuses = (): void => {
     hand(false);
     lowers = -9;
@@ -133,7 +122,6 @@ export const armed = (
       REFUSES,
     );
   };
-  /** Whom a hard blow threw, and how fast he still slides. */
   const flung = new Map<Person, { vx: number; vy: number; up: number; since: number }>(),
     highOf = (p: Person): number => {
       const f = flung.get(p),
@@ -145,8 +133,7 @@ export const armed = (
       if (isArm(id)) last = id;
       return isArm(id);
     },
-    /** What he had last, or what this city has instead of it. */ mine = (): ArmId =>
-      out() ? last : armOf(last, world.get().style, "none", chosen().age),
+    mine = (): ArmId => (out() ? last : armOf(last, world.get().style, "none", chosen().age)),
     hand = (on: boolean): void => {
       if (on !== out()) show("hand", on ? mine() : "empty");
     };
@@ -192,7 +179,6 @@ export const armed = (
         console.warn("nobody plays along", String(e));
       });
   };
-  /** Three bodies along its back stand for a horse. */
   const horses = (): Target[] =>
     [...law.riders(), ...crowd.herd, ...law.drawn()].flatMap((b) =>
       ALONG.map((d) => ({
@@ -246,7 +232,6 @@ export const armed = (
   };
   let pools: ReturnType<typeof marks> | null = null;
   const wounds: { p: Person; at: number }[] = [];
-  /** Grown people only, once they lie still. */
   const bleed = (t: number): void => {
     while (wounds.length && wounds[0].at < t) {
       const { p } = wounds.shift()!;
@@ -389,9 +374,7 @@ export const armed = (
   });
   return {
     state: () => (room ? inner?.state() : gun?.state()) ?? null,
-    /** Whether a house he shoots in has told where he is. */
     known: (): boolean => inner?.knows() ?? false,
-    /** That house, while he is in it. */
     siege: (): Siege | null => inner?.siege() ?? null,
     step: (
       dt: number,
@@ -401,8 +384,8 @@ export const armed = (
         may,
         stands,
       }: {
-        /** The house he is in, and whether he could hold something there. */ house: Inside | null;
-        may: boolean /** Not in the air: on a roof the triggers aim and fire too. */;
+        house: Inside | null;
+        may: boolean;
         stands: boolean;
       } = { house: null, may: false, stands: true },
     ): void => {
@@ -435,7 +418,6 @@ export const armed = (
         v.vy *= less;
         if (Math.hypot(v.vx, v.vy) < 0.15 && !highOf(p)) flung.delete(p);
       }
-      /** Whichever goes away does so first, because both hold the mouse. */
       if (!within) inner?.step(dt, house, false, mine());
       const fires = gun?.step(dt, drawn && !within, [], mine()).bang;
       if (within) inner?.step(dt, house, drawn, mine());
@@ -446,28 +428,17 @@ export const armed = (
       happen("fired", grave() ? "memorial" : "street");
     },
     fallen: (p: Person): boolean => hit.has(p),
-    /** Everybody who lies there, and since when. */
     lying: (): ReadonlyMap<Person, number> => hit,
-    /** Something heavy ran into them, and throws them that way. */
-    knock: (
-      p: Person,
-      vx = 0,
-      vy = 0,
-      /** It was an accident: nobody runs from it, and only the dead bleed. */ bleeds?: boolean,
-      /** The physics throws him, and says whether it could. */ thrown = (): boolean => false,
-    ): void => {
+    knock: (p: Person, vx = 0, vy = 0, bleeds?: boolean, thrown = (): boolean => false): void => {
       if (!taught || hit.has(p)) return;
       const fast = Math.hypot(vx, vy);
       if (!thrown() && fast > 1) flung.set(p, { vx, vy, up: Math.min(5.5, 0.8 + fast * 0.28), since: uni.uT.value });
       falls(p, bleeds === undefined ? STARTLES / 2 : 0, bleeds ?? true);
     },
-    /** He stands again. */
     rises: (p: Person): void => {
       hit.delete(p);
     },
-    /** How high he is thrown just now. */
     high: highOf,
-    /** They must know how to fall before that. */
     teach: (): void => {
       if (taught !== null) return;
       taught = false;
@@ -497,19 +468,16 @@ export const armed = (
       });
       return now?.act === "jog" ? { ...now, pace: FLEES } : now && flung.has(p) ? { ...now, high: highOf(p) } : now;
     },
-    /** He gets on a ride: it goes away. */
     away: (): void => {
       hand(false);
       lowers = -9;
     },
-    /** He was caught: it goes away and nobody runs any more. */
     calm: (): void => {
       hand(false);
       lowers = -9;
       bang = PEACE.bang;
       ducked.clear();
     },
-    /** A game brings its own weapon, and the keys of this one with it. */
     rest: (on: boolean, keepsHand = false): void => {
       if (on === rests) return;
       rests = on;

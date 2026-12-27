@@ -3,7 +3,6 @@ const STEEP = 0.075,
   FALLS = -0.045,
   QUICK = 5,
   STANDS = 0.25;
-/** What a skier does: herringbone where it climbs, a tuck where it runs by itself, the plough to brake, the long stride between. */
 export const act = ({
   speed,
   going,
@@ -34,7 +33,6 @@ export type Gear = readonly [
   tipAhead: number,
   tipUp: number,
 ];
-/** Ski and pole between two frames of an act that goes round. */
 export const between = (
   rows: readonly (readonly [Gear, Gear])[],
   [first, count]: readonly [number, number, ...unknown[]],

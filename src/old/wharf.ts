@@ -4,7 +4,6 @@ import { beam, type Edge, type Heap, type Node, sweep, BOTH } from "../water/swe
 import table from "./basin.json" with { type: "json" };
 import { LEVEL, QUAY, ring, sides, toRing, wharfAt, yardAt, holds } from "./dock.ts";
 
-/** A stretch of the edge of the basin: `wide` metres of planks on piles, or 0 for a wall of squared logs with the earth right behind it. */
 export interface Run {
   wide: number;
   nodes: Node[];
@@ -28,7 +27,6 @@ const PILE = 0.15,
   BENT = 3,
   MARGIN = 6;
 type Wet = (x: number, y: number) => boolean;
-/** The edge as runs of places with the way to the land. Where the canal goes through it there is none. */
 export const edges = (wet: Wet): Run[] => {
   const n = ring.length,
     runs: Run[] = [],
@@ -71,7 +69,6 @@ export const edges = (wet: Wet): Run[] => {
   }
   return runs.filter(({ nodes }) => nodes.length > 1);
 };
-/** Planks across the way he walks, held by a beam that hangs over the water; under it, in the shade, the wall that holds the earth. */
 const planked = (wide: number): Edge[] => [
   { a: [0.4, "level", -DEEP], b: [0.4, "top", -0.36], kind: OAK },
   { a: [0.4, "top", -0.36], b: [-OVER, "top", -0.36], kind: OAK },
@@ -86,7 +83,6 @@ const LOGS: Edge[] = [
   { a: [-0.05, "top", 0.06], b: [0.32, "top", 0.06], kind: OAK },
   { a: [0.32, "top", 0.06], b: [0.32, "top", -0.4], kind: OAK },
 ];
-/** An upright timber: `ux`, `uy` lead along the edge. */
 const upright = (h: Heap, x: number, y: number, ux: number, uy: number, r: number, from: number, to: number): void =>
   beam(h, [x - ux * r, y - uy * r, from], [x + ux * r, y + uy * r, from], r * 2, to - from, OAK, LEVEL);
 const ladder = (h: Heap, x: number, y: number, ux: number, uy: number): void => {
@@ -167,7 +163,6 @@ const pier = (h: Heap, { side, at: mid, long, wide }: Pier): void => {
   }
   ladder(h, ...at(mid + half + 0.12, long * 0.55), -uy, ux);
 };
-/** All timber of the edge and its piers. */
 export const timber = (h: Heap, runs: readonly Run[]): void => {
   for (const run of runs)
     if (run.wide) wharf(h, run);
@@ -178,7 +173,6 @@ const flat = (outline: readonly (readonly [number, number])[], z: number): Raise
   rings: [[...outline, outline[0]].map(([x, y]) => [x, y, z, z])],
   grid: { x: 0, y: 0, n: 2, z: [z, z, z, z] },
 });
-/** What he walks on: the planks, the piers, and the path behind the logs, where the ground itself falls away. */
 export const floors = (runs: readonly Run[]): Raised[] => [
   ...runs.map(({ wide, nodes }) =>
     flat(
@@ -195,7 +189,6 @@ export const floors = (runs: readonly Run[]): Raised[] => [
     return flat([at(mid - half, -0.3), at(mid + half, -0.3), at(mid + half, long), at(mid - half, long)], QUAY);
   }),
 ];
-/** The trodden ground behind the edge as a sheet of squares of `step` metres. Each corner says how far inside its outer edge it lies, how far from the water or from the planks, and how black with coal and how yellow with sawdust it is. */
 export const yard = (wet: Wet, step = 2): { at: number[]; how: number[]; index: number[] } => {
   const xs = ring.map(([x]) => x),
     ys = ring.map(([, y]) => y),

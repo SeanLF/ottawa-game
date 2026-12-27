@@ -66,7 +66,7 @@ export const winter = (id, row = table.people[id]) => {
     rest = (name) => body.rest[body.names.indexOf(name)].clone(),
     tall = rest("head").y / 1.57,
     hem = cut.hem * tall,
-    /** Of a kilt, when one hangs out of the coat. */ lowest = row.kilt ? row.kilt * tall : hem,
+    lowest = row.kilt ? row.kilt * tall : hem,
     skull = skullOf(id, body);
   const main = Array.from(
       { length: n },
@@ -604,7 +604,6 @@ export const winter = (id, row = table.people[id]) => {
       PIECE.hat,
       head,
     );
-    /** The brass chain that holds it: from before the ears over the cheeks to just below the lower lip, laid on the skin. */
     const skin = caster(
         at,
         some((k) => part[k] === "head"),
@@ -734,7 +733,6 @@ export const winter = (id, row = table.people[id]) => {
     c.sheet(gown.rings({ ...build, tall, hem: row.gown * tall, middle: middle(hip) }), PIECE.fur, (p) =>
       gown.shares(p, build, weighTorso(p), thighs),
     );
-  /** Where the legs meet, and what holds the trousers together there: a seat that hangs in the coat as its lining does. */
   const limbs = [],
     bodyOnly = caster(
       at,

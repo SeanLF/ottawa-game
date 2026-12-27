@@ -4,26 +4,24 @@ import { HALLS } from "./halls.ts";
 import { customerAt } from "./stalls.ts";
 
 export interface Stand {
-  /** Its hall, and the name that the plan of that hall has. */ hall: string;
+  hall: string;
   house: string;
   level: number;
   x: number;
-  y: number /** The height of the floor. */;
-  z: number /** Which way he looks, or nothing when he keeps his own way. */;
+  y: number;
+  z: number;
   look: number | null;
   tilt: number;
 }
-/** A room of a hall with a name of its own: he comes to it from the map and from the search. */
 export interface Named extends Stand {
   id: string;
-  name: string /** Other words that find it. */;
-  also: readonly string[] /** Where its name stands on the map. */;
+  name: string;
+  also: readonly string[];
   at: readonly [number, number];
   cities: readonly Style[];
   look: number;
 }
 const standsIn = (h: Blueprint, style: Style): boolean => among(h.cities, style);
-/** All of them, made from the blueprints. A floor high over the city is also found under the name on its elevator. */
 export const ROOMS: readonly Named[] = HALLS.flatMap((h) => {
   const { page, turn } = placed(h);
   return h.rooms.flatMap((r): Named[] => {
@@ -50,7 +48,6 @@ export const ROOMS: readonly Named[] = HALLS.flatMap((h) => {
     ];
   });
 });
-/** The stalls that stand for shops of the city data: the search leads him to their counter. */
 export const STALLS: readonly Named[] = HALLS.flatMap((h) => {
   const { page, turn } = placed(h);
   return h.stalls
@@ -74,13 +71,11 @@ export const STALLS: readonly Named[] = HALLS.flatMap((h) => {
       };
     });
 });
-/** Whether one walks from one floor of a house to the other. A floor high over the city is reached in another way. */
 export const together = (house: string, from: number | null, to: number): boolean => {
   const high = (level: number): boolean =>
     HALLS.find((h) => h.name === house)?.levels.find((l) => l.level === level)?.clear !== undefined;
   return from !== null && (from === to || (!high(from) && !high(to)));
 };
-/** Where he comes to when he points at a floor on the plan of a hall. From a floor that is `together` with it he goes right there, from anywhere else to the nearest room with a name of its own, on that floor if there is one. */
 export const pointed = (
   house: string,
   style: Style,

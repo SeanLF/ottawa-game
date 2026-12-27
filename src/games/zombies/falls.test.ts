@@ -6,7 +6,6 @@ const shot: Shot = { way: Math.PI, face: 0, push: 1, far: 12, head: false, heavy
   lots = Array.from({ length: 40 }, (_, k) => k / 40),
   wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a)),
   ways = Array.from({ length: 24 }, (_, k) => (k / 24) * Math.PI * 2);
-/** The way the body goes over, by the act and where it looks. */
 const over = ({ act, face }: ReturnType<typeof fallen>) =>
   ["backs", "whirls", "flung"].includes(act) ? face + Math.PI : face;
 test("it falls the way the shot went, or sinks down before it, and never towards the gun otherwise", () => {

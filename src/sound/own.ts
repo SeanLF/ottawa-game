@@ -4,7 +4,6 @@ import rows from "./own.json" with { type: "json" };
 import { worn } from "./mix.ts";
 import { type Heard, recorded } from "./recorded.ts";
 
-/** What a ride without an engine sounds like: it `runs` from a speed on, is as loud as it gets at `full`, and `stops` with a sound of its own. */
 interface Row {
   runs: Heard;
   on?: string;
@@ -15,10 +14,8 @@ interface Row {
 const table = rows as Record<string, Row>,
   HARD = 0.5,
   ENDS = 0.15;
-/** How loud it runs at that speed in m/s. */
 export const runs = ({ from, full }: Pick<Row, "from" | "full">, speed: number): number =>
   Math.min(1, Math.max(0, (speed - from) / (full - from))) ** 0.6;
-/** How far it is to the nearest escalator, in metres, and where the nearest spot of it lies. */
 export const nearestRamp = (
   ramps: readonly Pick<Ramp, "low" | "high" | "levels">[],
   x: number,
@@ -49,11 +46,10 @@ export interface Now {
   stop: number;
   x: number;
   y: number;
-  look: number /** The escalators of the hall he is in. */;
+  look: number;
   ramps: readonly Ramp[] | null;
   level: number;
 }
-/** The sounds of what he rides without an engine, and of the escalators beside him. */
 export const own = () => {
   const real = recorded(sounds()),
     loops = new Map<Heard, ReturnType<typeof real.runs>>();

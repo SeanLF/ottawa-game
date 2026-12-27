@@ -17,7 +17,6 @@ export interface Fall {
   tilt: number;
   card: boolean;
 }
-/** His own fall, `age` seconds after the last bite: to the knees, then over to one side, a small bounce, and he looks along the ground. `high` is the share of the height of his eyes that is left. */
 export const falls = (age: number): Fall => {
   const over = Math.max(0, Math.min(1, (age - KNEES) / (GROUND - KNEES))),
     bounce = age > GROUND ? 0.035 * Math.abs(Math.sin((age - GROUND) * 11)) * Math.exp(-(age - GROUND) * 7) : 0;
@@ -35,20 +34,18 @@ export const record = z.strictObject({
   run: z.number().int().nonnegative().default(0),
 });
 export type Best = z.infer<typeof record>;
-/** The better of two rounds: the one that got to the later wave, then the longer one, then the one with more hits. */
 export const better = (was: Best | null, now: Best): Best =>
   !was || (now.wave - was.wave || now.lasts - was.lasts || now.hits - was.hits) > 0 ? now : was;
 export const minutes = (seconds: number): string =>
   `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
 interface Told {
   now: Best;
-  was: Best | null /** All the waves of the table, when he held out every one of them. */;
+  was: Best | null;
   held: number;
   by: string;
   saved: number;
   downs: readonly { says: string; value: number }[];
 }
-/** The card at the end: how far he came, what got him, what he put down, and what he had to beat. */
 export const ending = ({ now, was, held, by, saved, downs }: Told): End => ({
   title: held ? `You held out all ${held} waves` : `You got to wave ${now.wave}`,
   facts: [
@@ -71,7 +68,6 @@ export interface Tally {
   heads: number;
   saved: number;
 }
-/** One line when a wave is over: what he did in it. */
 export const waveOver = (wave: number, { downs, heads, saved }: Tally): string => {
   const did = [
     `${downs} ${downs === 1 ? "kill" : "kills"}`,

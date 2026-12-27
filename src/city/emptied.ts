@@ -10,7 +10,6 @@ interface Site {
 const EDGE = 1.2,
   sites = new Map<number, Site>(),
   empty: ReadonlySet<number> = new Set([...halls, ...steps, ...stands.map(({ id }) => id)]);
-/** Station houses of the map that platforms stand for, and steps and market stands that the map calls a house: they are not drawn as one, so they hold nobody off either. */
 export const isEmpty = (own: number): boolean => empty.has(own);
 export const siteOf = (rows: Row[]): Site => {
   const xs = rows.flatMap((r) => [r[0], r[2]]),
@@ -23,7 +22,6 @@ export const covers = ({ rows, box: [x0, y0, x1, y1] }: Site, x: number, y: numb
   x < x1 + EDGE &&
   y < y1 + EDGE &&
   (inside(rows, x, y) || rows.some((r) => offWall(r, x, y) < EDGE));
-/** Remembers where those of a block stood: its walls name them. */
 export const recall = (own: readonly number[], walls: Float32Array): void =>
   own.forEach((id, b) => {
     if (!empty.has(id)) return;

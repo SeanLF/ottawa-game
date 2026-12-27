@@ -44,7 +44,6 @@ interface Post extends Tree {
   low?: boolean;
   fence?: boolean;
 }
-/** What the animals ask the city. `people` are those of the crowd, who may walk into a flock or be chased by a goose. */
 export interface City {
   height: (x: number, y: number) => number | null;
   wet: (x: number, y: number) => number | null;
@@ -52,22 +51,13 @@ export interface City {
   posts: (x: number, y: number, room: number) => Post[];
   above: (ax: number, ay: number, bx: number, by: number) => number;
   deck: (x: number, y: number) => number | null;
-  under: (
-    x: number,
-    y: number,
-  ) => Under["on"] /** Whether it is grass or wood out in the open country, where no block is. */;
-  country?: (
-    x: number,
-    y: number,
-  ) => boolean /** What he rides, by its name in rides.json; true when only that much is known. */;
-  riding: () => string | boolean | null /** Whether the map carries him somewhere now. */;
+  under: (x: number, y: number) => Under["on"];
+  country?: (x: number, y: number) => boolean;
+  riding: () => string | boolean | null;
   trips?: () => boolean;
   people?: () => readonly Person[];
-  child?: (p: Person) => boolean /** The trees of the block there, as they are drawn. */;
-  grove?: (
-    x: number,
-    y: number,
-  ) => { rows: Float32Array; type: Uint8Array } | undefined /** The bins near a place, for the raccoons. */;
+  child?: (p: Person) => boolean;
+  grove?: (x: number, y: number) => { rows: Float32Array; type: Uint8Array } | undefined;
   bins?: (
     x: number,
     y: number,
@@ -75,7 +65,7 @@ export interface City {
   ) => readonly {
     x: number;
     y: number;
-  }[] /** What a goose can do to him: a step to the side, a wobble, off his ride. */;
+  }[];
   his?: {
     push: (dx: number, dy: number) => void;
     wobbles: (side: number) => void;
@@ -102,16 +92,16 @@ interface Drey {
   all: Squirrel[];
   folk: readonly Passer[];
 }
-const /** What a heron stands in is so near the bank. */ BANK = 2.4,
-  /** Out of his sight when their hour is over, or so far off, they are gone. */ LEAVES = 60,
-  /** So long they are looked after when he has arrived, so long he stands before he is told of their hour, and so long a place is sought for them. */ GREETS = 4,
+const BANK = 2.4,
+  LEAVES = 60,
+  GREETS = 4,
   TELLS = 1.2,
   SEEKS = 20,
-  /** Faster than this he walks, and they are left alone. */ STROLLS = 0.8,
+  STROLLS = 0.8,
   SUNK = 0.97,
   LOOKS = 0.5,
-  /** Numbers in one row of a grove, as in green/common.ts. */ ROW = 8,
-  /** He staggers so many metres for so many seconds; SPILLS: the push that brings him off a bike, in m/s; the speed he had is added to it. By the War Memorial nobody is pecked. */ STEP = 0.6,
+  ROW = 8,
+  STEP = 0.6,
   STAGGERS = 0.28,
   SPILLS = 1.5,
   HUSH = 120,
@@ -130,7 +120,6 @@ const /** What a heron stands in is so near the bank. */ BANK = 2.4,
   FLAPS = 3.6,
   LOUD: Partial<Record<string, "shot" | "crash">> = { shot: "shot", blast: "shot", crash: "crash" };
 
-/** The wild animals of the city. He never hurts one: whatever comes at them, they are gone before it. */
 export const wild = async (scene: THREE.Group | THREE.Scene, camera: THREE.Camera, city: City) => {
   const draws = await fauna(scene),
     { say, wants } = recorded(sounds()),
@@ -265,7 +254,6 @@ export const wild = async (scene: THREE.Group | THREE.Scene, camera: THREE.Camer
   };
   const shoves = { x: 0, y: 0, left: 0 },
     { peck: { takes } = { takes: 0 } } = geese.chase ?? {};
-  /** A goose has reached him. She takes a little of his health and never the last of it, see health.json. */
   const pecks = (what: Bite, x: number, y: number): void => {
     const from = way(x, y),
       dx = me.x - x,
@@ -301,7 +289,6 @@ export const wild = async (scene: THREE.Group | THREE.Scene, camera: THREE.Camer
       if (sound && from.far < HEARS)
         say(sound, from, { much: what === "up" ? 0.8 : 0.5, rate: what === "up" ? 1 : 1.08 });
     };
-  /** The tail of a beaver on the water, and a raccoon at a lid. */
   const rustles: Tells = (what, x, y) => {
     const from = way(x, y);
     if (what === "huff") {
@@ -394,7 +381,6 @@ export const wild = async (scene: THREE.Group | THREE.Scene, camera: THREE.Camer
       return;
     }
   };
-  /** He came here to see them: they stand before him in open view, or he hears when they come out. */
   const view: View = { posts: city.posts, solid: city.solid, height: city.height };
   const greets = (v: Visit, month: number, hour: number, style: string): Visit => {
     const {
@@ -435,7 +421,6 @@ export const wild = async (scene: THREE.Group | THREE.Scene, camera: THREE.Camer
     }
     return { ...v, met: good && stood > GREETS };
   };
-  /** Whether a flock crosses the sky in this month and at this hour, and where it goes: north in spring, south in autumn. */
   const flies = (dt: number, month: number, hour: number, style: string): void => {
     if (!geese.skein) return;
     const { months, hours, every, many, high, speed: pace, aside, from, back, side } = geese.skein;
@@ -566,9 +551,7 @@ export const wild = async (scene: THREE.Group | THREE.Scene, camera: THREE.Camer
           calm: me.indoors !== null || byGrave(me, HUSH),
           lies: city.his?.lies?.() ?? false,
         },
-        /** Whoever is carried past by the map frightens nobody. */ passing: Him = carried
-          ? { ...him, speed: 0, rides: false, lift: Infinity }
-          : him,
+        passing: Him = carried ? { ...him, speed: 0, rides: false, lift: Infinity } : him,
         night = uni.uNight.value > DARK;
       draws.from(camera);
       for (const f of flocks) {
@@ -621,7 +604,7 @@ export const wild = async (scene: THREE.Group | THREE.Scene, camera: THREE.Camer
           range = ranges.get(p.home.of),
           stays = awake(h.hours, hour),
           first = p.all.at(0);
-        if (!range || !first) continue; // at the end of their hours all of them have gone
+        if (!range || !first) continue;
         const { x, y } = first;
         if (!stays)
           p.all = p.all.filter((s) => {
@@ -647,12 +630,10 @@ export const wild = async (scene: THREE.Group | THREE.Scene, camera: THREE.Camer
       flies(dt, month, hour, style);
       draws.show();
     },
-    /** Those that cross a road now, for the traffic to wait. */
     crossing: (): readonly Point[] =>
       flocks.some((f) => f.line?.road)
         ? flocks.flatMap((f) => (f.line?.road ? f.birds.map(({ x, y, z }) => ({ x, y, z })) : []))
         : none,
-    /** For the checks. */
     flocks,
     dreys,
     packs,

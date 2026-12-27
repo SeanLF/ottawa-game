@@ -32,13 +32,11 @@ export const level = ({ x: x0, y: y0, n, z }: Grid, x: number, y: number): numbe
     o = b * n + a;
   return (z[o] * (1 - p) + z[o + 1] * p) * (1 - q) + (z[o + n] * (1 - p) + z[o + n + 1] * p) * q;
 };
-/** The plates that carry a road on over the end of a deck, as floors. */
 export const plates = (d: Parameters<typeof joints>[0]): { rings: Edge[][]; grid: Grid }[] =>
   joints(d, holds).map(({ ring, z }) => ({
     rings: [ring],
     grid: { x: ring[0][0], y: ring[0][1], n: 2, z: [z, z, z, z] },
   }));
-/** The highest of these floors at a place, or null where there is none. */
 export const floorsOf = (all: readonly Floor[]) => {
   const boxed = all
     .filter((d) => !d.closed)

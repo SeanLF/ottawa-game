@@ -48,7 +48,6 @@ const boxed = (
 };
 const LOW = 0.56,
   BUS = 2.4;
-/** Where a ball meets a car: a long low body and a shorter, narrower cabin on it; a bus is one box. The normal is in metres east, north and up. */
 export const onCar = (
   from: Triple,
   way: Triple,
@@ -95,7 +94,6 @@ export const onCar = (
 };
 const TREE = 3.2,
   THING = 1;
-/** Where a ball meets a trunk or a thing in the street; `floor` is the ground there. */
 export const onPost = (from: Triple, way: Triple, reach: number, p: Post, floor: number): Met | null => {
   const flat = way[0] ** 2 + way[1] ** 2,
     r = "skirt" in p ? p.r * 0.8 : p.r,

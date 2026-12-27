@@ -90,7 +90,6 @@ const panes = (l: Lane, at: number): Shell => {
   return s;
 };
 
-/** The street half of every door in both styles, and the sliding leaves. The leaves and panes hang in both worlds, because each world is drawn on its own. */
 export const entrances = (outdoors: THREE.Scene, hall: THREE.Scene, plan: Plan, lanes: Lanes) => {
   const city = new THREE.Group();
   outdoors.add(city);
@@ -186,7 +185,7 @@ export const entrances = (outdoors: THREE.Scene, hall: THREE.Scene, plan: Plan, 
   return {
     day,
     street,
-    /** All of it that stands on the street. */ own: city,
+    own: city,
     step: (dt: number, who: Iterable<{ x: number; y: number }>[], x: number, y: number, pace: number, may: boolean) => {
       lanes.all.forEach((l, k) => {
         const { door } = l,

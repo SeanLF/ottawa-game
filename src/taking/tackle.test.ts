@@ -7,7 +7,6 @@ import { before, type Dive, grabs, jumps, lying, meets, rein, rider, type Riding
 const rules = law.tackle,
   RUNS = law.numbers.runs,
   DT = 1 / 60;
-/** A Mountie runs at somebody who does what `him` says, and jumps when he may. */
 const chase = (
   him: (t: number, jumped: number | null) => { vx: number; vy: number; high?: number },
   from = { x: -6, y: 0 },
@@ -91,7 +90,6 @@ test("after a miss he lies there, gets up and only then runs again", () => {
   assert.equal(lying({ ...d, got: 0.3 }, 9, rules), "holds");
 });
 
-/** A rider on a horse that turns and brakes like one, beside somebody on a ride. */
 const ride = (
   speed: (t: number, r: Riding) => number,
   seconds: number,

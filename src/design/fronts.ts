@@ -191,7 +191,6 @@ export const dropFronts = (tile: Pick<Fronted, "fronts" | "group">): void => {
 const SHOW = 190,
   HIDE = 260,
   PLAIN = 80;
-/** Close by a front has its battens, bars and leaves; from PLAIN metres it is drawn plain. */
 const detail = (group: THREE.Group, i: number, j: number, x: number, y: number) => {
   const far = Math.hypot(
       Math.max(Math.abs(i * CELL + HALF - x) - HALF, 0),
@@ -204,7 +203,6 @@ const detail = (group: THREE.Group, i: number, j: number, x: number, y: number) 
   for (const { geometry: g } of group.children as THREE.InstancedMesh[])
     g.setDrawRange(plain ? 0 : g.userData.plain, plain ? g.userData.plain : Number.POSITIVE_INFINITY);
 };
-/** Does this block still get its shop fronts, seen from here? */
 export const lacksFronts = ({ fronts, i, j }: Fronted, x: number, y: number): boolean =>
   Boolean(
     fronts && !fronts.group && uni.uWave.value.z > 1 && Math.hypot(i * CELL + HALF - x, j * CELL + HALF - y) < SHOW,

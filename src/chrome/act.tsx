@@ -6,7 +6,6 @@ import { Button } from "./ui/button";
 import { Kbd } from "./ui/kbd";
 import { useView } from "./view";
 
-/** The key or the button of an action in one square, so a change of device moves nothing. Return is an arrow there, as on the key itself. */
 export const Mark = ({ action, className }: { action: string; className?: string }) => {
   const device = useView("device"),
     c = useView("keys").find((one) => one.action === action),
@@ -30,7 +29,6 @@ export const Mark = ({ action, className }: { action: string; className?: string
     </span>
   );
 };
-/** A button that a key or a controller presses too: a capsule, and in it first the mark, as far from the end as from the edges, then the word. */
 export const Act = ({
   action,
   children,

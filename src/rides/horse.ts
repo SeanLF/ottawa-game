@@ -18,7 +18,6 @@ interface About extends Kind {
   acts: Record<string, Act>;
   rider: { id: string; poses: string; bones: number };
 }
-/** His gaits and his tricks, see src/tricks/horse.py. */
 const TAKES = "horse-tricks-2",
   SOFT = 0.18;
 export const horse = async (scene: THREE.Scene, row: Wheels): Promise<Drawer> => {

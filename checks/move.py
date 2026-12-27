@@ -264,7 +264,6 @@ try:
                     "feats": '{"won":{"destination":20},"had":{"walking":{"n":2,"sum":3,"kinds":["b"]}}}',
                     "note for later": '{"draft":"Destination note","pin":null,"again":false}',
                 }
-                # A separate, insecure origin serves the actual build made without PUBLIC.
                 h = b.new_context(viewport={"width": 1280, "height": 720})
                 seed(h)
                 h.route("http://home.invalid/**", home_files)
@@ -306,7 +305,6 @@ try:
                 assert g.evaluate("JSON.parse(localStorage.world).crime") is True
                 assert g.evaluate("JSON.parse(localStorage.favourites)") == ["night-owl"]
                 d.close()
-                # The first page, where no city stands: what was kept on leaving it goes along.
                 t = b.new_context(
                     viewport={"width": 390, "height": 844},
                     has_touch=True,

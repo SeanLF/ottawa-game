@@ -16,24 +16,17 @@ export type Terrain = ReturnType<typeof terrain>;
 export interface Put {
   posts: (x: number, y: number, room: number) => Post[];
   gone: (x: number, y: number) => boolean;
-  far: (x: number, y: number) => number | null /** The height of still water the blocks know nothing of. */;
-  pond: (x: number, y: number) => number | null /** The height of the water in the open country. */;
+  far: (x: number, y: number) => number | null;
+  pond: (x: number, y: number) => number | null;
   sea: (x: number, y: number) => number | null;
-  house: (x: number, y: number) => number /** The roof as it is drawn, over the sea, where that is known. */;
-  top: (
-    x: number,
-    y: number,
-  ) =>
-    | number
-    | null /** What stands at a place by the outlines of the houses: nothing, a house, or a model instead of it. */;
+  house: (x: number, y: number) => number;
+  top: (x: number, y: number) => number | null;
   stands: (x: number, y: number) => "house" | "model" | null;
 }
-/** From here up the exact roofs count: from the street the rough map is enough. */
 const HIGH = 1.5;
 export const terrain = (blocks: Map<string, Block>, put: Put) => {
   const waits = (x: number, y: number) => !flight.far && sourced(Math.floor(x / CELL), Math.floor(y / CELL)),
     at = (x: number, y: number) => blocks.get(name(Math.floor(x / CELL), Math.floor(y / CELL)));
-  /** Stairs, ramps and tunnels of today are no floor in the 1890s: the ground over them is whole then. */
   const sunk = (x: number, y: number): number | null => (past(x, y) ? null : (stairAt(x, y) ?? rampAt(x, y))),
     low = (x: number, y: number): number | null => (past(x, y) ? null : lowAt(x, y));
   const ground = (x: number, y: number): number | null => {
@@ -60,7 +53,6 @@ export const terrain = (blocks: Map<string, Block>, put: Put) => {
       pond = z === null ? null : put.pond(x, y);
     return pond === null ? z : Math.max(z ?? pond, pond);
   };
-  /** The height of the water here, or null on dry land: in the blocks, on the skateway and in the open country. */
   const wet = (x: number, y: number): number | null => {
     const t = at(x, y);
     return t?.wet ? t.wet(x, y) : (put.pond(x, y) ?? (waits(x, y) ? null : put.sea(x, y)));
@@ -72,10 +64,9 @@ export const terrain = (blocks: Map<string, Block>, put: Put) => {
     if (put.gone(x, y) || low(x, y) !== null) return false;
     const k = cell(t, x, y),
       old = t.older;
-    if (old && (old.tops[k] > 0 || t.tops[k] > 0)) return old.tops[k] > 0; // other houses, other walls
+    if (old && (old.tops[k] > 0 || t.tops[k] > 0)) return old.tops[k] > 0;
     return ((t.solid[k >> 3] >> (7 - (k & 7))) & 1) === 1 && !passes(x, y);
   };
-  /** How high the house here stands over the ground, asked by somebody who is `up` over it: under an open house there is none. */
   const house = (x: number, y: number, up: number): number => {
     if (put.gone(x, y)) return 0;
     const near = up > HIGH && !me.dream,
@@ -85,7 +76,7 @@ export const terrain = (blocks: Map<string, Block>, put: Put) => {
     const now = at(x, y),
       older = now?.older,
       k = older ? cell(now, x, y) : 0;
-    if (older && older.tops[k] !== now.tops[k]) return older.tops[k]; // the house of today is not there: its roof stopped him in the air
+    if (older && older.tops[k] !== now.tops[k]) return older.tops[k];
     const lid = past(x, y) ? null : overAt(x, y);
     if (lid !== null && below(lid, height(x, y), up)) return 0;
     const z = roofHeight(x, y),
@@ -99,7 +90,6 @@ export const terrain = (blocks: Map<string, Block>, put: Put) => {
     if (near && h > 0 && now && put.stands(x, y) === null) return 0;
     return me.dream && h > 13.2 ? 13.2 + (h - 13.2) * 0.2 + 1 : h;
   };
-  /** The same with the towers of the neon city, which begin over the houses, and the models that no house of the map knows: whoever is under their foot has none over him. */
   const roof = (x: number, y: number, up = me.lift): number => {
     const own = house(x, y, up),
       foot = tall.here(x, y) ? height(x, y) : null;
@@ -129,7 +119,7 @@ export const terrain = (blocks: Map<string, Block>, put: Put) => {
             (p.live?.() ?? (!p.dream || me.dream)) &&
             !(old && !p.live && (p.skirt === undefined || old.felled(p.x, p.y)))
           )
-            out.push(p); // a tree has a skirt, a column under a house of today has none
+            out.push(p);
         if (old) {
           for (const p of old.posts)
             if (Math.abs(p.x - x) < room && Math.abs(p.y - y) < room && (p.live?.() ?? true)) out.push(p);

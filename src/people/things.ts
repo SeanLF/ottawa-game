@@ -78,7 +78,6 @@ const pramWheel = (b, x, r, z, part) => {
   }
 };
 export const PRAM = { handle: [1.0, 0], rear: [0.15, 0.3], front: [0.11, 0.98] };
-/** A strap in its own measures, bent around each body by the shader of the props: metres beside its middle line, the way along it, metres above the cloth. */
 const strap = (b, [t0, t1], [wide0, wide1], thick, side, many) => {
   const at = [],
     up = [],

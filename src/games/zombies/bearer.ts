@@ -14,32 +14,23 @@ import type { Piece } from "./guns.ts";
 import { WRIST } from "./sleeves.ts";
 import { eased, fired, footing, holstered, next, pulled, ready, type Wish } from "./stance.ts";
 
-/** Whoever has the gun in his hands: his body seen from outside, and his arms for his own eyes. */
 export interface Bearer {
   figure: Hold["figure"];
   floor: { value: number };
   feet: Hold["feet"];
   turns: Hold["turns"];
   aims: () => boolean;
-  /** The bare arms, and everything else that is in the scene. */
   arms: THREE.Mesh;
   all: THREE.Object3D[];
   step: (dt: number, wish: Wish) => void;
-  /** 1 while the gun is out, down to 0 when it is put away. */
   out: () => number;
-  /** Raised far enough to shoot; for his own eyes it always is once it is out. */
   ready: (eyes: boolean) => boolean;
-  /** How far back, and up, the left hand has drawn the wood of a pump or the pouch of a slingshot, in metres. */
   pumps: (far: number, up?: number) => void;
   pulls: () => void;
   fires: (much: number) => void;
-  /** How far his hands are at the loading of it. */
   loading: () => number;
-  /** Where the gun is in the space of his figure. False while it is not to be seen. */
   gun: (into: THREE.Matrix4) => boolean;
-  /** On a ride: his right arm leaves it for the gun. */
   rides: Rides;
-  /** Puts his arms where the gun has its place before his eyes, and says where the gun is then. With `one` hand, or a gun for a single one, the left stays away until he loads. */
   eyes: (place: THREE.Matrix4, gun: THREE.Matrix4, aim: number, one: boolean, single?: Piece["single"]) => void;
   stow: () => void;
 }
@@ -48,21 +39,19 @@ const get = async (file: string): Promise<Response> => {
   if (!r.ok) throw new Error(`${file} ${r.status}`);
   return r;
 };
-/** All men share a mesh for their bare arms, for their sheets are laid out alike; each woman has her own. */
 const armsOf = ({ arms, hers }: Look, holds: string): string => (hers ? `arms-6-${holds}-${arms}` : `arms-5-${holds}`),
   HAND = frame.bones.indexOf("hand_r");
 const ONLY: Act = [0, 1, 0, 0],
   BONES = 25,
   FISTS = [0.8, 1] as const,
-  /** How far the first finger lies beside the middle one, in metres. */ ASIDE = 0.021,
-  /** The man with the rifle was recorded with a light one. */ HARD: Record<string, number> = { long: 1.8 },
-  /** How far under the picture the left hand waits, in metres. */ UNDER = 0.6;
-/** His body moves as recorded men did, see moves.ts. */
+  ASIDE = 0.021,
+  HARD: Record<string, number> = { long: 1.8 },
+  UNDER = 0.6;
 export const recorded = async (
   scene: THREE.Scene,
   holds: string,
   load: (file: string) => Promise<THREE.BufferGeometry>,
-  /** He holds nothing: his own finger is the barrel. */ points = false,
+  points = false,
 ): Promise<Bearer> => {
   const first = await lookOf(chosen()),
     file = `me-guns-4-${holds}`,
@@ -112,7 +101,6 @@ export const recorded = async (
   const plain = new Float32Array(BONES * 12),
     fitted = new Float32Array(BONES * 12),
     part = new THREE.Matrix4();
-  /** He is somebody else now: other arms, in another skin. */
   const changes = (): void => {
     const next = chosenKey();
     if (next === asked) return;
@@ -250,7 +238,6 @@ export const recorded = async (
     },
     gun: (into) => {
       his.gun(into);
-      /** The rows are those of a grown man: on a smaller body it goes to that body's own hand, and is as much smaller. */
       if (body.scaled() !== 1) into.premultiply(his.cell(grip, part).invert()).premultiply(body.joint(grip, way));
       return s.out > REACHES;
     },
@@ -290,7 +277,7 @@ export const recorded = async (
         arms.matrix
           .copy(into)
           .multiply(way.makeRotationFromEuler(bent.set(x * had, y * had, z * had)))
-          .multiply(at.copy(gun).invert()); // round the grip where it is now, so that a kick moves both
+          .multiply(at.copy(gun).invert());
         look.set(-WRIST[0], WRIST[1], WRIST[2]);
         if (hers) look.applyMatrix4(shiftOf(HAND));
         look.applyMatrix4(bones[wrist].matrixWorld);

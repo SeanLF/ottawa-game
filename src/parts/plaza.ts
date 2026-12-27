@@ -1,8 +1,4 @@
 // @ts-nocheck
-/**
- * The three leaning forms on the Bank of Canada Plaza, 2017, by Perkins+Will. North: the way into the museum, a stone roof on a lit glass front to Bank Street, a mirror with a pattern of triangles to Wellington Street, a planted slope behind. South and east: planted slopes with stone steps.
- * Corners from the laser scan, metres on the map and metres over BASE; materials from photos on Wikimedia Commons (Entrance (34149587394).jpg, Bank of Canada Museum (52306156820).jpg, The Bank of Canada Museum (Ottawa), view from the top.jpg).
- */
 import { letters } from "./extras.ts";
 import { frameOf, pen } from "./classic.ts";
 import { cross, unit } from "./sheet.ts";
@@ -17,7 +13,6 @@ const GRANITE = [0.19, 0.19, 0.195],
 const minus = (a, b) => a.map((v, k) => v - b[k]),
   mix = (a, b, t) => a.map((v, k) => v + (b[k] - v) * t),
   long = (a, b) => Math.hypot(...minus(b, a));
-/** The corners of the slopes: the foot on the plaza first, then the high side. */
 const NORTH = [
   [-448.4, 86, 0.62],
   [-424, 81, 0.62],
@@ -41,7 +36,6 @@ export const FORMS = { north: NORTH, south: SOUTH, east: EAST };
 export const plaza = (s, x, y, detail) => {
   const d = pen(s, frameOf(0, [0, 0])),
     up = [0, 0, 1];
-  /** A flat face with stone laid along its first edge. */
   const sheet1 = (p, n, look, tone, pane = false) => {
     const way = unit(minus(p[1], p[0])),
       rise = unit(
@@ -138,7 +132,6 @@ export const plaza = (s, x, y, detail) => {
     }
     plant(p, seed, 60);
   };
-  /** The stone or glass sides of a slope, from its edge down into the ground. */
   const side = (a, b, look, tone) => {
     const n = unit([b[1] - a[1], a[0] - b[0], 0]);
     d.face([[a[0], a[1], -2], [b[0], b[1], -2], b, a], n, look, tone, [

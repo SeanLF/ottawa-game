@@ -2,7 +2,6 @@ import type { Spot } from "../green/shrubs";
 import type { Flight } from "./flight.ts";
 import rules from "./stairs.json" with { type: "json" };
 
-/** Solarpunk: the two side walls of a stair are planted along their tops. */
 export const beds = ({ stair, cuts, rise, long }: Flight, hash: (x: number, y: number) => number): Spot[] => {
   const { every, mix } = rules.beds,
     { wide, over, least } = rules.cheek,

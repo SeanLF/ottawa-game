@@ -6,11 +6,9 @@ export interface Box {
   right: number;
   bottom: number;
 }
-/** Being beside the straight line costs more than being far along it. */
 const ASIDE = 3,
   SLACK = 2;
 const gap = (a0: number, a1: number, b0: number, b1: number): number => Math.max(b0 - a1, a0 - b1, 0);
-/** Which box a push leads to from this one, or null at the edge. Up is +1, as on a stick. */
 export const nearest = (boxes: readonly Box[], from: Box, [x, y]: Way): number | null => {
   let best: number | null = null,
     least = Infinity;
@@ -35,16 +33,13 @@ export const nearest = (boxes: readonly Box[], from: Box, [x, y]: Way): number |
 };
 const ARROWS: Record<string, Way> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] },
   LETTERS: Record<string, Way> = { KeyA: [-1, 0], KeyD: [1, 0], KeyW: [0, 1], KeyS: [0, -1] };
-/** Where a key leads in a menu: the arrows, and the keys he walks with where nobody walks. */
 export const wayOf = (
   { code, altKey, ctrlKey, metaKey }: Pick<KeyboardEvent, "code" | "altKey" | "ctrlKey" | "metaKey">,
   letters = true,
 ): Way | null => (altKey || ctrlKey || metaKey ? null : (ARROWS[code] ?? (letters ? LETTERS[code] : null) ?? null));
-/** `data-stop`: there is nothing to press, but he can stand on it, as on a message. */
 const FOCUS = "button:not(:disabled):not([tabindex='-1']), a[href], [data-stop]";
 export const stops = (all: HTMLElement): HTMLElement[] =>
   [...all.querySelectorAll<HTMLElement>(FOCUS)].filter((e) => e.offsetParent);
-/** Moves the focus inside `all` as a stick or an arrow asks. False when there is nothing to choose there. */
 export const rove = (all: HTMLElement, way: Way): boolean => {
   const list = stops(all),
     now = document.activeElement;

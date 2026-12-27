@@ -8,7 +8,6 @@ export interface Density {
   crown: number;
   corner: number;
 }
-/** One flat piece of light: a corner, its two sides, which hue, and what it is. */
 export interface Tube {
   at: Spot;
   wide: Spot;
@@ -16,7 +15,7 @@ export interface Tube {
   hue: number;
   kind: "line" | "panel" | "blade" | "tall" | "screen";
   says: number;
-  own: number /** The symbol of the shop. */;
+  own: number;
   mark?: number;
 }
 export interface Lamp {
@@ -27,7 +26,6 @@ export interface Lamp {
   much: number;
 }
 export type Spot = [x: number, y: number, z: number];
-/** How many colours signs have; the plain warm lamp comes after them. */
 export const HUES = 10;
 const HIGH = 14,
   SLOT = 24,
@@ -35,7 +33,6 @@ const HIGH = 14,
   NARROW = 4.5,
   TOWER = 20,
   FOOT = 5;
-/** What shines on the walls of a block. A wall is ax, ay, bx, by, from, to, base and which house, as the block keeps it. */
 export const tubesOf = (
   walls: ArrayLike<number>,
   may: (x: number, y: number) => boolean,
@@ -104,7 +101,6 @@ export const tubesOf = (
           continue;
         }
       }
-      /** On the busy streets the large ones stand alone: small ones between them would only be noise. */
       if (busy) continue;
       if (to > HIGH && lot < much.panel) {
         const wide = Math.min(room * 0.8, 11 + 12 * chance(lot, 1)),
@@ -137,7 +133,6 @@ export const tubesOf = (
   }
   return out;
 };
-/** The light along the foot of the walls: warm out of the ground floors, and coloured up the walls of a landmark. */
 export const frontsOf = (
   walls: ArrayLike<number>,
   may: (x: number, y: number) => boolean,
@@ -170,7 +165,6 @@ export const frontsOf = (
   }
   return out;
 };
-/** The street lamps of a block, out of the places of the pools under them. */
 export const postsOf = (pools: ArrayLike<number>, may: (x: number, y: number) => boolean): Lamp[] =>
   Array.from(
     { length: Math.floor(pools.length / 16) },
@@ -182,7 +176,6 @@ export const postsOf = (pools: ArrayLike<number>, may: (x: number, y: number) =>
       much: 0.8,
     }),
   ).filter(({ x, y }) => may(x, y));
-/** Where the light of the street comes from: every name of a shop, every blade and every panel. */
 export const lampsOf = (
   tubes: readonly Tube[],
   signs: readonly Sign[],

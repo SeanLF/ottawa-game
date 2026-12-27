@@ -60,7 +60,6 @@ const within = (o: THREE.Object3D, scene: THREE.Scene) => {
   return p === scene;
 };
 
-/** What a piece waits for by itself. For the rest, plants and houses, the loading screen counts and waits on its own. */
 const ALONE: ReadonlySet<string> = new Set(["compiling", "sending", "partners", "roofs", "batches"]);
 export const gate = (
   renderer: THREE.WebGLRenderer,
@@ -213,7 +212,6 @@ export const gate = (
     const home = homeOf(a);
     return home !== undefined && waiting.some(({ block }) => block && name(block.i, block.j) === home);
   };
-  /** The first thing a piece still waits for, or null when it can be shown. */
   const lack = ({ stage, block, root, since }: Arrival): string | null => {
     if (stage !== "ready") return stage;
     if (!partners(root).every((a) => a.stage === "ready" || a.list.some(empty))) return "partners";
@@ -463,15 +461,12 @@ export const gate = (
     open: () => opened !== null,
     admitted: (root: THREE.Object3D) => !waiting.some((a) => a.root === root),
     room,
-    /** Milliseconds for sending pictures in one frame. An aerial picture takes 3 to 9 in Safari, so once the city is open one or two are enough, and none while the view turns. */
     time: (rests: boolean) => (phase() !== "open" ? Infinity : hasty ? BRISK : rests ? 2 : 0),
     tide: () => tide,
-    /** Hides the blocks behind the player; without an eye all stand. */
     look: (eye: THREE.PerspectiveCamera | null, cast: Circle): void => {
       seen.step(up.values(), eye, cast, tide);
       fixed.step(always, eye, cast, always.length);
     },
-    /** Pieces that belong to no block, such as bridges, hide behind the player too. */
     stands: (held: Held[]): void => {
       for (const h of held) always.push({ held: [h] });
     },
@@ -484,9 +479,7 @@ export const gate = (
       return b && !b.gone ? 1 : 0;
     },
     waits: () => waiting.length,
-    /** What is still on its way within so many metres; a batch that serves the whole city counts as near. */
     coming: (within: number) => waiting.filter((a) => !a.list.some(empty) && gap(a) <= within).length,
-    /** The same pieces by name, each with what it waits for. */
     lacking: (within: number) =>
       waiting
         .filter((a) => !a.list.some(empty) && gap(a) <= within)

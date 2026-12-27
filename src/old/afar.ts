@@ -7,16 +7,10 @@ import { bridges, dug, quayed } from "./quay.ts";
 import { lines as tracks } from "./railway.ts";
 
 type Height = (x: number, y: number) => number | null;
-/** What the far ring (src/far) shows of the 1890s. The tables are those of its pieces, but in metres on the map. */
 export interface Afar {
-  /** The heights of a piece of ground with its south-west corner at x, y, one every 16 m; null where nothing was different. */ soil: (
-    x: number,
-    y: number,
-    own: Float32Array,
-    height: Height,
-  ) => Float32Array | null;
-  /** Streets and railways: two ends, half the width times 40, and the kind. */ lines: Float32Array;
-  /** Water as triangles: a corner, the kind, and nothing. */ hard: Float32Array;
+  soil: (x: number, y: number, own: Float32Array, height: Height) => Float32Array | null;
+  lines: Float32Array;
+  hard: Float32Array;
 }
 const STEP = 16,
   SPAN = 128,
@@ -27,7 +21,6 @@ const STEP = 16,
   BED = 2.3,
   WIDTHS = 40,
   PACES = 4;
-/** The grade of a railway is left out: at one height every 16 m it would come out as a row of teeth. */
 const earlier = (height: Height): Height => {
   const flat = docked(levelled(height));
   return (x, y) => {
@@ -52,7 +45,6 @@ const soil: Afar["soil"] = (x0, y0, own, height) => {
     }
   return out;
 };
-/** Beyond the town src/old/fields.ts paints the roads. */
 export const afar = ({ kept, lost }: Net): Afar => {
   const roads: Strip[] = [...kept, ...lost].filter(([ax, ay, bx, by]) => inTown((ax + bx) / 2, (ay + by) / 2)),
     over = bridges.map(({ half, line: [ax, ay, bx, by] }): Strip => [ax, ay, bx, by, half]);

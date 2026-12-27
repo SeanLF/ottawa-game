@@ -65,7 +65,6 @@ const besom = (): THREE.BufferGeometry[] => {
   );
   return [mergeGeometries([...wood, ...straw]), mergeGeometries(rings)];
 };
-/** A besom of ash and straw; he sits astride and leans down to it when he hurries. */
 export const broom = async (scene: THREE.Scene, row: Flyer): Promise<Drawer> => {
   const floor = { value: 0 },
     { me, acts } = await flying(floor),

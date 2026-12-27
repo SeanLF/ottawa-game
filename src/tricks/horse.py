@@ -25,7 +25,6 @@ def keys(t, rows):
     return np.array(rows[k][1:], float) * (1 - u) + np.array(rows[k + 1][1:], float) * u
 
 
-# seconds: how far the trunk tips, how far the hips come forward and sink, how much the fore legs fold, neck
 REAR = [
     (0, 0, 0, 0, 0, 9),
     (0.28, -5, 0.03, 0.05, 0, 16),
@@ -87,7 +86,6 @@ def rears(h, t):
     return h.cells(R, P), max(miss), {"lean": -1.0 + tip * 0.36 + 3, "head": -tip * 0.12 + 2}
 
 
-# seconds: how far the rump is up, how far the chest sinks, how much the hind legs are folded under it, how much they kick out behind, neck
 BUCK = [
     (0, 0, 0, 0, 0, 9),
     (0.2, -4, 0.04, 0, 0, 14),

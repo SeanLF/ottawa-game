@@ -10,10 +10,9 @@ export interface Rise {
 }
 export interface Leg {
   x: number;
-  y: number /** Whether the escalator there goes up or down, null for the place itself. */;
+  y: number;
   up: boolean | null;
 }
-/** Where he goes next to get there: the place itself on the same floor, otherwise the foot or the head of the escalator on the shortest way. */
 export const leads = (from: At, to: At, rises: readonly Rise[]): Leg => {
   const way = (at: At, left: readonly Rise[]): Leg & { far: number } => {
     if (at.level === to.level) return { far: Math.hypot(to.x - at.x, to.y - at.y), x: to.x, y: to.y, up: null };

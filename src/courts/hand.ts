@@ -29,7 +29,6 @@ const BACK: [number, Pose][] = [
   [0.72, pose(v(0.42, -0.08, -0.55), v(0.6, 0.72, -0.3), v(-0.6, 0.1, 0.6))],
   [1, REST],
 ];
-/** The racket of the person at the keys, in the lower right of the view. A swing meets the ball at the moment it was told. */
 export const hand = (scene: THREE.Scene, shapes: Record<string, THREE.BufferGeometry>, look: THREE.Material) => {
   const mesh = new THREE.Mesh(shapes.tennis, look),
     at = v(0, 0, 0),

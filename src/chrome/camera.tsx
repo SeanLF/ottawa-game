@@ -6,9 +6,7 @@ import { world } from "../core/world";
 import { Act } from "./act";
 import { useFrame, useView } from "./view";
 
-/** Milliseconds that the way out stays after the last press, so that it is not in his picture. */
 const STAYS = 5000;
-/** With the camera in his hand everything else is gone from the screen. So this says how it comes back, at first and whenever he presses something. It stands beside the rest, which is hidden as a whole. */
 export const Camera = () => {
   const on = useSyncExternalStore(world.on, () => world.get().camera) === "photo",
     sheet = useView("sheet"),

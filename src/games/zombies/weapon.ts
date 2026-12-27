@@ -8,28 +8,25 @@ import { EDGED, endsOf, gleams, SHINES } from "../../melee/edge.ts";
 import { made, metal as steel } from "./made.ts";
 import { recorded } from "./bearer";
 
-/** How he holds it: `kick` is 1 at the top of a kick and falls a little below 0 on its way back, `twist` the same to the side. */
 export interface Look {
-  aim: number /** Seconds since the last shot. */;
+  aim: number;
   since: number;
   kick: number;
-  twist?: number /** 1 when he runs with the weapon down. */;
-  low?: number /** He rides, and has one hand for it. */;
+  twist?: number;
+  low?: number;
   one?: boolean;
   step: number;
   go: number;
 }
 const OUT = new THREE.Vector3(-0.85, 0.75, -0.3).normalize(),
   FLASH = 0.055,
-  /** While he loads it he turns up his arms from the shoulders, so that he sees his hands at work, in radians. */ RAISES =
-    { short: 0.3, long: 0.62 },
+  RAISES = { short: 0.3, long: 0.62 },
   SHOULDERS = new THREE.Vector3(0, -0.2, 0.06),
   ACROSS = new THREE.Vector3(1, 0, 0),
-  /** Until he aims the pouch is drawn only so much less. */ SLACK = 0.45,
+  SLACK = 0.45,
   PUMPED: ReadonlySet<GunId> = new Set(["shotgun", "seeder"]),
   DAY = new THREE.Color(1, 1, 1),
   NIGHT = new THREE.Color(0.34, 0.5, 0.78);
-/** The parts that move at a shot are marked in the model, see made.ts, so one mesh is enough. A gun from the pack has only one that slides, and one material for all of it. */
 export const moving = (
   m: THREE.MeshStandardMaterial,
   back: THREE.IUniform<number>,
@@ -188,7 +185,6 @@ export const weapon = async (scene: THREE.Scene, id: GunId) => {
       return into.copy(spot).applyMatrix4(from.matrixWorld);
     },
     muzzle = (into: THREE.Vector3): THREE.Vector3 => on(MUZZLE, into);
-  /** Where an empty shell comes out, and which way it goes. */
   const port = (into: THREE.Vector3, out: THREE.Vector3): void => {
     on(PORT, into);
     out.copy(OUT).transformDirection((gun.visible ? gun : far).matrixWorld);
@@ -246,7 +242,6 @@ export const weapon = async (scene: THREE.Scene, id: GunId) => {
     },
   };
 };
-/** A burst as a camera catches it: a white core, torn tongues round it, orange at the edge. */
 const burst = (): THREE.DataTexture => {
   const N = 96,
     data = new Uint8Array(N * N * 4).fill(255),

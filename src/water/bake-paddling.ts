@@ -6,7 +6,6 @@ import { cell } from "../people/pose.ts";
 import { paddler, sizeOf } from "./paddling.ts";
 import { boats, frames, lessonOf, sizes, strokeAt, tools } from "./stroke.ts";
 
-/** Bakes everybody who paddles: `node src/water/bake-paddling.ts <folk folder> <where to write>`. His own rows go through every act; the crews of others only stroke. */
 const [folk, out] = process.argv.slice(2),
   HIS = "me-paddle-2",
   CREWS = "paddle-2",

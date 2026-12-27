@@ -288,7 +288,6 @@ const along = (t: number[], k: number): [number, number] => {
 const alike = ([a, b]: [number, number], [c, d]: [number, number]): boolean => a * c + b * d > ALIKE;
 const close = (m: Mover, o: Mover): number =>
   ((m.wide + o.wide) / 2) * (Math.min(m.wide, o.wide) < SLIM ? BESIDE : PAIR);
-/** How much two traces run the same way, 1 for the same direction; asked for hundreds of pairs a frame, so without lists. */
 const agree = (a: number[], k: number, b: number[], j: number): number => {
   const p = Math.min(k, a.length - 6),
     q = Math.min(j, b.length - 6),
@@ -458,7 +457,6 @@ interface Call {
   off: number;
   open: boolean;
 }
-/** Calls and lists of the last frame, filled again in the next: this runs for every car in every frame. */
 const pool: Call[] = [],
   fresh: Call[] = [],
   claims: Call[] = [],

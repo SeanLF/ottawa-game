@@ -7,7 +7,6 @@ export interface Lane {
 }
 const [NEAR, GONE] = rules.near,
   f = (v: number) => v.toFixed(3);
-/** The carriageways of highways, their ramps and the main roads: rows of /drives with a rank of `rules.rank` or more. Those have a paved shoulder, a street of the neighbourhood has none. */
 export const mains = (ways: number[][]): Lane[] =>
   ways
     .filter((w) => w[6] >= rules.rank)
@@ -17,7 +16,6 @@ export const mains = (ways: number[][]): Lane[] =>
         ys = at.filter((_, k) => k % 2 === 1);
       return { at, half: (w[2] * w[4]) / 2, box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] };
     });
-/** How much each point of a block's grid belongs to the sides of a main road, from 0 to 1. */
 export const sideOf = (lanes: Lane[], x0: number, y0: number, n: number, step: number): Float32Array => {
   const out = new Float32Array(n * n),
     long = (n - 1) * step;
@@ -51,5 +49,4 @@ export const sideOf = (lanes: Lane[], x0: number, y0: number, n: number, step: n
 };
 export const shoulderHead = "attribute float beside; varying float vBeside;",
   shoulderBody = "vBeside = beside;";
-/** Bare ground beside a main road is its asphalt shoulder: no grass, no pavement near, no yard of a house. */
 export const shoulder = `float hard = vBeside * smoothstep(-${f(rules.wide[1])}, -${f(rules.wide[0])}, lane1 + wob * 0.6) * (1.0 - road) * (1.0 - green) * (1.0 - smoothstep(-${f(rules.walk[1])}, -${f(rules.walk[0])}, side1)) * (1.0 - smoothstep(-0.05, 0.05, (m.g - 0.502) * 15.94));`;

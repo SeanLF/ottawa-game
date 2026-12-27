@@ -5,7 +5,6 @@ import { rooms } from "../design/rooms.glsl.ts";
 import { sky } from "../buildings/facade.glsl.ts";
 import { solid } from "../parts/skin";
 
-/** In Solarpunk the house sinks away while the timber house of the same place grows. home: its middle and its base. */
 const HEAD = "attribute vec3 home;",
   GO =
     "float gone1 = dreamAt(home.xy); transformed.y = mix(position.y, home.z - 3.0, gone1); if (gone1 > 0.98) transformed = vec3(0.0, -900.0, 0.0);";

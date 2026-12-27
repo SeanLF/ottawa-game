@@ -16,22 +16,17 @@ import numbers from "./numbers.json" with { type: "json" };
 import { DOLL, type Engine } from "./groups.ts";
 import { buoys, type Dips, type Level } from "./water.ts";
 
-/** `falls` as long as the physics moves him, and `lies` when he has come to rest: then he is told of once more and forgotten. */
 export const STATES = ["falls", "lies"] as const;
 type State = (typeof STATES)[number];
 export interface Start {
   sort: Sort;
-  root: Root /** His bones now, twelve numbers each. */;
-  cells: ArrayLike<number> /** His own speed, in scene metres a second. */;
-  speed: readonly [
-    number,
-    number,
-    number,
-  ] /** What threw him without touching him: from where, and how fast that makes him. */;
+  root: Root;
+  cells: ArrayLike<number>;
+  speed: readonly [number, number, number];
   burst?: {
     from: readonly [number, number, number];
     push: number;
-  } /** Something light that met him: how fast that makes him as a whole, and how high over his feet it met him. */;
+  };
   blow?: { way: readonly [number, number, number]; high: number };
 }
 interface Cone {
@@ -47,11 +42,11 @@ export interface Doll {
   root: Root;
   state: State;
   age: number;
-  still: number /** How fast he was at first. */;
+  still: number;
   first: number;
   pieces: Placed[];
   bodies: Rapier.RigidBody[];
-  cones: Cone[] /** Where water lifts each piece, once he is in it, and for how many seconds he has been. */;
+  cones: Cone[];
   dips: Dips[];
   wet: number;
 }
@@ -59,7 +54,7 @@ const own = numbers.dolls,
   AHEAD = new Vector3(0, 0, 1),
   UP = new Vector3(0, 1, 0),
   ROUND = 0.04,
-  /** How far behind the feet of somebody on his back his chest is, as the rules of the city count. */ CHEST = 0.9,
+  CHEST = 0.9,
   LIFTS = 0.3,
   LEAST = 0.3,
   NARROW = 0.4,
@@ -73,14 +68,12 @@ const v = new Vector3(),
   rel = new Quaternion(),
   axis = new Vector3(),
   spin = new Vector3();
-/** How much of a blow each piece takes: most where it met him, and the whole man takes all of it. */
 export const struckAt = (highs: readonly number[], at: number): number[] => {
   const takes = highs.map((h) => LEAST + Math.exp(-(((h - at) / NARROW) ** 2))),
     all = LIMBS.reduce((n, l) => n + PIECES[l].heavy, 0),
     mean = LIMBS.reduce((n, l, i) => n + PIECES[l].heavy * takes[i], 0) / all;
   return takes.map((n) => n / mean);
 };
-/** People who fall, each made of eleven stiff pieces. `floor` is the height of the ground at a spot, or null where nobody knows it. */
 export const dolls = (
   R: Engine,
   world: Rapier.World,
@@ -88,8 +81,7 @@ export const dolls = (
   water: Level = () => null,
 ) => {
   const all = new Map<number, Doll>(),
-    /** What the city calls the ground: the water where there is any. */ top = (x: number, z: number): number | null =>
-      water(x, z) ?? floor(x, z);
+    top = (x: number, z: number): number | null => water(x, z) ?? floor(x, z);
   const shapes = (f: Frame, i: number, size: number, k: number): Rapier.ColliderDesc[] => {
     const limb = LIMBS[i],
       { boxes = [], rods = [], heavy } = PIECES[limb],
@@ -219,7 +211,6 @@ export const dolls = (
       wet: 0,
     });
   };
-  /** What muscles and joints allow: at first he keeps his pose, then only the end of what a joint can do pushes back. */
   const holds = ({ bodies, cones, age }: Doll, dt: number): void => {
     const tone = Math.exp(-age / own.tone);
     for (const { of, on, room, heavy, first } of cones)
@@ -247,7 +238,6 @@ export const dolls = (
         bodies[on].applyTorqueImpulse(axis.negate(), true);
       }
   };
-  /** A chest full of air carries the rest of him, who weighs about as much as water. */
   const floats = (d: Doll, dt: number): void => {
     const p = d.pieces[0].at,
       level = water(p.x, p.z);
@@ -275,7 +265,6 @@ export const dolls = (
     });
     if (wet > 1) d.wet += dt;
   };
-  /** Nothing of him goes under the street, however hard it was hit. */
   const lifts = ({ bodies, size, root }: Doll): void => {
     for (const [i, body] of bodies.entries()) {
       const p = body.worldCom(),
@@ -288,7 +277,6 @@ export const dolls = (
       if (fast.y < 0) body.setLinvel({ x: fast.x, y: 0, z: fast.z }, true);
     }
   };
-  /** The spot that the rules of the city take for somebody who lies on his back there: his feet, and his face away from his head. */
   const laid = (d: Doll): void => {
     const f = frame(d.sort),
       hips = d.pieces[0].at,
@@ -335,7 +323,6 @@ export const dolls = (
         body.setTranslation(at, true);
       });
     },
-    /** `hits` is how fast the fastest ride near him drives: no arm or leg gets much faster than what threw him, but for what the fall adds. */
     after: (dt: number, hits = 0): void => {
       for (const d of all.values()) {
         d.age += dt;
@@ -368,14 +355,12 @@ export const dolls = (
         d.state = "lies";
       }
     },
-    /** Whoever lies still has been told of, and is the page's from now on. */
     clears: (): void => {
       for (const [slot, d] of all) if (d.state === "lies") drop(slot);
     },
     write: (d: Doll, out: Float32Array, from: number): void => {
       cellsOf(d.sort, d.pieces, d.root, out, from);
     },
-    /** The fastest of his pieces, for how small the steps have to be. */
     fastest: (): number => {
       let most = 0;
       for (const d of all.values())

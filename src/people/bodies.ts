@@ -75,12 +75,12 @@ type Coats = Record<string, { skull: [number, number, number] }>;
 interface Look {
   shines: () => THREE.InstancedMesh;
   glow: THREE.InstancedMesh | null;
-  near: THREE.InstancedMesh /** The fine face, for whoever stands close. */;
+  near: THREE.InstancedMesh;
   fine: THREE.InstancedMesh | null;
   far: THREE.InstancedMesh;
-  shade: THREE.InstancedMesh /** Which clothes it has on. */;
+  shade: THREE.InstancedMesh;
   worn: string | null;
-  cut: { value: number } /** What its face shows from close by. */;
+  cut: { value: number };
   head: Head | null;
   skull: THREE.Vector3;
   neck: THREE.Vector3;
@@ -92,12 +92,11 @@ export interface Kind {
   acts: Record<string, [first: number, count: number, fps: number, speed: number]>;
   tall: number;
   body?: string;
-  suit?: string /** His own sheet, when it is not that of the body. */;
+  suit?: string;
   sheet?: string;
-  beast?: true /** It has a plainer shape for far away. */;
+  beast?: true;
   far?: boolean;
 }
-/** Empty pose rows on loan, for bodies that no recording moves. `now` gives the bones of an act at a time, twelve numbers for each bone. */
 interface Loan {
   sort: (kind: number) => string | null;
   take: (kind: number) => number | null;
@@ -120,10 +119,8 @@ float twist(float b) { return b < 5.5 ? 0.0 : b < 6.5 ? 0.3 : b < 7.5 ? 0.6 : b 
 mat4 turned(float b, float row, vec3 at) { mat4 m = boneAt(b, row); float a = look * twist(b); if (a == 0.0) return m; float c = cos(a), s = sin(a); return mat4(c, 0.0, -s, 0.0, 0.0, 1.0, 0.0, 0.0, s, 0.0, c, 0.0, at.x - c * at.x - s * at.z, 0.0, at.z + s * at.x - c * at.z, 1.0) * m; }
 mat4 poseAt(float row) { vec3 at = look == 0.0 ? vec3(0.0) : (boneAt(8.0, row) * vec4(uNeck, 1.0)).xyz; return turned(joints.x, row, at) * shares.x + turned(joints.y, row, at) * shares.y + turned(joints.z, row, at) * shares.z; }
 mat4 posed() { look = (fract(wear.w) - 0.5) * ${(MOST / 0.45).toFixed(4)}; if (abs(look) < 0.01) look = 0.0; float f = uT * act.z + act.w, i = floor(f); return poseAt(act.x + mod(i, act.y)) * (1.0 - f + i) + poseAt(act.x + mod(i + 1.0, act.y)) * (f - i); }`;
-/** Animals and people go over from one gait to the next: `prior` is the act it comes from, the frame it is at, and how much of it is left. */
 const GAITED = `attribute vec4 prior;
 mat4 gaited(mat4 now) { if (prior.w < 0.004) return now; float i = floor(prior.z), t = prior.z - i; return now * (1.0 - prior.w) + (poseAt(prior.x + mod(i, prior.y)) * (1.0 - t) + poseAt(prior.x + mod(i + 1.0, prior.y)) * t) * prior.w; }`;
-/** A long skirt: its back follows the shins, and when somebody sits it lies over the knees and falls before the shins. */
 const SKIRT = `float laps = 0.0;
 mat4 limb(float b, float a, float c, float t) { mat4 now = boneAt(b, a) * (1.0 - t) + boneAt(b, c) * t; return prior.w < 0.004 ? now : now * (1.0 - prior.w) + boneAt(b, prior.x + mod(floor(prior.z), prior.y)) * prior.w; }
 mat4 draped(mat4 had) {
@@ -134,7 +131,6 @@ mat4 draped(mat4 had) {
   float back = 0.6 * smoothstep(0.2, 0.75, puff) * smoothstep(-0.02, 0.2, -position.z) * (1.0 - laps);
   return had * (1.0 - laps - back) + (puff > 0.5 ? low : left * side + right * (1.0 - side)) * laps + low * back;
 }`;
-/** Under the roof of a bus neither the sun nor the lamps of the street reach him. Eyes keep a glint of the windows. */
 const ROOFED = `if (dot(vAboard, vAboard) > 0.5) {
   vec3 out1 = inverseTransformDirection(normal, viewMatrix), side1 = cross(vec3(0.0, 1.0, 0.0), vAboard); float open1 = 1.0, glint1 = 0.0;
   #ifdef FINE
@@ -328,7 +324,6 @@ const bodies = (
       }),
     );
   };
-  /** So many rows for each grown skeleton. One that nobody writes any more stays as it is and costs nothing. */
   const lend = async (count: number): Promise<Loan> => {
     const lots = new Map<string, { table: { value: THREE.DataTexture }; free: number[]; wide: number }>();
     for (const k of all) {
@@ -460,7 +455,6 @@ const bodies = (
       scene.add(mesh);
       return mesh;
     };
-    /** The same body once more, bright and through every wall, for whoever may see that. It is made when somebody first asks. */
     const shines = () => {
       const glows = many(
         away,
@@ -493,12 +487,10 @@ const bodies = (
       far = many(away, body),
       shade = many(away, dark),
       all = whole(scene);
-    // made ready beside the game: every cut has a program of its own, and the first of its wearers would stop it for a moment
     if (all) await onChip()?.compileAsync(near, ahead, all);
     looks[k] = { fine: null, near, far, shade, shines, glow: null, worn, cut, head, skull, neck };
     await change(k);
   };
-  /** The fine face of somebody, the first time that he is close: one more mesh with the same bodies in it. */
   const faces = new Set<number>(),
     faced1 = (k: number, look: Look, head: Head): void => {
       if (faces.has(k)) return;
@@ -536,7 +528,6 @@ const bodies = (
           mesh.receiveShadow = true;
           mesh.count = 0;
           scene.add(mesh);
-          // made ready beside the game, or the first face that comes close stops it for a moment
           return Promise.resolve(onChip()?.compileAsync(mesh, ahead, whole(scene))).then(() => {
             look.fine = mesh;
           });
@@ -547,10 +538,7 @@ const bodies = (
     };
   weather();
   const dressing = new Map<number, Promise<void>>(),
-    /** When whoever did not come is asked for again: a phone loses its network for a moment. */ failed = new Map<
-      number,
-      number
-    >();
+    failed = new Map<number, number>();
   const fit = (k: number): Promise<void> => {
     if (looks[k]) return Promise.resolve();
     const waiting = dressing.get(k);
@@ -574,7 +562,6 @@ const bodies = (
     });
     return true;
   };
-  // The standalone model previews still paint the full catalogue.
   if (!document.getElementById("cover"))
     all.forEach(({ id }, k) => {
       setTimeout(() => {
@@ -593,7 +580,6 @@ const bodies = (
     at = new THREE.Vector3(),
     size = new THREE.Vector3(),
     up = new THREE.Vector3(0, 1, 0);
-  /** So many fine faces at once, those nearest to him: how far the last of them was in the frame before. */
   const close: number[] = [],
     mood: Mood = { lids: 0, mouth: 0, jaw: 0, round: 0, brow: 0, aside: 0, up: 0 },
     met: Met = { far: 0, aside: 0, up: 0 };
@@ -631,7 +617,6 @@ const bodies = (
       worn.set(key, known);
       return known;
     };
-  /** An act is its first frame, its length, its frames a second and where it begins. It may add the act it comes from: first frame, length, the frame it is at, and the share that is left of it. */
   const add = (
     m: THREE.InstancedMesh,
     at4: THREE.Matrix4,
@@ -669,8 +654,8 @@ const bodies = (
     swims: Wear | null = null,
     shaded = true,
     grey = false,
-    /** How far the pose itself turns the head to the left. */ turned = 0,
-    /** From close by too he is drawn as across the street, for there are finer ones before him. */ plain = false,
+    turned = 0,
+    plain = false,
   ) => {
     const look = looks[kind],
       ex = x - me.x,
@@ -723,7 +708,6 @@ const bodies = (
     if (shaded && far < 70) add(look.shade, at4, act, coat, accent, leather, extra);
     return mesh.count > before && (all[kind].suit || look.worn) ? CUTS[look.cut.value] : undefined;
   };
-  /** Shown through the walls, however far. */
   const shine = (
     kind: number,
     at4: THREE.Matrix4,
@@ -733,7 +717,6 @@ const bodies = (
     const look = looks[kind];
     if (look) add((look.glow ??= look.shines()), at4, act, coat, accent, leather, packedLook(pieces, 0));
   };
-  /** Where a bone has moved the body to, between two frames. */
   const bone = (kind: number, which: number, act: ArrayLike<number>, to: THREE.Matrix4): THREE.Matrix4 | null => {
     const { bones } = all[kind],
       poses = still.get(sort(own(all[kind]))),
@@ -760,12 +743,11 @@ const bodies = (
         now = bone(kind, which, act, joint);
       return now && to.set(x, y, z).applyMatrix4(now);
     };
-  /** One of our bodies in a uniform or in a coat of a given colour. It keeps the face, the movements and the skin of that body, and never changes with the weather. */
   const hire = async (
     body: string,
     suit: string,
     coat?: { cut: string; wear: Wear; sheet?: string },
-    /** Another trade in the same model has a name of its own. */ as = suit,
+    as = suit,
   ): Promise<string> => {
     const id = `${body}-${as}`,
       base = all.find((k) => k.id === body);
@@ -778,7 +760,6 @@ const bodies = (
     await fit(k);
     return id;
   };
-  /** An animal somebody rides: drawn like a person, with the movements in its own file. */
   const beast = async (id: string): Promise<number> => {
     const known = all.findIndex((k) => k.id === id);
     if (known >= 0) return known;
@@ -803,18 +784,13 @@ const bodies = (
     grown: grown.length,
     seats,
     perched: moves.perched,
-    /** The joint of the head, and how the skull lies on it. */ neck: (
-      kind: number,
-    ): readonly [number, number, number] | undefined => moves.necks[own(all[kind])],
+    neck: (kind: number): readonly [number, number, number] | undefined => moves.necks[own(all[kind])],
     skull: (kind: number): Seat["skull"] | undefined => seats.people[own(all[kind])]?.skull,
     learn,
     lend,
-    /** Whether a body has come and can be drawn. */ there: (kind: number): boolean => Boolean(looks[kind]),
-    /** More poses for the skeleton of this body, and the row where they begin. */ adds: (
-      name: string,
-      kind: number,
-      rows: ArrayBuffer,
-    ): Promise<number> => longer(name, all[kind], () => Promise.resolve(rows)),
+    there: (kind: number): boolean => Boolean(looks[kind]),
+    adds: (name: string, kind: number, rows: ArrayBuffer): Promise<number> =>
+      longer(name, all[kind], () => Promise.resolve(rows)),
     begin,
     set,
     shine,

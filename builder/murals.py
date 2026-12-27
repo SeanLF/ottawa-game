@@ -259,7 +259,7 @@ old.DRAWINGS |= {"tulips": (tulips, "#f6dca6"), "heron": (heron, "#cfe0d2")}
 def main(out):
     out = pathlib.Path(out)
     pictures = {}
-    del old.DRAWINGS["eel"]  # its rings of lines could pass for an Indigenous pattern, and we do not make those up
+    del old.DRAWINGS["eel"]
     for name, (draw, ground) in old.DRAWINGS.items():
         for shape, ratio in SHAPES.items():
             metres = [HIGH * ratio, HIGH] if ratio < 1 else [HIGH * 1.1, HIGH * 1.1 / ratio]

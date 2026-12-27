@@ -10,7 +10,6 @@ import atlas from "./atlas.json";
 import guard from "./security.json";
 import { catalogue, guarded, frontage, type Ground } from "./rules.ts";
 
-/** `more`: flags with a place of their own, such as those of the fire stations. */
 export const embassies = async (
   scene: THREE.Scene,
   land: Ground,
@@ -70,7 +69,6 @@ export const embassies = async (
       count,
     ),
     flags = new THREE.InstancedMesh(cloth, material, count);
-  // No shadow passes: exactly one draw for each batch.
   poles.frustumCulled = flags.frustumCulled = false;
   scene.add(poles, flags);
   const bollards = new THREE.InstancedMesh(
@@ -107,7 +105,6 @@ export const embassies = async (
       const p = frontage(e, land, kerb);
       if (p && Math.hypot(p.x - me.x, p.y - me.y) <= 400) raise(p);
       if (e.country !== row.country) continue;
-      // Sussex frontage only; NCC documents perimeter bollards, not invented security at every mission.
       for (const p of guarded(row, land, kerb)) {
         if (made.has(p.id)) continue;
         made.add(p.id);

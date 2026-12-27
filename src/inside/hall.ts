@@ -38,12 +38,11 @@ import { surroundings } from "./surroundings";
 import { swings } from "./swing";
 import { walkersNear } from "./walkers";
 
-/** Where a walker needs floor: under him, and beside a drop also an arm away. */
 const HERE = [[0, 0]],
   ROUND = [...HERE, [0.35, 0], [-0.35, 0], [0, 0.35], [0, -0.35]];
 const BITE = 3,
   FIRST = 22,
-  /** Milliseconds that all of it takes on a slow day until the doors can open. */ WORK = 700,
+  WORK = 700,
   PATIENCE = 600,
   DENSE = 5,
   BODY = 0.27,
@@ -52,7 +51,7 @@ const BITE = 3,
   BRIGHT = 1.7,
   SKY = 1.7,
   SUN = 1.15,
-  /** How much darker a room high over the city is at night, so that one sees the lights outside. */ DIM = 0.86,
+  DIM = 0.86,
   ORDER: Stuff[] = [
     "stone",
     "vault",
@@ -75,7 +74,6 @@ interface Crowd {
   folk: Folk;
   people: Folk["people"];
 }
-/** Which colour of a look each stuff takes. The carpet has its own drawing for every colour. */
 const TONE: Partial<Record<Stuff, keyof Omit<Look, "warm" | "carpet">>> = {
   stone: "stone",
   vault: "vault",
@@ -108,7 +106,6 @@ const paints = (clad: Stage["clad"]) => {
     frost: plain({ transparent: true, opacity: 0.5, roughness: 0.2 }),
   } satisfies Record<Stuff, THREE.MeshStandardMaterial | THREE.MeshBasicMaterial>;
 };
-/** Draws the surfaces of its materials, one after the other. */
 const surfaced = function* (m: ReturnType<typeof paints>, clad: Stage["clad"]): Work {
   const all: [THREE.MeshStandardMaterial, Drawn][] = [
     [m.stone, clad?.stone ?? "stone"],
@@ -124,7 +121,6 @@ const surfaced = function* (m: ReturnType<typeof paints>, clad: Stage["clad"]): 
     yield "more";
   }
 };
-/** One hall of the city that he can walk into, built from its data when he comes near. It answers everything that the Rideau Centre answers. */
 export const hall = (
   h: Stage,
   {
@@ -145,9 +141,7 @@ export const hall = (
     street: Street;
   },
 ): Inside & {
-  /** Builds it now, with so many milliseconds of this frame, whether he comes to its door or not. */ begin: (
-    ms?: number,
-  ) => void;
+  begin: (ms?: number) => void;
   drop: () => void;
 } => {
   const things = laidOf(h),
@@ -175,7 +169,7 @@ export const hall = (
     gone = false,
     stirred = false,
     standers: Public | null = null,
-    /** Those in the shops of its outside. */ fronts: Public | null = null,
+    fronts: Public | null = null,
     stands: Standing | null = null,
     front: Standing | null = null;
   const views = viewsOf(h);
@@ -326,7 +320,6 @@ export const hall = (
       yield* prep.into(green)(group);
     }
   };
-  /** The floors that one sees together, as one thing in the scene. */
   const built = function* (part: Stage): Work {
     const kit = Object.fromEntries(ORDER.map((k) => [k, new Mason()])) as Kit,
       own = things.filter((t) => part.levels.some((l) => l.level === t.level)),
@@ -369,7 +362,6 @@ export const hall = (
     if (next && part.levels.some((l) => l.level === h.departures[0].level)) inner.add(next.group);
     yield* prep.into(part.levels.some((l) => l.clear !== undefined) ? high : all)(inner);
   };
-  /** Those who stand before its door are seen from the street, so they come first. */
   const before = function* (): Work {
     yield* wait([
       visitors(
@@ -475,7 +467,6 @@ export const hall = (
     document.body.dataset[`hall_${h.id}`] = `${Math.round(performance.now())}`;
     yield* plants();
   };
-  /** The colours of its city. */
   const dye = function* (): Work {
     const { look } = h;
     for (const k of ORDER) {
@@ -600,7 +591,6 @@ export const hall = (
       if (layers().people) standers?.step(dt, me.x, me.y, z, full(world.get().hour, world.get().month));
       for (const c of crowds) if (h.decks.length || Math.abs(c.level - story(z).level) < 2) c.folk.step(dt);
     },
-    /** Takes it out of the city again, when he is far from it. */
     drop: () => {
       gone = true;
       lift?.drop();

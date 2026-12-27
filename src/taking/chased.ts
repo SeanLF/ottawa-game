@@ -10,7 +10,6 @@ import { ahead, along, bends, fits, goes, paceOf } from "./pilot.ts";
 import { begun, type Chase, type City, type Him, pursued, type Rules, rules } from "./pursuit.ts";
 import { follows, type Looks, NONE, notices, pace, type Search } from "./search.ts";
 
-/** A town for the tests: straight streets of two lanes, 90 by 120 metres apart, with houses from the sidewalk on. */
 const TOWN = { wide: 90, long: 120, many: 14, half: 8 };
 export const town = () => {
   const { wide, long, many } = TOWN,
@@ -29,14 +28,13 @@ export const town = () => {
   return { lanes, solid };
 };
 export interface Driver {
-  /** He turns at every such crossing. */ turns: number /** The share of his grip that he uses, and how fast he goes at most. */;
+  turns: number;
   care: number;
-  top: number /** Out of sight for so many seconds he stops, leaves the car and goes into a house. */;
+  top: number;
   hides?: number;
 }
-const /** Seconds from the car to the door. */ DOOR = 2.5;
+const DOOR = 2.5;
 const FAR_OFF: Rules = { ...rules, near: { ...rules.near, places: [] } };
-/** Somebody drives through the town with the car model of the game and takes the corners the way `driver` says. It tells how long the police needed to lose him, or null when he was caught or they were still there. */
 export const flees = (
   leaves: number,
   driver: Driver,
@@ -90,7 +88,6 @@ export const flees = (
     looks: Looks = { ride: "red", suit: null },
     stops = 0,
     sight = 0;
-  /** The next corners of his way, in the lane on his right. */
   const more = (): void => {
     const way: number[] = [him.x, him.y];
     for (let n = 0; n < 6; n += 1) {

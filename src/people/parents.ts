@@ -3,7 +3,6 @@ import { type Hold } from "./holds.ts";
 import { type Body, type Pose, rig } from "./pose.ts";
 import { facing } from "./stance.ts";
 
-/** A small child on somebody's shoulders. The one below walks and stands as always, with both hands at the child's ankles. */
 export const BELOW: Record<string, Hold> = Object.fromEntries(
   (["walk", "stand"] as const).map((base) => [
     base === "walk" ? "shoulders" : "shoulders-stand",
@@ -26,10 +25,8 @@ export const BELOW: Record<string, Hold> = Object.fromEntries(
   ]),
 );
 export const ABOVE = { high: { frames: 32, fps: 7, speed: 0 } } as const;
-/** The bones that carry a child and a pair of headphones, as they are counted in the tables of the movements. */
 export const CHEST = 5,
   HEAD = 8;
-/** Where the child sits, from the joint of the head below it, and how big such a child is beside the one who carries it. */
 export const SEAT = [0, -0.06, -0.125] as const,
   SMALL = 0.66;
 const SIDES = [
@@ -37,7 +34,6 @@ const SIDES = [
     ["r", -1],
   ] as const,
   v = (x: number, y: number, z: number) => new Vector3(x, y, z);
-/** Its seat is the origin: the thighs go round the neck, the shins hang down before the chest, the hands are on the hair of the one below. */
 export const rider = (body: Body) => {
   const { of, rest, leg, foot, start, grip } = rig(body),
     size = (leg("l")[0] + leg("l")[1]) / 0.69,

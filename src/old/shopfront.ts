@@ -1,7 +1,6 @@
 import { type Hole, reveal } from "../houses/opening.ts";
 import { box, dim, dyed, flat, type Frame, pane, rect, type Sink, type Tone } from "../houses/sink.ts";
 
-/** Where a shop front stands: from u0 to u1 along the wall, its foot, the top of its glass, and what is behind it. `fine` is seen from near. */
 export interface Front {
   u0: number;
   u1: number;
@@ -24,7 +23,6 @@ const DEEP = 0.22,
   STEP = 0.1,
   WIDE = 4.1,
   LEAST = 0.3;
-/** The same wall turned: a frame whose way along runs from (u, d) of another frame towards (u + eu, d + ed). */
 const turned = (f: Frame, u: number, d: number, eu: number, ed: number): Frame => {
   const l = Math.hypot(eu, ed),
     a = eu / l,
@@ -37,7 +35,6 @@ const turned = (f: Frame, u: number, d: number, eu: number, ed: number): Frame =
     dy: f.dy * a - f.dx * b,
   };
 };
-/** Glass on a panelled base: panes about 80 cm wide between slim posts, and over them a row of small ones. `at` is how deep its glass sits, `out` how far its base stands out. */
 const glazed = (
   s: Sink,
   f: Frame,
@@ -92,7 +89,6 @@ const glazed = (
     box(s, f, u0 + edge + 0.05, u1 - edge - 0.05, g + 0.19, low - 0.14, out, out + 0.018, dim(own, 1.1));
   }
 };
-/** A door with glass over its panel, and a light over the door. */
 const doorway = (
   s: Sink,
   f: Frame,
@@ -137,7 +133,6 @@ const doorway = (
   rect(s, f, (a + b) / 2 - 0.01, (a + b) / 2 + 0.01, mid, top - 0.13, z - 0.01, leaf);
   box(s, f, b - 0.1, b - 0.05, g + 0.96, g + 1.02, z, z + 0.07, dyed("#a88a4a", "metal"));
 };
-/** A front as carpenters built it: two windows and a door set back between them, or in a narrow house one window and the door beside it. What is cut out of the wall behind is noted in `cuts`. */
 export const shopfront = (s: Sink, f: Frame, own: Tone, front: Front): void => {
   const { u0, u1, foot: g, high, fine, door } = front,
     wide = u1 - u0,
@@ -199,7 +194,6 @@ export const shopfront = (s: Sink, f: Frame, own: Tone, front: Front): void => {
   }
   doorway(s, f, d0, d1, back, own, front);
 };
-/** The wooden pillar at an end of a front, with its foot and its head. */
 export const pillar = (s: Sink, f: Frame, a: number, b: number, g: number, high: number, own: Tone): void => {
   box(s, f, a, b, g, high + 0.02, 0, 0.06, own);
   box(s, f, a - 0.02, b + 0.02, g, g + 0.34, 0, 0.1, dim(own, 0.85));

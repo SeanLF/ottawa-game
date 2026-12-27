@@ -9,7 +9,6 @@ import { table } from "./posts.ts";
 import { begun, type City, type Him, pursued, rules } from "./pursuit.ts";
 import { armoured, carries } from "./squad.ts";
 
-/** Somebody drives straight on for some seconds and then stops: how often the van came, who got out of it and how far from him, and how fast he was then. */
 const stops = (leaves: number, drives: number, also: Partial<Him> = {}, over: Partial<City> = {}) => {
   const { lanes, solid } = town(),
     him: Him = {

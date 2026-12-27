@@ -2,12 +2,10 @@ import type { Through } from "../through/open.ts";
 import { type Blueprint, type Box, cornersOf, doorsOf, placed } from "./blueprint.ts";
 import type { Point } from "./plan.ts";
 
-/** What a hall knows better than the map about the way that leads through its house: the room before its door, the pillars and the walls. */
 export type Porch = Omit<Through, "ways" | "kind" | "whole" | "roof">;
 const DOWN = 0.5,
-  /** How far outside the house nobody meets its wall. */ OUT = 1.2,
-  /** The wall with the door keeps its own ground. */ WALL = 0.05;
-/** The room under a house from which one comes to its door, in the form of the ways that lead through houses. */
+  OUT = 1.2,
+  WALL = 0.05;
 export const porchOf = (h: Pick<Blueprint, "at" | "facing" | "street" | "door" | "gates" | "under">): Porch | null => {
   if (!h.under) return null;
   const { page } = placed(h),

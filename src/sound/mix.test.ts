@@ -5,7 +5,6 @@ import { carried, under, worn } from "./mix.ts";
 import moments from "./moments.json" with { type: "json" };
 import { used, weight } from "./steps.ts";
 
-/** clips.ts brings every clip to AT, and the songs are cut to SONG, both in LUFS. */
 const AT = -18,
   SONG = -20,
   HALF = 0.25,

@@ -16,14 +16,13 @@ import type { Siege } from "./siege.ts";
 import type { Site } from ".";
 import type { Person } from "../people/folk";
 
-/** The police in the house. */
 export interface Guard {
   is: (p: Person) => boolean;
   hurt: (p: Person, part: Part, much?: number) => boolean;
   down: (p: Person) => void;
 }
 interface Target extends Body {
-  /** Those who walk about, among them the police. */ p?: Person;
+  p?: Person;
   who: { x: number; y: number; z: number; face: number };
   own: number;
   walks: boolean;
@@ -42,8 +41,7 @@ const SCREAMS = 3,
   LIES = 0.9,
   SPREADS = 7,
   RED: [number, number, number] = [0.1, 0.002, 0.002],
-  /** Seconds after his last shot in which the house still knows where he is. */ KNOWS = 40;
-/** His weapon inside a house: what it meets there, who runs from it, and the alarm. A house has a scene of its own, so it has a rack of its own too, from the first time he holds something in it. */
+  KNOWS = 40;
 export const indoors = (
   view: NonNullable<Site["view"]>,
   sounds: ReturnType<typeof noise>,
@@ -210,14 +208,10 @@ export const indoors = (
   };
   return {
     state: () => range?.rack?.state() ?? null,
-    /** Whether a weapon stays in his belt in this place. */
     quiet: (one: Inside): boolean => quiet(one, one.called(me.x, me.y, height())),
-    /** Whether they know that he is in there: from his first shot until he has been still for a while. */
     knows: (): boolean => house !== null && fired === house && uni.uT.value - last < KNOWS,
-    /** The house he shot in, while he is still in it. */
     siege: (): Siege | null =>
       house && fired === house ? { house, since: began, floor: height(), crowd: house.souls(height()).folk } : null,
-    /** `one` is the house he is in, also while he holds nothing. */
     step: (dt: number, one: Inside | null, drawn: boolean, which: ArmId): void => {
       const t = uni.uT.value;
       if (one !== house) {

@@ -7,7 +7,6 @@ import table from "./harbour.json" with { type: "json" };
 import type { Plot } from "./stock";
 
 type Spot = [x: number, y: number];
-/** Something that stands somewhere: `face` counts from east against the clock. */
 export interface Stands {
   x: number;
   y: number;
@@ -19,7 +18,6 @@ const { boats, sheds: houses, lumber, coal, cord, barrels, cranes, carts, men } 
   RIGHT = Math.PI / 2;
 const at = (side: number, s: number, out: number): Spot => sides[side].at(s, -out) as Spot,
   along = (side: number): number => Math.atan2(sides[side].way[1], sides[side].way[0]);
-/** The ground there: planks, or the yard behind them. */
 const floorAt = (x: number, y: number): number => {
   const on = wharfAt(x, y);
   return on && on.out <= on.wharf.wide ? QUAY : QUAY - EARTH;
@@ -28,7 +26,6 @@ const stands = ([side, s, out]: readonly number[], turn = 0): Stands => {
   const [x, y] = at(side, s, out);
   return { x, y, z: floorAt(x, y), face: along(side) + turn };
 };
-/** A rectangle round a place: metres before, behind, to its left and to its right. */
 const round = ({ x, y, face }: Stands, fore: number, aft: number, left: number, right = left): Outline => {
   const c = Math.cos(face),
     s = Math.sin(face);
@@ -42,7 +39,6 @@ const round = ({ x, y, face }: Stands, fore: number, aft: number, left: number, 
   ).map(([u, v]): Spot => [x + c * u - s * v, y + s * u + c * v]);
 };
 
-/** The deck of each kind of boat over its keel, how deep it floats, and where on its length the plank to the wharf lies. */
 export const HULLS = {
   barge: { deck: 2.25, draught: 1.4, rim: 2.53, plank: -6.8, long: 26, wide: 5.8, fore: 10.6, aft: 11.8 },
   steamer: { deck: 2.15, draught: 1.35, rim: 2.44, plank: 8.6, long: 28, wide: 5.6, fore: 11, aft: 12 },
@@ -56,7 +52,6 @@ export interface Boat extends Stands {
   kind: keyof typeof HULLS;
   load?: Load;
 }
-/** The boats that lie at the wharves. `z` is the keel. */
 export const moored: readonly Boat[] = boats.map(({ kind, side, at: s, out, load }) => {
   const one = kind as Boat["kind"];
   return { ...stands([side, s, out]), z: LEVEL - HULLS[one].draught, kind: one, load: load as Load | undefined };
@@ -75,7 +70,6 @@ const lain = (load: Load): (Stands & { boat: Boat })[] =>
       }),
     );
 
-/** The sheds of the wharves as plots for a house, with their gates to the water. */
 export const sheds: readonly Plot[] = houses.map(({ side, from, to, out, deep }, k) => ({
   a: at(side, to, out),
   b: at(side, from, out),
@@ -96,7 +90,6 @@ const stacked = lumber.flatMap(({ side, from, to, each, outs, gap }) =>
     })).filter(({ k }) => (k + row * 2) % gap !== gap - 1),
   ),
 );
-/** Piles of boards in the yard and on the barges, as src/old/lumber.ts wants them: x, y, z, how high, how old, which way the lid slopes. One list for each way they lie. */
 export const boards: readonly { name: string; turn: number; piles: number[] }[] = [
   ...lumber.map(({ side }) => ({
     name: "canal basin",
@@ -118,12 +111,10 @@ export const boards: readonly { name: string; turn: number; piles: number[] }[] 
         .flatMap(({ x, y, z }, k) => [x, y, z, 1.5 + 0.7 * dice(k, n + 3), 0.1 + 0.3 * dice(k, n), k % 2]),
     })),
 ];
-/** Coal: a place, and how long, wide and high the heap is. */
 export const heapsOfCoal: readonly (Stands & { size: readonly [number, number, number] })[] = [
   ...coal.map(([side, s, out, long, wide, high]) => ({ ...stands([side, s, out]), size: [long, wide, high] as const })),
   ...lain("coal").map((p, k) => ({ ...p, size: [4.6, 4.7, 1.1 + 0.4 * dice(k, 5)] as const })),
 ];
-/** Cordwood, a stack four metres long each. */
 export const stacksOfWood: readonly Stands[] = [
   ...cord.map((p) => stands(p)),
   ...lain("cord").flatMap((p) =>
@@ -134,14 +125,12 @@ export const stacksOfWood: readonly Stands[] = [
   ),
 ];
 export const barrelsAt: readonly Stands[] = barrels.map((p) => stands(p));
-/** A crane looks at the water. */
 export const cranesAt: readonly Stands[] = cranes.map((p) => stands(p, RIGHT));
 export const cartsAt: readonly (Stands & { model: string })[] = carts.map(([model, side, s, out, turn]) => ({
   ...stands([side as number, s as number, out as number], ((turn as number) * Math.PI) / 180),
   model: model as string,
 }));
 export const HOURS = men.hours;
-/** The men who work there: two who talk, one who stands, one who goes to and fro over `long` metres. */
 export const hands: readonly (Stands & { act: "talk" | "hear" | "stand" | "walk"; long: number })[] = [
   ...men.talk.flatMap(([side, s, out], k) => {
     const turn = 0.5 * (dice(k, 2) - 0.5),
@@ -159,7 +148,6 @@ export const hands: readonly (Stands & { act: "talk" | "hear" | "stand" | "walk"
   })),
   ...men.walk.map(([side, from, to, out]) => ({ ...stands([side, from, out]), act: "walk" as const, long: to - from })),
 ];
-/** What he cannot walk through. Sheds stop him as houses do. */
 export const solids: readonly Outline[] = [
   ...stacked.map(({ side, s, out }) => round(stands([side, s, out]), 1.85, 1.85, 2.45)),
   ...heapsOfCoal.map((h) => round(h, h.size[0] * 0.42, h.size[0] * 0.42, h.size[1] * 0.42)),
@@ -178,7 +166,6 @@ const plankOf = (b: Boat): { from: Spot; to: Spot; z: number } => {
   const { plank, wide, rim } = HULLS[b.kind];
   return { from: spot(b, plank, -wide / 2 - 1.5), to: spot(b, plank, -wide / 2 + 0.5), z: b.z + rim };
 };
-/** The decks, and the planks that lead to them. */
 export const decks: readonly Raised[] = moored.flatMap((b) => {
   const { deck, wide, fore, aft } = HULLS[b.kind],
     { from, to, z } = plankOf(b);
@@ -187,7 +174,6 @@ export const decks: readonly Raised[] = moored.flatMap((b) => {
     flat(round({ x: (from[0] + to[0]) / 2, y: (from[1] + to[1]) / 2, z, face: b.face }, RAMP, RAMP, 1), z),
   ];
 });
-/** Planks to the boats and the ropes that hold them. */
 export const rigging = (h: Heap): void => {
   for (const b of moored) {
     const { from, to, z } = plankOf(b),

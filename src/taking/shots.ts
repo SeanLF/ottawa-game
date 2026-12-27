@@ -2,7 +2,6 @@ export interface Spot {
   x: number;
   y: number;
 }
-/** What a shot does to the people round it: who was hit and when, who ducks, and from where everybody runs. */
 export interface Fright {
   hit: ReadonlyMap<object, number>;
   ducked: ReadonlyMap<object, number>;
@@ -18,7 +17,6 @@ export type Plight =
 export const PEACE: Fright = { hit: new Map(), ducked: new Map(), bang: null };
 const RUNS = 9,
   SOON = 0.8;
-/** Whoever is hit goes down, holds the spot and stays there. Whom a shot only passed ducks first. Everybody near enough runs from the bang for a while, not all at the same instant. */
 export const plight = (
   who: object,
   at: Spot,

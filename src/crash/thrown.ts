@@ -4,17 +4,14 @@ import type { Box, Thrown } from "../physics/things.ts";
 import type { Does } from "./rule.ts";
 import type { Slab } from "./slabs.ts";
 
-/** One drawn part of a thing: its matrix as it stood (columns, y up), and the boxes that fill its shape. */
 export interface Piece {
   place: ArrayLike<number>;
   slabs: readonly Slab[];
 }
-/** Who throws things: the physics of the page. */
 export interface Throws {
   throws: (thing: Thrown, then: (lies: boolean, out: Float32Array, at: number) => void) => number | null;
   leaves: (slot: number) => void;
 }
-/** The blow: how fast it makes the thing (m/s), the way on the map, and how heavy what gives it is. */
 export interface Blow {
   speed: number;
   dx: number;
@@ -25,25 +22,20 @@ const { tears, high: HIGH, most, sinks, slow, leans, springs, pieces, kilos, top
   LIFTS = 0.05,
   LEAST = 0.01,
   GRAVITY = 9.81,
-  /** A little more than just enough, and never a leap. */ SURE = 1.3,
+  SURE = 1.3,
   LEAP = 6;
 export const kilosOf = (name: string): number => (kilos as Record<string, number>)[name] ?? 60;
-/** Its weight as a share of the water it pushes away: what is over one sinks. */
 export const denseOf = (name: string): number | undefined => (densest as Record<string, number>)[name];
-/** What is in the ground only bends as long as the blow is slow. */
 export const isTorn = (does: Does, speed: number): boolean => does !== "bends" || speed >= tears;
-/** How fast a thing leaves whoever drives into it: something light a little faster than him, something as heavy as he is at half his speed. */
 export const leavesAt = (speed: number, heavy: number, kilo: number): number =>
   speed *
   (Number.isFinite(heavy) ? Math.min(springs, (((2 * heavy) / (heavy + kilo)) * springs) / 2 + (springs - 1) / 2) : 1);
-/** How fast a push high up has to be to tip something `tall` over an edge that is `half` its width away. */
 const tipsAt = (tall: number, half: number): number => {
   const rise = Math.hypot(half, tall / 2) - tall / 2,
     turns = (4 * half * half + tall * tall) / 12,
     arm = tall * (leans - 0.5);
   return (Math.sqrt((2 * GRAVITY * rise) / turns) * (turns + arm * arm)) / arm;
 };
-/** Whether a flying thing brings down one that stands: its energy in kilojoules against what that one holds. */
 export const fellsToo = (kilo: number, speed: number, holds: number): boolean =>
   (kilo * speed * speed * topples) / 2000 > holds;
 interface Cut {
@@ -55,7 +47,6 @@ const matrix = new Matrix4(),
   spot = new Vector3(),
   size = new Vector3(),
   turn = new Quaternion();
-/** Slices of one shape are as heavy as each other: the arm of a lamp takes much room and weighs no more than its post. */
 const cut = ({ place, slabs }: Piece): Cut => {
   matrix.fromArray(place as number[]).decompose(spot, turn, size);
   const boxes = slabs.map(({ low, high }) => {
@@ -79,7 +70,6 @@ const cut = ({ place, slabs }: Piece): Cut => {
     room: least * boxes.length,
   };
 };
-/** Which parts fly together: all of them, or for what breaks each of the larger ones by itself with the small ones that are nearest to it. */
 export const heaps = (cuts: readonly Pick<Cut, "at" | "room">[], breaks: boolean): number[][] => {
   const order = cuts.map((_, k) => k).sort((a, b) => cuts[b].room - cuts[a].room);
   if (!breaks || cuts.length < 2) return [order];
@@ -94,7 +84,6 @@ export const heaps = (cuts: readonly Pick<Cut, "at" | "room">[], breaks: boolean
   }
   return out;
 };
-/** The bodies of a thing that gives way. `floor` is the height of the ground under it. */
 export const bodiesOf = (
   all: readonly Piece[],
   kilo: number,
@@ -147,14 +136,12 @@ export const bodiesOf = (
     };
   });
 };
-/** A thing that flies: the matrix of each of its parts as the physics says, and whether all of it lies. */
 export interface Flight {
   places: Float32Array[];
   lies: () => boolean;
-  drops: () => void /** Where its largest piece is on the map, and which way it goes how fast. */;
+  drops: () => void;
   now: { x: number; y: number; vx: number; vy: number };
 }
-/** Lets a thing fly, or gives null when the physics has no room for it. */
 export const flight = (
   world: Throws,
   all: readonly Piece[],

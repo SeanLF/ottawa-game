@@ -3,21 +3,18 @@ import { beside, strength } from "./out.ts";
 import { decoded, type End, keepsVolume } from "./decoded.ts";
 import { listed, pour } from "./pour.ts";
 
-/** Seconds of the past that are kept, and milliseconds until a station has to play. */
 const KEEPS = 30,
   WAIT = 9000,
-  /** Fainter than this it only has to be out of the way. */ FAINT = 0.05;
+  FAINT = 0.05;
 const once = (of: EventTarget, name: string): Promise<void> =>
   new Promise((ok, no) => {
     of.addEventListener(name, () => ok(), { once: true });
     of.addEventListener("error", () => no(new Error(`${name} failed`)), { once: true });
   });
-/** An iPhone keeps the strength of a player for its own buttons and forgets what a page asks for. It does fall silent when told, so there whatever should be faint is silent. */
 export const sound = (own: Pick<HTMLAudioElement, "volume" | "muted">, much: number, forgets: boolean): void => {
   own.volume = Math.min(1, much);
   own.muted = forgets && much < FAINT;
 };
-/** Plays a stream without an end in an element of its own. Safari plays such a stream only when it is handed over piece by piece, and in the sound graph of the game it stays silent there: so its strength is set here, by hand. Gives back what ends it. */
 const element = async (
   own: HTMLAudioElement,
   address: string,
@@ -106,7 +103,6 @@ const element = async (
     throw e;
   }
 };
-/** Not every browser takes the pieces of a list in an element, so those are decoded too. Where the element forgets its volume the air is decoded into the graph, and nothing else is tried: a station that fails there would play at full strength in the element. */
 export const aired = async (
   own: HTMLAudioElement,
   address: string,

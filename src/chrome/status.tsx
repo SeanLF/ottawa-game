@@ -12,7 +12,6 @@ import { Progress } from "./ui/progress";
 import { useView } from "./view";
 
 const useWay = (part: "status" | "radio"): Way => useSyncExternalStore(ease.on, () => ease.get()[part]);
-/** Whether a part of the screen shows now. `mark` is what it tells: each change of it shows the part for a while. */
 export const useShown = (part: "status" | "radio", mark: unknown, stays: number, rests: boolean): boolean => {
   const way = useWay(part),
     peek = useView("wheel") !== null,
@@ -29,7 +28,6 @@ export const useShown = (part: "status" | "radio", mark: unknown, stays: number,
 };
 const WHOLE = [100, 100] as const,
   FEW = 10;
-/** What is left of something. A blow empties it at once, and what it took stays pale for a moment. */
 const Left = ({ says, symbol, share, tone }: { says: string; symbol: string; share: number; tone: string }) => (
   <span
     role="img"
@@ -73,7 +71,6 @@ const Bar = ({ className }: { className: string }) => {
     </div>
   );
 };
-/** Along the lower edge of the map: how he is, and how much what he drives still takes. */
 export const Life = ({ bare }: { bare: boolean }) => {
   const now = useView("game"),
     size = useView("map"),
@@ -113,7 +110,6 @@ export const Life = ({ bare }: { bare: boolean }) => {
     </div>
   );
 };
-/** His money, under the menu: what he has, and what just came or went. While the wheel is open his health stands with it, for the wheel covers the map. */
 export const Cash = () => {
   const has = useSyncExternalStore(purse.on, purse.get).money,
     was = useRef(has),
@@ -149,7 +145,6 @@ export const Cash = () => {
     </div>
   );
 };
-/** What he holds and what a round counts, large enough to read in a fight, and for a moment what the buttons do. */
 export const Held = () => {
   const now = useView("game"),
     way = useWay("status"),
@@ -160,7 +155,7 @@ export const Held = () => {
       Boolean,
     ),
     counts = now?.counts ?? [],
-    /** Beside a task they are buttons in its card. */ keys = glass || now?.task ? [] : (now?.keys ?? []);
+    keys = glass || now?.task ? [] : (now?.keys ?? []);
   const capture = now?.capture;
   if (busy || way === "never" || now?.end || now?.drained || !(counts.length || keys.length)) return null;
   return (
@@ -205,7 +200,6 @@ export const Held = () => {
     </div>
   );
 };
-/** Bottom left: the news on top, then what he holds, then the music. One stack, so nothing leaves a hole. */
 export const Corner = ({ away, children }: { away: boolean; children: ReactNode }) => (
   <div
     className={cn(

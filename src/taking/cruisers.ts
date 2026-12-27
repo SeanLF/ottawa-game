@@ -18,7 +18,6 @@ import { begun, type Car, type City, drops, type Him, pursued, rules } from "./p
 import type { Body } from "./ram.ts";
 import type { Site } from "./index.ts";
 
-/** What the police on wheels see and do now. */
 export interface Road {
   seen: boolean;
   told: boolean;
@@ -28,7 +27,7 @@ export interface Road {
   spots: { x: number; y: number; face: number; tone: string }[];
 }
 interface Now {
-  leaves: number /** An officer on foot or a drone sees him. */;
+  leaves: number;
   also: boolean;
   z: number;
   sits: Him["sits"];
@@ -51,22 +50,18 @@ const QUIET: Road = { seen: false, told: false, knows: false, held: null, arrows
   AHEAD = 0.35,
   STOREY = 3,
   STANDS = 2,
-  /** So far from the middle of a lane is still the street. */ STREET = 8,
+  STREET = 8,
   RED = "#d52b1e",
   HELPS = new Set(["ambulance", "firetruck"]),
   NEVER = 1e9,
   SUV = "police-suv";
-/** The cars of the police: they come out of the side streets, drive by themselves and stand in the traffic like every other car. */
 export const cruisers = (
   site: Site,
   of: {
-    /** Who sits in this one. */ driver: (
-      model: string,
-      own: number,
-    ) => string | null /** He got out and comes after him. */;
-    enlist: (p: Folk["people"][number], model: string) => boolean /** His car takes a blow of this speed. */;
+    driver: (model: string, own: number) => string | null;
+    enlist: (p: Folk["people"][number], model: string) => boolean;
     hurts: (into: number) => void;
-    dents: (ride: Ride, into: number) => void /** His tires are flat. */;
+    dents: (ride: Ride, into: number) => void;
     pops: () => void;
   },
 ) => {
@@ -152,13 +147,11 @@ export const cruisers = (
     const all = rules.says[kind];
     note({ symbol: "", says: all[(line += 1) % all.length] });
   };
-  /** The one beside the driver gets out and goes on foot. */
   const steps = (car: Car, crowd: Folk | null): void => {
     const ride = on.get(car),
       nth = rules.tactical.crew - 1 - car.crew,
       id = ride && ((car.squad && member(nth)) || of.driver(car.squad ? SUV : ride.model, ride.own));
     if (!ride || !id || !crowd) return;
-    /** The tactical unit comes out of the doors at the back, one left and one right. */
     const c = Math.cos(car.m.face),
       s = Math.sin(car.m.face),
       out = ride.wide / 2 + 0.6,

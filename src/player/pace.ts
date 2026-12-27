@@ -4,9 +4,8 @@ import { extra, rateOf, turns } from "./beat.ts";
 const EARLY = 2,
   SECOND = 1000,
   KEEP = 60,
-  /** Milliseconds after which a picture counts as done, whatever the chip says. */ LOST = 400;
+  LOST = 400;
 type Surface = HTMLCanvasElement | OffscreenCanvas;
-/** `most`: how many pictures a second may come now, when fewer than the screen shows. `direct`: each picture goes to the screen by itself, past the drawing of the page. When the page carries them, an iPhone runs its chip at a third of its speed after 18 seconds, however little there is to draw: 30 pictures a second and then 19. Handed over directly it held 41 to 58 for minutes. */
 export const pace = (
   canvas: HTMLCanvasElement,
   hz: number,
@@ -16,7 +15,7 @@ export const pace = (
     deep = 3,
     kick = 0,
   }: {
-    /** Pictures that may wait for the chip at once. */ deep?: number /** Milliseconds without a picture once the chip has fallen to its low speed: that wakes it. */;
+    deep?: number;
     kick?: number;
   } = {},
 ) => {
@@ -56,7 +55,6 @@ export const pace = (
   };
   const run = (now: number): void => {
     if (!job || now <= drawn || now < rest) return;
-    /** Slow for half a second after it was quick: the chip has gone down, not the city up. */
     if (kick && drawn > 0) {
       const gap = now - drawn;
       if (gap < 25) {
@@ -73,10 +71,7 @@ export const pace = (
     job(now);
     cost += (performance.now() - from - cost) * 0.1;
     if (own && gl && !gl.isContextLost()) {
-      const sync = gl.fenceSync(
-        gl.SYNC_GPU_COMMANDS_COMPLETE,
-        0,
-      ); /** While the city loads nothing is drawn, and unsent marks never come back: loads stood still at 74 %. */
+      const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
       gl.flush();
       if (sync) fences.push({ sync, at: performance.now() });
     }

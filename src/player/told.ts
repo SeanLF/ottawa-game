@@ -7,7 +7,6 @@ const EACH = 4.6,
   FIRST = 1.5;
 let at = 0,
   was = false;
-/** Says once what a toddler can do, one after the other, from the moment on in which he is one and walks about. */
 export const tells = (dt: number, free: boolean): void => {
   const now = tiny();
   if (now !== was) {

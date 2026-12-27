@@ -8,7 +8,7 @@ export const trial = z
     hour: n.max(24),
     offer: n,
     reach: n,
-    /** So near the tray he may take it. */ take: n,
+    take: n,
     map: n,
     sprint: n,
     startle: n,

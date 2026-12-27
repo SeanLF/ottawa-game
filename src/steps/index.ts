@@ -8,7 +8,6 @@ import { laid, type Row, type Steps, under } from "./tread";
 const all: (Steps & Edges & { stands: () => boolean })[] = [],
   NEAR = 12,
   SKY = 999;
-/** Lays the outside steps of a landmark: floors he can stand on, the walls beside them, and the openings in the walls of the house on the map that they lie on. Gives back the outlines that still keep people out. */
 export const climb = (
   file: string,
   walls: Outline[],
@@ -54,9 +53,7 @@ export const climb = (
   );
   return { walls: walls.filter((ring) => !mine.some(({ steps }) => under(steps, ring))), through };
 };
-/** The walls of the steps near a place. */
 export const cheeks = (x: number, y: number): Edges[] =>
   all.filter(({ middle, reach, stands }) => Math.hypot(x - middle[0], y - middle[1]) < reach + NEAR && stands());
-/** Whether he is on steps, where walls stand closer together than in a street. */
 export const climbing = (x: number, y: number): boolean =>
   all.some((s) => Math.hypot(x - s.middle[0], y - s.middle[1]) < s.reach + 1 && s.top(x, y) !== null && s.stands());

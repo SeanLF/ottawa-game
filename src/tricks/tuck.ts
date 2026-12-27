@@ -6,7 +6,7 @@ import type { Turned } from "./rules.ts";
 const SORT = "Male_Adult",
   HERE: Root = { x: 0, y: 0, z: 0, turn: 0, size: 1 },
   FULL = 0.995,
-  /** So much of the way to each other his feet come when he draws them up, and so far over he bends to reach his deck. */ NARROW = 0.4,
+  NARROW = 0.4,
   BOWS = 1.05,
   SOFT = 0.35,
   of = (l: Limb): number => LIMBS.indexOf(l);
@@ -24,7 +24,6 @@ const pieces = placed(),
   feet = { l: new Vector3(), r: new Vector3() },
   stood = { l: new Vector3(), r: new Vector3() },
   soles = { l: new Float32Array(12), r: new Float32Array(12) };
-/** Two bones that end at `goal`; the joint between them goes where it already bends, or to `out` when they are straight. */
 const reaches = (
   high: Placed,
   low: Placed,
@@ -64,13 +63,12 @@ const reaches = (
 const AHEAD = new Vector3(0, 0, 1),
   BACK = new Vector3(0, 0, -1);
 export interface Bent {
-  /** Feet up under his hips, in metres. */ tucks: number /** How much of the way his hand is to the deck. */;
-  reach: number /** How far the front of the deck is up, in radians, about this far behind its middle, and where the front of the deck is from him. */;
+  tucks: number;
+  reach: number;
   pitch?: number;
   tail?: number;
   nose?: readonly [x: number, z: number];
 }
-/** Draws his feet up under him and nearer to each other, lets them follow a deck that is tilted, and bends him down to take hold of it. His cells are changed in place. */
 export const tuck = (cells: Float32Array, { tucks, reach, pitch = 0, tail = 0, nose = [0, 1] }: Bent): void => {
   if (tucks <= 0 && !reach && !pitch) return;
   const f = frame(SORT);
@@ -117,7 +115,6 @@ export const tuck = (cells: Float32Array, { tucks, reach, pitch = 0, tail = 0, n
     strung(SORT, 1, pieces);
   }
   cellsOf(SORT, pieces, HERE, cells);
-  /** His soles stay as they were, or they would go through what he stands on. */
   for (const s of ["l", "r"] as const) {
     const o = f.bones.indexOf(`foot_${s}`) * 12,
       way3 = feet[s].sub(stood[s]);
@@ -127,7 +124,6 @@ export const tuck = (cells: Float32Array, { tucks, reach, pitch = 0, tail = 0, n
     cells[o + 11] += way3.z;
   }
 };
-/** For whoever stands on a ride: his row of the table with his knees up, or null when no trick bends him. The table is read once. */
 export const bent = (table: string, bones: number) => {
   const cells = new Float32Array(bones * 12),
     drawn: Drawn<Quaternion, Vector3> = { cells, turns: [], hips: new Vector3(), share: 1, sinks: 0 };

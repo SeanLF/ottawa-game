@@ -3,7 +3,6 @@ import { draws } from "./busy.ts";
 import type { Day } from "./date.ts";
 import { table, type Use } from "./shape.ts";
 
-/** A place on the pavement before a bar or a restaurant where a few people can stand. `face` looks away from the wall, `fame` is how well liked the house is, 0 to 1. */
 export interface Door {
   x: number;
   y: number;
@@ -17,7 +16,6 @@ const NIGHT = ["alcoholic", "bar", "pub", "lounge", "brewery", "nightlife", "dan
   OUT = 1.6,
   ROW = 1.9,
   EACH = 2.4;
-/** The same name is always liked as much: a few houses draw a crowd and most draw a handful, because one group at every door looks like nobody at all. */
 export const fameOf = (name: string): number => {
   let h = 2166136261;
   for (let k = 0; k < name.length; k += 1) h = Math.imul(h ^ name.charCodeAt(k), 16777619);
@@ -33,7 +31,6 @@ export const useOf = (sort: string): Door["use"] | null => {
       ? "food"
       : null;
 };
-/** One place for every two and a half metres of front, so that a wide bar has several groups and a small one has one; before bars there is a second row. */
 export const doorsOf = (signs: Iterable<Sign>): Door[] =>
   [...signs].flatMap(([ax, ay, bx, by, , , name, sort]) => {
     const use = useOf(sort),
@@ -55,7 +52,6 @@ export const doorsOf = (signs: Iterable<Sign>): Door[] =>
       };
     });
   });
-/** How many of the people who come now stay before a door, 0 to 1: many at night before bars, some at meals, few in the cold. */
 export const lingers = (use: Door["use"], day: Day, hour: number, chill: number): number =>
   Math.min(1, draws(use, day, hour) / (use === "night" ? table.nights.pull : 1.1)) *
   (1 - 0.6 * Math.max(0, Math.min(1, chill)));

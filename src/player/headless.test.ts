@@ -3,7 +3,6 @@ import { test } from "node:test";
 import { BufferAttribute, BufferGeometry, Mesh } from "three";
 import { headless, without } from "./headless.ts";
 
-/** One triangle a bone, and one that hangs half on the chest and half on the neck. */
 const NAMES = ["pelvis", "spine_05", "neck_01", "head", "hand_l"],
   RIGS = [
     [[0, 1]],

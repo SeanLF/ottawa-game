@@ -104,7 +104,6 @@ const clumpsOf = (): THREE.InstancedBufferGeometry => {
   g.setIndex(index);
   return g;
 };
-/** Two walls that turn towards him and a roof of six triangles. Each triangle of the roof has a corner of its own, which carries the direction it faces: the one the graphics card reads, the `first` since main.ts asks for that, the last where it cannot. */
 const homeOf = (first: boolean): THREE.BufferGeometry => {
   const wall = (x: number, z: number): number[][] =>
     [
@@ -156,7 +155,6 @@ export const far = async (scene: THREE.Scene, camera: THREE.PerspectiveCamera, r
     leave = (_: Piece): void => {},
     thinned = false,
     old = past();
-  /** The ground under him is asked for together with everything else, so that the page does not open later because of it. */
   const index = fetch("/models/far/pieces-5.json").then((r) => r.json() as Promise<Index>),
     near = pieces(
       "near",
@@ -190,7 +188,6 @@ export const far = async (scene: THREE.Scene, camera: THREE.PerspectiveCamera, r
     cover = covering(FORGET),
     state = new Uint8Array(CELLS * CELLS * 4),
     cells = new THREE.DataTexture(state, CELLS, CELLS);
-  /** The far ring as it was: other ground for the pieces it has, and other streets. The pieces change one a frame. */
   let then: Afar | null = null,
     survey: Afar | null = null;
   const aged = new Map<Piece, Float32Array>(),
@@ -246,7 +243,6 @@ export const far = async (scene: THREE.Scene, camera: THREE.PerspectiveCamera, r
   land.frustumCulled = woods.frustumCulled = houses.frustumCulled = false;
   land.receiveShadow = true;
   group.add(land, woods, houses);
-  /** The ground comes last: what houses and trees hide need not be painted. */
   [houses, woods, land].forEach((m, k) => {
     m.renderOrder = 7 + k / 10;
   });
@@ -262,7 +258,6 @@ export const far = async (scene: THREE.Scene, camera: THREE.PerspectiveCamera, r
   const frustum = new THREE.Frustum(),
     matrix = new THREE.Matrix4(),
     ball = new THREE.Sphere();
-  /** Cells where real trees stand near him: the simple ones make room, by share from 0 to 255. */
   const bare = new Map<number, number>();
   const hide = (i: number, j: number, share: number): void => {
     const at = ((((j % CELLS) + CELLS) % CELLS) * CELLS + (((i % CELLS) + CELLS) % CELLS)) * 4;
@@ -314,7 +309,6 @@ export const far = async (scene: THREE.Scene, camera: THREE.PerspectiveCamera, r
       yield* near.all.values();
       yield* wide.all.values();
     };
-  /** The houses worth drawing change when he has walked a few steps or turned his head. */
   const thin = (moved: boolean): void => {
     uThin.value = PIXEL * (2 - Math.min(1, me.lift / STREET));
     camera.getWorldDirection(gaze);
@@ -400,9 +394,8 @@ export const far = async (scene: THREE.Scene, camera: THREE.PerspectiveCamera, r
     group,
     cover,
     height,
-    /** The height of the water, or null on dry land. */ wet: (x: number, y: number): number | null =>
-      wet(x, y) ? height(x, y) : null,
-    /** Whether it is open country there, grass or wood. */ country,
+    wet: (x: number, y: number): number | null => (wet(x, y) ? height(x, y) : null),
+    country,
     hide,
     near: near.at,
     roof: (x: number, y: number) => Math.max(small(x, y), large(x, y)),

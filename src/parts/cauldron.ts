@@ -1,5 +1,4 @@
 // @ts-nocheck
-/** The maple leaf cauldron of 2017 on Marion Dewar Plaza: a square concrete pillar and two rings of folded metal leaves round the fire, 6.2 m high. */
 import { ShapeUtils, Vector2 } from "three";
 import { letters } from "./extras.ts";
 import { cross, unit } from "./sheet.ts";
@@ -26,7 +25,6 @@ const HALF = [
   ),
   METAL = [0.46, 0.475, 0.49],
   STONE = [0.36, 0.35, 0.325];
-/** One leaf: it stands on foot, leans out by lean, and both halves are folded back from its rib. */
 const leaf = (s, foot, turn, lean, size, fold) => {
   const out = [Math.cos(turn), Math.sin(turn), 0],
     side = [-Math.sin(turn), Math.cos(turn), 0],

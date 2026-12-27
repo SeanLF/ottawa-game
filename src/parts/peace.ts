@@ -1,8 +1,4 @@
 // @ts-nocheck
-/**
- * Reconciliation, the Peacekeeping Monument of 1992, by Jack Harman, Richard Henriquez and Cornelia Hahn Oberlander: two walls of pale stone that meet in the west, with a soldier, an observer and a signaller of bronze on them.
- * Places of the walls from the map, heights from the laser scan of 2020, steps, words and figures from photos on Wikimedia Commons (Monumentoemottawa.JPG, Ottawamonumentcanada.jpg, Ottawa Peacekeeping Monument.JPG).
- */
 import { letters } from "./extras.ts";
 import { frameOf, pen } from "./classic.ts";
 import { standing } from "./standing.ts";
@@ -17,7 +13,6 @@ const STONE = [0.5, 0.475, 0.43],
 const APEX = [-7.6, 901.6],
   EAST = [1.75, 901.25],
   SOUTH = [8.4, 896.1];
-/** Outlines that nobody walks through: the two walls as one wedge, the wall with the words, the low walls by the stairs and to the south. */
 const along = ([a, b], [c, d], half) => {
   const l = Math.hypot(c - a, d - b),
     n = [((d - b) / l) * half, ((a - c) / l) * half];
@@ -37,7 +32,6 @@ export const WALLS = {
 };
 export const peace = (s, x, y, detail) => {
   const d = pen(s, frameOf(0, [0, 0]));
-  /** A wall of pale stone on a dark foot. */
   const wall = (from, to, half, tops, open = undefined) => {
     const w = standing(d, from, to, half, tops, { open, tone: STONE });
     if (detail)

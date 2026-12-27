@@ -14,9 +14,7 @@ export const spotOf = (d: Door, side: number, out: number): Point => [
   d.at[0] + d.out[1] * side + d.out[0] * out,
   d.at[1] - d.out[0] * side + d.out[1] * out,
 ];
-/** Half the width between the posts of a door. */
 export const openOf = (d: Door): number => d.open ?? sizes.open;
-/** The height of a way that starts level with the door and goes from bend to bend. */
 const under = (bends: readonly (readonly [number, number])[], far: number): number => {
   let [x, z] = [0, 0];
   for (const [a, b] of bends) {
@@ -30,8 +28,7 @@ const LEVEL = 0.2,
   SHOULDER = 0.2,
   STEPPED = 1.5,
   FUNNEL = 1.5,
-  /** Metres between him and a wall beside the way. */ KEEP = 0.34;
-/** Moves a place away from the walls it is too near to. */
+  KEEP = 0.34;
 const apart = (walls: readonly Segment[], x: number, y: number): Point => {
   for (const [ax, ay, bx, by] of walls) {
     const dx = bx - ax,
@@ -47,7 +44,6 @@ const apart = (walls: readonly Segment[], x: number, y: number): Point => {
   }
   return [x, y];
 };
-/** The height of the steps at a place; beside them that of their foot. */
 const over = (floors: NonNullable<NonNullable<Door["porch"]>["floors"]>, x: number, y: number): number | null => {
   const f = floors.find(({ box: [x0, y0, x1, y1] }) => x >= x0 && x <= x1 && y >= y0 && y <= y1);
   return f ? riseOf(f, x, y) : null;
@@ -158,7 +154,6 @@ export const lanes = (plan: Plan) => {
   return { all, lane, within, porch, through, inner, outer };
 };
 export type Lanes = ReturnType<typeof lanes>;
-/** Cuts a wall of the floor below where a stair to the street comes down through it: each piece with the height it may reach. */
 export const beneath = (
   w: Segment,
   top: number,

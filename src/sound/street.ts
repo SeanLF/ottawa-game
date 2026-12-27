@@ -2,7 +2,6 @@ import { sounds } from "../games/sounds.ts";
 import { worn } from "./mix.ts";
 import { type Heard, recorded } from "./recorded.ts";
 
-/** Whatever rolls: a car, a bus, a train, a tram or a cart. `door` is how far its doors stand open, 0 to 1, where they are heard. */
 export interface Rolls {
   x: number;
   y: number;
@@ -20,16 +19,15 @@ export interface Him {
   y: number;
   look: number;
   past: boolean;
-  dream: boolean /** Depth of snow from 0 to 1. */;
-  snow: number /** The bike he rides and whether he pedals. */;
-  bike: { speed: number; pedals: boolean } | null /** The cart he drives. */;
+  dream: boolean;
+  snow: number;
+  bike: { speed: number; pedals: boolean } | null;
   cart: Rolls | null;
   paved: (x: number, y: number) => boolean;
 }
 const SORTS = ["car", "heavy", "train", "tram", "cart", "bike"] as const;
 export type Sort = (typeof SORTS)[number];
 const TALL = 2.7;
-/** By what it is told apart: in the 1890s whatever comes without a fleet runs on rails. A door below 0 marks a part of a bus that has its voice already. */
 export const sortOf = (r: Rolls, past: boolean): Sort | null => {
   if (r.fleet === "bikes") return "bike";
   if (r.door !== undefined && r.door < 0) return null;
@@ -42,7 +40,6 @@ export const sortOf = (r: Rolls, past: boolean): Sort | null => {
       ? "car"
       : null;
 };
-/** How many of a sort he hears at once, from how far, and how near two places have to be to be the same vehicle, in metres. Together with his own feet and the crowd they stay below the sixteen voices of voices.ts. */
 const MOST: Record<Sort, readonly [many: number, far: number, same: number]> = {
   car: [3, 45, 7],
   heavy: [1, 55, 9],
@@ -61,7 +58,6 @@ const BEAT = 0.1,
   SNOW = 0.35,
   NEAR = 14,
   FAST = 14;
-/** The nearest ones, the nearest first. */
 export const nearest = <T extends { x: number; y: number }>(
   all: readonly T[],
   x: number,
@@ -80,7 +76,6 @@ export const nearest = <T extends { x: number; y: number }>(
     .slice(0, many)
     .map(({ r }) => r);
 };
-/** How much higher it sounds while it comes nearer, and lower when it goes. */
 export const doppler = (
   { x, y, v, dx, dy }: Pick<Rolls, "x" | "y" | "v" | "dx" | "dy">,
   to: { x: number; y: number },
@@ -90,11 +85,9 @@ export const doppler = (
     far = Math.hypot(ax, ay);
   return far < 1 ? 1 : 1 + (((dx * ax + dy * ay) / far) * v) / SOUND;
 };
-/** The notes of the train before its doors close: up a fourth, then down to the third. Made for this city. */
 const CHIME = [0, 5, 4],
   STEP = 0.24;
 
-/** The wheels, engines and doors of the street round him. */
 export const street = () => {
   const real = recorded(sounds()),
     { runs, say, wants } = real,
@@ -217,7 +210,6 @@ export const street = () => {
       const own = slots.filter((s) => s.is === is),
         late: Rolls[] = [],
         [many, far, near] = MOST[is];
-      /** Buses and trains are made anew in each picture, so a voice stays with whatever is where its vehicle was. */
       for (const r of nearest(by[is], him.x, him.y, many, far)) {
         const same = own.find((s) => !s.taken && Math.hypot(s.x - r.x, s.y - r.y) < near + Math.abs(r.v) * since);
         if (same) {
@@ -236,7 +228,6 @@ export const street = () => {
     }
     for (const s of slots) if (!s.taken && s.x < 1e8) hush(s);
     const rolls = him.bike && him.bike.speed > 1.5 && !him.bike.pedals;
-    /** It takes some pedalling before the click of the wheel is news again. */
     coasts = rolls ? coasts + since : Math.max(0, coasts - since * 0.4);
     if (him.bike && rolls) {
       wheel ??= runs("freewheel");

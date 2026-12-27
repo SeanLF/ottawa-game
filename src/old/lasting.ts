@@ -1,7 +1,3 @@
-/**
- * Finds out which buildings of today stood in 1893, and which houses of that time stand no more. Nothing of today stands unless one of these proves it: the map of 1893 (src/old/ohm.json) has a house on the same ground and no later year is known, or it is on a heritage list with a year (src/old/years.json), or it is named by hand in src/old/stock.json. A tall one needs more, because a new house often keeps the ground of the old one. And one that the page could only draw with the walls of today is counted as gone: a house of the time stands on its ground instead.
- * Run once, its output is committed: node src/old/lasting.ts <folder grow> > src/old/lasting.json
- */
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { learns, lotsOf } from "../houses/lot.ts";
 
@@ -24,10 +20,9 @@ const CELL = 128,
   INSIDE = 0.7,
   LEAST = 25,
   FAR = 1,
-  /** Higher than four storeys, in metres, and how much of the old ground such a house has to share. */ TALL = 15,
+  TALL = 15,
   WHOLE = 0.6,
-  /** No single house covers so many square metres. */ GREAT = 700;
-/** What a kind of building in OpenHistoricalMap is in src/old/stock.json. The rest are homes. `public` is Parliament, which has models of its own. */
+  GREAT = 700;
 const USES: Record<string, string> = {
   commercial: "shop",
   hotel: "shop",
@@ -124,7 +119,6 @@ const toStreet = (x: number, y: number): number =>
       return Math.hypot(ax + ex * t - x, ay + ey * t - y);
     }),
   );
-/** The same ground with its front on the side that suits the kind, the one nearer to a street: a church shows its gable, a shed its long side. */
 const faced = ([ax, ay, bx, by, deep]: number[], use: string): number[] => {
   const wide = Math.hypot(bx - ax, by - ay),
     nx = (-(by - ay) / wide) * deep,

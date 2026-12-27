@@ -12,7 +12,6 @@ const MOST = 4,
   SOOT = new THREE.Color(0x17181a),
   UP = new THREE.Vector3(0, 1, 0),
   EAST = new THREE.Vector3(1, 0, 0);
-/** Torn skin, a piece of a wing and a piece of an engine, about two metres each. */
 const torn = (): THREE.BufferGeometry[] => {
   const skin = new THREE.CylinderGeometry(1.1, 1.25, 2.2, 7, 2, true, 0, 1.7).translate(-0.5, 0, -0.7),
     wing = new THREE.BoxGeometry(2.6, 0.16, 1.5, 2, 1, 2),
@@ -30,7 +29,6 @@ const torn = (): THREE.BufferGeometry[] => {
   }
   return [skin, wing, engine];
 };
-/** Fire, smoke, steam and the pieces of a plane: one draw call for all that glows and drifts, three for what falls. All of it follows from the clock alone. */
 export const burst = (scene: THREE.Scene, ground: (x: number, y: number) => number | null) => {
   const puff = new THREE.InstancedBufferGeometry(),
     sheet = new THREE.PlaneGeometry(1, 1),
@@ -148,7 +146,6 @@ void main() {
     }
     return f;
   };
-  /** `warm`: he sits in a plane, so all of it is drawn once out of sight and the first bang does not stop the picture. */
   return (
     blasts: readonly Blast[],
     soots: readonly Soot[],
@@ -184,7 +181,6 @@ void main() {
         b.into === "water" ? -b.size : b.size,
       );
     });
-    /** The second number of `way` says that it only burns. */
     low.forEach((f, k) => {
       root.setXYZW(seen.length + k, f.x, f.z, -f.y, f.t);
       way.setXYZW(seen.length + k, 0, 1, 0, f.size * (0.35 + 0.65 * (f.left ?? 1)));
@@ -234,7 +230,6 @@ void main() {
     }
   };
 };
-/** The bang comes as late as it is far, low at the end, and then the pieces come down. */
 export const bangs = () => {
   const own = sounds(),
     { say, wants } = recorded(own),

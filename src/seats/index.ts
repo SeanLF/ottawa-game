@@ -23,7 +23,6 @@ const LATELY = 0.7,
   JUMPS = "Get off while it drives",
   STAYS = 30000,
   ROOMS = new Set(["thumb"]);
-/** Offers him the seat that he stands at, and lets him up again. */
 export const resting = (walker: Player): { step: (dt: number) => void } => {
   let since = 0,
     said = 0,
@@ -53,9 +52,7 @@ export const resting = (walker: Player): { step: (dt: number) => void } => {
       );
     return best?.on || walker.speed() <= SLOW ? best : null;
   };
-  /** The bus that was offered a moment ago: its doors may just begin to close. */
   let lately: { seat: Seat; t: number } | null = null;
-  /** The bus or the tram that is there, or the seat beside a driver, with the other key: the first one takes. */
   input.on("fare", () => {
     const on = walker.aboard();
     if (on?.takes && offered.within) {
@@ -80,7 +77,6 @@ export const resting = (walker: Player): { step: (dt: number) => void } => {
     next = "",
     open = false;
   const now = (): number => performance.now() / 1000;
-  /** While the doors are shut he is asked once more, or told where he can get off. */
   const asks = (on: Aboard): void => {
     asked = now();
     if (!walker.getsOff()) {
@@ -100,9 +96,7 @@ export const resting = (walker: Player): { step: (dt: number) => void } => {
     if (!walker.sit(null) && on) asks(on);
     return true;
   };
-  /** On a bus or a train he hears the next stop, and at a stop which key lets him out. */
   const along = (on: Aboard): void => {
-    /** From one without doors he steps off when he likes. */
     if (on.open === undefined) {
       if (offered.within && (!open || (on.v < STROLLS && !see("told")))) {
         const other = on.takes
@@ -176,7 +170,6 @@ export const resting = (walker: Player): { step: (dt: number) => void } => {
       if ((since += dt) < LOOKS) return;
       since = 0;
       said += LOOKS;
-      /** What else he could take or do here goes before a bench, and so does news. A bus is there for some seconds only, so it goes before them. */
       const found = seat(),
         both = found?.on !== undefined && offered.prize,
         best = both ? null : found,

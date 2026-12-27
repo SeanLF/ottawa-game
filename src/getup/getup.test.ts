@@ -10,7 +10,6 @@ const HERE: Root = { x: 0, y: 0, z: 0, turn: 0, size: 1 },
   CHEST = LIMBS.indexOf("chest"),
   UP = new Vector3(0, 1, 0),
   sort = "Male_Adult";
-/** A stiff body: `nod` lays it on its back or its front, `roll` turns it over along its length, `way` turns it on the ground. */
 const laid = (nod: number, roll: number, way: number, high: number, at: [number, number] = [0, 0]): Placed[] => {
   const all = placed(),
     q = new Quaternion()
@@ -30,7 +29,6 @@ const cells = (pieces: Placed[], root = HERE): Float32Array => {
   BACK = -Math.PI / 2,
   FRONT = Math.PI / 2,
   TALL = frame(sort).holds[HIPS].y;
-/** Two takes for everybody and one for the old: he lies, sits half up and stands. */
 const table = {
     fps: 10,
     takes: {

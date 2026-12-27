@@ -3,14 +3,13 @@ import { onHappen } from "../core/happens.ts";
 import { type Heard, type Manner, recorded } from "../sound/recorded.ts";
 import type { Make } from "../taking/makes.ts";
 
-/** How the engine of a make sounds: turns a second when it idles and at the red line, where its gears end in m/s, and at how many turns each of its recordings was made. */
 export interface Voice {
   is: "petrol" | "diesel" | "electric" | "bike";
   idle: number;
   red: number;
   gears: readonly number[];
-  loops: readonly number[] /** A hybrid: below this speed, in m/s, only its electric motor is heard. */;
-  under?: number /** It pops from the pipe when he lifts off. */;
+  loops: readonly number[];
+  under?: number;
   pops?: boolean;
 }
 const PETROL: Voice = {
@@ -22,7 +21,6 @@ const PETROL: Voice = {
 };
 export const VOICES = {
   motor: PETROL,
-  /** No gears and no idling: a whine that climbs with the speed, made here and not recorded. */
   electric: { is: "electric", idle: 0, red: 1, gears: [80], loops: [] },
   heavy: { is: "diesel", idle: 10.3, red: 31, gears: [2.6, 4.6, 7.2, 10.4, 15, 22, 80], loops: [10.3, 14.3, 22.3, 30] },
   bike: { is: "bike", idle: 30, red: 165, gears: [13, 21, 30, 39, 52], loops: [30, 95] },
@@ -43,7 +41,6 @@ export const voiceOf = (kind: "motor" | "heavy" | "bike", make?: Pick<Make, "run
             ? WILD
             : PETROL;
 
-/** Its pitch at a speed: it climbs through each gear and falls back at the next one. With the gas shut it hangs lower. */
 export const pitched = ({ idle, red, gears }: Voice, speed: number, gas: number): number => {
   const v = Math.abs(speed),
     k = Math.max(
@@ -55,7 +52,6 @@ export const pitched = ({ idle, red, gears }: Voice, speed: number, gas: number)
     share = Math.min(1, Math.max(0, (v - low) / (top - low)));
   return Math.max(idle, idle + (red - idle) * share * (0.78 + 0.22 * gas));
 };
-/** How much of each recording is heard at these turns: the two nearest, at one strength together. */
 export const mix = (loops: readonly number[], turns: number): number[] => {
   const above = loops.findIndex((l) => turns < l),
     where =
@@ -67,7 +63,6 @@ export const mix = (loops: readonly number[], turns: number): number[] => {
   return loops.map((_, k) => Math.max(0, Math.cos((Math.min(1, Math.abs(where - k)) * Math.PI) / 2) - 1e-9));
 };
 
-/** What he does in the driver's seat from one picture to the next. `speed` is how fast it goes either way. */
 export interface Frame {
   voice: Voice | null;
   speed: number;
@@ -76,12 +71,12 @@ export interface Frame {
 }
 export interface Drive {
   voice: Voice | null;
-  speed: number /** How fast it gains, smoothed. */;
-  gains: number /** Seconds that the gas has been shut, and open. */;
+  speed: number;
+  gains: number;
   shut: number;
   open: number;
   gear: number;
-  hand: boolean /** Seconds until the tyres may cry again. */;
+  hand: boolean;
   quiet: number;
   rolled: boolean;
 }
@@ -108,7 +103,6 @@ const SHUT = 0.15,
   STANDS = 0.3,
   SAFE = 4;
 export const drives = (was: Drive, { voice, speed, gas, hand = false }: Frame, dt: number): [Drive, Cue[]] => {
-  /** Who leaves it at speed was thrown: no door opens then. */
   if (!voice) return [PARKED, was.voice && was.speed < SAFE ? ["out"] : []];
   if (voice !== was.voice) return [{ ...PARKED, voice, speed, hand }, ["in"]];
   const cues: Cue[] = [],
@@ -148,7 +142,6 @@ export const drives = (was: Drive, { voice, speed, gas, hand = false }: Frame, d
   ];
 };
 
-/** What a ride can tell besides: its speed forwards, below 0 backwards, the hand brake, and how fast it grinds along a wall, in m/s. */
 export interface More {
   ahead?: number;
   hand?: boolean;
@@ -172,10 +165,9 @@ const ORDERS = [
   INVERTER = 4000,
   WHINES = 0.022,
   INVERTS = 0.12,
-  /** Above this speed the inverter is not heard any more. */ HUMS = 9;
+  HUMS = 9;
 const within = (v: number): number => Math.min(1, Math.max(0, v));
 
-/** The engine while he drives, and all that his car does that can be heard. */
 export const hum = () => {
   const own = sounds(),
     real = recorded(own),
@@ -299,7 +291,6 @@ export const hum = () => {
       say("car shuts", { after: 1.3 });
     }
   };
-  /** A small knock that costs him nothing; harder ones have their own sound. */
   onHappen(({ what, much }) => {
     if (what === "bumped" && was.voice && much <= TAPS) say("bumper tap", { much: 0.5 + much / 6 });
     if (what === "hurt" && was.voice) was = { ...was, quiet: AGAIN };

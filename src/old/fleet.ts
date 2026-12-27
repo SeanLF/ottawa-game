@@ -18,7 +18,6 @@ const TAR: Tone = [0.055, 0.045, 0.038],
 type Point = [x: number, y: number, z: number];
 const dice = (a: number, b: number): number => Math.abs(Math.sin(a * 12.9898 + b * 78.233) * 43758.5453) % 1,
   tint = ([r, g, b]: Tone, by: number): Tone => [r * by, g * by, b * by];
-/** A round timber or pipe from one point to another. */
 const tube = (h: Shape, a: Point, b: Point, r: number, side: Tone, end: Tone = side, sides = 8): void => {
   const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]],
     l = Math.hypot(...d) || 1,
@@ -44,7 +43,6 @@ const tube = (h: Shape, a: Point, b: Point, r: number, side: Tone, end: Tone = s
     end,
   );
 };
-/** A square timber from one point to another, upright or slanting. */
 const spar = (h: Shape, a: Point, b: Point, r: number, tone: Tone): void => tube(h, a, b, r, tone, tone, 4);
 const windows = (
   h: Shape,
@@ -59,7 +57,6 @@ const windows = (
   for (let x = from; x + wide <= to; x += each) box(h, [x, side - 0.02, low], [x + wide, side + 0.02, high], PANE);
 };
 
-/** What stands on a boat is measured from a deck at 1.5 or 1.75 m, and then lifted onto the deck its hull has. */
 const RISE = { barge: 0.75, steamer: 0.4 },
   lifted =
     (by: number, draw: (h: Shape) => void) =>
@@ -70,7 +67,6 @@ const RISE = { barge: 0.75, steamer: 0.4 },
     };
 const BARGE: Hull = { long: 26, wide: 5.8, deep: 2.5, lift: 0.4, blunt: 0.74, full: 7 },
   STEAMER: Hull = { long: 28, wide: 5.6, deep: 2.4, lift: 0.6, blunt: 0.58, full: 3.6 };
-/** A canal barge: a tarred box with a round bow, its hold in the middle, the cabin of the family that sails it at the stern. */
 const bargeTop = (h: Shape): void => {
   for (const s of [-1, 1]) box(h, [-5.8, s * 2.52 - 0.05, 1.5], [10.9, s * 2.52 + 0.05, 1.72], OCHRE);
   box(h, [-11.6, -1.7, 1.5], [-8, 1.7, 3.2], CREAM);
@@ -88,7 +84,6 @@ const bargeTop = (h: Shape): void => {
   ])
     tube(h, [x, y, 1.4], [x, y, 2.15], 0.12, HEWN);
 };
-/** A small steamer of the canal: a house from side to side on the main deck, a walk with a bench over it, the wheelhouse before the funnel. */
 const steamerTop = (h: Shape): void => {
   box(h, [-10, -2, 1.75], [7, 2, 4.05], WHITE);
   for (const s of [-1, 1]) {
@@ -137,9 +132,7 @@ const steamerTop = (h: Shape): void => {
     RED,
   );
 };
-/** Where the smoke of the steamer comes out, over its keel. */
 export const FUNNEL: Point = [3.1, 0, 9.5 + RISE.steamer];
-/** A crane of timber: a mast, two legs behind it, a boom over the water with a tub on its rope, and the winch. */
 const crane = (h: Shape): void => {
   spar(h, [0, 0, 0], [0, 0, 7.6], 0.2, HEWN);
   spar(h, [0.25, 0, 0.7], [7.4, 0, 7], 0.15, HEWN);
@@ -154,7 +147,6 @@ const crane = (h: Shape): void => {
   spar(h, [-1.1, 0, 1], [0, 0, 7.3], 0.025, ROPE);
   tube(h, [7.35, 0, 2.6], [7.35, 0, 3.35], 0.46, HEWN, SOOT, 10);
 };
-/** Cordwood: a stack four metres long, the logs across it. */
 const cordwood = (h: Shape): void => {
   for (let up = 0; up < 6; up += 1)
     for (let k = 0; k < 18 - (up % 2); k += 1) {
@@ -172,7 +164,6 @@ const cordwood = (h: Shape): void => {
       );
     }
 };
-/** Barrels and two boxes that wait for a boat. */
 const barrels = (h: Shape): void => {
   for (const [x, y, z] of [
     [-0.75, -0.3, 0],
@@ -186,7 +177,6 @@ const barrels = (h: Shape): void => {
   box(h, [0.3, -0.5, 0], [1, 0.4, 0.62], CUT);
   box(h, [0.38, -0.3, 0.62], [0.92, 0.3, 1.05], tint(CUT, 0.8));
 };
-/** A heap one metre long, wide and high, with lumps. */
 const coal = (h: Shape): void => {
   const n = 30,
     at = (i: number, j: number): Point => {

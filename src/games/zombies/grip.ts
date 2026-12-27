@@ -9,7 +9,7 @@ interface Held {
   palm: Triple;
   elbow: Triple;
   curl: Record<string, Triple>;
-  thumb: Triple /** Degrees by which the thumb stands off from the fingers, in the plane of the palm. */;
+  thumb: Triple;
   stands?: number;
 }
 const RIGHT: Held = {
@@ -28,7 +28,6 @@ const LEFT: Held = {
   curl: { index: [46, 58, 34], middle: [46, 58, 36], ring: [48, 60, 36], pinky: [50, 60, 36] },
   thumb: [6, 8, 4],
 };
-/** The left hand lies under the wood in front, palm up, and the stock stands at the right shoulder. */
 const NECK: Held = {
   spot: [-0.002, -0.004, -0.004],
   fingers: [0.06, 0.12, 1],
@@ -45,20 +44,18 @@ const under = (far: number): Held => ({
   curl: { index: [38, 48, 30], middle: [42, 52, 32], ring: [44, 54, 34], pinky: [44, 54, 34] },
   thumb: [10, 10, 6],
 });
-/** A finger gun: the first finger is the barrel, the thumb the hammer. */
 const FINGER: Held = {
   ...RIGHT,
   curl: { index: [2, 4, 3], middle: [76, 88, 56], ring: [80, 90, 56], pinky: [80, 88, 56] },
   thumb: [0, 0, 0],
   stands: 46,
 };
-/** How a weapon is held: where its grip is, seen from the eye, and what each hand does. */
 export const HOLDS: Record<
   "short" | "long" | "finger",
   {
     grip: Triple;
     right: Held;
-    left: Held /** Where a shot throws the grip, and how far it lifts the muzzle, in degrees. */;
+    left: Held;
     throws: Triple;
     lifts: number;
   }

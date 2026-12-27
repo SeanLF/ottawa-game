@@ -16,7 +16,6 @@ interface About {
   acts: Record<string, Act>;
 }
 const SHUT = 0.9;
-/** He on the seat of a canoe, a kayak or a rowboat, with a paddle or the oars in his hands. The seat's top is the origin of his poses and of the paddle, so both fit whoever he is, however tall. */
 export const paddler = async (scene: THREE.Scene): Promise<Drawer> => {
   const { id, poses, bones, frames, hands, acts }: About = await fetch("/models/folk/me-paddle-2.json").then((r) => {
       if (!r.ok) throw new Error(`me-paddle-2.json ${r.status}`);
@@ -44,7 +43,6 @@ export const paddler = async (scene: THREE.Scene): Promise<Drawer> => {
   });
   me.feel.uHands.value = hands.map((p) => new THREE.Vector3(...p));
   me.feel.uFists.value.set(SHUT, SHUT);
-  /** His shadow is laid flat on one height, and would come out through the side of the boat. */
   shade.visible = false;
   all.add(me.whole);
   all.name = "paddler";
@@ -71,7 +69,6 @@ export const paddler = async (scene: THREE.Scene): Promise<Drawer> => {
       toolAt(heldAt(kind, act, of, u, held), 1, paddles[tool][k].matrix);
     cut(skin, p.sees ? "headless" : "whole");
     if (!p.sees) return;
-    /** With his own eyes he looks out from where they are in his head, or his arms would be right before them. */
     all.updateWorldMatrix(false, true);
     eye.copy(EYE).applyMatrix4(me.joint(head, joint)).applyMatrix4(me.whole.matrixWorld).sub(p.sees);
     all.position.sub(eye);

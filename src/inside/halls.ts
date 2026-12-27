@@ -14,7 +14,6 @@ import supreme from "./halls/supreme.json" with { type: "json" };
 import senate from "./halls/senate.json" with { type: "json" };
 import west from "./halls/west.json" with { type: "json" };
 
-/** Every house in the city, besides the Rideau Centre, that he can walk into. */
 export const HALLS: readonly Blueprint[] = [
   senate,
   court,

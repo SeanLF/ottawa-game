@@ -10,13 +10,13 @@ import { box, dim, dyed, flat, type Frame, pane, rect, type Sink, sink, type Ton
 
 export interface Ask {
   row: Row;
-  ring: Ring /** For each side: does the neighbour stand against it? */;
+  ring: Ring;
   shut: readonly boolean[];
   seed: number;
-  room: number /** What is behind each side. */;
+  room: number;
   rooms: readonly (readonly Room[])[];
-  fine: boolean /** Seen from so far away that only its walls, panes and roof show? */;
-  far?: boolean /** Is this the highest part of the house? Only that one has a roof to look at. */;
+  fine: boolean;
+  far?: boolean;
   crown?: boolean;
 }
 const length = ({ a, b }: Side) => Math.hypot(b[0] - a[0], b[1] - a[1]);
@@ -32,7 +32,6 @@ const frameOf = (side: Side, base: number, top: number): Frame => {
     top,
   };
 };
-/** The same house from the side: its wall and its windows, without shops and ornament. */
 const plain = (face: Face): Face => ({
   ...face,
   on: undefined,
@@ -59,7 +58,6 @@ const plain = (face: Face): Face => ({
     awning: undefined,
   })),
 });
-/** A tower looks the same from all sides. Only its shops stay at the street. */
 const around = (face: Face): Face => ({
   ...face,
   on: undefined,
@@ -69,9 +67,7 @@ const around = (face: Face): Face => ({
   bays: undefined,
   escape: undefined,
 });
-/** The upper part of a tower has no ground floor. */
 const lifted = (face: Face): Face => ({ ...around(face), ground: { tall: 0, units: [] } });
-/** Does a neighbour stand against this side? */
 export const shutBy = (side: Side, beside: (x: number, y: number) => boolean): boolean => {
   const long = length(side),
     nx = (side.b[1] - side.a[1]) / long,
@@ -82,7 +78,6 @@ export const shutBy = (side: Side, beside: (x: number, y: number) => boolean): b
     ).length >= 2
   );
 };
-/** The city knows a shop where the picture shows nothing of the ground floor, or a side nobody photographed: then it gets its window. */
 export const signed = (face: Face, rooms: readonly Room[]): Face => {
   if (face.porch || !rooms.some((r) => r.signed) || face.ground.units.some((u) => u.kind !== "wall")) return face;
   return {
@@ -99,7 +94,6 @@ export const signed = (face: Face, rooms: readonly Room[]): Face => {
     },
   };
 };
-/** What each side shows: the faces read off its picture, the plain wall, or nothing because the neighbour stands there. */
 export const roles = ({
   row,
   ring: { sides },
@@ -224,7 +218,6 @@ const dormer = (
     rect(s, f, u - w * 0.68, u + w * 0.68, (low + high) / 2 - 0.03, (low + high) / 2 + 0.03, out + 0.04, frame);
   }
 };
-/** The same dormer from far: a front with its pane, and a top. */
 const hatch: typeof dormer = (s, f, u, v, tall, lean, shape, tone, seed) => {
   const w = DORMER[shape] / 2,
     low = v + tall * 0.2,
@@ -268,7 +261,6 @@ const lid = (s: Sink, f: Frame, spots: readonly (readonly [number, number])[], v
 };
 
 const EAVE = 0.35;
-/** A ridge roof over the box u0..u1, d0..d1 of the house, seen from its pictured side. */
 const pitched = (
   s: Sink,
   f: Frame,
@@ -437,7 +429,6 @@ const pitched = (
 const BOXED = 0.93,
   STEEP = 1.15,
   SPIRE = 4;
-/** Which short ends of a roof stand up as gables: the ones at a neighbour, and either the front or everything but the front. */
 const ends = (
   bones: Bones,
   sides: readonly Side[],
@@ -451,7 +442,6 @@ const ends = (
       r = role[k];
     return r === "blank" || (r === "plain") === (ridge === "along") || ridge === "across";
   });
-/** A whole house from its row and its outline. */
 export const house = (ask: Ask): Sink => {
   const {
       row,

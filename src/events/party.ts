@@ -19,10 +19,9 @@ export type Place = [
   does: string,
   lift?: number,
   sway?: number,
-  /** A row of `TEAMS`: his shirt. */ team?: number,
-  /** He leads a group and holds its flag up. */ guide?: 1,
+  team?: number,
+  guide?: 1,
 ];
-/** `now` is what somebody does at the moment, `was` what he goes over from: first picture, how many, how many a second, where in it he is. */
 export interface Person {
   x: number;
   y: number;
@@ -39,7 +38,7 @@ export interface Person {
   lift: number;
   sway: number;
   look: Look | null;
-  guide: THREE.Color | null /** Leans with the slope he sits on, in radians, head back where it goes down ahead. */;
+  guide: THREE.Color | null;
   tip?: number;
 }
 const PEOPLE = 95,
@@ -50,15 +49,9 @@ const PEOPLE = 95,
   POLE = { high: 4.6, long: 1.9, thick: 0.045, far: 420 },
   HAND = { long: 0.3, stick: 0.2, thick: 0.006 },
   LEADS = { long: 0.75, stick: 1.15, thick: 0.016 },
-  /** What the lesson teaches: until it is there they stand. */ LIVELY = new Set([
-    "sways",
-    "dances",
-    "grooves",
-    "waves",
-  ]),
+  LIVELY = new Set(["sways", "dances", "grooves", "waves"]),
   WIND = 0.5,
   HANDS = ["stand", "stand", "hear", "talk", "phone"];
-/** The guests of a festival: each stands where he was laid down, looks at what is in the sky, and waves the flag he has in his hand. */
 export const party = (scene: THREE.Scene, folk: Company, height: (x: number, y: number) => number | null) => {
   const chance = lots(1620),
     place = new THREE.Matrix4(),
@@ -282,11 +275,9 @@ export const party = (scene: THREE.Scene, folk: Company, height: (x: number, y: 
         HAND.thick,
       );
     },
-    /** Somebody of the great crowd who has come close. */
     close(p: Close): void {
       this.put(Object.assign(of(p), { x: p.x, y: p.y }));
     },
-    /** A small flag on top of a stand; z is where its cloth begins. */
     top: ([x, y, z]: [number, number, number]): void => {
       flies();
       if (cloth && Math.hypot(x - me.x, y - me.y) < POLE.far)

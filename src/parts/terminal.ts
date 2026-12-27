@@ -1,5 +1,4 @@
 // @ts-nocheck
-/** The terminal of Ottawa's airport, measured in the laser scan: long metal roofs over bands of green glass on a pale base. A body runs along the building from u0 to u1; its section goes from the road side to the apron as [metres across, height]. */
 import place from "./airport.json" with { type: "json" };
 import { letters } from "./extras.ts";
 import { unit } from "./sheet.ts";
@@ -382,7 +381,6 @@ export const terminal = (s, fine) => {
     }
   }
 };
-/** What holds a walker off at the back, where the house on the map ends three metres before its real wall: that strip, open at its doors. */
 export const TERMINAL_WALLS = (() => {
   const v = -34.4,
     [u0, u1] = [-66, 34],

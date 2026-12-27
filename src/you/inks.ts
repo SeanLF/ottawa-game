@@ -3,13 +3,12 @@ import { faced } from "./join.ts";
 import { coverOf, type Recipe } from "./recipe.ts";
 
 type Three = [number, number, number];
-/** What was measured in the pictures of one person: the colours of cheek, hand and hair, how light hair, strands, beard and the cloth of top and trousers are, the colour along the cut round the neck against the cheek (of the head above it, of the face alone, of the neck below it), and the round of the head. */
 interface Measured {
   skin: string;
   hand: string;
   hair: string;
   strands: number | null;
-  beard: number | null /** The scarf or the cap that comes with this hair. */;
+  beard: number | null;
   cloth?: string;
   top: string | false;
   low: string | false;
@@ -27,26 +26,25 @@ const inkOf = (hex: string): Three =>
   [1, 3, 5].map((k) => linear(Number.parseInt(hex.slice(k, k + 2), 16) / 255)) as Three;
 const light = (c: Three): number => c.reduce((n, v, k) => n + v * LIGHT[k], 0);
 interface Dye {
-  ink: Three /** How light the cloth was before. */;
+  ink: Three;
   was: number;
 }
-/** Everything the painter has to know about his colours. */
 export interface Inks {
-  hers: boolean /** The one skin he has all over. */;
-  skin: Three /** The skin of the pictures of face, hair and top, and of the hands of top and trousers, which all become that one. */;
+  hers: boolean;
+  skin: Three;
   cheeks: [Three, Three, Three];
-  palms: [Three, Three] /** The colour that was picked for the hair, and the one it has in its picture. */;
+  palms: [Three, Three];
   hair: Three | null;
   locks: Three;
   hairWas: number;
   strandsWere: number;
   beardWas: number;
   top: Dye | null;
-  trousers: Dye | null /** The cloth on his head: 0 none, 1 where hair would be, 2 beside it, 3 where loose strands would be. */;
+  trousers: Dye | null;
   covers: 0 | 1 | 2 | 3;
   cloth: Dye | null;
-  brown: boolean /** The white of the eyes is lit as the skin round it, or it glows in a dark face. */;
-  eyes: number /** How much lighter the neck of the top has to be, all round, to meet the head. */;
+  brown: boolean;
+  eyes: number;
   meets: Three[];
 }
 const COLUMNS = rows.columns,
@@ -69,10 +67,8 @@ const meeting = (hers: boolean, face: Measured, hair: Measured, top: Measured): 
       ),
     ) as Three;
   });
-/** Whose beard he has: none, or a person of the library. */
 export const beardOf = (r: Recipe): string | null =>
   r.beard !== "own" ? r.beard : rows.beards.includes(r.face) ? r.face : null;
-/** Whose eyes he has. One man's picture has them elsewhere. */
 export const irisOf = (r: Recipe): string =>
   r.eyes !== "own" ? rows.eyes[r.eyes] : rows.irisless.includes(r.face) ? rows.eyes.brown : r.face;
 export const inksOf = (r: Recipe, table: Table): Inks => {

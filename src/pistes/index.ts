@@ -14,7 +14,6 @@ const REACH = 320,
   STANDS = LIFT + 0.015,
   ACROSS = 4,
   LIES = 0.35;
-/** Groomed snow: fine ridges for skating, and at the right edge the two grooves of the classic track. */
 const GROOMED = `
 float wide = abs(vLane.x), edge = 1.0 - smoothstep(1.62, 1.86, wide + (noise2(vLane * 1.7) - 0.5) * 0.18), fine = 1.0 - smoothstep(0.02, 0.09, fwidth(vLane.x));
 float ridge = 0.5 + 0.5 * sin(vLane.x * 168.0), side = min(abs(vLane.x + 1.08 - 0.115), abs(vLane.x + 1.08 + 0.115)), soft1 = fwidth(vLane.x) + 0.006, groove = vKind.x * (1.0 - smoothstep(0.032 - soft1, 0.032 + soft1, side)), bed = vKind.x * (1.0 - smoothstep(0.26, 0.3, abs(vLane.x + 1.08)));
@@ -29,7 +28,6 @@ const lines = (name: string): Promise<Piste[]> =>
     })
     .then(unpacked);
 type Height = (x: number, y: number) => number | null;
-/** Loads people for these lines when the player first comes near one of them in their season. */
 const awaited = (all: readonly Piste[], load: () => Promise<(dt: number, out: boolean) => void>) => {
   let asked = false,
     go: ((dt: number, out: boolean) => void) | null = null;
@@ -46,7 +44,6 @@ const awaited = (all: readonly Piste[], load: () => Promise<(dt: number, out: bo
       });
   };
 };
-/** Groomed ski trails with skiers while snow lies, and roller bladers on the paved paths from May to October. */
 export const pistes = async (scene: THREE.Scene, height: Height) => {
   const [all, paved] = await Promise.all([lines("pistes"), lines("rolls")]),
     onSkis = awaited(all, () => skiers(scene, all, height, STANDS)),
@@ -123,7 +120,6 @@ export const pistes = async (scene: THREE.Scene, height: Height) => {
   };
   let waited = 0;
   return {
-    /** How much higher one stands on a groomed trail than on the ground. */
     over: (px: number, py: number): number => (mesh.visible && on.has(px, py) ? STANDS : 0),
     step: (dt: number): void => {
       const lies = uni.uSeason.value.x >= LIES,

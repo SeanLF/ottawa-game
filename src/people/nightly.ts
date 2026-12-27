@@ -3,18 +3,15 @@ import type { Body, Pose } from "./pose.ts";
 import { type Arm, ease, flat, mix, type Stance, STILL, stances, wrap } from "./stance.ts";
 import type { Bow } from "./unhoused.ts";
 
-/** Somebody who has had enough and walks by himself. */
 export const WALKS: Record<string, Hold & { bow?: Bow }> = {
   sways: { base: "walk", bow: { nod: 4, roll: 0, sways: 7, head: 7 }, arms: {} },
   "sways-stand": { base: "stand", most: 24, bow: { nod: 5, roll: 2, sways: 5, head: 8 }, arms: {} },
 };
-/** The one at the door with the hands before him; a cigarette; a good joke. */
 const STANDS = {
   guards: { frames: 40, fps: 6, speed: 0 },
   smokes: { frames: 110, fps: 10, speed: 0 },
   laughs: { frames: 60, fps: 12, speed: 0 },
 } as const;
-/** On the edge of the pavement with the head down, and the friend beside him with a hand on his back. */
 export const KERB = { slumps: { frames: 40, fps: 5, speed: 0 }, minds: { frames: 48, fps: 6, speed: 0 } } as const;
 export const MADE = { ...STANDS, ...KERB };
 const CLASPED = (sign: 1 | -1): Arm => ({
@@ -67,7 +64,6 @@ const between = (a: Arm, b: Arm, t: number): Arm => ({
   palm: a.palm.map((v, k) => mix(v, b.palm[k], t)) as Arm["way"],
   pole: a.pole.map((v, k) => mix(v, b.pole[k], t)) as Arm["way"],
 });
-/** The hand with the cigarette goes up twice in every round. */
 export const drag = (u: number): number =>
   Math.max(
     ...[0.12, 0.58].map((from) => {

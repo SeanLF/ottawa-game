@@ -11,11 +11,10 @@ import { BONES, FLOATS, HEAD, ROW, THING_ROW, THINGS_AT } from "./wire.ts";
 
 const own = numbers.world,
   WARMS = 60,
-  /** The body of a car as a box: how high its middle is over the road, and half its height. */ CABIN = {
+  CABIN = {
     at: 0.72,
     half: 0.5,
   };
-/** All that falls and rolls. It knows nothing of the page, so the worker and the tests run the same one. */
 export const stage = (R: Engine) => {
   const world = new R.World({ x: 0, y: -own.gravity, z: 0 }),
     floor = floors(R, world),
@@ -26,7 +25,6 @@ export const stage = (R: Engine) => {
     cars = skids(R, world, floor.height, floor.water);
   world.numSolverIterations = own.turns;
   world.integrationParameters.erp = own.eases;
-  /** A car goes over the edge: from there on it is a thing like others, heavy in front, and fills with water. */
   const plunges = (): void => {
     for (const [slot, { body, hull, kilos }] of cars.over()) {
       const { x, y, z } = body.translation(),
@@ -61,7 +59,6 @@ export const stage = (R: Engine) => {
       one.setAngvel(spin, true);
     }
   };
-  /** Nothing fell or slid for a while, so nothing is known of where the traffic was. */
   const rests = (): void => {
     if (!people.all.size && !stuff.all.size && !cars.all.size) traffic.clears();
   };
@@ -119,7 +116,6 @@ export const stage = (R: Engine) => {
     kick: (slot: number, by: Kick): void => {
       cars.kick(slot, by);
     },
-    /** Goes on for `dt` seconds, in as many small steps as what moves fastest needs. */
     step: (dt: number, list: ArrayLike<number> = [], standing: ArrayLike<number> = []): void => {
       const all = Math.min(dt, own.longest);
       if (all <= 0) return;
@@ -153,7 +149,6 @@ export const stage = (R: Engine) => {
     ends: (): void => {
       world.free();
     },
-    /** Everybody as he is drawn: what becomes of him, the spot he is drawn from, and his bones. */
     write: (out: Float32Array): void => {
       out.fill(0, 0, FLOATS);
       for (const [slot, d] of people.all) {
@@ -170,7 +165,6 @@ export const stage = (R: Engine) => {
     },
   };
 };
-/** Lets somebody fall whom nobody sees: the engine is slow the first time, and that must not be the first hit. */
 export const warmed = (R: Engine): void => {
   const s = stage(R),
     cells = new Float32Array(BONES * 12);

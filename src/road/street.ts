@@ -93,7 +93,7 @@ interface Land {
   ground: ArrayLike<number>;
   n: number;
   x0: number;
-  y0: number /** Whether the bridge over this place came later than the 1890s. */;
+  y0: number;
   later?: (x: number, y: number) => boolean;
   under?: (a: Spot, b: Spot) => ((x: number, y: number) => number | null) | null;
 }

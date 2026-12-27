@@ -12,7 +12,6 @@ interface Asked {
   request: Request;
   env: { NOTES: { prepare: (sql: string) => Rows } };
 }
-/** `MOST` notes a day in all, so that nobody can fill the free database, and `EACH` from one sender, so that nobody can use up the day for everybody. The address of the sender is never kept: only a count under a hash with a salt of that day, and both go the next day. Notes are deleted after `KEPT`. */
 export const MOST = 300,
   EACH = 10,
   KEPT = 365 * 86400e3,
@@ -27,7 +26,6 @@ const read = (body: string): Told | null => {
     return null;
   }
 };
-/** The network of a sender: an address of the old kind whole, and of the new kind only its first half, because one home has all of the second half to itself. */
 export const netOf = (ip: string): string => {
   if (!ip.includes(":")) return ip;
   if (ip.includes(".")) return ip.slice(ip.lastIndexOf(":") + 1);
@@ -43,7 +41,6 @@ export const netOf = (ip: string): string => {
     .map((h) => h.replace(/^0+(?=.)/, ""))
     .join(":");
 };
-/** Whoever sent a note may delete it. Its id is the proof: a random number that only the browser it came from knows. The answer is the same when there is no such note. */
 export const onRequestDelete = async ({ request, env: { NOTES } }: Asked): Promise<Response> => {
   if (request.headers.get("origin") !== new URL(request.url).origin) return says(403, "from another page");
   if (Number(request.headers.get("content-length") ?? LONG) >= 200) return says(413, "too long");

@@ -5,7 +5,6 @@ import { onto } from "./onto.ts";
 import { library } from "./recorded.ts";
 import { RECORDED, TAKES } from "./undead.ts";
 
-/** The recorded walks, blows and falls of the undead (Mesh2Motion, CC0), put on every body. Run: node src/games/zombies/undead-bake.ts <folder of the models> <folder of the recordings> [out folder] */
 const [folk, from, out = folk] = process.argv.slice(2),
   read = library(from),
   own = Object.fromEntries(
@@ -17,13 +16,11 @@ const SIDES = [
   ],
   TURN = Math.PI * 2,
   nod = (a) => new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), a);
-/** A hand whose fingers go that way, with the thumb on that side. */
 const palm = (sign, fingers, thumb) => {
   const x = fingers.clone().normalize().multiplyScalar(sign),
     z = thumb.clone().addScaledVector(x, -thumb.dot(x)).normalize();
   return new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(x, z.clone().cross(x), z));
 };
-/** A blow turns the trunk with its arms and head at once, and lets it swing back slowly; `sinks` bends the knees. */
 const jerks =
   (yaw, down, roll, sinks = 0) =>
   (p, u) => {
@@ -45,7 +42,6 @@ const edits = {
   right: jerks(-0.75, -0.18, -0.16),
   back: jerks(0.1, -0.62, 0),
   trips: jerks(0.25, 0.5, 0.12, 0.17),
-  /** Somebody who throws himself forward and forgets his arms: they fly behind him. */
   trails: (p, u) => {
     for (const [s, sign] of SIDES) {
       const sway = Math.sin(TURN * u + (sign > 0 ? 0 : 2.4)),
@@ -57,7 +53,6 @@ const edits = {
     }
     return p;
   },
-  /** The arms pull, the legs only drag along, and the head looks at whom it wants. */
   drags: (p, u, first) => {
     for (const [s, sign] of SIDES) {
       const sway = nod(0.05 * Math.sin(TURN * u + sign));

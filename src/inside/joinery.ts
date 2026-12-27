@@ -2,7 +2,6 @@ import type { Kit, Laid, Stuff } from "./fittings.ts";
 import type { Point, Segment } from "./plan.ts";
 import type { Spot, Tint } from "./shell.ts";
 
-/** What a piece is drawn with: its own directions are metres to its front and to its left. */
 export interface Tools {
   kit: Kit;
   t: Laid;
@@ -24,13 +23,12 @@ const GREY = (v: number): Tint => [v, v, v],
 const HIGH = 0.85,
   OVER = 0.65;
 
-/** How far the cloth of a gown stands out from its smooth form, as a share of it: nothing at the yoke, folds that deepen to the lap, never inwards, so that no clothes show through. */
 const FOLDS = 9,
   YOKE = 1.08,
   FULL = 0.76,
   PLEAT = 0.12,
-  /** How much of the light is lost at the bottom of a fold. */ DIM = 0.72,
-  /** Where the arm lies against the chest, and half the width of that crease, in radians from the front. */ ARM = 0.87,
+  DIM = 0.72,
+  ARM = 0.87,
   CREASE = 0.3;
 const deepens = (up: number): number => Math.max(0, Math.min(1, (YOKE - up) / (YOKE - FULL))),
   crest = (turn: number): number => {
@@ -38,7 +36,6 @@ const deepens = (up: number): number => Math.max(0, Math.min(1, (YOKE - up) / (Y
     return Math.min(1, Math.abs(a - ARM) / CREASE) * (0.72 - 0.28 * Math.cos(FOLDS * turn));
   },
   fold = (turn: number, up: number): number => PLEAT * deepens(up) * crest(turn);
-/** A gown over somebody who sits: rings from the lap up to the neck, wider from side to side than from front to back. */
 const gown = ({ kit, spot, t, z: foot, put }: Tools, cloth: Tint, sash: boolean, fur: boolean): void => {
   const z = foot + (t.size[1] ?? 0),
     rings = [
@@ -125,14 +122,11 @@ const stall = ({ put, half }: Tools): void => {
   for (const q of [-0.5, 0.5])
     put("wood", [0.65, 0.675], [q * half - half * 0.4, q * half + half * 0.4], [0.16, 0.86], GREY(1.12));
 };
-/** How high the two rows of a gallery lie over its floor. */
 const LOFT = [0.25, 0.7] as const;
-/** Where the two benches of a jury stand, before the middle of its box and behind it. */
 const JURY = [0.12, -0.83] as const;
 const RED: Tint = [1, 1, 1],
   UP = 0.45,
   TOP = 1.16;
-/** An outline with its two upper corners cut off. */
 const cut = (half: number, low: number, high: number, off: number, mid: number): Point[] => [
   [mid - half, low],
   [mid + half, low],
@@ -141,7 +135,6 @@ const cut = (half: number, low: number, high: number, off: number, mid: number):
   [mid - half + off, high],
   [mid - half, high - off],
 ];
-/** The furniture of a courtroom. */
 export const JOINERY: Record<string, (k: Tools) => void> = {
   podium: ({ put, half, t }) => {
     const DAIS = t.size[1] ?? HIGH,
@@ -236,7 +229,6 @@ export const JOINERY: Record<string, (k: Tools) => void> = {
   robe_red: (k) => {
     gown(k, SCARLET, false, true);
   },
-  /** A field of panels on a wall. */
   panel: ({ put, half, t }) => {
     const high = t.size[1] ?? 3,
       n = Math.max(1, Math.round(t.wide / 1.1)),
@@ -260,7 +252,6 @@ export const JOINERY: Record<string, (k: Tools) => void> = {
     put("paint", [0, 0.05], [-0.15, 0.15], [up + high * 0.3, up + high * 0.7], DARK);
     put("glow", [0.1, 0.104], [-half + 0.04, half - 0.04], [up + 0.04, up + high - 0.04], [0.05, 0.075, 0.09]);
   },
-  /** A judge who is only a picture: shoulders, a head and two white tabs in light on a dark sheet. */
   face: ({ kit, line, put, half, t, z }) => {
     const up = t.size[1] ?? 1.2,
       high = t.size[2] ?? 2.6,
@@ -404,7 +395,6 @@ export const JOINERY: Record<string, (k: Tools) => void> = {
       put("wood", [0.09, 0.105], [-half + 0.14, half - 0.14], [a, b], GREY(1.16));
     put("metal", [0.09, 0.15], [half - 0.12, half - 0.07], [0.95, 1.05], GREY(1.2));
   },
-  /** One of the places at a long bench of judges: its floor, its panel to the room, ribs between it and the next, and a small desk on top. */
   place: ({ put, half, t }) => {
     const front = t.deep / 2;
     put("wood", [-front, front - 0.1], [-half, half], [0, UP], GREY(0.7));
@@ -424,7 +414,6 @@ export const JOINERY: Record<string, (k: Tools) => void> = {
     put("paint", [front - 0.56, front - 0.42], [-0.12, 0.12], [TOP + 0.046, TOP + 0.052], PAPER);
     put("metal", [front - 0.3, front - 0.285], [0.3, 0.315], [TOP + 0.16, TOP + 0.42], GREY(0.25));
   },
-  /** A high chair of red leather with cut corners in a wooden frame. */
   throne_red: ({ kit, put, line, z }) => {
     const back = line(-0.29, 0.36),
       behind = line(-0.36, 0.36);
@@ -439,7 +428,6 @@ export const JOINERY: Record<string, (k: Tools) => void> = {
     }
     put("wood", [-0.25, 0.25], [-0.25, 0.25], [0.06, 0.38], GREY(0.5));
   },
-  /** A flat pillar of wood with ribs, from the floor up. */
   flutes: ({ put, half, t }) => {
     const high = t.size[1] ?? 4,
       n = Math.round(t.wide / 0.13),
@@ -455,7 +443,6 @@ export const JOINERY: Record<string, (k: Tools) => void> = {
         GREY(1.1),
       );
   },
-  /** A round column of marble with a plain head. */
   pillar: ({ kit, t, z }) => {
     const high = t.size[1] ?? 8,
       r = t.wide / 2;
@@ -507,7 +494,6 @@ export const JOINERY: Record<string, (k: Tools) => void> = {
       28,
     );
   },
-  /** Three shells of glass in bronze on a wall, light inside. */
   sconce: ({ kit, spot, put, z }) => {
     const at = spot(0, 0.16);
     put("metal", [0, 0.1], [-0.05, 0.05], [0.05, 0.4], GREY(0.9));
@@ -553,7 +539,6 @@ export const JOINERY: Record<string, (k: Tools) => void> = {
       );
     }
   },
-  /** A great lamp of bronze bars: rods from the ceiling, eight arms in a zigzag, a cup of light on each. */
   crown: ({ kit, t, z }) => {
     const [x, y] = t.at,
       r = t.wide / 2,
@@ -626,7 +611,6 @@ export const JOINERY: Record<string, (k: Tools) => void> = {
           8,
         );
   },
-  /** A gilt frame with its empty canvas; what is painted on it comes from a file. A small plate of brass hangs under it. */
   painting: ({ put, half, t }) => {
     const high = t.size[1] ?? 3,
       rim = Math.min(0.2, t.wide * 0.05);
@@ -654,7 +638,6 @@ export const JOINERY: Record<string, (k: Tools) => void> = {
       put("metal", [0, 0.11], [-half, half], [a, b], GREY(1.05));
     put("metal", [0, 0.03], [-0.22, 0.22], [-rim - 0.2, -rim - 0.08], GREY(1.3));
   },
-  /** A gallery of wood over the end of a room: it looks to its front, its floor lies behind, with two rows of benches. */
   loft: ({ put, half, t }) => {
     const up = t.size[1] ?? 3.4,
       deep = t.size[2] ?? 3,
@@ -678,7 +661,6 @@ export const JOINERY: Record<string, (k: Tools) => void> = {
       put("wood", [a - 0.28, a - 0.22], [-half + 0.5, half - 0.5], [up + rise, up + rise + 0.92], GREY(0.9));
     }
   },
-  /** A thin turned post. */
   post: ({ kit, t, z }) => {
     const high = t.size[1] ?? 3,
       r = t.wide / 2;
@@ -699,7 +681,6 @@ export const JOINERY: Record<string, (k: Tools) => void> = {
       14,
     );
   },
-  /** The box of the jury: two rows of benches behind a panelled front, the second one higher. */
   jury: ({ put, half, t }) => {
     const a = t.deep / 2,
       [near, far] = JURY,
@@ -719,7 +700,6 @@ export const JOINERY: Record<string, (k: Tools) => void> = {
       put("wood", [mid - 0.3, mid - 0.24], [-half + 0.05, half - 0.05], [up, up + 0.92], GREY(0.92));
     }
   },
-  /** An iron stove with its pipe up to the ceiling, on a plate of zinc. */
   stove: ({ kit, t, z, put }) => {
     const high = t.size[1] ?? 6,
       iron: Tint = [0.028, 0.028, 0.03];
@@ -751,7 +731,6 @@ export const JOINERY: Record<string, (k: Tools) => void> = {
     put("glow", [0.28, 0.305], [-0.09, 0.09], [0.44, 0.56], [0.9, 0.26, 0.05]);
     for (const q of [-0.05, 0, 0.05]) put("paint", [0.3, 0.315], [q - 0.008, q + 0.008], [0.42, 0.58], iron);
   },
-  /** A gas lamp for the middle of a room: a rod from the ceiling, four bent arms, a globe on each. */
   gasolier: ({ kit, t, z }) => {
     const [x, y] = t.at,
       r = t.wide / 2,
@@ -823,7 +802,6 @@ export const JOINERY: Record<string, (k: Tools) => void> = {
       );
     }
   },
-  /** A gas lamp on a wall. */
   gaslight: ({ kit, spot, put, z }) => {
     put("metal", [0, 0.03], [-0.07, 0.07], [-0.12, 0.12], GREY(0.9));
     put("metal", [0.02, 0.26], [-0.015, 0.015], [-0.015, 0.015], GREY(1));
@@ -853,7 +831,6 @@ export const JOINERY: Record<string, (k: Tools) => void> = {
       14,
     );
   },
-  /** Pillars, a beam and a gable of wood on the wall behind a judge. */
   canopy: ({ kit, put, line, half, t, z }) => {
     const high = t.size[1] ?? 4.6,
       foot = line(0.1, half),

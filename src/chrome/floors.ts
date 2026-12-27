@@ -172,13 +172,7 @@ const EDGE = [
   [-180, -85],
 ];
 
-/** The floor of the shopping centre on the map, or of another house while you are in it: yours, or the one you ask for. */
-export const floors = (
-  map: Chart,
-  world: World,
-  mark: Marker,
-  /** The map goes there: the floor he asks for is not where he looks. */ goes: (x: number, y: number) => void,
-) => {
+export const floors = (map: Chart, world: World, mark: Marker, goes: (x: number, y: number) => void) => {
   const { me } = world;
   let plan: Plan | null = null,
     mine: number | null = null,
@@ -281,7 +275,6 @@ export const floors = (
     },
     open: (): boolean => shown !== null,
     level: (): number => shown ?? 0,
-    /** The house whose plan is on the map now. */
     plan: (): Plan | null => (shown === null ? null : plan),
   };
 };

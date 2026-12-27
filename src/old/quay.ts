@@ -6,7 +6,6 @@ const {
   } = table,
   SOFT = 1,
   END = 4;
-/** Metres along a line and to the left of it, and back to the map. */
 export const frameOn = ([ax, ay, bx, by]: readonly number[]) => {
   const long = Math.hypot(bx - ax, by - ay),
     ux = (bx - ax) / long,
@@ -21,21 +20,17 @@ export const frameOn = ([ax, ay, bx, by]: readonly number[]) => {
     ],
   };
 };
-/** The two bridges from west to east, and the wall between their west ends, seen from the north. */
 export const DUFFERIN = frameOn(lines["Dufferin Bridge"]),
   SAPPERS = frameOn(lines["Sappers' Bridge"]),
   HALF = half;
 export const WALL = frameOn([...DUFFERIN.at(quay.from[0], -half), ...SAPPERS.at(quay.from[1], half)]);
-/** Is this on the road of a bridge that stood in 1893? */
 export const onBridge = (x: number, y: number): boolean =>
   [DUFFERIN, SAPPERS].some((b) => {
     const [s, left] = b.of(x, y);
     return s >= 0 && s <= b.long && Math.abs(left) <= road;
   });
 export const bridges = Object.entries(lines).map(([name, line]) => ({ name, half: road, line }));
-/** Is the ground of this block another one than today's here? */
 export const quayed = (i: number, j: number): boolean => quay.blocks.includes(`${i},${j}`);
-/** The ground of today with the quay dug into it. */
 export const dug = (x: number, y: number, z: number): number => {
   const [, out] = WALL.of(x, y);
   if (out < -quay.behind || out > quay.reach) return z;

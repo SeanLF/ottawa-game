@@ -19,7 +19,6 @@ const LIKE: Record<string, string[]> = {
   home: ["reading", "making"],
   service: ["help", "lending"],
 };
-/** The same rooms in the winter garden: every room keeps its walls and gets another use. Large rooms choose first. */
 export const dreamed = (plan: Plan): Plan => {
   const left = [...places],
     given = new Map<Room, Room>();

@@ -24,33 +24,31 @@ import { portal } from "./portal";
 import { street } from "./street";
 import type { Block } from "../city/block";
 
-/** Metres from its walls within which a hall has its doors, and beyond which it is taken away again. Its rooms come only when he comes to a door. */
 const NEAR = 120,
   FAR = 190,
   WITHIN = 3,
-  /** Milliseconds of a frame for a hall that somebody waits for: a court that calls him, or the one he is in as it is in another city. */ ASKED = 4;
+  ASKED = 4;
 type Hall = ReturnType<typeof hall> & { style: Style; use: string | undefined };
 interface Site {
   h: Blueprint;
   outline: Point[][];
-  now: Hall | null /** The same house in the city he turned to, until it can be shown. */;
+  now: Hall | null;
   next: Hall | null;
 }
 interface City {
   outdoors: THREE.Scene;
   renderer: THREE.WebGLRenderer;
   camera: THREE.PerspectiveCamera;
-  mall: () => Inside | null /** The outline of the Rideau Centre, known long before it is built. */;
-  centred: () => Point[][] | null /** In the 1890s the Rideau Centre has no doors yet. */;
-  past: (x?: number, y?: number) => boolean /** Puts his eye on a floor. */;
-  stand: (floor: number) => void /** The blocks with the houses of the city he is in. */;
+  mall: () => Inside | null;
+  centred: () => Point[][] | null;
+  past: (x?: number, y?: number) => boolean;
+  stand: (floor: number) => void;
   blocks: () => ReadonlyMap<string, Block>;
   height: (x: number, y: number) => number | null;
-  frees: (at: Point, out: Point) => () => void /** The cars of the street, and where to put his own. */;
+  frees: (at: Point, out: Point) => () => void;
   cars: Street["cars"];
   puts: Street["puts"];
 }
-/** All houses that he can walk into. Where he stands says which one is meant: there is nothing else to remember, so it can never be wrong. */
 export const buildings = ({
   outdoors,
   renderer,
@@ -93,12 +91,10 @@ export const buildings = ({
     }
     return { site: best, far: least };
   };
-  /** The hall or the Rideau Centre at a place, or the nearest one to it. */
   const great = (x = me.x, y = me.y): Inside | null => {
     const { site } = nearest(x, y);
     return site ? site.now : centre();
   };
-  /** The house at a place, or the nearest one to it; nothing while that one is not there. A shop on the street counts only right before its door. */
   const at = (x = me.x, y = me.y): Inside | null => {
     const shop = row.at(x, y);
     return shop && shop.far < nearest(x, y).far ? shop.house : great(x, y);
@@ -146,7 +142,6 @@ export const buildings = ({
     if (floor) stand(here.h.street + floor.z);
     else me.indoors = null;
   }
-  /** Builds, changes or takes away one house. */
   const tend = (s: Site, near: boolean, far: boolean): void => {
     if (!stood(s) || (far && !near)) {
       for (const one of [s.now, s.next]) one?.drop();
@@ -176,7 +171,6 @@ export const buildings = ({
   };
   return {
     at,
-    /** Puts him into a room of a hall, however far away he was. Its walls hold him from the first moment, and `ready` tells when it can be seen. */
     admit: ({ hall: id, level, x, y, z, look, tilt }: Stand): void => {
       const s = sites.find((one) => one.h.id === id);
       if (!s || !stood(s)) return;
@@ -185,7 +179,6 @@ export const buildings = ({
       Object.assign(me, { x, y, lift: 0, indoors: level, look: look ?? me.look, tilt });
       stand(z);
     },
-    /** Whether he is in a hall of this list, and not in the Rideau Centre. */
     elsewhere: (): boolean => inn() && (row.holds() || sites.some((s) => s.now !== null && s.now.holds())),
     draw: (city: World): void => {
       row.fronts();
@@ -198,18 +191,14 @@ export const buildings = ({
       city(camera);
       if (more.length) lens().draw(camera, more, false);
     },
-    /** Whether he looks down on the city from a floor high over it. */
     aloft: (): boolean => inn() && (at()?.aloft() ?? false),
-    /** Whether a place is open ground before a door, whatever the map of the roofs says. */
     before: row.before,
-    /** Says whether the city has to be drawn and kept moving. */
     look: (z: number): boolean => {
       const h = inn() ? at() : great();
       row.look(z);
       for (const one of all()) if (one && one !== h) one.rest();
       return h?.look(z) ?? true;
     },
-    /** The shops along the street that exist now. */
     shops: row.live,
     glass: row.glass,
     step: (dt: number, z: number, pace: number, outer: Iterable<{ x: number; y: number }>): void => {

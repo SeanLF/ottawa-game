@@ -14,7 +14,6 @@ const mix = (a: V, b: V, x: number, y: number): V => [a[0] * x + b[0] * y, a[1] 
   },
   cross = (a: V, b: V): V => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]],
   dot = (a: V, b: V): number => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-/** What the camera sees while he pulls for so long: the way it looks and where its top is, as rig.ts turns it. */
 const films = (
   pulls: number,
   { side = 0, tilt = 0.2, calm = false, eyes = false } = {},

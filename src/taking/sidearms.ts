@@ -10,10 +10,8 @@ const MOST = 10,
   MUZZLE = new THREE.Vector3(0, 0.05, 0.2),
   SADDLE = 0.95,
   REACHES = new THREE.Vector3(-0.2, 1.4, 0.75);
-/** The lesson that teaches a body to aim, and where its hands hold what it aims with. */
 export const AIMS = "paint-aim";
 const LESSON = "paintball-1";
-/** The pistols in the hands of those who aim, and the flash of a shot. */
 export const sidearms = async (scene: THREE.Scene, crowd: Folk) => {
   const [root, held] = await Promise.all([
     new GLTFLoader()

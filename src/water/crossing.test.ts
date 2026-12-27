@@ -6,7 +6,6 @@ import type { Row } from "./locks.ts";
 import rules from "./shore.json" with { type: "json" };
 import { heap } from "./sweep.ts";
 
-/** Every pair of gates in the served blocks: the eight locks at the Ottawa River have nine. */
 const GATES: Row[] = (
   [
     [-148.55, 666.59, -142.51, 674.19, 43.88, 41.55, 46.63, 46.63],

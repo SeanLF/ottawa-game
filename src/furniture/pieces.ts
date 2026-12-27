@@ -25,7 +25,6 @@ const linear = (code: string): [number, number, number] => {
   hue.set(code);
   return [hue.r, hue.g, hue.b];
 };
-/** Whether every shape of a kind stays under the eyes of somebody who sits, by the tops of the shapes. */
 export const under = ({ looks, size }: Pick<Kind, "looks" | "size">, top: (shape: string) => number): boolean =>
   looks.every((l) => l.parts.every(([shape, , , up = 0]) => (up + top(shape)) * (size?.[1] ?? 1) < SITS_UNDER));
 export const standing = (kinds: readonly Kind[], rows: readonly Row[]): { parts: Part[]; stands: Stand[] } => {

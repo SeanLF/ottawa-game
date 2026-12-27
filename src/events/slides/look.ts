@@ -17,7 +17,6 @@ const between = (a: number, b: number, by: number): number[] => {
   const n = Math.max(1, Math.round((b - a) / by));
   return Array.from({ length: n + 1 }, (_, k) => a + ((b - a) * k) / n);
 };
-/** The snow in one piece. `lane` tells the shader what is ice (1), trodden snow (0.5) or snow (0) and where across and along it lies, `lamp` how much of the lanterns' light falls there. */
 export const snow = (hill: Hill): THREE.BufferGeometry => {
   const {
       sides: [right, left],
@@ -122,7 +121,6 @@ vec3 snowS = vec3(0.78, 0.83, 0.90) * (0.92 + 0.11 * lumpS1), trodC = vec3(0.70,
         "totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.70, 0.40) * vLampS * uNight * 0.75;",
     },
   );
-/** Posts with lanterns, the gate over the start, and the boards of the steps: all in one draw. */
 export const timber = (hill: Hill): THREE.BufferGeometry => {
   const parts: THREE.BufferGeometry[] = [],
     turn = -Math.atan2(hill.out(1, 0)[1] - hill.out(0, 0)[1], hill.out(1, 0)[0] - hill.out(0, 0)[0]);
@@ -187,7 +185,6 @@ export const wooden = () =>
       emissivemap_fragment: "totalEmissiveRadiance += vTintS.rgb * vTintS.a * (0.12 + 2.3 * uNight);",
     },
   );
-/** The sheet of plastic that everybody slides on: half a metre wide and curled up in front. */
 export const sheet = (): THREE.BufferGeometry => {
   const g = new THREE.PlaneGeometry(0.5, 1.15, 4, 12).rotateX(-Math.PI / 2),
     { position: p } = g.attributes;

@@ -9,7 +9,7 @@ export interface Stop {
   uy: number;
   left: number;
   right: number;
-  level: number /** How many stops a line has that closes to a ring. */;
+  level: number;
   round?: number;
 }
 export const STEP = 5;
@@ -30,7 +30,6 @@ export interface At {
   z: number;
   face: number;
 }
-/** What stands at a stop. A hut is the number of its row in `kinds`, or -1. */
 export interface Placed {
   side: 1 | -1;
   hut: number;

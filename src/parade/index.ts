@@ -31,7 +31,6 @@ const LESSONS = ["march-1", "march-guard-1"],
   LEAPS = 40,
   FRESH = 15,
   HEARD = { full: 20, reach: 130 };
-/** Tunic, sash or facings, boots; 2 is the sash of the one who leads. */
 const WEARS = {
   pipes: { cut: "band", as: undefined, wear: [0xb0161c, 0x10131f, 0x0f0f12, 1 + 8] as Wear },
   mace: { cut: "band", as: "band-leader-1", wear: [0xb0161c, 0x10131f, 0x0f0f12, 1 + 2 + 8] as Wear },
@@ -64,7 +63,6 @@ const UP = new Vector3(0, 1, 0),
     guard: {},
   };
 const nowhere = (): Place => ({ x: 0, y: 0, face: 0, pace: 1, walks: 0 });
-/** Sticks and mace on the chest of whoever holds them, for every part of the bar: made once. */
 const handsOf = (does: Does): Matrix4[][] =>
   ([1, -1] as const).flatMap((side) =>
     handAt(does, side, 0)?.way
@@ -98,7 +96,6 @@ export const parade = async (
     was = -1,
     before: string | null = null,
     taught: Promise<void> | null = null;
-  /** Where he was, and since when he is here: whoever has just arrived finds them on their way to him, and not at home. It counts anew when their hour comes and when they are ready, or somebody who waits on the spot and looks would never see them begin. */
   const here = { x: 1e9, y: 1e9, since: 0 };
   const toolsOf = (): Map<Gear, InstancedMesh> => {
     const material = look();
@@ -200,7 +197,6 @@ export const parade = async (
       t.visible = false;
     }
   };
-  /** The middle of a unit at a time. */
   const middle = ({ units: [unit] }: Show, since: number): Place => {
     const { people } = unit;
     nowOf(unit.march, since, first);
@@ -212,9 +208,7 @@ export const parade = async (
     );
   };
   return {
-    /** What traffic must not drive into: one ring round each of them. */
     rounds: (): typeof rounds => (turn.way ? rounds : none),
-    /** For looking at it: which parade, and how many seconds they have marched. */
     turn: () => ({ ...turn }),
     skip: (seconds: number): void => {
       turn = { ...turn, since: turn.since + seconds };

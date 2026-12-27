@@ -13,7 +13,6 @@ export interface About {
 }
 type Place = (x: number, y: number) => [number, number];
 export const WASHROOMS = "Washrooms";
-/** A shopping centre as map features, every one with the level it belongs to. */
 export const drawing = (plan: Plan, place: Place): FeatureCollection<Geometry, About> => {
   const features: Feature<Geometry, About>[] = [],
     ring = (r: readonly Point[]): Position[] => [...r, r[0]].map(([x, y]) => place(x, y)),
@@ -68,7 +67,6 @@ const crossings = (ring: readonly Point[], x: number, y: number): number =>
     const [bx, by] = ring[(k + 1) % ring.length];
     return n + (ay > y !== by > y && x < ((bx - ax) * (y - ay)) / (by - ay) + ax ? 1 : 0);
   }, 0);
-/** The middle of the room that is nearest to a place on a floor, or nothing when that place lies on the floor itself. */
 export const aside = (plan: Pick<Plan, "stories">, level: number, x: number, y: number): Point | null => {
   const story = plan.stories.find((s) => s.level === level);
   if (!story || story.plates.some((p) => crossings(p.outer, x, y) % 2 === 1)) return null;

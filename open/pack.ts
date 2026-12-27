@@ -1,4 +1,3 @@
-/** Fills dist-public with every file the public page asks for, and nothing else: node open/pack.ts <folder of the data> [dist-public]. Build the page first with PUBLIC=1. Files are links to the originals, so they take no room. */
 import { privacyPage } from "./privacy.ts";
 import {
   constants,
@@ -37,7 +36,6 @@ const cache = join(grow, "cache"),
   MOST = 20000,
   TEXT = new Set([".js", ".css", ".html", ".json", ".txt"]);
 const LISTS = ["bridges", "drives", "frame", "indoor", "kinds", "names", "stairs", "through", "under", "walks"];
-/** Never public, whoever names it: backups, the walk through photos, house numbers under a licence that does not let them be passed on, and songs whose rights are not sure everywhere. */
 const HOME = new Set(
     Object.values(songs as Record<string, { id: string; home?: true }[]>)
       .flat()
@@ -48,7 +46,6 @@ const HOME = new Set(
     test: (name: string): boolean =>
       /\.before-|^photo-walk|^addresses\.json$|^finds-homes-/.test(name) || HOME.has(name),
   };
-/** Shops of the map are called after people, and one of them may share a name with whoever builds the page. */
 const SHOPS = /^(?:models\/finds-names-|tile\/|data\/names\.)/;
 const read = (file: string): string => readFileSync(file, "utf8"),
   json = <T>(file: string): T => JSON.parse(read(file)) as T;
@@ -154,7 +151,6 @@ write(
 writeFileSync(join(out, "privacy.html"), privacyPage());
 for (const f of ["_headers", "_routes.json", "404.html"]) link(join(here, "open", f), f);
 
-/** Whoever is playing while a new version goes out still asks for scripts of the old one, so those stay beside the data for two weeks, but never more than MANY of them, the newest: a day of twenty releases left 5,121, and the host takes 20,000 files in all. */
 const kept = join(grow, "../kept"),
   KEEPS = 14 * 86400e3,
   MANY = 2500,
@@ -182,7 +178,6 @@ console.log(`scripts of older versions: ${older}`);
 
 const paths = (id: string) => trailCells(unpacked(json<number[][]>(join(models, `${id}.json`))));
 write("data/trail-cells.json", JSON.stringify({ pistes: paths("pistes"), rolls: paths("rolls") } satisfies TrailCells));
-/** The host sends these binaries as-is. Keep their originals for clients that still ask for them. */
 const gzipList: string[] = [],
   beforeGzip = files(out);
 let slots = MOST - beforeGzip.length - 1;
@@ -192,7 +187,6 @@ for (const file of beforeGzip.sort()) {
   const raw = readFileSync(join(out, file)),
     smaller = gzipSync(raw);
   if (smaller.length > raw.length * 0.85) continue;
-  // place unlinks any previous output before writing. The originals in grow are hard linked.
   writeFileSync(place(`${file}.gz`), smaller);
   gzipList.push(`/${file}`);
   slots -= 1;

@@ -1,4 +1,3 @@
-/** How somebody holds a rope and how he leans into it, with the rope at his left or at his right. */
 export const PULLS = {
   lesson: "tug-1",
   acts: {

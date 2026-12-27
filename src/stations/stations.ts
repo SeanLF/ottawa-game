@@ -6,7 +6,6 @@ import raw from "./stations.json" with { type: "json" };
 const colour = z.string().regex(/^#[0-9a-f]{6}$/),
   metres = z.number().positive(),
   SORTS = ["fire", "hurt"] as const;
-/** The fire stations and ambulance posts. `front` is the wall with the doors, with the open air on its right; `high` is how high that wall is. */
 export const table = z
   .strictObject({
     source: z.string(),
@@ -17,11 +16,11 @@ export const table = z
         paint: colour,
         says: z.string(),
         kind: z.string(),
-        /** Metres of wall for one door, and how many doors at most. */ bay: metres,
+        bay: metres,
         most: z.int().positive(),
         high: metres,
         door: colour,
-        /** From the middle of the vehicle to its tail, and from there to the door. */ rear: metres,
+        rear: metres,
         gap: metres,
       }),
     ),
@@ -33,7 +32,7 @@ export const table = z
         front: z.tuple([z.number(), z.number(), z.number(), z.number()]),
         high: metres,
         wall: colour,
-        /** The map has a flagpole there already. */ flag: z.literal(false).optional(),
+        flag: z.literal(false).optional(),
       }),
     ),
   })
@@ -65,7 +64,6 @@ const plan = ({ front: [ax, ay, bx, by], sort }: Station) => {
     at: (along: number, out: number) => ({ x: ax + dx * along + dy * out, y: ay + dy * along - dx * out }),
   };
 };
-/** Its look: large doors side by side, the name over them, and windows above where the wall is high enough. */
 export const rowOf = (s: Station): Row => {
   const { doors, rest, bay } = plan(s),
     { door, high } = table.sorts[s.sort],
@@ -99,7 +97,6 @@ export const rowOf = (s: Station): Row => {
     ],
   });
 };
-/** Where its vehicles stand: nose to the street, each before a door. The first door stays free where there are three. */
 export const berthsOf = (s: Station): Berth[] => {
   const { doors, rest, bay, face, at } = plan(s),
     { model, paint, says, rear, gap } = table.sorts[s.sort],
@@ -119,13 +116,11 @@ export const berthsOf = (s: Station): Berth[] => {
   }));
 };
 export const BERTHS: readonly Berth[] = table.list.flatMap(berthsOf);
-/** Where a flag stands: beside the doors, out of the way of what drives out. */
 export const poleOf = (s: Station): { x: number; y: number } => {
   const { rest, at } = plan(s);
   return at(Math.max(0.4, rest / 2), 2.6);
 };
 export const POLES: readonly { x: number; y: number }[] = table.list.filter((s) => s.flag !== false).map(poleOf);
-/** Its name for the board over the middle door, in the form of a shop sign. On a low wall a truck would hide it, so there it is over the free door. */
 export const titleOf = (
   s: Station,
   base: number,
@@ -136,7 +131,6 @@ export const titleOf = (
     b = at(rest + (k + 1) * bay, 0);
   return [a.x, a.y, b.x, b.y, base, base + s.high, s.name, table.sorts[s.sort].kind];
 };
-/** The stations that send somebody for this, the nearest first. */
 export const sentFrom = (sort: Sort, x: number, y: number): { x: number; y: number }[] =>
   table.list
     .filter((s) => s.sort === sort)

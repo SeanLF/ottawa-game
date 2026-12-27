@@ -13,7 +13,6 @@ interface File {
   wave: AudioBuffer;
   cuts: Record<Spoken, Cut[]>;
 }
-/** Decoders put a little silence in front, each its own length, so a recording begins where it is first loud. */
 export const starts = (wave: Float32Array, rate: number, from: number, long: number): number => {
   for (
     let k = Math.max(0, Math.floor((from - GAP / 2) * rate)),
@@ -24,7 +23,6 @@ export const starts = (wave: Float32Array, rate: number, from: number, long: num
     if (Math.abs(wave[k]) > OPENS) return Math.max(0, k / rate - EARLY);
   return from;
 };
-/** The recordings of the weapons. `into` is where all sounds of a game go. */
 export const bank = (into: (c: AudioContext) => AudioNode) => {
   const files = new Map<string, File | null>();
   const load = async (c: AudioContext, name: string): Promise<void> => {
@@ -89,7 +87,6 @@ export const bank = (into: (c: AudioContext) => AudioNode) => {
   };
   return { load, say };
 };
-/** The walls that throw a shot back: how far each is to his left, right, front and back, as far as an echo can be told from the shot. */
 export const echoes = (
   wall: (x: number, y: number) => boolean,
   x: number,

@@ -4,7 +4,6 @@ import raw from "./run.json" with { type: "json" };
 import type { Aero } from "./stunts.ts";
 
 const much = z.number().positive();
-/** Metres, seconds and radians. `lifts`: from this speed on it leaves the ground when he pulls up, and at `leaves` by itself while he gives it speed. `flare`: from this height down it catches itself, unless he dives at it steeper than `dives`. */
 const craft = z
   .strictObject({
     ground: z.strictObject({
@@ -13,7 +12,7 @@ const craft = z
       rolls: much,
       back: much,
       turn: much,
-      /** How much of a turn each m/s gives while it crawls. */ slow: much,
+      slow: much,
       grip: much,
       lifts: much,
       leaves: much,
@@ -27,7 +26,7 @@ const craft = z
       gain: much,
       ease: much,
       turn: much,
-      /** No turn is harder than so many times the weight. */ pulls: much,
+      pulls: much,
       steep: much.max(1.3),
       noses: much,
       chases: much,
@@ -45,11 +44,9 @@ const craft = z
   );
 export const crafts = z.strictObject({ heavy: craft, fighter: craft }).parse(raw);
 export type Craft = keyof typeof crafts | "rotor";
-/** The numbers of what has wings; a helicopter has its own in rotor.json. */
 const winged = (craft: Craft): (typeof crafts)["heavy"] => crafts[craft === "rotor" ? "heavy" : craft];
 export const { ground, air } = crafts.heavy;
 
-/** How the big plane goes. `v` in m/s along its nose, below 0 backwards; `lift` metres over what is below; `up` in m/s; `new` until it has climbed away from the runway. */
 export interface Run {
   v: number;
   face: number;
@@ -58,14 +55,13 @@ export interface Run {
   lift: number;
   up: number;
   down: boolean;
-  fresh: boolean /** He braked to a stop: it goes backwards only after he has let go. */;
-  holds: boolean /** Which numbers it flies by. */;
-  craft: Craft /** The afterburner is lit. */;
-  burns: boolean /** How fast it slides to its left, in m/s: a helicopter does, and the fighter in a roll. */;
-  slip: number /** What the fighter does besides flying, see stunts.ts. */;
+  fresh: boolean;
+  holds: boolean;
+  craft: Craft;
+  burns: boolean;
+  slip: number;
   aero?: Aero;
 }
-/** `ahead` and `side` from the stick, `up` from the keys for up and down, all from -1 to 1. */
 export interface Helm {
   ahead: number;
   side: number;
@@ -88,7 +84,6 @@ export const parked = (face: number, craft: Craft = "heavy"): Run => ({
   fresh: false,
   holds: false,
 });
-/** Already up there. */
 export const aloft = (face: number, lift: number, craft: Craft = "heavy"): Run => ({
   craft,
   slip: 0,
@@ -104,7 +99,7 @@ export const aloft = (face: number, lift: number, craft: Craft = "heavy"): Run =
   holds: false,
 });
 const G = 9.81,
-  /** How much of a climb is left for each metre under the ceiling, and how steeply it comes back from over it. */ LEVELS = 0.0015,
+  LEVELS = 0.0015,
   SETTLES = 0.12,
   LEVEL = 0.12,
   PULLS = 0.26,
@@ -112,15 +107,12 @@ const G = 9.81,
   wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
 const toward = (v: number, to: number, step: number): number =>
   v < to ? Math.min(to, v + step) : Math.max(to, v - step);
-/** How far the nose shall go up: along his look, but a little looking about is level; the keys add to it. */
 const wanted = (h: Helm, { steep }: { steep: number }): number =>
   Math.sign(h.tilt) * Math.max(0, Math.abs(h.tilt) - LEVEL) * 0.9 + (h.up * PULLS * steep) / air.steep;
-/** The hardest turn at this speed, in rad/s. */
 export const bends = ({ craft, v }: Pick<Run, "craft" | "v">): number =>
   craft === "rotor"
     ? Math.max(0.05, turning(v))
     : Math.min(crafts[craft].air.turn, (crafts[craft].air.pulls * G) / Math.max(1, v));
-/** Along the ground: the stick gives speed and turns the front wheel, and it is slow to turn once it is fast. */
 const rolls = (r: Run, h: Helm, dt: number): Run => {
   const { ground, air } = winged(r.craft);
   const holds = h.ahead < 0 && (r.holds || r.v > 0),
@@ -154,7 +146,6 @@ const rolls = (r: Run, h: Helm, dt: number): Run => {
     holds,
   };
 };
-/** The speed that he gives it in the air. High up, where nothing is near, it is faster. */
 export const paced = (r: Run, h: Helm, dt: number): number => {
   const { air } = winged(r.craft),
     quick = 1 + (air.thin.faster - 1) * clamp((r.lift - air.thin.from) / (air.thin.to - air.thin.from), 0, 1),
@@ -198,7 +189,6 @@ const flies = (r: Run, h: Helm, dt: number): Run => {
     holds: false,
   };
 };
-/** The next moment, how far his look turned with it, and in the moment it touches the ground how fast it came down. */
 export const next = (r: Run, h: Helm, dt: number): { run: Run; turned: number; touched: number | null } => {
   const spins = r.craft === "rotor",
     run = spins ? hovers(r, h, dt) : r.down ? rolls(r, h, dt) : flies(r, h, dt),
@@ -217,5 +207,4 @@ export const next = (r: Run, h: Helm, dt: number): { run: Run; turned: number; t
 };
 export const breaks = (touched: number, craft: Craft = "heavy"): boolean =>
   touched > (craft === "rotor" ? rotor.hard : crafts[craft].landing.hard);
-/** He gets on or off only while it stands. */
 export const stands = ({ down, v }: Run): boolean => down && Math.abs(v) < ground.steps;

@@ -1,4 +1,3 @@
-/** What was heard of one plane: metres east, north and above the sea (null on the ground), metres per second, radians per second, the clock in seconds. */
 export interface Report {
   id: number;
   kind: number;
@@ -44,7 +43,6 @@ const TURNS = 20,
   GLIDE = 12,
   LOST = 75,
   WILD = 3000;
-/** Where a plane is by its last speed, turn and climb. One that comes down to the ground rolls out and brakes. */
 export const ahead = (r: Report, now: number, floor: number): Place => {
   const all = Math.max(0, now - r.at),
     v = Math.hypot(r.vx, r.vy),
@@ -77,7 +75,6 @@ export const ahead = (r: Report, now: number, floor: number): Place => {
     vy: vy * slow,
   };
 };
-/** The place shown: the forecast, plus what is left of the gap to the place shown before the last news. */
 export const where = (t: Track, now: number): Place => {
   const p = ahead(t.last, now, t.floor),
     k = Math.min(1, Math.max(0, (now - t.since) / GLIDE)),

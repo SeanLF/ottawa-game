@@ -1,12 +1,4 @@
 // @ts-nocheck
-/** Strathcona's Folly, Stephen Brathwaite. OSM node 5772089233 (1992),
- * https://www.openstreetmap.org/node/5772089233; City art search/strathconas-folly
- * lists 1995, collection 1992-0012. Place converted with frame.ts/bent.ts.
- * Proportions from SimonP, CC BY-SA 3.0, Wikimedia File:Strathcona ruins.jpg,
- * local bank/ref-folly.jpg; reference only, never a texture.
- * Unseen rear layout, orientation and exact dimensions are guesses. The face is
- * invented. Ground from cached t34_14_6; interpretation, not a survey.
- */
 import { frameOf, pen } from "./classic.ts";
 import { standing } from "./standing.ts";
 export const PLACE = [1844.35, 773.63] as const;
@@ -86,7 +78,6 @@ export const folly = (s, x, y, detail) => {
     ];
   });
   d.lid(sand, 0.025, "floor", [0.59, 0.53, 0.41]);
-  // A thin irregular outer skirt drops into the grass, softening the sand boundary.
   sand.forEach((p, k) => {
     const q = sand[(k + 1) % sand.length],
       out = (v) => [0.5 + (v[0] - 0.5) * 1.035, -0.4 + (v[1] + 0.4) * 1.035, 0];
@@ -182,9 +173,7 @@ export const folly = (s, x, y, detail) => {
         }
       }
   }
-  // Exposed sawn concrete edge on the tall right fragment.
   bar([3.5, -5, 0], [3.5, -5, 3], 0.57, 0.2);
-  // Round coping on corner piers and the low left wall.
   for (const [u, h] of [
     [-6, 2.6],
     [2, 2.8],
@@ -226,7 +215,6 @@ export const folly = (s, x, y, detail) => {
   }
   bar([-0.65, -1, 3.55], [2.45, -1, 3.55], 0.65, 0.3);
   bar([-0.72, -1, 3.75], [2.52, -1, 3.75], 0.8, 0.12);
-  // Raised frame, invented face and paired volutes; face points towards the entrance.
   bar([0.25, -1, 4.23], [1.55, -1, 4.23], 0.3, 0.95, [0.4, 0.41, 0.37]);
   for (const u of [0.2, 1.6]) bar([u, -1, 3.85], [u, -1, 4.9], 0.18);
   bar([0.12, -1, 4.9], [1.68, -1, 4.9], 0.24, 0.14);
@@ -258,7 +246,6 @@ export const folly = (s, x, y, detail) => {
         );
       }
   }
-  // Semicircular rear arch, supported by posts 2 and 3, with a large keystone.
   const steps = detail ? 24 : 10;
   for (let k = 0; k < steps; k++) {
     const a = (k / steps) * Math.PI,
@@ -271,7 +258,6 @@ export const folly = (s, x, y, detail) => {
     );
   }
   bar([-1.85, 3, 3.2], [-1.85, 3, 3.65], 0.5, 0.4);
-  // Simple stone bench within the court.
   for (const u of [-2.8, -1.5]) bar([u, -2.7, 0], [u, -2.7, 0.4], 0.28);
   bar([-3, -2.7, 0.48], [-1.3, -2.7, 0.48], 0.7, 0.16);
 };

@@ -28,7 +28,7 @@ export type Row = [
   weight: number,
   lines?: number[][] | null,
   level?: number,
-  /** A room of a hall, the house it is in, and the cities where that stands. */ room?: {
+  room?: {
     id: string;
     house: string;
     cities: readonly string[];
@@ -49,7 +49,7 @@ export interface Found {
 export interface From {
   x: number;
   y: number;
-  indoors?: boolean /** The city he is in. */;
+  indoors?: boolean;
   style?: string;
 }
 
@@ -114,7 +114,6 @@ interface Hit extends Found {
   rank: number;
   weight: number;
 }
-/** A station or a room is another place than what has the same name beside it. */
 const other = (a: Kind, b: Kind): boolean => a !== b && [a, b].some((kind) => kind === "station" || kind === "room");
 const heft = ({ kind, weight }: Hit) => (kind === "area" || weight >= NOTABLE ? weight : 0);
 export const finder = (all: Row[]) => {
@@ -264,7 +263,6 @@ export const finder = (all: Row[]) => {
     );
   return { search, where, ways };
 };
-/** Without the rows that give the name of a place there is only one of, wherever they say it is: the map data puts one hospital in four spots. */
 export const alone = (rows: Row[], known: readonly { name: string; also: string; alone?: boolean }[]): Row[] => {
   const only = new Set(
     known.flatMap(({ name, also, alone: one }) => (one ? [name, ...also.split("; ")].map(plain) : [])),

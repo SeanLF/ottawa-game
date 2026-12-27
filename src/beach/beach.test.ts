@@ -4,7 +4,6 @@ import test from "node:test";
 import { busy, planOf, rally, strolling } from "./plan.ts";
 import { type Beach, edges, inside, REACH, type Sands, toWater } from "./shore.ts";
 
-/** Sand from 0 to 40 m north, water north of it. The water lies on the left when the line runs west to east. */
 const beach: Beach = {
   name: "Test",
   x: 60,

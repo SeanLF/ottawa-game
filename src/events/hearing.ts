@@ -2,10 +2,8 @@ import type { Vector3 } from "three";
 
 const SPEED = 343,
   HALF = 420;
-/** So long the sound of what is farthest away is still on its way. */
 export const FAR = 3200,
   LATE = FAR / SPEED;
-/** When that was let out which reaches this ear at `t`, and from how far: sound needs three seconds for a kilometre. */
 export const heardAt = (
   where: (t: number) => Vector3,
   t: number,

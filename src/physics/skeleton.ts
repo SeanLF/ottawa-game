@@ -2,7 +2,6 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { bodyOf, keptOf } from "../people/body.ts";
 
-/** Where the joints of each skeleton are, for src/physics: `node skeleton.ts <folk>`. */
 const [folk] = process.argv.slice(2),
   out = new URL("./skeletons.json", import.meta.url),
   sorts = {};

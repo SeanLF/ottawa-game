@@ -1,7 +1,6 @@
 import * as THREE from "three";
 import { type Path, rail, spot, TUNNEL } from "./timetable.ts";
 
-/** The tunnel as he sees it from a train: walls close by and a lamp every few metres. Nothing else is down there yet. */
 const RING = 3,
   LAMP = 4,
   WALL: readonly [off: number, up: number][] = [
@@ -79,7 +78,6 @@ export const tubes = (scene: THREE.Scene) => {
     made.set(path, m);
     return m;
   };
-  /** The tunnels of the track his train is on, or none. */
   return {
     show: (path: Path | null): void => {
       const next = path ? (made.get(path) ?? make(path)) : null;

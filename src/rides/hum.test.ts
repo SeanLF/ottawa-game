@@ -32,7 +32,6 @@ test("only a make with that engine sounds electric, and a hybrid has both", () =
   assert.ok(voiceOf("motor", { runs: "gas", launch: 12 }).pops && !voiceOf("motor", { runs: "gas", launch: 6 }).pops);
 });
 
-/** A drive at 60 pictures a second: what is heard, in order. */
 const drive = (parts: readonly [seconds: number, frame: (t: number) => Frame][]): Cue[] => {
   let was: Drive = PARKED;
   const all: Cue[] = [];

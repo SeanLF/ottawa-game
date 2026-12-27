@@ -6,7 +6,7 @@ from me import WHO, about, chain
 
 NAME, LEANS, RUSHES, MOST, FPS = "me-monowheel", 7, 3, 16, 24
 APART, HIPS, FLESH = 27.0, 70.0, {"head": 13.0, "pelvis": 12.0, "spine_04": 13.0, "spine_02": 12.0}
-KEYS = {  # seconds: pitch, yaw, tuck, arms, stoop, hop (cm)
+KEYS = {
     0.00: (0, 0, 0.18, 35, 8, 18),
     0.16: (34, -30, 0.22, 95, 14, 26),
     0.34: (88, -78, 0.45, 125, 30, 34),

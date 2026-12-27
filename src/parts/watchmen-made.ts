@@ -1,8 +1,4 @@
 // @ts-nocheck
-/**
- * The Three Watchmen by James Hart (7idansuu), bronze, cast in 2010: shaped as a field of distances after the photos The Three Watchmen - 01 to 04.jpg on Wikimedia Commons, then turned into triangles. usage: node watchmen-made.ts
- * 14 feet high after the map. One is a metre, z up; a figure looks along +x and the other two are the same, turned by a third.
- */
 import { writeFileSync } from "node:fs";
 import { MeshoptSimplifier } from "meshoptimizer";
 
@@ -30,7 +26,6 @@ const rod = (x, y, z, a, b, r, s = r) => {
   return hypot(p[0] - d[0] * t, p[1] - d[1] * t, p[2] - d[2] * t) - mix(r, s, t);
 };
 const round = (turn, r, z) => [r * cos((turn * PI) / 180), r * sin((turn * PI) / 180), z];
-/** The hat: a wide brim, then four rings that swell a little, one on the other. */
 const hat = (x, y, z) => {
   const r = hypot(x - 0.32, y),
     k = min(3, max(0, Math.floor((z - 2.36) / 0.4775))),
@@ -41,7 +36,6 @@ const hat = (x, y, z) => {
     brim = max(r - mix(0.36, 0.2, t ** 0.55), 2.035 - z, z - 2.4) * 0.8;
   return min(rings, brim);
 };
-/** The head, and the relief on it: metres round the face from its middle (always counted as positive) and height give how far the bronze stands out. */
 const bump = (v) => (v <= 0 ? 0 : v >= 1 ? 1 : v * v * (3 - 2 * v)),
   ridge = (d, wide) => Math.exp(-((d / wide) ** 2)),
   along = (l, v) => {
@@ -93,7 +87,6 @@ const head = (x, y, z) => {
     turn = Math.atan2(w, a);
   return max(r - rho - (turn < 2 ? relief(turn * 0.325, z) : 0), 1.17 - z, z - 2.06) * 0.75;
 };
-/** Knees drawn up, the shins, the hands on them, and the feet. Arm and hand of the neighbour meet halfway, at 60 degrees. */
 const body = (x, y, z) => {
   const w = abs(y),
     turn = (Math.atan2(w, x) * 180) / PI,
@@ -148,7 +141,6 @@ const field = (x, y, z) => {
   }
   return d;
 };
-/** Surface nets: one corner in each cell the surface passes through. */
 const nets = (cell, [x0, y0, z0], [nx, ny, nz]) => {
   const f = new Float32Array(nx * ny * nz),
     id = (i, j, k) => i + nx * (j + ny * k),

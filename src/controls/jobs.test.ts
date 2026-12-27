@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import { globSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 
-/** Pages and weapons that hand an action over while only one of them is open. */
 const TURNS = ["close", "onward", "pick", "reload"];
 
 test("the tennis court does not take the goose's key: an action has one place that answers it", () => {

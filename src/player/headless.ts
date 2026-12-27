@@ -1,8 +1,6 @@
 import { BufferGeometry, type Mesh, Vector3 } from "three";
 
-/** Where his eyes are in his resting body, measured in Male_Adult_08. */
 export const EYE = new Vector3(0, 1.686, 0.094);
-/** What is seen of him: all, all but his head, neither head nor arms, for what he holds brings arms of its own, only his right arm, or, while he lies there and would look into his own collar, his arms and legs. */
 export type Seen = "whole" | "headless" | "armless" | "arm" | "limbs";
 const GONE = {
   headless: /^(neck|head|lid)/,
@@ -10,7 +8,6 @@ const GONE = {
   arm: /^(?!(upperarm|lowerarm|hand)_r)/,
   limbs: /^(neck|head|lid|spine|clavicle)/,
 };
-/** The corners of all triangles that do not hang on these bones. */
 export const without = (shape: BufferGeometry, bones: ReadonlySet<number>): number[] => {
   const joints = shape.getAttribute("joints"),
     shares = shape.getAttribute("shares"),
@@ -28,11 +25,9 @@ export const without = (shape: BufferGeometry, bones: ReadonlySet<number>): numb
   }
   return keep;
 };
-/** The fine face hangs on the skin and goes with the head. */
 export const masked = (mesh: Mesh, shown: boolean): void => {
   for (const face of mesh.children) face.visible = shown;
 };
-/** For his own eyes his body has no head, or they would look at it from inside. His coat of the season brings another shape, so this is asked for in every picture. */
 export const headless = (names: readonly string[]) => {
   const whole = new WeakMap<BufferGeometry, BufferGeometry>(),
     cuts = Object.fromEntries(

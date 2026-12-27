@@ -10,9 +10,7 @@ const HICKORY = 0xa8703c,
   LEATHER = 0x4a3424,
   LONG = 1.96,
   WIDE = 0.05;
-/** How high the sole stands over the snow on a ski. */
 export const DECK = 0.03;
-/** A wooden ski by the ball of the foot: x ahead, the tip bent up and narrow, the tail straight. */
 export const ski = (): THREE.BufferGeometry => {
   const bits = 46,
     side = new THREE.Shape(),
@@ -49,7 +47,6 @@ export const ski = (): THREE.BufferGeometry => {
   );
   return mergeGeometries(parts);
 };
-/** A bamboo pole that hangs from the hand along -y, one metre stands for its whole length up to the basket. */
 export const pole = (long: number): THREE.BufferGeometry =>
   mergeGeometries([
     tinted(new THREE.CylinderGeometry(0.0085, 0.0065, long, 9).translate(0, -long / 2, 0), BAMBOO),

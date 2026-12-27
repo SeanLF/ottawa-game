@@ -6,12 +6,11 @@ const all = placed(),
   v = new Vector3(),
   SKIN = 0.035,
   FEET = ["foot_l", "foot_r"] as const,
-  /** From the ankle to the tip of the shoe and to its heel. */ SHOE = [
+  SHOE = [
     [0, -0.05, 0.13],
     [0, -0.05, -0.03],
   ] as const,
   SOLE = 0.035;
-/** How far the lowest part of him is over the ground, by the rounded boxes and rods that the physics lets him fall with. Hands count to the wrist, because they lie flat, and feet as they are turned. */
 export const lowest = (sort: Sort, cells: ArrayLike<number>): number => {
   const f = frame(sort);
   let least = Infinity;

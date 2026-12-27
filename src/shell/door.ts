@@ -35,7 +35,6 @@ const put = (asked: unknown): Verdict => {
 const answer = (to: ServerResponse, code: number, body: unknown) => {
   to.writeHead(code, { "content-type": "application/json", "cache-control": "no-store" }).end(JSON.stringify(body));
 };
-/** This Mac under its own names, and under the one https name it was started with. There Tailscale says who is asking, and only the owner gets in. */
 const known = (address: string, near = false) => {
   const { protocol, hostname } = new URL(address);
   return (

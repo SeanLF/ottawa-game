@@ -6,7 +6,6 @@ const ROOM = 400,
   DOWN = 2,
   CELL = 256,
   NOTHING = new THREE.Matrix4().makeScale(0, 0, 0);
-/** Eight splashes of paint: four for walls, with drops that run down, and four for the ground. */
 const drawn = (): THREE.CanvasTexture => {
   const sheet = document.createElement("canvas"),
     pen = sheet.getContext("2d") as CanvasRenderingContext2D,
@@ -102,7 +101,6 @@ const X = new THREE.Vector3(),
   tint = new THREE.Color();
 const seated = ({ x, y, z, dx, dy }: Mover, to: THREE.Matrix4): THREE.Matrix4 =>
   to.makeBasis(X.set(dx, 0, -dy), Y.set(0, 1, 0), Z.set(dy, 0, dx)).setPosition(x, z, -y);
-/** Paint on walls, ground, trees and cars. The oldest splash goes when there is no more room. */
 export const splats = (scene: THREE.Scene, tones: readonly number[]) => {
   const map = drawn(),
     roll = lots(5),
@@ -150,7 +148,6 @@ export const splats = (scene: THREE.Scene, tones: readonly number[]) => {
   return {
     all: [flat.mesh, worn.mesh],
     shown: () => all,
-    /** A splash on a surface, with its normal in the scene's axes; one on a car drives on with it. */
     lands: (
       x: number,
       y: number,
@@ -188,7 +185,6 @@ export const splats = (scene: THREE.Scene, tones: readonly number[]) => {
       flat.mesh.count = Math.min(ROOM, Math.max(flat.mesh.count, k + 1));
       flat.mesh.visible = true;
     },
-    /** Paint on the coats of whoever was hit. */
     wears: (rows: readonly { place: THREE.Matrix4; team: number; cell: number; since: number }[]): void => {
       rows.slice(0, 24).forEach(({ place, team, cell, since }, k) => put(worn, k, place, tones[team], cell, since));
       worn.mesh.count = Math.min(24, rows.length);

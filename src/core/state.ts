@@ -27,15 +27,13 @@ export const shape = z.object({
   fly: z.enum(Object.keys(flyers) as (keyof typeof flyers)[]).default("arms"),
   game: z.enum(["none", ...(Object.keys(table) as (keyof typeof table)[])]).default("none"),
   mounties: z.boolean().default(true),
-  /** Without it nobody gets hurt, nobody comes for him, and he holds nothing that could hurt somebody. Whoever comes to the public page asks for it first. */ crime:
-    z.boolean().default(!PUBLIC),
+  crime: z.boolean().default(!PUBLIC),
   who: recipe,
   vibration: z.boolean().default(true),
 });
 export type State = z.infer<typeof shape>;
 const known = (of: z.ZodObject, all: object): object =>
   Object.fromEntries(Object.entries(all).filter(([k, v]) => k in of.shape && z.safeParse(of.shape[k], v).success));
-/** What was saved, without the parts that do not fit any more. */
 export const restoredAs = <S extends z.ZodObject>(of: S, was: object, asked: object = {}): z.infer<S> =>
   of.parse({ ...known(of, was), ...known(of, asked) });
 export const restored = (was: object, asked: object): State => restoredAs(shape, was, asked);

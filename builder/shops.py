@@ -72,7 +72,7 @@ LOOSE = {
     "promenade",
     "market",
 }
-SEEN = {"Ça va de soi": 200076679}  # read off a street photo: the house a name hangs on
+SEEN = {"Ça va de soi": 200076679}
 SPELT = {"/a va de soi": "Ça va de soi"}
 
 

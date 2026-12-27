@@ -32,7 +32,6 @@ const LOOKS = 0.5,
   { numbers, dress } = table,
   hex = (c = "#17181a"): number => Number.parseInt(c.slice(1), 16);
 const off = (a: { x: number; y: number }): number => Math.hypot(a.x - me.x, a.y - me.y);
-/** Guards and police cars at the places the list names. Nothing of it is loaded before he comes near one. */
 export const guards = (site: Site, fallen: (p: Person) => boolean) => {
   const on = new Map<string, Guard>(),
     by = new Map<Person, Guard>(),
@@ -132,7 +131,6 @@ export const guards = (site: Site, fallen: (p: Person) => boolean) => {
     }
   };
   return {
-    /** One that stood at this station has driven off to a call, unless he sees it standing there. */
     called: (from: { x: number; y: number }): void => {
       const street = site.street(),
         out = BERTHS.find((b) => {
@@ -179,9 +177,7 @@ export const guards = (site: Site, fallen: (p: Person) => boolean) => {
       if (says) return { ...says, keep: true };
       return { act: step.act, ...(step.pace && { pace: step.pace }), ...(step.to && { to: step.to }), keep: true };
     },
-    /** Whether one of them sees him, and how many leaves more that costs. */
     watched,
-    /** Those who come after him; the sentries at the Tomb never leave it. */
     serves: (p: Person): boolean => by.has(p) && !sentry(p),
     sentry,
   };

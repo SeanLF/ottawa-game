@@ -1,16 +1,11 @@
-/** What the page answers for one square metre of street, and what is drawn there. Heights in metres over the sea. */
 export interface Square {
   ground: number;
-  /** The highest thing drawn here, seen from above; the lowest and the highest of the squares around it too. */
   top: number;
   least: number;
   most: number;
-  /** How high the house stands that stops him, over the ground; 0 for none. */
   house: number;
-  /** Whether others count it as wall, such as people and the places where he may stand. */
   solid: boolean;
   deck: number | null;
-  /** Metres to the nearest wall, rail or post that stops him. */
   held: number;
 }
 export type Fault = "wall unseen" | "solid unseen" | "deck unseen" | "drawn, open";
@@ -41,7 +36,6 @@ export interface Patch<K> extends Spot {
   key: K;
   squares: number;
 }
-/** Squares that touch each other and say the same are one place. */
 export const patches = <K>(all: readonly (Spot & { key: K })[]): Patch<K>[] => {
   const at = new Map(all.map((s) => [`${s.x},${s.y}`, s])),
     out: Patch<K>[] = [];

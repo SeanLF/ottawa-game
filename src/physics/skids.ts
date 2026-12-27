@@ -4,7 +4,6 @@ import numbers from "./numbers.json" with { type: "json" };
 import { corners, type Hull } from "./rides.ts";
 import type { Level } from "./water.ts";
 
-/** A car that a crash has torn off its way, in scene metres: its middle on the ground, the way it faces as a turn about the vertical, its speed east and south, and how fast it turns. */
 export interface Skid {
   hull: Omit<Hull, "id">;
   at: readonly [number, number, number];
@@ -13,7 +12,6 @@ export interface Skid {
   speed: readonly [number, number];
   spin: number;
 }
-/** One more blow while it slides: what that adds to its speed east and south and to its turning. */
 export interface Kick {
   vx: number;
   vz: number;
@@ -22,8 +20,8 @@ export interface Kick {
 const own = numbers.wheels,
   AXLE = 0.62,
   G = numbers.world.gravity,
-  /** Half the height of its sides, more than any slope between two cars. */ TALL = 4,
-  /** The ground falls away by so much at a bank. */ EDGE = 0.25,
+  TALL = 4,
+  EDGE = 0.25,
   BESIDE = [
     [1, 0],
     [-1, 0],
@@ -41,7 +39,6 @@ interface Sliding {
   lies: boolean;
 }
 const held = (v: number, most: number): number => Math.max(-most, Math.min(most, v));
-/** Cars that slide and turn until their tires have stopped them. They stay on their wheels, on whatever ground is under them. As nothing lifts or tips them, whatever pushes them back has to push level: a sloping hood would turn a push upwards into hundreds of metres a second sideways. So upright sides with all their weight meet walls, posts and each other, and their form meets only people and things. */
 export const skids = (
   R: Engine,
   world: Rapier.World,
@@ -121,7 +118,6 @@ export const skids = (
         }
       return most;
     },
-    /** What the tires do in this small step: each axle holds against going sideways as hard as rubber can, and brakes along its way. */
     before: (dt: number): void => {
       for (const { body, kilos, axles, lies } of all.values()) {
         if (lies) continue;
@@ -151,7 +147,6 @@ export const skids = (
         }
       }
     },
-    /** Those whose middle is over the edge of the water: from there on nothing holds them level. */
     over: (): [number, Sliding][] =>
       [...all].filter(([, { body, lies, ground }]) => {
         const { x, z } = body.translation();

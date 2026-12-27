@@ -8,7 +8,6 @@ const WHITE = [0.78, 0.79, 0.78],
   STEP = 12,
   HALF = 27.5;
 const LIT = { edge: [1, 0.93, 0.78], start: [0.1, 1, 0.35], end: [1, 0.12, 0.06], taxi: [0.12, 0.3, 1] };
-/** What is painted on the runways and taxiways, laid over the ground in pieces of 12 m, and the small lamps beside them. */
 export const field = (scene: THREE.Scene, port: Airport, ground: Ground) => {
   const at: number[] = [],
     tone: number[] = [],
@@ -35,7 +34,6 @@ export const field = (scene: THREE.Scene, port: Airport, ground: Ground) => {
       index.push(o, o + 1, o + 2, o + 1, o + 3, o + 2);
     }
   };
-  /** `aim` is the way a lamp shines; without it, all around. */
   const lamp = (x: number, y: number, colour: number[], aim = [0, 0]): void => {
     spots.push(x, high(x, y) + 0.5, -y);
     glow.push(...colour);
@@ -127,7 +125,6 @@ export const field = (scene: THREE.Scene, port: Airport, ground: Ground) => {
   lights.renderOrder = 13;
   scene.add(marks, lights);
   return {
-    /** The painted lines are finer than a dot from far away; the lamps are seen for miles at night. */
     show: (away: number, tall: number): void => {
       marks.visible = away < 5000;
       lights.visible = uni.uNight.value > 0.03 && away < 20000;

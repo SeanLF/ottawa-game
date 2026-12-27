@@ -18,7 +18,6 @@ const GROUND = 60,
       [1, 3, 7, 5],
     ].flatMap(([a, b, c, d]) => [a, b, c, a, c, d].flatMap(at));
   };
-/** A hall of 20 by 12 m with a roof at 72, a tower of 4 m at 90, a porch on columns 4 m over the ground, a step before it, and a terrace that brings its own floor. */
 const hall = [
   ...box([0, 0, 60], [20, 12, 72]),
   ...box([8, 4, 72], [12, 8, 90]),

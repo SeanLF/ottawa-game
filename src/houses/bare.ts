@@ -1,14 +1,13 @@
 import type { Face } from "./shape.ts";
 import { box, dim, dyed, type Frame, rect, type Sink, type Tone } from "./sink.ts";
 
-/** A stretch of wall without windows: along the wall, from the ground to its top, and what it is made of. */
 export interface Bare {
   u0: number;
   u1: number;
   low: number;
   high: number;
   made: Face["wall"]["made"];
-  seed: number /** A wall from before there were meters and vents. */;
+  seed: number;
   aged?: boolean;
 }
 export interface Fitting {
@@ -32,7 +31,6 @@ const dice = (seed: number, k: number): number => {
   const v = Math.sin(seed * 12.9898 + k * 78.233) * 43758.5453;
   return v - Math.floor(v);
 };
-/** What stands on a blank wall: joints where it is cast, a rain pipe, vents, a meter, and a service door where there is room. Nothing covers anything else. */
 export const fittings = ({ u0, u1, low, high, made, seed, aged }: Bare): Fitting[] => {
   const long = u1 - u0,
     tall = high - low,

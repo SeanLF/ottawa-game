@@ -12,7 +12,6 @@ export interface Tree {
   y: number;
   r: number;
 }
-/** `trees` gives the trunks near a place, `stem` how one of them bends, when that is known. */
 export interface Woods {
   fits: (x: number, y: number) => boolean;
   height: (x: number, y: number) => number | null;
@@ -20,7 +19,6 @@ export interface Woods {
   stem?: (tree: Tree) => Stem | null;
 }
 type Does = "hop" | "dig" | "sit" | "flee" | "up" | "tree" | "down";
-/** `side`: where on the trunk it is. `high`: how far up. */
 export interface Squirrel extends Shown {
   tail: Held["tail"];
   does: Does;
@@ -40,7 +38,7 @@ export type Habits = typeof habits;
 
 const TAU = Math.PI * 2,
   OUT = 0.012,
-  /** A trunk over its foot, where nothing more is known of it. */ SLIM = 0.65,
+  SLIM = 0.65,
   REACH = 0.18,
   TURNS = 9,
   QUARTER = Math.PI / 2,
@@ -58,7 +56,6 @@ const STANCES: Record<Does, Stance> = {
   tree: "stand",
   down: "climb",
 };
-/** Some of them round the trees of a place; none where there is no tree. */
 export const drey = (
   h: Habits,
   { at, r }: { at: Pair; r: number },
@@ -108,7 +105,6 @@ export const drey = (
   }
   return out;
 };
-/** The tree it runs to: a near one, and rather one that does not lie past him. */
 export const refuge = (
   trees: readonly Tree[],
   s: Pick<Squirrel, "x" | "y">,
@@ -127,11 +123,9 @@ export const refuge = (
   }
   return best;
 };
-/** Whether it still trusts him: a runner frightens it from farther off. */
 const scared = ({ shy }: Habits, him: Him, far: number): boolean =>
   him.lift < shy.lift && far < (him.speed > shy.runs || (him.rides && him.speed > 1) ? shy.flees : shy.walks);
 
-/** Up the trunk on the far side from him, a while up there, and down again head first. */
 const climbs = (h: Habits, s: Squirrel, tree: Tree, dt: number, t: number, him: Him, far: number, luck: Luck): void => {
   const { pace } = h,
     { does } = s,
@@ -186,7 +180,6 @@ const climbs = (h: Habits, s: Squirrel, tree: Tree, dt: number, t: number, him: 
     ),
   );
 };
-/** One step: it digs, sits up with a nut, hops about, and runs up a trunk before anybody reaches it. `loud` is how far off a bang was. */
 export const scurry = (
   h: Habits,
   s: Squirrel,

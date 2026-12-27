@@ -17,7 +17,7 @@ ALONE = {
     264390493,
     68588529,
     68588589,
-}  # City Hall and its old school, the Mint, Christ Church Cathedral, the Court House, the Drill Hall: no mapped parts, so their outline is one part and the rest is traced by hand
+}
 
 
 def ov(n):

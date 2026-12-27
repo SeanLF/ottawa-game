@@ -39,7 +39,6 @@ const vault = (b: Box, ceiling: number) => {
     high = (c: number) => ceiling + BASE + rise * Math.max(0, 1 - ((2 * c) / span) ** 2);
   return { at, high, long, span, over: (x: number, y: number) => high((y - mid[1]) * ux - (x - mid[0]) * uy) };
 };
-/** A glass roof on curved timber ribs over an opening, with cloth between some of the ribs. */
 export const roof = ({ outer }: Plate, ceiling: number, hall: Hall, { wood, sky, wall }: Shells): void => {
   const h: Plate = { outer, holes: [] };
   const v = vault(boxOf(h.outer), ceiling),
@@ -143,7 +142,6 @@ export const roof = ({ outer }: Plate, ceiling: number, hall: Hall, { wood, sky,
     wood.box([...p, ...q], ceiling - 0.28, ceiling + 0.02, 0.16, hall.wood);
   });
 };
-/** Timber planters along the edge of a floor instead of a handrail. Returns the plants in them. */
 export const parapet = (s: Story, hall: Hall, { wood, wall }: Shells): Leaf[] => {
   const out: Leaf[] = [];
   let number = 0;
@@ -188,7 +186,6 @@ export const parapet = (s: Story, hall: Hall, { wood, wall }: Shells): Leaf[] =>
   }
   return out;
 };
-/** The stream: a low timber edge to sit on, moving water, leaves along the water. */
 export const stream = (all: readonly Reach[], z: number, hall: Hall, { wood, water, wall }: Shells): Leaf[] => {
   const leaves: Leaf[] = [];
   let run = 0;
@@ -272,7 +269,6 @@ export const stream = (all: readonly Reach[], z: number, hall: Hall, { wood, wat
   }
   return leaves;
 };
-/** A bed of plants with a timber edge to sit on, where the floor was empty. */
 export const carpet = (i: Island, hall: Hall, { wood, wall }: Shells): Leaf[] => {
   const out: Leaf[] = [],
     n = 28,
@@ -324,7 +320,6 @@ export const carpet = (i: Island, hall: Hall, { wood, wall }: Shells): Leaf[] =>
   }
   return out;
 };
-/** Round rugs, so that a place on the open floor reads as a room. */
 export const rug = (i: Island, { wall }: Shells): void => {
   const disc = (x: number, y: number, r: number, h: number, tone: Tint) => {
     for (let k = 0; k < 24; k += 1) {
@@ -357,7 +352,6 @@ export const rug = (i: Island, { wall }: Shells): void => {
   }
   if (i.kind === "tables") disc(i.x, i.y, i.r, 0.008, [0.6, 0.42, 0.28]);
 };
-/** Paper lanterns under the ceiling of the halls. */
 export const lanterns = (
   above: Ceiling | undefined,
   ceiling: number,
@@ -381,7 +375,6 @@ export const lanterns = (
   mesh.frustumCulled = false;
   return mesh;
 };
-/** A striped canvas over a shop front. */
 export const awning = (a: Segment, n: Point, z: number, tone: Tint, { wall, wood }: Shells): void => {
   const l = Math.hypot(a[2] - a[0], a[3] - a[1]),
     many = Math.max(1, Math.round(l / 0.45)),

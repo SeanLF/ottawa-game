@@ -1,12 +1,10 @@
 // @ts-nocheck
-/** Fronts of classical stone houses: a basement, storeys between flat pilasters, a cornice with blocks, an attic over it. Everything is drawn in the frame of the house: p is [out, along], and place puts it on the map. */
 import { ShapeUtils, Vector2 } from "three";
 import { lathe } from "./old.ts";
 import { cross, unit } from "./sheet.ts";
 
 const minus = (a, b) => a.map((v, k) => v - b[k]),
   dot = (a, b) => a.reduce((s, v, k) => s + v * b[k], 0);
-/** A frame turned by some degrees with its zero at a place on the map. */
 export const frameOf = (degrees, [x0, y0]) => {
   const t = (degrees * Math.PI) / 180,
     c = Math.cos(t),
@@ -17,7 +15,6 @@ export const frameOf = (degrees, [x0, y0]) => {
     way: ([u, v, z = 0]) => [u * c - v * k, u * k + v * c, z],
   };
 };
-/** The ring moved outwards by d with its corners kept sharp. It runs so that the outside is on the right. */
 export const grown = (ring, d) =>
   ring.map((p, k) => {
     const [a, b] = [ring.at(k - 1), ring[(k + 1) % ring.length]],
@@ -44,7 +41,6 @@ export const sidesOf = (ring) =>
     };
   });
 export const pen = (s, frame) => {
-  /** Any flat face; it turns itself towards n. */
   const face = (points, n, look, tone, flat = undefined) => {
     const p = points.map(frame.place),
       up = frame.way(n),
@@ -52,7 +48,6 @@ export const pen = (s, frame) => {
       wall = flat ?? points.map(() => [0, 0, 1e6, 0]);
     s.put("solid", turned ? p.reverse() : p, unit(up), turned ? [...wall].reverse() : wall, look, tone);
   };
-  /** A piece of a wall from u0 to u1 along it and z0 to z1, d in front of it. */
   const plate = ({ a, way, n, long }, u0, u1, z0, z1, d, look, tone, pane = false) => {
     const at = (u, z) => [a[0] + way[0] * u + n[0] * d, a[1] + way[1] * u + n[1] * d, z],
       w = u1 - u0,
@@ -77,7 +72,6 @@ export const pen = (s, frame) => {
           ],
     );
   };
-  /** A block on a wall from depth d0 to d1: its front, its sides and, where wanted, its top and its underside. */
   const block = (w, u0, u1, z0, z1, d0, d1, look, tone, { sides = true, top = false, under = false } = {}) => {
     const at = (u, d, z) => [w.a[0] + w.way[0] * u + w.n[0] * d, w.a[1] + w.way[1] * u + w.n[1] * d, z],
       deep = d1 - d0;
@@ -105,7 +99,6 @@ export const pen = (s, frame) => {
           [u0, deep, deep, 1],
         ]);
   };
-  /** A moulding round a ring, or along some of its sides. */
   const belt = (ring, z0, z1, out, look, tone, on = () => true) => {
     const rim = grown(ring, out);
     sidesOf(rim).forEach((w, k) => {
@@ -153,10 +146,6 @@ export const pen = (s, frame) => {
     lathe(s, frame.place(p).slice(0, 2), steps, sides, frame.degrees, look, tone, smooth);
   return { face, plate, block, belt, lid, turned, place: frame.place, way: frame.way };
 };
-/**
- * One wall. rows are the windows as [sill, head]; the last one stands in the attic, the first one in the basement. style: the heights and the tones of the house.
- * From near the glass lies behind the stone, and pilasters stand between the windows; from far everything is flat.
- */
 export const front = (
   draw,
   w,
@@ -233,7 +222,6 @@ export const front = (
       block(w, u - strip / 2, u + strip / 2, attic + 0.1, top - 0.8, 0, 0.1, "masonry:3", stone);
     }
 };
-/** The mouldings of the whole house: over the basement, the great cornice with its blocks, and the edge of the attic. on picks the sides that are seen. */
 export const cornices = (draw, ring, { plinth, order, attic, top, stone, base }, detail, on = () => true) => {
   const { belt, block } = draw;
   if (detail) {
@@ -254,7 +242,6 @@ export const cornices = (draw, ring, { plinth, order, attic, top, stone, base },
       }
     });
 };
-/** A round column with a base and a head with two scrolls, for a front that looks along n. */
 export const column = (draw, p, z0, z1, r, n, tone, detail) => {
   const { turned, block } = draw;
   turned(

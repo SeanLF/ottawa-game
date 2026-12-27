@@ -1,5 +1,4 @@
 export type Named = [name: string, line: number[]];
-/** The streets of 1893 and their names of then, read once he first goes there, and the waters that had one. */
 let then: Named[] | null = null;
 const waters: Named[] = [];
 export const formerly = (toLocal: (lng: number, lat: number) => readonly [number, number]): Named[] => {
@@ -53,6 +52,5 @@ export const streetAt = (roads: Named[], x: number, y: number): string => {
     }
   return text;
 };
-/** What he is at in the 1890s: the water he stands or flies over, or the nearest name, of a street or of a water. */
 export const formerlyAt = (roads: Named[], x: number, y: number, pools: Named[] = waters): string =>
   pools.find(([, c]) => holds(c, x, y))?.[0] ?? streetAt([...roads, ...pools], x, y);

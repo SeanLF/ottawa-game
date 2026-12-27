@@ -2,16 +2,13 @@ import { useEffect, useState } from "react";
 import type { Inside } from "./page";
 import { stops } from "./rove.ts";
 
-/** How the keys lead on a page: from tile to tile, by rows that steer themselves, or only up and down. */
 export type Leads = "tiles" | "rows" | "scroll";
-/** What a page can do at this moment, read from the page and not from a list of pages. */
 export interface Can {
   stops: number;
   scrolls: boolean;
   opens: boolean;
 }
 export type Move = "choose" | "steer" | "change" | "open" | "scroll";
-/** What the line under the menu promises: only what the keys do on this page now. */
 export const promised = (leads: Leads, { stops: many, scrolls, opens }: Can): Move[] => [
   ...(leads === "rows" ? (["steer", "change"] as const) : leads === "tiles" && many > 1 ? (["choose"] as const) : []),
   ...(leads === "rows" || (leads === "tiles" && opens) ? (["open"] as const) : []),

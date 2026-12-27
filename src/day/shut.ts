@@ -1,7 +1,6 @@
 import { about, type Day, move } from "./date.ts";
 import { table } from "./shape.ts";
 
-/** Hours a room of this kind still stays open (above 0) or has been shut (below 0), at most 12. The shader lets every shop differ by up to half an hour. */
 export const margin = (row: (typeof table.rooms)[number], day: Day, hour: number): number => {
   const of = (d: Day): [number, number] | undefined => {
     const open = row[d.kind];
@@ -33,7 +32,6 @@ export const margin = (row: (typeof table.rooms)[number], day: Day, hour: number
     ),
   );
 };
-/** When a room of this kind that is shut now opens next: how many days from now and at which hour, or null when not within a week. */
 export const next = (
   row: (typeof table.rooms)[number],
   day: Day,
@@ -46,7 +44,6 @@ export const next = (
   }
   return null;
 };
-/** One margin per room code, for the shader; a code that no row names stays open. */
 export const margins = (day: Day, hour: number): number[] =>
   Array.from({ length: 12 }, (_, room) => {
     const row = table.rooms.find((r) => r.room === room);
@@ -56,7 +53,6 @@ const curve = (row: readonly number[], hour: number): number => {
   const k = Math.floor(hour) % 24;
   return (row[k] + (row[(k + 1) % 24] - row[k]) * (hour - Math.floor(hour))) / 100;
 };
-/** The share of offices and of homes with a light on. */
 export const lit = (day: Day, hour: number): [offices: number, homes: number] => {
   const kind = day.kind === "work" ? "work" : "rest";
   return [curve(table.lit.offices[kind], hour), curve(table.lit.homes[kind], hour)];
@@ -65,7 +61,6 @@ export interface Opens {
   days: number;
   hour: number;
 }
-/** The hour after so many more, or the next time that it is `until`. */
 export const later = (now: number, by: { hours: number } | { until: number }): Opens => {
   const at = "hours" in by ? now + by.hours : by.until > now ? by.until : by.until + 24;
   return { days: Math.floor(at / 24), hour: at % 24 };
@@ -74,6 +69,5 @@ export const clock = (hour: number): string => {
   const m = Math.round(hour * 60) % 1440;
   return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`;
 };
-/** What a shut door says: what time it is now, and when it opens. */
 export const waitSays = ({ days, hour }: Opens, now: number): string =>
   `It's ${clock(now)}. ${days === 0 ? "Wait until it opens at" : days === 1 ? "Wait until it opens tomorrow at" : `Wait ${days} days until it opens at`} ${clock(hour)}`;

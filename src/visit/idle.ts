@@ -1,6 +1,5 @@
 import limits from "./limits.json";
 
-/** One background start at a time. Work that a player needs goes straight to its loader. */
 export const quietWork = (canStart: () => boolean) => {
   let working = false,
     queued = false,

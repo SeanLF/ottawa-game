@@ -32,7 +32,6 @@ interface Trace {
   v: number;
   waits: boolean;
 }
-/** Somebody who walks along the x axis past `stones`, as on the street. */
 const stroll = (
   stones: Stone[],
   seconds: number,
@@ -70,7 +69,6 @@ const stroll = (
   }
   return { g, trace, backs };
 };
-/** The farthest he turns one way and back again within a second. */
 const wavers = (trace: Trace[]): number => {
   let most = 0;
   const n = Math.round(1 / DT);

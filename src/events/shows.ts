@@ -18,13 +18,11 @@ interface Up {
   asked: boolean;
   since: number | null;
 }
-/** So long before its hour a show is fetched, and `?show=95` stops it at a second of its own for a picture. */
 const EARLY = 0.2,
   held = (): number | null => {
     const at = still ? new URLSearchParams(location.search).get("show") : null;
     return at === null ? null : Number(at);
   };
-/** What happens in the sky on some days, at its hour: fetched only then. Each step says over which place it is just now and for how many seconds it has been on. */
 export const shows = (scene: THREE.Object3D): (() => (Spot & { t: number }) | null) => {
   const all: Up[] = [
     { show: rows.snowbirds, bring: () => import("./flock").then((m) => m.flock) },

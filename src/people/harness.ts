@@ -5,7 +5,6 @@ import { slim, writer } from "../../tools/models/glb.ts";
 import { io } from "./source.ts";
 import { caster, patches } from "./tailor.ts";
 
-/** The horse in harness, for everything that is pulled: `node src/people/harness.ts <raw horse folder> <models/folk>`. Its skeleton and its gaits are those of the riding horse; the saddle, the stirrups and the long reins come off, collar, pad, breeching, traces and blinkers go on. */
 const [from, folk] = process.argv.slice(2),
   NAME = "cart-horse",
   SHEET = [1536, 1024],
@@ -63,7 +62,6 @@ const smooth = (a, b, x) => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
   return t * t * (3 - 2 * t);
 };
-/** A sheet of rows of points, seen from both sides like all tack. `weigh` tells which bones carry a point. */
 const sheet = (m, rows, box, weigh, closed = false) => {
   const base = m.at.length / 3,
     wide = rows[0].length,
@@ -120,7 +118,6 @@ const v = (x, y, z) => new Vector3(x, y, z),
           ];
   },
   evened = (r) => r.map((d, k) => (r[(k + r.length - 1) % r.length] + 2 * d + r[(k + 1) % r.length]) / 4);
-/** A strap around the barrel at `x`, from one angle to another: 0 is the spine, 180 the belly. */
 const band = (m, x, wide, a0, a1, off, n, box = "strap", lean = 0) => {
   const rows = [-0.5, 0.5].map((s) => {
     const far = Array.from({ length: n }, (_, k) => {
@@ -137,7 +134,6 @@ const band = (m, x, wide, a0, a1, off, n, box = "strap", lean = 0) => {
   sheet(m, rows, box, trunk);
   return rows;
 };
-/** A flat strap along a line of points, `wide` metres across, standing on edge against the flank. */
 const strap = (m, line, wide, weigh, box = "strap", across = v(0, 1, 0)) =>
   sheet(
     m,

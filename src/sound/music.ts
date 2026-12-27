@@ -37,7 +37,7 @@ const song = z.strictObject({
     id: z.string().regex(/^[a-z0-9-]+$/),
     title: z.string().min(1),
     author: z.string().min(1),
-    /** Its rights are not sure everywhere, so it plays on this Mac only. */ home: z.literal(true).optional(),
+    home: z.literal(true).optional(),
   }),
   songs = z
     .array(song)
@@ -53,7 +53,7 @@ const AIR = z
           says: z.string(),
           from: z.url(),
           loud: z.number().positive(),
-          /** Refuses a browser that asks it directly. */ home: z.literal(true).optional(),
+          home: z.literal(true).optional(),
         }),
       )
       .min(1),
@@ -63,18 +63,16 @@ const AIR = z
 type Own = Exclude<List, "live" | "favourites">;
 export const lists = z.record(z.string(), songs).parse(raw) as Record<Own, z.infer<typeof songs>>;
 export const onAir: readonly { id: string; name: string; says: string }[] = AIR;
-/** Every song by its id, with the list it came from. */
 export const byId = new Map(
   Object.entries(lists).flatMap(([list, all]) => all.map((s) => [s.id, { ...s, list: list as Own }] as const)),
 );
-/** Seconds: how long a song takes to come and to go, how long the street is alone between two, and how long a chase is remembered after it. */
 const KEY = "skipped",
   DIAL = "station",
   AT = "on air",
   LOVED = "favourites",
   DIALLED = "dialled",
   KEPT = 50,
-  /** Seconds: how long the quick player waits for another press, and a station for him to flick past it. */ IDLES = 5,
+  IDLES = 5,
   SETTLES = 0.35,
   LOST = 3,
   WAITS = 20,
@@ -83,7 +81,7 @@ const KEY = "skipped",
   CALMS = 5;
 interface Playing {
   list: List;
-  id: string /** None for the live radio, which has its own way to `end`. */;
+  id: string;
   by: Player | null;
   url: string;
   ends: boolean;
@@ -124,13 +122,11 @@ const tells = (more: Partial<Radio>): void => {
   const was = see("radio");
   show("radio", { ...was, ...more, since: was.since + 1 });
 };
-/** What the computer shows as playing. A phone or a tablet opens its island at every new title, over the game, so there the title stays the same. */
 const names = (title: string, artist: string): void => {
   if (!("mediaSession" in navigator)) return;
   if (navigator.maxTouchPoints > 1) navigator.mediaSession.metadata ??= new MediaMetadata({ title: "Ottawa" });
   else navigator.mediaSession.metadata = new MediaMetadata({ title, artist });
 };
-/** The keys for music on the keyboard, and what the Mac shows as playing. */
 const desk = (jobs: { next: () => void; back: () => void; quiet: () => void }): void => {
   if (!("mediaSession" in navigator)) return;
   navigator.mediaSession.setActionHandler("nexttrack", jobs.next);
@@ -138,15 +134,14 @@ const desk = (jobs: { next: () => void; back: () => void; quiet: () => void }): 
   for (const one of ["play", "pause"] as const) navigator.mediaSession.setActionHandler(one, jobs.quiet);
 };
 const nothing = (): void => undefined;
-/** What the player on the page can press. */
 export const radio: {
   next: () => void;
   back: () => void;
-  quiet: () => void /** A list of songs, and a song on it if he chose one. */;
-  play: (station: Station, id?: string) => void /** A station on the air. */;
+  quiet: () => void;
+  play: (station: Station, id?: string) => void;
   tune: (id: string) => void;
   heart: (id: string) => void;
-  never: (id: string) => void /** The quick player: opens it on the radio, or turns it to songs, radio or off. */;
+  never: (id: string) => void;
   dial: (mode: Mode) => void;
 } = {
   next: nothing,
@@ -158,7 +153,6 @@ export const radio: {
   never: nothing,
   dial: nothing,
 };
-/** One song at a time, from the list that fits the city or the chase. The slider Music is its own, and Volume counts too. */
 export const music = () => {
   let loved = hearts(),
     now: Playing | null = null,
@@ -178,7 +172,7 @@ export const music = () => {
     full = ease.get().music || 0.5,
     asked: string | null = null,
     played: string[] = [],
-    /** He chose this one station: when it does not answer, no other takes its place. */ chosen = false,
+    chosen = false,
     halted: string | null = null,
     tuning: { id: string; drop: AbortController } | null = null,
     dead: string[] = [],
@@ -244,7 +238,6 @@ export const music = () => {
         return;
       }
       tells({ dead });
-      /** The next one that answers. When none does, the net is gone, and he hears the city for a while. */
       silentOnes += 1;
       on(at + 1);
       if (silentOnes % AIR.length === 0) {
@@ -407,7 +400,6 @@ export const music = () => {
     input.layer("dial", false);
     tells({ dial: null });
   };
-  /** One press of the cross: along the stations, or between songs, radio and off. */
   const flick = ([x, y]: readonly [number, number]): void => {
     if (!dialling) return;
     if (x) {
@@ -442,7 +434,7 @@ export const music = () => {
   });
   desk(radio);
   document.addEventListener("visibilitychange", () => {
-    if (!now) return; /** What was on the air meanwhile is over. */
+    if (!now) return;
     if (!now.by) {
       stop(now);
       now = null;
@@ -452,7 +444,6 @@ export const music = () => {
   });
   let before = performance.now() / 1000;
   return ({ style, leaves }: { style: State["style"]; leaves: number }): void => {
-    /** Music goes by the clock on the wall: the game's own time stands still while a page is open. */
     const t = performance.now() / 1000,
       dt = Math.min(0.5, t - before);
     before = t;
@@ -472,7 +463,6 @@ export const music = () => {
     clock += dt;
     if (leaves) chased = clock;
     const list = wanted(style, clock - chased < CALMS, station);
-    /** Only one stream at a time: the one he has left is let go before the next is asked for. */
     if (tuning && (list !== "live" || tuning.id !== AIR[at].id)) tuning.drop.abort();
     if (now && (now.list !== list || (now.list === "live" && now.id !== AIR[at].id) || skips)) {
       stop(now);
@@ -483,7 +473,6 @@ export const music = () => {
       rests = 0;
       skips = false;
     }
-    /** A band plays beside him: his own music gives way, and comes back when he goes. */
     if (beside()) {
       if (now) {
         stop(now);
@@ -493,7 +482,6 @@ export const music = () => {
       rests = GOES;
       return;
     }
-    /** Paused: a song waits where it is, the air goes on without him. */
     if (!ease.get().music) {
       if (now?.by) now.by.own.pause();
       else if (now) {

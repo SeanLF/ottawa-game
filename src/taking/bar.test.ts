@@ -13,7 +13,6 @@ import { begun, type City, type Him, pursued, rules } from "./pursuit.ts";
 const bar = across({ x: 0, y: 0, face: 0 }, rules.bar, 0),
   SIZE = { front: 2.53, rear: -2.44, wide: 2.1 },
   OWN = { front: 2.4, rear: -2.3, wide: 1.9 };
-/** Drives along these places at this speed: whether he touches one of the cars, and whether he meets the spikes. */
 const passes = (way: number[], speed: number): { hits: boolean; flat: boolean } => {
   const line = smoothed(way, 8, 2),
     at = { x: way[0], y: way[1] },

@@ -10,12 +10,7 @@ export const shade = (renderer: THREE.WebGLRenderer, sun: THREE.DirectionalLight
     count = 0;
   return {
     drawn: () => drawn,
-    step: (
-      now: number,
-      eye: number,
-      scenery: string,
-      /** Metres that he is over the street in a room high over it. */ over = 0,
-    ): { x: number; y: number; r: number } => {
+    step: (now: number, eye: number, scenery: string, over = 0): { x: number; y: number; r: number } => {
       const { shadowMs, shadowWidth, shadows: levelShadows } = quality(),
         shadows = spare ? Math.min(levelShadows, tablet.shadows) : levelShadows;
       if (sun.shadow.mapSize.x !== shadows) {

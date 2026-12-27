@@ -1,8 +1,4 @@
 // @ts-nocheck
-/**
- * The City Registry Office of 1874, 70 Nicholas Street, at the place it was moved to in July 2023: 17.5 m along the street towards Daly Avenue and 1.5 m away from it (Marrs and others, 15th Canadian Masonry Symposium). Its old place and its length are from the laser scan, its heights from B. Padolsky's drawing of 2021 in the heritage impact statement for 70 Nicholas, its look from photos on Wikimedia Commons (Ottawa City Registry Office - 01 to 09, Jeangagnon, CC BY-SA 4.0).
- * Points are [out, along]: metres before its front on Nicholas Street, and along the street from its middle towards Daly Avenue.
- */
 import { frameOf, pen, sidesOf } from "./classic.ts";
 import { arch, hood, pierced, spot } from "./walls.ts";
 import { word } from "./word.ts";

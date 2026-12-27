@@ -8,7 +8,6 @@ const BRONZE = "#4b453e",
   SIZE = 1.2;
 type Spot = readonly [x: number, y: number, z: number];
 type Put = (g: BufferGeometry) => BufferGeometry;
-/** A little larger than life, turned and set down at its place. */
 const put =
   (x: number, z: number, turn: number): Put =>
   (g) =>
@@ -44,7 +43,6 @@ const head = (y: number, z: number, hat: Woman["hat"], fine: boolean): BufferGeo
   part(BRONZE, fine, [0, y - 0.05, z + 0.015, 0.07], [0, y + 0.04, z, 0.092]),
   ...HATS[hat](y, z, fine),
 ];
-/** In a long coat down to the ankles. The faces of all five are left plain. */
 const stands = ({ hat, arms }: Woman, fine: boolean): BufferGeometry[] => [
   ...shoes(0.05, 0.02),
   part(
@@ -91,7 +89,6 @@ const sits = ({ hat, arms }: Woman, fine: boolean): BufferGeometry[] => [
   ...arms.map(([elbow, hand], k) => arm(k ? 1 : -1, 1.05, elbow, hand, fine)),
 ];
 const cup = (x: number, y: number, z: number): BufferGeometry => disc(0.045, 0.055, PAPER, false).translate(x, y, z);
-/** She holds up the news. */
 const five_reads = (fine: boolean): BufferGeometry => {
   const reads = put(0, 0, 0.35);
   return joined([
@@ -114,7 +111,6 @@ const five_reads = (fine: boolean): BufferGeometry => {
     reads(block([0.42, 0.56, 0.02], [0.46, 1.33, 0.2], PAPER, PAINT, [0, 0, -0.42])),
   ]);
 };
-/** She points at it. */
 const five_points = (fine: boolean): BufferGeometry =>
   joined(
     stands(
@@ -135,7 +131,6 @@ const five_points = (fine: boolean): BufferGeometry =>
     ).map(put(0, 0, -0.25)),
   );
 const five_seat = (): BufferGeometry => joined([block([0.95, 0.56, 0.42], [0, 0.22, 0], STONE)]);
-/** One offers her chair to whoever comes. */
 const five_chair = (fine: boolean): BufferGeometry =>
   joined([
     ...stands(
@@ -156,7 +151,6 @@ const five_chair = (fine: boolean): BufferGeometry =>
     ).map(put(-0.45, 0, 1.2)),
     ...chair().map(put(0.35, 0.05, 0.6)),
   ]);
-/** Two drink tea and there is a cup for one more. */
 const five_tea = (fine: boolean): BufferGeometry =>
   joined([
     disc(0.5, 0.045, BRONZE, fine).translate(0, 0.9, 0),

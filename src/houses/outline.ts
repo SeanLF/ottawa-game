@@ -1,5 +1,4 @@
 export type Spot = readonly [x: number, y: number];
-/** One side of a house: from a to b with the outside on the right, and the height of the ground at its foot over the base. */
 export interface Side {
   a: Spot;
   b: Spot;
@@ -7,12 +6,11 @@ export interface Side {
 }
 export interface Ring {
   sides: Side[];
-  base: number /** Where its walls start, over the base: 0 for a house, more for the upper part of a tower. */;
+  base: number;
   from: number;
   top: number;
 }
 const near = (a: Spot, b: Spot) => Math.hypot(a[0] - b[0], a[1] - b[1]) < 0.05;
-/** The sides of a house from the wall pieces of its block, eight numbers a piece: a, b, from, to, base, house. Pieces in one line become one side. */
 export const outlines = (walls: Float32Array, feet: Float32Array | null, house: number): Ring[] => {
   const rings: Ring[] = [];
   let open: Side[] = [];
@@ -47,7 +45,6 @@ export const outlines = (walls: Float32Array, feet: Float32Array | null, house: 
   }
   return rings;
 };
-/** The outline moved inwards, each side by its own distance. */
 export const inset = (sides: readonly Side[], by: readonly number[]): Spot[] =>
   sides.map((s, k) => {
     const p = sides[(k + sides.length - 1) % sides.length],
@@ -65,7 +62,6 @@ export const inset = (sides: readonly Side[], by: readonly number[]): Spot[] =>
     const t = ((n.x - m.x) * n.uy - (n.y - m.y) * n.ux) / turn;
     return [m.x + m.ux * t, m.y + m.uy * t];
   });
-/** How much of the box around it, laid along one of its sides, a house covers: 1 is a plain rectangle. */
 export const filled = (sides: readonly Side[], { a, b }: Side): number => {
   const l = Math.hypot(b[0] - a[0], b[1] - a[1]),
     ux = (b[0] - a[0]) / l,
@@ -75,7 +71,6 @@ export const filled = (sides: readonly Side[], { a, b }: Side): number => {
     area = Math.abs(sides.reduce((n, s) => n + s.a[0] * s.b[1] - s.b[0] * s.a[1], 0) / 2);
   return area / ((Math.max(...us) - Math.min(...us)) * (Math.max(...vs) - Math.min(...vs)) || 1);
 };
-/** The side a photographed line lies on, or -1. */
 export const sideOf = (sides: readonly Side[], [ax, ay, bx, by]: readonly [number, number, number, number]): number => {
   let best = -1,
     most = 0.5;
@@ -97,7 +92,6 @@ export const sideOf = (sides: readonly Side[], [ax, ay, bx, by]: readonly [numbe
   });
   return best;
 };
-/** West, south, east and north end of some outlines. */
 export type Box = readonly [west: number, south: number, east: number, north: number];
 export const covered = (rings: readonly Ring[]): Box =>
   rings
@@ -106,6 +100,5 @@ export const covered = (rings: readonly Ring[]): Box =>
       ([w, s, e, n], { a: [x, y] }) => [Math.min(w, x), Math.min(s, y), Math.max(e, x), Math.max(n, y)],
       [Infinity, Infinity, -Infinity, -Infinity],
     );
-/** Metres from a place to the nearest point of a box, 0 inside it. */
 export const away = ([w, s, e, n]: Box, x: number, y: number): number =>
   Math.hypot(Math.max(w - x, 0, x - e), Math.max(s - y, 0, y - n));

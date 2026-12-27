@@ -10,7 +10,6 @@ const STANCE: Record<Mood, Stance> = {
   browsing: "up",
   fleeing: "hiss",
 };
-/** The same Canada goose as on the lawns of the city, one of her. `gait` is 0 while she stands. */
 export const birdModel = async (scene: T.Scene) => {
   const root = new T.Group(),
     draws = await fauna(root);

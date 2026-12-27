@@ -7,10 +7,9 @@ const AT = "playing",
   BEATS = 2000,
   MOST = 8;
 const since = (at: string | null): number => Date.now() - Number(at ?? 0);
-/** How a visit ended that he did not end: the browser took the graphics back, it ended the whole page, or a new version came. */
 export interface Ending {
   why: "graphics" | "page" | "update";
-  at: number /** Seconds the page was up, and seconds since the phone was last turned. */;
+  at: number;
   up: number;
   turned: number | null;
 }
@@ -32,7 +31,6 @@ const now = (why: Ending["why"]): Ending => {
     turned: turned === null ? null : Math.round((at - turned) / 1000),
   };
 };
-/** The last endings, on this device only. Without them a page that the browser ended and one that started itself again look the same. */
 export const endings = (): Ending[] => {
   const all = read<Ending[]>(localStorage.getItem(ENDINGS), []);
   return Array.isArray(all) ? all : [];
@@ -40,19 +38,15 @@ export const endings = (): Ending[] => {
 const ended = (one: Ending): void => {
   localStorage.setItem(ENDINGS, JSON.stringify([...endings(), one].slice(-MOST)));
 };
-/** The graphics are gone, and the page is about to start again by itself. */
 export const blinded = (): void => {
   ended(now("graphics"));
 };
-/** A new version is about to take the place of this one. */
 export const renewed = (): void => {
   ended(now("update"));
 };
-/** From now on the city stays smaller for a week. */
 export const small = (): void => {
   localStorage.setItem(KEPT, String(Date.now()));
 };
-/** iPadOS ends a page that takes too much memory and tells it nothing. So the page leaves a mark while it can be seen and takes it away when it goes: a mark that is still there means that the last visit ended by itself, and for a week the city stays smaller. */
 export const watched = (handheld: boolean): boolean => {
   if (!handheld) return false;
   if (since(localStorage.getItem(AT)) < LATE) {

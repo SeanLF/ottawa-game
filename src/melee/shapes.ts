@@ -27,7 +27,6 @@ export const turned = (line: [r: number, y: number][], tone: number, sides = 20,
     tone,
     shine,
   );
-/** A flat piece cut along an outline seen from the side, `ahead` and `high` in metres, with its edges broken. `round` draws the outline as one soft line. */
 export const plate = (
   line: [ahead: number, high: number][],
   thick: number,
@@ -50,7 +49,6 @@ export const plate = (
     .rotateY(-Math.PI / 2);
   return toned(round ? toCreasedNormals(cut, 0.8) : cut, tone, shine);
 };
-/** Ground thinner towards an edge that lies ahead: at `to` only that share of its thickness is left. */
 const ground = (g: THREE.BufferGeometry, from: number, to: number, left: number): THREE.BufferGeometry => {
   const p = g.getAttribute("position");
   for (let k = 0; k < p.count; k += 1)
@@ -66,7 +64,6 @@ const ASH = 0xb98a55,
   STEEL = 0xc9ced2,
   IRON = 0x5d6266,
   HICKORY = 0xa9793f;
-/** The bat of ash wood with a taped handle. As with the rackets the end of the handle is at the origin and the head up. */
 const bat = (): THREE.BufferGeometry =>
   mergeGeometries([
     turned(
@@ -122,7 +119,6 @@ const bat = (): THREE.BufferGeometry =>
       24,
     ),
   ]);
-/** A plain straight sword: one long blade with a flat groove, a cross guard and a round pommel. */
 const sword = (): THREE.BufferGeometry => {
   const wide = 0.024,
     thick = 0.0042,
@@ -161,7 +157,6 @@ const sword = (): THREE.BufferGeometry => {
     toned(new THREE.SphereGeometry(0.0215, 14, 10).scale(1, 0.85, 0.75).translate(0, 0.016, 0), BRASS, 0.8),
   ]).rotateY(Math.PI / 2);
 };
-/** The axe a logger fells with: one bit, a flat poll behind it, and a long handle of hickory with a swell at its end. The edge goes ahead in both swings. */
 const axe = (): THREE.BufferGeometry =>
   mergeGeometries([
     plate(
@@ -222,7 +217,6 @@ const axe = (): THREE.BufferGeometry =>
       0.06,
     ),
   ]);
-/** The pole of a log driver: spruce as long as he is, an iron socket, a spike and a hook beside it. His hands lie a little above its end. */
 const pike = (): THREE.BufferGeometry =>
   mergeGeometries([
     turned(
@@ -270,7 +264,6 @@ const pike = (): THREE.BufferGeometry =>
       0.8,
     ),
   ]);
-/** A garden spade: a steel blade, a socket that is riveted on, an ash handle and a grip across its end. He hits with the flat of it. */
 const spade = (): THREE.BufferGeometry => {
   const blade = plate(
       [
@@ -344,7 +337,6 @@ const spade = (): THREE.BufferGeometry => {
     ...[0.57, 0.67].map((y) => toned(new THREE.SphereGeometry(0.0055, 8, 5).translate(0.0195, y, 0), STEEL, 1)),
   ]);
 };
-/** A straight dark blade whose edge is a line of light, with a second one along its side. */
 const glow = (): THREE.BufferGeometry => {
   const DARK = 0x2a2f34,
     GRIP = 0x1d2023,
@@ -444,7 +436,6 @@ const glow = (): THREE.BufferGeometry => {
     ),
   ]);
 };
-/** The lance of the Musical Ride: a pole of male bamboo with its knots, a steel point and shoe, a loop of leather, and a pennon with two tails, red over white. */
 const lance = (): THREE.BufferGeometry => {
   const POLE = 0xc9a05c,
     KNOT = 0x9a7238,
@@ -539,7 +530,6 @@ const lance = (): THREE.BufferGeometry => {
   ]);
 };
 export const shapes: Record<BladeId, () => THREE.BufferGeometry> = { bat, sword, axe, pike, spade, glow, lance };
-/** Wood and steel in one material: `uv.y` says how much of it is metal, and 2 that it shines. */
 export const stuff = (): THREE.MeshStandardMaterial =>
   Object.assign(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, side: THREE.DoubleSide }), {
     customProgramCacheKey: () => "blade",

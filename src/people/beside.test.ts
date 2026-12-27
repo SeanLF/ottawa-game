@@ -64,7 +64,6 @@ interface Walker {
   face: number;
   v: number;
 }
-/** Somebody who keeps company with one who goes as `leads` says. Gives how he went. */
 const goes = (
   leads: (t: number, l: Walker) => { face: number; v: number },
   seconds: number,

@@ -12,7 +12,6 @@ export const tinted = (g: THREE.BufferGeometry, colour: number): THREE.BufferGeo
 };
 export const soft = (x: number, y: number, z: number, r: number) => new RoundedBoxGeometry(x, y, z, 2, r);
 type Ring = readonly [x: number, low: number, high: number, half: number, square?: number];
-/** A smooth body through rings along x: each has its lowest and highest point, its half width and how square it is. */
 export const hull = (rings: readonly Ring[], tone: number): THREE.BufferGeometry => {
   const round = 28,
     at: number[] = [],
@@ -53,7 +52,6 @@ export const hull = (rings: readonly Ring[], tone: number): THREE.BufferGeometry
   g.computeVertexNormals();
   return tinted(g, tone);
 };
-/** A round bar from one place to another. */
 export const rod = (
   a: readonly [number, number, number],
   b: readonly [number, number, number],

@@ -43,7 +43,6 @@ import { lookOf } from "../you/look.ts";
 import { ages, facesAt } from "../you/ages.ts";
 import { type Body, choices, outfitted, ready, type Recipe, settled } from "../you/recipe.ts";
 
-/** Makes the wheel's pictures out of the city's own models: run src/wheel/shoot.py. */
 const SIZE = 512,
   renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
 renderer.setSize(SIZE, SIZE);
@@ -149,7 +148,6 @@ const flyer = (
   fast: number,
   ...how: Parameters<typeof shown> extends [unknown, unknown, ...infer R] ? R : never
 ) => shown((scene) => flights[id](scene, flyers[id]), fast, ...how);
-/** Something from the street in its own colour, as a slot of the garage gives it to him: a cart with its horse, everything else with nobody in it. */
 const own = async (
   id: string,
   eye: [number, number, number],
@@ -223,7 +221,6 @@ const own = async (
   );
   taken(scene, eye, high, tall, along);
 };
-/** Somebody of the city in the middle of something. */
 const body = async (
   who: string,
   act: string,
@@ -307,7 +304,6 @@ const thing = async (
   scene.add(model);
   taken(scene, eye, high, tall, along);
 };
-/** What he swings, made in code and laid across the picture. */
 const blade = async (id: BladeId, turn: number, high: number, tall: number) => {
   const scene = stage(),
     mesh = new THREE.Mesh(shapes[id](), stuff());
@@ -316,7 +312,6 @@ const blade = async (id: BladeId, turn: number, high: number, tall: number) => {
   scene.add(mesh);
   taken(scene, [0.12, 0.2, 1], high, tall);
 };
-/** A weapon that is made in code, across the picture and as large as it goes. From its side, unless `face` turns it: 0 shows it from ahead. */
 const made = async (id: GunId | BladeId, face = Math.PI / 2) => {
   const shape = isGun(id) ? guns[id] : shapes[id];
   if (!shape) throw new Error(`${id} comes from a file`);
@@ -335,7 +330,6 @@ const made = async (id: GunId | BladeId, face = Math.PI / 2) => {
   box.getSize(size);
   taken(scene, [0.12, 0.2, 1], 0, Math.max(size.x, size.y) * 1.08);
 };
-/** His own hand as a finger gun, from the thumb's side; what hangs on other bones is left out. */
 const hand = async () => {
   const scene = stage(),
     look = await lookOf(ready("Male_Adult_08")),
@@ -365,7 +359,6 @@ const hand = async () => {
     if (t.every(on)) kept.push(...t);
   }
   own.setIndex(kept);
-  /** At rest the arm hangs: the fingers go to +x, the thumb up. */
   const ahead = new THREE.Vector3(-0.3074, -0.9156, 0.2591).normalize(),
     back = new THREE.Vector3(0.9495, -0.3131, 0.0202),
     up = ahead.clone().cross(back).normalize(),
@@ -380,7 +373,6 @@ const hand = async () => {
   await wait(500);
   taken(scene, [0.12, 0.2, 1], 0, Math.max(size.x, size.y) * 1.15);
 };
-/** He himself in the middle of a move. */
 const him = async (
   id: Move,
   at: number,
@@ -434,7 +426,6 @@ const him = async (
   await wait(400);
   taken(scene, eye, high, tall, along);
 };
-/** One of those he can be, from the waist up, all in the same light and frame. */
 const you = async (id: string) => {
   const small = id.includes("_Child_"),
     by = small ? ages.child.size : 1;
@@ -452,7 +443,6 @@ const you = async (id: string) => {
   await wait(500);
   taken(scene, [0, 0.03, 1], 1.45 * by, 0.86 * by);
 };
-/** What can be chosen for a body, side by side on one strip: every face as it is, everything else on the same person. */
 const strip = async (
   kind: keyof typeof choices | "costumes" | "outfits",
   body: Body,
@@ -530,7 +520,6 @@ const strip = async (
   }
   renderer.setScissorTest(false);
 };
-/** The sheet that the maker paints for these choices, for people of the crowd: see src/you/bake-attire.ts. */
 const sheet = async (who: Partial<Recipe>): Promise<void> => {
   const { map } = await lookOf(settled({ ...ready(who.face ?? choices.faces.woman[0]), ...who })),
     { width, height } = map.image as { width: number; height: number };
@@ -550,7 +539,6 @@ const sheet = async (who: Partial<Recipe>): Promise<void> => {
   );
   renderer.render(new THREE.Scene().add(quad), new THREE.Camera());
 };
-/** Everything on one sheet, to choose from. */
 const rack = async (names: string[]) => {
   const across = 8,
     rows = Math.ceil(names.length / across),
@@ -592,7 +580,6 @@ const rack = async (names: string[]) => {
   }
   return told.join("\n");
 };
-/** A wild animal in one of its stances. */
 const beast = async (
   kind: Beast,
   stance: Stance,
@@ -633,7 +620,6 @@ const beast = async (
   all.show();
   taken(scene, eye, high, tall, along);
 };
-/** Whose clothes and machines the next pictures show. */
 const era = (style: ReturnType<typeof world.get>["style"]): void => {
   world.set({ style });
 };

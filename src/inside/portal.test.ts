@@ -6,7 +6,6 @@ import { type Look, type Opening, portal } from "./portal.ts";
 const WIDE = 1440,
   TALL = 810,
   RATIO = 2;
-/** A renderer that only writes down what it is asked to do. */
 const paper = () => {
   const said: { what: "marks" | "fill" | "clear"; refs: number[]; port: number[]; box: number[] }[] = [];
   let port = [0, 0, WIDE / RATIO, TALL / RATIO],

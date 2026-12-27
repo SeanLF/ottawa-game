@@ -22,7 +22,7 @@ interface Site {
   blocks: () => ReadonlyMap<string, Block>;
   homes: () => ReturnType<typeof houses>["up"];
   level: (x: number, y: number) => number | null;
-  spills: (s: Spill) => void /** The shops whose rooms are in the picture now. */;
+  spills: (s: Spill) => void;
   fronts: () => readonly Front[];
   scene: THREE.Scene;
 }
@@ -32,7 +32,6 @@ interface Seen {
   v: number;
   far?: number;
 }
-/** The glass before one shop: all of it with the door, and each pane. */
 export interface Front {
   whole: Pane;
   panes: readonly Pane[];
@@ -56,7 +55,6 @@ const seenOn = (pane: Pane, at: Triple, way: Triple, near: number): (Seen & { fa
     ? { pane, u: p.u, v: p.v, far: Math.abs(p.far) }
     : null;
 };
-/** The windows of the city: where one is, which are broken, and what is heard of it. */
 export const panes = (site: Site) => {
   const all: Broken[] = [],
     bells: { x: number; y: number; since: number }[] = [],
@@ -73,14 +71,12 @@ export const panes = (site: Site) => {
     });
     uni.uBroken.value = walls.length;
   };
-  /** The farthest one of its sort is whole again when there are too many. */
   const keeps = (p: Broken): void => {
     const same = all.filter((b) => b.front === p.front);
     if (same.length >= rule.most)
       all.splice(all.indexOf(same.reduce((far, b) => (about(b).far > about(far).far ? b : far))), 1);
     all.push(p);
   };
-  /** The glass of a shop whose room one sees: it hides what its house has there. Through its door there is nothing to break. */
   const before = (at: Triple, way: Triple): Seen | "open" | null => {
     for (const { whole, panes: all } of site.fronts()) {
       if (
@@ -96,7 +92,6 @@ export const panes = (site: Site) => {
     }
     return null;
   };
-  /** Glass that src/houses has cut. */
   const cut = (at: Triple, way: Triple): Seen | null => {
     let best: Seen | null = null,
       near = DEEP;
@@ -133,7 +128,6 @@ export const panes = (site: Site) => {
     }
     return best;
   };
-  /** Glass that only the shader of the plain walls draws. */
   const plain = (at: Triple): Seen | null => {
     const i = Math.floor(at[0] / CELL),
       j = Math.floor(at[1] / CELL),
@@ -215,7 +209,6 @@ export const panes = (site: Site) => {
     wants: (): void => {
       wants("glass", "crash");
     },
-    /** Something of `much` kilojoules meets a wall at a place, on its way `way`. `glass`: a window broke or cracked there; `open`: there is only a hole, and it goes in. Null on the wall itself. */
     meets: (at: Triple, way: Triple, much: number): "glass" | "open" | null => {
       const shop = before(at, way),
         wall = shop === "open" ? null : (cut(at, way) ?? plain(at)),
@@ -236,7 +229,6 @@ export const panes = (site: Site) => {
           bells.push({ x: pane.x, y: pane.y, since: t });
       }
       keeps(now);
-      /** From farther off the room is not drawn, and one sees the glass of the house there. */
       if (shop && now.open && wall && !all.some((b) => !b.front && isSame(b, wall.pane)))
         keeps(broken(undefined, wall.pane, wall, rule.falls, t));
       if (now.open) {

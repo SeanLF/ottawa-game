@@ -18,7 +18,7 @@ const NEAR = 55,
   OTHER = 26,
   CELL = 4,
   EACH = 3,
-  /** So many pieces are looked at in one bite. */ SOME = 120;
+  SOME = 120;
 const key = (x: number, y: number) => Math.floor(x / CELL) * 4096 + Math.floor(y / CELL);
 export interface Green {
   trees: Tree[];
@@ -50,9 +50,7 @@ export const things = function* (
   garden: Green | null,
   bring: Lay,
   ready: (g: Goods) => void,
-  /** The same material, or one of its own for a room with another light. */ skin: (
-    m: THREE.Material,
-  ) => THREE.Material = (m) => m,
+  skin: (m: THREE.Material) => THREE.Material = (m) => m,
 ): Work {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),
     kinds = new Map<string, Put[]>(),

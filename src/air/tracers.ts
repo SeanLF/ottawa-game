@@ -5,7 +5,6 @@ interface Spot {
   y: number;
   z: number;
 }
-/** `x` east, `y` north and `z` from the sea up, and how fast it goes that way. */
 interface Shot extends Spot {
   vx: number;
   vy: number;
@@ -18,7 +17,6 @@ const MOST = 48,
   THICK = 0.06,
   EVERY = 0.05;
 const SPEED = 900;
-/** The bright lines of a burst in the air. */
 export const tracers = (scene: THREE.Scene) => {
   const mesh = new THREE.InstancedMesh(
       new THREE.BoxGeometry(LONG, THICK, THICK),
@@ -36,7 +34,6 @@ export const tracers = (scene: THREE.Scene) => {
   let shots: Shot[] = [],
     next = 0;
   return {
-    /** One more leaves `from` for `to`, which moves with this speed itself; as many a second as a gun of a fighter shows. */
     fires: (from: Spot, to: Spot, { vx, vy, up }: { vx: number; vy: number; up: number }, t: number): void => {
       if (t < next) return;
       next = t + EVERY;

@@ -85,7 +85,6 @@ const Row = ({
 const LABELS: Record<Mode, string> = { songs: "Songs", radio: "Radio", off: "Off" };
 const art = (of: Station, style: Id): string | undefined =>
   of === "favourites" ? undefined : sceneOf(cityOf(of === "fits" || of === "live" ? style : of));
-/** The quick player of the pad and the keyboard: he holds the song key, the radio plays, and the cross goes on from there while he walks. */
 export const Dial = ({ mode }: { mode: Mode }) => {
   const { song, station, tuning, dead, loved, aimed } = useView("radio"),
     style = useSyncExternalStore(world.on, () => world.get().style),
@@ -146,7 +145,6 @@ export const Dial = ({ mode }: { mode: Mode }) => {
     </div>
   );
 };
-/** The player: what plays, the stations and the songs of the list he looks at. It is one column in the panel and two on the page of the menu. */
 export const Music = ({ inside, className }: { inside: Inside; className?: string }) => {
   const { song, station, on, tuning, dead, loved, never } = useView("radio"),
     { music: volume, mute } = useSyncExternalStore(ease.on, ease.get),

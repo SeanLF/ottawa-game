@@ -4,17 +4,17 @@ import { reads, said } from "./said.ts";
 import type { Link } from "./tabs.ts";
 
 export interface News {
-  title: string /** What he did for it, plainly. */;
+  title: string;
   did?: string;
   line?: string;
-  symbol?: string /** The least time it stays, in milliseconds. */;
-  least?: number /** It stands out. */;
-  rings?: boolean /** The id of an achievement: it comes alone and in its own time. Its sound comes from src/sound/listens.ts. */;
-  feat?: string /** What it brings him. */;
-  reward?: string /** The level he has reached in a skill: it comes as an achievement does, without a voice. */;
-  level?: number /** How long it stays, in milliseconds. */;
-  stays?: number /** Where it leads in the menu. */;
-  to?: Link /** A tap brings the new version. */;
+  symbol?: string;
+  least?: number;
+  rings?: boolean;
+  feat?: string;
+  reward?: string;
+  level?: number;
+  stays?: number;
+  to?: Link;
   renews?: boolean;
 }
 export const MOST = 4;
@@ -31,7 +31,6 @@ let held = false,
   timer: ReturnType<typeof setTimeout> | undefined,
   waiting: News[] = [],
   last: { to: Link; until: number } | null = null;
-/** What comes alone, by its name in the line. A second level in the same skill takes the place of the first. */
 const named = ({ feat, level, title }: News): string | undefined => feat ?? (level ? `level ${title}` : undefined);
 const put = (news: News[]): void => {
   for (const n of news) {
@@ -66,7 +65,6 @@ const put = (news: News[]): void => {
     turn(timeout + 1010);
   }
 };
-/** The next achievement or level, when nothing is on and the one before has gone. */
 const turn = (after = 0): void => {
   clearTimeout(timer);
   timer = setTimeout(() => {
@@ -88,23 +86,19 @@ const turn = (after = 0): void => {
     put([news]);
   }, after);
 };
-/** Hears when the card of an achievement comes, and when it goes. */
 export const onRing = (f: (id: string, on: boolean) => void): void => {
   ears.add(f);
 };
-/** While the police are after him or somebody shoots at him in the air, a joke only stands in his way: achievements wait until it is over. */
 export const busy = (on: boolean): void => {
   if (on === hot) return;
   hot = on;
   if (!on) turn(SETTLES);
 };
-/** Where the news on the screen leads, for whoever opens the menu while it stands there. Once. */
 export const leads = (): Link | null => {
   const to = last && performance.now() < last.until ? last.to : null;
   last = null;
   return to;
 };
-/** Something happened. One card stands at a time, the others wait their turn. It stays until it can be read, and is in the messages from then on. */
 export const post = (news: News): void => {
   said.add(
     news.level ? `${news.title}, level ${news.level}` : news.title,
@@ -125,7 +119,6 @@ export const post = (news: News): void => {
   waiting = [...waiting, news].slice(-MOST);
   if (!held && seconds() >= stands) put(waiting.splice(0, 1));
 };
-/** While a menu, the map or a search is open nobody sees the street, so what is new waits. */
 export const hold = (on: boolean): void => {
   held = on;
   if (on) return;

@@ -63,10 +63,6 @@ import { fetches } from "./fetch.ts";
 import { raid } from "./raid.ts";
 import type { Siege } from "./siege.ts";
 
-/** On Parliament Hill, by the East Block, where the Mounties had their desk. */
-/** Before the door of the old Carleton County Gaol on Nicholas Street, with his back to it. It stood there in 1893, and today one can sleep in it for money. */
-/** Who did one of these hears no joke about it. */
-/** With less of his health than this it was a close thing. */
 const SCRAPES = 0.2;
 const HARM = ["killed", "ran", "shot", "child", "mountie"] as const,
   harmed = (sheet: Sheet): boolean => HARM.some((deed) => sheet.has(deed));
@@ -74,20 +70,19 @@ const BROKEN = ["sign", "lamp", "signal", "fence", "thing", "mailbox", "window"]
   STATION = { x: 620.4, y: 475.6, face: 3.78 },
   WAKES = 7,
   DOCTOR = 3;
-const /** How long the receipt lies there when he got away. */ MAILS = 10,
-  /** So long somebody still comes for a child on the water. */ LATELY = 60,
+const MAILS = 10,
+  LATELY = 60,
   FRESH = 7,
   FAR = 140,
   SETTLED = 0.6,
-  /** Seconds after the first leaf in which nobody can take hold of him. */ HEAD_START = 6;
-/** The maple leaves he has, and the Mounties who come for them. They are loaded with the first leaf. */
+  HEAD_START = 6;
 export const wanted = (
   site: Site,
   sound: ReturnType<typeof whistle>,
   caught: () => string,
   fallen: (p: Person) => boolean,
   posts: {
-    serves: (p: Person) => boolean /** In uniform, on duty or not. */;
+    serves: (p: Person) => boolean;
     wears: (p: Person) => boolean;
     watched: () => { seen: boolean; more: number };
   },
@@ -108,7 +103,6 @@ export const wanted = (
     top = 0,
     chase: Awaited<ReturnType<typeof officers>> | null = null,
     asked = false;
-  /** The vehicles on this bill, and what of their harm an earlier bill had already. */
   const cars = new Map<object, { cost: number; meant: boolean }>(),
     billed = new WeakMap<object, number>();
   const prices = (): typeof gives & Record<"vehicle", { sum?: number; pays?: number }> =>
@@ -147,14 +141,11 @@ export const wanted = (
       });
   };
   const inner = raid(site, rules, sound);
-  /** For a child there is no bill, no arrest and no blow, only the way home. */
   const home = fetches(site, (p) => posts.serves(p) && !fallen(p) && site.crowd()?.spared(p) !== true);
-  /** Down he goes, forwards under a Mountie's hand or backwards from a blow, and stays there until he is brought away. */
   const lies = (way: 1 | -1, ...long: [number?]): boolean => {
     const { face } = site.pose();
     return site.throws(Math.cos(face) * way * 1.6, Math.sin(face) * way * 1.6, 0.6, ...long);
   };
-  /** The court that hears him, built while he still lies in the street. */
   let trial: { id: string; dock: Dock; open: boolean; stands: boolean } | null = null;
   const summons = (): void => {
     const { style } = world.get(),
@@ -176,7 +167,6 @@ export const wanted = (
     words = "",
     led = false,
     felled = false;
-  /** While it is dark he is brought to the station, so in the morning he only opens his eyes. */
   const there = (): boolean => Math.hypot(me.x - STATION.x, me.y - STATION.y) < 4;
   for (const one of ["sorry", "jail"] as const)
     input.on(one, () => {
@@ -186,7 +176,6 @@ export const wanted = (
     input.on(id, () => {
       if (termOf(end)?.dies) saves.ends(id satisfies Ending);
     });
-  /** He was inside for years, and comes out of the old jail whatever he said. */
   let served = false;
   const tells = (what: Moment): string =>
     lineOf(
@@ -195,7 +184,6 @@ export const wanted = (
       sheet.has("memorial") || sheet.has("jet") || (what !== "hurt" && harmed(sheet)),
       Math.random(),
     );
-  /** He goes where his answer brings him: on from here, out of the station in the morning, or away from the doctor. */
   const freed = (chose: Answer): void => {
     const steps = trial?.stands ? stepsOf(trial.id) : null;
     trial = null;
@@ -232,8 +220,8 @@ export const wanted = (
     site.turn(to.face);
   };
   let watched = false,
-    /** His plane blew up: nobody jokes about that. */ blown = false,
-    /** Since when he lies beside his wreck, and whether he does yet. */ smashed = -Infinity,
+    blown = false,
+    smashed = -Infinity,
     thrown = false,
     shield = 1,
     mail: { rows: Row[]; until: number } = { rows: [], until: 0 };
@@ -286,7 +274,6 @@ export const wanted = (
       } else if (kind === "crash" && much > health.smash.from) lies(-1);
     }
   });
-  /** A game has begun or he does not want them: they go their way, and nothing is left of it. */
   const drop = (dt: number): void => {
     if (life.left < health.full) life = { ...WHOLE, fed: life.fed };
     chase?.step(dt, 0, true, 0);
@@ -307,18 +294,14 @@ export const wanted = (
   };
   return {
     leaves: (): number => law.leaves,
-    /** They give up on part of it. */
     eases: (by: number): void => {
       law = eased(law, by, uni.uT.value);
     },
-    /** A child did something lately that a grown person would answer for. */
     tried: (): boolean => uni.uT.value - tried < LATELY,
-    /** It goes on the bill and brings no new leaf. */
     notes: (what: keyof typeof gives): void => {
       if (young()) return;
       sheet = charged(sheet, what);
     },
-    /** What a vehicle has suffered by him until now. True when it was not on this bill yet. */
     harms: (car: object, cost: number, meant: boolean): boolean => {
       if (young()) return false;
       const had = cars.get(car);
@@ -328,7 +311,6 @@ export const wanted = (
       }
       return !had;
     },
-    /** An officer stops him: he gets the bill on the spot, and nobody comes after him. While they are after him it goes on that bill, and this is null. */
     stops: (what: keyof typeof gives): number | null => {
       if (young()) {
         home.tries("any");
@@ -344,7 +326,6 @@ export const wanted = (
       purse.fined(sum);
       return sum;
     },
-    /** What stands on the screen about it. */
     board: (): Board | null => board,
     did: (what: keyof typeof gives, sure: boolean, ride = ""): void => {
       if (young()) {
@@ -368,7 +349,6 @@ export const wanted = (
       home.drops();
       drop(dt);
     },
-    /** He tried to drive off with something, and is a child. */
     small: (): void => {
       home.tries("motor");
     },
@@ -385,16 +365,16 @@ export const wanted = (
         looks,
         siege,
       }: {
-        here: boolean /** The house he shot in, while he is in it. */;
-        siege: Siege | null /** What the police in the air see and hit. */;
+        here: boolean;
+        siege: Siege | null;
         above: Pick<Over, "seen" | "hits" | "arrows"> & {
-          /** Since when their cars have him shut in. */ held?: number | null /** They saw which way he turned. */;
+          held?: number | null;
           knows?: boolean;
-        } /** What they can tell about him from afar. */;
+        };
         looks: Looks;
         speed: number;
-        riding: boolean /** On a seat or aboard of something. */;
-        carried: boolean /** In a car: most of a shot stays in the door. */;
+        riding: boolean;
+        carried: boolean;
         inside: boolean;
         robbed: readonly Person[];
       },
@@ -502,7 +482,6 @@ export const wanted = (
         words = tells("court");
       }
       if (trial && !trial.stands && end?.kind === "caught" && !end.court) trial = null;
-      /** Whoever held him is gone before it was an arrest: he may get up. */
       if (felled && !floored && end?.kind !== "caught") site.rises();
       felled = floored;
       const goes = end?.kind === "free" ? end.chose : null;
@@ -646,9 +625,7 @@ export const wanted = (
       };
     },
     held: (): boolean => end?.kind === "caught" || home.holds(),
-    /** The share of the distance from which they still know him. */
     known: (looks: Looks): number => (law.leaves ? notices(search, looks) : 1),
-    /** Whether an officer on foot or on a horse has him in view. */
     sees: (): boolean => watched,
     order: (p: Person): Order | null => home.order(p) ?? chase?.order(p) ?? null,
     riders: (): Person[] => chase?.riders() ?? [],
@@ -659,7 +636,6 @@ export const wanted = (
     placed: (): void => chase?.placed(),
     is: (p: Person): boolean => posts.wears(p) || (chase?.is(p) ?? posts.serves(p)),
     horse: (): number | null => chase?.horse ?? null,
-    /** Those of them who came into a house after him. They belong to its crowd and not to the one of the street. */
     inner: { is: inner.is, hurt: inner.hurt, down: inner.down },
   };
 };

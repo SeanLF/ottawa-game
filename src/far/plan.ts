@@ -3,7 +3,6 @@ import { spare, tablet } from "../detail/settings";
 import type { Afar } from "../old/afar";
 import { GROUND, MARGIN, type Piece, UNIT } from "./pieces";
 
-/** Half the width of each map window in metres, and how far he may walk before it is drawn anew. */
 export const HALVES = [1024, 4096, 16384];
 const SIZE = spare ? tablet.farPlanSize : 2048,
   COARSE = spare ? tablet.farPlanCoarse : 1024,
@@ -31,10 +30,8 @@ const uThen = { value: 0 },
           }
         : { blending: THREE.NoBlending }),
     });
-/** The one height map of the region, 16 m a step, as metres above LEVEL: a half float is finest near zero. */
 export const REGION = { x: -26624, y: -24576, w: 53248, h: 45056 },
   LEVEL = 80;
-/** Streets, paths and squares are those of today or, from the kind OLDER on, those of the 1890s. Today's water stays in both. */
 const OLDER = 4,
   channel = `vec4 on(float k0) { float older = step(3.5, k0), k = k0 - ${OLDER.toFixed(1)} * older; return vec4(k < 0.5, k > 0.5 && k < 1.5, k > 1.5 && k < 2.5, k > 2.5) * mix(k > 2.5 ? 1.0 : 1.0 - then, then, older); }`;
 const stroke = plain(
@@ -74,7 +71,6 @@ Object.assign(ground.uniforms, {
   place: { value: new THREE.Vector4() },
   part: { value: new THREE.Vector4(0, 0, 1, 1) },
 });
-/** Trees seen by the lidar, one cell of 8 m each, where the page has no finer picture of them. */
 const wood = (crowns: Uint8Array, side: number): THREE.RawShaderMaterial => {
   const n = Math.sqrt(crowns.length),
     map = new THREE.DataTexture(crowns, n, n, THREE.RedFormat),
@@ -118,7 +114,6 @@ const shape = (
   g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e6);
   return g;
 };
-/** Where the fine shapes of a piece come, the coarse ones of the view are wiped away first. */
 const wipe = plain(
   `in vec2 position; void main() { gl_Position = projectionMatrix * viewMatrix * modelMatrix * vec4((position * 1024.0 + ${(MARGIN + 1024).toFixed(1)}) * ${UNIT.toFixed(1)}, 0.0, 1.0); }`,
   "void main() { paint = vec4(0.0); }",
@@ -129,7 +124,6 @@ interface Drawn {
   middle: THREE.Vector2;
   meshes: Partial<Record<"marks" | "hard" | "land" | "trees" | "wood" | "clean" | "blank", THREE.Mesh>>;
 }
-/** The chip draws streets, paths, water and land around him into three maps of growing width. Streets and water are kept as the distance to their edge, so that an edge stays sharp under his feet. */
 export const plan = (renderer: THREE.WebGLRenderer, wide: { half: number; map: THREE.Texture }) => {
   const target = (size: number): THREE.WebGLArrayRenderTarget => {
     const t = new THREE.WebGLArrayRenderTarget(size, size, HALVES.length, {
@@ -160,7 +154,6 @@ export const plan = (renderer: THREE.WebGLRenderer, wide: { half: number; map: T
     flat = new THREE.Scene().add(sheet);
   sheet.frustumCulled = false;
   sheet.geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e6);
-  /** Pastes heights into the map from the south-west corner on; what has not come yet keeps the coarse heights. */
   const paste = (from: THREE.Texture, x: number, y: number, w: number, h: number): void => {
     const was = renderer.getRenderTarget(),
       auto = renderer.autoClear;
@@ -219,7 +212,6 @@ export const plan = (renderer: THREE.WebGLRenderer, wide: { half: number; map: T
     tile.dispose();
   };
   let older: THREE.Mesh[] | null = null;
-  /** Shows the streets of the 1890s in place of today's, or today's again. */
   const turn = (then: Afar | null): void => {
     const kinds = (rows: Float32Array, width: number, at: number): Float32Array =>
         rows.map((v, k) => (k % width === at ? v + OLDER : v)),
@@ -362,7 +354,6 @@ export const plan = (renderer: THREE.WebGLRenderer, wide: { half: number; map: T
     uniforms.uWin.value[k].set(x, y, h);
   };
   const last = HALVES.map(() => -1e9);
-  /** At most one map is drawn in a frame, the finest first; while pieces keep coming, the wide ones wait and take several at once. */
   const step = (x: number, y: number, now: number): void => {
     middles.forEach((m, k) => {
       const s = STRIDES[k],

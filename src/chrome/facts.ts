@@ -4,7 +4,6 @@ import flyers from "../fly/flyers.json" with { type: "json" };
 import rides from "../player/rides.json" with { type: "json" };
 import type { Slot } from "../wheel/slots.ts";
 
-/** One bar in the menu: its name, how full it is from 0 to 1, and the number beside it. */
 export interface Fact {
   says: string;
   share: number;
@@ -32,7 +31,6 @@ const bar = (says: string, value: number, top: number, text = "", bends = 1): Fa
   share: Math.min(1, value / top) ** bends,
   text,
 });
-/** What a thing can do, read from the same numbers the game uses, so the menu cannot tell a lie. */
 export const factsOf = ({ hand, set }: Pick<Slot, "hand" | "set">): Fact[] => {
   if (hand && isGun(hand)) {
     const g = guns[hand];

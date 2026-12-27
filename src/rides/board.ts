@@ -116,7 +116,6 @@ export const board = async (scene: THREE.Scene, row: Wheels): Promise<Drawer> =>
         p.z + ON_ITS_BACK + (row.hover - ON_ITS_BACK) * (1 - Math.min(1, Math.abs(empty.roll) / Math.PI));
       plank.rotation.x = empty.roll;
     }
-    /** In a trick he stands in the nearest of his poses, with his legs drawn up or on the deck as it tilts. */
     const shaped = knees(first + Math.round(push) * leans + Math.round(lean), trick, {
       pitch: nose,
       tail: TAIL,

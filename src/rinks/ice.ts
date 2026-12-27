@@ -29,7 +29,6 @@ export const boxOf = (ring: Point[]): Sheet["box"] => {
 };
 export const frostOf = (kind: keyof typeof rules.kinds): number =>
   rules.frost[rules.kinds[kind].frost as keyof typeof rules.frost];
-/** The canal carries skates before its season opens: the huts and the crowd come later, but ice that looks frozen must not be a pavement. */
 export const iceAt = (x: number, y: number): number | null => {
   const snow = uSeason.value.x;
   for (const {

@@ -6,14 +6,7 @@ import { ones } from "./people.ts";
 import { pure, ready } from "./recipe.ts";
 
 const files = import.meta.glob<string>("./pictures/*.webp", { query: "?url", import: "default", eager: true });
-/** Everybody he can be. Choosing one changes his body at once. */
-export const Faces = ({
-  className,
-  chosen,
-}: {
-  className?: string /** After he has chosen. */;
-  chosen?: () => void;
-}) => {
+export const Faces = ({ className, chosen }: { className?: string; chosen?: () => void }) => {
   const now = useSyncExternalStore(world.on, () => pure(world.get().who));
   return (
     <ul className={cn("grid gap-2.5", className)}>

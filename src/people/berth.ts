@@ -1,4 +1,3 @@
-/** How much room somebody walking leaves round another person: a wide one round whoever lies there, unless he is a zombie looking for exactly that. */
 export const berth = ({ walks, lies }: { walks: boolean; lies: boolean }, ill: boolean): number =>
   lies && !ill ? 1.7 : walks ? 0.65 : 0.9;
 export const WIDEST = 1.7;
@@ -9,7 +8,6 @@ export interface Round {
   vx: number;
   vy: number;
 }
-/** A long thing on wheels as a row of circles from its rear to its front, the horse before it included, so near one another that nobody fits between them. */
 export const alongOf = (
   {
     x,

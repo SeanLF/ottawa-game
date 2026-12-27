@@ -45,7 +45,6 @@ import { type Stuff, strikes } from "./strikes";
 import { type GunId, type Piece } from "./guns.ts";
 import { weapon } from "./weapon";
 
-/** A bus or a tram: it has no yard, so its box is all there is to hit. */
 export interface Coach {
   x: number;
   y: number;
@@ -61,11 +60,11 @@ export interface Coach {
 }
 export interface Town {
   ground: (x: number, y: number) => number;
-  street: () => Traffic | null /** Buses, trams and trains, the same object for the same one as long as it drives. */;
+  street: () => Traffic | null;
   buses?: () => readonly Coach[];
 }
 const EASE = 20,
-  /** So near the middle, in radians, somebody counts as under the mark. */ OVER = 0.018,
+  OVER = 0.018,
   CONE = 0.11,
   RUNS = 5.8,
   LOWERS = 11,
@@ -75,14 +74,14 @@ const EASE = 20,
   HARD = 50,
   PUNCH = 0.03,
   ROLL = 0.012,
-  /** Nearer than this to where his arm reaches, in radians, his eyes stop at its end. */ ENDS = 0.2,
+  ENDS = 0.2,
   LATE = 0.14,
   EYES = 0.6,
   STOP = 0.05,
   RAD = Math.PI / 180,
   NEAR = 4,
   AIR = 70,
-  /** So far a bullet is seen to go into a room through a broken window. */ INSIDE = 3,
+  INSIDE = 3,
   WISPS = 0.5,
   WISP = 0.07,
   WHITE = 0.35,
@@ -101,7 +100,7 @@ export const shooter = async <T extends Body>(
   past: (from: Triple, way: Triple, reach: number) => void = () => {},
   town: Town = { ground: () => 0, street: () => null },
   bleeds: (body: T) => boolean = () => false,
-  /** How many magazines he carries besides; without it there is no end. */ spare?: number,
+  spare?: number,
 ) => {
   const own = await weapon(view.scene, make.id),
     fly = sparks(view.scene, town.ground),
@@ -142,7 +141,7 @@ export const shooter = async <T extends Body>(
     near: ReturnType<typeof nearest> = null,
     was = { x: me.x, y: me.y };
   const works = make.slides ?? make.turns,
-    /** What one of its bullets does to things, in kilojoules. */ strong = make.breaks / make.pellets,
+    strong = make.breaks / make.pellets,
     calm = (): number => 1 - CALM * aim;
   const grab = {
     press: (button: number): void => {
@@ -175,7 +174,6 @@ export const shooter = async <T extends Body>(
     if (on) hold.now = own.hold;
     view.seize(on ? grab : null);
   };
-  /** It is back in his belt: nothing of it is drawn any more. */
   const gone = (): void => {
     if (hold.now === own.hold) hold.now = null;
     own.glow(camera, 1);
@@ -184,12 +182,10 @@ export const shooter = async <T extends Body>(
     own.first(camera, false, { aim, kick: 0, since: 9, step, go: 0 });
     aim = 0;
   };
-  /** How far a shot may stray now: his own pace on his feet, that of the ride on a ride. */
   const loose = (): number =>
     spread({ aim, speed: hold.mount ? 0 : speed, bloom, shakes: shaken(hold.mount?.speed ?? 0) }) /
     trained("aiming", "steady");
   const plain = (v: THREE.Vector3): Triple => [v.x, -v.z, v.y];
-  /** The place on the car itself, where its box was hit: the box is coarse, a mark has to lie on the paint. */
   const onCar = (
     from: Triple,
     to: Triple,
@@ -207,7 +203,6 @@ export const shooter = async <T extends Body>(
     if (out.dot(ray.ray.direction) > 0) out.negate();
     return { far: met.distance, normal: plain(out) };
   };
-  /** Chips, dust, sparks, the mark that stays and the sound where a shot ends. */
   const lands = (stuff: Stuff, at: Triple, to: Triple, normal: Triple, on: Bearer | null, first = true): void => {
     const { tone, chips, dust, sparks: glints, mark, shade } = strikes[stuff],
       bounce = to.map((v, k) => v - 2 * normal[k] * (to[0] * normal[0] + to[1] * normal[1] + to[2] * normal[2])),
@@ -227,7 +222,6 @@ export const shooter = async <T extends Body>(
     if (!make.soft) scars.put(at, normal, mark * (0.8 + Math.random() * 0.5), shade, on);
     if (first) sounds.lands(stuff, bearing(at[0], at[1]));
   };
-  /** One bullet or pellet: where it ends, and whom it hits. */
   const flies = (
     from: Triple,
     to: Triple,
@@ -237,7 +231,7 @@ export const shooter = async <T extends Body>(
     boxes: ReturnType<typeof boxOf<Ride | Standing | Coach>>[],
     blows: Map<T, { part: Part; blow: Blow }>,
     first: boolean,
-    /** Whom it may meet once it went through somebody. */ foes: readonly T[],
+    foes: readonly T[],
     been: readonly T[] = [],
   ): Triple => {
     const box = boxed(from, to, boxes, Math.min(make.reaches, solid)),
@@ -335,7 +329,7 @@ export const shooter = async <T extends Body>(
         k ? strayed(middle, make.wide * RAD, Math.random) : middle,
         wall,
         solid,
-        /** Against a horde only the shot he aimed can meet a passer-by. */ k && make.wild ? targets : bodies,
+        k && make.wild ? targets : bodies,
         boxes,
         blows,
         !k,
@@ -371,7 +365,6 @@ export const shooter = async <T extends Body>(
   return {
     own,
     calm,
-    /** A box of rounds: twice as many as it holds, at once. */
     gives: (): void => {
       gun = given(gun, make);
     },
@@ -408,7 +401,6 @@ export const shooter = async <T extends Body>(
           eye: Triple = [camera.position.x, -camera.position.z, camera.position.y];
         near = input.device() === "pad" ? nearest(eye, me.look, me.tilt, targets, CONE, make.reaches / 2) : null;
         if (near) me.look += pulled(near, Math.max(Math.hypot(aside, along), 0.6 * Math.hypot(across, ahead)), dt);
-        /** Out of a window his arm reaches only so far: while he aims, his eyes stay where it does. */
         let off = mount ? outOfReach(mount.ride, me.look, mount.face) : 0;
         if (off && wants) {
           me.look += off * (Math.abs(off) < ENDS ? 1 : 1 - Math.exp(-EASE * dt));

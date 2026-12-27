@@ -38,9 +38,7 @@ export const rotor = z
   .parse(raw);
 const clamp = (v: number, a: number, b: number): number => Math.min(b, Math.max(a, v)),
   wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
-/** How far the stick turns it, in rad/s: slow it slides sideways instead. */
 export const turning = (v: number): number => rotor.turns * Math.min(1, Math.max(0, v) / rotor.speed);
-/** The next moment of a helicopter: it stands in the air by itself, tips over to where it goes, and what it had of speed stays for a while. */
 export const hovers = (r: Run, h: Helm, dt: number): Run => {
   const share = (rate: number): number => 1 - Math.exp(-rate * dt),
     slows = Math.exp(-rotor.settles * dt),
@@ -99,6 +97,5 @@ export const hovers = (r: Run, h: Helm, dt: number): Run => {
     down: false,
   };
 };
-/** How hard it comes down, in m/s: straight down, or along the ground on its skids. */
 export const lands = ({ up, v, slip }: Run): number =>
   Math.max(-up, (Math.hypot(v, slip) - rotor.skids) / rotor.scrapes);

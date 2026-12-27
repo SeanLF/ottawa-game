@@ -5,11 +5,9 @@ import { CELL, cityAt } from "./city.ts";
 import events from "./events.json" with { type: "json" };
 import plinths from "./ice/plinths.json" with { type: "json" };
 
-/** Writes laid.json: where the pieces and people of the named events stand on the real street; the others stay as they are. node src/events/lay.ts <folder of the models' kit> <address of the city's data> <event ...>. Pieces move along the street until they are clear of walls, fences, trees, furniture and works of art; one that finds no room is named and left out. */
 const [kit, address, ...asked] = process.argv.slice(2),
   HOME = new URL("./laid.json", import.meta.url),
   city = cityAt(kit, address);
-/** The clear ground round a piece in metres, and the light it gives: how wide, and how much. */
 const ROOM = {
   stall: 2.3,
   stand: 2.9,
@@ -26,11 +24,8 @@ const ROOM = {
   lit_balls: 2.3,
   lit_tree: 2.2,
 };
-/** A rib stand is 12 m long, so its ground is many circles. */
 const RIBS = [-5.2, -3.9, -2.6, -1.3, 0, 1.3, 2.6, 3.9, 5.2].flatMap((a) => [-1.5, 0, 1.5].map((b) => [a, b]));
-/** The hill of the snow slides from its upper edge down, with the steps on its right. */
 const SLIDES = Array.from({ length: 14 }, (_, k) => k * 3 - 4).flatMap((a) => [-8, -5, -2, 1, 4.5].map((b) => [a, b]));
-/** The rope of a tug of war with everybody who pulls. */
 const TUG = Array.from({ length: 15 }, (_, k) => k * 1.2 - 8.4).flatMap((a) => [-0.7, 0.7].map((b) => [a, b])),
   LINES = { snow_slides: [SLIDES, 2], tug_rope: [TUG, 0.6] };
 const LIGHT = {
@@ -59,7 +54,6 @@ const round = (v, n = 2) => Number(v.toFixed(n)),
   span = (from, to, by) =>
     Array.from({ length: Math.max(0, Math.ceil((to - from) / by - 1e-9)) }, (_, k) => from + k * by);
 const lots = (s) => () => (s = (s * 16807 + 11) % 2147483647) / 2147483647;
-/** People around a piece: out in front, to its left, which way they face from it in degrees, what they do; on a stage also how high they stand and how much they sway. */
 const crowd = (model, own) => {
   const from = (a, b) => a + (b - a) * own(),
     pick = (list) => list[Math.floor(own() * list.length)],
@@ -196,7 +190,6 @@ const laid = async (event) => {
   }
   posts.push(...city.placed.map(([x, y, r]) => [...back(x, y), r]));
   const near = posts.filter(([s, t]) => s > -30 && s < long + 60 && Math.abs(t) < 90);
-  /** Off roads and paths, where the event keeps to the grass. */
   const grass = (s, t) => {
     const [x, y] = out(s, t),
       g = ground[[x, y].map((v) => Math.floor(v / CELL)).join()];
@@ -232,7 +225,6 @@ const laid = async (event) => {
         return Math.hypot(s - s0 - ds * u, t - t0 - dt * u);
       }),
     );
-  /** Inside a house every wall may be far enough away. */
   const housed = (s, t) => {
     const [x, y] = out(s, t);
     return ground[[x, y].map((v) => Math.floor(v / CELL)).join()]?.house(x, y) ?? true;
@@ -242,7 +234,6 @@ const laid = async (event) => {
     near.every(([a, b, q]) => Math.hypot(s - a, t - b) > r + q) &&
     walled(s, t) > r + 0.9 &&
     lies(s, t, r, paved);
-  /** Three of four of the students wear the shirt of their group. */
   const wears = (team) => {
       const one = team ?? (event.shirts && own() < 0.75 ? Math.floor(own() * event.shirts) : null);
       return one === null ? [] : [one];
@@ -315,7 +306,6 @@ const laid = async (event) => {
         }
       }
     } else if ("band" in piece) {
-      /** Its stage stands there already, for the days. */
       const [x, y] = out(...piece.band);
       for (const [ahead, left, turn, ...more] of crowd("stage", own))
         people.push([
@@ -325,7 +315,6 @@ const laid = async (event) => {
           ...more,
         ]);
     } else if ("group" in piece) {
-      /** One with the flag of the group, and the others round him in two rings with a gap behind his back. */
       const [s0, t0] = piece.at,
         room = (s, t) => clear(s, t, 0.4);
       const mid = span(-6, 6.1, 1)

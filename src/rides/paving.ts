@@ -6,7 +6,6 @@ import { type Footing, pavedAt } from "./needs.ts";
 
 type Pixels = Uint8ClampedArray;
 const EVEN = 128;
-/** Reads the two ground pictures of a block when somebody first skates there. Undefined means they are still on their way. */
 export const paving = (land: Pick<Terrain, "at" | "track">) => {
   const known = new WeakMap<Block, { mask: Pixels; drive: Pixels; n: number } | null>();
   const pixels = async (b: Block, which: "mask" | "drive"): Promise<ImageData> => {
@@ -46,7 +45,6 @@ export const paving = (land: Pick<Terrain, "at" | "track">) => {
     const got = read(x, y);
     return got && pavedAt(...got, Boolean(me.dream));
   };
-  /** What his feet stand on, for their sound; null while the pictures are on their way. */
   const under = (x: number, y: number): Under["on"] => {
     if (land.at(x, y) && land.track(x, y, 0)) return "slab";
     const got = read(x, y);

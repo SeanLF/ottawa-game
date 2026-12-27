@@ -8,7 +8,6 @@ import { atBridge, atPlane, dented, exits, OUTLINES, type Solid, taxied } from "
 
 const DT = 1 / 120,
   still: Helm = { ahead: 0, side: 0, hurry: false, up: 0, tilt: 0, look: 0 };
-/** Goes on until `until` says so; the look turns with the plane. */
 const goes = (
   from: Run,
   helm: Partial<Helm>,
@@ -29,7 +28,6 @@ const goes = (
   }
   throw new Error("it never came to that");
 };
-/** By itself it only climbs away from the runway; higher he has to look up. */
 const up = (): Run => goes(parked(0), { ahead: 1, tilt: 0.3 }, (r) => r.lift > 60).run;
 test("left alone it climbs away from the ground and then flies level", () => {
   let r = parked(0);
@@ -68,7 +66,6 @@ test("it never flies higher than the city is drawn", () => {
   assert.ok(r.lift <= air.ceiling + 5, String(r.lift));
 });
 
-/** Two of the houses at YOW, as the far city has them, and one stand of the terminal with the bridge beside its nose. */
 const HOUSES = [
     [2332, -11064, 228, 36, 143],
     [2185, -10920, 180, 96, 143],
@@ -86,7 +83,6 @@ const inHouse = (x: number, y: number): boolean =>
     );
   });
 const airport: Solid = (x, y, high, round) => (high < 12.8 && inHouse(x, y)) || atBridge(x, y, high, round);
-/** He sits in it and holds the stick for a while, one stretch after the other; ends when it is a wreck. */
 const drives = (
   from: { x: number; y: number; face: number },
   solid: Solid,

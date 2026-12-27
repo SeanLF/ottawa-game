@@ -8,7 +8,6 @@ export interface Abutment {
 const { room, fall, reach, wide } = rules,
   open = (p: Edge) => p[2] - p[3] >= room,
   apart = (a: Edge, b: Edge) => Math.hypot(b[0] - a[0], b[1] - a[1]);
-/** The wall under a bridge end in short pieces, each topped just below the deck's own surface: a straight top would stand out of a road that dips between its edges. */
 export const hidden = (
   [a, b]: [Edge, Edge],
   deck: (x: number, y: number) => number,

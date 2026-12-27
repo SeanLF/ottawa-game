@@ -5,10 +5,9 @@ export type Paint = readonly [number, number, number];
 export interface Block {
   from: [x: number, y: number, z: number];
   to: [x: number, y: number, z: number];
-  paint: Paint /** How far it leans back for each metre above the seat. */;
+  paint: Paint;
   leans?: number;
 }
-/** From inside, a bus is hollow: its windows show a painted room to the street only. These are the walls, the seats and the cab as that painting has them. */
 export const INSIDE = 1.2,
   SILL = 1.1,
   HEAD = 2.36,
@@ -33,16 +32,16 @@ const GREY: Paint = [0.36, 0.37, 0.38],
   BLACK: Paint = [0.045, 0.047, 0.052],
   END: Paint = [0.24, 0.25, 0.26];
 export interface Ends {
-  /** The driver sits here. */ nose: boolean /** It ends in a wall, and not in a way through to the next part. */;
-  last: boolean /** Doors on the left too. */;
-  both: boolean /** How high the wheels come. */;
+  nose: boolean;
+  last: boolean;
+  both: boolean;
   wheels: number;
 }
 export const lining = (
   section: Pick<Section, "room" | "doors" | "axles">,
   { nose, last, both, wheels }: Ends,
 ): {
-  room: Block[] /** The doors on the right and on the left while they are shut. */;
+  room: Block[];
   right: Block[];
   left: Block[];
 } => {

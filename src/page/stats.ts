@@ -39,7 +39,6 @@ const whole = new Intl.NumberFormat("en"),
   short = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 });
 const version = running();
 const grid = { toLngLat, toLocal };
-/** `starts`: a line stands above it. A reading that says nothing takes no room. */
 export const readings: {
   name: string;
   says: string;
@@ -87,7 +86,6 @@ export const readings: {
         .join(""),
   },
 ];
-/** The same for a phone, where they stand over the city: every number brings its unit and needs no name before it. */
 export const brief: { name: string; says: string; of: (n: Now) => string }[] = [
   { name: "brief script", says: "ms script", of: (n) => String(Math.round(n.cpu)) },
   { name: "brief triangles", says: "tris", of: (n) => short.format(n.triangles) },
@@ -123,7 +121,6 @@ export const stats = (renderer: WebGLRenderer, facts: () => Facts) => {
     for (let k = 0; k < SPAN; k += 1) {
       const ms = frames[(head + k) % SPAN],
         tall = Math.min(1, ms / 50) * height;
-      /** Only what he could see as a stutter has a colour. */
       pen.globalAlpha = ms > LATE ? 1 : 0.28;
       pen.fillStyle = ms > SLOW ? "#ff453a" : ms > LATE ? "#ff9f0a" : ink;
       pen.fillRect((k * width) / SPAN, height - tall, width / SPAN - 0.5, tall);
@@ -153,7 +150,6 @@ export const stats = (renderer: WebGLRenderer, facts: () => Facts) => {
   };
   return {
     cycle,
-    /** A frame is many pictures: the city, rooms, shadows, reflections. They are counted together. */
     begin: () => {
       renderer.info.autoReset = false;
       renderer.info.reset();

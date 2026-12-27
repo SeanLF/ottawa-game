@@ -4,9 +4,7 @@ export interface Photo {
   credit: string;
   file: string;
 }
-/** What only the private page uses. */
 const LEFT = /^(?:Street photos: Mapillary|Keyboard suggestions$|What it suggests: SUBTLEXus)/;
-/** Songs that play at home only. */
 const HOME = new Set(
   Object.values(songs as Record<string, { title: string; home?: true }[]>)
     .flat()
@@ -18,7 +16,6 @@ const home = (line: string): boolean =>
 const ours = (credit: string): boolean => !credit.includes("Mapillary");
 export const open = <T extends Pick<Photo, "credit">>(photos: readonly T[]): T[] =>
   photos.filter((p) => ours(p.credit));
-/** The credits of the public page: without what it leaves out, and with every photo it shows and every photo a house was read from. */
 export const creditsOf = (text: string, shown: readonly Photo[], read: readonly Pick<Photo, "credit">[]): string => {
   const lines = (all: readonly Pick<Photo, "credit">[]): string =>
     [...new Set(all.map((p) => p.credit))].sort().join("\n");

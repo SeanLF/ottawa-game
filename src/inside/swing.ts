@@ -18,18 +18,14 @@ const WOOD: Tint = [0.2, 0.09, 0.033],
   MORE = 3,
   PROUD = 0.16;
 interface Doorway extends Pick<Blueprint, "approach" | "at" | "facing" | "street"> {
-  /** Its other doors, when their leaves are of another kind. */ gates?: readonly Pick<
-    Blueprint["gates"][number],
-    "leaves"
-  >[];
-  door: Pick<Blueprint["door"], "case" | "leaves"> /** How high the leaves are, where there is glass over them. */;
+  gates?: readonly Pick<Blueprint["gates"][number], "leaves">[];
+  door: Pick<Blueprint["door"], "case" | "leaves">;
   tall?: number;
-  tint?: Tint /** Half the width of the bright sheet that stands for the street. */;
-  sheet?: number /** How near he comes before they open. */;
-  wake?: number /** Walls of glass to the city: a bright sheet stands behind each while it is not drawn. */;
+  tint?: Tint;
+  sheet?: number;
+  wake?: number;
   glass?: readonly Opening[];
 }
-/** The old doors of a house: two leaves of wood and glass, or heavy ones of bronze or wood, that open to the street before whoever comes. Where a door turns, leaves of glass stand for it as long as one does not look in; the door itself is drawn in revolving.ts. */
 export const swings =
   (
     outdoors: THREE.Scene,
@@ -214,7 +210,6 @@ export const swings =
       street,
       own,
       proud: all.some((one) => one.solid) ? PROUD : 0,
-      /** Whether its leaves are shut and nobody can look through them. */
       closed: (l) => {
         const one = all.find((a) => a.lane === l);
         return !one || (one.solid && one.wide <= 0);

@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { lips, rim } from "./brink.ts";
 
-/** Two triangles of the ground, cut away from x = 1.3 on; the hole lies to the right of that line. */
 const left = [0, 0, 1.3, 0, 0, 2, 1.3, 0, 1.3, 0.7, 0, 2, 1.3, 0.7, 1.3, 2, 0, 2];
 test("only the edge along the hole is its rim, not the lines where the ground goes on", () => {
   const all = rim(left);

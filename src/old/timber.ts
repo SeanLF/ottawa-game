@@ -43,7 +43,6 @@ const whole = (parts: THREE.BufferGeometry[]): THREE.BufferGeometry => {
   for (const p of parts) p.dispose();
   return g;
 };
-/** A slanting board: a face from one edge to another, seen from both sides. */
 const slab = (p: readonly Size[], tone: Tone): THREE.BufferGeometry => {
   const g = new THREE.BufferGeometry().setAttribute(
     "position",
@@ -56,7 +55,6 @@ const slab = (p: readonly Size[], tone: Tone): THREE.BufferGeometry => {
   return toned(g, tone);
 };
 
-/** A pile of boards, one metre high: the page stretches it. Four tiers that do not lie quite straight, and a slanting lid of boards that keeps the rain off. */
 export const pile = (wide: number, deep: number): THREE.BufferGeometry => {
   const tiers = [
     [0.04, -0.05],
@@ -85,7 +83,6 @@ export const pile = (wide: number, deep: number): THREE.BufferGeometry => {
   g.deleteAttribute("uv");
   return g;
 };
-/** A push car of the yard on its light rails, with a load of boards. */
 export const car = (): THREE.BufferGeometry =>
   whole([
     block([2.3, 0.14, 1.15], [0, 0.6, 0], GREY),
@@ -97,19 +94,16 @@ export const car = (): THREE.BufferGeometry =>
     block([4.4, 0.5, 0.95], [0, 0.95, 0], FRESH),
     block([4.7, 0.16, 0.7], [0.1, 1.28, 0.05], FRESH.map((v) => v * 0.86) as unknown as Tone),
   ]);
-/** A log one metre long and one metre thick, along x. */
 export const log = (): THREE.BufferGeometry => {
   const g = new THREE.CylinderGeometry(1, 1, 1, 6).rotateZ(Math.PI / 2);
   g.deleteAttribute("uv");
   return g;
 };
-/** The iron chain between two logs of a boom. */
 export const chain = (): THREE.BufferGeometry =>
   whole([-0.32, 0, 0.32].map((x, k) => block([0.26, k % 2 ? 0.05 : 0.12, k % 2 ? 0.12 : 0.05], [x, 0.12, 0], IRON)));
 
 const CRIB = [18.6, 7.4] as const,
   ROWS = [4, 3] as const;
-/** The size of a raft in metres. */
 export const RAFT = [CRIB[0] * ROWS[0] + 3, CRIB[1] * ROWS[1] + 1.6] as const;
 const crib = (x: number, z: number, seed: number): THREE.BufferGeometry[] => [
   ...Array.from({ length: 13 }, (_, k) => {
@@ -158,12 +152,7 @@ const hut = (x: number, z: number): THREE.BufferGeometry[] => [
   ),
   block([0.9, 0.75, 0.04], [x, 1.4, z + 1.16], SOOT),
 ];
-/** Where the cook's fire burns on a raft: metres from its middle and over the water. */
 export const HEARTH: Size = [1.2, 3.4, 0];
-/**
- * A raft of squared timber: cribs of long sticks held by cross logs, loose sticks on top, the open roof of the cookery with its hearth of sand, the low huts the men sleep in, and long sweeps at both ends.
- * After 'Timber raft' by W. J. Topley, about 1880 (public domain).
- */
 export const raft = (): THREE.BufferGeometry =>
   whole([
     ...Array.from({ length: ROWS[0] * ROWS[1] }, (_, k) =>

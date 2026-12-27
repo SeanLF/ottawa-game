@@ -23,7 +23,7 @@ import { slotOf } from "../taking/garage.ts";
 import { shelf } from "../taking/shelf.ts";
 import { table as hours } from "../day/shape.ts";
 
-const /** Metres to whoever he gives something to. */ ARM = 4,
+const ARM = 4,
   LINE = 4000,
   LOOKS = 0.25,
   SHOW = 1600,
@@ -31,29 +31,22 @@ const /** Metres to whoever he gives something to. */ ARM = 4,
   SHOP = "Shop",
   MENU = "Menu",
   WORDS = new Set([SHOP, MENU, ...table.trades.flatMap((t) => t.door?.says ?? [])]),
-  /** Metres to a desk in a hall. */ DESK = 4,
+  DESK = 4,
   WAITS = 20,
-  /** So long after he came in he is offered the menu or the goods wherever he stands: the counter is up to 14 m from the door, often behind tables. */ WELCOME = 8;
+  WELCOME = 8;
 interface City {
   mall: () => Inside | null;
-  /** The house he is in or next to: the Rideau Centre, or a shop on the street. */
   room: () => Inside | null;
-  /** The fronts of the shops around him, and those in houses that nobody can go into. */
   blocks: () => Iterable<{ signs: Sign[]; silent: Sign[] }>;
-  /** The people in the street. */
   crowd: () => Folk | null;
   officer: (p: Person) => boolean;
-  /** What the bar pours for him. */
   pours: () => Pour;
   eye: () => number | null;
   free: (x: number, y: number) => boolean;
-  /** Puts a car there that is his own; false where the streets are not there yet. */
   brings: (what: Place & { model: string; paint: string }) => boolean;
 }
-/** A bar shows its menu only where it pours beer; in the other cities it has its own drink, and offers that. */
 export const serves = ({ kind, name }: { kind: string; name: string }): boolean =>
   (kind !== "bar" || cityOf(world.get().style).open) && menuOf(name) !== null;
-/** Offers him the shop at whose counter he stands, and that of a shop on the street as soon as he comes in, and brings the cars he bought to the door through which he leaves. */
 export const shopping = ({
   mall,
   room,
@@ -71,7 +64,7 @@ export const shopping = ({
     left = 0,
     spoken = "",
     glad = 0,
-    /** For how long he has been in this house, and -1 outside. */ inn = -1;
+    inn = -1;
   const mine = (): boolean => see("told") && WORDS.has(see("notice").says);
   const may = (): boolean => {
     const { game, camera, ride } = world.get();
@@ -100,7 +93,6 @@ export const shopping = ({
       trade = tradeOf(at.kind, at.name);
     return menu || trade ? { name: at.name, trade, menu, pours } : null;
   };
-  /** The line of a clerk who has nothing to sell, while he stands before him. */
   const chats = (): string => {
     const z = eye(),
       at = z === null || !may() ? null : (room()?.till(z) ?? null);
@@ -108,7 +100,6 @@ export const shopping = ({
       ? clerkSays(at.kind)
       : "";
   };
-  /** The nearest grown-up on the street gets it, and is glad. */
   const gives = (w: Ware): void => {
     const folk = me.indoors === null ? crowd() : null,
       far = (p: { x: number; y: number }): number => Math.hypot(p.x - me.x, p.y - me.y),
@@ -141,7 +132,6 @@ export const shopping = ({
       return had;
     };
   const fronts = (): Sign[] => [...blocks()].flatMap((b) => [...b.silent, ...stepsOf(b.signs)]);
-  /** Before a shop without a room he is offered its menu or its goods on the pavement, while it is open. */
   const before = (): Shop | null => {
       const front =
           may() && me.indoors === null && me.lift < 1 && among(cities, world.get().style)
@@ -186,7 +176,6 @@ export const shopping = ({
       if ((since += dt) < LOOKS) return;
       said += since;
       const holds = room()?.holds() ?? false;
-      /** After a while without room for them they are on the wheel all the same. */
       if (counter.due.length && !holds && see("sheet") !== "shop" && !cars() && (left += since) > WAITS) {
         counter.due = [];
         left = 0;

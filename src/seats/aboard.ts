@@ -1,6 +1,5 @@
 import { type Aboard, type Seat, SITS } from "./places.ts";
 
-/** Where a car, or one part of it, is now: `dx`, `dy` the way it points, `rise` how it climbs. */
 export interface Car {
   x: number;
   y: number;
@@ -10,7 +9,6 @@ export interface Car {
   rise: number;
   v: number;
 }
-/** A place in it, in metres to the left of its middle line and ahead: the place itself, the step he comes up by, how high its floor and the ground before that step are over its wheels, and how many quarter turns to the left he looks. */
 export interface Berth {
   x: number;
   z: number;
@@ -18,11 +16,10 @@ export interface Berth {
   stepZ: number;
   floor: number;
   road: number;
-  turn: number /** How high the seat is over that floor, when it is lower than the others. */;
+  turn: number;
   sits?: number;
 }
 const TURNS = 2.6;
-/** Brings the seat to where the car is, and ties it to the car. He turns with it, never at once. */
 export const placed = (seat: Seat, on: Aboard, { x, y, z, dx, dy, rise, v }: Car, at: Berth, dt: number): void => {
   const way = Math.atan2(dy, dx) + (at.turn * Math.PI) / 2,
     turn = Math.atan2(Math.sin(way - seat.face), Math.cos(way - seat.face));

@@ -11,7 +11,6 @@ import plan from "./areas.json" with { type: "json" };
 import { offCrowd, rim } from "./areas.ts";
 import { LOW, packed, STEP, wornBy } from "./look.ts";
 
-/** Puts the crowd of areas.json on the real ground, clear of houses, trees, furniture and the way of the band: node src/events/mass/places.ts <folder of the models' kit> <address of the city's data> <out folder>. Four numbers for each of them, squares of `SIDE` metres in a row, in each square one body after the other, and whoever comes first in a row stays longest when the crowd gets thinner. */
 const [kit, address, out] = process.argv.slice(2),
   NAME = "places-2",
   SIDE = 16,
@@ -186,7 +185,6 @@ for (const all of squares.values()) {
     mean = (q) => Number((all.reduce((a, p) => a + p[q], 0) / total).toFixed(1));
   list.push([mean("x"), mean("y"), mean("z"), all[0].which, at - total, ...many]);
 }
-/** Trestles stand where a road comes to a street that is shut, with a way through between them for somebody on foot, and none on the way of the band. */
 const EVERY = 4.4,
   bars = [];
 for (const [ax, ay, bx, by] of rim()) {

@@ -1,7 +1,6 @@
 import { sounds } from "../games/sounds.ts";
 
 const LOUD = 0.34;
-/** The roar of the fire over his head, for as long as it burns. `much` from 0 to 1. */
 export const burner = () => {
   const { play, into, rush } = sounds();
   let air: { c: AudioContext; gain: GainNode } | null = null,

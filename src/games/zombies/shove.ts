@@ -10,7 +10,6 @@ const clear = (wall: Wall, x: number, y: number, way: number, far: number): bool
     if (!passes(wall, x + dx * k, y + dy * k, x + dx * (k + 1), y + dy * (k + 1))) return false;
   return true;
 };
-/** Where a bite pushes him: away from the zombie, or, with a wall there, the nearest way along it or off it. `null` where nothing is clear. */
 export const shoved = (wall: Wall, x: number, y: number, away: number, far: number): number | null => {
   const turn = TURNS.find((q) => clear(wall, x, y, away + q, far));
   return turn === undefined ? null : away + turn;

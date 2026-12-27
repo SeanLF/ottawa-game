@@ -11,7 +11,6 @@ const REACH = 0.2,
   BODY = { w: 0.25, h: 0.36 },
   ELBOW = 0.95,
   BUSY = 0.55;
-/** Children kneel at the edge of a drawing with the picture upright before them, first at the unfinished one; nobody kneels on somebody else's. A parent stands by, off the drawings. */
 export const crewOf = ({ x, y, rank, marks }: Group, drawings: readonly Drawing[], { stone, free }: Paving): Hand[] => {
   if (rank > BUSY) return [];
   const luck = (k: number) => (rank * 7919 * (k + 1)) % 1,

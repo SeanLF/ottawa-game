@@ -39,7 +39,6 @@ const Counter = ({ name, trade, inside }: { name: string; trade: Trade; inside: 
     verbs = trade.verbs ?? SAYS;
   const turn = useCallback(() => turnTo((s) => (s === "buy" ? "sell" : "buy")), []);
   useThumbs({ page: side, inside, leads: "tiles", turn });
-  /** The last one of a kind is sold: the keys go on from the one beside it. */
   useEffect(() => {
     if (document.activeElement === document.body && inside.current) rove(inside.current, [0, 0]);
   }, [list.length, inside]);
@@ -136,7 +135,6 @@ const Counter = ({ name, trade, inside }: { name: string; trade: Trade; inside: 
     </Tabs>
   );
 };
-/** Buying and selling in a shop, in the look of the menu. */
 export const Till = () => {
   const open = useView("sheet") === "shop",
     shop = useSyncExternalStore(counter.on, counter.get),

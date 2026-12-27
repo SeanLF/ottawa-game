@@ -15,7 +15,6 @@ import type { Block } from "./block";
 
 const BARE = new THREE.DataTexture(new Uint8Array(1), 1, 1, THREE.RedFormat);
 BARE.needsUpdate = true;
-/** Reads a picture of a block and runs straight on past its last texel. Held at the border, as the card does it, every slanting kerb jumps 0.3 m where two blocks meet. */
 const onward =
   "vec3 onward(sampler2D of, vec2 at) { vec2 rim = 0.5 / vec2(textureSize(of, 0)), held = clamp(at, rim, 1.0 - rim); vec3 here = texture2D(of, held).rgb; return held == at ? here : 2.0 * here - texture2D(of, 2.0 * held - at).rgb; }";
 const material = (
@@ -87,7 +86,6 @@ drains = green * (1.0 - road) * (1.0 - walk) * (1.0 - wet); diffuseColor.rgb = m
       corner: { value: new THREE.Vector2(tile.i * CELL, tile.j * CELL) },
     },
   );
-/** The ground of a block. Its pictures of the roads can be exchanged, which src/old/ground.ts does in the 1890s. */
 export const groundMaterial = (
   tile: Parameters<typeof material>[0],
   mask: THREE.Texture,

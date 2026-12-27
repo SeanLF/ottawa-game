@@ -92,14 +92,12 @@ export const builder = (fine) => {
     add(new BoxGeometry(w, t, l), colour, { ...o, m: at(x, y, z, o.rx ?? 0) });
   return { h, add, tube, at, box, fine };
 };
-/** A flat shape seen from the side, as thick as from x0 to x1. */
 export const prism = (b, line, x0, x1, colour, o = {}) =>
   b.add(
     new ExtrudeGeometry(new Shape(line.map(([z, y]) => new Vector2(z, y))), { depth: x1 - x0, bevelEnabled: false }),
     colour,
     { ...o, m: new Matrix4().makeBasis(p3(0, 0, 1), p3(0, 1, 0), p3(1, 0, 0)).setPosition(x0, 0, 0) },
   );
-/** A bent sheet with two sides. */
 export const shell = (b, rows, colour, o = {}, thick = 0.014) => {
   const wide = rows[0].length,
     make = (flip) => {
@@ -132,7 +130,6 @@ export const shell = (b, rows, colour, o = {}, thick = 0.014) => {
     };
   for (const flip of [true, false]) b.add(make(flip), colour, o);
 };
-/** A pair of runners from z0 to z1, curled up in front, that carry a beam at `top`. */
 export const runners = (b, x, z0, z1, top, part, colour, curl = 0.42) => {
   for (const s of [1, -1]) {
     b.tube(

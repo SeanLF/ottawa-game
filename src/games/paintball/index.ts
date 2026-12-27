@@ -234,7 +234,6 @@ export const start: Module["start"] = async (stage, row) => {
       if (to) air.send(own, to, 0, -1);
     },
   );
-  /** With a finger he hits nobody, but whoever stands round it laughs. */
   const finger = await shooter<Passer>(
     view,
     { ...guns.fingergun, id: "fingergun" },

@@ -19,7 +19,6 @@ const between = (G: Float32Array, n: number, u: number, v: number): number => {
     o = c * n + a;
   return (G[o] * (1 - p) + G[o + 1] * p) * (1 - q) + (G[o + n] * (1 - p) + G[o + n + 1] * p) * q;
 };
-/** The ground of blocks as their data has it, without water, stairs or what is laid over it. The far edge of a block is known to it also while the next one is not there. */
 export const groundOf =
   (blocks: readonly Block[]): Height =>
   (x, y) => {
@@ -28,9 +27,7 @@ export const groundOf =
       blocks.find(({ i, j }) => x >= i * CELL && x <= (i + 1) * CELL && y >= j * CELL && y <= (j + 1) * CELL);
     return b ? between(b.ground, b.n, (x - b.i * CELL) / 2, (y - b.j * CELL) / 2) : null;
   };
-/** Did this block have another ground in the 1890s: without the bank of the highway, level for a railway, with the canal basin or the quay under the Post Office? */
 export const altered = (i: number, j: number): boolean => banked(i, j) || railed(i, j) || basined(i, j) || quayed(i, j);
-/** Is the drawn ground of this block ever bent? Every other block lets go of its numbers once they are on the chip, so nothing else may be given to `bend`. */
 export const bends = ({ i, j, unlaid }: Pick<Block, "i" | "j" | "unlaid">): boolean =>
   altered(i, j) || unlaid !== undefined;
 export const earlier = (height: Height): Height => {
@@ -40,10 +37,8 @@ export const earlier = (height: Height): Height => {
     return z === null ? null : dug(x, y, z);
   };
 };
-/** The heights of a block taken from another ground. */
 export const sampled = ({ i, j, n, ground }: Block, height: Height): Float32Array =>
   Float32Array.from(ground, (z, k) => height(i * CELL + (k % n) * 2, j * CELL + Math.floor(k / n) * 2) ?? z);
-/** The paths of a block lie on its ground: they go up and down with it. */
 const lower = (block: Block, G: Float32Array | null): void => {
   const send = (h: Held): void => {
     const at = h.bed.geometry.getAttribute("position") as THREE.BufferAttribute,
@@ -76,7 +71,6 @@ const lower = (block: Block, G: Float32Array | null): void => {
       }),
   );
 };
-/** Gives the drawn ground of a block other heights, and no shade of a bridge that is gone. `open`: does no bridge of the time stand over this place? Null gives it back its own. */
 export const bend = (
   block: Block,
   G: Float32Array | null,

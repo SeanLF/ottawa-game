@@ -2,7 +2,6 @@ import * as THREE from "three";
 import { patch } from "../core/core";
 import { bars, hands, RINGS } from "./dial";
 
-/** The dials of the tower model: the height of their middle, how far they stand from the middle of the tower, their radius, and the way of the first one round the tower. */
 export interface Dial {
   up: number;
   out: number;
@@ -11,7 +10,6 @@ export interface Dial {
 }
 const PLACE: Dial = { up: 63, out: 4.215, r: 2.41, turn: (59.04 * Math.PI) / 180 },
   SIZE = 1024;
-/** The dark metal of the face as one channel, white where metal is. */
 let drawn: THREE.DataTexture | null = null;
 const drawnFace = () => {
   if (drawn) return drawn;
@@ -46,7 +44,6 @@ const drawnFace = () => {
   drawn = t;
   return t;
 };
-/** White glass behind the metal, lit from inside at night, a little darker than the windows. */
 const glass = () =>
   patch(
     new THREE.MeshStandardMaterial({
@@ -74,7 +71,6 @@ const leaf = (x: number, y: number, r: number) => {
   s.absarc(x, y, r, 0, Math.PI * 2);
   return s;
 };
-/** The short hand has a leaf of three lobes before its point, the long one runs straight to the ring of the minutes; both have a small tail. */
 const SHORT = [
   outline([
     [-0.035, -0.12],
@@ -108,7 +104,6 @@ const cut = (shapes: THREE.Shape[], r: number, at: number, thick: number) =>
   new THREE.ExtrudeGeometry(shapes, { depth: thick, bevelEnabled: false, curveSegments: 6 })
     .scale(r, r, 1)
     .translate(0, 0, at);
-/** The four faces of the clock on the Peace Tower, or on the tower before it. The model has an old face below them. */
 export const clock = (
   tower: { x: number; y: number; z: number; turn: number },
   { up, out, r, turn: first }: Dial = PLACE,

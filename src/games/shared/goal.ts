@@ -13,7 +13,6 @@ export interface Goal extends Spot {
   name: string;
 }
 
-/** The sign over the place he has to go to next, seen through walls, and the same place on the map. On another floor it leads him to the escalator first. */
 export const goals = (scene: THREE.Scene, rises: readonly Rise[] = []) => {
   const sign = marker(scene, undefined, false, SIGN);
   return {

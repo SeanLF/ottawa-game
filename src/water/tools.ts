@@ -7,7 +7,6 @@ const ASH = 0xb98a55,
   EDGE = 0x8d6236,
   SHAFT = 0x23262a,
   BLADE = 0xe9e6dc;
-/** A paddle: its shaft goes up along y from the first point of a `Held`, and the flat of its blade looks along z. */
 export const toolOf = (name: Tool): THREE.BufferGeometry => {
   const {
       long,
@@ -19,7 +18,6 @@ export const toolOf = (name: Tool): THREE.BufferGeometry => {
     from = ends === 2 ? -long : 0,
     tone = wood ? ASH : SHAFT,
     shaft = long - from - (high - 0.06) * ends;
-  /** Widest near its end, and narrow where the shaft goes in. */
   const leaf = (s: 1 | -1): THREE.BufferGeometry => {
     const g = new THREE.SphereGeometry(1, 16, 12),
       at = g.getAttribute("position");
@@ -46,7 +44,6 @@ export const toolOf = (name: Tool): THREE.BufferGeometry => {
     ...(ends === 2 ? blade(-1) : [tinted(end, EDGE)]),
   ]);
 };
-/** One of something for every kind of paddle. */
 export const forTools = <T>(make: (name: Tool) => T): Record<Tool, T> => ({
   single: make("single"),
   double: make("double"),
@@ -55,7 +52,6 @@ export const forTools = <T>(make: (name: Tool) => T): Record<Tool, T> => ({
 const x = new THREE.Vector3(),
   y = new THREE.Vector3(),
   z = new THREE.Vector3();
-/** The place of a paddle in the frame of whoever holds it, for a paddle of this size. */
 export const toolAt = ({ at, way, flat }: Held, size: number, m: THREE.Matrix4): THREE.Matrix4 => {
   y.fromArray(way);
   z.fromArray(flat);

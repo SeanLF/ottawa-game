@@ -1,5 +1,4 @@
 // @ts-nocheck
-/** What a row in buildings.json can add to the mapped parts: traced boxes, dormers, battlements, panels and masts. */
 import { covers, edges, topAt } from "./shape.ts";
 
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]],
@@ -12,7 +11,6 @@ const spun = ([u, v], turn) => {
   const t = (turn * Math.PI) / 180;
   return [+(u * Math.cos(t) - v * Math.sin(t)).toFixed(2), +(u * Math.sin(t) + v * Math.cos(t)).toFixed(2)];
 };
-/** Buildings stand at an angle to north. A row can give its frame in degrees; then uv is a point, span a box [u0, u1, v0, v1] along the walls, poly a ring, and a face counts from there too. */
 export const framed = (frame, { uv, span, poly, ...rest }) => ({
   ...rest,
   ...(uv && { at: spun(uv, frame) }),
@@ -28,7 +26,6 @@ export const framed = (frame, { uv, span, poly, ...rest }) => ({
     ].map(([a, b]) => spun([span[a], span[b]], frame)),
   }),
 });
-/** A traced part: a ring as it is, a round one, or a box by its middle, its two sides and the direction of the long one in degrees. */
 export const traced = ({ at, long, wide, turn = 0, round = 0, sides = 24, ring = undefined, ...rest }) => {
   const t = (turn * Math.PI) / 180,
     put = (u, v) => [
@@ -49,7 +46,6 @@ export const traced = ({ at, long, wide, turn = 0, round = 0, sides = 24, ring =
         : [put(-long / 2, -wide / 2), put(long / 2, -wide / 2), put(long / 2, wide / 2), put(-long / 2, wide / 2)]),
   };
 };
-/** The lower edges of steep roofs, where dormers stand: a to b with the outside on the right, and how steep the slope behind it is. */
 export const eaves = (parts, part, least, above = 0) =>
   edges(part.roof).rim.flatMap(({ a, b, n }) => {
     const long = Math.hypot(b[0] - a[0], b[1] - a[1]),
@@ -162,7 +158,6 @@ export const battlements = (s, { a, b, n }, { every, wide, high }, look, tone) =
     s.bar([x, y, a[2] - 0.05], [x, y, a[2] + high], wide, look, [...n, 0], 0.4, tone);
   }
 };
-/** A flat panel on a wall: its middle, the way it looks in degrees, its width, from and to which height. */
 export const panel = (s, { at: [x, y], face: way, wide, from, to, look, tone, out = 0.08 }) => {
   const t = (way * Math.PI) / 180,
     n = [Math.cos(t), Math.sin(t), 0],
@@ -182,7 +177,6 @@ export const panel = (s, { at: [x, y], face: way, wide, from, to, look, tone, ou
     tone,
   );
 };
-/** A door of two leaves in a stone surround: its middle on the wall, the way it looks in degrees, how wide it is, from which step to which height. Without `rows` it is flat: the leaves of a hall lie before it. */
 export const doors = (
   s,
   {
@@ -252,13 +246,11 @@ export const doors = (
     rock,
   );
 };
-/** A beam, a coping or a hedge along the top of a wall: how high, how wide, how far in from the wall, and from where it counts. */
 export const lined = (s, { a, b, n }, { look, high, wide, inset = 0, from = 0 }, tone) => {
   if (Math.hypot(b[0] - a[0], b[1] - a[1]) < 0.6 || Math.abs(a[2] - b[2]) > 0.05) return;
   const at = ([x, y, z]) => [x - n[0] * (inset + wide / 2), y - n[1] * (inset + wide / 2), z + from + high / 2];
   s.bar(at(a), at(b), wide, look, [0, 0, 1], high, tone);
 };
-/** Storeys of glass set into a wall, each from one height to another: behind the glass a room of a few metres with a warm floor, ceiling and back wall. */
 export const recess = (s, w, bands, { wall, tone, detail, deep = 2.6, every = 3.1 }) => {
   const long = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]),
     low = Math.max(...w.down),
@@ -313,7 +305,6 @@ export const recess = (s, w, bands, { wall, tone, detail, deep = 2.6, every = 3.
   }
   piece(from, [w.a[2], w.b[2]], 0, long);
 };
-/** Openings at even steps in a wall, each row from one height to another: the wall is cut there, the glass stands deep in it and can bow outward. first, every and last count in metres along the frame of the building, so that a neighbour that covers half a wall does not move them. */
 export const bays = (s, w, rows, { look, tone, frame = 0, detail, mid = false }) => {
   const long = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]),
     way = [(w.b[0] - w.a[0]) / long, (w.b[1] - w.a[1]) / long],
@@ -419,7 +410,6 @@ export const bays = (s, w, rows, { look, tone, frame = 0, detail, mid = false })
     }
   }
 };
-/** A thin curved canopy, like a slice of a barrel: its middle, the way it looks in degrees, how wide and deep it is, from which height at its ends and how much it rises. */
 export const vault = (
   s,
   { at: [x, y], face: way, wide, deep, from, rise, thick = 0.35, look = "copper", tone, under },
@@ -480,7 +470,6 @@ export const vault = (
       );
   }
 };
-/** A porch along the walls of a house: a floor of boards, thin posts and a striped cloth roof that slopes away from the wall. path runs along the wall with the open side to its right. */
 export const porch = (s, { path, deep, high, tones }, detail) => {
   const none = [0, 0, 0, 0],
     ways = path.slice(1).map((b, k) => {
@@ -570,7 +559,6 @@ export const porch = (s, { path, deep, high, tones }, detail) => {
       }
   });
 };
-/** A slanting plane from its two lower and its two upper corners, for a glass roof or a cap that leans. */
 export const slope = (s, points, { look, tone }) => {
   const [a, b, c, d] = points,
     less = (p, q) => p.map((v, k) => v - q[k]),
@@ -594,7 +582,6 @@ export const slope = (s, points, { look, tone }) => {
     tone,
   );
 };
-/** Raised letters on a wall: the middle of the word, the way it looks in degrees, and the outlines a font gives. */
 export const letters = (
   s,
   { at: [x, y], face: way, from, tone, out = 0.12, look = "steel", upright = false },
@@ -630,7 +617,6 @@ export const letters = (
       );
     }
 };
-/** A lattice tower. lamps is [from which height, rows, how many in a row]: the floodlights in its head. */
 export const mast = (s, { at: [x, y], wide, high, turn = 0, each = 3, tone, lamps }) => {
   const t = (turn * Math.PI) / 180,
     h = wide / 2,

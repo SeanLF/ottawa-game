@@ -6,7 +6,6 @@ import { MeshoptDecoder } from "meshoptimizer";
 import * as THREE from "three";
 import { spotsOf } from "./find.ts";
 
-/** Reads from the shapes of the kit where one can sit, once, so that the page has nothing to search: `node src/seats/bake.ts <kit folder> <list> <out>`. */
 const [kit, list, out] = process.argv.slice(2),
   TABLES = /^(picnic|table_|chess)/,
   NEVER =
