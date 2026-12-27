@@ -40,7 +40,7 @@ function scan(): Found[] {
     .filter((f) => /\.(cjs|mjs|js|tsx?|py)$/.test(f) && existsSync(f));
   const python = files.filter((f) => f.endsWith(".py"));
   const fromPython: [string, number, string][] = python.length
-    ? JSON.parse(execFileSync("python3", ["-c", tokenize, ...python], { encoding: "utf8" }))
+    ? JSON.parse(execFileSync("python3", ["-I", "-c", tokenize, ...python], { encoding: "utf8" }))
     : [];
   const fromScripts = files
     .filter((f) => !f.endsWith(".py"))
