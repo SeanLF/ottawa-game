@@ -92,6 +92,7 @@ export const landmarks = async (scene: THREE.Scene) => {
     if (old) return old;
     const m = special[material.name]?.() ?? material as THREE.MeshStandardMaterial;
     m.vertexColors = !/^glass/.test(material.name);
+    if (material === m && !m.transparent) m.defines = { ...m.defines, SOLID: "" };
     m.side = THREE.DoubleSide;
     Object.assign(m, surface[material.name] ?? (material === m ? { roughness: 0.85 } : {}));
     m.flatShading = flat;

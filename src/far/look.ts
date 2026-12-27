@@ -42,6 +42,7 @@ const finish = (m: THREE.MeshStandardMaterial): THREE.MeshStandardMaterial => {
   m.onBeforeCompile = (s, r) => {
     first.call(m, s, r);
     s.vertexShader = s.vertexShader.replace("#include <project_vertex>", closer).replace("#include <fog_vertex>", "vFogDepth = length(mvPosition.xyz);");
+    s.fragmentShader = `#define FOG_ROUND\n${s.fragmentShader}`;
   };
   return m;
 };

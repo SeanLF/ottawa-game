@@ -13,7 +13,8 @@ export const aloft = <M extends THREE.Material>(m: M): M => {
   const first = m.onBeforeCompile;
   m.onBeforeCompile = (s, r) => {
     first.call(m, s, r);
-    s.vertexShader = s.vertexShader.replace("#include <project_vertex>", "#include <project_vertex>\nmvPosition.xyz = pulled(mvPosition.xyz); gl_Position = projectionMatrix * mvPosition;").replace("#include <fog_vertex>", "#ifdef USE_FOG\nvFogDepth = hazed((modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz);\n#endif");
+    s.fragmentShader = `#define FOG_OWN\n${s.fragmentShader}`;
+    s.vertexShader = `#define FOG_OWN\n${s.vertexShader}`.replace("#include <project_vertex>", "#include <project_vertex>\nmvPosition.xyz = pulled(mvPosition.xyz); gl_Position = projectionMatrix * mvPosition;").replace("#include <fog_vertex>", "#ifdef USE_FOG\nvFogDepth = hazed((modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz);\n#endif");
   };
   return m;
 };
