@@ -1,5 +1,7 @@
 # Ottawa
 
+[![CI](https://github.com/SeanLF/ottawa-game/actions/workflows/ci.yml/badge.svg)](https://github.com/SeanLF/ottawa-game/actions/workflows/ci.yml)
+
 Play it at https://ottawa.seanfloyd.dev.
 
 Ottawa, to walk through in the browser. It is built from open data: the streets, the houses and the city's street trees stand where they stand in Ottawa. What the data leaves open, such as the inside of most buildings, is made up.
