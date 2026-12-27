@@ -1,12 +1,13 @@
 import * as THREE from "three";
 import { pieces, sources } from "../draw/blocks/billboard.ts";
-import { flames, pool, smoke, TONGUES } from "./fire";
+import { EMBER, flames, flicker, smoke, TONGUES } from "./fire";
 import { kindle } from "./lamps";
 import type { Heat as Any } from "./rows";
 
 type Heat = Exclude<Any, "lamp">;
 
-const MOST: Record<Heat, number> = { fire: 10, steam: 14, smoke: 10 },
+const LIGHTS = 10,
+  MOST: Record<Heat, number> = { fire: 10, steam: 14, smoke: 10 },
   EACH: Record<Heat, number> = { fire: TONGUES, steam: 5, smoke: 7 };
 export interface Hearth {
   heat: Any;
@@ -30,30 +31,28 @@ export const hearths = (scene: THREE.Scene) => {
     return { mesh, rows: held.rows, each };
   };
   const kinds = { fire: rising("fire"), steam: rising("steam"), smoke: rising("smoke") },
-    flat = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2),
-    disc = new THREE.InstancedBufferGeometry(),
-    spot = new THREE.InstancedBufferAttribute(new Float32Array(MOST.fire * 4), 4).setUsage(THREE.DynamicDrawUsage);
-  disc.index = flat.index;
-  disc.setAttribute("position", flat.attributes.position).setAttribute("uv", flat.attributes.uv);
-  const light = new THREE.Mesh(disc.setAttribute("spot", spot), pool(true));
-  Object.assign(light, { frustumCulled: false, visible: false, renderOrder: 13, name: "hearth light" });
-  scene.add(light);
+    lights = Array.from({ length: LIGHTS }, () => new THREE.PointLight(EMBER.colour, 0, 1, 2));
+  for (const light of lights) scene.add(light);
   return {
     show: (all: Hearth[], night: number, snow: number, now: number): void => {
       kindle(all, night, now);
+      const burns = night > 0.03 ? all.filter((h) => h.heat === "fire" || h.heat === "lamp") : [];
+      lights.forEach((light, k) => {
+        const h = burns[k];
+        light.visible = h !== undefined;
+        if (!h) return;
+        light.position.set(h.x, h.y + 0.35 * h.size, h.z);
+        light.distance = EMBER.reach * Math.max(0.5, h.size);
+        light.intensity = EMBER.power * 0.6 * h.size * night * (h.heat === "fire" ? flicker(now, h.x) : 1);
+      });
       for (const heat of ["fire", "steam", "smoke"] as const) {
         const list = all.filter((h) => h.heat === heat).slice(0, MOST[heat]),
           { mesh, rows, each } = kinds[heat];
         list.forEach((h, k) => {
           rows[k].set(h.x, h.y, h.z, h.size);
-          if (heat === "fire") spot.setXYZW(k, h.x, h.y, h.z, h.size);
         });
         mesh.geometry.instanceCount = list.length * each;
         mesh.visible = list.length > 0 && (heat !== "steam" || snow > 0.02);
-        if (heat !== "fire") continue;
-        spot.needsUpdate = true;
-        disc.instanceCount = list.length;
-        light.visible = list.length > 0 && night > 0.03;
       }
     },
   };

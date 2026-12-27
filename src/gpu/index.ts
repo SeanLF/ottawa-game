@@ -31,7 +31,7 @@ class Renderer extends THREE.WebGPURenderer {
   }
 }
 const DEEP = 2,
-  LAMPS = 256,
+  LAMPS = 288,
   TELLS = 8000,
   AGAIN = 400,
   KEPT = 60,

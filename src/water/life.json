@@ -62,6 +62,7 @@
     "flag": { "along": 3.3, "high": 5.4, "size": [1.25, 0.8] },
     "stay": 120,
     "fires": 5,
+    "lamps": 16,
     "count": 24
   }
 }

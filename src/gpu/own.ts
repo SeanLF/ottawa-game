@@ -4,12 +4,19 @@ import { texture, textureLoad, uniform } from "three/tsl";
 import { pairOf } from "./kinds.ts";
 
 type Told = Record<string, { value: unknown } | undefined>;
-type Coloured = THREE.Material & { map?: THREE.Texture | null; color?: THREE.Color };
+type Coloured = THREE.Material & {
+  map?: THREE.Texture | null;
+  color?: THREE.Color;
+  emissive?: THREE.Color;
+  emissiveIntensity?: number;
+  emissiveMap?: THREE.Texture | null;
+};
 export interface Own {
   of: Coloured;
   told: Told;
   pairs: Record<string, THREE.Vector2>;
   color: THREE.Color;
+  light: THREE.Vector3;
 }
 const dot = (value: number, type: THREE.TextureDataType = THREE.UnsignedByteType): THREE.DataTexture =>
   Object.assign(
@@ -56,6 +63,7 @@ export const ownOf = (m: Coloured): Own => {
         fadeOut: new THREE.Vector2(...pairOf(defines.FADE_OUT, [1e6, 2e6])),
       },
       color: m.color ?? new THREE.Color(1, 1, 1),
+      light: new THREE.Vector3(),
     };
   own.told.rough = { value: (m as { roughness?: number }).roughness ?? 0.9 };
   own.told.nearby = { value: Number(defines.NEARBY ?? 0) };
@@ -74,6 +82,12 @@ const value =
 export const ofObject = {
   map: (at: Node<"vec2">) =>
     each(texture(WHITE, at), ({ of: { map } }) => (map && !map.isRenderTargetTexture ? map : WHITE)),
+  shine: (at: Node<"vec2">) =>
+    each(texture(blank("shine"), at), ({ of: { emissiveMap } }) => emissiveMap ?? blank("shine")),
+  shines: () =>
+    each(uniform(new THREE.Vector3()), ({ of: { emissive, emissiveIntensity = 1 }, light }) =>
+      light.set(emissive?.r ?? 0, emissive?.g ?? 0, emissive?.b ?? 0).multiplyScalar(emissiveIntensity),
+    ) as unknown as Node<"vec3">,
   picture: (name: string, at: Node<"vec2">) => each(texture(blank(name), at), value(name, DARK)),
   table: (name: string) => (at: Node<"ivec2">) =>
     each(textureLoad(blank(name, THREE.FloatType), at), value(name, TABLE)) as unknown as Node<"vec4">,

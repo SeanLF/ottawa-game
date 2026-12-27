@@ -92,19 +92,6 @@ const cloth = () =>
 #include <colorspace_fragment>
 }`,
   });
-const glow = () =>
-  new THREE.ShaderMaterial({
-    transparent: true,
-    depthWrite: false,
-    blending: THREE.AdditiveBlending,
-    uniforms: { uNight: uni.uNight },
-    vertexShader:
-      "varying vec2 p; void main() { p = uv * 2.0 - 1.0; gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.0); }",
-    fragmentShader: `uniform float uNight; varying vec2 p; void main() { float a = max(0.0, 1.0 - dot(p, p)); gl_FragColor = vec4(vec3(1.0, 0.60, 0.28) * a * a * 0.42 * uNight, 1.0);
-#include <tonemapping_fragment>
-#include <colorspace_fragment>
-}`,
-  });
 export const comfort = (scene: THREE.Scene) => {
   const many = <M extends THREE.Material>(g: THREE.BufferGeometry, m: M, count = MANY) => {
     const all = new THREE.InstancedMesh(g, m, count);
@@ -118,7 +105,8 @@ export const comfort = (scene: THREE.Scene) => {
     ),
     signs = winter.kinds.map(({ sign }) => many(new THREE.PlaneGeometry(1, 1), board(sign), MANY * 3)),
     flags = many(new THREE.PlaneGeometry(1, 1, 14, 5).translate(0.5, -0.5, 0), cloth()),
-    pools = many(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), glow());
+    lamps = Array.from({ length: winter.lamps }, () => new THREE.PointLight(0xffb066, 0, 9, 2));
+  for (const lamp of lamps) scene.add(lamp);
   const fires = Array.from({ length: winter.fires }, () => {
       const f = fire();
       f.all.visible = false;
@@ -142,13 +130,15 @@ export const comfort = (scene: THREE.Scene) => {
     m.count += 1;
     m.instanceMatrix.needsUpdate = true;
   };
-  const all = [...trays, ...signs, flags, pools];
+  const all = [...trays, ...signs, flags];
+  let hung = 0;
   return {
     refill: (near: Stop[]) => {
       for (const m of all) m.count = 0;
       rows.length = 0;
       heights.clear();
       let lit = 0;
+      hung = 0;
       for (const n of near) {
         const p = placed(n),
           way = Math.atan2(n.uy, n.ux);
@@ -170,7 +160,11 @@ export const comfort = (scene: THREE.Scene) => {
           if (tray >= 0) set(trays[tray], put(0, -deep / 2 - 0.16, 1.08), out);
           set(sign, put(0, -deep / 2 - 0.13, high + 0.2), out, 2.9, 0.63);
           for (const s of [-1, 1]) set(sign, put(s * (long / 2 + 0.07), 0, 1.75), way + (s * Math.PI) / 2, 1.9, 0.42);
-          set(pools, put(0, -deep / 2 - 1.6, 0.05), way, 11, 1, 8);
+          if (hung < lamps.length) {
+            const [u, v, w] = put(0, -deep / 2 - 0.45, 1.85);
+            lamps[hung].position.set(u, w, -v);
+            hung += 1;
+          }
           if (tray >= 0) {
             heights.set(`${x} ${y}`, z);
             rows.push([x, y, 0, 0, rows.length * 9]);
@@ -192,7 +186,10 @@ export const comfort = (scene: THREE.Scene) => {
       for (const m of [...trays, ...signs]) m.visible = open;
       for (const m of signs) (m.material as THREE.MeshStandardMaterial).emissiveIntensity = night * 0.9;
       flags.visible = frost;
-      pools.visible = open && night > 0.03;
+      lamps.forEach((lamp, k) => {
+        lamp.visible = open && night > 0.03 && k < hung;
+        lamp.intensity = night * 14;
+      });
       for (const f of fires) {
         f.all.visible = open && f.all.userData.lit === true;
         if (f.all.visible) f.tend();

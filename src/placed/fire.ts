@@ -1,26 +1,32 @@
 import * as THREE from "three";
 import type { Node } from "three/webgpu";
-import { float, hash, instanceIndex, mix, smoothstep, step, vec2, vec3 } from "three/tsl";
+import { float, hash, instanceIndex, mix, smoothstep, step, uv, vec2, vec3 } from "three/tsl";
 import { uni } from "../core/core";
 import { billboard, pieces } from "../draw/blocks/billboard.ts";
 import { now } from "../draw/blocks/now.ts";
 
-export const TONGUES = 3;
+export const TONGUES = 5;
 const PUFFS = 12;
-const noise =
-  "float h2(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); } float n2(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h2(i), h2(i + vec2(1, 0)), f.x), mix(h2(i + vec2(0, 1)), h2(i + vec2(1, 1)), f.x), f.y); }";
 export const flames = (root: Node<"vec3">, size: Node<"float">) => {
-  const k = instanceIndex.mod(TONGUES),
-    inner = step(0.5, float(k)).mul(step(float(k), 1.5)),
-    aside = step(1.5, float(k)),
+  const k = float(instanceIndex.mod(TONGUES)),
+    turn = k.mul(2.4),
+    aside = step(0.5, k),
     live = now.time.mul(7).add(hash(instanceIndex).mul(40)).sin().mul(0.1).add(1),
-    tall = size.mul(1.5).mul(live).mul(inner.mul(-0.38).add(1)).mul(aside.mul(-0.25).add(1)),
-    wide = size.mul(0.95).mul(inner.mul(-0.42).add(1)).mul(aside.mul(-0.3).add(1));
-  return billboard("flame", {
-    place: root.add(vec3(aside.mul(size).mul(0.18), tall.mul(0.42), inner.mul(size).mul(0.04))),
+    tall = size
+      .mul(1.35)
+      .mul(live)
+      .mul(aside.mul(k.mul(0.07).add(0.2)).oneMinus()),
+    wide = size.mul(0.62).mul(aside.mul(-0.25).add(1));
+  const look = billboard("flame", {
+    place: root.add(
+      vec3(turn.cos().mul(aside).mul(size).mul(0.2), tall.mul(0.42), turn.sin().mul(aside).mul(size).mul(0.2)),
+    ),
     size: vec2(wide, tall),
-    tint: mix(vec3(1), vec3(1.1, 2.4, 5), inner),
   });
+  const body = look.material.opacityNode as Node<"float">,
+    hot = smoothstep(0.25, 0.95, body.mul(uv().y.oneMinus().mul(0.7).add(0.45)));
+  look.material.colorNode = mix(vec3(1.5, 0.16, 0.012), mix(vec3(2.6, 0.75, 0.07), vec3(3.4, 2.1, 0.6), hot), hot);
+  return look;
 };
 export const smoke = (name: "hearth-steam" | "hearth-smoke", root: Node<"vec3">, size: Node<"float">, many = false) => {
   const seed = hash(instanceIndex.add(211)),
@@ -28,15 +34,15 @@ export const smoke = (name: "hearth-steam" | "hearth-smoke", root: Node<"vec3">,
       .mul(many ? 0.3 : 0.11)
       .add(seed)
       .fract(),
-    spread = many ? 0.35 : 1.9,
+    spread = 0.35,
     drift = vec3(
       hash(instanceIndex).sub(0.5).mul(spread).add(life.mul(life).mul(1.4)),
-      life.mul(3.3).add(many ? 0.2 : 0.55),
+      life.mul(3.3).add(many ? 0.2 : 1.5),
       hash(instanceIndex.add(97)).sub(0.5).mul(spread).add(life.mul(0.5)),
     );
   return billboard(name, {
     place: root.add(drift.mul(size)),
-    size: life.mul(2.2).add(0.7).mul(size),
+    size: life.mul(1.5).add(0.3).mul(size),
     turn: seed.mul(31).add(life),
     shows: smoothstep(0, 0.18, life)
       .mul(life.oneMinus())
@@ -48,29 +54,22 @@ const sheet = (count: number, look: ReturnType<typeof billboard>): THREE.Mesh =>
   Object.assign(mesh, look);
   return mesh;
 };
-export const pool = (many = false) =>
-  new THREE.ShaderMaterial({
-    transparent: true,
-    depthWrite: false,
-    blending: THREE.AdditiveBlending,
-    uniforms: { uT: uni.uT, uNight: uni.uNight },
-    vertexShader: many
-      ? "attribute vec4 spot; varying vec2 p; void main() { p = uv - 0.5; gl_Position = projectionMatrix * viewMatrix * vec4(spot.xyz + vec3(position.x, 0.0, position.z) * spot.w * 13.0 - vec3(0.0, spot.w * 0.8, 0.0), 1.0); }"
-      : "varying vec2 p; void main() { p = uv - 0.5; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
-    fragmentShader: `uniform float uT; uniform float uNight; varying vec2 p; ${noise} void main() { float r = length(p) * 2.0, live = 0.82 + 0.3 * n2(vec2(uT * 3.0, 1.0)); gl_FragColor = vec4(vec3(1.0, 0.46, 0.13) * pow(max(0.0, 1.0 - r), 2.2) * uNight * 0.5 * live, 1.0); }`,
-  });
-export const fire = ({ size = 1, foot = 0.76, ground = 0.5, steams = true } = {}) => {
+export const EMBER = { colour: 0xff8a3c, power: 34, reach: 11 } as const;
+export const flicker = (now: number, seed = 0): number =>
+  0.86 + 0.09 * Math.sin(now * 9 + seed) * Math.sin(now * 5.3 + seed * 1.7) + 0.05 * Math.sin(now * 23 + seed);
+export const fire = ({ size = 1, foot = 0.76, steams = true } = {}) => {
   const all = new THREE.Group(),
     blaze = sheet(TONGUES, flames(vec3(0, foot, 0), float(size))),
     mist = sheet(PUFFS, smoke("hearth-steam", vec3(0), float(1))),
-    light = new THREE.Mesh(new THREE.PlaneGeometry(13, 13).rotateX(-Math.PI / 2).translate(0, ground, 0), pool());
-  light.renderOrder = 13;
+    light = new THREE.PointLight(EMBER.colour, 0, EMBER.reach * size, 2);
+  light.position.y = foot + 0.6 * size;
   all.add(light, blaze);
   if (steams) all.add(mist);
   return {
     all,
     tend: () => {
-      light.visible = uni.uNight.value > 0.03;
+      light.intensity = EMBER.power * size * size * uni.uNight.value * flicker(uni.uT.value, all.position.x);
+      light.visible = light.intensity > 0.5;
       mist.visible = uni.uSeason.value.x > 0.02;
     },
   };

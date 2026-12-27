@@ -267,7 +267,7 @@ export const landmarks = async (scene: THREE.Scene) => {
   const fires = list.flatMap((mark) => {
     if (!mark.fire) return [];
     const [up, size] = mark.fire,
-      f = fire({ size, foot: 0, ground: 0.12 - up, steams: false });
+      f = fire({ size, foot: 0, steams: false });
     f.all.position.set(mark.x, mark.z + up, -mark.y);
     f.all.visible = false;
     scene.add(f.all);

@@ -158,8 +158,17 @@ const makers = (world: World) => {
     },
     piece: (key: string) => stoneSkin(world, key, three("color").rgb.mul(ofObject.color()), 0.7),
     masonry: (key: string) => {
-      const m = stoneSkin(world, "masonry", varying(among(four("look").z.floor(), MASONRY)) as unknown as V3, 0.9);
-      if (key === "shore") m.positionNode = shapes.told();
+      const m = stoneSkin(
+        world,
+        "masonry",
+        varying(among(four("look").z.floor(), MASONRY)) as unknown as V3,
+        0.9,
+      ) as THREE.MeshStandardNodeMaterial;
+      if (key === "shore") {
+        const kind = varying(four("look").z);
+        m.positionNode = shapes.told();
+        m.emissiveNode = vec3(1, 0.56, 0.22).mul(step(11.5, kind)).mul(step(kind, 12.5)).mul(world.night.mul(2.6));
+      }
       return m;
     },
     brick: () => {
@@ -358,7 +367,8 @@ const makers = (world: World) => {
     glow: () => coats.glow,
   } satisfies Partial<Record<Kind, (key: string) => THREE.NodeMaterial>>;
 };
-type Coloured = THREE.Material & Partial<Pick<THREE.MeshStandardMaterial, "color" | "map" | "roughness" | "metalness">>;
+type Coloured = THREE.Material &
+  Partial<Pick<THREE.MeshStandardMaterial, "color" | "map" | "roughness" | "metalness" | "emissiveMap">>;
 const plain = (m: Coloured, inked: boolean): THREE.NodeMaterial => {
   const next = new Stuff();
   for (const name of STATES) if (name in m) Object.assign(next, { [name]: m[name as keyof THREE.Material] });
@@ -367,6 +377,7 @@ const plain = (m: Coloured, inked: boolean): THREE.NodeMaterial => {
   next.colorNode = m.map ? vec4(base.mul(seen.rgb), seen.a) : base;
   if (m.map && m.alphaTest > 0) holes.set(next, seen.a);
   next.roughnessNode = ofObject.number("rough");
+  if (m.emissiveMap) next.emissiveNode = (ofObject.shine(uv()) as unknown as V4).rgb.mul(ofObject.shines());
   return next;
 };
 const SHARED = new Set<Kind>(["piece", "glass", "folk"]),
@@ -388,7 +399,7 @@ export const dresser = (world: World) => {
     const states = STATES.map((name) => m[name as keyof THREE.Material]).join(),
       sort =
         kind === "plain"
-          ? `plain ${states} ${Boolean(m.map)} ${m.vertexColors && has("color")}`
+          ? `plain ${states} ${Boolean(m.map)} ${Boolean(m.emissiveMap)} ${m.vertexColors && has("color")}`
           : kind === "leaf" || kind === "bark" || kind === "shrub"
             ? `${kind} ${m.colorWrite} ${has("color")}`
             : `${kind} ${kind === "piece" ? sortOf(key) : SHARED.has(kind) ? key.slice(0, 5) : key}`,
