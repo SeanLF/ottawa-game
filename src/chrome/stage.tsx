@@ -1,37 +1,17 @@
 import { cn } from "cn";
 import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
-import hands from "../controls/touch.json" with { type: "json" };
-import { Sf } from "./glyphs";
 import { light, PadPicture } from "./pad";
 import { padOf, type Point, rim, RISE } from "./pads.ts";
-import { sceneOf } from "./parts";
 import { useFrame, useView } from "./view";
 import words from "./welcome.json" with { type: "json" };
 
-/** The screen with what lies on the glass, drawn where the fingers find it. */
-const Glass = () => (
-  <svg viewBox={`0 0 ${hands.wide} ${hands.high}`} className="block w-full" aria-hidden>
-    <clipPath id="glass"><rect width={hands.wide} height={hands.high} rx="44" /></clipPath>
-    <image href={sceneOf("today")} width={hands.wide} height={hands.high} preserveAspectRatio="xMidYMid slice" clipPath="url(#glass)" />
-    <rect x="4" y="4" width={hands.wide - 8} height={hands.high - 8} rx="40" fill="#0005" strokeWidth="8" className="stroke-foreground/60" />
-    {hands.hands.map(({ symbol, says, how, at: [x, y, r] }) => {
-      const map = how === "Pinch on the map", stick = how === "Left thumb", free = ["Drag", "Pinch"].includes(how) || says === "Go there";
-      return (
-        <g key={says}>
-          {map ? <rect x={x - r} y={y - r} width={r * 2} height={r * 2} rx="18" className="fill-[#e9e5da] stroke-white" strokeWidth="4" /> : <circle cx={x} cy={y} r={r} strokeWidth="5" className={cn(stick ? "fill-black/35 stroke-white/80" : free ? "fill-white/25 stroke-white" : "fill-[#2a2a2c] stroke-white/40")} strokeDasharray={free ? "14 10" : undefined} />}
-          {stick ? <circle cx={x} cy={y} r={r * 0.45} fill="#fff" /> : <foreignObject x={x - r * 0.62} y={y - r * 0.62} width={r * 1.24} height={r * 1.24}><Sf name={symbol} className={cn("size-full!", map ? "text-[#1c1c1e]" : "text-white")} /></foreignObject>}
-        </g>
-      );
-    })}
-  </svg>
-);
 interface Line { keys: string; d: string; end: Point }
 /** A picture in the middle, what each part of it does on both sides, and a line from the words to the part. */
-export const Stage = ({ of, children }: { of: "pad" | "touch"; children: ReactNode }) => {
+export const Stage = ({ children }: { children: ReactNode }) => {
   const family = useView("family"), pad = padOf(family), stage = useRef<HTMLDivElement>(null), picture = useRef<HTMLDivElement>(null), [size, setSize] = useState([1, 1]), [lines, setLines] = useState<Line[]>([]);
   /** A browser tells of a controller only once a button on it was pressed. */
-  const alone = useView("device") !== "pad" && of === "pad" && !navigator.getGamepads().some(Boolean);
-  const [x0, y0, wide] = of === "pad" ? [-16, -RISE - 14, pad.wide + 32] : [0, 0, hands.wide];
+  const alone = useView("device") !== "pad" && !navigator.getGamepads().some(Boolean);
+  const x0 = -16, y0 = -RISE - 14, wide = pad.wide + 32;
   useLayoutEffect(() => {
     const at = stage.current, drawn = picture.current;
     if (!at || !drawn) return;
@@ -49,14 +29,14 @@ export const Stage = ({ of, children }: { of: "pad" | "touch"; children: ReactNo
     sized.observe(at);
     sized.observe(drawn);
     return () => sized.disconnect();
-  }, [of, family, wide, x0, y0]);
-  useFrame(() => { if (of === "pad") light(stage.current); });
+  }, [family, wide, y0]);
+  useFrame(() => { light(stage.current); });
   return (
     <div className="@container">
       {alone && <p role="status" className="mb-4 text-center text-[0.9375rem] text-foreground/80">{words.pad}</p>}
       <div ref={stage} className="relative mx-auto grid max-w-[80rem] grid-cols-2 items-start gap-x-5 gap-y-5 @min-[52rem]:grid-cols-[minmax(0,1fr)_44%_minmax(0,1fr)] @min-[52rem]:items-center @min-[52rem]:gap-x-12 @min-[52rem]:gap-y-3">
         {children}
-        <div ref={picture} className="col-span-2 row-start-1 mx-auto w-full max-w-96 @min-[52rem]:col-span-1 @min-[52rem]:col-start-2 @min-[52rem]:row-start-2 @min-[52rem]:max-w-none">{of === "pad" ? <PadPicture className="w-full [--lit:var(--ring)]" /> : <Glass />}</div>
+        <div ref={picture} className="col-span-2 row-start-1 mx-auto w-full max-w-96 @min-[52rem]:col-span-1 @min-[52rem]:col-start-2 @min-[52rem]:row-start-2 @min-[52rem]:max-w-none"><PadPicture className="w-full [--lit:var(--ring)]" /></div>
         <svg viewBox={`0 0 ${size[0]} ${size[1]}`} className="pointer-events-none absolute inset-0 hidden size-full overflow-visible @min-[52rem]:block" aria-hidden>
           {lines.map(({ keys, d, end: [x, y] }) => (
             <g key={d} data-key={keys} className="group/line">

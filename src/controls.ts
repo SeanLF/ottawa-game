@@ -14,7 +14,7 @@ export const mouse = [
   { symbol: "cursorarrow.motionlines", says: "Look around", how: "Drag" },
   { symbol: "arrow.up.and.down", says: "Go forward or back", how: "Scroll" },
 ];
-export const touch = glass.hands;
+export const touch = glass;
 
 const LONG = 250, ROOM = "base", LAYERS = ["riding", "fighter", "photo", "map", "find", "tell", "world", "sheet", "menu", "newer", "dogfight", "tennis", "armed", ...Object.keys(games), "dial", "wheel", "thumb", "over", "verdict", "died", "sizing", "who", "cover"], FIELDS = ["search", "tell"];
 const sets = controlSets.parse(raw), known = new Set(Object.values(sets).flatMap((s) => s.controls.map((c) => c.action)));

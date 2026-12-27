@@ -1,11 +1,11 @@
 import type { Spec } from "@json-render/core";
-import { type Control, input, layered, mouse, touch } from "../controls";
+import { type Control, input, layered, mouse } from "../controls";
 import { conflicts, PARTS } from "../controls/resolve.ts";
 import { readings } from "../stats";
 import { catalog, type How } from "./catalog";
 import { type Family, isPadKey } from "../controls/family.ts";
 import { cap } from "./glyphs";
-import { padOf, partAt, outlineOf } from "./pads.ts";
+import { padOf, outlineOf } from "./pads.ts";
 
 const low = (s: string) => s[0].toLowerCase() + s.slice(1);
 export const makeSpec = (finger: boolean, family: Family, touchpad: boolean) => {
@@ -16,13 +16,13 @@ export const makeSpec = (finger: boolean, family: Family, touchpad: boolean) => 
 
   const shared = (c: Control) => c.is === "hold" && base.some((b) => b !== c && conflicts([{ ...b, is: "hold", gamepad: [] }, { ...c, gamepad: [] }]).length);
   const keys = (c: Control): How[] => [...(shared(c) ? [{ kind: "word" as const, name: "Hold" }] : []), ...[...new Set(c.keyboard.filter((k) => k !== "=").map(cap))].map((name) => ({ kind: "key" as const, name }))];
-  const pointers = (finger ? touch : mouse).map((p) => { const c = finger ? undefined : base.find((b) => b.says === p.says); return put(`point ${p.says}`, "Row", { says: p.says, also: null, how: [{ kind: "symbol", name: p.symbol }, { kind: "word", name: p.how }, ...(c ? keys(c) : [])] }); });
-  const typed = finger ? [] : [
+  const pointers = mouse.map((p) => { const c = base.find((b) => b.says === p.says); return put(`point ${p.says}`, "Row", { says: p.says, also: null, how: [{ kind: "symbol", name: p.symbol }, { kind: "word", name: p.how }, ...(c ? keys(c) : [])] }); });
+  const typed = [
     ...base.filter((c) => c.keyboard.length && !mouse.some((m) => m.says === c.says)).map((c) => put(`key ${c.action}`, "Row", { says: c.says, also: null, how: keys(c) })),
     ...gained.filter((c) => c.keyboard.length).map((c) => put(`map key ${c.action}`, "Row", { says: `Map: ${low(c.says)}`, also: null, how: keys(c) })),
   ];
   const parts = new Map(base.map((c) => [`key ${c.action}`, c.part])), under = (part: (typeof PARTS)[number]) => [...(part === "Moving" ? pointers : []), ...typed.filter((id) => (id.startsWith("map key") ? "Map and camera" : parts.get(id)) === part)];
-  const lists = finger ? [pointers] : [[PARTS[0], PARTS[1]], [PARTS[2]], [PARTS[3], PARTS[4]]].map((column) => column.map((part) => put(`part ${part}`, "Group", { says: part }, under(part)))), stack = { direction: "vertical", gap: "none", align: "stretch", justify: null, className: null };
+  const lists = [[PARTS[0], PARTS[1]], [PARTS[2]], [PARTS[3], PARTS[4]]].map((column) => column.map((part) => put(`part ${part}`, "Group", { says: part }, under(part)))), stack = { direction: "vertical", gap: "none", align: "stretch", justify: null, className: null };
   const columns = lists.map((c, n) => put(`column ${n}`, "Stack", stack, c));
 
   const sidesOf = (name: string, labels: { side: "top" | "left" | "right"; id: string }[]) => (["top", "left", "right"] as const).map((side) => put(`${name} ${side}`, "Side", { side }, labels.filter((l) => l.side === side).map((l) => l.id)));
@@ -33,12 +33,11 @@ export const makeSpec = (finger: boolean, family: Family, touchpad: boolean) => 
     }), points = outlineOf(family, all);
     return rows.length && points.length ? [{ side, id: put(`label ${all[0]}`, "Label", { side, points, via, keys: all }, rows) }] : [];
   });
-  const fingers = touch.map(({ side, says, how, symbol, at: [x, y, r] }) => ({ side: side as "left" | "right", id: put(`label ${says}`, "Label", { side, points: partAt(Array.from({ length: 24 }, (_, n) => [x + r * Math.cos(n / 12 * Math.PI), y + r * Math.sin(n / 12 * Math.PI)]).flat()).points, via: [], keys: [] }, [put(`touch ${says}`, "Row", { says, also: how, how: [{ kind: "symbol", name: symbol }] })]) }));
 
   put("lists", "Grid", { columns: columns.length, gap: "xl", className: null }, columns);
   put("sheet", "Tabs", { tabs: [{ label: finger ? "Touch" : input.mice() ? "Keyboard and mouse" : "Keyboard", value: "desk" }, { label: "Controller", value: "pad" }], defaultValue: null, value: { $bindState: "/tab" } }, [
-    finger ? put("desk", "Stage", { of: "touch" }, sidesOf("touch", fingers), { $state: "/tab", eq: "desk" }) : put("desk", "Either", {}, [put("keyboard", "Keyboard", {}), "lists"], { $state: "/tab", eq: "desk" }),
-    put("stage", "Stage", { of: "pad" }, sidesOf("pad", buttons), { $state: "/tab", eq: "pad" }),
+    finger ? put("desk", "Fingers", {}, [], { $state: "/tab", eq: "desk" }) : put("desk", "Either", {}, [put("keyboard", "Keyboard", {}), "lists"], { $state: "/tab", eq: "desk" }),
+    put("stage", "Stage", {}, sidesOf("pad", buttons), { $state: "/tab", eq: "pad" }),
   ]);
   put("stats", "Stats", {}, [
     ...readings.filter((r) => r.head).map((r) => put(`reading ${r.name}`, "Head", { says: r.says, name: r.name, first: r.name === "fps" }, [], r.name === "fps" ? undefined : { $state: "/stats", eq: "large" })),

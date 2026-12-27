@@ -11,6 +11,7 @@ import type { Board, End } from "../games/board.ts";
 import { isPadKey } from "../controls/family.ts";
 import { Keys, PadGlyph, Sf, Slot } from "./glyphs";
 import { Keyboard } from "./keyboard";
+import { Fingers } from "./fingers";
 import { Label, Side, Stage } from "./stage";
 import { partsOf } from "./guide.ts";
 import { ease } from "./ease.ts";
@@ -201,7 +202,8 @@ export const { registry } = defineRegistry(catalog, {
     Grid: ({ props, children }) => <div className={cn("grid gap-x-9", props.columns === 2 && "sm:grid-cols-2", props.columns === 3 && "gap-x-6! md:grid-cols-2 lg:grid-cols-3")}>{children}</div>,
     Stack: ({ children }) => <ul>{children}</ul>,
     Row: ({ props }) => <Row {...props} />,
-    Stage: ({ props, children }) => <Stage of={props.of}>{children}</Stage>,
+    Stage: ({ children }) => <Stage>{children}</Stage>,
+    Fingers: () => <Fingers />,
     Keyboard: () => <Keyboard />,
     Either: ({ children }) => { const [wide, narrow] = Children.toArray(children); return <div className="@container"><div className="hidden @min-[58rem]:block">{wide}</div><div className="@min-[58rem]:hidden">{narrow}</div></div>; },
     Side: ({ props, children }) => <Side side={props.side}>{children}</Side>,
