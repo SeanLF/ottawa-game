@@ -78,6 +78,8 @@ const goneAt = (mark: Mark): number => {
   return only.includes(style) && style !== "solarpunk" ? 0 : only.includes("solarpunk") ? 1 - dreamAt(mark.mx, mark.my) : 1;
 };
 /** An old landmark is one of many: its fine model shows only close by, its far one is part of the flock. */
+/** With low detail the lighter form of tools/middle.mjs takes over from here; otherwise the fine one stays for as long as before. */
+const LIGHT = 70;
 const reach = (mark: Mark, to: number) => (mark.flock ? Math.min(to, 190) : to);
 const middle = (parts: THREE.Mesh[]): number => { const at = new THREE.Vector3(), all = parts.flatMap((m) => { const p = m.geometry.attributes.position; return Array.from({ length: p.count }, (_, k) => at.fromBufferAttribute(p, k).applyMatrix4(m.matrix).y); }).sort((a, b) => a - b); return all[all.length >> 1] ?? 0; };
 /** A large model is cut up over several frames: after so many milliseconds of work the page draws first. */
@@ -168,7 +170,7 @@ export const landmarks = async (scene: THREE.Scene) => {
     const nearLimit = spare ? tablet.landmarkNear : limits.landmarkNear, aheadLimit = spare ? tablet.landmarkAhead : limits.landmarkAhead, horizonLimit = spare ? tablet.landmarkHorizon : limits.landmarkHorizon, reqLimit = spare ? tablet.landmarkRequests : limits.landmarkRequests;
     for (const mark of list) {
       const far = Math.hypot(Math.max(0, Math.hypot(mark.mx - me.x, mark.my - me.y) - mark.r), Math.max(0, uni.uMe.value.z - mark.z - mark.body)), levels = levelsOf.get(mark) ?? WITHOUT;
-      const dream = goneAt(mark), now = mark.own.some(hidden) || dream > 0.98 || (mark.outside && typeof me.indoors === "number" && Math.hypot(mark.mx - me.x, mark.my - me.y) < mark.r) || (!mark.only && missing?.(mark)) ? -1 : levels.findIndex(([, to]) => far < reach(mark, to));
+      const dream = goneAt(mark), now = mark.own.some(hidden) || dream > 0.98 || (mark.outside && typeof me.indoors === "number" && Math.hypot(mark.mx - me.x, mark.my - me.y) < mark.r) || (!mark.only && missing?.(mark)) ? -1 : levels.findIndex(([tag, to]) => far < reach(mark, mark.mid && tag === "near" ? (fine ? 260 : LIGHT) : to));
       if (now >= 0) {
         const [tag] = levels[levels[now][0] === "close" && levels.length > 1 && !fine ? now + 1 : now];
         const near = far < nearLimit, ahead = look(mark.mx, mark.my) - mark.r;
