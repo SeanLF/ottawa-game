@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * Cliff Energy Centre, the heating and cooling plant of the federal buildings, built into the cliff west of the Supreme Court: a curtain of bronze mesh in soft folds along the river, two chimneys of mirror steel on the park over it, and a stack of dark boxes with great windows at its west end.
  * Outline and place from the map (OSM way 1282487454, ground of the site way 838327445). Levels from our own ground: the yard 46 m, the park 66.95 m, as high as the plateau of the court. Shapes after pictures of the designers and of the finished site, only looked at.

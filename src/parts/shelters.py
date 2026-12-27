@@ -1,8 +1,15 @@
-"""Every building of the map that is a shelter, as one row each for shelters.mjs: a glass shelter at a stop, or a roof on posts in a park.
+"""Every building of the map that is a shelter, as one row each for shelters.ts: a glass shelter at a stop, or a roof on posts in a park.
 Data: OpenStreetMap contributors (ODbL). usage: python shelters.py <grow folder> <shelters.json>"""
 
-import base64, json, math, pathlib, sys
-import numpy as np, osmium, shapely
+import base64
+import json
+import math
+import pathlib
+import sys
+
+import numpy as np
+import osmium
+import shapely
 
 GROW = pathlib.Path(sys.argv[1])
 sys.path.insert(0, str(GROW))

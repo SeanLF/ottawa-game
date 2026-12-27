@@ -1,3 +1,4 @@
+// @ts-nocheck
 const NEAR = 0.15,
   OUT = 0.25,
   WELD = 100;

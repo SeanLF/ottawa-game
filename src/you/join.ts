@@ -551,7 +551,7 @@ const without = (s: Shape, gone: (k: number) => boolean): Shape => {
       index.push(s.index[t], s.index[t + 1], s.index[t + 2]);
   return { ...s, index };
 };
-/** Hair and forehead pressed in under a hat; `puff` is how far they come out again when he takes it off, and what stands above it is hidden. As in people/coats.mjs. */
+/** Hair and forehead pressed in under a hat; `puff` is how far they come out again when he takes it off, and what stands above it is hidden. As in people/coats.ts. */
 const pressed = (s: Shape, { at: mid, size }: Skull, rim: Coat["rim"]): Shape[] => {
   const at = s.at.slice(),
     count = at.length / 3,

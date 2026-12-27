@@ -5,7 +5,7 @@ import { type Croucher, croucher, type Sheet } from "./croucher.ts";
 import type { Figure } from "./figure.ts";
 import type { Jumped, Moved } from "./jumper.ts";
 
-/** What elder.mjs wrote: his bent walk without a cane and with one. */
+/** What elder.ts wrote: his bent walk without a cane and with one. */
 type Table = Omit<Sheet, "acts"> & Record<"plain" | "cane", Sheet["acts"]>;
 /** Up to this pace in m/s he walks like an old man, and from that one on he runs like everybody else. */
 const WALKS = 2.4,

@@ -6,9 +6,7 @@ import { shallows, STRIDE } from "./shallows";
 import { TINT } from "./tint";
 
 export const RIVER = 0,
-  CANAL = 1,
-  LOCK = 2,
-  POND = 3;
+  CANAL = 1;
 const vary = "varying vec4 vRest; varying vec4 vBank; varying vec2 vAt; varying float vDream;";
 const banks = `
 struct Seen { vec3 rgb; float hid; };

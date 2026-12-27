@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * 1 Stewart Street, University of Ottawa (its building 240), at the corner of Waller. The front on Stewart is read from nine street photos on Wikimedia Commons (zzptichka, 2 January 2016, CC BY-SA 4.0); outline, heights and the raised roof are from the laser scan.
  * The wall on Waller was not in any open photo: it repeats the front on Stewart. The two walls behind have plain windows.

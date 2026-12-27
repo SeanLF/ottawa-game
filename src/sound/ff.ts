@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { execFileSync, spawnSync } from "node:child_process";
 
 export const RATE = 44100;

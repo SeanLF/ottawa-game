@@ -34,16 +34,14 @@ const shades = (side: number): THREE.WebGLRenderTarget => {
     format: THREE.RedFormat,
     depthTexture: new THREE.DepthTexture(side, side, THREE.UnsignedShortType),
   });
-  return (
-    Object.assign(map.depthTexture as THREE.DepthTexture, {
-      name: "shadowMap",
-      format: THREE.DepthFormat,
-      compareFunction: THREE.LessEqualCompare,
-      minFilter: THREE.LinearFilter,
-      magFilter: THREE.LinearFilter,
-    }),
-    map
-  );
+  Object.assign(map.depthTexture as THREE.DepthTexture, {
+    name: "shadowMap",
+    format: THREE.DepthFormat,
+    compareFunction: THREE.LessEqualCompare,
+    minFilter: THREE.LinearFilter,
+    magFilter: THREE.LinearFilter,
+  });
+  return map;
 };
 export const sky = (renderer: THREE.WebGLRenderer, scene: THREE.Scene) => {
   renderer.domElement.style.background = "#000";

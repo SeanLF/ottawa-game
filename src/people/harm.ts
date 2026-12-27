@@ -7,14 +7,7 @@ const amount = z.number().positive(),
   HARMS = ["stumbles", "falls", "hurt", "dead"] as const;
 export type Harm = (typeof HARMS)[number];
 /** What it does to somebody on foot when a ride meets him. */
-export const {
-  weighs,
-  luck,
-  old: FRAIL,
-  from,
-  deeds,
-  times,
-} = z
+const parsed = z
   .strictObject({
     sources: z.array(z.string()),
     chosen: z.string(),
@@ -37,6 +30,8 @@ export const {
     }),
   })
   .parse(raw);
+const { weighs, luck, old: FRAIL, from } = parsed;
+export const { deeds, times } = parsed;
 /** Kilojoules, by the rule of src/crash: mass, speed, and the share of the energy that reaches what is hit. A car is steel, a person on a bicycle is not. */
 export const energyOf = (ride: string, speed: number): number => {
   const mass = weightOf(ride);

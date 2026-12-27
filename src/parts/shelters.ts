@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * Shelters of the map, each from its own footprint in shelters.json (made by shelters.py): at a stop a slim dark frame with clear panes on three sides, open to the kerb, with a flat roof and a bench; in a park a roof on timber posts with benches.
  * Two have a shape of their own, after photos by zzptichka (Fotoshi, CC BY 4.0): the Summer Pavilion on Parliament Hill and the green dome beside the Museum of History.

@@ -1,4 +1,5 @@
-// The ground of the page round Sappers' Bridge and Dufferin Bridge, for bridges.mjs: gorge.json has the heights every two metres from its corner on, row by row to the north.
+// @ts-nocheck
+// The ground of the page round Sappers' Bridge and Dufferin Bridge, for bridges.ts: gorge.json has the heights every two metres from its corner on, row by row to the north.
 // usage: node src/parts/gorge.ts <grow> <gorge.json>
 import { readFileSync, writeFileSync } from "node:fs";
 

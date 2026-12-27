@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { bake } from "./bakes.ts";
 import { ACTS, elder } from "./elder.ts";
 

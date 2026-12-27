@@ -1,3 +1,4 @@
+// @ts-nocheck
 /** Lays out the wood on the river below the falls about 1893 and writes drift.json: booms along the shores with the logs they hold, single logs that got away, and timber rafts put together again after the slides. The lines in LINES are drawn by hand; a log lies only on open water. Run it in web: node src/old/drift.ts <grow> */
 import { readFileSync, writeFileSync } from "node:fs";
 import { RAFT } from "./timber.ts";

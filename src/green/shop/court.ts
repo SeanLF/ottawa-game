@@ -1,9 +1,9 @@
+// @ts-nocheck
 import * as THREE from "three";
 import { loft, lots, pick, Piece, rod, slab, soft } from "./kit.ts";
 import { chair, jar, screen } from "./pieces.ts";
 
-const Q = Math.PI / 2,
-  OAK = "#ffffff",
+const OAK = "#ffffff",
   PALE = "#e2cbb0",
   DARK = "#2e2823",
   CREAM = "#f1e9da",
@@ -355,7 +355,6 @@ export const pieces = {
     for: ["court"],
     make: () => {
       const p = new Piece(),
-        dice = lots(405),
         w = 1.3,
         h = 2.1;
       for (const x of [-w / 2 + 0.03, 0, w / 2 - 0.03]) p.add("wood", slab(0.06, h, 0.6), PALE, [x, h / 2, 0]);

@@ -1,3 +1,4 @@
+// @ts-nocheck
 // Cuts the recordings of clips.json out of the Free Firearm Sound Library (CC0) with ffmpeg, one mp3 for each weapon.
 // node src/games/zombies/clips-bake.ts <folder with the wav files> <out folder>
 import { execFileSync } from "node:child_process";

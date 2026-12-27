@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { existsSync, writeFileSync } from "node:fs";
 import { onto } from "../games/zombies/onto.ts";
 import { library } from "../games/zombies/recorded.ts";

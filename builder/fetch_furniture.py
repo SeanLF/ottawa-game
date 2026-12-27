@@ -1,4 +1,8 @@
-import json, sys, time, urllib.parse, urllib.request
+import json
+import sys
+import urllib.parse
+import urllib.request
+
 from land import HERE, MX, MY, back
 
 OUT = HERE / "cache/osm_furniture.json"

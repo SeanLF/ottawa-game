@@ -1,4 +1,5 @@
-import os, sys
+import os
+import sys
 
 os.environ.setdefault("PAGE", "http://127.0.0.1:8326")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

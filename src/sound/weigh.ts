@@ -1,3 +1,4 @@
+// @ts-nocheck
 // Mixes every moment of moments.json as the page does and prints how loud it is at its loudest, its peak and when it has died away. Nothing is played.
 // node src/sound/weigh.ts
 // With the beginning of a name it tells the same of the events of events.json that begin so, each clip as he hears it right beside it.

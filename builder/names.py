@@ -1,5 +1,7 @@
 import json
-from land import *
+
+from home import HERE
+from land import world
 
 
 def names():

@@ -1,4 +1,8 @@
-import sys, subprocess, time
+import pathlib
+import subprocess
+import sys
+import time
+
 from playwright.sync_api import sync_playwright
 
 url = sys.argv[1]
@@ -26,7 +30,9 @@ def tot():
 
 
 with sync_playwright() as p:
-    b = p.webkit.launch(headless=True, executable_path="/Users/sean/Library/Caches/ms-playwright/webkit-2405/pw_run.sh")
+    b = p.webkit.launch(
+        headless=True, executable_path=str(pathlib.Path.home() / "Library/Caches/ms-playwright/webkit-2405/pw_run.sh")
+    )
     c = b.new_context(viewport={"width": 1180, "height": 820}, device_scale_factor=1)
     g = c.new_page()
     t = time.time()

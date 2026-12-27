@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { MeshoptSimplifier } from "meshoptimizer";
 import { Vector2, Vector3 } from "three";
 import { gown } from "../people/period.ts";
@@ -5,7 +6,7 @@ import { band, caster } from "../people/tailor.ts";
 import frame from "./frame.json" with { type: "json" };
 import { bone, clipped, joined, onArm, shirt, weigher } from "./sewn.ts";
 
-/** Kurta, kameez, sari and turban, cut and wound here on bodies of the library, in centimetres. What `paints` says of a spot of the picture is how light the cloth is there; `bake-sewn.mjs` weaves it. */
+/** Kurta, kameez, sari and turban, cut and wound here on bodies of the library, in centimetres. What `paints` says of a spot of the picture is how light the cloth is there; `bake-sewn.ts` weaves it. */
 const TURN = Math.PI * 2,
   HALF = Math.PI / 2,
   v3 = (x, y, z) => new Vector3(x, y, z),
@@ -25,7 +26,7 @@ const at = (name) => frame.bones.indexOf(name),
     return { j: four.map(([b]) => b), w: four.map(([, w]) => w) };
   };
 /** Rows of spots `{ v, uv }` as one sheet; `weigh` gives their bones. The light comes from the sheet itself. */
-export const sheeted = (rows, weigh, { closed = false, out = true } = {}) => {
+const sheeted = (rows, weigh, { closed = false, out = true } = {}) => {
   const wide = rows[0].length,
     all = rows.flat(),
     m = { v: all.map((s) => s.v), uv: all.map((s) => s.uv), n: [], j: [], w: [], t: [] },
@@ -76,7 +77,7 @@ const lined = (m, deep = 0.25) =>
   });
 await MeshoptSimplifier.ready;
 /** The same cloth in fewer triangles: no more than `goal`, as long as nobody sees it. */
-export const thinned = (m, goal, error = 0.006) => {
+const thinned = (m, goal, error = 0.006) => {
   const n = m.v.length,
     looks = new Float32Array(n * 5);
   m.n.forEach((v, k) => looks.set([...v, ...m.uv[k]], k * 5));

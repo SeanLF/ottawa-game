@@ -1,3 +1,4 @@
+// @ts-nocheck
 /** A word as flat triangles and outlines. letters.json holds the outlines of Carlito-Regular (SIL Open Font License, github.com/google/fonts, ofl/carlito), written with fontTools as three's typeface format. The middle and the foot of the word are at 0. */
 import { ShapeUtils } from "three";
 import { Font } from "three/addons/loaders/FontLoader.js";

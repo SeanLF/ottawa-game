@@ -12,10 +12,10 @@ const JOINS = 5,
 const farOf = (p: Net[number]): number[] => {
   const known =
     lengths.get(p) ??
-    p.at.reduce<number[]>(
-      (all, [x, y], k) => [...all, k ? all[k - 1] + Math.hypot(x - p.at[k - 1][0], y - p.at[k - 1][1]) : 0],
-      [],
-    );
+    p.at.reduce<number[]>((all, [x, y], k) => {
+      all.push(k ? all[k - 1] + Math.hypot(x - p.at[k - 1][0], y - p.at[k - 1][1]) : 0);
+      return all;
+    }, []);
   lengths.set(p, known);
   return known;
 };

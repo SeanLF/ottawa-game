@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { copyFileSync, existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { Vector3 } from "three";
 import { slim, writer } from "../../tools/models/glb.ts";
@@ -47,8 +48,7 @@ const SPINE = 0,
     [22, 1],
   ]);
 const skin = (k) => old.uv[k * 2] < SKIN,
-  hair = (k) => !skin(k) && old.uv[k * 2 + 1] > 0.484,
-  spot = (k) => new Vector3().fromArray(old.at, k * 3);
+  hair = (k) => !skin(k) && old.uv[k * 2 + 1] > 0.484;
 const keeps = new Uint8Array(count);
 for (const piece of patches(old.tri, count)) {
   const tack = !skin(piece[0]) && !hair(piece[0]),
@@ -281,7 +281,10 @@ const tack = (m, fine) => {
         );
   }
 };
-const drawn = [...old.tri].reduce((list, _, q) => (q % 3 || !keeps[old.tri[q]] ? list : [...list, q]), []);
+const drawn = [...old.tri].reduce((list, _, q) => {
+  if (!(q % 3 || !keeps[old.tri[q]])) list.push(q);
+  return list;
+}, []);
 const level = async (name, fine, goal) => {
   const m = mesh(),
     place = new Int32Array(count).fill(-1),

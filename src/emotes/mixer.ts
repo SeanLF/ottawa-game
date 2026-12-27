@@ -2,7 +2,7 @@ import { DataUtils, Matrix4, Quaternion, Vector3 } from "three";
 import type { Jumped, Moved } from "../player/jumper.ts";
 import { type Move, much, pictureAt, type Playing, rows } from "./rows.ts";
 
-/** What bake.mjs wrote: a row holds the turns of all bones as seen from the ground, and where his hips are. */
+/** What bake.ts wrote: a row holds the turns of all bones as seen from the ground, and where his hips are. */
 export interface Sheet {
   fps: number;
   wide: number;

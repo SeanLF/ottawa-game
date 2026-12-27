@@ -1,12 +1,21 @@
-import json, re, time, urllib.request, numpy as np
+import json
+import os
+import pathlib
+import re
+import time
+import urllib.request
 from concurrent.futures import ThreadPoolExecutor
+
+import numpy as np
+
+WORKSHOP = pathlib.Path(os.environ.get("OTTAWA_WORKSHOP") or pathlib.Path.home() / "Developer/ottawa-workshop")
 from laspy import CopcReader
 from laspy.copc import Bounds
 from pyproj import Transformer
 
 U = "https://canelevation-lidar-point-clouds.s3.ca-central-1.amazonaws.com/"
 t = time.time()
-pos = json.load(open("summer/pos.json"))
+pos = json.load(open(WORKSHOP / "summer/pos.json"))
 X, Y = Transformer.from_crs(4326, 2959, always_xy=True).transform([p[2] for p in pos], [p[1] for p in pos])
 x, y = float(np.mean(X)), float(np.mean(Y))
 la = int(round(np.mean([0])))
@@ -53,7 +62,7 @@ for k, p in got:
 if got:
     best = max(got, key=lambda g: ("_2020" in g[0], len(g[1])))[0].split("Gatineau_")[1][:4]
     A = np.concatenate([p for k, p in got if f"Gatineau_{best}" in k])
-    np.savez_compressed("lidar/block.npz", p=A, ride=np.c_[X, Y], mid=[x, y])
+    np.savez_compressed(WORKSHOP / "lidar/block.npz", p=A, ride=np.c_[X, Y], mid=[x, y])
     print(
         "kept",
         best,

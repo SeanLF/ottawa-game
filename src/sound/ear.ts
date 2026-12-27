@@ -65,7 +65,10 @@ const asked = (): void => {
       .catch(() => {});
 };
 const make = (into: AudioContext): void => {
-  if (players.length) return asked();
+  if (players.length) {
+    asked();
+    return;
+  }
 
   const silence = nothing();
   const live = new Audio(silence);

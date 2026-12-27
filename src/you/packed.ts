@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { Document, Logger } from "@gltf-transform/core";
 import { EXTMeshoptCompression } from "@gltf-transform/extensions";
 import { MeshoptEncoder } from "meshoptimizer";

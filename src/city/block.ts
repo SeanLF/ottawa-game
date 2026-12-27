@@ -670,7 +670,7 @@ export const raise = async (
     was.air.value = blank;
   }
   lap("batches");
-  roofs(scene, tile, { walls: W, roofs: R, links: floats(d.links ?? "") }, seed, skip);
+  void roofs(scene, tile, { walls: W, roofs: R, links: floats(d.links ?? "") }, seed, skip);
   lap("roofs");
   return tile;
 };

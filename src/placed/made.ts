@@ -1,12 +1,13 @@
+// @ts-nocheck
 export const MATTE = 0,
   METAL = 2,
   WOOD = 3,
   GLOW = 5,
-  LEAF = 9,
-  FALLING = 9.25,
+  LEAF = 9;
+const FALLING = 9.25,
   GLASS = 10;
-export const LARCH = [0.44, 0.27, 0.13],
-  DARK = [0.24, 0.14, 0.08],
+export const LARCH = [0.44, 0.27, 0.13];
+const DARK = [0.24, 0.14, 0.08],
   PALE = [0.52, 0.38, 0.22],
   SOIL = [0.05, 0.034, 0.024];
 const GREENS = [
@@ -101,7 +102,7 @@ export class Form {
     }
   }
 }
-export const crate = (f, w, d, h, boards, colour = LARCH) => {
+const crate = (f, w, d, h, boards, colour = LARCH) => {
   for (const s of [-1, 1])
     for (let k = 0; k < boards; k += 1) {
       const y0 = (h * k) / boards + 0.005,

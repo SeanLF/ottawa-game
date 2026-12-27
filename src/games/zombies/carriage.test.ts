@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { DataUtils, Matrix4, Quaternion, Vector3 } from "three";
 import { type Act, carriage, type Now, type Sheet } from "./carriage.ts";
 
-const FOLK = new URL("../../../../../grow/page/models/folk/", import.meta.url),
+const FOLK = new URL("../../../builder/page/models/folk/", import.meta.url),
   here = existsSync(new URL("me-guns-4-long.json", FOLK)),
   half = (name: string): Uint16Array => {
     const b = readFileSync(new URL(name, FOLK));

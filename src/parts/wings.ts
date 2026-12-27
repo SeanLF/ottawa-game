@@ -1,11 +1,12 @@
+// @ts-nocheck
 /**
- * The first Centre Block of 1866 without its tower (centre.mjs has that, and the sources): two storeys over a high basement, a steep slate roof with small pointed dormers, a court in each wing, and pavilions with a third storey and a curved roof with an iron crest.
+ * The first Centre Block of 1866 without its tower (centre.ts has that, and the sources): two storeys over a high basement, a steep slate roof with small pointed dormers, a court in each wing, and pavilions with a third storey and a curved roof with an iron crest.
  * Behind the front stand the two chambers, each with four aired turrets on its hall, the tall air shaft between them, and the passage to the Library of 1876, which is the one of today.
  * Everything is written for the west half and mirrored; e is -1 in the west and 1 in the east. What nobody sees from the ground stays plain.
  */
-import { FRAME, IRON, RED, RUBBLE, SASH, SLATE, STONE, TRIM } from "./centre.ts";
+import { FRAME, IRON, RUBBLE, SASH, SLATE, STONE, TRIM } from "./centre.ts";
 import { pen, sidesOf } from "./classic.ts";
-import { pane, panel, pointed, spot, storey } from "./gothic.ts";
+import { panel, pointed, spot, storey } from "./gothic.ts";
 
 const DRESSED = "masonry:3",
   LOW = -4,

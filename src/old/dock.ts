@@ -18,8 +18,8 @@ const {
   BENDS = 6,
   HILL = 10;
 export const LEVEL = level,
-  QUAY = quay,
-  REACH = EVEN + HILL / slope;
+  QUAY = quay;
+const REACH = EVEN + HILL / slope;
 const corners = Array.from(
   { length: Math.max(0, flat.length / 2 - 1) },
   (_, k) => [flat[k * 2], flat[k * 2 + 1]] as const,

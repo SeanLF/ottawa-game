@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * The sawmills at the Chaudiere Falls in the 1890s: long timber sheds on stone foundations, with diamond windows in the gable, a bell turret, slides on which the logs come up from the river, a boiler house with its stack, and an iron burner for the waste.
  * After photos: PerleyPatteeSawmill23 (Notman, about 1890: the gable, its windows and the two slides), Tail race and saw mills (William Notman, 1872: the stone channels under the mills) and E.B. Eddy, 1901 (the stack), all public domain. They stand on level ground beside the water that is free today, not on the exact lots of the time, and carry no names. The sizes are read off doors and people in the photos.

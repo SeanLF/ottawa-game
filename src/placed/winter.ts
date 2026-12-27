@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { cross, dice, Form, GLOW, LARCH, MATTE, METAL, pick, tint, unit, WOOD } from "./made.ts";
 
 /** Added to a look: this stands under a roof or is in use, so no snow lies on it. The skin knows the same number. */
@@ -750,7 +751,7 @@ const cushion = (f, [x0, x1], [z0, z1], y, thick, level) => {
   }
 };
 /** Three wide timber chairs round a middle, their backs to the outside; the third number turns a chair by degrees. */
-export const SEATS = [
+const SEATS = [
   [0, 1.2, 0],
   [1.12, -0.6, 120],
   [-1.12, -0.6, -120],

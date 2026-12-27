@@ -1,15 +1,21 @@
-import csv, math, collections, json
+import collections
+import csv
+import json
+import math
+import os
+import pathlib
 
 
 def far(a, b, lat, lon):
     return math.hypot((a - lat) * 111200, (b - lon) * 111200 * math.cos(math.radians(lat)))
 
 
-M = "/Users/sean/Developer/ottawa-workshop/meta/"
+WORKSHOP = pathlib.Path(os.environ.get("OTTAWA_WORKSHOP") or pathlib.Path.home() / "Developer/ottawa-workshop")
+M = WORKSHOP / "meta"
 rides = collections.defaultdict(list)
 for k in ("database", "query"):
-    seq = {r["key"]: r for r in csv.DictReader(open(f"{M}{k}-seq_info.csv"))}
-    for r in csv.DictReader(open(f"{M}{k}-raw.csv")):
+    seq = {r["key"]: r for r in csv.DictReader(open(M / f"{k}-seq_info.csv"))}
+    for r in csv.DictReader(open(M / f"{k}-raw.csv")):
         s = seq[r["key"]]
         rides[s["sequence_key"]].append(
             (int(s["frame_number"]), r["key"], float(r["lat"]), float(r["lon"]), float(r["ca"]), r["captured_at"], k)
@@ -35,4 +41,4 @@ for n, q in near:
         "to",
         v[-1][2:4],
     )
-json.dump({q: sorted(rides[q]) for _, q in near}, open("/Users/sean/Developer/ottawa-workshop/bank/rides.json", "w"))
+json.dump({q: sorted(rides[q]) for _, q in near}, open(WORKSHOP / "bank/rides.json", "w"))

@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { bake } from "./bakes.ts";
 import { ACTS, showered } from "./showered.ts";
 

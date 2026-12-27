@@ -1,8 +1,8 @@
 import type { Aboard, Seat, Spot } from "./places.ts";
 
 /** The heights that his poses are made for, and the four ways he sits at each: hands in his lap looking ahead, left or right, and on the phone. The first row stands. */
-export const HEIGHTS = [0.32, 0.38, 0.45, 0.52, 0.6],
-  WAYS = [0, 1, 0, 2, 3, 2];
+export const HEIGHTS = [0.32, 0.38, 0.45, 0.52, 0.6];
+const WAYS = [0, 1, 0, 2, 3, 2];
 export const ROWS = 1 + HEIGHTS.length * 4;
 const REACH = 1.6,
   LOW = 0.1,

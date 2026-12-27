@@ -324,8 +324,8 @@ export const alongside = (tracks: readonly (readonly Spot[])[], most: number) =>
     }, Infinity);
 };
 /** How long a street may share the ground of a track, which is where it crosses one at a slant, and how much room there is between the two. */
-export const SLANT = 30,
-  VERGE = 3.2;
+export const SLANT = 30;
+const VERGE = 3.2;
 const SAMEWAY = 0.87,
   MOVES = 11,
   TAPER = 4;

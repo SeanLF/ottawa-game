@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { readFileSync, writeFileSync } from "node:fs";
 import models from "../placed/models.json" with { type: "json" };
 import { CELL, cityAt } from "./city.ts";

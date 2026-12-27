@@ -1,8 +1,11 @@
-import json, sys, pathlib
+import json
+import os
+import pathlib
+import sys
 
-rows = [
-    json.loads(l) for l in (pathlib.Path(__file__).parent.parent / "grow/cache/perf.jsonl").read_text().splitlines()
-]
+WORKSHOP = pathlib.Path(os.environ.get("OTTAWA_WORKSHOP") or pathlib.Path.home() / "Developer/ottawa-workshop")
+
+rows = [json.loads(l) for l in (WORKSHOP / "grow/cache/perf.jsonl").read_text().splitlines()]
 rows = [r for r in rows if not r["still"] or "--all" in sys.argv][
     -int(sys.argv[1]) if len(sys.argv) > 1 and sys.argv[1].isdigit() else -12 :
 ]
@@ -11,7 +14,7 @@ for r in rows:
         r["at"][11:19],
         r["browser"],
         r["size"],
-        "x%.2f" % r["sharp"],
+        f"x{r['sharp']:.2f}",
         (r["x"], r["y"], r["lift"]),
         "solarpunk" if r["dream"] else "today",
         "fps",

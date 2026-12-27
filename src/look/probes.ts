@@ -287,7 +287,7 @@ export const probes = (renderer: THREE.WebGLRenderer, hurry: boolean) => {
         sheet.material = next.material;
         warming.push(renderer.compileAsync(stage, eye));
         if (!cold.length)
-          Promise.all(warming).then(() => {
+          void Promise.all(warming).then(() => {
             warm = true;
           });
       }

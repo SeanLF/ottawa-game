@@ -1,6 +1,5 @@
 """The rules that put names on walls: python -m pytest is not needed, run it as a script."""
 
-import numpy as np
 from shops import numbered, ordered, rising, tidy
 
 assert (

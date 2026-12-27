@@ -14,7 +14,7 @@ export type Spoken = Clip["is"];
 /** One file for each weapon, with its recordings one after the other and silence between them. */
 export const clips = z.record(z.string(), z.array(clip).min(1)).parse(rows);
 export const GAP = 0.12;
-/** Where in the file each recording lies: `clips.mjs` writes it in this order. */
+/** Where in the file each recording lies: `clips-bake.ts` writes it in this order. */
 export const cuts = (list: readonly Clip[]): Record<Spoken, [from: number, long: number][]> => {
   const out: Record<Spoken, [number, number][]> = { shot: [], out: [], in: [], slide: [], empty: [] };
   let at = GAP;

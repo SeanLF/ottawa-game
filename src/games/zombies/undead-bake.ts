@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { Euler, Matrix4, Quaternion, Vector3 } from "three";
 import { bake } from "../../people/bakes.ts";
 import { onto } from "./onto.ts";

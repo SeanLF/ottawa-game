@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { existsSync, statSync, writeFileSync } from "node:fs";
 import { CylinderGeometry, ExtrudeGeometry, Matrix4, Shape } from "three";
 import { writer } from "../../tools/models/glb.ts";

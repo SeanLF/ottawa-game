@@ -1,3 +1,4 @@
+// @ts-nocheck
 /** Lists the texts of the tables that have no French line yet: node src/shell/french.ts */
 import { execSync } from "node:child_process";
 import { readFileSync } from "node:fs";

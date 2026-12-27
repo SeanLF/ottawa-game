@@ -1,8 +1,18 @@
 """Things step off a street that was drawn anew: sh py.sh offroad.py <folder of data with the old blocks> <folder with the new ones> <list of furniture> <new list>
 What stood beside the road in the old blocks and stands on it in the new ones, or stands in a driving lane, goes to the nearest free place at the kerb. A thing that finds none within REACH, or would leave less than place.FREE to walk on, is left out. Signs and lights are thin and may go farther. A post of the traffic lights is never left out, only named. Use it when the ground changes and the source lists that furniture.py needs are not at hand."""
 
-import json, math, pathlib, sys, numpy as np, shapely
-import check_lanes, drawn, kerbs, place
+import json
+import math
+import pathlib
+import sys
+
+import check_lanes
+import kerbs
+import numpy as np
+import place
+import shapely
+
+import drawn
 from furniture import cell
 
 NOWHERE = shapely.Point(1e7, 1e7)

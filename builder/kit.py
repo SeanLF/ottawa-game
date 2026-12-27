@@ -1,9 +1,12 @@
-import hashlib, json, subprocess, sys, numpy as np
+import json
+import sys
 from importlib import import_module
+
+import numpy as np
+import snowcap
 from land import HERE
 from made import CODE, _mesh
 from mesh import Mesh
-import snowcap
 
 MAKERS = ("shapes_street", "shapes_today", "shapes_more", "shapes_dream", "shapes_fence")
 RAW = HERE / "out/raw"

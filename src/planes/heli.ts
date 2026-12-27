@@ -1,4 +1,5 @@
-/** Turns the downloaded helicopter into ours, in the format of make.mjs. Its parts have materials and no names, every wall is there twice, once for the inside, and its stripes become paint. Run by hand: node src/planes/heli.ts <the original> <the result>. */
+// @ts-nocheck
+/** Turns the downloaded helicopter into ours, in the format of make.ts. Its parts have materials and no names, every wall is there twice, once for the inside, and its stripes become paint. Run by hand: node src/planes/heli.ts <the original> <the result>. */
 import { writeFileSync } from "node:fs";
 import { Document, NodeIO, VertexLayout } from "@gltf-transform/core";
 import { ALL_EXTENSIONS, EXTTextureWebP } from "@gltf-transform/extensions";

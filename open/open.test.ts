@@ -7,6 +7,7 @@ import { creditsOf, open } from "./credits.ts";
 import { closure } from "./graph.ts";
 import { headersFor, rulesOf } from "./headers.ts";
 import { OWN, PICTURES } from "./own.ts";
+import { makers } from "./makers.ts";
 import { leaks } from "./private.ts";
 import { placeOf } from "./repo/tools/assets.ts";
 import { callsOf, namesIn, piecesOf, shapesIn } from "./wanted.ts";
@@ -38,6 +39,7 @@ test("a file is wanted when the page speaks its name, whole or without its level
 });
 test("an address that is put together from parts asks for every file of its shape", () => {
   const code =
+    // biome-ignore lint/suspicious/noTemplateCurlyInString: the test feeds template placeholders to the parser
     "fetch(`/models/folk/${e}-gear.json`);load(`/models/folk/dog-2-${e}-${t}.glb`);load(`/models/folk/${e}-${t}.glb`);load(`/models/folk/${e}-near.glb`)";
   assert.equal(asks(code, "models/folk/paintball-1-gear.json"), true);
   assert.equal(asks(code, "models/folk/dog-2-husky-far.glb"), true);
@@ -139,4 +141,11 @@ test("his arms go out for every way to hold something, whoever he is", () => {
         callsOf(name).some((n) => known.has(n)),
         name,
       );
+});
+
+test("scripts that make the models never count as public code, whatever their file ending", () => {
+  const bakes = makers(fileURLToPath(new URL("../", import.meta.url)));
+  for (const f of ["src/parts/sheet.ts", "src/people/source.ts", "src/people/body.ts", "src/packed/bake.ts"])
+    assert.equal(bakes(f), true, f);
+  for (const f of ["src/arrive.ts", "src/main.ts", "src/core/world.ts"]) assert.equal(bakes(f), false, f);
 });

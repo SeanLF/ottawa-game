@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * The College of Ottawa between Waller and Cumberland Street, as it stood from 1885 until it burned on 2 December 1903: three wings that run south from Wilbrod Street and two links between them. Tabaret Hall of 1905 stands behind it.
  * Known: the newspaper of the day after gives the wings (150 by 40 feet in the west, 170 by 50 in the middle), the four storeys, and that it filled the block; storeys, windows, stone, mansards, dormers, porches and cupolas are after photographs of 1886 and about 1900 (University of Ottawa archives), only looked at.

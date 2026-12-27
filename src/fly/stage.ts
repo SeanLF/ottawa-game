@@ -1,6 +1,6 @@
 import type { Drop } from "./chute.ts";
 
-/** Everything he can look like in the air, baked by `stances.mjs`. */
+/** Everything he can look like in the air, baked by `stances.ts`. */
 export const STANCES = [
   "stands",
   "hovers",
@@ -79,8 +79,10 @@ export const shares = (
     return left * (1 - k);
   };
   let left = 1;
-  if (act === "lands")
-    (left = part(left, "stands", ramp(t, HOLDS * hard, LANDS))), (left = part(left, "kneels", 0.45 + 0.55 * hard));
+  if (act === "lands") {
+    left = part(left, "stands", ramp(t, HOLDS * hard, LANDS));
+    left = part(left, "kneels", 0.45 + 0.55 * hard);
+  }
   if (act === "crouch") left = part(left, "crouches", ramp(t, 0, CROUCH * 0.8));
   if (act === "crouch" || act === "lands") {
     part(left, "stands", 1);

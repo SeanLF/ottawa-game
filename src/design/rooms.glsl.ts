@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { shopsThen } from "../old/shops.glsl.ts";
 import told from "./rooms.json" with { type: "json" };
 

@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * The curatorial wing of the National Gallery of Canada (Moshe Safdie, 1988): slabs of pale pink granite with few windows to the south, bands of north light at the back, a lower house with the loading docks behind it, and a glass bridge to the Gallery one storey up. Under the bridge the path from Sussex Drive goes through to the lawn and Kiweki Point.
  * Outlines, heights and the storey of the bridge from OpenStreetMap; shapes after photos by Jeangagnon (Wikimedia Commons, CC BY-SA 4.0). Where single windows sit is a guess.

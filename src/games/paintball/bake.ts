@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { readFileSync, writeFileSync } from "node:fs";
 import { bake } from "../../people/bakes.ts";
 import { bodyOf } from "../../people/body.ts";

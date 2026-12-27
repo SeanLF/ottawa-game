@@ -1,4 +1,9 @@
-import json, os, sys, time, urllib.parse
+import json
+import os
+import sys
+import time
+import urllib.parse
+
 from land import HERE, MX, MY, get
 
 HOME = "https://maps.ottawa.ca/arcgis/rest/services/"

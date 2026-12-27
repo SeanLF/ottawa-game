@@ -47,7 +47,7 @@ export const crafts = z.strictObject({ heavy: craft, fighter: craft }).parse(raw
 export type Craft = keyof typeof crafts | "rotor";
 /** The numbers of what has wings; a helicopter has its own in rotor.json. */
 const winged = (craft: Craft): (typeof crafts)["heavy"] => crafts[craft === "rotor" ? "heavy" : craft];
-export const { ground, air, landing } = crafts.heavy;
+export const { ground, air } = crafts.heavy;
 
 /** How the big plane goes. `v` in m/s along its nose, below 0 backwards; `lift` metres over what is below; `up` in m/s; `new` until it has climbed away from the runway. */
 export interface Run {

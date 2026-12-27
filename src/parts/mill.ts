@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * The paper mill beside the Museum of History, in two states.
  * mill: the plant that stands today at 20 Laurier Street (Kruger Products), once of E. B. Eddy: long halls behind a red front with a blue and green band, grey sheet metal, old buff brick towards the river, a silo and the tall chimney. Rings from OpenStreetMap, every height from the laser scan (HRDEM, Natural Resources Canada), looks after photos by Oaktree b and Andrijko Z. (Wikimedia Commons).

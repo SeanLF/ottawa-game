@@ -1,5 +1,12 @@
-import json, re, base64, functools, sys, numpy as np, shapely
-from land import HERE, CELL, local, world
+import base64
+import functools
+import json
+import re
+
+import numpy as np
+import shapely
+from land import CELL, HERE, local, world
+
 import under
 
 RULES = json.loads((HERE / "through.json").read_text())
@@ -271,7 +278,7 @@ def built():
             tag = max((W[w][0] for w in mine), key=clear)
             try:
                 high, peak = tops(o, p)
-            except (FileNotFoundError, ValueError) as e:
+            except (FileNotFoundError, ValueError):
                 why.update({w: f"no block for house {o}" for w in mine})
                 continue
             for w in mine:

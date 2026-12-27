@@ -1,5 +1,7 @@
-import collections, unittest, numpy as np
+import unittest
+
 import check
+import numpy as np
 
 
 def city(walls):

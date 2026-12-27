@@ -123,7 +123,7 @@ export const inside = async (
   const settle = function* (all: Promise<unknown>[]): Work {
     let left = all.length;
     for (const p of all)
-      p.finally(() => {
+      void p.finally(() => {
         left -= 1;
       });
     for (let k = 0; k < PATIENCE && left; k += 1) yield "wait";

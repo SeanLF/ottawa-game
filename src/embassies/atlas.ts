@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import sharp from "sharp";
 const here = new URL("./", import.meta.url),
@@ -11,7 +12,7 @@ const parts = [];
 for (let i = 0; i < countries.length; i++) {
   const country = countries[i],
     path = new URL(`flags/${country}.svg`, here);
-  let svg;
+  let svg: Buffer;
   try {
     svg = await readFile(path);
   } catch {

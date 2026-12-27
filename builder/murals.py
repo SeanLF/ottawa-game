@@ -3,12 +3,17 @@
 sh py.sh murals.py <out folder>   writes drawn-murals-N.webp and .json; N is VERSION, because a page may be reading the old one.
 """
 
-import json, pathlib, sys, types
-import numpy as np, shapely
+import json
+import pathlib
+import sys
+import types
+
+import numpy as np
+import shapely
+from home import HERE, ROOT
 from PIL import Image
 
-HERE = pathlib.Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent / "source/unreal/export"))
+sys.path.insert(0, str(ROOT / "source/unreal/export"))
 for name, holds in {
     "blind_walls": {},
     "blocks": {},
@@ -17,8 +22,8 @@ for name, holds in {
 }.items():
     sys.modules[name] = types.ModuleType(name)
     vars(sys.modules[name]).update(holds)
-import murals as old  # noqa: E402
-from canvas import Canvas, normals, oval, ribbon, smooth, turned  # noqa: E402
+import murals as old
+from canvas import Canvas, normals, oval, ribbon, smooth, turned
 
 INK, FOAM, OCHRE, EMBER, TEAL, DEEP, PINK, LEAF, MOSS = (
     "#12262c",

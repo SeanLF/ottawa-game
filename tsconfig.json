@@ -15,5 +15,5 @@
     "paths": { "@/*": ["./src/*"] },
     "lib": ["ESNext", "DOM", "DOM.Iterable"]
   },
-  "include": ["src", "bare", "open", "functions", "live", "vite.open.ts"]
+  "include": ["src", "bare", "open", "functions", "live", "checks", "tools", "mirror", "*.ts"]
 }

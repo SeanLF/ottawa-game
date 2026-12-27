@@ -1,3 +1,4 @@
+// @ts-nocheck
 /** The maple leaf cauldron of 2017 on Marion Dewar Plaza: a square concrete pillar and two rings of folded metal leaves round the fire, 6.2 m high. */
 import { ShapeUtils, Vector2 } from "three";
 import { letters } from "./extras.ts";

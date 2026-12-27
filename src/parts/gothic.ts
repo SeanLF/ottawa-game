@@ -1,3 +1,4 @@
+// @ts-nocheck
 /** Pointed openings in stone walls: a wall is one face with holes, each hole has its depth, its glass and a rim of red stone. From far everything lies flat on the wall. */
 import { ShapeUtils, Vector2 } from "three";
 

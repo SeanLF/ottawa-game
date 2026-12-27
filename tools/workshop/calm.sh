@@ -1,2 +1,2 @@
 #!/bin/sh
-exec python3 -I /Users/sean/Developer/ottawa-workshop/tools/calm.py "$@"
+exec python3 -I "$(dirname "$0")/calm.py" "$@"

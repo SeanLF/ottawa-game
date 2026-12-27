@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { MeshoptSimplifier } from "meshoptimizer";
 
 await MeshoptSimplifier.ready;

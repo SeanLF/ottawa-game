@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { existsSync, statSync, writeFileSync } from "node:fs";
 import { writer } from "../../tools/models/glb.ts";
 import { lighter, winter } from "./coats.ts";

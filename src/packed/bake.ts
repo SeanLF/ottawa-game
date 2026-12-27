@@ -1,4 +1,5 @@
-/** Packs the pictures of list.mjs for the chip: `node src/packed/bake.ts <ktx> <folder with models> [id ...]`. `ktx` is the command line tool of KTX-Software 4.4. */
+// @ts-nocheck
+/** Packs the pictures of list.ts for the chip: `node src/packed/bake.ts <ktx> <folder with models> [id ...]`. `ktx` is the command line tool of KTX-Software 4.4. */
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync } from "node:fs";
 import sharp from "sharp";

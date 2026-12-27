@@ -1,6 +1,12 @@
 """The City of Ottawa's own list of its trees: 300,000 trunks with species and width. Contains information licensed under the Open Government Licence - City of Ottawa."""
 
-import csv, json, pathlib, sys, time, urllib.parse, urllib.request
+import csv
+import json
+import pathlib
+import sys
+import time
+import urllib.parse
+import urllib.request
 
 HOME = pathlib.Path(__file__).resolve().parent / "cache/region/trees.csv"
 LAYER = "https://maps.ottawa.ca/arcgis/rest/services/Forestry/MapServer/0/query"

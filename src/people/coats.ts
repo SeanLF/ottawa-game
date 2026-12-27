@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { MeshoptSimplifier } from "meshoptimizer";
 import { BufferAttribute, BufferGeometry, Vector2, Vector3 } from "three";
@@ -158,7 +159,6 @@ export const winter = (id, row = table.people[id]) => {
       way(a)
         .multiplyScalar(radius(y, a) + more)
         .add(v3(0, y, middle(y))),
-    across = (a) => (((a / TURN + 0.5) % 1) + 1) % 1,
     ring = (y, more, tag = tagOf(y)) =>
       round(AROUND).map((k) => {
         const a = (k / AROUND) * TURN - Math.PI;

@@ -1,4 +1,5 @@
-/** The Three Watchmen by James Hart (7idansuu): three figures back to back under tall ringed hats, green bronze on a round foot of dark stone. The shape comes from watchmen-made.mjs. */
+// @ts-nocheck
+/** The Three Watchmen by James Hart (7idansuu): three figures back to back under tall ringed hats, green bronze on a round foot of dark stone. The shape comes from watchmen-made.ts. */
 import { readFileSync } from "node:fs";
 import { lathe } from "./old.ts";
 import { cast } from "./statues.ts";

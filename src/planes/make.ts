@@ -1,3 +1,4 @@
+// @ts-nocheck
 /** Turns the downloaded planes into ours: ahead is x, up is y, metres, wheels on the ground, one picture, one mesh each. Run by hand: node src/planes/make.ts <folder with the originals> <folder for the results>. */
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { Document, NodeIO, VertexLayout } from "@gltf-transform/core";

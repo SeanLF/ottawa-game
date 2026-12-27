@@ -1,12 +1,22 @@
-import sys, json, math, time, pathlib, numpy as np, cv2, shapely
-from scipy.optimize import least_squares
-from scipy.ndimage import distance_transform_edt, gaussian_filter, median_filter
-from scipy.spatial.transform import Rotation as Ro
-from pyproj import Transformer
+import json
+import math
+import os
+import pathlib
+import sys
+import time
 
+import cv2
+import numpy as np
+import shapely
+from pyproj import Transformer
+from scipy.ndimage import distance_transform_edt, gaussian_filter, median_filter
+from scipy.optimize import least_squares
+from scipy.spatial.transform import Rotation as Ro
+
+WORKSHOP = pathlib.Path(os.environ.get("OTTAWA_WORKSHOP") or pathlib.Path.home() / "Developer/ottawa-workshop")
 t0 = time.time()
 d = pathlib.Path(sys.argv[1])
-L = np.load("lidar/block.npz")
+L = np.load(WORKSHOP / "lidar/block.npz")
 p = L["p"]
 mx, my = L["mid"]
 p = p[p[:, 3] != 7]
@@ -28,7 +38,7 @@ g = gaussian_filter(median_filter(g, 9), 2)
 H = median_filter(grid(q, np.maximum, -1e9), 3) - g
 T = Transformer.from_crs(4326, 2959, always_xy=True)
 B = []
-for e in json.load(open("lidar/osm.json"))["elements"]:
+for e in json.load(open(WORKSHOP / "lidar/osm.json"))["elements"]:
     if e["type"] != "way" or len(e["geometry"]) < 4:
         continue
     x, y = T.transform([v["lon"] for v in e["geometry"]], [v["lat"] for v in e["geometry"]])
@@ -324,8 +334,8 @@ for b, (tags, P) in enumerate(B):
         for o in cv2.findContours(k, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)[0]:
             if len(o) < 8:
                 continue
-            O = shapely.Polygon((o[:, 0] + 0.5) / 4 * S - 140).buffer(0).simplify(1.1).intersection(P)
-            for O in getattr(O, "geoms", [O]):
+            cut = shapely.Polygon((o[:, 0] + 0.5) / 4 * S - 140).buffer(0).simplify(1.1).intersection(P)
+            for O in getattr(cut, "geoms", [cut]):
                 if O.geom_type == "Polygon" and O.area > 30:
                     walls(O, floor + lo, floor + hi, b)
                     caps.append((O, floor + hi, b))

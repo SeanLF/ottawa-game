@@ -1,7 +1,11 @@
 """Bakes the paving of Solarpunk: python bake.py <materials> <out>. Needs numpy, scipy, scikit-image, opencv and pillow."""
 
-import json, pathlib, sys
-import cv2, numpy as np
+import json
+import pathlib
+import sys
+
+import cv2
+import numpy as np
 from PIL import Image
 from scipy import ndimage as nd
 from skimage.feature import peak_local_max

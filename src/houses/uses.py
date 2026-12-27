@@ -1,10 +1,17 @@
 """Which buildings have something to sell or to visit behind their ground floor, once: from Overture's buildings, places, land use and roads. All others are homes to src/houses/uses.ts. Run: uv run --no-project --offline --python 3.13 --with osmium --with rasterio --with scipy --with opencv-python-headless --with shapely --with pyproj --with pillow==13.0.0 --with numpy python src/houses/uses.py <grow folder> <new file>"""
 
-import sys, json, re, collections, pathlib
+import collections
+import json
+import pathlib
+import re
+import sys
 
 GROW, OUT = sys.argv[1:3]
 sys.path.insert(0, GROW)
-import land, shops, shapely, numpy as np
+import land
+import shapely
+
+import shops
 
 HOMES = {"detached", "house", "terrace", "semidetached_house", "garage", "shed", "bungalow", "garages"}
 FLATS = {"apartments", "residential", "dormitory"}

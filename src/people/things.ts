@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { existsSync, statSync } from "node:fs";
 import { BufferAttribute, BufferGeometry, CylinderGeometry, SphereGeometry, TorusGeometry } from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";

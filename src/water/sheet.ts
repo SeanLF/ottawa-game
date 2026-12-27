@@ -2,8 +2,8 @@ import { ShapeUtils, Vector2 } from "three";
 import type { Point } from "../beach/shore.ts";
 import { pieces } from "../city/cut.ts";
 
-export const SIZE = 128,
-  GRID = SIZE / 24;
+export const SIZE = 128;
+const GRID = SIZE / 24;
 type Tri = Point[];
 /** The outlines as triangles, sorted by the block of 128 m they lie in. */
 export const byBlock = (rings: readonly Point[][]): Map<string, Tri[]> => {

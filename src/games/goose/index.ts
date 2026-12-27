@@ -164,7 +164,8 @@ export const start: Module["start"] = async (site, _row, signal) => {
     else if (mode === "retry") site.board({ ...empty, task, again: true, line: "Please try the door again." });
     else if (mode === "play") site.board({ ...empty, task, dot, arrows: p ? guards.arrows(p) : [], keys: look.keys() });
     const seeks = mode === "play" && p;
-    lights.now = seeks ? [...way.show(next(), p), ...guards.lights(p.level, look.on())] : (way.show(null, goose), []);
+    if (!seeks) way.show(null, goose);
+    lights.now = seeks ? [...way.show(next(), p), ...guards.lights(p.level, look.on())] : [];
   };
   show();
   const again = () => {

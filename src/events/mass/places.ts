@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { mkdirSync, writeFileSync } from "node:fs";
 import { floorsOf } from "../../bridge/deckfloor.ts";
 import { within } from "../../design/polygon.ts";

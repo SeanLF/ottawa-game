@@ -1,3 +1,4 @@
+// @ts-nocheck
 // node src/parts/slim.ts FROM TO CENTIMETRES [far | MATERIAL,MATERIAL] : the same model with as few triangles as its shape needs within so many centimetres.
 // "far" may also join faces of different shade and leave out what is smaller than that, for a form that is only seen from far away.
 // With names, only those materials change: seen close by, plain stone gets smears of shade on its larger faces, cast figures do not.

@@ -1,6 +1,10 @@
-import functools, pickle, math, numpy as np, shapely
+import functools
+import pickle
+
+import numpy as np
+import shapely
+from land import CELL, HERE
 from scipy.ndimage import gaussian_filter1d
-from land import HERE, CELL
 
 KIND = {"path": 8, "ride": 9, "rail": 10, "rill": 11, "bed": 12}
 PLAN = (
@@ -137,7 +141,8 @@ def kept():
 
 
 def off(x0, y0, n):
-    import cv2, roads
+    import cv2
+    import roads
 
     _, _, shape, T, _ = kept()
     b = shapely.box(x0 - 6, y0 - 6, x0 + n + 6, y0 + n + 6)

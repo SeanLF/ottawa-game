@@ -1,3 +1,4 @@
+// @ts-nocheck
 /** Strathcona's Folly, Stephen Brathwaite. OSM node 5772089233 (1992),
  * https://www.openstreetmap.org/node/5772089233; City art search/strathconas-folly
  * lists 1995, collection 1992-0012. Place converted with frame.ts/bent.ts.
@@ -8,7 +9,7 @@
  */
 import { frameOf, pen } from "./classic.ts";
 import { standing } from "./standing.ts";
-export const PLACE = [1844.35, 773.63];
+export const PLACE = [1844.35, 773.63] as const;
 const FRAME = frameOf(0, PLACE),
   rect = (a, b, c, d) => [
     [a, b],

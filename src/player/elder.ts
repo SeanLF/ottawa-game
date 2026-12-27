@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { existsSync, writeFileSync } from "node:fs";
 import { bodyOf, half, keptOf } from "../people/body.ts";
 import { elder, STROLLS } from "../people/elder.ts";

@@ -1,6 +1,8 @@
 import base64
-import numpy as np, shapely
+
 import hill
+import numpy as np
+import shapely
 from hill_check import fields, margins, standing
 
 

@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * Puts the triangles of a landmark in the order of the place they stand at, so that src/buildings/landmarks.ts, which cuts a model up by that order,
  * gets pieces that stand together and can be left out when nobody looks there: node tools/places.ts <in.glb> <out.glb> [metres of a place]

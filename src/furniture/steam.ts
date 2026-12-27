@@ -4,7 +4,7 @@ import { me, uni } from "../core/core";
 import { past } from "../old/shader";
 import type { Cover } from "./covers";
 
-export const FEW = 7,
+const FEW = 7,
   NEAR = 30,
   SHARE = 9,
   PUFFS = 5;

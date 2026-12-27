@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { Document, Logger } from "@gltf-transform/core";
 import { EXTMeshoptCompression } from "@gltf-transform/extensions";

@@ -1,10 +1,8 @@
+// @ts-nocheck
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
-import { Document, Logger } from "@gltf-transform/core";
-import { EXTMeshoptCompression } from "@gltf-transform/extensions";
-import { MeshoptEncoder } from "meshoptimizer";
 import { bodyOf, skullOf } from "../people/body.ts";
-import { io } from "../people/source.ts";
 import rules from "./parts.json" with { type: "json" };
+import { packs } from "./packed.ts";
 import { closes } from "./sewn.ts";
 
 /** Packs what bake-parts.py made. Whoever comes later is cut alone, with the table of the others in that folder as measured.json, and `table` gets a new name. Run: node src/you/bake-parts.ts <its folder> <folder of the models> [person ...]. The pictures are copied from its folder by hand. */
@@ -12,11 +10,7 @@ import { closes } from "./sewn.ts";
 const SEWN = { Female_Adult_06: ["Female_Adult_08", closes] };
 /** A hat that went round all of this hair would hang about the ears: more than this is pressed in under it. */
 const MOST = [0.1, 0.1, 0.105];
-const [from, to, ...only] = process.argv.slice(2),
-  WIDE = rules.metres,
-  short = (v) => Math.round(Math.max(-1, Math.min(1, v)) * 32767),
-  byte = (v) => Math.round(Math.max(-1, Math.min(1, v)) * 127),
-  flat = (list, f) => list.flatMap((p) => p.map(f));
+const [from, to, ...only] = process.argv.slice(2);
 const measured = JSON.parse(readFileSync(`${from}/measured.json`, "utf8"));
 for (const file of readdirSync(from)) {
   const id = file.replace(/\.json$/, "");

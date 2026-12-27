@@ -1,8 +1,22 @@
-import contextlib, fcntl, json, math, os, random, signal, sys, urllib.request
+import contextlib
+import fcntl
+import json
+import math
+import os
+import pathlib
+import random
+import signal
+import sys
+import urllib.request
+
 from playwright.sync_api import sync_playwright
 
-BANK = "/Users/sean/Developer/ottawa-workshop/bank/"
-SHELL = "/Users/sean/Library/Caches/ms-playwright/chromium_headless_shell-1259/chrome-headless-shell-mac-arm64/chrome-headless-shell"
+WORKSHOP = pathlib.Path(os.environ.get("OTTAWA_WORKSHOP") or pathlib.Path.home() / "Developer/ottawa-workshop")
+BANK = str(WORKSHOP / "bank") + "/"
+SHELL = str(
+    pathlib.Path.home()
+    / "Library/Caches/ms-playwright/chromium_headless_shell-1259/chrome-headless-shell-mac-arm64/chrome-headless-shell"
+)
 BASE = os.environ.get("PAGE", "http://127.0.0.1:8337")
 LIMIT = 25
 NAMES = ["mackenzie", "rideau", "colonel", "east", "daly", "west"]

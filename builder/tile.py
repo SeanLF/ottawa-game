@@ -1,8 +1,25 @@
-import base64, json, math, os, time, numpy as np, cv2, shapely
+import base64
+import json
+import os
+import time
+
+import bridges
+import bushes
+import clear
+import cv2
+import numpy as np
+import roads
+import shapely
 import soil
-from scipy.ndimage import gaussian_filter, median_filter, maximum_filter
-from land import *
-import bridges, water, shops, things, bushes, clear, roads, trains, yards
+import things
+import trains
+from home import HERE
+from land import CELL, CHUNK, MX, MY, PAD, get, lawns, species, world
+from scipy.ndimage import gaussian_filter, maximum_filter, median_filter
+
+import shops
+import water
+import yards
 from under import taken
 
 f4 = lambda a: base64.b64encode(np.asarray(a, "<f4").tobytes()).decode()
@@ -39,7 +56,7 @@ def build(i, j):
     near = [P[k] for k in T.query(box, predicate="intersects")]
     cell = shapely.box(i * CELL, j * CELL, (i + 1) * CELL, (j + 1) * CELL)
     pond = water.inside(x0, y0, n)
-    away = lambda m: (
+    lambda m: (
         cv2.distanceTransform((~m).astype(np.uint8), cv2.DIST_L2, 5) if m.any() else np.full((n, n), 99.0, np.float32)
     )
     g3 = g2.copy()
@@ -87,7 +104,6 @@ def build(i, j):
         )
         if len(hs) < 8:
             lv = [max(3.2, lev * 3.3)]
-            levels = []
         else:
             HH = HH + GG - base
             hs = np.maximum(HH[core & (HH - GG + base > 2.4)], 2.6)
@@ -102,7 +118,6 @@ def build(i, j):
             lv = [float(np.median(hs[np.abs(hs - l - 0.5) < 2])) for l in lv]
         own += [o] * (o not in own)
         bi = own.index(o)
-        area = p.area
 
         def put(q, z0, z1):
             q = shapely.geometry.polygon.orient(q, 1.0)
@@ -134,8 +149,8 @@ def build(i, j):
             for c in cv2.findContours(k, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)[0]:
                 if len(c) < 8:
                     continue
-                q = shapely.Polygon((c[:, 0] + 0.5) / 4 + [bx, by]).buffer(0).simplify(1.2).intersection(p)
-                for q in getattr(q, "geoms", [q]):
+                cut = shapely.Polygon((c[:, 0] + 0.5) / 4 + [bx, by]).buffer(0).simplify(1.2).intersection(p)
+                for q in getattr(cut, "geoms", [cut]):
                     if q.geom_type == "Polygon" and q.area > 24:
                         put(q, lo, hi)
     solid = raster([p.buffer(1.6) for _, p, _ in near for p in getattr(p.buffer(1.6), "geoms", [p])], x0, y0, n, 1)
@@ -205,7 +220,6 @@ def build(i, j):
                 trees.append([X, Y, g3[r, c], h, h * rng.uniform(0.27, 0.4), 1])
                 have = np.vstack([have, [X, Y]])
     links = []
-    tops = {}
     for l in car:
         if l.length < 40:
             continue
@@ -449,8 +463,6 @@ def air(i, j):
 
 
 if __name__ == "__main__":
-    import sys
-
     for i, j in ((0, 0), (-1, 0), (3, 4)):
         t = time.time()
         d = json.loads(build(i, j))

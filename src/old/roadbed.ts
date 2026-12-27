@@ -5,9 +5,9 @@ export interface Bed {
   /** Metres into a road, below 0 beside it. */ lane: Float32Array /** Metres into a walk. */;
   side: Float32Array;
 }
-export const CELL = 128,
-  FAR = -9,
-  WALK = { from: 0.2, to: 2.9 };
+const CELL = 128;
+export const FAR = -9;
+const WALK = { from: 0.2, to: 2.9 };
 /** Metres into the nearest of some strips, for each point of a picture of `n` by `n` over a block. Further than nine metres off nobody asks. */
 export const inked = (strips: readonly Strip[], x0: number, y0: number, n: number): Float32Array => {
   const out = new Float32Array(n * n).fill(FAR),

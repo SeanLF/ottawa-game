@@ -1,7 +1,12 @@
-import atexit, os, socket, subprocess, time
+import atexit
+import os
+import pathlib
+import socket
+import subprocess
+import time
 
-S = "/Users/sean/Developer/ottawa-workshop"
-LANE = S + "/lanes/furniture"
+WORKSHOP = pathlib.Path(os.environ.get("OTTAWA_WORKSHOP") or pathlib.Path.home() / "Developer/ottawa-workshop")
+LANE = WORKSHOP / "lanes/furniture"
 
 
 def taken(port):
@@ -19,7 +24,7 @@ def start():
     own = [
         subprocess.Popen(
             ["python3", "-m", "http.server", "8342", "--bind", "127.0.0.1"],
-            cwd=f"{S}/lanes/furniture-grow/out/{out}",
+            cwd=str(WORKSHOP / f"lanes/furniture-grow/out/{out}"),
             **quiet,
         ),
         subprocess.Popen(

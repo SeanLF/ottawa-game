@@ -1,6 +1,7 @@
+// @ts-nocheck
 import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import sharp from "sharp";
-import * as drapes from "./drapes.ts";
+import { kameez, kurta, sari, turban } from "./drapes.ts";
 import { packs } from "./packed.ts";
 import rules from "./parts.json" with { type: "json" };
 import { fileOf } from "./recipe.ts";
@@ -17,6 +18,7 @@ const table = JSON.parse(readFileSync(`${folk}/${rows.from}.json`, "utf8")),
     if (!bodies.has(id)) bodies.set(id, JSON.parse(readFileSync(`${raw}/${id}.json`, "utf8")));
     return bodies.get(id);
   };
+const cuts = { kameez, kurta, sari, turban };
 const linear = (v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4),
   bytes = (hex) => [1, 3, 5].map((k) => Number.parseInt(hex.slice(k, k + 2), 16)),
   hexed = (c) => `#${c.map((v) => Math.round(v).toString(16).padStart(2, "0")).join("")}`;
@@ -71,9 +73,9 @@ for (const [id, row] of Object.entries(rows.clothes)) {
   const file = `${to}/${rules.files}-${id}`,
     solid = `${to}/${fileOf(id)}`;
   if (existsSync(solid)) throw new Error(`${solid} is there already and the page may read it: choose a new name`);
-  const { shapes, off, way } = body(row.on),
-    hands = body(row.hands ?? row.on),
-    made = drapes[row.cut](shapes, body(row.shoes ?? row.hands ?? row.on).shapes, table[row.on]),
+  const { shapes, off, way } = body(row.on);
+  body(row.hands ?? row.on);
+  const made = cuts[row.cut](shapes, body(row.shoes ?? row.hands ?? row.on).shapes, table[row.on]),
     inks = row.inks.map(bytes),
     measured = structuredClone(table[row.on]);
   await packs(

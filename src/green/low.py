@@ -1,4 +1,10 @@
-import base64, json, pathlib, subprocess, sys, urllib.request
+import base64
+import json
+import pathlib
+import subprocess
+import sys
+import urllib.request
+
 from playwright.sync_api import sync_playwright
 
 MODELS = [
@@ -73,7 +79,10 @@ def serve(route):
 with sync_playwright() as p:
     b = p.chromium.launch(
         headless=True,
-        executable_path="/Users/sean/Library/Caches/ms-playwright/chromium_headless_shell-1259/chrome-headless-shell-mac-arm64/chrome-headless-shell",
+        executable_path=str(
+            pathlib.Path.home()
+            / "Library/Caches/ms-playwright/chromium_headless_shell-1259/chrome-headless-shell-mac-arm64/chrome-headless-shell"
+        ),
         args=["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"],
     )
     g = b.new_page(viewport={"width": 1800, "height": 1240})
@@ -93,7 +102,7 @@ with sync_playwright() as p:
         for kind in picked or g.evaluate("() => ALL"):
             d = g.evaluate("(k) => bake(k)", kind)
             (raw / f"{kind}.glb").write_bytes(base64.b64decode(d["glb"]))
-            subprocess.run(["node", here / "pack.mjs", raw / f"{kind}.glb", out / f"{kind}.glb"], check=True)
+            subprocess.run(["node", here / "pack.ts", raw / f"{kind}.glb", out / f"{kind}.glb"], check=True)
             for name in () if kind in ("turf", "core") else ("page", "cards"):
                 for part, data in zip(("colour", "bare"), d[name]):
                     (raw / f"{kind}-{name}-{part}.png").write_bytes(base64.b64decode(data))

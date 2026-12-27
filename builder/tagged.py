@@ -1,5 +1,9 @@
-import collections, json, math, osmium, numpy as np, shapely
-from land import HERE, ROOT, local
+import collections
+import json
+
+import numpy as np
+import osmium
+from land import ROOT, local
 
 SRC = str(ROOT / "grow/cache/region/ottawa.osm.pbf")
 KEYS = (

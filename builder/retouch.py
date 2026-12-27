@@ -1,8 +1,13 @@
 """Another wall for some buildings of a piece, without building the region again: the changed pieces become a new edition next to the old one, and a new index names it. python retouch.py <edition> <map number>:<model or glass>..."""
 
-import sys, gzip, json, numpy as np
-from far import OUT
+import gzip
+import json
+import sys
+
+import numpy as np
 from squares import EDGE, GLASS, GLAZED, MODEL, UNIT, flat, link, wall_of
+
+from far import OUT
 
 AT = ("wide", 0, -3)
 SIDE = {"wide": 4096, "near": 2048}

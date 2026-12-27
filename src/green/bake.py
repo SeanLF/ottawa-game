@@ -1,4 +1,9 @@
-import base64, json, pathlib, subprocess, sys
+import base64
+import json
+import pathlib
+import subprocess
+import sys
+
 from playwright.sync_api import sync_playwright
 
 here = pathlib.Path(__file__).resolve().parent
@@ -11,7 +16,10 @@ kinds = (
 with sync_playwright() as p:
     b = p.chromium.launch(
         headless=True,
-        executable_path="/Users/sean/Library/Caches/ms-playwright/chromium_headless_shell-1259/chrome-headless-shell-mac-arm64/chrome-headless-shell",
+        executable_path=str(
+            pathlib.Path.home()
+            / "Library/Caches/ms-playwright/chromium_headless_shell-1259/chrome-headless-shell-mac-arm64/chrome-headless-shell"
+        ),
         args=["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"],
     )
     g = b.new_page(viewport={"width": 1800, "height": 1240})
@@ -29,7 +37,7 @@ with sync_playwright() as p:
     elif mode == "bush":
         d = g.evaluate("() => bush()")
         (raw := pathlib.Path(sys.argv[4]) / "bush.glb").write_bytes(base64.b64decode(d["glb"]))
-        subprocess.run(["node", here / "pack.mjs", raw, out / "bush.glb"], check=True)
+        subprocess.run(["node", here / "pack.ts", raw, out / "bush.glb"], check=True)
         print(d["shape"], d["tris"])
     else:
         raw = pathlib.Path(sys.argv[5])
@@ -102,7 +110,7 @@ with sync_playwright() as p:
                 ["cwebp", "-quiet", "-q", "80", raw / f"{kind}.winter.png", "-o", out / f"{kind}-winter.webp"],
                 check=True,
             )
-            subprocess.run(["node", here / "pack.mjs", raw / f"{kind}.glb", out / f"{kind}.glb"], check=True)
+            subprocess.run(["node", here / "pack.ts", raw / f"{kind}.glb", out / f"{kind}.glb"], check=True)
             shapes[kind] = d["shape"]
             print(kind, d["shape"], d["tris"])
         (out / "shapes.json").write_text(json.dumps(shapes))

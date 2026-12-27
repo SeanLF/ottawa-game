@@ -1,4 +1,5 @@
-/** Cuts the carvings of carvings.mjs out of a grid and writes them as one file: `node src/events/ice/carve.ts <folder> [name ...]`. A changed set gets a new file name, because open pages read the old one. */
+// @ts-nocheck
+/** Cuts the carvings of carvings.ts out of a grid and writes them as one file: `node src/events/ice/carve.ts <folder> [name ...]`. A changed set gets a new file name, because open pages read the old one. */
 import { mkdirSync, statSync } from "node:fs";
 import { Document, Logger, NodeIO } from "@gltf-transform/core";
 import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
@@ -14,7 +15,6 @@ const [out, ...only] = process.argv.slice(2),
   FILE = "carved-1.glb",
   STEP = 0.018,
   BLOCK = 8,
-  MARGIN = 5,
   MOST = 0.7,
   WANT = { near: 16000, far: 2600 },
   GATE = 1.7;

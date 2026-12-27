@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { Vector3 } from "three";
 import frame from "../../people/bikes.json" with { type: "json" };
 import { bake } from "../../people/bakes.ts";

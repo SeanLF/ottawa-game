@@ -1,7 +1,13 @@
-import json, math, pathlib, sys
+import json
+import math
+import os
+import pathlib
+import sys
+
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
+WORKSHOP = pathlib.Path(os.environ.get("OTTAWA_WORKSHOP") or pathlib.Path.home() / "Developer/ottawa-workshop")
 home, out, built, runs = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2]), sys.argv[3], sys.argv[4:]
 views = json.loads((home / "views.json").read_text())["views"]
 z = np.load(home / "flat" / "cams.npz")
@@ -43,7 +49,7 @@ for part, some in (("a", views[:4]), ("b", views[4:])):
             (
                 f"{v['view']}: nobody photographed this view. At ({v['x']}, {v['y']}), {v['beside']} m beside the bicycle's path; nearest photo {v['nearest'][:-4]}",
                 [home / "runs" / r / f"view_{v['view']}.png" for r in runs]
-                + [near(v["nearest"]), pathlib.Path("bank") / f"{built}_{v['view']}.png"],
+                + [near(v["nearest"]), WORKSHOP / "bank" / f"{built}_{v['view']}.png"],
             )
             for v in some
         ],

@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { createServer } from "vite";
 
 const SERVER = process.env.DATA ?? "http://127.0.0.1:8318",

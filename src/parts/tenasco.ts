@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * Seven animals by John Tenasco (Algonquin), 2025, along the walk of Kiweki Point: plates of weathering steel set side by side, each with its own outline, on the ground or on a boulder.
  * Places from OpenStreetMap; outlines traced and sizes estimated from photos by zzptichka of 19 November 2026 (Fotoshi, CC BY 4.0).
@@ -54,7 +55,6 @@ export const beast = (name) => (s, _x, _y, detail) => {
   const { scale, foot, face, rock, plates, gap = 0.075, pairs = [[0, 0]], thick = 0.014 } = shapes[name],
     [px, py, pz, wx, wy] = PLACES[name],
     a = (face * Math.PI) / 180,
-    [c, k] = [Math.cos(a), Math.sin(a)],
     high = rock ? rock.up : 0;
   if (rock)
     boulder(s, [px, py, pz], rock.size, ROCK, detail, {

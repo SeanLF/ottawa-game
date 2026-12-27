@@ -1,3 +1,4 @@
+// @ts-nocheck
 /** Maman, the bronze spider in front of the Gallery: 9.27 m high, eight knotted legs that stand on points, a ribbed body and a sac of pale eggs under it. */
 const add = (a, b, k = 1) => a.map((v, q) => v + b[q] * k),
   cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]],

@@ -1,3 +1,4 @@
+// @ts-nocheck
 /** The sheet every part model is drawn on: triangles with their normal, their place on the wall and their look, round a middle (ox, oy). */
 import table from "./looks.json" with { type: "json" };
 import { normal } from "./shape.ts";

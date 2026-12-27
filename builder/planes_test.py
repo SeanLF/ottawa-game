@@ -1,4 +1,9 @@
-import io, json, unittest, urllib.error, planes
+import io
+import json
+import unittest
+import urllib.error
+
+import planes
 
 HELD = dict(planes.held)
 jet = {

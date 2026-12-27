@@ -1,6 +1,7 @@
+// @ts-nocheck
 /**
  * Rideau Registry, the 21-storey house behind the City Registry Office, opened in November 2026 (Zeidler Architecture and NEUF). No open photo of the finished house was found: this follows the approved drawings in the City's planning file (site plan and views in the planning rationale of November 2021, project description of April 2022), so colours and balconies may differ from what was built. Two wings with a bend between them; three storeys of glass at the foot, where the back third of the old office stands inside.
- * The same frame as registry.mjs: [out, along], metres before the front of the Registry Office and along Nicholas Street towards Daly Avenue.
+ * The same frame as registry.ts: [out, along], metres before the front of the Registry Office and along Nicholas Street towards Daly Avenue.
  */
 import { pen, sidesOf } from "./classic.ts";
 import { letters } from "./extras.ts";

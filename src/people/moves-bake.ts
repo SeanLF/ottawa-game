@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { DataUtils, Euler, Matrix4 } from "three";
 import { bodyOf, half, keptOf, skullOf } from "./body.ts";

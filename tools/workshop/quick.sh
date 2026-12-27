@@ -1,7 +1,8 @@
 #!/bin/sh
 # What is committed on lead goes live when types, every test and one opened page are fine. The very build that was opened is what goes live.
-cd "$(dirname "$0")/.." || exit 1
-W=$PWD
+HERE=$(cd "$(dirname "$0")" && pwd) || exit 1
+W=${OTTAWA_WORKSHOP:-$HOME/Developer/ottawa-workshop}
+cd "$W" || exit 1
 L=${TMPDIR:-/tmp}/quick
 mkdir -p "$L"
 rm -f "$L"/ok-*
@@ -15,7 +16,7 @@ rm -f "$L"/ok-*
   while lsof -nP -tiTCP:8358 -sTCP:LISTEN >/dev/null; do sleep 0.2; done
   (PORT=8358 BACK=http://127.0.0.1:8318 timeout 60 npx vite preview --bypass-lock --outDir "$W/dist-next" >/dev/null 2>&1 &)
   until curl -s -o /dev/null http://127.0.0.1:8358/; do sleep 0.1; done
-  uv run --no-project --offline --python 3.13 --with playwright==1.66.1 python -I "$W/tools/smoke.py" "${1:-today}" >"$L/smoke" 2>&1 && touch "$L/ok-smoke"
+  uv run --no-project --offline --python 3.13 --with playwright==1.66.1 python -I "$HERE/smoke.py" "${1:-today}" >"$L/smoke" 2>&1 && touch "$L/ok-smoke"
 ) &
 wait
 cat "$L/smoke"

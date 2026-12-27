@@ -1,5 +1,8 @@
-import os, re, shutil, sys, tempfile, threading, time
-from functools import partial
+import os
+import re
+import sys
+import threading
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib import error, request
 

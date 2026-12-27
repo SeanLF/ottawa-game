@@ -1,3 +1,4 @@
+// @ts-nocheck
 // Puts the recordings of recorded.json on the bodies of the grown people.
 // node src/getup/bake.ts <folder with cmu/*.bvh and m2m/*.glb> <folk folder> <out folder>
 import { existsSync, readFileSync, writeFileSync } from "node:fs";

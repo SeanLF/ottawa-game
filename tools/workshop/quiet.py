@@ -1,10 +1,17 @@
 """Runs a command while our own heavy runs wait: takes every browser and heavy slot, pauses block builders, lets them go on afterwards (at most five minutes)."""
 
-import fcntl, os, signal, subprocess, sys, time
+import fcntl
+import os
+import pathlib
+import signal
+import subprocess
+import sys
+import time
 
-BANK = "/Users/sean/Developer/ottawa-workshop/bank/"
+WORKSHOP = pathlib.Path(os.environ.get("OTTAWA_WORKSHOP") or pathlib.Path.home() / "Developer/ottawa-workshop")
+BANK = WORKSHOP / "bank"
 held = [
-    open(BANK + n, "w")
+    open(BANK / n, "w")
     for n in ("browser.lock", "browser-2.lock", "browser-3.lock", "browser-lead.lock", "heavy-0.lock", "heavy-1.lock")
 ]
 end = time.time() + 300

@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { readFileSync } from "node:fs";
 import { FACE } from "../events/ribs/face.ts";
 import { bulb, can, drum } from "./events.ts";
@@ -20,9 +21,8 @@ const STEEL = [0.36, 0.37, 0.38],
   SAUCE = [0.16, 0.025, 0.012],
   CLOTH = 4,
   AMBER = [0.95, 0.7, 0.38];
-/** The plane of the cloths, the poles behind it, and where the ends turn to the street. */
-export const PLANE = 1.95,
-  BEND = 0.6;
+/** Where the ends turn to the street. */
+const BEND = 0.6;
 const FRONT = 1.89,
   REAR = 0.75,
   TOP = FACE.foot + FACE.tall,

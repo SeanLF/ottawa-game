@@ -1,3 +1,4 @@
+// @ts-nocheck
 /** What a row in buildings.json can add to the mapped parts: traced boxes, dormers, battlements, panels and masts. */
 import { covers, edges, topAt } from "./shape.ts";
 

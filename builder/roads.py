@@ -1,7 +1,17 @@
-import functools, pickle, math, numpy as np, cv2, shapely, shapely.affinity
-from scipy.ndimage import gaussian_filter1d, maximum_filter1d, median_filter, map_coordinates
-from land import HERE, CELL
-import things, yards, under
+import functools
+import math
+import pickle
+
+import cv2
+import numpy as np
+import shapely
+import shapely.affinity
+import things
+from land import CELL, HERE
+from scipy.ndimage import gaussian_filter1d, map_coordinates, maximum_filter1d, median_filter
+
+import under
+import yards
 
 SCALE, FAR = 32, 3.9
 
@@ -261,8 +271,8 @@ def tracks(i, j, lines, edge, x0, y0, top):
     box = shapely.box(i * CELL, j * CELL, (i + 1) * CELL, (j + 1) * CELL)
     n = edge.shape[0]
     for l, w, kind, high in lines:
-        q = l.intersection(box)
-        for q in getattr(q, "geoms", [q]):
+        cut = l.intersection(box)
+        for q in getattr(cut, "geoms", [cut]):
             if q.geom_type != "LineString" or q.length < 1:
                 continue
             p = np.array(q.segmentize(2.5).coords)

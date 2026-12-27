@@ -1,6 +1,12 @@
-import json, functools, collections, numpy as np, shapely
+import collections
+import functools
+import json
+
+import numpy as np
+import shapely
+from land import CELL, HERE, local
 from scipy.spatial import cKDTree
-from land import HERE, CELL, local
+
 import under
 
 FILE = HERE / "cache/st1_walks34.json"

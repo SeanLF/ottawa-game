@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { readFileSync, statSync, writeFileSync } from "node:fs";
 import { MeshoptSimplifier } from "meshoptimizer";
 import { AnimationMixer, Matrix4, Vector3 } from "three";

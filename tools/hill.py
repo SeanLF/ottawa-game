@@ -1,5 +1,10 @@
-import base64, json, pathlib, re
-import cv2, numpy as np
+import base64
+import json
+import pathlib
+import re
+
+import cv2
+import numpy as np
 from scipy import ndimage as nd
 from scipy.spatial import cKDTree
 from skimage.restoration import inpaint_biharmonic
@@ -33,7 +38,7 @@ def laid(src):
     """The outlines the game lays over the city today: laid.json and the Welcome Centre's own walls."""
     rows = [r for r in json.loads((src / "city/laid.json").read_text()) if "today" in r["styles"]]
     out = [np.array([p[:2] for p in r["polygon"]], float) for r in rows]
-    text = (src / "parts/welcome.mjs").read_text()
+    text = (src / "parts/welcome.ts").read_text()
     walls = [json.loads(re.search(rf"const {side}=(\[\[.*?\]\]);", text).group(1)) for side in ("WEST", "EAST")]
     return out + [np.array([p[:2] for side in walls for p in side], float)]
 

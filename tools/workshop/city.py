@@ -1,12 +1,23 @@
-import sys, json, base64, io, time, math, numpy as np
+import base64
+import io
+import json
+import math
+import os
+import pathlib
+import sys
+
+WORKSHOP = pathlib.Path(os.environ.get("OTTAWA_WORKSHOP") or pathlib.Path.home() / "Developer/ottawa-workshop")
+import time
+
+import numpy as np
 from PIL import Image
-from scipy.spatial import cKDTree
 from scipy.ndimage import distance_transform_edt, median_filter
+from scipy.spatial import cKDTree
 
 t0 = time.time()
 t, photo = sys.argv[1:3]
-ride = json.load(open(f"page/{t}-relief.json"))
-L = np.load("lidar/block.npz")
+ride = json.load(open(WORKSHOP / f"grow/page/{t}-relief.json"))
+L = np.load(WORKSHOP / "lidar/block.npz")
 p = L["p"]
 p = p[(p[:, 3] != 7)]
 G = L["ride"]
@@ -30,7 +41,7 @@ for s in ride["shots"]:
     z = np.asarray(Image.open(io.BytesIO(base64.b64decode(s["z"].split(",")[1])))).astype(float)
     inv = (z[..., 0] * 256 + z[..., 1]) / 65535
     h, w = inv.shape
-    v, u = np.where((inv > 1 / 45))
+    v, u = np.where(inv > 1 / 45)
     k = rng.choice(len(u), 2500)
     u, v = u[k], v[k]
     Z = 1 / inv[v, u]
@@ -127,6 +138,6 @@ json.dump(
         "up": up,
         "air": "data:image/jpeg;base64," + base64.b64encode(open(photo, "rb").read()).decode(),
     },
-    open(f"page/{t}-city.json", "w"),
+    open(WORKSHOP / f"grow/page/{t}-city.json", "w"),
 )
 print(round(time.time() - t0, 1), "s, empty cells filled", round(100 * float(hole.mean()), 1), "%")

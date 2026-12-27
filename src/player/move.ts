@@ -106,8 +106,8 @@ export const vehicles = (Object.keys(table) as Ride[]).filter((r): r is Vehicle 
 /** What stands in the menus and on the wheel: everything he need not take from somebody. */
 export const owned = (id: string): boolean => !(id in rows) || !("found" in rows[id as Ride]);
 export const STEP = 1 / 120,
-  G = 9.81,
-  DAZED = 0.9;
+  G = 9.81;
+const DAZED = 0.9;
 export interface Motion {
   vx: number;
   vy: number;

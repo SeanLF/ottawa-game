@@ -1,6 +1,9 @@
 """sh py.sh landmarks_test.py: every landmark whose outline we have stands with its towers, porticos and roof, and no door lies under its pavement."""
 
-import collections, json, unittest, landmarks as L
+import json
+import unittest
+
+import landmarks as L
 
 ROWS = [
     r

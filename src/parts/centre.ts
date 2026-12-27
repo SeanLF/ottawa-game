@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * The first Centre Block of Parliament, 1866 to 1916, by Thomas Fuller and Chilion Jones, with the Victoria Tower of 1878. It burned on 3 February 1916.
  * It stood where the block of today stands and was as long (472 feet, 143.9 m), so the front of today gives the place and the scale: heights are measured on a photo straight from the front (Topley Studio, 1877 to 1880), the plan on the printed one of 1867 (G. E. Desbarats), colours after a photochrom of about 1900 (Detroit Photographic Company). All in the public domain.
@@ -8,13 +9,13 @@ import { hood, panel, pane, pointed, reveal, spot, storey } from "./gothic.ts";
 
 export const FRAME = frameOf(30.457, [-225.8, 460.5]),
   FOOT = 87;
+const RED = [0.36, 0.125, 0.08],
+  OAK = [0.1, 0.055, 0.03];
 export const RUBBLE = [0.43, 0.37, 0.285],
   TRIM = [0.52, 0.47, 0.385],
-  RED = [0.36, 0.125, 0.08],
   SASH = [0.1, 0.075, 0.055],
   SLATE = [0.125, 0.12, 0.135],
-  IRON = [0.045, 0.045, 0.05],
-  OAK = [0.1, 0.055, 0.03];
+  IRON = [0.045, 0.045, 0.05];
 export const STONE = { look: "masonry:0", tone: RUBBLE, trim: TRIM, red: RED, sash: SASH };
 const DRESSED = "masonry:3",
   square = (h, v0, v1) => [

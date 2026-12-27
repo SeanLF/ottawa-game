@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * The three leaning forms on the Bank of Canada Plaza, 2017, by Perkins+Will. North: the way into the museum, a stone roof on a lit glass front to Bank Street, a mirror with a pattern of triangles to Wellington Street, a planted slope behind. South and east: planted slopes with stone steps.
  * Corners from the laser scan, metres on the map and metres over BASE; materials from photos on Wikimedia Commons (Entrance (34149587394).jpg, Bank of Canada Museum (52306156820).jpg, The Bank of Canada Museum (Ottawa), view from the top.jpg).
@@ -7,7 +8,6 @@ import { frameOf, pen } from "./classic.ts";
 import { cross, unit } from "./sheet.ts";
 import { word } from "./word.ts";
 
-const BASE = 72;
 const GRANITE = [0.19, 0.19, 0.195],
   BLACK = [0.045, 0.045, 0.05],
   FIN = [0.05, 0.036, 0.028],

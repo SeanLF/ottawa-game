@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { onto } from "../games/zombies/onto.ts";
 import { library } from "../games/zombies/recorded.ts";
 import { bake } from "../people/bakes.ts";

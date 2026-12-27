@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { ball, both, box, cut, drum, hoop, limb, plate, set } from "./solid.ts";
 
 /** The carvings of the ice garden, in metres: x along the front, y up from the plinth, z to whoever looks at them. All are drawn for this game after nobody's work. */

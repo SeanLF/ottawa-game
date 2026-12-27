@@ -19,11 +19,11 @@ export interface Curtain {
 /** After LATEST it opens as it is, unless something still arrives every few seconds: then it may take until LAST. A new version is slow the first time, because the browser makes its shaders again. */
 export const NEAR = 250,
   LATEST = 20_000,
-  STALLS = 5000,
   LAST = 45_000,
   REHEARSAL = 2500,
-  SMOOTH = 45,
   STEADY = 4;
+const STALLS = 5000,
+  SMOOTH = 45;
 export const closed = (now: number): Curtain => ({
   phase: "work",
   since: now,

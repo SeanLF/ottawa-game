@@ -1,9 +1,9 @@
 import { hash } from "../green/chance.ts";
 
 /** The file of one 2 km square: how many things each cell of 128 m holds, then where they stand, then what they are, and last how high trees stand in every 8 m, in tenths of a metre. `yards.py` in grow writes it. */
-export const SIDE = 2048,
-  CELL = 128,
-  ACROSS = SIDE / CELL,
+const SIDE = 2048;
+export const CELL = 128;
+const ACROSS = SIDE / CELL,
   FINE = 16,
   GRAIN = 8,
   ROW = SIDE / GRAIN;

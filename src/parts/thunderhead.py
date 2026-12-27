@@ -1,6 +1,9 @@
-"""The shape of Thunderhead (Public City Architecture with Albert McLeod, Shawna Dempsey and Lorri Millan, 2026): a white column, 11 m high, with a cloud cut out of it, after the photos 4476 to 4495 on Wikimedia Commons (CC0). Writes thunderhead.json for make.mjs: points, triangles and the number of the outer ones. usage: uv run --with manifold3d==3.2.1 --with numpy python thunderhead.py"""
+"""The shape of Thunderhead (Public City Architecture with Albert McLeod, Shawna Dempsey and Lorri Millan, 2026): a white column, 11 m high, with a cloud cut out of it, after the photos 4476 to 4495 on Wikimedia Commons (CC0). Writes thunderhead.json for make.ts: points, triangles and the number of the outer ones. usage: uv run --with manifold3d==3.2.1 --with numpy python thunderhead.py"""
 
-import json, math, pathlib
+import json
+import math
+import pathlib
+
 import numpy as np
 from manifold3d import Manifold, OpType
 
@@ -63,7 +66,7 @@ def shape(n, sides, inside):
     p = np.array(m.vert_properties)[:, :3]
     t = np.array(m.tri_verts)
     q = p[t]
-    mid = q.mean(1)
+    q.mean(1)
     flat = np.abs(np.hypot(q[..., 0], q[..., 1]) - R).max(1) < 0.06
     top = (q[..., 2] > H - 0.01).all(1)
     foot = (q[..., 2] < 0.01).all(1)

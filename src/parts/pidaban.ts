@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * Pidaban ("dawn"), the footbridge of 2025 from Major's Hill Park over the way to Alexandra Bridge to Kiweki Point, by Patkau Architects: a slender curved deck of 104 m on a box of steel, with rails of flat bars that lean outwards more and less along the way.
  * Line and width from OpenStreetMap, shapes after photos by zzptichka of 19 November 2026 (Fotoshi, CC BY 4.0) and one from the air by Harleyd613 (Wikimedia Commons, CC BY-SA 4.0). Where its two pairs of legs stand is a guess: clear of the streets below. The drawings by Jay Odjick on them are not shown, because no open photo of them was found.

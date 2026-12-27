@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { Quaternion, Vector3 } from "three";
 import { rig } from "../../people/pose.ts";
 

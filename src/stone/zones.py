@@ -1,10 +1,14 @@
 """Writes zones.json from the map: python zones.py <folder of the city builder>. Districts are boxes along the street grid, squares and public buildings come from the map."""
 
-import json, math, pathlib, sys
+import json
+import math
+import pathlib
+import sys
 
 builder = pathlib.Path(sys.argv[1])
 sys.path.insert(0, str(builder))
-import numpy as np, shapely
+import numpy as np
+import shapely
 
 GRID, FAR = 30, 3400
 c, s = math.cos(math.radians(GRID)), math.sin(math.radians(GRID))

@@ -1,3 +1,4 @@
+// @ts-nocheck
 /** A free wall of stone or concrete: from one place to another, half its thickness, and its top as [metres along, height]. open: up to that length its foot hangs at that height. lean moves the top sideways. */
 export const standing = (d, from, to, half, tops, { open, foot = -2, look = "masonry:3", tone, lean = 0 }) => {
   const l = Math.hypot(to[0] - from[0], to[1] - from[1]),

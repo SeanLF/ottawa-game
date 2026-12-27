@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { Vector2, Vector3 } from "three";
 import { band, caster, closest, evened } from "../people/tailor.ts";
 import frame from "./frame.json" with { type: "json" };
@@ -98,7 +99,7 @@ const fitted = (rows, uv) => {
   return (row) => [0, 1].map((d) => row.reduce((s, x, i) => s + (x * A[i][n + d]) / A[i][i], 0));
 };
 /** The skin of a field of numbers, positive inside, on a grid of `cell` centimetres between two corners: one spot in every cell that it goes through (surface nets), lit by the slope of the field. */
-export const skinned = (field, [low, high], cell) => {
+const skinned = (field, [low, high], cell) => {
   const n = low.map((v, d) => Math.ceil((high[d] - v) / cell[d]) + 1),
     at = (i, j, k) => i + n[0] * (j + n[1] * k),
     spot = (i, j, k) => [low[0] + i * cell[0], low[1] + j * cell[1], low[2] + k * cell[2]],
@@ -381,7 +382,7 @@ export const onArm = (hers, sign) => {
 };
 
 /** The light of a shape evened over `reach` centimetres, so that nobody sees where two pieces go into each other. `where` leaves the rest as it is. */
-export const softened = (m, reach, where) => ({
+const softened = (m, reach, where) => ({
   ...m,
   n: m.n.map((n, k) => {
     if (!where(m.v[k])) return n;

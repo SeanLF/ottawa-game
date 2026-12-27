@@ -94,7 +94,7 @@ test("the ball flies over the net and is hit where a player stands", () => {
     assert.ok(over > 2.6, `over the net at ${over}`);
   }
 });
-const file = new URL("../../../../grow/page/models/far/beaches-1.json", import.meta.url);
+const file = new URL("../../builder/page/models/far/beaches-1.json", import.meta.url);
 let real: Sands | null = null;
 try {
   real = JSON.parse(readFileSync(file, "utf8")) as Sands;

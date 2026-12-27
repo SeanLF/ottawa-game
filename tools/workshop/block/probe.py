@@ -1,12 +1,14 @@
-import json, pathlib, sys
+import pathlib
+import sys
 
-sys.path.insert(0, "tools/block")
-import numpy as np, torch
-from PIL import Image
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import numpy as np
+import torch
 from gentle import Gentle, cap
 from metalsplat import Gaussian2DModel, render_2dgs
 from metalsplat.camera import Camera
 from metalsplat.training import save_image
+from PIL import Image
 
 home, run, wide = pathlib.Path(sys.argv[1]), sys.argv[2], float(sys.argv[3]) if len(sys.argv) > 3 else 0.6
 calm = Gentle()

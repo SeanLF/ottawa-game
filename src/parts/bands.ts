@@ -1,3 +1,4 @@
+// @ts-nocheck
 /** Things drawn along a line: seat walls, rails, stairs, and stones without a straight edge. Lines are [x, y, z] in metres on the map. */
 import { frameOf, pen } from "./classic.ts";
 import { unit } from "./sheet.ts";

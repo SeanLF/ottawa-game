@@ -7,7 +7,7 @@ test("the visitor reaches the closed glazed doors across a paved forecourt", () 
   for (const door of DOORS) {
     assert.ok(door.width > 3);
     assert.equal(door.floor, 81);
-    assert.ok(WALLS.some((r) => inside(r, ...door.position)));
+    assert.ok(WALLS.some((r) => inside(r, door.position[0], door.position[1])));
     assert.ok(Number.isFinite(door.facing));
   }
   assert.deepEqual(DECKS, []);

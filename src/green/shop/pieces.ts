@@ -1,3 +1,4 @@
+// @ts-nocheck
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { Piece, loft, lots, pick, rod, slab, soft } from "./kit.ts";

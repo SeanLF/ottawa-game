@@ -5,11 +5,15 @@ Run it in the folder of the lane: python3 src/old/lumber.py <grow> <osm.json> <m
   osm.json: [id, tags, points in metres of the page] of the streets round the falls. mills.json: SAWMILLS of src/parts/sawmill.ts.
 """
 
-import base64, json, math, random, sys
+import base64
+import json
+import math
+import random
+import sys
 from pathlib import Path
+
 import numpy as np
 from shapely import STRtree, wkt
-from shapely.affinity import rotate, translate
 from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import unary_union
 from shapely.prepared import prep

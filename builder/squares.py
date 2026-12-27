@@ -1,8 +1,16 @@
 """The simple city of the whole region: streets, land, trees and houses as shapes, one small file per 4 km square. The page draws them into maps that travel with him."""
 
-import sys, time, math, json, gzip, pathlib, functools, numpy as np
+import functools
+import gzip
+import json
+import math
+import pathlib
+import time
+
+import numpy as np
 from region import LAND as BOUNDS
-from far import OUT, boxes, kind_of, morton, newest, block
+
+from far import OUT, block, boxes, kind_of, morton, newest
 
 SIDE = 4096
 UNIT = 8
@@ -144,15 +152,16 @@ LAND = {
 
 @functools.cache
 def flat():
-    from pyproj import Transformer
     from land import MX, MY
+    from pyproj import Transformer
 
     to = Transformer.from_crs(4326, 2959, always_xy=True)
     return lambda lon, lat: np.stack(to.transform(lon, lat), -1) - [MX, MY]
 
 
 def shapes(kind, *want):
-    import pyarrow.parquet as pq, shapely
+    import pyarrow.parquet as pq
+    import shapely
 
     t = pq.read_table(REGION / f"{kind}.parquet", columns=["geometry", *want])
     g = shapely.from_wkb(t["geometry"].to_numpy(zero_copy_only=False))
@@ -165,7 +174,8 @@ def pieces(P):
 
 def lines():
     """Every stretch of street, path, rail and stream: x, y, x, y, width, channel, rank."""
-    import pyarrow.parquet as pq, shapely
+    import pyarrow.parquet as pq
+    import shapely
 
     t = pq.read_table(REGION / "way.parquet", columns=["lon", "lat", "tags"]).to_pylist()
     out = []
@@ -305,11 +315,11 @@ def wall_of(c, area, h, own, k):
 
 def homes():
     """Boxes with roofs: centre, long side, short side, turn, foot, top, whole, roof height, kind, number, own block."""
-    import shapely
-    from concurrent.futures import ProcessPoolExecutor
-    from serve import HOMES, CIVIC
-    from land import back
     import urllib.request
+    from concurrent.futures import ProcessPoolExecutor
+
+    import shapely
+    from serve import CIVIC, HOMES
 
     kinds = {
         int(k): v
@@ -555,7 +565,8 @@ def table(h, o, side):
 
 def pieces_of():
     """Two kinds: `wide`, 4 km with land, water, main roads and large houses, for the view; `near`, 2 km with all the rest, for where he is."""
-    import shapely, cv2
+    import cv2
+    import shapely
 
     t = time.time()
     say = lambda *a: print(*a, round(time.time() - t, 1), "s", flush=True)

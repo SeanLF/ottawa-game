@@ -1,3 +1,4 @@
+// @ts-nocheck
 /** The Aberdeen Pavilion of 1898: one long hall of steel and pressed metal under a curved silver roof with a row of windows along its top, a dome on the ridge, a tower on each corner and a front with a door in the middle of all four sides. aberdeen.json says where each measure is from. */
 import place from "./aberdeen.json" with { type: "json" };
 import { frameOf, pen, sidesOf } from "./classic.ts";
@@ -54,13 +55,6 @@ const FRONTS = place.porches.map((p) => {
     long = p.side === "south" || p.side === "north";
   return { ...p, long, w: side(...ends), deep: p.out - (long ? H : L), door: place.door[long ? "long" : "end"] };
 });
-/** Where its doors are: the middle of each on the ground of the city, the way out in degrees, half its width and its height. */
-export const ABERDEEN_DOORS = FRONTS.map(({ side: name, w, door }) => ({
-  side: name,
-  at: FRAME.place([(w.a[0] + w.b[0]) / 2, (w.a[1] + w.b[1]) / 2]).slice(0, 2),
-  out: place.turn + { south: -90, north: 90, east: 0, west: 180 }[name],
-  ...door,
-}));
 
 const moulding = (d, w, u0, u1, z0, z1, out, tone = TRIM) =>
   d.block(w, u0, u1, z0, z1, 0, out, "plaster", tone, { top: out > 0.12, under: out > 0.12 });

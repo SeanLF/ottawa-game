@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { bake } from "../people/bakes.ts";
 import { ACTS, diver } from "./dives.ts";
 

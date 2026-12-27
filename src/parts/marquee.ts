@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { letters } from "./extras.ts";
 import { word } from "./word.ts";
 

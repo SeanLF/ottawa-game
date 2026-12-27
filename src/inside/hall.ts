@@ -174,7 +174,6 @@ export const hall = (
     shown = false,
     gone = false,
     stirred = false,
-    clock = 0,
     standers: Public | null = null,
     /** Those in the shops of its outside. */ fronts: Public | null = null,
     stands: Standing | null = null,
@@ -245,7 +244,7 @@ export const hall = (
   const wait = function* (all: Promise<unknown>[]): Work {
     let left = all.length;
     for (const p of all)
-      p.finally(() => {
+      void p.finally(() => {
         left -= 1;
       });
     for (let k = 0; k < PATIENCE && left; k += 1) yield "wait";
@@ -559,7 +558,6 @@ export const hall = (
       return seen ? plateOf(seen) : room ? `${room}, ${h.name}` : h.name;
     },
     step: (dt, z, pace, outer) => {
-      clock += dt;
       const inn = within(),
         away = Math.min(...plan.doors.map((d) => Math.hypot(d.at[0] - me.x, d.at[1] - me.y))),
         g = coming(dt, me.x, me.y, me.lift, away);

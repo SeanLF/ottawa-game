@@ -1,8 +1,13 @@
-import json, sys, math, os
+import json
+import math
+import os
+import pathlib
 from concurrent.futures import ThreadPoolExecutor
+
 from remotezip import RemoteZip
 
-W = "/Users/sean/Developer/ottawa-workshop/"
+WORKSHOP = pathlib.Path(os.environ.get("OTTAWA_WORKSHOP") or pathlib.Path.home() / "Developer/ottawa-workshop")
+W = str(WORKSHOP) + "/"
 
 
 def far(a, b, lat, lon):

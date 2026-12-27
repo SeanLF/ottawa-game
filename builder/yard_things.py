@@ -1,6 +1,9 @@
 """What stands in streets, parks and gardens of the whole region: one pass over the map file that region.py already has. Points and short lines, in metres, with their tags."""
 
-import json, time, numpy as np
+import json
+import time
+
+import numpy as np
 from region import KEEP, sides
 
 OUT = KEEP / "things.parquet"
@@ -35,7 +38,9 @@ def wanted(tags):
 
 
 def main():
-    import osmium, pyarrow as pa, pyarrow.parquet as pq
+    import osmium
+    import pyarrow as pa
+    import pyarrow.parquet as pq
 
     t = time.time()
     rows = []

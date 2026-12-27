@@ -1,6 +1,12 @@
-import sys, pathlib, time, numpy as np, torch
+import pathlib
+import sys
+import time
+
+import numpy as np
+import torch
 from PIL import Image
-from transformers import SegformerForSemanticSegmentation as S, SegformerImageProcessor as P
+from transformers import SegformerForSemanticSegmentation as S
+from transformers import SegformerImageProcessor as P
 
 src = pathlib.Path(sys.argv[1])
 name = "nvidia/segformer-b5-finetuned-cityscapes-1024-1024"

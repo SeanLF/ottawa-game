@@ -8,7 +8,7 @@ interface Rails extends Raw {
   edges: number[];
   stations: { name: string; under: boolean; platforms: { at: number[]; z: number }[] }[];
 }
-const home = new URL("../../../../grow/", import.meta.url),
+const home = new URL("../../builder/", import.meta.url),
   file = existsSync(new URL("cache/", home))
     ? readdirSync(new URL("cache/", home))
         .filter((f) => /^buses\d+_.*json$/.test(f))

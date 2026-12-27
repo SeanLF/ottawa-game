@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * Memorial to the Victims of Communism, Canada, a Land of Refuge, 2024, by Paul Raff Studio: two bent walls of upright fins with rows of bronze rods, each rod pointing to a place of the sun, and a low slab of stone beside them.
  * Lines of the walls and of the slab from the map, 21 m long and up to 4 m high after canada.ca; the lean of the rods from photos on Wikimedia Commons (Ahunt, CC0). The slab carries no words here: the photos do not show them.

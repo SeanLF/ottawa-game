@@ -63,8 +63,8 @@ export interface How {
   door: { open: number; slow: number; shut: number; need: number };
   ride: { ramp: number; side: number; slowest: number; top: number };
 }
-export const BUS: How = rules,
-  TRAIN: How = rules.train;
+export const TRAIN: How = rules.train;
+const BUS: How = rules;
 
 const seek = (list: ArrayLike<number>, v: number): number => {
   let a = 1,

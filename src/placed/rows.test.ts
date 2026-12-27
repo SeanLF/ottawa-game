@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { dressed, here, levelAt, type Model, postsOf, type Row, spread, unfold } from "./rows.ts";
 

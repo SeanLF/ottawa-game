@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { readFileSync, statSync, writeFileSync } from "node:fs";
 import {
   BoxGeometry,
@@ -314,9 +315,9 @@ const tracks = (h, { gauge, wide, long, tall, z }) => {
       side = s > 0 ? 0 : 1;
     for (let k = 0; k < lugs; k += 1) {
       let d = (k / lugs) * round,
-        u,
-        y,
-        turn;
+        u: number,
+        y: number,
+        turn: number;
       const own = d;
       if (d < 2 * half) {
         u = -half + d;

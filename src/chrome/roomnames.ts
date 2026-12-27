@@ -55,7 +55,7 @@ export const roomNames = (map: Chart, marks: ReadonlySet<string>) => {
     "landmarks",
   );
   words.on(() => {
-    map.getSource<GeoJSONSource>("rooms")?.setData(data());
+    void map.getSource<GeoJSONSource>("rooms")?.setData(data());
   });
   for (const [when, cursor] of [
     ["mouseenter", "pointer"],

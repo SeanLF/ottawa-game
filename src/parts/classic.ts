@@ -1,3 +1,4 @@
+// @ts-nocheck
 /** Fronts of classical stone houses: a basement, storeys between flat pilasters, a cornice with blocks, an attic over it. Everything is drawn in the frame of the house: p is [out, along], and place puts it on the map. */
 import { ShapeUtils, Vector2 } from "three";
 import { lathe } from "./old.ts";

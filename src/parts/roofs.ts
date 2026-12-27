@@ -1,3 +1,4 @@
+// @ts-nocheck
 /** Roofs from OSM2World (MIT). grow/cache/parts/osm2world-core-web.mjs is https://osm2world.org/build/web/0.5.0-SNAPSHOT_2026-02-18/osm2world-core-web.mjs, sha256 7714acd3a2e187af9183b402e9d7874a787342fe235de502b98df76b6a6a59a5. It knows every roof shape of the map; it runs in Node, with a stand-in for the browser's request. Each part gets its number as the colour of its roof, so that the meshes that come back can be told apart. */
 import http from "node:http";
 

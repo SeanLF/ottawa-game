@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * The Lock Office of 1884 at the top of the Ottawa Locks, 3 Canal Lane, by Thomas Fuller: one storey and a half of rough coursed stone under a slate roof, a gable with a great round window towards the canal, a glazed bay to the south, a glazed porch to the north.
  * Outline from the map (OSM way 264165569). Shapes and stones after the photographs of the Canadian Register of Historic Places (1992, 2002), one of 1894 (Topley Studio, public domain) and one on Fotoshi (zzptichka, CC BY-SA 4.0), only looked at.

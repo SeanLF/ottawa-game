@@ -1,10 +1,10 @@
 import argparse
 import collections
 import json
-from pathlib import Path
 import re
 import statistics
 import time
+from pathlib import Path
 
 import page as P
 from playwright.sync_api import sync_playwright

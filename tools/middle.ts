@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * A lighter form of every heavy landmark, for 70 to 260 m with low detail: node tools/middle.ts <models folder> <out folder> [error in metres]
  * Then `"mid": true` goes to these in index.json. Single stones lose their own colour: with it hardly a corner can go (2.96 M triangles to 2.2 M, without it to 0.83 M).

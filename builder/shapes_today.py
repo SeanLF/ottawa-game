@@ -1,6 +1,10 @@
-import numpy as np, shapely
 from importlib import import_module
-from made import *
+
+import numpy as np
+import shapely
+from made import CLOTH, GLASS, GLOW, LEAF, PAINT, STEEL, TINT, WOOD
+from mesh import Mesh
+from solids import about, bars, bent, blocks, ground_light, lathe, paint, put, sawn, skin, slab, tube, unit, varied
 
 BLACK, IRON, ASH, CEDAR, DARKWOOD = "#1c1f20", "#2c3133", "#c39a63", "#b07a4a", "#8a5f3a"
 FLAT = about([1, 0, 0], np.pi / 2)
@@ -162,7 +166,7 @@ def bollard_town():
 
 def hydrant():
     m = Mesh()
-    Y, C = "#e8b21c", "#d9d6cc"
+    Y, _C = "#e8b21c", "#d9d6cc"
     lathe(
         m,
         PAINT,
@@ -238,7 +242,7 @@ def post_box():
     for x in (-0.2, 0.2):
         for z in (-0.2, 0.2):
             slab(m, PAINT, (x - 0.025, 0, z - 0.025), (x + 0.025, 0.18, z + 0.025), "#3a3d3f", 0.004)
-    t = about([1, 0, 0], 0.588)
+    about([1, 0, 0], 0.588)
     slab(m, PAINT, (-0.2, 1.052, 0.158), (0.2, 1.083, 0.262), "#8e1614", 0.006)
     blocks(m, PAINT, (0.34, 0.012, 0.11), [(0, 1.118, 0.197)], "#d8d8d4", 0.004, [about([1, 0, 0], 0.983)])
     slab(m, PAINT, (-0.16, 0.42, 0.249), (0.16, 0.78, 0.258), "#f1f0ea", 0.004)
@@ -387,7 +391,7 @@ def cafe_table():
 
 def cafe_chair():
     m = Mesh()
-    dice = np.random.default_rng(4)
+    np.random.default_rng(4)
     slats(m, 0.4, [(0.452, z, 0.03) for z in (0.16, 0.085, 0.01, -0.065, -0.14)], "#ffffff", TINT, (0.066, 0.016), 4)
     slats(
         m,

@@ -1,4 +1,6 @@
-import json, numpy as np
+import json
+
+import numpy as np
 from land import HERE
 
 d = json.load(open(HERE / "cache/bridges9.json"))["decks"]

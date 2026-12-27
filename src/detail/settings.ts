@@ -11,13 +11,12 @@ const device = navigator as Navigator & {
 export const handheld =
   navigator.maxTouchPoints > 1 &&
   (/Mac|iPhone|iPad|Android/.test(navigator.userAgent) || matchMedia("(hover: none)").matches);
-export const lean = query.has("lean") || (!query.has("whole") && handheld);
 /** A phone has a strong chip and few points to draw; a tablet has many points and, when it is older, little memory. */
 export const phone = handheld && Math.min(screen.width, screen.height) < 500;
 /** Whether the last visit ended by itself. */
 export const fell = watched(handheld);
 /** Memory comes before looks on everything held in a hand: an iPhone 15 Pro crashed with the whole pictures. */
-export const spare = lean;
+export const spare = query.has("lean") || (!query.has("whole") && handheld);
 export const tablet = levels.tablet;
 export const constrained = (): boolean => {
   const connection = device.connection;

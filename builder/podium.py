@@ -1,8 +1,12 @@
 """Mapped parts as the tiers the block builder stacks: one shape per layer of height, so a tower stands on its podium and no wall runs between two parts of one height.
 tile.py asks tiers(number, polygon, lowest level of the scan) and gets [(shape, from, to), ...] or None; None means: take the levels of the laser scan as before."""
 
-import functools, json, shapely, numpy as np
+import functools
+import json
 from pathlib import Path
+
+import numpy as np
+import shapely
 
 RULES = {
     "cover": 0.6,

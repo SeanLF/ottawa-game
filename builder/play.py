@@ -3,8 +3,12 @@
 sh py.sh play.py <out.json>
 """
 
-import json, pathlib, sys
-import numpy as np, shapely
+import json
+import pathlib
+import sys
+
+import numpy as np
+import shapely
 from shapely.geometry import shape
 from squares import flat
 

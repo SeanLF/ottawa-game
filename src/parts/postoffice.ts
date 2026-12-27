@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * The Post Office of Ottawa between Sappers' Bridge and Dufferin Bridge, about 1876 to 1938.
  * Two tall storeys of pale sandstone, a low third one under a mansard roof, a pavilion at every corner, and in the middle the clock under its gable before a curved slate tower. Shapes after photos of 1877 to 1896 (Topley Studio and others, Wikimedia Commons, public domain), only looked at: how many windows stand in the two fronts away from the water, and what the back looked like, is a guess.
@@ -6,7 +7,7 @@
 import { WALL } from "../old/quay.ts";
 import { wallOf } from "./bridges.ts";
 import { frameOf, pen, sidesOf } from "./classic.ts";
-import { pointed, spot, storey } from "./gothic.ts";
+import { spot, storey } from "./gothic.ts";
 import { crest, hip } from "./wings.ts";
 
 const TURN = (Math.atan2(-WALL.way[1], -WALL.way[0]) * 180) / Math.PI,
@@ -18,7 +19,6 @@ const STONE = [0.55, 0.5, 0.395],
   SASH = [0.085, 0.07, 0.055],
   SLATE = [0.115, 0.115, 0.13],
   LEAD = [0.17, 0.165, 0.17],
-  IRON = [0.05, 0.05, 0.055],
   OAK = [0.12, 0.07, 0.04],
   CUT = "masonry:3",
   STYLE = { look: CUT, tone: STONE, trim: TRIM, red: TRIM, sash: SASH };
@@ -115,7 +115,6 @@ const gable = (d, detail) => {
       [-MID, 4],
     ],
     [w] = sidesOf(box),
-    L = MID * 2,
     top = 14.9;
   sidesOf(box).forEach((q) => d.plate(q, 0, q.long, ATTIC, top, 0, CUT, STONE));
   d.belt(box, top - 0.35, top, 0.3, CUT, TRIM);

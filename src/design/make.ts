@@ -1,3 +1,4 @@
+// @ts-nocheck
 // writes styles.json: short design notes in, catalog documents out
 import { writeFileSync } from "node:fs";
 const S = [

@@ -1,4 +1,12 @@
-import sys, json, math, pathlib, numpy as np, pycolmap
+import json
+import os
+import pathlib
+import sys
+
+WORKSHOP = pathlib.Path(os.environ.get("OTTAWA_WORKSHOP") or pathlib.Path.home() / "Developer/ottawa-workshop")
+
+import numpy as np
+import pycolmap
 from pyproj import Transformer
 
 d = pathlib.Path(sys.argv[1])
@@ -13,7 +21,7 @@ G = np.c_[
         [pos[i.name][2] for i in im], [pos[i.name][1] for i in im]
     )
 ]
-mid = np.load("lidar/block.npz")["mid"]
+mid = np.load(WORKSHOP / "lidar/block.npz")["mid"]
 G = G - mid
 ids = list(r.points3D)
 X = np.array([r.points3D[k].xyz for k in ids])

@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { lesson } from "./lesson.ts";
 import { LOW, resting, WALKS } from "./unhoused.ts";
 

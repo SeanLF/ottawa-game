@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * Ādisōke, 555 Albert Street, by Diamond Schmitt and KWC: the library of the city and of the country. Bands of pale limestone and long windows on a warm wooden ground floor, two halves with a joint of glass between them, a storey all of glass on top and over it one timber roof that rises and falls, with grass and solar cells.
  * Outline from the map (OSM way 1271833261), ground from our own data. The form after two pictures of its designers on adisoke.ca, only looked at.

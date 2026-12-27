@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * Royal Canadian Navy Monument, 2012, by Al McWilliams, Joost Bakker and Bruce Haden: a white marble wall like a sail with a gilded ball on its falling edge, on a terrace of pale stone.
  * Place, length and height from the laser scan of 2020, its shape from Royal Canadian Navy Monument sail.jpg on Wikimedia Commons. The mast that belongs to it is not drawn: its place is not in the map or the scan.

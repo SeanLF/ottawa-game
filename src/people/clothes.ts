@@ -150,7 +150,7 @@ const AGED = `if (vGarb > 0.03 && vGarb < 0.1 || vGarb > 0.3 && vGarb < 0.5) {
   diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.41, 0.40, 0.39) * clamp(0.45 + 0.5 * lock, 0.3, 1.5), share);
 }`;
 const AGED_MODEL = "old";
-/** How the hat of this model sits on the brow: 0 a knitted one, 1 one with a brim, 2 a bonnet, 3 the helmet of a skater. As in coats.mjs. */
+/** How the hat of this model sits on the brow: 0 a knitted one, 1 one with a brim, 2 a bonnet, 3 the helmet of a skater. As in coats.ts. */
 export const rimOf = (id: string, model: string): number =>
   model.includes(AGED_MODEL)
     ? (table.olden.people as Record<string, { hat?: string | false } | undefined>)[id]?.hat === "bonnet"

@@ -1,4 +1,5 @@
-import functools, os
+import functools
+
 from rule import (
     F,
     K,
@@ -11,7 +12,6 @@ from rule import (
     high,
     home,
     json,
-    k,
     level,
     mid,
     names,
@@ -24,9 +24,9 @@ from rule import (
     top,
     wide,
     world,
-    w as W,
-    h as H,
 )
+from rule import h as H
+from rule import w as W
 
 FINE, REACH, BEST = 0.04, 32, 5
 out = pathlib.Path(sys.argv[2])

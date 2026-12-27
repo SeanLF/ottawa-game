@@ -1,8 +1,9 @@
+// @ts-nocheck
 import { existsSync, statSync, writeFileSync } from "node:fs";
 import { CylinderGeometry, LatheGeometry, SphereGeometry, TorusGeometry, Vector2 } from "three";
 import { writer } from "../../tools/models/glb.ts";
 import { REINS } from "./driving.ts";
-import { builder, DARK, IRON, KIND, LEATHER, p3, prism, runners, shell } from "./shapes.ts";
+import { builder, IRON, KIND, LEATHER, p3, prism, runners, shell } from "./shapes.ts";
 import { SEAT } from "./sitting.ts";
 import { io } from "./source.ts";
 

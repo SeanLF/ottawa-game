@@ -2,12 +2,20 @@
 A living street is shared, so it is left out, and so is a lane on a bridge, whose deck check.py reads. Paving lies in a lane where the middle of the lane is farther than EDGE from the asphalt and from the edge of the paving. A thing stands in a lane when less than HALF is free between its solid part and the middle of the lane, half the width of a car.
 LIMIT is what was left when guessed paving began to give way to the streets, and may only go down: 126 places and all 20 things lie east of x 2900, where the blocks cannot be built again here, and at the other 65 surveyed paving or a mapped sidewalk runs along a lane."""
 
-import collections, json, math, re, sys, numpy as np, shapely
+import collections
+import json
+import math
+import re
+import sys
+
+import numpy as np
+import shapely
+from land import HERE
+from overlap import lanes
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
-from land import HERE
+
 import drawn
-from overlap import lanes
 
 EDGE = 0.3
 HALF = 1.0

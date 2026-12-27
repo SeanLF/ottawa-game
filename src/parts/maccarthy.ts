@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * Two bronzes by Hamilton MacCarthy, as they stand on Kiweki Point since 2025: Samuel de Champlain of 1915, who holds up his astrolabe, on a low block of granite, and Kichi Zibi Innini, the kneeling scout, who was made for the foot of Champlain and looks over the river.
  * Places from OpenStreetMap, shapes after photos by zzptichka of 19 November 2026 (Fotoshi, CC BY 4.0) and by Michel Rathwell (Wikimedia Commons, CC BY 2.0). The bodies are Microsoft Rocketbox figures (MIT) in the pose of the statues; hats, cloth, hair and what they hold are added here. Sizes are estimates from the photos.

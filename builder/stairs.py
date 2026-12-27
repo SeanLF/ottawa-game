@@ -1,4 +1,8 @@
-import json, functools, numpy as np, shapely
+import functools
+import json
+
+import numpy as np
+import shapely
 from land import HERE, world
 
 RISE, WIDE, STEEP, NEAR, EDGE = 0.16, 2.0, 0.7, 1.5, 0.35
@@ -151,7 +155,8 @@ def rows(ground, deck):
 
 @functools.lru_cache(1)
 def built():
-    import soil, bridges
+    import bridges
+    import soil
 
     B, G, T = bridges.cover()
 

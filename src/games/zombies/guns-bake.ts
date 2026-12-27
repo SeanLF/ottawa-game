@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { existsSync } from "node:fs";
 import { Matrix4, Vector3 } from "three";
 import { io } from "../../people/source.ts";

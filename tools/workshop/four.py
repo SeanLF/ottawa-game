@@ -1,4 +1,5 @@
 import sys
+
 from PIL import Image
 
 o, *f = sys.argv[1:]

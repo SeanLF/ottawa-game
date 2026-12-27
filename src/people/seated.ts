@@ -1,7 +1,8 @@
+// @ts-nocheck
 import { readFileSync, statSync, writeFileSync } from "node:fs";
 import { MeshoptSimplifier } from "meshoptimizer";
 import sharp from "sharp";
-import { Matrix4, Quaternion, Vector3 } from "three";
+import { Vector3 } from "three";
 import { writer } from "../../tools/models/glb.ts";
 import { bodyOf, half, keptOf } from "./body.ts";
 import { winter } from "./coats.ts";

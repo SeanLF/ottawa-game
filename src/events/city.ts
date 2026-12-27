@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { readFileSync } from "node:fs";
 import sharp from "sharp";
 import { withWorks } from "../furniture/works.ts";

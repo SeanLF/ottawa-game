@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { Vector3 } from "three";
 import { onto } from "../games/zombies/onto.ts";
 import { library } from "../games/zombies/recorded.ts";

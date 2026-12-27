@@ -1,6 +1,8 @@
 """Joins a merge conflict in src/shell/fr.json key by key: python3 -I tools/french.py <lane folder>"""
 
-import json, subprocess, sys
+import json
+import subprocess
+import sys
 
 lane, path = sys.argv[1], "src/shell/fr.json"
 base, ours, theirs = (

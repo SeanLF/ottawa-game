@@ -1,6 +1,8 @@
 """Lines for people on skis and on wheels from OpenStreetMap, in our own metres: groomed ski trails (piste:type=nordic with grooming) and paved paths along the canal and the river."""
 
-import json, pathlib
+import json
+import pathlib
+
 import numpy as np
 import osmium
 from region import KEEP, sides

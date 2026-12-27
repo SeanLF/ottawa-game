@@ -1,4 +1,8 @@
-import unittest, numpy as np, shapely
+import unittest
+
+import numpy as np
+import shapely
+
 import through
 
 HOUSE = shapely.box(0, 0, 20, 10)

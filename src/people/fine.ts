@@ -6,7 +6,7 @@ import rules from "./fine.json" with { type: "json" };
 import { EACH, MOVES, WIDE } from "./fine.glsl.ts";
 import { once } from "./once.ts";
 
-/** The fine face of somebody, from bake-fine.mjs: skin with real lids, lips and nose, two eyeballs, and where every corner goes when the face moves. */
+/** The fine face of somebody, from bake-fine.ts: skin with real lids, lips and nose, two eyeballs, and where every corner goes when the face moves. */
 export interface Fine {
   geometry: THREE.BufferGeometry;
   goes: THREE.DataTexture /** The middle of each eyeball and its size, in metres. */;

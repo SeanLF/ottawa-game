@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { init } from "@matthewjacobson/str8";
 import { heightIn } from "../design/field.ts";

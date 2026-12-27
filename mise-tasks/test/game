@@ -2,6 +2,7 @@
 #MISE description="Tests of the page and its servers, against the real city data"
 #MISE depends=["deps"]
 set -euo pipefail
+[ -L builder/cache ] || sh builder/link.sh
 data=${OTTAWA_WORKSHOP:-$HOME/Developer/ottawa-workshop}/grow
 said=$(mktemp)
 port=$(node -e 'const s = require("node:net").createServer().listen(0, "127.0.0.1", () => { console.log(s.address().port); s.close(); })')

@@ -1,6 +1,7 @@
+// @ts-nocheck
 import * as THREE from "three";
 import { loft, lots, pick, Piece, rod, slab, soft } from "./kit.ts";
-import { bay, cushion, goods, jar, leaf, legs, stack } from "./pieces.ts";
+import { cushion, jar, leaf, legs, stack } from "./pieces.ts";
 
 const Q = Math.PI / 2,
   DARK = "#3b2c20",

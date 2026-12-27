@@ -1,6 +1,11 @@
-import sys, pathlib, numpy as np, torch
+import pathlib
+import sys
+
+import numpy as np
+import torch
 from PIL import Image
-from transformers import AutoModelForDepthEstimation as M, AutoImageProcessor as P
+from transformers import AutoImageProcessor as P
+from transformers import AutoModelForDepthEstimation as M
 
 src = pathlib.Path(sys.argv[1])
 name = "depth-anything/Depth-Anything-V2-Large-hf"

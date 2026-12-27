@@ -1,10 +1,16 @@
-import sys, time, json, fcntl, os
+import fcntl
+import os
+import pathlib
+import sys
+import time
+
+WORKSHOP = pathlib.Path(os.environ.get("OTTAWA_WORKSHOP") or pathlib.Path.home() / "Developer/ottawa-workshop")
 
 
 def slot():
     while True:
         for n in ("browser-3.lock", "browser-2.lock", "browser.lock"):
-            f = open("/Users/sean/Developer/ottawa-workshop/bank/" + n, "w")
+            f = open(WORKSHOP / "bank" / n, "w")
             try:
                 fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
                 return f
@@ -14,7 +20,7 @@ def slot():
 
 
 LOCK = slot()
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import served
 
 served.start()
@@ -25,7 +31,10 @@ jobs = [l.strip() for j in jobs for l in (open(j[1:]) if j[0] == "@" else [j]) i
 with sync_playwright() as p:
     b = p.chromium.launch(
         headless=True,
-        executable_path="/Users/sean/Library/Caches/ms-playwright/chromium_headless_shell-1259/chrome-headless-shell-mac-arm64/chrome-headless-shell",
+        executable_path=str(
+            pathlib.Path.home()
+            / "Library/Caches/ms-playwright/chromium_headless_shell-1259/chrome-headless-shell-mac-arm64/chrome-headless-shell"
+        ),
         args=["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"],
     )
     errs = set()
@@ -48,7 +57,7 @@ with sync_playwright() as p:
         except Exception:
             print(n, "slow", g.evaluate("window.lab?lab.tiles.size:-1"))
         g.wait_for_timeout(3500)
-        g.screenshot(path=f"/Users/sean/Developer/ottawa-workshop/bank/{n}.png")
+        g.screenshot(path=str(WORKSHOP / f"bank/{n}.png"))
         print(
             n,
             round(time.time() - t, 1),

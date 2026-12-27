@@ -1,6 +1,14 @@
-import collections, json, math, numpy as np, shapely
+import collections
+import json
+import math
+
+import bridges
+import numpy as np
+import place
+import shapely
 from land import CELL, HERE, world
-import bridges, drawn, place
+
+import drawn
 
 ROUND = 0.34
 BACK = 0.5

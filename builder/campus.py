@@ -1,6 +1,10 @@
 """Buildings of a university or a college: on its ground, or of that class. They never take a shop front. 7 is concrete and brown brick of the sixties, 8 the old brick and stone houses, 9 the glass of the last twenty years."""
 
-import json, functools, numpy as np, shapely
+import functools
+import json
+
+import numpy as np
+import shapely
 from land import HERE, MX, MY, to
 
 CLASSES = {"university", "college"}

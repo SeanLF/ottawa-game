@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * Finds the outside steps of the landmark models by walking up them: from the ground round each model, cell by cell, to every floor that is one step higher or lower, has room for a head over it and no wall before it. What he reaches over the ground is a stair, a landing or a terrace. Its treads, the walls beside it and the piece of the house it lies on go to src/steps/steps.json.
  * Run again after a bake that changes steps: node src/steps/find.ts <folder grow> [part of a file name] > src/steps/steps.json

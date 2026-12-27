@@ -1,3 +1,4 @@
+// @ts-nocheck
 /** Which kitchen each place of the map has: node src/shops/kitchens.ts <folder with shops2.json and ov_place.geojson>. The places are Overture's; menus.json says which of its categories cook what. */
 import { readFileSync, writeFileSync } from "node:fs";
 

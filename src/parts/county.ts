@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * The two county houses at Nicholas Street and Daly Avenue: the Carleton County Court House of 1870 (Robert Surtees), today Arts Court, with the stone hall of the 1980s beside it, and the Carleton County Gaol of 1862 (Henry Horsey), today a hostel. The gaol's wings, cells and gable at the back stand behind their yard walls.
  * Outlines and roof heights are from the laser scan and the map; windows, stones and porches from photos on Wikimedia Commons: Ottawa Arts Court - 01 to 10 and 75 Nicholas Street (Jeangagnon, CC BY-SA 4.0), Arts Court (Dickpenn), Carleton County Gaol (Suwannee.payne, CC BY-SA 3.0), Nicholas Street Gaol (SimonP and Jc128842), and William James Topley's pictures of the 1870s. The chimneys are higher than in the scan, which rounds them off.

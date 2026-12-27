@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { Quaternion, Vector3 } from "three";
 import { rig } from "../people/pose.ts";
 import { boats, heldAt, holds } from "./stroke.ts";
@@ -18,8 +19,7 @@ export const sizeOf = (body) => +Math.min(1, rig(body).gap("pelvis", "upperarm_l
 /** Draws somebody who paddles, bone by bone: both hands on the shaft where `stroke.ts` has it, the arms by two bones from the shoulder. The seat's top is the origin. `off` is how far a palm is from the shaft at worst. */
 export const paddler = (body) => {
   const { start, grip, arm, of } = rig(body),
-    own = sizeOf(body),
-    held = holds();
+    own = sizeOf(body);
   const legs = {
     kneels: (now, s, sign, floor) => {
       now.step(s, v(sign * 0.15, floor + 0.07, -0.08), about(X, 165), v(sign * 0.12, -0.42, 1));

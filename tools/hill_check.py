@@ -1,5 +1,9 @@
-import base64, json, pathlib, sys
-import numpy as np, shapely
+import json
+import pathlib
+import sys
+
+import numpy as np
+import shapely
 from scipy.spatial import cKDTree
 
 sys.path.append(str(pathlib.Path(__file__).parent))

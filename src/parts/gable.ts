@@ -1,5 +1,5 @@
+// @ts-nocheck
 /** Gables that stand on the edge of a roof: a pointed one with its own small roof and white boards, or a round-headed piece of wall that rises above the front. */
-const none = [0, 0, 1e6, 0];
 /** at is the middle on the wall, face the way it looks in degrees, eaves the height where it starts to narrow, back how far its ridge runs into the roof behind it. */
 export const gable = (
   s,

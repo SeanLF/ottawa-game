@@ -1,3 +1,4 @@
+// @ts-nocheck
 /** Thunderhead, the 2SLGBTQI+ National Monument on the river path: a white column with a cloud of mirror tiles cut out of it. The shape comes from thunderhead.py. The healing circle beside it is not drawn. */
 import { readFileSync } from "node:fs";
 import { lathe } from "./old.ts";
@@ -51,7 +52,7 @@ export const thunderhead = (s, x, y, fine) => {
         [6.85, -0.15],
         [7.4, -0.3],
       ]
-    : [[7, -0.1]])
+    : [[7, -0.1]]) {
     lathe(
       s,
       [x, y],
@@ -63,17 +64,18 @@ export const thunderhead = (s, x, y, fine) => {
       0,
       "concrete",
       FLOOR,
-    ),
-      lathe(
-        s,
-        [x, y],
-        [
-          [r, z],
-          [0, z + 0.002],
-        ],
-        sides,
-        0,
-        "concrete",
-        FLOOR,
-      );
+    );
+    lathe(
+      s,
+      [x, y],
+      [
+        [r, z],
+        [0, z + 0.002],
+      ],
+      sides,
+      0,
+      "concrete",
+      FLOOR,
+    );
+  }
 };

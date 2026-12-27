@@ -2,7 +2,10 @@ export const hash = (x: number, y: number) => {
   let a = (x * 0.1031) % 1,
     b = (y * 0.1031) % 1,
     c = a;
-  if (a < 0) (a += 1), (c += 1);
+  if (a < 0) {
+    a += 1;
+    c += 1;
+  }
   if (b < 0) b += 1;
   const d = a * (b + 33.33) + b * (c + 33.33) + c * (a + 33.33);
   a += d;

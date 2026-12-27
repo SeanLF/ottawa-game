@@ -1,4 +1,5 @@
-/** Walls with holes cut into them, drawn with the pen of classic.mjs. A hole is { u0, u1, z0, z1 } on its wall; with rise its head is an arch of that height. */
+// @ts-nocheck
+/** Walls with holes cut into them, drawn with the pen of classic.ts. A hole is { u0, u1, z0, z1 } on its wall; with rise its head is an arch of that height. */
 const place = (w) => (u, e, z) => [w.a[0] + w.way[0] * u + w.n[0] * e, w.a[1] + w.way[1] * u + w.n[1] * e, z];
 /** The head of a hole from left to right, grown outwards by some metres. */
 export const arch = ({ u0, u1, z1, rise = 0 }, grow = 0, steps = 10) => {

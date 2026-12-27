@@ -1,4 +1,4 @@
-/** His walk, his three runs and his turns on the spot, see runs.mjs. Whoever draws him from these rows reads this file. */
+/** His walk, his three runs and his turns on the spot, see runs.ts. Whoever draws him from these rows reads this file. */
 export const MOVES = "me-4";
 export const STEPS = ["walk", "run", "swift", "sprint"] as const;
 type Step = (typeof STEPS)[number];

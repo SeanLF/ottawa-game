@@ -1,4 +1,6 @@
-import unittest, numpy as np
+import unittest
+
+import numpy as np
 from retouch import retouch, seed
 from squares import DECKS, EDGE, GLAZED, HALL, MODEL, UNIT, wall_of
 

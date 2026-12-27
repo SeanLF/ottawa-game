@@ -1,6 +1,11 @@
 """The airport for the planes: runways, the places where they stand, and the way between both along the real taxiways."""
 
-import sys, json, math, pathlib, numpy as np
+import json
+import math
+import pathlib
+import sys
+
+import numpy as np
 
 HERE = pathlib.Path(__file__).resolve().parent
 OUT = HERE / "page/models/far"
@@ -202,7 +207,8 @@ def build():
 
 def cleared(a, half):
     """The map of the trees without the runways, taxiways and aprons: no garden grows where planes roll."""
-    import cv2, shapely
+    import cv2
+    import shapely
     from squares import shapes
 
     R, G = shapes("infrastructure", "subtype", "class")

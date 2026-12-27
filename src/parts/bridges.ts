@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * The two bridges over the canal beside the old Post Office as they stood about 1893: Sappers' Bridge of 1827 with its stone arch and the walk that hangs on iron on its south side, and Dufferin Bridge of 1872 with three flat iron arches between stone piers. Between them the ground is open down to the water; a low round wall closes the corner in the east.
  * Shapes after photos of 1877 to 1896 (Topley Studio and others, Wikimedia Commons, public domain), only looked at. Line, width and the quay between them are in src/old/bridges.json. How long the arches were, how high the parapets and what the iron looked like close by is measured by eye on those photos.
@@ -25,8 +26,8 @@ const today = (x, y) => {
     p + q < 1 ? o + (r - o) * p + (t - o) * q : s + (t - s) * (1 - p) + (r - s) * (1 - q),
   );
 };
-export const ground = (x, y) => dug(x, y, today(x, y));
-export const ROCK = [0.4, 0.365, 0.3],
+const ground = (x, y) => dug(x, y, today(x, y));
+const ROCK = [0.4, 0.365, 0.3],
   DRESSED = [0.5, 0.46, 0.38];
 const IRON = [0.115, 0.125, 0.115],
   PAINT = [0.3, 0.305, 0.28],
@@ -55,7 +56,7 @@ const roadOn = (frame, slope) => (s, left) => {
     z = today(...frame.at(a, clamp(left, -DECK, DECK)));
   return mix(z + 0.04, Math.max(slope(a), z + 0.07), soft(Math.min(a, frame.long - a) / 5));
 };
-export const upper = roadOn(DUFFERIN, (s) =>
+const upper = roadOn(DUFFERIN, (s) =>
     s < 23 ? mix(74.85, 74.2, s / 23) : s < 68 ? mix(74.2, 72.65, (s - 23) / 45) : 72.65 - (s - 68) * 0.018,
   ),
   lower = roadOn(SAPPERS, (s) => 74.3 - s * 0.033);

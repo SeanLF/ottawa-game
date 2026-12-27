@@ -1,3 +1,4 @@
+// @ts-nocheck
 /** Makes map.json, the town of 1893 as his map draws it, from OpenHistoricalMap (CC0): every street, railway, water and house that stood in that year. Run it in web: node src/old/map.ts <ohm.json>, an answer of Overpass with `out tags geom`. */
 import { readFileSync, writeFileSync } from "node:fs";
 

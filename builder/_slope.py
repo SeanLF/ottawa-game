@@ -1,14 +1,20 @@
-import sys, json, base64, glob, numpy as np
+import base64
+import json
+import pathlib
+import sys
 
-sys.path.insert(0, "/Users/sean/Developer/ottawa-workshop/grow")
-from land import *
+import numpy as np
+from home import ROOT
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from land import CHUNK, PAD, heights
 
 bad = []
 n = 0
 for i in range(-3, 4):
     for j in range(-3, 6):
         try:
-            d = json.load(open(f"/Users/sean/Developer/ottawa-workshop/grow/cache/t19_{i}_{j}.json"))
+            d = json.load(open(ROOT / f"grow/cache/t19_{i}_{j}.json"))
         except FileNotFoundError:
             continue
         w = np.frombuffer(base64.b64decode(d["walls"]), "<f4").reshape(-1, 8).copy()

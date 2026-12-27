@@ -1,4 +1,7 @@
-import json, sys, time, urllib.request, urllib.parse
+import json
+import time
+import urllib.parse
+import urllib.request
 
 BOX = "45.395,-75.735,45.448,-75.660"
 Q = f'[out:json][timeout:90];(relation["building"]({BOX});way["building:part"]({BOX});relation["building:part"]({BOX});relation["natural"="water"]({BOX});relation["waterway"="riverbank"]({BOX}););out geom;'

@@ -1,6 +1,12 @@
-import functools, os, sys, time, numpy as np, cv2, shapely
+import os
+import sys
+import time
+
+import cv2
+import numpy as np
+import shapely
+from land import CHUNK, HERE, PAD, heights, world
 from scipy.ndimage import distance_transform_edt, median_filter
-from land import CELL, CHUNK, HERE, PAD, heights, world
 
 VERSION, REACH = 38, 168
 WALL, ROOFED, CALM, SHORE, PIT, NEAR, RIM, BESIDE = 2.2, 1.5, 0.08, 1.3, 25, 15, 17, 4.5
@@ -200,7 +206,12 @@ def opened(spines, G, S, x0, y0):
 
 
 def shape(x0, y0, n):
-    import trains, bridges, roads, water, under
+    import bridges
+    import roads
+    import trains
+
+    import under
+    import water
 
     P, T, *_ = world()
     box = shapely.box(x0, y0, x0 + n, y0 + n)

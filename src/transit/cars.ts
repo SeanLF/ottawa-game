@@ -2,13 +2,15 @@ import kinds from "./kinds.json" with { type: "json" };
 import rules from "./rules.json" with { type: "json" };
 import { type Path, rail, type Spot, spot, TUNNEL } from "./timetable.ts";
 
-export const { cars, each, long, wide, parts } = kinds.train as unknown as {
+const train = kinds.train as unknown as {
   cars: number;
   each: number;
   long: number;
   wide: number;
   parts: [id: string, head: number, tail: number][];
 };
+const { cars, each } = train;
+export const { long, wide, parts } = train;
 const { deep } = rules.train;
 export interface Place {
   id: string;

@@ -9,7 +9,7 @@ import { type Bones, buildFor } from "./fitted.ts";
 import { choices, grown, pure, ready, recipe, settled } from "./recipe.ts";
 
 const WIDE = frame.bones.length * 12,
-  FOLK = new URL("../../../../grow/page/models/folk/", import.meta.url),
+  FOLK = new URL("../../builder/page/models/folk/", import.meta.url),
   here = existsSync(new URL("me-horse.bones", FOLK));
 const halves = (name: string): Uint16Array => {
   const b = readFileSync(new URL(name, FOLK));

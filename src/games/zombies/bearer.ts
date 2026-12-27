@@ -57,7 +57,7 @@ const ONLY: Act = [0, 1, 0, 0],
   /** How far the first finger lies beside the middle one, in metres. */ ASIDE = 0.021,
   /** The man with the rifle was recorded with a light one. */ HARD: Record<string, number> = { long: 1.8 },
   /** How far under the picture the left hand waits, in metres. */ UNDER = 0.6;
-/** His body moves as recorded men did, see moves.mjs. */
+/** His body moves as recorded men did, see moves.ts. */
 export const recorded = async (
   scene: THREE.Scene,
   holds: string,

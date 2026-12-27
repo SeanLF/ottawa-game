@@ -1,8 +1,21 @@
-import base64, collections, functools, io, json, math, re, sys, numpy as np, shapely
-from PIL import Image
+import base64
+import collections
+import functools
+import io
+import json
+import math
+import re
+import sys
+
+import bridges
+import numpy as np
+import shapely
+import signals
 from drives import drives
-import bridges, drawn, signals
-from land import HERE, ROOT, CELL
+from land import CELL, HERE, ROOT
+from PIL import Image
+
+import drawn
 
 BEHIND = 0.4
 VERSION = re.search(r"cache/(s?t\d+)_", (HERE / "tile.py").read_text())[1]

@@ -1,7 +1,13 @@
-import json, pathlib, sys
+import json
+import pathlib
+import sys
 
-sys.path[:0] = ["grow", "tools/block"]
-import cv2, numpy as np, pycolmap, shapely
+HERE = pathlib.Path(__file__).resolve().parent
+sys.path[:0] = [str(HERE.parents[2] / "builder"), str(HERE)]
+import cv2
+import numpy as np
+import pycolmap
+import shapely
 from land import heights, world
 from scipy.ndimage import map_coordinates
 

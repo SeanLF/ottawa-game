@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * Kiweki Point, once Nepean Point, as it opened again in May 2025: the round lookout on timber ribs (Whispering Point), the walk under its rim, the paths and the steps, the long seats. By Patkau Architects and Janet Rosenberg & Studio.
  * Lines from OpenStreetMap laid on the ground of the page (kiweki.py), shapes after photos by zzptichka of 19 November 2026 (Fotoshi, CC BY 4.0) and one from the air by Harleyd613 of 22 July 2024 (Wikimedia Commons, CC BY-SA 4.0). No drawing with heights is public: how high the rim stands over the walk is a guess from the photos.

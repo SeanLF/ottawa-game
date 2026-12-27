@@ -243,8 +243,8 @@ export const floors = (
       }
       if (inn && inn.plan !== plan) {
         plan = inn.plan;
-        map.getSource<GeoJSONSource>("mall")?.setData(drawing(plan, toLngLat));
-        map.getSource<GeoJSONSource>("mall-ground")?.setData(ground(plan));
+        void map.getSource<GeoJSONSource>("mall")?.setData(drawing(plan, toLngLat));
+        void map.getSource<GeoJSONSource>("mall-ground")?.setData(ground(plan));
         show(
           "floors",
           plan.stories.map((s) => s.level),

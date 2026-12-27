@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * Street doors of the three stations of Line 1 below the middle of the city: glazed doors in a pale frame, a dark board with the name, a glass canopy and the red ring that says O-Train. They stand in front of the wall that is there already.
  * Places: OpenStreetMap contributors (ODbL), each named by its node; shapes after photos of the William Street door by zzptichka and of Parliament by rps333 (Fotoshi, CC BY 4.0). Widths are estimates.

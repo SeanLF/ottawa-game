@@ -1,3 +1,4 @@
+// @ts-nocheck
 /** node src/neon/towers.ts [SERVER] : picks the real buildings on which a tower grows, and writes towers.json. The largest upright rectangle inside a footprint carries the tower, from above the lowest roof, so nothing changes for somebody on foot. */
 import { writeFileSync } from "node:fs";
 import look from "./look.json" with { type: "json" };

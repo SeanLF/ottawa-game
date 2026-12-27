@@ -1,4 +1,5 @@
-/** Statues of people in bronze or stone. The bodies come from statues-made.mjs; what they carry is added here in the same space: y up, looks along +z, its left hand at +x. */
+// @ts-nocheck
+/** Statues of people in bronze or stone. The bodies come from statues-made.ts; what they carry is added here in the same space: y up, looks along +z, its left hand at +x. */
 import { existsSync, readFileSync } from "node:fs";
 import { cross, unit } from "./sheet.ts";
 

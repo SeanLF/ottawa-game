@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { readFileSync, writeFileSync } from "node:fs";
 import { Document, NodeIO } from "@gltf-transform/core";
 import { ALL_EXTENSIONS, EXTTextureWebP } from "@gltf-transform/extensions";
@@ -6,7 +7,7 @@ import { MeshoptEncoder, MeshoptSimplifier } from "meshoptimizer";
 import sharp from "sharp";
 
 const [raw, out, from = "pieces"] = process.argv.slice(2),
-  { pieces } = await import(`./${from}.mjs`),
+  { pieces } = await import(`./${from}.ts`),
   index = [],
   credits = [],
   oak = readFileSync(new URL("./oak.webp", import.meta.url));
@@ -71,7 +72,7 @@ for (const [id, piece] of Object.entries(pieces)) {
     title: id.replaceAll("_", " "),
     author: "built for this map by a script",
     licence: "own work",
-    source: `src/green/shop/${from}.mjs`,
+    source: `src/green/shop/${from}.ts`,
   });
   console.log(id, tris, tidy(size).join(" x "), tris > 1500 ? "TOO MANY" : "");
 }

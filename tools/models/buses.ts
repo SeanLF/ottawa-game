@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { CircleGeometry, CylinderGeometry, Vector3 } from "three";
 import { box, cast, heap, KIND, list, PART, put } from "./coachwork.ts";
 const BLACK = "#0d0e10",

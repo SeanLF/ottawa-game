@@ -1,4 +1,7 @@
-import unittest, numpy as np
+import unittest
+
+import numpy as np
+
 import stairs
 
 

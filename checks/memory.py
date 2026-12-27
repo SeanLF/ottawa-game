@@ -1,9 +1,17 @@
 """He stands still for a minute and the page must neither grow nor throw much away: checks/memory.py PORT [market winter].
 WebKit's own log of its collections says how much was made. When that is too much, Chrome names the five largest makers; it counts plain numbers too, so only their order holds."""
 
-import datetime, json, os, re, statistics, subprocess, sys, time
+import datetime
+import json
+import os
+import re
+import statistics
+import subprocess
+import sys
+import time
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
+
 from playwright.sync_api import sync_playwright
 
 HERE, CACHE = Path(__file__).parent, Path.home() / "Library/Caches/ms-playwright"
@@ -124,7 +132,7 @@ def makers(port, name, secs=20):
         profile = c.send("HeapProfiler.stopSampling")["profile"]
         print(
             subprocess.run(
-                ["node", HERE / "makers.mjs"],
+                ["node", HERE / "makers.ts"],
                 input=json.dumps({"profile": profile, "minutes": secs / 60}),
                 capture_output=True,
                 text=True,

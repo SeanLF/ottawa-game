@@ -10,7 +10,7 @@ interface About {
   frames: number;
   acts: Record<"broom", Act>;
 }
-/** His own body in the poses that `poses.mjs` baked, turned to x ahead. */
+/** His own body in the poses that `poses.ts` baked, turned to x ahead. */
 export const flying = async (floor: THREE.IUniform<number>) => {
   const { id, poses, bones, frames, acts }: About = await fetch("/models/folk/me-fly-1.json").then((r) => {
       if (!r.ok) throw new Error(`me-fly-1.json ${r.status}`);

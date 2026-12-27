@@ -1,9 +1,9 @@
+// @ts-nocheck
 /**
  * Tabaret Hall, University of Ottawa, 1905: two wings and a middle with three porticos. Its plan is the map's outline turned by 30 degrees, corrected where the laser scan shows a lower house (the annexes behind); heights from the scan, storeys and stone from photos on Wikimedia Commons (Tabaret Hall - 01 to 06, Jeangagnon, CC BY-SA 4.0; UOttawa-Tabaret Hall-2008-05-05, public domain).
  * Points are [out, along]: metres in front of the main portico, and along the front from the south to the north.
  */
 import { column, cornices, front, frameOf, pen, sidesOf } from "./classic.ts";
-import { cross, unit } from "./sheet.ts";
 
 const STONE = [0.47, 0.425, 0.35],
   BASE = [0.4, 0.395, 0.38],
@@ -518,5 +518,3 @@ export const tabaret = (s, x, y, detail) => {
       }
   }
 };
-/** Where the way in is, for the search and the arrow. */
-const DOOR = [5.5, -1.55];

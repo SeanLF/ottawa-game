@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { mkdirSync, readFileSync } from "node:fs";
 import { Document, NodeIO } from "@gltf-transform/core";
 import { ALL_EXTENSIONS } from "@gltf-transform/extensions";

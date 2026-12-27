@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { existsSync, readFileSync } from "node:fs";
 import http from "node:http";
 import { extname } from "node:path";

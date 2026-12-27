@@ -1,7 +1,7 @@
 import { DataUtils, Matrix4, Quaternion, Vector3 } from "three";
 import type { Jumped, Moved } from "./jumper.ts";
 
-/** What crouch.mjs wrote: a row holds the turns of all bones as seen from the ground, and where his hips are. An act has its first row, how many, pictures a second and metres a second. */
+/** What crouch-bake.ts wrote: a row holds the turns of all bones as seen from the ground, and where his hips are. An act has its first row, how many, pictures a second and metres a second. */
 export interface Sheet {
   wide: number;
   acts: Record<"wait" | "go" | "slide" | "lies" | "creeps", [first: number, count: number, fps: number, speed: number]>;

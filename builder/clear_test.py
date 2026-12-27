@@ -1,5 +1,8 @@
-import unittest, numpy as np, shapely
+import unittest
+
 import clear
+import numpy as np
+import shapely
 
 PATH = clear.join([(shapely.LineString([(0, 0), (100, 0)]), 3.0)])
 

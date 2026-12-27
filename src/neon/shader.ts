@@ -24,16 +24,16 @@ const lightMap = (): THREE.DataTexture => {
 export const glow = lightMap(),
   streetGlow = lightMap();
 /** x, y: the corner of that picture, z: one metre of it, w: how much the lamps of an ordinary street shine on what stands in it, 0 by day and in the neon city, which has its own light. It is a record because three copies a plain number into each material when it is compiled. */
-export const uNeonMap = { value: glow },
-  uNeonBox = { value: { x: 0, y: 0, z: 1 / (WIDE * TEXEL), w: 0 } };
+export const uNeonBox = { value: { x: 0, y: 0, z: 1 / (WIDE * TEXEL), w: 0 } };
+const uNeonMap = { value: glow };
 /** The reflection in the wet ground (see mirror.ts), and one pixel of the picture as a share of it; z: whether there is one. */
 export const pond: { value: THREE.Texture | null } = { value: null },
   pondAt = { value: { x: 0, y: 0, z: 0, w: 0 } };
 /** A ground that the rain makes a mirror: give the material WET as defines and WETTED as uniforms. */
 export const WET = { STANDARD: "", WETGROUND: "" },
   WETTED = { uPond: pond, uPondAt: pondAt };
-export const uNeonEnds = { value: new THREE.Vector2() },
-  uNeonFull = { value: new THREE.Vector4() };
+export const uNeonFull = { value: new THREE.Vector4() };
+const uNeonEnds = { value: new THREE.Vector2() };
 export const neonWaveUniforms = { uFront, uNeon, uNeonEnds, uNeonFull };
 export const uStreetBox = { value: new THREE.Vector4(0, 0, 1 / (WIDE * TEXEL), 0) };
 export const neons = { ...neonWaveUniforms, uNeonMap, uNeonBox, uStreetBox, uStreetMap: { value: streetGlow } };

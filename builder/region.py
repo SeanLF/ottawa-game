@@ -1,6 +1,10 @@
 """Overture for the whole region, once: one file per kind, sorted by place, so that any block reads only what lies around it."""
 
-import sys, time, pathlib, numpy as np
+import pathlib
+import sys
+import time
+
+import numpy as np
 
 KEEP = pathlib.Path(__file__).resolve().parent / "cache/region"
 RELEASE = "2026-12-16.0"
@@ -24,10 +28,13 @@ def fetch(kind):
     f = KEEP / f"{kind}.parquet"
     if f.exists():
         return f
-    import pyarrow as pa, pyarrow.dataset as ds, pyarrow.compute as pc, pyarrow.parquet as pq
+    import pyarrow as pa
+    import pyarrow.compute as pc
+    import pyarrow.dataset as ds
+    import pyarrow.parquet as pq
+    from land import MX, MY
     from overturemaps import core
     from pyproj import Transformer
-    from land import MX, MY
 
     t = time.time()
     b = lambda k: pc.field("bbox", k)
@@ -63,8 +70,8 @@ def fetch(kind):
 
 
 def sides(lon, lat):
-    from pyproj import Transformer
     from land import MX, MY
+    from pyproj import Transformer
 
     x, y = Transformer.from_crs(4326, 2959, always_xy=True).transform(lon, lat)
     return np.asarray(x) - MX, np.asarray(y) - MY
@@ -72,7 +79,9 @@ def sides(lon, lat):
 
 def streets():
     """Roads, paths and rails of OpenStreetMap with their node numbers, and every tagged node on them."""
-    import osmium, pyarrow as pa, pyarrow.parquet as pq
+    import osmium
+    import pyarrow as pa
+    import pyarrow.parquet as pq
 
     t = time.time()
     src = str(KEEP / "ottawa.osm.pbf")
@@ -148,10 +157,10 @@ LAND = (-26624, -24576, 26624, 20480)
 def lidar(kind, step):
     """One lidar surface of the whole region on our own grid, south first, read from the coarse levels of the two files that meet in the west."""
     import rasterio
-    from rasterio.vrt import WarpedVRT
-    from rasterio.transform import from_origin
-    from rasterio.enums import Resampling
     from land import MX, MY
+    from rasterio.enums import Resampling
+    from rasterio.transform import from_origin
+    from rasterio.vrt import WarpedVRT
 
     f = KEEP / f"{kind}{step}.npy"
     t = time.time()

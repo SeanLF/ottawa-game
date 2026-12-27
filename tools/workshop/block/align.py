@@ -1,13 +1,18 @@
-import json, math, pathlib, sys
+import json
+import math
+import pathlib
+import sys
 
-sys.path.insert(0, "grow")
-import numpy as np, pycolmap, shapely
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[3] / "builder"))
+import numpy as np
+import pycolmap
+import shapely
+from land import heights, world
 from PIL import Image
 from scipy.ndimage import map_coordinates
 from scipy.optimize import least_squares
 from scipy.spatial import cKDTree
 from scipy.spatial.transform import Rotation
-from land import heights, world
 
 home, model = pathlib.Path(sys.argv[1]), sys.argv[2]
 r = pycolmap.Reconstruction(home / "sparse" / model)

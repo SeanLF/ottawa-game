@@ -1,3 +1,4 @@
+// @ts-nocheck
 /** The Canadian Museum of Nature: a long castle of 1911 with a tower on every corner and a round back, and the glass lantern of 2010 over its door, that one looks into from the street. nature.json says where each measure is from. */
 import place from "./nature.json" with { type: "json" };
 import { frameOf, pen, sidesOf } from "./classic.ts";

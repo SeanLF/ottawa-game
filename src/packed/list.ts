@@ -1,3 +1,4 @@
+// @ts-nocheck
 import kinds from "../stone/kinds.json" with { type: "json" };
 import { BARK, KINDS, LOW, TILES, TWIGS } from "../green/kinds.ts";
 

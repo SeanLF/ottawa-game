@@ -45,7 +45,7 @@ import { type Leads, type Move, promised, useCan } from "./leads.ts";
 import { Honours } from "./honours";
 import { Music } from "./music";
 import type { Deeds } from "./overlay";
-import { type Inside, Page, Panel } from "./page";
+import { type Inside as InsidePage, Page, Panel } from "./page";
 import { registry, sceneOf } from "./parts";
 import { rove, wayOf } from "./rove.ts";
 import { post } from "./toasts.ts";
@@ -278,7 +278,7 @@ const usual = pages.flatMap(({ slots }) => slots);
 /** "Skates", "Skates and Skis", "Skates, Skis and Dogsled". */
 const listed = (all: string[]): string =>
   all.length < 2 ? all.join("") : `${all.slice(0, -1).join(", ")} and ${all.at(-1)?.toLowerCase()}`;
-const Things = ({ inside, take, visit }: { inside: Inside; take: (s: Slot) => void; visit: Deeds["visit"] }) => {
+const Things = ({ inside, take, visit }: { inside: InsidePage; take: (s: Slot) => void; visit: Deeds["visit"] }) => {
   const quick = useView("quick"),
     mouse = useView("device") === "mouse",
     [at, turnTo] = useState<Slot>(() => usual.find((s) => lit(s) && s.id !== "hands") ?? usual[0]),
@@ -513,7 +513,7 @@ const coded = (way: readonly [number, number]): void => {
         : { title: "Back in its own time", line: "Each city shows only what it has.", symbol: "lock.fill" },
     );
 };
-const Foot = ({ tab, inside, deeds }: { tab: Tab; inside: Inside; deeds: Deeds }) => {
+const Foot = ({ tab, inside, deeds }: { tab: Tab; inside: InsidePage; deeds: Deeds }) => {
   const page = useView("page"),
     pad = useView("device") === "pad",
     leads = leadsOf(tab, page),
@@ -560,7 +560,7 @@ export const stands = (deeds: Deeds, { tab, id }: { tab: Tab; id?: string }): vo
     }),
   );
 };
-const Inside = ({ tab, inside, deeds }: { tab: Tab; inside: Inside; deeds: Deeds }) => {
+const Inside = ({ tab, inside, deeds }: { tab: Tab; inside: InsidePage; deeds: Deeds }) => {
   const go = useCallback(
     (by: number) => deeds.sheet(TABS[(TABS.indexOf(tab) + by + TABS.length) % TABS.length]),
     [tab, deeds],

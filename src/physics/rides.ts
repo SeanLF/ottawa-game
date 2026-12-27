@@ -12,7 +12,7 @@ export interface Hull {
   wide: number;
 }
 /** One ride at one instant in the list that is sent: id, x, y, z, the way it faces as a turn about the vertical, and its speed east and south. */
-export const RIDE_ROW = 7;
+const RIDE_ROW = 7;
 const own = numbers.rides,
   UP = 1e-9;
 interface Ride {

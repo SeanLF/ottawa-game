@@ -1,5 +1,6 @@
+// @ts-nocheck
 /**
- * The Three Watchmen by James Hart (7idansuu), bronze, cast in 2010: shaped as a field of distances after the photos The Three Watchmen - 01 to 04.jpg on Wikimedia Commons, then turned into triangles. usage: node watchmen-made.mjs
+ * The Three Watchmen by James Hart (7idansuu), bronze, cast in 2010: shaped as a field of distances after the photos The Three Watchmen - 01 to 04.jpg on Wikimedia Commons, then turned into triangles. usage: node watchmen-made.ts
  * 14 feet high after the map. One is a metre, z up; a figure looks along +x and the other two are the same, turned by a third.
  */
 import { writeFileSync } from "node:fs";

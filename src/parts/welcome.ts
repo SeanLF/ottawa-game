@@ -1,16 +1,4 @@
-/** Parliament Visitor Welcome Centre (2019), IBI Group / Moriyama & Teshima.
- * Sources (look only; no image textures):
- * https://www.canada.ca/en/public-services-procurement/services/infrastructure-buildings/parliamentary-precinct/projects-in-parliamentary-precinct/west-block-project.html
- * https://library-biblio.parl.ca/sites/Visit/default/en_CA/HOC
- * https://media.arcadis.com/en-gb/projects/north-america/canada/visitor-welcome-centre
- * https://commons.wikimedia.org/wiki/File:Canadian_Parliament_Visitor_Welcome_Centre_on_a_rainy_day.jpg
- * RandomKatze, CC0, 1280 px reference. Sean's post-opening air photo vplan.jpg
- * and game vwc.png supply measured lines and levels, about 1 m accuracy.
- * Door line on the final west-wall segment is Sean's guess, not a survey.
- * Arch proportions, steps, ramp interpolation and lighting intensity are estimates.
- * No construction site, heraldry, flag or photographic texture is reproduced.
- */
-import { ShapeUtils, Vector2 } from "three";
+// @ts-nocheck
 import { inside } from "./shape.ts";
 import { frameOf, pen } from "./classic.ts";
 import { standing } from "./standing.ts";
@@ -76,12 +64,6 @@ const court = [
   [-300.5, 367],
   [-308.6, 364.3],
 ];
-const grid = {
-  x: -338,
-  y: 346,
-  n: 33,
-  z: Array.from({ length: 33 * 33 }, (_, k) => floor(-338 + (k % 33) * 2, 346 + Math.floor(k / 33) * 2)),
-};
 export const DECKS = [];
 export const FREE = Array.from({ length: 17 }, (_, i) =>
   Array.from({ length: 24 }, (_, j) => [-337 + i * 4, 348 + j * 2, 2.7]),
@@ -227,12 +209,6 @@ export const welcome = (s, x, y, fine) => {
     stone,
   );
   // The accessible south-east approach and adjacent low stone wall.
-  const ramp = [
-    [-300.5, 366.1, 82],
-    [-290.5, 348.8, 82.5],
-    [-283.8, 352.6, 82.5],
-    [-294, 370, 81.2],
-  ];
 
   standing(
     d,

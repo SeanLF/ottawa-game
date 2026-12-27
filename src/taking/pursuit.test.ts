@@ -156,8 +156,7 @@ test("he on foot: they stop beside him, an officer gets out, and no car ever tou
   for (const sits of ["foot", "light"] as const) {
     const who = him({ sits, front: 0.3, rear: -0.3, wide: 0.6, heavy: 80 }),
       out: number[] = [];
-    let least = Infinity,
-      runs = 0;
+    let least = Infinity;
     watch(
       who,
       3,
@@ -171,7 +170,6 @@ test("he on foot: they stop beside him, an officer gets out, and no car ever tou
       (t, dt) => {
         const v = sits === "light" && t > 25 ? 7 : 0;
         if (who.x > 1100) return;
-        runs += v * dt;
         who.vx = who.v = who.speed = v;
         who.x += v * dt;
       },

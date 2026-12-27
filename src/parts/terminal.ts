@@ -1,3 +1,4 @@
+// @ts-nocheck
 /** The terminal of Ottawa's airport, measured in the laser scan: long metal roofs over bands of green glass on a pale base. A body runs along the building from u0 to u1; its section goes from the road side to the apron as [metres across, height]. */
 import place from "./airport.json" with { type: "json" };
 import { letters } from "./extras.ts";

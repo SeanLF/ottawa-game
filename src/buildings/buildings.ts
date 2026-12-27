@@ -146,7 +146,10 @@ export const bar = (g: Shell, a: number[], b: number[], w: number, t: number, wh
       .normalize()
       .multiplyScalar((t / 2) * (new THREE.Vector3().crossVectors(side, d).y < 0 ? -1 : 1)),
     len = d.length();
-  if (side.lengthSq() < 1e-6) side.set(w / 2, 0, 0), up.set(0, 0, t / 2);
+  if (side.lengthSq() < 1e-6) {
+    side.set(w / 2, 0, 0);
+    up.set(0, 0, t / 2);
+  }
   const c = (P: THREE.Vector3, s: number, u: number) => {
     const q = P.clone().addScaledVector(side, s).addScaledVector(up, u);
     return [q.x, q.y, q.z];

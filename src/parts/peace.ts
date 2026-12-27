@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * Reconciliation, the Peacekeeping Monument of 1992, by Jack Harman, Richard Henriquez and Cornelia Hahn Oberlander: two walls of pale stone that meet in the west, with a soldier, an observer and a signaller of bronze on them.
  * Places of the walls from the map, heights from the laser scan of 2020, steps, words and figures from photos on Wikimedia Commons (Monumentoemottawa.JPG, Ottawamonumentcanada.jpg, Ottawa Peacekeeping Monument.JPG).

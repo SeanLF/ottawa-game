@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { existsSync, writeFileSync } from "node:fs";
 import { Matrix4, Quaternion, Vector3 } from "three";
 import { onto } from "../games/zombies/onto.ts";

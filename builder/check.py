@@ -1,9 +1,25 @@
-import os, base64, collections, functools, json, multiprocessing, pathlib, re, sys, tempfile, time, numpy as np, cv2, shapely
+import base64
+import collections
+import functools
+import json
+import os
+import pathlib
+import re
+import sys
+import tempfile
+import time
 from concurrent.futures import ProcessPoolExecutor
-from scipy.ndimage import gaussian_filter1d, distance_transform_edt
+
+import bridges
+import cv2
+import numpy as np
+import shapely
+import soil
 from land import CELL, CHUNK, HERE, PAD, heights, world
+from scipy.ndimage import distance_transform_edt, gaussian_filter1d
 from scipy.spatial import cKDTree
-import bridges, soil, water
+
+import water
 
 THICK, PARAPET, FALL, STEP, REACH, HEAD, LEDGE, WALKS = 1.15, 1.6, 2.4, 0.2, 25.0, 2.1, 0.03, 2.5
 DRAWN = (0, 1, 2, 3, 6, 7, 11)
@@ -600,7 +616,8 @@ def crossing(c, line, up, off, which, rule, step=0.1):
 
 
 def cross(c):
-    import walks, drives
+    import drives
+    import walks
 
     out = {}
     raw = json.loads(walks.walks()[0])
@@ -927,7 +944,7 @@ def part(name):
 def look(home=HERE, hands=2, only=None):
     city = City(home, only)
     city.counts = {}
-    city.covered
+    _ = city.covered
     found = {}
     with (
         tempfile.TemporaryDirectory(dir=HERE / "cache", prefix="tmp_check_") as room,

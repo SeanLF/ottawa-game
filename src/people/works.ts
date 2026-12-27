@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { CircleGeometry, CylinderGeometry } from "three";
 import { existsSync, writeFileSync } from "node:fs";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";

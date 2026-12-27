@@ -1,19 +1,27 @@
 """Keeps Sean's own window smooth: closes test slots while it stutters, and lets test browsers give way to it. Opens the slots again when it is smooth or idle."""
 
-import datetime, fcntl, json, os, statistics, subprocess, threading, time
+import datetime
+import fcntl
+import json
+import os
+import pathlib
+import statistics
+import subprocess
+import threading
+import time
 
-home = "/Users/sean/Developer/ottawa-workshop"
+WORKSHOP = pathlib.Path(os.environ.get("OTTAWA_WORKSHOP") or pathlib.Path.home() / "Developer/ottawa-workshop")
 order = ["browser-3", "browser-2"]
 wanted, held, waiting = set(), {}, set()
 say = lambda *words: print(time.strftime("%H:%M:%S"), *words, flush=True)
 
 
 def frames():
-    with open(f"{home}/grow/cache/perf.jsonl", "rb") as f:
+    with open(WORKSHOP / "grow/cache/perf.jsonl", "rb") as f:
         f.seek(0, 2)
         f.seek(max(0, f.tell() - 60000))
         lines = f.read().decode(errors="ignore").splitlines()[1:]
-    now, found = datetime.datetime.now(datetime.timezone.utc), []
+    now, found = datetime.datetime.now(datetime.UTC), []
     for line in lines:
         try:
             d = json.loads(line)
@@ -33,7 +41,7 @@ def frames():
 
 def take(name):
     """Waits in the kernel's own queue: a run that only polls for the slot cannot overtake it."""
-    f = open(f"{home}/bank/{name}.lock", "a")
+    f = open(WORKSHOP / "bank" / f"{name}.lock", "a")
     fcntl.flock(f, fcntl.LOCK_EX)
     waiting.discard(name)
     if name in wanted:

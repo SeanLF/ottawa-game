@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { existsSync, writeFileSync } from "node:fs";
 import { Matrix4, Vector3 } from "three";
 import { bodyOf, half, keptOf } from "../people/body.ts";

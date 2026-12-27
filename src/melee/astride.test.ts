@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { DataUtils, Matrix4, Vector3 } from "three";
 import { astride, type Frame } from "./astride.ts";
 
-const FOLK = new URL("../../../../grow/page/models/folk/", import.meta.url),
+const FOLK = new URL("../../builder/page/models/folk/", import.meta.url),
   here = existsSync(new URL("me-swings-2.json", FOLK)),
   DEG = Math.PI / 180;
 const json = <T>(name: string): T => JSON.parse(readFileSync(new URL(name, FOLK), "utf8")) as T,

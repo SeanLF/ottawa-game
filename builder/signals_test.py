@@ -1,5 +1,12 @@
-import json, os, time, unittest, tempfile, pathlib
-import drawn, frozen, signals
+import os
+import pathlib
+import tempfile
+import unittest
+
+import frozen
+import signals
+
+import drawn
 
 
 class Posts(unittest.TestCase):

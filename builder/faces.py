@@ -1,5 +1,9 @@
-import functools, json, cv2, numpy as np
-from land import *
+import functools
+import json
+
+import cv2
+import numpy as np
+from home import HERE
 
 HOME = HERE / "cache/faces"
 

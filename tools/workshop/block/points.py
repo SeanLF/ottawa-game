@@ -1,7 +1,12 @@
-import json, pathlib, sys
+import json
+import pathlib
+import sys
 
-sys.path[:0] = ["grow", "tools/block"]
-import cv2, numpy as np, pycolmap, shapely
+HERE = pathlib.Path(__file__).resolve().parent
+sys.path[:0] = [str(HERE.parents[2] / "builder"), str(HERE)]
+import cv2
+import numpy as np
+import pycolmap
 from gentle import Gentle
 from rule import F, fronts, ground, level
 

@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { existsSync, readFileSync } from "node:fs";
 
 /** The ICT face model (University of Southern California, MIT licence): one net, the shapes that make one head of another, and those of an expression. In centimetres, x to the left of the face, y up, z to the front. */

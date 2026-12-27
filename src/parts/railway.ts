@@ -1,3 +1,4 @@
+// @ts-nocheck
 /** Ottawa's railway station of 1966: a glass hall under one great roof on trusses of black steel, which reaches over the drive in front and over the first track behind, two low wings of concrete, and the canopies of the platforms with a train. */
 import { penOf } from "./bands.ts";
 import { letters } from "./extras.ts";
@@ -26,9 +27,8 @@ const BLACK = [0.03, 0.033, 0.037],
   SILVER = [0.5, 0.52, 0.53],
   STRIPE = [0.62, 0.42, 0.05],
   DARK = [0.02, 0.026, 0.03],
-  HIGH = 2.6,
   BAND = [2.75, 3.95];
-export const onGround = ([e, n]) => [mx + C * e - S * n, my + S * e + C * n];
+const onGround = ([e, n]) => [mx + C * e - S * n, my + S * e + C * n];
 const p = (e, n, z) => [...onGround([e, n]), z],
   way = (e, n) => [C * e - S * n, S * e + C * n, 0],
   EAST = way(1, 0),

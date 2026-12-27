@@ -1,3 +1,4 @@
+// @ts-nocheck
 /** The animals of the rib crews, each in a square of 200, drawn for this game. */
 const both = (s) => `${s}<g transform="matrix(-1 0 0 1 200 0)">${s}</g>`;
 const line = (d, colour, wide = 6, more = "") =>

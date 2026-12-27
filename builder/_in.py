@@ -1,4 +1,7 @@
-import json, indoor, numpy as np
+import json
+
+import indoor
+import numpy as np
 
 b = json.loads(indoor.indoor())["buildings"][0]
 for l in b["links"]:

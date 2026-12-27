@@ -15,6 +15,7 @@ import {
 import { basename, dirname, join, relative } from "node:path";
 import { creditsOf, open, type Photo } from "./credits.ts";
 import { closure } from "./graph.ts";
+import { makers } from "./makers.ts";
 import { OWN as MADE } from "./own.ts";
 import { privacyPage } from "./privacy.ts";
 import { listOf } from "./repo/tools/assets.ts";
@@ -35,7 +36,8 @@ const HOME = new Set([
   "src/drink/rules.test.ts",
   "src/wild/wild.test.ts",
 ]);
-const LEFT = /\.mjs$|^\.\.|\(missing\)$/;
+const LEFT = /^\.\.|\(missing\)$/;
+const bakes = makers(root);
 mkdirSync(out, { recursive: true });
 for (const f of readdirSync(out)) if (f !== ".git" && f !== "node_modules") rmSync(join(out, f), { recursive: true });
 const write = (to: string, text: string): void => {
@@ -64,10 +66,16 @@ const tests = execFileSync(
   keep = new Set(page);
 for (const t of tests) {
   const more = [...closure(root, [t], page)];
-  if (HOME.has(t) || more.some((f) => LEFT.test(f) || OWN.test(f)) || /grow\/(?:page|cache)|from "vite"/.test(read(t)))
+  if (
+    HOME.has(t) ||
+    more.some((f) => LEFT.test(f) || OWN.test(f) || bakes(f)) ||
+    /(?:grow|builder)\/(?:page|cache)|from "vite"/.test(read(t))
+  )
     skipped.push(t);
   else for (const f of more) keep.add(f);
 }
+const slipped = [...keep].filter((f) => !page.has(f) && bakes(f));
+if (slipped.length) throw new Error(`scripts of the maker would go out: ${slipped.join(", ")}`);
 for (const f of keep)
   if (f.startsWith("src/") && !PICTURE.test(f)) {
     mkdirSync(dirname(join(out, f)), { recursive: true });

@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * Works that stand outside round the National Gallery of Canada, from its collection: One Hundred Foot Line by Roxy Paine (2010, stainless steel, 30.5 m), Black Nest (1989 to 1991) and Water Planet (2001) by Bill Vazan, Nature Will Reclaim You by Nicholas Galanin (2013, engraved limestone, about 3.7 by 5.5 m), Majestic by Michel de Broin (2011).
  * Places from OpenStreetMap, sizes from the Gallery where it gives them, shapes after photos by zzptichka (Fotoshi, CC BY 4.0) and Jeangagnon (Wikimedia Commons, CC BY-SA 4.0). The engraving of Nature Will Reclaim You is not drawn: no open photo shows it closely.

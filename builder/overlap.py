@@ -1,4 +1,9 @@
-import json, sys, collections, numpy as np, shapely
+import collections
+import json
+import sys
+
+import numpy as np
+import shapely
 from scipy.spatial import cKDTree
 
 BODY, STEP = 2.3, 2.0

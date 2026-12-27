@@ -87,7 +87,7 @@ test("the published near and far meshes fit the budgets, carry wheel parts, and 
   const reader = new NodeIO()
     .registerExtensions([EXTMeshoptCompression, KHRMeshQuantization])
     .registerDependencies({ "meshopt.decoder": MeshoptDecoder });
-  const base = new URL("../../../../grow/page/models/rides/", import.meta.url);
+  const base = new URL("../../builder/page/models/rides/", import.meta.url);
   const list: { id: string; file: string; wheels: unknown[]; parts?: (unknown | null)[] }[] = JSON.parse(
     readFileSync(new URL(WORKS_LIST + ".json", base), "utf8"),
   );

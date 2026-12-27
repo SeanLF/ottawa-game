@@ -1,4 +1,6 @@
-import sys, glob
+import glob
+import sys
+
 from PIL import Image
 
 out, *dirs = sys.argv[1:]

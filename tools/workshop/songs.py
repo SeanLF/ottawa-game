@@ -1,9 +1,15 @@
 """Picked songs -> the game: even loudness, m4a, and the list in music.json."""
 
-import json, re, subprocess, unicodedata, os
+import json
+import os
+import pathlib
+import re
+import subprocess
+import unicodedata
 from concurrent.futures import ThreadPoolExecutor as P
 
-W = "/Users/sean/Developer/ottawa-workshop/"
+WORKSHOP = pathlib.Path(os.environ.get("OTTAWA_WORKSHOP") or pathlib.Path.home() / "Developer/ottawa-workshop")
+W = str(WORKSHOP) + "/"
 B = W + "bank/songs2/"
 O = W + "grow/page/models/music/"
 M = W + "lanes/lead/src/sound/music.json"

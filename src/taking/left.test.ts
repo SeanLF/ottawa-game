@@ -62,7 +62,7 @@ test("only a car that waits right behind it in the same lane counts as held up, 
   assert.equal(on({}), 1);
   for (const no of [{ wait: 1 }, { y: 4 }, { x: 8 }, { stuck: false }]) assert.equal(on(no), 0, JSON.stringify(no));
 });
-const RIDES = new URL("../../../../grow/page/models/rides/", import.meta.url),
+const RIDES = new URL("../../builder/page/models/rides/", import.meta.url),
   list = (name: string): { list: { id: string }[] } => ({
     list: JSON.parse(readFileSync(new URL(`${name}.json`, RIDES), "utf8")) as { id: string }[],
   });

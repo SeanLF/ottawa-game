@@ -1,23 +1,28 @@
-import sys, time, shapely, numpy as np
+import sys
+import time
 from concurrent.futures import ProcessPoolExecutor
+
+import numpy as np
+import shapely
 
 
 def one(c):
-    import tile, land
+    import land
+    import tile
 
     t = time.time()
     (land.HERE / f"cache/t33_{c[0]}_{c[1]}.json").unlink(missing_ok=True)
     try:
         tile.build(*c)
         return c, round(time.time() - t, 1), None
-    except Exception as e:
+    except Exception:
         import traceback
 
         return c, 0, traceback.format_exc()[-700:]
 
 
 if __name__ == "__main__":
-    import water, land
+    import water
 
     far = float(sys.argv[1]) if len(sys.argv) > 1 else 900
     cx, cy = (float(v) for v in sys.argv[2:4]) if len(sys.argv) > 3 else (150, 450)

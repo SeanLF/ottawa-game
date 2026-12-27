@@ -1,6 +1,17 @@
-import base64, collections, io, json, re, sys, numpy as np, cv2, shapely, bushes, clear, roads
-from scipy.ndimage import label, center_of_mass
+import base64
+import collections
+import json
+import re
+import sys
+
+import bushes
+import clear
+import cv2
+import numpy as np
+import roads
+import shapely
 from land import CELL, HERE
+from scipy.ndimage import center_of_mass, label
 
 BARE = {
     "pond",

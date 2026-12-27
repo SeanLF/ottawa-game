@@ -33,7 +33,7 @@ import {
 } from "./recipe.ts";
 import sewn from "./sewn.json" with { type: "json" };
 
-const FOLK = process.env.FOLK ?? new URL("../../../../grow/page/models/folk", import.meta.url).pathname,
+const FOLK = process.env.FOLK ?? new URL("../../builder/page/models/folk", import.meta.url).pathname,
   here = existsSync(`${FOLK}/${rows.table}.json`),
   json = <T>(name: string): T => JSON.parse(readFileSync(`${FOLK}/${name}`, "utf8")) as T,
   kept = new Map<string, Promise<Person>>();

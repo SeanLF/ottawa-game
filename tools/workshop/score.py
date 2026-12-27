@@ -1,4 +1,8 @@
-import sys, glob, os, numpy as np
+import glob
+import os
+import sys
+
+import numpy as np
 from PIL import Image
 
 for a in sys.argv[1:]:

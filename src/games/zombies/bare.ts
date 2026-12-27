@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { readFileSync } from "node:fs";
 import { Box3, Matrix4, Vector3 } from "three";
 import { writer } from "../../../tools/models/glb.ts";

@@ -1,9 +1,14 @@
 """Where every court, field, diamond and skatepark is: uv run --with opencv-python-headless --with shapely --with pyproj --with scipy --with pillow python tools/pitches.py <pitch folder> <grow folder> <out>."""
 
-import collections, json, math, pathlib, sys
+import collections
+import json
+import math
+import pathlib
+import sys
 
 sys.dont_write_bytecode = True
-import numpy as np, shapely
+import numpy as np
+import shapely
 from shapely.geometry.polygon import orient
 
 HERE = pathlib.Path(__file__).resolve().parent.parent
@@ -27,8 +32,9 @@ BACKWARDS = [(2837.52, 891.75)]
 def main(pitch, grow, out):
     sys.path.insert(0, str(grow))
     from land import local, rings
-    from courts import photo
+
     import rinks
+    from courts import photo
 
     rinks.TILE = json.loads((grow / "cache/city/tiles.json").read_text())["prefix"]
     look = rinks.look

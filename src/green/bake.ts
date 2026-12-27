@@ -5,6 +5,8 @@ import { mergeGeometries, mergeVertices } from "three/addons/utils/BufferGeometr
 import { FRAMES, KINDS, type Kind, type Shape } from "./kinds";
 
 type Leaf = [number, number, number, number, number, number];
+type Options = Tree["options"];
+type Branch = Parameters<Tree["generateBranch"]>[0];
 interface Twig {
   file: string;
   leaves?: Leaf[];
@@ -22,8 +24,8 @@ interface Recipe {
   cards: number;
   big: number;
   upright?: boolean;
-  edit: (o: any) => void;
-  also?: (o: any) => void;
+  edit: (o: Options) => void;
+  also?: (o: Options) => void;
 }
 
 const assets = "/node_modules/@dgreenheck/ez-tree/src/lib/assets",
@@ -658,12 +660,12 @@ const dress = (leaves: THREE.BufferGeometry, bark: THREE.BufferGeometry, cards: 
 const grow = (kind: Baked) => {
   const how = recipes[kind],
     ends: number[] = [];
-  const one = (edits: ((o: any) => void)[]) => {
-    const tree = new Tree() as any,
+  const one = (edits: ((o: Options) => void)[]) => {
+    const tree = new Tree(),
       branch = tree.generateBranch.bind(tree);
     tree.loadPreset(how.preset);
     for (const edit of edits) edit(tree.options);
-    tree.generateBranch = (b: any) => {
+    tree.generateBranch = (b: Branch) => {
       branch(b);
       ends[b.level] = tree.branches.indices.length;
     };

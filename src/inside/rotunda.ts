@@ -14,7 +14,7 @@ const GREY = (v: number): Tint => [v, v, v],
   RINGS = 12,
   THICK = 0.45;
 /** The arches on one side of it: a wide one between two narrow ones. */
-export const ARCHES = [
+const ARCHES = [
     { off: -2.18, half: 0.62 },
     { off: 0, half: 1.22 },
     { off: 2.18, half: 0.62 },

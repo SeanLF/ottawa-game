@@ -1,11 +1,15 @@
-import base64, json, pathlib, sys
+import base64
+import json
+import pathlib
+
 import numpy as np
 import trimesh
-from folk import matrix, PAGE
+from folk import PAGE, matrix
+from home import ROOT
 
 NAME, SOURCE, OUT = (
     "sled-dog",
-    pathlib.Path(__file__).parents[1] / "lanes/people/.try/dog/husky/husky.gltf",
+    ROOT / "lanes/people/.try/dog/husky/husky.gltf",
     pathlib.Path(__file__).parent / "folk",
 )
 TALL, CLIPS = (
@@ -114,7 +118,7 @@ def grown(src, at, tri, share):
     """A winter coat: thick on neck, back and tail, thin on legs and none on the face."""
     of = lambda *w: share[:, [k for k, n in enumerate(src.names) if n.startswith(w)]].sum(1)
     n = normals(at, tri)
-    tail = of("Tail")
+    of("Tail")
     hair = (
         0.055 * of("Torso", "Back", "Neck1", "Neck2")
         + 0.03 * of("Neck3")
@@ -159,7 +163,7 @@ def lying(src, p):
     N, A = src.names, src.at
     sink = 1.07
     out = {n: (np.eye(3), A[k] - [0, sink, 0]) for k, n in enumerate(N)}
-    tilt = turn(0.05)
+    turn(0.05)
     breath = 0.012 * wave(p * 3)
     for n in N:
         if n.startswith(("Torso", "Back")) and "Leg" not in n and "Shoulder" not in n:
@@ -201,7 +205,7 @@ def lying(src, p):
             (0.2, 0.05, 0.05, 0.05),
         )
         out[f"BackShoulder.{s}"] = (np.eye(3), A[N.index(f"BackShoulder.{s}")] - [0, sink, 0])
-        foot = out[f"IKBackLeg.{s}"]
+        out[f"IKBackLeg.{s}"]
         flat = turn(0)
         out[f"IKBackLeg.{s}"] = (flat, ankle)
         out[f"FFB.{s}"] = (flat, ankle + A[N.index(f"FFB.{s}")] - A[N.index(f"IKBackLeg.{s}")])
@@ -279,7 +283,7 @@ def main():
     for tail, (v, t, p, s) in (("near", near), ("far", low)):
         v = grown(src, v, t, s)
         n, tone = normals(v, t), coloured(src, v, t, p, s)
-        eye, nose = np.isin(p, (3, 4)), p == 1
+        eye, _nose = np.isin(p, (3, 4)), p == 1
         if tail == "near":
             hard = [(eye, None), ((p == 1) & (v[t][:, :, 2].mean(1) > 2.25), [0.035, 0.032, 0.035])]
         else:

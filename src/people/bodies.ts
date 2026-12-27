@@ -554,7 +554,7 @@ const bodies = (
   const fit = (k: number): Promise<void> => {
     if (looks[k]) return Promise.resolve();
     const waiting = dressing.get(k);
-    if (waiting) return waiting;
+    if (waiting !== undefined) return waiting;
     const next = dressed(all[k], k).finally(() => dressing.delete(k));
     dressing.set(k, next);
     return next;

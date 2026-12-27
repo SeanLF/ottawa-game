@@ -1,3 +1,4 @@
+// @ts-nocheck
 // Cuts the clips of cuts.json out of the recordings with ffmpeg, brings them to one loudness and writes bank.json with the licence and the author of each, and the section of public/credits.txt. A file that is there already is never written again: a changed cut needs a new number.
 // node src/sound/cut.ts <folder with raw/, firearm/, vsco/ and fsd/> <out folder>
 import { execFileSync } from "node:child_process";

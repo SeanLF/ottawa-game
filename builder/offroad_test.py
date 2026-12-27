@@ -1,5 +1,5 @@
-import shapely
 import offroad
+import shapely
 
 ROAD = shapely.box(-50, -3, 50, 3)
 NONE = shapely.Point(1e7, 1e7).buffer(0.1)

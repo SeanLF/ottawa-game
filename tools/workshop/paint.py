@@ -1,7 +1,17 @@
-import sys, json, math, time, pathlib, base64, io, numpy as np, torch
-from scipy.ndimage import distance_transform_edt
-from PIL import Image
+import base64
+import io
+import json
+import os
+import pathlib
+import sys
+import time
 
+import numpy as np
+import torch
+from PIL import Image
+from scipy.ndimage import distance_transform_edt
+
+WORKSHOP = pathlib.Path(os.environ.get("OTTAWA_WORKSHOP") or pathlib.Path.home() / "Developer/ottawa-workshop")
 t0 = time.time()
 d = pathlib.Path(sys.argv[1])
 out = sys.argv[2]
@@ -345,8 +355,8 @@ json.dump(
     },
     open(out, "w"),
 )
-Image.fromarray(page).convert("RGB").resize((SZ // 2, len(page) // 2)).save("bank/walls.png")
-Image.fromarray(street).convert("RGB").save("bank/road.png")
+Image.fromarray(page).convert("RGB").resize((SZ // 2, len(page) // 2)).save(WORKSHOP / "bank/walls.png")
+Image.fromarray(street).convert("RGB").save(WORKSHOP / "bank/road.png")
 print(
     f"walls {t1 - t0:.1f} s, road {t2 - t1:.1f} s, whole {time.time() - t0:.1f} s;",
     len(pick),

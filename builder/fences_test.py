@@ -1,6 +1,7 @@
-import json, numpy as np, shapely
-from land import CELL
 import fences
+import numpy as np
+import shapely
+from land import CELL
 
 LINE = ["fence_board", 1.0, 7, 100.0, 20.0, 300.0, 20.0, 300.0, 140.0]
 

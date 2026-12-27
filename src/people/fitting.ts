@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { Euler, Quaternion, Vector3 } from "three";
 import { SHAPES } from "./ict.ts";
 

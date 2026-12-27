@@ -1,7 +1,13 @@
 """Every building within REACH that has mapped parts, in local metres, with what the laser scan measured: sh py.sh parts.py /full/path/out.json"""
 
-import json, math, sys, collections, numpy as np, shapely
-from land import CHUNK, PAD, MX, MY, HERE, to, heights, number
+import collections
+import json
+import math
+import sys
+
+import numpy as np
+import shapely
+from land import CHUNK, HERE, MX, MY, PAD, heights, number, to
 
 REACH = 3000
 ALONE = {

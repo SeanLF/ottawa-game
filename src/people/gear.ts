@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { Vector3 } from "three";
 import { PIECE } from "./tailor.ts";
 

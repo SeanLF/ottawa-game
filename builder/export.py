@@ -1,21 +1,26 @@
-import json, sys, time, os, pathlib, numpy as np
+import json
+import pathlib
+import sys
+import time
 
-W = pathlib.Path("/Users/sean/Developer/ottawa-workshop/source")
+import numpy as np
+from home import ROOT
+
+W = ROOT / "source"
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(W / "unreal/models"))
 import mesh
 
 keep = mesh.write
-import build, town
 from importlib import import_module
 
+import build
+
 sys.path.append(str(pathlib.Path(__file__).parent))
-from land import MX, MY, LAT, LON, KX, KZ, to, heights, CHUNK, PAD
+from land import CHUNK, KX, KZ, LAT, LON, MX, MY, PAD, heights, to
 
 known = {}
-for l in json.loads(
-    pathlib.Path("/Users/sean/Developer/ottawa-workshop/first-site/site/data/landmarks.json").read_text()
-)["landmarks"]:
+for l in json.loads((ROOT / "first-site/site/data/landmarks.json").read_text())["landmarks"]:
     known.setdefault(l["name"], l)
 
 

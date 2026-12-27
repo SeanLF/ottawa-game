@@ -1,9 +1,13 @@
-import base64, pathlib, sys
+import base64
+import os
+import pathlib
+import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from threading import Thread
+
 from playwright.sync_api import sync_playwright
 
-ROOT = pathlib.Path("/Users/sean/Developer/ottawa-workshop")
+WORKSHOP = pathlib.Path(os.environ.get("OTTAWA_WORKSHOP") or pathlib.Path.home() / "Developer/ottawa-workshop")
 source, out = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
 kinds = {
     ".js": "text/javascript",
@@ -21,8 +25,8 @@ class Serve(BaseHTTPRequestHandler):
     def do_GET(self):
         path = self.path.split("?")[0]
         bases = {
-            "/three/": ROOT / "web/node_modules/three" / ("build" if path.startswith("/three/three.") else ""),
-            "/spark/": ROOT / "page/node_modules/@sparkjsdev/spark/dist",
+            "/three/": WORKSHOP / "web/node_modules/three" / ("build" if path.startswith("/three/three.") else ""),
+            "/spark/": WORKSHOP / "page/node_modules/@sparkjsdev/spark/dist",
         }
         base = bases.get(path[:7])
         f = source if path == "/in.ply" else (base / path[7:].lstrip("/")).resolve() if base else None
@@ -45,7 +49,10 @@ Thread(target=home.serve_forever, daemon=True).start()
 with sync_playwright() as p:
     b = p.chromium.launch(
         headless=True,
-        executable_path="/Users/sean/Library/Caches/ms-playwright/chromium_headless_shell-1259/chrome-headless-shell-mac-arm64/chrome-headless-shell",
+        executable_path=str(
+            pathlib.Path.home()
+            / "Library/Caches/ms-playwright/chromium_headless_shell-1259/chrome-headless-shell-mac-arm64/chrome-headless-shell"
+        ),
     )
     g = b.new_page()
     g.on("console", lambda m: print("!", m.text[:300]) if m.type == "error" else None)

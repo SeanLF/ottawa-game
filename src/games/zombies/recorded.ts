@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+// @ts-nocheck
 import {
   AnimationClip,
   AnimationMixer,

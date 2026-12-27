@@ -1,6 +1,17 @@
-import sys, json, math, pathlib, base64, io, time, numpy as np, pycolmap
+import base64
+import io
+import json
+import math
+import os
+import pathlib
+import sys
+import time
+
+import numpy as np
+import pycolmap
 from PIL import Image, ImageFilter
 
+WORKSHOP = pathlib.Path(os.environ.get("OTTAWA_WORKSHOP") or pathlib.Path.home() / "Developer/ottawa-workshop")
 t, flat = sys.argv[1:3]
 t0 = time.time()
 d = pathlib.Path(t)
@@ -75,7 +86,8 @@ for n, i in enumerate(im):
         }
     )
 json.dump(
-    {"f": f, "cx": cx, "cy": cy, "w": w, "h": h, "gw": gw, "gh": gh, "shots": out}, open(f"page/{t}-relief.json", "w")
+    {"f": f, "cx": cx, "cy": cy, "w": w, "h": h, "gw": gw, "gh": gh, "shots": out},
+    open(WORKSHOP / f"grow/page/{t}-relief.json", "w"),
 )
 print(
     t,

@@ -1,5 +1,8 @@
-import unittest, json, shapely, sources
-from land import local
+import json
+import unittest
+
+import shapely
+import sources
 
 HOME = (0, 0)
 OUT = (121, 24)

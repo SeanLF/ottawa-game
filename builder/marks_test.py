@@ -1,4 +1,8 @@
-import unittest, numpy as np, shapely, marks
+import unittest
+
+import marks
+import numpy as np
+import shapely
 
 
 def street(x, way, n=40):

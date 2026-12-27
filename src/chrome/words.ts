@@ -1,3 +1,4 @@
+// @ts-nocheck
 // Writes the words the keyboard on the screen suggests. node src/chrome/words.ts <folder with subtlex-word-frequencies and cuss> <out>
 import { readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";

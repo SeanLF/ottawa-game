@@ -1,4 +1,8 @@
-import unittest, random, shapely, podium
+import random
+import unittest
+
+import podium
+import shapely
 
 
 def part(x0, y0, x1, y1, high, **more):

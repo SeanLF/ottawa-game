@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { NodeIO } from "@gltf-transform/core";

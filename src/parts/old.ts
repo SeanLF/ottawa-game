@@ -1,4 +1,5 @@
-/** The old landmarks: towers with their tops, porticos, buttresses, chimneys and copings, after the builder of the earlier game (site/js/render/landmarks/parts.js), on the sheet of make.mjs. Heights count from the ground round the house. */
+// @ts-nocheck
+/** The old landmarks: towers with their tops, porticos, buttresses, chimneys and copings, after the builder of the earlier game (site/js/render/landmarks/parts.js), on the sheet of make.ts. Heights count from the ground round the house. */
 import { ends, gable } from "./gable.ts";
 import styles from "./styles.json" with { type: "json" };
 

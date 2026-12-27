@@ -1,6 +1,9 @@
 """What lies around a place, for the whole region: whole features, never cut, with their own ids. The files come from region.py."""
 
-import collections, functools, pathlib, numpy as np
+import functools
+import pathlib
+
+import numpy as np
 
 KEEP = pathlib.Path(__file__).resolve().parent / "cache/region"
 BLOCK, SIDE = 128, 16

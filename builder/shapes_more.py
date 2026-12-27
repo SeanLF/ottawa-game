@@ -1,7 +1,9 @@
-import numpy as np, shapely
-from made import *
-from made import _mesh
-from shapes_today import BLACK, IRON, ASH, CEDAR, DARKWOOD, FLAT, slats, bolts, planter
+import numpy as np
+import shapely
+from made import CLOTH, GLASS, GLOW, PAINT, PRINT, TINT, WOOD, _mesh
+from mesh import Mesh
+from shapes_today import ASH, CEDAR, DARKWOOD, FLAT, IRON
+from solids import about, bars, bent, blocks, lathe, paint, sawn, skin, slab, tube, unit, varied
 
 GALV = "#8d9496"
 
@@ -351,7 +353,7 @@ def art_bust():
 def plaque():
     m = Mesh()
     slab(m, "concrete", (-0.42, 0, -0.26), (0.42, 0.5, 0.26), "#a39c90", 0.03)
-    t = about([1, 0, 0], 0.0)
+    about([1, 0, 0], 0.0)
     blocks(m, PAINT, (0.62, 0.015, 0.38), [(0, 0.515, 0)], "#6d5532", 0.004)
     lettered(m, 0.58, 0.0905, (0, 0.5235, 0), about([1, 0, 0], -np.pi / 2))
     return m
@@ -624,7 +626,7 @@ def lamp_cobra():
 
 def lamp_wood():
     m = Mesh()
-    dice = np.random.default_rng(3)
+    np.random.default_rng(3)
     lathe(m, WOOD, [(0.13, 0), (0.12, 3), (0.1, 8.6), (0.0005, 8.62)], "#6f5c48", 14)
     tube(m, PAINT, bent([(0, 7.3, 0.1), (0, 7.7, 0.6), (0, 7.85, 1.7)], 6), 0.026, "#8b9193", 10)
     slab(m, PAINT, (-0.11, 7.79, 1.65), (0.11, 7.9, 2.2), "#8b9193", 0.035)

@@ -120,7 +120,7 @@ export const street = ({ outdoors, renderer, camera, view, blocks, height, taken
   sun.position.set(0.35, 1, 0.25);
   const wait = function* (all: Promise<unknown>): Work {
     let left = true;
-    all.finally(() => {
+    void all.finally(() => {
       left = false;
     });
     for (let k = 0; k < PATIENCE && left; k += 1) yield "wait";

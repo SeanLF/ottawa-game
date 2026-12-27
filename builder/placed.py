@@ -1,9 +1,14 @@
-import sys, json, glob, math, pathlib
+import json
+import math
+import pathlib
+import sys
+
+from home import ROOT
 
 sys.dont_write_bytecode = True
-from land import to, LAT, LON, KX, KZ, MX, MY
+from land import KX, KZ, LAT, LON, MX, MY, to
 
-GAME = pathlib.Path("/Users/sean/Developer/ottawa-workshop/source/build/unreal/places")
+GAME = ROOT / "source/build/unreal/places"
 BEND = -0.00868
 
 
@@ -68,8 +73,11 @@ for mesh, x, y, turn, size in rows("hill"):
         add("hill_rail_short" if mesh.endswith("short") else "hill_rail", x, y, turn, size, "today")
     if mesh.startswith("fence_hill_wall_") and mesh != "fence_hill_wall_short":
         add("hill_green", x, y, turn, size, "solarpunk")
-import base64, re, numpy as np
+import base64
+import re
 from functools import cache
+
+import numpy as np
 
 HERE = pathlib.Path(__file__).parent
 newest = {}

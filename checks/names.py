@@ -1,7 +1,17 @@
-import json, os, socket, subprocess, sys, tempfile, time, urllib.error, urllib.request
+import json
+import os
+import pathlib
+import socket
+import subprocess
+import sys
+import tempfile
+import time
+import urllib.error
+import urllib.request
+
 from playwright.sync_api import sync_playwright
 
-WEBKIT = "/Users/sean/Library/Caches/ms-playwright/webkit-2405/pw_run.sh"
+WEBKIT = str(pathlib.Path.home() / "Library/Caches/ms-playwright/webkit-2405/pw_run.sh")
 
 
 def free():

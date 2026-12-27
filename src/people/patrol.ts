@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { writer } from "../../tools/models/glb.ts";

@@ -1,6 +1,14 @@
-import collections, json, sys, numpy as np, shapely
-from land import HERE, CELL, world
-import bridges, drawn, place
+import collections
+import json
+import sys
+
+import bridges
+import numpy as np
+import place
+import shapely
+from land import CELL, HERE, world
+
+import drawn
 
 LIMIT = {"road": -0.45, "pave": 0.3, "wet": -0.2}
 WALK = 0.65

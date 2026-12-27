@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { recipe } from "../you/recipe.ts";
 import table from "./stored.json" with { type: "json" };
-import { type Bundle, cloakroom, HERE, MOST, pack, read, type Store, TRAVELS, unpack } from "./hand.ts";
+import { type Bundle, cloakroom, HERE, MOST, pack, read, type Store, unpack } from "./hand.ts";
 
 const me: Bundle["me"] = { x: 10.4, y: 7.8, look: -2.6, tilt: 0.1, lift: 0, dream: 1, indoors: null };
 const cupboard = (all: Record<string, string> = {}): Store & { all: Map<string, string> } => {

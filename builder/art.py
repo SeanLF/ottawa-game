@@ -1,10 +1,17 @@
 """Every artwork, monument and memorial of the map within 3 km: name, artist, place, kind, height, whether it stands in our city, and where each fact is from. Height: from the map if it says one, else the laser scan of 2020 within a metre of the spot; "doubt" where trees or walls round it are as high, or where the work is younger than the scan. usage: art.py out.json <models json>..."""
 
-import json, math, re, sys, numpy as np, osmium, shapely
-from land import DATA, HERE, MX, MY, to
-import landmarks as L
+import json
+import math
+import re
+import sys
 
-SRC = str(HERE.parent.parent / "grow/cache/region/ottawa.osm.pbf")
+import landmarks as L
+import numpy as np
+import osmium
+from home import ROOT
+from land import MX, MY, to
+
+SRC = str(ROOT / "grow/cache/region/ottawa.osm.pbf")
 
 
 def wanted(t):

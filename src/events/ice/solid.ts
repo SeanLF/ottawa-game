@@ -1,3 +1,4 @@
+// @ts-nocheck
 /** Solids as distance functions, to carve with: every part says how far a point is from its skin, less than zero inside. Parts melt into each other over `k` metres, as ice does under a warm iron. */
 const less = (a, b) => a.map((v, k) => v - b[k]),
   dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2],

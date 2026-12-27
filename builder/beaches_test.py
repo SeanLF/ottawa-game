@@ -1,4 +1,6 @@
-import math, unittest
+import math
+import unittest
+
 import shapely
 from beaches import guessed, inland, nets_in, waterline
 

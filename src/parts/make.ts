@@ -1,3 +1,4 @@
+// @ts-nocheck
 /** Buildings out of their mapped parts: node src/parts/make.ts /full/path/grow. Reads grow/cache/parts/parts.json (grow/parts.py), writes grow/page/models/kit/parts<version>-<file>-near.glb and -far.glb, and the rows of all of them to kit/parts-<version>.json. They do not stand in models/index.json, because the block builder reads that one. A look can carry the number of its window kind ("storeys:3"). cities says where the model stands; without a city the row waits. Give looks.json a new version with every new look: a page with older code keeps its own list then. */
 import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { Document, Logger, NodeIO } from "@gltf-transform/core";
@@ -68,7 +69,7 @@ import { nature, queens } from "./nature.ts";
 import { refuge, WALLS as REFUGE } from "./refuge.ts";
 import { BASE, garage } from "./garage.ts";
 import { folly, PLACE as FOLLY_PLACE, WALLS as FOLLY_WALLS } from "./folly.ts";
-import { welcome, WALLS as WELCOME_WALLS, DECKS as WELCOME_DECKS, FREE as WELCOME_FREE } from "./welcome.ts";
+import { welcome, WALLS as WELCOME_WALLS, DECKS as WELCOME_DECKS } from "./welcome.ts";
 import { maman } from "./maman.ts";
 import { FOOT, FRAME, registry, RING as OFFICE } from "./registry.ts";
 import { rideau, RINGS as WINGS } from "./rideau.ts";

@@ -1,4 +1,14 @@
-import sys, json, math, pathlib, base64, numpy as np, pycolmap
+import base64
+import json
+import math
+import os
+import pathlib
+import sys
+
+WORKSHOP = pathlib.Path(os.environ.get("OTTAWA_WORKSHOP") or pathlib.Path.home() / "Developer/ottawa-workshop")
+
+import numpy as np
+import pycolmap
 
 t = sys.argv[1]
 d = pathlib.Path(t)
@@ -59,5 +69,5 @@ json.dump(
             for i in im
         ],
     },
-    open(f"page/{t}.json", "w"),
+    open(WORKSHOP / f"grow/page/{t}.json", "w"),
 )

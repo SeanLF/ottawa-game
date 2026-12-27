@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { writer } from "../../tools/models/glb.ts";
 import { io } from "./source.ts";

@@ -93,8 +93,8 @@ export const bared = (parts: readonly Part[], groups: readonly Group[]): (() => 
 };
 /** What no longer stands: posts by their place, fences by the part that is gone. */
 /** How far the way to a door goes, and half its width; how far only a terrace makes room. */
-export const WAY = 3.4,
-  BESIDE = 0.45,
+export const WAY = 3.4;
+const BESIDE = 0.45,
   STEP = 1;
 /** Whether it stands in the way to a door, `out` being the way out of it: a terrace table anywhere on it, a bench or a lamp only right before the door. A fence stays. */
 export const inTheWay = (

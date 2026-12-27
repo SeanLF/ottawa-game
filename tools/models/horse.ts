@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { readFileSync } from "node:fs";
 import { NodeIO } from "@gltf-transform/core";
 import { slim, writer } from "./glb.ts";

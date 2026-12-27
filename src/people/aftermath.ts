@@ -270,8 +270,13 @@ const plays = (p: Person, r: Role): Order | null => {
         pace: 3.1 + 0.8 * ((p.own * 0.4142) % 1),
         from: one.deed === "attack" ? { x: me.x, y: me.y } : { x: one.x, y: one.y },
       };
-    case "hides":
-      return r.hide ? ((r.there === null ? goes(p, r.hide, 3.8, 0.6) : null) ?? (arrives(), still("squat", me))) : null;
+    case "hides": {
+      if (!r.hide) return null;
+      const go = r.there === null ? goes(p, r.hide, 3.8, 0.6) : null;
+      if (go) return go;
+      arrives();
+      return still("squat", me);
+    }
   }
 };
 /** What comes after somebody was hurt in the ordinary city: what he does himself, and what those do who saw it. */
