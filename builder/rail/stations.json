@@ -1,0 +1,2325 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API via overpass-rust v.0.3.6",
+  "osm3s": {
+    "timestamp_osm_base": "2026-12-24T20:53:58Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+
+{
+  "type": "way",
+  "id": 9933590,
+  "bounds": {
+    "minlat": 45.4137580,
+    "minlon": -75.7130592,
+    "maxlat": 45.4139670,
+    "maxlon": -75.7127210
+  },
+  "geometry": [
+    { "lat": 45.4138887, "lon": -75.7130592 },
+    { "lat": 45.4139670, "lon": -75.7128016 },
+    { "lat": 45.4138363, "lon": -75.7127210 },
+    { "lat": 45.4137580, "lon": -75.7129786 },
+    { "lat": 45.4137935, "lon": -75.7130005 },
+    { "lat": 45.4138403, "lon": -75.7130294 },
+    { "lat": 45.4138887, "lon": -75.7130592 }
+  ],
+  "tags": {
+    "building": "train_station",
+    "layer": "1"
+  }
+},
+{
+  "type": "way",
+  "id": 110560892,
+  "bounds": {
+    "minlat": 45.4157885,
+    "minlon": -75.6542614,
+    "maxlat": 45.4162469,
+    "maxlon": -75.6484223
+  },
+  "geometry": [
+    { "lat": 45.4162469, "lon": -75.6484223 },
+    { "lat": 45.4162338, "lon": -75.6487803 },
+    { "lat": 45.4160855, "lon": -75.6506785 },
+    { "lat": 45.4160346, "lon": -75.6513302 },
+    { "lat": 45.4159880, "lon": -75.6519278 },
+    { "lat": 45.4158346, "lon": -75.6538859 },
+    { "lat": 45.4158158, "lon": -75.6540401 },
+    { "lat": 45.4157885, "lon": -75.6542614 }
+  ],
+  "tags": {
+    "access": "private",
+    "operator": "VIA Rail",
+    "operator:short": "VIA",
+    "operator:wikidata": "Q876720",
+    "operator:wikipedia": "en:Via Rail",
+    "public_transport": "platform",
+    "railway": "platform"
+  }
+},
+{
+  "type": "way",
+  "id": 110560915,
+  "bounds": {
+    "minlat": 45.4154025,
+    "minlon": -75.6553409,
+    "maxlat": 45.4160295,
+    "maxlon": -75.6472340
+  },
+  "geometry": [
+    { "lat": 45.4154025, "lon": -75.6553409 },
+    { "lat": 45.4154110, "lon": -75.6550218 },
+    { "lat": 45.4159956, "lon": -75.6475277 },
+    { "lat": 45.4160295, "lon": -75.6472340 }
+  ],
+  "tags": {
+    "access": "private",
+    "operator": "VIA Rail",
+    "operator:short": "VIA",
+    "operator:wikidata": "Q876720",
+    "operator:wikipedia": "en:Via Rail",
+    "public_transport": "platform",
+    "railway": "platform",
+    "shelter": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 110560916,
+  "bounds": {
+    "minlat": 45.4155362,
+    "minlon": -75.6553704,
+    "maxlat": 45.4161726,
+    "maxlon": -75.6472528
+  },
+  "geometry": [
+    { "lat": 45.4161726, "lon": -75.6472528 },
+    { "lat": 45.4161509, "lon": -75.6476659 },
+    { "lat": 45.4155785, "lon": -75.6550057 },
+    { "lat": 45.4155362, "lon": -75.6553704 }
+  ],
+  "tags": {
+    "access": "private",
+    "operator": "VIA Rail",
+    "operator:short": "VIA",
+    "operator:wikidata": "Q876720",
+    "operator:wikipedia": "en:Via Rail",
+    "public_transport": "platform",
+    "railway": "platform",
+    "shelter": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 110560917,
+  "bounds": {
+    "minlat": 45.4159633,
+    "minlon": -75.6526005,
+    "maxlat": 45.4169361,
+    "maxlon": -75.6507923
+  },
+  "geometry": [
+    { "lat": 45.4165920, "lon": -75.6526005 },
+    { "lat": 45.4166373, "lon": -75.6520293 },
+    { "lat": 45.4166961, "lon": -75.6520392 },
+    { "lat": 45.4167511, "lon": -75.6520480 },
+    { "lat": 45.4168549, "lon": -75.6520646 },
+    { "lat": 45.4168882, "lon": -75.6520699 },
+    { "lat": 45.4169121, "lon": -75.6517655 },
+    { "lat": 45.4169361, "lon": -75.6514594 },
+    { "lat": 45.4168967, "lon": -75.6514531 },
+    { "lat": 45.4167945, "lon": -75.6514369 },
+    { "lat": 45.4167429, "lon": -75.6514287 },
+    { "lat": 45.4166864, "lon": -75.6514197 },
+    { "lat": 45.4167267, "lon": -75.6508590 },
+    { "lat": 45.4167230, "lon": -75.6508581 },
+    { "lat": 45.4167117, "lon": -75.6510119 },
+    { "lat": 45.4162971, "lon": -75.6509403 },
+    { "lat": 45.4163078, "lon": -75.6507933 },
+    { "lat": 45.4163023, "lon": -75.6507923 },
+    { "lat": 45.4162616, "lon": -75.6513613 },
+    { "lat": 45.4160346, "lon": -75.6513302 },
+    { "lat": 45.4160104, "lon": -75.6513261 },
+    { "lat": 45.4159633, "lon": -75.6519237 },
+    { "lat": 45.4159880, "lon": -75.6519278 },
+    { "lat": 45.4162151, "lon": -75.6519594 },
+    { "lat": 45.4161706, "lon": -75.6525267 },
+    { "lat": 45.4161743, "lon": -75.6525274 },
+    { "lat": 45.4161816, "lon": -75.6524317 },
+    { "lat": 45.4165963, "lon": -75.6524962 },
+    { "lat": 45.4165887, "lon": -75.6526001 },
+    { "lat": 45.4165920, "lon": -75.6526005 }
+  ],
+  "tags": {
+    "addr:city": "Ottawa",
+    "addr:housenumber": "200",
+    "addr:postcode": "K1G 3H5",
+    "addr:province": "Ontario",
+    "addr:street": "Tremblay Road",
+    "building": "train_station",
+    "building:levels": "2",
+    "building:levels:underground": "1",
+    "description": "main inter-city train station in Ottawa, Ontario, Canada operated by Via Rail",
+    "iata": "XDS",
+    "name": "Ottawa Train Station",
+    "name:fr": "gare d'Ottawa",
+    "name:ja": "オタワ駅",
+    "operator": "VIA Rail",
+    "phone": "+1-888-842-7245",
+    "roof:colour": "lightgrey",
+    "source": "City of Ottawa",
+    "wheelchair": "yes",
+    "wikidata": "Q3095844",
+    "wikipedia": "en:Ottawa station"
+  }
+},
+{
+  "type": "way",
+  "id": 258068928,
+  "bounds": {
+    "minlat": 45.3973981,
+    "minlon": -75.7095049,
+    "maxlat": 45.3974795,
+    "maxlon": -75.7093955
+  },
+  "geometry": [
+    { "lat": 45.3973981, "lon": -75.7094666 },
+    { "lat": 45.3974587, "lon": -75.7095049 },
+    { "lat": 45.3974795, "lon": -75.7094329 },
+    { "lat": 45.3974182, "lon": -75.7093955 },
+    { "lat": 45.3974077, "lon": -75.7094321 },
+    { "lat": 45.3973981, "lon": -75.7094666 }
+  ],
+  "tags": {
+    "addr:city": "Ottawa",
+    "addr:housenumber": "843",
+    "addr:province": "ON",
+    "addr:street": "Carling Avenue",
+    "building": "train_station",
+    "layer": "1"
+  }
+},
+{
+  "type": "way",
+  "id": 407469993,
+  "bounds": {
+    "minlat": 45.4089762,
+    "minlon": -75.7223135,
+    "maxlat": 45.4096092,
+    "maxlon": -75.7214175
+  },
+  "geometry": [
+    { "lat": 45.4093829, "lon": -75.7219488 },
+    { "lat": 45.4096092, "lon": -75.7222692 },
+    { "lat": 45.4095783, "lon": -75.7223135 },
+    { "lat": 45.4093516, "lon": -75.7219937 },
+    { "lat": 45.4089762, "lon": -75.7214625 },
+    { "lat": 45.4090075, "lon": -75.7214175 },
+    { "lat": 45.4090350, "lon": -75.7214563 },
+    { "lat": 45.4093829, "lon": -75.7219488 }
+  ],
+  "tags": {
+    "bin": "no",
+    "covered": "yes",
+    "level": "0",
+    "light_rail": "yes",
+    "operator": "OC Transpo",
+    "operator:wikidata": "Q3347525",
+    "operator:wikipedia": "en:OC Transpo",
+    "passenger_information_display": "yes",
+    "public_transport": "platform",
+    "railway": "platform",
+    "shelter": "yes",
+    "surface": "concrete",
+    "wheelchair": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 407674239,
+  "bounds": {
+    "minlat": 45.4166203,
+    "minlon": -75.6539155,
+    "maxlat": 45.4171292,
+    "maxlon": -75.6530343
+  },
+  "geometry": [
+    { "lat": 45.4168183, "lon": -75.6532140 },
+    { "lat": 45.4168427, "lon": -75.6532581 },
+    { "lat": 45.4167955, "lon": -75.6533499 },
+    { "lat": 45.4166203, "lon": -75.6537018 },
+    { "lat": 45.4168164, "lon": -75.6539155 },
+    { "lat": 45.4171292, "lon": -75.6533146 },
+    { "lat": 45.4169906, "lon": -75.6530343 },
+    { "lat": 45.4169256, "lon": -75.6531022 },
+    { "lat": 45.4169042, "lon": -75.6531245 },
+    { "lat": 45.4168694, "lon": -75.6531608 },
+    { "lat": 45.4168183, "lon": -75.6532140 }
+  ],
+  "tags": {
+    "addr:housenumber": "170",
+    "addr:street": "Tremblay Road",
+    "building": "train_station",
+    "layer": "1"
+  }
+},
+{
+  "type": "way",
+  "id": 407674267,
+  "bounds": {
+    "minlat": 45.4161184,
+    "minlon": -75.6707998,
+    "maxlat": 45.4165593,
+    "maxlon": -75.6702638
+  },
+  "geometry": [
+    { "lat": 45.4161184, "lon": -75.6704972 },
+    { "lat": 45.4161872, "lon": -75.6704320 },
+    { "lat": 45.4162102, "lon": -75.6704154 },
+    { "lat": 45.4164106, "lon": -75.6702638 },
+    { "lat": 45.4164630, "lon": -75.6704020 },
+    { "lat": 45.4164980, "lon": -75.6704910 },
+    { "lat": 45.4165110, "lon": -75.6705260 },
+    { "lat": 45.4165190, "lon": -75.6705480 },
+    { "lat": 45.4165593, "lon": -75.6706441 },
+    { "lat": 45.4163663, "lon": -75.6707998 },
+    { "lat": 45.4162346, "lon": -75.6706362 },
+    { "lat": 45.4161726, "lon": -75.6705592 },
+    { "lat": 45.4161184, "lon": -75.6704972 }
+  ],
+  "tags": {
+    "addr:housenumber": "191",
+    "addr:street": "Lees Avenue",
+    "building": "train_station",
+    "layer": "1"
+  }
+},
+{
+  "type": "way",
+  "id": 415389923,
+  "bounds": {
+    "minlat": 45.4204498,
+    "minlon": -75.6828331,
+    "maxlat": 45.4208799,
+    "maxlon": -75.6821120
+  },
+  "geometry": [
+    { "lat": 45.4207129, "lon": -75.6828331 },
+    { "lat": 45.4208799, "lon": -75.6826548 },
+    { "lat": 45.4207352, "lon": -75.6823798 },
+    { "lat": 45.4207508, "lon": -75.6823627 },
+    { "lat": 45.4207753, "lon": -75.6823369 },
+    { "lat": 45.4206569, "lon": -75.6821120 },
+    { "lat": 45.4204498, "lon": -75.6823331 },
+    { "lat": 45.4206790, "lon": -75.6827638 },
+    { "lat": 45.4207037, "lon": -75.6828186 },
+    { "lat": 45.4207129, "lon": -75.6828331 }
+  ],
+  "tags": {
+    "addr:housenumber": "301",
+    "addr:street": "Nicholas Street",
+    "building": "train_station",
+    "layer": "1",
+    "light_rail": "yes",
+    "name": "uOttawa",
+    "network": "Confederation Line",
+    "operator": "OC Transpo",
+    "start_date": "2019-09-14",
+    "station": "light_rail",
+    "wikidata": "Q5028679",
+    "wikipedia": "en:UOttawa station"
+  }
+},
+{
+  "type": "way",
+  "id": 416631400,
+  "bounds": {
+    "minlat": 45.3972571,
+    "minlon": -75.7098035,
+    "maxlat": 45.3979114,
+    "maxlon": -75.7093531
+  },
+  "geometry": [
+    { "lat": 45.3979114, "lon": -75.7097404 },
+    { "lat": 45.3978914, "lon": -75.7098035 },
+    { "lat": 45.3972571, "lon": -75.7094135 },
+    { "lat": 45.3972754, "lon": -75.7093531 },
+    { "lat": 45.3973907, "lon": -75.7094240 },
+    { "lat": 45.3975871, "lon": -75.7095448 },
+    { "lat": 45.3977308, "lon": -75.7096332 },
+    { "lat": 45.3978780, "lon": -75.7097205 },
+    { "lat": 45.3979114, "lon": -75.7097404 }
+  ],
+  "tags": {
+    "bench": "yes",
+    "bin": "yes",
+    "light_rail": "yes",
+    "lit": "yes",
+    "network": "Trillium Line",
+    "opening_date": "2024-11",
+    "operator": "OC Transpo",
+    "operator:wikidata": "Q3347525",
+    "operator:wikipedia": "en:OC Transpo",
+    "public_transport": "platform",
+    "railway": "platform",
+    "shelter": "yes",
+    "tactile_paving": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 496624702,
+  "bounds": {
+    "minlat": 45.4161199,
+    "minlon": -75.6512924,
+    "maxlat": 45.4162277,
+    "maxlon": -75.6499330
+  },
+  "geometry": [
+    { "lat": 45.4162277, "lon": -75.6499330 },
+    { "lat": 45.4161674, "lon": -75.6506934 },
+    { "lat": 45.4161199, "lon": -75.6512924 }
+  ],
+  "tags": {
+    "covered": "yes",
+    "network": "VIA Rail",
+    "operator": "VIA Rail",
+    "operator:short": "VIA",
+    "operator:wikidata": "Q876720",
+    "operator:wikipedia": "en:Via Rail",
+    "public_transport": "platform",
+    "railway": "platform",
+    "train": "yes",
+    "tunnel": "building_passage"
+  }
+},
+{
+  "type": "way",
+  "id": 496624706,
+  "bounds": {
+    "minlat": 45.4155143,
+    "minlon": -75.6548634,
+    "maxlat": 45.4160269,
+    "maxlon": -75.6483003
+  },
+  "geometry": [
+    { "lat": 45.4160269, "lon": -75.6483003 },
+    { "lat": 45.4155143, "lon": -75.6548634 }
+  ],
+  "tags": {
+    "covered": "yes",
+    "network": "VIA Rail",
+    "operator": "VIA Rail",
+    "operator:short": "VIA",
+    "operator:wikidata": "Q876720",
+    "operator:wikipedia": "en:Via Rail",
+    "public_transport": "platform",
+    "railway": "platform",
+    "train": "yes",
+    "tunnel": "building_passage"
+  }
+},
+{
+  "type": "way",
+  "id": 496624708,
+  "bounds": {
+    "minlat": 45.4157191,
+    "minlon": -75.6543306,
+    "maxlat": 45.4161416,
+    "maxlon": -75.6488837
+  },
+  "geometry": [
+    { "lat": 45.4157191, "lon": -75.6543306 },
+    { "lat": 45.4161416, "lon": -75.6488837 }
+  ],
+  "tags": {
+    "covered": "yes",
+    "network": "VIA Rail",
+    "operator": "VIA Rail",
+    "operator:short": "VIA",
+    "operator:wikidata": "Q876720",
+    "operator:wikipedia": "en:Via Rail",
+    "public_transport": "platform",
+    "railway": "platform",
+    "train": "yes",
+    "tunnel": "building_passage"
+  }
+},
+{
+  "type": "way",
+  "id": 496624709,
+  "bounds": {
+    "minlat": 45.4159627,
+    "minlon": -75.6533360,
+    "maxlat": 45.4160685,
+    "maxlon": -75.6519792
+  },
+  "geometry": [
+    { "lat": 45.4159627, "lon": -75.6533360 },
+    { "lat": 45.4160685, "lon": -75.6519792 }
+  ],
+  "tags": {
+    "covered": "yes",
+    "network": "VIA Rail",
+    "operator": "VIA Rail",
+    "operator:short": "VIA",
+    "operator:wikidata": "Q876720",
+    "operator:wikipedia": "en:Via Rail",
+    "public_transport": "platform",
+    "railway": "platform",
+    "train": "yes",
+    "tunnel": "building_passage"
+  }
+},
+{
+  "type": "way",
+  "id": 521708775,
+  "bounds": {
+    "minlat": 45.3972200,
+    "minlon": -75.7094321,
+    "maxlat": 45.3974297,
+    "maxlon": -75.7092433
+  },
+  "geometry": [
+    { "lat": 45.3974077, "lon": -75.7094321 },
+    { "lat": 45.3974182, "lon": -75.7093955 },
+    { "lat": 45.3974297, "lon": -75.7093549 },
+    { "lat": 45.3972413, "lon": -75.7092433 },
+    { "lat": 45.3972200, "lon": -75.7093171 },
+    { "lat": 45.3972626, "lon": -75.7093448 },
+    { "lat": 45.3972754, "lon": -75.7093531 },
+    { "lat": 45.3974077, "lon": -75.7094321 }
+  ],
+  "tags": {
+    "addr:city": "Ottawa",
+    "addr:housenumber": "843",
+    "addr:province": "ON",
+    "addr:street": "Carling Avenue",
+    "building": "train_station",
+    "layer": "1",
+    "name": "Dow's Lake Station",
+    "network": "Trillium Line",
+    "operator": "Octranspo"
+  }
+},
+{
+  "type": "way",
+  "id": 637669984,
+  "bounds": {
+    "minlat": 45.4163632,
+    "minlon": -75.6713953,
+    "maxlat": 45.4168030,
+    "maxlon": -75.6703521
+  },
+  "geometry": [
+    { "lat": 45.4163632, "lon": -75.6703895 },
+    { "lat": 45.4163945, "lon": -75.6703649 },
+    { "lat": 45.4164107, "lon": -75.6703521 },
+    { "lat": 45.4168030, "lon": -75.6713580 },
+    { "lat": 45.4167868, "lon": -75.6713708 },
+    { "lat": 45.4167556, "lon": -75.6713953 },
+    { "lat": 45.4163632, "lon": -75.6703895 }
+  ],
+  "tags": {
+    "bench": "yes",
+    "bin": "yes",
+    "lit": "yes",
+    "operator": "OC Transpo",
+    "operator:wikidata": "Q3347525",
+    "operator:wikipedia": "en:OC Transpo",
+    "public_transport": "platform",
+    "railway": "platform",
+    "shelter": "yes",
+    "tactile_paving": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 637669985,
+  "bounds": {
+    "minlat": 45.4210310,
+    "minlon": -75.6997911,
+    "maxlat": 45.4216316,
+    "maxlon": -75.6984508
+  },
+  "geometry": [
+    { "lat": 45.4210682, "lon": -75.6997911 },
+    { "lat": 45.4210310, "lon": -75.6997588 },
+    { "lat": 45.4215944, "lon": -75.6984508 },
+    { "lat": 45.4216316, "lon": -75.6984831 },
+    { "lat": 45.4212547, "lon": -75.6993577 },
+    { "lat": 45.4210682, "lon": -75.6997911 }
+  ],
+  "tags": {
+    "covered": "yes",
+    "layer": "-3",
+    "level": "-3",
+    "operator": "OC Transpo",
+    "operator:wikidata": "Q3347525",
+    "operator:wikipedia": "en:OC Transpo",
+    "public_transport": "platform",
+    "railway": "platform"
+  }
+},
+{
+  "type": "way",
+  "id": 637669987,
+  "bounds": {
+    "minlat": 45.4122502,
+    "minlon": -75.6648990,
+    "maxlat": 45.4123771,
+    "maxlon": -75.6635712
+  },
+  "geometry": [
+    { "lat": 45.4123416, "lon": -75.6635712 },
+    { "lat": 45.4123343, "lon": -75.6636762 },
+    { "lat": 45.4122874, "lon": -75.6643561 },
+    { "lat": 45.4122780, "lon": -75.6644914 },
+    { "lat": 45.4122502, "lon": -75.6648940 },
+    { "lat": 45.4122857, "lon": -75.6648990 },
+    { "lat": 45.4123228, "lon": -75.6643616 },
+    { "lat": 45.4123771, "lon": -75.6635762 },
+    { "lat": 45.4123416, "lon": -75.6635712 }
+  ],
+  "tags": {
+    "area": "yes",
+    "bench": "yes",
+    "bin": "yes",
+    "covered": "yes",
+    "departures_board": "realtime",
+    "layer": "1",
+    "lit": "yes",
+    "operator": "OC Transpo",
+    "operator:wikidata": "Q3347525",
+    "operator:wikipedia": "en:OC Transpo",
+    "public_transport": "platform",
+    "railway": "platform",
+    "segregated": "no",
+    "tactile_paving": "yes",
+    "wheelchair": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 637669988,
+  "bounds": {
+    "minlat": 45.4089983,
+    "minlon": -75.7225441,
+    "maxlat": 45.4095983,
+    "maxlon": -75.7216430
+  },
+  "geometry": [
+    { "lat": 45.4091279, "lon": -75.7222456 },
+    { "lat": 45.4091880, "lon": -75.7221469 },
+    { "lat": 45.4092060, "lon": -75.7221692 },
+    { "lat": 45.4092099, "lon": -75.7221703 },
+    { "lat": 45.4092127, "lon": -75.7221700 },
+    { "lat": 45.4092147, "lon": -75.7221690 },
+    { "lat": 45.4092423, "lon": -75.7221238 },
+    { "lat": 45.4092426, "lon": -75.7221210 },
+    { "lat": 45.4092424, "lon": -75.7221169 },
+    { "lat": 45.4092418, "lon": -75.7221141 },
+    { "lat": 45.4092326, "lon": -75.7221027 },
+    { "lat": 45.4092364, "lon": -75.7221023 },
+    { "lat": 45.4092961, "lon": -75.7220963 },
+    { "lat": 45.4093691, "lon": -75.7219766 },
+    { "lat": 45.4093961, "lon": -75.7219109 },
+    { "lat": 45.4094899, "lon": -75.7216833 },
+    { "lat": 45.4095064, "lon": -75.7217037 },
+    { "lat": 45.4095230, "lon": -75.7217242 },
+    { "lat": 45.4095319, "lon": -75.7217095 },
+    { "lat": 45.4095724, "lon": -75.7216430 },
+    { "lat": 45.4095854, "lon": -75.7216589 },
+    { "lat": 45.4095983, "lon": -75.7216747 },
+    { "lat": 45.4090683, "lon": -75.7225441 },
+    { "lat": 45.4090554, "lon": -75.7225282 },
+    { "lat": 45.4090425, "lon": -75.7225124 },
+    { "lat": 45.4089983, "lon": -75.7224582 },
+    { "lat": 45.4090395, "lon": -75.7223906 },
+    { "lat": 45.4090504, "lon": -75.7224041 },
+    { "lat": 45.4090759, "lon": -75.7224355 },
+    { "lat": 45.4090835, "lon": -75.7224450 },
+    { "lat": 45.4091719, "lon": -75.7223000 },
+    { "lat": 45.4091279, "lon": -75.7222456 }
+  ],
+  "tags": {
+    "area": "yes",
+    "bench": "yes",
+    "bin": "yes",
+    "foot": "yes",
+    "layer": "1",
+    "level": "1",
+    "lit": "yes",
+    "operator": "OC Transpo",
+    "operator:wikidata": "Q3347525",
+    "operator:wikipedia": "en:OC Transpo",
+    "public_transport": "platform",
+    "railway": "platform",
+    "shelter": "yes",
+    "tactile_paving": "yes",
+    "train": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 637669989,
+  "bounds": {
+    "minlat": 45.4185905,
+    "minlon": -75.7054574,
+    "maxlat": 45.4191911,
+    "maxlon": -75.7041172
+  },
+  "geometry": [
+    { "lat": 45.4191911, "lon": -75.7041495 },
+    { "lat": 45.4191592, "lon": -75.7042235 },
+    { "lat": 45.4186277, "lon": -75.7054574 },
+    { "lat": 45.4185905, "lon": -75.7054252 },
+    { "lat": 45.4187811, "lon": -75.7049826 },
+    { "lat": 45.4191539, "lon": -75.7041172 },
+    { "lat": 45.4191911, "lon": -75.7041495 }
+  ],
+  "tags": {
+    "covered": "yes",
+    "layer": "-3",
+    "level": "-3",
+    "operator": "OC Transpo",
+    "operator:wikidata": "Q3347525",
+    "operator:wikipedia": "en:OC Transpo",
+    "public_transport": "platform",
+    "railway": "platform",
+    "train": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 637669990,
+  "bounds": {
+    "minlat": 45.4123472,
+    "minlon": -75.6649139,
+    "maxlat": 45.4124740,
+    "maxlon": -75.6635861
+  },
+  "geometry": [
+    { "lat": 45.4124386, "lon": -75.6635861 },
+    { "lat": 45.4124740, "lon": -75.6635911 },
+    { "lat": 45.4124199, "lon": -75.6643746 },
+    { "lat": 45.4123827, "lon": -75.6649139 },
+    { "lat": 45.4123472, "lon": -75.6649089 },
+    { "lat": 45.4123845, "lon": -75.6643687 },
+    { "lat": 45.4124386, "lon": -75.6635861 }
+  ],
+  "tags": {
+    "area": "yes",
+    "bench": "yes",
+    "bin": "yes",
+    "covered": "yes",
+    "departures_board": "realtime",
+    "layer": "1",
+    "lit": "yes",
+    "operator": "OC Transpo",
+    "operator:wikidata": "Q3347525",
+    "operator:wikipedia": "en:OC Transpo",
+    "public_transport": "platform",
+    "railway": "platform",
+    "tactile_paving": "yes",
+    "wheelchair": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 637669991,
+  "bounds": {
+    "minlat": 45.4035495,
+    "minlon": -75.7357722,
+    "maxlat": 45.4040085,
+    "maxlon": -75.7347507
+  },
+  "geometry": [
+    { "lat": 45.4035917, "lon": -75.7357722 },
+    { "lat": 45.4035495, "lon": -75.7357363 },
+    { "lat": 45.4039664, "lon": -75.7347507 },
+    { "lat": 45.4040085, "lon": -75.7347866 },
+    { "lat": 45.4035917, "lon": -75.7357722 }
+  ],
+  "tags": {
+    "bench": "yes",
+    "level": "-1",
+    "operator": "OC Transpo",
+    "operator:wikidata": "Q3347525",
+    "operator:wikipedia": "en:OC Transpo",
+    "public_transport": "platform",
+    "railway": "platform",
+    "ref": "1",
+    "train": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 637669993,
+  "bounds": {
+    "minlat": 45.4185036,
+    "minlon": -75.7053820,
+    "maxlat": 45.4191042,
+    "maxlon": -75.7040417
+  },
+  "geometry": [
+    { "lat": 45.4185036, "lon": -75.7053497 },
+    { "lat": 45.4190670, "lon": -75.7040417 },
+    { "lat": 45.4191042, "lon": -75.7040740 },
+    { "lat": 45.4185408, "lon": -75.7053820 },
+    { "lat": 45.4185036, "lon": -75.7053497 }
+  ],
+  "tags": {
+    "covered": "yes",
+    "layer": "-3",
+    "level": "-3",
+    "operator": "OC Transpo",
+    "operator:wikidata": "Q3347525",
+    "operator:wikipedia": "en:OC Transpo",
+    "public_transport": "platform",
+    "railway": "platform",
+    "train": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 637669994,
+  "bounds": {
+    "minlat": 45.4202608,
+    "minlon": -75.6828914,
+    "maxlat": 45.4207911,
+    "maxlon": -75.6819348
+  },
+  "geometry": [
+    { "lat": 45.4207911, "lon": -75.6828491 },
+    { "lat": 45.4207520, "lon": -75.6828914 },
+    { "lat": 45.4202608, "lon": -75.6819772 },
+    { "lat": 45.4202999, "lon": -75.6819348 },
+    { "lat": 45.4207911, "lon": -75.6828491 }
+  ],
+  "tags": {
+    "bench": "yes",
+    "bin": "yes",
+    "lit": "yes",
+    "operator": "OC Transpo",
+    "operator:wikidata": "Q3347525",
+    "operator:wikipedia": "en:OC Transpo",
+    "public_transport": "platform",
+    "railway": "platform",
+    "shelter": "yes",
+    "tactile_paving": "yes",
+    "train": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 637669995,
+  "bounds": {
+    "minlat": 45.4260427,
+    "minlon": -75.6922037,
+    "maxlat": 45.4266520,
+    "maxlon": -75.6908598
+  },
+  "geometry": [
+    { "lat": 45.4260861, "lon": -75.6922037 },
+    { "lat": 45.4260427, "lon": -75.6921658 },
+    { "lat": 45.4261518, "lon": -75.6919141 },
+    { "lat": 45.4262773, "lon": -75.6916243 },
+    { "lat": 45.4263638, "lon": -75.6914248 },
+    { "lat": 45.4264879, "lon": -75.6911384 },
+    { "lat": 45.4266086, "lon": -75.6908598 },
+    { "lat": 45.4266520, "lon": -75.6908977 },
+    { "lat": 45.4265328, "lon": -75.6911728 },
+    { "lat": 45.4264061, "lon": -75.6914689 },
+    { "lat": 45.4263198, "lon": -75.6916643 },
+    { "lat": 45.4261899, "lon": -75.6919642 },
+    { "lat": 45.4260861, "lon": -75.6922037 }
+  ],
+  "tags": {
+    "covered": "yes",
+    "layer": "-3",
+    "level": "-3",
+    "operator": "OC Transpo",
+    "operator:wikidata": "Q3347525",
+    "operator:wikipedia": "en:OC Transpo",
+    "public_transport": "platform",
+    "railway": "platform",
+    "train": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 637669996,
+  "bounds": {
+    "minlat": 45.4165522,
+    "minlon": -75.6541636,
+    "maxlat": 45.4170589,
+    "maxlon": -75.6532149
+  },
+  "geometry": [
+    { "lat": 45.4165522, "lon": -75.6541382 },
+    { "lat": 45.4170348, "lon": -75.6532149 },
+    { "lat": 45.4170589, "lon": -75.6532403 },
+    { "lat": 45.4166064, "lon": -75.6541060 },
+    { "lat": 45.4165763, "lon": -75.6541636 },
+    { "lat": 45.4165522, "lon": -75.6541382 }
+  ],
+  "tags": {
+    "bench": "yes",
+    "bin": "yes",
+    "covered": "yes",
+    "operator": "OC Transpo",
+    "operator:wikidata": "Q3347525",
+    "operator:wikipedia": "en:OC Transpo",
+    "public_transport": "platform",
+    "railway": "platform"
+  }
+},
+{
+  "type": "way",
+  "id": 637669997,
+  "bounds": {
+    "minlat": 45.4134058,
+    "minlon": -75.7141671,
+    "maxlat": 45.4139478,
+    "maxlon": -75.7126986
+  },
+  "geometry": [
+    { "lat": 45.4139478, "lon": -75.7127521 },
+    { "lat": 45.4139131, "lon": -75.7127291 },
+    { "lat": 45.4138669, "lon": -75.7126986 },
+    { "lat": 45.4134058, "lon": -75.7141136 },
+    { "lat": 45.4134568, "lon": -75.7141473 },
+    { "lat": 45.4134867, "lon": -75.7141671 },
+    { "lat": 45.4139478, "lon": -75.7127521 }
+  ],
+  "tags": {
+    "bench": "yes",
+    "bin": "yes",
+    "covered": "yes",
+    "layer": "-1",
+    "level": "-1",
+    "operator": "OC Transpo",
+    "operator:wikidata": "Q3347525",
+    "operator:wikipedia": "en:OC Transpo",
+    "public_transport": "platform",
+    "railway": "platform"
+  }
+},
+{
+  "type": "way",
+  "id": 637669999,
+  "bounds": {
+    "minlat": 45.4203470,
+    "minlon": -75.6827981,
+    "maxlat": 45.4208773,
+    "maxlon": -75.6818415
+  },
+  "geometry": [
+    { "lat": 45.4208382, "lon": -75.6827981 },
+    { "lat": 45.4208773, "lon": -75.6827557 },
+    { "lat": 45.4203861, "lon": -75.6818415 },
+    { "lat": 45.4203470, "lon": -75.6818838 },
+    { "lat": 45.4208382, "lon": -75.6827981 }
+  ],
+  "tags": {
+    "bench": "yes",
+    "bin": "yes",
+    "lit": "yes",
+    "operator": "OC Transpo",
+    "operator:wikidata": "Q3347525",
+    "operator:wikipedia": "en:OC Transpo",
+    "public_transport": "platform",
+    "railway": "platform",
+    "shelter": "yes",
+    "tactile_paving": "yes",
+    "train": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 637670000,
+  "bounds": {
+    "minlat": 45.4091151,
+    "minlon": -75.7226876,
+    "maxlat": 45.4096709,
+    "maxlon": -75.7217323
+  },
+  "geometry": [
+    { "lat": 45.4093961, "lon": -75.7222149 },
+    { "lat": 45.4093980, "lon": -75.7223033 },
+    { "lat": 45.4093927, "lon": -75.7222968 },
+    { "lat": 45.4093908, "lon": -75.7222951 },
+    { "lat": 45.4093887, "lon": -75.7222945 },
+    { "lat": 45.4093865, "lon": -75.7222951 },
+    { "lat": 45.4093846, "lon": -75.7222961 },
+    { "lat": 45.4093828, "lon": -75.7222980 },
+    { "lat": 45.4093817, "lon": -75.7222999 },
+    { "lat": 45.4093585, "lon": -75.7223381 },
+    { "lat": 45.4093562, "lon": -75.7223416 },
+    { "lat": 45.4093557, "lon": -75.7223451 },
+    { "lat": 45.4093557, "lon": -75.7223518 },
+    { "lat": 45.4093566, "lon": -75.7223557 },
+    { "lat": 45.4093583, "lon": -75.7223587 },
+    { "lat": 45.4093739, "lon": -75.7223780 },
+    { "lat": 45.4093141, "lon": -75.7224759 },
+    { "lat": 45.4092701, "lon": -75.7224215 },
+    { "lat": 45.4091817, "lon": -75.7225664 },
+    { "lat": 45.4092258, "lon": -75.7226209 },
+    { "lat": 45.4091851, "lon": -75.7226876 },
+    { "lat": 45.4091523, "lon": -75.7226473 },
+    { "lat": 45.4091369, "lon": -75.7226284 },
+    { "lat": 45.4091295, "lon": -75.7226192 },
+    { "lat": 45.4091151, "lon": -75.7226016 },
+    { "lat": 45.4096451, "lon": -75.7217323 },
+    { "lat": 45.4096580, "lon": -75.7217482 },
+    { "lat": 45.4096709, "lon": -75.7217640 },
+    { "lat": 45.4093961, "lon": -75.7222149 }
+  ],
+  "tags": {
+    "area": "yes",
+    "bench": "yes",
+    "bin": "yes",
+    "foot": "yes",
+    "layer": "1",
+    "level": "1",
+    "lit": "yes",
+    "operator": "OC Transpo",
+    "operator:wikidata": "Q3347525",
+    "operator:wikipedia": "en:OC Transpo",
+    "public_transport": "platform",
+    "railway": "platform",
+    "shelter": "yes",
+    "tactile_paving": "yes",
+    "train": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 637670001,
+  "bounds": {
+    "minlat": 45.4209441,
+    "minlon": -75.6997157,
+    "maxlat": 45.4215446,
+    "maxlon": -75.6983754
+  },
+  "geometry": [
+    { "lat": 45.4209813, "lon": -75.6997157 },
+    { "lat": 45.4209441, "lon": -75.6996834 },
+    { "lat": 45.4215075, "lon": -75.6983754 },
+    { "lat": 45.4215446, "lon": -75.6984076 },
+    { "lat": 45.4209813, "lon": -75.6997157 }
+  ],
+  "tags": {
+    "covered": "yes",
+    "layer": "-3",
+    "level": "-3",
+    "operator": "OC Transpo",
+    "operator:wikidata": "Q3347525",
+    "operator:wikipedia": "en:OC Transpo",
+    "public_transport": "platform",
+    "railway": "platform"
+  }
+},
+{
+  "type": "way",
+  "id": 637670002,
+  "bounds": {
+    "minlat": 45.4162649,
+    "minlon": -75.6714787,
+    "maxlat": 45.4167005,
+    "maxlon": -75.6704385
+  },
+  "geometry": [
+    { "lat": 45.4162649, "lon": -75.6704728 },
+    { "lat": 45.4164470, "lon": -75.6709398 },
+    { "lat": 45.4165963, "lon": -75.6713226 },
+    { "lat": 45.4166572, "lon": -75.6714787 },
+    { "lat": 45.4167005, "lon": -75.6714444 },
+    { "lat": 45.4163082, "lon": -75.6704385 },
+    { "lat": 45.4162649, "lon": -75.6704728 }
+  ],
+  "tags": {
+    "bench": "yes",
+    "bin": "yes",
+    "lit": "yes",
+    "operator": "OC Transpo",
+    "operator:wikidata": "Q3347525",
+    "operator:wikipedia": "en:OC Transpo",
+    "public_transport": "platform",
+    "railway": "platform",
+    "shelter": "yes",
+    "tactile_paving": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 637670003,
+  "bounds": {
+    "minlat": 45.4164784,
+    "minlon": -75.6540858,
+    "maxlat": 45.4169851,
+    "maxlon": -75.6531371
+  },
+  "geometry": [
+    { "lat": 45.4165025, "lon": -75.6540858 },
+    { "lat": 45.4164784, "lon": -75.6540604 },
+    { "lat": 45.4169610, "lon": -75.6531371 },
+    { "lat": 45.4169851, "lon": -75.6531625 },
+    { "lat": 45.4165025, "lon": -75.6540858 }
+  ],
+  "tags": {
+    "bench": "yes",
+    "bin": "yes",
+    "covered": "yes",
+    "operator": "OC Transpo",
+    "operator:wikidata": "Q3347525",
+    "operator:wikipedia": "en:OC Transpo",
+    "public_transport": "platform",
+    "railway": "platform"
+  }
+},
+{
+  "type": "way",
+  "id": 637670290,
+  "bounds": {
+    "minlat": 45.4259499,
+    "minlon": -75.6921224,
+    "maxlat": 45.4265589,
+    "maxlon": -75.6907786
+  },
+  "geometry": [
+    { "lat": 45.4259931, "lon": -75.6921224 },
+    { "lat": 45.4259499, "lon": -75.6920846 },
+    { "lat": 45.4260558, "lon": -75.6918402 },
+    { "lat": 45.4262701, "lon": -75.6913455 },
+    { "lat": 45.4263954, "lon": -75.6910564 },
+    { "lat": 45.4265157, "lon": -75.6907786 },
+    { "lat": 45.4265589, "lon": -75.6908164 },
+    { "lat": 45.4264392, "lon": -75.6910927 },
+    { "lat": 45.4263099, "lon": -75.6913911 },
+    { "lat": 45.4260979, "lon": -75.6918805 },
+    { "lat": 45.4259931, "lon": -75.6921224 }
+  ],
+  "tags": {
+    "covered": "yes",
+    "layer": "-3",
+    "level": "-3",
+    "operator": "OC Transpo",
+    "operator:wikidata": "Q3347525",
+    "operator:wikipedia": "en:OC Transpo",
+    "public_transport": "platform",
+    "railway": "platform",
+    "train": "yes",
+    "wheelchair": "limited"
+  }
+},
+{
+  "type": "way",
+  "id": 637670292,
+  "bounds": {
+    "minlat": 45.4034543,
+    "minlon": -75.7356911,
+    "maxlat": 45.4039133,
+    "maxlon": -75.7346695
+  },
+  "geometry": [
+    { "lat": 45.4034965, "lon": -75.7356911 },
+    { "lat": 45.4034543, "lon": -75.7356551 },
+    { "lat": 45.4038711, "lon": -75.7346695 },
+    { "lat": 45.4039133, "lon": -75.7347054 },
+    { "lat": 45.4034965, "lon": -75.7356911 }
+  ],
+  "tags": {
+    "bench": "yes",
+    "bin": "yes",
+    "level": "-1",
+    "operator": "OC Transpo",
+    "operator:wikidata": "Q3347525",
+    "operator:wikipedia": "en:OC Transpo",
+    "public_transport": "platform",
+    "railway": "platform",
+    "ref": "2",
+    "tactile_paving": "yes",
+    "train": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 637672996,
+  "bounds": {
+    "minlat": 45.4121989,
+    "minlon": -75.6650843,
+    "maxlat": 45.4125201,
+    "maxlon": -75.6638010
+  },
+  "geometry": [
+    { "lat": 45.4124232, "lon": -75.6650843 },
+    { "lat": 45.4121989, "lon": -75.6650525 },
+    { "lat": 45.4122117, "lon": -75.6648682 },
+    { "lat": 45.4122500, "lon": -75.6648736 },
+    { "lat": 45.4122780, "lon": -75.6644914 },
+    { "lat": 45.4122844, "lon": -75.6643810 },
+    { "lat": 45.4122318, "lon": -75.6643736 },
+    { "lat": 45.4122527, "lon": -75.6640753 },
+    { "lat": 45.4122628, "lon": -75.6639307 },
+    { "lat": 45.4122718, "lon": -75.6638010 },
+    { "lat": 45.4125201, "lon": -75.6638362 },
+    { "lat": 45.4125107, "lon": -75.6639714 },
+    { "lat": 45.4124794, "lon": -75.6644189 },
+    { "lat": 45.4124412, "lon": -75.6644135 },
+    { "lat": 45.4124079, "lon": -75.6648895 },
+    { "lat": 45.4124366, "lon": -75.6648935 },
+    { "lat": 45.4124232, "lon": -75.6650843 }
+  ],
+  "tags": {
+    "addr:housenumber": "1434",
+    "addr:street": "Riverside Drive",
+    "building": "train_station",
+    "building:levels": "2",
+    "layer": "3",
+    "wheelchair": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 637884090,
+  "bounds": {
+    "minlat": 45.4152583,
+    "minlon": -75.6411533,
+    "maxlat": 45.4153190,
+    "maxlon": -75.6392593
+  },
+  "geometry": [
+    { "lat": 45.4153190, "lon": -75.6411533 },
+    { "lat": 45.4152583, "lon": -75.6392593 }
+  ],
+  "tags": {
+    "electrified": "contact_line",
+    "frequency": "0",
+    "gauge": "1435",
+    "operator": "OC Transpo",
+    "operator:wikidata": "Q3347525",
+    "operator:wikipedia": "en:OC Transpo",
+    "railway": "light_rail",
+    "railway:track_ref": "12",
+    "service": "yard",
+    "tunnel": "building_passage",
+    "voltage": "1500"
+  }
+},
+{
+  "type": "way",
+  "id": 637884093,
+  "bounds": {
+    "minlat": 45.4151802,
+    "minlon": -75.6408126,
+    "maxlat": 45.4152291,
+    "maxlon": -75.6392623
+  },
+  "geometry": [
+    { "lat": 45.4152291, "lon": -75.6408126 },
+    { "lat": 45.4151802, "lon": -75.6392623 }
+  ],
+  "tags": {
+    "electrified": "contact_line",
+    "frequency": "0",
+    "gauge": "1435",
+    "operator": "OC Transpo",
+    "operator:wikidata": "Q3347525",
+    "operator:wikipedia": "en:OC Transpo",
+    "railway": "light_rail",
+    "railway:track_ref": "13",
+    "service": "yard",
+    "tunnel": "building_passage",
+    "voltage": "1500"
+  }
+},
+{
+  "type": "way",
+  "id": 637884094,
+  "bounds": {
+    "minlat": 45.4151115,
+    "minlon": -75.6408138,
+    "maxlat": 45.4151621,
+    "maxlon": -75.6392650
+  },
+  "geometry": [
+    { "lat": 45.4151621, "lon": -75.6408138 },
+    { "lat": 45.4151190, "lon": -75.6394952 },
+    { "lat": 45.4151115, "lon": -75.6392650 }
+  ],
+  "tags": {
+    "electrified": "contact_line",
+    "frequency": "0",
+    "gauge": "1435",
+    "operator": "OC Transpo",
+    "operator:wikidata": "Q3347525",
+    "operator:wikipedia": "en:OC Transpo",
+    "railway": "light_rail",
+    "railway:track_ref": "14",
+    "service": "yard",
+    "tunnel": "building_passage",
+    "voltage": "1500"
+  }
+},
+{
+  "type": "way",
+  "id": 637884096,
+  "bounds": {
+    "minlat": 45.4150316,
+    "minlon": -75.6407312,
+    "maxlat": 45.4150781,
+    "maxlon": -75.6392680
+  },
+  "geometry": [
+    { "lat": 45.4150316, "lon": -75.6392680 },
+    { "lat": 45.4150781, "lon": -75.6407312 }
+  ],
+  "tags": {
+    "electrified": "contact_line",
+    "frequency": "0",
+    "gauge": "1435",
+    "operator": "OC Transpo",
+    "operator:wikidata": "Q3347525",
+    "operator:wikipedia": "en:OC Transpo",
+    "railway": "light_rail",
+    "service": "yard",
+    "tunnel": "building_passage",
+    "voltage": "1500"
+  }
+},
+{
+  "type": "way",
+  "id": 637884097,
+  "bounds": {
+    "minlat": 45.4149543,
+    "minlon": -75.6407348,
+    "maxlat": 45.4150015,
+    "maxlon": -75.6392710
+  },
+  "geometry": [
+    { "lat": 45.4149543, "lon": -75.6392710 },
+    { "lat": 45.4150015, "lon": -75.6407348 }
+  ],
+  "tags": {
+    "electrified": "contact_line",
+    "frequency": "0",
+    "gauge": "1435",
+    "operator": "OC Transpo",
+    "operator:wikidata": "Q3347525",
+    "operator:wikipedia": "en:OC Transpo",
+    "railway": "light_rail",
+    "service": "yard",
+    "tunnel": "building_passage",
+    "voltage": "1500"
+  }
+},
+{
+  "type": "way",
+  "id": 637884098,
+  "bounds": {
+    "minlat": 45.4148603,
+    "minlon": -75.6406961,
+    "maxlat": 45.4149062,
+    "maxlon": -75.6392746
+  },
+  "geometry": [
+    { "lat": 45.4148603, "lon": -75.6392746 },
+    { "lat": 45.4149062, "lon": -75.6406961 }
+  ],
+  "tags": {
+    "electrified": "contact_line",
+    "frequency": "0",
+    "gauge": "1435",
+    "operator": "OC Transpo",
+    "operator:wikidata": "Q3347525",
+    "operator:wikipedia": "en:OC Transpo",
+    "railway": "light_rail",
+    "service": "yard",
+    "tunnel": "building_passage",
+    "voltage": "1500"
+  }
+},
+{
+  "type": "way",
+  "id": 637884099,
+  "bounds": {
+    "minlat": 45.4146468,
+    "minlon": -75.6409524,
+    "maxlat": 45.4147073,
+    "maxlon": -75.6390385
+  },
+  "geometry": [
+    { "lat": 45.4146468, "lon": -75.6390385 },
+    { "lat": 45.4147073, "lon": -75.6409524 }
+  ],
+  "tags": {
+    "electrified": "contact_line",
+    "frequency": "0",
+    "gauge": "1435",
+    "operator": "OC Transpo",
+    "operator:wikidata": "Q3347525",
+    "operator:wikipedia": "en:OC Transpo",
+    "railway": "light_rail",
+    "service": "yard",
+    "tunnel": "building_passage",
+    "voltage": "1500"
+  }
+},
+{
+  "type": "way",
+  "id": 637884100,
+  "bounds": {
+    "minlat": 45.4155241,
+    "minlon": -75.6434894,
+    "maxlat": 45.4156109,
+    "maxlon": -75.6408023
+  },
+  "geometry": [
+    { "lat": 45.4155241, "lon": -75.6408023 },
+    { "lat": 45.4156109, "lon": -75.6434894 }
+  ],
+  "tags": {
+    "electrified": "contact_line",
+    "frequency": "0",
+    "gauge": "1435",
+    "operator": "OC Transpo",
+    "operator:wikidata": "Q3347525",
+    "operator:wikipedia": "en:OC Transpo",
+    "railway": "light_rail",
+    "service": "yard",
+    "tunnel": "building_passage",
+    "voltage": "1500"
+  }
+},
+{
+  "type": "way",
+  "id": 637884101,
+  "bounds": {
+    "minlat": 45.4155679,
+    "minlon": -75.6434865,
+    "maxlat": 45.4156547,
+    "maxlon": -75.6407995
+  },
+  "geometry": [
+    { "lat": 45.4155679, "lon": -75.6407995 },
+    { "lat": 45.4156547, "lon": -75.6434865 }
+  ],
+  "tags": {
+    "electrified": "contact_line",
+    "frequency": "0",
+    "gauge": "1435",
+    "operator": "OC Transpo",
+    "operator:wikidata": "Q3347525",
+    "operator:wikipedia": "en:OC Transpo",
+    "railway": "light_rail",
+    "service": "yard",
+    "tunnel": "building_passage",
+    "voltage": "1500"
+  }
+},
+{
+  "type": "way",
+  "id": 637884102,
+  "bounds": {
+    "minlat": 45.4155947,
+    "minlon": -75.6434848,
+    "maxlat": 45.4156815,
+    "maxlon": -75.6407977
+  },
+  "geometry": [
+    { "lat": 45.4155947, "lon": -75.6407977 },
+    { "lat": 45.4156815, "lon": -75.6434848 }
+  ],
+  "tags": {
+    "electrified": "contact_line",
+    "frequency": "0",
+    "gauge": "1435",
+    "operator": "OC Transpo",
+    "operator:wikidata": "Q3347525",
+    "operator:wikipedia": "en:OC Transpo",
+    "railway": "light_rail",
+    "service": "yard",
+    "tunnel": "building_passage",
+    "voltage": "1500"
+  }
+},
+{
+  "type": "way",
+  "id": 637884103,
+  "bounds": {
+    "minlat": 45.4156386,
+    "minlon": -75.6434819,
+    "maxlat": 45.4157255,
+    "maxlon": -75.6407949
+  },
+  "geometry": [
+    { "lat": 45.4156386, "lon": -75.6407949 },
+    { "lat": 45.4157255, "lon": -75.6434819 }
+  ],
+  "tags": {
+    "electrified": "contact_line",
+    "frequency": "0",
+    "gauge": "1435",
+    "operator": "OC Transpo",
+    "operator:wikidata": "Q3347525",
+    "operator:wikipedia": "en:OC Transpo",
+    "railway": "light_rail",
+    "service": "yard",
+    "tunnel": "building_passage",
+    "voltage": "1500"
+  }
+},
+{
+  "type": "way",
+  "id": 637884104,
+  "bounds": {
+    "minlat": 45.4156743,
+    "minlon": -75.6447744,
+    "maxlat": 45.4158007,
+    "maxlon": -75.6408521
+  },
+  "geometry": [
+    { "lat": 45.4156743, "lon": -75.6408521 },
+    { "lat": 45.4157592, "lon": -75.6434797 },
+    { "lat": 45.4158007, "lon": -75.6447744 }
+  ],
+  "tags": {
+    "electrified": "contact_line",
+    "frequency": "0",
+    "gauge": "1435",
+    "operator": "OC Transpo",
+    "operator:wikidata": "Q3347525",
+    "operator:wikipedia": "en:OC Transpo",
+    "railway": "light_rail",
+    "service": "yard",
+    "tunnel": "building_passage",
+    "voltage": "1500"
+  }
+},
+{
+  "type": "way",
+  "id": 637884105,
+  "bounds": {
+    "minlat": 45.4157184,
+    "minlon": -75.6447718,
+    "maxlat": 45.4158440,
+    "maxlon": -75.6408493
+  },
+  "geometry": [
+    { "lat": 45.4157184, "lon": -75.6408493 },
+    { "lat": 45.4158032, "lon": -75.6434768 },
+    { "lat": 45.4158440, "lon": -75.6447718 }
+  ],
+  "tags": {
+    "electrified": "contact_line",
+    "frequency": "0",
+    "gauge": "1435",
+    "operator": "OC Transpo",
+    "operator:wikidata": "Q3347525",
+    "operator:wikipedia": "en:OC Transpo",
+    "railway": "light_rail",
+    "service": "yard",
+    "tunnel": "building_passage",
+    "voltage": "1500"
+  }
+},
+{
+  "type": "way",
+  "id": 637884106,
+  "bounds": {
+    "minlat": 45.4157451,
+    "minlon": -75.6447704,
+    "maxlat": 45.4158741,
+    "maxlon": -75.6408476
+  },
+  "geometry": [
+    { "lat": 45.4157451, "lon": -75.6408476 },
+    { "lat": 45.4158317, "lon": -75.6434751 },
+    { "lat": 45.4158741, "lon": -75.6447704 }
+  ],
+  "tags": {
+    "electrified": "contact_line",
+    "frequency": "0",
+    "gauge": "1435",
+    "operator": "OC Transpo",
+    "operator:wikidata": "Q3347525",
+    "operator:wikipedia": "en:OC Transpo",
+    "railway": "light_rail",
+    "service": "yard",
+    "tunnel": "building_passage",
+    "voltage": "1500"
+  }
+},
+{
+  "type": "way",
+  "id": 637884107,
+  "bounds": {
+    "minlat": 45.4157889,
+    "minlon": -75.6447637,
+    "maxlat": 45.4159174,
+    "maxlon": -75.6408447
+  },
+  "geometry": [
+    { "lat": 45.4157889, "lon": -75.6408447 },
+    { "lat": 45.4158738, "lon": -75.6434722 },
+    { "lat": 45.4159174, "lon": -75.6447637 }
+  ],
+  "tags": {
+    "electrified": "contact_line",
+    "frequency": "0",
+    "gauge": "1435",
+    "operator": "OC Transpo",
+    "operator:wikidata": "Q3347525",
+    "operator:wikipedia": "en:OC Transpo",
+    "railway": "light_rail",
+    "service": "yard",
+    "tunnel": "building_passage",
+    "voltage": "1500"
+  }
+},
+{
+  "type": "way",
+  "id": 637884109,
+  "bounds": {
+    "minlat": 45.4158227,
+    "minlon": -75.6447610,
+    "maxlat": 45.4159495,
+    "maxlon": -75.6408426
+  },
+  "geometry": [
+    { "lat": 45.4158227, "lon": -75.6408426 },
+    { "lat": 45.4159076, "lon": -75.6434701 },
+    { "lat": 45.4159495, "lon": -75.6447610 }
+  ],
+  "tags": {
+    "electrified": "contact_line",
+    "frequency": "0",
+    "gauge": "1435",
+    "operator": "OC Transpo",
+    "operator:wikidata": "Q3347525",
+    "operator:wikipedia": "en:OC Transpo",
+    "railway": "light_rail",
+    "service": "yard",
+    "tunnel": "building_passage",
+    "voltage": "1500"
+  }
+},
+{
+  "type": "way",
+  "id": 637884110,
+  "bounds": {
+    "minlat": 45.4158666,
+    "minlon": -75.6447610,
+    "maxlat": 45.4159937,
+    "maxlon": -75.6408397
+  },
+  "geometry": [
+    { "lat": 45.4158666, "lon": -75.6408397 },
+    { "lat": 45.4159514, "lon": -75.6434672 },
+    { "lat": 45.4159937, "lon": -75.6447610 }
+  ],
+  "tags": {
+    "electrified": "contact_line",
+    "frequency": "0",
+    "gauge": "1435",
+    "operator": "OC Transpo",
+    "operator:wikidata": "Q3347525",
+    "operator:wikipedia": "en:OC Transpo",
+    "railway": "light_rail",
+    "service": "yard",
+    "tunnel": "building_passage",
+    "voltage": "1500"
+  }
+},
+{
+  "type": "way",
+  "id": 637884111,
+  "bounds": {
+    "minlat": 45.4158933,
+    "minlon": -75.6447597,
+    "maxlat": 45.4160191,
+    "maxlon": -75.6408380
+  },
+  "geometry": [
+    { "lat": 45.4158933, "lon": -75.6408380 },
+    { "lat": 45.4159782, "lon": -75.6434654 },
+    { "lat": 45.4160191, "lon": -75.6447597 }
+  ],
+  "tags": {
+    "electrified": "contact_line",
+    "frequency": "0",
+    "gauge": "1435",
+    "operator": "OC Transpo",
+    "operator:wikidata": "Q3347525",
+    "operator:wikipedia": "en:OC Transpo",
+    "railway": "light_rail",
+    "service": "yard",
+    "tunnel": "building_passage",
+    "voltage": "1500"
+  }
+},
+{
+  "type": "way",
+  "id": 637884112,
+  "bounds": {
+    "minlat": 45.4159372,
+    "minlon": -75.6434626,
+    "maxlat": 45.4160220,
+    "maxlon": -75.6408352
+  },
+  "geometry": [
+    { "lat": 45.4159372, "lon": -75.6408352 },
+    { "lat": 45.4160220, "lon": -75.6434626 }
+  ],
+  "tags": {
+    "electrified": "contact_line",
+    "frequency": "0",
+    "gauge": "1435",
+    "operator": "OC Transpo",
+    "operator:wikidata": "Q3347525",
+    "operator:wikipedia": "en:OC Transpo",
+    "railway": "light_rail",
+    "service": "yard",
+    "tunnel": "building_passage",
+    "voltage": "1500"
+  }
+},
+{
+  "type": "way",
+  "id": 668486968,
+  "bounds": {
+    "minlat": 45.4133428,
+    "minlon": -75.7141555,
+    "maxlat": 45.4138888,
+    "maxlon": -75.7133305
+  },
+  "geometry": [
+    { "lat": 45.4136108, "lon": -75.7133305 },
+    { "lat": 45.4134406, "lon": -75.7138973 },
+    { "lat": 45.4133799, "lon": -75.7138574 },
+    { "lat": 45.4133428, "lon": -75.7139796 },
+    { "lat": 45.4133768, "lon": -75.7140000 },
+    { "lat": 45.4135498, "lon": -75.7141136 },
+    { "lat": 45.4136169, "lon": -75.7141555 },
+    { "lat": 45.4136305, "lon": -75.7141088 },
+    { "lat": 45.4136562, "lon": -75.7140339 },
+    { "lat": 45.4136192, "lon": -75.7140102 },
+    { "lat": 45.4137414, "lon": -75.7136758 },
+    { "lat": 45.4138188, "lon": -75.7137278 },
+    { "lat": 45.4138888, "lon": -75.7135373 },
+    { "lat": 45.4138097, "lon": -75.7134898 },
+    { "lat": 45.4138187, "lon": -75.7134637 },
+    { "lat": 45.4137603, "lon": -75.7134273 },
+    { "lat": 45.4137174, "lon": -75.7133996 },
+    { "lat": 45.4136811, "lon": -75.7133760 },
+    { "lat": 45.4136108, "lon": -75.7133305 }
+  ],
+  "tags": {
+    "building": "train_station",
+    "layer": "1"
+  }
+},
+{
+  "type": "way",
+  "id": 668491621,
+  "bounds": {
+    "minlat": 45.4093941,
+    "minlon": -75.7219552,
+    "maxlat": 45.4096926,
+    "maxlon": -75.7214316
+  },
+  "geometry": [
+    { "lat": 45.4093941, "lon": -75.7218941 },
+    { "lat": 45.4095891, "lon": -75.7214316 },
+    { "lat": 45.4096088, "lon": -75.7214527 },
+    { "lat": 45.4096305, "lon": -75.7214761 },
+    { "lat": 45.4096512, "lon": -75.7214983 },
+    { "lat": 45.4096926, "lon": -75.7215467 },
+    { "lat": 45.4094436, "lon": -75.7219552 },
+    { "lat": 45.4093941, "lon": -75.7218941 }
+  ],
+  "tags": {
+    "building": "train_station",
+    "layer": "2"
+  }
+},
+{
+  "type": "way",
+  "id": 668491623,
+  "bounds": {
+    "minlat": 45.4089452,
+    "minlon": -75.7227456,
+    "maxlat": 45.4094562,
+    "maxlon": -75.7217155
+  },
+  "geometry": [
+    { "lat": 45.4094562, "lon": -75.7223003 },
+    { "lat": 45.4094263, "lon": -75.7223482 },
+    { "lat": 45.4091789, "lon": -75.7227456 },
+    { "lat": 45.4089619, "lon": -75.7224715 },
+    { "lat": 45.4090521, "lon": -75.7223268 },
+    { "lat": 45.4091499, "lon": -75.7221681 },
+    { "lat": 45.4090843, "lon": -75.7220746 },
+    { "lat": 45.4091129, "lon": -75.7220301 },
+    { "lat": 45.4089452, "lon": -75.7217910 },
+    { "lat": 45.4089944, "lon": -75.7217155 },
+    { "lat": 45.4092224, "lon": -75.7220463 },
+    { "lat": 45.4092296, "lon": -75.7220347 },
+    { "lat": 45.4094562, "lon": -75.7223003 }
+  ],
+  "tags": {
+    "building": "train_station",
+    "layer": "1"
+  }
+},
+{
+  "type": "way",
+  "id": 724380633,
+  "bounds": {
+    "minlat": 45.4166860,
+    "minlon": -75.6537639,
+    "maxlat": 45.4170514,
+    "maxlon": -75.6530630
+  },
+  "geometry": [
+    { "lat": 45.4166860, "lon": -75.6537639 },
+    { "lat": 45.4167521, "lon": -75.6536371 },
+    { "lat": 45.4170514, "lon": -75.6530630 }
+  ],
+  "tags": {
+    "electrified": "contact_line",
+    "frequency": "0",
+    "gauge": "1435",
+    "name": "Confederation Line",
+    "name:fr": "Ligne de la Confédération",
+    "operator": "OC Transpo",
+    "operator:wikidata": "Q3347525",
+    "operator:wikipedia": "en:OC Transpo",
+    "railway": "light_rail",
+    "railway:cbtc": "yes",
+    "tunnel": "building_passage",
+    "voltage": "1500"
+  }
+},
+{
+  "type": "way",
+  "id": 724380635,
+  "bounds": {
+    "minlat": 45.4167189,
+    "minlon": -75.6537864,
+    "maxlat": 45.4170742,
+    "maxlon": -75.6531051
+  },
+  "geometry": [
+    { "lat": 45.4167189, "lon": -75.6537864 },
+    { "lat": 45.4167808, "lon": -75.6536678 },
+    { "lat": 45.4170742, "lon": -75.6531051 }
+  ],
+  "tags": {
+    "electrified": "contact_line",
+    "frequency": "0",
+    "gauge": "1435",
+    "name": "Confederation Line",
+    "name:fr": "Ligne de la Confédération",
+    "operator": "OC Transpo",
+    "operator:wikidata": "Q3347525",
+    "operator:wikipedia": "en:OC Transpo",
+    "railway": "light_rail",
+    "railway:cbtc": "yes",
+    "tunnel": "building_passage",
+    "voltage": "1500"
+  }
+},
+{
+  "type": "way",
+  "id": 724386320,
+  "bounds": {
+    "minlat": 45.4163765,
+    "minlon": -75.6708753,
+    "maxlat": 45.4165399,
+    "maxlon": -75.6704576
+  },
+  "geometry": [
+    { "lat": 45.4165399, "lon": -75.6708753 },
+    { "lat": 45.4163765, "lon": -75.6704576 }
+  ],
+  "tags": {
+    "electrified": "contact_line",
+    "frequency": "0",
+    "gauge": "1435",
+    "name": "Confederation Line",
+    "name:fr": "Ligne de la Confédération",
+    "operator": "OC Transpo",
+    "operator:wikidata": "Q3347525",
+    "operator:wikipedia": "en:OC Transpo",
+    "railway": "light_rail",
+    "railway:cbtc": "yes",
+    "tunnel": "building_passage",
+    "voltage": "1500"
+  }
+},
+{
+  "type": "way",
+  "id": 724386322,
+  "bounds": {
+    "minlat": 45.4163424,
+    "minlon": -75.6709027,
+    "maxlat": 45.4165081,
+    "maxlon": -75.6704749
+  },
+  "geometry": [
+    { "lat": 45.4165081, "lon": -75.6709027 },
+    { "lat": 45.4163424, "lon": -75.6704749 }
+  ],
+  "tags": {
+    "electrified": "contact_line",
+    "frequency": "0",
+    "gauge": "1435",
+    "name": "Confederation Line",
+    "name:fr": "Ligne de la Confédération",
+    "operator": "OC Transpo",
+    "operator:wikidata": "Q3347525",
+    "operator:wikipedia": "en:OC Transpo",
+    "railway": "light_rail",
+    "railway:cbtc": "yes",
+    "tunnel": "building_passage",
+    "voltage": "1500"
+  }
+},
+{
+  "type": "way",
+  "id": 724389629,
+  "bounds": {
+    "minlat": 45.4204931,
+    "minlon": -75.6827824,
+    "maxlat": 45.4207716,
+    "maxlon": -75.6822640
+  },
+  "geometry": [
+    { "lat": 45.4207716, "lon": -75.6827824 },
+    { "lat": 45.4205506, "lon": -75.6823711 },
+    { "lat": 45.4204931, "lon": -75.6822640 }
+  ],
+  "tags": {
+    "electrified": "contact_line",
+    "frequency": "0",
+    "gauge": "1435",
+    "name": "Confederation Line",
+    "name:fr": "Ligne de la Confédération",
+    "operator": "OC Transpo",
+    "operator:wikidata": "Q3347525",
+    "operator:wikipedia": "en:OC Transpo",
+    "railway": "light_rail",
+    "railway:cbtc": "yes",
+    "tunnel": "building_passage",
+    "voltage": "1500"
+  }
+},
+{
+  "type": "way",
+  "id": 724389631,
+  "bounds": {
+    "minlat": 45.4205206,
+    "minlon": -75.6827568,
+    "maxlat": 45.4207997,
+    "maxlon": -75.6822373
+  },
+  "geometry": [
+    { "lat": 45.4207997, "lon": -75.6827568 },
+    { "lat": 45.4205805, "lon": -75.6823488 },
+    { "lat": 45.4205206, "lon": -75.6822373 }
+  ],
+  "tags": {
+    "electrified": "contact_line",
+    "frequency": "0",
+    "gauge": "1435",
+    "name": "Confederation Line",
+    "name:fr": "Ligne de la Confédération",
+    "operator": "OC Transpo",
+    "operator:wikidata": "Q3347525",
+    "operator:wikipedia": "en:OC Transpo",
+    "railway": "light_rail",
+    "railway:cbtc": "yes",
+    "tunnel": "building_passage",
+    "voltage": "1500"
+  }
+},
+{
+  "type": "way",
+  "id": 724396638,
+  "bounds": {
+    "minlat": 45.4134306,
+    "minlon": -75.7139884,
+    "maxlat": 45.4138461,
+    "maxlon": -75.7127018
+  },
+  "geometry": [
+    { "lat": 45.4134306, "lon": -75.7139884 },
+    { "lat": 45.4136190, "lon": -75.7134038 },
+    { "lat": 45.4138281, "lon": -75.7127550 },
+    { "lat": 45.4138461, "lon": -75.7127018 }
+  ],
+  "tags": {
+    "electrified": "contact_line",
+    "frequency": "0",
+    "gauge": "1435",
+    "name": "Confederation Line",
+    "name:fr": "Ligne de la Confédération",
+    "operator": "OC Transpo",
+    "operator:wikidata": "Q3347525",
+    "operator:wikipedia": "en:OC Transpo",
+    "railway": "light_rail",
+    "railway:cbtc": "yes",
+    "tunnel": "building_passage",
+    "voltage": "1500"
+  }
+},
+{
+  "type": "way",
+  "id": 724396640,
+  "bounds": {
+    "minlat": 45.4135365,
+    "minlon": -75.7140571,
+    "maxlat": 45.4139499,
+    "maxlon": -75.7127738
+  },
+  "geometry": [
+    { "lat": 45.4135365, "lon": -75.7140571 },
+    { "lat": 45.4137261, "lon": -75.7134687 },
+    { "lat": 45.4139499, "lon": -75.7127738 }
+  ],
+  "tags": {
+    "electrified": "contact_line",
+    "frequency": "0",
+    "gauge": "1435",
+    "name": "Confederation Line",
+    "name:fr": "Ligne de la Confédération",
+    "operator": "OC Transpo",
+    "operator:wikidata": "Q3347525",
+    "operator:wikipedia": "en:OC Transpo",
+    "railway": "light_rail",
+    "railway:cbtc": "yes",
+    "tunnel": "building_passage",
+    "voltage": "1500"
+  }
+},
+{
+  "type": "way",
+  "id": 724398850,
+  "bounds": {
+    "minlat": 45.4090401,
+    "minlon": -75.7226013,
+    "maxlat": 45.4093079,
+    "maxlon": -75.7221619
+  },
+  "geometry": [
+    { "lat": 45.4090401, "lon": -75.7226013 },
+    { "lat": 45.4093079, "lon": -75.7221619 }
+  ],
+  "tags": {
+    "bridge": "yes",
+    "electrified": "contact_line",
+    "frequency": "0",
+    "gauge": "1435",
+    "layer": "1",
+    "name": "Confederation Line",
+    "name:fr": "Ligne de la Confédération",
+    "operator": "OC Transpo",
+    "operator:wikidata": "Q3347525",
+    "operator:wikipedia": "en:OC Transpo",
+    "railway": "light_rail",
+    "railway:cbtc": "yes",
+    "tunnel": "building_passage",
+    "voltage": "1500"
+  }
+},
+{
+  "type": "way",
+  "id": 724398851,
+  "bounds": {
+    "minlat": 45.4090656,
+    "minlon": -75.7226375,
+    "maxlat": 45.4093339,
+    "maxlon": -75.7221973
+  },
+  "geometry": [
+    { "lat": 45.4090656, "lon": -75.7226375 },
+    { "lat": 45.4093339, "lon": -75.7221973 }
+  ],
+  "tags": {
+    "bridge": "yes",
+    "electrified": "contact_line",
+    "frequency": "0",
+    "gauge": "1435",
+    "layer": "1",
+    "name": "Confederation Line",
+    "name:fr": "Ligne de la Confédération",
+    "operator": "OC Transpo",
+    "operator:wikidata": "Q3347525",
+    "operator:wikipedia": "en:OC Transpo",
+    "railway": "light_rail",
+    "railway:cbtc": "yes",
+    "tunnel": "building_passage",
+    "voltage": "1500"
+  }
+},
+{
+  "type": "way",
+  "id": 1033908701,
+  "bounds": {
+    "minlat": 45.4160524,
+    "minlon": -75.6417301,
+    "maxlat": 45.4160925,
+    "maxlon": -75.6403515
+  },
+  "geometry": [
+    { "lat": 45.4160925, "lon": -75.6417301 },
+    { "lat": 45.4160524, "lon": -75.6403515 }
+  ],
+  "tags": {
+    "electrified": "contact_line",
+    "frequency": "0",
+    "gauge": "1435",
+    "operator": "OC Transpo",
+    "operator:wikidata": "Q3347525",
+    "operator:wikipedia": "en:OC Transpo",
+    "railway": "light_rail",
+    "service": "yard",
+    "tunnel": "building_passage",
+    "voltage": "1500"
+  }
+},
+{
+  "type": "way",
+  "id": 1033908702,
+  "bounds": {
+    "minlat": 45.4161250,
+    "minlon": -75.6417301,
+    "maxlat": 45.4161660,
+    "maxlon": -75.6403468
+  },
+  "geometry": [
+    { "lat": 45.4161250, "lon": -75.6403468 },
+    { "lat": 45.4161660, "lon": -75.6417301 }
+  ],
+  "tags": {
+    "electrified": "contact_line",
+    "frequency": "0",
+    "gauge": "1435",
+    "operator": "OC Transpo",
+    "operator:wikidata": "Q3347525",
+    "operator:wikipedia": "en:OC Transpo",
+    "railway": "light_rail",
+    "service": "yard",
+    "tunnel": "building_passage",
+    "voltage": "1500"
+  }
+},
+{
+  "type": "way",
+  "id": 1033908703,
+  "bounds": {
+    "minlat": 45.4162051,
+    "minlon": -75.6412822,
+    "maxlat": 45.4162309,
+    "maxlon": -75.6403416
+  },
+  "geometry": [
+    { "lat": 45.4162051, "lon": -75.6403416 },
+    { "lat": 45.4162309, "lon": -75.6412822 }
+  ],
+  "tags": {
+    "electrified": "contact_line",
+    "frequency": "0",
+    "gauge": "1435",
+    "operator": "OC Transpo",
+    "operator:wikidata": "Q3347525",
+    "operator:wikipedia": "en:OC Transpo",
+    "railway": "light_rail",
+    "service": "yard",
+    "tunnel": "building_passage",
+    "voltage": "1500"
+  }
+},
+{
+  "type": "way",
+  "id": 1267718231,
+  "bounds": {
+    "minlat": 45.4086773,
+    "minlon": -75.7217727,
+    "maxlat": 45.4089835,
+    "maxlon": -75.7213194
+  },
+  "geometry": [
+    { "lat": 45.4089835, "lon": -75.7216997 },
+    { "lat": 45.4089314, "lon": -75.7217727 },
+    { "lat": 45.4088199, "lon": -75.7216221 },
+    { "lat": 45.4086773, "lon": -75.7214294 },
+    { "lat": 45.4087195, "lon": -75.7213660 },
+    { "lat": 45.4087504, "lon": -75.7213194 },
+    { "lat": 45.4087582, "lon": -75.7213303 },
+    { "lat": 45.4087958, "lon": -75.7213830 },
+    { "lat": 45.4088349, "lon": -75.7214377 },
+    { "lat": 45.4088177, "lon": -75.7214609 },
+    { "lat": 45.4088951, "lon": -75.7215720 },
+    { "lat": 45.4089835, "lon": -75.7216997 }
+  ],
+  "tags": {
+    "building": "train_station",
+    "layer": "1"
+  }
+},
+{
+  "type": "way",
+  "id": 1267718233,
+  "bounds": {
+    "minlat": 45.4088951,
+    "minlon": -75.7224347,
+    "maxlat": 45.4095239,
+    "maxlon": -75.7215280
+  },
+  "geometry": [
+    { "lat": 45.4093060, "lon": -75.7220760 },
+    { "lat": 45.4095239, "lon": -75.7223906 },
+    { "lat": 45.4094925, "lon": -75.7224347 },
+    { "lat": 45.4092746, "lon": -75.7221201 },
+    { "lat": 45.4092735, "lon": -75.7221185 },
+    { "lat": 45.4089944, "lon": -75.7217155 },
+    { "lat": 45.4089835, "lon": -75.7216997 },
+    { "lat": 45.4088951, "lon": -75.7215720 },
+    { "lat": 45.4089264, "lon": -75.7215280 },
+    { "lat": 45.4093060, "lon": -75.7220760 }
+  ],
+  "tags": {
+    "covered": "yes",
+    "level": "0",
+    "light_rail": "yes",
+    "operator": "OC Transpo",
+    "operator:wikidata": "Q3347525",
+    "operator:wikipedia": "en:OC Transpo",
+    "passenger_information_display": "yes",
+    "public_transport": "platform",
+    "railway": "platform",
+    "shelter": "yes",
+    "surface": "concrete",
+    "tactile_paving": "yes",
+    "wheelchair": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 1267721874,
+  "bounds": {
+    "minlat": 45.4039169,
+    "minlon": -75.7145984,
+    "maxlat": 45.4042057,
+    "maxlon": -75.7141886
+  },
+  "geometry": [
+    { "lat": 45.4042057, "lon": -75.7143476 },
+    { "lat": 45.4040501, "lon": -75.7145668 },
+    { "lat": 45.4040278, "lon": -75.7145984 },
+    { "lat": 45.4039169, "lon": -75.7144456 },
+    { "lat": 45.4039626, "lon": -75.7143755 },
+    { "lat": 45.4039952, "lon": -75.7144165 },
+    { "lat": 45.4040061, "lon": -75.7144017 },
+    { "lat": 45.4040277, "lon": -75.7143684 },
+    { "lat": 45.4040574, "lon": -75.7143224 },
+    { "lat": 45.4040745, "lon": -75.7142953 },
+    { "lat": 45.4040480, "lon": -75.7142580 },
+    { "lat": 45.4040941, "lon": -75.7141886 },
+    { "lat": 45.4042057, "lon": -75.7143476 }
+  ],
+  "tags": {
+    "addr:housenumber": "945",
+    "addr:street": "Gladstone Avenue",
+    "building": "train_station",
+    "layer": "1"
+  }
+},
+{
+  "type": "way",
+  "id": 1267721875,
+  "bounds": {
+    "minlat": 45.4039684,
+    "minlon": -75.7151645,
+    "maxlat": 45.4045182,
+    "maxlon": -75.7144017
+  },
+  "geometry": [
+    { "lat": 45.4045182, "lon": -75.7151109 },
+    { "lat": 45.4044999, "lon": -75.7151378 },
+    { "lat": 45.4044928, "lon": -75.7151481 },
+    { "lat": 45.4044816, "lon": -75.7151645 },
+    { "lat": 45.4040501, "lon": -75.7145668 },
+    { "lat": 45.4039684, "lon": -75.7144533 },
+    { "lat": 45.4039952, "lon": -75.7144165 },
+    { "lat": 45.4040061, "lon": -75.7144017 },
+    { "lat": 45.4045182, "lon": -75.7151109 }
+  ],
+  "tags": {
+    "bench": "yes",
+    "light_rail": "yes",
+    "operator": "OC Transpo",
+    "operator:wikidata": "Q3347525",
+    "operator:wikipedia": "en:OC Transpo",
+    "public_transport": "platform",
+    "railway": "platform",
+    "shelter": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 1267721876,
+  "bounds": {
+    "minlat": 45.4040574,
+    "minlon": -75.7150324,
+    "maxlat": 45.4045974,
+    "maxlon": -75.7142721
+  },
+  "geometry": [
+    { "lat": 45.4045840, "lon": -75.7150059 },
+    { "lat": 45.4045648, "lon": -75.7150324 },
+    { "lat": 45.4041332, "lon": -75.7144348 },
+    { "lat": 45.4040574, "lon": -75.7143224 },
+    { "lat": 45.4040745, "lon": -75.7142953 },
+    { "lat": 45.4040895, "lon": -75.7142721 },
+    { "lat": 45.4045974, "lon": -75.7149879 },
+    { "lat": 45.4045907, "lon": -75.7149969 },
+    { "lat": 45.4045840, "lon": -75.7150059 }
+  ],
+  "tags": {
+    "bench": "yes",
+    "light_rail": "yes",
+    "operator": "OC Transpo",
+    "operator:wikidata": "Q3347525",
+    "operator:wikipedia": "en:OC Transpo",
+    "public_transport": "platform",
+    "railway": "platform",
+    "shelter": "yes"
+  }
+},
+{
+  "type": "relation",
+  "id": 21864577,
+  "bounds": {
+    "minlat": 45.4034851,
+    "minlon": -75.7356241,
+    "maxlat": 45.4040403,
+    "maxlon": -75.7347597
+  },
+  "tags": {
+    "addr:housenumber": "1611",
+    "addr:street": "Scott Street",
+    "building": "train_station",
+    "layer": "1",
+    "type": "multipolygon"
+  }
+}
+
+  ]
+}
