@@ -201,7 +201,7 @@ import { PUBLIC, way } from "./ways.ts";
 
 const canvas = document.querySelector<HTMLCanvasElement>("#view");
 if (!canvas) throw new Error("no #view");
-const beat = pace(canvas, Number(ask.get("hz") ?? 60), () => (phone && !ask.has("hz") && ["automatic", "low"].includes(detailChoice()) ? 30 : null)), renderer = new THREE.WebGLRenderer({ canvas: beat.surface, antialias: true, stencil: true, powerPreference: "high-performance" }), { most, low: least } = !phone ? { most: Math.min(devicePixelRatio, 2), low: 1 } : fell ? { most: 1, low: 1 } : held(innerWidth, innerHeight, devicePixelRatio);
+const beat = pace(canvas, Number(ask.get("hz") ?? 60), () => (phone && !ask.has("hz") && ["automatic", "low"].includes(detailChoice()) ? Number(ask.get("most") ?? 30) : null), phone || ask.has("direct") || Number(ask.get("hz")) > 60), renderer = new THREE.WebGLRenderer({ canvas: beat.surface, antialias: true, stencil: true, powerPreference: "high-performance" }), { most, low: least } = !phone ? { most: Math.min(devicePixelRatio, 2), low: 1 } : fell ? { most: 1, low: 1 } : held(innerWidth, innerHeight, devicePixelRatio);
 renderer.shadowMap.enabled = true;
 renderer.debug.checkShaderErrors = still; // asking for the errors of a shader makes Safari wait for it, up to 0.6 s at a time
 renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -366,7 +366,7 @@ const pointer = hands(canvas, { glide: beat.twice, zoom: walker.closer, tap: (x,
   const room = walker.indoors(), h = room ? room.hit(x, y) : hit(x, y);
   if (h) { walker.visit(h); aim = h; (room?.pin ?? pin).press(); }
 } });
-tell.start({ canvas, camera, things: put, pointer: pointer.at, hit: (x, y) => { const room = walker.indoors(); return room ? room.hit(x, y) : hit(x, y); }, around: () => blocks.values(), street: (x, y) => streetAt(ways(), x, y),
+tell.start({ canvas: beat.surface, camera, things: put, pointer: pointer.at, hit: (x, y) => { const room = walker.indoors(); return room ? room.hit(x, y) : hit(x, y); }, around: () => blocks.values(), street: (x, y) => streetAt(ways(), x, y),
   called: (own) => put.books.called(own) || (sights.now?.[0].list.find((m) => m.own.includes(own))?.name ?? ""), room: (x, y, z) => { const room = walker.indoors(); return room ? room.called(x, y, z) : null; },
   bodies: () => bodiesOf([...(wheels.now?.rides ?? []), ...frost.small()], buses.now?.rides ?? [], crowd.now?.people ?? [], (x, y) => levelAt(floor, x, y) ?? 0) });
 const point = (dt: number): void => {

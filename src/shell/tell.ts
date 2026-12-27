@@ -24,7 +24,7 @@ type Wished = Extract<Asked, { kind: "wish" }>["value"] & object;
 type Spot = Pick<Wished, "x" | "y" | "z" | "on" | "building" | "thing"> & { what: string };
 interface State { open: boolean; /** With a controller he first puts the pin where it belongs, and writes then: both sticks belong to the keyboard. */ aims: boolean; pin: Spot | null; busy: boolean; wrong: string; draft: string; again: boolean; sent: Spot | null; /** Only on the public page: the name for the credits, whether the technical details go along, and the number of a note that did not arrive, so that it is never kept twice. */ name: string; adds: boolean; id: string }
 type Draft = Pick<State, "draft" | "pin" | "again" | "name">;
-interface Ways { canvas: HTMLCanvasElement; camera: THREE.PerspectiveCamera; things: Things; hit: (x: number, y: number) => Hit | null; pointer: () => [number, number] | null; around: () => Iterable<Walled & { signs: Sign[] }>; street: (x: number, y: number) => string; called: (own: number) => string; bodies: () => Body[]; room: (x: number, y: number, z: number) => string | null }
+interface Ways { canvas: HTMLCanvasElement | OffscreenCanvas; camera: THREE.PerspectiveCamera; things: Things; hit: (x: number, y: number) => Hit | null; pointer: () => [number, number] | null; around: () => Iterable<Walled & { signs: Sign[] }>; street: (x: number, y: number) => string; called: (own: number) => string; bodies: () => Body[]; room: (x: number, y: number, z: number) => string | null }
 const SKY = 40, WIDE = 1600, GOOD = 0.85, SLACK = 1.5, FAR = 700, CROWD = 300, BEHIND = 0.4, PACE = 560, TURN = 1.9, THANKS = 3000, LATER = "note for later", STILL = 20000, PATIENT = 10_000, FULL = 429, ears = new Set<() => void>(), marks = new Map<string, HTMLElement>(), hidden = new Set<string>();
 const later = (): Partial<Draft> => { try { return JSON.parse(localStorage.getItem(LATER) ?? "{}") as Partial<Draft>; } catch { return {}; } };
 let state: State = { open: false, aims: false, pin: null, busy: false, wrong: "", draft: "", again: false, sent: null, name: "", adds: false, id: "", ...later() }, due = false, touched = -Infinity, ways: Ways | null = null, waiting: ((jpeg: Blob | null) => void) | null = null, turn = 0;
@@ -74,7 +74,7 @@ const mail = async (at: Spot, text: string): Promise<Fate> => {
   return "sent";
 };
 const picture = (): Promise<Blob | null> => new Promise((done) => { waiting = done; });
-const copy = (canvas: HTMLCanvasElement, at: { x: number; y: number } | null, done: (jpeg: Blob | null) => void): void => {
+const copy = (canvas: HTMLCanvasElement | OffscreenCanvas, at: { x: number; y: number } | null, done: (jpeg: Blob | null) => void): void => {
   const out = document.createElement("canvas"), k = Math.min(1, WIDE / canvas.width), g = out.getContext("2d");
   out.width = canvas.width * k;
   out.height = canvas.height * k;

@@ -3,9 +3,9 @@ import { extra, rateOf, turns } from "./beat.ts";
 
 const EARLY = 2, SECOND = 1000, KEEP = 60;
 type Surface = HTMLCanvasElement | OffscreenCanvas;
-/** `most`: how many pictures a second may come now, when fewer than the screen shows. A phone at full load slows its chip down: 17 a second on Parliament Hill, and 53 after three seconds of rest. */
-export const pace = (canvas: HTMLCanvasElement, hz: number, most: () => number | null = () => null) => {
-  const twice = hz > 60 && "transferControlToOffscreen" in canvas, surface: Surface = twice ? Object.assign(canvas.transferControlToOffscreen(), { style: canvas.style, animate: canvas.animate.bind(canvas) }) : canvas;
+/** `most`: how many pictures a second may come now, when fewer than the screen shows. `direct`: each picture goes to the screen by itself, past the drawing of the page. When the page carries them, an iPhone runs its chip at a third of its speed after 18 seconds, however little there is to draw: 30 pictures a second and then 19. Handed over directly it held 41 to 58 for minutes. */
+export const pace = (canvas: HTMLCanvasElement, hz: number, most: () => number | null = () => null, direct = hz > 60) => {
+  const own = direct && "transferControlToOffscreen" in canvas, twice = own && hz > 60, surface: Surface = own ? Object.assign(canvas.transferControlToOffscreen(), { style: canvas.style, animate: canvas.animate.bind(canvas) }) : canvas;
   const gaps: number[] = [], fences: WebGLSync[] = [], done: number[] = [], channel = new MessageChannel();
   let gl: WebGL2RenderingContext | null = null, job: ((now: number) => void) | null = null, turn = 0, last = 0, cost = 6, due: number | null = null, drawn = -1;
   const settle = (): void => {
@@ -20,7 +20,7 @@ export const pace = (canvas: HTMLCanvasElement, hz: number, most: () => number |
     const from = performance.now();
     job(now);
     cost += (performance.now() - from - cost) * 0.1;
-    if (twice && gl && !gl.isContextLost()) { const fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); if (fence) fences.push(fence); }
+    if (own && gl && !gl.isContextLost()) { const fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); if (fence) fences.push(fence); }
   };
   const between = (): void => {
     if (due === null || !job) return;
@@ -38,7 +38,7 @@ export const pace = (canvas: HTMLCanvasElement, hz: number, most: () => number |
     const few = most();
     if (few !== null && !turns(now, drawn, few)) return;
     settle();
-    run(now);
+    if (fences.length < (own ? 3 : Infinity)) run(now);
     if (!twice || document.hidden) return;
     due = extra(now, performance.now(), { period: 1000 / rateOf(gaps), cost }, fences.length);
     if (due !== null) setTimeout(() => channel.port2.postMessage(0), Math.max(0, due - performance.now() - EARLY));
