@@ -227,7 +227,7 @@ export const skeleton = (body: Body) => {
   };
   return { pose, raiseFor, of, foot };
 };
-export const cell = (body: Body, { at, turn }: Pose, k: number): number[] => {
+export const cell = (body: Body, { at, turn }: Pick<Pose, "at" | "turn">, k: number): number[] => {
   const m = new Matrix4().makeRotationFromQuaternion(turn[k]),
     t = at[k].clone().sub(body.rest[k].clone().applyQuaternion(turn[k])),
     e = m.elements;

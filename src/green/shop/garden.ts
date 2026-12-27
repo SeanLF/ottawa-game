@@ -1,4 +1,3 @@
-// @ts-nocheck
 import * as THREE from "three";
 import { loft, lots, pick, Piece, rod, slab, soft } from "./kit.ts";
 import { cushion, jar, leaf, legs, stack } from "./pieces.ts";
@@ -11,7 +10,7 @@ const Q = Math.PI / 2,
 const GREENS = ["#3f6b36", "#578544", "#6f9a4c", "#2f5a34"],
   CLOTH = ["#c65f3a", "#d9a441", "#3f7f7b", "#7c4a63", "#efe4cd"],
   STEEL = "#8b8f90";
-const plate = (p, x, y, z, r, colour) =>
+const plate = (p: Piece, x: number, y: number, z: number, r: number, colour: string) =>
   p.add(
     "paint",
     loft(
@@ -25,7 +24,7 @@ const plate = (p, x, y, z, r, colour) =>
     colour,
     [x, y, z],
   );
-const tub = (p, r, h, colour) => {
+const tub = (p: Piece, r: number, h: number, colour: string) => {
   p.add(
     "wood",
     loft(
@@ -53,7 +52,7 @@ const tub = (p, r, h, colour) => {
     SOIL,
   );
 };
-const tool = (p, x, y, z, kind, dice) => {
+const tool = (p: Piece, x: number, y: number, z: number, kind: number, dice: () => number) => {
   if (kind === 0)
     p.add("wood", slab(0.026, 0.3, 0.022), OAK, [x, y, z]).add("paint", slab(0.12, 0.045, 0.036), "#4a4d4f", [
       x,
@@ -424,7 +423,9 @@ export const pieces = {
         OAK,
         [w / 2 + 1.8, 0.03, 0],
       );
-      p.parts.at(-2).g.dispose?.();
+      const old = p.parts.at(-2);
+      if (!old) throw new Error("no part");
+      old.g.dispose?.();
       p.parts.splice(-2, 1);
       p.add("paint", slab(2.05, 0.03, 0.56), "#d9a441", [w / 2 + 0.9, 0.56, 0], [0, 0, -0.52]);
       for (const z of [-0.29, 0.29]) p.add("wood", slab(2.05, 0.16, 0.03), OAK, [w / 2 + 0.92, 0.62, z], [0, 0, -0.52]);

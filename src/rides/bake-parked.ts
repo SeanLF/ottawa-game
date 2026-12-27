@@ -1,6 +1,5 @@
-// @ts-nocheck
 import { statSync, writeFileSync } from "node:fs";
-import { Matrix4, Quaternion, Vector3 } from "three";
+import { type BufferGeometry, Matrix4, Quaternion, Vector3 } from "three";
 import { mergeGeometries, mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
 import { slim, writer } from "../../tools/models/glb.ts";
 import { KIND } from "../people/shapes.ts";
@@ -30,7 +29,7 @@ const [to] = process.argv.slice(2),
   TURNED = 0.42,
   GOALS = { near: 14000, far: 1100 },
   SHINES = KIND.glass;
-const shift = (x, y, z) => new Matrix4().makeTranslation(x, y, z),
+const shift = (x: number, y: number, z: number) => new Matrix4().makeTranslation(x, y, z),
   axis = new Vector3(-Math.sin(RAKE), Math.cos(RAKE), 0),
   steer = shift(...HEAD)
     .multiply(new Matrix4().makeRotationFromQuaternion(new Quaternion().setFromAxisAngle(axis, TURNED)))
@@ -43,7 +42,7 @@ const motor = engine(),
   behind = wheel(0.058),
   rolls = shift(REAR, R, 0),
   leads = steer.clone().multiply(shift(FRONT, R, 0));
-const parts = [
+const parts: [BufferGeometry[], number, Matrix4][] = [
   [[...motor.dull, ...tubes.dull, seat(), plate()], KIND.plain, still],
   [[...motor.bright, ...tubes.bright, tinted(tail(), 0x7a1510)], SHINES, still],
   [[coat()], KIND.paint, still],
@@ -56,10 +55,10 @@ const parts = [
   [[behind.bright], SHINES, rolls],
 ];
 const stood = new Matrix4().makeRotationY(-Math.PI / 2).multiply(new Matrix4().makeRotationX(-LEANT));
-const at = [],
-  up = [],
-  tone = [],
-  index = [];
+const at: number[] = [],
+  up: number[] = [],
+  tone: number[] = [],
+  index: number[] = [];
 for (const [all, kind, m] of parts) {
   const g = mergeVertices(
       mergeGeometries(
@@ -80,7 +79,9 @@ for (const [all, kind, m] of parts) {
     up.push(normal.getX(k), normal.getY(k), normal.getZ(k));
     tone.push(...[color.getX(k), color.getY(k), color.getZ(k)].map((c) => Math.round(c * 255)), kind);
   }
-  for (const k of g.index.array) index.push(base + k);
+  const ownIndex = g.index;
+  if (!ownIndex) throw new Error("no index");
+  for (const k of ownIndex.array) index.push(base + k);
 }
 const P = new Float32Array(at),
   N = new Float32Array(up),
@@ -109,7 +110,7 @@ for (const [level, goal] of Object.entries(GOALS)) {
     `${level} ${await write(path, P, N, { COLOR_0: ["VEC4", 4, Uint8Array, new Uint8Array(tone), true] }, own)} of ${index.length / 3} tris, ${(statSync(path).size / 1e3).toFixed(0)} KB`,
   );
 }
-const round = (v) => +v.toFixed(2),
+const round = (v: number) => +v.toFixed(2),
   [, tall, long] = range;
 writeFileSync(
   `${to}/motorcycle-1.json`,

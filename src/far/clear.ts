@@ -1,7 +1,7 @@
-// @ts-nocheck
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { gunzipSync, gzipSync } from "node:zlib";
 import cleared from "./cleared.json" with { type: "json" };
+import type { Entry, Index } from "./pieces.ts";
 
 const home = `${process.argv[2]}/page/models/far/`,
   SIDE = 4096,
@@ -11,9 +11,10 @@ const home = `${process.argv[2]}/page/models/far/`,
   TABLE = 512,
   WORDS = 12,
   NEAR = 0.6,
-  index = JSON.parse(readFileSync(`${home}pieces-${cleared.from}.json`)),
+  index: Index = JSON.parse(readFileSync(`${home}pieces-${cleared.from}.json`, "utf8")),
   left = new Set(cleared.boxes);
-const pathOf = (e, edition = e[11]) => `${home}wide_${e[0]}_${e[1]}${edition ? `-${edition}` : ""}.bin`;
+const pathOf = (e: Entry, edition: number | undefined = e[11]): string =>
+  `${home}wide_${e[0]}_${e[1]}${edition ? `-${edition}` : ""}.bin`;
 for (const e of index.wide) {
   const [a, b, lines, , land, hard, houses] = e,
     ox = a * SIDE - MARGIN,

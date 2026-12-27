@@ -1,21 +1,34 @@
-// @ts-nocheck
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { bodyOf, half, keptOf } from "./body.ts";
-import { cell } from "./pose.ts";
+import { type Body, cell, type Pose } from "./pose.ts";
 
-export const bake = (name, acts, poser, folk, out = folk) => {
+interface Act {
+  frames: number;
+  fps: number;
+  speed: number;
+}
+
+export const bake = <A extends Record<string, Act>>(
+  name: string,
+  acts: A,
+  poser: (body: Body) => { pose: (act: keyof A, k: number) => Pick<Pose, "at" | "turn"> },
+  folk: string,
+  out: string = folk,
+) => {
   if (existsSync(`${out}/${name}.json`))
     throw new Error(`${name} is there already and the page may read it: choose a new name here and in the game`);
-  const tables = {},
-    sorts = {};
-  for (const { id } of ["index", "young"].flatMap((list) => JSON.parse(readFileSync(`${folk}/${list}.json`, "utf8")))) {
+  const tables: Record<string, number[]> = {},
+    sorts: Record<string, Partial<Record<keyof A, number[]>>> = {};
+  for (const { id } of ["index", "young"].flatMap((list): { id: string }[] =>
+    JSON.parse(readFileSync(`${folk}/${list}.json`, "utf8")),
+  )) {
     const body = bodyOf(id),
-      kept = keptOf(body.names).map((n) => body.names.indexOf(n)),
+      kept: number[] = keptOf(body.names).map((n: string) => body.names.indexOf(n)),
       { pose } = poser(body),
-      own = {},
-      rows = [],
+      own: Partial<Record<keyof A, number[]>> = {},
+      rows: number[][] = [],
       sort = id.replace(/_\d+$/, "");
-    for (const [act, { frames, fps, speed }] of Object.entries(acts)) {
+    for (const [act, { frames, fps, speed }] of Object.entries(acts) as [keyof A, Act][]) {
       own[act] = [rows.length, frames, fps, speed];
       for (let k = 0; k < frames; k += 1) {
         const p = pose(act, k);

@@ -1,8 +1,7 @@
-// @ts-nocheck
 import { Euler, Quaternion, Vector3 } from "three";
 import { SHAPES } from "./ict.ts";
 
-const solve = (A, b, n) => {
+const solve = (A: Float64Array, b: Float64Array, n: number): Float64Array => {
   const L = Float64Array.from(A),
     x = Float64Array.from(b);
   for (let i = 0; i < n; i += 1)
@@ -23,7 +22,16 @@ const solve = (A, b, n) => {
   }
   return x;
 };
-export const fitted = ({ at, heads }, spots, strict) => {
+interface Spot {
+  k: number;
+  p: ArrayLike<number>;
+  w: number;
+}
+interface FittedInput {
+  at: ArrayLike<number>;
+  heads: readonly ArrayLike<number>[];
+}
+export const fitted = ({ at, heads }: FittedInput, spots: Iterable<Spot>, strict: number) => {
   const n = 7 + SHAPES,
     w = new Float64Array(SHAPES),
     turn = new Quaternion(),
@@ -32,7 +40,7 @@ export const fitted = ({ at, heads }, spots, strict) => {
     b = new Vector3(),
     row = new Float64Array(n * 3);
   let size = 1;
-  const shaped = (k) =>
+  const shaped = (k: number): number[] =>
     [0, 1, 2].map((d) => {
       let q = at[k * 3 + d];
       for (let i = 0; i < SHAPES; i += 1) q += heads[i][k * 3 + d] * w[i];
@@ -83,13 +91,18 @@ export const fitted = ({ at, heads }, spots, strict) => {
     size *= 1 + d[6];
     for (let i = 0; i < SHAPES; i += 1) w[i] += d[7 + i];
   }
-  const out = (p, way = false) => {
+  const out = (p: ArrayLike<number>, way = false): number[] => {
     v.fromArray(p).applyQuaternion(turn).multiplyScalar(size);
     return (way ? v : v.add(move)).toArray();
   };
-  return { size, out, corner: (k) => out(shaped(k)), shaped };
+  return { size, out, corner: (k: number) => out(shaped(k)), shaped };
 };
-export const bent = (from, near, wants, stiff) => {
+export const bent = (
+  from: ArrayLike<number>,
+  near: readonly (readonly number[])[],
+  wants: Iterable<Spot>,
+  stiff: number,
+): Float64Array => {
   const n = near.length,
     size = n * 3,
     t = new Float64Array(size),
@@ -102,7 +115,7 @@ export const bent = (from, near, wants, stiff) => {
     W[k] += w;
     for (let d = 0; d < 3; d += 1) r[k * 3 + d] += w * (p[d] - from[k * 3 + d]);
   }
-  const times = (d, o) => {
+  const times = (d: Float64Array, o: Float64Array) => {
     for (let k = 0; k < n; k += 1)
       for (let c = 0; c < 3; c += 1) {
         let s = 0;
@@ -119,7 +132,7 @@ export const bent = (from, near, wants, stiff) => {
     for (let i = 0; i < size; i += 1) o[i] = stiff * u[i] + (W[Math.floor(i / 3)] + 1e-5) * d[i];
   };
   const p = r.slice(),
-    dot = (a, b) => {
+    dot = (a: Float64Array, b: Float64Array): number => {
       let s = 0;
       for (let i = 0; i < size; i += 1) s += a[i] * b[i];
       return s;

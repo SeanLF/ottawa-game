@@ -1,9 +1,9 @@
-// @ts-nocheck
 import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { writer } from "../../tools/models/glb.ts";
 import { builder, p3 } from "./shapes.ts";
 import { io, shellOf } from "./source.ts";
+import type { Vehicle } from "../traffic/wheels.ts";
 
 const [to] = process.argv.slice(2),
   write = writer(io, true),
@@ -17,14 +17,16 @@ if (existsSync(`${to}/rides/${NAME}.json`))
   throw new Error(
     `${NAME} is there already and the page may read it: choose a new name here and in the lists of the traffic`,
   );
-const suv = JSON.parse(readFileSync(`${to}/rides/index.json`, "utf8")).find((v) => v.id === "suv");
-const lamps = (b) => {
+const rides: Vehicle[] = JSON.parse(readFileSync(`${to}/rides/index.json`, "utf8")),
+  suv = rides.find((v) => v.id === "suv");
+if (!suv) throw new Error("no suv");
+const lamps = (b: ReturnType<typeof builder>) => {
   for (const s of [1, -1]) b.box(0.05, 0.07, 0.16, BLACK, s * 0.5, ROOF + 0.02, BAR);
   b.box(1.16, 0.022, 0.27, BLACK, 0, ROOF + 0.058, BAR);
   b.add(new RoundedBoxGeometry(1.2, 0.058, 0.29, b.fine ? 3 : 1, 0.024), LENS, { m: b.at(0, ROOF + 0.095, BAR) });
   if (b.fine) for (const x of [-0.4, -0.2, 0, 0.2, 0.4]) b.box(0.014, 0.061, 0.293, "#5d666c", x, ROOF + 0.095, BAR);
 };
-const push = (b) => {
+const push = (b: ReturnType<typeof builder>) => {
   for (const s of [1, -1]) {
     b.box(0.035, 0.7, 0.09, BLACK, s * 0.3, 0.77, 2.6);
     b.tube(
@@ -44,11 +46,12 @@ const push = (b) => {
   }
   for (const y of [1.03, 0.78, 0.53]) b.tube([p3(-0.3, y, 2.6), p3(0.3, y, 2.6)], 0.021, BLACK, { sides: 8 });
 };
-const list = [];
-for (const [id, gear, front] of [
-  ["police-suv", [lamps], suv.front],
-  ["guard-suv", [lamps, push], 2.65],
-]) {
+const list = [],
+  models: [string, ((b: ReturnType<typeof builder>) => void)[], number][] = [
+    ["police-suv", [lamps], suv.front],
+    ["guard-suv", [lamps, push], 2.65],
+  ];
+for (const [id, gear, front] of models) {
   for (const level of LEVELS) {
     const base = await shellOf(`${to}/rides/suv-${level}.glb`),
       b = builder(level === "near"),

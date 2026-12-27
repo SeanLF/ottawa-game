@@ -1,8 +1,7 @@
-// @ts-nocheck
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { bodyOf, half, keptOf } from "./body.ts";
 import { cell } from "./pose.ts";
-import { ACTS, player } from "./swings.ts";
+import { type Act, ACTS, player } from "./swings.ts";
 import { MOVES } from "./moves.ts";
 
 const [to, NAME] = process.argv.slice(2),
@@ -11,19 +10,27 @@ if (existsSync(`${out}.json`))
   throw new Error(
     `${NAME} is there already and the page may read it: choose a new name here and in src/courts/players.ts`,
   );
-const sorts = {},
-  held = {},
-  round = (list, n = 4) => list.map((q) => +q.toFixed(n));
+const SWINGS: ("forehand" | "backhand")[] = ["forehand", "backhand"];
+const sorts: Record<string, Record<string, number[]>> = {},
+  held: Record<
+    string,
+    {
+      rackets: Record<string, number[][]>;
+      swings: Record<string, { frame: number; path: number[][] }>;
+    }
+  > = {},
+  round = (list: number[], n = 4) => list.map((q) => +q.toFixed(n));
 for (const { id } of JSON.parse(readFileSync(`${to}/folk/index.json`, "utf8"))) {
   const sort = id.replace(/_\d+$/, "");
   if (sorts[sort]) continue;
   const body = bodyOf(id),
-    kept = keptOf(body.names).map((n) => body.names.indexOf(n)),
+    kept: number[] = keptOf(body.names).map((n: string) => body.names.indexOf(n)),
     own = player(body),
-    acts = {},
-    rows = [],
-    rackets = {};
-  for (const [name, { frames, fps, speed }] of Object.entries(ACTS)) {
+    acts: Record<string, number[]> = {},
+    rows: number[][] = [],
+    rackets: Record<string, number[][]> = {};
+  for (const name of Object.keys(ACTS) as Act[]) {
+    const { frames, fps, speed } = ACTS[name];
     const list = Array.from({ length: frames }, (_, k) => own.pose(name, k));
     acts[`tennis-${name}`] = [rows.length, frames, +fps.toFixed(4), speed];
     rows.push(...list.map(({ pose }) => kept.flatMap((q) => cell(body, pose, q))));
@@ -35,7 +42,7 @@ for (const { id } of JSON.parse(readFileSync(`${to}/folk/index.json`, "utf8"))) 
   held[sort] = {
     rackets,
     swings: Object.fromEntries(
-      ["forehand", "backhand"].map((name) => {
+      SWINGS.map((name) => {
         const { frame } = own.contact(name);
         return [name, { frame, path: own.path(name).map((p) => round(p, 3)) }];
       }),

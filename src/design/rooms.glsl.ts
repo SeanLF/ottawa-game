@@ -1,8 +1,7 @@
-// @ts-nocheck
 import { shopsThen } from "../old/shops.glsl.ts";
 import told from "./rooms.json" with { type: "json" };
 
-const of = (list, name) => {
+const of = (list: readonly string[], name: string): string => {
   const k = list.indexOf(name);
   if (name && k < 0) throw new Error(`no such thing in a shop: ${name}`);
   return `${k + 1}.0`;

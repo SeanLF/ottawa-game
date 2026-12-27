@@ -1,9 +1,12 @@
-// @ts-nocheck
 import { readFileSync, writeFileSync } from "node:fs";
 
+interface Kitchen {
+  from: string[];
+  called: string[];
+}
 const [from] = process.argv.slice(2),
-  read = (path) => JSON.parse(readFileSync(path, "utf8")),
-  { kitchens } = read("src/shops/menus.json");
+  read = <T>(path: string): T => JSON.parse(readFileSync(path, "utf8")),
+  { kitchens } = read<{ kitchens: Record<string, Kitchen> }>("src/shops/menus.json");
 const never = ["Hopewell Eating Disorders", "Libyan Embassy", "Canadian Intergovernmental"];
 const others = /grocery|market|sweet|convenience/i,
   doubtful = [
@@ -18,7 +21,7 @@ const others = /grocery|market|sweet|convenience/i,
     "steak & sushi",
     "Uncle Tetsu's Japanese Cheesecake",
   ];
-const also = Object.fromEntries(
+const also: Record<string, string> = Object.fromEntries(
   Object.entries({
     japanese: ["Umi Sushi & Teriyaki"],
     indian: ["Amaya"],
@@ -66,24 +69,34 @@ const also = Object.fromEntries(
     ],
   }).flatMap(([kitchen, names]) => names.map((n) => [n, kitchen])),
 );
-const tidy = (name) =>
+const tidy = (name: string) =>
     name
       .trim()
       .split(/\s+[-–|:]\s+|\s*\(|\s*[|,]\s*/)[0]
       .trim(),
-  kinds = new Map();
+  kinds = new Map<string, string[]>();
 for (const {
   properties: { names, taxonomy },
-} of read(`${from}/ov_place.geojson`).features)
+} of read<{
+  features: {
+    properties: {
+      names?: { primary?: string };
+      taxonomy?: { hierarchy?: string[] };
+    };
+  }[];
+}>(`${from}/ov_place.geojson`).features)
   if (names?.primary && taxonomy?.hierarchy?.[0] === "food_and_drink")
     kinds.set(tidy(names.primary), taxonomy.hierarchy);
-const word = (name, w) => new RegExp(`(^|[^\\p{L}])${w}([^\\p{L}]|$)`, "iu").test(name);
-const cookOf = (name) =>
+const word = (name: string, w: string) => new RegExp(`(^|[^\\p{L}])${w}([^\\p{L}]|$)`, "iu").test(name);
+const cookOf = (name: string) =>
   Object.entries(kitchens).find(([, k]) => k.called.some((w) => word(name, w)))?.[0] ??
-  Object.entries(kitchens).find(([, k]) => k.from.includes(kinds.get(name)?.at(-1)))?.[0];
+  Object.entries(kitchens).find(([, k]) => {
+    const kind = kinds.get(name)?.at(-1);
+    return kind !== undefined && k.from.includes(kind);
+  })?.[0];
 const food = [
     ...new Set(
-      read(`${from}/shops2.json`)
+      read<string[][]>(`${from}/shops2.json`)
         .filter((s) => s[5].startsWith("food_and_drink"))
         .map((s) => s[4]),
     ),

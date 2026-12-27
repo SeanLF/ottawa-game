@@ -1,7 +1,7 @@
-// @ts-nocheck
 import { onto } from "../games/zombies/onto.ts";
 import { library } from "../games/zombies/recorded.ts";
 import { bake } from "../people/bakes.ts";
+import type { Body } from "../people/pose.ts";
 
 const [folk, from, out] = process.argv.slice(2),
   LONG = 20,
@@ -12,9 +12,9 @@ const [folk, from, out] = process.argv.slice(2),
 bake(
   "cheers-1",
   { claps: { frames: LONG, fps: FPS, speed: 0 } },
-  (body) => {
+  (body: Body) => {
     const put = onto(body);
-    return { pose: (_, k) => put(list[k], own, stands) };
+    return { pose: (_: string, k: number) => put(list[k], own, stands) };
   },
   folk,
   out,

@@ -1,29 +1,38 @@
-// @ts-nocheck
 import { readFileSync, writeFileSync } from "node:fs";
 import { Euler } from "three";
 import frame from "./bikes.json" with { type: "json" };
 import { bodyOf, half, keptOf, skullOf } from "./body.ts";
-import { cell, skeleton, STOP } from "./pose.ts";
+import type { Rows } from "./motion.ts";
+import { cell, type Fit, skeleton, STOP } from "./pose.ts";
 
 const [to] = process.argv.slice(2),
   TURNS = 20,
   STEPS = 7,
   SAME = 0.004,
-  rows = {},
-  people = {},
-  tables = [];
-Object.keys(frame.fits).forEach((fit, k) => {
+  rows: Record<string, Rows> = {},
+  people: Record<
+    string,
+    {
+      table: number;
+      raise: Record<string, number>;
+      heads: Record<string, number[][]>;
+      skull: ReturnType<typeof skullOf>;
+    }
+  > = {},
+  tables: number[][] = [];
+const fits = Object.keys(frame.fits) as Fit[];
+fits.forEach((fit, k) => {
   rows[fit] = { ride: [k * (TURNS + STEPS), TURNS], stop: [k * (TURNS + STEPS) + TURNS, STEPS] };
 });
 for (const { id } of JSON.parse(readFileSync(`${to}/folk/index.json`, "utf8"))) {
   const body = bodyOf(id),
-    kept = keptOf(body.names).map((n) => body.names.indexOf(n)),
+    kept = keptOf(body.names).map((n: string) => body.names.indexOf(n)),
     { pose, raiseFor, of } = skeleton(body),
-    table = [],
+    table: number[] = [],
     head = of("head"),
-    heads = {},
-    raise = {};
-  for (const fit of Object.keys(frame.fits)) {
+    heads: Record<string, number[][]> = {},
+    raise: Record<string, number> = {};
+  for (const fit of fits) {
     const poses = [
       ...Array.from({ length: TURNS }, (_, k) => pose(fit, (k / TURNS) * Math.PI * 2)),
       ...Array.from({ length: STEPS }, (_, k) => pose(fit, STOP, k / (STEPS - 1))),

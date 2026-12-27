@@ -1068,7 +1068,28 @@ export const winter = (id, row = table.people[id]) => {
     kept: kept.length / 3,
   };
 };
-export const lighter = ({ at, up, index, total, garb, uv, fine = null }, goal, error, loose) => {
+export const lighter = (
+  {
+    at,
+    up,
+    index,
+    total,
+    garb,
+    uv,
+    fine = null,
+  }: {
+    at: Float32Array;
+    up: Float32Array;
+    index: ArrayLike<number>;
+    total: number;
+    garb: ArrayLike<number>;
+    uv: Float32Array;
+    fine?: number | null;
+  },
+  goal: number,
+  error: number,
+  loose: boolean,
+) => {
   const attr = new Float32Array(total * 5),
     lock = new Uint8Array(total),
     spots = new Map();
