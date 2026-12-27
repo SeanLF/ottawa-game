@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import wave from "./wave.json";
 
-export const uFront = { value: new THREE.Vector4() };
+export const uFront = { value: new THREE.Vector4(0, 0, 0, 0) };
 export const waveField = `
 #ifndef CITY_FRONT
 #define CITY_FRONT

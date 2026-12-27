@@ -568,7 +568,7 @@ export const raise = async (
       ga.map((v, k) => (k % 3 === 1 ? v + 0.015 : v)),
       plaza,
       {},
-      new THREE.MeshStandardMaterial({ color: 0xb8b6ae, roughness: 0.95 }),
+      new THREE.MeshStandardMaterial({ name: "paving flags", color: 0xb8b6ae, roughness: 0.95 }),
       null,
       false,
     );

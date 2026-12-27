@@ -11,7 +11,7 @@ interface Item {
   getMonitor: () => Monitor;
 }
 interface Nodes {
-  nodeFrame: { renderId: number };
+  nodeFrame: { renderId: number; frameId: number };
   needsRefresh: (item: Item) => number;
 }
 export type Making = Promise<unknown>[];
@@ -28,6 +28,7 @@ interface Seen {
   geometry: number;
   sum: number;
   still: number;
+  drawn: number;
 }
 const NONE = 0,
   SHARED = 1,
@@ -62,10 +63,19 @@ export const resting = (nodes: Nodes): ((item: Item) => boolean) => {
         geometry: geometry.id,
         sum,
         still: -(object.id % AGAIN),
+        drawn: nodes.nodeFrame.frameId,
       });
       return true;
     }
-    if (had.sum !== sum || had.own !== own || had.geometry !== geometry.id || !had.matrix.equals(object.matrixWorld)) {
+    const away = nodes.nodeFrame.frameId - had.drawn > 1;
+    had.drawn = nodes.nodeFrame.frameId;
+    if (
+      away ||
+      had.sum !== sum ||
+      had.own !== own ||
+      had.geometry !== geometry.id ||
+      !had.matrix.equals(object.matrixWorld)
+    ) {
       had.matrix.copy(object.matrixWorld);
       Object.assign(had, { own, geometry: geometry.id, sum, still: 0 });
       return true;

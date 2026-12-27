@@ -7,6 +7,7 @@ import type { Light } from "../sky/light";
 import { dresser, missing } from "./dress";
 import { atMost, flight } from "./flight";
 import { compose, doorways, once, RoomPass } from "./pipe";
+import { retiring } from "./retire";
 import { resting, type Inner, type Making } from "./rest";
 import { owned } from "./scene-pipes";
 import { blotches } from "./sets";
@@ -31,6 +32,7 @@ class Renderer extends THREE.WebGPURenderer {
 const DEEP = 2,
   TELLS = 8000,
   AGAIN = 400,
+  KEPT = 60,
   PATIENCE = 1000,
   SLOWEST = 10_000;
 export const begin = async (canvas: HTMLCanvasElement) => {
@@ -39,7 +41,20 @@ export const begin = async (canvas: HTMLCanvasElement) => {
   const device = (real.backend as unknown as { device?: GPUDevice }).device,
     queue = device?.queue,
     pictures = flight(DEEP, PATIENCE),
-    renderer = standIn(real as THREE.WebGPURenderer);
+    renderer = standIn(real as THREE.WebGPURenderer),
+    retired = retiring(KEPT);
+  if (device) {
+    const make = device.createTexture.bind(device);
+    device.createTexture = (how) => {
+      const texture = make(how),
+        end = texture.destroy.bind(texture);
+      texture.destroy = () => {
+        retired.later(end);
+        return undefined;
+      };
+      return texture;
+    };
+  }
   void device?.lost.then(({ reason, message }) => {
     if (reason === "destroyed") return;
     reportError(new Error(`graphics lost: ${message}`));
@@ -142,6 +157,7 @@ export const begin = async (canvas: HTMLCanvasElement) => {
   });
   const paint = (views: Frame): void => {
     fit();
+    retired.next();
     const [{ scene, camera }] = views,
       { overrideMaterial, background } = scene,
       { mask } = camera.layers;
