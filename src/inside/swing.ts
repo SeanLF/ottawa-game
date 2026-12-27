@@ -5,13 +5,13 @@ import type { Leaves } from "./house";
 import { type Lanes, openOf, outOf, spotOf } from "./lanes";
 import type { Segment } from "./plan";
 import type { Opening } from "./portal";
+import { finish, hinged, leafOf, pullOf } from "./leaf";
 import { Shell, type Tint } from "./shell";
 import { plates } from "./signs";
 import { uni } from "../core/core.ts";
 
 const WOOD: Tint = [0.2, 0.09, 0.033],
   BRASS: Tint = [0.75, 0.52, 0.2],
-  BRONZE: Tint = [0.15, 0.085, 0.034],
   OUT = 0.05,
   WIDE = 1.9,
   SQUARE = 1.45,
@@ -74,7 +74,7 @@ export const swings =
         made = kinds[nth] ?? first,
         round = made === "revolving",
         solid = made === "bronze" || made === "wood",
-        body = made === "bronze" ? BRONZE : own1;
+        body = own1;
       (solid ? bright : steady).wall(
         [
           ...spotOf(door, -(sheet ?? open), sizes.front + 0.02),
@@ -97,25 +97,16 @@ export const swings =
           long = open - 0.01,
           line = (a: number, b: number): Segment => [-side * a, 0, -side * b, 0],
           [x, y] = spotOf(door, side * open, sizes.front + OUT);
-        if (solid) {
-          s.box(line(0, long), 0, high, 0.08, body);
-          const rows = Math.max(3, Math.round(high / 1.5)),
-            tall = (high - 0.2) / rows;
-          for (let k = 0; k < rows; k += 1)
-            for (const q of [0.06, 0.53]) {
-              s.box(
-                line(long * q, long * (q + 0.41)),
-                0.14 + tall * k,
-                0.04 + tall * (k + 1),
-                0.12,
-                body.map((v) => v * 1.35) as Tint,
-              );
-              s.box(line(long * (q + 0.07), long * (q + 0.34)), 0.3 + tall * k, tall * (k + 1) - 0.12, 0.15, body);
-            }
-          for (const face of [-0.1, 0.1])
-            s.box([-side * (long - 0.12), face, -side * (long - 0.085), face], 0.8, 1.7, 0.035, BRASS);
-          for (const z of [0.88, 1.58]) s.box(line(long - 0.115, long - 0.09), z, z + 0.04, 0.2, BRASS);
-        } else
+        if (made === "wood" || made === "bronze")
+          for (const [shape, look] of [
+            [leafOf(long, high), made],
+            [pullOf(long, high), "brass"],
+          ] as const) {
+            const m = new THREE.Mesh(hinged(shape, side), finish(look));
+            m.castShadow = m.receiveShadow = true;
+            hinge.add(m);
+          }
+        else
           for (const [a, b, low, top] of [
             [0, 0.14, 0, high],
             [long - 0.14, long, 0, high],
@@ -127,10 +118,11 @@ export const swings =
           s.box(line(long - 0.09, long - 0.05), 0.85, 1.3, 0.12, BRASS);
           pane.wall(line(0.14, long - 0.14), 0.5, high - 0.2, [1, 1, 1], false);
         }
-        const m = s.mesh(wood);
-        m.castShadow = true;
-        hinge.add(m);
-        if (!solid) hinge.add(pane.mesh(glass, 3));
+        if (!solid) {
+          const m = s.mesh(wood);
+          m.castShadow = true;
+          hinge.add(m, pane.mesh(glass, 3));
+        }
         hinge.position.set(x, door.street, -y);
         own.add(hinge);
         if (solid) {
