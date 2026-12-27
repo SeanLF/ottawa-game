@@ -18,6 +18,9 @@ export const plan = z
         }),
       )
       .min(1),
+    edge: z
+      .strictObject({ pattern: z.enum(Object.keys(patterns) as [Pattern, ...Pattern[]]), wide: z.number().positive() })
+      .optional(),
   })
   .refine(
     ({ districts, rows }) => rows.every((r) => r.district in districts),
