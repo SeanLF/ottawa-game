@@ -36,7 +36,7 @@ vec4 neonHere(vec2 p) {
   return uNeonFull * cityMix(p, vec3(0.0, uNeonEnds));
 }`;
 const vec = (c: string) => { const { r, g, b } = new THREE.Color(c); return `vec3(${[r, g, b].map((v) => v.toFixed(4)).join(", ")})`; };
-export const hues = `vec3 hueOf(float k) { int n = int(mod(k, ${look.colours.length}.0) + 0.01); ${look.colours.map((c, k) => `if (n == ${k}) return ${vec(c)};`).join(" ")} return vec3(1.0); }`;
+const hues = `vec3 hueOf(float k) { int n = int(mod(k, ${look.colours.length}.0) + 0.01); ${look.colours.map((c, k) => `if (n == ${k}) return ${vec(c)};`).join(" ")} return vec3(1.0); }`;
 /** The air of the neon city between the eye and a tower: thick and lit from below at the foot, a cloud round the highest tops. */
 export const AIR = `vec3 neonAir(vec3 c, vec3 at) {
   vec3 to = at - cameraPosition; float far = length(to), low = exp(-max(0.5 * (at.y + cameraPosition.y) - 70.0, 0.0) / 85.0), high = max(at.y - 70.0, 0.0);

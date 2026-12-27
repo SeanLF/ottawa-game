@@ -11,7 +11,7 @@ const mix = (a: number, b: number, u: number): number => a + (b - a) * u, along 
 /** A thin upright bar of two crossed strips: from any side it looks like one. */
 const stick = (m: Mason, [x, y, z]: Spot, high: number, thick: number, tint: Tint): void => { for (const [u, v] of [[thick, 0], [0, thick]]) m.quad([[x - u, y - v, z], [x + u, y + v, z], [x + u, y + v, z + high], [x - u, y - v, z + high]], FLAT, tint); };
 /** The rail beside a floor or a flight, from one end of its foot to the other. */
-export const railUp = (kit: Kit, a: Spot, b: Spot, kind: Rail): void => {
+const railUp = (kit: Kit, a: Spot, b: Spot, kind: Rail): void => {
   const long = Math.hypot(b[0] - a[0], b[1] - a[1]), up = ([x, y, z]: Spot, h: number): Spot => [x, y, z + h];
   if (long < 0.08) return;
   if (kind === "glass") {

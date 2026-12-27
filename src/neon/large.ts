@@ -9,7 +9,7 @@ const HEADS = 5.2, OVER = 6, TALLEST = 26, WIDEST = 3.4, LEAST = 1.1;
 /** So much of the street before a large sign is free of houses. */
 export const CLEAR = 9;
 /** A tall sign, from top to bottom: the symbol, then the name as wide as the symbol. All as shares of its width, but the three gaps. */
-export const LAID = { gap: 0.3, mark: 0.95, word: 0.95 } as const;
+const LAID = { gap: 0.3, mark: 0.95, word: 0.95 } as const;
 /** The first wall of the same block that a level line from x, y meets within so many metres: which one, how far, and whether it faces the line squarely with its front. */
 export const across = (walls: ArrayLike<number>, x: number, y: number, nx: number, ny: number, most: number): { wall: number; far: number; faces: boolean } | null => {
   let wall = -1, far = most, faces = false;

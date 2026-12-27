@@ -15,7 +15,7 @@ const rows = (from: number, to: number, shares: readonly number[]): [number, num
   let y = from;
   return shares.map((s) => { const tall = (room * s) / all, at: [number, number] = [y, tall]; y += tall + GAP; return at; });
 };
-export type Sort = "side" | "strip" | "name" | "beast" | "price" | "wide" | "tall" | "joke";
+type Sort = "side" | "strip" | "name" | "beast" | "price" | "wide" | "tall" | "joke";
 export interface Cloth { sort: Sort; at: Box; /** Counts the cloths of one sort on this front. */ nth: number }
 const COLUMNS: Record<string, readonly (readonly Sort[])[]> = {
   beside: [["wide", "tall", "joke", "wide", "tall", "wide"], ["tall", "wide", "wide", "joke", "tall", "wide"]],

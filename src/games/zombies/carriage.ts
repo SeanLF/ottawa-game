@@ -194,4 +194,3 @@ export const carriage = (sheet: Sheet, moves: Uint16Array, walks: Uint16Array) =
     gun: (into: Matrix4): Matrix4 => into.makeRotationFromQuaternion(gun).setPosition(hand),
   };
 };
-export type Carriage = ReturnType<typeof carriage>;

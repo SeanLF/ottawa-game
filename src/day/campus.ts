@@ -12,7 +12,7 @@ export const onCampus = (x: number, y: number): boolean => grounds.some(({ xs, y
   return odd;
 });
 /** Lectures are held on working days of both terms, not in the reading weeks. */
-export const lectures = (d: Day): boolean => d.kind === "work" && campus.terms.some(({ from, to }) => dated([d.month, d.day]) >= dated(from) && dated([d.month, d.day]) <= dated(to)) && !away(d);
+const lectures = (d: Day): boolean => d.kind === "work" && campus.terms.some(({ from, to }) => dated([d.month, d.day]) >= dated(from) && dated([d.month, d.day]) <= dated(to)) && !away(d);
 /** The minutes in which one lecture ends and the next begins. */
 export const changing = (hour: number): boolean => { const next = change.from + Math.max(0, Math.ceil((hour - change.from) / change.every)) * change.every; return next <= change.to && next - hour <= change.before; };
 /** How many people a campus draws, as many times the best ordinary hour of its paths; 0 leaves it to the houses around. */

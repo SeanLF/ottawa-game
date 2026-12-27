@@ -9,6 +9,6 @@ export const oath = (): boolean => { const { costume } = world.get().who; return
 /** He reaches for what is not his: it stays where it is, and he is told why. */
 export const balks = (): boolean => { if (!oath()) return false; note({ symbol: "", says: refusal("outfit", world.get().who.costume) }, 3600); return true; };
 /** Who did something, and may be stopped by whoever keeps the peace. */
-export const crooks = new Set<object>();
+const crooks = new Set<object>();
 /** Whom he can hit now. */
 export const fair = (who: object | undefined): boolean => !oath() || (who !== undefined && crooks.has(who));

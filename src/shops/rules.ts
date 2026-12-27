@@ -6,7 +6,7 @@ import { type Line, money, stands } from "../purse/rules.ts";
 import { say } from "../shell/words.ts";
 import skills from "../skills/skills.json" with { type: "json" };
 import parts from "../you/parts.json" with { type: "json" };
-import { choices, coverOf, haircuts, keyOf, type Recipe, settled } from "../you/recipe.ts";
+import { coverOf, haircuts, keyOf, type Recipe, settled } from "../you/recipe.ts";
 import raw from "./wares.json" with { type: "json" };
 
 const few = z.number().int().positive(), names = z.array(z.string().min(1)).min(1), colour = z.string().regex(/^#[0-9a-f]{6}$/);
@@ -33,7 +33,7 @@ const gives = z.strictObject({
   /** The clock goes on: so many hours, or until he wakes up, in full health. */ passes: z.union([z.strictObject({ hours: z.number().positive().max(6) }), z.strictObject({ until: z.number().min(4).max(12) })]).optional(),
   /** His for good, on the wheel, and it stands at the door. */ ride: z.strictObject({ model: z.string().min(1), paint: colour }).optional(),
 }).refine((g) => Object.keys(g).length === 1, "a ware does one thing");
-export const ware = z.strictObject({ says: z.string().min(1).max(24), symbol: z.string().min(1), price: few, gives, about: z.string().min(1).max(120), line: z.string().min(1).max(120).optional() }).refine((w) => !!w.line === !!(w.gives.reads || w.gives.inks || w.gives.passes), "what is read or slept through has a line, and nothing else has");
+const ware = z.strictObject({ says: z.string().min(1).max(24), symbol: z.string().min(1), price: few, gives, about: z.string().min(1).max(120), line: z.string().min(1).max(120).optional() }).refine((w) => !!w.line === !!(w.gives.reads || w.gives.inks || w.gives.passes), "what is read or slept through has a line, and nothing else has");
 const trade = z.strictObject({ id: z.string().min(1), kinds: names, /** Only shops with one of these in their name; the first trade that fits is the one. */ called: names.optional(), /** And none of these. */ not: names.optional(), /** Shops without a room, sold to on the pavement: `kinds` is then the sort on the map, `says` the word at the door, and it is open like the `open` of day.json. */ door: z.strictObject({ says: z.string().min(1).max(12), open: z.enum(hours.rooms.map((r) => r.name) as [string, ...string[]]) }).optional(), /** Where it also sells inside a hall: the place before the desk, in metres of the city. */ desks: z.array(z.strictObject({ name: z.string().min(1), at: z.tuple([z.number(), z.number()]) })).optional(), /** What it sells, and what it buys back. */ wares: names, /** It buys whatever he has. */ takes: z.literal("all").optional(), /** The share of the price that it pays, if not `back`. */ rate: z.number().positive().max(1).optional(), verbs: z.strictObject({ buy: z.string().min(1), sell: z.string().min(1) }).optional() });
 const said = z.string().min(1).max(64), clerk = z.strictObject({ kinds: z.array(z.string().min(1)), says: said });
 /** What the shops sell and buy back, for `back` of the price. */

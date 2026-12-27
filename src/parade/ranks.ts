@@ -51,7 +51,7 @@ export const placeAt = ({ parts, long }: Way, along: number, side: number, out: 
 };
 
 /** A piece in which nothing sounds. The beats go on, for the feet. */
-export const REST = "";
+const REST = "";
 export const restOf = (beats: number, by: Piece): Piece => { const each = by.lasts / by.beats.length; return { clip: REST, lasts: beats * each, beats: Array.from({ length: beats }, (_, k) => by.beats[0] + k * each) }; };
 /** How many beats have sounded at a time, with the part of the next one, and which piece is on. The pieces go round for ever. */
 export interface Beat { beats: number; piece: number; into: number }
@@ -70,10 +70,10 @@ export const beatAt = (list: readonly Piece[], t: number, out: Beat = { beats: 0
   return out;
 };
 /** The end of the first piece that ends at or after this time. */
-export const endOf = (list: readonly Piece[], t: number): number => { const { lasts } = total(list); let at = Math.floor(Math.max(0, t) / lasts) * lasts, k = 0; while (at < t - 1e-6 || at === 0) { at += list[k % list.length].lasts; k += 1; } return at; };
+const endOf = (list: readonly Piece[], t: number): number => { const { lasts } = total(list); let at = Math.floor(Math.max(0, t) / lasts) * lasts, k = 0; while (at < t - 1e-6 || at === 0) { at += list[k % list.length].lasts; k += 1; } return at; };
 
 /** They stand still from the beat they arrive until the beat they step off again, and turn on the spot in between: `turned` in radians, to the left. */
-export interface Stop { at: number; until: number; turned: number }
+interface Stop { at: number; until: number; turned: number }
 export interface Plan { points: readonly Spot[]; people: readonly Pick<Marcher, "rank">[]; round: number; ranks: number; files: number; step: number; stands: number; falls: number; stops?: readonly Stop[]; list: readonly Piece[]; /** The pieces are played once, not for ever. */ once?: boolean }
 interface Leg { from: number; first: number; last: number; turned: number; until: number }
 /** A whole march. Every leg has an even number of paces, so that both feet end side by side. */

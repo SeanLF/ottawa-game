@@ -3,7 +3,7 @@ import type { Spot } from "./tailor.ts";
 
 /** What a piper wears below the tunic, and on the head. Metres of the resting body; an angle of 0 looks ahead, rings run upwards as in the tailor's sheets. */
 interface Hat { crown: Vector3; wide: number; high: number; deep: number }
-export type Radius = (y: number, a: number) => number;
+type Radius = (y: number, a: number) => number;
 const TURN = Math.PI * 2, AROUND = 40, PLEATS = 20, FLARE = 0.05, DEEPER = 0.035, FOLD = 0.006, TUCKED = 0.014, FLAT = 1.1, way = (a: number): Vector3 => new Vector3(Math.sin(a), 0, Math.cos(a)), soft = (t: number): number => { const s = Math.min(1, Math.max(0, t)); return s * s * (3 - 2 * s); };
 const around = <T>(n: number, at: (a: number, k: number) => T): T[] => Array.from({ length: n + 1 }, (_, k) => at((k / n) * TURN - Math.PI, k)), steps = (n: number): number[] => Array.from({ length: n + 1 }, (_, k) => k / n);
 /** From under the tunic to the knee: flat in front, in pleats round the sides and the back. */

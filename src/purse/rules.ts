@@ -8,7 +8,7 @@ const whole = z.number().int(), pay = z.strictObject({ event: z.enum(Object.keys
 /** What he starts with, how far below zero he can fall, how many entries are kept one by one, how many dollars of today a dollar of 1893 is worth (an estimate, not a source), and what each event pays. */
 export const table = z.strictObject({ starts: whole, floor: whole.max(0), holds: whole.positive(), old: whole.positive(), pays: z.array(pay).min(1) }).parse(raw);
 const entry = z.object({ id: z.string().min(1), at: z.number(), sum: whole, says: z.string(), /** What he got, and with a minus what he gave away or used up. */ goods: z.record(z.string(), whole).optional() });
-export type Entry = z.infer<typeof entry>;
+type Entry = z.infer<typeof entry>;
 export type Book = readonly Entry[];
 const START = "start", first: Entry = { id: START, at: 0, sum: table.starts, says: "To begin with" };
 const shape = z.object({ entries: z.array(z.unknown()).default([]) });

@@ -1,5 +1,5 @@
 import { cn } from "cn";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 import { input } from "../controls";
 import { say } from "../shell/words.ts";
 import { radio } from "../sound/music.ts";

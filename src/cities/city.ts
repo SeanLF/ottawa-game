@@ -11,8 +11,7 @@ import solarpunk from "./solarpunk.json" with { type: "json" };
 import today from "./today.json" with { type: "json" };
 
 export const TODAY = "today", SOLAR = "solarpunk";
-export const STREETS = [TODAY, SOLAR] as const;
-export type Streets = (typeof STREETS)[number];
+const STREETS = [TODAY, SOLAR] as const;
 const says = z.string().min(1);
 export const city = z.strictObject({
   /** A city whose rows it takes wherever a table has none of its own. */ like: says.optional(),

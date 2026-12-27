@@ -5,7 +5,7 @@ export interface Skin { at: number[]; tint: number[] }
 const ROUND = Math.PI * 2, LIP = 0.55, SLACK = 0.06, RAIL = 1.08, /** Walls are felt at the height of his eyes, so a railing stops him up to here; the next turn is higher. */ TALL = 2.4, DEEP = 0.26, STEEL: Spot = [0.42, 0.45, 0.42], TREAD: Spot = [0.5, 0.49, 0.46], DARK: Spot = [0.2, 0.22, 0.21];
 export const pointAt = (s: Spiral, r: number, a: number): [number, number] => [s.x + Math.cos(s.from + a) * r, s.y + Math.sin(s.from + a) * r];
 /** The slope through the steps, at an angle from the foot. */
-export const slopeAt = (s: Spiral, a: number): number => s.low + (s.high - s.low) * Math.min(1, Math.max(0, a / s.turn));
+const slopeAt = (s: Spiral, a: number): number => s.low + (s.high - s.low) * Math.min(1, Math.max(0, a / s.turn));
 const stepAt = (s: Spiral, a: number): number => s.low + (s.high - s.low) * Math.min(1, (Math.floor(a / s.turn * s.n + 1e-6) + 1) / s.n);
 const doorway = (s: Spiral, x: number, y: number): boolean => { const [dx, dy, ux, uy, half] = s.door, along = (x - dx) * ux + (y - dy) * uy, nx = s.x - dx, ny = s.y - dy, l = Math.hypot(nx, ny), off = ((x - dx) * nx + (y - dy) * ny) / l; return Math.abs(along) <= half && off >= -SLACK && off <= l - s.inner; };
 /** The step under somebody whose feet are at this height: the highest one he can step on, or null where he passes below or beside it. */

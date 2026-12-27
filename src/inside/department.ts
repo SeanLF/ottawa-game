@@ -4,7 +4,7 @@ import { on, type Plate, type Point, type Room, type Segment } from "./plan.ts";
 import type { Tint } from "./shell.ts";
 
 /** One department: what lies on its floor, stands along its walls, and small plans of its blocks, one letter for each thing. The first row of a plan is the one that one sees first. */
-export interface Department { name: string; share: number; floor: ["wood" | "tile" | "carpet", Tint]; wall: string[]; plans: string[][]; cell?: number; /** Its lower ceiling: plain, with timber slats, or none where the roof is glass. */ field?: string }
+interface Department { name: string; share: number; floor: ["wood" | "tile" | "carpet", Tint]; wall: string[]; plans: string[][]; cell?: number; /** Its lower ceiling: plain, with timber slats, or none where the roof is glass. */ field?: string }
 interface Thing { id: string; /** What stands on it or at its back: to its left, before it, and turned. */ with?: [id: string, left: number, ahead: number, turn: number][]; up?: number }
 export interface Block { own: Department; at: Point; /** The way its first row looks. */ turn: number; /** The first block of a department has its till and its name. */ first: boolean; plan: string[]; plates: Plate[]; edges: { seg: Segment; out: Point }[] }
 const { large, block: SIZE, aisle: AISLE, main: MAIN, first: FIRST } = table, legend = table.legend as unknown as Record<string, Thing>, departments = table.departments as unknown as Record<string, Department>, groups = table.groups as Record<string, string[]>, kits = table.kits as Record<string, string[]>;

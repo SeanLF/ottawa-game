@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 const tone = z.string().regex(/^#[0-9a-f]{6}$/), share = z.number().min(0).max(1);
-export const MADE = ["brick", "stone", "block", "boards", "plaster", "metal", "concrete"] as const;
+const MADE = ["brick", "stone", "block", "boards", "plaster", "metal", "concrete"] as const;
 
 /** The windows of one or more storeys. Widths are shares of a bay, heights shares of the storey, as read off the picture. */
 const storey = z.strictObject({

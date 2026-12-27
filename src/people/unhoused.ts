@@ -2,7 +2,7 @@ import type { Order } from "../folk.ts";
 import type { Hold } from "./holds.ts";
 import { KERB } from "./nightly.ts";
 import type { Body, Pose } from "./pose.ts";
-import { type Arm, facing, flat, type Stance, stances } from "./stance.ts";
+import { type Arm, flat, type Stance, stances } from "./stance.ts";
 
 /** How far a body bends from the hips up, in degrees: ahead, to its left, to and fro with every two steps, and the head beyond that. */
 export interface Bow { nod: number; roll: number; sways: number; head: number }

@@ -1,12 +1,12 @@
 import { z } from "zod";
 import rinks from "../rinks/rinks.json" with { type: "json" };
 
-export const NEEDS = ["snow", "ice", "dry"] as const;
+const NEEDS = ["snow", "ice", "dry"] as const;
 export type Need = (typeof NEEDS)[number];
 export const needs = z.array(z.enum(NEEDS)).min(1);
 const LIES = 0.35, DRY = 0.05, WORDS: Record<Need, string> = { snow: "Snow", ice: "Ice", dry: "Dry" };
 /** What the ground offers at this depth of snow, 0 to 1: snow to ride on, ice on canal and rinks, or dry paving. */
-export const offers = (need: Need, snow: number): boolean => ({ snow: snow >= LIES, ice: snow >= rinks.frost.early, dry: snow < DRY })[need];
+const offers = (need: Need, snow: number): boolean => ({ snow: snow >= LIES, ice: snow >= rinks.frost.early, dry: snow < DRY })[need];
 /** Null when a ride can be taken now, else the one word that says what it waits for. */
 export const waits = (all: readonly Need[] | undefined, snow: number): string | null => (!all || all.some((n) => offers(n, snow)) ? null : WORDS[all[0]]);
 interface Row { label: string; needs?: readonly Need[] }

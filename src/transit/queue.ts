@@ -16,7 +16,7 @@ interface Land { height: (x: number, y: number) => number | null; deck: (x: numb
 interface Ride { boxes: Box[]; now: Moment; load: number; pace?: { late: number }; kind?: { seats: number } }
 export interface Plan { each: number; line: number; people: number; inside: boolean; dream: boolean; /** The trams of the 1890s. */ old?: boolean; place: (path: Path, s: number, k: number, stop: number) => { x: number; y: number; face: number } | null; door: (ride: Ride, x: number, y: number, stop: number) => [x: number, y: number] }
 const { wait } = rules, /** Seconds nobody new comes to a stop from which people ran. */ HUSH = 60, DOOR = 1.42, KERB = 2.9;
-export const kerbside = (book: Timetable): Plan => ({
+const kerbside = (book: Timetable): Plan => ({
   each: wait.most, line: 7, people: wait.people, inside: false, dream: false,
   place: (path, s, k, stop) => {
     const p = spot(path, s), [px, py] = book.stops[stop], off = (px - p.x) * p.dy - (py - p.y) * p.dx, side = Math.max(KERB, Math.min(6.5, off)) + 0.5 + (k % 2) * 0.75, along = -0.6 - k * 0.72;

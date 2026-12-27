@@ -4,7 +4,7 @@ export interface Line { at: number[]; far: number[] }
 export interface Gate { knot: number; edge: number; a: number; b: number; from: string; exit: string; light: number; bonus: number; asked: number; first: number; open: number; shut: number; given: number; right: boolean; merge: boolean; late: boolean; held: boolean; trace: number[] | null }
 export interface Mover { path: Line; s: number; v: number; front: number; rear: number; wide: number; wait: number; gates: Gate[]; seen: number; z: number; by: unknown }
 export interface Road { ends: [number, number]; lanes: [forth: number, back: number]; long: number; at: number[]; rank: number; wide: number; up: boolean }
-export interface Box { x: number; y: number; r: number; knot: number; light: number }
+interface Box { x: number; y: number; r: number; knot: number; light: number }
 export interface Boxes { at: (x: number, y: number) => Box | null; top: Map<number, number>; tight: Set<number>; merges: Set<number> }
 export interface May { green: (m: Mover, g: Gate) => boolean; room: (m: Mover, g: Gate) => boolean; clear: (m: Mover, g: Gate) => boolean }
 export const STORE = 14, ASIDE = 0.5, BESIDE = 0.9, PAIR = 1.12, STRAIGHT = 0.95, ACROSS = 0.7, SWING = 0.95, TAPER = 14;
@@ -83,7 +83,7 @@ const inWay = (m: Mover, g: Gate, o: Mover): boolean => {
   for (let s = m.s + m.front - 1; s <= g.b; s += 1) { const [x, y] = spotOn(m.path, s); for (let e = o.rear; e <= o.front; e += 1) { const [u, v] = spotOn(o.path, o.s + e); if (Math.abs(u - x) < room && Math.hypot(u - x, v - y) < room) return true; } }
   return false;
 };
-export const crosses = (m: Mover, g: Gate, o: Mover, h: Gate): boolean => {
+const crosses = (m: Mover, g: Gate, o: Mover, h: Gate): boolean => {
   if (g.from === h.from) return false;
   const a = traced(m, g), b = traced(o, h), room = (m.wide + o.wide) / 2 + SWING, slim = close(m, o), mine = m.s + m.rear - 0.5, theirs = o.s + o.rear - 0.5;
   for (let j = 0; j < b.length; j += 3) if (b[j] > theirs) for (let k = 0; k < a.length; k += 3) {
@@ -95,7 +95,7 @@ export const crosses = (m: Mover, g: Gate, o: Mover, h: Gate): boolean => {
   }
   return false;
 };
-export const intrudes = (m: Mover, g: Gate, o: Mover, h: Gate): number => {
+const intrudes = (m: Mover, g: Gate, o: Mover, h: Gate): number => {
   if (g.from === h.from) return 0;
   const b = traced(o, h), room = (m.wide + o.wide) / 2 + ASIDE, least = Math.max(0, g.a - BACK, (m.gates[m.gates.indexOf(g) - 1]?.b ?? -STORE) + STORE);
   for (let s = least; s < g.a; s += 0.8) {

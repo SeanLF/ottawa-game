@@ -137,4 +137,3 @@ export const house = ({ outdoors, scene, renderer, camera, plan, view, leaves, s
   };
   return { gates, doors, within, base, room, open, /** Its doors that are in view now. */ sights: (): readonly Seen[] => seen, /** Whether one looks through a door of it now. */ peeked: () => seen.length > 0 };
 };
-export type House = ReturnType<typeof house>;

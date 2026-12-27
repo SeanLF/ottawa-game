@@ -1,6 +1,6 @@
 import levels from "./levels.json" with { type: "json" };
 
-export const LEVELS = ["low", "medium", "high"] as const;
+const LEVELS = ["low", "medium", "high"] as const;
 export const CHOICES = ["automatic", ...LEVELS] as const;
 export type Level = (typeof LEVELS)[number];
 export type Choice = (typeof CHOICES)[number];

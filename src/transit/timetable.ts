@@ -13,7 +13,7 @@ export const GROUND = 0, BRIDGE = 1, TUNNEL = 2;
 export interface How { bend: number; grain: number; stand: { most: number; least: number; share: number; cruise: number; early: number; after: number }; door: { open: number; slow: number; shut: number; need: number }; ride: { ramp: number; side: number; slowest: number; top: number } }
 export const BUS: How = rules, TRAIN: How = rules.train;
 
-export const seek = (list: ArrayLike<number>, v: number): number => {
+const seek = (list: ArrayLike<number>, v: number): number => {
   let a = 1, b = list.length - 1;
   while (a < b) { const m = (a + b) >> 1; if (list[m] < v) a = m + 1; else b = m; }
   return a;

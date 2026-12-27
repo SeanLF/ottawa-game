@@ -1,5 +1,4 @@
 import * as THREE from "three";
-import look from "./look.json";
 
 /** x: how much of the old city stands, 0 to 1. */
 export const uOld = { value: { x: 0, y: 0, z: 0, w: 0 } };
@@ -70,7 +69,7 @@ Ice packedOn(vec2 at, float rim, float lane, float laned, float foot, float fine
   return Ice(c, mix(0.82, 0.38, runs), foot, 0.0);
 }`;
 /** The ground beyond the town in place of `real`: fields, bush and country roads. `beyondO` is 1 there. */
-export const BEYOND = `
+const BEYOND = `
 if (beyondO > 0.5) { float laneF, woodedF; vec3 landO = fieldsO(vAt, max(length(dFdx(vAt)), length(dFdy(vAt))), laneF, woodedF); real = mix(real, landO, oldAt(vAt)); green = mix(green, 1.0 - smoothstep(-0.2, 0.3, laneF), oldAt(vAt)); road = mix(road, smoothstep(-0.05, 0.05, laneF), oldAt(vAt)); lane1 = mix(lane1, laneF, oldAt(vAt)); paved *= 1.0 - oldAt(vAt); sod *= 1.0 - oldAt(vAt); walk *= 1.0 - oldAt(vAt); hard *= 1.0 - oldAt(vAt); }`;
 /** The ground of the old city in place of `real`, today's. It asks the words of src/city/look.ts and tells them where its roads and its grass are. */
 export const GROUND = `

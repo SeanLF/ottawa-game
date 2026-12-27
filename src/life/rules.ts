@@ -12,7 +12,7 @@ export const table = z.strictObject({ why: z.string(), dies: n, sorry: share, gr
 /** His age in years, how many of them he spent in jail, and how often they got him. */
 const shape = z.object({ age: n.max(table.dies), inside: z.number().nonnegative(), arrests: z.number().nonnegative() });
 export type Life = z.infer<typeof shape>;
-export const stageOf = (age: number): "teen" | "adult" | "older" => (age >= 60 ? "older" : age >= 20 ? "adult" : "teen");
+const stageOf = (age: number): "teen" | "adult" | "older" => (age >= 60 ? "older" : age >= 20 ? "adult" : "teen");
 /** What was saved. Whoever chose another age for himself has the years of that age. */
 export const lived = (text: string | null, now: Age): Life => {
   let was: Life | undefined;

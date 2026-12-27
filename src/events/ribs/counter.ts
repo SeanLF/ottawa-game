@@ -2,7 +2,7 @@ import type { Sign } from "../../signs.ts";
 import stalls from "../stalls.json" with { type: "json" };
 import table from "./crews.json" with { type: "json" };
 
-export const KIND = "ribs_";
+const KIND = "ribs_";
 /** Which crew a piece of a festival belongs to, or -1. */
 export const crewOf = (model: string): number => (model.startsWith(KIND) ? table.crews.findIndex((c) => c.id === model.slice(KIND.length)) : -1);
 const HALF = 5.6, AHEAD = 2.1, HIGH = 1, SORT = "food_and_drink/restaurant/barbecue_restaurant";

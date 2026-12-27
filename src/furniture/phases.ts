@@ -8,7 +8,7 @@ const open = (way: 0 | 1): number => (way ? now.cross : now.main);
 export const round = (): number => now.main + now.cross + now.clear * 2;
 export const beat = { value: 0 };
 export const turns = { get value(): number[] { return [now.main, now.cross, now.clear, amber()]; } };
-export const hurry = { get value(): number { return now.flash; } };
+const hurry = { get value(): number { return now.flash; } };
 const starts: number[] = [];
 export const tune = (lights: [x: number, y: number, r: number, axis: number][]): void => { if (starts.length) return; lights.forEach(([x, y, , axis], k) => { const along = Math.abs(Math.cos(axis - GRID)) > 0.7; starts[k] = (along ? 0 : now.main + now.clear) - (now.wave ? (x * Math.cos(GRID) + y * Math.sin(GRID)) / now.wave : 0); }); };
 export const shift = (crossing: number): number => starts[crossing] ?? 0;

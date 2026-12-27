@@ -3,9 +3,9 @@ import rules from "./beach.json" with { type: "json" };
 import { type Beach, inside, type Point, toWater } from "./shore.ts";
 
 /** Who and what is on a beach, worked out from its outline alone. Everything has a `luck`: it is there as soon as the beach is busier than that. */
-export interface Towel { x: number; y: number; turn: number; tone: number; who: "lies" | "sits" | null; seed: number }
-export interface Group { x: number; y: number; face: number; luck: number; canvas: number | null; high: number; towels: Towel[] }
-export interface Swimmer { x: number; y: number; face: number; deep: number; luck: number; seed: number }
+interface Towel { x: number; y: number; turn: number; tone: number; who: "lies" | "sits" | null; seed: number }
+interface Group { x: number; y: number; face: number; luck: number; canvas: number | null; high: number; towels: Towel[] }
+interface Swimmer { x: number; y: number; face: number; deep: number; luck: number; seed: number }
 export interface Stroll { line: Point[]; long: number; from: number; pace: number; luck: number; seed: number }
 export interface Plan { groups: Group[]; swimmers: Swimmer[]; strolls: Stroll[] }
 const GRID = 6.2, SLOPE = 0.1, WADE = [1.6, 13], hours = rules.hours, months: Record<string, number> = rules.months;
@@ -14,7 +14,7 @@ export const busy = (month: number, hour: number, free: boolean, rain: number): 
   const h = ((hour % 24) + 24) % 24, k = Math.floor(h), by = hours[k] + (hours[(k + 1) % 24] - hours[k]) * (h - k);
   return (months[month] ?? 0) * by * (free ? 1 : rules.work) * (rain > 0.1 ? rules.rain : 1);
 };
-export const along = (line: readonly Point[], s: number): { x: number; y: number; ux: number; uy: number } => {
+const along = (line: readonly Point[], s: number): { x: number; y: number; ux: number; uy: number } => {
   let left = Math.max(0, s);
   for (let k = 1; k < line.length; k += 1) {
     const [ax, ay] = line[k - 1], [bx, by] = line[k], long = Math.hypot(bx - ax, by - ay);

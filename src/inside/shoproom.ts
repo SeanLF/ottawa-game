@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { Mason, type Side } from "./mason";
 import { coloursOf, sillAt } from "./layout";
 import type { Point, Segment } from "./plan";
-import { boxOf, paged, type Premise } from "./premises";
+import { paged, type Premise } from "./premises";
 import table from "./premises.json";
 import { drawn } from "./relief";
 import { storefront } from "./shopfront";

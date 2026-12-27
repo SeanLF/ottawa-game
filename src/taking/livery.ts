@@ -5,7 +5,7 @@ import raw from "./guards.json" with { type: "json" };
 type Id = keyof typeof raw.cars;
 type Point = readonly [z: number, h: number];
 /** The liveries in the order of their rows in the sheet. A car wears one when it has exactly its paint, so the livery stays with the car when he takes it. */
-export const LIVERIES = (Object.keys(raw.cars) as Id[]).map((id) => ({ id, paint: raw.cars[id].paint }));
+const LIVERIES = (Object.keys(raw.cars) as Id[]).map((id) => ({ id, paint: raw.cars[id].paint }));
 /** The sheet in dots: a row for each livery with its left and its right side, and below them a rear and a front for each. `ahead` and `top` say which spot of the car lies in the corner of a side. */
 const WIDE = 2048, HIGH = 1536, ROW = 384, HALF = 1024, SIDE = 192, END = 160, ACROSS = 340, ENDS = ROW * 3, AHEAD = 2.66, TOP = 1.95, FACE = '"Helvetica Neue", Helvetica, Arial, sans-serif';
 const blank = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1), uCoats: { value: THREE.Texture } = { value: blank };

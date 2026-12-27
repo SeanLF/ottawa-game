@@ -1,6 +1,6 @@
 export interface Spot { x: number; y: number }
 export interface Post extends Spot { r: number }
-export type Does = "runs" | "hides" | "aims" | "out";
+type Does = "runs" | "hides" | "aims" | "out";
 export interface Mind { does: Does; since: number; until: number; peeks: number; goal: Spot | null; safe: number }
 export interface Sense { t: number; sees: boolean; there: boolean; stuck: boolean; hit: boolean; roll: number }
 export interface Ways { out: number; safe: number; hides: number[]; aims: number[]; peeks: number; runs: number }

@@ -2,7 +2,7 @@ import rules from "./rules.json" with { type: "json" };
 
 export interface Pace { late: number; rate: number }
 const { ride, live } = rules;
-export const reach = (gap: number): number => Math.sqrt(2 * ride.brake * Math.max(0, gap - ride.gap));
+const reach = (gap: number): number => Math.sqrt(2 * ride.brake * Math.max(0, gap - ride.gap));
 export const keep = ({ late, rate }: Pace, v: number, dt: number, { gap = Infinity, goal = 0 }: { gap?: number; goal?: number } = {}): Pace => {
   const behind = late - goal, moving = v > 0.05;
   let want = behind > 0.4 ? Math.min(moving ? ride.catch : ride.rush, 1 + behind * 0.2) : behind < -0.4 ? Math.max(0.35, 1 + behind * 0.05) : 1;

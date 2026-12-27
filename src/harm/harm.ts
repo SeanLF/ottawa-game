@@ -7,7 +7,7 @@ export const rows = z.strictObject({ least: amount, most: amount.int(), joins: a
 /** A place on the car as its model has it: to its left, up, ahead. */
 export type Spot = readonly [left: number, up: number, ahead: number];
 /** Where it is pushed in, which way and how far, how wide that is, and how much of the paint is gone there. */
-export interface Dent { at: Spot; push: Spot; wide: number; bare: number }
+interface Dent { at: Spot; push: Spot; wide: number; bare: number }
 export interface Pane { low: Spot; high: Spot }
 /** What a car has suffered. It is never changed, only replaced, so whoever draws it sees at once that it is another. `panes`: one bit for each broken window. `loose`: the bumper hangs, and still holds on its left (1) or right (-1). `open`: one bit for each window that is down. */
 export interface Harm { dents: readonly Dent[]; panes: number; open?: number; loose: { front: number; rear: number }; blows: { front: number; rear: number } }
@@ -15,7 +15,7 @@ export interface Shell { front: number; rear: number; wide: number; tall: number
 /** `from`: the side it comes from, in radians to the left of where the car points. */
 export interface Blow { from: number; into: number; thin?: boolean }
 export const WHOLE: Harm = { dents: [], panes: 0, loose: { front: 0, rear: 0 }, blows: { front: 0, rear: 0 } };
-export const PANES = 23;
+const PANES = 23;
 
 const length = (a: Spot): number => Math.hypot(...a), off = ({ low, high }: Pane, p: Spot): number => Math.hypot(...p.map((v, k) => Math.max(low[k] - v, 0, v - high[k])));
 /** Where a blow from that side meets the outline of the car. */

@@ -6,7 +6,7 @@ type Point = readonly [u: number, v: number];
 export interface Hole { u0: number; u1: number; v0: number; v1: number; shape: Exclude<Storey["shape"], "none"> }
 const ARCH = 8;
 /** How far the top of the opening rises above the point where its curve starts. */
-export const rise = ({ u0, u1, v0, v1, shape }: Hole) => Math.min((v1 - v0) * 0.8, (u1 - u0) * { flat: 0, low: 0.16, round: 0.5, point: 0.75 }[shape]);
+const rise = ({ u0, u1, v0, v1, shape }: Hole) => Math.min((v1 - v0) * 0.8, (u1 - u0) * { flat: 0, low: 0.16, round: 0.5, point: 0.75 }[shape]);
 /** The top edge from left to right, `more` metres outside the opening. An ogee ends in a tip. */
 export const crown = (hole: Hole, more = 0, ogee = 0): Point[] => {
   const { u0, u1, v1, shape } = hole, r = rise(hole), mid = (u0 + u1) / 2, half = (u1 - u0) / 2, spring = v1 - r;

@@ -46,7 +46,7 @@ export interface Site {
   warm: (things: readonly THREE.Object3D[]) => void;
 }
 const LEANS = 0.12, TALL = 1.9, LOW = 0.6, EACH = 0.9, SOON = 0.12, AGAIN = 0.4, /** So long nothing that left his truck hits that truck. */ LEAVES = 3, STOREY = 1.6, LOOKS = 0.5, SHY = 1.2, MARGIN = 45, CARRIES = 4, HEARS = 40;
-const spot = new THREE.Vector3(), turn = new THREE.Quaternion(), size = new THREE.Vector3(), now2 = new THREE.Quaternion(), first = new THREE.Quaternion();
+const spot = new THREE.Vector3(), turn = new THREE.Quaternion(), size = new THREE.Vector3(), now2 = new THREE.Quaternion();
 const SOUND = { logs: { goes: "blow metal", lands: "axe wall", rate: 0.62 } } as const;
 /** What the working trucks let go, from the moment he holds the signal until nobody sees it any more. The rules are in rule.ts, the numbers in loads.json; the bodies are in the physics as long as they move, and this keeps them afterwards. */
 export const loading = (site: Site) => {
@@ -237,4 +237,3 @@ export const loading = (site: Site) => {
     },
   };
 };
-export type Loading = ReturnType<typeof loading>;

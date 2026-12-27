@@ -11,11 +11,11 @@ import { ice } from "./look";
 /** The deck lies so far under the ice, and its beams so far. */
 const DECK = 0.32, UNDER = 0.72, THICK = 0.12, PART = 56, LEVEL = -99, GREEN = PAINT + 0.4, OCHRE = PAINT + 0.3, FLOOR = 2.6;
 /** The ground under one edge of the track: 1 is the left one, 0 the middle, -1 the right one. */
-export const under = (s: number, side: number): number => { const k = Math.min(ground.length - 2, Math.max(0, Math.floor(s / 2))), t = Math.min(1, Math.max(0, s / 2 - k)), n = 1 - side; return ground[k][n] * (1 - t) + ground[k + 1][n] * t; };
+const under = (s: number, side: number): number => { const k = Math.min(ground.length - 2, Math.max(0, Math.floor(s / 2))), t = Math.min(1, Math.max(0, s / 2 - k)), n = 1 - side; return ground[k][n] * (1 - t) + ground[k + 1][n] * t; };
 /** The trestles stand clear of the gates of the locks. */
-export const trestles = (c: Course): number[] => { const { first, each, bays } = c.plan.locks, bay = each / bays, out: number[] = []; for (let s = (first + bay / 2) % bay; s < c.long; s += bay) if (Math.min(c.top(s, 0) - under(s, 1), c.top(s, 0) - under(s, -1)) > DECK + 0.5 || Math.max(c.top(s, 0) - under(s, 1), c.top(s, 0) - under(s, -1)) > 1.3) out.push(s); return out; };
+const trestles = (c: Course): number[] => { const { first, each, bays } = c.plan.locks, bay = each / bays, out: number[] = []; for (let s = (first + bay / 2) % bay; s < c.long; s += bay) if (Math.min(c.top(s, 0) - under(s, 1), c.top(s, 0) - under(s, -1)) > DECK + 0.5 || Math.max(c.top(s, 0) - under(s, 1), c.top(s, 0) - under(s, -1)) > 1.3) out.push(s); return out; };
 /** Whether the boards leave a way out here. */
-export const gap = (c: Course, s: number, side: number): boolean => c.plan.open.some(([from, to, on]) => on === side && s >= from && s <= to);
+const gap = (c: Course, s: number, side: number): boolean => c.plan.open.some(([from, to, on]) => on === side && s >= from && s <= to);
 const spotOf = (c: Course) => (s: number, d: number, up: number): Spot => { const [x, y] = c.spot(s, d), { half } = c.at(s); return [x, y, c.top(s, Math.max(-half, Math.min(half, d))) + up]; };
 /** What stands of the track between two places on the way. */
 const timber = (c: Course, from: number, to: number): Heap => {

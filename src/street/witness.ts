@@ -21,7 +21,7 @@ interface Who { child: boolean; spared: boolean; minds: boolean; lead: Order | n
 let site: Site | null = null, held: "gun" | "blade" | null = null, knows: boolean | null = null, told = -99;
 const all = new WeakMap<Person, Seen>();
 /** Whether a grown person has seen the weapon since he took it out. */
-export const watched = { now: false };
+const watched = { now: false };
 const open = (p: Person): boolean => { const dx = me.x - p.x, dy = me.y - p.y, far = Math.hypot(dx, dy); for (let d = STEP; d < far - 0.6; d += STEP) if (site?.solid(p.x + dx * d / far, p.y + dy * d / far)) return false; return true; };
 const orderOf = ({ does, since }: Stare, p: Person): Order | null => {
   const to: [number, number] = [me.x - p.x, me.y - p.y], from = { x: me.x, y: me.y }, still: Order = { act: "stand", pace: FACES, to };

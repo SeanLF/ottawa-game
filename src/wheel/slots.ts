@@ -11,7 +11,7 @@ import rides from "../player/rides.json" with { type: "json" };
 import { shape, type State } from "../state.ts";
 import table from "./wheel.json" with { type: "json" };
 
-export const HANDS = ["empty", ...GUNS, ...BLADES] as const;
+const HANDS = ["empty", ...GUNS, ...BLADES] as const;
 export type Hand = (typeof HANDS)[number];
 const slot = z.strictObject({ id: z.string().min(1), /** One line in the menu. */ about: z.string().min(1).max(90), /** What the menu says in a city that has its own word for it. */ called: z.partialRecord(shape.shape.style.unwrap(), z.string().min(1)).optional(), told: z.partialRecord(shape.shape.style.unwrap(), z.string().min(1).max(90)).optional(), /** The cities that do not have it. */ not: z.array(shape.shape.style.unwrap()).optional(), /** The slot whose place and number it takes where that one does not exist. */ instead: z.string().optional(), says: z.string().min(1).optional(), symbol: z.string().min(1), hand: z.enum(HANDS).optional(), /** Something he does with his hands or his whole body. */ move: z.enum(MOVES).optional(), run: z.string().optional(), /** He has it only after he took one of these makes, and gets that one again. */ found: z.array(z.string().min(1)).min(1).optional(), /** Where one of them is to be had, for as long as he has none. */ where: z.string().min(1).max(90).optional(), /** One that always stands there. */ at: z.tuple([z.number(), z.number()]).optional(), set: z.strictObject({ ride: shape.shape.ride.unwrap().optional(), style: shape.shape.style.unwrap().optional(), game: shape.shape.game.unwrap().optional(), camera: shape.shape.camera.unwrap().optional(), fly: shape.shape.fly.unwrap().optional() }).optional() })
   .refine((s) => [s.hand, s.run, s.set ?? s.found, s.move].filter((v) => v !== undefined).length === 1, "a slot does one thing")
@@ -50,7 +50,7 @@ const FAR = 0.3;
 export const aimed = ([x, y]: readonly [number, number], slots: number): number | null => Math.hypot(x, y) < FAR ? null : (Math.round(Math.atan2(x, y) / (2 * Math.PI) * slots) + slots) % slots;
 
 export interface Press { since: number | null; open: boolean }
-export const TAP = 0.18;
+const TAP = 0.18;
 /** One button, two meanings: let go at once is a tap, held on opens the wheel, and letting go then takes what it points at. Pressed since Infinity is a press that has done its work. */
 export const pressed = ({ since, open }: Press, down: boolean, t: number): [Press, "tap" | "open" | "take" | null] => {
   if (!down) return [{ since: null, open: false }, open ? "take" : since === null || since === Infinity ? null : "tap"];

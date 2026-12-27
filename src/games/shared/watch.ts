@@ -21,7 +21,7 @@ export interface Guard extends Spot { path: Round["path"]; next: number; face: n
 export const TALL = 1.22, LOW = 0.8;
 const away = (a: Spot, b: Spot): number => Math.hypot(a.x - b.x, a.y - b.y), to = (a: Spot, b: Spot): number => Math.atan2(b.y - a.y, b.x - a.x);
 /** Whether they stand on the same floor. */
-export const beside = (a: Spot, b: Spot): boolean => a.level === b.level && Math.abs(a.z - b.z) < 1.4;
+const beside = (a: Spot, b: Spot): boolean => a.level === b.level && Math.abs(a.z - b.z) < 1.4;
 
 /** How sure a guard gets of him in a second: 1 and he has him. Quickly right before him, slowly at the end of the light, and beside the light only close by. */
 export const sees = (dx: number, dy: number, face: number, low: number): number => {

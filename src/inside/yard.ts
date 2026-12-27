@@ -12,13 +12,13 @@ const GREY = (v: number): Tint => [v, v, v], STEEL: Tint = [0.2, 0.195, 0.205], 
 const PANES: Tint[] = [[0.72, 0.8, 0.56], [0.84, 0.89, 0.72], [0.78, 0.85, 0.66], [0.9, 0.93, 0.84]], CLEAR: Tint = [0.96, 1, 1];
 const EVERY = 3, CELL = 5, RAIL = 0.9, SPLIT = 0.55;
 
-export const facesOf = ({ box: [x0, y0, x1, y1] }: Pick<Yard, "box">): Record<Side, Face> => {
+const facesOf = ({ box: [x0, y0, x1, y1] }: Pick<Yard, "box">): Record<Side, Face> => {
   const face = (line: Segment, at: (v: number) => number): Face => ({ ...planeOf(line), at });
   return { front: face([x1, y0, x0, y0], (x) => x1 - x), back: face([x0, y1, x1, y1], (x) => x - x0), left: face([x0, y0, x0, y1], (y) => y - y0), right: face([x1, y1, x1, y0], (y) => y1 - y) };
 };
 const round = (at: number, up: number, r: number, n = 20): Point[] => Array.from({ length: n }, (_, k) => [at + r * Math.cos(2 * Math.PI * k / n), up + r * Math.sin(2 * Math.PI * k / n)]);
 /** The height of the glass over a place of the yard: a low cushion on its rim. */
-export const glassOver = ({ box: [x0, y0, x1, y1], back, rim, crown }: Pick<Yard, "box" | "back" | "rim" | "crown">, x: number, y: number): number => { const u = (2 * x - x0 - x1) / (x1 - x0 + 2 * back), v = (2 * y - y0 - y1) / (y1 - y0 + 2 * back); return rim + (crown - rim) * (1 - u * u) * (1 - v * v); };
+const glassOver = ({ box: [x0, y0, x1, y1], back, rim, crown }: Pick<Yard, "box" | "back" | "rim" | "crown">, x: number, y: number): number => { const u = (2 * x - x0 - x1) / (x1 - x0 + 2 * back), v = (2 * y - y0 - y1) / (y1 - y0 + 2 * back); return rim + (crown - rim) * (1 - u * u) * (1 - v * v); };
 
 /** Dressed stone round an opening that stands out from the wall. */
 const surround = (kit: Kit, f: Face, inner: readonly Point[], outer: readonly Point[], out: number, from: number): void => {

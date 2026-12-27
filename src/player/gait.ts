@@ -1,10 +1,10 @@
 /** His walk, his three runs and his turns on the spot, see runs.mjs. Whoever draws him from these rows reads this file. */
 export const MOVES = "me-4";
 export const STEPS = ["walk", "run", "swift", "sprint"] as const;
-export type Step = (typeof STEPS)[number];
+type Step = (typeof STEPS)[number];
 export type Side = "left" | "right";
 /** On one spot: he stands, looks around, or steps round to a side. */
-export type Still = "stand" | "look" | Side;
+type Still = "stand" | "look" | Side;
 export type Name = Step | Still;
 export type Acts = Record<Name, readonly number[]>;
 /** `rung` is where he is between the four ways to go, and `phase` how much of a round of two steps is done: all four are recorded in step, so it holds for each. `mix` is how much of `old` is still seen. */

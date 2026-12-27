@@ -3,10 +3,10 @@ import type { Mason } from "./mason.ts";
 import type { Point } from "./plan.ts";
 import type { Spot, Tint } from "./shell.ts";
 
-export interface Bay { at: number; radius: number }
+interface Bay { at: number; radius: number }
 export interface Vault { radius: number; spring: number; bays: readonly Bay[] }
 /** Metres of the ceiling that one coffer with its neighbours takes. */
-export const COFFER = 1.5;
+const COFFER = 1.5;
 const ROUND = 30, ACROSS = 14, DEEP = 6;
 
 const bayAt = ({ bays }: Vault, x: number): Bay | null => bays.find((b) => Math.abs(x - b.at) < b.radius) ?? null;

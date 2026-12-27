@@ -7,7 +7,7 @@ import type { Thrown } from "./fallen.ts";
 import type { Physics, Pose } from "./index.ts";
 
 /** His own eyes: where they are in map metres, how far they look up, and how far his head leans to its right, in radians. */
-export interface Eyes { x: number; y: number; z: number; nod: number; leans: number }
+interface Eyes { x: number; y: number; z: number; nod: number; leans: number }
 /** Where he is drawn from while he falls and gets up, in map metres, how high his chest is over that, and where his hips are: there he is for the city. */
 export interface Lying { x: number; y: number; z: number; face: number; chest: number; falls: boolean; cells: Float32Array; hips: { x: number; y: number }; eyes: Eyes }
 interface Spot { x: number; y: number; z: number; face: number }
@@ -65,4 +65,3 @@ export const himself = (world: () => Physics | null, takes: () => Takes | null) 
     ends,
   };
 };
-export type Himself = ReturnType<typeof himself>;

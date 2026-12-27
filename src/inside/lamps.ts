@@ -2,7 +2,7 @@ import { atOnce } from "./bites.ts";
 import { boxOf } from "./grove.ts";
 import { on, type Plan, type Point, type Story } from "./plan.ts";
 
-export interface Slat { x: number; y: number; ux: number; uy: number; open: boolean }
+interface Slat { x: number; y: number; ux: number; uy: number; open: boolean }
 export interface Ceiling { slats: Slat[]; lamps: Point[] }
 const STEP = 0.62, HALF = 1.9, APART = 2.3, RIM = 0.7;
 /** The size of one field of the ceiling, with a lamp in its middle, and the direction in which the fields lie. */

@@ -46,7 +46,7 @@ const picture = z.templateLiteral(["data:image/", z.enum(["webp", "png"]), ";bas
 const painted = text.refine((code) => bytes(code).length % 2 === 0 && unpack(code).every((m) => (m.kind >= 1 && m.kind <= 7 || m.kind === 12) && m.wide > 0 && m.at.length > 1 && m.at.flat().every(Number.isFinite)), "road paint that does not read back");
 const sign: z.ZodType<Sign> = z.tuple([number, number, number, number, number, number, text, text]);
 
-export const tile = z.looseObject({
+const tile = z.looseObject({
   i: z.int(), j: z.int(), n: z.int().min(2), own: z.array(z.int()),
   walls: packed(8), feet: packed(2), low: packed(1).optional(), roofs: packed(9), links: packed(9).optional(), trees: packed(6), sort: packed(1).optional(), things: packed(7).optional(), paths: packed(10, ...DECK).optional(),
   ground: packed(1), levels: packed(1, 0), scatter: raw(3).optional(), shrubs: raw(9).optional(), bush: packed(4).optional(),

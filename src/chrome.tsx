@@ -8,7 +8,6 @@ import type { Inside } from "./inside";
 import type { Stand } from "./inside/rooms";
 import type { Sign } from "./signs";
 import { northOffset } from "./frame";
-import { skies } from "./skies";
 import { missing } from "./old/stock";
 import { past } from "./past";
 import { creditAt, works } from "./works";
@@ -30,7 +29,7 @@ import { addressOf } from "./shell/link.ts";
 import { tell } from "./shell/tell";
 import { live, say, see, type SheetName, show, store } from "./chrome/view";
 
-export interface Me { x: number; y: number; look: number; tilt: number; lift: number; dream: number; indoors: number | null }
+interface Me { x: number; y: number; look: number; tilt: number; lift: number; dream: number; indoors: number | null }
 export interface World {
   me: Me; still: boolean;
   tiles: Map<string, { i: number; j: number; signs: readonly Sign[]; silent: readonly Sign[] }>; busy: Map<string, unknown>; decks: Deck[];
@@ -71,7 +70,7 @@ const attempt = (part: string, job: () => void) => {
   try { job(); } catch (e) { if (!failed.has(part)) { failed.add(part); reportError(e); } }
 };
 export const mount = () => {
-  const trips = travel(world), chart = miniMap(world, trips), root = document.querySelector("#ui"), style = document.documentElement.style;
+  const trips = travel(world), chart = miniMap(world, trips), root = document.querySelector("#ui");
   if (!root) throw new Error("no #ui");
   const guide = lesson(world);
   const deeds: Deeds = { visit: (x, y) => { deeds.sheet("none"); chart.visit(lookingAt(world, { x, y }), true); }, open: ({ tab, id = "" }) => { deeds.sheet(tab); show("about", id); }, sheet: (name) => { store.update({ "/sheet": name, "/about": "", "/page": "" }); input.layer("sheet", name !== "none" && name !== "world"); input.layer("world", name === "world"); }, tell: () => { deeds.sheet("none"); tell.open(); }, link: () => { deeds.sheet("none"); const { month, hour, camera } = record.get(); copy(`${location.origin}/?${addressOf({ ...me, indoors: me.indoors ?? null }, { dream: me.dream > 0.5, month, hour, camera: camera === "photo" ? "eyes" : camera })}`, "Link copied"); happen("linked"); }, north: () => trips.turnTo(Math.PI / 2 - northOffset), lesson: { ...guide, start: () => { deeds.sheet("none"); guide.start(); } } };

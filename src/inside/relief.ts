@@ -11,7 +11,7 @@ const lots = (seed: number) => () => { seed = (seed * 16807) % 2147483647; retur
 const smooth = (a: number, b: number, x: number): number => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
 /** How deep the plaster of a coffered vault lies at a place of its pattern, both from 0 to 1: eight-sided coffers with a flower in each, and a small square panel between four of them. */
-export const coffer = (u: number, v: number): number => {
+const coffer = (u: number, v: number): number => {
   const wrap = (a: number): number => a - Math.round(a), near = [[0.5, 0.5], [0, 0]].map(([a, b]) => [wrap(u - a), wrap(v - b)]).sort((a, b) => Math.hypot(...a) - Math.hypot(...b))[0], [x, y] = near, sides = Math.max(Math.abs(x), Math.abs(y), (Math.abs(x) + Math.abs(y)) * Math.SQRT1_2), far = Math.hypot(x, y), turn = Math.atan2(y, x);
   const [p, q] = [[0.5, 0], [0, 0.5]].map(([a, b]) => [Math.abs(wrap(u - a)), Math.abs(wrap(v - b))]).sort((a, b) => a[0] + a[1] - b[0] - b[1])[0], panel = p + q;
   if (sides < 0.27) {
@@ -52,7 +52,7 @@ const marble = function* (g: Pen): Painting {
 };
 /** A plain maple leaf, from its stalk round and back, about one unit high. */
 const LEAF = [[0.03, 0.5], [0.03, 0.2], [0.3, 0.25], [0.27, 0.14], [0.5, -0.06], [0.42, -0.1], [0.46, -0.28], [0.31, -0.24], [0.27, -0.31], [0.13, -0.16], [0.18, -0.42], [0.1, -0.37], [0, -0.55]];
-export const leaf = (g: Pen, x: number, y: number, size: number, turn: number): void => {
+const leaf = (g: Pen, x: number, y: number, size: number, turn: number): void => {
   const c = Math.cos(turn) * size, s = Math.sin(turn) * size;
   g.beginPath();
   for (const [a, b] of [...LEAF, ...[...LEAF].reverse().map(([p, q]) => [-p, q])]) g.lineTo(x + a * c - b * s, y + a * s + b * c);

@@ -5,7 +5,7 @@ import { ACROSS, art, DOWN, FIRST, GRATE, IRONS, MOTIFS, STUDS } from "./covers-
 import { steam } from "./steam";
 
 export type Cover = [x: number, y: number, turn: number, sort: number, seed: number];
-export const TILE = 4;
+const TILE = 4;
 const SPREAD = 2.6, ROUND = 0.66, DRAIN = 0.62, PLATE = 0.612, SEEN = 46, MOVED = 4, MOST = 600, STEP = 0.8;
 const material = () => {
   const board = art(document.createElement("canvas")), page = oneDrawing(new THREE.CanvasTexture(board));

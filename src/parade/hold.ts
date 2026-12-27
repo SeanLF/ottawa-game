@@ -11,7 +11,7 @@ export const STICKS = { side: { long: 0.27, behind: 0.08 }, tenor: { long: 0.25,
 const mix = (a: Three, b: Three, t: number): Three => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t], unit = ([x, y, z]: Three): Three => { const l = Math.hypot(x, y, z) || 1; return [x / l, y / l, z / l]; };
 const to = (a: Three, b: Three): Three => unit([b[0] - a[0], b[1] - a[1], b[2] - a[2]]), turned = (side: Side, [x, y, z]: Three): Three => [x * side, y, z];
 /** 0 when a stick lies on the drum, 1 when it is highest: `every` beats, the first at `from`. */
-export const liftAt = (beat: number, every: number, from: number): number => Math.abs(Math.sin(Math.PI * (beat - from) / every)) ** 0.8;
+const liftAt = (beat: number, every: number, from: number): number => Math.abs(Math.sin(Math.PI * (beat - from) / every)) ** 0.8;
 /** When each hand strikes: the side drums twice a beat, the other two once in turn. */
 export const STRIKES = { side: { every: 1, left: 0.5, right: 0 }, tenor: { every: 2, left: 1, right: 0 }, bass: { every: 2, left: 1, right: 0 } } as const;
 const lifts = (does: "side" | "tenor" | "bass", side: Side, beat: number): number => { const { every, left, right } = STRIKES[does]; return liftAt(beat, every, side > 0 ? left : right); };

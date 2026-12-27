@@ -10,7 +10,7 @@ export interface Beat { every: number; share: number; tour: number; high: number
 export const TODAY: Beat = { every: 480, share: 0.35, tour: 1500, high: 1200 }, SOLARPUNK: Beat = { every: 1500, share: 1, tour: 2400, high: Infinity };
 
 const FAST = 125, FINAL = 70, TAXI = 9, OUTER = 25000, INNER = 9000, TOUCH = 320, SLOPE = Math.tan(Math.PI / 60), OUT = 1800, PUSH = 1.5, PULL = 2, LIFT = 75, SWEEP = 6000, ROUND = 4000, GONE = 480, SHIFT = 14400, TOUR = 700, CROSS = 460;
-export const lengthOf = (w: readonly number[]): number => { let s = 0; for (let k = 2; k < w.length; k += 2) s += Math.hypot(w[k] - w[k - 2], w[k + 1] - w[k - 1]); return s; };
+const lengthOf = (w: readonly number[]): number => { let s = 0; for (let k = 2; k < w.length; k += 2) s += Math.hypot(w[k] - w[k - 2], w[k + 1] - w[k - 1]); return s; };
 const spot = (w: readonly number[], s: number): [number, number] => {
   let left = Math.max(0, s);
   for (let k = 2; k < w.length; k += 2) { const n = Math.hypot(w[k] - w[k - 2], w[k + 1] - w[k - 1]); if (left <= n && n) return [w[k - 2] + (w[k] - w[k - 2]) * left / n, w[k - 1] + (w[k + 1] - w[k - 1]) * left / n]; left -= n; }

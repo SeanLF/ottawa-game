@@ -26,7 +26,7 @@ export const reader = (book: Book, misses?: Set<string>): ((text: string) => str
 };
 let tongue: Tongue = "en", read: ((text: string) => string) | null = null, asked: Tongue = "en";
 const all = new Set<() => void>();
-export const misses = new Set<string>();
+const misses = new Set<string>();
 export const say = (text: string): string => (read ? read(text) : text);
 export const words = {
   get: (): Tongue => tongue,

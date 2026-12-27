@@ -25,7 +25,7 @@ export const landOf = (ground: Float32Array, n: number): Float32Array => {
   return out;
 };
 const PLAIN = [0.36, 0.32, 0.25], mean = new Map(rows.map((r) => [r.kind, r.col]));
-export const dyeOf = (kind: number, dye: number): number[] => {
+const dyeOf = (kind: number, dye: number): number[] => {
   if (dye > -0.5) return mean.get(kind) ?? PLAIN;
   const d = -dye - 1;
   return [Math.floor(d / 65536), Math.floor((d % 65536) / 256), d % 256].map((v) => (v / 255) ** 2.2);

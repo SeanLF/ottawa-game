@@ -1,5 +1,5 @@
-export interface Count { says: string; value: number; /** What he has besides. */ more?: number; tone?: string }
-export interface Leaves { now: number; of: number; fades: number; why: string }
+interface Count { says: string; value: number; /** What he has besides. */ more?: number; tone?: string }
+interface Leaves { now: number; of: number; fades: number; why: string }
 /** The card at the end of a round. */
 export interface End { title: string; facts: readonly { says: string; value: string }[]; note?: string; extra?: string; done?: () => void }
 /** What stands on the receipt, in both official languages. */

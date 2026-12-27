@@ -3,7 +3,7 @@ import { spare, tablet } from "../detail/settings";
 import { packed } from "../packed/packed";
 
 export interface Index { ground: [half: number, n: number][]; photo: [half: number, name: string][]; canopy: [half: number, name: string]; }
-export interface Chart { half: number; map: THREE.Texture }
+interface Chart { half: number; map: THREE.Texture }
 export interface Files { heights: Chart[]; photos: Chart[]; canopy: Chart; }
 const HOME = "/models/far/";
 

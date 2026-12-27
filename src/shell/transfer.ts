@@ -2,7 +2,7 @@ import { z } from "zod";
 import { both, shape as feats } from "../feats/rules.ts";
 import { better, record as round } from "../games/zombies/end.ts";
 import { most } from "../skills/rules.ts";
-import { AUTO, added, branch, characters, limited, migrated, oldSave, read, records, save, type Save } from "../saves/rules.ts";
+import { added, branch, characters, limited, migrated, oldSave, read, records, save, type Save } from "../saves/rules.ts";
 import { character, commit, fitted } from "../saves/store.ts";
 import { newId } from "../id.ts";
 import { spot, type Store } from "./hand.ts";
@@ -54,7 +54,7 @@ const readable = (all: Record<string, unknown>, names: readonly string[], drop: 
 }));
 const cleanSave = <T extends Pick<Save, "kept">>(one: T, drop: () => void): T => ({ ...one, kept: readable(one.kept, Object.keys(one.kept), drop) });
 /** Unknown names never cross the boundary, including inside saved games. */
-export const validated = (value: unknown): Game => {
+const validated = (value: unknown): Game => {
   const got = document.parse(value);
   let lost = got.lost;
   const drop = (): void => { lost = true; };

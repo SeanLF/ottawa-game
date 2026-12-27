@@ -15,7 +15,7 @@ import rules from "./courts.json";
 import { type Court, spot, type Yard } from "./yards";
 
 type Height = (x: number, y: number) => number | null;
-export interface Seat { x: number; y: number; z: number; face: number }
+interface Seat { x: number; y: number; z: number; face: number }
 export interface Gate { x: number; y: number; z: number; turn: number }
 export interface Made { group: THREE.Group; box: [number, number, number, number]; posts: Post[]; nets: Post[]; wall: Post[]; seats: Seat[]; gates: Gate[]; level: (x: number, y: number) => number }
 const KNOT = [0.045, 0.004, 0];

@@ -6,7 +6,7 @@ import type { Way } from "./guide.ts";
 import { padOf, type Part, partOf, RISE } from "./pads.ts";
 import { useFrame, useView } from "./view";
 
-export const STICKS = ["Gamepad_Left2D", "Gamepad_Right2D"] as const;
+const STICKS = ["Gamepad_Left2D", "Gamepad_Right2D"] as const;
 const CAP = 0.92, REACH = 0.5, drawn = ["Gamepad_LeftTriggerAxis", "Gamepad_RightTriggerAxis"] as const;
 /** What he holds down lights up, here and in the words beside the picture. */
 export const light = (root: ParentNode | null): void => { for (const e of root?.querySelectorAll<HTMLElement | SVGElement>("[data-key]") ?? []) e.toggleAttribute("data-lit", (e.dataset.key ?? "").split(" ").some((k) => isPadKey(k) && input.down.has(k))); };

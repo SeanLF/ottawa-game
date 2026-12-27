@@ -5,7 +5,7 @@ export const upright = (ground: Ground, x: number, y: number, z: number, step = 
   return [-a / l, 1 / l, b / l];
 };
 const BEND = 0.16;
-export const bend = (off: number, size: number): number => off / (1 + (off / (size * BEND)) ** 4);
+const bend = (off: number, size: number): number => off / (1 + (off / (size * BEND)) ** 4);
 export const lay = (ground: Ground, flat: Float32Array, side: number, size: number): Float32Array => {
   let now = new Float32Array(side * side);
   for (let k = 0; k < now.length; k += 1) { const z = flat[k * 3 + 2]; now[k] = bend(ground(flat[k * 3], flat[k * 3 + 1], z) - z, size); }

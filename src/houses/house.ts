@@ -12,7 +12,7 @@ export interface Ask { row: Row; ring: Ring; /** For each side: does the neighbo
 const length = ({ a, b }: Side) => Math.hypot(b[0] - a[0], b[1] - a[1]);
 const frameOf = (side: Side, base: number, top: number): Frame => { const long = length(side); return { ax: side.a[0], ay: side.a[1], dx: (side.b[0] - side.a[0]) / long, dy: (side.b[1] - side.a[1]) / long, base, long, top }; };
 /** The same house from the side: its wall and its windows, without shops and ornament. */
-export const plain = (face: Face): Face => ({
+const plain = (face: Face): Face => ({
   ...face, on: undefined, span: [0, 1], each: face.each * 1.5, ground: { tall: face.ground.tall, units: [] }, piers: undefined, quoins: undefined, swags: undefined, porch: undefined, bays: undefined, escape: undefined, cornice: face.cornice && { ...face.cornice, deep: 0.12, on: "none" },
   floors: face.floors.map((r) => ({ ...r, each: undefined, lights: Math.min(r.lights, 2), w: Math.min(r.w, 0.4), hood: "none", key: false, out: 0, shutters: undefined, balcony: undefined, awning: undefined })),
 });

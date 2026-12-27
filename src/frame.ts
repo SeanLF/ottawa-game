@@ -9,6 +9,6 @@ const ask = async (left: number): Promise<Frame> => {
   await new Promise((done) => { setTimeout(done, 250); });
   return ask(left - 1);
 };
-export const frame = await ask(60);
+const frame = await ask(60);
 export const { toLngLat, toLocal } = bent(frame);
 export const northOffset = Math.atan2(frame.toLocal[1], frame.toLocal[3]);

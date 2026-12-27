@@ -89,7 +89,7 @@ const Costumes = ({ r }: { r: Recipe }) => {
 /** What covers his own clothes outside at this moment. */
 const over = (r: Recipe): string | null => (r.costume !== "none" ? says.page.covers : past() ? says.page.old : coated(rowOf(tailor(r)), chillOf(world.get().month, skies().snow)) ? says.page.winter : null);
 const Clothes = ({ r }: { r: Recipe }) => {
-  const { top, bottom, colour, ...page } = says.page, covered = over(r), low = isWhole(r.top) ? null : r.trousers;
+  const { top, bottom, colour } = says.page, covered = over(r), low = isWhole(r.top) ? null : r.trousers;
   return <>
     <Part title={says.page.costumes}><Costumes r={r} /></Part>
     {covered && <p className="mb-5 text-sm text-muted-foreground">{covered}</p>}

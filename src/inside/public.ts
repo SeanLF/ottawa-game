@@ -13,7 +13,7 @@ import type { Work } from "./ready";
 
 const FAR = 62, OTHER = 34, SPEED = 0.5, BESIDE = 0.52, SORT = 400, /** So much more or fewer people and he sees it without a step: the clock was turned. */ TURNED = 0.25;
 /** Somebody who has a place in a house, where he is now. */
-export interface Soul { who: object; x: number; y: number; z: number; face: number; size: number; own: number; staff: boolean; child: boolean; spared: boolean; high: boolean }
+interface Soul { who: object; x: number; y: number; z: number; face: number; size: number; own: number; staff: boolean; child: boolean; spared: boolean; high: boolean }
 export interface Public { /** Everybody near him, also those who run or lie there. */ souls: () => Soul[]; /** Brings movements that only a few houses ever need. */ learn: (name: string) => Promise<void>; here: () => readonly Guest[]; step: (dt: number, x: number, y: number, z: number, share: number, /** The same for those who are there to eat. */ meals?: number) => void; posts: (x: number, y: number, z: number) => Guest[] }
 /** Draws the people who do not walk. They leave when you come too close to their place, as far as the rules say. */
 export const visitors = async (scene: THREE.Scene, roofed = true, /** Who of them works there and wears a coat of the house. */ staff: readonly Coat[] = []) => {

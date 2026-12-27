@@ -9,7 +9,7 @@ export interface City {
   /** The height of the house of the map here, over the ground. */
   roof: (x: number, y: number) => number;
 }
-export type Cause = "wall" | "post" | "house" | "step";
+type Cause = "wall" | "post" | "house" | "step";
 export interface Stop { cause: Cause; x: number; y: number; z: number; says: string }
 /** Every 2 m, a car a little wider than the widest one he can take, the eyes as high as the player's, and what the player's `follow` still smooths. */
 const EACH = 2, HALF = 1.05, EYES = 1.6, STEP = 0.5;
@@ -19,7 +19,7 @@ export const paced = (line: readonly number[], each = EACH): [number, number][] 
   return out;
 };
 /** The road under a car that was at height `was`: a bridge when it is on it, and the street when it is below. */
-export const under = ({ ground, deck }: Pick<City, "ground" | "deck">, x: number, y: number, was: number): number | null => { const z = ground(x, y), d = deck(x, y); return d !== null && was > d - STOREY ? Math.max(z ?? d, d) : z; };
+const under = ({ ground, deck }: Pick<City, "ground" | "deck">, x: number, y: number, was: number): number | null => { const z = ground(x, y), d = deck(x, y); return d !== null && was > d - STOREY ? Math.max(z ?? d, d) : z; };
 const far = (x: number, y: number, ax: number, ay: number, bx: number, by: number): number => { const dx = bx - ax, dy = by - ay, u = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(x - ax - dx * u, y - ay - dy * u); };
 /** The height of the road at each crossing, as a car has it that comes there along the roads: a piece of road that begins in the middle of a bridge begins on it. */
 export const heights = (city: Pick<City, "ground" | "deck">, ways: readonly { ends: readonly [number, number]; line: readonly number[] }[]): Map<number, number> => {
