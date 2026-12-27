@@ -13,7 +13,7 @@ import place from "./place.json";
 import { seedAt } from "./plots";
 import { setts, skins } from "./skins";
 
-const LEAST = 28, PATIENCE = 4000, SETTS = 2.4, OVER = 0.03, ROAD = 0.502, SNOW = 0.3, REACH = 24, STREET = 4, OPEN = 12;
+const LEAST = 28, LONG = 12, PATIENCE = 4000, SETTS = 2.4, OVER = 0.03, ROAD = 0.502, SNOW = 0.3, REACH = 24, STREET = 4, OPEN = 12;
 const ROUND = [[1, 0], [-1, 0], [0, 1], [0, -1]] as const;
 const inside = (i: number, j: number): boolean => i >= place.from[0] && i <= place.to[0] && j >= place.from[1] && j <= place.to[1];
 const areas = (own: readonly number[], walls: Float32Array) => { const sum = own.map(() => ({ top: 0, area: 0 })); for (let k = 0; k < walls.length; k += 8) { const s = sum[walls[k + 7]]; s.top = Math.max(s.top, walls[k + 5]); if (!walls[k + 4]) s.area += (walls[k] * walls[k + 3] - walls[k + 2] * walls[k + 1]) / 2; } return sum; };
@@ -43,7 +43,7 @@ export const nordic = (scene: THREE.Scene, blockAt: (i: number, j: number) => Bl
       if (!mine.has(own)) return [];
       const [ring] = outlines(block.whole, block.feet, k);
       if (!ring) return [];
-      const solid = (x: number, y: number) => crowds.some(({ t, at }) => at(x, y, t === block ? k : -1) >= 0), { sides, base, top } = ring, shut = sides.map((s) => shutBy(s, solid)), front = sides.map((s, n) => !shut[n] && streetAt(s, solid));
+      const solid = (x: number, y: number) => crowds.some(({ t, at }) => at(x, y, t === block ? k : -1) >= 0), built = (x: number, y: number) => crowds.some(({ t, at }) => { const h = at(x, y, t === block ? k : -1); return h >= 0 && (outlines(t.whole, t.feet, h)[0]?.top ?? 0) >= place.lowest; }), { sides, base, top } = ring, shut = sides.map((s) => shutBy(s, solid)), front = sides.map((s, n) => !shut[n] && streetAt(s, Math.hypot(s.b[0] - s.a[0], s.b[1] - s.a[1]) < LONG ? solid : built));
       if (!front.includes(true)) { const long = sides.map(({ a, b }, n) => (shut[n] ? 0 : Math.hypot(b[0] - a[0], b[1] - a[1]))); front[long.indexOf(Math.max(...long))] = true; }
       return [{ sides, front, shut, feet: sides.map((s) => s.foot), base, top, seed: seedAt(...sides[0].a) }];
     });
