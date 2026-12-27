@@ -50,3 +50,10 @@ const moves = (): void => {
 };
 /** While the page of the music is open. */
 export const listening = (on: boolean): void => { choosing = on; moves(); };
+let meter: { c: BaseAudioContext; node: AnalyserNode; wave: Float32Array<ArrayBuffer> } | null = null;
+/** For the statistics: how loud the page is right now at its peak, in decibels below the loudest, and what it goes out to. It listens from the first question on. */
+export const heard = (c: BaseAudioContext): string => {
+  if (meter?.c !== c) { const node = c.createAnalyser(); node.fftSize = 2048; door(c).all.connect(node); meter = { c, node, wave: new Float32Array(node.fftSize) }; }
+  meter.node.getFloatTimeDomainData(meter.wave);
+  return `${Math.round(20 * Math.log10(Math.max(1e-5, meter.wave.reduce((m, v) => Math.max(m, Math.abs(v)), 0))))} dB, ${c.destination.maxChannelCount} channels`;
+};

@@ -4,6 +4,7 @@ import { toLngLat, toLocal } from "./frame";
 import { codeOf, degreesOf } from "./chrome/point.ts";
 import { running } from "./news.ts";
 import { felt } from "./player/feel";
+import { state } from "./sound/ear.ts";
 import { ease } from "./chrome/ease.ts";
 import { live, say, see, show, type StatsSize } from "./chrome/view";
 
@@ -29,6 +30,7 @@ export const readings: { name: string; says: string; head?: true; starts?: true;
   { name: "degrees", says: "Copy latitude and longitude", copies: true, of: (n) => degreesOf(n.x, n.y, grid) },
   { name: "code", says: "Copy the Plus Code", copies: true, of: (n) => codeOf(n.x, n.y, grid) },
   { name: "version", says: "Version", starts: true, of: () => version },
+  { name: "sound", says: "Sound", of: state },
   { name: "felt", says: "Vibration", of: () => felt.slice(0, 1).map((f) => `${f.cause} ${Math.round((performance.now() - f.at) / 1000)} s ago`).join("") },
 ];
 /** The same for a phone, where they stand over the city: every number brings its unit and needs no name before it. */
