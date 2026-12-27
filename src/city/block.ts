@@ -118,8 +118,17 @@ const edged = (tile: Block, today: Float32Array, keep: Kept): void => {
   let dreamt: Float32Array | null = null;
   Object.defineProperty(tile, "edges", { enumerable: true, get: () => (tile.older ? tile.older.edges : me.dream && tile.roof ? (dreamt ??= keep(tile.roof.edges, 8, 7)) : today) });
 };
+/** How long each step of a block took, added up over all blocks of this visit, in ms: tools/phone.py reads it from the page of a phone on a cable. */
+const spent: Record<string, number> = { blocks: 0 };
+const laps = () => {
+  let at = performance.now();
+  spent.blocks += 1;
+  return (step: string): void => { const now = performance.now(); spent[step] = Math.round((spent[step] ?? 0) + now - at); at = now; document.body.dataset.raised = JSON.stringify(spent); };
+};
 export const raise = async (i: number, j: number, { scene, marks, kinds, books, read, at: beside }: Ways, was?: Block): Promise<Block> => {
+  const lap = laps();
   const [d] = await Promise.all([fetch(way(`/tile/${i}/${j}`)).then((r): Promise<Tile> => r.json()), skateway.catch(() => null)]), mine = d.own;
+  lap("fetch");
   const group = new THREE.Group(), plot = { i, j, grain: d.grain ?? 0, kerb: d.pave ? FINE : COARSE, air: { value: blank as THREE.Texture }, haveAir: { value: 0 } }, things = floats(d.things ?? ""), tracks = floats(d.paths ?? "");
   const look = books.look(mine), skip = skipIn(marks.own, books), gone = new Set(mine.flatMap((own, b) => (books.hidden(own) || isEmpty(own) ? [b] : []))), keep = keepIn(gone);
   const born = was ? -99 : uni.uT.value + 0.05, { walls: W, feet: F, low: least } = hollow({ walls: floats(d.walls), feet: floats(d.feet), low: d.low ? floats(d.low) : null }, mine), R = floats(d.roofs), [T0, S0] = marks.thin(floats(d.trees), floats(d.sort ?? "")), n = d.n, x0 = i * CELL, y0 = j * CELL, G0 = floats(d.ground), G = layGrid(G0, n, x0, y0, world.get().style), played = taken(x0, y0, CELL), bridged = spanned(x0, y0, CELL), rink: Taken = (x, y) => !!laidAt(x,y,world.get().style) || bridged(x, y) || trodden(x, y) || pondAt(x, y) !== null || (played?.(x, y) ?? false), T = without(T0, 6, rink), S = without(S0, 1, rink, T0, 6);
@@ -172,8 +181,10 @@ export const raise = async (i: number, j: number, { scene, marks, kinds, books, 
   const ga: number[] = [], gi: number[] = [], tall = drops(G, n), shade = shelter(G, n, x0, y0, overhead(x0, y0, CELL));
   for (let y = 0; y < n; y += 1) for (let x = 0; x < n; x += 1) ga.push(x0 + x * 2, G[y * n + x], -(y0 + y * 2));
   for (let y = 0; y < n - 1; y += 1) for (let x = 0; x < n - 1; x += 1) { const o = y * n + x; gi.push(o, o + 1, o + n, o + 1, o + n + 1, o + n); }
+  lap("walls");
   const [maskFile, driveFile, paveFile] = await Promise.all([blobOf(d.mask), blobOf(d.drive), d.pave ? blobOf(d.pave) : null]), pictures = { mask: maskFile, drive: driveFile, pave: paveFile };
   const [maskMap, driveMap, paveMap] = await Promise.all([opaque(maskFile, false, { flip: false }), opaque(driveFile, false, { flip: false }), paveFile && opaque(paveFile, false, { flip: false, red: true })]), edge = { ...maskMap.image }, stone = paveMap && { pave: paveMap.image.data, drive: driveMap.image.data, kerb: plot.kerb }, laid = pavingOf(x0, y0, n, 2), hard = sideOf(await mainRoads().catch(() => []), x0, y0, n, 2), curb = Array.from(hard);
+  lap("pictures");
   const hole = opening(i, j), fall = Array.from(tall), dark = Array.from(shade), whole = LEVELS[0], own = hole ? new THREE.BufferAttribute(new Uint16Array(cut(whole.array, n * n, hole)), 1) : null;
   const sides = Array.from(laid.side.side[0]), lanes4 = laid.side.side[1], zone = Array.from({ length: hole ? lanes4 : 0 }, (_, c) => Float32Array.from({ length: n * n }, (_, k) => sides[k * lanes4 + c]));
   for (let k = 0; hole && k < hole.left.length; k += 2) { const x = hole.left[k], y = hole.left[k + 1]; ga.push(x0 + x, facet(G, n, x, y), -(y0 + y)); fall.push(facet(tall, n, x, y)); dark.push(facet(shade, n, x, y)); curb.push(facet(hard, n, x, y)); sides.push(...zone.map((z) => facet(z, n, x, y))); }
@@ -195,7 +206,9 @@ export const raise = async (i: number, j: number, { scene, marks, kinds, books, 
   if (!bends({ i, j, unlaid })) oneCopy(land.geometry);
   land.geometry.setIndex(own ?? whole);
   group.add(land);
+  lap("ground");
   const { grove, low } = plants({ i, j, n, ground: G, group, shade, tall }, T, floats(d.bush ?? ""), born, G[0], edge, S, stone, d.shrubs, d.scatter, ground.filter((k) => !late[W[k + 7]] && [1, 5].includes(kindOf(W[k + 7]))).map((k) => ({ line: W.subarray(k, k + 4), top: W[k + 5], civic: kindOf(W[k + 7]) === 5 })), rink);
+  lap("plants");
   const posts: Block["posts"] = [], pond = pool(floats(d.pond ?? ""), floats(d.pondIndex ?? ""));
   for (let k = 0; k < T.length; k += 6) posts.push({ x: T[k], y: T[k + 1], z: T[k + 2], r: Math.min(0.45, 0.1 + T[k + 3] * 0.02), dream: T[k + 5] > 0.5, skirt: skirtOf(grove.type[k / 6], T[k + 3], T[k + 4]) });
   posts.push(...columns(x0, y0, CELL));
@@ -210,10 +223,13 @@ export const raise = async (i: number, j: number, { scene, marks, kinds, books, 
   const lines = paint(unpack(d.marks ?? ""), x0, y0, (x, y) => facet(G, n, x - x0, y - y0));
   if (lines) group.add(lines);
   water(group, d);
+  lap("streets");
   tile.held = gather(scene, group, SHARED);
   scene.add(stands(group, true));
   if (was && !was.gone && was.haveAir.value) { tile.air.value = was.air.value; tile.haveAir.value = 1; tile.fine = was.fine; was.air.value = blank; }
+  lap("batches");
   roofs(scene, tile, { walls: W, roofs: R, links: floats(d.links ?? "") }, seed, skip);
+  lap("roofs");
   return tile;
 };
 export const raze = (tile: Block, scene: THREE.Scene) => {
