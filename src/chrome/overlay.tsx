@@ -52,21 +52,21 @@ const BARE = "thumbs:hidden touch:hidden max-sm:hidden";
 /** The small map can be switched off in Comfort; the large one always opens. */
 const useBare = (): boolean => { const kept = useSyncExternalStore(ease.on, () => ease.get().chart), large = useView("map") === "large"; return kept === "never" && !large; };
 const NEWS = 4;
-/** How fast he is. The limit of the street stands beside it for a moment when it changes, and in red as long as he is too fast. */
+/** How fast he is, beside the map, yellow when he is too fast. The limit comes in at the right edge, where the signs of a street stand, for a moment when it changes and when he gets too fast. */
 const Dial = () => {
-  const limit = useView("limit"), over = useView("over"), size = useView("map"), named = useView("named"), fresh = useShown("status", limit, NEWS, true);
+  const limit = useView("limit"), over = useView("over"), size = useView("map"), named = useView("named"), fresh = useShown("status", limit, NEWS, true), warned = useShown("status", over, NEWS, true), away = size === "large";
   return (
-    <div data-map={size} className={cn(sized, named && "info", "pointer-events-none! absolute right-3.5 bottom-[calc(.875rem+var(--bars))] h-auto! max-sm:bottom-[calc(var(--foot)+var(--bars))] thumbs:top-3.5 thumbs:right-auto! thumbs:bottom-auto! thumbs:left-3.5", size === "large" && "hidden")}>
-    <div className="absolute right-[calc(100%+0.75rem)] bottom-0 flex w-max flex-row-reverse items-end gap-2 thumbs:top-14 thumbs:right-auto thumbs:bottom-auto thumbs:left-[calc(100%+1rem)] thumbs:flex-row">
-      {limit > 0 && (over || fresh) && (
-        <div role="img" aria-label={`Maximum ${limit} km/h`} className={cn("grid h-12 w-10.5 content-center justify-items-center rounded-[0.3rem] border-2 border-[#151515] bg-white text-[#151515] outline-1 outline-white [text-shadow:none]", over && "border-white bg-[#c8102e] text-white outline-[#c8102e]")}>
-          <span className="text-[0.4375rem] leading-none font-bold tracking-tight">MAXIMUM</span>
-          <b className="mt-0.5 text-[1.375rem] leading-none font-bold tabular-nums">{limit}</b>
+    <>
+      {limit > 0 && !away && (fresh || (over && warned)) && (
+        <div role="img" aria-label={`Maximum ${limit} km/h`} className={cn("pointer-events-none! absolute top-[28%] right-3.5 grid h-15 w-13 content-center justify-items-center rounded-[0.35rem] border-2 border-[#151515] bg-white text-[#151515] shadow-lift outline-1 outline-white transition-[translate,opacity] duration-300 ease-sheet starting:translate-x-16 starting:opacity-0 motion-reduce:transition-none low:h-12 low:w-10.5 slim:h-12 slim:w-10.5", over && "border-white bg-[#c8102e] text-white outline-[#c8102e]")}>
+          <span className="text-[0.5625rem] leading-none font-bold tracking-tight low:text-[0.4375rem] slim:text-[0.4375rem]">MAXIMUM</span>
+          <b className="mt-0.5 text-[1.75rem] leading-none font-bold tabular-nums low:text-[1.375rem] slim:text-[1.375rem]">{limit}</b>
         </div>
       )}
-      <p className="leading-none"><b ref={bind("pace")} className="peer text-2xl leading-none font-semibold tabular-nums empty:hidden" /><span className="ml-1 text-[0.8125rem] peer-empty:hidden">km/h</span></p>
-    </div>
-    </div>
+      <div data-map={size} className={cn(sized, named && "info", "pointer-events-none! absolute right-3.5 bottom-[calc(.875rem+var(--bars))] h-auto! max-sm:bottom-[calc(var(--foot)+var(--bars))] thumbs:top-3.5 thumbs:right-auto! thumbs:bottom-auto! thumbs:left-3.5", away && "hidden")}>
+        <p className={cn("absolute right-[calc(100%+0.75rem)] bottom-0 w-max leading-none transition-colors duration-200 thumbs:top-14 thumbs:right-auto thumbs:bottom-auto thumbs:left-[calc(100%+1rem)]", over && "text-[#ffd60a]")}><b ref={bind("pace")} className="peer text-2xl leading-none font-semibold tabular-nums empty:hidden" /><span className="ml-1 text-[0.8125rem] peer-empty:hidden">km/h</span></p>
+      </div>
+    </>
   );
 };
 const now = (): string => whenOf(day(), city.get().hour, past());
@@ -132,7 +132,7 @@ export const Overlay = ({ world, chart, deeds }: { world: World; chart: MiniMap;
           <div className={cn("contents", away && "*:invisible")}>
           <Keep><Renderer spec={statsSpec} registry={registry} /></Keep>
           <Keep><Renderer spec={gameSpec} registry={registry} /></Keep>
-          <div className={cn("pointer-events-none! absolute top-14.5 right-3.5 z-10 flex flex-col items-end *:pointer-events-auto touch:top-15.5 low:inset-x-0 low:top-3.5 low:items-center", /** On an upright phone the small map and the buttons of the touch screen fill the top. */ !glass && "slim:inset-x-0 slim:top-3.5 slim:items-center")}><Keep><Toaster open={deeds.open} /></Keep></div>
+          <div className={cn("pointer-events-none! absolute top-14.5 right-3.5 z-10 flex flex-col items-end *:pointer-events-auto touch:top-15.5 low:inset-x-0 low:top-3.5 low:items-center slim:inset-x-0 slim:top-3.5 slim:items-center", /** It lies over the buttons for the moment that it is there, as a banner of the phone does. */ glass && "z-30")}><Keep><Toaster open={deeds.open} /></Keep></div>
           <Keep><Guide lesson={deeds.lesson} /></Keep>
           <Keep><Glass /></Keep>
           <Keep><Where /></Keep>

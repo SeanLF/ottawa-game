@@ -1,6 +1,6 @@
 import { Toast as ToastPrimitive } from "@base-ui/react/toast";
 import { cn } from "cn";
-import { useEffect, useSyncExternalStore } from "react";
+import { type CSSProperties, useEffect, useSyncExternalStore } from "react";
 import { recorded } from "../sound/told.ts";
 import { ease } from "./ease.ts";
 import { Keys, Sf } from "./glyphs";
@@ -34,8 +34,10 @@ const Honour = ({ news, brief }: { news: News; brief: boolean }) => (
 const LINE = "low:min-h-9 low:items-center low:gap-2 low:px-3 low:py-1.5 slim:min-h-9 slim:items-center slim:gap-2 slim:px-3 slim:py-1.5 thumbs:min-h-10";
 /** One with a second line is as low as a pill of two lines, and as wide as its words. */
 const PAIR = "low:items-center low:gap-2.5 low:py-1.5 low:pr-4 low:pl-1.5 slim:items-center slim:gap-2.5 slim:py-1.5 slim:pr-4 slim:pl-1.5";
+/** When it goes back up. What a voice reads out needs only its name. Under a finger the notice of a new version covers buttons, and the menu keeps its dot. */
+const leavesAt = (news: News | undefined, brief: boolean, glass: boolean): number => (brief && (news?.feat || news?.level) ? 5000 : news?.renews && glass ? 6000 : Math.max(2000, (news?.stays ?? 5000) - 350));
 const Pile = ({ open }: { open: (to: Link) => void }) => { const device = useView("device"), pad = device === "pad", glass = device === "touch", { toasts: shown } = ToastPrimitive.useToastManager<News>(), brief = useBrief(shown.find((one) => one.data?.feat || one.data?.level)?.data); return shown.map((toast) => (
-  <Toast key={toast.id} toast={toast} className={cn("low:left-0 low:mx-auto", !glass && "slim:left-0 slim:mx-auto", toast.description && !toast.data?.feat && !toast.data?.level && "low:w-max low:max-w-full low:rounded-[1.375rem] slim:w-max slim:max-w-full slim:rounded-[1.375rem]", (toast.data?.to || toast.data?.renews) && "cursor-pointer", !toast.description && !toast.data?.feat && !toast.data?.level && "w-max max-w-full low:rounded-full slim:rounded-full", brief && (toast.data?.feat || toast.data?.level) && "low:animate-drops slim:animate-drops motion-reduce:animate-none low:w-max low:max-w-full low:rounded-full slim:w-max slim:max-w-full slim:rounded-full")} onClick={() => { if (toast.data?.renews) { newer.ask(); return; } const to = toast.data?.to; if (to) { toasts.close(toast.id); leads(); open(to); } }}>
+  <Toast key={toast.id} toast={toast} style={{ "--leaves": `${leavesAt(toast.data, brief, glass)}ms` } as CSSProperties} className={cn("low:left-0 low:mx-auto low:animate-drops slim:left-0 slim:mx-auto slim:animate-drops thumbs:slim:bg-popover motion-reduce:animate-none", toast.description && !toast.data?.feat && !toast.data?.level && "low:w-max low:max-w-full low:rounded-[1.375rem] slim:w-max slim:max-w-full slim:rounded-[1.375rem]", (toast.data?.to || toast.data?.renews) && "cursor-pointer", !toast.description && !toast.data?.feat && !toast.data?.level && "w-max max-w-full low:rounded-full slim:rounded-full", brief && (toast.data?.feat || toast.data?.level) && "low:w-max low:max-w-full low:rounded-full slim:w-max slim:max-w-full slim:rounded-full")} onClick={() => { if (toast.data?.renews) { newer.ask(); return; } const to = toast.data?.to; if (to) { toasts.close(toast.id); leads(); open(to); } }}>
     {toast.data?.feat || toast.data?.level ? <ToastContent className="relative block overflow-hidden rounded-[inherit] p-0"><Honour news={toast.data} brief={brief} /></ToastContent> : <ToastContent className={cn(toast.description ? [PAIR, !toast.data?.symbol && "low:pl-4 slim:pl-4"] : LINE)}>
       {toast.data?.symbol && <span className={cn("grid size-8 shrink-0 place-items-center rounded-lg low:rounded-full slim:rounded-full", toast.data.rings ? "bg-[#f1591d] text-white" : "bg-muted", !toast.description && ["low:size-5 slim:size-5", !toast.data.rings && "low:bg-transparent slim:bg-transparent"])}><Sf name={toast.data.symbol} className={cn("size-4.5", !toast.description && "low:size-4 slim:size-4")} /></span>}
       <div className={cn("min-w-0 flex-1 self-center", /** The arrow and the button to press say it already. */ pad && toast.data?.renews && "sr-only")}>
@@ -56,7 +58,7 @@ export const Toaster = ({ open }: { open: (to: Link) => void }) => {
   useEffect(() => { fights(hot); }, [hot]);
   return (
     <ToastProvider toastManager={toasts} limit={MOST}>
-      <ToastViewport className={cn("pointer-events-none! relative thumbs:w-68 thumbs:slim:w-[calc(100vw-11rem)] transition-opacity duration-200 *:pointer-events-auto", !glass && "slim:w-[calc(100vw-8rem)]", busy && "opacity-0 *:pointer-events-none")}><Pile open={open} /></ToastViewport>
+      <ToastViewport className={cn("pointer-events-none! relative thumbs:w-68 thumbs:slim:w-[calc(100vw-11rem)] transition-opacity duration-200 *:pointer-events-auto", glass ? "slim:w-[calc(100vw-1.75rem)]!" : "slim:w-[calc(100vw-8rem)]", busy && "opacity-0 *:pointer-events-none")}><Pile open={open} /></ToastViewport>
     </ToastProvider>
   );
 };
