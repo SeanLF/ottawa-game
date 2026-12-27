@@ -45,7 +45,8 @@
   --ease-sheet: cubic-bezier(.32, .72, 0, 1);
   --animate-hurt: hurt .9s ease-out;
   --animate-mark: mark .16s ease-out;
-  --animate-leaf: leaf 2s linear forwards;
+  --animate-leaf-falls: leaf-falls 2.1s linear forwards;
+  --animate-leaf-sways: leaf-sways 2.1s ease-in-out forwards, leaf-turns 2.1s ease-in-out forwards, leaf-greens 2.1s linear forwards;
   --animate-runs: runs linear both;
   /* As on a phone: it drops in from the top, and goes back up before the voice has finished. */
   --animate-drops: drops .35s var(--ease-sheet) both, lifts .3s var(--leaves, 5s) ease-in forwards;
@@ -55,7 +56,10 @@
   @keyframes runs { to { scale: 0 1; } }
   @keyframes low { to { opacity: .45; } }
 @keyframes hurt { 0% { opacity: 0; } 8% { opacity: 1; } 100% { opacity: 0; } }
-  @keyframes leaf { 25% { fill: var(--lost); translate: 0 0; rotate: 0deg; } 45% { translate: -34px 40px; rotate: 50deg; } 70% { translate: 8px 140px; rotate: 120deg; } 100% { fill: var(--lost); translate: -30px 340px; rotate: 200deg; } }
+  @keyframes leaf-falls { 0% { translate: 0 0; animation-timing-function: ease-out; } 14% { translate: 0 -5px; animation-timing-function: cubic-bezier(.45, 0, .8, .75); } 100% { translate: 0 340px; } }
+  @keyframes leaf-sways { 0% { translate: 0 0; rotate: 0deg; } 14% { translate: 0 0; rotate: 9deg; } 34% { translate: -30px -7px; rotate: -34deg; } 45% { translate: -4px 5px; rotate: -4deg; } 57% { translate: 24px -8px; rotate: 32deg; } 68% { translate: 0 6px; rotate: 2deg; } 80% { translate: -26px -8px; rotate: -40deg; } 100% { translate: 6px 0; rotate: 14deg; } }
+  @keyframes leaf-turns { 0%, 14% { transform: none; } 45% { transform: perspective(160px) rotateX(48deg) rotateY(-24deg); } 68% { transform: perspective(160px) rotateX(-34deg) rotateY(40deg); } 100% { transform: perspective(160px) rotateX(58deg) rotateY(-30deg); } }
+  @keyframes leaf-greens { 18%, 80% { fill: var(--lost); opacity: 1; } 100% { fill: var(--lost); opacity: 0; } }
   @keyframes mark { 0% { opacity: 1; scale: .8; } 60% { opacity: 1; } 100% { opacity: 0; scale: 1.1; } }
   --shadow-lift: 0 0 0 .5px var(--edge), 0 2px 10px #0000002e;
   --shadow-raise: 0 0 0 .5px var(--edge), 0 3px 14px #00000047;
