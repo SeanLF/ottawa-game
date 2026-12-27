@@ -8,7 +8,6 @@ import type { Inside } from "./inside";
 import type { Stand } from "./inside/rooms";
 import type { Sign } from "./signs";
 import { northOffset } from "./frame";
-import { light } from "./light";
 import { skies } from "./skies";
 import { missing } from "./old/stock";
 import { past } from "./past";
@@ -62,7 +61,6 @@ const tick = () => {
   if (!see("named") && (here || see("ready"))) show("named", true);
   show("place", here);
   const { month, hour } = record.get();
-  show("night", light(month, hour, 0).night > 0.5);
   say("work", see("game")?.leaves ? "" : creditAt(works, me.x, me.y, me.look, here));
   const kmh = Math.round(fast * 3.6), sign = posted(world.limit());
   store.update({ "/limit": sign, "/over": over(kmh, sign) });

@@ -21,6 +21,7 @@ import { see, show } from "./view";
 setWorkerUrl(workerUrl);
 if (spare) setWorkerCount(tablet.workers);
 
+const OPENS = 16;
 export interface Hands { drag: (on: boolean) => void; visit: (plan: Plan) => void; grow: () => void }
 export const chart = (world: World, element: HTMLElement, pin: HTMLElement, hands: Hands) => {
   const { me } = world, later: Laid[][] = [];
@@ -46,6 +47,8 @@ export const chart = (world: World, element: HTMLElement, pin: HTMLElement, hand
   };
   const home = () => { map.easeTo({ center: toLngLat(me.x, me.y), duration: 350 }); rooms.mine(); watch("arrive"); };
   const back = () => { if (mode === "hold") home(); };
+  /** The small map is close, for the next corner. A whole screen is for finding the way, so it opens from farther up. */
+  const wide = () => { if (map.getZoom() > OPENS) map.jumpTo({ zoom: OPENS }); };
   const follow = (p: Spot) => { map.easeTo({ center: toLngLat(p.x, p.y), duration: 700 }); watch("arrive"); };
   const choose = (at: LngLat): void => {
     const [x, y] = toLocal(at.lng, at.lat), named = !rooms.open() && map.getLayer("landmarks") && map.queryRenderedFeatures(map.project(at), { layers: ["landmarks"] })[0], one = named && marks.find((m) => m.name === named.properties.name), room = one ? names?.called(one.name) : names?.at(map.project(at)), plan = rooms.plan();
@@ -63,7 +66,8 @@ export const chart = (world: World, element: HTMLElement, pin: HTMLElement, hand
 
   let ready = false, worn: Look | null = null, px = me.x, py = me.y, pl = NaN;
   const dark = matchMedia("(prefers-color-scheme: dark)");
-  const shade = () => lookOf(!!me.dream, dark.matches && see("night"), past()), colour = () => { const next = shade(); if (!ready || worn === next) return; if (past() && !map.getSource("then-street")) { void then(map).then(() => { worn = null; }); worn = next; return; } dress(map, worn = next); element.dataset.look = next; rooms.dress(next); if (map.getLayer("landmarks")) map.setFilter("landmarks", past() ? ["==", ["get", "then"], true] : null); };
+  /** The map is part of the panels around it and not of the city: it is dark when they are, whatever the time in the game. */
+  const shade = () => lookOf(!!me.dream, dark.matches, past()), colour = () => { const next = shade(); if (!ready || worn === next) return; if (past() && !map.getSource("then-street")) { void then(map).then(() => { worn = null; }); worn = next; return; } dress(map, worn = next); element.dataset.look = next; rooms.dress(next); if (map.getLayer("landmarks")) map.setFilter("landmarks", past() ? ["==", ["get", "then"], true] : null); };
   let marks: Landmark[] = [];
   const lay = async () => {
     for (const stage of later.splice(0)) {
@@ -115,5 +119,5 @@ export const chart = (world: World, element: HTMLElement, pin: HTMLElement, hand
     const c = map.getCenter(), p = map.project(at), q = map.project(c);
     if (Math.hypot(p.x - q.x, p.y - q.y) > 0.4) map.jumpTo({ center: at });
   };
-  return { step, home, back, follow, end: () => map.remove() };
+  return { step, home, back, follow, wide, end: () => map.remove() };
 };
