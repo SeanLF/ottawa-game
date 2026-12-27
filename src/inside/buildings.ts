@@ -38,6 +38,7 @@ interface Site {
 interface City {
   outdoors: THREE.Scene;
   renderer: THREE.WebGLRenderer;
+  dropScene: (scene: THREE.Scene) => void;
   camera: THREE.PerspectiveCamera;
   mall: () => Inside | null;
   centred: () => Point[][] | null;
@@ -52,6 +53,7 @@ interface City {
 export const buildings = ({
   outdoors,
   renderer,
+  dropScene,
   camera,
   mall,
   centred,
@@ -121,6 +123,7 @@ export const buildings = ({
       hall(staged(s.h, atStyle(s.h), world.get().month), {
         outdoors,
         renderer,
+        dropScene,
         camera,
         view,
         holds: () => at() === own,

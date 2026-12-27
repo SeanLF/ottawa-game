@@ -817,6 +817,7 @@ mall = late(
 indoor = buildings({
   outdoors: scene,
   renderer,
+  dropScene: gpu.drop,
   camera,
   mall: () => mall.now,
   centred: () => centred.now,

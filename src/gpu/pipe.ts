@@ -24,6 +24,7 @@ import { bloom } from "three/addons/tsl/display/BloomNode.js";
 import { ssgi } from "three/addons/tsl/display/SSGINode.js";
 import { traa } from "three/addons/tsl/display/TRAANode.js";
 import type { CityView, RoomView } from "../contracts/picture";
+import { owned } from "./scene-pipes";
 import { rooms } from "./shapes";
 
 const CONTRAST = 0.4,
@@ -54,11 +55,22 @@ export const once = (
   dark.useTemporalFiltering = true;
   const raw = main.getTextureNode() as unknown as THREE.Node<"vec4">,
     shaded = vec4(raw.rgb.mul(mix(1, dark.getTextureNode().sample(screenUV).r, SHADE)), 1),
-    steady = traa(shaded, depth, main.getTextureNode("velocity"), eye) as unknown as THREE.Node<"vec4">,
-    picture = steady.add(bloom(steady, 0.06, 0.5, 1.6)) as THREE.Node<"vec4">;
+    steady = traa(shaded, depth, main.getTextureNode("velocity"), eye),
+    glow = bloom(steady, 0.06, 0.5, 1.6),
+    picture = steady.add(glow) as THREE.Node<"vec4">;
   line.outputColorTransform = false;
   line.outputNode = shown(picture, tone);
-  return { line, main, eye };
+  return {
+    line,
+    eye,
+    dispose: () => {
+      line.dispose();
+      glow.dispose();
+      steady.dispose();
+      dark.dispose();
+      main.dispose();
+    },
+  };
 };
 export const pipe = (
   renderer: THREE.WebGPURenderer,
@@ -106,7 +118,7 @@ export const pipe = (
 
 type Room = RoomView<THREE.Scene, THREE.PerspectiveCamera>;
 type RoomPicture = readonly [Room] | readonly [CityView<THREE.Scene, THREE.PerspectiveCamera>, Room];
-class RoomPass extends THREE.PassNode {
+export class RoomPass extends THREE.PassNode {
   private clearColor = new THREE.Color();
 
   constructor(view: Room) {
@@ -132,57 +144,61 @@ class RoomPass extends THREE.PassNode {
   }
 }
 
-export const compose = (renderer: THREE.WebGPURenderer, views: RoomPicture, cityPass?: THREE.PassNode) => {
+export const compose = (renderer: THREE.WebGPURenderer, roomPass: RoomPass, cityPass?: THREE.PassNode) => {
   const exposure = uniform(1),
-    passes = views.map((view) =>
-      view.kind === "room" ? new RoomPass(view) : (cityPass ?? pass(view.scene, view.camera, { samples: 0 })),
-    ),
+    passes = cityPass ? [cityPass, roomPass] : [roomPass],
     line = new THREE.RenderPipeline(renderer);
-  const [bottom, top] = passes.map((layer, i) => {
+  const [bottom, top] = passes.map((layer) => {
     const raw = layer.getTextureNode() as unknown as THREE.Node<"vec4">,
       alpha = raw.a,
-      room = views[i].kind === "room",
+      room = layer === roomPass,
       colour = room ? vec4(raw.rgb.div(alpha.max(0.0001)), alpha) : raw;
     return { alpha, rgb: toneMapping(THREE.AgXToneMapping, room ? 1 : exposure, colour).rgb };
   });
   const rgb = top ? bottom.rgb.mul(top.alpha.oneMinus()).add(top.rgb.mul(top.alpha)) : bottom.rgb.mul(bottom.alpha);
   line.outputColorTransform = false;
   line.outputNode = workingToColorSpace(vec4(rgb, 1), THREE.SRGBColorSpace);
-  return (next: typeof views, cityExposure: number): void => {
+  const draw = (next: RoomPicture, cityExposure: number): void => {
     exposure.value = cityExposure;
-    passes.forEach((layer, i) => {
-      const view = next[i];
-      if (layer instanceof RoomPass && view.kind === "room") layer.use(view);
-      else layer.camera = view.camera;
-    });
+    roomPass.use(next.length === 2 ? next[1] : next[0]);
+    if (cityPass && next.length === 2) cityPass.camera = next[0].camera;
     line.render();
+  };
+  return {
+    draw,
+    dispose: () => line.dispose(),
   };
 };
 
-export const doorways = () => {
-  const geometry = new THREE.PlaneGeometry(),
-    group = new THREE.Group(),
+export const doorways = (roomPass: (room: Room) => RoomPass) => {
+  const group = new THREE.Group(),
     exposure = uniform(1),
-    scenes = new WeakMap<
-      THREE.Scene,
-      { layer: RoomPass; meshes: THREE.Mesh[]; material: THREE.MeshBasicNodeMaterial }
-    >();
-  return (view: CityView<THREE.Scene, THREE.PerspectiveCamera>, cityExposure: number, draw: () => void): void => {
+    make = (room: Room) => {
+      const layer = roomPass(room),
+        geometry = new THREE.PlaneGeometry(),
+        material = new THREE.MeshBasicNodeMaterial({ side: THREE.DoubleSide }),
+        texture = layer.getTextureNode() as unknown as THREE.Node<"vec4">;
+      material.colorNode = texture.context({ getUV: () => screenUV }).rgb.div(exposure.max(0.0001));
+      return {
+        layer,
+        geometry,
+        material,
+        meshes: [] as THREE.Mesh[],
+        dispose: () => {
+          material.dispose();
+          geometry.dispose();
+        },
+      };
+    },
+    scenes = owned<THREE.Scene, ReturnType<typeof make>>();
+  const draw = (view: CityView<THREE.Scene, THREE.PerspectiveCamera>, cityExposure: number, show: () => void): void => {
     exposure.value = cityExposure;
     for (const { room, openings } of view.doorways ?? []) {
-      let kept = scenes.get(room.scene);
-      if (!kept) {
-        const layer = new RoomPass(room),
-          material = new THREE.MeshBasicNodeMaterial({ side: THREE.DoubleSide }),
-          texture = layer.getTextureNode() as unknown as THREE.Node<"vec4">;
-        material.colorNode = texture.context({ getUV: () => screenUV }).rgb.div(exposure.max(0.0001));
-        kept = { layer, material, meshes: [] };
-        scenes.set(room.scene, kept);
-      }
+      const kept = scenes.get(room.scene, () => make(room));
       kept.layer.use(room);
       for (const [i, opening] of openings.entries()) {
         const { at, out, low, high, half } = opening;
-        const mesh = kept.meshes[i] ?? new THREE.Mesh(geometry, kept.material);
+        const mesh = kept.meshes[i] ?? new THREE.Mesh(kept.geometry, kept.material);
         kept.meshes[i] = mesh;
         mesh.position.set(at[0], (low + high) / 2, -at[1]);
         mesh.rotation.y = Math.atan2(out[0], -out[1]);
@@ -192,10 +208,11 @@ export const doorways = () => {
     }
     view.scene.add(group);
     try {
-      draw();
+      show();
     } finally {
       view.scene.remove(group);
       group.clear();
     }
   };
+  return { draw, drop: scenes.drop };
 };

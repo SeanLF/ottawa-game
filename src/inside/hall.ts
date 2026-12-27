@@ -126,6 +126,7 @@ export const hall = (
   {
     outdoors,
     renderer,
+    dropScene,
     camera,
     view,
     holds,
@@ -134,6 +135,7 @@ export const hall = (
   }: {
     outdoors: THREE.Scene;
     renderer: THREE.WebGLRenderer;
+    dropScene: (scene: THREE.Scene) => void;
     camera: THREE.PerspectiveCamera;
     view: Portal;
     holds: () => boolean;
@@ -591,7 +593,9 @@ export const hall = (
       for (const c of crowds) if (h.decks.length || Math.abs(c.level - story(z).level) < 2) c.folk.step(dt);
     },
     drop: () => {
+      if (gone) return;
       gone = true;
+      dropScene(scene);
       lift?.drop();
       turns?.drop();
       court?.drop();

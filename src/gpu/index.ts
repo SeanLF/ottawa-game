@@ -1,13 +1,14 @@
 import * as THREE from "three/webgpu";
 import { pass } from "three/tsl";
-import type { CityView, Picture } from "../contracts/picture";
+import type { CityView, Picture, RoomView } from "../contracts/picture";
 import { uni } from "../core/core";
 import { now } from "../draw/blocks/now.ts";
 import type { Light } from "../sky/light";
 import { dresser, missing } from "./dress";
 import { atMost, flight } from "./flight";
-import { compose, doorways, once } from "./pipe";
+import { compose, doorways, once, RoomPass } from "./pipe";
 import { resting, type Inner, type Making } from "./rest";
+import { owned } from "./scene-pipes";
 import { blotches } from "./sets";
 import { live } from "./shapes";
 import { air, moodOf, sky } from "./sky";
@@ -43,12 +44,24 @@ export const begin = async (canvas: HTMLCanvasElement) => {
     reportError(new Error(`graphics lost: ${message}`));
     canvas.dispatchEvent(new Event("webglcontextlost"));
   });
-  const streets = new WeakMap<THREE.Scene, ReturnType<typeof once>>(),
-    rooms = new WeakMap<THREE.Scene, ReturnType<typeof compose>>(),
-    portals = doorways(),
-    windowPasses = new WeakMap<THREE.Scene, THREE.PassNode>(),
+  const streets = owned<THREE.Scene, ReturnType<typeof once>>(),
+    rooms = owned<THREE.Scene, ReturnType<typeof compose>>(),
+    roomPasses = owned<THREE.Scene, RoomPass>(),
+    roomPass = (room: RoomView<THREE.Scene, THREE.PerspectiveCamera>): RoomPass =>
+      roomPasses.get(room.scene, () => new RoomPass(room)),
+    portals = doorways(roomPass),
+    windowPasses = owned<THREE.Scene, THREE.PassNode>(),
     warmed = new WeakSet<THREE.Scene>(),
-    pairs = new WeakMap<THREE.Scene, WeakMap<THREE.Scene, ReturnType<typeof compose>>>();
+    pairs = owned<THREE.Scene, ReturnType<typeof compose>>();
+  const drop = (scene: THREE.Scene): void => {
+    portals.drop(scene);
+    rooms.drop(scene);
+    pairs.drop(scene);
+    roomPasses.drop(scene);
+    streets.drop(scene);
+    windowPasses.drop(scene);
+    warmed.delete(scene);
+  };
   let busy = false,
     settled = false,
     from = 0,
@@ -84,22 +97,12 @@ export const begin = async (canvas: HTMLCanvasElement) => {
       for (const o of scene.children) if (o instanceof THREE.DirectionalLight) o.shadow.needsUpdate = true;
     };
   const drawing = (scene: THREE.Scene, camera: THREE.PerspectiveCamera) => {
-    let kept = streets.get(scene);
-    if (!kept) {
-      kept = once(real, scene, camera, THREE.AgXToneMapping);
-      streets.set(scene, kept);
-    }
+    const kept = streets.get(scene, () => once(real, scene, camera, THREE.AgXToneMapping));
     kept.eye.copy(camera, false);
     return kept.line;
   };
-  const windowPass = ({ scene, camera }: City): THREE.PassNode => {
-    let kept = windowPasses.get(scene);
-    if (!kept) {
-      kept = pass(scene, camera, { samples: 0 });
-      windowPasses.set(scene, kept);
-    }
-    return kept;
-  };
+  const windowPass = ({ scene, camera }: City): THREE.PassNode =>
+    windowPasses.get(scene, () => pass(scene, camera, { samples: 0 }));
   const warm = (city: City, eye: () => THREE.PerspectiveCamera): void => {
     if (busy || warmed.has(city.scene)) return;
     warmed.add(city.scene);
@@ -107,10 +110,18 @@ export const begin = async (canvas: HTMLCanvasElement) => {
     const layer = windowPass(city);
     layer.camera = eye();
     layer.renderTarget.texture.type = real.getOutputBufferType();
+    const target = real.getRenderTarget(),
+      face = real.getActiveCubeFace(),
+      mip = real.getActiveMipmapLevel(),
+      mrt = real.getMRT(),
+      context = real.contextNode;
     void layer
       .compileAsync(real)
       .catch(reportError)
       .finally(() => {
+        real.setRenderTarget(target, face, mip);
+        real.setMRT(mrt);
+        real.contextNode = context;
         busy = false;
       });
   };
@@ -123,23 +134,17 @@ export const begin = async (canvas: HTMLCanvasElement) => {
       () => {
         if (views.length === 1 && views[0].kind === "city") {
           const draw = () => drawing(scene, camera).render();
-          if (views[0].doorways?.length) portals(views[0], real.toneMappingExposure, draw);
+          if (views[0].doorways?.length) portals.draw(views[0], real.toneMappingExposure, draw);
           else draw();
           return;
         }
         const layers = views as Exclude<Frame, readonly [City]>;
-        let cache = rooms;
-        if (layers.length === 2) {
-          cache = pairs.get(scene) ?? new WeakMap();
-          pairs.set(scene, cache);
-        }
-        const room = layers.at(-1)?.scene ?? scene;
-        let draw = cache.get(room);
-        if (!draw) {
-          draw = compose(real, layers, layers.length === 2 ? windowPass(layers[0]) : undefined);
-          cache.set(room, draw);
-        }
-        draw(layers, real.toneMappingExposure);
+        const room = layers.length === 2 ? layers[1] : layers[0],
+          cache = layers.length === 2 ? pairs : rooms,
+          picture = cache.get(room.scene, () =>
+            compose(real, roomPass(room), layers.length === 2 ? windowPass(layers[0]) : undefined),
+          );
+        picture.draw(layers, real.toneMappingExposure);
       },
       (error) => {
         sessionStorage.setItem(
@@ -183,6 +188,7 @@ export const begin = async (canvas: HTMLCanvasElement) => {
     real,
     chip: device ? device.adapterInfo?.description || device.adapterInfo?.vendor || "WebGPU" : "WebGL 2",
     renderer,
+    drop,
     sky: heaven,
     warm,
     shaders: (scene: THREE.Scene, camera: THREE.PerspectiveCamera) => {
