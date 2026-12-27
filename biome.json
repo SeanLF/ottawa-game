@@ -99,7 +99,10 @@
         "preset": "recommended",
         "noUndeclaredVariables": "error",
         "noUnusedVariables": "error",
-        "noUnusedImports": "error",
+        "noUnusedImports": {
+          "level": "error",
+          "fix": "safe"
+        },
         "noUnusedFunctionParameters": "off"
       },
       "suspicious": {

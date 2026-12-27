@@ -1,17 +1,19 @@
 pre-commit:
-  parallel: true
   jobs:
     - name: biome
       glob: "*.{js,cjs,mjs,ts,tsx,json,css}"
-      run: npx --no-install biome check --error-on-warnings --no-errors-on-unmatched {staged_files}
+      run: npx --no-install biome check --write --error-on-warnings --no-errors-on-unmatched {staged_files}
+      stage_fixed: true
     - name: ruff
       glob: "*.py"
-      run: ruff check --force-exclude {staged_files} && ruff format --check --force-exclude {staged_files}
+      run: ruff check --fix --no-cache --force-exclude {staged_files} && ruff format --force-exclude {staged_files}
+      stage_fixed: true
     - name: shell
       glob: "{*.sh,mise-tasks/**}"
-      run: shfmt -i 2 -ci -d {staged_files} && shellcheck --severity=warning {staged_files}
-    - name: secrets
-      run: gitleaks git --pre-commit --staged --no-banner --redact
+      run: shfmt -i 2 -ci -w {staged_files} && shellcheck --severity=warning {staged_files}
+      stage_fixed: true
     - name: comments
       glob: "*.{js,cjs,mjs,ts,tsx,py}"
-      run: node tools/guard-comments.ts
+      run: node tools/guard-comments.ts --prune && node tools/guard-comments.ts && git add tools/comments-most.json
+    - name: secrets
+      run: gitleaks git --pre-commit --staged --no-banner --redact
