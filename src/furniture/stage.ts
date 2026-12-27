@@ -1,7 +1,9 @@
 import * as THREE from "three";
+import { attribute, step } from "three/tsl";
+import { patch } from "../draw/blocks/patch.ts";
 import { pinned } from "../draw/blocks/billboard.ts";
 import { ink, NONE } from "./ink";
-import { flare, material, pool } from "./look";
+import { flare, material } from "./look";
 import { FLARE, POOL } from "./parts";
 import { castTo, levelAt } from "./pieces";
 import type { Level, Shape } from "./stock";
@@ -27,7 +29,10 @@ interface Bed {
   moved: () => void;
 }
 const START = 32,
-  LIGHT = { [FLARE]: flare, [POOL]: { material: pool, renderOrder: 12 } } as const,
+  LIGHT = {
+    [FLARE]: flare,
+    [POOL]: patch("lamp-pool", { shows: step(0.001, attribute<"vec4">("tone", "vec4").w) }),
+  } as const,
   isLight = (shape: string): shape is keyof typeof LIGHT => shape in LIGHT;
 export const stage = (scene: THREE.Scene, shapes: Map<string, Shape>) => {
   const beds = new Map<string, Bed>(),
@@ -79,7 +84,6 @@ export const stage = (scene: THREE.Scene, shapes: Map<string, Shape>) => {
     x: number,
     y: number,
     lift: number,
-    night: boolean,
     stands: (of: Pick<Group, "city" | "months" | "old">, x: number, y: number) => boolean,
   ): number => {
     const picks = new Map<string, { shape: string; level: Level; list: [Group, number, number][] }>();
@@ -90,7 +94,7 @@ export const stage = (scene: THREE.Scene, shapes: Map<string, Shape>) => {
         const px = g.places[k * 16 + 12],
           py = -g.places[k * 16 + 14],
           far = Math.hypot(px - x, py - y, lift);
-        if (far > g.reach || (g.shape === POOL && !night) || !stands(g, px, py)) continue;
+        if (far > g.reach || !stands(g, px, py)) continue;
         const level = levelAt(far, g.near, shapes.get(g.shape)?.speck !== undefined),
           key = `${g.shape}-${level}`,
           pick = picks.get(key) ?? { shape: g.shape, level, list: [] };
