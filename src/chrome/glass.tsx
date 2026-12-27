@@ -4,6 +4,7 @@ import { input } from "../controls";
 import { me } from "../core";
 import { sky } from "../fly/sky.ts";
 import { jet } from "../planes/jet.ts";
+import { calls } from "../player/calls.ts";
 import { crouched } from "../player/crouch.ts";
 import { type Ride, rows } from "../player/move.ts";
 import { world } from "../world";
@@ -49,11 +50,12 @@ const useIdle = (): boolean => {
   const [idle, rest] = useState(false);
   useEffect(() => {
     let t = 0;
-    const wakes = () => { clearTimeout(t); rest(false); t = window.setTimeout(() => rest(true), IDLE); };
+    const held = new Set<number>(), wakes = (e?: globalThis.PointerEvent) => { if (e?.type === "pointerdown") held.add(e.pointerId); else if (e) held.delete(e.pointerId); clearTimeout(t); rest(false); if (!held.size) t = window.setTimeout(() => rest(true), IDLE); };
     wakes();
     addEventListener("pointerdown", wakes, true);
     addEventListener("pointerup", wakes, true);
-    return () => { clearTimeout(t); removeEventListener("pointerdown", wakes, true); removeEventListener("pointerup", wakes, true); };
+    addEventListener("pointercancel", wakes, true);
+    return () => { clearTimeout(t); removeEventListener("pointerdown", wakes, true); removeEventListener("pointerup", wakes, true); removeEventListener("pointercancel", wakes, true); };
   }, []);
   return idle;
 };
@@ -70,12 +72,14 @@ const UP: Key = { action: "rise", says: "Up", symbol: "arrowshape.up.fill" }, DO
 const CROUCH: Key = { action: "crouch", says: "Crouch", symbol: "arrow.down.to.line" };
 const THROW: Key = { action: "throw", says: "Throw", symbol: "flame.fill", once: true };
 const HOP: Key = { action: "jump", says: "Jump", symbol: "arrowshape.up.fill", once: true };
+/** What he wears on his feet: nobody gets off his skates, and nobody has a horn on them. */
+const WORN = new Set<Ride>(["skates", "inline", "skis"]);
 /** Nothing is fired with a finger. */
 const PEW: Key = { action: "fire", says: "Pew", symbol: "hand.tap" };
 /** The buttons of the moment, the most needed first, and no more than that. On foot a tap of "Fly" hops, as the space bar does, so a jump needs no button of its own. */
 const keysOf = (now: { ride: Ride; high: boolean; inside: boolean; armed: boolean; joke: boolean; horn: boolean; calls: boolean; low: boolean }): Key[] => {
   const use: Key = { action: "arms", says: "Use", symbol: "hand.tap", once: true, calls: now.calls }, fire = now.armed ? [now.joke ? PEW : FIRE] : [];
-  if (now.ride !== "walk") { const own = rows[now.ride]; const horn = now.horn ? [HORN] : []; return own.engine || own.motor ? [...fire, BRAKE, OFF, ...horn] : [...fire, ...horn, OFF, HOP]; }
+  if (now.ride !== "walk") { const own = rows[now.ride]; const horn = now.horn ? [{ ...HORN, says: calls[now.ride]?.act ?? HORN.says }] : [], off = WORN.has(now.ride) ? { ...OFF, says: "Walk" } : OFF; return own.engine || own.motor ? [...fire, BRAKE, off, ...horn] : [...fire, ...horn, off, HOP]; }
   if (now.high) return [...fire, UP, DOWN, ...(now.calls ? [use] : [])];
   return [...fire, use, ...(now.inside ? [] : [FLY]), ...(now.armed ? [{ ...CROUCH, calls: now.low }] : [])];
 };
@@ -90,7 +94,7 @@ export const Glass = () => {
   const [first, second, ...others] = keysOf({ ride, ...air, armed: has("fire"), joke: hand === "fingergun", horn: has("signal"), calls: told && notice.action === "arms" }), all = [first, second, others[0], undefined, others[1], has("throw") && lobs ? THROW : undefined];
   return (
     <>
-      <div className={cn("contents *:transition-opacity *:duration-500", idle && !all.some((key) => key?.calls) && "*:opacity-55")}>
+      <div className={cn("contents *:transition-opacity *:duration-500", idle && !all.some((key) => key?.calls) && "*:opacity-70")}>
       <Stick />
       <div className="pointer-events-none! absolute right-5 bottom-5 size-52 *:pointer-events-auto touch-none">
         {all.map((key, n) => key && <Push key={key.says} {...key} place={PLACES[n]} />)}
