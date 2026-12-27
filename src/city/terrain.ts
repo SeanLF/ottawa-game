@@ -19,7 +19,7 @@ const HIGH = 1.5;
 export const terrain = (blocks: Map<string, Block>, put: Put) => {
   const waits = (x: number, y: number) => !flight.far && sourced(Math.floor(x / CELL), Math.floor(y / CELL)), at = (x: number, y: number) => blocks.get(name(Math.floor(x / CELL), Math.floor(y / CELL)));
   /** Stairs, ramps and tunnels of today are no floor in the 1890s: the ground over them is whole then. */
-  const sunk = (x: number, y: number): number | null => (past() ? null : stairAt(x, y) ?? rampAt(x, y)), low = (x: number, y: number): number | null => (past() ? null : lowAt(x, y));
+  const sunk = (x: number, y: number): number | null => (past(x, y) ? null : stairAt(x, y) ?? rampAt(x, y)), low = (x: number, y: number): number | null => (past(x, y) ? null : lowAt(x, y));
   const ground = (x: number, y: number): number | null => {
     const t = at(x, y), step = sunk(x, y);
     if (step !== null) return step;
@@ -47,7 +47,7 @@ export const terrain = (blocks: Map<string, Block>, put: Put) => {
     if (drawn !== null && floor !== null) return Math.max(0, drawn - floor);
     const now = at(x, y), older = now?.older, k = older ? cell(now, x, y) : 0;
     if (older && older.tops[k] !== now.tops[k]) return older.tops[k]; // the house of today is not there: its roof stopped him in the air
-    const lid = past() ? null : overAt(x, y);
+    const lid = past(x, y) ? null : overAt(x, y);
     if (lid !== null && below(lid, height(x, y), up)) return 0;
     const z = roofHeight(x, y), ground = z === null ? null : height(x, y);
     if (z !== null && ground !== null) { const high = Math.max(0, z - ground); if (older && high > older.tops[k] + 3) return older.tops[k]; return lid !== null || solid(x, y) || high < me.lift + 1 ? high : 0; }

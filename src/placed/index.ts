@@ -108,7 +108,7 @@ export const placed = (scene: THREE.Scene, land: Land, month: () => number) => {
     for (const s of rows.values()) {
       const { row, bed, wears, keys } = s, away = Math.hypot(row.x - x, row.y - y, lift);
       if (away >= FARTHEST && !s.shown && !s.extra) continue;
-      const radius = (sizes.get(wears ?? row.model) ?? 2) * s.wide, level = wears && !Object.hasOwn(moved, row.id) && (moving || here(row, !!me.dream, past())) ? levelAt(away, radius) : null;
+      const radius = (sizes.get(wears ?? row.model) ?? 2) * s.wide, level = wears && !Object.hasOwn(moved, row.id) && (moving || here(row, !!me.dream, past(row.x, row.y))) ? levelAt(away, radius) : null;
       if (level && s.z === null) s.z = foot(s);
       let now: Level | null = null;
       if (level && s.z !== null) {

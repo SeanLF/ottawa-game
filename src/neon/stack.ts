@@ -3,14 +3,14 @@ import { chance } from "./rules.ts";
 /** x, y, turn, width, depth, foot, height of the street, height over the street. */
 export type Tower = number[];
 /** A block of a tower: middle, foot, turn; width, depth, height, cut corners; seed, kind of front, share of lit windows, warmth. */
-export interface Piece { x: number; y: number; z: number; turn: number; w: number; d: number; h: number; cut: number; seed: number; front: number; lit: number; tone: number }
+export interface Piece { anchors: [number, number, number, number]; x: number; y: number; z: number; turn: number; w: number; d: number; h: number; cut: number; seed: number; front: number; lit: number; tone: number }
 export const FRONT = { panes: 0, bands: 1, ribs: 2, blind: 3, light: 4, beacon: 5, bridge: 6 } as const;
 const JOINT = 5, STEP = 0.84;
 const local = (t: Tower, u: number, v: number): [number, number] => [t[0] + u * Math.cos(t[2]) - v * Math.sin(t[2]), t[1] + u * Math.sin(t[2]) + v * Math.cos(t[2])];
 /** A tower as blocks stacked on a real roof: each higher block is smaller or pushed aside, with a dark joint and at times a band of light between. No block reaches beyond the footprint by more than an eighth. */
 export const stackOf = (t: Tower): Piece[] => {
   const [, , turn, w, d, foot, street, high] = t, out: Piece[] = [], luck = (k: number) => chance(t[0] * 0.37 + k * 7.3, t[1] * 0.61 - k * 3.1), top = street + high, tiers = 3 + Math.floor(luck(1) * 3), shifts = luck(2) < 0.45, front = Math.floor(luck(3) * 3), slimmest = Math.min(w, d), cut = luck(4) < 0.4 ? slimmest * (0.1 + 0.16 * luck(5)) : 0, tone = luck(6);
-  const add = (u: number, v: number, z: number, a: number, b: number, h: number, kind: number, more: Partial<Piece> = {}) => { const [x, y] = local(t, u, v); out.push({ x, y, z, turn, w: a, d: b, h, cut: Math.min(cut, Math.min(a, b) * 0.3), seed: luck(out.length + 20), front: kind, lit: 0.3 + 0.4 * luck(out.length + 40), tone, ...more }); };
+  const add = (u: number, v: number, z: number, a: number, b: number, h: number, kind: number, more: Partial<Piece> = {}) => { const [x, y] = local(t, u, v); out.push({ anchors: [t[0], t[1], t[0], t[1]], x, y, z, turn, w: a, d: b, h, cut: Math.min(cut, Math.min(a, b) * 0.3), seed: luck(out.length + 20), front: kind, lit: 0.3 + 0.4 * luck(out.length + 40), tone, ...more }); };
   let z = foot, a = w, b = d, u = 0, v = 0;
   const parts = Array.from({ length: tiers }, (_, k) => (1.35 - 0.22 * k) * (0.75 + 0.5 * luck(k + 8))), sum = parts.reduce((p, q) => p + q, 0), room = top - foot;
   parts.forEach((part, k) => {
@@ -43,7 +43,7 @@ export const bridgesOf = (towers: readonly Tower[], most = 95): Piece[] => {
       if (luck > 0.62) continue;
       used.set(a, (used.get(a) ?? 0) + 1);
       used.set(b, (used.get(b) ?? 0) + 1);
-      out.push({ x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2, z: foot + (low - foot) * (0.22 + 0.4 * luck), turn: Math.atan2(b[1] - a[1], b[0] - a[0]), w: far, d: 8 + 6 * luck, h: 7 + 7 * chance(luck, 3), cut: 0, seed: luck, front: FRONT.bridge, lit: 0.75, tone: 0.2 });
+      out.push({ anchors: [a[0], a[1], b[0], b[1]], x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2, z: foot + (low - foot) * (0.22 + 0.4 * luck), turn: Math.atan2(b[1] - a[1], b[0] - a[0]), w: far, d: 8 + 6 * luck, h: 7 + 7 * chance(luck, 3), cut: 0, seed: luck, front: FRONT.bridge, lit: 0.75, tone: 0.2 });
     }
   });
   return out;

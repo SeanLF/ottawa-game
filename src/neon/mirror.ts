@@ -1,25 +1,25 @@
 import * as THREE from "three";
 import { uni } from "../core";
-import { AIR, pond, pondAt } from "./shader";
+import { AIR, neonField, neonWaveUniforms, pond, pondAt } from "./shader";
 import { PANES } from "./skyline";
 import type { Lamp } from "./tubes";
 
 /** One pixel of the reflection for so many of the picture, each way; how far the walls that stand in it reach. */
 const COARSE = 4, NEAR = 330, NONE = new THREE.Color(0.004, 0.012, 0.014);
-const uniforms = { uT: uni.uT, uNeon: uni.uNeon };
+const uniforms = { uT: uni.uT, ...neonWaveUniforms };
 const noise = "float snowH(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); } float snowN(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(snowH(i), snowH(i + vec2(1, 0)), f.x), mix(snowH(i + vec2(0, 1)), snowH(i + vec2(1, 1)), f.x), f.y); }";
 /** Today's houses as bare walls: in the reflection they hide what stands behind them, and show their lit windows and shop fronts. */
 const walls = new THREE.ShaderMaterial({
   uniforms, side: THREE.DoubleSide,
   vertexShader: "attribute vec3 wall; varying vec3 vWall; varying vec3 vAir; void main() { vWall = wall; vAir = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
-  fragmentShader: `uniform float uT; uniform vec4 uNeon; varying vec3 vWall; varying vec3 vAir; ${noise} ${AIR} ${PANES}
-void main() { vec3 c = neonPanes(vWall.xy, vWall.z, 0.0, 0.5); if (vWall.y < 4.0) { vec2 q = vec2(vWall.x / 4.2, vWall.y / 4.0); c = mix(vec3(1.0, 0.50, 0.17), vec3(1.0, 0.72, 0.42), snowH(floor(q.xx) + vWall.z)) * step(snowH(floor(q.xx) * 1.7 + vWall.z), 0.55) * step(0.12, fract(q.x)) * step(0.12, q.y) * step(q.y, 0.8) * 0.8; } gl_FragColor = vec4((c + vec3(0.003, 0.006, 0.007)) * uNeon.x, 1.0); }`,
+  fragmentShader: `uniform float uT; ${neonField} varying vec3 vWall; varying vec3 vAir; ${noise} ${AIR} ${PANES}
+void main() { float strength = neonHere(vec2(vAir.x, -vAir.z)).x; if (strength <= 0.004) discard; vec3 c = neonPanes(vWall.xy, vWall.z, 0.0, 0.5); if (vWall.y < 4.0) { vec2 q = vec2(vWall.x / 4.2, vWall.y / 4.0); c = mix(vec3(1.0, 0.50, 0.17), vec3(1.0, 0.72, 0.42), snowH(floor(q.xx) + vWall.z)) * step(snowH(floor(q.xx) * 1.7 + vWall.z), 0.55) * step(0.12, fract(q.x)) * step(0.12, q.y) * step(q.y, 0.8) * 0.8; } gl_FragColor = vec4((c + vec3(0.003, 0.006, 0.007)) * strength, 1.0); }`,
 });
 /** Lamps and signs as round lights: what draws the long streaks. */
 const lights = new THREE.ShaderMaterial({
-  uniforms: { uNeon: uni.uNeon, uHigh: { value: 300 } },
-  vertexShader: "attribute vec4 shine; uniform float uHigh; varying vec3 vShine; void main() { vShine = shine.rgb; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); float size = uHigh * shine.a / gl_Position.w; gl_PointSize = clamp(size, 1.6, 40.0); vShine *= min(1.0, size * size / 2.56); }",
-  fragmentShader: "uniform vec4 uNeon; varying vec3 vShine; void main() { vec2 q = gl_PointCoord - 0.5; if (dot(q, q) > 0.25) discard; gl_FragColor = vec4(vShine * uNeon.x, 1.0); }",
+  uniforms: { ...neonWaveUniforms, uHigh: { value: 300 } },
+  vertexShader: "attribute vec4 shine; uniform float uHigh; varying vec3 vShine; varying vec2 vAt; void main() { vAt = vec2(position.x, -position.z); vShine = shine.rgb; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); float size = uHigh * shine.a / gl_Position.w; gl_PointSize = clamp(size, 1.6, 40.0); vShine *= min(1.0, size * size / 2.56); }",
+  fragmentShader: `${neonField} varying vec3 vShine; varying vec2 vAt; void main() { vec2 q = gl_PointCoord - 0.5; float strength = neonHere(vAt).x; if (dot(q, q) > 0.25 || strength <= 0.004) discard; gl_FragColor = vec4(vShine * strength, 1.0); }`,
 });
 export const wallsOf = (whole: ArrayLike<number>): THREE.Mesh => {
   const at: number[] = [], wall: number[] = [], index: number[] = [];

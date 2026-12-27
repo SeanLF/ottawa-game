@@ -3,7 +3,7 @@ import { CELL, me, name, uni } from "../core";
 import { drives } from "../roads";
 import type { Post } from "../room";
 import { world } from "../world";
-import { past } from "../old/shader";
+import { oldWave, past } from "../past";
 import { keeps } from "../old/look.json";
 import { covers } from "./covers";
 import { fenced } from "../courts/yards";
@@ -28,7 +28,7 @@ const BARE: readonly { x: number; y: number; far: number; /** Only these kinds g
 const /** A shot looks for things in steps of this many metres, and this far to each side of its way. */ STRIDE = 6, BROAD = 2.6, MOVED = 5, WIDEST = 1500, DUG: Record<string, number> = { hydrant: 4, stop: 7, shelter: 7 };
 const there = ({ city, months, old }: Pick<Group, "city" | "months" | "old">, x: number, y: number): boolean => {
   if (!inMonth(months, world.get().month)) return false;
-  if (past()) return old === true;
+  if (past(x, y)) return old === true;
   if (!city) return true;
   const w = uni.uWave.value, inside = Math.hypot(x - w.x, y - w.y) < w.z - 22;
   return (city === 2) === (w.w > 0.5 ? inside : !inside);
@@ -80,7 +80,7 @@ export const furniture = async (scene: THREE.Scene, blocks: Map<string, Block>, 
       for (const s of stands) b.posts.push({ x: s.x, y: s.y, r: s.r, low: s.low, dream: false, live: () => there(s, s.x, s.y) && !gone.post(s) });
       if (parts.length) stale = true;
     }
-    const wave = Math.min(WIDEST, uni.uWave.value.z), { month } = world.get(), night = uni.uNight.value > 0.03, old = past();
+    const wave = oldWave() ? -uni.uFront.value.z : Math.min(WIDEST, uni.uWave.value.z), { month } = world.get(), night = uni.uNight.value > 0.03, old = past();
     if (!stale && wave === last.wave && month === last.month && night === last.night && old === last.old && Math.hypot(me.x - last.x, me.y - last.y, me.lift - last.lift) < MOVED) return;
     last = { x: me.x, y: me.y, lift: me.lift, wave, month, night, old };
     stale = false;

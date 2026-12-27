@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { keepOut, type Outline } from "../around";
 import { me, patch, uni } from "../core";
 import { vapour } from "../parts/vapour";
-import { past } from "../past";
+import { oldWave, past } from "../past";
 import { openIce } from "../water/life";
 import drift from "./drift.json";
 import { boards as wharves } from "./harbour";
@@ -83,13 +83,13 @@ export const lumber = (scene: THREE.Scene) => {
   return {
     /** Every frame. */
     step: (now: number): void => {
-      const here = past(), open = here && !openIce(uni.uSeason.value.x);
+      const here = past() || oldWave(), open = here && !openIce(uni.uSeason.value.x);
       land.visible = river.visible = here;
       if (smoke) smoke.visible = open;
       if (!here) return;
       if (!ready) build();
-      for (const { mesh, rails } of yards) { const { center, radius } = mesh.boundingSphere ?? { center: mesh.position, radius: 0 }, far = Math.hypot(center.x - me.x, center.z + me.y) - radius; mesh.visible = far < SEEN; mesh.castShadow = far < CAST; if (rails) rails.visible = far < NEAR; }
-      rafts.forEach((m, k) => { m.position.y = data.rafts[k].z + 0.03 * Math.sin(now / 1400 + k * 2); });
+      for (const { mesh, rails } of yards) { const { center, radius } = mesh.boundingSphere ?? { center: mesh.position, radius: 0 }, far = Math.hypot(center.x - me.x, center.z + me.y) - radius; mesh.visible = past(center.x, -center.z) && far < SEEN; mesh.castShadow = far < CAST; if (rails) rails.visible = mesh.visible && far < NEAR; }
+      rafts.forEach((m, k) => { m.visible = past(m.position.x, -m.position.z); m.position.y = data.rafts[k].z + 0.03 * Math.sin(now / 1400 + k * 2); });
     },
   };
 };

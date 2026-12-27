@@ -29,3 +29,13 @@ test("a bridge ends in two towers, over their roofs and under their tops, and no
   }
   assert.ok(used.size > 10 && [...used.values()].every((n) => n <= 2));
 });
+
+test("the front raises each tower as a unit and each bridge from both ends", () => {
+  for (const t of all) for (const p of stackOf(t)) {
+    assert.deepEqual(p.anchors, [t[0], t[1], t[0], t[1]]);
+  }
+  for (const b of bridgesOf(all)) {
+    const [ax, ay, bx, by] = b.anchors;
+    assert.ok(Math.abs(Math.hypot(ax - bx, ay - by) - b.w) < 1e-6);
+  }
+});

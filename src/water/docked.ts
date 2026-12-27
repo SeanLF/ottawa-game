@@ -17,7 +17,7 @@ const built = ({ long, wide, z, berths: [first] }: Dock) => (h: Shape): void => 
 };
 /** Lays the docks out and says which boats lie at them now. `open`: it is the season of the boats. */
 export const docked = (scene: THREE.Scene, open: () => boolean) => {
-  const stands = (): boolean => open() && !past(), gone = new Set<Berth>();
+  const stands = (x?: number, y?: number): boolean => open() && !past(x, y), gone = new Set<Berth>();
   const parts = docks.map((dock) => {
     const { x, y, z, dx, dy, face, long, wide } = dock, w = wide / 2, mesh = new THREE.Mesh(solid(built(dock)), coat), at = (u: number, v: number): [number, number, number, number] => [x + dx * u - dy * v, y + dy * u + dx * v, z, 0];
     mesh.position.set(x, z, -y);
@@ -26,14 +26,14 @@ export const docked = (scene: THREE.Scene, open: () => boolean) => {
     mesh.visible = false;
     mesh.name = `dock ${dock.name}`;
     scene.add(mesh);
-    lay({ name: "", dry: 1, rings: [[at(0, -w), at(long, -w), at(long, w), at(0, w)]], grid: { x: 0, y: 0, n: 2, z: [0, 0, 0, 0] }, v: [], t: [], roads: [], truss: [], when: stands, top: () => z });
+    lay({ name: "", dry: 1, rings: [[at(0, -w), at(long, -w), at(long, w), at(0, w)]], grid: { x: 0, y: 0, n: 2, z: [0, 0, 0, 0] }, v: [], t: [], roads: [], truss: [], when: () => stands(x, y), top: () => z });
     return { dock, mesh };
   });
   return {
     stands,
     /** Once a frame: far docks are not drawn, and what he took is back when he has been away. */
-    step: (): void => { for (const { dock, mesh } of parts) { const far = Math.hypot(dock.x - me.x, dock.y - me.y); mesh.visible = stands() && far < SEEN; if (far > RETURNS + dock.long) for (const b of dock.berths) gone.delete(b); } },
-    boats: function* (far: number): Generator<Berth> { if (stands()) for (const { dock } of parts) if (Math.hypot(dock.x - me.x, dock.y - me.y) < far + dock.long) for (const b of dock.berths) if (!gone.has(b)) yield b; },
+    step: (): void => { for (const { dock, mesh } of parts) { const far = Math.hypot(dock.x - me.x, dock.y - me.y); mesh.visible = stands(dock.x, dock.y) && far < SEEN; if (far > RETURNS + dock.long) for (const b of dock.berths) gone.delete(b); } },
+    boats: function* (far: number): Generator<Berth> { for (const { dock } of parts) if (stands(dock.x, dock.y) && Math.hypot(dock.x - me.x, dock.y - me.y) < far + dock.long) for (const b of dock.berths) if (!gone.has(b)) yield b; },
     leaves: (b: Berth): void => { gone.add(b); },
   };
 };

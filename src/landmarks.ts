@@ -197,7 +197,7 @@ export const landmarks = async (scene: THREE.Scene) => {
   };
   const ways: Parameters<typeof pierceMore>[0] = [];
   for (const m of list) { // what is not to be seen holds nobody off
-    const later = !m.only && missing(m), stands = m.only ? () => goneAt(m) < 0.5 : later ? () => !past() : () => true;
+    const later = !m.only && missing(m), stands = m.only ? () => goneAt(m) < 0.5 : later ? () => !past(m.mx, m.my) : () => true;
     const { walls, through } = climb(m.file, m.walls ?? [], stands);
     keepOut(walls, stands);
     ways.push(...through);

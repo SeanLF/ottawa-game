@@ -32,6 +32,7 @@ export const WHAT = {
   pelted: "a child hits him; kind: snowball, water",
   point: "a point ends; kind: tennis won, tennis lost, pickleball won, pickleball lost",
   mounted: "he gets on; kind: the ride",
+  drifted: "he finishes a slide; kind: the ride; much: metres slid",
   rode: "he has gone some way; kind: the ride, walk on foot, air above the ground; much: metres",
   place: "he is at a place; kind: a name in places.json",
   room: "he comes into a room of a hall; kind: the room and the house, as the map names them",

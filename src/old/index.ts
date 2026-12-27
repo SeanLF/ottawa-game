@@ -1,3 +1,4 @@
+import { oldWave } from "../past";
 import * as THREE from "three";
 import type { Block } from "../city/block";
 import { CELL, HALF, me, patch, uni } from "../core";
@@ -101,8 +102,8 @@ export const old = (scene: THREE.Scene, blocks: ReadonlyMap<string, Block>, heig
     if (laid.wires.length) below.push(Object.assign(new THREE.LineSegments(new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(laid.wires, 3)), wire), { name: "wires", renderOrder: 11 }));
     if (!stood.has(block)) {
       stood.add(block);
-      for (const [x, y] of spots) block.posts.push({ x, y, r: 0.14, dream: false, live: past });
-      for (const { elements: e } of [...laid.tall, ...laid.short]) block.posts.push({ x: e[12], y: -e[14], r: 0.18, dream: false, live: past });
+      for (const [x, y] of spots) block.posts.push({ x, y, r: 0.14, dream: false, live: () => past(x, y) });
+      for (const { elements: e } of [...laid.tall, ...laid.short]) block.posts.push({ x: e[12], y: -e[14], r: 0.18, dream: false, live: () => past(e[12], -e[14]) });
     }
     return { block, lamps: spots.map(([x, y]) => placed(x, y, height(x, y) ?? 0, (x * 7.3 + y) % 6.283)), pools: spots.map(([x, y]) => poolOn(height, x, y, height(x, y) ?? 0)), tall: laid.tall, short: laid.short, below };
   };
@@ -110,6 +111,9 @@ export const old = (scene: THREE.Scene, blocks: ReadonlyMap<string, Block>, heig
   const count = (): void => {
     let [l, a, b] = [0, 0, 0];
     for (const s of built.values()) {
+      const here = past(s.block.i * CELL + HALF, s.block.j * CELL + HALF);
+      for (const o of s.below) o.visible = here;
+      if (!here) continue;
       s.lamps.forEach((m, k) => { if (l < MOST.lamps) { lamps.setMatrixAt(l, m); glow.setMatrixAt(l, s.pools[k]); l += 1; } });
       for (const m of s.tall) if (a < MOST.poles) tall.setMatrixAt(a++, m);
       for (const m of s.short) if (b < MOST.poles) short.setMatrixAt(b++, m);
@@ -124,7 +128,7 @@ export const old = (scene: THREE.Scene, blocks: ReadonlyMap<string, Block>, heig
   return {
     /** Every frame. Looks round only a few times a second and makes at most one block each time. */
     step: (now: number, night: number): void => {
-      group.visible = past();
+      group.visible = past() || oldWave();
       wood.step(now);
       port(now);
       glow.visible = shine.visible = group.visible && night > 0.03 && glow.count > 0;
@@ -135,7 +139,7 @@ export const old = (scene: THREE.Scene, blocks: ReadonlyMap<string, Block>, heig
       for (const [key, { block }] of built) if (blocks.get(key) !== block) { drop(key); changed = true; }
       for (const [key, block] of blocks) { const far = Math.hypot(block.i * CELL + HALF - me.x, block.j * CELL + HALF - me.y); if (far < REACH && !built.has(key) && (waits.get(key) ?? 0) < now && (!best || far < best.far)) best = { key, block, far }; }
       if (best) { const made = raise(best.key, best.block); due = now; if (made) { waits.delete(best.key); built.set(best.key, made); for (const o of made.below) group.add(o); changed = true; } else waits.set(best.key, now + AGAIN); }
-      if (changed) count();
+      if (changed || oldWave()) count();
     },
   };
 };

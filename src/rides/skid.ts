@@ -2,7 +2,9 @@ import * as THREE from "three";
 import { plume } from "../plume";
 import { trail } from "./trail";
 
-const FROM = 0.22, HIGH = 0.12, UP = new THREE.Vector3(0, 1, 0), ONE = new THREE.Vector3(1, 1, 1);
+import drift from "./drift.json";
+
+const FROM = drift.drift, HIGH = 0.12, UP = new THREE.Vector3(0, 1, 0), ONE = new THREE.Vector3(1, 1, 1);
 /** What sliding tyres leave: two dark lines on the road, and smoke. */
 export const skid = (scene: THREE.Scene) => {
   const lines = trail(scene, 2, 0.17, 0.28, "tyres", "0.9", 0x15161a), smoke = plume(scene, 2), at = new THREE.Vector3(), turn = new THREE.Quaternion(), place = new THREE.Matrix4();

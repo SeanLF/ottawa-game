@@ -35,12 +35,12 @@ export const homes = (renderer: THREE.WebGLRenderer, rows: number, home: THREE.B
     part.dispose();
   };
   /** Names the houses anew. The view is taken a little wider than it is, so that this need not happen at every small turn. */
-  const list = (all: Iterable<Piece>, x: number, y: number, thin: number, camera: THREE.Camera, old: boolean): void => {
+  const list = (all: Iterable<Piece>, x: number, y: number, thin: number, camera: THREE.Camera, old: (x: number, y: number) => boolean): void => {
     const out = ids.array as Uint32Array;
     let n = 0;
     frustum.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
     for (const p of all) {
-      const per = p.side / CELL, few = old ? fewer(p) : null;
+      const per = p.side / CELL;
       for (let c = 0, from = 0; c < p.cells.length; from += p.cells[c], c += 1) {
         const count = p.cells[c], x0 = p.a * p.side + (c % per) * CELL, y0 = p.b * p.side + Math.floor(c / per) * CELL;
         if (!count) continue;
@@ -48,6 +48,7 @@ export const homes = (renderer: THREE.WebGLRenderer, rows: number, home: THREE.B
         ball.center.set(x0 + CELL / 2, 100, -(y0 + CELL / 2));
         ball.radius = EDGE + 120 + near * SLACK;
         if (!frustum.intersectsSphere(ball)) continue;
+        const few = old(x0 + CELL / 2, y0 + CELL / 2) ? fewer(p) : null;
         if (few) { for (let k = few.from[c]; k < few.from[c + 1] && n < MOST && sizeOf(p.table, few.ids[k]) > near * thin * 0.5; k += 1) out[n++] = p.start * TABLE + few.ids[k]; continue; }
         const much = Math.min(larger(p.table, from, count, near * thin), MOST - n), first = p.start * TABLE + from;
         for (let k = 0; k < much; k += 1) out[n + k] = first + k;

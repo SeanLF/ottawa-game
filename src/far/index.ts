@@ -9,11 +9,11 @@ import { covering, type Node, WORLD } from "./cover";
 import { files } from "./files";
 import type { Afar } from "../old/afar";
 import { bygone } from "../old/bygone";
-import { past } from "../past";
+import { oldWave, past } from "../past";
 import { homes, stayed } from "./homes";
 import { looks, ROW, uCells, uSprout, uThin } from "./look";
 import { GROUND, type Index, type Piece, pieces, standing } from "./pieces";
-import { plan } from "./plan";
+import { plan, REGION } from "./plan";
 import { surface, watered, wild } from "./wet";
 
 interface Drawn { i: number; j: number }
@@ -68,19 +68,29 @@ export const far = async (scene: THREE.Scene, camera: THREE.PerspectiveCamera, r
   const his = Promise.all([near.known, wide.known]).then(async () => { for (let k = 0; k < 600 && !there(me.x, me.y); k += 1) { if (!near.there(me.x, me.y)) near.step(me.x, me.y); if (!wide.there(me.x, me.y)) wide.step(me.x, me.y); await new Promise((go) => { setTimeout(go, 8); }); } });
   const [got, { rows }] = await Promise.all([files(), index]), drawn = plan(renderer, got.heights[0]), town = homes(renderer, rows, homeOf(renderer.getContext().getExtension("WEBGL_provoking_vertex") !== null)), group = new THREE.Group(), { ground, tree, house } = looks(got, { ...drawn.uniforms, homes: { value: town.table } }), cover = covering(FORGET), state = new Uint8Array(CELLS * CELLS * 4), cells = new THREE.DataTexture(state, CELLS, CELLS);
   /** The far ring as it was: other ground for the pieces it has, and other streets. The pieces change one a frame. */
-  let then: Afar | null = null;
-  const aged = new Map<Piece, Float32Array>(), waits: Piece[] = [], raw = (x: number, y: number): number | null => heightIn(x, y, (p) => p.high);
-  const soilOf = (p: Piece): Float32Array => { const old1 = then && p.kind === "near" ? then.soil(p.a * p.side, p.b * p.side, p.high, raw) : null; if (old1) aged.set(p, old1); else aged.delete(p); return old1 ?? p.high; };
+  let then: Afar | null = null, survey: Afar | null = null;
+  const aged = new Map<Piece, Float32Array>(), checked = new Set<Piece>(), raw = (x: number, y: number): number | null => heightIn(x, y, (p) => p.high);
+  const older = (p: Piece): boolean => !!survey && past((p.a + 0.5) * p.side, (p.b + 0.5) * p.side);
+  const soilOf = (p: Piece): Float32Array => {
+    const old = p.kind === "near" && older(p);
+    if (old) checked.add(p); else checked.delete(p);
+    const soil = old ? survey!.soil(p.a * p.side, p.b * p.side, p.high, raw) : null;
+    if (soil) aged.set(p, soil); else aged.delete(p);
+    return soil ?? p.high;
+  };
   const turn = (): void => {
-    const to = past() ? bygone.afar : null;
-    if (to !== then) { then = to; drawn.turn(to); waits.splice(0, waits.length, ...near.all.values()); }
-    const p = waits.pop();
-    if (!p) return;
-    const had = aged.has(p), high = soilOf(p);
-    if (had || aged.has(p)) drawn.lay(p, high);
+    survey = bygone.afar;
+    const to = past(REGION.x + REGION.w / 2, REGION.y + REGION.h / 2) ? survey : null;
+    if (to !== then) { then = to; drawn.turn(to); }
+    for (const p of near.all.values()) {
+      if (older(p) === checked.has(p)) continue;
+      const had = aged.has(p), high = soilOf(p);
+      if (had || aged.has(p)) drawn.lay(p, high);
+      break;
+    }
   };
   take = (p) => { drawn.add(p, soilOf(p)); town.take(p); thinned = false; };
-  leave = (p) => { aged.delete(p); if (waits.includes(p)) waits.splice(waits.indexOf(p), 1); drawn.drop(p); thinned = false; };
+  leave = (p) => { aged.delete(p); checked.delete(p); drawn.drop(p); thinned = false; };
   for (const c of [...got.heights, got.canopy, ...got.photos]) renderer.initTexture(c.map);
   cells.needsUpdate = true;
   uCells.value = cells;
@@ -142,9 +152,9 @@ export const far = async (scene: THREE.Scene, camera: THREE.PerspectiveCamera, r
   const thin = (moved: boolean): void => {
     uThin.value = PIXEL * (2 - Math.min(1, me.lift / STREET));
     camera.getWorldDirection(gaze);
-    if (!moved && thinned && old === past() && gaze.distanceTo(held) < TURN) return;
+    if (!moved && thinned && !oldWave() && old === past() && gaze.distanceTo(held) < TURN) return;
     old = past();
-    town.list(all(), me.x, me.y, uThin.value, camera, old);
+    town.list(all(), me.x, me.y, uThin.value, camera, past);
     held.copy(gaze);
     thinned = true;
   };
@@ -178,6 +188,6 @@ export const far = async (scene: THREE.Scene, camera: THREE.PerspectiveCamera, r
     return (z(a, b) * (1 - p) + z(a + 1, b) * p) * (1 - q) + (z(a, b + 1) * (1 - p) + z(a + 1, b + 1) * p) * q;
   }
   const height = (x: number, y: number): number | null => heightIn(x, y, (p) => aged.get(p) ?? p.high);
-  const gone = (p: Piece, k: number): boolean => past() && !stayed(p, k), small = standing(near.at, gone), large = standing(wide.at, gone), at = surface(near.at), wet = watered(at), country = wild(at);
+  const gone = (p: Piece, k: number): boolean => past((p.a + 0.5) * p.side, (p.b + 0.5) * p.side) && !stayed(p, k), small = standing(near.at, gone), large = standing(wide.at, gone), at = surface(near.at), wet = watered(at), country = wild(at);
   return { step, group, cover, height, /** The height of the water, or null on dry land. */ wet: (x: number, y: number): number | null => (wet(x, y) ? height(x, y) : null), /** Whether it is open country there, grass or wood. */ country, hide, near: near.at, roof: (x: number, y: number) => Math.max(small(x, y), large(x, y)), there: (x: number, y: number) => there(x, y) && drawn.settled() };
 };

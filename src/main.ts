@@ -89,6 +89,7 @@ import { FIELD, jet } from "./planes/jet";
 import fighters from "./planes/fighters.json";
 import { helis, KINDS as AIRCRAFT } from "./planes/hull";
 import { pages as wheelPages } from "./wheel/slots";
+import { driving, sliding } from "./rides/drift.ts";
 import { calling, signal } from "./rides/call";
 import { loading } from "./loads";
 import { atPeace } from "./taking/peace.ts";
@@ -180,13 +181,14 @@ import { barred, frozen, iceAt } from "./rinks/ice";
 import { inPool } from "./rinks/pools";
 import { rinks } from "./rinks";
 import { winter } from "./winter";
+import { end as waveEnd, front, warmed, warmLimit } from "./wave";
 import { clockFor } from "./versions";
 import type { Neon } from "./neon";
 import type { Old } from "./old";
 import { missing } from "./old/stock";
 import { signs } from "./signs";
 import type { Town } from "./old/town";
-import { past } from "./past";
+import { oldWave, past } from "./past";
 import { next } from "./neon/rules";
 import { lamplight } from "./neon/street";
 import { STYLES } from "./state";
@@ -253,16 +255,16 @@ const joined = <T,>(all: T[], ...more: (Iterable<T> | undefined)[]): T[] => { fo
 const decks: Deck[] = [], blocks = new Map<string, Block>();
 const put = shell(scene, blocks), aged: { now: Town | null; asked: boolean; /** They come after the land that asks them for their roofs. */ homes: ReturnType<typeof houses> | null; models: { own: ReadonlySet<number>; today: ReadonlySet<number> } | null } = { now: null, asked: false, homes: null, models: null }, nowhere = () => false, hang = (t: Block): void => signs(t, me.x, me.y, nowhere, homes);
 /** The blocks with the houses of the version he is in. */
-const stand = (): ReadonlyMap<string, Block> => (past() && aged.now?.all.size ? aged.now.all : blocks);
+const stand = (): ReadonlyMap<string, Block> => ((past() || oldWave()) && aged.now?.all.size ? aged.now.all : blocks);
 /** In the 1890s each block gets the houses of that time, one block a call. */
 const ageing = (): void => {
   bridging();
-  if (!past()) { aged.now?.leave(); return; }
+  if (!past() && !oldWave()) { aged.now?.leave(); return; }
   if (!aged.asked) { aged.asked = true; Promise.all([import("./old/town"), drives()]).then(([m, { ways }]) => { aged.now = m.town(scene, blocks, land.height, ways); }).catch((e) => { console.warn("no old houses", String(e)); setTimeout(() => { aged.asked = false; }, AGAIN); }); }
   aged.now?.step();
 };
 const outskirts = far(scene, camera, renderer), beyond = late("beyond", outskirts);
-const land = terrain(blocks, { ...put, gone: (x, y) => put.gone(x, y) || (!past() && emptied(x, y)) || (indoor?.before(x, y) ?? false), pond: pondAt, far: (x, y) => beyond.now?.height(x, y) ?? null, sea: (x, y) => beyond.now?.wet(x, y) ?? null, house: (x, y) => beyond.now?.roof(x, y) ?? 0, top: (x, y) => aged.homes?.top(x, y) ?? null, stands: (x, y) => { if (!aged.homes) return "house"; const own = aged.homes.here(x, y); return own === null ? null : aged.models?.own.has(own) || (!past() && aged.models?.today.has(own)) ? "model" : "house"; }, posts: (x, y, room) => joined(put.posts(x, y, room), props.posts(x, y, room), barred(x, y, room), around(x, y, room), drawn.now?.posts(x, y, room), stuff.now?.posts(x, y, room), gardens.now?.posts(x, y, room), sands.now?.posts(x, y, room)) }), props = standing(scene, land, () => world.get().month);
+const land = terrain(blocks, { ...put, gone: (x, y) => put.gone(x, y) || (!past(x, y) && emptied(x, y)) || (indoor?.before(x, y) ?? false), pond: pondAt, far: (x, y) => beyond.now?.height(x, y) ?? null, sea: (x, y) => beyond.now?.wet(x, y) ?? null, house: (x, y) => beyond.now?.roof(x, y) ?? 0, top: (x, y) => aged.homes?.top(x, y) ?? null, stands: (x, y) => { if (!aged.homes) return "house"; const own = aged.homes.here(x, y); return own === null ? null : aged.models?.own.has(own) || (!past(x, y) && aged.models?.today.has(own)) ? "model" : "house"; }, posts: (x, y, room) => joined(put.posts(x, y, room), props.posts(x, y, room), barred(x, y, room), around(x, y, room), drawn.now?.posts(x, y, room), stuff.now?.posts(x, y, room), gardens.now?.posts(x, y, room), sands.now?.posts(x, y, room)) }), props = standing(scene, land, () => world.get().month);
 const frost = winter(renderer, scene, land, { deck: (x, y) => deckAt(x, y), people: () => crowd.now?.people ?? [] });
 const seen = look(renderer, scene, stand, day.light);
 const laid = json<{ decks: Deck[] }>(way("/bridges")).then((l) => { decks.push(...l.decks); for (const d of decks) lay(d, younger(d)); });
@@ -272,7 +274,7 @@ laid.then(async () => {
   spirals(scene, decks.flatMap((d) => d.spirals ?? []));
   const all = new THREE.Group();
   await outskirts.catch(() => null);
-  for (const d of decks) { deck(all, d); const g = all.children[all.children.length - 1], held = gather(scene, g, SHARED); doors.stands(held); if (g.children.length) scene.add(g); if (!d.closed && younger(d)) goes(held, g); }
+  for (const d of decks) { deck(all, d); const g = all.children[all.children.length - 1], held = gather(scene, g, SHARED); doors.stands(held); if (g.children.length) scene.add(g); if (!d.closed && younger(d)) goes(held, g, d.rings[0][0]); }
 });
 let roads: Named[] = [];
 /** The streets by their names, of the time he is in. */
@@ -381,34 +383,66 @@ const point = (dt: number): void => {
 };
 
 world.set({ style: me.dream ? "solarpunk" : world.get().style === "solarpunk" ? "today" : world.get().style });
+let spring: { at: number | null; lift: number; solar: boolean } | null = null;
+const reduce = matchMedia("(prefers-reduced-motion: reduce)");
 world.on((now, old) => {
   if (now.style === old.style) return;
-  const dream = now.style === "solarpunk" ? 1 : 0, clocked = clockFor(now, old);
-  if (clocked) queueMicrotask(() => world.set(clocked));
-  if (dream === me.dream) return;
-  me.dream = dream;
-  uni.uWave.value.set(me.x, me.y, 0, me.dream);
+  const dream = Number(now.style === "solarpunk"), was = Number(old.style === "solarpunk"), clocked = clockFor(now, old);
+  if (spring?.solar) uni.uWave.value.set(me.x, me.y, waveEnd, was);
+  me.dream = was;
+  uni.uNeonEnds.value.set(Number(old.style === "cyberpunk"), Number(now.style === "cyberpunk"));
+  uni.uOld.value.y = Number(old.style === "old");
+  uni.uOld.value.z = Number(now.style === "old");
+  const next: NonNullable<typeof spring> = { at: null, lift: me.lift, solar: dream !== was };
+  spring = next;
+  uni.uFront.value.set(me.x, me.y, -1, -1);
+  const begin = (): void => {
+    if (spring !== next) return;
+    const edge = uni.uFront.value;
+    if (next.solar) uni.uWave.value.set(edge.x, edge.y, 0, dream);
+    me.dream = dream;
+    edge.z = 0;
+    edge.w = reduce.matches ? -1 : 1;
+    next.at = performance.now();
+    if (clocked) queueMicrotask(() => { if (world.get().style === now.style) world.set(clocked); });
+  };
+  if (curtain.phase !== "open") { begin(); return; }
+  const compile = Promise.resolve().then(async () => {
+    if (now.style === "old") { olden(performance.now()); await oldLoad; }
+    if (now.style === "cyberpunk") { lights(performance.now()); await neonLoad; if (spring === next && next.at === null) neon?.now?.step(performance.now()); }
+    if (spring !== next || next.at !== null) return;
+    await Promise.all([renderer.compileAsync(scene, camera), renderer.compileAsync(life, camera, scene)]);
+  });
+  void warmed(compile, wait(warmLimit)).then(begin);
 });
 const AGAIN = 4000;
-let neon: { now: Neon | null } | null = null;
+let neon: { now: Neon | null } | null = null, neonLoad: Promise<Neon> | null = null;
 const lamps = lamplight(blocks, (i, j) => stuff.now?.glows(i, j, (x, y) => beyond.now?.height(x, y) ?? null) ?? []);
 /** The lights of the neon city are fetched when he first goes there. */
 const lights = (now: number): void => {
-  if (world.get().style === "cyberpunk") neon ??= late("neon", import("./neon").then((m) => m.neon(scene, blocks, land.height)).catch((e) => { setTimeout(() => { neon = null; }, AGAIN); throw e; }));
+  if (world.get().style === "cyberpunk") neon ??= late("neon", neonLoad = import("./neon").then((m) => m.neon(scene, blocks, land.height)).catch((e) => { setTimeout(() => { neon = null; }, AGAIN); throw e; }));
   neon?.now?.step(now);
   lamps(now);
 };
-let bygone: { now: Old | null } | null = null;
+let bygone: { now: Old | null } | null = null, oldLoad: Promise<Old> | null = null;
 /** So are the lamps, poles and rails of the old one. */
 const olden = (now: number): void => {
   const { list } = stuff.now ?? {};
-  if (world.get().style === "old" && list) bygone ??= late("old", Promise.all([import("./old"), drives(), marked.catch(() => null)]).then(([m, { ways }]) => m.old(scene, blocks, (x, y) => deckAt(x, y) ?? land.height(x, y), list, ways)).catch((e) => { setTimeout(() => { bygone = null; }, AGAIN); throw e; }));
+  if (world.get().style === "old" && list) bygone ??= late("old", oldLoad = Promise.all([import("./old"), drives(), marked.catch(() => null)]).then(([m, { ways }]) => m.old(scene, blocks, (x, y) => deckAt(x, y) ?? land.height(x, y), list, ways)).catch((e) => { setTimeout(() => { bygone = null; }, AGAIN); throw e; }));
   bygone?.now?.step(now, uni.uNight.value);
 };
 const turn = () => { world.set({ style: next(STYLES, world.get().style) }); };
 if (!me.dream) uni.uWave.value.set(me.x, me.y, 0, 1);
-const wave = (dt: number, clock: number): void => {
-  const w = uni.uWave.value;
+const wave = (dt: number, clock: number, now: number): void => {
+  const w = uni.uWave.value, edge = uni.uFront.value;
+  if (spring?.at === null) return;
+  if (spring && clock > 0.1) {
+    edge.z = front((now - spring.at) / 1000, spring.lift);
+    if (spring.solar) w.z = edge.z;
+    edge.w = edge.z === waveEnd ? 0 : reduce.matches || edge.z > camera.far * 2 + Math.hypot(me.x - edge.x, me.y - edge.y) ? -1 : 1;
+    if (edge.w === 0) spring = null;
+    return;
+  }
   if (w.z < 1e5) w.z += dt * (me.dream || clock > 0.1 ? 55 + w.z * 0.25 : 0);
   if (!me.dream && w.w === 1) w.z = 0;
 };
@@ -557,7 +591,7 @@ const survey = (): void => {
   const [vx, vy] = walker.drift(), ahead = { x: me.x + vx * limits.lookAheadSeconds, y: me.y + vy * limits.lookAheadSeconds };
   const target = walker.trip() ?? ahead;
   const look = (x: number, y: number): number => Math.min(Math.hypot(x - me.x, y - me.y), constrained() ? Infinity : Math.hypot(x - target.x, y - target.y));
-  sights.now?.[0].show(put.books.hidden, past() ? missing : undefined, { fine: curtain.phase === "open" && detailLevel() !== "low", spread: quiet(), look });
+  sights.now?.[0].show(put.books.hidden, (mark) => past(mark.mx, mark.my) && missing(mark), { fine: curtain.phase === "open" && detailLevel() !== "low", spread: quiet(), look });
   optional(target, look);
   sights.now?.[0].firm(land.height);
   tall.settle(me.x, me.y, (land.height(me.x, me.y) ?? 0) + me.lift);
@@ -794,6 +828,16 @@ beat.start(renderer, (now) => {
   wheel.step();
   safe("knocks", () => { knocks.step(dt); }, undefined);
   walker.step(dt);
+  if (!still && curtain.phase === "open") {
+    const { ride, trips, stands, speed, drift, sits } = walker.pose();
+    const p = ride && rows[ride].engine && !trips && !sits && stands && !walker.seated() ? { kind: ride, speed, drift } : null;
+    driving.now = p;
+    if (p?.kind === "car" && speed > 0) driving.seconds += dt;
+    const { next, done } = sliding(driving.slide, p, dt);
+    driving.slide = next;
+    if (next?.fast && next.much > 0) driving.found = true;
+    if (done) happen("drifted", done.kind, done.much);
+  }
   play.eyes(camera);
   honours.step(now / 1000, { out: !walker.indoors(), snowing });
   touched.felt([...input.down, ...input.stick("look").map((v) => v.toFixed(1))].join(), walker.speed() > 0.2);
@@ -801,7 +845,7 @@ beat.start(renderer, (now) => {
   log.part("move");
   /** What he points with keeps its own time while the city runs slowly. */
   point(Math.min(0.05, raw / 1000));
-  wave(dt, clock);
+  wave(dt, clock, now);
   safe("neon", () => { lights(now); }, undefined);
   safe("old", () => { olden(now); }, undefined);
   const up = indoor?.aloft() ? (walker.eye() ?? 0) - (land.height(me.x, me.y) ?? 0) : 0, cast = shadows.step(now, walker.eye() ?? 0, `${bare.toFixed(1)} ${doors.tide()} ${blocks.size} ${nearby} ${roofsUp()} ${put.mark()} ${props.changed()} ${knocks.mark()} ${loads.mark()} ${gardens.now?.cells.size ?? 0} ${sands.now?.changed() ?? ""}`, up), out = indoor?.look(walker.eye() ?? 0) ?? true;
