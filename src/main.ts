@@ -391,7 +391,7 @@ world.on((now, old) => {
 });
 const AGAIN = 4000;
 let neon: { now: Neon | null } | null = null;
-const lamps = lamplight(blocks);
+const lamps = lamplight(blocks, (i, j) => stuff.now?.glows(i, j, (x, y) => beyond.now?.height(x, y) ?? null) ?? []);
 /** The lights of the neon city are fetched when he first goes there. */
 const lights = (now: number): void => {
   if (world.get().style === "cyberpunk") neon ??= late("neon", import("./neon").then((m) => m.neon(scene, blocks, land.height)).catch((e) => { setTimeout(() => { neon = null; }, AGAIN); throw e; }));
