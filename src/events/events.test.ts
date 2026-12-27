@@ -63,8 +63,8 @@ test("pieces are known models, keep clear of works of art and stay away from the
 });
 test("on 1 July Canada Day has the ground of the Bluesfest, and on 2 July it is gone", () => {
   const ids = (day: number): string[] => on(7, 18, "today", day).map((e) => e.id);
-  assert.deepEqual(ids(1), ["canada-day", "hill-canada", "sparks-canada"]);
-  assert.deepEqual(ids(2), ["lebreton-blues"]);
+  assert.deepEqual(ids(1), ["canada-day", "hill-canada", "sparks-canada", "george-market"]);
+  assert.deepEqual(ids(2), ["lebreton-blues", "george-market"]);
 });
 test("a rib stand leaves four metres to walk, covers no work of art and has cloths of its own", () => {
   const walls = Object.entries(laid).flatMap(([id, { pieces }]) => pieces.filter(([m]) => String(m).startsWith("ribs_")).map((p) => ({ id, p, crew: String(p[0]).slice(5) })));
@@ -77,6 +77,11 @@ test("a rib stand leaves four metres to walk, covers no work of art and has clot
   }
   for (const { plan } of crews) { const all = cloths(plan as Plan); for (const { at: [x, y, w, h], sort } of all) { assert.ok(x >= 0 && y >= 0 && x + w <= FACE.wide + 0.001 && y + h <= FACE.tall + 0.001, `${plan} ${sort}`); for (const { at: [a, b, p, q] } of all) assert.ok((a === x && b === y) || a >= x + w - 0.001 || a + p <= x + 0.001 || b >= y + h - 0.001 || b + q <= y + 0.001, `${plan}: two cloths over each other`); } }
 });
+test("vendors stand beside George Street from May to October by day, not in winter or at night", () => {
+  const there = (month: number, hour: number): boolean => on(month, hour, "today").some((e) => e.id === "george-market");
+  assert.deepEqual([there(5, 12), there(10, 18), there(7, 20), there(12, 12)], [true, true, false, false]);
+  assert.ok(!on(7, 12, "solarpunk").some((e) => e.id === "george-market"));
+});
 test("the ground of an event is taken in its months only", () => {
   assert.equal(covers(-145, 189, 12, "today")?.id, "sparks-lights");
   assert.equal(covers(-145, 189, 8, "today"), null);
@@ -87,10 +92,10 @@ test("whoever picks a festival comes in its month while it is open", () => {
   for (const e of all) for (const month of [1, 4, 7, 10]) for (const hour of [3, 13, 22]) { const to = when(e, month, hour) ?? { month, hour }; assert.ok(e.months.includes(to.month), `${e.name}: month ${to.month}`); assert.ok(on(to.month, to.hour, "today", "day" in to ? to.day : null).some((o) => o.id === e.id), `${e.name} is shut at ${to.hour}`); }
 });
 test("in every month the search names a festival, this month's first", () => {
-  assert.deepEqual(soon(7).map((e) => e.name), ["Canada Day", "Snowbirds", "Fireworks, Major's Hill Park", "Fireworks, LeBreton Flats", "Pipe Band", "Parliament Light Show", "Changing of the Guard", "Bluesfest"]);
-  assert.deepEqual(soon(8).map((e) => e.name), ["Pipe Band", "Parliament Light Show", "Changing of the Guard"]);
-  assert.deepEqual(soon(9).map((e) => e.name), ["101 Week", "101 Week Concert"]);
-  assert.deepEqual(soon(10).map((e) => e.name), ["Winter Lights"]);
+  assert.deepEqual(soon(7).map((e) => e.name), ["Canada Day", "Snowbirds", "Fireworks, Major's Hill Park", "Fireworks, LeBreton Flats", "Pipe Band", "Parliament Light Show", "Changing of the Guard", "Bluesfest", "George Street Market"]);
+  assert.deepEqual(soon(8).map((e) => e.name), ["Pipe Band", "Parliament Light Show", "Changing of the Guard", "George Street Market"]);
+  assert.deepEqual(soon(9).map((e) => e.name), ["101 Week", "101 Week Concert", "George Street Market"]);
+  assert.deepEqual(soon(10).map((e) => e.name), ["George Street Market"]);
 });
 test("whoever picks the Snowbirds in December stands on the Hill on 1 July, a moment after they take off", () => {
   const show = named.find((e) => e.id === "snowbirds"), then = show && when(show, 12, 10);
