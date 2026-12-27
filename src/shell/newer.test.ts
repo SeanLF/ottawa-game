@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { newer, seldom, touches, unseen } from "./newer.ts";
 
-test("a new version comes by itself in a hidden tab, or after 90 quiet seconds, but never while he plays or has said later", () => {
+test("a new version comes by itself in a hidden tab, or after 90 quiet seconds, but never while he plays, has said later or holds a phone", () => {
   const rows: [hidden: boolean, quiet: number, playing: boolean, by: boolean][] = [[true, 0, false, true], [true, 0, true, false], [false, 0, false, false], [false, 89, false, false], [false, 90, false, true], [false, 900, true, false]];
-  for (const [hidden, quiet, playing, by] of rows) { assert.equal(unseen({ hidden, quiet, playing }), by, JSON.stringify({ hidden, quiet, playing })); assert.equal(unseen({ hidden, quiet, playing, later: true }), false); }
+  for (const [hidden, quiet, playing, by] of rows) { assert.equal(unseen({ hidden, quiet, playing }), by, JSON.stringify({ hidden, quiet, playing })); assert.equal(unseen({ hidden, quiet, playing, later: true }), false); assert.equal(unseen({ hidden, quiet, playing, held: true }), false); }
 });
 test("mouse, keys, a changed controller and his own movement count as touches, a trigger that is stuck does not", () => {
   let clock = 0;

@@ -3,7 +3,7 @@ import { CHECKS, pulse } from "./pulse.ts";
 
 /** What plays the songs: made once, because Safari lets only those play later that began inside a key press. */
 export interface Player { own: HTMLAudioElement; gain: GainNode; free: boolean }
-const WAKES = ["keydown", "pointerdown", "pointerup", "touchend"], BOTH = 2;
+const WAKES = ["keydown", "pointerdown", "pointerup", "touchend", "gamepadconnected"], BOTH = 2;
 const waiting = new Set<{ own: HTMLAudioElement; ready: () => void }>();
 let c: AudioContext | null = null, players: Player[] = [], air: HTMLAudioElement | null = null, band: (Player & { side: StereoPannerNode }) | null = null;
 /** With `?still` in the address nothing sounds. */
@@ -50,7 +50,7 @@ const make = (into: AudioContext): void => {
   waiting.add({ own, ready: () => { band = { own, gain, side, free: false }; } });
   asked();
 };
-/** A browser lets a page sound only from inside a key press, a click or a tap. The loop of the game is too late for it, and a button of a controller does not count. Called when the city is open: while it loads, the part of the browser that sounds is busy with the shaders. */
+/** A browser lets a page sound only from inside a key press, a click or a tap. The loop of the game is too late for it, and a button of a controller does not count (WebKit 217675), but the moment it connects does (WebKit 286259). Called when the city is open: while it loads, the part of the browser that sounds is busy with the shaders. */
 export const wakes = (heard: (yes: boolean) => void): void => {
   if (silent()) return;
   let beat = pulse();

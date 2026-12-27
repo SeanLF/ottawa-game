@@ -123,7 +123,7 @@ import { tell } from "./shell/tell.ts";
 import { shade } from "./shade";
 import { begin, held, judge } from "./sharp";
 import { constrained, detailChoice, detailLevel, fell, handheld, phone, quality, spare, tablet, watching } from "./detail/settings";
-import { blinded, small as shrinks } from "./detail/fell.ts";
+import { blinded, renewed, small as shrinks } from "./detail/fell.ts";
 import { type Frames, history as frameHistory, needsOffer, spikeAt } from "./detail/rules";
 import { quietWork } from "./visit/idle";
 import limits from "./visit/limits.json";
@@ -427,7 +427,7 @@ if (!still) {
   const listen = () => { if (PUBLIC) return; line?.close(); line = new EventSource(aside("/news", location)); for (const name of ["fresh", "build"]) line.addEventListener(name, () => check()); };
   const playing = (): boolean => world.get().game !== "none" || walker.pose().ride !== null || !!walker.trip() || takes.law.leaves() > 0;
   setInterval(() => { newer.calm(!playing()); }, 1000);
-  const newest = upToDate({ mine, ask: async () => { const r = await fetch("/", { cache: "no-store", signal: AbortSignal.timeout(4000) }); return r.ok ? r.text() : ""; }, may: () => unseen({ hidden: document.hidden, quiet: touched.quiet(), playing: playing(), later: newer.get().later }), waits: newer.wait, asked: () => newer.get().asked, reload: () => moveOn(() => !newer.get().asked && tell.writing(), (step) => { console.warn("update:", step); void live.send(faultOf(`update: ${step}`, buildOf(mine))); }), stillHere: () => { window.stop(); listen(); live.follow(); } });
+  const newest = upToDate({ mine, ask: async () => { const r = await fetch("/", { cache: "no-store", signal: AbortSignal.timeout(4000) }); return r.ok ? r.text() : ""; }, may: () => unseen({ hidden: document.hidden, quiet: touched.quiet(), playing: playing(), later: newer.get().later, held: handheld && curtain.phase === "open" }), waits: newer.wait, asked: () => newer.get().asked, reload: () => { if (handheld) renewed(); moveOn(() => !newer.get().asked && tell.writing(), (step) => { console.warn("update:", step); void live.send(faultOf(`update: ${step}`, buildOf(mine))); }); }, stillHere: () => { window.stop(); listen(); live.follow(); } });
   const check = (): void => { if (newer.get().asked || !tell.writing()) void newest(); };
   newer.on(() => { if (newer.get().asked) check(); });
   listen();

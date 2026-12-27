@@ -1,7 +1,7 @@
-export interface Moment { hidden: boolean; quiet: number; /** In a game, on a ride or with the police after him. */ playing: boolean; /** He has said that it can wait. */ later?: boolean }
+export interface Moment { hidden: boolean; quiet: number; /** In a game, on a ride or with the police after him. */ playing: boolean; /** He has said that it can wait. */ later?: boolean; /** On a phone or a tablet, once the city is open. */ held?: boolean }
 export const QUIET = 90;
-/** A new version may replace the page by itself only when nobody can mind: the tab is hidden, or nobody has touched it for a while. Never while he is playing, and never once he has said later. */
-export const unseen = ({ hidden, quiet, playing, later = false }: Moment): boolean => !playing && !later && (hidden || quiet >= QUIET);
+/** A new version may replace the page by itself only when nobody can mind: the tab is hidden, or nobody has touched it for a while. Never while he is playing, and never once he has said later. On a phone he comes back to the loading screen and takes it for a crash, so there it waits until he asks or opens the game again. */
+export const unseen = ({ hidden, quiet, playing, later = false, held = false }: Moment): boolean => !playing && !later && !held && (hidden || quiet >= QUIET);
 
 /** Seconds since the last touch. Of a controller only a change counts, because some report a trigger as pressed that nobody holds. */
 export const touches = (now = () => performance.now()) => {
