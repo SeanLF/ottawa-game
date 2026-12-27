@@ -31,6 +31,7 @@ import { useFrame, useView } from "./view";
 const words = {
     "/style": "Ottawa",
     "/style/old": "1890s",
+    "/style/nordic": "European",
     "/hour": "Time",
     "/camera": "View",
     "/ride": "Travel",
