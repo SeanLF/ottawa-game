@@ -54,7 +54,7 @@ const useBare = (): boolean => { const kept = useSyncExternalStore(ease.on, () =
 const NEWS = 4;
 /** How fast he is, beside the map, yellow when he is too fast. The limit comes in at the right edge, where the signs of a street stand, for a moment when it changes and when he gets too fast. */
 const Dial = () => {
-  const limit = useView("limit"), over = useView("over"), size = useView("map"), named = useView("named"), fresh = useShown("status", limit, NEWS, true), warned = useShown("status", over, NEWS, true), away = size === "large";
+  const limit = useView("limit"), over = useView("over"), size = useView("map"), named = useView("named"), fresh = useShown("status", limit, NEWS, true), warned = useShown("status", over, NEWS, true), away = size === "large", beside = useView("stats") === "large";
   return (
     <>
       {limit > 0 && !away && (fresh || (over && warned)) && (
@@ -64,7 +64,7 @@ const Dial = () => {
         </div>
       )}
       <div data-map={size} className={cn(sized, named && "info", "pointer-events-none! absolute right-3.5 bottom-[calc(.875rem+var(--bars))] h-auto! max-sm:bottom-[calc(var(--foot)+var(--bars))] thumbs:top-3.5 thumbs:right-auto! thumbs:bottom-auto! thumbs:left-3.5", away && "hidden")}>
-        <p className={cn("absolute right-[calc(100%+0.75rem)] bottom-0 w-max leading-none transition-colors duration-200 thumbs:top-14 thumbs:right-auto thumbs:bottom-auto thumbs:left-[calc(100%+1rem)]", over && "text-[#ffd60a]")}><b ref={bind("pace")} className="peer text-2xl leading-none font-semibold tabular-nums empty:hidden" /><span className="ml-1 text-[0.8125rem] peer-empty:hidden">km/h</span></p>
+        <p className={cn("absolute right-[calc(100%+0.75rem)] bottom-0 w-max leading-none transition-colors duration-200 thumbs:top-14 thumbs:right-auto thumbs:bottom-auto thumbs:left-[calc(100%+1rem)]", beside && "thumbs:top-[6.75rem] slim:thumbs:top-14", over && "text-[#ffd60a]")}><b ref={bind("pace")} className="peer text-2xl leading-none font-semibold tabular-nums empty:hidden" /><span className="ml-1 text-[0.8125rem] peer-empty:hidden">km/h</span></p>
       </div>
     </>
   );
