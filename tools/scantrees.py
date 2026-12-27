@@ -1,5 +1,5 @@
 """Trees of Parliament Hill where the 2020 laser scan has them (tools/scanfetch.py). It reads the finished blocks and writes changed copies, never the originals.
-python -I scantrees.py <hill.npz> <grow folder> <originals folder> <new out folder>"""
+python -I scantrees.py <hill.npz> <grow folder> <originals folder> <new out folder> <src folder>"""
 import base64,csv,json,pathlib,sys
 import cv2,numpy as np,shapely
 from scipy import ndimage as nd
@@ -124,12 +124,12 @@ def city(grow,kind_of):
     at=np.array([(float(r[1])-MID[0],float(r[2])-MID[1]) for r in rows])
     return cKDTree(at),[KINDS.index(kind_of(r[3])[0]) for r in rows]
 
-def main(scan,grow,originals,out):
-    grow,originals,out=(pathlib.Path(p) for p in (grow,originals,out)); sys.dont_write_bytecode=True; sys.path.append(str(grow))
+def main(scan,grow,originals,out,src):
+    grow,originals,out,src=(pathlib.Path(p) for p in (grow,originals,out,src)); sys.dont_write_bytecode=True; sys.path.append(str(grow))
     from kerbside import species
     blocks=Blocks(grow,originals); ground,chm,other,seen=grids(scan); H,W=chm.shape
     hill=shapely.Polygon(HILL); shapely.prepare(hill); inside=lambda p: shapely.contains_xy(hill,p[:,0],p[:,1])
-    every,_,note=lawns.lay(blocks); lawn=shapely.Polygon(lawns.game(lawns.PLAN["lawns_and_drives"])); shapely.prepare(lawn); mown=lambda p: shapely.contains_xy(lawn,p[:,0],p[:,1])
+    here,note=lawns.lay(blocks,grow,src); every=here.keys; works=shapely.Polygon(lawns.game(lawns.PLAN["works"])); shapely.prepare(works); dug=lambda p: shapely.contains_xy(works,p[:,0],p[:,1])
     X,Y=np.meshgrid(X0+(np.arange(W)+.5)*C,Y0+(np.arange(H)+.5)*C)
     keys=sorted({(int(x//CELL),int(y//CELL)) for x,y in HILL}|{(int(x//CELL),int(y//CELL)) for x,y in zip(X[::40,::40].ravel(),Y[::40,::40].ravel()) if shapely.contains_xy(hill,x,y)})
     keys=[k for k in keys if blocks(*k)]
@@ -152,19 +152,18 @@ def main(scan,grow,originals,out):
         miss=tree.query(peaks)[0]>5; slope=np.array([ground[cell(*p)]<PLATEAU for p in peaks])
         return {"tops":len(peaks),"tops_without_tree_5m":int(miss.sum()),"slope_tops":int(slope.sum()),"slope_tops_without_tree_5m":int((miss&slope).sum()),"trees":len(here),"trees_without_canopy_3m":int(lost.sum())}
     before=measure()
-    flat=mown(at) if len(at) else np.zeros(0,bool)
-    gone=[r for r,p,m in zip(real,at,flat) if m or goes(p,bare(*p),canopy_far[cell(*p)],built_far[cell(*p)],works=ground[cell(*p)]>=PLATEAU)]
-    k=~mown(tops); tops,high,wide=tops[k],high[k],wide[k]
-    pairs=[(i,j) for i,j in snapped(at,tops) if not flat[i]]; used=set(); moved=0
+    gone=[r for r,p in zip(real,at) if goes(p,bare(*p),canopy_far[cell(*p)],built_far[cell(*p)],works=ground[cell(*p)]>=PLATEAU)]
+    k=~dug(tops); tops,high,wide=tops[k],high[k],wide[k]
+    pairs=snapped(at,tops); used=set(); moved=0
     for i,j in pairs:
         key,n=real[i]; t=blocks(*key)["trees"][n]; x,y=tops[j]
-        if blocks.legal(x,y) and (int(x//CELL),int(y//CELL))==key: t[0],t[1],t[2]=x,y,blocks.height(x,y); moved+=1
+        if blocks.legal(x,y) and here.clear(x,y) and (int(x//CELL),int(y//CELL))==key: t[0],t[1],t[2]=x,y,blocks.height(x,y); moved+=1
         t[3],t[4]=high[j],wide[j]; used.add(j)
     standing=[blocks(*key)["trees"][n,:2] for key in keys for n,t in enumerate(blocks(*key)["trees"]) if t[5]<.5 and (key,n) not in gone]
-    free=np.array([k for k in range(len(tops)) if k not in used and blocks.legal(*tops[k])],int)
+    free=np.array([k for k in range(len(tops)) if k not in used and blocks.legal(*tops[k]) and here.clear(*tops[k])],int)
     first=np.array([ground[cell(*tops[k])]<PLATEAU for k in free],bool)
     hand=[(*lawns.game([[px,py]])[0],h,w) for px,py,h,w in lawns.PLAN["trees"]]
-    hand=[t for t in hand if blocks.legal(t[0],t[1])]
+    hand=[t for t in hand if blocks.legal(t[0],t[1]) and here.clear(t[0],t[1])]
     room=MOST-len(hand)-int(inside(np.array(standing).reshape(-1,2)).sum())
     new=[int(free[k]) for k in chosen(tops[free],wide[free],first,standing,most=max(0,room))]
     listed,kinds=city(grow,species); added={k:0 for k in keys}; woken=set(); fresh={k:[] for k in keys}; source={"city list":0,"mix":0}
@@ -181,7 +180,11 @@ def main(scan,grow,originals,out):
     for key in every:
         b=blocks(*key)
         for t in b["trees"]:
-            if not np.array_equal(b["was"],b["ground"],equal_nan=True) and t[0]//CELL==key[0] and t[1]//CELL==key[1]: t[2]=blocks.height(t[0],t[1])
+            if (int(t[0]//CELL),int(t[1]//CELL))!=key: continue
+            high_now=blocks.height(t[0],t[1]); now=b["ground"]; b["ground"]=b["was"]; high_then=blocks.height(t[0],t[1]); b["ground"]=now
+            if abs(high_now-high_then)>.01: t[2]+=high_now-high_then
+    crowded=[(key,n) for key in keys for n,t in enumerate(blocks(*key)["trees"]) if t[5]<.5 and inside(t[None,:2])[0] and not here.clear(t[0],t[1])]
+    gone=list(set(gone)|set(crowded))
     for key in keys:
         b=blocks(*key); keep=np.array([(key,n) not in gone for n in range(len(b["trees"]))],bool)
         T,S=b["trees"][keep],b["sort"][keep]
@@ -189,11 +192,8 @@ def main(scan,grow,originals,out):
         b["trees"],b["sort"]=T.astype("f4"),S.astype("f4")
     after=measure()
     (out/"blocks").mkdir(parents=True,exist_ok=True); report={}
-    (out/"air").mkdir(exist_ok=True)
     for key in every:
-        b=blocks(*key)
-        if b["air"]: (out/"air"/f"a_{key[0]}_{key[1]}.jpg").write_bytes(b["air"])
-        d={**b["new"],"trees":packed(b["trees"]),"sort":packed(b["sort"])}
+        b=blocks(*key); d={**b["new"],"trees":packed(b["trees"]),"sort":packed(b["sort"])}
         if all(d[k]==b["d"][k] for k in d): continue
         name=blocks.path(*key).name; text=json.dumps(d).encode(); (out/"blocks"/name).write_bytes(text)
         was=blocks.path(*key).read_bytes(); zipped=lambda s: len(__import__("gzip").compress(s,5,mtime=0))
@@ -226,4 +226,4 @@ def far(blocks,keys,grow,originals,out):
     made,cells=canopy_patch(codes,was,now,half)
     (out/"far").mkdir(exist_ok=True); Image.fromarray(np.dstack([made]*3)).save(out/"far"/f"{name}.webp",lossless=True,quality=100,method=6); print("far canopy cells changed",cells)
 
-if __name__=="__main__": main(*sys.argv[1:5])
+if __name__=="__main__": main(*sys.argv[1:6])
