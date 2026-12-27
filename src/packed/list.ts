@@ -1,10 +1,9 @@
-// @ts-nocheck
 import kinds from "../stone/kinds.json" with { type: "json" };
 import { BARK, KINDS, LOW, TILES, TWIGS } from "../green/kinds.ts";
 
 const TILE = 512,
   SIDE = 1024;
-const one = (file, colour, flip = true, fine = false) => ({
+const one = (file: string, colour: boolean, flip = true, fine = false) => ({
   id: file.replaceAll("/", "-"),
   colour,
   flip,

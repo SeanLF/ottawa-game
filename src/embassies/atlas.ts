@@ -1,9 +1,9 @@
-// @ts-nocheck
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import sharp from "sharp";
+import type { Embassy } from "./rules.ts";
 const here = new URL("./", import.meta.url),
   root = new URL("../../public/", here);
-const { included } = JSON.parse(await readFile(new URL("embassies.json", here)));
+const { included }: { included: Embassy[] } = JSON.parse(await readFile(new URL("embassies.json", here), "utf8"));
 const countries = [...[...new Set(included.map((e) => e.country))].sort(), "ca"];
 const version = "7.5.0",
   source = `https://raw.githubusercontent.com/lipis/flag-icons/v${version}/`;
