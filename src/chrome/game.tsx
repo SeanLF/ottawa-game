@@ -132,6 +132,7 @@ const Data = () => <>
   <Stored />
 </>;
 interface Row { id: string; says: string; symbol: string; line: string; off?: boolean; /** Only where the menu has no foot, which has the same. */ low?: boolean; run: () => void }
+const bare = (): boolean => (navigator as Navigator & { standalone?: boolean }).standalone === true || matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches;
 /** What can be done with the game itself, in the city and on the first page. */
 export const useRows = (on: () => void, inside: boolean): Row[] => {
   const { waits, asked } = useSyncExternalStore(newer.on, newer.get), all = useSaves(), [saved, tell] = useState(false), timer = useRef(0), full = saves.full(), many = all.all.length;
@@ -139,7 +140,7 @@ export const useRows = (on: () => void, inside: boolean): Row[] => {
   const save = (): void => { if (!saves.save()) return; tell(true); clearTimeout(timer.current); timer.current = window.setTimeout(() => tell(false), SAID); };
   return [
     { id: "on", says: "Continue", symbol: "play.fill", line: "", run: on },
-    ...(inside && waits ? [{ id: "renew", says: asked ? "Loading" : "Update the game", symbol: "arrow.counterclockwise", line: "A new version is ready. Your game goes on where you are.", off: asked, run: newer.ask }] : []),
+    ...(inside && waits ? [{ id: "renew", says: asked ? "Loading" : "Update the game", symbol: "arrow.counterclockwise", line: "A new version is ready. Your game goes on where you are.", off: asked, run: newer.ask }] : bare() ? [{ id: "again", says: "Reload", symbol: "arrow.counterclockwise", line: "Your game goes on where you are.", run: () => location.reload() }] : []),
     ...(inside ? [{ id: "save", says: saved ? "Saved" : "Save", symbol: saved ? "checkmark" : "square.and.arrow.down.fill", line: full ? "Manual save limit reached. Delete a save under Load." : "", off: full, run: save }] : []),
     { id: "load", says: "Load", symbol: "tray.full.fill", line: many ? `${many} saved` : "Nothing saved yet", off: !many, run: () => go("load") },
     { id: "fresh", says: "New game", symbol: "arrow.counterclockwise", line: "Your current game is saved.", run: saves.fresh },
