@@ -82,7 +82,7 @@ test("the shaft never goes through the side of the boat", () => {
         }
   }
 });
-const AWAY = existsSync(PEOPLE) ? false : "needs the models of the people";
+const AWAY = process.env.CITY || existsSync(PEOPLE) ? false : "needs the models of the people";
 test("both hands of a man and of a woman reach the shaft all the time, and no elbow breaks", { skip: AWAY }, () => {
   for (const id of ["Male_Adult_08", "Female_Adult_01"]) {
     const draw = paddler(bodyOf(id));

@@ -17,6 +17,7 @@ jobs:
       issues: write
     steps:
       - name: Open, update or close the tracking issue
+        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}

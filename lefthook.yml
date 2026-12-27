@@ -1,5 +1,8 @@
 pre-commit:
+  piped: true
   jobs:
+    - name: whole index
+      run: 'case "${GIT_INDEX_FILE:-}" in *next-index-*) echo ''stage the files and commit without paths: the hook fixes what is staged'' >&2; exit 1 ;; esac'
     - name: biome
       glob: "*.{js,cjs,mjs,ts,tsx,json,css}"
       run: npx --no-install biome check --write --error-on-warnings --no-errors-on-unmatched {staged_files}
@@ -14,6 +17,6 @@ pre-commit:
       stage_fixed: true
     - name: comments
       glob: "*.{js,cjs,mjs,ts,tsx,py}"
-      run: node tools/guard-comments.ts --prune && node tools/guard-comments.ts && git add tools/comments-most.json
+      run: node tools/guard-comments.ts
     - name: secrets
       run: gitleaks git --pre-commit --staged --no-banner --redact

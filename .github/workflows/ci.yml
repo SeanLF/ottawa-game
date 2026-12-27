@@ -28,7 +28,10 @@ jobs:
       - uses: ./.github/actions/setup
       - run: mise run 'check:*'
       - name: The checks left nothing behind
-        run: test -z "$(git status --porcelain | tee /dev/stderr)"
+        run: |
+          left=$(git status --porcelain)
+          echo "$left"
+          test -z "$left"
 
   tests:
     name: tests (${{ matrix.shard }}/2)
