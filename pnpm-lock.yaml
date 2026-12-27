@@ -192,8 +192,8 @@ importers:
         specifier: ^1.1.0
         version: 1.1.0(three@0.187.0)
       '@dimforge/rapier3d-compat':
-        specifier: ^0.12.0
-        version: 0.12.0
+        specifier: ^0.21.0
+        version: 0.21.0
       '@gltf-transform/core':
         specifier: ^4.5.1
         version: 4.5.1
@@ -450,6 +450,9 @@ packages:
 
   '@dimforge/rapier3d-compat@0.12.0':
     resolution: {integrity: sha512-uekIGetywIgopfD97oDL5PfeezkFpNhwlzlaEYNOA0N6ghdsOvh/HYjSMek5Q2O1PYvRSDFcqFVJl4r4ZBwOow==}
+
+  '@dimforge/rapier3d-compat@0.21.0':
+    resolution: {integrity: sha512-tCl1HPGwOhn5aCQbgqWbOH+Nx/5fnr3IPAnzQuR7zIhC/raqi2yxC6LhvZqjdI2El5hQgY5RDAwDrAjAi2FdPA==}
 
   '@emnapi/core@2.0.0-beta.3':
     resolution: {integrity: sha512-KA+gOBtbifRATmUa/Gpf5C2B2EJ0r4brHUT3XSgACeHREcuiObXH56xd+B3fFsEFbUT04VBEe6MuZiCtMp0tQg==}
@@ -3169,6 +3172,8 @@ snapshots:
       three: 0.187.0
 
   '@dimforge/rapier3d-compat@0.12.0': {}
+
+  '@dimforge/rapier3d-compat@0.21.0': {}
 
   '@emnapi/core@2.0.0-beta.3':
     dependencies:
