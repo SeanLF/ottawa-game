@@ -3,7 +3,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { DataUtils, Matrix4, Quaternion } from "three";
 import { bodyOf, half, keptOf } from "./body.ts";
 import { holder } from "./holds.ts";
-import { cell } from "./pose.ts";
+import { type Body, cell, type Pose } from "./pose.ts";
 import { facing } from "./stance.ts";
 
 const flat = ({ elements: e }) => [e[0], e[4], e[8], e[12], e[1], e[5], e[9], e[13], e[2], e[6], e[10], e[14]];
@@ -42,7 +42,8 @@ const bowed = (row, body, kept, { nod, roll, sways, head }, u) => {
   });
   return out;
 };
-export const lesson = (name, folk, out, holds, made = {}, drawn = null, who = "children") => {
+type Drawn = (body: Body) => { pose: (name: never, k: number) => Pose };
+export const lesson = (name, folk, out, holds, made = {}, drawn: Drawn | null = null, who = "children") => {
   const read = (file) => JSON.parse(readFileSync(`${folk}/${file}.json`, "utf8")),
     sorts = {},
     tables = {};

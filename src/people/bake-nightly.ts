@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { lesson } from "./lesson.ts";
 import { MADE, nightly, WALKS } from "./nightly.ts";
 

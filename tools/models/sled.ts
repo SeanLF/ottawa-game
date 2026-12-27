@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { readFileSync, statSync } from "node:fs";
 import { NodeIO } from "@gltf-transform/core";
 import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
@@ -10,7 +9,7 @@ const [from, to] = process.argv.slice(2),
     true,
   );
 for (const level of ["near", "far"]) {
-  const raw = (k, T) => {
+  const raw = <T extends new (buffer: ArrayBufferLike) => ArrayBufferView>(k: string, T: T) => {
       const b = readFileSync(`${from}/sled-dog-${level}.${k}`);
       return new T(b.buffer.slice(b.byteOffset, b.byteOffset + b.length));
     },

@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { writer } from "../../tools/models/glb.ts";
 import { io } from "./source.ts";
@@ -7,7 +6,7 @@ const [from, to] = process.argv.slice(2),
   write = writer(io, true);
 for (const breed of ["husky", "shiba"])
   for (const level of ["near", "far"]) {
-    const raw = (end, T) => {
+    const raw = <T extends new (buffer: ArrayBufferLike) => ArrayBufferView>(end: string, T: T) => {
         const b = readFileSync(`${from}/dog-2-${breed}-${level}.${end}`);
         return new T(b.buffer.slice(b.byteOffset, b.byteOffset + b.length));
       },
