@@ -147,7 +147,21 @@ const useHere = (path: string) => ({ "data-row": true, "data-here": useView("row
 const Field = ({ says, path, bare, children }: { says: string; path: string; bare: boolean; children: ReactNode }) => (
   <div role="group" aria-label={says} {...useHere(path)} className="group/field aim -mx-1.5 flex min-h-9 touch:min-h-11 items-center gap-3 rounded-lg px-1.5 group-data-wide/rows:mx-0 group-data-wide/rows:min-h-12 group-data-wide/rows:px-3 slim:group-data-wide/rows:flex-wrap slim:group-data-wide/rows:gap-y-1 slim:group-data-wide/rows:py-1.5">{!bare && <span className="min-w-13 shrink-0 whitespace-nowrap">{says}</span>}<div className="flex min-w-0 flex-1 items-center justify-end gap-3 slim:group-data-wide/rows:basis-auto">{children}</div></div>
 );
-export const copy = (text: string, says = `Copied ${text}`) => { Promise.resolve().then(() => navigator.clipboard.writeText(text)).then(() => note({ symbol: "checkmark", says }), (e) => { console.warn("not copied", String(e)); note({ symbol: "xmark", says: "The browser did not let the page copy" }); }); };
+const TOUCHES = 8000;
+let owed: AbortController | null = null;
+/** Safari copies only right after a touch, a click or a key, and a button of a controller is none of these. So the copy waits a moment for one. */
+export const copy = (text: string, says = `Copied ${text}`): void => {
+  owed?.abort();
+  const write = async (): Promise<void> => { await navigator.clipboard.writeText(text); note({ symbol: "checkmark", says }); };
+  const lost = (e: unknown): void => { console.warn("not copied", String(e)); note({ symbol: "xmark", says: "The browser did not let the page copy" }); };
+  write().catch((e: unknown) => {
+    if (!(e instanceof DOMException && e.name === "NotAllowedError")) { lost(e); return; }
+    const wait = owed = new AbortController(), again = (): void => { wait.abort(); write().catch(lost); };
+    for (const kind of ["pointerup", "keydown"]) addEventListener(kind, again, { capture: true, signal: wait.signal });
+    setTimeout(() => wait.abort(), TOUCHES);
+    note({ symbol: "hand.tap", says: matchMedia("(pointer: coarse)").matches ? "Tap the screen to copy" : "Click to copy" });
+  });
+};
 const Pill = ({ says, path, symbol, on, set }: { says: string; path: string; symbol: string; on: boolean; set: (on: boolean) => void }) => (
   <div {...useHere(path)} data-plain className="group/field aim -m-1 flex min-w-0 flex-1 rounded-xl p-1">
     <Toggle pressed={on} onPressedChange={set} className="h-7.5 min-w-0 flex-1 gap-1 rounded-lg border border-input bg-transparent! px-1! text-xs font-semibold text-muted-foreground hover:text-foreground active:scale-96 aria-pressed:border-transparent aria-pressed:bg-primary! aria-pressed:text-primary-foreground touch:h-10 group-data-wide/rows:h-9 group-data-wide/rows:gap-1.5 group-data-wide/rows:text-sm"><Sf name={symbol} className="size-3.5" />{says}</Toggle>

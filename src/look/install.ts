@@ -20,9 +20,23 @@ float sunFar(vec3 at, vec3 n, vec3 seat) {
   return mix(1.0, open, out1 * (1.0 - smoothstep(uLook.z, uLook.w, distance(at.xz, cameraPosition.xz))));
 }`;
 const LIT = "#if defined( STANDARD ) || defined( LAMBERT )", SHADOW = /(directLight\.color \*= \( directLight\.visible && receiveShadow \) \? getShadow\( directionalShadowMap\[ i \][^;]+;)/;
+/** Every corner used to hand four numbers to its pixels for the shadow. A pixel knows where it is and how it leans, so it works them out itself: a phone keeps all that corners hand over in memory. */
+const CORNER = "varying vec4 vDirectionalShadowCoord[ NUM_DIR_LIGHT_SHADOWS ];", PLACE = "vDirectionalShadowCoord[ i ] = directionalShadowMatrix[ i ] * shadowWorldPosition;", LIGHT = "directionalLightShadow = directionalLightShadows[ i ];";
+const swap = (name: "shadowmap_pars_vertex" | "shadowmap_vertex" | "shadowmap_pars_fragment" | "lights_fragment_begin", from: string, to: string): void => {
+  const was = THREE.ShaderChunk[name];
+  if (!was.includes(from)) throw new Error(`three moved its shadow line in ${name}`);
+  THREE.ShaderChunk[name] = was.replace(from, `\n${LIT}\n${to}\n#else\n${from}\n#endif\n`);
+};
+const light = (): void => {
+  swap("shadowmap_pars_vertex", CORNER, "");
+  swap("shadowmap_vertex", PLACE, "");
+  swap("shadowmap_pars_fragment", CORNER, "uniform mat4 directionalShadowMatrix[ NUM_DIR_LIGHT_SHADOWS ]; vec4 vDirectionalShadowCoord[ NUM_DIR_LIGHT_SHADOWS ];");
+  swap("lights_fragment_begin", LIGHT, `${LIGHT}\nvDirectionalShadowCoord[ i ] = directionalShadowMatrix[ i ] * vec4( seenAt + inverseTransformDirection( nonPerturbedNormal, viewMatrix ) * directionalLightShadow.shadowNormalBias, 1.0 );`);
+};
 export const install = () => {
   for (const s of [THREE.ShaderLib.standard, THREE.ShaderLib.physical, THREE.ShaderLib.lambert]) Object.assign(s.uniforms, uniforms);
   const chunk = THREE.ShaderChunk;
+  light();
   if (!SHADOW.test(chunk.lights_fragment_begin)) throw new Error("three moved its shadow line");
   chunk.lights_pars_begin += `\n${LIT}\n${read}\n#endif`;
   chunk.lights_fragment_begin = `${LIT}\nvec3 seenAt = cameraPosition - ( vec4( vViewPosition, 0.0 ) * viewMatrix ).xyz, seenUp = inverseTransformDirection( normal, viewMatrix );\n#endif\n${chunk.lights_fragment_begin.replace(SHADOW, `$1\n${LIT}\ndirectLight.color *= sunFar( seenAt, seenUp, vDirectionalShadowCoord[ i ].xyz );\n#endif`)}`;

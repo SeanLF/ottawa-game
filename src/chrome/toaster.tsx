@@ -13,7 +13,7 @@ import { useView } from "./view";
 /** An achievement or a new level: what it is, the joke over the whole width, and what it brings him. Under his thumbs it is small, and a tap shows the rest in the menu. The line at the foot runs out when the card goes, and stops while he points at it, as the clock of the card does. */
 const Honour = ({ news }: { news: News }) => (
   <>
-    <div className="px-3.5 pt-3 pb-3.5 thumbs:p-2.5 thumbs:pr-3.5">
+    <div data-honour className="px-3.5 pt-3 pb-3.5 thumbs:p-2.5 thumbs:pr-3.5">
       <div className="flex items-center gap-3">
         <span className="grid size-9 shrink-0 place-items-center rounded-[10px] thumbs:size-8 bg-[#f1591d] text-white"><Sf name={news.level ? news.symbol ?? "chart.bar.fill" : "trophy.fill"} className="size-5" /></span>
         <div className="min-w-0 flex-1"><p className="text-xs leading-4 font-medium text-muted-foreground">{news.level ? `Level ${news.level}` : "New achievement"}</p><ToastTitle className="text-base text-balance thumbs:text-[.9375rem]" />{news.did && <p className="text-sm leading-4.5 text-muted-foreground thumbs:hidden">{news.did}</p>}</div>
@@ -33,8 +33,8 @@ const Pile = ({ open }: { open: (to: Link) => void }) => ToastPrimitive.useToast
         <ToastTitle className={cn(!toast.description && "text-sm leading-4.5 font-normal")} />
         <ToastDescription />
       </div>
-      {toast.data?.to && <Keys action="menu" className="size-6" />}
-      {toast.data?.renews && <><Keys action="renew" className="size-6 self-center" /><Button variant="ghost" size="icon-sm" aria-label="Later" title="Later" onClick={(e) => { e.stopPropagation(); toasts.close(toast.id); }} className="-mr-1.5 self-center thumbs:hidden"><Sf name="xmark" className="size-3" /></Button></>}
+      {toast.data?.to && <span className="flex self-center"><Keys action="menu" className="size-6" /></span>}
+      {toast.data?.renews && <><span className="flex self-center"><Keys action="renew" className="size-6" /></span><Button variant="ghost" size="icon-sm" aria-label="Later" title="Later" onClick={(e) => { e.stopPropagation(); toasts.close(toast.id); }} className="-mr-1.5 self-center thumbs:hidden"><Sf name="xmark" className="size-3" /></Button></>}
     </ToastContent>}
   </Toast>
 ));

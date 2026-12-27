@@ -21,7 +21,8 @@ STEPS = ["all", "half", "shade", "crowd", "wheels", "life", "city", "paint", "fl
 PARTS = ["flat", "tiny", "shade", "crowd", "wheels", "life", "city", "paint"]
 CLI, KIT, MB = [sys.executable, "-m", "pymobiledevice3", "developer", "dvt"], {"com.apple.WebKit.WebContent": "page", "com.apple.WebKit.GPU": "graphics"}, 2**20
 READ = "JSON.stringify({...document.body.dataset,wide:document.querySelector('#view')?.width,seen:document.visibilityState,build:[...document.scripts].map(s=>s.src.split('/').pop()).find(s=>s.startsWith('index-'))})"
-FRAMES = "(()=>{const f=globalThis.__f??={n:0,t:performance.now(),on:0};if(!f.on){f.on=1;const g=()=>{f.n++;requestAnimationFrame(g)};g()}const n=f.n,s=(performance.now()-f.t)/1000;f.n=0;f.t=performance.now();return s>0.5?n/s:0})()"
+# Counts drawn pictures of the city, not turns of the screen: a held game turns 60 times and draws 30. The map has a canvas of its own.
+FRAMES = "(()=>{const f=globalThis.__d??={n:0,t:performance.now(),on:0,new:1};if(!f.on){f.on=1;const p=WebGL2RenderingContext.prototype,was=p.drawElements;p.drawElements=function(...a){if(f.new&&!this.canvas.closest?.('.chart')){f.new=0;f.n++}return was.apply(this,a)};const g=()=>{f.new=1;requestAnimationFrame(g)};g()}const n=f.n,s=(performance.now()-f.t)/1000;f.n=0;f.t=performance.now();return s>0.5?n/s:0})()"
 
 async def chip(rows):
     p = await asyncio.create_subprocess_exec(*CLI, "graphics", stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.DEVNULL)
