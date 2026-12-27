@@ -69,7 +69,9 @@ function scan(): Found[] {
 
 function main() {
   const { most }: { most: number } = JSON.parse(readFileSync("tools/unchecked.json", "utf8")),
-    unchecked = execFileSync("git", ["grep", "-lE", "^// @ts-nocheck", "--", "*.ts", "*.tsx"], { encoding: "utf8" })
+    unchecked = execFileSync("git", ["grep", "-lE", "@ts-nocheck", "--", "*.ts", "*.tsx", ":!tools/guard-comments*"], {
+      encoding: "utf8",
+    })
       .trim()
       .split("\n").length;
   if (unchecked !== most) {

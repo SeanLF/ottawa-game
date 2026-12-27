@@ -83,7 +83,7 @@ const names = Object.keys(LAYERS),
     comment: `the layers, lowest first: ${names.join(", ")}. An area imports its own layer and those below. What two layers need moves down; what a lower one must cause above, it says as an event`,
     severity: "error",
     from: { path: of(LAYERS[name]), pathNot: "[.]test[.]tsx?$" },
-    to: { path: of(names.slice(k + 1).flatMap((n) => LAYERS[n])) },
+    to: { path: `${of(names.slice(k + 1).flatMap((n) => LAYERS[n]))}|^src/[^/]+$` },
   }));
 layersPointDown.push({
   name: "every-area-has-a-layer",
