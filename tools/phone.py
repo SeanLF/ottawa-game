@@ -4,12 +4,15 @@
     uvx --python 3.13 --from pymobiledevice3 python tools/phone.py sweep
     uvx --python 3.13 --from pymobiledevice3 python tools/phone.py kinds
     uvx --python 3.13 --from pymobiledevice3 python tools/phone.py pairs [part ...]
+    uvx --python 3.13 --from pymobiledevice3 python tools/phone.py stay
+    uvx --python 3.13 --from pymobiledevice3 python tools/phone.py fresh
 
 The device is paired with this Mac, has Developer Mode and the Web Inspector on, and shows the Ottawa page.
 `sweep` leaves out one part of the city after the other, so the picture changes for half a minute.
 `kinds` leaves out one kind of material after the other, those with the most triangles first, for a minute.
 `pairs` has the whole picture before and after every part it leaves out, because a warm phone gets slower by itself
 and a sweep blames that on the parts. The last column is what the part costs: milliseconds of the chip for one frame.
+`stay` keeps the screen on as long as the page is open, `fresh` takes the newest version.
 It reads the Ottawa page and the two processes of WebKit, and nothing else of the device.
 """
 import asyncio, json, logging, statistics as st, sys, time
@@ -24,6 +27,8 @@ READ = "JSON.stringify({...document.body.dataset,wide:document.querySelector('#v
 # Counts drawn pictures of the city, not turns of the screen: a held game turns 60 times and draws 30. The map has a canvas of its own.
 FRAMES = "(()=>{const f=globalThis.__d??={n:0,t:performance.now(),on:0,new:1};if(!f.on){f.on=1;const p=WebGL2RenderingContext.prototype,was=p.drawElements;p.drawElements=function(...a){if(f.new&&!this.canvas.closest?.('.chart')){f.new=0;f.n++}return was.apply(this,a)};const g=()=>{f.new=1;requestAnimationFrame(g)};g()}const n=f.n,s=(performance.now()-f.t)/1000;f.n=0;f.t=performance.now();return s>0.5?n/s:0})()"
 
+STAY = "(()=>{const go=()=>{if(document.visibilityState==='visible')navigator.wakeLock.request('screen').then(()=>{globalThis.__awake='the screen stays on'},e=>{globalThis.__awake=String(e)})};if(!globalThis.__awake)document.addEventListener('visibilitychange',go);go()})()"
+FRESH = "(()=>{const b=[...document.querySelectorAll('button')].find(b=>/Update the game/.test(b.textContent+(b.ariaLabel??'')));if(b)b.click();else location.reload()})()"
 async def chip(rows):
     p = await asyncio.create_subprocess_exec(*CLI, "graphics", stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.DEVNULL)
     try:
@@ -48,9 +53,12 @@ async def main():
     if not pages: print("No Ottawa page is open on the device."); return
     session = await inspector.inspector_session(pages[0].application, pages[0].page); await session.runtime_enable()
     async def ask(js):
-        r = await session.send_command("Runtime.evaluate", expression=js, returnByValue=True, objectGroup="phone")
+        r = await session.send_command("Runtime.evaluate", expression=js, returnByValue=True, objectGroup="phone", emulateUserGesture="stay" in sys.argv)
         m = json.loads(r["params"]["message"]) if "params" in r else r
         return m.get("result", m).get("result", m).get("value")
+    if "stay" in sys.argv or "fresh" in sys.argv:
+        await ask(FRESH if "fresh" in sys.argv else STAY); await asyncio.sleep(2)
+        print("fresh asked" if "fresh" in sys.argv else await ask("String(globalThis.__awake)")); await inspector.close(); return
     sampler = asyncio.create_task(chip(rows))
     try:
         for _ in range(60):

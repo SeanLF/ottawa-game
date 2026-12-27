@@ -124,6 +124,7 @@ import { tell } from "./shell/tell.ts";
 import { shade } from "./shade";
 import { begin, held, judge } from "./sharp";
 import { constrained, detailChoice, detailLevel, fell, handheld, phone, quality, spare, tablet, watching } from "./detail/settings";
+import { awake as staysOn } from "./detail/awake.ts";
 import { blinded, renewed, small as shrinks } from "./detail/fell.ts";
 import { type Frames, history as frameHistory, needsOffer, spikeAt } from "./detail/rules";
 import { quietWork } from "./visit/idle";
@@ -425,6 +426,7 @@ clockwork();
 const touched = touches(), SELDOM = 600_000;
 for (const kind of ["pointerdown", "keydown", "wheel", "touchstart"]) addEventListener(kind, touched.touch, { capture: true, passive: true });
 addEventListener("pointermove", (e) => { if (e.movementX || e.movementY) touched.touch(); }, true);
+if (handheld) staysOn(touched.quiet);
 const mine = new Set([...document.querySelectorAll("script[src], link[href]")].map((e) => e.getAttribute("src") ?? e.getAttribute("href") ?? ""));
 if (!still) {
   const address = arrived(location.search);
