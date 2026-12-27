@@ -22,6 +22,7 @@ import { waiting } from "../rides/needs.ts";
 import { offered, taps } from "../seats/places.ts";
 import { skies } from "../sky/skies";
 import { world } from "../core/world";
+import { gameOf } from "../core/state";
 import {
   aimed,
   all,
@@ -88,8 +89,8 @@ const here = (s: Slot): boolean =>
   s.hand && !peaceful(s.hand)
     ? false
     : isYoung(chosen().age) && s.hand
-      ? mayHold(chosen().age, s.hand) && world.get().game !== "goose"
-      : !(world.get().game === "goose" && s.hand && s.hand !== "empty") &&
+      ? mayHold(chosen().age, s.hand) && gameOf(world.get().game).hands === "all"
+      : !(gameOf(world.get().game).hands === "none" && s.hand && s.hand !== "empty") &&
         (cheat.on ||
           (known(s, world.get().style, world.get().game) &&
             (!s.found || shelf.has(s.id) || (s.set?.fly === "jet" && jet.now !== null && lit(s)))));
@@ -106,7 +107,11 @@ export const resting = (page: number): Slot[] => pages[page].slots.filter((s) =>
 export const unmet = (s: Slot): boolean => s.found !== undefined && !shows(s);
 export const missing = (page: number): Slot[] =>
   pages[page].slots.filter(
-    (s) => unmet(s) && !tooSmall(s) && world.get().game !== "goose" && known(s, world.get().style, world.get().game),
+    (s) =>
+      unmet(s) &&
+      !tooSmall(s) &&
+      gameOf(world.get().game).hands === "all" &&
+      known(s, world.get().style, world.get().game),
   );
 /** Its number on the keyboard, 0 for none: what stands in for another has the number of that one. */
 export const numberOf = (quick: readonly string[], s: Slot): number => {

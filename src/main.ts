@@ -205,6 +205,7 @@ import { lamplight } from "./neon/street";
 import { wallsNear } from "./core/room";
 import { heft, share, weightOf } from "./traffic/weight";
 import { flow, world } from "./core/world";
+import { gameOf } from "./core/state";
 import { powers } from "./player/powers";
 import { tells } from "./player/told";
 import { yards } from "./yards";
@@ -319,7 +320,7 @@ const wait = (ms: number) =>
 /** The middle of the shopping centre, at least 270 m from every door: nothing behind its glass is seen from there, and the 50 MB of its halls come before he does. */
 const HALLS = { x: 410, y: 505, near: 430 },
   comes = async ({ x, y, near }: typeof HALLS) => {
-    while (world.get().game !== "goose" && Math.hypot(me.x - x, me.y - y) > near) await wait(500);
+    while (!gameOf(world.get().game).needs.includes("halls") && Math.hypot(me.x - x, me.y - y) > near) await wait(500);
   };
 /** Comes only when the page is open. The curtain waits for everything that is `late`, so these must not be: each would wait for the other. */
 const afterwards = <T>(name: string, make: () => Promise<T>): { now: T | null } => {
@@ -1629,7 +1630,7 @@ const optional = (ahead: { x: number; y: number }, look: (x: number, y: number) 
     fighters.some(([x, y]) => look(x, y) < limits.helipadNear) ||
     helipads.some(({ at: [x, y], cities }) => among(cities, style) && look(x, y) < limits.helipadNear);
   if (!past() && (jet.now || nearbyAir || me.lift > limits.cabinHeight || flying)) void flights.ask();
-  if (game === "goose") void animals.ask();
+  if (gameOf(game).needs.includes("animals")) void animals.ask();
   if (ride === "skis" || ride === "inline" || skating) void groomed.ask();
   if (inDoors() || curtain.phase !== "open" || (spare && !tablet.eagerOptional)) return;
   const byWater = [me, ahead].some(({ x, y }) =>

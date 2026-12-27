@@ -1,7 +1,7 @@
 import { me } from "./core";
 import flows from "../traffic/flow.json";
 import { allowed } from "../you/young.ts";
-import { restored, shape, type State } from "./state";
+import { gameOf, restored, shape, type State } from "./state";
 import { cityOf, versionOf } from "../cities/city";
 import { climate, monthOf, type Season } from "./calendar";
 
@@ -38,7 +38,7 @@ const first = () =>
     ...(url.has("camera") && { camera: url.get("camera") }),
   });
 let state: State = allowed(first()),
-  gooseClock: Pick<State, "hour" | "now"> | null = null;
+  cityClock: Pick<State, "hour" | "now"> | null = null;
 export const world = {
   get: () => state,
   set: (more: Partial<State>) => {
@@ -46,12 +46,12 @@ export const world = {
       next = shape.safeParse({ ...old, ...(("hour" in more || "month" in more) && { now: false }), ...more });
     if (!next.success) return;
     state = allowed(next.data);
-    if (state.game === "goose" && !gooseClock) gooseClock = { hour: old.hour, now: old.now };
+    if (gameOf(state.game).clock === "own" && !cityClock) cityClock = { hour: old.hour, now: old.now };
     if (!url.has("still")) {
-      localStorage.setItem(KEY, JSON.stringify({ ...state, ...gooseClock, game: undefined }));
-      sessionStorage.setItem("game", state.game === "goose" ? "none" : state.game);
+      localStorage.setItem(KEY, JSON.stringify({ ...state, ...cityClock, game: undefined }));
+      sessionStorage.setItem("game", gameOf(state.game).resumes ? state.game : "none");
     }
-    if (state.game !== "goose") gooseClock = null;
+    if (gameOf(state.game).clock !== "own") cityClock = null;
     ears.forEach((f) => {
       f(state, old);
     });

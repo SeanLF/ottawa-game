@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { z } from "zod";
 import { fieldsOf } from "../chrome/fields.ts";
-import { restored, shape } from "./state.ts";
+import table from "../games/games.json" with { type: "json" };
+import { gameOf, restored, shape } from "./state.ts";
 import { ready } from "../you/recipe.ts";
 
 const left = {
@@ -39,3 +40,9 @@ test("the address wins over what was saved, but only in what it names", () => {
   assert.deepEqual([now.month, now.hour], [10, 20.5]);
 });
 test("nothing saved gives a July morning on foot", () => assert.deepEqual(restored({}, {}), shape.parse({})));
+test("every game has a row of what it changes, and none changes nothing", () => {
+  for (const id of Object.keys(table)) assert.ok(gameOf(id as keyof typeof table), id);
+  const none = gameOf("none");
+  assert.deepEqual(none, { clock: "city", resumes: true, hands: "all", findsGuns: false, needs: [] });
+  assert.ok(Object.isFrozen(none) && Object.isFrozen(none.needs));
+});
