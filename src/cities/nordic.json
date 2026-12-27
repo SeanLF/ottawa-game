@@ -52,11 +52,11 @@
         [256, 896]
       ]
     },
-    "edge": { "pattern": "flags", "wide": 0.3 },
-      "rows": [
+    "edge": { "pattern": "kerb", "wide": 0.45 },
+    "rows": [
       { "district": "market", "surface": "road", "pattern": "fans" },
       { "district": "quarter", "surface": "road", "pattern": "herringbone" },
-      { "district": "quarter", "surface": "gutter", "pattern": "flags" },
+      { "district": "quarter", "surface": "gutter", "pattern": "kerb" },
       { "district": "front", "surface": "walk", "pattern": "calcada" },
       { "district": "front", "surface": "square", "pattern": "calcada" },
       { "district": "front", "surface": "verge", "pattern": "calcada" },

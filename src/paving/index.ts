@@ -24,18 +24,21 @@ const picture = (name: string, colour: boolean): THREE.Texture => {
   if (colour) t.colorSpace = THREE.SRGBColorSpace;
   return t;
 };
-const material = (name: Pattern) =>
-  new THREE.MeshStandardMaterial({
+const material = (name: Pattern) => {
+  const row = patterns[name],
+    file = "picture" in row ? row.picture : name;
+  return new THREE.MeshStandardMaterial({
     name: `paving ${name}`,
-    color: patterns[name].tint,
-    map: picture(name, true),
-    normalMap: picture(`${name}-n`, false),
-    roughnessMap: picture(`${name}-r`, false),
+    color: row.tint,
+    map: picture(file, true),
+    normalMap: picture(`${file}-n`, false),
+    roughnessMap: picture(`${file}-r`, false),
     roughness: 1,
     polygonOffset: true,
     polygonOffsetFactor: -1,
     polygonOffsetUnits: -2,
   });
+};
 const reaches = ({ districts }: Plan, x0: number, y0: number): boolean =>
   Object.values(districts).some((ring) => within(ring, x0 + CELL / 2, y0 + CELL / 2) > -CELL * 0.71);
 const lay = async (plan: Plan, block: Block): Promise<Made> => {
