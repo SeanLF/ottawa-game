@@ -1,11 +1,10 @@
-// @ts-nocheck
 import { readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 const [from, out] = process.argv.slice(2),
   KEEPS = 9000;
 const all = JSON.parse(readFileSync(`${from}/package/index.json`, "utf8")),
   { cuss } = await import(pathToFileURL(`${from}/cuss/package/index.js`).href);
-const spelled = (w) =>
+const spelled = (w: string) =>
   w
     .replace(/^(neighb|col|hon|fav|flav|harb|hum|lab|rum|behavi|od|vap|arm|sav|endeav)or/, "$1our")
     .replace(/^(cent|theat|met|lit|kilomet|fib)er(s?)$/, "$1re$2")
@@ -114,9 +113,9 @@ const CITY = [
   "Canada",
   "Canadian",
 ];
-const seen = new Set(),
-  words = [],
-  add = (w) => {
+const seen = new Set<string>(),
+  words: string[] = [],
+  add = (w: string) => {
     const k = w.toLowerCase();
     if (!seen.has(k)) {
       seen.add(k);

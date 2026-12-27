@@ -1,9 +1,8 @@
-// @ts-nocheck
 import { existsSync, readFileSync } from "node:fs";
-import http from "node:http";
+import http, { type IncomingMessage, type ServerResponse } from "node:http";
 import { extname } from "node:path";
 const [dir, door, back = "8318"] = process.argv.slice(2),
-  KIND = {
+  KIND: Record<string, string> = {
     ".js": "text/javascript",
     ".css": "text/css",
     ".json": "application/json",
@@ -15,10 +14,15 @@ const [dir, door, back = "8318"] = process.argv.slice(2),
   };
 let mode = "ok",
   build = "0";
-const away = (q) =>
-  q.method === "POST" &&
-  (q.url === "/city" || q.url.startsWith("/city/shot/") || (mode === "refused" && q.url === "/city/hand"));
-const serve = (q, r) => {
+const away = (q: IncomingMessage) => {
+  if (!q.url) throw new Error("no url");
+  return (
+    q.method === "POST" &&
+    (q.url === "/city" || q.url.startsWith("/city/shot/") || (mode === "refused" && q.url === "/city/hand"))
+  );
+};
+const serve = (q: IncomingMessage, r: ServerResponse) => {
+  if (!q.url) throw new Error("no url");
   if (q.url.startsWith("/set/")) {
     [, , mode, build] = q.url.split("/");
     r.end("ok");
@@ -33,7 +37,10 @@ const serve = (q, r) => {
     return;
   }
   if (mode === "lost" && q.url.startsWith("/city/hand/")) return;
-  if (mode === "stuck" && q.headers["sec-fetch-dest"] === "document" && q.headers.host.startsWith("localhost")) return;
+  if (mode === "stuck" && q.headers["sec-fetch-dest"] === "document") {
+    if (!q.headers.host) throw new Error("no host");
+    if (q.headers.host.startsWith("localhost")) return;
+  }
   const { pathname } = new URL(q.url, "http://here");
   if (pathname === "/") {
     r.writeHead(200, { "content-type": "text/html", "cache-control": "no-store" }).end(
@@ -56,6 +63,7 @@ const serve = (q, r) => {
       headers: q.headers,
     },
     (a) => {
+      if (a.statusCode === undefined) throw new Error("no status");
       r.writeHead(a.statusCode, a.headers);
       a.pipe(r);
     },
@@ -65,6 +73,8 @@ const serve = (q, r) => {
   q.pipe(ask);
 };
 const first = http.createServer(serve).listen(0, "127.0.0.1", () => {
-  const { port } = first.address();
+  const address = first.address();
+  if (!address || typeof address === "string") throw new Error("no address");
+  const { port } = address;
   http.createServer(serve).listen(port, "::1", () => console.log(port));
 });

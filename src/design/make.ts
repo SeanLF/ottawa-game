@@ -1,6 +1,11 @@
-// @ts-nocheck
 import { writeFileSync } from "node:fs";
-const S = [
+type Recipe = [name: string, bay: [number, number], timber: string, cloth: string, eave: number, ...rows: string[][]];
+interface Element {
+  type: string;
+  props: Record<string, unknown>;
+  children: string[];
+}
+const S: Recipe[] = [
   [
     "Market row",
     [3.2, 4],
@@ -130,12 +135,22 @@ const S = [
     ["scatter", "GreenWall Window Loggia"],
   ],
 ];
-const plants = { Louvre: 0, GreenWall: 1, Shopfront: 0.6, Mural: 0.6, Arch: 0.6, BowWindow: 0.55, Boards: 0.6 };
+const plants: Record<string, number> = {
+  Louvre: 0,
+  GreenWall: 1,
+  Shopfront: 0.6,
+  Mural: 0.6,
+  Arch: 0.6,
+  BowWindow: 0.55,
+  Boards: 0.6,
+};
 writeFileSync(
   new URL("./styles.json", import.meta.url),
   `${JSON.stringify(
     S.map(([name, bay, timber, cloth, eave, ...rows]) => {
-      const elements = { house: { type: "House", props: { name, bay, timber, cloth, eave }, children: [] } };
+      const elements: Record<string, Element> = {
+        house: { type: "House", props: { name, bay, timber, cloth, eave }, children: [] },
+      };
       rows.forEach(([rhythm, list], k) => {
         const floors = ["ground", "middle", "top"][k];
         elements.house.children.push(floors);
