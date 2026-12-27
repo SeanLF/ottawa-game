@@ -35,6 +35,11 @@ const wave = z.strictObject({
 });
 const row = z.strictObject({
   says: z.string().min(1),
+  clock: z.enum(["own", "city"]),
+  resumes: z.boolean(),
+  hands: z.enum(["none", "all"]),
+  findsGuns: z.boolean(),
+  needs: z.array(z.enum(["halls", "animals"])),
   numbers: z.record(z.string(), z.number()),
   places: places.optional(),
   sorts: z.record(z.string(), sort).optional(),

@@ -8,7 +8,7 @@ import { GUNS, isGun } from "../games/zombies/guns.ts";
 import { MOVES } from "../emotes/rows.ts";
 import { type ArmId, BLADES, isArm } from "../melee/blades.ts";
 import rides from "../player/rides.json" with { type: "json" };
-import { shape, type State } from "../core/state.ts";
+import { gameOf, shape, type State } from "../core/state.ts";
 import table from "./wheel.json" with { type: "json" };
 
 const HANDS = ["empty", ...GUNS, ...BLADES] as const;
@@ -76,7 +76,11 @@ export const standard: readonly string[] = quick;
 const found = ({ hand, not }: Pick<Slot, "hand" | "not">, style: State["style"], game: State["game"]): boolean => {
   const from = cityOf(style).gunsFound;
   return (
-    from !== null && game === "zombies" && hand !== undefined && isGun(hand) && !not?.includes(from as State["style"])
+    from !== null &&
+    gameOf(game).findsGuns &&
+    hand !== undefined &&
+    isGun(hand) &&
+    !not?.includes(from as State["style"])
   );
 };
 /** Does a city have this? What nobody had built in the 1890s stands in the table of the rides. */
