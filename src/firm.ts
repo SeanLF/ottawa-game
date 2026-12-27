@@ -1,12 +1,13 @@
 import type { Outline } from "./around";
 import type { Raised } from "./raised";
 import { me } from "./core";
+import { spare } from "./detail/settings";
 import { modelled, type Shape } from "./modelled";
 import { tall } from "./solids";
 
 interface Model { file: string; mx: number; my: number; r: number; walls?: Outline[]; decks?: Raised[] }
 /** Models within so many metres become solid, before anybody flies there; a frame gives them so many milliseconds, and more when he is in the air right beside one. */
-const LOOKS = 400, SPENDS = 2, BESIDE = 60, HASTE = 5;
+const LOOKS = 400, LEAVES = 0.5, SPENDS = 2, BESIDE = 60, HASTE = 5;
 /** Gives each model that he comes near its roof and its walls in the air, once and one at a time. */
 export const firm = <M extends Model>(models: readonly M[], shape: (model: M) => Promise<Shape | null>, drawn: (model: M) => boolean) => {
   const waiting = new Set(models);
@@ -17,6 +18,8 @@ export const firm = <M extends Model>(models: readonly M[], shape: (model: M) =>
     return best;
   };
   return (ground: (x: number, y: number) => number | null): void => {
+    /** On the street the posts of around.ts hold him off. A phone has no time for roofs before he leaves the ground. */
+    if (spare && me.lift < LEAVES) return;
     if (work) {
       const { model, run } = work, since = performance.now(), most = me.lift > 3 && Math.hypot(model.mx - me.x, model.my - me.y) - model.r < BESIDE ? HASTE : SPENDS;
       let step = run.next();
