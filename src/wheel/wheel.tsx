@@ -108,17 +108,17 @@ export const Wheel = () => {
   if (!now) return null;
   const { says } = pages[now.page], slots = slotsOf(now.page), s = now.at === null ? null : slots[now.at], { size, far } = discs(slots.length);
   return (
-    <div role="menu" aria-label="Quick wheel" className="fixed inset-0 z-30 flex touch-none select-none [-webkit-touch-callout:none] cursor-none flex-col items-center justify-center gap-3 bg-black/30 text-foreground pt-[max(.75rem,env(safe-area-inset-top))] pr-[max(.75rem,var(--side-r))] pb-[max(.75rem,env(safe-area-inset-bottom))] pl-[max(.75rem,var(--side-l))] thumbs:low:flex-row backdrop-blur-md transition-opacity duration-120 starting:opacity-0" {...hears}
+    <div role="menu" aria-label="Quick wheel" className="fixed inset-0 z-30 flex touch-none select-none [-webkit-touch-callout:none] cursor-none flex-col items-center justify-center gap-3 bg-black/30 text-foreground pt-[max(.75rem,env(safe-area-inset-top))] pr-[max(.75rem,var(--side-r))] pb-[max(.75rem,env(safe-area-inset-bottom))] pl-[max(.75rem,var(--side-l))] low:flex-row backdrop-blur-md transition-opacity duration-120 starting:opacity-0" {...hears}
       onClick={(e) => { if (!finger) { wheel.take(); return; } const [x, y] = place([e.clientX, e.clientY]), off = Math.hypot(x, y) * ACROSS / 2; if (off < HUB - 12 && s) wheel.take(); else if (off < HUB - 12 || off > ACROSS / 2 + 12) wheel.shut(); else wheel.tapped(x, y); }}
       onWheel={(e) => { if (e.timeStamp - turned > REST && Math.abs(e.deltaY) > 2) { turned = e.timeStamp; wheel.turn(Math.sign(e.deltaY)); } }}>
-      <div className="flex max-w-full shrink-0 items-center gap-2">
+      <div className={cn("flex max-w-full shrink-0 items-center gap-2 low:flex-col", !finger && "low:w-36")}>
       {!finger && <Turn action={pad ? "wheel" : "lastpage"} on={!(pad && now.by === "wheel")} />}
-      <div className="max-w-full rounded-full thumbs:max-sm:rounded-3xl thumbs:low:rounded-[1.375rem] bg-card p-1 shadow-lift">
-      <ol className="flex gap-1 text-sm font-semibold thumbs:max-sm:grid thumbs:max-sm:grid-cols-3 thumbs:max-sm:text-center thumbs:low:flex-col">{pages.map((p, n) => open(n) && <li key={p.says} aria-current={n === now.page || undefined} onClick={finger ? (e) => { e.stopPropagation(); wheel.to(n); } : undefined} className={cn("rounded-full px-3.5 py-1.5 text-muted-foreground touch:py-2.5 thumbs:low:py-2 thumbs:low:text-center", n === now.page && "bg-foreground text-background")}>{p.says}</li>)}</ol>
+      <div className="max-w-full rounded-full thumbs:max-sm:rounded-3xl low:rounded-[1.375rem] bg-card p-1 shadow-lift">
+      <ol className="flex gap-1 text-sm font-semibold thumbs:max-sm:grid thumbs:max-sm:grid-cols-3 thumbs:max-sm:text-center low:flex-col low:gap-0.5 thumbs:low:gap-1">{pages.map((p, n) => open(n) && <li key={p.says} aria-current={n === now.page || undefined} onClick={finger ? (e) => { e.stopPropagation(); wheel.to(n); } : undefined} className={cn("rounded-full px-3.5 py-1.5 text-muted-foreground touch:py-2.5 low:py-1 low:text-center thumbs:low:py-2", n === now.page && "bg-foreground text-background")}>{p.says}</li>)}</ol>
       </div>
       {!finger && <Turn action="nextpage" on={pad ? now.by !== "moves" : now.by !== "arms"} />}
       </div>
-      <div ref={room} className="grid max-h-[29.75rem] min-h-0 w-full thumbs:low:self-stretch min-w-0 flex-1 place-items-center">
+      <div ref={room} className="grid max-h-[29.75rem] min-h-0 w-full low:self-stretch min-w-0 flex-1 place-items-center">
       <div style={{ width: rem(ACROSS * fit), height: rem(ACROSS * fit) }}><div className="origin-top-left" style={{ width: rem(ACROSS), transform: `scale(${fit})` }}>
       <div key={now.page} ref={round} className="relative shrink-0" style={{ width: rem(ACROSS), height: rem(ACROSS) }}>
         <div className="absolute inset-0 m-auto rounded-full bg-card shadow-lift" style={{ width: rem(HUB * 2), height: rem(HUB * 2) }} />
@@ -143,7 +143,7 @@ export const Wheel = () => {
       </div>
       {finger && <i aria-hidden className="hidden w-24 shrink-0 thumbs:low:block" />}
       {/** It stays only while the button is down, so it says what letting go does and needs no way out. */}
-      {!finger && <ul className="flex shrink-0 gap-5 rounded-full bg-card px-4 py-2 text-sm shadow-lift text-muted-foreground *:flex *:items-center *:gap-2">
+      {!finger && <ul className="flex shrink-0 gap-5 rounded-full bg-card px-4 py-2 text-sm shadow-lift text-muted-foreground *:flex *:items-center *:gap-2 low:w-36 low:flex-col low:gap-2.5 low:self-end low:rounded-3xl low:py-3 low:leading-4.5 low:text-balance">
         {pad && <li><Keys action="point" />Choose</li>}
         <li className={cn(s && "text-foreground")}><Keys action={now.by} />{s ? "Let go to take it" : "Let go to close"}</li>
         {!pad && s && <li><Kbd>1–8</Kbd>Assign shortcut</li>}
