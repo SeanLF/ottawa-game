@@ -70,9 +70,11 @@ const UP: Key = { action: "rise", says: "Up", symbol: "arrowshape.up.fill" }, DO
 const CROUCH: Key = { action: "crouch", says: "Crouch", symbol: "arrow.down.to.line" };
 const THROW: Key = { action: "throw", says: "Throw", symbol: "flame.fill", once: true };
 const HOP: Key = { action: "jump", says: "Jump", symbol: "arrowshape.up.fill", once: true };
+/** Nothing is fired with a finger. */
+const PEW: Key = { action: "fire", says: "Pew", symbol: "hand.tap" };
 /** The buttons of the moment, the most needed first, and no more than that. On foot a tap of "Fly" hops, as the space bar does, so a jump needs no button of its own. */
-const keysOf = (now: { ride: Ride; high: boolean; inside: boolean; armed: boolean; horn: boolean; calls: boolean; low: boolean }): Key[] => {
-  const use: Key = { action: "arms", says: "Use", symbol: "hand.tap", once: true, calls: now.calls }, fire = now.armed ? [FIRE] : [];
+const keysOf = (now: { ride: Ride; high: boolean; inside: boolean; armed: boolean; joke: boolean; horn: boolean; calls: boolean; low: boolean }): Key[] => {
+  const use: Key = { action: "arms", says: "Use", symbol: "hand.tap", once: true, calls: now.calls }, fire = now.armed ? [now.joke ? PEW : FIRE] : [];
   if (now.ride !== "walk") { const own = rows[now.ride]; const horn = now.horn ? [HORN] : []; return own.engine || own.motor ? [...fire, BRAKE, OFF, ...horn] : [...fire, ...horn, OFF, HOP]; }
   if (now.high) return [...fire, UP, DOWN, ...(now.calls ? [use] : [])];
   return [...fire, use, ...(now.inside ? [] : [FLY]), ...(now.armed ? [{ ...CROUCH, calls: now.low }] : [])];
@@ -85,7 +87,7 @@ export const Glass = () => {
   useFrame(() => { const high = sky.up || jet.now !== null, inside = me.indoors !== null, low = crouched().down; if (high !== air.high || inside !== air.inside || low !== air.low) setAir({ high, inside, low }); });
   if (device !== "touch" || rests) return null;
   const has = (action: string) => keys.some((c) => c.action === action), held = pictureOf(hand === "empty" ? slotsOf(0).find((s) => s.hand && s.hand !== "empty")?.id ?? "hands" : hand);
-  const [first, second, ...others] = keysOf({ ride, ...air, armed: has("fire"), horn: has("signal"), calls: told && notice.action === "arms" }), all = [first, second, others[0], undefined, others[1], has("throw") && lobs ? THROW : undefined];
+  const [first, second, ...others] = keysOf({ ride, ...air, armed: has("fire"), joke: hand === "fingergun", horn: has("signal"), calls: told && notice.action === "arms" }), all = [first, second, others[0], undefined, others[1], has("throw") && lobs ? THROW : undefined];
   return (
     <>
       <div className={cn("contents *:transition-opacity *:duration-500", idle && !all.some((key) => key?.calls) && "*:opacity-55")}>

@@ -138,7 +138,7 @@ export const Overlay = ({ world, chart, deeds }: { world: World; chart: MiniMap;
           <Keep><Life bare={bare} /></Keep>
           <Keep><Cash /></Keep>
           <Keep><MapCard chart={chart} north={deeds.north} /></Keep>
-          <div className={cn("pointer-events-none! absolute top-3.5 right-3.5 z-20 flex items-start gap-2 *:pointer-events-auto", large && "compact:right-15.5 compact:[&>div:not(:first-child)]:hidden")}>
+          <div className={cn("pointer-events-none! absolute top-3.5 right-3.5 z-20 flex items-start gap-2 *:pointer-events-auto", large && "compact:right-15.5 compact:[&>div:not(:first-child)]:hidden", finds && !pad && "touch:slim:[&>div:not(:first-child)]:hidden touch:low:[&>div:not(:first-child)]:hidden")}>
             <div aria-hidden={pad && !finds} className={kept(!pad || finds)}><Tip says="Search" action="search" side="bottom" off={finds}><div><Keep><Search world={world} visit={chart.visit} clear={() => deeds.sheet("none")} page={(to) => stands(deeds, to)} /></Keep></div></Tip><Sign action="search" off={off} className="left-4.5" /></div>
             <div inert={pad} className={cn(kept(!pad), "thumbs:max-lg:hidden")}><Keep><Tell /></Keep></div>
             <div inert={pad && sheet !== "world"} className={kept(!pad || sheet === "world")}><Tip says="World" action="world" side="bottom"><Button ref={sun} variant="pill" size="round" aria-label="World" aria-expanded={useView("sheet") === "world"} onClick={() => deeds.sheet(see("sheet") === "world" ? "none" : "world")}><Sf name="sun.max" /></Button></Tip></div>

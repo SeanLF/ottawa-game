@@ -28,7 +28,7 @@ const Choose = ({ anchor }: { anchor: React.RefObject<HTMLElement | null> }) => 
   const inside = useRef<HTMLDivElement>(null);
   useThumbs({ page: "player", inside, leads: "tiles", turn: still });
   return (
-    <PopoverContent anchor={anchor} side="top" align="start" sideOffset={8} initialFocus={() => inside.current ?? false} aria-label="Music" onKeyDown={(e) => { const way = wayOf(e.nativeEvent); if (way && inside.current) { e.preventDefault(); rove(inside.current, way); } }} className="max-h-[min(60dvh,var(--available-height))] w-88 max-w-[calc(100vw-1.75rem)] overflow-hidden p-0">
+    <PopoverContent anchor={anchor} side="top" align="start" sideOffset={8} initialFocus={() => inside.current ?? false} aria-label="Music" onKeyDown={(e) => { const way = wayOf(e.nativeEvent); if (way && inside.current) { e.preventDefault(); rove(inside.current, way); } }} className="max-h-[min(60dvh,var(--available-height))] w-88 max-w-(--across) overflow-hidden p-0 touch:w-108 touch:low:max-h-(--available-height) touch:low:w-184">
       <Music inside={inside} />
     </PopoverContent>
   );

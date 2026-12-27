@@ -90,6 +90,8 @@
   &[data-island="left"] { --side-r: min(env(safe-area-inset-right), 1.25rem); }
   &[data-island="right"] { --side-l: min(env(safe-area-inset-left), 1.25rem); }
   --wide: calc(100vw - 28px - var(--side-l) - var(--side-r));
+  /** What a panel may take of a small screen, between the notch and the other side. */
+  --across: calc(100vw - 1.75rem - max(0px, var(--side-l) - .875rem) - max(0px, var(--side-r) - .875rem));
   --tall: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
   --foot: 2rem;
   /* The room under the small map while his health stands there. */

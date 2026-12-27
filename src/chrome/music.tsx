@@ -56,10 +56,10 @@ export const Music = ({ inside, className }: { inside: Inside; className?: strin
   useEffect(() => { listening(true); return () => listening(false); }, []);
   const songs = seen === "favourites" ? loved.flatMap((id) => byId.get(id) ?? []) : lists[seen === "fits" ? style : seen], live = station === "live";
   const picture = (of: Station): string | undefined => (of === "favourites" ? undefined : sceneOf(cityOf(of === "fits" || of === "live" ? style : of)));
-  const column = (mine: typeof view): string => cn("min-w-0", view !== mine && "hidden @min-[40rem]:block");
+  const column = (mine: typeof view): string => cn("min-w-0", view !== mine && "hidden @min-[34rem]:block");
   return (
     <div className={cn("@container flex min-h-0 flex-col overflow-hidden bg-popover", className)}>
-      <header className="grid shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 py-2 pr-2 pl-4">
+      <header className="grid shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 py-2 pr-2 pl-4 @min-[34rem]:grid-cols-[minmax(0,1fr)_auto_auto]">
         <div className="min-w-0">
           <p role="status" className="truncate text-[.9375rem] leading-5 font-semibold">{song?.title ?? (on ? "Tuning in" : "Music off")}</p>
           <p className="truncate text-xs leading-4 text-muted-foreground">{song?.author ?? NAMES[station]}</p>
@@ -69,14 +69,14 @@ export const Music = ({ inside, className }: { inside: Inside; className?: strin
           <Round says={on ? "Pause" : "Play"} symbol={on ? "pause.fill" : "play.fill"} run={radio.quiet} />
           <Round says={live ? "Next station" : "Next song"} symbol={live ? "chevron.right" : "forward.fill"} run={radio.next} />
         </div>
-        <ToggleGroup value={[view]} onValueChange={(v) => { if (!v[0]) return; turn(v[0] as typeof view); inside.current?.scrollTo(0, 0); }} className="-ml-2 w-fit @min-[40rem]:invisible">
+        <ToggleGroup value={[view]} onValueChange={(v) => { if (!v[0]) return; turn(v[0] as typeof view); inside.current?.scrollTo(0, 0); }} className="-ml-2 w-fit @min-[34rem]:hidden">
           <ToggleGroupItem value="songs" className="h-8 px-3 touch:h-11">Songs</ToggleGroupItem>
           <ToggleGroupItem value="stations" className="h-8 px-3 touch:h-11">Stations</ToggleGroupItem>
         </ToggleGroup>
         <label className="flex w-33 items-center gap-2 pr-3 pl-3"><Sf name="speaker.wave.2.fill" className="size-4.5 shrink-0 text-muted-foreground" /><Slider aria-label="Music volume" min={0} max={100} step={5} value={[Math.round(volume * 100)]} onValueChange={(v) => { ease.set({ music: (Array.isArray(v) ? v[0] : v) / 100 }); }} className="flex-1" /></label>
       </header>
       <div ref={inside} tabIndex={-1} className="scrolls min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pb-2 outline-none">
-      <div className="grid gap-4 pt-1 @min-[40rem]:grid-cols-[17rem_minmax(0,1fr)]">
+      <div className="grid gap-4 pt-1 @min-[34rem]:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] @min-[60rem]:grid-cols-[22rem_minmax(0,1fr)]">
         <nav aria-label="Stations" className={column("stations")}>
           <h3 className="px-2 pt-2 pb-1 text-sm font-semibold text-muted-foreground">Live radio</h3>
           {onAir.map(({ id, name, says }) => <Row key={id} at={live && (tuning ?? song?.id) === id} playing={song?.list === "live" && song.id === id && on && !dead.includes(id)} art={<Frequency name={name} className="size-10 text-[.8125rem]" />} title={called(name)} line={tuning === id ? "Tuning in" : dead.includes(id) ? "No answer" : says} run={() => radio.tune(id)} />)}

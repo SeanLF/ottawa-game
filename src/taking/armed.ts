@@ -52,7 +52,7 @@ export const armed = (crowd: Folk, view: Site["view"], law: { /** The same for t
   /** Indoors a weapon stays away in a quiet place, and always for a child. Outside it does where peace.json says so. */
   const hushed = (): boolean => mine() === "fingergun" ? noJoke(me) || (room !== null && !inner) : (room !== null ? young() || !inner || inner.quiet(room) : atPeace(me));
   /** Whatever he holds goes back into his belt, and he is told why. */
-  const refuses = (): void => { hand(false); lowers = -9; note({ symbol: "", says: refusal(room && !noJoke(me) ? "inside" : peaceAt(me) ?? "inside") }, REFUSES); };
+  const refuses = (): void => { hand(false); lowers = -9; note({ symbol: "", says: refusal(mine() === "fingergun" && noJoke(me) ? "joke" : room && !noJoke(me) ? "inside" : peaceAt(me) ?? "inside") }, REFUSES); };
   /** Whom a hard blow threw, and how fast he still slides. */
   const flung = new Map<Person, { vx: number; vy: number; up: number; since: number }>(), highOf = (p: Person): number => { const f = flung.get(p), t = f ? uni.uT.value - f.since : 0; return f ? Math.max(0, f.up * t - 4.9 * t * t) : 0; };
   const out = (): boolean => { const id = see("hand"); if (isArm(id)) last = id; return isArm(id); }, /** What he had last, or what this city has instead of it. */ mine = (): ArmId => (out() ? last : armOf(last, world.get().style, "none", chosen().age)), hand = (on: boolean): void => { if (on !== out()) show("hand", on ? mine() : "empty"); };

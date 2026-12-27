@@ -177,7 +177,7 @@ const Inside = ({ tab, inside, deeds }: { tab: Tab; inside: Inside; deeds: Deeds
           {TABS.map((one) => <TabsTrigger key={one} value={one} aria-label={NAMES[one].says} className="h-10! flex-none scroll-mx-10 gap-2 rounded-full px-4 text-[.9375rem] font-semibold relative z-1 bg-transparent! after:hidden data-active:text-foreground! max-wide:px-3"><Sf name={one === "help" && device === "pad" ? logos[family] : NAMES[one].symbol} className={"size-4.5 wide:hidden"} /><span className={cn(one !== tab && "max-wide:hidden")}>{NAMES[one].says}</span></TabsTrigger>)}
         </TabsList>
         <span className="contents max-lg:hidden low:hidden"><Hint action="nexttab" /></span>
-        <span className="flex-1" />
+        <span className="flex-1 low:hidden" />
         <Palette go={(to) => stands(deeds, to)} />
         <Balance />
         <Button variant="ghost" aria-label="Close" onClick={() => deeds.sheet("none")} className="size-10 rounded-full bg-muted"><Sf name="xmark" className="size-5" /></Button>
