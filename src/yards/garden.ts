@@ -5,9 +5,9 @@ import { MARGIN, UNIT, WORDS } from "../far/pieces.ts";
 export interface Home { x: number; y: number; long: number; wide: number; turn: number; seed: number }
 export interface Drive { x: number; y: number; ux: number; uy: number; long: number; wide: number }
 export interface Car { x: number; y: number; face: number; seed: number }
-export interface Bush { kind: "shrub" | "lilac" | "mound" | "bloom" | "cedar" | "plume"; x: number; y: number; high: number; wide: number; deep?: number; turn?: number; only?: "solarpunk" | "today" }
-export interface Seat { name: string; x: number; y: number; face: number; seed: number }
-export interface Sapling { name: string; x: number; y: number; high: number; wide: number; dream: boolean }
+interface Bush { kind: "shrub" | "lilac" | "mound" | "bloom" | "cedar" | "plume"; x: number; y: number; high: number; wide: number; deep?: number; turn?: number; only?: "solarpunk" | "today" }
+interface Seat { name: string; x: number; y: number; face: number; seed: number }
+interface Sapling { name: string; x: number; y: number; high: number; wide: number; dream: boolean }
 export interface Garden { cars: Car[]; bushes: Bush[]; seats: Seat[]; trees: Sapling[] }
 /** A street, path or driveway: from end to end, and half its width. */
 export interface Way { ax: number; ay: number; bx: number; by: number; half: number }

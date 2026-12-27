@@ -33,7 +33,7 @@ export const bodyOf = ({ x, y, face, vx, vy, front, rear, wide }: Spot & { face:
 /** Where the skin of a car is touched: `n` is the way out of it, `at` how far ahead of its middle. */
 export const spotOf = ({ x, y, dx, dy, front, rear, wide }: Hull, n: Spot & { at: number }): Spot => { const on = Math.max(rear, Math.min(front, n.at)), aside = (n.y * dx - n.x * dy) * (wide / 2); return { x: x + dx * on - dy * aside, y: y + dy * on + dx * aside }; };
 /** Whether a blow is worth tearing a car off its way. */
-export const isMoved = ({ vx, vy, spin }: Change, { long }: Pick<Clashing, "long">): boolean => Math.hypot(vx, vy) + Math.abs(spin) * long * 0.25 > moves;
+const isMoved = ({ vx, vy, spin }: Change, { long }: Pick<Clashing, "long">): boolean => Math.hypot(vx, vy) + Math.abs(spin) * long * 0.25 > moves;
 /** Cars that a crash has torn off their way. Each slides in the physics; this keeps who they are, and passes blows on from one to the next. */
 export const crashing = (site: Site) => {
   const loose = new Map<object, Loose>();

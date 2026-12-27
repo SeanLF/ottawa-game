@@ -54,7 +54,7 @@ vec3 beaten(vec3 p, vec3 rest, vec3 n, bool curls) {
 }`;
 export const dark = () => new THREE.ShadowMaterial({ color: 0x0b1420, opacity: 0.42, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8, stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc, stencilZPass: THREE.ReplaceStencilOp });
 const clean = "#include <color_fragment>\nploughed = 1.0;";
-export const laid = "vec4 there = modelMatrix * vec4(transformed, 1.0); float up = max(0.0, there.y - uFloor); there.xz -= uSun.xz / uSun.y * up; there.y = uFloor + 0.035; transformed = (inverse(modelMatrix) * there).xyz;";
+const laid = "vec4 there = modelMatrix * vec4(transformed, 1.0); float up = max(0.0, there.y - uFloor); there.xz -= uSun.xz / uSun.y * up; there.y = uFloor + 0.035; transformed = (inverse(modelMatrix) * there).xyz;";
 export const dress = <M extends THREE.Material>(material: M, flat: boolean, more: Record<string, THREE.IUniform>, posed: boolean, head: Head | null = null, fine = false): M => {
   if (fine) material.defines = { ...material.defines, FINE: "" };
   const cut = more.uCut as THREE.IUniform<number> | undefined;

@@ -14,7 +14,7 @@ export const under = (rows: Float32Array, index: Float32Array) => (x: number, y:
   }
   return null;
 };
-export const frontOf = ({ kind, nodes }: Run): ((s: number) => number) | null => {
+const frontOf = ({ kind, nodes }: Run): ((s: number) => number) | null => {
   if (kind === "steps") { const mid = nodes[nodes.length >> 1], { tread, step } = rules.steps, off = rules.wall.lip + step + treads(mid.top - mid.level).length * tread; return () => off; }
   if (kind === "reeds") { const wide = taperOf(nodes); return (s) => rules.shallow.reeds * wide(s); }
   return null;

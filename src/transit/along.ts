@@ -32,7 +32,7 @@ export const besides = ({ x, y, dx, dy, front, rear }: { x: number; y: number; d
   return off > NEXT && off < away && along > rear - ENDS && along < front + ENDS;
 };
 /** The door nearest to somebody who waits there. */
-export const doorBy = ({ parts, part, side }: Pick<Carrier, "parts" | "part" | "side">, x: number, y: number): { k: number; door: number } | null => {
+const doorBy = ({ parts, part, side }: Pick<Carrier, "parts" | "part" | "side">, x: number, y: number): { k: number; door: number } | null => {
   let best: { k: number; door: number } | null = null, least = Infinity;
   parts.forEach(({ section }, k) => {
     const c = part(k);

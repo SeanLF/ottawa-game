@@ -58,4 +58,4 @@ export const rig = (camera: THREE.PerspectiveCamera) => {
   };
   return { step, jump: () => { jumped = true; }, away: () => off.length() * pull, swung: () => goes !== 0 || swing !== 0, still: () => t >= 1, clear: () => smooth(thin) * shots.clear.wide };
 };
-export type Rig = ReturnType<typeof rig>;
+type Rig = ReturnType<typeof rig>;

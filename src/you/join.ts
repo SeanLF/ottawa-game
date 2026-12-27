@@ -6,13 +6,13 @@ import rows from "./parts.json" with { type: "json" };
 /** A piece of him as plain numbers: metres, the place on his sheet, four bones a corner and their shares. `to` is what a corner goes by: for eyes and mouth a spot of the face, for the neck how far down it is. */
 export interface Shape { at: Float32Array; up: Float32Array; uv: Float32Array; joints: Float32Array; shares: Float32Array; index: ArrayLike<number>; to?: Float32Array; garb?: Float32Array; puff?: Float32Array }
 /** Against the middle of all heads of that body: where each spot of the skin lies and which way it looks, on a grid over the picture of a head. */
-export interface Lie { at: Float32Array; way: Float32Array }
-export const PIECES = ["hair", "loose", "neck", "top", "arms", "trousers"] as const;
+interface Lie { at: Float32Array; way: Float32Array }
+const PIECES = ["hair", "loose", "neck", "top", "arms", "trousers"] as const;
 export type Person = Record<(typeof PIECES)[number], Shape> & { strands?: Shape; legs?: Shape; /** Her dress as it is under her own scarf, which hides its shoulders. */ open?: Shape; /** The back of the neck under long hair, which another has lent. */ nape?: Shape; map: Lie };
 export interface Parts { face: Person; hair: Person; top: Person; trousers: Person }
 
 const { head: HEAD, neck: NECK } = rows.cells, [HIGH, LOW] = rows.neck, GRID = rows.grid, AROUND = 40, STEP = 0.015, MIDDLE = 0.015, INSIDE = 0.007, TURN = Math.PI * 2, /** Left of this in the picture of a head are gums, teeth and tongue; in metres, how far back they go. */ MOUTH = 0.19, DEEP = 0.005;
-export const smooth = (a: number, b: number, v: number): number => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+const smooth = (a: number, b: number, v: number): number => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 /** Further out than this are arms. */
 export const WIDE = 0.26;
 /** Below this no neck reaches on its strip of the sheet: that rim is dark, for his glasses. */
@@ -134,7 +134,7 @@ export const bridgeOf = ({ map }: Person): readonly number[] => read(map.at, 0.5
 /** Cloth where others have loose hair, see clothes.ts. */
 const fringe = (s: Shape): Shape => ({ ...s, garb: new Float32Array(s.at.length / 3).fill(-1) });
 /** Head and neck, whatever he wears. */
-export const headed = ({ face, hair, top }: Parts, covered: Coat["covered"] = null): Shape[] => there([...masked(hair, face), hair.strands && covered ? fringe(hair.strands) : hair.strands, hair.nape, collared(top, hair)]);
+const headed = ({ face, hair, top }: Parts, covered: Coat["covered"] = null): Shape[] => there([...masked(hair, face), hair.strands && covered ? fringe(hair.strands) : hair.strands, hair.nape, collared(top, hair)]);
 /** How far the cloth of a scarf stays off what it lies on, and how thick that can be. */
 const OFF = 0.007, THICK = 0.1, /** Into how many parts an edge of it is cut to look for them. */ SPOTS = 3, /** How far around a spot the cloth goes with it. */ WITH = 0.025, /** The inner side of a fold stays so much behind the outer one. */ LINED = 0.003;
 /** A scarf over clothes that it was not made for: wherever they come through it is lifted the way that it looks itself, and what is next to it goes along, or there would be dents. Eyes and mouth, which come in the same piece, stay. The fringe is `led` by the scarf. */

@@ -10,7 +10,7 @@ type Luck = () => number;
 export interface Tree { x: number; y: number; r: number }
 /** `trees` gives the trunks near a place, `stem` how one of them bends, when that is known. */
 export interface Woods { fits: (x: number, y: number) => boolean; height: (x: number, y: number) => number | null; trees: (x: number, y: number, room: number) => readonly Tree[]; stem?: (tree: Tree) => Stem | null }
-export type Does = "hop" | "dig" | "sit" | "flee" | "up" | "tree" | "down";
+type Does = "hop" | "dig" | "sit" | "flee" | "up" | "tree" | "down";
 /** `side`: where on the trunk it is. `high`: how far up. */
 export interface Squirrel extends Shown { tail: Held["tail"]; does: Does; until: number; goal: Pair; v: number; tree: Tree | null; stem: Stem | null; side: number; high: number; top: number; foot: number; still: number }
 export const habits = { ...table.squirrels, looks: table.squirrels.looks as unknown as readonly Look[] };
@@ -38,7 +38,7 @@ export const refuge = (trees: readonly Tree[], s: Pick<Squirrel, "x" | "y">, him
   return best;
 };
 /** Whether it still trusts him: a runner frightens it from farther off. */
-export const scared = ({ shy }: Habits, him: Him, far: number): boolean => him.lift < shy.lift && far < (him.speed > shy.runs || (him.rides && him.speed > 1) ? shy.flees : shy.walks);
+const scared = ({ shy }: Habits, him: Him, far: number): boolean => him.lift < shy.lift && far < (him.speed > shy.runs || (him.rides && him.speed > 1) ? shy.flees : shy.walks);
 
 /** Up the trunk on the far side from him, a while up there, and down again head first. */
 const climbs = (h: Habits, s: Squirrel, tree: Tree, dt: number, t: number, him: Him, far: number, luck: Luck): void => {

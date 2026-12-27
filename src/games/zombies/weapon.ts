@@ -85,4 +85,4 @@ const burst = (): THREE.DataTexture => {
   }
   return Object.assign(new THREE.DataTexture(data, N, N), { colorSpace: THREE.SRGBColorSpace, magFilter: THREE.LinearFilter, minFilter: THREE.LinearFilter, needsUpdate: true });
 };
-export type Weapon = Awaited<ReturnType<typeof weapon>>;
+type Weapon = Awaited<ReturnType<typeof weapon>>;

@@ -54,7 +54,7 @@ const readable = (all: Record<string, unknown>, names: readonly string[], drop: 
 }));
 const cleanSave = <T extends Pick<Save, "kept">>(one: T, drop: () => void): T => ({ ...one, kept: readable(one.kept, Object.keys(one.kept), drop) });
 /** Unknown names never cross the boundary, including inside saved games. */
-export const validated = (value: unknown): Game => {
+const validated = (value: unknown): Game => {
   const got = document.parse(value);
   let lost = got.lost;
   const drop = (): void => { lost = true; };

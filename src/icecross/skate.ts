@@ -6,7 +6,7 @@ export interface Racer { s: number; d: number; v: number; w: number; high: numbe
 /** What he wants: `side` is 1 to the right. */
 export interface Asks { go: number; brake: number; side: number; low: boolean; hop: boolean }
 export type Felt = "board" | "falls" | "lands" | null;
-export const G = 9.81;
+const G = 9.81;
 export const racer = (s: number, d: number, v = 0): Racer => ({ s, d, v, w: 0, high: 0, up: 0, lies: 0, beat: 0, low: 0 });
 const clamp = (v: number, most: number): number => Math.max(-most, Math.min(most, v));
 /** One moment on the track, for him and for the others alike. Gravity pulls him down the way and off the banks, a bend carries him outwards as far as his edges do not hold, and a crest that falls away faster than he does lets him fly. */

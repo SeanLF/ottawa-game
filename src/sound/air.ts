@@ -27,7 +27,7 @@ export const closest = <T extends { at: Spot }>(all: readonly T[], x: number, y:
   return { one, far };
 };
 /** Between 0.3 and 1, never twice the same way. */
-export const gusts = (t: number): number => 0.65 + 0.2 * Math.sin(t * 0.37) + 0.15 * Math.sin(t * 0.91 + 1.3 * Math.sin(t * 0.13));
+const gusts = (t: number): number => 0.65 + 0.2 * Math.sin(t * 0.37) + 0.15 * Math.sin(t * 0.91 + 1.3 * Math.sin(t * 0.13));
 /** The chance that a bird calls in `dt` seconds: twice as often in the first two hours of its day, seldom in the rain. */
 export const calls = ({ months, hours, every }: { months: readonly number[]; hours: Spot; every: number }, { hour, month, rain }: Pick<Here, "hour" | "month" | "rain">, dt: number): number =>
   (months.includes(month) ? (dt / every) * during(hour, hours) * (during(hour, [hours[0], hours[0] + 2]) ? 2 : 1) * (1 - 0.85 * Math.min(1, rain)) : 0);

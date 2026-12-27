@@ -3,7 +3,7 @@ import type { Does } from "./rule.ts";
 /** How something lies `t` seconds after the blow: `lean` in radians away from the blow, `slid` in metres that way, `turned` round itself. */
 export interface Lying { lean: number; slid: number; turned: number }
 const FLAT: Record<Does, number> = { bends: 1.18, falls: 1.53, breaks: 1.5 }, SLIDES: Record<Does, number> = { bends: 0, falls: 0.16, breaks: 0.34 }, FAR = 7, SLOW = 1.05, QUICK = 0.32, HOPS = 0.1, SPREAD = 0.7, SPINS = 1.6;
-export const lasts = (speed: number): number => Math.max(QUICK, SLOW - speed * 0.036);
+const lasts = (speed: number): number => Math.max(QUICK, SLOW - speed * 0.036);
 /** The whole of it, with its bounce, is over after this many seconds. */
 export const rests = (speed: number): number => lasts(speed) * 2.4;
 /** `part` counts the pieces of what breaks: each goes its own way a little. */

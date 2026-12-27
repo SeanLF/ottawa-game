@@ -20,7 +20,7 @@ const round = ({ x, y, face }: Stands, fore: number, aft: number, left: number, 
 /** The deck of each kind of boat over its keel, how deep it floats, and where on its length the plank to the wharf lies. */
 export const HULLS = { barge: { deck: 2.25, draught: 1.4, rim: 2.53, plank: -6.8, long: 26, wide: 5.8, fore: 10.6, aft: 11.8 }, steamer: { deck: 2.15, draught: 1.35, rim: 2.44, plank: 8.6, long: 28, wide: 5.6, fore: 11, aft: 12 } } as const;
 const HOLD = [-3.6, 0.5, 4.6, 8.7], CABIN = [-11.6, -8], HOUSE = [-10, 7], RAMP = 0.6;
-export type Load = "lumber" | "coal" | "cord";
+type Load = "lumber" | "coal" | "cord";
 export interface Boat extends Stands { kind: keyof typeof HULLS; load?: Load }
 /** The boats that lie at the wharves. `z` is the keel. */
 export const moored: readonly Boat[] = boats.map(({ kind, side, at: s, out, load }) => { const one = kind as Boat["kind"]; return { ...stands([side, s, out]), z: LEVEL - HULLS[one].draught, kind: one, load: load as Load | undefined }; });

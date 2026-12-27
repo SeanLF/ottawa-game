@@ -6,8 +6,8 @@ const much = z.number().positive();
 export const hunter = z.strictObject({ why: z.string(), leaves: much.int(), begins: much, from: much, again: much, speed: much, pulls: much, climbs: much, yaw: much, ring: much, round: much, low: much, high: much, breathes: much, over: much, eyes: much, keeps: much, step: much, hits: much.int(), lands: z.tuple([much, much]), stays: much, gone: much, grave: much.min(70) }).refine((h) => h.low < h.high, "it circles between low and high").parse(raw);
 interface Spot { x: number; y: number }
 /** `comes` and `circles` while it is after him, `home` when nobody needs it any more, `hurt` from the last hit until it stands on the ground. */
-export type Does = "comes" | "circles" | "home" | "hurt" | "landed";
-export interface Heli extends Spot { z: number; vx: number; vy: number; up: number; face: number; does: Does; since: number; hits: number; /** When it last saw him, and where. */ saw: number; last: Spot; /** Where it lands. */ pad: Spot | null }
+type Does = "comes" | "circles" | "home" | "hurt" | "landed";
+interface Heli extends Spot { z: number; vx: number; vy: number; up: number; face: number; does: Does; since: number; hits: number; /** When it last saw him, and where. */ saw: number; last: Spot; /** Where it lands. */ pad: Spot | null }
 /** `since`: from when on he has had enough leaves; `next`: before that no other one comes. */
 export interface Hunt { since: number | null; next: number; heli: Heli | null }
 export const NONE: Hunt = { since: null, next: -Infinity, heli: null };
@@ -20,9 +20,9 @@ export const clear = (h: Spot & { z: number }, him: Spot & { z: number }, top: C
   for (let k = 1; k < n; k += 1) { const s = k / n; if (far * s > NEAR / 2 && top(him.x + (h.x - him.x) * s, him.y + (h.y - him.y) * s) > him.z + TALL + (h.z - him.z - TALL) * s) return false; }
   return true;
 };
-export const sees = (h: Heli, him: Him, { top }: City): boolean => !him.covered && Math.hypot(h.x - him.x, h.y - him.y, h.z - him.z) < hunter.eyes * him.seen && clear(h, him, top);
+const sees = (h: Heli, him: Him, { top }: City): boolean => !him.covered && Math.hypot(h.x - him.x, h.y - him.y, h.z - him.z) < hunter.eyes * him.seen && clear(h, him, top);
 /** A place to land on the side away from him, the nearest first. */
-export const pad = (h: Spot, him: Spot, open: City["open"]): Spot | null => {
+const pad = (h: Spot, him: Spot, open: City["open"]): Spot | null => {
   const way = Math.atan2(h.y - him.y, h.x - him.x), [from, to] = hunter.lands;
   for (let far = from; far <= to; far += 30) for (const off of [0, 0.35, -0.35, 0.7, -0.7, 1.1, -1.1]) {
     const x = him.x + Math.cos(way + off) * far, y = him.y + Math.sin(way + off) * far;

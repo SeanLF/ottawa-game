@@ -8,7 +8,7 @@ export interface Thing { name: string; x: number; y: number; cell: string; spots
 /** One drawn part of it, taken out of its group. */
 export interface Taken { shape: string; place: Float32Array; tone: Float32Array; back: () => void }
 /** Written into the last number of its tone: its glass is out and its lamp is dark. src/furniture/look.ts reads it. */
-export const BARE = -1;
+const BARE = -1;
 const SAME = 0.004, AWAY = 1e7;
 /** The two ends of a piece of fence on the map. */
 export const spanOf = ({ x, y, turn, long }: Pick<Part, "x" | "y" | "turn" | "long">): readonly [Point, Point] => { const dx = Math.cos(turn) * long * PANEL / 2, dy = Math.sin(turn) * long * PANEL / 2; return [[x - dx, y - dy], [x + dx, y + dy]]; };

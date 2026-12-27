@@ -1,7 +1,7 @@
 import type { Side } from "./gait.ts";
 
 /** One turn on the spot: `t` from 0 to 1, where his feet pointed when it began and how far they go, to the left above 0. */
-export interface Turn { side: Side; t: number; from: number; by: number }
+interface Turn { side: Side; t: number; from: number; by: number }
 export interface Feet { faces: number; turn: Turn | null }
 /** How far aside he looks, in radians, before he takes a step, and how far his feet may be left behind at all. */
 export interface Loose { over: number; most: number }

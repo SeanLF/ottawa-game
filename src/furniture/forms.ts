@@ -6,7 +6,7 @@ export type Spot = readonly [x: number, y: number];
 export type Bead = readonly [x: number, y: number, z: number, r: number];
 export const PAINT = 0, WOOD = 1, CLOTH = 3, GLOW = 6, PRINT = 11, /** Lit softly at night, like the face of a sign. */ LIT = 14, CREASE = 0.6;
 const hue = new Color(), THIN = 0.012;
-export const inked = (code: string, look: number): number[] => { const { r, g, b } = hue.set(code).convertLinearToSRGB(); return [r, g, b, (look * 16 + 8) / 255]; };
+const inked = (code: string, look: number): number[] => { const { r, g, b } = hue.set(code).convertLinearToSRGB(); return [r, g, b, (look * 16 + 8) / 255]; };
 export const outline = (rim: readonly Spot[], ...holes: (readonly Spot[])[]): Outline => {
   const own = new Outline(), draw = <T extends Path>(path: T, spots: readonly Spot[]): T => { spots.forEach(([x, y], k) => (k ? path.lineTo(x, y) : path.moveTo(x, y))); path.closePath(); return path; };
   draw(own, rim);

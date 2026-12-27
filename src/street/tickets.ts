@@ -3,7 +3,7 @@ import raw from "./manners.json" with { type: "json" };
 /** What a patrol car stops him for. The rest of the street only honks. */
 export type Offence = keyof typeof raw.tickets.kinds;
 export const { kinds: offences, ...stopping } = raw.tickets;
-export interface Street { lanes: readonly [forth: number, back: number]; wide: number; rank: number; /** 2: a track for bicycles. */ bike: number }
+interface Street { lanes: readonly [forth: number, back: number]; wide: number; rank: number; /** 2: a track for bicycles. */ bike: number }
 /** Where he is on a street: metres to the right of its middle, and which way he goes along it: 1, -1, or 0 across. */
 export interface On { street: Street; right: number; goes: 1 | -1 | 0; /** Metres to a stop sign that is meant for him, null without one. */ sign: number | null }
 const { over, beside } = raw.tickets;
@@ -13,7 +13,7 @@ export const against = ({ street: { lanes: [forth, back], wide, rank }, right, g
   const half = (forth + back) * wide / 2, theirs = goes > 0 ? back : forth, side = right * goes;
   return side > -half - beside && side < half + beside && side < theirs * wide - half - (theirs === forth + back ? -2 * half - beside : over);
 };
-export const onTrack = ({ street, right }: On): boolean => street.bike === 2 && Math.abs(right) < street.wide * Math.max(1, street.lanes[0] + street.lanes[1]) / 2;
+const onTrack = ({ street, right }: On): boolean => street.bike === 2 && Math.abs(right) < street.wide * Math.max(1, street.lanes[0] + street.lanes[1]) / 2;
 /** The street that holds him: a track for bicycles only where no lane for cars is under him. */
 export const holding = (all: readonly On[]): On | null => {
   const inside = all.filter(({ street: { lanes, wide, rank }, right }) => rank >= 0 && Math.abs(right) < (lanes[0] + lanes[1]) * wide / 2);

@@ -9,7 +9,7 @@ import { BED, lines as tracks } from "./railway.ts";
 import { alongside, SLANT } from "./yard.ts";
 
 /** A piece of street of 1893 with the name it had: half its width, and its line. */
-export interface Street { name: string; half: number; line: number[] }
+interface Street { name: string; half: number; line: number[] }
 /** Two ends and half the width. */
 export type Strip = readonly [ax: number, ay: number, bx: number, by: number, half: number];
 type Test = (x: number, y: number, dx: number, dy: number) => Found | null;

@@ -237,4 +237,4 @@ export const loading = (site: Site) => {
     },
   };
 };
-export type Loading = ReturnType<typeof loading>;
+type Loading = ReturnType<typeof loading>;

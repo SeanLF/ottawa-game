@@ -4,7 +4,7 @@ import type { Point } from "./plan.ts";
 import raw from "./sights.json" with { type: "json" };
 
 type Window = Blueprint["windows"][number];
-export type Side = Window["side"];
+type Side = Window["side"];
 export interface Sight { en: string; fr: string; at: Point }
 /** A small plate under a window: how far along the wall its middle is, in the frame of the house. */
 export interface Plate { en: string; fr: string; side: Side; along: number }

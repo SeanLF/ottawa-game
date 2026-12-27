@@ -19,7 +19,7 @@ export const isTorn = (does: Does, speed: number): boolean => does !== "bends" |
 /** How fast a thing leaves whoever drives into it: something light a little faster than him, something as heavy as he is at half his speed. */
 export const leavesAt = (speed: number, heavy: number, kilo: number): number => speed * (Number.isFinite(heavy) ? Math.min(springs, (2 * heavy) / (heavy + kilo) * springs / 2 + (springs - 1) / 2) : 1);
 /** How fast a push high up has to be to tip something `tall` over an edge that is `half` its width away. */
-export const tipsAt = (tall: number, half: number): number => { const rise = Math.hypot(half, tall / 2) - tall / 2, turns = (4 * half * half + tall * tall) / 12, arm = tall * (leans - 0.5); return (Math.sqrt((2 * GRAVITY * rise) / turns) * (turns + arm * arm)) / arm; };
+const tipsAt = (tall: number, half: number): number => { const rise = Math.hypot(half, tall / 2) - tall / 2, turns = (4 * half * half + tall * tall) / 12, arm = tall * (leans - 0.5); return (Math.sqrt((2 * GRAVITY * rise) / turns) * (turns + arm * arm)) / arm; };
 /** Whether a flying thing brings down one that stands: its energy in kilojoules against what that one holds. */
 export const fellsToo = (kilo: number, speed: number, holds: number): boolean => (kilo * speed * speed * topples) / 2000 > holds;
 interface Cut { at: Vector3; boxes: { at: Vector3; half: [number, number, number]; turn: [number, number, number, number]; room: number }[]; room: number }

@@ -11,7 +11,7 @@ import { begun, type Chase, type City, type Him, pursued, type Rules, rules } fr
 import { follows, type Looks, NONE, notices, pace, type Search } from "./search.ts";
 
 /** A town for the tests: straight streets of two lanes, 90 by 120 metres apart, with houses from the sidewalk on. */
-export const TOWN = { wide: 90, long: 120, many: 14, half: 8 };
+const TOWN = { wide: 90, long: 120, many: 14, half: 8 };
 export const town = () => {
   const { wide, long, many } = TOWN, id = (i: number, j: number) => j * (many + 1) + i, ways: number[][] = [];
   for (let j = 0; j <= many; j += 1) for (let i = 0; i <= many; i += 1) {

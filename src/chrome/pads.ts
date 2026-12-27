@@ -9,7 +9,7 @@ export interface Part { /** The outline, x and y in turn, in the units of the pi
 export const RISE = 40;
 const same: Partial<Record<PadKey, PadKey>> = { Gamepad_LeftTriggerAxis: "Gamepad_LeftShoulder", Gamepad_RightTriggerAxis: "Gamepad_RightShoulder", Gamepad_LeftThumbstick: "Gamepad_Left2D", Gamepad_RightThumbstick: "Gamepad_Right2D" };
 
-export const partAt = (outline: readonly number[], behind = false): Part => {
+const partAt = (outline: readonly number[], behind = false): Part => {
   const points = behind ? outline.map((v, n) => (n % 2 ? v - RISE : v)) : outline, xs = points.filter((_, n) => n % 2 === 0), ys = points.filter((_, n) => n % 2), [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
   return { points, x: (x0 + x1) / 2, y: (y0 + y1) / 2, r: Math.max(x1 - x0, y1 - y0) / 2, behind };
 };

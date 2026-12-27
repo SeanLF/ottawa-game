@@ -1,6 +1,6 @@
 import raw from "./course.json" with { type: "json" };
 
-export type Point = readonly [x: number, y: number];
+type Point = readonly [x: number, y: number];
 type Knots = readonly (readonly number[])[];
 export interface Plan {
   /** Corners as x, y and the radius of the bend there. */ line: Knots;
@@ -13,7 +13,7 @@ export interface Plan {
   board: number;
 }
 /** A spot on the way: where it is, the way down in radians, how sharp it bends to the left in 1/m, and half the width of the ice. */
-export interface Spot { x: number; y: number; way: number; bend: number; half: number }
+interface Spot { x: number; y: number; way: number; bend: number; half: number }
 export interface Course { plan: Plan; long: number; at: (s: number) => Spot; /** The height of the ice, `d` metres to the left of the middle. */ top: (s: number, d: number) => number; /** How much it falls or climbs down the way and to the left, in metres a metre. */ slopes: (s: number, d: number) => { along: number; aside: number }; rough: (s: number) => number; spot: (s: number, d: number) => Point; /** The place on the way that is nearest, when it is not further from the middle than `most`. */ near: (x: number, y: number, most?: number) => { s: number; d: number } | null }
 const lerp = (a: number, b: number, t: number): number => a + (b - a) * t, part = (v: number): number => Math.min(1, Math.max(0, v)), smooth = (v: number): number => { const t = part(v); return t * t * (3 - 2 * t); };
 const between = (k: Knots, s: number): number => { const n = k.findIndex((q) => q[0] > s); return n < 0 ? k[k.length - 1][1] : n === 0 ? k[0][1] : lerp(k[n - 1][1], k[n][1], smooth((s - k[n - 1][0]) / (k[n][0] - k[n - 1][0]))); };
@@ -52,7 +52,7 @@ const walked = (line: Knots): { x: number; y: number; way: number }[] => {
   }
   return out;
 };
-export const course = (plan: Plan): Course => {
+const course = (plan: Plan): Course => {
   const way = walked(plan.line), last = way.length - 1, high = flowing(plan.high), { eases } = plan.bank;
   const raws = way.map((p, k) => { const a = way[Math.max(0, k - 1)], b = way[Math.min(last, k + 1)]; return (b.way - a.way) / (k && k < last ? 2 : 1); }), bends = raws.map((_, k) => { let sum = 0; for (let n = -eases; n <= eases; n += 1) sum += raws[Math.min(last, Math.max(0, k + n))]; return sum / (2 * eases + 1); });
   const at = (s: number): Spot => {

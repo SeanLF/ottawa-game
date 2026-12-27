@@ -22,7 +22,7 @@ export const summed = (all: readonly { cost: number; meant: boolean }[]): { sum:
 export const recalled = (sheet: Sheet, what: Deed): Sheet => { const next = new Map(sheet), many = next.get(what); if (many) { next.delete(what); next.set(what, many); } return next; };
 export type Row = { says: string; /** The same in French. */ dit?: string; value: string; /** A remark, over the whole width. */ aside?: boolean };
 /** What the insurance pays for one kind of deed. It believes in one accident with a person, not in two. */
-export const paid = ({ fine, covered, sum, pays = 0 }: Rule, many: number, again: number): number => (sum !== undefined ? pays : covered === "all" ? owed(fine, many, again) : covered === "once" ? owed(fine, Math.min(many, 1), again) : 0);
+const paid = ({ fine, covered, sum, pays = 0 }: Rule, many: number, again: number): number => (sum !== undefined ? pays : covered === "all" ? owed(fine, many, again) : covered === "once" ? owed(fine, Math.min(many, 1), again) : 0);
 /** What is left for him to pay. */
 export const due = (sheet: Sheet, all: Readonly<Record<Deed, Rule>>, again: number, /** Nobody was insured against himself in the 1890s. */ old = false): number => [...sheet].reduce((n, [what, many]) => n + costs(all[what], many, again) - (old ? 0 : paid(all[what], many, again)), 0);
 const MEANT: readonly Deed[] = ["shot", "blow", "mountie", "child"], HARMS: readonly Deed[] = ["ran", "shot", "child", "blow", "mountie", "knocked"], MANY = 3;

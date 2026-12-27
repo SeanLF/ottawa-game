@@ -11,7 +11,7 @@ const stalk = (): THREE.BufferGeometry => mergeGeometries([toned(new THREE.Cylin
 const heart = (): THREE.BufferGeometry => toned(new THREE.SphereGeometry(0.0105, 7, 4).scale(1, 0.6, 1).translate(0, TALL + 0.004, 0), HEART);
 const petals = (): THREE.BufferGeometry => mergeGeometries(Array.from({ length: 7 }, (_, k) => toned(new THREE.CircleGeometry(0.5, 7).scale(0.021, 0.036, 1).translate(0, 0.024, 0).rotateX(1.25).rotateY((k / 7) * Math.PI * 2).translate(0, TALL, 0), 0xffffff)));
 /** From nothing to its full height, there for a minute, and gone again: its share of its size so many seconds after it was sown. */
-export const tallAt = (age: number): number => { const up = Math.max(0, Math.min(1, age / GROWS)), down = Math.max(0, Math.min(1, (STANDS + FADES - age) / FADES)); return (1 - (1 - up) ** 3) * down; };
+const tallAt = (age: number): number => { const up = Math.max(0, Math.min(1, age / GROWS)), down = Math.max(0, Math.min(1, (STANDS + FADES - age) / FADES)); return (1 - (1 - up) ** 3) * down; };
 /** Flowers that stand where seeds came down. The oldest goes when there are too many. Places are east, north, up. */
 export const blooms = (scene: THREE.Scene) => {
   const paint = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, side: THREE.DoubleSide }), green = new THREE.InstancedMesh(mergeGeometries([stalk(), heart()]), paint, MOST), heads = new THREE.InstancedMesh(petals(), paint, MOST), all = [green, heads], m = new THREE.Matrix4(), turn = new THREE.Quaternion(), tip = new THREE.Euler(), at = new THREE.Vector3(), size = new THREE.Vector3(), tone = new THREE.Color();

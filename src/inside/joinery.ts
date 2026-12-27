@@ -28,7 +28,7 @@ const stall = ({ put, half }: Tools): void => {
   for (const q of [-0.5, 0.5]) put("wood", [0.65, 0.675], [q * half - half * 0.4, q * half + half * 0.4], [0.16, 0.86], GREY(1.12));
 };
 /** How high the two rows of a gallery lie over its floor. */
-export const LOFT = [0.25, 0.7] as const;
+const LOFT = [0.25, 0.7] as const;
 /** Where the two benches of a jury stand, before the middle of its box and behind it. */
 const JURY = [0.12, -0.83] as const;
 const RED: Tint = [1, 1, 1], UP = 0.45, TOP = 1.16;

@@ -7,7 +7,7 @@ import table from "./wild.json" with { type: "json" };
 type Pair = readonly number[];
 type Luck = () => number;
 type Spot = Readonly<{ x: number; y: number }>;
-export type Act = "walk" | "graze" | "look" | "sit" | "rummage" | "swim" | "float" | "flee" | "warn" | "dive" | "huff" | "leave";
+type Act = "walk" | "graze" | "look" | "sit" | "rummage" | "swim" | "float" | "flee" | "warn" | "dive" | "huff" | "leave";
 /** How the beasts of one sort live: when, how many, how shy, how fast and what they do. */
 export interface Habits {
   reach: number; looks: readonly Look[]; months: readonly number[]; /** From and to; over midnight when the first is the later one. */ hours: Pair; cities: Readonly<Record<string, number>>; most: number; least: number; /** Where they walk, and how far from each other they keep together. */ on: readonly ("lawn" | "square" | "water")[]; wide: number;
@@ -30,7 +30,7 @@ export const awake = ([from, to]: Pair, hour: number): boolean => (from <= to ? 
 /** How near he may come before it goes. */
 export const shyOf = ({ shy }: Habits, him: Him): number => (him.lift > shy.lift ? 0 : shy.flees * (him.speed > shy.fast || (him.rides && him.speed > 1) ? shy.runs : 1));
 /** How far it can run that way, up to `far` metres. */
-export const opens = ({ fits }: Pick<Range, "fits">, { x, y }: Spot, way: number, far: number): number => { for (let d = STRIDE; d <= far; d += STRIDE) if (!fits(x + Math.cos(way) * d, y + Math.sin(way) * d)) return d - STRIDE; return far; };
+const opens = ({ fits }: Pick<Range, "fits">, { x, y }: Spot, way: number, far: number): number => { for (let d = STRIDE; d <= far; d += STRIDE) if (!fits(x + Math.cos(way) * d, y + Math.sin(way) * d)) return d - STRIDE; return far; };
 /** The way out: as far as possible, and rather straight away from what frightens it. */
 export const escape = (ground: Pick<Range, "fits">, s: Spot, from: Spot, far: number, luck: Luck): { way: number; far: number } => {
   const off = Math.atan2(s.y - from.y, s.x - from.x) + (luck() - 0.5) * 0.5;

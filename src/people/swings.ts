@@ -8,9 +8,9 @@ type Three = number[];
 interface Arm { upper: Vector3; fore: Vector3; fingers: Vector3 }
 interface Leg { ankle: Vector3; knee: Vector3; foot: Vector3 }
 export interface Parts { root: Vector3; hips: number; low: Quaternion; chest: Quaternion; head: Quaternion; arms: Record<"l" | "r", Arm>; legs: Record<"l" | "r", Leg>; axis: Vector3; face: Vector3 }
-export type Held = [x: number, y: number, z: number, qx: number, qy: number, qz: number, qw: number];
+type Held = [x: number, y: number, z: number, qx: number, qy: number, qz: number, qw: number];
 export const ACTS = { raise: { frames: 10, fps: 20, speed: 0 }, ready: { frames: 20, fps: 14, speed: 0 }, "step-l": { frames: 12, fps: 22, speed: 2.2 }, "step-r": { frames: 12, fps: 22, speed: 2.2 }, forehand: { frames: 36, fps: 100 / 3, speed: 0 }, backhand: { frames: 33, fps: 100 / 3, speed: 0 } } as const;
-export type Swing = "forehand" | "backhand";
+type Swing = "forehand" | "backhand";
 export type Act = keyof typeof ACTS;
 const RAD = Math.PI / 180, SIDES = [["l", 1], ["r", -1]] as const, X = new Vector3(1, 0, 0), Y = new Vector3(0, 1, 0), v = (x: number, y: number, z: number) => new Vector3(x, y, z), about = (axis: Vector3, degrees: number) => new Quaternion().setFromAxisAngle(axis, degrees * RAD);
 const TILT = 11, IN = 5, OUT = 12, LEG = 0.95, HEAD = 0.52;

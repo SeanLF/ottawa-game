@@ -7,7 +7,7 @@ export interface Spot { x: number; y: number; /** From how far away he may mean 
 
 const HOLDS = 1.3, CLOSE = 1.3, BEHIND = -0.2, TURNED = 0.9, FACES = 0.6;
 /** How much he looks at it: 1 straight, -1 away from it. */
-export const faces = ({ x, y, look }: Spot & { look: number }, o: Spot): number => { const far = Math.hypot(o.x - x, o.y - y); return far < 0.01 ? 1 : ((o.x - x) * Math.cos(look) + (o.y - y) * Math.sin(look)) / far; };
+const faces = ({ x, y, look }: Spot & { look: number }, o: Spot): number => { const far = Math.hypot(o.x - x, o.y - y); return far < 0.01 ? 1 : ((o.x - x) * Math.cos(look) + (o.y - y) * Math.sin(look)) / far; };
 /** The ride he means: near, and rather in front of him than beside. The one he was offered keeps the offer a little longer. */
 export const meant = <T extends Spot>({ x, y, look }: Spot & { look: number }, all: Iterable<T>, reach: number, had: T | null): T | null => {
   let best: T | null = null, least = Infinity;

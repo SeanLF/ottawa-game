@@ -13,7 +13,7 @@ interface Roofed { i: number; j: number; own: number[]; held?: Held[]; gone?: bo
 const head = "attribute vec4 face; attribute vec4 kind; attribute vec2 mid; varying vec4 vFace; varying vec4 vKind; varying vec2 vAt; varying float vDream;", body = `
 vDream = dreamAt(mid); vFace = face; vKind = kind; vAt = vec2(position.x, -position.z); float rose = risen(mid, kind.w, 0.0, 1.1), up = nearBy(mid);
 transformed.y = position.y + mix(face.z, low(face.z), vDream) * up + face.w * vDream * rose; if (vDream < 0.02 || up <= 0.0) transformed = vec3(0.0, -900.0, 0.0);`;
-export const roofSkin = patch(new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.9 }), "pitched", head, body, `varying vec4 vFace; varying vec4 vKind; varying vec2 vAt; varying float vDream; ${WOOD}
+const roofSkin = patch(new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.9 }), "pitched", head, body, `varying vec4 vFace; varying vec4 vKind; varying vec2 vAt; varying float vDream; ${WOOD}
 vec3 shakes(float k) { return k < 0.5 ? vec3(0.35, 0.215, 0.125) : k < 1.5 ? vec3(0.40, 0.33, 0.25) : k < 2.5 ? vec3(0.20, 0.155, 0.125) : vec3(0.41, 0.275, 0.155); }`, {
   color_fragment: `float slotR = vKind.y, seedR = vKind.x, roughR = 0.9; vec2 qR = vFace.xy; float pxR = max(fwidth(qR.x), fwidth(qR.y)), fineR = 1.0 - smoothstep(0.03, 0.12, pxR), midR = 1.0 - smoothstep(0.12, 0.5, pxR); vec3 c;
 if (slotR < 0.5) {

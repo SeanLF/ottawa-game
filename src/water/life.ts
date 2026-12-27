@@ -38,7 +38,7 @@ const anyone = () => Math.floor(chance() * 4096);
 /** Nobody is in the rowboat: its oars lie on the benches, along the boat. */
 const SHIPPED = [0.27, -0.27].map((x) => ({ ...holds(), at: [x, paddled.rowing.seat[1] + 0.02, -1.25] as [number, number, number], way: [0, 0, 1] as [number, number, number] }));
 export const openIce = (snow: number) => snow >= rules.skating;
-export const wanted = (metres: number, every: number, most: number) => Math.min(most, Math.round(metres / every));
+const wanted = (metres: number, every: number, most: number) => Math.min(most, Math.round(metres / every));
 export const waterside = async (scene: THREE.Scene, world: Ground & { /** A boat drives there. */ wake?: (x: number, y: number, z: number, face: number, pace: number, long: number) => void; /** A blade goes into the water there. */ ring?: (s: Splash) => void }) => {
   const course = await laid(scene), folk = await company(scene), boots = await shod(scene, folk, false, rules.skaters.most), { list } = folk, fleet = rules.kinds.map((k) => boat(k.name, rules.room)), skaters: Skater[] = [], afloat: Afloat[] = [];
   for (const m of fleet) scene.add(m);

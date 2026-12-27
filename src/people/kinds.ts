@@ -11,7 +11,7 @@ export const table = z.strictObject({
 }).parse(raw);
 export interface When { month: number; hour: number; kind: (typeof DAYS)[number]; past: boolean; /** The weekday whose evening it is. */ evening?: number; style?: string }
 /** Until then the night belongs to the evening before. */
-export const DAWN = 6;
+const DAWN = 6;
 export const eveningOf = (weekday: number, hour: number): number => (hour < DAWN ? (weekday + 6) % 7 : weekday);
 /** Whether a spot lies inside an outline. */
 export const within = (ring: readonly number[], x: number, y: number): boolean => {

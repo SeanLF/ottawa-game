@@ -106,4 +106,4 @@ export const glow = (plan: Plan) => {
   };
   return { night: uniforms.uAfterHours, paint, dress, show: (map: THREE.DataArrayTexture | null) => { uniforms.uGlow.value = map ?? blank; }, day: uniforms.uGlowDay.value };
 };
-export type Glow = ReturnType<typeof glow>;
+type Glow = ReturnType<typeof glow>;

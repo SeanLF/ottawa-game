@@ -34,9 +34,9 @@ export const beside = (from: Point, way: Point, to: Point): number => { const fa
 /** Him in his plane. `turns`: how hard, as a share of what it can. */
 export interface Him extends Point { face: number; pitch: number; v: number; turns: number; /** How fast his nose goes round, to the left, in radians a second. */ yaw: number; act: Aero["act"] }
 /** Where he will be in a while when he goes on turning like this, and where his nose points then. */
-export const soon = (him: Him, s: number): Point & { face: number } => { const face = him.face + him.yaw * s, mid = him.face + (him.yaw * s) / 2, half = (him.yaw * s) / 2, far = him.v * Math.cos(him.pitch) * s * (Math.abs(half) < 1e-3 ? 1 : Math.sin(half) / half); return { x: him.x + Math.cos(mid) * far, y: him.y + Math.sin(mid) * far, z: him.z + Math.sin(him.pitch) * him.v * s, face }; };
+const soon = (him: Him, s: number): Point & { face: number } => { const face = him.face + him.yaw * s, mid = him.face + (him.yaw * s) / 2, half = (him.yaw * s) / 2, far = him.v * Math.cos(him.pitch) * s * (Math.abs(half) < 1e-3 ? 1 : Math.sin(half) / half); return { x: him.x + Math.cos(mid) * far, y: him.y + Math.sin(mid) * far, z: him.z + Math.sin(him.pitch) * him.v * s, face }; };
 /** `brakes` before him, so that he flies past; `hunts` behind him, `runs` before him, `breaks` away from his lock, `passes` by because he braked. */
-export type Role = "brakes" | "hunts" | "runs" | "breaks" | "passes";
+type Role = "brakes" | "hunts" | "runs" | "breaks" | "passes";
 export interface Foe extends Point { id: number; v: number; face: number; pitch: number; bank: number; role: Role; since: number; /** It knows how to brake. */ ace: boolean; /** Which way it turns first. */ side: 1 | -1; hp: number; /** How long it has him before its nose. */ held: number; /** How long he has it in his lock. */ feels: number }
 export const comes = (him: Him, k: number, many: number, id: number, t: number, ace = false): Foe => { const c = Math.cos(him.face), s = Math.sin(him.face), side = k % 2 ? -1 : 1, off = side * (220 + 160 * Math.floor(k / 2)); return { id, x: him.x - c * fight.foe.from - s * off, y: him.y - s * fight.foe.from + c * off, z: him.z + 120 + 60 * k, v: him.v + 60, face: him.face, pitch: 0, bank: 0, role: k < Math.ceil(many / 2) ? "runs" : "hunts", since: t, side, ace, hp: 1, held: 0, feels: 0 }; };
 /** It turns its nose no faster than it can, and lies in its turn. `floor` from the sea up. */
@@ -117,4 +117,4 @@ export const lured = (m: Missile, him: Him, flares: readonly Flare[]): Missile =
 export const burns = (f: Flare, dt: number): Flare => { const slow = Math.exp(-0.7 * dt); return { ...f, x: f.x + f.vx * dt, y: f.y + f.vy * dt, z: f.z + f.vz * dt, vx: f.vx * slow, vy: f.vy * slow, vz: f.vz * slow - 7 * dt }; };
 /** Which one his cannon meets now, if any. */
 export const struck = (him: Him, foes: readonly Foe[]): Foe | null => { const way = nose(him.face, him.pitch), { far, cone } = fight.cannon; return foes.reduce<Foe | null>((best, f) => { const d = apart(him, f); return d < far && beside(him, way, f) < Math.max(cone, 9 / d) && (!best || d < apart(him, best)) ? f : best; }, null); };
-export const kindOf = (kind: number): boolean => escort.kinds.some((k) => k.kind === kind && k.shoots);
+const kindOf = (kind: number): boolean => escort.kinds.some((k) => k.kind === kind && k.shoots);

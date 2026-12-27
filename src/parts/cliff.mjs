@@ -12,7 +12,7 @@ const fix = (p) => p.map((v) => +v.toFixed(2));
 /** along: metres eastward on the line of the curtain from its west end; out: metres towards the river. */
 export const along = (u, v) => [-867 + C * u - S * v, 104.6 + S * u + C * v];
 /** The same for the great box in the west, which stands turned: westward along its window, and out towards the river. */
-export const west = (a, o) => [-889.6 - 0.694 * a - 0.7198 * o, 98.1 - 0.7198 * a + 0.694 * o];
+const west = (a, o) => [-889.6 - 0.694 * a - 0.7198 * o, 98.1 - 0.7198 * a + 0.694 * o];
 /** The curtain at a place along it: t is 0 at its foot and 1 at its upper edge. */
 const fold = (u, t) => { const w = u + 1.5 * Math.sin(u * 0.21) + 3.4 * (1 - t) * Math.sin(u * 0.05 + 0.6); const deep = 3.7 + 1.3 * Math.sin(u * 0.13 + 1), swell = Math.abs(Math.sin((Math.PI * w) / 8.9)) ** 0.62; return deep * swell * (0.7 + 0.3 * t) - 2.1 + 0.4 * (1 - t) * Math.sin(w * 1.42 + 2 * t) + 0.9 * (1 - t) ** 2; };
 const PATH = (each) => [...range(Math.round((EDGE - DRUM[0]) / each)).map((k) => ({ u: EDGE - k * each })), ...range(Math.round(12 / each) + 1).map((k) => ({ u: DRUM[0], turn: (k / Math.round(12 / each)) * 1.9 }))];
@@ -23,7 +23,7 @@ const OUT = 0.35, outer = (p, by) => { const [a, b] = [onCurtain(p, 1), p.turn ?
 /** The skirt of mesh under the great box: along its front, round its corner and up the slope. */
 const SKIRT = (each, t) => { const wave = (q) => 3.8 * (1 - t) ** 1.6 + (0.5 + 1.1 * (1 - t)) * Math.abs(Math.sin(q * 0.32 + t * 0.9)) ** 0.7 - 1.9, R = 7; return [...range(Math.round(17 / each)).map((k) => -4 + k * each).map((a) => west(a, wave(a))), ...range(Math.round(11 / each) + 1).map((k) => (k / Math.round(11 / each)) * (Math.PI / 2)).map((q) => { const r = R + wave(13 + q * R); return west(13 + Math.sin(q) * r, -R + Math.cos(q) * r); }), ...range(Math.round(26 / each)).map((k) => -R - (k + 1) * each).map((o) => west(13 + R + wave(24 - o), o))]; };
 /** The edge of the park and of the roofs that belong to it. */
-export const TOP = against([...RIM, along(-13, -7.2), west(-1.2, -10.5), west(-1.2, 3), west(20.5, 3), west(20.5, -47.5), [-861, 42], [-849, 51], [-830, 64], [-748, 116], [-757, 127], [-769.8, 152.2]].map((p) => fix(p)));
+const TOP = against([...RIM, along(-13, -7.2), west(-1.2, -10.5), west(-1.2, 3), west(20.5, 3), west(20.5, -47.5), [-861, 42], [-849, 51], [-830, 64], [-748, 116], [-757, 127], [-769.8, 152.2]].map((p) => fix(p)));
 export const CHIMNEYS = [[72, -28], [12, -31]].map(([u, v]) => smooth([[-3, -1.6], [3, -1.6], [4.3, -0.9], [4.3, 0.9], [3, 1.6], [-3, 1.6], [-4.3, 0.9], [-4.3, -0.9]], 3).map(([p, q]) => fix(along(u + p, v + q))));
 const LIFT = range(20).map((k) => fix(along(-9 + Math.cos((k / 10) * Math.PI) * 2.6, -4.6 + Math.sin((k / 10) * Math.PI) * 2.6))), SCREEN = [[-13.6, -9], [-12.4, -9], [-15.6, -28], [-16.8, -28]].map(([u, v]) => fix(along(u, v)));
 const BEDS = [[101, -10, 14, 3.2, 2], [84, -11.5, 12, 3, -2], [66, -10.5, 14, 3.4, 2.5], [48, -11.5, 13, 3.2, -2.4], [29, -11, 14, 3.6, 2.4], [9, -14, 11, 3.6, -2], [92, -5, 4, 1.5, 0.8], [61, -5.4, 4.4, 1.5, -0.8], [38, -5.2, 4, 1.5, 0.8], [20, -5.4, 4.4, 1.6, -0.9]].map(([u, v, l, w, lean]) => against([[u - l / 2, v - w / 2 + lean / 2], [u + l / 2 - 1.4, v - w / 2], [u + l / 2, v + w / 2 - lean / 3], [u - l / 2 + 1.6, v + w / 2]].map(([p, q]) => fix(along(p, q)))));

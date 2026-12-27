@@ -8,7 +8,7 @@ import type { Act } from "../player/figure";
 import type { Doing } from "./gangline.ts";
 
 interface About { bones: number; frames: number; acts: Record<Doing, Act> }
-export interface Pose { act: Doing; at: number }
+interface Pose { act: Doing; at: number }
 const FADE = 0.28, posed = `attribute vec4 joints; attribute vec4 shares; attribute vec3 one; attribute vec3 two; attribute vec4 coat; uniform sampler2D uBones; uniform vec3 uSun;
 ${BONE}
 mat4 poseAt(float row) { return boneAt(joints.x, row) * shares.x + boneAt(joints.y, row) * shares.y + boneAt(joints.z, row) * shares.z; }

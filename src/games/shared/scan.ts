@@ -1,6 +1,6 @@
 import { input } from "../../controls";
 
-export const SCAN = { lasts: 9, rests: 3, says: "Look through the walls" };
+const SCAN = { lasts: 9, rests: 3, says: "Look through the walls" };
 /** The look through the walls: for some seconds he sees everybody who matters, then it rests. `may` says whether he can now. */
 export const scan = (now: () => number, may: () => boolean) => {
   let at = -Infinity;

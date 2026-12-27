@@ -4,7 +4,7 @@ import { block, disc, joined, PAINT, painted, WOOD } from "./forms.ts";
 type Spot = readonly [x: number, y: number, z: number];
 const UP = new Vector3(0, 1, 0);
 /** A square beam from one point to another. */
-export const beam = (from: Spot, to: Spot, thick: number, code: string, look = PAINT): BufferGeometry => {
+const beam = (from: Spot, to: Spot, thick: number, code: string, look = PAINT): BufferGeometry => {
   const a = new Vector3(...from), b = new Vector3(...to), way = b.clone().sub(a), mid = a.clone().add(b).multiplyScalar(0.5);
   return painted(new BoxGeometry(thick, way.length(), thick).applyQuaternion(new Quaternion().setFromUnitVectors(UP, way.normalize())).translate(mid.x, mid.y, mid.z), code, look);
 };

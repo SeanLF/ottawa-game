@@ -4,7 +4,7 @@ import raw from "./escort.json" with { type: "json" };
 const much = z.number().positive(), place = z.tuple([z.number(), z.number()]);
 export const escort = z.strictObject({ why: z.string(), kinds: z.array(z.strictObject({ kind: z.number().int().min(0), shoots: z.boolean() })).min(1), begins: much, from: much, leaves: much.int(), warns: much, repeats: much, burst: much, again: much, wear: much.max(0.34), dodges: much.max(1), obeys: much, low: much, loses: much, side: much, ahead: much, tail: much, over: much, floor: much, gone: much, closes: much, pulls: much, rocks: much, hill: place, quiet: much.min(3000), downtown: z.tuple([z.number(), z.number(), z.number(), z.number()]), port: much }).parse(raw);
 /** `comes` until they are beside him, then `first` and `last` for the two warnings, `burst` past his nose, `hits`, and `home` when they have lost him, he is down or it is over. */
-export type Phase = "none" | "waits" | "comes" | "first" | "last" | "burst" | "hits" | "home";
+type Phase = "none" | "waits" | "comes" | "first" | "last" | "burst" | "hits" | "home";
 export interface Escort { phase: Phase; /** Since when it is this phase, without the time in which he obeyed. */ since: number; /** For how long he has been low. */ low: number; /** When they last fired, and last spoke. */ fired: number; spoke: number }
 export const NONE: Escort = { phase: "none", since: 0, low: 0, fired: -Infinity, spoke: -Infinity };
 interface Spot { x: number; y: number }

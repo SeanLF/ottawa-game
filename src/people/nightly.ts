@@ -9,7 +9,7 @@ export const WALKS: Record<string, Hold & { bow?: Bow }> = {
   "sways-stand": { base: "stand", most: 24, bow: { nod: 5, roll: 2, sways: 5, head: 8 }, arms: {} },
 };
 /** The one at the door with the hands before him; a cigarette; a good joke. */
-export const STANDS = { guards: { frames: 40, fps: 6, speed: 0 }, smokes: { frames: 110, fps: 10, speed: 0 }, laughs: { frames: 60, fps: 12, speed: 0 } } as const;
+const STANDS = { guards: { frames: 40, fps: 6, speed: 0 }, smokes: { frames: 110, fps: 10, speed: 0 }, laughs: { frames: 60, fps: 12, speed: 0 } } as const;
 /** On the edge of the pavement with the head down, and the friend beside him with a hand on his back. */
 export const KERB = { slumps: { frames: 40, fps: 5, speed: 0 }, minds: { frames: 48, fps: 6, speed: 0 } } as const;
 export const MADE = { ...STANDS, ...KERB };

@@ -4,7 +4,7 @@ import told from "./shops.json" with { type: "json" };
 /** Room codes from here on are shops of the 1890s, a trade times four plus its arrangement. Below are those of src/design/rooms.json. */
 export const THEN = 64;
 /** What a board of that time carries as its kind, so that all that reads boards knows it. */
-export const SORT = "1890/1890 ";
+const SORT = "1890/1890 ";
 const { trades } = told, called = new Map(trades.map(({ name }, k) => [name, k])), one = (name: string): number => { const k = called.get(name); if (k === undefined) throw new Error(`no such trade: ${name}`); return k; }, unknown = told.unknown.map(one);
 /** The trades of today's rooms, by the number of the room. */
 export const nowadays = told.now.map(one);

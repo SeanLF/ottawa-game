@@ -35,4 +35,4 @@ const made = new Map<string, Show>();
 export const GUARD = "guard", showOf = (name: string): Show => { const had = made.get(name) ?? (name === GUARD ? guard() : band(name)); made.set(name, had); return had; };
 /** Where everybody of a unit is: `now` must be the unit's own. */
 export const placeOf = ({ march }: Unit, now: Now, one: One, out?: Place): Place => { const place = stand(march, now, one, out); return one.goes ? alone(place, one.goes, now.beats, march.plan.step) : place; };
-export { now0, nowOf };
+;

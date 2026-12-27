@@ -4,7 +4,7 @@ interface Spot { x: number; y: number; z: number }
 /** `x` east, `y` north and `z` from the sea up, and how fast it goes that way. */
 interface Shot extends Spot { vx: number; vy: number; vz: number; t: number }
 const MOST = 48, LASTS = 1.1, LONG = 16, THICK = 0.06, EVERY = 0.05;
-export const SPEED = 900;
+const SPEED = 900;
 /** The bright lines of a burst in the air. */
 export const tracers = (scene: THREE.Scene) => {
   const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(LONG, THICK, THICK), new THREE.MeshBasicMaterial({ color: 0xffa632, toneMapped: false }), MOST), place = new THREE.Matrix4(), at = new THREE.Vector3(), way = new THREE.Vector3(), spin = new THREE.Quaternion(), one = new THREE.Vector3(1, 1, 1), ahead = new THREE.Vector3(1, 0, 0);

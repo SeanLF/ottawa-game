@@ -21,7 +21,7 @@ const CELL = 128, GENERIC: ReadonlySet<string> = new Set(["statue", "bust"]), /*
 const cellOf = (x: number, y: number): string => `${Math.floor(x / CELL)},${Math.floor(y / CELL)}`;
 const beside = ({ at: [x, y], face }: Pick<Work, "at" | "face">, out: number, side: number): [number, number] => [x + Math.cos(face) * out - Math.sin(face) * side, y + Math.sin(face) * out + Math.cos(face) * side];
 const spaced = (from: number, to: number): number[] => { const many = Math.max(1, Math.ceil((to - from) / (POST * 1.8))); return Array.from({ length: many + 1 }, (_, k) => from + ((to - from) * k) / many); };
-export const round = ([wide, deep]: readonly [number, number]): Kind["solid"] => { const half = wide / 2 - POST, back = Math.min(-POST, POST - deep); return [...spaced(-half, half).flatMap((side): Kind["solid"] => [[-POST, side, POST], [back, side, POST]]), ...spaced(back, -POST).flatMap((out): Kind["solid"] => [[out, -half, POST], [out, half, POST]])]; };
+const round = ([wide, deep]: readonly [number, number]): Kind["solid"] => { const half = wide / 2 - POST, back = Math.min(-POST, POST - deep); return [...spaced(-half, half).flatMap((side): Kind["solid"] => [[-POST, side, POST], [back, side, POST]]), ...spaced(back, -POST).flatMap((out): Kind["solid"] => [[out, -half, POST], [out, half, POST]])]; };
 const inWalls = (x: number, y: number): boolean => works.some(({ at, face, walls }) => {
   if (!walls) return false;
   const dx = x - at[0], dy = y - at[1], out = dx * Math.cos(face) + dy * Math.sin(face), side = dy * Math.cos(face) - dx * Math.sin(face);

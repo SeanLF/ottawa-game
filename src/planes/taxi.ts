@@ -3,7 +3,7 @@ import { CRASH } from "../fly/flight.ts";
 import { KINDS, offBody, offWing } from "./hull.ts";
 import type { Run } from "./run.ts";
 
-export interface Pose { x: number; y: number; face: number; lift: number }
+interface Pose { x: number; y: number; face: number; lift: number }
 /** Whether something solid is at a place, so many metres over the ground and so wide around it. */
 export type Solid = (x: number, y: number, high: number, round: number) => boolean;
 export type Part = "nose" | "left wing" | "right wing" | "tail";
@@ -28,7 +28,7 @@ export const atPlane = ({ kind, x, y, way }: { kind: number; x: number; y: numbe
 };
 const touches = ({ ahead, aside, high, round }: Point, { x, y, face, lift }: Pose, solid: Solid): boolean => { const c = Math.cos(face), s = Math.sin(face); return solid(x + c * ahead - s * aside, y + s * ahead + c * aside, lift + high, round); };
 /** The first part that would touch something in the new place and did not in the old one: what stands in something already may always get out. */
-export const meets = (kind: number, from: Pose, to: Pose, solid: Solid): Part | null => OUTLINES[kind].find((p) => touches(p, to, solid) && !touches(p, from, solid))?.part ?? null;
+const meets = (kind: number, from: Pose, to: Pose, solid: Solid): Part | null => OUTLINES[kind].find((p) => touches(p, to, solid) && !touches(p, from, solid))?.part ?? null;
 /** One step along the ground or through the air. What meets something stays where it was, and stands. */
 export const taxied = (kind: number, x: number, y: number, was: Run, run: Run, dt: number, solid: Solid): { x: number; y: number; run: Run; met: Part | null } => {
   const far = run.v * Math.cos(run.pitch) * dt, aside = run.slip * dt, to = { x: x + Math.cos(run.face) * far - Math.sin(run.face) * aside, y: y + Math.sin(run.face) * far + Math.cos(run.face) * aside }, met = meets(kind, { x, y, face: was.face, lift: was.lift }, { ...to, face: run.face, lift: run.lift }, solid);

@@ -5,7 +5,7 @@ import styles from "./styles.json" with { type: "json" };
 const unit = (v) => { const l = Math.hypot(...v) || 1; return v.map((q) => q / l); };
 const none = [0, 0, 1e6, 0];
 /** A regular ring: its middle, half its width from face to face, and the way its first face looks in degrees. */
-export const ringOf = ([x, y], half, sides, turn) => { const r = half / Math.cos(Math.PI / sides), t = (turn * Math.PI) / 180; return Array.from({ length: sides }, (_, k) => { const a = t + ((k - 0.5) / sides) * Math.PI * 2; return [x + Math.cos(a) * r, y + Math.sin(a) * r]; }); };
+const ringOf = ([x, y], half, sides, turn) => { const r = half / Math.cos(Math.PI / sides), t = (turn * Math.PI) / 180; return Array.from({ length: sides }, (_, k) => { const a = t + ((k - 0.5) / sides) * Math.PI * 2; return [x + Math.cos(a) * r, y + Math.sin(a) * r]; }); };
 const pairs = (ring) => ring.map((a, k) => [a, ring[(k + 1) % ring.length]]);
 /** A body turned round an upright line: rings of [half width, height] from the foot up. */
 export const lathe = (s, at, steps, sides, turn, look, tone, smooth = sides > 8) => {
@@ -94,7 +94,7 @@ export const coping = (s, w, { out, tall, look, trim }) => {
   const level = Math.abs(w.a[2] - w.b[2]) < 0.05, at = ([x, y, z]) => [x + w.n[0] * (level ? out / 2 : 0), y + w.n[1] * (level ? out / 2 : 0), z - (level ? tall / 2 - 0.02 : -0.12)];
   s.bar(at(w.a), at(w.b), level ? out : 0.6, look, [0, 0, 1], level ? tall : 0.3, trim);
 };
-export const chimneys = (s, { ring, high, peak }, count, turn, { tone, trim, plain }) => {
+const chimneys = (s, { ring, high, peak }, count, turn, { tone, trim, plain }) => {
   const edges = pairs(ring).filter(([a, b]) => Math.hypot(b[0] - a[0], b[1] - a[1]) > 6);
   for (let k = 0; k < Math.min(count, edges.length); k += 1) { const [a, b] = edges[Math.floor(((k + 0.5) / count) * edges.length)], l = Math.hypot(b[0] - a[0], b[1] - a[1]), t = 0.32 + 0.36 * ((k * 0.618 + 0.2) % 1), n = [(b[1] - a[1]) / l, (a[0] - b[0]) / l, 0], p = [a[0] + (b[0] - a[0]) * t - n[0] * 2.2, a[1] + (b[1] - a[1]) * t - n[1] * 2.2], z = Math.max(high + 2.4, peak + 0.9); s.bar([...p, high - 1], [...p, z], 1.5, plain, n, 0.85, tone); s.bar([...p, z], [...p, z + 0.25], 1.8, plain, n, 1.15, trim); }
 };

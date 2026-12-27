@@ -6,7 +6,7 @@ export interface Beside { along: number; gap: number; speed: number }
 export const CLOSE = { foot: { gap: 0.75, speed: 9 }, ride: { gap: 0.55, speed: 22 } } as const;
 const NEAR = 14;
 /** Where it is as seen from him: how far it still has to go until it is level with him, and what is left between them. */
-export const beside = (me: Moving, o: Moving): Beside | null => {
+const beside = (me: Moving, o: Moving): Beside | null => {
   const ex = o.x - me.x, ey = o.y - me.y, vx = o.dx * o.v - me.dx * me.v, vy = o.dy * o.v - me.dy * me.v, speed = Math.hypot(vx, vy);
   if (speed < 1 || Math.abs(ex) + Math.abs(ey) > NEAR * 2 || Math.abs(o.z - me.z) > 3) return null;
   const ux = vx / speed, uy = vy / speed, off = Math.abs(ey * ux - ex * uy);
@@ -15,7 +15,7 @@ export const beside = (me: Moving, o: Moving): Beside | null => {
   return { along: ex * ux + ey * uy, gap: off - half(me) - half(o), speed };
 };
 /** It was before him a moment ago, is past him now, and nothing but air was between them. */
-export const missed = (was: Beside | undefined, now: Beside | null, sort: keyof typeof CLOSE): boolean => was !== undefined && now !== null && was.along < 0 && now.along >= 0 && now.gap > 0 && now.gap < CLOSE[sort].gap && now.speed >= CLOSE[sort].speed;
+const missed = (was: Beside | undefined, now: Beside | null, sort: keyof typeof CLOSE): boolean => was !== undefined && now !== null && was.along < 0 && now.along >= 0 && now.gap > 0 && now.gap < CLOSE[sort].gap && now.speed >= CLOSE[sort].speed;
 /** Watches all that rolls near him, once a frame. */
 export const misses = () => {
   let had = new Map<object, Beside>();

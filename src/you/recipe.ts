@@ -61,7 +61,7 @@ export const grown = (r: Recipe, age: Age, had?: Recipe): Recipe => {
   const { hair } = ages[age], from = ages[r.age].hair;
   return settled({ ...r, age, ...(hair ? { hairColour: hair } : from === r.hairColour ? { hairColour: "own" } : {}), ...(had && { face: had.face, beard: had.beard, hairColour: had.hairColour, cane: had.cane }) });
 };
-export const bodyOf = (id: string): Body => (id.startsWith("Female") ? "woman" : "man");
+const bodyOf = (id: string): Body => (id.startsWith("Female") ? "woman" : "man");
 /** Somebody of the library just as he is there. */
 export const ready = (id: string): Recipe => ({ body: bodyOf(id), face: id, skin: "own", hair: id, hairColour: "own", eyes: "own", beard: "own", glasses: false, top: id, topColour: "own", trousers: id, trousersColour: "own", costume: "none", age: "adult", cane: false, wrapColour: "own" });
 /** What is saved. Before there were recipes it was the name of one of the eight, and they are the same people as then. */

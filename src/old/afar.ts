@@ -15,7 +15,7 @@ export interface Afar {
 }
 const STEP = 16, SPAN = 128, CELL = 128, STREET = 0, TRACK = 1, WATER = 3, BED = 2.3, WIDTHS = 40, PACES = 4;
 /** The grade of a railway is left out: at one height every 16 m it would come out as a row of teeth. */
-export const earlier = (height: Height): Height => { const flat = docked(levelled(height)); return (x, y) => { const z = flat(x, y); return z === null ? null : dug(x, y, z); }; };
+const earlier = (height: Height): Height => { const flat = docked(levelled(height)); return (x, y) => { const z = flat(x, y); return z === null ? null : dug(x, y, z); }; };
 const soil: Afar["soil"] = (x0, y0, own, height) => {
   const n = Math.sqrt(own.length), many = SPAN / STEP, low = earlier(height); let out: Float32Array | null = null;
   for (let b = 0; b < n; b += many) for (let a = 0; a < n; a += many) {

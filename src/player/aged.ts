@@ -9,7 +9,7 @@ import type { Jumped, Moved } from "./jumper.ts";
 type Table = Omit<Sheet, "acts"> & Record<"plain" | "cane", Sheet["acts"]>;
 /** Up to this pace in m/s he walks like an old man, and from that one on he runs like everybody else. */
 const WALKS = 2.4, RUNS = 3.2, TURNS = 6, HAND = frame.bones.indexOf("hand_r"), PALM = new Vector3(...frame.his.palm[1]), /** Which way the cane points while he runs with it: a little down and ahead. */ CARRIED = new Vector3(-0.08, -0.45, 0.89).normalize(), DOWN = new Vector3(0, -1, 0);
-export const share = (speed: number): number => Math.min(1, Math.max(0, (RUNS - speed) / (RUNS - WALKS)));
+const share = (speed: number): number => Math.min(1, Math.max(0, (RUNS - speed) / (RUNS - WALKS)));
 const stick = (): Mesh => {
   const line = new CatmullRomCurve3([[0, -CANE.long, 0], [0, -0.4, 0], [0, -0.1, 0], [0, -0.03, 0.004], [0, 0.005, 0.03], [0, 0.004, 0.075], [0, -0.022, 0.1]].map(([x, y, z]) => new Vector3(x, y, z)), false, "catmullrom", 0.4), made = new Mesh(new TubeGeometry(line, 40, 0.011, 8), new MeshStandardMaterial({ color: 0x4a2e1b, roughness: 0.55 }));
   made.castShadow = true;

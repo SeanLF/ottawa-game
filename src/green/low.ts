@@ -23,7 +23,7 @@ const choose = (x: number, y: number, shade: boolean, shore: number): Low => {
   return green > 0.68 ? "fern" : green < 0.4 ? "sedge" : "meadow";
 };
 export const roomAt = ({ lawn, w }: Sod, u: number, v: number) => u < 0 || v < 0 || u >= CELL || v >= CELL ? 0 : lawn[Math.floor(v / CELL * w) * w + Math.floor(u / CELL * w)];
-export const groundAt = drawnAt;
+const groundAt = drawnAt;
 export const unpack = (code: string, x0: number, y0: number, sod: Sod) => {
   const b = Uint8Array.from(atob(code), (c) => c.charCodeAt(0)), many = Math.floor(b.length / 3), out = new Float32Array(many * 4);
   for (let k = 0; k < many; k += 1) { const p = b[k * 3], q = b[k * 3 + 1], s = b[k * 3 + 2], u = (p + hash(p, q * 1.7)) / 2, v = (q + hash(q, p * 1.7)) / 2; out.set([x0 + u, y0 + v, groundAt(sod, u, v), s < ALONE ? -s / 32 : s / 128], k * 4); }

@@ -97,7 +97,7 @@ export const sideOf = (x: number, y: number, way: number, free: (x: number, y: n
 };
 const REINS = 1.5, PULLS = 7, GATHERS = 4.5;
 /** How far ahead a rider looks for a free way. */
-export const looks = (v: number): number => Math.max(2, Math.min(7, v * 0.75));
+const looks = (v: number): number => Math.max(2, Math.min(7, v * 0.75));
 const BROAD = 0.45;
 /** The way a rider takes to get `want`: with half a horse's width to everything solid, or, where it stands closer than that already, just out of there. */
 export const picks = (x: number, y: number, want: number, face: number, v: number, free: (x: number, y: number) => boolean): number => headingTo(x, y, want, face, (a, b) => free(a, b) && free(a + BROAD, b) && free(a - BROAD, b) && free(a, b + BROAD) && free(a, b - BROAD), looks(v)) ?? headingTo(x, y, want, face, free, 1) ?? want;

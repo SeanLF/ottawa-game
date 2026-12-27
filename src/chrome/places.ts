@@ -16,7 +16,7 @@ import { known } from "./known.ts";
 
 export interface Spot { x: number; y: number }
 const BUILT = { x: 3000, y: 3100 }, STROLL = 300;
-export const nearestOn = (ax: number, ay: number, bx: number, by: number, x: number, y: number): Spot => {
+const nearestOn = (ax: number, ay: number, bx: number, by: number, x: number, y: number): Spot => {
   const dx = bx - ax, dy = by - ay, t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
   return { x: ax + dx * t, y: ay + dy * t };
 };
@@ -36,7 +36,7 @@ export const deckName = (decks: Deck[], { x, y }: Spot) => {
   return d ? english(d.name) : "";
 };
 export { away };
-export const loaded = (world: World, p: Spot) => world.there(p.x, p.y);
+const loaded = (world: World, p: Spot) => world.there(p.x, p.y);
 const clear = (world: World, p: Spot): Spot => { const inn = world.mall(), from = beside(inn, p); if (!loaded(world, from)) return from; const [x, y] = world.clearSpot(from.x, from.y); return beside(inn, { x, y }); };
 const along = (world: World, p: Way) => {
   const long = Math.hypot(p.dx, p.dy) || 1, dx = p.dx / long, dy = p.dy / long, way = dx * Math.cos(world.me.look) + dy * Math.sin(world.me.look) < 0 ? -1 : 1;

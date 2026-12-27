@@ -30,7 +30,7 @@ import { addressOf } from "./shell/link.ts";
 import { tell } from "./shell/tell";
 import { live, say, see, type SheetName, show, store } from "./chrome/view";
 
-export interface Me { x: number; y: number; look: number; tilt: number; lift: number; dream: number; indoors: number | null }
+interface Me { x: number; y: number; look: number; tilt: number; lift: number; dream: number; indoors: number | null }
 export interface World {
   me: Me; still: boolean;
   tiles: Map<string, { i: number; j: number; signs: readonly Sign[]; silent: readonly Sign[] }>; busy: Map<string, unknown>; decks: Deck[];

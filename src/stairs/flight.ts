@@ -7,10 +7,10 @@ export interface Flight { stair: Stair; cuts: Cut[]; risers: number[]; foot: num
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 type Spot = [s: number, z: number];
 /** The piece of a line that holds this way along it. Past the end, also by a rounding, it is the last piece. */
-export const pieceAt = (far: readonly number[], s: number): number => { const k = far.findIndex((d) => d >= s - 1e-6); return k < 0 ? far.length - 1 : Math.max(1, k); };
+const pieceAt = (far: readonly number[], s: number): number => { const k = far.findIndex((d) => d >= s - 1e-6); return k < 0 ? far.length - 1 : Math.max(1, k); };
 const heightAt = (line: Spot[], s: number) => { const k = pieceAt(line.map((p) => p[0]), s), [a, b] = [line[k - 1], line[k]]; return b[0] > a[0] ? mix(a[1], b[1], Math.min(1, Math.max(0, (s - a[0]) / (b[0] - a[0])))) : b[1]; };
 /** A flat landing round each sharp bend, because steps cannot turn a corner; the steps before it climb a little steeper instead. */
-export const landings = (line: Spot[], bends: [s: number, reach: number][], steepest = 0.9): Spot[] => {
+const landings = (line: Spot[], bends: [s: number, reach: number][], steepest = 0.9): Spot[] => {
   let out = line;
   for (const [s, reach] of bends) {
     const a = s - reach, b = s + reach, from = [...out].reverse().find((p, k, all) => p[0] <= a && all[k + 1]?.[1] === p[1]) ?? out[0], was = heightAt(out, a), flat = Math.max(was, Math.min(heightAt(out, b), from[1] + steepest * (a - from[0]))), before = out.filter((p) => p[0] < a - 1e-6), grow = was > from[1] ? (flat - from[1]) / (was - from[1]) : 1;

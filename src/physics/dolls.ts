@@ -7,7 +7,7 @@ import { buoys, type Dips, type Level } from "./water.ts";
 
 /** `falls` as long as the physics moves him, and `lies` when he has come to rest: then he is told of once more and forgotten. */
 export const STATES = ["falls", "lies"] as const;
-export type State = (typeof STATES)[number];
+type State = (typeof STATES)[number];
 export interface Start { sort: Sort; root: Root; /** His bones now, twelve numbers each. */ cells: ArrayLike<number>; /** His own speed, in scene metres a second. */ speed: readonly [number, number, number]; /** What threw him without touching him: from where, and how fast that makes him. */ burst?: { from: readonly [number, number, number]; push: number }; /** Something light that met him: how fast that makes him as a whole, and how high over his feet it met him. */ blow?: { way: readonly [number, number, number]; high: number } }
 interface Cone { of: number; on: number; room: number; heavy: number; first: Quaternion }
 export interface Doll { sort: Sort; size: number; root: Root; state: State; age: number; still: number; /** How fast he was at first. */ first: number; pieces: Placed[]; bodies: Rapier.RigidBody[]; cones: Cone[]; /** Where water lifts each piece, once he is in it, and for how many seconds he has been. */ dips: Dips[]; wet: number }
@@ -140,4 +140,4 @@ export const dolls = (R: Engine, world: Rapier.World, floor: (x: number, z: numb
     fastest: (): number => { let most = 0; for (const d of all.values()) for (const body of d.bodies) { const s = body.linvel(); most = Math.max(most, Math.hypot(s.x, s.y, s.z)); } return most; },
   };
 };
-export type Dolls = ReturnType<typeof dolls>;
+type Dolls = ReturnType<typeof dolls>;

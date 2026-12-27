@@ -3,7 +3,7 @@ import sizes from "./doors.json" with { type: "json" };
 import { openOf, spotOf } from "./lanes.ts";
 import type { Plan, Plate, Point } from "./plan.ts";
 
-export type Part = "hall" | "room" | "stairs" | "door" | "name";
+type Part = "hall" | "room" | "stairs" | "door" | "name";
 export interface About { level: number; part: Part; group: string; name: string; size: number }
 type Place = (x: number, y: number) => [number, number];
 export const WASHROOMS = "Washrooms";

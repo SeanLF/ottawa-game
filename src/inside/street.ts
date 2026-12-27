@@ -51,7 +51,7 @@ export const opens = ({ kind }: { kind: Pick<Premise["kind"], "hours"> }): boole
   return versionOf(style)?.open === true || (kind.hours ? !row || margin(row, day(), hour) > 0 : pours(hour));
 };
 /** When a shop that is shut now opens next; null when not within a week. */
-export const opensAt = ({ kind }: Pick<Premise, "kind">): Opens | null => { const row = hours.rooms.find((r) => r.room === kind.hours); return kind.hours ? (row ? opensNext(row, day(), world.get().hour) : null) : { days: 0, hour: taps }; };
+const opensAt = ({ kind }: Pick<Premise, "kind">): Opens | null => { const row = hours.rooms.find((r) => r.room === kind.hours); return kind.hours ? (row ? opensNext(row, day(), world.get().hour) : null) : { days: 0, hour: taps }; };
 /** The shops along the streets. Nothing about one is written down: its room follows from its front and its house, and only the nearest few exist at a time. They share one scene with one set of lights and people. */
 export const street = ({ outdoors, renderer, camera, view, blocks, height, taken, frees, now }: City) => {
   const scene = new THREE.Scene(), prep = ready(renderer, scene, () => {}), found = new WeakMap<Block, Premise[]>(), known = new WeakMap<Block, { houses: House[]; on: ReturnType<typeof standing> }>(), live: Shop[] = [], skins = new Map<THREE.Material, THREE.Material>(), pieces: Piece[] = [];
@@ -215,4 +215,4 @@ export const street = ({ outdoors, renderer, camera, view, blocks, height, taken
     live: (): readonly { id: string; at: Point; facing: number; built: boolean; front: boolean; seen: boolean; far: number }[] => live.map((s) => ({ id: s.premise.id, at: s.premise.at, facing: s.premise.facing, built: s.built(), front: s.front.visible, seen: s.sights().length > 0, far: s.far() })),
   };
 };
-export type Street = ReturnType<typeof street>;
+type Street = ReturnType<typeof street>;

@@ -36,4 +36,4 @@ export const trail = (scene: THREE.Scene, lines: number, wide: number, every: nu
     step: (): void => { if (mesh.visible && uni.uSeason.value.x < 0.05) { age.fill(0); old.needsUpdate = true; mesh.visible = false; } },
   };
 };
-export type Trail = ReturnType<typeof trail>;
+type Trail = ReturnType<typeof trail>;

@@ -15,7 +15,7 @@ import { along, ring } from "./cloth.ts";
 export const WRIST = [0.575, 1.055, 0.076] as const;
 const SHOULDER = [0.215, 1.378, 0.012] as const, ELBOW = [0.418, 1.22, -0.04] as const, UPPER = 1, LOWER = 2, SIDE = 4, ROUND = 20, ROWS = 34;
 const SHIRT = new THREE.Color("#e9e4d8"), white = new THREE.Color(1, 1, 1);
-export const handy = "float handed = 0.0; for (int q = 0; q < 4; q += 1) handed += skinWeight[q] * step(2.5, mod(skinIndex[q], 4.0));";
+const handy = "float handed = 0.0; for (int q = 0; q < 4; q += 1) handed += skinWeight[q] * step(2.5, mod(skinIndex[q], 4.0));";
 /** One arm of a coat: wide at the elbow, with folds where it bends, a cuff that is turned back, and in the 1890s a finger of shirt that looks out. `side` is 0 for the left. */
 const arm = (side: 0 | 1, shirt: boolean, hers: boolean): THREE.BufferGeometry => {
   const flip = side ? -1 : 1, at = (p: readonly number[], bone: string): THREE.Vector3 => { const v = new THREE.Vector3(p[0], p[1], p[2]); if (hers) v.applyMatrix4(shiftOf(frame.bones.indexOf(bone))); v.x *= flip; return v; }, path = new THREE.CatmullRomCurve3([at(SHOULDER, "upperarm_l"), at(ELBOW, "lowerarm_l"), at(WRIST, "hand_l")], false, "centripetal"), frames = path.computeFrenetFrames(ROWS, false), spots: number[] = [], tints: number[] = [], joints: number[] = [], shares: number[] = [], index: number[] = [], rows = along(shirt);

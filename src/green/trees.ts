@@ -37,7 +37,7 @@ export const edgesOf = ({ data: d, width: w, height: h }: Pixels) => {
   return { edges: (x: number, y: number) => { const o = (Math.max(0, Math.min(h - 1, Math.floor(y / CELL * h))) * w + Math.max(0, Math.min(w - 1, Math.floor(x / CELL * w)))) * 4; return [-(d[o] / 255 - 0.502) * 15.94, -(d[o + 2] / 255 - 0.502) * 15.94]; }, lawn, w };
 };
 const TURN = Math.PI * 2, LEAN = 7.5;
-export const overWater = (x: number, y: number, shore: (x: number, y: number) => number): number | null => {
+const overWater = (x: number, y: number, shore: (x: number, y: number) => number): number | null => {
   if (shore(x, y) >= LEAN) return null;
   const east = shore(x - 1.5, y) - shore(x + 1.5, y), north = shore(x, y - 1.5) - shore(x, y + 1.5);
   return Math.hypot(east, north) < 0.5 ? null : (Math.atan2(-north, east) + TURN) % TURN;

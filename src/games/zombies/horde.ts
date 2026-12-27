@@ -96,4 +96,4 @@ export const horde = ({ stage, crowd, rules, waves, first, quiet, well, enters }
     state: () => { if (!now) return null; const wave = waveAt(waves, now.wave); return { ...now, says: wave.says, count: countOf(wave), left: Math.max(0, countOf(wave) - now.sent) + called, ever, seventh: now.wave === waves.length - 1, beyond: now.wave >= waves.length }; },
   };
 };
-export type Horde = ReturnType<typeof horde>;
+type Horde = ReturnType<typeof horde>;

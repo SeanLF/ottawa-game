@@ -9,7 +9,7 @@ import { type Act, figure, HEAD } from "../player/figure";
 import { MOVES } from "../player/gait.ts";
 
 /** How much of him is seen: the height of the picture in metres, and its middle, from the floor or from the middle of his head. */
-export const views = { all: { tall: 2.02, floor: 0.93 }, bust: { tall: 0.94, head: -0.27 }, head: { tall: 0.54, head: -0.06 } } as const;
+const views = { all: { tall: 2.02, floor: 0.93 }, bust: { tall: 0.94, head: -0.27 }, head: { tall: 0.54, head: -0.06 } } as const;
 export type Sight = keyof typeof views;
 const LENS = 20, SHARP = 2, MOST = 1400, EASE = 9, SPOT = 0.44, TURNED = 0.42, NONE = new THREE.Color(0), AT_REST = { x: 0, y: 0 };
 /** Whoever looks at his picture stands before it, and his eyes may meet theirs however he is turned. */

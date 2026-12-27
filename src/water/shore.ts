@@ -3,7 +3,7 @@ import { ASHLAR, BOARD, MOSSY, SLAB, SOIL } from "./kinds.ts";
 import { beam, BOTH, DREAM, type Edge, type Heap, type Node, type Point, sweep } from "./sweep.ts";
 
 export interface Run { kind: (typeof KINDS)[number]; sort: number; ends: number; nodes: Node[] }
-export const KINDS = ["wall", "steps", "reeds", "deck", "lilies"] as const;
+const KINDS = ["wall", "steps", "reeds", "deck", "lilies"] as const;
 export const parse = (rows: Float32Array): Run[] => {
   const out: Run[] = [];
   let last = -1;
@@ -23,7 +23,7 @@ export const treads = (drop: number): number[] => {
   const { rise, low } = rules.steps, n = Math.max(1, Math.ceil((drop - low) / rise - 0.05));
   return Array.from({ length: n }, (_, k) => -(drop - low) * (k + 1) / n);
 };
-export const stepsOf = (drop: number): Edge[] => {
+const stepsOf = (drop: number): Edge[] => {
   const { tread, deep, step } = rules.steps, points: Point[] = [[-rules.wall.lip - step, "top", 0.004]], kinds: number[] = [];
   treads(drop).forEach((z, k) => { const off = -rules.wall.lip - step - k * tread; points.push([off, "top", z], [off - tread, "top", z]); kinds.push(MOSSY, MOSSY); });
   points.push([points[points.length - 1][0], "level", -deep]);

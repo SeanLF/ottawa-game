@@ -117,4 +117,4 @@ export const dress = (map: Chart, look: Look) => {
   for (const { id } of map.getStyle().layers) if (younger.test(id) || id.startsWith("then-")) map.setLayoutProperty(id, "visibility", id.startsWith("then-") === then ? "visible" : "none");
   for (const layer of map.getStyle().layers) for (const [key, value] of Object.entries(colours(layer, looks[look]))) map.setPaintProperty(layer.id, key as never, value as never);
 };
-export const photoColour = today.photo;
+const photoColour = today.photo;

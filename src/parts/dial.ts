@@ -32,7 +32,7 @@ export const star = (r = RINGS.middle[0] - 0.008): Bar[] => {
   return [...great, ...[1, 3, 5, 7, 9, 11].flatMap((hour) => [-15, 15].map((side) => line(spot(hour * 30, r), spot(hour * 30 + side, r * Math.SQRT1_2))))];
 };
 /** The ring of the minutes: a bar for each, and a small cross at the hours. */
-export const minutes = (): Bar[] => Array.from({ length: 60 }, (_, k) => k).flatMap((k): Bar[] => {
+const minutes = (): Bar[] => Array.from({ length: 60 }, (_, k) => k).flatMap((k): Bar[] => {
   const low = RINGS.minutes[0], high = RINGS.rim[0];
   if (k % 5) return [{ from: spot(k * 6, low), to: spot(k * 6, high), wide: HAIR }];
   const middle = (low + high) / 2, across = (e: number) => spot(k * 6 + e, middle);

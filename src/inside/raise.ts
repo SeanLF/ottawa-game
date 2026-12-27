@@ -46,7 +46,7 @@ const upperOf = (h: Shape, r: Room, wall: Segment): Point[][] => {
 /** An outline that stands on the floor, with the doorways cut out of its foot. */
 /** The panels under a height, with the lower parts of the windows cut out of their upper edge. */
 const cutTop = (a: number, b: number, top: number, panes: readonly Hole[]): Point[] => [[a, 0], [b, 0], [b, top], ...[...panes].filter((w) => w.at > a && w.at < b).sort((p, q) => q.at - p.at).flatMap((w): Point[] => [[w.at + w.half, top], [w.at + w.half, w.low], [w.at - w.half, w.low], [w.at - w.half, top]]), [a, top]];
-export const cutFoot = (outline: readonly Point[], doors: readonly Hole[]): Point[] => {
+const cutFoot = (outline: readonly Point[], doors: readonly Hole[]): Point[] => {
   const [a, b, ...head] = outline, cuts = [...doors].sort((p, q) => p.at - q.at).flatMap((d): Point[] => { const [first, last, ...rest] = outlineOf(d); return [first, ...rest.reverse(), last]; });
   return [a, ...cuts, b, ...head];
 };

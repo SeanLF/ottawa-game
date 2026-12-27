@@ -1,9 +1,9 @@
 import { z } from "zod";
 import raw from "./guide.json" with { type: "json" };
 
-export const counted = ["turned", "walked", "jumped", "ran", "mounted", "ridden", "climbed", "sunk", "trips", "finds", "swaps", "accepted", "tricked"] as const;
+const counted = ["turned", "walked", "jumped", "ran", "mounted", "ridden", "climbed", "sunk", "trips", "finds", "swaps", "accepted", "tricked"] as const;
 export type Counts = Record<(typeof counted)[number], number>;
-export const situations = ["foot", "riding", "one hand", "sky", "ground", "wall", "stuck", "hunted", "air", "offer", "far", "rests", "tricks"] as const;
+const situations = ["foot", "riding", "one hand", "sky", "ground", "wall", "stuck", "hunted", "air", "offer", "far", "rests", "tricks"] as const;
 export type Situation = (typeof situations)[number];
 const devices = z.enum(["mouse", "touch", "pad"]), line = z.string().min(1), seconds = z.number().positive(), count = z.enum(counted), when = z.enum(situations), times = z.int().positive();
 export type Who = z.infer<typeof devices>;
@@ -24,7 +24,7 @@ const ALL = "all", TRIES = 2, SLOWEST = 0.25;
 type Row = (typeof lessons)[number] | (typeof slips)[number] | (typeof needs)[number];
 const rows = new Map<string, Row>([...lessons, ...slips, ...needs].map((r) => [r.id, r]));
 
-export const none = (): Counts => Object.fromEntries(counted.map((k) => [k, 0])) as Counts;
+const none = (): Counts => Object.fromEntries(counted.map((k) => [k, 0])) as Counts;
 /** What he did and where he stands, one frame of it. */
 export interface Facts { dt: number; who: Who; did: Partial<Counts>; active: boolean; when: readonly Situation[]; trouble?: boolean }
 export interface Memory {

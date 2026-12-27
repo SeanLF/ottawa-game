@@ -46,7 +46,7 @@ if (oldAt(vAt) > 0.5 && (own < 0.5 || young > 0.5) && vDream < 0.5) discard; if 
   roughnessmap_fragment: "roughnessFactor = glaze;",
 });
 interface Land { ground: ArrayLike<number>; n: number; x0: number; y0: number; /** Whether the bridge over this place came later than the 1890s. */ later?: (x: number, y: number) => boolean; under?: (a: Spot, b: Spot) => ((x: number, y: number) => number | null) | null }
-export const pave = (paths: Float32Array, { ground, n, x0, y0, under, later }: Land) => {
+const pave = (paths: Float32Array, { ground, n, x0, y0, under, later }: Land) => {
   const at: number[] = [], way: number[] = [], index: number[] = [], rows = Array.from({ length: paths.length / 10 }, (_, k) => paths.subarray(k * 10, k * 10 + 10));
   ribbons(rows.map(([ax, ay, bx, by, wide]) => ({ a: [ax, ay], b: [bx, by], wide }))).forEach(({ a, b, left, right }, k) => {
     const [, , , , w, kind, s0, s1, z0, z1] = rows[k], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ex = (b[0] - a[0]) / l, ey = (b[1] - a[1]) / l, free = Number.isNaN(z0) && Number.isNaN(z1), whole: Spot[] = [right[0], right[1], left[1], left[0]];

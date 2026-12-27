@@ -67,7 +67,7 @@ const FIELD = 64, fields = new Map<number, Field>(), fieldAt = (x: number, y: nu
   fields.set(key, had);
   return had;
 };
-export const standing = () => [...rows.values()].map((s) => s.row);
+const standing = () => [...rows.values()].map((s) => s.row);
 export const placed = (scene: THREE.Scene, land: Land, month: () => number) => {
   const heat = hearths(scene), warm: (Hearth & { away: number })[] = [], air = { month: 0, deep: -1 };
   /** What a row shows in this month, with the names of its models made once, because show() asks for them many times a second. */

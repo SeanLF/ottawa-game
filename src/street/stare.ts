@@ -11,7 +11,7 @@ const EDGE = 0.1, BESIDE = 2.5, SOON = 0.15, luck = (own: number, salt: number):
 export const unaware = (): Stare => ({ does: "calm", since: -99, saw: -99, near: false });
 /** From how far off he notices it: some only when they almost run into it. */
 export const reachOf = (own: number): number => (luck(own, 0.7071) < rules.misses ? rules.late : rules.sees * (0.7 + 0.3 * luck(own, 0.4142)));
-export const seen = ({ own, held, far, front, open, aimed, blade }: Sight): boolean => held && (blade ? far < rules.blade : aimed ? far < rules.aims : far < reachOf(own)) && (front > EDGE || far < BESIDE || aimed) && open();
+const seen = ({ own, held, far, front, open, aimed, blade }: Sight): boolean => held && (blade ? far < rules.blade : aimed ? far < rules.aims : far < reachOf(own)) && (front > EDGE || far < BESIDE || aimed) && open();
 /** Whether the gun points at somebody at this place. `way` is where it points, as a flat direction of length 1. */
 export const points = (from: { x: number; y: number }, way: readonly [number, number], { x, y }: { x: number; y: number }): boolean => { const dx = x - from.x, dy = y - from.y, along = dx * way[0] + dy * way[1]; return along > 0 && along < rules.aims && Math.abs(dx * way[1] - dy * way[0]) < rules.wide; };
 const pick = (weights: Weights, toss: number, without: readonly string[]): Look => { const all = (Object.entries(weights) as [Look, number][]).filter(([w]) => !without.includes(w)); let left = toss * all.reduce((a, [, n]) => a + n, 0); for (const [w, n] of all) { left -= n; if (left <= 0) return w; } return "hurries"; };

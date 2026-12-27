@@ -24,7 +24,7 @@ export const SADDLE = { from: 2.9, least: 3.5, high: 0.95, near: 4.5, slow: 2.6,
 export type Lying = "flies" | "holds" | "down" | "rises" | null;
 export const lying = (d: Dive | undefined, t: number, { lasts, down, rises }: Tackling): Lying => { if (!d) return null; if (d.got !== null) return "holds"; const past = t - d.since - lasts; return past < 0 ? "flies" : past < down ? "down" : past < down + rises ? "rises" : null; };
 
-export type Task = "follows" | "beside" | "passes" | "blocks" | "clears";
+type Task = "follows" | "beside" | "passes" | "blocks" | "clears";
 export interface Riding { does: Task; since: number; side: 1 | -1; /** Where he stands across the street, which way the horse looks there, and whether he has come to it. */ x: number; y: number; way: number; there: boolean }
 export const rider = (t: number): Riding => ({ does: "follows", since: t, side: 1, x: 0, y: 0, way: 0, there: false });
 const BESIDE = { along: 5, off: 7, stays: 2.4 }, STANDS = 8, CLEARS = { left: 1.3, fast: 3.2, wide: 2.4, takes: 1.6 }, WINS = 0.85, COMES = 1.5, BRAKES = 5, PULL = 0.9;

@@ -8,7 +8,7 @@ type Depth = Pick<THREE.MeshDepthMaterial, "side" | "alphaTest" | "alphaMap" | "
 const REST = 24;
 const TURNED = { [THREE.FrontSide]: THREE.BackSide, [THREE.BackSide]: THREE.FrontSide, [THREE.DoubleSide]: THREE.DoubleSide };
 export const shadowed = (m: THREE.Material & Partial<Pick<Depth, "alphaMap" | "map">>): Depth => ({ side: m.shadowSide ?? TURNED[m.side], alphaTest: m.alphaToCoverage ? 0.5 : m.alphaTest, alphaMap: m.alphaMap ?? null, map: m.map ?? null });
-export const form = (o: Shown) => [
+const form = (o: Shown) => [
   ...["isInstancedMesh", "isBatchedMesh", "isSkinnedMesh"].filter((k) => k in o),
   "instanceColor" in o && o.instanceColor ? "tinted" : "", ...Object.keys((o.geometry as THREE.BufferGeometry).attributes).sort(),
 ].join(" ");

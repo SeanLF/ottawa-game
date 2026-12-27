@@ -1,6 +1,6 @@
 /** What one finger does on the wheel: a tap takes, a quick push sideways turns the page, a finger that rests or slides slowly looks. */
 export const RESTS = 220, SLACK = 10, SWIPE = 36;
-export type Does = "tap" | "looks" | "turned";
+type Does = "tap" | "looks" | "turned";
 export interface Touch { x: number; y: number; since: number; does: Does }
 export const begins = (x: number, y: number, since: number): Touch => ({ x, y, since, does: "tap" });
 /** The touch after it came here, and the pages that it turns by. */

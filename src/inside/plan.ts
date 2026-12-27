@@ -117,4 +117,4 @@ export const rules = (plan: Plan, sides: Record<number, Segment[]> = {}) => {
   };
   return { edges, ground, ramp, near, room, meet, story };
 };
-export type Rules = ReturnType<typeof rules>;
+type Rules = ReturnType<typeof rules>;

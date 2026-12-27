@@ -18,7 +18,7 @@ const runs = (speed: number): number => smooth((speed - 1.8) / 2);
 const joins = (l: Leap): number => smooth(l.t / (l.jumped ? lerp(JOIN.stand, JOIN.run, l.ran) : JOIN.edge));
 const stays = (l: Leap): number => lerp(STAYS.soft, STAYS.hard, l.hard) * lerp(1, STAYS.ran, l.ran), ends = (l: Leap): number => lerp(ENDS.soft, ENDS.hard, l.hard);
 /** How much of him still lands; the rest walks, runs or stands. */
-export const lands = (l: Leap): number => 1 - smooth((l.t - stays(l)) / (ends(l) - stays(l)));
+const lands = (l: Leap): number => 1 - smooth((l.t - stays(l)) / (ends(l) - stays(l)));
 /** How much of him is not walking, for whoever has other plans with his legs. */
 export const share = (l: Leap): number => (l.down ? lands(l) : lerp(l.had, 1, joins(l)));
 /** How far the picture he had when this began has gone over into what follows. */
@@ -32,7 +32,7 @@ export const next = (was: Leap | null, air: Air | null, speed: number, dt: numbe
   return t < ends(was) ? { ...was, t } : null;
 };
 /** Seconds until his feet touch. */
-export const left = ({ up, over }: Pick<Air, "up" | "over">): number => (up + Math.sqrt(up * up + 2 * PULL * Math.max(0, over))) / PULL;
+const left = ({ up, over }: Pick<Air, "up" | "over">): number => (up + Math.sqrt(up * up + 2 * PULL * Math.max(0, over))) / PULL;
 /** Which pictures he is made of. In the air it goes by how fast he rises or sinks and how near the ground is, so it fits a hop as well as a drop from a roof. The shares add up to 1 in the air, and to what `lands` leaves of them after it. */
 export const pictures = (l: Leap): Picture[] => {
   if (l.down) return [["land", Math.min(48, l.t * FPS * lerp(1.7, 1, l.hard)), lands(l) * lerp(DEEP.soft, DEEP.hard, l.hard) * lerp(1, DEEP.ran, l.ran)]];

@@ -1,7 +1,7 @@
 import table from "./bridges.json" with { type: "json" };
 
 const { stood: { half, road, lines }, quay } = table, SOFT = 1, END = 4;
-export type Frame = ReturnType<typeof frameOn>;
+type Frame = ReturnType<typeof frameOn>;
 /** Metres along a line and to the left of it, and back to the map. */
 export const frameOn = ([ax, ay, bx, by]: readonly number[]) => {
   const long = Math.hypot(bx - ax, by - ay), ux = (bx - ax) / long, uy = (by - ay) / long;

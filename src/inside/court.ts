@@ -3,7 +3,7 @@ import table from "./court.json" with { type: "json" };
 import { on, type Plan, type Point, type Room, type Segment, type Story } from "./plan.ts";
 
 /** One thing that stands in the eating hall: its middle, the way it looks, how wide it is and how deep. */
-export interface Setting { id: string; x: number; y: number; turn: number; w: number; d: number }
+interface Setting { id: string; x: number; y: number; turn: number; w: number; d: number }
 export interface Court { turn: number; settings: Setting[] }
 const { foods: FOODS, reach: REACH, least: LEAST, path: PATH, edge: EDGE, queue: QUEUE, block: BLOCK, row: ROW, group: GROUP, aisle: AISLE, fine: FINE, scan: SCAN } = table, SIZE = table.size as unknown as Record<string, [w: number, d: number]>, GAP = table.gap as Record<string, number>, GARDEN = table.garden as Record<string, string>, ROWS = table.rows as unknown as [at: number, id: string][][], STALL = 130, INSET = 0.5, BOARD = 1.05, HANG = 2.16, DEEP = 5.6, TOUCH = 0.12, /** Nothing stands alone: metres to at least three others. */ COMPANY = 4.2;
 const SERVES = new Set(["fast_food", "kitchen", "cafe", "restaurant", "food_court"]), WIDE: Record<string, number> = { counter_hot: 2.2, counter_till: 1.8 }, ORDER = ["counter_hot", "counter_till", "counter_hot"];

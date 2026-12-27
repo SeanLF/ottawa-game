@@ -3,7 +3,7 @@ export type Fret = "flash" | "horn" | "long";
 /** Seconds a patient driver waits for each; the hastiest wait half as long. `behind`: those in the queue do not see him and begin later. */
 const AFTER: readonly (readonly [Fret, number])[] = [["long", 9], ["horn", 4.5], ["flash", 2]], BEHIND = 4, AGAIN = [2.2, 5.5] as const, TIRED = 4;
 /** 0.5 for the hastiest, 1 for the most patient. */
-export const patience = (own: number): number => 0.5 + 0.5 * ((own * 0.7548776662) % 1);
+const patience = (own: number): number => 0.5 + 0.5 * ((own * 0.7548776662) % 1);
 /** What he does now, if anything. `rang`: seconds since he last did something. */
 export const frets = (wait: number, rang: number, own: number, behind: boolean): Fret | null => {
   const calm = patience(own), has = (wait - (behind ? BEHIND : 0)) / calm;

@@ -8,7 +8,7 @@ export const ACTS = {
   "paint-run": { frames: 14, fps: 20, speed: 3 }, "paint-walk": { frames: 24, fps: 22, speed: 1.4 }, "paint-out": { frames: 24, fps: 22, speed: 1.3 },
   "paint-laugh": { frames: 20, fps: 18, speed: 0 }, "paint-cheer": { frames: 16, fps: 20, speed: 0 },
 } as const;
-export type Act = keyof typeof ACTS;
+type Act = keyof typeof ACTS;
 export type Mount = [x: number, y: number, z: number, qx: number, qy: number, qz: number, qw: number];
 type Three = [number, number, number];
 interface Hold { grip: Three; way: Three; up?: Three }

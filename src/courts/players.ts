@@ -25,7 +25,7 @@ interface Game { sport: Sport; m: Match; team: Body[]; t: number; heard: number 
 interface Open { games: (Game | null)[]; sitting: (Body & { act: number[] } | null)[]; hour: number; month: number }
 interface Place { yard: Yard; k: number; u: number; v: number }
 export interface Stage { camera: THREE.Camera; seize: (to: Grab | null) => void; speed: () => number }
-export const LESSON = "tennis-1";
+const LESSON = "tennis-1";
 const play = rules.play, SIZE = [0.96, 1.03], HEADS = play.most + 4, SMALL = 0.05, TOLD = 9;
 /** The people on the courts near the player: two or four at a net, and some who watch from the bench. */
 export const players = async (scene: THREE.Scene, rain: () => number, stage: Stage) => {
