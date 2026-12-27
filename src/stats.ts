@@ -33,7 +33,7 @@ export const readings: { name: string; says: string; head?: true; starts?: true;
 ];
 /** The same for a phone, where they stand over the city: every number brings its unit and needs no name before it. */
 export const brief: { name: string; says: string; of: (n: Now) => string }[] = [
-  { name: "brief script", says: "ms script", of: (n) => n.cpu.toFixed(1) },
+  { name: "brief script", says: "ms script", of: (n) => String(Math.round(n.cpu)) },
   { name: "brief triangles", says: "tris", of: (n) => short.format(n.triangles) },
   { name: "brief blocks", says: "blocks", of: (n) => `${n.blocks}${n.growing ? ` + ${n.growing}` : ""}` },
   { name: "brief calls", says: "draws", of: (n) => whole.format(n.calls) },
