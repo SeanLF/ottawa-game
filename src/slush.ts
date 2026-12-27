@@ -27,7 +27,7 @@ Ice iceOn(vec2 at, vec3 tar, float rim) {
   vec3 wet = tar * 0.42, dust = mix(vec3(0.70, 0.74, 0.80), vec3(0.40, 0.41, 0.43), busy) * (0.86 + 0.24 * fine); vec3 rgb = mix(wet, dust, clamp(film, 0.0, 1.0)); float rough = mix(0.30, 0.86, clamp(film * 1.3, 0.0, 1.0));
   float pile = (1.0 - smoothstep(0.35, 1.9, rim + (mid - 0.5) * 1.1)) * mix(0.45, 1.0, busy) * (1.0 - cross * 0.8); vec3 mush = mix(mix(vec3(0.17, 0.15, 0.13), vec3(0.46, 0.44, 0.41), smoothstep(0.25, 0.75, fine * 0.6 + mid * 0.4)), vec3(0.72, 0.76, 0.82), 1.0 - max(busy, 0.15)); rgb = mix(rgb, mush, pile * 0.92); rough = mix(rough, 0.7, pile);
   float fresh = min(1.0, 1.04 * exp(-max(0.0, uT - uRoadsAt.w - w.b + ${LATE}.0) / ${greys}.0)) * step(1.5, w.b); fresh *= 0.94 + 0.12 * (mid - 0.5); vec3 clean = tar * (0.30 + 0.07 * fine) + vec3(0.30) * step(0.93, hash2(floor(at * 26.0))) * (1.0 - smoothstep(0.004, 0.02, fwidth(at.x) + fwidth(at.y))); rgb = mix(rgb, clean, fresh); rough = mix(rough, 0.24, fresh);
-  if (uOld.x > 0.5) return packedOn(at, rim, u, laned, foot * min(here, 1.0), fine, mid, slow);
+  if (oldAt(at) > 0.5) return packedOn(at, rim, u, laned, foot * min(here, 1.0), fine, mid, slow);
   return Ice(rgb, rough, foot * min(here, 1.0), fresh);
 }`;
 interface Strip { x0: number; y0: number; x1: number; y1: number; nx0: number; ny0: number; nx1: number; ny1: number; wide: number; when: number }

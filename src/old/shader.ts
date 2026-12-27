@@ -41,10 +41,10 @@ vec3 oldPlanks(vec2 p, float lane, vec2 out1, vec2 grain, float px) {
 }`;
 /** The same for the ground of the far ring, in the words of src/far/look.ts: fields outside, and in the town grass and trodden earth between the houses. */
 export const FARLAND = `
-if (uOld.x > 0.004 && known > 0.0) {
-  if (townO(vAt) < 0.5) { float laneF, woodedF; vec3 landO = fieldsO(vAt, pix1, laneF, woodedF); real = mix(real, mix(landO, floor1, wood * step(laneF, -0.5)), uOld.x); green = mix(green, 1.0 - smoothstep(-0.2, 0.3, laneF), uOld.x); road *= 1.0 - uOld.x; }
-  else { vec3 grassO = mix(vec3(0.088, 0.128, 0.036), vec3(0.215, 0.222, 0.082), 0.55 * fbm(vAt * 0.21 + 3.0) + 0.45 * noise2(vAt * 1.7)); real = mix(real, mix(mix(oldEarth(vAt, pix1), grassO, 0.35 + 0.6 * smoothstep(0.40, 0.58, fbm(vAt * 0.17 + 13.0))), floor1, wood), uOld.x); }
-  loose *= 1.0 - uOld.x;
+if (oldAt(vAt) > 0.004 && known > 0.0) {
+  if (townO(vAt) < 0.5) { float laneF, woodedF; vec3 landO = fieldsO(vAt, pix1, laneF, woodedF); real = mix(real, mix(landO, floor1, wood * step(laneF, -0.5)), oldAt(vAt)); green = mix(green, 1.0 - smoothstep(-0.2, 0.3, laneF), oldAt(vAt)); road *= 1.0 - oldAt(vAt); }
+  else { vec3 grassO = mix(vec3(0.088, 0.128, 0.036), vec3(0.215, 0.222, 0.082), 0.55 * fbm(vAt * 0.21 + 3.0) + 0.45 * noise2(vAt * 1.7)); real = mix(real, mix(mix(oldEarth(vAt, pix1), grassO, 0.35 + 0.6 * smoothstep(0.40, 0.58, fbm(vAt * 0.17 + 13.0))), floor1, wood), oldAt(vAt)); }
+  loose *= 1.0 - oldAt(vAt);
 }`;
 /** The simple houses of the far ring as they were: boards left grey or whitewashed, small windows, shingles. */
 export const FARWALL = `
@@ -58,7 +58,7 @@ Skin farOld(vec2 q, float len, float top, float seed, bool roof) {
   float lit = pane * uNight * step(0.62, hash1(seed + cell * 5.7)); return Skin(mix(mix(wall, wall * 0.62 + 0.05, max(rim, 0.0)), vec3(0.035, 0.038, 0.040), pane * (1.0 - 0.6 * max(bars, 0.0))), mix(0.92, 0.25, pane), lit * vec3(1.0, 0.62, 0.28) * 0.55);
 }`;
 /** Bends the normal by \`oldRise\`. Goes where the normal maps end. */
-export const RELIEF = "if (uOld.x > 0.004) { vec3 axO = -dFdx(vViewPosition), ayO = -dFdy(vViewPosition), r1O = cross(ayO, normal), r2O = cross(normal, axO); float dtO = dot(axO, r1O); vec3 bentO = abs(dtO) * normal - sign(dtO) * (dFdx(oldRise) * r1O + dFdy(oldRise) * r2O); if (dot(bentO, bentO) > 0.0) normal = normalize(mix(normal, normalize(bentO), uOld.x)); }";
+export const RELIEF = "if (oldAt(vAt) > 0.004) { vec3 axO = -dFdx(vViewPosition), ayO = -dFdy(vViewPosition), r1O = cross(ayO, normal), r2O = cross(normal, axO); float dtO = dot(axO, r1O); vec3 bentO = abs(dtO) * normal - sign(dtO) * (dFdx(oldRise) * r1O + dFdy(oldRise) * r2O); if (dot(bentO, bentO) > 0.0) normal = normalize(mix(normal, normalize(bentO), oldAt(vAt))); }";
 /** A road in winter before there were ploughs and salt: snow trodden hard, pairs of runner tracks, a brown path where the horses go. It asks for the struct Ice of src/slush.ts. */
 export const SLEIGHS = `
 Ice packedOn(vec2 at, float rim, float lane, float laned, float foot, float fine, float mid, float slow) {
@@ -71,11 +71,11 @@ Ice packedOn(vec2 at, float rim, float lane, float laned, float foot, float fine
 }`;
 /** The ground beyond the town in place of `real`: fields, bush and country roads. `beyondO` is 1 there. */
 export const BEYOND = `
-if (beyondO > 0.5) { float laneF, woodedF; vec3 landO = fieldsO(vAt, max(length(dFdx(vAt)), length(dFdy(vAt))), laneF, woodedF); real = mix(real, landO, uOld.x); green = mix(green, 1.0 - smoothstep(-0.2, 0.3, laneF), uOld.x); road = mix(road, smoothstep(-0.05, 0.05, laneF), uOld.x); lane1 = mix(lane1, laneF, uOld.x); paved *= 1.0 - uOld.x; sod *= 1.0 - uOld.x; walk *= 1.0 - uOld.x; hard *= 1.0 - uOld.x; }`;
+if (beyondO > 0.5) { float laneF, woodedF; vec3 landO = fieldsO(vAt, max(length(dFdx(vAt)), length(dFdy(vAt))), laneF, woodedF); real = mix(real, landO, oldAt(vAt)); green = mix(green, 1.0 - smoothstep(-0.2, 0.3, laneF), oldAt(vAt)); road = mix(road, smoothstep(-0.05, 0.05, laneF), oldAt(vAt)); lane1 = mix(lane1, laneF, oldAt(vAt)); paved *= 1.0 - oldAt(vAt); sod *= 1.0 - oldAt(vAt); walk *= 1.0 - oldAt(vAt); hard *= 1.0 - oldAt(vAt); }`;
 /** The ground of the old city in place of `real`, today's. It asks the words of src/city/look.ts and tells them where its roads and its grass are. */
 export const GROUND = `
-float beyondO = uOld.x > 0.004 && dr < 0.99 && townly < 0.9 ? (townly < 0.1 ? 1.0 : 1.0 - townO(vAt)) : 0.0;${BEYOND}
-if (uOld.x > 0.004 && dr < 0.99 && beyondO < 0.5) {
+float beyondO = oldAt(vAt) > 0.004 && dr < 0.99 && townly < 0.9 ? (townly < 0.1 ? 1.0 : 1.0 - townO(vAt)) : 0.0;${BEYOND}
+if (oldAt(vAt) > 0.004 && dr < 0.99 && beyondO < 0.5) {
   float pxO = max(length(dFdx(vAt)), length(dFdy(vAt))), laneO = lane1; vec2 outO = vec2(texture2D(drive, vUv1 - vec2(0.0078125, 0.0)).r - texture2D(drive, vUv1 + vec2(0.0078125, 0.0)).r, texture2D(drive, vUv1 - vec2(0.0, 0.0078125)).r - texture2D(drive, vUv1 + vec2(0.0, 0.0078125)).r) * kerb * 0.5;
   float roadO = max(max(road, hard), smoothstep(-0.04, 0.04, laneO)), rimO = smoothstep(-0.26, -0.22, laneO) * (1.0 - roadO), boardsO = max(paved, rimO) * (1.0 - roadO);
   float lawnO = (texture2D(drive, vUv1).g - 0.502) * 15.94, rough1O = noise2(vAt * 2.7) - 0.5, rough2O = noise2(vAt * 0.33 + 7.0), closeO = 1.0 - smoothstep(60.0, 240.0, away1);
@@ -84,5 +84,5 @@ if (uOld.x > 0.004 && dr < 0.99 && beyondO < 0.5) {
   vec3 oldO = mix(mix(oldEarth(vAt, pxO), grassO, 0.9 * smoothstep(0.46, 0.60, fbm(vAt * 0.17 + 13.0) + 0.05 * rough1O)), mix(mix(real, grassO, 0.35), grassO, max(sod, creep) * 0.75), max(max(green * (1.0 - roadO) * (1.0 - paved), sod), creep));
   if (boardsO > 0.0) oldO = mix(oldO, oldPlanks(vAt, laneO, outO, grain, pxO), boardsO * (1.0 - creep) * (1.0 - verge));
   oldO = mix(oldO, grassO, verge); if (roadO > 0.0) oldO = mix(oldO, mix(oldRoad(vAt, laneO, outO, pxO), grassO, ragged), roadO);
-  real = mix(real, oldO, uOld.x); green = mix(green, max(green * (1.0 - roadO), max(verge, creep)), uOld.x); walk = mix(walk, max(walk, boardsO) * (1.0 - roadO) * (1.0 - max(verge, creep)), uOld.x); road = mix(road, roadO * (1.0 - ragged), uOld.x); lane1 = mix(lane1, laneO, uOld.x); paving = mix(paving, vec3(0.30, 0.265, 0.21), uOld.x);
+  real = mix(real, oldO, oldAt(vAt)); green = mix(green, max(green * (1.0 - roadO), max(verge, creep)), oldAt(vAt)); walk = mix(walk, max(walk, boardsO) * (1.0 - roadO) * (1.0 - max(verge, creep)), oldAt(vAt)); road = mix(road, roadO * (1.0 - ragged), oldAt(vAt)); lane1 = mix(lane1, laneO, oldAt(vAt)); paving = mix(paving, vec3(0.30, 0.265, 0.21), oldAt(vAt));
 }`;

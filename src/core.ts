@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { lean, spare, tablet } from "./detail/settings";
 import { type Pixels, pixels } from "./pixels";
 import { windows } from "./crash/rule.ts";
-import { shared } from "./facade.glsl.js";
+import { era, shared } from "./facade.glsl.js";
 import { nearby, uNear } from "./nearby";
 import { install, uGarden, uLit, uNight, uSeason, uShut, uWet } from "./season";
 import { install as neon, neons } from "./neon/shader";
@@ -33,8 +33,8 @@ export const patch = <M extends THREE.Material>(material: M, key: string, vertex
   material.customProgramCacheKey = () => key;
   material.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, uni, more);
-    s.vertexShader = s.vertexShader.replace("#include <common>", `#include <common>\n${shared}\n${nearby}\n${vertexHead}`).replace("#include <begin_vertex>", `vec3 transformed = position;\n${vertexBody}`);
-    s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>\n${shared}\n${nearby}\n${fragmentHead}`);
+    s.vertexShader = s.vertexShader.replace("#include <common>", `#include <common>\n${shared}\n${era}\n${nearby}\n${vertexHead}`).replace("#include <begin_vertex>", `vec3 transformed = position;\n${vertexBody}`);
+    s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>\n${shared}\n${era}\n${nearby}\n${fragmentHead}`);
     for (const [a, b] of Object.entries(edits)) s.fragmentShader = s.fragmentShader.replace(`#include <${a}>`, `#include <${a}>\n${b}`);
   };
   return material;
@@ -46,7 +46,7 @@ float grown(float born) { return risen(mid, born, 0.0, 1.1); }`;
 export const lift = `
 vDream = dreamAt(mid); vec4 who1 = who; float later1 = step(7.5, who.y); who1.y -= 8.0 * later1; vHow = how; vWho = who1; vFoot = foot; float read1 = step(3.5, who1.y), sink = vDream * step(who1.y - 4.0 * read1, 0.5);
 float hh = max(how.w, 0.0); hh = mix(hh, low(hh), sink) * grown(who.z); if (who1.y > 1.5) hh = mix(max(how.w, 0.0) * grown(who.z), hh, read1) * vDream; transformed.y = position.y + hh + min(how.w, 0.0);
-vHow.w = hh + min(how.w, 0.0); vHow.z = mix(how.z, low(how.z), clamp(sink, 0.0, 1.0)); if ((who1.y > 1.5 && vDream < 0.02) || (later1 > 0.5 && uOld.x > 0.5)) transformed = vec3(0.0, -900.0, 0.0);`;
+vHow.w = hh + min(how.w, 0.0); vHow.z = mix(how.z, low(how.z), clamp(sink, 0.0, 1.0)); if ((who1.y > 1.5 && vDream < 0.02) || (later1 > 0.5 && oldAt(mid) > 0.5)) transformed = vec3(0.0, -900.0, 0.0);`;
 export const lots = (s: number) => () => (s = (s * 16807 + 11) % 2147483647) / 2147483647;
 const names = new Map<number, string>();
 /** The key of a block. Asked thousands of times a frame, so each is made once. */

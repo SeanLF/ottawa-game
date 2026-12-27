@@ -22,22 +22,22 @@ export interface Deck { name: string; dry: number; closed?: number; rings: [numb
 const THICK = 1.15, CAP = 0.9, /** So far from the edge that it is asphalt and no sidewalk. */ LANES = 9, /** Asphalt, paving and kerb are as dark as those of src/city/look.ts under the usual air photo at the end of a bridge. */ top = patch(Object.assign(new THREE.MeshStandardMaterial({ roughness: 0.95 }), { defines: { ...WET } }), "deck", "attribute float rim, edge; varying float vRim; varying float vEdge; varying vec2 vAt; varying float vDream;", "vRim = rim; vEdge = edge; vAt = vec2(position.x, -position.z); vDream = dreamAt(vAt);", `varying float vRim; varying float vEdge; varying vec2 vAt; varying float vDream; float glaze = 0.95;${EARTH}${slush}`, {
   color_fragment: `float grit = noise2(vAt * 34.0) * 0.5 + noise2(vAt * 90.0) * 0.5; vec3 tar = vec3(0.204, 0.196, 0.183) * (0.86 + 0.26 * grit) * (0.9 + 0.2 * noise2(vAt * 0.4));
 vec2 p = vAt / 1.5, f = fract(p); float w = fwidth(p.x) + 0.006, joint = 1.0 - box1(0.012, 0.988, f.x, w) * box1(0.012, 0.988, f.y, w); vec3 pave = vec3(0.326, 0.316, 0.297) * (0.9 + 0.14 * hash2(floor(p)) + 0.1 * (grit - 0.5)); pave = mix(pave, vec3(0.14), joint * 0.6);
-float soft = fwidth(vRim) + 0.02, walk = 1.0 - smoothstep(2.5 - soft, 2.5 + soft, vRim), kerb = walk * smoothstep(2.3 - soft, 2.3 + soft, vRim); vec3 now = mix(mix(tar, pave, walk), vec3(0.40, 0.39, 0.37), kerb); if (uOld.x > 0.004) { float pxO = max(length(dFdx(vAt)), length(dFdy(vAt))); now = mix(now, mix(oldRoad(vAt, vEdge - 2.5, vec2(0.0), pxO), oldPlanks(vAt, vEdge - 2.5, vec2(0.0), vec2(0.86, 0.51), pxO), 1.0 - smoothstep(2.5 - soft, 2.5 + soft, vEdge)), uOld.x); }
+float soft = fwidth(vRim) + 0.02, walk = 1.0 - smoothstep(2.5 - soft, 2.5 + soft, vRim), kerb = walk * smoothstep(2.3 - soft, 2.3 + soft, vRim); vec3 now = mix(mix(tar, pave, walk), vec3(0.40, 0.39, 0.37), kerb); if (oldAt(vAt) > 0.004) { float pxO = max(length(dFdx(vAt)), length(dFdy(vAt))); now = mix(now, mix(oldRoad(vAt, vEdge - 2.5, vec2(0.0), pxO), oldPlanks(vAt, vEdge - 2.5, vec2(0.0), vec2(0.86, 0.51), pxO), 1.0 - smoothstep(2.5 - soft, 2.5 + soft, vEdge)), oldAt(vAt)); }
 float g1 = fbm(vAt * 0.9), g2 = noise2(vAt * 7.0), g3 = noise2(vAt * 19.0); vec3 lawn = mix(vec3(0.075, 0.135, 0.03), vec3(0.24, 0.31, 0.085), g1 * 0.55 + g2 * 0.25 + g3 * 0.25); lawn = mix(lawn, mix(vec3(0.60, 0.46, 0.14), vec3(0.48, 0.24, 0.40), step(0.5, noise2(vAt * 0.4))), step(0.88, g3) * step(0.45, g1) * 0.8);
 vec2 b = vAt * mat2(0.86, 0.51, -0.51, 0.86) * vec2(5.5, 0.45); b.y += hash2(vec2(floor(b.x), 1.0)); float seam = 1.0 - box1(0.05, 0.95, fract(b.x), fwidth(b.x) + 0.03); vec3 board = mix(vec3(0.34, 0.22, 0.12), vec3(0.52, 0.36, 0.21), hash2(floor(b))) * (0.85 + 0.25 * noise2(vAt * vec2(3.0, 30.0))); board = mix(board, vec3(0.08), seam * 0.6 * (1.0 - smoothstep(0.3, 0.9, fwidth(b.x))));
 if (uSeason.x > 0.1) { Ice ice = iceOn(vAt, tar, vRim - 2.5); float icy = (1.0 - walk) * (1.0 - vDream) * smoothstep(0.1, 0.7, uSeason.x); now = mix(now, ice.rgb, icy); glaze = mix(glaze, ice.rough, icy); ploughed = icy; } float bed = smoothstep(0.35, 0.45, vEdge) * (1.0 - smoothstep(2.2, 2.5, vEdge + 1.2 * noise2(vAt * 0.35))); diffuseColor.rgb = mix(now, mix(board, lawn, bed), smoothstep(0.2, 0.8, vDream));`,
   roughnessmap_fragment: "roughnessFactor = glaze;",
   normal_fragment_maps: RELIEF,
-}, { ...WETTED }), line = patch(new THREE.MeshStandardMaterial({ roughness: 0.8, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 }), "line", "varying float vDream;", "vDream = dreamAt(vec2(position.x, -position.z));", "varying float vDream;", { color_fragment: "if (vDream > 0.4 || uOld.x > 0.5) discard; diffuseColor.rgb = vec3(0.76);" });
-const all: { box: [number, number, number, number]; rings: Deck["rings"]; grid: Deck["grid"]; top?: Deck["top"]; when?: () => boolean; later?: boolean }[] = [], named = new Set(bridges.later), lost: { held: readonly Held[]; group: THREE.Object3D }[] = [];
+}, { ...WETTED }), line = patch(new THREE.MeshStandardMaterial({ roughness: 0.8, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 }), "line", "varying float vDream; varying vec2 vAt;", "vAt = vec2(position.x, -position.z); vDream = dreamAt(vAt);", "varying float vDream; varying vec2 vAt;", { color_fragment: "if (vDream > 0.4 || oldAt(vAt) > 0.5) discard; diffuseColor.rgb = vec3(0.76);" });
+const all: { box: [number, number, number, number]; rings: Deck["rings"]; grid: Deck["grid"]; top?: Deck["top"]; when?: () => boolean; later?: boolean }[] = [], named = new Set(bridges.later), lost: { held: readonly Held[]; group: THREE.Object3D; at?: readonly [number, number, ...number[]] }[] = [];
 /** The floors that touch each square of 128 m. Heights are asked thousands of times a frame, and nearly all of the city has no bridge. */
 const SQUARE = 128, near = new Map<number, typeof all>(), squareOf = (x: number, y: number): number => Math.floor(x / SQUARE) * 65536 + Math.floor(y / SQUARE), none: typeof all = [];
 /** Was this bridge not there in the 1890s? */
 export const younger = (d: Pick<Deck, "dry" | "name">): boolean => d.dry === 1 || named.has(d.name);
 /** Remembers what is drawn of a bridge that was not there then. */
-export const goes = (held: readonly Held[], group: THREE.Object3D): void => { lost.push({ held, group }); };
+export const goes = (held: readonly Held[], group: THREE.Object3D, at?: readonly [number, number, ...number[]]): void => { lost.push({ held, group, at }); };
 /** Every frame: the later bridges are there in every version but the 1890s. */
-export const bridging = (): void => { const on = !past(); for (const { held, group } of lost) { group.visible = on; for (const h of held) appear(h, on); } };
+export const bridging = (): void => { for (const { held, group, at } of lost) { const on = !past(at?.[0], at?.[1]); group.visible = on; for (const h of held) appear(h, on); } };
 export const lay = (d: Deck, gone = false) => {
   if (d.closed) return;
   const xs = d.rings[0].map((p) => p[0]), ys = d.rings[0].map((p) => p[1]);
@@ -57,7 +57,7 @@ const highest = (some: typeof all, x: number, y: number, old = false): number | 
   }
   return best;
 };
-export const deckAt = (x: number, y: number): number | null => highest(near.get(squareOf(x, y)) ?? none, x, y, past());
+export const deckAt = (x: number, y: number): number | null => highest(near.get(squareOf(x, y)) ?? none, x, y, past(x, y));
 /** A floor with its distance from the kerb, and from the edge where that is another one. */
 const paved = (v: number[], t: number[], edge?: number[]): THREE.Mesh => { const m = sheet(v, t, 4, "rim", top); m.geometry.setAttribute("edge", edge ? new THREE.Float32BufferAttribute(edge, 1) : m.geometry.getAttribute("rim").clone()); return m; };
 /** The earth and planks of a floor that lies on a model of its own. */

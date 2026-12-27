@@ -7,7 +7,7 @@ import { me, uni } from "../core";
 import type { Shy } from "../people/beside.ts";
 import { sounds } from "../games/sounds";
 import { recorded } from "../sound/recorded";
-import { past } from "../past";
+import { oldWave, past } from "../past";
 import { drives as ways, kerbs } from "../roads";
 import { keep, type Pace } from "../transit/pace";
 import { type Person, type Plan, queue } from "../transit/queue";
@@ -144,6 +144,7 @@ export const trams = async (scene: THREE.Scene, land: Land, soon: (dt: number) =
   };
   const show = (t: Tram, dt: number, closed: number): void => {
     const [b] = t.boxes, { dx, dy } = b, far = Math.hypot(b.x - me.x, b.y - me.y);
+    if (!past(b.x, b.y)) { if (his?.t === t) drops(); leaves(t); return; }
     if (t.slot < 0) { t.slot = yard.slots.pop() ?? -1; if (t.slot < 0) { b.x = 1e9; return; } }
     const kind = footed(first[t.by], closed), shape = kind * 2 + (far + me.lift * 0.6 < NEAR ? 0 : 1);
     ahead.set(dx, t.rise, -dy).normalize();
@@ -198,7 +199,7 @@ export const trams = async (scene: THREE.Scene, land: Land, soon: (dt: number) =
     return false;
   };
   const step = (now: number, dt: number): void => {
-    const on = past() && world.get().layers.today.transit && me.lift < 400, jumped = Math.abs(now - clock) > 5;
+    const on = (past() || oldWave()) && world.get().layers.today.transit && me.lift < 400, jumped = Math.abs(now - clock) > 5;
     clock = now;
     frame += 1;
     rides.length = 0;
@@ -244,7 +245,7 @@ export const trams = async (scene: THREE.Scene, land: Land, soon: (dt: number) =
   };
   /** Any tram that stands or goes slowly takes him: on an open one a free place at the side, in a horse tram the last place by the door, on a closed one the platform at the back. */
   const free = function* (x: number, y: number): Generator<Seat> {
-    if (!past()) return;
+    if (!past(x, y)) return;
     for (const t of all) {
       const [b] = t.boxes, { flip } = t, ex = x - b.x, ey = y - b.y;
       if (t.slot < 0 || b.v > HOPS) continue;

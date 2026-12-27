@@ -21,8 +21,8 @@ export const spirals = (scene: THREE.Object3D, list: readonly Spiral[]): void =>
     m.castShadow = m.receiveShadow = true;
     group.add(m);
     scene.add(group);
-    goes([], group);
-    raise([], railings(s), { later: true, stands: () => !past() });
+    goes([], group, [s.x, s.y]);
+    raise([], railings(s), { later: true, stands: () => !past(s.x, s.y) });
     all.push(s);
   }
 };

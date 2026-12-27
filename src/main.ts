@@ -188,7 +188,7 @@ import type { Old } from "./old";
 import { missing } from "./old/stock";
 import { signs } from "./signs";
 import type { Town } from "./old/town";
-import { past } from "./past";
+import { oldWave, past } from "./past";
 import { next } from "./neon/rules";
 import { lamplight } from "./neon/street";
 import { STYLES } from "./state";
@@ -255,16 +255,16 @@ const joined = <T,>(all: T[], ...more: (Iterable<T> | undefined)[]): T[] => { fo
 const decks: Deck[] = [], blocks = new Map<string, Block>();
 const put = shell(scene, blocks), aged: { now: Town | null; asked: boolean; /** They come after the land that asks them for their roofs. */ homes: ReturnType<typeof houses> | null; models: { own: ReadonlySet<number>; today: ReadonlySet<number> } | null } = { now: null, asked: false, homes: null, models: null }, nowhere = () => false, hang = (t: Block): void => signs(t, me.x, me.y, nowhere, homes);
 /** The blocks with the houses of the version he is in. */
-const stand = (): ReadonlyMap<string, Block> => (past() && aged.now?.all.size ? aged.now.all : blocks);
+const stand = (): ReadonlyMap<string, Block> => ((past() || oldWave()) && aged.now?.all.size ? aged.now.all : blocks);
 /** In the 1890s each block gets the houses of that time, one block a call. */
 const ageing = (): void => {
   bridging();
-  if (!past()) { aged.now?.leave(); return; }
+  if (!past() && !oldWave()) { aged.now?.leave(); return; }
   if (!aged.asked) { aged.asked = true; Promise.all([import("./old/town"), drives()]).then(([m, { ways }]) => { aged.now = m.town(scene, blocks, land.height, ways); }).catch((e) => { console.warn("no old houses", String(e)); setTimeout(() => { aged.asked = false; }, AGAIN); }); }
   aged.now?.step();
 };
 const outskirts = far(scene, camera, renderer), beyond = late("beyond", outskirts);
-const land = terrain(blocks, { ...put, gone: (x, y) => put.gone(x, y) || (!past() && emptied(x, y)) || (indoor?.before(x, y) ?? false), pond: pondAt, far: (x, y) => beyond.now?.height(x, y) ?? null, sea: (x, y) => beyond.now?.wet(x, y) ?? null, house: (x, y) => beyond.now?.roof(x, y) ?? 0, top: (x, y) => aged.homes?.top(x, y) ?? null, stands: (x, y) => { if (!aged.homes) return "house"; const own = aged.homes.here(x, y); return own === null ? null : aged.models?.own.has(own) || (!past() && aged.models?.today.has(own)) ? "model" : "house"; }, posts: (x, y, room) => joined(put.posts(x, y, room), props.posts(x, y, room), barred(x, y, room), around(x, y, room), drawn.now?.posts(x, y, room), stuff.now?.posts(x, y, room), gardens.now?.posts(x, y, room), sands.now?.posts(x, y, room)) }), props = standing(scene, land, () => world.get().month);
+const land = terrain(blocks, { ...put, gone: (x, y) => put.gone(x, y) || (!past(x, y) && emptied(x, y)) || (indoor?.before(x, y) ?? false), pond: pondAt, far: (x, y) => beyond.now?.height(x, y) ?? null, sea: (x, y) => beyond.now?.wet(x, y) ?? null, house: (x, y) => beyond.now?.roof(x, y) ?? 0, top: (x, y) => aged.homes?.top(x, y) ?? null, stands: (x, y) => { if (!aged.homes) return "house"; const own = aged.homes.here(x, y); return own === null ? null : aged.models?.own.has(own) || (!past(x, y) && aged.models?.today.has(own)) ? "model" : "house"; }, posts: (x, y, room) => joined(put.posts(x, y, room), props.posts(x, y, room), barred(x, y, room), around(x, y, room), drawn.now?.posts(x, y, room), stuff.now?.posts(x, y, room), gardens.now?.posts(x, y, room), sands.now?.posts(x, y, room)) }), props = standing(scene, land, () => world.get().month);
 const frost = winter(renderer, scene, land, { deck: (x, y) => deckAt(x, y), people: () => crowd.now?.people ?? [] });
 const seen = look(renderer, scene, stand, day.light);
 const laid = json<{ decks: Deck[] }>(way("/bridges")).then((l) => { decks.push(...l.decks); for (const d of decks) lay(d, younger(d)); });
@@ -274,7 +274,7 @@ laid.then(async () => {
   spirals(scene, decks.flatMap((d) => d.spirals ?? []));
   const all = new THREE.Group();
   await outskirts.catch(() => null);
-  for (const d of decks) { deck(all, d); const g = all.children[all.children.length - 1], held = gather(scene, g, SHARED); doors.stands(held); if (g.children.length) scene.add(g); if (!d.closed && younger(d)) goes(held, g); }
+  for (const d of decks) { deck(all, d); const g = all.children[all.children.length - 1], held = gather(scene, g, SHARED); doors.stands(held); if (g.children.length) scene.add(g); if (!d.closed && younger(d)) goes(held, g, d.rings[0][0]); }
 });
 let roads: Named[] = [];
 /** The streets by their names, of the time he is in. */
@@ -393,6 +393,8 @@ world.on((now, old) => {
   if (spring?.solar) uni.uWave.value.z = waveEnd;
   if (solar) uni.uWave.value.set(me.x, me.y, 0, dream);
   me.dream = dream;
+  uni.uOld.value.y = Number(old.style === "old");
+  uni.uOld.value.z = Number(now.style === "old");
   spring = { at: performance.now(), lift: me.lift, solar };
   uni.uFront.value.set(me.x, me.y, 0, reduce.matches ? -1 : 1);
 });
@@ -571,7 +573,7 @@ const survey = (): void => {
   const [vx, vy] = walker.drift(), ahead = { x: me.x + vx * limits.lookAheadSeconds, y: me.y + vy * limits.lookAheadSeconds };
   const target = walker.trip() ?? ahead;
   const look = (x: number, y: number): number => Math.min(Math.hypot(x - me.x, y - me.y), constrained() ? Infinity : Math.hypot(x - target.x, y - target.y));
-  sights.now?.[0].show(put.books.hidden, past() ? missing : undefined, { fine: curtain.phase === "open" && detailLevel() !== "low", spread: quiet(), look });
+  sights.now?.[0].show(put.books.hidden, (mark) => past(mark.mx, mark.my) && missing(mark), { fine: curtain.phase === "open" && detailLevel() !== "low", spread: quiet(), look });
   optional(target, look);
   sights.now?.[0].firm(land.height);
   tall.settle(me.x, me.y, (land.height(me.x, me.y) ?? 0) + me.lift);

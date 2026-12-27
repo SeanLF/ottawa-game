@@ -3,7 +3,7 @@ import { patch } from "./core";
 import type { Mark } from "./marks";
 
 const SOFT = 0.08, KINDS = 16;
-const material = patch(new THREE.MeshStandardMaterial({ roughness: 0.75, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 }), "mark", "attribute vec4 mark; varying vec4 vMark; varying float vDream;", "vMark = mark; vDream = dreamAt(vec2(position.x, -position.z));", "varying vec4 vMark; varying float vDream;", {
+const material = patch(new THREE.MeshStandardMaterial({ roughness: 0.75, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 }), "mark", "attribute vec4 mark; varying vec4 vMark; varying vec2 vAt; varying float vDream;", "vMark = mark; vAt = vec2(position.x, -position.z); vDream = dreamAt(vAt);", "varying vec4 vMark; varying vec2 vAt; varying float vDream;", {
   color_fragment: `float kind = mod(floor(vMark.w + 0.5), ${KINDS}.0), say = floor((vMark.w + 0.5) / ${KINDS}.0), lat = vMark.x, s = vMark.z, w = vMark.y, px = max(fwidth(lat), 0.004), py = max(fwidth(s), 0.004);
 #define IN(a, b, v, p) (smoothstep((a) - (p) * 0.5, (a) + (p) * 0.5, v) * (1.0 - smoothstep((b) - (p) * 0.5, (b) + (p) * 0.5, v)))
 float ink = IN(-w, w, lat, px) * min(1.0, 2.0 * w / px);
@@ -26,7 +26,7 @@ if (kind > 11.5) {
   if (kind == 10.0) { float rail1 = IN(0.67, 0.77, abs(lat), px); ink *= max(rail1, 0.0); tint = vec3(0.50, 0.49, 0.47); }
   if (kind == 11.0) { float rim1 = 1.0 - IN(0.14 - w, w - 0.14, lat, px), flow1 = noise2(vec2(lat * 5.0, s * 1.6 - uT * 1.1)) + 0.5 * noise2(vec2(lat * 11.0, s * 4.0 - uT * 2.0)); tint = mix(mix(vec3(0.05, 0.16, 0.17), vec3(0.22, 0.42, 0.42), smoothstep(0.55, 1.2, flow1)), vec3(0.52, 0.47, 0.39) * grain1, rim1); }
   ink *= smoothstep(0.4, 0.8, vDream);
-} else ink *= worn * (1.0 - uOld.x) * (1.0 - smoothstep(0.2, 0.6, vDream)) * (1.0 - 0.85 * smoothstep(0.1, 0.7, uSeason.x));
+} else ink *= worn * (1.0 - oldAt(vAt)) * (1.0 - smoothstep(0.2, 0.6, vDream)) * (1.0 - 0.85 * smoothstep(0.1, 0.7, uSeason.x));
 if (ink < 0.02) discard;
 diffuseColor = vec4(tint, ink);`,
 });

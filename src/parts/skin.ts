@@ -41,7 +41,7 @@ vec3 behindP(vec2 g, vec2 id, float lit) {
   vec3 room = mix(vec3(0.045, 0.040, 0.034), vec3(0.150, 0.138, 0.118), smoothstep(0.55, 0.95, into.y)) * (0.55 + 0.9 * a); room = mix(room, vec3(0.10, 0.075, 0.05), 0.6 * step(into.y, 0.22 + 0.2 * b));
   float blind = step(0.42, b) * step(1.0 - (b - 0.42) * 1.15, g.y), curtain = step(b, 0.24) * smoothstep(0.62, 0.70, abs(g.x)), cloth = max(blind, curtain), day = 1.0 - 0.965 * uNight, on = step(1.0 - (1.0 - abs(lit)) * (lit < 0.0 ? uLit[1] : uLit[0]), hash2(id + 5.3));
   vec3 behind = mix(room, vec3(0.42, 0.39, 0.33) * (0.85 + 0.15 * fract(g.y * 14.0)), cloth) * day;
-  return behind * (1.0 - fres) * 0.8 + mirrorP(normalize((vec4(back, 0.0) * viewMatrix).xyz)) * fres * 0.9 + flameLit(mix(vec3(1.0, 0.60, 0.27), vec3(1.0, 0.72, 0.44), a)) * uNight * on * mix(0.30 + 0.62 * smoothstep(-0.2, 1.0, into.y), 0.85, cloth);
+  return behind * (1.0 - fres) * 0.8 + mirrorP(normalize((vec4(back, 0.0) * viewMatrix).xyz)) * fres * 0.9 + flameLit(mix(vec3(1.0, 0.60, 0.27), vec3(1.0, 0.72, 0.44), a), oldAt(vec2(vGroundP.x, -vGroundP.z))) * uNight * on * mix(0.30 + 0.62 * smoothstep(-0.2, 1.0, into.y), 0.85, cloth);
 }`;
 
 /** Stone, posts, steel and roofs of a building made of its parts. _wall: metres along the wall, height, length and top of the wall; on a slope the last is negative. A wall whose storeys are known has a thousand added to its top for each. */

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { front } from "./wave.ts";
+import { beforeFront, front } from "./wave.ts";
 
 test("the front covers the height-adjusted reach in three seconds", () => {
   for (const [lift, reach] of [[-5, 600], [0, 600], [150, 2400], [1000, 5000]]) assert.equal(front(3, lift), reach);
@@ -14,4 +14,12 @@ test("the front starts gently and accelerates until it runs out", () => {
     assert.ok(front(t + 0.1, 150) - r >= r - front(t - 0.1, 150) - 1e-8);
   }
   assert.equal(front(1000, 150), 100000);
+});
+
+test("a positioned reader changes sides at the front, and an unplaced reader waits", () => {
+  const edge = { x: 10, y: 20, z: 30, w: -1 };
+  assert.equal(beforeFront(edge, 39, 20), false);
+  assert.equal(beforeFront(edge, 41, 20), true);
+  assert.equal(beforeFront(edge), true);
+  assert.equal(beforeFront({ ...edge, w: 0 }), false);
 });

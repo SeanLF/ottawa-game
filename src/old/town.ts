@@ -1,3 +1,4 @@
+import { past } from "../past";
 import type * as THREE from "three";
 import type { Block, Older } from "../city/block";
 import { CELL, HALF, me, name } from "../core";
@@ -112,11 +113,12 @@ export const town = (scene: THREE.Scene, blocks: ReadonlyMap<string, Known>, hei
   bygone.afar ??= afar(net);
   let best: Known | null = null, least = Infinity, calls = 0;
   const drop = (key: string): void => { const had = up.get(key); if (had?.sign) { const sign: THREE.Mesh = had.sign; sign.removeFromParent(); sign.userData.done(); had.sign = null; } const b = of.get(key); if (b) { b.older = null; streets.lift(b); dock.lift(b); rails.lift(b); if (altered(b.i, b.j) || b.unlaid) bend(b, null); } up.delete(key); of.delete(key); alone.delete(key); };
-  const left = (b: Known, key: string): void => { if (blocks.get(key) !== b) drop(key); }, over = (_: Block, key: string): void => { if (!blocks.has(key)) all.delete(key); };
+  const left = (b: Known, key: string): void => { if (blocks.get(key) !== b || !past(b.i * CELL + HALF, b.j * CELL + HALF)) { drop(key); if (blocks.get(key) === b) all.set(key, b); } }, over = (_: Block, key: string): void => { if (!blocks.has(key)) all.delete(key); };
   const round = ({ i, j }: Known): Known[] => { const out: Known[] = []; for (let v = j - 1; v <= j + 1; v += 1) for (let u = i - 1; u <= i + 1; u += 1) { const b = blocks.get(name(u, v)); if (b) out.push(b); } return out; };
   const waiting = (b: Known, key: string): void => {
     if (up.has(key)) return;
     if (all.get(key) !== b) all.set(key, b);
+    if (!past(b.i * CELL + HALF, b.j * CELL + HALF)) return;
     const far = Math.hypot(b.i * CELL + HALF - me.x, b.j * CELL + HALF - me.y);
     if (far < least) { least = far; best = b; }
   };

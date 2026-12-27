@@ -92,7 +92,7 @@ const platform = (w: Way, h: Heap, { at: steps, z }: Station["platforms"][number
   if (ring[0].distanceTo(ring[ring.length - 1]) < 0.2) ring.pop();
   const xs = ring.map((p) => p.x), ys = ring.map((p) => p.y), x0 = Math.min(...xs) - 1, y0 = Math.min(...ys) - 1, n = Math.ceil((Math.max(...xs) - x0) / 2) + 2, rows = Math.ceil((Math.max(...ys) - y0) / 2) + 2;
   const closed = (r: THREE.Vector2[]) => [...r, r[0]].map((p) => [p.x, p.y, z, foot] as [number, number, number, number]), mine = wells.filter(([p]) => holds([closed(ring)], p.x, p.y)), points = [ring, ...mine].flat();
-  lay({ name: "", dry: 1, rings: [ring, ...mine].map(closed), v: [], t: [], grid: { x: x0, y: y0, n, z: new Array(n * rows).fill(z) }, roads: [], truss: [], when: () => !past() });
+  lay({ name: "", dry: 1, rings: [ring, ...mine].map(closed), v: [], t: [], grid: { x: x0, y: y0, n, z: new Array(n * rows).fill(z) }, roads: [], truss: [], when: () => !past(x0, y0) });
   for (const [a, b, c] of THREE.ShapeUtils.triangulateShape(ring, mine)) { const p = [a, b, c].map((k) => [points[k].x, points[k].y, z]), area = (p[1][0] - p[0][0]) * (p[2][1] - p[0][1]) - (p[1][1] - p[0][1]) * (p[2][0] - p[0][0]); if (area < 0) p.reverse(); sheet(w, p, p.map(([x, y]) => [x, y]), PART.slab); }
   ring.forEach((a, k) => { const b = ring[(k + 1) % ring.length], l = a.distanceTo(b); face(h, [[a.x, a.y, foot], [b.x, b.y, foot], [b.x, b.y, z], [a.x, a.y, z]], [[0, 0], [l, 0], [l, z - foot], [0, z - foot]], STONE, DRY); });
 };
@@ -200,7 +200,7 @@ export const track = (scene: THREE.Scene, book: Timetable, stations: Station[], 
     thread.opacity = me.dream ? 0 : 0.4 - 0.2 * uni.uNight.value;
     for (const { group, fine, when, x, y } of pieces) {
       const away = Math.hypot(x - me.x, y - me.y) - CHUNK / 2, dream = Math.hypot(x - x0, y - y0) < wide - 22 === into > 0.5;
-      group.visible = away < SEEN && shown(when, dream, past());
+      group.visible = away < SEEN && shown(when, dream, past(x, y));
       for (const f of fine) f.visible = away < FINE;
     }
   };

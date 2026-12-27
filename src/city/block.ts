@@ -4,7 +4,7 @@ import { corrected, huts } from "./shops.ts";
 import * as THREE from "three";
 import { gather, release } from "../batch";
 import { type Beside, roofOf, wallDepth, wallMaterial } from "../buildings";
-import { blank, CELL, floats, me, mesh, opaque, stands, uni } from "../core";
+import { blank, CELL, floats, HALF, me, mesh, opaque, stands, uni } from "../core";
 import { spare, tablet } from "../detail/settings";
 import { overhead, spanned, unbuilt } from "../decks";
 import { type Taken, taken, without } from "../rinks/clear";
@@ -252,9 +252,10 @@ export const tend = (tile: Block, far: number, me: { x: number; y: number; lift:
   if (far < SHARP && tile.fine < best) aerial(tile, best);
   else if (!tile.fine && (far < limits.airNear || airAhead)) aerial(tile, Math.min(512, best));
   if (tile.haveAir.value) tile.haveAir.value = Math.min(1, tile.haveAir.value + STEP);
-  const fine = far < 230 ? (!past() && tile.dug) || LEVELS[0] : LEVELS[far < 460 ? 1 : 2]; // the ground of the 1890s has no holes for tunnels and stairs
+  const old = past(tile.i * CELL + HALF, tile.j * CELL + HALF);
+  const fine = far < 230 ? (!old && tile.dug) || LEVELS[0] : LEVELS[far < 460 ? 1 : 2]; // the ground of the 1890s has no holes for tunnels and stairs
   if (tile.land.geometry.index !== fine) tile.land.geometry.setIndex(fine);
   showPlants(tile, far);
-  signs(tile, me.x, me.y, covers, fronts, !past());
+  signs(tile, me.x, me.y, covers, fronts, !old);
   showFronts(tile, me.x, me.y, solid, budget);
 };

@@ -58,7 +58,7 @@ export const harbour = (scene: THREE.Scene): ((now: number) => void) => {
     return Object.assign(g, { name: "harbour" });
   };
   return (now) => {
-    const far = Math.hypot(MIDDLE[0] - me.x, MIDDLE[1] - me.y), here = past() && far < SEEN, { hour } = world.get(), works = here && far < NEAR + 60 && me.lift < HIGH && hour >= HOURS[0] && hour < HOURS[1], dt = Math.min(0.1, (now - last) / 1000);
+    const far = Math.hypot(MIDDLE[0] - me.x, MIDDLE[1] - me.y), here = past(MIDDLE[0], MIDDLE[1]) && far < SEEN, { hour } = world.get(), works = here && far < NEAR + 60 && me.lift < HIGH && hour >= HOURS[0] && hour < HOURS[1], dt = Math.min(0.1, (now - last) / 1000);
     last = now;
     if (here && !group) group = build();
     if (group) { group.visible = here; for (const m of group.children) m.castShadow = far < CAST; }

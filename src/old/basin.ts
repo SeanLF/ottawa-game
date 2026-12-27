@@ -31,7 +31,7 @@ const floored = (runs: readonly Run[]): void => {
   drawn = key;
   if (laid.has(key)) return;
   laid.add(key);
-  raise(floors(runs), [], { alone: true, stands: () => past() && drawn === key });
+  raise(floors(runs), [], { alone: true, stands: () => past((HOME[0] + 0.5) * CELL, (HOME[1] + 0.5) * CELL) && drawn === key });
 };
 /** The basin itself: water, walls and quays. It is there while the block in its middle is one of the 1890s. */
 export const basin = (scene: THREE.Scene) => {
