@@ -2,8 +2,12 @@ import { say, words } from "../shell/words.ts";
 import { filled, lineFor } from "./line.ts";
 import lines from "./lines.json";
 import { way } from "../core/ways.ts";
+import { guess, keeps, kindOf, pastOf, read, recorder, seconds, stepOf, told } from "./pace.ts";
 
-const KEY = "view",
+const PACE = "load times",
+  LOOK = 250,
+  AHEAD = 2000,
+  KEY = "view",
   LAST = "line",
   SLOW = 3000,
   AGAIN = 500,
@@ -19,6 +23,7 @@ const picture = part<HTMLImageElement>("img"),
   place = part("b"),
   line = part("p"),
   bar = part("[role=progressbar]"),
+  eta = part("[data-eta]"),
   other = document.querySelector("#cover img + img"),
   retry = part("button");
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
@@ -27,8 +32,40 @@ let turns = 0,
   city = 0,
   most = 0,
   clearing = 0;
+const was = read(localStorage.getItem(PACE)),
+  build = document.querySelector("script[src]")?.getAttribute("src") ?? "dev",
+  kind = kindOf(was, build, new URLSearchParams(location.search).has("gpu")),
+  past = pastOf(was, kind),
+  fresh = kind.endsWith("new"),
+  run = recorder();
+let first = sessionStorage.getItem("title") === null,
+  whole = !document.hidden,
+  counted = -1,
+  since = 0,
+  said: number | null = null;
+document.addEventListener("visibilitychange", () => {
+  whole = false;
+});
+const timed = (): number | null => {
+  const now = performance.now(),
+    share = filled(served, city);
+  run.mark(share, now);
+  if (stepOf(share) > counted) {
+    counted = stepOf(share);
+    since = now;
+  }
+  if (!first) return null;
+  if (!past) {
+    eta.textContent = say(told(null, fresh, was !== null));
+    return null;
+  }
+  const { left } = guess(past, share, now - since, now);
+  said = seconds(left, said);
+  eta.textContent = say(told(said, fresh, true));
+  return guess(past, share, now + AHEAD - since, now + AHEAD).share;
+};
 const fill = (): void => {
-  most = Math.max(most, filled(served, city));
+  most = Math.max(most, timed() ?? filled(served, city));
   for (const e of [bar, other]) if (e instanceof HTMLElement) e.style.setProperty("--share", String(most));
   bar.ariaValueNow = String(Math.round(most * 100));
 };
@@ -92,6 +129,16 @@ export const cover = {
   },
   open: (): void => {
     sessionStorage.removeItem("again");
+    clearInterval(ticks);
+    if (first && whole)
+      try {
+        localStorage.setItem(PACE, JSON.stringify(keeps(was, build, kind, run.done(performance.now()))));
+      } catch (e) {
+        console.warn("no room for the load times", String(e));
+      }
+    first = false;
+    eta.textContent = "";
+    bar.style.removeProperty("--pace");
     clearTimeout(turns);
     clearing = window.setTimeout(() => {
       picture.removeAttribute("src");
@@ -108,6 +155,8 @@ export const cover = {
   },
   broken: (): void => {
     clearTimeout(turns);
+    clearInterval(ticks);
+    eta.textContent = "";
     line.textContent = say("The city did not load.");
     retry.hidden = false;
   },
@@ -126,6 +175,8 @@ export const cover = {
     ),
 };
 retry.addEventListener("click", () => location.reload());
+if (first && past) bar.style.setProperty("--pace", `${AHEAD}ms`);
 speak(spot());
 fill();
+const ticks = setInterval(fill, LOOK);
 void server();
