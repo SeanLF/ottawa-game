@@ -19,6 +19,7 @@ import {
   vec4,
   velocity,
 } from "three/tsl";
+import { guest } from "./guest";
 import { ao } from "three/addons/tsl/display/GTAONode.js";
 import { bloom } from "three/addons/tsl/display/BloomNode.js";
 import { ssgi } from "three/addons/tsl/display/SSGINode.js";
@@ -206,13 +207,7 @@ export const doorways = (roomPass: (room: Room) => RoomPass) => {
         group.add(mesh);
       }
     }
-    view.scene.add(group);
-    try {
-      show();
-    } finally {
-      view.scene.remove(group);
-      group.clear();
-    }
+    guest(view.scene, group, show);
   };
   return { draw, drop: scenes.drop };
 };

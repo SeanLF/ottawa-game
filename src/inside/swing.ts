@@ -7,6 +7,7 @@ import type { Segment } from "./plan";
 import type { Opening } from "./portal";
 import { Shell, type Tint } from "./shell";
 import { plates } from "./signs";
+import { uni } from "../core/core.ts";
 
 const WOOD: Tint = [0.2, 0.09, 0.033],
   BRASS: Tint = [0.75, 0.52, 0.2],
@@ -59,6 +60,13 @@ export const swings =
       back = new Map<object, THREE.Object3D>(),
       street = new THREE.Group(),
       steady = new Shell();
+    const lamps = gates.all.map(({ door, high }) => {
+      const lamp = new THREE.PointLight(sizes.lamp.colour, 0, sizes.lamp.reach, 2),
+        [x, y] = spotOf(door, 0, sizes.front + sizes.lamp.out);
+      lamp.position.set(x, door.street + (tall ?? high) + sizes.lamp.over, -y);
+      own.add(lamp);
+      return lamp;
+    });
     const all = gates.all.map((l, nth) => {
       const { door } = l,
         high = tall ?? l.high,
@@ -104,7 +112,9 @@ export const swings =
               );
               s.box(line(long * (q + 0.07), long * (q + 0.34)), 0.3 + tall * k, tall * (k + 1) - 0.12, 0.15, body);
             }
-          s.box(line(long - 0.13, long - 0.07), 0.8, 1.9, 0.24, BRASS);
+          for (const face of [-0.1, 0.1])
+            s.box([-side * (long - 0.12), face, -side * (long - 0.085), face], 0.8, 1.7, 0.035, BRASS);
+          for (const z of [0.88, 1.58]) s.box(line(long - 0.115, long - 0.09), z, z + 0.04, 0.2, BRASS);
         } else
           for (const [a, b, low, top] of [
             [0, 0.14, 0, high],
@@ -219,6 +229,12 @@ export const swings =
           if (round) for (const { hinge } of leaves) hinge.visible = !open.has(lane);
       },
       step: (dt, who, x, y, pace, may) => {
+        const night = uni.uNight.value,
+          close = Math.hypot(x - gates.all[0].door.at[0], y - gates.all[0].door.at[1]) < sizes.lamp.far;
+        for (const lamp of lamps) {
+          lamp.visible = close && night > 0.02;
+          lamp.intensity = sizes.lamp.power * night;
+        }
         for (const one of all) {
           if (one.round) continue;
           const { door } = one.lane,
