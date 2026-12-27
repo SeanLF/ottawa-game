@@ -7,6 +7,7 @@ import { spare, tablet } from "../detail/settings";
 import { free } from "../onecopy";
 import { once } from "../people/once";
 import { HOME } from "./home";
+import { leanOf } from "./lean";
 
 const REST = spare ? tablet.workerRestMs : 4000;
 let loader: KTX2Loader | null = null, busy = 0, rest = 0;
@@ -31,8 +32,8 @@ export const unpack = async (url: string, look: Partial<THREE.Texture> = {}): Pr
   clearTimeout(rest);
   busy += 1;
   try {
-    const t = await loader.loadAsync(url) as THREE.CompressedTexture;
-    if (spare && tablet.dropTopMip) halve(t);
+    const wanted = spare && tablet.dropTopMip ? leanOf(url) : url, t = await loader.loadAsync(wanted) as THREE.CompressedTexture;
+    if (wanted === url && spare && tablet.dropTopMip) halve(t);
     Object.assign(t, { anisotropy: spare ? tablet.anisotropy : 8, ...look });
     if (spare) t.anisotropy = Math.min(t.anisotropy, tablet.anisotropy);
     t.onUpdate = () => { t.mipmaps = []; t.onUpdate = null; };
