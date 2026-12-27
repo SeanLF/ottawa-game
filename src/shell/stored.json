@@ -29,6 +29,7 @@
  { "key": "unsent notes", "group": "notes", "hand": true, "copy": false },
  { "key": "note for later", "group": "notes", "hand": true, "copy": false },
  { "key": "sent notes", "group": "notes", "hand": false, "copy": false },
+ { "key": "load times", "group": "cache", "hand": false, "copy": false },
  { "key": "last here", "group": "cache", "hand": false, "copy": false },
  { "key": "playing", "group": "cache", "hand": false, "copy": false },
  { "key": "small city", "group": "cache", "hand": false, "copy": false },

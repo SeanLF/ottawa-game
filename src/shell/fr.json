@@ -1,4 +1,10 @@
 {
+ "The first time takes the longest": "La première fois est la plus longue",
+ "New version, so this takes longer": "Nouvelle version, donc un peu plus long",
+ "New version. {0}": "Nouvelle version. {0}",
+ "About {0} seconds left": "Encore environ {0} secondes",
+ "About a minute left": "Encore environ une minute",
+ "Almost there": "Presque prêt",
  "You have new clothes to wear.": "Tu as de nouveaux vêtements à porter.",
  "Meet a Mountie on Parliament Hill in summer": "Rencontre un gendarme sur la Colline du Parlement en été",
  "You can wear the Mountie's uniform now.": "Tu peux maintenant porter l’uniforme de la GRC.",
