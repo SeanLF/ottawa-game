@@ -1,4 +1,5 @@
 import os
+import pathlib
 import sys
 
 from playwright.sync_api import sync_playwright
@@ -15,7 +16,10 @@ return out.sort((a,b)=>b[1]-a[1])}"""
 with sync_playwright() as p:
     b = p.chromium.launch(
         headless=True,
-        executable_path="/Users/sean/Library/Caches/ms-playwright/chromium_headless_shell-1259/chrome-headless-shell-mac-arm64/chrome-headless-shell",
+        executable_path=str(
+            pathlib.Path.home()
+            / "Library/Caches/ms-playwright/chromium_headless_shell-1259/chrome-headless-shell-mac-arm64/chrome-headless-shell"
+        ),
         args=["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"],
     )
     g = b.new_page(viewport={"width": 1440, "height": 810})

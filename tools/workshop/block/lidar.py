@@ -1,3 +1,4 @@
+import os
 import pathlib
 import re
 import sys
@@ -8,9 +9,10 @@ from laspy import CopcReader
 from laspy.copc import Bounds
 from pyproj import Transformer
 
+WORKSHOP = pathlib.Path(os.environ.get("OTTAWA_WORKSHOP") or pathlib.Path.home() / "Developer/ottawa-workshop")
 home, west, south, east, north = pathlib.Path(sys.argv[1]), *map(float, sys.argv[2:6])
 store = "https://canelevation-lidar-point-clouds.s3.ca-central-1.amazonaws.com/"
-mx, my = np.load("lidar/block.npz")["mid"]
+mx, my = np.load(WORKSHOP / "lidar/block.npz")["mid"]
 back = Transformer.from_crs(2959, 2951, always_xy=True).transform(mx + (west + east) / 2, my + (south + north) / 2)
 a, b = int(back[0] // 1000), int(back[1] // 1000)
 best = None

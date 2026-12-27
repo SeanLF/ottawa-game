@@ -8,18 +8,21 @@ from playwright.sync_api import Error, sync_playwright
 from slots import slot
 
 LANE = pathlib.Path(__file__).resolve().parents[2]
-SPLAT = pathlib.Path(os.environ.get("OTTAWA_WORKSHOP") or pathlib.Path.home() / "Developer/ottawa-workshop")
-RAW = SPLAT / "grow/raw3d"
+WORKSHOP = pathlib.Path(os.environ.get("OTTAWA_WORKSHOP") or pathlib.Path.home() / "Developer/ottawa-workshop")
+RAW = WORKSHOP / "grow/raw3d"
 DRACO = LANE / "node_modules/three/examples/jsm/libs/draco/gltf"
 
 
-held = slot(SPLAT)
+held = slot(WORKSHOP)
 signal.alarm(80)
 wide, tall, *jobs = sys.argv[1:]
 with sync_playwright() as p:
     b = p.chromium.launch(
         headless=True,
-        executable_path="/Users/sean/Library/Caches/ms-playwright/chromium_headless_shell-1259/chrome-headless-shell-mac-arm64/chrome-headless-shell",
+        executable_path=str(
+            pathlib.Path.home()
+            / "Library/Caches/ms-playwright/chromium_headless_shell-1259/chrome-headless-shell-mac-arm64/chrome-headless-shell"
+        ),
         args=["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"],
     )
     g = b.new_page(viewport={"width": int(wide), "height": int(tall)})
@@ -40,6 +43,6 @@ with sync_playwright() as p:
         except Error as e:
             print(name, "FAILED", str(e)[:400])
             continue
-        g.screenshot(path=SPLAT / "bank" / f"{name}.png")
+        g.screenshot(path=WORKSHOP / "bank" / f"{name}.png")
         print(name, *(told or []), sep="\n  ")
     b.close()

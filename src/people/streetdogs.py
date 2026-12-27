@@ -5,8 +5,9 @@ import sys
 
 import numpy as np
 
-SPLAT = pathlib.Path(os.environ.get("OTTAWA_WORKSHOP") or pathlib.Path.home() / "Developer/ottawa-workshop")
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "builder"))
+HERE = pathlib.Path(__file__).resolve().parent
+WORKSHOP = pathlib.Path(os.environ.get("OTTAWA_WORKSHOP") or pathlib.Path.home() / "Developer/ottawa-workshop")
+sys.path.insert(0, str(HERE.parents[1] / "builder"))
 from sleddog import Source, coloured, grown, normals, skinned, smooth
 
 OUT, RAW = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
@@ -21,8 +22,8 @@ CLIPS = {
 }
 ONCE, STRIDE = ("bite", "jolt", "fall"), {"walk": 2.0, "run": 3.4}
 BREEDS = {
-    "husky": (SPLAT / "lanes/people/.try/dog/husky/husky.gltf", 0.86, 1.0),
-    "shiba": (SPLAT / "lanes/people/.try/dog/shibainu/ShibaInu.gltf", 0.62, 0.35),
+    "husky": (WORKSHOP / "lanes/people/.try/dog/husky/husky.gltf", 0.86, 1.0),
+    "shiba": (WORKSHOP / "lanes/people/.try/dog/shibainu/ShibaInu.gltf", 0.62, 0.35),
 }
 
 

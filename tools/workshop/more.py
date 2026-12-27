@@ -2,17 +2,20 @@ import collections
 import csv
 import json
 import math
+import os
+import pathlib
 
-M = "meta/"
-pos = json.load(open("summer/pos.json"))
+WORKSHOP = pathlib.Path(os.environ.get("OTTAWA_WORKSHOP") or pathlib.Path.home() / "Developer/ottawa-workshop")
+M = WORKSHOP / "meta"
+pos = json.load(open(WORKSHOP / "summer/pos.json"))
 K = 111200
 kx = K * math.cos(math.radians(45.42))
 c = collections.defaultdict(list)
 tot = collections.Counter()
 cells = collections.Counter()
 for k in ("database", "query"):
-    seq = {r["key"]: r["sequence_key"] for r in csv.DictReader(open(f"{M}{k}-seq_info.csv"))}
-    for r in csv.DictReader(open(f"{M}{k}-raw.csv")):
+    seq = {r["key"]: r["sequence_key"] for r in csv.DictReader(open(M / f"{k}-seq_info.csv"))}
+    for r in csv.DictReader(open(M / f"{k}-raw.csv")):
         la, lo = float(r["lat"]), float(r["lon"])
         cells[(round(la * K / 250), round(lo * kx / 250))] += 1
         d = (

@@ -1,8 +1,11 @@
 import fcntl
 import json
+import os
+import pathlib
 import sys
 
-L = open("/Users/sean/Developer/ottawa-workshop/bank/browser-3.lock", "w")
+WORKSHOP = pathlib.Path(os.environ.get("OTTAWA_WORKSHOP") or pathlib.Path.home() / "Developer/ottawa-workshop")
+L = open(WORKSHOP / "bank/browser-3.lock", "w")
 fcntl.flock(L, fcntl.LOCK_EX)
 from playwright.sync_api import sync_playwright
 
@@ -18,7 +21,10 @@ JS = """async (tune) => {
 with sync_playwright() as p:
     b = p.chromium.launch(
         headless=True,
-        executable_path="/Users/sean/Library/Caches/ms-playwright/chromium_headless_shell-1259/chrome-headless-shell-mac-arm64/chrome-headless-shell",
+        executable_path=str(
+            pathlib.Path.home()
+            / "Library/Caches/ms-playwright/chromium_headless_shell-1259/chrome-headless-shell-mac-arm64/chrome-headless-shell"
+        ),
         args=["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"],
     )
     g = b.new_page(viewport={"width": 1280, "height": 720})
@@ -48,7 +54,7 @@ with sync_playwright() as p:
                 seen[k] = seen.get(k, 0) + v
             g.wait_for_timeout(1200)
         print(json.dumps(r))
-        g.screenshot(path=f"/Users/sean/Developer/ottawa-workshop/bank/furn_tune{0 if not tune else tune['main']}.png")
+        g.screenshot(path=str(WORKSHOP / f"bank/furn_tune{0 if not tune else tune['main']}.png"))
     print("faults:", bad, "lamps seen:", seen)
     [print("!", e) for e in sorted(set(errs))[:4]]
     b.close()

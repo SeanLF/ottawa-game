@@ -1,6 +1,8 @@
+import pathlib
 import sys
 
-sys.path[:0] = ["grow", "tools/block"]
+HERE = pathlib.Path(__file__).resolve().parent
+sys.path[:0] = [str(HERE.parents[2] / "builder"), str(HERE)]
 import cv2
 import numpy as np
 from rule import K, R, at, flat, high, home, level, mid, names, t, wide
@@ -73,7 +75,7 @@ for f in bare:
 with open(out, "wb") as o:
     o.write(
         (
-            "ply\nformat binary_little_endian 1.0\nelement vertex %d\n" % len(s)
+            f"ply\nformat binary_little_endian 1.0\nelement vertex {len(s)}\n"
             + "".join(f"property float {f}\n" for f in bare)
             + "end_header\n"
         ).encode()

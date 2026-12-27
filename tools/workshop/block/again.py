@@ -2,7 +2,7 @@ import json
 import pathlib
 import sys
 
-sys.path.insert(0, "tools/block")
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import numpy as np
 import torch
 from gentle import Gentle, cap

@@ -1,11 +1,14 @@
 """Recordings of the announcer -> the game: loudness measured, a little room round the voice, m4a."""
 
 import json
+import os
+import pathlib
 import re
 import subprocess
 import sys
 
-W = "/Users/sean/Developer/ottawa-workshop/"
+WORKSHOP = pathlib.Path(os.environ.get("OTTAWA_WORKSHOP") or pathlib.Path.home() / "Developer/ottawa-workshop")
+W = str(WORKSHOP) + "/"
 B = W + "bank/told/"
 O = W + "lanes/lead/public/sounds/"
 T = W + "lanes/lead/src/sound/told.json"

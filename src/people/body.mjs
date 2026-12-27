@@ -1,7 +1,10 @@
 import { readFileSync } from "node:fs";
+import { homedir } from "node:os";
+import { join } from "node:path";
 import { Quaternion, Vector3 } from "three";
 
-export const PEOPLE = "/Users/sean/Developer/ottawa-workshop/source/build/unreal/people";
+const WORKSHOP = process.env.OTTAWA_WORKSHOP ?? join(homedir(), "Developer/ottawa-workshop");
+export const PEOPLE = join(WORKSHOP, "source/build/unreal/people");
 const LOOSE = ["thumb", "index", "middle", "ring", "pinky", "metacarpal", "twist", "eye", "jaw", "ball", "lid"];
 export const bodyOf = (id) => {
   const { bones: names, parents, poses } = JSON.parse(readFileSync(`${PEOPLE}/bound/${id}.json`, "utf8")),

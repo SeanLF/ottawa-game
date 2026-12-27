@@ -271,8 +271,8 @@ def tracks(i, j, lines, edge, x0, y0, top):
     box = shapely.box(i * CELL, j * CELL, (i + 1) * CELL, (j + 1) * CELL)
     n = edge.shape[0]
     for l, w, kind, high in lines:
-        q = l.intersection(box)
-        for q in getattr(q, "geoms", [q]):
+        cut = l.intersection(box)
+        for q in getattr(cut, "geoms", [cut]):
             if q.geom_type != "LineString" or q.length < 1:
                 continue
             p = np.array(q.segmentize(2.5).coords)

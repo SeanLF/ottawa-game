@@ -149,8 +149,8 @@ def build(i, j):
             for c in cv2.findContours(k, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)[0]:
                 if len(c) < 8:
                     continue
-                q = shapely.Polygon((c[:, 0] + 0.5) / 4 + [bx, by]).buffer(0).simplify(1.2).intersection(p)
-                for q in getattr(q, "geoms", [q]):
+                cut = shapely.Polygon((c[:, 0] + 0.5) / 4 + [bx, by]).buffer(0).simplify(1.2).intersection(p)
+                for q in getattr(cut, "geoms", [cut]):
                     if q.geom_type == "Polygon" and q.area > 24:
                         put(q, lo, hi)
     solid = raster([p.buffer(1.6) for _, p, _ in near for p in getattr(p.buffer(1.6), "geoms", [p])], x0, y0, n, 1)

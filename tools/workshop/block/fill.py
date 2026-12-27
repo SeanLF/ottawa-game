@@ -1,6 +1,8 @@
+import pathlib
 import sys
 
-sys.path[:0] = ["grow", "tools/block"]
+HERE = pathlib.Path(__file__).resolve().parent
+sys.path[:0] = [str(HERE.parents[2] / "builder"), str(HERE)]
 import cv2
 import numpy as np
 import shapely

@@ -8,9 +8,10 @@ import sys
 import landmarks as L
 import numpy as np
 import osmium
-from land import HERE, MX, MY, to
+from home import ROOT
+from land import MX, MY, to
 
-SRC = str(HERE.parent.parent / "grow/cache/region/ottawa.osm.pbf")
+SRC = str(ROOT / "grow/cache/region/ottawa.osm.pbf")
 
 
 def wanted(t):

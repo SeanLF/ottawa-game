@@ -3,9 +3,10 @@ import pathlib
 from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
+from home import ROOT
 from PIL import Image
 
-P = pathlib.Path("/Users/sean/Developer/ottawa-workshop/source/build/unreal/people")
+P = ROOT / "source/build/unreal/people"
 OUT = pathlib.Path(__file__).parent / "folk"
 PAGE = pathlib.Path(__file__).parent / "page/models/folk"
 WHO = "Female_Adult_01 Female_Adult_02 Female_Adult_03 Female_Adult_05 Female_Adult_06 Female_Adult_07 Female_Adult_08 Female_Adult_09 Female_Adult_12 Female_Adult_14 Female_Adult_15 Male_Adult_01 Male_Adult_02 Male_Adult_03 Male_Adult_05 Male_Adult_06 Male_Adult_08 Male_Adult_10 Male_Adult_12 Male_Adult_15".split()

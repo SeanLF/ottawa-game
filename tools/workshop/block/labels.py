@@ -3,7 +3,8 @@ import pathlib
 import sys
 import time
 
-os.environ.update(HF_HOME="/Users/sean/Developer/ottawa-workshop/models", HF_HUB_OFFLINE="1")
+WORKSHOP = pathlib.Path(os.environ.get("OTTAWA_WORKSHOP") or pathlib.Path.home() / "Developer/ottawa-workshop")
+os.environ.update(HF_HOME=str(WORKSHOP / "models"), HF_HUB_OFFLINE="1")
 import numpy as np
 import torch
 from PIL import Image

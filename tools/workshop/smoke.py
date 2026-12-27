@@ -1,3 +1,4 @@
+import pathlib
 import sys
 import time
 
@@ -5,7 +6,7 @@ from playwright.sync_api import sync_playwright
 
 bad = []
 with sync_playwright() as p:
-    b = p.webkit.launch(executable_path="/Users/sean/Library/Caches/ms-playwright/webkit-2405/pw_run.sh")
+    b = p.webkit.launch(executable_path=str(pathlib.Path.home() / "Library/Caches/ms-playwright/webkit-2405/pw_run.sh"))
     g = b.new_page(viewport={"width": 900, "height": 560})
     g.on("pageerror", lambda e: bad.append((e.stack or str(e))[:400]))
     g.on(

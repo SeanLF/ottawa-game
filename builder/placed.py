@@ -3,10 +3,12 @@ import math
 import pathlib
 import sys
 
+from home import ROOT
+
 sys.dont_write_bytecode = True
 from land import KX, KZ, LAT, LON, MX, MY, to
 
-GAME = pathlib.Path("/Users/sean/Developer/ottawa-workshop/source/build/unreal/places")
+GAME = ROOT / "source/build/unreal/places"
 BEND = -0.00868
 
 

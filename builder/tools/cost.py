@@ -1,13 +1,15 @@
 import fcntl
 import os
+import pathlib
 import sys
 
+WORKSHOP = pathlib.Path(os.environ.get("OTTAWA_WORKSHOP") or pathlib.Path.home() / "Developer/ottawa-workshop")
 ONLY = [n for n in os.environ.get("ONLY", "").split(",") if n]
-bank = "/Users/sean/Developer/ottawa-workshop/bank/"
-L = [open(bank + n, "w") for n in ("browser.lock", "browser-2.lock", "browser-3.lock")]
+bank = WORKSHOP / "bank"
+L = [open(bank / n, "w") for n in ("browser.lock", "browser-2.lock", "browser-3.lock")]
 for f in L:
     fcntl.flock(f, fcntl.LOCK_EX)
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import served
 
 served.start()
@@ -29,7 +31,10 @@ JS = """async (ONLY) => {
 with sync_playwright() as p:
     b = p.chromium.launch(
         headless=True,
-        executable_path="/Users/sean/Library/Caches/ms-playwright/chromium_headless_shell-1259/chrome-headless-shell-mac-arm64/chrome-headless-shell",
+        executable_path=str(
+            pathlib.Path.home()
+            / "Library/Caches/ms-playwright/chromium_headless_shell-1259/chrome-headless-shell-mac-arm64/chrome-headless-shell"
+        ),
         args=["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"],
     )
     for job in sys.argv[1:]:

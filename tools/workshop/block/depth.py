@@ -4,7 +4,8 @@ import sys
 import time
 import types
 
-sys.path[:0] = ["tools/da3/repo/src", "tools/block"]
+HERE = pathlib.Path(__file__).resolve().parent
+sys.path[:0] = [str(HERE.parent / "da3/repo/src"), str(HERE)]
 import numpy as np
 import torch
 
@@ -20,7 +21,9 @@ from gentle import Gentle, cap
 torch.set_num_threads(3)
 home, device, group = pathlib.Path(sys.argv[1]) / "flat", "mps", 8
 net = DepthAnything3("da3-large")
-net.load_state_dict({k: v.float() for k, v in load_file("tools/da3/large.safetensors").items()}, strict=False)
+net.load_state_dict(
+    {k: v.float() for k, v in load_file(str(HERE.parent / "da3/large.safetensors")).items()}, strict=False
+)
 net = net.to(device).eval()
 
 

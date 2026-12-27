@@ -1,6 +1,7 @@
+import pathlib
 import sys
 
-sys.path.insert(0, "/Users/sean/Developer/ottawa-workshop/grow")
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from land import CHUNK, PAD, heights
 
 x0, y0, x1, y1 = [float(v) for v in sys.argv[1:5]]
