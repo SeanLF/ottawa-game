@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { commit, fitted } from "./store.ts";
+import { character, commit, fitted } from "./store.ts";
 import { restored } from "../state.ts";
 import { ready, settled } from "../you/recipe.ts";
 import { added, AUTO, begun, branched, full, limited, listed, memorial, migrated, MOST, packed, records, root, type Save, unpacked } from "./rules.ts";
@@ -104,4 +104,11 @@ test("migration rolls back failed writes and can fit by losing an automatic pict
   const got = fitted(next, write(smaller));
   assert.deepEqual(got.all.map(({ id, picture }) => [id, picture]), [[AUTO, ""], ["manual", "old picture"]]);
   assert.equal(store.getItem("feats"), was.get("feats"));
+});
+
+test("a second character gets a name that nobody has yet", () => {
+  const all = [character()];
+  for (let k = 0; k < 7; k += 1) all.push(character(all));
+  assert.equal(new Set(all.map((c) => c.name)).size, 8);
+  assert.ok(character(all).name);
 });

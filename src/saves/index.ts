@@ -70,7 +70,7 @@ const resume = (next: Shelf, change: (store: Store) => void, one?: Save): void =
   again();
 };
 const fresh = (plus: boolean): void => {
-  const who = character();
+  const who = character(shelf.games);
   resume({ all: currentTip(), games: [...shelf.games, who], branch: root(who.id, newId()) }, (store) => begun(store, plus));
 };
 /** His saved games, in this browser. */
@@ -119,7 +119,7 @@ export const saves = {
   ends: (how: Ending): void => {
     const to = before, all = to ? memorial(shelf.all, to) : shelf.all;
     if (how === "return") { resume({ ...shelf, all }, (store) => { if (to) unpacked(store, to); }, to ? { ...to, picture: "" } : undefined); return; }
-    const who = character();
+    const who = character(shelf.games);
     resume({ all, games: [...shelf.games, who], branch: root(who.id, newId()) }, (store) => {
       passed(store, how, Date.now());
       store.setItem("feats", '{"met":[]}');

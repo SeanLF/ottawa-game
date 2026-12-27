@@ -3,7 +3,10 @@ import { newId } from "../id.ts";
 import names from "./names.json" with { type: "json" };
 import type { Character, Shelf } from "./rules.ts";
 
-export const character = (): Character => ({ id: newId(), name: names[Math.floor(Math.random() * names.length)], begun: Date.now() });
+export const character = (games: readonly Character[] = []): Character => {
+  const free = names.filter((n) => !games.some((g) => g.name === n)), from = free.length ? free : names;
+  return { id: newId(), name: from[Math.floor(Math.random() * from.length)], begun: Date.now() };
+};
 export const staged = (store: Store, keys: readonly string[]) => {
   const values = new Map(keys.map((k) => [k, store.getItem(k)]));
   return { values, getItem: (k: string) => values.get(k) ?? null, setItem: (k: string, v: string) => { values.set(k, v); }, removeItem: (k: string) => { values.set(k, null); } };
