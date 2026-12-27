@@ -5,7 +5,7 @@ import { CHECKS, pulse } from "./pulse.ts";
 export interface Player { own: HTMLAudioElement; gain: GainNode; free: boolean }
 const WAKES = ["keydown", "pointerdown", "pointerup", "touchend", "gamepadconnected"], BOTH = 2;
 const waiting = new Set<{ own: HTMLAudioElement; ready: () => void }>();
-let c: AudioContext | null = null, players: Player[] = [], air: HTMLAudioElement | null = null, band: (Player & { side: StereoPannerNode }) | null = null;
+let listens: ((heard: (yes: boolean) => void) => void) | null = null, c: AudioContext | null = null, players: Player[] = [], air: HTMLAudioElement | null = null, band: (Player & { side: StereoPannerNode }) | null = null;
 /** With `?still` in the address nothing sounds. */
 export const silent = (): boolean => new URLSearchParams(location.search).has("still");
 /** The one context of the page (each one costs a thread of its own), or `null` while the browser keeps it silent. What is asked for until then is dropped, or all of it would sound at once later. */
@@ -50,9 +50,12 @@ const make = (into: AudioContext): void => {
   waiting.add({ own, ready: () => { band = { own, gain, side, free: false }; } });
   asked();
 };
-/** A browser lets a page sound only from inside a key press, a click or a tap. The loop of the game is too late for it, and a button of a controller does not count (WebKit 217675), but the moment it connects does (WebKit 286259). Called when the city is open: while it loads, the part of the browser that sounds is busy with the shaders. */
-export const wakes = (heard: (yes: boolean) => void): void => {
+/** A browser lets a page sound only from inside a key press, a click or a tap. The loop of the game is too late for it, and a button of a controller does not count (WebKit 217675), but the moment it connects does (WebKit 286259). On a computer it is called when the city is open: while it loads, the part of the browser that sounds is busy with the shaders. On a phone or a tablet the first script calls it: the tap on the welcome card may be the only one before he takes a controller. The game calls it again to be told. */
+export const wakes = (tells: (yes: boolean) => void): void => {
   if (silent()) return;
+  if (listens) { listens(tells); return; }
+  let heard = tells;
+  listens = (to) => { heard = to; if (ear()) heard(true); };
   let beat = pulse();
   const own = (): AudioContext | null => c;
   /** An iPhone that comes back from another app may call the context running while its clock stands still and nothing sounds. Only stopping it and starting it again helps. */
