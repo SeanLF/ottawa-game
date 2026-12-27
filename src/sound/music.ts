@@ -29,6 +29,12 @@ const kept = (): Skips => z.record(z.string(), z.number()).catch({}).parse(((): 
 const hearts = (): string[] => z.array(z.string()).catch([]).parse(((): unknown => { try { return JSON.parse(localStorage.getItem(LOVED) ?? "[]"); } catch { return []; } })()).filter((id) => byId.has(id));
 const dialled = (loved: readonly string[]): Station => { const had = z.enum(STATIONS).catch("fits").parse(localStorage.getItem(DIAL)); return had === "favourites" && !loved.length ? "fits" : had; };
 const tells = (more: Partial<Radio>): void => { const was = see("radio"); show("radio", { ...was, ...more, since: was.since + 1 }); };
+/** What the computer shows as playing. A phone or a tablet opens its island at every new title, over the game, so there the title stays the same. */
+const names = (title: string, artist: string): void => {
+  if (!("mediaSession" in navigator)) return;
+  if (navigator.maxTouchPoints > 1) navigator.mediaSession.metadata ??= new MediaMetadata({ title: "Ottawa" });
+  else navigator.mediaSession.metadata = new MediaMetadata({ title, artist });
+};
 /** The keys for music on the keyboard, and what the Mac shows as playing. */
 const desk = (jobs: { next: () => void; back: () => void; quiet: () => void }): void => {
   if (!("mediaSession" in navigator)) return;
@@ -79,7 +85,7 @@ export const music = () => {
     now = one;
     dead = dead.filter((d) => d !== id);
     tells({ song: { id, title: name, author: says, list: "live" }, on: true, dead });
-    if ("mediaSession" in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: name, artist: says });
+    names(name, says);
   };
   const begin = async (list: Exclude<List, "live">, by: Player): Promise<void> => {
     const wish = asked, { id } = upcoming(from(list), sent, wish, last.get(list), Math.random()), { title, author, list: of } = byId.get(id) as NonNullable<ReturnType<typeof byId.get>>, r = await fetch(`/models/music/${id}.m4a`);
@@ -94,7 +100,7 @@ export const music = () => {
     played = [...played.filter((p, k) => p !== id || k !== played.length - 1), id].slice(-KEPT);
     own.onended = () => { if (now?.by === by) { stop(now); now = null; rests = rest(Math.random()); } };
     tells({ song: { id, title, author, list: of }, on: true });
-    if ("mediaSession" in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title, artist: author });
+    names(title, author);
   };
   ease.on(() => {
     if (now?.by && !now.ends) now.by.gain.gain.setTargetAtTime(loud(), now.by.gain.context.currentTime, 0.1);
