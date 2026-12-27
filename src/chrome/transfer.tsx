@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { me } from "../core";
 import { saves } from "../saves";
-import { AUTO } from "../saves/rules.ts";
 import { collect, copyGame, decodeGame, encodeGame, type Game, LARGE, LIMIT, prepare, sizeText, storedGroups } from "../shell/transfer.ts";
 import { Button } from "./ui/button";
 import { honours } from "../feats";
@@ -85,7 +84,7 @@ export const Import = () => {
     {game && <section ref={proposal} className="space-y-4 rounded-2xl bg-muted p-4">
       <h3 className="text-lg font-semibold">What comes with it</h3>
       <p className="flex flex-wrap gap-x-3 wrap-anywhere">{game.current.place && <span>{game.current.place}</span>}{game.current.money && <span className="tabular-nums">{game.current.money}</span>}</p>
-      <p>{`Saved games: ${JSON.parse(game.keys.saves ?? "[]").filter((s: { id: string }) => s.id !== AUTO).length}`}</p>
+      <p>{`Saved games: ${JSON.parse(game.keys.saves ?? "[]").length}`}</p>
       <ul className="space-y-2">{all.map((g) => <li key={g.id}><b>{g.says}</b><p className="text-muted-foreground">{g.what}</p></li>)}</ul>
       {!game.pictures && <p>{PICTURES}</p>}
       {omitted.length > 0 && <div><h4 className="font-semibold">What stays behind</h4><ul className="mt-2 space-y-2">{omitted.map((s) => <li key={s}>{s}</li>)}</ul></div>}

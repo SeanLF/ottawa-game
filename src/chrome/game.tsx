@@ -4,7 +4,7 @@ import { licenceOf, OPENING, type Part, partsIn, type Piece, piecesOf, shorter, 
 import { cn } from "cn";
 import { type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { saves } from "../saves";
-import { AUTO, MOST, type Save } from "../saves/rules.ts";
+import { grouped, NAME, type Save } from "../saves/rules.ts";
 import { Faces } from "../you/faces";
 import { Maker, roll } from "../you/maker";
 import names from "../you/names.json";
@@ -32,23 +32,37 @@ const Back = ({ says }: { says: string }) => (
   </div>
 );
 /** One saved game. Choosing it asks what to do with it, on the picture itself. */
-const Card = ({ s, first, open, turn }: { s: Save; first: boolean; open: boolean; turn: (id: string) => void }) => (
+const Card = ({ s, label, first, open, turn }: { s: Save; label?: string; first: boolean; open: boolean; turn: (id: string) => void }) => (
   <li className="overflow-hidden rounded-2xl bg-muted">
     <div className="relative aspect-video">
       {s.picture && <img src={s.picture} alt="" draggable={false} className={cn("size-full object-cover transition-[filter] duration-150", open && "brightness-45")} />}
       {open
         ? <div className="absolute inset-0 flex items-center justify-center gap-2.5"><Button autoFocus onClick={() => saves.load(s)} className={cn("h-10 rounded-full bg-white px-5 text-[.9375rem] font-semibold text-black hover:bg-white/90", FOCUS)}>Load</Button><Button variant="ghost" onClick={() => { turn(""); saves.drop(s.id); }} className={cn("h-10 rounded-full bg-white/20 px-5 text-[.9375rem] font-semibold text-white hover:bg-white/30 hover:text-white", FOCUS)}>Delete</Button></div>
-        : <button type="button" aria-current={first || undefined} aria-label={`${s.place}, ${since(s.at, Date.now())}`} onClick={() => turn(s.id)} className={cn("absolute inset-0 rounded-2xl", FOCUS)} />}
+        : <button type="button" aria-current={first || undefined} aria-label={`${label ? `${label}, ` : ""}${s.place}, ${since(s.at, Date.now())}`} onClick={() => turn(s.id)} className={cn("absolute inset-0 rounded-2xl", FOCUS)} />}
     </div>
-    <div className="flex items-baseline justify-between gap-3 px-4 py-3"><p className="min-w-0"><b className="block truncate text-[.9375rem] leading-5 font-semibold">{s.place}</b><span className="text-sm text-muted-foreground">{s.id === AUTO ? `Saved automatically, ${since(s.at, Date.now())}` : since(s.at, Date.now())}</span></p><span className="text-sm font-medium tabular-nums">{s.money}</span></div>
+    <div className="flex items-baseline justify-between gap-3 px-4 py-3"><p className="min-w-0"><b className="block truncate text-[.9375rem] leading-5 font-semibold">{label ?? s.place}</b><span className="text-sm text-muted-foreground">{label && s.place && <>{s.place} · </>}{since(s.at, Date.now())}</span></p><span className="text-sm font-medium tabular-nums">{s.money}</span></div>
   </li>
 );
 const Loads = () => {
-  const all = useSaves(), [at, turn] = useState("");
+  const groups = grouped(useSaves()), [at, turn] = useState(""), [editing, edit] = useState("");
   return <>
     <Back says="Load" />
-    {all.length > 0 && <p className="-mt-2 mb-5 text-[.9375rem] text-muted-foreground">Choose a game to load or delete it.</p>}
-    {all.length ? <ul className="grid grid-cols-[repeat(auto-fill,minmax(17rem,1fr))] gap-4">{all.map((s, k) => <Card key={s.id} s={s} first={!k} open={s.id === at} turn={turn} />)}</ul> : <p className="text-[.9375rem] text-muted-foreground">Nothing saved yet.</p>}
+    {groups.length > 0 && <p className="-mt-2 mb-5 text-[.9375rem] text-muted-foreground">Choose a game to load or delete it.</p>}
+    {groups.length ? groups.map(({ who, tip, manual, tips }, n) => <section key={who.id} className="mb-8">
+      <div className="mb-3 flex flex-wrap items-center gap-3">
+        {editing === who.id ? <form className="flex max-w-full flex-wrap items-center gap-2" onSubmit={(e) => {
+          e.preventDefault();
+          const name = new FormData(e.currentTarget).get("name");
+          if (typeof name === "string" && saves.rename(who.id, name)) edit("");
+        }}>
+          <input autoFocus name="name" aria-label="Character name" maxLength={NAME} defaultValue={who.name} className={cn("h-9 w-44 rounded-lg bg-muted px-3", FOCUS)} />
+          <Button type="submit">Save</Button><Button type="button" variant="ghost" onClick={() => edit("")}>Cancel</Button>
+        </form> : <><h2 className="min-w-0 wrap-anywhere text-lg font-semibold">{who.name || "Unnamed character"}</h2><Button variant="ghost" onClick={() => edit(who.id)}>Rename</Button></>}
+      </div>
+      <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(17rem,100%),1fr))] gap-4">
+        {[...(tip ? [tip] : []), ...manual, ...tips].map((s, k) => <Card key={s.id} s={s} label={s === tip ? "Continue" : s.auto ? "Automatic save" : undefined} first={!n && !k} open={s.id === at} turn={turn} />)}
+      </ul>
+    </section>) : <p className="text-[.9375rem] text-muted-foreground">Nothing saved yet.</p>}
   </>;
 };
 const linked = (text: string): ReactNode[] => text.split(URL_IN).map((part, k) => (k % 2 ? <a key={part} href={part} target="_blank" rel="noreferrer" tabIndex={-1} className="underline decoration-foreground/30 underline-offset-2 hover:decoration-current">{new URL(part).hostname.replace(/^www\./, "")}</a> : part));
@@ -120,15 +134,16 @@ const Data = () => <>
 interface Row { id: string; says: string; symbol: string; line: string; off?: boolean; /** Only where the menu has no foot, which has the same. */ low?: boolean; run: () => void }
 /** What can be done with the game itself, in the city and on the first page. */
 export const useRows = (on: () => void, inside: boolean): Row[] => {
-  const { waits, asked } = useSyncExternalStore(newer.on, newer.get), all = useSaves(), [saved, tell] = useState(false), timer = useRef(0), full = saves.full(), many = all.length;
+  const { waits, asked } = useSyncExternalStore(newer.on, newer.get), all = useSaves(), [saved, tell] = useState(false), timer = useRef(0), full = saves.full(), many = all.all.length;
   useEffect(() => () => clearTimeout(timer.current), []);
   const save = (): void => { if (!saves.save()) return; tell(true); clearTimeout(timer.current); timer.current = window.setTimeout(() => tell(false), SAID); };
   return [
     { id: "on", says: "Continue", symbol: "play.fill", line: "", run: on },
     ...(inside && waits ? [{ id: "renew", says: asked ? "Loading" : "Update the game", symbol: "arrow.counterclockwise", line: "A new version is ready. Your game goes on where you are.", off: asked, run: newer.ask }] : []),
-    ...(inside ? [{ id: "save", says: saved ? "Saved" : "Save", symbol: saved ? "checkmark" : "square.and.arrow.down.fill", line: full ? `All ${MOST} places are taken. Delete one under Load.` : "", off: full, run: save }] : []),
+    ...(inside ? [{ id: "save", says: saved ? "Saved" : "Save", symbol: saved ? "checkmark" : "square.and.arrow.down.fill", line: full ? "Manual save limit reached. Delete a save under Load." : "", off: full, run: save }] : []),
     { id: "load", says: "Load", symbol: "tray.full.fill", line: many ? `${many} saved` : "Nothing saved yet", off: !many, run: () => go("load") },
     { id: "fresh", says: "New game", symbol: "arrow.counterclockwise", line: "Your current game is saved.", run: saves.fresh },
+    { id: "plus", says: "New game+", symbol: "plus", line: "Keep your skills, clothes, achievements and discoveries.", run: saves.plus },
     { id: "data", says: "Your data", symbol: "shippingbox.fill", line: "Export, import or delete", run: () => go("data") },
     { id: "about", says: "About", symbol: "questionmark", line: "Feedback, privacy and credits", run: () => go("about") },
     ...(inside ? [{ id: "quit", says: "Quit", symbol: "power", line: "Your game is saved.", run: saves.quit }] : []),
