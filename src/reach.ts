@@ -16,5 +16,15 @@ export const worth = (x: number, y: number, me: Eye, goal: Spot | null, reach: n
   const dx = x - (goal ? goal.x : me.x + me.vx * SOON), dy = y - (goal ? goal.y : me.y + me.vy * SOON), far = Math.hypot(dx, dy) || 1, v = far * (1.15 - 0.55 * ((dx * Math.cos(me.look) + dy * Math.sin(me.look)) / far));
   return v < reach ? v : idle ? reach + far : Infinity;
 };
-export const rim = (far: readonly number[], coming: number, most: number, gap: number): number => (far.length + coming < most ? Infinity : Math.max(...far) - gap);
-export const surplus = <B>(all: Iterable<B>, far: (b: B) => number, most: number): B[] => { const list = [...all]; return list.length > most ? list.sort((a, b) => far(b) - far(a)).slice(0, list.length - most) : []; };
+/** Which blocks may stand. `need`: he sees at once that it is missing. `most` counts the others only as far as the needed ones leave room. */
+export interface Rule<K> { away: (k: K) => number; need: (k: K) => boolean; forget: number; most: number; /** So much nearer a block must be before it takes the place of another. */ gap: number }
+/** Building and dropping ask the same rule. With one rule each, fifteen blocks took turns on a phone, five a second, one of them 99 times. `others`: what stands and what is on its way. */
+export const takes = <K>({ away, need, forget, most, gap }: Rule<K>, others: readonly K[], k: K): boolean => {
+  if (need(k)) return true;
+  const far = away(k);
+  return far <= forget && others.filter((o) => need(o) || away(o) <= far + gap).length < most;
+};
+export const drops = <K>({ away, need, forget, most }: Rule<K>, all: readonly K[]): K[] => {
+  const spare = all.filter((k) => !need(k)).sort((a, b) => away(a) - away(b)), left = spare.filter((k) => away(k) <= forget).slice(0, Math.max(0, most - (all.length - spare.length)));
+  return spare.slice(left.length);
+};

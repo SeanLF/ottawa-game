@@ -3,6 +3,7 @@
   "quietMs": 160,
   "idleBudgetMs": 4,
   "lookAheadSeconds": 3,
+  "keepWider": 100,
   "airNear": 340,
   "airAhead": 240,
   "landmarkNear": 400,
