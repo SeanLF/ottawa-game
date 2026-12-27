@@ -48,15 +48,15 @@ test("the listed cities, trait by trait", () => {
     { car: true, boat: false },
   ]);
   assert.deepEqual(
-    LISTED.map((s) => modern(s)),
+    own.map((s) => modern(s)),
     [true, false, true, false],
   );
   assert.deepEqual(
-    LISTED.map((s) => yearOf(s, NOW)),
+    own.map((s) => yearOf(s, NOW)),
     [2026, 2026, 2026, 1893],
   );
   assert.deepEqual(
-    LISTED.map((s) => atPoint(s, false)),
+    own.map((s) => atPoint(s, false)),
     ["today", "solarpunk", "cyberpunk", "today"],
   );
   for (const s of STYLES) for (const list of [CITIES[s].music, CITIES[s].chase]) assert.ok(list in songs, list);
