@@ -1,4 +1,4 @@
 #!/usr/bin/env bash
-#MISE description="Every check a commit must pass before it is released"
-#MISE depends=["check:*", "test:*"]
+#MISE description="What GitHub cannot check: types and secrets at once, and the tests that need the data of the city"
+#MISE depends=["check:types", "check:format", "check:lint", "check:comments", "check:secrets", "test:city", "test:builder"]
 set -euo pipefail

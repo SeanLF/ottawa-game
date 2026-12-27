@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+#MISE description="Tests that need the data of the city, which GitHub does not have"
+#MISE depends=["deps"]
+set -euo pipefail
+files=()
+while IFS= read -r file; do files+=("$file"); done < <(git grep -lE '8318|process.env.CITY' -- 'src/*.test.ts')
+[ "${#files[@]}" -gt 10 ]
+mise run test:game "${files[@]}"
