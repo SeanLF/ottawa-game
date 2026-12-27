@@ -11,8 +11,8 @@ export const lean = query.has("lean") || (!query.has("whole") && handheld);
 export const phone = handheld && Math.min(screen.width, screen.height) < 500;
 /** Whether the last visit ended by itself. */
 export const fell = watched(handheld);
-/** Memory comes before looks: on every tablet, and on a phone whose last visit ended by itself. */
-export const spare = lean && (!phone || fell);
+/** Memory comes before looks on everything held in a hand: an iPhone 15 Pro crashed with the whole pictures. */
+export const spare = lean;
 export const tablet = levels.tablet;
 export const constrained = (): boolean => {
   const connection = device.connection;
