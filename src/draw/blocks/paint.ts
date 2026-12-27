@@ -16,7 +16,7 @@ export const paint = (m: THREE.NodeMaterial, row: Look, { tint = vec3(1), shows 
     transparent: true,
     depthWrite: false,
     fog: false,
-    alphaTest: 1 / 255,
+    alphaTest: row.blend === "add" ? 0 : 1 / 255,
     blending: row.blend === "add" ? THREE.AdditiveBlending : THREE.NormalBlending,
   });
 };
