@@ -12,7 +12,7 @@ export const silent = (): boolean => new URLSearchParams(location.search).has("s
 export const ear = (): AudioContext | null => (c?.state === "running" ? c : null);
 /** A player that no song needs. */
 export const player = (): Player | null => (ear() && players.find(({ free }) => free)) || null;
-/** The element for the live radio, which cannot go through the context; see aerial.ts. */
+/** The live radio's element fallback; decoded streams use the context directly. */
 export const aerial = (): HTMLAudioElement | null => (ear() ? air : null);
 /** What plays the music of a stage in the city: a sound of the street, not of his radio. */
 export const stand = () => (ear() ? band : null);

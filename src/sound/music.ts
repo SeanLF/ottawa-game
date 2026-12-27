@@ -4,6 +4,7 @@ import { note, type Radio, see, show } from "../chrome/view.ts";
 import { input } from "../controls.ts";
 import type { State } from "../world.ts";
 import { aired } from "./aerial.ts";
+import type { End } from "./decoded.ts";
 import { aerial, ear, type Player, player, silent } from "./ear.ts";
 import onair from "./live.json" with { type: "json" };
 import raw from "./music.json" with { type: "json" };
@@ -24,7 +25,7 @@ export const onAir: readonly { id: string; name: string; says: string }[] = AIR;
 export const byId = new Map(Object.entries(lists).flatMap(([list, all]) => all.map((s) => [s.id, { ...s, list: list as Own }] as const)));
 /** Seconds: how long a song takes to come and to go, how long the street is alone between two, and how long a chase is remembered after it. */
 const KEY = "skipped", DIAL = "station", AT = "on air", LOVED = "favourites", DIALLED = "dialled", KEPT = 50, /** Seconds: how long the quick player waits for another press, and a station for him to flick past it. */ IDLES = 5, SETTLES = 0.35, LOST = 3, WAITS = 20, COMES = 1.5, GOES = 1.2, CALMS = 5;
-interface Playing { list: List; id: string; /** None for the live radio, which has an element of its own and its own way to `end`. */ by: Player | null; url: string; ends: boolean; end?: () => void }
+interface Playing { list: List; id: string; /** None for the live radio, which has its own way to `end`. */ by: Player | null; url: string; ends: boolean; end?: End }
 const kept = (): Skips => z.record(z.string(), z.number()).catch({}).parse(((): unknown => { try { return JSON.parse(localStorage.getItem(KEY) ?? "{}"); } catch { return {}; } })());
 const hearts = (): string[] => z.array(z.string()).catch([]).parse(((): unknown => { try { return JSON.parse(localStorage.getItem(LOVED) ?? "[]"); } catch { return []; } })()).filter((id) => byId.has(id));
 const dialled = (loved: readonly string[]): Station => { const had = z.enum(STATIONS).catch("fits").parse(localStorage.getItem(DIAL)); return had === "favourites" && !loved.length ? "fits" : had; };
@@ -66,7 +67,7 @@ export const music = () => {
     tuning = { id, drop };
     tells({ tuning: id });
     try {
-      const end = await aired(own, PUBLIC ? stream : `/live/${id}`, () => loud() * much, () => { if (one && now === one) { stop(one); now = null; rests = LOST; } }, drop.signal);
+      const end = await aired(own, PUBLIC ? stream : `/live/${id}`, () => loud() * much, () => { if (one && now === one) { stop(one); now = null; rests = LOST; } }, drop.signal, ear() ?? undefined);
       if (drop.signal.aborted) { end(); return; }
       one = { list: "live", id, by: null, url: "", ends: false, end };
     } catch (e) {
@@ -104,6 +105,7 @@ export const music = () => {
   };
   ease.on(() => {
     if (now?.by && !now.ends) now.by.gain.gain.setTargetAtTime(loud(), now.by.gain.context.currentTime, 0.1);
+    if (now && !now.ends) now.end?.update();
     const sounds = ease.get().music > 0;
     if (see("radio").on !== sounds) tells({ on: sounds });
   });
@@ -215,6 +217,7 @@ export const music = () => {
       if (idle > IDLES || see("sheet") !== "none") shut();
     }
     if (silent() || document.hidden) return;
+    if (now && !now.ends) now.end?.update();
     clock += dt;
     if (leaves) chased = clock;
     const list = wanted(style, clock - chased < CALMS, station);
