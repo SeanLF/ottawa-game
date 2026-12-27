@@ -14,6 +14,7 @@ import { beat, lamp, side } from "./furniture/phases";
 import { type Gear, geared, lever, still, tremble } from "./crawler.ts";
 import { berth, due, hold, type Machine } from "./plough";
 import { plume } from "./plume";
+import type { Model, Row } from "./placed/rows";
 import { beside, drives, trimmed } from "./roads";
 import { allowed, apart, boxes, exit, type Turn, turning, type Gate, mark, type Mover, nextGate, pocket, seek, settle, spotOn, TAPER, traced } from "./junction";
 import type { Loose } from "./people/bolt.ts";
@@ -32,6 +33,7 @@ import { horns } from "./street/horns";
 import { fault, follows, hurry, late, manners } from "./street/manners.ts";
 import type { On } from "./street/tickets.ts";
 import { barred } from "./street/barred.ts";
+import { isStall, marketStreets } from "./street/market.ts";
 import { ASIDES, besides, frets, hurries, queued as behind, tired } from "./street/temper.ts";
 import { calm as unshaken, type Can, drives as shaken, type Fleet as Scared, halts, type Nerve, next as feels } from "./street/nerve.ts";
 import { paceAt, type Pose, round } from "./street/round.ts";
@@ -143,6 +145,9 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
   const long = (line: number[]) => { let l = 0; for (let k = 2; k < line.length; k += 2) l += Math.hypot(line[k] - line[k - 2], line[k + 1] - line[k - 1]); return l; };
   const shorten = (p: Path, least: number) => { const goal = Math.max(least, p.far[p.far.length - 1] - TAPER); if (goal >= p.far[p.far.length - 1] - 0.1) return; const at = spot(p, goal); p.at.length = at.k * 2; p.up.length = p.pace.length = p.far.length = at.k; push(p, at.x, at.y, at.up ? 1 : 0, at.pace); };
   const stops = (who: Ride): boolean => { const g = nextGate(who); return g !== undefined && g.a - who.s - who.front < 5; };
+  let stalled = new Set<number>();
+  const emptyMarket = (): void => { if (!past() && !me.dream) for (let k = rides.length - 1; k >= 0; k -= 1) if (stalled.has(rides[k].way) && !rides[k].call) gone(k); };
+  Promise.all([import("./placed/rows.json"), import("./placed/models.json"), import("./placed/rows")]).then(([rows, models, { postsOf }]) => { stalled = marketStreets(ways, (rows.default as Row[]).filter(isStall).map((r) => postsOf(r, (models.default as unknown as Record<string, Model>)[r.model]))); emptyMarket(); }).catch((e) => { console.warn("no market streets", String(e)); });
   const back = new Map<string, number>(), load = new Float32Array(ways.length * 2), queued = new Float32Array(ways.length * 2 * LANES), crammed = (way: number, forth: boolean): number => load[way * 2 + Number(forth)] / Math.max(20, ways[way].long * ways[way].lanes[forth ? 0 : 1]);
   const count = (key: number, n: number, long: number): void => { load[key] += long; queued[key * LANES + Math.min(n, LANES - 1)] += long; };
   const painted = new Map((net.turns ?? []).map(([way, end, arrows]) => [way * 2 + end, arrows])), plans = new Map<number, Turn[][]>();
@@ -164,7 +169,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     if (r.after && !tracks) r.after = undefined;
     if (tracks) { to = tracks.key >> 1; forth = (tracks.key & 1) === 1; } else if (set) [to, forth] = set; else for (const k of arms.get(node) ?? []) {
       const o = ways[k];
-      if (k === r.way || !workWay(r.model, o) || (bike ? !o.bike : o.rank < 0 || o.pace > slow) || (past() && lost(o)) || (feast && closed(o))) continue;
+      if (k === r.way || !workWay(r.model, o) || (bike ? !o.bike : o.rank < 0 || o.pace > slow) || (past() ? lost(o) : stalled.has(k)) || (feast && closed(o))) continue;
       const out = o.ends[0] === node;
       if (!o.lanes[out ? 0 : 1]) continue;
       const m = o.at.length, ex = out ? o.at[2] - o.at[0] : o.at[m - 4] - o.at[m - 2], ey = out ? o.at[3] - o.at[1] : o.at[m - 3] - o.at[m - 1], straight = (hx * ex + hy * ey) / lh / (Math.hypot(ex, ey) || 1);
@@ -298,7 +303,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
       const a = chance() * Math.PI * 2, r = early ? 10 + chance() * (crews?.first ?? reach) : reach * (0.72 + chance() * 0.26), here = near.get(`${Math.floor((me.x + Math.cos(a) * r) / GRID)},${Math.floor((me.y + Math.sin(a) * r) / GRID)}`);
       if (!here?.size) continue;
       const way = [...here][Math.floor(chance() * here.size)], w = ways[way], forth = w.lanes[1] ? chance() < 0.5 : true;
-      if ((requested && !workWay(requested, w)) || (bike ? !w.bike || (w.bike === 1 && chance() < 0.5) : crews ? w.rank < crews.rank : w.rank < 0 || chance() > 0.25 - 0.17 * full + w.rank * (0.2 + 0.06 * full)) || w.long < 14 || crossings.tight.has(way) || (cart && w.pace > rules.carts.fast) || (old && lost(w)) || (feast && closed(w)) || (!bike && crammed(way, forth) > THICK) || (fleet !== "ploughs" && quieter(w, cart ? "cars" : fleet))) continue;
+      if ((requested && !workWay(requested, w)) || (bike ? !w.bike || (w.bike === 1 && chance() < 0.5) : crews ? w.rank < crews.rank : w.rank < 0 || chance() > 0.25 - 0.17 * full + w.rank * (0.2 + 0.06 * full)) || w.long < 14 || crossings.tight.has(way) || (cart && w.pace > rules.carts.fast) || (old ? lost(w) : !me.dream && stalled.has(way)) || (feast && closed(w)) || (!bike && crammed(way, forth) > THICK) || (fleet !== "ploughs" && quieter(w, cart ? "cars" : fleet))) continue;
       const count = w.lanes[forth ? 0 : 1], size = crews ? Math.min(count, Number(chosen(crews.teams, chance()))) : 1, crew: Crew | null = crews && { route: [[way, forth]], gang: [] }, along = chance() * 0.9, made: Ride[] = [];
       const service = fleet !== "cars" || !today ? {} : {
         "dump-truck": works.models["dump-truck"].share,
@@ -542,7 +547,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     beat.value = clock;
     frame += 1;
     if (dream !== me.dream) { dream = me.dream; eager = fresh = 160; }
-    if (era !== past()) { era = past(); eager = 160; for (let k = rides.length - 1; k >= 0; k -= 1) if (rides[k].fleet === "bikes") gone(k); }
+    if (era !== past()) { era = past(); eager = 160; for (let k = rides.length - 1; k >= 0; k -= 1) if (rides[k].fleet === "bikes") gone(k); emptyMarket(); }
     if (feast !== crowdDay()) { feast = !feast; eager = 160; if (feast) { for (let k = rides.length - 1; k >= 0; k -= 1) if (closed(ways[rides[k].way])) gone(k); for (const p of parked.slice()) if (p !== tractor && shutToday(p.x, p.y)) unpark(p); } }
     const on = layers(), high = me.lift > 150, full = on.cars && !high, want = { carts: era && stable && full ? Math.round(Math.min(rules.carts.most, lanesHere() / rules.carts.room * (0.3 + rushed(much("cars", me.x, me.y))))) : 0, cars: full && !era ? Math.round(Math.min(rules.cars.most, lanesHere() / rules.cars.room * rushed(much("cars", me.x, me.y)))) : 0, bikes: on.bikes && me.lift < 90 ? Math.round(rules.bikes.most * much("bikes", me.x, me.y) * (me.dream ? 1.6 : era ? rules.bikes.old.share : 1)) : 0, buses: 0, ploughs: due(rules.ploughs, uni.uSeason.value.x, full && !era && !me.dream) }, have = { carts: 0, cars: 0, bikes: 0, buses: 0, ploughs: 0 };
     if ((want.ploughs || wished) && !asked) { asked = true; json<Vehicle[]>("/models/rides/machines-4.json").then((l) => garage(scene, loader, l, rules.ploughs.gangs * 6 + HELD, true)).then((y) => { depot = y; }).catch((e) => { console.warn("no ploughs", String(e)); }); }
