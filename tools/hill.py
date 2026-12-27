@@ -38,7 +38,7 @@ def laid(src):
     """The outlines the game lays over the city today: laid.json and the Welcome Centre's own walls."""
     rows = [r for r in json.loads((src / "city/laid.json").read_text()) if "today" in r["styles"]]
     out = [np.array([p[:2] for p in r["polygon"]], float) for r in rows]
-    text = (src / "parts/welcome.mjs").read_text()
+    text = (src / "parts/welcome.ts").read_text()
     walls = [json.loads(re.search(rf"const {side}=(\[\[.*?\]\]);", text).group(1)) for side in ("WEST", "EAST")]
     return out + [np.array([p[:2] for side in walls for p in side], float)]
 

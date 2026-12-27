@@ -10,7 +10,7 @@ import {
   Shape as Outline,
 } from "three";
 import { mergeGeometries, toCreasedNormals } from "three/addons/utils/BufferGeometryUtils.js";
-import { curve, tube } from "../parts/maman.mjs";
+import { curve, tube } from "../parts/maman.ts";
 
 export type Spot = readonly [x: number, y: number];
 export type Bead = readonly [x: number, y: number, z: number, r: number];

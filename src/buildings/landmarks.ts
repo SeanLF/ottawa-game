@@ -79,7 +79,7 @@ interface Placed extends Mark {
   body: number;
 }
 type Part = THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>;
-/** Triangles of one piece. tools/places.mjs lays the models out so that such a piece stands together, and one behind his back is not drawn. */
+/** Triangles of one piece. tools/places.ts lays the models out so that such a piece stands together, and one behind his back is not drawn. */
 const MOST = 16_000;
 /** Works that our own model of the real thing replaces. */
 const SHAPED = /^(art|statue|bust|fountain)/;
@@ -161,7 +161,7 @@ const goneAt = (mark: Mark): number => {
       : 1;
 };
 /** An old landmark is one of many: its fine model shows only close by, its far one is part of the flock. */
-/** With low detail the lighter form of tools/middle.mjs takes over from here; otherwise the fine one stays for as long as before. */
+/** With low detail the lighter form of tools/middle.ts takes over from here; otherwise the fine one stays for as long as before. */
 const LIGHT = phone ? 8 : 70;
 const reach = (mark: Mark, to: number) => (mark.flock ? Math.min(to, 190) : to);
 const middle = (parts: THREE.Mesh[]): number => {

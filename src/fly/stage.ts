@@ -1,6 +1,6 @@
 import type { Drop } from "./chute.ts";
 
-/** Everything he can look like in the air, baked by `stances.mjs`. */
+/** Everything he can look like in the air, baked by `stances.ts`. */
 export const STANCES = [
   "stands",
   "hovers",

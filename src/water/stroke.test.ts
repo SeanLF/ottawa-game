@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { bodyOf } from "../people/body.mjs";
+import { bodyOf } from "../people/body.ts";
 import rows from "./life.json" with { type: "json" };
 import { hulls, ribs } from "./hulls.ts";
-import { paddler } from "./paddling.mjs";
+import { paddler } from "./paddling.ts";
 import {
   type Act,
   boats,

@@ -1,4 +1,4 @@
-/** The movements of a festival, as moves.mjs draws them: so many pictures, so many a second, and to how many beats of the music they fit once round. A take is a recorded one. */
+/** The movements of a festival, as moves-bake.ts draws them: so many pictures, so many a second, and to how many beats of the music they fit once round. A take is a recorded one. */
 export const MOVES = {
   "looks-up": { frames: 40, fps: 6 },
   waves: { frames: 14, fps: 14 },

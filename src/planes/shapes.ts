@@ -209,7 +209,7 @@ export const leaf = (x: number, y: number, z: number, size: number, flat: boolea
     g = new THREE.ShapeGeometry(new THREE.Shape(line));
   return parted((flat ? g.rotateX(-Math.PI / 2).rotateY(turn) : g).translate(x, y, z), PART.leaf);
 };
-/** What `make.mjs` made of a downloaded plane: all of it in one mesh with one picture, and a clear canopy if it has one. */
+/** What `make.ts` made of a downloaded plane: all of it in one mesh with one picture, and a clear canopy if it has one. */
 const files = new GLTFLoader(),
   VERSION = 1;
 const model = async (
@@ -312,7 +312,7 @@ const fighter = async (): Promise<Kind> => {
     ]),
   };
 };
-/** The word on both sides of the tail, on the row of the picture where heli.mjs wrote it: white on the paint. */
+/** The word on both sides of the tail, on the row of the picture where heli.ts wrote it: white on the paint. */
 const ROWS = { POLICE: 0, AMBULANCE: 1 },
   HIGH = 288,
   TALL = 128,

@@ -195,7 +195,7 @@
   },
   "Post Office of 1876": {
    "year": 1876,
-   "source": "the name of the model; see src/parts/postoffice.mjs"
+   "source": "the name of the model; see src/parts/postoffice.ts"
   },
   "National Gallery of Canada, curatorial wing": {
    "year": 1988,

@@ -1,4 +1,4 @@
-"""Every building of the map that is a shelter, as one row each for shelters.mjs: a glass shelter at a stop, or a roof on posts in a park.
+"""Every building of the map that is a shelter, as one row each for shelters.ts: a glass shelter at a stop, or a roof on posts in a park.
 Data: OpenStreetMap contributors (ODbL). usage: python shelters.py <grow folder> <shelters.json>"""
 
 import base64

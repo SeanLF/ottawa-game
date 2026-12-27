@@ -1,5 +1,5 @@
 {
-  "why": "What the kitchens serve. `from` and `called` say which places of the map cook so: a category of Overture, or a word of the name (kitchens.mjs reads them into kitchens.json). Prices are guesses of what such a dish costs in Ottawa in 2026, in dollars of today, taxes in; no menu of a real place was copied. `each` is the health a dollar gives, out of a hundred, `least` what even free water gives. `tab` is how deep in debt a kitchen still writes a meal down.",
+  "why": "What the kitchens serve. `from` and `called` say which places of the map cook so: a category of Overture, or a word of the name (kitchens.ts reads them into kitchens.json). Prices are guesses of what such a dish costs in Ottawa in 2026, in dollars of today, taxes in; no menu of a real place was copied. `each` is the health a dollar gives, out of a hundred, `least` what even free water gives. `tab` is how deep in debt a kitchen still writes a meal down.",
   "each": 2.5, "least": 5, "tab": -260,
   "weather": { "more": 1.25, "hot": [11, 12, 1, 2, 3], "cold": [6, 7, 8] },
   "kitchens": {

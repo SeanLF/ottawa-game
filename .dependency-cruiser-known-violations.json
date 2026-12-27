@@ -636,7 +636,7 @@
   },
   {
     "type": "dependency",
-    "from": "src/buildings/facade.glsl.js",
+    "from": "src/buildings/facade.glsl.ts",
     "to": "src/crash/panes.glsl.ts",
     "unresolvedTo": "../crash/panes.glsl.ts",
     "dependencyTypes": [
@@ -650,9 +650,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/buildings/facade.glsl.js",
-    "to": "src/design/rooms.glsl.js",
-    "unresolvedTo": "../design/rooms.glsl.js",
+    "from": "src/buildings/facade.glsl.ts",
+    "to": "src/design/rooms.glsl.ts",
+    "unresolvedTo": "../design/rooms.glsl.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -664,9 +664,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/buildings/facade.glsl.js",
-    "to": "src/green/garden.glsl.js",
-    "unresolvedTo": "../green/garden.glsl.js",
+    "from": "src/buildings/facade.glsl.ts",
+    "to": "src/green/garden.glsl.ts",
+    "unresolvedTo": "../green/garden.glsl.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -4448,8 +4448,8 @@
   {
     "type": "dependency",
     "from": "src/core/core.ts",
-    "to": "src/buildings/facade.glsl.js",
-    "unresolvedTo": "../buildings/facade.glsl.js",
+    "to": "src/buildings/facade.glsl.ts",
+    "unresolvedTo": "../buildings/facade.glsl.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -5123,8 +5123,8 @@
   {
     "type": "dependency",
     "from": "src/crash/front.ts",
-    "to": "src/buildings/facade.glsl.js",
-    "unresolvedTo": "../buildings/facade.glsl.js",
+    "to": "src/buildings/facade.glsl.ts",
+    "unresolvedTo": "../buildings/facade.glsl.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -5663,8 +5663,8 @@
   {
     "type": "dependency",
     "from": "src/design/glass.ts",
-    "to": "src/buildings/facade.glsl.js",
-    "unresolvedTo": "../buildings/facade.glsl.js",
+    "to": "src/buildings/facade.glsl.ts",
+    "unresolvedTo": "../buildings/facade.glsl.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -5704,7 +5704,7 @@
   },
   {
     "type": "dependency",
-    "from": "src/design/rooms.glsl.js",
+    "from": "src/design/rooms.glsl.ts",
     "to": "src/old/shops.glsl.ts",
     "unresolvedTo": "../old/shops.glsl.ts",
     "dependencyTypes": [
@@ -6485,9 +6485,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/emotes/bake.mjs",
-    "to": "src/games/zombies/onto.mjs",
-    "unresolvedTo": "../games/zombies/onto.mjs",
+    "from": "src/emotes/bake.ts",
+    "to": "src/games/zombies/onto.ts",
+    "unresolvedTo": "../games/zombies/onto.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -6499,9 +6499,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/emotes/bake.mjs",
-    "to": "src/games/zombies/recorded.mjs",
-    "unresolvedTo": "../games/zombies/recorded.mjs",
+    "from": "src/emotes/bake.ts",
+    "to": "src/games/zombies/recorded.ts",
+    "unresolvedTo": "../games/zombies/recorded.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -6513,9 +6513,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/emotes/bake.mjs",
-    "to": "src/people/bakes.mjs",
-    "unresolvedTo": "../people/bakes.mjs",
+    "from": "src/emotes/bake.ts",
+    "to": "src/people/bakes.ts",
+    "unresolvedTo": "../people/bakes.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -6527,9 +6527,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/emotes/bake.mjs",
-    "to": "src/people/body.mjs",
-    "unresolvedTo": "../people/body.mjs",
+    "from": "src/emotes/bake.ts",
+    "to": "src/people/body.ts",
+    "unresolvedTo": "../people/body.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -6541,7 +6541,7 @@
   },
   {
     "type": "dependency",
-    "from": "src/emotes/bake.mjs",
+    "from": "src/emotes/bake.ts",
     "to": "src/people/mine.ts",
     "unresolvedTo": "../people/mine.ts",
     "dependencyTypes": [
@@ -6685,7 +6685,7 @@
   },
   {
     "type": "dependency",
-    "from": "src/events/city.mjs",
+    "from": "src/events/city.ts",
     "to": "src/furniture/works.ts",
     "unresolvedTo": "../furniture/works.ts",
     "dependencyTypes": [
@@ -6699,7 +6699,7 @@
   },
   {
     "type": "dependency",
-    "from": "src/events/city.mjs",
+    "from": "src/events/city.ts",
     "to": "src/placed/models.json",
     "unresolvedTo": "../placed/models.json",
     "dependencyTypes": [
@@ -6713,7 +6713,7 @@
   },
   {
     "type": "dependency",
-    "from": "src/events/city.mjs",
+    "from": "src/events/city.ts",
     "to": "src/placed/rows.json",
     "unresolvedTo": "../placed/rows.json",
     "dependencyTypes": [
@@ -6727,7 +6727,7 @@
   },
   {
     "type": "dependency",
-    "from": "src/events/city.mjs",
+    "from": "src/events/city.ts",
     "to": "src/placed/rows.ts",
     "unresolvedTo": "../placed/rows.ts",
     "dependencyTypes": [
@@ -6798,8 +6798,8 @@
   {
     "type": "dependency",
     "from": "src/events/ice/look.ts",
-    "to": "src/buildings/facade.glsl.js",
-    "unresolvedTo": "../../buildings/facade.glsl.js",
+    "to": "src/buildings/facade.glsl.ts",
+    "unresolvedTo": "../../buildings/facade.glsl.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -6811,9 +6811,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/events/ice/moves.mjs",
-    "to": "src/people/bakes.mjs",
-    "unresolvedTo": "../../people/bakes.mjs",
+    "from": "src/events/ice/moves.ts",
+    "to": "src/people/bakes.ts",
+    "unresolvedTo": "../../people/bakes.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -6825,7 +6825,7 @@
   },
   {
     "type": "dependency",
-    "from": "src/events/ice/moves.mjs",
+    "from": "src/events/ice/moves.ts",
     "to": "src/people/bikes.json",
     "unresolvedTo": "../../people/bikes.json",
     "dependencyTypes": [
@@ -6839,7 +6839,7 @@
   },
   {
     "type": "dependency",
-    "from": "src/events/ice/moves.mjs",
+    "from": "src/events/ice/moves.ts",
     "to": "src/people/pose.ts",
     "unresolvedTo": "../../people/pose.ts",
     "dependencyTypes": [
@@ -6853,7 +6853,7 @@
   },
   {
     "type": "dependency",
-    "from": "src/events/ice/moves.mjs",
+    "from": "src/events/ice/moves.ts",
     "to": "src/people/stance.ts",
     "unresolvedTo": "../../people/stance.ts",
     "dependencyTypes": [
@@ -6938,7 +6938,7 @@
   },
   {
     "type": "dependency",
-    "from": "src/events/lay.mjs",
+    "from": "src/events/lay.ts",
     "to": "src/placed/models.json",
     "unresolvedTo": "../placed/models.json",
     "dependencyTypes": [
@@ -6966,9 +6966,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/events/mass/figures.mjs",
-    "to": "src/people/body.mjs",
-    "unresolvedTo": "../../people/body.mjs",
+    "from": "src/events/mass/figures.ts",
+    "to": "src/people/body.ts",
+    "unresolvedTo": "../../people/body.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -6980,7 +6980,7 @@
   },
   {
     "type": "dependency",
-    "from": "src/events/mass/figures.mjs",
+    "from": "src/events/mass/figures.ts",
     "to": "src/people/heads.json",
     "unresolvedTo": "../../people/heads.json",
     "dependencyTypes": [
@@ -7036,7 +7036,7 @@
   },
   {
     "type": "dependency",
-    "from": "src/events/mass/places.mjs",
+    "from": "src/events/mass/places.ts",
     "to": "src/bridge/deckfloor.ts",
     "unresolvedTo": "../../bridge/deckfloor.ts",
     "dependencyTypes": [
@@ -7050,7 +7050,7 @@
   },
   {
     "type": "dependency",
-    "from": "src/events/mass/places.mjs",
+    "from": "src/events/mass/places.ts",
     "to": "src/design/polygon.ts",
     "unresolvedTo": "../../design/polygon.ts",
     "dependencyTypes": [
@@ -7064,7 +7064,7 @@
   },
   {
     "type": "dependency",
-    "from": "src/events/mass/places.mjs",
+    "from": "src/events/mass/places.ts",
     "to": "src/parade/band.json",
     "unresolvedTo": "../../parade/band.json",
     "dependencyTypes": [
@@ -7078,7 +7078,7 @@
   },
   {
     "type": "dependency",
-    "from": "src/events/mass/places.mjs",
+    "from": "src/events/mass/places.ts",
     "to": "src/taking/grave.ts",
     "unresolvedTo": "../../taking/grave.ts",
     "dependencyTypes": [
@@ -7092,9 +7092,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/events/moves.mjs",
-    "to": "src/games/zombies/onto.mjs",
-    "unresolvedTo": "../games/zombies/onto.mjs",
+    "from": "src/events/moves-bake.ts",
+    "to": "src/games/zombies/onto.ts",
+    "unresolvedTo": "../games/zombies/onto.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -7106,9 +7106,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/events/moves.mjs",
-    "to": "src/games/zombies/recorded.mjs",
-    "unresolvedTo": "../games/zombies/recorded.mjs",
+    "from": "src/events/moves-bake.ts",
+    "to": "src/games/zombies/recorded.ts",
+    "unresolvedTo": "../games/zombies/recorded.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -7120,9 +7120,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/events/moves.mjs",
-    "to": "src/people/bakes.mjs",
-    "unresolvedTo": "../people/bakes.mjs",
+    "from": "src/events/moves-bake.ts",
+    "to": "src/people/bakes.ts",
+    "unresolvedTo": "../people/bakes.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -7134,7 +7134,7 @@
   },
   {
     "type": "dependency",
-    "from": "src/events/moves.mjs",
+    "from": "src/events/moves-bake.ts",
     "to": "src/people/bikes.json",
     "unresolvedTo": "../people/bikes.json",
     "dependencyTypes": [
@@ -7148,7 +7148,7 @@
   },
   {
     "type": "dependency",
-    "from": "src/events/moves.mjs",
+    "from": "src/events/moves-bake.ts",
     "to": "src/people/pose.ts",
     "unresolvedTo": "../people/pose.ts",
     "dependencyTypes": [
@@ -7162,7 +7162,7 @@
   },
   {
     "type": "dependency",
-    "from": "src/events/moves.mjs",
+    "from": "src/events/moves-bake.ts",
     "to": "src/people/stance.ts",
     "unresolvedTo": "../people/stance.ts",
     "dependencyTypes": [
@@ -7348,9 +7348,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/events/slides/moves.mjs",
-    "to": "src/people/bakes.mjs",
-    "unresolvedTo": "../../people/bakes.mjs",
+    "from": "src/events/slides/moves.ts",
+    "to": "src/people/bakes.ts",
+    "unresolvedTo": "../../people/bakes.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -7362,7 +7362,7 @@
   },
   {
     "type": "dependency",
-    "from": "src/events/slides/moves.mjs",
+    "from": "src/events/slides/moves.ts",
     "to": "src/people/pose.ts",
     "unresolvedTo": "../../people/pose.ts",
     "dependencyTypes": [
@@ -7376,7 +7376,7 @@
   },
   {
     "type": "dependency",
-    "from": "src/events/slides/moves.mjs",
+    "from": "src/events/slides/moves.ts",
     "to": "src/people/stance.ts",
     "unresolvedTo": "../../people/stance.ts",
     "dependencyTypes": [
@@ -7504,9 +7504,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/events/tug/moves.mjs",
-    "to": "src/people/bakes.mjs",
-    "unresolvedTo": "../../people/bakes.mjs",
+    "from": "src/events/tug/moves.ts",
+    "to": "src/people/bakes.ts",
+    "unresolvedTo": "../../people/bakes.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -7518,9 +7518,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/events/tug/moves.mjs",
-    "to": "src/people/body.mjs",
-    "unresolvedTo": "../../people/body.mjs",
+    "from": "src/events/tug/moves.ts",
+    "to": "src/people/body.ts",
+    "unresolvedTo": "../../people/body.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -7532,7 +7532,7 @@
   },
   {
     "type": "dependency",
-    "from": "src/events/tug/moves.mjs",
+    "from": "src/events/tug/moves.ts",
     "to": "src/people/pose.ts",
     "unresolvedTo": "../../people/pose.ts",
     "dependencyTypes": [
@@ -7546,7 +7546,7 @@
   },
   {
     "type": "dependency",
-    "from": "src/events/tug/moves.mjs",
+    "from": "src/events/tug/moves.ts",
     "to": "src/people/stance.ts",
     "unresolvedTo": "../../people/stance.ts",
     "dependencyTypes": [
@@ -7745,8 +7745,8 @@
   {
     "type": "dependency",
     "from": "src/far/look.ts",
-    "to": "src/buildings/facade.glsl.js",
-    "unresolvedTo": "../buildings/facade.glsl.js",
+    "to": "src/buildings/facade.glsl.ts",
+    "unresolvedTo": "../buildings/facade.glsl.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -8555,9 +8555,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/fly/poses.mjs",
-    "to": "src/people/body.mjs",
-    "unresolvedTo": "../people/body.mjs",
+    "from": "src/fly/poses.ts",
+    "to": "src/people/body.ts",
+    "unresolvedTo": "../people/body.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -8569,7 +8569,7 @@
   },
   {
     "type": "dependency",
-    "from": "src/fly/poses.mjs",
+    "from": "src/fly/poses.ts",
     "to": "src/people/pose.ts",
     "unresolvedTo": "../people/pose.ts",
     "dependencyTypes": [
@@ -8583,9 +8583,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/fly/stances.mjs",
-    "to": "src/people/body.mjs",
-    "unresolvedTo": "../people/body.mjs",
+    "from": "src/fly/stances.ts",
+    "to": "src/people/body.ts",
+    "unresolvedTo": "../people/body.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -8597,7 +8597,7 @@
   },
   {
     "type": "dependency",
-    "from": "src/fly/stances.mjs",
+    "from": "src/fly/stances.ts",
     "to": "src/people/pose.ts",
     "unresolvedTo": "../people/pose.ts",
     "dependencyTypes": [
@@ -8626,8 +8626,8 @@
   {
     "type": "dependency",
     "from": "src/furniture/forms.ts",
-    "to": "src/parts/maman.mjs",
-    "unresolvedTo": "../parts/maman.mjs",
+    "to": "src/parts/maman.ts",
+    "unresolvedTo": "../parts/maman.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -9080,9 +9080,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/games/paintball/bake.mjs",
-    "to": "src/people/bakes.mjs",
-    "unresolvedTo": "../../people/bakes.mjs",
+    "from": "src/games/paintball/bake.ts",
+    "to": "src/people/bakes.ts",
+    "unresolvedTo": "../../people/bakes.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -9094,9 +9094,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/games/paintball/bake.mjs",
-    "to": "src/people/body.mjs",
-    "unresolvedTo": "../../people/body.mjs",
+    "from": "src/games/paintball/bake.ts",
+    "to": "src/people/body.ts",
+    "unresolvedTo": "../../people/body.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -9432,9 +9432,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/games/zombies/bake.mjs",
-    "to": "src/people/bakes.mjs",
-    "unresolvedTo": "../../people/bakes.mjs",
+    "from": "src/games/zombies/bake.ts",
+    "to": "src/people/bakes.ts",
+    "unresolvedTo": "../../people/bakes.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -9446,9 +9446,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/games/zombies/bare.mjs",
-    "to": "src/people/body.mjs",
-    "unresolvedTo": "../../people/body.mjs",
+    "from": "src/games/zombies/bare.ts",
+    "to": "src/people/body.ts",
+    "unresolvedTo": "../../people/body.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -9460,9 +9460,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/games/zombies/bare.mjs",
-    "to": "src/people/source.mjs",
-    "unresolvedTo": "../../people/source.mjs",
+    "from": "src/games/zombies/bare.ts",
+    "to": "src/people/source.ts",
+    "unresolvedTo": "../../people/source.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -9658,9 +9658,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/games/zombies/guns.mjs",
-    "to": "src/people/source.mjs",
-    "unresolvedTo": "../../people/source.mjs",
+    "from": "src/games/zombies/guns-bake.ts",
+    "to": "src/people/source.ts",
+    "unresolvedTo": "../../people/source.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -9940,9 +9940,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/games/zombies/moves.mjs",
-    "to": "src/people/body.mjs",
-    "unresolvedTo": "../../people/body.mjs",
+    "from": "src/games/zombies/moves.ts",
+    "to": "src/people/body.ts",
+    "unresolvedTo": "../../people/body.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -9954,7 +9954,7 @@
   },
   {
     "type": "dependency",
-    "from": "src/games/zombies/moves.mjs",
+    "from": "src/games/zombies/moves.ts",
     "to": "src/people/mine.ts",
     "unresolvedTo": "../../people/mine.ts",
     "dependencyTypes": [
@@ -9968,7 +9968,7 @@
   },
   {
     "type": "dependency",
-    "from": "src/games/zombies/moves.mjs",
+    "from": "src/games/zombies/moves.ts",
     "to": "src/people/pose.ts",
     "unresolvedTo": "../../people/pose.ts",
     "dependencyTypes": [
@@ -10011,7 +10011,7 @@
   },
   {
     "type": "dependency",
-    "from": "src/games/zombies/onto.mjs",
+    "from": "src/games/zombies/onto.ts",
     "to": "src/people/pose.ts",
     "unresolvedTo": "../../people/pose.ts",
     "dependencyTypes": [
@@ -10096,9 +10096,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/games/zombies/recorded.mjs",
-    "to": "src/people/source.mjs",
-    "unresolvedTo": "../../people/source.mjs",
+    "from": "src/games/zombies/recorded.ts",
+    "to": "src/people/source.ts",
+    "unresolvedTo": "../../people/source.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -10377,9 +10377,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/games/zombies/undead.mjs",
-    "to": "src/people/bakes.mjs",
-    "unresolvedTo": "../../people/bakes.mjs",
+    "from": "src/games/zombies/undead-bake.ts",
+    "to": "src/people/bakes.ts",
+    "unresolvedTo": "../../people/bakes.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -10420,9 +10420,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/getup/bake.mjs",
-    "to": "src/games/zombies/onto.mjs",
-    "unresolvedTo": "../games/zombies/onto.mjs",
+    "from": "src/getup/bake.ts",
+    "to": "src/games/zombies/onto.ts",
+    "unresolvedTo": "../games/zombies/onto.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -10434,9 +10434,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/getup/bake.mjs",
-    "to": "src/games/zombies/recorded.mjs",
-    "unresolvedTo": "../games/zombies/recorded.mjs",
+    "from": "src/getup/bake.ts",
+    "to": "src/games/zombies/recorded.ts",
+    "unresolvedTo": "../games/zombies/recorded.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -10448,9 +10448,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/getup/bake.mjs",
-    "to": "src/people/body.mjs",
-    "unresolvedTo": "../people/body.mjs",
+    "from": "src/getup/bake.ts",
+    "to": "src/people/body.ts",
+    "unresolvedTo": "../people/body.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -10462,7 +10462,7 @@
   },
   {
     "type": "dependency",
-    "from": "src/getup/bake.mjs",
+    "from": "src/getup/bake.ts",
     "to": "src/people/pose.ts",
     "unresolvedTo": "../people/pose.ts",
     "dependencyTypes": [
@@ -10476,7 +10476,7 @@
   },
   {
     "type": "dependency",
-    "from": "src/getup/bake.mjs",
+    "from": "src/getup/bake.ts",
     "to": "src/people/stance.ts",
     "unresolvedTo": "../people/stance.ts",
     "dependencyTypes": [
@@ -11073,8 +11073,8 @@
   {
     "type": "dependency",
     "from": "src/houses/skin.ts",
-    "to": "src/buildings/facade.glsl.js",
-    "unresolvedTo": "../buildings/facade.glsl.js",
+    "to": "src/buildings/facade.glsl.ts",
+    "unresolvedTo": "../buildings/facade.glsl.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -11101,8 +11101,8 @@
   {
     "type": "dependency",
     "from": "src/houses/skin.ts",
-    "to": "src/design/rooms.glsl.js",
-    "unresolvedTo": "../design/rooms.glsl.js",
+    "to": "src/design/rooms.glsl.ts",
+    "unresolvedTo": "../design/rooms.glsl.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -12520,9 +12520,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/melee/bake.mjs",
-    "to": "src/people/body.mjs",
-    "unresolvedTo": "../people/body.mjs",
+    "from": "src/melee/bake.ts",
+    "to": "src/people/body.ts",
+    "unresolvedTo": "../people/body.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -12534,7 +12534,7 @@
   },
   {
     "type": "dependency",
-    "from": "src/melee/bake.mjs",
+    "from": "src/melee/bake.ts",
     "to": "src/people/mine.ts",
     "unresolvedTo": "../people/mine.ts",
     "dependencyTypes": [
@@ -12548,7 +12548,7 @@
   },
   {
     "type": "dependency",
-    "from": "src/melee/bake.mjs",
+    "from": "src/melee/bake.ts",
     "to": "src/people/pose.ts",
     "unresolvedTo": "../people/pose.ts",
     "dependencyTypes": [
@@ -12562,7 +12562,7 @@
   },
   {
     "type": "dependency",
-    "from": "src/melee/bake.mjs",
+    "from": "src/melee/bake.ts",
     "to": "src/people/swings.ts",
     "unresolvedTo": "../people/swings.ts",
     "dependencyTypes": [
@@ -12947,7 +12947,7 @@
   },
   {
     "type": "dependency",
-    "from": "src/neon/towers.mjs",
+    "from": "src/neon/towers.ts",
     "to": "src/parts/looks.json",
     "unresolvedTo": "../parts/looks.json",
     "dependencyTypes": [
@@ -13105,7 +13105,7 @@
   },
   {
     "type": "dependency",
-    "from": "src/old/drift.mjs",
+    "from": "src/old/drift.ts",
     "to": "src/design/polygon.ts",
     "unresolvedTo": "../design/polygon.ts",
     "dependencyTypes": [
@@ -14216,7 +14216,7 @@
   },
   {
     "type": "dependency",
-    "from": "src/packed/bake.mjs",
+    "from": "src/packed/bake.ts",
     "to": "src/green/pixels.ts",
     "unresolvedTo": "../green/pixels.ts",
     "dependencyTypes": [
@@ -14230,7 +14230,7 @@
   },
   {
     "type": "dependency",
-    "from": "src/packed/list.mjs",
+    "from": "src/packed/list.ts",
     "to": "src/green/kinds.ts",
     "unresolvedTo": "../green/kinds.ts",
     "dependencyTypes": [
@@ -14244,7 +14244,7 @@
   },
   {
     "type": "dependency",
-    "from": "src/packed/list.mjs",
+    "from": "src/packed/list.ts",
     "to": "src/stone/kinds.json",
     "unresolvedTo": "../stone/kinds.json",
     "dependencyTypes": [
@@ -14851,9 +14851,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/parade/marching.mjs",
-    "to": "src/people/body.mjs",
-    "unresolvedTo": "../people/body.mjs",
+    "from": "src/parade/marching.ts",
+    "to": "src/people/body.ts",
+    "unresolvedTo": "../people/body.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -14865,7 +14865,7 @@
   },
   {
     "type": "dependency",
-    "from": "src/parade/marching.mjs",
+    "from": "src/parade/marching.ts",
     "to": "src/people/pose.ts",
     "unresolvedTo": "../people/pose.ts",
     "dependencyTypes": [
@@ -14964,7 +14964,7 @@
   },
   {
     "type": "dependency",
-    "from": "src/parts/bridges.mjs",
+    "from": "src/parts/bridges.ts",
     "to": "src/old/quay.ts",
     "unresolvedTo": "../old/quay.ts",
     "dependencyTypes": [
@@ -14992,7 +14992,7 @@
   },
   {
     "type": "dependency",
-    "from": "src/parts/make.mjs",
+    "from": "src/parts/make.ts",
     "to": "src/houses/known.ts",
     "unresolvedTo": "../houses/known.ts",
     "dependencyTypes": [
@@ -15006,7 +15006,7 @@
   },
   {
     "type": "dependency",
-    "from": "src/parts/postoffice.mjs",
+    "from": "src/parts/postoffice.ts",
     "to": "src/old/quay.ts",
     "unresolvedTo": "../old/quay.ts",
     "dependencyTypes": [
@@ -15457,7 +15457,7 @@
   },
   {
     "type": "dependency",
-    "from": "src/people/horsecar.mjs",
+    "from": "src/people/horsecar.ts",
     "to": "src/old/trams.json",
     "unresolvedTo": "../old/trams.json",
     "dependencyTypes": [
@@ -15698,7 +15698,7 @@
   },
   {
     "type": "dependency",
-    "from": "src/people/tramcar.mjs",
+    "from": "src/people/tramcar.ts",
     "to": "src/old/tram.json",
     "unresolvedTo": "../old/tram.json",
     "dependencyTypes": [
@@ -15712,7 +15712,7 @@
   },
   {
     "type": "dependency",
-    "from": "src/people/tramcar.mjs",
+    "from": "src/people/tramcar.ts",
     "to": "src/old/trams.json",
     "unresolvedTo": "../old/trams.json",
     "dependencyTypes": [
@@ -15726,7 +15726,7 @@
   },
   {
     "type": "dependency",
-    "from": "src/people/works.mjs",
+    "from": "src/people/works.ts",
     "to": "src/loads/loads.json",
     "unresolvedTo": "../loads/loads.json",
     "dependencyTypes": [
@@ -15740,7 +15740,7 @@
   },
   {
     "type": "dependency",
-    "from": "src/people/works.mjs",
+    "from": "src/people/works.ts",
     "to": "src/street/works.json",
     "unresolvedTo": "../street/works.json",
     "dependencyTypes": [
@@ -15883,9 +15883,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/physics/skeleton.mjs",
-    "to": "src/people/body.mjs",
-    "unresolvedTo": "../people/body.mjs",
+    "from": "src/physics/skeleton.ts",
+    "to": "src/people/body.ts",
+    "unresolvedTo": "../people/body.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -15897,9 +15897,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/pistes/bake.mjs",
-    "to": "src/people/body.mjs",
-    "unresolvedTo": "../people/body.mjs",
+    "from": "src/pistes/bake.ts",
+    "to": "src/people/body.ts",
+    "unresolvedTo": "../people/body.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -15911,7 +15911,7 @@
   },
   {
     "type": "dependency",
-    "from": "src/pistes/bake.mjs",
+    "from": "src/pistes/bake.ts",
     "to": "src/people/pose.ts",
     "unresolvedTo": "../people/pose.ts",
     "dependencyTypes": [
@@ -15925,7 +15925,7 @@
   },
   {
     "type": "dependency",
-    "from": "src/pistes/feet.mjs",
+    "from": "src/pistes/feet.ts",
     "to": "src/people/bikes.json",
     "unresolvedTo": "../people/bikes.json",
     "dependencyTypes": [
@@ -15939,9 +15939,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/pistes/feet.mjs",
-    "to": "src/people/body.mjs",
-    "unresolvedTo": "../people/body.mjs",
+    "from": "src/pistes/feet.ts",
+    "to": "src/people/body.ts",
+    "unresolvedTo": "../people/body.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -15953,7 +15953,7 @@
   },
   {
     "type": "dependency",
-    "from": "src/pistes/feet.mjs",
+    "from": "src/pistes/feet.ts",
     "to": "src/people/moves.ts",
     "unresolvedTo": "../people/moves.ts",
     "dependencyTypes": [
@@ -16445,7 +16445,7 @@
   },
   {
     "type": "dependency",
-    "from": "src/placed/ribwall.mjs",
+    "from": "src/placed/ribwall.ts",
     "to": "src/events/ribs/face.ts",
     "unresolvedTo": "../events/ribs/face.ts",
     "dependencyTypes": [
@@ -16459,7 +16459,7 @@
   },
   {
     "type": "dependency",
-    "from": "src/placed/roofs.mjs",
+    "from": "src/placed/roofs.ts",
     "to": "src/design/field.ts",
     "unresolvedTo": "../design/field.ts",
     "dependencyTypes": [
@@ -16473,7 +16473,7 @@
   },
   {
     "type": "dependency",
-    "from": "src/placed/roofs.mjs",
+    "from": "src/placed/roofs.ts",
     "to": "src/design/roofplan.ts",
     "unresolvedTo": "../design/roofplan.ts",
     "dependencyTypes": [
@@ -16502,8 +16502,8 @@
   {
     "type": "dependency",
     "from": "src/placed/skin.ts",
-    "to": "src/buildings/facade.glsl.js",
-    "unresolvedTo": "../buildings/facade.glsl.js",
+    "to": "src/buildings/facade.glsl.ts",
+    "unresolvedTo": "../buildings/facade.glsl.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -16995,9 +16995,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/player/crouch.mjs",
-    "to": "src/games/zombies/onto.mjs",
-    "unresolvedTo": "../games/zombies/onto.mjs",
+    "from": "src/player/crouch-bake.ts",
+    "to": "src/games/zombies/onto.ts",
+    "unresolvedTo": "../games/zombies/onto.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -17009,9 +17009,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/player/crouch.mjs",
-    "to": "src/games/zombies/recorded.mjs",
-    "unresolvedTo": "../games/zombies/recorded.mjs",
+    "from": "src/player/crouch-bake.ts",
+    "to": "src/games/zombies/recorded.ts",
+    "unresolvedTo": "../games/zombies/recorded.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -17023,9 +17023,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/player/crouch.mjs",
-    "to": "src/people/body.mjs",
-    "unresolvedTo": "../people/body.mjs",
+    "from": "src/player/crouch-bake.ts",
+    "to": "src/people/body.ts",
+    "unresolvedTo": "../people/body.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -17037,7 +17037,7 @@
   },
   {
     "type": "dependency",
-    "from": "src/player/crouch.mjs",
+    "from": "src/player/crouch-bake.ts",
     "to": "src/people/mine.ts",
     "unresolvedTo": "../people/mine.ts",
     "dependencyTypes": [
@@ -17208,9 +17208,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/player/elder.mjs",
-    "to": "src/people/body.mjs",
-    "unresolvedTo": "../people/body.mjs",
+    "from": "src/player/elder.ts",
+    "to": "src/people/body.ts",
+    "unresolvedTo": "../people/body.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -17222,7 +17222,7 @@
   },
   {
     "type": "dependency",
-    "from": "src/player/elder.mjs",
+    "from": "src/player/elder.ts",
     "to": "src/people/elder.ts",
     "unresolvedTo": "../people/elder.ts",
     "dependencyTypes": [
@@ -17236,7 +17236,7 @@
   },
   {
     "type": "dependency",
-    "from": "src/player/elder.mjs",
+    "from": "src/player/elder.ts",
     "to": "src/people/mine.ts",
     "unresolvedTo": "../people/mine.ts",
     "dependencyTypes": [
@@ -17545,9 +17545,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/player/jumps.mjs",
-    "to": "src/games/zombies/onto.mjs",
-    "unresolvedTo": "../games/zombies/onto.mjs",
+    "from": "src/player/jumps.ts",
+    "to": "src/games/zombies/onto.ts",
+    "unresolvedTo": "../games/zombies/onto.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -17559,9 +17559,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/player/jumps.mjs",
-    "to": "src/games/zombies/recorded.mjs",
-    "unresolvedTo": "../games/zombies/recorded.mjs",
+    "from": "src/player/jumps.ts",
+    "to": "src/games/zombies/recorded.ts",
+    "unresolvedTo": "../games/zombies/recorded.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -17573,9 +17573,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/player/jumps.mjs",
-    "to": "src/people/body.mjs",
-    "unresolvedTo": "../people/body.mjs",
+    "from": "src/player/jumps.ts",
+    "to": "src/people/body.ts",
+    "unresolvedTo": "../people/body.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -17587,7 +17587,7 @@
   },
   {
     "type": "dependency",
-    "from": "src/player/jumps.mjs",
+    "from": "src/player/jumps.ts",
     "to": "src/people/mine.ts",
     "unresolvedTo": "../people/mine.ts",
     "dependencyTypes": [
@@ -17601,9 +17601,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/player/little.mjs",
-    "to": "src/people/body.mjs",
-    "unresolvedTo": "../people/body.mjs",
+    "from": "src/player/little.ts",
+    "to": "src/people/body.ts",
+    "unresolvedTo": "../people/body.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -17615,7 +17615,7 @@
   },
   {
     "type": "dependency",
-    "from": "src/player/little.mjs",
+    "from": "src/player/little.ts",
     "to": "src/people/little.ts",
     "unresolvedTo": "../people/little.ts",
     "dependencyTypes": [
@@ -17629,7 +17629,7 @@
   },
   {
     "type": "dependency",
-    "from": "src/player/little.mjs",
+    "from": "src/player/little.ts",
     "to": "src/people/mine.ts",
     "unresolvedTo": "../people/mine.ts",
     "dependencyTypes": [
@@ -17643,7 +17643,7 @@
   },
   {
     "type": "dependency",
-    "from": "src/player/little.mjs",
+    "from": "src/player/little.ts",
     "to": "src/people/tiny.ts",
     "unresolvedTo": "../people/tiny.ts",
     "dependencyTypes": [
@@ -18422,9 +18422,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/player/runs.mjs",
-    "to": "src/games/zombies/onto.mjs",
-    "unresolvedTo": "../games/zombies/onto.mjs",
+    "from": "src/player/runs.ts",
+    "to": "src/games/zombies/onto.ts",
+    "unresolvedTo": "../games/zombies/onto.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -18436,9 +18436,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/player/runs.mjs",
-    "to": "src/games/zombies/recorded.mjs",
-    "unresolvedTo": "../games/zombies/recorded.mjs",
+    "from": "src/player/runs.ts",
+    "to": "src/games/zombies/recorded.ts",
+    "unresolvedTo": "../games/zombies/recorded.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -18450,9 +18450,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/player/runs.mjs",
-    "to": "src/people/body.mjs",
-    "unresolvedTo": "../people/body.mjs",
+    "from": "src/player/runs.ts",
+    "to": "src/people/body.ts",
+    "unresolvedTo": "../people/body.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -18464,7 +18464,7 @@
   },
   {
     "type": "dependency",
-    "from": "src/player/runs.mjs",
+    "from": "src/player/runs.ts",
     "to": "src/people/mine.ts",
     "unresolvedTo": "../people/mine.ts",
     "dependencyTypes": [
@@ -19029,9 +19029,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/rides/bake-motorcycle.mjs",
-    "to": "src/people/body.mjs",
-    "unresolvedTo": "../people/body.mjs",
+    "from": "src/rides/bake-motorcycle.ts",
+    "to": "src/people/body.ts",
+    "unresolvedTo": "../people/body.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -19043,7 +19043,7 @@
   },
   {
     "type": "dependency",
-    "from": "src/rides/bake-motorcycle.mjs",
+    "from": "src/rides/bake-motorcycle.ts",
     "to": "src/people/pose.ts",
     "unresolvedTo": "../people/pose.ts",
     "dependencyTypes": [
@@ -19057,9 +19057,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/rides/bake-parked.mjs",
-    "to": "src/people/shapes.mjs",
-    "unresolvedTo": "../people/shapes.mjs",
+    "from": "src/rides/bake-parked.ts",
+    "to": "src/people/shapes.ts",
+    "unresolvedTo": "../people/shapes.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -19071,9 +19071,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/rides/bake-parked.mjs",
-    "to": "src/people/source.mjs",
-    "unresolvedTo": "../people/source.mjs",
+    "from": "src/rides/bake-parked.ts",
+    "to": "src/people/source.ts",
+    "unresolvedTo": "../people/source.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -23877,9 +23877,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/taking/bake-dives.mjs",
-    "to": "src/people/bakes.mjs",
-    "unresolvedTo": "../people/bakes.mjs",
+    "from": "src/taking/bake-dives.ts",
+    "to": "src/people/bakes.ts",
+    "unresolvedTo": "../people/bakes.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -23891,9 +23891,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/taking/bake.mjs",
-    "to": "src/people/bakes.mjs",
-    "unresolvedTo": "../people/bakes.mjs",
+    "from": "src/taking/bake.ts",
+    "to": "src/people/bakes.ts",
+    "unresolvedTo": "../people/bakes.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -28719,9 +28719,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/tricks/claps.mjs",
-    "to": "src/games/zombies/onto.mjs",
-    "unresolvedTo": "../games/zombies/onto.mjs",
+    "from": "src/tricks/claps.ts",
+    "to": "src/games/zombies/onto.ts",
+    "unresolvedTo": "../games/zombies/onto.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -28733,9 +28733,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/tricks/claps.mjs",
-    "to": "src/games/zombies/recorded.mjs",
-    "unresolvedTo": "../games/zombies/recorded.mjs",
+    "from": "src/tricks/claps.ts",
+    "to": "src/games/zombies/recorded.ts",
+    "unresolvedTo": "../games/zombies/recorded.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -28747,9 +28747,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/tricks/claps.mjs",
-    "to": "src/people/bakes.mjs",
-    "unresolvedTo": "../people/bakes.mjs",
+    "from": "src/tricks/claps.ts",
+    "to": "src/people/bakes.ts",
+    "unresolvedTo": "../people/bakes.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -29002,9 +29002,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/water/bake-paddling.mjs",
-    "to": "src/people/body.mjs",
-    "unresolvedTo": "../people/body.mjs",
+    "from": "src/water/bake-paddling.ts",
+    "to": "src/people/body.ts",
+    "unresolvedTo": "../people/body.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -29016,9 +29016,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/water/bake-paddling.mjs",
-    "to": "src/people/lesson.mjs",
-    "unresolvedTo": "../people/lesson.mjs",
+    "from": "src/water/bake-paddling.ts",
+    "to": "src/people/lesson.ts",
+    "unresolvedTo": "../people/lesson.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -29030,7 +29030,7 @@
   },
   {
     "type": "dependency",
-    "from": "src/water/bake-paddling.mjs",
+    "from": "src/water/bake-paddling.ts",
     "to": "src/people/pose.ts",
     "unresolvedTo": "../people/pose.ts",
     "dependencyTypes": [
@@ -29342,7 +29342,7 @@
   },
   {
     "type": "dependency",
-    "from": "src/water/paddling.mjs",
+    "from": "src/water/paddling.ts",
     "to": "src/people/pose.ts",
     "unresolvedTo": "../people/pose.ts",
     "dependencyTypes": [
@@ -30879,8 +30879,8 @@
   {
     "type": "dependency",
     "from": "src/winter/snowfall.ts",
-    "to": "src/buildings/facade.glsl.js",
-    "unresolvedTo": "../buildings/facade.glsl.js",
+    "to": "src/buildings/facade.glsl.ts",
+    "unresolvedTo": "../buildings/facade.glsl.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -30893,8 +30893,8 @@
   {
     "type": "dependency",
     "from": "src/winter/warmth.ts",
-    "to": "src/buildings/facade.glsl.js",
-    "unresolvedTo": "../buildings/facade.glsl.js",
+    "to": "src/buildings/facade.glsl.ts",
+    "unresolvedTo": "../buildings/facade.glsl.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -31133,9 +31133,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/you/bake-arms.mjs",
-    "to": "src/games/zombies/bare.mjs",
-    "unresolvedTo": "../games/zombies/bare.mjs",
+    "from": "src/you/bake-arms.ts",
+    "to": "src/games/zombies/bare.ts",
+    "unresolvedTo": "../games/zombies/bare.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -31147,7 +31147,7 @@
   },
   {
     "type": "dependency",
-    "from": "src/you/bake-attire.mjs",
+    "from": "src/you/bake-attire.ts",
     "to": "src/green/pixels.ts",
     "unresolvedTo": "../green/pixels.ts",
     "dependencyTypes": [
@@ -31161,7 +31161,7 @@
   },
   {
     "type": "dependency",
-    "from": "src/you/bake-attire.mjs",
+    "from": "src/you/bake-attire.ts",
     "to": "src/people/attire.json",
     "unresolvedTo": "../people/attire.json",
     "dependencyTypes": [
@@ -31175,9 +31175,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/you/bake-attire.mjs",
-    "to": "src/people/coats.mjs",
-    "unresolvedTo": "../people/coats.mjs",
+    "from": "src/you/bake-attire.ts",
+    "to": "src/people/coats.ts",
+    "unresolvedTo": "../people/coats.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -31189,9 +31189,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/you/bake-attire.mjs",
-    "to": "src/people/source.mjs",
-    "unresolvedTo": "../people/source.mjs",
+    "from": "src/you/bake-attire.ts",
+    "to": "src/people/source.ts",
+    "unresolvedTo": "../people/source.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -31203,9 +31203,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/you/bake-fingers.mjs",
-    "to": "src/games/zombies/bare.mjs",
-    "unresolvedTo": "../games/zombies/bare.mjs",
+    "from": "src/you/bake-fingers.ts",
+    "to": "src/games/zombies/bare.ts",
+    "unresolvedTo": "../games/zombies/bare.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -31217,7 +31217,7 @@
   },
   {
     "type": "dependency",
-    "from": "src/you/bake-fingers.mjs",
+    "from": "src/you/bake-fingers.ts",
     "to": "src/people/mine.ts",
     "unresolvedTo": "../people/mine.ts",
     "dependencyTypes": [
@@ -31231,9 +31231,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/you/bake-frame.mjs",
-    "to": "src/people/body.mjs",
-    "unresolvedTo": "../people/body.mjs",
+    "from": "src/you/bake-frame.ts",
+    "to": "src/people/body.ts",
+    "unresolvedTo": "../people/body.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -31245,7 +31245,7 @@
   },
   {
     "type": "dependency",
-    "from": "src/you/bake-frame.mjs",
+    "from": "src/you/bake-frame.ts",
     "to": "src/people/mine.ts",
     "unresolvedTo": "../people/mine.ts",
     "dependencyTypes": [
@@ -31259,9 +31259,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/you/bake-parts.mjs",
-    "to": "src/people/body.mjs",
-    "unresolvedTo": "../people/body.mjs",
+    "from": "src/you/bake-parts.ts",
+    "to": "src/people/body.ts",
+    "unresolvedTo": "../people/body.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -31301,7 +31301,7 @@
   },
   {
     "type": "dependency",
-    "from": "src/you/drapes.mjs",
+    "from": "src/you/drapes.ts",
     "to": "src/people/period.ts",
     "unresolvedTo": "../people/period.ts",
     "dependencyTypes": [
@@ -31315,7 +31315,7 @@
   },
   {
     "type": "dependency",
-    "from": "src/you/drapes.mjs",
+    "from": "src/you/drapes.ts",
     "to": "src/people/tailor.ts",
     "unresolvedTo": "../people/tailor.ts",
     "dependencyTypes": [
@@ -31343,9 +31343,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/you/hails.mjs",
-    "to": "src/games/zombies/onto.mjs",
-    "unresolvedTo": "../games/zombies/onto.mjs",
+    "from": "src/you/hails.ts",
+    "to": "src/games/zombies/onto.ts",
+    "unresolvedTo": "../games/zombies/onto.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -31357,9 +31357,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/you/hails.mjs",
-    "to": "src/games/zombies/recorded.mjs",
-    "unresolvedTo": "../games/zombies/recorded.mjs",
+    "from": "src/you/hails.ts",
+    "to": "src/games/zombies/recorded.ts",
+    "unresolvedTo": "../games/zombies/recorded.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -31371,9 +31371,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/you/hails.mjs",
-    "to": "src/people/bakes.mjs",
-    "unresolvedTo": "../people/bakes.mjs",
+    "from": "src/you/hails.ts",
+    "to": "src/people/bakes.ts",
+    "unresolvedTo": "../people/bakes.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -31765,9 +31765,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/you/packed.mjs",
-    "to": "src/people/source.mjs",
-    "unresolvedTo": "../people/source.mjs",
+    "from": "src/you/packed.ts",
+    "to": "src/people/source.ts",
+    "unresolvedTo": "../people/source.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -31949,7 +31949,7 @@
   },
   {
     "type": "dependency",
-    "from": "src/you/sewn.mjs",
+    "from": "src/you/sewn.ts",
     "to": "src/people/tailor.ts",
     "unresolvedTo": "../people/tailor.ts",
     "dependencyTypes": [

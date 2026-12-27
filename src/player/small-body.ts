@@ -1,7 +1,7 @@
 import { type Croucher, croucher, type Sheet } from "./croucher.ts";
 import type { Jumped, Moved } from "./jumper.ts";
 
-/** What little.mjs wrote: sitting on the ground, and walking by the hand. */
+/** What little.ts wrote: sitting on the ground, and walking by the hand. */
 type Table = Omit<Sheet, "acts"> & Record<"sits" | "led", Sheet["acts"]>;
 /** And what it wrote for a toddler. */
 type Tiny = Omit<Sheet, "acts"> & Record<"walks" | "runs" | "led" | "holds" | "giggles" | "ah" | "choo", Sheet["acts"]>;

@@ -26,7 +26,7 @@ US-only security is a simplified bollard row on Sussex with ground checks, rende
 
 ## Art and rendering
 
-`node src/embassies/atlas.mjs` builds `public/embassy-flags.webp` (1024 x 480) with the existing sharp library. Committed flag-icons v7.5.0 SVGs and MIT licence permit offline image rebuilding; the script fetches missing sources and fetches a missing licence. Source: https://github.com/lipis/flag-icons/tree/v7.5.0 . Original artwork remains in `flags/`; the browser uses only the atlas.
+`node src/embassies/atlas.ts` builds `public/embassy-flags.webp` (1024 x 480) with the existing sharp library. Committed flag-icons v7.5.0 SVGs and MIT licence permit offline image rebuilding; the script fetches missing sources and fetches a missing licence. Source: https://github.com/lipis/flag-icons/tree/v7.5.0 . Original artwork remains in `flags/`; the browser uses only the atlas.
 
 One pole InstancedMesh and one cloth InstancedMesh, no shadow passes, double-sided single-pass cloth: two flag draw calls. Bollards add a separate instanced call. Vertex shader waves are anchored to the hoist. Visibility is limited to 400 m and styles today/cyberpunk. Configuration and rendering data are validated with zod. Pure placement and style rules live beside player-facing node tests.
 

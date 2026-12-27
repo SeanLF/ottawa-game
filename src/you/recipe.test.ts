@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { BufferAttribute, BufferGeometry, DoubleSide, Ray, Vector3 } from "three";
 import { MeshBVH } from "three-mesh-bvh";
-import { io } from "../people/source.mjs";
+import { io } from "../people/source.ts";
 import { olden, rowOf, WORN } from "../people/clothes.ts";
 import rides from "../player/rides.json" with { type: "json" };
 import { COSTUMES } from "./costumes.ts";

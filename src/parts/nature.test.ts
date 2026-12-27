@@ -3,9 +3,9 @@ import { test } from "node:test";
 import { placed, type Blueprint } from "../inside/blueprint.ts";
 import hall from "../inside/halls/nature.json" with { type: "json" };
 import place from "./nature.json" with { type: "json" };
-import { frameOf } from "./classic.mjs";
-import { nature, queens } from "./nature.mjs";
-import { sheet } from "./sheet.mjs";
+import { frameOf } from "./classic.ts";
+import { nature, queens } from "./nature.ts";
+import { sheet } from "./sheet.ts";
 
 const drawn = (fine: boolean) => {
   const s = sheet(place.middle[0], place.middle[1]);

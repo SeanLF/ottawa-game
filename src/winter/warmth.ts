@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { uni } from "../core/core";
-import { shared } from "../buildings/facade.glsl.js";
+import { shared } from "../buildings/facade.glsl.ts";
 import { warm } from "./slush";
 import rules from "./winter.json";
 

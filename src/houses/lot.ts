@@ -4,7 +4,7 @@ import type { Stack } from "../old/stock.ts";
 import { codeOf, tradeOf } from "../old/trades.ts";
 import type { Row } from "./shape.ts";
 
-/** Added to the kind of a wall where nothing is sold, for facade.glsl.js: with a low ground floor, or with one as high as the shops beside it. */
+/** Added to the kind of a wall where nothing is sold, for facade.glsl.ts: with a low ground floor, or with one as high as the shops beside it. */
 const LOW_HOME = 0.15,
   HIGH_HOME = 0.35;
 /** What the city data says about a house: its kind as /kinds numbers it, its height, the ground it covers and its middle. */
@@ -49,7 +49,7 @@ export const lotsOf = (own: readonly number[], walls: Float32Array, kinds: Recor
 };
 
 export type Shop = Parameters<typeof stretches>[1][number];
-/** A stretch of a wall with one shop, or one office, behind it. `code` is the room as rooms.glsl.js numbers it. */
+/** A stretch of a wall with one shop, or one office, behind it. `code` is the room as rooms.glsl.ts numbers it. */
 export interface Room {
   from: number;
   to: number;

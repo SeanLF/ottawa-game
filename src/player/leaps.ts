@@ -1,4 +1,4 @@
-/** What was recorded, see jumps.mjs: pushing off, knees up and opening again; the stride of a running jump; a long fall; the landing. */
+/** What was recorded, see jumps.ts: pushing off, knees up and opening again; the stride of a running jump; a long fall; the landing. */
 export type Take = "hop" | "stride" | "fall" | "land";
 /** He is off the ground on his own feet. `up` in m/s, `over` in metres above whatever is below; `jumped` when he did not simply step over an edge. */
 export interface Air {

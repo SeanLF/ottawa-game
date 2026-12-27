@@ -23,7 +23,7 @@ void goes(inout vec3 p, inout vec3 n) {
   for (int e = 0; e < 2; e++) { vec3 d = p - uBalls[e].xyz; float l = length(d); if (l < uBalls[e].w * 1.02) p = uBalls[e].xyz + d * (uBalls[e].w * 1.02 / l); }
   n = normalize(n);
 }
-/** Under a hat hair and brow are pressed in, as people/coats.mjs does with the old skin. */
+/** Under a hat hair and brow are pressed in, as people/coats.ts does with the old skin. */
 vec3 pressed(vec3 p, vec3 mid) {
   vec3 q = (p - mid) / uBrow.xyz; float z = clamp(q.z, -1.0, 1.0), low = uBrow.w < 0.5 ? 0.02 - 0.92 * (0.5 - z * 0.5) : uBrow.w < 1.5 ? 0.06 : uBrow.w > 2.5 ? 0.2 - 0.62 * (0.5 - z * 0.5) : z > 0.0 ? 1.3 * pow(z, 1.4) - 0.6 : 0.3 * z - 0.6, out1 = length(q / vec3(1.06, 1.19, 1.04));
   return q.y > low - 0.18 && out1 > 0.97 ? mid + (p - mid) * (0.97 / out1) : p;

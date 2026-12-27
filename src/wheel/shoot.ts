@@ -530,7 +530,7 @@ const strip = async (
   }
   renderer.setScissorTest(false);
 };
-/** The sheet that the maker paints for these choices, for people of the crowd: see src/you/bake-attire.mjs. */
+/** The sheet that the maker paints for these choices, for people of the crowd: see src/you/bake-attire.ts. */
 const sheet = async (who: Partial<Recipe>): Promise<void> => {
   const { map } = await lookOf(settled({ ...ready(who.face ?? choices.faces.woman[0]), ...who })),
     { width, height } = map.image as { width: number; height: number };

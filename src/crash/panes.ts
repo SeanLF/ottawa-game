@@ -89,14 +89,14 @@ export interface Hole {
 }
 const { floor, max, min, fround } = Math,
   fract = (v: number): number => v - floor(v);
-/** hash2 of src/buildings/facade.glsl.js, close enough for a door. */
+/** hash2 of src/buildings/facade.glsl.ts, close enough for a door. */
 const toss = (x: number, y: number): number => {
   const p = [x, y, x].map((v) => fract(fround(v * 0.1031))),
     d = p[0] * (p[1] + 33.33) + p[1] * (p[2] + 33.33) + p[2] * (p[0] + 33.33),
     [a, b, c] = p.map((v) => v + d);
   return fract((a + b) * c);
 };
-/** The window of a plain wall at a place on it, `u` along and `v` over the base. `today` in src/buildings/facade.glsl.js draws them by the same rule. Null on the wall, at the wooden doors of homes, and in the upper storeys whose windows only the shader can know, because their numbers come out of the sine of the graphics card. */
+/** The window of a plain wall at a place on it, `u` along and `v` over the base. `today` in src/buildings/facade.glsl.ts draws them by the same rule. Null on the wall, at the wooden doors of homes, and in the upper storeys whose windows only the shader can know, because their numbers come out of the sine of the graphics card. */
 export const plainPane = ({ long, top, foot, part, seed, kind }: Plain, u: number, v: number): Hole | null => {
   const home = kind === 1,
     campus = kind > 6,

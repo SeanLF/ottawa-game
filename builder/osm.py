@@ -69,7 +69,7 @@ def streets2():
         k = HERE / f"cache/tmp_{os.getpid()}.net"
         with x.open("w") as f:
             f.writelines(xml([w for w in ways.values() if drivable(w["tags"])], nodes))
-        subprocess.run(["node", "net/run.mjs", x, k], cwd=HERE, check=True, stderr=subprocess.DEVNULL, timeout=100)
+        subprocess.run(["node", "net/run.ts", x, k], cwd=HERE, check=True, stderr=subprocess.DEVNULL, timeout=100)
         os.replace(k, out)
         x.unlink()
     return json.loads(out.read_text())

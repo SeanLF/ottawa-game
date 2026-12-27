@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { patch } from "../core/core";
-import { sky } from "../buildings/facade.glsl.js";
+import { sky } from "../buildings/facade.glsl.ts";
 import type { Broken } from "./panes.ts";
 import { shatters } from "./panes.glsl.ts";
 import { windows } from "./rule.ts";

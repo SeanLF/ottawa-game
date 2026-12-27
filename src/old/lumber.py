@@ -2,7 +2,7 @@
 Lays out the lumber of about 1893 round the Chaudiere Falls and writes lumber.json: piles of boards in rows with lanes and light rails between them, log booms with the logs they hold, and timber rafts.
 The yards are drawn by hand after 'Lumber piling grounds, Ottawa' (Notman Studio, about 1875) and 'Hull, Quebec from Ottawa' (H. J. Woodside, 1896), both public domain, inside the open ground of limits.json. A pile stands only on level ground without water, streets, paths, trunks, mills or buildings that stayed.
 Run it in the folder of the lane: python3 src/old/lumber.py <grow> <osm.json> <mills.json> [plan.png]
-  osm.json: [id, tags, points in metres of the page] of the streets round the falls. mills.json: SAWMILLS of src/parts/sawmill.mjs.
+  osm.json: [id, tags, points in metres of the page] of the streets round the falls. mills.json: SAWMILLS of src/parts/sawmill.ts.
 """
 
 import base64

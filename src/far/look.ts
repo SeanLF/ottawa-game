@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { patch } from "../core/core";
-import { facade } from "../buildings/facade.glsl.js";
+import { facade } from "../buildings/facade.glsl.ts";
 import { FIELDS, PLOTS } from "../old/fields";
 import { TOWN } from "../old/limits";
 import { EARTH, FARLAND, FARWALL } from "../old/shader";

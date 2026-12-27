@@ -1,4 +1,4 @@
-"""The shape of Thunderhead (Public City Architecture with Albert McLeod, Shawna Dempsey and Lorri Millan, 2026): a white column, 11 m high, with a cloud cut out of it, after the photos 4476 to 4495 on Wikimedia Commons (CC0). Writes thunderhead.json for make.mjs: points, triangles and the number of the outer ones. usage: uv run --with manifold3d==3.2.1 --with numpy python thunderhead.py"""
+"""The shape of Thunderhead (Public City Architecture with Albert McLeod, Shawna Dempsey and Lorri Millan, 2026): a white column, 11 m high, with a cloud cut out of it, after the photos 4476 to 4495 on Wikimedia Commons (CC0). Writes thunderhead.json for make.ts: points, triangles and the number of the outer ones. usage: uv run --with manifold3d==3.2.1 --with numpy python thunderhead.py"""
 
 import json
 import math

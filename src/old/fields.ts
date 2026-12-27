@@ -25,7 +25,7 @@ const { along, pair: PAIR, split, wide, every, half, bush, kinds } = fields,
   AXES = [C * X0 + S * Y0, C * Y0 - S * X0];
 const part = (v: number): number => v - Math.floor(v),
   crops = (["pasture", "hay", "oats", "earth"] as const).map((name): [Crop, number] => [name, kinds[name]]);
-/** hash2 and noise2 of src/buildings/facade.glsl.js, near enough that both sides come to the same bush. */
+/** hash2 and noise2 of src/buildings/facade.glsl.ts, near enough that both sides come to the same bush. */
 const hash2 = (x: number, y: number): number => {
   const a = part(x * 0.1031),
     b = part(y * 0.1031),

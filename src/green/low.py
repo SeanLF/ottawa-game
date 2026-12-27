@@ -102,7 +102,7 @@ with sync_playwright() as p:
         for kind in picked or g.evaluate("() => ALL"):
             d = g.evaluate("(k) => bake(k)", kind)
             (raw / f"{kind}.glb").write_bytes(base64.b64decode(d["glb"]))
-            subprocess.run(["node", here / "pack.mjs", raw / f"{kind}.glb", out / f"{kind}.glb"], check=True)
+            subprocess.run(["node", here / "pack.ts", raw / f"{kind}.glb", out / f"{kind}.glb"], check=True)
             for name in () if kind in ("turf", "core") else ("page", "cards"):
                 for part, data in zip(("colour", "bare"), d[name]):
                     (raw / f"{kind}-{name}-{part}.png").write_bytes(base64.b64decode(data))

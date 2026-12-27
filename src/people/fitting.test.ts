@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { bent, fitted } from "./fitting.mjs";
-import { SHAPES } from "./ict.mjs";
+import { bent, fitted } from "./fitting.ts";
+import { SHAPES } from "./ict.ts";
 
 const any = (n: number, seed: number): number[] =>
   Array.from({ length: n }, (_, k) => {

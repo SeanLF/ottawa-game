@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { facade } from "./facade.glsl.js";
+import { facade } from "./facade.glsl.ts";
 import type { Block } from "../city/block";
 import { CELL, lift, mesh, patch, rise } from "../core/core";
 

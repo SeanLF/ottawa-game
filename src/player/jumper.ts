@@ -2,7 +2,7 @@ import { DataUtils, Matrix4, Quaternion, Vector3 } from "three";
 import type { Act } from "./figure";
 import { type Air, type Drawn, joined, type Leap, next, pictures, share, sinks, type Take } from "./leaps.ts";
 
-/** What jumps.mjs wrote: a row holds the turns of all bones as seen from the ground, and where his hips are. */
+/** What jumps.ts wrote: a row holds the turns of all bones as seen from the ground, and where his hips are. */
 export interface Jumps {
   wide: number;
   acts: Record<Take, [first: number, count: number]>;

@@ -132,7 +132,7 @@ def makers(port, name, secs=20):
         profile = c.send("HeapProfiler.stopSampling")["profile"]
         print(
             subprocess.run(
-                ["node", HERE / "makers.mjs"],
+                ["node", HERE / "makers.ts"],
                 input=json.dumps({"profile": profile, "minutes": secs / 60}),
                 capture_output=True,
                 text=True,

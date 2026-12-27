@@ -15,7 +15,7 @@ WAYS = (
     ("a reload that is stopped", "slow", "location.reload(); setTimeout(() => window.stop(), 300)"),
     ("a reload with the pointer locked", "ok", "document.body.requestPointerLock?.()"),
 )
-server = subprocess.Popen(["node", "--no-warnings", "checks/reload.mjs"], stdout=subprocess.PIPE, text=True)
+server = subprocess.Popen(["node", "--no-warnings", "checks/reload.ts"], stdout=subprocess.PIPE, text=True)
 base = f"http://127.0.0.1:{server.stdout.readline().strip()}"
 bad = 0
 get = lambda path: urllib.request.urlopen(base + path).read().decode()

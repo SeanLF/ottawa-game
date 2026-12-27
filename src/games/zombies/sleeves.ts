@@ -11,7 +11,7 @@ import { skies } from "../../sky/skies";
 import { world } from "../../core/world";
 import { along, ring } from "./cloth.ts";
 
-/** Where the limbs lie in the model of his arms, in metres; the left ones, the right are their mirror. The joints are those of the bones clavicle, upperarm, lowerarm and hand of each side, see moves.mjs. */
+/** Where the limbs lie in the model of his arms, in metres; the left ones, the right are their mirror. The joints are those of the bones clavicle, upperarm, lowerarm and hand of each side, see moves.ts. */
 export const WRIST = [0.575, 1.055, 0.076] as const;
 const SHOULDER = [0.215, 1.378, 0.012] as const,
   ELBOW = [0.418, 1.22, -0.04] as const,

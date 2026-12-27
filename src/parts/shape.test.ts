@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { edges, topAt, wallsOf } from "./shape.mjs";
+import { edges, topAt, wallsOf } from "./shape.ts";
 
 type Point = [number, number, number];
 const box = (x0: number, y0: number, x1: number, y1: number, high: number, more = {}) => {

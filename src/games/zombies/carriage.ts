@@ -4,7 +4,7 @@ import type { Jumped } from "../../player/jumper.ts";
 import { eased, type Shot } from "./stance.ts";
 
 export type Name = "aim" | "steps" | "low" | "draw" | "shoot" | "reload" | "rest";
-/** What moves.mjs wrote: a row holds the turns of all bones, where the hips are, and where the left hand is on the gun. */
+/** What moves.ts wrote: a row holds the turns of all bones, where the hips are, and where the left hand is on the gun. */
 export interface Sheet {
   fps: number;
   wide: number;

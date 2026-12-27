@@ -14,7 +14,7 @@ module.exports = {
       from: { path: "^src/([^/]+)/", pathNot: "[.]test[.]tsx?$" },
       to: {
         path: "^src/[^/]+/",
-        pathNot: ["^src/$1/", "^src/(contracts|core|draw)/", "^src/[^/]+/index[.](ts|tsx|mjs)$"],
+        pathNot: ["^src/$1/", "^src/(contracts|core|draw)/", "^src/[^/]+/index[.]tsx?$"],
       },
     },
     {

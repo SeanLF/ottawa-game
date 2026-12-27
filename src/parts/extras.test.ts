@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import buildings from "./buildings.json" with { type: "json" };
-import { doors, dormers, eaves, lined, recess, traced } from "./extras.mjs";
+import { doors, dormers, eaves, lined, recess, traced } from "./extras.ts";
 
 const slope = (high: number) => ({
   ring: [

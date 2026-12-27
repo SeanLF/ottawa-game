@@ -1,6 +1,6 @@
 import rules from "./rules.json" with { type: "json" };
 
-/** Outside steps of a landmark as src/steps/find.mjs writes them: in cells of rules.cell metres from the corner `at`, turned by so many degrees. */
+/** Outside steps of a landmark as src/steps/find.ts writes them: in cells of rules.cell metres from the corner `at`, turned by so many degrees. */
 export interface Row {
   name: string;
   file: string;

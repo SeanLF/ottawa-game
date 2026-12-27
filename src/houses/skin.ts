@@ -1,8 +1,8 @@
 import * as THREE from "three";
 import { patch } from "../core/core";
 import { shatters } from "../crash/panes.glsl";
-import { rooms } from "../design/rooms.glsl.js";
-import { sky } from "../buildings/facade.glsl.js";
+import { rooms } from "../design/rooms.glsl.ts";
+import { sky } from "../buildings/facade.glsl.ts";
 import { solid } from "../parts/skin";
 
 /** In Solarpunk the house sinks away while the timber house of the same place grows. home: its middle and its base. */

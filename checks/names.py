@@ -80,7 +80,7 @@ def post(path, body=None, origin=None):
 try:
     run("node", "--no-warnings", "src/shell/door.ts", home, home + "/models", str(DOOR)).stdout.readline()
     port = (
-        run("node", "checks/names.mjs", sys.argv[1] if len(sys.argv) > 1 else "dist", str(DOOR))
+        run("node", "checks/names.ts", sys.argv[1] if len(sys.argv) > 1 else "dist", str(DOOR))
         .stdout.readline()
         .strip()
     )

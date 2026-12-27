@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { buttresses, greatWindow, portico, stands, tower } from "./old.mjs";
-import { sheet } from "./sheet.mjs";
+import { buttresses, greatWindow, portico, stands, tower } from "./old.ts";
+import { sheet } from "./sheet.ts";
 import styles from "./styles.json" with { type: "json" };
 
 const kit = {

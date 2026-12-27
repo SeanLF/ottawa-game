@@ -194,7 +194,7 @@ const brush = (): ReturnType<typeof painter> => {
 };
 let hand: ReturnType<typeof painter> | null = null,
   painted = "";
-/** How the knitted hat, the bonnet and the other hats of the 1890s sit, as in people/coats.mjs. */
+/** How the knitted hat, the bonnet and the other hats of the 1890s sit, as in people/coats.ts. */
 const RIMS: Record<string, Coat["rim"]> = {
   knit: (z) => 0.02 - 0.92 * (0.5 - z / 2),
   bonnet: bonnetRim,

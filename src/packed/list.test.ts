@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { globSync, readFileSync } from "node:fs";
 import { test } from "node:test";
-import { LIST } from "./list.mjs";
+import { LIST } from "./list.ts";
 
 test("every packed picture that the page asks for by name is on the list, once, with its colours read as they were packed", () => {
   const rows = new Map(LIST.map((row) => [row.id, row.colour])),

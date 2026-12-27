@@ -3,9 +3,9 @@ import { test } from "node:test";
 import events from "../events.json" with { type: "json" };
 import laid from "../laid.json" with { type: "json" };
 import { CARVER, swung } from "./carver.ts";
-import { carvings } from "./carvings.mjs";
+import { carvings } from "./carvings.ts";
 import { isCarved, plinthOf } from "./plinths.ts";
-import { whole } from "./solid.mjs";
+import { whole } from "./solid.ts";
 
 const named = (events as { pieces: { model?: string }[] }[])
   .flatMap((e) => e.pieces)

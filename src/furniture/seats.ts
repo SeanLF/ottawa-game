@@ -5,7 +5,7 @@ import type { Group } from "./stage";
 type Spots = Record<string, [x: number, y: number, z: number, face: number][]>;
 const LIST = "/models/kit/seats-3.json",
   NEAR = 4;
-/** The seats of everything that stands in the streets, as `src/seats/bake.mjs` read them from the shapes. */
+/** The seats of everything that stands in the streets, as `src/seats/bake.ts` read them from the shapes. */
 export const benched = (
   groups: (x: number, y: number) => readonly Group[],
   there: (g: Pick<Group, "city" | "months">, x: number, y: number) => boolean,

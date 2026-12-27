@@ -13,7 +13,6 @@
     "@json-render/react": "^0.24.0",
     "@json-render/shadcn": "^0.24.0",
     "@matthewjacobson/str8": "^0.5.0",
-    "@modelcontextprotocol/server": "^2.4.0",
     "@types/three": "^0.187.0",
     "class-variance-authority": "0.7.1",
     "cmdk": "^1.1.1",

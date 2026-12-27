@@ -74,7 +74,7 @@ export const unpack = async (url: string, look: Partial<THREE.Texture> = {}): Pr
     rest = window.setTimeout(leave, REST);
   }
 };
-/** A picture of list.mjs. Everybody who asks for the same one gets the same one. */
+/** A picture of list.ts. Everybody who asks for the same one gets the same one. */
 export const packed = <T extends THREE.Texture = THREE.Texture>(
   id: string,
   colour: boolean,

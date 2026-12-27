@@ -1,9 +1,9 @@
-import { uFront } from "../draw/wave.glsl.js";
+import { uFront } from "../draw/wave.glsl.ts";
 import * as THREE from "three";
 import { spare, tablet } from "../detail/settings";
 import { type Pixels, pixels } from "../draw/pixels";
 import { windows } from "../crash/rule.ts";
-import { era, shared } from "../buildings/facade.glsl.js";
+import { era, shared } from "../buildings/facade.glsl.ts";
 import { nearby, uNear } from "../draw/nearby";
 import { install, uGarden, uLit, uNight, uSeason, uShut, uWet } from "../winter/season";
 import { install as neon, neons } from "../neon/shader";

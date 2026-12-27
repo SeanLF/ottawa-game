@@ -1,5 +1,5 @@
 import { blend } from "../draw/wave";
-import { uFront, waveField } from "../draw/wave.glsl.js";
+import { uFront, waveField } from "../draw/wave.glsl.ts";
 import * as THREE from "three";
 import look from "./look.json";
 
