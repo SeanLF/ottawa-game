@@ -1,15 +1,15 @@
 import { ease } from "../chrome/ease.ts";
 import { sounds } from "../games/sounds.ts";
 import { bring, clipOf, even, waveOf } from "./clips.ts";
-import { above, hush } from "./out.ts";
+import { dips, voices } from "./out.ts";
 import table from "./told.json" with { type: "json" };
 import { EMPTY, joins, type Line, next, speaks } from "./turn.ts";
 import { voiceOf } from "./voice.ts";
 
 const { play } = sounds(), { loud, after, most, gap } = table, LOOKS = 100, GIVES_UP = 6;
 const choice = (id: string) => voiceOf(table, id, ease.get().tongue), seconds = (): number => performance.now() / 1000;
-let line: Line = EMPTY, timer = 0, since = 0, source: { s: AudioBufferSourceNode; g: GainNode; c: AudioContext } | null = null;
-const stop = (): void => { if (source) { source.g.gain.setTargetAtTime(0, source.c.currentTime, 0.03); source.s.stop(source.c.currentTime + 0.2); source = null; } };
+let line: Line = EMPTY, timer = 0, since = 0, source: { s: AudioBufferSourceNode; g: GainNode; c: AudioContext; back: () => void } | null = null;
+const stop = (): void => { if (source) { source.g.gain.setTargetAtTime(0, source.c.currentTime, 0.03); source.s.stop(source.c.currentTime + 0.2); source.back(); source = null; } };
 const say = (id: string, later: number): void => {
   play((c) => {
     const picked = choice(id);
@@ -20,10 +20,10 @@ const say = (id: string, later: number): void => {
     const s = c.createBufferSource(), g = c.createGain(), long = file.wave.duration - file.from;
     s.buffer = file.wave;
     g.gain.value = loud * even(own.loudness);
-    s.connect(g).connect(above(c));
+    s.connect(g).connect(voices(c));
     s.start(c.currentTime + later, file.from);
-    hush(later + long);
-    source = { s, g, c };
+    const back = dips(later + long + (line.waits.length > 1 ? gap + LOOKS / 1000 : 0));
+    source = { s, g, c, back };
     line = speaks(line, id, seconds() + later + long + gap);
   });
 };
@@ -50,6 +50,6 @@ export const tells = (id: string): void => {
 /** Fetches it, for an achievement that still waits for a calm moment. */
 export const readies = (id: string): void => { const picked = choice(id); if (picked) bring([picked.clip]); };
 /** Its card has gone, so nobody reads on. */
-export const stops = (id: string): void => { line = { waits: line.waits.filter((w) => w !== id), until: 0 }; if (source) { stop(); hush(0); } };
+export const stops = (id: string): void => { line = { waits: line.waits.filter((w) => w !== id), until: 0 }; stop(); };
 /** Reads it at once, because he asked for it. */
 export const again = (id: string): void => { line = { ...EMPTY }; stop(); tells(id); };

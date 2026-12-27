@@ -2,7 +2,7 @@ import { sounds } from "../games/sounds.ts";
 import { world } from "../world";
 import { clipOf, even, want, waveOf } from "./clips.ts";
 import { struck } from "./moments.ts";
-import { above } from "./out.ts";
+import { dips, voices } from "./out.ts";
 import { after, type Call, called, callsOf, loud } from "./shouts.ts";
 
 const { play } = sounds(), CALLS: Partial<Record<string, Call>> = { large: "large", rare: "rare", fifth: "level" };
@@ -20,8 +20,9 @@ const shout = (what: Call): void => {
     const s = c.createBufferSource(), g = c.createGain();
     s.buffer = file.wave;
     g.gain.value = loud * even(clip.loudness);
-    s.connect(g).connect(above(c));
+    s.connect(g).connect(voices(c));
     s.start(c.currentTime + after, file.from);
+    dips(after + file.wave.duration - file.from);
     shouted = { id, at: now };
   });
 };

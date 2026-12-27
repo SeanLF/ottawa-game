@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { COLOURS, ease, seen, shift } from "./ease.ts";
+import { COLOURS, ease, seen, shape, shift } from "./ease.ts";
 
 const add = (colours: (typeof COLOURS)[number], rgb: readonly number[]) => { const m = shift(colours); return rgb.map((v, r) => v + rgb.reduce((sum, c, k) => sum + m[r * 3 + k] * c, 0)); };
 test("usual eyes get the picture as it is", () => { assert.deepEqual(add("usual", [0.8, 0.3, 0.1]), [0.8, 0.3, 0.1]); });
@@ -19,4 +19,8 @@ test("every step of the size slider is a size the page takes", () => {
   for (let k = 9; k <= 16; k++) { ease.set({ size: 0.9 + (k - 9) * 0.1 }); assert.ok(Math.abs(ease.get().size - k / 10) < 1e-6, `${k / 10}`); }
   ease.set({ size: 3 });
   assert.ok(ease.get().size <= 1.6);
+});
+test("old ease settings keep their volumes and gain the new sound defaults", () => {
+  const { loud, music, mute, voices } = shape.parse(JSON.parse('{"loud":0.4,"music":0.8}'));
+  assert.deepEqual({ loud, music, mute, voices }, { loud: 0.4, music: 0.8, mute: false, voices: 1 });
 });
