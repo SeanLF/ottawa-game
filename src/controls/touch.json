@@ -2,9 +2,9 @@
   "moves": [
     { "symbol": "figure.walk", "says": "Walk", "how": "Left thumb. Push over the edge to run." },
     { "symbol": "hand.draw", "says": "Look around", "how": "Drag anywhere." },
-    { "symbol": "arrow.up.and.down", "says": "Go forward or back", "how": "Pinch the city." },
+    { "symbol": "arrow.up.left.and.down.right.magnifyingglass", "says": "Zoom", "how": "Pinch the city. All the way in is your own eyes." },
     { "symbol": "hand.tap", "says": "Go there", "how": "Tap the ground." },
-    { "symbol": "arrow.up.left.and.down.right.magnifyingglass", "says": "Zoom the map", "how": "Pinch the map." }
+    { "symbol": "map.fill", "says": "Zoom the map", "how": "Pinch the map." }
   ],
   "buttons": [
     { "symbol": "arrowshape.up.fill", "says": "Jump", "how": "Hops over what is in the way." },

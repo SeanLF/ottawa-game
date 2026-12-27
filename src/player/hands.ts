@@ -3,11 +3,13 @@ import { me } from "../core";
 import { fingers } from "../fingers";
 
 const EASE = 90;
+/** Shares of the distance for each pixel. */
+const SPREADS = 0.006, SCROLLS = 0.005, /** A browser sends a pinch as a scroll with much smaller steps. */ PINCHES = 4;
 /** Radians for each pixel: a mouse button pulls the picture along, a finger turns his head its own way, as in games on phones. */
 const PULLS = 0.003, TURNS = -0.003;
 export interface Grab { press: (button: number) => void; release: (button: number) => void; calm: () => number }
-interface Ways { glide: boolean; stride: (k: number) => void; tap: (x: number, y: number) => void }
-export const hands = (canvas: HTMLElement, { glide, stride, tap }: Ways) => {
+interface Ways { glide: boolean; /** Above zero is further away. */ zoom: (out: number) => void; tap: (x: number, y: number) => void }
+export const hands = (canvas: HTMLElement, { glide, zoom, tap }: Ways) => {
   const hand = fingers();
   let pointer: [number, number] | null = null, press: { x: number; y: number; drag: boolean } | null = null, owedX = 0, owedY = 0, grab: Grab | null = null;
   const locked = () => document.pointerLockElement === canvas;
@@ -30,11 +32,14 @@ export const hands = (canvas: HTMLElement, { glide, stride, tap }: Ways) => {
     const by = e.pointerType === "mouse" ? PULLS : TURNS;
     if (glide) { owedX += dx * by; owedY += dy * by; } else { me.look += dx * by; me.tilt += dy * by; }
     pointer = null;
-    if (wider) stride(wider * 0.05 * (1 + me.lift / 12));
+    if (wider) zoom(-wider * SPREADS);
   });
   canvas.addEventListener("click", (e) => { if (grab) { if (input.device() !== "mouse") { grab.press(0); grab.release(0); } } else if (!press?.drag) tap(e.clientX, e.clientY); });
   canvas.addEventListener("pointerleave", () => { pointer = null; });
-  canvas.addEventListener("wheel", (e) => { e.preventDefault(); stride(-Math.sign(e.deltaY) * Math.min(30, Math.abs(e.deltaY)) * 0.06 * (1 + me.lift / 12)); }, { passive: false });
+  canvas.addEventListener("wheel", (e) => { e.preventDefault(); zoom(Math.sign(e.deltaY) * Math.min(30, Math.abs(e.deltaY) * (e.ctrlKey ? PINCHES : 1)) * SCROLLS); }, { passive: false });
+  /** Safari on a computer tells of a pinch in its own way; on a touch screen the fingers above have told already. */
+  let was = 1;
+  if (!navigator.maxTouchPoints) for (const kind of ["gesturestart", "gesturechange"]) canvas.addEventListener(kind, (e) => { e.preventDefault(); const { scale } = e as Event & { scale: number }; if (kind === "gesturechange") zoom(-Math.log(scale / was)); was = scale; }, { passive: false });
   return {
     at: () => pointer,
     seize: (to: Grab | null): void => { grab = to; press = null; pointer = null; owedX = owedY = 0; if (!to && locked()) document.exitPointerLock(); },

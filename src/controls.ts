@@ -12,7 +12,7 @@ export type { Control, PadKey };
 export const mouse = [
   { symbol: "cursorarrow.click", says: "Go there", how: "Click" },
   { symbol: "cursorarrow.motionlines", says: "Look around", how: "Drag" },
-  { symbol: "arrow.up.and.down", says: "Go forward or back", how: "Scroll" },
+  { symbol: "arrow.up.left.and.down.right.magnifyingglass", says: "Zoom", how: "Scroll or pinch" },
 ];
 export const touch = glass;
 
