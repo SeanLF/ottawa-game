@@ -17,8 +17,8 @@ import { useView } from "./view";
 
 const SHELF = ["fits", "today", "solarpunk", "cyberpunk", "old", "favourites"] as const;
 type Shelf = (typeof SHELF)[number];
-const Round = ({ says, symbol, flip, run }: { says: string; symbol: string; flip?: boolean; run: () => void }) => (
-  <Button variant="ghost" aria-label={says} title={says} onClick={run} className="size-11 shrink-0 rounded-full p-0"><Sf name={symbol} className={cn("size-5", flip && "-scale-x-100")} /></Button>
+const Round = ({ says, symbol, flip, pressed, run }: { says: string; symbol: string; flip?: boolean; pressed?: boolean; run: () => void }) => (
+  <Button variant="ghost" aria-label={says} aria-pressed={pressed} title={says} onClick={run} className={cn("size-11 shrink-0 rounded-full p-0", pressed !== undefined && "min-h-[44px] min-w-[44px]")}><Sf name={symbol} className={cn("size-5", flip && "-scale-x-100")} /></Button>
 );
 const Art = ({ of, symbol }: { of?: string; symbol: string }) => (of ? <img src={of} alt="" draggable={false} className="size-10 shrink-0 rounded-md object-cover" /> : <span className="grid size-10 shrink-0 place-items-center rounded-md bg-muted"><Sf name={symbol} className="size-4.5" /></span>);
 const Row = ({ at, playing, art, title, line, run }: { at: boolean; playing?: boolean; art?: ReactNode; title: string; line?: string; run: () => void }) => (
@@ -51,7 +51,7 @@ export const Dial = ({ mode }: { mode: Mode }) => {
 };
 /** The player: what plays, the stations and the songs of the list he looks at. It is one column in the panel and two on the page of the menu. */
 export const Music = ({ inside, className }: { inside: Inside; className?: string }) => {
-  const { song, station, on, tuning, dead, loved, never } = useView("radio"), volume = useSyncExternalStore(ease.on, () => ease.get().music), style = useSyncExternalStore(world.on, () => world.get().style);
+  const { song, station, on, tuning, dead, loved, never } = useView("radio"), { music: volume, mute } = useSyncExternalStore(ease.on, ease.get), style = useSyncExternalStore(world.on, () => world.get().style);
   const [seen, see] = useState<Shelf>(station === "live" ? "fits" : station), [view, turn] = useState<"songs" | "stations">(station === "live" ? "stations" : "songs");
   useEffect(() => { listening(true); return () => listening(false); }, []);
   const songs = seen === "favourites" ? loved.flatMap((id) => byId.get(id) ?? []) : lists[seen === "fits" ? style : seen], live = station === "live";
@@ -59,7 +59,8 @@ export const Music = ({ inside, className }: { inside: Inside; className?: strin
   const column = (mine: typeof view): string => cn("min-w-0", view !== mine && "hidden @min-[34rem]:block");
   return (
     <div className={cn("@container flex min-h-0 flex-col overflow-hidden bg-popover", className)}>
-      <header className="grid shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 py-2 pr-2 pl-4 @min-[34rem]:grid-cols-[minmax(0,1fr)_auto_auto]">
+      <div ref={inside} tabIndex={-1} className="scrolls min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pb-2 outline-none">
+      <header className="sticky top-0 z-10 -mx-2 grid bg-popover grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 py-2 pr-2 pl-4 @min-[34rem]:grid-cols-[minmax(0,1fr)_auto_auto]">
         <div className="min-w-0">
           <p role="status" className="truncate text-[.9375rem] leading-5 font-semibold">{song?.title ?? (on ? "Tuning in" : "Music off")}</p>
           <p className="truncate text-xs leading-4 text-muted-foreground">{song?.author ?? NAMES[station]}</p>
@@ -73,9 +74,8 @@ export const Music = ({ inside, className }: { inside: Inside; className?: strin
           <ToggleGroupItem value="songs" className="h-8 px-3 touch:h-11">Songs</ToggleGroupItem>
           <ToggleGroupItem value="stations" className="h-8 px-3 touch:h-11">Stations</ToggleGroupItem>
         </ToggleGroup>
-        <label className="flex w-33 items-center gap-2 pr-3 pl-3"><Sf name="speaker.wave.2.fill" className="size-4.5 shrink-0 text-muted-foreground" /><Slider aria-label="Music volume" min={0} max={100} step={5} value={[Math.round(volume * 100)]} onValueChange={(v) => { ease.set({ music: (Array.isArray(v) ? v[0] : v) / 100 }); }} className="flex-1" /></label>
+        <div className="flex w-33 items-center gap-2 pr-3"><Round says={mute ? "Sound on" : "Mute all sound"} symbol={mute ? "speaker.slash.fill" : "speaker.wave.2.fill"} pressed={mute} run={() => ease.set({ mute: !mute })} /><Slider aria-label="Music volume" min={0} max={100} step={5} value={[Math.round(volume * 100)]} onValueChange={(v) => { ease.set({ music: (Array.isArray(v) ? v[0] : v) / 100 }); }} className="min-w-0 flex-1" /></div>
       </header>
-      <div ref={inside} tabIndex={-1} className="scrolls min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pb-2 outline-none">
       <div className="grid gap-4 pt-1 @min-[34rem]:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] @min-[60rem]:grid-cols-[22rem_minmax(0,1fr)]">
         <nav aria-label="Stations" className={column("stations")}>
           <h3 className="px-2 pt-2 pb-1 text-sm font-semibold text-muted-foreground">Live radio</h3>

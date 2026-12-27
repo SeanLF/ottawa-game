@@ -76,5 +76,4 @@ export const wakes = (tells: (yes: boolean) => void): void => {
 };
 /** Whether the browser still keeps the page silent. */
 export const deaf = (): boolean => !silent() && !ear();
-/** For the statistics: what the browser says about the sound. Above -100 dB it does leave the page, and what is silent is the device or where it sends its sound. */
 export const state = (): string => (!c ? "waits for a tap" : c.state === "running" ? heard(c) : c.state);

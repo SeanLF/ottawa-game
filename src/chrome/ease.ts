@@ -9,8 +9,10 @@ export const COLOURS = ["usual", "protan", "deutan", "tritan"] as const;
 export const shape = z.object({
   tongue: z.enum(TONGUES).default("en"),
   size: z.number().min(0.9).max(1.6).multipleOf(0.1).default(1.1),
+  mute: z.boolean().default(false),
   loud: z.number().min(0).max(1).multipleOf(0.1).default(1),
   music: z.number().min(0).max(1).multipleOf(0.1).default(0.5),
+  voices: z.number().min(0).max(1).multipleOf(0.1).default(1),
   detail: z.enum(CHOICES).default("automatic"),
   contrast: z.enum(["usual", "more"]).default("usual"),
   colours: z.enum(COLOURS).default("usual"),
@@ -57,6 +59,7 @@ export const ease = {
   set: (more: Partial<Ease>): void => {
     const next = shape.safeParse({ ...now, ...more });
     if (!next.success) return;
+    if (next.data.loud > now.loud) next.data.mute = false;
     now = next.data;
     if (!silent) localStorage.setItem(KEY, JSON.stringify(now));
     wear();
