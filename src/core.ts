@@ -182,7 +182,10 @@ export const image = async (
   t.colorSpace = colour ? THREE.SRGBColorSpace : THREE.NoColorSpace;
   t.anisotropy = colour ? (spare ? tablet.anisotropy : 8) : 1;
   t.flipY = false;
-  if (!colour) (t.generateMipmaps = false), (t.minFilter = THREE.LinearFilter);
+  if (!colour) {
+    t.generateMipmaps = false;
+    t.minFilter = THREE.LinearFilter;
+  }
   t.needsUpdate = true;
   t.onUpdate = () => {
     bitmap.close();

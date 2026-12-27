@@ -7,7 +7,6 @@ import { frameOf, pen } from "./classic.mjs";
 import { cross, unit } from "./sheet.mjs";
 import { word } from "./word.mjs";
 
-const BASE = 72;
 const GRANITE = [0.19, 0.19, 0.195],
   BLACK = [0.045, 0.045, 0.05],
   FIN = [0.05, 0.036, 0.028],

@@ -63,12 +63,6 @@ const court = [
   [-300.5, 367],
   [-308.6, 364.3],
 ];
-const grid = {
-  x: -338,
-  y: 346,
-  n: 33,
-  z: Array.from({ length: 33 * 33 }, (_, k) => floor(-338 + (k % 33) * 2, 346 + Math.floor(k / 33) * 2)),
-};
 export const DECKS = [];
 export const FREE = Array.from({ length: 17 }, (_, i) =>
   Array.from({ length: 24 }, (_, j) => [-337 + i * 4, 348 + j * 2, 2.7]),
@@ -214,12 +208,6 @@ export const welcome = (s, x, y, fine) => {
     stone,
   );
   // The accessible south-east approach and adjacent low stone wall.
-  const ramp = [
-    [-300.5, 366.1, 82],
-    [-290.5, 348.8, 82.5],
-    [-283.8, 352.6, 82.5],
-    [-294, 370, 81.2],
-  ];
 
   standing(
     d,

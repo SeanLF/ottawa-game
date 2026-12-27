@@ -123,7 +123,21 @@ const front = async (crew, k) => {
         body = `${await fitted([prize, `${town} ${year}`], box, font, tone, { full: true, gap: 0.3 })}${await medal(place, mx, y + h * 0.38, r, font)}`;
       } else {
         const r = Math.min(w * 0.26, h * 0.145);
-        body = `${await fitted([...prize.split(" ").reduce((all, q) => (all.length && (all.at(-1) + q).length < 8 ? [...all.slice(0, -1), `${all.at(-1)} ${q}`] : [...all, q]), []), ...(town.length > 10 ? town.split(/(?<=[-.]) ?| (?=\S+$)/) : [town]), String(year)], [x + 0.1 * S, y + 0.09 * S, w - 0.2 * S, h * 0.48], font, tone, { gap: 0.26 })}${await medal(place, x + w / 2, y + h * 0.71, r, font)}`;
+        body = `${await fitted(
+          [
+            ...prize.split(" ").reduce((all, q) => {
+              if (all.length && (all.at(-1) + q).length < 8) all[all.length - 1] = `${all.at(-1)} ${q}`;
+              else all.push(q);
+              return all;
+            }, []),
+            ...(town.length > 10 ? town.split(/(?<=[-.]) ?| (?=\S+$)/) : [town]),
+            String(year),
+          ],
+          [x + 0.1 * S, y + 0.09 * S, w - 0.2 * S, h * 0.48],
+          font,
+          tone,
+          { gap: 0.26 },
+        )}${await medal(place, x + w / 2, y + h * 0.71, r, font)}`;
       }
     }
     const hem = 0.028 * S,

@@ -167,7 +167,10 @@ const hidden = (c: Cross, p: Point, by: number) =>
   p[1] < c.deep + by && Math.abs(p[0] - c.um) < ((c.deep - p[1]) * (c.to - c.um)) / (c.deep - c.from) + by;
 const split = (...rings: Rings): Point[][] => {
   const points = rings.flat(),
-    starts = rings.slice(0, -1).reduce<number[]>((list, r) => [...list, (list.at(-1) ?? 0) + r.length], []),
+    starts = rings.slice(0, -1).reduce<number[]>((list, r) => {
+      list.push((list.at(-1) ?? 0) + r.length);
+      return list;
+    }, []),
     t = earcut(points.flat(), starts);
   return Array.from({ length: t.length / 3 }, (_, k) => {
     const tri = [points[t[k * 3]], points[t[k * 3 + 1]], points[t[k * 3 + 2]]];

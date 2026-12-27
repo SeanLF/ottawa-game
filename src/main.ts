@@ -443,7 +443,7 @@ const steps = json<Stair[]>(way("/stairs")),
       () => {},
     ),
   ]);
-laid.then(async () => {
+void laid.then(async () => {
   spirals(
     scene,
     decks.flatMap((d) => d.spirals ?? []),
@@ -462,7 +462,7 @@ laid.then(async () => {
 let roads: Named[] = [];
 /** The streets by their names, of the time he is in. */
 const ways = (): Named[] => (past() ? formerly(toLocal) : roads);
-const named = json<Named[]>(way("/names")).then((l) => {
+void json<Named[]>(way("/names")).then((l) => {
   roads = l;
 });
 const homes = houses(scene, { block: (i, j) => stand().get(name(i, j)), together: doors.together });

@@ -185,10 +185,6 @@
       { "action": "link", "is": "press", "says": "Copy a link to this spot", "keyboard": ["KeyL"], "gamepad": [] }
     ]
   },
-  "cover": {
-    "only": [],
-    "controls": []
-  },
   "sizing": {
     "only": [],
     "controls": [

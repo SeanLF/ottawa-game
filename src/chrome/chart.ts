@@ -157,7 +157,7 @@ export const chart = (world: World, element: HTMLElement, pin: HTMLElement, hand
       if (shade() !== PLAIN) dress(map, shade());
     }
   };
-  map.on("style.load", async () => {
+  const loaded = async (): Promise<void> => {
     [marks] = await Promise.all([landmarks, lay()]);
     if (map.getSource("landmarks")) return;
     map.addSource("landmarks", {
@@ -188,6 +188,9 @@ export const chart = (world: World, element: HTMLElement, pin: HTMLElement, hand
     names = roomNames(map, new Set(marks.map((m) => m.name)));
     ready = true;
     colour();
+  };
+  map.on("style.load", () => {
+    void loaded();
   });
   input.on("home", back);
   input.on("closer", () => map.zoomIn());

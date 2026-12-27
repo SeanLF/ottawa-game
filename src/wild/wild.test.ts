@@ -414,11 +414,7 @@ const beside = (f: Flock, off = 1.2): Him => ({
     lift: 0,
   }),
   bites = (heard: string[]): string[] =>
-    heard.filter((w) => ["peck", "three in a row", "off the ride", "paint", "hiss"].includes(w)),
-  calls = (f: Flock, seconds: number, him: Him, month = 7): string[] => {
-    f.cold = month < 3;
-    return run(f, seconds, () => him);
-  };
+    heard.filter((w) => ["peck", "three in a row", "off the ride", "paint", "hiss"].includes(w));
 test("his walk frightens no animal into the air, his run does", () => {
   for (const [of, g] of [...Object.entries(birds), ["squirrels", habits] as const])
     if (of !== "herons") assert.ok(g.shy.runs > rides.walk.cruise && g.shy.runs < rides.walk.hurry * 0.7, of);
@@ -656,13 +652,11 @@ test("of the beasts only raccoons live in the neon city, and beavers and skunks 
 test("they wander for ten minutes and stay about their place", () => {
   for (const sort of Object.keys(beasts)) {
     const p = pack(sort, 2);
-    let most = 0,
-      still = 0;
+    let most = 0;
     prowl(sort, p, 600, () => calm, {
       each: () => {
         for (const s of p.all) {
           most = Math.max(most, Math.hypot(s.x, s.y));
-          still += s.v < 0.05 ? 1 : 0;
           assert.ok(Number.isFinite(s.x + s.y + s.z + s.face + s.phase));
         }
       },

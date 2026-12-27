@@ -144,7 +144,7 @@ test("the paddle never jumps, however he starts, turns, brakes and stops, and it
       const s = idle(),
         was = heldAt(kind, s.act, s.side, s.u, holds()),
         now = holds();
-      for (let k = 0, t = 0; t < 60; k += 1, t += dt) {
+      for (let t = 0; t < 60; t += dt) {
         const go = t > 56 ? 0 : Math.round(Math.sin(t * 0.7) + Math.sin(t * 0.31)),
           turn = Math.sin(t * 0.23) > 0.3 ? 1 : 0;
         stroked(s, kind, go, turn, dt);

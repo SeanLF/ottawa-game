@@ -257,7 +257,6 @@ const stand = (paint, word, sells) => (level) => {
     d = 3.4,
     wall = 2.45,
     ridge = 3.35,
-    close = level === "close",
     stripes = pick(level, 12, 8, 4);
   for (const x of [-w / 2, w / 2])
     for (const z of [-d / 2, d / 2]) f.box([x - 0.05, 0, z - 0.05], [x + 0.05, wall, z + 0.05], LARCH, WOOD, "bt");

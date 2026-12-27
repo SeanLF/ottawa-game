@@ -12,7 +12,7 @@ export interface Net {
 const kept = new Map<string, Promise<unknown>>();
 const once = <T>(url: string): Promise<T> => {
   const had = kept.get(url) as Promise<T> | undefined;
-  if (had) return had;
+  if (had !== undefined) return had;
   const made = fetch(url).then((r) => {
     if (!r.ok) throw new Error(`${url} ${r.status}`);
     return r.json() as Promise<T>;

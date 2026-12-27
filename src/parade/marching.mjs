@@ -29,7 +29,7 @@ for (const [sort, id] of Object.entries(SORTS)) {
     body = bodyOf(id),
     kept = keptOf(body.names).map((n) => body.names.indexOf(n)),
     names = kept.map((k) => body.names[k]),
-    { of, rest, arm, start, grip, foot } = rig(body),
+    { rest, arm, start, grip, foot } = rig(body),
     spine = names.indexOf("spine_05"),
     shoulder = rest("upperarm_l"),
     size = (arm("l")[0] + arm("l")[1]) / UPPER;

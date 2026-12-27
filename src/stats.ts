@@ -102,7 +102,7 @@ export const stats = (renderer: WebGLRenderer, facts: () => Facts) => {
   let head = 0,
     last = performance.now(),
     told = 0;
-  core.init(renderer.domElement);
+  void core.init(renderer.domElement);
   const wears = (): void => {
     if (see("stats") === ease.get().stats) return;
     show("stats", ease.get().stats);

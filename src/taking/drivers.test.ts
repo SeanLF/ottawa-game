@@ -44,6 +44,7 @@ test("who sat in it gets out: an officer, a city worker, a driver in the clothes
   );
   assert.equal(wears("van", true), "worksCold");
   assert.equal(new Set(all.map((own) => driverOf("sedan", own, false).body)).size, people.length);
+  // biome-ignore lint/suspicious/noSelfCompare: the same plough and owner must give the same body
   assert.ok(all.every((own) => driverOf("plough", own, true).body === driverOf("plough", own, true).body));
 });
 test("nobody in religious dress and no child is ever put out of a ride", () => {
