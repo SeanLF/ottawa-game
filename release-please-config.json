@@ -1,0 +1,6 @@
+{
+  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
+  "bootstrap-sha": "0bebc1e7dd5c4fd208b607a7899e7123e04006b0",
+  "include-component-in-tag": false,
+  "packages": { ".": { "release-type": "node", "package-name": "ottawa" } }
+}
